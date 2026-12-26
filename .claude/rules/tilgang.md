@@ -46,8 +46,7 @@ prosjekt gir `FORBIDDEN` før teamet leses eller Catenda spørres om det (#1106)
   over teamene (DL-U21). Uten entydig side gir den 403. Er lista eldre enn 72 timer, eller
   mangler personen i lista og Catenda ikke svarer, 503. Det gjelder saken, sakslisten, rapporten for prosjektet med Excel-fila (#3099) og brevet som PDF (#1054).
   Lesefilteret i basen (`koe_sikkerhet.medlem`) krever det samme: siden i konteksten,
-  med et av prosjektets kontraktsteam på den siden, eller leserollen (#1056). Ellers
-  slipper bare godkjenneren i en åpen pakke i saken gjennom (GFK-U9). Hver lesing
+  med et av prosjektets kontraktsteam på den siden, eller leserollen (#1056). Hver lesing
   får siden i konteksten med `sesjonskontekst` i `server/autorisasjon.ts`. Skrivingen og
   vedleggene krever siden uten leserollen (`koe_sikkerhet.kontraktsmedlem`).
 - **Lista over teamene** (DL-U21, `server/teamliste.ts`): `startTeamhenting` henter den fra
@@ -67,13 +66,18 @@ prosjekt gir `FORBIDDEN` før teamet leses eller Catenda spørres om det (#1106)
   byggherrens kontraktsteam og når saken som de andre på siden. Inngangene står i
   `GODKJENNINGSRUTER` i `server/godkjenner.ts` og krever medlemskap og kontraktsrolle. Hvem som kan
   velges, avgjør `koe.kan_godkjenne`, både når svaret legges fram og når godkjenneren handler.
-  Pakken er teamets, og `koe_sikkerhet.godkjenner` slipper godkjenneren til den og vedleggene i den
-  mens den er åpen (`koe_sikkerhet.aapen_pakke`), også fra et annet team. Etterpå ser hen bare sin
-  egen handling, og aldri de interne notatene. `koe_api.godkjenner_i_pakken` kjører som
-  `koe_godkjenneroppslag`, så en lukket pakke vises som lukket. Køen er `GET /api/godkjenninger`
+  Køen er `GET /api/godkjenninger`
   uten prosjekt: `koe_api.ventende_pakker` filtrerer på aktøren fra sesjonen, og serveren leser
   innholdet bare i prosjektene der aktøren er på byggherrens side nå. Kan siden i ett prosjekt ikke
   avgjøres, sier svaret at køen ikke er fullstendig (DL-U21).
+- **Svaret til godkjenning hører til byggherren**
+  ([GFK-U48](../../docs/plans/vedtak.md#gfk-u48)), ikke til ett team. `koe_sikkerhet.svar_synlig`
+  slipper alle på byggherrens side til pakken, steget og handlingen, også når pakken er lukket, og
+  også en som er med i flere av byggherrens team og derfor er uten team i konteksten. Alle på siden
+  kan legge fram svaret og trekke det, men bare godkjenneren kan godkjenne eller returnere det
+  (`koe_sikkerhet.handling_skriver`). Totalentreprenøren og leserollen slipper aldri til. Vedleggene
+  som ikke er sendt, er teamets, og de andre på siden ser dem bare mens pakken er åpen. De interne
+  notatene følger teamet (`koe_sikkerhet.notat_synlig`).
 - **Serverstemplede felt.** En kommando har ingen aktør, ID eller tidspunkt.
   Kroppen avvises med ukjente felt, og kjernens skjema avviser ukjente felt i
   kommandoen. Aktøren er `app_users.id` fra sesjonen.

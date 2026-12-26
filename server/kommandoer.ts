@@ -564,6 +564,7 @@ export async function skrivHendelse<A>(
       // Summen gjelder saken, så en kvittering for en annen sak har gitt 51410.
       const kvittering = await lesKvittering(foresp, kommando);
       if (kvittering) return { skriv: 'gjentatt', rad: kvittering };
+      if (godkjenning) await foresp().execute('koe_api.laas_godkjenningene');
       const { grunnlag, journaler, maal } = await lesSkrivegrunnlag(
         foresp,
         kontekst,

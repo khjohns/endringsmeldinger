@@ -1,7 +1,7 @@
 /**
  * Datalaget for godkjenningen av byggherrens svar (GFK-U34, #818): saksbehandleren legger fram et
- * svar for én godkjenner, som godkjenner eller returnerer det, og teamet kan trekke det. Funksjonene
- * kalles inne i en transaksjon. Teamet som laget pakken, ser den, og godkjenneren mens den er åpen.
+ * svar for én godkjenner, som godkjenner eller returnerer det. Alle på byggherrens side ser svaret og
+ * kan trekke det (GFK-U48). Funksjonene kalles inne i en transaksjon.
  */
 import {
   BLOKKERT,
@@ -26,12 +26,12 @@ const TEAM_UTEN_SVAR = 52113;
 /** Pakken finnes ikke for aktøren, eller aktøren kan ikke gjøre handlingen. */
 export class PakkeNektet extends Error {}
 /**
- * Pakken er godkjent, returnert eller trukket, teamet har en åpen pakke i saken, eller lagringen brøt
+ * Pakken er godkjent, returnert eller trukket, byggherren har en åpen pakke i saken, eller lagringen brøt
  * en unik indeks eller nøkkel, som når en samtidig pakke eller handling kom først.
  */
 export class PakkeAvsluttet extends Error {}
 export class UgyldigPakke extends Error {}
-/** Godkjenneren er ikke lenger med i et team hos byggherren; teamet trekker pakken (GFK-U34 punkt 3). */
+/** Godkjenneren er ikke lenger med i et team hos byggherren; en på byggherrens side trekker pakken (GFK-U34 punkt 3). */
 export class IkkeLengerGodkjenner extends Error {}
 /** Catenda har aldri svart for et av totalentreprenørens team, så ingen vet hvem som kan godkjenne (DL-U21). */
 export class GodkjennereUkjent extends Error {}
@@ -147,7 +147,6 @@ export interface LagretPakke {
   saksversjon: number;
   /** Saksbehandleren som utarbeidet svaret (GFK-U34 punkt 6). */
   aktorId: string;
-  teamId: string;
   godkjennerId: string;
   brev: FramlagtBrev;
   verdi: Fullmaktsverdi;
@@ -175,7 +174,6 @@ interface Pakkerad extends Omit<Handlingsrad, 'handling'> {
   sak_id: string;
   saksversjon: number;
   aktor_id: string;
-  aktor_team_id: string;
   godkjenner_id: string;
   brev: string;
   fullmaktsgrunnlag: string;
@@ -191,7 +189,7 @@ const HANDLINGSFELT = `h.handling, LOWER(CONVERT(nvarchar(36), h.aktor_id)) AS h
 
 const PAKKER = `
   SELECT LOWER(CONVERT(nvarchar(36), p.pakke_id)) AS pakke_id, p.sak_id, p.saksversjon,
-         LOWER(CONVERT(nvarchar(36), p.aktor_id)) AS aktor_id, p.aktor_team_id,
+         LOWER(CONVERT(nvarchar(36), p.aktor_id)) AS aktor_id,
          LOWER(CONVERT(nvarchar(36), s.godkjenner_id)) AS godkjenner_id,
          p.brev, p.fullmaktsgrunnlag, p.vedlegg, p.kommentar, p.stilling, p.opprettet, ${HANDLINGSFELT}
     FROM koe.godkjenningspakke p
@@ -216,7 +214,6 @@ const somPakke = (p: Pakkerad): LagretPakke => ({
   sakId: p.sak_id,
   saksversjon: p.saksversjon,
   aktorId: p.aktor_id,
-  teamId: p.aktor_team_id,
   godkjennerId: p.godkjenner_id,
   brev: JSON.parse(p.brev) as FramlagtBrev,
   verdi: JSON.parse(p.fullmaktsgrunnlag) as Fullmaktsverdi,
@@ -247,30 +244,6 @@ export async function lesPakkene(foresp: Foresp, sakId: string): Promise<LagretP
     .input('sak_id', sql.NVarChar(36), sakId)
     .query<Pakkerad>(`${PAKKER} WHERE p.sak_id = @sak_id ORDER BY p.opprettet DESC, p.pakke_id;`);
   return r.recordset.map(somPakke);
-}
-
-/** Aktørens egen handling i en pakke som er lukket og ellers skjult for en godkjenner i et annet team. */
-export async function lesEgenHandling(
-  foresp: Foresp,
-  pakkeId: string
-): Promise<LagretHandling | null> {
-  const r = await foresp()
-    .input('pakke_id', sql.UniqueIdentifier, pakkeId)
-    .query<Handlingsrad>(
-      `SELECT ${HANDLINGSFELT} FROM koe.godkjenningshandling h
-        WHERE h.pakke_id = @pakke_id
-          AND h.aktor_id = TRY_CAST(SESSION_CONTEXT(N'koe_aktor') AS uniqueidentifier);`
-    );
-  const rad = r.recordset[0];
-  return rad ? somHandling(rad) : null;
-}
-
-/** Om aktøren i konteksten er godkjenneren i pakken, også når den er lukket og skjult. */
-export async function godkjennerIPakken(foresp: Foresp, pakkeId: string): Promise<boolean> {
-  const r = await foresp()
-    .input('pakke_id', sql.UniqueIdentifier, pakkeId)
-    .execute('koe_api.godkjenner_i_pakken');
-  return r.recordset.length > 0;
 }
 
 /** Navnene i pakkene i saken, etter `app_users.id`. En aktør uten navn mangler. */

@@ -533,18 +533,18 @@ dekning = "utenfor kjernen"
 
 [[regel]]
 id = "D2-35"
-regel = "Godkjenneren fra et annet av byggherrens team ser svaret bare mens det venter, og etterpå bare sin egen handling. Interne notater vises ikke, og av vedleggene som ikke er sendt, bare dem svaret viser til."
-sted = ["database/migrasjoner/20261226120000_godkjenningen_av_svaret.sql"]
-belegg = ["GFK-U34 E3", "GFK-U9"]
+regel = "Alle i byggherrens kontraktsteam ser svaret mens det venter og etterpå. Interne notater følger teamet. Av vedleggene et annet team ikke har sendt, ser de bare dem svaret viser til, og bare mens det venter."
+sted = ["database/migrasjoner/20261227100000_svaret_hoerer_til_byggherren.sql"]
+belegg = ["GFK-U34 E3", "GFK-U48"]
 utfall = "med videre"
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
 dekker = [
-  "DM:koe_sikkerhet.pakke_synlig",
-  "DM:koe_sikkerhet.pakke_synlig_eller_oppslag",
-  "DM:koe_sikkerhet.predikat_pakke_synlig_eller_oppslag",
-  "DM:koe_sikkerhet.slipper_pakke_synlig_eller_oppslag",
-  "DM:koe_sikkerhet.handling_synlig",
+  "DM:koe_sikkerhet.svar_synlig",
+  "DM:koe_sikkerhet.slipper_svar_synlig",
+  "DM:koe_sikkerhet.predikat_svar_synlig",
+  "DM:koe_sikkerhet.slipper_paa_byggherrens_side",
+  "DM:koe_sikkerhet.predikat_paa_byggherrens_side",
 ]
 
 [[regel]]
