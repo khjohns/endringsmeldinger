@@ -728,6 +728,7 @@ dekker = [
   "M:S3533a",
   "M:S3533b",
   "M:S3557d",
+  "M:S3557f",
   "M:S3533h",
   "M:S3533i",
   "DM:koe_api.laas_godkjenningene",
@@ -2205,9 +2206,9 @@ tema = ["fullmakt"]
 
 [[regel]]
 id = "SR-199"
-regel = "Svaret som venter på godkjenning, sendes ikke når kravet det gjelder, er endret, trukket eller falt bort. Brevet som sendes, er det godkjenneren har lest, med fullmakten saken krever nå. Vedlegget i et svar som venter, kan ikke slettes."
+regel = "Svaret som venter på godkjenning, sendes ikke når kravet det gjelder, er endret, trukket eller falt bort, eller når totalentreprenøren har endret en dato for et krav eller varsel i det samme sporet. Brevet som sendes, er det godkjenneren har lest, med fullmakten saken krever nå. Vedlegget i et svar som venter, kan ikke slettes."
 sted = ["server/godkjenner.ts:godkjenn", "database/objekter/koe_api.slett_vedlegg.sql"]
-belegg = ["GFK-U7", "GFK-U43", "BF-56 D-5"]
+belegg = ["GFK-U7", "GFK-U43", "GFK-U49", "BF-56 D-5"]
 utfall = "med videre"
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
@@ -2216,6 +2217,7 @@ dekker = [
   "M:S3557a",
   "M:S3557b",
   "M:S3557c",
+  "M:S3557e",
   "M:S818h",
   "M:S818j",
   "K:server/godkjenner.ts:KRAVET_ER_ENDRET:KRAVET_ER_ENDRET",
