@@ -1,0 +1,254 @@
+/**
+ * Forløpene modellen i Lean har skrevet ut, prøvd mot den ekte kjernen (#3498, avgjort 26.12). Hvert
+ * brev er her bare det det sier om forholdet, for utfallet av forholdet avhenger ikke av
+ * vederlaget og fristen. Hvert steg sendes gjennom kommandoen, og saken leses i begge formatene.
+ *
+ * Er kjernen og modellen uenige, gjelder vedtaket. Det kjernen ennå ikke kan, sier `venter`.
+ */
+
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { gunzipSync } from 'node:zlib';
+import { describe, expect, it } from 'vitest';
+import { utledJournal } from '../sakstyper/register.ts';
+import { avsluttetAvTe } from '../utledning/predikater.ts';
+import { KJERNE } from '../versjon.ts';
+import { type Data, PAABEROPELSE, sak, svar } from './brevsak.ts';
+import { iNyttFormat } from './nyttformat.ts';
+
+const MAPPE = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '../../docs/vedlegg/vernet-2026-12-25/modell/resultater'
+);
+
+type Sted = { brev: number } | { dokument: number };
+type OmForholdet =
+  | 'trekker'
+  | 'godtarAvslaget'
+  | { paaberoper: { grunn: string; dato: number; varsler: { sted: Sted }[] } }
+  | { hvis: { svar: string }[]; ellers: 'godkjent' | 'avslaatt' | 'frafalt' }
+  | { korrigererDatoen: number }
+  | { viserTil: unknown[] };
+interface Linje {
+  sett: string;
+  nr: number;
+  etter: number | null;
+  arv?: unknown;
+  hendelse: { brev?: { nr: number; forholdet?: OmForholdet | null } & Record<string, unknown> };
+  avvist: boolean;
+  utfall?: Utfall;
+}
+interface Utfall {
+  forholdetStaar: boolean;
+  forholdetAvklart: boolean;
+  avsluttet: boolean;
+}
+/** Kjeden av det brevene sier om forholdet, og utfallet etter det siste, eller `null` når det avvises. */
+interface Kjede {
+  steg: OmForholdet[];
+  utfall: Utfall | null;
+}
+
+const ANNET = ['vederlaget', 'fristen', 'varsler', 'omVarsler', 'spoer', 'svarerPaa', 'datoer'];
+const harInnhold = (v: unknown) => (Array.isArray(v) ? v.length > 0 : Boolean(v));
+
+/** De unike kjedene i fila. En kjede som gir flere utfall, avhenger av noe annet enn forholdet. */
+function kjedene(fil: string): Kjede[] {
+  const raa = readFileSync(join(MAPPE, fil));
+  const linjer = (fil.endsWith('.gz') ? gunzipSync(raa) : raa)
+    .toString('utf8')
+    .trimEnd()
+    .split('\n');
+  const foer = new Map<string, OmForholdet[]>();
+  const unike = new Map<string, Kjede>();
+  const flertydige = new Set<string>();
+  for (const linje of linjer) {
+    const l = JSON.parse(linje) as Linje;
+    if (l.etter === null && l.arv) continue;
+    const steg = l.etter === null ? [] : foer.get(`${l.sett}/${l.etter}`);
+    if (!steg) continue;
+    const { brev } = l.hendelse;
+    const om = brev?.forholdet;
+    // Et brev som avvises, kan være avvist for noe annet det sier.
+    if (l.avvist && (!om || ANNET.some((n) => harInnhold(brev![n])))) continue;
+    const ny = om ? [...steg, medEgetSted(om, brev!.nr)] : steg;
+    if (!l.avvist) foer.set(`${l.sett}/${l.nr}`, ny);
+    if (!om) continue;
+    const utfall = l.avvist
+      ? null
+      : {
+          forholdetStaar: l.utfall!.forholdetStaar,
+          forholdetAvklart: l.utfall!.forholdetAvklart,
+          avsluttet: l.utfall!.avsluttet,
+        };
+    const noekkel = JSON.stringify(ny);
+    const kjent = unike.get(noekkel);
+    if (kjent && JSON.stringify(kjent.utfall) !== JSON.stringify(utfall)) flertydige.add(noekkel);
+    unike.set(noekkel, { steg: ny, utfall });
+  }
+  for (const f of flertydige) unike.delete(f);
+  return [...unike.values()];
+}
+
+/** Datoen og nummeret på brevet betyr ikke noe her. Varselet er brevet selv, eller noe annet. */
+function medEgetSted(om: OmForholdet, nr: number): OmForholdet {
+  if (typeof om === 'string' || !('paaberoper' in om)) return om;
+  const { grunn, varsler } = om.paaberoper;
+  const eget = (s: Sted) => ('brev' in s && s.brev === nr ? { brev: 0 } : s);
+  return { paaberoper: { grunn, dato: 0, varsler: varsler.map((v) => ({ sted: eget(v.sted) })) } };
+}
+
+const KATEGORI: Record<string, [string, string]> = {
+  paaleggFraByggherren: ['endring', 'irregulaer_endring'],
+  paaleggFraMyndighet: ['endring', 'lovendring_gjenstand'],
+  lovEllerGebyr: ['endring', 'gebyrer_og_avgifter'],
+  samordning: ['endring', 'samordning'],
+  sviktEllerAnnet: ['svikt', 'medvirkning'],
+};
+
+/** Hvorfor kjeden venter, eller `null`. */
+function venter({ steg }: Kjede): string | null {
+  let grunn = '';
+  let godkjentEndring = false;
+  for (const om of steg) {
+    // KA-U13 i dagens kjerne. VS-U146 punkt 19 tillater trekket (FO-01 i målbildet).
+    if (om === 'trekker' && godkjentEndring) return 'trekket etter en godkjenning (#3529)';
+    if (typeof om === 'string') continue;
+    if ('korrigererDatoen' in om) return 'retting av datoer (steg 1b)';
+    if ('viserTil' in om) return 'et annet varsel (steg 2)';
+    if ('paaberoper' in om) {
+      grunn = om.paaberoper.grunn;
+      if (om.paaberoper.varsler.some((v) => !('brev' in v.sted && v.sted.brev === 0)))
+        return 'varselet i et dokument eller et annet brev (steg 1b)';
+    } else {
+      if (om.hvis.some((h) => h.svar !== 'avslaatt'))
+        return 'et annet svar når innsigelsen fører fram';
+      if (om.hvis.length && om.ellers === 'frafalt') return 'subsidiært frafall (#3529)';
+      if (om.hvis.length && grunn === 'sviktEllerAnnet')
+        return 'innsigelsen når forholdet ikke er en endring (#3529)';
+      godkjentEndring ||=
+        om.ellers === 'godkjent' && !om.hvis.length && grunn !== 'sviktEllerAnnet';
+    }
+  }
+  return null;
+}
+
+type Sak = ReturnType<typeof sak>;
+
+function kommandoen(s: Sak, om: OmForholdet): ['TE' | 'BH', Data] {
+  const { forhold } = s.u().spor;
+  if (om === 'trekker') return ['TE', { type: 'trekk', spor: 'forhold' }];
+  if (om === 'godtarAvslaget')
+    return [
+      'TE',
+      {
+        type: 'aksept',
+        spor: 'forhold',
+        svar: forhold.sisteSvar?.id ?? 'ingen',
+        regelversjon: KJERNE.regler.versjon,
+      },
+    ];
+  if ('paaberoper' in om) {
+    const [hovedkategori, underkategori] = KATEGORI[om.paaberoper.grunn]!;
+    const dato = hovedkategori === 'endring' ? 'paalegg_mottatt' : 'klar_over_forholdet';
+    return [
+      'TE',
+      {
+        ...PAABEROPELSE,
+        innhold: { hovedkategori, underkategori, [dato]: '2026-10-01' },
+      },
+    ];
+  }
+  if (!('ellers' in om)) throw new Error(`Steget venter: ${JSON.stringify(om)}`);
+  const krav = forhold.gjeldendeKrav;
+  const svaret = svar(
+    'forhold',
+    krav?.id ?? 'ingen',
+    {
+      resultat: om.ellers === 'frafalt' ? 'paalegg_frafalt' : om.ellers,
+      ...(krav?.innhold.hovedkategori === 'endring'
+        ? { grunnlag_varslet_i_tide: !om.hvis.length }
+        : {}),
+    },
+    {}
+  );
+  return forhold.gjeldendeSvar
+    ? ['BH', { type: 'revisjon', erstatter: forhold.gjeldendeSvar.id, svar: svaret }]
+    : ['BH', { type: 'brev', svar: [svaret] }];
+}
+
+const utfallet = (journal: Sak['journal']): Utfall => {
+  const u = utledJournal(journal, KJERNE);
+  expect(u.begrensninger).toEqual([]);
+  const avsluttet = Boolean(avsluttetAvTe(u));
+  return {
+    forholdetStaar: u.spor.forhold.gjeldendeKrav !== null && !avsluttet && !u.preklusjonGodtatt,
+    forholdetAvklart: u.forholdAvklart,
+    avsluttet,
+  };
+};
+
+/** Hva kjernen gjør annerledes enn modellen i kjeden, eller `null`. */
+function avviket({ steg, utfall }: Kjede): unknown {
+  const s = sak();
+  for (const [i, om] of steg.entries()) {
+    const [part, kommando] = kommandoen(s, om);
+    if (utfall === null && i === steg.length - 1)
+      return s.avvist(part, kommando) === null ? 'tatt imot' : null;
+    try {
+      s.send(part, kommando);
+    } catch (feil) {
+      return { steg: i + 1, feil: String(feil) };
+    }
+  }
+  for (const journal of [s.journal, iNyttFormat(s.journal)]) {
+    const naa = utfallet(journal);
+    if (JSON.stringify(naa) !== JSON.stringify(utfall)) return naa;
+  }
+  return null;
+}
+
+describe.each([
+  [
+    'funnene.jsonl',
+    {
+      klar: 13,
+      'varselet i et dokument eller et annet brev (steg 1b)': 5,
+      'subsidiært frafall (#3529)': 7,
+      'innsigelsen når forholdet ikke er en endring (#3529)': 2,
+    },
+  ],
+  [
+    'forloepene.jsonl.gz',
+    {
+      klar: 380,
+      'innsigelsen når forholdet ikke er en endring (#3529)': 85,
+      'subsidiært frafall (#3529)': 237,
+      'varselet i et dokument eller et annet brev (steg 1b)': 91,
+      'et annet varsel (steg 2)': 140,
+      'retting av datoer (steg 1b)': 229,
+      'trekket etter en godkjenning (#3529)': 24,
+    },
+  ],
+])('forholdet i %s', (fil, antall) => {
+  const kjeder = kjedene(fil);
+  const klare = kjeder.filter((k) => venter(k) === null);
+
+  it('har kjedene som prøves og venter', () => {
+    const grunnene = new Map<string, number>();
+    for (const k of kjeder) {
+      const grunn = venter(k) ?? 'klar';
+      grunnene.set(grunn, (grunnene.get(grunn) ?? 0) + 1);
+    }
+    expect(Object.fromEntries(grunnene)).toEqual(antall);
+  });
+
+  it('gir utfallet i modellen i kjernen, i begge formatene', () => {
+    const ulike = klare.flatMap((kjede) => {
+      const avvik = avviket(kjede);
+      return avvik === null ? [] : [{ ...kjede, avvik }];
+    });
+    expect(ulike).toEqual([]);
+  });
+});

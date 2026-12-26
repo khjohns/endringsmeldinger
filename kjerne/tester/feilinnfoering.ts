@@ -13283,6 +13283,66 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['har den som utarbeidet svaret og godkjenneren, med stillingen som er oppgitt'],
   },
+  {
+    id: 'F3524d',
+    feilklasse: 'innsigelsen etter punkt 32.2 i det nye formatet leses som ingen innsigelse',
+    fil: `${K}/spor/forhold/format.ts`,
+    endringer: [['iTide: !innsigelsen,', 'iTide: true,']],
+    mal: ['«mangler» leses fra svaret, og forholdet er ikke avklart'],
+  },
+  {
+    id: 'F3524e',
+    feilklasse:
+      'innsigelsen leses når forholdet ikke er en endring, og har da ingen virkning (#3529)',
+    fil: `${K}/spor/forhold/format.ts`,
+    endringer: [
+      ['if (innsigelsen && svar.varslingsplikt !== true)', 'if (innsigelser.length > 1)'],
+    ],
+    mal: ['med innsigelsen når forholdet ikke er en endring (#3529)'],
+  },
+  {
+    id: 'F3524f',
+    feilklasse: 'frafallet av pålegget leses sammen med innsigelsen etter punkt 32.2 (#3529)',
+    fil: `${K}/spor/forhold/format.ts`,
+    endringer: [["if (innsigelsen && resultat === 'frafalt')", 'if (innsigelser.length > 1)']],
+    mal: ['med innsigelsen og et frafall av pålegget (#3529)'],
+  },
+  {
+    id: 'F3524g',
+    feilklasse: 'påberopelsen viser til et varsel med en annen dato enn det har (VS-U146)',
+    fil: `${K}/spor/forhold/utledning.ts`,
+    endringer: [['if (dato !== v.henvisning.dato)', 'if (dato === null)']],
+    mal: ['med en annen dato enn varselet har'],
+  },
+  {
+    id: 'F3524h',
+    feilklasse: 'varslingsplikten i et svar i det nye formatet leses av dagens regelsett (MM-U9)',
+    fil: `${K}/utledning/oversettelsen.ts`,
+    endringer: [['    gjelderVarslingsplikten: () => varslingsplikt === true,\n', '']],
+    mal: ['plikten til å varsle er den svaret sier, også når regelsettet er endret (MM-U9)'],
+  },
+  {
+    id: 'F3524i',
+    feilklasse:
+      'uten varsler i påberopelsen gjelder innsigelsen kravet, ikke det første varselet (VS-U86)',
+    fil: `${K}/utledning/oversettelsen.ts`,
+    endringer: [["    varseletFoerBrevet(sakenNaa(foer), '32.2') ??\n", '']],
+    mal: ['F-1600-1'],
+  },
+  {
+    id: 'F3524k',
+    feilklasse: 'innsigelsen gjelder ikke varselet påberopelsen bygger på (VS-U146 punkt 9 og 12)',
+    fil: `${K}/utledning/oversettelsen.ts`,
+    endringer: [['    (paaberopelsen && varseletIPaaberopelsen(paaberopelsen, foer)) ??\n', '']],
+    mal: ['den nye versjonen viser til bare den nye versjonen selv'],
+  },
+  {
+    id: 'F3524j',
+    feilklasse: 'korrespondanse lagt til leses i det nye formatet (FM-02)',
+    fil: `${K}/format/leser.ts`,
+    endringer: [['dokument.svar.some((s) => s.uoversatt) || ', '']],
+    mal: ['svaret i korrespondanse lagt til, der dagens form fortsatt leses (FM-02)'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

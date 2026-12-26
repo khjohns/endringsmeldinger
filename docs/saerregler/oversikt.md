@@ -6,14 +6,14 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 
 |  | Rader | Gjenstår | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- |
-| **Kjernen** | 1496 | 1205 | 0 | 291 | 239 |
+| **Kjernen** | 1497 | 1205 | 1 | 291 | 239 |
 | **Serveren og basen** | 478 | 222 | 241 | 15 | 81 |
 
 ## Per del
 
 |  | Rader | Gjenstår | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- |
-| [Forholdet, bortfallet og saken på en tidligere dag (FH)](#fh) | 136 | 106 | 0 | 30 | 19 |
+| [Forholdet, bortfallet og saken på en tidligere dag (FH)](#fh) | 137 | 106 | 1 | 30 | 19 |
 | [Vederlaget: kravet, svaret og utregningen (VK)](#vk) | 123 | 103 | 0 | 20 | 17 |
 | [Vederlaget: det som fryses, leses og står i brevet (VT)](#vt) | 140 | 119 | 0 | 21 | 36 |
 | [Fristen (FT)](#ft) | 125 | 101 | 0 | 24 | 10 |
@@ -203,6 +203,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | FH-130 | Et krav som er trukket eller falt bort, vises til et nytt krav er sendt. Et trukket krav vises som trukket også når varselet i sporet står, og varslene vises sammen med det. | gjenstår |  |
 | FH-132 | Sakslisten viser også et varsel som står alene, uten et krav. | gjenstår |  |
 | FH-134 | Ingen regel leser en oppsummering som status, og en verdi som er avgrenset til én funksjon, leses ikke andre steder. | gjenstår |  |
+| FH-137 | Påberopelsen kan vise til varslene etter punkt 32.2 den bygger på. Varselet må stå i brevet selv eller i et tidligere brev i saken, med datoen det brevet hadde. | bygget | kjerne/tester/nyttformat.test.ts: med et varsel i et brev som ikke finnes<br>kjerne/tester/nyttformat.test.ts: med en annen dato enn varselet har |
 | FH-13 | Påberopes forholdet på nytt etter et trekk eller et godtatt avslag, oppgis datoen på nytt i saken. Om det er på nytt, avgjøres av dagen brevet er oppgitt sendt. | faller | OV-U151 og VS-U146 punkt 20: Forholdet tas opp i en ny sak, og datoen oppgis i påberopelsen der. |
 | FH-20 | Et varsel etter punkt 32.2 sendt etter at avslaget er godtatt, måles ikke mot påberopelsen før det, og innsigelsen mot det gamle varselet står ikke mot det nye. | faller | OV-U151 og VS-U146 punkt 20: Etter et godtatt avslag tar saken ikke imot et varsel. |
 | FH-65 | Avslår byggherren forholdet igjen etter at avslaget er godtatt, er saken fortsatt avsluttet. | faller | VS-U146 punkt 20 og OV-U151: Byggherren kan ikke svare på nytt i en avsluttet sak. OV-U147 er samlet i OV-U151. |

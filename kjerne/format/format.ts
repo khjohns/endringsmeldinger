@@ -19,6 +19,7 @@ import { artfelt, DATO, ID, KALENDERDAG, liste, objekt, TEKST, type Skjema } fro
 import {
   FORHOLDSINNHOLD,
   STANDPUNKT_I_FORHOLDET,
+  VARSLER_I_PAABEROPELSEN,
   TILLATTE_STANDPUNKTER_I_FORHOLDET,
 } from '../spor/forhold/format.ts';
 import {
@@ -111,7 +112,7 @@ export const KRAVINNHOLD: Record<
 
 /** Relasjonene i en kravversjon ut over `erstatter`, per spor. */
 const RELASJONER_I_KRAVET: Record<Spor, Record<string, Skjema>> = {
-  forhold: {},
+  forhold: VARSLER_I_PAABEROPELSEN,
   vederlag: {},
   frist: RELASJON_I_FRISTKRAVET,
 };

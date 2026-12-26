@@ -222,6 +222,8 @@ export type Standpunkt =
       hjemmel: Hjemmel;
       iTide: boolean;
       begrenset?: number;
+      /** Hva innsigelsen etter § 32.2 går ut på, i et svar i det nye formatet (VS-U146 punkt 14). */
+      mener?: MenerOmVarselet;
     }
   /**
    * § 33.6.2 annet ledd, VS-U95: byggherren gjør gjeldende at TEs begrunnelse `gjelder` ikke er et
@@ -301,6 +303,9 @@ export type Standpunkt =
       /** Byggherren mener at fristen skal bli 0 dager, og avslår ikke kravet (EO-U73 ledd 2). */
       blirNull?: true;
     };
+
+/** Varselet kom for sent, det mangler, eller byggherren mener begge deler. */
+export type MenerOmVarselet = 'for_sent' | 'mangler' | 'for_sent_og_mangler';
 
 /** Standpunktet til om et varsel kom i tide. Varselet om dagene etter § 33.6.1 er kravet. */
 export const erStandpunktTilVarsel = (
@@ -553,7 +558,16 @@ export interface Krav {
    * Satt når kravet sendes mens forespørselen fra løsningen er ubesvart.
    */
   gjelder?: string;
+  /** Varslene påberopelsen bygger på, i det nye formatet (VS-U146, #3524). */
+  varsler?: readonly VarselIPaaberopelsen[];
   innhold: Record<string, unknown>;
+}
+
+/** Varselet etter § 32.2 med brevet det står i, og datoen brevet hadde da påberopelsen ble sendt. */
+export interface VarselIPaaberopelsen {
+  id: string;
+  hjemmel: '32.2';
+  henvisning: { hendelse: string; dato: string };
 }
 
 export interface Svar {
@@ -587,6 +601,11 @@ export interface Svar {
   utregning: Record<string, unknown>;
   /** Brevet slik det ble sendt. Virkningen leses herfra (MM-U9). */
   beslutningsgrunnlag: Beslutningsgrunnlag;
+  /**
+   * Svaret er lest i det nye formatet, og varselet og beslutningsgrunnlaget er ikke regnet ut ennå.
+   * Utledningen gjør det (`oversettForholdet`), så ingen regel leser feltet.
+   */
+  uoversatt?: true;
 }
 
 /** Ett lag i raden for en post i utregningen. Uten `beloep` når tilbudet ikke er akseptert (KA-U72). */
