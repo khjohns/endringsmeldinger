@@ -41,7 +41,7 @@ describe('brevet i skjemaene for datoen har én dato (#3480)', () => {
   const sendt = { nummer: 1, omtale: 'brev K201-KOE-017-01 av 1. oktober 2026' };
   const lagtTil = {
     nummer: null,
-    omtale: TEKSTER.omtalenAvKorrespondansen('TE', 'brev', '2026-08-20'),
+    omtale: TEKSTER.omtalenAvKorrespondansen(['TE'], 'brev', '2026-08-20'),
   };
   const brev = (b: typeof sendt | typeof lagtTil, registrert: string) => ({
     ...b,

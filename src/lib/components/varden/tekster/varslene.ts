@@ -2,9 +2,8 @@ import type { Kravspor, Varselhjemmel } from '#kjerne/typer.ts';
 import type { Aarsaken } from '#lib/kjernesak/vederlagskrav.ts';
 import type { Brevref } from '../lesing';
 import type { Varselkilde } from '../varsellinjene';
-import { SAKSDELEN, brevref } from './felles';
+import { SAKSDELEN, VARSELNAVN, brevref } from './felles';
 import { haerdet, hjemmelsmerke, oppramset } from './format';
-import { LEGG_TIL } from './korrespondansen';
 import { liten } from './fristkrav';
 import { innsigelsesordene } from './svaret';
 
@@ -23,12 +22,12 @@ const VARSLENE_GITT = {
 /**
  * Tidslinja «Varsler og datoer» og blokken «Varsler du kan sende» på sidene for vederlaget og
  * fristen, og tidslinja på siden for forholdet (BF-52). Navnene er de samme som når et varsel
- * legges til (`LEGG_TIL.varselnavn`, U-2), som har kjernens navn på varslene i vederlaget.
+ * legges til i et dokument (`VARSELNAVN`, U-2), som har kjernens navn på varslene i vederlaget.
  */
 export const VARSLENE = haerdet({
   tittel: 'Varsler og datoer',
   blokk: 'Varsler du kan sende',
-  navn: (hjemmel: Varselhjemmel) => LEGG_TIL.varselnavn[hjemmel],
+  navn: (hjemmel: Varselhjemmel) => VARSELNAVN[hjemmel],
   punkt: hjemmelsmerke,
   send: 'Send varsel',
   /** U-4: navnet for skjermleseren sier hvilket varsel. */

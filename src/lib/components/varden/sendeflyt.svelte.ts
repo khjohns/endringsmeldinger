@@ -21,8 +21,6 @@ export interface Sendesteg {
   /** Kommandoen for brevet. */
   kommando: Kommando;
   vedlegg?: Vedlegg;
-  /** Kommandoen sendes uten brevkontroll, som et varsel som registreres (VS-U16). */
-  registrert?: (() => void) | null;
   /** Hindringen når kjernen ikke sier hvorfor. */
   kanIkkeLages: string;
   /** Årsaken kjernen gir når brevet ikke kan lages. Uten den: `brevaarsak`. */
@@ -64,7 +62,7 @@ export function sendeflyt(kjernesak: () => Kjernesakkontekst, hindringId: string
     await fokuser(() => document.getElementById(hindringId));
   }
 
-  /** Legger korrespondansen til i saken. Ellers står hindringen, og `false` gis tilbake. */
+  /** Legger dokumentet til i saken, uten brevkontroll. Ellers står hindringen, og `false` gis tilbake. */
   async function leggTil(kommando: Kommando, vedlegg: Vedlegg | undefined, kanIkkeLages: string) {
     const h = await leggTilISaken(kjernesak(), kommando, vedlegg, kanIkkeLages);
     if (h !== null) await hindre(h);
@@ -73,10 +71,6 @@ export function sendeflyt(kjernesak: () => Kjernesakkontekst, hindringId: string
 
   async function send(s: Sendesteg) {
     if (!kontroller(s.mangler)) return;
-    if (s.registrert) {
-      if (await leggTil(s.kommando, s.vedlegg, s.kanIkkeLages)) s.registrert();
-      return;
-    }
     const r = brevTilKontrollen(kjernesak(), s.kommando, s.vedlegg, s.aarsak);
     if (!r.brevet) return hindre(r.aarsak ?? s.kanIkkeLages);
     s.tilBrevkontrollen(r.brevet);

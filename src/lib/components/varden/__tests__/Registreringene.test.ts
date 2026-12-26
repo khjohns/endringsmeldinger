@@ -26,6 +26,7 @@ const reg = (
   registrert,
   sendt,
   sendemaate: null,
+  punkter: [{ id: `${id}-p`, avsender: 'TE', art: 'annet', spor: 'vederlag' }],
   vedlegg: filer.map((filnavn) => ({ vedlegg_id: `${id}-${filnavn}`, filnavn })),
   retter: null,
 });
@@ -39,9 +40,7 @@ const referatet = (egen: Registreringen, ...ogsaa: Registreringen[]) =>
     spor: ['vederlag'],
     beskrivelse: 'Referat fra byggemøte 7',
     korrespondansetype: 'moetereferat',
-    kategori: 'dokumentasjon',
     avsnitt: null,
-    ikkeFyltUt: null,
     rettetAv: null,
     ogsaaLagtTil: ogsaa,
     sammeOppgittAv: ogsaa.length ? ['TE'] : [],

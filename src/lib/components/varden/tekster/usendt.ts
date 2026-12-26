@@ -17,7 +17,7 @@ export const USENDT = haerdet({
     krav: 'kravet',
     varsel: 'varselet',
     brev: 'brevet',
-    korrespondanse: 'korrespondansen',
+    korrespondanse: 'dokumentet',
   },
   forklaring: (aarsak: string, det: string, lagtTil: boolean) =>
     `${aarsak}, så ${det} kan ikke ${lagtTil ? 'legges til' : 'sendes'}. Utkastet står til du forkaster det.`,

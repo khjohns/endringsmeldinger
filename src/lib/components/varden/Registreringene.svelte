@@ -7,13 +7,16 @@
 <script lang="ts">
   import { File } from 'lucide-svelte';
   import type { Snippet } from 'svelte';
+  import Dokumentpunkter from './Dokumentpunkter.svelte';
   import Knapp from './Knapp.svelte';
   import Melding from './Melding.svelte';
+  import { punkteneIRegistreringene } from './dokumentlista';
   import { registreringene, type Brevet, type Leveringen } from './lesing';
   import { LEVERINGEN, REGISTRERT, TRAADEN } from './tekster';
 
   let {
     brev,
+    saksbrev = [],
     vedleggslevering = new Map(),
     egen,
     onpaanytt,
@@ -23,6 +26,8 @@
     /** Det siden viser først ved et brev, som beløpet i et krav og varselet i et eldre krav (U-15). */
     oeverst?: Snippet<[Brevet]>;
     brev: Brevet;
+    /** Brevene i saken, for det punktene i dokumentet svarer på. */
+    saksbrev?: readonly Brevet[];
     /** Under 1181 px står registreringene i raden, som alt har kategorien, typen og tittelen. */
     iRaden?: boolean;
     vedleggslevering?: ReadonlyMap<string, Leveringen>;
@@ -32,6 +37,7 @@
   } = $props();
 
   const alle = $derived(registreringene(brev));
+  const punkter = $derived(punkteneIRegistreringene(alle));
   const sendt = $derived(REGISTRERT.sendtRadene(alle));
   const antall = $derived(alle.reduce((n, r) => n + r.vedlegg.length, 0));
   const stansede = $derived(
@@ -43,7 +49,7 @@
 <article class="registreringene" class:iRaden>
   {#if !iRaden}
     <p class="stempel">{REGISTRERT.stempel}</p>
-    <p class="type">{TRAADEN.dokumentasjon} · {REGISTRERT.typen(brev)}</p>
+    <p class="type">{REGISTRERT.merket(alle)} · {REGISTRERT.typen(brev)}</p>
     <h3>{TRAADEN.hva(brev)}</h3>
   {/if}
   <p class="lagt-til">
@@ -54,6 +60,13 @@
   </p>
 
   {#if oeverst}<div class="oeverst">{@render oeverst(brev)}</div>{/if}
+
+  {#if punkter.length}
+    <section>
+      <h4>{REGISTRERT.sagt}</h4>
+      <div class="sagt"><Dokumentpunkter {punkter} alle={saksbrev} /></div>
+    </section>
+  {/if}
 
   <section>
     <h4>{REGISTRERT.sendtTittel}</h4>
@@ -190,6 +203,11 @@
   }
   dl {
     margin-top: var(--spacing-2);
+  }
+  .sagt {
+    margin-top: var(--spacing-2);
+    padding-top: var(--spacing-2);
+    border-top: var(--rule);
   }
   .par {
     display: grid;

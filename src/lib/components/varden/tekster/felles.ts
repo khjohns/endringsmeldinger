@@ -1,4 +1,4 @@
-import { PARTENS, stor } from '#kjerne/frosset/brevdeler.ts';
+import { PARTEN, PARTENS, stor } from '#kjerne/frosset/brevdeler.ts';
 import { VEDERLAGSVARSLENES_NAVN } from '#kjerne/frosset/brevtittel.ts';
 import { KORRESPONDANSETYPEN } from '#kjerne/frosset/tekst.ts';
 import type { Betegnelse } from '#kjerne/utledning/visning.ts';
@@ -40,6 +40,9 @@ export const SPORNAVN: Record<Spor, string> = haerdet({
 });
 
 /** Kravet i bestemt form, slik visningen omtaler det (språkfila, «Kravet, ikke sporet»). */
+/** «totalentreprenøren», eller «totalentreprenøren og byggherren» når begge har sagt noe. */
+export const partene = (parter: readonly Part[]) => parter.map((p) => PARTEN[p]).join(' og ');
+
 export const SAKSDELEN: Record<Spor, string> = haerdet({
   forhold: 'forholdet',
   vederlag: 'vederlagsjusteringen',
@@ -54,10 +57,10 @@ export const KRAVET: Record<Spor, string> = haerdet({
 
 /**
  * Tittelen som ble frosset med brevet, med sakens kode (LV-U27; frosset etter LV-U2 og LV-U25,
- * med MM-U9). Et registrert brev har ingen, og får etiketten «Korrespondanse».
+ * med MM-U9). Et registrert brev har ingen, og får etiketten «Dokument».
  */
 export const brevtittel = (b: { art?: Brevet['art']; brevtittel: string | null }) =>
-  b.brevtittel ?? (b.art === 'registrert' ? 'Korrespondanse' : 'Brev');
+  b.brevtittel ?? (b.art === 'registrert' ? 'Dokument' : 'Brev');
 
 /**
  * Henvisningen til et brev i visningen, i kortform: «brev 3», med brevets nummer i saken. Brevet
@@ -132,9 +135,14 @@ export const BETEGNELSE: Record<Betegnelse, string> = haerdet({
   ingen_varsel_eller_krav: 'Ingen varsel eller krav i saken',
 });
 
-/** Korrespondansen slik et brev omtaler den (LV-U45): parten, typen og datoen. */
-export const omtalenAvKorrespondansen = (part: Part, type: Korrespondansetype, d: string) =>
-  `${PARTENS[part]} ${KORRESPONDANSETYPEN[type].ubestemt} av ${dato(d)}`;
+/** Korrespondansen slik et brev omtaler den (LV-U45): parten, typen og datoen. Har begge partene
+ * sagt noe i det, nevnes ingen av dem. */
+export const omtalenAvKorrespondansen = (
+  parter: readonly Part[],
+  type: Korrespondansetype,
+  d: string
+) =>
+  `${parter.length === 1 ? `${PARTENS[parter[0]!]} ` : ''}${KORRESPONDANSETYPEN[type].ubestemt} av ${dato(d)}`;
 
 /** VS-U146 punkt 20: hva totalentreprenøren kan gjøre når saken er avsluttet, eller blir det. */
 export const I_EN_NY_SAK =

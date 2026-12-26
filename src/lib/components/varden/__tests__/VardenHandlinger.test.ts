@@ -54,8 +54,8 @@ describe('Varden med brukerforløpet BF-01', () => {
         !iVarden.includes('krav:vederlag')
       )
         iVarden.push('krav:vederlag');
-      // Et varsel sendt på annen måte legges til med «Legg til korrespondanse» (#2591).
-      const leggTil = screen.queryByRole('button', { name: 'Legg til korrespondanse' });
+      // Et varsel sendt på annen måte legges til med «Legg til dokument» (#2591).
+      const leggTil = screen.queryByRole('button', { name: 'Legg til dokument' });
       expect(leggTil).toBeTruthy();
       const registrert = tilbudt.filter((n) => n.startsWith('varsle:'));
       expect(iVarden.filter((n) => n.startsWith('varsle:'))).toEqual([]);
