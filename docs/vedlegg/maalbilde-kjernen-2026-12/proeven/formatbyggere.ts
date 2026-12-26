@@ -2,7 +2,7 @@
 import type {
   Beloep, BestridtUtsagn, Brev, Dager, Dokument, Dokumentpunkt, FoerstGitt, FormenAvslaatt, Fristkrav, Fristpost, Fristpostsvar,
   Fristsvar, Fristutfall, Forholdssvar, Godkjenning, GodtattForm, Hendelse, Henvisning, HenvisningTilAnnenSak, HenvisningTilForespoersel, Hjemmel, ID,
-  Innsigelse, InnsigelseMotForholdet, InnsigelseMotFristen, InnsigelseMotVederlaget, Krav, Kravinnsigelse, KravetTapt, MerknadOmBegrunnelsen, MerknadOmVarselet, OmAarsaken, OmBeloepet, OmDagene, OmForholdet, OmFormen, Paaberopelse, Papirordre, Part, Svar, Utfall, Utsagn, Varsel,
+  Innsigelse, InnsigelseMotForholdet, InnsigelseMotFristen, InnsigelseMotVederlaget, Krav, Kravinnsigelse, KravetTapt, MerknadOmBegrunnelsen, MerknadOmVarselet, OmAarsaken, OmBeloepet, OmDagene, OmForholdet, OmFormen, OmInnsigelsen, Paaberopelse, Papirordre, Part, Svar, Utfall, Utsagn, Varsel,
   Vederlagskrav, Vederlagspost, Vederlagspostsvar, Vederlagssvar, Vederlagsutfall,
 } from './formatet.ts';
 
@@ -99,6 +99,8 @@ export const svikt = (id: ID, klarOver: Dag, mer: Opphav = {}): Paaberopelse => 
 // Svaret. Postene får ID-er av svaret de står i.
 export const forSent = (v: ID, mer: { foerst_gitt?: FoerstGitt } = {}): Innsigelse => ({ varsel: v, mener: 'for_sent', ...mer });
 export const mangler = (v: ID): Innsigelse => ({ varsel: v, mener: 'mangler' });
+/** Innsigelsen når kravposten ikke bygger på et varsel etter bestemmelsen (svar 83 A). */
+export const utenVarsel = (hjemmel: '34.1.3' | '34.3.3'): Innsigelse => ({ hjemmel, mener: 'mangler' });
 /** Innsigelsen etter 32.2, mot alle varslene om forholdet. */
 export const forholdetForSent: InnsigelseMotForholdet = { hjemmel: '32.2', mener: 'for_sent' };
 /** Innsigelsen etter 33.6.1, med dagene byggherren godkjenner hvis den fører fram. */
@@ -127,13 +129,15 @@ export const kr = (beloep: number, mer: Foerst = {}) => ({ beloep, ...mer });
 export const dgr = (dager: number, mer: Foerst = {}) => ({ dager, ...mer });
 export const TAPT: KravetTapt = { kravet_tapt: true };
 export const FORMEN_AVSLAATT: FormenAvslaatt = { oppgjoersform_avslaatt: true };
+/** ID-en til et varsel, eller bestemmelsen. */
+const om = (i: string) => (/^3[34]\./.test(i) ? { hjemmel: i } : { varsel: i });
 /** Oppgjørsformen, i svaret og i utfallet. Begrensningen står bare i utfallet. */
 export function justeres(): Justert;
 export function justeres(...av: M<ID>): GodtattForm;
-export function justeres(...av: ID[]) { return { oppgjoersform: 'enhetspriser' as const, justert: true as const, ...(av.length ? { begrenset_av: av as M<ID> } : {}) }; }
+export function justeres(...av: ID[]) { return { oppgjoersform: 'enhetspriser' as const, justert: true as const, ...(av.length ? { begrenset_av: av.map(om) as M<OmInnsigelsen> } : {}) }; }
 export function paaForm(oppgjoersform: 'enhetspriser' | 'regningsarbeid'): OmFormen;
 export function paaForm(oppgjoersform: 'enhetspriser' | 'regningsarbeid', ...av: M<ID>): GodtattForm;
-export function paaForm(oppgjoersform: 'enhetspriser' | 'regningsarbeid', ...av: ID[]) { return { oppgjoersform, ...(av.length ? { begrenset_av: av as M<ID> } : {}) }; }
+export function paaForm(oppgjoersform: 'enhetspriser' | 'regningsarbeid', ...av: ID[]) { return { oppgjoersform, ...(av.length ? { begrenset_av: av.map(om) as M<OmInnsigelsen> } : {}) }; }
 type Justert = Extract<OmFormen, { oppgjoersform: 'enhetspriser' }>;
 
 type Mersvar = { merknader?: M<MerknadOmVarselet> };
@@ -142,7 +146,7 @@ type Fsvar = Fristpostsvar & MotHele;
 type Vsvar = Vederlagspostsvar & MotHele;
 /** Svaret på én frist eller kravpost, med tallet eller oppgjørsformen. */
 export function post(id: ID, innsigelser: (Innsigelse | VedPosten)[], godkjenner: OmDagene, mer?: { merknader?: M<MerknadOmBegrunnelsen> }): Fsvar;
-export function post(id: ID, innsigelser: (Innsigelse | VedPosten)[], godkjenner: OmBeloepet, mer?: Mersvar & { begrenset?: Beloep }): Vsvar;
+export function post(id: ID, innsigelser: (Innsigelse | VedPosten)[], godkjenner: OmBeloepet, mer?: Mersvar & { begrenset?: Beloep; begrenset_justering?: Beloep }): Vsvar;
 export function post(id: ID, innsigelser: (Innsigelse | VedPosten)[], godkjenner: OmFormen | FormenAvslaatt, mer?: Mersvar & { hvis_kravets_oppgjoersform?: OmFormen; krever_tilbud?: Foerst }): Vsvar;
 export function post(id: ID, innsigelser: (Innsigelse | VedPosten)[], godkjenner: object, mer: object = {}) {
   const [mot, mine] = [innsigelser.filter((i) => 'mot' in i), innsigelser.filter((i) => !('mot' in i))];
@@ -196,7 +200,7 @@ export const teGodtar = (id: ID, naar: Dag, gjelder: ID, utfall: Utfall, mer: Fo
 export const teTrekker = (id: ID, naar: Dag, gjelder: ID, utfall: Utfall) => sier(id, 'TE', naar, { id: `u-${id}`, art: 'trekk', gjelder, utfall });
 /** Det som var krevd for posten, det som er godtatt, og alle innsigelsene i svaret på den: varselet eller bestemmelsen. */
 export const gir = <U extends Vederlagsutfall | Fristutfall>(post: ID, krevd: U['krevd'], godtatt: U['godtatt'], ...innsigelser: string[]) => ({
-  post, krevd, godtatt, ...(innsigelser.length ? { innsigelser: innsigelser.map((i) => (/^3[34]\./.test(i) ? { hjemmel: i } : { varsel: i })) } : {}),
+  post, krevd, godtatt, ...(innsigelser.length ? { innsigelser: innsigelser.map(om) } : {}),
 }) as U;
 type OmPostene = Extract<Utfall, { poster: unknown[] }>;
 export const omKronene = (...poster: M<Vederlagsutfall>): OmPostene => ({ poster });

@@ -4,12 +4,12 @@
  */
 import { execFileSync } from 'node:child_process';
 import type {
-  Brev, Dokument, Fristkrav, Fristutfall, FoerstGitt, Hendelse, Henvisning, HenvisningTilAnnenSak, Hjemmel, ID, Innsigelse, Krav, Kravinnsigelse, InnsigelseMotForholdet, OmAarsaken, OmInnsigelsen, Part, Svar,
+  Brev, Dokument, Fristkrav, Fristutfall, FoerstGitt, Hendelse, Henvisning, HenvisningTilAnnenSak, Hjemmel, ID, Innsigelse, Krav, Kravinnsigelse, InnsigelseMotForholdet, MerknadOmVarselet, OmAarsaken, OmInnsigelsen, Part, Svar,
   Utfall, Utsagn, Varsel, Vederlagskrav, Vederlagspost, Vederlagsutfall,
 } from './formatet.ts';
 import {
-  bhSvarer, d, dgr, forholdetForSent, forholdssvar, FORMEN_AVSLAATT, forSent, forSentEtter, frist, fristkrav, fristsvar, henv, ikkeHindret, ikkeSkrevet, justeres, justert, kr, kravetForSent, p, paaForm, paalegg, post,
-  regning as regningsarbeid, rigg, sier, spoer, spurtI, svarForSent, teKrever, tePaaberoper, varsel, vederlagskrav, vederlagssvar,
+  bhSvarer, d, dgr, enhetspriser, forholdetForSent, forholdssvar, FORMEN_AVSLAATT, forSent, forSentEtter, frist, fristkrav, fristsvar, henv, ikkeHindret, ikkeSkrevet, justeres, justert, kr, kravetForSent, manglerEtter, p, paaForm, paalegg, post,
+  regning as regningsarbeid, rigg, sier, spoer, spurtI, svarForSent, svikt, teKrever, tePaaberoper, utenVarsel, varsel, vederlagskrav, vederlagssvar, type M,
 } from './formatbyggere.ts';
 import { FORLOEP } from './formatforloepene.ts';
 import { detFoerste, etter, gjelderPosten, harBeloep, leddene, leddeneOmForholdet, omFristen, type Gir, type Hjemler, type Krevdpost, type Leddene, type OmKravet, type Postsvaret } from './ledd.ts';
@@ -92,7 +92,7 @@ function navnet(g: Gir): string {
   if ('resultat' in g) return g.resultat;
   if ('oppgjoersform_avslaatt' in g) return ['oppgjørsformen avslått', g.staar_igjen ? `står igjen: ${g.staar_igjen}` : ''].filter(Boolean).join(', ');
   if ('oppgjoersform' in g)
-    return [g.oppgjoersform, g.justert ? 'justert' : '', 'begrenset_av' in g && g.begrenset_av ? `begrenset av ${g.begrenset_av.join(' og ')}` : '', 'staar_igjen' in g && g.staar_igjen ? `står igjen: ${g.staar_igjen}` : ''].filter(Boolean).join(', ');
+    return [g.oppgjoersform, g.justert ? 'justert' : '', 'begrenset_av' in g && g.begrenset_av ? `begrenset av ${g.begrenset_av.map((i) => i.varsel ?? i.hjemmel).join(' og ')}` : '', 'staar_igjen' in g && g.staar_igjen ? `står igjen: ${g.staar_igjen}` : ''].filter(Boolean).join(', ');
   return String(tall(g));
 }
 /** Varselet innsigelsen gjelder, eller bestemmelsen når den gjelder hele posten. */
@@ -144,7 +144,8 @@ function utfallet(hh: Hendelse[], spor: NonNullable<Rad['spor']>, part: Part = '
       [svar, godtatt] = [s, false];
       if (s.spor === 'forhold') {
         const r = s.godkjenner.resultat;
-        frafalt = r === 'frafalt';
+        // 82 B: Et subsidiært frafall gjør ikke forholdet avklart.
+        frafalt = r === 'frafalt' && !s.innsigelser;
         if (r === 'avslaatt') sisteAvslag = s.id;
         else avsluttet = false;
         tapt = false;
@@ -428,7 +429,7 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
     const mine = new Set((k.varsler ?? []).map((v) => v.id));
     const brukt = new Set(poster.flatMap((x) => x.varsler ?? []));
     nei([...brukt].every((v) => mine.has(v) && !omAarsaken(etterHva(v))) && [...mine].every((v) => brukt.has(v) || omAarsaken(etterHva(v))), `${k.id}: varslene i kravet og postene er ulike`);
-    // 76 D og 77 D: Kravet viser til alle varslene om årsaken i saken. Ved en endring trengs ikke det etter 34.1.2, og byggherren svarer ikke på det.
+    // 76 D og 77 D: Kravet viser til alle varslene om årsaken i saken. Ved en endring trengs ikke det etter 34.1.2. Byggherren kan likevel gjøre innsigelsen (svar 83 A).
     const hjemmel = k.spor === 'frist' ? '33.4' : '34.1.2';
     const grunnlaget = [...krav.values()].filter((x) => x.spor === 'forhold').at(-1);
     const endring = k.spor === 'vederlag' && gjelderEnEndring();
@@ -516,7 +517,6 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
           else if (u.begrunnelse) nei(begrunnelser.has(u.begrunnelse), `${u.id} viser til en ukjent begrunnelse`);
           else nei(Boolean(v), `${u.id} viser til et ukjent varsel`);
           // P16 og 76 D punkt 2: Viser et krav som står til varselet, svarer byggherren i svaret på kravet.
-          if (v?.hjemmel === '34.1.2') nei(!gjelderEnEndring(), `${u.id} svarer på et varsel etter 34.1.2 for en endring`);
           if (v) nei(!kravSomStaar().some((k) => k.varsler?.some((x) => x.id === v.id)), `${u.id} svarer bare på ${v.id}, som et krav viser til`);
           if (u.justering) { nei(v?.hjemmel === '34.3.3', `${u.id} svarer på en justering uten et varsel etter 34.3.3`); foerst(u.justering, h); }
           foerst(u, h);
@@ -541,11 +541,7 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
         nei(kravene(hh, h.part === 'BH' ? 'TE' : 'BH').some((x) => x.id === k.id), `${s.id} svarer på partens eget krav`);
         if (s.spor === 'forhold') {
           foerst(s.godkjenner, h);
-          nei(!s.innsigelser || s.godkjenner.resultat !== 'frafalt', `${s.id} frafaller pålegget og har en innsigelse etter 32.2 (GR-U41 punkt 2)`);
-          for (const i of s.innsigelser ?? []) {
-            foerst(i, h);
-            nei(Boolean(k.varsler?.some((v) => v.hjemmel === '32.2')), `${s.id}: ${k.id} har ikke noe varsel etter 32.2`);
-          }
+          for (const i of s.innsigelser ?? []) foerst(i, h);
           nei(Boolean(s.innsigelser) || s.godkjenner.resultat === 'avslaatt' || !s.akseptfrist, `${s.id} har en akseptfrist, men ingenting å godta`);
           continue;
         }
@@ -580,8 +576,6 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
       i.foresporsler?.forEach((f) => spurtOm(s.id, f, h));
       nei(new Set(i.foresporsler?.map((f) => f.element)).size === (i.foresporsler?.length ?? 0), `${s.id} viser to ganger til den samme forespørselen`);
       nei(i.poster.some((y) => !y.gjelder_ikke), `${s.id}: innsigelsen etter ${i.hjemmel} gjelder ingen av postene`);
-      // Ved en endring trengs ikke varselet etter 34.1.2, og kravet viser da ikke til noe.
-      if (i.hjemmel === '34.1.2') nei(Boolean(k.varsler?.some((v) => v.hjemmel === '34.1.2')), `${s.id}: ${k.id} har ikke noe varsel etter 34.1.2`);
       for (const y of i.poster) {
         foerst(y, h);
         const x = postene(s).find((z) => z.post === y.post);
@@ -605,12 +599,15 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
     for (const i of innsigelser) {
       foerst(i, h);
       if (i.varsel) nei(sine.includes(i.varsel), `${svar}: posten ${x.post} bygger ikke på ${i.varsel}`);
+      // 83 A: Innsigelsen kan alltid legges til. Bygger posten på et varsel etter bestemmelsen, sier den hvilket.
+      else if (i.hjemmel !== '33.6.1') nei(!sine.some((v) => etterHva(v) === i.hjemmel), `${svar}: innsigelsen etter ${i.hjemmel} sier ikke hvilket varsel den gjelder i ${x.post}`);
       nei(INNSIGELSER[k.spor].includes(etter(i, etterHva)), `${svar}: innsigelsen mot ${gjelder(i)} er etter en annen bestemmelse enn kravet`);
       if (i.godkjenner) tallet(i.godkjenner);
     }
     nei(new Set(innsigelser.map(gjelder)).size === innsigelser.length, `${svar} har to innsigelser mot det samme for ${x.post}`);
     for (const m of x.merknader ?? []) {
-      nei(m.varsel ? sine.includes(m.varsel) : begrunnelser.has(m.begrunnelse!), `${svar}: merknaden gjelder et annet varsel`);
+      if (m.hjemmel) nei(!sine.some((v) => etterHva(v) === m.hjemmel), `${svar}: merknaden etter ${m.hjemmel} sier ikke hvilket varsel den gjelder i ${x.post}`);
+      else nei(m.varsel ? sine.includes(m.varsel) : begrunnelser.has(m.begrunnelse!), `${svar}: merknaden gjelder et annet varsel`);
       // VS-U146 punkt 12 og V8, og OV-U115 punkt 25.
       if (m.varsel && etterHva(m.varsel)) nei(etterHva(m.varsel) === '34.4', `${svar} har en merknad til ${m.varsel}, men bare den etter 34.4 er uten følge`);
       foerst(m, h);
@@ -622,9 +619,11 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
     }
     if (harBeloep(x)) {
       if ('dager' in q || krevdTall(q) === null) return nei(false, `${svar}: et beløp for ${x.post}, som er krevd uten beløp`);
-      const begrenses = innsigelser.some((i) => etter(i, etterHva) === '34.1.3');
-      nei(Boolean(x.begrenset) === begrenses, `${svar}: ${begrenses ? 'mangler' : 'har'} det begrensede tallet for ${x.post}`);
-      if (x.begrenset) tallet(x.begrenset);
+      for (const [hjemmel, g] of [['34.1.3', x.begrenset], ['34.3.3', x.begrenset_justering]] as const) {
+        const begrenses = innsigelser.some((i) => etter(i, etterHva) === hjemmel);
+        nei(Boolean(g) === begrenses, `${svar}: ${begrenses ? 'mangler' : 'har'} det begrensede tallet etter ${hjemmel} for ${x.post}`);
+        if (g) tallet(g);
+      }
       return stiger(svar, q, l);
     }
     // Svaret er en oppgjørsform. Rigg og drift har ingen, så byggherren skriver et tall (OV-U89 punkt 17 og VS-U165).
@@ -638,7 +637,7 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
       tallet(hvisKravets);
       nei(denSamme(hvisKravets) && !denSamme(x.godkjenner), `${svar}: svaret for det tilfellet at kravets oppgjørsform gjelder, er om en annen form`);
       nei(krevdTall(q) === null, `${svar}: svaret tar ikke stilling til beløpet når tilbudet i ${x.post} ikke godtas`);
-    } else nei(denSamme(x.godkjenner) || !innsigelser.some((i) => etter(i, etterHva) === '34.3.3'), `${svar} sier ikke hva som gjelder hvis enhetsprisene gjelder, men har en innsigelse etter 34.3.3`);
+    } else nei(denSamme(x.godkjenner) || !('justert' in q && q.justert) || !innsigelser.some((i) => etter(i, etterHva) === '34.3.3'), `${svar} sier ikke hva som gjelder hvis enhetsprisene gjelder, men har en innsigelse etter 34.3.3`);
     // OV-U115 punkt 5a gjelder det som står først i svaret (svar 81 A).
     const kravetsForm = (g: Gir) => denSamme(g) && Boolean((g as { justert?: true }).justert) === Boolean('justert' in q && q.justert);
     if (x.krever_tilbud) { foerst(x.krever_tilbud, h); nei(!kravetsForm(x.godkjenner), `${svar} krever et tilbud, men godkjenner formen i ${x.post}`); }
@@ -736,7 +735,7 @@ console.log(`dagene i fristen og fullmakten: ${DAGENE.length}`);
 
 /**
  * Alle tallene i svaret, regnet av `ledd.ts`. RS er kolonnen «Tallene i svaret» i tabellene. RS-46 har også begrensningen etter
- * V38. LD følger 78 C, og D-forløpene 76 D, 77 D og arbeidsvalgene 1 til 3.
+ * 34.1.3 (VS-U165). LD følger 78 C, og D-forløpene 76 D, 77 D og arbeidsvalgene 1 til 3.
  */
 const J = 'enhetspriser, justert';
 const [J6, J7, J67] = ['v6', 'v7', 'v6 og v7'].map((v) => `${J}, begrenset av ${v}`);
@@ -863,7 +862,18 @@ const FEILENE: [string, string, unknown, string][] = [
   ['CF-18', '2.svar.0.poster.2', { id: 'x', post: 'P3', godkjenner: { oppgjoersform: 'regningsarbeid' } }, 'ikke et tall for rigg og drift'],
   ['K-1', '5.svar.0.innsigelser.0.foresporsler.1', { hendelse: 'b2', dato: d(10, 3), element: 'f1' }, 'to ganger til den samme forespørselen'],
   ['RS-31', '1.svar.0.poster.0.hvis_kravets_oppgjoersform', undefined, 'ikke hva som gjelder hvis enhetsprisene gjelder'],
-  ['K-6-innsigelsen', '3.svar.0.godkjenner.resultat', 'frafalt', 'frafaller pålegget og har en innsigelse'],
+  // 82 B og 83 A
+  ['I-1-godtatt', '4.utsagn.0.utfall', {}, 'utfallet i'],
+  ['I-2', '1.svar.1.poster.0.begrenset', undefined, 'mangler det begrensede tallet etter 34.1.3'],
+  ['I-2', '1.svar.1.poster.0.begrenset', { beloep: 260000 }, 'bedre enn det neste'],
+  ['I-2', '2.utsagn.0.utfall.poster.0.godtatt.beloep', 250000, 'utfallet i'],
+  ['I-3', '2.utsagn.0.utfall.poster.0.innsigelser', undefined, 'utfallet i'],
+  ['I-5', '1.svar.1.poster.0.begrenset_justering', undefined, 'mangler det begrensede tallet etter 34.3.3'],
+  ['I-5', '1.svar.1.poster.0.begrenset_justering', { beloep: 30 }, 'bedre enn det neste'],
+  ['I-5b', '2.utsagn.0.utfall.poster.0.godtatt.begrenset_av', undefined, 'utfallet i'],
+  ['I-6', '2.utsagn.0.utfall.poster.0.godtatt.begrenset_av', undefined, 'utfallet i'],
+  ['RS-04', '1.svar.0.poster.0.innsigelser.0', { hjemmel: '34.1.3', mener: 'mangler' }, 'sier ikke hvilket varsel den gjelder'],
+  ['F36', '2.svar.0.poster.0.merknader.0', { hjemmel: '34.4', mener: 'mangler' }, 'sier ikke hvilket varsel den gjelder'],
   // Innsigelsen mot hele kravet
   ['D-16-gjelder-ikke', '4.svar.0.innsigelser.0.poster.1', undefined, 'sier ikke for hver post'],
   ['D-16-gjelder-ikke', '4.svar.0.innsigelser.0.poster.1.post', 'Overtakelse', 'sier ikke for hver post'],
@@ -881,7 +891,6 @@ const FEILENE: [string, string, unknown, string][] = [
   ['D-10', '5.utsagn.0', { id: 'u', art: 'bytte_av_varsel', poster: ['T1'], fra: 'v1', til: [{ id: 'v2', hjemmel: '33.4', henvisning: { hendelse: 'e1', dato: d(1, 3) } }] }, 'bytter et varsel som gjelder hele kravet'],
   ['D-10', '5.utsagn.0.varsel.henvisning', { hendelse: 'b5', dato: d(2, 4) }, 'viser til et varsel i det samme brevet'],
   ['D-3-svaret', '6.utsagn.0.varsel', 'v1', 'som et krav viser til'],
-  ['N39', '1.svar.1.innsigelser', [{ hjemmel: '34.1.2', mener: 'for_sent', poster: [{ post: 'P1', beloep: 0 }] }], 'har ikke noe varsel etter 34.1.2'],
   ['N26', '0.krav.1.varsler', undefined, 'har ikke noe varsel etter 34.1.2'],
   ['N39', '0.krav.1.varsler', [{ id: 'v9', hjemmel: '34.1.2', henvisning: { hendelse: 'b1', dato: d(1) } }], 'for en endring'],
   ['N20', '0.krav.0.varsler.0', undefined, 'har ikke noe varsel etter 33.4'],
@@ -903,7 +912,6 @@ const FEILENE: [string, string, unknown, string][] = [
   ['RS-02', '1.svar.0.godkjenner_hele_kravet', true, 'feil at hele kravet er godkjent'],
   ['RS-01', '1.svar.0.godkjenner_hele_kravet', false, 'ikke at hele kravet er godkjent'],
   ['N37', '3.svar.0.maa_godtas_paa_nytt', undefined, 'godtas på nytt'],
-  ['SU-33', '0.krav.0.varsler', undefined, 'har ikke noe varsel etter 32.2'],
   ['SU-32', '1.svar.0.akseptfrist', d(20), 'ingenting å godta'],
   ['RS-37', '1.svar.0.poster.1', undefined, 'svarer ikke på hver post'],
   ['CF-18', '2.svar.0.poster.0.godkjenner', { oppgjoersform: 'regningsarbeid' }, 'krever et tilbud, men godkjenner formen'],
@@ -965,7 +973,8 @@ console.log(`feil lagt inn: ${FEILENE.length}`);
 
 /**
  * Svar 81 A: Hvilken oppgjørsform byggherren enn mener gjelder, og om de krever et tilbud eller mener at fremdriften ikke ble hindret, kan de ha
- * alle innsigelsene samtidig. Svaret sier hva hver av dem fører til, og kan sendes. Frafallet av pålegget er ikke med (GR-U41 punkt 2).
+ * alle innsigelsene samtidig. Svaret sier hva hver av dem fører til, og kan sendes. Det gjelder også frafallet av pålegget (82 B), og når
+ * totalentreprenøren har beskrevet kravet slik at varselet ikke trengs (83 A).
  */
 let valgene = 0;
 {
@@ -1006,8 +1015,27 @@ let valgene = 0;
     const s = fristsvar('s1', 'k1', post('T1', [forSentEtter('33.4', dgr(0)), svarForSent(dgr(0), spurtI('bf', 2, 'f1')), kravetForSent(dgr(6))], dgr(14)));
     proev(`valg: ${hindret ? 'hindret' : 'ikke hindret'}`, [sier('b0', 'TE', 1, { art: 'varsel', ...v2 }), sier('bf', 'BH', 2, spoer('f1')), teKrever('b1', 3, fristkrav('k1', [v2, v3], [frist('T1', 14, ['v3'])])), bhSvarer('b2', 9, hindret ? s : ikkeHindret(s))], '33.4', '33.6.2', '33.6.1');
   }
-  const paaberopt = tePaaberoper('b1', 1, paalegg('k0', 1, [varsel('v0', '32.2', henv('b1', 1))]));
-  for (const r of ['godkjent', 'avslaatt'] as const) { valgene++; feil.push(...kontroller(`valg: forholdet er ${r}`, [paaberopt, bhSvarer('b2', 9, forholdssvar('s0', 'k0', r, forholdetForSent))], {})); }
+  const v0 = varsel('v0', '32.2', henv('b1', 1));
+  for (const paaberopt of [paalegg('k0', 1, [v0]), svikt('k0', 1)]) for (const r of paaberopt.hovedkategori === 'endring' ? ['godkjent', 'avslaatt', 'frafalt'] as const : ['godkjent', 'avslaatt'] as const) {
+    valgene++;
+    const hh: Hendelse[] = [tePaaberoper('b1', 1, paaberopt), bhSvarer('b2', 9, forholdssvar('s0', 'k0', r, forholdetForSent))];
+    feil.push(...kontroller(`valg: ${paaberopt.hovedkategori} er ${r}`, hh, {}));
+    sjekk(utfallet(hh, 'forhold') === 'ikke avklart', `valg: ${paaberopt.hovedkategori} er ${r}: ${utfallet(hh, 'forhold')}`);
+  }
+  // 83 A: Kravposten bygger ikke på noe varsel, og forholdet er en endring. Byggherren har likevel alle innsigelsene, uansett hva de svarer.
+  const [ingenVarsler, merknad] = [[utenVarsel('34.1.3'), utenVarsel('34.3.3')], { merknader: [{ hjemmel: '34.4', mener: 'mangler' }] as M<MerknadOmVarselet> }];
+  const krevde: [string, Vederlagspost][] = [['fast sum', p('P1', 100, [])], ['rigg og drift', rigg('P1', 100, [])], ['enhetspriser', enhetspriser('P1', [])], ['særskilt fast sum', p('P1', 100, [], prod)], ['justerte enhetspriser', justert('P1', 100, [])], ['regningsarbeid', regningsarbeid('P1', [])]];
+  for (const [hva, q] of krevde) {
+    const svarene = [
+      ...('beloep' in q ? [post('P1', [manglerEtter('34.1.2', kr(0)), ...ingenVarsler], kr(80), { begrenset: kr(20), begrenset_justering: kr(50), ...merknad })] : []),
+      ...(hva === 'rigg og drift' ? [] : [regning, enhet, just].map((form) => {
+        const annen = hva === 'justerte enhetspriser' && form === regning;
+        return post('P1', [ikkeSkrevet('34.1.2'), ...ingenVarsler], form, { ...(annen ? { hvis_kravets_oppgjoersform: just } : {}), ...merknad });
+      })),
+    ];
+    for (const x of svarene)
+      proev(`valg uten varsel: ${hva}`, [teKrever('b1', 1, paalegg('k0', 1, [v0]), vederlagskrav('k1', [], [q])), bhSvarer('b2', 9, vederlagssvar('s1', 'k1', x))], '34.1.2', '34.1.3', '34.3.3');
+  }
 }
 console.log(`valgene i svaret, med alle innsigelsene: ${valgene}`);
 

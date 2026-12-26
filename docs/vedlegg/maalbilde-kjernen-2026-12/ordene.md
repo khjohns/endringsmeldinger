@@ -61,7 +61,7 @@ De fem med **uthevet skrift** er nye og kan misforstås. De står i spørsmålet
 | Bestemmelsen | Punktet i NS 8407 innsigelsen gjelder |
 | Varslene, forespørslene og kravpostene | Hvilke varsler kravet bygger på, hvilke forespørsler innsigelsen gjelder, og hvilken kravpost eller frist svaret gjelder |
 | Det byggherren godkjenner | Beløpet, dagene eller oppgjørsformen når ingen innsigelse fører fram |
-| Det begrensede beløpet | Beløpet når varselet etter punkt 34.1.3 kom for sent |
+| De begrensede beløpene | Beløpet når varselet etter punkt 34.1.3 mangler eller kom for sent, og beløpet når det gjelder varselet etter punkt 34.3.3 |
 | Hvis totalentreprenørens oppgjørsform gjelder | Det byggherren mener da, når de selv mener at en annen gjelder |
 | Det som ikke har noen følge | At det ikke ble varslet før regningsarbeidet (punkt 34.4), eller at en begrunnelse uten dager ikke er et svar (punkt 33.6.2) |
 | Hele kravet er godkjent | Ja eller nei |

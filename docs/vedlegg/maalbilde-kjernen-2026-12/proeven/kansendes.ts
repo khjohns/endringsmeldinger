@@ -103,7 +103,7 @@ function svaretKanSendes(s: Sak, slag: Slag, u: Utfylling): boolean {
   const gjelder = (hva: 'hvisForSent' | 'hvisSvaretForSent') => u.poster.some((x) => x[hva] !== 'gjelderIkke');
   return (
     krav.every((p, i) => postenKanSendes(slag, u, p, u.poster[i]!, ledd[i]!)) &&
-    (!u.forSent || (gjelder('hvisForSent') && (slag === 'fristen' || !sakenErEndring(s.stillingen)))) &&
+    (!u.forSent || gjelder('hvisForSent')) &&
     // 76 D punkt 5: Byggherren har spurt i et brev, også i en annen sak.
     (!u.svaretForSent.length || (slag === 'fristen' && gjelder('hvisSvaretForSent') && erUnike(u.svaretForSent) && u.svaretForSent.every((n) => harSpurt(s, n)))) &&
     (!u.ikkeHindret || slag === 'fristen')
@@ -116,9 +116,10 @@ function svaretOmForholdetKanSendes(s: Sak, t: Tilfeller<Standpunkt>): boolean {
   if (!p) return false;
   return (
     t.hvis.length <= 1 &&
-    // Svar 80 A: Innsigelsen er ett standpunkt til alle varslene. Fører den fram, er retten til å påberope endringen tapt.
-    t.hvis.every(({ innsigelse: i, svar }) => er<unknown>(i, { forSent: 'p32_2' }) && erEndring(p.grunn) && svar === 'avslaatt') &&
-    (!alle(t).includes('frafalt') || (!t.hvis.length && (p.grunn === 'paaleggFraByggherren' || p.grunn === 'samordning')))
+    // Svar 80 A og 83 A: Innsigelsen er ett standpunkt til alle varslene, også når totalentreprenøren ikke påberoper en endring. Fører den fram, er retten tapt.
+    t.hvis.every(({ innsigelse: i, svar }) => er<unknown>(i, { forSent: 'p32_2' }) && svar === 'avslaatt') &&
+    // Et subsidiært frafall står etter innsigelsen (svar 82 B).
+    (t.ellers !== 'frafalt' || p.grunn === 'paaleggFraByggherren' || p.grunn === 'samordning')
   );
 }
 
@@ -177,7 +178,7 @@ function omForholdetKanSendes(s: Sak, o: OmForholdet): boolean {
 function varseletKanBesvares(s: Sak, v: Varsel, innsigelse: boolean): boolean {
   const x = s.stillingen;
   const iBruk = (staar(x.forhold) && inneholder(x.forhold.paaberopt!.varsler, v)) || SLAG.some((slag) => x[slag].krav && (inneholder(s.kravetsVarsler[slag], v) || x[slag].krav.some((p) => inneholder(p.varsler, v))));
-  return inneholder(s.varslet, v) && !iBruk && !(v.punkt === 'p34_1_2' && sakenErEndring(x)) && (innsigelse || inneholder(s.innsagt, v) || v.punkt === 'p34_3_3');
+  return inneholder(s.varslet, v) && !iBruk && (innsigelse || inneholder(s.innsagt, v) || v.punkt === 'p34_3_3');
 }
 
 // ── Datoene ──

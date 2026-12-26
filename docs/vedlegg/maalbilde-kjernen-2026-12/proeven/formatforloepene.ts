@@ -4,7 +4,7 @@ import {
   avslutter, begrunnelsen, bestrid, betinget, bhSvarer, bortfalt, brev, bytter, d, dgr, dokument, elementISak, enhetspriser, forholdetForSent, forholdetTapt, forholdssvar, FORMEN_AVSLAATT, forSent,
   forSentEtter, frist, fristkrav, fristsvar, gir, gittI, godkjent, hele, heleIgjen, henv, innlegg, iSak, justeres, justert, kr, kreverTilbud, mangler, manglerEtter,
   omDagene, omKronene, p, paaForm, paalegg, papirordre, post, regning, retter, rigg, sa, sier, spoer, spurtI, svarForSent, noenIkkeBesvart, beggeEtter, gjelderIkke, ikkeHindret, ikkeSkrevet, kravetForSent, svikt, TAPT, teGodtar, teKrever,
-  tePaaberoper, teTrekker, varsel, varslet, vederlagskrav, vederlagssvar, viserTil, type M, type Tilfelle,
+  tePaaberoper, teTrekker, utenVarsel, varsel, varslet, vederlagskrav, vederlagssvar, viserTil, type M, type Tilfelle,
 } from './formatbyggere.ts';
 
 /** Varslet om forholdet 1.3, og byggherren har bedt om dagene for steinen (N57 og N63). */
@@ -47,7 +47,7 @@ const VARSLET_TO_GANGER: M<Hendelse> = [
   sier('b0', 'TE', 2, { art: 'varsel', ...varsel('v1', '32.2', henv('b0', 2)) }), sier('b1', 'TE', 4, { art: 'varsel', ...varsel('v2', '32.2', henv('b1', 4)) }),
   tePaaberoper('b2', 5, paalegg('k0', 1, [varsel('v1', '32.2', henv('b0', 2)), varsel('v2', '32.2', henv('b1', 4))])),
 ];
-const forholdssvarK6 = (r: 'godkjent', i?: typeof forholdetForSent) => bhSvarer('b3', 10, forholdssvar('s0', 'k0', r, i));
+const forholdssvarK6 = (r: 'godkjent' | 'frafalt', i?: typeof forholdetForSent) => bhSvarer('b3', 10, forholdssvar('s0', 'k0', r, i));
 export const FORLOEP: Tilfelle[] = [
   // ── Sagt utenfor løsningen ──
   { id: 'N1', hendelser: [
@@ -697,13 +697,13 @@ export const FORLOEP: Tilfelle[] = [
     bhSvarer('b4', 25, vederlagssvar('s1', 'k1', post('P1', [forSentEtter('34.1.2', kr(0)), forSent('v6')], kr(350), { begrenset: kr(150) }))),
     teGodtar('b5', 27, 's1', omKronene(gir('P1', kr(400), kr(0), '34.1.2', 'v6'))),
   ] },
-  // Avslaget på justeringen sammen med V6 og V7. Godtas svaret, justeres ikke prisene, og de påløpte utgiftene er ikke med (V38).
+  // Avslaget på justeringen sammen med V6 og V7. Godtas svaret, justeres ikke prisene, og de påløpte utgiftene er ikke med (VS-U165).
   { id: 'CF-2', hendelser: [
     teKrever('b1', 10, vederlagskrav('k1', [varsel('v6', '34.1.3', henv('b1', 10), 'nedsatt produktivitet'), varsel('v7', '34.3.3', henv('b1', 10), 'stein')], [justert('P1', 440, ['v6', 'v7'], { saerskilt: 'produktivitet' })])),
     bhSvarer('b2', 15, vederlagssvar('s1', 'k1', post('P1', [forSent('v6'), forSent('v7')], paaForm('enhetspriser')))),
     teGodtar('b3', 17, 's1', omKronene(gir('P1', justeres(), paaForm('enhetspriser', 'v6'), 'v6', 'v7'))),
   ] },
-  // Bare varselet etter 34.1.3 kom for sent. Avslaget står likevel foran (V30), uten utgiftene som alt var påløpt (V38).
+  // Bare varselet etter 34.1.3 kom for sent. Avslaget står likevel foran (V30), uten utgiftene som alt var påløpt (VS-U165).
   { id: 'CF-21', hendelser: [
     teKrever('b1', 10, vederlagskrav('k1', [varsel('v6', '34.1.3', henv('b1', 10), 'nedsatt produktivitet'), varsel('v7', '34.3.3', henv('b1', 10), 'stein')], [justert('P1', 440, ['v6', 'v7'], { saerskilt: 'produktivitet' })])),
     bhSvarer('b2', 15, vederlagssvar('s1', 'k1', post('P1', [forSent('v6')], paaForm('enhetspriser')))),
@@ -1080,10 +1080,48 @@ export const FORLOEP: Tilfelle[] = [
     teKrever('b1', 1, vederlagskrav('k1', [varsel('v5', '34.1.2', henv('b1', 1))], [rigg('P1', 100, [])])),
     bhSvarer('b2', 3, vederlagssvar('s1', 'k1', post('P1', [forSentEtter('34.1.2', { staar_igjen: 'Rigg etter 1.10' })], paaForm('regningsarbeid')))),
   ] },
-  // Byggherren svarer ikke på et varsel etter 34.1.2 når totalentreprenøren påberoper en endring (V5).
-  { id: 'K-8', avvises: 'for en endring', hendelser: [
+  // Totalentreprenøren påberoper en endring og sender likevel et varsel etter 34.1.2. Byggherren kan svare at det kom for sent (svar 83 A).
+  { id: 'K-8', hendelser: [
     tePaaberoper('b1', 1, paalegg('k0', 1, [varsel('v0', '32.2', henv('b1', 1))])), sier('b2', 'TE', 2, { art: 'varsel', ...varsel('v5', '34.1.2', henv('b2', 2)) }),
     sier('b3', 'BH', 3, { id: 'u3', art: 'svar_paa_varsel', varsel: 'v5', mener: 'for_sent' }),
+  ] },
+  // ── 82 B og 83 A: Skjemaet fjerner aldri muligheten til å gjøre innsigelsen ──
+  // Byggherren mener at pålegget ble varslet for sent, og frafaller det for det tilfellet at innsigelsen ikke fører fram. Forholdet er ikke avklart (82 B).
+  { id: 'I-1', hendelser: [...VARSLET_TO_GANGER, forholdssvarK6('frafalt', forholdetForSent)] },
+  // Totalentreprenøren godtar. Det første leddet gjelder, og retten er tapt.
+  { id: 'I-1-godtatt', hendelser: [...VARSLET_TO_GANGER, forholdssvarK6('frafalt', forholdetForSent), teGodtar('b4', 12, 's0', forholdetTapt())] },
+  // Kravposten sier ikke at den gjelder rigg og drift. Byggherren mener at den gjør det, og at varselet etter 34.1.3 mangler (eksempel 1 i spørsmål 83).
+  { id: 'I-2', hendelser: [
+    teKrever('b1', 1, svikt('k0', 1), vederlagskrav('k1', [varsel('v5', '34.1.2', henv('b1', 1))], [p('P1', 300000, [])])),
+    bhSvarer('b2', 5, forholdssvar('s0', 'k0', 'godkjent'), vederlagssvar('s1', 'k1', post('P1', [utenVarsel('34.1.3')], kr(250000), { begrenset: kr(50000) }))),
+    teGodtar('b3', 8, 's1', omKronene(gir('P1', kr(300000), kr(50000), '34.1.3'))),
+  ] },
+  // Pålegget er påberopt som en endring. Byggherren mener at det ikke er en endring, og at varselet etter 34.1.2 mangler (eksempel 2 i spørsmål 83).
+  { id: 'I-3', hendelser: [
+    teKrever('b1', 1, paalegg('k0', 1, [varsel('v0', '32.2', henv('b1', 1))]), vederlagskrav('k1', [], [p('P1', 300000, [])])),
+    bhSvarer('b2', 5, forholdssvar('s0', 'k0', 'avslaatt'), vederlagssvar('s1', 'k1', post('P1', [manglerEtter('34.1.2', kr(0))], kr(300000)))),
+    teGodtar('b3', 8, 's1', betinget(omKronene(gir('P1', kr(300000), kr(0), '34.1.2')))),
+  ] },
+  // Totalentreprenøren påberoper svikt. Byggherren mener at det er en endring, og at varselet etter 32.2 mangler.
+  { id: 'I-4', hendelser: [tePaaberoper('b1', 1, svikt('k0', 1)), bhSvarer('b2', 5, forholdssvar('s0', 'k0', 'avslaatt', { hjemmel: '32.2', mener: 'mangler' }))] },
+  // Den faste summen bygger på justerte enhetspriser, sier byggherren, og varselet etter 34.3.3 mangler. De svarer med et beløp, eller med oppgjørsformen (b).
+  ...(['I-5', 'I-5b'] as const).map((id): Tilfelle => ({ id, hendelser: [
+    teKrever('b1', 1, svikt('k0', 1), vederlagskrav('k1', [varsel('v5', '34.1.2', henv('b1', 1))], [p('P1', 100, [])])),
+    bhSvarer('b2', 5, forholdssvar('s0', 'k0', 'godkjent'), vederlagssvar('s1', 'k1', id === 'I-5'
+      ? post('P1', [utenVarsel('34.1.3'), utenVarsel('34.3.3')], kr(90), { begrenset: kr(40), begrenset_justering: kr(70) })
+      : post('P1', [utenVarsel('34.3.3')], justeres()))),
+    teGodtar('b3', 8, 's1', omKronene(id === 'I-5' ? gir('P1', kr(100), kr(40), '34.1.3', '34.3.3') : gir('P1', kr(100), justeres('34.3.3'), '34.3.3'))),
+  ] })),
+  // Kravposten har enhetspriser uten justering. Byggherren mener at varselet etter 34.1.3 mangler.
+  { id: 'I-6', hendelser: [
+    teKrever('b1', 1, svikt('k0', 1), vederlagskrav('k1', [varsel('v5', '34.1.2', henv('b1', 1))], [enhetspriser('P1', [])])),
+    bhSvarer('b2', 5, forholdssvar('s0', 'k0', 'godkjent'), vederlagssvar('s1', 'k1', post('P1', [utenVarsel('34.1.3')], paaForm('enhetspriser')))),
+    teGodtar('b3', 8, 's1', omKronene(gir('P1', { oppgjoersform: 'enhetspriser' }, paaForm('enhetspriser', '34.1.3'), '34.1.3'))),
+  ] },
+  // Byggherren mener at arbeidet er regningsarbeid, og at varselet etter 34.4 mangler. Det er en merknad uten følge.
+  { id: 'I-7', hendelser: [
+    teKrever('b1', 1, svikt('k0', 1), vederlagskrav('k1', [varsel('v5', '34.1.2', henv('b1', 1))], [enhetspriser('P1', [])])),
+    bhSvarer('b2', 5, vederlagssvar('s1', 'k1', post('P1', [], paaForm('regningsarbeid'), { merknader: [{ hjemmel: '34.4', mener: 'mangler' }] }))),
   ] },
   // Avsluttet eller stengt: Verken et varsel eller en forespørsel tas imot.
   { id: 'D-13-varsel', avvises: 'avsluttet den', hendelser: [VARSLET, teTrekker('b1', d(2, 3), 'k0', avslutter()), sier('b2', 'TE', d(3, 3), { art: 'varsel', ...varsel('v2', '33.4', henv('b2', d(3, 3))) })] },

@@ -150,10 +150,10 @@ type SamletMening = KanVaereGittFoer & { mener: 'for_sent' | 'mangler' | 'for_se
 /** Byggherren svarer samlet på om forholdet ble varslet i tide. Kom ett av varslene i tide, har de ingen innsigelse (svar 80 A). */
 export type InnsigelseMotForholdet = SamletMening & { hjemmel: '32.2' };
 /**
- * Innsigelsen mot én kravpost eller frist. Den etter 34.1.3 eller 34.3.3 gjelder ett varsel. Den etter 33.6.1 gjelder fristen, og har
- * dagene byggherren godkjenner hvis den fører fram.
+ * Innsigelsen mot én kravpost eller frist. Den etter 34.1.3 eller 34.3.3 gjelder ett varsel. Bygger ikke kravposten på et slikt varsel, viser
+ * innsigelsen til bestemmelsen (svar 83 A). Den etter 33.6.1 gjelder fristen, og har dagene byggherren godkjenner hvis den fører fram.
  */
-export type Innsigelse = (Mening & { varsel: ID; hjemmel?: never; godkjenner?: never }) | (SamletMening & { hjemmel: '33.6.1'; godkjenner: Dager });
+export type Innsigelse = (Mening & { varsel: ID; hjemmel?: never; godkjenner?: never }) | (Mening & { hjemmel: '34.1.3' | '34.3.3'; varsel?: never; godkjenner?: never }) | (SamletMening & { hjemmel: '33.6.1'; godkjenner: Dager });
 
 /**
  * Det innsigelsen mot hele kravet betyr for én kravpost eller frist. Hver post i kravet står i lista, så byggherren har alltid sagt en av delene:
@@ -170,9 +170,9 @@ export type InnsigelseMotFristen = SamletMening & { poster: Minst1<ForPosten<Bar
 export type Kravinnsigelse = InnsigelseMotVederlaget | InnsigelseMotFristen;
 
 /** Det svareren sier uten noen følge. V8 er det eneste varselet det gjelder (VS-U146 punkt 12), og innsigelsen etter de andre er aldri en merknad. */
-export type MerknadOmVarselet = KanVaereGittFoer & { varsel: ID; mener: 'for_sent' | 'mangler'; begrunnelse?: never };
+export type MerknadOmVarselet = KanVaereGittFoer & { mener: 'for_sent' | 'mangler'; begrunnelse?: never } & ({ varsel: ID; hjemmel?: never } | { hjemmel: '34.4'; varsel?: never });
 /** Begrunnelsen for at dagene ikke kan beregnes, er ikke et svar (VS-U95). */
-export type MerknadOmBegrunnelsen = KanVaereGittFoer & { begrunnelse: ID; mener: 'ikke_et_svar'; varsel?: never };
+export type MerknadOmBegrunnelsen = KanVaereGittFoer & { begrunnelse: ID; mener: 'ikke_et_svar'; varsel?: never; hjemmel?: never };
 
 /** Byggherren avslår oppgjørsformen uten å si hvilken de mener gjelder (OV-U115 punkt 5 og 5a). */
 export type FormenAvslaatt = KanVaereGittFoer & { oppgjoersform_avslaatt: true };
@@ -192,7 +192,7 @@ interface Postsvar<M> {
   merknader?: Minst1<M>;
 }
 /** `godkjenner` er når ingen innsigelse fører fram. */
-export type Fristpostsvar = Postsvar<MerknadOmBegrunnelsen> & { godkjenner: OmDagene; begrenset?: never };
+export type Fristpostsvar = Postsvar<MerknadOmBegrunnelsen> & { godkjenner: OmDagene; begrenset?: never; begrenset_justering?: never };
 /** Svaret er en oppgjørsform, og ikke et beløp: Kravposten er uten beløp, eller byggherren mener at en annen form gjelder. */
 export type Formsvar = Postsvar<MerknadOmVarselet> & {
   /** Formen byggherren mener gjelder. */
@@ -202,9 +202,13 @@ export type Formsvar = Postsvar<MerknadOmVarselet> & {
   /** Byggherren krever et tilbud. Da er ikke `godkjenner` formen det er krevd etter (OV-U115 punkt 5a). Det de sier for det tilfellet at standpunktet ikke fører fram, er uendret (svar 81 A). */
   krever_tilbud?: KanVaereGittFoer;
   begrenset?: never;
+  begrenset_justering?: never;
 };
-/** `begrenset` er det byggherren godkjenner hvis innsigelsene etter 34.1.3 fører fram. Beløpet deles ikke innenfor kravposten (78 C). */
-export type Beloepssvar = Postsvar<MerknadOmVarselet> & { godkjenner: OmBeloepet; begrenset?: Beloep; krever_tilbud?: never; hvis_kravets_oppgjoersform?: never };
+/**
+ * `begrenset` er det byggherren godkjenner hvis innsigelsene etter 34.1.3 fører fram, og `begrenset_justering` hvis innsigelsen etter 34.3.3 gjør
+ * det og de foran ikke gjør det (OV-U115 punkt 23 og svar 83 A). Beløpet deles ikke innenfor kravposten (78 C).
+ */
+export type Beloepssvar = Postsvar<MerknadOmVarselet> & { godkjenner: OmBeloepet; begrenset?: Beloep; begrenset_justering?: Beloep; krever_tilbud?: never; hvis_kravets_oppgjoersform?: never };
 export type Vederlagspostsvar = Beloepssvar | Formsvar;
 
 interface Svarhode {
@@ -240,10 +244,10 @@ type Postutfall<Krevd, Godtatt> = { post: ID; krevd: Krevd; godtatt: Godtatt; in
 /** Kravposten er tapt: Byggherren godkjenner ikke et beløp som kan settes til 0, og har ikke skrevet hva som står igjen. */
 export type KravetTapt = { kravet_tapt: true };
 /**
- * `begrenset_av` er varslene som begrenser formen: Etter 34.1.3 gjelder den ikke de påløpte utgiftene, og etter 34.3.3 justeres
+ * `begrenset_av` er varslene, eller bestemmelsen når kravposten ikke bygger på et varsel, som begrenser formen: Etter 34.1.3 gjelder den ikke de påløpte utgiftene, og etter 34.3.3 justeres
  * prisene bare slik svareren måtte forstå (VS-U148, VS-U153). `staar_igjen` er det svareren skrev om innsigelsen etter 34.1.2.
  */
-export type GodtattForm = (OmFormen & { begrenset_av?: Minst1<ID>; staar_igjen?: string }) | (FormenAvslaatt & { begrenset_av?: never; staar_igjen?: string });
+export type GodtattForm = (OmFormen & { begrenset_av?: Minst1<OmInnsigelsen>; staar_igjen?: string }) | (FormenAvslaatt & { begrenset_av?: never; staar_igjen?: string });
 export type Vederlagsutfall = Postutfall<
   { beloep: number } | { oppgjoersform: 'enhetspriser'; justert?: true } | { oppgjoersform: 'regningsarbeid' },
   /** Byggherren har krevd et tilbud: Kravposten er ikke gjort opp (OV-U115 punkt 5a). */

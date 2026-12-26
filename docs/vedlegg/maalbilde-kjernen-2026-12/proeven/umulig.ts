@@ -3,7 +3,7 @@
  * gir selv en feil hvis formen er lov. Kjør: tsc (ingen utskrift er riktig).
  */
 import type {
-  Brev, Dokument, Forholdssvar, Fristkrav, Fristpostsvar, Fristsvar, Fristutfall, Innsigelse, InnsigelseMotForholdet, Kravinnsigelse, OmBeloepet, Ordrepost, Paaberopelse, Papirordre, Utfall, Utsagn,
+  Brev, Dokument, Forholdssvar, Fristkrav, Fristpostsvar, Fristsvar, Fristutfall, Innsigelse, InnsigelseMotForholdet, Kravinnsigelse, MerknadOmVarselet, OmBeloepet, Ordrepost, Paaberopelse, Papirordre, Utfall, Utsagn,
   Vederlagskrav, Vederlagspost, Vederlagspostsvar, Vederlagssvar,
 } from './formatet.ts';
 
@@ -25,6 +25,12 @@ export const UMULIG = [
   { id: 's', gjelder: 'k', regelversjon: 1, spor: 'forhold', godkjenner: { resultat: 'godkjent' }, innsigelser: [{ hjemmel: '32.2', mener: 'for_sent' }, { hjemmel: '32.2', mener: 'mangler' }] } satisfies Forholdssvar,
   // @ts-expect-error VS-U146 punkt 12: innsigelsen etter 32.2 som en merknad
   { id: 's', gjelder: 'k', regelversjon: 1, spor: 'forhold', godkjenner: { resultat: 'godkjent' }, merknader: [{ varsel: 'v', mener: 'for_sent' }] } satisfies Forholdssvar,
+  // @ts-expect-error 83 A: innsigelsen viser både til varselet og til bestemmelsen
+  { hjemmel: '34.1.3', varsel: 'v', mener: 'mangler' } satisfies Innsigelse,
+  // @ts-expect-error VS-U146 punkt 12: innsigelsen etter 34.3.3 som en merknad, uten et varsel
+  { hjemmel: '34.3.3', mener: 'mangler' } satisfies MerknadOmVarselet,
+  // @ts-expect-error 83 A: et tall for justeringen når byggherren godkjenner en oppgjørsform
+  { ...kravpostsvar, godkjenner: { oppgjoersform: 'enhetspriser' }, begrenset_justering: { beloep: 1 } } satisfies Vederlagspostsvar,
   // @ts-expect-error VS-U146 punkt 12: innsigelsen etter 33.6.1 som en merknad
   { ...fristsvar, godkjenner: { dager: 14 }, merknader: [{ varsel: 'v', mener: 'for_sent' }] } satisfies Fristpostsvar,
   // @ts-expect-error KA-U80: at fremdriften ikke ble hindret, for én av fristene
@@ -71,7 +77,7 @@ export const UMULIG = [
   { id: 'u', art: 'viser_til_varsel', varsel: { id: 'v', hjemmel: '34.3.3', gjelder: 'stein', henvisning: her } } satisfies Utsagn,
   // @ts-expect-error 78 C: leddene lagres ikke
   { ...fristsvar, godkjenner: { dager: 14 }, ledd: [] } satisfies Fristpostsvar,
-  // @ts-expect-error V38: begrensningen av oppgjørsformen lagres ikke i svaret
+  // @ts-expect-error VS-U165: begrensningen av oppgjørsformen lagres ikke i svaret
   { ...kravpostsvar, godkjenner: { oppgjoersform: 'regningsarbeid', begrenset_av: ['v'] } } satisfies Vederlagspostsvar,
   // @ts-expect-error V31: et beløp, og hva som gjelder hvis kravets oppgjørsform gjelder
   { ...kravpostsvar, godkjenner: { beloep: 100 }, hvis_kravets_oppgjoersform: { oppgjoersform: 'enhetspriser' } } satisfies Vederlagspostsvar,

@@ -2,7 +2,7 @@
  * Leddene i svaret på én kravpost eller frist. De lagres ikke. Et ledd er det byggherren godkjenner når standpunktet i leddet og alle de
  * neste fører fram, og de foran ikke gjør det. `ellers` er når ingen av dem fører fram. Byggherren har skrevet hvert tall selv (78 C).
  */
-import type { Beloepssvar, Forholdssvar, Formsvar, Fristpost, Fristpostsvar, GodtattForm, Hjemmel, ID, Innsigelse, Kravinnsigelse, KravetTapt, OmBeloepet, OmDagene, OmForholdet, Vederlagspost, Vederlagspostsvar } from './formatet.ts';
+import type { Beloepssvar, Forholdssvar, Formsvar, Fristpost, Fristpostsvar, GodtattForm, Hjemmel, ID, Innsigelse, Kravinnsigelse, KravetTapt, OmBeloepet, OmDagene, OmForholdet, OmInnsigelsen, Vederlagspost, Vederlagspostsvar } from './formatet.ts';
 
 /** Byggherren avslår justeringen og har en innsigelse etter 34.1.3 eller 34.3.3. Brevet sier ikke noe om resten (VS-U158). */
 export type IkkeSagt = { ikke_sagt: true };
@@ -50,8 +50,11 @@ function dagene(x: Fristpostsvar, s: OmKravet, etterDenne: EtterDenne): Leddene 
   ], ellers: x.godkjenner };
 }
 
-const beloepene = (x: Beloepssvar, etterDenne: EtterDenne): Leddene =>
-  ({ ledd: etterDenne('34.1.3').length ? [{ hvis: '34.1.3', gir: x.begrenset ?? x.godkjenner }] : [], ellers: x.godkjenner });
+/** 34.1.3 står foran 34.3.3, som for en oppgjørsform (VS-U146 punkt 15). */
+const beloepene = (x: Beloepssvar, etterDenne: EtterDenne): Leddene => ({ ledd: [
+  ...(etterDenne('34.1.3').length ? [{ hvis: '34.1.3' as const, gir: x.begrenset ?? x.godkjenner }] : []),
+  ...(etterDenne('34.3.3').length ? [{ hvis: '34.3.3' as const, gir: x.begrenset_justering ?? x.godkjenner }] : []),
+], ellers: x.godkjenner });
 
 function formene(q: Krevdpost, x: Formsvar, etterDenne: EtterDenne): Leddene {
   const hvisKravets = x.hvis_kravets_oppgjoersform;
@@ -68,8 +71,8 @@ function formene(q: Krevdpost, x: Formsvar, etterDenne: EtterDenne): Leddene {
   const gir = (gjelder: Hvis[]): GodtattForm => {
     const form = gjelder.includes('annen_oppgjoersform') ? x.godkjenner : avslag && !gjelder.includes('ingen_justering') ? { oppgjoersform: 'enhetspriser' as const, justert: true as const } : kravets;
     if ('oppgjoersform_avslaatt' in form) return form;
-    const av = (['34.1.3', '34.3.3'] as const).filter((h) => gjelder.includes(h) && (h === '34.1.3' || form.justert)).flatMap((h) => etterDenne(h).map((i) => i.varsel!));
-    return av.length ? { ...form, begrenset_av: av as [ID, ...ID[]] } : form;
+    const av = (['34.1.3', '34.3.3'] as const).filter((h) => gjelder.includes(h) && (h === '34.1.3' || form.justert)).flatMap((h) => etterDenne(h).map((i): OmInnsigelsen => (i.varsel ? { varsel: i.varsel } : { hjemmel: h })));
+    return av.length ? { ...form, begrenset_av: av as [OmInnsigelsen, ...OmInnsigelsen[]] } : form;
   };
   return { ledd: med.map((hvis, i) => ({ hvis, gir: gir(med.slice(i)) })), ellers: avslag ? { ikke_sagt: true } : gir([]) };
 }

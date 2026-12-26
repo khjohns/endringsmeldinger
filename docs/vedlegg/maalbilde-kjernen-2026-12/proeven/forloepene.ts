@@ -271,8 +271,6 @@ const FORLOEP: Record<string, () => void> = {
     avvises(saken, svaret([v('p32_2', andre.nr)]));
     assert.equal(ut(send(saken, bh(10, { forholdet: ett('godkjent' as const) }))).forholdetAvklart, true);
     assert.equal(ut(send(saken, svaret())).forholdetAvklart, false);
-    // Et forhold som ikke er en endring, trenger ikke varselet.
-    avvises(send(TOM_SAK, paaberoper(2)), svaret());
     // Innsigelsen gjaldt alle varslene, så den kan også frafalles for det siste, når en ny versjon ikke viser til det.
     const uten = te(11, { forholdet: { paaberoper: { grunn: 'paaleggFraByggherren', dato: 2, varsler: [v('p32_2', forste.nr)] } } });
     const frafaller = bh(12, { omVarsler: [{ varsel: v('p32_2', andre.nr), innsigelse: false }] });
@@ -298,6 +296,27 @@ const FORLOEP: Record<string, () => void> = {
     let k = 0;
     const s = send(nySak(arven(gammel)), paaberoper(12), te(20, (n) => ((k = n), { fristen: krever(post(1, 14, paa(n))) })));
     assert.deepEqual(opplysningene(s).map((f) => [f.annenSak, f.etter]), [[true, [{ nr: k, dato: 20, dager: [{ navn: 1, dager: 14 }], svarer: false }]]]);
+  },
+  '20 frafallet er subsidiært når byggherren også mener at det ble varslet for sent (82 B)': () => {
+    const svaret = (...hvis: Tilfeller<Standpunkt>['hvis']) => bh(10, { forholdet: { hvis, ellers: 'frafalt' } });
+    const forSent = { innsigelse: { forSent: 'p32_2' as const }, svar: 'avslaatt' as const };
+    const saken = send(TOM_SAK, paaberoper(2, 'paaleggFraByggherren'));
+    // Uten innsigelsen er forholdet avklart. Med den er det ikke det, og godtar totalentreprenøren, er retten tapt.
+    assert.equal(ut(send(saken, svaret())).forholdetAvklart, true);
+    assert.equal(ut(send(saken, svaret(forSent))).forholdetAvklart, false);
+    // Bare byggherrens eget pålegg eller samordning kan frafalles.
+    avvises(send(TOM_SAK, paaberoper(2, 'lovEllerGebyr')), svaret(forSent));
+  },
+  '21 innsigelsene når varselet ikke trengs (83 A)': () => {
+    // 32.2: Totalentreprenøren påberoper ikke en endring.
+    const forSent = { innsigelse: { forSent: 'p32_2' as const }, svar: 'avslaatt' as const };
+    assert.equal(ut(send(TOM_SAK, paaberoper(2), bh(10, { forholdet: { hvis: [forSent], ellers: 'godkjent' } }))).forholdetAvklart, false);
+    // 34.1.2: De påberoper en endring. Byggherren har innsigelsen i svaret på kravet, og mot et varsel som likevel er sendt.
+    const endring = send(TOM_SAK, paaberoper(2, 'paaleggFraByggherren'));
+    const krav = send(endring, te(3, { vederlaget: krever(post(1, 300, [])) }));
+    assert.deepEqual(enige(send(krav, bh(4, { vederlaget: svar({ forSent: true }, kr(300, { hvisForSent: 0 })) }), te(5, { vederlaget: 'godtar' })), 'vederlaget'), [0]);
+    const varsler = te(3, { varsler: [{ punkt: 'p34_1_2', gjelder: 0 }] });
+    send(endring, varsler, bh(4, { omVarsler: [{ varsel: v('p34_1_2', varsler.nr), innsigelse: true }] }));
   },
 };
 for (const [navn, kjoer] of Object.entries(FORLOEP)) {

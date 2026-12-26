@@ -24,7 +24,7 @@ Kartleggingen og utkastet til målbilde for [#3498](https://github.com/khjohns/e
 
 ```bash
 cd docs/vedlegg/maalbilde-kjernen-2026-12/proeven
-node forloepene.ts      # forløpene i målbildet, og dem som er lagt til etter 71 B, 72 B, 76 D, 78 C og 80 A
+node forloepene.ts      # forløpene i målbildet, og dem som er lagt til etter 71 B, 72 B, 76 D, 78 C, 80 A, 82 B og 83 A
 node mot-kjernen.ts     # de lagrede KOE-sakene, dagens kjerne mot utfallsdelen
 node mot-modellen.ts <fil.jsonl eller fil.jsonl.gz>
 node formatkontroll.ts  # forløpene, tabellene og tallene i svaret, mot vedtakene i #3519, og én feil for hver regel

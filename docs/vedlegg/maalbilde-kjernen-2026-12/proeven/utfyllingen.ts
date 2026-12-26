@@ -59,7 +59,7 @@ function tilbake(g: Gir): Oppgjoer {
   if ('beloep' in g) return g.beloep;
   const { staar_igjen, begrenset_av, ...form } = g as GodtattForm;
   const av: Oppgjoer = 'oppgjoersform_avslaatt' in form ? 'formenAvslaatt'
-    : begrenset_av ? { begrenset: fraForm(form), etter: [...new Set(begrenset_av.map((v) => varselet(v).punkt))] } : fraForm(form);
+    : begrenset_av ? { begrenset: fraForm(form), etter: [...new Set(begrenset_av.map((i) => (i.hjemmel ? punkt(i.hjemmel) : varselet(i.varsel).punkt)))] } : fraForm(form);
   return staar_igjen === undefined ? av : { staarIgjen: Number(staar_igjen), av };
 }
 function innsigelsen(h: Hvis, u: Utfylling, x: Utfylt): Modellens {

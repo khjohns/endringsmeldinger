@@ -47,12 +47,17 @@ De andre ordene i brevene er vanlige, som «for sent» og «mangler». Du kan se
 | Hvis begge innsigelsene fører fram | 40 000 kr | 0 kr | **40 000 kr** |
 | Hvis ingen av dem fører fram | 120 000 kr | 80 000 kr | **200 000 kr** |
 
-Innsigelsen etter punkt 34.1.2 gjelder hele kravet til byggherren sier noe annet. Her sier de at den ikke gjelder betongen. Ellers er også betongen 0 kr. **Ingen valg byggherren gjør i svaret, fjerner muligheten til å si at noe kom for sent.** Om det også skal gjelde når de frafaller pålegget, er spurt om for seg.
+Innsigelsen etter punkt 34.1.2 gjelder hele kravet til byggherren sier noe annet. Her sier de at den ikke gjelder betongen. Ellers er også betongen 0 kr.
+
+**Byggherren kan alltid si at et varsel eller et svar mangler eller kom for sent.** Skjemaet fjerner aldri den muligheten. Partene avgjør om byggherren har rett. To eksempler:
+
+- *Pålegget frafalles:* Byggherren mener at pålegget ble varslet for sent (punkt 32.2). De kan samtidig frafalle pålegget, for det tilfellet at det likevel ble varslet i tide. Godtar totalentreprenøren svaret, er retten til å påberope endringen tapt.
+- *Skjemaet spør ikke:* Totalentreprenøren krever 300 000 kr uten å si at det gjelder rigg og drift. Byggherren mener at det gjør det, og at det særskilte varselet (punkt 34.1.3) mangler. De legger det til i svaret.
 
 | | Regelen |
 | --- | --- |
 | **Kravet** | Viser til varslene om fristforlengelse og vederlagsjustering som er sendt i saken til og med kravet. Varselet om vederlagsjustering (punkt 34.1.2) trengs ikke ved en endring. For nedsatt produktivitet, justerte enhetspriser og regningsarbeid sier totalentreprenøren hvilket varsel kravposten bygger på. Rigg og drift trenger ikke et slikt varsel med byggherrens konkurransegrunnlag |
-| **Varselet om endring** (punkt 32.2) | Har totalentreprenøren varslet flere ganger, svarer byggherren samlet. Kom ett av varslene i tide, har de ingen innsigelse |
+| **Varselet om endring** (punkt 32.2) | Har totalentreprenøren varslet flere ganger, svarer byggherren samlet. Mener de at ett av varslene kom i tide, har de ingen innsigelse |
 | **Dagene byggherren ber om** | De kan be om dem i et brev så lenge saken er åpen, og alltid si at svaret kom for sent. Begge ser når forespørselen ble sendt og levert |
 | **E-poster og møter** | Legges til med en fil. De endrer ikke utfallet før de sendes som brev |
 | **Godtakelsen** | Gjelder hele det siste svaret, også innsigelsene. Brevet viser hva som var krevd, og hva som er godtatt |
