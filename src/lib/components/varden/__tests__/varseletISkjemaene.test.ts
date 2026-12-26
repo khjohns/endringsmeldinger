@@ -19,7 +19,6 @@ import Fristsvar from '#lib/components/varden/Fristsvar.svelte';
 import Vederlagskrav from '#lib/components/varden/Vederlagskrav.svelte';
 import Vederlagssvar from '#lib/components/varden/Vederlagssvar.svelte';
 import { datorader, lagtTil, saken, varslet } from './skjemasak.ts';
-import { utkastgrensen } from './utkastgrensen.ts';
 
 afterEach(cleanup);
 
@@ -112,7 +111,6 @@ describe('varselet etter punkt 34.1.2 i kravet om vederlagsjustering når saken 
     const sendt: TilBrevkontrollen[] = [];
     render(Vederlagskrav, {
       kjernesak,
-      grense: utkastgrensen(kjernesak),
       u: kjernesak.utledning!,
       onbrevkontroll: (k: TilBrevkontrollen) => sendt.push(k),
       onforkast: () => {},
@@ -294,7 +292,6 @@ describe('varselet i totalentreprenørens krav er det kjernen regner med (#3429)
       const rettes: string[] = [];
       render(Fristkrav, {
         kjernesak,
-        grense: utkastgrensen(kjernesak),
         u: kjernesak.utledning!,
         onbrevkontroll: () => {},
         onforkast: () => {},
@@ -345,7 +342,6 @@ describe('varselet i totalentreprenørens krav er det kjernen regner med (#3429)
       const kjernesak = await saken(journal, 'TE');
       render(Vederlagskrav, {
         kjernesak,
-        grense: utkastgrensen(kjernesak),
         u: kjernesak.utledning!,
         onbrevkontroll: () => {},
         onforkast: () => {},
