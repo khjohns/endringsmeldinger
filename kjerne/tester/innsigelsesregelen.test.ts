@@ -1,21 +1,18 @@
 /**
- * Innsigelsen mot at et varsel kom for sent (samlevedtaket VS-U137, og VS-U140 for punkt 33.6.2). Hver test er
+ * Innsigelsen mot at et varsel kom for sent (VS-U146 punkt 12 til 16). Hver test er
  * en rad, IM-01 til IM-76, i `docs/vedtaksregister/vurdering-tabeller-innsigelsen-2026-12-23.md`. Teksten i
  * vedtakene gjelder ved motstrid. «Lesning 1» til «lesning 6» i testnavnene er lesningene i #3415 som
  * oppdragsgiver ikke har bekreftet.
  *
- * Radene som mangler her, bygges senere:
- * - bekreftelsen når en e-post legges til (VS-U137 punkt 14 til 21): IM-20 til IM-22, IM-25 til IM-30,
- *   IM-33 til IM-37 og IM-58
+ * Radene om en e-post som legges til, er tatt ut: et dokument endrer ikke utfallet (OV-U150 punkt 1).
+ * De andre radene som mangler her, bygges senere:
  * - svar bare på varselet etter punkt 34.1.2 og 34.1.3 (VS-U138): IM-60 til IM-62
  * - et varsel som var glemt (VS-U139): IM-63 til IM-66
  * - grunnen etter punkt 34.3.3 (#3413): IM-43, IM-44 og IM-74, som bare er prøvd i fasiten her
  */
 
-import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { lagForUtkastet } from '../kommandoer/lag.ts';
-import { kravposterI } from '../spor/vederlag/format.ts';
 import type { Innsigelseshjemmel } from '../typer.ts';
 import {
   innsigelseneFoer,
@@ -24,11 +21,10 @@ import {
   uavklarteInnsigelser,
 } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
-import { SOM_BREV, varselpunktet } from './brevet.ts';
-import { type Data, laast, PAABEROPELSE, sak, utenFelt } from './brevsak.ts';
+import { laast, PAABEROPELSE, sak } from './brevsak.ts';
 import { type Hendelse, innsigelseneEtterVedtakene, type Innsigelse } from './innsigelsesfasit.ts';
-import { dagenTil, forloep, IKKE, med, somNyttSvar } from './innsigelsesforloep.ts';
-import { idene, innlegget, lagtTil, type Sak, SVIKT } from './innsigelsessak.ts';
+import { dagenTil, forloep, IKKE, med } from './innsigelsesforloep.ts';
+import { idene, type Sak, SVIKT } from './innsigelsessak.ts';
 import {
   fastSum,
   FELLES,
@@ -167,28 +163,13 @@ describe('regelen (IM-01 til IM-09)', () => {
     }
   );
 
-  it('IM-05 og IM-71: etter § 34.3.3 nevner e-posten bare P1, og byggherren må ta stilling til P2 i neste svar fra løsningen', () => {
-    const f = forloep('34.3.3');
-    f.krav(med('P1', 'P2'));
-    const brev = f.svar({ P1: 'for sent' }, true);
-    f.gir({ P1: { staar: brev }, P2: { maaTaStilling: brev } });
-    expect(f.hindrer({ P1: 'for sent' }), 'fra løsningen').toBe('UGYLDIG_VURDERING');
-    expect(f.hindrer({ P1: 'for sent', P2: 'i tide' })).toBeNull();
-  });
-
-  it('IM-71: en ny e-post som svarer ja for P2, legges til (VS-U137 punkt 10)', () => {
-    const f = forloep('34.3.3');
-    f.krav(med('P1', 'P2'));
-    f.svar({ P1: 'for sent' }, true);
-    f.krav(med('P1', 'P2'));
-    expect(f.hindrerEpost({ P1: 'for sent', P2: 'for sent' })).toBeNull();
-  });
-
-  it('IM-07: etter § 34.3.3 nevner svaret fra løsningen bare P1, og byggherren må ta stilling til P2 (VS-U137 punkt 5)', () => {
+  it('IM-05 og IM-07: etter § 34.3.3 nevner svaret bare P1, og byggherren må ta stilling til P2 i det neste svaret (VS-U137 punkt 5)', () => {
     const f = forloep('34.3.3');
     f.krav(med('P1', 'P2'));
     const brev = f.svar({ P1: 'for sent' });
     f.gir({ P1: { staar: brev }, P2: { maaTaStilling: brev } });
+    expect(f.hindrer({ P1: 'for sent' })).toBe('UGYLDIG_VURDERING');
+    expect(f.hindrer({ P1: 'for sent', P2: 'i tide' })).toBeNull();
   });
 
   it('IM-07: etter § 34.4 er P2 en ny kravpost med det samme varselet, og byggherren må ta stilling', () => {
@@ -253,39 +234,6 @@ describe('hva fristen regnes fra (IM-10 til IM-15)', () => {
       expect(f.gir()).toEqual({ maaTaStilling: f.dokument });
     }
   );
-
-  it.each(['33.4', '34.1.2', '34.1.3'] as const)(
-    'IM-49: en e-post som godkjenner det nye kravet, og ikke sier noe om varselet etter § %s, gir ikke enighet før byggherren har tatt stilling (VS-U137 punkt 18)',
-    (hjemmel) => {
-      const { spor, krav, svar: vurderingene } = FELLES[hjemmel];
-      const omVarselet = {
-        '33.4': 'frist_varsel_ok',
-        '34.1.2': 'hovedkrav_varslet_i_tide',
-        '34.1.3': 'produktivitet_varslet_i_tide',
-      }[hjemmel];
-      const girEnighet = (tier: boolean) => {
-        const { s } = forSent(hjemmel);
-        s.send('TE', trekk(spor));
-        s.send('TE', krav);
-        const v = vurderingene(s, true);
-        s.send('BH', svaret(s, spor, tier ? utenFelt(v, omVarselet) : v, dagenTil(s)));
-        return s.u().spor[spor].enighet !== null;
-      };
-      expect(girEnighet(false), 'forutsetning: kom det i tide, er partene enige').toBe(true);
-      expect(girEnighet(true)).toBe(false);
-    }
-  );
-
-  it('IM-49 når innsigelsen sto i en e-post sendt samme dag som det første kravet, og lagt til senere', () => {
-    const s = sak();
-    s.send('TE', SVIKT);
-    s.send('TE', fastSum(80000));
-    const sendt = dagenTil(s);
-    const brev = s.send('BH', svaret(s, 'vederlag', vederlaget(s, {}, false), sendt));
-    s.send('TE', trekk('vederlag'));
-    s.send('TE', fastSum(80000));
-    expect(utfallet(s, 'vederlag', '34.1.2')).toEqual({ maaTaStilling: brev.event_id });
-  });
 
   it('IM-10 og IM-49: svarer byggherren at det nye varselet etter § 34.1.2 kom i tide, er innsigelsen gitt opp (VS-U137 punkt 12)', () => {
     const f = forSent('34.1.2');
@@ -401,7 +349,7 @@ describe('hva fristen regnes fra (IM-10 til IM-15)', () => {
   });
 });
 
-describe('en e-post om et krav på 80 000 kr legges til (IM-23 til IM-32)', () => {
+describe('et nytt svar på et krav på 80 000 kr (IM-23 og IM-24)', () => {
   /** Kravet er selv varselet etter punkt 34.1.2. */
   const medKravet = () => {
     const s = sak();
@@ -409,73 +357,19 @@ describe('en e-post om et krav på 80 000 kr legges til (IM-23 til IM-32)', () =
     s.send('TE', fastSum(80000));
     return s;
   };
-  /** E-posten sendes, og en dag går før den legges til. */
-  const leggerTil = (s: Sak, v: Data) => {
-    s.send('TE', innlegget(s));
-    const sendt = dagenTil(s);
-    const epost = somNyttSvar(s, svaret(s, 'vederlag', v, sendt));
-    s.send('TE', innlegget(s));
-    return { sendt, dokument: s.send('BH', epost).event_id };
-  };
-
-  /** Byggherren gjør innsigelsen gjeldende og godkjenner 50 000 kr, og gir den så opp i e-posten. */
-  const gittOpp = () => {
+  it('IM-23 og IM-24: innsigelsen gis opp i et nytt svar, og partene er enige om 80 000 kr', () => {
     const s = medKravet();
     const delvis = { vurdering: 'delvis', godkjent_beloep: 50000 };
-    const dokument = svarer(s, 'vederlag', vederlaget(s, delvis, false));
+    svarer(s, 'vederlag', vederlaget(s, delvis, false));
     expect(s.u().spor.vederlag.gjeldendeSvar!.utregning, 'forutsetning').toMatchObject({
       godkjent_beloep: 0,
       subsidiaert_godkjent_beloep: 50000,
     });
-    const foer = dagenTil(s);
-    return { s, dokument, foer, epost: leggerTil(s, vederlaget(s, {}, true)) };
-  };
-
-  it('IM-23 og IM-24: innsigelsen gis opp i e-posten, og partene er enige om 80 000 kr', () => {
-    const { s, epost } = gittOpp();
+    const dokument = svarer(s, 'vederlag', vederlaget(s, {}, true));
     const { gjeldendeSvar, enighet } = s.u().spor.vederlag;
-    expect(gjeldendeSvar).toMatchObject({
-      dokument: epost.dokument,
-      utregning: { godkjent_beloep: 80000 },
-    });
+    expect(gjeldendeSvar).toMatchObject({ dokument, utregning: { godkjent_beloep: 80000 } });
     expect(enighet?.grunnlag).toMatchObject({ kilde: 'sammenfall', svar: gjeldendeSvar!.id });
     expect(innsigelseneFoer(s.u(), 'vederlag')).toEqual([]);
-  });
-
-  it('IM-23 og IM-24 (lesning 2): innsigelsen er gitt opp fra dagen e-posten ble sendt, og ikke fra dagen den ble lagt til', () => {
-    const { s, dokument, foer, epost } = gittOpp();
-    const u = s.u();
-    const paa = (dag: string) => innsigelseneFoer(u, 'vederlag').map((i) => i.dokument);
-    const dagenEtter = s.journal.at(-2)!.tidsstempel.slice(0, 10);
-    expect(foer < epost.sendt && epost.sendt < dagenEtter, 'forutsetning').toBe(true);
-    expect(dagenEtter < dagenTil(s), 'forutsetning: lagt til senere').toBe(true);
-    expect(paa(foer), 'før e-posten').toEqual([dokument]);
-    expect(paa(dagenEtter), 'etter e-posten, før den ble lagt til').toEqual([]);
-  });
-
-  it('IM-31: løsningen kjenner ingen innsigelse, og e-posten sier ikke noe om varselet. Partene er enige om 80 000 kr', () => {
-    const s = medKravet();
-    leggerTil(s, vederlaget(s, {}));
-    const { gjeldendeSvar, enighet } = s.u().spor.vederlag;
-    expect(gjeldendeSvar!.utregning).toMatchObject({ godkjent_beloep: 80000 });
-    expect(enighet).not.toBeNull();
-  });
-
-  it('IM-32 (lesning 6): et eldre brev med innsigelsen legges til etter enigheten, og enigheten står', () => {
-    const s = medKravet();
-    s.send('TE', innlegget(s));
-    const eldre = svaret(s, 'vederlag', vederlaget(s, {}, false), dagenTil(s));
-    leggerTil(s, vederlaget(s, {}));
-    const { enighet } = s.u().spor.vederlag;
-    expect(enighet, 'forutsetning').not.toBeNull();
-    const brev = s.send('BH', eldre);
-    const u = s.u();
-    expect(u.begrensninger).toEqual([]);
-    expect(u.spor.vederlag.enighet).toEqual(enighet);
-    expect(
-      innsigelseneFoer(u, 'vederlag').map((i) => i.dokument),
-      'innsigelsen er ikke gitt opp'
-    ).toEqual([brev.event_id]);
   });
 });
 
@@ -491,32 +385,6 @@ describe('når noe er endret (IM-40 til IM-57)', () => {
       subsidiaert_godkjent_beloep: 90000,
     });
     expect(enighet).toBeNull();
-  });
-
-  /** E-posten av 28. september er det første varselet når den legges til. */
-  const medEldreVarsel = () => {
-    const f = forSent('34.1.2');
-    f.s.send('TE', {
-      type: 'registrert_brev',
-      innhold: [varselpunktet({ hjemmel: '34.1.2' })],
-      sendt: '2026-09-28',
-      ...SOM_BREV,
-      dokumentasjon: [randomUUID()],
-    });
-    return f;
-  };
-
-  it('IM-41: en eldre e-post legges til og blir det første varselet, og byggherren må ta stilling', () => {
-    const f = medEldreVarsel();
-    expect(f.gir()).toEqual({ maaTaStilling: f.dokument });
-  });
-
-  it('IM-57: byggherren svarte ja i IM-41, og blir ikke spurt igjen når kravet rettes til 90 000 kr', () => {
-    const f = medEldreVarsel();
-    f.svarer(false);
-    expect(f.gir(), 'med datoen den først ble gjort gjeldende').toEqual({ staar: f.dokument });
-    f.nyVersjon();
-    expect(f.gir()).toEqual({ staar: f.dokument });
   });
 
   it('IM-45 (lesning 3): innsigelsen sto i et svar bare på varselet etter § 34.4. Byggherren tar stilling til P1 og P2, og kan svare ulikt', () => {
@@ -544,22 +412,6 @@ describe('når noe er endret (IM-40 til IM-57)', () => {
     expect(f.gir()).toEqual({ staar: f.dokument });
   });
 
-  it('påberopelsen sendt etter en aksept lagt til er et nytt varsel etter § 32.2, og byggherren må ta stilling (VS-U137 punkt 5 og 6, E9)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    const dokument = svarer(s, 'forhold', { resultat: 'avslaatt', grunnlag_varslet_i_tide: false });
-    const aksept = {
-      type: 'aksept',
-      spor: 'forhold',
-      svar: s.u().spor.forhold.gjeldendeSvar!.id,
-      regelversjon: KJERNE.regler.versjon,
-    };
-    const dagen = dagenTil(s);
-    s.send('TE', PAABEROPELSE);
-    s.send('TE', lagtTil(aksept, dagen));
-    expect(utfallet(s, 'forhold', '32.2')).toEqual({ maaTaStilling: dokument });
-  });
-
   it('IM-52: kravet på dager kommer i ny versjon, og innsigelsen etter § 33.6.2 står (VS-U140)', () => {
     const f = forSent('33.6.2');
     f.nyVersjon();
@@ -576,65 +428,6 @@ describe('når noe er endret (IM-40 til IM-57)', () => {
     const f = forSent('33.4');
     f.s.send('TE', { ...fristkrav(30), utdypning: 'Pelingen hindrer også grøfta.' });
     expect(f.gir()).toEqual({ staar: f.dokument });
-  });
-
-  /** To eldre krav med P1 som regningsarbeid, sendt 26. og 28. september, og kravet fra løsningen. */
-  const medEldreKrav = () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    const post = (rest: Data) => ({ betegnelse: 'P1', beskrivelse: 'Graving', ...rest });
-    const krav = (rest: Data): Data => ({
-      type: 'krav',
-      spor: 'vederlag',
-      innhold: { kravposter: [post(rest)] },
-    });
-    const regning = krav({ oppgjoersform: 'regningsarbeid' });
-    s.send('TE', lagtTil(krav({ oppgjoersform: 'tilbud', beloep: 50000 }), '2026-09-30'));
-    const id = (rad: { data: Data }) => (rad.data.krav as Data[])[0].id as string;
-    const foerste = id(s.send('TE', lagtTil(regning, '2026-09-26')));
-    s.send('TE', lagtTil(regning, '2026-09-28'));
-    s.send('TE', regning);
-    const retter = (dato: string) => s.send('TE', { type: 'retting', gjelder: foerste, dato });
-    const svarerP1 = (iTide: boolean, sammeDag = false) =>
-      s.send(
-        'BH',
-        svaret(s, 'vederlag', {
-          kravposter: kravposterI(s.u().spor.vederlag.gjeldendeKrav!).map((p) => ({
-            gjelder: p.id,
-            aksepterer: true,
-            varslet_i_tide: iTide,
-          })),
-        }),
-        sammeDag
-      ).event_id;
-    return { s, retter, svarerP1 };
-  };
-
-  it('IM-56: en rettet dato gjør et annet brev til varselet for P1, og byggherren må ta stilling. Et ja beholder den første datoen', () => {
-    const { s, retter, svarerP1 } = medEldreKrav();
-    const dokument = svarerP1(false);
-    expect(utfallet(s, 'vederlag', '34.4'), 'forutsetning').toEqual({ staar: dokument });
-    retter('2026-09-29');
-    expect(utfallet(s, 'vederlag', '34.4')).toEqual({ maaTaStilling: dokument });
-    svarerP1(false);
-    expect(utfallet(s, 'vederlag', '34.4')).toEqual({ staar: dokument });
-  });
-
-  it('IM-56: rettes datoen samme dag som svaret fra løsningen ble sendt, sto innsigelsen mot det forrige varselet (VS-U137 punkt 13)', () => {
-    const { s, retter, svarerP1 } = medEldreKrav();
-    const dokument = svarerP1(false, true);
-    retter('2026-09-29');
-    expect(utfallet(s, 'vederlag', '34.4')).toEqual({ maaTaStilling: dokument });
-  });
-
-  it('IM-76 for § 34.4: byggherren svarte nei etter rettingen, og datoen rettes tilbake, så det forrige varselet gjelder igjen', () => {
-    const { s, retter, svarerP1 } = medEldreKrav();
-    const dokument = svarerP1(false);
-    retter('2026-09-29');
-    svarerP1(true);
-    expect(utfallet(s, 'vederlag', '34.4')).toBe('gjelder ikke');
-    retter('2026-09-26');
-    expect(utfallet(s, 'vederlag', '34.4')).toEqual({ staar: dokument });
   });
 
   it('IM-59: P1 viser til et nytt varsel etter § 34.3.3 uten at grunnen er oppgitt, og byggherren må ta stilling', () => {
@@ -656,32 +449,30 @@ describe('når noe er endret (IM-40 til IM-57)', () => {
     f.gir({ P1: { staar: brev }, P3: { staar: nytt } });
   });
 
-  it('IM-76: P1 viser til et annet varsel etter § 34.3.3, byggherren svarer nei, og P1 viser så til det forrige varselet igjen', () => {
-    const f = forloep('34.3.3');
-    f.krav(med('P1'));
-    const brev = f.svar({ P1: 'for sent' });
-    f.krav({ P1: 'annet varsel' });
-    f.svar({ P1: 'i tide' });
-    f.gir({ P1: IKKE });
-    f.krav(med('P1'));
-    f.gir({ P1: { staar: brev } });
-  });
+  it.each(['34.3.3', '34.4'] as const)(
+    'IM-76: P1 viser til et annet varsel etter § %s, byggherren svarer nei, og P1 viser så til det forrige varselet igjen',
+    (hjemmel) => {
+      const f = forloep(hjemmel);
+      f.krav(med('P1'));
+      const brev = f.svar({ P1: 'for sent' });
+      f.krav({ P1: 'annet varsel' });
+      f.svar({ P1: 'i tide' });
+      f.gir({ P1: IKKE });
+      f.krav(med('P1'));
+      f.gir({ P1: { staar: brev } });
+    }
+  );
 });
 
-describe('byggherrens e-post nevner bare P1 (§ 34.3.3, IM-70 til IM-73)', () => {
+describe('byggherrens svar nevner bare P1 (§ 34.3.3, IM-72 og IM-73)', () => {
   const bareP1 = () => {
     const f = forloep('34.3.3');
     f.krav(med('P1', 'P2'));
-    const brev = f.svar({ P1: 'for sent' }, true);
+    const brev = f.svar({ P1: 'for sent' });
     return { f, staar: { staar: brev }, maa: { maaTaStilling: brev } };
   };
 
-  it('IM-70: e-posten legges til. Innsigelsen står mot P1 og er ikke avklart for P2', () => {
-    const { f, staar, maa } = bareP1();
-    f.gir({ P1: staar, P2: maa });
-  });
-
-  it('IM-72: totalentreprenøren godtar e-posten, og enigheten er med innsigelsen for P1 og uten for P2', () => {
+  it('IM-72: totalentreprenøren godtar svaret, og enigheten er med innsigelsen for P1 og uten for P2', () => {
     const { f } = bareP1();
     f.godta();
     const { gjeldendeSvar, enighet } = f.s.u().spor.vederlag;
@@ -904,18 +695,13 @@ describe('innsigelsen ved hvert varsel i svarskjemaet, for alle bestemmelsene (#
   );
 
   it.each(['33.4', '33.6.2', '34.1.2', '34.1.3'] as const)(
-    '§ %s: «i tide» gir opp innsigelsen bare når kjernen gjør det, og ikke i en e-post fra samme dag (OV-U104)',
+    '§ %s: «i tide» i svaret på den nye versjonen gir opp innsigelsen',
     (hjemmel) => {
-      const { spor, svar } = FELLES[hjemmel];
-      for (const sammeDag of [true, false]) {
-        const f = forSent(hjemmel, sammeDag);
-        f.nyVersjon();
-        const sendt = sammeDag ? f.dag : null;
-        const [foer] = tidligereInnsigelser(f.s.u(), spor);
-        expect(foer.iTideBetyr, `sendt ${sendt}`).toBe(sammeDag ? null : 'gir_opp');
-        f.s.send('BH', svaret(f.s, spor, svar(f.s, true), sendt));
-        expect(vist(f.s, hjemmel).map((x) => x.utfall)).toEqual(sammeDag ? ['staar'] : []);
-      }
+      const f = forSent(hjemmel);
+      f.nyVersjon();
+      expect(tidligereInnsigelser(f.s.u(), FELLES[hjemmel].spor)[0]!.iTideBetyr).toBe('gir_opp');
+      f.svarer(true);
+      expect(vist(f.s, hjemmel)).toEqual([]);
     }
   );
 
