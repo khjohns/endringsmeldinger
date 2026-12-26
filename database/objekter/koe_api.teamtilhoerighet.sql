@@ -2,9 +2,11 @@
 -- har svart for det, og så tilstanden til lista. Teamene er tomme uten et aktivt
 -- medlemskap og med leserollen. `alder_sekunder` er alderen på det eldste svaret, og
 -- NULL til alle teamene har svart. Et team uten svar regnes fra da driften registrerte det.
+-- `@godkjenner`, som er uten virkning, og `uten_svar` står for forrige versjon av løsningen (DL-U22).
 CREATE OR ALTER PROCEDURE koe_api.teamtilhoerighet
   @aktor uniqueidentifier,
-  @prosjekt nvarchar(4000)
+  @prosjekt nvarchar(4000),
+  @godkjenner bit = NULL
 AS
 BEGIN
   SET NOCOUNT ON;

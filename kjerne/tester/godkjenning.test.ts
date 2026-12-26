@@ -132,7 +132,7 @@ describe('brevene som går gjennom godkjenningen (GFK-U34 punkt 1 og 2)', () => 
 
   it('et svar byggherren har sendt utenfor løsningen, gjør det ikke', () => {
     const s = medPaaberopelse();
-    const { brevtekst: _, ...data } = brevet(avslaget(s), s.journal).data;
+    const data = { ...brevet(avslaget(s), s.journal).data, brevtekst: undefined };
     expect(maaGodkjennes({ aktor_rolle: 'BH', data })).toBe(false);
   });
 });

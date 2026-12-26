@@ -356,9 +356,8 @@ describe('verdien av et vederlagskrav med flere kravposter (KA-U57 (c), OV-U31)'
     expect(
       brevverdi([svar({ vurdering: 'godkjent', aksepterer: true })], u, medSats(SATS), regler)
     ).toEqual({ beloep: 120000, gulv: 120000 });
-    // KA-U72: svaret tar ikke stilling til beløpet for P2, så summen er 80 000 kr. Hvordan
-    // fullmakten skal regnes når byggherren mener en beregningsregel for en kravpost med fast
-    // sum, er ikke avgjort (FK, #1663). Forventningen fastholder dagens atferd.
+    // KA-U72: svaret tar ikke stilling til beløpet for P2, og byggherren mener selv at posten gjøres
+    // opp som regningsarbeid (GFK-U36).
     expect(
       brevverdi(
         [svar({ aksepterer: false, oensket_oppgjoersform: 'regningsarbeid' })],
@@ -366,7 +365,51 @@ describe('verdien av et vederlagskrav med flere kravposter (KA-U57 (c), OV-U31)'
         medSats(SATS),
         regler
       )
-    ).toEqual({ beloep: 80000, gulv: 80000 });
+    ).toEqual({ beloep: null, gulv: 80000 });
+  });
+});
+
+// GFK-U29 punkt 2 og GFK-U36: en post etter en beregningsregel er ikke tallfestet.
+describe('verdien av regningsarbeid og enhetspriser', () => {
+  const REGNINGSARBEID = { beskrivelse: 'Graving', oppgjoersform: 'regningsarbeid' };
+  const medPoster = (...kravposter: object[]) => ({ ...KRAV_VEDERLAG, innhold: { kravposter } });
+  const TRUKKET_FRIST = { type: 'trekk', spor: 'frist' };
+
+  it.each([
+    ['bare regningsarbeid', [REGNINGSARBEID], 0],
+    ['og en fast sum', [{ ...REGNINGSARBEID }, KRAV_VEDERLAG.innhold.kravposter[0]!], 100000],
+  ])(
+    'godkjennes bare forholdet, og kravet har %s, er verdien ukjent også når fristkravet er trukket (#818)',
+    async (_navn, poster, gulv) => {
+      expect(
+        await verdi(
+          [KRAV_PAABEROPELSE, medPoster(...poster), KRAV_FRIST, TRUKKET_FRIST],
+          [FORHOLD_GODKJENT],
+          SATS
+        )
+      ).toEqual({ beloep: null, gulv });
+    }
+  );
+
+  it('godtar byggherren regningsarbeid, er verdien ukjent, og grunnen står', () => {
+    const u = utledning([KRAV_PAABEROPELSE, medPoster(REGNINGSARBEID)]);
+    const svaret = (aksepterer: boolean, tillegg = {}): Svarutkast => ({
+      spor: 'vederlag',
+      gjelder: u.spor.vederlag.gjeldendeKrav!.id,
+      regelversjon: regler.versjon,
+      vurderinger: {
+        kravposter: [
+          { gjelder: kravposterI(u.spor.vederlag.gjeldendeKrav!)[0]!.id, aksepterer, ...tillegg },
+        ],
+      },
+      resultat: {},
+    });
+    const v = (s: Svarutkast) => fullmaktsverdi([s], u, medSats(SATS), regler);
+    expect(v(svaret(true))).toMatchObject({
+      beloep: null,
+      deler: [{ spor: 'vederlag', kilde: 'svaret', beloep: null, ukjent: 'uten_fast_beloep' }],
+    });
+    expect(v(svaret(false, { krever_tilbud: true }))).toMatchObject({ beloep: 0 });
   });
 });
 
@@ -554,6 +597,7 @@ describe('linjene i verdien for fullmakten (U-10 i BF-45)', () => {
       beloep: null,
       gulv: 17 * SATS,
       lag: 'prinsipalt',
+      deler: [{ spor: 'frist', kilde: 'svaret', beloep: null, ukjent: 'dager_ikke_verdsatt' }],
       frister: [
         { fristId: 1, dager: 20, hverdager: 17, sats: SATS, verdi: 17 * SATS, ikkeVerdsatt: null },
         {
@@ -613,6 +657,7 @@ describe('linjene i verdien for fullmakten (U-10 i BF-45)', () => {
       beloep: 13 * SATS,
       gulv: 13 * SATS,
       lag: 'subsidiaert',
+      deler: [{ spor: 'frist', kilde: 'svaret', beloep: 13 * SATS, ukjent: null }],
       frister: [
         { fristId: 1, dager: 15, hverdager: 13, sats: SATS, verdi: 13 * SATS, ikkeVerdsatt: null },
       ],
@@ -634,6 +679,7 @@ describe('linjene i verdien for fullmakten (U-10 i BF-45)', () => {
       beloep: null,
       gulv: 0,
       lag: 'subsidiaert',
+      deler: [{ spor: 'frist', kilde: 'svaret', beloep: null, ukjent: 'dager_ikke_verdsatt' }],
       frister: [
         {
           fristId: null,
@@ -660,6 +706,10 @@ describe('linjene i verdien for fullmakten (U-10 i BF-45)', () => {
       beloep: null,
       gulv: 17 * SATS,
       lag: 'prinsipalt',
+      deler: [
+        { spor: 'vederlag', kilde: 'kravet', beloep: null, ukjent: 'krav_ikke_sendt' },
+        { spor: 'frist', kilde: 'kravet', beloep: 17 * SATS, ukjent: null },
+      ],
       frister: [
         { fristId: 1, dager: 20, hverdager: 17, sats: SATS, verdi: 17 * SATS, ikkeVerdsatt: null },
       ],

@@ -9,7 +9,6 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   catendaId,
-  hindringForGodkjenner,
   krevKontraktsrolle,
   type Kontraktstilgang,
   type Prosjekttilgang,
@@ -507,59 +506,44 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('lista over teamene', () => {
     });
   });
 
-  describe('godkjenneren', () => {
-    const hindring = (bruker: Testbruker) =>
-      hindringForGodkjenner(db(), catenda, bruker.id, o.prosjekt.id);
+  // GFK-U34 punkt 3: godkjenneren er med i et av byggherrens team og ikke i et av totalentreprenørens.
+  describe('hvem som kan godkjenne for byggherren', () => {
+    const kanGodkjenne = async () =>
+      (
+        await eier().query<{ id: string }>(
+          'SELECT LOWER(CONVERT(nvarchar(36), user_id)) AS id FROM koe.kan_godkjenne(@p)'
+        )
+      ).recordset.map((r) => r.id);
 
-    it('TL-01: når Catenda ikke svarer, avgjør lista om godkjenneren er hos totalentreprenøren', async () => {
+    it('bare de som er med hos byggherren og ikke hos totalentreprenøren, også når Catenda ikke svarer (TL-01)', async () => {
+      svar[bhTeam] = [o.bh.subjekt, o.utenTeam.subjekt];
+      await femMinutterSenere();
+      expect((await kanGodkjenne()).sort()).toEqual([o.bh.id, o.utenTeam.id].sort());
+      svar[teTeam] = [o.te.subjekt, o.utenTeam.subjekt];
+      await femMinutterSenere();
+      expect(await kanGodkjenne()).toEqual([o.bh.id]);
       nede = new CatendaUtilgjengelig('Catenda svarte ikke');
       await etter(71 * TIME);
-      expect(await hindring(o.bh)).toBeNull();
-      expect(await hindring(o.utenTeam)).toBeNull();
-      expect(await hindring(o.te)).toBe('te_team');
+      expect(await kanGodkjenne()).toEqual([o.bh.id]);
     });
 
-    it('TL-02: med en liste på over 72 timer kan ingen godkjenne', async () => {
-      nede = new CatendaUtilgjengelig('Catenda svarte ikke');
-      await etter(73 * TIME);
-      await expect(hindring(o.bh)).rejects.toMatchObject({ message: FOR_GAMMEL });
-    });
-
-    it('en som står hos totalentreprenøren, kan ikke godkjenne, heller ikke uten medlemskap i prosjektet', async () => {
-      await eier().input('u', o.utenfor.id).input('s', catendaId(o.utenfor.subjekt)).query(`
-          INSERT koe.app_identities (id, user_id, provider, issuer, subject)
-          VALUES (NEWID(), @u, N'catenda', N'https://api.catenda.com', @s)`);
-      expect(await hindring(o.utenfor)).toBeNull();
-      svar[teTeam] = [o.te.subjekt, o.utenfor.subjekt];
-      await femMinutterSenere();
-      expect(await hindring(o.utenfor)).toBe('te_team');
-    });
-
-    // /code-review av #3416: uten svar for teamet vet ikke løsningen om godkjenneren er i det.
     it.each(['TE', 'BH'] as const)(
-      'TL-12: et nytt %s-team Catenda aldri har svart for, stenger for godkjenneren bare når det er TE-teamet',
+      'et nytt %s-team Catenda aldri har svart for, stenger bare når det er totalentreprenørens (TL-12)',
       async (side) => {
         const nytt = catendaId(randomUUID())!;
-        svar[nytt] = new CatendaUtilgjengelig('Catenda svarte ikke');
-        await etter(60);
         await settInn(() => o.datalag.base.pool.request(), 'catenda_contract_teams', {
           internal_project_id: o.prosjekt.id,
           team_id: nytt,
           contract_role: side,
         });
         try {
-          for (const godkjenner of [o.utenTeam, o.bh])
-            if (side === 'BH') expect(await hindring(godkjenner)).toBeNull();
-            else
-              await expect(hindring(godkjenner)).rejects.toMatchObject({
-                message: expect.stringContaining('Catenda svarer ikke'),
-              });
-          expect(await hindring(o.te)).toBe('te_team');
-          svar[nytt] = [o.utenTeam.subjekt];
+          expect(await kanGodkjenne()).toEqual(side === 'BH' ? [o.bh.id] : []);
+          svar[nytt] = [o.bh.subjekt];
           await femMinutterSenere();
-          svar[nytt] = new CatendaUtilgjengelig('Catenda svarte ikke');
+          expect(await kanGodkjenne()).toEqual(side === 'BH' ? [o.bh.id] : []);
+          svar[nytt] = [];
           await femMinutterSenere();
-          expect(await hindring(o.utenTeam)).toBe(side === 'TE' ? 'te_team' : null);
+          expect(await kanGodkjenne()).toEqual([o.bh.id]);
         } finally {
           await eier()
             .input('t', nytt)

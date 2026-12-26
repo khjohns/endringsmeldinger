@@ -163,8 +163,6 @@ interface Tilstand {
 interface Lest {
   team: Kontraktsteam;
   treff: [Rolle, string][];
-  /** Sidene med et team Catenda aldri har svart for. */
-  utenSvar: Set<Rolle>;
   /** Alderen på det eldste svaret, eller `null` når lista ikke er hentet for koblingen. */
   alder: number | null;
   forsoekt: number | null;
@@ -178,7 +176,7 @@ async function les(db: Pool, aktor: string, prosjekt: string): Promise<Lest> {
     .input('prosjekt', sql.NVarChar(4000), prosjekt)
     .execute('koe_api.teamtilhoerighet');
   const [rader, [tilstand]] = svar.recordsets as unknown as [
-    { team: string; side: Rolle; er_medlem: boolean; uten_svar: boolean }[],
+    { team: string; side: Rolle; er_medlem: boolean }[],
     Tilstand[],
   ];
   const team: Record<Rolle, Set<string>> = { TE: new Set(), BH: new Set() };
@@ -186,7 +184,6 @@ async function les(db: Pool, aktor: string, prosjekt: string): Promise<Lest> {
   return {
     team,
     treff: rader.filter((r) => r.er_medlem).map((r) => [r.side, r.team]),
-    utenSvar: new Set(rader.filter((r) => r.uten_svar).map((r) => r.side)),
     alder: tilstand?.alder_sekunder ?? null,
     forsoekt: tilstand?.forsoekt_sekunder ?? null,
     feilet: tilstand?.feilet ?? false,
