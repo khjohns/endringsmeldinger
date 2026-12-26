@@ -259,9 +259,9 @@ sted = [
   "kjerne/spor/forhold/kommando.ts:STANDPUNKTER_I_FORHOLDET",
   "kjerne/spor/forhold/frysing.ts:forholdsstandpunkter",
 ]
-belegg = ["VS-U146 punkt 9, 11 og 12"]
+belegg = ["VS-U146 punkt 9, 11 og 12", "VS-U166"]
 utfall = "med videre"
-endring = "Svaret gjelder varselet eller varslene påberopelsen viser til. Viser den ikke til noe, er den første påberopelsen selv varselet, og senere versjoner kan vise til det (VS-U146 punkt 9)."
+endring = "Svaret gjelder varselet eller varslene påberopelsen viser til, samlet (VS-U166). Viser den ikke til noe, er den første påberopelsen selv varselet, og senere versjoner kan vise til det (VS-U146 punkt 9)."
 dekning = "modellen"
 i_det_nye = "Tilfeller.mot med Paaberopelse.varsler. Brevet selv kan være varselet (datoeneKanStemme)."
 dekker = ["M:F449", "M:F451", "H:svar:forhold"]
@@ -410,9 +410,9 @@ sted = [
   "kjerne/spor/forhold/kommando.ts:lagIForholdet",
   "kjerne/regler/svarkontroll.ts:kontrollerForholdet",
 ]
-belegg = ["VS-U146 punkt 12 og V1", "GR-U11"]
+belegg = ["VS-U146 punkt 12 og V1", "GR-U11", "VS-U167"]
 utfall = "med videre"
-endring = "Byggherren må ta stilling til hvert varsel påberopelsen bygger på, og kan også mene at varselet mangler (VS-U146 punkt 12 og 14)."
+endring = "Byggherren må ta stilling til varslene påberopelsen bygger på, samlet (VS-U166), og kan også mene at varselet mangler (VS-U146 punkt 12 og 14). Gjelder varslingsplikten ikke, spør skjemaet fortsatt ikke, men byggherren kan legge til innsigelsen (VS-U167)."
 dekning = "delvis"
 i_det_nye = "Svar på varsler: Modellen godtar innsigelsen, men krever ikke stilling til hvert varsel og skiller ikke «mangler». Prøven har ikke 32.2."
 tema = ["svaret, varslene og innsigelsene"]
@@ -439,11 +439,8 @@ sted = [
   "kjerne/regler/svarkontroll.ts:kontrollerForholdet",
 ]
 belegg = ["GR-U41 punkt 2"]
-utfall = "med videre"
-endring = "Gjelder også når byggherren mener at varselet mangler (VS-U146 punkt 14 og «Endret innhold», KA-U4)."
-grunn = "Den nye setningen faller: OV-U150 punkt 1: Bare et brev endrer utfallet. Hovedregelen står."
-dekning = "modellen"
-i_det_nye = "svaretOmForholdetKanSendes: Frafallet står alene."
+utfall = "faller"
+grunn = "VS-U167: Frafallet kan stå subsidiært til innsigelsen etter punkt 32.2 (svar 82 B)."
 dekker = ["M:F732"]
 
 [[regel]]
@@ -553,8 +550,9 @@ dekker = ["M:F384"]
 id = "FH-45"
 regel = "Forholdet er avklart når byggherren har godkjent det uten innsigelse mot varselet, eller frafalt pålegget. Det er ikke avklart ved avslag eller med innsigelsen, og det trengs ingen godtakelse."
 sted = ["kjerne/spor/forhold/frysing.ts:forholdetErAvklart"]
-belegg = ["KA-U88 punkt 12", "GR-U41 punkt 3", "VS-U146 punkt 12"]
+belegg = ["KA-U88 punkt 12", "GR-U41 punkt 3", "VS-U146 punkt 12", "VS-U167"]
 utfall = "med videre"
+endring = "Et frafall som er subsidiært til innsigelsen etter punkt 32.2, gjør ikke forholdet avklart (VS-U167)."
 dekning = "begge"
 i_det_nye = "Forhold.avklart. Prøven: forholdetErAvklart."
 
@@ -562,9 +560,9 @@ i_det_nye = "Forhold.avklart. Prøven: forholdetErAvklart."
 id = "FH-46"
 regel = "Godkjenner byggherren forholdet uten innsigelse, er det sammenfall uten at totalentreprenøren godtar svaret."
 sted = ["kjerne/spor/forhold/frysing.ts:FRYSING_I_FORHOLDET"]
-belegg = ["KA-U88 punkt 10", "VS-U146 punkt 12"]
+belegg = ["KA-U88 punkt 10", "VS-U146 punkt 12", "VS-U167"]
 utfall = "med videre"
-endring = "Et nytt svar gir sammenfall uten ny godtakelse når byggherren frafaller pålegget eller godkjenner forholdet uten innsigelse. Har totalentreprenøren alt godtatt et svar på det samme kravet, må de likevel godta det nye (VS-U146 punkt 12)."
+endring = "Et nytt svar gir sammenfall uten ny godtakelse når byggherren frafaller pålegget eller godkjenner forholdet, begge deler uten innsigelse. Har totalentreprenøren alt godtatt et svar på det samme kravet, må de likevel godta det nye (VS-U146 punkt 12 og VS-U167)."
 dekning = "begge"
 i_det_nye = "Forhold.avklart og fulltSamsvar. Prøven: forholdetErAvklart og sammenfallet med har_godtatt."
 dekker = ["M:F8"]
@@ -665,8 +663,9 @@ sted = [
   "kjerne/utledning/aksepten.ts:akseptenStrider",
   "kjerne/spor/forhold/utledning.ts:KONTROLLER_I_FORHOLDET",
 ]
-belegg = ["GR-U41 punkt 3"]
+belegg = ["GR-U41 punkt 3", "VS-U167"]
 utfall = "med videre"
+endring = "Er frafallet subsidiært til innsigelsen etter punkt 32.2, kan totalentreprenøren godta svaret. Retten er da tapt (VS-U167)."
 dekning = "modellen"
 i_det_nye = "godtarAvslaget krever at svaret er et avslag."
 dekker = [
@@ -888,9 +887,9 @@ dekker = ["M:F594"]
 id = "FH-72"
 regel = "Forespørselen etter punkt 33.6.2 faller bort når påberopelsen trekkes eller avslaget godtas. Den står når bare fristkravet trekkes."
 sted = ["kjerne/utledning/bortfallet.ts:bortfalletVed"]
-belegg = ["VS-U146 punkt 20 og «Forespørselen i V4»", "OV-U151"]
+belegg = ["VS-U146 punkt 20", "OV-U151", "VS-U163"]
 utfall = "med videre"
-endring = "Forespørselen følger varselet til den nye saken, med svaret, eller med datoen den ble mottatt når den ikke er besvart (OV-U151 og VS-U151)."
+endring = "Byggherren kan vise til forespørselen i den nye saken (VS-U163 punkt 5)."
 dekning = "modellen"
 i_det_nye = "Kjerne.arv og Forespoersel.fraNySak."
 tema = ["flere saker", "fristberegning"]
