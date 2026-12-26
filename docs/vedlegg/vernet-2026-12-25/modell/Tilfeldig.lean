@@ -68,7 +68,8 @@ def krever (K : Kjerne) (nr : Nat) (s : Slag) : T Handling := do
 /-- Det BH fyller ut for kravposten. Tallene faller som regel. -/
 def utfylt (s : Slag) (u : Utfylling) (p : Kravpost) : T Utfylt := do
   let etter (q : Punkt) := p.varsler.filter (·.punkt = q)
-  let noen (q : Punkt) (n : Nat) : T (List Varsel) := do if ← sjanse n then utvalg 70 (etter q) else return []
+  -- Trengs ikke varselet, gjør BH innsigelsen sjelden (83 A). Ingen varsler er at det mangler.
+  let noen (q : Punkt) (trengs : Bool) (n : Nat) : T (Option (List Varsel)) := do if ← sjanse (if trengs then n else 7) then some <$> utvalg 70 (etter q) else return none
   let under (tak : Nat) : T Nat := do if ← sjanse 97 then tall (tak + 1) else return tak + 3
   let krevd := p.oppgjoer.tall
   let ellers ← if ← sjanse 40 then pure krevd else under krevd
@@ -77,15 +78,17 @@ def utfylt (s : Slag) (u : Utfylling) (p : Kravpost) : T Utfylt := do
       let b ← kanskje 40 (under ellers)
       pure (.dager b ellers, if u.ikkeHindret then 0 else b.getD ellers)
     | .sum _, .vederlag => do
-      let mot ← if p.saerskilt then noen .p34_1_3 60 else pure []
-      let b ← under ellers
-      if ← sjanse 15 then pure (.form mot [] (← velg [some .regning, some .regning, some .enhetspriser, none]) none, krevd)
-      else pure (.beloep (if mot.isEmpty then none else some (mot, b)) ellers, if mot.isEmpty then ellers else b)
+      let mot ← noen .p34_1_3 p.saerskilt 60
+      let mot' ← noen .p34_3_3 false 0
+      let b' ← if mot'.isSome then under ellers else pure ellers
+      let b ← if mot.isSome then under b' else pure b'
+      if ← sjanse 15 then pure (.form mot mot' (← velg [some .regning, some .regning, some .enhetspriser, none]) none, krevd)
+      else pure (.beloep (mot.map (·, b)) (mot'.map (·, b')) ellers, b)
     | o, _ => do
       let form : T (Option Form) := do if ← sjanse 45 then (match o with | .form f => return some f | _ => return none) else velg [some .enhetspriser, some .regning, none]
       let g ← form
       let h ← if decide (o = .form .justerteEnhetspriser ∧ g ≠ some .justerteEnhetspriser) && (← sjanse 40) then some <$> velg [.enhetspriser, .justerteEnhetspriser] else pure none
-      pure (.form (← if p.saerskilt then noen .p34_1_3 50 else pure []) (← if o = .form .justerteEnhetspriser then noen .p34_3_3 50 else pure []) g h, 0)
+      pure (.form (← noen .p34_1_3 p.saerskilt 50) (← noen .p34_3_3 (o = .form .justerteEnhetspriser) 50) g h, 0)
   let (resten, tak) := par
   let erForm := match resten with | .form .. => true | _ => false
   let sies (har : Bool) (tak : Nat) : T Sagt := do
@@ -97,7 +100,7 @@ def utfylt (s : Slag) (u : Utfylling) (p : Kravpost) : T Utfylt := do
   let b ← sies (!u.svaretForSent.isEmpty) tak
   let tak := if u.svaretForSent.isEmpty then tak else match b with | .godkjenner n => n | .gjelderIkke => tak | _ => 0
   let a ← sies u.forSent tak
-  return ⟨a, b, resten, ← sjanse (if p.oppgjoer.erForm then 15 else 1), ← if p.oppgjoer = .form .regning then noen .p34_4 30 else pure []⟩
+  return ⟨a, b, resten, ← sjanse (if p.oppgjoer.erForm then 15 else 1), ← if s = .vederlag then noen .p34_4 (p.oppgjoer = .form .regning) 30 else pure none⟩
 
 def svar (K : Kjerne) (s : Slag) : T (Option Utfylling) := do
   match (K.spor.hent s).krav with
@@ -158,7 +161,7 @@ def fraBh (K : Kjerne) : T Innhold := do
   let erPaaberopt := K.forhold.paaberopt.isSome
   let t ← kanskje (if erPaaberopt then (if K.forhold.besvart then 15 else 60) else 2) (velg (
     [.alltid .godkjent, .alltid .godkjent, .alltid .avslaatt, .alltid .frafalt] ++
-    if K.forhold.erEndring then [.hvis (.forSent .p32_2) .avslaatt (.alltid .godkjent)] else []))
+    [.godkjent, .frafalt].map fun a => .hvis (.forSent .p32_2) .avslaatt (.alltid a)))
   let ett (s : Slag) : T (Option Utfylling) := do if ← sjanse (if (K.spor.hent s).svar.isSome then 25 else 65) then svar K s else return none
   let om : Begge (Option Utfylling) := ⟨← ett .vederlag, ← ett .frist⟩
   let vs ← if K.varslet.isEmpty then pure none else kanskje 12 (velg K.varslet)

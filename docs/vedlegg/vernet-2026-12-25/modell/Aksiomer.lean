@@ -1,4 +1,4 @@
-import Bevis6
+import Bevis7
 
 /-! Aksiomene hvert bevis bruker. `kontroller.sh` godtar bare de tre i Lean. -/
 
@@ -180,7 +180,33 @@ open HeleBrev
 #print axioms saerskilt_varsel_kan_alltid_angripes
 #print axioms justeringsvarselet_kan_alltid_angripes
 #print axioms merknaden_kan_alltid_legges_til
-#print axioms innsigelsen_i_svaret
-#print axioms egne_innsigelser_kan_alltid_legges_til
+#print axioms ulike_ogMot
+#print axioms har_ogMot
+#print axioms mot_ogMot
+#print axioms kan_angripes
+#print axioms staarVarslene_self
+#print axioms staarVarslene_og
+#print axioms staarResten_self
+#print axioms Utfylt.staar_self
+#print axioms parvis_self
+#print axioms Utfylling.staar_self
+#print axioms parvis_endre
+#print axioms parvis_map
+#print axioms endret_post
+#print axioms i_posten
+#print axioms med33_6_1_staar
+#print axioms med34_1_3_staar
+#print axioms hvis_kravets_form
+#print axioms med34_3_3_staar
+#print axioms med34_4_staar
+#print axioms svaret_med_innsigelsen
 #print axioms varselet_etter_32_2_kan_angripes
-#print axioms frafallet_utelukker_innsigelsen
+#print axioms den_generelle_regelen
+#print axioms leddet_bak
+#print axioms leddet_bak_hvisJa
+#print axioms innsigelsen_har_et_ledd
+#print axioms varselet_for_seg_kan_angripes
+#print axioms innsigelsen_avklarer_ikke
+#print axioms frafallet_avklarer
+#print axioms subsidiaert_frafall_kan_sendes
+#print axioms godtatt_innsigelse

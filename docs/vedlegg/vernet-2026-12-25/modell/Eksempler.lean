@@ -55,7 +55,7 @@ def sagt : Option Nat → Sagt
   | some n => .godkjenner n
   | none => .ingenting
 /-- Det BH godkjenner av beløpene, uten innsigelser. -/
-def kr (godkjent : Nat) : Utfylt := { resten := .beloep none godkjent }
+def kr (godkjent : Nat) : Utfylt := { resten := .beloep none none godkjent }
 def kroner (ns : List Nat) : Option Utfylling := some { poster := ns.map kr }
 /-- Dagene for hver frist, uten innsigelser. -/
 def dager (ns : List Nat) : Option Utfylling := some { poster := ns.map fun n => { resten := .dager none n } }
@@ -64,9 +64,10 @@ def frist (i4 : Option (Option Nat)) (fs : List Nat) (i62 : Option Nat) (i61 : O
   some { forSent := i4.isSome, svaretForSent := fs, ikkeHindret := !hindret, poster := [{ forSent := sagt (i4.getD none), svaretForSent := sagt i62, resten := .dager i61 d }] }
 /-- Innsigelsen etter 34.1.2 mot én kravpost, uten et tall eller med ett, og ellers `g`. -/
 def forSentEller (g : Nat) (n : Option Nat := none) : Option Utfylling := some { forSent := true, poster := [{ kr g with forSent := sagt n }] }
-/-- Svaret på én kravpost uten beløp. -/
+def hvisNoen (vs : List Varsel) : Option (List Varsel) := if vs.isEmpty then none else some vs
+/-- Svaret på én kravpost uten beløp, med innsigelser mot varslene når det er noen. -/
 def formsvar (g : Option Form) (h : Option Form := none) (m m' : List Varsel := []) (i : Bool := false) (ord : Option Nat := none) (tilbud : Bool := false) (merknad : List Varsel := []) :
-    Option Utfylling := some { forSent := i, poster := [{ forSent := (ord.map Sagt.medOrd).getD .ingenting, resten := .form m m' g h, berOmTilbud := tilbud, merknad }] }
+    Option Utfylling := some { forSent := i, poster := [{ forSent := (ord.map Sagt.medOrd).getD .ingenting, resten := .form (hvisNoen m) (hvisNoen m') g h, berOmTilbud := tilbud, merknad := hvisNoen merknad }] }
 
 def sted (n : Nat) : Sted := .brev n
 def kravetSelv (q : Punkt) (nr : Nat) : Varsel := ⟨q, .brev nr, 0⟩
@@ -140,7 +141,7 @@ def stengt : List H := vederlaget13 ++ [bh 3 6 godkj (kroner [500]), eo false [(
 
 -- TE krever 120 000 kr for betong og 80 000 kr for armering. BH mener at det ble varslet for sent om betongen etter 34.1.3, der 40 000 kr står igjen, og om armeringen etter 34.1.2. Den gjelder ikke betongen.
 def toArbeider : H := (te 1 5 paab (some (.krever [⟨1, .sum 120000, [drift 1], true⟩, ⟨2, .sum 80000, [], false⟩] []))).med [(1, 1)]
-def betongen (b : Sagt) : Option Utfylling := some { forSent := true, poster := [{ forSent := b, resten := .beloep (some ([drift 1], 40000)) 120000 }, kr 80000] }
+def betongen (b : Sagt) : Option Utfylling := some { forSent := true, poster := [{ forSent := b, resten := .beloep (some ([drift 1], 40000)) none 120000 }, kr 80000] }
 def betong (b : Sagt) : List H := [toArbeider, bh 2 7 godkj (betongen b), te 3 9 none godta]
 #guard avvist (betong .gjelderIkke) = [] && decide ((ved (betong .gjelderIkke)).avklart = navngitt [(1, 40000), (2, 0)]) && sm (betong .gjelderIkke) = 40000
 #guard (ved (betong .gjelderIkke)).svar.map (·.map (·.svar)) = some [.hvis (.forSent .p34_1_3 [drift 1]) (.sum 40000) (.alltid (.sum 120000)), .hvis (.forSent .p34_1_2) (.sum 0) (.alltid (.sum 80000))]
@@ -156,7 +157,7 @@ def samlet : List H := [te 1 1 paab none none [.p34_1_2], te 2 5 none (krev [(1,
 /-! ## Arbeidsvalg 2 og OV-U115 punkt 24: en annen oppgjørsform enn den faste summen -/
 
 /-- BH mener at kravposten på 100 000 kr er regningsarbeid, og at det ble varslet for sent etter 34.1.2. -/
-def fastSum (a : Sagt) : List H := [te 1 1 paab (krev [(1, 100000)]), bh 2 7 godkj (some { forSent := true, poster := [{ forSent := a, resten := .form [] [] (some .regning) none }] }), te 3 9 none godta]
+def fastSum (a : Sagt) : List H := [te 1 1 paab (krev [(1, 100000)]), bh 2 7 godkj (some { forSent := true, poster := [{ forSent := a, resten := .form none none (some .regning) none }] }), te 3 9 none godta]
 #guard (ved (fastSum (.medOrd 1))).avklart = some [(1, .staarIgjen 1 (.form .regning))] && (ved (fastSum .ingenting)).avklart = some [(1, .tapt)]
 -- De kan ikke skrive et beløp på en kravpost de mener er regningsarbeid. Vil de godkjenne et lavere fast beløp, svarer de med fast sum.
 #guard avvist (fastSum (.godkjenner 30000)) = [1, 2] && sm (e38 ++ [bh 3 5 none (forSentEller 400 (some 300)), te 4 7 none godta]) = 300

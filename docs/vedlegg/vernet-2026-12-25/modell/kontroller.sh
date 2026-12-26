@@ -17,7 +17,7 @@ export PATH="$lean_mappe/lean-4.15.0-linux/bin:$PATH"
 export LEAN_PATH="$ut"
 kontroller() { lean -DwarningAsError=true -o "$ut/$1.olean" "$1.lean"; }
 kontroller Proever & proever=$!
-for fil in Bevis1 Bevis2 Bevis3 Bevis4 Bevis5 Bevis6; do kontroller $fil; done
+for fil in Bevis1 Bevis2 Bevis3 Bevis4 Bevis5 Bevis6 Bevis7; do kontroller $fil; done
 wait $proever
 mkdir -p resultater
 lean -DwarningAsError=true Aksiomer.lean > resultater/aksiomer.txt

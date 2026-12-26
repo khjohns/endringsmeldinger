@@ -442,26 +442,30 @@ theorem gjelder_ikke_33_6_2 (s : Slag) (n : Navn) (x : Spor) (k : Krav) (hk : x.
 
 /-! ## Det BH kan svare om en kravpost med fast sum -/
 
-/-- **BH kan alltid skrive de tallene de vil for kravposten,** når ingen er høyere enn det neste eller kravet: `a` hvis innsigelsen etter 34.1.2 fører fram, `b` hvis den etter 34.1.3 gjør det, og ellers `c` (78 C). -/
-theorem beloepet_kan_alltid_besvares (p : Kravpost) (n a b c : Nat) (hp : p.oppgjoer = .sum n) (u : Utfylling) (hu : u.forSent = true) (hs : u.svaretForSent = []) (hh : u.ikkeHindret = false)
-    (mot : List Varsel) (hm : mot ≠ []) (hv : p.har .p34_1_3 mot = true) (hsp : p.saerskilt = true) (h1 : a ≤ b) (h2 : b ≤ c) (h3 : c ≤ n) :
-    ({ forSent := .godkjenner a, resten := .beloep (some (mot, b)) c } : Utfylt).kanSendes fasit .vederlag u p = true := by
-  have h4 := Nat.le_trans h1 h2
-  have h5 := Nat.le_trans h2 h3
-  have h6 := Nat.le_trans h1 h5
-  have hR : fasit.ikkeMerEnnKravet = true ∧ fasit.talleneFaller = true := ⟨rfl, rfl⟩
-  simp [Utfylt.kanSendes, Rest.stemmer, hp, hu, hs, hh, hm, hv, hsp, hR, Sagt.stemmer, Utfylt.ledd, hvisJa, Rest.tilfeller, Sagt.foran, Tilfeller.foerst, Tilfeller.hver, Tilfeller.alle, ikkeMer, Oppgjoer.erSum, Oppgjoer.tall, h1, h2, h3, h4, h5, h6]
+/-- **BH kan alltid skrive de tallene de vil for kravposten,** når ingen er høyere enn det neste eller kravet: `a` hvis innsigelsen etter 34.1.2 fører fram, `b` hvis den etter 34.1.3 gjør det, `d` hvis den etter 34.3.3 gjør det, og ellers `c` (78 C). Hvordan TE har
+beskrevet kravposten, avgjør ikke (83 A). -/
+theorem beloepet_kan_alltid_besvares (p : Kravpost) (n a b d c : Nat) (hp : p.oppgjoer = .sum n) (u : Utfylling) (hu : u.forSent = true) (hs : u.svaretForSent = []) (hh : u.ikkeHindret = false)
+    (mot mot' : List Varsel) (hv : p.har .p34_1_3 mot = true) (hv' : p.har .p34_3_3 mot' = true) (h1 : a ≤ b) (h2 : b ≤ d) (h3 : d ≤ c) (h4 : c ≤ n) :
+    ({ forSent := .godkjenner a, resten := .beloep (some (mot, b)) (some (mot', d)) c } : Utfylt).kanSendes fasit .vederlag u p = true := by
+  have h5 := Nat.le_trans h1 h2
+  have h6 := Nat.le_trans h2 h3
+  have h7 := Nat.le_trans h1 h6
+  have h8 := Nat.le_trans h3 h4
+  have h9 := Nat.le_trans h2 h8
+  have h10 := Nat.le_trans h1 h9
+  have hR : fasit.ikkeMerEnnKravet = true ∧ fasit.talleneFaller = true ∧ fasit.innsigelsenKanAlltidGjoeres = true := ⟨rfl, rfl, rfl⟩
+  simp [Utfylt.kanSendes, Rest.stemmer, Kravpost.kanAngripes, medBeloep, hp, hu, hs, hh, hv, hv', hR, Sagt.stemmer, Utfylt.ledd, hvisJa, Rest.tilfeller, Sagt.foran, Tilfeller.foerst, Tilfeller.hver, Tilfeller.alle, ikkeMer, Oppgjoer.erSum, Oppgjoer.tall, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10]
 
 /-- **BH kan svare med en oppgjørsform på en fast sum, og beskrive med ord det som står igjen** når varselet etter 34.1.2 kom for sent (arbeidsvalg 2, 77 D og OV-U115 punkt 24). -/
 theorem fast_sum_kan_besvares_med_en_form (p : Kravpost) (n ord : Nat) (f : Form) (hp : p.oppgjoer = .sum n) (u : Utfylling) (hu : u.forSent = true) (hs : u.svaretForSent = []) (hh : u.ikkeHindret = false) :
-    let x : Utfylt := { forSent := .medOrd ord, resten := .form [] [] (some f) none }
+    let x : Utfylt := { forSent := .medOrd ord, resten := .form none none (some f) none }
     x.kanSendes fasit .vederlag u p = true ∧ x.ledd fasit .vederlag p.oppgjoer u = .hvis (.forSent .p34_1_2) (.staarIgjen ord (.form f)) (.alltid (.form f)) := by
-  have e : formene (.sum n) [] [] (some f) none = .alltid (.form f) := by simp [formene, hvisJa, formen]
+  have e : formene (.sum n) none none (some f) none = .alltid (.form f) := by simp [formene, hvisJa, formen]
   simp [Utfylt.kanSendes, Rest.stemmer, hp, hu, hs, hh, Sagt.stemmer, Utfylt.ledd, hvisJa, Rest.tilfeller, e, Sagt.foran, Tilfeller.hver, Tilfeller.alle, Tilfeller.foerst, ikkeMer, Oppgjoer.erSum, Oppgjoer.erForm,
     Kravpost.har, ulike, fasit, Slag.hovedvarselet]
 
 /-- Godkjenner BH en oppgjørsform uten beløp, kan de ikke skrive et beløp for innsigelsen etter 34.1.2 (OV-U115 punkt 24). -/
-theorem ikke_beloep_med_en_form (s : Slag) (u : Utfylling) (p : Kravpost) (x : Utfylt) (m m' : List Varsel) (g h : Option Form) (hr : x.resten = .form m m' g h) (hk : x.kanSendes fasit s u p = true) (n : Nat) :
+theorem ikke_beloep_med_en_form (s : Slag) (u : Utfylling) (p : Kravpost) (x : Utfylt) (m m' : Option (List Varsel)) (g h : Option Form) (hr : x.resten = .form m m' g h) (hk : x.kanSendes fasit s u p = true) (n : Nat) :
     x.forSent ≠ .godkjenner n := by
   intro e
   have key : (formene p.oppgjoer m m' g h).foerst.erSum = false := by
@@ -485,7 +489,7 @@ def Oppgjoer.formI : Oppgjoer → Option Form
   | _ => none
 
 /-- **Avslår BH at enhetsprisene justeres, får TE aldri justerte enhetspriser ved å godta svaret,** uansett hvilke innsigelser BH også har (funn 3 fra Codex på `be917fe`). -/
-theorem avslaget_staar (s : Slag) (u : Utfylling) (x : Utfylt) (m m' : List Varsel) (g h : Option Form) (hr : x.resten = .form m m' g h) (hu : u.ikkeHindret = false)
+theorem avslaget_staar (s : Slag) (u : Utfylling) (x : Utfylt) (m m' : Option (List Varsel)) (g h : Option Form) (hr : x.resten = .form m m' g h) (hu : u.ikkeHindret = false)
     (hv : u.svaretForSent = []) (hg : g ≠ some .justerteEnhetspriser) (ha : (h <|> g) ≠ some .justerteEnhetspriser) :
     (x.ledd fasit s (.form .justerteEnhetspriser) u).foerst.formI ≠ some .justerteEnhetspriser := by
   have key : (formene (.form .justerteEnhetspriser) m m' g h).foerst.formI ≠ some .justerteEnhetspriser ∧ ∀ n, (Oppgjoer.staarIgjen n (formene (.form .justerteEnhetspriser) m m' g h).foerst).formI ≠ some .justerteEnhetspriser := by
@@ -503,15 +507,14 @@ theorem avslaget_staar (s : Slag) (u : Utfylling) (x : Utfylt) (m m' : List Vars
   · exact key.1
 
 /-- **Kom varselet etter 34.1.3 for sent, gjelder den oppgjørsformen TE godtar, aldri utgiftene som alt er påløpt** (V33 og V38), enten BH avslår justeringen, mener at en annen form gjelder, eller begge deler. -/
-theorem utgiftene_er_med (krevd : Oppgjoer) (v : Varsel) (m m' : List Varsel) (g h : Option Form) :
-    (formene krevd (v :: m) m' g h).foerst = .formenAvslaatt ∨ ∃ f qs, (formene krevd (v :: m) m' g h).foerst = .begrenset f (.p34_1_3 :: qs) := by
+theorem utgiftene_er_med (krevd : Oppgjoer) (mot : List Varsel) (m' : Option (List Varsel)) (g h : Option Form) :
+    (formene krevd (some mot) m' g h).foerst = .formenAvslaatt ∨ ∃ f qs, (formene krevd (some mot) m' g h).foerst = .begrenset f (.p34_1_3 :: qs) := by
   have key : ∀ (o : Option Form) (b : Bool), (formen o).begrens true b = .formenAvslaatt ∨ ∃ f qs, (formen o).begrens true b = .begrenset f (.p34_1_3 :: qs) := by
     intro o b; rcases o with _ | f
     · exact .inl rfl
     · exact .inr ⟨f, _, by simp [formen, Oppgjoer.begrens]; rfl⟩
-  have e : (!(v :: m).isEmpty) = true := rfl
   unfold formene
-  simp only [e]
+  simp only [Option.isSome_some]
   split
   · rw [foerst_hvisJa]; split <;> exact key ..
   · exact key ..
@@ -533,18 +536,15 @@ theorem tilbud_uten_godtakelse (s : Slag) (u : Utfylling) (p : Kravpost) (x : Ut
     cases m <;> cases m' <;> rcases g with _ | (_ | _ | _) <;> rcases i with _ | (_ | _ | _) <;> cases f <;> simp [formen] at h1 h3 <;>
       simp [Rest.tilfeller, formene, hvisJa, Tilfeller.foerst, formen, Oppgjoer.begrens, Oppgjoer.formI]
 
-/-- **Innsigelsen etter 34.3.3 har alltid begrensningen den gjelder** (OV-U115 punkt 23, VS-U158 og RS-31): Fører den fram, og avslaget og en annen oppgjørsform ikke gjør det, justeres enhetsprisene bare slik BH måtte
+/-- **Krever TE justerte enhetspriser, har innsigelsen etter 34.3.3 alltid begrensningen den gjelder** (OV-U115 punkt 23, VS-U158 og RS-31): Fører den fram, og avslaget og en annen oppgjørsform ikke gjør det, justeres enhetsprisene bare slik BH måtte
 forstå. Det gjelder også når de ber om tilbud. -/
-theorem begrensningen_er_med (s : Slag) (u : Utfylling) (p : Kravpost) (x : Utfylt) (m m' : List Varsel) (g h : Option Form) (hr : x.resten = .form m m' g h) (hm : m' ≠ [])
-    (hk : x.kanSendes fasit s u p = true) : (.begrenset .justerteEnhetspriser [.p34_3_3]) ∈ (x.resten.tilfeller p.oppgjoer).liste := by
+theorem begrensningen_er_med (s : Slag) (u : Utfylling) (p : Kravpost) (x : Utfylt) (m : Option (List Varsel)) (mot : List Varsel) (g h : Option Form) (hr : x.resten = .form m (some mot) g h)
+    (hp : p.oppgjoer = .form .justerteEnhetspriser) (hk : x.kanSendes fasit s u p = true) : (.begrenset .justerteEnhetspriser [.p34_3_3]) ∈ (x.resten.tilfeller p.oppgjoer).liste := by
   simp only [Utfylt.kanSendes, Bool.and_eq_true] at hk
   have h1 := hk.1.1.1.1.1.1
-  have he : m'.isEmpty = false := by simp [hm]
-  simp only [hr, Rest.stemmer, fasit, he, Bool.and_eq_true, Bool.false_or, Bool.not_true, decide_eq_true_eq] at h1
-  have h2 := h1.1.2
-  rw [hr, h2.1]
-  have h3 := h2.2
-  obtain ⟨v, l, rfl⟩ := List.exists_cons_of_ne_nil hm
+  simp only [hr, Rest.stemmer, fasit, hp, Bool.and_eq_true] at h1
+  have h3 := h1.1.2
+  rw [hr, hp]
   cases m <;> rcases g with _ | (_ | _ | _) <;> rcases h with _ | (_ | _ | _) <;> simp at h3 <;>
     simp [Rest.tilfeller, formene, hvisJa, Tilfeller.liste, formen, Oppgjoer.begrens]
 

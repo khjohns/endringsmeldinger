@@ -89,7 +89,7 @@ def funn8 : List H := godtatt [te 1 1 paab none none [.p33_4], spoer 2 10, spoer
 
 -- Funn 9 (P11 og P12): Innsigelsen etter 34.1.3 sier hvilket varsel den gjelder. TE bytter varselet etterpå, og svaret viser fortsatt det gamle.
 def funn9 (g : Nat) : List H := [(te 1 1 paab (some (.krever [⟨1, .sum 100, [drift g], true⟩] []))).med [(g, 1)],
-  bh 2 16 godkj (some { poster := [{ resten := .beloep (some ([drift g], 0)) 100 }] }), (te 3 17 none (some (.viserTil [(1, drift g, drift 3)]))).med [(3, 1)], te 4 18 none godta]
+  bh 2 16 godkj (some { poster := [{ resten := .beloep (some ([drift g], 0)) none 100 }] }), (te 3 17 none (some (.viserTil [(1, drift g, drift 3)]))).med [(3, 1)], te 4 18 none godta]
 #guard avvist (funn9 1) = [] && decide ((ved (funn9 1)).svar ≠ (ved (funn9 2)).svar) && decide ((ved (funn9 1)).avklart = navngitt [(1, 0)])
 
 -- Funn 10 (80 A): Påberopelsen bygger på to varsler etter 32.2, og BH mener at bare det siste kom for sent. Da har de ingen innsigelse, og godkjenningen gjelder. Innsigelsen kan ikke gjøres mot det ene varselet.
@@ -126,17 +126,61 @@ def koe1 : List H := [te 1 1 paab none none [.p33_4], spoer 2 10]
 def koe2 : List H := [te 11 19 paab, te 12 20 none none (krev [(1, 14)]), bh 13 31 godkj none (frist none [2] none none 14)]
 #guard avvist koe2 (arven koe1) = [] && (kjoer fasit koe2 (arven koe1)).kjerne.forespoersler.map (·.etter) = [[⟨12, 20, [(1, 14)], false⟩]]
 
-/-! ## 81 A: innsigelser BH ikke kan gjøre -/
+/-! ## 82 B: innsigelsen etter 32.2, og subsidiært frafall -/
 
--- GR-U41 punkt 2: Frafaller BH pålegget, kan de ikke ha innsigelsen etter 32.2 i det samme svaret. HF-U27: De kan gjøre den i et nytt svar.
-def frafallOgForSent : List H := [te 1 1 paal (krev [(1, 300)]), bh 2 5 (forSent322 .frafalt), bh 3 5 frafall, bh 4 6 (forSent322 .godkjent)]
-#guard avvist frafallOgForSent = [1]
--- OV-U115 punkt 23: TE har ikke sagt at kravposten er for utgifter som skal varsles særskilt. Da kan BH ikke ha innsigelsen etter 34.1.3.
-def ikkeSaerskilt : List H := [te 1 1 paab (krev [(1, 300)]), bh 2 5 godkj (some { poster := [{ resten := .beloep (some ([kravetSelv .p34_1_3 1], 100)) 300 }] })]
-#guard avvist ikkeSaerskilt = [1]
--- 77 D: TE påberoper en endring. BH mener at det ikke er en, men kan ikke ha innsigelsen etter 34.1.2.
-def ikkeEndring : List H := [te 1 1 paal (krev [(1, 300)]), bh 2 5 avslag (forSentEller 300)]
-#guard avvist ikkeEndring = [1]
+def forholdet (h : List H) : Forhold := (kjoer fasit h).kjerne.forhold
+def erAvklart (h : List H) : Bool := (forholdet h).avklart fasit
+/-- TE påberoper et pålegg og krever 300 kr. BH mener at varselet kom for sent, frafaller pålegget for det tilfellet at det ikke fører fram, og godkjenner beløpet. -/
+def subsidiaertFrafalt : List H := [te 1 1 paal (krev [(1, 300)]), bh 2 5 (forSent322 .frafalt) (kroner [300])]
+-- Det subsidiære frafallet gjør ikke forholdet avklart. Et frafall uten innsigelse gjør det (GR-U41 punkt 3).
+#guard avvist subsidiaertFrafalt = [] && !erAvklart subsidiaertFrafalt && sm subsidiaertFrafalt = 0
+#guard sm [te 1 1 paal (krev [(1, 300)]), bh 2 5 frafall (kroner [300])] = 300
+-- Godtar TE svaret, er retten tapt, og kravet faller bort. Saken er åpen (HF-U35 punkt 10). BH kan frafalle pålegget uten innsigelse etterpå, eller gi en endringsordre.
+def frafallGodtatt : List H := subsidiaertFrafalt ++ [te 3 7 (some .godtarAvslaget)]
+def frafallEtterpaa : List H := frafallGodtatt ++ [bh 4 9 frafall, te 5 10 none (krev [(1, 200)]), bh 6 11 none (kroner [200])]
+def ordreEtterpaa : List H := frafallGodtatt ++ [eo false []]
+#guard avvist frafallGodtatt = [] && !(forholdet frafallGodtatt).staar && !erAvklart frafallGodtatt && !avsluttet fasit (kjoer fasit frafallGodtatt).kjerne && (kjoer fasit frafallGodtatt).kjerne.spor.vederlag.krav = none
+#guard avvist frafallEtterpaa = [] && erAvklart frafallEtterpaa && sm frafallEtterpaa = 200 && avvist ordreEtterpaa = []
+-- HF-U37: Avslår BH subsidiært, er saken avsluttet.
+#guard avsluttet fasit (kjoer fasit [te 1 1 paal, bh 2 5 (forSent322 .avslaatt), te 3 7 (some .godtarAvslaget)]).kjerne
+-- HF-U27: BH frafaller pålegget, og gjør innsigelsen i et nytt svar. Det nye svaret erstatter det forrige, og forholdet er ikke lenger avklart (GR-U41 punkt 3).
+def innsigelsenEtterFrafallet : List H := [te 1 1 paal (krev [(1, 300)]), bh 2 5 frafall (kroner [300]), bh 3 6 (forSent322 .frafalt)]
+#guard avvist innsigelsenEtterFrafallet = [] && sm (innsigelsenEtterFrafallet.take 2) = 300 && sm innsigelsenEtterFrafallet = 0
+-- P12: Har TE påberopt forholdet på nytt, kan de ikke godta innsigelsen i det forrige svaret, for det var ikke bare et avslag.
+def frafallNyVersjon : List H := subsidiaertFrafalt ++ [te 3 7 paal, te 4 8 (some .godtarAvslaget)]
+#guard avvist frafallNyVersjon = [3]
+-- GR-U41 punkt 1: BH kan bare frafalle sitt eget pålegg, også subsidiært.
+def frafallMyndighet : List H := [te 1 1 (paab 1 .paaleggFraMyndighet), bh 2 5 (forSent322 .frafalt)]
+#guard avvist frafallMyndighet = [1]
+
+/-! ## 83 A: innsigelsen når TE har beskrevet kravet slik at varselet ikke trengs -/
+
+-- Eksempel 1 i spørsmål 83: TE krever 300 000 kr og sier ikke at kravposten er for utgifter som skal varsles særskilt. BH mener det, og at varselet etter 34.1.3 mangler. TE godtar, og får det BH skrev.
+def ikkeSaerskilt : List H := [te 1 1 paab (krev [(1, 300000)]), bh 2 5 godkj (some { poster := [{ resten := .beloep (some ([], 100000)) none 300000 }] }), te 3 7 none godta]
+#guard avvist ikkeSaerskilt = [] && decide ((ved ikkeSaerskilt).avklart = navngitt [(1, 100000)])
+-- Eksempel 2: TE påberoper et pålegg. BH mener at det ikke er en endring, og at varselet etter 34.1.2 mangler. Godkjenner de forholdet etterpå, gjelder innsigelsen TE godtok.
+def ikkeEndring : List H := [te 1 1 paal (krev [(1, 300000)]), bh 2 5 avslag (forSentEller 300000), te 3 7 none godta, bh 4 9 godkj]
+#guard avvist ikkeEndring = [] && (ved (ikkeEndring.take 3)).avklart = none && decide ((ved ikkeEndring).avklart = navngitt [(1, 0)])
+-- 34.1.2 når TE har varslet ved en endring, og ikke har krevd noe ennå: BH svarer på varselet for seg.
+def varselVedEndring : List H := [te 1 1 paal none none [.p34_1_2], bh 2 5 none none none [(kravetSelv .p34_1_2 1, true)]]
+#guard avvist varselVedEndring = []
+-- 32.2: TE påberoper svikt, og ikke en endring. BH mener at det er en endring, og at varselet etter 32.2 mangler.
+def sviktEllerEndring : List H := [te 1 1 paab, bh 2 5 (forSent322 .godkjent), te 3 7 (some .godtarAvslaget)]
+#guard avvist sviktEllerEndring = [] && !erAvklart sviktEllerEndring && !avsluttet fasit (kjoer fasit sviktEllerEndring).kjerne
+-- 34.3.3: TE krever regningsarbeid. BH mener at justerte enhetspriser gjelder, og at varselet om justeringen mangler.
+def justeringIkkeKrevd : List H := [te 1 1 paab (krevForm .regning), bh 2 5 godkj (some { poster := [{ resten := .form none (some []) (some .justerteEnhetspriser) none }] }), te 3 7 none godta]
+#guard avvist justeringIkkeKrevd = [] && decide ((ved justeringIkkeKrevd).avklart = some [(1, .begrenset .justerteEnhetspriser [.p34_3_3])])
+-- 34.3.3 og 34.4: TE krever en fast sum. BH mener at summen bygger på justerte enhetspriser eller regningsarbeid, og at varselet mangler. For 34.3.3 skriver de et beløp, og etter 34.4 er det en merknad (T8).
+def fastSumUtenVarsel : List H := [te 1 1 paab (krev [(1, 300)]), bh 2 5 godkj (some { poster := [{ resten := .beloep none (some ([], 200)) 300 }] }), te 3 7 none godta]
+def merknadPaaFastSum : List H := [te 1 1 paab (krev [(1, 300)]), bh 2 5 godkj (some { poster := [{ kr 300 with merknad := some [] }] })]
+#guard avvist fastSumUtenVarsel = [] && decide ((ved fastSumUtenVarsel).avklart = navngitt [(1, 200)]) && decide ((ved merknadPaaFastSum).avklart = navngitt [(1, 300)])
+-- Alle innsigelsene i det samme svaret på en fast sum, også dem TE har beskrevet seg bort fra.
+def alleInnsigelsene : List H := [te 1 1 paal (krev [(1, 300)]), bh 2 5 (forSent322 .frafalt) (some { forSent := true, poster := [{ forSent := .godkjenner 50, resten := .beloep (some ([], 100)) (some ([], 200)) 300, merknad := some [] }] })]
+#guard avvist alleInnsigelsene = [] && (ved alleInnsigelsene).svar.map (·.map (·.svar)) =
+  some [.hvis (.forSent .p34_1_2) (.sum 50) (.hvis (.forSent .p34_1_3) (.sum 100) (.hvis (.forSent .p34_3_3) (.sum 200) (.alltid (.sum 300))))]
+-- 71 B og VS-U156: BH ba om dagene i en e-post 10.3, og TE viser til den. Innsigelsen etter 33.6.2 gjelder bare en forespørsel i et brev.
+def spurtIEpost : List H := [te 1 1 paab none none [.p33_4], te 2 15 none none (krev [(1, 6)]) [] [.dokument 7] [(7, 10)], bh 3 20 godkj none (frist none [7] none none 6)]
+#guard avvist spurtIEpost = [2]
 
 /-- Forløpene som skrives ut. Hvert har én eller flere saker, og det en sak vet om de forrige, følger med til den neste. -/
 def forloepene : List (String × List (List H)) := [
@@ -144,7 +188,9 @@ def forloepene : List (String × List (List H)) := [
   ("noen-av-dagene-11-av-15", [noenAvDagene (some 11)]), ("noen-av-dagene-uten-tall", [noenAvDagene none]), ("to-innsigelser", [toInnsigelser none 6 11]), ("to-innsigelser-motsier", [toInnsigelser (some 7) 6 11]),
   ("funn-1", [toInnsigelser (some 0) 6 11]), ("funn-2-dager", [funn2]), ("funn-2-kroner", [funn2kr]), ("funn-2-ikke-betongen", [betong .gjelderIkke]), ("funn-2-ingenting-om-betongen", [betong .ingenting]),
   ("funn-3-tapt", [funn3 none]), ("funn-3-ord", [funn3 (some 1)]), ("funn-4", [funn4, funn4ny]), ("funn-5-trukket", [funn5 .trekker, funn5ny]), ("funn-5-godtatt", [funn5 .godtarAvslaget, funn5ny]),
-  ("funn-6", [funn6]), ("funn-6-dokument", [funn6dok]), ("funn-7", [funn7]), ("funn-8", [funn8]), ("funn-9-a", [funn9 1]), ("funn-9-b", [funn9 2]), ("funn-10-a", [funn10a]), ("funn-10-b", [funn10b]), ("80-a-innsigelse", [funn10c]), ("81-a-frafall", [frafallOgForSent]), ("81-a-ikke-saerskilt", [ikkeSaerskilt]), ("81-a-ikke-endring", [ikkeEndring]),
+  ("funn-6", [funn6]), ("funn-6-dokument", [funn6dok]), ("funn-7", [funn7]), ("funn-8", [funn8]), ("funn-9-a", [funn9 1]), ("funn-9-b", [funn9 2]), ("funn-10-a", [funn10a]), ("funn-10-b", [funn10b]), ("80-a-innsigelse", [funn10c]), 
+  ("82-b-godtatt", [frafallGodtatt]), ("82-b-frafall-etterpaa", [frafallEtterpaa]), ("82-b-endringsordre-etterpaa", [ordreEtterpaa]), ("82-b-innsigelsen-etter-frafallet", [innsigelsenEtterFrafallet]), ("82-b-ny-versjon", [frafallNyVersjon]), ("82-b-myndighet", [frafallMyndighet]),
+  ("83-a-34-1-3", [ikkeSaerskilt]), ("83-a-34-1-2", [ikkeEndring]), ("83-a-34-1-2-varselet", [varselVedEndring]), ("83-a-32-2", [sviktEllerEndring]), ("83-a-34-3-3", [justeringIkkeKrevd]), ("83-a-34-3-3-fast-sum", [fastSumUtenVarsel]), ("83-a-34-4-fast-sum", [merknadPaaFastSum]), ("83-a-alle", [alleInnsigelsene]), ("83-a-33-6-2-e-post", [spurtIEpost]),
   ("funn-12", [funn12]), ("78-c-avslag-og-to-kravposter", [samlet ++ [bh 5 11 none (kroner [120000, 80000])]]), ("78-c-frister", [fristB .gjelderIkke]), ("79-a", [glemt ++ [kortBrev 3 35 3]]),
   ("krav-i-en-annen-sak", [koe1, koe2]), ("rs-31", [rs31 (some .justerteEnhetspriser)]), ("rs-31-uten-svar", [rs31 none]), ("rs-31-tilbud", [rs31 (some .justerteEnhetspriser) true ++ [te 3 5 none godta]]),
   ("fast-sum-regning-ord", [fastSum (.medOrd 1)]), ("fast-sum-regning-uten-ord", [fastSum .ingenting]),

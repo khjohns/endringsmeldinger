@@ -33,6 +33,14 @@ def sist (R : Regler) (h : List H) : Bool := avv R h (h.length - 1)
 -- 78 C: Innsigelsen etter 34.1.2 gjelder ikke betongen, og en som ikke gjelder noe, har BH ikke
 #guard faller { gjelderIkkeVirker := false } fun R => su R (betong .gjelderIkke) == 40000
 #guard faller { innsigelsenGjelderNoe := false } fun R => sist R (e38 ++ [bh 3 9 none (some { forSent := true, poster := [{ kr 400 with forSent := .gjelderIkke }] })])
+-- 82 B og 83 A
+#guard faller { subsidiaertFrafall := false } fun R => !avv R frafallGodtatt 1
+#guard [ikkeSaerskilt, ikkeEndring, varselVedEndring, sviktEllerEndring, justeringIkkeKrevd, fastSumUtenVarsel, merknadPaaFastSum].all fun h => faller { innsigelsenKanAlltidGjoeres := false } fun R => !avv R h 1
+-- Den generelle regelen, prøvd uten setningene i bevisene
+def kanLeggesTil (h : List H) (R : Regler) : Bool := Korte.innsigelseneKanLeggesTil R ⟨h, kjoer R h, {}⟩
+#guard faller { subsidiaertFrafall := false } (kanLeggesTil [te 1 1 paal, bh 2 5 frafall])
+#guard [paab 1 .sviktEllerAnnet, paal].all fun o => faller { innsigelsenKanAlltidGjoeres := false } (kanLeggesTil [te 1 1 o (krev [(1, 300)]), bh 2 5 none (kroner [300])])
+#guard faller { innsigelsenKanAlltidGjoeres := false } (kanLeggesTil [te 1 1 paab, bh 2 5 godkj])
 -- Arbeidsvalg 2: Regningsarbeid som svar på en fast sum
 #guard faller { formPaaFastSum := false } fun R => (ut R (fastSum (.medOrd 1))).avklart == some [(1, .staarIgjen 1 (.form .regning))]
 -- 76 D punkt 6: Det første tallet er høyere enn det neste

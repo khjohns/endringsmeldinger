@@ -26,7 +26,7 @@ def jOppgjoer : Oppgjoer → String
   | .staarIgjen ord a => jObj [("staarIgjen", toString ord), ("av", jOppgjoer a)]
   | .ikkeSagt => jTekst "ikkeSagt"
 def jInnsigelse : Innsigelse → String
-  | .forSent p mot => jObj ([("forSent", kort p)] ++ if mot.isEmpty then [] else [("mot", jVarsler mot)])
+  | .forSent p mot => jObj ([("forSent", kort p)] ++ if p = .p34_1_3 ∨ p = .p34_3_3 then [("mot", jVarsler mot)] else [])
   | .svaretForSent fs => jObj [("forSent", jTekst "p33_6_2"), ("forespoersler", jListe (fs.map toString))]
   | .ikkeHindret => jTekst "ikkeHindret"
   | .annenForm => jTekst "annenForm"
@@ -49,7 +49,7 @@ def jForhold : OmForholdet → String
   | .viserTil vs => jObj [("viserTil", jListe (vs.map fun (v, w) => jObj [("foer", jVarsel v), ("naa", jVarsel w)]))]
   | .korrigererDatoen d => jObj [("korrigererDatoen", toString d)]
 def jLedd (l : Ledd) : List (String × String) := [("hvis", jListe (jTrinn jOppgjoer l.svar)), ("ellers", jOppgjoer l.svar.ellers),
-  ("berOmTilbud", toString l.berOmTilbud), ("merknad344", jVarsler l.merknad)]
+  ("berOmTilbud", toString l.berOmTilbud), ("merknad344", jValg jVarsler l.merknad)]
 def jSvar (s : Svar) : String := jListe (s.map fun l => jObj (jLedd l))
 def jSagt : Sagt → String
   | .ingenting => "null"
@@ -58,12 +58,13 @@ def jSagt : Sagt → String
   | .medOrd nr => jObj [("medOrd", toString nr)]
 def jRest : Rest → List (String × String)
   | .dager b e => [("hvis33_6_1", jValg toString b), ("godkjenner", toString e)]
-  | .beloep b e => [("mot34_1_3", jVarsler ((b.map (·.1)).getD [])), ("hvis34_1_3", jValg (toString ·.2) b), ("godkjenner", toString e)]
-  | .form m m' g h => [("mot34_1_3", jVarsler m), ("mot34_3_3", jVarsler m'), ("godkjenner", jOppgjoer (formen g)), ("hvisKravetsForm", jValg kort h)]
+  | .beloep b b' e => [("mot34_1_3", jValg (jVarsler ·.1) b), ("hvis34_1_3", jValg (toString ·.2) b), ("mot34_3_3", jValg (jVarsler ·.1) b'), ("hvis34_3_3", jValg (toString ·.2) b'),
+      ("godkjenner", toString e)]
+  | .form m m' g h => [("mot34_1_3", jValg jVarsler m), ("mot34_3_3", jValg jVarsler m'), ("godkjenner", jOppgjoer (formen g)), ("hvisKravetsForm", jValg kort h)]
 /-- Det BH har fylt ut. `ledd` er leddene det gir, når kravet står. -/
 def jUtfylling (s : Slag) (k : Option Krav) (u : Utfylling) : String := jObj [("forSent", toString u.forSent), ("svaretForSent", jListe (u.svaretForSent.map toString)),
   ("ikkeHindret", toString u.ikkeHindret), ("poster", jListe (u.poster.map fun x => jObj ([("hvisForSent", jSagt x.forSent),
-    ("hvisSvaretForSent", jSagt x.svaretForSent)] ++ jRest x.resten ++ [("berOmTilbud", toString x.berOmTilbud), ("merknad344", jVarsler x.merknad)]))),
+    ("hvisSvaretForSent", jSagt x.svaretForSent)] ++ jRest x.resten ++ [("berOmTilbud", toString x.berOmTilbud), ("merknad344", jValg jVarsler x.merknad)]))),
   ("ledd", jValg (fun k => jSvar (leddene fasit s u k)) k)]
 /-- Brevene eller dokumentene med datoen. -/
 def jNumre (l : List (Nat × Dato)) : String := jListe (l.map fun (n, d) => jObj [("nr", toString n), ("dato", toString d)])

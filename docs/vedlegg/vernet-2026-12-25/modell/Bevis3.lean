@@ -44,9 +44,9 @@ def Ledd.alltid (a : Oppgjoer) : Ledd := { svar := .alltid a }
 def Kravpost.godkjent (s : Slag) (p : Kravpost) : Utfylt where
   resten := match p.oppgjoer, s with
     | .sum n, .frist => .dager none n
-    | .sum n, .vederlag => .beloep none n
-    | .form f, _ => .form [] [] (some f) none
-    | _, _ => .form [] [] none none
+    | .sum n, .vederlag => .beloep none none n
+    | .form f, _ => .form none none (some f) none
+    | _, _ => .form none none none none
 def godkjent (s : Slag) (k : Krav) : Utfylling := { poster := k.map (·.godkjent s) }
 
 /-- BH godkjenner alt. -/
@@ -206,7 +206,7 @@ theorem ledd_godkjent (s : Slag) (p : Kravpost) (k : Krav) (h : krevdRiktig s p)
   obtain ⟨n, o, vs, ss⟩ := p
   obtain ⟨h1, h2⟩ := h
   cases o <;> cases s <;> simp_all [Oppgjoer.kanKreves, Oppgjoer.erSum] <;>
-    simp [Kravpost.godkjent, godkjent, Utfylt.ledd, hvisJa, Rest.tilfeller, formene, formen]
+    simp [Kravpost.godkjent, godkjent, Utfylt.ledd, hvisJa, Rest.tilfeller, medBeloep, formene, formen]
 
 theorem leddene_godkjent (s : Slag) (k : Krav) (h : ∀ p ∈ k, krevdRiktig s p) : leddene fasit s (godkjent s k) k = k.map fun p => .alltid p.oppgjoer := by
   have : ∀ (k' : Krav) (l : Krav), (∀ p ∈ l, krevdRiktig s p) → List.zipWith (fun (p : Kravpost) (x : Utfylt) =>
