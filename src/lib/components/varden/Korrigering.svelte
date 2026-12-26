@@ -96,9 +96,11 @@
 >
   {#snippet underDatoen(felt)}
     {#if annenDato}
-      <Knapp variant="lenke" kompakt onclick={() => byttHva(annenDato, felt)}
-        >{VARSELVALGET.byttDato[annenDato]}</Knapp
-      >
+      <div class="bytt">
+        <Knapp variant="lenke" kompakt onclick={() => byttHva(annenDato, felt)}
+          >{VARSELVALGET.byttDato[annenDato]}</Knapp
+        >
+      </div>
     {/if}
     <Datokontroll
       tekst={datofeil
@@ -107,3 +109,9 @@
     />
   {/snippet}
 </Datobrev>
+
+<style>
+  .bytt {
+    margin-top: var(--spacing-2);
+  }
+</style>
