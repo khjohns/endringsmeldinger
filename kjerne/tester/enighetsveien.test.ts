@@ -134,7 +134,11 @@ describe('forholdet: totalentreprenøren godtar byggherrens siste avslag etter e
     expect(u.forholdAvvist).toBe(true);
     expect(saksbetegnelse(u)).toBe('avslaget_paa_forholdet_godtatt');
     expect(betegnelse(u, 'forhold'), 'betegnelsen i sporet (MM-U30)').toBe('enige');
-    expect(forholdetIRapporten(u).svar).toEqual({ resultat: 'avslaatt', subsidiaert: !iTide });
+    expect(forholdetIRapporten(u).svar).toEqual({
+      resultat: 'avslaatt',
+      subsidiaert: !iTide,
+      ...(iTide ? {} : { mener_om_varselet: 'for_sent' }),
+    });
     expect(avsluttetAvTe(u)).toBe(true);
     expect(venterPaaSvar(u, 'forhold')).toBe(false);
     expect(handlinger(u, 'BH')).not.toContain('svare:forhold');
