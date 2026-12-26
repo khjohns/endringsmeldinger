@@ -21,11 +21,11 @@ import {
 } from '../spor/vederlag/kommando.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import type { SpoersmaalIUtkastet, Utkastlag } from '../spor/poster/kommando.ts';
+import type { Utledning } from '../utledning/typer.ts';
 import { varseletGjelderOgsaa3412 } from '../utledning/innsigelser.ts';
 import { standpunkterISvaret } from '../format/leser.ts';
 import { utenInnsigelseAvvisning } from './nyttelast.ts';
 import type { Spor, SvarbarVarselhjemmel, Vederlagsvarselhjemmel } from '../typer.ts';
-import type { Utledning } from '../utledning/rettingen.ts';
 import type { Svarutkast } from './kommando.ts';
 import { svaretsVarsel, type Svaretsvarsel } from './standpunkter.ts';
 

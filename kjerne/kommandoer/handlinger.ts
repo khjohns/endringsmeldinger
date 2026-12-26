@@ -12,15 +12,12 @@ import {
   VARSEL_I_SPORET,
   type Handlingsnoekkel,
 } from './forutsetninger.ts';
-import { akseptenStrider } from '../utledning/aksepten.ts';
-import { datoenDetBleSendt } from '../utledning/dagene.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { ENIGHETSVEI_I_FRISTEN } from '../spor/frist/kommando.ts';
 import { ENIGHETSVEI_I_VEDERLAGET, varseletForKunnskapsdatoen } from '../spor/vederlag/kommando.ts';
 import { FORBEHOLDET } from '../format/brevet.ts';
 import { dokumenterI } from '../format/leser.ts';
-import { foerDatoenIPaaberopelsen, kravsperren, varseletsDato } from './nyttelast.ts';
-import type { Regelsett } from '../regler/regelsett.ts';
+import { kravsperren } from './nyttelast.ts';
 import {
   KRAVSPOR,
   SPOR,
@@ -32,8 +29,6 @@ import {
   type Svar,
   type Varselhjemmel,
 } from '../typer.ts';
-import { varsleneOgKraveneI } from './rettingen.ts';
-import { sakenPaaDagen, type Utledning } from '../utledning/rettingen.ts';
 
 /**
  * En tilbudt handling med nøkkelen og det den gjelder, så visningen ikke deler nøkkelen
@@ -65,11 +60,9 @@ export function kandidater(u: Utledning): Handlingsnoekkel[] {
     { type: 'registrere_brev' },
     { type: 'sende_innlegg' }
   );
-  for (const spor of KRAVSPOR)
-    for (const type of ['varsle', 'sende_varsel'] as const) ut.push({ type, spor });
-  for (const type of ['varsle', 'sende_varsel'] as const)
-    for (const hjemmel of ['34.1.3', '34.3.3', '34.4'] as const)
-      ut.push({ type, spor: 'vederlag', hjemmel });
+  for (const spor of KRAVSPOR) ut.push({ type: 'sende_varsel', spor });
+  for (const hjemmel of ['34.1.3', '34.3.3', '34.4'] as const)
+    ut.push({ type: 'sende_varsel', spor: 'vederlag', hjemmel });
   const { kravpostvarsler, varsler } = u.spor.vederlag;
   // VS-U96 punkt 32: også varselet om fristforlengelse etter § 33.4.
   for (const v of [
@@ -93,10 +86,6 @@ export function kandidater(u: Utledning): Handlingsnoekkel[] {
   // VS-U86 punkt 14 (VS-U85): det egne utsagnet viser til det første varselet etter § 34.1.3.
   const varselet = varseletForKunnskapsdatoen(u);
   if (varselet !== undefined) ut.push({ type: 'oppgi_kunnskapsdato', gjelder: varselet });
-  // Punkt 8 og 18 i samlevedtaket for retting av sendt brev (MM-U59): rettingen viser til et
-  // varsel eller et krav, og forutsetningen avgjør hvilke (D-1 og D-2 i BF-50).
-  for (const s of SPOR.flatMap((n) => beggeDelene(u, n)))
-    for (const e of varsleneOgKraveneI(s)) ut.push({ type: 'rette_datoen', gjelder: e.id });
   return ut;
 }
 
@@ -108,13 +97,9 @@ export function kandidater(u: Utledning): Handlingsnoekkel[] {
 export function elementenesSpor(u: Utledning): Map<string, Spor> {
   const sporet = new Map<string, Spor>();
   for (const [spor, s] of SPOR.flatMap((n) => beggeDelene(u, n).map((x) => [n, x] as const))) {
-    // OV-U102, OV-U103: også et krav eller svar utenfor rekken, så et brev som viser til det,
-    // som en aksept, får sporet.
     for (const e of [
       ...s.krav,
-      ...s.kravUtenforRekken,
       ...s.svar,
-      ...s.svarUtenforRekken,
       // VS-U79, VS-U96 punkt 32: svaret på et varsel som står alene.
       ...s.svarPaaVarsler,
       ...varsleneI(s),
@@ -142,91 +127,17 @@ function handling(h: Handlingsnoekkel, sporTil: Map<string, Spor>): TilbudtHandl
     };
   if (!('spor' in h)) return { noekkel: n, type: h.type, spor: null, hjemmel: null, gjelder: null };
   const hjemmel =
-    'hjemmel' in h
-      ? h.hjemmel
-      : h.type === 'varsle' || h.type === 'sende_varsel'
-        ? VARSEL_I_SPORET[h.spor]
-        : null;
+    'hjemmel' in h ? h.hjemmel : h.type === 'sende_varsel' ? VARSEL_I_SPORET[h.spor] : null;
   return { noekkel: n, type: h.type, spor: h.spor, hjemmel, gjelder: null };
 }
 
 /** Handlingene parten får tilbud om, med sporet og det hver gjelder. */
 export function tilbudte(u: Utledning, part: Part): TilbudtHandling[] {
   const sporTil = elementenesSpor(u);
-  const naa = u;
   return kandidater(u)
-    .filter((h) => forutsetninger(h, part, naa) === null)
+    .filter((h) => forutsetninger(h, part, u) === null)
     .map((h) => handling(h, sporTil));
 }
-
-/**
- * Handlingstypene korrespondansen kan legges til som (OV-U80, OV-U98): krav, svar, nytt svar,
- * aksept, varsel og dokumentasjon. Trekket, forespørselen, begrunnelsen og innlegget legges til
- * som dokumentasjon (OV-U113, D-6 i BF-03).
- */
-const LAGT_TIL: ReadonlySet<Handlingsnoekkel['type']> = new Set([
-  'krav',
-  'svare',
-  'revidere',
-  'godta',
-  'varsle',
-  'registrere_brev',
-]);
-
-/**
- * G-1 i BF-49: kategoriene parten får tilbud om for korrespondanse sendt `sendt` av `avsender`, én
- * handling per kategori og varsel, også varselet etter § 32.2 (D-6). Tilbudet leser de samme
- * forutsetningene og datokontrollene for varselet og kravet som avvisningen (D-3, INV-MM-1,
- * VS-U122, #2926). Korrespondanse motparten sendte, legges bare til som dokumentasjon (D-1).
- */
-export function tilbudteLagtTil(
-  u: Utledning,
-  part: Part,
-  sendt: string,
-  avsender: Part,
-  regler: Regelsett
-): TilbudtHandling[] {
-  const sporTil = elementenesSpor(u);
-  const paaDagen = sakenPaaDagen(u, sendt);
-  const kravFoerPaaberopelsen = foerDatoenIPaaberopelsen(sendt, u) !== null;
-  const kandidatene: Handlingsnoekkel[] =
-    avsender === part
-      ? [
-          ...kandidater(u).filter((h) => LAGT_TIL.has(h.type)),
-          { type: 'varsle', spor: 'forhold', hjemmel: '32.2' },
-        ]
-      : [{ type: 'registrere_brev' }];
-  return kandidatene
-    .map((h) => handling(h, sporTil))
-    .filter(
-      (h, i) =>
-        forutsetninger(kandidatene[i]!, part, paaDagen) === null &&
-        (h.type !== 'varsle' || varseletsDato(h.hjemmel!, sendt, u, regler) === null) &&
-        (h.type !== 'krav' || !kravFoerPaaberopelsen) &&
-        (h.type !== 'godta' || svarSomKanGodtas(u, h.spor!, sendt)) &&
-        ((h.type !== 'svare' && h.type !== 'revidere') || kravversjonGjaldt(paaDagen, h.spor!))
-    );
-}
-
-/**
- * D-9 i BF-49, OV-U98: et svar i sporet kunne godtas på dagen `dag` (`svaretKunneGodtas`), og en aksept
- * av det strider ikke mot journalen (GR-U8, GR-U9). Utledningen leser det samme
- * (`registreringenStrider` og `akseptenStrider`).
- */
-const svarSomKanGodtas = (u: Utledning, spor: Spor, dag: string): boolean => {
-  const utenVirkning = (id: string | null) => u.utenVirkning.some((x) => x.element === id);
-  return [...u.spor[spor].svar, ...u.spor[spor].svarUtenforRekken].some(
-    (s) => svaretKunneGodtas(u, s, dag) && akseptenStrider(s, s.id, u, utenVirkning) === null
-  );
-};
-
-/**
- * D-7 i BF-49, OV-U98: en kravversjon i sporet var gjeldende på dagen, og påberopelsen var
- * sendt, som `registreringenStrider` og `kontrollerSvar` krever av et svar lagt til.
- */
-const kravversjonGjaldt = (p: Utledning, spor: Spor): boolean =>
-  kravversjonenPaaDagen(p, spor) !== null &&
-  (spor === 'forhold' || p.spor.forhold.gjeldendeKrav !== null);
 
 export function handlinger(u: Utledning, part: Part): string[] {
   return tilbudte(u, part).map((h) => h.noekkel);
@@ -305,18 +216,16 @@ export function enighetsveien(
   spor: Kravspor
 ): (Enighetsvei & { svar: string }) | null {
   const { krav, gjeldendeKrav, gjeldendeSvar, sisteSvar } = u.spor[spor];
-  const naa = u;
   if (!gjeldendeKrav || gjeldendeSvar || !sisteSvar) return null;
-  if (forutsetninger({ type: 'krav', spor }, 'TE', naa) !== null) return null;
+  if (forutsetninger({ type: 'krav', spor }, 'TE', u) !== null) return null;
   const vei = veienEtterSvaret(ENIGHETSVEI[spor], sisteSvar, krav);
   if (vei === null) return null;
   const nyttSvar = (grunn: Nyttsvargrunn) =>
     ({ art: 'nytt_svar', grunn, svar: sisteSvar.id }) as const;
-  if (vei.art === 'trekk' && forutsetninger({ type: 'trekke', spor }, 'TE', naa) !== null)
+  if (vei.art === 'trekk' && forutsetninger({ type: 'trekke', spor }, 'TE', u) !== null)
     return nyttSvar('sperret');
   if (vei.art === 'nytt_krav') {
     if (harForbehold(u, sisteSvar)) return nyttSvar('forbehold');
-    const dag = datoenDetBleSendt(u, gjeldendeKrav) ?? '';
     // EO-U73 ledd 3: et lavere krav enn posten bekreftes når det sendes, og er ikke sperret.
     const kravet = {
       type: 'krav',
@@ -324,7 +233,7 @@ export function enighetsveien(
       innhold: vei.innhold,
       bekrefter_lavere_krav: true,
     } as const;
-    if (kravsperren(kravet, naa, dag) !== null) return nyttSvar('sperret');
+    if (kravsperren(kravet, u) !== null) return nyttSvar('sperret');
   }
   return { ...vei, svar: sisteSvar.id };
 }

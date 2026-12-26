@@ -7,7 +7,6 @@ import { forholdetErAvvistVedEnighet } from '../spor/forhold/utledning.ts';
 import { enighetenOm } from './aksepten.ts';
 import {
   alleKravene,
-  harInnhold,
   kravetErTrukketForSeg,
   paaberopelsenErTrukket,
   varsleneI,

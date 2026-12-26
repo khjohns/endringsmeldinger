@@ -15,7 +15,7 @@ import {
   type VarseletIKravposten,
 } from '../spor/vederlag/kommando.ts';
 import type { Svarutkast } from './kommando.ts';
-import type { Utledning } from '../utledning/rettingen.ts';
+import type { Utledning } from '../utledning/typer.ts';
 import {
   fristvarseletIKravet,
   fristvarseletSvaretGjelder,

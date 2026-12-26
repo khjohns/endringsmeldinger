@@ -81,8 +81,6 @@ export const KRAVFORM_I_FORHOLDET = {
     const feil = feilI(innhold, objekt(properties, required, anyOf), '$.innhold');
     return feil.length ? feil : datofeil(innhold as Innhold);
   },
-  vedleggIInnholdet: () => [],
-  varselVedKravet: false,
 } satisfies Kravform;
 
 /**
@@ -120,34 +118,22 @@ function utdypningIForholdet(
  * i underkategorien endringsordre, endringsordren. En annen hjemmel eller en annen endringsordre
  * går i en ny sak. Om det er samme forhold, avgjør ikke appen (MM-U12 (opphevet av MM-U50)).
  */
-function kategorisperre(
-  k: Extract<Kommando, { type: 'krav' }>,
-  u: Utledning,
-  sendt: string | null
-): Avvisning | null {
+function kategorisperre(k: Extract<Kommando, { type: 'krav' }>, u: Utledning): Avvisning | null {
   const siste = u.spor.forhold.gjeldendeKrav;
   if (k.spor !== 'forhold' || !siste) return null;
   const forrige = innholdIForholdet(siste);
-  // OV-U121.
-  const eldre = sendtFoerSisteKrav(u, 'forhold', sendt);
-  const somDokumentasjon =
-    'Brevet kan legges til som dokumentasjon eller som varsel etter punkt 32.2, og et annet forhold påberopes i en ny sak.';
   if (
     tekst(k.innhold.hovedkategori) !== forrige.hovedkategori ||
     tekst(k.innhold.underkategori) !== forrige.underkategori
   )
     return avvis(
       'ANNEN_HJEMMEL',
-      eldre
-        ? `Påberopelsen er sendt før totalentreprenørens siste påberopelse i saken og gjelder et annet forhold eller en annen gruppe. ${somDokumentasjon}`
-        : 'Påberopelsen er sendt, så en oppdatert påberopelse kan ikke endre forholdet eller gruppen det hører til. Et annet forhold påberopes i en ny sak.'
+      'Påberopelsen er sendt, så en oppdatert påberopelse kan ikke endre forholdet eller gruppen det hører til. Et annet forhold påberopes i en ny sak.'
     );
   if (tekst(k.innhold.endringsordre) !== forrige.endringsordre)
     return avvis(
       'ANNEN_ENDRINGSORDRE',
-      eldre
-        ? `Påberopelsen er sendt før totalentreprenørens siste påberopelse i saken og gjelder en annen endringsordre enn «${forrige.endringsordre}». ${somDokumentasjon}`
-        : `Påberopelsen er sendt, så en oppdatert påberopelse kan ikke endre endringsordren «${forrige.endringsordre}». Et forslag om å rette betegnelsen sendes som innlegg, og en annen endringsordre påberopes i en ny sak.`
+      `Påberopelsen er sendt, så en oppdatert påberopelse kan ikke endre endringsordren «${forrige.endringsordre}». Et forslag om å rette betegnelsen sendes som innlegg, og en annen endringsordre påberopes i en ny sak.`
     );
   return null;
 }
@@ -155,51 +141,17 @@ function kategorisperre(
 /**
  * Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59): en ny grunnlagsversjon kan ikke
  * endre datoen etter VS-U26, og gjengir TEs siste opplysning. Datoen endres i en korrigering.
- * En påberopelse sendt før den siste prøves etter OV-U122.
  */
-function datosperre(
-  k: Extract<Kommando, { type: 'krav' }>,
-  u: Utledning,
-  sendt: string | null
-): Avvisning | null {
+function datosperre(k: Extract<Kommando, { type: 'krav' }>, u: Utledning): Avvisning | null {
   if (k.spor !== 'forhold') return null;
   const felt = oppgittDato(k.innhold.hovedkategori, k.innhold.underkategori);
   if (felt === null) return null;
   const siste = sisteDatoopplysning(u, felt);
-  if (siste === null) return sendtFoerEgenDato(k, felt, sendt);
-  if (sendtFoerSisteKrav(u, 'forhold', sendt)) {
-    const opplysningen = kalenderdag(siste.dato);
-    return opplysningen !== null && foerDagen(sendt, opplysningen)
-      ? avvis(
-          'OPPLYSNINGEN_ETTER_BREVET',
-          `Påberopelsen er oppgitt sendt ${norskDato(sendt!)}, før datoen ${DATOEN_GJELDER[felt]}, ${norskDato(opplysningen)}, slik totalentreprenøren sist har oppgitt den. Korriger datoen i et eget brev før påberopelsen legges til.`
-        )
-      : null;
-  }
-  if (k.innhold[felt] === siste.dato) return sendtFoerEgenDato(k, felt, sendt);
+  if (siste === null || k.innhold[felt] === siste.dato) return null;
   return avvis(
     'DATOEN_KAN_IKKE_ENDRES',
     `En oppdatert påberopelse kan ikke endre datoen ${DATOEN_GJELDER[felt]}. Totalentreprenørens siste opplysning er ${norskDato(siste.dato)}. Datoen korrigeres i et eget brev.`
   );
-}
-
-/**
- * #2926: påberopelsen lagt til er ikke oppgitt sendt før datoen den selv oppgir (VS-U58, VS-U117,
- * VS-U86 punkt 6). Samme dag godtas.
- */
-function sendtFoerEgenDato(
-  k: Extract<Kommando, { type: 'krav' }>,
-  felt: OppgittDatofelt,
-  sendt: string | null
-): Avvisning | null {
-  const oppgitt = k.innhold[felt];
-  const dag = typeof oppgitt === 'string' ? kalenderdag(oppgitt) : null;
-  return sendt !== null && dag !== null && foerDagen(sendt, dag)
-    ? avvis(
-        'OPPLYSNINGEN_ETTER_BREVET',
-        `Påberopelsen er oppgitt sendt ${norskDato(sendt)}, før datoen ${DATOEN_GJELDER[felt]}, ${norskDato(dag)}, slik påberopelsen selv oppgir den.`
-      )
-    : null;
 }
 
 /** Datoen varslingsplikten løper fra i påberopelsen (VS-U26). */
@@ -235,43 +187,11 @@ export function kontrollerKorrigering(
     : null;
 }
 
-/**
- * VS-U38, VS-U39: varselet etter § 32.2 sendt utenfor løsningen registreres bare der
- * varslingsplikten gjelder kategorien i påberopelsen, og det kan ikke være sendt etter
- * påberopelsen. Forutsetningene har alt krevd at påberopelsen er sendt.
- */
-export function varseletEtter322(sendt: string, u: Utledning, regler: Regelsett): Avvisning | null {
-  if (!gjelderVarslingsplikten(u.spor.forhold.gjeldendeKrav, regler))
-    return avvis(
-      'VARSLINGSPLIKT_GJELDER_IKKE',
-      'Varslingsplikten etter punkt 32.2 gjelder ikke forholdet som er påberopt, så det er ikke noe varsel etter punkt 32.2 å registrere.'
-    );
-  // OV-U102: et krav utenfor rekken kan gi datoen påberopelsen først ble sendt. Punkt 19 i
-  // samlevedtaket for retting av sendt brev (MM-U59): datoen som gjelder etter en retting.
-  const dagen = (k: Pick<Krav, 'id' | 'dokument'>) => datoenDetBleSendt(u, k);
-  const krav = kravSomVarsler('32.2', u.spor.forhold, () => true);
-  const id = varseletFoerSvaret([], krav, () => true, dagen);
-  const foerst = krav.find((k) => k.id === id);
-  const paaberopelsen = foerst ? dagen(foerst) : null;
-  const dag = kalenderdag(sendt);
-  if (paaberopelsen === null || dag === null)
-    return avvis(
-      'DATO_KAN_IKKE_LESES',
-      'Datoen for varselet etter punkt 32.2 eller for påberopelsen av forholdet kan ikke leses, så det kan ikke avgjøres om varselet ble sendt før påberopelsen.'
-    );
-  if (dag > paaberopelsen)
-    return avvis(
-      'VARSEL_ETTER_PAABEROPELSEN',
-      `Varselet etter punkt 32.2 er oppgitt sendt ${norskDato(dag)}, etter påberopelsen av forholdet, som ble sendt ${norskDato(paaberopelsen)}.`
-    );
-  return null;
-}
-
 /** Nyttelastkontrollen i forholdet (`nyttelastkontroll`). */
 export const NYTTELAST_I_FORHOLDET = {
   begrunnelse: begrunnelseIForholdet,
   svarsperre: () => null,
-  kravsperre: (k, { saken, dag }) => kategorisperre(k, saken, dag) ?? datosperre(k, saken, dag),
+  kravsperre: (k, u) => kategorisperre(k, u) ?? datosperre(k, u),
   utdypning: utdypningIForholdet,
   oppgittDatoIKravet: oppgittDatoIForholdet,
 } satisfies Sporsnyttelast;

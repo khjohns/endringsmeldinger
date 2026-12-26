@@ -780,19 +780,18 @@ export const DOKUMENT: Skjema = objekt(
   []
 );
 
-const DOKUMENTPUNKT: Skjema = objekt(
-  {
-    id: ID,
-    avsender: { enum: ['TE', 'BH'] },
-    art: { enum: [...PUNKTARTER] },
-    spor: { enum: [...SPOR] },
-    hjemmel: { enum: Object.keys(VARSELSPOR) },
-    gjelder: TEKST,
-    svarer_paa: objekt({ hendelse: ID, element: ID, dato: KALENDERDAG }, ['hendelse', 'dato']),
-    varsel_id: ID,
-  },
-  ['id', 'avsender', 'art']
-);
+/** Feltene i et punkt i et dokument (`Dokumentpunkt`). Kommandoen har de samme uten `varsel_id`. */
+export const PUNKTFELT = {
+  id: ID,
+  avsender: { enum: ['TE', 'BH'] },
+  art: { enum: [...PUNKTARTER] },
+  spor: { enum: [...SPOR] },
+  hjemmel: { enum: Object.keys(VARSELSPOR) },
+  gjelder: TEKST,
+  svarer_paa: objekt({ hendelse: ID, element: ID, dato: KALENDERDAG }, ['hendelse', 'dato']),
+  varsel_id: ID,
+};
+const DOKUMENTPUNKT: Skjema = objekt(PUNKTFELT, ['id', 'avsender', 'art']);
 
 /** `data` i `dokument_lagt_til`: dokumentet med det partene har sagt i det, og filen (OV-U150, OV-U153). */
 export const LAGT_TIL: Skjema = objekt(
