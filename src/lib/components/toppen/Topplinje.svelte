@@ -9,12 +9,14 @@
   import { ArrowLeftRight, ChevronDown, User } from 'lucide-svelte';
   import Temavelger from './Temavelger.svelte';
   import { resolve } from '$app/paths';
+  import { page } from '$app/state';
   import { logout } from '#lib/api/auth.ts';
   import Knapp from '#lib/components/varden/Knapp.svelte';
   import Terminomerke from '#lib/components/varden/Terminomerke.svelte';
   import { OM_TERMINO_STI } from '#lib/components/om-varden/sti.ts';
   import { initialer, TOPPLINJA } from '#lib/components/varden/tekster/index.ts';
   import { meldInnBrukermenyen } from './brukermenyen.svelte.ts';
+  import { tilGodkjenning } from './tilgodkjenning.svelte.ts';
 
   let {
     bruker = null,
@@ -38,6 +40,7 @@
   let menyknapp = $state<HTMLButtonElement>();
   let meny = $state<HTMLElement>();
 
+  const venter = $derived(tilGodkjenning.koen?.godkjenninger.length ?? 0);
   const navnet = $derived(bruker?.name?.trim());
   const brukernavn = $derived(navnet || TOPPLINJA.utenNavn);
 
@@ -89,6 +92,18 @@
       </a>
     {:else if prosjekt}
       <span class="prosjekt"><span class="prosjektnavn">{prosjekt.navn}</span></span>
+    {/if}
+    {#if bruker && tilGodkjenning.innlogget}
+      <a
+        class="tilgodkjenning"
+        href={resolve('/godkjenninger')}
+        aria-current={page.route?.id === '/godkjenninger' ? 'page' : undefined}
+      >
+        {TOPPLINJA.tilGodkjenning}
+        {#if venter}<span class="antall"
+            >{venter} <span class="visually-hidden">{TOPPLINJA.venter}</span></span
+          >{/if}
+      </a>
     {/if}
     {#if bruker}
       <button
@@ -182,6 +197,36 @@
     text-decoration: underline;
     text-underline-offset: 4px;
   }
+  .tilgodkjenning {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--spacing-2);
+    min-height: 44px;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .tilgodkjenning:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .tilgodkjenning[aria-current] {
+    color: var(--brand);
+  }
+  .antall {
+    display: grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 11px;
+    background: var(--brand);
+    color: var(--on-brand);
+    font-size: 12px;
+    font-weight: 600;
+  }
   .bruker {
     display: flex;
     flex: none;
@@ -240,6 +285,7 @@
   }
   .merkenavn:focus-visible,
   .prosjekt:focus-visible,
+  .tilgodkjenning:focus-visible,
   .bruker:focus-visible {
     outline: 2px solid var(--control-focus);
     outline-offset: 2px;
@@ -280,6 +326,14 @@
     }
     .meny {
       right: var(--spacing-4);
+    }
+  }
+  @media (max-width: 480px) {
+    .rad:has(.tilgodkjenning) {
+      gap: var(--spacing-2);
+    }
+    .tilgodkjenning ~ .bruker > :global(svg) {
+      display: none;
     }
   }
   @media (max-width: 370px) {

@@ -10,6 +10,7 @@ import { ApiError, teamhindring } from '#lib/api/client.ts';
 import { BREVFELTENE, type ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
 import {
   brevFor,
+  brevTilGodkjenning,
   brevfeltene,
   harTekst,
   utledetMed,
@@ -462,6 +463,20 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     }
   }
 
+  /** Brevet i en pakke til godkjenning, som `brev` (`brevTilGodkjenning`). */
+  function tilGodkjenning(
+    kommando: Record<string, unknown>,
+    underskriften: Parameters<typeof brevTilGodkjenning>[5]
+  ): Brev | Programfeil | null {
+    if (!sak?.merking || part !== 'BH') return null;
+    try {
+      return brevTilGodkjenning(kommando, sakId, sak.merking, journal, kjerne, underskriften);
+    } catch (e) {
+      console.error(e);
+      return { programfeil: PROGRAMFEIL };
+    }
+  }
+
   /**
    * Lagene i et svar BH ennå fyller ut, regnet av kjernen (#1400,
    * M-2 i BF-08 for forholdet og M-8 i BF-20 for fristen).
@@ -849,6 +864,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     merkBrevLest,
     last: () => last(),
     brev,
+    tilGodkjenning,
     forhaandsvist,
     forhaandsvisning,
     akseptfristenAkseptenOversitter,
