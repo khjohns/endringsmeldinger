@@ -970,8 +970,8 @@
       },
       vises: (x) =>
         noekler.some((n) => kjernesak.handlinger.includes(n)) ||
-        // Kjernen avviser et svar på en trukket påberopelse (`KRAV_TRUKKET`, #2104).
-        (!!x.lagtTil && kanRegistrere && !!u?.spor[spor].gjeldendeKrav && !erTrukket(u, 'forhold')),
+        // Kjernen avviser et svar i en avsluttet sak (`SAK_AVSLUTTET`, #2104).
+        (!!x.lagtTil && kanRegistrere && !!u?.spor[spor].gjeldendeKrav && !avsluttetAvTe(u)),
     };
   }
   /** Skjemaet for en dato, som gjelder ett varsel, krav eller opplysning. */

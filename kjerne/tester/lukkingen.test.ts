@@ -110,7 +110,7 @@ describe('TE godtar et svar som påberoper at forholdet er varslet for sent (HF-
     expect(kanInngaaIEo(u)).toBe(false);
     expect(u.spor.vederlag.enighet, 'enigheten faller bort med kravet').toBeNull();
     expect(enighetenVises(u, 'vederlag')).toBe('uten_virkning');
-    expect(s.avvisning('TE', { type: 'trekk', spor: 'frist' })?.regel).toBe('FORHOLD_AVVIST');
+    expect(s.avvisning('TE', { type: 'trekk', spor: 'frist' })?.regel).toBe('SAK_AVSLUTTET');
   });
 
   it('FO-U1: etter at TE har godtatt preklusjonen av forholdet, kan TE ikke velge forsering for dagene preklusjonen avslår', () => {

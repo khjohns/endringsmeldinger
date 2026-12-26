@@ -229,26 +229,6 @@ describe('brevteksten for bestridelsen og erstatningen (#3175)', () => {
       ]);
     });
 
-    it('forholdet påberopt på nytt etter et trekk kan ikke bestride et annet utsagn (EO-U55)', async () => {
-      const steg = [
-        utstedt('EO-1', [], [v1, post('V2', 50_000)]),
-        bestridelsen(['V1']),
-        { handling: 'trekk', sak: 'KOE-2', spor: 'forhold' },
-      ] as Forloep['steg'];
-      const bane = minnebane();
-      const saker = ['EO-1', 'KOE-2'].map((kode) => ({ kode, tittel: `Saken ${kode}` }));
-      const baner = saker.map(({ kode, tittel }) => {
-        const sakskode = sakskodeFra(kode);
-        return minnebane({ sakstittel: tittel, sakskode, tom: sakskode.kode === 'eo' });
-      });
-      const k = await kjoer({ ...KJEDEN, saker, steg, kontroller: [] }, bane, { saker: baner });
-      const utfall = await k.send({
-        ...bestridelsen(['V2']),
-        navn: 'K2-ny',
-      } as Forloep['steg'][number]);
-      expect(utfall && !utfall.godtatt && utfall.avvisning.regel).toBe('BESTRIDELSE_I_NY_VERSJON');
-    });
-
     it('kravposten uten beløp sier hvilken av de bestridte postene den gjelder (EO-U75)', async () => {
       const regning = { oppgjoersform: 'regningsarbeid' };
       const steg = [

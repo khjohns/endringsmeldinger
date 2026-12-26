@@ -437,7 +437,7 @@ på kilden, men har ingen kontroller ennå.
 | [OV-U140](../../plans/vedtak.md#ov-u140) | — | — | BF-06 |
 | [OV-U142](../../plans/vedtak.md#ov-u142) | — | — | BF-58 |
 | [OV-U143](../../plans/vedtak.md#ov-u143) | — | — | BF-58 |
-| [OV-U144](../../plans/vedtak.md#ov-u144) | BF-48E saken-er-lukket, BF-48E datoen-er-oppgitt-i-en-lukket-sak, BF-50 datoen-er-rettet-i-en-lukket-sak | BF-08 te-har-mottatt-svaret, BF-48 te-har-mottatt-svaret, BF-48E saken-er-lukket, BF-48E datoen-er-oppgitt-i-en-lukket-sak | BF-06, BF-10, BF-57 |
+| [OV-U144](../../plans/vedtak.md#ov-u144) | BF-50 datoen-er-rettet-i-en-lukket-sak | BF-08 te-har-mottatt-svaret, BF-48 te-har-mottatt-svaret | BF-06, BF-10, BF-57 |
 | [OV-U145](../../plans/vedtak.md#ov-u145) | — | BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret | — |
 | [OV-U146](../../plans/vedtak.md#ov-u146) | — | BF-08 te-har-mottatt-svaret | BF-06, BF-57 |
 | [OV-U147](../../plans/vedtak.md#ov-u147) | — | BF-08 te-har-mottatt-svaret | BF-06, BF-57 |
@@ -513,3 +513,4 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U127](../../plans/vedtak.md#vs-u127) | — | — | BF-55 |
 | [VS-U129](../../plans/vedtak.md#vs-u129) | — | BF-05 start | — |
 | [VS-U137](../../plans/vedtak.md#vs-u137) | — | BF-49 bh-svarer-med-innsigelsen-som-staar, BF-49 bh-svarer-etter-det-eldre-kravet | — |
+| [VS-U146](../../plans/vedtak.md#vs-u146) | BF-48E saken-er-lukket, BF-48E datoen-er-oppgitt-i-en-lukket-sak | BF-48E saken-er-lukket, BF-48E datoen-er-oppgitt-i-en-lukket-sak | — |

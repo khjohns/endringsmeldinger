@@ -166,7 +166,7 @@ describe('innlegget sperrer ingenting og godtas der bindende kommandoer avvises 
     const foer = s.u();
     expect(avsluttetAvTe(foer), 'forutsetning: saken er avsluttet').toBe(true);
     expect(s.avvist('TE', { type: 'trekk', spor: 'vederlag' }), 'kontrollsak').toBe(
-      'FORHOLD_AVVIST'
+      'SAK_AVSLUTTET'
     );
     s.send('TE', innlegg(brev.event_id, { tittel: 'Om avslaget av forholdet' }));
     s.send('BH', innlegg(brev.event_id));

@@ -200,10 +200,9 @@ endringsordre og forsering.
     ([GR-U42](plans/vedtak.md#gr-u42) punkt 1).
   - Frafall: avklart grunnlag uten enighet. TE kan ikke godta det, og BH kan
     revidere det.
-  - Godtatt avslag: kravene faller bort, og saken vises som avsluttet. Det sperrer ikke for nye
-    brev, og TE kan påberope forholdet på nytt
-    ([OV-U144](plans/vedtak.md#ov-u144) punkt 2 og 3). Saken er også åpen igjen når byggherren
-    godkjenner forholdet eller frafaller pålegget (OV-U146 punkt 2, OV-U147).
+  - Godtatt avslag: kravene faller bort, og saken er avsluttet. Den tar bare imot dokumenter,
+    innlegg og rettinger. Forholdet tas opp igjen i en ny sak
+    ([VS-U146](plans/vedtak.md#vs-u146) punkt 20).
 - **Appen avgjør ikke:** om et brev fra registrert korrespondanse oppfyller
   § 31.3. Det oppgir registratoren (GR-U13).
 - **Appen:** *utlede* ([VS-U3](plans/vedtak.md#vs-u3)). For brev fra appen sørger appen
@@ -292,9 +291,9 @@ endringsordre og forsering.
     punkt 9). At kravene er avgjort, sperrer ikke. Sperren etter en godkjenning som er en
     endringsordre, står også etter en ny
     kravversjon eller et nytt svar ([KA-U93](plans/vedtak.md#ka-u93)).
-  - Etter et trekk av grunnlaget kan TE påberope forholdet på nytt i saken og deretter sende
-    krav. Etter et trekk av hele vederlagskravet eller fristkravet holder det med et nytt krav
-    (OV-U144 punkt 3).
+  - Etter et trekk av grunnlaget er saken avsluttet, og forholdet tas opp igjen i en ny sak. Etter
+    et trekk av hele vederlagskravet eller fristkravet holder det med et nytt krav i saken
+    ([VS-U146](plans/vedtak.md#vs-u146) punkt 20).
   - En ny kravversjon åpner sporet, og svaret faller i tilstanden. Svar på
     vederlag og frist som var subsidiære, forblir det til sporet eller
     grunnlaget besvares igjen.
@@ -779,8 +778,8 @@ visning ikke fremstiller et trekk som at utførelsesplikten er bortfalt.
   - En endringsordre omfatter én eller flere hele KOE-saker. En KOE-sak kan
     inngå når grunnlaget er sendt, også uten registrert enighet
     ([MM-U34](plans/vedtak.md#mm-u34) punkt 20). Unntatt er en sak der TE har godtatt avslaget på
-    grunnlaget eller trukket grunnlaget, til saken er åpen igjen
-    ([OV-U146](plans/vedtak.md#ov-u146) punkt 3). Et frafall etter
+    grunnlaget eller trukket grunnlaget
+    ([VS-U146](plans/vedtak.md#vs-u146) punkt 20). Et frafall etter
     § 32.3 c hindrer ikke ([GR-U28](plans/vedtak.md#gr-u28)).
   - En KOE-sak inngår i høyst én endringsordre (EO-U49 punkt 7).
   - Endringsordren BH sender i EO-saken, lukker hver KOE-sak den omfatter, også

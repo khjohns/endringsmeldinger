@@ -1,11 +1,11 @@
 /**
  * Det som faller bort når totalentreprenøren trekker et krav eller påberopelsen, eller godtar
- * byggherrens avslag på forholdet (OV-U144, OV-U146). Det som er falt bort, står i
+ * byggherrens avslag på forholdet (OV-U144, VS-U146 punkt 20). Det som er falt bort, står i
  * `Utledning.bortfalt` og ikke i `Utledning.spor`, så reglene leser et nytt krav som i en ny sak.
  */
 
 import { dagenSendt, dokumenterI, erRegistrert, foerDagen } from '../format/leser.ts';
-import { avslaarForholdet, godtattAvslag } from '../spor/forhold/utledning.ts';
+import { avslaarForholdet } from '../spor/forhold/utledning.ts';
 import {
   type Dokument,
   type Krav,
@@ -17,7 +17,6 @@ import {
   VARSELSPOR,
 } from '../typer.ts';
 import { datoenDetBleSendt } from './dagene.ts';
-import type { SakenPaaDagen } from './rettingen.ts';
 import type { Avslutning, Bortfall, LestVarsel, Sporutledning, Utledning } from './typer.ts';
 
 /** Et krav eller et varsel i et spor. */
@@ -60,8 +59,7 @@ const elementeneI = (d: Dokument): Sporelement[] => [
 
 /**
  * Hva trekket eller aksepten gjelder: kravene i sporet, eller hele saken når det gjelder forholdet
- * (KA-U51 punkt 4). Etter en aksept står påberopelsen, så byggherren fortsatt kan godkjenne
- * forholdet (OV-U146 punkt 2).
+ * (KA-U51 punkt 4). Etter en aksept står påberopelsen, unntatt etter DT-10 (`bortfalletVed`).
  */
 const omfatter = (
   a: Avslutning,
@@ -96,41 +94,6 @@ export function avslutningeneI(
   });
 }
 
-/** Den siste aksepten av et avslag på forholdet, når forholdet er avvist (`forholdAvvist`). */
-function akseptenAvAvslaget(u: Utledning): Avslutning | null {
-  const { forhold } = u.spor;
-  if (!u.forholdAvvist) return null;
-  const enighet = godtattAvslag(
-    forhold,
-    new Map([...dokumenterI(u.journal)].map((d) => [d.id, d]))
-  );
-  if (!enighet?.aksept) return null;
-  const aksepten = { id: enighet.aksept, dokument: enighet.holder };
-  return {
-    utsagn: aksepten.id,
-    dokument: aksepten.dokument,
-    sendt: datoenDetBleSendt(u, aksepten),
-    art: 'aksept',
-    spor: 'forhold',
-  };
-}
-
-/**
- * OV-U144 punkt 3: en påberopelse i et brev sendt på dagen `p.dag`, eller fra løsningen, påberoper
- * forholdet på nytt etter at totalentreprenøren har godtatt avslaget på det.
- */
-export function paaberopesPaaNytt({ saken, dag }: Pick<SakenPaaDagen, 'saken' | 'dag'>): boolean {
-  const aksepten = akseptenAvAvslaget(saken);
-  return aksepten !== null && (dag === null || foerDagen(aksepten.sendt, dag));
-}
-
-/** Forholdet er varslet på nytt etter punkt 32.2 etter at totalentreprenøren godtok avslaget på det. */
-export function varsletPaaNytt(saken: Utledning): boolean {
-  const aksepten = akseptenAvAvslaget(saken);
-  const varselet = saken.spor.forhold.varsler['32.2'];
-  return !!aksepten && !!varselet && foerDagen(aksepten.sendt, datoenDetBleSendt(saken, varselet));
-}
-
 /** Dokumentet er sendt fra løsningen etter dokumentet `foer`, også når det er samme dag. */
 export function sendtEtter(u: Pick<Utledning, 'journal'>, foer: string, dokument: string): boolean {
   const dokumentene = [...dokumenterI(u.journal)];
@@ -156,16 +119,15 @@ export function bortfalletVed(
 ): Map<string, Omit<Bortfall, 'versjon'>> {
   const falt = new Map<string, Omit<Bortfall, 'versjon'>>();
   const bort = (id: string, a: Avslutning, fra = a.sendt) => falt.set(id, { ...a, fra });
-  const gjeldende = nye.find((a) => a.art === 'aksept') ?? akseptenAvAvslaget(u);
-  if (!nye.length && !tidligere.length && !gjeldende) return falt;
+  if (!nye.length && !tidligere.length) return falt;
   const lagtTil = erRegistrert(d.opplysninger);
   const egne = elementeneI(d).filter((e) => harVirkning(e.id));
   const dagenFor = (e: Pick<Sporelement, 'id' | 'dokument'>) =>
     e.dokument === d.id ? dagenSendt(e, d) : datoenDetBleSendt(u, e);
-  /** Elementet er sendt en senere dag enn `a`, eller etter `a` fra løsningen. */
+  /** Elementet er sendt en senere dag enn `a`, eller fra løsningen i det samme brevet. */
   const senere = (a: Avslutning, e: Pick<Sporelement, 'id' | 'dokument'>): boolean => {
     const iBrevet = e.dokument === d.id;
-    if (iBrevet ? !lagtTil : sendtEtter(u, a.dokument, e.dokument)) return true;
+    if (iBrevet && !lagtTil) return true;
     const dag = dagenFor(e);
     const med = iBrevet ? [e.id, a.utsagn] : [a.utsagn, e.id];
     return foerDagen(a.sendt, dag, () => lagtTil && samme(med[0], med[1]));
@@ -180,6 +142,11 @@ export function bortfalletVed(
     const besvartSenere = (id: string) => svarene.some((s) => svaretGjelder(s, id) && senere(a, s));
     for (const e of saken)
       if (omfatter(a, e) && !senere(a, e) && !besvartSenere(e.id)) bort(e.id, a);
+    // DT-10: aksepten lagt til er sendt før en ny versjon av påberopelsen, og den nye står.
+    const forholdet = saken.filter((e) => a.art === 'aksept' && e.spor === 'forhold');
+    const nyeVersjoner = forholdet.filter((e) => e.erKrav && senere(a, e));
+    const foerst = nyeVersjoner.map(dagenFor).sort()[0];
+    if (nyeVersjoner.length) for (const e of forholdet) if (!senere(a, e)) bort(e.id, a, foerst);
     for (const f of a.spor === 'forhold' ? u.spor.frist.foresporsler : [])
       if (!foerDagen(a.sendt, f.sendt)) bort(f.foresporsel, a);
   }
@@ -188,29 +155,8 @@ export function bortfalletVed(
     if (a) bort(e.id, a);
   }
 
-  // OV-U144 punkt 3: påberopes forholdet på nytt, eller varsles det på nytt etter punkt 32.2, faller
-  // påberopelsen eller varselet før aksepten bort, også når det legges til etterpå (OV-U143).
-  for (const aksepten of [
-    ...tidligere.filter((a) => tattOppIgjen(u, a)),
-    ...(gjeldende ? [gjeldende] : []),
-  ]) {
-    const forholdet = [...saken, ...egne].filter((e) => e.spor === 'forhold' && !falt.has(e.id));
-    const paaNytt = new Set(forholdet.filter((e) => senere(aksepten, e)));
-    const foerst = (nye: readonly Sporelement[]) => nye.map(dagenFor).sort()[0];
-    for (const e of forholdet) {
-      const nye = [...paaNytt].filter((x) => x.erKrav || !e.erKrav);
-      if (nye.length && !paaNytt.has(e)) bort(e.id, aksepten, foerst(nye));
-    }
-  }
   return falt;
 }
-
-/** Forholdet er påberopt eller varslet på nytt etter aksepten `a`, så det før den er falt bort. */
-const tattOppIgjen = ({ bortfalt, bortfall }: Utledning, a: Avslutning): boolean =>
-  a.art === 'aksept' &&
-  [...kraveneI(bortfalt.forhold), ...varsleneI(bortfalt.forhold)].some(
-    (x) => bortfall[x.id].utsagn === a.utsagn
-  );
 
 /** Svaret eller et standpunkt i det gjelder elementet `id`. */
 export const svaretGjelder = (s: Svar, id: string): boolean =>
@@ -246,7 +192,7 @@ export const varseletMedId = (u: Utledning, spor: Spor, id: string): LestVarsel 
     .flatMap(varsleneI)
     .find((v) => v.id === id);
 
-/** Totalentreprenøren har trukket påberopelsen og ikke påberopt forholdet på nytt. */
+/** Totalentreprenøren har trukket påberopelsen. */
 export const paaberopelsenErTrukket = (u: Utledning): boolean =>
   bortfalletISporet(u, 'forhold')?.art === 'trekk';
 
