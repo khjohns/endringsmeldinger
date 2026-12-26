@@ -365,14 +365,15 @@ dekker = ["M:S235", "M:S236", "M:S238", "M:S243", "M:S3436k"]
 
 [[regel]]
 id = "SL-36"
-regel = "Topicen for en sak fra løsningen får sakens tittel, en lenke til saken og typen «Krav om endringsordre»."
-sted = ["server/catenda.ts:opprettTopic", "server/jobber.ts:lagTopic"]
+regel = "Topicen for en sak fra løsningen får sakens tittel, en lenke til saken og typen for sakstypen: «Krav om endringsordre» eller «Endringsordre». Boardet får begge typene ved registreringen, og bare «Krav om endringsordre» gir en ny sak fra en topic."
+sted = ["server/catenda.ts:opprettTopic", "server/jobber.ts:lagTopic", "server/registrering.ts:settOppBoard"]
 belegg = ["KT-U12 beslutningsdelen"]
-tester = ["server/tester/jobber.test.ts"]
+tester = ["server/tester/jobber.test.ts", "server/tester/endringsordre.test.ts"]
 utfall = "med videre"
-endring = "Topicens type må følge sakstypen: krav om endringsordre, endringsordre eller forsering."
-grunn = "Feil i dag: Også en endringsordresak får topictypen «Krav om endringsordre». KT-U12 sier at sakstypen står i topicens type. Verken feilkode eller feilinnføring."
+endring = "En forseringssak må få sin egen topictype."
+grunn = "KT-U12 sier at sakstypen står i topicens type (#3512)."
 dekning = "utenfor kjernen"
+dekker = ["M:S3512a", "M:S3512b", "M:S3512c", "M:S3512d", "DC:koe.jobb:jobb_topicens_sakstype", "DF:koe.jobb:jobb_sakstype"]
 tema = ["forsering"]
 
 [[regel]]

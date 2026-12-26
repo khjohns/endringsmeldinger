@@ -894,6 +894,7 @@ describe.skipIf(!LIVE)('Catenda gjennom brokeren', { timeout: 30_000 }, () => {
 
     it('D3: Catenda avviser slettingen av den siste typen med en status klienten leser som «i bruk»', async () => {
       const id = (await finnBoard())!;
+      expect(await oauth.slettType(id, TOPICTYPENE.endringsordre, token)).toBe(true);
       expect(await oauth.slettType(id, TOPICTYPENE.krav_om_endringsordre, token)).toBe(false);
     });
   });

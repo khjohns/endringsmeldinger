@@ -1878,7 +1878,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SL-22 | Kan PDF-en av et sendt brev ikke gjengis, sier nedlastingen hvorfor og gir ingen fil. | gjenstår |  |
 | SL-25 | En sak uten kode ved første levering får en mappe med topicens nummer. Den mappen brukes også etter at saken har fått kode. Har saken verken kode eller nummer, stanses leveringen. | gjenstår |  |
 | SL-30 | Korrespondanse sendt utenfor løsningen blir ikke et eget dokument i Catenda. Bare vedleggene leveres. | gjenstår |  |
-| SL-36 | Topicen for en sak fra løsningen får sakens tittel, en lenke til saken og typen «Krav om endringsordre». | gjenstår |  |
+| SL-36 | Topicen for en sak fra løsningen får sakens tittel, en lenke til saken og typen for sakstypen: «Krav om endringsordre» eller «Endringsordre». Boardet får begge typene ved registreringen, og bare «Krav om endringsordre» gir en ny sak fra en topic. | gjenstår |  |
 | SL-38 | Når et brev er levert eller korrespondanse er lagt til, skrives én kommentar på topicen, med lenke til saken. For et brev sier den hva det er, hvilken part som sendte det og datoen. For korrespondanse sier den hvilken part som la den til og når, ikke hvem som sendte den eller når. Den sier ikke status eller hvem som skal handle. | gjenstår |  |
 | SL-42 | Kan forespørselen ikke ha nådd Catenda, fordi navnet, forbindelsen eller sertifikatet feilet, er det sikkert at ingenting er endret der. | gjenstår |  |
 | SL-46 | Eier og administrator i Catenda blir administrator i løsningen, og medlem blir medlem. Har lista en ukjent rolle, en som ikke er en person, eller samme person to ganger, avvises hele lista. | gjenstår |  |

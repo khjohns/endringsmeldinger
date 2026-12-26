@@ -58,6 +58,9 @@ Warning, RFI og Info, og Active, In-progress, Resolved, Approved og Rejected). C
 slettingen av en type eller status som er i bruk på en topic. Den står da igjen, og skriptet
 nevner den. En ny kjøring endrer ingenting når boardet er satt opp.
 
+Mangler boardet en av typene, kan Catenda avvise topicen for en sak av den typen, og brevene i
+saken blir ikke levert til Catenda. Kjør da registreringen på nytt med `--board <uuid>`.
+
 Løsningen setter ingen status på en topic, og ingen regel leser statusen. Statusene er
 etiketter for dem som arbeider i Catenda.
 
