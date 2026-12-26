@@ -30,14 +30,14 @@ export function leddene(q: Krevdpost, x: Postsvaret, s: OmKravet, hjemler: Hjeml
   const l = omFristen(x) ? dagene(x, etterDenne) : harBeloep(x) ? beloepene(x, etterDenne) : formene(q, x, etterDenne);
   // Innsigelsene mot hele kravet står foran de andre, 33.4 før 33.6.2.
   for (const h of ['33.6.2', '33.4', '34.1.2'] as const)
-    for (const i of gjelderPosten(s, q.id)) if (i.hjemmel === h) l.ledd.unshift({ hvis: h, gir: hvisDenFoererFram(q, i, detFoerste(l)) });
+    for (const i of gjelderPosten(s, q.id)) if (i.hjemmel === h) l.ledd.unshift({ hvis: h, gir: hvisDenFoererFram(q.id, i, detFoerste(l)) });
   return l;
 }
 
-/** Skriver byggherren ikke noe, er tallet 0. Med ord står oppgjørsformen i det neste leddet igjen (77 D). */
-function hvisDenFoererFram(q: Krevdpost, i: Kravinnsigelse, neste: Gir): Gir {
-  const { post: _, ...g } = i.poster.find((y) => y.post === q.id)!;
-  if (g.ikke_skrevet) return 'dager' in q ? { dager: 0 } : 'beloep' in q ? { beloep: 0 } : { kravet_tapt: true };
+/** Skriver byggherren ikke noe, er tallet 0, og godkjenner de ellers en oppgjørsform, er kravposten tapt. Med ord står oppgjørsformen i det neste leddet igjen (77 D). */
+function hvisDenFoererFram(post: ID, i: Kravinnsigelse, neste: Gir): Gir {
+  const { post: _, ...g } = i.poster.find((y) => y.post === post)!;
+  if (g.ikke_skrevet) return 'dager' in neste ? { dager: 0 } : 'beloep' in neste ? { beloep: 0 } : { kravet_tapt: true };
   return 'staar_igjen' in g ? { ...(neste as GodtattForm), staar_igjen: g.staar_igjen! } : (g as OmBeloepet | OmDagene);
 }
 

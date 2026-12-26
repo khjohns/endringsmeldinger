@@ -535,10 +535,11 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
       nei(i.poster.some((y) => !y.gjelder_ikke), `${s.id}: innsigelsen etter ${i.hjemmel} gjelder ingen av postene`);
       // Ved en endring trengs ikke varselet etter 34.1.2, og kravet viser da ikke til noe.
       if (i.hjemmel === '34.1.2') nei(Boolean(k.varsler?.some((v) => v.hjemmel === '34.1.2')), `${s.id}: ${k.id} har ikke noe varsel etter 34.1.2`);
-      for (const [n, y] of i.poster.entries()) {
+      for (const y of i.poster) {
         foerst(y, h);
-        const [q, x] = [poster[n]!, postene(s).find((z) => z.post === y.post)];
-        if (y.beloep !== undefined) nei(krevdTall(q) !== null && y.beloep >= 0 && y.beloep <= krevdTall(q)!, `${s.id}: beløpet uten varselet etter 34.1.2 passer ikke til ${y.post}`);
+        const x = postene(s).find((z) => z.post === y.post);
+        // OV-U115 punkt 24: Mener byggherren at en annen oppgjørsform gjelder, tar ikke svaret stilling til beløpet.
+        if (y.beloep !== undefined) nei(Boolean(x) && harBeloep(x!), `${s.id} skriver et beløp for ${y.post}, men godkjenner en oppgjørsform`);
         if (y.staar_igjen !== undefined) {
           nei(Boolean(x) && !harBeloep(x!), `${s.id} skriver med ord hva som står igjen av ${y.post}, men godkjenner et beløp`);
           nei(y.staar_igjen.trim() !== '', `${s.id} sier ikke hva som står igjen av ${y.post}`);
@@ -701,7 +702,7 @@ const TALLENE: [string, string][] = [
   ['LD-8', '0 / 0 / 7 / 14'], ['LD-9', '0 / 11 / 14'], ['LD-9-stein', '11 / 14'], ['LD-9-beloep', '120 / 180'], ['CF-16', '100 + 80'], ['F28', '0 / 100 + 40'],
   ['LD-10', `regningsarbeid, begrenset av v6 / regningsarbeid / ${J7} / ${J}`], ['CF-19', 'enhetspriser'], ['C4', '8 / 10'], ['N57', '0 / 0 / 14'], ['N63', '5 / 11'], ['N64', '0 / 14'],
   ['D-2', '5 / 11'], ['D-4', '10 / 14'], ['D-5', '4 / 8 / 14'], ['D-6', '8 / 8 / 14'], ['D-8', '0 / 14'], ['D-9', '3 / 14'], ['D-10', '14'], ['D-12', '60 / 100 + 0 / 40'],
-  ['D-14', '0 / 14'], ['D-15-ord', 'regningsarbeid, står igjen: Gravingen etter 10. mars / regningsarbeid'], ['D-15-ikke-skrevet', '0 / regningsarbeid'],
+  ['D-14', '0 / 14'], ['D-15-ord', 'regningsarbeid, står igjen: Gravingen etter 10. mars / regningsarbeid'], ['D-15-ikke-skrevet', 'tapt / regningsarbeid'],
   ['D-16-gjelder-ikke', '4 / 14 + 5'], ['D-16-ikke-skrevet', '4 / 14 + 0 / 5'], ['D-17', 'enhetspriser / enhetspriser'],
 ];
 for (const [id, fasit] of TALLENE) {
@@ -820,11 +821,11 @@ const FEILENE: [string, string, unknown, string][] = [
   ['D-4', '4.svar.0.innsigelser.0.poster.0.dager', 15, 'bedre enn det neste'],
   ['LD-2-ikke-skrevet', '1.svar.0.innsigelser.0.poster.0', { post: 'P1', beloep: 41 }, 'bedre enn det neste'],
   ['D-12', '2.svar.0.innsigelser.0.poster.0', { post: 'P1', staar_igjen: 'x' }, 'men godkjenner et beløp'],
-  ['LD-3', '2.svar.0.innsigelser.0.poster.0', { post: 'P1', beloep: 0 }, 'passer ikke til P1'],
+  ['LD-3', '2.svar.0.innsigelser.0.poster.0', { post: 'P1', beloep: 0 }, 'men godkjenner en oppgjørsform'],
   ['LD-3', '2.svar.0.innsigelser.0.poster.0.staar_igjen', ' ', 'ikke hva som står igjen'],
   ['LD-2', '1.svar.0.poster.0.godkjenner.beloep', 130, 'bedre enn det neste eller kravet'],
   ['N20', '1.svar.0.poster.0.innsigelser.0.godkjenner.dager', 2.5, 'ikke hele dager'],
-  ['D-15-ikke-skrevet', '2.svar.0.innsigelser.0.poster.0', { post: 'P1', beloep: 500 }, 'passer ikke til P1'],
+  ['D-15-ikke-skrevet', '2.svar.0.innsigelser.0.poster.0', { post: 'P1', beloep: 50 }, 'men godkjenner en oppgjørsform'],
   ['RS-02', '1.svar.0.poster.0.godkjenner', { dager: 1 }, 'som er en kravpost'],
   ['RS-02', '1.svar.0.godkjenner_hele_kravet', true, 'feil at hele kravet er godkjent'],
   ['RS-01', '1.svar.0.godkjenner_hele_kravet', false, 'ikke at hele kravet er godkjent'],

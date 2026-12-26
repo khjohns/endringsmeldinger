@@ -78,8 +78,8 @@ function postenKanSendes(slag: Slag, u: Utfylling, p: Kravpost, x: Utfylt, l: Le
   const tallene = [...alle(l), p.oppgjoer].filter((o) => typeof o === 'number');
   const [harBeloep, justert] = [typeof p.oppgjoer === 'number', p.oppgjoer === 'justerteEnhetspriser'];
   if (!tallene.every((t, i) => i === 0 || tallene[i - 1]! <= t)) return false;
-  // Et tall når posten har et tall, og ord når byggherren godkjenner en oppgjørsform (arbeidsvalg 2).
-  const sagt = (har: boolean, y: Betyr) => y === null || (har && (y === 'gjelderIkke' || (typeof y === 'number' ? typeof p.oppgjoer === 'number' : typeof x.godkjenner !== 'number')));
+  // Et tall når byggherren godkjenner et tall, og ord når de godkjenner en oppgjørsform (OV-U115 punkt 24).
+  const sagt = (har: boolean, y: Betyr) => y === null || (har && (y === 'gjelderIkke' || (typeof y === 'number') === (typeof x.godkjenner === 'number')));
   if (!sagt(u.forSent, x.hvisForSent) || !sagt(u.svaretForSent.length > 0, x.hvisSvaretForSent)) return false;
   if (x.merknad344.length && !(p.oppgjoer === 'regning' && harVarslene(p, 'p34_4', x.merknad344))) return false;
   if ('hvis33_6_1' in x) return slag === 'fristen' && !x.berOmTilbud;

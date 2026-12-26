@@ -16,7 +16,7 @@ Kjernen gjetter det totalentreprenøren og byggherren kunne sagt. Den velger var
 
 | Prøven | Resultat | Hva det ikke viser |
 | --- | --- | --- |
-| [Utfallsdelen](proeven/utfall.ts), [kontrollen](proeven/kansendes.ts) og [leddene](proeven/ledd.ts) mot alle korte forløp og de tilfeldige som følger modellen, [`ed88ee0`](https://github.com/khjohns/endringsmeldinger/tree/ed88ee0/docs/vedlegg/vernet-2026-12-25/modell) | 27 538 og 152 hendelser, 0 ulike | At reglene er riktige. Kontrollen er skrevet etter modellen, så de kan ha den samme feilen |
+| [Utfallsdelen](proeven/utfall.ts), [kontrollen](proeven/kansendes.ts) og [leddene](proeven/ledd.ts) mot alle korte forløp og de tilfeldige som følger modellen, [`d860bff`](https://github.com/khjohns/endringsmeldinger/tree/d860bff/docs/vedlegg/vernet-2026-12-25/modell) | 27 682 og 152 hendelser, 0 ulike | At reglene er riktige. Kontrollen er skrevet etter modellen, så de kan ha den samme feilen |
 | En regel endres med vilje i `ledd.ts` eller `kansendes.ts`, 30 ganger | 28 ble fanget. Modellen lager ikke svarene som ville vist de to andre | At andre feil blir fanget |
 | [Utfallsdelen mot dagens kjerne](proeven/mot-kjernen.ts) på de 262 lagrede KOE-sakene | Et annet utfall i 11 saker: 10 fordi et dokument virker i dag, og 1 fordi innsigelsen etter 32.2 er godtatt | Beløpene er ikke sammenlignet. Sakene har ingen tilfeller av de andre feilene i utfallet |
 | Dokumentene slutter å virke, i en kopi av kjernen | 653 av 4 610 kjernetester røde | Hvilke som bare kan slettes |

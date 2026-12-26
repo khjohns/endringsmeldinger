@@ -237,7 +237,7 @@ export type Svar = Forholdssvar | Vederlagssvar | Fristsvar;
  */
 export type OmInnsigelsen = { varsel: ID; hjemmel?: never } | { hjemmel: NonNullable<(Innsigelse | Kravinnsigelse)['hjemmel']>; varsel?: never };
 type Postutfall<Krevd, Godtatt> = { post: ID; krevd: Krevd; godtatt: Godtatt; innsigelser?: Minst1<OmInnsigelsen> };
-/** Kravet er tapt: Kravposten har ikke noe beløp å sette til 0, og byggherren har ikke skrevet hva som står igjen. */
+/** Kravposten er tapt: Byggherren godkjenner ikke et beløp som kan settes til 0, og har ikke skrevet hva som står igjen. */
 export type KravetTapt = { kravet_tapt: true };
 /**
  * `begrenset_av` er varslene som begrenser formen: Etter 34.1.3 gjelder den ikke de påløpte utgiftene, og etter 34.3.3 justeres

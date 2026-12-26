@@ -981,7 +981,7 @@ export const FORLOEP: Tilfelle[] = [
     teGodtar('b5', d(3, 4), 's1', omDagene(gir('T1', dgr(14), dgr(0), '33.4'))),
   ] },
   // Kravposten har fast sum, og byggherren mener at det er regningsarbeid. De skriver med ord hva som står igjen, eller ingenting.
-  ...([['ord', { ...paaForm('regningsarbeid'), staar_igjen: 'Gravingen etter 10. mars' }], ['ikke-skrevet', kr(0)]] as const).map(([navn, godtatt]): Tilfelle => ({ id: `D-15-${navn}`, hendelser: [VARSLET,
+  ...([['ord', { ...paaForm('regningsarbeid'), staar_igjen: 'Gravingen etter 10. mars' }], ['ikke-skrevet', TAPT]] as const).map(([navn, godtatt]): Tilfelle => ({ id: `D-15-${navn}`, hendelser: [VARSLET,
     teKrever('b3', d(20, 3), vederlagskrav('k1', [varsel('v1', '34.1.2', henv('b3', d(20, 3)))], [p('P1', 100, [])])),
     bhSvarer('b4', d(1, 4), vederlagssvar('s1', 'k1', post('P1', [navn === 'ord' ? forSentEtter('34.1.2', { staar_igjen: 'Gravingen etter 10. mars' }) : ikkeSkrevet('34.1.2')], paaForm('regningsarbeid')))),
     teGodtar('b5', d(3, 4), 's1', betinget(omKronene(gir('P1', kr(100), godtatt, '34.1.2')))),

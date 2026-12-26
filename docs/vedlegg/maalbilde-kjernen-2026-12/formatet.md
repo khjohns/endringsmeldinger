@@ -200,7 +200,7 @@ Sier ikke byggherren noe om betongen for innsigelsen etter 34.1.2, er tallet 0 d
 | Det de godkjenner når ingen av dem fører fram | `godkjenner` | Hver kravpost og frist |
 | Det de godkjenner når varselet etter 34.1.3 kom for sent | `begrenset` | Når kravposten har den innsigelsen og svaret er et beløp |
 
-**Godkjenner byggherren en oppgjørsform og ikke et beløp,** er leddet formen som gjelder da, uten det de senere innsigelsene tar bort. Fører innsigelsen etter 34.1.2 fram, står det igjen som byggherren skriver med ord (LD-3), også når kravposten har fast sum og de mener at det er regningsarbeid (D-15). Skriver de ikke noe, er kravposten 0 kr, eller tapt når den ikke har noe beløp.
+**Godkjenner byggherren en oppgjørsform og ikke et beløp,** er leddet formen som gjelder da, uten det de senere innsigelsene tar bort. Fører innsigelsen etter 34.1.2 fram, står det igjen som byggherren skriver med ord (LD-3), også når kravposten har fast sum og de mener at det er regningsarbeid (D-15). Et beløp kan de ikke skrive der, for da tar ikke svaret stilling til beløpet (OV-U115 punkt 24, arbeidsvalg fra orkestratoren). Vil de godkjenne et lavere fast beløp, svarer de med det beløpet. Skriver de ikke noe, er kravposten tapt.
 
 **Begge deler:** Mener byggherren at varselet kom for sent, og at noen av dagene ikke er varslet i det hele tatt, er det én innsigelse med ett tall: det som gjelder når begge fører fram (D-14). Det samme gjelder to forespørsler der den ene ble besvart for sent og den andre ikke er besvart (D-9).
 
@@ -223,7 +223,7 @@ Sier ikke byggherren noe om betongen for innsigelsen etter 34.1.2, er tallet 0 d
 | `deler`, med `varsler`, `krevd`, `godkjenner` og `begrenset` | Byggherren skriver tallet for hver kravpost |
 | `staar_fra_foer`, og kontrollen mot endringsordren | Tallet er det beløpet skal bli, som for dager |
 | Ni kontroller av delene, og utregningen av leddene av dem | Det er ikke noe å regne ut |
-| `kravet_tapt` i svaret | Skriver ikke byggherren hva som står igjen, er kravposten tapt |
+| `kravet_tapt` i svaret | Godkjenner byggherren en oppgjørsform, og skriver de ikke hva som står igjen, er kravposten tapt |
 | Regelen om at byggherren må fordele beløpet når innsigelsen bare gjelder ett av varslene | De skriver ett tall |
 
 **Til gjengjeld kom** `poster` i innsigelsen mot hele kravet, `gjelder_ikke`, `ikke_skrevet` og `for_sent_og_mangler`. Typene er 271 linjer uten kommentarene, mot 288. Det enklere er at løsningen ikke regner ut noe av det byggherren skriver.
@@ -359,7 +359,7 @@ De blir lagrede kontrakter. Navn som finnes fra før, er ikke med. Oppdragsgiver
 | `begrenset_av` i `utfall` | Varslene som begrenser oppgjørsformen som er godtatt | `begrenset_etter` | P15 |
 | `innsigelser` med `mener`: `for_sent`, `mangler`, `for_sent_og_mangler` | Innsigelsen etter en bestemmelse, eller mot ett varsel. Den siste bare etter en bestemmelse | `i_tide: false` | P14 skiller dem. Arbeidsvalg 1 |
 | `merknader` med `ikke_et_svar` | Det som sies uten følge | – | V8 og VS-U95 |
-| `kravet_tapt` i `utfall` | Kravposten er tapt, når den ikke har et beløp | `ingenting` | «Ingenting» kan også være et avslag eller 0 |
+| `kravet_tapt` i `utfall` | Kravposten er tapt: Byggherren godkjenner ikke et beløp, og har ikke skrevet hva som står igjen | `ingenting` | «Ingenting» kan også være et avslag eller 0 |
 | `oppgjoersform_avslaatt` | Byggherren avslår formen uten å si en annen | – | OV-U115 punkt 5 |
 | `varsel_id`, `samme_som` | Varselet i et dokument, og det samme dokumentet i en annen sak | – | P8 |
 | `fra_sak` | Saken et annet forhold ble påberopt fra | – | GR-U40 punkt 9 |
@@ -447,7 +447,7 @@ Begge formene kan bygges. Valget er et arbeidsvalg, ikke et spørsmål om reglen
 **Vedtaket gjelder til det er endret.** Et avvik mellom kjernen og modellen vurderes konkret ([byggemåten](byggemaaten.md#hva-som-er-fasit)).
 
 - **Der kjernen har rett og modellen mangler noe (lest):** Modellen har ikke når et standpunkt først ble gitt. P3 og P13 krever det for hvert standpunkt (FM-10).
-- **Modellen og formatet gir de samme leddene og det samme utfallet.** Modellen er rettet etter 76 D, 77 D, 78 C og 79 A ([`ed88ee0`](https://github.com/khjohns/endringsmeldinger/tree/ed88ee0/docs/vedlegg/vernet-2026-12-25/modell)). `mot-modellen.ts` skriver svarene om til formatet, regner leddene med `ledd.ts` og sammenligner: 27 538 og 152 hendelser, 0 ulike. Når en regel i `ledd.ts` eller `kansendes.ts` endres, fanger forløpene 28 av 30. De to som ikke fanges, gjelder et begrenset tall uten innsigelsen etter 34.1.3, og en innsigelse etter 34.3.3 uten justerte enhetspriser. Modellen lager ikke slike svar.
+- **Modellen og formatet gir de samme leddene og det samme utfallet.** Modellen er rettet etter 76 D, 77 D, 78 C og 79 A ([`d860bff`](https://github.com/khjohns/endringsmeldinger/tree/d860bff/docs/vedlegg/vernet-2026-12-25/modell)). `mot-modellen.ts` skriver svarene om til formatet, regner leddene med `ledd.ts` og sammenligner: 27 682 og 152 hendelser, 0 ulike. Når en regel i `ledd.ts` eller `kansendes.ts` endres, fanger forløpene 28 av 30. De to som ikke fanges, gjelder et begrenset tall uten innsigelsen etter 34.1.3, og en innsigelse etter 34.3.3 uten justerte enhetspriser. Modellen lager ikke slike svar.
 - **Én forskjell ble funnet, og modellen fulgte teksten.** Formatet lot byggherren avslå oppgjørsformen for en kravpost med fast sum uten å si hvilken de mener gjelder. OV-U115 punkt 24 krever at brevet sier det. Formatet er rettet. Vil byggherren ikke godkjenne noe for posten, svarer de 0.
 - **Prøven og modellen er skrevet hver for seg, men etter det samme vedtaket.** Kontrollen i `kansendes.ts` er skrevet med modellen som forbilde. At de er like, viser ikke at reglene er riktige.
 - **Datoen for et varsel i et dokument** hentes fra dokumentet i modellen, og er frosset i henvisningen i formatet. Etter rettingen (FM-28) har begge én dato for varselet i saken.
