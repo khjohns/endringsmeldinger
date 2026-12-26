@@ -1,8 +1,7 @@
 import { brevrefStor, KRAVET } from './felles';
 import { dato, haerdet, kl } from './format';
 import type { Brevref } from '../lesing';
-import type { Kravspor, Part } from '#kjerne/typer.ts';
-import type { Kravendring } from '#lib/api/godkjenning.ts';
+import type { Kravspor, Part, Spor } from '#kjerne/typer.ts';
 
 const naar = (d: string) => `${dato(d)} ${kl(d)}`;
 const brevord = (n: number) => `${n} brev`;
@@ -171,7 +170,14 @@ export const GODKJENNINGEN = haerdet({
   ikkeHosDeg: 'Brevet er ikke til godkjenning hos deg',
   venterPaa: (navn: string) => `Brevet venter på godkjenning fra ${navn}.`,
   endretSak: 'Brevet kan ikke sendes slik det er',
-  kravendring: ({ spor, varsel, hva }: Kravendring, navn: string) => {
+  kravendring: (
+    {
+      spor,
+      varsel,
+      hva,
+    }: { spor: Spor; varsel: boolean; hva: 'endret' | 'ny_dato' | 'trukket' | 'falt_bort' },
+    navn: string
+  ) => {
     const kravet = spor === 'forhold' ? 'påberopelsen' : `kravet om ${KRAVET[spor]}`;
     const varselet = `varselet om ${KRAVET[spor]}`;
     const hvilket = varsel ? varselet : kravet;
