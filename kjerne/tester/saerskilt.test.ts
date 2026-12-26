@@ -15,7 +15,6 @@ import type { Avsnitt, Journalrad, Standpunkt } from '../typer.ts';
 import { varseletForNyttSvar } from '../utledning/varslene.ts';
 import { vederlagetISakslisten, vederlagssvaret } from '../spor/vederlag/visning.ts';
 import { KJERNE } from '../versjon.ts';
-import { SOM_BREV, varselpunktet } from './brevet.ts';
 import {
   type Data,
   FRISTKRAV,
@@ -54,13 +53,6 @@ const radene = (...rader: string[][]) => rader.map((r) => r.join('\t')).join('\n
 
 describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–OV-U25, #1047)', () => {
   const sendVarsel = { type: 'send_varsel', varsler: [{ hjemmel: '34.1.3' }] };
-  const registrer = (hjemmel: '34.1.2' | '34.1.3') => ({
-    type: 'registrert_brev',
-    ...SOM_BREV,
-    innhold: [varselpunktet({ hjemmel })],
-    sendt: '2026-09-28',
-    dokumentasjon: [randomUUID()],
-  });
   const vederlagskrav = (innhold: Data) => ({ type: 'krav', spor: 'vederlag', innhold });
   const post = { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } };
   /** Setningen når kravet selv er varselet etter punkt 34.1.3 tredje ledd (OV-U24, VS-U14). */
@@ -86,19 +78,14 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
       'VEDERLAGSKRAV_SENDT'
     );
     expect(s.avvist('TE', sendVarsel)).toBeNull();
-    expect(handlinger(s.u(), 'TE')).toEqual(
-      expect.arrayContaining(['sende_varsel:34.1.3', 'varsle:34.1.3'])
-    );
+    expect(handlinger(s.u(), 'TE')).toContain('sende_varsel:34.1.3');
   });
 
-  it('har kravet gitt det særskilte varselet, avvises et nytt fra løsningen, og et varsel sendt utenfor kan legges til (OV-U135, OV-U90)', () => {
+  it('har kravet gitt det særskilte varselet, avvises et nytt (OV-U135)', () => {
     const s = sakMedKrav();
     s.send('TE', vederlagskrav(tilbud(150000, { saerskilt: post })));
     expect(s.avvist('TE', sendVarsel)).toBe('SAERSKILT_VARSEL_GITT_I_KRAVET');
     expect(handlinger(s.u(), 'TE')).not.toContain('sende_varsel:34.1.3');
-    // OV-U135 gjelder varselet fra løsningen. Et brev sendt utenfor løsningen legges til med sin dato.
-    expect(s.avvist('TE', registrer('34.1.3'))).toBeNull();
-    expect(handlinger(s.u(), 'TE')).toContain('varsle:34.1.3');
     // Varslene etter § 34.3.3 og § 34.4 sperres ikke (VS-U48).
     expect(handlinger(s.u(), 'TE')).toEqual(
       expect.arrayContaining(['sende_varsel:34.3.3', 'sende_varsel:34.4'])
@@ -107,19 +94,11 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
 
   it('saken har ett registrert varsel per hjemmel, og det særskilte flytter ikke varselet etter § 34.1.2 (SK-12)', () => {
     const s = sakMedKrav();
-    const saerskilt = s.send('TE', registrer('34.1.3'));
+    const saerskilt = s.send('TE', sendVarsel);
     expect(s.avvist('TE', sendVarsel)).toBe('VARSEL_REGISTRERT');
-    expect(s.avvist('TE', registrer('34.1.3'))).toBe('VARSEL_REGISTRERT');
-    expect(s.avvist('TE', registrer('34.1.2'))).toBeNull();
-    const hoved = s.send('TE', registrer('34.1.2'));
     const u = s.u();
     expect(u.spor.vederlag.varsler['34.1.3']?.dokument).toBe(saerskilt.event_id);
-    expect(u.spor.vederlag.varsler['34.1.2']?.dokument).toBe(hoved.event_id);
-  });
-
-  it('et registrert brev med bare det særskilte varselet er et brev appen vurderer (#1167, OV-U19)', () => {
-    const s = sakMedKrav();
-    s.send('TE', registrer('34.1.3'));
+    expect(varseletForNyttSvar(u, '34.1.2')).toBe(s.krav('vederlag'));
   });
 
   it('vederlagskravet kan ha bare posten, uten hovedbeløp, men ikke ingen av dem (OV-U23)', () => {
@@ -190,9 +169,6 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
     expect(varseletForNyttSvar(s.u(), '34.1.3')).toBe(medPost);
     // Etter § 34.1.2 er det fortsatt det første vederlagskravet (OV-U5).
     expect(varseletForNyttSvar(s.u(), '34.1.2')).toBe(uten);
-    // MM-U1: det utledede varselet låses ikke; et registrert varsel går foran (OV-U24).
-    const registrert = s.send('TE', registrer('34.1.3'));
-    expect(varseletForNyttSvar(s.u(), '34.1.3')).toBe((registrert.data.utsagn as Data[])[0].id);
   });
 
   it('uten krav med posten og uten varsel finnes det ikke noe varsel etter § 34.1.3 (OV-U24)', () => {
@@ -984,36 +960,6 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     ).toBeNull();
     expect(s.avvist('BH', revisjon({ produktivitet_begrenset_beloep: 5000 }, 105000))).toBeNull();
     expect(s.avvist('BH', revisjon({ produktivitet_begrenset_beloep: 20000 }, 120000))).toBeNull();
-  });
-
-  it('et varsel TE registrerer etter svaret, markerer standpunktet etter § 34.1.3 og sperrer ikke aksept (OV-U5, svaret 23.10)', () => {
-    const s = sakMedPost();
-    brevet(
-      s,
-      { ...postene, ...begrenset },
-      { resultat: 'delvis_godkjent', godkjent_beloep: 110000 }
-    );
-    const gjeldende = s.u().spor.vederlag.gjeldendeSvar!;
-    const rettidighet = gjeldende.standpunkter.find((p) => p.art === 'rettidighet')!;
-    s.send('TE', {
-      type: 'registrert_brev',
-      ...SOM_BREV,
-      innhold: [varselpunktet({ hjemmel: '34.1.3' })],
-      sendt: '2026-09-28',
-      dokumentasjon: [randomUUID()],
-    });
-    const u = s.u();
-    expect(u.svar[gjeldende.id].gjaldtEtAnnetVarsel).toEqual([rettidighet.id]);
-    // Svaret står med virkningen det hadde (OV-U5).
-    expect(u.svar[gjeldende.id].virkninger).toEqual(gjeldende.beslutningsgrunnlag.virkninger);
-    expect(
-      s.avvist('TE', {
-        type: 'aksept',
-        spor: 'vederlag',
-        svar: gjeldende.id,
-        regelversjon: KJERNE.regler.versjon,
-      })
-    ).toBeNull();
   });
 
   describe('postlisten visningen leser (svarene i #1047 24.10, MM-U23, OV-U28)', () => {

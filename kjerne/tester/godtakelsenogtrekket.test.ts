@@ -313,6 +313,16 @@ describe('svaret som kan godtas (VS-U146 punkt 12, #3529)', () => {
     expect(etterNyVersjon(INNSIGELSE)).toBe('IKKE_GJELDENDE_SVAR');
     expect(etterNyVersjon(INNSIGELSE_OG_AVSLAG)).toBeNull();
   });
+
+  it('etter en endringsordre, et avslag og en ny versjon av påberopelsen er avslaget, og saken avsluttes (KA-U92, VS-U146 punkt 20)', () => {
+    const s = sakenMedKravene();
+    s.send(...svaret(s, 'forhold', GODKJENT));
+    expect(s.u().endringsordre, 'forutsetning: godkjenningen er en endringsordre').not.toBeNull();
+    s.send(...svaret(s, 'forhold', AVSLAG));
+    s.send('TE', { ...PAABEROPELSE, utdypning: 'En utvidet beskrivelse.' });
+    s.send(...godta(s, 'forhold'));
+    expect(avsluttetAvTe(s.u())).toBe(true);
+  });
 });
 
 describe('trekket av påberopelsen (VS-U146 punkt 19 og 20)', () => {

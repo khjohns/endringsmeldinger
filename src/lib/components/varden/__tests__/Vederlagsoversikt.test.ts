@@ -290,7 +290,7 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     const innsigelse = { art: 'grunn', grunn: 'prekludert', brev } as const;
     for (const vilkaar of [VEDERLAGET.lagetVilkaar, FRISTEN.vilkaar])
       expect(vilkaar([innsigelse])).toBe(
-        'Hvis innsigelsen om at varselet etter punkt\u00a032.2 kom for sent (brev 1) ikke fører frem'
+        'Hvis innsigelsen mot varselet etter punkt\u00a032.2 (brev 1) ikke fører frem'
       );
   });
 

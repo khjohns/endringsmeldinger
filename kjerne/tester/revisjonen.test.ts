@@ -476,18 +476,6 @@ describe('et frafall fra appen kan følges av et avslag (MM-U34 punkt 7, GR-U17,
       expect(enighetensVirkning(u, 'vederlag')).toBe('virksom');
     });
 
-    it('et registrert frafall avklarer forholdet som et frafall fra appen, så enigheten i vederlaget forblir virksom etter versjon 2 (OV-U80, OV-U98, GR-U23)', () => {
-      const s = sakMedKrav();
-      registrertSvar(s, 'paalegg_frafalt', true);
-      medEnighetIVederlaget(s);
-      versjon(s, {});
-      const u = s.u();
-      expect(u.spor.forhold.gjeldendeSvar, 'forutsetning: versjon 2 er ikke besvart').toBeNull();
-      expect(u.forholdAvklart).toBe(true);
-      expect(u.frafalt).toBe(true);
-      expect(enighetensVirkning(u, 'vederlag')).toBe('virksom');
-    });
-
     it('etter frafall, revisjon til avslag og en ny påberopelsesversjon er forholdet ikke avklart ved frafallet, fordi det siste svaret er avslaget (MM-U34 punkt 7, GR-U23)', () => {
       const s = medFrafall();
       s.send('BH', revisjon(s, avslag));

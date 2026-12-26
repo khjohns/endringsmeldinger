@@ -28,7 +28,6 @@ import { fasteBeloepIKravet, fasteBeloepISvaret } from '../spor/vederlag/format.
 import { SPOR, type Journalrad, type Part, type Spor } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { medKravpostIder, medP1IkkeAkseptert, mellomlager, P1 } from './klient.ts';
-import { SOM_BREV, varselpunktet } from './brevet.ts';
 
 class Sak {
   private klokke = Date.UTC(2026, 9, 1, 8, 0, 0);
@@ -368,25 +367,8 @@ function vistEtter(...steg: Steg[]) {
   return { u, v: visning(u, KJERNE.regler) };
 }
 
-const varselIVederlaget: Steg = (sak) =>
-  sak.send('TE', {
-    type: 'registrert_brev',
-    ...SOM_BREV,
-    innhold: [varselpunktet({ hjemmel: '34.1.2' })],
-    sendt: '2026-10-01',
-    dokumentasjon: [randomUUID()],
-  });
 const varselSendtHerfra: Steg = (sak) =>
   sak.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
-const dokumentasjonIVederlaget: Steg = (sak) =>
-  sak.send('TE', {
-    type: 'registrert_brev',
-    ...SOM_BREV,
-    innhold: [{ avsender: 'TE', art: 'annet', spor: 'vederlag' }],
-    sendt: '2026-10-01',
-    beskrivelse: 'Referat fra byggemøte',
-    dokumentasjon: [randomUUID()],
-  });
 const vederlagetGodtatt: Steg = (sak) => {
   sak.send('BH', {
     type: 'brev',
@@ -406,24 +388,12 @@ function utledEtter(...steg: Steg[]) {
 }
 
 describe('vederlag og frist uten varsel eller krav fra totalentreprenøren (OV-U125, BF-51)', () => {
-  it('et brev lagt til som dokumentasjon i sporet endrer ikke betegnelsen (OV-U125, OV-U4)', () => {
-    const { u } = utledEtter(paaberopelse, dokumentasjonIVederlaget);
-    expect(
-      u.registrerteBrev.map((b) => b.spor),
-      'kontroll'
-    ).toEqual([['vederlag']]);
-    expect(ingenVarselEllerKrav(u, 'vederlag')).toBe(true);
-    expect(betegnelse(u, 'vederlag')).toBe('ingen_varsel_eller_krav');
-  });
-
-  it('et varsel sendt herfra, et varsel lagt til med datoen og et krav gir sporet et utsagn, så betegnelsen faller bort (OV-U125, OV-U5, OV-U80)', () => {
+  it('et varsel og et krav gir sporet et utsagn, så betegnelsen faller bort (OV-U125, OV-U5, OV-U80)', () => {
     expect(ingenVarselEllerKrav(utledEtter(paaberopelse).u, 'vederlag'), 'kontroll').toBe(true);
-    expect(ingenVarselEllerKrav(utledEtter(paaberopelse, varselIVederlaget).u, 'vederlag')).toBe(
+    expect(ingenVarselEllerKrav(utledEtter(paaberopelse, varselSendtHerfra).u, 'vederlag')).toBe(
       false
     );
     expect(betegnelser(paaberopelse, varselSendtHerfra).vederlag).toBe('varslet');
-    expect(betegnelser(paaberopelse, varselIVederlaget).vederlag).toBe('varslet');
-    expect(betegnelser(paaberopelse, varselIFristen).frist).toBe('varslet');
     expect(betegnelser(paaberopelse, vederlagskrav).vederlag).toBe('venter_paa_svar');
     expect(betegnelser(paaberopelse, fristkrav).frist).toBe('venter_paa_svar');
   });
@@ -469,23 +439,11 @@ describe('vederlag og frist uten varsel eller krav fra totalentreprenøren (OV-U
     expect(nesteKravErDetFoerste(tomt, 'vederlag')).toBe(true);
     expect(varsleneISporet(tomt, 'vederlag')).toEqual([]);
 
-    const { u } = utledEtter(paaberopelse, varselIVederlaget, varselIFristen);
-    const [lagtTil] = varsleneISporet(u, 'vederlag');
-    expect(lagtTil).toEqual({
-      id: u.spor.vederlag.varsler['34.1.2']!.id,
-      hjemmel: '34.1.2',
-      dokument: u.spor.vederlag.varsler['34.1.2']!.dokument,
-      sendt: '2026-10-01',
-      oppgitt: true,
-    });
-    expect(varsleneISporet(u, 'frist').map((v) => [v.hjemmel, v.oppgitt])).toEqual([
-      ['33.4', true],
+    const { u } = utledEtter(paaberopelse, varselSendtHerfra);
+    expect(varsleneISporet(u, 'vederlag')).toMatchObject([
+      { hjemmel: '34.1.2', sendt: '2026-10-03' },
     ]);
     expect(nesteKravErDetFoerste(u, 'vederlag')).toBe(true);
-
-    const { u: herfra } = utledEtter(paaberopelse, varselSendtHerfra);
-    const [sendt] = varsleneISporet(herfra, 'vederlag');
-    expect(sendt).toMatchObject({ hjemmel: '34.1.2', sendt: '2026-10-03', oppgitt: false });
 
     const { u: medKrav } = utledEtter(paaberopelse, varselSendtHerfra, vederlagskrav);
     expect(nesteKravErDetFoerste(medKrav, 'vederlag')).toBe(false);

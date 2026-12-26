@@ -327,58 +327,6 @@ describe('datoen i vederlagskravet (BF-48 variant B)', () => {
   });
 });
 
-describe('varselet lagt til som korrespondanse (BF-48 variant C, BF-48C)', () => {
-  it('TE legger til e-posten med datoen, og datoen står ved varselet som den siste opplysningen (VS-U86 punkt 12, U-1, U-4, U-6, U-7)', async () => {
-    const BF = finn('BF-48C');
-    const punkt = kontrollpunkt(BF, 'te-skal-legge-til-varselet');
-    const { k, bane } = await kjoerBrukerforloep(BF, { til: punkt.id, paastand });
-    const demosak = aapne(punkt.id, finnForloep('BF-48C')!);
-    bane.journal = async () => demosak().journal();
-    await tilVederlaget();
-    await fireEvent.click(await screen.findByRole('button', { name: 'Legg til korrespondanse' }));
-    await fireEvent.click(screen.getByRole('radio', { name: 'E-post' }));
-    await fireEvent.click(screen.getByRole('radio', { name: 'Totalentreprenøren' }));
-    await skriv('Datoen det ble sendt', '2026-09-30');
-    // Kontrollsummen i demoruta regnes i nettleseren; jsdom har ikke en som tar fila.
-    vi.spyOn(crypto.subtle, 'digest').mockResolvedValue(new ArrayBuffer(32));
-    const fil = new File(['%PDF-1.4'], 'varsel.pdf', { type: 'application/pdf' });
-    await fireEvent.change(document.querySelector('input[type=file]')!, {
-      target: { files: [fil] },
-    });
-    await fireEvent.click(screen.getByRole('radio', { name: 'Varsel' }));
-    // #3137: varslene i korrespondansen står som rader.
-    await fireEvent.click(screen.getByRole('button', { name: 'Legg til et varsel' }));
-    await fireEvent.click(
-      screen.getByRole('radio', { name: /^Varsel om særskilt vederlagsjustering/ })
-    );
-    await skriv('Kort beskrivelse av korrespondansen', 'E-post med særskilt varsel');
-    // U-6, VS-U83: en dato etter datoen e-posten ble sendt, stoppes ved feltet.
-    await skriv(FELTET, '2026-10-01');
-    await fireEvent.click(screen.getByRole('button', { name: 'Legg til' }));
-    expect(screen.getByLabelText(FELTET)).toHaveAccessibleDescription(
-      /Datoen 1\. oktober 2026 er etter datoen korrespondansen ble sendt, 30\. september 2026\./
-    );
-    const foer = versjonVed(punkt.id, 'BF-48C');
-    expect(nyeRader(demosak(), foer)).toHaveLength(0);
-
-    await skriv(FELTET, '2026-09-28');
-    await fireEvent.click(screen.getByRole('button', { name: 'Legg til' }));
-    await vi.waitFor(() => expect(nyeRader(demosak(), foer)).toHaveLength(1));
-    const [rad] = nyeRader(demosak(), foer);
-    expect(rad.aktor_rolle).toBe('TE');
-    k.registrer(BF.steg![2], [rad]);
-    await kontrollerEtter(somForloep(BF), 3, k, paastand);
-
-    // U-4, U-7: handlingen for det egne brevet står i verktøylinja over varselet. Datoen står
-    // ikke i raden, fordi den ikke er endret (#3108). Over raden står forslaget til kravet (U-10 i BF-37).
-    const raden = (await traaden()).getAllByRole('listitem').find((li) => !li.matches('.tom'))!;
-    expect(tekst(raden)).not.toContain('Klar over utgiftene');
-    const les = raden.querySelector<HTMLElement>('[data-les]');
-    if (les && !les.closest('[aria-current="true"]')) await fireEvent.click(les);
-    expect(screen.getByRole('button', { name: 'Endre når utgiftene ble kjent' })).toBeTruthy();
-  });
-});
-
 describe('det egne brevet i en lukket sak (BF-48 variant E, BF-48E)', () => {
   it('TE oppgir datoen etter at avslaget er godtatt, og skjemaet, brevkontrollen og kvitteringen sier at saken står lukket (VS-U84, GR-U27)', async () => {
     const BF = finn('BF-48E');

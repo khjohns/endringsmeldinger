@@ -170,30 +170,17 @@ describe('svaret på vederlag og frist viser til påberopelsesversjonen (#342, H
   });
 });
 
-/** Påberopelsen og byggherrens svar på den, lagt til med sendedatoen. */
-async function medRegistrertSvar(resultat: 'godkjent' | 'avslaatt') {
+/** Avslaget på vederlagskravet, i et brev med svaret på forholdet. */
+async function medAvslaget() {
   const bane = minnebane();
-  const k = await bygg(bane, [
-    'krav_irreg',
-    {
-      handling: 'rad',
-      part: 'BH',
-      spor: 'forhold',
-      navn: 'S-g1',
-      dokument: 'D4',
-      gjelder: 'K-g1',
-      resultat,
-      varslet_i_tide: true,
-      sendt: '2026-09-30',
-    },
-  ]);
+  const k = await bygg(bane, avslag);
   return { k, journal: await bane.journal() };
 }
 
 describe('sammenfallet må stemme med standpunktene i brevet (MM-U43 punkt 8, #326)', () => {
   it('et avslag lagret med sammenfall er ikke forstått; kontrollsak: slik kjernen skrev det', async () => {
-    const { k, journal } = await medRegistrertSvar('avslaatt');
-    const med = endre(journal, k, 'S-g1', (e) => {
+    const { k, journal } = await medAvslaget();
+    const med = endre(journal, k, 'S-v1', (e) => {
       (e.beslutningsgrunnlag as Data).sammenfall = true;
     });
     expect(forstaatt(journal)).toBe(true);
@@ -207,50 +194,6 @@ describe('formen på merkingen og utsagnene som viser til et annet element', () 
     const k = await bygg(bane, avslag);
     return { k, journal: await bane.journal() };
   }
-  const merking = (spor: string[], gjelder?: string) => ({
-    id: randomUUID(),
-    hva: 'kan_ikke_uttrykkes',
-    spor,
-    ...(gjelder ? { gjelder } : {}),
-  });
-
-  it('en merking gjør saken ikke forstått, også i et registrert dokument (OV-U7, arbeidsvalget 16.10 på #587)', async () => {
-    const bane = minnebane();
-    await bygg(bane, [
-      'krav_irreg',
-      {
-        handling: 'rad',
-        part: 'BH',
-        spor: 'forhold',
-        navn: 'S-g1',
-        dokument: 'D4',
-        gjelder: 'K-g1',
-        resultat: 'avslaatt',
-        varslet_i_tide: true,
-        sendt: '2026-09-30',
-        merking: ['forhold'],
-      },
-    ]);
-    const journal = await bane.journal();
-    const uten = structuredClone(journal);
-    const d4 = uten.at(-1)!.data as { opplysninger: Data[] };
-    d4.opplysninger = d4.opplysninger.filter((o) => o.hva !== 'sendt');
-    expect(forstaatt(journal)).toBe(false);
-    expect(forstaatt(uten)).toBe(false);
-    // Kontrollsak: samme registrerte brev uten merkingen er forstått.
-    const umerket = structuredClone(journal);
-    const d = umerket.at(-1)!.data as { opplysninger: Data[] };
-    d.opplysninger = d.opplysninger.filter((o) => o.hva !== 'kan_ikke_uttrykkes');
-    expect(forstaatt(umerket)).toBe(true);
-  });
-
-  it('en senere merking av et dokument som ikke er registrert, er ikke forstått; samme spor to ganger heller ikke', async () => {
-    const { k, journal } = await forhold();
-    const brev = k.navn.id('D4');
-    const senere = (spor: string[]) => rad(journal, 'TE', { opplysninger: [merking(spor, brev)] });
-    expect(forstaatt([...journal, senere(['forhold'])])).toBe(false);
-    expect(forstaatt([...journal, senere(['forhold', 'forhold'])])).toBe(false);
-  });
 
   it.each<[string, 'TE' | 'BH', string, string, boolean]>([
     // VS-U89, VS-U94, MM-U48: ikke hendelsestyper.
@@ -269,17 +212,12 @@ describe('formen på merkingen og utsagnene som viser til et annet element', () 
 });
 
 describe('en virkning i et registrert svar gjelder et standpunkt i svaret (OV-U4)', () => {
-  it('kontrollsak: svaret har én virkning per standpunkt og er forstått', async () => {
-    const { journal } = await medRegistrertSvar('godkjent');
-    expect(forstaatt(journal)).toBe(true);
-  });
-
   it.each<[string, (k: Kjoering) => string]>([
     ['et krav', (k) => k.navn.id('K-v1')],
     ['en ID som ikke finnes', () => randomUUID()],
   ])('en virkning for %s er ikke forstått', async (_navn, id) => {
-    const { k, journal } = await medRegistrertSvar('godkjent');
-    const med = endre(journal, k, 'S-g1', (e) => {
+    const { k, journal } = await medAvslaget();
+    const med = endre(journal, k, 'S-v1', (e) => {
       const b = e.beslutningsgrunnlag as { virkninger: Data[] };
       b.virkninger.unshift({ standpunkt: id(k), lag: 1 });
     });
@@ -302,48 +240,5 @@ describe('formatet har ingen negative beløp ennå (KA-U22, KA-U9)', () => {
     expect(
       feilI({ resultat: 'godkjent', godkjent_beloep: -100000 }, UTREGNINGSSKJEMA.vederlag!)
     ).not.toEqual([]);
-  });
-});
-
-/**
- * Code-review av PR #394: det som viser til et registrert element, stopper ikke saken
- * (MM-U43 punkt 9). Kravversjonen og svaret er dokumentasjon (OV-U4).
- */
-describe('registrerte brev som viser til en registrert kravversjon', () => {
-  const foer = [
-    'godkjent_forhold',
-    { handling: 'krav', spor: 'vederlag', belop: 100000, navn: 'K-v1' },
-    {
-      handling: 'rad',
-      krav: true,
-      spor: 'forhold',
-      underkategori: 'endringsordre',
-      part: 'TE',
-      navn: 'K-g2',
-      sendt: '2026-10-01',
-    },
-  ];
-
-  it('et svar lagt til og regnet mot den gjelder som et svar fra løsningen, og saken er forstått (OV-U80, OV-U98)', async () => {
-    const bane = minnebane();
-    const k = await bygg(bane, [
-      ...foer,
-      {
-        handling: 'rad',
-        part: 'BH',
-        spor: 'vederlag',
-        navn: 'S-v1',
-        dokument: 'D5',
-        gjelder: 'K-v1',
-        paaberopelse: 'K-g2',
-        vurdering: 'godkjent',
-        godkjent_belop: 100000,
-        sendt: '2026-10-02',
-      },
-    ]);
-    const u = utled(lesJournal(await bane.journal(), KJERNE.leserformat), GJELDENDE_REGLER);
-    expect(u.forstaatt).toBe(true);
-    expect(u.spor.forhold.gjeldendeKrav?.id).toBe(k.navn.id('K-g2'));
-    expect(u.spor.vederlag.gjeldendeSvar?.id).toBe(k.navn.id('S-v1'));
   });
 });

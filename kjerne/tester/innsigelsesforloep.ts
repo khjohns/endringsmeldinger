@@ -151,7 +151,7 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
     hendelser.push({
       art: 'svar',
       dag: dagen(),
-      lagtTil: false,
+
       brev,
       krav: versjoner.at(-1)!.id,
       uttalelser: uttalelsene(sagt),
@@ -193,7 +193,7 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
     hendelser.push({
       art: 'svar',
       dag: dagen(),
-      lagtTil: false,
+
       brev,
       ...(typeof sagt === 'object'
         ? { krav: versjoner.at(-1)!.id, bareVarselet: true, uttalelser: uttalelsene(sagt) }
@@ -218,7 +218,7 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
     );
   /** Utfallet for hver kravpost i kravet er `rad`, både i fasiten og i kjernen. */
   const gir = (rad: Record<string, Utfall>) => {
-    const fasit = innsigelseneEtterVedtakene(hendelser, null).map((i) => ({
+    const fasit = innsigelseneEtterVedtakene(hendelser).map((i) => ({
       ...i,
       dokument: i.brev,
     }));

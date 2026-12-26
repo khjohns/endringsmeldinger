@@ -153,7 +153,7 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     ]);
   });
 
-  it('#3017: varselet etter punkt 34.1.2 som gis i brevet, har datoene som rader med virkningen, og lenken «Varselet er gitt før» med navnet på varselet', async () => {
+  it('#3017: varselet etter punkt 34.1.2 som gis i brevet, har datoene som rader med virkningen, og varselet kan ikke oppgis som gitt før når saken ikke har et', async () => {
     await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();
     const rad = screen
@@ -168,12 +168,7 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     );
     expect(within(rad).getByText('Kravet kan tapes hvis varselet kommer for sent.')).toBeTruthy();
     expect(rad).not.toHaveTextContent('etter at totalentreprenøren ble klar over');
-    expect(
-      within(rad).getByRole('button', {
-        name: 'Varselet er gitt før',
-        description: 'Varsel om vederlagsjustering',
-      })
-    ).toBeTruthy();
+    expect(within(rad).queryByRole('button', { name: 'Varselet er gitt før' })).toBeNull();
   });
 
   it('#3017: den særskilte posten med regningsarbeid sier at arbeidet skal varsles før det settes i gang, fordi skjemaet ikke har varselet etter punkt 34.4 for posten (OV-U106)', async () => {
@@ -318,8 +313,8 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     ]);
   });
 
-  it('for en ny post med justerte enhetspriser kan TE oppgi at varselet er gitt i et dokument, og dokumentet legges ved kravet (VS-U50, VS-U51, VS-U53, D-19)', async () => {
-    const demosak = await aapneSomTe('te-har-mottatt-svaret');
+  it('en ny post med justerte enhetspriser varsles i kravet når saken ikke har et varsel om dem (VS-U50, VS-U146 punkt 9)', async () => {
+    await aapneSomTe('te-har-mottatt-svaret');
     await fireEvent.click(await screen.findByRole('button', { name: 'Oppdater kravet' }));
     await fireEvent.click(knapp('Legg til kravpost'));
     await skriv('Beskrivelse av posten', 'Tetting av gjennomføringer');
@@ -334,57 +329,11 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     ).toEqual(['Kontraktens', 'Justerte']);
     await fireEvent.click(within(prisene).getByRole('radio', { name: 'Justerte' }));
     await fireEvent.click(knapp('Ferdig'));
-    await fireEvent.click(knapp('Varselet er gitt før'));
-
-    // D-19, OV-U79: kravet sendes ikke uten typen, datoen, dokumentet og beskrivelsen.
-    await fireEvent.click(knapp('Se brevet før sending'));
-    const mangler = within(
-      screen.getByRole('group', { name: 'Dette mangler før brevet kan lages:' })
-    );
-    expect(
-      mangler.getByRole('link', { name: 'P2: Oppgi datoen varselet ble sendt.' })
-    ).toBeTruthy();
-    expect(
-      mangler.getByRole('link', { name: 'P2: Legg ved dokumentet du varslet i.' })
-    ).toBeTruthy();
-    expect(mangler.getByRole('link', { name: 'P2: Beskriv varselet.' })).toBeTruthy();
-
-    // VS-U72: opplysningen fra kapittel B står ved dokumentet, uansett type.
-    expect(
-      screen.getByText(/^Etter kapittel B i kontraktsgrunnlaget skal varsel om endring sendes/)
-    ).toBeTruthy();
-    const gitt = within(screen.getByRole('group', { name: 'Hvordan ble varselet gitt?' }));
-    await fireEvent.click(gitt.getByRole('radio', { name: 'E-post' }));
-    await skriv('Datoen det ble sendt', '2026-09-28');
-    await skriv('Kort beskrivelse av varselet', 'Varsel om justerte enhetspriser.');
-    const fil = new File(['%PDF-1.4'], 'varsel.pdf', { type: 'application/pdf' });
-    await fireEvent.change(document.querySelector('input[type=file]')!, {
-      target: { files: [fil] },
-    });
-    await screen.findByText('varsel.pdf');
     await fireEvent.click(knapp('Se brevet før sending'));
     const brevet = await screen.findByRole('article', { name: /Krav om vederlagsjustering/ });
     expect(brevet.textContent).toMatch(
-      /Totalentreprenøren varslet i totalentreprenørens e-post av 28\.\s+september\s+2026 krav om justering av enhetsprisene for P2 \(punkt\u00a034\.3\.3 første ledd\)\. Brevet er vedlagt\./
+      /Totalentreprenøren varsler krav om justering av enhetsprisene for P2 \(punkt\s34\.3\.3 /
     );
-    await fireEvent.click(
-      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
-    );
-    await fireEvent.click(knapp('Send til byggherren'));
-    await screen.findByText('Brevet er sendt til byggherren.');
-    const [, p2] = sistSendt(demosak().journal()).kravposter as {
-      varsel?: { art: string; varsel?: unknown };
-    }[];
-    expect(p2.varsel?.art).toBe('gitt');
-    expect(typeof p2.varsel?.varsel).toBe('string');
-    // OV-U79: beskrivelsen av varselet som er lagt til, står i saken (krav fra #2074 i #807).
-    await fireEvent.click(knapp('Tilbake til saken'));
-    const varselet = await screen.findByRole('heading', {
-      level: 4,
-      name: /^Varsel om justerte enhetspriser\./,
-    });
-    // OV-U85: datoen TE oppga at varselet ble sendt, står ved det.
-    expect(varselet.closest('li')).toHaveTextContent(/28\. september 2026/);
   });
 
   it('panelet «Punktene» markerer punktet for avsnittet du står i, når dokumentet eller et indre element ruller og i bunnen, og hver kravpost er en lenke til kravposten (U-15 i BF-14, #1827)', async () => {

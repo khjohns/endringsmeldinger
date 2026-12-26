@@ -312,13 +312,16 @@ describe('forutsetningene i forholdssvaret (#2181, OV-U32, OV-U33, GR-U11)', () 
       KJERNE.regler
     );
 
-  it('stiller varselet etter punkt 32.2 bare der varslingsplikten gjelder, også når det er besvart (GR-U12, #2279)', () => {
+  it('stiller varselet etter punkt 32.2 også der varslingsplikten ikke gjelder, og når det er besvart (VS-U167, #2279)', () => {
     const spoersmaal = (lag: ReturnType<typeof lagene>) => lag.stilt.map((x) => x.spoersmaal);
     expect(spoersmaal(lagene(saken(true), {}))).toEqual(['grunnlag_varslet_i_tide', 'resultat']);
     expect(
       spoersmaal(lagene(saken(true), { grunnlag_varslet_i_tide: true, resultat: 'godkjent' }))
     ).toEqual(['grunnlag_varslet_i_tide', 'resultat']);
-    expect(spoersmaal(lagene(saken(false), {})), 'svikt').toEqual(['resultat']);
+    expect(spoersmaal(lagene(saken(false), {})), 'svikt').toEqual([
+      'grunnlag_varslet_i_tide',
+      'resultat',
+    ]);
   });
 
   it('har varslingsplikt og en virksom innsigelse etter 32.2, så forholdet får forutsetningen med varselet som kilde', () => {
@@ -339,7 +342,6 @@ describe('forutsetningene i forholdssvaret (#2181, OV-U32, OV-U33, GR-U11)', () 
   it.each([
     [true, true],
     [true, undefined],
-    [false, false],
     [false, true],
     [false, undefined],
   ])(
@@ -1078,34 +1080,6 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
       lagForUtkastet(utkastet(s, 'frist', begge) as Svarutkast, s.u(), KJERNE.regler)
     ).not.toThrow();
     expect(ugyldig(s, 'frist', begge)).toEqual(['foresporsel_svar_ok']);
-  });
-
-  it('fristen: et svar lagt til på det første kravet etter begrunnelsen kan si at begrunnelsen ikke er et svar, også etter en ny kravversjon (VS-U95, D-7 i BF-49)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('BH', {
-      type: 'brev',
-      svar: [
-        svar('forhold', s.krav('forhold'), { grunnlag_varslet_i_tide: true, resultat: 'godkjent' }),
-      ],
-    });
-    const f = s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
-    const foresporsel = ((f.data.utsagn as Data[])[0] as Data).id;
-    s.send('TE', { type: 'foresporselssvar', gjelder: foresporsel, utdypning: 'Ikke kjent ennå.' });
-    s.send('TE', FRISTKRAV);
-    const kravet = s.krav('frist');
-    s.send('TE', FRISTKRAV);
-    expect(s.krav('frist'), 'forutsetning: en ny kravversjon').not.toBe(kravet);
-    const v = {
-      frist_varsel_ok: true,
-      begrunnelse_ikke_svar: true,
-      vilkar_oppfylt: true,
-      spesifisert_krav_ok: true,
-      frister: [{ dager: 20 }],
-    };
-    const utkast = { ...(utkastet(s, 'frist', v) as Svarutkast), gjelder: kravet };
-    const lag = lagForUtkastet(utkast, s.u(), KJERNE.regler);
-    expect(lag.standpunkter.find((x) => x.art === 'ikke_svar')).toMatchObject({ besvart: true });
   });
 
   it('fristen: når kravet svarte på forespørselen, besvarer standpunktet om at begrunnelsen ikke er et svar, ikke spørsmålet etter § 33.6.2 (VS-U95)', () => {

@@ -17,7 +17,6 @@ import { minnebane } from './bane.ts';
 import { bygg } from './baner.ts';
 import { mellomlager } from './klient.ts';
 import { SOM_BREV, varselpunktet } from './brevet.ts';
-import { PAABEROPELSE, sak } from './brevsak.ts';
 
 type Data = Record<string, unknown>;
 
@@ -279,7 +278,7 @@ describe('opplysningen i journalen', () => {
   const rad = (data: Data, part: Part, nr: number): Journalrad => ({
     event_id: randomUUID(),
     sak_id: 'SAK-2506',
-    event_type: 'dokument_registrert',
+    event_type: 'dokument_lagt_til',
     versjon: nr,
     tidsstempel: '2026-10-21T10:00:00Z',
     aktor_id: part.toLowerCase(),
@@ -298,7 +297,7 @@ describe('opplysningen i journalen', () => {
       [{ ...krav, data: { ...krav.data, samme_korrespondanse: bh.event_id } }],
       KJERNE.leserformat
     );
-    expect(lest).toMatchObject({ art: 'ukjent', grunn: expect.stringMatching(/OV-U131/) });
+    expect(lest).toMatchObject({ art: 'ukjent', grunn: '$.samme_korrespondanse: ukjent felt' });
   });
 
   it('en henvisning som ikke viser til motpartens registrering med samme avsender, gjør saken ikke forstått (MM-U2); kontrollsak: den gyldige', async () => {
@@ -310,21 +309,21 @@ describe('opplysningen i journalen', () => {
       'BH'
     );
     expect(utledet([...journal, gyldig]).forstaatt).toBe(true);
-    const utenAvsender = Object.fromEntries(
-      Object.entries(gyldig.data).filter(([felt]) => felt !== 'avsender')
-    );
     const grunner = (data: Data, part: Part) =>
       utledet([
         ...journal,
-        rad({ ...utenAvsender, ...data }, part, journal.length + 1),
+        rad({ ...gyldig.data, ...data }, part, journal.length + 1),
       ]).begrensninger.map((b) => b.grunn);
+    const fra = (avsender: Part) => ({
+      innhold: (gyldig.data.innhold as Data[]).map((p) => ({ ...p, avsender })),
+    });
     // Den ugyldige henvisningen gir ingen gruppe, og lesemodellen for tråden kaster ikke (MM-U2).
     const bhsBrev = godtatt([...journal], dokumentasjon({ avsender: 'BH' }), 'TE');
     const medUgyldig = [
       ...journal,
       bhsBrev,
       rad(
-        { ...gyldig.data, avsender: 'BH', samme_korrespondanse: bhsBrev.event_id },
+        { ...gyldig.data, ...fra('BH'), samme_korrespondanse: bhsBrev.event_id },
         'TE',
         journal.length + 2
       ),
@@ -334,80 +333,13 @@ describe('opplysningen i journalen', () => {
     expect(fraSammeSide.forstaatt).toBe(false);
     expect(fraSammeSide.sammeKorrespondanse).toEqual([]);
     expect(grunner({}, 'TE')).toEqual([
-      'samme korrespondanse viser til en registrering fra samme side (OV-U130)',
+      'samme korrespondanse viser til et dokument fra samme side (OV-U130)',
     ]);
-    expect(grunner({}, 'BH')).toEqual([
-      'samme korrespondanse viser til en registrering med en annen avsender (OV-U131)',
+    expect(grunner(fra('BH'), 'BH')).toEqual([
+      'samme korrespondanse viser til et dokument med en annen avsender (OV-U131)',
     ]);
-    expect(grunner({ avsender: 'TE', samme_korrespondanse: randomUUID() }, 'BH')).toEqual([
-      'samme korrespondanse viser ikke til en gjeldende registrering i saken (OV-U131)',
+    expect(grunner({ samme_korrespondanse: randomUUID() }, 'BH')).toEqual([
+      'samme korrespondanse viser ikke til et gjeldende dokument i saken (OV-U131)',
     ]);
-  });
-});
-
-/**
- * #2609: varselet etter punkt 33.4 i fristkravet og varselet for en kravpost i vederlagskravet
- * skrives som egne registreringer før kravet, og den som legger dem til, kan oppgi at de er samme
- * korrespondanse (OV-U131). Kjernen bruker henvisningen som for de andre registreringene (OV-U132).
- */
-describe('henvisningen i varselet i kravskjemaet (OV-U131, #2609)', () => {
-  const dokumentet = (ekstra: Data = {}): Data => ({
-    sendt: '2026-09-28',
-    ...SOM_BREV,
-    dokumentasjon: [brevet],
-    ...ekstra,
-  });
-  const vederlagskrav = (...varsler: Data[]): Data => ({
-    type: 'krav',
-    spor: 'vederlag',
-    innhold: {
-      kravposter: varsler.map((varsel, i) => ({
-        beskrivelse: `Post ${i + 1}`,
-        oppgjoersform: 'regningsarbeid',
-        varsel: { art: 'gitt', varsel },
-      })),
-    },
-  });
-  /** Saken med forholdet og byggherrens registrering av totalentreprenørens brev. */
-  const saken = (avsender: Part = 'TE') => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    const bh = s.send('BH', dokumentasjon({ sendt: '2026-09-28', avsender }));
-    return { s, bh: bh.event_id };
-  };
-  /** Raden med det registrerte varselet handlingen skrev. */
-  const varselraden = (s: ReturnType<typeof sak>) =>
-    s.journal
-      .filter((r) =>
-        (r.data.utsagn as { art?: string }[] | undefined)?.some((x) => x.art === 'varsel')
-      )
-      .at(-1)!;
-  const grupperI = (s: ReturnType<typeof sak>) => gruppene(s.u());
-
-  it('varselet for en kravpost i vederlagskravet viser til byggherrens registrering (OV-U131, OV-U132)', () => {
-    const { s, bh } = saken();
-    s.send('TE', vederlagskrav(dokumentet({ samme_korrespondanse: bh })));
-    const rad = varselraden(s);
-    expect(rad.data.samme_korrespondanse).toBe(bh);
-    const u = s.u();
-    expect(u.begrensninger).toEqual([]);
-    expect(grupperI(s)).toEqual([[bh, rad.event_id]]);
-  });
-
-  it('henvisningen i varselet for en kravpost prøves med nummeret på kravposten; kontrollsak: uten henvisningen godtas kravet', () => {
-    const { s, bh } = saken('BH');
-    const a = s.avvisning('TE', vederlagskrav(dokumentet({ samme_korrespondanse: bh })));
-    expect([a?.regel, a?.melding]).toEqual([
-      'ULIK_AVSENDER',
-      'Varselet for kravpost nr. 1: Korrespondansen motparten har lagt til, er fra byggherren, og kan ikke være samme korrespondanse som korrespondanse fra totalentreprenøren.',
-    ]);
-    expect(s.avvist('TE', vederlagskrav(dokumentet()))).toBeNull();
-  });
-
-  it('kravpostene oppgir samme dokument likt, også henvisningen (VS-U53); kontrollsak: lik henvisning godtas', () => {
-    const { s, bh } = saken();
-    const med = dokumentet({ samme_korrespondanse: bh });
-    expect(s.avvist('TE', vederlagskrav(med, dokumentet()))).toBe('UGYLDIG_FORM');
-    expect(s.avvist('TE', vederlagskrav(med, med))).toBeNull();
   });
 });

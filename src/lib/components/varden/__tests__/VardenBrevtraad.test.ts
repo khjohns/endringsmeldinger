@@ -6,11 +6,9 @@ import {
   MERKING,
   SAK,
   linje,
-  medFristvarsel,
   medVederlag,
   skrevet,
 } from '#lib/kjernesak/__tests__/provejournal.ts';
-import { medEposten } from './dokumentsak.ts';
 import { utledJournal } from '#kjerne/sakstyper/register.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Avsnitt } from '#kjerne/typer.ts';
@@ -91,8 +89,9 @@ it('viser det nyeste brevet i vederlagstråden til høyre (BF-08, #2242)', async
   expect(brev).not.toHaveTextContent('Sendt herfra');
 });
 
-it('viser det nyeste brevet med tekst i fristtråden til høyre også når et senere brev i et annet spor har tekst (#2242)', async () => {
-  const journal = skrevet(medFristvarsel, 'TE', {
+it('viser det nyeste brevet med tekst i fristtråden til høyre også når et senere brev i et annet spor har tekst (BF-45, #2242)', async () => {
+  const demosak = lagDemosak(finnForloep('BF-45')!, 'te-har-mottatt-svaret', 'TE');
+  const journal = skrevet(demosak.journal(), 'TE', {
     type: 'krav',
     spor: 'vederlag',
     innhold: {
@@ -101,7 +100,7 @@ it('viser det nyeste brevet med tekst i fristtråden til høyre også når et se
     utdypning: 'Tilbud på pelingen.',
   });
   const kjernesak = lagKjernesak({
-    sakId: SAK,
+    sakId: demosak.sakId,
     prosjektId: 'demo',
     part: 'TE',
     hent: async () => ({
@@ -116,17 +115,18 @@ it('viser det nyeste brevet med tekst i fristtråden til høyre også når et se
       kan_foreslaa_sakskode: false,
       merking: MERKING,
     }),
+    send: demosak.send,
   });
   await kjernesak.last();
   const siste = kjernesak.utledning!.journal.at(-1);
-  expect(siste?.art === 'dokument' && siste.dokument.brevnummer).toBe(3);
+  expect(siste?.art === 'dokument' && siste.dokument.brevnummer).toBe(5);
   expect(siste?.art === 'dokument' && siste.dokument.brevtekst).not.toBeNull();
   render(Vardensak, { kjernesak, spor: 'frist' });
 
   const brev = await screen.findByRole('region', { name: 'Brevet' });
-  expect(within(brev).getByRole('heading', { level: 2, name: /^Brev 2 ·/ })).toBeVisible();
+  expect(within(brev).getByRole('heading', { level: 2, name: /^Brev 4 ·/ })).toBeVisible();
   const raden = document.querySelector<HTMLElement>('li[aria-current="true"]')!;
-  expect(within(raden).getByText(/\bbrev 2$/)).toBeVisible();
+  expect(within(raden).getByText(/\bbrev 4$/)).toBeVisible();
 });
 
 it('merker brevet som åpnes ved lasting, og oppdaterer ulest i tråden og panelet (#2561)', async () => {
@@ -208,9 +208,21 @@ it('der panelet er felt inn, har fanen med uleste prikken og «1 ulest» for skj
   expect(document.querySelector('.saksrader')).not.toBeNull();
 });
 
-/** Saken der byggherren har lagt til en e-post med noe de selv har sagt. */
-async function dokumentsaken() {
-  const journal = medEposten(medVederlag, 'BH', [{ avsender: 'BH', art: 'annet' }]);
+it('tittelen på et dokument lagt til åpner registreringene til høyre og merker den lest (U-16 i BF-49, #2561)', async () => {
+  const vedlegg = { vedlegg_id: 'v-1', filnavn: 'plan.pdf', innhold_sha256: '0'.repeat(64) };
+  const journal = skrevet(
+    medVederlag,
+    'BH',
+    {
+      type: 'registrert_brev',
+      korrespondansetype: 'e_post',
+      innhold: [{ avsender: 'BH', art: 'annet', spor: 'forhold' }],
+      sendt: '2026-10-10',
+      beskrivelse: 'Oppdatert fremdriftsplan',
+      dokumentasjon: ['v-1'],
+    },
+    new Map([['v-1', vedlegg]])
+  );
   const registrerLesing = vi.fn(async () => ({ success: true as const }));
   const kjernesak = lagKjernesak({
     sakId: SAK,
@@ -232,11 +244,6 @@ async function dokumentsaken() {
     registrerLesing,
   });
   await kjernesak.last();
-  return { kjernesak, registrerLesing };
-}
-
-it('tittelen på et dokument åpner registreringene til høyre og merker det lest (U-16 i BF-49, #2561)', async () => {
-  const { kjernesak, registrerLesing } = await dokumentsaken();
   render(Vardensak, { kjernesak, spor: 'forhold' });
 
   const registrert = brevene(kjernesak.utledning!).find((b) => b.avsender === 'BH' && !b.avsnitt)!;

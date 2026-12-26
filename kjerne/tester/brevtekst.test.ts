@@ -39,7 +39,6 @@ import {
   FRISTKRAV,
   FRIST_FULLT,
   I_SAKEN,
-  medFristen,
   KLAR_OVER,
   KLAR_OVER_I_BLANKETTEN,
   KOE_17,
@@ -162,7 +161,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
     ]);
   });
 
-  it('et registrert krav i underkategorien endringsordre uten endringsordrens dato eller nummer er ikke forstått (GR-U16)', () => {
+  it('et krav i underkategorien endringsordre uten endringsordrens dato eller nummer er ikke forstått (GR-U16)', () => {
     const s = sak();
     const krav = (innhold: Data) =>
       lesJournal(
@@ -246,9 +245,9 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
     }
   );
 
-  it('vederlagskravet har posten med oppgjørsformen, bestemmelsen og det krevde beløpet, og fristkravet har datoen for varselet og brevet med det (OV-U5)', () => {
+  it('vederlagskravet har posten med oppgjørsformen, bestemmelsen og det krevde beløpet', () => {
     const s = sakMedKrav();
-    const [, , v, varselet, f] = s.journal;
+    const [, , v] = s.journal;
     // Raden sier at posten er et tilbud, med bestemmelsen (KA-U61, BF-14 U-6), og det krevde
     // beløpet står i den (LV-U97 punkt 6). Forholdet er en endring, så varselet etter § 34.1.2
     // nevnes ikke (VS-U3, OV-U15).
@@ -265,38 +264,6 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
         laast: `2 Vederlagsjustering\n\nNr.\tKravpost\tOppgjør\tKrevd\nP1\tNy fundamentering\tSpesifisert tilbud punkt\u00a034.2.1\t${kr('125 000')}`,
       },
     ]);
-    // VS-U34, C1 i #2056: varselet fra kravskjemaet står i saken som et eget brev, og kravet viser
-    // til det med parten, typen og datoen (LV-U42) og legger det ved, som i vederlaget (VS-U53).
-    // Budskapet er LV-U4 punkt 3 (TE opplyser når varselet ble sendt); ordlyden «ble gitt i ….
-    // Brevet er vedlagt.» er teksten for et varsel gitt før (`gitt` i brevdelene), og står som åpent
-    // spørsmål i PR #2074.
-    expect(varselet.data).toMatchObject({
-      ...SOM_BREV,
-      utsagn: [expect.objectContaining({ art: 'varsel', hjemmel: '33.4' })],
-      opplysninger: [expect.objectContaining({ hva: 'sendt', dato: '2026-09-28' })],
-      dokumentasjon: [expect.objectContaining({ vedlegg_id: VARSELBREVET })],
-    });
-    expect(tekst(f).map((a) => [a.gjelder, a.punkt, a.laast])).toEqual([
-      [
-        s.krav('frist'),
-        'forholdet',
-        '1 Forholdet\n\nPåberopt i Brev 1 av 2. oktober 2026\n\nForholdet Irregulær endring (NS 8407 punkt\u00a032.1)',
-      ],
-      [
-        s.krav('frist'),
-        '33.4',
-        '2 Varsel om fristforlengelse\n\nTotalentreprenøren opplyser at krav om fristforlengelse ble varslet i totalentreprenørens brev av 28. september 2026 (punkt\u00a033.4). Brevet er vedlagt.',
-      ],
-      [s.krav('frist'), 'frister', fristforlengelse(3)],
-    ]);
-    expect(f.data.blankettramme).toMatchObject({
-      vedlegg: { etikett: 'Vedlegg', verdier: [`1 ${VARSELBREVET}.pdf`] },
-    });
-    expect(tekst(f).flatMap(partensTekster)).toEqual([
-      { noekkel: 'begrunnelse', tekst: FRISTKRAV.utdypning },
-    ]);
-    expect(f.data.dokumentasjon).toEqual([expect.objectContaining({ vedlegg_id: VARSELBREVET })]);
-    expect(s.journal.flatMap(utenAvsnitt)).toEqual([]);
   });
 
   // LV-U56 og tilfellene 1, 5 og 6 i BF-10-brevtekst.md: den låste delen sier bare hva
@@ -312,6 +279,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
 
     it('fristkravet har forbeholdet under «Forbehold» sist, etter begrunnelsen, og raden leses tilbake med det', () => {
       const s = paaberopt();
+      s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
       const rad = s.send('TE', { ...FRISTKRAV, forbehold: forbeholdet });
       expect(tekst(rad).flatMap(partensTekster)).toEqual([
         { noekkel: 'begrunnelse', tekst: FRISTKRAV.utdypning },
@@ -365,7 +333,10 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
     });
   });
 
-  describe('en ny versjon av påberopelsen (LV-U56)', () => {
+  // LV-U119: en ny versjon viser hele påberopelsen og nevner brevet med den forrige. VS-U146 punkt 9:
+  // den sier hvilket varsel den bygger på når den trenger et varsel etter punkt 32.2.
+  describe('en ny versjon av påberopelsen (LV-U119, VS-U146 punkt 9)', () => {
+    const nyVersjonen = 'Ny versjon av påberopelsen i brev 1 av 2. oktober 2026.';
     const nyVersjon = (innhold: Data) => {
       const s = sak();
       s.send('TE', { type: 'krav', spor: 'forhold', innhold, utdypning: BESKRIVELSE });
@@ -376,7 +347,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
 
     it('en endring der § 32.2 gjelder', () => {
       expect(nyVersjon(PAABEROPELSE.innhold)).toEqual([
-        `1 Forholdet\n\nPåberopelsen gjelder irregulær endring (NS 8407 punkt\u00a032.1).\n\n${MOTTATT_I_BLANKETTEN}\n\nTotalentreprenørens beskrivelse`,
+        `1 Forholdet\n\n${nyVersjonen}\n\nPåberopelsen gjelder irregulær endring (NS 8407 punkt\u00a032.1).\n\nVarselet Påberopelsen bygger på varselet etter punkt\u00a032.2 i brev 1 av 2. oktober 2026.\n\n${MOTTATT_I_BLANKETTEN}\n\nTotalentreprenørens beskrivelse`,
       ]);
     });
 
@@ -384,7 +355,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
       expect(
         nyVersjon({ hovedkategori: 'svikt', underkategori: 'grunnforhold', ...KLAR_OVER })
       ).toEqual([
-        `1 Forholdet\n\nPåberopelsen gjelder uforutsette forhold ved grunnen (NS 8407 punkt\u00a023.1, jf. punkt\u00a033.1 b og 34.1.2).\n\n${KLAR_OVER_I_BLANKETTEN}\n\nTotalentreprenørens beskrivelse`,
+        `1 Forholdet\n\n${nyVersjonen}\n\nPåberopelsen gjelder uforutsette forhold ved grunnen (NS 8407 punkt\u00a023.1, jf. punkt\u00a033.1 b og 34.1.2).\n\n${KLAR_OVER_I_BLANKETTEN}\n\nTotalentreprenørens beskrivelse`,
       ]);
     });
 
@@ -396,7 +367,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
           endringsordre: 'EO 12',
         })
       ).toEqual([
-        '1 Forholdet\n\nPåberopelsen gjelder en endringsordre fra byggherren (NS 8407 punkt\u00a031.3).\n\nEndringsordren «EO 12»\n\nTotalentreprenørens beskrivelse',
+        `1 Forholdet\n\n${nyVersjonen}\n\nPåberopelsen gjelder en endringsordre fra byggherren (NS 8407 punkt\u00a031.3).\n\nEndringsordren «EO 12»\n\nTotalentreprenørens beskrivelse`,
       ]);
     });
   });
@@ -409,8 +380,8 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
       innhold: { frister: [{ navn: 'Sluttfristen', dager: 30 }] },
     });
     expect(laast(rad).slice(1)).toEqual([
-      // VS-U34, LV-U42: varselet fra det første kravskjemaet er totalentreprenørens eget brev.
-      varseletGitt('totalentreprenørens brev av 28. september 2026'),
+      // VS-U146 punkt 9: det første kravet er selv varselet.
+      varseletGitt('brev 3 av 4. oktober 2026'),
       fristforlengelse(
         3,
         30,
@@ -949,11 +920,11 @@ describe('vedleggene står i teksten (A4)', () => {
 describe('leseren kontrollerer brevteksten (HF-U1, MM-U17 (opphevet av MM-U50))', () => {
   const lest = (rader: Journalrad[]) => lesJournal(rader, KJERNE.leserformat).at(-1)!;
   const medTekst = (endre: (data: Data, rad: Journalrad) => void) => {
-    const s = sakMedKrav();
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
+    s.send('TE', FRISTKRAV);
     const rad = structuredClone(s.journal.at(-1)!);
-    // Fristkravet uten brevet med varselet (OV-U5), så avsnittene er de tre punktene i kravet:
-    // varselet, som er et eget brev (VS-U34), fristene og begrunnelsen.
-    delete rad.data.dokumentasjon;
     rad.data.brevtekst = tekst(rad).filter((a) => a.gjelder !== rad.event_id);
     endre(rad.data, rad);
     return lest([...s.journal.slice(0, -1), rad]);
@@ -1001,27 +972,19 @@ describe('leseren kontrollerer brevteksten (HF-U1, MM-U17 (opphevet av MM-U50))'
     expect(h.art).toBe('ukjent');
   });
 
-  it('brevtekst i et registrert brev gjør raden ikke forstått', () => {
-    // Registrert korrespondanse slik leseren ellers forstår den (LV-U42, LV-U45), så bare
-    // brevteksten skiller raden fra kontrollsaken.
-    const registrert = (medBrevtekst: boolean) =>
-      medTekst((d) => {
-        d.opplysninger = [{ id: randomUUID(), hva: 'sendt', dato: '2026-09-30' }];
-        d.korrespondansetype = 'e_post';
-        delete d.merking;
-        delete d.brevnummer;
-        delete d.brevhode;
-        delete d.blankettramme;
-        delete d.brevtittel;
-        delete d.tittelopplysninger;
-        delete d.traadtittel;
-        if (!medBrevtekst) delete d.brevtekst;
-      });
-    expect(registrert(false).art, 'kontrollsak uten brevtekst').toBe('dokument');
-    expect(registrert(true)).toMatchObject({
-      art: 'ukjent',
-      grunn: 'et registrert brev har brevtekst fra appen',
+  it('brevtekst i et dokument gjør raden ikke forstått (OV-U150 punkt 1)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const rad = s.send('TE', {
+      type: 'registrert_brev',
+      innhold: [varselpunktet({ hjemmel: '33.4' })],
+      sendt: '2026-10-02',
+      ...SOM_BREV,
+      dokumentasjon: [randomUUID()],
     });
+    expect(lest(s.journal).art, 'kontrollsak uten brevtekst').toBe('lagt_til');
+    rad.data.brevtekst = s.journal[1]!.data.brevtekst;
+    expect(lest(s.journal)).toMatchObject({ art: 'ukjent', grunn: '$.brevtekst: ukjent felt' });
   });
 });
 
@@ -1057,17 +1020,16 @@ describe('formen på tall og datoer', () => {
   it('en dato som ikke finnes i kalenderen, avvises i kommandoen', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
-    for (const sendt of ['02.10.2026', '2026-13-45', 'xxxxxxxxxx'])
-      expect(s.avvist('TE', { ...FRISTKRAV, varsel: { sendt } })).toBe('UGYLDIG_FORM');
-    expect(
-      s.avvist('TE', {
-        type: 'registrert_brev',
-        ...SOM_BREV,
-        innhold: [varselpunktet({ hjemmel: '33.4' })],
-        sendt: '2026-02-30',
-        dokumentasjon: [randomUUID()],
-      })
-    ).toBe('UGYLDIG_FORM');
+    const dokument = (sendt: string) => ({
+      type: 'registrert_brev',
+      ...SOM_BREV,
+      innhold: [varselpunktet({ hjemmel: '33.4' })],
+      sendt,
+      dokumentasjon: [randomUUID()],
+    });
+    for (const sendt of ['02.10.2026', '2026-13-45', 'xxxxxxxxxx', '2026-02-30'])
+      expect(s.avvist('TE', dokument(sendt)), sendt).toBe('UGYLDIG_FORM');
+    expect(s.avvist('TE', dokument('2026-10-02')), 'kontrollsak').toBeNull();
   });
 
   it('kroner og datoer i Oslo', () => {
@@ -1560,88 +1522,25 @@ describe('henvisningen til et tidligere brev (LV-U42, LV-U53, S3 i #1497)', () =
     }
   );
 
-  it('registrert korrespondanse omtales med parten, typen og datoen (LV-U42)', () => {
+  it('et dokument uten typen, og typen i et brev fra løsningen, er ikke forstått (LV-U42)', () => {
     const s = sak();
-    s.send('TE', PAABEROPELSE);
-    const varselet = (korrespondansetype: string, sendt: string) =>
-      s.send('TE', {
-        type: 'registrert_brev',
-        innhold: [varselpunktet({ hjemmel: '33.4' })],
-        sendt,
-        korrespondansetype,
-        beskrivelse: 'Varsel om fristforlengelse',
-        dokumentasjon: [randomUUID()],
-      });
-    const epost = varselet('e_post', '2026-10-02');
-    expect(epost.data.korrespondansetype).toBe('e_post');
-    /** Byggherrens svar på fristkravet, som påberoper at varselet kom for sent. */
-    const fristsvaret = (t: ReturnType<typeof sak>) => {
-      t.send('TE', FRISTKRAV);
-      const brev = {
-        type: 'brev',
-        svar: [
-          svar(
-            'frist',
-            t.krav('frist'),
-            medFristen({ ...FRIST_FULLT[0], frist_varsel_ok: false }),
-            {
-              resultat: 'avslaatt',
-              godkjent_dager: 0,
-            }
-          ),
-        ],
-      };
-      expect(t.avvisning('BH', brev)).toBeNull();
-      return t.vis('BH', brev)?.join('\n');
-    };
-    expect(fristsvaret(s)).toContain('i totalentreprenørens e-post av 2. oktober 2026');
-    // Arbeidsvalget 1 A 16.11 i #807 (LV-U42): møtereferatet med typen, og et notat eller annet
-    // dokument som «dokument».
-    for (const [korrespondansetype, omtalt] of [
-      ['moetereferat', 'møtereferat'],
-      ['notat', 'dokument'],
-    ]) {
-      const t = sak();
-      t.send('TE', PAABEROPELSE);
-      t.send('TE', {
-        type: 'registrert_brev',
-        innhold: [varselpunktet({ hjemmel: '33.4' })],
-        sendt: '2026-10-02',
-        korrespondansetype,
-        beskrivelse: 'Varsel om fristforlengelse',
-        dokumentasjon: [randomUUID()],
-      });
-      expect(fristsvaret(t)).toContain(`i totalentreprenørens ${omtalt} av 2. oktober 2026`);
-    }
-  });
-
-  it('registrert korrespondanse uten typen, og typen i et brev fra løsningen, er ikke forstått (LV-U42)', () => {
-    const s = sak();
-    s.rad('TE', {
-      krav: [
-        {
-          id: randomUUID(),
-          spor: 'forhold',
-          hovedkategori: 'endring',
-          underkategori: 'irregulaer_endring',
-        },
-      ],
-      opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-09-30' }],
-    });
-    expect(s.u().forstaatt).toBe(false);
-    const t = sak();
-    t.rad('TE', {
-      krav: [
-        {
-          id: randomUUID(),
-          spor: 'forhold',
-          hovedkategori: 'endring',
-          underkategori: 'irregulaer_endring',
-        },
-      ],
+    const brevet = s.send('TE', PAABEROPELSE);
+    const dokumentet = s.send('TE', {
+      type: 'registrert_brev',
+      innhold: [varselpunktet({ hjemmel: '33.4' })],
+      sendt: '2026-10-02',
       ...SOM_BREV,
+      dokumentasjon: [randomUUID()],
     });
-    expect(t.u().forstaatt).toBe(false);
+    const lest = (rad: Journalrad, data: Data) =>
+      lesJournal(
+        s.journal.map((r) => (r === rad ? { ...r, data } : r)),
+        KJERNE.leserformat
+      ).find((h) => h.id === rad.event_id)!.art;
+    expect(lest(dokumentet, dokumentet.data), 'kontrollsak').toBe('lagt_til');
+    expect(lest(dokumentet, utenFelt(dokumentet.data, 'korrespondansetype'))).toBe('ukjent');
+    expect(lest(brevet, brevet.data), 'kontrollsak').toBe('dokument');
+    expect(lest(brevet, { ...brevet.data, korrespondansetype: 'brev' })).toBe('ukjent');
   });
 
   it('registreringen må oppgi typen (LV-U42, D1 A i #1497)', () => {
@@ -1657,7 +1556,7 @@ describe('henvisningen til et tidligere brev (LV-U42, LV-U53, S3 i #1497)', () =
     ).toContain('$.korrespondansetype');
   });
 
-  it('beskrivelsen lagres med registrert korrespondanse med virkning, og står den i et brev fra løsningen, er raden ikke forstått (OV-U79, arbeidsvalget 2 A 16.11 i #807)', () => {
+  it('beskrivelsen lagres med dokumentet, og står den i et brev fra løsningen, er raden ikke forstått (OV-U79, arbeidsvalget 2 A 16.11 i #807)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     const rad = s.send('TE', {
@@ -1669,9 +1568,7 @@ describe('henvisningen til et tidligere brev (LV-U42, LV-U53, S3 i #1497)', () =
       dokumentasjon: [randomUUID()],
     });
     expect(rad.data.beskrivelse).toBe('Varsel om fristforlengelse for pelingen');
-    expect(s.u().forstaatt, 'varselet med beskrivelsen er forstått').toBe(true);
-    expect(s.u().spor.frist.varsler['33.4'], 'varselet har virkning').toBeTruthy();
-    expect(s.u().registrerteBrev, 'og er ikke dokumentasjon').toEqual([]);
+    expect(s.u().forstaatt, 'dokumentet med beskrivelsen er forstått').toBe(true);
     expect(
       s.avvisning('TE', {
         type: 'registrert_brev',
@@ -1681,7 +1578,7 @@ describe('henvisningen til et tidligere brev (LV-U42, LV-U53, S3 i #1497)', () =
         beskrivelse: '  ',
         dokumentasjon: [randomUUID()],
       })?.melding
-    ).toBe('$.beskrivelse: brevet har ingen beskrivelse');
+    ).toBe('$.beskrivelse: dokumentet har ingen beskrivelse');
     const fraLoesningen = s.journal[1]!;
     const lestMed = (data: Data) =>
       lesJournal(

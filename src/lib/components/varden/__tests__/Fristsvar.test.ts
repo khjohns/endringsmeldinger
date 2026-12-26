@@ -650,7 +650,7 @@ describe('standpunktet om at begrunnelsen ikke er et svar etter punkt 33.6.2 (VS
     expect(ikkeSvar()).toBeInTheDocument();
     // Valget nevner totalentreprenørens begrunnelse og brevet, som brevteksten (VS-U95).
     expect(ikkeSvar()!.closest('label')?.textContent).toMatch(
-      /Totalentreprenørens begrunnelse i brev.3 er ikke et svar på forespørselen/
+      /Totalentreprenørens begrunnelse i brev.4 er ikke et svar på forespørselen/
     );
     expect(
       screen.getByRole('group', {
