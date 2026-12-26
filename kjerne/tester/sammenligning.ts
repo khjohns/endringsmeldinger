@@ -133,16 +133,17 @@ async function rapportprosjektet(): Promise<FastForloep> {
 }
 
 /**
- * Forløpene slik kjernen skriver dem nå. Et forløp der et steg ikke kan utføres, eller som kjernen
- * ikke forstår, er ikke med. `feil` har de andre feilene, som aldri kan føres.
+ * Forløpene slik kjernen skriver dem nå. Et steg kjernen avviser, hoppes over, så brevet mangler. Et
+ * forløp der et steg ikke kan prøves, eller som kjernen ikke forstår, er ikke med. `feil` har de andre feilene, som aldri kan føres.
  */
 export async function resultatet(
   bare?: ReadonlySet<string>
 ): Promise<{ resultat: Resultat; feil: string[] }> {
   const resultat: Resultat = {};
   const feil: string[] = [];
-  // Forventningene prøves i testene av forløpene. Her vises tallet som er ulikt.
-  const alle = kjoeringene(() => undefined);
+  // Forventningene prøves i testene av forløpene. Her utføres bare stegene, så en forventning som ikke
+  // holder, ikke stopper forløpet og skjuler en forskjell lenger ut.
+  const alle = kjoeringene(undefined, false);
   for (const [id, kjoeringen] of [...alle, [PROSJEKTET, rapportprosjektet] as const]) {
     if (bare && !bare.has(id)) continue;
     try {
