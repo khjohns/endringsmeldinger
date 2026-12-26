@@ -343,10 +343,3 @@ describe('opplysningen i journalen', () => {
     ]);
   });
 });
-
-/**
- * #2609: varselet etter punkt 33.4 i fristkravet og varselet for en kravpost i vederlagskravet
- * skrives som egne registreringer før kravet, og den som legger dem til, kan oppgi at de er samme
- * korrespondanse (OV-U131). Kjernen bruker henvisningen som for de andre registreringene (OV-U132).
- */
-describe('henvisningen i varselet i kravskjemaet (OV-U131, #2609)', () => {});

@@ -284,8 +284,6 @@ const BREV_3 = 'brev 3 av 4. oktober 2026';
 const TAPT_3413 =
   'at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet';
 
-describe('innsigelsen i svaret på varselet og et svar på en eldre kravversjon (VS-U77 punkt 34, OV-U103)', () => {});
-
 describe('brevet med svaret på varselet (VS-U77 punkt 30–34, VS-U79)', () => {
   it('etter punkt 34.3.3 gjelder justeringen bare dersom innsigelsen ikke fører frem (punkt 30, VS-U4, LV-U107)', () => {
     const { s, varsel } = medVarsel('34.3.3');

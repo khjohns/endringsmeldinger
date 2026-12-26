@@ -106,5 +106,3 @@ describe('forholdet: påberopelsen etter punkt 32.2 (VS-U96 punkt 9 og 12)', () 
     expect(staar()).toEqual([]);
   });
 });
-
-describe('vederlaget: innsigelsen i svaret på varselet etter punkt 34.1.2 som står alene (VS-U96 punkt 7 og 12)', () => {});

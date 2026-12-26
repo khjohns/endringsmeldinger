@@ -242,9 +242,3 @@ describe('formatet har ingen negative beløp ennå (KA-U22, KA-U9)', () => {
     ).not.toEqual([]);
   });
 });
-
-/**
- * Code-review av PR #394: det som viser til et registrert element, stopper ikke saken
- * (MM-U43 punkt 9). Kravversjonen og svaret er dokumentasjon (OV-U4).
- */
-describe('registrerte brev som viser til en registrert kravversjon', () => {});
