@@ -1834,7 +1834,7 @@ FEILINNFOERINGER = [
      "IF @handling = N'godkjent' AND NOT EXISTS (",
      "IF 1 = 0 AND NOT EXISTS (",
      "basen godtar ikke en godkjenning uten brevet"),
-    ("S818s", "godkjenneren leser vedlegget også når svaret er trukket (GFK-U48)", "database/migrasjoner/20261227100000_svaret_hoerer_til_byggherren.sql",
+    ("S818s", "et svar som er trukket, regnes fortsatt som åpent (GFK-U34 punkt 1)", "database/migrasjoner/20261227100000_svaret_hoerer_til_byggherren.sql",
      "   AND NOT EXISTS (SELECT 1 FROM koe.godkjenningshandling h WHERE h.pakke_id = s.pakke_id);",
      ";",
      "godkjenneren leser vedlegget i svaret, og ingen andre"),
