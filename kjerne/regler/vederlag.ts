@@ -17,7 +17,13 @@ import {
   justerteEnhetspriser,
   METODER,
 } from '../spor/vederlag/format.ts';
-import { etterBeregningsregel, type Oppgjoersform, type Vederlagsvarselhjemmel } from '../typer.ts';
+import {
+  etterBeregningsregel,
+  MENER_OM_VARSELET,
+  type MenerOmVarselet,
+  type Oppgjoersform,
+  type Vederlagsvarselhjemmel,
+} from '../typer.ts';
 import type { Regelsett } from './regelsett.ts';
 
 type Tall = number | string;
@@ -49,6 +55,8 @@ export interface Kravpostsvar extends Postbeloep {
   /** Standpunktet til varselet etter § 34.1.3, og beløpet etter begrensningen (VS-U5, OV-U22). */
   saerskilt_varslet_i_tide?: boolean | null;
   begrenset_beloep?: Tall | null;
+  saerskilt_mener_om_varselet?: unknown;
+  hvis_for_sent?: Tall | 'gjelder_ikke' | null;
 }
 
 /** Rigg og drift. `varslet_i_tide` avvises, se `kontroller` (OV-U89 punkt 9). */
@@ -126,11 +134,9 @@ const erKravpost = (p: Postsvar): p is Kravpostsvar => 'gjelder' in p;
 const begrensningPaaberopt = (p: Postsvar): boolean =>
   erKravpost(p) && p.saerskilt_varslet_i_tide === false;
 
-export function beregnPreklusjon(svar: Vederlagssvar, regler: Varslingsplikt): Preklusjon {
+export function beregnPreklusjon(svar: Vederlagssvar): Preklusjon {
   return {
-    hovedkrav:
-      regler.gjelderVarslingspliktenForVederlag(svar.hovedkategori) &&
-      svar.varslet_i_tide === false,
+    hovedkrav: svar.varslet_i_tide === false,
     saerskilt: svar.poster.filter(begrensningPaaberopt).map(postnoekkel),
   };
 }
@@ -273,17 +279,14 @@ export function lagIKravposten(k: Kravpostinnsigelser, foerste: number): LagIKra
   return { regelen, varselet, justeringen, beloepet: justeringen ?? lag - 1 };
 }
 
-/**
- * Lagene i sporet: § 34.1.2 først, så begrensningen etter § 34.1.3 (KA-U64) og standpunktene
- * for en kravpost etter en beregningsregel, som bare rammer posten de gjelder (arbeidsvalg 1).
- * Gir antallet lag og det første laget etter § 34.1.2. Et tilbud som ikke er akseptert, gir ikke
- * et eget lag (KA-U72).
- */
-function lagene(p: Preklusjon, svar: Vederlagssvar): { foerste: number; antall: number } {
-  const foerste = p.hovedkrav ? 2 : 1;
-  const regler = svar.poster.map((post) => {
+/** Beløpene i leddene for hver kravpost (VS-U165). */
+function postresultater(svar: Vederlagssvar, p: Preklusjon): Postresultat[] {
+  return svar.poster.map((post) => {
+    const hovedinnsigelse =
+      p.hovedkrav && !(erKravpost(post) && post.hvis_for_sent === 'gjelder_ikke');
+    const foerste = hovedinnsigelse ? 2 : 1;
     const r = regelen(post);
-    const lag = r
+    const regellag = r
       ? lagIKravposten(
           {
             godtarRegelen: !ikkeAkseptert(post),
@@ -293,24 +296,7 @@ function lagene(p: Preklusjon, svar: Vederlagssvar): { foerste: number; antall: 
           0
         )
       : null;
-    // OV-U106: de andre standpunktene til posten står i laget etter begrensningen.
-    return (lag?.beloepet ?? 0) + Number(begrensningPaaberopt(post));
-  });
-  return { foerste, antall: foerste + Math.max(0, ...regler) };
-}
-
-/**
- * Postene med det byggherren godkjenner i hvert lag. OV-U27: påberopelsen etter § 34.1.2 gjelder
- * hele kravet, også de særskilte, og står i det første laget. VS-U5, OV-U22: en påberopelse
- * etter § 34.1.3 avviser aldri hele kravet; kravposten den gjelder, står med beløpet etter
- * begrensningen i laget for begrensningen. KA-U72: uten aksept av tilbudet har kravposten
- * ikke et beløp i noe lag etter § 34.1.2.
- * Arbeidsvalg 1.1: en post som ingen innsigelse i laget rammer, har samme verdi som i laget før.
- * Rigg og drift har ingen særskilt varslingsplikt (OV-U25, OV-U35).
- */
-function postresultater(svar: Vederlagssvar, p: Preklusjon): Postresultat[] {
-  const { foerste, antall } = lagene(p, svar);
-  return svar.poster.map((post) => {
+    const antall = foerste + (regellag?.beloepet ?? 0) + Number(begrensningPaaberopt(post));
     const krevd = beloep(post.krevd)!;
     const godkjent =
       ikkeAkseptert(post) || regelen(post)
@@ -323,7 +309,22 @@ function postresultater(svar: Vederlagssvar, p: Preklusjon): Postresultat[] {
         : {};
     const lag: Postlag[] = Array.from({ length: antall }, (_, i) => ({
       lag: i + 1,
-      beloep: beloepILaget({ godkjent, ...begrenset }, foerste, i + 1),
+      beloep: beloepILaget(
+        {
+          godkjent,
+          ...begrenset,
+          ...(erKravpost(post) && p.hovedkrav
+            ? {
+                hvisForSent:
+                  post.hvis_for_sent === 'gjelder_ikke'
+                    ? ('gjelder_ikke' as const)
+                    : (beloep(post.hvis_for_sent) ?? NULL_OERE),
+              }
+            : {}),
+        },
+        foerste,
+        i + 1
+      ),
     }));
     return { post, krevd, lag };
   });
@@ -428,9 +429,14 @@ export function kontroller(svar: Vederlagssvar, regler: Varslingsplikt): void {
     const begrenset = p.begrenset_beloep;
     const varselet = `${navn}.saerskilt_varslet_i_tide`;
     if (ubesvart(p, 'saerskilt_varslet_i_tide')) feil[varselet] = 'mangler (punkt 34.1.3)';
-    if (!p.saerskilt && !mangler(p.saerskilt_varslet_i_tide))
-      feil[varselet] =
-        'gjelder bare en kravpost totalentreprenøren har krevd særskilt (punkt 34.1.3 annet ledd)';
+    if (!mangler(p.saerskilt_varslet_i_tide) && typeof p.saerskilt_varslet_i_tide !== 'boolean')
+      feil[varselet] = 'må være ja eller nei';
+    if (
+      p.saerskilt_mener_om_varselet !== undefined &&
+      (!begrensningPaaberopt(p) ||
+        !MENER_OM_VARSELET.includes(p.saerskilt_mener_om_varselet as MenerOmVarselet))
+    )
+      feil[`${navn}.saerskilt_mener_om_varselet`] = 'må angi hva innsigelsen mot varselet gjelder';
     if (!begrensningPaaberopt(p)) {
       if (begrenset !== null && begrenset !== undefined)
         feil[felt] = 'gjelder bare en påberopt begrensning (punkt 34.1.3)';
@@ -460,6 +466,8 @@ export function kontroller(svar: Vederlagssvar, regler: Varslingsplikt): void {
     const navn = postnoekkel(p);
     kontrollerBeloepet(navn, p);
     if (erKravpost(p)) {
+      if (p.aksepterer != null && typeof p.aksepterer !== 'boolean')
+        feil[`${navn}.aksepterer`] = 'må være ja eller nei';
       if (ubesvart(p, 'aksepterer')) feil[`${navn}.aksepterer`] = 'mangler (punkt 34.2.2)';
       kontrollerBegrensningen(navn, p);
     }
@@ -468,13 +476,33 @@ export function kontroller(svar: Vederlagssvar, regler: Varslingsplikt): void {
       feil[`${navn}.varslet_i_tide`] =
         'påberopelsen etter punkt 34.1.3 gjelder bare kravet om nedsatt produktivitet og forstyrrelser';
   }
+  const kravposter = svar.poster.filter(erKravpost);
+  if (svar.varslet_i_tide === false && kravposter.every((p) => p.hvis_for_sent === 'gjelder_ikke'))
+    feil.varslet_i_tide = 'innsigelsen må gjelde minst én kravpost';
+  for (const p of kravposter) {
+    const felt = `${p.gjelder}.hvis_for_sent`;
+    if (p.hvis_for_sent == null) continue;
+    if (svar.varslet_i_tide !== false) {
+      feil[felt] = 'gjelder bare en innsigelse etter punkt 34.1.2';
+      continue;
+    }
+    if (p.hvis_for_sent === 'gjelder_ikke') continue;
+    const b = lesOere(felt, p.hvis_for_sent);
+    const neste = begrensningPaaberopt(p)
+      ? beloep(p.begrenset_beloep)
+      : fastSum(p)
+        ? beregnGodkjentBeloep(p.vurdering, beloep(p.krevd)!, beloep(p.godkjent_beloep))
+        : null;
+    if (b !== null && (neste === null || b < NULL_OERE || b > neste))
+      feil[felt] = 'beløpet må være mellom 0 og beløpet i neste ledd';
+  }
   if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
 }
 
 /** Regn ut svaret av postene. Kaster `UgyldigVurdering` når svaret ikke er helt (B-13). */
 export function beregnVederlag(svar: Vederlagssvar, regler: Varslingsplikt): Vederlagsberegning {
   kontroller(svar, regler);
-  const p = beregnPreklusjon(svar, regler);
+  const p = beregnPreklusjon(svar);
   const alle = postresultater(svar, p);
   const krevd = sum(alle.map((r) => r.krevd));
   // OV-U31, OV-U73: det første og det siste laget; en post uten fast beløp regnes ikke med.
@@ -491,7 +519,7 @@ export function beregnVederlag(svar: Vederlagssvar, regler: Varslingsplikt): Ved
   // Med påberopelsen etter § 34.1.3 er 0 kr for posten i det første laget et avslag.
   const skalBliNull = (iFoersteLag: boolean) =>
     svar.poster.some((post) => post.blir_null && !(iFoersteLag && begrensningPaaberopt(post)));
-  const visSubsidiaert = lagene(p, svar).antall > 1;
+  const visSubsidiaert = alle.some((r) => r.lag.length > 1);
   const uten = sum(siste.map((b) => b ?? NULL_OERE));
   return {
     beregnings_resultat: resultatAvBeloep(
@@ -511,18 +539,22 @@ export function beregnVederlag(svar: Vederlagssvar, regler: Varslingsplikt): Ved
   };
 }
 
-/** § 34.1.2: innsigelsen mot varselet gjelder bare kategoriene der varslingsplikten gjelder. */
-export function kontrollerVarseletForVederlag(
-  v: { hovedkrav_varslet_i_tide?: unknown },
-  hovedkategori: string | null,
-  regler: Regelsett
-): void {
+/** VS-U167: innsigelsen etter § 34.1.2 kan fremmes i alle kategorier. */
+export function kontrollerVarseletForVederlag(v: {
+  hovedkrav_varslet_i_tide?: unknown;
+  mener_om_varselet?: unknown;
+}): void {
+  if (v.hovedkrav_varslet_i_tide != null && typeof v.hovedkrav_varslet_i_tide !== 'boolean')
+    throw new UgyldigVurdering({
+      hovedkrav_varslet_i_tide: 'må være ja eller nei',
+    });
   if (
-    v.hovedkrav_varslet_i_tide != null &&
-    !regler.gjelderVarslingspliktenForVederlag(hovedkategori)
+    v.mener_om_varselet !== undefined &&
+    (v.hovedkrav_varslet_i_tide !== false ||
+      !MENER_OM_VARSELET.includes(v.mener_om_varselet as MenerOmVarselet))
   )
     throw new UgyldigVurdering({
-      hovedkrav_varslet_i_tide: 'gjelder bare svikt og andre forhold (punkt 34.1.2)',
+      mener_om_varselet: 'må angi hva innsigelsen mot varselet gjelder',
     });
 }
 
@@ -733,23 +765,6 @@ export function kontrollerInnsigelsenSomStaar(
     throw new UgyldigVurdering({
       [`${navn}.${felt}`]:
         'mangler: byggherren har gjort gjeldende i et tidligere svar at varselet kom for sent, så svaret må gjenta innsigelsen eller gi den opp',
-    });
-}
-
-/**
- * VS-U137 punkt 10: et svar på kravet fra løsningen sier om innsigelsen mot varselet, som er gjort gjeldende
- * for en annen kravpost, også gjelder denne. `uavklart` er at byggherren må ta stilling. Feilen står på
- * `<navn>.varslet_i_tide`.
- */
-export function kontrollerInnsigelsenForAnnenKravpost(
-  navn: string,
-  p: { varslet_i_tide?: unknown },
-  uavklart: boolean
-): void {
-  if (uavklart && p.varslet_i_tide == null)
-    throw new UgyldigVurdering({
-      [`${navn}.varslet_i_tide`]:
-        'mangler: byggherren har gjort gjeldende for en annen kravpost at det samme varselet kom for sent, så svaret må si om innsigelsen også gjelder denne',
     });
 }
 

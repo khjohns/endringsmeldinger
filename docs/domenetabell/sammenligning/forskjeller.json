@@ -1056,5 +1056,37 @@
     "naa": "5948b18f86a195b3"
    }
   }
+ },
+ "F-MM-V-34-1-2-endring": {
+  "steder": {
+   "KOE-17 forholdet": {
+    "vedtak": [
+     "VS-U167",
+     "VS-U164"
+    ],
+    "naa": "e3b7aaadaf4d0974"
+   },
+   "KOE-17 vederlaget": {
+    "vedtak": [
+     "VS-U167",
+     "VS-U164"
+    ],
+    "naa": "334ad0734f76b3a1"
+   },
+   "KOE-17 saken": {
+    "vedtak": [
+     "VS-U167",
+     "VS-U164"
+    ],
+    "naa": "d4f14df08d83c5e8"
+   },
+   "KOE-17 brev 3": {
+    "vedtak": [
+     "VS-U167",
+     "VS-U164"
+    ],
+    "naa": "f9cb8158d852aef0"
+   }
+  }
  }
 }

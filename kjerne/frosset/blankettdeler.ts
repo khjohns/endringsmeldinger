@@ -248,7 +248,8 @@ export class Blankettbygger {
   ): Blankettledd[] | null {
     if (utelates(p, this.t)) return null;
     const foer = this.innsigelsen(p);
-    if (!p.iTide) return standpunktsledd(...ORD.forSent(om, foer, foelgen));
+    if (!p.iTide)
+      return standpunktsledd(...ORD.forSent(om, foer, foelgen, 'mener' in p ? p.mener : undefined));
     return standpunktsledd(...(foer ? ORD.girOpp(foer, om, post) : ORD.gjoerIkkeGjeldende(om)));
   }
 

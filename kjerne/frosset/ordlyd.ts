@@ -558,10 +558,18 @@ export const BLANKETTENS_ORDLYD = {
   forbehold: 'Forbehold',
   akseptfrist: 'Akseptfrist',
 
-  forSent: (om: Setning, foer: Blankettledd | null, foelgen?: string): Setning => [
+  forSent: (
+    om: Setning,
+    foer: Blankettledd | null,
+    foelgen?: string,
+    mener: MenerOmVarselet = 'for_sent'
+  ): Setning => [
     'Byggherren gjør gjeldende at ',
-    ...om,
-    ' kom for sent',
+    ...(mener === 'mangler'
+      ? ['varselet mangler']
+      : mener === 'for_sent_og_mangler'
+        ? ['varselet mangler, og at ', ...om, ' uansett kom for sent']
+        : [...om, ' kom for sent']),
     ...(foer === null ? [] : [', jf. innsigelsen i ', foer]),
     `${foelgen === undefined ? '' : `${foer === null ? '' : ','} og ${foelgen}`}.`,
   ],

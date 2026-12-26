@@ -211,6 +211,7 @@ export type Standpunkt =
       art: 'beloep';
       resultat: Vederlagsresultat;
       godkjent?: number;
+      hvisForSent?: number | 'gjelder_ikke';
       /** Byggherren mener at posten skal bli 0 kr, og avslår ikke kravet (EO-U73 ledd 2). */
       blirNull?: true;
       gjelder: string;

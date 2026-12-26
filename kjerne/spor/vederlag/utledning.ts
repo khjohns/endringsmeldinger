@@ -228,9 +228,9 @@ function kravpoststandpunktetStrider(
       : 'standpunktet til oppgjørsformen har ikke TEs oppgjørsform for posten som hjemmel';
   }
   if (p.art === 'rettidighet' && p.hjemmel === '34.1.3')
-    return poster.get(p.gjelder)?.saerskilt
+    return poster.has(p.gjelder)
       ? null
-      : 'rettidigheten etter § 34.1.3 gjelder ikke en kravpost som er krevd særskilt';
+      : 'rettidigheten etter § 34.1.3 gjelder ikke en kravpost i kravet';
   if (p.art === 'rettidighet' && erKravpostvarselhjemmel(p.hjemmel)) {
     const post = poster.get(p.gjelder);
     return post && varselhjemmel(post) === p.hjemmel

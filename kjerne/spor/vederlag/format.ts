@@ -34,7 +34,6 @@ import {
   type VarselOmVederlaget,
   type Vederlagsutregning,
 } from '../../typer.ts';
-import { kontrollerRadene } from '../poster/format.ts';
 
 /**
  * Standpunktene i svaret på vederlaget, etter `TILLATTE_STANDPUNKTER`: § 34.1.2, oppgjørsformen
@@ -214,6 +213,7 @@ export const STANDPUNKT_I_VEDERLAGET: Record<'beloep' | 'oppgjoersform' | 'juste
       ...artfelt('beloep'),
       beloep: { type: 'number', minimum: 0 },
       blir_null: { const: true },
+      hvis_for_sent: { anyOf: [{ type: 'number', minimum: 0 }, { const: 'gjelder_ikke' }] },
       gjelder: ID,
     },
     ['id', 'art', 'gjelder']
@@ -444,11 +444,16 @@ export function fasteBeloepISvaret(svar: Pick<Svar, 'standpunkter'>): FasteBeloe
  * leser det første laget (`prinsipaltIVederlaget`).
  */
 export function beloepILaget(
-  post: { godkjent: Oere | null; begrenset?: Oere | null },
+  post: { godkjent: Oere | null; begrenset?: Oere | null; hvisForSent?: Oere | 'gjelder_ikke' },
   foerste: number,
   lag: number
 ): Oere | null {
-  if (lag < foerste) return 0n;
+  if (lag < foerste)
+    return post.hvisForSent === 'gjelder_ikke'
+      ? post.begrenset !== undefined
+        ? post.begrenset
+        : post.godkjent
+      : (post.hvisForSent ?? 0n);
   return lag === foerste && post.begrenset !== undefined ? post.begrenset : post.godkjent;
 }
 
@@ -560,6 +565,9 @@ function standpunktIVederlaget(
         resultat: vederlag.subsidiaert_resultat ?? vederlag.resultat,
         ...('beloep' in e ? { godkjent: e.beloep as number } : {}),
         ...(e.blir_null ? { blirNull: true } : {}),
+        ...('hvis_for_sent' in e
+          ? { hvisForSent: e.hvis_for_sent as number | 'gjelder_ikke' }
+          : {}),
         gjelder: e.gjelder as string,
       };
     default:
@@ -717,8 +725,7 @@ function kontrollerSvaretPaaKravet(
 
 /**
  * OV-U31, KA-U57 (e): utregningen har én rad per beløp i standpunktene, i samme rekkefølge og med
- * samme post, og like mange lag i hver rad. Antallet lag er det høyeste laget i
- * beslutningsgrunnlaget (`kontrollerRadene`). Beløpet i det siste laget er det byggherren godkjenner
+ * samme post, og leddene for hver enkelt kravpost (VS-U165). Beløpet i det siste laget er det byggherren godkjenner
  * for posten. Et lag uten beløp står bare for en kravpost der tilbudet ikke er akseptert, og en
  * slik kravpost har 0 kr i laget for § 34.1.2 når påberopelsen har virkning, og ellers ikke
  * beløp (KA-U72, OV-U27). Det byggherren godkjenner prinsipalt og subsidiært, er summen av det
@@ -739,19 +746,49 @@ function kontrollerUtregningenPerPost(
       typeof virkninger.find((v) => v.standpunkt === hele.id)?.virkning === 'number'
   );
   const feil = (hva: string) => new Uforstaatt(`${sti}.utregning.poster: ${hva}`);
-  const antall = kontrollerRadene(rader, beloepene, virkninger, 'beløpet', feil, (r, b, i) => {
+  if (rader.length !== beloepene.length) throw feil('radene er ikke én per kravpost');
+  const antall = Math.max(...rader.map((r) => r.lag.length));
+  rader.forEach((r, i) => {
+    const b = beloepene[i]!;
+    if (r.gjelder !== b.gjelder || r.lag.length === 0 || r.lag.some((l, n) => l.lag !== n + 1))
+      throw feil(`rad ${i + 1} har feil kravpost eller ledd`);
     if (beloep(r.lag.at(-1)!.beloep) !== beloep(b.godkjent))
       throw feil(`rad ${i + 1} har ikke beløpet byggherren godkjenner i det siste laget`);
+    if (b.hvisForSent !== undefined && !prekludert)
+      throw feil(`rad ${i + 1} har et beløp etter punkt 34.1.2 uten innsigelse`);
+    const rammes = prekludert && b.hvisForSent !== 'gjelder_ikke';
+    if (rammes) {
+      const neste = beloep(r.lag[1]?.beloep);
+      const foerste = beloep(r.lag[0]?.beloep);
+      const forventet = b.hvisForSent === 'gjelder_ikke' ? neste : (beloep(b.hvisForSent) ?? 0n);
+      if (foerste !== forventet || (foerste !== null && neste !== null && foerste > neste))
+        throw feil(`rad ${i + 1} har feil beløp etter punkt 34.1.2`);
+    }
     if (!utenAksept.has(r.gjelder)) {
-      if (r.lag.some((l) => !('beloep' in l)))
-        throw feil(
-          `rad ${i + 1} mangler beløpet i et lag, men byggherren aksepterer tilbudet for posten (KA-U72)`
-        );
-    } else if (r.lag.some((l, n) => (n < prekludert ? beloep(l.beloep) !== 0n : 'beloep' in l)))
+      const begrenset = ut.find(
+        (s) =>
+          s.art === 'rettidighet' && s.hjemmel === '34.1.3' && s.gjelder === b.gjelder && !s.iTide
+      );
+      const foerste = rammes ? 2 : 1;
+      const forventet = {
+        godkjent: beloep(b.godkjent),
+        ...(begrenset?.art === 'rettidighet' ? { begrenset: beloep(begrenset.begrenset) } : {}),
+        ...(typeof b.hvisForSent === 'number' ? { hvisForSent: beloep(b.hvisForSent)! } : {}),
+      };
+      if (
+        r.lag.length !== foerste + Number(begrenset !== undefined) ||
+        r.lag.some(
+          (l) => !('beloep' in l) || beloep(l.beloep) !== beloepILaget(forventet, foerste, l.lag)
+        )
+      )
+        throw feil(`rad ${i + 1} har ikke leddene i standpunktene`);
+    } else if (r.lag.some((l, n) => (rammes && n === 0 ? beloep(l.beloep) !== 0n : 'beloep' in l)))
       throw feil(
         `rad ${i + 1} har ikke 0 kr i laget for § 34.1.2 og ellers ingen beløp, men byggherren aksepterer ikke tilbudet for posten (KA-U72, OV-U27)`
       );
   });
+  if (prekludert && beloepene.every((b) => b.hvisForSent === 'gjelder_ikke'))
+    throw feil('innsigelsen etter punkt 34.1.2 gjelder ingen kravpost');
   const summen = (n: number) =>
     rader.map((r) => r.lag.at(n)!).reduce((a, l) => a + (beloep(l.beloep) ?? 0n), 0n);
   if (summen(0) !== beloep(utregning.godkjent_beloep))

@@ -801,9 +801,9 @@ const derfor = (uansett: boolean) => BREVTEKSTENS_ORDLYD.derfor(uansett);
 function omVarselet(p: Rettidighet, varselet: string, { krav, b }: Svarsammenhengen): Setning {
   const { j, saken } = b.t;
   if (!krav) return [varselet];
-  const { krav: varsel, sendt } = saken.varseletISvaret[varselnoekkelen(p.gjelder, p.hjemmel)] ?? {
-    krav: p.gjelder,
-  };
+  const omtale = saken.varseletISvaret[varselnoekkelen(p.gjelder, p.hjemmel)];
+  if (!omtale && p.hjemmel === '34.1.3') return [varselet];
+  const { krav: varsel, sendt } = omtale ?? { krav: p.gjelder };
   if (sendt !== undefined)
     return BLANKETT.varseletI(varselet, b.brevet(varsel, undefined, { sendt }));
   const iKravet = j.dokumentMed(varsel)?.id === krav.dokument;
@@ -824,10 +824,13 @@ function hovedvarseletsDel(sammenhengen: Svarsammenhengen): Blankettdel | null {
     (x): x is Rettidighet => x.art === 'rettidighet' && x.hjemmel === '34.1.2'
   );
   if (!p) return null;
+  const medBeloep = s.standpunkter.some((x) => x.art === 'beloep' && x.hvisForSent !== undefined);
   const tekst = b.rettidigheten(
     p,
     omVarselet(p, 'varselet', sammenhengen),
-    BLANKETT.foelgen['34.1.2'](derfor(felles.length > 0))
+    medBeloep
+      ? 'at vederlagsjusteringen derfor begrenses'
+      : BLANKETT.foelgen['34.1.2'](derfor(felles.length > 0))
   );
   if (!tekst) return null;
   const del = { gjelder: s.id, punkt: '34.1.2' };
@@ -837,6 +840,19 @@ function hovedvarseletsDel(sammenhengen: Svarsammenhengen): Blankettdel | null {
       p.iTide || !sammenhengen.krav ? BLANKETT.varselnavn['34.1.2'] : BLANKETT.innsigelser,
     ruter: [
       felt(tekst, BLANKETT.varselet, `${bestemmelsen('34.1.2')}${BLANKETT.ledd['34.1.2']}`),
+      ...(medBeloep && sammenhengen.krav
+        ? kravposterI(sammenhengen.krav).map((post) => {
+            const bel = s.standpunkter.find((x) => x.art === 'beloep' && x.gjelder === post.id);
+            const verdi = bel?.art === 'beloep' ? bel.hvisForSent : undefined;
+            return felt(
+              ledd(
+                verdi === 'gjelder_ikke'
+                  ? `Innsigelsen gjelder ikke ${post.betegnelse}.`
+                  : `Byggherren godkjenner ${kroner(tilTall(beloep(verdi) ?? 0n))} for ${post.betegnelse} dersom innsigelsen fører fram.`
+              )
+            );
+          })
+        : []),
       ...b.begrunnelse(s.id, '34.1.2'),
     ],
     ...(p.iTide

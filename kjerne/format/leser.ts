@@ -205,9 +205,9 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
           throw new Uforstaatt(
             `${sti}: beløpet etter begrensningen står bare når varselet etter § 34.1.3 kom for sent`
           );
-        if ('mener' in e && !(e.hjemmel === '32.2' && e.i_tide === false))
+        if ('mener' in e && !((e.hjemmel === '32.2' || spor === 'vederlag') && e.i_tide === false))
           throw new Uforstaatt(
-            `${sti}: hva byggherren mener om varselet, står bare i en innsigelse etter § 32.2`
+            `${sti}: hva byggherren mener om varselet, står bare i en innsigelse etter § 32.2 eller i vederlaget`
           );
         return {
           id,
