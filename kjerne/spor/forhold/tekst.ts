@@ -331,7 +331,9 @@ function paaberopelsensDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
   const gjaldtNoeAnnet = tidligere.some((o) => o.felt !== oppgitt?.felt);
   const andre = (k.varsler ?? []).filter((v) => stedet(v) !== b.t.nytt.id);
   const omVarslene: Setning[] = [
-    ...(nyVersjon && k.varsler && erVarselet ? [[BLANKETT.erVarselet]] : []),
+    ...(k.varsler && erVarselet && !setningen.includes(BLANKETT.erVarselet)
+      ? [[BLANKETT.erVarselet]]
+      : []),
     ...([BLANKETT.byggerPaa, BLANKETT.viserTil] as const).flatMap((setningen, i) => {
       const stedene = andre.filter((v) => (v.henvisning.element === undefined) === (i === 0));
       return stedene.length ? [setningen(stedene.map((v) => varselstedet(v, b)))] : [];
@@ -441,11 +443,11 @@ function detByggherrenMener(s: Svar): MenerOmVarselet | null {
 
 /**
  * Varselet standpunktet i svaret `s` gjelder, med brevene påberopelsen bygger på, eller `null` når
- * forholdet ikke krevde noe varsel.
+ * påberopelsen ikke bygger på et varsel og forholdet ikke krevde noe.
  */
 function varselet(p: Rettidighet, s: Svar, b: Blankettbygger): Setning | null {
-  if (!s.beslutningsgrunnlag.varslingsplikt) return null;
   const varsler = varsleneDaSvaretBleSendt(s, b.t.j);
+  if (!varsler.length && !s.beslutningsgrunnlag.varslingsplikt) return null;
   return BLANKETT.omVarselet(
     varsler.length ? varsler.map((v) => varselstedet(v, b)) : [b.brevetMed(p.gjelder)]
   );
@@ -548,7 +550,7 @@ function innsigelsenFoerst(brevet: Brevhenvisning, s: Svar, b: Blankettbygger) {
   return {
     brevet,
     mente: da.mener ?? 'for_sent',
-    annetVarsel: varslene(foerst) === varslene(s) ? null : varselet(da, foerst, b),
+    annetVarsel: varslene(foerst) === varslene(s) ? null : { om: varselet(da, foerst, b) },
   };
 }
 

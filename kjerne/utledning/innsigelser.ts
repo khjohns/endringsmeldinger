@@ -176,7 +176,10 @@ function uttalelsen(
   if (standpunktet.iTide)
     return { ...her, foerst: sagtITide(foer, v)?.foerst ?? svaret, sier: 'i_tide' };
   const foerst = vurdert?.innsigelsen.foerst;
-  const bevares = foerst && !(vurdert.utfall === 'ta_stilling' && gittEtter(p, v, foerst));
+  // VS-U146 punkt 13: etter punkt 32.2 sier brevet når innsigelsen først ble gitt, også mot et annet varsel.
+  const nyInnsigelse =
+    v.hjemmel !== '32.2' && vurdert?.utfall === 'ta_stilling' && foerst && gittEtter(p, v, foerst);
+  const bevares = foerst && !nyInnsigelse;
   const mot = bevares ? vurdert.innsigelsen.mot : v.varsel;
   return { ...her, foerst: bevares ? foerst : svaret, mot, sier: 'for_sent' };
 }

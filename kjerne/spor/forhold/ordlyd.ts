@@ -174,19 +174,23 @@ export const FORHOLDET_I_BLANKETTEN = {
     ...brevene.flatMap((brevet, i): Setning => [skillet(i, brevene.length), brevet]),
   ],
   /**
-   * `foer` er brevet innsigelsen først ble gjort i, med det den da gikk ut på og varselet den da gjaldt når
-   * det er et annet (VS-U146 punkt 13).
+   * `foer` er brevet innsigelsen først ble gjort i, med det den da gikk ut på, og `annetVarsel` når den
+   * da ikke gjaldt det samme varselet (VS-U146 punkt 13). `om` er `null` uten et varsel å vise til.
    */
   innsigelsen: (
     mener: MenerOmVarselet,
     om: Setning | null,
-    foer: { brevet: Blankettledd; mente: MenerOmVarselet; annetVarsel: Setning | null } | null
+    foer: {
+      brevet: Blankettledd;
+      mente: MenerOmVarselet;
+      annetVarsel: { om: Setning | null } | null;
+    } | null
   ): Setning => [
     'Byggherren gjør gjeldende at ',
     ...feiletVedVarselet(mener, om),
     ...(foer === null ? [] : [', jf. innsigelsen i ', foer.brevet]),
     ...(foer?.annetVarsel
-      ? [' om at ', ...feiletVedVarselet(foer.mente, foer.annetVarsel)]
+      ? [' om at ', ...feiletVedVarselet(foer.mente, foer.annetVarsel.om)]
       : foer && foer.mente !== mener
         ? [` om at varselet ${FEILET_VED_VARSELET[foer.mente]}`]
         : []),
