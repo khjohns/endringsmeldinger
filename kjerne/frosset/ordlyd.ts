@@ -248,6 +248,9 @@ export const UTSAGNSTITTEL = {
   trekkAvForholdet: 'Trekk av krav om endringsordre',
   // U-5 og G-6 i BF-48 (VS-U86 punkt 14). Ordlyden er et designvalg.
   kunnskapsdato: 'Når utgiftene etter punkt 34.1.3 ble kjent',
+  // VS-U146 punkt 11. Ordlyden er et designvalg.
+  bytte_av_varsel: 'Bytte av varselet etter punkt 32.2',
+  retting_av_varseldato: 'Retting av datoen for varselet etter punkt 32.2',
   // U-3 i BF-47 (LV-U25). Ordlyden er et designvalg.
   foresporsel: 'Forespørsel om spesifisert krav',
   // Begrunnelsen etter punkt 33.6.2 annet ledd b (LV-U25, BF-20 steg 6). Ordlyden er et designvalg.

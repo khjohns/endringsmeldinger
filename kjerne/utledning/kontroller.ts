@@ -20,6 +20,7 @@ import {
   SPOR,
   type Standpunkt,
   type Svar,
+  type VarselIPaaberopelsen,
   type Varselhjemmel,
   VARSELSPOR,
   erKravspor,
@@ -84,6 +85,9 @@ export function kontrollerKravkjedene(
   }
 }
 
+/** Varslene påberopelsen svaret gjelder, bygget på da svaret ble sendt. Andre svar har ingen. */
+export type VarsleneVedSvaret = (s: Svar) => readonly VarselIPaaberopelsen[];
+
 /** Hvert svar viser bakover til kravet, svaret det reviderer og påberopelsesversjonen. */
 export function kontrollerSvarene(
   alleSvar: Map<string, Svar>,
@@ -94,6 +98,7 @@ export function kontrollerSvarene(
   bakover: Bakover,
   medBortfalt: Bakover,
   sendt: Sendedagen,
+  varsleneVed: VarsleneVedSvaret,
   ugyldig: Ugyldig
 ): void {
   for (const s of alleSvar.values()) {
@@ -123,7 +128,18 @@ export function kontrollerSvarene(
       const ekstraStandpunkt =
         p.art === 'rettidighet' && p.hjemmel === '34.1.2' && varselet?.hjemmel !== p.hjemmel;
       if (!varselet || ekstraStandpunkt)
-        kontrollerStandpunktet(s, p, spor, varsler, besvart, bakover, medBortfalt, sendt, ugyldig);
+        kontrollerStandpunktet(
+          s,
+          p,
+          spor,
+          varsler,
+          besvart,
+          bakover,
+          medBortfalt,
+          sendt,
+          varsleneVed,
+          ugyldig
+        );
     }
     if (varselet) continue;
     const krav = alleKrav.get(s.gjelder);
@@ -194,11 +210,13 @@ const varslingspliktenGjaldt = (s: Svar, p: Extract<Standpunkt, { art: 'rettidig
  * Påberopelsen svaret gjelder, sier at den bygger på varselet: et utsagn, eller påberopelsen i brevet
  * det viser til (VS-U146 punkt 9, #3524).
  */
-function viserPaaberopelsenTil(varsel: string, s: Svar, forhold: Sporutledning): boolean {
-  const { krav } = forhold;
+function viserPaaberopelsenTil(
+  varsel: string,
+  varslene: readonly VarselIPaaberopelsen[],
+  { krav }: Sporutledning
+): boolean {
   const brevet = krav.find((k) => k.id === varsel)?.dokument;
-  const varsler = s.spor === 'forhold' ? krav.find((k) => k.id === s.gjelder)?.varsler : undefined;
-  return !!varsler?.some(
+  return varslene.some(
     (v) =>
       v.id === varsel ||
       v.henvisning.element === varsel ||
@@ -216,6 +234,7 @@ function kontrollerStandpunktet(
   bakover: Bakover,
   medBortfalt: Bakover,
   sendt: Sendedagen,
+  varsleneVed: VarsleneVedSvaret,
   ugyldig: Ugyldig
 ): void {
   // HF-U1, VS-U4: spesifiseringen gjelder kravversjonen svaret gjelder.
@@ -271,7 +290,7 @@ function kontrollerStandpunktet(
       andreVarsler.length > 0 &&
       eldreSvar &&
       p.gjelder === varseletFoerSvaret(varslene, krav, foer, sendt);
-    const iPaaberopelsen = viserPaaberopelsenTil(p.gjelder, s, spor.forhold);
+    const iPaaberopelsen = viserPaaberopelsenTil(p.gjelder, varsleneVed(s), spor.forhold);
     if (p.gjelder !== tidligste && !egetGjelder && !historisk && !iPaaberopelsen)
       ugyldig(
         s.id,

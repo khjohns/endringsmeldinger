@@ -399,6 +399,8 @@ const PART_FOR_UTSAGN: Record<Utsagnsart, Part | null> = {
   foresporsel: 'BH',
   foresporselssvar: 'TE',
   korrigering: 'TE',
+  bytte_av_varsel: 'TE',
+  retting_av_varseldato: 'TE',
   kunnskapsdato: 'TE',
   // MM-U47 punkt 1, MM-U56: begge parter sender innlegg.
   innlegg: null,

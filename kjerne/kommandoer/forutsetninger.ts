@@ -39,7 +39,12 @@ import type {
   Spor,
   Varselhjemmel,
 } from '../typer.ts';
-import { FORUTSETNINGER_I_FORHOLDET, korrigering } from '../spor/forhold/kommando.ts';
+import {
+  byttet,
+  FORUTSETNINGER_I_FORHOLDET,
+  korrigering,
+  rettingen,
+} from '../spor/forhold/kommando.ts';
 
 export type Handlingsnoekkel =
   | { type: 'krav' | 'trekke' | 'godta' | 'svare' | 'revidere'; spor: Spor }
@@ -64,7 +69,13 @@ export type Handlingsnoekkel =
    */
   | { type: 'svare' | 'revidere'; gjelder: string }
   | {
-      type: 'korrigere' | 'oppgi_kunnskapsdato' | 'svare_paa_foresporsel';
+      type:
+        | 'korrigere'
+        /** VS-U146 punkt 11: `gjelder` er ID-en til varselet. */
+        | 'bytte_varsel'
+        | 'rette_varseldato'
+        | 'oppgi_kunnskapsdato'
+        | 'svare_paa_foresporsel';
       gjelder: string;
     };
 
@@ -96,6 +107,8 @@ const PART: Record<Handlingsnoekkel['type'], Part | null> = {
   svare: 'BH',
   revidere: 'BH',
   korrigere: 'TE',
+  bytte_varsel: 'TE',
+  rette_varseldato: 'TE',
   oppgi_kunnskapsdato: 'TE',
 };
 
@@ -139,6 +152,10 @@ function henvisning(h: Extract<Handlingsnoekkel, { gjelder: string }>, u: Utledn
     }
     case 'korrigere':
       return korrigering(h.gjelder, u);
+    case 'bytte_varsel':
+      return sperret(u) ?? paaberopelsenMangler(u, 'bytte varselet') ?? byttet(h.gjelder, u);
+    case 'rette_varseldato':
+      return rettingen(h.gjelder, u);
     case 'oppgi_kunnskapsdato':
       return kunnskapsdatoen(h.gjelder, u);
   }
@@ -181,7 +198,7 @@ function ingenKrav(u: Utledning, spor: Spor): Avvisning {
     );
   if (a?.art === 'godtatt_innsigelse')
     return avvis(
-      'INNSIGELSEN_GODTATT',
+      'INGEN_KRAV',
       `Totalentreprenøren har godtatt innsigelsen etter punkt 32.2, så ${kravet(spor)} er falt bort.`
     );
   if (a) return avvis('KRAV_TRUKKET', `Totalentreprenøren har trukket ${kravet(spor)}.`);
@@ -193,18 +210,6 @@ const paaberopelsenMangler = (u: Utledning, hva: string): Avvisning | null =>
   u.spor.forhold.gjeldendeKrav
     ? null
     : avvis('PAABEROPELSE_IKKE_SENDT', `Påberopelsen må være sendt før du kan ${hva}.`);
-
-/**
- * Et nytt krav når totalentreprenøren har godtatt innsigelsen etter punkt 32.2 og byggherren ikke har
- * svart på forholdet på nytt (VS-U146 punkt 12 og V1). Retten til å påberope endringen er da tapt.
- */
-const kravEtterGodtattInnsigelse = (u: Utledning): Avvisning | null =>
-  u.preklusjonGodtatt
-    ? avvis(
-        'INNSIGELSEN_GODTATT',
-        'Totalentreprenøren har godtatt innsigelsen etter punkt 32.2. Et nytt krav kan sendes når byggherren har svart på forholdet på nytt, eller totalentreprenøren har sendt en ny versjon av påberopelsen.'
-      )
-    : null;
 
 /** KA-U1, HF-U8: avvisningen sier ikke at det eldre svaret er avslått eller har falt bort. */
 export const ELDRE_SVAR =
@@ -283,9 +288,7 @@ export function forutsetninger(h: Handlingsnoekkel, part: Part, u: Utledning): A
   switch (h.type) {
     case 'krav':
       // MM-U34 punkt 9: også i et spor med registrert enighet, fram til endringsordren.
-      return erKravspor(h.spor)
-        ? (paaberopelsenMangler(u, 'sende krav') ?? kravEtterGodtattInnsigelse(u))
-        : null;
+      return erKravspor(h.spor) ? paaberopelsenMangler(u, 'sende krav') : null;
     case 'trekke':
       if (!s.gjeldendeKrav) return ingenKrav(u, h.spor);
       // KA-U22: et avtalt fradrag (KA-U9) avvises av formatet, og sperren bygges med det.

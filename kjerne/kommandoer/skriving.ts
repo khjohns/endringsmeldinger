@@ -24,7 +24,7 @@ import {
   type Varselposten,
   type Svarutkast,
 } from './kommando.ts';
-import { korrigertDato, SKRIVING_I_FORHOLDET } from '../spor/forhold/kommando.ts';
+import { korrigertDato, SKRIVING_I_FORHOLDET, varselendringen } from '../spor/forhold/kommando.ts';
 import { SKRIVING_I_FRISTEN } from '../spor/frist/kommando.ts';
 import { foresporselenKravetSvarerPaa } from '../spor/frist/utledning.ts';
 import type { Registrertfrist } from '../spor/frist/format.ts';
@@ -543,6 +543,12 @@ function dokument(
       // MM-U53: TEs forklaring følger som utdypningen.
       if (k.utdypning !== undefined) utdypninger.set(id, { utdypning: k.utdypning });
       return { utsagn: [{ id, art: 'korrigering', gjelder: k.gjelder, [felt]: dato }] };
+    }
+    case 'bytte_av_varsel':
+    case 'retting_av_varseldato': {
+      const id = nyId();
+      if (k.utdypning !== undefined) utdypninger.set(id, { utdypning: k.utdypning });
+      return { utsagn: [{ id, ...varselendringen(k, u, nyId) }] };
     }
     case 'kunnskapsdato': {
       // VS-U86 punkt 14 (VS-U82): et eget utsagn med henvisning til varselet.

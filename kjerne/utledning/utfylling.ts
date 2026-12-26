@@ -87,6 +87,7 @@ export function svarberegninger(alleSvar: Map<string, Svar>): Record<string, Sva
       svar: s,
       virkninger: s.beslutningsgrunnlag.virkninger,
       datoopplysning: null,
+      varselendringer: [],
       kunnskapsdato: null,
       forholdssvaret: null,
     };

@@ -44,7 +44,8 @@ export function avvikIHenvisningene(
     if (h.art !== 'dokument') continue;
     const avvik = avvikIKildene(h.dokument, (id) => foer.get(id));
     if (avvik) feil.push({ hendelse: h.id, grunn: avvik });
-    for (const v of h.dokument.krav.flatMap((k) => k.varsler ?? []))
+    const bytter = h.dokument.utsagn.flatMap((x) => (x.art === 'bytte_av_varsel' ? x.til : []));
+    for (const v of [...h.dokument.krav.flatMap((k) => k.varsler ?? []), ...bytter])
       if ('dokument' in v.henvisning && !varseletIDokumentet(v, foer.get(v.henvisning.dokument)))
         feil.push({
           hendelse: h.id,

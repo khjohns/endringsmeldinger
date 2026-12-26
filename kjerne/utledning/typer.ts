@@ -38,6 +38,8 @@ export interface VarseletVedSvaret extends Varselet {
 /** Hjemlene saken har høyst ett varsel etter (SK-12). */
 export type Enkeltvarselhjemmel = Exclude<Varselhjemmel, Kravpostvarselhjemmel>;
 
+export type Varselendring = 'varselet_byttet' | 'varseldatoen_rettet';
+
 export interface Svarberegning {
   svar: Svar;
   /** Virkningen standpunktene hadde slik brevet uttrykte dem (MM-U9). */
@@ -48,6 +50,11 @@ export interface Svarberegning {
    * `null` i de andre sporene og når TE ikke hadde oppgitt datoen.
    */
   datoopplysning: string | null;
+  /**
+   * VS-U146 punkt 11: det totalentreprenøren har endret i varslene påberopelsen bygger på, etter svaret på
+   * forholdet. Svaret gjelder fortsatt varslene slik de var da det ble sendt.
+   */
+  varselendringer: Varselendring[];
   /**
    * TEs opplysning om datoen TE ble klar over at utgiftene etter § 34.1.3 annet ledd ville påløpe,
    * som var TEs siste da svaret i vederlaget ble gitt (`Kunnskapsopplysning.id`, VS-U86 punkt

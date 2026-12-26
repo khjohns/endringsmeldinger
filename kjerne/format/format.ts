@@ -19,6 +19,7 @@ import { artfelt, DATO, ID, KALENDERDAG, liste, objekt, TEKST, type Skjema } fro
 import {
   FORHOLDSINNHOLD,
   STANDPUNKT_I_FORHOLDET,
+  VARSELENDRINGENE,
   VARSLER_I_PAABEROPELSEN,
   TILLATTE_STANDPUNKTER_I_FORHOLDET,
 } from '../spor/forhold/format.ts';
@@ -364,6 +365,7 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
       { required: ['klar_over_forholdet'], properties: { paalegg_mottatt: { enum: [] } } },
     ]
   ),
+  ...VARSELENDRINGENE,
   // VS-U86 punkt 14 (VS-U82): datoen står i samme felt som i varselet.
   kunnskapsdato: objekt(
     { ...artfelt('kunnskapsdato'), gjelder: ID, klar_over_utgiftene: KALENDERDAG },

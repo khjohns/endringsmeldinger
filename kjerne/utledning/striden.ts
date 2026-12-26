@@ -8,12 +8,17 @@ import type { Utledning } from './typer.ts';
 /** Utsagnene som kan endre utfallet (KA-U11). */
 const ENDRER_UTFALLET = new Set<string>(['aksept', 'trekk', 'varsel']);
 
+/** Utsagnene som viser til varslene en påberopelse bygger på, og prøves mot dem (`avvikIVarslene`). */
+const GJELDER_VARSLENE = new Set<string>(['bytte_av_varsel', 'retting_av_varseldato']);
+
 /**
  * Brevet kan stride mot journalen før det: det har et krav, et svar eller et utsagn som kan endre
- * utfallet. Andre brev utleder ikke saken på nytt (#400).
+ * utfallet, eller gjelder varslene. Andre brev utleder ikke saken på nytt (#400).
  */
 export const kanStride = (d: Dokument): boolean =>
-  d.krav.length > 0 || d.svar.length > 0 || d.utsagn.some((x) => ENDRER_UTFALLET.has(x.art));
+  d.krav.length > 0 ||
+  d.svar.length > 0 ||
+  d.utsagn.some((x) => ENDRER_UTFALLET.has(x.art) || GJELDER_VARSLENE.has(x.art));
 
 /**
  * MM-U43 punkt 6: grunnene til at brevet ikke kan forstås i samsvar med journalen før det: noe som
@@ -48,7 +53,8 @@ function svaretStrider(s: Svar, u: Utledning): string | null {
 }
 
 function utsagnetStrider(x: Utsagnet, u: Utledning): string | null {
-  if (!ENDRER_UTFALLET.has(x.art)) return null;
+  // VS-U146 punkt 7: en stengt sak tar ikke imot et bytte (EO-U49 punkt 12), men en rettet dato.
+  if (!ENDRER_UTFALLET.has(x.art) && x.art !== 'bytte_av_varsel') return null;
   const l = sperret(u);
   if (l) return `${x.art} etter at ${l}`;
   return x.art === 'aksept' ? akseptenStrider(u.svar[x.gjelder]?.svar, x.gjelder, u) : null;

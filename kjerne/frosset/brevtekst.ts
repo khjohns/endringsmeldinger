@@ -68,6 +68,7 @@ import {
   BREVTEKSTEN_I_FORHOLDET,
   endringsordrenISaken,
   navnetPaaForholdet,
+  varselendringstekst,
 } from '../spor/forhold/tekst.ts';
 import { BREVTEKSTEN_I_VEDERLAGET } from '../spor/vederlag/tekst.ts';
 import { BREVTEKSTEN_I_FRISTEN } from '../spor/frist/tekst.ts';
@@ -393,6 +394,9 @@ function utsagnstekst(u: Utsagn, t: Tekst): string {
           : []),
       ].join(' ');
     }
+    case 'bytte_av_varsel':
+    case 'retting_av_varseldato':
+      return varselendringstekst(u, t);
     case 'bestridelse_av_utsagn':
       throw new KanIkkeUttrykkes('bestridelsen står bare i brevet med påberopelsen (EO-U54)');
     case 'endringsordre':

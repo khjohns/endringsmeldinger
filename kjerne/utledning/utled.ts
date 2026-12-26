@@ -38,9 +38,11 @@ import {
   SPOR,
   type Svar,
   type Utsagn as Utsagnet,
+  type VarselIPaaberopelsen,
 } from '../typer.ts';
 import {
   avvikIVarslene,
+  varselendringene,
   forholdssvaretsVirkning,
   kontrollerKorrigeringene,
   opplysningerOmDatoen,
@@ -58,7 +60,7 @@ import {
   kontrollerTrekk,
   kontrollerVarslene,
 } from './kontroller.ts';
-import { stedet } from '../spor/forhold/format.ts';
+import { stedet, varsleneEtter } from '../spor/forhold/format.ts';
 import { avvikIHenvisningene, dokumenteneI } from './dokumentene.ts';
 import { kanStride, strid } from './striden.ts';
 import type {
@@ -232,6 +234,11 @@ function utledSporene(
   const registrer = (id: string, h: { id: string }, part: Part, art: Element['art']) =>
     (elementer[id] = { hendelse: h.id, part, art });
 
+  /** Et varsel i et dokument er kjent av påberopelsen eller byttet alene (OV-U150 punkt 1). */
+  const registrerVarselet = (v: VarselIPaaberopelsen) => {
+    if ('dokument' in v.henvisning) registrer(v.id, { id: v.henvisning.dokument }, 'TE', 'varsel');
+  };
+
   /** Legger utsagnet i lista for arten. */
   const sorter = (u: Utsagnet) => {
     switch (u.art) {
@@ -247,6 +254,12 @@ function utledSporene(
         return korrigeringer.push(u);
       case 'kunnskapsdato':
         return kunnskapsdatoer.push(u);
+      case 'bytte_av_varsel':
+        for (const v of u.til) registrerVarselet(v);
+        return;
+      // Leses av `varsleneEtter`, og prøves av `avvikIVarslene`.
+      case 'retting_av_varseldato':
+        return;
       case 'henvisning_til_svar':
         return henvisningerTilSvar.push(u);
       case 'bestridelse_av_utsagn':
@@ -275,9 +288,7 @@ function utledSporene(
       // Varselet påberopelsen selv er, har sin egen ID. Senere brev viser til den.
       for (const v of k.varsler ?? []) {
         if (stedet(v) === h.id) plasser(v.id, h);
-        // Et varsel i et dokument er kjent av påberopelsen alene (OV-U150 punkt 1).
-        if ('dokument' in v.henvisning)
-          registrer(v.id, { id: v.henvisning.dokument }, d.avsender, 'varsel');
+        registrerVarselet(v);
       }
       spor[k.spor].krav.push(k);
     }
@@ -360,6 +371,19 @@ function utledSporene(
   // VS-U17, VS-U19: hver forespørsel og det som svarte på den.
   const besvart = svarPaaForesporsler(dokumenter.values());
 
+  const brevene = [...dokumenter.values()];
+  const varsleneVedForholdssvaret = (s: Svar): readonly VarselIPaaberopelsen[] => {
+    const krav = s.spor === 'forhold' ? alleKrav.get(s.gjelder) : undefined;
+    if (!krav) return [];
+    return varsleneEtter(
+      krav,
+      brevene.slice(
+        0,
+        brevene.findIndex((d) => d.id === s.dokument)
+      )
+    );
+  };
+
   kontrollerKravkjedene(spor, faltFoer, ugyldig);
   for (const n of SPOR) kontrollerI(n).kravene(spor[n].krav, varsler, stod, ugyldig);
   kontrollerSvarene(
@@ -371,6 +395,7 @@ function utledSporene(
     stod,
     bakover,
     (v) => registrertDato(dokumenter.get(v.dokument)!),
+    varsleneVedForholdssvaret,
     ugyldig
   );
   kontrollerSvarkjedene(spor, (id) => falt.get(id)?.utsagn, ugyldig);
@@ -411,6 +436,11 @@ function utledSporene(
   const datoopplysninger = opplysningerOmDatoen(journal, spor.forhold.krav, korrigeringer);
   const svar = svarberegninger(alleSvar);
   settDatoopplysningene(svar, datoopplysninger, (id) => plass.get(id)!.versjon);
+  for (const s of spor.forhold.svar)
+    svar[s.id]!.varselendringer = varselendringene(
+      varsleneVedForholdssvaret(s),
+      varsleneEtter(alleKrav.get(s.gjelder)!, brevene)
+    );
   const kunnskapsopplysninger = opplysningerOmKunnskapsdatoen(
     journal,
     spor.vederlag,
@@ -449,9 +479,9 @@ function utledSporene(
       .map((p) => ({ post: null, hjemmel: p.hjemmel, varsel: p.gjelder }));
     return [...iKravpostene, ...varslene].map((v) => {
       const brevet = dokumenter.get(elementer[v.varsel]?.hendelse);
-      const iDokument = spor.forhold.krav
-        .flatMap((k) => k.varsler ?? [])
-        .find((x) => x.id === v.varsel && 'dokument' in x.henvisning);
+      const iDokument = varsleneVedForholdssvaret(s).find(
+        (x) => x.id === v.varsel && 'dokument' in x.henvisning
+      );
       const sendt = brevet ? registrertDato(brevet) : (iDokument?.henvisning.dato ?? null);
       return { ...v, sendt };
     });

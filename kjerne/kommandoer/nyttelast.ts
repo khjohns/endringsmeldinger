@@ -24,7 +24,9 @@ import { erKalenderdato } from '../format/skjema.ts';
 import { kunnskapsdatoIKommandoen, type Kommando, type Svarutkast } from './kommando.ts';
 import {
   korrigertDato,
+  kontrollerByttet,
   kontrollerKorrigering,
+  kontrollerRettingen,
   NYTTELAST_I_FORHOLDET,
 } from '../spor/forhold/kommando.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
@@ -592,6 +594,10 @@ export function nyttelastkontroll(
       return henvisningenIInnlegget(k.gjelder, u);
     case 'korrigering':
       return kontrollerKorrigering(k, u);
+    case 'bytte_av_varsel':
+      return kontrollerByttet(k, u);
+    case 'retting_av_varseldato':
+      return kontrollerRettingen(k, u);
   }
 }
 

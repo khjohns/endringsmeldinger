@@ -15,6 +15,7 @@ import {
 import type { Utledning } from '../utledning/typer.ts';
 import { ENIGHETSVEI_I_FRISTEN } from '../spor/frist/kommando.ts';
 import { ENIGHETSVEI_I_VEDERLAGET, varseletForKunnskapsdatoen } from '../spor/vederlag/kommando.ts';
+import { varsleneEtterDato, varsleneISaken } from '../spor/forhold/utledning.ts';
 import { FORBEHOLDET } from '../format/brevet.ts';
 import { dokumenterI } from '../format/leser.ts';
 import { kravsperren } from './nyttelast.ts';
@@ -83,6 +84,9 @@ export function kandidater(u: Utledning): Handlingsnoekkel[] {
   // Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59): korrigeringen viser til TEs
   // siste opplysning om datoen.
   for (const o of u.datoopplysninger) ut.push({ type: 'korrigere', gjelder: o.id });
+  for (const { id } of varsleneEtterDato(u, u.spor.forhold.gjeldendeKrav))
+    ut.push({ type: 'bytte_varsel', gjelder: id });
+  for (const id of varsleneISaken(u).keys()) ut.push({ type: 'rette_varseldato', gjelder: id });
   // VS-U86 punkt 14 (VS-U85): det egne utsagnet viser til det første varselet etter § 34.1.3.
   const varselet = varseletForKunnskapsdatoen(u);
   if (varselet !== undefined) ut.push({ type: 'oppgi_kunnskapsdato', gjelder: varselet });
@@ -112,6 +116,7 @@ export function elementenesSpor(u: Utledning): Map<string, Spor> {
   }
   // Korrigeringen gjelder datoen i et krav i forholdet (MM-U59, `spor/forhold/utledning.ts`).
   for (const o of u.datoopplysninger) sporet.set(o.id, 'forhold');
+  for (const id of varsleneISaken(u).keys()) sporet.set(id, 'forhold');
   return sporet;
 }
 

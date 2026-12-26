@@ -3,7 +3,7 @@
  * brev er her bare det det sier om forholdet, for utfallet av forholdet avhenger ikke av
  * vederlaget og fristen. Hvert steg sendes gjennom kommandoen.
  *
- * Er kjernen og modellen uenige, gjelder vedtaket. Det kjernen ennå ikke kan, sier `venter`.
+ * Er kjernen og modellen uenige, gjelder vedtaket.
  */
 
 import { randomUUID } from 'node:crypto';
@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { utledJournal } from '../sakstyper/register.ts';
+import { varsleneEtterDato } from '../spor/forhold/utledning.ts';
 import { avsluttetAvTe } from '../utledning/predikater.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
@@ -28,13 +29,18 @@ const MAPPE = join(
  * totalentreprenøren. Et dokument har datoen når brevet oppgir den: den samme dagen, eller en før.
  */
 type Sted = { brev: number | null } | { dokument: number; dato?: 'samme' | 'foer' };
+interface Varsel {
+  punkt: string;
+  sted: Sted;
+}
 type OmForholdet =
   | 'trekker'
   | 'godtarAvslaget'
   | { paaberoper: { grunn: string; dato: number; varsler: { sted: Sted }[] }; nr?: number }
   | { hvis: { svar: string }[]; ellers: 'godkjent' | 'avslaatt' | 'frafalt' }
   | { korrigererDatoen: number; annen?: boolean }
-  | { viserTil: unknown[] }
+  /** Byttet av varselet i et kort brev. `punkt` er bestemmelsen varselet er etter. */
+  | { viserTil: { foer: Varsel; naa: Varsel }[] }
   /** Et brev om vederlaget eller fristen, som en senere påberopelse viser til. */
   | { varselbrev: number };
 interface Linje {
@@ -79,12 +85,13 @@ interface Forloep {
 
 /** Stegene uten brevene om vederlaget og fristen som ingen påberopelse viser til. */
 const utenResten = (steg: OmForholdet[]): OmForholdet[] => {
+  const stedene = (om: OmForholdet): Sted[] => {
+    if (typeof om === 'string') return [];
+    if ('paaberoper' in om) return om.paaberoper.varsler.map((v) => v.sted);
+    return 'viserTil' in om ? om.viserTil.flatMap((v) => [v.foer.sted, v.naa.sted]) : [];
+  };
   const viserTil = new Set(
-    steg.flatMap((om) =>
-      typeof om !== 'string' && 'paaberoper' in om
-        ? om.paaberoper.varsler.flatMap(({ sted }) => ('brev' in sted ? (sted.brev ?? []) : []))
-        : []
-    )
+    steg.flatMap(stedene).flatMap((sted) => ('brev' in sted ? (sted.brev ?? []) : []))
   );
   return steg.filter(
     (om) => typeof om === 'string' || !('varselbrev' in om) || viserTil.has(om.varselbrev)
@@ -160,15 +167,22 @@ function datoenEtter(om: OmForholdet | null | undefined, foer: number | null): n
 function medEgetSted(om: OmForholdet, brev: Brev, { dato: foer, brevene }: Forloep): OmForholdet {
   if (typeof om === 'string') return om;
   if ('korrigererDatoen' in om) return { ...om, annen: om.korrigererDatoen !== foer };
-  if (!('paaberoper' in om)) return om;
-  const { grunn, varsler } = om.paaberoper;
-  const dato = foer === null || foer === om.paaberoper.dato ? 0 : 1;
   const eget = (s: Sted): Sted => {
     if ('brev' in s)
       return { brev: s.brev === brev.nr ? 0 : brevene.includes(s.brev!) ? s.brev : null };
     const oppgitt = brev.datoer.find((d) => d.nr === s.dokument);
     return oppgitt ? { ...s, dato: oppgitt.dato === brev.dato ? 'samme' : 'foer' } : s;
   };
+  if ('viserTil' in om)
+    return {
+      viserTil: om.viserTil.map(({ foer, naa }) => ({
+        foer: { punkt: foer.punkt, sted: eget(foer.sted) },
+        naa: { punkt: naa.punkt, sted: eget(naa.sted) },
+      })),
+    };
+  if (!('paaberoper' in om)) return om;
+  const { grunn, varsler } = om.paaberoper;
+  const dato = foer === null || foer === om.paaberoper.dato ? 0 : 1;
   return {
     paaberoper: { grunn, dato, varsler: varsler.map((v) => ({ sted: eget(v.sted) })) },
     nr: brev.nr,
@@ -182,20 +196,6 @@ const KATEGORI: Record<string, [string, string]> = {
   samordning: ['endring', 'samordning'],
   sviktEllerAnnet: ['svikt', 'medvirkning'],
 };
-
-/** Det kjernen ennå ikke kan, i rekkefølgen det bygges. */
-const IKKE_BYGGET = ['et annet varsel (B6 i #3552)'] as const;
-
-/** Hvorfor kjeden venter, eller `null`: det siste den trenger. */
-function venter({ steg }: Kjede): string | null {
-  const [byttet] = IKKE_BYGGET;
-  const trenger = new Set<string>();
-  for (const om of steg) {
-    if (typeof om === 'string') continue;
-    if ('viserTil' in om) trenger.add(byttet);
-  }
-  return IKKE_BYGGET.filter((x) => trenger.has(x)).at(-1) ?? null;
-}
 
 type Sak = ReturnType<typeof sak>;
 
@@ -238,6 +238,18 @@ function varselvalget(s: Sak, { brev, dokument }: Varslene, sted: Sted): Data | 
   return dato ? { ...varselet, dato } : { varsel: varselet.varsel };
 }
 
+/** ID-en til varselet på stedet i den gjeldende påberopelsen. */
+function iPaaberopelsen(s: Sak, { brev, dokument }: Varslene, sted: Sted): string {
+  const u = s.u();
+  const id = 'brev' in sted ? brev.get(sted.brev!) : dokument.get(sted.dokument)?.dokument;
+  const stedet = 'brev' in sted ? u.elementer[id!]?.hendelse : id;
+  const varslet = varsleneEtterDato(u, u.spor.forhold.gjeldendeKrav);
+  return (
+    varslet.find(({ henvisning: h }) => ('dokument' in h ? h.dokument : h.hendelse) === stedet)
+      ?.id ?? 'ingen'
+  );
+}
+
 function kommandoen(s: Sak, om: OmForholdet, varslene: Varslene): ['TE' | 'BH', Data] {
   const { forhold } = s.u().spor;
   if (typeof om !== 'string' && 'varselbrev' in om)
@@ -272,6 +284,19 @@ function kommandoen(s: Sak, om: OmForholdet, varslene: Varslene): ['TE' | 'BH', 
           underkategori,
           [felt]: om.paaberoper.dato === 0 ? (siste?.dato ?? '2026-10-01') : annenDag(siste?.dato),
         },
+      },
+    ];
+  }
+  if ('viserTil' in om) {
+    const [{ foer, naa }, ...flere] = om.viserTil as [(typeof om.viserTil)[number]];
+    if (flere.length) throw new Error(`Byttet gjelder flere varsler: ${JSON.stringify(om)}`);
+    const til = varselvalget(s, varslene, naa.sted);
+    return [
+      'TE',
+      {
+        type: 'bytte_av_varsel',
+        fra: foer.punkt === 'p32_2' ? iPaaberopelsen(s, varslene, foer.sted) : 'ingen',
+        til: [til === 'paaberopelsen' ? { varsel: 'ingen' } : til],
       },
     ];
   }
@@ -362,34 +387,15 @@ function avviket({ steg, utfall }: Kjede): unknown {
 }
 
 describe.each([
-  [
-    'funnene.jsonl',
-    {
-      klar: 27,
-    },
-  ],
-  [
-    'forloepene.jsonl.gz',
-    {
-      klar: 1004,
-      'et annet varsel (B6 i #3552)': 180,
-    },
-  ],
+  ['funnene.jsonl', 27],
+  ['forloepene.jsonl.gz', 1184],
 ])('forholdet i %s', (fil, antall) => {
   const kjeder = kjedene(fil);
-  const klare = kjeder.filter((k) => venter(k) === null);
 
-  it('har kjedene som prøves og venter', () => {
-    const grunnene = new Map<string, number>();
-    for (const k of kjeder) {
-      const grunn = venter(k) ?? 'klar';
-      grunnene.set(grunn, (grunnene.get(grunn) ?? 0) + 1);
-    }
-    expect(Object.fromEntries(grunnene)).toEqual(antall);
-  });
+  it('har kjedene som prøves', () => expect(kjeder.length).toBe(antall));
 
   it('gir utfallet i modellen i kjernen', () => {
-    const ulike = klare.flatMap((kjede) => {
+    const ulike = kjeder.flatMap((kjede) => {
       const avvik = avviket(kjede);
       return avvik === null ? [] : [{ ...kjede, avvik }];
     });

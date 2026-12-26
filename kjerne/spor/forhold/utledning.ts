@@ -19,6 +19,7 @@ import type {
   Ugyldig,
   Utledning,
   Utsagn,
+  Varselendring,
 } from '../../utledning/typer.ts';
 import type {
   Dokument,
@@ -29,7 +30,14 @@ import type {
   Svar,
   VarselIPaaberopelsen,
 } from '../../typer.ts';
-import { datoenIPaaberopelsen, innholdIForholdet, stedet } from './format.ts';
+import {
+  datoenIPaaberopelsen,
+  innholdIForholdet,
+  kjenteVarsler,
+  type KjentVarsel,
+  stedet,
+  varsleneEtter,
+} from './format.ts';
 import { endringsordrenI, forholdetErAvklart, preklusjonPaaberopt } from './frysing.ts';
 
 /** Kontrollene i forholdet, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`. */
@@ -53,7 +61,29 @@ export const KONTROLLER_I_FORHOLDET = {
  * #3524). `foer` er saken før brevet. Et varsel i et dokument prøves av `avvikIHenvisningene`.
  */
 export function avvikIVarslene(d: Dokument, foer: Utledning): string | null {
-  for (const { varsler = [] } of d.krav) {
+  const bytter = d.utsagn.filter((x) => x.art === 'bytte_av_varsel');
+  const kravene = new Map(
+    brevene(foer)
+      .flatMap((b) => b.krav)
+      .map((k) => [k.id, k])
+  );
+  const etterByttet: VarselIPaaberopelsen[][] = [];
+  for (const { poster, fra, til } of bytter)
+    for (const id of poster) {
+      const varslene = varsleneEtter(kravene.get(id) ?? {}, brevene(foer));
+      if (!varslene.some((v) => v.id === fra))
+        return `byttet gjelder varselet ${fra}, som påberopelsen ${id} ikke bygger på`;
+      if (til.some((v) => v.id === fra))
+        return `byttet av varselet ${fra} er til det samme varselet`;
+      etterByttet.push([...varslene.filter((v) => v.id !== fra), ...til]);
+    }
+  for (const x of d.utsagn) {
+    if (x.art !== 'retting_av_varseldato') continue;
+    const henvisning = varsleneISaken(foer).get(x.varsel)?.varsel.henvisning;
+    if (!henvisning || !('dokument' in henvisning) || henvisning.dato !== x.fra)
+      return `rettingen gjelder datoen ${x.fra} for varselet ${x.varsel}, som totalentreprenøren ikke har oppgitt for et dokument`;
+  }
+  for (const varsler of [...d.krav.map((k) => k.varsler ?? []), ...etterByttet]) {
     if (
       new Set(varsler.map((v) => v.id)).size < varsler.length ||
       new Set(varsler.map(stedet)).size < varsler.length
@@ -104,18 +134,39 @@ const varseletEtter322 = (d: Dokument, id: string): { id: string } | undefined =
   d.utsagn.find((u) => u.art === 'varsel' && u.hjemmel === '32.2' && u.id === id) ??
   d.krav.find((k) => k.varsler?.some((x) => x.id === id && stedet(x) === d.id));
 
+/** Brevene i saken, i rekkefølgen i journalen. */
+export const brevene = (u: Pick<Utledning, 'journal'>): Dokument[] => [...dokumenterI(u.journal)];
+
+/** Varslene påberopelsene i saken bygger på eller har bygget på, etter ID-en (`kjenteVarsler`). */
+export const varsleneISaken = (u: Pick<Utledning, 'journal'>): Map<string, KjentVarsel> =>
+  kjenteVarsler(brevene(u));
+
+/** Det som er endret i varslene påberopelsen bygger på, fra `foer` til `naa` (VS-U146 punkt 11). */
+export function varselendringene(
+  foer: readonly VarselIPaaberopelsen[],
+  naa: readonly VarselIPaaberopelsen[]
+): Varselendring[] {
+  const datoene = new Map(naa.map((v) => [v.id, v.henvisning.dato]));
+  const byttet = foer.length !== naa.length || foer.some((v) => !datoene.has(v.id));
+  const rettet = foer.some((v) => (datoene.get(v.id) ?? v.henvisning.dato) !== v.henvisning.dato);
+  return [
+    ...(byttet ? (['varselet_byttet'] as const) : []),
+    ...(rettet ? (['varseldatoen_rettet'] as const) : []),
+  ];
+}
+
 /**
  * Varslene påberopelsen `krav` bygger på, det som ble sendt først, først. Samme dag avgjør rekkefølgen i
- * journalen (OV-U104). Et dokument har ingen plass i den når utfallet utledes, så det står foran brevene.
+ * journalen (OV-U104). Et bytte og en rettet dato er med (VS-U146 punkt 11). Et dokument har ingen plass i den når utfallet utledes, så det står foran brevene.
  */
 export function varsleneEtterDato(
   u: Utledning,
-  krav: Pick<Krav, 'varsler'> | null | undefined
+  krav: Pick<Krav, 'id' | 'varsler'> | null | undefined
 ): VarselIPaaberopelsen[] {
   const rekken = u.journal.map((h) => h.id);
   const plassen = (v: VarselIPaaberopelsen) =>
     'dokument' in v.henvisning ? -1 : rekken.indexOf(v.henvisning.hendelse);
-  return [...(krav?.varsler ?? [])].sort(
+  return [...varsleneEtter(krav ?? {}, brevene(u))].sort(
     (a, b) => a.henvisning.dato.localeCompare(b.henvisning.dato) || plassen(a) - plassen(b)
   );
 }
@@ -127,7 +178,7 @@ export function varsleneEtterDato(
  */
 export function varseletForForholdssvaret(
   u: Utledning,
-  krav: Pick<Krav, 'varsler'> | null | undefined
+  krav: Pick<Krav, 'id' | 'varsler'> | null | undefined
 ): string | undefined {
   const varslene = varsleneEtterDato(u, krav)
     .map((v) => elementetMedVarselet(v, u)?.id ?? v.id)

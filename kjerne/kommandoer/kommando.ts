@@ -224,6 +224,19 @@ export type Kommando = (
       utdypning?: string;
     }
   /**
+   * VS-U146 punkt 11: den gjeldende påberopelsen skal bygge på varslene i `til` i stedet for `fra`, som er
+   * ID-en til et av varslene den bygger på.
+   */
+  | {
+      type: 'bytte_av_varsel';
+      fra: string;
+      til: Exclude<Varselvalg, 'paaberopelsen'>[];
+      /** Forklaringen, som i korrigeringen (MM-U53). Løsningen tolker den ikke. */
+      utdypning?: string;
+    }
+  /** VS-U146 punkt 11: den riktige datoen for et varsel i et dokument. */
+  | { type: 'retting_av_varseldato'; varsel: string; til: string; utdypning?: string }
+  /**
    * VS-U86 punkt 14 (VS-U82): TE supplerer eller endrer datoen TE ble klar over at økte utgifter
    * etter § 34.1.3 annet ledd ville påløpe, i et eget brev. `gjelder` er varselet etter § 34.1.3.
    */
@@ -323,6 +336,12 @@ const PUNKTUTKAST = objekt(
   ['avsender', 'art']
 );
 
+/** `Varselvalg` når varselet er sendt før. */
+const TIDLIGERE_VARSEL: Skjema[] = [
+  objekt({ varsel: ID }, ['varsel']),
+  objekt({ varsel: ID, dokument: ID, dato: KALENDERDAG }, ['varsel', 'dokument', 'dato']),
+];
+
 const SKJEMA: Record<Kommando['type'], Skjema> = {
   krav: objekt(
     {
@@ -337,11 +356,7 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
         'utsagn',
       ]),
       varsler: liste({
-        anyOf: [
-          { const: 'paaberopelsen' },
-          objekt({ varsel: ID }, ['varsel']),
-          objekt({ varsel: ID, dokument: ID, dato: KALENDERDAG }, ['varsel', 'dokument', 'dato']),
-        ],
+        anyOf: [{ const: 'paaberopelsen' }, ...TIDLIGERE_VARSEL],
       }),
       bekrefter_lavere_krav: { const: true },
       dokumentasjon: liste(ID),
@@ -433,6 +448,26 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
       { required: ['paalegg_mottatt'], properties: { klar_over_forholdet: { enum: [] } } },
       { required: ['klar_over_forholdet'], properties: { paalegg_mottatt: { enum: [] } } },
     ]
+  ),
+  bytte_av_varsel: objekt(
+    {
+      type: { const: 'bytte_av_varsel' },
+      fra: ID,
+      til: { ...liste({ anyOf: TIDLIGERE_VARSEL }), minItems: 1 },
+      utdypning: TEKST,
+      ...BREVFELT,
+    },
+    ['type', 'fra', 'til']
+  ),
+  retting_av_varseldato: objekt(
+    {
+      type: { const: 'retting_av_varseldato' },
+      varsel: ID,
+      til: KALENDERDAG,
+      utdypning: TEKST,
+      ...BREVFELT,
+    },
+    ['type', 'varsel', 'til']
   ),
   kunnskapsdato: objekt(
     {
@@ -559,11 +594,17 @@ const formenIKravet: Formkontroll = (kommando, type) => {
   const { varsler } = kommando as Pick<Extract<Kommando, { type: 'krav' }>, 'varsler'>;
   if (varsler && k.spor !== 'forhold')
     feil.push('$.varsler: bare påberopelsen av forholdet viser til varslene her');
-  for (const v of varsler ?? [])
-    if (typeof v === 'object' && 'dato' in v && !erKalenderdato(v.dato))
-      feil.push(`$.varsler: ${JSON.stringify(v.dato)} er ikke en dato på formen ÅÅÅÅ-MM-DD`);
-  return feil;
+  return [...feil, ...datofeilIVarslene('varsler', varsler ?? [])];
 };
+
+const datofeilIVarslene = (felt: string, varslene: readonly Varselvalg[]): string[] =>
+  varslene.flatMap((v) =>
+    typeof v === 'object' && 'dato' in v && !erKalenderdato(v.dato) ? ikkeEnDato(felt, v.dato) : []
+  );
+
+const ikkeEnDato = (felt: string, dato: string): string[] => [
+  `$.${felt}: ${JSON.stringify(dato)} er ikke en dato på formen ÅÅÅÅ-MM-DD`,
+];
 
 const formenIVarselet: Formkontroll = (kommando, type) =>
   type === 'send_varsel'
@@ -657,6 +698,14 @@ const datoenIKorrigeringen: Formkontroll = (kommando, type) => {
     : [`$.${felt}: ${JSON.stringify(dato)} er ikke en dato på formen ÅÅÅÅ-MM-DD`];
 };
 
+const datoeneIVarselendringen: Formkontroll = (kommando) => {
+  const k = kommando as unknown as Kommando;
+  if (k.type === 'bytte_av_varsel') return datofeilIVarslene('til', k.til);
+  return k.type === 'retting_av_varseldato' && !erKalenderdato(k.til)
+    ? ikkeEnDato('til', k.til)
+    : [];
+};
+
 const FORMKONTROLLENE: readonly Formkontroll[] = [
   formenIKravet,
   formenIVarselet,
@@ -666,4 +715,5 @@ const FORMKONTROLLENE: readonly Formkontroll[] = [
   dokumentet,
   formenIInnlegget,
   datoenIKorrigeringen,
+  datoeneIVarselendringen,
 ];

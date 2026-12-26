@@ -338,6 +338,19 @@ export type Utsagn =
    */
   | { id: string; art: 'korrigering'; gjelder: string; felt: OppgittDatofelt; dato: string }
   /**
+   * VS-U146 punkt 11: påberopelsen i `poster` bygger på varslene i `til` i stedet for `fra`. Påberopelsen
+   * og svaret på den står.
+   */
+  | {
+      id: string;
+      art: 'bytte_av_varsel';
+      poster: string[];
+      fra: string;
+      til: VarselIPaaberopelsen[];
+    }
+  /** VS-U146 punkt 11: datoen for et varsel i et dokument, i hele saken. Brevene som er sendt, står. */
+  | { id: string; art: 'retting_av_varseldato'; varsel: string; fra: string; til: string }
+  /**
    * VS-U86 punkt 14 (VS-U82): TE supplerer eller endrer datoen TE ble klar over at økte utgifter
    * etter § 34.1.3 annet ledd ville påløpe, i et eget utsagn. `gjelder` er varselet etter
    * § 34.1.3, varselet i et eget brev eller kravet som er det første varselet løsningen kjenner.

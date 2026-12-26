@@ -44,8 +44,10 @@ import {
   DATOEN_GJELDER,
   datoenIPaaberopelsen,
   innholdIForholdet,
+  kjenteVarsler,
   paaberoptForholdskode,
   stedet,
+  varsleneEtter,
 } from './format.ts';
 import { endringsordrenI, godkjennerEndringen, grunnerFraForholdet } from './frysing.ts';
 import { erKravspor, KRAVSPOR } from '../../typer.ts';
@@ -70,6 +72,7 @@ import {
   FORHOLDSSVARETS_ORDLYD as svarordlyd,
   FORHOLDSSTANDPUNKTETS_ORDLYD,
   SVARET_PAA_PAABEROPELSEN,
+  VARSELENDRINGENES_ORDLYD,
   FORHOLDET_I_BLANKETTEN as BLANKETT,
   type Tidligerehandling,
 } from './ordlyd.ts';
@@ -441,9 +444,47 @@ function detByggherrenMener(s: Svar): MenerOmVarselet | null {
  */
 function varselet(p: Rettidighet, s: Svar, b: Blankettbygger): Setning | null {
   if (!s.beslutningsgrunnlag.varslingsplikt) return null;
-  const { varsler = [] } = b.t.j.krav(s.gjelder);
+  const varsler = varsleneDaSvaretBleSendt(s, b.t.j);
   return BLANKETT.omVarselet(
     varsler.length ? varsler.map((v) => varselstedet(v, b)) : [b.brevetMed(p.gjelder)]
+  );
+}
+
+function varsleneDaSvaretBleSendt(s: Svar, j: Journalen): readonly VarselIPaaberopelsen[] {
+  const svaret = j.dokumenter.findIndex((d) => d.svar.some((x) => x.id === s.id));
+  return varsleneEtter(
+    j.krav(s.gjelder),
+    svaret < 0 ? j.dokumenter : j.dokumenter.slice(0, svaret)
+  );
+}
+
+/** Det korte brevet om varselet (VS-U146 punkt 11). `j` er brevene før det og brevet selv. */
+export function varselendringstekst(
+  u: Extract<Utsagn, { art: 'bytte_av_varsel' | 'retting_av_varseldato' }>,
+  { j, nytt }: { j: Journalen; nytt: Pick<Dokument, 'id'> }
+): string {
+  const kjente = kjenteVarsler(j.dokumenter.filter((d) => d.id !== nytt.id));
+  const kjent = (id: string) => {
+    const k = kjente.get(id);
+    if (!k) throw new KanIkkeUttrykkes(`${id} er ikke et varsel påberopelsen bygger på`);
+    return k;
+  };
+  const omtalt = (v: VarselIPaaberopelsen) => j.brevet(stedet(v), v.henvisning.dato);
+  if (u.art === 'bytte_av_varsel') {
+    const { dokument } = j.krav(u.poster[0]!);
+    const fra = kjent(u.fra).varsel;
+    return VARSELENDRINGENES_ORDLYD.bytte(
+      u.til.map(omtalt),
+      j.brevet(dokument),
+      stedet(fra) === dokument ? null : omtalt(fra)
+    );
+  }
+  const { varsel, oppgittI } = kjent(u.varsel);
+  return VARSELENDRINGENES_ORDLYD.retting(
+    omtalt(varsel),
+    norskDato(u.til),
+    j.brevet(oppgittI),
+    norskDato(u.fra)
   );
 }
 
