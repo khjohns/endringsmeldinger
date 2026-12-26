@@ -679,7 +679,7 @@ export const FORMATET: Lesbar[] = [
     'spor/forhold/format.ts',
     'relasjon',
     'svaretMedStandpunktet',
-    ['kommandoer/skriving.ts:avvikVedSendingen'],
+    ['kommandoer/skriving.ts:avvikVedSendingen.kjent'],
   ],
   [
     'Utledning',
