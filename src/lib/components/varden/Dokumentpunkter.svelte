@@ -22,7 +22,10 @@
   {#each punkter as p (p.id)}
     <li>
       <b>{DOKUMENTENE.punktet(p)}</b>
-      <span>{DOKUMENTENE.gjelder(p)}, {DOKUMENTENE.fra(p.avsender)}</span>
+      <span
+        ><span aria-hidden="true">·</span>
+        {DOKUMENTENE.gjelder(p)}, {DOKUMENTENE.fra(p.avsender)}</span
+      >
       {#if p.svarer_paa}
         {@const paa = p.svarer_paa}
         <span class="paa"
@@ -41,7 +44,6 @@
     color: var(--ink-2);
   }
   b {
-    display: block;
     font-weight: 600;
     color: var(--ink);
   }

@@ -11,12 +11,12 @@
   import {
     avsluttetAvTe,
     avsluttetAvTeFoer,
-    brevtraaden,
     slikDenVises,
   } from '#lib/kjernesak/kontekst.svelte.ts';
   import Brevtraad from './Brevtraad.svelte';
   import Knapp from './Knapp.svelte';
   import Sporside from './Sporside.svelte';
+  import { traaddelene } from './dokumentlista';
   import IkkeSendtSomBrev from './IkkeSendtSomBrev.svelte';
   import VarslerOgDatoer from './VarslerOgDatoer.svelte';
   import PaaberopelsenOgSvaret from './PaaberopelsenOgSvaret.svelte';
@@ -86,7 +86,7 @@
     spor="forhold"
     {levering}
     {vedleggslevering}
-    deler={brevtraaden(u)}
+    deler={traaddelene(u)}
     {innhold}
     paaberopelse={saken.spor.forhold.gjeldendeKrav?.dokument}
     {fulgtOpp}

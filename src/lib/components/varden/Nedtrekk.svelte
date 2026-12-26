@@ -31,7 +31,7 @@
 </script>
 
 <Felt {id} {etikett} {hjelp} {feil} {valgfri}>
-  <span class="velger" data-feltfeil={feil ? '' : undefined}>
+  <span class="velger feltramme" data-feltfeil={feil ? '' : undefined}>
     <select
       {id}
       bind:value={verdi}

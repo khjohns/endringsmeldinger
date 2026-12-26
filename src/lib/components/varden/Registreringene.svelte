@@ -64,7 +64,7 @@
   {#if punkter.length}
     <section>
       <h4>{REGISTRERT.sagt}</h4>
-      <Dokumentpunkter {punkter} alle={saksbrev} />
+      <div class="sagt"><Dokumentpunkter {punkter} alle={saksbrev} /></div>
     </section>
   {/if}
 
@@ -203,6 +203,11 @@
   }
   dl {
     margin-top: var(--spacing-2);
+  }
+  .sagt {
+    margin-top: var(--spacing-2);
+    padding-top: var(--spacing-2);
+    border-top: var(--rule);
   }
   .par {
     display: grid;

@@ -66,7 +66,7 @@ export const KORRESPONDANSEN = haerdet({
   dato: 'Datoen det ble sendt',
   datoHjelp: (hva: Korrespondansehva) =>
     hva === 'korrespondanse'
-      ? 'Datoen det ble sendt eller sagt.'
+      ? 'Er noe bare sagt, oppgir du datoen det ble sagt.'
       : 'Datoen avsenderen oppgir. Den settes én gang.',
   dokumentet: (hva: Korrespondansehva) => KORRESPONDANSEORD[hva].dokumentet,
   dokumentetHjelp: (hva: Korrespondansehva) =>
@@ -143,7 +143,7 @@ export const LEGG_TIL = haerdet({
   leggTilPunkt: 'Legg til et punkt',
   leggTilPunktHjelp: 'Sier dokumentet flere ting, legger du til ett punkt for hver av dem.',
   fjernPunkt: 'Fjern punktet',
-  fjernPunktNavn: (n: number) => `Fjern punkt ${n}`,
+  fjernPunktNavn: (n: number) => `Fjern punktet: punkt ${n}`,
   /** OV-U131: dokumentet motparten har lagt til, som dette kan være. */
   samme: (motparten: Part, hva: Korrespondansehva = 'korrespondanse') =>
     `Har ${PARTEN[motparten]} lagt til ${hva === 'korrespondanse' ? 'dette dokumentet' : KORRESPONDANSEORD[hva].bestemt}?`,

@@ -4,7 +4,8 @@
  */
 import { VARSELSPOR, type Dokumentpunkt, type Spor } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import type { Betegnelse } from '#kjerne/utledning/visning.ts';
+import type { Betegnelse, BrevetISporet } from '#kjerne/utledning/visning.ts';
+import { brevtraaden } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Brevet, Registreringen } from './lesing';
 
 /** Sporet punktet gjelder. Det som gjelder hele saken, står på siden for forholdet, som i brevtråden. */
@@ -93,3 +94,16 @@ export const dokumentetSier = (
     : betegnelse === 'venter_paa_svar' && besvartIDokument(u, spor)
       ? 'besvart'
       : null;
+
+/** Brevenes del i sporene. Et krav et dokument har svar på, står ikke som at det venter på svar. */
+export const traaddelene = (u: Utledning): Map<string, BrevetISporet[]> =>
+  new Map(
+    [...brevtraaden(u)].map(([id, deler]) => [
+      id,
+      deler.map((d) =>
+        'venterPaaSvar' in d && d.venterPaaSvar && besvartIDokument(u, d.spor)
+          ? { ...d, venterPaaSvar: false }
+          : d
+      ),
+    ])
+  );

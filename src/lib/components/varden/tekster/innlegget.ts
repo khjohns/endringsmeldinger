@@ -25,8 +25,11 @@ export const INNLEGGET = haerdet({
   viserTil: 'Brevet innlegget viser til',
   /** Det nye innlegget viser først til motpartens siste brev (U-2), som står i feltet. */
   viserTilHjelp: 'Du kan velge et annet brev i saken.',
+  // Omtalen av et dokument har parten og datoen selv (LV-U45).
   brevvalg: (b: Brevet) =>
-    `${brevrefStor(b)} · ${TRAADEN.hva(b)} · ${stor(partene(avsendereI(b)))} · ${dato(b.sendt ?? b.registrert)}`,
+    b.nummer === null && b.omtale
+      ? `${brevrefStor(b)} · ${TRAADEN.hva(b)}`
+      : `${brevrefStor(b)} · ${TRAADEN.hva(b)} · ${stor(partene(avsendereI(b)))} · ${dato(b.sendt ?? b.registrert)}`,
   tittelfelt: 'Tittel',
   tekstfelt: 'Tekst',
   vedlegg: 'Vedlegg',

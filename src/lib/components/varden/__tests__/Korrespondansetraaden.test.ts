@@ -70,8 +70,8 @@ describe('dokumentet i tråden', () => {
     const ark = await aapne(TITTEL);
     expect(ark.getAllByRole('list')[0]!.children).toHaveLength(2);
     expect([...ark.getAllByRole('list')[0]!.children].map(tekst)).toEqual([
-      'Krav vederlagsjustering, fra totalentreprenøren',
-      'Svar vederlagsjustering, fra byggherren svarer på brev 2',
+      'Krav · vederlagsjustering, fra totalentreprenøren',
+      'Svar · vederlagsjustering, fra byggherren svarer på brev 2',
     ]);
   });
 
@@ -134,7 +134,7 @@ describe('dokumentet i tråden', () => {
         'Sendt 4. oktober 2026 ifølge totalentreprenøren, 5. oktober 2026 ifølge byggherren',
       ]);
       // Partene har oppgitt det samme, så kravet står én gang i lista.
-      expect(punktene()).toEqual(['Krav vederlagsjustering, fra totalentreprenøren']);
+      expect(punktene()).toEqual(['Krav · vederlagsjustering, fra totalentreprenøren']);
     });
 
     it('høyre kolonne har vedleggene per registrering og hvem som oppga at det er samme korrespondanse (OV-U134)', async () => {
@@ -182,12 +182,12 @@ describe('lista over det som ikke er sendt som brev (OV-U150 punkt 4)', () => {
     [
       'forhold',
       [
-        'Varsel om fristforlengelse punkt 33.4, fra totalentreprenøren',
-        'Svar vederlagsjustering, fra byggherren',
+        'Varsel om fristforlengelse · punkt 33.4, fra totalentreprenøren',
+        'Svar · vederlagsjustering, fra byggherren',
       ],
     ],
-    ['vederlag', ['Svar vederlagsjustering, fra byggherren']],
-    ['frist', ['Varsel om fristforlengelse punkt 33.4, fra totalentreprenøren']],
+    ['vederlag', ['Svar · vederlagsjustering, fra byggherren']],
+    ['frist', ['Varsel om fristforlengelse · punkt 33.4, fra totalentreprenøren']],
   ])('er den samme for begge parter på siden for %s', async (spor, ventet) => {
     for (const part of ['TE', 'BH'] as const) {
       await vis(journal, part, spor);
@@ -230,7 +230,7 @@ describe('lista over det som ikke er sendt som brev (OV-U150 punkt 4)', () => {
       varsler: [{ varsel: varselet, dokument: dokumentet.event_id, dato: '2026-10-05' }],
     });
     await vis(etter, 'BH', 'forhold');
-    expect(punktene()).toEqual(['Varsel om fristforlengelse punkt 33.4, fra totalentreprenøren']);
+    expect(punktene()).toEqual(['Varsel om fristforlengelse · punkt 33.4, fra totalentreprenøren']);
   });
 
   it('kontrollsak: uten dokumenter står ikke lista', async () => {
@@ -264,10 +264,12 @@ describe('«ikke varslet» og «ikke besvart» (OV-U150 punkt 4)', () => {
   it('et svar fra byggherren i et dokument står i stedet for at byggherren ikke har svart; kontrollsak: noe annet fra byggherren gjør det ikke', async () => {
     await vis(medEposten(medVederlag, 'TE', [{ ...SVARET, art: 'annet' }]), 'TE');
     expect(siden()).toContain(VEDERLAGET.ikkeSvart);
+    expect(siden()).toContain('venter på svar');
     cleanup();
     await vis(medEposten(medVederlag, 'TE', [SVARET]), 'TE');
     expect(siden()).not.toContain(VEDERLAGET.ikkeSvart);
     expect(siden()).toContain(DOKUMENTENE.sier.besvart.linje);
+    expect(siden()).not.toContain('venter på svar');
     expect(navigasjonen()).toContain(DOKUMENTENE.sier.besvart.betegnelse);
   });
 

@@ -8,12 +8,13 @@
   angitt (U-9).
 -->
 <script lang="ts">
-  import { akseptfristen, brevtraaden, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { akseptfristen, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
   import Brevtraad from './Brevtraad.svelte';
   import Datolinjer from './Datolinjer.svelte';
   import Kravkort from './Kravkort.svelte';
   import Sporside from './Sporside.svelte';
   import Trekkmerknad from './Trekkmerknad.svelte';
+  import { traaddelene } from './dokumentlista';
   import IkkeSendtSomBrev from './IkkeSendtSomBrev.svelte';
   import VarslerOgDatoer from './VarslerOgDatoer.svelte';
   import KravetOgSvaretIFristen from './KravetOgSvaretIFristen.svelte';
@@ -109,7 +110,7 @@
     {levering}
     brevMedAkseptfrist={akseptfrist?.brev}
     {vedleggslevering}
-    deler={brevtraaden(u)}
+    deler={traaddelene(u)}
     fulgtOpp={oppfoelgingene(u, alle)}
     {forslag}
     {nederst}

@@ -309,7 +309,7 @@
     gap: var(--spacing-4);
   }
   /* Flere punkter skilles med en linje, som postene i kravskjemaene. */
-  .punkt.flere {
+  .punkt.flere:not(:first-child) {
     padding-top: var(--spacing-4);
     border-top: var(--rule);
   }
