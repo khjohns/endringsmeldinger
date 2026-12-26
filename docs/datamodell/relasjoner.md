@@ -72,7 +72,6 @@ erDiagram
         nvarchar_100 prosjekt_id FK
         tinyint steg FK
         uniqueidentifier aktor_id FK
-        nvarchar_32 aktor_team_id FK
         nvarchar_36 event_id FK
     }
     koe_godkjenningspakke {
@@ -81,12 +80,11 @@ erDiagram
         nvarchar_36 sak_id FK
         uniqueidentifier forrige_pakke_id FK
         uniqueidentifier aktor_id FK
-        nvarchar_32 aktor_team_id UK "uten fremmednøkkel"
+        nvarchar_32 aktor_team_id "uten fremmednøkkel"
     }
     koe_godkjenningssteg {
         uniqueidentifier pakke_id PK, FK, UK
         nvarchar_100 prosjekt_id FK
-        nvarchar_32 aktor_team_id FK
         tinyint steg PK
         uniqueidentifier godkjenner_id FK, UK
     }
@@ -400,9 +398,9 @@ erDiagram
     koe_godkjenningspakke |o--o{ koe_godkjenningspakke : "forrige_pakke_id"
     koe_app_users ||--o{ koe_godkjenningspakke : "aktor_id"
     koe_catenda_contract_teams |o..o{ koe_godkjenningspakke : "aktor_team_id"
-    koe_godkjenningspakke ||--o{ koe_godkjenningssteg : "(pakke_id, prosjekt_id, aktor_team_id)"
+    koe_godkjenningspakke ||--o{ koe_godkjenningssteg : "(pakke_id, prosjekt_id)"
     koe_app_users ||--o{ koe_godkjenningssteg : "godkjenner_id"
-    koe_godkjenningspakke ||--o{ koe_godkjenningshandling : "(pakke_id, prosjekt_id, aktor_team_id)"
+    koe_godkjenningspakke ||--o{ koe_godkjenningshandling : "(pakke_id, prosjekt_id)"
     koe_godkjenningssteg |o--o{ koe_godkjenningshandling : "(pakke_id, steg)"
     koe_app_users ||--o{ koe_godkjenningshandling : "aktor_id"
     koe_hendelse |o--o| koe_godkjenningshandling : "event_id"
@@ -510,10 +508,10 @@ erDiagram
 | `koe.godkjenningspakke.(sak_id, prosjekt_id)` | `koe.sak_metadata.(sak_id, prosjekt_id)` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Saken svaret i pakken gjelder, i samme prosjekt. | — | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. |
 | `koe.godkjenningspakke.forrige_pakke_id` | `koe.godkjenningspakke.pakke_id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Pakken som ble returnert eller trukket, og som denne erstatter. | — | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. |
 | `koe.godkjenningspakke.aktor_id` | `koe.app_users.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Saksbehandleren som utarbeidet svaret. | — | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. |
-| `koe.godkjenningspakke.aktor_team_id` | `koe.catenda_contract_teams.team_id` | uten fremmednøkkel | mange til én | Teamet som ser pakken. Basen avviser en pakke uten team (CLAUDE.md). | — | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. |
-| `koe.godkjenningssteg.(pakke_id, prosjekt_id, aktor_team_id)` | `koe.godkjenningspakke.(pakke_id, prosjekt_id, aktor_team_id)` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Pakken steget hører til, med samme prosjekt og team, så radsikkerheten leser dem i steget. | — | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. |
+| `koe.godkjenningspakke.aktor_team_id` | `koe.catenda_contract_teams.team_id` | uten fremmednøkkel | mange til én | Teamet til saksbehandleren, som eier vedleggene i svaret til det er sendt. Tomt for en som er med i flere av byggherrens team (GFK-U48). | — | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. |
+| `koe.godkjenningssteg.(pakke_id, prosjekt_id)` | `koe.godkjenningspakke.(pakke_id, prosjekt_id)` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Pakken steget hører til, med samme prosjekt, så radsikkerheten leser det i steget. | — | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. |
 | `koe.godkjenningssteg.godkjenner_id` | `koe.app_users.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Godkjenneren i steget. | — | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. |
-| `koe.godkjenningshandling.(pakke_id, prosjekt_id, aktor_team_id)` | `koe.godkjenningspakke.(pakke_id, prosjekt_id, aktor_team_id)` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Pakken handlingen gjelder, med samme prosjekt og team. | — | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. |
+| `koe.godkjenningshandling.(pakke_id, prosjekt_id)` | `koe.godkjenningspakke.(pakke_id, prosjekt_id)` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Pakken handlingen gjelder, med samme prosjekt. | — | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. |
 | `koe.godkjenningshandling.(pakke_id, steg)` | `koe.godkjenningssteg.(pakke_id, steg)` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Steget som er godkjent eller returnert. En trekking har ikke steg. | — | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. |
 | `koe.godkjenningshandling.aktor_id` | `koe.app_users.id` | fremmednøkkel, ON DELETE NO ACTION | mange til én | Den som godkjente, returnerte eller trakk pakken. | — | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. |
 | `koe.godkjenningshandling.event_id` | `koe.hendelse.event_id` | fremmednøkkel, ON DELETE NO ACTION | én til én | Brevet godkjenningen sendte i samme transaksjon (GFK-U7). En retur og en trekking har ingen. | — | L 26.12: migrasjonen. K 26.12: `server/tester/godkjenning.test.ts`. |

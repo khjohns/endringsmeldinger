@@ -19,13 +19,16 @@ import type { Journalrad, Vedlegg } from '../kjerne/typer.ts';
 import { lesJournal } from './lager.ts';
 import { sidenTilMedlemmet, sesjonskontekst, utilgjengelig } from './autorisasjon.ts';
 import { Tilbakerulling, transaksjon, UsikkertUtfall, UUID, type Foresp } from './datalag.ts';
-import { fullmaktsverdi, lesFristgrunnlaget, type Fullmaktsverdi } from './fullmakt.ts';
+import {
+  fullmaktsverdi,
+  lesFristgrunnlaget,
+  lesFristgrunnlagene,
+  type Fullmaktsverdi,
+} from './fullmakt.ts';
 import {
   GodkjennereUkjent,
-  godkjennerIPakken,
   IkkeLengerGodkjenner,
   lagPakke,
-  lesEgenHandling,
   lesKoen,
   lesMuligeGodkjennere,
   lesNavnene,
@@ -174,6 +177,26 @@ async function verdien(
   return fullmaktsverdi(svar, utledJournal(journal, kjerne), frister, kjerne.regler);
 }
 
+/**
+ * De åpne pakkene med verdien slik den er nå (GFK-U43). Sakene i prosjektet leses én gang. Er saken
+ * endret siden svaret ble lagt fram, sendes det ikke, og verdien er den fra da.
+ */
+async function medVerdienNaa<T extends LagretPakke>(
+  foresp: Foresp,
+  pakker: T[],
+  { kjerne }: Avh
+): Promise<T[]> {
+  if (pakker.every((p) => p.handling)) return pakker;
+  const { sakene, fristgrunnlagetFor } = await lesFristgrunnlagene(foresp, kjerne);
+  return pakker.map((p) => {
+    const sak = sakene.get(p.sakId);
+    if (p.handling || !sak?.u.forstaatt || sak.journal.at(-1)?.versjon !== p.saksversjon) return p;
+    const svar = [p.brev.kommando.svar].flat() as Svarutkast[];
+    const { frister } = fristgrunnlagetFor(p.sakId);
+    return { ...p, verdi: fullmaktsverdi(svar, sak.u, frister, kjerne.regler) };
+  });
+}
+
 const vedleggIRaden = (rad: Journalrad) =>
   ((rad.data.dokumentasjon ?? []) as Vedlegg[]).map((v) => v.vedlegg_id);
 
@@ -228,13 +251,6 @@ async function visGrunnlaget(f: Forespoersel, avh: Avh, kontekst: BhKontekst): P
 const vedleggIKommandoen = ({ dokumentasjon }: Record<string, unknown>): string[] =>
   Array.isArray(dokumentasjon) ? dokumentasjon.filter((v) => typeof v === 'string') : [];
 
-const MANGLER_TEAM = () =>
-  feilsvar(
-    403,
-    'MANGLER_TEAM',
-    'Du må være med i nøyaktig ett av byggherrens team i prosjektet for å legge fram et svar.'
-  );
-
 async function leggFram(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promise<Svar> {
   const { sakId, kropp } = f;
   const { expected_version: forventet, kommando, godkjenner_id: godkjennerId } = kropp;
@@ -252,7 +268,6 @@ async function leggFram(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
   if (Array.isArray(kommentar)) return kommentar;
   const stilling = lesStilling(kropp.stilling);
   if (Array.isArray(stilling)) return stilling;
-  if (!kontekst.team) return MANGLER_TEAM();
   const brev = delKommandoen(kommando);
   const innholdet = (p: Pick<LagretPakke, 'brev' | 'godkjennerId' | 'kommentar' | 'stilling'>) =>
     kommandosum({ b: p.brev, g: p.godkjennerId, k: p.kommentar, s: p.stilling });
@@ -316,7 +331,7 @@ async function leggFram(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
         feilsvar(
           409,
           'SVAR_VENTER_ALT',
-          'Teamet ditt har alt et svar til godkjenning i saken. Ta det tilbake før du legger fram et nytt.'
+          'Byggherren har alt et svar til godkjenning i saken. Ta det tilbake før du legger fram et nytt.'
         )
       );
     return godkjenningsavvisning(feil);
@@ -337,7 +352,7 @@ const pakkesvar = (
   p: LagretPakke,
   navn: ReadonlyMap<string, string>,
   versjon: number,
-  { aktor, team }: BhKontekst
+  { aktor }: BhKontekst
 ) => ({
   pakke_id: p.pakkeId,
   sak_id: p.sakId,
@@ -349,7 +364,7 @@ const pakkesvar = (
   verdi: p.verdi,
   handling: p.handling && handlingssvar(p.handling, navn),
   venter_paa_deg: p.handling === null && p.godkjennerId === aktor.toLowerCase(),
-  kan_trekkes: p.handling === null && p.teamId === team,
+  kan_trekkes: p.handling === null,
   // Svaret sendes ikke når saken er endret etter at det ble lagt fram (GFK-U7).
   saken_er_endret: p.handling === null && p.saksversjon !== versjon,
 });
@@ -364,7 +379,7 @@ async function saksversjonen(foresp: Foresp, sakId: string): Promise<number> {
 
 async function visPakkene({ sakId }: Forespoersel, avh: Avh, kontekst: BhKontekst): Promise<Svar> {
   return transaksjon<Svar>(avh.datalag, kontekst, async (foresp) => {
-    const pakker = await lesPakkene(foresp, sakId);
+    const pakker = await medVerdienNaa(foresp, await lesPakkene(foresp, sakId), avh);
     if (!pakker.length) return [200, { success: true, godkjenninger: [] }];
     const navn = await lesNavnene(foresp, sakId);
     const versjon = await saksversjonen(foresp, sakId);
@@ -376,11 +391,11 @@ async function visPakkene({ sakId }: Forespoersel, avh: Avh, kontekst: BhKonteks
 }
 
 /**
- * Svaret slik godkjenneren og teamet ser det, med kommandoen klienten lager brevet av og verdien
- * slik den er nå. Er pakken lukket og skjult, ser godkjenneren sin egen handling (GFK-U9).
+ * Svaret slik alle på byggherrens side ser det, med kommandoen klienten lager brevet av og verdien
+ * slik den er nå (GFK-U48).
  */
 async function visPakken(
-  { sakId, ressurs, prosjekt }: Forespoersel,
+  { sakId, ressurs }: Forespoersel,
   avh: Avh,
   kontekst: BhKontekst
 ): Promise<Svar> {
@@ -388,14 +403,7 @@ async function visPakken(
   const pakkeId = ressurs;
   return transaksjon<Svar>(avh.datalag, kontekst, async (foresp) => {
     const p = await lesPakke(foresp, sakId, pakkeId);
-    if (!p) {
-      const egen = await lesEgenHandling(foresp, pakkeId);
-      if (!egen && !(await godkjennerIPakken(foresp, pakkeId))) return ingenPakke();
-      const handling = egen && handlingssvar(egen, new Map());
-      // I en inaktiv kontrakt er pakken skjult for godkjenneren, også når den venter (DL-U17 punkt 10).
-      const status = egen || prosjekt.oppsett.kontraktAktiv ? 'lukket' : 'kontrakt_inaktiv';
-      return [200, { success: true, status, egen_handling: handling }];
-    }
+    if (!p) return ingenPakke();
     const navn = await lesNavnene(foresp, sakId);
     const svar = pakkesvar(p, navn, await saksversjonen(foresp, sakId), kontekst);
     const kan = p.handling === null && !svar.saken_er_endret;
@@ -409,7 +417,7 @@ async function visPakken(
           ...svar,
           ...(kan ? { verdi: await verdien(foresp, sakId, journal, p.brev.kommando, avh) } : {}),
           kommando: p.brev.kommando,
-          utarbeidet_av: { navn: navn.get(p.aktorId) ?? null, stilling: p.stilling },
+          utarbeidet_av: { navn: navn.get(p.aktorId) ?? p.aktorId, stilling: p.stilling },
           stilling: svar.venter_paa_deg ? await lesSisteStilling(foresp) : null,
         },
       },
@@ -472,16 +480,16 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
       kontekst,
       async (foresp) => {
         const pakke = await lesPakke(foresp, sakId, pakkeId);
-        if (pakke && (pakke.godkjennerId !== f.bruker.id || pakke.aktorId === f.bruker.id))
+        if (!pakke) return ingenPakke();
+        if (pakke.godkjennerId !== f.bruker.id || pakke.aktorId === f.bruker.id)
           return feilsvar(403, 'PAKKE_NEKTET', 'Svaret venter ikke på din godkjenning.');
-        const h = pakke ? pakke.handling : await lesEgenHandling(foresp, pakkeId);
+        const h = pakke.handling;
         if (h)
           return h.handling === 'godkjent'
             ? lagret([201, { success: true, event_id: h.eventId }], utfallUsikkert)
             : lukket();
         if (erInaktiv(f)) return kontraktInaktiv();
-        if (pakke) return { pakke, navn: await lesNavnene(foresp, sakId) };
-        return (await godkjennerIPakken(foresp, pakkeId)) ? lukket() : ingenPakke();
+        return { pakke, navn: await lesNavnene(foresp, sakId) };
       }
     );
   /** Svaret når pakken er lukket mens denne forespørselen ventet på låsen, eller `null`. */
@@ -505,7 +513,10 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
           (t, kode) => ({
             ...kjernekontekst(g, kontekst, sakId, avh.nyId, t, kode),
             godkjenning: {
-              utarbeidetAv: { navn: navn.get(pakke.aktorId) ?? null, stilling: pakke.stilling },
+              utarbeidetAv: {
+                navn: navn.get(pakke.aktorId) ?? pakke.aktorId,
+                stilling: pakke.stilling,
+              },
               godkjentAv: { navn: g.brevhode.avsender.navn, stilling: stilling.tekst },
             },
           }),
@@ -590,19 +601,17 @@ async function handle(
   const pakkeId = ressurs;
   const svaret = (): Svar =>
     lagret([200, { success: true, handling: handling.handling }], utfallUsikkert);
-  const erGjort = (h: LagretHandling | null | undefined) =>
-    h?.handling === handling.handling &&
+  const erGjort = (h: LagretHandling) =>
+    h.handling === handling.handling &&
     h.aktorId === kontekst.aktor.toLowerCase() &&
     (handling.handling === 'trukket' ||
       (h.grunn === handling.grunn && h.kommentar === handling.kommentar));
   const gjort = () =>
     transaksjon(avh.datalag, kontekst, async (foresp) => {
       const pakke = await lesPakke(foresp, sakId, pakkeId);
-      const h = pakke ? pakke.handling : await lesEgenHandling(foresp, pakkeId);
-      if (h) return erGjort(h) ? svaret() : lukket();
-      if (erInaktiv(f)) return kontraktInaktiv();
-      if (pakke) return null;
-      return (await godkjennerIPakken(foresp, pakkeId)) ? lukket() : ingenPakke();
+      if (!pakke) return ingenPakke();
+      if (pakke.handling) return erGjort(pakke.handling) ? svaret() : lukket();
+      return erInaktiv(f) ? kontraktInaktiv() : null;
     });
   try {
     const foer = await gjort();
@@ -618,8 +627,7 @@ async function handle(
         'UTFALL_USIKKERT',
         `Det er usikkert om ${handling.handling === 'returnert' ? 'returen' : 'tilbaketrekkingen'} ble lagret. Prøv igjen.`
       );
-    // En samtidig handling kan ha lukket pakken mens denne ventet på låsen. For en godkjenner i et
-    // annet team er den da skjult, og basen svarer som om den ikke finnes.
+    // Mens denne ventet på låsen, kan pakken være lukket eller kontrakten gjort inaktiv.
     if (feil instanceof PakkeAvsluttet || feil instanceof PakkeNektet) {
       const imens = await gjort();
       if (imens) return imens;
@@ -712,7 +720,9 @@ async function visVentendePakker({ sesjon }: Innlogget, avh: Avh): Promise<Svar>
           const side = await sidenTilMedlemmet(avh.datalag, avh.catenda, prosjektId, id);
           if (side?.rolle !== 'BH') return [];
           const kontekst = sesjonskontekst(id, prosjektId, side);
-          const koen = await transaksjon(avh.datalag, kontekst, lesKoen);
+          const koen = await transaksjon(avh.datalag, kontekst, async (foresp) =>
+            medVerdienNaa(foresp, await lesKoen(foresp), avh)
+          );
           return koen.map(koesvar(prosjektId, prosjektnavn));
         } catch (feil) {
           if (!(feil instanceof TeamtilhoerighetUkjent)) throw feil;

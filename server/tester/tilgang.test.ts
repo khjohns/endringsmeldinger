@@ -788,7 +788,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'GRANT EXECUTE koe_api.flytt_vedlegg_til_sak',
         'GRANT EXECUTE koe_api.forny_arbeidslease',
         'GRANT EXECUTE koe_api.forny_lease',
-        'GRANT EXECUTE koe_api.godkjenner_i_pakken',
         'GRANT EXECUTE koe_api.hent_jobb',
         'GRANT EXECUTE koe_api.hentemerke',
         'GRANT EXECUTE koe_api.innboksens_sak',
@@ -803,6 +802,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
         'GRANT EXECUTE koe_api.kvitter_vedlegg',
         'GRANT EXECUTE koe_api.kvittering',
         'GRANT EXECUTE koe_api.kvittert_sak',
+        'GRANT EXECUTE koe_api.laas_godkjenningene',
         'GRANT EXECUTE koe_api.laas_journalen',
         'GRANT EXECUTE koe_api.lag_godkjenningspakke',
         'GRANT EXECUTE koe_api.lagre_brevdokument',
@@ -931,7 +931,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('tilgangen i SQL Server', () => {
           WHERE m.execute_as_principal_id = DATABASE_PRINCIPAL_ID(N'koe_godkjenneroppslag')`
       );
       expect(somDen.recordset.map((r) => r.prosedyre).sort()).toEqual([
-        'koe_api.godkjenner_i_pakken',
         'koe_api.ventende_pakker',
         'koe_drift.antall_svar_til_godkjenning',
       ]);

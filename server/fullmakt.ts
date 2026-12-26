@@ -12,7 +12,12 @@ import { hverdagerIForlengelsen } from '../kjerne/regler/hverdager.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
 import type { Foresp } from './datalag.ts';
 import { lesKontraktsfrister, type Fristtabell } from './kontraktsfrister.ts';
-import { lesForlengelsene } from './forlengelser.ts';
+import {
+  forlengelseneI,
+  lesForlengelsene,
+  lesUtledeteSaker,
+  type UtledetSak,
+} from './forlengelser.ts';
 import { datoenEtterForlengelsene, type SakensForlengelse } from '../kjerne/spor/frist/visning.ts';
 import {
   fasteBeloepIKravet,
@@ -393,4 +398,23 @@ export async function lesFristgrunnlaget(
   const tabell = await lesKontraktsfrister(foresp);
   const { tattMed, ikkeTattMed, ikkeForstaatt } = await lesForlengelsene(foresp, kjerne, sakId);
   return fristgrunnlaget(tabell, { tattMed, ikkeTattMed }, ikkeForstaatt);
+}
+
+/** Sakene i prosjektet, lest én gang, og fristgrunnlaget for hver av dem (`lesFristgrunnlaget`). */
+export async function lesFristgrunnlagene(
+  foresp: Foresp,
+  kjerne: Kjerne
+): Promise<{
+  sakene: ReadonlyMap<string, UtledetSak>;
+  fristgrunnlagetFor: (sakId: string) => Fristgrunnlaget;
+}> {
+  const tabell = await lesKontraktsfrister(foresp);
+  const saker = await lesUtledeteSaker(foresp, kjerne);
+  return {
+    sakene: new Map(saker.map((s) => [s.sakId, s])),
+    fristgrunnlagetFor: (sakId) => {
+      const f = forlengelseneI(saker.filter((s) => s.sakId !== sakId));
+      return fristgrunnlaget(tabell, f, f.ikkeForstaatt);
+    },
+  };
 }

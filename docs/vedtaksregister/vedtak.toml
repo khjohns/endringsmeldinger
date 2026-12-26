@@ -39953,6 +39953,42 @@ tekst = '''
 Ikke innlegg og forsering. Som A, men innlegg og forseringsvarsler sendes uten godkjenning, som hos byggherren. Færre brev kan bli liggende, men totalentreprenøren kan ikke bruke to underskrifter på et forseringsvarsel.'''
 forkastet = true
 
+[[gruppe.vedtak]]
+id = "GFK-U48"
+dato = 2026-12-26
+hvem = "oppdragsgiver"
+kilde = ["#3533", "#818"]
+klasse = "vedtak"
+sporsmal = '''
+Stilt i tekst av orkestratoren 26.12, ordrett: «Kan en person som er i to av byggherrens team i Catenda, legge fram et svar?», med alternativ A og B. Alternativ A var anbefalt. Oppfølgingsspørsmålet, ordrett: «Skal alle i byggherrens team kunne se, legge fram og ta tilbake et svar som venter på godkjenning, også en ekstern rådgiver med eget team?» Teksten i vedtaket ble så lagt fram for oppdragsgiver. Alt står i [8094966489](https://github.com/khjohns/endringsmeldinger/issues/3533#issuecomment-8094966489).'''
+valgt = "alle i byggherrens team"
+svar = '''
+Oppdragsgiver 26.12, ordrett. Til det første spørsmålet: «Så lenge det er BH team må vel det kunne saksbehandles og godkjennes på tvers av team??» Til oppfølgingsspørsmålet: «Ja, alle i byggherrens team». Til teksten: «Ja, før begge og start økta» ([8094966489](https://github.com/khjohns/endringsmeldinger/issues/3533#issuecomment-8094966489)).'''
+forhold = [
+  { art = "presiserer", vedtak = "gfk-u34" },
+  { art = "endrer", vedtak = "gfk-u9" },
+  { art = "endrer", vedtak = "dl-u17" },
+]
+folge = '''
+Gjelder punkt 3 i GFK-U34. I GFK-U9 så bare godkjenneren svaret utenfor teamet. Endrer i DL-U17 bare setningen om utkast i punkt 6: «Utkast blir hos teamet, og en kollega kan fullføre og sende i eget navn.» Gjelder ikke totalentreprenørens egen godkjenning (GFK-U47). Bygges i #3533.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "alle i byggherrens team"
+tekst = '''
+Et svar som er lagt fram til godkjenning, hører til byggherren og ikke til ett team. Alle i byggherrens kontraktsteam kan legge fram et svar, se det med verdien og kommentaren mens det venter, og ta det tilbake. De kan også se historikken etterpå. Det gjelder også en ekstern rådgiver med eget team, og en som er i flere av byggherrens team. Interne notater hører fortsatt til teamet som skrev dem. Et utkast som ikke er lagt fram, følger den som skrev det.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Kari velger teamet når hun legger fram svaret. Bare det teamet kan ta det tilbake. Da kan hun svare som i dag. Det koster en liten endring på serveren.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Kari får beskjed om at en kollega må legge det fram. Er alle hos byggherren i to team, kan ingen svare før noen endrer teamene i Catenda.'''
+forkastet = true
+
 [[gruppe]]
 tittel = "Kontrakt, API og saksopprettelse"
 etter = '''

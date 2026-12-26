@@ -714,9 +714,9 @@ status = "i bruk"
 beskrivelse = """
 Et svar fra byggherren til intern godkjenning (GFK-U34, #818): brevet og versjonen av saken det ble
 lagt fram på, vedleggene det viser til, grunnlaget fullmakten ble regnet av, verdien, kommentaren til
-godkjenneren, saksbehandleren med stillingen, og teamet. Pakken er et utkast som bare teamet som
-laget den, ser, og godkjenneren mens den er åpen. Uten team finnes den ikke (CLAUDE.md). Den endres
-ikke; en ny pakke kan erstatte en returnert eller trukket."""
+godkjenneren og saksbehandleren med stillingen. Pakken hører til byggherren, og alle på byggherrens
+side ser den, også når den er lukket (GFK-U48). Teamet til saksbehandleren er med når det er entydig,
+for vedleggene som ikke er sendt. Den endres ikke; en ny pakke kan erstatte en returnert eller trukket."""
 lagres_fra = "`koe_api.lag_godkjenningspakke`, kalt fra `server/godkjenning.ts`."
 fra_catenda = "Nei."
 kan_gjenoppbygges = "nei."
@@ -749,9 +749,7 @@ status = "i bruk"
 beskrivelse = """
 Godkjenningen, returen eller trekkingen som lukker en pakke. En godkjenning har fullmakten
 godkjenneren bekreftet, stillingen og brevet den sendte i samme transaksjon (GFK-U34 punkt 4,
-GFK-U7). En retur har grunnen, og kommentaren når noe må endres. En godkjenning eller retur har
-pakkens team i `aktor_team_id` og alltid `BH` i `aktor_rolle`, også når godkjenneren er i et annet
-team. Feltene sier hvilket team pakken hører til, ikke godkjennerens eget team. Endres ikke."""
+GFK-U7). En retur har grunnen, og kommentaren når noe må endres. Endres ikke."""
 lagres_fra = "`koe_api.registrer_godkjenningshandling`, kalt fra `server/godkjenning.ts`. Inngangene er `POST …/godkjenn`, `…/returner` og `…/trekk` i `server/godkjenner.ts`."
 fra_catenda = "Nei."
 kan_gjenoppbygges = "nei."

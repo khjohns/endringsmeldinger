@@ -120,37 +120,39 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         );
       }, 60_000);
 
-      it('regelen for godkjenneren byttes med policyen på og de samme predikatene etter hver sats (GFK-U34)', async () => {
-        const plass = (l: Predikat[]) => l.map((x) => `${x.tabell} ${x.type} ${x.operasjon}`);
-        const godkjenneren = migrasjoner.find((m) =>
-          m.filnavn.endsWith('_godkjenningen_av_svaret.sql')
-        )!;
-        // Uten rader i godkjenningstabellene, som før migrasjonen.
-        const egen = await opprettTestbase('radsikkerhet_godkjenneren', { maks: 2 });
-        try {
-          await migrer(
-            egen.pool,
-            migrasjoner.filter((m) => m.filnavn < godkjenneren.filnavn)
-          );
-          const foerDen = plass(await predikater(egen));
-          const tx = egen.pool.transaction();
-          await tx.begin();
+      it.each(['_godkjenningen_av_svaret.sql', '_svaret_hoerer_til_byggherren.sql'])(
+        'regelen for godkjenneren byttes med policyen på og de samme predikatene etter hver sats (GFK-U34, GFK-U48): %s',
+        async (fila) => {
+          const plass = (l: Predikat[]) => l.map((x) => `${x.tabell} ${x.type} ${x.operasjon}`);
+          const godkjenneren = migrasjoner.find((m) => m.filnavn.endsWith(fila))!;
+          // Uten rader i godkjenningstabellene, som før migrasjonen.
+          const egen = await opprettTestbase('radsikkerhet_godkjenneren', { maks: 2 });
           try {
-            for (const [i, sats] of godkjenneren.satser.entries()) {
-              await tx.request().batch(sats);
-              expect(plass(await predikater({ pool: tx })), `sats ${i + 1}`).toEqual(foerDen);
-              expect(
-                await spoer({ pool: tx }, 'SELECT is_enabled FROM sys.security_policies'),
-                `sats ${i + 1}`
-              ).toEqual([{ is_enabled: true }]);
+            await migrer(
+              egen.pool,
+              migrasjoner.filter((m) => m.filnavn < godkjenneren.filnavn)
+            );
+            const foerDen = plass(await predikater(egen));
+            const tx = egen.pool.transaction();
+            await tx.begin();
+            try {
+              for (const [i, sats] of godkjenneren.satser.entries()) {
+                await tx.request().batch(sats);
+                expect(plass(await predikater({ pool: tx })), `sats ${i + 1}`).toEqual(foerDen);
+                expect(
+                  await spoer({ pool: tx }, 'SELECT is_enabled FROM sys.security_policies'),
+                  `sats ${i + 1}`
+                ).toEqual([{ is_enabled: true }]);
+              }
+            } finally {
+              await tx.rollback();
             }
           } finally {
-            await tx.rollback();
+            await egen.slett();
           }
-        } finally {
-          await egen.slett();
-        }
-      }, 120_000);
+        },
+        120_000
+      );
     });
 
     describe('policyen', () => {

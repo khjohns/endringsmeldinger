@@ -376,7 +376,8 @@ export async function lesBrevgrunnlag(
       kontraktsnavn: rad?.kontraktsnavn ?? null,
       websak_saksnummer: rad?.websak_saksnummer ?? null,
       avsender: {
-        navn: rad?.avsender_navn || null,
+        // Et svar som er godkjent i løsningen, har begge underskriverne, også uten navnet (GFK-U34 punkt 6).
+        navn: rad?.avsender_navn || (fraBh ? kontekst.aktor.toLowerCase() : null),
         organisasjon: rad?.[`${avsender}_navn`] ?? null,
         opplysninger: frysOpplysningene(
           opplysninger ? (JSON.parse(opplysninger) as UfullstendigeOpplysninger) : undefined
