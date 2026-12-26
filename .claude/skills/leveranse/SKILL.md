@@ -95,6 +95,12 @@ To krav har hver sin utløser. Filområdet er et eksempel, ikke utløseren.
   domenebevis og nødvendig bakoverkompatibilitet med historikken (unntaket står i B-17). Midlertidig
   dobbeltkode eller adapter får et koblet issue med ansvarlig, berørte filer og et
   observerbart fjerningskriterium. «Ryddes senere» holder ikke.
+- **Trengs særregelen fortsatt?** Før du bygger en rad fra
+  [registeret over særreglene](../../../docs/saerregler/README.md), spør hva parten skal
+  bruke regelen til, og om den følger av et prinsipp eller en annen regel. Følger den, blir
+  den en test og ikke egen kode. Verner den mot noe formatet gjør umulig, faller den. Skriv
+  utfallet og grunnen i raden. Endrer det utfallet for en part, eller er den om tilgang,
+  sikkerhet eller lagring, spør du orkestratoren før den fjernes (oppdragsgiver 26.12, #3498).
 - Oppheves, endres eller snevres et vedtak inn, fjernes koden som bare fantes for
   den gamle regelen: grenen, feilkoden, meldingen, hjelpefunksjonen, feltet i
   `LESBART`, testene og bevis-sakene som bare beviser den, og radene i
