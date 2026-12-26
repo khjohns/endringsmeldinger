@@ -102,6 +102,9 @@
     onvelg,
     onspor,
     utkast,
+    godkjenning,
+    besvart = [],
+    historikk,
     onkorriger,
     onkunnskapsdato,
     onrett,
@@ -123,6 +126,12 @@
     onspor?: (spor: Spor) => void;
     /** Utkastene som kan fortsettes fra oversikten. */
     utkast?: Snippet;
+    /** Kortene om brev til godkjenning, øverst (U-15 i BF-56). */
+    godkjenning?: Snippet;
+    /** Handlingene med et svar som venter på godkjenning. De tilbys ikke så lenge (U-15 i BF-56). */
+    besvart?: readonly string[];
+    /** Historikken for godkjenningen, under brevene (U-26 i BF-56). */
+    historikk?: Snippet;
     /** Lenken til skjemaet for ny sak, når TE kan sende en ny versjon av påberopelsen (BF-10 U-2). */
     nySak?: string;
     /** TE velger «Korriger datoen» ved opplysningen (U-1 i BF-02A). */
@@ -149,7 +158,12 @@
   const part = $derived(kjernesak.part as Part);
   const alleBrev = $derived(brevene(u));
   const sporbrev = $derived(alleBrev.filter((b) => b.spor.includes(spor)));
-  const iSporet = $derived(handlingerISporet(kjernesak.tilbudte, spor));
+  const iSporet = $derived(
+    handlingerISporet(
+      kjernesak.tilbudte.filter((h) => !besvart.includes(h.noekkel)),
+      spor
+    )
+  );
   const noekler = $derived(iSporet.map((h) => h.noekkel));
   const handlingen = (n: string) => iSporet.find((h) => h.noekkel === n);
   const svaret = $derived(saken.spor[spor].gjeldendeSvar);
@@ -735,7 +749,9 @@
     innsigelsestekst(p) ?? BREVTYPER.find((b) => b.type === handlingen(p)!.type)!.tekst}
   <!-- «Oppdater kravet» og «Godta svaret» har lik vekt ved svaret (oppdragsgiver 18.12, #3087). -->
   <Knapp
-    variant={utkast || (godtaVedBrevet && p === `krav:${spor}`) ? 'sekundaer' : 'primaer'}
+    variant={utkast || godkjenning || (godtaVedBrevet && p === `krav:${spor}`)
+      ? 'sekundaer'
+      : 'primaer'}
     onclick={() => (primaerBygget ? velg(p) : (primaerIkkeBygget = true))}>{tekst}</Knapp
   >
 {/snippet}
@@ -857,7 +873,7 @@
   <!-- Én primærknapp per brev (system.md), også når brevet har flere varsler (BF-37). -->
   {#each varselVed[id] ?? [] as n, i (n)}
     <Knapp
-      variant={utkast || i > 0 || id === handlingVed ? 'sekundaer' : 'primaer'}
+      variant={utkast || godkjenning || i > 0 || id === handlingVed ? 'sekundaer' : 'primaer'}
       onclick={() => velg(n)}>{innsigelsestekst(n)}</Knapp
     >
   {/each}
@@ -921,6 +937,7 @@
 
 <Arbeidsflate leser sporlesing>
   {#snippet hoved()}
+    {@render godkjenning?.()}
     {@render utkast?.()}
     {#if lesefeil}
       {@const id = lesefeil}
@@ -976,6 +993,7 @@
         {@render nySaklenke()}
       </div>
     {/if}
+    {@render historikk?.()}
   {/snippet}
   {#snippet hoeyre()}
     {#if visesBrev && !smal}

@@ -60,7 +60,7 @@
     >[];
     /** Brevet i brevkontrollen før sending. */
     utkast?: boolean;
-    /** Brevet venter hos godkjenneren (`Blankettbrev`). */
+    /** Brevet godkjennes før det sendes (`Blankettbrev`). */
     tilGodkjenning?: boolean;
     /**
      * Rammen brevet står i. `kant` har egen kant og bakgrunn. `innfelt` står i en ramme som har

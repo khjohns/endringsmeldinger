@@ -238,7 +238,10 @@ async function visGrunnlaget(f: Forespoersel, avh: Avh, kontekst: BhKontekst): P
         const laget = lagSvaret(g, kommando, kontekst, sakId, avh);
         if ('avvist' in laget) return new Tilbakerulling(laget.avvist);
         const verdi = await verdien(foresp, sakId, g.journal, kommando, avh);
-        const godkjennere = await lesMuligeGodkjennere(foresp);
+        const godkjennere = (await lesMuligeGodkjennere(foresp)).map(({ id, navn }) => ({
+          id,
+          navn: navn || id,
+        }));
         const stilling = await lesSisteStilling(foresp);
         return new Tilbakerulling<Svar>([200, { success: true, verdi, godkjennere, stilling }]);
       }
@@ -362,6 +365,7 @@ const pakkesvar = (
   lagt_fram: p.opprettet,
   kommentar: p.kommentar,
   verdi: p.verdi,
+  kommando: p.brev.kommando,
   handling: p.handling && handlingssvar(p.handling, navn),
   venter_paa_deg: p.handling === null && p.godkjennerId === aktor.toLowerCase(),
   kan_trekkes: p.handling === null,
@@ -416,7 +420,6 @@ async function visPakken(
         godkjenning: {
           ...svar,
           ...(kan ? { verdi: await verdien(foresp, sakId, journal, p.brev.kommando, avh) } : {}),
-          kommando: p.brev.kommando,
           utarbeidet_av: { navn: navn.get(p.aktorId) ?? p.aktorId, stilling: p.stilling },
           stilling: svar.venter_paa_deg ? await lesSisteStilling(foresp) : null,
         },

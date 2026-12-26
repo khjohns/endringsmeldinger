@@ -45,16 +45,21 @@ function hvorforUkjent({ spor, kilde, ukjent }: Verdi['deler'][number]): string[
   }
 }
 
-/** `fristnavn` gir navnet på fristen i fristtabellen, når brevet har flere. */
+/**
+ * `fristnavn` gir navnet på fristen i fristtabellen, når brevet har flere. `leser` er den som ser
+ * visningen: godkjenneren, eller saksbehandleren før brevet legges fram (U-15).
+ */
 export function fullmaktsvisning(
   verdi: Verdi,
   kommando: Record<string, unknown>,
-  fristnavn: (fristId: number | null) => string | null = () => null
+  fristnavn: (fristId: number | null) => string | null = () => null,
+  leser: 'godkjenneren' | 'saksbehandleren' = 'godkjenneren'
 ): Fullmaktsvisning {
+  const O = T.fullmaktsoverskrift[leser];
   const resultat = forholdet(kommando);
   if (verdi.beloep === null)
     return {
-      overskrift: T.duMaaHa,
+      overskrift: O.maaHa,
       stort: T.ubegrensetFullmakt,
       forklaringer: [...new Set(verdi.deler.flatMap(hvorforUkjent)), T.derforUbegrenset],
       linjer: [],
@@ -68,7 +73,7 @@ export function fullmaktsvisning(
     const medDager = verdi.frister.some((f) => f.dager > 0);
     const avslag = !medDager && (resultat === undefined || resultat === 'avslaatt');
     return {
-      overskrift: avslag ? T.fullmaktTilAvslaget : T.fullmaktTilBrevet,
+      overskrift: avslag ? O.tilAvslaget : O.tilBrevet,
       stort: null,
       forklaringer: [medDager ? T.dagerUtenDagmulkt(beloep) : T.ingenVerdi(beloep)],
       linjer: [],
@@ -108,7 +113,7 @@ export function fullmaktsvisning(
   ];
   const enkel = linjer.length === 1 && verdi.deler[0]?.spor === 'vederlag';
   return {
-    overskrift: T.duMaaHaFullmaktTil,
+    overskrift: O.maaHaFullmaktTil,
     stort: beloep,
     forklaringer: enkel && !grunnlag.length ? [linjer[0]!.under] : grunnlag,
     linjer: enkel && !grunnlag.length ? [] : linjer,

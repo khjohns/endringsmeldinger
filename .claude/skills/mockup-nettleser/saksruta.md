@@ -17,8 +17,10 @@ kjøres (`rapportside.ts`, #3101): begge parter leser de samme tallene, siden pr
 390 px i lys og mørk modus med axe og uten vannrett rulling, og Excel-fila lastes ned.
 
 Med `--godkjenning` legges hvert svar fra byggherren i forløpet fram for en godkjenner i byggherrens
-team, som er logget inn for seg (`godkjenningside.ts`, BF-56, #3533). Godkjenneren returnerer det første
-svaret, og leser og godkjenner så hvert av dem i nettleseren. Hver tilstand prøves med axe i lys og mørk
+team, som er logget inn for seg (BF-56, #3533). Byggherren skriver svaret i skjemaet, legger det fram fra
+brevkontrollen og tar det første tilbake én gang (`framleggingside.ts`). Skriptet kan fylle ut et avslag på
+forholdet og et subsidiært beløp, og stopper ved et annet svar. Godkjenneren returnerer det første
+svaret, og leser og godkjenner så hvert av dem i nettleseren (`godkjenningside.ts`). Hver tilstand prøves med axe i lys og mørk
 modus og uten vannrett rulling på 1440 og 390 px. BF-04 har et avslag og et subsidiært beløp.
 
 Skriptet trenger `KOE_SQLSERVER_TILKOBLING`, som oppstartshooken setter, og port 5173

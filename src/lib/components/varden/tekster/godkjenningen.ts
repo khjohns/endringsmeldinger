@@ -6,6 +6,14 @@ import type { Kravspor, Part } from '#kjerne/typer.ts';
 const naar = (d: string) => `${dato(d)} ${kl(d)}`;
 const brevord = (n: number) => `${n} brev`;
 
+const overskriftene = (hvem: string) => ({
+  maaHa: `${hvem} må ha`,
+  maaHaFullmaktTil: `${hvem} må ha fullmakt til`,
+  tilAvslaget: `${hvem} må ha fullmakt til å godkjenne avslaget`,
+  tilBrevet: `${hvem} må ha fullmakt til å godkjenne brevet`,
+});
+const INGENTING_ER_SENDT = 'Ingenting er sendt til totalentreprenøren.';
+
 /** Godkjenningen av byggherrens svar (BF-56). Ordlyden er godkjent i skissen `intern-godkjenning.html`. */
 export const GODKJENNINGEN = haerdet({
   tittel: 'Til godkjenning',
@@ -46,6 +54,7 @@ export const GODKJENNINGEN = haerdet({
   breveneISaken: 'Brevene i saken',
   breveneErSendt: 'Brevene er sendt. Brevet du skal godkjenne, er ikke sendt ennå.',
   tilbakeTilBrevet: 'Tilbake til brevet til godkjenning',
+  tilBrevet: 'Tilbake til brevet',
   sammeKrav: 'Brev om samme krav',
   andreBrev: 'Andre brev i saken',
 
@@ -55,11 +64,11 @@ export const GODKJENNINGEN = haerdet({
   svarerPaa: 'Svarer på',
   mottaker: 'Mottaker',
   kommentarFra: (navn: string) => `Kommentar fra ${navn}`,
-  duMaaHa: 'Du må ha',
-  duMaaHaFullmaktTil: 'Du må ha fullmakt til',
+  fullmaktsoverskrift: {
+    godkjenneren: overskriftene('Du'),
+    saksbehandleren: overskriftene('Godkjenneren'),
+  },
   ubegrensetFullmakt: 'Ubegrenset fullmakt',
-  fullmaktTilAvslaget: 'Du må ha fullmakt til å godkjenne avslaget',
-  fullmaktTilBrevet: 'Du må ha fullmakt til å godkjenne brevet',
   ingenVerdi: (beloep: string) =>
     `Brevet godkjenner ingen beløp eller dager. Verdien er derfor ${beloep}.`,
   dagerUtenDagmulkt: (beloep: string) =>
@@ -138,18 +147,15 @@ export const GODKJENNINGEN = haerdet({
   // Etterpå
   sendtTil: (mottaker: string) => `Brevet er sendt til ${mottaker}`,
   duGodkjente: (med: string) => `Du godkjente brevet${med}.`,
-  duGodkjenteDa: (d: string) => `Du godkjente brevet ${naar(d)}.`,
   medFullmakt: (beloep: string) => ` med fullmakt til ${beloep}`,
   medUbegrenset: ' med ubegrenset fullmakt',
   brevetErSendt: 'Brevet er sendt',
   godkjenteDa: (navn: string, d: string) => `${navn} godkjente brevet ${naar(d)}.`,
   returnertTil: (navn: string) => `Brevet er returnert til ${navn}`,
-  returnert: 'Brevet er returnert',
   returnerteDa: (navn: string, d: string) => `${navn} returnerte brevet ${naar(d)}.`,
-  ingentingErSendt: 'Ingenting er sendt til totalentreprenøren.',
+  ingentingErSendt: INGENTING_ER_SENDT,
   maaRette: (navn: string) => `${navn} må rette brevet og legge det fram på nytt.`,
   maaVelge: (navn: string) => `${navn} må velge en annen godkjenner.`,
-  duSkrev: (tekst: string) => `Du skrev: «${tekst}»`,
   skrev: (navn: string, tekst: string) => `${navn} skrev: «${tekst}»`,
   lesNeste: 'Les neste brev',
   seBreveneSomVenter: 'Se brevene som venter',
@@ -158,7 +164,6 @@ export const GODKJENNINGEN = haerdet({
   ikkeLenger: 'Brevet er ikke lenger til godkjenning',
   tokTilbake: (navn: string, d: string) =>
     `${navn} tok brevet tilbake ${naar(d)}. Ingenting er sendt.`,
-  tattTilbake: 'Teamet som la fram brevet, har tatt det tilbake. Ingenting er sendt.',
   trengerIkke: 'Du trenger ikke gjøre noe.',
   ikkeHosDeg: 'Brevet er ikke til godkjenning hos deg',
   venterPaa: (navn: string) => `Brevet venter på godkjenning fra ${navn}.`,
@@ -192,4 +197,94 @@ export const GODKJENNINGEN = haerdet({
   ikkeReturnertTittel: 'Brevet ble ikke returnert',
   returUkjent: 'Vi vet ikke om brevet ble returnert. Prøv igjen.',
   ikkeReturnert: 'Brevet ble ikke returnert.',
+
+  // Når saksbehandleren legger fram brevet
+  leggFramBrevet: 'Legg fram brevet',
+  regnerUt: 'Regner ut fullmakten …',
+  grunnlagetFeilet: 'Fullmakten og godkjennerne kunne ikke hentes',
+  godkjenner: 'Godkjenner',
+  godkjennerHjelp:
+    'Velg en annen enn deg selv i byggherrens team i prosjektet. Listen viser ikke hvem som har fullmakten.',
+  svarteUtenFullmakt: 'Svarte at fullmakten mangler',
+  velgGodkjenner: 'Velg godkjenneren.',
+  ikkeITeam: 'Den du valgte, er ikke lenger med i byggherrens team i prosjektet. Velg en annen.',
+  ingenGodkjennere: 'Ingen kan velges som godkjenner',
+  ingenGodkjennereGrunn:
+    'Godkjenneren må være en annen enn deg og være med i et av byggherrens team i prosjektet. Du er den eneste som er med nå.',
+  ingenGodkjennereMaa:
+    'Be den som administrerer prosjektet i Catenda, om å legge til en person. Utkastet er lagret.',
+  kommentarTilGodkjenneren: 'Kommentar til godkjenneren',
+  naarDuLeggerFram: 'Når du legger fram brevet',
+  virkningerAvFramleggingen: [
+    'Godkjenneren finner brevet under «Til godkjenning» og ser kommentaren og beregningen av fullmakten.',
+    'Interne notater og andre utkast følger ikke med.',
+    'Brevet sendes til totalentreprenøren når godkjenneren har godkjent det.',
+  ],
+  leggFram: 'Legg fram til godkjenning',
+  leggerFram: 'Legger fram …',
+  lagtFramFor: (navn: string) => `Brevet er lagt fram for ${navn}`,
+  ikkeLagtFram: 'Brevet ble ikke lagt fram',
+  ikkeLagtFramEndret:
+    'Datoen eller nummeret i brevet er endret siden du åpnet brevet. Se over det og legg det fram på nytt.',
+  ikkeLagtFramSaken:
+    'Brevet ble ikke lagt fram, fordi saken er endret siden du åpnet brevet. Se over saken og brevet på nytt.',
+  framleggingUkjent: 'Vi vet ikke om brevet ble lagt fram',
+  framleggingUkjentMaa: 'Forbindelsen ble brutt. Prøv igjen. Brevet legges bare fram én gang.',
+  etBrevVenter: (navn: string) => `Et annet brev i saken er til godkjenning hos ${navn}`,
+  etBrevVenterMaa:
+    'Vent til det er behandlet, eller ta det tilbake før du legger fram dette. Utkastet er lagret.',
+  seBrevetSomVenter: 'Se brevet som venter',
+  returnertFra: (navn: string) => `Returnert fra ${navn}`,
+
+  // Kortet på siden for saken. `navn` er tittelen på brevet.
+  brevet: 'Brevet',
+  hosDeg: (navn: string) => `${navn} er til godkjenning hos deg`,
+  hos: (navn: string, godkjenner: string) => `${navn} er til godkjenning hos ${godkjenner}`,
+  lagtFramAvDa: (hvem: string, d: string) => `Lagt fram av ${hvem} ${naar(d)}.`,
+  harVentet: (dager: number) => `Har ventet i ${dager} ${dager === 1 ? 'dag' : 'dager'}.`,
+  kravetBleSendt: (hva: 'kravet' | 'varselet' | 'paaberopelsen', d: string) =>
+    `${{ kravet: 'Kravet', varselet: 'Varselet', paaberopelsen: 'Påberopelsen' }[hva]} ble sendt ${dato(d)}.`,
+  alleKanTaTilbake: 'Alle hos byggherren kan ta brevet tilbake til det er sendt.',
+  taTilbake: 'Ta brevet tilbake',
+  tarTilbake: 'Tar brevet tilbake …',
+  kanIkkeSendes: (navn: string) => `${navn} kan ikke sendes slik det er`,
+  sakenErEndret: (saksbehandler: string) =>
+    `Saken er endret etter at ${saksbehandler} la fram brevet. ${INGENTING_ER_SENDT}`,
+  taTilbakeOgSeOver: 'Ta brevet tilbake, se over endringen og legg brevet fram på nytt.',
+  erReturnert: (navn: string, av: string) => `${navn} er returnert fra ${av}`,
+  manglerFullmakt: (av: string) => `${av} har svart at fullmakten mangler`,
+  sitat: (tekst: string) => `«${tekst}»`,
+  velgEnMed: (fullmakt: string) => `Velg en godkjenner med ${fullmakt}.`,
+  medFullmaktTil: (beloep: string) => `fullmakt til ${beloep}`,
+  medFullmaktTilBrevet: 'fullmakt til å godkjenne brevet',
+  rett: 'Rett brevet',
+  velgAnnen: 'Velg en annen godkjenner',
+  erUtkast: (navn: string) => `${navn} er et utkast igjen`,
+  erTattTilbake: (navn: string) => `${navn} er tatt tilbake`,
+  tokTilbakeFra: (av: string, godkjenner: string, d: string) =>
+    `${av} tok brevet tilbake fra ${godkjenner} ${naar(d)}. ${INGENTING_ER_SENDT}`,
+  ikkeUtkastHer: (saksbehandler: string) =>
+    `Utkastet er ikke i denne nettleseren. ${saksbehandler} kan ha det i sin. Ellers må svaret skrives på nytt.`,
+  fortsettUtkastet: 'Fortsett utkastet',
+  altSendt: (av: string, d: string) =>
+    `Brevet er alt sendt. ${av} godkjente brevet ${naar(d)}, før det ble tatt tilbake. Et nytt svar må legges fram til godkjenning hvis svaret skal endres.`,
+  altBehandlet: 'Brevet ble ikke tatt tilbake. Det venter ikke lenger på godkjenning.',
+  ikkeTattTilbake: 'Brevet ble ikke tatt tilbake.',
+  trekkUkjent: 'Vi vet ikke om brevet ble tatt tilbake. Prøv igjen.',
+  kunneIkkeHentes: 'Godkjenningen kunne ikke hentes. Et brev kan vente på godkjenning i saken.',
+
+  // Historikken på siden for saken (U-26)
+  godkjenningen: 'Godkjenningen',
+  bareTeamet: 'Bare byggherren ser dette.',
+  tidspunkt: naar,
+  historikk: {
+    fram: (av: string, til: string, paaNytt: boolean) =>
+      `${av} la fram brevet ${paaNytt ? 'på nytt ' : ''}for ${til}`,
+    trukket: (av: string) => `${av} tok brevet tilbake`,
+    returnert: (av: string) => `${av} returnerte brevet`,
+    utenFullmakt: (av: string) => `${av} svarte at fullmakten mangler, og returnerte brevet`,
+    godkjent: (av: string, fullmakt: string) =>
+      `${av} bekreftet ${fullmakt} og godkjente brevet. Brevet ble sendt.`,
+    fullmakten: 'fullmakten',
+  },
 });

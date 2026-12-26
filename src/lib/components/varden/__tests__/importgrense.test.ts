@@ -59,6 +59,12 @@ const MODULER = new Set(
     'kjernesak/forholdssvar',
     // Kravversjonene et krav sendt før det siste prøves mot (OV-U118, #2011). Kaller bare kjernen.
     'kjernesak/eldrekrav',
+    // Godkjenningen av byggherrens svar i saken og brevkontrollen (#3533). Serveren avgjør. Ingen regel.
+    'components/godkjenning/Framlegging.svelte',
+    'components/godkjenning/Godkjenningshistorikk.svelte',
+    'components/godkjenning/Godkjenningskort.svelte',
+    'components/godkjenning/pakkene',
+    'components/godkjenning/saksgodkjenning.svelte',
     // Ordene og typene rapporten deler med Excel-fila fra serveren (#3099, #3101). Ingen regel.
     'kontroll/rapport',
   ].map((m) => join(LIB, m))

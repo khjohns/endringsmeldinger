@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import type { startNettleser } from './nettleser.mjs';
 
-type Page = Awaited<ReturnType<Awaited<ReturnType<typeof startNettleser>>['newPage']>>;
+export type Page = Awaited<ReturnType<Awaited<ReturnType<typeof startNettleser>>['newPage']>>;
 
 const STOR = { width: 1440, height: 900 };
 const MOBIL = { width: 390, height: 844 };
@@ -27,6 +27,34 @@ async function uuBrudd(side: Page): Promise<string[]> {
   });
 }
 
+/**
+ * Tar skjermbilder av tilstanden på stor skjerm og mobil, og prøver den med axe i lys og mørk modus
+ * og uten vannrett rulling.
+ */
+export function bildene(side: Page, utdata: string, prefiks: string): (navn: string) => Promise<void> {
+  return async (navn) => {
+    for (const [endelse, stoerrelse] of [
+      ['', STOR],
+      ['-390', MOBIL],
+    ] as const) {
+      await side.setViewportSize(stoerrelse);
+      const bredde = await side.evaluate(() => document.documentElement.scrollWidth);
+      if (bredde > stoerrelse.width) throw new Error(`${navn} ruller vannrett: ${bredde} px`);
+      await side.screenshot({ path: join(utdata, `${prefiks}-${navn}${endelse}.png`), fullPage: true });
+      for (const tema of ['light', 'dark'] as const) {
+        await side.emulateMedia({ colorScheme: tema });
+        await side.waitForTimeout(200);
+        const brudd = await uuBrudd(side);
+        if (brudd.length) throw new Error(`axe, ${navn}${endelse} (${tema}): ${brudd.join('; ')}`);
+        if (tema === 'dark' && navn === 'brevet')
+          await side.screenshot({ path: join(utdata, `${prefiks}-${navn}${endelse}-moerk.png`), fullPage: true });
+      }
+      await side.emulateMedia({ colorScheme: 'light' });
+    }
+    await side.setViewportSize(STOR);
+  };
+}
+
 export async function behandleBrevet(o: {
   side: Page;
   frontend: string;
@@ -37,27 +65,7 @@ export async function behandleBrevet(o: {
 }): Promise<void> {
   const { side } = o;
   const overskrift = (navn: string | RegExp) => side.getByRole('heading', { name: navn });
-  const bilde = async (navn: string) => {
-    for (const [endelse, stoerrelse] of [
-      ['', STOR],
-      ['-390', MOBIL],
-    ] as const) {
-      await side.setViewportSize(stoerrelse);
-      const bredde = await side.evaluate(() => document.documentElement.scrollWidth);
-      if (bredde > stoerrelse.width) throw new Error(`${navn} ruller vannrett: ${bredde} px`);
-      await side.screenshot({ path: join(o.utdata, `godkjenning-${navn}${endelse}.png`), fullPage: true });
-      for (const tema of ['light', 'dark'] as const) {
-        await side.emulateMedia({ colorScheme: tema });
-        await side.waitForTimeout(200);
-        const brudd = await uuBrudd(side);
-        if (brudd.length) throw new Error(`axe, ${navn}${endelse} (${tema}): ${brudd.join('; ')}`);
-        if (tema === 'dark' && navn === 'brevet')
-          await side.screenshot({ path: join(o.utdata, `godkjenning-${navn}${endelse}-moerk.png`), fullPage: true });
-      }
-      await side.emulateMedia({ colorScheme: 'light' });
-    }
-    await side.setViewportSize(STOR);
-  };
+  const bilde = bildene(side, o.utdata, 'godkjenning');
   const aapneBrevet = async () => {
     await side.goto(`${o.frontend}/godkjenninger`);
     const lenken = side.getByRole('main').getByRole('listitem').getByRole('link').first();

@@ -6,18 +6,21 @@
   let {
     visning,
     foer = null,
+    nivaa = 2,
     overskrift = $bindable(null),
   }: {
     visning: Fullmaktsvisning;
     /** Fullmakten godkjenneren bekreftet, når den er endret siden. */
     foer?: string | null;
+    /** Nivået på overskriften. */
+    nivaa?: 2 | 3;
     overskrift?: HTMLElement | null;
   } = $props();
 </script>
 
-<h2 tabindex="-1" bind:this={overskrift}>
+<svelte:element this={`h${nivaa}`} class="overskrift" tabindex="-1" bind:this={overskrift}>
   {visning.overskrift}{#if foer}<span class="merke">{T.endret}</span>{/if}
-</h2>
+</svelte:element>
 {#if visning.stort}<p class="stort">{visning.stort}</p>{/if}
 {#if foer}
   <p class="foer">{T.foer(foer)}</p>
@@ -42,7 +45,7 @@
 {/if}
 
 <style>
-  h2 {
+  .overskrift {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -50,7 +53,7 @@
     font-size: 16px;
     font-weight: 600;
   }
-  h2:focus-visible {
+  .overskrift:focus-visible {
     outline: 2px solid var(--control-focus);
     outline-offset: 2px;
   }
