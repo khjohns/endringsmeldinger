@@ -235,11 +235,9 @@ export const GODKJENNINGEN = haerdet({
     'Brevet ble ikke lagt fram, fordi saken er endret siden du åpnet brevet. Se over saken og brevet på nytt.',
   framleggingUkjent: 'Vi vet ikke om brevet ble lagt fram',
   framleggingUkjentMaa: 'Forbindelsen ble brutt. Prøv igjen. Brevet legges bare fram én gang.',
-  flereTeam:
-    'Du er med i flere av byggherrens team i prosjektet. En kollega som er med i bare ett av dem, må legge fram brevet. Utkastet er lagret.',
   etBrevVenter: (navn: string) => `Et annet brev i saken er til godkjenning hos ${navn}`,
   etBrevVenterMaa:
-    'Teamet kan ha ett brev til godkjenning om gangen i hver sak. Vent til det er behandlet, eller ta det tilbake. Utkastet er lagret.',
+    'Vent til det er behandlet, eller ta det tilbake før du legger fram dette. Utkastet er lagret.',
   seBrevetSomVenter: 'Se brevet som venter',
   returnertFra: (navn: string) => `Returnert fra ${navn}`,
 
@@ -251,7 +249,7 @@ export const GODKJENNINGEN = haerdet({
   harVentet: (dager: number) => `Har ventet i ${dager} ${dager === 1 ? 'dag' : 'dager'}.`,
   kravetBleSendt: (hva: 'kravet' | 'varselet' | 'paaberopelsen', d: string) =>
     `${{ kravet: 'Kravet', varselet: 'Varselet', paaberopelsen: 'Påberopelsen' }[hva]} ble sendt ${dato(d)}.`,
-  alleKanTaTilbake: 'Alle i teamet kan ta brevet tilbake til det er sendt.',
+  alleKanTaTilbake: 'Alle hos byggherren kan ta brevet tilbake til det er sendt.',
   taTilbake: 'Ta brevet tilbake',
   tarTilbake: 'Tar brevet tilbake …',
   kanIkkeSendes: (navn: string) => `${navn} kan ikke sendes slik det er`,
@@ -282,7 +280,7 @@ export const GODKJENNINGEN = haerdet({
 
   // Historikken på siden for saken (U-26)
   godkjenningen: 'Godkjenningen',
-  bareTeamet: 'Bare teamet ditt ser dette.',
+  bareTeamet: 'Bare byggherren ser dette.',
   tidspunkt: naar,
   historikk: {
     fram: (av: string, til: string, paaNytt: boolean) =>

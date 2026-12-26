@@ -217,14 +217,12 @@ describe('framleggingen', () => {
     expect(screen.queryByRole('button', { name: LEGG_FRAM })).toBeNull();
   });
 
-  it('en som er med i to team, får vite at en kollega må legge fram brevet', async () => {
-    api.leggFramBrevet.mockRejectedValue(avvist(403, 'MANGLER_TEAM'));
+  it('en annen avvisning gir grunnen fra serveren, og brevet kan legges fram igjen', async () => {
+    api.leggFramBrevet.mockRejectedValue(avvist(403, 'PAKKE_NEKTET'));
     await vis();
     await skrivAvslaget();
     await leggFram();
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      /En kollega .* må legge fram brevet/
-    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('Meldingen fra serveren.');
     expect(knapp(LEGG_FRAM)).toBeEnabled();
   });
 
@@ -417,7 +415,7 @@ describe('kortet på saken', () => {
     await fireEvent.click(knapp(/^Svar på påberopelsen/));
     await fireEvent.input(await waitFor(tekstfeltet), { target: { value: 'Rettet tekst.' } });
     await tilBrevet();
-    api.leggFramBrevet.mockRejectedValueOnce(avvist(403, 'MANGLER_TEAM'));
+    api.leggFramBrevet.mockRejectedValueOnce(avvist(403, 'PAKKE_NEKTET'));
     await leggFram('Nina Solli');
     await screen.findByRole('alert');
     await paaNytt(andre);

@@ -186,9 +186,6 @@
         // Kortet over knappen sier hvem brevet venter på.
         if ((await godkjenning.hent()) && venter) return;
         break;
-      case 'MANGLER_TEAM':
-        feil = { tittel: T.ikkeLagtFram, tekst: T.flereTeam };
-        return;
     }
     feil = {
       tittel: T.ikkeLagtFram,
