@@ -6,7 +6,7 @@
 <rect x="24" y="140" width="672" height="246" rx="8" fill="#fff" stroke="#2f3b48" stroke-width="2"/>
 <text x="42" y="184" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">En innsigelse sier alltid</text>
 <text x="42" y="230" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Varselet</text>
-<text x="200" y="230" font-size="28" fill="#16202c" text-anchor="start">dette varselet mangler eller kom</text>
+<text x="200" y="230" font-size="28" fill="#16202c" text-anchor="start">mangler eller kom</text>
 <text x="200" y="264" font-size="28" fill="#16202c" text-anchor="start">for sent</text>
 <text x="42" y="312" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Regnet fra</text>
 <text x="200" y="312" font-size="28" fill="#16202c" text-anchor="start">dette: pålegget, forholdet, dagene,</text>
@@ -15,8 +15,8 @@
 <text x="42" y="450" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Når noe endres</text>
 <text x="42" y="496" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Nytt krav</text>
 <text x="212" y="496" font-size="28" fill="#16202c" text-anchor="start">er ubesvart, også når det er likt.</text>
-<text x="212" y="530" font-size="28" fill="#16202c" text-anchor="start">Byggherren tar stilling til hvert</text>
-<text x="212" y="564" font-size="28" fill="#16202c" text-anchor="start">varsel på nytt</text>
+<text x="212" y="530" font-size="28" fill="#16202c" text-anchor="start">Byggherren tar stilling til</text>
+<text x="212" y="564" font-size="28" fill="#16202c" text-anchor="start">varslene på nytt</text>
 <text x="42" y="612" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Nytt svar</text>
 <text x="212" y="612" font-size="28" fill="#16202c" text-anchor="start">erstatter hele det forrige svaret</text>
 <text x="212" y="646" font-size="28" fill="#16202c" text-anchor="start">på kravet. Er innsigelsen ikke</text>
