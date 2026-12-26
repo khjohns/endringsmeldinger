@@ -10,6 +10,8 @@ import type { startNettleser } from './nettleser.mjs';
 
 export type Page = Awaited<ReturnType<Awaited<ReturnType<typeof startNettleser>>['newPage']>>;
 
+export const RETURKOMMENTAREN = 'Skriv hvorfor kravet er avslått.';
+
 const STOR = { width: 1440, height: 900 };
 const MOBIL = { width: 390, height: 844 };
 
@@ -114,7 +116,7 @@ export async function behandleBrevet(o: {
     await side.getByRole('button', { name: 'Returner brevet', exact: true }).click();
     await side.getByText('Skriv hva som må endres.').waitFor();
     await bilde('retur');
-    await side.getByLabel(/^Kommentar til/).fill('Skriv hvorfor kravet er avslått.');
+    await side.getByLabel(/^Kommentar til/).fill(RETURKOMMENTAREN);
     await side.getByRole('button', { name: 'Returner brevet', exact: true }).click();
     await overskrift(/^Brevet er returnert til/).waitFor();
     await bilde('returnert');
@@ -148,8 +150,8 @@ export async function lesSvaret(o: {
   saksrute: string;
   utdata: string;
   underskriverne: string[];
-  /** Kommentaren til godkjenneren, som totalentreprenøren ikke skal se. */
-  kommentaren: string;
+  /** Kommentarene hos byggherren, som totalentreprenøren ikke skal se. */
+  kommentarene: string[];
 }): Promise<void> {
   const { side } = o;
   for (const [navn, stoerrelse] of [
@@ -161,8 +163,9 @@ export async function lesSvaret(o: {
     await side.getByRole('button', { name: /Svar på (forholdet|krav)/ }).first().click({ timeout: 30_000 });
     for (const tekst of [...o.underskriverne, 'Dokumentet er elektronisk godkjent.'])
       await side.getByText(tekst, { exact: true }).filter({ visible: true }).first().waitFor();
-    if (await side.getByText(o.kommentaren).count())
-      throw new Error('Totalentreprenøren ser kommentaren til godkjenneren');
+    for (const kommentar of o.kommentarene)
+      if (await side.getByText(kommentar).count())
+        throw new Error(`Totalentreprenøren ser kommentaren «${kommentar}»`);
     const brudd = await uuBrudd(side);
     if (brudd.length) throw new Error(`axe, ${navn}: ${brudd.join('; ')}`);
     await side.screenshot({ path: join(o.utdata, `${navn}.png`), fullPage: true });

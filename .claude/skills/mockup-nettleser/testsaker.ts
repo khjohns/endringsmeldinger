@@ -335,7 +335,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.screenshot({ path: `${ut}/blankett-kontroll-bh-390.png`, fullPage: true });
       await bh.setViewportSize({ width: 1440, height: 900 });
       await sendSvaret();
-      await bh.screenshot({ path: `${ut}/blankett-kvittering-bh.png`, fullPage: true });
+      await bh.screenshot({ path: `${ut}/blankett-sendt-bh.png`, fullPage: true });
       await te.goto(saksrute);
       await te.getByRole('button', { name: 'Finn i brevene' }).click({ timeout: 30_000 });
       // Ordene står bare i begrunnelsen byggherren skrev.
@@ -3507,9 +3507,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await tilFramleggingen(bh);
       await bh.screenshot({ path: `${ut}/varselsvar-334-brev.png`, fullPage: true });
       await sendSvaret();
-      await bh.screenshot({ path: `${ut}/varselsvar-334-kvittering.png`, fullPage: true });
       // Fristen etter sendingen, med svaret i tråden og handlingen for et nytt svar.
-      await bh.goto(saksrute);
       const nytt = bh.getByRole('button', { name: 'Nytt svar på varselet om fristforlengelse' });
       await nytt.waitFor({ timeout: 30_000 });
       await bh.screenshot({ path: `${ut}/varselsvar-334-sendt.png`, fullPage: true });

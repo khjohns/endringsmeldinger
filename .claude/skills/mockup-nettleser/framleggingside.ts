@@ -9,6 +9,7 @@ import type { Kommando } from '../../../kjerne/kommandoer/kommando.ts';
 import { bildene, type Page } from './godkjenningside.ts';
 
 export const KOMMENTAREN = 'Se særlig på begrunnelsen.';
+export const KOMMENTAREN_ETTER_RETUREN = 'Begrunnelsen er som før.';
 
 type Svaret = {
   spor: string;
@@ -146,7 +147,7 @@ export function framleggingen(o: {
     await kort(/er returnert fra /);
     await bilde('returnert');
     await knapp('Rett brevet').click();
-    await fraBrevet('Begrunnelsen er som før.');
+    await fraBrevet(KOMMENTAREN_ETTER_RETUREN);
     await bilde('lagt-fram-paa-nytt');
   };
 }

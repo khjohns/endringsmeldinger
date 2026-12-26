@@ -75,6 +75,7 @@ import { sakensKode } from '../../../kjerne/format/brevet.ts';
 import type { Bane } from '../../../kjerne/tester/bane.ts';
 import { finn, kontrollpunkt, somForloep } from '../../../kjerne/tester/brukerforloep.ts';
 import { FRISTTABELLEN, kjoer } from '../../../kjerne/tester/kjoerer.ts';
+import { maaGodkjennes } from '../../../kjerne/kommandoer/godkjenning.ts';
 import { vedleggI, type Kommando } from '../../../kjerne/kommandoer/kommando.ts';
 import { TeamtilhoerighetUkjent } from '../../../server/teamliste.ts';
 import { veggklokke, type Klokke } from '../../../kjerne/tester/testmiljoe.ts';
@@ -82,8 +83,8 @@ import { erHverdag, erLoerdag } from '../../../kjerne/regler/hverdager.ts';
 import { TESTSAKER, testsakSomForloep } from './testsaker.ts';
 import { globalPlaywright, startNettleser } from './nettleser.mjs';
 import { kjoerRapporten, skrivProsjektet } from './rapportside.ts';
-import { framleggingen, KOMMENTAREN, leggFramBrevet, sporetTil } from './framleggingside.ts';
-import { behandleBrevet, godkjennBrevet, lesSvaret } from './godkjenningside.ts';
+import { framleggingen, KOMMENTAREN, KOMMENTAREN_ETTER_RETUREN, leggFramBrevet, sporetTil } from './framleggingside.ts';
+import { behandleBrevet, godkjennBrevet, lesSvaret, RETURKOMMENTAREN } from './godkjenningside.ts';
 
 const { values } = parseArgs({
   options: {
@@ -851,7 +852,7 @@ try {
       saksrute: saksrute(sporetTil(kommando)),
       utdata: UT,
       underskriverne: [BRUKERE.bh.name, 'Prosjektleder', BRUKERE.godkjenner.name, 'Prosjektsjef'],
-      kommentaren: KOMMENTAREN,
+      kommentarene: [KOMMENTAREN, RETURKOMMENTAREN, KOMMENTAREN_ETTER_RETUREN],
     });
   }
 
@@ -897,7 +898,10 @@ try {
         if (values.godkjenning) await gjennomGodkjenningen(sak, forventet, kommando);
         else await leggFramOgGodkjenn(sak, forventet, medVedlegg);
       } else if (sendt.status !== 201) throw new Error(`Serveren lagret ikke ${hva}`);
-      return (await lesJournal(sak)).filter((r) => r.versjon > forventet);
+      const nye = (await lesJournal(sak)).filter((r) => r.versjon > forventet);
+      if (sendt.status === 201 && nye.some(maaGodkjennes))
+        throw new Error(`Serveren lagret ${hva} uten godkjenning`);
+      return nye;
     },
   });
 
@@ -1210,6 +1214,8 @@ try {
       await leggFram();
       await godkjennBrevet(godkjenner, FRONTEND);
       await bh.goto(`${FRONTEND}${saksrute}`);
+      await bh.getByRole('heading', { name: tittel, level: 1 }).waitFor({ timeout: 30_000 });
+      await bh.waitForLoadState('networkidle');
     },
     async rettOvertakelsesfristen(dato) {
       const { frister } = await lesFristtabell(base.pool, katalog.prosjekt);
