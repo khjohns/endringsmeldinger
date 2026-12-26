@@ -301,6 +301,7 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
   function stillingen(koe: Koerad, spor: 'vederlag' | 'frist', valg: Visningsvalg): Linje[] {
     const { stilling } = koe[spor];
     if (stilling === 'trukket') return [merke(T.trukket)];
+    if (stilling === 'falt_bort') return [merke(T.faltBort)];
     if (stilling !== 'bestrider') return [];
     return [
       ...bestridelsen(koe, spor).map((u) =>

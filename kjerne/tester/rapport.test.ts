@@ -293,6 +293,54 @@ describe('raden for en KOE', () => {
   });
 });
 
+describe('kravene når innsigelsen etter punkt 32.2 er godtatt (VS-U146 punkt 12, K-19 i målbildet)', () => {
+  const kravene = [
+    paaberopelsen('KOE-17'),
+    { handling: 'varsel', sak: 'KOE-17', spor: 'frist' },
+    vederlagskravet('KOE-17', [{ belop: 180_000 }]),
+    fristkravet('KOE-17', 10),
+    svaret('KOE-17', [forholdet('godkjent', false)]),
+  ] as Handling[];
+  const godta: Handling = { handling: 'aksept', sak: 'KOE-17', spor: 'forhold', navn: 'A1' };
+  const stillingene = (r: Rapporten) => {
+    const { vederlag, frist } = koen(r, 'KOE-17');
+    return [vederlag.stilling, frist.stilling];
+  };
+
+  it('kravene er falt bort og telles ikke, også når varselet etter punkt 33.4 står', async () => {
+    expect(stillingene(await rapportFor(kravene)), 'før aksepten').toEqual(['krevd', 'krevd']);
+    const r = await rapportFor([...kravene, godta]);
+    expect(stillingene(r)).toEqual(['falt_bort', 'falt_bort']);
+    expect(koen(r, 'KOE-17').vederlag).toMatchObject({
+      krav: { beloep: 180_000 },
+      uten_svar: null,
+    });
+    expect(r.hele_prosjektet.krevd).toMatchObject({ sum: 0, krav: 0, varslet: 0 });
+    expect(r.hele_prosjektet.frist).toMatchObject({ krav: 0, varslet: 0 });
+  });
+
+  it('et nytt krav etterpå er krevd, og kravet i det andre sporet er fortsatt falt bort', async () => {
+    const nytt = { ...vederlagskravet('KOE-17', [{ belop: 90_000 }]), navn: 'KOE-17-v2' };
+    const r = await rapportFor([...kravene, godta, nytt as Handling]);
+    expect(stillingene(r)).toEqual(['krevd', 'falt_bort']);
+    expect(r.hele_prosjektet.krevd).toMatchObject({ sum: 90_000, krav: 1 });
+  });
+
+  it('uten et krav er sporet fortsatt varslet eller ikke krevd', async () => {
+    const r = await rapportFor([...kravene.slice(0, 2), kravene.at(-1)!, godta]);
+    expect(stillingene(r)).toEqual(['ikke_krevd', 'varslet']);
+  });
+
+  it('trekkes påberopelsen etterpå, sier raden det', async () => {
+    const r = await rapportFor([
+      ...kravene,
+      godta,
+      { handling: 'trekk', sak: 'KOE-17', spor: 'forhold' },
+    ]);
+    expect(stillingene(r)).toEqual(['paaberopelsen_trukket', 'paaberopelsen_trukket']);
+  });
+});
+
 describe('stillingen til kravene (MM-U45 punkt 2 og 8, EO-U59 regel 3)', () => {
   it('et varsel telles for seg, og et trukket krav og en avsluttet sak telles ikke', async () => {
     const r = await rapportFor([

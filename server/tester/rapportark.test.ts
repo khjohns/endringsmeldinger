@@ -499,6 +499,25 @@ describe('Excel-fila for rapporten (#3099)', () => {
     ]);
   });
 
+  it('kravene som falt bort da innsigelsen etter punkt 32.2 ble godtatt, står som falt bort (VS-U146 punkt 12)', async () => {
+    const steg: Handling[] = [
+      ...kravet('KOE-17', [{ belop: 180_000 }], 10),
+      {
+        handling: 'brev',
+        sak: 'KOE-17',
+        svar: [{ navn: 'S1', spor: 'forhold', resultat: 'godkjent', varslet_i_tide: false }],
+      },
+    ];
+    const kolonnen = async (handlinger: Handling[]) =>
+      medOverskrift(lesArkene(rapportfila(await rapportFor(handlinger), 'P')).Krav!).map(
+        (x) => x['Med i summene']
+      );
+    expect(await kolonnen(steg), 'før aksepten').toEqual(['Ja', 'Ja']);
+    expect(
+      await kolonnen([...steg, { handling: 'aksept', sak: 'KOE-17', spor: 'forhold', navn: 'A1' }])
+    ).toEqual(['Nei, falt bort', 'Nei, falt bort']);
+  });
+
   it('en sak kjernen ikke forstår, står med koden og tittelen og uten tall (U-10, MM-U43)', () => {
     const { sak_id } = rapport.koene.at(-1)!;
     const uforstaatt = {

@@ -42,6 +42,7 @@ import {
   bortfalletISporet,
   falletVedEgetTrekk,
   kravetErTrukketForSeg,
+  kravetFaltMedInnsigelsen,
   harInnhold,
   paaberopelsenErTrukket,
   varseletMedId,
@@ -573,11 +574,13 @@ function etiketter(u: Utledning, spor: Spor, regler: Regelsett): string[] {
   if (FORELIGGER.trukket(u, spor)) ut.push('trukket');
   if (venterPaaSvar(u, spor)) ut.push('venter_paa_svar');
   const virkning = enighetenVises(u, spor);
+  const faltBort = erKravspor(spor) && !avsluttetAvTe(u) && kravetFaltMedInnsigelsen(u, spor);
   const svaretsEtiketter = visningI(spor).svaretsEtiketter;
   if (svaretsEtiketter) ut.push(...svaretsEtiketter(u, virkning));
   else {
     if (virkning === 'betinget') ut.push('enige_betinget');
-    if (virkning === 'uten_virkning') ut.push('enighet_uten_virkning');
+    if (faltBort) ut.push('falt_bort');
+    else if (virkning === 'uten_virkning') ut.push('enighet_uten_virkning');
     if (s.gjeldendeKrav && s.subsidiaer.length) ut.push('subsidiaert');
   }
   if (akseptertEtterFristen(u, s.enighet)) ut.push('aksept_etter_akseptfristen');

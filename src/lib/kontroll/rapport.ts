@@ -56,6 +56,7 @@ export const STILLINGENE: Record<Stilling, { telles: boolean; i_summene: string 
     telles: false,
     i_summene: 'Nei, avslaget på forholdet er godtatt',
   },
+  falt_bort: { telles: false, i_summene: 'Nei, falt bort' },
   ikke_krevd: { telles: false, i_summene: 'Ikke krevd' },
 };
 
