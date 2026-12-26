@@ -58,8 +58,7 @@ def jSagt : Sagt → String
   | .medOrd nr => jObj [("medOrd", toString nr)]
 def jRest : Rest → List (String × String)
   | .dager b e => [("hvis33_6_1", jValg toString b), ("godkjenner", toString e)]
-  | .beloep b b' e => [("mot34_1_3", jValg (jVarsler ·.1) b), ("hvis34_1_3", jValg (toString ·.2) b), ("mot34_3_3", jValg (jVarsler ·.1) b'), ("hvis34_3_3", jValg (toString ·.2) b'),
-      ("godkjenner", toString e)]
+  | .beloep b e => [("mot34_1_3", jValg (jVarsler ·.1) b), ("hvis34_1_3", jValg (toString ·.2) b), ("godkjenner", toString e)]
   | .form m m' g h => [("mot34_1_3", jValg jVarsler m), ("mot34_3_3", jValg jVarsler m'), ("godkjenner", jOppgjoer (formen g)), ("hvisKravetsForm", jValg kort h)]
 /-- Det BH har fylt ut. `ledd` er leddene det gir, når kravet står. -/
 def jUtfylling (s : Slag) (k : Option Krav) (u : Utfylling) : String := jObj [("forSent", toString u.forSent), ("svaretForSent", jListe (u.svaretForSent.map jSted)),

@@ -213,3 +213,4 @@ open HeleBrev
 #print axioms uten_dokumenter
 #print axioms har_datoer_iff
 #print axioms datoene_med
+#print axioms hva_kravet_gjelder

@@ -445,19 +445,16 @@ theorem gjelder_ikke_33_6_2 (s : Slag) (n : Navn) (x : Spor) (k : Krav) (hk : x.
 
 /-! ## Det BH kan svare om en kravpost med fast sum -/
 
-/-- **BH kan alltid skrive de tallene de vil for kravposten,** når ingen er høyere enn det neste eller kravet: `a` hvis innsigelsen etter 34.1.2 fører fram, `b` hvis den etter 34.1.3 gjør det, `d` hvis den etter 34.3.3 gjør det, og ellers `c` (78 C). Hvordan TE har
-beskrevet kravposten, avgjør ikke (83 A). -/
-theorem beloepet_kan_alltid_besvares (p : Kravpost) (n a b d c : Nat) (hp : p.oppgjoer = .sum n) (u : Utfylling) (hu : u.forSent = true) (hs : u.svaretForSent = []) (hh : u.ikkeHindret = false)
-    (mot mot' : List Varsel) (hv : p.har .p34_1_3 mot = true) (hv' : p.har .p34_3_3 mot' = true) (h1 : a ≤ b) (h2 : b ≤ d) (h3 : d ≤ c) (h4 : c ≤ n) :
-    ({ forSent := .godkjenner a, resten := .beloep (some (mot, b)) (some (mot', d)) c } : Utfylt).kanSendes fasit .vederlag u p = true := by
-  have h5 := Nat.le_trans h1 h2
-  have h6 := Nat.le_trans h2 h3
-  have h7 := Nat.le_trans h1 h6
-  have h8 := Nat.le_trans h3 h4
-  have h9 := Nat.le_trans h2 h8
-  have h10 := Nat.le_trans h1 h9
+/-- **BH kan alltid skrive de tallene de vil for kravposten,** når ingen er høyere enn det neste eller kravet: `a` hvis innsigelsen etter 34.1.2 fører fram, `b` hvis den etter 34.1.3 gjør det, og ellers `c` (78 C). Det gjelder også når TE ikke har
+krevd kravposten særskilt (83 A). -/
+theorem beloepet_kan_alltid_besvares (p : Kravpost) (n a b c : Nat) (hp : p.oppgjoer = .sum n) (u : Utfylling) (hu : u.forSent = true) (hs : u.svaretForSent = []) (hh : u.ikkeHindret = false)
+    (mot : List Varsel) (hv : p.har .p34_1_3 mot = true) (h1 : a ≤ b) (h2 : b ≤ c) (h3 : c ≤ n) :
+    ({ forSent := .godkjenner a, resten := .beloep (some (mot, b)) c } : Utfylt).kanSendes fasit .vederlag u p = true := by
+  have h4 := Nat.le_trans h1 h2
+  have h5 := Nat.le_trans h2 h3
+  have h6 := Nat.le_trans h1 h5
   have hR : fasit.ikkeMerEnnKravet = true ∧ fasit.talleneFaller = true ∧ fasit.innsigelsenKanAlltidGjoeres = true := ⟨rfl, rfl, rfl⟩
-  simp [Utfylt.kanSendes, Rest.stemmer, Kravpost.kanAngripes, medBeloep, hp, hu, hs, hh, hv, hv', hR, Sagt.stemmer, Utfylt.ledd, hvisJa, Rest.tilfeller, Sagt.foran, Tilfeller.foerst, Tilfeller.hver, Tilfeller.alle, ikkeMer, Oppgjoer.erSum, Oppgjoer.tall, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10]
+  simp [Utfylt.kanSendes, Rest.stemmer, Kravpost.kanAngripes, hp, hu, hs, hh, hv, hR, Sagt.stemmer, Utfylt.ledd, hvisJa, Rest.tilfeller, Sagt.foran, Tilfeller.foerst, Tilfeller.hver, Tilfeller.alle, ikkeMer, Oppgjoer.erSum, Oppgjoer.tall, h1, h2, h3, h4, h5, h6]
 
 /-- **BH kan svare med en oppgjørsform på en fast sum, og beskrive med ord det som står igjen** når varselet etter 34.1.2 kom for sent (arbeidsvalg 2, 77 D og OV-U115 punkt 24). -/
 theorem fast_sum_kan_besvares_med_en_form (p : Kravpost) (n ord : Nat) (f : Form) (hp : p.oppgjoer = .sum n) (u : Utfylling) (hu : u.forSent = true) (hs : u.svaretForSent = []) (hh : u.ikkeHindret = false) :

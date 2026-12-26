@@ -2,7 +2,9 @@ import Bevis6
 
 /-! # Den generelle regelen (81 A, 82 B og 83 A), og det subsidiære frafallet
 
-**Kan BH sende et svar, kan de også sende det med hver av innsigelsene, uten å ta bort et annet valg.** `den_generelle_regelen` sier det om hele brevet, etter hvert forløp. -/
+**Kan BH sende et svar, kan de også sende det med hver av innsigelsene, uten å ta bort et annet valg.** `den_generelle_regelen` sier det om hele brevet, etter hvert forløp.
+
+Vilkåret er hva kravet gjelder, og ikke et valg BH gjør i svaret: Innsigelsen etter 34.3.3 gjelder en kravpost TE krever etter enhetspriser, og merknaden etter 34.4 en TE krever som regningsarbeid (VS-U167). -/
 
 namespace HeleBrev
 
@@ -68,8 +70,7 @@ def Varselinnsigelse.finnes (K : Kjerne) (idag : Dato) : Varselinnsigelse → Pr
 
 /-- Varslene innsigelsen etter `q` gjelder, når BH har den mot kravposten. -/
 def Utfylt.mot (x : Utfylt) (q : Punkt) : Option (List Varsel) := match x.resten, q with
-  | .beloep b _ _, .p34_1_3 => b.map (·.1)
-  | .beloep _ c _, .p34_3_3 => c.map (·.1)
+  | .beloep b _, .p34_1_3 => b.map (·.1)
   | .form m _ _ _, .p34_1_3 => m
   | .form _ m _ _, .p34_3_3 => m
   | .dager b _, .p33_6_1 => b.map fun _ => []
@@ -97,8 +98,7 @@ def staarValget {β : Type} (foer naa : Option β) : Prop := foer = none ∨ naa
 def staarVarslene (foer naa : Option (List Varsel)) : Prop := ∀ m, foer = some m → ∃ m', naa = some m' ∧ ∀ v ∈ m, v ∈ m'
 def staarResten : Rest → Rest → Prop
   | .dager b e, .dager b' e' => staarValget b b' ∧ e' = e
-  | .beloep b c e, .beloep b' c' e' => staarVarslene (b.map (·.1)) (b'.map (·.1)) ∧ staarValget (b.map (·.2)) (b'.map (·.2)) ∧
-      staarVarslene (c.map (·.1)) (c'.map (·.1)) ∧ staarValget (c.map (·.2)) (c'.map (·.2)) ∧ e' = e
+  | .beloep b e, .beloep b' e' => staarVarslene (b.map (·.1)) (b'.map (·.1)) ∧ staarValget (b.map (·.2)) (b'.map (·.2)) ∧ e' = e
   | .form m n g h, .form m' n' g' h' => staarVarslene m m' ∧ staarVarslene n n' ∧ g' = g ∧ staarValget h h'
   | _, _ => False
 /-- Det BH skrev for kravposten, står. `ny` er at innsigelsen etter 33.6.2 er ny. Da sa BH ikke noe om den for kravposten. -/
@@ -183,7 +183,7 @@ theorem med34_1_3_staar (ny : Prop) (x : Utfylt) (mot : List Varsel) : x.staar n
   unfold Utfylt.med34_1_3
   cases x.resten with
   | dager => exact staarResten_self _
-  | beloep b c e => exact ⟨staarVarslene_og _ _, by cases b <;> simp [staarValget], staarVarslene_self _, .inr rfl, rfl⟩
+  | beloep b e => exact ⟨staarVarslene_og _ _, by cases b <;> simp [staarValget], rfl⟩
   | form m n g h => exact ⟨staarVarslene_og _ _, staarVarslene_self _, rfl, .inr rfl⟩
 
 /-- Sier BH noe om enhetsprisene hvis kravets oppgjørsform gjelder, er det aldri regningsarbeid. -/
@@ -196,7 +196,7 @@ theorem med34_3_3_staar (ny : Prop) {s : Slag} {u : Utfylling} {p : Kravpost} (x
   unfold Utfylt.med34_3_3
   cases hr : x.resten with
   | dager => exact staarResten_self _
-  | beloep b c e => exact ⟨staarVarslene_self _, .inr rfl, staarVarslene_og _ _, by cases c <;> simp [staarValget], rfl⟩
+  | beloep => exact staarResten_self _
   | form m n g h =>
     refine ⟨staarVarslene_self _, staarVarslene_og _ _, rfl, ?_⟩
     have := hvis_kravets_form hr hx
@@ -212,7 +212,9 @@ theorem med34_4_staar (ny : Prop) (x : Utfylt) (mot : List Varsel) : x.staar ny 
 
 /-- **Den generelle regelen for svaret på et krav:** Kan svaret sendes, kan det også sendes med innsigelsen. Innsigelsen er med, og alt BH valgte, står. -/
 theorem svaret_med_innsigelsen (h : List Hendelse) (idag : Dato) (s : Slag) (u : Utfylling) (i : Varselinnsigelse) (hs : i.slag = some s) (hu : svaretKanSendes fasit (kjoer fasit h ar).kjerne s u = true)
-    (hi : i.finnes (kjoer fasit h ar).kjerne idag) :
+    (hi : i.finnes (kjoer fasit h ar).kjerne idag)
+    (h33 : ∀ n mot, i = .etter34_3_3 n mot → ∀ p ∈ (kjoer fasit h ar).kjerne.kravet .vederlag, p.navn = n → p.oppgjoer.erEnhetspriser = true)
+    (h44 : ∀ n mot, i = .etter34_4 n mot → ∀ p ∈ (kjoer fasit h ar).kjerne.kravet .vederlag, p.navn = n → p.oppgjoer = .form .regning) :
     let K := (kjoer fasit h ar).kjerne
     svaretKanSendes fasit K s (u.med (K.kravet s) i) = true ∧ (u.med (K.kravet s) i).har (K.kravet s) i ∧ u.staar (u.med (K.kravet s) i) := by
   intro K
@@ -261,22 +263,28 @@ theorem svaret_med_innsigelsen (h : List Hendelse) (idag : Dato) (s : Slag) (u :
     refine ⟨saerskilt_varsel_kan_alltid_angripes u p x mot hx (ved rfl).1 (ved rfl).2 (hi p hp hn), ?_, med34_1_3_staar _ x mot⟩
     cases hr : x.resten with
     | dager => simp [Utfylt.kanSendes, hr, Rest.stemmer] at hx
-    | beloep b c e => exact ⟨_, by simp [Utfylt.mot, Utfylt.med34_1_3, hr]; rfl, mot_ogMot _ _⟩
+    | beloep b e => exact ⟨_, by simp [Utfylt.mot, Utfylt.med34_1_3, hr]; rfl, mot_ogMot _ _⟩
     | form m m' g h => exact ⟨_, by simp [Utfylt.mot, Utfylt.med34_1_3, hr]; rfl, mot_ogMot _ _⟩
   case etter34_3_3 n mot =>
     have hi : ∀ p ∈ K.kravet .vederlag, p.navn = n → p.har .p34_3_3 mot = true := hi
-    rw [e] at hi
+    have h33 : ∀ p ∈ K.kravet .vederlag, p.navn = n → p.oppgjoer.erEnhetspriser = true := h33 n mot rfl
+    rw [e] at hi h33
     refine i_posten hk hu n _ .p34_3_3 mot (fun p hp hn x hx => ?_) fun _ _ => ⟨rfl, rfl⟩
-    refine ⟨justeringsvarselet_kan_alltid_angripes u p x mot hx (ved rfl).1 (ved rfl).2 (hi p hp hn), ?_, med34_3_3_staar _ x mot hx⟩
+    refine ⟨justeringsvarselet_kan_alltid_angripes u p x mot hx (ved rfl).1 (ved rfl).2 (h33 p hp hn) (hi p hp hn), ?_, med34_3_3_staar _ x mot hx⟩
     cases hr : x.resten with
     | dager => simp [Utfylt.kanSendes, hr, Rest.stemmer] at hx
-    | beloep b c e => exact ⟨_, by simp [Utfylt.mot, Utfylt.med34_3_3, hr]; rfl, mot_ogMot _ _⟩
+    | beloep b c =>
+      have := h33 p hp hn
+      simp only [Utfylt.kanSendes, hr, Rest.stemmer, Bool.and_eq_true] at hx
+      have := hx.1.1.1.1.1.1.1.2
+      cases ho : p.oppgjoer <;> simp_all [Oppgjoer.erSum, Oppgjoer.erEnhetspriser]
     | form m m' g h => exact ⟨_, by simp [Utfylt.mot, Utfylt.med34_3_3, hr]; rfl, mot_ogMot _ _⟩
   case etter34_4 n mot =>
     have hi : ∀ p ∈ K.kravet .vederlag, p.navn = n → p.har .p34_4 mot = true := hi
-    rw [e] at hi
+    have h44 : ∀ p ∈ K.kravet .vederlag, p.navn = n → p.oppgjoer = .form .regning := h44 n mot rfl
+    rw [e] at hi h44
     refine i_posten hk hu n _ .p34_4 mot (fun p hp hn x hx => ?_) fun _ _ => ⟨rfl, rfl⟩
-    exact ⟨merknaden_kan_alltid_legges_til u p x mot hx (hi p hp hn), ⟨_, by simp [Utfylt.mot, Utfylt.med34_4]; rfl, mot_ogMot _ _⟩, med34_4_staar _ x mot⟩
+    exact ⟨merknaden_kan_alltid_legges_til u p x mot hx (h44 p hp hn) (hi p hp hn), ⟨_, by simp [Utfylt.mot, Utfylt.med34_4]; rfl, mot_ogMot _ _⟩, med34_4_staar _ x mot⟩
 
 /-- **Innsigelsen etter 32.2 kan alltid legges til** svaret på forholdet, også når BH frafaller pålegget (82 B), og når TE ikke påberoper en endring (83 A). -/
 theorem varselet_etter_32_2_kan_angripes (K : Kjerne) (t : Tilfeller Standpunkt) (h : svaretOmForholdetKanSendes fasit K t = true) :
@@ -352,9 +360,12 @@ theorem datoene_med (K : Kjerne) (i : Varselinnsigelse) (om : Begge (Option Utfy
     | _ => exact andre (fun _ => rfl) (by simp [datoeneMed])
 
 /-- **Den generelle regelen:** Kan BH sende et brev, kan de også sende det med hver av innsigelsene mot det de svarer på. Innsigelsen er med, og alt annet de valgte, står. Setningen kan brukes på nytt på
-brevet den gir, så BH kan også legge til flere. `finnes` er ikke et unntak: Innsigelsen etter 33.6.2 må vise til en forespørsel, og varslene BH viser til, er blant dem kravposten viser til. -/
+brevet den gir, så BH kan også legge til flere. `h33` og `h44` er hva kravet gjelder: Innsigelsen etter 34.3.3 krever at kravposten er krevd etter enhetspriser, og merknaden etter 34.4 at den er krevd som regningsarbeid (VS-U167). TE avgjør det, og ikke BH i svaret.
+`finnes` sier at innsigelsen etter 33.6.2 viser til en forespørsel, og at varslene BH viser til, er blant dem kravposten viser til. -/
 theorem den_generelle_regelen (h : List Hendelse) (b : Brev) (t : Option (Tilfeller Standpunkt)) (om : Begge (Option Utfylling)) (vs : List (Varsel × Bool)) (g : Bool) (hb : b.innhold = .bh t om vs g)
-    (hg : gyldig fasit (kjoer fasit h ar).kjerne b = true) (i : Varselinnsigelse) (hi : i.finnes (kjoer fasit h ar).kjerne b.dato) :
+    (hg : gyldig fasit (kjoer fasit h ar).kjerne b = true) (i : Varselinnsigelse) (hi : i.finnes (kjoer fasit h ar).kjerne b.dato)
+    (h33 : ∀ n mot, i = .etter34_3_3 n mot → ∀ p ∈ (kjoer fasit h ar).kjerne.kravet .vederlag, p.navn = n → p.oppgjoer.erEnhetspriser = true)
+    (h44 : ∀ n mot, i = .etter34_4 n mot → ∀ p ∈ (kjoer fasit h ar).kjerne.kravet .vederlag, p.navn = n → p.oppgjoer = .form .regning) :
     let K := (kjoer fasit h ar).kjerne
     gyldig fasit K { b with innhold := .bh (forholdetMed i t) (svareneMed K i om) vs g, datoer := datoeneMed i om b.datoer } = true ∧ (∀ x ∈ b.datoer, x ∈ datoeneMed i om b.datoer) ∧
     (∀ a, t = some a → ∃ a', forholdetMed i t = some a' ∧ staarForholdet a a' ∧ (i.slag = none → a'.innsigelser = [.forSent .p32_2])) ∧
@@ -375,7 +386,7 @@ theorem den_generelle_regelen (h : List Hendelse) (b : Brev) (t : Option (Tilfel
     simp only [svareneMed, hent_lag, hu]
     split
     · rename_i he
-      have := svaret_med_innsigelsen ar h b.dato s u i he ha hi
+      have := svaret_med_innsigelsen ar h b.dato s u i he ha hi h33 h44
       exact ⟨_, rfl, this.2.2, fun _ => this.2.1, this.1⟩
     · exact ⟨u, rfl, u.staar_self, fun h => absurd h ‹_›, ha⟩
   have hN : ∀ s, (om.hent s).isSome = ((svareneMed K i om).hent s).isSome := by
@@ -405,6 +416,25 @@ theorem den_generelle_regelen (h : List Hendelse) (b : Brev) (t : Option (Tilfel
   · obtain ⟨a', h1, h2, h3, -⟩ := hF a ha; exact ⟨a', h1, h2, h3⟩
   · obtain ⟨u', h1, h2, h3, -⟩ := hS s u hu; exact ⟨u', h1, h2, h3⟩
 
+/-- Vilkårene i den generelle regelen er nødvendige: BH kan ikke gjøre innsigelsen etter 34.3.3 mot en fast sum eller regningsarbeid, eller ha merknaden etter 34.4 mot noe annet enn regningsarbeid (VS-U167). -/
+theorem hva_kravet_gjelder (s : Slag) (u : Utfylling) (p : Kravpost) (x : Utfylt) (h : x.kanSendes fasit s u p = true) :
+    ((x.mot .p34_3_3).isSome = true → p.oppgjoer.erEnhetspriser = true) ∧ (x.merknad.isSome = true → p.oppgjoer = .form .regning) := by
+  simp only [Utfylt.kanSendes, Bool.and_eq_true] at h
+  refine ⟨fun hm => ?_, fun hm => ?_⟩
+  · have h1 := h.1.1.1.1.1.1
+    cases hr : x.resten with
+    | dager => simp [Utfylt.mot, hr] at hm
+    | beloep => simp [Utfylt.mot, hr] at hm
+    | form m m' g i =>
+      cases m' with
+      | none => simp [Utfylt.mot, hr] at hm
+      | some vs =>
+        simp only [hr, Rest.stemmer, Bool.and_eq_true, Option.all_some] at h1
+        exact h1.1.1.2.1
+  · cases hk : x.merknad with
+    | none => simp [hk] at hm
+    | some vs => have := h.2; simp only [hk, Option.all_some, Bool.and_eq_true, decide_eq_true_eq] at this; exact this.1
+
 theorem leddet_bak {j : Innsigelse} (i : Innsigelse) (t : Tilfeller Oppgjoer) (a : Sagt) (hj : j ∈ t.innsigelser) : j ∈ (a.foran fasit i t).innsigelser := by
   cases a <;> simp [Sagt.foran, fasit, Tilfeller.innsigelser, hj]
 theorem leddet_bak_hvisJa {j : Innsigelse} (b : Bool) (i : Innsigelse) (a : Oppgjoer) (t : Tilfeller Oppgjoer) (hj : j ∈ t.innsigelser) : j ∈ (hvisJa b i a t).innsigelser := by
@@ -416,7 +446,7 @@ theorem innsigelsen_har_et_ledd (s : Slag) (u : Utfylling) (p : Kravpost) (x : U
   have key : .forSent q m ∈ (x.resten.tilfeller p.oppgjoer).innsigelser := by
     cases hr : x.resten with
     | dager b e => cases q <;> cases b <;> simp_all [Utfylt.mot, Rest.tilfeller, Tilfeller.innsigelser]
-    | beloep b c e => cases q <;> cases b <;> cases c <;> simp_all [Utfylt.mot, Rest.tilfeller, medBeloep, Tilfeller.innsigelser]
+    | beloep b e => cases q <;> cases b <;> simp_all [Utfylt.mot, Rest.tilfeller, Tilfeller.innsigelser]
     | form a c g i =>
       cases q <;> simp_all [Utfylt.mot] <;> subst h <;> unfold Rest.tilfeller formene <;> simp only <;> split
       · exact leddet_bak_hvisJa _ _ _ _ (List.mem_cons_of_mem _ (by simp [hvisJa, Tilfeller.innsigelser]))

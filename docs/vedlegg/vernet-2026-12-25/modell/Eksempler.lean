@@ -55,7 +55,7 @@ def sagt : Option Nat → Sagt
   | some n => .godkjenner n
   | none => .ingenting
 /-- Det BH godkjenner av beløpene, uten innsigelser. -/
-def kr (godkjent : Nat) : Utfylt := { resten := .beloep none none godkjent }
+def kr (godkjent : Nat) : Utfylt := { resten := .beloep none godkjent }
 def kroner (ns : List Nat) : Option Utfylling := some { poster := ns.map kr }
 /-- Dagene for hver frist, uten innsigelser. -/
 def dager (ns : List Nat) : Option Utfylling := some { poster := ns.map fun n => { resten := .dager none n } }
@@ -141,7 +141,7 @@ def stengt : List H := vederlaget13 ++ [bh 3 6 godkj (kroner [500]), eo false [(
 
 -- TE krever 120 000 kr for betong og 80 000 kr for armering. BH mener at det ble varslet for sent om betongen etter 34.1.3, der 40 000 kr står igjen, og om armeringen etter 34.1.2. Den gjelder ikke betongen.
 def toArbeider : H := (te 1 5 paab (some (.krever [⟨1, .sum 120000, [drift 1], true⟩, ⟨2, .sum 80000, [], false⟩] []))).med [(1, 1)]
-def betongen (b : Sagt) : Option Utfylling := some { forSent := true, poster := [{ forSent := b, resten := .beloep (some ([drift 1], 40000)) none 120000 }, kr 80000] }
+def betongen (b : Sagt) : Option Utfylling := some { forSent := true, poster := [{ forSent := b, resten := .beloep (some ([drift 1], 40000)) 120000 }, kr 80000] }
 def betong (b : Sagt) : List H := [toArbeider, bh 2 7 godkj (betongen b), te 3 9 none godta]
 #guard avvist (betong .gjelderIkke) = [] && decide ((ved (betong .gjelderIkke)).avklart = navngitt [(1, 40000), (2, 0)]) && sm (betong .gjelderIkke) = 40000
 #guard (ved (betong .gjelderIkke)).svar.map (·.map (·.svar)) = some [.hvis (.forSent .p34_1_3 [drift 1]) (.sum 40000) (.alltid (.sum 120000)), .hvis (.forSent .p34_1_2) (.sum 0) (.alltid (.sum 80000))]

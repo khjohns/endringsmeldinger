@@ -35,7 +35,7 @@ def sist (R : Regler) (h : List H) : Bool := avv R h (h.length - 1)
 #guard faller { innsigelsenGjelderNoe := false } fun R => sist R (e38 ++ [bh 3 9 none (some { forSent := true, poster := [{ kr 400 with forSent := .gjelderIkke }] })])
 -- 82 B og 83 A
 #guard faller { subsidiaertFrafall := false } fun R => !avv R frafallGodtatt 1
-#guard [ikkeSaerskilt, ikkeEndring, varselVedEndring, sviktEllerEndring, justeringIkkeKrevd, fastSumUtenVarsel, merknadPaaFastSum].all fun h => faller { innsigelsenKanAlltidGjoeres := false } fun R => !avv R h 1
+#guard [ikkeSaerskilt, ikkeEndring, varselVedEndring, sviktEllerEndring, justertUtenAaSiDet].all fun h => faller { innsigelsenKanAlltidGjoeres := false } fun R => !avv R h 1
 -- Den generelle regelen, prøvd uten setningene i bevisene
 def kanLeggesTil (h : List H) (R : Regler) : Bool := Korte.innsigelseneKanLeggesTil R ⟨h, kjoer R h, {}⟩
 #guard faller { subsidiaertFrafall := false } (kanLeggesTil [te 1 1 paal, bh 2 5 frafall])
