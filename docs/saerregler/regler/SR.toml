@@ -734,22 +734,28 @@ dekker = [
 
 [[regel]]
 id = "SR-66"
-regel = "Alle i byggherrens kontraktsteam kan legge fram svarene i ett brev, med brevteksten og verdien, for én godkjenner, også en som er med i flere av byggherrens team. Godkjenneren er en annen enn saksbehandleren og er med i et av byggherrens kontraktsteam, ikke i et av totalentreprenørens og ikke med leserolle."
+regel = "Alle i byggherrens kontraktsteam kan legge fram svarene i ett brev, med brevteksten og verdien, for én godkjenner, også en som er med i flere av byggherrens team. Godkjenneren er en annen enn saksbehandleren og er med i et av byggherrens kontraktsteam, ikke i et av totalentreprenørens og ikke med leserolle. Et svar som ikke er godkjent, kan ikke sendes."
 sted = [
+  "server/saker.ts:sendKommando",
   "server/godkjenner.ts:leggFram",
   "server/godkjenning.ts:lagPakke",
   "database/objekter/koe_api.lag_godkjenningspakke.sql",
   "database/objekter/koe.kan_godkjenne.sql",
 ]
-belegg = ["GFK-U34 punkt 1", "GFK-U34 punkt 3", "GFK-U34 punkt 1–4", "GFK-U48"]
+belegg = ["GFK-U34 punkt 1", "GFK-U34 punkt 3", "GFK-U34 punkt 1–4", "GFK-U34 punkt 2", "GFK-U48"]
 tester = [
   "server/tester/godkjenning.test.ts: basen godtar ikke den som la fram svaret, som godkjenner (GFK-U34 punkt 1)",
+  "server/tester/godkjenning.test.ts: et svar sendt direkte avvises, og det samme svaret sendes når det er godkjent (GFK-U34 punkt 1)",
+  "server/tester/godkjenning.test.ts: byggherrens innlegg sendes uten godkjenning (GFK-U34 punkt 2)",
 ]
 utfall = "med videre"
-endring = "Byggherrens svar kan fortsatt sendes uten godkjenning. Sperren kommer sammen med visningen, og endringsordren i en egen del (#818). Totalentreprenøren skal også kunne velge en godkjenner for brevene sine (GFK-U47)."
+endring = "Endringsordren skal også godkjennes, i en egen del (#818). Totalentreprenøren skal også kunne velge en godkjenner for brevene sine (GFK-U47)."
 dekning = "utenfor kjernen"
 tema = ["godkjenning", "fullmakt"]
 dekker = [
+  "K:server/saker.ts:sendKommando:SVARET_MAA_GODKJENNES",
+  "M:S818w",
+  "M:S818x",
   "M:S818b",
   "M:S818c",
   "M:S818g",
