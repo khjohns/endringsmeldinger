@@ -7,14 +7,14 @@
 | frister | 4 | 25907 | 32336 | 0 |
 | justerte | 3 | 18016 | 8514 | 0 |
 | ny-sak | 4 | 9002 | 6465 | 0 |
-| to-poster | 4 | 46401 | 36424 | 0 |
+| to-poster | 4 | 50931 | 35974 | 0 |
 | tre-poster | 4 | 11921 | 16220 | 0 |
 
 # Lange, tilfeldige forløp
 
 | Forløp | Hendelser som tas imot | Hendelser som avvises | Brudd på kontrollene |
 | --- | --- | --- | --- |
-| 500 forløp med 40 hendelser, fra frø 1 | 12288 | 7712 | 0 |
-| 500 forløp med 40 hendelser, fra frø 501 | 12222 | 7778 | 0 |
-| 500 forløp med 40 hendelser, fra frø 1001 | 12310 | 7690 | 0 |
-| 500 forløp med 40 hendelser, fra frø 1501 | 12299 | 7701 | 0 |
+| 500 forløp med 40 hendelser, fra frø 1 | 12290 | 7710 | 0 |
+| 500 forløp med 40 hendelser, fra frø 501 | 12225 | 7775 | 0 |
+| 500 forløp med 40 hendelser, fra frø 1001 | 12285 | 7715 | 0 |
+| 500 forløp med 40 hendelser, fra frø 1501 | 12302 | 7698 | 0 |

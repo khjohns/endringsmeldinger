@@ -92,10 +92,13 @@ def funn9 (g : Nat) : List H := [(te 1 1 paab (some (.krever [⟨1, .sum 100, [d
   bh 2 16 godkj (some { poster := [{ resten := .beloep (some ([drift g], 0)) 100 }] }), (te 3 17 none (some (.viserTil [(1, drift g, drift 3)]))).med [(3, 1)], te 4 18 none godta]
 #guard avvist (funn9 1) = [] && decide ((ved (funn9 1)).svar ≠ (ved (funn9 2)).svar) && decide ((ved (funn9 1)).avklart = navngitt [(1, 0)])
 
--- Funn 10 (P8 og P12): Påberopelsen bygger på to varsler etter 32.2. BH mener at bare det siste kom for sent, og godkjenner forholdet. Mener de det om begge, er svaret avslag.
-def funn10a : List H := [(te 1 5 (paab 1 .paaleggFraByggherren [dok .p32_2 2, dok .p32_2 4])).med [(2, 2), (4, 4)], bh 2 10 (forSent322 .godkjent [dok .p32_2 4] .godkjent),
-  bh 3 11 (forSent322 .godkjent [dok .p32_2 2, dok .p32_2 4] .godkjent)]
-#guard avvist funn10a = [2] && (kjoer fasit funn10a).kjerne.forhold.avklart fasit
+-- Funn 10 (80 A): Påberopelsen bygger på to varsler etter 32.2, og BH mener at bare det siste kom for sent. Da har de ingen innsigelse, og godkjenningen gjelder. Innsigelsen kan ikke gjøres mot det ene varselet.
+-- Har de en innsigelse, er svaret avslag når den fører fram.
+def paaberoptMedTo : H := (te 1 5 (paab 1 .paaleggFraByggherren [dok .p32_2 2, dok .p32_2 4])).med [(2, 2), (4, 4)]
+def funn10a : List H := [paaberoptMedTo, bh 2 10 (some (.hvis (.forSent .p32_2 [dok .p32_2 4]) .godkjent (.alltid .godkjent))), bh 3 11 (forSent322 .godkjent .godkjent), bh 4 12 godkj]
+def funn10c : List H := [paaberoptMedTo, bh 2 10 (forSent322 .godkjent), te 3 12 (some .godtarAvslaget)]
+#guard avvist funn10a = [1, 2] && (kjoer fasit funn10a).kjerne.forhold.avklart fasit
+#guard avvist funn10c = [] && !(kjoer fasit funn10c).kjerne.forhold.avklart fasit && !(kjoer fasit funn10c).kjerne.forhold.staar
 -- 76 D punkt 4: BH kan be om dagene så lenge saken er åpen, også når TE har godtatt innsigelsen etter 32.2, og etter at TE har krevd dager.
 def funn10b : List H := [te 1 1 paal none none [.p33_4], bh 2 2 (forSent322 .godkjent), te 3 3 (some .godtarAvslaget), spoer 4 10]
 #guard avvist funn10b = [] && avvist (stein ++ [spoer 4 16, spoer 5 17]) = [] && (kjoer fasit (stein ++ [spoer 4 16])).kjerne.forespoersler.map (·.krevdFoer) = [false, true]
@@ -129,9 +132,9 @@ def forloepene : List (String × List (List H)) := [
   ("noen-av-dagene-11-av-15", [noenAvDagene (some 11)]), ("noen-av-dagene-uten-tall", [noenAvDagene none]), ("to-innsigelser", [toInnsigelser none 6 11]), ("to-innsigelser-motsier", [toInnsigelser (some 7) 6 11]),
   ("funn-1", [toInnsigelser (some 0) 6 11]), ("funn-2-dager", [funn2]), ("funn-2-kroner", [funn2kr]), ("funn-2-ikke-betongen", [betong .gjelderIkke]), ("funn-2-ingenting-om-betongen", [betong .ingenting]),
   ("funn-3-tapt", [funn3 none]), ("funn-3-ord", [funn3 (some 1)]), ("funn-4", [funn4, funn4ny]), ("funn-5-trukket", [funn5 .trekker, funn5ny]), ("funn-5-godtatt", [funn5 .godtarAvslaget, funn5ny]),
-  ("funn-6", [funn6]), ("funn-6-dokument", [funn6dok]), ("funn-7", [funn7]), ("funn-8", [funn8]), ("funn-9-a", [funn9 1]), ("funn-9-b", [funn9 2]), ("funn-10-a", [funn10a]), ("funn-10-b", [funn10b]),
+  ("funn-6", [funn6]), ("funn-6-dokument", [funn6dok]), ("funn-7", [funn7]), ("funn-8", [funn8]), ("funn-9-a", [funn9 1]), ("funn-9-b", [funn9 2]), ("funn-10-a", [funn10a]), ("funn-10-b", [funn10b]), ("80-a-innsigelse", [funn10c]),
   ("funn-12", [funn12]), ("78-c-avslag-og-to-kravposter", [samlet ++ [bh 5 11 none (kroner [120000, 80000])]]), ("78-c-frister", [fristB .gjelderIkke]), ("79-a", [glemt ++ [kortBrev 3 35 3]]),
-  ("krav-i-en-annen-sak", [koe1, koe2]), ("rs-31", [rs31 (some .justerteEnhetspriser)]), ("rs-31-uten-svar", [rs31 none]), ("rs-31-tilbud", [rs31 (some .enhetspriser) true]),
+  ("krav-i-en-annen-sak", [koe1, koe2]), ("rs-31", [rs31 (some .justerteEnhetspriser)]), ("rs-31-uten-svar", [rs31 none]),
   ("fast-sum-regning-ord", [fastSum (.medOrd 1)]), ("fast-sum-regning-uten-ord", [fastSum .ingenting]),
   ("v30-v38", [justert true ++ [bh 2 3 godkj (formsvar (some .enhetspriser) none j3), te 3 5 none godta]]), ("v31-v33", [justert true ++ [bh 2 3 godkj (formsvar (some .regning) (some .enhetspriser) j3), te 3 5 none godta]]),
   ("tilbud-og-avslag", [justert ++ [bh 2 3 godkj (formsvar (some .enhetspriser) none [] j33 false none true), te 3 5 none godta]])]

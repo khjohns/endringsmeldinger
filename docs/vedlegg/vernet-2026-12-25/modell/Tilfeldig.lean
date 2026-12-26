@@ -158,7 +158,7 @@ def fraBh (K : Kjerne) : T Innhold := do
   let erPaaberopt := K.forhold.paaberopt.isSome
   let t ← kanskje (if erPaaberopt then (if K.forhold.besvart then 15 else 60) else 2) (velg (
     [.alltid .godkjent, .alltid .godkjent, .alltid .avslaatt, .alltid .frafalt] ++
-    if K.forhold.erEndring then [.hvis (.forSent .p32_2 ((K.forhold.paaberopt.map (·.varsler)).getD [])) .avslaatt (.alltid .godkjent)] else []))
+    if K.forhold.erEndring then [.hvis (.forSent .p32_2) .avslaatt (.alltid .godkjent)] else []))
   let ett (s : Slag) : T (Option Utfylling) := do if ← sjanse (if (K.spor.hent s).svar.isSome then 25 else 65) then svar K s else return none
   let om : Begge (Option Utfylling) := ⟨← ett .vederlag, ← ett .frist⟩
   let vs ← if K.varslet.isEmpty then pure none else kanskje 12 (velg K.varslet)

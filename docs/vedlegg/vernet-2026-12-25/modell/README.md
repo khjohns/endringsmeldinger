@@ -20,8 +20,9 @@ Den er skrevet om fra [`be917fe`](https://github.com/khjohns/endringsmeldinger/t
 | Innsigelsene etter 33.4, 33.6.2 og 34.1.2 gjøres for hele kravet. BH kan si at innsigelsen ikke gjelder en kravpost eller en frist, og da finnes ikke leddet der. Sier de ikke noe, er tallet 0, og godkjenner de en oppgjørsform uten beløp, er kravposten tapt. | `Sagt`, `Sagt.foran` | 78 C, 77 D |
 | En innsigelse gjelder minst én kravpost eller frist. **Arbeidsvalg, se under.** | `svaretKanSendes` | OV-U115 punkt 25 |
 | BH kan svare med en oppgjørsform på en kravpost med fast sum. De sier da ikke hva som gjelder hvis TE får rett om den faste summen, og beskriver med ord det som står igjen etter 34.1.2. Et beløp kan de ikke skrive der. | `Rest.stemmer`, `Sagt.stemmer` | [arbeidsvalg 2](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088403261), OV-U115 punkt 24 |
-| Har BH innsigelsen etter 34.3.3, og mener de at en annen oppgjørsform gjelder, sier de også om enhetsprisene justeres hvis de likevel gjelder. | `Rest.stemmer` | OV-U115 punkt 23, RS-31 |
-| Avslår BH justeringen og har en innsigelse, er rekkefølgen en annen oppgjørsform, avslaget, 34.1.3 og 34.3.3. Avslaget er enhetsprisene uten justering, og begrensningen etter 34.1.3 gjelder i hvert ledd foran den. Det gjelder også når de ber om tilbud. | `formene` | VS-U158, V30, V31, V33, V38 |
+| BH svarer samlet på om forholdet ble varslet i tide etter 32.2. Mener de at et av varslene kom i tide, har de ingen innsigelse. Fører innsigelsen fram, er retten til å påberope endringen tapt. | `svaretOmForholdetKanSendes` | [80 A](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089609400) |
+| Har BH innsigelsen etter 34.3.3, og mener de at en annen oppgjørsform gjelder, sier de også om enhetsprisene justeres hvis de likevel gjelder. | `Rest.justeringenErBesvart` | OV-U115 punkt 23, RS-31 |
+| Avslår BH justeringen og har en innsigelse, er rekkefølgen en annen oppgjørsform, avslaget, 34.1.3 og 34.3.3. Avslaget er enhetsprisene uten justering, og begrensningen etter 34.1.3 gjelder i hvert ledd foran den. Ber de om tilbud, se [spørsmål 81](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089622671). | `formene` | VS-U158, V30, V31, V33, V38 |
 | BH kan be om dagene så lenge saken er åpen. TE sier hvilke forespørsler et brev svarer på, også fra en annen sak eller i et dokument. Krever TE dager etterpå uten å si det, vises kravet, også når BH spurte i en annen sak. | `Forespoersel.etterTe`, `svarerPaaKanStemme` | 76 D punkt 4, 70 A |
 | Innsigelsen etter 33.6.2 viser til en forespørsel BH har sendt i et brev, også i en annen sak. | `svaretKanSendes` | 76 D punkt 5, 71 B |
 | Den nye saken viser hvordan den forrige ble avsluttet. | `Arv.avsluttet` | P20 |
@@ -44,7 +45,7 @@ Den er skrevet om fra [`be917fe`](https://github.com/khjohns/endringsmeldinger/t
 | | BH kan svare med en oppgjørsform på en fast sum, og beskrive med ord det som står igjen. De kan ikke skrive et beløp for innsigelsen etter 34.1.2 da | `fast_sum_kan_besvares_med_en_form`, `ikke_beloep_med_en_form` |
 | | BH kan alltid gjøre innsigelsene mot fristen, hver for seg og sammen, med de tallene de vil. *Ikke bevist* sammen med hindringen | `fristen_kan_alltid_besvares` |
 | | BH kan alltid be om dagene i en åpen sak, og løsningen viser hver forespørsel og brevene etterpå | `bh_kan_alltid_spoerre`, `forespoerselen_varer`, `brevet_vises_ved_forespoerselen` |
-| | Har BH innsigelsen etter 34.3.3, sier svaret at enhetsprisene bare justeres slik de måtte forstå hvis den fører fram. Det gjelder også når de ber om tilbud, og da godtar de ikke oppgjørsformen til TE i noe ledd | `begrensningen_er_med`, `tilbud_uten_godtakelse` |
+| | Har BH innsigelsen etter 34.3.3, sier svaret at enhetsprisene bare justeres slik de måtte forstå hvis den fører fram. Forutsetningen er at de ikke ber om tilbud | `begrensningen_er_med` |
 | | Avslår BH justeringen, får TE aldri justerte priser ved å godta. Kom varselet etter 34.1.3 for sent, er begrensningen alltid med | `avslaget_staar`, `utgiftene_er_med` |
 
 **Når det blir sammenfall:** BH godkjenner betongen helt, og har innsigelsen etter 34.1.2 bare mot armeringen. Da er det ikke enighet om betongen før TE godtar hele svaret. Uten innsigelsen, og med full godkjenning av begge, er det enighet med en gang. Det følger av OV-U115 punkt 25, og er kjørt i `Funnene.lean`.
@@ -65,13 +66,12 @@ H1–H10, H12, 59 B, 24-11, datoene og de andre setningene om forholdet og endri
 1. **En innsigelse som ikke gjelder noen av kravpostene eller fristene, tas ikke imot.** BH fjerner den i stedet. Ellers kunne svaret både ha en innsigelse og gi enighet uten at TE godtar det (OV-U115 punkt 25). Arbeidsvalg, bekreftet av orkestratoren 26.12.
 2. **Mener BH at en fast sum er regningsarbeid, kan de ikke skrive et beløp for innsigelsen etter 34.1.2, bare ord.** Skriver de ikke noe, er kravposten tapt når innsigelsen fører fram. Vil de godkjenne et lavere fast beløp, svarer de med fast sum. Arbeidsvalg fra orkestratoren 26.12, etter OV-U115 punkt 24.
 3. «Har alt krevd dager» gjelder kravet som står når BH spør, ikke et trukket.
-4. Innsigelsen etter 32.2 kan gjelde bare noen av varslene. Er et annet varsel igjen, kan BH godkjenne forholdet. Dette er [spørsmål 80](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089544710) til oppdragsgiver, og er ikke avgjort.
-5. BH kan mene både at et varsel kom for sent, og at et annet mangler. Det er én innsigelse med ett tall ([arbeidsvalg 1](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088403261)). Modellen skiller ikke de to.
-6. **Ber BH om tilbud, kan de ikke godta justerte enhetspriser for det tilfellet at enhetsprisene gjelder.** De kan avslå justeringen for det tilfellet. OV-U115 punkt 5a sier at svaret ikke samtidig kan godta beregningsregelen, men ikke om det også gjelder et subsidiært svar. Ikke avgjort.
-7. Har BH innsigelsen etter 34.3.3, må de si om enhetsprisene justeres, også når de avslår oppgjørsformen uten å si hvilken som gjelder. OV-U115 punkt 23 nevner bare regningsarbeid.
+4. BH kan mene både at et varsel kom for sent, og at et annet mangler. Det er én innsigelse med ett tall ([arbeidsvalg 1](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088403261)). Modellen skiller ikke de to.
+5. Har BH innsigelsen etter 34.3.3, må de si om enhetsprisene justeres, også når de avslår oppgjørsformen uten å si hvilken som gjelder. OV-U115 punkt 23 nevner bare regningsarbeid.
 
 ## Ikke dekket
 
+- **BH ber om tilbud og har innsigelsen etter 34.3.3** ([spørsmål 81](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089622671)). Det er ikke avgjort hva svaret da skal si. Modellen er uendret: Innsigelsen står i svaret, men leddet sier ikke hva den fører til. Rettingen etter alternativ A ligger i `df716bdac`.
 - Når den ene innsigelsen fører fram, og en av de neste ikke gjør det. Svaret har ikke noe tall for det (76 D punkt 6).
 - Tallene for innsigelsene etter 33.6.1 og 34.1.3 må skrives. Vedtaket sier 0 bare for 33.4, 33.6.2 og 34.1.2.
 - Når en forespørsel ble levert til prosjekthotellet (75 A), begrunnelsene og tekstene, og når et standpunkt først ble gitt (funn 11).
@@ -80,7 +80,7 @@ H1–H10, H12, 59 B, 24-11, datoene og de andre setningene om forholdet og endri
 
 ## Forløpene
 
-[`forloepene.jsonl.gz`](resultater/forloepene.jsonl.gz) er forløpene til CI, 27 644 hendelser, og [`funnene.jsonl`](resultater/funnene.jsonl) er funnene for seg. `./forloep.sh <mappe>` skriver flere. [`Json.lean`](Json.lean) definerer formen, som er endret siden `031f4a31a`: `deler` er borte, og `hvisForSent`, `hvisSvaretForSent`, `hvis34_1_3` og `godkjenner` er nye eller har fått nye verdier. **`mot-modellen.ts` er ikke tilpasset eller kjørt mot disse filene.**
+[`forloepene.jsonl.gz`](resultater/forloepene.jsonl.gz) er forløpene til CI, 27 742 hendelser, og [`funnene.jsonl`](resultater/funnene.jsonl) er funnene for seg. `./forloep.sh <mappe>` skriver flere. [`Json.lean`](Json.lean) definerer formen, som er endret siden `031f4a31a`: `deler` er borte, og `hvisForSent`, `hvisSvaretForSent`, `hvis34_1_3` og `godkjenner` er nye eller har fått nye verdier. Innsigelsen etter 32.2 har ikke lenger `mot`. **`mot-modellen.ts` er ikke tilpasset eller kjørt mot disse filene.**
 
 **Hver linje er én hendelse:**
 
@@ -123,7 +123,7 @@ Posten har også ett av disse:
 
 **Leddene** er tallene i rekkefølge: `[{hvis: [{innsigelse, svar}], ellers, berOmTilbud, merknad344}]`, ett for hver post. `ledd` er `null` når det ikke står noe krav. `utfall` har dem i `svar`.
 
-- `innsigelse`: `{forSent: punkt, mot?: [varsel]}`, `{forSent: "p33_6_2", forespoersler: [brevnr]}`, `ikkeHindret`, `annenForm` eller `ingenJustering`. `mot` står etter 32.2, 34.1.3 og 34.3.3.
+- `innsigelse`: `{forSent: punkt, mot?: [varsel]}`, `{forSent: "p33_6_2", forespoersler: [brevnr]}`, `ikkeHindret`, `annenForm` eller `ingenJustering`. `mot` står etter 34.1.3 og 34.3.3, og ikke etter 32.2.
 - `svar` og `ellers`: et tall, en form, `{begrenset: form, etter: [punkt]}`, `tapt`, `formenAvslaatt`, `{staarIgjen: nr, av: svar}` eller `ikkeSagt`.
 
 **Utfallet:** `forholdetStaar`, `forholdetAvklart`, `summen`, `forlengelsen: [{navn, dager}]`, `avsluttet`, `stengt`, og:

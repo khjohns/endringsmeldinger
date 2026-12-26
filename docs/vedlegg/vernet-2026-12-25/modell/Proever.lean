@@ -45,7 +45,7 @@ def sist (R : Regler) (h : List H) : Bool := avv R h (h.length - 1)
 -- 76 D punkt 4 og 5
 #guard faller { forespoerselenMaaFinnes := false } fun R => avv R funn12 1
 #guard faller { forespoerselenMaaVaereSendt := false } fun R => sist R [te 1 1 paab none none [.p33_4], te 2 15 none none (krev [(1, 6)]), bh 3 28 godkj none (frist none [9] none none 6)]
--- P8 og P12: Innsigelsen etter 32.2 mot det eneste varselet gir avslag
+-- 80 A: Fører innsigelsen etter 32.2 fram, er retten tapt
 #guard faller { forSentErAvslag := false } fun R => avv R funn10a 2
 #guard faller { tomtBrevAvvises := false } fun R => (kjoer R funn12).brevene.length == 1
 -- S44 A

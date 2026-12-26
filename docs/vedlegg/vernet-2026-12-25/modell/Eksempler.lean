@@ -41,9 +41,9 @@ def paal (d : Nat := 1) : Option OmForholdet := paab d .paaleggFraByggherren
 def godkj : Option (Tilfeller Standpunkt) := some (.alltid .godkjent)
 def avslag : Option (Tilfeller Standpunkt) := some (.alltid .avslaatt)
 def frafall : Option (Tilfeller Standpunkt) := some (.alltid .frafalt)
-/-- Innsigelsen etter 32.2 mot varslene, og standpunktet ellers. -/
-def forSent322 (ellers : Standpunkt) (mot : List Varsel := [⟨.p32_2, .brev 1, 0⟩]) (ja : Standpunkt := .avslaatt) : Option (Tilfeller Standpunkt) :=
-  some (.hvis (.forSent .p32_2 mot) ja (.alltid ellers))
+/-- Innsigelsen etter 32.2, og standpunktet ellers. -/
+def forSent322 (ellers : Standpunkt) (ja : Standpunkt := .avslaatt) : Option (Tilfeller Standpunkt) :=
+  some (.hvis (.forSent .p32_2) ja (.alltid ellers))
 /-- Kravet med navn og tall. `viserTil` er varsler etter 33.4 eller 34.1.2 i et dokument eller i en annen sak. -/
 def krev (ps : List (Navn × Nat)) (vs : List Varsel := []) (trekker : List Navn := []) (viserTil : List Varsel := []) : Option Handling :=
   some (.krever (ps.map fun (n, k) => ⟨n, .sum k, vs, false⟩) trekker { viserTil })
@@ -184,17 +184,12 @@ def godtar (u : Option Utfylling) : Option (List (Navn × Oppgjoer)) := (ved (ju
 #guard godtar (formsvar (some .enhetspriser) none j3 [] true (some 7)) = some [(1, .staarIgjen 7 (.begrenset .enhetspriser [.p34_1_3]))]
 -- OV-U115 punkt 5a: Ber BH om tilbud, er det ikke sammenfall om kravposten, og de godtar ikke formen.
 #guard godtar (formsvar (some .regning) none [] [] false none true) = some []
-#guard avvist (justert ++ [bh 2 3 godkj (formsvar (some .justerteEnhetspriser) none [] [] false none true), bh 3 3 godkj (formsvar (some .regning) (some .justerteEnhetspriser) [] [] false none true)]) = [1, 2]
--- VS-U158: Avslår de justeringen og har innsigelsen etter 34.3.3, står begrensningen for det tilfellet at avslaget ikke fører fram, også når de ber om tilbud.
-#guard (ved (justert ++ [bh 2 3 godkj (formsvar (some .enhetspriser) none [] j33 false none true)])).svar.map (·.map (·.svar)) =
-  some [.hvis .ingenJustering (.form .enhetspriser) (.hvis (.forSent .p34_3_3 j33) (.begrenset .justerteEnhetspriser [.p34_3_3]) (.alltid .ikkeSagt))]
+#guard avvist (justert ++ [bh 2 3 godkj (formsvar (some .justerteEnhetspriser) none [] [] false none true), bh 3 3 godkj (formsvar (some .regning) (some .enhetspriser) [] [] false none true)]) = [1, 2]
 -- OV-U115 punkt 23 og RS-31: Regningsarbeid, og ellers justeres enhetsprisene slik de måtte forstå. Avvises: De sier ikke hva som gjelder hvis enhetsprisene gjelder.
-def rs31 (h : Option Form) (tilbud : Bool := false) : List H := justert ++ [bh 2 3 godkj (formsvar (some .regning) h [] j33 false none tilbud)]
+def rs31 (h : Option Form) : List H := justert ++ [bh 2 3 godkj (formsvar (some .regning) h [] j33)]
 #guard (ved (rs31 (some .justerteEnhetspriser))).svar.map (·.map (·.svar)) =
   some [.hvis .annenForm (.form .regning) (.hvis (.forSent .p34_3_3 j33) (.begrenset .justerteEnhetspriser [.p34_3_3]) (.alltid (.form .justerteEnhetspriser)))]
 #guard avvist (rs31 none) = [1] && avvist (justert ++ [bh 2 3 godkj (formsvar none none [] j33)]) = [1]
--- Ber de også om tilbud, kan de avslå justeringen, men ikke godta den for det tilfellet at enhetsprisene gjelder.
-#guard avvist (rs31 (some .enhetspriser) true) = [] && avvist (rs31 (some .justerteEnhetspriser) true) = [1]
 -- R2 og T8: Regningsarbeid besvares ikke med et beløp, og merknaden hindrer ikke sammenfall.
 def regning : List H := [te 1 1 paab (krevForm .regning), bh 2 3 godkj]
 #guard avvist (regning ++ [bh 3 5 none (kroner [50])]) = [2]
