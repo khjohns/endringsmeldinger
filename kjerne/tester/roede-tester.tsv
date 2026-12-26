@@ -75,13 +75,12 @@ brevtekst		resten	oppsettet må bruke et brev	OV-U150 punkt 1	to avsnitt for sam
 brevtekst		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	brevtekst i et registrert brev gjør raden ikke forstått
 brevtekst		resten	venter til etter fase 2	kravet om frist viser til et varsel i et dokument, og datoen rettes der (VS-U146 punkt 10 og 11, ikke bygget)	registrert korrespondanse omtales med parten, typen og datoen (LV-U42)
 brevtekst		resten	vedtaket har fjernet regelen	OV-U150 punkt 1	beskrivelsen lagres med registrert korrespondanse med virkning, og står den i et brev fra løsningen, er raden ikke forstått (OV-U79, arbeidsvalget 2 A 16.11 i #807)
-brukerforloep		resten	annet	bevis-sakene i docs/domenetabell legger til varsler med virkning, og må skrives om (OV-U150 punkt 1, VS-U146 punkt 10)	BF-48C
-brukerforloep		resten	annet	bevis-sakene i docs/domenetabell legger til varsler med virkning, og må skrives om (OV-U150 punkt 1, VS-U146 punkt 10)	BF-49
-brukerforloep		resten	annet	bevis-sakene i docs/domenetabell legger til varsler med virkning, og må skrives om (OV-U150 punkt 1, VS-U146 punkt 10)	BF-50
-brukerforloep		resten	annet	bevis-sakene i docs/domenetabell legger til varsler med virkning, og må skrives om (OV-U150 punkt 1, VS-U146 punkt 10)	en omstart gir samme journal, med samme ID-er og tidsstempler
-brukerforloep		resten	annet	bevis-sakene i docs/domenetabell legger til varsler med virkning, og må skrives om (OV-U150 punkt 1, VS-U146 punkt 10)	journalen ved et kontrollpunkt er begynnelsen av hele journalen
-brukerforloep		resten	annet	bevis-sakene i docs/domenetabell legger til varsler med virkning, og må skrives om (OV-U150 punkt 1, VS-U146 punkt 10)	dekningsoversikten og startjournalene stemmer med forløpsfilene
-brukerforloep		resten	annet	bevis-sakene i docs/domenetabell legger til varsler med virkning, og må skrives om (OV-U150 punkt 1, VS-U146 punkt 10)	startjournalene har den faste regelversjonen, ikke kjernens (#2294)
+brukerforloep		vederlaget	venter til etter fase 2	steg som bygger på et varsel i et dokument, avvises (VS-U146 punkt 10, ikke bygget)	BF-48C
+brukerforloep		vederlaget	venter til etter fase 2	steg som bygger på et varsel i et dokument, avvises (VS-U146 punkt 10, ikke bygget)	BF-49
+brukerforloep		vederlaget	venter til etter fase 2	stopper på BF-48C, som venter på varselet i et dokument (VS-U146 punkt 10, ikke bygget)	en omstart gir samme journal, med samme ID-er og tidsstempler
+brukerforloep		vederlaget	venter til etter fase 2	stopper på BF-48C, som venter på varselet i et dokument (VS-U146 punkt 10, ikke bygget)	journalen ved et kontrollpunkt er begynnelsen av hele journalen
+brukerforloep		vederlaget	venter til etter fase 2	stopper på BF-48C, som venter på varselet i et dokument (VS-U146 punkt 10, ikke bygget)	dekningsoversikten og startjournalene stemmer med forløpsfilene
+brukerforloep		vederlaget	venter til etter fase 2	stopper på BF-48C, som venter på varselet i et dokument (VS-U146 punkt 10, ikke bygget)	startjournalene har den faste regelversjonen, ikke kjernens (#2294)
 byggedel1		vederlaget	venter til etter fase 2	et varsel eller krav i et dokument skulle hatt virkning (OV-U150 punkt 1)	et avslag lagret med sammenfall er ikke forstått; kontrollsak: slik kjernen skrev det
 byggedel1		vederlaget	venter til etter fase 2	oppsettet eller regelen hviler på noe som er lagt til (OV-U150 punkt 1)	en merking gjør saken ikke forstått, også i et registrert dokument (OV-U7, arbeidsvalget 16.10 på #587)
 byggedel1		vederlaget	venter til etter fase 2	oppsettet eller regelen hviler på noe som er lagt til (OV-U150 punkt 1)	kontrollsak: svaret har én virkning per standpunkt og er forstått
