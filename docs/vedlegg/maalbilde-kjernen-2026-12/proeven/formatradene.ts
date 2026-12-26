@@ -98,11 +98,17 @@ export const SU: Rad[] = [
   { id: 'SU-50a', hendelser: [P], merknad: 'Forespørselen fra en åpen sak står i N53 og N53c.' },
   { id: 'SU-50b', hendelser: [P], merknad: 'Forespørselen som ikke tas imot, står i N53d.' },
   { id: 'SU-50c', hendelser: [P], merknad: 'Endringsordren på papir for en avsluttet sak står i N54.' },
-  ...(['SU-51', 'SU-52', 'SU-53', 'SU-54'] as const).map((id): Rad => ({ id, hendelser: [
+  ...(['SU-51', 'SU-52', 'SU-53'] as const).map((id): Rad => ({ id, hendelser: [
     teKrever('b1', 1, paalegg('k0', 1, [V0]), vederlagskrav('k1', [], [p('P1', 100, [])])),
     bhSvarer('b2', 5, forholdssvar('s0', 'k0', id === 'SU-51' || id === 'SU-53' ? 'avslaatt' : 'godkjent'), hele(vederlagssvar('s1', 'k1', post('P1', [], kr(100))))),
     ...(id === 'SU-53' ? [godtar(6, 's0', avslutter('k1'))] : []),
   ], merknad: 'Om sammenfallet er betinget, regnes av de samme svarene.' })),
+  // Dagene er godkjent 5.10 og ført i endringsordren 8.10. Fristen og fullmakten regnes i formatkontroll.ts.
+  { id: 'SU-54', hendelser: [
+    teKrever('b1', 1, paalegg('k0', 1, [V0]), fristkrav('k1', [varsel('v1', '33.4', henv('b1', 1)), varsel('v2', '33.6.1', henv('b1', 1))], [frist('T1', 10, ['v1', 'v2'])])),
+    bhSvarer('b2', 5, forholdssvar('s0', 'k0', 'godkjent'), hele(fristsvar('s1', 'k1', post('T1', [], dgr(10))))),
+    sier('eo', 'BH', 8, { id: 'o', art: 'endringsordre', omfatter: ['sak-1'], beskrivelse: 'x' }, { id: 'o1', art: 'post', spor: 'frist', gjelder: ['T1'], frister: [{ navn: 'T1', dager: 10 }] }),
+  ] },
 ];
 
 // ── Svaret på en kravpost ──

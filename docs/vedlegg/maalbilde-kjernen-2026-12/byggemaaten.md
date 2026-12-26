@@ -1,8 +1,8 @@
 # Hvordan den nye kjernen bygges
 
-25.12.2026. En vurdering, ikke et vedtak. TE er totalentreprenøren, BH er byggherren. Rettet etter [Codex om byggemåten](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8077158576), med [utfallene](proeving-av-codex-formatet.md#byggemåten). Kjernen er målt på `0002b1c`, og radene er fra [registeret over særreglene](../../saerregler/README.md).
+26.12.2026. En vurdering, ikke et vedtak. TE er totalentreprenøren, BH er byggherren. Rettet etter [Codex om byggemåten](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8077158576), med [utfallene](proeving-av-codex-formatet.md#byggemåten). Kjernen er målt på `0002b1c`, og radene er fra [registeret over særreglene](../../saerregler/README.md).
 
-**Anbefalingen: Bygg i en ny mappe, ett helt forløp om gangen, og bytt samlet.** Den første leveransen er en liten, ekte sak: TE oppretter, BH svarer, TE godtar, fra skjema til visning. **Den avgjør om en ny mappe er riktig.** Det er ikke prøvd ennå.
+**Anbefalingen: Bygg i en ny mappe, ett helt forløp om gangen, og bytt samlet.** Den første leveransen er en liten, ekte sak: TE oppretter, BH avslår forholdet, TE godtar, fra skjema til visning. **Den avgjør om en ny mappe er riktig,** etter [ett kriterium](#hva-steg-1a-avgjør). Det er ikke prøvd ennå.
 
 Det nye fra forrige utkast er at arbeidet deles etter forløp, og ikke etter hvor koden ligger. Lag for lag kan hvert steg bli grønt uten at en eneste sak virker.
 
@@ -46,16 +46,23 @@ Det er et minstetall, for en regel kan være feil selv om den kompilerer. **For 
 
 **Det sterkeste argumentet mot en ny mappe:** Det som må være med for at én sak skal virke, kan bli så mye at vi nærmer oss en hel kopi. Leseren, utledningen og skrivingen kjenner alle tre sporene. Prøven med 593 av 596 grønne tester var nettopp en hel kopi, og en del av kjernen alene er ikke prøvd.
 
-## Hva den første hele saken avgjør
+<a id="hva-den-første-hele-saken-avgjør"></a>
 
-Valget tas når forløpet virker i testbyggingen, før steg 2 starter.
+## Hva steg 1a avgjør
 
-| Hva vi ser | Valget |
-| --- | --- |
-| Testbyggingen bruker de samme filene i `server/` og `src/` som dagens løsning. Bare importen av kjernen er ulik | Behold den nye mappa |
-| Filer i `server/` eller `src/` må kopieres for å virke med begge kjernene | Bytt til integrasjonsgrenen: Kjernen endres der den står, på en egen gren, med grønn CI for hvert forløp |
+**Den nye mappa beholdes bare når alle vilkårene er oppfylt.** Er ett av dem ikke oppfylt, eller ikke vist når forløpet i steg 1a er ferdig, brukes integrasjonsgrenen: Kjernen endres der den står, på en egen gren, med grønn CI for hvert forløp.
 
-Økta som bygger steg 1, lister filene den måtte kopiere, og hvor mange moduler i kjernen forløpet trakk med seg. Det som er bygget, brukes videre uansett valg.
+| Nr. | Vilkåret | Slik kontrolleres det |
+| --- | --- | --- |
+| 1 | Begge byggingene bruker de samme filene i `server/` og `src/`. Ingen er kopiert | Lista over filene hver bygging tar med |
+| 2 | Hver bygging har én kjerne | Den samme lista. Ingen fil fra `kjerne/` er med i testbyggingen, og ingen fra `nykjerne/` i den vanlige |
+| 3 | De samme filene i `database/` bygger begge basene, og testene for dagens løsning er grønne etter migrasjonen den nye kjernen trenger | CI |
+| 4 | Ingen fil i `server/` eller `src/` spør hvilken kjerne eller hvilket brevformat den har | Søk i diffen, og reviewet |
+| 5 | Forløpet virker uten at vederlaget og fristen er flyttet | Lista over modulene i `nykjerne/`. Saksvisningen henter i dag inn begge |
+
+Økta som bygger steg 1a, fører svaret for hvert vilkår i PR-en, og hvor mange moduler forløpet trakk med seg. Orkestratoren avgjør av tabellen, før steg 1b starter. **Velges integrasjonsgrenen,** flyttes modulene fra `nykjerne/` til `kjerne/` på grenen. Stegene, forløpene og prøvene er de samme.
+
+**Det som taler mot at mappa består:** 28 filer i `server/` og `src/` importerer kjernen med en relativ sti, og ikke med `#kjerne`, blant dem `server/saker.ts`, `server/kommandoer.ts` og `src/lib/kontroll/nysak.ts` (talt 26.12, uten testene). Å la `#kjerne` peke et annet sted, er derfor ikke nok. Importene kan gjøres like før steg 1a, uten å endre noe annet.
 
 ## Testbyggingen
 
@@ -68,7 +75,7 @@ Den vanlige løsningen bygges en gang til, med den nye kjernen og en egen testba
 | **Det som ikke er bygget** | Avvises med en egen kode, og skjemaet tilbyr det ikke |
 | **Kjøringen** | `saksrute.ts` får en bryter for hvilken bygging den bruker. Forløpet i hvert steg kjøres der, med skjermbilder |
 
-**Mekanismen er ikke prøvd.** Det er det første steg 1 gjør.
+**Mekanismen er ikke prøvd.** Det er det første steg 1a gjør.
 
 ## I den nye mappa
 
@@ -80,8 +87,12 @@ Den vanlige løsningen bygges en gang til, med den nye kjernen og en egen testba
 | **CI** | `nykjerne/` legges til i typesjekken, `vite.config.ts`, `eslint.config.js`, feilinnføringene og skriptene i `docs/verktoy/` som leser kjernen |
 | **Registrene i dokumentasjonen** | `handlinger.toml`, `kjernehendelser.toml`, `relasjoner.toml` og `regler.json` følger hver PR |
 | **Vakten for flyttede moduler** | En fil i `nykjerne/` sier for hver modul om den står for tur, er flyttet eller faller. Endres en flyttet modul i `kjerne/`, må PR-en også endre den nye, eller si hvorfor ikke |
-| **Rettinger** | Fra steg 1 rettes `kjerne/` bare når demoen eller en prøve stopper |
-| **Byttet** | `kjerne/` slettes og `nykjerne/` får navnet, i én PR. Basen lages på nytt |
+| **Rettinger** | Fra steg 1a rettes `kjerne/` bare når demoen eller en prøve stopper |
+| **Byttet** | `kjerne/` slettes og `nykjerne/` får navnet, i én PR. Basen lages på nytt. Med integrasjonsgrenen flettes grenen inn i `main` i stedet |
+
+## Hva som er fasit
+
+**Vedtakene er fasit, og ikke modellen.** Modellen er en uavhengig beskrivelse nummer to. Er kjernen og modellen uenige om et forløp, avgjøres det mot vedtaket før PR-en merges, og PR-en sier hvilken av dem som var feil. Moteksemplene fra kontrollene av modellen blir egne prøver mot vedtakene. Modellen rettes ikke på nytt før leddene i svaret er avgjort.
 
 ## En regel kan trenge flere prøver
 

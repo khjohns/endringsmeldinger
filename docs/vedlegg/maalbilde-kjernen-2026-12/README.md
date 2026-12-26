@@ -7,7 +7,7 @@ Kartleggingen og utkastet til målbilde for [#3498](https://github.com/khjohns/e
 | [kartleggingen.md](kartleggingen.md) | Hva som faller, endres, mangler og står, samlet etter tema, feilene i dagens kjerne som ikke kommer av vedtakene, og spørsmålene om reglene |
 | **[kortversjon.md](kortversjon.md)** | **Målbildet for oppdragsgiver, på to sider** |
 | [maalbildet.md](maalbildet.md) | Grunnlaget: roten, prøvene, ti forløp og hvordan delene henger sammen |
-| [byggemaaten.md](byggemaaten.md) | Måtene å bygge på, hva den første hele saken avgjør, testbyggingen, og hver modul |
+| [byggemaaten.md](byggemaaten.md) | Måtene å bygge på, kriteriet for byggemåten i steg 1a, hva som er fasit, testbyggingen, og hver modul |
 | [byggestegene.md](byggestegene.md) og [stegene-radene.md](stegene-radene.md) | Stegene som utkast til issues, issuene som finnes, og radene hvert steg dekker |
 | [skjemaene-som-maa-skisseres.md](skjemaene-som-maa-skisseres.md) | Det skissene må svare på |
 | [spoersmaal-til-oppdragsgiver.md](spoersmaal-til-oppdragsgiver.md) | Spørsmålet som er klart, og det som ikke stilles |
@@ -16,7 +16,7 @@ Kartleggingen og utkastet til målbilde for [#3498](https://github.com/khjohns/e
 | [kontroll-av-kartleggingen.md](kontroll-av-kartleggingen.md) | Kontrollen av skjøtene og av radene med «Står». Rettingene er ført inn i radene |
 | [proeving-av-gemini-formatet.md](proeving-av-gemini-formatet.md) | Funnene fra Gemini om formatet, prøvd ett for ett |
 | [proeving-av-codex-g3.md](proeving-av-codex-g3.md) | De 32 funnene fra Codex om radene med «Står», prøvd mot koden |
-| **[proeving-av-codex-formatet.md](proeving-av-codex-formatet.md)** | Funnene fra Codex om formatet og byggemåten, med utfallene |
+| **[proeving-av-codex-formatet.md](proeving-av-codex-formatet.md)** | Funnene fra Codex om formatet og byggemåten, og de ti funnene om versjon 2, med utfallene |
 | [proeven/](proeven/) | Prøvekoden for utfallsdelen, og formatet som typer med forløpene som data |
 
 ## Kjøre prøvene

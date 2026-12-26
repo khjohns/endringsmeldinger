@@ -1,6 +1,6 @@
 # Målbildet for kjernen: grunnlaget
 
-25.12.2026. En vurdering, ikke et vedtak. Bygger på [kartleggingen](kartleggingen.md) og prøvene i [`proeven/`](proeven/). [Kortversjonen](kortversjon.md) er til oppdragsgiver. Hvordan det bygges, står i [byggemåten](byggemaaten.md), og rekkefølgen i [byggestegene](byggestegene.md).
+26.12.2026. En vurdering, ikke et vedtak. Bygger på [kartleggingen](kartleggingen.md) og prøvene i [`proeven/`](proeven/). [Kortversjonen](kortversjon.md) er til oppdragsgiver. Hvordan det bygges, står i [byggemåten](byggemaaten.md), og rekkefølgen i [byggestegene](byggestegene.md).
 
 **Brevet får den formen vedtakene beskriver, og en liten, ny del regner ut utfallet av brevene.** Kravet sier hvilke varsler hver kravpost bygger på, og svaret har en ordnet liste med tall for hver kravpost.
 
@@ -56,6 +56,8 @@ Forholdet er godkjent når ikke annet står. Beløpene er i tusen kroner, og all
 
 **Det modellen ikke har,** må utfallsdelen likevel ha: kravet om tilbud, V8, og hva som falt bort og ved hvilket brev (K-19).
 
+**Vedtakene er fasit.** At kjernen og modellen er like, viser bare at de to beskrivelsene er like ([byggemåten](byggemaaten.md#hva-som-er-fasit)).
+
 ## Tekniske valg
 
 | Valget | Anbefaling | Hvorfor |
@@ -63,8 +65,8 @@ Forholdet er godkjent når ikke annet står. Beløpene er i tusen kroner, og all
 | Dokumentet som egen hendelsestype, eller samme type med et felt | Egen type | Ellers holder det å glemme ett sted. Prisen er en endring i `koe_api.skriv_hendelse` ([formatet](formatet.md#dokumentet-som-egen-art)) |
 | Lean i CI, eller ferdige forløp i repoet | Ferdige forløp lages av Lean når modellen endres, og CI kjører dem. En nattlig jobb lager nye, tilfeldige | Lean er 1,4 GB utpakket, og forløpene kjører på sekunder uten |
 | Rette feilene i dagens kjerne først | Nei | Se [issuene i byggestegene](byggestegene.md#issuene-som-finnes) |
-| Hvor entydigheten prøves | For hvert spor, i steg 1, 3 og 4 | To ulike utfall skal aldri få det samme brevet. Lesingen med språkmodeller kjøres bare ved ny ordlyd, og ikke i CI |
-| Navnene i formatet | Godkjennes før steg 1, fra [lista](formatet.md#navnene) | De blir lagrede kontrakter |
+| Hvor entydigheten prøves | For hvert spor, i steg 1b, 3 og 4 | To ulike utfall skal aldri få det samme brevet. Lesingen med språkmodeller kjøres bare ved ny ordlyd, og ikke i CI |
+| Navnene i formatet | Godkjennes før steg 1a, fra [lista](formatet.md#navnene) | De blir lagrede kontrakter |
 
 ## Ikke kontrollert
 

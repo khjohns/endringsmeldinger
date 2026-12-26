@@ -46,9 +46,13 @@ def modulen(r):
 
 SERVEREN = ('SR', 'SL', 'D1', 'D2')
 STEG = {
-    1: 'Den første hele saken', 2: 'Dokumentene, datoene og den avsluttede saken', 3: 'Vederlaget', 4: 'Fristen', 5: 'Flere saker',
+    1: 'Den første hele saken (1a og 1b)', 2: 'Dokumentene, datoene og den avsluttede saken', 3: 'Vederlaget', 4: 'Fristen', 5: 'Flere saker',
     6: 'Endringsordren, fristdatoen og fullmakten', 7: 'Endringsordren på papir', 8: 'Bestridelsen, fradragene og rapporten',
-    -1: 'Serveren og basen, uten endring', 0: 'Utenfor (forseringen og godkjenningen)',
+    -1: 'Serveren og basen, uten endring', 0: 'Godkjenningen og forseringssaken',
+}
+# Lest rad for rad: Temaet i registeret er forsering, men regelen gjelder opprettelsen, trekket eller valget av forsering.
+LEST = {
+    'D1-34': 1, 'D1-39': 1, 'D2-39': 1, 'EB-66': 1, 'LF-24': 1, 'SL-36': 1, 'KO-24': 3, 'FT-98': 4, 'UT-91': 4, 'SR-179': 4, 'UT-92': 6,
 }
 # Det første som passer, gjelder: temaet i registeret, modulen regelen står i, delen av registeret, og til slutt ordene i den.
 TEMAET = [
@@ -72,6 +76,8 @@ ORDENE = [
 
 def steget(r):
     """Steget der regelen først kan prøves i et forløp."""
+    if r['id'] in LEST:
+        return LEST[r['id']]
     tema = set(r.get('tema', []))
     if 'forsering' in tema or ('godkjenning' in tema and r['liste'] in SERVEREN):
         return 0

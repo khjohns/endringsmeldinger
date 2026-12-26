@@ -26,7 +26,7 @@
 | Funn | Utfall | Hva som gjøres |
 | --- | --- | --- |
 | 2.1 Mottatt | **Rettes** | `mottatt` ved siden av datoen brevet ble sendt |
-| 2.2 Svaret i en annen sak | **Kontroll** | `forespoerselenI()` leser alle sakene, ikke bare den varselet kom fra. N53 er ikke en ny form: TE har ikke sagt at kravet er svaret, og løsningen utleder det ikke |
+| 2.2 Svaret i en annen sak | **Kontroll** | `forespoerselenI()` leser alle sakene, ikke bare den varselet kom fra. **Rettet 26.12:** N53 var feil avgjort her. Det første kravet på dagene er svaret (VS-U151 a), og brevet sier det |
 | 2.3 nr. 1 Varselet i stedet for forespørselen | **Kontroll** | Typen kan ikke se hvilken bestemmelse en ID gjelder. Kontrollen avviser det alt |
 | 2.3 nr. 2 Svaret bare på begrunnelsen | **Rettes** | `svar_paa_varsel` viser til `varsel` eller `foresporsel`, som innsigelsen (VS-U88 punkt 8) |
 | 2.3 nr. 3 Alle tallene er 0 | **Rettes** | `dager_paa_varselet` i innsigelsen etter 33.6.2: hvor mange av de krevde dagene BH mener bygger på varselet. Påkrevd når fristen også bygger på andre varsler og alle tallene er 0. Ellers står det i `deler` |
@@ -139,3 +139,22 @@ En `git revert` tar bare tilbake koden, ikke journalen, leveringsoppdragene elle
 ## Ikke kontrollert
 
 NS 8407 er ikke lest for disse utfallene, og svarregisteret er bare søkt i for spørsmålet over. De andre vedtakene Codex viser til, er lest i vedtaksteksten, men OV-U89 og MM-U59 bare i utdrag. Radene er fordelt på stegene av et skript, og ikke lest rad for rad.
+
+# Kontrollen av versjon 2
+
+26.12.2026. [De ti funnene](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8077776437), prøvd mot vedtakene på `main` (`189f72c`).
+
+| Nr. | Utfall | Hva som er gjort |
+| --- | --- | --- |
+| 1. Svaret i en annen sak | **Rettet** | Det første brevet med dager på varselet er svaret og sier det selv, uansett sak. Et senere krav kan ikke ta plassen. Prøvd med tre saker, med bytte av varsel og i begge rekkefølger samme dag (N53, CF-22 til CF-25, CF-27). Mottaksdatoen kan også oppgis etter en begrunnelse uten den (CF-26) |
+| 2. Fordelingen av de krevde dagene | **Venter** | På de tre modellene |
+| 3. Regningsarbeid og avslag på justeringen | **Rettet, uten et nytt spørsmål** | Den andre oppgjørsformen, avslaget og så 34.3.3 (V31, CF-31). Svarregisteret sier ikke noe annet |
+| 4. Svar vedtakene utelukker | **Rettet:** kravet om tilbud (CF-28) og mottaksdatoen. **Venter:** resten | Er det krevd et tilbud, er det ikke noe sammenfall om posten. En forespørsel har høyst én mottaksdato i hvert brev |
+| 5. Hva som kan vente | **Rettet** | Nytt skille i [formatet](formatet.md#de-fire-punktene-i-del-d). PNS er lagt til (CF-29). Enhetsprisen og det korte brevet kan ikke vente |
+| 6. Fristen og fullmakten | **Rettet** | 10 og 10, så 10 og 14, og så 14 og 14, også på papir (CF-30). SU-54 er regnet med dager |
+| 7. Steg som ikke kan oppfylle sitt eget krav | **Rettet** | [Hvert steg](byggestegene.md) sier hva som prøves på nytt senere, og hvilke deler av #818 det trenger |
+| 8. Den første hele saken | **Rettet** | Steg 1a og 1b, og [ett kriterium](byggemaaten.md#hva-steg-1a-avgjør) |
+| 9. Registeret | **Rettet** | Hver rad uten et steg har en ansvarlig og et tidspunkt. Registeret slettes ikke før sammenhengen mellom regel og prøve finnes et annet sted |
+| 10. Kortversjonen | **Venter** | Skrives til slutt |
+
+**Avvist (i nr. 9):** at SL-22 og SL-23 gjelder noe annet i steg 8. Steget mente to rader med samme ID i [tabellene 23.12](../../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md), og ikke radene i registeret. Steget sier det nå.

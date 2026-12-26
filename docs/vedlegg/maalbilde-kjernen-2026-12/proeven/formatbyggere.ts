@@ -203,6 +203,8 @@ export interface Tilfelle {
   andreSaker?: Record<ID, Hendelse[]>;
   /** Det saken i `hendelser` heter i de andre sakene. Ellers `sak-1`, eller `sak-2` når en annen sak heter det. */
   sak?: ID;
+  /** ID-ene til hendelser fra samme dag, i den ordenen de ble sendt. Datoen alene skiller dem ikke. */
+  rekkefoelge?: ID[];
   /** Den siste hendelsen avvises, med denne teksten i bruddet. */
   avvises?: string;
   /** Det som ikke er en egen hendelse, og hvorfor det ikke trenger et felt. */

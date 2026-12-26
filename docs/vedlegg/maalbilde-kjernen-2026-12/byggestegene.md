@@ -1,6 +1,6 @@
 # Byggestegene, som utkast til issues
 
-25.12.2026. TE er totalentreprenøren, BH er byggherren. **Issuene opprettes ikke før oppdragsgiver har godkjent målbildet.** Måten er [hele forløp i en ny mappe](byggemaaten.md). Radene hvert steg dekker, står i [stegene-radene.md](stegene-radene.md).
+26.12.2026. TE er totalentreprenøren, BH er byggherren. **Issuene opprettes ikke før oppdragsgiver har godkjent målbildet.** Måten er [hele forløp i en ny mappe](byggemaaten.md). Radene hvert steg dekker, står i [stegene-radene.md](stegene-radene.md).
 
 **Hvert steg har et forløp som virker fra skjema til visning:** skjema, sending, lagring, ny lesing, brev og visning, i [testbyggingen](byggemaaten.md#testbyggingen). Et steg er ikke ferdig fordi kjernen er grønn.
 
@@ -9,12 +9,13 @@
 | Steget | Forløpet som virker | Etter | Rader |
 | --- | --- | --- | --- |
 | 0. Forarbeidet | Sammenligningsgrunnlaget er lagret, og registeret kan ha flere prøver | Kan starte nå | – |
-| **1. Den første hele saken** | TE oppretter saken, BH svarer på forholdet, TE godtar. **Avgjør byggemåten** | Målbildet og navnene er godkjent | 452 |
-| 2. Dokumentene, datoene og den avsluttede saken | TE legger til en e-post, viser til den som varsel, og retter datoen | 1 | 201 |
-| 3. Vederlaget | TE krever, BH svarer med to innsigelser, TE godtar | 2 | 352 |
-| 4. Fristen | BH ber om dagene, TE krever dem, BH svarer | 2, og fellesdelen i 3 | 126 |
+| **1a. Den første hele saken** | TE varsler og oppretter saken, BH avslår forholdet, TE godtar, og saken er avsluttet. **Avgjør byggemåten** | Målbildet og navnene er godkjent, og [godkjenningen av ett svar](#godkjenningen-818) | 458 for 1a og 1b |
+| 1b. Grensene i den første saken | Varselet står i en e-post, BH svarer to ganger, og TE godtar det siste svaret | 1a, og valget av byggemåte | Som 1a |
+| 2. Dokumentene, datoene og den avsluttede saken | TE legger til en e-post, viser til den som varsel, og retter datoen | 1b | 201 |
+| 3. Vederlaget | TE krever, BH svarer med to innsigelser, TE godtar | 2 | 353 |
+| 4. Fristen | BH ber om dagene, TE krever dem, BH svarer. TE kan velge forsering | 2, og fellesdelen i 3 | 129 |
 | 5. Flere saker | TE avslutter en sak og tar forholdet opp igjen i en ny, med varselet og forespørselen | 3 og 4 | 34 |
-| 6. Endringsordren, fristdatoen og fullmakten | BH godkjenner og sender en endringsordre, og fristen flyttes | 3 og 4 | 122 |
+| 6. Endringsordren, fristdatoen og fullmakten | BH godkjenner og sender en endringsordre, og fristen flyttes | 3 og 4 | 123 |
 | 7. Endringsordren på papir | BH legger inn en endringsordre på papir, også for en avsluttet sak | 5 og 6 | 52 |
 | 8. Bestridelsen, fradragene og rapporten | TE bestrider en post i en ny sak, og BH erstatter den | 6 | 237 |
 | 9. Sluttkontrollen, og prøven av byttet | Alle forløpene i én base, byttet og tatt tilbake på en kopi | 7 og 8 | Alle |
@@ -22,19 +23,46 @@
 
 - **3 og 4 kan gå samtidig** når det felles er på plass: kravversjonen, varselet med ID, kravposten, svaret i ledd og godtakelsen. Det bygges først i steg 3.
 - **6 kan starte før 5 er ferdig.** 7 trenger begge.
-- **330 rader i serveren og basen endres ikke,** og 66 er forseringen og godkjenningen, utenfor stegene.
-- **Godkjenningen (#818)** er et eget arbeid. Grensen mot den er med fra steg 1: Hvem som kan sette stempelet, hva som ble godkjent, og hva som kontrolleres på nytt når brevet sendes.
+- **330 rader i serveren og basen endres ikke,** og 55 gjelder godkjenningen og forseringssaken. [Hver av dem har en ansvarlig og et tidspunkt](stegene-radene.md#radene-uten-et-steg).
+- **Vedtakene er fasit, ikke modellen** ([byggemåten](byggemaaten.md#hva-som-er-fasit)). Moteksemplene fra kontrollene av modellen er egne prøver i steget de gjelder.
+
+## Godkjenningen (#818)
+
+Et svar fra BH som går gjennom fullmakten, også et avslag, sendes først når en annen person har godkjent det (GFK-U34 punkt 1). **Uten del A kan ikke et svar fra BH prøves fra skjema til visning,** så den må være ferdig før forløpet i steg 1a.
+
+| Delen av #818 | Hva den har | Trengs først i |
+| --- | --- | --- |
+| **A. Godkjenningen av ett svar** | Saksbehandleren legger fram svaret og velger godkjenneren. Serveren kontrollerer at de er to personer, og at godkjenneren er i et team hos BH, og ikke hos TE, både når det legges fram og når det godkjennes. Godkjenneren bekrefter fullmakten, og godkjenner eller returnerer. Teamet kan trekke det. Svaret sendes ved godkjenningen, med begge underskriverne, og kan ikke sendes utenom | **1a.** BH avslår forholdet, og verdien er 0 kr |
+| B. Endret mens det venter | Et nytt nummer, en ny tekst eller en ny verdi (GFK-U31, GFK-U40, GFK-U43). Verdien er ukjent når BH godkjenner forholdet og kravet ikke er sendt (GFK-U29 punkt 2) | **1b.** To svar etter hverandre |
+| C. Verdien av vederlaget | Beløpene, og anslaget når oppgjørsformen ikke har noe beløp (GFK-U36) | 3 |
+| D. Verdien av fristen | Dagene ganget med satsen. Grunnlaget leses når svaret legges fram (SR-65) | 4 for den samme saken. 6 for dagene i andre saker |
+| E. Endringsordren | Godkjennes for seg, eller samlet med svaret på forholdet (SR-192 og SR-193) | 6 |
+| F. Registreringen av en endringsordre på papir | EO-U49 punkt 52 | 7 |
+| G. E-posten til godkjenneren, og påminnelsen | SR-194, GFK-U46 | Ingen av stegene. Ferdig før 9 |
+| H. TE sin egen godkjenning | SR-195 til SR-197, GFK-U45 | Ingen av stegene. Eget issue |
+
+I dag finnes tabellene og prosedyrene, men ingen serverinngang lager en pakke (SR-199).
 
 ## Felles for alle issuene
 
-Milepæl «Første ekte sak». Hver PR i steg 1–8:
+Milepæl «Første ekte sak». Hver PR i steg 1a–8:
 
 1. har én commit med modulene flyttet uendret, og så endringene
 2. flytter testene, feilinnføringene og radene i `LESBART` for modulene
 3. fører `bygget` i registeret, med en prøve for hvert lag i `proeves`
-4. kjører forløpene fra modellen, og de lagrede sakene steget kan lese
+4. kjører forløpene fra modellen, og de lagrede sakene steget kan lese. En forskjell avgjøres mot vedtaket før PR-en merges
 5. har skjermbilder av forløpet i testbyggingen, og `uu.mjs` er grønn
 6. avviser det som ikke er bygget ennå, med en egen kode
+
+**Et steg kan ikke prøve det et senere steg bygger.** Da prøves det på nytt der:
+
+| Prøves først i | Med det som mangler | Prøves på nytt i |
+| --- | --- | --- |
+| 2: Et nytt krav avvises når saken er avsluttet | Kravene finnes ikke | 3 og 4, med et krav som ellers ville blitt godtatt |
+| 5: Varselet og forespørselen fra en sak en endringsordre har stengt (SU-50a) | Endringsordren finnes ikke. Prøves med en åpen og en avsluttet sak | 6 |
+| 6: 10 dager bestrides, og 14 godkjennes | Bestridelsen legges inn direkte | 8, der TE bestrider i skjemaet |
+| 6: Et fradrag i endringsordren | Skjemaet for fradrag finnes ikke | 8 |
+| 7: En papirordre om en bestridt post | Som for 6 | 8 |
 
 **En prøve av en avvisning har alltid et par:** Den samme handlingen godtas når bare én ting er ulik. Ellers kan den være grønn fordi sporet ikke er bygget.
 
@@ -48,7 +76,7 @@ Alle radene kan være krysset av, og regelen likevel være borte. Disse fem har 
 | **BH svarer på varselet i svaret på kravet** (VS-U146 punkt 16) | `standpunkter.ts` er merket uendret, uten rader, og lar BH svare på varselet alene | BH svarer på varselet alene før kravet, og det godtas. Etter kravet avvises det. Fila leses, og kopieres ikke uendret | 3 |
 | **Avslag på justeringen, og et sent varsel** (VS-U158) | De to virker hver for seg, men sammen blir de avvist, står i feil rekkefølge eller blir et beløp | N65, RS-46 og CF-21: kjernen, det lagrede svaret og brevet sier det samme, uten beløp | 3 |
 | **BH kan alltid vise til forespørselen** (VS-U157) | En kontroll som bare følger varslene i kravet, skjuler innsigelsen | N64: BH spør om varsel A, TE krever på B. Skjemaet tilbyr innsigelsen, og begge ser hva BH spurte om | 4 |
-| **Dagene i en post som er erstattet** (SU-54 og EO-U77) | Prøvene bruker kroner, og skjemaet eller fullmakten regner på sin egen måte | 10 dager i en sendt endringsordre, bestridt, og 14 godkjent, men ikke sendt. Skjemaet, fullmakten og brevet sier 10 til den nye er sendt, og så 14. Prøves med dager, igjen på papir med en avsluttet sak | 6 og 7 |
+| **Dagene i en post som er erstattet** (SU-54 og EO-U77) | Prøvene bruker kroner, og skjemaet eller fullmakten regner på sin egen måte | 10 dager i en sendt endringsordre, bestridt, og 14 godkjent, men ikke sendt. **Fristen bygger på 10, og fullmakten i andre saker på 14.** Når den nye er sendt, bygger begge på 14, og aldri på 24 (CF-30). Igjen på papir med en avsluttet sak | 6, 7 og 8 |
 
 ---
 
@@ -57,78 +85,101 @@ Alle radene kan være krysset av, og regelen likevel være borte. Disse fem har 
 **Hva:** Journalene, brevteksten og rapporttallene slik dagens kjerne lager dem, lagret før noe lages på nytt. `proeves` i registeret. [Resten som kan starte nå](#kan-starte-før-målbildet-er-godkjent).
 **Forventede resultater:** 1. Hvert av de 194 lagrede forløpene har beløpene, dagene og brevteksten med. 2. En rad med `proeves` og én manglende prøve gjenstår. 3. Et forløp som ikke kan uttrykkes i det nye formatet, står i en liste med regelen det prøvde.
 
-### Steg 1: Bygg den første hele saken i den nye kjernen, og avgjør byggemåten
+### Steg 1a: Bygg den første hele saken i den nye kjernen, og avgjør byggemåten
+
+**Forløpet:** TE oppretter en sak om et irregulært pålegg, og påberopelsen er selv varselet. BH avslår forholdet, og en annen person godkjenner svaret. TE godtar avslaget, og saken er avsluttet.
+**Hva:** Testbyggingen først. Så typene, leseren, utfallsdelen, sendingen, brevet, opprettelsen i serveren og basen, og skjemaene og visningen for forholdet. Bare det forløpet trenger.
+**Fasit:** VS-U146 punkt 12, 17 og 20, SU-36a, GFK-U34, og [formatet](formatet.md).
+**Venter på:** Del A av [godkjenningen](#godkjenningen-818).
+**Forventede resultater:**
+1. Forløpet går igjennom i testbyggingen, med vanlig innlogging, saksruta, godkjenningen, basen, PDF, ny lesing og visning.
+2. Brevet har begge underskriverne. En kommando med `godkjenning` avvises, og svaret kan ikke sendes uten godkjenningen.
+3. BH kan ikke svare på nytt etterpå. Før TE godtar, kan de det.
+4. **PR-en har svaret på hvert av [de fem vilkårene](byggemaaten.md#hva-steg-1a-avgjør).** Er ett ikke oppfylt eller ikke vist, brukes integrasjonsgrenen. Orkestratoren fører valget før steg 1b.
+
+### Steg 1b: Prøv grensene i den første saken
 
 **Forløpet:** TE oppretter en sak om et pålegg, og viser til et varsel i en e-post (N24). BH godkjenner forholdet, men mener at varselet mangler. BH svarer på nytt, og mener nå at det kom for sent. TE godtar det siste svaret.
-**Hva:** Typene, leseren, utfallsdelen, sendingen, brevet, opprettelsen i serveren og basen, og skjemaene og visningen for forholdet. Bare det forløpet trenger.
-**Fasit:** VS-U146 punkt 12, 17 og 19, SU-31 til SU-38 og SU-45, og [formatet](formatet.md).
+**Fasit:** VS-U146 punkt 12, 17, 19 og 20, SU-31 til SU-38 og SU-45.
+**Venter på:** Del B av godkjenningen.
 **Forventede resultater:**
-1. Forløpet går igjennom i testbyggingen, med innlogging, base, PDF og ny lesing.
-2. E-posten, fila, punktet i den og påberopelsen lagres i én transaksjon. En feil underveis etterlater ingenting.
-3. Å godta det første svaret avvises etter at det siste er sendt. Det siste kan godtas i samme prøve.
-4. Utfallet er likt modellen i alle de korte forløpene om forholdet.
+1. E-posten, fila, punktet i den og påberopelsen lagres i én transaksjon. En feil underveis etterlater ingenting.
+2. Å godta det første svaret avvises etter at det siste er sendt. Det siste kan godtas i samme prøve.
+3. Godtar TE innsigelsen, er saken fortsatt åpen. Godtar de avslaget i steg 1a, er den avsluttet. Begge prøves med det neste brevet: Bare den åpne tar imot et nytt svar.
+4. Utfallet er likt vedtakene i alle de korte forløpene om forholdet, og en forskjell fra modellen er avgjort.
 5. Et dokument kan ikke nå utfallsdelen. En test viser at det gir en typefeil.
-6. Brevet med to underskrivere har begge, og `godkjenning` i en kommando avvises.
-7. **Resultatet sier hvilke filer i `server/` og `src/` som måtte kopieres, hvor mange moduler som fulgte med, og om mappa beholdes.** Orkestratoren avgjør før steg 2.
 
-**Prøves senere:** SU-41 trenger endringsordren (6), SU-46 til SU-48 dokumentene (2), SU-49 til SU-50c flere saker (5 og 7), og SU-51 til SU-54 kravene (3, 4 og 6).
+**Prøves senere:** SU-41 trenger endringsordren (6), SU-46 til SU-48 dokumentene (2), SU-49 til SU-50c flere saker (5, 6 og 7), og SU-51 til SU-54 kravene (3, 4 og 6).
 
 ### Steg 2: Bygg dokumentene, datoene og den avsluttede saken
 
 **Forløpet:** TE legger til en e-post i saken. BH ber i et innlegg om å få den som brev. TE bytter varselet til e-posten, og retter så datoen. TE trekker påberopelsen, og saken tar bare imot det punkt 20 tillater.
 **Fasit:** OV-U150 punkt 1–6, OV-U153, VS-U146 punkt 10, 11, 17 og 20, MM-U68, SU-46 til SU-48.
-**Forventede resultater:** 1. Ingen dokumenter endrer utfallet, prøvd ved å sette inn et dokument mellom hver hendelse i de korte forløpene. 2. Et dokument uten fil avvises i skjemaet, serveren og leseren. 3. Et dokument sendes ikke til Catenda som et brev. 4. Rettingen gjelder varselet i hele saken, og brevene som er sendt, står uendret. 5. Lista viser punktene ingen brev viser til. 6. Datoen kan korrigeres etter et godtatt avslag, men ikke etter et trekk. 7. #3481, #3490 og #3492 kan ikke gjenskapes.
+**Forventede resultater:** 1. Ingen dokumenter endrer utfallet, prøvd ved å sette inn et dokument mellom hver hendelse i de korte forløpene. 2. Et dokument uten fil avvises i skjemaet, serveren og leseren. 3. Et dokument sendes ikke til Catenda som et brev. 4. Rettingen gjelder varselet i hele saken, og brevene som er sendt, står uendret. 5. Lista viser punktene ingen brev viser til. 6. Datoen kan korrigeres etter et godtatt avslag, men ikke etter et trekk. 7. Et nytt varsel avvises når saken er avsluttet. Et nytt krav prøves i 3 og 4. 8. #3481, #3490 og #3492 kan ikke gjenskapes.
 
 ### Steg 3: Bygg vederlaget, med svaret i ledd
 
 **Forløpet:** TE krever for nedsatt produktivitet. BH mener at begge varslene kom for sent, og oppgir tre beløp. TE ser «Krevd» og «Godtatt» og godtar.
 **Hva:** Det felles for kravene først. Så oppgjørsformene, enhetsprisene, regningsarbeid, rigg og drift, tilbudet og akseptfristen.
 **Fasit:** VS-U146 punkt 8–16, VS-U158, RS-radene for vederlaget, OV-U115, #3413 og #3432.
-**Venter på:** [Skissene](skjemaene-som-maa-skisseres.md) av kravet, svaret og godtakelsen.
-**Forventede resultater:** 1. RS-radene for vederlaget er prøvd i kjernen, og ett forløp for hver form også i brevet. 2. Godtakelsen har alle innsigelsene i svaret (CF-1). 3. N65, RS-46 og CF-21 går igjennom, uten beløp. 4. Svaret på varselet alene avvises etter at et krav bygger på det. 5. Et svar som verken er ja eller nei, avvises (#3507). 6. En kravpost kan ikke forsvinne uten å trekkes. 7. To ulike utfall får aldri det samme brevet.
+**Venter på:** [Skissene](skjemaene-som-maa-skisseres.md) av kravet, svaret og godtakelsen, [leddene i svaret](formatet.md#venter), og del C av godkjenningen.
+**Forventede resultater:** 1. RS-radene for vederlaget er prøvd i kjernen, og ett forløp for hver form også i brevet. 2. Godtakelsen har alle innsigelsene i svaret (CF-1). 3. N65, RS-46 og CF-21 går igjennom, uten beløp. 4. Svaret på varselet alene avvises etter at et krav bygger på det. 5. Et svar som verken er ja eller nei, avvises (#3507). 6. En kravpost kan ikke forsvinne uten å trekkes. 7. To ulike utfall får aldri det samme brevet. 8. Mener BH at regningsarbeid gjelder, og avslår de justeringen hvis enhetsprisene likevel gjelder, gir godtakelsen regningsarbeid (CF-31). Avslår de bare justeringen, gir den enhetspriser uten justering (N65). 9. Krever BH et tilbud, er det ikke noe sammenfall om posten når TE godtar (CF-28). 10. PNS står i brevet, også for rigg og drift.
 
 ### Steg 4: Bygg fristen, med forespørselen i den samme saken
 
-**Forløpet:** TE varsler om stein og vinterarbeid. BH ber om dagene for stein. TE oppgir når de mottok forespørselen, og krever 11 dager. BH fordeler dagene på varslene. TE godtar.
+**Forløpet:** Begge varslene kreves, så saken gjelder en svikt hos BH og ikke et pålegg. TE varsler om stein og vinterarbeid. BH ber om dagene for stein. TE oppgir når de mottok forespørselen, og krever 11 dager. BH fordeler dagene på varslene. TE godtar.
 **Fasit:** «V4 og V3», VS-U149, VS-U154 til VS-U157, RS-radene for fristen, og [arbeidsvalget om når forespørselen er mottatt](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8077280382).
-**Venter på:** Skissen av fristskjemaet.
-**Forventede resultater:** 1. N64 går igjennom fra skjema til visning. 2. Innsigelsene etter 33.6.1 og 33.6.2 hindres aldri når forespørselen er i et brev. 3. Oppgir ikke TE når de mottok forespørselen, står det når den ble sendt, og at det er sendedatoen. 4. En begrunnelse med bare mellomrom avvises, og dagene legges ikke til to ganger (#3513). 5. −3 og 2,5 dager avvises.
+**Venter på:** Skissen av fristskjemaet, [fordelingen av dagene](formatet.md#venter), og del D av godkjenningen.
+**Forventede resultater:** 1. N64 går igjennom fra skjema til visning, for seg: BH spør om varsel A, og TE krever bare på B. 2. Innsigelsene etter 33.6.1 og 33.6.2 hindres aldri når forespørselen er i et brev. 3. Oppgir ikke TE når de mottok forespørselen, står det når den ble sendt, og at det er sendedatoen. 4. En begrunnelse med bare mellomrom avvises, og dagene legges ikke til to ganger (#3513). 5. −3 og 2,5 dager avvises. 6. Det første kravet på dagene er svaret på forespørselen, uten at TE må velge det, også når de bytter til varselet (CF-24). Et senere krav er ikke et nytt svar. 7. TE kan oppgi når de mottok forespørselen, også etter en begrunnelse uten datoen (CF-26). 8. TE kan velge forsering når BH bare subsidiært godkjenner dagene (#3504, VF-01 til VF-08).
 
 ### Steg 5: Bygg den nye saken og varselet som brukes i flere saker
 
 **Forløpet:** BH ber om dagene for stein. TE svarer ikke, og trekker påberopelsen. TE tar forholdet opp igjen i en ny sak, med varselet og forespørselen (N49).
 **Fasit:** VS-U146 punkt 10 og 20, VS-U151, GR-U40 punkt 9, SU-49 til SU-50b.
-**Forventede resultater:** 1. N48, N49, N53 og N58 går igjennom gjennom serveren. 2. Serveren finner og låser alle sakene som bruker varselet, ikke bare dem saken selv viser til. TEs krav i én sak og BHs forespørsel i en annen sendes samtidig, i begge rekkefølger, og bare ett utfall er mulig (N53d). 3. Svaret på forespørselen følger med også når det står i en tredje sak (CF-4). 4. Et varsel fra et annet prosjekt avvises, og svaret røper ikke om saken finnes. 5. Det samme dokumentet i to saker har de samme varslene (CF-7).
+**Forventede resultater:** 1. N48, N49, N53 og N58 går igjennom gjennom serveren. 2. Serveren finner og låser alle sakene som bruker varselet, ikke bare dem saken selv viser til. TEs krav i én sak og BHs forespørsel i en annen sendes samtidig. Hver rekkefølge gir ett resultat: Kommer kravet først, avvises forespørselen. Kommer forespørselen først, sendes begge brevene, og kravet er svaret på den (CF-23). 3. Svaret på forespørselen følger med til en tredje sak, og et krav der kan ikke ta plassen (CF-4 og CF-22). Kravet på 6 dager i N53 er det første svaret, selv om TE ikke skriver det. 4. Et varsel fra et annet prosjekt avvises, og svaret røper ikke om saken finnes. 5. Det samme dokumentet i to saker har de samme varslene (CF-7).
+**Prøves senere:** en sak en endringsordre har stengt (6).
 
 ### Steg 6: Bygg endringsordren, fristdatoen og fullmakten
 
 **Forløpet:** BH godkjenner kravene i to saker, og sender én endringsordre etter godkjenning. Sakene stenges, og fristdatoen flyttes.
 **Fasit:** EO-U49, EO-U71, EO-U77, GFK-U34 til GFK-U38, SU-41 og SU-51 til SU-54.
-**Forventede resultater:** 1. **10 dager, bestridt og erstattet med 14:** Skjemaet, fullmakten og brevet bruker 10 til den nye er sendt, og så 14. Bestridelsen legges inn direkte i prøven til steg 8 er bygget. 2. Dagene for to frister med samme navn havner på riktig frist (CF-12). 3. En delvis godkjenning uten svar på forholdet flytter ikke fristen i andre saker (#3496). 4. Dagene i en erstattet post telles én gang (#3505). 5. Et fradrag uten beløp bruker ikke av fullmakten, og en post uten beløp gjør det (CF-10). 6. Hvert krav inngår i en post eller avslås. 7. Kodene til kravene står ved hver sak (#3509).
+**Venter på:** Del D for dagene i andre saker, og del E av godkjenningen.
+**Forventede resultater:** 1. **10 dager, bestridt og erstattet med 14 (CF-30),** med bestridelsen lagt inn direkte:
+
+| Tidspunktet | Fristen bygger på | Fullmakten i andre saker bygger på |
+| --- | --- | --- |
+| Før BH har godkjent 14 | 10 dager | 10 dager |
+| 14 er godkjent, og den nye endringsordren er ikke sendt | 10 dager, med de 14 vist for seg | **14 dager** |
+| Den nye er sendt, og oppgir 14 | 14 dager | 14 dager |
+
+2. Fristen kjennes igjen på ID-en, ikke på navnet. To frister med samme navn (CF-12) prøves bare i kjernen, for en kontrakt kan ikke ha det (D1-91). 3. En delvis godkjenning uten svar på forholdet flytter ikke fristen i andre saker (#3496). 4. Dagene i en erstattet post telles én gang (#3505). 5. Et fradrag uten beløp bruker ikke av fullmakten, og en post uten beløp gjør det (CF-10). 6. Hvert krav inngår i en post eller avslås. 7. Kodene til kravene står ved hver sak (#3509). 8. Et varsel og en forespørsel fra en stengt sak kan brukes i en ny (SU-50a).
+**Prøves senere:** bestridelsen og fradragene i skjemaet (8).
 
 ### Steg 7: Bygg endringsordren på papir
 
 **Forløpet:** BH legger inn en endringsordre på papir med vedlegget. En annen person godkjenner registreringen. Den stenger én sak, og gjelder også en som er avsluttet.
 **Fasit:** OV-U150 punkt 7, EO-U49 punkt 51–58, EO-U77, EO-U78, #3000.
-**Forventede resultater:** 1. Uten vedlegg eller godkjenning avvises den. 2. Dagene gjelder fra datoen den ble sendt, også for en avsluttet sak, og prøven med 10 og 14 dager i steg 6 går igjennom på papir. 3. En sak som bestrider en post den ikke sier noe om, står åpen. 4. Den blir ikke sendt på nytt til Catenda. 5. Den samme kommandoen to ganger gir én endringsordre.
+**Venter på:** Del F av godkjenningen.
+**Forventede resultater:** 1. Uten vedlegg eller godkjenning avvises den. 2. Brevet beholder datoen det ble sendt. Dagene teller når registreringen er godkjent, og ikke før (EO-U49 punkt 52), også for en avsluttet sak (EO-U78). Tabellen i steg 6 går igjennom på papir (CF-30-papir). 3. En sak som bestrider en post den ikke sier noe om, står åpen. 4. Den blir ikke sendt på nytt til Catenda. 5. Den samme kommandoen to ganger gir én endringsordre.
+**Prøves senere:** en post som er bestridt i skjemaet (8).
 
 ### Steg 8: Bygg bestridelsen, fradragene og rapporten
 
 **Forløpet:** BH trekker fra 100 000 kr. TE krever at det skal være 60 000 kr. BH avslår. TE bestrider avslaget i en ny sak, og BH sender en endringsordre som erstatter posten.
-**Fasit:** EO-U54, EO-U58, EO-U72 til EO-U76, regnetabellen BP, SL-22 og SL-23, OV-U33, #3325.
+**Fasit:** EO-U54, EO-U58, EO-U72 til EO-U76, regnetabellen BP, og radene SL-22 og SL-23 i [tabellene 23.12](../../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md) (ikke radene med de samme ID-ene i registeret over særreglene), OV-U33, #3325.
 **Hva:** Her mangler mest: 224 av 237 rader er ikke i modellen eller prøven, eller bare delvis.
-**Forventede resultater:** 1. BP-01–BP-10, SL-22 og SL-23 er prøvd. 2. Bestridelsen sier hvilken post som står bak avslaget (#3506). 3. Rapportprosjektet gir de samme tallene som i steg 0, eller hver forskjell har et vedtak. 4. En delvis godkjenning vises med forutsetningen om forholdet. 5. Ingen regel leser visningen.
+**Forventede resultater:** 1. BP-01–BP-10, SL-22 og SL-23 er prøvd. 2. Bestridelsen sier hvilken post som står bak avslaget (#3506). 3. Rapportprosjektet gir de samme tallene som i steg 0, eller hver forskjell har et vedtak. 4. En delvis godkjenning vises med forutsetningen om forholdet. 5. Ingen regel leser visningen. 6. Forløpene fra 6 og 7 kjøres på nytt, der TE bestrider de 10 dagene i skjemaet, og med et fradrag.
 **Merk:** Kan deles i to PR-er: bestridelsen med fradragene, og rapporten med sakslisten.
 
 ### Steg 9: Kontroller alt, og prøv byttet og veien tilbake
 
 **Forløpet:** Alle forløpene i stegene kjøres etter hverandre i én base. Så prøves byttet på en kopi av løsningen med egen base, og tas tilbake.
-**Forventede resultater:** 1. Ingen rad i registeret gjenstår, og ingen er et spørsmål. 2. Ingen modul og ingen feilinnføring står for tur. 3. Grunnlaget fra steg 0 er sammenlignet, og hver forskjell har et vedtak. 4. En annen språkmodell har prøvd reglene i kjernen som ikke hadde noen test. 5. **Byttet er tatt tilbake på kopien, før noe brev er levert:** koden, basen og leveringsoppdragene. En `git revert` tar bare tilbake koden. 6. Rekkefølgen for byttet og for å gå tilbake er skrevet ned, etter skillen `utrulling`.
+**Forventede resultater:** 1. Ingen rad i registeret gjenstår, og ingen er et spørsmål. Det gjelder også [radene uten et steg](stegene-radene.md#radene-uten-et-steg). En regel dagens løsning heller ikke har, kan i stedet være ført til et åpent issue. 2. Ingen modul og ingen feilinnføring står for tur. Del G av godkjenningen er ferdig. 3. Grunnlaget fra steg 0 er sammenlignet, og hver forskjell har et vedtak. 4. En annen språkmodell har prøvd reglene i kjernen som ikke hadde noen test. 5. **Byttet er tatt tilbake på kopien, før noe brev er levert:** koden, basen og leveringsoppdragene. En `git revert` tar bare tilbake koden. 6. Rekkefølgen for byttet og for å gå tilbake er skrevet ned, etter skillen `utrulling`.
 
 ### Steg 10: Bytt til den nye kjernen
 
-**Hva:** `nykjerne/` blir `kjerne/`, dagens kjerne slettes, og de lagrede sakene lages på nytt. Testmiljøet får en ny base, etter ja fra oppdragsgiver.
-**Forventede resultater:** 1. De samme forløpene går igjennom i den vanlige løsningen, med skjermbilder. 2. Alle feilinnføringene er kjørt. 3. Ingen brev leveres før kontrollen er ferdig, så byttet kan tas tilbake slik det er prøvd i steg 9. 4. Registeret over særreglene slettes.
+**Hva:** `nykjerne/` blir `kjerne/`, og dagens kjerne slettes. Ble integrasjonsgrenen valgt i steg 1a, flettes den inn i `main` i stedet. De lagrede sakene lages på nytt. Testmiljøet får en ny base, etter ja fra oppdragsgiver.
+**Forventede resultater:** 1. De samme forløpene går igjennom i den vanlige løsningen, med skjermbilder. 2. Alle feilinnføringene er kjørt. 3. Ingen brev leveres før kontrollen er ferdig, så byttet kan tas tilbake slik det er prøvd i steg 9. 4. Registeret over særreglene slettes **bare når sammenhengen mellom hver regel og prøven av den finnes et annet sted**, og README sier hvor. Fram til da står det.
 
 ## Kan starte før målbildet er godkjent
 
@@ -138,6 +189,8 @@ Ingenting her kastes hvis målbildet endres.
 | --- | --- |
 | **#3506:** Lagringen av en henvisning mellom saker mangler opplysninger bestridelsen trenger | Serveren og en migrasjon. Én PR |
 | **#3508 og #3512:** Lesingen av tallet i kroppen, og topictypen | Serveren. En liten PR for hver |
+| **Del A av godkjenningen (#818)** | Serveren, basen og skjemaene for ett svar. Formen på svaret følger formatet og venter |
+| **Den samme stien til kjernen overalt:** 28 filer bruker en relativ sti i stedet for `#kjerne` | Bare importene. Én PR |
 | **Skissene** av de sju skjemaene | En økt for hver, etter [lista](skjemaene-som-maa-skisseres.md). Kravet, svaret og godtakelsen først |
 | **Sammenligningsgrunnlaget:** journalene, brevene og rapporttallene slik de er i dag | Et skript og de lagrede filene. Én PR |
 | **Prøver av skriveveien i basen:** opprettelse, filer, gjentatt og samtidig sending, og levering | Tester mot testbasen, uten ny kode. Én eller to PR-er |
@@ -150,10 +203,11 @@ Ingenting her kastes hvis målbildet endres.
 | Issuet | Hva med det |
 | --- | --- |
 | #3413 og #3432 | **Steg 3 og 4** |
+| #3504 | **Steg 4** |
 | #3481, #3490 og #3492 | **Steg 2.** Alle tre skyldes at et dokument virker fra datoen det har. Med OV-U150 punkt 1 finnes ikke feilen |
 | #3496, #3505 og #3509 | **Steg 6.** Visningen av #3496 i steg 8 |
 | #3507 | **Steg 3** |
-| #3511 | **Steg 1** |
+| #3511 | **Steg 1a** |
 | #3513 | **Steg 4** (tom begrunnelse, og dagene to ganger) og **6** («avslått» for 0 kr) |
 | #3506, #3508 og #3512 | **Rettes nå** |
 

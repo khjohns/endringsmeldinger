@@ -44,7 +44,10 @@ export type Varsel = { id: ID; henvisning: Henvisning } & (
   | { hjemmel: '34.3.3' | '34.4'; gjelder: string }
   /** `utgifter` skiller de to typene i V6, så løsningen ikke må tolke `gjelder`. */
   | { hjemmel: '34.1.3'; utgifter: Utgiftstype; gjelder: string; klar_over_utgiftene?: Dato }
-  /** Det første svaret på forespørselen (V4), også når det står i et dokument. */
+  /**
+   * Det første svaret på forespørselen (V4), også når det står i et dokument. Det første brevet der totalentreprenøren krever
+   * dager på varselet, har det alltid, også i en annen sak enn forespørselen (VS-U151). Løsningen setter det inn.
+   */
   | { hjemmel: '33.6.2'; svarer_paa: Minst1<BesvartForespoersel>; svarte: 'dager' | 'begrunnelse' }
   | { hjemmel: '32.2' | '33.6.1' | '34.1.2'; gjelder?: string }
 );
@@ -131,7 +134,7 @@ export type Vederlagspost = Posthode & {
         | { oppgjoersform: 'regningsarbeid'; kostnadsoverslag?: number }
       ))
     /** Rigg og drift har bare et beløp, og det er ikke et tilbud (OV-U89 punkt 17, OV-U115 punkt 4). */
-    | { saerskilt: 'rigg_og_drift'; beloep: number; oppgjoersform?: never; pns?: never }
+    | { saerskilt: 'rigg_og_drift'; beloep: number; oppgjoersform?: never; pns?: string }
   );
 
 export type Fristpost = Posthode & {
@@ -159,7 +162,7 @@ export type Fristkrav = Versjonshode & OmBestridelsen & {
   varsler: Minst1<Varsel>;
   poster: Minst1<Fristpost>;
   trekker?: Minst1<ID>;
-  /** Forespørslene kravet ikke svarer på, med dagen totalentreprenøren oppgir at de mottok dem (VS-U157). */
+  /** Forespørslene kravet ikke er svaret på, med dagen totalentreprenøren oppgir at de mottok dem (VS-U157). Høyst én for hver. */
   mottatte_forespoersler?: Minst1<HenvisningTilForespoersel & { mottatt: Dato }>;
 };
 export type Krav = Paaberopelse | Vederlagskrav | Fristkrav;
@@ -351,7 +354,8 @@ type Ordrevederlag =
 /** `gjelder` er kravpostene eller fristkravene posten svarer på. Uten dem sier `omtale` hva den gjelder. */
 export type Ordrepost = { id: ID; art: 'post'; gjelder: ID[]; omtale?: string; erstatter?: Minst1<ID> } & (
   | { spor: 'frist'; frister: Ordrefrister; gjengir?: ID }
-  | ({ spor: 'vederlag' } & Ordrevederlag)
+  /** `pns` kan være en annen enn i kravet (OV-U115 punkt 22). */
+  | ({ spor: 'vederlag'; pns?: string } & Ordrevederlag)
 );
 
 // ── Hendelsene ──────────────────────────────────────────────────────────────────────────────
