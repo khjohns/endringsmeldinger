@@ -207,12 +207,6 @@ describe('formen på merkingen og utsagnene som viser til et annet element', () 
     const k = await bygg(bane, avslag);
     return { k, journal: await bane.journal() };
   }
-  const merking = (spor: string[], gjelder?: string) => ({
-    id: randomUUID(),
-    hva: 'kan_ikke_uttrykkes',
-    spor,
-    ...(gjelder ? { gjelder } : {}),
-  });
 
   it('en merking gjør saken ikke forstått, også i et registrert dokument (OV-U7, arbeidsvalget 16.10 på #587)', async () => {
     const bane = minnebane();
@@ -242,14 +236,6 @@ describe('formen på merkingen og utsagnene som viser til et annet element', () 
     const d = umerket.at(-1)!.data as { opplysninger: Data[] };
     d.opplysninger = d.opplysninger.filter((o) => o.hva !== 'kan_ikke_uttrykkes');
     expect(forstaatt(umerket)).toBe(true);
-  });
-
-  it('en senere merking av et dokument som ikke er registrert, er ikke forstått; samme spor to ganger heller ikke', async () => {
-    const { k, journal } = await forhold();
-    const brev = k.navn.id('D4');
-    const senere = (spor: string[]) => rad(journal, 'TE', { opplysninger: [merking(spor, brev)] });
-    expect(forstaatt([...journal, senere(['forhold'])])).toBe(false);
-    expect(forstaatt([...journal, senere(['forhold', 'forhold'])])).toBe(false);
   });
 
   it.each<[string, 'TE' | 'BH', string, string, boolean]>([

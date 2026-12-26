@@ -674,16 +674,12 @@ describe('en rad fra feil part er ikke forstått', () => {
 });
 
 /**
- * Registrert korrespondanse: brevet fryses med kategorien det svarte på, også
- * når saken ikke er forstått (code-review av #308, MM-U9). GR-U12: om § 32.2
- * gjaldt, fryses også når brevet ikke sier noe om varslingen.
+ * Svaret på forholdet fryses med kategorien det svarte på, også når saken
+ * ikke er forstått (code-review av #308, MM-U9). GR-U12: om § 32.2 gjaldt, fryses også når brevet
+ * ikke sier noe om varslingen.
  */
-describe('registrert korrespondanse fryses med kategorien', () => {
-  async function registrert(
-    prefiks: string,
-    standpunkter: Data[],
-    ukjentFoer = false
-  ): Promise<Data> {
+describe('svaret på forholdet fryses med kategorien', () => {
+  async function frosset(prefiks: string, standpunkter: Data[], ukjentFoer = false): Promise<Data> {
     const bane = minnebane();
     const k = await bygg(bane, [prefiks]);
     const journal = await bane.journal();
@@ -716,20 +712,20 @@ describe('registrert korrespondanse fryses med kategorien', () => {
     ['med en ukjent rad før svaret', true],
     ['kontrollsak: uten den ukjente raden', false],
   ])('%s', async (_hva, ukjent) => {
-    const b = await registrert('krav_irreg', preklusjon, ukjent);
+    const b = await frosset('krav_irreg', preklusjon, ukjent);
     expect(art(b)).toEqual([1, 2]);
     expect(b.sammenfall).toBe(false);
     expect(b.varslingsplikt).toBe(true);
   });
 
   it('en godkjenning som ikke sier noe om varslingen, fryser at § 32.2 gjaldt (GR-U12)', async () => {
-    const b = await registrert('krav_irreg', [preklusjon[1]]);
+    const b = await frosset('krav_irreg', [preklusjon[1]]);
     expect(b.sammenfall).toBe(true);
     expect(b.varslingsplikt).toBe(true);
   });
 
   it('kontrollsak: i underkategorien EO gjaldt ikke § 32.2 (GR-U11)', async () => {
-    const b = await registrert('krav_eo', [preklusjon[1]]);
+    const b = await frosset('krav_eo', [preklusjon[1]]);
     expect(b.sammenfall).toBe(true);
     expect(b.varslingsplikt).toBe(false);
   });
@@ -2206,7 +2202,7 @@ describe('forskyvningen fra forholdet i linjen (OV-U32, OV-U33, #1199)', () => {
     );
   });
 
-  it('registrert korrespondanse fryses med forskyvningen fra gjeldende svar på påberopelsen', async () => {
+  it('svaret på vederlaget fryses med forskyvningen fra gjeldende svar på påberopelsen', async () => {
     const bane = minnebane();
     const k = await bygg(bane, [
       ...kravene,

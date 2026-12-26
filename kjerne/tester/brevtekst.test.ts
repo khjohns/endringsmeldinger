@@ -162,7 +162,7 @@ describe('kravene (LV-U4 punkt 1–3, GR-U16)', () => {
     ]);
   });
 
-  it('et registrert krav i underkategorien endringsordre uten endringsordrens dato eller nummer er ikke forstått (GR-U16)', () => {
+  it('et krav i underkategorien endringsordre uten endringsordrens dato eller nummer er ikke forstått (GR-U16)', () => {
     const s = sak();
     const krav = (innhold: Data) =>
       lesJournal(
@@ -1057,17 +1057,16 @@ describe('formen på tall og datoer', () => {
   it('en dato som ikke finnes i kalenderen, avvises i kommandoen', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
-    for (const sendt of ['02.10.2026', '2026-13-45', 'xxxxxxxxxx'])
-      expect(s.avvist('TE', { ...FRISTKRAV, varsel: { sendt } })).toBe('UGYLDIG_FORM');
-    expect(
-      s.avvist('TE', {
-        type: 'registrert_brev',
-        ...SOM_BREV,
-        innhold: [varselpunktet({ hjemmel: '33.4' })],
-        sendt: '2026-02-30',
-        dokumentasjon: [randomUUID()],
-      })
-    ).toBe('UGYLDIG_FORM');
+    const dokument = (sendt: string) => ({
+      type: 'registrert_brev',
+      ...SOM_BREV,
+      innhold: [varselpunktet({ hjemmel: '33.4' })],
+      sendt,
+      dokumentasjon: [randomUUID()],
+    });
+    for (const sendt of ['02.10.2026', '2026-13-45', 'xxxxxxxxxx', '2026-02-30'])
+      expect(s.avvist('TE', dokument(sendt)), sendt).toBe('UGYLDIG_FORM');
+    expect(s.avvist('TE', dokument('2026-10-02')), 'kontrollsak').toBeNull();
   });
 
   it('kroner og datoer i Oslo', () => {
@@ -1615,33 +1614,25 @@ describe('henvisningen til et tidligere brev (LV-U42, LV-U53, S3 i #1497)', () =
     }
   });
 
-  it('registrert korrespondanse uten typen, og typen i et brev fra løsningen, er ikke forstått (LV-U42)', () => {
+  it('et dokument uten typen, og typen i et brev fra løsningen, er ikke forstått (LV-U42)', () => {
     const s = sak();
-    s.rad('TE', {
-      krav: [
-        {
-          id: randomUUID(),
-          spor: 'forhold',
-          hovedkategori: 'endring',
-          underkategori: 'irregulaer_endring',
-        },
-      ],
-      opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-09-30' }],
-    });
-    expect(s.u().forstaatt).toBe(false);
-    const t = sak();
-    t.rad('TE', {
-      krav: [
-        {
-          id: randomUUID(),
-          spor: 'forhold',
-          hovedkategori: 'endring',
-          underkategori: 'irregulaer_endring',
-        },
-      ],
+    const brevet = s.send('TE', PAABEROPELSE);
+    const dokumentet = s.send('TE', {
+      type: 'registrert_brev',
+      innhold: [varselpunktet({ hjemmel: '33.4' })],
+      sendt: '2026-10-02',
       ...SOM_BREV,
+      dokumentasjon: [randomUUID()],
     });
-    expect(t.u().forstaatt).toBe(false);
+    const lest = (rad: Journalrad, data: Data) =>
+      lesJournal(
+        s.journal.map((r) => (r === rad ? { ...r, data } : r)),
+        KJERNE.leserformat
+      ).find((h) => h.id === rad.event_id)!.art;
+    expect(lest(dokumentet, dokumentet.data), 'kontrollsak').toBe('lagt_til');
+    expect(lest(dokumentet, utenFelt(dokumentet.data, 'korrespondansetype'))).toBe('ukjent');
+    expect(lest(brevet, brevet.data), 'kontrollsak').toBe('dokument');
+    expect(lest(brevet, { ...brevet.data, korrespondansetype: 'brev' })).toBe('ukjent');
   });
 
   it('registreringen må oppgi typen (LV-U42, D1 A i #1497)', () => {
