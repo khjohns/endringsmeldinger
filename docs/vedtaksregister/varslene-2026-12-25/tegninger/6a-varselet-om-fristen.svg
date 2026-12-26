@@ -35,9 +35,9 @@
 <rect x="24" y="711" width="672" height="280" rx="8" fill="#fff" stroke="#b3261e" stroke-width="2"/>
 <text x="42" y="755" font-size="30" fill="#16202c" font-weight="700" text-anchor="start">Hvis varselet først kom 23. november</text>
 <text x="42" y="801" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Følge</text>
-<text x="176" y="801" font-size="28" fill="#16202c" text-anchor="start">byggherren kunne sagt at hele</text>
-<text x="176" y="835" font-size="28" fill="#16202c" text-anchor="start">fristkravet er tapt: 0 dager. Ellers</text>
-<text x="176" y="869" font-size="28" fill="#16202c" text-anchor="start">10 dager</text>
+<text x="176" y="801" font-size="28" fill="#16202c" text-anchor="start">kravet bygger bare på dette varselet,</text>
+<text x="176" y="835" font-size="28" fill="#16202c" text-anchor="start">så byggherren kunne sagt at alt er</text>
+<text x="176" y="869" font-size="28" fill="#16202c" text-anchor="start">tapt: 0 dager. Ellers 10 dager</text>
 <text x="42" y="917" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Videre</text>
 <text x="176" y="917" font-size="28" fill="#16202c" text-anchor="start">byggherren svarer på nytt når</text>
 <text x="176" y="951" font-size="28" fill="#16202c" text-anchor="start">kravet kommer i ny versjon</text>
@@ -47,7 +47,7 @@
 <text x="176" y="1101" font-size="28" fill="#16202c" text-anchor="start">står ikke i punkt 33.4. Vår tolkning:</text>
 <text x="176" y="1135" font-size="28" fill="#16202c" text-anchor="start">forholdet er, eller burde vært, kjent</text>
 <text x="42" y="1183" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">For sent</text>
-<text x="176" y="1183" font-size="28" fill="#16202c" text-anchor="start">hele fristkravet tapes</text>
+<text x="176" y="1183" font-size="28" fill="#16202c" text-anchor="start">dagene for varselet tapes</text>
 <text x="42" y="1231" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Svar</text>
 <text x="176" y="1231" font-size="28" fill="#16202c" text-anchor="start">byggherren trenger ikke svare på</text>
 <text x="176" y="1265" font-size="28" fill="#16202c" text-anchor="start">varselet, men må si fra hvis det kom</text>

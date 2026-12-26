@@ -7,9 +7,9 @@ sted = [
   "kjerne/spor/vederlag/frysing.ts:vederlagsvirkninger",
   "kjerne/spor/vederlag/frysing.ts:prinsipaltIVederlaget",
 ]
-belegg = ["VS-U146 punkt 15 og V5", "NS 8407 punkt 34.1.2", "OV-U89 punkt 11"]
+belegg = ["VS-U146 punkt 15 og V5", "NS 8407 punkt 34.1.2", "OV-U89 punkt 11", "VS-U159", "VS-U160"]
 utfall = "med videre"
-endring = "Innsigelsen gjelder bare kravpostene som bygger på varselet, og byggherren kan si at den bare gjelder noen av dem. Tilfellene regnes for hver kravpost (VS-U146 punkt 15)."
+endring = "Innsigelsen gjelder bare kravpostene som bygger på varselet, og byggherren kan si at den bare gjelder noen av dem. Tilfellene regnes for hver kravpost (VS-U146 punkt 15). Bygger kravposten på flere varsler, er bare det som bygger på varselet, tapt (VS-U159 og VS-U160)."
 dekning = "begge"
 i_det_nye = "Innsigelse.tap med bare; TAPER_KRAVET med poster."
 dekker = ["M:F180"]
@@ -122,9 +122,10 @@ belegg = [
   "VS-U56",
   "KA-U64",
   "VS-U158",
+  "VS-U160",
 ]
 utfall = "med videre"
-endring = "Innsigelsen etter punkt 34.3.3 kan gjelde bare noen av varslene kravposten bygger på. Er kravposten også særskilt, kommer V6 før V7, og fører begge fram, gjelder begge begrensningene (VS-U146 punkt 15, VS-U153). Avslår byggherren at enhetsprisene justeres, står avslaget foran innsigelsene etter punkt 34.1.3 og 34.3.3, men etter innsigelsen etter punkt 34.1.2. Svaret sier ikke hva som gjelder hvis verken avslaget eller innsigelsen fører fram (VS-U158)."
+endring = "Innsigelsen etter punkt 34.3.3 kan gjelde bare noen av varslene kravposten bygger på. Er kravposten også særskilt, kommer V6 før V7, og fører begge fram, gjelder begge begrensningene (VS-U146 punkt 15, VS-U153). Avslår byggherren at enhetsprisene justeres, står avslaget foran innsigelsene etter punkt 34.1.3 og 34.3.3, men etter innsigelsen etter punkt 34.1.2. Svaret sier ikke hva som gjelder hvis verken avslaget eller innsigelsen fører fram (VS-U158). Mener byggherren regningsarbeid og avslår justeringen, står regningsarbeidet foran avslaget. Innsigelsen etter punkt 34.1.3 gjelder også for regningsarbeidet og for avslaget (VS-U160)."
 dekning = "modellen"
 i_det_nye = "Innsigelse.plass og Oppgjoer.begrens, med bare for noen varsler."
 

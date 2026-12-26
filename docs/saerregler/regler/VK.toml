@@ -580,9 +580,9 @@ sted = [
   "kjerne/regler/vederlag.ts:beregnPreklusjon",
   "kjerne/spor/vederlag/format.ts:beloepILaget",
 ]
-belegg = ["VS-U146 punkt 15 og tabellen, V5", "OV-U89 punkt 11"]
+belegg = ["VS-U146 punkt 15 og tabellen, V5", "OV-U89 punkt 11", "VS-U159", "VS-U160"]
 utfall = "med videre"
-endring = "Den gjelder bare kravpostene som bygger på varselet, og byggherren kan si at den bare gjelder noen av dem (VE-11). For flere varsler kan de svare for hvert av dem (VE-30)."
+endring = "Den gjelder bare kravpostene som bygger på varselet, og byggherren kan si at den bare gjelder noen av dem (VE-11). Bygger kravposten på flere varsler, er bare det som bygger på varselet, tapt (VS-U159 og VS-U160)."
 dekning = "begge"
 i_det_nye = "Innsigelse.tap med bare; TAPER_KRAVET og poster."
 dekker = ["M:F393"]
@@ -633,8 +633,9 @@ sted = [
   "kjerne/regler/vederlag.ts:kontrollerBegrensningen",
   "kjerne/spor/vederlag/format.ts:kontrollerSvaretPaaKravet",
 ]
-belegg = ["VS-U146 punkt 15", "OV-U89 punkt 8", "KA-U88 punkt 3"]
+belegg = ["VS-U146 punkt 15", "OV-U89 punkt 8", "KA-U88 punkt 3", "VS-U159"]
 utfall = "med videre"
+endring = "Bygger kravposten på flere varsler, og gjelder innsigelsen bare noen av dem, oppgir byggherren tallet for den delen, og løsningen regner ut resten (VS-U159)."
 dekning = "begge"
 i_det_nye = "tallKanStemme (talleneFaller); svaret (UGYLDIG_BELOEP, BELOEPET_ER_FOR_HOEYT)."
 tema = ["negative beløp"]
@@ -885,11 +886,12 @@ sted = [
   "kjerne/regler/vederlag.ts:lagIKravposten",
   "kjerne/regler/vederlag.ts:stiltIKravposten",
 ]
-belegg = ["OV-U115 punkt 23", "KA-U64"]
+belegg = ["OV-U115 punkt 23", "KA-U64", "VS-U160"]
 tester = [
   "kjerne/tester/kravpostene.test.ts: byggherren som mener regningsarbeid, kan subsidiært gjøre gjeldende at varselet etter punkt 34.3.3 kom for sent",
 ]
 utfall = "med videre"
+endring = "Avslår de justeringen, står regningsarbeidet først, så avslaget, og så innsigelsene etter punkt 34.1.3 og 34.3.3 (VS-U160)."
 grunn = "Ingen egen feilinnføring."
 dekning = "modellen"
 i_det_nye = "annenForm foran 34.3.3 (Innsigelse.plass, annenFormErEnAnnen)."
@@ -926,9 +928,9 @@ i_det_nye = "innsigelsenPasser (34.3.3); merknad i Ledd.kanSendes (34.4)."
 id = "VK-69"
 regel = "Byggherren kan avslå at enhetsprisene justeres, og samtidig si at varselet etter punkt 34.3.3 kom for sent."
 sted = ["kjerne/regler/vederlag.ts:kontrollerOppgjoersformen"]
-belegg = ["OV-U115 punkt 23", "VS-U158"]
+belegg = ["OV-U115 punkt 23", "VS-U158", "VS-U160"]
 utfall = "med videre"
-endring = "Avslaget står foran innsigelsene etter punkt 34.1.3 og 34.3.3, men etter innsigelsen etter punkt 34.1.2. Innsigelsen gjelder bare dersom avslaget ikke fører fram. Svaret sier ikke hva som gjelder hvis verken avslaget eller innsigelsen fører fram (VS-U158)."
+endring = "Avslaget står foran innsigelsene etter punkt 34.1.3 og 34.3.3, men etter innsigelsen etter punkt 34.1.2. Innsigelsen gjelder bare dersom avslaget ikke fører fram. Svaret sier ikke hva som gjelder hvis verken avslaget eller innsigelsen fører fram (VS-U158). Har byggherren også innsigelsen etter punkt 34.1.3, gjelder avslaget uten utgiftene som alt var påløpt (VS-U160)."
 dekning = "delvis"
 tema = ["oppgjørsformene og kravpostene"]
 
@@ -936,9 +938,9 @@ tema = ["oppgjørsformene og kravpostene"]
 id = "VK-70"
 regel = "Svaret på en kravpost går gjennom punkt 34.1.2, punkt 34.1.3, oppgjørsformen, varselet etter punkt 34.3.3 og til slutt beløpet eller justeringen. Hvert ledd gjelder bare når de foran ikke fører fram. Et ledd som ikke er brukt, tar ikke plass."
 sted = ["kjerne/regler/vederlag.ts:lagIKravposten", "kjerne/regler/vederlag.ts:lagene"]
-belegg = ["VS-U146 punkt 15", "OV-U115 punkt 8 og 23", "VS-U158"]
+belegg = ["VS-U146 punkt 15", "OV-U115 punkt 8 og 23", "VS-U158", "VS-U160"]
 utfall = "med videre"
-endring = "Avslår byggherren at enhetsprisene justeres, står avslaget foran innsigelsene etter punkt 34.1.3 og 34.3.3, men etter innsigelsen etter punkt 34.1.2 (VS-U158)."
+endring = "Avslår byggherren at enhetsprisene justeres, står avslaget foran innsigelsene etter punkt 34.1.3 og 34.3.3, men etter innsigelsen etter punkt 34.1.2 (VS-U158). Mener de at posten skal gjøres opp som regningsarbeid, står det foran avslaget (VS-U160). Hvert ledd forutsetter at også de neste fører fram (VS-U159)."
 dekning = "begge"
 i_det_nye = "Innsigelse.plass; REKKEFOELGEN. Prøven uten oppgjørsformen."
 dekker = ["M:F544"]

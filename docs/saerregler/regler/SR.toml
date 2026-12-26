@@ -1789,9 +1789,9 @@ sted = [
   "src/lib/components/varden/kommandoer.ts:Svarvalg",
   "src/lib/components/varden/fristsvar.ts:varselITide",
 ]
-belegg = ["VS-U146 punkt 15", "VS-U155"]
+belegg = ["VS-U146 punkt 15", "VS-U155", "VS-U159", "VS-U160"]
 utfall = "med videre"
-endring = "Den gjelder kravpostene eller fristene som bygger på varselet, og byggherren kan si at den bare gjelder noen av dem. Bygger en frist på flere varsler, sier byggherren hvor mange dager de godkjenner for hvert. Totalentreprenøren trenger ikke fordele dagene (VS-U155)."
+endring = "Den gjelder kravpostene eller fristene som bygger på varselet, og byggherren kan si at den bare gjelder noen av dem. Bygger kravet på flere varsler, gjelder den bare det som bygger på varselet. Byggherren fordeler det krevde og sier hva de godkjenner for hver del, og løsningen regner ut tallene (VS-U159). Har kravposten ikke noe beløp, følger resten det byggherren ellers sier om oppgjørsformen (VS-U160). Totalentreprenøren trenger ikke fordele dagene (VS-U155)."
 dekning = "utenfor kjernen"
 tema = ["fristberegning"]
 

@@ -537,9 +537,10 @@ belegg = [
   "VS-U88 punkt 8",
   "VS-U146 V4",
   "VS-U157",
+  "VS-U162",
 ]
 utfall = "med videre"
-endring = "Innsigelsen gjelder varselet det ble spurt om, også i en annen sak som bruker varselet, og også når forespørselen ikke er besvart («Forespørselen i V4» og VS-U151). I dag må totalentreprenøren ha svart. Den kan også gjøres mot begrunnelsen alene før kravet er sendt (VS-U146 punkt 16, FR-34). Løsningen hindrer aldri innsigelsen når byggherren har bedt om dagene i et brev, også når totalentreprenøren viser til et annet varsel."
+endring = "Innsigelsen gjelder varselet det ble spurt om, også i en annen sak som bruker varselet, og også når forespørselen ikke er besvart («Forespørselen i V4» og VS-U151). I dag må totalentreprenøren ha svart. Den kan også gjøres mot begrunnelsen alene før kravet er sendt (VS-U146 punkt 16, FR-34). Løsningen hindrer aldri innsigelsen når byggherren har bedt om dagene i et brev, også når totalentreprenøren viser til et annet varsel. Det gjelder også når forespørselen står i en annen sak, og kravet ikke viser til varselet (VS-U162)."
 dekning = "modellen"
 i_det_nye = "kanMangle og svarsvarsel. Modellen tillater også innsigelsen når forespørselen er ubesvart."
 tema = ["flere saker"]
@@ -552,9 +553,9 @@ sted = [
   "kjerne/spor/frist/format.ts:dagerILaget",
   "kjerne/spor/frist/frysing.ts:FRYSING_I_FRISTEN",
 ]
-belegg = ["NS 8407 punkt 33.6.2", "VS-U88 punkt 9"]
+belegg = ["NS 8407 punkt 33.6.2", "VS-U88 punkt 9", "VS-U159"]
 utfall = "med videre"
-endring = "Bare dagene som bygger på varselet det ble spurt om, er tapt. Totalentreprenøren trenger ikke fordele dagene. Byggherren oppgir selv dagene for hvert varsel, både hvis innsigelsen fører fram, og hvis den ikke gjør det (VS-U149, VS-U155)."
+endring = "Bare dagene som bygger på varselet det ble spurt om, er tapt. Totalentreprenøren trenger ikke fordele dagene. Byggherren oppgir dagene de godkjenner for hver del, og løsningen regner ut hva som gjelder hvis innsigelsen fører fram (VS-U149, VS-U155, VS-U159)."
 dekning = "modellen"
 i_det_nye = "Innsigelse.andre og delerStaar. Prøven har deler, men krever ikke at delen er 0."
 dekker = ["M:F318"]
@@ -741,9 +742,9 @@ sted = [
   "kjerne/spor/frist/format.ts:dagerILaget",
   "kjerne/spor/frist/format.ts:kontrollerUtregningenIFristen",
 ]
-belegg = ["VS-U88 punkt 16", "NS 8407 punkt 33.4", "MM-U2"]
+belegg = ["VS-U88 punkt 16", "NS 8407 punkt 33.4", "MM-U2", "VS-U159"]
 utfall = "med videre"
-endring = "Bygger fristen på flere varsler, er bare delen for det varselet 0 (VS-U146 punkt 15, VS-U155)."
+endring = "Bygger fristen på flere varsler, er bare delen for det varselet 0 (VS-U146 punkt 15, VS-U155, VS-U159). Hvert tall forutsetter at også alle de neste standpunktene fører fram."
 dekning = "delvis"
 i_det_nye = "Journalen og leseren: tapGirNull og delerStaar. Prøven og leseren godtar dager når varselet etter 33.4 kom for sent."
 tema = ["journalen og formatet"]

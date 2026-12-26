@@ -311,9 +311,9 @@ grunn = "OV-U151 og VS-U146 punkt 20: Saken er avsluttet, og forholdet tas opp i
 id = "SK-26"
 regel = "Et krav om dager som sendes mens byggherrens forespørsel etter punkt 33.6.2 er ubesvart, lagres som svaret på den."
 sted = ["kjerne/kommandoer/skriving.ts:dokument"]
-belegg = ["VS-U146, «Forespørselen i V4»", "NS 8407 punkt 33.6.2"]
+belegg = ["VS-U146, «Forespørselen i V4»", "NS 8407 punkt 33.6.2", "VS-U162"]
 utfall = "med videre"
-endring = "Forespørselen gjelder ett varsel etter punkt 33.4. Kravet svarer bare når det bygger på det varselet, og det kan være forespørsler for flere varsler (FM-27, FM-41 og VS-U155). Unntaket for eldre krav som er lagt til, faller."
+endring = "Forespørselen gjelder ett varsel etter punkt 33.4. Kravet svarer bare når det bygger på det varselet, og det kan være forespørsler for flere varsler (FM-27, FM-41 og VS-U155). Unntaket for eldre krav som er lagt til, faller. Bytter totalentreprenøren i et kort brev til varselet det ble spurt om, er brevet med byttet svaret når forespørselen ikke er besvart før (VS-U162)."
 dekning = "begge"
 i_det_nye = "Forespoersel.besvares, og byggFristkravet med ubesvarte"
 dekker = ["M:F454"]
@@ -322,10 +322,10 @@ dekker = ["M:F454"]
 id = "SK-27"
 regel = "Løsningen lagrer standpunktene og tallene slik kontrollen regnet dem ut, og ikke tallene fra skjemaet. Svaret på forholdet har ingen tall."
 sted = ["kjerne/kommandoer/skriving.ts:svar"]
-belegg = ["B-13"]
+belegg = ["B-13", "VS-U159"]
 tester = ["kjerne/tester/kjerne.test.ts: ANNET_RESULTAT"]
 utfall = "med videre"
-endring = "Resultatet og summene lagres ikke (FM-52). Byggherren oppgir tallet for hvert ledd selv (VS-U146 punkt 15)."
+endring = "Resultatet og summene lagres ikke (FM-52). Gjelder innsigelsene ulike deler, oppgir byggherren tallene for hver del, og løsningen regner ut tallet i hvert ledd (VS-U159)."
 grunn = "Verken feilkode eller feilinnføring"
 dekning = "prøven"
 i_det_nye = "byggPostsvarene og fristsvarene lagrer tallene for hvert ledd"
@@ -1678,10 +1678,12 @@ belegg = [
   "VS-U146, «Forespørselen i V4»",
   "NS 8407 punkt 33.6.2",
   "VS-U157",
+  "VS-U159",
+  "VS-U162",
 ]
 tester = ["kjerne/tester/foresporselen.test.ts"]
 utfall = "med videre"
-endring = "Innsigelsen kan også vise til forespørselen når den ikke er besvart, og gjelder bare dagene som bygger på varselet det ble spurt om (FM-41 og FM-47). Forespørselen kan stå i en annen sak (VS-U151). Løsningen hindrer aldri innsigelsen når byggherren har bedt om dagene i et brev, også når totalentreprenøren viser til et annet varsel. Byggherren sier hvilke dager den gjelder."
+endring = "Innsigelsen kan også vise til forespørselen når den ikke er besvart, og gjelder bare dagene som bygger på varselet det ble spurt om (FM-41 og FM-47). Forespørselen kan stå i en annen sak, også når kravet ikke viser til varselet (VS-U151, VS-U162). Løsningen hindrer aldri innsigelsen når byggherren har bedt om dagene i et brev, også når totalentreprenøren viser til et annet varsel. Byggherren sier hvilke av de krevde dagene den gjelder (VS-U159)."
 grunn = "Verken feilkode eller feilinnføring"
 dekning = "modellen"
 i_det_nye = "kanMangle, kanGjoeres og Arv. Prøven har bare innsigelsen når forespørselen er besvart"
