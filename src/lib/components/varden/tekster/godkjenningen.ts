@@ -80,8 +80,7 @@ export const GODKJENNINGEN = haerdet({
   foer: (hva: string) => `Før ${hva}`,
   foerUbegrenset: 'ubegrenset fullmakt',
   endretSidenFramlegging: 'Fullmakten er endret siden svaret ble lagt fram. Brevet er ikke sendt.',
-  ikkeSendtEndret:
-    'Brevet er ikke sendt. Fullmakten ble endret mens du leste. Teksten i brevet er den samme.',
+  ikkeSendtEndret: 'Brevet er ikke sendt. Fullmakten ble endret mens du leste.',
 
   // Hva fullmakten er regnet av
   beloepetByggherrenGodkjenner: 'Beløpet byggherren godkjenner',
@@ -184,12 +183,25 @@ export const GODKJENNINGEN = haerdet({
       ? `${krav[0]!.toUpperCase()}${krav.slice(1)} er falt bort etter at ${navn} la fram brevet.`
       : `Totalentreprenøren har ${hva} ${krav} etter at ${navn} la fram brevet.`;
   },
-  tekstendring: (navn: string) =>
-    `Saken er endret etter at ${navn} la fram brevet. Teksten i brevet passer ikke lenger med saken.`,
   endretEtter: (navn: string) => `Saken er endret etter at ${navn} la fram brevet.`,
   brevetErIkkeSendt: 'Brevet er ikke sendt.',
   nyttNummer: (nummer: number | null) =>
-    `Et annet brev er sendt i saken. Dette brevet får derfor ${nummer === null ? 'et nytt nummer' : `nummer ${nummer}`}. Teksten er den samme.`,
+    `Et annet brev er sendt i saken. Dette brevet får derfor ${nummer === null ? 'et nytt nummer' : `nummer ${nummer}`}.`,
+  sammeTekst: 'Teksten er den samme.',
+  endretIBrevet: 'Endret i brevet',
+  endretIBrevetGrunn: (navn: string) =>
+    `Saken er endret etter at ${navn} la fram brevet. Teksten i brevet er derfor en annen nå.`,
+  lesFoerDuGodkjenner: 'Les brevet før du godkjenner det. Du kan også returnere det.',
+  somLagtFram: 'Her står brevet slik det ble lagt fram.',
+  tekstenFoer: 'Da brevet ble lagt fram',
+  tekstenNaa: 'Slik det blir sendt',
+  tattUt: 'Avsnittet er tatt ut.',
+  nyttAvsnitt: 'Avsnittet er nytt.',
+  deresRef: (ref: string) => `Deres ref. ${ref}`,
+  godkjennerenSerEndringen: (godkjenner: string | null) =>
+    godkjenner === null
+      ? 'Du må lese det slik det er nå.'
+      : `${godkjenner} ser hva som er endret, og kan godkjenne eller returnere brevet.`,
   endretSakMaa: (navn: string) =>
     `Du trenger ikke gjøre noe. ${navn} må se på endringen og legge fram brevet på nytt.`,
   kanIkkeAapne: 'Du kan ikke åpne dette brevet',
@@ -211,7 +223,7 @@ export const GODKJENNINGEN = haerdet({
     'Brevet er ikke sendt. Vi har kontrollert det. Godkjenn det på nytt for å sende det.',
   kunneIkkeKontrollere: 'Vi fikk ikke kontrollert det. Prøv igjen om litt.',
   lagetPaaNytt:
-    'Brevet ble ikke sendt. Datoen eller nummeret er endret siden du åpnet det. Se over brevet og godkjenn det på nytt.',
+    'Brevet ble ikke sendt. Det er endret siden du åpnet det. Se over brevet og godkjenn det på nytt.',
   ikkeSendt: 'Brevet ble ikke sendt.',
   ikkeSendtTittel: 'Brevet ble ikke sendt',
   ikkeReturnertTittel: 'Brevet ble ikke returnert',

@@ -316,7 +316,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
 
   describe('saken får et nytt brev mens svaret venter', () => {
     /** Byggherrens svar på vederlagskravet på 100 000 kr, som godkjenner 60 000 kr, lagt fram. */
-    async function medVederlagssvaret() {
+    async function medVederlagssvaret({ bareVederlaget = false } = {}) {
       const { sakId, kommando } = await medAvslaget();
       await teKrever(sakId, 100_000);
       const u = utledJournal(await journalen(sakId), KJERNE);
@@ -325,7 +325,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       const svaret = {
         type: 'brev',
         svar: [
-          avslag,
+          ...(bareVederlaget ? [] : [avslag]),
           {
             spor: 'vederlag',
             gjelder: krav.id,
@@ -345,12 +345,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
           },
         ],
       };
-      return leggFramSvaret(server.url, o, sakId, {
+      const lagt = await leggFramSvaret(server.url, o, sakId, {
         versjon: 3,
         kommando: { ...svaret, ...(await sett(o.bh, sakId, svaret)) },
         godkjenner,
         tillegg: { kommentar: 'Se tegningen.', stilling: 'Prosjektleder' },
       });
+      return { ...lagt, avslag: avslag! };
     }
 
     it('et innlegg stopper ikke svaret. Brevet har fått et nytt nummer, og godkjenneren godkjenner det med det (GFK-U7, GFK-U40)', async () => {
@@ -423,30 +424,58 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       expect(godkjent.status, JSON.stringify(godkjent.kropp)).toBe(201);
     });
 
-    it('har byggherren svart på det samme utenfor løsningen, sendes ikke svaret, og brevet kan leses', async () => {
-      const lagt = await leggFram();
-      const kropp = await godkjenningen(lagt);
-      const { kommando, brev } = await pakken(o.bh, lagt.sti);
-      const { kropp: lastet } = await lastOppVedlegg(server.url, {
+    /** Byggherren legger til svaret `svar`, sendt utenfor løsningen. */
+    async function bhLeggerTil(sakId: string, svar: object[]) {
+      const { kropp } = await lastOppVedlegg(server.url, {
         bruker: o.bh,
         prosjektId: o.prosjekt.id,
-        sakId: lagt.sakId,
+        sakId,
         innhold: Buffer.from('%PDF-1.7\n%%EOF\n'),
         filnavn: 'svaret.pdf',
       });
-      const { svar } = kommando as { svar: object[] };
-      const lagtTil = await direkte(o.bh, lagt.sakId, 2, {
+      const lagtTil = await direkte(o.bh, sakId, (await journalen(sakId)).length, {
         type: 'brev',
         svar: svar.map((s) => ({ ...s, utdypninger: undefined })),
         ...SOM_BREV,
         sendt: new Date().toISOString().slice(0, 10),
-        dokumentasjon: [(lastet.vedlegg as { vedlegg_id: string }).vedlegg_id],
+        dokumentasjon: [(kropp.vedlegg as { vedlegg_id: string }).vedlegg_id],
       });
       expect(lagtTil.status, JSON.stringify(lagtTil.kropp)).toBe(201);
+    }
+
+    it('har byggherren svart på det samme utenfor løsningen, sendes ikke svaret, og brevet kan leses', async () => {
+      const lagt = await leggFram();
+      const kropp = await godkjenningen(lagt);
+      const { kommando, brev } = await pakken(o.bh, lagt.sti);
+      await bhLeggerTil(lagt.sakId, (kommando as { svar: object[] }).svar);
       expect((await godkjennDet(lagt.sti, kropp)).status).toBeGreaterThanOrEqual(400);
       expect(await journalen(lagt.sakId)).toHaveLength(3);
       expect((await pakken(godkjenner, lagt.sti)).brev).toEqual(brev);
     });
+
+    it.each(['avslaatt', 'godkjent'])(
+      'blir forholdet %s i et annet brev fra byggherren, blir vederlagssvaret hos godkjenneren, som sender det slik det nå er',
+      async (resultat) => {
+        const lagt = await medVederlagssvaret({ bareVederlaget: true });
+        expect(lagt.svar.status, JSON.stringify(lagt.svar.kropp)).toBe(201);
+        const foer = await godkjenningen(lagt, { fullmakt: { art: 'beloep', beloep: 60_000 } });
+        await bhLeggerTil(lagt.sakId, [
+          { ...lagt.avslag, vurderinger: { resultat, grunnlag_varslet_i_tide: true } },
+        ]);
+        expect(await pakken(godkjenner, lagt.sti)).toMatchObject({
+          kravendring: null,
+          verdi: { beloep: 60_000 },
+        });
+        const naa = await godkjenningen(lagt, { fullmakt: foer.fullmakt });
+        expect(naa.brev.inndeling).not.toEqual(foer.brev.inndeling);
+        // Siden er åpnet før det andre brevet, så godkjenneren har ikke lest det som ville blitt sendt.
+        expect((await godkjennDet(lagt.sti, foer)).kropp.rule).toBe('ANNEN_BREVTEKST');
+        const godkjent = await godkjennDet(lagt.sti, naa);
+        expect(godkjent.status, JSON.stringify(godkjent.kropp)).toBe(201);
+        const rad = (await journalen(lagt.sakId)).at(-1)!;
+        expect(forhaandsvistBrev(rad)!.inndeling).toEqual(naa.brev.inndeling);
+      }
+    );
   });
 
   it('totalentreprenøren får samme svar enten et svar venter eller ikke (D-18 i BF-56)', async () => {
@@ -865,27 +894,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
     }
   });
 
-  it('er teksten i brevet en annen enn den som ble lagt fram, sendes det ikke (D-5 i BF-56)', async () => {
+  it('sender godkjenneren en annen tekst enn den kjernen lager, sendes ikke brevet (D-5 i BF-56)', async () => {
     const lagt = await leggFram();
     const kropp = await godkjenningen(lagt);
     const brev = kropp.brev as unknown as Record<string, unknown>;
     const endret = { ...kropp, brev: { ...brev, brevtittel: 'En annen tittel' } };
-    expect((await send(godkjenner, `${lagt.sti}/godkjenn`, endret)).status).toBeGreaterThanOrEqual(
-      400
-    );
-    expect(await journalen(lagt.sakId)).toHaveLength(2);
-
-    // En nyere versjon av løsningen kan skrive en annen tekst enn den saksbehandleren så.
-    await iTransaksjon(o.datalag.base.pool, kontekst(o.bh), (r) =>
-      r().input('id', lagt.pakkeId).batch(`
-        DISABLE TRIGGER koe.godkjenningspakke_uforanderlig ON koe.godkjenningspakke;
-        UPDATE koe.godkjenningspakke SET brev = JSON_MODIFY(brev, '$.vist.brevtittel', N'Den gamle tittelen')
-         WHERE pakke_id = @id;
-        ENABLE TRIGGER koe.godkjenningspakke_uforanderlig ON koe.godkjenningspakke;`)
-    );
-    expect((await send(godkjenner, `${lagt.sti}/godkjenn`, kropp)).kropp.error).toBe(
-      'BREVET_ER_ENDRET'
-    );
+    expect((await godkjennDet(lagt.sti, endret)).kropp.rule).toBe('ANNEN_BREVTEKST');
     expect(await journalen(lagt.sakId)).toHaveLength(2);
     expect((await send(godkjenner, lagt.sti)).kropp.status).toBe('aapen');
   });

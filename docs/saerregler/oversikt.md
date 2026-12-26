@@ -7,7 +7,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 |  | Rader | Gjenstår | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- |
 | **Kjernen** | 1497 | 1205 | 1 | 291 | 239 |
-| **Serveren og basen** | 478 | 222 | 241 | 15 | 81 |
+| **Serveren og basen** | 478 | 221 | 242 | 15 | 81 |
 
 ## Per del
 
@@ -23,7 +23,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 | [Endringsordren, bestridelsen, tellingen og rapporten (EB)](#eb) | 153 | 146 | 0 | 7 | 43 |
 | [Varslene, innsigelsene og stillingen i saken (UT)](#ut) | 138 | 94 | 0 | 44 | 9 |
 | [Brevet og blanketten (TK)](#tk) | 154 | 135 | 0 | 19 | 13 |
-| [Serveren: tilgang, saker, fullmakt og godkjenning (SR)](#sr) | 202 | 100 | 96 | 6 | 64 |
+| [Serveren: tilgang, saker, fullmakt og godkjenning (SR)](#sr) | 202 | 99 | 97 | 6 | 64 |
 | [Serveren: levering, Catenda og drift (SL)](#sl) | 64 | 13 | 50 | 1 | 0 |
 | [Basen: journalen, brevene og godkjenningen (D1)](#d1) | 110 | 63 | 41 | 6 | 15 |
 | [Basen: brukere, Catenda, levering og drift (D2)](#d2) | 102 | 46 | 54 | 2 | 2 |
@@ -48,7 +48,7 @@ En rad kan ha flere temaer, og noen har ingen.
 | Papirordre | 56 | 43 | 1 | 12 | 14 |
 | Fullmakt | 56 | 39 | 16 | 1 | 14 |
 | Datoene og rettingen av dem | 37 | 37 | 0 | 0 | 11 |
-| Godkjenning | 57 | 32 | 19 | 6 | 18 |
+| Godkjenning | 57 | 31 | 20 | 6 | 18 |
 | Fristdatoen og fullmakten | 26 | 26 | 0 | 0 | 4 |
 | Samme dag | 52 | 21 | 2 | 29 | 3 |
 | Akseptfristen | 16 | 16 | 0 | 0 | 4 |
@@ -1763,7 +1763,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SR-139 | Har tittelen på topicen tegn brevet ikke kan vise, opprettes ikke saken, og kommentaren nevner tegnene. Rettes tittelen, prøves opprettelsen på nytt. Andre endringer av en topic behandles ikke. Hvert tegn nevnes med navnet eller tegnet og kodepunktet, høyst ti av dem, og så hvor mange andre det er. | gjenstår |  |
 | SR-152 | Rettes en frist, står de andre opplysningene som før. Er den ikke lenger en dagmulktbelagt delfrist, fjernes verdien av delen. | gjenstår |  |
 | SR-156 | Boardet får typene og statusene i oppskriften. Andre typer og statuser slettes når de ikke er i bruk. Et nytt board har alltid det faste navnet. | gjenstår |  |
-| SR-199 | Svaret som sendes, er det som ble lagt fram: Er saken endret siden, eller er teksten i brevet en annen, sendes det ikke. Vedlegget i et svar som venter, kan ikke slettes. | gjenstår |  |
 | SR-01 | Serveren vurderer hver kommando på nytt med kjernen mot journalen lest i skrivetransaksjonen. Avviser kjernen, skrives ingenting, og avsenderen får regelen og meldingen fra kjernen. | bygget |  |
 | SR-03 | Radene foran det siste brevet i en handling kvitteres under en egen ID avledet av kommando-ID-en. Bare den siste raden kvitteres under handlingens egen ID, så et nytt forsøk får brevet handlingen gjelder. | bygget |  |
 | SR-04 | Kommandoen avvises med versjonskonflikt når saken har fått en ny rad etter at avsenderen leste den. | bygget |  |
@@ -1859,6 +1858,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SR-157 | Oversikten til drift merker en kontrakt som mangler parter, Catenda-prosjekt, board, mappe, team for en av partene eller webhooker. Kontraktssum, frister, representanter og saksnummer nevnes, men hindrer ikke bruken. | bygget |  |
 | SR-158 | Forslaget til kontraktsforkortelse er forbokstavene i prosjektnavnet, høyst tre, og det første ledige nummeret fra 1. Småord som «og», «på» og «ny» hoppes over, Æ blir AE og Ø blir O, og andre aksenter fjernes. Har navnet bare ett ord, brukes de to første bokstavene. Forslaget begynner aldri med en dokumentkode i kontrakten. Gjør det det, får det en bokstav til. Gir ikke navnet noen bokstaver, er det ikke noe forslag. | bygget |  |
 | SR-183 | Godkjenningen, med hvem og når, er den elektroniske underskriften. Både saksbehandleren og godkjenneren underskriver brevet, og godkjenneren står som avsender i journalen. Mangler navnet til en av dem, har brevet identiteten i stedet. | bygget |  |
+| SR-199 | Svaret som venter på godkjenning, sendes ikke når kravet det gjelder, er endret, trukket eller falt bort. Brevet som sendes, er det godkjenneren har lest, med fullmakten saken krever nå. Vedlegget i et svar som venter, kan ikke slettes. | bygget |  |
 | SR-202 | Et godkjent svar har den som utarbeidet det og den som godkjente det, med stillingen de har oppgitt, og linjen «Dokumentet er elektronisk godkjent.» | bygget |  |
 | SR-62 | Enigheten i en sak teller i datoen, men ikke for fullmakten, når endringsordren som omfatter saken, ikke gjengir den. | faller | EO-U77 punkt 1: Bare en endringsordre som er sendt, flytter datoen. Leddet om fullmakten står (EO-U50), se FT-89. |
 | SR-71 | Pakken kan ha flere steg, og venter på godkjenneren i det første steget uten en godkjenning. Den er godkjent når alle stegene er det. | faller | GFK-U34 E1 fjernet kjeden: Én godkjenner godkjenner brevet. Basen lager bare ett steg, og koden i serveren er fjernet. |

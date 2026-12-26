@@ -21,7 +21,6 @@ import { UgyldigVurdering } from '../kjerne/regler/feil.ts';
 import { varsleneI } from '../kjerne/utledning/bortfallet.ts';
 import type { Utledning } from '../kjerne/utledning/typer.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
-import { sammeTekst } from '../src/lib/kontroll/brevtilgodkjenning.ts';
 import { lesJournal } from './lager.ts';
 import { sidenTilMedlemmet, sesjonskontekst, utilgjengelig } from './autorisasjon.ts';
 import { Tilbakerulling, transaksjon, UsikkertUtfall, UUID, type Foresp } from './datalag.ts';
@@ -576,8 +575,6 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
           avh
         );
         if (utfall.skriv && !maaGodkjennes(utfall.rad)) throw new Error('Pakken har ikke et svar.');
-        // Teksten saksbehandleren la fram, er den som sendes (D-5 i BF-56).
-        if (utfall.skriv && !sammeTekst(pakke.brev.vist, brev)) throw new Stoppet(BREVET_ER_ENDRET);
         return utfall;
       },
       {
@@ -629,10 +626,6 @@ const UKJENT_FULLMAKT = stoppet(
 const FULLMAKTEN_ER_ENDRET = stoppet(
   'FULLMAKTEN_ER_ENDRET',
   'Fullmakten som kreves, er en annen enn den du bekreftet.'
-);
-const BREVET_ER_ENDRET = stoppet(
-  'BREVET_ER_ENDRET',
-  'Teksten er en annen enn den saksbehandleren la fram.'
 );
 
 /** En handling som ikke sender noe. Et nytt likt forsøk finner handlingen fra det forrige (#3389). */

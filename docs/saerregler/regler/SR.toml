@@ -727,6 +727,7 @@ tema = ["fullmakt", "godkjenning"]
 dekker = [
   "M:S3533a",
   "M:S3533b",
+  "M:S3557d",
   "M:S3533h",
   "M:S3533i",
   "DM:koe_api.laas_godkjenningene",
@@ -821,7 +822,7 @@ dekker = [
   "M:S818a",
   "M:S3533c",
   "M:S818r",
-  "K:server/godkjenner.ts:fullmaktenEndret:FULLMAKTEN_ER_ENDRET",
+  "K:server/godkjenner.ts:FULLMAKTEN_ER_ENDRET:FULLMAKTEN_ER_ENDRET",
   "K:server/godkjenner.ts:godkjenn:FULLMAKT_IKKE_BEKREFTET",
   "K:server/godkjenner.ts:godkjenn:PAKKE_NEKTET",
   "K:server/godkjenner.ts:godkjenningsavvisning:PAKKE_NEKTET",
@@ -2203,19 +2204,21 @@ tema = ["fullmakt"]
 
 [[regel]]
 id = "SR-199"
-regel = "Svaret som sendes, er det som ble lagt fram: Er saken endret siden, eller er teksten i brevet en annen, sendes det ikke. Vedlegget i et svar som venter, kan ikke slettes."
+regel = "Svaret som venter på godkjenning, sendes ikke når kravet det gjelder, er endret, trukket eller falt bort. Brevet som sendes, er det godkjenneren har lest, med fullmakten saken krever nå. Vedlegget i et svar som venter, kan ikke slettes."
 sted = ["server/godkjenner.ts:godkjenn", "database/objekter/koe_api.slett_vedlegg.sql"]
-belegg = ["GFK-U7", "BF-56 D-5"]
+belegg = ["GFK-U7", "GFK-U43", "BF-56 D-5"]
 utfall = "med videre"
-endring = "Er bare nummeret endret, godkjenner godkjenneren det på nytt (GFK-U40). Kommer i del B av #818."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
 dekker = [
   "M:S818d",
+  "M:S3557a",
+  "M:S3557b",
+  "M:S3557c",
   "M:S818h",
   "M:S818j",
-  "K:server/godkjenner.ts:godkjenn:SAKEN_ER_ENDRET",
-  "K:server/godkjenner.ts:brevetEndret:BREVET_ER_ENDRET",
+  "K:server/godkjenner.ts:KRAVET_ER_ENDRET:KRAVET_ER_ENDRET",
+  "K:server/godkjenner.ts:UKJENT_FULLMAKT:UKJENT_FULLMAKT",
   "K:server/vedlegg.ts:slett:VEDLEGG_TIL_GODKJENNING",
   "DK:koe_api.slett_vedlegg:52112",
   "DC:koe.godkjenningspakke:godkjenningspakke_saksversjon",

@@ -212,6 +212,8 @@ const BRUKERE = {
   godkjenner: { id: randomUUID(), type: 'user', email: 'godkjenner@saksrute.example', name: 'BH Godkjenner' },
   /** En rådgiver i sitt eget team på byggherrens side (GFK-U48). */
   kollega: { id: randomUUID(), type: 'user', email: 'kollega@saksrute.example', name: 'BH Kollega' },
+  /** Med i to av byggherrens team, så basen ikke kan velge ett av dem (GFK-U48). */
+  iToTeam: { id: randomUUID(), type: 'user', email: 'i-to-team@saksrute.example', name: 'BH Itoteam' },
 };
 type Brukernavn = keyof typeof BRUKERE;
 const erBruker = (navn: string | undefined): navn is Brukernavn => navn !== undefined && Object.hasOwn(BRUKERE, navn);
@@ -283,8 +285,8 @@ async function catenda(req: IncomingMessage, res: ServerResponse) {
     );
   for (const [team, medlemmene] of [
     [katalog.teTeam, ['te']],
-    [katalog.bhTeam, ['bh', 'godkjenner']],
-    [katalog.raadgiverTeam, ['kollega']],
+    [katalog.bhTeam, ['bh', 'godkjenner', 'iToTeam']],
+    [katalog.raadgiverTeam, ['kollega', 'iToTeam']],
   ] as const)
     if (req.method === 'GET' && sti === `${prosjektsti}/teams/${hex(team)}/members`)
       return svarJson(res, side(url, medlemmene.map((navn) => ({ user: BRUKERE[navn] }))));
@@ -1132,13 +1134,14 @@ try {
   if (avvist.status !== 400 || avvist.kropp?.rule !== 'FEIL_PART') throw new Error('Kjernen avviste ikke BH ved opprettelsen');
 
   const forloep = FORLOEP ? somForloep(FORLOEP) : TESTSAK;
+  let kjoeringen: Awaited<ReturnType<typeof kjoer>> | null = null;
   if (forloep) {
     const til = FORLOEP && values.til ? kontrollpunkt(FORLOEP, values.til).etter : forloep.steg.length;
     // Kontrollene ved hvert kontrollpunkt leses av journalen serveren gir tilbake.
     const ny = OPPRETTES ? nySaksbane(tittel) : null;
     const bane = ny ? ny.bane : serverbane(sak, await sakskodeFor(sak), await brevhodeFor(sak));
     const tilbake = TILBAKEDATERT ? await tilbakedatertBane(bane, TILBAKEDATERT.start) : null;
-    await kjoer(forloep, tilbake?.bane ?? bane, { til, valg: { klokke: tilbake?.klokke ?? veggklokke } });
+    kjoeringen = await kjoer(forloep, tilbake?.bane ?? bane, { til, valg: { klokke: tilbake?.klokke ?? veggklokke } });
     if (ny) {
       if (!ny.sak()) throw new Error(`${forloep.id}: saken ble ikke opprettet i skjemaet (--til)`);
       sak = ny.sak()!;
@@ -1202,7 +1205,7 @@ try {
     throw new Error('Sakslisten viser utkastet etter at påberopelsen er sendt');
   klippet.push(...(await klipperInnhold(te)).map((k) => `TE: ${k} i sakslisten`));
   if (klippet.length) throw new Error(`Saken klipper innhold brukeren ikke kan rulle til: ${klippet.join(', ')}`);
-  const leggFram = () => leggFramBrevet(bh, { godkjenner: BRUKERE.godkjenner.name });
+  const leggFram = (kommentar?: string) => leggFramBrevet(bh, { godkjenner: BRUKERE.godkjenner.name, kommentar });
   await TESTSAKEN?.iNettleseren?.({
     te,
     bh,
@@ -1210,6 +1213,11 @@ try {
     saksrute: `${FRONTEND}${saksrute}`,
     ut: UT,
     leggFram,
+    loggInn: (navn) => loggInn(navn, `/${katalog.prosjekt}`),
+    async send(handling) {
+      const utfall = await kjoeringen!.send(handling);
+      if (!utfall?.godtatt) throw new Error(`${handling.handling} ble avvist: ${JSON.stringify(utfall)}`);
+    },
     async sendSvaret() {
       await leggFram();
       await godkjennBrevet(godkjenner, FRONTEND);

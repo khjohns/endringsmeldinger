@@ -416,6 +416,15 @@ describe('kortet på saken', () => {
     expect(knapp('Ta brevet tilbake')).toBeEnabled();
   });
 
+  it('er teksten i brevet endret mens det venter, sier kortet det til saksbehandleren', async () => {
+    const vist = await lagtFram();
+    pakker[0] = { ...pakker[0]!, brev: { ...pakker[0]!.brev!, brevtittel: 'En annen tittel' } };
+    await paaNytt(vist);
+    expect(await screen.findByText(/Teksten i brevet er derfor en annen nå/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Til brevet' })).toBeInTheDocument();
+    expect(knapp('Ta brevet tilbake')).toBeEnabled();
+  });
+
   it('en rettet tekst står når framleggingen av den ble avvist og den første pakken blir godkjent', async () => {
     const vist = await lagtFram();
     behandle('returnert', { grunn: 'fullmakt' });

@@ -13,11 +13,12 @@
   import { endretFra, fullmaktsleddet } from './fullmakten.ts';
   import { brevlenken } from './lenken.ts';
   import { brevnavnet } from './pakkene.ts';
+  import type { SvaretNaa } from './svaretnaa.ts';
 
   let {
     pakke,
     u,
-    hindring,
+    svaret,
     lenken,
     kontraktAktiv,
     tarTilbake = false,
@@ -27,8 +28,8 @@
   }: {
     pakke: Sakspakke;
     u: Utledning;
-    /** Hvorfor brevet ikke kan sendes slik det er, eller `null` (`hindringenISaken`). */
-    hindring: string | null;
+    /** Svaret mot saken slik den er nå (`svaretISaken`). */
+    svaret: SvaretNaa;
     lenken: Parameters<typeof brevlenken>[0];
     kontraktAktiv: boolean;
     tarTilbake?: boolean;
@@ -42,6 +43,7 @@
 
   const navn = $derived(brevnavnet(pakke));
   const h = $derived(pakke.handling);
+  const { hindring, tekstendring } = $derived(svaret);
   const venter = $derived(!h);
   const uendret = $derived(!h && !hindring);
   const utenFullmakt = $derived(h?.handling === 'returnert' && h.grunn === 'fullmakt');
@@ -95,12 +97,19 @@
       {T.maaBekrefte(pakke.venter_paa_deg ? null : pakke.godkjenner)}
     </p>
   {/if}
+  {#if tekstendring && kontraktAktiv}
+    <p class="endret">
+      <Endretmerke />
+      {T.endretIBrevetGrunn(pakke.saksbehandler)}
+      {T.godkjennerenSerEndringen(pakke.venter_paa_deg ? null : pakke.godkjenner)}
+    </p>
+  {/if}
   {#each linjer as linje, i (i)}<p>{linje}</p>{/each}
   {#if h && !utenFullmakt && !onutkastet}<p>{T.ikkeUtkastHer(pakke.saksbehandler)}</p>{/if}
   <div class="knapper">
-    {#if uendret && (kontraktAktiv || !pakke.venter_paa_deg)}
+    {#if venter}
       <Knapp
-        variant={pakke.venter_paa_deg ? 'primaer' : 'sekundaer'}
+        variant={uendret && kontraktAktiv && pakke.venter_paa_deg ? 'primaer' : 'sekundaer'}
         href={resolve(...brevlenken(lenken))}>{T.tilBrevet}</Knapp
       >
     {/if}

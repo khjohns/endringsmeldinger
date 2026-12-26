@@ -394,6 +394,34 @@ describe('et annet brev er sendt i saken, så brevet får et nytt nummer (GFK-U4
   });
 });
 
+describe('teksten i brevet er en annen enn da det ble lagt fram', () => {
+  const brev = { ...lagtFram('Ola Berg'), brevtittel: 'Tittelen Kari la fram' };
+
+  it('godkjenneren ser hva som er endret, og godkjenner brevet slik det er nå', async () => {
+    api.hentPakken.mockResolvedValue(pakken({ brev }));
+    api.godkjennBrevet.mockResolvedValue({ event_id: 'e', fullmakt: { art: 'beloep', beloep: 0 } });
+    vis();
+    await overskrift('Endret i brevet');
+    const panelet = screen.getByRole('region', { name: 'Endret i brevet' });
+    expect(panelet).toHaveTextContent(
+      /Da brevet ble lagt fram\s*Tittelen Kari la fram\s*Slik det blir sendt\s*Svar på påberopelse/
+    );
+    expect(screen.getByRole('article')).not.toHaveTextContent('Tittelen Kari la fram');
+    expect(knapp(/^Returner til/)).toBeEnabled();
+    await godkjennMedBekreftelse();
+    const sendt = api.godkjennBrevet.mock.calls[0]![3] as { brev: ForhaandsvistBrev };
+    expect(sendt.brev.brevtittel).toBe(lagtFram('Ola Berg').brevtittel);
+  });
+
+  it('de andre hos byggherren ser endringen og brevet slik det ble lagt fram', async () => {
+    api.hentPakken.mockResolvedValue(pakken({ brev, venter_paa_deg: false, kan_trekkes: true }));
+    vis();
+    await overskrift('Endret i brevet');
+    expect(screen.getByRole('article')).toHaveTextContent('Tittelen Kari la fram');
+    expect(screen.getByRole('main')).not.toHaveTextContent(/\bdu\b/i);
+  });
+});
+
 describe('returen (U-14)', () => {
   const aapne = async () => {
     vis();
@@ -508,16 +536,6 @@ describe('når brevet ikke kan godkjennes (U-17)', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('article')).toHaveTextContent('Pålegget var ikke en endring.');
     expect(screen.queryByRole('button', { name: GODKJENN })).toBeNull();
-  });
-
-  it('er teksten i brevet en annen nå, går det tilbake til saksbehandleren (GFK-U40)', async () => {
-    const brev = { ...lagtFram('Ola Berg'), brevtittel: 'Tittelen Kari la fram' };
-    api.hentPakken.mockResolvedValue(pakken({ brev }));
-    vis();
-    await overskrift('Brevet kan ikke sendes slik det er');
-    expect(screen.getByText(/Teksten i brevet passer ikke lenger med saken/)).toBeInTheDocument();
-    expect(screen.getByRole('article')).toHaveTextContent('Tittelen Kari la fram');
-    expect(screen.queryByRole('checkbox')).toBeNull();
   });
 
   it('endres fullmakten, står den nye med den gamle, og bekreftelsen må gis på nytt (GFK-U43)', async () => {

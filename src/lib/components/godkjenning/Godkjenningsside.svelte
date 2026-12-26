@@ -58,7 +58,7 @@
   import Stans from './Stans.svelte';
   import { brevvalget, type Besvart } from './brevene.ts';
   import { endretFra, fullmaktsord, fullmaktsvisning } from './fullmakten.ts';
-  import { hindringen } from './hindring.ts';
+  import { svaretNaa, type Tekstendring } from './svaretnaa.ts';
   import { brevlenken } from './lenken.ts';
 
   let {
@@ -125,7 +125,8 @@
       : null
   );
   const lagtFram = $derived(godkjenning?.brev ? brevAvFeltene(godkjenning.brev) : null);
-  const hindring = $derived(godkjenning ? hindringen(godkjenning, naa) : null);
+  const svaret = $derived(godkjenning ? svaretNaa(godkjenning, naa) : null);
+  const hindring = $derived(svaret?.hindring ?? null);
   /** Hvorfor brevet ikke kan sendes, og hva brukeren kan gjøre. Brevet står på siden likevel (GFK-U48). */
   const sperre = $derived.by((): { tittel: string; tekst: string[] } | null => {
     if (!godkjenning || godkjenning.handling) return null;
@@ -141,10 +142,11 @@
     return null;
   });
   const brevet = $derived(leser || sperre ? lagtFram : naa);
+  const tekstendring = $derived(sperre ? null : (svaret?.tekstendring ?? null));
   /** Et annet brev er sendt siden brevet ble lagt fram (GFK-U40). */
   const nyttNummer = $derived(
     !sperre && harTekst(naa) && !!lagtFram && naa.merking !== lagtFram.merking
-      ? T.nyttNummer(naa.brevnummer)
+      ? `${T.nyttNummer(naa.brevnummer)}${tekstendring ? '' : ` ${T.sammeTekst}`}`
       : null
   );
   const valget = $derived(u && godkjenning ? brevvalget(u, godkjenning.kommando) : null);
@@ -173,7 +175,9 @@
   /** Fullmakten før endringen. Den godkjenneren bekreftet, går foran den fra da brevet ble lagt fram. */
   const endret = $derived(avvistMed ?? (godkjenning ? endretFra(godkjenning) : null));
   /** ID-en til overskriften i den første delen av panelet. */
-  const foersteOverskrift = $derived(`${uid}-${sperre ? 'sperre' : endret ? 'fullmakt' : 'om'}`);
+  const foersteOverskrift = $derived(
+    `${uid}-${sperre ? 'sperre' : tekstendring ? 'tekst' : endret ? 'fullmakt' : 'om'}`
+  );
   /** Det første standpunktet i brevet, med brevets egne ord. */
   const standpunktet = $derived(
     harTekst(brevet)
@@ -272,7 +276,10 @@
       return;
     }
     // Kjernen avviste svaret, fordi saken er endret mens godkjenneren leste.
-    if (erRegelavvisning(e) && (await last()) && (sperre || stansen)) return visNytt();
+    if (erRegelavvisning(e) && (await last())) {
+      bekreftet = false;
+      if (sperre || stansen) return visNytt();
+    }
     feil = teamhindring(e) ?? (e instanceof ApiError ? e.message : null) ?? SAKEN.lastefeilBeklager;
   }
   /** Avvisningen som gjør at brevet ikke kan godkjennes, når pakken ikke selv sier det. */
@@ -452,6 +459,20 @@
   {/if}
 {/snippet}
 
+{#snippet avsnittene(etikett: string, tekster: string[], ingen: string)}
+  <h3>{etikett}</h3>
+  {#each tekster as t, i (i)}<p class="avsnitt">{t}</p>{:else}<p class="dempet">{ingen}</p>{/each}
+{/snippet}
+
+{#snippet omEndringen(e: Tekstendring)}
+  <h2 id={`${uid}-tekst`} tabindex="-1">{T.endretIBrevet}</h2>
+  <p>{T.endretIBrevetGrunn(saksbehandler)} {leser ? T.somLagtFram : T.lesFoerDuGodkjenner}</p>
+  <div class="endringen">
+    {@render avsnittene(T.tekstenFoer, e.foer, T.nyttAvsnitt)}
+    {@render avsnittene(T.tekstenNaa, e.naa, T.tattUt)}
+  </div>
+{/snippet}
+
 {#snippet omFullmakten()}
   {#if fullmakten}
     <Fullmaktsdel
@@ -628,6 +649,7 @@
                 <h2 id={`${uid}-sperre`} tabindex="-1" bind:this={overskrift}>{sperre.tittel}</h2>
                 {#each sperre.tekst as t, i (i)}<p>{t}</p>{/each}
                 <div class="knapper">{@render veiene(true)}</div>
+              {:else if tekstendring}{@render omEndringen(tekstendring)}
               {:else if endret}{@render omFullmakten()}{:else}{@render omBrevet()}{/if}
             </section>
           {/if}
@@ -659,14 +681,16 @@
             </div>
           {:else}
             <div class="panel resten" bind:offsetHeight={resten}>
-              {#if endret || sperre}<section>{@render omBrevet()}</section>{/if}
+              {#if endret || sperre || tekstendring}<section>{@render omBrevet()}</section>{/if}
               {#if godkjenning.kommentar}
                 <section>
                   <h2>{T.kommentarFra(saksbehandler)}</h2>
                   <p class="kommentar">{godkjenning.kommentar}</p>
                 </section>
               {/if}
-              {#if !endret || sperre}<section>{@render omFullmakten()}</section>{/if}
+              {#if !endret || sperre || tekstendring}<section>
+                  {@render omFullmakten()}
+                </section>{/if}
               {#if !leser && !sperre}
                 <section>
                   <h2>{T.naarDuGodkjenner}</h2>
@@ -878,6 +902,20 @@
     flex-wrap: wrap;
     gap: var(--spacing-2);
     margin-top: var(--spacing-3);
+  }
+  .endringen {
+    margin-top: var(--spacing-3);
+  }
+  .endringen h3 {
+    margin-top: var(--spacing-3);
+    color: var(--ink-3);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .avsnitt {
+    margin-top: var(--spacing-1);
+    overflow-wrap: anywhere;
+    white-space: pre-line;
   }
   dl {
     display: grid;
