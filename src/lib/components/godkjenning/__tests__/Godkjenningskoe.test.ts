@@ -11,7 +11,7 @@ import {
 } from '#lib/components/toppen/tilgodkjenning.svelte.ts';
 import Godkjenningskoe from '../Godkjenningskoe.svelte';
 
-const brev = (id: string, beloep: number | null) => ({
+const brev = (id: string, beloep: number | null, lagtFram = beloep) => ({
   pakke_id: id,
   prosjekt_id: 'p-1',
   prosjektnavn: 'Nye Eksempel skole',
@@ -22,6 +22,7 @@ const brev = (id: string, beloep: number | null) => ({
   saksbehandler: 'Kari Lund',
   lagt_fram: '2026-10-06T11:05:00.000Z',
   beloep,
+  beloep_lagt_fram: lagtFram,
 });
 
 beforeEach(glemTilGodkjenning);
@@ -43,6 +44,13 @@ describe('køen', () => {
     expect(rader[1]).toHaveTextContent('Ubegrenset');
     expect(rader[1]).not.toHaveTextContent(/\b0\skr/);
     expect(screen.getByRole('link', { name: 'Til godkjenning 2 venter' })).toBeInTheDocument();
+  });
+
+  it('et brev som krever en annen fullmakt enn da det ble lagt fram, har merket «Endret» (U-27)', async () => {
+    const koen = [brev('A', 3000, 0), brev('B', null, 3000), brev('C', 3000)];
+    await vis({ godkjenninger: koen, ufullstendig: false });
+    const rader = within(screen.getByRole('main')).getAllByRole('link');
+    expect(rader.map((r) => within(r).queryAllByText('Endret').length)).toEqual([1, 1, 0]);
   });
 
   it('uten brev sier siden det, og topplinja har ikke noe tall', async () => {

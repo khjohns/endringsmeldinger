@@ -1,12 +1,12 @@
 <!--
-  Varslene i ett brev som rader (`varselrader.ts`), felles for varselskjemaet i vederlaget (BF-37,
-  prototypen `varsler-i-ett-brev.html#varsler`) og korrespondansen lagt til (U-5 i BF-49, #3137).
+  Varslene i ett brev som rader (`varselrader.ts`), i varselskjemaet i vederlaget (BF-37,
+  prototypen `varsler-i-ett-brev.html#varsler`).
   Varslene står som leselinjer, og én rad er åpen om gangen (`system.md`, «Én leselinje til du
   åpner»): varselet som synlige alternativer, arbeidet etter punkt 34.3.3 og 34.4 (U-3 i BF-37) og
   datoen etter punkt 34.1.3 (U-1 i BF-48). Kjernen tilbyr bestemmelsene og avviser det den ikke
   godtar.
 -->
-<script lang="ts" generics="H extends Varselhjemmel | null">
+<script lang="ts" generics="H extends Varselhjemmel">
   import type { Snippet } from 'svelte';
   import { Plus } from 'lucide-svelte';
   import type { Varselhjemmel } from '#kjerne/typer.ts';
@@ -23,7 +23,7 @@
     type Varselrad,
     type Varselradene,
   } from './varselrader';
-  import { dagensDato, hjemmelsmerke, KUNNSKAPSDATO, VARSELNAVN, VEDERLAGSVARSEL } from './tekster';
+  import { hjemmelsmerke, KUNNSKAPSDATO, VARSELNAVN, VEDERLAGSVARSEL } from './tekster';
 
   let {
     id,
@@ -31,14 +31,12 @@
     aapen = $bindable(null),
     tilbudt,
     rekkefoelge,
-    registreres,
     sendes,
     datoenStaarFast = false,
     sisteKunnskapsdato = false,
     fastDato,
     klarOverHjelp,
     feil,
-    ikkeValgt,
     overskrift = 'h4',
   }: {
     /** ID-en for et felt, som `manglerIRadene` bygger med samme prefiks. */
@@ -50,10 +48,8 @@
     tilbudt: readonly H[];
     /** Rekkefølgen bestemmelsene står i. */
     rekkefoelge: readonly H[];
-    /** Varslene er sendt utenfor løsningen og legges til (U-5 i BF-37, U-5 i BF-49). */
-    registreres: boolean;
-    /** Datoen brevet sendes eller ble sendt, så datoen etter § 34.1.3 ikke kan være senere. */
-    sendes: string | null;
+    /** Datoen brevet sendes, så datoen etter § 34.1.3 ikke kan være senere. */
+    sendes: string;
     /** U-10 og D-7 i BF-48: datoen etter § 34.1.3 står fast i et varsel fra løsningen. */
     datoenStaarFast?: boolean;
     /** U-11 i BF-48: parten har oppgitt datoen før, og den står ved feltet. */
@@ -62,25 +58,17 @@
     fastDato?: Snippet;
     klarOverHjelp: string;
     feil: (felt: string) => string | null;
-    /**
-     * Navnet på en ny rad uten bestemmelse. Med det har en ny rad ingen bestemmelse før parten
-     * velger den (#3137); uten det får den den første kjernen tilbyr.
-     */
-    ikkeValgt?: string;
     /** Nivået på overskriften i raden, under overskriften i skjemaet. */
     overskrift?: 'h3' | 'h4';
   } = $props();
 
-  const iDag = dagensDato();
-  const navnet = (r: Varselrad<H>) =>
-    r.hjemmel === null ? (ikkeValgt ?? '') : VARSELNAVN[r.hjemmel as Varselhjemmel];
-  const hjemlene = (r: Varselrad<H>) =>
-    hjemlerForRaden(valg, r, tilbudt, rekkefoelge).filter((h): h is NonNullable<H> => h !== null);
+  const navnet = (r: Varselrad<H>) => VARSELNAVN[r.hjemmel];
+  const hjemlene = (r: Varselrad<H>) => hjemlerForRaden(valg, r, tilbudt, rekkefoelge);
   const nummeret = (r: Varselrad<H>) => valg.rader.indexOf(r) + 1;
   const ledige = $derived(hjemlerForRaden(valg, null, tilbudt, rekkefoelge));
 
   async function leggTil() {
-    const r = nyVarselrad(valg, ikkeValgt === undefined ? ledige[0]! : (null as H));
+    const r = nyVarselrad(valg, ledige[0]!);
     valg.rader.push(r);
     await endre(r.noekkel);
   }
@@ -114,12 +102,12 @@
 
 {#snippet raden(r: Varselrad<H>)}
   {@const n = r.noekkel}
-  {@const linje = underlinjen(r, registreres)}
+  {@const linje = underlinjen(r)}
   <div class="linje">
     <span class="nr" aria-hidden="true">{nummeret(r)}</span>
     <svelte:element this={overskrift} class="navn">
       <span class="visually-hidden">{nummeret(r)}.</span>{navnet(r)}
-      {#if r.hjemmel !== null}<span class="merke">{hjemmelsmerke(r.hjemmel)}</span>{/if}
+      <span class="merke">{hjemmelsmerke(r.hjemmel)}</span>
     </svelte:element>
     {#if aapen !== n}
       <span class="handlinger">
@@ -144,12 +132,12 @@
     <div class="aapen">
       <Valg
         navn={id(`hjemmel-${n}`)}
-        spoersmaal={registreres ? VEDERLAGSVARSEL.hvaVarslet : VEDERLAGSVARSEL.hvaVarsler}
+        spoersmaal={VEDERLAGSVARSEL.hvaVarsler}
         stablet
         lett
         valg={hjemlene(r).map((h) => ({
           verdi: h,
-          tekst: `${VARSELNAVN[h as Varselhjemmel]} (${hjemmelsmerke(h as Varselhjemmel)})`,
+          tekst: `${VARSELNAVN[h]} (${hjemmelsmerke(h)})`,
         }))}
         bind:verdi={
           () => r.hjemmel,
@@ -166,10 +154,9 @@
         <Linjefelt
           id={id(`arbeid-${n}`)}
           etikett={VEDERLAGSVARSEL.beskrivelse[r.hjemmel].etikett}
-          hjelp={VEDERLAGSVARSEL.beskrivelse[r.hjemmel][registreres ? 'hjelpRegistrert' : 'hjelp']}
+          hjelp={VEDERLAGSVARSEL.beskrivelse[r.hjemmel].hjelp}
           bredde="tekst"
-          paakrevd={!registreres}
-          valgfri={registreres}
+          paakrevd
           bind:verdi={r.arbeid}
           feil={feil(`arbeid-${n}`)}
         />
@@ -181,7 +168,7 @@
             id={id(`klar-over-${n}`)}
             etikett={KUNNSKAPSDATO.etikett}
             hjelp={klarOverHjelp}
-            maks={sendes ?? iDag}
+            maks={sendes}
             valgfri
             bind:verdi={r.klarOver}
             feil={feil(`klar-over-${n}`)}

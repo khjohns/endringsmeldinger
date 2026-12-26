@@ -19,6 +19,7 @@
     SAKEN,
   } from '#lib/components/varden/tekster/index.ts';
   import { kroner, sakensKode } from '#lib/kjernesak/endringsordre.ts';
+  import Endretmerke from './Endretmerke.svelte';
   import { brevlenken } from './lenken.ts';
 
   let { bruker = null }: { bruker?: { name?: string } | null } = $props();
@@ -75,7 +76,10 @@
                 >
                 <span class="celle tall"
                   ><span class="ledetekst">{T.fullmaktDuMaaHa}</span>
-                  <b>{b.beloep === null ? T.ubegrenset : kroner(b.beloep)}</b></span
+                  <span
+                    >{#if b.beloep !== b.beloep_lagt_fram}<Endretmerke />{/if}
+                    <b>{b.beloep === null ? T.ubegrenset : kroner(b.beloep)}</b></span
+                  ></span
                 >
                 <ChevronRight size={18} aria-hidden="true" />
               </a>

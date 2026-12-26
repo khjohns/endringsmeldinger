@@ -24,6 +24,7 @@
     "GFK-U46",
     "GFK-U47",
     "GFK-U48",
+    "GFK-U49",
     "EO-U49",
     "FO-U10",
     "KA-U52",
@@ -1695,6 +1696,16 @@
       "dato": "2026-12-26",
       "forhold": "#3533",
       "hva": "GFK-U48: et svar som er lagt fram, hører til byggherren og ikke til ett team. Alle i byggherrens team kan se det, legge det fram og ta det tilbake. Skissen er ikke endret."
+    },
+    {
+      "dato": "2026-12-26",
+      "forhold": "#3533",
+      "hva": "Svarene fra oppdragsgiver på #3545 og #3546: alle på byggherrens side leser brevet på den samme siden som godkjenneren mens det venter, og siden sier at fullmakten er endret, men ikke hvorfor. Skissen er ikke endret."
+    },
+    {
+      "dato": "2026-12-26",
+      "forhold": "#3557",
+      "hva": "GFK-U49: et svar blir hos godkjenneren når byggherren har sendt et annet brev som endrer forutsetningen for det. Skissen er ikke endret og viser den gamle regelen i «tekst-endret»."
     }
   ]
 }

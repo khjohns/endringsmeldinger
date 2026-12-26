@@ -11,7 +11,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { linje, MERKING, SAK } from '#lib/kjernesak/__tests__/provejournal.ts';
 import { FRISTKRAV, sak, svar, utenFelt } from '#kjerne/tester/brevsak.ts';
-import { idene, lagtTil, type Sak, SVIKT } from '#kjerne/tester/innsigelsessak.ts';
+import { idene, type Sak, SVIKT } from '#kjerne/tester/innsigelsessak.ts';
 import Vardensak from '../Vardensak.svelte';
 
 afterEach(cleanup);
@@ -73,14 +73,6 @@ describe.each([
     expect(valgt(), 'forutsetning: byggherren har svart nei').toBe(1);
     return { s, kjernesak };
   }
-
-  it('er svaret tomt når totalentreprenøren legger til et eldre varsel', async () => {
-    const { s, kjernesak } = await utkastet();
-    const dag = s.journal[0]!.tidsstempel.slice(0, 10);
-    s.send('TE', lagtTil({ type: 'varsel', varsler: [{ hjemmel }] }, dag));
-    await kjernesak.last();
-    await vi.waitFor(() => expect(valgt()).toBe(-1));
-  });
 
   it('er svaret tomt når kravet er trukket og sendt på nytt', async () => {
     const { s, kjernesak } = await utkastet();

@@ -1,7 +1,7 @@
 <!--
   Linja øverst i kravskjemaet for fristen som sier hvor totalentreprenøren varsler uten krav
   (svar 1 A i #2697, U-13 i BF-20). Vederlagskravet har ikke linja (#3017). Kravskjemaet sender kravet, og varselet
-  sendes fra blokken «Varsler du kan sende» eller legges til med «Legg til korrespondanse» på
+  sendes fra blokken «Varsler du kan sende» på
   siden for sporet. Lenken går dit, og utkastet til kravet står.
 -->
 <script lang="ts">
@@ -11,18 +11,15 @@
 
   let {
     spor,
-    kanSende,
     ontil,
   }: {
     spor: Kravspor;
-    /** Kjernen tilbyr å sende varselet. Ellers kan det bare legges til (VS-U16, OV-U5). */
-    kanSende: boolean;
     ontil: () => void;
   } = $props();
 </script>
 
 <p class="veien">
-  {kanSende ? VARSLENE.iKravskjemaet.sende(spor) : VARSLENE.iKravskjemaet.registrere(spor)}
+  {VARSLENE.iKravskjemaet.sende(spor)}
   <Knapp variant="lenke" kompakt onclick={ontil}>{VARSLENE.iKravskjemaet.lenke(spor)}</Knapp>
 </p>
 

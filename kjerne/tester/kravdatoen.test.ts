@@ -54,5 +54,3 @@ describe('kravet lagt til mot datoen i påberopelsen (VS-U122)', () => {
     }
   );
 });
-
-describe('påberopelsen lagt til mot datoen den selv oppgir (#2926, VS-U58, VS-U117)', () => {});

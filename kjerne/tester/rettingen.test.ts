@@ -46,14 +46,6 @@ function medVarselet() {
   return { s, varselet };
 }
 
-describe('rettingen viser til et varsel eller et krav lagt til (MM-U59 punkt 8 og 18, D-1 og D-2 i BF-50)', () => {});
-
-describe('datoen som gjelder (MM-U59 punkt 8 og 18, MM-U63, D-3 og D-4 i BF-50)', () => {});
-
-describe('et svar lagt til før rettingen (MM-U59 punkt 8, OV-U98)', () => {});
-
-describe('et svar lagt til før en retting til en tidligere dato (MM-U59 punkt 8, OV-U98)', () => {});
-
 describe('avvisningene (D-7 i BF-50)', () => {
   it('VS-U58, VS-U98: en retting av datoen for et varsel etter § 34.4 til før datoen i påberopelsen avvises når varselet regnes som varsel etter § 34.1.2 (VS-U117)', () => {
     const s = sak();
@@ -66,10 +58,6 @@ describe('avvisningene (D-7 i BF-50)', () => {
     expect(s.avvist('TE', retting(varselet, '2026-09-25'))).toBeNull();
   });
 });
-
-describe('lukket sak (MM-U59 punkt 24, EO-U49 punkt 68, D-8 i BF-50)', () => {});
-
-describe('brevet med rettingen (U-3 og D-9 i BF-50)', () => {});
 
 /** Fristkravet uten varselet fra kravskjemaet: varselet er lagt til før. */
 const FRISTKRAV_FRA_LOESNINGEN = Object.fromEntries(
@@ -115,10 +103,6 @@ describe('varselet i et krav fra løsningen (LV-U83, endret av MM-U63)', () => {
     ]);
   });
 });
-
-describe('tilbudet (G-7 i BF-50, INV-MM-1)', () => {});
-
-describe('VS-U38: varselet etter punkt 32.2 er ikke senere enn påberopelsen etter rettingen (D-7 i BF-50)', () => {});
 
 describe('varselet i et fristkrav etter en retting (LV-U83, OV-U123 punkt 12)', () => {
   it('er bare ett av varslene i korrespondansen rettet, omtales korrespondansen med datoen den ble lagt til med, og kravet sier den rettede datoen (LV-U92)', () => {

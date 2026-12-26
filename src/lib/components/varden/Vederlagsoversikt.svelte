@@ -29,14 +29,9 @@
     type Sideprops,
   } from './lesing';
   import Knapp from './Knapp.svelte';
-  import { KUNNSKAPSDATO, LEGG_TIL, VEDERLAGET } from './tekster';
+  import { KUNNSKAPSDATO, VEDERLAGET } from './tekster';
   import { foersteVarsel3413 } from '#lib/kjernesak/vederlagskrav.ts';
-  import {
-    kravbeloepene,
-    kravetOgSvaret,
-    varsleneIBrevene,
-    varsleneIKravene,
-  } from './vederlagsoversikt';
+  import { kravbeloepene, kravetOgSvaret, varsleneIKravene } from './vederlagsoversikt';
 
   let {
     u,
@@ -69,7 +64,6 @@
   const beloepene = $derived(kravbeloepene(u));
   const varslene = $derived(varsleneIKravene(u, alle));
   const fulgtOpp = $derived(oppfoelgingene(u, alle));
-  const varsleneIBrevet = $derived(varsleneIBrevene(u, alle));
   const akseptfrist = $derived(akseptfristen(u, 'vederlag'));
   // Datoen TE ble klar over at utgiftene etter punkt 34.1.3 ville påløpe, ved varselet og brevene
   // med den (U-7 i BF-48).
@@ -150,7 +144,7 @@
     spor="vederlag"
     deler={brevtraaden(u)}
     {fulgtOpp}
-    {varsleneIBrevet}
+    varsleneIBrevet={varslene}
     {forslag}
     nederst={fristen}
     {levering}

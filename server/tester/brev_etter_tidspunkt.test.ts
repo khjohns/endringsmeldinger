@@ -35,6 +35,7 @@ import {
   sendMedTekst,
   somJobbkjoerer,
   startServer,
+  varselIDokument,
 } from './testbase.ts';
 
 const INGEN_RETT = 229;
@@ -141,15 +142,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('brevene etter et tidspunkt (#3364)', () 
       kropp: {
         expected_version: 2,
         kommando_id: randomUUID(),
-        kommando: {
-          type: 'varsel',
-          varsler: [{ hjemmel: '33.4' }],
-          sendt: '2026-10-01',
-          korrespondansetype: 'brev',
-          sendemaate: 'post',
-          beskrivelse: 'Brevet ble sendt utenfor løsningen.',
-          dokumentasjon: [vedlegg_id],
-        },
+        kommando: varselIDokument([vedlegg_id]),
       },
     });
     expect(varsel.status, JSON.stringify(varsel.kropp)).toBe(201);
@@ -245,7 +238,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('brevene etter et tidspunkt (#3364)', () 
     });
   });
 
-  it('gir vedlegget i Catenda for et registrert brev, som ikke er et eget dokument (LV-U11)', async () => {
+  it('gir vedlegget i Catenda for et dokument en part har lagt til (LV-U11)', async () => {
     const { brev } = await liste();
     const { recordset } = await somJobbkjoerer<{ catenda_id: string }>(
       o,
@@ -255,7 +248,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('brevene etter et tidspunkt (#3364)', () 
       { id: registrert }
     );
     expect(brev.find((b) => b.event_id === registrert)).toMatchObject({
-      brev: 'registrert brev',
+      brev: 'dokument',
       levering: 'levert',
       catenda_dokument_id: recordset[0].catenda_id,
     });
@@ -302,8 +295,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('brevene etter et tidspunkt (#3364)', () 
     });
   });
 
-  // Etter tellingen: setter inn flere rader. Kilde for siden: OV-U80 og OV-U123 punkt 1.
-  it('et registrert brev fra motparten har avsenderens side og vedlegget fra en tidligere registrering, og en retting uten brev bare telles', async () => {
+  // Etter tellingen: setter inn flere rader. Kilde for siden: OV-U150 punkt 2.
+  it('et dokument har siden til hver avsender og vedlegget fra et tidligere dokument, og en retting uten vedlegg bare telles', async () => {
     const sakId = await opprettKjernesak(o);
     const lastet = await lastOppVedlegg(server.url, {
       bruker: o.te,
@@ -324,17 +317,15 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('brevene etter et tidspunkt (#3364)', () 
       await leverAlt();
       return svar.kropp.event_id as string;
     };
-    const registrering = {
-      type: 'registrert_brev',
-      sendt: '2026-10-01',
-      korrespondansetype: 'brev',
-      sendemaate: 'post',
-      beskrivelse: 'Brevet fra byggherren.',
-      dokumentasjon: [vedlegg_id],
-      avsender: 'BH',
-    };
-    const foerste = await send(registrering);
-    const andre = await send({ ...registrering, beskrivelse: 'Rettet.', retter: foerste });
+    const svaret = { avsender: 'BH', art: 'svar', spor: 'forhold' };
+    const dokumentet = { ...varselIDokument([vedlegg_id]), innhold: [svaret] };
+    const foerste = await send(dokumentet);
+    const andre = await send({
+      ...dokumentet,
+      innhold: [{ avsender: 'TE', art: 'annet' }, svaret],
+      beskrivelse: 'Rettet.',
+      retter: foerste,
+    });
     const fjernet = await send({ type: 'ikke_i_saken', retter: andre });
 
     const krav = await sendMedTekst(server.url, o, sakId, {
@@ -351,7 +342,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('brevene etter et tidspunkt (#3364)', () 
     expect(krav.status, JSON.stringify(krav.kropp)).toBe(201);
 
     const { brev, kontrakter } = await liste();
-    // Vedlegget er levert med registreringen, men brevet selv er ikke det.
+    // Vedlegget er levert med dokumentet, men brevet selv er ikke det.
     expect(brev.find((r) => r.event_id === krav.kropp.event_id)).toMatchObject({
       side: 'TE',
       levering: 'ikke levert',
@@ -359,10 +350,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('brevene etter et tidspunkt (#3364)', () 
     });
     const [a, b] = [foerste, andre].map((id) => brev.find((r) => r.event_id === id)!);
     expect(a.catenda_dokument_id).toMatch(/^[0-9a-f]{32}$/);
+    expect([a.side, b.side]).toEqual(['BH', 'BH, TE']);
     for (const rad of [a, b])
       expect(rad).toMatchObject({
-        brev: 'registrert brev',
-        side: 'BH',
+        brev: 'dokument',
         levering: 'levert',
         catenda_dokument_id: a.catenda_dokument_id,
       });

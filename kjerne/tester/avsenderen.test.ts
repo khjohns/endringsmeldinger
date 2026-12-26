@@ -105,8 +105,6 @@ describe('avsenderen av korrespondanse motparten har sendt (OV-U79, OV-U80, #206
   });
 });
 
-describe('skjemaet parten avbrøt før brevet ble lagt til som dokumentasjon (D-12 i BF-49, svaret 27.11 i #807)', () => {});
-
 /** Meldingen i avvisningen fra totalentreprenøren, eller feilen som tekst. */
 const meldingen = (journal: Journalrad[], kommando: Data): string | null => {
   try {

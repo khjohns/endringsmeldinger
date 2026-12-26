@@ -4,13 +4,7 @@
  */
 
 import { kravposterI, varseletPostenViserTil } from '#kjerne/spor/vederlag/format.ts';
-import {
-  eldreKravFoer,
-  kravEtterDatoen,
-  varslerSendtTilOgMed,
-  kravpostvarslene,
-  varseletForKravposten,
-} from '#kjerne/spor/vederlag/utledning.ts';
+import { kravpostvarslene, varseletForKravposten } from '#kjerne/spor/vederlag/utledning.ts';
 import { varselhjemmel } from '#kjerne/spor/vederlag/format.ts';
 import {
   type Krav,
@@ -20,11 +14,9 @@ import {
   type SvarbarVarselhjemmel,
   VARSELSPOR,
 } from '#kjerne/typer.ts';
-import { kalenderdag, registrertDato } from '#kjerne/format/leser.ts';
 import {
   innsigelsenGjelderIkke as innsigelsenGjelderIkkeIBrevet,
   sakenFoerBrevet,
-  slikDenVises,
   varseletMedId,
   vederlagssvaretIBrevet,
   alleKravene,
@@ -47,8 +39,6 @@ import { svaretsVarsel } from '#kjerne/kommandoer/standpunkter.ts';
 /** Om vederlagskravet sendt dagen `sendt` gir det særskilte varselet etter § 34.1.3 (#2425). */
 export { kravetErDetFoersteVarselet } from '#kjerne/spor/vederlag/kommando.ts';
 export { varseletForKravposten } from '#kjerne/spor/vederlag/utledning.ts';
-/** MM-U71: opplysningen om kunnskapsdatoen et nytt svar leses med, slik kjernen leser den. */
-export { kunnskapsdatoenPaaDagen } from '#kjerne/utledning/dagene.ts';
 import type { StandpunktTilVarselet } from '#kjerne/frosset/standpunkt.ts';
 import type { TilbudtHandling } from '#kjerne/kommandoer/handlinger.ts';
 
@@ -60,37 +50,23 @@ export type Kravpostutkast = Pick<Kravpost, 'oppgjoersform' | 'justert'> & { id?
  * - `kravet`: kravet er varselet for posten, og TE kan oppgi at det er gitt før (VS-U49, VS-U50).
  *   `velges` er varslene etter samme bestemmelse som ingen kravpost viser til, og som TE velger
  *   mellom for posten (VS-U87 punkt 23, U-7 i BF-37);
- * - `gitt`: et eldre krav er varselet for posten (OV-U120);
  * - `foer`: posten hadde oppgjørsformen i en tidligere versjon. Varselet er `varsel`, eller kravet i
  *   brevet `krav` når kravet selv var varselet (VS-U49).
  */
 export type Varselet =
   | { art: 'kravet'; hjemmel: Kravpostvarselhjemmel; velges?: Kravpostvarsel[] }
-  | { art: 'gitt'; hjemmel: Kravpostvarselhjemmel; varsel: string; dokument: string }
   | { art: 'foer'; hjemmel: Kravpostvarselhjemmel; krav: string; varsel: string | null };
 
-/**
- * Varselet hver kravpost trenger, i rekkefølgen i skjemaet, eller `null` når den ikke trenger et.
- * `krav` er kravversjonene kravet prøves mot, for et krav lagt til sendt før det siste de sendt før
- * det (OV-U118, `kravversjoneneKravetProevesMot`). `sendt` er dagen et krav som legges til, ble
- * sendt, og `null` for et krav fra løsningen, som sendes dagen `iDag` (OV-U120, OV-U104).
- */
+/** Varselet hver kravpost trenger, i rekkefølgen i skjemaet, eller `null` når den ikke trenger et. */
 export function varslenePerKravpost(
   u: Utledning,
-  krav: readonly Krav[],
-  poster: readonly Kravpostutkast[],
-  sendt: string | null,
-  iDag = registrertDato({ registrert: new Date().toISOString() })
+  poster: readonly Kravpostutkast[]
 ): (Varselet | null)[] {
   const lest = poster.map((p, i) => ({ ...p, id: p.id ?? `ny-${i}` }));
+  const { krav } = u.spor.vederlag;
   // Uten `varsel` sier kjernen om kravet ville vært varselet, før TE oppgir noe for posten.
-  // Kravene sendt før leses som kommandoen og brevet leser dem: på dagen et krav lagt til ble
-  // sendt, og nå for et krav fra løsningen, som sendes dagen `iDag` (OV-U104, A1 i #2509).
-  const paaDagen = u;
-  const eldreKrav = eldreKravFoer(paaDagen, sendt ?? iDag);
-  const rekken = kravEtterDatoen(paaDagen, krav);
-  const etter = kravpostvarslene({ innhold: { kravposter: lest } }, rekken, eldreKrav);
-  const ubrukte = varslerUtenKravpost(u, sendt);
+  const etter = kravpostvarslene({ innhold: { kravposter: lest } }, krav);
+  const ubrukte = varslerUtenKravpost(u);
   return lest.map((p) => {
     const hjemmel = varselhjemmel(p);
     if (hjemmel === null) return null;
@@ -99,14 +75,12 @@ export function varslenePerKravpost(
       const velges = ubrukte.filter((x) => x.hjemmel === hjemmel);
       return { art: 'kravet', hjemmel, ...(velges.length ? { velges } : {}) };
     }
-    if (v?.art === 'gitt')
-      return { art: 'gitt', hjemmel, varsel: v.varsel, dokument: dokumentet(u, v.varsel) };
     // Posten hadde oppgjørsformen før, så varselet er det som gjelder for den siste versjonen med den.
-    const siste = rekken.findLast((k) =>
+    const siste = krav.findLast((k) =>
       kravposterI(k).some((q) => q.id === p.id && varselhjemmel(q) === hjemmel)
     );
     if (!siste) return null;
-    const varsel = varseletForKravposten(paaDagen, siste, p.id);
+    const varsel = varseletForKravposten(u, siste, p.id);
     const iKravet = alleKravene(u, 'vederlag').find((k) => k.id === varsel);
     return {
       art: 'foer',
@@ -116,12 +90,6 @@ export function varslenePerKravpost(
     };
   });
 }
-
-/** Brevet med varselet: et registrert varsel, eller et krav utenfor rekken (OV-U120). */
-const dokumentet = (u: Utledning, varsel: string) =>
-  varseletMedId(u, 'vederlag', varsel)?.dokument ??
-  slikDenVises(u).spor.vederlag.kravUtenforRekken.find((k) => k.id === varsel)?.dokument ??
-  varsel;
 
 /** Et varsel etter § 34.3.3 eller § 34.4 i saken, med brevet det står i. */
 export interface Kravpostvarsel {
@@ -145,26 +113,13 @@ export const arbeidetI = (u: Utledning, id: string): string | undefined =>
   varseletMedId(u, 'vederlag', id)?.arbeid;
 
 /**
- * VS-U114: varslene i saken et krav kan vise til. For et krav lagt til, sendt dagen `sendt`, bare
- * varslene sendt samme dag eller før etter TEs rettinger, som kjernen leser dem
- * (`varslerSendtTilOgMed`, MM-U70).
- */
-export function varsleneKravetKanViseTil(
-  u: Utledning,
-  sendt: string | null = null
-): Kravpostvarsel[] {
-  const dag = sendt === null ? null : kalenderdag(sendt);
-  return varslerSendtTilOgMed(u, varsleneISaken(u), dag);
-}
-
-/**
  * Varslene i saken som ingen kravpost i et krav som står, viser til, så skjemaet kan si at saken har dem
  * (U-12 i BF-14, oppdragsgiver 09.11) og spørre hvilket varsel en kravpost gjelder (VS-U87
- * punkt 23), blant dem et krav sendt dagen `sendt` kan vise til (`varsleneKravetKanViseTil`).
+ * punkt 23).
  */
-export function varslerUtenKravpost(u: Utledning, sendt: string | null = null): Kravpostvarsel[] {
+export function varslerUtenKravpost(u: Utledning): Kravpostvarsel[] {
   const brukt = new Set(u.spor.vederlag.krav.flatMap(kravposterI).map(varseletPostenViserTil));
-  return varsleneKravetKanViseTil(u, sendt).filter((v) => !brukt.has(v.id));
+  return varsleneISaken(u).filter((v) => !brukt.has(v.id));
 }
 
 /**
@@ -196,15 +151,9 @@ export const varselhjemmelFor = (post: Kravpost): Kravpostvarselhjemmel | null =
 
 /**
  * Byggherrens siste standpunkt til varselet kravposten trenger, i svarene før dette, slik kjernen
- * leser det (`standpunkteneTilVarslene`, VS-U77 punkt 8–12), eller `null`. For et svar lagt til,
- * sendt på dagen `sendt`, er det svarene før den dagen, og samme dag i journalens rekkefølge, som
- * kjernen leser svaret med (VS-U80, VS-U81).
+ * leser det (`standpunkteneTilVarslene`, VS-U77 punkt 8–12), eller `null`.
  */
-export const varseletFoer = (
-  u: Utledning,
-  post: Kravpost,
-  sendt: string | null = null
-): StandpunktTilVarselet | null => {
+export const varseletFoer = (u: Utledning, post: Kravpost): StandpunktTilVarselet | null => {
   const hjemmel = varselhjemmel(post);
   return (
     standpunkteneTilVarslene(u).find((x) => x.gjelder === post.id && x.hjemmel === hjemmel) ?? null
@@ -301,7 +250,10 @@ function aarsaken(
   const gjelder = varseletForKravposten(u, gjeldendeKrav, id);
   if (gjelder === undefined || gjelder === varsel) return null;
   const somKrav = alleKravene(u, 'vederlag').find((k) => k.id === gjelder);
-  return { art: 'annet_varsel', dokument: somKrav?.dokument ?? dokumentet(u, gjelder) };
+  return {
+    art: 'annet_varsel',
+    dokument: (somKrav ?? varseletMedId(u, 'vederlag', gjelder)!).dokument,
+  };
 }
 
 /**
@@ -340,8 +292,8 @@ export const innsigelserUtenKravpost = (u: Utledning) =>
   });
 
 /**
- * Det første varselet etter § 34.1.3 i saken, registrert eller et krav, også et krav utenfor
- * rekken, som det egne brevet med kunnskapsdatoen viser til (VS-U85, `varseletFoerBrevet` i
+ * Det første varselet etter § 34.1.3 i saken, registrert eller et krav,
+ * som det egne brevet med kunnskapsdatoen viser til (VS-U85, `varseletFoerBrevet` i
  * kjernen), eller `null`.
  */
 export const foersteVarsel3413 = (u: Utledning): string | null =>
@@ -420,7 +372,7 @@ export function varseletSvaretPaa(u: Utledning, gjelder: string): VarseletAlene 
   return {
     ...v,
     hovedvarseletFoer: varseletGjelderOgsaa3412(u, v.id, v.hjemmel)
-      ? standpunktTilHovedvarseletFoer(u, null)
+      ? standpunktTilHovedvarseletFoer(u)
       : undefined,
     foer:
       standpunkteneTilVarslene(u, 'vederlag', v.id).find(
@@ -503,10 +455,7 @@ export interface VarsleneIVederlagskravet {
   hovedvarseletFoer?: StandpunktTilVarselet | null;
 }
 
-export function standpunktTilHovedvarseletFoer(
-  u: Utledning,
-  sendt: string | null
-): StandpunktTilVarselet | null {
+export function standpunktTilHovedvarseletFoer(u: Utledning): StandpunktTilVarselet | null {
   const varselet = foersteVarselFoerBrevet(u, '34.1.2');
   return (
     standpunkteneTilVarslene(u).find((x) => x.hjemmel === '34.1.2' && x.gjelder === varselet) ??
@@ -545,7 +494,7 @@ export function varsleneIVederlagskravet(
     kravversjon: gjelder,
     poster,
     hovedvarseletFoer: varseletGjelderOgsaa3412(u, gjelder, null)
-      ? standpunktTilHovedvarseletFoer(u, null)
+      ? standpunktTilHovedvarseletFoer(u)
       : undefined,
     forrigeSvar: u.spor.vederlag.svarPaaVarsler.findLast(iKjedenTilVarslene(gjelder))?.id ?? null,
   };

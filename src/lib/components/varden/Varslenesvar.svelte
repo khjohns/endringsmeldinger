@@ -22,7 +22,6 @@
   import Subsidiaersetning from './Subsidiaersetning.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
   import Svarskjema from './Svarskjema.svelte';
-  import Varseldatoer from './Varseldatoer.svelte';
   import { uavklarteForPostene } from '#lib/kjernesak/innsigelser.ts';
   import { innsigelseneISkjemaet, innsigelseneVed, oppgivelsen } from './innsigelser';
   import Varselstandpunkt from './Varselstandpunkt.svelte';
@@ -357,7 +356,6 @@
       {@const h = medHenvisningen(`${p.post.betegnelse} ${p.post.beskrivelse}`)}
       <Spoersmaal id={`${id}-sp`} aktiv={!besvart(p)} tittel={h.tittel} hjemmel={h.hjemmel}>
         <p class="dempet">{kravetIKortform(p.post)}</p>
-        <Varseldatoer {u} gjelder={varslene.kravversjon} />
         <Varselstandpunkt
           varselId={`${id}-varsel`}
           justeringId={`${id}-justering`}

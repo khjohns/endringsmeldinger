@@ -12,11 +12,9 @@ import type { Utledning } from '../utledning/typer.ts';
 import { avsluttetAvTe } from '../utledning/predikater.ts';
 import { STANDPUNKTER_I_FORHOLDET } from '../spor/forhold/kommando.ts';
 import { KJERNE } from '../versjon.ts';
-import { SOM_BREV } from './brevet.ts';
 import { type Data, gjeldendeKrav, PAABEROPELSE, sak, svar } from './brevsak.ts';
 
 type Resultat = 'godkjent' | 'avslaatt' | 'paalegg_frafalt';
-const VARSLET_OG_AVSLAATT = { resultat: 'avslaatt', grunnlag_varslet_i_tide: true };
 const SVIKT = {
   ...PAABEROPELSE,
   innhold: {
@@ -406,23 +404,40 @@ describe('en ugyldig form avvises, og den samme formen uten feilen leses', () =>
     expect(grunnene(medEndret(journal, liste, endre)).join('; ')).toMatch(grunn);
   });
 
-  it('dagens form i et brev fra løsningen, mens korrespondanse lagt til har den (FM-02)', () => {
-    const { s, journal } = besvart('avslaatt');
-    expect(grunnene(journal)).toEqual([]);
-    const lagtTil = sak();
-    lagtTil.send('TE', PAABEROPELSE);
-    lagtTil.send('BH', {
-      type: 'brev',
-      svar: [svar('forhold', lagtTil.krav('forhold'), VARSLET_OG_AVSLAATT, {}, null)],
-      ...SOM_BREV,
-      sendt: '2026-10-03',
-      dokumentasjon: [randomUUID()],
-    });
-    expect(grunnene(lagtTil.journal)).toEqual([]);
-    const [dagensForm] = lagtTil.journal.at(-1)!.data.svar as Data[];
-    const medDagensForm = medEndret(journal, 'svar', (_, rad) => {
-      rad.data.svar = [{ ...dagensForm, gjelder: s.krav('forhold') }];
-    });
-    expect(grunnene(medDagensForm).join('; ')).toMatch(/har ikke det nye formatet/);
+  // FM-02: kontrollen av formen falt bort da dokumentet fikk sin egen form (#3553). Testen fastslår
+  // dagens utfall. Avvises formen igjen, blir dette en vanlig rad i tabellen over.
+  it('FM-02: den tidligere formen på svaret, med standpunkter, leses fortsatt i et brev fra løsningen, og skulle vært avvist (#3524)', () => {
+    const { journal } = besvart('avslaatt');
+    const [varselet, forholdet] = [randomUUID(), randomUUID()];
+    const iFormen = (standpunkter: (gjelder: string) => Data[]) =>
+      grunnene(
+        medEndret(journal, 'svar', (s, rad) => {
+          rad.data.svar = [
+            {
+              id: s.id,
+              spor: 'forhold',
+              gjelder: s.gjelder,
+              standpunkter: standpunkter(s.gjelder as string),
+              beslutningsgrunnlag: {
+                regelversjon: s.regelversjon,
+                virkninger: [{ standpunkt: forholdet, lag: 1 }],
+                uten_virkning: [varselet],
+                linje: 'Byggherrens standpunkt: avslått.',
+                sammenfall: false,
+                varslingsplikt: true,
+              },
+            },
+          ];
+        })
+      );
+    const tidligere = (gjelder: string) => [
+      { id: varselet, art: 'rettidighet', gjelder, hjemmel: '32.2', i_tide: true },
+      { id: forholdet, art: 'forhold', resultat: 'avslaatt' },
+    ];
+    expect(iFormen(tidligere)).toEqual([]);
+    expect(
+      iFormen((gjelder) => tidligere(gjelder).slice(0, 1)),
+      'kontrollsak: formen kontrolleres ellers'
+    ).toHaveLength(1);
   });
 });

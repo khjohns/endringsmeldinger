@@ -7,15 +7,18 @@
   import type { Sakspakke } from '#lib/api/godkjenning.ts';
   import Knapp from '#lib/components/varden/Knapp.svelte';
   import { GODKJENNINGEN as T } from '#lib/components/varden/tekster/index.ts';
-  import { kroner } from '#lib/kjernesak/endringsordre.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import { brevvalget } from './brevene.ts';
+  import Endretmerke from './Endretmerke.svelte';
+  import { endretFra, fullmaktsleddet } from './fullmakten.ts';
   import { brevlenken } from './lenken.ts';
   import { brevnavnet } from './pakkene.ts';
+  import type { SvaretNaa } from './svaretnaa.ts';
 
   let {
     pakke,
     u,
+    svaret,
     lenken,
     kontraktAktiv,
     tarTilbake = false,
@@ -25,6 +28,8 @@
   }: {
     pakke: Sakspakke;
     u: Utledning;
+    /** Svaret mot saken slik den er nå (`svaretISaken`). */
+    svaret: SvaretNaa;
     lenken: Parameters<typeof brevlenken>[0];
     kontraktAktiv: boolean;
     tarTilbake?: boolean;
@@ -38,9 +43,12 @@
 
   const navn = $derived(brevnavnet(pakke));
   const h = $derived(pakke.handling);
+  const { hindring, bortfalt, tekstendring } = $derived(svaret);
   const venter = $derived(!h);
-  const uendret = $derived(!h && !pakke.saken_er_endret);
+  const uendret = $derived(!h && !hindring);
   const utenFullmakt = $derived(h?.handling === 'returnert' && h.grunn === 'fullmakt');
+  /** Svaret bygger på en dato som er endret, så det må vurderes på nytt før det legges fram for en annen. */
+  const vurderesPaaNytt = $derived(utenFullmakt && !!pakke.kravendring);
   const erUtkast = $derived(h?.handling === 'trukket' && !!onutkastet);
 
   const DOEGN = 24 * 60 * 60 * 1000;
@@ -51,7 +59,7 @@
 
   const tittel = $derived.by(() => {
     if (!h) {
-      if (pakke.saken_er_endret) return T.kanIkkeSendes(navn);
+      if (hindring) return T.kanIkkeSendes(navn);
       return pakke.venter_paa_deg ? T.hosDeg(navn) : T.hos(navn, pakke.godkjenner);
     }
     if (h.handling === 'returnert')
@@ -59,6 +67,7 @@
     return (erUtkast ? T.erUtkast : T.erTattTilbake)(navn);
   });
   const { beloep } = $derived(pakke.verdi);
+  const foer = $derived(uendret && kontraktAktiv ? endretFra(pakke) : null);
   const linjer = $derived.by((): string[] => {
     if (!h)
       return [
@@ -69,42 +78,54 @@
             ? [T.kravetBleSendt(svarerPaa.hva, svarerPaa.brev.sendt ?? svarerPaa.brev.registrert)]
             : []),
         ].join(' '),
-        pakke.saken_er_endret ? T.sakenErEndret(pakke.saksbehandler) : T.ingentingErSendt,
-        ...(pakke.saken_er_endret && !pakke.kan_trekkes
-          ? [T.endretSakMaa(pakke.saksbehandler)]
+        hindring ? `${hindring} ${T.ingentingErSendt}` : T.ingentingErSendt,
+        ...(hindring && !pakke.kan_trekkes
+          ? [(bortfalt ? T.endretSakBortfalt : T.endretSakMaa)(pakke.saksbehandler)]
           : []),
         ...(pakke.kan_trekkes && kontraktAktiv
-          ? [pakke.saken_er_endret ? T.taTilbakeOgSeOver : T.alleKanTaTilbake]
+          ? [!hindring ? T.alleKanTaTilbake : bortfalt ? T.taTilbakeBortfalt : T.taTilbakeOgSeOver]
           : []),
       ];
     if (h.handling === 'trukket') return [T.tokTilbakeFra(h.av, pakke.godkjenner, h.tidspunkt)];
-    return [
-      ...(utenFullmakt
-        ? [
-            T.velgEnMed(
-              beloep === null
-                ? T.foerUbegrenset
-                : beloep === 0
-                  ? T.medFullmaktTilBrevet
-                  : T.medFullmaktTil(kroner(beloep))
-            ),
-          ]
-        : []),
-      T.ingentingErSendt,
-    ];
+    if (vurderesPaaNytt)
+      return [
+        T.kravendring(pakke.kravendring!, pakke.saksbehandler),
+        T.ingentingErSendt,
+        ...(onutkastet ? [T.seOverEndringen] : []),
+      ];
+    return [...(utenFullmakt ? [T.velgEnMed(fullmaktsleddet(beloep))] : []), T.ingentingErSendt];
   });
 </script>
 
 <section class:utkast={erUtkast} aria-labelledby={`${uid}-tittel`}>
   <h2 id={`${uid}-tittel`}>{tittel}</h2>
   {#if h?.kommentar}<blockquote>{T.sitat(h.kommentar)}</blockquote>{/if}
+  {#if foer}
+    <p class="endret">
+      <Endretmerke />
+      {T.kreverNaa(fullmaktsleddet(beloep), foer)}
+      {T.maaBekrefte(pakke.venter_paa_deg ? null : pakke.godkjenner)}
+    </p>
+  {/if}
+  {#if tekstendring && kontraktAktiv}
+    <p class="endret">
+      <Endretmerke />
+      {T.endretIBrevetGrunn(pakke.saksbehandler)}
+      {T.godkjennerenSerEndringen(pakke.venter_paa_deg ? null : pakke.godkjenner)}
+    </p>
+  {/if}
   {#each linjer as linje, i (i)}<p>{linje}</p>{/each}
-  {#if h && !utenFullmakt && !onutkastet}<p>{T.ikkeUtkastHer(pakke.saksbehandler)}</p>{/if}
-  {#if kontraktAktiv}
-    <div class="knapper">
-      {#if uendret && pakke.venter_paa_deg}
-        <Knapp variant="primaer" href={resolve(...brevlenken(lenken))}>{T.tilBrevet}</Knapp>
-      {/if}
+  {#if h && (!utenFullmakt || vurderesPaaNytt) && !onutkastet}<p>
+      {T.ikkeUtkastHer(pakke.saksbehandler)}
+    </p>{/if}
+  <div class="knapper">
+    {#if venter}
+      <Knapp
+        variant={uendret && kontraktAktiv && pakke.venter_paa_deg ? 'primaer' : 'sekundaer'}
+        href={resolve(...brevlenken(lenken))}>{T.tilBrevet}</Knapp
+      >
+    {/if}
+    {#if kontraktAktiv}
       {#if pakke.kan_trekkes}
         <Knapp
           variant={uendret ? 'sekundaer' : 'primaer'}
@@ -112,7 +133,7 @@
           aria-describedby={`${uid}-tittel`}
           onclick={ontatilbake}>{tarTilbake ? T.tarTilbake : T.taTilbake}</Knapp
         >
-      {:else if utenFullmakt}
+      {:else if utenFullmakt && !vurderesPaaNytt}
         <Knapp variant="primaer" aria-describedby={`${uid}-tittel`} onclick={onnygodkjenner}
           >{T.velgAnnen}</Knapp
         >
@@ -121,8 +142,8 @@
           >{h.handling === 'returnert' ? T.rett : T.fortsettUtkastet}</Knapp
         >
       {/if}
-    </div>
-  {/if}
+    {/if}
+  </div>
 </section>
 
 <style>
@@ -152,6 +173,9 @@
     color: var(--ink);
     overflow-wrap: anywhere;
     white-space: pre-line;
+  }
+  .endret {
+    color: var(--ink);
   }
   .knapper {
     font-size: 16px;

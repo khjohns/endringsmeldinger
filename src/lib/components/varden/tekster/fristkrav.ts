@@ -21,16 +21,8 @@ export const FRISTKRAV = haerdet({
   // 1. Varselet.
   varselTittel: 'Varselet om fristforlengelse',
   kravetErVarselet: 'Gis i dette brevet.',
-  varselmaate: {
-    send: 'Send varselet nå',
-    registrer: 'Legg til et varsel du har sendt før',
-  },
-  registrer: 'Registrer varselet',
-  registrert: 'Varselet er registrert.',
   // U-6: varselet gitt før, utenfor løsningen (OV-U5, VS-U16).
   gittFoer: 'Varselet er gitt før',
-  gittFoerHjelp: 'Brevet sier når varselet ble gitt. Dokumentet du varslet i, legges ved.',
-  likevel: 'Gi varselet i dette brevet',
   /** Kilden i raden for datoen TE ble klar over forholdet. */
   oppgittI: (b: Brevref) => `oppgitt i ${brevref(b)}`,
   // U-11: svaret på forespørselen etter punkt 33.6.2 (VS-U17, VS-U19).
@@ -80,11 +72,6 @@ export const FRISTKRAV = haerdet({
   nyIBrevet: 'Ny i dette brevet',
   trekkes: 'Trekkes',
   trekkTekst: 'Trekk fristen',
-  // OV-U118: et krav lagt til, sendt før det siste kravet i saken.
-  eldre: (forrige: Brevref | null, sendt: string) =>
-    forrige
-      ? `Fristene er hentet fra ${brevref(forrige)}, det siste kravet sendt før ${dato(sendt)}. Trekk en frist bare når dokumentet du legger til, sier at den er trukket.`
-      : `Ingen krav var sendt før ${dato(sendt)}, så kravet har ingen frister å ta med eller trekke.`,
   angre: 'Angre',
   angreTrekk: (navn: string) => `Angre trekket av ${navn}`,
   fjern: 'Fjern fristen',
