@@ -268,6 +268,18 @@ describe('forholdet: totalentreprenøren godtar byggherrens siste avslag etter e
       expect(venterPaaSvar(u, 'forhold')).toBe(!avslutter);
     });
 
+    it('DT-10: en påberopelse sendt før aksepten og lagt til etter den, er falt bort (OV-U143, OV-U144 punkt 4)', () => {
+      const { s } = medDager();
+      const ny = s.krav('forhold');
+      s.send('TE', lagtTil(aksepten(s, 'forhold'), '2026-10-03'));
+      s.send('TE', lagtTil(utenFelt(PAABEROPELSE, 'utdypning'), '2026-10-02'));
+      const u = s.u();
+      expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
+      expect(
+        [...u.spor.forhold.krav, ...u.spor.forhold.kravUtenforRekken].map((k) => k.id)
+      ).toEqual([ny]);
+    });
+
     it('etter en aksept sendt før den nye versjonen kan avslaget ikke godtas en gang til (DT-10)', () => {
       const { s, avslaget } = medDager();
       s.send('TE', lagtTil(aksepten(s, 'forhold'), '2026-10-03'));

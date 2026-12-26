@@ -138,15 +138,22 @@ export function bortfalletVed(
     const s = u.spor[n];
     return [...svareneI(s), ...s.svarPaaVarsler];
   });
+  /** Dagen den første versjonen av påberopelsen sendt etter aksepten `a` ble sendt, når den står. */
+  const nyVersjonEtter = (a: Avslutning, etter: typeof senere): string | null =>
+    a.art === 'aksept'
+      ? (saken
+          .filter((e) => e.spor === 'forhold' && e.erKrav && etter(a, e))
+          .map(dagenFor)
+          .sort()[0] ?? null)
+      : null;
   for (const a of nye) {
     const besvartSenere = (id: string) => svarene.some((s) => svaretGjelder(s, id) && senere(a, s));
     for (const e of saken)
       if (omfatter(a, e) && !senere(a, e) && !besvartSenere(e.id)) bort(e.id, a);
     // DT-10: aksepten lagt til er sendt før en ny versjon av påberopelsen, og den nye står.
-    const forholdet = saken.filter((e) => a.art === 'aksept' && e.spor === 'forhold');
-    const nyeVersjoner = forholdet.filter((e) => e.erKrav && senere(a, e));
-    const foerst = nyeVersjoner.map(dagenFor).sort()[0];
-    if (nyeVersjoner.length) for (const e of forholdet) if (!senere(a, e)) bort(e.id, a, foerst);
+    const foerst = nyVersjonEtter(a, senere);
+    if (foerst)
+      for (const e of saken) if (e.spor === 'forhold' && !senere(a, e)) bort(e.id, a, foerst);
     for (const f of a.spor === 'forhold' ? u.spor.frist.foresporsler : [])
       if (!foerDagen(a.sendt, f.sendt)) bort(f.foresporsel, a);
   }
@@ -154,6 +161,12 @@ export function bortfalletVed(
     const a = [...tidligere, ...nye].find((x) => omfatter(x, e) && !senere(x, e));
     if (a) bort(e.id, a);
   }
+  // OV-U143: også når påberopelsen eller varselet før aksepten legges til etter den.
+  for (const e of egne.filter((x) => x.spor === 'forhold' && !falt.has(x.id)))
+    for (const a of tidligere) {
+      const foerst = nyVersjonEtter(a, (x, y) => foerDagen(x.sendt, dagenFor(y)));
+      if (foerst && !senere(a, e)) bort(e.id, a, foerst);
+    }
 
   return falt;
 }

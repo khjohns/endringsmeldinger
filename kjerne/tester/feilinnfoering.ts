@@ -11995,7 +11995,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'påberopelsen før aksepten står ved siden av den nye versjonen (DT-10, OV-U144 punkt 4)',
     fil: `${K}/utledning/bortfallet.ts`,
-    endringer: [['if (!senere(a, e)) bort(e.id, a, foerst);', '']],
+    endringer: [["if (e.spor === 'forhold' && !senere(a, e)) bort(e.id, a, foerst);", '']],
     mal: ['DT-10: sendt før den nye versjonen'],
   },
   {
@@ -13231,6 +13231,14 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['tilbys byggherren bare dokumenter og innlegg', 'F-MM-G25'],
+  },
+  {
+    id: 'F3524c',
+    feilklasse:
+      'en påberopelse sendt før aksepten av avslaget står når den legges til etter aksepten (OV-U143, DT-10)',
+    fil: `${K}/utledning/bortfallet.ts`,
+    endringer: [['if (foerst && !senere(a, e)) bort(e.id, a, foerst);', '']],
+    mal: ['DT-10: en påberopelse sendt før aksepten og lagt til etter den, er falt bort'],
   },
   {
     id: 'F818a',

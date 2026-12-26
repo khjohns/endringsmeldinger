@@ -19,6 +19,11 @@ import {
   skrevet,
 } from '#lib/kjernesak/__tests__/provejournal.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
+import { PAABEROPELSE, sak as sakIKjernen, svar, tilbud } from '#kjerne/tester/brevsak.ts';
+import { dagenTil } from '#kjerne/tester/innsigelsesforloep.ts';
+import { lagtTil as lagtTilBrev } from '#kjerne/tester/innsigelsessak.ts';
+import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
+import { avsluttetAvTe } from '#kjerne/utledning/visning.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import Korrespondanseskjema from '#lib/components/varden/Korrespondanseskjema.svelte';
 import { utkastgrensen } from './utkastgrensen.ts';
@@ -584,12 +589,36 @@ describe('svaret lagt til i saken (code-review i #807)', () => {
   });
 });
 
+type Sak = ReturnType<typeof sakIKjernen>;
+/** Byggherrens avslag på forholdet, og aksepten av det. */
+const avslagetPaa = (s: Sak) => {
+  const krav = s.u().spor.forhold.gjeldendeKrav!;
+  const v = { resultat: 'avslaatt', grunnlag_varslet_i_tide: true };
+  return {
+    type: 'brev',
+    svar: [
+      svar(
+        'forhold',
+        krav.id,
+        v,
+        regnUtSvar('forhold', v, { krav, paaberopelse: krav }, KJERNE.regler)
+      ),
+    ],
+  };
+};
+const akseptenAv = (s: Sak) => ({
+  type: 'aksept',
+  spor: 'forhold',
+  svar: s.u().spor.forhold.sisteSvar!.id,
+  regelversjon: KJERNE.regler.versjon,
+});
+
 describe('utkastet til svaret når påberopelsen er trukket (#2104)', () => {
   const KAN_IKKE = (hva: string) =>
     `Totalentreprenøren har trukket påberopelsen, så svaret kan ikke ${hva}. Utkastet står til du forkaster det.`;
   /** Saken der byggherren har et utkast, og totalentreprenøren kan trekke påberopelsen. */
-  async function saken() {
-    let journal = medGrunnlag;
+  async function saken(start: Journalrad[] = medGrunnlag) {
+    let journal = start;
     const kjernesak = lagKjernesak({
       sakId: SAK,
       prosjektId: 'p-1',
@@ -619,6 +648,10 @@ describe('utkastet til svaret når påberopelsen er trukket (#2104)', () => {
     return {
       trekk: async () => {
         journal = skrevet(medGrunnlag, 'TE', { type: 'trekk', spor: 'forhold' });
+        await kjernesak.last();
+      },
+      endres: async (ny: Journalrad[]) => {
+        journal = ny;
         await kjernesak.last();
       },
     };
@@ -673,6 +706,30 @@ describe('utkastet til svaret når påberopelsen er trukket (#2104)', () => {
     await fireEvent.click(within(dialog).getByRole('button', { name: 'Forkast utkast' }));
     expect(await screen.findByText('Utkastet er forkastet.')).toBeTruthy();
     expect(document.querySelector('.merke-utkast')).toBeNull();
+  });
+
+  it('et svar lagt til kan ikke legges til når aksepten av avslaget er lagt til, og et krav sendt etter den holder saken åpen (VS-U146 punkt 20)', async () => {
+    const s = sakIKjernen();
+    s.send('TE', PAABEROPELSE);
+    const { endres } = await saken([...s.journal]);
+    await leggTil();
+    s.send('BH', avslagetPaa(s));
+    const dagen = dagenTil(s);
+    s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) });
+    await endres([...s.journal]);
+    expect(
+      screen.getAllByRole('button', { name: LEGG_TIL.leggTilSvaret }).length,
+      'kontrollsak: før aksepten'
+    ).toBeGreaterThan(0);
+    s.send('TE', lagtTilBrev(akseptenAv(s), dagen));
+    expect(avsluttetAvTe(s.u()), 'forutsetning: saken er åpen').toBe(false);
+    await endres([...s.journal]);
+    expect(
+      await screen.findByText(
+        'Totalentreprenøren har godtatt avslaget på forholdet, så svaret kan ikke legges til. Utkastet står til du forkaster det.'
+      )
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: LEGG_TIL.leggTilSvaret })).toBeNull();
   });
 
   it('står fokus et annet sted enn i skjemaet når påberopelsen trekkes, blir det stående (#2104, kontrollen av rettingene)', async () => {
