@@ -2,7 +2,7 @@
 
 26.12.2026. En vurdering, ikke et vedtak. Bygger på [kartleggingen](kartleggingen.md) og prøvene i [`proeven/`](proeven/). [Kortversjonen](kortversjon.md) er til oppdragsgiver. Hvordan det bygges, står i [byggemåten](byggemaaten.md), og rekkefølgen i [byggestegene](byggestegene.md).
 
-**Brevet får den formen vedtakene beskriver, og en liten, ny del regner ut utfallet av brevene.** Kravet viser til varslene, og svaret har innsigelsene mot hver kravpost og frist og det byggherren godkjenner. Varselet etter punkt 33.4 og 34.1.2 gjelder årsaken, så kravet viser til alle i saken ([76 D og 77 D](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088068658)). Dager skriver byggherren selv for hver innsigelse. Bare et beløp kan deles, og da regner løsningen ut resten ([74 A](formatet.md#leddene-i-svaret)).
+**Brevet får den formen vedtakene beskriver, og en liten, ny del regner ut utfallet av brevene.** Kravet viser til varslene, og svaret har innsigelsene mot hver kravpost og frist og det byggherren godkjenner. Varselet etter punkt 33.4 og 34.1.2 gjelder årsaken, så kravet viser til alle i saken ([76 D og 77 D](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088068658)). Byggherren skriver tallet for hver innsigelse på hver kravpost og frist, og løsningen setter dem bare i rekkefølge ([78 C](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089001897), [formatet](formatet.md#leddene-i-svaret)).
 
 - Utfallsdelen får bare to ting: det saken husker, og ett brev. Et dokument har en annen type og kan ikke nå den.
 - Kontrollen før sending, brevteksten og visningen spør utfallsdelen om stillingen i stedet for å regne den ut selv.
@@ -54,7 +54,7 @@ Forholdet er godkjent når ikke annet står. Beløpene er i tusen kroner, og all
 | Brevteksten (`frosset/`) | Stillingen og brevet | Teksten | Får det alt gjennom `Saken`, så grensen er god |
 | Visningen og serveren | Stillingen, dokumentene og endringsordrene | Betegnelsene, lista og fristene | Leser `Utledning`. Felt som faller, står i [kartleggingen av dokumentene](kartlegging-4-dokumentene.md) |
 
-**Tallene i svaret** leses eller regnes ut av kravposten og svaret på den, uten stillingen ([prøven](proeven/ledd.ts)). Kontrollen før sending, brevteksten, visningen og utfallsdelen bruker den samme utregningen, så byggherren ser tallene før de sender svaret.
+**Tallene i svaret** leses av kravposten og svaret, uten stillingen ([prøven](proeven/ledd.ts)). Kontrollen før sending, brevteksten, visningen og utfallsdelen bruker den samme lesingen, så byggherren ser tallene før de sender svaret.
 
 **Det modellen ikke har,** må utfallsdelen likevel ha: kravet om tilbud, V8, og hva som falt bort og ved hvilket brev (K-19).
 

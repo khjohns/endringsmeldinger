@@ -44,15 +44,17 @@ er forsinket»                                                  1. mars
 | Bare den om at svaret kom for sent | 8 dager |
 | Ingen | 14 dager |
 
-### Et beløp kan deles, og løsningen regner ut resten (74 A)
+### Byggherren skriver tallet for hver innsigelse (78 C)
 
-*Eksempel:* Totalentreprenøren krever 200 000 kr for nedsatt produktivitet. Varselet om betongen kom for sent, men ikke det om armeringen.
+*Eksempel:* Totalentreprenøren krever 120 000 kr for betongen og 80 000 kr for armeringen, som to kravposter for nedsatt produktivitet. Byggherren mener at varselet om betongen etter punkt 34.1.3 kom for sent, og det om armeringen etter punkt 34.1.2.
 
-| | Krevd | Hvis innsigelsen fører fram | Ellers |
+| Byggherren skriver | Betongen | Armeringen | Til sammen |
 | --- | --- | --- | --- |
-| Byggherren skriver for betongen | 120 000 kr | 40 000 kr | 120 000 kr |
-| Byggherren skriver for armeringen | 80 000 kr | | 80 000 kr |
-| **Løsningen regner ut** | 200 000 kr | **120 000 kr** | **200 000 kr** |
+| Hvis begge innsigelsene fører fram | 40 000 kr | 0 kr | **40 000 kr** |
+| Hvis ingen av dem fører fram | 120 000 kr | 80 000 kr | **200 000 kr** |
+
+- **Innsigelsen etter punkt 34.1.2 gjelder hele kravet,** til byggherren sier noe annet. Her sier de at den ikke gjelder betongen. Ellers er også betongen 0 kr. Det samme gjelder fristene.
+- **Et beløp deles ikke innenfor en kravpost.** Er byggherren uenig i at den samler flere ting, kan de avslå den og skrive det i begrunnelsen. Totalentreprenøren kan da sende et nytt krav med flere kravposter.
 
 ### Resten, kort
 
@@ -63,9 +65,8 @@ er forsinket»                                                  1. mars
 | **E-poster og møter** | Legges til med en fil. De endrer ikke utfallet før de sendes som brev |
 | **Svaret og godtakelsen** | En innsigelse gjelder bare når den står i det siste svaret. Godtakelsen gjelder hele svaret, også innsigelsene. Brevet viser hva som var krevd, og hva som er godtatt |
 | **Fristen** | Endres når endringsordren er sendt. Er den på papir, må en annen person først godkjenne at den er lagt inn |
+| **Enhetsprisene** | Avslår byggherren justeringen, og kom varselet etter punkt 34.1.3 for sent, gir godtakelsen uendrede priser uten utgiftene som alt var påløpt |
 | **Avsluttet sak** | Trekkes påberopelsen, eller godtas avslaget på forholdet, må forholdet tas opp i en ny sak |
-
-**Ett valg er tatt for deg.** Byggherren avslår at enhetsprisene justeres, og varselet om utgiftene kom for sent. Godtar totalentreprenøren svaret, er heller ikke utgiftene som alt var påløpt, med. Du får valget sammen med vedtaket.
 
 ## Slik vil vi bygge
 
@@ -83,9 +84,9 @@ Etter den første saken kommer dokumentene og avsluttede saker, så vederlaget o
 | Ordet | Det betyr |
 | --- | --- |
 | Brev, dokument og papirordre | Sendt fra løsningen, lagt til i saken, og en endringsordre på papir |
-| For sent, eller mangler | Det byggherren mener om et varsel eller et svar |
-| Del | En del av et beløp, med varslene den bygger på. Dager har ikke deler |
-| Står igjen | Det byggherren godkjenner med ord når kravposten ikke har noe beløp |
+| For sent, eller mangler | Det byggherren mener om et varsel eller et svar. De kan mene begge deler |
+| Gjelder ikke, eller ikke noe skrevet | Om innsigelsen gjelder en kravpost eller en frist. Er ikke noe skrevet, er tallet 0 |
+| Står igjen | Det byggherren godkjenner med ord, for eksempel når det er regningsarbeid |
 | Viser til varsel, bytte av varsel, og retting av datoen | Et eldre varsel om årsaken, et annet varsel for kravposten, og en ny dato for det samme |
 
 [Hele lista](formatet.md#navnene)

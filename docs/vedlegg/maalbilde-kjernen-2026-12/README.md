@@ -1,6 +1,6 @@
 # Kjernen etter vedtakene om varslene
 
-Kartleggingen og utkastet til målbilde for [#3498](https://github.com/khjohns/endringsmeldinger/issues/3498) del C og D, 25.12.2026. En vurdering, ikke et vedtak. Vedtakene (VS-U146, OV-U150 og de som følger med) går foran. Kartleggingen og prøvingene er skrevet før [svarene 76 D og 77 D](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088068658), og sier derfor fortsatt at en forespørsel og en del av dagene hører til ett varsel. Målbildet, formatet, byggestegene og skissene er rettet. Appen er ikke i produksjon og har ingen reelle data.
+Kartleggingen og utkastet til målbilde for [#3498](https://github.com/khjohns/endringsmeldinger/issues/3498) del C og D, 25.12.2026. En vurdering, ikke et vedtak. Vedtakene (VS-U146, OV-U150 og de som følger med) går foran. Kartleggingen og prøvingene er skrevet før [svarene 76 D og 77 D](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088068658) og [78 C](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089001897), og sier derfor fortsatt at en forespørsel og en del av dagene hører til ett varsel, og at et beløp kan deles. Målbildet, formatet, byggestegene og skissene er rettet. Appen er ikke i produksjon og har ingen reelle data.
 
 | Fila | Innholdet |
 | --- | --- |

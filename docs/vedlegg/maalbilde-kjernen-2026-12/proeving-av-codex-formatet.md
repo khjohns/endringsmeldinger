@@ -4,6 +4,8 @@
 
 **Rettelsene er ført inn** i typene, kontrollen, forløpene og [formatet.md](formatet.md), og kjørt (se «Prøvd som typer» i formatet). Byggemåten er rettet i [byggemaaten.md](byggemaaten.md), [byggestegene.md](byggestegene.md) og [kortversjon.md](kortversjon.md). Der de sier noe annet enn utfallene under, gjelder de. 71–73 er lest i #3515 (`da5c4ad`): VS-U157, VS-U158 og OV-U153.
 
+**Merknad 26.12, etter [78 C](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089001897):** 74 A er opphevet, og et beløp deles ikke lenger. Det som står under om deler, er historisk.
+
 **Merknad 26.12, etter [74 A](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086785413):** Leddene lagres ikke lenger. `ledd`, `ellers`, `dager_paa_varselet`, `begrenset_av` og `ikke_sagt` i utfallene under er derfor borte fra svaret. Det som gjelder nå, står i [formatet](formatet.md#leddene-i-svaret).
 
 «Rettes» er en endring i typen. «Kontroll» er en endring i `formatkontroll.ts`, uten et nytt felt. «Feil» er et funn som ikke stemmer.
