@@ -141,7 +141,7 @@ export const STANDPUNKTER_I_VEDERLAGET: Sporsstandpunkter = (v, krav, p, nyId) =
     ut.push({
       id: nyId(),
       art: 'rettidighet',
-      gjelder: varseletForNyttSvar(p, '34.1.2', krav.id),
+      gjelder: varseletForNyttSvar(p, '34.1.2'),
       hjemmel: HJEMMEL.vederlag,
       i_tide: v.hovedkrav_varslet_i_tide,
     });
@@ -808,6 +808,10 @@ export const varsleneMedKunnskapsdato = (u: Utledning): string[] => [
   ]),
 ];
 
+/** Det første varselet etter § 34.1.3 i saken. Bare `tester/klient.ts` leser det, til den sier hvilket varsel datoen gjelder. */
+export const varseletForKunnskapsdatoen = (u: Utledning): string | undefined =>
+  varsleneMedKunnskapsdato(u)[0];
+
 /** Utsagnet om kunnskapsdatoen gjelder et varsel etter § 34.1.3 (VS-U146 punkt 17). Sperrene for saken gjelder ikke (VS-U84). */
 export function kunnskapsdatoen(gjelder: string, u: Utledning): Avvisning | null {
   const varslene = varsleneMedKunnskapsdato(u);
@@ -1058,8 +1062,7 @@ function varsleneIHenvisningen(
     if ('regel' in v) return v;
     const staar = varsleneOmVederlaget(u).some((x) => x.id === v.id);
     const eget = varseletMedId(u, 'vederlag', v.id);
-    const iKravet =
-      v.henvisning.element === krav.id && varseletFoerBrevet(u, '34.1.2', krav.id) === krav.id;
+    const iKravet = v.henvisning.element === krav.id && varseletFoerBrevet(u, '34.1.2') === krav.id;
     if (staar || iKravet || (eget && !etterKravet(u, eget, krav)) || sammeVarsel(til, v))
       return avvis('SAMME_VARSEL', 'Kravet bygger alt på dette varselet.');
     if (v.henvisning.dato > sendt)

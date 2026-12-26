@@ -256,10 +256,7 @@ function varsleneSvaretGjelder(p: Utledning, spor: Spor, gjelder?: string): Vars
     varsel === undefined ? [] : [{ post: null, hjemmel, varsel }];
   const alene = varsleneI(s).find((v) => v.id === gjelder);
   const foerste = (hjemmel: '33.4' | '34.1.2'): Varselet[] =>
-    varselet(
-      hjemmel,
-      alene?.hjemmel === hjemmel ? alene.id : varseletFoerBrevet(p, hjemmel, krav?.id)
-    );
+    varselet(hjemmel, alene?.hjemmel === hjemmel ? alene.id : varseletFoerBrevet(p, hjemmel));
   switch (spor) {
     case 'forhold':
       return varselet('32.2', varseletForForholdssvaret(p, krav));

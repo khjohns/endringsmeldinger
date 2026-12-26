@@ -49,51 +49,42 @@ interface VarseletEtter3412 {
 }
 
 /**
- * Varselet etter § 34.1.2 innsigelsen mot vederlagskravet `krav` gjelder, eller varselet saken har når `krav` er
- * `null`: det som ble sendt først av varslene kravet bygger på, for standpunktet har plass til ett. Kravet bygger på
- * varslene som er sendt til og med det, også et tidligere krav, og varslene totalentreprenøren har vist til i et krav
- * eller et kort brev (VS-U163 punkt 2, VS-U164). Samme dag avgjør rekkefølgen i journalen (OV-U104). `staar` sier om
- * et brev eller et krav er med: det var sendt, og er ikke falt bort.
+ * Varselet etter § 34.1.2 innsigelsen mot vederlagskravet gjelder: det som ble sendt først av varslene det bygger på, for
+ * standpunktet har plass til ett. Kravet bygger på varslene som er sendt til og med det, også et tidligere krav, og
+ * varslene totalentreprenøren har vist til i et krav eller et kort brev (VS-U163 punkt 2, VS-U164). Et varsel sendt etter
+ * kravet er aldri det første. Samme dag avgjør rekkefølgen i journalen (OV-U104). `staar` sier om et varsel, et krav eller
+ * et kort brev er med: det var sendt, og er ikke falt bort.
  */
 export function varseletEtter3412(
   brevene: readonly Dokument[],
-  krav: string | null,
   staar: (id: string) => boolean
 ): VarseletEtter3412 | undefined {
   const ut: VarseletEtter3412[] = [];
-  let foerKravet = true;
   for (const d of brevene) {
     const her = { dokument: d.id, dato: registrertDato(d) };
-    const viserTil = (id: string, til: readonly VarselOmVederlaget[] | undefined) => {
-      if (!staar(id)) return;
-      for (const { id: varsel, henvisning: h } of til ?? [])
-        if ('dokument' in h) ut.push({ id: varsel, dokument: h.dokument, dato: h.dato });
+    const viserTil = (til: readonly VarselOmVederlaget[] | undefined) => {
+      for (const { id, henvisning: h } of til ?? [])
+        if ('dokument' in h) ut.push({ id, dokument: h.dokument, dato: h.dato });
         else if (h.hendelse !== d.id)
-          ut.push({ id: h.element ?? varsel, dokument: h.hendelse, dato: h.dato });
+          ut.push({ id: h.element ?? id, dokument: h.hendelse, dato: h.dato });
     };
     for (const x of d.utsagn) {
-      if (foerKravet && x.art === 'varsel' && x.hjemmel === '34.1.2' && staar(x.id))
-        ut.push({ id: x.id, ...her });
-      if (x.art === 'viser_til_varsel' && (foerKravet || x.gjelder === krav)) viserTil(x.id, x.til);
+      if (!staar(x.id)) continue;
+      if (x.art === 'varsel' && x.hjemmel === '34.1.2') ut.push({ id: x.id, ...her });
+      if (x.art === 'viser_til_varsel') viserTil(x.til);
     }
-    if (!foerKravet) continue;
     for (const k of d.krav) {
-      if (k.spor !== 'vederlag') continue;
-      if (staar(k.id)) ut.push({ id: k.id, ...her });
-      viserTil(k.id, innholdIVederlaget(k).viser_til);
-      if (k.id === krav) foerKravet = false;
+      if (k.spor !== 'vederlag' || !staar(k.id)) continue;
+      ut.push({ id: k.id, ...her });
+      viserTil(innholdIVederlaget(k).viser_til);
     }
   }
   return foerstSendt(ut, (v) => v.dato);
 }
 
-/** Varselet en påberopelse etter hjemmelen gjelder i et nytt svar på kravet `krav` (#766). */
-export function varseletForNyttSvar(
-  u: Utledning,
-  hjemmel: Enkeltvarselhjemmel,
-  krav?: string
-): string {
-  const varsel = varseletFoerBrevet(u, hjemmel, krav);
+/** Varselet en påberopelse etter hjemmelen gjelder i et nytt svar (#766). */
+export function varseletForNyttSvar(u: Utledning, hjemmel: Enkeltvarselhjemmel): string {
+  const varsel = varseletFoerBrevet(u, hjemmel);
   if (varsel === undefined)
     throw new Error(`Et svar kan ikke påberope § ${hjemmel} uten varsel eller krav som varsler.`);
   return varsel;
@@ -110,16 +101,11 @@ export const varsleneEtterHjemmelen = (
 
 /**
  * Varselet etter hjemmelen saken har før et nytt brev, slik `varseletForNyttSvar` leser det, eller
- * `undefined` når saken ikke har noe. Etter § 34.1.2 er det varselet kravet `krav` bygger på, når det er oppgitt.
+ * `undefined` når saken ikke har noe. Etter § 34.1.2 er det `varseletEtter3412`.
  */
-export function varseletFoerBrevet(
-  u: Utledning,
-  hjemmel: Enkeltvarselhjemmel,
-  krav?: string
-): string | undefined {
+export function varseletFoerBrevet(u: Utledning, hjemmel: Enkeltvarselhjemmel): string | undefined {
   if (hjemmel === '34.1.2')
-    return varseletEtter3412([...dokumenterI(u.journal)], krav ?? null, (id) => !u.bortfall[id])
-      ?.id;
+    return varseletEtter3412([...dokumenterI(u.journal)], (id) => !u.bortfall[id])?.id;
   const s = u.spor[VARSELSPOR[hjemmel]];
   return varseletFoerSvaret(
     varsleneEtterHjemmelen(s, hjemmel),

@@ -359,7 +359,7 @@ function varsletFoer(d: Dokument, u: Utledning): Saken['varsletFoer'] {
   const etter334 = har('frist') ? varseletFoerBrevet(u, '33.4') : undefined;
   if (etter334 !== undefined) ut['33.4'] = etter334;
   const v = har('vederlag')
-    ? varseletEtter3412([...dokumenterI(u.journal)], null, (id) => !u.bortfall[id])
+    ? varseletEtter3412([...dokumenterI(u.journal)], (id) => !u.bortfall[id])
     : undefined;
   if (v) {
     const iDokument = u.dokumentene.some((x) => x.id === v.dokument);

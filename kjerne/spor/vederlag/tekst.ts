@@ -529,7 +529,7 @@ function omVarseletFoer(
  * Varslene kravet gir eller viser til, med punktet hver av dem står i: hele kravet (VS-U3, OV-U15),
  * den særskilte justeringen, og kravpostene (VS-U87 punkt 23).
  */
-function varsleneIKravet(k: Krav, b: Blankettbygger): { punkt: string; tekst: Setning }[] {
+function varselleddeneIKravet(k: Krav, b: Blankettbygger): { punkt: string; tekst: Setning }[] {
   const { saken } = b.t;
   const varsler: { punkt: string; tekst: Setning; naa: boolean }[] = [];
   if (hjemmelenGjelder('34.1.2', saken.paaberopelse, b.regler)) {
@@ -587,7 +587,7 @@ function varsleneIKravet(k: Krav, b: Blankettbygger): { punkt: string; tekst: Se
 function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
   const poster = posteneIOversikten(k);
   if (!poster.length) throw new KanIkkeUttrykkes('vederlagskravet har ingen poster');
-  const varslene = varsleneIKravet(k, b);
+  const varslene = varselleddeneIKravet(k, b);
   const egenDel = varslene.length > 1;
   // Flere varsler etter samme bestemmelse for en kravpost står i samme punkt.
   const punktene = [...new Set(varslene.map((v) => v.punkt))];

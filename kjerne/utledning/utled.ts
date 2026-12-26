@@ -420,10 +420,7 @@ function utledSporene(
     bakover,
     (v) => registrertDato(dokumenter.get(v.dokument)!),
     varsleneVedForholdssvaret,
-    (s) => {
-      const krav = alleKrav.get(s.gjelder)?.spor === 'vederlag' ? s.gjelder : null;
-      return varseletEtter3412(brevene, krav, (id) => stod(s.id, id))?.id;
-    },
+    (s) => varseletEtter3412(brevene, (id) => stod(s.id, id))?.id,
     ugyldig
   );
   kontrollerSvarkjedene(spor, (id) => falt.get(id)?.utsagn, ugyldig);

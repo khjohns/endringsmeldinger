@@ -205,6 +205,7 @@ describe('varselet i et dokument eller et annet brev (VS-U146 punkt 8 og 10)', (
     expect(s.avvist('TE', krav({ ...egen(), dokument: fraByggherren().dokument }))).toBe(
       'UKJENT_VARSEL'
     );
+    expect(s.avvist('TE', krav(fraByggherren()))).toBe('UKJENT_VARSEL');
     expect(s.avvist('TE', krav(egen()))).toBeNull();
   });
 });
