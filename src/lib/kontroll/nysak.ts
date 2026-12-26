@@ -38,9 +38,9 @@ const VARSEL_I_NY_SAK = new Set([
  * punkt 10). Dokumentet er varselet fra totalentreprenøren.
  */
 export const dokumentetINySak = (varsel: Record<string, unknown>): Record<string, unknown> => ({
+  ...varsel,
   type: 'registrert_brev',
   innhold: [{ avsender: 'TE', art: 'varsel', spor: 'forhold', hjemmel: '32.2' }],
-  ...varsel,
 });
 
 /**
