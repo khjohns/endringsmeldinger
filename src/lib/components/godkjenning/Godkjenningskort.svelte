@@ -11,6 +11,7 @@
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import { brevvalget } from './brevene.ts';
   import { brevlenken } from './lenken.ts';
+  import { brevnavnet } from './pakkene.ts';
 
   let {
     pakke,
@@ -35,7 +36,7 @@
   } = $props();
   const uid = $props.id();
 
-  const navn = $derived(pakke.brevtittel ?? T.brevet);
+  const navn = $derived(brevnavnet(pakke));
   const h = $derived(pakke.handling);
   const venter = $derived(!h);
   const uendret = $derived(!h && !pakke.saken_er_endret);

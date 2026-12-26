@@ -11,6 +11,7 @@ type Svaret = {
   spor: string;
   vurderinger?: Record<string, unknown>;
   resultat?: Record<string, unknown>;
+  utdypning?: string;
   utdypninger?: Record<string, string>;
 };
 
@@ -20,8 +21,8 @@ async function fyllUt(side: Page, kommando: Kommando) {
   const v = svar?.vurderinger ?? {};
   const radio = (name: string | RegExp) =>
     side.getByRole('radio', typeof name === 'string' ? { name, exact: true } : { name });
-  const tekst = Object.values(svar?.utdypninger ?? {});
-  const beloep = JSON.stringify(svar).match(/"godkjent_bel(?:oe|o)p":\s*(\d+)/)?.[1];
+  const tekst = [...Object.values(svar?.utdypninger ?? {}), ...(svar?.utdypning ? [svar.utdypning] : [])];
+  const beloep = JSON.stringify(svar).match(/"godkjent_beloep":(\d+)/)?.[1];
   if (!flere.length && svar?.spor === 'forhold' && v.resultat === 'avslaatt' && tekst.length === 1) {
     await side.getByRole('button', { name: 'Svar på påberopelsen' }).first().click({ timeout: 30_000 });
     const iTide = radio('Nei');
@@ -36,7 +37,7 @@ async function fyllUt(side: Page, kommando: Kommando) {
     await radio(/^Fast sum/).check();
     await radio('Deler').check();
     await side.getByRole('textbox', { name: 'Beløpet du godkjenner' }).fill(beloep);
-    await side.getByRole('textbox', { name: /Varselet om vederlagsjustering/ }).fill(tekst[0]!);
+    await side.getByRole('textbox', { name: /Varsel(et)? om vederlagsjustering|punkt\s34\.1\.2|Vederlagsjustering/ }).first().fill(tekst[0]!, { timeout: 5000 });
     return;
   }
   throw new Error(`--godkjenning kan ikke fylle ut skjemaet for svaret: ${JSON.stringify(svar)}`);

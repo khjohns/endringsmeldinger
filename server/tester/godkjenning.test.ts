@@ -271,6 +271,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
     expect(kropp.godkjenninger).toMatchObject([
       { handling: { handling: 'returnert', grunn: 'endres', kommentar: 'Vis til tegningen.' } },
     ]);
+    // Siden for saken legger det samme brevet fram for en annen, så kommandoen er uten brevet.
+    const { kommando } = kropp.godkjenninger[0] as { kommando: Record<string, unknown> };
+    expect(kommando.svar).toBeDefined();
+    expect(kommando.brevtekst).toBeUndefined();
   });
 
   it('teamet trekker svaret mens det venter, og da kan det ikke godkjennes', async () => {

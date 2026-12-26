@@ -5,6 +5,10 @@ import { fullmaktsord } from './fullmakten.ts';
 
 type Kommando = Record<string, unknown>;
 
+/** Tittelen på brevet uten saken, som står på siden for saken. */
+export const brevnavnet = ({ brevtittel }: Pick<Sakspakke, 'brevtittel'>): string =>
+  brevtittel?.replace(/ i sak \S+$/, '') ?? T.brevet;
+
 /** Det kommandoen svarer på: sporet og kravet, varselet eller påberopelsen svaret gjelder. */
 const besvart = (kommando: Kommando): string[] =>
   ([kommando.svar].flat() as ({ spor?: unknown; gjelder?: unknown } | undefined)[]).flatMap((s) =>
@@ -87,7 +91,7 @@ export function historikken(pakker: readonly Sakspakke[]): Brevhistorikk[] {
           ]
         : []),
     ];
-    const tittel = p.brevtittel ?? T.brevet;
+    const tittel = brevnavnet(p);
     if (tidligere && paaNytt) {
       tidligere.rader.push(...rader);
       Object.assign(tidligere, { tittel, siste: p });

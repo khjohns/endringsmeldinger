@@ -34,7 +34,7 @@ const lagre = (k: Framlegging) => {
   pakker.unshift({
     pakke_id: k.kommando_id,
     sak_id: 's',
-    brevtittel: 'Svar på påberopelse',
+    brevtittel: 'Svar på påberopelse i sak KOE-17',
     saksbehandler: 'Kari Lund',
     godkjenner: [OLA, NINA].find((g) => g.id === k.godkjenner_id)!.navn,
     lagt_fram: new Date(Date.now() + pakker.length).toISOString(),
