@@ -174,6 +174,21 @@ describe('innsigelsen gjelder varslene påberopelsen bygger på (VS-U146 punkt 9
       { hjemmel: '32.2', sendt },
     ]);
   });
+
+  it('to varsler samme dag: det som står først i journalen (OV-U104)', () => {
+    const journal = medEndret(toVersjoner(), 'krav', (k, rad) => {
+      const [foerste] = k.varsler as Data[];
+      k.varsler = [
+        { ...varseletSelv(rad), henvisning: { hendelse: rad.event_id, dato: '2026-10-02' } },
+        foerste,
+      ];
+      rad.tidsstempel = '2026-10-02T12:00:00.000Z';
+    });
+    const u = utledJournal(journal, KJERNE);
+    expect(u.begrensninger).toEqual([]);
+    const [rettidigheten] = u.spor.forhold.gjeldendeSvar!.standpunkter;
+    expect(rettidigheten).toMatchObject({ gjelder: u.spor.forhold.krav[0]!.id });
+  });
 });
 
 describe('kjernen skriver videre i en sak lest i det nye formatet', () => {

@@ -102,7 +102,12 @@ export function varseletIPaaberopelsen(
   { varsler = [] }: Pick<Krav, 'varsler'>,
   foer: Utledning
 ): string | undefined {
-  const [foerste] = [...varsler].sort((a, b) => a.henvisning.dato.localeCompare(b.henvisning.dato));
+  const plass = (v: VarselIPaaberopelsen) =>
+    foer.journal.findIndex((h) => h.id === v.henvisning.hendelse);
+  // Samme dag avgjør rekkefølgen i journalen (OV-U104).
+  const [foerste] = [...varsler].sort(
+    (a, b) => a.henvisning.dato.localeCompare(b.henvisning.dato) || plass(a) - plass(b)
+  );
   return foerste && elementetMedVarselet(foerste, foer)?.id;
 }
 
