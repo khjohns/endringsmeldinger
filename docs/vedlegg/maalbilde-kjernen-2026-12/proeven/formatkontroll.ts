@@ -580,6 +580,7 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
     const kravets = 'oppgjoersform' in q ? q.oppgjoersform : null;
     const denSamme = (g: Gir) => 'oppgjoersform' in g && g.oppgjoersform === kravets;
     nei(!('dager' in q), `${svar}: en oppgjørsform i svaret på en frist`);
+    nei(krevdTall(q) === null || 'oppgjoersform' in x.godkjenner, `${svar} sier ikke hvilken oppgjørsform som gjelder i stedet for beløpet i ${x.post} (OV-U115 punkt 24)`);
     if (hvisKravets) {
       tallet(hvisKravets);
       nei(denSamme(hvisKravets) && !denSamme(x.godkjenner), `${svar}: svaret for det tilfellet at kravets oppgjørsform gjelder, er om en annen form`);
@@ -795,6 +796,7 @@ const FEILENE: [string, string, unknown, string][] = [
   ['D-4', '4.svar.0.innsigelser.0.poster.0', { post: 'T1', gjelder_ikke: true }, 'gjelder ingen av postene'],
   ['D-16-gjelder-ikke', '5.utsagn.0.utfall.poster.1.innsigelser', [{ hjemmel: '33.4' }], 'utfallet i'],
   ['D-16-ikke-skrevet', '5.utsagn.0.utfall.poster.1.godtatt.dager', 5, 'utfallet i'],
+  ['D-15-ord', '2.svar.0.poster.0.godkjenner', { oppgjoersform_avslaatt: true }, 'ikke hvilken oppgjørsform som gjelder'],
   ['D-15-ord', '3.utsagn.0.utfall.poster.0.godtatt.staar_igjen', undefined, 'utfallet i'],
   ['D-17', '2.svar.0.poster.0.godkjenner', { oppgjoersform: 'enhetspriser', justert: true }, 'krever et tilbud, men godkjenner formen'],
   ['D-17', '2.svar.0.poster.0', { id: 'x', post: 'P1', innsigelser: [{ varsel: 'v7', mener: 'for_sent' }], godkjenner: { oppgjoersform: 'regningsarbeid' }, hvis_kravets_oppgjoersform: { oppgjoersform: 'enhetspriser', justert: true }, krever_tilbud: {} }, 'krever et tilbud, men godkjenner formen'],

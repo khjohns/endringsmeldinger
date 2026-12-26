@@ -16,8 +16,8 @@ Kjernen gjetter det totalentreprenøren og byggherren kunne sagt. Den velger var
 
 | Prøven | Resultat | Hva det ikke viser |
 | --- | --- | --- |
-| [Utfallsdelen](proeven/utfall.ts) og [kontrollen](proeven/kansendes.ts) mot alle korte forløp og 2 000 lange fra modellen, `213437d` | 253 207 hendelser, 0 ulike, på 11 sekunder | At reglene er riktige. Prøven er skrevet etter modellen, så de kan ha den samme feilen |
-| En regel brytes med vilje, 13 ganger mot modellen på `c59effc`, 2 ganger mot `e86aabf` og 4 ganger mot `213437d`, for rettingene etterpå | Alle 19 ble fanget | At andre feil blir fanget |
+| [Utfallsdelen](proeven/utfall.ts), [kontrollen](proeven/kansendes.ts) og [leddene](proeven/ledd.ts) mot alle korte forløp og de tilfeldige som følger modellen, [`ed88ee0`](https://github.com/khjohns/endringsmeldinger/tree/ed88ee0/docs/vedlegg/vernet-2026-12-25/modell) | 27 538 og 152 hendelser, 0 ulike | At reglene er riktige. Kontrollen er skrevet etter modellen, så de kan ha den samme feilen |
+| En regel endres med vilje i `ledd.ts` eller `kansendes.ts`, 30 ganger | 28 ble fanget. Modellen lager ikke svarene som ville vist de to andre | At andre feil blir fanget |
 | [Utfallsdelen mot dagens kjerne](proeven/mot-kjernen.ts) på de 262 lagrede KOE-sakene | Et annet utfall i 11 saker: 10 fordi et dokument virker i dag, og 1 fordi innsigelsen etter 32.2 er godtatt | Beløpene er ikke sammenlignet. Sakene har ingen tilfeller av de andre feilene i utfallet |
 | Dokumentene slutter å virke, i en kopi av kjernen | 653 av 4 610 kjernetester røde | Hvilke som bare kan slettes |
 | Godtakelsen på nytt, V8 og innsigelsen etter 32.2 rettes grovt i en kopi | 11 av 4 610 røde | Rettingen er ikke fullstendig. Kravet om tilbud og endringsordren som svar er ikke med |
@@ -35,10 +35,10 @@ Forholdet er godkjent når ikke annet står. Beløpene er i tusen kroner, og all
 | 3 | Krav på 20 dager og svar om 10. En e-post der svaret godtas, legges til | Sammenfall om 10 | Uendret, ikke sammenfall | 1: hvert sted som leser et dokument. 3: typen |
 | 4 | 14 dager for overtakelsen og 5 for en delfrist. Innsigelse bare for overtakelsen, og svaret godtas | 0 og 0 | 0 og 5 | Likt. Formatet avgjør |
 | 5 | Byggherren har svart. Totalentreprenøren viser til et eldre varsel, og godtar svaret | Finnes ikke | 0, etter svaret. Det eldre varselet endrer ikke svaret | Likt. Formatet avgjør |
-| 6 | 10 dager i svaret på forespørselen, 14 i neste krav. Byggherren sier at dagene kom for sent, og godkjenner 8 | Avvises | 8 / 14 tas imot. Begge ser at 10 av dagene sto i svaret (67 B) | Likt. Det hører til visningen. Utfallet er prøvd i `formatkontroll.ts` (RS-14). Modellprøven har fortsatt den gamle regelen |
+| 6 | 10 dager i svaret på forespørselen, 14 i neste krav. Byggherren sier at dagene kom for sent, og godkjenner 8 | Avvises | 8 / 14 tas imot. Begge ser at 10 av dagene sto i svaret (67 B) | Likt. Det hører til visningen. Utfallet er prøvd i `formatkontroll.ts` (RS-14). |
 | 7 | Byggherren angrer innsigelsen og sender et nytt svar som godkjenner alt | De må uttrykkelig gi den opp | Sammenfall om 100 med en gang | 1: 480 linjer om innsigelsen faller i begge. 3: det siste svaret er alt den vet |
 | 8 | Totalentreprenøren retter datoen for et varsel til samme dag som kravet, eller dagen etter | Begge tas imot | Samme dag tas imot. Dagen etter avvises | Likt |
-| 9 | Varsel 3.10, trekk 6.10, ny sak 8.10, og krav der 9.10 som viser til varselet | Varselet er borte | Det kan brukes. Partene viser selv til en forespørsel i den gamle saken | Likt. Formatet avgjør (59 B). Prøven har forløpet i den samme saken, og økta for modellen retter den |
+| 9 | Varsel 3.10, trekk 6.10, ny sak 8.10, og krav der 9.10 som viser til varselet | Varselet er borte | Det kan brukes. Partene viser selv til en forespørsel i den gamle saken | Likt. Formatet avgjør (59 B) |
 | 10 | Sammenfall om 20 dager. Endringsordren gir 15 | Fristen regnes med 20 | 15 | Likt. Egen PR |
 
 **Hva partene merker** står i [kortversjonen](kortversjon.md).
@@ -56,7 +56,7 @@ Forholdet er godkjent når ikke annet står. Beløpene er i tusen kroner, og all
 
 **Tallene i svaret** leses av kravposten og svaret, uten stillingen ([prøven](proeven/ledd.ts)). Kontrollen før sending, brevteksten, visningen og utfallsdelen bruker den samme lesingen, så byggherren ser tallene før de sender svaret.
 
-**Det modellen ikke har,** må utfallsdelen likevel ha: kravet om tilbud, V8, og hva som falt bort og ved hvilket brev (K-19).
+**Det modellen ikke har,** må utfallsdelen likevel ha: hva som falt bort og ved hvilket brev (K-19).
 
 **Vedtaket gjelder til det er endret.** At kjernen og modellen er like, viser bare at de to beskrivelsene er like ([byggemåten](byggemaaten.md#hva-som-er-fasit)).
 
@@ -74,7 +74,5 @@ Forholdet er godkjent når ikke annet står. Beløpene er i tusen kroner, og all
 
 - Prøven er skrevet av den samme økta som anbefaler alternativet, etter modellen. En annen bør prøve alternativene uten anbefalingen.
 - Alternativene i «regel for regel» i tabellen over forløpene er ikke bygd.
-- Utfallsdelen i prøven får fortsatt leddene ferdige, slik modellen har dem. Tallene etter 74 A og 76 D er prøvd for seg, i `formatkontroll.ts`.
-- **Kontrollen i `kansendes.ts` følger modellen, som ikke er endret etter 76 D og 77 D.** Den knytter fortsatt forespørselen til ett varsel og deler dagene. Den kan ikke brukes som mal for det.
 - Skjemaene er bare prøvd for vederlaget med fast sum.
-- De 13 bruddene på reglene fra `c59effc` er ikke kjørt på nytt etter at prøven ble oppdatert.
+- De lange, tilfeldige forløpene er bare kjørt i utvalget som ligger i repoet. Modellen kan lage flere.

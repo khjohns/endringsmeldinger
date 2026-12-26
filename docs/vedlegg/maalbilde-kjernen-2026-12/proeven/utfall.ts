@@ -6,9 +6,8 @@ import {
   alle,
   er,
   foerst,
-  samlet,
-  samletTall,
   SLAG,
+  tallet,
   type Brev,
   type BrevFraBh,
   type BrevFraTe,
@@ -60,7 +59,7 @@ function sporetEtterTe(x: Spor, h: Handling | null): Spor {
   if (h === 'trekker') return TOMT_SPOR;
   if (h === 'godtar') return { ...x, godtatt: true, harGodtatt: true };
   if ('krever' in h) return { ...TOMT_SPOR, krav: h.krever };
-  return { ...x, krav: x.krav?.map((p) => medByttet(h.viserTil, p)) ?? null };
+  return { ...x, krav: x.krav?.map((p) => medByttet(h.bytter, p)) ?? null };
 }
 const sporetEtterBh = (x: Spor, svar: Svar | null): Spor =>
   svar ? { ...x, svar, godtatt: false } : x;
@@ -148,7 +147,7 @@ export const fulltSamsvar = (x: Spor): boolean =>
   !x.harGodtatt &&
   x.svar.length === x.krav.length &&
   x.svar.every(
-    (t, i) => t.hvis.length === 0 && !t.berOmTilbud && er(samlet(t.ellers), x.krav![i].oppgjoer)
+    (t, i) => t.hvis.length === 0 && !t.berOmTilbud && er(t.ellers, x.krav![i].oppgjoer)
   );
 
 export type Poster = { navn: number; oppgjoer: Oppgjoer }[];
@@ -156,7 +155,7 @@ export type Poster = { navn: number; oppgjoer: Oppgjoer }[];
 export const sammenfall = (x: Spor): Poster | null =>
   x.krav && x.svar && (x.godtatt || fulltSamsvar(x))
     ? x.krav.flatMap((p, i) =>
-        x.svar![i].berOmTilbud ? [] : [{ navn: p.navn, oppgjoer: samlet(foerst(x.svar![i])) }]
+        x.svar![i].berOmTilbud ? [] : [{ navn: p.navn, oppgjoer: foerst(x.svar![i]) }]
       )
     : null;
 
@@ -185,7 +184,7 @@ export function utfallet(s: Stillingen, begynt: boolean) {
     forholdetAvklart: klart,
     vederlaget,
     fristen,
-    summen: (vederlaget.avklart ?? []).reduce((n, p) => n + samletTall(p.oppgjoer), 0),
+    summen: (vederlaget.avklart ?? []).reduce((n, p) => n + tallet(p.oppgjoer), 0),
     forlengelsen: s.ordre?.fristen ?? [],
     avsluttet: avsluttet(s, begynt),
     stengt: stengt(s, begynt),

@@ -59,7 +59,7 @@ function tilBrev(d: Dokument, krav: Map<string, Krav>, svar: Map<string, Svar>):
   for (const k of d.krav)
     if (k.spor === 'forhold')
       te.forholdet = { paaberoper: { grunn: 'sviktEllerAnnet', dato: 0, varsler: [] } };
-    else te[slag[k.spor]] = { krever: [POST(k.id)], trekkerKravposter: [] };
+    else te[slag[k.spor]] = { krever: [POST(k.id)], trekkerKravposter: [], viserTil: [], selvVarsel: false };
   for (const u of d.utsagn) {
     if (u.art === 'trekk') {
       const k = krav.get(u.gjelder)!;
@@ -77,16 +77,16 @@ function tilBrev(d: Dokument, krav: Map<string, Krav>, svar: Map<string, Svar>):
     if (s.spor === 'forhold') bh.forholdet = forholdet(s);
     else bh[slag[s.spor]] = [svaret(s)];
   }
-  const tomt = { nr: 0, dato: 0, foerstGitt: [], forholdet: null, vederlaget: null, fristen: null };
+  const tomt = { nr: 0, dato: 0, datoer: [], forholdet: null, vederlaget: null, fristen: null };
   const varsler = d.utsagn
     .filter((u) => u.art === 'varsel')
     .map(() => ({ punkt: 'p33_4', gjelder: 0 }));
   return [
     ...(Object.keys(te).length || varsler.length
-      ? [{ ...tomt, fra: 'TE', varsler, begrunner: [], ...te } as unknown as Brev]
+      ? [{ ...tomt, fra: 'TE', varsler, svarerPaa: [], ...te } as unknown as Brev]
       : []),
     ...(Object.keys(bh).length
-      ? [{ ...tomt, fra: 'BH', omVarsler: [], spoer: null, ...bh } as unknown as Brev]
+      ? [{ ...tomt, fra: 'BH', omVarsler: [], spoer: false, ...bh } as unknown as Brev]
       : []),
   ];
 }

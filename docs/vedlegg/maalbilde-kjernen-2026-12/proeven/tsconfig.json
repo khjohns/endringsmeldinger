@@ -12,5 +12,5 @@
     "noUnusedLocals": true,
     "types": ["node"]
   },
-  "files": ["formatkontroll.ts", "umulig.ts", "senere.ts"]
+  "files": ["formatkontroll.ts", "umulig.ts", "senere.ts", "forloepene.ts", "mot-modellen.ts"]
 }

@@ -10,20 +10,21 @@ import {
   arven,
   INGEN_ARV,
   kanSendes,
+  kravetViserTil,
   nySak,
   opplysningene,
   ordrenKanGis,
   sakenEtter,
   sakenEtterOrdren,
   TOM_SAK,
-  varsleneVises,
   type Arv,
   type Sak,
+  type UtfyltBrev,
 } from './kansendes.ts';
-import type { Brev, Ordre } from './typer.ts';
+import type { Ordre, Slag } from './typer.ts';
 import { stengt, utfallet } from './utfall.ts';
 
-type Hendelse = { brev: Brev } | { dokument: Brev } | { ordre: Ordre };
+type Hendelse = { brev: UtfyltBrev } | { dokument: UtfyltBrev } | { ordre: Ordre };
 type Linje = {
   sett: string;
   nr: number;
@@ -32,7 +33,7 @@ type Linje = {
   arv?: Arv;
   hendelse: Hendelse;
   avvist: boolean;
-  utfall?: unknown;
+  utfall?: ReturnType<typeof utfallet> & { forespurt: unknown; kravetViserTil: Record<Slag, unknown[]> };
 };
 
 /** `null` når hendelsen avvises. Et dokument når aldri utfallet. */
@@ -52,19 +53,18 @@ const sortert = (x: unknown): unknown =>
         )
       : x;
 /** Rekkefølgen på det som følger med, betyr ikke noe. */
-const uordnet = (a: Arv) =>
-  tekst({
-    forespoersler: a.forespoersler,
-    spurtIDokument: a.spurtIDokument,
-    bygdPaa: [...new Set(a.bygdPaa.map(tekst))].sort(),
-    varsler: a.varsler.map(tekst).sort(),
-    brevene: a.brevene.map(tekst).sort(),
-    // Den nyeste datoen står først.
-    datoer: a.datoer,
-  });
+const uordnet = (a: Arv) => {
+  const sortertListe = (x: unknown[]) => x.map(tekst).sort();
+  // Den nyeste datoen for hvert dokument står først.
+  return tekst({ ...a, bygdPaa: [...new Set(sortertListe(a.bygdPaa))], brevene: sortertListe(a.brevene), datoer: a.datoer });
+};
 const tekst = (x: unknown) => JSON.stringify(sortert(x));
+/** Rekkefølgen på varslene kravet viser til, betyr heller ikke noe. */
+const ordnet = (u: NonNullable<Linje['utfall']>) => {
+  const { vederlaget, fristen } = u.kravetViserTil;
+  return tekst({ ...u, kravetViserTil: [vederlaget, fristen].map((x) => x.map(tekst).sort()) });
+};
 
-const treene = new Set(['en-post', 'to-poster', 'frister', 'krevd-foer', 'ny-sak', 'begge', 'tre-poster', 'justerte']);
 let feil = 0;
 for (const fil of process.argv.slice(2)) {
   const saker = new Map<string, Sak>();
@@ -93,11 +93,11 @@ for (const fil of process.argv.slice(2)) {
     const likt =
       l.avvist || !saken
         ? l.avvist === !saken
-        : tekst({
+        : ordnet({
             ...utfallet(saken.stillingen, saken.begynt),
             forespurt: opplysningene(saken),
-            varsleneVises: varsleneVises(saken),
-          }) === tekst(l.utfall);
+            kravetViserTil: kravetViserTil(saken),
+          }) === ordnet(l.utfall!);
     if (!likt && ulike++ < 3)
       console.log(
         'ULIK',
@@ -107,8 +107,8 @@ for (const fil of process.argv.slice(2)) {
         rad.slice(0, 1500)
       );
     if (saken) saker.set(`${l.sett}/${l.nr}`, saken);
-    // De korte forløpene er et tre. De andre er en rekke.
-    if (!treene.has(l.sett)) sist.set(l.sett, saken ?? foer);
+    // De korte forløpene er et tre. De andre er en rekke, der en ny sak følger den forrige.
+    sist.set(l.sett, saken ?? foer);
   }
   console.log(
     `${fil.split('/').at(-1)}: ${linjer} hendelser, ${avviste} avvist av modellen, ${nye} nye saker, ${ulike} ulike`
