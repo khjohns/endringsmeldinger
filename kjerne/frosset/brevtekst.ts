@@ -45,7 +45,6 @@ import { iSporet } from './byggeklosser.ts';
 import { type Fastholdelse, lagBlankett, type Partsforbehold } from './blankett.ts';
 import { iBrevetsRekkefoelge, svaretGjelder } from './brevtittel.ts';
 import {
-  erDato,
   erSvarPaaVarselet,
   erVarselet,
   Journalen,
@@ -77,7 +76,6 @@ import type {
   Hjemmel,
   Kravspor,
   Krav,
-  Part,
   Spor,
   Standpunkt,
   Svar,
@@ -102,8 +100,6 @@ export function lagBrevtekst(
   regler: Regelsett,
   utdypninger: Utdypninger = new Map()
 ): Avsnitt[] {
-  if (erRegistrert(nytt.opplysninger))
-    throw new KanIkkeUttrykkes('et registrert brev har ingen brevtekst (MM-U50)');
   const j = new Journalen(foer, nytt);
   const t: Tekst = {
     j,
@@ -176,7 +172,7 @@ function iBlankettform(t: Tekst, regler: Regelsett, utdypninger: Utdypninger): A
 
 /** Brevteksten i den ordinære formen, uten vedleggene: ett avsnitt for hvert element. */
 function ordinaertBrev(t: Tekst, utdypninger: Utdypninger): Avsnitt[] {
-  const { j, nytt } = t;
+  const { nytt } = t;
   if (nytt.krav.length || nytt.svar.length)
     throw new KanIkkeUttrykkes('et krav eller svar står bare i et brev i blankettform');
   const avsnittet = (gjelder: string, laast: string): Avsnitt => {
@@ -189,10 +185,7 @@ function ordinaertBrev(t: Tekst, utdypninger: Utdypninger): Avsnitt[] {
       throw new UtdypningUtenPunkt('Forbeholdet gjelder et element i brevet uten punkter.');
     return { gjelder, laast: medHardeMellomrom(laast), ...(utdypning ? { utdypning } : {}) };
   };
-  return [
-    ...nytt.utsagn.map((u) => avsnittet(u.id, utsagnstekst(u, t))),
-    ...nytt.opplysninger.map((o) => avsnittet(o.id, opplysningstekst(o, nytt.avsender, j))),
-  ];
+  return nytt.utsagn.map((u) => avsnittet(u.id, utsagnstekst(u, t)));
 }
 
 /** VS-U113: kravpostene svaret bare på varselet tar stilling til, med kravet varselet ble gitt i. */
@@ -228,7 +221,7 @@ const varseleneISvaret = (s: Svar, saken: Saken) => [
  * etter et krav med dager (VS-U19, VS-U96 punkt 34).
  */
 function innsigelseneIForesporselen(t: Tekst): Fastholdelse[] {
-  const { j, nytt, saken } = t;
+  const { j, nytt } = t;
   let preklusjonen: { gjelder: string; dokument: string; id: string } | null = null;
   // VS-U96 punkt 34: påberopelsen etter § 33.4 i svaret på varselet som står alene, med brevet den
   // først ble gjort gjeldende i (punkt 6).
@@ -236,7 +229,6 @@ function innsigelseneIForesporselen(t: Tekst): Fastholdelse[] {
   for (const d of j.dokumenter) {
     if (d.avsender !== nytt.avsender || d.id === nytt.id) continue;
     for (const svar of d.svar) {
-      if (saken.utenVirkning.includes(svar.id)) continue;
       for (const p of svar.standpunkter) {
         if (p.art !== 'rettidighet') continue;
         if (svar.spor === 'forhold' && p.hjemmel === '32.2')
@@ -316,27 +308,6 @@ function forbeholdetFor(s: Svar, j: Journalen): string {
     : ORD.forbeholdFor(svaretGjelder(s).del, undefined, undefined);
 }
 
-/** Varselet eller kravet en retting gjelder (U-3 i BF-50), uten brevet det står i. */
-function omtalenAvDetSomRettes(id: string, j: Journalen): string {
-  const e = j.element(id);
-  // VS-U96 punkt 27, VS-U105: beskrivelsen skiller varslene etter samme bestemmelse i samme brev.
-  if (e.art === 'utsagn' && e.utsagn.art === 'varsel')
-    return omtalenAvVarselet(e.utsagn.hjemmel, e.utsagn.arbeid);
-  if (e.art === 'krav') return brevtekstI(e.krav.spor).svaretGjelder(e.krav);
-  throw new KanIkkeUttrykkes(`${id} er ikke et varsel eller et krav`);
-}
-
-function omtalenAvVarselet(hjemmel: Varselhjemmel, arbeid?: string): string {
-  return ORD.omArbeidet(varseletISvaret(hjemmel), hjemmel, arbeid);
-}
-
-/** Hjemmelen for varselet en datoopplysning i et registrert brev gjelder (HF-U1). */
-function varselhjemmel(id: string, j: Journalen): Varselhjemmel {
-  const e = j.element(id);
-  if (e.art === 'utsagn' && e.utsagn.art === 'varsel') return e.utsagn.hjemmel;
-  throw new KanIkkeUttrykkes(`${id} er ikke et varsel`);
-}
-
 /** LV-U4 punkt 3 og 6–13, og VS-U15 og KA-U22 ordrett, og innlegget etter MM-U47 punkt 2. */
 function utsagnstekst(u: Utsagn, t: Tekst): string {
   const { j, saken, nytt, sak } = t;
@@ -395,39 +366,6 @@ function utsagnstekst(u: Utsagn, t: Tekst): string {
           : []),
       ].join(' ');
     }
-    case 'retting': {
-      // Punkt 8 i samlevedtaket for retting av sendt brev (MM-U59), U-3 og D-9 i BF-50: den nye
-      // datoen, varselet eller kravet med henvisningen, og datoen som var oppgitt da rettingen ble
-      // sendt, og datoen korrespondansen ble lagt til (MM-U50, LV-U92). Brevet sier ikke virkningen.
-      // Ordlyden er design.
-      const dokument = j.dokumentetTil(u.gjelder);
-      const omtale = omtalenAvDetSomRettes(u.gjelder, j);
-      const e = j.element(u.gjelder);
-      const paaberopelse = e.art === 'krav' && e.krav.spor === 'forhold';
-      const kort =
-        ORD.retting.kort[paaberopelse ? 'paaberopelse' : e.art === 'krav' ? 'krav' : 'varsel'];
-      const riktig = ORD.retting.riktig(kort, norskDato(u.dato));
-      const rettet = saken.rettetDato[u.gjelder];
-      if (rettet)
-        return ORD.retting.rettetFoer(
-          j.brevet(rettet.dokument),
-          omtale,
-          norskDato(rettet.dato),
-          riktig
-        );
-      const iDokumentet = j.dokumentMed(u.gjelder)!;
-      const sendt = registrertDato(iDokumentet);
-      if (sendt === null) throw new KanIkkeUttrykkes(`datoen for ${u.gjelder} kan ikke leses`);
-      if (j.erRegistrert(dokument))
-        return ORD.retting.lagtTil(
-          omtale,
-          norskDato(iDokumentet.registrert),
-          norskDato(sendt),
-          paaberopelse,
-          riktig
-        );
-      return ORD.retting.oppgitt(omtale, j.brevet(dokument), norskDato(sendt), riktig);
-    }
     case 'bestridelse_av_utsagn':
       throw new KanIkkeUttrykkes('bestridelsen står bare i brevet med påberopelsen (EO-U54)');
     case 'endringsordre':
@@ -444,31 +382,6 @@ function utsagnstekst(u: Utsagn, t: Tekst): string {
     case 'henvisning_til_svar':
       throw new KanIkkeUttrykkes(`${u.art} står bare i et brev i blankettform`);
   }
-}
-
-/** Det en opplysning sier, som en leddsetning: «brevet ble sendt 2. oktober 2026» (LV-U4 punkt 10). */
-function opplysningen(o: Opplysning, j: Journalen): string {
-  switch (o.hva) {
-    case 'sendt':
-    case 'mottatt':
-      return ORD.opplysning.sendtEllerMottatt(
-        o.gjelder ? varselhjemmel(o.gjelder, j) : undefined,
-        o.hva,
-        norskDato(o.dato)
-      );
-    case 'endringsordre':
-      return ORD.opplysning.endringsordre(
-        o.brev === o.dokument ? null : j.brevet(o.brev),
-        o.oppfylt
-      );
-  }
-}
-
-/** LV-U4 punkt 11. */
-function opplysningstekst(o: Opplysning, avsender: Part, j: Journalen): string {
-  if (erDato(o) || o.brev === o.dokument)
-    throw new KanIkkeUttrykkes(`opplysningen ${o.hva} i et brev fra appen har ingen brevtekst`);
-  return ORD.opplysning.opplyser(avsender, opplysningen(o, j));
 }
 
 // ---------- Brevhodet (LV-U23, LV-U27) ----------
@@ -601,7 +514,7 @@ export function lagViserTil(
         .sort((a, b) => rekkefoelgen.indexOf(a.id) - rekkefoelgen.indexOf(b.id))
         .flatMap((h) => typenAv(h, brev) ?? []);
       const omtale =
-        brev.merking !== null && !j.erRegistrert(brev.id)
+        brev.merking !== null
           ? ord.merketBrev(brev.merking, norskDato(brev.registrert))
           : omtalen(brev) === null
             ? ord.umerketBrev(brev.avsender, norskDato(brev.registrert))

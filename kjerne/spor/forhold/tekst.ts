@@ -146,8 +146,7 @@ function risikohenvisning(hoved: string | null, f: Forholdet | null): string | n
   return f.hjemmel === `33.1 ${bokstav}` ? felles : `punkt ${f.hjemmel}, jf. ${felles}`;
 }
 
-function beskrivelsenAvPaalegget(krav: Krav, j: Journalen): string | null {
-  if (j.erRegistrert(krav.dokument)) return null;
+function beskrivelsenAvPaalegget(krav: Krav, j: Journalen): string {
   const beskrivelse = j.utdypning(krav.id, krav.dokument, FORHOLDSPUNKTET);
   if (!beskrivelse?.trim())
     throw new BrevetAvvises(
@@ -481,7 +480,7 @@ const tidligereSvaret = (g: Svar, b: Blankettbygger): Setning[] =>
 
 /** Innsigelsen etter punkt 32.2 som sto da svaret `g` ble skrevet, med brevet den først sto i. */
 function innsigelsenFoerSvaret(g: Svar, b: Blankettbygger): Blankettledd | null {
-  const { j, saken } = b.t;
+  const { j } = b.t;
   const dokumentene = j.dokumenter;
   let kilden: string | null = null;
   let staar = false;
@@ -491,7 +490,7 @@ function innsigelsenFoerSvaret(g: Svar, b: Blankettbygger): Blankettledd | null 
   ))
     for (const s of d.svar) {
       const p = s.spor === 'forhold' && standpunktet(s, 'rettidighet');
-      if (!p || saken.utenVirkning.includes(s.id)) continue;
+      if (!p) continue;
       if (!p.iTide && !staar) kilden = p.id;
       staar = !p.iTide;
     }

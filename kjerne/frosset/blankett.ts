@@ -86,7 +86,7 @@ export function lagBlankett(
   blankettene: Blankettene
 ): Avsnitt[] | null {
   const { nytt } = t;
-  if (nytt.opplysninger.length || (nytt.svar.length && nytt.krav.length)) return null;
+  if (nytt.svar.length && nytt.krav.length) return null;
   const b = new Blankettbygger(t, regler, utdypninger);
   const deler = nytt.svar.length ? svarene(b, blankettene) : kravene(b, blankettene);
   if (!deler?.length) return null;

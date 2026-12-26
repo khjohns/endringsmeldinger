@@ -101,12 +101,14 @@ export const KORRESPONDANSETYPEN: Record<
 
 /**
  * Et tidligere brev slik et senere brev omtaler det (LV-U44, LV-U45, oppdragsgiver 04.11 i #1570):
- * med merkingen, eller med parten, typen og datoen for registrert korrespondanse.
+ * med merkingen, eller med parten, typen og datoen for et dokument.
  */
 export const OMTALEN = {
   medMerking: (merking: string, dato: string) => `brev ${merking} av ${dato}`,
-  registrert: (avsender: Part, type: Korrespondansetype, dato: string) =>
-    `${PARTENS[avsender]} ${KORRESPONDANSETYPEN[type].ubestemt} av ${dato}`,
+  registrert: (avsender: Part | null, type: Korrespondansetype, dato: string) =>
+    avsender === null
+      ? `${KORRESPONDANSETYPEN[type].bestemt} av ${dato}`
+      : `${PARTENS[avsender]} ${KORRESPONDANSETYPEN[type].ubestemt} av ${dato}`,
   /** GR-U34 punkt 6: dokumentet byggherren oppgir uten å ha lagt det til. */
   oppgitt: (type: Dokumenttype, dato: string) => `${PARTENS.BH} ${DOKUMENTTYPEN[type]} av ${dato}`,
 };
@@ -226,12 +228,6 @@ export const UTSAGNSTITTEL = {
   foresporselssvar: 'Svar på forespørselen om spesifisert krav',
 } as const;
 
-/** U-3 i BF-50: tittelen på brevet med rettingen av datoen for et varsel eller et krav. Ordlyden er design. */
-export const RETTINGSTITTEL = {
-  varsel: 'Sendedatoen for varselet',
-  krav: 'Sendedatoen for kravet',
-} as const;
-
 /** Navnene på varslene i vederlagskravskjemaet og på enkeltvarslene i tråden (BF-45 U-8, #2360). */
 export const VEDERLAGSVARSLENES_NAVN: Record<Vederlagsvarselhjemmel, string> = {
   '34.1.2': 'Varsel om vederlagsjustering',
@@ -332,36 +328,8 @@ export const BREVTEKSTENS_ORDLYD = {
     gjelder: (varselet: string, brevet: string) => `Opplysningen gjelder ${varselet} i ${brevet}.`,
     tidligere: (brevet: string, dato: string) => `I ${brevet} oppga totalentreprenøren ${dato}.`,
   },
-  /** Punkt 8 i MM-U59, U-3 og D-9 i BF-50. Ordlyden er design. */
-  retting: {
-    // Påberopelsen er ikke et krav (`docs/sprak.md`).
-    kort: { paaberopelse: 'Påberopelsen', krav: 'Kravet', varsel: 'Varselet' },
-    riktig: (kort: string, dato: string) => `Datoen er feil. ${kort} ble sendt ${dato}.`,
-    rettetFoer: (brevet: string, omtale: string, dato: string, riktig: string) =>
-      `I ${brevet} ble det oppgitt at ${omtale} ble sendt ${dato}. ${riktig}`,
-    lagtTil: (
-      omtale: string,
-      lagtTil: string,
-      sendt: string,
-      paaberopelse: boolean,
-      riktig: string
-    ) =>
-      `${stor(omtale)} ble lagt til i saken ${lagtTil} med ${sendt} som datoen ${paaberopelse ? 'den' : 'det'} ble sendt. ${riktig}`,
-    oppgitt: (omtale: string, brevet: string, sendt: string, riktig: string) =>
-      `Totalentreprenøren har oppgitt at ${omtale} i ${brevet} ble sendt ${sendt}. ${riktig}`,
-  },
   /** MM-U47 punkt 2 og LV-U53: henvisningen. */
   innlegg: (part: Part, brevet: string) => `${stor(PARTEN[part])} viser til ${brevet}:`,
-
-  /** Opplysningene (LV-U4 punkt 10 og 11). */
-  opplysning: {
-    sendtEllerMottatt: (varsel: string | undefined, hva: string, dato: string) =>
-      `${varsel ? `varselet etter NS 8407 punkt ${varsel} i brevet` : 'brevet'} ble ${hva} ${dato}`,
-    endringsordre: (brevet: string | null, oppfylt: boolean) =>
-      `${brevet ?? 'brevet'} ${oppfylt ? 'var' : 'ikke var'} en endringsordre etter NS 8407 punkt 31.3`,
-    opplyser: (part: Part, opplysningen: string) =>
-      `${stor(PARTEN[part])} opplyser at ${opplysningen}.`,
-  },
 };
 
 /**

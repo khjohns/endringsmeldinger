@@ -194,7 +194,6 @@ export class Blankettbygger {
     const { j, nytt } = this.t;
     const d = j.dokumentMed(dokument)!;
     const entydig =
-      !j.erRegistrert(dokument) &&
       d.brevnummer !== null &&
       j.dokumenter.filter((x) => x.id !== nytt.id && x.brevnummer === d.brevnummer).length === 1;
     const tekst = entydig ? ORD.brevet(d.brevnummer!, norskDato(d.registrert)) : j.brevet(dokument);

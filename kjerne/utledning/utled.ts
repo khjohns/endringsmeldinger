@@ -59,7 +59,7 @@ import {
   kontrollerTrekk,
   kontrollerVarslene,
 } from './kontroller.ts';
-import { dokumenteneI } from './dokumentene.ts';
+import { avvikIHenvisningene, dokumenteneI } from './dokumentene.ts';
 import { kanStride, strid } from './striden.ts';
 import type {
   Bakover,
@@ -158,7 +158,8 @@ export function ikkeForstaatt(
  * utledningen av utfallet (OV-U150 punkt 1).
  */
 export function utledKravOmEndringsordre(lest: Domenehendelse[], regler: Regelsett): Utledning {
-  const { dokumentene, samme, feil } = dokumenteneI(lest);
+  const { dokumentene, samme, feil: iDokumentene } = dokumenteneI(lest);
+  const feil = [...iDokumentene, ...avvikIHenvisningene(lest)];
   const { journal: brevene, ...u } = utledBrevene(lest.filter(endrerUtfallet), regler);
   const oversatt = new Map(brevene.map((h) => [h.id, h]));
   const felles = {
@@ -371,6 +372,7 @@ function utledSporene(
     besvart,
     stod,
     bakover,
+    (v) => registrertDato(dokumenter.get(v.dokument)!),
     ugyldig
   );
   kontrollerSvarkjedene(spor, (id) => falt.get(id)?.utsagn, ugyldig);
@@ -380,6 +382,7 @@ function utledSporene(
   kontrollerHenvisningeneTilSvar(
     henvisningerTilSvar,
     alleKrav,
+    dokumenter,
     spor.forhold.svar,
     bakover,
     ugyldig
@@ -438,7 +441,7 @@ function utledSporene(
     const kravene = spor.vederlag.krav.filter((k) => stod(s.id, k.id));
     const iKravpostene = krav
       ? varsleneForKravpostene(
-          { journal, spor: { ...spor, vederlag: { ...spor.vederlag, krav: kravene } } },
+          { spor: { ...spor, vederlag: { ...spor.vederlag, krav: kravene } } },
           krav
         )
       : [];

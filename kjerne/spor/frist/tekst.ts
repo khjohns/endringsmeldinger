@@ -7,13 +7,12 @@
 import {
   erSvarPaaVarselet,
   KanIkkeUttrykkes,
-  norskDato,
   tidligere,
   type Journalen,
   type Kravsporsbrevtekst,
   type Tema,
   utelates,
-  varseletFoer,
+  varseletErVedlagt,
   type StandpunktIArt,
 } from '../../frosset/brevdeler.ts';
 import {
@@ -259,26 +258,12 @@ const fristeneISammendraget = (
 function varselsdelen(k: Krav, b: Blankettbygger): Blankettdel[] {
   const foer = b.t.saken.varsletFoer['33.4'];
   if (foer === undefined) return [];
-  const { rettet, iOmtalen, vedlagt } = varseletFoer(foer, b.t);
   return [
     {
       gjelder: k.id,
       punkt: '33.4',
       overskrift: BLANKETT.varsel,
-      ruter: [
-        felt(
-          ledd(
-            ...BLANKETT.varslet(
-              b.brevetMed(foer),
-              iOmtalen && rettet ? b.brevet(rettet.dokument) : null,
-              vedlagt
-            ),
-            ...(rettet && !iOmtalen
-              ? BLANKETT.varseletRettet(b.brevet(rettet.dokument), norskDato(rettet.dato))
-              : [])
-          )
-        ),
-      ],
+      ruter: [felt(ledd(...BLANKETT.varslet(b.brevetMed(foer), varseletErVedlagt(foer, b.t))))],
     },
   ];
 }

@@ -1,6 +1,6 @@
 /**
  * Lesereglene som går på tvers av radene: kravkjedene, svarene, standpunktene, henvisningene,
- * trekkene, rettingene og varslene. Det som er sporets eget, slås opp gjennom `KONTROLLER`
+ * trekkene og varslene. Det som er sporets eget, slås opp gjennom `KONTROLLER`
  * (#1783). Bryter en rad dem, er saken ikke forstått (MM-U2).
  */
 
@@ -47,6 +47,9 @@ const REGELVERSJON_VS_U98 = 152;
 export const svarkjeden = (s: Pick<Svar, 'spor' | 'gjelder' | 'bareVarselet'>): string =>
   s.bareVarselet ? `bare_varselet ${s.spor}` : s.gjelder;
 
+/** Dagen brevet med varselet eller kravet ble sendt. */
+type Sendedagen = (v: Pick<Krav, 'id' | 'dokument'>) => string;
+
 /** Kontrollene i hvert spor. */
 const KONTROLLER: Record<Spor, Sporskontroller> = {
   forhold: KONTROLLER_I_FORHOLDET,
@@ -89,8 +92,7 @@ export function kontrollerSvarene(
   besvart: readonly ForesporselOgSvar[],
   bakover: Bakover,
   medBortfalt: Bakover,
-  paaberopelsenSto: Bakover,
-  sendt: GjaldtVedSvaret,
+  sendt: Sendedagen,
   ugyldig: Ugyldig
 ): void {
   for (const s of alleSvar.values()) {
@@ -107,8 +109,7 @@ export function kontrollerSvarene(
     if (
       erKravspor(s.spor) !== (s.paaberopelse !== null) ||
       (s.paaberopelse !== null &&
-        (alleKrav.get(s.paaberopelse)?.spor !== 'forhold' ||
-          !paaberopelsenSto(s.id, s.paaberopelse)))
+        (alleKrav.get(s.paaberopelse)?.spor !== 'forhold' || !bakover(s.id, s.paaberopelse)))
     )
       ugyldig(s.id, 'svaret viser ikke til en grunnlagsversjon før det');
     // MM-U43 punkt 8: sammenfallet er appens vurdering av samme brev og må stemme med standpunktene.
@@ -193,7 +194,7 @@ const varslingspliktenGjaldt = (s: Svar, p: Extract<Standpunkt, { art: 'rettidig
  * det viser til (VS-U146 punkt 9, #3524).
  */
 function viserPaaberopelsenTil(varsel: string, s: Svar, forhold: Sporutledning): boolean {
-  const krav = [...forhold.krav, ...forhold.kravUtenforRekken];
+  const { krav } = forhold;
   const brevet = krav.find((k) => k.id === varsel)?.dokument;
   const varsler = s.spor === 'forhold' ? krav.find((k) => k.id === s.gjelder)?.varsler : undefined;
   return !!varsler?.some((v) => v.id === varsel || v.henvisning.hendelse === brevet);
@@ -208,7 +209,7 @@ function kontrollerStandpunktet(
   besvart: readonly ForesporselOgSvar[],
   bakover: Bakover,
   medBortfalt: Bakover,
-  sendt: GjaldtVedSvaret,
+  sendt: Sendedagen,
   ugyldig: Ugyldig
 ): void {
   // HF-U1, VS-U4: spesifiseringen gjelder kravversjonen svaret gjelder.
@@ -217,10 +218,9 @@ function kontrollerStandpunktet(
   // VS-U95: begrunnelsen før svaret, og svaret på den første kravversjonen.
   if (
     p.art === 'ikke_svar' &&
-    (!besvart.some((f) => f.svar === p.gjelder && !f.medKrav && f.kravFoer === null) ||
+    (!besvart.some((f) => f.svar === p.gjelder && !f.medKrav) ||
       !bakover(s.id, p.gjelder) ||
-      [...spor.frist.krav, ...spor.frist.kravUtenforRekken].find((k) => k.id === s.gjelder)
-        ?.erstatter !== null)
+      spor.frist.krav.find((k) => k.id === s.gjelder)?.erstatter !== null)
   )
     ugyldig(
       s.id,
@@ -256,8 +256,7 @@ function kontrollerStandpunktet(
       p.hjemmel === '34.1.2' && varslingspliktenGjaldt(s, p)
         ? varsler.filter((v) => varslerOgsaaEtter3412(v.hjemmel))
         : [];
-    const dagen = (v: Pick<Krav, 'id' | 'dokument'>) => sendt(v, s);
-    const tidligste = varseletFoerSvaret([...varslene, ...andreVarsler], krav, foer, dagen);
+    const tidligste = varseletFoerSvaret([...varslene, ...andreVarsler], krav, foer, sendt);
     const eldreSvar = !ekstraVarselsvar && s.beslutningsgrunnlag.regelversjon < REGELVERSJON_VS_U98;
     const eget = varslene.find((v) => foer(v.id))?.id;
     const egetGjelder = (p.hjemmel !== '34.1.2' || eldreSvar) && p.gjelder === eget;
@@ -265,10 +264,10 @@ function kontrollerStandpunktet(
     const historisk =
       andreVarsler.length > 0 &&
       eldreSvar &&
-      p.gjelder === varseletFoerSvaret(varslene, krav, foer, dagen);
-    // Er det første varselet lagt til, gjelder svaret det (`varseletForForholdssvaret`, #3498).
+      p.gjelder === varseletFoerSvaret(varslene, krav, foer, sendt);
     const iPaaberopelsen =
-      krav.some((k) => k.id === tidligste && k.varsler) &&
+      krav?.id === tidligste &&
+      krav?.varsler !== undefined &&
       viserPaaberopelsenTil(p.gjelder, s, spor.forhold);
     if (p.gjelder !== tidligste && !egetGjelder && !historisk && !iPaaberopelsen)
       ugyldig(
@@ -339,9 +338,8 @@ export function kontrollerTrekk(
 }
 
 /**
- * Hvert utsagn som viser til et annet, viser bakover til noe det kan gjelde.
- * Et element uten virkning er bevart og vist (MM-U43 punkt 9), så et utsagn kan vise til det,
- * med samme krav til art og part.
+ * VS-U27, KA-U1: begrunnelsen etter § 33.6.2 annet ledd b viser til en forespørsel før den som ikke alt er
+ * besvart. Et innlegg kan også gjelde et dokument, og prøves av `avvikIHenvisningene`.
  */
 export function kontrollerHenvisningene(
   henvisninger: readonly Henvisning[],
@@ -351,29 +349,29 @@ export function kontrollerHenvisningene(
   ugyldig: Ugyldig
 ): void {
   for (const x of henvisninger) {
-    const maal = elementer[x.gjelder];
-    if (!maal || !bakover(x.id, x.gjelder) || !kanGjelde(x.art, maal))
+    if (x.art === 'innlegg') continue;
+    if (elementer[x.gjelder]?.art !== 'foresporsel' || !bakover(x.id, x.gjelder))
       ugyldig(x.id, `${x.art} viser ikke til noe den kan gjelde før den`);
-    // KA-U1: én begrunnelse per forespørsel, og ikke etter at et krav har svart.
-    else if (x.art === 'foresporselssvar' && !besvart.some((f) => f.svar === x.id))
+    // Én begrunnelse per forespørsel, og ikke etter at et krav har svart.
+    else if (!besvart.some((f) => f.svar === x.id))
       ugyldig(x.id, 'begrunnelsen svarer på en forespørsel som alt er besvart');
   }
 }
 
 /**
- * GR-U34 punkt 6–7: henvisningen gjelder påberopelsen svarene i brevet regnes mot, den var ikke
- * besvart før brevet, og dokumentet er korrespondanse fra byggherren lagt til før den.
+ * GR-U34 punkt 6–7: henvisningen gjelder påberopelsen svarene i brevet regnes mot, og den var ikke
+ * besvart før brevet. Dokumentet den viser til, prøves av `avvikIHenvisningene`.
  */
 export function kontrollerHenvisningeneTilSvar(
   tilSvar: readonly Utsagn<'henvisning_til_svar'>[],
   krav: ReadonlyMap<string, Krav>,
-  dokumenter: ReadonlyMap<string, Dokument>,
+  brevene: ReadonlyMap<string, Dokument>,
   forholdssvar: readonly Svar[],
   bakover: Bakover,
   ugyldig: Ugyldig
 ): void {
   for (const x of tilSvar) {
-    const brevet = [...dokumenter.values()].find((d) => d.utsagn.includes(x));
+    const brevet = [...brevene.values()].find((d) => d.utsagn.includes(x));
     if (
       krav.get(x.gjelder)?.spor !== 'forhold' ||
       !bakover(x.id, x.gjelder) ||
@@ -382,52 +380,6 @@ export function kontrollerHenvisningeneTilSvar(
       ugyldig(x.id, 'henvisningen viser ikke til påberopelsen svaret i brevet regnes mot');
     else if (forholdssvar.some((s) => s.gjelder === x.gjelder && bakover(x.id, s.id)))
       ugyldig(x.id, 'henvisningen står i et brev etter at påberopelsen er besvart');
-    else if ('korrespondanse' in x) {
-      const d = dokumenter.get(x.korrespondanse);
-      if (!d || !erRegistrert(d.opplysninger) || d.avsender !== 'BH' || !bakover(x.id, d.id))
-        ugyldig(x.id, 'henvisningen viser ikke til en korrespondanse fra byggherren før den');
-    }
-  }
-}
-
-/** Det utsagnet kan gjelde, etter arten. */
-function kanGjelde(art: Henvisning['art'], maal: Element) {
-  switch (art) {
-    case 'foresporselssvar':
-      // VS-U27: en forespørsel fra appen. Forespørselen er fra BH og svaret fra TE (format/leser.ts).
-      return maal.art === 'foresporsel';
-    case 'innlegg':
-      // MM-U47 punkt 2: et brev i saken.
-      return maal.art === 'dokument';
-  }
-}
-
-/**
- * Punkt 8 og 18 i samlevedtaket for retting av sendt brev (MM-U59): rettingen viser til et varsel
- * eller et krav TE har lagt til som korrespondanse før den (D-1 og D-2 i BF-50).
- */
-export function kontrollerRettingene(
-  rettinger: readonly Utsagn<'retting'>[],
-  elementer: Record<string, Element>,
-  dokumenter: ReadonlyMap<string, Dokument>,
-  bakover: Bakover,
-  ugyldig: Ugyldig
-): void {
-  for (const x of rettinger) {
-    const maal = elementer[x.gjelder];
-    const d = maal && dokumenter.get(maal.hendelse);
-    if (
-      !maal ||
-      !d ||
-      !bakover(x.id, x.gjelder) ||
-      (maal.art !== 'krav' && maal.art !== 'varsel') ||
-      maal.part !== 'TE' ||
-      !erRegistrert(d.opplysninger)
-    )
-      ugyldig(
-        x.id,
-        'rettingen viser ikke til et varsel eller et krav totalentreprenøren har lagt til før den'
-      );
   }
 }
 

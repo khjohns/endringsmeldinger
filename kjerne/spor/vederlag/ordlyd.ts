@@ -176,17 +176,6 @@ export const VEDERLAGET_I_BLANKETTEN = {
   ],
   varseletGjelder: (arbeid: string) => ` Varselet gjelder arbeidet «${arbeid}».`,
   vedlagt: ' Brevet er vedlagt.',
-  rettet: (brevet: Blankettledd, dato: string): Setning => [
-    ' Totalentreprenøren har i ',
-    brevet,
-    ` opplyst at varselet ble sendt ${dato}.`,
-  ],
-  /** MM-U50, LV-U92: datoen i omtalen av varselet er den rettede. */
-  datoenErRettet: (brevet: Blankettledd): Setning => [
-    ' Totalentreprenøren har opplyst datoen for varselet i ',
-    brevet,
-    '.',
-  ],
   /** Varselet alene i brevet (eksempel 8 A, BL-23). */
   utsagnet: (hjemmel: Exclude<Vederlagsvarselhjemmel, '34.1.2'>, arbeid: string | undefined) =>
     ({

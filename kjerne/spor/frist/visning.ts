@@ -22,7 +22,7 @@ import { erUbesvart } from './frysing.ts';
 
 export const VISNING_I_FRISTEN = {
   paaleggFrafalt: () => false,
-  // § 33.6.2: til forespørselen er besvart, eller kravet sendt før den er lagt til (OV-U109).
+  // § 33.6.2: til forespørselen er besvart.
   kravetErEtterspurt: (u) => slikDenVises(u).spor.frist.foresporsler.some(erUbesvart),
   // Oppdragsgiver 22.10 (#1126): bare før kravet, som er varselet når sporet ikke har noe.
   varseletikett: (u) =>
@@ -237,8 +237,8 @@ export function fristenIRapporten(
   u: Utledning,
   enigheter: readonly EnighetIRapporten[]
 ): FristenIRapporten {
-  const { krav: alle, kravUtenforRekken, gjeldendeKrav: krav } = slikDenVises(u).spor.frist;
-  const { sist } = fristeneISporet(alle, kravUtenforRekken);
+  const { krav: alle, gjeldendeKrav: krav } = slikDenVises(u).spor.frist;
+  const { sist } = fristeneISporet(alle, []);
   return {
     krav: krav && { frister: fristeneIKravet(krav) },
     svar: fristsvaretIRapporten(u, sist),

@@ -16,6 +16,7 @@ import type {
   Dokument,
   Domenehendelse,
   Krav,
+  LagtTil,
   Kravpost,
   Kravpostvarselet,
   Kravspor,
@@ -45,11 +46,6 @@ export interface Saken {
    * journalen. Den siste i feltet er den en ny versjon må gjengi (`DATOEN_KAN_IKKE_ENDRES`).
    */
   datoopplysninger: { felt: OppgittDato; dato: string; dokument: string }[];
-  /**
-   * Den siste rettingen før brevet av datoen for hvert varsel og krav TE har rettet, med brevet den
-   * står i (punkt 8 i samlevedtaket for retting av sendt brev, MM-U59, `datoenSomGjelder`).
-   */
-  rettetDato: Record<string, { dato: string; dokument: string }>;
   /** TEs siste opplysning om kunnskapsdatoen etter § 34.1.3 før brevet (VS-U85, `sisteKunnskapsdato`). */
   sisteKunnskapsdato: { dato: string; dokument: string } | null;
   subsidiaer: Record<Kravspor, Subsidiaergrunn[]>;
@@ -58,12 +54,12 @@ export interface Saken {
   kravpostvarsler: Record<string, Kravpostvarselet>;
   /**
    * VS-U113, BL-14: for hver kravpost i svaret på vederlaget, betegnelsen og det varselet for posten
-   * ble gitt i: kravversjonen selv, en tidligere versjon, et eldre krav eller et eget varsel
+   * ble gitt i: kravversjonen selv, en tidligere versjon, eller et eget varsel
    * (`varselForKravposteneISvaret`).
    */
   varseletISvaret: Record<string, { betegnelse: string; krav: string }>;
   /**
-   * Varselet etter § 33.4, § 34.1.2 og § 34.1.3 saken har før brevet, som et registrert varsel eller et
+   * Varselet etter § 33.4, § 34.1.2 og § 34.1.3 saken har før brevet, som et eget varsel eller et
    * tidligere krav (`varseletFoerBrevet` i utledningen). Uten det er kravet i brevet varselet.
    */
   varsletFoer: Partial<Record<'33.4' | '34.1.2' | '34.1.3', string>>;
@@ -76,8 +72,6 @@ export interface Saken {
   varselOgsaaEtter3412: string | undefined;
   /** Påberopelsen vederlagskravet bygger på: i brevet, ellers gjeldende versjon før det. */
   paaberopelse: Krav | null;
-  /** Elementene uten virkning (MM-U43 punkt 9): et svar blant dem gir ikke opp en innsigelse. */
-  utenVirkning: readonly string[];
   /**
    * Byggherrens innsigelser mot varslene i hvert spor som står før brevet (`innsigelseneISporene` i
    * utledningen, #2750). Skrivingen gir frysingen de samme.
@@ -121,59 +115,36 @@ export const klarOverUtgiftene = (dato: string): string =>
 /** Et beløp i brevet er uten merverdiavgift, og teksten sier det (LV-U4 punkt 2). */
 export const eksMva = (n: number) => medEksMva(kroner(n));
 
-/** En opplysning om når et brev eller et varsel ble sendt eller mottatt. */
-export const erDato = (o: Opplysning): o is Extract<Opplysning, { hva: 'sendt' | 'mottatt' }> =>
-  o.hva === 'sendt' || o.hva === 'mottatt';
-
 type Element =
   | { art: 'krav'; krav: Krav }
   | { art: 'svar'; svar: Svar }
   | { art: 'utsagn'; utsagn: Utsagn; dokument: string }
   | { art: 'standpunkt'; standpunkt: Standpunkt; svar: Svar }
-  | { art: 'opplysning'; opplysning: Opplysning }
   | { art: 'dokument'; dokument: Dokument };
 
 export { liste, opplistet, PARTEN, PARTENS, punktum, stor } from './ordlyd.ts';
 
 /**
  * Et tidligere brev med merkingen som er frosset på det, og datoen det ble sendt: «brev
- * K201-KOE-017-03 av 2. oktober 2026» (LV-U44, oppdragsgiver 04.11 i #1570). Registrert
- * korrespondanse har ingen frosset merking ennå (LV-U45) og omtales med parten, typen og
- * datoen: «totalentreprenørens e-post av 2. oktober 2026» (LV-U45). `null` for et brev uten
- * noen av dem. `rettetSendt` er den siste rettingen av datoen før brevet (MM-U50, LV-U92). Varden omtaler
- * brevet med den samme teksten uten den, og viser rettingene ved brevet (U-5 i BF-50).
+ * K201-KOE-017-03 av 2. oktober 2026» (LV-U44, oppdragsgiver 04.11 i #1570). `null` for et brev uten
+ * merking.
  */
-export function omtalen(d: Dokument, rettetSendt?: string): string | null {
-  const datoen = datoForDokumentet(d.opplysninger);
-  const registrert = datoen !== undefined;
-  // MM-U50, LV-U92.
-  const sendt = registrert ? (rettetSendt ?? datoen.dato) : d.registrert;
-  if (sendt === undefined) return null;
-  if (d.merking !== null) return OMTALEN.medMerking(d.merking, norskDato(sendt));
-  if (registrert && d.korrespondansetype !== null)
-    return OMTALEN.registrert(d.avsender, d.korrespondansetype, norskDato(sendt));
-  return null;
-}
+export const omtalen = (d: Pick<Dokument, 'merking' | 'registrert'>): string | null =>
+  d.merking === null ? null : OMTALEN.medMerking(d.merking, norskDato(d.registrert));
 
 /**
- * Datoen `omtalen` bruker for et dokument der datoen er rettet (MM-U50, LV-U92): den siste
- * rettingen, i rekkefølgen i `dokumenter`, når hvert varsel og krav i dokumentet er rettet til samme
- * dato. Rettingen gjelder ett element (MM-U59 punkt 8), så et dokument med elementer som har ulike
- * datoer, omtales med datoen det ble lagt til med.
+ * Et dokument med parten som har sagt det, typen og datoen: «totalentreprenørens e-post av 2. oktober
+ * 2026» (LV-U45). Har begge partene sagt noe i det, nevnes ingen av dem.
  */
-export function rettedeSendedatoer(dokumenter: readonly Dokument[]): Map<string, string> {
-  const siste = new Map<string, string>();
-  for (const d of dokumenter)
-    for (const u of d.utsagn) if (u.art === 'retting') siste.set(u.gjelder, u.dato);
-  const rettet = new Map<string, string>();
-  for (const d of dokumenter) {
-    const datoer = new Set(
-      [...d.krav.map((k) => k.id), ...d.utsagn.map((u) => u.id)].map((id) => siste.get(id))
-    );
-    const [dato] = datoer;
-    if (datoer.size === 1 && dato !== undefined) rettet.set(d.id, dato);
-  }
-  return rettet;
+export function omtalenAvDokumentet(
+  d: Pick<LagtTil, 'innhold' | 'korrespondansetype' | 'sendt'>
+): string {
+  const [avsender, ...andre] = new Set(d.innhold.map((p) => p.avsender));
+  return OMTALEN.registrert(
+    andre.length ? null : avsender,
+    d.korrespondansetype,
+    norskDato(d.sendt)
+  );
 }
 
 /** Oppslagene teksten trenger i journalen før brevet og i brevet selv. */
@@ -183,12 +154,13 @@ export class Journalen {
   /** Dokumentet hvert element står i. */
   private readonly iDokument = new Map<string, Dokument>();
   readonly dokumenter: Dokument[] = [];
-  /** Den siste rettingen før brevet av datoen hvert dokument ble sendt (MM-U50, LV-U92). */
-  private readonly rettetSendt: Map<string, string>;
+  private readonly lagtTil = new Map<string, LagtTil>();
 
   constructor(foer: Domenehendelse[], nytt: Dokument) {
-    for (const h of foer) if (h.art === 'dokument') this.legg(h.dokument, h.versjon);
-    this.rettetSendt = rettedeSendedatoer(this.dokumenter);
+    for (const h of foer) {
+      if (h.art === 'dokument') this.legg(h.dokument, h.versjon);
+      if (h.art === 'lagt_til') this.lagtTil.set(h.id, h.lagtTil);
+    }
     this.legg(nytt, 0);
   }
 
@@ -204,8 +176,6 @@ export class Journalen {
     }
     for (const utsagn of d.utsagn)
       this.elementer.set(utsagn.id, { art: 'utsagn', utsagn, dokument: d.id });
-    for (const opplysning of d.opplysninger)
-      this.elementer.set(opplysning.id, { art: 'opplysning', opplysning });
     for (const id of this.elementer.keys()) if (!this.iDokument.has(id)) this.iDokument.set(id, d);
   }
 
@@ -227,25 +197,18 @@ export class Journalen {
     return e;
   }
 
-  /** Den rettede datoen `brevet` omtaler dokumentet med, om noen (MM-U50, LV-U92). */
-  rettetSendtFor(dokument: string): string | undefined {
-    return this.rettetSendt.get(dokument);
-  }
-
-  /** Et tidligere brev slik `omtalen` gir det. Kaster når brevet ikke kan omtales. */
+  /** Et tidligere brev eller et dokument slik `omtalen` gir det. Kaster når det ikke kan omtales. */
   brevet(id: string): string {
+    const lagtTil = this.lagtTil.get(id);
+    if (lagtTil) return omtalenAvDokumentet(lagtTil);
     const b = this.brev.get(id);
     if (!b || b.versjon === 0) throw new KanIkkeUttrykkes(`${id} er ikke et tidligere brev`);
-    const omtale = omtalen(b.dokument, this.rettetSendt.get(id));
+    const omtale = omtalen(b.dokument);
     if (omtale === null)
       throw new KanIkkeUttrykkes(
         `${id} har ingen merking, fordi prosjektet hadde ingen kontraktsforkortelse da brevet ble skrevet`
       );
     return omtale;
-  }
-
-  erRegistrert(dokument: string): boolean {
-    return erRegistrert(this.brev.get(dokument)!.dokument.opplysninger);
   }
 
   /**
@@ -260,7 +223,7 @@ export class Journalen {
       .find((t) => t.noekkel === undefined || t.noekkel === noekkel)?.tekst;
   }
 
-  /** VS-U20, OV-U5: brevet varselet står i, som et registrert varsel eller det første fristkravet. */
+  /** VS-U20, OV-U5: brevet varselet står i, som et eget varsel eller det første fristkravet. */
   dokumentetTil(id: string): string {
     const e = this.element(id);
     if (e.art === 'utsagn') return e.dokument;
@@ -475,20 +438,9 @@ export class BrevetAvvises extends Error {
  */
 export class UtdypningUtenPunkt extends Error {}
 
-/**
- * Rettingen av datoen for det tidligere varselet (LV-U83, MM-U63), om omtalen av brevet har den
- * rettede datoen (LV-U92), så datoen bare står der, og om brevet ligger ved det nye (VS-U51).
- */
-export function varseletFoer(
-  varsel: string,
-  { j, saken, nytt }: Pick<Tekst, 'j' | 'saken' | 'nytt'>
-) {
+/** Brevet med det tidligere varselet ligger ved det nye brevet (VS-U51). */
+export function varseletErVedlagt(varsel: string, { j, nytt }: Pick<Tekst, 'j' | 'nytt'>): boolean {
   const vedlagte = new Set(nytt.dokumentasjon.map((v) => v.vedlegg_id));
-  const dokumentet = j.dokumentMed(varsel)?.dokumentasjon ?? [];
-  const rettet = saken.rettetDato[varsel];
-  return {
-    rettet,
-    iOmtalen: !!rettet && j.rettetSendtFor(j.dokumentetTil(varsel)) === rettet.dato,
-    vedlagt: dokumentet.length > 0 && dokumentet.every((v) => vedlagte.has(v.vedlegg_id)),
-  };
+  const filene = j.dokumentMed(varsel)?.dokumentasjon ?? [];
+  return filene.length > 0 && filene.every((v) => vedlagte.has(v.vedlegg_id));
 }

@@ -3,7 +3,7 @@
  * (OV-U150 punkt 2, OV-U17, OV-U18, OV-U130 til OV-U134). Utfallet leser dem ikke.
  */
 
-import type { Domenehendelse, Part } from '../typer.ts';
+import type { Domenehendelse, LagtTil, Part } from '../typer.ts';
 import type { DokumentISaken, SammeKorrespondanse, Utledning } from './typer.ts';
 
 /** Dokumentene som ikke er rettet, i journalens rekkefølge. */
@@ -13,8 +13,37 @@ export const gjeldendeDokumenter = ({
   dokumentene.filter((d) => d.rettetAv === null);
 
 /** Parten har sagt noe i dokumentet. */
-export const harSagtNoe = (d: Pick<DokumentISaken, 'innhold'>, part: Part): boolean =>
+export const harSagtNoe = (d: Pick<LagtTil, 'innhold'>, part: Part): boolean =>
   d.innhold.some((p) => p.avsender === part);
+
+/**
+ * Innleggene og henvisningene i brevene som kan gjelde et dokument, og ikke gjelder noe som finnes før
+ * dem: et innlegg gjelder et brev eller et dokument (MM-U47 punkt 2, OV-U150 punkt 6), og henvisningen
+ * til byggherrens svar gjelder et dokument byggherren har sagt noe i (GR-U34 punkt 6–7).
+ */
+export function avvikIHenvisningene(
+  journal: readonly Domenehendelse[]
+): Utledning['begrensninger'] {
+  const foer = new Map<string, LagtTil | null>();
+  const feil: Utledning['begrensninger'] = [];
+  for (const h of journal) {
+    if (h.art === 'lagt_til') foer.set(h.id, h.lagtTil);
+    if (h.art !== 'dokument') continue;
+    for (const x of h.dokument.utsagn) {
+      if (x.art === 'innlegg' && !foer.has(x.gjelder))
+        feil.push({ hendelse: h.id, grunn: 'innlegg viser ikke til noe den kan gjelde før den' });
+      if (x.art !== 'henvisning_til_svar' || !('korrespondanse' in x)) continue;
+      const dokumentet = foer.get(x.korrespondanse);
+      if (!dokumentet || !harSagtNoe(dokumentet, 'BH'))
+        feil.push({
+          hendelse: h.id,
+          grunn: 'henvisningen viser ikke til et dokument byggherren har sagt noe i, før den',
+        });
+    }
+    foer.set(h.id, null);
+  }
+  return feil;
+}
 
 const fellesAvsender = (a: DokumentISaken, b: DokumentISaken): boolean =>
   a.innhold.some((p) => harSagtNoe(b, p.avsender));

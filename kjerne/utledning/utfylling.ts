@@ -5,6 +5,7 @@
  */
 
 import { enighetsgrunnlag } from '../frosset/standpunkt.ts';
+import { sisteKunnskapsdato } from '../spor/vederlag/utledning.ts';
 import type { ForesporselOgSvar } from '../spor/frist/frysing.ts';
 import {
   erKravpostvarselhjemmel,

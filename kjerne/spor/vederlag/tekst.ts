@@ -24,13 +24,12 @@ import {
   KanIkkeUttrykkes,
   kravpostenI,
   kunnskapsdatoTekst,
-  norskDato,
   tidligere,
   gjelderAnnenKravpost,
   gjelderAnnetVarsel,
   utelates,
   varseletIEtAnnetBrev,
-  varseletFoer,
+  varseletErVedlagt,
   type Tema,
   type Kravsporsbrevtekst,
   type StandpunktIArt,
@@ -551,14 +550,13 @@ function kravetISammendraget(krav: Krav): Blankettledd[] {
 
 // ---------- Kravet og varslene i blanketten ----------
 
-/** Setningen om varselet gitt før kravet, med vedlegget og den rettede datoen (VS-U51, LV-U83). */
+/** Setningen om varselet gitt før kravet, med vedlegget (VS-U51). */
 function omVarseletFoer(
   hjemmel: Vederlagsvarselhjemmel,
   varsel: string,
   setningen: (brevet: Blankettledd, tillegget: readonly Setning[]) => Setning,
   b: Blankettbygger
 ): Setning {
-  const { rettet, iOmtalen, vedlagt } = varseletFoer(varsel, b.t);
   // VS-U96 punkt 27, VS-U105: beskrivelsen skiller varslene etter samme bestemmelse i samme brev.
   const element = b.t.j.element(varsel);
   // VS-U100: varselet etter § 34.1.2 gjelder hele kravet, også når det er gitt i et annet varsel.
@@ -568,14 +566,7 @@ function omVarseletFoer(
       : undefined;
   return setningen(b.brevetMed(varsel), [
     ...(arbeid === undefined ? [] : [[BLANKETT.varseletGjelder(arbeid)]]),
-    ...(vedlagt ? [[BLANKETT.vedlagt]] : []),
-    ...(rettet
-      ? [
-          iOmtalen
-            ? BLANKETT.datoenErRettet(b.brevet(rettet.dokument))
-            : BLANKETT.rettet(b.brevet(rettet.dokument), norskDato(rettet.dato)),
-        ]
-      : []),
+    ...(varseletErVedlagt(varsel, b.t) ? [[BLANKETT.vedlagt]] : []),
   ]);
 }
 
@@ -595,7 +586,7 @@ function varsleneIKravet(k: Krav, b: Blankettbygger): { punkt: string; tekst: Se
     // VS-U96 punkt 25, VS-U125: et varsel som ligger ved kravet, omtales også når det ikke er det
     // første etter bestemmelsen, eller bestemmelsen ikke gjelder (OV-U15).
     const eget = saken.registrerteVarsler[hjemmel];
-    const vedlagt = eget !== foer && eget && varseletFoer(eget, b.t).vedlagt ? eget : undefined;
+    const vedlagt = eget !== foer && eget && varseletErVedlagt(eget, b.t) ? eget : undefined;
     if (!gjelder[hjemmel] && !vedlagt) continue;
     const omtalen = (varsel: string) =>
       omVarseletFoer(hjemmel, varsel, (brevet, til) => BLANKETT.varslet(hjemmel, brevet, til), b);

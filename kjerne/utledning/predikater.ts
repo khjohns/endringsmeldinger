@@ -66,23 +66,9 @@ export function paaberopelseFor(
   return u.spor.forhold.gjeldendeKrav;
 }
 
-/**
- * VS-U146 punkt 20: totalentreprenøren har trukket påberopelsen eller godtatt avslaget på forholdet. Et
- * krav eller et varsel sendt en senere dag enn en aksept lagt til, holder saken åpen (OV-U144 punkt 4).
- */
+/** VS-U146 punkt 20: totalentreprenøren har trukket påberopelsen eller godtatt avslaget på forholdet. */
 export const avsluttetAvTe = (u: Utledning): boolean =>
-  paaberopelsenErTrukket(u) || (u.forholdAvvist && !KRAVSPOR.some((n) => harInnhold(u.spor[n])));
-
-/**
- * Svaret er registrert korrespondanse. Beslutningsgrunnlaget er da appens vurdering
- * etter reglene ved registreringen, ikke da brevet ble sendt (MM-U17, MM-U50).
- */
-export function vurdertVedRegistreringen(u: Utledning, svarId: string): boolean {
-  const dokument = u.svar[svarId].svar.dokument;
-  return erRegistrert(
-    u.opplysninger.filter((o) => o.opplysning.dokument === dokument).map((o) => o.opplysning)
-  );
-}
+  paaberopelsenErTrukket(u) || u.forholdAvvist;
 
 /** Sporet har et varsel løsningen kjenner (OV-U5), uavhengig av betegnelsen (MM-U30, MM-U37). */
 export const harVarsel = (u: Utledning, spor: Spor): boolean => varsleneI(u.spor[spor]).length > 0;

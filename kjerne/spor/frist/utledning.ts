@@ -57,7 +57,7 @@ export const KONTROLLER_I_FRISTEN = {
     for (const d of s.dokumenter) for (const k of d.krav) if (k.spor === 'frist') fristkrav.push(k);
     kontrollerForesporslene(s.foresporsler, fristkrav, s.henvisninger, bakover, ugyldig);
     kontrollerSvaretPaaForesporselen(
-      s.kravMedUten,
+      s.alleKrav,
       fristkrav,
       s.elementer,
       s.besvart,
@@ -91,10 +91,10 @@ function kontrollerForesporslene(
 /**
  * HF-U1, LV-U18 punkt 3: fristkravet viser til forespørselen etter § 33.6.2 det svarer på, og
  * et krav om dager mens forespørselen er ubesvart, er svaret og viser til den
- * (avgrensningen i #1567). Et krav lagt til med kravskjemaet svarer også (VS-U88 punkt 3).
+ * (avgrensningen i #1567).
  */
 function kontrollerSvaretPaaForesporselen(
-  kravMedUten: ReadonlyMap<string, Krav>,
+  alleKrav: ReadonlyMap<string, Krav>,
   fristkrav: readonly Krav[],
   elementer: Record<string, Element>,
   besvart: readonly ForesporselOgSvar[],
@@ -102,7 +102,7 @@ function kontrollerSvaretPaaForesporselen(
   stod: Bakover,
   ugyldig: Ugyldig
 ): void {
-  for (const k of kravMedUten.values()) {
+  for (const k of alleKrav.values()) {
     if (k.gjelder === undefined) continue;
     if (elementer[k.gjelder]?.art !== 'foresporsel' || !stod(k.id, k.gjelder))
       ugyldig(k.id, 'fristkravet viser ikke til en forespørsel etter punkt 33.6.2 før kravet');
@@ -112,13 +112,7 @@ function kontrollerSvaretPaaForesporselen(
   for (const k of fristkrav)
     if (
       k.gjelder === undefined &&
-      besvart.some(
-        (f) =>
-          stod(k.id, f.foresporsel) &&
-          (f.svar === null || !bakover(k.id, f.svar)) &&
-          // OV-U109: kravet sendt før forespørselen, og kravene etter det, svarer ikke på den.
-          (f.kravFoer === null || (f.kravFoer !== k.id && !bakover(k.id, f.kravFoer)))
-      )
+      besvart.some((f) => stod(k.id, f.foresporsel) && (f.svar === null || !bakover(k.id, f.svar)))
     )
       ugyldig(k.id, 'fristkravet viser ikke til forespørselen etter punkt 33.6.2 det svarer på');
 }
