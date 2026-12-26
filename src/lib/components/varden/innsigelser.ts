@@ -29,14 +29,13 @@ export interface Innsigelsesvisning extends TidligereInnsigelse {
   varselbrev: Brevref | null;
 }
 
-/** Innsigelsene i svarskjemaet, for et svar sendt `sendt` på kravet eller varselet `svaretGjelder`. */
+/** Innsigelsene i svarskjemaet, for et svar på kravet eller varselet `svaretGjelder`. */
 export const innsigelseneISkjemaet = (
   u: Utledning,
   spor: Spor,
-  sendt: string | null = null,
   svaretGjelder?: string
 ): Innsigelsesvisning[] =>
-  tidligereInnsigelser(u, spor, sendt, svaretGjelder).map((x) => ({
+  tidligereInnsigelser(u, spor, svaretGjelder).map((x) => ({
     ...x,
     brev: brevet(u, x.dokument)!,
     mot: x.motBrevet ? brevet(u, x.motBrevet) : null,
@@ -54,17 +53,14 @@ export const innsigelseneVed = <T extends TidligereInnsigelse>(
   );
 
 /** Svaret gjentar innsigelsen som står, uten at byggherren velger noe (VS-U96 punkt 9 og 34). */
-export const gjentarInnsigelsen = (
-  innsigelsene: readonly TidligereInnsigelse[],
-  lagtTil: boolean
-): boolean => !lagtTil && innsigelsenSomHindrer(innsigelsene)?.utfall === 'staar';
+export const gjentarInnsigelsen = (innsigelsene: readonly TidligereInnsigelse[]): boolean =>
+  innsigelsenSomHindrer(innsigelsene)?.utfall === 'staar';
 
 /** Standpunktet til varselet: det byggherren har valgt, og ellers innsigelsen svaret gjentar. */
 export const medInnsigelsen = (
   valgt: boolean | null,
-  innsigelsene: readonly TidligereInnsigelse[],
-  lagtTil: boolean
-): boolean | null => valgt ?? (gjentarInnsigelsen(innsigelsene, lagtTil) ? false : null);
+  innsigelsene: readonly TidligereInnsigelse[]
+): boolean | null => valgt ?? (gjentarInnsigelsen(innsigelsene) ? false : null);
 
 /** Innsigelsen «i tide» gir opp (VS-U137 punkt 12). */
 export function innsigelsenSomGisOpp<T extends TidligereInnsigelse>(
@@ -93,11 +89,10 @@ export function oppgivelsen(
 export function varselsvalget(
   innsigelsene: readonly Innsigelsesvisning[],
   hjemmel: Innsigelseshjemmel,
-  valgt: boolean | null,
-  lagtTil: boolean
+  valgt: boolean | null
 ): { innsigelsene: Innsigelsesvisning[]; iTide: boolean | null; oppgivelse: string | null } {
   const ved = innsigelseneVed(innsigelsene, hjemmel);
-  const iTide = medInnsigelsen(valgt, ved, lagtTil);
+  const iTide = medInnsigelsen(valgt, ved);
   const x = innsigelsenSomGisOpp(iTide, ved);
   return { innsigelsene: ved, iTide, oppgivelse: x && oppgivelsestekst(hjemmel, x.brev, true) };
 }

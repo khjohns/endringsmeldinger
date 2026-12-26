@@ -87,7 +87,7 @@
         (v): Oppfoering => ({
           noekkel: v.noekkel,
           naar: v.naar,
-          merke: v.gitt === 'lagt_til' ? 'registrert' : 'sendt',
+          merke: v.gitt === 'dokument' ? 'registrert' : 'sendt',
           hva: VARSLENE.navn(v.hjemmel),
           tillegg: v.arbeid ? [v.arbeid] : [],
           kilde: VARSLENE.gittI(v.hjemmel, v.gitt),

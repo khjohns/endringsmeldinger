@@ -37,9 +37,6 @@
     smal = false,
     uleste,
     onles,
-    datoene,
-    rettbare = [],
-    onrett,
     onspor,
     handlingerVed = [],
     handling,
@@ -127,16 +124,12 @@
     {vedleggslevering}
     deler={brevtraaden(u)}
     fulgtOpp={oppfoelgingene(u, alle)}
-    dokumentasjon={u.ikkeVurderteBrev}
     {forslag}
     {nederst}
     {vist}
     {smal}
     {uleste}
     {onles}
-    {datoene}
-    {rettbare}
-    {onrett}
     {handlingerVed}
     {handling}
     {brevet}
