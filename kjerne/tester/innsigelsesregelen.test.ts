@@ -767,7 +767,7 @@ describe('fasiten alene, til kjernen kjenner grunnen (#3413) og flere særskilte
       {
         art: 'svar',
         dag: '2026-10-13',
-        lagtTil: false,
+
         brev: 'brev 2',
         krav: 'krav 1',
         uttalelser: [{ hjemmel: '34.1.3', varsel: 'V1', gjelder: 'produktivitet', iTide: false }],
@@ -775,8 +775,6 @@ describe('fasiten alene, til kjernen kjenner grunnen (#3413) og flere særskilte
       krav('krav 2', '2026-10-14', 'en annen post', varsel),
     ];
     const rad: Innsigelse = { hjemmel: '34.1.3', gjelder: varsel, brev: 'brev 2' };
-    expect(innsigelseneEtterVedtakene(hendelser, null)).toEqual(
-      ventet ? [{ ...rad, ...ventet }] : []
-    );
+    expect(innsigelseneEtterVedtakene(hendelser)).toEqual(ventet ? [{ ...rad, ...ventet }] : []);
   });
 });
