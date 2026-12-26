@@ -224,6 +224,14 @@ describe('brevet hos de andre på byggherrens side (GFK-U48)', () => {
     }
   );
 
+  it('er saken endret, sier siden at brevet må tas tilbake, ikke at det ikke er noe å gjøre (GFK-U7)', async () => {
+    api.hentPakken.mockResolvedValue(hosOla({ saken_er_endret: true }));
+    vis();
+    await overskrift('Brevet kan ikke sendes slik det er');
+    expect(screen.getByText(/^Ta brevet tilbake, se over endringen/)).toBeInTheDocument();
+    expect(screen.queryByText(/Du trenger ikke gjøre noe/)).toBeNull();
+  });
+
   it('kan lese de andre brevene i saken, og teksten sier ikke at leseren skal godkjenne', async () => {
     api.hentPakken.mockResolvedValue(hosOla());
     vis(medVederlag);
@@ -258,6 +266,36 @@ describe('fullmakten er endret siden brevet ble lagt fram (U-27, GFK-U43)', () =
     expect(screen.getByRole('checkbox', { name: /3\s000\skr/ })).not.toBeChecked();
   });
 
+  it.each([
+    ['returen er avbrutt', /^Returner til/, 'Avbryt'],
+    ['et annet brev er lest', 'Påberopelsen i brev 1', 'Tilbake til brevet til godkjenning'],
+  ])('når %s, går fokus til den nye fullmakten, som står først', async (_, bort, tilbake) => {
+    api.hentPakken.mockResolvedValue(pakken({ verdi: verdi(3000), beloep_lagt_fram: 0 }));
+    vis(medVederlag);
+    const fullmakten = () => screen.getByRole('heading', { name: /^Du må ha fullmakt til/ });
+    await waitFor(fullmakten);
+    await fireEvent.click(knapp(bort));
+    await fireEvent.click(knapp(tilbake));
+    await waitFor(() => expect(fullmakten()).toHaveFocus());
+  });
+
+  it('er fullmakten tilbake på den som ble avvist, står ikke merket fra avvisningen', async () => {
+    api.hentPakken.mockResolvedValue(pakken({ verdi: verdi(3000), beloep_lagt_fram: 3000 }));
+    vis();
+    api.godkjennBrevet.mockRejectedValueOnce(avvist(409, 'FULLMAKTEN_ER_ENDRET'));
+    await overskrift('Brev til godkjenning');
+    api.hentPakken.mockResolvedValue(pakken({ verdi: verdi(6000), beloep_lagt_fram: 3000 }));
+    await godkjennMedBekreftelse();
+    await screen.findByText(/^Før 3\s000\skr$/);
+    await screen.findByRole('button', { name: GODKJENN });
+    api.godkjennBrevet.mockRejectedValueOnce(avvist(409, 'ANNEN_BREVTEKST'));
+    api.hentPakken.mockResolvedValue(pakken({ verdi: verdi(3000), beloep_lagt_fram: 3000 }));
+    await godkjennMedBekreftelse();
+    await screen.findByRole('checkbox', { name: /3\s000\skr/ });
+    expect(screen.queryByText('Endret')).toBeNull();
+    expect(screen.queryByText(/mens du leste/)).toBeNull();
+  });
+
   it('var fullmakten ubegrenset, står det som den gamle', async () => {
     api.hentPakken.mockResolvedValue(pakken({ verdi: verdi(3000), beloep_lagt_fram: null }));
     vis();
@@ -270,6 +308,7 @@ describe('fullmakten er endret siden brevet ble lagt fram (U-27, GFK-U43)', () =
     );
     vis();
     await overskrift(/^Godkjenneren må ha fullmakt til\s*Endret/);
+    expect(screen.getByText('Brevet venter på godkjenning fra Ola Berg.')).toBeInTheDocument();
     expect(screen.getByText(ENDRET)).toBeInTheDocument();
   });
 
@@ -346,6 +385,7 @@ describe('når brevet ikke kan godkjennes (U-17)', () => {
     [
       'tatt tilbake',
       pakken({
+        venter_paa_deg: false,
         handling: {
           handling: 'trukket',
           av: 'Kari Lund',
@@ -364,6 +404,7 @@ describe('når brevet ikke kan godkjennes (U-17)', () => {
     await overskrift(tittel);
     expect(screen.queryByRole('button', { name: GODKJENN })).toBeNull();
     expect(screen.getByRole('link', { name: 'Åpne saken' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Tilbake til saken' })).toBeNull();
   });
 
   it('i en inaktiv kontrakt sier siden at brevet ikke kan godkjennes (DL-U17 punkt 10)', async () => {
@@ -407,6 +448,9 @@ it('feiler lesingen etter at fullmakten er endret, står ikke den gamle bekrefte
   api.godkjennBrevet.mockRejectedValue(avvist(409, 'FULLMAKTEN_ER_ENDRET'));
   vis();
   await overskrift('Brev til godkjenning');
+  api.hentPakken.mockResolvedValue(
+    pakken({ verdi: { beloep: null, lag: 'prinsipalt', frister: [], deler: [] } })
+  );
   api.hentPakken.mockRejectedValueOnce(new ApiError(0, NETTFEIL));
   await godkjennMedBekreftelse();
   await fireEvent.click(await screen.findByRole('button', { name: 'Prøv igjen' }));

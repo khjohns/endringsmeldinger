@@ -60,7 +60,7 @@
     return (erUtkast ? T.erUtkast : T.erTattTilbake)(navn);
   });
   const { beloep } = $derived(pakke.verdi);
-  const foer = $derived(venter ? endretFra(pakke) : null);
+  const foer = $derived(uendret && kontraktAktiv ? endretFra(pakke) : null);
   const linjer = $derived.by((): string[] => {
     if (!h)
       return [

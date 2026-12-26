@@ -110,7 +110,7 @@
   const saksbehandler = $derived(godkjenning?.saksbehandler ?? '');
   const u = $derived(kjernesak.utledning);
   /** En annen enn godkjenneren leser brevet. Serveren avviser at hen godkjenner eller returnerer. */
-  const leser = $derived(!!godkjenning && !godkjenning.venter_paa_deg);
+  const leser = $derived(!!godkjenning && !godkjenning.handling && !godkjenning.venter_paa_deg);
   const kanVises = $derived(
     !!godkjenning &&
       !godkjenning.handling &&
@@ -145,8 +145,14 @@
         )
       : null
   );
+  /** Fullmakten godkjenneren bekreftet, når godkjenningen ble avvist og brevet krever en annen nå. */
+  const avvistMed = $derived(
+    foer && fullmakten && foer !== fullmaktsord(fullmakten.fullmakt) ? foer : null
+  );
   /** Fullmakten før endringen. Den godkjenneren bekreftet, går foran den fra da brevet ble lagt fram. */
-  const endret = $derived(foer ?? (godkjenning ? endretFra(godkjenning) : null));
+  const endret = $derived(avvistMed ?? (godkjenning ? endretFra(godkjenning) : null));
+  /** ID-en til overskriften i den første delen av panelet. */
+  const foersteOverskrift = $derived(`${uid}-${endret ? 'fullmakt' : 'om'}`);
   /** Det første standpunktet i brevet, med brevets egne ord. */
   const standpunktet = $derived(
     harTekst(brevet)
@@ -299,14 +305,14 @@
   async function avbrytReturen() {
     returnerer = false;
     grunn = null;
-    await fokuser(() => document.getElementById(`${uid}-om`));
+    await fokuser(() => document.getElementById(foersteOverskrift));
   }
 
   async function vis(hva: typeof her) {
     her = hva;
     await fokuser(() =>
       hva === 'brevet'
-        ? (document.getElementById(`${uid}-om`) ??
+        ? (document.getElementById(foersteOverskrift) ??
           document.querySelector<HTMLElement>(`#${CSS.escape(uid)}-panel h2`))
         : document.getElementById(`${uid}-ikke-dette`)
     );
@@ -344,7 +350,10 @@
     if (godkjenning.saken_er_endret || feilkoden(stanset) === 'BREVET_ER_ENDRET')
       return {
         tittel: T.endretSak,
-        tekst: [T.endretSakGrunn(saksbehandler), T.endretSakMaa(saksbehandler)],
+        tekst: [
+          T.endretSakGrunn(saksbehandler),
+          leser ? T.taTilbakeOgSeOver : T.endretSakMaa(saksbehandler),
+        ],
         saken: true,
       };
     if (stanset)
@@ -406,10 +415,14 @@
   </section>
 {/snippet}
 
+{#snippet venterPaa()}
+  {#if leser && godkjenning}<p class="venter">{T.venterPaa(godkjenning.godkjenner)}</p>{/if}
+{/snippet}
+
 {#snippet omBrevet()}
   {#if godkjenning && valget}
     <h2 id={`${uid}-om`} tabindex="-1">{T.omBrevet}</h2>
-    {#if leser}<p>{T.venterPaa(godkjenning.godkjenner)}</p>{/if}
+    {#if !endret}{@render venterPaa()}{/if}
     {#if standpunktet}<p>{standpunktet}</p>{/if}
     <dl>
       <dt>{T.lagtFramAv}</dt>
@@ -432,9 +445,10 @@
       id={`${uid}-fullmakt`}
       visning={fullmakten}
       foer={endret}
-      avvist={!!foer}
+      avvist={!!avvistMed}
       bind:overskrift={fullmaktsdelen}
     />
+    {#if endret}{@render venterPaa()}{/if}
     {#if !leser}
       <p class="uten">
         <Knapp variant="lenke" kompakt onclick={() => aapneReturen(true)}
@@ -594,7 +608,7 @@
           </div>
         {:else}
           {#if !returnerer}
-            <section class="panel om" aria-labelledby={endret ? `${uid}-fullmakt` : `${uid}-om`}>
+            <section class="panel om" aria-labelledby={foersteOverskrift}>
               {#if endret}{@render omFullmakten()}{:else}{@render omBrevet()}{/if}
             </section>
           {/if}
@@ -866,6 +880,9 @@
   .kommentar {
     white-space: pre-line;
     overflow-wrap: anywhere;
+  }
+  .venter {
+    margin-block: var(--spacing-2);
   }
   .uten {
     margin-top: var(--spacing-3);

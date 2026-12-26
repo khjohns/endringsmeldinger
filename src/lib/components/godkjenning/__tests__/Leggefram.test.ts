@@ -487,6 +487,16 @@ describe('kortet på saken', () => {
     }
   );
 
+  it('i en inaktiv kontrakt ber ikke kortet godkjenneren om å bekrefte en endret fullmakt (DL-U17 punkt 10)', async () => {
+    const { demosak, kjernesak, unmount } = await lagtFram();
+    pakker[0] = { ...pakker[0]!, beloep_lagt_fram: 3000, venter_paa_deg: true };
+    unmount();
+    vi.spyOn(kjernesak, 'kontraktAktiv', 'get').mockReturnValue(false);
+    await vis({ demosak, kjernesak });
+    await overskrift(/er til godkjenning hos deg/);
+    expect(screen.queryByText(/må bekrefte/)).toBeNull();
+  });
+
   it('godkjenneren har veien tilbake til brevet (U-10)', async () => {
     const vist = await lagtFram();
     pakker[0] = { ...pakker[0]!, venter_paa_deg: true, kan_trekkes: false };
