@@ -11,6 +11,8 @@
  */
 
 import {
+  IKKE_I_SAKEN,
+  LAGT_TIL,
   BESLUTNINGSGRUNNLAG,
   BREVHODE,
   BREVTEKST,
@@ -24,7 +26,6 @@ import {
   RAMMETEKST,
   BLANKETTRAMME,
   KRAV,
-  OPPLYSNING,
   SAK_OPPRETTET,
   HENVISNING_FRA_SAK,
   STANDPUNKT,
@@ -62,7 +63,7 @@ import {
   type Skjema,
   type Svarlesing,
 } from './skjema.ts';
-import { erKravspor } from '../typer.ts';
+import { type Dokumentpunkt, type LagtTil, erKravspor } from '../typer.ts';
 import type {
   Avsnitt,
   Beslutningsgrunnlag,
@@ -76,7 +77,6 @@ import type {
   Journalrad,
   Krav,
   Utsagn,
-  Opplysning,
   Part,
   Relasjonsart,
   Sakstype,
@@ -92,16 +92,8 @@ import type {
   Virkning,
   Korrespondansetype,
   Sendemaate,
-  IkkeFyltUt,
   Tittelopplysninger,
 } from '../typer.ts';
-
-/**
- * Dokumentet er registrert korrespondanse: det er sendt eller mottatt utenfor appen
- * (4.1). En opplysning som gjelder et varsel i dokumentet, teller ikke (HF-U1).
- */
-export const erRegistrert = (opplysninger: readonly Opplysning[]): boolean =>
-  datoForDokumentet(opplysninger) !== undefined;
 
 const OSLO = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Europe/Oslo',
@@ -143,76 +135,9 @@ export function registrertDato(d: Pick<Dokument, 'registrert'>): string {
   return dag;
 }
 
-/**
- * Datoopplysningen om et varsel: den som `gjelder` varselet, ellers den om
- * dokumentet varselet står i, når det er registrert for seg (HF-U1, MM-U1).
- */
-export function datoFor(
-  varsel: { id: string; dokument: string },
-  hva: 'sendt' | 'mottatt',
-  opplysninger: Opplysning[]
-): Extract<Opplysning, { hva: 'sendt' | 'mottatt' }> | undefined {
-  const dato = opplysninger.filter(
-    (o): o is Extract<Opplysning, { hva: 'sendt' | 'mottatt' }> =>
-      o.hva === hva && o.dokument === varsel.dokument
-  );
-  return dato.find((o) => o.gjelder === varsel.id) ?? datoForDokumentet(dato, hva);
-}
-
-/**
- * Datoen parten oppga at dokumentet ble sendt eller mottatt, for dokumentet som helhet og ikke
- * for ett element i det (HF-U1, OV-U85). Opplysningene er dokumentets egne. Uten `hva` den
- * første av dem, sendt eller mottatt.
- */
-export function datoForDokumentet(
-  opplysninger: readonly Opplysning[],
-  hva?: 'sendt' | 'mottatt'
-): Extract<Opplysning, { hva: 'sendt' | 'mottatt' }> | undefined {
-  return opplysninger.find(
-    (o): o is Extract<Opplysning, { hva: 'sendt' | 'mottatt' }> =>
-      (o.hva === 'sendt' || o.hva === 'mottatt') &&
-      (hva === undefined || o.hva === hva) &&
-      o.gjelder === undefined
-  );
-}
-
-/**
- * OV-U98: dagen avsenderen oppgir at elementet i dokumentet ble sendt, for elementet eller for
- * dokumentet som helhet. `undefined` når ingen dag er oppgitt, og `null` når den ikke kan leses.
- */
-export function oppgittDagSendt(
-  element: { id: string; dokument: string },
-  opplysninger: Opplysning[]
-): string | null | undefined {
-  const sendt = datoFor(element, 'sendt', opplysninger);
-  return sendt && kalenderdag(sendt.dato);
-}
-
-/**
- * OV-U98: dagen elementet i dokumentet `d` ble sendt: dagen avsenderen oppgir
- * (`oppgittDagSendt`), ellers dagen dokumentet ble registrert. `null` når den oppgitte datoen
- * ikke kan leses.
- */
-export function dagenSendt(
-  element: { id: string; dokument: string },
-  d: Pick<Dokument, 'opplysninger' | 'registrert'>
-): string | null {
-  const oppgitt = oppgittDagSendt(element, d.opplysninger);
-  return oppgitt === undefined ? registrertDato(d) : oppgitt;
-}
-
-/**
- * OV-U98: dagen `a` er før dagen `b`. Datoene er kalenderdager, og et brev fra løsningen har
- * dagen det ble registrert, så samme dag er ikke før. En dag som ikke kan leses, er ikke før.
- * `samme` kalles når de er samme dag, så stedet som sammenlikner, melder det (OV-U104, #2050).
- */
-export function foerDagen(a: string | null, b: string | null, samme?: () => void): boolean {
-  if (a !== null && a === b) samme?.();
-  return a !== null && b !== null && a < b;
-}
-
-/** En opplysning om brevet som helhet: § 31.3 (MM-U12, MM-U50). */
-export const omBrevet = (hva: string): hva is 'endringsordre' => hva === 'endringsordre';
+/** Dagen `a` er før dagen `b`. En dag som ikke kan leses, er ikke før. */
+export const foerDagen = (a: string | null, b: string | null): boolean =>
+  a !== null && b !== null && a < b;
 
 type Data = Record<string, unknown>;
 
@@ -477,7 +402,6 @@ const PART_FOR_UTSAGN: Record<Utsagnsart, Part | null> = {
   foresporselssvar: 'TE',
   korrigering: 'TE',
   kunnskapsdato: 'TE',
-  retting: 'TE',
   // MM-U47 punkt 1, MM-U56: begge parter sender innlegg.
   innlegg: null,
   henvisning_til_svar: 'BH',
@@ -573,7 +497,6 @@ type Dokumentdata = {
   krav?: unknown[];
   svar?: unknown[];
   utsagn?: unknown[];
-  opplysninger?: Data[];
   dokumentasjon?: Vedlegg[];
   brevtekst?: Avsnitt[];
   brevtittel?: string;
@@ -585,27 +508,15 @@ type Dokumentdata = {
   brevnummer?: number;
   merking?: string;
   deres_ref?: string[];
-  korrespondansetype?: Korrespondansetype;
-  sendemaate?: Sendemaate;
-  beskrivelse?: string;
-  spor?: Spor[];
-  retter?: string;
-  ikke_i_saken?: true;
-  samme_korrespondanse?: string;
-  avsender?: Part;
-  ikke_fylt_ut?: IkkeFyltUt;
 };
 
 function lesDokument(h: Journalrad): Dokument {
   kontroller(h.data, DOKUMENT, '$');
   const data = h.data as Dokumentdata;
   kontrollerTittelopplysningene(h, data);
-  if (data.ikke_i_saken) return ikkeISaken(h, data);
-  kontrollerInnholdet(h, data);
+  kontrollerInnholdet(data);
   const dokument = lesInnholdet(h, data);
   kontrollerUtsagnene(dokument);
-  kontrollerRegistreringen(h, data, dokument);
-  kontrollerDatoeneForVarslene(dokument);
   kontrollerBrevfeltene(h, data, dokument);
   if (data.brevtekst) kontrollerBrevteksten(h, data.brevtekst, dokument);
   return dokument;
@@ -620,25 +531,9 @@ function kontrollerTittelopplysningene(h: Journalrad, data: Dokumentdata): void 
   }
 }
 
-function kontrollerInnholdet(h: Journalrad, data: Dokumentdata): void {
-  // OV-U13: opplysningen om § 31.3 gis bare i brevet selv, som hører til registrert
-  // korrespondanse med et svar på forholdet. Kontrollen står foran kontrollen av et tomt
-  // dokument, så en avklaring alene får denne grunnen. At svaret er byggherrens
-  // endringsordre etter OV-U6, kontrolleres i utledningen.
-  if (
-    (data.opplysninger ?? []).some(
-      (o) =>
-        erObjekt(o) &&
-        o.hva === 'endringsordre' &&
-        typeof o.gjelder === 'string' &&
-        o.gjelder !== h.event_id
-    )
-  )
-    throw new Uforstaatt(
-      'en senere avklaring av at et brev er en endringsordre etter § 31.3, er ikke med i første versjon (OV-U13)'
-    );
-  if (!data.krav && !data.svar && !data.utsagn && data.beskrivelse === undefined)
-    throw new Uforstaatt('dokumentet har verken krav, svar, utsagn eller beskrivelse');
+function kontrollerInnholdet(data: Dokumentdata): void {
+  if (!data.krav && !data.svar && !data.utsagn)
+    throw new Uforstaatt('brevet har verken krav, svar eller utsagn');
 }
 
 function kreverPart(lagtTilAv: Part, part: Part | null, hva: string): void {
@@ -648,16 +543,13 @@ function kreverPart(lagtTilAv: Part, part: Part | null, hva: string): void {
 
 function lesInnholdet(h: Journalrad, data: Dokumentdata): Dokument {
   const id = h.event_id;
-  const lagtTilAv: Part = h.aktor_rolle;
-  if (data.krav) kreverPart(lagtTilAv, 'TE', 'et krav');
-  if (data.svar) kreverPart(lagtTilAv, 'BH', 'et svar');
-  const opplysninger = lesOpplysningene(data, id, lagtTilAv);
+  const avsender: Part = h.aktor_rolle;
+  if (data.krav) kreverPart(avsender, 'TE', 'et krav');
+  if (data.svar) kreverPart(avsender, 'BH', 'et svar');
   return {
     id,
-    avsender: data.avsender ?? lagtTilAv,
-    lagtTilAv,
+    avsender,
     registrert: h.tidsstempel,
-    opplysninger,
     dokumentasjon: data.dokumentasjon ?? [],
     krav: (data.krav ?? []).map((v, i) => lesKravet(v, `$.krav[${i}]`, id)),
     svar: (data.svar ?? []).map((v, i) => lesSvar(v, id, `$.svar[${i}]`)),
@@ -670,56 +562,8 @@ function lesInnholdet(h: Journalrad, data: Dokumentdata): Dokument {
     brevnummer: data.brevnummer ?? null,
     merking: data.merking ?? null,
     deresRef: data.deres_ref ?? [],
-    korrespondansetype: data.korrespondansetype ?? null,
-    sendemaate: data.sendemaate ?? null,
-    beskrivelse: data.beskrivelse ?? null,
-    spor: data.spor ?? [],
-    retter: data.retter ?? null,
-    ikkeISaken: false,
-    sammeKorrespondanse: data.samme_korrespondanse ?? null,
-    ikkeFyltUt: data.ikke_fylt_ut ?? null,
-    utsagn: (data.utsagn ?? []).map((v, i) => lesUtsagnet(v, `$.utsagn[${i}]`, id, lagtTilAv)),
+    utsagn: (data.utsagn ?? []).map((v, i) => lesUtsagnet(v, `$.utsagn[${i}]`, id, avsender)),
   };
-}
-
-function lesOpplysningene(data: Dokumentdata, id: string, lagtTilAv: Part): Opplysning[] {
-  const hva = new Set<string>();
-  const opplysninger = (data.opplysninger ?? []).map((v, i): Opplysning => {
-    const o = element(v, OPPLYSNING, 'hva', `$.opplysninger[${i}]`);
-    // Én opplysning av hvert slag om dokumentet, og én om hvert varsel i det (HF-U1).
-    const noekkel = `${String(o.hva)}:${omBrevet(o.hva as string) ? '' : String(o.gjelder ?? '')}`;
-    if (hva.has(noekkel))
-      throw new Uforstaatt(`dokumentet har to opplysninger om ${String(o.hva)}`);
-    hva.add(noekkel);
-    const brev = (o.gjelder as string | undefined) ?? id;
-    return o.hva === 'endringsordre'
-      ? {
-          id: o.id as string,
-          dokument: id,
-          hva: 'endringsordre',
-          oppfylt: o.oppfylt as boolean,
-          oppgittAv: lagtTilAv,
-          brev,
-        }
-      : {
-          id: o.id as string,
-          dokument: id,
-          hva: o.hva as 'sendt' | 'mottatt',
-          dato: o.dato as string,
-          oppgittAv: lagtTilAv,
-          ...(typeof o.gjelder === 'string' ? { gjelder: o.gjelder } : {}),
-        };
-  });
-  const iBrevet = opplysninger.some((o) => o.hva === 'endringsordre');
-  if (
-    iBrevet &&
-    (!erRegistrert(opplysninger) ||
-      !((data.svar ?? []) as Data[]).some((s) => erObjekt(s) && s.spor === 'forhold'))
-  )
-    throw new Uforstaatt(
-      'opplysningen om endringsordre står uten et registrert svar på grunnlaget i dokumentet'
-    );
-  return opplysninger;
 }
 
 function lesKravet(v: unknown, sti: string, id: string): Krav {
@@ -773,7 +617,6 @@ function kontrollerUtsagnene(dokument: Dokument): void {
     const krav = dokument.krav.find((k) => k.spor === 'forhold');
     if (
       bestridelser.length > 1 ||
-      erRegistrert(dokument.opplysninger) ||
       !krav ||
       krav.erstatter !== null ||
       innholdIForholdet(krav).underkategori !== 'endringsordre'
@@ -785,41 +628,12 @@ function kontrollerUtsagnene(dokument: Dokument): void {
     if (new Set(ider).size !== ider.length)
       throw new Uforstaatt('bestridelsen har samme utsagn to ganger');
   }
-  // VS-U23, VS-U27: en forespørsel eller begrunnelse etter § 33.6.2 utenfor appen er
-  // dokumentasjon, og registreringen av den er ikke med ennå.
-  if (
-    erRegistrert(dokument.opplysninger) &&
-    dokument.utsagn.some((u) => u.art === 'foresporsel' || u.art === 'foresporselssvar')
-  )
-    throw new Uforstaatt(
-      'et registrert brev har en forespørsel etter § 33.6.2 eller svaret på den'
-    );
-  // BF-02A: en korrigering sendt utenfor løsningen står som dokumentasjon (OV-U4).
-  if (erRegistrert(dokument.opplysninger) && dokument.utsagn.some((u) => u.art === 'korrigering'))
-    throw new Uforstaatt('et registrert brev har en korrigering av datoen');
-  // P-1 i BF-48: et brev om datoen etter § 34.1.3 sendt utenfor løsningen står som korrespondanse.
-  if (erRegistrert(dokument.opplysninger) && dokument.utsagn.some((u) => u.art === 'kunnskapsdato'))
-    throw new Uforstaatt(
-      'et registrert brev har en opplysning om datoen utgiftene etter § 34.1.3 ble kjent'
-    );
-  // Punkt 2 i samlevedtaket for retting av sendt brev (MM-U59): rettingen sendes fra løsningen, og
-  // en retting sendt utenfor løsningen står som dokumentasjon (OV-U4).
-  if (erRegistrert(dokument.opplysninger) && dokument.utsagn.some((u) => u.art === 'retting'))
-    throw new Uforstaatt('et registrert brev har en retting av datoen for et varsel eller et krav');
-  // Punkt 8 og 18 i samlevedtaket for retting av sendt brev (MM-U59): rettingen er et eget brev
-  // (U-3 i BF-50), så tittelen er tittelen på rettingen (`avvikITittelen`).
-  if (
-    dokument.utsagn.some((u) => u.art === 'retting') &&
-    (dokument.utsagn.length > 1 || dokument.krav.length || dokument.svar.length)
-  )
-    throw new Uforstaatt('rettingen av datoen står ikke alene i brevet');
   // GR-U34 punkt 1 og 6: henvisningen står i ett brev fra løsningen med svar på vederlag eller
   // frist, uten svar på forholdet.
   const henvisninger = dokument.utsagn.filter((u) => u.art === 'henvisning_til_svar');
   if (
     henvisninger.length &&
     (henvisninger.length > 1 ||
-      erRegistrert(dokument.opplysninger) ||
       !dokument.svar.some((s) => erKravspor(s.spor)) ||
       dokument.svar.some((s) => s.spor === 'forhold'))
   )
@@ -827,100 +641,22 @@ function kontrollerUtsagnene(dokument: Dokument): void {
       'henvisningen til et svar utenfor løsningen står ikke alene i et brev fra løsningen med svar på vederlag eller frist'
     );
   // EO-U49 punkt 1, 20, 21 og 69: endringsordren står først i et brev fra løsningen, bare med
-  // postene og avslagene, og de står bare med den. Registreringen av en endringsordre sendt utenfor
-  // løsningen er del 3 av #2999.
+  // postene og avslagene, og de står bare med den.
   if (
     dokument.utsagn.some((u) => iEndringsordren(u.art)) &&
     (dokument.utsagn[0].art !== 'endringsordre' ||
       !dokument.utsagn.slice(1).every((u) => etterEndringsordren(u.art)) ||
       dokument.krav.length ||
-      dokument.svar.length ||
-      erRegistrert(dokument.opplysninger))
+      dokument.svar.length)
   )
     throw new Uforstaatt('endringsordren står ikke alene i et brev fra løsningen');
   const innlegg = erInnlegg(dokument);
-  // D-6 i BF-03: et innlegg sendt utenfor løsningen legges til som korrespondanse (OV-U4).
-  if (innlegg && erRegistrert(dokument.opplysninger))
-    throw new Uforstaatt('et registrert brev har et innlegg');
   // MM-U47 punkt 1–2: innlegget er et eget brev med én henvisning.
   if (innlegg && (dokument.utsagn.length > 1 || dokument.krav.length || dokument.svar.length))
     throw new Uforstaatt('innlegget står ikke alene i brevet');
 }
 
-function kontrollerRegistreringen(h: Journalrad, data: Dokumentdata, dokument: Dokument): void {
-  const lagtTilAv: Part = h.aktor_rolle;
-  // OV-U4, OV-U16: et dokument uten krav, svar eller utsagn er et brev registrert som
-  // dokumentasjon. OV-U79: annen registrert korrespondanse kan ha beskrivelsen, men ikke sporene.
-  // FM-02 i formatet til #3498: korrespondanse lagt til beholder dagens form til dokumentene bygges.
-  if (
-    erRegistrert(dokument.opplysninger) &&
-    (dokument.svar.some((s) => s.uoversatt) || dokument.krav.some((k) => k.varsler))
-  )
-    throw new Uforstaatt(
-      'det nye formatet for forholdet står bare i et brev fra løsningen (#3524)'
-    );
-  if (
-    !erRegistrert(dokument.opplysninger) &&
-    dokument.svar.some((s) => s.spor === 'forhold' && !s.uoversatt)
-  )
-    throw new Uforstaatt(
-      'svaret på forholdet i et brev fra løsningen har ikke det nye formatet (#3524)'
-    );
-  if (!data.krav && !data.svar && !data.utsagn) dokumentasjonsbrev(dokument);
-  else if (data.spor)
-    throw new Uforstaatt('dokumentet har spor, men er ikke dokumentasjon (OV-U16)');
-  else if (data.beskrivelse !== undefined && !erRegistrert(dokument.opplysninger))
-    throw new Uforstaatt('beskrivelsen står bare i registrert korrespondanse (OV-U79)');
-  // OV-U79, OV-U80. Feltet står bare når avsenderen er motparten, så hver avsender har én form.
-  if (data.avsender !== undefined && (data.krav || data.svar || data.utsagn))
-    throw new Uforstaatt(
-      'bare et brev registrert som dokumentasjon har en oppgitt avsender (OV-U80)'
-    );
-  if (data.avsender === lagtTilAv)
-    throw new Uforstaatt('den oppgitte avsenderen er parten som la til brevet');
-  // OV-U17: en retting i saken er en fullstendig ny registrering av brevet. D-13 i BF-49 og
-  // OV-U123 punkt 23: også som et krav, svar, aksept eller varsel lagt til, men ikke fra løsningen.
-  if (data.retter !== undefined && !erRegistrert(dokument.opplysninger))
-    throw new Uforstaatt('en retting er ikke et brev registrert i saken (OV-U17)');
-  // OV-U131: opplysningen gis når korrespondansen legges til.
-  if (data.samme_korrespondanse !== undefined && !erRegistrert(dokument.opplysninger))
-    throw new Uforstaatt('samme korrespondanse oppgis bare for korrespondanse lagt til (OV-U131)');
-  // D-12 i BF-49, svaret 27.11 i #807: bare avsenderen avbryter skjemaet for kravet eller svaret.
-  if (data.ikke_fylt_ut !== undefined && (data.krav || data.svar || data.utsagn))
-    throw new Uforstaatt(
-      'bare et brev registrert som dokumentasjon har et skjema som ikke er fylt ut'
-    );
-  if (data.ikke_fylt_ut !== undefined && data.avsender !== undefined)
-    throw new Uforstaatt('skjemaet som ikke er fylt ut, står i et brev motparten sendte');
-}
-
-function kontrollerDatoeneForVarslene(dokument: Dokument): void {
-  // HF-U1: en datoopplysning med `gjelder` gjelder et varsel i samme registrerte dokument, og
-  // aldri i et dokument fra løsningen (VS-U34, C1 i #2056).
-  const registrert = erRegistrert(dokument.opplysninger);
-  for (const o of dokument.opplysninger)
-    if (o.hva !== 'endringsordre' && o.gjelder !== undefined && !registrert)
-      throw new Uforstaatt(
-        'datoen for et varsel står i et eget registrert brev, ikke i et brev fra løsningen (VS-U34)'
-      );
-    else if (
-      o.hva !== 'endringsordre' &&
-      o.gjelder !== undefined &&
-      !dokument.utsagn.some((u) => u.art === 'varsel' && u.id === o.gjelder)
-    )
-      throw new Uforstaatt('opplysningen gjelder ikke et varsel i dokumentet');
-}
-
 function kontrollerBrevfeltene(h: Journalrad, data: Dokumentdata, dokument: Dokument): void {
-  const registrert = erRegistrert(dokument.opplysninger);
-  // LV-U45, D1 A i #1497: registrert korrespondanse har typen, et brev fra løsningen ingen.
-  if (erRegistrert(dokument.opplysninger) !== (data.korrespondansetype !== undefined))
-    throw new Uforstaatt(
-      erRegistrert(dokument.opplysninger)
-        ? 'registrert korrespondanse har ingen korrespondansetype (LV-U45)'
-        : 'korrespondansetypen står i et dokument som ikke er registrert korrespondanse'
-    );
-  // G-15 i BF-49, kravet 11.11 i #807: nummeret avsenderen ga korrespondansen, venter på LV-U45.
   if (data.brevhode !== undefined) {
     if ((h.format ?? 0) < FORMAT_MED_BREVHODE)
       throw new Uforstaatt('brevhodet krever format 2 (B-10)');
@@ -930,14 +666,14 @@ function kontrollerBrevfeltene(h: Journalrad, data: Dokumentdata, dokument: Doku
       throw new Uforstaatt('opplysningene om avsenderen i brevhodet krever format 4 (B-10)');
     if (opplysninger === undefined && (h.format ?? 0) >= FORMAT_MED_PARTSOPPLYSNINGER)
       throw new Uforstaatt('brevhodet i format 4 mangler opplysningene om avsenderen (LV-U103)');
-    if (!data.brevtekst || registrert)
+    if (!data.brevtekst)
       throw new Uforstaatt('brevhodet står bare i et sendt brev med tekst fra løsningen (LV-U88)');
   }
   // LV-U100: ordene rundt brevteksten fryses med et brev fra løsningen.
   if (data.rammetekst !== undefined) {
     if ((h.format ?? 0) < FORMAT_MED_RAMMETEKST)
       throw new Uforstaatt('ordene rundt brevteksten krever format 3 (B-10)');
-    if (!data.brevtekst || registrert)
+    if (!data.brevtekst)
       throw new Uforstaatt(
         'ordene rundt brevteksten står bare i et sendt brev med tekst fra løsningen (LV-U100)'
       );
@@ -950,15 +686,11 @@ function kontrollerBrevfeltene(h: Journalrad, data: Dokumentdata, dokument: Doku
       data.brevtekst?.some((a) => a.oppbygning?.art !== 'blankett')
     )
       throw new Uforstaatt('brevet har både blankettform og den ordinære formen (#3160)');
-    if (!data.brevtekst || registrert)
+    if (!data.brevtekst)
       throw new Uforstaatt(
         'ordene rundt blanketten står bare i et sendt brev med tekst fra løsningen'
       );
   }
-  if (data.brevnummer !== undefined && erRegistrert(dokument.opplysninger))
-    throw new Uforstaatt('korrespondanse lagt til har ikke noe nummer i saken ennå (LV-U45)');
-  if (data.sendemaate !== undefined && data.korrespondansetype !== 'brev')
-    throw new Uforstaatt('sendemåten står i et dokument som ikke er et registrert brev (OV-U79)');
   if (data.brevtittel !== undefined && !data.brevtekst)
     throw new Uforstaatt('brevtittelen står bare i et brev med tekst fra appen (MM-U50)');
   // MM-U47, designdelen: innlegget fra løsningen har tittelen parten skrev.
@@ -973,11 +705,7 @@ function kontrollerBrevfeltene(h: Journalrad, data: Dokumentdata, dokument: Doku
     if (avvik) throw new Uforstaatt(avvik);
   }
   if (data.merking !== undefined) {
-    const avvik = avvikIMerkingen(
-      data.merking,
-      data.brevnummer,
-      erRegistrert(dokument.opplysninger)
-    );
+    const avvik = avvikIMerkingen(data.merking, data.brevnummer);
     if (avvik) throw new Uforstaatt(avvik);
     const sakenITittelen = data.tittelopplysninger?.sak;
     if (sakenITittelen !== undefined && ulikSakIMerkingenOgTittelen(data.merking, sakenITittelen))
@@ -990,9 +718,6 @@ function kontrollerBrevfeltene(h: Journalrad, data: Dokumentdata, dokument: Doku
 
 function kontrollerBrevteksten(h: Journalrad, brevtekst: Avsnitt[], dokument: Dokument): void {
   const id = h.event_id;
-  // MM-U17, MM-U50: et registrert brev står som det ble sendt og har ingen tekst fra appen.
-  if (erRegistrert(dokument.opplysninger))
-    throw new Uforstaatt('et registrert brev har brevtekst fra appen');
   if (manglerBrevhode(h))
     throw new Uforstaatt('et brev med tekst fra løsningen i format 2 mangler brevhodet (LV-U88)');
   const ramme = h.data.rammetekst ?? h.data.blankettramme;
@@ -1006,7 +731,6 @@ function kontrollerBrevteksten(h: Journalrad, brevtekst: Avsnitt[], dokument: Do
     ...dokument.krav.map((k) => k.id),
     ...dokument.svar.map((x) => x.id),
     ...dokument.utsagn.map((u) => u.id),
-    ...dokument.opplysninger.map((o) => o.id),
   ]);
   // LV-U70: et element har ett avsnitt, eller ett avsnitt per punkt etter hverandre.
   // Overskriften står først i den låste delen og har et punkt. LV-U81: avsnittet for punktet
@@ -1137,58 +861,38 @@ function kontrollerOppbygningen(
     throw new Uforstaatt('nøklene til postene i brevteksten svarer ikke til radene i tabellen');
 }
 
-/**
- * OV-U18: rettingen som sier at brevet ikke hører til saken, har bare henvisningen til
- * registreringen den retter: ingen beskrivelse, spor, dato eller vedlegg. At registreringen
- * finnes i saken, kontrollerer utledningen, fordi skrivingen leser den nye raden alene.
- */
-function ikkeISaken(h: Journalrad, data: Record<string, unknown>): Dokument {
-  if (Object.keys(data).some((k) => k !== 'retter' && k !== 'ikke_i_saken'))
-    throw new Uforstaatt('rettingen om at brevet ikke hører til saken, har mer enn henvisningen');
-  if (typeof data.retter !== 'string')
-    throw new Uforstaatt('rettingen om at brevet ikke hører til saken, viser ikke til noe');
+/** OV-U150 punkt 2, OV-U153: dokumentet slik parten la det til. Uten en fil er raden ikke forstått. */
+function lesLagtTil(h: Journalrad): LagtTil {
+  kontroller(h.data, LAGT_TIL, '$');
+  const data = h.data as {
+    innhold: Dokumentpunkt[];
+    dokumentasjon: Vedlegg[];
+    sendt: string;
+    beskrivelse: string;
+    korrespondansetype: Korrespondansetype;
+    sendemaate?: Sendemaate;
+    samme_korrespondanse?: string;
+    retter?: string;
+  };
+  if (data.sendemaate !== undefined && data.korrespondansetype !== 'brev')
+    throw new Uforstaatt('sendemåten står i et dokument som ikke er et brev (OV-U79)');
+  if (data.innhold.some((p) => (p.art === 'varsel') !== (p.varsel_id !== undefined)))
+    throw new Uforstaatt('et varsel i et dokument har en varsel-ID, og bare et varsel har den');
+  if (new Set(data.innhold.map((p) => p.id)).size !== data.innhold.length)
+    throw new Uforstaatt('to punkter i dokumentet har samme ID');
   return {
     id: h.event_id,
-    avsender: h.aktor_rolle,
     lagtTilAv: h.aktor_rolle,
     registrert: h.tidsstempel,
-    opplysninger: [],
-    dokumentasjon: [],
-    krav: [],
-    svar: [],
-    utsagn: [],
-    brevtekst: null,
-    brevtittel: null,
-    brevhode: null,
-    rammetekst: null,
-    brevnummer: null,
-    merking: null,
-    deresRef: [],
-    korrespondansetype: null,
-    sendemaate: null,
-    beskrivelse: null,
-    spor: [],
-    retter: data.retter,
-    ikkeISaken: true,
-    sammeKorrespondanse: null,
-    ikkeFyltUt: null,
+    sendt: data.sendt,
+    beskrivelse: data.beskrivelse,
+    korrespondansetype: data.korrespondansetype,
+    sendemaate: data.sendemaate ?? null,
+    dokumentasjon: data.dokumentasjon,
+    innhold: data.innhold,
+    retter: data.retter ?? null,
+    sammeKorrespondanse: data.samme_korrespondanse ?? null,
   };
-}
-
-/**
- * OV-U4, OV-U16: et brev registrert som dokumentasjon har beskrivelsen, sporene det hører
- * til, datoen avsenderen sendte det og brevet som vedlegg, og ingenting appen kan utlede noe av.
- */
-function dokumentasjonsbrev(d: Dokument): void {
-  const [o, ...flere] = d.opplysninger;
-  if (o?.hva !== 'sendt' || o.gjelder !== undefined || flere.length)
-    throw new Uforstaatt(
-      'et brev registrert som dokumentasjon har ikke bare datoen avsenderen sendte det'
-    );
-  if (!d.dokumentasjon.length)
-    throw new Uforstaatt('brevet registrert som dokumentasjon ligger ikke ved');
-  if (new Set(d.spor).size !== d.spor.length)
-    throw new Uforstaatt('samme spor står to ganger i brevet registrert som dokumentasjon');
 }
 
 /**
@@ -1222,6 +926,17 @@ export function lesJournal(journal: Journalrad[], format: number): Domenehendels
       }
       if (h.event_type === 'dokument_registrert')
         return { ...felles, art: 'dokument', dokument: lesDokument(h) };
+      if (h.event_type === 'dokument_lagt_til') {
+        if (h.data.ikke_i_saken === undefined)
+          return { ...felles, art: 'lagt_til', lagtTil: lesLagtTil(h) };
+        kontroller(h.data, IKKE_I_SAKEN, '$');
+        return {
+          ...felles,
+          art: 'ikke_i_saken',
+          lagtTilAv: h.aktor_rolle,
+          retter: h.data.retter as string,
+        };
+      }
       if (h.event_type === 'henvisning_fra_sak') {
         kontroller(h.data, HENVISNING_FRA_SAK, '$');
         if (h.data.fra_sak === h.sak_id)
@@ -1245,7 +960,7 @@ export function lesJournal(journal: Journalrad[], format: number): Domenehendels
   });
 }
 
-/** Dokumentene i journalen, i rekkefølge, uten å kopiere dem til en liste (#787). */
+/** Brevene i journalen, i rekkefølge, uten å kopiere dem til en liste (#787). */
 export function* dokumenterI(journal: readonly Domenehendelse[]): Generator<Dokument> {
   for (const h of journal) if (h.art === 'dokument') yield h.dokument;
 }

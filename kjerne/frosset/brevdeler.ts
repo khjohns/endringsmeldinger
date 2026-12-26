@@ -5,7 +5,7 @@
  */
 
 import { partensTekster } from '../format/blanketten.ts';
-import { datoForDokumentet, erRegistrert, kalenderdag } from '../format/leser.ts';
+import { kalenderdag } from '../format/leser.ts';
 import { forbeholdetGjelder, type Subsidiaergrunn } from '../regler/forhold.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { kroner } from './tekst.ts';
@@ -19,7 +19,6 @@ import type {
   Kravpost,
   Kravpostvarselet,
   Kravspor,
-  Opplysning,
   Hjemmel,
   Sakskode,
   Standpunkt,

@@ -37,7 +37,7 @@ import {
   utregningIFristen,
 } from './format.ts';
 import { HJEMMEL } from '../../format/format.ts';
-import { dagenSendt, standpunkterISvaret } from '../../format/leser.ts';
+import { standpunkterISvaret } from '../../format/leser.ts';
 import { Uforstaatt, ukjenteFelt } from '../../format/skjema.ts';
 import type {
   Dokument,
@@ -421,7 +421,7 @@ export function svarPaaForesporsler(
           svar: null,
           medKrav: false,
           kravFoer: null,
-          sendt: dagenSendt({ id: u.id, dokument: d.id }, d),
+          sendt: registrertDato(d),
         });
       if (u.art === 'foresporselssvar') {
         const f = ubesvart(u.gjelder);
@@ -433,7 +433,7 @@ export function svarPaaForesporsler(
       const f = ubesvart(krav.gjelder);
       if (f) Object.assign(f, { svar: krav.id, medKrav: true });
       if (krav.gjelder !== undefined) continue;
-      const dag = dagenSendt({ id: krav.id, dokument: d.id }, d);
+      const dag = registrertDato(d);
       for (const x of ut)
         if (x.kravFoer === null && dag !== null && x.sendt !== null && dag < x.sendt)
           x.kravFoer = krav.id;

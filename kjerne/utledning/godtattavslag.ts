@@ -13,7 +13,7 @@ import {
   vederlagskravetErAvslaatt,
 } from '../spor/vederlag/format.ts';
 import type { BestridtUtsagn, StaaendePost } from '../typer.ts';
-import { alleKraveneMedEldre } from './bortfallet.ts';
+import { alleKravene } from './bortfallet.ts';
 import {
   avslaattOmFristen,
   bestridtAvKravet,
@@ -36,7 +36,7 @@ const postnavnet = ({ navn, endringsordre }: StaaendePost): Postnavn => ({ navn,
 /** Svaret enigheten gjelder, og kravversjonen det svarte på. */
 function svaretOgKravet(u: Utledning, { grunnlag }: Enighet) {
   const { svar } = u.svar[grunnlag.svar];
-  const krav = alleKraveneMedEldre(u, svar.spor).find((k) => k.id === svar.gjelder)!;
+  const krav = alleKravene(u, svar.spor).find((k) => k.id === svar.gjelder)!;
   return { svar, krav };
 }
 

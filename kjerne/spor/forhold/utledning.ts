@@ -4,12 +4,10 @@
  * (`KONTROLLER_I_FORHOLDET`, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`, #1783).
  */
 
-import { dokumenterI, erRegistrert, registrertDato } from '../../format/leser.ts';
+import { dokumenterI, registrertDato } from '../../format/leser.ts';
 import { prinsipalt, standpunktet } from '../../frosset/byggeklosser.ts';
 import { enighetenOm } from '../../utledning/aksepten.ts';
-import { kraveneI, stoPaaDagen } from '../../utledning/bortfallet.ts';
-import { datoenSomGjelder } from '../../utledning/dagene.ts';
-import type { SakenPaaDagen } from '../../utledning/rettingen.ts';
+import type { Utledning } from '../../utledning/rettingen.ts';
 import { varseletFoerBrevet } from '../../utledning/varslene.ts';
 import type {
   Bakover,
@@ -26,7 +24,6 @@ import type {
   Dokument,
   Domenehendelse,
   Krav,
-  Opplysning,
   OppgittDatofelt,
   Spor,
   Svar,
@@ -76,7 +73,7 @@ export function avvikIVarslene(d: Dokument, foer: Utledning): string | null {
 /** Datoen varselet i et tidligere brev har, eller `undefined` når varselet ikke står der. */
 function datoenForVarselet(v: VarselIPaaberopelsen, foer: Utledning): string | null | undefined {
   const varselet = elementetMedVarselet(v, foer);
-  return varselet && datoenSomGjelder(foer, varselet);
+  return varselet && datoenDetBleSendt(foer, varselet);
 }
 
 /** Varselutsagnet, eller påberopelsen som selv er varselet, i et tidligere brev fra løsningen. */
@@ -104,10 +101,10 @@ function elementetMedVarselet(
  * ennå (#3498).
  */
 export function varseletForForholdssvaret(
-  p: SakenPaaDagen,
+  p: Utledning,
   krav: Pick<Krav, 'varsler'> | null | undefined
 ): string | undefined {
-  const u = p.saken;
+  const u = p;
   const foerste = varseletFoerBrevet(p, '32.2');
   const brevet = foerste === undefined ? undefined : u.elementer[foerste]?.hendelse;
   for (const d of dokumenterI(u.journal))
@@ -130,7 +127,7 @@ export function varseletForForholdssvaret(
  * varselet er lagt til, for et slikt varsel kan påberopelsen ikke vise til ennå (#3498).
  */
 export function varsleneINyPaaberopelse(
-  p: SakenPaaDagen,
+  p: Utledning,
   brevet: { id: string; dato: string },
   nyId: () => string
 ): readonly VarselIPaaberopelsen[] | undefined {
@@ -139,7 +136,7 @@ export function varsleneINyPaaberopelse(
     return [
       { id: nyId(), hjemmel: '32.2', henvisning: { hendelse: brevet.id, dato: brevet.dato } },
     ];
-  return kraveneI(p.saken.spor.forhold).find((k) => k.id === foerste)?.varsler;
+  return kraveneI(p.spor.forhold).find((k) => k.id === foerste)?.varsler;
 }
 
 /**

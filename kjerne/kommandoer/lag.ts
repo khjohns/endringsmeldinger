@@ -25,7 +25,7 @@ import { varseletGjelderOgsaa3412 } from '../utledning/innsigelser.ts';
 import { standpunkterISvaret } from '../format/leser.ts';
 import { utenInnsigelseAvvisning } from './nyttelast.ts';
 import type { Spor, SvarbarVarselhjemmel, Vederlagsvarselhjemmel } from '../typer.ts';
-import type { SakenPaaDagen } from '../utledning/rettingen.ts';
+import type { Utledning } from '../utledning/rettingen.ts';
 import type { Svarutkast } from './kommando.ts';
 import { svaretsVarsel, type Svaretsvarsel } from './standpunkter.ts';
 
@@ -34,7 +34,7 @@ import { svaretsVarsel, type Svaretsvarsel } from './standpunkter.ts';
  * forholdet leses på dagen (`lageneIUtkastet`), og kravversjonen er den utkastet gjelder
  * (`kravetUtkastetGjelder`, D-7 i BF-49).
  */
-export type Sporslag<L> = (utkast: Svarutkast, p: SakenPaaDagen, regler: Regelsett) => L;
+export type Sporslag<L> = (utkast: Svarutkast, p: Utledning, regler: Regelsett) => L;
 
 const LAG: Record<Spor, Sporslag<LagIForholdet | LagIVederlaget | LagIFristen>> = {
   forhold: lagIForholdet,
@@ -45,27 +45,27 @@ const LAG: Record<Spor, Sporslag<LagIForholdet | LagIVederlaget | LagIFristen>> 
 /** Lagene i svarutkastet, med sporets type. */
 export function lagForUtkastet(
   utkast: Svarutkast & { spor: 'vederlag' },
-  p: SakenPaaDagen,
+  p: Utledning,
   regler: Regelsett
 ): LagIVederlaget;
 export function lagForUtkastet(
   utkast: Svarutkast & { spor: 'frist' },
-  p: SakenPaaDagen,
+  p: Utledning,
   regler: Regelsett
 ): LagIFristen;
 export function lagForUtkastet(
   utkast: Svarutkast & { spor: 'forhold' },
-  p: SakenPaaDagen,
+  p: Utledning,
   regler: Regelsett
 ): LagIForholdet;
 export function lagForUtkastet(
   utkast: Svarutkast,
-  p: SakenPaaDagen,
+  p: Utledning,
   regler: Regelsett
 ): LagIForholdet | LagIVederlaget | LagIFristen;
 export function lagForUtkastet(
   utkast: Svarutkast,
-  p: SakenPaaDagen,
+  p: Utledning,
   regler: Regelsett
 ): LagIForholdet | LagIVederlaget | LagIFristen {
   const lag = iSporet(LAG, utkast.spor);
@@ -86,7 +86,7 @@ export type LagPaaVarselet = Utkastlag<never, Varselspoersmaal> & {
  * for alle hjemlene, justeringen bare etter § 34.3.3, og hovedvarselet etter § 34.1.2 når
  * svaret også gjelder det.
  */
-function stiltePaaVarselet(varselet: Svaretsvarsel, p: SakenPaaDagen): Varselspoersmaal[] {
+function stiltePaaVarselet(varselet: Svaretsvarsel, p: Utledning): Varselspoersmaal[] {
   const ut: Varselspoersmaal[] = ['varslet_i_tide'];
   if (varselet.hjemmel === '34.3.3') ut.push('godtar_justering');
   if (varselet.hjemmel !== '33.4' && varseletGjelderOgsaa3412(p, varselet.id, varselet.hjemmel))
@@ -111,7 +111,7 @@ function grunnFor(feilene: Record<string, string>, spoersmaal: Varselspoersmaal)
 export function lagForVarselsvaret(
   utkast: Svarutkast,
   varselet: { id: string; hjemmel: SvarbarVarselhjemmel },
-  p: SakenPaaDagen
+  p: Utledning
 ): LagPaaVarselet {
   const hjemmel = varselet.hjemmel;
   const stilt: Varselspoersmaal[] = stiltePaaVarselet(varselet, p);
@@ -205,11 +205,11 @@ export type LagPaaVarsleneIKravet = Utkastlag<never, Varselspoersmaal> & {
  */
 export function lagForSvaretBarePaaVarslene(
   utkast: Svarutkast,
-  p: SakenPaaDagen
+  p: Utledning
 ): LagPaaVarsleneIKravet | null {
   const maal = utkast.bare_varselet ? svaretsVarsel(p, utkast) : null;
   if (!maal || !('poster' in maal)) return null;
-  const krav = p.saken.spor.vederlag.krav.find((k) => k.id === maal.krav)!;
+  const krav = p.spor.vederlag.krav.find((k) => k.id === maal.krav)!;
   const betegnelsen = new Map(kravposterI(krav).map((k) => [k.id, k.betegnelse]));
   const stilt: SpoersmaalIUtkastet<Varselspoersmaal>[] = [
     ...(varseletGjelderOgsaa3412(p, krav.id, null)

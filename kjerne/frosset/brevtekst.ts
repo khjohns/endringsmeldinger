@@ -38,7 +38,7 @@ import {
   TITLENES_ORDLYD,
   UTSAGNSTITTEL,
 } from './ordlyd.ts';
-import { dagenSendt, erRegistrert, registrertDato } from '../format/leser.ts';
+import { registrertDato } from '../format/leser.ts';
 import { etterAkseptfristen } from '../regler/akseptfrist.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import { iSporet } from './byggeklosser.ts';
@@ -77,7 +77,6 @@ import type {
   Hjemmel,
   Kravspor,
   Krav,
-  Opplysning,
   Part,
   Spor,
   Standpunkt,
@@ -417,7 +416,7 @@ function utsagnstekst(u: Utsagn, t: Tekst): string {
           riktig
         );
       const iDokumentet = j.dokumentMed(u.gjelder)!;
-      const sendt = dagenSendt({ id: u.gjelder, dokument }, iDokumentet);
+      const sendt = registrertDato(iDokumentet);
       if (sendt === null) throw new KanIkkeUttrykkes(`datoen for ${u.gjelder} kan ikke leses`);
       if (j.erRegistrert(dokument))
         return ORD.retting.lagtTil(

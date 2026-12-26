@@ -4,20 +4,10 @@
  * `Utledning.bortfalt` og ikke i `Utledning.spor`, så reglene leser et nytt krav som i en ny sak.
  */
 
-import { dagenSendt, dokumenterI, erRegistrert, foerDagen } from '../format/leser.ts';
+import { registrertDato, dokumenterI } from '../format/leser.ts';
 import { avslaarForholdet } from '../spor/forhold/utledning.ts';
-import {
-  type Dokument,
-  type Krav,
-  type Kravspor,
-  KRAVSPOR,
-  SPOR,
-  type Spor,
-  type Svar,
-  VARSELSPOR,
-} from '../typer.ts';
-import { datoenDetBleSendt } from './dagene.ts';
-import type { Avslutning, Bortfall, LestVarsel, Sporutledning, Utledning } from './typer.ts';
+import { type Dokument, type Krav, type Kravspor, SPOR, type Spor, type Svar } from '../typer.ts';
+import type { Avslutning, LestVarsel, Sporutledning, Utledning } from './typer.ts';
 
 /** Et krav eller et varsel i et spor. */
 interface Sporelement {
@@ -38,7 +28,7 @@ const elementene = (u: Utledning): Sporelement[] =>
   SPOR.flatMap((spor) => {
     const s = u.spor[spor];
     return [
-      ...kraveneI(s).map((k) => sporelement(k.id, k.dokument, spor, true)),
+      ...s.krav.map((k) => sporelement(k.id, k.dokument, spor, true)),
       ...varsleneI(s).map((v) => sporelement(v.id, v.dokument, spor, false)),
     ];
   });
@@ -50,16 +40,9 @@ const sporelement = (id: string, dokument: string, spor: Spor, erKrav: boolean):
   erKrav,
 });
 
-const elementeneI = (d: Dokument): Sporelement[] => [
-  ...d.krav.map((k) => sporelement(k.id, d.id, k.spor, true)),
-  ...d.utsagn.flatMap((x) =>
-    x.art === 'varsel' ? [sporelement(x.id, d.id, VARSELSPOR[x.hjemmel], false)] : []
-  ),
-];
-
 /**
  * Hva trekket eller aksepten gjelder: kravene i sporet, eller hele saken når det gjelder forholdet
- * (KA-U51 punkt 4). Etter en aksept står påberopelsen, unntatt etter DT-10 (`bortfalletVed`).
+ * (KA-U51 punkt 4). Etter en aksept står påberopelsen.
  */
 const omfatter = (
   a: Avslutning,
@@ -71,17 +54,13 @@ const omfatter = (
  * OV-U144 punkt 2: trekkene i dokumentet `d`, og aksepten av avslaget på forholdet, mot saken `u` før
  * det. Har byggherren svart på nytt på forholdet, faller ingenting bort (OV-U146 punkt 1).
  */
-export function avslutningeneI(
-  d: Dokument,
-  u: Utledning,
-  harVirkning: (id: string) => boolean
-): Avslutning[] {
+export function avslutningeneI(d: Dokument, u: Utledning): Avslutning[] {
   return d.utsagn.flatMap((x): Avslutning[] => {
-    if (!harVirkning(x.id) || (x.art !== 'trekk' && x.art !== 'aksept')) return [];
+    if (x.art !== 'trekk' && x.art !== 'aksept') return [];
     const felles = {
       utsagn: x.id,
       dokument: d.id,
-      sendt: dagenSendt({ id: x.id, dokument: d.id }, d),
+      sendt: registrertDato(d),
     };
     if (x.art === 'aksept') {
       const { sisteSvar } = u.spor.forhold;
@@ -94,80 +73,23 @@ export function avslutningeneI(
   });
 }
 
-/** Dokumentet er sendt fra løsningen etter dokumentet `foer`, også når det er samme dag. */
-export function sendtEtter(u: Pick<Utledning, 'journal'>, foer: string, dokument: string): boolean {
-  const dokumentene = [...dokumenterI(u.journal)];
-  const plassen = (id: string) => dokumentene.findIndex((d) => d.id === id);
-  const [plass, foerste] = [plassen(dokument), plassen(foer)];
-  return foerste >= 0 && plass > foerste && !erRegistrert(dokumentene[plass].opplysninger);
+/** Brevet er sendt etter brevet `foer`, også når det er samme dag. */
+export function sendtEtter(u: Pick<Utledning, 'journal'>, foer: string, brev: string): boolean {
+  const brevene = [...dokumenterI(u.journal)].map((d) => d.id);
+  const foerste = brevene.indexOf(foer);
+  return foerste >= 0 && brevene.indexOf(brev) > foerste;
 }
 
-/**
- * Det som faller bort med dokumentet `d`, mot saken `u` før det: ID-en, og trekket eller aksepten det
- * falt bort ved. `nye` er trekkene og aksepten i dokumentet, og `tidligere` de før det. Det som er
- * sendt en senere dag, står (OV-U144 punkt 4), også et krav byggherren har svart på en senere dag
- * (OV-U146 punkt 1). Et brev fra løsningen er sendt etter det som alt står i saken. `samme` får
- * elementene sendt samme dag (OV-U104).
- */
+/** Det i saken `u` som faller bort med avslutningene i et brev, etter ID-en. */
 export function bortfalletVed(
-  d: Dokument,
   u: Utledning,
-  nye: readonly Avslutning[],
-  tidligere: readonly Avslutning[],
-  harVirkning: (id: string) => boolean,
-  samme: (element: string, med: string) => void
-): Map<string, Omit<Bortfall, 'versjon'>> {
-  const falt = new Map<string, Omit<Bortfall, 'versjon'>>();
-  const bort = (id: string, a: Avslutning, fra = a.sendt) => falt.set(id, { ...a, fra });
-  if (!nye.length && !tidligere.length) return falt;
-  const lagtTil = erRegistrert(d.opplysninger);
-  const egne = elementeneI(d).filter((e) => harVirkning(e.id));
-  const dagenFor = (e: Pick<Sporelement, 'id' | 'dokument'>) =>
-    e.dokument === d.id ? dagenSendt(e, d) : datoenDetBleSendt(u, e);
-  /** Elementet er sendt en senere dag enn `a`, eller fra løsningen i det samme brevet. */
-  const senere = (a: Avslutning, e: Pick<Sporelement, 'id' | 'dokument'>): boolean => {
-    const iBrevet = e.dokument === d.id;
-    if (iBrevet && !lagtTil) return true;
-    const dag = dagenFor(e);
-    const med = iBrevet ? [e.id, a.utsagn] : [a.utsagn, e.id];
-    return foerDagen(a.sendt, dag, () => lagtTil && samme(med[0], med[1]));
-  };
-
-  const saken = elementene(u);
-  const svarene = KRAVSPOR.flatMap((n) => {
-    const s = u.spor[n];
-    return [...svareneI(s), ...s.svarPaaVarsler];
-  });
-  /** Dagen den første versjonen av påberopelsen sendt etter aksepten `a` ble sendt, når den står. */
-  const nyVersjonEtter = (a: Avslutning, etter: typeof senere): string | null =>
-    a.art === 'aksept'
-      ? (saken
-          .filter((e) => e.spor === 'forhold' && e.erKrav && etter(a, e))
-          .map(dagenFor)
-          .sort()[0] ?? null)
-      : null;
-  for (const a of nye) {
-    const besvartSenere = (id: string) => svarene.some((s) => svaretGjelder(s, id) && senere(a, s));
-    for (const e of saken)
-      if (omfatter(a, e) && !senere(a, e) && !besvartSenere(e.id)) bort(e.id, a);
-    // DT-10: aksepten lagt til er sendt før en ny versjon av påberopelsen, og den nye står.
-    const foerst = nyVersjonEtter(a, senere);
-    if (foerst)
-      for (const e of saken) if (e.spor === 'forhold' && !senere(a, e)) bort(e.id, a, foerst);
-    for (const f of a.spor === 'forhold' ? u.spor.frist.foresporsler : [])
-      if (!foerDagen(a.sendt, f.sendt)) bort(f.foresporsel, a);
+  avslutninger: readonly Avslutning[]
+): Map<string, Avslutning> {
+  const falt = new Map<string, Avslutning>();
+  for (const a of avslutninger) {
+    for (const e of elementene(u)) if (omfatter(a, e)) falt.set(e.id, a);
+    if (a.spor === 'forhold') for (const f of u.spor.frist.foresporsler) falt.set(f.foresporsel, a);
   }
-  for (const e of egne) {
-    const a = [...tidligere, ...nye].find((x) => omfatter(x, e) && !senere(x, e));
-    if (a) bort(e.id, a);
-  }
-  // OV-U143: også når påberopelsen eller varselet før aksepten legges til etter den.
-  for (const e of egne.filter((x) => x.spor === 'forhold' && !falt.has(x.id)))
-    for (const a of tidligere) {
-      const foerst = nyVersjonEtter(a, (x, y) => foerDagen(x.sendt, dagenFor(y)));
-      if (foerst && !senere(a, e)) bort(e.id, a, foerst);
-    }
-
   return falt;
 }
 
@@ -181,23 +103,9 @@ export const beggeDelene = (
   n: Spor
 ): Sporutledning[] => [bortfalt[n], spor[n]];
 
-/** Alle kravene i rekken i sporet, også de som er falt bort. */
+/** Alle kravene i sporet, også de som er falt bort. */
 export const alleKravene = (u: Utledning, spor: Spor): Krav[] =>
   beggeDelene(u, spor).flatMap((s) => s.krav);
-
-/** Kravene i sporet, også dem utenfor rekken (OV-U102). */
-export const kraveneI = (s: Sporutledning): Krav[] => [...s.krav, ...s.kravUtenforRekken];
-
-/** Svarene på kravene i sporet, også dem utenfor rekken (OV-U103). */
-export const svareneI = (s: Sporutledning): Svar[] => [...s.svar, ...s.svarUtenforRekken];
-
-/** `alleKravene`, og kravene utenfor rekken. */
-export const alleKraveneMedEldre = (u: Utledning, spor: Spor): Krav[] =>
-  beggeDelene(u, spor).flatMap(kraveneI);
-
-/** OV-U144: det med bortfallet `falt` sto på dagen `dag`, eller står nå uten dag. */
-export const stoPaaDagen = (falt: Pick<Bortfall, 'fra'> | undefined, dag: string | null): boolean =>
-  falt === undefined || foerDagen(dag, falt.fra);
 
 /** Varselet i sporet med id-en, også når det er falt bort: et krav som står, kan vise til det. */
 export const varseletMedId = (u: Utledning, spor: Spor, id: string): LestVarsel | undefined =>
@@ -246,9 +154,7 @@ export function del(
     return {
       ...s,
       krav: s.krav.filter((k) => ja(k.id)),
-      kravUtenforRekken: s.kravUtenforRekken.filter((k) => ja(k.id)),
       svar: s.svar.filter((x) => ja(x.gjelder)),
-      svarUtenforRekken: s.svarUtenforRekken.filter((x) => ja(x.gjelder)),
       svarPaaVarsler: s.svarPaaVarsler.filter((x) => ja(x.gjelder)),
       varsler: {},
       kravpostvarsler: [],

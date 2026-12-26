@@ -23,8 +23,8 @@ import {
   type Standpunktsvirkning,
   type Virkning,
 } from '../typer.ts';
-import { paaberopelsenPaaDagen, svaretPaaForholdetPaaDagen } from '../utledning/gjeldende.ts';
-import type { SakenPaaDagen } from '../utledning/rettingen.ts';
+import { svaretPaaForholdet } from '../utledning/gjeldende.ts';
+import type { Utledning } from '../utledning/rettingen.ts';
 
 /**
  * Lagene i svarutkastet i et spor, regnet som brevet regner dem (OV-U32, OV-U33, S1-A i #1400).
@@ -34,15 +34,10 @@ import type { SakenPaaDagen } from '../utledning/rettingen.ts';
  * fryses og kontrolleres (#2057, #2011). Svaret leses med innsigelsene fra svarene før som det
  * ikke sier noe om, som når det fryses (VS-U81, VS-U119), mot kravversjonen `krav` svaret gjelder.
  */
-export function lageneIUtkastet(
-  svar: Svarinnhold,
-  krav: Krav,
-  p: SakenPaaDagen,
-  regler: Regelsett
-) {
-  const g = svaretPaaForholdetPaaDagen(p);
+export function lageneIUtkastet(svar: Svarinnhold, krav: Krav, p: Utledning, regler: Regelsett) {
+  const g = svaretPaaForholdet(p);
   const grunner = g ? grunnerFraForholdet(g, g.beslutningsgrunnlag) : [];
-  const paaberopelse = paaberopelsenPaaDagen(p);
+  const paaberopelse = p.spor.forhold.gjeldendeKrav;
   // VS-U119: et svar lagt til (`p.dag`) leses også med innsigelsen mot varselet for hele kravet.
   const staar = innsigelserSvaretLesesMed(
     svar,
@@ -85,7 +80,7 @@ export function lageneIUtkastet(
  */
 export function iBrevet(
   svar: Pick<Svarinnhold, 'spor' | 'standpunkter'>,
-  p: SakenPaaDagen,
+  p: Utledning,
   svaretGjelder?: string
 ): boolean[] {
   const innsigelser = innsigelseneISporene(
@@ -104,7 +99,7 @@ export function iBrevet(
  * lagt til kravversjonen i `gjelder`, som kontrollen av svaret leser (OV-U98, D-7 i BF-49).
  */
 export function kravetUtkastetGjelder(
-  { saken, dag }: SakenPaaDagen,
+  { saken, dag }: Utledning,
   utkast: Pick<Svarutkast, 'spor' | 'gjelder'>
 ): Krav {
   const sporet = saken.spor[utkast.spor];

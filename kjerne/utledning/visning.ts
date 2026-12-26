@@ -11,18 +11,10 @@
 
 import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
 import { etterAkseptfristen } from '../regler/akseptfrist.ts';
-import {
-  dagenSendt,
-  datoFor,
-  datoForDokumentet,
-  dokumenterI,
-  kalenderdag,
-  registrertDato,
-  sakstittelen,
-} from '../format/leser.ts';
+import { dokumenterI, kalenderdag, registrertDato, sakstittelen } from '../format/leser.ts';
 import { ulikeVirkninger, virkninger } from '../frosset/standpunkt.ts';
 import { kravpostvarsleneIKravet } from '../spor/vederlag/utledning.ts';
-import { sakenNaa, sakenPaaDagen } from './rettingen.ts';
+import { sakenPaaDagen } from './rettingen.ts';
 import {
   type TidligereInnsigelse,
   tidligereInnsigelser,
@@ -54,19 +46,17 @@ import { forholdetErAvvistVedEnighet } from '../spor/forhold/utledning.ts';
 import { utled } from '../sakstyper/register.ts';
 import {
   alleKravene,
-  alleKraveneMedEldre,
+  alleKravene,
   beggeDelene,
   bortfalletISporet,
   falletVedEgetTrekk,
   kravetErTrukketForSeg,
   harInnhold,
-  kraveneI,
-  svareneI,
   paaberopelsenErTrukket,
   varseletMedId,
   varsleneI,
 } from './bortfallet.ts';
-import { datoenDetBleSendt, datoenSomGjelder } from './dagene.ts';
+import { datoenDetBleSendt } from './dagene.ts';
 import { enighetenVises, nesteIRekken, slikDenVises, visesSomBortfalt } from './slikdenvises.ts';
 export { vederlagetIEnigheten } from './godtattavslag.ts';
 export { enighetenOm } from './aksepten.ts';
@@ -83,7 +73,7 @@ import {
   vurdertVedRegistreringen,
 } from './predikater.ts';
 import { kilden, rettedeBrev, type Kilde } from './registreringen.ts';
-import type { Enighet, RegistrertBrev, Utledning } from './typer.ts';
+import type { Enighet, Utledning } from './typer.ts';
 import { varseletFoerBrevet } from './varslene.ts';
 import {
   SPOR,
@@ -104,7 +94,7 @@ import {
 // Inngangen for visningen (`kjernegrense.test.ts`).
 export {
   alleKravene,
-  alleKraveneMedEldre,
+  alleKravene,
   avsluttetAvTe,
   beggeDelene,
   bortfalletISporet,
@@ -395,7 +385,7 @@ export function varsleneISporet(u: Utledning, spor: Kravspor): VarselISporet[] {
         id: v.id,
         hjemmel: v.hjemmel,
         dokument: v.dokument,
-        sendt: dagenSendt(v, d),
+        sendt: registrertDato(d),
         oppgitt: datoFor(v, 'sendt', d.opplysninger) !== undefined,
       }))
   );
@@ -443,7 +433,7 @@ export function varsleneIVederlaget(saken: Utledning): VarseletIVederlaget[] {
     id: k.id,
     dokument: k.dokument,
     gitt: 'kravet' as const,
-    sendt: datoenSomGjelder(u, k),
+    sendt: datoenDetBleSendt(u, k),
   });
   const posten = (k: Krav, post: string) => kravposterI(k).find((p) => p.id === post);
   const egne = varsleneISporet(saken, 'vederlag').flatMap((v): VarseletIVederlaget[] => {
@@ -464,15 +454,15 @@ export function varsleneIVederlaget(saken: Utledning): VarseletIVederlaget[] {
     ];
   });
   const sporetsVarsler = (['34.1.2', '34.1.3'] as const).flatMap((hjemmel) => {
-    if (hjemmel === '34.1.2' && varselEtter3412KrevesIkke(sakenNaa(u))) return [];
-    const foerst = varseletFoerBrevet(sakenNaa(u), hjemmel) ?? '';
+    if (hjemmel === '34.1.2' && varselEtter3412KrevesIkke(u)) return [];
+    const foerst = varseletFoerBrevet(u, hjemmel) ?? '';
     const k = krav.get(foerst);
     if (k) return [{ ...iKravet(k), hjemmel }];
     // VS-U98: varselet etter § 34.1.3, § 34.3.3 eller § 34.4 som er det første etter § 34.1.2.
     const v = egne.find((x) => x.id === foerst && x.hjemmel !== hjemmel);
     return v ? [{ id: v.id, hjemmel, dokument: v.dokument, gitt: v.gitt, sendt: v.sendt }] : [];
   });
-  const naa = sakenNaa(u);
+  const naa = u;
   const kravetForPosten = (k: Krav) =>
     Object.entries(kravpostvarsleneIKravet(naa, k)).flatMap(([post, v]): VarseletIVederlaget[] => {
       const p = posten(k, post);

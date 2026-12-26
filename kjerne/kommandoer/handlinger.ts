@@ -13,11 +13,6 @@ import {
   type Handlingsnoekkel,
 } from './forutsetninger.ts';
 import { akseptenStrider } from '../utledning/aksepten.ts';
-import {
-  kravversjonenPaaDagen,
-  paaberopelsenPaaDagen,
-  svaretKunneGodtas,
-} from '../utledning/gjeldende.ts';
 import { datoenDetBleSendt } from '../utledning/dagene.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { ENIGHETSVEI_I_FRISTEN } from '../spor/frist/kommando.ts';
@@ -38,7 +33,7 @@ import {
   type Varselhjemmel,
 } from '../typer.ts';
 import { varsleneOgKraveneI } from './rettingen.ts';
-import { sakenNaa, sakenPaaDagen, type SakenPaaDagen } from '../utledning/rettingen.ts';
+import { sakenPaaDagen, type Utledning } from '../utledning/rettingen.ts';
 
 /**
  * En tilbudt handling med nøkkelen og det den gjelder, så visningen ikke deler nøkkelen
@@ -158,7 +153,7 @@ function handling(h: Handlingsnoekkel, sporTil: Map<string, Spor>): TilbudtHandl
 /** Handlingene parten får tilbud om, med sporet og det hver gjelder. */
 export function tilbudte(u: Utledning, part: Part): TilbudtHandling[] {
   const sporTil = elementenesSpor(u);
-  const naa = sakenNaa(u);
+  const naa = u;
   return kandidater(u)
     .filter((h) => forutsetninger(h, part, naa) === null)
     .map((h) => handling(h, sporTil));
@@ -229,9 +224,9 @@ const svarSomKanGodtas = (u: Utledning, spor: Spor, dag: string): boolean => {
  * D-7 i BF-49, OV-U98: en kravversjon i sporet var gjeldende på dagen, og påberopelsen var
  * sendt, som `registreringenStrider` og `kontrollerSvar` krever av et svar lagt til.
  */
-const kravversjonGjaldt = (p: SakenPaaDagen, spor: Spor): boolean =>
+const kravversjonGjaldt = (p: Utledning, spor: Spor): boolean =>
   kravversjonenPaaDagen(p, spor) !== null &&
-  (spor === 'forhold' || paaberopelsenPaaDagen(p) !== null);
+  (spor === 'forhold' || p.spor.forhold.gjeldendeKrav !== null);
 
 export function handlinger(u: Utledning, part: Part): string[] {
   return tilbudte(u, part).map((h) => h.noekkel);
@@ -310,7 +305,7 @@ export function enighetsveien(
   spor: Kravspor
 ): (Enighetsvei & { svar: string }) | null {
   const { krav, gjeldendeKrav, gjeldendeSvar, sisteSvar } = u.spor[spor];
-  const naa = sakenNaa(u);
+  const naa = u;
   if (!gjeldendeKrav || gjeldendeSvar || !sisteSvar) return null;
   if (forutsetninger({ type: 'krav', spor }, 'TE', naa) !== null) return null;
   const vei = veienEtterSvaret(ENIGHETSVEI[spor], sisteSvar, krav);

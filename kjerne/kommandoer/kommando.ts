@@ -43,8 +43,6 @@ import {
   SENDEMAATER,
   type Korrespondansetype,
   type Sendemaate,
-  IKKE_FYLT_UT,
-  type IkkeFyltUt,
   DOKUMENTTYPER,
   type Dokumentet,
 } from '../typer.ts';

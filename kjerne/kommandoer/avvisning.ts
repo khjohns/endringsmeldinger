@@ -17,11 +17,11 @@ import { kalenderdag } from '../format/leser.ts';
 import { nyttelastkontroll, oppgittDatoEtterBrevet, type Svarstandpunkter } from './nyttelast.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import type { Utledning } from '../utledning/typer.ts';
-import { sakenPaaDagen, type SakenPaaDagen } from '../utledning/rettingen.ts';
+import { sakenPaaDagen, type Utledning } from '../utledning/rettingen.ts';
 import type { Avvisning, Part } from '../typer.ts';
 
 /** Handlingene kommandoen utfører. Et brev med flere svar er én handling per svar. */
-export function handlingsnoekler(k: Kommando, p: SakenPaaDagen): Handlingsnoekkel[] {
+export function handlingsnoekler(k: Kommando, p: Utledning): Handlingsnoekkel[] {
   // VS-U79, VS-U96 punkt 32 og 38: et svar på et varsel som står alene, eller bare på varselet i
   // kravet, gjelder varselet.
   const paaVarselet = (s: { spor: Spor; gjelder: string; bare_varselet?: true }) =>
@@ -79,13 +79,13 @@ export function handlingsnoekler(k: Kommando, p: SakenPaaDagen): Handlingsnoekke
  * Saken slik den var dagen kommandoen oppgir at brevet ble sendt (OV-U98), og saken nå for et brev
  * fra løsningen. Avvisningen og skrivingen lager den her, én gang per kommando.
  */
-export const sakenForKommandoen = (u: Utledning, k: Kommando): SakenPaaDagen =>
+export const sakenForKommandoen = (u: Utledning, k: Kommando): Utledning =>
   sakenPaaDagen(u, erRegistrering(k) ? kalenderdag(k.sendt) : null);
 
 export function avvisning(
   k: Kommando,
   part: Part,
-  p: SakenPaaDagen,
+  p: Utledning,
   regler: Regelsett,
   svarstandpunkter: Svarstandpunkter,
   brevetsDato: string,

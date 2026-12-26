@@ -20,12 +20,10 @@ import { foerDagen, kalenderdag } from '../../format/leser.ts';
 import { norskDato } from '../../frosset/brevdeler.ts';
 import { gjelderVarslingsplikten } from '../../frosset/byggeklosser.ts';
 import { BEGRUNNELSESPUNKTENE, begrunnelseskravet } from '../../regler/forhold.ts';
-import { datoenSomGjelder } from '../../utledning/dagene.ts';
-import { sendtFoerSisteKrav } from '../../utledning/gjeldende.ts';
 import { paaberopelseFor } from '../../utledning/predikater.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import { kravSomVarsler, varseletFoerSvaret } from '../../utledning/varslene.ts';
-import { sakenNaa, type SakenPaaDagen } from '../../utledning/rettingen.ts';
+import { type Utledning } from '../../utledning/rettingen.ts';
 import { innsigelseneFoer } from '../../utledning/innsigelser.ts';
 import { avvis, type Avvisning, type Krav, type OppgittDatofelt } from '../../typer.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
@@ -250,7 +248,7 @@ export function varseletEtter322(sendt: string, u: Utledning, regler: Regelsett)
     );
   // OV-U102: et krav utenfor rekken kan gi datoen påberopelsen først ble sendt. Punkt 19 i
   // samlevedtaket for retting av sendt brev (MM-U59): datoen som gjelder etter en retting.
-  const dagen = (k: Pick<Krav, 'id' | 'dokument'>) => datoenSomGjelder(u, k);
+  const dagen = (k: Pick<Krav, 'id' | 'dokument'>) => datoenDetBleSendt(u, k);
   const krav = kravSomVarsler('32.2', u.spor.forhold, () => true);
   const id = varseletFoerSvaret([], krav, () => true, dagen);
   const foerst = krav.find((k) => k.id === id);
@@ -363,7 +361,7 @@ export const SKRIVING_I_FORHOLDET = {
   kravinnhold: (innhold) => innhold,
   varsler(k, u, brevet, nyId, regler) {
     if (!gjelderVarslingsplikten(k, regler)) return {};
-    const varsler = varsleneINyPaaberopelse(sakenNaa(u), brevet, nyId);
+    const varsler = varsleneINyPaaberopelse(u, brevet, nyId);
     return varsler ? { varsler } : {};
   },
   svaret: nyttSvarPaaForholdet,
@@ -373,12 +371,8 @@ type Forholdsfelt = 'grunnlag_varslet_i_tide' | 'resultat';
 export type LagIForholdet = Utkastlag<ForutsetningIForholdet, Forholdsfelt>;
 
 /** Lagene i svarutkastet regnes av de samme standpunktene og virkningene som brevet (#2181). */
-export function lagIForholdet(
-  utkast: Svarutkast,
-  p: SakenPaaDagen,
-  regler: Regelsett
-): LagIForholdet {
-  const u = p.saken;
+export function lagIForholdet(utkast: Svarutkast, p: Utledning, regler: Regelsett): LagIForholdet {
+  const u = p;
   const krav = paaberopelseFor(utkast, u);
   if (!krav) throw new Error('Påberopelsen svarutkastet gjelder, finnes ikke.');
   const v = utkast.vurderinger;

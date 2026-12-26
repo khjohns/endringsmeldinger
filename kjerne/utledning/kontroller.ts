@@ -4,7 +4,6 @@
  * (#1783). Bryter en rad dem, er saken ikke forstått (MM-U2).
  */
 
-import { erRegistrert } from '../format/leser.ts';
 import { KONTROLLER_I_VEDERLAGET } from '../spor/vederlag/utledning.ts';
 import { KONTROLLER_I_FRISTEN } from '../spor/frist/utledning.ts';
 import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
@@ -30,7 +29,6 @@ import type {
   Bakover,
   Element,
   FaltFoer,
-  GjaldtVedSvaret,
   Henvisning,
   LestVarsel,
   Sporskontroller,

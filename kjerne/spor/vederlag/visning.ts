@@ -9,7 +9,6 @@ import { postlisten, type Paaberopt, type Vederlagspost } from './frysing.ts';
 import { posteneUtenFastBeloep } from './tekst.ts';
 import { beloep, NULL_OERE, tilTall } from '../../regler/beloep.ts';
 import type { Vederlagsresultat } from '../../regler/typer.ts';
-import { datoenSomGjelder } from '../../utledning/dagene.ts';
 import { varselEtter3412KrevesIkke } from '../../utledning/gjeldende.ts';
 import {
   lageneISvaret,
@@ -17,7 +16,7 @@ import {
   vurdertVedRegistreringen,
 } from '../../utledning/predikater.ts';
 import type { Utledning } from '../../utledning/typer.ts';
-import { sakenNaa, type SakenPaaDagen } from '../../utledning/rettingen.ts';
+import { type Utledning } from '../../utledning/rettingen.ts';
 import type {
   EnighetIRapporten,
   Enighetsvirkning,
@@ -130,8 +129,8 @@ export interface VarseletIEtEldreKrav extends VarselIEtEldreKrav {
  * datoen som gjelder for det på dagen `p`, så byggherren ser hvilket brev som er varselet for posten
  * (D-15, U-15, A2 og A3 i #2509).
  */
-export function varseleneIEldreKrav(p: SakenPaaDagen): VarseletIEtEldreKrav[] {
-  const u = p.saken;
+export function varseleneIEldreKrav(p: Utledning): VarseletIEtEldreKrav[] {
+  const u = p;
   return varslerIEldreKrav(p).map((v) => {
     const krav = slikDenVises(u).spor.vederlag.kravUtenforRekken.find(
       (k) => k.dokument === v.dokument
@@ -139,7 +138,7 @@ export function varseleneIEldreKrav(p: SakenPaaDagen): VarseletIEtEldreKrav[] {
     const retting = sisteRettingFor(p.rettinger, krav.id);
     return {
       ...v,
-      sendt: datoenSomGjelder({ journal: u.journal, rettinger: [...p.rettinger] }, krav),
+      sendt: datoenDetBleSendt({ journal: u.journal, rettinger: [...p.rettinger] }, krav),
       ...(retting ? { rettetIDokument: retting.dokument } : {}),
     };
   });
@@ -147,7 +146,7 @@ export function varseleneIEldreKrav(p: SakenPaaDagen): VarseletIEtEldreKrav[] {
 
 export const VISNING_I_VEDERLAGET = {
   // OV-U15: der TE krever endring, kreves det ikke varsel etter § 34.1.2 (§ 34.1.1).
-  varseletikett: (u) => (varselEtter3412KrevesIkke(sakenNaa(u)) ? 'varsel_kreves_ikke' : null),
+  varseletikett: (u) => (varselEtter3412KrevesIkke(u) ? 'varsel_kreves_ikke' : null),
   paaleggFrafalt: () => false,
   kravetErEtterspurt: () => false,
   senkning: SENKNING_I_VEDERLAGET,

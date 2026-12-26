@@ -6,25 +6,22 @@
 import type { Subsidiaergrunn } from '../regler/forhold.ts';
 import type { ForesporselOgSvar } from '../spor/frist/frysing.ts';
 import type {
+  LagtTil,
   BestridtUtsagn,
   Dokument,
   Domenehendelse,
   Enighetsgrunnlag,
-  IkkeFyltUt,
   Innsigelseshjemmel,
   Krav,
   Kravpostvarselhjemmel,
   OppgittDatofelt,
-  Opplysning,
   Part,
   Spor,
   Standpunktsvirkning,
   Svar,
   Utsagn as Utsagnet,
   Varselhjemmel,
-  Vedlegg,
 } from '../typer.ts';
-import type { Retting } from './rettingen.ts';
 
 export type LestVarsel = Extract<Utsagnet, { art: 'varsel' }>;
 /** Et varsel byggherren tar stilling til, eller et krav eller en begrunnelse som regnes som varselet. */
@@ -45,12 +42,6 @@ export interface Svarberegning {
   svar: Svar;
   /** Virkningen standpunktene hadde slik brevet uttrykte dem (MM-U9). */
   virkninger: Standpunktsvirkning[];
-  /**
-   * Standpunktene etter § 33.4 og § 34.1.2 som gjelder et annet varsel enn det som er
-   * registrert nå.
-   * Svaret står med sin virkning (OV-U5), og bare visningen leser dette.
-   */
-  gjaldtEtAnnetVarsel: string[];
   /**
    * Designdelen i samlevedtaket for retting av sendt brev (MM-U59): TEs opplysning om datoen
    * etter VS-U26 som var TEs siste da svaret på grunnlaget ble gitt (`Datoopplysning.id`).
@@ -131,28 +122,12 @@ export interface Avslutning {
 /** Det et element falt bort ved, og saksversjonen det falt bort i. */
 export interface Bortfall extends Avslutning {
   versjon: number;
-  /**
-   * Dagen elementet falt bort: dagen for trekket eller aksepten, og for påberopelsen før en aksept lagt
-   * til dagen den nye versjonen ble sendt (DT-10).
-   */
-  fra: string | null;
 }
 
 export interface Sporutledning {
   krav: Krav[];
-  /**
-   * OV-U102: kravene sendt før totalentreprenørens siste krav i sporet, i rekkefølgen de ble lagt
-   * til. De blir ikke gjeldende, men datoen regnes med for hvilket varsel som kom først
-   * (`kravSomVarsler`).
-   */
-  kravUtenforRekken: Krav[];
   gjeldendeKrav: Krav | null;
   svar: Svar[];
-  /**
-   * OV-U103: byggherrens svar sendt før det gjeldende svaret på samme kravversjon, i rekkefølgen
-   * de ble lagt til. De blir ikke gjeldende og erstatter ikke det nyere svaret.
-   */
-  svarUtenforRekken: Svar[];
   gjeldendeSvar: Svar | null;
   /** Byggherrens siste svar i sporet: `gjeldendeSvar`, ellers svaret på den siste besvarte versjonen. */
   sisteSvar: Svar | null;
@@ -199,50 +174,21 @@ export interface Element {
   art: 'dokument' | 'krav' | 'svar' | 'standpunkt' | 'opplysning' | Utsagnet['art'];
 }
 
-/** Datoen én side oppga at korrespondansen ble sendt (OV-U123 punkt 11). */
-export interface OppgittDato {
-  dokument: string;
-  /** Kalenderdagen, eller `null` når den oppgitte datoen ikke kan leses. */
-  sendt: string | null;
-  oppgittAv: Part;
-}
-
 /**
- * OV-U132, U-10 i BF-49: de gjeldende registreringene av samme korrespondanse. Tråden viser den én
- * gang, ved avsenderens siste registrering (`dokument`), med datoen hver registrering oppga
- * (`datoer`, i journalens rekkefølge). `ogsaa` er de andre registreringene. `henvisningFra` er
- * sidene som oppga at det er samme korrespondanse (OV-U134).
+ * OV-U132, U-10 i BF-49: de gjeldende dokumentene som er samme korrespondanse. Tråden viser den én
+ * gang, ved avsenderens siste (`dokument`), med datoen hvert dokument oppga (`datoer`, i journalens
+ * rekkefølge). `ogsaa` er de andre. `henvisningFra` er sidene som oppga at det er det samme (OV-U134).
  */
 export interface SammeKorrespondanse {
   dokument: string;
   ogsaa: string[];
-  datoer: OppgittDato[];
+  datoer: { dokument: string; sendt: string; oppgittAv: Part }[];
   henvisningFra: Part[];
 }
 
-/**
- * OV-U4, OV-U16: et brev registrert som dokumentasjon, slik den som registrerte oppga det.
- * Appen utleder ingenting av det. `rettetAv` er rettingen etter OV-U17 eller OV-U18.
- */
-export interface RegistrertBrev {
-  dokument: string;
-  /** Parten som sendte brevet (OV-U79). */
-  avsender: Part;
-  /** Parten som la til brevet og kan rette registreringen (OV-U17). */
-  lagtTilAv: Part;
-  sendt: string;
-  beskrivelse: string;
-  spor: Spor[];
-  dokumentasjon: Vedlegg[];
+/** Et dokument i saken. `rettetAv` er rettingen av det (OV-U17, OV-U18). */
+export interface DokumentISaken extends LagtTil {
   rettetAv: string | null;
-  /** D-12 i BF-49: skjemaet parten avbrøt, for merket i visningen. Ingen regel leser det. */
-  ikkeFyltUt: IkkeFyltUt | null;
-}
-
-export interface DatoVedSvar {
-  gjelder: string;
-  dato: string;
-  dokument: string;
 }
 
 /** EO-saken og brevet med endringsordren saken inngår i, og henvisningsraden i saken. */
@@ -268,9 +214,7 @@ export interface Utledning {
   begrensninger: { hendelse: string; grunn: string }[];
   journal: Domenehendelse[];
   svar: Record<string, Svarberegning>;
-  /** Opplysningene om dokumentene. */
-  opplysninger: { opplysning: Opplysning }[];
-  /** Hvert element i saken, også de uten virkning. */
+  /** Hvert element i brevene i saken. */
   elementer: Record<string, Element>;
   /**
    * Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59): TEs opplysninger om datoen
@@ -286,23 +230,8 @@ export interface Utledning {
    * (punkt 16).
    */
   kunnskapsdatoer: Kunnskapsopplysning[];
-  /**
-   * Punkt 8 og 18 i samlevedtaket for retting av sendt brev (MM-U59): TEs rettinger av datoen
-   * for et varsel eller et krav lagt til som korrespondanse, i rekkefølgen i journalen. Datoen
-   * som gjelder, står i `datoenSomGjelder`.
-   */
-  rettinger: Retting[];
   /** Varslene hvert svar tar stilling til, slik saken var da svaret ble sendt (VS-U137 punkt 13). */
   varsleneVedSvaret: Record<string, VarseletVedSvaret[]>;
-  /** U-7 i BF-50: dato og kilde ved svarbrevet, når datoen ble rettet etter svaret. */
-  datoerVedSvar: Record<string, DatoVedSvar[]>;
-  /**
-   * MM-U43 punkt 9: elementer i et registrert brev
-   * som strider mot en enighet eller mot at saken er sperret. Brevet bevares og
-   * vises, elementet har ingen virkning på utfallet, og ingenting sperres. Det er
-   * appens vurdering, atskilt fra det parten sa (HF-U2, MM-U12 (opphevet av MM-U50)).
-   */
-  utenVirkning: { element: string; hendelse: string; grunn: string }[];
   /** Sporene med det som står. Det som er falt bort, står i `bortfalt` (OV-U144). */
   spor: Record<Spor, Sporutledning>;
   /**
@@ -353,23 +282,12 @@ export interface Utledning {
    */
   endringsordre: 'ja' | 'nei';
   /**
-   * OV-U4, OV-U16: brevene registrert som dokumentasjon, også når saken ikke er forstått.
-   * Ingen regel leser dem; visningen viser dem.
+   * Dokumentene partene har lagt til, også når saken ikke er forstått. Ingen regel om utfallet leser dem
+   * (OV-U150 punkt 1).
    */
-  registrerteBrev: RegistrertBrev[];
-  /**
-   * OV-U130–OV-U132: korrespondansen begge sider har lagt til, og som en av dem har oppgitt er samme
-   * korrespondanse, også når saken ikke er forstått. Ingen regel leser den; visningen og merknaden
-   * etter OV-U86 leser den.
-   */
+  dokumentene: DokumentISaken[];
+  /** Dokumentene en part har oppgitt er samme korrespondanse (OV-U130 til OV-U132). Bare visningen leser det. */
   sammeKorrespondanse: SammeKorrespondanse[];
-  /** OV-U19, OV-U21: de registrerte brevene appen ikke vurderer innholdet i. Leses av visningen. */
-  ikkeVurderteBrev: string[];
-  /**
-   * OV-U104: et element i et brev lagt til med datoen det ble sendt, som utledningen sammenliknet
-   * med et element sendt samme dag (`med`). Rekkefølgen innen dagen er ukjent.
-   */
-  sendtSammeDag: { element: string; med: string }[];
   /**
    * OV-U89 punkt 13, OV-U15: påberopelsesversjonene der saken gjelder en endring, så § 34.1.2 ikke
    * krever varsel (`hjemmelenGjelder`). Leses gjennom `varselEtter3412KrevesIkke`.
@@ -388,12 +306,6 @@ export type Bakover = (fra: string, til: string) => boolean;
  * trekket og aksepten den falt bort ved, sto den.
  */
 export type FaltFoer = (fra: string, til: string) => boolean;
-/** Dagen som gjaldt for varselet eller kravet `v` da svaret `svar` ble sendt (`datoEtterRettingene`). */
-export type GjaldtVedSvaret = (
-  v: Pick<Krav, 'id' | 'dokument'>,
-  svar: Pick<Krav, 'id' | 'dokument'>
-) => string | null;
-
 /**
  * Lesereglene i 4.2 som er sporets egne, og det utledningen ellers leser av sporet. Hver
  * leseregel gir en begrensning med `ugyldig`, eller `null` for kravversjonen.
@@ -404,19 +316,12 @@ export interface Sporskontroller {
    * de andre kravversjonene i sporet (`kravversjoneneKravetProevesMot`).
    */
   kravet(k: Krav, tidligere: readonly Krav[], andre: readonly Krav[]): string | null;
-  /**
-   * Kravversjonene i sporet og kravene utenfor rekken (`utenfor`) mot varslene. `eldre` gir kravene utenfor rekken sendt før
-   * kravversjonen og lagt til før den, i rekkefølgen de ble sendt. `sendtFoerKravet` sier om
-   * varselet er sendt samme dag som kravversjonen eller før, med datoen som gjaldt den dagen.
-   */
+  /** Kravversjonene i sporet mot varslene. */
   kravene(
     krav: readonly Krav[],
-    utenfor: readonly Krav[],
     varsler: readonly LestVarsel[],
     bakover: Bakover,
-    ugyldig: Ugyldig,
-    eldre: (k: Krav) => readonly Krav[],
-    sendtFoerKravet: (v: LestVarsel, k: Krav) => boolean
+    ugyldig: Ugyldig
   ): void;
   /** Svaret `s` mot kravversjonen det gjelder. */
   svaret(s: Svar, krav: Krav, ugyldig: Ugyldig): void;
@@ -438,12 +343,12 @@ export interface Sporskontroller {
 
 /** Utsagnene i saken en kontroll i sporet (`Sporskontroller.saken`) kan lese. */
 export interface Saksutsagn {
-  /** Dokumentet i hver hendelse i journalen, i rekkefølge. */
+  /** Brevene i journalen, i rekkefølge. */
   dokumenter: readonly Dokument[];
   foresporsler: readonly Utsagn<'foresporsel'>[];
   henvisninger: readonly Henvisning[];
   elementer: Record<string, Element>;
-  /** Hvert krav i saken, også de uten virkning (MM-U43 punkt 9). */
-  kravMedUten: ReadonlyMap<string, Krav>;
+  /** Hvert krav i saken. */
+  alleKrav: ReadonlyMap<string, Krav>;
   besvart: readonly ForesporselOgSvar[];
 }

@@ -21,7 +21,7 @@ import { ELDRE_SVAR } from './forutsetninger.ts';
 import { datoEtterRettingene } from '../utledning/rettingen.ts';
 import { detSomRettes, type DetSomRettes } from './rettingen.ts';
 import { klarOverUtgiftene, norskDato } from '../frosset/brevdeler.ts';
-import { datoFor, dokumenterI, kalenderdag } from '../format/leser.ts';
+import { dokumenterI, kalenderdag } from '../format/leser.ts';
 import { erKalenderdato } from '../format/skjema.ts';
 import {
   BARE_LAGT_TIL,
@@ -42,13 +42,7 @@ import { avvikIResultatet, regnUtSvar, utenforOmfanget } from '../frosset/utregn
 
 import { svaretBlirEndringsordre } from '../frosset/frysing.ts';
 
-import { datoenSomGjelder } from '../utledning/dagene.ts';
-import {
-  paaberopelsenPaaDagen,
-  sendtFoerGjeldendeSvar,
-  varselEtter3412KrevesIkke,
-  svaretSomKanGodtas,
-} from '../utledning/gjeldende.ts';
+import { varselEtter3412KrevesIkke, svaretSomKanGodtas } from '../utledning/gjeldende.ts';
 import { svarkjeden } from '../utledning/kontroller.ts';
 import {
   erGjeldendeRegistrering,
@@ -58,7 +52,6 @@ import {
 } from '../utledning/registreringen.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { kravSomVarsler, varsleneOgsaaEtter3412 } from '../utledning/varslene.ts';
-import { sakenNaa } from '../utledning/rettingen.ts';
 import { varslerOgsaaEtter3412 } from '../regler/vederlag.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import {
@@ -90,7 +83,7 @@ import {
   erKravspor,
 } from '../typer.ts';
 import { DATOEN_GJELDER, oppgittDato, kategori } from '../spor/forhold/format.ts';
-import type { SakenPaaDagen } from '../utledning/rettingen.ts';
+import type { Utledning } from '../utledning/rettingen.ts';
 
 /**
  * Standpunktene i et svarutkast med serverens utregning, lest slik brevet lagrer dem.
@@ -112,17 +105,13 @@ export interface Sporsnyttelast {
   /**
    * Det i svaret som strider mot partens tidligere svar i sporet, eller `null`.
    */
-  svarsperre(s: Svarutkast, krav: Krav, p: SakenPaaDagen): Avvisning | null;
+  svarsperre(s: Svarutkast, krav: Krav, p: Utledning): Avvisning | null;
   /**
    * Det i kravet som strider mot kravversjonene før i sporet, eller `null`. Dagen i `p` er dagen et
    * krav lagt til ble sendt, og `null` for et krav fra løsningen (OV-U118). `dag` er dagen kravet
    * sendes eller ble sendt, også for et krav fra løsningen (OV-U104).
    */
-  kravsperre(
-    k: Extract<Kommando, { type: 'krav' }>,
-    p: SakenPaaDagen,
-    dag: string
-  ): Avvisning | null;
+  kravsperre(k: Extract<Kommando, { type: 'krav' }>, p: Utledning, dag: string): Avvisning | null;
   /** Utdypningen kravet i sporet må ha under den låste teksten (`kravetsUtdypning`), eller `null`. */
   utdypning(k: Extract<Kommando, { type: 'krav' }>, regler: Regelsett): Avvisning | null;
   /** Datoen TE oppgir i kravet i sporet og det den gjelder (`oppgittDatoI`), eller `null`. */
@@ -150,7 +139,7 @@ const nyttelastI = (spor: Spor): Sporsnyttelast => iSporet(NYTTELAST, spor);
  */
 function kontrollerSvar(
   s: Svarutkast,
-  p: SakenPaaDagen,
+  p: Utledning,
   regler: Regelsett,
   svarstandpunkter: Svarstandpunkter,
   utdypningKreves: boolean
@@ -180,7 +169,7 @@ function kontrollerSvar(
       'ALLEREDE_SVART',
       'Kravversjonen har alt et svar som ble sendt samme dag eller tidligere.'
     );
-  const paaberopelse = erKravspor(s.spor) ? paaberopelsenPaaDagen(p) : null;
+  const paaberopelse = erKravspor(s.spor) ? p.spor.forhold.gjeldendeKrav : null;
   if (erKravspor(s.spor) && !paaberopelse)
     return avvis('PAABEROPELSE_IKKE_SENDT', 'Påberopelsen var ikke sendt da svaret ble sendt.');
   if (s.regelversjon !== regler.versjon)
@@ -237,7 +226,7 @@ function kontrollerSvar(
 function kontrollerSvaretPaaVarselet(
   s: Svarutkast,
   varselet: Svaretsvarsel | VarsleneIKravet,
-  p: SakenPaaDagen,
+  p: Utledning,
   svarstandpunkter: Svarstandpunkter,
   paaberopelse: Krav
 ): Avvisning | null {
@@ -246,7 +235,7 @@ function kontrollerSvaretPaaVarselet(
       ? vurderingeneISvaretBarePaaVarselet(
           s,
           varselet.poster,
-          p.saken.spor.vederlag.krav.find((k) => k.id === varselet.krav)!,
+          p.spor.vederlag.krav.find((k) => k.id === varselet.krav)!,
           p
         )
       : varselet.hjemmel === '33.4'
@@ -270,7 +259,7 @@ function kontrollerSvaretPaaVarselet(
  */
 export function utenInnsigelseAvvisning(
   svarene: readonly { spor: Spor; gjelder: string; standpunkter: Standpunkt[] }[],
-  p: SakenPaaDagen
+  p: Utledning
 ): Avvisning | null {
   return svarene.length &&
     !svarene.some((x) => x.standpunkter.some((st) => sierNoeOmVarselet(st, x, p)))
@@ -293,8 +282,7 @@ function medSvarPaaVarsler(svarstandpunkter: Svarstandpunkter) {
     if (!('spor' in krav)) svarene.push({ spor: s.spor, gjelder: s.gjelder, standpunkter });
     return standpunkter;
   };
-  const utenInnsigelse = (p: SakenPaaDagen): Avvisning | null =>
-    utenInnsigelseAvvisning(svarene, p);
+  const utenInnsigelse = (p: Utledning): Avvisning | null => utenInnsigelseAvvisning(svarene, p);
   return { kontroll, utenInnsigelse };
 }
 
@@ -307,7 +295,7 @@ function medSvarPaaVarsler(svarstandpunkter: Svarstandpunkter) {
 export function sierNoeOmVarselet(
   st: Standpunkt,
   { spor, gjelder }: { spor: Spor; gjelder: string },
-  p: SakenPaaDagen
+  p: Utledning
 ): boolean {
   if (st.art === 'justering') return true;
   if (st.art !== 'rettidighet') return false;
@@ -343,8 +331,7 @@ const erVarselOmForholdet = (hjemmel: string): hjemmel is VarselOmForholdet =>
  * etter § 34.1.2, også når det ikke er det første (VS-U117, VS-U118).
  */
 const kontrolleresMotPaaberopelsen = (hjemmel: Varselhjemmel, u: Utledning): boolean =>
-  erVarselOmForholdet(hjemmel) ||
-  (varslerOgsaaEtter3412(hjemmel) && !varselEtter3412KrevesIkke(sakenNaa(u)));
+  erVarselOmForholdet(hjemmel) || (varslerOgsaaEtter3412(hjemmel) && !varselEtter3412KrevesIkke(u));
 
 /**
  * Det som hindrer et varsel etter `hjemmel` lagt til med datoen `sendt`, eller `null`: varselet
@@ -437,7 +424,7 @@ function varslerOmForholdet(
   const krav = hjemmelenGjelder(hjemmel, u.spor.forhold.gjeldendeKrav, regler)
     ? kravSomVarsler(hjemmel, s, () => true)
     : [];
-  const ogsaa = hjemmel === '34.1.2' ? varsleneOgsaaEtter3412(sakenNaa(u)) : [];
+  const ogsaa = hjemmel === '34.1.2' ? varsleneOgsaaEtter3412(u) : [];
   return { varsler: [s.varsler[hjemmel], ...ogsaa].filter((v) => v !== undefined), krav };
 }
 
@@ -456,7 +443,7 @@ function korrigeringEtterVarslene(
   for (const hjemmel of VARSLER_OM_FORHOLDET) {
     const { varsler, krav } = varslerOmForholdet(hjemmel, u, regler);
     const [sendt = null] = [...varsler, ...krav]
-      .map((v) => datoenSomGjelder(u, v))
+      .map((v) => datoenDetBleSendt(u, v))
       .filter((d) => d !== null)
       .sort();
     if (sendt !== null && sendt < ny)
@@ -469,7 +456,7 @@ function korrigeringEtterVarslene(
   for (const spor of ['frist', 'vederlag'] as const) {
     const { krav, kravUtenforRekken } = u.spor[spor];
     const [sendt = null] = [...krav, ...kravUtenforRekken]
-      .map((x) => datoenSomGjelder(u, x))
+      .map((x) => datoenDetBleSendt(u, x))
       .filter((d) => d !== null)
       .sort();
     if (sendt !== null && ny > sendt)
@@ -506,7 +493,7 @@ function kontrollerRettingen(
   // Forutsetningene avviser en retting uten noe å rette (`rettingen`).
   if (!d) return null;
   const ny = kalenderdag(k.dato);
-  const gjelder = datoenSomGjelder(u, d.element);
+  const gjelder = datoenDetBleSendt(u, d.element);
   const hva = detSomRettesHeter(d);
   if (ny === null || gjelder === null)
     return avvis(
@@ -527,7 +514,7 @@ function kontrollerRettingen(
   // eldre påberopelse kan være sendt før det, og er da det første varselet (VS-U86 punkt 6, OV-U102).
   const { krav, varsler } = u.spor.forhold;
   const varselet = krav.some((x) => x.id === d.element.id) ? varsler['32.2'] : undefined;
-  const varslet = varselet ? datoenSomGjelder(u, varselet) : null;
+  const varslet = varselet ? datoenDetBleSendt(u, varselet) : null;
   if (varslet !== null && ny < varslet)
     return avvis(
       'VARSEL_ETTER_PAABEROPELSEN',
@@ -827,10 +814,10 @@ function henvisningenIInnlegget(gjelder: string, u: Utledning): Avvisning | null
  */
 function endringsordren(
   svar: readonly Svarutkast[],
-  p: SakenPaaDagen,
+  p: Utledning,
   regler: Regelsett
 ): Avvisning | null {
-  const u = p.saken;
+  const u = p;
   const s = svar.find((x) => x.spor === 'forhold');
   if (!s) return null;
   if (u.registrerteBrev.some((b) => b.dokument === s.gjelder))
@@ -856,7 +843,7 @@ function endringsordren(
 export function nyttelastkontroll(
   k: Kommando,
   part: Part,
-  p: SakenPaaDagen,
+  p: Utledning,
   regler: Regelsett,
   svarstandpunkter: Svarstandpunkter,
   brevetsDato: string,
@@ -864,7 +851,7 @@ export function nyttelastkontroll(
 ): Avvisning | null {
   const felles = fellesHindre(k, part, p, regler, brevetsDato);
   if (felles) return felles;
-  const u = p.saken;
+  const u = p;
   switch (k.type) {
     case 'krav':
       return kravetsNyttelast(k, p, regler, brevetsDato, utdypningKreves);
@@ -911,7 +898,7 @@ export function nyttelastkontroll(
 function fellesHindre(
   k: Kommando,
   part: Part,
-  p: SakenPaaDagen,
+  p: Utledning,
   regler: Regelsett,
   brevetsDato: string
 ): Avvisning | null {
@@ -944,13 +931,13 @@ function fellesHindre(
 /** Det i kravet som strider mot bestridelsen eller kravversjonene før (`Sporsnyttelast.kravsperre`). */
 export const kravsperren = (
   k: Extract<Kommando, { type: 'krav' }>,
-  p: SakenPaaDagen,
+  p: Utledning,
   dag: string
-): Avvisning | null => kravetIBestridelsen(k, p.saken) ?? nyttelastI(k.spor).kravsperre(k, p, dag);
+): Avvisning | null => kravetIBestridelsen(k, p) ?? nyttelastI(k.spor).kravsperre(k, p, dag);
 
 function kravetsNyttelast(
   k: Extract<Kommando, { type: 'krav' }>,
-  p: SakenPaaDagen,
+  p: Utledning,
   regler: Regelsett,
   brevetsDato: string,
   utdypningKreves: boolean
@@ -977,7 +964,7 @@ function kravetsNyttelast(
  */
 function fristvarseletVedKravet(
   k: Extract<Kommando, { type: 'krav' }>,
-  u: SakenPaaDagen['saken']
+  u: Utledning
 ): Avvisning | null {
   const varsel = u.spor.frist.varsler['33.4'];
   if (!varsel || !k.varsel) return null;
@@ -1016,7 +1003,7 @@ function fristvarseletVedKravet(
 
 function svarbrevet(
   k: Extract<Kommando, { type: 'brev' }>,
-  p: SakenPaaDagen,
+  p: Utledning,
   regler: Regelsett,
   svarstandpunkter: Svarstandpunkter,
   utdypningKreves: boolean
@@ -1037,12 +1024,12 @@ function svarbrevet(
 
 function revisjonen(
   k: Extract<Kommando, { type: 'revisjon' }>,
-  p: SakenPaaDagen,
+  p: Utledning,
   regler: Regelsett,
   svarstandpunkter: Svarstandpunkter,
   utdypningKreves: boolean
 ): Avvisning | null {
-  const sporet = p.saken.spor[k.svar.spor];
+  const sporet = p.spor[k.svar.spor];
   // VS-U77 punkt 33: det nye svaret på et varsel erstatter det forrige på samme varsel.
   // VS-U96 punkt 33 og 38: svarene bare på varselet er én kjede på tvers av kravversjonene.
   const kjeden = svarkjeden({ ...k.svar, bareVarselet: k.svar.bare_varselet === true });
@@ -1065,7 +1052,7 @@ function revisjonen(
 
 function aksepten(
   k: Extract<Kommando, { type: 'aksept' }>,
-  u: SakenPaaDagen['saken'],
+  u: Utledning,
   regler: Regelsett
 ): Avvisning | null {
   // KA-U88 punkt 7, KA-U92: aksepten gjelder svaret `svaretSomKanGodtas` gir. En aksept som legges til, gjelder

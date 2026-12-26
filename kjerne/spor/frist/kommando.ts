@@ -8,12 +8,11 @@ import { standpunkterISvaret } from '../../format/leser.ts';
 import { feilI, objekt } from '../../format/skjema.ts';
 import type { Subsidiaergrunn } from '../../regler/forhold.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
-import { kravversjoneneKravetProevesMot } from '../../utledning/gjeldende.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import { varseletFoerBrevet, varseletForNyttSvar } from '../../utledning/varslene.ts';
-import { alleKraveneMedEldre, beggeDelene } from '../../utledning/bortfallet.ts';
+import { alleKravene, beggeDelene } from '../../utledning/bortfallet.ts';
 import { innsigelseneFoer, svarenePaaKravFoer } from '../../utledning/innsigelser.ts';
-import type { SakenPaaDagen } from '../../utledning/rettingen.ts';
+import type { Utledning } from '../../utledning/rettingen.ts';
 import {
   avvis,
   type Avvisning,
@@ -106,7 +105,7 @@ const utdypningIFristen = (): Avvisning | null =>
  */
 export function fristeneIKravetStrider(
   k: Pick<Extract<Kommando, { type: 'krav' }>, 'innhold'>,
-  { saken, dag }: SakenPaaDagen
+  { saken, dag }: Utledning
 ): { avvisning: Avvisning; grunn: string; toGanger: number | null } | null {
   const { tidligere, andre } = kravversjoneneKravetProevesMot(saken, 'frist', dag);
   const strid = stridenIFristene(
@@ -124,7 +123,7 @@ export function fristeneIKravetStrider(
     : null;
 }
 
-const fristsperre = (k: Extract<Kommando, { type: 'krav' }>, p: SakenPaaDagen) =>
+const fristsperre = (k: Extract<Kommando, { type: 'krav' }>, p: Utledning) =>
   fristeneIKravetStrider(k, p)?.avvisning ?? null;
 
 /** Nyttelastkontrollen i fristen (`NYTTELAST`). */
@@ -189,7 +188,7 @@ export const STANDPUNKTER_I_FRISTEN: Sporsstandpunkter = (v, krav, p, nyId) =>
     v,
     krav,
     () => varseletForNyttSvar(p, '33.4'),
-    foresporselForFristsvar(p.saken),
+    foresporselForFristsvar(p),
     nyId
   );
 
@@ -211,11 +210,8 @@ export function fristvarseletSvaretGjelder(
  * som i svaret på kravet (`varseletForNyttSvar`), med datoene som gjaldt dagen svaret ble sendt
  * (MM-U59 punkt 8, OV-U98).
  */
-export function fristvarseletIKravet(
-  p: SakenPaaDagen,
-  gjelder: string
-): Svaretsvarsel<'33.4'> | null {
-  const sporet = p.saken.spor.frist;
+export function fristvarseletIKravet(p: Utledning, gjelder: string): Svaretsvarsel<'33.4'> | null {
+  const sporet = p.spor.frist;
   if (!sporet.krav.some((k) => k.id === gjelder)) return null;
   const v = varseletFoerBrevet(p, '33.4');
   return v !== undefined && v !== sporet.varsler['33.4']?.id ? { id: v, hjemmel: '33.4' } : null;
@@ -227,11 +223,11 @@ export function fristvarseletIKravet(
  * kravene sendt til og med dagen det ble sendt (`svarenePaaKravFoer`, OV-U98).
  */
 export function hindrerSvaretPaaFristvarselet(
-  p: SakenPaaDagen,
+  p: Utledning,
   gjelder: string,
   hva: 'Svaret' | 'Revisjonen'
 ): Avvisning | null {
-  const sporet = p.saken.spor.frist;
+  const sporet = p.spor.frist;
   // VS-U96 punkt 33 og 38: svarene bare på varselet i kravet er én kjede (`svarkjeden`).
   const bare = sporet.krav.some((k) => k.id === gjelder);
   const forrige = sporet.svarPaaVarsler.some((x) =>
@@ -326,8 +322,8 @@ function spoersmaaletFor(s: Standpunkt): Fristspoersmaal | null {
  * leses da med innsigelsen som står (VS-U119). Står en innsigelse fra før, er spørsmålet besvart med den
  * (`innsigelseneFoer`).
  */
-function utfylt(v: Svarutkast['vurderinger'], p: SakenPaaDagen, krav: Krav) {
-  const u = p.saken;
+function utfylt(v: Svarutkast['vurderinger'], p: Utledning, krav: Krav) {
+  const u = p;
   const kravet = fristkravet(0, foresporselForFristsvar(u));
   const stilte = paakrevdeSpoersmaal(kravet).map(([felt]) => felt);
   // VS-U119: et svar lagt til (`p.dag`) kan la være å si noe om varselet.
@@ -372,8 +368,8 @@ const ugyldigeDager = (d: unknown): boolean =>
  * dagene som er vurdert (#1796). Kaster `UgyldigVurdering` når vurderingene av
  * fristene ikke er én per frist i kravet.
  */
-export function lagIFristen(utkast: Svarutkast, p: SakenPaaDagen, regler: Regelsett): LagIFristen {
-  const u = p.saken;
+export function lagIFristen(utkast: Svarutkast, p: Utledning, regler: Regelsett): LagIFristen {
+  const u = p;
   const krav = kravetUtkastetGjelder(p, utkast);
   const { v, ubesvart, stilte } = utfylt(utkast.vurderinger, p, krav);
   let n = 0;
@@ -512,7 +508,7 @@ function fristeneSomLagres(
   u: Utledning,
   kontekst: Pick<Kontekst, 'nyId' | 'kontraktsfrister'>
 ): Record<string, unknown> {
-  const { eier } = fristeneISporet(u.spor.frist.krav, alleKraveneMedEldre(u, 'frist'));
+  const { eier } = fristeneISporet(u.spor.frist.krav, alleKravene(u, 'frist'));
   const frister = (innhold.frister as Record<string, unknown>[]).map((p) => {
     const id = (p.id as string | undefined) ?? eier.get(fristnoekkel(p)) ?? kontekst.nyId();
     const f = registrertFrist(p.frist_id, kontekst.kontraktsfrister);

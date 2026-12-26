@@ -6,6 +6,7 @@
  * arkitekturtesten håndhever det.
  */
 
+import { datoenDetBleSendt } from './dagene.ts';
 import { registrertDato, sakstittelen } from '../format/leser.ts';
 import { beloep, NULL_OERE, tilTall } from '../regler/beloep.ts';
 import { KATEGORIER, type Hovedkategori } from '../regler/typer.ts';
@@ -19,7 +20,6 @@ import {
 import { innholdIVederlaget } from '../spor/vederlag/format.ts';
 import { vederlagetIRapporten, type VederlagetIRapporten } from '../spor/vederlag/visning.ts';
 import { type Oppgjoersform, type Part, type Spor } from '../typer.ts';
-import { datoenSomGjelder } from './dagene.ts';
 import {
   endringsordrebrevet,
   erstatter,
@@ -230,7 +230,7 @@ const dagerMellom = (fra: string, til: string): number =>
 function utenSvar(u: Utledning, spor: Spor, dato: string): UtenSvar | null {
   const krav = u.spor[spor].gjeldendeKrav;
   if (!krav || !venterPaaSvar(u, spor)) return null;
-  const gjelder = datoenSomGjelder(u, krav);
+  const gjelder = datoenDetBleSendt(u, krav);
   const oppgitt =
     u.sammeKorrespondanse.find((s) => [s.dokument, ...s.ogsaa].includes(krav.dokument))?.datoer ??
     [];

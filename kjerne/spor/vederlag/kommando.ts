@@ -6,7 +6,7 @@
  * besvart (OV-U32, OV-U33, arbeidsvalget S1-A og S2-A i #1400, 30.10).
  */
 
-import { alleKraveneMedEldre, beggeDelene, varseletMedId } from '../../utledning/bortfallet.ts';
+import { alleKravene, beggeDelene, varseletMedId } from '../../utledning/bortfallet.ts';
 import { liste } from '../../frosset/ordlyd.ts';
 import { kroner } from '../../frosset/tekst.ts';
 import { HJEMMEL } from '../../format/format.ts';
@@ -103,12 +103,7 @@ import {
   type Svar,
   type Vederlagsvarselhjemmel,
 } from '../../typer.ts';
-import { datoenSomGjelder } from '../../utledning/dagene.ts';
-import {
-  kravversjoneneKravetProevesMot,
-  paaberopelsenPaaDagen,
-  varselEtter3412KrevesIkke,
-} from '../../utledning/gjeldende.ts';
+import { varselEtter3412KrevesIkke } from '../../utledning/gjeldende.ts';
 import {
   beloepetSomStaar,
   erFradrag,
@@ -124,7 +119,7 @@ import {
   svarenePaaKravFoer,
   varseletGjelderOgsaa3412,
 } from '../../utledning/innsigelser.ts';
-import { sakenNaa, sakenPaaDagen, type SakenPaaDagen } from '../../utledning/rettingen.ts';
+import { sakenNaa, sakenPaaDagen, type Utledning } from '../../utledning/rettingen.ts';
 import { dokumenterI, foerDagen } from '../../format/leser.ts';
 import type {
   Dokumentvarsel,
@@ -375,7 +370,7 @@ export const KRAVFORM_I_VEDERLAGET = {
  */
 function kravetMotFradraget(
   k: Extract<Kommando, { type: 'krav' }>,
-  { saken: u, dag }: SakenPaaDagen
+  { saken: u, dag }: Utledning
 ): Avvisning | null {
   const staar = somStaar(u.bestridelsen?.utsagn ?? []);
   if (!staar.some(erFradrag) || dag !== null) return null;
@@ -464,7 +459,7 @@ function motFradragUtenBeloep(
  */
 function kravpostsperre(
   k: Extract<Kommando, { type: 'krav' }>,
-  p: SakenPaaDagen,
+  p: Utledning,
   dag: string
 ): Avvisning | null {
   if (k.spor !== 'vederlag') return null;
@@ -494,11 +489,11 @@ const VARSLINGSPLIKTEN_GJELDER_IKKE = avvis(
  * kravene sendt til og med dagen det ble sendt (OV-U98).
  */
 export function hindrerSvaretPaaVarselet(
-  p: SakenPaaDagen,
+  p: Utledning,
   gjelder: string,
   hva: 'Svaret' | 'Revisjonen'
 ): Avvisning | null {
-  const u = p.saken;
+  const u = p;
   const varselet = varseletSvaretGjelder(u, gjelder);
   if (!varselet)
     return avvis(
@@ -564,9 +559,9 @@ function hindrerSvaretIKjeden(
  * VS-U96 punkt 33, OV-U98: vederlagskravene byggherren har svart på med virkning, med svarene sendt
  * til og med dagen (`svarenePaaKravFoer`), med ID-en til svaret. Et krav står én gang per svar.
  */
-function besvarteVederlagskrav(p: SakenPaaDagen): { krav: Krav; svar: string }[] {
+function besvarteVederlagskrav(p: Utledning): { krav: Krav; svar: string }[] {
   const kravene = new Map(
-    [...dokumenterI(p.saken.journal)].flatMap((d) => d.krav.map((k) => [k.id, k] as const))
+    [...dokumenterI(p.journal)].flatMap((d) => d.krav.map((k) => [k.id, k] as const))
   );
   return svarenePaaKravFoer(p, 'vederlag').flatMap(({ s }) => {
     const k = kravene.get(s.gjelder);
@@ -585,7 +580,7 @@ export function kravposteneSomVarsler(u: Utledning, gjelder: string): VarseletIK
   if (!krav) return [];
   return kravposterI(krav).flatMap((p): VarseletIKravposten[] => {
     const hjemmel = varselhjemmel(p);
-    const varselet = varseletForKravposten(sakenNaa(u), krav, p.id);
+    const varselet = varseletForKravposten(u, krav, p.id);
     return hjemmel && (varselet === undefined || !varseletMedId(u, 'vederlag', varselet))
       ? [{ id: p.id, hjemmel }]
       : [];
@@ -597,7 +592,7 @@ export function kravposteneSomVarsler(u: Utledning, gjelder: string): VarseletIK
  * samme varselhjemmel, med svarene sendt til og med dagen (OV-U98).
  */
 export function ubesvartePoster(
-  p: SakenPaaDagen,
+  p: Utledning,
   poster: readonly VarseletIKravposten[]
 ): VarseletIKravposten[] {
   const besvart = new Set(
@@ -613,11 +608,11 @@ export function ubesvartePoster(
  * `gjelder`, eller et nytt svar som erstatter det forrige (`hva`).
  */
 export function hindrerSvaretBarePaaVarselet(
-  p: SakenPaaDagen,
+  p: Utledning,
   gjelder: string,
   hva: 'Svaret' | 'Revisjonen'
 ): Avvisning | null {
-  const u = p.saken;
+  const u = p;
   const poster = kravposteneSomVarsler(u, gjelder);
   if (!poster.length)
     return avvis(
@@ -643,7 +638,7 @@ export function vurderingeneISvaretBarePaaVarselet(
   s: Svarutkast,
   poster: readonly VarseletIKravposten[],
   krav: Krav,
-  p: SakenPaaDagen
+  p: Utledning
 ): Avvisning | null {
   return avvisteVurderinger(feilIVurderingeneBarePaaVarselet(s, poster, krav, p));
 }
@@ -660,7 +655,7 @@ export function feilIVurderingeneBarePaaVarselet(
   s: Svarutkast,
   poster: readonly VarseletIKravposten[],
   krav: Krav,
-  p: SakenPaaDagen
+  p: Utledning
 ): Record<string, string> {
   const sendt = p.dag;
   const staar = innsigelseneFoer(p, 'vederlag', krav.id);
@@ -841,7 +836,7 @@ export function standpunkterPaaVarselet(
 export function feilIVurderingenePaaVarselet(
   s: Svarutkast,
   varselet: Svaretsvarsel<Vederlagsvarselhjemmel>,
-  p: SakenPaaDagen
+  p: Utledning
 ): Record<string, string> {
   const tidligere = innsigelseneFoer(p, 'vederlag', varselet.id);
   const staar = tidligere.some((x) => x.gjelder === varselet.id && x.hjemmel === varselet.hjemmel);
@@ -870,7 +865,7 @@ export function feilIVurderingenePaaVarselet(
 export function vurderingeneISvaretPaaVarselet(
   s: Svarutkast,
   varselet: Svaretsvarsel<Vederlagsvarselhjemmel>,
-  p: SakenPaaDagen
+  p: Utledning
 ): Avvisning | null {
   return avvisteVurderinger(feilIVurderingenePaaVarselet(s, varselet, p));
 }
@@ -886,7 +881,7 @@ const etter344 = (innsigelsene: readonly InnsigelseFoer[]): Set<string> =>
  * VS-U63, VS-U137 punkt 12: kravpostene svaret kan si «i tide» for etter § 34.4, fordi innsigelsen står, eller
  * fordi byggherren må ta stilling til om den også gjelder kravposten.
  */
-const kanSvareITide = (p: SakenPaaDagen, krav: Krav): Set<string> =>
+const kanSvareITide = (p: Utledning, krav: Krav): Set<string> =>
   etter344(innsigelserAaSvarePaa(p, 'vederlag', krav.id));
 
 /**
@@ -895,7 +890,7 @@ const kanSvareITide = (p: SakenPaaDagen, krav: Krav): Set<string> =>
  * sier noe om varselet der innsigelsen står (VS-U80), eller der byggherren må ta stilling til om den
  * også gjelder kravposten (VS-U137 punkt 10).
  */
-function oppgivelseUtenInnsigelse(s: Svarutkast, krav: Krav, p: SakenPaaDagen): Avvisning | null {
+function oppgivelseUtenInnsigelse(s: Svarutkast, krav: Krav, p: Utledning): Avvisning | null {
   const sendt = p.dag;
   const innsigelsene = innsigelseneFoer(p, 'vederlag', krav.id);
   const uavklarte = uavklarteInnsigelser(p, 'vederlag', krav.id);
@@ -938,7 +933,7 @@ function kunnskapsdatoenErOppgitt(u: Utledning, hva: string): Avvisning | null {
  */
 function kunnskapsdatoISperren(
   k: Extract<Kommando, { type: 'krav' }>,
-  { saken: u, dag: sendt }: SakenPaaDagen
+  { saken: u, dag: sendt }: Utledning
 ) {
   if (k.spor !== 'vederlag' || kunnskapsdatoIKravet(k) === undefined) return null;
   return (
@@ -958,7 +953,7 @@ function kunnskapsdatoISperren(
  * `null`.
  */
 export function kravetErDetFoersteVarselet(u: Utledning, sendt: string | null): boolean {
-  const varselet = varseletFoerBrevet(sakenNaa(u), '34.1.3');
+  const varselet = varseletFoerBrevet(u, '34.1.3');
   return varselet === undefined || foerDagen(sendt, datoenForVarselet(u, varselet));
 }
 
@@ -966,10 +961,10 @@ export function kravetErDetFoersteVarselet(u: Utledning, sendt: string | null): 
 function datoenForVarselet(u: Utledning, varselet: string): string | null {
   const kandidater = [
     ...beggeDelene(u, 'vederlag').map((s) => s.varsler['34.1.3']),
-    ...alleKraveneMedEldre(u, 'vederlag'),
+    ...alleKravene(u, 'vederlag'),
   ];
   const funnet = kandidater.find((x) => x?.id === varselet);
-  return funnet ? datoenSomGjelder(u, funnet) : null;
+  return funnet ? datoenDetBleSendt(u, funnet) : null;
 }
 
 /**
@@ -977,7 +972,7 @@ function datoenForVarselet(u: Utledning, varselet: string): string | null {
  * varselet før det, fordi brevet også godtas i en avsluttet sak (VS-U84, OV-U144).
  */
 export const varseletForKunnskapsdatoen = (u: Utledning): string | undefined =>
-  varseletFoerBrevet(sakenNaa(u), '34.1.3') ??
+  varseletFoerBrevet(u, '34.1.3') ??
   varseletFoerBrevet(sakenNaa({ ...u, spor: u.bortfalt }), '34.1.3');
 
 /**
@@ -1035,7 +1030,7 @@ function medKravposter(
 ): Record<string, unknown> {
   if (!innhold.kravposter) return innhold;
   // OV-U119.
-  const tidligere = alleKraveneMedEldre(u, 'vederlag');
+  const tidligere = alleKravene(u, 'vederlag');
   const betegnelsen = new Map(
     tidligere.flatMap((k) => kravposterI(k)).map((p) => [p.id, p.betegnelse])
   );
@@ -1273,11 +1268,7 @@ const kravpostvarslerIBrevet = (
   u: Utledning,
   dag: string
 ): Record<string, Kravpostvarselet> =>
-  kravpostvarslene(
-    k,
-    kravEtterDatoen(sakenNaa(u), u.spor.vederlag.krav),
-    eldreKravFoer(sakenNaa(u), dag)
-  );
+  kravpostvarslene(k, kravEtterDatoen(u, u.spor.vederlag.krav), eldreKravFoer(u, dag));
 
 /**
  * Et vedlegg ved et krav sendt fra løsningen som alt ligger ved et varsel for en kravpost i saken
@@ -1388,7 +1379,7 @@ function varselForKravposteneISvaret(
 ): Record<string, { betegnelse: string; krav: string }> {
   const krav = u.spor.vederlag.krav.find((k) => k.id === s.gjelder);
   if (!krav) return {};
-  const naa = sakenNaa(u);
+  const naa = u;
   if (!s.bareVarselet)
     return Object.fromEntries(
       kravposterI(krav).flatMap((p) => {
@@ -1438,7 +1429,7 @@ function svarPerKravpost(krav: Krav): Avvisning | null {
 
 /** Forutsetningene i vederlaget (`forutsetninger`). */
 export const FORUTSETNINGER_I_VEDERLAGET = {
-  svaret: (p) => svarPerKravpost(p.saken.spor.vederlag.gjeldendeKrav!),
+  svaret: (p) => svarPerKravpost(p.spor.vederlag.gjeldendeKrav!),
   kravet: 'kravet om vederlagsjustering',
   trekket: () => null,
   aksepten: () => null,
@@ -1636,7 +1627,7 @@ function ugyldigIVederlaget(
  * Feilene `kontrollerOppgjoersformen` og `kontrollerOppgivelsenEtter344` fører for svaret på hver
  * kravpost, etter kravpostens `id` (#2171, VS-U63).
  */
-const feilIOppgjoersformen = (v: Svarvurdering, krav: Krav, p: SakenPaaDagen) => {
+const feilIOppgjoersformen = (v: Svarvurdering, krav: Krav, p: Utledning) => {
   const iTide = kanSvareITide(p, krav);
   const saerskilt = produktivitetspostI(krav);
   return new Map([
@@ -1720,7 +1711,7 @@ function utenAvvisteSvar(
  */
 export function lagIVederlaget(
   utkast: Svarutkast,
-  p: SakenPaaDagen,
+  p: Utledning,
   regler: Regelsett
 ): LagIVederlaget {
   const krav = kravetUtkastetGjelder(p, utkast);
@@ -1782,7 +1773,7 @@ export function lagIVederlaget(
     liste.filter(({ s }) => 'gjelder' in s && s.gjelder === gjelder).map(({ lag }) => lag);
   const iDenSaerskilte = (navn: string) =>
     formene.filter(({ s }) => 'saerskilt' in s && s.saerskilt === navn).map(({ lag }) => lag);
-  const { hovedkategori } = kategori(paaberopelsenPaaDagen(p));
+  const { hovedkategori } = kategori(p.spor.forhold.gjeldendeKrav);
   const besvart = utkast.vurderinger;
   // VS-U119: et svar lagt til (`p.dag`) kan la være å si noe om varselet for hele kravet.
   const svaret = svaretFraVurderingene(
@@ -1841,7 +1832,7 @@ function lagIUtfyllingen(
   v: Svarvurdering,
   utkast: Svarutkast,
   krav: Krav,
-  p: SakenPaaDagen,
+  p: Utledning,
   regler: Regelsett
 ): { s: Standpunkt; lag: LagIVederlaget['standpunkter'][number] }[] {
   const utenBeloep: Svarvurdering = {

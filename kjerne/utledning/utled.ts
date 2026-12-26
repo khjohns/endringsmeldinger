@@ -20,7 +20,7 @@
 
 import { avvikIKildene } from '../format/blanketten.ts';
 import { iEndringsordren } from '../format/brevet.ts';
-import { erRegistrert, foerDagen, kalenderdag, oppgittDagSendt } from '../format/leser.ts';
+import { registrertDato } from '../format/leser.ts';
 import {
   kontrollerKunnskapsdatoene,
   opplysningerOmKunnskapsdatoen,
@@ -30,53 +30,42 @@ import type { Regelsett } from '../regler/regelsett.ts';
 import { hjemmelenGjelder } from '../frosset/byggeklosser.ts';
 import { svarPaaForesporsler } from '../spor/frist/frysing.ts';
 import {
-  type Dokument,
+  type Utfallshendelse,
   type Domenehendelse,
   erStandpunktTilVarsel,
   type Krav,
-  type Opplysning,
   type Part,
   type Spor,
   SPOR,
   type Svar,
   type Utsagn as Utsagnet,
 } from '../typer.ts';
-import { type Retting, sakenPaaDagen, sisteRettingFor } from './rettingen.ts';
 import {
   avvikIVarslene,
   forholdssvaretsVirkning,
-  kontrollerEndringsordrene,
   kontrollerKorrigeringene,
   opplysningerOmDatoen,
 } from '../spor/forhold/utledning.ts';
 import { oversettForholdet } from './oversettelsen.ts';
 import { kontrollerAksepter } from './aksepten.ts';
-import { avslutningeneI, bortfalletVed, stoPaaDagen, svaretGjelder } from './bortfallet.ts';
+import { avslutningeneI, bortfalletVed } from './bortfallet.ts';
 import {
   kontrollerHenvisningene,
   kontrollerHenvisningeneTilSvar,
   kontrollerI,
   kontrollerKravkjedene,
-  kontrollerRettingene,
   kontrollerSvarene,
   kontrollerSvarkjedene,
   kontrollerTrekk,
   kontrollerVarslene,
 } from './kontroller.ts';
-import {
-  dokumentasjonIBrevet,
-  ikkeVurderte,
-  kanStride,
-  registreringer,
-  strid,
-} from './registreringen.ts';
+import { dokumenteneI } from './dokumentene.ts';
+import { kanStride, strid } from './striden.ts';
 import type {
-  Avslutning,
   Bakover,
   Bortfall,
   Element,
   FaltFoer,
-  GjaldtVedSvaret,
   Henvisning,
   InngaarIEndringsordre,
   Bestridelsen,
@@ -89,9 +78,7 @@ import type {
   VarseletVedSvaret,
 } from './typer.ts';
 import {
-  dagene,
   delSporene,
-  settAnnetVarsel,
   settDatoopplysningene,
   settEnighetene,
   settForholdssvarene,
@@ -112,8 +99,6 @@ const erSvarPaaVarselet = (
 
 const tomtSpor = (): Sporutledning => ({
   krav: [],
-  kravUtenforRekken: [],
-  svarUtenforRekken: [],
   gjeldendeKrav: null,
   svar: [],
   gjeldendeSvar: null,
@@ -140,7 +125,6 @@ export function ikkeForstaatt(
   regler: Regelsett,
   begrensninger: Utledning['begrensninger']
 ): Utledning {
-  const { brev, samme } = registreringer(journal);
   return {
     versjon: journal.at(-1)?.versjon ?? 0,
     regelversjon: regler.versjon,
@@ -148,14 +132,10 @@ export function ikkeForstaatt(
     begrensninger,
     journal,
     svar: {},
-    opplysninger: [],
     elementer: {},
     datoopplysninger: [],
     kunnskapsdatoer: [],
-    rettinger: [],
-    datoerVedSvar: {},
     varsleneVedSvaret: {},
-    utenVirkning: [],
     spor: tommeSpor(),
     bortfalt: tommeSpor(),
     bortfall: {},
@@ -167,90 +147,65 @@ export function ikkeForstaatt(
     paaberopelserUtenVarsel3412: [],
     frafalt: false,
     endringsordre: 'nei',
-    registrerteBrev: brev,
-    sammeKorrespondanse: samme,
-    ikkeVurderteBrev: [],
-    sendtSammeDag: [],
+    dokumentene: [],
+    sammeKorrespondanse: [],
   };
 }
 
 /**
- * Utledningen av journalen. Hvert dokument kontrolleres mot journalen før det
- * (MM-U43 punkt 6 og 9, `strid`): en strid i en hendelse som ikke er et registrert brev, gjør
- * saken ikke forstått, og i et registrert brev får elementet ingen virkning.
+ * Utledningen av journalen. Hvert brev kontrolleres mot brevene før det (MM-U43 punkt 6, `strid`), og
+ * en strid gjør saken ikke forstått. Dokumentene partene har lagt til, tas ut her og når ikke
+ * utledningen av utfallet (OV-U150 punkt 1).
  */
 export function utledKravOmEndringsordre(lest: Domenehendelse[], regler: Regelsett): Utledning {
+  const { dokumentene, samme, feil } = dokumenteneI(lest);
+  const { journal: brevene, ...u } = utledBrevene(lest.filter(endrerUtfallet), regler);
+  const oversatt = new Map(brevene.map((h) => [h.id, h]));
+  const felles = {
+    versjon: lest.at(-1)?.versjon ?? 0,
+    journal: lest.map((h) => oversatt.get(h.id) ?? h),
+    dokumentene,
+    sammeKorrespondanse: samme,
+  };
+  return feil.length
+    ? { ...ikkeForstaatt(felles.journal, regler, [...u.begrensninger, ...feil]), ...felles }
+    : { ...u, ...felles };
+}
+
+const endrerUtfallet = (h: Domenehendelse): h is Utfallshendelse =>
+  h.art !== 'lagt_til' && h.art !== 'ikke_i_saken';
+
+function utledBrevene(lest: readonly Utfallshendelse[], regler: Regelsett): Utledning {
   const journal = [...lest];
-  const uten = new Map<string, { hendelse: string; grunn: string }>();
-  const utenforRekken = new Set<string>();
-  const avslutninger: Avslutning[] = [];
   const falt = new Map<string, Bortfall>();
-  const sendtSammeDag: Utledning['sendtSammeDag'] = [];
-  const konflikter: Utledning['begrensninger'] = [];
-  const dokumenter: Dokument[] = [];
-  for (const [i, lestHendelse] of lest.entries()) {
-    let h = lestHendelse;
-    if (h.art !== 'dokument') continue;
-    const kan = kanStride(h.dokument);
-    dokumenter.push(h.dokument);
-    if (!kan) continue;
-    // Kontrollen trenger saken slik den var før dokumentet, så prefikset utledes for
-    // hvert dokument som kan endre utfallet. Kostnaden er målt i #400.
-    const foer = utledSporene(journal.slice(0, i), regler, uten, utenforRekken, falt);
+  for (const [i, h] of lest.entries()) {
+    if (h.art !== 'dokument' || !kanStride(h.dokument)) continue;
+    // Kontrollen trenger saken slik den var før brevet, så prefikset utledes for hvert brev som kan
+    // endre utfallet. Kostnaden er målt i #400.
+    const foer = utledSporene(journal.slice(0, i), regler, falt);
     if (!foer.forstaatt) break;
     const avvik = avvikIVarslene(h.dokument, foer);
-    if (avvik) {
-      konflikter.push({ hendelse: h.id, grunn: avvik });
-      break;
+    const dokument = avvik ? h.dokument : oversettForholdet(h.dokument, foer, regler);
+    const stridene = avvik ? [avvik] : strid(dokument, foer);
+    if (stridene.length) {
+      const u = utledSporene(journal, regler, falt);
+      const konflikter = stridene.map((grunn) => ({ hendelse: h.id, grunn }));
+      return ikkeForstaatt(journal, regler, [...u.begrensninger, ...konflikter]);
     }
-    h = { ...h, dokument: oversettForholdet(h.dokument, foer, regler) };
-    journal[i] = h;
-    const registrert = erRegistrert(h.dokument.opplysninger);
-    const dokumentasjon = dokumentasjonIBrevet(h.dokument);
-    const samme = (element: string, med: string) => {
-      if (!sendtSammeDag.some((x) => x.element === element && x.med === med))
-        sendtSammeDag.push({ element, med });
-    };
-    const stridene = strid(h.dokument, foer, uten, samme);
-    for (const x of stridene) {
-      if (!registrert) konflikter.push({ hendelse: h.id, grunn: x.grunn });
-      else if (dokumentasjon.has(x.element)) continue;
-      else if (x.utenforRekken) utenforRekken.add(x.element);
-      else uten.set(x.element, { hendelse: h.id, grunn: x.grunn });
-    }
-    if (konflikter.length) break;
-    const harVirkning = (id: string) => !uten.has(id) && !dokumentasjon.has(id);
-    const nye = avslutningeneI(h.dokument, foer, harVirkning);
-    for (const [id, a] of bortfalletVed(h.dokument, foer, nye, avslutninger, harVirkning, samme))
+    journal[i] = { ...h, dokument };
+    for (const [id, a] of bortfalletVed(foer, avslutningeneI(dokument, foer)))
       falt.set(id, { ...a, versjon: h.versjon });
-    avslutninger.push(...nye);
   }
-  const u = utledSporene(journal, regler, uten, utenforRekken, falt);
-  const ut = konflikter.length
-    ? ikkeForstaatt(journal, regler, [...u.begrensninger, ...konflikter])
-    : u;
-  ut.ikkeVurderteBrev = ikkeVurderte(
-    journal,
-    ut.registrerteBrev,
-    ut.sammeKorrespondanse,
-    ut.utenVirkning,
-    ut.forstaatt
-  );
-  if (ut.forstaatt) ut.sendtSammeDag = sendtSammeDag;
-  return ut;
+  return utledSporene(journal, regler, falt);
 }
 
 /**
- * Utledningen med elementene i `uten` og dokumentasjonen i registrerte brev uten virkning:
- * de plasseres, men leses ikke inn i sporene. Kravene og svarene i `utenforRekken` leses inn
- * utenfor rekken av kravversjoner (OV-U102) og svar (OV-U103). Det som er falt bort (`falt`), er
- * kontrollert mot journalen før det falt bort, og leses inn i `bortfalt`.
+ * Utledningen av brevene. Det som er falt bort (`falt`), er kontrollert mot journalen før det falt bort, og
+ * leses inn i `bortfalt`.
  */
 function utledSporene(
-  journal: Domenehendelse[],
+  journal: Utfallshendelse[],
   regler: Regelsett,
-  uten: Map<string, { hendelse: string; grunn: string }>,
-  utenforRekken: ReadonlySet<string>,
   falt: ReadonlyMap<string, Bortfall>
 ): Utledning {
   const begrensninger: Utledning['begrensninger'] = [];
@@ -266,10 +221,6 @@ function utledSporene(
   const foresporsler: Utsagn<'foresporsel'>[] = [];
   const korrigeringer: Utsagn<'korrigering'>[] = [];
   const kunnskapsdatoer: Utsagn<'kunnskapsdato'>[] = [];
-  const rettinger: Utsagn<'retting'>[] = [];
-  const opplysninger: Opplysning[] = [];
-  /** Hvert krav i saken, også de uten virkning (MM-U43 punkt 9). */
-  const kravMedUten = new Map<string, Krav>();
   const dobbelt = new Set<string>();
   let inngaarIEndringsordre: InngaarIEndringsordre | null = null;
   let bestridelsen: Bestridelsen | null = null;
@@ -280,7 +231,7 @@ function utledSporene(
   const registrer = (id: string, h: { id: string }, part: Part, art: Element['art']) =>
     (elementer[id] = { hendelse: h.id, part, art });
 
-  /** Legger utsagnet med virkning i lista for arten. */
+  /** Legger utsagnet i lista for arten. */
   const sorter = (u: Utsagnet) => {
     switch (u.art) {
       case 'aksept':
@@ -295,8 +246,6 @@ function utledSporene(
         return korrigeringer.push(u);
       case 'kunnskapsdato':
         return kunnskapsdatoer.push(u);
-      case 'retting':
-        return rettinger.push(u);
       case 'henvisning_til_svar':
         return henvisningerTilSvar.push(u);
       case 'bestridelse_av_utsagn':
@@ -305,7 +254,7 @@ function utledSporene(
           utsagn: u.utsagn,
         };
         return;
-      // Gjør saken ikke forstått i `lesDokumentet`.
+      // Gjør saken ikke forstått i `lesBrevet`.
       case 'endringsordre':
       case 'post':
       case 'avslag':
@@ -315,21 +264,16 @@ function utledSporene(
     }
   };
 
-  /** Plasserer elementene i dokumentet, og leser dem med virkning inn i sporene etter arten. */
-  const lesDokumentet = (h: Extract<Domenehendelse, { art: 'dokument' }>) => {
+  /** Plasserer elementene i brevet, og leser dem inn i sporene etter arten. */
+  const lesBrevet = (h: Extract<Utfallshendelse, { art: 'dokument' }>) => {
     const d = h.dokument;
-    const dokumentasjon = dokumentasjonIBrevet(d);
-    const harVirkning = (id: string) => !uten.has(id) && !dokumentasjon.has(id);
-    registrer(h.id, h, d.lagtTilAv, 'dokument');
+    registrer(h.id, h, d.avsender, 'dokument');
     for (const k of d.krav) {
       plasser(k.id, h);
       registrer(k.id, h, d.avsender, 'krav');
-      kravMedUten.set(k.id, k);
       // Varselet påberopelsen selv er, har sin egen ID. Senere brev viser til den.
       for (const v of k.varsler ?? []) if (v.henvisning.hendelse === h.id) plasser(v.id, h);
-      // En annen strid enn OV-U102 gir kravet ingen virkning (`uten`).
-      if (harVirkning(k.id))
-        (utenforRekken.has(k.id) ? spor[k.spor].kravUtenforRekken : spor[k.spor].krav).push(k);
+      spor[k.spor].krav.push(k);
     }
     for (const s of d.svar) {
       plasser(s.id, h);
@@ -338,13 +282,7 @@ function utledSporene(
         plasser(p.id, h);
         registrer(p.id, h, d.avsender, 'standpunkt');
       }
-      if (harVirkning(s.id))
-        (erSvarPaaVarselet(s, elementer)
-          ? spor[s.spor].svarPaaVarsler
-          : utenforRekken.has(s.id)
-            ? spor[s.spor].svarUtenforRekken
-            : spor[s.spor].svar
-        ).push(s);
+      (erSvarPaaVarselet(s, elementer) ? spor[s.spor].svarPaaVarsler : spor[s.spor].svar).push(s);
     }
     for (const u of d.utsagn) {
       // EO-U49 punkt 1: endringsordren utstedes i en EO-sak, og en KOE-sak med den er ikke forstått
@@ -353,13 +291,8 @@ function utledSporene(
         begrensninger.push({ hendelse: h.id, grunn: 'endringsordren står bare i en EO-sak' });
       plasser(u.id, h);
       registrer(u.id, h, d.avsender, u.art);
-      if (harVirkning(u.id)) sorter(u);
+      sorter(u);
     }
-    for (const o of d.opplysninger) {
-      plasser(o.id, h);
-      registrer(o.id, h, d.lagtTilAv, 'opplysning');
-    }
-    opplysninger.push(...d.opplysninger);
   };
 
   for (const h of journal) {
@@ -390,15 +323,13 @@ function utledSporene(
       continue;
     }
     plasser(h.id, h);
-    if (h.art !== 'sak') lesDokumentet(h);
+    if (h.art !== 'sak') lesBrevet(h);
   }
 
   // Lesereglene i 4.2: hver referanse finnes i saken, har riktig art og spor, og
   // peker på en rad med lavere saksversjon. Ingen referanse løses etter plassen i
   // journalen.
-  const alleSvar = new Map(
-    SPOR.flatMap((n) => [...spor[n].svar, ...spor[n].svarUtenforRekken]).map((s) => [s.id, s])
-  );
+  const alleSvar = new Map(SPOR.flatMap((n) => spor[n].svar).map((s) => [s.id, s]));
   // VS-U79: også svarene på varslene viser bakover til det de gjelder.
   const svareneSomKontrolleres = new Map([
     ...alleSvar,
@@ -431,63 +362,7 @@ function utledSporene(
   const besvart = svarPaaForesporsler(dokumenter.values());
 
   kontrollerKravkjedene(spor, faltFoer, ugyldig);
-  // Lesingen kaster ikke for en dato den ikke kan lese; uten dato gjelder det egne varselet.
-  const dokumentet = new Map([...dokumenter.values()].map((d) => [d.id, d]));
-  const sendt = (v: Pick<Krav, 'id' | 'dokument'>): string | null => {
-    const d = dokumentet.get(v.dokument);
-    if (!d) return null;
-    const oppgitt = oppgittDagSendt(v, d.opplysninger);
-    return oppgitt === undefined ? kalenderdag(d.registrert) : oppgitt;
-  };
-  const rettingene: Retting[] = rettinger.map((x) => ({
-    id: x.id,
-    dokument: elementer[x.id].hendelse,
-    gjelder: x.gjelder,
-    dato: x.dato,
-    sendt: sendt({ id: x.id, dokument: elementer[x.id].hendelse }),
-  }));
-  // Punkt 19 i samlevedtaket for retting av sendt brev (MM-U59): svaret står med datoen som gjaldt
-  // da det ble sendt. Et svar lagt til leser rettingene sendt til og med dagen det oppgir (OV-U98).
-  // Også for hva som var gjeldende da et krav ble sendt (A1 i #2509).
-  const rettingVedSvaret = (gjelder: string, svar: Pick<Svar, 'id' | 'dokument'>) =>
-    sisteRettingFor(
-      rettingene,
-      gjelder,
-      (r) => bakover(svar.id, r.id) && !foerDagen(sendt(svar), r.sendt)
-    );
-  const gjaldtVedSvaret: GjaldtVedSvaret = (v, svar) =>
-    rettingVedSvaret(v.id, svar)?.dato ?? sendt(v);
-  for (const n of SPOR) {
-    const eldre = (k: Krav) =>
-      spor[n].kravUtenforRekken
-        .filter((e) => stod(k.id, e.id) && foerDagen(gjaldtVedSvaret(e, k), sendt(k)))
-        .sort((a, b) => (gjaldtVedSvaret(a, k) ?? '').localeCompare(gjaldtVedSvaret(b, k) ?? ''));
-    // VS-U114: et krav kan bare vise til et varsel sendt samme dag eller før.
-    // MM-U70, VS-U116: datoen for varselet etter TEs rettinger, og rekkefølgen avgjør sperren, så
-    // bare rettingene før kravet regnes med.
-    const sendtFoerKravet = (v: LestVarsel, k: Krav) =>
-      !foerDagen(
-        sendt(k),
-        sisteRettingFor(rettingene, v.id, (r) => bakover(k.id, r.id))?.dato ?? sendt(v)
-      );
-    kontrollerI(n).kravene(
-      spor[n].krav,
-      spor[n].kravUtenforRekken,
-      varsler,
-      stod,
-      ugyldig,
-      eldre,
-      sendtFoerKravet
-    );
-  }
-  // OV-U143: et svar lagt til regnes mot påberopelsen som sto da det ble sendt (`paaberopelsenPaaDagen`).
-  const paaberopelsenSto: Bakover = (svar, paaberopelse) => {
-    const s = svareneSomKontrolleres.get(svar);
-    return (
-      stod(svar, paaberopelse) ||
-      (!!s && bakover(svar, paaberopelse) && stoPaaDagen(falt.get(paaberopelse), sendt(s)))
-    );
-  };
+  for (const n of SPOR) kontrollerI(n).kravene(spor[n].krav, varsler, stod, ugyldig);
   kontrollerSvarene(
     svareneSomKontrolleres,
     alleKrav,
@@ -496,20 +371,16 @@ function utledSporene(
     besvart,
     stod,
     bakover,
-    paaberopelsenSto,
-    gjaldtVedSvaret,
     ugyldig
   );
   kontrollerSvarkjedene(spor, (id) => falt.get(id)?.utsagn, ugyldig);
   kontrollerAksepter(aksepter, alleSvar, bakover, ugyldig);
   kontrollerTrekk(trekk, alleKrav, spor, stod, ugyldig);
-  kontrollerEndringsordrene(opplysninger, dokumenter, ugyldig);
   kontrollerHenvisningene(henvisninger, elementer, besvart, stod, ugyldig);
   kontrollerHenvisningeneTilSvar(
     henvisningerTilSvar,
-    kravMedUten,
-    dokumenter,
-    [...spor.forhold.svar, ...spor.forhold.svarUtenforRekken],
+    alleKrav,
+    spor.forhold.svar,
     bakover,
     ugyldig
   );
@@ -518,24 +389,22 @@ function utledSporene(
     foresporsler,
     henvisninger,
     elementer,
-    kravMedUten,
+    alleKrav,
     besvart,
   };
   for (const n of SPOR) kontrollerI(n).saken(saken, bakover, stod, ugyldig);
   kontrollerVarslene(varsler, faltFoer, ugyldig);
-  kontrollerKorrigeringene(korrigeringer, kravMedUten, elementer, bakover, ugyldig);
-  kontrollerRettingene(rettinger, elementer, dokumenter, bakover, ugyldig);
+  kontrollerKorrigeringene(korrigeringer, alleKrav, elementer, bakover, ugyldig);
   kontrollerKunnskapsdatoene(
     kunnskapsdatoer,
     spor.vederlag,
     varsler,
-    kravMedUten,
+    alleKrav,
     bakover,
     faltFoer,
     ugyldig
   );
 
-  begrensninger.push(...registreringer(journal).feil);
   if (begrensninger.length) return ikkeForstaatt(journal, regler, begrensninger);
 
   const datoopplysninger = opplysningerOmDatoen(journal, spor.forhold.krav, korrigeringer);
@@ -547,26 +416,9 @@ function utledSporene(
     varsler,
     kunnskapsdatoer
   );
-  const dageneISaken = dagene(journal);
-  settKunnskapsdatoene(
-    svar,
-    kunnskapsopplysninger,
-    (id) => plass.get(id)!.versjon,
-    dageneISaken.dagen
-  );
-  settForholdssvarene(
-    svar,
-    spor.forhold.svar,
-    spor.forhold.svarUtenforRekken,
-    (id) => plass.get(id)!.versjon,
-    dageneISaken
-  );
-  // Samme dag avgjør rekkefølgen i journalen (OV-U104).
-  const faltBortFoer = (p: Krav, krav: string): boolean => {
-    const fra = falt.get(krav)?.fra;
-    if (fra === undefined) return false;
-    return foerDagen(fra, sendt(p)) || (fra === sendt(p) && faltFoer(p.id, krav));
-  };
+  settKunnskapsdatoene(svar, kunnskapsopplysninger, (id) => plass.get(id)!.versjon);
+  settForholdssvarene(svar, spor.forhold.svar, (id) => plass.get(id)!.versjon);
+  const faltBortFoer = (p: Krav, krav: string): boolean => faltFoer(p.id, krav);
   const iSammeRekke = (krav: string, annet: string) =>
     falt.get(krav)?.utsagn === falt.get(annet)?.utsagn;
   // OV-U144: det som står, og det som er falt bort, hver for seg.
@@ -580,95 +432,44 @@ function utledSporene(
     );
     settSubsidiaer(sporene, spor.forhold, svar, faltBortFoer, iSammeRekke);
   }
-  const datoerVedSvar: Utledning['datoerVedSvar'] = {};
-  // A3 i #2509: saken slik den var da svaret ble sendt, med kravene og rettingene før det.
-  const sakenForSvaret = (s: Svar) => {
-    const foer = <T extends { id: string }>(xs: readonly T[]) => xs.filter((x) => stod(s.id, x.id));
-    return sakenPaaDagen(
-      {
-        journal,
-        rettinger: foer(rettingene),
-        spor: {
-          ...spor,
-          vederlag: {
-            ...spor.vederlag,
-            krav: foer(spor.vederlag.krav),
-            kravUtenforRekken: foer(spor.vederlag.kravUtenforRekken),
-          },
-        },
-      },
-      sendt(s)
-    );
-  };
   const varsleneISvaret = (s: Svar): VarseletVedSvaret[] => {
-    const krav = s.spor === 'vederlag' ? kravMedUten.get(s.gjelder) : undefined;
-    const iKravpostene = krav ? varsleneForKravpostene(sakenForSvaret(s), krav) : [];
+    const krav = s.spor === 'vederlag' ? alleKrav.get(s.gjelder) : undefined;
+    // Saken slik den var da svaret ble sendt, med kravene før det.
+    const kravene = spor.vederlag.krav.filter((k) => stod(s.id, k.id));
+    const iKravpostene = krav
+      ? varsleneForKravpostene(
+          { journal, spor: { ...spor, vederlag: { ...spor.vederlag, krav: kravene } } },
+          krav
+        )
+      : [];
     const varslene = s.standpunkter
       .filter(erStandpunktTilVarsel)
       .filter((p) => !iKravpostene.some((v) => v.post === p.gjelder))
       .map((p) => ({ post: null, hjemmel: p.hjemmel, varsel: p.gjelder }));
-    return [...iKravpostene, ...varslene].map((v) => ({
-      ...v,
-      sendt:
-        v.varsel in elementer
-          ? gjaldtVedSvaret({ id: v.varsel, dokument: elementer[v.varsel].hendelse }, s)
-          : null,
-    }));
+    return [...iKravpostene, ...varslene].map((v) => {
+      const brevet = dokumenter.get(elementer[v.varsel]?.hendelse);
+      return { ...v, sendt: brevet ? registrertDato(brevet) : null };
+    });
   };
   const varsleneVedSvaret = Object.fromEntries(
     [...svareneSomKontrolleres.values()].map((s) => [s.id, varsleneISvaret(s)])
   );
-  if (rettingene.length) {
-    for (const s of svareneSomKontrolleres.values()) {
-      const gjelder = new Set([
-        s.gjelder,
-        ...varsleneVedSvaret[s.id]
-          .filter((v) => svaretGjelder(s, v.post ?? v.varsel))
-          .map((v) => v.varsel),
-      ]);
-      for (const id of gjelder) {
-        const siste = sisteRettingFor(rettingene, id);
-        if (!siste) continue;
-        const vedSvaret = rettingVedSvaret(id, s);
-        if (siste === vedSvaret) continue;
-        const utsagn = { id, dokument: elementer[id].hendelse };
-        const dato = vedSvaret?.dato ?? sendt(utsagn);
-        if (dato !== null)
-          (datoerVedSvar[s.dokument] ??= []).push({
-            gjelder: id,
-            dato,
-            dokument: vedSvaret?.dokument ?? utsagn.dokument,
-          });
-      }
-    }
-  }
-  const u: Utledning = {
+  return {
     ...ikkeForstaatt(journal, regler, begrensninger),
     forstaatt: true,
     svar,
     elementer,
     datoopplysninger,
     kunnskapsdatoer: kunnskapsopplysninger,
-    rettinger: rettingene,
-    datoerVedSvar,
     varsleneVedSvaret,
-    utenVirkning: [...uten].map(([element, x]) => ({ element, ...x })),
-    opplysninger: opplysninger.map((o) => ({ opplysning: o })),
     spor: staar,
     bortfalt,
     bortfall: Object.fromEntries(falt),
-    ...forholdssvaretsVirkning(staar, spor.forhold.svar, svar, dokumenter),
+    ...forholdssvaretsVirkning(staar, spor.forhold.svar, svar),
     inngaarIEndringsordre,
     bestridelsen,
     paaberopelserUtenVarsel3412: spor.forhold.krav
       .filter((k) => !hjemmelenGjelder('34.1.2', k, regler))
       .map((k) => k.id),
   };
-  settAnnetVarsel(
-    u,
-    svar,
-    (id) => plass.get(id)!.versjon,
-    (id) => plass.get(id)!.hendelse
-  );
-  return u;
 }

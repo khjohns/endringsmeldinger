@@ -62,12 +62,10 @@ import { erBlankett, harBeloep } from '../format/blanketten.ts';
 import { norskDato } from '../frosset/brevdeler.ts';
 import { medLedeteksten } from '../frosset/tekst.ts';
 import { detSomRettes } from './rettingen.ts';
-import { sakenNaa, sakenPaaDagen, type SakenPaaDagen } from '../utledning/rettingen.ts';
+import { sakenPaaDagen, type Utledning } from '../utledning/rettingen.ts';
 import {
   brevhodeI,
   brevtekstI,
-  datoForDokumentet,
-  erRegistrert,
   kalenderdag,
   lesJournal,
   blankettrammeI,
@@ -82,11 +80,7 @@ import {
   Uforstaatt,
 } from '../format/skjema.ts';
 import { utled, utledJournal } from '../sakstyper/register.ts';
-import {
-  sendtFoerGjeldendeSvar,
-  sendtFoerSisteKrav,
-  svaretPaaForholdetPaaDagen,
-} from '../utledning/gjeldende.ts';
+import { svaretPaaForholdet } from '../utledning/gjeldende.ts';
 import { paaberopelseFor } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { oversettForholdet } from '../utledning/oversettelsen.ts';
@@ -113,7 +107,6 @@ import {
   type Krav,
   type Domenehendelse,
   type Kravpostvarselet,
-  type Opplysning,
   type Part,
   type Sakskode,
   type Spor,
@@ -279,14 +272,14 @@ function svar(
 /**
  * Fryser brevet i hvert svar i dokumentet (MM-U9, MM-U11 (opphevet av MM-U50)). Lagene i vederlag og frist
  * flyttes ned med lagene svaret på forholdet opptar foran dem: svaret i samme dokument,
- * ellers svaret på påberopelsen svaret viser til, på dagen `p` (`svaretPaaForholdetPaaDagen`),
+ * ellers svaret på påberopelsen svaret viser til, på dagen `p` (`svaretPaaForholdet`),
  * som i brevteksten (OV-U32, OV-U33, svaret i #1199, K7 i #2090). `kravet` gir kravet
  * svaret gjelder, og `foer` byggherrens innsigelser mot varslene i hvert spor som står før brevet
  * (`innsigelseneFoer`, `sammenfallet`). `lagtTil` er et brev lagt til (VS-U119).
  */
 function frysSvarene(
   svarene: Data[],
-  p: SakenPaaDagen,
+  p: Utledning,
   paaberopelse: (s: Data) => Krav | null | undefined,
   kravet: (s: Data) => Krav | undefined,
   foer: InnsigelseneISporene,
@@ -303,7 +296,7 @@ function frysSvarene(
   }
   for (const s of svarene) {
     if (s === g) continue;
-    const f = iBrevet === null ? svaretPaaForholdetPaaDagen(p, paaberopelse(s)) : null;
+    const f = iBrevet === null ? svaretPaaForholdet(p, paaberopelse(s)) : null;
     const forskyvning = iBrevet ?? (f ? lagFraForholdet(f, f.beslutningsgrunnlag) : 0);
     s.beslutningsgrunnlag = lagret(
       frys(s, paaberopelse(s), kjerne.regler, forskyvning, kravet(s), foer, lagtTil)
@@ -317,12 +310,12 @@ function frysSvarene(
  */
 function frosneSvar(
   svarene: Data[],
-  p: SakenPaaDagen,
+  p: Utledning,
   kjerne: Kjerne,
   foer: InnsigelseneISporene,
   lagtTil: boolean
 ): Data[] {
-  const u = p.saken;
+  const u = p;
   frysSvarene(
     svarene,
     p,
@@ -505,7 +498,7 @@ const varselutsagn = (varsler: readonly Varselposten[], nyId: () => string) =>
 /** Innholdet i dokumentet kommandoen gir. */
 function dokument(
   k: Kommando,
-  p: SakenPaaDagen,
+  p: Utledning,
   kjerne: Kjerne,
   kontekst: Kontekst,
   utdypninger: Utdypninger,
@@ -1454,13 +1447,13 @@ function brevtekstFor(
           Object.entries(iSporet(SKRIVING, s.spor).varseletISvaret?.(s, u) ?? {})
         )
       ),
-      varselOgsaaEtter3412: varselIBrevetOgsaaEtter3412(sakenNaa(u), ny.dokument.utsagn),
+      varselOgsaaEtter3412: varselIBrevetOgsaaEtter3412(u, ny.dokument.utsagn),
       // Varslene for sporene brevet har krav i, som kravteksten viser til.
       varsletFoer: Object.fromEntries(
         (['33.4', '34.1.2', '34.1.3'] as const)
           .filter((h) => ny.dokument.krav.some((k) => k.spor === VARSELSPOR[h]))
           .flatMap((h) => {
-            const varsel = varseletFoerBrevet(sakenNaa(u), h);
+            const varsel = varseletFoerBrevet(u, h);
             return varsel === undefined ? [] : [[h, varsel]];
           })
       ),

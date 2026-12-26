@@ -11,7 +11,7 @@
 
 import { PARTEN } from '../frosset/ordlyd.ts';
 import { enighetenOm } from '../utledning/aksepten.ts';
-import { sendtFoerGjeldendeSvar, svaretSomKanGodtas } from '../utledning/gjeldende.ts';
+import { svaretSomKanGodtas } from '../utledning/gjeldende.ts';
 import { bortfalletISporet, paaberopelsenErTrukket } from '../utledning/bortfallet.ts';
 import { avsluttetAvTe } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
@@ -41,7 +41,7 @@ import type {
 } from '../typer.ts';
 import { FORUTSETNINGER_I_FORHOLDET, korrigering } from '../spor/forhold/kommando.ts';
 import { rettingen } from './rettingen.ts';
-import type { SakenPaaDagen } from '../utledning/rettingen.ts';
+import type { Utledning } from '../utledning/rettingen.ts';
 
 export type Handlingsnoekkel =
   | { type: 'krav' | 'trekke' | 'godta' | 'svare' | 'revidere'; spor: Spor }
@@ -112,8 +112,8 @@ export const HANDLINGSTYPER = Object.keys(PART) as Handlingsnoekkel['type'][];
  * Handlingene som viser til et annet element: svaret på et varsel som står alene, begrunnelsen
  * på forespørselen, korrigeringen, kunnskapsdatoen og rettingen av datoen.
  */
-function henvisning(h: Extract<Handlingsnoekkel, { gjelder: string }>, p: SakenPaaDagen) {
-  const u = p.saken;
+function henvisning(h: Extract<Handlingsnoekkel, { gjelder: string }>, p: Utledning) {
+  const u = p;
   switch (h.type) {
     case 'svare':
     case 'revidere': {
@@ -205,7 +205,7 @@ export const ELDRE_SVAR =
 /** Det som er sporets eget i forutsetningene (#1783). */
 export interface Sporsforutsetninger {
   /** Det som hindrer svaret på gjeldende krav i sporet, eller revisjonen av det. */
-  svaret(p: SakenPaaDagen): Avvisning | null;
+  svaret(p: Utledning): Avvisning | null;
   /** Kravet i sporet, med navnet i visningen (konseptet for Varden, versjon 14). */
   kravet: string;
   /** Det i sporet som hindrer TE i å trekke kravet, når det er sendt og ikke trukket. */
@@ -247,11 +247,7 @@ const KRAVET_ER_SENDT: Record<Kravspor, (sendt: string) => Avvisning> = {
  * Dagen i `p` er dagen et brev lagt til ble sendt (OV-U98), og `null` for et brev fra løsningen og
  * for handlingene løsningen tilbyr.
  */
-export function forutsetninger(
-  h: Handlingsnoekkel,
-  part: Part,
-  p: SakenPaaDagen
-): Avvisning | null {
+export function forutsetninger(h: Handlingsnoekkel, part: Part, p: Utledning): Avvisning | null {
   const { saken: u, dag: sendt } = p;
   // EO-U49 punkt 1: handlingene i en KOE-sak gjøres ikke i en EO-sak. Innleggene og
   // dokumentasjonen i EO-saken kommer i en senere del av #2999.

@@ -8,7 +8,6 @@ import type { Regelsett } from '../regler/regelsett.ts';
 import type { Dokument, Krav, Standpunkt, Svar } from '../typer.ts';
 import { dokumenterI } from '../format/leser.ts';
 import { varseletForForholdssvaret } from '../spor/forhold/utledning.ts';
-import { sakenNaa } from './rettingen.ts';
 import type { Utledning } from './typer.ts';
 
 /** Dokumentet med svaret på forholdet i den tolkede formen. `foer` er saken før brevet. */
@@ -22,7 +21,7 @@ function oversatt(svar: Svar, foer: Utledning, regler: Regelsett): Svar {
   delete s.uoversatt;
   const paaberopelsen = kravetMedId(foer, s.gjelder);
   // Et svar uten påberopelsen det viser til, får sin egen grunn i `kontrollerSvarene`.
-  const varselet = varseletForForholdssvaret(sakenNaa(foer), paaberopelsen) ?? s.gjelder;
+  const varselet = varseletForForholdssvaret(foer, paaberopelsen) ?? s.gjelder;
   const standpunkter = s.standpunkter.map(
     (p): Standpunkt => (p.art === 'rettidighet' ? { ...p, gjelder: varselet } : p)
   );

@@ -4,12 +4,12 @@
  * Modulen sier ikke om varselet kom i tide.
  */
 
-import { dagenSendt, datoFor, dokumenterI, foerDagen } from '../format/leser.ts';
+import { dokumenterI, foerDagen } from '../format/leser.ts';
 import { sisteDatoopplysning } from '../spor/forhold/utledning.ts';
 import type { OppgittDatofelt } from '../typer.ts';
 import { datoenDetBleSendt } from './dagene.ts';
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
-import { sisteRettingFor, type SakenPaaDagen } from './rettingen.ts';
+import { sisteRettingFor, type Utledning } from './rettingen.ts';
 import type { Datoopplysning, Enkeltvarselhjemmel } from './typer.ts';
 import { varseletFoerBrevet } from './varslene.ts';
 
@@ -35,26 +35,26 @@ export interface DatoeneVedVarselet {
 }
 
 /** Varselet eller kravet `id` med datoen som gjaldt på dagen, eller `null` når det ikke er i saken. */
-export function utsagnetMedDatoen(p: SakenPaaDagen, id: string): DatertUtsagn | null {
-  const dokument = p.saken.elementer[id]?.hendelse;
+export function utsagnetMedDatoen(p: Utledning, id: string): DatertUtsagn | null {
+  const dokument = p.elementer[id]?.hendelse;
   if (dokument === undefined) return null;
-  const brevet = [...dokumenterI(p.saken.journal)].find((d) => d.id === dokument)!;
+  const brevet = [...dokumenterI(p.journal)].find((d) => d.id === dokument)!;
   const rettingen = sisteRettingFor(p.rettinger, id);
   return {
     id,
     dokument,
-    dato: rettingen?.dato ?? dagenSendt({ id, dokument }, brevet),
+    dato: rettingen?.dato ?? registrertDato(brevet),
     oppgitt: datoFor({ id, dokument }, 'sendt', brevet.opplysninger) !== undefined,
     rettetI: rettingen?.dokument ?? null,
   };
 }
 
 /** Opplysningen som var totalentreprenørens siste på dagen (MM-U59 punkt 10, OV-U98). */
-const datoopplysningenPaaDagen = (p: SakenPaaDagen, felt: OppgittDatofelt): Datoopplysning | null =>
+const datoopplysningenPaaDagen = (p: Utledning, felt: OppgittDatofelt): Datoopplysning | null =>
   sisteDatoopplysning(
     {
-      datoopplysninger: p.saken.datoopplysninger.filter(
-        (o) => !foerDagen(p.dag, datoenDetBleSendt(p.saken, o))
+      datoopplysninger: p.datoopplysninger.filter(
+        (o) => !foerDagen(p.dag, datoenDetBleSendt(p, o))
       ),
     },
     felt
@@ -64,9 +64,9 @@ const datoopplysningenPaaDagen = (p: SakenPaaDagen, felt: OppgittDatofelt): Dato
  * Det første varselet etter hjemmelen. OV-U15: krever ikke § 34.1.2 varsel, er et krav ikke varselet,
  * bare et eget varsel.
  */
-const varselet = (p: SakenPaaDagen, hjemmel: Enkeltvarselhjemmel): string | undefined =>
+const varselet = (p: Utledning, hjemmel: Enkeltvarselhjemmel): string | undefined =>
   hjemmel === '34.1.2' && varselEtter3412KrevesIkke(p)
-    ? p.saken.spor.vederlag.varsler['34.1.2']?.id
+    ? p.spor.vederlag.varsler['34.1.2']?.id
     : varseletFoerBrevet(p, hjemmel);
 
 /**
@@ -74,7 +74,7 @@ const varselet = (p: SakenPaaDagen, hjemmel: Enkeltvarselhjemmel): string | unde
  * har, og `null` når den ikke har noen.
  */
 export function datoeneVedVarselet(
-  p: SakenPaaDagen,
+  p: Utledning,
   hjemmel: Enkeltvarselhjemmel,
   krav?: string,
   felt: OppgittDatofelt | null = 'klar_over_forholdet'
