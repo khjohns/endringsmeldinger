@@ -3,6 +3,7 @@
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
   import { createCaseListQuery } from '#lib/queries/caseList.ts';
+  import Venterad from '#lib/components/godkjenning/Venterad.svelte';
   import Saksliste from '#lib/components/varden/Saksliste.svelte';
   import { nySakUtkast } from '#lib/components/varden/utkastet.ts';
   import { endringsordrerI } from '#lib/components/varden/saksliste.ts';
@@ -35,4 +36,6 @@
   inaktiv={projectStore.current?.is_active === false}
   utkast={lest?.forstaatt ? lest.utkast.utfylling : null}
   endringsordrer={endringsordrerI(query.data?.saker ?? [])}
-/>
+>
+  {#snippet oeverst()}<Venterad />{/snippet}
+</Saksliste>

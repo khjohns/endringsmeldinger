@@ -9,12 +9,17 @@ for en diff i saksvisningen, etter leveranseskillen, «Review og funn». Den kj�
 
 ```bash
 node .claude/skills/mockup-nettleser/saksrute.ts [--utdata /tmp/saksrute-skjermbilder] \
-  [--forlop <ID> [--til <kontrollpunkt>] | --testsak <navn>] [--spor <spor>] [--feil] [--klokke] [--stanset] [--rapport] [--behold]
+  [--forlop <ID> [--til <kontrollpunkt>] | --testsak <navn>] [--spor <spor>] [--feil] [--klokke] [--stanset] [--rapport] [--godkjenning] [--behold]
 ```
 
 Med `--rapport` skrives eksempelprosjektet for rapporten (BF-53) i testbasen, og bare rapportsiden
 kjøres (`rapportside.ts`, #3101): begge parter leser de samme tallene, siden prøves på 1440, 800 og
 390 px i lys og mørk modus med axe og uten vannrett rulling, og Excel-fila lastes ned.
+
+Med `--godkjenning` legges hvert svar fra byggherren i forløpet fram for en godkjenner i byggherrens
+team, som er logget inn for seg (`godkjenningside.ts`, BF-56, #3533). Godkjenneren returnerer det første
+svaret, og leser og godkjenner så hvert av dem i nettleseren. Hver tilstand prøves med axe i lys og mørk
+modus og uten vannrett rulling på 1440 og 390 px. BF-04 har et avslag og et subsidiært beløp.
 
 Skriptet trenger `KOE_SQLSERVER_TILKOBLING`, som oppstartshooken setter, og port 5173
 og 8090 ledige. Det tar 1–2 minutter, og rydder basen, innloggingen og prosessene

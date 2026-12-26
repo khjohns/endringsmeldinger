@@ -4,6 +4,8 @@ import { haerdet } from './format';
 export const TOPPLINJA = haerdet({
   merkenavn: 'Termino',
   byttProsjekt: ', bytt prosjekt',
+  tilGodkjenning: 'Til godkjenning',
+  venter: 'venter',
   brukermenyFor: 'Brukermeny for',
   utenNavn: 'Bruker uten navn',
   kilde: 'Logget inn med Catenda',

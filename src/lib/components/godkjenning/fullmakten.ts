@@ -1,0 +1,118 @@
+/**
+ * Hva panelet sier om fullmakten godkjenneren må ha, og det godkjenneren bekrefter (U-8 i BF-56,
+ * GFK-U34 punkt 4). Verdien er regnet av serveren. En ukjent verdi krever ubegrenset fullmakt og vises
+ * aldri som 0 kr (GFK-U29).
+ */
+import type { Fullmakt, Verdi } from '#lib/api/godkjenning.ts';
+import { dager, kroner } from '#lib/kjernesak/endringsordre.ts';
+import { GODKJENNINGEN as T } from '#lib/components/varden/tekster/index.ts';
+
+export interface Fullmaktslinje {
+  navn: string;
+  under: string;
+  beloep: string;
+}
+
+export interface Fullmaktsvisning {
+  overskrift: string;
+  /** Det som står stort, eller `null` når verdien er 0 kr. */
+  stort: string | null;
+  forklaringer: string[];
+  /** Det beløpet er regnet av, når det er mer enn én linje eller dagmulkt. */
+  linjer: Fullmaktslinje[];
+  bekreftelse: string;
+  fullmakt: Fullmakt;
+}
+
+type Svaret = { spor?: unknown; vurderinger?: { resultat?: unknown } };
+
+const forholdet = (kommando: Record<string, unknown>) =>
+  ([kommando.svar].flat() as (Svaret | undefined)[]).find((s) => s?.spor === 'forhold')?.vurderinger
+    ?.resultat;
+
+function hvorforUkjent({ spor, kilde, ukjent }: Verdi['deler'][number]): string[] {
+  switch (ukjent) {
+    case 'krav_ikke_sendt':
+      return [T.kravIkkeSendt(spor)];
+    case 'uten_fast_beloep':
+      return [kilde === 'kravet' ? T.kravUtenFastBeloep : T.utenFastBeloep];
+    case 'dager_ikke_verdsatt':
+      return [T.dagerUtenVerdi];
+    case 'bare_varselet':
+      return [T.bareVarselet(spor)];
+    case null:
+      return [];
+  }
+}
+
+/** `fristnavn` gir navnet på fristen i fristtabellen, når brevet har flere. */
+export function fullmaktsvisning(
+  verdi: Verdi,
+  kommando: Record<string, unknown>,
+  fristnavn: (fristId: number | null) => string | null = () => null
+): Fullmaktsvisning {
+  const resultat = forholdet(kommando);
+  if (verdi.beloep === null)
+    return {
+      overskrift: T.duMaaHa,
+      stort: T.ubegrensetFullmakt,
+      forklaringer: [...new Set(verdi.deler.flatMap(hvorforUkjent)), T.derforUbegrenset],
+      linjer: [],
+      bekreftelse: T.bekreftUbegrenset,
+      fullmakt: { art: 'ubegrenset' },
+    };
+  const fullmakt: Fullmakt = { art: 'beloep', beloep: verdi.beloep };
+  const beloep = kroner(verdi.beloep);
+  if (verdi.beloep === 0) {
+    const avslag = resultat === undefined || resultat === 'avslaatt';
+    return {
+      overskrift: avslag ? T.fullmaktTilAvslaget : T.fullmaktTilBrevet,
+      stort: null,
+      forklaringer: [T.ingenVerdi(beloep)],
+      linjer: [],
+      bekreftelse: avslag ? T.bekreftAvslaget : T.bekreftBrevet,
+      fullmakt,
+    };
+  }
+  const linjer = verdi.deler.flatMap((d): Fullmaktslinje[] => {
+    const navn = d.kilde === 'kravet' ? T.krevd(d.spor) : T.godkjent[d.spor];
+    if (d.spor === 'vederlag')
+      return [
+        {
+          navn,
+          under:
+            d.kilde === 'kravet'
+              ? T.beloepetTotalentreprenoerenKrever
+              : T.beloepetByggherrenGodkjenner,
+          beloep: kroner(d.beloep ?? 0),
+        },
+      ];
+    return verdi.frister.map((f) => ({
+      navn:
+        verdi.frister.length > 1 ? [navn, fristnavn(f.fristId)].filter(Boolean).join(', ') : navn,
+      under: f.hverdager
+        ? T.dagmulkten(dager(f.dager), f.hverdager, kroner(f.sats ?? 0))
+        : dager(f.dager),
+      beloep: kroner(f.verdi ?? 0),
+    }));
+  });
+  const grunnlag = [
+    ...(verdi.lag === 'subsidiaert'
+      ? [resultat === 'avslaatt' ? T.avslaattMedSubsidiaert : T.subsidiaert]
+      : []),
+    ...(verdi.deler.some((d) => d.kilde === 'kravet') ? [T.ubesvarteTeller] : []),
+  ];
+  const enkel = linjer.length === 1 && verdi.deler[0]?.spor === 'vederlag';
+  return {
+    overskrift: T.duMaaHaFullmaktTil,
+    stort: beloep,
+    forklaringer: enkel && !grunnlag.length ? [linjer[0]!.under] : grunnlag,
+    linjer: enkel && !grunnlag.length ? [] : linjer,
+    bekreftelse: T.bekreftBeloep(beloep),
+    fullmakt,
+  };
+}
+
+/** «185 000 kr» eller «ubegrenset fullmakt», for endringen og kvitteringen. */
+export const fullmaktsord = (f: Fullmakt): string =>
+  f.art === 'ubegrenset' ? T.foerUbegrenset : kroner(f.beloep);

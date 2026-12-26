@@ -23,6 +23,7 @@
     tittel,
     avsnitt,
     utkast = false,
+    tilGodkjenning = false,
     ramme = 'kant',
     hode = true,
     dempet = false,
@@ -59,6 +60,8 @@
     >[];
     /** Brevet i brevkontrollen før sending. */
     utkast?: boolean;
+    /** Brevet venter hos godkjenneren (`Blankettbrev`). */
+    tilGodkjenning?: boolean;
     /**
      * Rammen brevet står i. `kant` har egen kant og bakgrunn. `innfelt` står i en ramme som har
      * kanten, som ved lesing ved siden av. `rullende` er innfelt i en ramme som ruller. `rad` er innfelt i
@@ -102,12 +105,12 @@
     class:rullende={ramme === 'rullende'}
     class:rad={ramme === 'rad'}
     class:dempet
-    class:utkast
+    class:utkast={utkast || tilGodkjenning}
     class:bh={avsender === 'BH' && !blankettramme}
     aria-label={tittel}
   >
     {#if blankettramme}
-      <Blankettbrev ramme={blankettramme} {tittel} {avsnitt} {utkast} {dato} />
+      <Blankettbrev ramme={blankettramme} {tittel} {avsnitt} {utkast} {tilGodkjenning} {dato} />
     {:else}
       {#if hode}<header class="hode">
           <div class="topp">

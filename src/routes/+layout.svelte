@@ -7,6 +7,10 @@
   import { logout } from '#lib/api/auth.ts';
   import { foelgInnlogget, merkInnlogget } from '#lib/components/varden/lagredeutkast.ts';
   import { brukermenyen } from '#lib/components/toppen/brukermenyen.svelte.ts';
+  import {
+    glemTilGodkjenning,
+    hentTilGodkjenning,
+  } from '#lib/components/toppen/tilgodkjenning.svelte.ts';
   import { foelgTema } from '#lib/components/toppen/tema.svelte.ts';
   import Feilside from '#lib/components/varden/Feilside.svelte';
   import { FEILSIDEN, TOPPLINJA } from '#lib/components/varden/tekster/index.ts';
@@ -26,6 +30,11 @@
   afterNavigate(({ type }) => {
     if (type !== 'enter' && data.innloggingenSvarerIkke) void refreshAll();
   });
+  // Antallet i topplinja følger navigeringen, men ikke et bytte av `?spor=` på den samme siden.
+  afterNavigate(({ from, to }) => {
+    if (brukerId && from?.url.pathname !== to?.url.pathname) void hentTilGodkjenning();
+  });
+  $effect(() => (brukerId ? glemTilGodkjenning : undefined));
   async function signOut() {
     loggingOut = true;
     try {

@@ -73,7 +73,9 @@ Profilen for ordinære brev og unntaket for kontraktsblanketter står under Typo
     (oppdragsgiver 18.12). Har brukeren ikke navn, står «Bruker uten navn», med `User` i ringen i
     stedet for initialene (oppdragsgiver 23.12, #3372). Prosjektvelgeren
     har ikke prosjektnavn. Har brukeren ett prosjekt, står navnet uten pil og er ikke en lenke. I saken står topplinja over arbeidsflaten, og under
-    861 px over panelet, og kanten følger arbeidet («Én venstreakse i arbeidet»).
+    861 px over panelet, og kanten følger arbeidet («Én venstreakse i arbeidet»). Foran brukermenyen
+    står «Til godkjenning», med antallet brev som venter på den innloggede i alle prosjektene. Uten brev
+    står lenken uten tall ([U-1 i BF-56](../docs/domenetabell/brukerforlop/BF-56.md), #3533).
   - **Fanene «Saker» og «Rapport»** står rett under topplinja på sakslisten og rapporten, 44 px høye
     og med samme kant som topplinja, med streken på 3 px i `--brand` under siden leseren er på
     (`varden/Prosjektfaner.svelte`, U-1 i [BF-53](../docs/domenetabell/brukerforlop/BF-53.md#u-1),

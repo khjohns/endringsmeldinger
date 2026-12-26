@@ -6,6 +6,7 @@
   Summene står i rapporten (MM-U72), som fanen «Rapport» åpner.
 -->
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import type { Part } from '#kjerne/typer.ts';
   import type { Sakslinje } from '#kjerne/utledning/visning.ts';
   import { ArrowRight, ChevronRight, Plus } from 'lucide-svelte';
@@ -50,6 +51,7 @@
     prosjekter,
     bruker = null,
     endringsordrer = {},
+    oeverst,
     utkast = null,
     inaktiv = false,
     onproevIgjen,
@@ -86,6 +88,8 @@
     utkast?: Utfylling | null;
     /** Kontrakten er inaktiv, så ingen nye saker kan sendes (DL-U17 punkt 10). */
     inaktiv?: boolean;
+    /** Raden øverst i kortet når brev venter på godkjenning (U-2 i BF-56). */
+    oeverst?: Snippet;
     onproevIgjen?: () => unknown;
   } = $props();
 
@@ -185,6 +189,7 @@
     </div>
 
     <section class="kort" aria-labelledby="liste-tittel">
+      {@render oeverst?.()}
       {#if feil}
         <Lastefeil
           tittel={SAKSLISTE.lastefeil}

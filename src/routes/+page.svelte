@@ -12,6 +12,7 @@
   import { listProjects } from '#lib/api/projects.ts';
   import Knapp from '#lib/components/varden/Knapp.svelte';
   import Lastefeil from '#lib/components/varden/Lastefeil.svelte';
+  import Venterad from '#lib/components/godkjenning/Venterad.svelte';
   import Topplinje from '#lib/components/toppen/Topplinje.svelte';
   import fjord1100 from '#lib/assets/termino/fjord-1100.webp';
   import fjord2172 from '#lib/assets/termino/fjord-2172.webp';
@@ -144,6 +145,7 @@
           {tilstand === 'klar' ? antallTekst(grupper.treff, prosjekter.length, grupper.soker) : ''}
         </p>
       </header>
+      {#if tilstand === 'klar'}<div class="venter"><Venterad /></div>{/if}
       <section>
         {#if tilstand === 'klar'}
           {#if visSok}
@@ -281,6 +283,10 @@
     color: var(--ink-3);
     font-size: 14px;
     font-variant-numeric: tabular-nums;
+  }
+  .venter {
+    --venterad-kant: 30px;
+    margin-top: var(--spacing-4);
   }
   section {
     padding: 0 30px 10px;
