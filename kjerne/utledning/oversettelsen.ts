@@ -1,5 +1,5 @@
 /**
- * Oversettelsen av svaret på forholdet i det nye formatet til den tolkede formen kjernen leser
+ * Oversettelsen av svarene i det nye formatet til den tolkede formen kjernen leser
  * (#3524). Midlertidig (#3541).
  */
 
@@ -9,16 +9,30 @@ import type { Dokument, Krav, Standpunkt, Svar } from '../typer.ts';
 import { dokumenterI } from '../format/leser.ts';
 import { varseletForForholdssvaret } from '../spor/forhold/utledning.ts';
 import { standpunktId } from '../spor/forhold/format.ts';
-import { innsigelseneFoer } from './innsigelser.ts';
+import { innsigelseneFoer, innsigelseneISporene } from './innsigelser.ts';
+import { LESING_I_VEDERLAGET } from '../spor/vederlag/format.ts';
+import { utregningenFraStandpunktene } from '../spor/vederlag/frysing.ts';
+import { lagFraForholdet } from '../spor/forhold/frysing.ts';
+import { svaretPaaForholdet } from './gjeldende.ts';
+import { Uforstaatt } from '../format/skjema.ts';
 import type { Utledning } from './typer.ts';
 
-/** Dokumentet med svaret på forholdet i den tolkede formen. `foer` er saken før brevet. */
-export function oversettForholdet(d: Dokument, foer: Utledning, regler: Regelsett): Dokument {
+/** Dokumentet med svarene i den tolkede formen. `foer` er saken før brevet. */
+export function oversettSvarene(d: Dokument, foer: Utledning, regler: Regelsett): Dokument {
   if (!d.svar.some((s) => s.uoversatt)) return d;
-  return { ...d, svar: d.svar.map((s) => (s.uoversatt ? oversatt(s, foer, regler) : s)) };
+  const svar = d.svar.map((s) =>
+    s.uoversatt && s.spor === 'forhold' ? oversettForholdet(s, foer, regler) : s
+  );
+  const forholdet = svar.find((s) => s.spor === 'forhold');
+  return {
+    ...d,
+    svar: svar.map((s) =>
+      s.uoversatt && s.spor === 'vederlag' ? oversattVederlag(s, foer, regler, forholdet, svar) : s
+    ),
+  };
 }
 
-function oversatt(svar: Svar, foer: Utledning, regler: Regelsett): Svar {
+function oversettForholdet(svar: Svar, foer: Utledning, regler: Regelsett): Svar {
   const s = { ...svar };
   delete s.uoversatt;
   const paaberopelsen = kravetMedId(foer, s.gjelder);
@@ -75,4 +89,45 @@ const frafallerInnsigelsen = (
 function kravetMedId(u: Utledning, id: string): Krav | null {
   for (const d of dokumenterI(u.journal)) for (const k of d.krav) if (k.id === id) return k;
   return null;
+}
+
+/** Regn ut vederlagssvaret av standpunktene og kravet det gjelder (VS-U165). */
+function oversattVederlag(
+  svar: Svar,
+  foer: Utledning,
+  regler: Regelsett,
+  forholdet: Svar | undefined,
+  svarene: Svar[]
+): Svar {
+  const krav = kravetMedId(foer, svar.gjelder);
+  const paaberopelse = svar.paaberopelse === null ? null : kravetMedId(foer, svar.paaberopelse);
+  if (krav?.spor !== 'vederlag' || !paaberopelse || paaberopelse.spor !== 'forhold')
+    throw new Uforstaatt('vederlagssvaret viser ikke til et krav og en påberopelse før svaret');
+  const brevetsRegler = { ...regler, versjon: svar.beslutningsgrunnlag.regelversjon };
+  const { standpunkter, utregning } = utregningenFraStandpunktene(
+    svar,
+    krav,
+    paaberopelse,
+    brevetsRegler
+  );
+  const f = forholdet ?? svaretPaaForholdet(foer, paaberopelse);
+  const forskyvning = f ? lagFraForholdet(f, f.beslutningsgrunnlag) : 0;
+  const innhold = { spor: svar.spor, standpunkter, utregning };
+  const beslutning = beslutningsgrunnlag(
+    innhold,
+    paaberopelse,
+    brevetsRegler,
+    forskyvning,
+    krav,
+    innsigelseneISporene(foer, svarene)
+  );
+  LESING_I_VEDERLAGET.kontrollerUtregningen(
+    standpunkter,
+    utregning,
+    beslutning.virkninger,
+    'vederlagssvaret'
+  );
+  const s = { ...svar, ...innhold, beslutningsgrunnlag: beslutning };
+  delete s.uoversatt;
+  return s;
 }

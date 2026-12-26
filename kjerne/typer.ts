@@ -628,7 +628,7 @@ export interface Svar {
   beslutningsgrunnlag: Beslutningsgrunnlag;
   /**
    * Svaret er lest i det nye formatet, og varselet og beslutningsgrunnlaget er ikke regnet ut ennå.
-   * Utledningen gjør det (`oversettForholdet`), så ingen regel leser feltet.
+   * Utledningen gjør det (`oversettSvarene`), så ingen regel leser feltet.
    */
   uoversatt?: true;
 }

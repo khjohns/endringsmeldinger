@@ -562,7 +562,7 @@ function standpunktIVederlaget(
       return {
         id,
         art,
-        resultat: vederlag.subsidiaert_resultat ?? vederlag.resultat,
+        resultat: vederlag.subsidiaert_resultat ?? vederlag.resultat ?? 'delvis_godkjent',
         ...('beloep' in e ? { godkjent: e.beloep as number } : {}),
         ...(e.blir_null ? { blirNull: true } : {}),
         ...('hvis_for_sent' in e

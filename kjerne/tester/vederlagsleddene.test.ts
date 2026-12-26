@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { type Data, PAABEROPELSE, sak, vederlagskrav, vederlagssvar } from './brevsak.ts';
+import { utledJournal } from '../sakstyper/register.ts';
 import { KJERNE } from '../versjon.ts';
 import { beloepeneILagene } from '../spor/vederlag/format.ts';
 
@@ -210,4 +211,19 @@ it('et nytt fullt svar leses uten innsigelsen i det forrige (VS-U146 punkt 12)',
   const gjeldende = s.u().spor.vederlag.gjeldendeSvar!;
   s.send('BH', { type: 'revisjon', erstatter: gjeldende.id, svar: svar({}) });
   expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.innsigelser_lest_med).toEqual([]);
+});
+
+it('lagrer standpunktene, og regner ut leddene når journalen leses', () => {
+  const s = medKrav(false);
+  const rad = s.send('BH', svar(s, { hvis_for_sent: 40000 }, { hovedkrav_varslet_i_tide: false }));
+  const lagret = (rad.data.svar as Data[])[0]!;
+  expect(lagret).toHaveProperty('regelversjon');
+  expect(lagret).not.toHaveProperty('utregning');
+  expect(lagret).not.toHaveProperty('beslutningsgrunnlag');
+  const journal = structuredClone(s.journal);
+  const ny = (journal.at(-1)!.data.svar as Data[])[0]!;
+  const bel = (ny.standpunkter as Data[]).find((p) => p.art === 'beloep')!;
+  bel.hvis_for_sent = 110000;
+  expect(utledJournal(journal, KJERNE).forstaatt).toBe(false);
+  expect(s.u().forstaatt).toBe(true);
 });

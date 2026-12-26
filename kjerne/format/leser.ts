@@ -31,6 +31,7 @@ import {
   STANDPUNKT,
   TILLATTE_STANDPUNKTER,
   SVAR,
+  NYTT_SVAR_I_VEDERLAGET,
   UTSAGN,
 } from './format.ts';
 import {
@@ -229,7 +230,8 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
   for (const t of tillatt)
     if (t.paakrevd && !ut.some((s) => s.art === t.art))
       throw new Uforstaatt(`${sti}: svaret på ${spor} mangler standpunktet ${t.art}`);
-  lesing.kontrollerStandpunktene?.(ut, utregning, sti);
+  if (!(spor === 'vederlag' && 'regelversjon' in svar && !('utregning' in svar)))
+    lesing.kontrollerStandpunktene?.(ut, utregning, sti);
   const subsidiaertVerdi = lesing.subsidiaertVerdi;
   if (
     'subsidiaert_resultat' in utregning !==
@@ -351,9 +353,37 @@ function lesNyttSvar(v: Data, dokument: string, sti: string): Svar {
   };
 }
 
+function lesNyttVederlagssvar(v: Data, dokument: string, sti: string): Svar {
+  kontroller(v, NYTT_SVAR_I_VEDERLAGET, sti);
+  if (v.akseptfrist !== undefined && !erKalenderdato(v.akseptfrist as string))
+    throw new Uforstaatt(`${sti}.akseptfrist: finnes ikke i kalenderen`);
+  return {
+    id: v.id as string,
+    spor: 'vederlag',
+    dokument,
+    gjelder: v.gjelder as string,
+    bareVarselet: false,
+    erstatter: (v.erstatter as string | undefined) ?? null,
+    paaberopelse: v.paaberopelse as string,
+    akseptfrist: (v.akseptfrist as string | undefined) ?? null,
+    standpunkter: standpunkterISvaret('vederlag', v, sti),
+    utregning: {},
+    beslutningsgrunnlag: {
+      regelversjon: v.regelversjon as number,
+      virkninger: [],
+      linje: '',
+      sammenfall: false,
+      innsigelser_lest_med: [],
+    },
+    uoversatt: true,
+  };
+}
+
 function lesSvar(v: unknown, dokument: string, sti: string): Svar {
   if (erObjekt(v) && v.spor === 'forhold' && 'godkjenner' in v)
     return lesNyttSvar(v, dokument, sti);
+  if (erObjekt(v) && v.spor === 'vederlag' && 'regelversjon' in v)
+    return lesNyttVederlagssvar(v, dokument, sti);
   const e = element(v, SVAR, 'spor', sti);
   // HF-U23 punkt 2: akseptfristen er en dag som finnes.
   if (e.akseptfrist !== undefined && !erKalenderdato(e.akseptfrist as string))

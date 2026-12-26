@@ -1171,6 +1171,14 @@ function varselForKravposteneISvaret(s: Svar, u: Utledning): Record<string, Vars
 
 export const SKRIVING_I_VEDERLAGET = {
   kravinnhold: (innhold, u, { nyId }, brevet) => medKravposter(innhold, u, nyId, brevet),
+  svaret: (svar) => {
+    const standpunkter = svar.standpunkter as Data[];
+    if (!standpunkter.some((s) => s.art === 'beloep')) return svar;
+    const innhold = { ...svar };
+    delete innhold.utregning;
+    delete innhold.beslutningsgrunnlag;
+    return { ...innhold, regelversjon: (svar.beslutningsgrunnlag as Data).regelversjon };
+  },
   varseletISvaret: varselForKravposteneISvaret,
 } satisfies Sporsskriving;
 

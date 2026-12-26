@@ -20,6 +20,7 @@
 
 import { iEndringsordren } from '../format/brevet.ts';
 import { registrertDato } from '../format/leser.ts';
+import { Uforstaatt } from '../format/skjema.ts';
 import {
   kontrollerKunnskapsdatoene,
   opplysningerOmKunnskapsdatoen,
@@ -48,7 +49,7 @@ import {
   kontrollerKorrigeringene,
   opplysningerOmDatoen,
 } from '../spor/forhold/utledning.ts';
-import { oversettForholdet } from './oversettelsen.ts';
+import { oversettSvarene } from './oversettelsen.ts';
 import { kontrollerAksepter } from './aksepten.ts';
 import { avslutningeneI, bortfalletVed } from './bortfallet.ts';
 import { erKravetSelv, vederlagsvarsleneI } from '../spor/vederlag/format.ts';
@@ -192,7 +193,18 @@ export function utledBrevene(lest: readonly Utfallshendelse[], regler: Regelsett
     const foer = utledSporene(journal.slice(0, i), regler, falt);
     if (!foer.forstaatt) break;
     const avvik = avvikIVarslene(h.dokument, foer) ?? avvikIVederlagsvarslene(h.dokument, foer);
-    const dokument = avvik ? h.dokument : oversettForholdet(h.dokument, foer, regler);
+    let dokument = h.dokument;
+    if (!avvik) {
+      try {
+        dokument = oversettSvarene(h.dokument, foer, regler);
+      } catch (feil) {
+        if (!(feil instanceof Uforstaatt)) throw feil;
+        return ikkeForstaatt(journal, regler, [
+          ...foer.begrensninger,
+          { hendelse: h.id, grunn: feil.message },
+        ]);
+      }
+    }
     const stridene = avvik ? [avvik] : strid(dokument, foer);
     if (stridene.length) {
       const u = utledSporene(journal, regler, falt);
