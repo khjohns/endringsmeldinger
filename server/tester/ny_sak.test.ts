@@ -16,6 +16,11 @@ import { opprettelse } from '../../kjerne/kommandoer/opprettelse.ts';
 import { forhaandsvis, forhaandsvistBrev } from '../../kjerne/kommandoer/skriving.ts';
 import type { Brevhode, Journalrad, Sakskode, Vedlegg } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
+import {
+  DOKUMENTET_I_NY_SAK,
+  dokumentetINySak,
+  medVarseletI,
+} from '../../src/lib/kontroll/nysak.ts';
 import { catendaId } from '../autorisasjon.ts';
 import { STOERSTE_VEDLEGG, VEDLEGG_FOER_SAKEN } from '../vedlegg.ts';
 import { sql, SQLSERVER_TILKOBLING } from './sqlserver.ts';
@@ -52,7 +57,8 @@ function brevfeltene(
   tittel = TITTEL,
   krav: Record<string, unknown> = KRAV,
   vedlegg: ReadonlyMap<string, Vedlegg> = new Map(),
-  kontraktsforkortelse: string | null = KONTRAKTSFORKORTELSE
+  kontraktsforkortelse: string | null = KONTRAKTSFORKORTELSE,
+  varsel?: Record<string, unknown>
 ) {
   const ny = opprettelse({ type: 'opprett_sak', sakstittel: tittel }, 'TE');
   if (!ny.godtatt) throw new Error('Opprettelsen ble avvist.');
@@ -69,27 +75,36 @@ function brevfeltene(
     format: ny.format,
     data: ny.data,
   };
-  const vist = forhaandsvis(
-    krav,
-    {
-      sakId,
-      aktoerId: aktoer,
-      part: 'TE',
-      teamId: null,
-      sakskode: neste,
-      brevhode,
-      kontraktsforkortelse,
-      kontraktsfrister: [],
-      tidspunkt: () => new Date(),
-      nyId: randomUUID,
-    },
-    [opprettet],
-    KJERNE,
-    vedlegg
-  );
-  if (!vist.godtatt)
-    throw new Error(`Forhåndsvisningen avviste: ${JSON.stringify(vist.avvisning)}`);
-  return forhaandsvistBrev(vist.hendelser[0]);
+  const vis = (kommando: Record<string, unknown>, journal: Journalrad[]) => {
+    const vist = forhaandsvis(
+      kommando,
+      {
+        sakId,
+        aktoerId: aktoer,
+        part: 'TE',
+        teamId: null,
+        sakskode: neste,
+        brevhode,
+        kontraktsforkortelse,
+        kontraktsfrister: [],
+        tidspunkt: () => new Date(),
+        nyId: randomUUID,
+      },
+      journal,
+      KJERNE,
+      vedlegg
+    );
+    if (!vist.godtatt)
+      throw new Error(`Forhåndsvisningen avviste: ${JSON.stringify(vist.avvisning)}`);
+    return vist.hendelser[0];
+  };
+  if (!varsel) return forhaandsvistBrev(vis(krav, [opprettet]));
+  // Klienten kjenner ikke ID-en dokumentet får, som i `kravMotNySak`.
+  const dokumentet = {
+    ...vis(dokumentetINySak(varsel), [opprettet]),
+    event_id: DOKUMENTET_I_NY_SAK,
+  };
+  return forhaandsvistBrev(vis(medVarseletI(krav, dokumentet), [opprettet, dokumentet]));
 }
 
 describe.skipIf(!SQLSERVER_TILKOBLING)(
@@ -309,7 +324,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
       expect(await antall()).toEqual(foer);
     });
 
-    describe('vedleggene lastet opp før saken, og varselet etter punkt 32.2 (#1037, VS-U38)', () => {
+    describe('vedleggene lastet opp før saken, og varselet etter punkt 32.2 (#1037)', () => {
       const PDF = Buffer.from('%PDF-1.4\n%%EOF\n');
       const UTEN_SAK = '/api/kjerne/vedlegg';
       const kontekst = () => ({
@@ -380,46 +395,63 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         const oppslag = new Map(vedlegg.map((v) => [v.vedlegg_id, v]));
         return kropp(sakId, {
           paaberopelse: krav,
-          ...brevfeltene(sakId, o.te.id, TITTEL, krav, oppslag),
+          ...brevfeltene(sakId, o.te.id, TITTEL, krav, oppslag, undefined, varsel),
           ...(varsel ? { varsel } : {}),
         });
       }
 
+      /** E-posten totalentreprenøren varslet med, som dokument. */
+      const epost = (v: Vedlegg, sendt = iDag()) => ({
+        sendt,
+        korrespondansetype: 'e_post' as const,
+        beskrivelse: 'E-posten til byggelederen.',
+        dokumentasjon: [v.vedlegg_id],
+      });
+
       const iDag = () => new Date().toISOString().slice(0, 10);
 
-      it('flytter vedlegget inn i saken med samme ID, binder det til påberopelsen og skriver varselet som versjon 3 (#1037, VS-U38, KT-U11)', async () => {
+      it('en e-post som varsel lagres som dokument før påberopelsen, som bygger på varselet i det (VS-U146 punkt 10, KT-U11, #1037)', async () => {
         const opplastet = await lastOpp();
         expect(opplastet.status, JSON.stringify(opplastet.kropp)).toBe(201);
         const v = opplastet.vedlegg!;
-        const sendt = iDag();
-        const k = medVedlegg([v], {
-          sendt,
-          korrespondansetype: 'brev' as const,
-          sendemaate: 'post' as const,
-          beskrivelse: 'Brevet ble sendt utenfor løsningen.',
-          dokumentasjon: [v.vedlegg_id],
-        });
+        const sendt = '2026-10-01';
+        const k = medVedlegg([v], epost(v, sendt));
         const svar = await send(k);
         expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
 
-        const { hendelser, kvitteringer } = await lagret(k.ny_sak_id);
+        const { hendelser, kvitteringer, kode } = await lagret(k.ny_sak_id);
         expect(hendelser.map((h) => [h.event_type, h.versjon])).toEqual([
           ['sak_opprettet', 1],
-          ['dokument_registrert', 2],
+          ['dokument_lagt_til', 2],
           ['dokument_registrert', 3],
         ]);
-        const varselet = JSON.parse(hendelser[2].data);
-        expect(varselet.dokumentasjon).toEqual([v]);
-        // OV-U79: sendemåten for brevet lagres med varselet.
-        expect(varselet.sendemaate).toBe('post');
-        expect(hendelser[2].data).toContain(`"${sendt}"`);
-        // Svaret har sakens versjon etter varselet, og påberopelsen i kvitteringen (#1507).
+        const [, dokumentet, paaberopelsen] = hendelser;
+        const data = JSON.parse(dokumentet.data);
+        expect(data).toMatchObject({ sendt, korrespondansetype: 'e_post', dokumentasjon: [v] });
+        // Dokumentet er ikke et brev og får ikke nummer, så påberopelsen er det første brevet.
+        expect(data).not.toHaveProperty('brevtekst');
+        expect(JSON.parse(paaberopelsen.data)).toMatchObject({
+          brevnummer: 1,
+          krav: [
+            {
+              varsler: [
+                {
+                  id: data.innhold[0].varsel_id,
+                  hjemmel: '32.2',
+                  henvisning: { dokument: dokumentet.event_id.toLowerCase(), dato: sendt },
+                },
+              ],
+            },
+          ],
+        });
+        expect(kode).toHaveLength(1);
+        // Svaret og kvitteringen gjelder påberopelsen, og versjonen er sakens (#1507).
         expect(svar.kropp).toMatchObject({
           sak_id: k.ny_sak_id,
-          event_id: hendelser[1].event_id.toLowerCase(),
+          event_id: paaberopelsen.event_id.toLowerCase(),
           versjon: 3,
         });
-        // Påberopelsen og varselet har hver sin kvittering, under hver sin kommando-ID (#418).
+        // Dokumentet har sin egen kvittering, under en annen kommando-ID (#418).
         expect(kvitteringer).toHaveLength(2);
         expect(kvitteringer).toContainEqual({
           kommando_id: k.kommando_id,
@@ -428,7 +460,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
 
         const { utenSak, iSaken } = await vedleggene(k.ny_sak_id);
         expect(utenSak).not.toContain(v.vedlegg_id);
-        expect(iSaken).toEqual([{ id: v.vedlegg_id, bundet: hendelser[1].event_id.toLowerCase() }]);
+        expect(iSaken).toEqual([{ id: v.vedlegg_id, bundet: dokumentet.event_id.toLowerCase() }]);
 
         // Samme kommando-ID gir samme svar, uten ny sak, hendelse eller kvittering (#418).
         const foer = await antall();
@@ -444,27 +476,80 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         expect(await antall()).toEqual(foer);
       });
 
-      it('avviser kjernen varselet fordi datoen er etter påberopelsen, finnes ingen sak, hendelse, kvittering eller jobb, og vedlegget ligger fortsatt uten sak (VS-U38, KT-U11)', async () => {
+      it('dokumentet leveres til mappen med koden påberopelsen gir saken, og har ingen egen PDF (#3027, LV-U11)', async () => {
         const v = (await lastOpp()).vedlegg!;
-        const imorgen = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
-        const k = medVedlegg([v], {
-          sendt: imorgen,
-          korrespondansetype: 'brev' as const,
-          sendemaate: 'post' as const,
-          beskrivelse: 'Brevet ble sendt utenfor løsningen.',
-          dokumentasjon: [v.vedlegg_id],
-        });
-        const foer = await antall();
+        const k = medVedlegg([v], epost(v));
         const svar = await send(k);
+        expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
+        const rader = await iTransaksjon(o.datalag.base.pool, kontekst(), (r) =>
+          r()
+            .input('sak_id', sql.NVarChar(36), k.ny_sak_id)
+            .query<{ innhold: string }>(
+              `SELECT o.innhold FROM koe.leveringsoppdrag o
+                 JOIN koe.hendelse h ON h.event_id = o.event_id
+                WHERE o.sak_id = @sak_id ORDER BY h.versjon`
+            )
+        );
+        const [dokumentet, brevet] = rader.recordset.map((x) => JSON.parse(x.innhold));
+        expect(brevet.maal.mapper.sak).toMatch(/^KOE-\d{3}$/);
+        expect(dokumentet.maal.mapper).toEqual(brevet.maal.mapper);
+        expect(dokumentet).toMatchObject({ dokument: null, brev: { brevtekst: null } });
+      });
+
+      it('er e-posten sendt etter i dag, avvises den, og ingen sak, hendelse, kvittering eller jobb finnes, og vedlegget ligger fortsatt uten sak (KT-U11)', async () => {
+        const v = (await lastOpp()).vedlegg!;
+        const k = medVedlegg([v], epost(v));
+        const foer = await antall();
+        const imorgen = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);
+        const svar = await send({ ...k, varsel: epost(v, imorgen) });
         expect(svar.status, JSON.stringify(svar.kropp)).toBe(400);
-        expect(svar.kropp).toMatchObject({
-          error: 'REGELBRUDD',
-          rule: 'VARSEL_ETTER_PAABEROPELSEN',
-        });
+        expect(svar.kropp).toMatchObject({ error: 'REGELBRUDD', rule: 'DATO_ETTER_BREVET' });
         expect(await antall()).toEqual(foer);
         const { utenSak, iSaken } = await vedleggene(k.ny_sak_id);
         expect(utenSak).toContain(v.vedlegg_id);
         expect(iSaken).toEqual([]);
+      });
+
+      it('avviser kjernen påberopelsen etter at dokumentet er skrevet, rulles også dokumentet og saken tilbake (KT-U11)', async () => {
+        const v = (await lastOpp()).vedlegg!;
+        const k = medVedlegg([v], epost(v));
+        const foer = await antall();
+        const svar = await send({ ...k, brevtekst: ['Annen tekst'] });
+        expect(svar.status, JSON.stringify(svar.kropp)).toBe(400);
+        expect(svar.kropp).toMatchObject({ error: 'REGELBRUDD', rule: 'ANNEN_BREVTEKST' });
+        expect(await antall()).toEqual(foer);
+        expect((await vedleggene(k.ny_sak_id)).utenSak).toContain(v.vedlegg_id);
+
+        const igjen = await send(k);
+        expect(igjen.status, JSON.stringify(igjen.kropp)).toBe(201);
+      });
+
+      it('BH kan ikke opprette saken med et dokument, og ingenting skrives (KT-U12 punkt 2)', async () => {
+        const v = (await lastOpp()).vedlegg!;
+        const foer = await antall();
+        const svar = await send(medVedlegg([v], epost(v)), o.bh);
+        expect(svar.kropp.rule, JSON.stringify(svar.kropp)).toBe('FEIL_PART');
+        expect(await antall()).toEqual(foer);
+      });
+
+      it('et dokument uten fil gir 400 før noe skrives (OV-U153)', async () => {
+        const v = (await lastOpp()).vedlegg!;
+        const k = medVedlegg([v], epost(v));
+        const foer = await antall();
+        const svar = await send({ ...k, varsel: { ...epost(v), dokumentasjon: [] } });
+        expect(svar.status, JSON.stringify(svar.kropp)).toBe(400);
+        expect(String(svar.kropp.message)).toContain('varsel.dokumentasjon mangler');
+        expect(await antall()).toEqual(foer);
+      });
+
+      it('klienten kan ikke oppgi hvilket varsel påberopelsen bygger på, for ID-ene finnes ikke før saken (VS-U146 punkt 10)', async () => {
+        const foer = await antall();
+        const svar = await send(
+          kropp(randomUUID(), { paaberopelse: { ...KRAV, varsler: ['paaberopelsen'] } })
+        );
+        expect(svar.status, JSON.stringify(svar.kropp)).toBe(400);
+        expect(String(svar.kropp.message)).toContain('paaberopelse har ikke varsler');
+        expect(await antall()).toEqual(foer);
       });
 
       it('avviser kjernen påberopelsen, flyttes ikke vedlegget, og det kan brukes i en ny opprettelse (KT-U11)', async () => {
@@ -495,16 +580,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         expect(await antall()).toEqual(foer);
       });
 
-      it('et dokument i varselet som ikke står ved påberopelsen, gir 400 før noe skrives (svar 2 i #1487, VS-U38)', async () => {
+      it('et dokument i varselet som ikke står ved påberopelsen, gir 400 før noe skrives (svar 2 i #1487)', async () => {
         const v = (await lastOpp()).vedlegg!;
         const annet = (await lastOpp(o.te, 'annet.pdf')).vedlegg!;
-        const k = medVedlegg([v], {
-          sendt: iDag(),
-          korrespondansetype: 'brev' as const,
-          sendemaate: 'post' as const,
-          beskrivelse: 'Brevet ble sendt utenfor løsningen.',
-          dokumentasjon: [annet.vedlegg_id],
-        });
+        const k = { ...medVedlegg([v], epost(v)), varsel: epost(annet) };
         const foer = await antall();
         const svar = await send(k);
         expect(svar.status, JSON.stringify(svar.kropp)).toBe(400);

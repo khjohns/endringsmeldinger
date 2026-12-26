@@ -551,14 +551,18 @@ describe('svaret lagt til på vederlaget, som ikke sier noe om det særskilte va
 
   it('et svar lagt til som ikke sier noe om varselet, men oppgir beløpet etter begrensningen, avvises', () => {
     const s = vederlagssak(true);
-    expect(
-      s.avvist('BH', vederlagssvaret(s, { produktivitet_begrenset_beloep: 10000 }, SENDT))
-    ).toBe('UGYLDIG_VURDERING');
+    expect(s.avvist('BH', vederlagssvaret(s, { produktivitet_begrenset_beloep: 10000 }))).toBe(
+      'UGYLDIG_VURDERING'
+    );
   });
 
   it('et svar fra løsningen som ikke sier noe om varselet etter punkt 34.1.3, avvises som før', () => {
     const s = vederlagssak(true);
-    expect(s.avvist('BH', vederlagssvaret(s, {}, null))).toBe('UGYLDIG_VURDERING');
+    expect(s.avvist('BH', vederlagssvaret(s, {}))).toBe('UGYLDIG_VURDERING');
+    expect(
+      s.avvist('BH', vederlagssvaret(s, { produktivitet_varslet_i_tide: true })),
+      'kontrollsak'
+    ).toBeNull();
   });
 
   describe('laget innsigelsen etter punkt 34.1.3 står i, i oversikten og utkastet (#2825)', () => {

@@ -1,6 +1,5 @@
 /**
- * Påberopelsen av for sent varsel etter et svar byggherren har sendt utenfor løsningen og lagt til
- * som svar (VS-U96 punkt 6, 9 og 12, OV-U105, #2904).
+ * Innsigelsen om for sent varsel etter et nytt svar som ikke har den (VS-U146 punkt 12 og 13).
  */
 
 import { randomUUID } from 'node:crypto';
@@ -81,46 +80,32 @@ describe('fristen: påberopelsen etter punkt 33.4 i svaret på kravet (VS-U96 pu
   const omVarselet = 'varselet i brev 2 av 3. oktober 2026';
 
   it.each([
-    ['et lagt til svar som sier at varselet kom i tide, gir opp påberopelsen', true, null],
-    ['kontrollsak: uten det lagte til svaret står påberopelsen med brev 4', false, 4],
+    ['et nytt svar som sier at varselet kom i tide, gir opp påberopelsen', true, null],
+    ['kontrollsak: uten det nye svaret står påberopelsen med brev 4', false, 4],
   ])('%s (punkt 12)', (_, medSvaret, brev) => {
     const s = medPaaberopelsen();
     const brev4 = s.u().spor.frist.svar[0]!.dokument;
-    if (medSvaret) s.send('BH', lagtTil(dagen(s), [fristsvar(s, true)]));
+    if (medSvaret) s.send('BH', { type: 'brev', svar: [fristsvar(s, true)] });
     s.send('TE', { ...kravet, utdypning: 'Seks uker.' });
     expect(innsigelsenMotFristvarselet(s.u())?.dokument ?? null).toBe(brev === null ? null : brev4);
   });
 
   it('neste svar fra løsningen gjentar ikke påberopelsen som er gitt opp, og en ny påberopelse viser ikke til brev 4 (punkt 6 og 12)', () => {
     const s = medPaaberopelsen();
-    s.send('BH', lagtTil(dagen(s), [fristsvar(s, true)]));
+    s.send('BH', { type: 'brev', svar: [fristsvar(s, true)] });
     s.send('TE', { ...kravet, utdypning: 'Seks uker.' });
     s.send('BH', { type: 'brev', svar: [fristsvar(s, false)] });
     expect(brevet(s)).toContain(`Byggherren gjør gjeldende at ${omVarselet} kom for sent.`);
     expect(brevet(s)).not.toContain('jf. innsigelsen');
   });
 
-  it('kontrollsak: uten det lagte til svaret viser neste svar til påberopelsen i brev 4 (punkt 9)', () => {
+  it('kontrollsak: uten det nye svaret viser neste svar til påberopelsen i brev 4 (punkt 9)', () => {
     const s = medPaaberopelsen();
     s.send('TE', { ...kravet, utdypning: 'Seks uker.' });
     s.send('BH', { type: 'brev', svar: [fristsvar(s, false)] });
     expect(brevet(s)).toContain(
       `Byggherren gjør gjeldende at ${omVarselet} kom for sent, jf. innsigelsen i brev 4 av 5. oktober 2026.`
     );
-  });
-
-  it('et lagt til «i tide» oppgitt sendt før svaret med påberopelsen, gir den ikke opp: påberopelsen leses som oppgitt fra datoen svaret ble sendt (punkt 12)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
-    s.send('TE', kravet);
-    const foer = dagen(s);
-    const iTide = fristsvar(s, true);
-    s.send('BH', { type: 'brev', svar: [fristsvar(s, false)] });
-    const brev4 = s.u().spor.frist.svar[0]!.dokument;
-    s.send('BH', lagtTil(foer, [iTide]));
-    s.send('TE', { ...kravet, utdypning: 'Fem uker.' });
-    expect(innsigelsenMotFristvarselet(s.u())?.dokument).toBe(brev4);
   });
 });
 
@@ -137,19 +122,14 @@ describe('forholdet: påberopelsen etter punkt 32.2 (VS-U96 punkt 9 og 12)', () 
     return s;
   }
 
-  it.each([
-    [
-      'et lagt til svar som sier at varselet kom i tide, gir opp innsigelsen',
-      { grunnlag_varslet_i_tide: true },
-      false,
-    ],
-    ['et lagt til svar som ikke sier noe om varselet, leses med innsigelsen (punkt 9)', {}, true],
-  ])('%s', (_, vurderinger, staar) => {
+  it('et nytt svar som sier at varselet kom i tide, gir opp innsigelsen', () => {
     const s = medInnsigelsen();
     const brev2 = s.u().spor.forhold.svar[0]!.dokument;
-    s.send('BH', lagtTil(dagen(s), [forholdssvar(s, vurderinger)]));
+    const staar = () => innsigelseneFoer(s.u(), 'forhold').map((x) => x.dokument);
+    expect(staar(), 'kontrollsak').toEqual([brev2]);
+    s.send('BH', { type: 'brev', svar: [forholdssvar(s, { grunnlag_varslet_i_tide: true })] });
     s.send('TE', { ...PAABEROPELSE, utdypning: 'Pålegget gjaldt også kjelleren.' });
-    expect(innsigelseneFoer(s.u(), 'forhold').map((x) => x.dokument)).toEqual(staar ? [brev2] : []);
+    expect(staar()).toEqual([]);
   });
 });
 

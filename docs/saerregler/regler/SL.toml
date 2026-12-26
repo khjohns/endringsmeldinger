@@ -37,7 +37,7 @@ utfall = "med videre"
 endring = "Et dokument er ikke et brev og endrer ikke utfallet (OV-U150 punkt 1). Oppdraget må derfor skille brevet, dokumentet og endringsordren på papir."
 dekning = "utenfor kjernen"
 tema = ["papirordre"]
-dekker = ["M:S90"]
+dekker = ["M:S90", "M:S3561b", "M:S3561c"]
 
 [[regel]]
 id = "SL-05"
@@ -210,7 +210,7 @@ regel = "Korrespondanse som er sendt utenfor løsningen, har ingen PDF fra løsn
 sted = ["server/brev.ts:brevSomPdf"]
 belegg = ["LV-U87 punkt 9", "OV-U150 punkt 1"]
 tester = [
-  "server/tester/brev.test.ts: et registrert brev er sendt utenfor appen og gir 409 uten PDF",
+  "server/tester/brev.test.ts: et dokument lagt til i saken har ingen PDF herfra og gir 409",
 ]
 utfall = "med videre"
 endring = "Gjelder dokumenter (OV-U150 punkt 1 og 2) og endringsordren på papir (OV-U150 punkt 7). «Registrert som sendt» i meldingen må byttes ut."
@@ -244,8 +244,9 @@ sted = ["server/levering.ts:saksmapper", "server/jobber.ts:saksmappen"]
 belegg = ["LV-U106"]
 tester = ["server/tester/levering.test.ts: S1: brevet leveres i mappen for saken med koden, under mappen for sakstypen, og to saker får hver sin (#3027, LV-U106)"]
 utfall = "med videre"
-grunn = "Mappene for saken er et arbeidsvalg i #3027. Verken feilkode eller feilinnføring."
+grunn = "Mappene for saken er et arbeidsvalg i #3027."
 dekning = "utenfor kjernen"
+dekker = ["M:S3561a"]
 
 [[regel]]
 id = "SL-25"
@@ -255,7 +256,7 @@ belegg = ["LV-U106"]
 tester = ["server/tester/levering.test.ts: S7: en sak uten kode får mappen med topicens nummer, og brevet etter at saken fikk kode, leveres i samme mappe (#3027, arbeidsvalget 21.12)", "server/tester/levering.test.ts: S8: leveres brevet som ga saken koden, før det registrerte brevet fra før koden, havner begge i mappen med koden (#3027)"]
 utfall = "med videre"
 endring = "Et dokument kan ligge i saken før det første brevet, og en sak med en endringsordre på papir har kode uten et brev fra løsningen (OV-U150 punkt 7, LV-U88 beslutningsdelen)."
-grunn = "Reservemappen er et arbeidsvalg i #3027. Verken feilkode eller feilinnføring."
+grunn = "Reservemappen er et arbeidsvalg i #3027."
 dekning = "utenfor kjernen"
 tema = ["papirordre"]
 

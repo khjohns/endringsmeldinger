@@ -28,21 +28,12 @@ import {
   brevgrunnlagFor,
   PAABEROPELSE,
   lastOppVedlegg,
+  varselIDokument,
 } from './testbase.ts';
 import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { iTransaksjon } from './sqlserver_migrert.ts';
 
 const PDF = Buffer.from('%PDF-1.7\nInnhold\n');
-
-const varsel = (dokumentasjon: string[]) => ({
-  type: 'varsel',
-  varsler: [{ hjemmel: '33.4' }],
-  sendt: '2026-10-01',
-  korrespondansetype: 'brev' as const,
-  sendemaate: 'post' as const,
-  beskrivelse: 'Brevet ble sendt utenfor løsningen.',
-  dokumentasjon,
-});
 
 describe.skipIf(!SQLSERVER_TILKOBLING)('lesingen av vedleggene i skrivingen', () => {
   let o: Oppsett;
@@ -136,7 +127,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('lesingen av vedleggene i skrivingen', ()
         }>('EXEC koe_api.slett_vedlegg @vedlegg_id = @vedlegg_id, @sak_id = @sak_id');
       expect(slettet.recordset[0].slettet, 'forutsetning: slettingen fant vedlegget').toBe(1);
       const { spid } = (await r().query<{ spid: number }>('SELECT @@SPID AS spid')).recordset[0];
-      svar = send(sakId, 2, varsel([id]));
+      svar = send(sakId, 2, varselIDokument([id]));
       for (let forsoek = 0; ; forsoek++) {
         const venter = await o.datalag.base.pool
           .request()

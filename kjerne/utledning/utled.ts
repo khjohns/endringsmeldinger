@@ -501,7 +501,7 @@ function utledSporene(
       .filter((p) => !iKravpostene.some((v) => v.post === p.gjelder && v.hjemmel === p.hjemmel))
       .map((p) => {
         const post = krav && kravposterI(krav).find((k) => k.id === p.gjelder);
-        return post && p.hjemmel === '34.1.3'
+        return post && (p.hjemmel === '34.1.3' || p.hjemmel === '34.3.3')
           ? varseletVedKravposten(post, p.hjemmel)
           : { post: null, hjemmel: p.hjemmel, varsel: p.gjelder };
       });

@@ -262,18 +262,3 @@ export function varsleneIKravene(
   }
   return ut;
 }
-
-/**
- * Varslene datolinja nevner ved et brev med krav om vederlagsjustering (#3109): hjemlene kravet også
- * er varselet etter (`varsleneIKravene`).
- */
-export function varsleneIBrevene(
-  u: Utledning,
-  alle: Brevet[]
-): Map<string, Vederlagsvarselhjemmel[]> {
-  const ut = new Map<string, Vederlagsvarselhjemmel[]>();
-  const legg = (id: string, h: Vederlagsvarselhjemmel) => {
-    if (!ut.get(id)?.includes(h)) ut.set(id, [...(ut.get(id) ?? []), h]);
-  };
-  for (const [id, hjemler] of varsleneIKravene(u, alle)) for (const h of hjemler) legg(id, h);
-}

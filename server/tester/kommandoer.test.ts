@@ -1016,6 +1016,18 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommandoene i SQL Server', () => {
     );
 
     it.each<[string, Parameters<typeof direkte>[1], RegExp]>([
+      ...(['dokument_registrert', 'dokument_lagt_til'] as const).map(
+        (eventType): [string, Parameters<typeof direkte>[1], RegExp] => [
+          `${eventType} uten oppdrag (LV-U1, OV-U150 punkt 2)`,
+          { eventType, oppdrag: false },
+          /Leveringsoppdraget kreves/,
+        ]
+      ),
+      [
+        'en annen hendelse med oppdrag',
+        { eventType: 'henvisning_fra_sak' },
+        /Leveringsoppdraget kreves/,
+      ],
       ['en event_id på 37 tegn', { felt: { event_id: `${randomUUID()}0` } }, /event_id/],
       [
         'en event_id med store bokstaver',

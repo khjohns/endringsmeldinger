@@ -82,7 +82,7 @@
     forkastTekst: string;
     onforkast: () => void;
     /** Knappen til brevkontrollen nederst i skjemaet, eller `null` når skjemaet ikke kan sendes nå. */
-    knapp: { tekst: string; onclick: () => void; opptatt: boolean } | null;
+    knapp: { tekst: string; onclick: () => void; opptatt?: boolean } | null;
     /** Panelet i høyre kolonne. */
     panel: Snippet;
     tidslinje: Snippet;

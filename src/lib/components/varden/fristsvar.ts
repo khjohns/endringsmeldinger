@@ -9,13 +9,9 @@ import type { Svarvurdering } from '#kjerne/frosset/byggeklosser.ts';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
 import type { Svarutkast } from '#kjerne/kommandoer/kommando.ts';
 import { innholdIFristen, type FristIKravet } from '#kjerne/spor/frist/format.ts';
-import {
-  begrunnelsenKanAvvisesSomSvar,
-  foresporselenISvaret,
-  innsigelseneIFristen,
-} from '#lib/kjernesak/fristsvar.ts';
+import { begrunnelsenKanAvvisesSomSvar, foresporselenISvaret } from '#lib/kjernesak/fristsvar.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import { definert, kravetSvaretGjelder, standpunktet, svarbrevet } from './kommandoer';
+import { definert, standpunktet, svarbrevet } from './kommandoer';
 import type { Krav, Svar } from '#kjerne/typer.ts';
 import { HJEMMEL } from '#kjerne/format/format.ts';
 
@@ -37,7 +33,7 @@ export interface Fristvalg {
 export interface Fristsvarvalg extends Svargrunnlag {
   /** Varselet etter punkt 33.4. */
   varselITide: boolean | null;
-  /** Varselet og spørsmålet `varselITide` og `taus.varsel` svarer på (`foelgVarselspoersmaalet`). */
+  /** Varselet og spørsmålet `varselITide` svarer på (`foelgVarselspoersmaalet`). */
   varselspoersmaal?: string;
   /** Som `varselspoersmaal`, for `foresporselITide` og for `spesifisertITide`. */
   foresporselspoersmaal?: string;
@@ -53,11 +49,6 @@ export interface Fristsvarvalg extends Svargrunnlag {
   hindret: boolean | null;
   /** Spesifiseringen etter punkt 33.6.1. */
   spesifisertITide: boolean | null;
-  /**
-   * VS-U119: et svar lagt til sier ikke noe om varselet etter punkt 33.4, svaret på forespørselen
-   * etter punkt 33.6.2 eller spesifiseringen etter punkt 33.6.1. Standpunktet står da som `null`.
-   */
-  taus: { varsel: boolean; foresporsel: boolean; spesifisering: boolean };
   frister: Record<string, Fristvalg>;
   /** Begrunnelsen per punkt i brevet, med punktet som nøkkel (LV-U71). */
   begrunnelser: Record<string, string>;
@@ -78,7 +69,6 @@ export const tomtFristsvar = (): Fristsvarvalg => ({
   begrunnelseIkkeSvar: false,
   hindret: null,
   spesifisertITide: null,
-  taus: { varsel: false, foresporsel: false, spesifisering: false },
   frister: {},
   begrunnelser: {},
   forbehold: '',
@@ -93,14 +83,8 @@ export function heleDager(tekst: string): number | undefined {
   return /^\d+$/.test(t) ? Number(t) : undefined;
 }
 
-/**
- * Dagene BH måtte forstå, eller `undefined` når de ikke er besvart. Et svar lagt til kan la være å
- * oppgi dem (VS-U88 punkt 11), så en tekst som ikke er et tall, er der `NaN`, som kjernen avviser.
- */
-export function dageneMaatteForstaa(f: Fristvalg, lagtTil: boolean): number | undefined {
-  const n = heleDager(f.maatteForstaa);
-  return n === undefined && lagtTil && f.maatteForstaa.trim() ? NaN : n;
-}
+/** Dagene BH måtte forstå, eller `undefined` når de ikke er besvart. */
+export const dageneMaatteForstaa = (f: Fristvalg): number | undefined => heleDager(f.maatteForstaa);
 
 /**
  * Dagene BH godkjenner for fristen, eller `undefined` når de ikke er besvart. Under «Noen» blir
@@ -149,8 +133,7 @@ function vurderingene(
   v: Fristsvarvalg,
   frister: readonly FristIKravet[],
   medForesporsel: boolean,
-  ikkeSvar: boolean,
-  lagtTil: boolean
+  ikkeSvar: boolean
 ): Svarvurdering {
   return definert({
     frist_varsel_ok: v.varselITide ?? undefined,
@@ -163,8 +146,7 @@ function vurderingene(
       const valgt = fristvalget(v, f.id);
       return definert({
         dager: godkjenteDager(valgt, f.dager),
-        dager_maatte_forstaa:
-          v.spesifisertITide === false ? dageneMaatteForstaa(valgt, lagtTil) : undefined,
+        dager_maatte_forstaa: v.spesifisertITide === false ? dageneMaatteForstaa(valgt) : undefined,
       });
     }),
   });
@@ -179,19 +161,17 @@ export function fristsvaret(
   v: Fristsvarvalg,
   u: Utledning,
   regler: Regelsett,
-  punktene: readonly string[] = [],
-  sendt: string | null = null
+  punktene: readonly string[] = []
 ): { type: 'brev'; svar: Svarutkast[] } | null {
-  const { krav, paaberopelse } = kravetSvaretGjelder(u, 'frist', sendt);
+  const krav = u.spor.frist.gjeldendeKrav;
   if (!krav) return null;
   const foresporsel = foresporselenISvaret(u);
   const ikkeSvar = v.begrunnelseIkkeSvar && begrunnelsenKanAvvisesSomSvar(u, krav);
   return svarbrevet(
     'frist',
     krav,
-    vurderingene(v, innholdIFristen(krav).frister, foresporsel !== null, ikkeSvar, sendt !== null),
-    // VS-U119: et svar lagt til leses med innsigelsene det ikke sier noe om, som i kjernen.
-    { paaberopelse, foresporsel, staar: innsigelseneIFristen(u, sendt), lagtTil: sendt !== null },
+    vurderingene(v, innholdIFristen(krav).frister, foresporsel !== null, ikkeSvar),
+    { paaberopelse: u.spor.forhold.gjeldendeKrav, foresporsel },
     v,
     regler,
     punktene

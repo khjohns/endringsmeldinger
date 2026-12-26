@@ -75,7 +75,7 @@ export interface LevertVedlegg {
 
 /**
  * `levert` er tidspunktet i kvitteringen for dokumentreferansen på topicen, eller `null` (#764).
- * Et brev uten dokument, som et registrert brev, har ingen slik kvittering (LV-U11).
+ * Et brev uten dokument, som et dokument en part har lagt til, har ingen slik kvittering (LV-U11).
  * `vedlegg` er vedleggene i brevet i brevets rekkefølge, hvert med sin `levert` (#2028).
  * `stanset` er at leveringsjobben er parkert og ikke prøves igjen før driften starter den på
  * nytt (#1046). Ser ikke leseren jobben, er `stanset` `false`.

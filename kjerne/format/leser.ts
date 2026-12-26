@@ -41,7 +41,7 @@ import {
   standpunkterINyttSvar,
 } from '../spor/forhold/format.ts';
 import { LESING_I_FRISTEN } from '../spor/frist/format.ts';
-import { LESING_I_VEDERLAGET } from '../spor/vederlag/format.ts';
+import { LESING_I_VEDERLAGET, MERKNAD_I_VEDERLAGET } from '../spor/vederlag/format.ts';
 import {
   avvikIMerkingen,
   avvikITittelen,
@@ -181,8 +181,27 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
   const utregning = (svar.utregning ?? {}) as Data;
   const lesing = SVARLESING[spor];
   let neste = 0;
+  const fulltVederlagssvar =
+    spor === 'vederlag' && liste.some((v) => erObjekt(v) && v.art === 'oppgjoersform');
   const ut = liste.map((v, i): Standpunkt => {
-    const e = element(v, STANDPUNKT, 'art', `${sti}.standpunkter[${i}]`);
+    const stedet = `${sti}.standpunkter[${i}]`;
+    if (erObjekt(v) && v.art === 'merknad') {
+      if (!fulltVederlagssvar)
+        throw new Uforstaatt(`${stedet}: merknaden gjelder bare et fullt vederlagssvar`);
+      kontroller(v, MERKNAD_I_VEDERLAGET, stedet);
+      return {
+        id: v.id as string,
+        art: 'rettidighet',
+        hjemmel: '34.4',
+        gjelder: v.gjelder as string,
+        iTide: !('mener' in v),
+        ...('mener' in v ? { mener: v.mener as MenerOmVarselet } : {}),
+        ...('mot_varslene' in v ? { motVarslene: v.mot_varslene as string[] } : {}),
+      };
+    }
+    const e = element(v, STANDPUNKT, 'art', stedet);
+    if (fulltVederlagssvar && e.art === 'rettidighet' && e.hjemmel === '34.4')
+      throw new Uforstaatt(`${stedet}: vurderingen etter punkt 34.4 skal stå som merknad`);
     const art = e.art as Standpunktsart;
     const plass = lesing.gjentas
       ? tillatt.findIndex((t) => t.art === art)
@@ -210,6 +229,10 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
           throw new Uforstaatt(
             `${sti}: hva byggherren mener om varselet, står bare i en innsigelse etter § 32.2 eller i vederlaget`
           );
+        if ('mot_varslene' in e && !fulltVederlagssvar)
+          throw new Uforstaatt(
+            `${sti}: varslene innsigelsen gjelder, står bare i et svar på vederlagskravet`
+          );
         return {
           id,
           art,
@@ -217,6 +240,7 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
           hjemmel: e.hjemmel as Hjemmel,
           iTide: e.i_tide as boolean,
           ...('mener' in e ? { mener: e.mener as MenerOmVarselet } : {}),
+          ...('mot_varslene' in e ? { motVarslene: e.mot_varslene as string[] } : {}),
           ...('begrenset_beloep' in e ? { begrenset: e.begrenset_beloep as number } : {}),
         };
       default:

@@ -30,6 +30,7 @@ import {
   sendKommando,
   somJobbkjoerer,
   startServer,
+  varselIDokument,
 } from './testbase.ts';
 
 const INTEGRASJONENS_EPOST = 'integrasjonen@test.example';
@@ -243,8 +244,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommentaren på topicen ved levering (#1
     expect(kommentarerPaa(topic)).toHaveLength(1);
   });
 
-  /** Et varsel sendt utenfor løsningen, lagt til med brevet som vedlegg. */
-  async function registrerVarsel(sakId: string, versjon: number, hjemmel: string) {
+  /** Et dokument med et varsel, lagt til med filen. */
+  async function registrerVarsel(sakId: string, versjon: number, hjemmel: '33.4' | '34.1.2') {
     const vedlegg = await lastOppVedlegg(server.url, {
       bruker: o.te,
       prosjektId: o.prosjekt.id,
@@ -260,15 +261,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('kommentaren på topicen ved levering (#1
       kropp: {
         expected_version: versjon,
         kommando_id: randomUUID(),
-        kommando: {
-          type: 'varsel',
-          varsler: [{ hjemmel }],
-          sendt: '2026-10-01',
-          korrespondansetype: 'brev' as const,
-          sendemaate: 'post' as const,
-          beskrivelse: 'Brevet ble sendt utenfor løsningen.',
-          dokumentasjon: [vedleggId],
-        },
+        kommando: varselIDokument([vedleggId], hjemmel),
       },
     });
     if (svar.status !== 200 && svar.status !== 201)

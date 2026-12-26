@@ -20,7 +20,7 @@
   import TidligereInnsigelse from './TidligereInnsigelse.svelte';
   import Valg from './Valg.svelte';
   import type { Brevref } from './lesing';
-  import { LEGG_TIL, SKJEMA, VARSELSVARET } from './tekster';
+  import { SKJEMA, VARSELSVARET } from './tekster';
 
   let {
     varselId,
@@ -32,8 +32,6 @@
     post = '',
     varsletITide = $bindable(null),
     godtarJustering = $bindable(null),
-    taus = $bindable(false),
-    lagtTil = false,
     varselValgfri = true,
     varselFeil = null,
     justeringValgfri,
@@ -71,10 +69,6 @@
     post?: string;
     varsletITide: boolean | null;
     godtarJustering: boolean | null;
-    /** Svaret lagt til sier ikke noe om varselet (U-7 i BF-49). */
-    taus?: boolean;
-    /** Svaret legges til med datoen det ble sendt (OV-U80). */
-    lagtTil?: boolean;
     /** Svaret på varselet etter § 34.1.2 og § 34.1.3 som står alene, har bare standpunktet til det. */
     varselValgfri?: boolean;
     varselFeil?: string | null;
@@ -130,14 +124,10 @@
     valg={[
       { verdi: 'ja', tekst: SKJEMA.uavklart.ja(post, hjemmel, x.gjaldt) },
       { verdi: 'nei', tekst: SKJEMA.uavklart.nei(post, x.gjaldt) },
-      ...(lagtTil ? [{ verdi: 'taus', tekst: LEGG_TIL.tausOmVarselet }] : []),
     ]}
     bind:verdi={
-      () => (taus ? 'taus' : varsletITide === null ? null : varsletITide ? 'nei' : 'ja'),
-      (v) => {
-        taus = v === 'taus';
-        varsletITide = v === 'ja' ? false : v === 'nei' ? true : null;
-      }
+      () => (varsletITide === null ? null : varsletITide ? 'nei' : 'ja'),
+      (v) => (varsletITide = v === 'ja' ? false : v === 'nei' ? true : null)
     }
   />
 {/snippet}
@@ -153,9 +143,6 @@
         { verdi: false, tekst: varselvalget.nei },
       ]}
       bind:verdi={varsletITide}
-      bind:taus
-      {lagtTil}
-      kanTie={lagtTil && !!hindrer}
       {innsigelsene}
       {overskrift}
       tittel={varselTittel}

@@ -33,7 +33,6 @@ import type {
 } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { delen, kr, rad, t } from './blankettbrev.ts';
-import { SOM_BREV } from './brevet.ts';
 import {
   BESKRIVELSE,
   type Data,
@@ -650,18 +649,6 @@ describe('forholdet i brevene om vederlaget og fristen', () => {
 
 describe('kilden til en henvisning (BL-20, #3168)', () => {
   medAlleSporene();
-
-  it('korrespondanse uten brevnummer nevnes med parten, typen og datoen, og får ikke noe nummer', () => {
-    const s = sak();
-    const lagtTil = s.rad('TE', {
-      krav: [{ id: 'k-utenfor', spor: 'forhold', ...SVIKT.innhold }],
-      opplysninger: [{ id: 'o-utenfor', hva: 'sendt', dato: '2026-09-30' }],
-      ...SOM_BREV,
-    });
-    const r = s.send('TE', VEDERLAGSKRAV);
-    expect(brevet(r)).toContain('Påberopt i Totalentreprenørens brev av 30. september 2026');
-    expect(henvisningene(r)[0]!.kilde.dokument).toBe(lagtTil.event_id);
-  });
 
   it('to brev med samme nummer i saken gir den fulle merkingen', () => {
     const s = sak();

@@ -17,6 +17,8 @@ import {
   kontrollerVarseletForKravposten,
   kontrollerVarseletForVederlag,
   lagIKravposten,
+  formrekkefolgen,
+  girIkkeOppgjoer,
   postnoekkel,
   type Vederlagsberegning,
   type Postsvar,
@@ -36,14 +38,15 @@ import {
   type VarselIKravet,
 } from '../../frosset/byggeklosser.ts';
 import {
-  beloepeneILagene,
   krevdIKravposten,
   kravposterI,
+  justerteEnhetspriser,
   postenSomStandpunktetGjelder,
   svaretGjelderEtVarsel,
+  utenFastBeloep,
   utregningIVederlaget,
 } from './format.ts';
-import { erKravpostvarselhjemmel, etterBeregningsregel } from '../../typer.ts';
+import { etterBeregningsregel } from '../../typer.ts';
 import type {
   Hjemmel,
   Krav,
@@ -90,7 +93,11 @@ function vederlagsvirkninger(
         : []
     );
   const hele = sent('34.1.2').length > 0;
-  const begrenset = new Set(sent('34.1.3'));
+  // Uten fast beløp begrenser innsigelsen etter § 34.1.3 hvilke utgifter som er med, i hvert ledd den
+  // gjelder. Den åpner bare et lag for standpunktene i en post med fast beløp (VS-U153, VS-U160).
+  const utenBeloep = utenFastBeloep(svar.standpunkter);
+  const paaberopt = sent('34.1.3');
+  const begrenset = new Set(paaberopt.filter((post) => post && !utenBeloep.has(post)));
   // VS-U165: innsigelsen etter § 34.1.2 gir ikke et ledd for en kravpost den ikke gjelder.
   const unntatt = new Set(
     svar.standpunkter.flatMap((s) =>
@@ -102,7 +109,7 @@ function vederlagsvirkninger(
   // OV-U106, OV-U115 spørsmål 3: standpunktene til posten står subsidiært til
   // begrensningen etter § 34.1.3, i laget etter den.
   const foersteFor = (post: string) => foerste(post) + Number(begrenset.has(post));
-  const iKravposten = beregningsregelLag(svar.standpunkter, foersteFor);
+  const iKravposten = formlagene(svar.standpunkter, foerste);
   // Et tilbud byggherren ikke aksepterer, rammer bare posten, i det første laget (#1760).
   const tilbudet = new Set(
     svar.standpunkter.flatMap((s) =>
@@ -114,8 +121,9 @@ function vederlagsvirkninger(
   // posten (arbeidsvalg 1 punkt 2 i spørsmålsfila 09.11 for #1663, #1760).
   const rammer =
     hele ||
-    begrenset.size > 0 ||
+    paaberopt.length > 0 ||
     tilbudet.size > 0 ||
+    svar.standpunkter.some((s) => s.art === 'oppgjoersform' && !s.aksepterer) ||
     svar.standpunkter.some(
       (s) =>
         iKravposten.has(s.id) &&
@@ -203,41 +211,45 @@ function virkningerISvaretPaaVarselet(
 }
 
 /**
- * Laget for standpunktene til en kravpost etter en beregningsregel, etter `lagIKravposten`.
- * `foersteFor` er laget etter § 34.1.2 og § 34.1.3 for posten.
+ * Laget for standpunktene til en kravpost uten fast beløp: det første leddet i `formrekkefolgen`
+ * standpunktet gjelder i. `foersteFor` er laget etter § 34.1.2 for posten. Beløpet står i det siste.
  * En kravpost der ingen standpunkter åpner et lag, er ikke med, og standpunktene står som de
  * andre. Forutsetningene i skjemaet leser lagene herfra (`spor/vederlag/kommando.ts`).
  */
-export function beregningsregelLag(
+function formlagene(
   standpunkter: Standpunkt[],
   foersteFor: (post: string) => number
 ): Map<string, number> {
   const ut = new Map<string, number>();
   for (const regel of standpunkter) {
-    if (regel.art !== 'oppgjoersform' || regel.hjemmel === '34.2.2') continue;
-    const posten = regel.gjelder;
-    const alle = standpunkter.filter((s) => postenSomStandpunktetGjelder(s) === posten);
+    if (regel.art !== 'oppgjoersform' || (regel.hjemmel === '34.2.2' && regel.aksepterer)) continue;
+    const alle = standpunkter.filter((s) => postenSomStandpunktetGjelder(s) === regel.gjelder);
     const varselet = alle.find((s) => s.art === 'rettidighet' && s.hjemmel === '34.3.3');
+    const saerskilt = alle.find((s) => s.art === 'rettidighet' && s.hjemmel === '34.1.3');
     const justeringen = alle.find((s) => s.art === 'justering');
-    const lag = lagIKravposten(
-      {
-        godtarRegelen: regel.aksepterer,
-        varselForSent: varselet?.art === 'rettidighet' && !varselet.iTide,
-        justering: justeringen !== undefined,
-      },
-      foersteFor(posten)
-    );
-    if (!lag) continue;
-    const sett = (s: Standpunkt | undefined, l: number | null) => {
-      if (s && l !== null) ut.set(s.id, l);
-    };
-    sett(regel, lag.regelen);
-    sett(varselet, lag.varselet);
-    sett(justeringen, lag.justeringen);
-    sett(
-      alle.find((s) => s.art === 'beloep'),
-      lag.beloepet
-    );
+    const v6 = saerskilt?.art === 'rettidighet' && !saerskilt.iTide;
+    const v7 =
+      varselet?.art === 'rettidighet' &&
+      !varselet.iTide &&
+      (regel.kravetsForm === 'justerte_enhetspriser' || regel.oensketJustert === true);
+    const avslag = justeringen?.art === 'justering' && !justeringen.godtar && (v6 || v7);
+    const ledd = formrekkefolgen(regel.hvisKravetsForm === true, avslag, v6, v7);
+    const foerste = foersteFor(regel.gjelder);
+    const etter = (vilkaar: (typeof ledd)[number]) => foerste + ledd.indexOf(vilkaar) + 1;
+    if (!regel.aksepterer) ut.set(regel.id, foerste);
+    if (saerskilt && v6) ut.set(saerskilt.id, foerste);
+    if (justeringen && avslag) ut.set(justeringen.id, etter('annen'));
+    // Innsigelsen etter § 34.3.3 gjelder bare et ledd der enhetsprisene justeres.
+    if (varselet && v7)
+      ut.set(
+        varselet.id,
+        avslag ? etter('avslag') : regel.oensketJustert ? foerste : etter('annen')
+      );
+    const siste = foerste + ledd.length;
+    if (ledd.length) {
+      for (const s of [justeringen, alle.find((s) => s.art === 'beloep')])
+        if (s && !ut.has(s.id)) ut.set(s.id, siste);
+    }
   }
   return ut;
 }
@@ -331,10 +343,12 @@ function prinsipaltIVederlaget(svar: Svarinnhold): Utfall {
   let beloepet = 0n;
   const uten: string[] = [];
   if ('poster' in svar.utregning) {
-    for (const [post, ledd] of beloepeneILagene(svar.utregning)) {
-      const foerste = beloep(ledd[0]);
-      if (foerste === null) uten.push(post);
-      else beloepet += foerste;
+    for (const post of utregningIVederlaget(svar.utregning).poster) {
+      const foerste = post.lag[0]!;
+      if (girIkkeOppgjoer(foerste.oppgjoer)) continue;
+      const bel = beloep(foerste.beloep);
+      if (bel === null) uten.push(post.gjelder);
+      else beloepet += bel;
     }
   }
   return { beloep: tilTall(beloepet), ...(uten.length ? { uten_fast_beloep: uten } : {}) };
@@ -362,7 +376,7 @@ function godkjennerHeleKravet(svar: Svarinnhold, v: Standpunktsvirkning[]): bool
   if (
     svar.standpunkter.some(
       (s) =>
-        (s.art === 'rettidighet' && erKravpostvarselhjemmel(s.hjemmel) && !s.iTide) ||
+        (s.art === 'rettidighet' && s.hjemmel === '34.3.3' && !s.iTide) ||
         (s.art === 'justering' && !s.godtar)
     )
   )
@@ -442,6 +456,11 @@ export interface Kravpostvurdering {
   /** Om byggherren aksepterer tilbudet eller godtar beregningsregelen (KA-U57 (d), KA-U54). */
   aksepterer?: unknown;
   oensket_oppgjoersform?: unknown;
+  oensket_justert?: unknown;
+  hvis_kravets_form?: unknown;
+  staar_igjen?: unknown;
+  mot_varslene?: unknown;
+  saerskilt_mot_varslene?: unknown;
   /** Kravet om spesifisert tilbud etter § 34.2.1 (KA-U69, KA-U71). */
   krever_tilbud?: unknown;
   /** Standpunktet til varselet etter § 34.3.3 eller § 34.4 for kravposten (KA-U64). */
@@ -464,6 +483,11 @@ const KRAVPOSTVURDERINGER = new Set<string>([
   'blir_null',
   'aksepterer',
   'oensket_oppgjoersform',
+  'oensket_justert',
+  'hvis_kravets_form',
+  'staar_igjen',
+  'mot_varslene',
+  'saerskilt_mot_varslene',
   'krever_tilbud',
   'varslet_i_tide',
   'godtar_justering',
@@ -503,7 +527,15 @@ export function kravpostvurderinger(
       throw new UgyldigVurdering({
         [`${post.betegnelse}.${ukjent}`]: 'kjernen leser ikke feltet i svaret på kravposten',
       });
-    svarene.set(post.id, p);
+    svarene.set(
+      post.id,
+      p.aksepterer === false &&
+        p.hvis_kravets_form === undefined &&
+        typeof p.godtar_justering === 'boolean' &&
+        justerteEnhetspriser(post)
+        ? { ...p, hvis_kravets_form: true }
+        : p
+    );
   }
   return poster.map((post) => ({ post, svar: svarene.get(post.id) ?? {} }));
 }
@@ -515,6 +547,8 @@ export function kravpostvurderinger(
 function beregningsregelen(post: Kravpost, svar: Kravpostvurdering) {
   if (post.oppgjoersform === 'tilbud') return undefined;
   return {
+    form: post.oppgjoersform,
+    justert: post.justert === true,
     varselForSent: post.oppgjoersform === 'enhetspriser' && svar.varslet_i_tide === false,
     justering: typeof svar.godtar_justering === 'boolean' ? svar.godtar_justering : null,
   };
@@ -547,6 +581,13 @@ export function svaretFraVurderingene(
       blir_null: svar.blir_null === true,
       aksepterer: svar.aksepterer as boolean | undefined,
       ...(regel ? { beregningsregel: regel } : {}),
+      oensket_oppgjoersform: svar.oensket_oppgjoersform as
+        | 'enhetspriser'
+        | 'regningsarbeid'
+        | undefined,
+      oensket_justert: svar.oensket_justert as boolean | undefined,
+      hvis_kravets_form: svar.hvis_kravets_form as boolean | undefined,
+      staar_igjen: svar.staar_igjen as string | undefined,
       ...(post.saerskilt ? { saerskilt: post.saerskilt } : {}),
       saerskilt_varslet_i_tide: svar.saerskilt_varslet_i_tide as boolean | undefined,
       begrenset_beloep: svar.begrenset_beloep as number | undefined,
@@ -614,6 +655,7 @@ function regnUtVederlag(
       lag: lag.map((l) => ({
         lag: l.lag,
         ...(l.beloep === null ? {} : { beloep: tilTall(l.beloep) }),
+        ...(l.oppgjoer === undefined ? {} : { oppgjoer: l.oppgjoer }),
       })),
     })),
   };
@@ -678,10 +720,20 @@ export function utregningenFraStandpunktene(
     const justering = standpunkter.find((s) => s.art === 'justering');
     if (form?.art !== 'oppgjoersform' || bel?.art !== 'beloep')
       throw new Uforstaatt('svaret mangler standpunktet til oppgjørsformen eller beløpet');
+    if (
+      justering?.art === 'justering' &&
+      (form.hvisKravetsOppgjoersform ?? form.godkjenner) !==
+        (justering.godtar ? 'justerte_enhetspriser' : 'enhetspriser')
+    )
+      throw new Uforstaatt('standpunktet til justeringen stemmer ikke med oppgjørsformen');
+
     return {
       gjelder: post.id,
       aksepterer: form.aksepterer,
       ...(form.oensket ? { oensket_oppgjoersform: form.oensket } : {}),
+      ...(form.oensketJustert ? { oensket_justert: true } : {}),
+      ...(form.hvisKravetsForm ? { hvis_kravets_form: true } : {}),
+      ...(bel.staarIgjen ? { staar_igjen: bel.staarIgjen } : {}),
       ...(form.kreverTilbud ? { krever_tilbud: true } : {}),
       ...(bel.godkjent === undefined
         ? {}
@@ -700,6 +752,7 @@ export function utregningenFraStandpunktene(
       ...(saerskilt?.art === 'rettidighet'
         ? {
             saerskilt_varslet_i_tide: saerskilt.iTide,
+            ...(saerskilt.motVarslene && { saerskilt_mot_varslene: saerskilt.motVarslene }),
             ...(saerskilt.begrenset === undefined ? {} : { begrenset_beloep: saerskilt.begrenset }),
             ...(saerskilt.mener === undefined
               ? {}
@@ -709,6 +762,7 @@ export function utregningenFraStandpunktene(
       ...(varsel?.art === 'rettidighet'
         ? {
             varslet_i_tide: varsel.iTide,
+            ...(varsel.motVarslene && { mot_varslene: varsel.motVarslene }),
             ...(varsel.mener === undefined ? {} : { mener_om_varselet: varsel.mener }),
           }
         : {}),

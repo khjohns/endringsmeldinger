@@ -47,19 +47,6 @@ describe('datoen totalentreprenøren ble klar over forholdet', () => {
     });
   });
 
-  it('er for et brev lagt til den siste opplysningen sendt til og med dagen (OV-U98, G-10 i BF-52)', () => {
-    const { u, paaberopelsen, korrigeringen } = korrigert();
-    const paa = (dag: string) => datoeneVedVarselet(u, '34.1.2').klarOver;
-    expect(paa('2026-10-02')).toMatchObject({
-      dato: '2026-09-25',
-      dokument: paaberopelsen.event_id,
-    });
-    expect(paa('2026-10-03')).toMatchObject({
-      dato: '2026-09-20',
-      dokument: korrigeringen.event_id,
-    });
-  });
-
   it('er ikke datoen pålegget ble mottatt', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);

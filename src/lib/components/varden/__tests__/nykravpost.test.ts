@@ -18,21 +18,16 @@ import { varseletSvaretPaa } from '#lib/kjernesak/vederlagskrav.ts';
 import {
   HJEMLER,
   type Hjemmel,
-  gjeldende,
   idene,
   kravet,
-  lagtTil,
   medVarsler,
   type Sak,
   type Standpunkt,
   svaretPaaKravet,
   svaretPaaVarselet,
   TREKKET,
-  utenUtdypning,
 } from '#kjerne/tester/innsigelsessak.ts';
-import { PAABEROPELSE, sak } from '#kjerne/tester/brevsak.ts';
 import type { TilBrevkontrollen } from '../Brevkontroll.svelte';
-import type { Korrespondansevalg } from '../korrespondansen';
 import { brevene } from '../lesing';
 import Vardensak from '../Vardensak.svelte';
 import Varselsvar from '../Varselsvar.svelte';
@@ -92,16 +87,8 @@ async function kjernesaken(s: Sak, part: Part) {
   return kjernesak;
 }
 
-const EPOSTEN: Korrespondansevalg = {
-  type: 'e_post',
-  sendemaate: null,
-  dato: '',
-  vedlegg: [],
-  beskrivelse: 'Svar på kravet',
-};
-
-/** Svarskjemaet der P1 er besvart og P2 er åpen, i et svar fra løsningen eller et som legges til. */
-async function svarskjemaet(s: Sak, hjemmel: Hjemmel, lagtTil = false) {
+/** Svarskjemaet der P1 er besvart og P2 er åpen. */
+async function svarskjemaet(s: Sak, hjemmel: Hjemmel) {
   const kjernesak = await kjernesaken(s, 'BH');
   const sendt: TilBrevkontrollen[] = [];
   render(Vederlagssvar, {
@@ -109,13 +96,6 @@ async function svarskjemaet(s: Sak, hjemmel: Hjemmel, lagtTil = false) {
     u: kjernesak.utledning!,
     onbrevkontroll: (k: TilBrevkontrollen) => sendt.push(k),
     onforkast: () => {},
-    ...(lagtTil
-      ? {
-          lagtTil: { ...EPOSTEN, dato: s.journal.at(-1)!.tidsstempel.slice(0, 10) },
-          onendre: () => {},
-          onlagttil: () => {},
-        }
-      : {}),
   });
   const godta = async () => {
     await fireEvent.click(
@@ -190,22 +170,6 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     await seBrevet();
     s.send('BH', sendt[0]!.kommando as Parameters<Sak['send']>[1]);
     expect(brevteksten(s)).toMatch(/Byggherrens innsigelse i .* gjelder ikke P2/);
-  });
-
-  it('i et svar som legges til, kan byggherren si at svaret ikke sier noe om varselet (VS-U137 punkt 8)', async () => {
-    const { s } = medNyKravpost(hjemmel);
-    await svarskjemaet(s, hjemmel, true);
-    const [ja, nei, taus] = within(valget()).getAllByRole('radio');
-    expect(
-      [ja!, nei!, taus!].map((x) => [tekst(x.closest('label')!), (x as HTMLInputElement).checked])
-    ).toEqual([
-      [ORDENE[hjemmel].ja, false],
-      [NEI, false],
-      ['Svaret sier ikke noe om varselet', false],
-    ]);
-    await fireEvent.click(taus!);
-    expect(punktene()).toContain('Svaret sier ikke noe om varselet');
-    expect(punktene()).not.toContain('gjelder ikke P2');
   });
 
   it.each(['TE', 'BH'] as const)(
@@ -384,19 +348,6 @@ describe.each(HJEMLER)(
       await vi.waitFor(() => expect(valgte()).toEqual([]));
     });
 
-    it('er valget tomt når et svar lagt til gjør innsigelse for P1 mot det samme varselet', async () => {
-      const { s, varsler } = medVarsler(hjemmel);
-      s.send('TE', kravet(hjemmel, [{ varsel: varsler[0]! }]));
-      const foerste = gjeldende(s);
-      const dag = s.journal.at(-1)!.tidsstempel.slice(0, 10);
-      s.send('TE', kravet(hjemmel, [...uendret(s), { varsel: varsler[0]! }]));
-      const kjernesak = await utkastet(s, motDetAndre);
-      const svaret = utenUtdypning(svaretPaaKravet(s, ['for sent'], foerste, dag));
-      s.send('BH', lagtTil(svaret, dag));
-      await kjernesak.last();
-      await vi.waitFor(() => expect(valgte()).toEqual([]));
-    });
-
     // Kravpostene får nye betegnelser etter et trekk.
     it('er valget tomt når kravet er trukket og sendt på nytt', async () => {
       const { s, varsler } = medToVarsler(1);
@@ -483,28 +434,3 @@ describe.each(HJEMLER)(
     });
   }
 );
-
-it('gjør en rettet dato et annet brev til varselet for P1, er ikke svaret fra før valgt i et nytt svar (IM-56, VS-U137 punkt 10)', async () => {
-  const s = sak();
-  s.send('TE', PAABEROPELSE);
-  const kravetMed = (oppgjoeret: object) => ({
-    type: 'krav',
-    spor: 'vederlag',
-    innhold: { kravposter: [{ betegnelse: 'P1', beskrivelse: 'Graving', ...oppgjoeret }] },
-  });
-  const regning = kravetMed({ oppgjoersform: 'regningsarbeid' });
-  s.send('TE', lagtTil(kravetMed({ oppgjoersform: 'tilbud', beloep: 50000 }), '2026-09-30'));
-  const foerste = s.send('TE', lagtTil(regning, '2026-09-26'));
-  s.send('TE', lagtTil(regning, '2026-09-28'));
-  s.send('TE', regning);
-  s.send('BH', svaretPaaKravet(s, ['for sent']));
-  const { id } = (foerste.data.krav as { id: string }[])[0]!;
-  s.send('TE', { type: 'retting', gjelder: id, dato: '2026-09-29' });
-  const kjernesak = await kjernesaken(s, 'BH');
-  render(Vardensak, { kjernesak, spor: 'vederlag' });
-  await fireEvent.click(await screen.findByRole('button', { name: /^Send nytt svar/ }));
-  const gruppe = await screen.findByRole('group', {
-    name: /^Gjelder innsigelsen også varselet i .+, som P1 viser til nå\?$/,
-  });
-  for (const valg of within(gruppe).getAllByRole('radio')) expect(valg).not.toBeChecked();
-});

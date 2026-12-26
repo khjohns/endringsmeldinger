@@ -11,7 +11,6 @@ import {
   innholdIVederlaget,
   justerteEnhetspriser,
   kravposterI,
-  OPPGJOERSHJEMMEL,
   varselhjemmel,
   stedetForVarselet,
   varslenePostenTrenger,
@@ -226,7 +225,8 @@ function kravpoststandpunktetStrider(
 ): string | null {
   if (p.art === 'oppgjoersform') {
     const post = poster.get(p.gjelder);
-    return post && OPPGJOERSHJEMMEL[post.oppgjoersform] === p.hjemmel
+    return post &&
+      p.kravetsForm === (justerteEnhetspriser(post) ? 'justerte_enhetspriser' : post.oppgjoersform)
       ? null
       : 'standpunktet til oppgjørsformen har ikke TEs oppgjørsform for posten som hjemmel';
   }
@@ -236,7 +236,9 @@ function kravpoststandpunktetStrider(
       : 'rettidigheten etter § 34.1.3 gjelder ikke en kravpost i kravet';
   if (p.art === 'rettidighet' && erKravpostvarselhjemmel(p.hjemmel)) {
     const post = poster.get(p.gjelder);
-    return post && varselhjemmel(post) === p.hjemmel
+    return post &&
+      (varselhjemmel(post) === p.hjemmel ||
+        (post.oppgjoersform === 'enhetspriser' && p.hjemmel === '34.3.3'))
       ? null
       : `rettidigheten etter § ${p.hjemmel} gjelder ikke en kravpost som trenger det varselet`;
   }

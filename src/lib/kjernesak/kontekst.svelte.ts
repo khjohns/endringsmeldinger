@@ -66,7 +66,7 @@ export {
   utsagnetMedDatoen,
   type DatertUtsagn,
 } from '#kjerne/utledning/visning.ts';
-export { varselEtter3412KrevesIkke } from '#kjerne/utledning/gjeldende.ts';
+export { svaretPaaForholdet, varselEtter3412KrevesIkke } from '#kjerne/utledning/gjeldende.ts';
 export { BREVFELTENE } from '#kjerne/kommandoer/kommando.ts';
 
 /** Akseptfristen i byggherrens gjeldende svar så lenge TE kan godta det (HF-U23), for Varden (#2120). */

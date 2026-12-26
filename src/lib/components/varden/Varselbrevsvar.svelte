@@ -18,7 +18,6 @@
   import Spoersmaal from './Spoersmaal.svelte';
   import Svarskjema from './Svarskjema.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
-  import Varseldatoer from './Varseldatoer.svelte';
   import { innsigelseneISkjemaet, innsigelseneVed, oppgivelsen } from './innsigelser';
   import Varselstandpunkt from './Varselstandpunkt.svelte';
   import {
@@ -156,7 +155,7 @@
     `${navn}${v.arbeid ? `: ${v.arbeid}` : ''}`;
 
   const innsigelseneFor = (v: VarseletAlene) =>
-    innsigelseneISkjemaet(u, VARSELSPOR[v.hjemmel], null, v.id);
+    innsigelseneISkjemaet(u, VARSELSPOR[v.hjemmel], v.id);
 
   /** Linjene i svaret på varselet `v`, med punktet i panelet: varselet eller justeringen. */
   const linjerFor = (v: VarseletAlene) =>
@@ -410,7 +409,6 @@
       {@const h = medHenvisningen(`${v.nr}. ${VARSELSVARET.punktet(v.hjemmel)}`)}
       <Spoersmaal id={`${id}-sp`} aktiv={!besvart(v)} tittel={h.tittel} hjemmel={h.hjemmel}>
         {#if v.arbeid}<p class="dempet">{VARSELSVARET.arbeidet(v.hjemmel, v.arbeid)}</p>{/if}
-        <Varseldatoer {u} gjelder={v.id} />
         {#if v.hovedvarseletFoer !== undefined}
           <Varselstandpunkt
             varselId={`${id}-hovedvarsel`}

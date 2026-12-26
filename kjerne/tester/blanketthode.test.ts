@@ -4,7 +4,6 @@
  * `docs/design/prototyper/brevblankett.html`, med MM-U58 og LV-U88 for kontrollen.
  */
 
-import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { visteDeler } from '../format/blanketten.ts';
 import { blankettrammeI, brevtekstI, lesJournal } from '../format/leser.ts';
@@ -14,7 +13,6 @@ import type { ForhaandsvistBrev } from '../kommandoer/kommando.ts';
 import type { Brevhode, Journalrad, Krav, Svar } from '../typer.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { KJERNE } from '../versjon.ts';
-import { SOM_BREV } from './brevet.ts';
 import {
   type Data,
   FRISTKRAV,
@@ -283,27 +281,6 @@ describe('«Svarer på» og «Gjelder» (BL-14, BL-20)', () => {
       'Svarer på: Forespørsel om spesifisert krav i K201-KOE-017-03 av 4. oktober 2026',
     ]);
     expect(kildene(r)).toEqual([[{ dokument: f.event_id, element: gjelder }]]);
-  });
-
-  it('et brev uten dokumentkode omtales med parten, typen og datoen (BL-20)', () => {
-    const s = medHodet();
-    s.rad('TE', {
-      krav: [
-        {
-          id: randomUUID(),
-          spor: 'forhold',
-          hovedkategori: 'endring',
-          underkategori: 'irregulaer_endring',
-        },
-      ],
-      opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-09-30' }],
-      ...SOM_BREV,
-    });
-    const r = s.send('BH', svarPaa(s, 'forhold'));
-    expect(viserTil(r)).toEqual([
-      'Svarer på: Påberopelse i totalentreprenørens brev av 30. september 2026',
-    ]);
-    expect(r.data.deres_ref).toBeUndefined();
   });
 
   it('svaret bare på varselet i kravet svarer på varselet, ikke på kravet (VS-U96 punkt 39)', () => {

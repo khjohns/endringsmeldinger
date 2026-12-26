@@ -8,6 +8,7 @@ import { maaGodkjennes } from '../kommandoer/godkjenning.ts';
 import { forhaandsvis, forhaandsvistBrev, vurder } from '../kommandoer/skriving.ts';
 import type { Brevhode, Godkjenning, Journalrad } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
+import { SOM_BREV } from './brevet.ts';
 import { INNLEGGET, KOE_17, PAABEROPELSE, sak, svar } from './brevsak.ts';
 
 const HODE: Brevhode = {
@@ -130,9 +131,15 @@ describe('brevene som går gjennom godkjenningen (GFK-U34 punkt 1 og 2)', () => 
     );
   });
 
-  it('et svar byggherren har sendt utenfor løsningen, gjør det ikke', () => {
+  it('et svar i et dokument gjør det ikke (OV-U150 punkt 1)', () => {
     const s = medPaaberopelse();
-    const data = { ...brevet(avslaget(s), s.journal).data, brevtekst: undefined };
-    expect(maaGodkjennes({ aktor_rolle: 'BH', data })).toBe(false);
+    const dokumentet = s.send('BH', {
+      type: 'registrert_brev',
+      innhold: [{ avsender: 'BH', art: 'svar', spor: 'forhold' }],
+      sendt: '2026-10-02',
+      ...SOM_BREV,
+      dokumentasjon: [randomUUID()],
+    });
+    expect(maaGodkjennes(dokumentet)).toBe(false);
   });
 });
