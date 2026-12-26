@@ -4,22 +4,26 @@
 
 **Bestemt av oppdragsgiver 26.12** ([8090686451](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8090686451)): **Dagens kode endres der den står, på `main`, ett helt forløp om gangen.** Det blir ingen ny mappe, ingen egen testbygging, ingen integrasjonsgren og ikke noe samlet bytte. Den første leveransen er en liten, ekte sak: TE oppretter, BH avslår forholdet, TE godtar, fra skjema til visning.
 
+**Ett spor byttes om gangen** ([planen](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8091221368), oppdragsgiver 26.12). Et spor byttes til det nye formatet i sitt steg, og de andre virker som i dag til steget sitt. Målingen bak står i [#3524](https://github.com/khjohns/endringsmeldinger/issues/3524).
+
 Arbeidet deles etter forløp, og ikke etter hvor koden ligger. Lag for lag kan hvert steg bli grønt uten at en eneste sak virker.
 
 ## Slik endres koden på `main`
 
 | Hva | Hvordan |
 | --- | --- |
-| **Det som ikke er bygget om** | Avvises med en tydelig melding og en egen kode. Skjemaet tilbyr det ikke |
-| **Testene for det** | Settes til side i en liste. Hver linje sier hvilken test det er, og hvilket steg som tar den tilbake, eller vedtaket som gjør at den faller. **Lista må være tom til slutt.** Den gjelder bare det som avvises, og ingen test settes til side for å få CI grønn |
-| **CI** | Er grønn i hver PR. Det er bare én kjerne og én form av hvert felt på `main` |
+| **Sporene som ikke er byttet** | Virker som i dag til steget sitt |
+| **Det nye formatet ikke kan ennå, i sporet som byttes** | Avvises med en tydelig melding og en egen kode. Skjemaet tilbyr det ikke |
+| **En oversettelse mellom formatene** | Er midlertidig. Den har et issue med steget der den slettes |
+| **Testene som strider mot de nye reglene** | Settes til side i en liste. Den gjelder bare sporet som byttes. Hver linje sier hvilken test det er, og hvilket steg som tar den tilbake, eller vedtaket som gjør at den faller. **Lista må være tom til slutt.** Ingen test settes til side for å få CI grønn |
+| **CI** | Er grønn i hver PR. Det er bare én kjerne på `main`. Et felt har to former bare så lenge en oversettelse trengs |
 | **Kjøringen** | Forløpet i hvert steg kjøres med `saksrute.ts` mot den vanlige løsningen og testbasen, med skjermbilder |
 | **Feilinnføringene og `LESBART`** | Endres i den samme PR-en som modulen. Faller regelen, sier registeret hvorfor |
 | **Registrene i dokumentasjonen** | `handlinger.toml`, `kjernehendelser.toml`, `relasjoner.toml` og `regler.json` følger hver PR |
 | **Sammenligningen** | Resultatet sammenlignes med [grunnlaget fra steg 0](byggestegene.md), som er laget av `ed6dbfe55`. Hver forskjell har et vedtak |
 | **Lagrede saker** | De lages på nytt når formatet endres. Testmiljøet får en ny base før den nye versjonen legges ut der, etter ja fra oppdragsgiver |
 
-**Prisen:** Mens arbeidet pågår, kan ikke løsningen på `main` vise fram det som ikke er bygget om. Det er godtatt, for ingen bruker den, og den har ingen reelle data. Dagens versjon kan fortsatt kjøres fra `ed6dbfe55`.
+**Prisen:** Mens arbeidet pågår, har løsningen på `main` to formater, med oversettelser som må skrives og slettes igjen. I sporet som byttes, kan det mangle noe til et senere steg. Det er godtatt, for ingen bruker løsningen, og den har ingen reelle data. Dagens versjon kan fortsatt kjøres fra `ed6dbfe55`.
 
 ## Målingen
 

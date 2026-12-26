@@ -1,6 +1,6 @@
 # Byggestegene, som utkast til issues
 
-26.12.2026. TE er totalentreprenøren, BH er byggherren. Oppdragsgiver sa ja til å bygge 26.12 ([8090686451](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8090686451)). Måten er [å endre dagens kode der den står, på `main`](byggemaaten.md), ett helt forløp om gangen. Radene hvert steg dekker, står i [stegene-radene.md](stegene-radene.md).
+26.12.2026. TE er totalentreprenøren, BH er byggherren. Oppdragsgiver sa ja til å bygge 26.12 ([8090686451](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8090686451)). Måten er [å endre dagens kode der den står, på `main`](byggemaaten.md), ett helt forløp og ett spor om gangen. [Planen](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8091221368) sier hvordan stegene deles i issues. Radene hvert steg dekker, står i [stegene-radene.md](stegene-radene.md).
 
 **Hvert steg har et forløp som virker fra skjema til visning:** skjema, sending, lagring, ny lesing, brev og visning, i den vanlige løsningen. Et steg er ikke ferdig fordi kjernen er grønn.
 
@@ -48,11 +48,11 @@ I dag finnes tabellene og prosedyrene, men ingen serverinngang lager en pakke (S
 Milepæl «Første ekte sak». Hver PR i steg 1a–8:
 
 1. endrer koden der den står, med grønn CI
-2. endrer testene, feilinnføringene og radene i `LESBART` for modulene, og tar testene steget dekker, ut av [lista over dem som står til side](byggemaaten.md#slik-endres-koden-på-main)
+2. endrer testene, feilinnføringene og radene i `LESBART` for modulene, og tar testene steget dekker, ut av [lista over dem som står til side](byggemaaten.md#slik-endres-koden-på-main). Bare tester som strider mot de nye reglene for sporet som byttes, står der
 3. fører `bygget` i registeret, med en prøve for hvert lag i `proeves`
 4. kjører forløpene fra modellen, og de lagrede sakene steget kan lese, og sammenligner med grunnlaget fra steg 0. En forskjell er avgjort før PR-en merges
 5. har skjermbilder av forløpet, og `uu.mjs` er grønn
-6. avviser det som ikke er bygget om ennå, med en tydelig melding og en egen kode
+6. lar sporene som ikke er byttet, virke som i dag. I sporet som byttes, avvises det som ikke er bygget ennå, med en tydelig melding og en egen kode. En oversettelse mellom formatene har et issue med steget der den slettes
 
 **Et steg kan ikke prøve det et senere steg bygger.** Da prøves det på nytt der:
 
@@ -88,14 +88,14 @@ Alle radene kan være krysset av, og regelen likevel være borte. Disse fem har 
 ### Steg 1a: Bygg den første hele saken
 
 **Forløpet:** TE oppretter en sak om et irregulært pålegg, og påberopelsen er selv varselet. BH avslår forholdet, og en annen person godkjenner svaret. TE godtar avslaget, og saken er avsluttet.
-**Hva:** Typene, leseren, utfallsdelen, sendingen, brevet, opprettelsen i serveren og basen, og skjemaene og visningen for forholdet. Bare det forløpet trenger.
-**Fasit:** VS-U146 punkt 12, 17 og 20, SU-36a, GFK-U34, og [formatet](formatet.md).
-**Venter på:** Del A av [godkjenningen](#godkjenningen-818).
+**Hva:** Forholdet byttes til det nye formatet. Vederlaget, fristen og endringsordren virker som i dag. Det bygges i fire deler: den avsluttede saken i dagens format, kjernen, serveren og visningen. [#3524](https://github.com/khjohns/endringsmeldinger/issues/3524) har innholdet i delene, målingene og de forventede resultatene, og gjelder foran dette avsnittet.
+**Fasit:** VS-U146 punkt 12, 17 og 20, SU-36, HF-U37, GFK-U34, og [formatet](formatet.md).
+**Venter på:** Del 1 venter ikke på noe. Resten venter på del A av [godkjenningen](#godkjenningen-818).
 **Forventede resultater:**
 1. Forløpet går igjennom med vanlig innlogging, saksruta, godkjenningen, basen, PDF, ny lesing og visning.
 2. Brevet har begge underskriverne. En kommando med `godkjenning` avvises, og svaret kan ikke sendes uten godkjenningen.
 3. BH kan ikke svare på nytt etterpå. Før TE godtar, kan de det.
-4. Alt annet enn det forløpet trenger, avvises med en tydelig melding og en egen kode, og testene for det står i lista.
+4. Vederlaget, fristen og endringsordren virker som før. I forholdet avvises det som hører til et senere steg, med en tydelig melding og en egen kode.
 5. **Forløpene fra modellen prøves mot den ekte kjernen fra dette steget,** og testen utvides i hvert steg. De ligger i [`resultater/`](../vernet-2026-12-25/modell/resultater/), og reglene for testen står i [kommentaren i #3498](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8090822117).
 6. **G7 c:** BH avslår forholdet 5.3, godkjenner det 6.3, og TE påberoper på nytt 8.3. TE kan ikke godta avslaget fra 5.3 etterpå, og saken er ikke avsluttet.
 
@@ -116,6 +116,7 @@ Alle radene kan være krysset av, og regelen likevel være borte. Disse fem har 
 
 ### Steg 2: Bygg dokumentene, datoene og den avsluttede saken
 
+**Steget går på tvers av sporene,** for dokumentene virker i alle tre i dag. Det får sin egen forkontroll og deles etter den, før det bygges ([planen](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8091221368)).
 **Forløpet:** TE legger til en e-post i saken. BH ber i et innlegg om å få den som brev. TE bytter varselet til e-posten, og retter så datoen. TE trekker påberopelsen, og saken tar bare imot det punkt 20 tillater.
 **Fasit:** OV-U150 punkt 1–6, OV-U153, VS-U146 punkt 10, 11, 17 og 20, MM-U68, SU-46 til SU-48.
 **Forventede resultater:** 1. Ingen dokumenter endrer utfallet, prøvd ved å sette inn et dokument mellom hver hendelse i de korte forløpene. 2. Et dokument uten fil avvises i skjemaet, serveren og leseren. 3. Et dokument sendes ikke til Catenda som et brev. 4. Rettingen gjelder varselet i hele saken, og brevene som er sendt, står uendret. 5. Lista viser punktene ingen brev viser til. 6. Datoen kan korrigeres etter et godtatt avslag, men ikke etter et trekk. 7. Et nytt varsel avvises når saken er avsluttet. Et nytt krav prøves i 3 og 4. 8. #3481, #3490 og #3492 kan ikke gjenskapes.
@@ -125,7 +126,7 @@ Alle radene kan være krysset av, og regelen likevel være borte. Disse fem har 
 **Forløpet:** TE krever 120 000 kr for betongen og 80 000 kr for armeringen, som to kravposter. BH mener at varselet etter punkt 34.1.3 om betongen kom for sent, og at 40 000 kr står igjen. De mener også at varselet etter punkt 34.1.2 kom for sent for armeringen, og at den innsigelsen ikke gjelder betongen. TE ser «Krevd» og «Godtatt» og godtar 40 000 kr (LD-2).
 **Hva:** Det felles for kravene først. Så oppgjørsformene, enhetsprisene, regningsarbeid, rigg og drift, tilbudet og akseptfristen.
 **Fasit:** VS-U146 punkt 8–16, VS-U158, RS-radene for vederlaget, OV-U115, #3413 og #3432.
-**Venter på:** [Skissene](skjemaene-som-maa-skisseres.md) av kravet, svaret og godtakelsen, og del C av godkjenningen.
+**Venter på:** Del C av godkjenningen. Steget venter ikke på egne skisser: [Planen](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8091221368) sier hvordan de nye delene av skjemaene vises for oppdragsgiver.
 **Forventede resultater:** 1. RS-radene for vederlaget er prøvd i kjernen, og ett forløp for hver form også i brevet. 2. Godtakelsen har alle innsigelsene i svaret (CF-1). 3. N65, RS-46 og CF-21 går igjennom, uten beløp. 4. Svaret på varselet alene avvises etter at et krav bygger på det. 5. Et svar som verken er ja eller nei, avvises (#3507). 6. En kravpost kan ikke forsvinne uten å trekkes. 7. To ulike utfall får aldri det samme brevet. 8. Mener BH at regningsarbeid gjelder, og avslår de justeringen hvis enhetsprisene likevel gjelder, gir godtakelsen regningsarbeid (CF-31). Avslår de bare justeringen, gir den enhetspriser uten justering (N65). 9. Krever BH et tilbud, er det ikke noe sammenfall om posten når TE godtar (CF-28). 10. PNS står i brevet, også for rigg og drift. 11. BH skriver hvert tall selv. Sier de ikke noe om en kravpost for innsigelsen etter punkt 34.1.2, er tallet 0. De ser det før de sender, og brevet skiller det fra at innsigelsen ikke gjelder posten ([78 C](formatet.md#leddene-i-svaret), LD-2 og LD-2-ikke-skrevet). 12. Kom varselet etter punkt 34.1.2 for sent, skriver BH hva de godkjenner, eller med ord hva som står igjen, også når de mener at en kravpost med fast sum er regningsarbeid (77 D, D-12, D-15 og LD-3). Et nytt slikt varsel etter kravet endrer ikke utfallet. 13. BH avslår en kravpost som samler flere ting, og TE sender et nytt krav med to (LD-2-avslag). 14. Krever BH et tilbud og avslår justeringen, sier ingen av tallene eller formene at prisene justeres (OV-U115 punkt 5a, D-17).
 **Prøver fra kontroll nr. 2:**
 - **C4:** TE krever enhetspriser uten å oppgi justeringen. BH mener at regningsarbeid gjelder, krever et tilbud og gjør innsigelsen etter punkt 34.3.3. De kan også si om prisene justeres hvis kravets form likevel gjelder ([81 A og arbeidsvalg 1](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089715637)).
@@ -142,7 +143,7 @@ Alle radene kan være krysset av, og regelen likevel være borte. Disse fem har 
 
 **Forløpet:** Begge varslene kreves, så saken gjelder en svikt hos BH og ikke et pålegg: Tegningene er forsinket. TE varsler én gang. BH ber om dagene for fasaden. TE krever 14 dager. BH mener at 4 av dem skyldes et annet forhold, og at svaret om 6 andre kom for sent. De skriver 4, 8 og 14. TE godtar (D-5).
 **Fasit:** [76 D](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088068658), «V4 og V3», VS-U154, VS-U156, RS-radene for fristen, og [75 A](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086917752).
-**Venter på:** Skissen av fristskjemaet, og del D av godkjenningen.
+**Venter på:** Del D av godkjenningen. Som steg 3 venter det ikke på en egen skisse.
 **Forventede resultater:** 1. Ett varsel dekker to hindringer fra samme årsak (D-1). Er TE i tvil, varsler de igjen, og skjemaet spør om årsaken er den samme (D-2). 2. Et nytt varsel etter at kravet er besvart, endrer ikke kravet, svaret eller retten til å godta svaret (D-3). 3. BH kan be om dagene så lenge saken er åpen. Er de alt krevd, sier brevet det (D-7). 4. TE sier i skjemaet om kravet svarer på en forespørsel. Sier de det ikke, viser løsningen kravet, og ikke at svaret mangler (D-8). 5. Innsigelsene etter 33.6.1 og 33.6.2 hindres aldri når forespørselen er i et brev. 6. Begge ser når forespørselen ble sendt, og når den ble levert til prosjekthotellet. Er den ikke levert, vises bare det første. 7. Et tall som er bedre enn det neste, avvises. Skriver BH ikke noe tall for en frist, er det 0, og de ser det før de sender. Sier de at innsigelsen ikke gjelder fristen, står dagene de ellers godkjenner (D-16). 8. En begrunnelse med bare mellomrom avvises, og dagene legges ikke til to ganger (#3513). 9. −3 og 2,5 dager avvises. 10. TE kan velge forsering når BH bare subsidiært godkjenner dagene (#3504, VF-01 til VF-08). 11. Det samme gjelder når kravet bestrider en endringsordre (LD-9). 12. BH kan mene både at varselet kom for sent og at det mangler, med ett tall (D-14).
 **Prøver fra kontroll nr. 2:**
 - **C1, for dagene:** TE krever 14 dager 10.10. BH godkjenner dagene 11.10, med innsigelsen etter punkt 32.2 og et subsidiært frafall. TE godtar 12.10, og BH godkjenner forholdet 13.10. Dagene kommer ikke tilbake, heller ikke i fullmakten (SU-38b, SU-53 og GP-27a).
@@ -190,7 +191,7 @@ Alle radene kan være krysset av, og regelen likevel være borte. Disse fem har 
 ### Steg 9: Kontroller alt
 
 **Forløpet:** Alle forløpene i stegene kjøres etter hverandre i én base, i den vanlige løsningen.
-**Forventede resultater:** 1. Ingen rad i registeret gjenstår, og ingen er et spørsmål. Det gjelder også [radene uten et steg](stegene-radene.md#radene-uten-et-steg). En regel dagens løsning heller ikke har, kan i stedet være ført til et åpent issue. 2. **Lista over testene som står til side, er tom,** og ingenting avvises fordi det ikke er bygget om. Force majeure er unntatt. Del G av godkjenningen er ferdig. 3. Grunnlaget fra steg 0 er sammenlignet, og hver forskjell har et vedtak. 4. En annen språkmodell har prøvd reglene i kjernen som ikke hadde noen test. 5. Alle feilinnføringene er kjørt. 6. Registeret over særreglene slettes **bare når sammenhengen mellom hver regel og prøven av den finnes et annet sted**, og README sier hvor. Fram til da står det.
+**Forventede resultater:** 1. Ingen rad i registeret gjenstår, og ingen er et spørsmål. Det gjelder også [radene uten et steg](stegene-radene.md#radene-uten-et-steg). En regel dagens løsning heller ikke har, kan i stedet være ført til et åpent issue. 2. **Lista over testene som står til side, er tom,** ingenting avvises fordi det ikke er bygget om, og alle oversettelsene mellom formatene er borte. Force majeure er unntatt. Del G av godkjenningen er ferdig. 3. Grunnlaget fra steg 0 er sammenlignet, og hver forskjell har et vedtak. 4. En annen språkmodell har prøvd reglene i kjernen som ikke hadde noen test. 5. Alle feilinnføringene er kjørt. 6. Registeret over særreglene slettes **bare når sammenhengen mellom hver regel og prøven av den finnes et annet sted**, og README sier hvor. Fram til da står det.
 
 ## Kan starte nå
 
@@ -201,7 +202,7 @@ Ingenting her venter på et steg.
 | **#3506:** Lagringen av en henvisning mellom saker mangler opplysninger bestridelsen trenger | Serveren og en migrasjon. Én PR |
 | **#3508 og #3512:** Lesingen av tallet i kroppen, og topictypen | Serveren. En liten PR for hver |
 | **Del A av godkjenningen (#818)** | Serveren, basen og skjemaene for ett svar |
-| **Skissene** av skjemaene | En økt for hver, etter [lista](skjemaene-som-maa-skisseres.md). Kravet, svaret og godtakelsen først |
+| **Skjemaene i steg 3 og 4** | Ingen egne skisser ([planen](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8091221368)). [Lista](skjemaene-som-maa-skisseres.md) har spørsmålene byggeøkta må svare på |
 | **Sammenligningsgrunnlaget:** journalene, brevene og rapporttallene slik de er i dag | Et skript og de lagrede filene. Én PR |
 | **Prøver av skriveveien i basen:** opprettelse, filer, gjentatt og samtidig sending, og levering | Tester mot testbasen, uten ny kode. Én eller to PR-er |
 | **Tester for radene uten test** som er med videre | 239 i kjernen og 81 i serveren og basen. Begynn med serveren og basen, og med reglene i kjernen som er like. En regel som endres, prøves i steget sitt |
