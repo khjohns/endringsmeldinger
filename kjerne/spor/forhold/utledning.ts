@@ -4,9 +4,10 @@
  * (`KONTROLLER_I_FORHOLDET`, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`, #1783).
  */
 
-import { erRegistrert } from '../../format/leser.ts';
+import { dokumenterI, erRegistrert, registrertDato } from '../../format/leser.ts';
 import { prinsipalt, standpunktet } from '../../frosset/byggeklosser.ts';
 import { enighetenOm } from '../../utledning/aksepten.ts';
+import { datoenSomGjelder } from '../../utledning/dagene.ts';
 import type {
   Bakover,
   Datoopplysning,
@@ -26,6 +27,7 @@ import type {
   OppgittDatofelt,
   Spor,
   Svar,
+  VarselIPaaberopelsen,
 } from '../../typer.ts';
 import { innholdIForholdet, oppgittDato } from './format.ts';
 import { blirEndringsordre, forholdetErAvklart, preklusjonPaaberopt } from './frysing.ts';
@@ -44,6 +46,43 @@ export const KONTROLLER_I_FORHOLDET = {
   svaretKanGodtas: (u) => !u.frafalt,
   saken: () => {},
 } satisfies Sporskontroller;
+
+/**
+ * Hvorfor varslene påberopelsen viser til, ikke kan leses, eller `null`: varselet er brevet selv,
+ * eller et varsel etter § 32.2 i et tidligere brev fra løsningen, med datoen det hadde (VS-U146,
+ * #3524). `foer` er saken før brevet.
+ */
+export function avvikIVarslene(d: Dokument, foer: Utledning): string | null {
+  for (const { varsler = [] } of d.krav) {
+    if (
+      new Set(varsler.map((v) => v.id)).size < varsler.length ||
+      new Set(varsler.map((v) => v.henvisning.hendelse)).size < varsler.length
+    )
+      return 'påberopelsen viser til samme varsel to ganger';
+    for (const v of varsler) {
+      const dato = v.henvisning.hendelse === d.id ? registrertDato(d) : datoenForVarselet(v, foer);
+      if (dato === undefined)
+        return `påberopelsen viser til varselet ${v.id}, som ikke står i et tidligere brev i saken`;
+      if (dato !== v.henvisning.dato)
+        return `påberopelsen viser til varselet ${v.id} med datoen ${v.henvisning.dato}, men varselet er sendt ${String(dato)}`;
+    }
+  }
+  return null;
+}
+
+/** Datoen varselet i et tidligere brev har, eller `undefined` når varselet ikke står der. */
+function datoenForVarselet(v: VarselIPaaberopelsen, foer: Utledning): string | null | undefined {
+  for (const d of dokumenterI(foer.journal)) {
+    if (d.id !== v.henvisning.hendelse) continue;
+    // Et varsel i et dokument kommer i steg 1b (#3498).
+    if (erRegistrert(d.opplysninger)) return undefined;
+    const varselet =
+      d.utsagn.find((u) => u.art === 'varsel' && u.hjemmel === '32.2' && u.id === v.id) ??
+      d.krav.find((k) => k.varsler?.some((x) => x.id === v.id && x.henvisning.hendelse === d.id));
+    return varselet && datoenSomGjelder(foer, { id: varselet.id, dokument: d.id });
+  }
+  return undefined;
+}
 
 /**
  * OV-U6: byggherrens registrerte endringsordre er svaret på forholdet når den er en

@@ -32,7 +32,12 @@ import {
   SVAR,
   UTSAGN,
 } from './format.ts';
-import { innholdIForholdet, LESING_I_FORHOLDET } from '../spor/forhold/format.ts';
+import {
+  innholdIForholdet,
+  LESING_I_FORHOLDET,
+  NYTT_SVAR_PAA_FORHOLDET,
+  standpunkterINyttSvar,
+} from '../spor/forhold/format.ts';
 import { LESING_I_FRISTEN } from '../spor/frist/format.ts';
 import { LESING_I_VEDERLAGET } from '../spor/vederlag/format.ts';
 import {
@@ -82,6 +87,7 @@ import type {
   Svar,
   Utsagnsart,
   Varselhjemmel,
+  VarselIPaaberopelsen,
   Vedlegg,
   Virkning,
   Korrespondansetype,
@@ -396,7 +402,35 @@ function lesBeslutningsgrunnlag(
   };
 }
 
+/** Svaret på forholdet i det nye formatet (#3524). Utledningen gjør det ferdig (`Svar.uoversatt`). */
+function lesNyttSvar(v: Data, dokument: string, sti: string): Svar {
+  kontroller(v, NYTT_SVAR_PAA_FORHOLDET, sti);
+  return {
+    id: v.id as string,
+    spor: 'forhold',
+    dokument,
+    gjelder: v.gjelder as string,
+    bareVarselet: false,
+    erstatter: (v.erstatter as string | undefined) ?? null,
+    paaberopelse: null,
+    akseptfrist: null,
+    standpunkter: standpunkterINyttSvar(v, sti),
+    utregning: {},
+    beslutningsgrunnlag: {
+      regelversjon: v.regelversjon as number,
+      virkninger: [],
+      linje: '',
+      sammenfall: false,
+      varslingsplikt: v.varslingsplikt === true,
+      innsigelser_lest_med: [],
+    },
+    uoversatt: true,
+  };
+}
+
 function lesSvar(v: unknown, dokument: string, sti: string): Svar {
+  if (erObjekt(v) && v.spor === 'forhold' && 'godkjenner' in v)
+    return lesNyttSvar(v, dokument, sti);
   const e = element(v, SVAR, 'spor', sti);
   // HF-U23 punkt 2: akseptfristen er en dag som finnes.
   if (e.akseptfrist !== undefined && !erKalenderdato(e.akseptfrist as string))
@@ -690,13 +724,14 @@ function lesOpplysningene(data: Dokumentdata, id: string, lagtTilAv: Part): Oppl
 
 function lesKravet(v: unknown, sti: string, id: string): Krav {
   const e = element(v, KRAV, 'spor', sti);
-  const { id: kravId, spor, erstatter, gjelder, ...innhold } = e;
+  const { id: kravId, spor, erstatter, gjelder, varsler, ...innhold } = e;
   return {
     id: kravId as string,
     spor: spor as Spor,
     dokument: id,
     erstatter: (erstatter as string | undefined) ?? null,
     ...(gjelder === undefined ? {} : { gjelder: gjelder as string }),
+    ...(varsler === undefined ? {} : { varsler: varsler as VarselIPaaberopelsen[] }),
     innhold,
   };
 }
@@ -816,6 +851,14 @@ function kontrollerRegistreringen(h: Journalrad, data: Dokumentdata, dokument: D
   const lagtTilAv: Part = h.aktor_rolle;
   // OV-U4, OV-U16: et dokument uten krav, svar eller utsagn er et brev registrert som
   // dokumentasjon. OV-U79: annen registrert korrespondanse kan ha beskrivelsen, men ikke sporene.
+  // FM-02 i formatet til #3498: korrespondanse lagt til beholder dagens form til dokumentene bygges.
+  if (
+    erRegistrert(dokument.opplysninger) &&
+    (dokument.svar.some((s) => s.uoversatt) || dokument.krav.some((k) => k.varsler))
+  )
+    throw new Uforstaatt(
+      'det nye formatet for forholdet står bare i et brev fra løsningen (#3524)'
+    );
   if (!data.krav && !data.svar && !data.utsagn) dokumentasjonsbrev(dokument);
   else if (data.spor)
     throw new Uforstaatt('dokumentet har spor, men er ikke dokumentasjon (OV-U16)');

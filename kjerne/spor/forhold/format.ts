@@ -16,13 +16,23 @@ import {
 import {
   artfelt,
   DATO,
+  ID,
+  KALENDERDAG,
   objekt,
   tekst,
   TEKST,
   type Skjema,
   type Svarlesing,
+  Uforstaatt,
 } from '../../format/skjema.ts';
-import type { Dokument, Krav, OppgittDatofelt, Standpunkt, Standpunktsart } from '../../typer.ts';
+import type {
+  Dokument,
+  Krav,
+  MenerOmVarselet,
+  OppgittDatofelt,
+  Standpunkt,
+  Standpunktsart,
+} from '../../typer.ts';
 
 /** Standpunktene i svaret på påberopelsen, etter `TILLATTE_STANDPUNKTER`. */
 export const TILLATTE_STANDPUNKTER_I_FORHOLDET: { art: Standpunktsart; paakrevd: boolean }[] = [
@@ -120,6 +130,95 @@ export const STANDPUNKT_I_FORHOLDET: Record<'forhold', Skjema> = {
     'resultat',
   ]),
 };
+
+/**
+ * Varslene påberopelsen bygger på (VS-U146). Varselet er et brev i saken, også brevet det selv står
+ * i. Et varsel i et dokument eller i en annen sak kommer i et senere steg (#3498).
+ */
+export const VARSLER_I_PAABEROPELSEN: Record<string, Skjema> = {
+  varsler: {
+    type: 'array',
+    minItems: 1,
+    items: objekt(
+      {
+        id: ID,
+        hjemmel: { const: '32.2' },
+        henvisning: objekt({ hendelse: ID, dato: KALENDERDAG }, ['hendelse', 'dato']),
+      },
+      ['id', 'hjemmel', 'henvisning']
+    ),
+  },
+};
+
+/**
+ * Svaret på forholdet i det nye formatet (#3524). Uten `innsigelser` har byggherren ingen
+ * innsigelse mot varselet, for kommandoen krever at de svarer på det (VS-U146 punkt 12).
+ */
+export const NYTT_SVAR_PAA_FORHOLDET: Skjema = objekt(
+  {
+    id: ID,
+    spor: { const: 'forhold' },
+    gjelder: ID,
+    erstatter: ID,
+    regelversjon: { type: 'integer' },
+    varslingsplikt: { const: true },
+    innsigelser: {
+      type: 'array',
+      minItems: 1,
+      items: objekt(
+        {
+          hjemmel: { const: '32.2' },
+          mener: { enum: ['for_sent', 'mangler', 'for_sent_og_mangler'] },
+        },
+        ['hjemmel', 'mener']
+      ),
+    },
+    godkjenner: objekt({ resultat: { enum: ['godkjent', 'avslaatt', 'frafalt'] } }, ['resultat']),
+  },
+  ['id', 'spor', 'gjelder', 'regelversjon', 'godkjenner']
+);
+
+/**
+ * Standpunktene i den tolkede formen, regnet av svaret i det nye formatet. Varselet rettidigheten
+ * gjelder, står ikke i svaret, og settes av saken før brevet (`oversettForholdet`).
+ */
+export function standpunkterINyttSvar(svar: Record<string, unknown>, sti: string): Standpunkt[] {
+  const innsigelser = (svar.innsigelser ?? []) as { mener: MenerOmVarselet }[];
+  const { resultat } = svar.godkjenner as { resultat: 'godkjent' | 'avslaatt' | 'frafalt' };
+  const [innsigelsen] = innsigelser;
+  if (innsigelser.length > 1)
+    throw new Uforstaatt(
+      `${sti}: byggherren har én innsigelse etter punkt 32.2 for alle varslene (VS-U146)`
+    );
+  if (innsigelsen && svar.varslingsplikt !== true)
+    throw new Uforstaatt(
+      `${sti}: innsigelsen etter punkt 32.2 når forholdet ikke er en endring, er ikke bygget (#3529)`
+    );
+  if (innsigelsen && resultat === 'frafalt')
+    throw new Uforstaatt(
+      `${sti}: frafallet av pålegget sammen med innsigelsen etter punkt 32.2 er ikke bygget (#3529)`
+    );
+  const id = svar.id as string;
+  return [
+    ...(svar.varslingsplikt === true
+      ? [
+          {
+            id: `${id}/rettidighet`,
+            art: 'rettidighet' as const,
+            gjelder: svar.gjelder as string,
+            hjemmel: '32.2' as const,
+            iTide: !innsigelsen,
+            ...(innsigelsen ? { mener: innsigelsen.mener } : {}),
+          },
+        ]
+      : []),
+    {
+      id: `${id}/forhold`,
+      art: 'forhold',
+      resultat: resultat === 'frafalt' ? 'paalegg_frafalt' : resultat,
+    },
+  ];
+}
 
 /**
  * Påberopelsen av forholdet, etter `KRAVINNHOLD.forhold`. Kategorien er tekst og ikke

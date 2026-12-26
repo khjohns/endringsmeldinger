@@ -134,9 +134,11 @@ forholdet (`klar_over_forholdet`). Feltet finnes bare i kategorien det hører ti
 Et krav fra appen har det; et registrert krav kan mangle det. Kommandoen avviser
 en dato etter skrivetidspunktet i norsk tid (`DATO_ETTER_BREVET`); ingen regel
 vurderer rettidigheten. TEs beskrivelse av forholdet står i brevteksten, som
-utdypningen under kravet."""
-felt = ["id", "spor", "erstatter", "hovedkategori", "underkategori", "endringsordre", "paalegg_mottatt", "klar_over_forholdet"]
-grunnlag = "KA-U2, GR-U16, VS-U26, designnotatet 4.2. Navnet på forholdet er sakstittelen (LV-U43), så kravet har ingen egen tittel"
+utdypningen under kravet. `varsler` er varslene etter punkt 32.2 påberopelsen bygger på,
+med ID-en, brevet varselet står i, og datoen brevet hadde. Er brevet selv varselet, står
+det der. Leseren tar feltet i et brev fra løsningen, og kjernen skriver det ikke ennå (#3524)."""
+felt = ["id", "spor", "erstatter", "varsler", "hovedkategori", "underkategori", "endringsordre", "paalegg_mottatt", "klar_over_forholdet"]
+grunnlag = "KA-U2, GR-U16, VS-U26, VS-U146, designnotatet 4.2. Navnet på forholdet er sakstittelen (LV-U43), så kravet har ingen egen tittel"
 
 [[krav]]
 spor = "vederlag"
@@ -179,7 +181,10 @@ grunnlag = "KA-U2, KA-U8, KA-U73, KA-U74, KA-U76, KA-U79, GFK-U23"
 spor = "forhold"
 beskrivelse = """
 Byggherrens svar på en kravversjon av grunnlaget. `gjelder` er kravversjonen,
-`erstatter` svaret en revisjon erstatter. Grunnlaget har ingen utregning."""
+`erstatter` svaret en revisjon erstatter. Grunnlaget har ingen utregning.
+Leseren tar også det nye formatet (#3524), som kjernen ikke skriver ennå: `godkjenner`
+med resultatet, `innsigelser` med det byggherren mener om varselet, `varslingsplikt` og
+`regelversjon` i stedet for `standpunkter` og `beslutningsgrunnlag`."""
 felt = ["id", "spor", "gjelder", "erstatter", "standpunkter", "beslutningsgrunnlag"]
 grunnlag = "KA-U1, MM-U9, designnotatet 4.2 og 4.3"
 

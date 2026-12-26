@@ -43,11 +43,13 @@ import {
 } from '../typer.ts';
 import { type Retting, sakenPaaDagen, sisteRettingFor } from './rettingen.ts';
 import {
+  avvikIVarslene,
   forholdssvaretsVirkning,
   kontrollerEndringsordrene,
   kontrollerKorrigeringene,
   opplysningerOmDatoen,
 } from '../spor/forhold/utledning.ts';
+import { oversettForholdet } from './oversettelsen.ts';
 import { kontrollerAksepter } from './aksepten.ts';
 import { avslutningeneI, bortfalletVed, stoPaaDagen, svaretGjelder } from './bortfallet.ts';
 import {
@@ -177,7 +179,8 @@ export function ikkeForstaatt(
  * (MM-U43 punkt 6 og 9, `strid`): en strid i en hendelse som ikke er et registrert brev, gjør
  * saken ikke forstått, og i et registrert brev får elementet ingen virkning.
  */
-export function utledKravOmEndringsordre(journal: Domenehendelse[], regler: Regelsett): Utledning {
+export function utledKravOmEndringsordre(lest: Domenehendelse[], regler: Regelsett): Utledning {
+  const journal = [...lest];
   const uten = new Map<string, { hendelse: string; grunn: string }>();
   const utenforRekken = new Set<string>();
   const avslutninger: Avslutning[] = [];
@@ -185,7 +188,8 @@ export function utledKravOmEndringsordre(journal: Domenehendelse[], regler: Rege
   const sendtSammeDag: Utledning['sendtSammeDag'] = [];
   const konflikter: Utledning['begrensninger'] = [];
   const dokumenter: Dokument[] = [];
-  for (const [i, h] of journal.entries()) {
+  for (const [i, lestHendelse] of lest.entries()) {
+    let h = lestHendelse;
     if (h.art !== 'dokument') continue;
     const kan = kanStride(h.dokument);
     dokumenter.push(h.dokument);
@@ -194,6 +198,13 @@ export function utledKravOmEndringsordre(journal: Domenehendelse[], regler: Rege
     // hvert dokument som kan endre utfallet. Kostnaden er målt i #400.
     const foer = utledSporene(journal.slice(0, i), regler, uten, utenforRekken, falt);
     if (!foer.forstaatt) break;
+    const avvik = avvikIVarslene(h.dokument, foer);
+    if (avvik) {
+      konflikter.push({ hendelse: h.id, grunn: avvik });
+      break;
+    }
+    h = { ...h, dokument: oversettForholdet(h.dokument, foer, regler) };
+    journal[i] = h;
     const registrert = erRegistrert(h.dokument.opplysninger);
     const dokumentasjon = dokumentasjonIBrevet(h.dokument);
     const samme = (element: string, med: string) => {
@@ -314,6 +325,8 @@ function utledSporene(
       plasser(k.id, h);
       registrer(k.id, h, d.avsender, 'krav');
       kravMedUten.set(k.id, k);
+      // Varselet påberopelsen selv er, har sin egen ID. Senere brev viser til den.
+      for (const v of k.varsler ?? []) if (v.henvisning.hendelse === h.id) plasser(v.id, h);
       // En annen strid enn OV-U102 gir kravet ingen virkning (`uten`).
       if (harVirkning(k.id))
         (utenforRekken.has(k.id) ? spor[k.spor].kravUtenforRekken : spor[k.spor].krav).push(k);
