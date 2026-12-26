@@ -893,6 +893,22 @@ describe('innsigelsen ved hvert varsel i svarskjemaet, for alle bestemmelsene (#
     expect(vist(f.s, hjemmel)).toEqual([]);
   });
 
+  it.each(['34.3.3', '34.4'] as const)(
+    '§ %s: en innsigelse som er gitt opp for en kravpost, vises ikke når kravposten er trukket',
+    (hjemmel) => {
+      const saken = (gittOpp: boolean) => {
+        const f = forloep(hjemmel);
+        f.krav(med('P1'));
+        f.svar({ P1: 'for sent' });
+        if (gittOpp) f.svar({ P1: 'i tide' });
+        f.krav({ P2: 'annet varsel' });
+        return vist(f.s, hjemmel);
+      };
+      expect(saken(false), 'kontrollsak').toMatchObject([{ utfall: 'vises' }]);
+      expect(saken(true)).toEqual([]);
+    }
+  );
+
   it.each(['33.4', '33.6.2', '34.1.2', '34.1.3'] as const)(
     '§ %s: «i tide» gir opp innsigelsen bare når kjernen gjør det, og ikke i en e-post fra samme dag (OV-U104)',
     (hjemmel) => {

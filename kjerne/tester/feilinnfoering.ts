@@ -13147,7 +13147,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3454d',
     feilklasse:
-      'en innsigelse byggherren har gitt opp, vises i svarskjemaet etter et trekk (VS-U137 punkt 3)',
+      'en innsigelse byggherren har gitt opp, vises i svarskjemaet når kravposten er trukket (VS-U137 punkt 3)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
       ['      erInnsigelse(x) &&\n      !iBruk', '      !iBruk'],
@@ -13156,7 +13156,10 @@ const MUTASJONER: Mutasjon[] = [
         'sagt.findIndex((y) => sammeInnsigelse(x, y))',
       ],
     ],
-    mal: ['§ 33.4: en innsigelse som er gitt opp, vises ikke'],
+    mal: [
+      '§ 34.3.3: en innsigelse som er gitt opp for en kravpost, vises ikke når kravposten er trukket',
+      '§ 34.4: en innsigelse som er gitt opp for en kravpost, vises ikke når kravposten er trukket',
+    ],
   },
   {
     id: 'F3454e',

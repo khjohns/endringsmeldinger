@@ -41,6 +41,7 @@ import {
   utenFelt,
   VEDERLAG_DELVIS,
 } from './brevsak.ts';
+import { dagenTil } from './innsigelsesforloep.ts';
 import { idene, kravet, medVarsler, svaretPaaVarselet } from './innsigelsessak.ts';
 import { medKravpostIder } from './klient.ts';
 
@@ -917,8 +918,10 @@ describe('svaret er subsidiært når påberopelsen det ble regnet mot, er falt b
       svaretPaaKravet(s, 'vederlag', VEDERLAG_DELVIS[0]),
     ];
     s.send('BH', { type: 'brev', svar: svarene });
-    s.send('TE', { type: 'trekk', spor: 'vederlag' });
-    s.send('TE', PAABEROPELSE, true);
+    s.send('TE', { type: 'trekk', spor: 'vederlag' }, true);
+    const trekket = dagenTil(s);
+    s.send('TE', PAABEROPELSE);
+    expect(dagenTil(s), 'forutsetning').toBe(trekket);
     besvar(s, 'godkjent');
     expect(s.u().bortfalt.vederlag.subsidiaer).toEqual(['avslaatt']);
   });
