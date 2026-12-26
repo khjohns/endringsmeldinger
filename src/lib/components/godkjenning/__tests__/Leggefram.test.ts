@@ -15,7 +15,7 @@ vi.mock('#lib/api/godkjenning.ts', async (original) => ({ ...(await original()),
 
 import { ApiError, NETTFEIL } from '#lib/api/client.ts';
 import type { Framlegging, Handling, Sakspakke } from '#lib/api/godkjenning.ts';
-import { BREVFELTENE } from '#kjerne/kommandoer/kommando.ts';
+import { BREVFELTENE, type ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { merkInnlogget, utkastlager } from '#lib/components/varden/lagredeutkast.ts';
 import { registrerOppsett } from '#lib/components/varden/__tests__/vardenOppsett.ts';
@@ -44,7 +44,10 @@ const lagre = (k: Framlegging) => {
     handling: null,
     venter_paa_deg: false,
     kan_trekkes: true,
-    saken_er_endret: false,
+    kravendring: null,
+    brev: Object.fromEntries(
+      Object.entries(k.kommando).filter(([f]) => (BREVFELTENE as readonly string[]).includes(f))
+    ) as unknown as ForhaandsvistBrev,
     kommando: Object.fromEntries(
       Object.entries(k.kommando).filter(([f]) => !(BREVFELTENE as readonly string[]).includes(f))
     ),
@@ -400,12 +403,16 @@ describe('kortet på saken', () => {
     await waitFor(() => expect(lageret()).toHaveLength(0));
   });
 
-  it('er saken endret mens brevet venter, sier kortet at det må tas tilbake (GFK-U7)', async () => {
+  it('er påberopelsen trukket mens brevet venter, sier kortet at det må tas tilbake (GFK-U7)', async () => {
     const vist = await lagtFram();
-    pakker[0] = { ...pakker[0]!, saken_er_endret: true };
+    pakker[0] = { ...pakker[0]!, kravendring: { spor: 'forhold', hva: 'trukket' } };
     await paaNytt(vist);
     expect(await overskrift('Svar på påberopelse kan ikke sendes slik det er')).toBeVisible();
-    expect(screen.getByText(/^Saken er endret etter at Kari Lund la fram brevet/)).toBeVisible();
+    expect(
+      screen.getByText(
+        /^Totalentreprenøren har trukket påberopelsen etter at Kari Lund la fram brevet/
+      )
+    ).toBeVisible();
     expect(knapp('Ta brevet tilbake')).toBeEnabled();
   });
 

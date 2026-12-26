@@ -1,7 +1,7 @@
 import { brevrefStor, KRAVET } from './felles';
 import { dato, haerdet, kl } from './format';
 import type { Brevref } from '../lesing';
-import type { Kravspor, Part } from '#kjerne/typer.ts';
+import type { Kravspor, Part, Spor } from '#kjerne/typer.ts';
 
 const naar = (d: string) => `${dato(d)} ${kl(d)}`;
 const brevord = (n: number) => `${n} brev`;
@@ -81,7 +81,7 @@ export const GODKJENNINGEN = haerdet({
   foerUbegrenset: 'ubegrenset fullmakt',
   endretSidenFramlegging: 'Fullmakten er endret siden svaret ble lagt fram. Brevet er ikke sendt.',
   ikkeSendtEndret:
-    'Brevet er ikke sendt. Fullmakten ble endret mens du leste. Innholdet i brevet er det samme.',
+    'Brevet er ikke sendt. Fullmakten ble endret mens du leste. Teksten i brevet er den samme.',
 
   // Hva fullmakten er regnet av
   beloepetByggherrenGodkjenner: 'Beløpet byggherren godkjenner',
@@ -171,8 +171,25 @@ export const GODKJENNINGEN = haerdet({
   ikkeHosDeg: 'Brevet er ikke til godkjenning hos deg',
   venterPaa: (navn: string) => `Brevet venter på godkjenning fra ${navn}.`,
   endretSak: 'Brevet kan ikke sendes slik det er',
-  endretSakGrunn: (navn: string) =>
-    `Saken er endret etter at ${navn} la fram brevet. Brevet er ikke sendt.`,
+  kravendring: (
+    { spor, hva }: { spor: Spor; hva: 'endret' | 'trukket' | 'falt_bort' },
+    navn: string
+  ) => {
+    const krav = {
+      forhold: 'påberopelsen',
+      vederlag: 'kravet om vederlagsjustering',
+      frist: 'kravet om fristforlengelse',
+    }[spor];
+    return hva === 'falt_bort'
+      ? `${krav[0]!.toUpperCase()}${krav.slice(1)} er falt bort etter at ${navn} la fram brevet.`
+      : `Totalentreprenøren har ${hva} ${krav} etter at ${navn} la fram brevet.`;
+  },
+  tekstendring: (navn: string) =>
+    `Saken er endret etter at ${navn} la fram brevet. Teksten i brevet passer ikke lenger med saken.`,
+  endretEtter: (navn: string) => `Saken er endret etter at ${navn} la fram brevet.`,
+  brevetErIkkeSendt: 'Brevet er ikke sendt.',
+  nyttNummer: (nummer: number | null) =>
+    `Et annet brev er sendt i saken. Dette brevet får derfor ${nummer === null ? 'et nytt nummer' : `nummer ${nummer}`}. Teksten er den samme.`,
   endretSakMaa: (navn: string) =>
     `Du trenger ikke gjøre noe. ${navn} må se på endringen og legge fram brevet på nytt.`,
   kanIkkeAapne: 'Du kan ikke åpne dette brevet',
@@ -257,8 +274,6 @@ export const GODKJENNINGEN = haerdet({
   taTilbake: 'Ta brevet tilbake',
   tarTilbake: 'Tar brevet tilbake …',
   kanIkkeSendes: (navn: string) => `${navn} kan ikke sendes slik det er`,
-  sakenErEndret: (saksbehandler: string) =>
-    `Saken er endret etter at ${saksbehandler} la fram brevet. ${INGENTING_ER_SENDT}`,
   taTilbakeOgSeOver: 'Ta brevet tilbake, se over endringen og legg brevet fram på nytt.',
   erReturnert: (navn: string, av: string) => `${navn} er returnert fra ${av}`,
   manglerFullmakt: (av: string) => `${av} har svart at fullmakten mangler`,

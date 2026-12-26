@@ -2,7 +2,7 @@
 
 import { ApiError, apiFetch, prosjekthode } from './client';
 import type { ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
-import type { Kravspor, Sakskode, Underskriver } from '#kjerne/typer.ts';
+import type { Kravspor, Sakskode, Spor, Underskriver } from '#kjerne/typer.ts';
 
 /** Raden i køen, på tvers av prosjektene (U-4 i BF-56). `beloep` er `null` når verdien er ukjent. */
 export interface VentendeBrev {
@@ -59,6 +59,11 @@ export interface Handling {
   event_id: string | null;
 }
 
+export interface Kravendring {
+  spor: Spor;
+  hva: 'endret' | 'trukket' | 'falt_bort';
+}
+
 /** Pakken i saken, slik teamet og godkjenneren ser den på siden for saken. */
 export interface Sakspakke {
   pakke_id: string;
@@ -75,7 +80,10 @@ export interface Sakspakke {
   handling: Handling | null;
   venter_paa_deg: boolean;
   kan_trekkes: boolean;
-  saken_er_endret: boolean;
+  /** Det svaret gjelder, er endret i saken, så svaret kan ikke sendes (GFK-U7). */
+  kravendring: Kravendring | null;
+  /** Brevet som ble lagt fram, mens det venter. */
+  brev: ForhaandsvistBrev | null;
   /** Kommandoen uten brevet. */
   kommando: Record<string, unknown>;
 }
@@ -175,6 +183,10 @@ export const returnerBrevet = (
     headers: prosjekthode(prosjektId),
     body: JSON.stringify(kropp),
   });
+
+/** Kjernen avviste brevet. */
+export const erRegelavvisning = (e: unknown): boolean =>
+  e instanceof ApiError && typeof (e.data as { rule?: unknown } | undefined)?.rule === 'string';
 
 /** Koden på feilen fra serveren, som `PAKKE_LUKKET`, eller regelen kjernen avviste med. */
 export function feilkoden(e: unknown): string | null {

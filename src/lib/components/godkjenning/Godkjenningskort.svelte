@@ -17,6 +17,7 @@
   let {
     pakke,
     u,
+    hindring,
     lenken,
     kontraktAktiv,
     tarTilbake = false,
@@ -26,6 +27,8 @@
   }: {
     pakke: Sakspakke;
     u: Utledning;
+    /** Hvorfor brevet ikke kan sendes slik det er, eller `null` (`hindringenISaken`). */
+    hindring: string | null;
     lenken: Parameters<typeof brevlenken>[0];
     kontraktAktiv: boolean;
     tarTilbake?: boolean;
@@ -40,7 +43,7 @@
   const navn = $derived(brevnavnet(pakke));
   const h = $derived(pakke.handling);
   const venter = $derived(!h);
-  const uendret = $derived(!h && !pakke.saken_er_endret);
+  const uendret = $derived(!h && !hindring);
   const utenFullmakt = $derived(h?.handling === 'returnert' && h.grunn === 'fullmakt');
   const erUtkast = $derived(h?.handling === 'trukket' && !!onutkastet);
 
@@ -52,7 +55,7 @@
 
   const tittel = $derived.by(() => {
     if (!h) {
-      if (pakke.saken_er_endret) return T.kanIkkeSendes(navn);
+      if (hindring) return T.kanIkkeSendes(navn);
       return pakke.venter_paa_deg ? T.hosDeg(navn) : T.hos(navn, pakke.godkjenner);
     }
     if (h.handling === 'returnert')
@@ -71,12 +74,10 @@
             ? [T.kravetBleSendt(svarerPaa.hva, svarerPaa.brev.sendt ?? svarerPaa.brev.registrert)]
             : []),
         ].join(' '),
-        pakke.saken_er_endret ? T.sakenErEndret(pakke.saksbehandler) : T.ingentingErSendt,
-        ...(pakke.saken_er_endret && !pakke.kan_trekkes
-          ? [T.endretSakMaa(pakke.saksbehandler)]
-          : []),
+        hindring ? `${hindring} ${T.ingentingErSendt}` : T.ingentingErSendt,
+        ...(hindring && !pakke.kan_trekkes ? [T.endretSakMaa(pakke.saksbehandler)] : []),
         ...(pakke.kan_trekkes && kontraktAktiv
-          ? [pakke.saken_er_endret ? T.taTilbakeOgSeOver : T.alleKanTaTilbake]
+          ? [hindring ? T.taTilbakeOgSeOver : T.alleKanTaTilbake]
           : []),
       ];
     if (h.handling === 'trukket') return [T.tokTilbakeFra(h.av, pakke.godkjenner, h.tidspunkt)];
