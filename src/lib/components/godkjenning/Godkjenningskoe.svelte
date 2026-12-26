@@ -76,8 +76,10 @@
                 >
                 <span class="celle tall"
                   ><span class="ledetekst">{T.fullmaktDuMaaHa}</span>
-                  <b>{b.beloep === null ? T.ubegrenset : kroner(b.beloep)}</b>
-                  {#if b.beloep !== b.beloep_lagt_fram}<Endretmerke />{/if}</span
+                  <span
+                    ><b>{b.beloep === null ? T.ubegrenset : kroner(b.beloep)}</b>
+                    {#if b.beloep !== b.beloep_lagt_fram}<Endretmerke />{/if}</span
+                  ></span
                 >
                 <ChevronRight size={18} aria-hidden="true" />
               </a>
