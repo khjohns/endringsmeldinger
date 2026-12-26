@@ -329,6 +329,25 @@ describe('rettet dato for varselet (VS-U146 punkt 11 og 17)', () => {
   });
 });
 
+it('datoen i byttet står når dokumentet rettes eller ikke hører til saken (OV-U150 punkt 2)', () => {
+  const { s, d } = medDokumentet();
+  besvar(s, AVSLAG);
+  s.send('TE', bytt(varselet(s), den(d)));
+  const foer = varslene(s);
+  s.send('TE', { type: 'ikke_i_saken', retter: d.dokument });
+  expect(varslene(s)).toEqual(foer);
+  expect(s.u().begrensninger).toEqual([]);
+  expect(s.avvist('TE', rett(d.varsel, '2026-09-18'))).toBeNull();
+});
+
+it('et nytt varsel avvises i en avsluttet sak, og tas imot før (VS-U146 punkt 20)', () => {
+  const { s } = medDokumentet();
+  const varsel = { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] };
+  expect(s.avvist('TE', varsel)).toBeNull();
+  s.send('TE', TREKKET);
+  expect(s.avvist('TE', varsel)).toBe('SAK_AVSLUTTET');
+});
+
 describe('når saken er avsluttet, stengt eller innsigelsen er godtatt', () => {
   it.each([
     ['trukket påberopelsen', (s: Sak) => s.send('TE', TREKKET)],
