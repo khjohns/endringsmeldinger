@@ -126,7 +126,8 @@ def justerte : Sett where
   meny n t := ([(some .justerteEnhetspriser, none), (some .enhetspriser, none), (some .regning, none), (none, none), (some .regning, some .enhetspriser), (some .regning, some .justerteEnhetspriser),
       -- Avvises: formen TE krever, som en annen form.
       (some .justerteEnhetspriser, some .enhetspriser)].flatMap fun (g, h) => [([], []), (j3, []), ([], j33), (j3, j33)].flatMap fun (m, m') => [bh n t none (formsvar g h m m')]) ++ [
-    bh n t none (formsvar (some .enhetspriser) none j3 j33 true), bh n t none (formsvar (some .enhetspriser) none j3 j33 true (some 7)), bh n t none (formsvar (some .regning) none [] j33 false none true),
+    bh n t none (formsvar (some .enhetspriser) none j3 j33 true), bh n t none (formsvar (some .enhetspriser) none j3 j33 true (some 7)), bh n t none (formsvar (some .regning) (some .enhetspriser) [] j33 false none true), bh n t none (formsvar (some .enhetspriser) none [] j33 false none true),
+    bh n t none (formsvar (some .regning) (some .justerteEnhetspriser) [] j33 false none true),
     te n t none godta, te n t none (krevForm .regning), te n t none (krevForm .justerteEnhetspriser true), te n t none (some .trekker)]
 
 def settene : List Sett := [enPost, toPoster, frister, nySakSett, begge, trePoster, justerte]
@@ -258,7 +259,7 @@ def lesUtfylt (s : Slag) (u : Utfylling) (p : Kravpost) (x : Utfylt) (l : Ledd) 
   match x.resten with
   | .dager b e => s = .frist && tall = foran ++ b.toList ++ [e]
   | .beloep b e => s = .vederlag && tall = foran ++ (b.map (·.2)).toList ++ [e]
-  | .form m _ g h =>
+  | .form m m' g h =>
     let avslaar := g ≠ some .justerteEnhetspriser && (h.isNone || h ≠ some .justerteEnhetspriser)
     let er (f : Form) : Oppgjoer → Bool | .form f' | .begrenset f' _ | .staarIgjen _ (.form f') | .staarIgjen _ (.begrenset f' _) => f = f' | _ => false
     let utgiftene : Oppgjoer → Bool | .begrenset _ qs | .staarIgjen _ (.begrenset _ qs) => qs.contains .p34_1_3 | .tapt | .formenAvslaatt | .staarIgjen _ .formenAvslaatt => true | _ => false
@@ -267,7 +268,9 @@ def lesUtfylt (s : Slag) (u : Utfylling) (p : Kravpost) (x : Utfylt) (l : Ledd) 
     tall = foran ++ List.replicate (tall.length - foran.length) 0 && foerst ≠ .ikkeSagt && (!(harSagt && x.forSent = .ingenting) || foerst = .tapt) &&
     ledd.all (fun a => !a.2.erSum) &&
     (!(avslaar && p.oppgjoer = .form .justerteEnhetspriser) || !er .justerteEnhetspriser foerst) && (m.isEmpty || utgiftene foerst) &&
-    (!x.berOmTilbud || ledd.all fun a => match p.oppgjoer with | .form f => !er f a.2 | _ => true)
+    (!x.berOmTilbud || ledd.all fun a => a.2 ≠ p.oppgjoer) &&
+    -- OV-U115 punkt 23 og VS-U158: Leddet for innsigelsen etter 34.3.3 sier hvordan enhetsprisene justeres.
+    (m'.isEmpty || ledd.any fun a => a.2 = .begrenset .justerteEnhetspriser [.p34_3_3] && a.1.any fun | .forSent .p34_3_3 _ => true | _ => false)
 
 /-- **Innsigelsen BH sier ikke gjelder en kravpost eller en frist, endrer ikke den** (78 C): TE får det samme for den om BH ikke hadde hatt innsigelsen, når de godtar svaret. -/
 def gjelderIkkeEndrerIkke (R : Regler) (s : Sak) : Bool := [Slag.vederlag, .frist].all fun sl =>
@@ -319,7 +322,9 @@ def feil (f : Forloep) (R : Regler := fasit) : List String :=
   sjekk "76 D punkt 2: et senere varsel endrer utfallet eller retten til å godta svaret" (varseletEndrerIkke R f) ++
   sjekk "78 C: en innsigelse som ikke gjelder kravposten, endrer det TE får for den" (gjelderIkkeEndrerIkke R f.sak) ++
   sjekk "76 D punkt 4: BH kan ikke be om dagene i en åpen sak, eller et krav etter forespørselen vises ikke" ((erStengt R K || !K.begynt || (proev R f.sak (spoer 997 980)).1) &&
-    K.forespoersler.length ≥ (lesSpurt f.arv f.sak.brevene).length) ++
+    K.forespoersler.length ≥ (lesSpurt f.arv f.sak.brevene).length && f.arv.forespoersler.all fun a => K.forespoersler.any fun x => x.sted = a.sted && f.sak.brevene.all fun b => match b.innhold with
+      | .te _ om _ _ => (kravetI om.frist).isNone || x.etter.any (·.nr = b.nr)
+      | .bh .. => true) ++
   sjekk "B: et brev i en avsluttet sak" ((List.range f.sak.brevene.length).all fun i =>
     !ingentingStaar (f.sak.brevene.take i) || (f.sak.brevene.drop i).all (·.retterBareDatoer)) ++
   sjekk "H7: blindvei" (erStengt R K ||

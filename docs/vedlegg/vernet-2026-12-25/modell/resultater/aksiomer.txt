@@ -156,3 +156,4 @@
 'HeleBrev.avslaget_staar' depends on axioms: [propext, Quot.sound]
 'HeleBrev.utgiftene_er_med' depends on axioms: [propext, Quot.sound]
 'HeleBrev.tilbud_uten_godtakelse' depends on axioms: [propext, Quot.sound]
+'HeleBrev.begrensningen_er_med' depends on axioms: [propext, Quot.sound]

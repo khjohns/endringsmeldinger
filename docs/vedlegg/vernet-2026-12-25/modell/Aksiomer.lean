@@ -162,3 +162,4 @@ open HeleBrev
 #print axioms avslaget_staar
 #print axioms utgiftene_er_med
 #print axioms tilbud_uten_godtakelse
+#print axioms begrensningen_er_med

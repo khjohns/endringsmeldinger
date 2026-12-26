@@ -169,7 +169,8 @@ theorem foldl_samme (s : Slag) : ∀ (l m : List Brev), alleSamme s l m → ∀ 
   | [], _ :: _, h, _, _, _ => h.elim
   | _ :: _, [], h, _, _, _ => h.elim
 
-/-- **Utfallet avhenger ikke av varslene** (b, 76 D og 77 D). To forløp der brevene krever, svarer med og godtar de samme tallene, har det samme utfallet, uansett hvilke varsler TE har sendt og
+/-- **Utfallet avhenger ikke av varslene** (b, 76 D og 77 D). To forløp har den samme avklarte enigheten når brevene parvis har det samme kravet og
+den samme godtakelsen, og svarene for hver kravpost har det samme første tallet, begge en innsigelse eller ingen, og begge et ønske om tilbud eller ingen (`Samme`). Det gjelder uansett hvilke varsler TE har sendt og
 vist til, når de gjorde det, og hvilke av dem som var gode nok. Forutsetningen er at forholdet er avklart i begge eller ingen av dem. -/
 theorem utfallet_avhenger_ikke_av_varslene (ar' : Arv) (h h' : List Hendelse) (s : Slag) (hs : alleSamme s (kjoer fasit h ar).brevene (kjoer fasit h' ar').brevene)
     (hf : (kjoer fasit h ar).kjerne.forhold.avklart fasit = (kjoer fasit h' ar').kjerne.forhold.avklart fasit) :
@@ -356,12 +357,12 @@ theorem forespoerselen_varer (h : List Hendelse) (sak : Sak) (f : Forespoersel) 
     obtain ⟨m, hm⟩ := w.etter
     exact ⟨l ++ m, by rw [hm, hl, List.append_assoc]⟩
 
-/-- **Krever TE dager i saken etter forespørselen, eller sier de at brevet svarer på den, viser løsningen brevet,** og sier ikke at svaret mangler. Den viser om TE sa at det var et svar. -/
+/-- **Krever TE dager etter forespørselen, også når BH spurte i en annen sak, eller sier de at brevet svarer på den, viser løsningen brevet,** og sier ikke at svaret mangler. Den viser om TE sa at det var et svar. -/
 theorem brevet_vises_ved_forespoerselen (K : Kjerne) (b : Brev) (o om vs g) (hi : b.innhold = .te o om vs g) (f : Forespoersel) (hf : f ∈ K.forespoersler)
-    (h : f.sted ∈ g ∨ ((kravetI om.frist).isSome = true ∧ f.annenSak = false)) :
+    (h : f.sted ∈ g ∨ (kravetI om.frist).isSome = true) :
     ∃ f' ∈ (virkning fasit K b).forespoersler, f.varer f' ∧ ∃ x ∈ f'.etter, x.nr = b.nr ∧ x.dato = b.dato ∧ x.svarer = decide (f.sted ∈ g) := by
   refine ⟨f.etterTe g (kravetI om.frist) (b.nr, b.dato), by simp only [virkning, hi, forespoerslene]; exact List.mem_map.2 ⟨f, List.mem_append.2 (.inl hf), rfl⟩, varer_etterTe .., ?_⟩
-  have : (decide (f.sted ∈ g) || ((kravetI om.frist).isSome && !f.annenSak)) = true := by rcases h with h | ⟨h, e⟩ <;> simp [*]
+  have : (decide (f.sted ∈ g) || (kravetI om.frist).isSome) = true := by rcases h with h | h <;> simp [h]
   simp only [Forespoersel.etterTe, this, if_true]
   exact ⟨_, List.mem_append.2 (.inr (List.mem_singleton.2 rfl)), rfl, rfl, rfl⟩
 
@@ -455,7 +456,7 @@ theorem beloepet_kan_alltid_besvares (p : Kravpost) (n a b c : Nat) (hp : p.oppg
 theorem fast_sum_kan_besvares_med_en_form (p : Kravpost) (n ord : Nat) (f : Form) (hp : p.oppgjoer = .sum n) (u : Utfylling) (hu : u.forSent = true) (hs : u.svaretForSent = []) (hh : u.ikkeHindret = false) :
     let x : Utfylt := { forSent := .medOrd ord, resten := .form [] [] (some f) none }
     x.kanSendes fasit .vederlag u p = true ∧ x.ledd fasit .vederlag p.oppgjoer u = .hvis (.forSent .p34_1_2) (.staarIgjen ord (.form f)) (.alltid (.form f)) := by
-  have e : formene false (.sum n) [] [] (some f) none = .alltid (.form f) := by simp [formene, hvisJa, formen]
+  have e : formene (.sum n) [] [] (some f) none = .alltid (.form f) := by simp [formene, hvisJa, formen]
   simp [Utfylt.kanSendes, Rest.stemmer, hp, hu, hs, hh, Sagt.stemmer, Utfylt.ledd, hvisJa, Rest.tilfeller, e, Sagt.foran, Tilfeller.hver, Tilfeller.alle, Tilfeller.foerst, ikkeMer, Oppgjoer.erSum, Oppgjoer.erForm,
     Kravpost.har, ulike, fasit, Slag.hovedvarselet]
 
@@ -463,13 +464,13 @@ theorem fast_sum_kan_besvares_med_en_form (p : Kravpost) (n ord : Nat) (f : Form
 theorem ikke_beloep_med_en_form (s : Slag) (u : Utfylling) (p : Kravpost) (x : Utfylt) (m m' : List Varsel) (g h : Option Form) (hr : x.resten = .form m m' g h) (hk : x.kanSendes fasit s u p = true) (n : Nat) :
     x.forSent ≠ .godkjenner n := by
   intro e
-  have key : ∀ t, (formene t p.oppgjoer m m' g h).foerst.erSum = false := by
+  have key : (formene p.oppgjoer m m' g h).foerst.erSum = false := by
     have hf : ∀ (o : Option Form) (a b : Bool), ((formen o).begrens a b).erSum = false := by
       intro o a b; rcases o with _ | f
       · rfl
       · cases a <;> cases b <;> cases f <;> rfl
     have hg : ∀ o : Option Form, (formen o).erSum = false := fun o => by cases o <;> rfl
-    intro t; unfold formene; simp only
+    unfold formene; simp only
     have h2 : ∀ (i : Innsigelse) (a : Oppgjoer) (t : Tilfeller Oppgjoer), (Tilfeller.hvis i a t).foerst = a := fun _ _ _ => rfl
     have h3 : ∀ a : Oppgjoer, (Tilfeller.alltid a).foerst = a := fun _ => rfl
     split <;> simp only [foerst_hvisJa, h2, h3] <;> repeat' first | exact hf .. | exact hg .. | split
@@ -487,8 +488,8 @@ def Oppgjoer.formI : Oppgjoer → Option Form
 theorem avslaget_staar (s : Slag) (u : Utfylling) (x : Utfylt) (m m' : List Varsel) (g h : Option Form) (hr : x.resten = .form m m' g h) (hu : u.ikkeHindret = false)
     (hv : u.svaretForSent = []) (hg : g ≠ some .justerteEnhetspriser) (ha : (h <|> g) ≠ some .justerteEnhetspriser) :
     (x.ledd fasit s (.form .justerteEnhetspriser) u).foerst.formI ≠ some .justerteEnhetspriser := by
-  have key : (formene x.berOmTilbud (.form .justerteEnhetspriser) m m' g h).foerst.formI ≠ some .justerteEnhetspriser ∧ ∀ n, (Oppgjoer.staarIgjen n (formene x.berOmTilbud (.form .justerteEnhetspriser) m m' g h).foerst).formI ≠ some .justerteEnhetspriser := by
-    cases x.berOmTilbud <;> cases m <;> cases m' <;> rcases g with _ | (_ | _ | _) <;> rcases h with _ | (_ | _ | _) <;> simp at hg ha <;>
+  have key : (formene (.form .justerteEnhetspriser) m m' g h).foerst.formI ≠ some .justerteEnhetspriser ∧ ∀ n, (Oppgjoer.staarIgjen n (formene (.form .justerteEnhetspriser) m m' g h).foerst).formI ≠ some .justerteEnhetspriser := by
+    cases m <;> cases m' <;> rcases g with _ | (_ | _ | _) <;> rcases h with _ | (_ | _ | _) <;> simp at hg ha <;>
       simp [formene, hvisJa, Tilfeller.foerst, formen, Oppgjoer.begrens, Oppgjoer.formI]
   simp only [Utfylt.ledd, hvisJa, hu, hv, List.isEmpty_nil, hr, Rest.tilfeller, Bool.false_eq_true, if_false, if_true]
   split
@@ -502,8 +503,8 @@ theorem avslaget_staar (s : Slag) (u : Utfylling) (x : Utfylt) (m m' : List Vars
   · exact key.1
 
 /-- **Kom varselet etter 34.1.3 for sent, gjelder den oppgjørsformen TE godtar, aldri utgiftene som alt er påløpt** (V33 og V38), enten BH avslår justeringen, mener at en annen form gjelder, eller begge deler. -/
-theorem utgiftene_er_med (tilbud : Bool) (krevd : Oppgjoer) (v : Varsel) (m m' : List Varsel) (g h : Option Form) :
-    (formene tilbud krevd (v :: m) m' g h).foerst = .formenAvslaatt ∨ ∃ f qs, (formene tilbud krevd (v :: m) m' g h).foerst = .begrenset f (.p34_1_3 :: qs) := by
+theorem utgiftene_er_med (krevd : Oppgjoer) (v : Varsel) (m m' : List Varsel) (g h : Option Form) :
+    (formene krevd (v :: m) m' g h).foerst = .formenAvslaatt ∨ ∃ f qs, (formene krevd (v :: m) m' g h).foerst = .begrenset f (.p34_1_3 :: qs) := by
   have key : ∀ (o : Option Form) (b : Bool), (formen o).begrens true b = .formenAvslaatt ∨ ∃ f qs, (formen o).begrens true b = .begrenset f (.p34_1_3 :: qs) := by
     intro o b; rcases o with _ | f
     · exact .inl rfl
@@ -515,20 +516,33 @@ theorem utgiftene_er_med (tilbud : Bool) (krevd : Oppgjoer) (v : Varsel) (m m' :
   · rw [foerst_hvisJa]; split <;> exact key ..
   · exact key ..
 
-/-- Ber BH om tilbud, godkjenner de ikke oppgjørsformen TE krever i noe ledd, heller ikke begrenset (OV-U115 punkt 5a, KA-U71). -/
+/-- **Ber BH om tilbud, godtar de ikke oppgjørsformen TE krever i noe ledd** (OV-U115 punkt 5a, KA-U71). Den kan stå der begrenset etter 34.1.3 eller 34.3.3, for det tilfellet at avslaget ikke fører fram (VS-U158). -/
 theorem tilbud_uten_godtakelse (s : Slag) (u : Utfylling) (p : Kravpost) (x : Utfylt) (f : Form) (hp : p.oppgjoer = .form f) (h : x.kanSendes fasit s u p = true) (hb : x.berOmTilbud = true) :
-    ∃ m m' g, x.resten = .form m m' g none ∧ g ≠ some f ∧ ∀ a ∈ (x.resten.tilfeller true p.oppgjoer).liste, a.formI ≠ some f := by
+    ∀ a ∈ (x.resten.tilfeller p.oppgjoer).liste, a ≠ .form f := by
   simp only [Utfylt.kanSendes, Bool.and_eq_true, hb, Bool.not_true, Bool.false_or] at h
   have h1 : x.resten.avslaarFormen p = true := by simpa [fasit] using h.1.2.2
   cases hr : x.resten with
   | dager b e => simp [hr, Rest.avslaarFormen] at h1
   | beloep m d => simp [hr, Rest.avslaarFormen] at h1
   | form m m' g i =>
-    simp only [hr, Rest.avslaarFormen, hp, Bool.and_eq_true, decide_eq_true_eq, Option.isNone_iff_eq_none] at h1
-    obtain ⟨h1, rfl⟩ := h1
-    refine ⟨m, m', g, rfl, fun e => h1 (by rw [e]; rfl), ?_⟩
+    simp only [hr, Rest.avslaarFormen, hp, decide_eq_true_eq] at h1
     rw [hp]
-    cases m <;> cases m' <;> rcases g with _ | (_ | _ | _) <;> cases f <;> simp [formen] at h1 <;>
-      simp [Rest.tilfeller, formene, hvisJa, Tilfeller.liste, formen, Oppgjoer.begrens, Oppgjoer.formI]
+    cases m <;> cases m' <;> rcases g with _ | (_ | _ | _) <;> rcases i with _ | (_ | _ | _) <;> cases f <;> simp [formen] at h1 <;>
+      simp [Rest.tilfeller, formene, hvisJa, Tilfeller.liste, formen, Oppgjoer.begrens]
+
+/-- **Innsigelsen etter 34.3.3 har alltid begrensningen den gjelder** (OV-U115 punkt 23, VS-U158 og RS-31): Fører den fram, og avslaget og en annen oppgjørsform ikke gjør det, justeres enhetsprisene bare slik BH måtte
+forstå. Det gjelder også når de ber om tilbud. -/
+theorem begrensningen_er_med (s : Slag) (u : Utfylling) (p : Kravpost) (x : Utfylt) (m m' : List Varsel) (g h : Option Form) (hr : x.resten = .form m m' g h) (hm : m' ≠ [])
+    (hk : x.kanSendes fasit s u p = true) : (.begrenset .justerteEnhetspriser [.p34_3_3]) ∈ (x.resten.tilfeller p.oppgjoer).liste := by
+  simp only [Utfylt.kanSendes, Bool.and_eq_true] at hk
+  have h1 := hk.1.1.1.1.1.1
+  have he : m'.isEmpty = false := by simp [hm]
+  simp only [hr, Rest.stemmer, fasit, he, Bool.and_eq_true, Bool.false_or, Bool.not_true, decide_eq_true_eq] at h1
+  have h2 := h1.1.2
+  rw [hr, h2.1]
+  have h3 := h2.2
+  obtain ⟨v, l, rfl⟩ := List.exists_cons_of_ne_nil hm
+  cases m <;> rcases g with _ | (_ | _ | _) <;> rcases h with _ | (_ | _ | _) <;> simp at h3 <;>
+    simp [Rest.tilfeller, formene, hvisJa, Tilfeller.liste, formen, Oppgjoer.begrens]
 
 end HeleBrev

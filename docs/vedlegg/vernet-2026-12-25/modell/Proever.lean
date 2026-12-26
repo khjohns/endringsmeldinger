@@ -76,6 +76,7 @@ def sist (R : Regler) (h : List H) : Bool := avv R h (h.length - 1)
 -- OV-U115 punkt 5a og T8
 #guard faller { tilbudGirIkkeSammenfall := false } fun R => (ut R (justert true ++ [bh 2 3 godkj (formsvar (some .regning) none [] [] false none true), te 3 5 none godta])).avklart == some []
 #guard faller { tilbudUtenGodtakelse := false } fun R => avv R (justert ++ [bh 2 3 godkj (formsvar (some .justerteEnhetspriser) none [] [] false none true)]) 1
+#guard faller { justeringenBesvares := false } fun R => sist R (rs31 none)
 #guard faller { merknadenHindrerIkke := false } fun R => (ut R (regning ++ [bh 3 5 none (formsvar (some .regning) none [] [] false none false [kravetSelv .p34_4 1])])).avklart == some [(1, .form .regning)]
 -- H10 og P9: varslene
 def e9 : List H := e39 ++ [te 3 12 none (some (.viserTil [] [kravetSelv .p34_1_2 1])), kortBrev34]
