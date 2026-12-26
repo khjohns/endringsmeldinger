@@ -1123,6 +1123,11 @@ export const FORLOEP: Tilfelle[] = [
     teKrever('b1', 1, svikt('k0', 1), vederlagskrav('k1', [varsel('v5', '34.1.2', henv('b1', 1))], [enhetspriser('P1', [])])),
     bhSvarer('b2', 5, vederlagssvar('s1', 'k1', post('P1', [], paaForm('regningsarbeid'), { merknader: [{ hjemmel: '34.4', mener: 'mangler' }] }))),
   ] },
+  // Byggherren ba om dagene i en e-post. Totalentreprenøren sier ikke at kravet svarer på den, og byggherren viser til den (33.6.2, VS-U156).
+  { id: 'I-8', hendelser: [VARSLET, KREVER_UTEN_VARSEL, dokument('e1', 'BH', d(21, 3), d(5, 3), [sa('BH', 'foresporsel', { spor: 'frist' })]),
+    bhSvarer('b4', d(1, 4), fristsvar('s1', 'k1', post('T1', [svarForSent(dgr(5), henv('e1', d(5, 3)))], dgr(14)))),
+    teGodtar('b5', d(3, 4), 's1', betinget(omDagene(gir('T1', dgr(14), dgr(5), '33.6.2')))),
+  ] },
   // Avsluttet eller stengt: Verken et varsel eller en forespørsel tas imot.
   { id: 'D-13-varsel', avvises: 'avsluttet den', hendelser: [VARSLET, teTrekker('b1', d(2, 3), 'k0', avslutter()), sier('b2', 'TE', d(3, 3), { art: 'varsel', ...varsel('v2', '33.4', henv('b2', d(3, 3))) })] },
   { id: 'D-13-foresporsel', avvises: 'er stengt', hendelser: [VARSLET, VARSELET, sier('eo', 'BH', d(4, 3), { id: 'o', art: 'endringsordre', omfatter: ['sak-1'], beskrivelse: 'x' }), sier('b2', 'BH', d(5, 3), spoer('f1'))] },

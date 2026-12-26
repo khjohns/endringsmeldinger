@@ -32,8 +32,8 @@ export interface Henvisning {
 
 /** Et element i en annen sak. */
 export type HenvisningTilAnnenSak = Required<Henvisning>;
-/** En forespørsel etter 33.6.2 i et brev. */
-export type HenvisningTilForespoersel = Henvisning & { element: ID };
+/** En forespørsel etter 33.6.2, i et brev med ID-en, eller i et dokument med datoen byggherren oppgir. Partene avgjør om dokumentet er nok (VS-U156 og 83 A). */
+export type HenvisningTilForespoersel = Henvisning;
 
 /**
  * Varselhenvisningen, den eneste formen. ID-en følger varselet i alle versjoner og i andre saker, også når

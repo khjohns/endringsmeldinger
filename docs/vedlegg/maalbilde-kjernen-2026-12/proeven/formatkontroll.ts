@@ -367,11 +367,14 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
     nei(!foer || innholdet(foer) === innholdet(v), `${v.id} er to varsler`);
     kjente.set(v.id, v);
   };
-  /** Byggherren har bedt om dagene i brevet det vises til. */
+  /** Byggherren har bedt om dagene i brevet eller dokumentet det vises til. */
   const spurtOm = (hvem: ID, f: Henvisning, h: Brev) => {
     stedet(f, h);
     const saken = f.sak ? andre[f.sak.id] : [...sett.values()];
-    if (saken) nei(brevene(saken).some((b) => b.id === f.hendelse && b.utsagn?.some((u) => u.art === 'foresporsel' && u.id === f.element)), `${hvem}: ${f.element} er ikke en forespørsel i et brev`);
+    if (!saken) return;
+    const dok = saken.find((x) => x.id === f.hendelse);
+    if (dok?.type === 'dokument') return nei(!f.element || (erFullt(dok) && dok.innhold.some((i) => i.art === 'foresporsel' && i.id === f.element)), `${hvem}: ${f.element} er ikke en forespørsel i et dokument`);
+    nei(brevene(saken).some((b) => b.id === f.hendelse && b.utsagn?.some((u) => u.art === 'foresporsel' && u.id === f.element)), `${hvem}: ${f.element} er ikke en forespørsel i et brev`);
   };
   /** Totalentreprenøren svarer på en forespørsel i et brev, eller på et dokument. */
   const svarerPaa = (hvem: ID, paa: Henvisning[] | undefined, h: Brev) => paa?.forEach((f) => (f.element ? spurtOm(hvem, f, h) : stedet(f, h)));
@@ -574,7 +577,7 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
     for (const i of innsigelser) {
       foerst(i, h);
       i.foresporsler?.forEach((f) => spurtOm(s.id, f, h));
-      nei(new Set(i.foresporsler?.map((f) => f.element)).size === (i.foresporsler?.length ?? 0), `${s.id} viser to ganger til den samme forespørselen`);
+      nei(new Set(i.foresporsler?.map((f) => `${f.sak?.id ?? ''}/${f.hendelse}/${f.element ?? ''}`)).size === (i.foresporsler?.length ?? 0), `${s.id} viser to ganger til den samme forespørselen`);
       nei(i.poster.some((y) => !y.gjelder_ikke), `${s.id}: innsigelsen etter ${i.hjemmel} gjelder ingen av postene`);
       for (const y of i.poster) {
         foerst(y, h);
@@ -870,6 +873,8 @@ const FEILENE: [string, string, unknown, string][] = [
   ['I-3', '2.utsagn.0.utfall.poster.0.innsigelser', undefined, 'utfallet i'],
   ['I-5', '1.svar.1.poster.0.begrenset_justering', undefined, 'mangler det begrensede tallet etter 34.3.3'],
   ['I-5', '1.svar.1.poster.0.begrenset_justering', { beloep: 30 }, 'bedre enn det neste'],
+  ['I-8', '3.svar.0.innsigelser.0.foresporsler.0', { hendelse: 'b1', dato: d(1, 3) }, 'er ikke en forespørsel i et brev'],
+  ['I-8', '3.svar.0.innsigelser.0.foresporsler.0.element', 'x', 'x finnes ikke i e1'],
   ['I-5b', '2.utsagn.0.utfall.poster.0.godtatt.begrenset_av', undefined, 'utfallet i'],
   ['I-6', '2.utsagn.0.utfall.poster.0.godtatt.begrenset_av', undefined, 'utfallet i'],
   ['RS-04', '1.svar.0.poster.0.innsigelser.0', { hjemmel: '34.1.3', mener: 'mangler' }, 'sier ikke hvilket varsel den gjelder'],

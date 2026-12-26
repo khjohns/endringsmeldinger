@@ -58,7 +58,7 @@ Innsigelsen etter punkt 34.1.2 gjelder hele kravet til byggherren sier noe annet
 | --- | --- |
 | **Kravet** | Viser til varslene om fristforlengelse og vederlagsjustering som er sendt i saken til og med kravet. Varselet om vederlagsjustering (punkt 34.1.2) trengs ikke ved en endring. For nedsatt produktivitet, justerte enhetspriser og regningsarbeid sier totalentreprenøren hvilket varsel kravposten bygger på. Rigg og drift trenger ikke et slikt varsel med byggherrens konkurransegrunnlag |
 | **Varselet om endring** (punkt 32.2) | Har totalentreprenøren varslet flere ganger, svarer byggherren samlet. Mener de at ett av varslene kom i tide, har de ingen innsigelse |
-| **Dagene byggherren ber om** | De kan be om dem i et brev så lenge saken er åpen, og alltid si at svaret kom for sent. Begge ser når forespørselen ble sendt og levert |
+| **Dagene byggherren ber om** | De kan be om dem i et brev så lenge saken er åpen, og alltid si at svaret mangler eller kom for sent. Ba de om dagene i en e-post, viser de til den, og partene avgjør om den er nok. Begge ser når forespørselen ble sendt og levert |
 | **E-poster og møter** | Legges til med en fil. De endrer ikke utfallet før de sendes som brev |
 | **Godtakelsen** | Gjelder hele det siste svaret, også innsigelsene. Brevet viser hva som var krevd, og hva som er godtatt |
 | **Fristen** | Endres når endringsordren er sendt. Er den på papir, må en annen person først godkjenne at den er lagt inn |

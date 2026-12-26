@@ -148,13 +148,13 @@ De tre siste formene er prøvd som typer i [`proeven/senere.ts`](proeven/senere.
 | --- | --- |
 | Forløpene i `forloep.md` og `forloep-codex.md` | 96 av 96 og 10 av 10 |
 | Radene SU, RS, GP og VF i `tabeller.md` | 158 av 158. Sju RS-rader, SU-39a og GP-31 er utgått og har ingen data |
-| Forløp for 76 D, 77 D og 78 C (D), for funnene fra Codex (CF), for leddene i svaret (LD), for den samlede kontrollen (K) og for 82 B og 83 A (I) | 22, 35, 11, 12 og 9 forløp, 0 feil |
+| Forløp for 76 D, 77 D og 78 C (D), for funnene fra Codex (CF), for leddene i svaret (LD), for den samlede kontrollen (K) og for 82 B og 83 A (I) | 22, 35, 11, 12 og 10 forløp, 0 feil |
 | Alle innsigelsene samtidig, for hver oppgjørsform byggherren kan mene gjelder, med og uten et krav om tilbud (81 A), når de frafaller pålegget (82 B), og når kravposten ikke bygger på noe varsel (83 A) | 46 svar, 0 feil |
 | Et varsel, en henvisning til et varsel, en forespørsel eller et svar bare på et varsel tas bort fra forløpet. Utfallet skal være det samme (76 D punkt 2) | 159 kontroller, 0 ulike |
 | Det løsningen viser om en forespørsel: om dagene var krevd før, hvor og når den ble besvart, og kravet når totalentreprenøren ikke har sagt at de svarer | 16 forespørsler, 0 ulike |
 | Hver henvisning treffer riktig sak, hendelse og element, kravet viser til alle varslene om årsaken i saken, en innsigelse mot hele kravet sier noe om hver post, og intet tall er bedre enn det neste | 0 feil. Radene og forløpene som ikke kan sendes, avvises |
 | Utfallet regnet rett av formatet, mot tabellene, og dagene de kan forsere for (VF) | 114 rader, 0 ulike |
-| `utfall` i godtakelsen og trekket, skrevet for hånd, mot det som regnes av kravet og svaret | 119 brev, 0 ulike. Utfallet etter godtakelsen sier det samme, også når byggherren krever et tilbud |
+| `utfall` i godtakelsen og trekket, skrevet for hånd, mot det som regnes av kravet og svaret | 120 brev, 0 ulike. Utfallet etter godtakelsen sier det samme, også når byggherren krever et tilbud |
 | Tallene i svaret, mot kolonnen «Tallene i svaret» i tabellene, 76 D og 78 C | 102 svar, 0 ulike. 30 er lest direkte av tabellen |
 | Dagene i fristen og fullmakten, dag for dag, også på papir og for en avsluttet sak (EO-U77, EO-U78) | 19 dager, 0 ulike |
 | Hvilke innsigelser som er frafalt, regnet av ID-ene | 20 svar, 0 ulike |
@@ -229,7 +229,7 @@ Innsigelsen når totalentreprenøren har beskrevet kravet slik at varselet ikke 
 | --- | --- | --- | --- |
 | 32.2 | Totalentreprenøren påberoper ikke en endring | At det er en endring, og at varselet mangler eller kom for sent | I-4 |
 | 33.4 og 33.6.1 | Trengs i alle krav om fristforlengelse | Som før | RS-05 |
-| 33.6.2 | Byggherren har ikke bedt om dagene i et brev | Ikke noe. Det mangler ikke et svar når byggherren ikke har spurt (71 B) | Forløp 12 i `forloepene.ts` |
+| 33.6.2 | Svaret på forespørselen er alltid ventet når byggherren har spurt. Forespørselen kan stå i et dokument, for eksempel en e-post | At svaret mangler eller kom for sent. De viser til forespørselen, med datoen de oppgir. Partene avgjør om e-posten er nok (VS-U156) | I-8 |
 | 34.1.2 | De påberoper en endring | At varselet mangler eller kom for sent, i svaret på kravet eller på varselet for seg | I-3 og K-8 |
 | 34.1.3 | Kravposten er ikke krevd særskilt | Det samme, med beløpet de godkjenner hvis innsigelsen fører fram | I-2 og I-6 |
 | 34.3.3 | Kravposten har ikke justerte enhetspriser | Det samme. Er svaret en oppgjørsform, begrenses justeringen | I-5 og I-5b |
@@ -243,7 +243,7 @@ Dette står: Viser et krav til varselet, står innsigelsen i svaret på kravet o
 
 - En innsigelse mot hele kravet sier noe om hver kravpost eller frist, og gjelder minst én.
 - Ikke noe tall er bedre for totalentreprenøren enn det neste, eller enn kravet. Mener byggherren at fremdriften ikke ble hindret, må tallene foran derfor være 0.
-- Innsigelsen etter 33.6.2 viser til minst én forespørsel i et brev.
+- Innsigelsen etter 33.6.2 viser til minst én forespørsel, i et brev eller et dokument.
 
 **Bestrider kravet en endringsordre,** skriver byggherren hva det skal bli til sammen, for dager og for beløp. *Eksempel (LD-9):* Endringsordren gir 10 dager, og kravet er at det skal bli 15. Fører begge innsigelsene fram, skriver de 0. Det er et avslag, og de 10 står (EO-U73).
 
@@ -307,6 +307,7 @@ Funnene fra [Codex](https://github.com/khjohns/endringsmeldinger/issues/3498#iss
 | 83 A: innsigelsen etter 32.2 når totalentreprenøren ikke påberoper en endring | Avvist, for påberopelsen har ikke noe varsel | Tas imot |
 | 83 A: innsigelsen etter 34.1.2 ved en endring, og svaret på et slikt varsel for seg | Avvist (V5) | Tas imot |
 | 83 A: innsigelsen etter 34.1.3 eller 34.3.3, og merknaden etter 34.4, for en kravpost uten et slikt varsel | Kunne ikke skrives, for innsigelsen måtte vise til varselet | `hjemmel` i stedet for `varsel` |
+| 83 A: innsigelsen etter 33.6.2 når forespørselen står i et dokument | Avvist (71 B og VS-U156) | Tas imot. Innsigelsen viser til dokumentet |
 | Beløpet etter innsigelsen etter 34.3.3 | Kunne ikke skrives, for bare en kravpost med justerte enhetspriser hadde den | `begrenset_justering` (OV-U115 punkt 23) |
 | `begrenset_av` i utfallet | Bare ID-ene til varslene | Varselet eller bestemmelsen, som i `innsigelser` |
 
@@ -328,7 +329,7 @@ De to forløpene er avgjort som [arbeidsvalg 1 og 2](https://github.com/khjohns/
 | Er dagene alt krevd, sier brevet det, og løsningen viser hva punkt 33.6.2 sier | Ikke et felt. Det leses av kravene i saken (D-7). Er kravet trukket, er dagene ikke krevd (K-4) |
 | Totalentreprenøren sier om brevet svarer på en forespørsel, også fra en annen sak | `svarer_paa` på kravet, eller på `kan_ikke_beregne_dagene` (N49, N53) |
 | Sier de det ikke, viser løsningen kravet, og ikke at svaret mangler | Ikke et felt. Det er det første kravet etter forespørselen, i saken (D-8, N64), eller i en annen sak der byggherren har vist til den. I den andre saken vises det med en gang (N74) |
-| Mener byggherren at svaret mangler eller kom for sent, skriver de dagene | Innsigelsen etter 33.6.2, med `foresporsler` og dagene for hver frist. Forespørslene kan stå i en annen sak (D-9) |
+| Mener byggherren at svaret mangler eller kom for sent, skriver de dagene | Innsigelsen etter 33.6.2, med `foresporsler` og dagene for hver frist. Forespørslene kan stå i en annen sak (D-9) eller i et dokument (I-8) |
 | Løsningen viser når forespørselen ble sendt og levert, og når den ble besvart | Sendt står på brevet. Levert leses av kvitteringen ([under](#når-forespørselen-ble-levert)). Besvart er det første brevet eller dokumentet som sier at det svarer |
 
 *Eksempel (N63):* 11 dager er krevd. Byggherren spurte om dagene for steinen, og svaret kom for sent. De skriver 5 dager hvis innsigelsen fører fram, og ellers 11. Begrunnelsen sier at 6 av dagene gjelder steinen.
