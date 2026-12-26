@@ -152,6 +152,7 @@
 'HeleBrev.gjelder_ikke_33_6_2' depends on axioms: [propext, Quot.sound]
 'HeleBrev.beloepet_kan_alltid_besvares' depends on axioms: [propext, Quot.sound]
 'HeleBrev.fast_sum_kan_besvares_med_en_form' depends on axioms: [propext, Quot.sound]
+'HeleBrev.ikke_beloep_med_en_form' depends on axioms: [propext, Quot.sound]
 'HeleBrev.avslaget_staar' depends on axioms: [propext, Quot.sound]
 'HeleBrev.utgiftene_er_med' depends on axioms: [propext, Quot.sound]
 'HeleBrev.tilbud_uten_godtakelse' depends on axioms: [propext, Quot.sound]

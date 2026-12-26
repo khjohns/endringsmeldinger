@@ -183,13 +183,13 @@ theorem utfallet_avhenger_ikke_av_varslene (ar' : Arv) (h h' : List Hendelse) (s
 theorem foerst_hvisJa {α : Type} (b : Bool) (i : Innsigelse) (a : α) (t : Tilfeller α) : (hvisJa b i a t).foerst = if b then a else t.foerst := by
   cases b <;> rfl
 
-/-- **Det første tallet er det BH skrev for det tilfellet at varselet etter 33.4 eller 34.1.2 mangler eller kom for sent, og 0 når de ikke skrev noe** (c, e, 76 D punkt 3, 77 D og 78 C). Har kravposten ikke
-et beløp, er den tapt. Det BH beskriver med ord, står igjen av det neste leddet. Sier de at innsigelsen ikke gjelder, er det første tallet det samme som uten den. -/
+/-- **Det første tallet er det BH skrev for det tilfellet at varselet etter 33.4 eller 34.1.2 mangler eller kom for sent, og 0 når de ikke skrev noe** (c, e, 76 D punkt 3, 77 D og 78 C). Godkjenner de en
+oppgjørsform uten beløp, er kravposten tapt. Det BH beskriver med ord, står igjen av det neste leddet. Sier de at innsigelsen ikke gjelder, er det første tallet det samme som uten den. -/
 theorem foerste_ledd (s : Slag) (krevd : Oppgjoer) (u : Utfylling) (x : Utfylt) (hu : u.forSent = true) :
     (x.ledd fasit s krevd u).foerst =
       let uten := (x.ledd fasit s krevd { u with forSent := false }).foerst
       match x.forSent with
-      | .ingenting => if krevd.erSum then .sum 0 else .tapt
+      | .ingenting => if uten.erSum then .sum 0 else .tapt
       | .gjelderIkke => uten
       | .godkjenner n => .sum n
       | .medOrd ord => .staarIgjen ord uten := by
@@ -197,9 +197,9 @@ theorem foerste_ledd (s : Slag) (krevd : Oppgjoer) (u : Utfylling) (x : Utfylt) 
   cases x.forSent <;> simp [Sagt.foran, fasit, Tilfeller.foerst]
 
 /-- Er innsigelsen etter 33.6.2 den første, er tallet 0 når BH ikke skrev noe for den (76 D punkt 5). -/
-theorem foerste_ledd_33_6_2 (s : Slag) (n : Nat) (u : Utfylling) (x : Utfylt) (hu : u.forSent = false) (hs : u.svaretForSent ≠ []) (hx : x.svaretForSent = .ingenting) :
-    (x.ledd fasit s (.sum n) u).foerst = .sum 0 := by
-  simp [Utfylt.ledd, hu, hs, hx, Sagt.foran, fasit, Tilfeller.foerst, Oppgjoer.erSum]
+theorem foerste_ledd_33_6_2 (s : Slag) (krevd : Oppgjoer) (u : Utfylling) (x : Utfylt) (b : Option Nat) (e : Nat) (hr : x.resten = .dager b e) (hu : u.forSent = false) (hs : u.svaretForSent ≠ []) (hx : x.svaretForSent = .ingenting) :
+    (x.ledd fasit s krevd u).foerst = .sum 0 := by
+  cases b <;> cases hh : u.ikkeHindret <;> simp [Utfylt.ledd, hvisJa, Rest.tilfeller, hr, hh, hu, hs, hx, Sagt.foran, fasit, Tilfeller.foerst, Oppgjoer.erSum]
 
 /-- **Godtar TE svaret, gjelder leddet der alle innsigelsene fører fram, og aldri mer enn kravet** (c). `e` er det det er sammenfall om. -/
 theorem godtakelsen_gir_det_foerste (h : List Hendelse) (s : Slag) (nr : Nat) (d : Dato) (k : Krav) (sv : Svar)
@@ -449,7 +449,7 @@ theorem beloepet_kan_alltid_besvares (p : Kravpost) (n a b c : Nat) (hp : p.oppg
   have h5 := Nat.le_trans h2 h3
   have h6 := Nat.le_trans h1 h5
   have hR : fasit.ikkeMerEnnKravet = true ∧ fasit.talleneFaller = true := ⟨rfl, rfl⟩
-  simp [Utfylt.kanSendes, Rest.stemmer, hp, hu, hs, hh, hm, hv, hsp, hR, Sagt.stemmer, Utfylt.ledd, hvisJa, Rest.tilfeller, Sagt.foran, Tilfeller.hver, Tilfeller.alle, ikkeMer, Oppgjoer.erSum, Oppgjoer.tall, h1, h2, h3, h4, h5, h6]
+  simp [Utfylt.kanSendes, Rest.stemmer, hp, hu, hs, hh, hm, hv, hsp, hR, Sagt.stemmer, Utfylt.ledd, hvisJa, Rest.tilfeller, Sagt.foran, Tilfeller.foerst, Tilfeller.hver, Tilfeller.alle, ikkeMer, Oppgjoer.erSum, Oppgjoer.tall, h1, h2, h3, h4, h5, h6]
 
 /-- **BH kan svare med en oppgjørsform på en fast sum, og beskrive med ord det som står igjen** når varselet etter 34.1.2 kom for sent (arbeidsvalg 2, 77 D og OV-U115 punkt 24). -/
 theorem fast_sum_kan_besvares_med_en_form (p : Kravpost) (n ord : Nat) (f : Form) (hp : p.oppgjoer = .sum n) (u : Utfylling) (hu : u.forSent = true) (hs : u.svaretForSent = []) (hh : u.ikkeHindret = false) :
@@ -458,6 +458,22 @@ theorem fast_sum_kan_besvares_med_en_form (p : Kravpost) (n ord : Nat) (f : Form
   have e : formene false (.sum n) [] [] (some f) none = .alltid (.form f) := by simp [formene, hvisJa, formen]
   simp [Utfylt.kanSendes, Rest.stemmer, hp, hu, hs, hh, Sagt.stemmer, Utfylt.ledd, hvisJa, Rest.tilfeller, e, Sagt.foran, Tilfeller.hver, Tilfeller.alle, Tilfeller.foerst, ikkeMer, Oppgjoer.erSum, Oppgjoer.erForm,
     Kravpost.har, ulike, fasit, Slag.hovedvarselet]
+
+/-- Godkjenner BH en oppgjørsform uten beløp, kan de ikke skrive et beløp for innsigelsen etter 34.1.2 (OV-U115 punkt 24). -/
+theorem ikke_beloep_med_en_form (s : Slag) (u : Utfylling) (p : Kravpost) (x : Utfylt) (m m' : List Varsel) (g h : Option Form) (hr : x.resten = .form m m' g h) (hk : x.kanSendes fasit s u p = true) (n : Nat) :
+    x.forSent ≠ .godkjenner n := by
+  intro e
+  have key : ∀ t, (formene t p.oppgjoer m m' g h).foerst.erSum = false := by
+    have hf : ∀ (o : Option Form) (a b : Bool), ((formen o).begrens a b).erSum = false := by
+      intro o a b; rcases o with _ | f
+      · rfl
+      · cases a <;> cases b <;> cases f <;> rfl
+    have hg : ∀ o : Option Form, (formen o).erSum = false := fun o => by cases o <;> rfl
+    intro t; unfold formene; simp only
+    have h2 : ∀ (i : Innsigelse) (a : Oppgjoer) (t : Tilfeller Oppgjoer), (Tilfeller.hvis i a t).foerst = a := fun _ _ _ => rfl
+    have h3 : ∀ a : Oppgjoer, (Tilfeller.alltid a).foerst = a := fun _ => rfl
+    split <;> simp only [foerst_hvisJa, h2, h3] <;> repeat' first | exact hf .. | exact hg .. | split
+  simp [Utfylt.kanSendes, e, hr, Sagt.stemmer, Rest.tilfeller, key] at hk
 
 /-! ## V30, V31, V33 og V38: oppgjørsformen -/
 
@@ -479,7 +495,10 @@ theorem avslaget_staar (s : Slag) (u : Utfylling) (x : Utfylt) (m m' : List Vars
   · cases x.forSent with
     | medOrd n => exact key.2 n
     | gjelderIkke => simpa [Sagt.foran, fasit] using key.1
-    | _ => simp [Sagt.foran, fasit, Tilfeller.foerst, Oppgjoer.erSum, Oppgjoer.formI]
+    | godkjenner n => simp [Sagt.foran, Tilfeller.foerst, Oppgjoer.formI]
+    | ingenting =>
+      have e : ∀ i t, (Sagt.foran fasit i t .ingenting).foerst = if t.foerst.erSum then .sum 0 else .tapt := fun _ _ => rfl
+      rw [e]; split <;> simp [Oppgjoer.formI]
   · exact key.1
 
 /-- **Kom varselet etter 34.1.3 for sent, gjelder den oppgjørsformen TE godtar, aldri utgiftene som alt er påløpt** (V33 og V38), enten BH avslår justeringen, mener at en annen form gjelder, eller begge deler. -/

@@ -157,7 +157,9 @@ def samlet : List H := [te 1 1 paab none none [.p34_1_2], te 2 5 none (krev [(1,
 
 /-- BH mener at kravposten på 100 000 kr er regningsarbeid, og at det ble varslet for sent etter 34.1.2. -/
 def fastSum (a : Sagt) : List H := [te 1 1 paab (krev [(1, 100000)]), bh 2 7 godkj (some { forSent := true, poster := [{ forSent := a, resten := .form [] [] (some .regning) none }] }), te 3 9 none godta]
-#guard (ved (fastSum (.medOrd 1))).avklart = some [(1, .staarIgjen 1 (.form .regning))] && (ved (fastSum .ingenting)).avklart = navngitt [(1, 0)] && (ved (fastSum (.godkjenner 30000))).avklart = navngitt [(1, 30000)]
+#guard (ved (fastSum (.medOrd 1))).avklart = some [(1, .staarIgjen 1 (.form .regning))] && (ved (fastSum .ingenting)).avklart = some [(1, .tapt)]
+-- De kan ikke skrive et beløp på en kravpost de mener er regningsarbeid. Vil de godkjenne et lavere fast beløp, svarer de med fast sum.
+#guard avvist (fastSum (.godkjenner 30000)) = [1, 2] && sm (e38 ++ [bh 3 5 none (forSentEller 400 (some 300)), te 4 7 none godta]) = 300
 -- Avvises: Svaret sier ikke hvilken form som gjelder, eller sier noe om hva som gjelder hvis TE får rett om den faste summen.
 #guard avvist [te 1 1 paab (krev [(1, 100000)]), bh 2 7 godkj (formsvar none), bh 3 7 godkj (formsvar (some .regning) (some .enhetspriser))] = [1, 2]
 

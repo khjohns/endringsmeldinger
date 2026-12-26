@@ -158,6 +158,7 @@ open HeleBrev
 #print axioms gjelder_ikke_33_6_2
 #print axioms beloepet_kan_alltid_besvares
 #print axioms fast_sum_kan_besvares_med_en_form
+#print axioms ikke_beloep_med_en_form
 #print axioms avslaget_staar
 #print axioms utgiftene_er_med
 #print axioms tilbud_uten_godtakelse

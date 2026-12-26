@@ -279,12 +279,12 @@ def Slag.hovedvarselet : Slag → Punkt
 
 /-- Det BH sier om én kravpost eller frist når de har innsigelsen etter 33.4, 33.6.2 eller 34.1.2 (78 C). -/
 inductive Sagt
-  /-- ingenting. Da er tallet 0, og en kravpost uten beløp er tapt -/
+  /-- ingenting. Da er tallet 0, og godkjenner BH en oppgjørsform uten beløp, er kravposten tapt -/
   | ingenting
   /-- innsigelsen gjelder ikke kravposten eller fristen -/
   | gjelderIkke
   | godkjenner (n : Nat)
-  /-- nummeret på teksten som beskriver det som står igjen, når BH ikke godkjenner et beløp (77 D og arbeidsvalg 2) -/
+  /-- nummeret på teksten som beskriver det som står igjen, når BH godkjenner en oppgjørsform uten beløp (77 D og OV-U115 punkt 24) -/
   | medOrd (nr : Nat)
 deriving DecidableEq, Repr
 
@@ -367,16 +367,16 @@ def Rest.tilfeller (tilbud : Bool) (krevd : Oppgjoer) : Rest → Tilfeller Oppgj
   | .form m m' g h => formene tilbud krevd m m' g h
 
 /-- Leddet for innsigelsen `i` etter 33.4, 33.6.2 eller 34.1.2 foran de neste leddene (78 C). -/
-def Sagt.foran (R : Regler) (krevd : Oppgjoer) (i : Innsigelse) (neste : Tilfeller Oppgjoer) : Sagt → Tilfeller Oppgjoer
+def Sagt.foran (R : Regler) (i : Innsigelse) (neste : Tilfeller Oppgjoer) : Sagt → Tilfeller Oppgjoer
   | .godkjenner n => .hvis i (.sum n) neste
   | .medOrd nr => .hvis i (.staarIgjen nr neste.foerst) neste
-  | x => if R.gjelderIkkeVirker && decide (x = .gjelderIkke) then neste else .hvis i (if !R.tomtTallErNull then neste.foerst else if krevd.erSum then .sum 0 else .tapt) neste
+  | x => if R.gjelderIkkeVirker && decide (x = .gjelderIkke) then neste else .hvis i (if !R.tomtTallErNull then neste.foerst else if neste.foerst.erSum then .sum 0 else .tapt) neste
 
 /-- Rekkefølgen er 34.1.2 og resten for vederlaget, og 33.4, 33.6.2, hindringen og 33.6.1 for fristen (P15, VS-U88 punkt 16). -/
 def Utfylt.ledd (R : Regler) (s : Slag) (krevd : Oppgjoer) (u : Utfylling) (x : Utfylt) : Tilfeller Oppgjoer :=
   let t := hvisJa u.ikkeHindret .ikkeHindret (.sum 0) (x.resten.tilfeller x.berOmTilbud krevd)
-  let t := if u.svaretForSent.isEmpty then t else x.svaretForSent.foran R krevd (.svaretForSent u.svaretForSent) t
-  if u.forSent then x.forSent.foran R krevd (.forSent s.hovedvarselet) t else t
+  let t := if u.svaretForSent.isEmpty then t else x.svaretForSent.foran R (.svaretForSent u.svaretForSent) t
+  if u.forSent then x.forSent.foran R (.forSent s.hovedvarselet) t else t
 
 /-- Leddene for hver kravpost, i rekkefølge. -/
 def leddene (R : Regler) (s : Slag) (u : Utfylling) (k : Krav) : Svar :=
@@ -794,11 +794,11 @@ def Rest.stemmer (R : Regler) (s : Slag) (p : Kravpost) : Rest → Bool
       (m'.isEmpty || decide (p.oppgjoer = .form .justerteEnhetspriser)) &&
       (h.isNone || (decide (p.oppgjoer = .form .justerteEnhetspriser ∧ g ≠ some .justerteEnhetspriser) && decide (h ≠ some .regning)))
 
-/-- BH sier bare noe om en innsigelse de har. De skriver et tall når TE har krevd et, og ord når de godkjenner en oppgjørsform. -/
-def Sagt.stemmer (har : Bool) (krevd godkjent : Oppgjoer) : Sagt → Bool
+/-- BH sier bare noe om en innsigelse de har. De skriver et tall når de godkjenner et, og ord når de godkjenner en oppgjørsform uten beløp (OV-U115 punkt 24). -/
+def Sagt.stemmer (har : Bool) (godkjent : Oppgjoer) : Sagt → Bool
   | .ingenting => true
   | .gjelderIkke => har
-  | .godkjenner _ => har && krevd.erSum
+  | .godkjenner _ => har && godkjent.erSum
   | .medOrd _ => har && !godkjent.erSum
 
 /-- BH godkjenner ikke oppgjørsformen TE krever, heller ikke for det tilfellet at den gjelder. -/
@@ -809,7 +809,7 @@ def Rest.avslaarFormen (p : Kravpost) : Rest → Bool
 /-- Det BH har fylt ut for kravposten, henger sammen. BH kan be om tilbud for en kravpost med en oppgjørsform de ikke godtar (OV-U115 punkt 5a, KA-U71). -/
 def Utfylt.kanSendes (R : Regler) (s : Slag) (u : Utfylling) (p : Kravpost) (x : Utfylt) : Bool :=
   let godkjent := (x.resten.tilfeller x.berOmTilbud p.oppgjoer).foerst
-  x.resten.stemmer R s p && x.forSent.stemmer u.forSent p.oppgjoer godkjent && x.svaretForSent.stemmer (!u.svaretForSent.isEmpty) p.oppgjoer godkjent &&
+  x.resten.stemmer R s p && x.forSent.stemmer u.forSent godkjent && x.svaretForSent.stemmer (!u.svaretForSent.isEmpty) godkjent &&
   (!R.talleneFaller || (x.ledd R s p.oppgjoer u).hver fun _ a nei => nei.alle (ikkeMer a)) &&
   (!R.ikkeMerEnnKravet || (x.ledd R s p.oppgjoer u).alle (ikkeMer · p.oppgjoer)) &&
   (!x.berOmTilbud || (p.oppgjoer.erForm && (!R.tilbudUtenGodtakelse || x.resten.avslaarFormen p))) &&

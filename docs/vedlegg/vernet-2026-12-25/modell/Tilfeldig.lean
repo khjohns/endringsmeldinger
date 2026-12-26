@@ -93,7 +93,7 @@ def utfylt (s : Slag) (u : Utfylling) (p : Kravpost) : T Utfylt := do
     match ← tall 10 with
     | 0 | 1 | 2 => return .ingenting
     | 3 | 4 | 5 => return .gjelderIkke
-    | _ => if erForm && (!p.oppgjoer.erSum || (← sjanse 70)) then return .medOrd (← tall 9) else return .godkjenner (← under tak)
+    | _ => if erForm && (← sjanse 97) then return .medOrd (← tall 9) else return .godkjenner (← under tak)
   let b ← sies (!u.svaretForSent.isEmpty) tak
   let tak := if u.svaretForSent.isEmpty then tak else match b with | .godkjenner n => n | .gjelderIkke => tak | _ => 0
   let a ← sies u.forSent tak

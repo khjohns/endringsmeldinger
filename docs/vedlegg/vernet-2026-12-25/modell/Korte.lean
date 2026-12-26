@@ -107,6 +107,8 @@ def trePoster : Sett where
     -- 78 C: Innsigelsen etter 34.1.2 gjelder ikke kravpost 1, eller bare kravpost 1. Kravpost 2 er regningsarbeid (arbeidsvalg 2).
     svar n t true (some ([drift 2], 120)) 200 .gjelderIkke (.godkjenner 40) (.medOrd 1), svar n t true none 200 (.godkjenner 10) .gjelderIkke .gjelderIkke,
     bh n t none (some { forSent := true, poster := [kr 300, { forSent := .medOrd 2, resten := .form [drift 1] [] (some .regning) none }, regningsarbeid .gjelderIkke] }),
+    -- Avvises: BH skriver et beløp for en kravpost de mener er regningsarbeid.
+    bh n t none (some { forSent := true, poster := [kr 300, { forSent := .godkjenner 40, resten := .form [] [] (some .regning) none }, regningsarbeid .ingenting] }),
     -- Avvises: Tallet er høyere enn det neste, innsigelsen gjelder ingen kravposter, det er skrevet ord om et beløp, og BH sier at en innsigelse de ikke har, ikke gjelder.
     svar n t false (some ([drift 2], 201)) 200, svar n t true none 200 .gjelderIkke .gjelderIkke .gjelderIkke, svar n t true none 200 (.medOrd 1), svar n t false none 200 .gjelderIkke,
     te n t none godta, te n t none (some (.krever [⟨1, .sum 300, [], false⟩, regningen] [2])), te n t none (some (.krever [⟨1, .sum 300, [], false⟩, regningen] [])), te n t none (some (.krever [⟨1, .sum 300, [], false⟩, regningen] [2, 9])),
@@ -259,11 +261,11 @@ def lesUtfylt (s : Slag) (u : Utfylling) (p : Kravpost) (x : Utfylt) (l : Ledd) 
   | .form m _ g h =>
     let avslaar := g ≠ some .justerteEnhetspriser && (h.isNone || h ≠ some .justerteEnhetspriser)
     let er (f : Form) : Oppgjoer → Bool | .form f' | .begrenset f' _ | .staarIgjen _ (.form f') | .staarIgjen _ (.begrenset f' _) => f = f' | _ => false
-    let utgiftene : Oppgjoer → Bool | .begrenset _ qs | .staarIgjen _ (.begrenset _ qs) => qs.contains .p34_1_3 | .tapt | .formenAvslaatt | .staarIgjen _ .formenAvslaatt | .sum _ => true | _ => false
+    let utgiftene : Oppgjoer → Bool | .begrenset _ qs | .staarIgjen _ (.begrenset _ qs) => qs.contains .p34_1_3 | .tapt | .formenAvslaatt | .staarIgjen _ .formenAvslaatt => true | _ => false
     let foerst := l.svar.foerst
     let harSagt := u.forSent && x.forSent ≠ .gjelderIkke
-    tall = foran ++ List.replicate (tall.length - foran.length) 0 && foerst ≠ .ikkeSagt && (!(harSagt && x.forSent = .ingenting) || foerst = if p.oppgjoer.erSum then .sum 0 else .tapt) &&
-    (harSagt || foerst.erSum == false) &&
+    tall = foran ++ List.replicate (tall.length - foran.length) 0 && foerst ≠ .ikkeSagt && (!(harSagt && x.forSent = .ingenting) || foerst = .tapt) &&
+    ledd.all (fun a => !a.2.erSum) &&
     (!(avslaar && p.oppgjoer = .form .justerteEnhetspriser) || !er .justerteEnhetspriser foerst) && (m.isEmpty || utgiftene foerst) &&
     (!x.berOmTilbud || ledd.all fun a => match p.oppgjoer with | .form f => !er f a.2 | _ => true)
 
@@ -297,8 +299,7 @@ def feil (f : Forloep) (R : Regler := fasit) : List String :=
       | some v, some k => (List.zip (List.zip k v.poster) (u.svar.getD [])).all (fun ((p, x), l) => lesUtfylt s v p x l) && decide (v.poster.length = k.length)
       | _, _ => true) ++
     sjekk "P15: et tall er bedre for TE enn det neste, eller enn kravet" ((List.zip (k.getD []) (u.svar.getD [])).all fun (p, l) =>
-      -- En oppgjørsform uten beløp kan ikke sammenlignes med et beløp.
-      let t := (lesLeddene l.svar).filterMap fun a => if a.2.erSum then some a.2.tall else none
+      let t := (lesLeddene l.svar).map fun a => a.2.tall
       !p.oppgjoer.erSum || (List.zip t (t.drop 1 ++ [p.oppgjoer.tall])).all fun (a, b) => decide (a ≤ b)) ++
     sjekk "H6: sammenfall uten svar, eller avklart uten sammenfall" ((u.sammenfall.isNone || sv.isSome) && (u.avklart.isNone || u.avklart == u.sammenfall)) ++
     sjekk "H8: sammenfall om mer enn kravet" ((u.sammenfall.getD []).all fun x => (poster.getD []).any fun y => decide (x.1 = y.1) && ikkeMer x.2 y.2) ++
