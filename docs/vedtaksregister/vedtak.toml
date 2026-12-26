@@ -21053,7 +21053,7 @@ forhold = [
     { art = "endrer", vedtak = "vs-u146" },
 ]
 folge = '''
-Teksten er orkestratorens ordlyd av de tre svarene, og oppdragsgiver har sett den ordrett ([8089945476](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089945476)). VS-U154 og VS-U157 er tilfeller av den for punkt 33.6.1 og 33.6.2. **Følger av teksten, og ikke oppdragsgivers ord:** VS-U157 gjelder en forespørsel i et brev. Etter VS-U167 kan byggherren gjøre innsigelsen også når forespørselen står i et dokument. De viser til den, og partene avgjør om den oppfyller kravet om brev (VS-U156). [Endringene](#endret-av-vs-u163-til-vs-u167) i VS-U146 og i vedtakene som blir stående, står i en egen tabell. **81 A** gjelder innsigelsen etter punkt 34.3.3 når byggherren krever et tilbud (OV-U115 punkt 5a, 23 og 25). [Tabellen](../vedtaksregister/varslene-2026-12-25/tabeller.md#regnetabellen) har eksempelet på 81 A i RS-60. Vedtaksteksten gjelder ved motstrid. Bygges i #3498.'''
+Teksten er orkestratorens ordlyd av de tre svarene, og oppdragsgiver har sett den ordrett ([8089945476](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089945476)). VS-U154 og VS-U157 er tilfeller av den for punkt 33.6.1 og 33.6.2. [Endringene](#endret-av-vs-u163-til-vs-u167) i VS-U146 og i vedtakene som blir stående, står i en egen tabell. **81 A** gjelder innsigelsen etter punkt 34.3.3 når byggherren krever et tilbud (OV-U115 punkt 5a, 23 og 25). [Tabellen](../vedtaksregister/varslene-2026-12-25/tabeller.md#regnetabellen) har eksempelet på 81 A i RS-60. Vedtaksteksten gjelder ved motstrid. Bygges i #3498.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "81 A, 82 B og 83 A"
