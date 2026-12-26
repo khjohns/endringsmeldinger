@@ -6,8 +6,6 @@ import { describe, expect, it } from 'vitest';
 import { KJERNE } from '#kjerne/versjon.ts';
 import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
 import { PAABEROPELSE, sak, svar } from '#kjerne/tester/brevsak.ts';
-import { dagenTil } from '#kjerne/tester/innsigelsesforloep.ts';
-import { lagtTil } from '#kjerne/tester/innsigelsessak.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import {
   innsigelserUtenKravpost,
@@ -41,8 +39,8 @@ const TREKKET = { type: 'trekk', spor: 'vederlag' };
 const varslene = (s: Sak, v: Kravvalg) => {
   const u = s.u();
   const poster = vederlagskravet(v, []).innhold.kravposter as unknown;
-  type Poster = Parameters<typeof varslenePerKravpost>[2];
-  return varslenePerKravpost(u, u.spor.vederlag.krav, poster as Poster, null, '2026-10-30');
+  type Poster = Parameters<typeof varslenePerKravpost>[1];
+  return varslenePerKravpost(u, poster as Poster);
 };
 
 /** Skjemaet fylt ut med én post, der varselet er valgt når skjemaet spør om det. */
@@ -52,7 +50,7 @@ function sendFraSkjemaet(s: Sak, art: Postart, varsel: 'gitt' | 'ingen' = 'gitt'
   const [vs] = varslene(s, v);
   const spurt = vs?.art === 'kravet' && vs.velges !== undefined;
   if (spurt && varsel === 'ingen') postene(v)[0].varsel = { ...postene(v)[0].varsel, art: 'ingen' };
-  const valgt = gjeldendeVarselvalg(v, postene(v)[0], vs);
+  const valgt = gjeldendeVarselvalg(postene(v)[0], vs);
   s.send('TE', vederlagskravet(v, varslene(s, v)) as Parameters<Sak['send']>[1]);
   return { spurt, valgt: valgt.art };
 }
@@ -109,30 +107,6 @@ describe('vederlagskravet sendes på nytt fra skjemaet etter et trekk', () => {
     ]);
     expect(trukneKravposter(s.u())).toEqual([]);
   });
-
-  it.each(['34.3.3', '34.4'] as const)(
-    '§ %s: varselet som falt bort med aksepten av avslaget, tilbys ikke i kravet (OV-U148)',
-    (art) => {
-      const s = medPaaberopelsen(art);
-      expect(varslerUtenKravpost(s.u()), 'forutsetning').toHaveLength(1);
-      const krav = s.u().spor.forhold.gjeldendeKrav!;
-      const v = { resultat: 'avslaatt', grunnlag_varslet_i_tide: true };
-      const resultat = regnUtSvar('forhold', v, { krav, paaberopelse: krav }, KJERNE.regler);
-      s.send('BH', { type: 'brev', svar: [svar('forhold', krav.id, v, resultat)] });
-      const dagen = dagenTil(s);
-      sendFraSkjemaet(s, 'tilbud');
-      // Kravet er sendt etter aksepten, så saken er åpen for kravet (VS-U146 punkt 20).
-      const aksepten = {
-        type: 'aksept',
-        spor: 'forhold',
-        svar: s.u().spor.forhold.sisteSvar!.id,
-        regelversjon: KJERNE.regler.versjon,
-      };
-      s.send('TE', lagtTil(aksepten, dagen));
-      expect(s.u().spor.vederlag.gjeldendeKrav, 'kravet står').not.toBeNull();
-      expect(varslerUtenKravpost(s.u())).toEqual([]);
-    }
-  );
 
   describe('innsigelsen som ikke gjelder noen kravpost', () => {
     type Post = { id?: string; navn: string; varsel?: string | 'kravet' };

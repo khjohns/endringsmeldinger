@@ -4,7 +4,6 @@
  * punkt 31–34.
  */
 
-import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { elementenesSpor, handlinger } from '../kommandoer/handlinger.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
@@ -13,17 +12,7 @@ import { lagForUtkastet, lagForVarselsvaret } from '../kommandoer/lag.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { standpunkterISvaret } from '../format/leser.ts';
 import { Uforstaatt } from '../format/skjema.ts';
-import {
-  FRISTKRAV,
-  laast,
-  medFristen,
-  PAABEROPELSE,
-  sak,
-  svar,
-  VARSELBREVET,
-  type Data,
-} from './brevsak.ts';
-import { SOM_BREV } from './brevet.ts';
+import { FRISTKRAV, laast, medFristen, PAABEROPELSE, sak, svar, type Data } from './brevsak.ts';
 import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 import { innsigelsenMotFristvarselet } from './innsigelsestilfeller.ts';
 
@@ -110,32 +99,6 @@ describe('svaret på varselet etter punkt 33.4 som står alene (VS-U96 punkt 32 
     const { s, varsel } = medVarselet();
     expect(s.avvist('BH', paaVarselet(varsel, { varslet_i_tide: true }))).toBe('INGEN_INNSIGELSE');
     expect(s.u().spor.frist.svarPaaVarsler).toEqual([]);
-  });
-
-  it('VS-U110: et nytt svar kan gi opp innsigelsen mot varselet det gjelder, også når et krav lagt til er sendt før varselet (Codex-reviewet)', () => {
-    const { s, varsel } = medVarselet();
-    s.send('BH', paaVarselet(varsel, { varslet_i_tide: false }));
-    s.send('TE', {
-      type: 'krav',
-      spor: 'frist',
-      innhold: FRISTKRAV.innhold,
-      sendt: '2026-09-26',
-      ...SOM_BREV,
-      dokumentasjon: [VARSELBREVET],
-    });
-    expect(
-      innsigelsenMotFristvarselet(s.u()),
-      'forutsetning: kravet er det første varselet'
-    ).toBeNull();
-    expect(s.u().spor.frist.svarPaaVarsler).toHaveLength(1);
-    const [forrige] = s.u().spor.frist.svarPaaVarsler;
-    expect(
-      s.avvist('BH', {
-        type: 'revisjon',
-        erstatter: forrige!.id,
-        svar: svar('frist', varsel, { varslet_i_tide: true }, {}, null),
-      })
-    ).toBeNull();
   });
 
   it('et nytt svar på varselet erstatter det forrige og gir opp innsigelsen uttrykkelig (punkt 32 og 33)', () => {
@@ -394,52 +357,6 @@ describe('forespørselen etter punkt 33.6.2 fastholder innsigelsen i svaret på 
 describe('byggherrens standpunkt til varselet etter punkt 33.4 før et nytt svar på det (VS-U96 punkt 33 og 34, OV-U123)', () => {
   const standpunktet = (s: ReturnType<typeof sak>) =>
     standpunkteneTilVarslene(s.u(), 'frist').find((x) => x.hjemmel === '33.4');
-
-  /** Et svar på varselet, lagt til og oppgitt sendt `sendt`, som revisjon av det siste svaret når det finnes. */
-  function lagtTil(s: ReturnType<typeof sak>, varsel: string, iTide: boolean, sendt: string) {
-    const forrige = s.u().spor.frist.svarPaaVarsler.at(-1);
-    const paa = svar('frist', varsel, { varslet_i_tide: iTide }, {}, null);
-    return s.send('BH', {
-      ...(forrige
-        ? { type: 'revisjon', erstatter: forrige.id, svar: paa }
-        : { type: 'brev', svar: [paa] }),
-      ...SOM_BREV,
-      sendt,
-      dokumentasjon: [randomUUID()],
-    }).event_id;
-  }
-
-  it('#2763 1: innsigelsen gjentatt i en revisjon oppgitt sendt før svaret den erstatter, står med revisjonen, som ble sendt først', () => {
-    const { s, varsel } = medVarselet();
-    lagtTil(s, varsel, false, '2026-10-04');
-    const s2 = lagtTil(s, varsel, false, '2026-10-03');
-    expect(standpunktet(s)).toMatchObject({
-      iTide: false,
-      dokument: s2,
-    });
-  });
-
-  it('#2763 1: innsigelsen gitt opp i S2 og gjentatt i en revisjon oppgitt sendt før S2, er gitt opp, og «i tide» står med S2', () => {
-    const { s, varsel } = medVarselet();
-    lagtTil(s, varsel, false, '2026-10-03');
-    const s2 = lagtTil(s, varsel, true, '2026-10-05');
-    lagtTil(s, varsel, false, '2026-10-04');
-    expect(standpunktet(s)).toMatchObject({
-      iTide: true,
-      dokument: s2,
-    });
-  });
-
-  it('kontrollsak: med revisjonen oppgitt sendt etter S2 står innsigelsen igjen, med revisjonen', () => {
-    const { s, varsel } = medVarselet();
-    lagtTil(s, varsel, false, '2026-10-03');
-    lagtTil(s, varsel, true, '2026-10-05');
-    const s3 = lagtTil(s, varsel, false, '2026-10-06');
-    expect(standpunktet(s)).toMatchObject({
-      iTide: false,
-      dokument: s3,
-    });
-  });
 
   it('uten svar på varselet er det ikke noe standpunkt', () => {
     const { s } = medVarselet();

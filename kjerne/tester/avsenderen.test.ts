@@ -103,100 +103,6 @@ describe('avsenderen av korrespondanse motparten har sendt (OV-U79, OV-U80, #206
     expect(utfallet([...journal, rad], retting, 'BH')).toEqual({ regel: 'FEIL_PART' });
     expect(utfallet([...journal, rad], retting, 'TE')).toHaveProperty('rad');
   });
-
-  it('en avsender lik egen side skrives ikke, så hver avsender har én form (AK 4)', async () => {
-    const journal = await journalen();
-    const u = utfallet(journal, registrering({ avsender: 'TE' }), 'TE');
-    expect(u).toHaveProperty('rad');
-    const rad = (u as { rad: Journalrad }).rad;
-    expect('avsender' in rad.data).toBe(false);
-    expect(dokumentet(rad).avsender).toBe('TE');
-  });
-
-  it.each<[string, (data: Data) => Data, string]>([
-    [
-      'avsenderen er parten som la til brevet',
-      (data) => ({ ...data, avsender: 'TE' }),
-      'den oppgitte avsenderen er parten som la til brevet',
-    ],
-    [
-      'avsenderen står i et dokument med et varsel',
-      (data) => ({
-        ...Object.fromEntries(
-          Object.entries(data).filter(([k]) => k !== 'spor' && k !== 'beskrivelse')
-        ),
-        avsender: 'BH',
-        utsagn: [{ id: randomUUID(), art: 'varsel', hjemmel: '33.4' }],
-      }),
-      'bare et brev registrert som dokumentasjon har en oppgitt avsender (OV-U80)',
-    ],
-  ])('en rad der %s, gjør saken ikke forstått (AK 4, MM-U2)', async (_n, endre, grunn) => {
-    const journal = await journalen();
-    const rad = godtatt(journal, registrering({ avsender: 'BH' }), 'TE');
-    expect(grunner([...journal, rad]), 'kontrollsak').toEqual([]);
-    const endret = { ...rad, data: endre(rad.data as Data) };
-    expect(grunner([...journal, endret])).toContainEqual(expect.stringContaining(grunn));
-  });
-});
-
-describe('skjemaet parten avbrøt før brevet ble lagt til som dokumentasjon (D-12 i BF-49, svaret 27.11 i #807)', () => {
-  it.each(['krav', 'svar'])(
-    'brevet med «ikke_fylt_ut: %s» står som dokumentasjon med skjemaet, og ingen regel leser det',
-    async (skjema) => {
-      const journal = await journalen();
-      const rad = godtatt(journal, registrering({ ikke_fylt_ut: skjema }), 'TE');
-      expect(rad.data.ikke_fylt_ut).toBe(skjema);
-      expect(dokumentet(rad).ikkeFyltUt).toBe(skjema);
-      const u = utled(lesJournal([...journal, rad], KJERNE.leserformat), GJELDENDE_REGLER);
-      expect(u.begrensninger).toEqual([]);
-      expect(u.registrerteBrev.at(-1)).toMatchObject({
-        dokument: rad.event_id,
-        ikkeFyltUt: skjema,
-      });
-    }
-  );
-
-  it('svaret 27.11: «ikke_fylt_ut» avvises i brevet motparten sendte, og kontrollsaken fra avsenderen godtas', async () => {
-    const journal = await journalen();
-    expect(utfallet(journal, registrering({ avsender: 'BH', ikke_fylt_ut: 'svar' }), 'TE')).toEqual(
-      { regel: 'FEIL_PART' }
-    );
-    expect(
-      utfallet(journal, registrering({ avsender: 'TE', ikke_fylt_ut: 'svar' }), 'TE')
-    ).toHaveProperty('rad');
-  });
-
-  it('svaret 27.11: verdien prøves bare mot krav og svar, ikke mot siden', async () => {
-    const journal = await journalen();
-    expect(utfallet(journal, registrering({ ikke_fylt_ut: 'svar' }), 'TE')).toHaveProperty('rad');
-    expect(utfallet(journal, registrering({ ikke_fylt_ut: 'aksept' }), 'TE')).toEqual({
-      regel: 'UGYLDIG_FORM',
-    });
-  });
-
-  it.each<[string, (data: Data) => Data, string]>([
-    [
-      'skjemaet står i et brev motparten sendte',
-      (data) => ({ ...data, avsender: 'BH' }),
-      'skjemaet som ikke er fylt ut, står i et brev motparten sendte',
-    ],
-    [
-      'skjemaet står i et dokument med et varsel',
-      (data) => ({
-        ...Object.fromEntries(
-          Object.entries(data).filter(([k]) => k !== 'spor' && k !== 'beskrivelse')
-        ),
-        utsagn: [{ id: randomUUID(), art: 'varsel', hjemmel: '33.4' }],
-      }),
-      'bare et brev registrert som dokumentasjon har et skjema som ikke er fylt ut',
-    ],
-  ])('en rad der %s, gjør saken ikke forstått (MM-U2)', async (_n, endre, grunn) => {
-    const journal = await journalen();
-    const rad = godtatt(journal, registrering({ ikke_fylt_ut: 'krav' }), 'TE');
-    expect(grunner([...journal, rad]), 'kontrollsak').toEqual([]);
-    const endret = { ...rad, data: endre(rad.data as Data) };
-    expect(grunner([...journal, endret])).toContainEqual(expect.stringContaining(grunn));
-  });
 });
 
 /** Meldingen i avvisningen fra totalentreprenøren, eller feilen som tekst. */
@@ -227,7 +133,7 @@ describe('dokumentasjonen lagt til på nytt med valget (D-13 i BF-49, OV-U123 pu
     const u = utled(lesJournal([...journal, rad, varsel], KJERNE.leserformat), GJELDENDE_REGLER);
     expect(u.begrensninger).toEqual([]);
     expect(u.dokumentene.find((b) => b.id === rad.event_id)?.rettetAv).toBe(varsel.event_id);
-    expect(u.spor.vederlag.kravpostvarsler.map((v) => v.dokument)).toEqual([varsel.event_id]);
+    expect(u.spor.vederlag.kravpostvarsler, 'varselet i dokumentet endrer ikke sporet').toEqual([]);
   });
 
   it('bare samme side retter registreringen (OV-U17)', async () => {
@@ -252,7 +158,7 @@ describe('dokumentasjonen lagt til på nytt med valget (D-13 i BF-49, OV-U123 pu
     const rad = godtatt(journal, registrering(), 'TE');
     const varsel = godtatt([...journal, rad], varselet({ retter: rad.event_id }), 'TE');
     expect(meldingen([...journal, rad, varsel], varselet({ retter: rad.event_id }))).toBe(
-      'Registreringen er alt rettet. Rett den siste registreringen.'
+      'Dokumentet er alt rettet. Rett det siste.'
     );
     // Kontrollsak: rettet bort etter OV-U18.
     const bort = godtatt([...journal, rad], { type: 'ikke_i_saken', retter: rad.event_id }, 'TE');
@@ -278,7 +184,7 @@ describe('dokumentasjonen lagt til på nytt med valget (D-13 i BF-49, OV-U123 pu
     );
     expect(u.godtatt ? null : u.avvisning).toEqual({
       regel: 'UGYLDIG_FORM',
-      melding: expect.stringContaining('$.retter: bare et brev lagt til med datoen'),
+      melding: '$.retter: ukjent felt',
     });
   });
 
@@ -310,7 +216,7 @@ describe('dokumentasjonen lagt til på nytt med valget (D-13 i BF-49, OV-U123 pu
     );
     expect(grunner([...journal, rad, varsel]), 'kontrollsak').toEqual([]);
     expect(grunner([...journal, rad, { ...varsel, data: fraLoesningen }])).toContainEqual(
-      expect.stringContaining('en retting er ikke et brev registrert i saken (OV-U17)')
+      expect.stringContaining('$.beskrivelse: mangler')
     );
   });
 });

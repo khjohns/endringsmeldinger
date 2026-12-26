@@ -61,41 +61,22 @@ const BARE_I_MINNET = {
       'F-MM-E5',
       'F-MM-E6',
       'F-MM-E7',
-      'F-MM-G18',
-      'F-MM-G43',
-      'F-MM-G44',
-      'F-MM-G45',
-      'F-MM-G45-kontroll',
-      'F-MM-G45-regel',
-      'F-MM-G46',
-      'F-MM-U326n',
-      'F-MM-R1',
-      'F-MM-R1-kontroll',
-      'F-MM-G20',
       'F-MM-G21',
-      'F-MM-G22',
       'F-MM-E9',
       'F-MM-G19',
       'F-MM-E8',
-      'F-MM-S342',
       'F-MM-U326a',
       'F-MM-U326a-kontroll',
       'F-MM-U326b',
       'F-MM-U326c',
       'F-MM-U326d',
-      'F-MM-U326f',
       'F-MM-U326h',
       'F-MM-U326h-kontroll',
-      'F-MM-IK6',
       'F-MM-IK6b',
       'F-MM-IK6-kontroll',
       'F-MM-U326b-kontroll',
       'F-MM-U326c-kontroll',
       'F-MM-U326d-kontroll',
-      'F-MM-U326j',
-      'F-MM-U326k',
-      'F-MM-U326l',
-      'F-MM-U326m',
       'F-MM-U20a',
       'F-MM-U20a-kontroll',
       'F-MM-U20b',
@@ -104,22 +85,10 @@ const BARE_I_MINNET = {
       'F-MM-U20d',
       'F-MM-U20c-kontroll',
       'F-MM-U20d-kontroll',
-      'F-MM-U20e',
-      'F-MM-U20f',
-      'F-MM-U20g',
-      'F-MM-U20h',
-      'F-MM-U20i',
-      'F-MM-U20j',
-      'F-MM-U20k',
       'F-MM-G28',
       'F-MM-G34',
-      'F-MM-OV-U4-registrert-svar',
-      'F-MM-G37',
       'F-MM-G37x',
-      'F-MM-G38',
-      'F-MM-G41',
       'F-MM-G41x',
-      'F-MM-G42x',
       'F-MM-GR-U14-uten-beskrivelse',
       'F-VS-U89a',
       'F-1377d',
@@ -134,7 +103,7 @@ const BARE_I_MINNET = {
       'F-MM-C3e',
       'F-MM-C3d-kontroll',
       'F-MM-AC',
-      'F-MM-G15',
+      'F-MM-R1-kontroll',
       'F-MM-LV-U2-annen-tekst',
     ],
   },
@@ -146,15 +115,7 @@ const BARE_I_MINNET = {
   klokka: {
     grunn:
       'Forløpet regner med testklokka fra 20. september 2026 og faste datoer, og feiler også i minnet med klokka nå. Serveren stempler tidspunktet med klokka i basen. Testen under prøver begge deler.',
-    forloep: [
-      'F-MM-HF-U23-akseptfrist',
-      'F-MM-OV-U118',
-      'F-MM-OV-U118-frist',
-      'F-3222-1',
-      'F-3222-1-kontroll',
-      'F-3222-2',
-      'F-3222-3',
-    ],
+    forloep: ['F-MM-HF-U23-akseptfrist'],
   },
 } satisfies Record<string, { grunn: string; forloep: string[] }>;
 
@@ -205,6 +166,9 @@ it('gjentaket i minnet får de samme brevene når dagen skifter mellom stegene (
     rader.map(({ event_type, versjon, data }) => ({ event_type, versjon, data }));
   expect(normalisert(innholdet(await bane.journal()))).toEqual(normalisert(innholdet(journal)));
 });
+
+/** Et helt forløp går over HTTP, og hvert byggherresvar også gjennom godkjenningen (#3551). */
+const FORLOEPSGRENSE = { timeout: 60_000 };
 
 describe.skipIf(!SQLSERVER_TILKOBLING)('bevis-sakene i målmodellen over HTTP (#933)', () => {
   let o: Oppsett;
@@ -437,7 +401,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bevis-sakene i målmodellen over HTTP (#
     }
   );
 
-  it.each(forloepene.map((f) => [f.id, f] as const))('%s', async (_id, f) => {
+  it.each(forloepene.map((f) => [f.id, f] as const))('%s', FORLOEPSGRENSE, async (_id, f) => {
     const bane = await serverbane();
     await kjoer(f, bane, { valg: { klokke: veggklokke } });
 

@@ -26,7 +26,7 @@
   import type { Standpunkt } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import {
-    sakenPaaDagen,
+    svaretPaaForholdet,
     varseletFoerBrevet,
     type Kjernesakkontekst,
   } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -38,7 +38,7 @@
   import Endretkrav from './Endretkrav.svelte';
   import { endretSidenSvaret } from './oppdatertsvar';
   import Knapperad from './Knapperad.svelte';
-  import Kortsvar, { IKKE_OMTALT } from './Kortsvar.svelte';
+  import Kortsvar from './Kortsvar.svelte';
   import TidligereInnsigelse from './TidligereInnsigelse.svelte';
   import {
     gjentarInnsigelsen,
@@ -67,15 +67,8 @@
     type Fristsvarvalg,
     velgDagene,
   } from './fristsvar';
-  import {
-    brevet,
-    brevMedElement,
-    brevMedUtsagn,
-    nyttSvarIUtkastet,
-    standpunktene,
-  } from './lesing';
-  import { foelgVarselspoersmaalet, kravetSvaretGjelder, somNyttSvar } from './kommandoer';
-  import { forhaandsvistSvar, type Korrespondansevalg } from './korrespondansen';
+  import { brevet, brevMedUtsagn, nyttSvarIUtkastet, standpunktene } from './lesing';
+  import { foelgVarselspoersmaalet, somNyttSvar } from './kommandoer';
   import {
     begrunnelserForTemaene,
     medHenvisningen,
@@ -95,7 +88,6 @@
     BREVSTEG,
     FRISTEN,
     FRISTSVAR,
-    LEGG_TIL,
     SKJEMA,
     SVARSKJEMA,
     grunntekst,
@@ -110,10 +102,6 @@
     onbrevkontroll,
     onforkast,
     onforholdet,
-    lagtTil = null,
-    onavbrudd,
-    onendre,
-    onlagttil,
   }: {
     kjernesak: Kjernesakkontekst;
     u: Utledning;
@@ -124,20 +112,12 @@
     onforkast: () => void;
     /** Åpner siden for forholdet uten å forkaste svarutkastet. */
     onforholdet?: () => void;
-    /** Korrespondansen svaret legges til fra (OV-U80, OV-U98), eller `null`. */
-    lagtTil?: Korrespondansevalg | null;
-    /** U-9 i BF-49: korrespondansen lagt til som dokumentasjon uten skjemaet, og det som hindret. */
-    onavbrudd?: () => Promise<string | null>;
-    onendre?: () => void;
-    onlagttil?: () => void;
   } = $props();
   const uid = $props.id();
 
   type Fristpost = { id: string; navn: string; dager: number };
 
-  const sendt = $derived(lagtTil?.dato || null);
-  const paaDagen = $derived(kravetSvaretGjelder(u, 'frist', sendt));
-  const krav = $derived(paaDagen.krav ?? u.spor.frist.gjeldendeKrav!);
+  const krav = $derived(u.spor.frist.gjeldendeKrav!);
   const endret = $derived(endretSidenSvaret(u, 'frist', valg, krav));
   const frister = $derived(
     innholdIFristen(krav).frister.map(
@@ -157,14 +137,12 @@
     if (!ikkeSvarKanVelges) valg.begrunnelseIkkeSvar = false;
   });
   type Foresporselsvalg = boolean | 'ikke_svar';
-  const foresporselsvalget = (): Foresporselsvalg | 'taus' | null =>
-    valg.begrunnelseIkkeSvar ? 'ikke_svar' : medTaus(foresporselITide, valg.taus.foresporsel);
-  function velgForesporselen(v: Foresporselsvalg | 'taus' | null) {
+  const foresporselsvalget = (): Foresporselsvalg | null =>
+    valg.begrunnelseIkkeSvar ? 'ikke_svar' : foresporselITide;
+  function velgForesporselen(v: Foresporselsvalg | null) {
     valg.begrunnelseIkkeSvar = v === 'ikke_svar';
-    [valg.foresporselITide, valg.taus.foresporsel] = utenTaus(v === 'ikke_svar' ? null : v);
+    valg.foresporselITide = v === 'ikke_svar' ? null : v;
   }
-  // VS-U119: et svar lagt til kan la være å si noe om varselet, forespørselen og spesifiseringen.
-  const tausValget = $derived(lagtTil ? [IKKE_OMTALT] : []);
   const foresporselsvarene = [
     { verdi: true, tekst: FRISTSVAR.foresporselITide },
     { verdi: false, tekst: FRISTSVAR.foresporselForSent },
@@ -183,22 +161,12 @@
     { verdi: 'deler' as const, tekst: FRISTSVAR.noen },
     { verdi: 'avslaatt' as const, tekst: FRISTSVAR.ingen },
   ];
-  const medTaus = (iTide: boolean | null, taus: boolean): boolean | 'taus' | null =>
-    taus ? 'taus' : iTide;
-  const utenTaus = (x: boolean | 'taus' | null): [boolean | null, boolean] =>
-    x === 'taus' ? [null, true] : [x, false];
-  // Kjernen krever ikke standpunktet i et svar lagt til, men skjemaet krever et av de tre valgene.
-  const utenValg = (stilles: boolean, iTide: boolean | null, taus: boolean) =>
-    !!lagtTil && stilles && iTide === null && !taus;
-  const innsigelsene = $derived(innsigelseneISkjemaet(u, 'frist', sendt));
+  const innsigelsene = $derived(innsigelseneISkjemaet(u, 'frist'));
   $effect.pre(() => {
     foelgVarselspoersmaalet(
       valg,
-      innsigelsespoersmaalet(
-        varseletFoerBrevet(sakenPaaDagen(u, sendt), '33.4'),
-        innsigelseneVed(innsigelsene, '33.4')
-      ),
-      { varselITide: null, taus: { ...valg.taus, varsel: false } }
+      innsigelsespoersmaalet(varseletFoerBrevet(u, '33.4'), innsigelseneVed(innsigelsene, '33.4')),
+      { varselITide: null }
     );
     foelgVarselspoersmaalet(
       valg,
@@ -206,32 +174,32 @@
         foresporselenISvaret(u)?.gjelder ?? undefined,
         innsigelseneVed(innsigelsene, '33.6.2')
       ),
-      { foresporselITide: null, taus: { ...valg.taus, foresporsel: false } },
+      { foresporselITide: null },
       'foresporselspoersmaal'
     );
     foelgVarselspoersmaalet(
       valg,
       innsigelsespoersmaalet(krav.id, innsigelseneVed(innsigelsene, '33.6.1')),
-      { spesifisertITide: null, taus: { ...valg.taus, spesifisering: false } },
+      { spesifisertITide: null },
       'spesifiseringsspoersmaal'
     );
   });
   // VS-U96 punkt 34. Utgangspunktet står ikke i `valg`, så det faller bort med innsigelsen.
   const varslene = $derived({
-    '33.4': varselsvalget(innsigelsene, '33.4', valg.varselITide, !!lagtTil),
-    '33.6.2': varselsvalget(innsigelsene, '33.6.2', valg.foresporselITide, !!lagtTil),
-    '33.6.1': varselsvalget(innsigelsene, '33.6.1', valg.spesifisertITide, !!lagtTil),
+    '33.4': varselsvalget(innsigelsene, '33.4', valg.varselITide),
+    '33.6.2': varselsvalget(innsigelsene, '33.6.2', valg.foresporselITide),
+    '33.6.1': varselsvalget(innsigelsene, '33.6.1', valg.spesifisertITide),
   });
   const varselITide = $derived(varslene['33.4'].iTide);
   const foresporselITide = $derived(valg.begrunnelseIkkeSvar ? null : varslene['33.6.2'].iTide);
   const spesifisertITide = $derived(varslene['33.6.1'].iTide);
   /** Det svaret gjør med innsigelsen etter § 33.6.2 der spørsmålet også har svaret «Ikke et svar». */
   const svaretPaaInnsigelsen = $derived.by(() => {
-    if (!gjentarInnsigelsen(varslene['33.6.2'].innsigelsene, !!lagtTil)) return undefined;
+    if (!gjentarInnsigelsen(varslene['33.6.2'].innsigelsene)) return undefined;
     if (foresporselITide === null) return '';
     return foresporselITide ? SKJEMA.girOppInnsigelsen : SKJEMA.gjentarInnsigelsen;
   });
-  const hindringPunkt = $derived(hindringenEtter(paaDagen.paaberopelse));
+  const hindringPunkt = $derived(hindringenEtter(u.spor.forhold.gjeldendeKrav));
 
   let valgtFrist = $state<string | null>(null);
   let postliste = $state<Postliste<Fristpost> | null>(null);
@@ -258,23 +226,20 @@
         begrunnelseIkkeSvar: valg.begrunnelseIkkeSvar,
         hindret: valg.hindret,
         spesifisertITide,
-        taus: valg.taus,
         frister: valg.frister,
         begrunnelser: {},
         forbehold: '',
       },
       u,
       kjernesak.regler,
-      [],
-      sendt
+      []
     )!
   );
   // Revisjonen av det gjeldende svaret når skjemaet er et nytt svar (HF-U29, G-8 i BF-46).
   const utkast = $derived(somNyttSvar(brevutkast, valg.erstatter));
-  // Et svar lagt til forhåndsvises med datoen, så kjernen regner det mot saken slik den var da.
-  const etter = $derived(forhaandsvistSvar(kjernesak, utkast, lagtTil));
+  const etter = $derived(kjernesak.forhaandsvist(utkast));
   // OV-U33: lagene står også før spørsmålene er besvart (`lagIFristen`).
-  const lagene = $derived(kjernesak.lagForUtkastet(brevutkast.svar[0], 'frist', sendt));
+  const lagene = $derived(kjernesak.lagForUtkastet(brevutkast.svar[0], 'frist'));
   const foersteSporsmaal = $derived(lagene?.ubesvart[0]?.spoersmaal);
   const foerstePunkt = $derived(
     lagene?.ubesvart[0]?.gjelder ?? fristpunktForSpoersmaal(foersteSporsmaal)
@@ -351,7 +316,7 @@
     innsigelse: Exclude<Forutsetning, { grunn: unknown }>['innsigelse']
   ) => rammerSvarUnder(lagene, erInnsigelsen(innsigelse));
   const grunnlagsbrev = $derived.by(() => {
-    const g = paaDagen.forholdssvaret;
+    const g = svaretPaaForholdet(u);
     return g ? brevet(u, g.dokument) : null;
   });
   const nyttSvar = $derived(nyttSvarIUtkastet(u, etter, 'frist'));
@@ -433,11 +398,9 @@
     switch (punkt) {
       case '33.4':
         if (varslene['33.4'].oppgivelse) return [varslene['33.4'].oppgivelse];
-        if (valg.taus.varsel) return [LEGG_TIL.tausOmVarselet];
         return varselITide === null ? [] : [varselITide ? SKJEMA.komITide : SKJEMA.komForSent];
       case '33.6.2':
         if (varslene['33.6.2'].oppgivelse) return [varslene['33.6.2'].oppgivelse];
-        if (valg.taus.foresporsel) return [LEGG_TIL.tausOmForesporselen];
         return valg.begrunnelseIkkeSvar
           ? [FRISTSVAR.begrunnelseIkkeSvar]
           : foresporselITide === null
@@ -448,7 +411,6 @@
           ? []
           : [valg.hindret ? FRISTSVAR.hindret : FRISTSVAR.ikkeHindret];
       case 'spesifisering':
-        if (valg.taus.spesifisering) return [LEGG_TIL.tausOmSpesifiseringen];
         if (varslene['33.6.1'].oppgivelse) return [varslene['33.6.1'].oppgivelse];
         return spesifisertITide === null
           ? []
@@ -526,14 +488,11 @@
   // byggherren har oppgitt dagene, prøver kjernen ikke tallet, og kravet er grensen.
   const avvistMotKravet = (f: Fristpost) => {
     try {
-      kontrollerSpesifiseringen(
-        {
-          spesifisert_krav_ok: false,
-          dager_maatte_forstaa: dageneMaatteForstaa(fristvalget(valg, f.id), !!lagtTil),
-          dager: f.dager,
-        },
-        !!lagtTil
-      );
+      kontrollerSpesifiseringen({
+        spesifisert_krav_ok: false,
+        dager_maatte_forstaa: dageneMaatteForstaa(fristvalget(valg, f.id)),
+        dager: f.dager,
+      });
       return false;
     } catch (feil) {
       if (feil instanceof UgyldigVurdering && feil.feil.dager_maatte_forstaa) return true;
@@ -542,11 +501,7 @@
   };
   const maatteForstaaFeil = (f: Fristpost): string | null => {
     if (spesifisertITide !== false) return null;
-    if (
-      ubesvart(lagene, 'dager_maatte_forstaa', f.id) ||
-      Number.isNaN(dageneMaatteForstaa(fristvalget(valg, f.id), !!lagtTil))
-    )
-      return FRISTSVAR.manglerMaatteForstaa;
+    if (ubesvart(lagene, 'dager_maatte_forstaa', f.id)) return FRISTSVAR.manglerMaatteForstaa;
     const grense = grenseForMaatteForstaa(f);
     const avvist =
       grense === undefined ? avvistMotKravet(f) : ugyldig(lagene, 'dager_maatte_forstaa', f.id);
@@ -579,26 +534,12 @@
       {
         felt: 'varsel',
         post: null,
-        tekst:
-          ubesvart(lagene, 'frist_varsel_ok') ||
-          utenValg(stilt(lagene, 'frist_varsel_ok'), valg.varselITide, valg.taus.varsel)
-            ? lagtTil
-              ? LEGG_TIL.svaretOmVarseletMangler
-              : SKJEMA.manglerUtenOpphold
-            : null,
+        tekst: ubesvart(lagene, 'frist_varsel_ok') ? SKJEMA.manglerUtenOpphold : null,
       },
       {
         felt: 'foresporsel',
         post: null,
-        tekst:
-          ubesvart(lagene, 'foresporsel_svar_ok') ||
-          utenValg(
-            stilt(lagene, 'foresporsel_svar_ok') && !valg.begrunnelseIkkeSvar,
-            valg.foresporselITide,
-            valg.taus.foresporsel
-          )
-            ? FRISTSVAR.manglerForesporsel
-            : null,
+        tekst: ubesvart(lagene, 'foresporsel_svar_ok') ? FRISTSVAR.manglerForesporsel : null,
       },
       {
         felt: 'hindret',
@@ -608,11 +549,7 @@
       {
         felt: 'spesifisert',
         post: null,
-        tekst:
-          ubesvart(lagene, 'spesifisert_krav_ok') ||
-          utenValg(spesifiseringen, valg.spesifisertITide, valg.taus.spesifisering)
-            ? FRISTSVAR.manglerSpesifisering
-            : null,
+        tekst: ubesvart(lagene, 'spesifisert_krav_ok') ? FRISTSVAR.manglerSpesifisering : null,
       },
       ...frister.flatMap((f) => {
         const i = (tekst: string | null) =>
@@ -677,16 +614,10 @@
         { ...valg, varselITide, foresporselITide, spesifisertITide },
         u,
         kjernesak.regler,
-        punktene,
-        sendt
+        punktene
       )!,
       valg.erstatter
     )}
-  {lagtTil}
-  {onavbrudd}
-  svarerPaa={lagtTil ? brevMedElement(u, krav.id) : null}
-  {onendre}
-  {onlagttil}
   bind:tekster={valg}
   {virkninger}
   {mangler}
@@ -720,12 +651,11 @@
             <Linjefelt
               {id}
               etikett={FRISTSVAR.maatteForstaaEtikett}
-              hjelp={FRISTSVAR.maatteForstaaHjelp(grenseForMaatteForstaa(f), !!lagtTil)}
+              hjelp={FRISTSVAR.maatteForstaaHjelp(grenseForMaatteForstaa(f))}
               enhet="dager"
               bredde="tall"
               inputmode="numeric"
-              paakrevd={!lagtTil}
-              valgfri={!!lagtTil}
+              paakrevd
               bind:verdi={v.maatteForstaa}
               feil={mFeil}
               foran={spesifiseringslagene.length ? [`${id}-forutsetninger`] : []}
@@ -787,7 +717,7 @@
         tittel={h.tittel}
         hjemmel={h.hjemmel}
       >
-        <Varseldatoer {u} spor="frist" krav={krav.id} svaretSendt={sendt} />
+        <Varseldatoer {u} spor="frist" krav={krav.id} />
         <Gjelderhvis id={`${uid}-varsel-forutsetninger`} liste={grunnene} punkt={forutsetning} />
         <Kortsvar
           navn={`${uid}-varsel`}
@@ -795,15 +725,11 @@
           beskrevetAv={grunnene.length ? `${uid}-varsel-forutsetninger` : undefined}
           valg={SVAR_OM_VARSELET}
           bind:verdi={valg.varselITide}
-          bind:taus={valg.taus.varsel}
-          lagtTil={!!lagtTil}
           innsigelsene={varslene['33.4'].innsigelsene}
           overskrift={`${uid}-sp-varsel`}
           feil={feil(`${uid}-varsel`)}
         />
-        <Subsidiaersetning
-          vis={(varselITide === false || valg.taus.varsel) && svareneUnderErSubsidiaere('33.4')}
-        />
+        <Subsidiaersetning vis={varselITide === false && svareneUnderErSubsidiaere('33.4')} />
         {@render begrunnelse('33.4')}
       </Spoersmaal>
     {/snippet}
@@ -849,7 +775,6 @@
                   tekst: FRISTSVAR.begrunnelseIkkeSvar,
                   forklaring: FRISTSVAR.begrunnelseIkkeSvarForklaring(begrunnelsesbrevet),
                 },
-                ...tausValget,
               ]}
               bind:verdi={foresporselsvalget, velgForesporselen}
               feil={feil(`${uid}-foresporsel`)}
@@ -862,16 +787,13 @@
               beskrevetAv={foresporselBeskrevetAv}
               valg={foresporselsvarene}
               bind:verdi={valg.foresporselITide}
-              bind:taus={valg.taus.foresporsel}
-              lagtTil={!!lagtTil}
               innsigelsene={varslene['33.6.2'].innsigelsene}
               overskrift={`${uid}-sp-foresporsel`}
               feil={feil(`${uid}-foresporsel`)}
             />
           {/if}
           <Subsidiaersetning
-            vis={(foresporselITide === false || valg.taus.foresporsel) &&
-              svareneUnderErSubsidiaere('33.6.2')}
+            vis={foresporselITide === false && svareneUnderErSubsidiaere('33.6.2')}
           />
           {@render begrunnelse('33.6.2')}
         </Spoersmaal>
@@ -926,15 +848,12 @@
               : undefined}
             valg={svarOmSpesifiseringen}
             bind:verdi={valg.spesifisertITide}
-            bind:taus={valg.taus.spesifisering}
-            lagtTil={!!lagtTil}
             innsigelsene={varslene['33.6.1'].innsigelsene}
             overskrift={`${uid}-sp-spesifisering`}
             feil={feil(`${uid}-spesifisert`)}
           />
           <Subsidiaersetning
-            vis={(spesifisertITide === false || valg.taus.spesifisering) &&
-              svareneUnderErSubsidiaere('33.6.1')}
+            vis={spesifisertITide === false && svareneUnderErSubsidiaere('33.6.1')}
           />
           {@render begrunnelse('spesifisering')}
         </Spoersmaal>

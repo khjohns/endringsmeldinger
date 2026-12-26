@@ -34,8 +34,9 @@ import { SOM_BREV } from './brevet.ts';
 export type Handling = Record<string, unknown> & { handling: string };
 
 /**
- * § 32.2 gjelder ikke `samordning`. Står for innsnevringen #220 kan gi; omfanget avgjøres
- * ikke her. Frafallet endres for seg: det gjelder ikke `valg_av_loesning`, men fortsatt
+ * Varslingsplikten i § 34.1.2 gjelder ikke `svikt`, og den i § 32.2 ikke `samordning`. Den første
+ * endrer virkningen av et svar, den andre bare hva svaret må inneholde (VS-U167). Står for
+ * innsnevringen #220 kan gi; omfanget avgjøres ikke her. Frafallet endres for seg: det gjelder ikke `valg_av_loesning`, men fortsatt
  * `samordning`, fordi GR-U18 er en tolkning av § 32.3 c, ikke av § 32.2 (T4 i #770).
  */
 export const NESTE_REGLER: Regelsett = {
@@ -43,6 +44,8 @@ export const NESTE_REGLER: Regelsett = {
   versjon: GJELDENDE_REGLER.versjon + 1,
   gjelderVarslingsplikten: (h, u) =>
     GJELDENDE_REGLER.gjelderVarslingsplikten(h, u) && u !== 'samordning',
+  gjelderVarslingspliktenForVederlag: (h) =>
+    GJELDENDE_REGLER.gjelderVarslingspliktenForVederlag(h) && h !== 'svikt',
   gyldigeForholdsresultater: (h, u) =>
     GJELDENDE_REGLER.gyldigeForholdsresultater(h, u).filter(
       (r) => r !== 'paalegg_frafalt' || u !== 'valg_av_loesning'

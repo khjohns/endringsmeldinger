@@ -479,20 +479,11 @@ function loepenummerFor(rad: Journalrad, sakskode: Sakskode): number | null {
 /** Kjernens avvisning; ingenting skrives. */
 export type Avvist<A> = { skriv: false; avvisning: A };
 
-/**
- * Raden og oppdraget som skal lagres, eller en avvisning som avbryter uten å skrive. Har
- * handlingen en rad til, lager `neste` den med basens klokke for sin skriving og journalen
- * med raden før (VS-U53).
- */
+/** Raden og oppdraget som skal lagres, eller en avvisning som avbryter uten å skrive. */
 export type Skriveutfall<A> =
   | (Godtatt & {
-      /** Henvisningsradene etter den siste raden, én per berørt sak (#2998). */
+      /** Henvisningsradene etter raden, én per berørt sak (#2998). */
       henvisninger?: readonly Henvisningen[];
-      neste?: (grunnlag: {
-        tidspunkt: Date;
-        journal: Journalrad[];
-        sakskode: Sakskode;
-      }) => Skriveutfall<A>;
     })
   | Avvist<A>;
 
@@ -511,17 +502,14 @@ export type Gjentatt = { skriv: 'gjentatt'; rad: Kvittertrad };
  * tom; uten leses alle kommandoen kan binde. Brevet bindes til vedleggene bare når
  * det har `dokumentasjon` (#827 punkt 4).
  *
- * Har utfallet `neste`, skrives radene etter hverandre i samme transaksjon, hver med basens
- * klokke for sin skriving. Den siste raden er brevet handlingen gjelder og kvitteres under
- * kommandoens ID; radene før kvitteres under en ID avledet av den (`radensKommandoId`). Avviser
- * kjernen en senere rad, rulles hele transaksjonen tilbake (VS-U53).
- *
  * Med `berorte` gjelder handlingen også andre saker (#2998). Alle sakene låses i stigende
  * `sak_id`, så to handlinger som berører de samme sakene i motsatt rekkefølge ikke venter på
  * hverandre (tillegget 11.11 i #1423). Versjonen prøves i hver sak, og `lag` får journalene.
  * En sak utenfor prosjektet finnes ikke (RV-07). Henvisningsradene i utfallet skrives etter
- * den siste raden, hver med basens klokke for sin skriving, og kvitteres under en ID avledet av
+ * raden, hver med basens klokke for sin skriving, og kvitteres under en ID avledet av
  * kommandoens og saken (`henvisningensKommandoId`).
+ *
+ * Med `godkjenning` er `forventet` versjonen svaret ble lagt fram på, og saken kan ha kommet lenger.
  *
  * Avviser basen brevet fordi tidspunktet er eldre enn 30 sekunder (51419),
  * prøves skrivingen én gang til med et nytt tidspunkt (#599). Avvises også den,
@@ -576,36 +564,25 @@ export async function skrivHendelse<A>(
           return skrivetidspunkt(foresp);
         }
       );
-      const { journal, tidspunkt, sakskode } = grunnlag;
-      let utfall = lag(grunnlag);
-      const skrevet = [...journal];
-      for (let nr = 1, tid = tidspunkt, kode = sakskode; ; nr++) {
-        // Rulles tilbake, så tidspunktet skrivetidspunkt førte og radene før ikke blir stående.
-        if (!utfall.skriv) return new Tilbakerulling(utfall);
-        const { rad, neste } = utfall;
-        const id = neste ? radensKommandoId(kommando.id, nr) : kommando.id;
-        await skrivOgBind(
-          foresp,
-          kontekst,
-          sakId,
-          skrevet.at(-1)?.versjon ?? 0,
-          tid,
-          utfall,
-          maal,
-          { id, sha256: kommando.sha256 },
-          kode,
-          godkjenning?.pakkeId
-        );
-        if (!neste) {
-          await skrivHenvisningene(foresp, kontekst, kommando, rad, utfall.henvisninger, journaler);
-          await godkjenning?.etter(foresp, rad);
-          return utfall;
-        }
-        skrevet.push(rad);
-        tid = await skrivetidspunkt(foresp);
-        kode = await lesSakskode(foresp, sakId, null);
-        utfall = neste({ tidspunkt: tid, journal: [...skrevet], sakskode: kode });
-      }
+      const utfall = lag(grunnlag);
+      // Rulles tilbake, så tidspunktet skrivetidspunkt førte ikke blir stående.
+      if (!utfall.skriv) return new Tilbakerulling(utfall);
+      const { rad, henvisninger } = utfall;
+      await skrivOgBind(
+        foresp,
+        kontekst,
+        sakId,
+        grunnlag.journal.at(-1)?.versjon ?? 0,
+        grunnlag.tidspunkt,
+        utfall,
+        maal,
+        kommando,
+        grunnlag.sakskode,
+        { pakkeId: godkjenning?.pakkeId }
+      );
+      await skrivHenvisningene(foresp, kontekst, kommando, rad, henvisninger, journaler);
+      await godkjenning?.etter(foresp, rad);
+      return utfall;
     });
   return medNyttForsoek(forsoek, forventet);
 }
@@ -655,7 +632,10 @@ async function lesSkrivegrunnlag(
   // Målet før versjonen, så klienten hører om det som hindrer (#763 punkt 1).
   const maal = await lesLeveringsmaal(foresp, sakId);
   const versjon = journal.at(-1)?.versjon ?? 0;
-  if (versjon !== forventet) throw new Versjonskonflikt(forventet, versjon);
+  // Et svar som er lagt fram, sendes også når saken har fått nye hendelser. Kravet, fullmakten og teksten
+  // prøves for seg (GFK-U7, GFK-U43, GFK-U49).
+  if (pakkeId === undefined ? versjon !== forventet : versjon < forventet)
+    throw new Versjonskonflikt(forventet, versjon);
   for (const b of berorte) {
     const v = journaler.get(b.sakId)!.at(-1)?.versjon ?? 0;
     if (v !== b.forventet) throw new Versjonskonflikt(b.forventet, v);
@@ -724,30 +704,29 @@ export type Godtatt = {
 };
 
 /**
- * Saken og den første påberopelsen kjernen har godtatt, og eventuelt varselet etter
- * punkt 32.2 TE alt har sendt (VS-U38). Varselet lages med basens klokke for sin egen
- * skriving, etter at påberopelsen er skrevet.
+ * Saken og den første påberopelsen kjernen har godtatt. Sto varselet i et dokument, er raden dokumentet, og
+ * `paaberopelse` lager påberopelsen med basens klokke for sin egen skriving.
  */
 export type Opprettelsesutfall<A> =
   | (Godtatt & {
       opprettet: Journalrad;
-      varsel: ((grunnlag: { tidspunkt: Date }) => Godtatt | Avvist<A>) | null;
+      paaberopelse?: (tidspunkt: Date) => Godtatt | Avvist<A>;
     })
   | Avvist<A>;
 
 /**
  * Oppretter saken med ID-en fra klienten og skriver den første påberopelsen som versjon 2,
  * i én transaksjon (KT-U11, #1487). `lag` får basens klokke for skrivingen og avgjør begge
- * radene før noe skrives; avviser kjernen, rulles transaksjonen tilbake, og det finnes
+ * radene; avviser kjernen en av dem, rulles transaksjonen tilbake, og det finnes
  * ingen sak, ingen hendelse og ingen jobb for topicen. `sak_opprettet` får samme tidspunkt
- * som påberopelsen. Kvitteringen gjelder påberopelsen, så et gjentak med samme innhold får
+ * som raden etter. Kvitteringen gjelder påberopelsen, så et gjentak med samme innhold får
  * den uten å kalle `lag`, og en annen sak eller et annet innhold med samme ID gir 51410.
  *
  * Vedleggene i `vedleggider` er lastet opp før saken fantes (`koe.vedlegg_uten_sak`,
  * #1037). `lag` får dem med oppdateringslås, og de flyttes inn i saken etter
- * `opprett_sak` og bindes av påberopelsen. Varselet etter punkt 32.2 (VS-U38) skrives som
- * versjon 3 i samme transaksjon, med basens klokke for sin skriving og en kvittering under
- * en kommando-ID avledet av handlingens (`varseletsKommandoId`).
+ * `opprett_sak` og bindes av raden som viser til dem først. Et dokument med varselet etter punkt 32.2
+ * (VS-U146 punkt 10) skrives som versjon 2 og påberopelsen som versjon 3 i samme transaksjon. Dokumentet
+ * kvitteres under en kommando-ID avledet av handlingens (`dokumentetsKommandoId`).
  *
  * @throws SakIdBrukt, LoepenummerTatt, SkrivingAvvist, UgyldigKommando, IngenTopicBoard, KommandoIdBrukt, LaasIkkeGitt, LaasFeilet, UgyldigKontekst, UsikkertUtfall
  */
@@ -802,25 +781,38 @@ export async function opprettSakMedPaaberopelse<A>(
             .execute('koe_api.flytt_vedlegg_til_sak');
         // Målet finnes først når saken er lagret; topicen lages av jobben (KT-U3).
         const maal = await lesLeveringsmaal(foresp, sakId);
-        await skrivOgBind(foresp, kontekst, sakId, 1, tidspunkt, utfall, maal, kommando, sakskode);
-        if (utfall.varsel) {
-          // `skriv_hendelse` har brukt tidspunktet for påberopelsen, så varselet får sitt eget.
-          const varseletsTid = await skrivetidspunkt(foresp);
-          const varsel = utfall.varsel({ tidspunkt: varseletsTid });
-          if (!varsel.skriv) return new Tilbakerulling(varsel);
+        if (!utfall.paaberopelse) {
           await skrivOgBind(
             foresp,
             kontekst,
             sakId,
-            2,
-            varseletsTid,
-            varsel,
+            1,
+            tidspunkt,
+            utfall,
             maal,
-            { id: varseletsKommandoId(kommando.id), sha256: kommando.sha256 },
-            await lesSakskode(foresp, sakId, null)
+            kommando,
+            sakskode
           );
+          return { skriv: true, rad };
         }
-        return { skriv: true, rad };
+        await skrivOgBind(
+          foresp,
+          kontekst,
+          sakId,
+          1,
+          tidspunkt,
+          utfall,
+          maal,
+          { id: dokumentetsKommandoId(kommando.id), sha256: kommando.sha256 },
+          sakskode,
+          { faarKoden: true }
+        );
+        // `skriv_hendelse` har brukt tidspunktet for dokumentet, så påberopelsen får sitt eget.
+        const tid = await skrivetidspunkt(foresp);
+        const paaberopelse = utfall.paaberopelse(tid);
+        if (!paaberopelse.skriv) return new Tilbakerulling(paaberopelse);
+        await skrivOgBind(foresp, kontekst, sakId, 2, tid, paaberopelse, maal, kommando, sakskode);
+        return { skriv: true, rad: paaberopelse.rad };
       }
     );
   return medNyttForsoek(forsoek, null);
@@ -1054,7 +1046,11 @@ async function skrivetidspunkt(foresp: Foresp): Promise<Date> {
   return tid.output.tidspunkt as Date;
 }
 
-/** Skriver raden kjernen har godtatt som versjonen etter `forventet`, og binder vedleggene den viser til. */
+/**
+ * Skriver raden kjernen har godtatt som versjonen etter `forventet`, og binder vedleggene den viser til.
+ * `faarKoden` er satt når et senere brev i samme transaksjon gir saken koden, så raden leveres til mappen
+ * med den.
+ */
 async function skrivOgBind(
   foresp: Foresp,
   kontekst: Kontekst,
@@ -1065,12 +1061,12 @@ async function skrivOgBind(
   maal: Leveringsmaal,
   kommando: Kommando,
   sakskode: Sakskode,
-  pakkeId?: string
+  { pakkeId, faarKoden = false }: { pakkeId?: string; faarKoden?: boolean } = {}
 ): Promise<void> {
   const { rad } = godtatt;
   // Saken har koden etter skrivingen når den er tildelt, eller når raden er sakens første brev
   // fra løsningen (LV-U88, beslutningsdelen).
-  const harKode = sakskode.tildelt || loepenummerFor(rad, sakskode) !== null;
+  const harKode = faarKoden || sakskode.tildelt || loepenummerFor(rad, sakskode) !== null;
   const oppdrag = godtatt.oppdrag({ ...maal, mapper: saksmapper(sakskode, harKode) });
   kontrollerRad(rad, oppdrag, kontekst, sakId, forventet, tidspunkt);
   await medKjerneutgaven(foresp())
@@ -1099,25 +1095,17 @@ async function skrivOgBind(
 }
 
 /**
- * Kommando-ID-en varselet i opprettelsen kvitteres under (VS-U38). Kvitteringen har én
+ * Kommando-ID-en dokumentet i opprettelsen kvitteres under. Kvitteringen har én
  * rad per kommando-ID (`kvittering_pk`), og handlingens ID har påberopelsen. ID-en er en
  * UUID av versjon 8 fra SHA-256 av handlingens ID, så et nytt forsøk får den samme.
  */
-function varseletsKommandoId(handlingensId: string): string {
-  return avledetId(`varsel_32_2:${handlingensId}`);
-}
-
-/**
- * Kommando-ID-en rad nummer `nr` i en handling med flere rader kvitteres under, når den ikke
- * er den siste (VS-U53). Laget som `varseletsKommandoId`, så et nytt forsøk får den samme.
- */
-function radensKommandoId(handlingensId: string, nr: number): string {
-  return avledetId(`rad_${nr}:${handlingensId}`);
+function dokumentetsKommandoId(handlingensId: string): string {
+  return avledetId(`dokument_32_2:${handlingensId}`);
 }
 
 /**
  * Kommando-ID-en henvisningsraden i `sakId` kvitteres under (#2998). Laget som
- * `varseletsKommandoId`, så et nytt forsøk får den samme.
+ * `dokumentetsKommandoId`, så et nytt forsøk får den samme.
  */
 function henvisningensKommandoId(handlingensId: string, sakId: string): string {
   return avledetId(`henvisning:${sakId}:${handlingensId}`);

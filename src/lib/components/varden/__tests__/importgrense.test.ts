@@ -57,14 +57,16 @@ const MODULER = new Set(
     'kjernesak/fristsvar',
     // Innsigelsene etter § 32.2 et svar lagt til på forholdet leses med (VS-U119). Kaller bare kjernen.
     'kjernesak/forholdssvar',
-    // Kravversjonene et krav sendt før det siste prøves mot (OV-U118, #2011). Kaller bare kjernen.
-    'kjernesak/eldrekrav',
+    // Kravene i sporet, også dem som er falt bort (OV-U144). Kaller bare kjernen.
+    'kjernesak/kravene',
     // Godkjenningen av byggherrens svar i saken og brevkontrollen (#3533). Serveren avgjør. Ingen regel.
     'components/godkjenning/Framlegging.svelte',
     'components/godkjenning/Godkjenningshistorikk.svelte',
     'components/godkjenning/Godkjenningskort.svelte',
     'components/godkjenning/pakkene',
     'components/godkjenning/saksgodkjenning.svelte',
+    // Sammenligner brevet som ble lagt fram, med det kjernen lager nå (#3557). Serveren avgjør. Ingen regel.
+    'components/godkjenning/svaretnaa',
     // Ordene og typene rapporten deler med Excel-fila fra serveren (#3099, #3101). Ingen regel.
     'kontroll/rapport',
   ].map((m) => join(LIB, m))

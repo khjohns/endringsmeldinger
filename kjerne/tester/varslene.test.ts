@@ -27,7 +27,7 @@ import { oppgittDatoEtterBrevet } from '../kommandoer/nyttelast.ts';
 import type { Dokument, Journalrad } from '../typer.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import { venterPaaSvar } from '../utledning/predikater.ts';
-import { innsigelseneFoer, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
+import { uavklarteInnsigelser } from '../utledning/innsigelser.ts';
 import { varseletFoerBrevet, varseletForNyttSvar } from '../utledning/varslene.ts';
 import { varsleneIVederlaget, visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
@@ -49,7 +49,6 @@ import {
   TITTEL,
   VARSELBREVET,
   VEDERLAG_DELVIS,
-  dagenEtterSisteRad,
   fristforlengelse,
   laast,
   sak,
@@ -102,10 +101,10 @@ describe('datoen varslingsplikten løper fra (VS-U26)', () => {
     );
   });
 
-  it('en dato for varselet etter § 33.4 etter brevets dato avvises, i registreringen og i fristkravet; samme dag godtas (#968, arbeidsvalg 1 i #664)', () => {
+  it('en dato for et dokument etter dagen det legges til, avvises; samme dag godtas (#968, arbeidsvalg 1 i #664)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
-    // Brevet er datert 3. oktober 2026.
+    // Neste rad er datert 3. oktober 2026.
     const varsel = (sendt: string) => ({
       type: 'registrert_brev',
       ...SOM_BREV,
@@ -113,20 +112,12 @@ describe('datoen varslingsplikten løper fra (VS-U26)', () => {
       sendt,
       dokumentasjon: [VARSELBREVET],
     });
-    const krav = (sendt: string) => ({ ...FRISTKRAV, varsel: { ...VARSELET_FOER, sendt } });
-    const melding =
-      'Totalentreprenøren har oppgitt at varselet etter punkt 33.4 ble sendt 4. oktober 2026, etter brevets dato 3. oktober 2026.';
     expect(s.avvisning('TE', varsel('2026-10-04'))).toEqual({
       regel: 'DATO_ETTER_BREVET',
-      melding,
-    });
-    // VS-U34, C1 i #2056: varselet i fristkravet skrives som et eget registrert varsel først.
-    expect(s.avvisning('TE', krav('2026-10-04'))).toEqual({
-      regel: 'DATO_ETTER_BREVET',
-      melding: `Varselet etter punkt 33.4: ${melding}`,
+      melding:
+        'Dokumentet er oppgitt sendt 4. oktober 2026, etter dagen det legges til, 3. oktober 2026.',
     });
     expect(s.avvist('TE', varsel('2026-10-03')), 'kontrollsak').toBeNull();
-    expect(s.avvist('TE', krav('2026-10-03')), 'kontrollsak').toBeNull();
   });
 
   it('en oppgitt dato med klokkeslett samme dag som brevet godtas, og dagen etter avvises (#474)', () => {
@@ -271,6 +262,12 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
   it('meldingene ved et annet forhold, en annen dato og en korrigering av et annet felt bruker kontraktens ord for forholdet, ikke «grunnlaget» (GR-U31, OV-U82, #2042)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
+    // VS-U146 punkt 17: i svikt er det ikke noe pålegg, så korrigeringen kan ikke gjelde det.
+    const i = sak();
+    i.send('TE', {
+      ...PAABEROPELSE,
+      innhold: { hovedkategori: 'svikt', underkategori: 'grunnforhold', ...KLAR_OVER },
+    });
     const meldinger = [
       s.avvisning('TE', {
         ...PAABEROPELSE,
@@ -280,7 +277,7 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
         ...PAABEROPELSE,
         innhold: { ...PAABEROPELSE.innhold, paalegg_mottatt: '2026-09-20' },
       }),
-      s.avvisning('TE', korrigering(s, 'klar_over_forholdet', '2026-09-20')),
+      i.avvisning('TE', korrigering(i, 'paalegg_mottatt', '2026-09-20')),
     ];
     expect(meldinger).toEqual([
       {
@@ -296,7 +293,7 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
       {
         regel: 'UGYLDIG_KORRIGERING',
         melding:
-          'For forholdet som er påberopt, oppgir totalentreprenøren datoen pålegget ble mottatt, ikke datoen totalentreprenøren ble klar over forholdet.',
+          'For forholdet som er påberopt, oppgir totalentreprenøren datoen totalentreprenøren ble klar over forholdet, ikke datoen pålegget ble mottatt.',
       },
     ]);
     for (const m of meldinger) expect(m!.melding).not.toMatch(/grunnlag/i);
@@ -349,7 +346,7 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
     );
   });
 
-  it('en ny grunnlagsversjon kan ikke endre datoen, og gjengir TEs siste opplysning med den opprinnelige datoen og brevet (punkt 10, LV-U56)', () => {
+  it('en ny grunnlagsversjon kan ikke endre datoen, og gjengir TEs siste opplysning med den opprinnelige datoen og brevet (punkt 10, LV-U56, LV-U119)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     expect(
@@ -372,7 +369,7 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
       innhold: { ...PAABEROPELSE.innhold, paalegg_mottatt: '2026-09-20' },
     });
     expect(laast(ny)).toEqual([
-      '1 Forholdet\n\nPåberopelsen gjelder irregulær endring (NS 8407 punkt\u00a032.1).\n\nPålegget ble mottatt 20. september 2026. Totalentreprenøren oppga tidligere 25. september 2026 i brev 1 av 2. oktober 2026.\n\nTotalentreprenørens beskrivelse',
+      '1 Forholdet\n\nNy versjon av påberopelsen i brev 2 av 3. oktober 2026.\n\nPåberopelsen gjelder irregulær endring (NS 8407 punkt\u00a032.1).\n\nVarselet Påberopelsen bygger på varselet etter punkt\u00a032.2 i brev 1 av 2. oktober 2026.\n\nPålegget ble mottatt 20. september 2026. Totalentreprenøren oppga tidligere 25. september 2026 i brev 1 av 2. oktober 2026.\n\nTotalentreprenørens beskrivelse',
     ]);
     expect(s.u().datoopplysninger, 'gjengivelsen er ikke en ny opplysning').toHaveLength(2);
   });
@@ -521,159 +518,6 @@ describe('korrigeringen av datoen (punkt 10 i samlevedtaket for retting av sendt
 describe('fristkravet med varselet sendt utenfor appen (OV-U5)', () => {
   const utenBrevet = { ...FRISTKRAV, varsel: { sendt: VARSELET_FOER.sendt } };
 
-  it('et fristkrav som registrerer varselet uten brevet med det, avvises (OV-U5)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    expect(s.avvisning('TE', utenBrevet)).toEqual({
-      regel: 'VEDLEGG_MANGLER',
-      melding:
-        'Kravet oppgir datoen varselet etter punkt 33.4 ble sendt, men brevet med varselet ligger ikke ved.',
-    });
-    expect(s.avvist('TE', FRISTKRAV), 'kontrollsak').toBeNull();
-  });
-
-  it('er varselet registrert med brevet, kreves bare samme dato i kravet (SK-12, arbeidsvalget i #909)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('TE', {
-      type: 'registrert_brev',
-      ...SOM_BREV,
-      innhold: [varselpunktet({ hjemmel: '33.4' })],
-      sendt: VARSELET_FOER.sendt,
-      dokumentasjon: [VARSELBREVET],
-    });
-    // Typen, sendemåten og beskrivelsen står i brevet som alt er registrert (VS-U34).
-    expect(
-      s.avvisning('TE', {
-        ...utenBrevet,
-        varsel: { ...utenBrevet.varsel, korrespondansetype: 'e_post', beskrivelse: 'Varselet' },
-      })
-    ).toEqual({
-      regel: 'VARSEL_REGISTRERT',
-      melding:
-        'Varselet etter punkt 33.4 står alt i saken, så kravet kan bare oppgi datoen for det. Fjern typen og beskrivelsen.',
-    });
-    const rad = s.send('TE', utenBrevet);
-    expect(rad.data.dokumentasjon).toBeUndefined();
-    expect(rad.data.utsagn).toBeUndefined();
-  });
-
-  // #2082: korrespondansen registreres én gang (OV-U80), og avsenderen velger senere et nytt
-  // varsel for den (OV-U84).
-  it('et fristkrav med et brev som alt står i saken med varselet etter punkt 32.2, avvises, og et nytt brev med ett av vedleggene godtas (#2082, OV-U80, OV-U84)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('TE', {
-      type: 'registrert_brev',
-      ...SOM_BREV,
-      innhold: [varselpunktet({ hjemmel: '32.2' })],
-      sendt: '2026-09-28',
-      dokumentasjon: [VARSELBREVET],
-    });
-    expect(s.avvisning('TE', FRISTKRAV)).toEqual({
-      regel: 'VARSEL_REGISTRERT',
-      melding:
-        'Brevet med varselet står alt i saken som totalentreprenørens brev av 28. september 2026. Velg varselet etter punkt 33.4 for det brevet i stedet for å legge det ved kravet på nytt.',
-    });
-    // Samme brev med vedleggene i en annen rekkefølge og skrivemåte er samme brev.
-    expect(
-      s.avvist('TE', {
-        ...FRISTKRAV,
-        varsel: { ...VARSELET_FOER, dokumentasjon: [VARSELBREVET.toUpperCase()] },
-      })
-    ).toBe('VARSEL_REGISTRERT');
-    // Et annet brev med ett av vedleggene er ikke det registrerte brevet.
-    expect(
-      s.avvist('TE', {
-        ...FRISTKRAV,
-        varsel: { ...VARSELET_FOER, dokumentasjon: [VARSELBREVET, PLAN] },
-      }),
-      'kontrollsak'
-    ).toBeNull();
-  });
-
-  it('et brev byggherren har sendt, eller et brev som ikke hører til saken, med de samme vedleggene hindrer ikke fristkravet (#2082, OV-U18)', () => {
-    const registrert = {
-      type: 'registrert_brev',
-      innhold: [{ avsender: 'TE', art: 'annet' }],
-      sendt: '2026-09-28',
-      ...SOM_BREV,
-      beskrivelse: 'Brevet med varselet',
-      dokumentasjon: [VARSELBREVET],
-    };
-    const fraByggherren = sak();
-    fraByggherren.send('TE', PAABEROPELSE);
-    fraByggherren.send('BH', { ...registrert, innhold: [{ avsender: 'BH', art: 'annet' }] });
-    expect(fraByggherren.avvist('TE', FRISTKRAV)).toBeNull();
-    const ikkeISaken = sak();
-    ikkeISaken.send('TE', PAABEROPELSE);
-    const rad = ikkeISaken.send('TE', registrert);
-    expect(ikkeISaken.avvist('TE', FRISTKRAV), 'kontrollsak').toBe('VARSEL_REGISTRERT');
-    ikkeISaken.send('TE', { type: 'ikke_i_saken', retter: rad.event_id });
-    expect(ikkeISaken.avvist('TE', FRISTKRAV)).toBeNull();
-  });
-
-  it('totalentreprenørens brev som byggherren har lagt til som dokumentasjon, hindrer ikke fristkravet med samme brev (#2069, OV-U79, V1 i handlingsregisteret)', () => {
-    const registrert = {
-      type: 'registrert_brev',
-      innhold: [{ avsender: 'TE', art: 'annet' }],
-      sendt: '2026-09-28',
-      ...SOM_BREV,
-      beskrivelse: 'Brevet med varselet',
-      dokumentasjon: [VARSELBREVET],
-    };
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('BH', registrert);
-    expect(s.avvist('TE', FRISTKRAV)).toBeNull();
-    // Kontrollsak: lagt til av totalentreprenøren selv står brevet alt i saken (#2082).
-    const egen = sak();
-    egen.send('TE', PAABEROPELSE);
-    egen.send('TE', registrert);
-    expect(egen.avvist('TE', FRISTKRAV), 'kontrollsak').toBe('VARSEL_REGISTRERT');
-  });
-
-  it('et fristkrav med brevet der varselet etter punkt 33.4 alt er registrert, avvises, og kravet uten brevet godtas (#2082, VS-U55)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('TE', {
-      type: 'registrert_brev',
-      ...SOM_BREV,
-      innhold: [varselpunktet({ hjemmel: '33.4' })],
-      sendt: VARSELET_FOER.sendt,
-      dokumentasjon: [VARSELBREVET],
-    });
-    expect(
-      s.avvisning('TE', {
-        ...FRISTKRAV,
-        varsel: { sendt: VARSELET_FOER.sendt, dokumentasjon: [VARSELBREVET] },
-      })
-    ).toEqual({
-      regel: 'VARSEL_REGISTRERT',
-      melding:
-        'Brevet med varselet står alt i saken som totalentreprenørens brev av 28. september 2026, og kravet viser til varselet etter punkt 33.4 som står i saken. Fjern brevet og vedleggene ved varselet fra kravet. Begrunnelsen kan vise til dem.',
-    });
-    expect(s.avvist('TE', utenBrevet), 'kontrollsak').toBeNull();
-  });
-
-  it('et fristkrav sendt fra løsningen med brevet der varselet etter punkt 33.4 alt er registrert, avvises, og kravet med et annet vedlegg godtas (VS-U73, #2100)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('TE', {
-      type: 'registrert_brev',
-      ...SOM_BREV,
-      innhold: [varselpunktet({ hjemmel: '33.4' })],
-      sendt: VARSELET_FOER.sendt,
-      dokumentasjon: [VARSELBREVET],
-    });
-    expect(s.avvisning('TE', { ...utenBrevet, dokumentasjon: [VARSELBREVET, PLAN] })).toEqual({
-      regel: 'VARSEL_REGISTRERT',
-      melding:
-        'Brevet med varselet står alt i saken som totalentreprenørens brev av 28. september 2026, og kravet viser til varselet etter punkt 33.4 som står i saken. Fjern brevet og vedleggene ved varselet fra kravet. Begrunnelsen kan vise til dem.',
-    });
-    expect(s.avvist('TE', { ...utenBrevet, dokumentasjon: [PLAN] }), 'kontrollsak').toBeNull();
-  });
-
   it('et fristkrav sendt fra løsningen avvises også med ett av vedleggene ved varselet etter punkt 33.4, som i vederlaget (VS-U75)', () => {
     const vedlegget = randomUUID();
     const s = sak();
@@ -689,92 +533,6 @@ describe('fristkravet med varselet sendt utenfor appen (OV-U5)', () => {
       'VARSEL_REGISTRERT'
     );
     expect(s.avvist('TE', { ...utenBrevet, dokumentasjon: [PLAN] }), 'kontrollsak').toBeNull();
-  });
-
-  it('et fristkrav lagt til som korrespondanse har brevet som ble sendt som vedlegg, også når brevet står i saken som varselet etter punkt 33.4 (VS-U73, OV-U80)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('TE', {
-      type: 'registrert_brev',
-      ...SOM_BREV,
-      innhold: [varselpunktet({ hjemmel: '33.4' })],
-      sendt: VARSELET_FOER.sendt,
-      dokumentasjon: [VARSELBREVET],
-    });
-    const lagtTil = {
-      ...utenFelt(FRISTKRAV, 'utdypning'),
-      ...SOM_BREV,
-      sendt: '2026-10-01',
-      dokumentasjon: [VARSELBREVET, PLAN],
-    };
-    expect(s.avvist('TE', lagtTil)).toBeNull();
-    expect(
-      s.avvist('TE', { ...utenBrevet, dokumentasjon: [VARSELBREVET, PLAN] }),
-      'kontrollsak: det samme kravet sendt fra løsningen'
-    ).toBe('VARSEL_REGISTRERT');
-  });
-
-  it('samme fil lastet opp på nytt som brevet med varselet er brevet som står i saken, og en annen fil er det ikke (#2100, OV-U80)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('TE', {
-      type: 'registrert_brev',
-      ...SOM_BREV,
-      innhold: [varselpunktet({ hjemmel: '32.2' })],
-      sendt: '2026-09-28',
-      dokumentasjon: [VARSELBREVET],
-    });
-    const kontekst = {
-      sakId: SAK,
-      aktoerId: 'te',
-      part: 'TE' as const,
-      teamId: null,
-      sakskode: { kode: 'koe' as const, loepenummer: 17 },
-      kontraktsforkortelse: 'K201',
-      kontraktsfrister: [],
-      tidspunkt: () => new Date('2026-10-07T08:00:00Z'),
-      nyId: randomUUID,
-    };
-    const lastetOpp = randomUUID();
-    const kravet = { ...FRISTKRAV, varsel: { ...VARSELET_FOER, dokumentasjon: [lastetOpp] } };
-    const lager = (sum: string) =>
-      new Map([[lastetOpp, { vedlegg_id: lastetOpp, filnavn: 'varsel.pdf', innhold_sha256: sum }]]);
-    const avvisning = (u: ReturnType<typeof forhaandsvis>) =>
-      u.godtatt ? null : u.avvisning.regel;
-    expect(
-      avvisning(
-        forhaandsvis(kravet, kontekst, s.journal, KJERNE, lager(innholdssummen(VARSELBREVET)))
-      )
-    ).toBe('VARSEL_REGISTRERT');
-    expect(
-      avvisning(
-        forhaandsvis(kravet, kontekst, s.journal, KJERNE, lager(innholdssummen(lastetOpp)))
-      ),
-      'kontrollsak'
-    ).toBeNull();
-  });
-
-  it('et varsel uten typen meldes på feltet i varselet i fristkravet (LV-U42, VS-U34)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    expect(
-      s.avvisning('TE', {
-        ...FRISTKRAV,
-        varsel: utenFelt(utenFelt(VARSELET_FOER, 'korrespondansetype'), 'sendemaate'),
-      })
-    ).toEqual({ regel: 'UGYLDIG_FORM', melding: '$.varsel.korrespondansetype: mangler' });
-  });
-
-  it('samme vedlegg to ganger i varselet avvises i formen', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    const dobbelt = {
-      ...FRISTKRAV,
-      varsel: { sendt: '2026-09-28', dokumentasjon: [VARSELBREVET, VARSELBREVET.toUpperCase()] },
-    };
-    expect(s.avvisning('TE', dobbelt)?.melding).toBe(
-      '$.varsel.dokumentasjon: samme vedlegg står to ganger'
-    );
   });
 
   it('et vedlegg serveren ikke fant i saken, avvises, og ID-en lagres med små bokstaver (LV-U14, arbeidsvalg 3 i #790)', () => {
@@ -824,7 +582,6 @@ describe('et brev sendt utenfor løsningen som både varsler og krever, legges t
     sendt: '2026-10-01',
     dokumentasjon: [kravbrevet],
   });
-  const fristkravet = lagtTil(utenFelt(FRISTKRAV, 'utdypning'));
   const vederlagskravet = lagtTil({
     type: 'krav',
     spor: 'vederlag',
@@ -846,7 +603,6 @@ describe('et brev sendt utenfor løsningen som både varsler og krever, legges t
   });
 
   it.each([
-    ['33.4', 'frist', fristkravet],
     ['34.1.2', 'vederlag', vederlagskravet],
     ['34.1.3', 'vederlag', vederlagskravet],
   ] as const)(
@@ -874,72 +630,6 @@ describe('et brev sendt utenfor løsningen som både varsler og krever, legges t
     expect(s.avvist('TE', varsel('vederlag', '34.1.2', [kravbrevet])), 'kontrollsak').toBe(
       'KRAVET_ER_VARSELET'
     );
-  });
-
-  it('et krav sendt fra løsningen med brevet som vedlegg sperrer ikke brevet som varsel, fordi brevet ikke er kravet (VS-U74)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('TE', {
-      type: 'krav',
-      spor: 'vederlag',
-      innhold: tilbud(125000),
-      dokumentasjon: [kravbrevet],
-    });
-    expect(s.avvist('TE', varsel('vederlag', '34.1.2', [kravbrevet], '2026-09-28'))).toBeNull();
-  });
-
-  it('et tidligere varsel etter samme bestemmelse legges til uten retting, og det tidligste regnes (VS-U66, VS-U70)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('TE', fristkravet);
-    const varselet = s.send('TE', varsel('frist', '33.4', [VARSELBREVET], '2026-09-28'));
-    const u = s.u();
-    expect(u.spor.frist.varsler['33.4']?.dokument).toBe(varselet.event_id);
-    expect(varseletForNyttSvar(u, '33.4'), 'påberopelsen gjelder varselet sendt før kravet').toBe(
-      u.spor.frist.varsler['33.4']?.id
-    );
-  });
-
-  it('samme brev lastet opp på nytt er samme brev, og et brev med et vedlegg til er et annet (#2100)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('TE', fristkravet);
-    const lastetOpp = randomUUID();
-    const lager = new Map([
-      [
-        lastetOpp,
-        { vedlegg_id: lastetOpp, filnavn: 'krav.pdf', innhold_sha256: innholdssummen(kravbrevet) },
-      ],
-    ]);
-    const kontekst = {
-      sakId: SAK,
-      aktoerId: 'te',
-      part: 'TE' as const,
-      teamId: null,
-      sakskode: { kode: 'koe' as const, loepenummer: 17 },
-      kontraktsforkortelse: 'K201',
-      kontraktsfrister: [],
-      tidspunkt: () => new Date('2026-10-07T08:00:00Z'),
-      nyId: randomUUID,
-    };
-    const utfall = forhaandsvis(
-      varsel('frist', '33.4', [lastetOpp]),
-      kontekst,
-      s.journal,
-      KJERNE,
-      lager
-    );
-    expect(utfall.godtatt ? null : utfall.avvisning.regel).toBe('KRAVET_ER_VARSELET');
-    expect(
-      s.avvist('TE', varsel('frist', '33.4', [kravbrevet, PLAN])),
-      'kontrollsak: hele dokumentet sammenliknes'
-    ).toBeNull();
-  });
-
-  it('punkt 32.2 er uendret: brevet med påberopelsen kan legges til som varsel etter punkt 32.2 (VS-U74, svaret 2a)', () => {
-    const s = sak();
-    s.send('TE', lagtTil(utenFelt(PAABEROPELSE, 'utdypning')));
-    expect(s.avvist('TE', varsel('forhold', '32.2', [kravbrevet], '2026-09-28'))).toBeNull();
   });
 });
 
@@ -1111,14 +801,6 @@ describe('varselet etter § 33.4 sendt fra appen (VS-U15)', () => {
       'Byggherren gjør gjeldende at varselet i brev 2 av 3. oktober 2026 kom for sent.'
     );
   });
-
-  it('et fristkrav kan ikke oppgi en dato for varselet appen sendte (SK-12)', () => {
-    const { s } = medVarsel();
-    expect(s.avvist('TE', { ...FRISTKRAV, varsel: { sendt: '2026-10-03' } })).toBe(
-      'VARSEL_REGISTRERT'
-    );
-    expect(s.avvist('TE', FRISTKRAV)).toBeNull();
-  });
 });
 
 describe('varselet etter § 34.1.2 (OV-U5, #1096)', () => {
@@ -1284,288 +966,19 @@ describe('varselet etter § 32.2 sendt utenfor løsningen (VS-U34, VS-U38, G-2 i
     return s;
   };
 
-  it('registreres som varsel i forholdet med datoen og dokumentet, uten tekst fra løsningen (VS-U34, OV-U80, MM-U17 (opphevet av MM-U50))', () => {
-    const s = medPaaberopelse();
-    const rad = s.send('TE', registrering());
-    expect(rad.data.brevtekst).toBeUndefined();
-    expect(rad.data.utsagn).toMatchObject([{ art: 'varsel', hjemmel: '32.2' }]);
-    expect(rad.data.opplysninger).toMatchObject([{ hva: 'sendt', dato: '2026-09-28' }]);
-    expect(s.u().spor.forhold.varsler['32.2']?.dokument).toBe(rad.event_id);
-    expect(s.u().forstaatt).toBe(true);
-  });
-
-  it('datoen settes én gang (OV-U80, SK-12)', () => {
-    const s = medPaaberopelse();
-    s.send('TE', registrering());
-    expect(s.avvist('TE', registrering('2026-09-27'))).toBe('VARSEL_REGISTRERT');
-  });
-
-  it('datoen kan ikke være senere enn påberopelsen, men samme dag (VS-U38)', () => {
-    const s = medPaaberopelse();
-    expect(s.avvist('TE', registrering('2026-10-03'))).toBe('VARSEL_ETTER_PAABEROPELSEN');
-    expect(s.avvist('TE', registrering('2026-10-02'))).toBeNull();
-  });
-
-  it('registreres bare der varslingsplikten etter § 32.2 gjelder kategorien (VS-U39, GR-U11)', () => {
-    const s = sak();
-    s.send('TE', {
-      ...PAABEROPELSE,
-      innhold: {
-        hovedkategori: 'svikt',
-        underkategori: 'medvirkning',
-        ...KLAR_OVER,
-      },
-    });
-    expect(s.avvist('TE', registrering())).toBe('VARSLINGSPLIKT_GJELDER_IKKE');
-  });
-
-  it('registreres ikke før påberopelsen er sendt (VS-U38, S-2 i #807)', () => {
-    const s = sak();
-    expect(s.avvist('TE', registrering())).toBe('PAABEROPELSE_IKKE_SENDT');
-  });
-
-  it('bare TE registrerer varselet (OV-U80)', () => {
-    expect(medPaaberopelse().avvist('BH', registrering())).toBe('FEIL_PART');
-  });
-
   it('står i forholdet og sendes ikke fra løsningen, der påberopelsen er varselet (VS-U34, GR-U31)', () => {
     const s = medPaaberopelse();
-    expect(s.avvist('TE', { ...registrering(), spor: 'frist' })).toBe('UGYLDIG_FORM');
+    const iSporet = (spor: string) => ({
+      ...registrering(),
+      innhold: [{ ...varselpunktet({ hjemmel: '32.2' }), spor }],
+    });
+    expect(s.avvisning('TE', iSporet('frist'))?.melding).toBe(
+      '$.innhold[0].spor: varselet etter punkt 32.2 står i et annet spor'
+    );
+    expect(s.avvisning('TE', iSporet('forhold')), 'kontrollsak').toBeNull();
     expect(s.avvist('TE', { type: 'send_varsel', varsler: [{ hjemmel: '32.2' }] })).toBe(
       'UGYLDIG_FORM'
     );
-  });
-
-  // VS-U86 punkt 6 og 10 med E6, og omtalen av brevet etter designdelen, LV-U42 og LV-U92.
-  const svaretPaaForholdet = (s: ReturnType<typeof sak>, iTide = false) => ({
-    type: 'brev',
-    svar: [
-      svar('forhold', s.krav('forhold'), {
-        resultat: 'avslaatt',
-        grunnlag_varslet_i_tide: iTide,
-      }),
-    ],
-  });
-  const revisjonen = (s: ReturnType<typeof sak>, iTide = false) => ({
-    type: 'revisjon',
-    erstatter: s.u().spor.forhold.gjeldendeSvar!.id,
-    svar: svaretPaaForholdet(s, iTide).svar[0],
-  });
-  const eldrePaaberopelse = (sendt: string) => ({
-    ...utenFelt(PAABEROPELSE, 'utdypning'),
-    ...SOM_BREV,
-    sendt,
-    dokumentasjon: [randomUUID()],
-  });
-  const varselet = (s: ReturnType<typeof sak>) => s.u().spor.forhold.varsler['32.2']!.id;
-  const rettidigheten = (s: ReturnType<typeof sak>) =>
-    s.u().spor.forhold.gjeldendeSvar!.standpunkter.find((p) => p.art === 'rettidighet')!;
-  const kommetForSent = (brevet: string) =>
-    `Varselet punkt\u00a032.2 Byggherren gjør gjeldende at varselet i ${brevet} kom for sent.`;
-
-  const gjentatt = (brevet: string, foer: string) =>
-    kommetForSent(brevet).replace(/\.$/, `, jf. innsigelsen i ${foer}.`);
-
-  it.each([
-    ['en tidligere dato', '2026-09-28', '28. september 2026'],
-    ['samme dato som påberopelsen', '2026-10-02', '2. oktober 2026'],
-  ])(
-    'byggherrens svar på forholdet gjelder det egne varselet etter § 32.2 med %s, og brevet nevner det (VS-U86 punkt 6 og 10, LV-U42)',
-    (_navn, sendt, dato) => {
-      const s = medPaaberopelse();
-      s.send('TE', {
-        ...utenFelt(registrering(sendt), 'sendemaate'),
-        korrespondansetype: 'e_post',
-      });
-      expect(handlinger(s.u(), 'BH')).toContain('svare:forhold');
-      const rad = s.send('BH', svaretPaaForholdet(s));
-      expect(rettidigheten(s)).toMatchObject({ gjelder: varselet(s), iTide: false });
-      expect(laast(rad)[0]).toContain(kommetForSent(`totalentreprenørens e-post av ${dato}`));
-      const u = s.u();
-      expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
-      expect(u.svar[u.spor.forhold.gjeldendeSvar!.id].gjaldtEtAnnetVarsel).toEqual([]);
-    }
-  );
-
-  it('«i tide» etter § 32.2 gjelder også det egne varselet (VS-U86 punkt 10)', () => {
-    const s = medPaaberopelse();
-    s.send('TE', registrering());
-    s.send('BH', svaretPaaForholdet(s, true));
-    expect(rettidigheten(s)).toMatchObject({ gjelder: varselet(s), iTide: true });
-    expect(s.u().forstaatt).toBe(true);
-  });
-
-  it.each([
-    ['før det egne varselet: påberopelsen', '2026-09-27', 'paaberopelsen', '27. september 2026'],
-    ['samme dag: det egne varselet', '2026-09-28', 'varselet', '28. september 2026'],
-  ])(
-    'en eldre påberopelse lagt til, sendt %s er varselet svaret på forholdet gjelder (VS-U86 punkt 6, 6a og 10)',
-    (_navn, sendt, gjelder, dato) => {
-      const s = medPaaberopelse();
-      s.send('TE', registrering());
-      const rad = s.send('TE', eldrePaaberopelse(sendt));
-      const eldre = s.u().spor.forhold.kravUtenforRekken[0]!;
-      expect(eldre.dokument, 'forutsetning: påberopelsen står utenfor rekken').toBe(rad.event_id);
-      const svaret = s.send('BH', svaretPaaForholdet(s));
-      expect(rettidigheten(s).gjelder).toBe(gjelder === 'varselet' ? varselet(s) : eldre.id);
-      expect(laast(svaret)[0]).toContain(kommetForSent(`totalentreprenørens brev av ${dato}`));
-      expect(s.u().forstaatt).toBe(true);
-    }
-  );
-
-  it('etter en retting av datoen gjelder svaret det som da ble sendt først, og brevet nevner den rettede datoen (VS-U86 punkt 10, LV-U92, MM-U63)', () => {
-    const s = medPaaberopelse();
-    s.send('TE', registrering('2026-09-30'));
-    s.send('TE', eldrePaaberopelse('2026-09-28'));
-    const eldre = s.u().spor.forhold.kravUtenforRekken[0]!.id;
-    s.send('BH', svaretPaaForholdet(s));
-    expect(rettidigheten(s).gjelder, 'kontrollsak før rettingen').toBe(eldre);
-    s.send('TE', { type: 'retting', gjelder: varselet(s), dato: '2026-09-27' });
-    expect(s.u().forstaatt, 'svaret før rettingen står').toBe(true);
-    const rad = s.send('BH', revisjonen(s));
-    expect(rettidigheten(s).gjelder).toBe(varselet(s));
-    expect(laast(rad).join('\n')).toContain(
-      gjentatt('totalentreprenørens brev av 27. september 2026', 'brev 2 av 5. oktober 2026')
-    );
-    expect(s.u().forstaatt).toBe(true);
-  });
-
-  it('revisjonen etter at varselet er lagt til, gjelder det, og svaret før står med påberopelsen det gjaldt (VS-U86 punkt 10, MM-U50)', () => {
-    const s = medPaaberopelse();
-    s.send('BH', svaretPaaForholdet(s));
-    const foerste = s.u().spor.forhold.gjeldendeSvar!;
-    expect(rettidigheten(s).gjelder, 'kontrollsak').toBe(s.krav('forhold'));
-    s.send('TE', registrering());
-    expect(handlinger(s.u(), 'BH')).toContain('revidere:forhold');
-    const rad = s.send('BH', revisjonen(s));
-    expect(rettidigheten(s).gjelder).toBe(varselet(s));
-    expect(laast(rad).join('\n')).toContain(
-      gjentatt('totalentreprenørens brev av 28. september 2026', 'brev 2 av 3. oktober 2026')
-    );
-    const u = s.u();
-    expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
-    expect(u.svar[foerste.id].svar.standpunkter).toEqual(foerste.standpunkter);
-    expect(u.svar[u.spor.forhold.gjeldendeSvar!.id].gjaldtEtAnnetVarsel).toEqual([]);
-  });
-
-  // Svaret 22.12 i #1600: innsigelsen etter § 32.2 følger bestemmelsen.
-  const medInnsigelseOgVarsel = () => {
-    const s = medPaaberopelse();
-    s.send('BH', svaretPaaForholdet(s));
-    s.send('TE', registrering());
-    return s;
-  };
-  const innsigelsene = (s: ReturnType<typeof sak>) => innsigelseneFoer(s.u(), 'forhold');
-  const tausSvarLagtTil = (s: ReturnType<typeof sak>, resultat: string) => ({
-    type: 'brev',
-    svar: [utenFelt(svar('forhold', s.krav('forhold'), { resultat }, {}, null), 'utdypninger')],
-    ...SOM_BREV,
-    sendt: dagenEtterSisteRad(s),
-    dokumentasjon: [randomUUID()],
-  });
-
-  it('et nytt svar med «i tide» etter at varselet er lagt til, gir opp innsigelsen, og brevet sier det (#1600, VS-U96 punkt 10, VS-U108)', () => {
-    const s = medInnsigelseOgVarsel();
-    const rad = s.send('BH', revisjonen(s, true));
-    expect(laast(rad).join('\n')).toContain(
-      'Byggherren gir opp innsigelsen i brev 2 av 3. oktober 2026 og gjør ikke gjeldende at varselet i totalentreprenørens brev av 28. september 2026 kom for sent.'
-    );
-    expect(innsigelsene(s)).toEqual([]);
-  });
-
-  it('et nytt svar med «for sent» etter at varselet er lagt til, gjentar innsigelsen med brevet den først sto i (#1600, VS-U96 punkt 6)', () => {
-    const s = medInnsigelseOgVarsel();
-    const foerste = s.u().spor.forhold.gjeldendeSvar!.dokument;
-    s.send('BH', revisjonen(s));
-    expect(innsigelsene(s)).toEqual([{ gjelder: varselet(s), hjemmel: '32.2', dokument: foerste }]);
-  });
-
-  it('et svar lagt til som ikke sier noe om et eldre varsel, leses uten innsigelsen, og gir ikke enighet før byggherren har tatt stilling (VS-U137 punkt 5)', () => {
-    const lestMed = (gittOpp: boolean) => {
-      const s = medInnsigelseOgVarsel();
-      if (gittOpp) s.send('BH', revisjonen(s, true));
-      s.send('TE', PAABEROPELSE);
-      s.send('BH', tausSvarLagtTil(s, 'godkjent'));
-      const u = s.u();
-      expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
-      return {
-        lestMed: u.spor.forhold.gjeldendeSvar!.beslutningsgrunnlag.innsigelser_lest_med,
-        sammenfall: u.spor.forhold.gjeldendeSvar!.beslutningsgrunnlag.sammenfall,
-      };
-    };
-    expect(lestMed(false)).toEqual({ lestMed: [], sammenfall: false });
-    expect(lestMed(true), 'kontrollsak: gitt opp').toEqual({ lestMed: [], sammenfall: true });
-  });
-
-  it('gjør en retting av datoen et annet brev til det første varselet, må byggherren ta stilling, og en innsigelse som er gitt opp, er fortsatt gitt opp (VS-U137 punkt 5, 6 og 12)', () => {
-    const etterRettingen = (gittOpp: boolean) => {
-      const s = medPaaberopelse();
-      s.send('TE', registrering('2026-09-30'));
-      s.send('TE', eldrePaaberopelse('2026-09-28'));
-      const eldre = s.u().spor.forhold.kravUtenforRekken[0]!.id;
-      s.send('BH', svaretPaaForholdet(s));
-      const { dokument } = s.u().spor.forhold.gjeldendeSvar!;
-      const innsigelse = { hjemmel: '32.2', dokument };
-      expect(innsigelsene(s), 'kontrollsak').toEqual([{ ...innsigelse, gjelder: eldre }]);
-      if (gittOpp) s.send('BH', revisjonen(s, true));
-      s.send('TE', { type: 'retting', gjelder: varselet(s), dato: '2026-09-27' });
-      expect(innsigelsene(s)).toEqual([]);
-      const uavklart = uavklarteInnsigelser(s.u(), 'forhold');
-      const annetVarsel = s.u().elementer[varselet(s)].hendelse;
-      return {
-        uavklart,
-        ventet: [{ ...innsigelse, gjelder: varselet(s), gjortGjeldendeFor: [], annetVarsel }],
-      };
-    };
-    const { uavklart, ventet } = etterRettingen(false);
-    expect(uavklart).toMatchObject(ventet);
-    expect(etterRettingen(true).uavklart).toEqual([]);
-  });
-
-  it('et svar lagt til gjelder det egne varselet (VS-U86 punkt 10, OV-U98)', () => {
-    const s = medPaaberopelse();
-    s.send('TE', registrering());
-    s.send('BH', {
-      type: 'brev',
-      svar: [utenFelt(svaretPaaForholdet(s).svar[0], 'utdypninger')],
-      ...SOM_BREV,
-      sendt: '2026-10-03',
-      dokumentasjon: [randomUUID()],
-    });
-    expect(rettidigheten(s).gjelder).toBe(varselet(s));
-    expect(s.u().forstaatt).toBe(true);
-  });
-
-  it('en lagret påberopelse som viser til påberopelsen når det egne varselet ble sendt før, gjør saken ikke forstått (VS-U86 punkt 6)', () => {
-    const lagret = (gjelder: 'varselet' | 'paaberopelsen') => {
-      const s = medPaaberopelse();
-      s.send('TE', registrering());
-      const rad = s.send('BH', {
-        type: 'brev',
-        svar: [utenFelt(svaretPaaForholdet(s).svar[0], 'utdypninger')],
-        ...SOM_BREV,
-        sendt: '2026-10-03',
-        dokumentasjon: [randomUUID()],
-      });
-      const p = (rad.data.svar as { standpunkter: Data[] }[])[0].standpunkter.find(
-        (x) => x.art === 'rettidighet'
-      )!;
-      p.gjelder = gjelder === 'varselet' ? varselet(s) : s.krav('forhold');
-      return s.u();
-    };
-    expect(lagret('varselet').forstaatt, 'kontrollsak').toBe(true);
-    expect(lagret('paaberopelsen').forstaatt).toBe(false);
-  });
-
-  it('en eldre påberopelse sendt samme dag som det egne varselet får merknaden om samme dag (OV-U104)', () => {
-    const merknadene = (sendt: string) => {
-      const s = medPaaberopelse();
-      s.send('TE', registrering());
-      s.send('TE', eldrePaaberopelse(sendt));
-      return visning(s.u(), GJELDENDE_REGLER).merknader;
-    };
-    expect(merknadene('2026-09-28')).toContain('sendt_samme_dag');
-    expect(merknadene('2026-09-27'), 'kontrollsak').not.toContain('sendt_samme_dag');
   });
 });
 
@@ -1597,19 +1010,9 @@ describe('varselet om forholdet og datoen i grunnlagskravet (VS-U58, VS-U59)', (
     return s;
   };
 
-  it('varselet etter § 32.2 oppgitt sendt før datoen pålegget ble mottatt, avvises, samme dag godtas (VS-U58)', () => {
-    const s = medForhold();
-    expect(s.avvisning('TE', registrering('forhold', '32.2', '2026-09-24'))).toMatchObject({
-      regel: 'VARSEL_FOER_GRUNNLAGSDATOEN',
-      melding: expect.stringMatching(/24\. september 2026.*25\. september 2026/),
-    });
-    expect(s.avvist('TE', registrering('forhold', '32.2', '2026-09-25'))).toBeNull();
-  });
-
   it.each([
     ['vederlag', '34.1.2'],
     ['vederlag', '34.1.3'],
-    ['frist', '33.4'],
   ])(
     'varselet i %s etter § %s oppgitt sendt før datoen TE ble klar over forholdet, avvises (VS-U58)',
     (spor, hjemmel) => {
@@ -1621,40 +1024,12 @@ describe('varselet om forholdet og datoen i grunnlagskravet (VS-U58, VS-U59)', (
     }
   );
 
-  it('et fristkrav med varselet etter § 33.4 sendt før datoen i grunnlagskravet, avvises helt (VS-U58)', () => {
-    const s = medForhold();
-    const krav = (sendt: string) => ({ ...FRISTKRAV, varsel: { ...VARSELET_FOER, sendt } });
-    expect(s.avvist('TE', krav('2026-09-24'))).toBe('VARSEL_FOER_GRUNNLAGSDATOEN');
-    expect(s.avvist('TE', krav('2026-09-25'))).toBeNull();
-  });
-
-  it('kontrollerer varselet mot den korrigerte datoen (VS-U58, MM-U59 punkt 10)', () => {
-    const s = medForhold();
-    s.send('TE', korrigering(s, 'paalegg_mottatt', '2026-09-20'));
-    expect(s.avvist('TE', registrering('forhold', '32.2', '2026-09-22'))).toBeNull();
-    const t = medForhold();
-    t.send('TE', korrigering(t, 'paalegg_mottatt', '2026-09-27'));
-    expect(t.avvist('TE', registrering('forhold', '32.2', '2026-09-26'))).toBe(
-      'VARSEL_FOER_GRUNNLAGSDATOEN'
-    );
-  });
-
   it('i underkategorien endringsordre er det ingen dato, og ingenting kontrolleres (VS-U86)', () => {
     const s = medForhold({
       ...PAABEROPELSE,
       innhold: { hovedkategori: 'endring', underkategori: 'endringsordre', endringsordre: 'EO 12' },
     });
     expect(s.avvist('TE', registrering('frist', '33.4', '2020-01-01'))).toBeNull();
-  });
-
-  it('en korrigering til en dato etter et registrert varsel avvises, til samme dag godtas (VS-U59)', () => {
-    const s = medForhold();
-    s.send('TE', registrering('forhold', '32.2', '2026-09-28'));
-    expect(s.avvisning('TE', korrigering(s, 'paalegg_mottatt', '2026-09-29'))).toMatchObject({
-      regel: 'VARSEL_FOER_GRUNNLAGSDATOEN',
-      melding: expect.stringMatching(/29\. september 2026.*28\. september 2026/),
-    });
-    expect(s.avvist('TE', korrigering(s, 'paalegg_mottatt', '2026-09-28'))).toBeNull();
   });
 
   // VS-U117: datokontrollene leser det samme første varselet etter § 34.1.2 som
@@ -1707,36 +1082,12 @@ describe('varselet om forholdet og datoen i grunnlagskravet (VS-U58, VS-U59)', (
     );
   });
 
-  it('en korrigering til en dato etter et varsel sendt fra løsningen avvises (VS-U59)', () => {
-    const s = medForhold(svikt);
-    // Varselet sendes fra løsningen 3. oktober (brev 2); grunnlagskravet sier 25. september.
-    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
-    expect(s.avvist('TE', korrigering(s, 'klar_over_forholdet', '2026-10-04'))).toBe(
-      'VARSEL_FOER_GRUNNLAGSDATOEN'
-    );
-    expect(s.avvist('TE', korrigering(s, 'klar_over_forholdet', '2026-09-30'))).toBeNull();
-  });
-
-  it('uten eget varsel avvises en korrigering til en dato etter påberopelsen, som er varselet etter § 32.2 (VS-U60)', () => {
-    const s = medForhold();
-    expect(s.avvisning('TE', korrigering(s, 'paalegg_mottatt', '2026-10-03'))).toMatchObject({
-      regel: 'VARSEL_FOER_GRUNNLAGSDATOEN',
-      melding: expect.stringMatching(/3\. oktober 2026.*punkt 32\.2.*2\. oktober 2026/),
-    });
-    expect(s.avvist('TE', korrigering(s, 'paalegg_mottatt', '2026-10-02'))).toBeNull();
-  });
-
   it('i svikt er påberopelsen ikke et varsel etter § 32.2, og en korrigering til en dato etter den godtas (VS-U60, VS-U86 punkt 6)', () => {
     const s = medForhold(svikt);
     expect(s.avvist('TE', korrigering(s, 'klar_over_forholdet', '2026-10-03'))).toBeNull();
   });
 
   it.each([
-    [
-      'det første fristkravet',
-      '33.4',
-      { type: 'krav', spor: 'frist', innhold: { frister: [{ navn: 'Sluttfristen', dager: 20 }] } },
-    ],
     [
       'den første kravversjonen i vederlaget',
       '34.1.2',
@@ -1755,25 +1106,6 @@ describe('varselet om forholdet og datoen i grunnlagskravet (VS-U58, VS-U59)', (
       expect(s.avvist('TE', korrigering(s, 'klar_over_forholdet', '2026-10-03'))).toBeNull();
     }
   );
-
-  it('et eget varsel registrert etter det første fristkravet, skjuler ikke kravet: en korrigering til en dato etter kravet avvises (VS-U66)', () => {
-    // Påberopelsen er sendt 2. oktober og fristkravet uten varsel 3. oktober. Varselet etter
-    // § 33.4 registreres 4. oktober med den datoen, og korrigeringen sendes 5. oktober.
-    const s = medForhold(svikt);
-    s.send('TE', {
-      type: 'krav',
-      spor: 'frist',
-      innhold: { frister: [{ navn: 'Sluttfristen', dager: 20 }] },
-      utdypning: BESKRIVELSE,
-    });
-    s.send('TE', registrering('frist', '33.4', '2026-10-04'));
-    expect(s.u().spor.frist.varsler['33.4'], 'forutsetning: varselet er registrert').toBeDefined();
-    expect(s.avvisning('TE', korrigering(s, 'klar_over_forholdet', '2026-10-04'))).toMatchObject({
-      regel: 'VARSEL_FOER_GRUNNLAGSDATOEN',
-      melding: expect.stringContaining('punkt 33.4 ble sendt 3. oktober 2026'),
-    });
-    expect(s.avvist('TE', korrigering(s, 'klar_over_forholdet', '2026-10-03'))).toBeNull();
-  });
 
   // VS-U70 og VS-U66, med kontrollsakene for samme dato og en tidligere dato.
   it.each([
@@ -1903,58 +1235,6 @@ describe('varselet etter § 32.2 er det første grunnlagskravet (VS-U86 punkt 6 
     // LV-U49: brevet rettidigheten gjelder, står under Deres ref.
     expect(rad.data.deres_ref).toContain('K201-KOE-017-01');
     expect(s.u().forstaatt).toBe(true);
-  });
-
-  it('en lagret påberopelse etter § 32.2 som viser til versjon 2, gjør saken ikke forstått, og en som viser til versjon 1, forstås (VS-U86 punkt 6)', () => {
-    const lagret = (versjon: 0 | 1) => {
-      const s = medToVersjoner();
-      const krav = s.u().spor.forhold.krav;
-      s.rad('BH', {
-        svar: [
-          {
-            id: randomUUID(),
-            spor: 'forhold',
-            gjelder: krav[1]!.id,
-            standpunkter: [
-              {
-                id: randomUUID(),
-                art: 'rettidighet',
-                gjelder: krav[versjon]!.id,
-                hjemmel: '32.2',
-                i_tide: false,
-              },
-              { id: randomUUID(), art: 'forhold', resultat: 'avslaatt' },
-            ],
-          },
-        ],
-        opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-10-04' }],
-        ...SOM_BREV,
-      });
-      return s.u();
-    };
-    const kontroll = lagret(0);
-    expect(kontroll.forstaatt, JSON.stringify(kontroll.begrensninger)).toBe(true);
-    expect(lagret(1).forstaatt).toBe(false);
-  });
-
-  it('et varsel etter § 32.2 TE registrerer etter svaret, markerer standpunktet, og svaret står med virkningen det hadde (VS-U86 punkt 10, OV-U5)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    svarPaaGjeldende(s, false);
-    const gjeldende = s.u().spor.forhold.gjeldendeSvar!;
-    const rettidighet = gjeldende.standpunkter.find((p) => p.art === 'rettidighet');
-    expect(rettidighet, 'forutsetning: svaret har et standpunkt om rettidigheten').toBeDefined();
-    s.send('TE', {
-      type: 'registrert_brev',
-      ...SOM_BREV,
-      innhold: [varselpunktet({ hjemmel: '32.2' })],
-      sendt: '2026-09-28',
-      dokumentasjon: [randomUUID()],
-    });
-    const u = s.u();
-    expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
-    expect(u.svar[gjeldende.id].gjaldtEtAnnetVarsel).toEqual([rettidighet!.id]);
-    expect(u.svar[gjeldende.id].virkninger).toEqual(gjeldende.beslutningsgrunnlag.virkninger);
   });
 });
 

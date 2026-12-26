@@ -9,12 +9,8 @@ import { lesJournal, standpunkterISvaret } from '../format/leser.ts';
 import type { Journalrad } from '../typer.ts';
 import { partensTekster } from '../format/blanketten.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
-import type { Svarutkast } from '../kommandoer/kommando.ts';
-import { lagForUtkastet } from '../kommandoer/lag.ts';
-import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import { begrunnelsenKanAvvisesSomSvar, foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
-import { visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
 import {
@@ -172,8 +168,6 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     };
     const innsigelsene = (s: ReturnType<typeof sak>) =>
       innsigelseneFoer(s.u(), 'frist').map((x) => x.hjemmel);
-    const dagene = (s: ReturnType<typeof sak>) =>
-      s.u().spor.frist.gjeldendeSvar!.utregning as unknown;
 
     it('brevet med svaret på det nye kravet viser til brevet innsigelsen først sto i', () => {
       const { s } = medNyttKrav();
@@ -195,34 +189,6 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       ).toHaveLength(1);
       expect(innsigelsene(s)).toEqual([]);
     });
-
-    it('et svar lagt til som ikke nevner svaret på forespørselen, leses med innsigelsen, og den står', () => {
-      const { s, dag } = medNyttKrav();
-      expect(innsigelsene(s), 'forutsetning').toEqual(['33.6.2']);
-      const utkast = lagForUtkastet(
-        svar('frist', s.krav('frist'), medFristen(vurderingen)) as Svarutkast & { spor: 'frist' },
-        s.u(),
-        KJERNE.regler
-      );
-      expect(utkast.standpunkter.find((x) => x.art === 'dager')?.forutsetninger).toEqual([
-        { innsigelse: '33.6.2' },
-      ]);
-      s.send('BH', svaret(s, vurderingen, dag));
-      expect(s.u().spor.frist.gjeldendeSvar!.beslutningsgrunnlag.innsigelser_lest_med).toEqual([
-        expect.objectContaining({ hjemmel: '33.6.2' }),
-      ]);
-      expect(dagene(s)).toMatchObject({
-        frister: [{ godkjent_dager: 0, subsidiaert_godkjent_dager: 20 }],
-      });
-      expect(innsigelsene(s)).toEqual(['33.6.2']);
-    });
-
-    it('kontrollsak: uten innsigelse før påberoper det samme svaret ingenting', () => {
-      const { s, dag } = medNyttKrav(true);
-      s.send('BH', svaret(s, vurderingen, dag));
-      expect(dagene(s)).toMatchObject({ frister: [{ godkjent_dager: 20 }] });
-      expect(innsigelsene(s)).toEqual([]);
-    });
   });
 
   it('VS-U19: forespørselen avvises når TE har krevd dager, og bare BH kan sende den', () => {
@@ -230,153 +196,31 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     s.send('TE', PAABEROPELSE);
     expect(s.avvist('TE', foresporsel)).toBe('FEIL_PART');
     s.send('TE', FRISTKRAV);
+    // VS-U163 punkt 4 fjerner sperren. Den hører til steg 4 (fristen) i #3552.
     expect(s.avvist('BH', foresporsel)).toBe('FRISTKRAV_SENDT');
   });
 
-  const fristkravLagtTil = {
-    krav: [
-      { id: 'K-lagt-til', spor: 'frist', frister: [{ id: 'f1', navn: 'Sluttfristen', dager: 20 }] },
-    ],
-    opplysninger: [{ id: 'O-sendt', hva: 'sendt', dato: '2026-10-01' }],
-    ...SOM_BREV,
-  };
-
-  it('VS-U88 punkt 3: en forespørsel etter et fristkrav lagt til med kravskjemaet gjør saken uforstått', () => {
-    const utsagnet = (() => {
-      const k = sak();
-      k.send('TE', PAABEROPELSE);
-      return (k.send('BH', foresporsel).data.utsagn as Data[])[0];
-    })();
-    const forstaatt = (medKravet: boolean) => {
-      const s = sak();
-      s.send('TE', PAABEROPELSE);
-      if (medKravet) s.rad('TE', structuredClone(fristkravLagtTil));
-      s.rad('BH', { utsagn: [{ ...utsagnet, id: randomUUID() }] });
-      return s.u().forstaatt;
-    };
-    expect(forstaatt(false), 'kontrollsak: forespørselen uten kravet').toBe(true);
-    expect(forstaatt(true)).toBe(false);
-  });
-
-  /** Fristkravet lagt til med datoen `sendt`, regnet fra dagen forespørselen ble sendt. */
-  const fristkravMedDato = (sendt: string) => ({
-    ...utenFelt(FRISTKRAV, 'utdypning'),
-    sendt,
-    ...SOM_BREV,
-    dokumentasjon: [randomUUID()],
-  });
-  const kravetLagtTil = (sendt: (foresporselen: string) => string) => {
-    const { s, f, rad } = medForesporsel();
-    const dag = rad.tidsstempel.slice(0, 10);
-    const krav = (s.send('TE', fristkravMedDato(sendt(dag))).data.krav as Data[])[0];
-    return { s, f, krav, dag };
-  };
-
-  it('OV-U109: et fristkrav lagt til, sendt før forespørselen, godtas uten å svare på den, og forespørselen er ikke ubesvart', () => {
-    const { s, f, krav, dag } = kravetLagtTil(() => '2026-09-26');
-    expect(krav.gjelder, 'HF-U1').toBeUndefined();
-    const u = s.u();
-    expect(u.forstaatt).toBe(true);
-    // Forespørselen er sendt fra løsningen, så dagen er dagen den ble registrert (VS-U8).
-    expect(u.spor.frist.foresporsler).toEqual([
-      { foresporsel: f, svar: null, medKrav: false, kravFoer: krav.id, sendt: dag },
-    ]);
-    expect(visning(u, GJELDENDE_REGLER).merknader).toContain('krav_foer_foresporselen');
-    expect(visning(u, GJELDENDE_REGLER).spor.frist.betegnelse).not.toBe(
-      'spesifisert_krav_etterspurt'
-    );
-    expect(s.avvist('TE', { type: 'foresporselssvar', gjelder: f, utdypning: begrunnelseB })).toBe(
-      'KRAV_FOER_FORESPORSELEN'
-    );
-    expect(foresporselForFristsvar(u), 'ingen virkning etter § 33.6.2 i et nytt svar').toBeNull();
-    // Et nytt krav fra løsningen svarer heller ikke på forespørselen.
-    const nytt = (s.send('TE', FRISTKRAV).data.krav as Data[])[0];
-    expect(nytt.gjelder).toBeUndefined();
-    expect(s.u().forstaatt).toBe(true);
-  });
-
-  it('kontrollsak OV-U109, OV-U104: et fristkrav sendt samme dag som forespørselen svarer på den, og rekkefølgen er ukjent', () => {
-    const { s, f, krav } = kravetLagtTil((dag) => dag);
-    expect(krav.gjelder).toBe(f);
-    const u = s.u();
-    expect(u.spor.frist.foresporsler[0].kravFoer).toBeNull();
-    expect(u.sendtSammeDag).toEqual([{ element: krav.id, med: f }]);
-    expect(visning(u, GJELDENDE_REGLER).merknader).toContain('sendt_samme_dag');
-  });
-
-  it('OV-U109, MM-U50 punkt 1: et krav sendt før forespørselen, lagt til etter svaret på kravet som besvarte den, gir ingen virkning etter § 33.6.2 i et svar skrevet etterpå', () => {
-    const { s, f } = medForesporsel();
-    const besvarte = (s.send('TE', FRISTKRAV).data.krav as Data[])[0];
-    const svaret = fristsvar(
-      s,
-      { ...utenFelt(FRIST_FULLT[0], 'spesifisert_krav_ok'), foresporsel_svar_ok: false },
-      { resultat: 'avslaatt', godkjent_dager: 0 }
-    );
-    expect(foresporselForFristsvar(s.u()), 'kontrollsak: før kravet er lagt til').toEqual({
-      art: 'svar',
-      gjelder: besvarte.id,
-    });
-    const eldre = (s.send('TE', fristkravMedDato('2026-09-26')).data.krav as Data[])[0];
-    const u = s.u();
-    expect(u.forstaatt).toBe(true);
-    expect(u.spor.frist.kravUtenforRekken.map((k) => k.id)).toEqual([eldre.id]);
-    expect(u.spor.frist.foresporsler).toEqual([
-      {
-        foresporsel: f,
-        svar: besvarte.id,
-        medKrav: true,
-        kravFoer: eldre.id,
-        sendt: expect.any(String),
-      },
-    ]);
-    expect(foresporselForFristsvar(u)).toBeNull();
-    // Svaret sendt før kravet ble lagt til, står med påberopelsen.
-    const svar = (svaret.data.svar as Data[])[0];
-    expect(
-      (svar.standpunkter as Data[]).some((p) => p.hjemmel === '33.6.2' && p.gjelder === besvarte.id)
-    ).toBe(true);
-    expect(u.svar[svar.id as string].svar.standpunkter.map((p) => p.art)).toContain('rettidighet');
-  });
-
-  it('OV-U111: etter et krav sendt før forespørselen sperrer løsningen ikke påberopelsen etter punkt 33.6.1 mot kravet som svarte på den', () => {
-    const paaberopt = { ...FRIST_FULLT[0], spesifisert_krav_ok: false, dager_maatte_forstaa: 20 };
-    const brev = (s: ReturnType<typeof sak>, vurderinger: Data) => ({
-      type: 'brev',
-      svar: [
-        svar('frist', s.krav('frist'), vurderinger, { resultat: 'godkjent', godkjent_dager: 20 }),
-      ],
-    });
-    const { s } = medForesporsel();
-    s.send('TE', FRISTKRAV);
-    expect(
-      s.avvist('BH', brev(s, { ...paaberopt, foresporsel_svar_ok: true })),
-      'kontrollsak: fjerde ledd før det eldre kravet er lagt til'
-    ).toBe('UGYLDIG_VURDERING');
-    s.send('TE', fristkravMedDato('2026-09-26'));
-    expect(s.avvist('BH', brev(s, paaberopt))).toBeNull();
-  });
-
-  it('VS-U88 punkt 3: et fristkrav lagt til med kravskjemaet stopper forespørselen fra løsningen', () => {
+  it('et fristkrav i et dokument stopper ikke forespørselen, og et krav fra løsningen gjør det (OV-U150 punkt 1, VS-U88 punkt 3)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
-    s.rad('TE', {
-      krav: [
-        {
-          id: randomUUID(),
-          spor: 'frist',
-          frister: [{ id: 'f1', navn: 'Sluttfristen', dager: 20 }],
-        },
-      ],
-      opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-10-01' }],
+    s.send('TE', {
+      type: 'registrert_brev',
+      innhold: [{ avsender: 'TE', art: 'krav', spor: 'frist' }],
       ...SOM_BREV,
+      sendt: '2026-10-01',
+      dokumentasjon: [randomUUID()],
     });
-    expect(s.avvist('BH', foresporsel)).toBe('FRISTKRAV_SENDT');
+    expect(s.avvist('BH', foresporsel)).toBeNull();
+    s.send('TE', FRISTKRAV);
+    // VS-U163 punkt 4 fjerner sperren. Den hører til steg 4 (fristen) i #3552.
+    expect(s.avvist('BH', foresporsel), 'kontrollsak').toBe('FRISTKRAV_SENDT');
   });
 
   it('VS-U33: et fristkrav fremmet i appen stopper forespørselen (kontrollsak)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     s.send('TE', FRISTKRAV);
+    // VS-U163 punkt 4 fjerner sperren. Den hører til steg 4 (fristen) i #3552.
     expect(s.avvist('BH', foresporsel)).toBe('FRISTKRAV_SENDT');
   });
 
@@ -1072,10 +916,9 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       regel: 'PAABEROPELSE_IKKE_SENDT',
       melding: 'Påberopelsen må være sendt før du kan sende forespørselen.',
     });
-    // VS-U34, C1 i #2056: varselet fra kravskjemaet skrives først, så avvisningen er varselets.
-    expect(uten.avvisning('TE', FRISTKRAV)).toEqual({
+    expect(uten.avvisning('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] })).toEqual({
       regel: 'PAABEROPELSE_IKKE_SENDT',
-      melding: 'Varselet etter punkt 33.4: Påberopelsen må være sendt før du kan varsle.',
+      melding: 'Påberopelsen må være sendt før du kan varsle.',
     });
     expect(uten.avvisning('TE', FRISTKRAV)).toEqual({
       regel: 'PAABEROPELSE_IKKE_SENDT',
@@ -1100,6 +943,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     const medKrav = sak();
     medKrav.send('TE', PAABEROPELSE);
     medKrav.send('TE', FRISTKRAV);
+    // VS-U163 punkt 4 fjerner sperren. Den hører til steg 4 (fristen) i #3552.
     expect(medKrav.avvisning('BH', foresporsel)).toEqual({
       regel: 'FRISTKRAV_SENDT',
       melding:

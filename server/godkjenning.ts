@@ -65,7 +65,7 @@ export interface FramlagtBrev {
 export interface NyPakke {
   pakkeId: string;
   sakId: string;
-  /** Versjonen av saken svaret ble lagt fram på. Er saken endret siden, sendes svaret ikke (GFK-U7). */
+  /** Versjonen av saken svaret ble lagt fram på. */
   saksversjon: number;
   brev: FramlagtBrev;
   /** Vedleggene svaret viser til, som godkjenneren får se. */

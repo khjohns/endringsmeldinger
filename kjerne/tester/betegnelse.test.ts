@@ -131,13 +131,7 @@ const fristkrav: Steg = (sak) =>
   });
 const krav: Steg = (sak) => [paaberopelse, vederlagskrav, fristkrav].forEach((s) => s(sak));
 const varselIFristen: Steg = (sak) =>
-  sak.send('TE', {
-    type: 'registrert_brev',
-    ...SOM_BREV,
-    innhold: [varselpunktet({ hjemmel: '33.4' })],
-    sendt: '2026-10-01',
-    dokumentasjon: [randomUUID()],
-  });
+  sak.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
 const foresporsel: Steg = (sak) =>
   sak.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
 const forloepA: Steg = (sak) => {
@@ -210,7 +204,7 @@ describe('betegnelsen per spor (MM-U30, #1043)', () => {
     });
   });
 
-  it('et registrert varsel uten krav gir «Varslet»', () => {
+  it('et varsel uten krav gir «Varslet»', () => {
     expect(betegnelser(paaberopelse, varselIFristen).frist).toBe('varslet');
   });
 

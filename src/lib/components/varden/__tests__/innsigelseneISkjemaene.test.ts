@@ -15,9 +15,7 @@ import { dagenTil, forloep } from '#kjerne/tester/innsigelsesforloep.ts';
 import {
   FELLES,
   FORESPORSELEN,
-  forSent,
   svarer,
-  svaret,
   TILFELLENE,
   tilfellene,
   type Tilfellet,
@@ -266,21 +264,6 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
     expect(mot.map((m) => Number(m?.[1]))).toEqual(brevene);
     expect(Number(mot[0]![2])).toBeLessThan(brevene[0]!);
     expect(Number(mot[1]![2])).toBeGreaterThan(brevene[0]!);
-  });
-
-  it('§ 33.4: står innsigelsen etter en e-post fra samme dag med «i tide», fylles ikke oppgivelsen ut i det neste svaret (OV-U104, VS-U137 punkt 3 og 14)', async () => {
-    const { s, dokument, dag, nyVersjon } = forSent('33.4', true);
-    nyVersjon();
-    s.send('BH', svaret(s, 'frist', FELLES['33.4'].svar(s, true), dag));
-    const epost = s.u().spor.frist.gjeldendeSvar!;
-    expect(epost.standpunkter, 'forutsetning').toContainEqual(
-      expect.objectContaining({ hjemmel: '33.4', iTide: true })
-    );
-    await svarskjemaet({ s, dokument: epost.dokument, dag }, '33.4', true);
-    const { nummer } = brevet(s.u(), dokument)!;
-    expect(tekst(innsigelsene()[0]!)).toMatch(
-      new RegExp(`gjeldende i brev ${nummer} .*Svaret gjentar innsigelsen\\.$`)
-    );
   });
 
   // Der svaret på forespørselen var en begrunnelse, har spørsmålet et svar til (VS-U95), så det står under innsigelsen.

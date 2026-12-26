@@ -7,6 +7,7 @@
 
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { SOM_BREV } from './brevet.ts';
 import { lesJournal } from '../format/leser.ts';
 import { KJERNE } from '../versjon.ts';
 import {
@@ -110,16 +111,16 @@ describe('forbeholdet og når henvisningen kan stå (GR-U34 punkt 1 og 3, GR-U43
     const s = sakMedKrav();
     expect(
       s.avvisning('BH', {
-        ...brev(s, EPOSTEN),
+        type: 'registrert_brev',
+        innhold: [{ avsender: 'BH', art: 'svar', spor: 'vederlag' }],
+        ...SOM_BREV,
         sendt: '2026-10-05',
-        korrespondansetype: 'brev',
         dokumentasjon: [randomUUID()],
+        svart_utenfor_loesningen: EPOSTEN,
       })
     ).toMatchObject({
       regel: 'UGYLDIG_FORM',
-      melding: expect.stringContaining(
-        '$.svart_utenfor_loesningen: en registrering har ikke feltet'
-      ),
+      melding: expect.stringContaining('$.svart_utenfor_loesningen: ukjent felt'),
     });
   });
 });

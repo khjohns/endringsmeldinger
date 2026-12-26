@@ -304,6 +304,14 @@ describe('rettet dato for varselet (VS-U146 punkt 11 og 17)', () => {
     );
   });
 
+  it('måler en ny retting mot den sist oppgitte datoen, så den kan rettes tilbake til den første (MM-U63)', () => {
+    const { s, d } = byggetPaaDokumentet();
+    s.send('TE', rett(d.varsel, '2026-09-18'));
+    expect(s.avvist('TE', rett(d.varsel, '2026-09-18'))).toBe('DATOEN_ER_UENDRET');
+    s.send('TE', rett(d.varsel, '2026-09-20'));
+    expect(varslene(s)[0]!.henvisning.dato).toBe('2026-09-20');
+  });
+
   it('avviser den samme datoen, og en etter påberopelsen', () => {
     const { s, d } = byggetPaaDokumentet();
     expect(s.avvist('TE', rett(d.varsel, '2026-09-20'))).toBe('DATOEN_ER_UENDRET');

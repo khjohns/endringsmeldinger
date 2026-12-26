@@ -6,6 +6,7 @@
 
 import { BREVFELTENE } from '../../../kjerne/kommandoer/kommando.ts';
 import { erObjekt } from '../../../kjerne/format/skjema.ts';
+import type { Journalrad, LagtTil } from '../../../kjerne/typer.ts';
 import { ukjenteFeltmelding } from './kroppsfelt.ts';
 
 const NY_SAK = new Set([
@@ -31,6 +32,46 @@ const VARSEL_I_NY_SAK = new Set([
   'beskrivelse',
   'dokumentasjon',
 ]);
+
+/**
+ * Kommandoen som legger til dokumentet med varselet etter punkt 32.2, av `varsel` i kroppen (VS-U146
+ * punkt 10). Dokumentet er varselet fra totalentreprenøren.
+ */
+export const dokumentetINySak = (varsel: Record<string, unknown>): Record<string, unknown> => ({
+  ...varsel,
+  type: 'registrert_brev',
+  innhold: [{ avsender: 'TE', art: 'varsel', spor: 'forhold', hjemmel: '32.2' }],
+});
+
+/**
+ * Dokumentet i brevet klienten lager, der ID-en står i henvisningene. Serveren lager ID-en når saken lagres,
+ * så klienten bruker denne, og `medVarseletI` setter inn den riktige.
+ */
+export const DOKUMENTET_I_NY_SAK = '00000000-0000-0000-0000-000000000000';
+
+/**
+ * Påberopelsen som bygger på varselet i raden `dokumentetINySak` ga (VS-U146 punkt 9 og 10), med ID-en til
+ * raden i henvisningene i brevet klienten så.
+ */
+export function medVarseletI(
+  krav: Record<string, unknown>,
+  dokumentet: Journalrad
+): Record<string, unknown> {
+  const { innhold, sendt } = dokumentet.data as unknown as Pick<LagtTil, 'innhold' | 'sendt'>;
+  const medId = (verdi: unknown): unknown =>
+    JSON.parse(JSON.stringify(verdi), (felt, v: unknown) =>
+      felt === 'dokument' && v === DOKUMENTET_I_NY_SAK ? dokumentet.event_id : v
+    );
+  return {
+    ...krav,
+    ...Object.fromEntries(
+      (['inndeling', 'blankettramme'] as const)
+        .filter((felt) => krav[felt] !== undefined)
+        .map((felt) => [felt, medId(krav[felt])])
+    ),
+    varsler: [{ dokument: dokumentet.event_id, varsel: innhold[0].varsel_id, dato: sendt }],
+  };
+}
 
 /** En UUID med små bokstaver, som basen krever (51422). Samme mønster som `UUID` i `datalag.ts`. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -63,6 +104,9 @@ export function feilINySak(kropp: Record<string, unknown>): string | null {
     return 'paaberopelse.innhold må være et objekt uten tittel; tittelen står i tittel.';
   const brevfelt = BREVFELTENE.find((felt) => felt in paaberopelse);
   if (brevfelt) return `paaberopelse har ikke ${brevfelt}. Feltet står i kroppen for ny sak.`;
+  // Klienten har ikke ID-ene i saken som lages, så varselet utenfor løsningen står i `varsel`.
+  if ('varsler' in paaberopelse)
+    return 'paaberopelse har ikke varsler. Et varsel gitt utenfor løsningen står i varsel.';
   if (varsel !== undefined) {
     if (!erObjekt(varsel))
       return 'varsel må være et objekt med sendt, korrespondansetype og dokumentasjon.';
@@ -73,7 +117,7 @@ export function feilINySak(kropp: Record<string, unknown>): string | null {
     const ider = vedleggIder(paaberopelse);
     const utenfor = varsel.dokumentasjon.filter((v) => !ider.includes(v.toLowerCase()));
     if (utenfor.length)
-      return `Dokumentet med varselet legges ved påberopelsen (VS-U38), men ${utenfor.join(', ')} står ikke i paaberopelse.dokumentasjon.`;
+      return `Dokumentet med varselet legges ved påberopelsen, men ${utenfor.join(', ')} står ikke i paaberopelse.dokumentasjon.`;
   }
   return null;
 }

@@ -3,12 +3,9 @@
  * telleregelen og forløp i den samme formen, så hver rad leses av en journal kjernen har skrevet.
  */
 
-import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { rapporten, type Rapporten } from '../utledning/rapport.ts';
 import { minnebane } from './bane.ts';
-import { SOM_BREV } from './brevet.ts';
-import { PAABEROPELSE, sak, svar } from './brevsak.ts';
 import { sakskodeFra } from './brukerforloep.ts';
 import { kjoer, MAALMODELL, type Forloep, type Kjoering } from './kjoerer.ts';
 import type { Handling } from './klient.ts';
@@ -48,9 +45,6 @@ async function rapportFor(
   for (const [kode, bane] of k.saker) tekst = tekst.replaceAll(bane.sakId, kode);
   return JSON.parse(tekst) as Rapporten;
 }
-
-/** Et brev sendt utenfor løsningen og lagt til. */
-const lagtTil = (sendt: string) => ({ ...SOM_BREV, sendt, dokumentasjon: [randomUUID()] });
 
 const bevissaken = (id: string) => MAALMODELL.forlop.find((f) => f.id === id)!.steg;
 const koen = (r: Rapporten, kode: string) => r.koene.find((x) => x.sak_id === kode)!;
@@ -296,67 +290,6 @@ describe('raden for en KOE', () => {
     const rad = koen(await rapportFor(steg), 'KOE-17').vederlag;
     expect(rad.svar?.prinsipalt).toMatchObject({ beloep: null, antall_uten_fast_beloep: 1 });
     expect(rad.enigheter).toMatchObject([{ beloep: null, uten_fast_beloep: ['P1'] }]);
-  });
-
-  it('et svar lagt til som ikke sier noe om varselet, er subsidiært når det leses med innsigelsen fra svaret før (VS-U119, U-7)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    const svarPaaForholdet = (sendt: string, vurderinger: Record<string, unknown>) =>
-      s.send('BH', {
-        type: 'brev',
-        ...lagtTil(sendt),
-        svar: [svar('forhold', s.u().spor.forhold.gjeldendeKrav!.id, vurderinger, {}, null)],
-      });
-    svarPaaForholdet('2026-10-02', { resultat: 'godkjent', grunnlag_varslet_i_tide: false });
-    s.send('TE', PAABEROPELSE);
-    svarPaaForholdet('2026-10-04', { resultat: 'godkjent' });
-    const r = rapporten([{ sakId: 's', lest: s.u().journal, u: s.u() }], DATO);
-    expect(r.koene[0].forhold.svar).toEqual({ resultat: 'godkjent', subsidiaert: true });
-  });
-
-  it('har partene oppgitt hver sin dato for samme brev, står begge, med parten (OV-U123 punkt 11, U-9)', () => {
-    const s = sak();
-    const krav = s.send('TE', {
-      type: 'krav',
-      spor: 'forhold',
-      innhold: {
-        hovedkategori: 'endring',
-        underkategori: 'irregulaer_endring',
-        paalegg_mottatt: '2026-09-15',
-      },
-      ...lagtTil('2026-09-28'),
-    });
-    s.send('BH', {
-      type: 'registrert_brev',
-      ...lagtTil('2026-09-30'),
-      innhold: [{ avsender: 'TE', art: 'annet', spor: 'forhold' }],
-      beskrivelse: 'Samme brev',
-      samme_korrespondanse: krav.event_id,
-    });
-    const r = rapporten([{ sakId: 's', lest: s.u().journal, u: s.u() }], DATO);
-    expect(r.koene[0].forhold.uten_svar).toEqual({
-      sendt: [
-        { dato: '2026-09-28', oppgitt_av: 'TE' },
-        { dato: '2026-09-30', oppgitt_av: 'BH' },
-      ],
-      dager: 22,
-    });
-  });
-
-  it('dagene er ukjente i det prinsipale laget og i enigheten når svaret ikke oppgir dagene byggherren måtte forstå (VS-U88 punkt 11, #3222)', async () => {
-    const r = await rapportFor([
-      paaberopelsen('KOE-17'),
-      svaret('KOE-17', [forholdet('godkjent', true)]),
-      ...bevissaken('F-3222-2').map((h) => ({ ...h, sak: 'KOE-17' })),
-    ]);
-    const { svar, enigheter } = koen(r, 'KOE-17').frist;
-    expect(svar?.frister).toMatchObject([
-      {
-        prinsipalt: { resultat: null, dager: null },
-        subsidiaert: { resultat: 'godkjent', dager: 6 },
-      },
-    ]);
-    expect(enigheter).toMatchObject([{ frister: [{ dager: null }] }]);
   });
 });
 

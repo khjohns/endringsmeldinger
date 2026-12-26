@@ -27,6 +27,7 @@ import {
   type Oppsett,
   type Testbruker,
   lastOppVedlegg,
+  varselIDokument,
 } from './testbase.ts';
 import { tapSvaretNaarLagret } from './forbindelse.ts';
 import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
@@ -44,7 +45,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('nedlasting av et sendt brev som PDF', ()
     sak = await opprettKjernesak(o);
     const krav = await sendKommando(server.url, o, sak, { versjon: 1 });
     if (krav.status !== 201) throw new Error(`Kravet ble avvist: ${JSON.stringify(krav.kropp)}`);
-    // Et registrert varsel må vise til dokumentasjonen av brevet som ble sendt utenfor appen.
+    // Et dokument har alltid en fil (OV-U153).
     const opplastet = await lastOppVedlegg(server.url, {
       bruker: o.te,
       prosjektId: o.prosjekt.id,
@@ -60,15 +61,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('nedlasting av et sendt brev som PDF', ()
       kropp: {
         expected_version: 2,
         kommando_id: randomUUID(),
-        kommando: {
-          type: 'varsel',
-          varsler: [{ hjemmel: '33.4' }],
-          sendt: '2026-10-01',
-          korrespondansetype: 'brev' as const,
-          sendemaate: 'post' as const,
-          beskrivelse: 'Brevet ble sendt utenfor løsningen.',
-          dokumentasjon: [vedleggId],
-        },
+        kommando: varselIDokument([vedleggId]),
       },
     });
     if (varsel.status !== 201)
@@ -170,7 +163,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('nedlasting av et sendt brev som PDF', ()
     expect(await antall()).toBe(1);
   });
 
-  it('et registrert brev er sendt utenfor appen og gir 409 uten PDF', async () => {
+  it('et dokument lagt til i saken har ingen PDF herfra og gir 409', async () => {
     const { journal } = await lest();
     const svar = await lastNed(o.te, journal[2]!.event_id);
     expect(svar.status).toBe(409);

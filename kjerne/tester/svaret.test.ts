@@ -79,8 +79,9 @@ const IKKE_HINDRET =
   'Årsakssammenheng punkt\u00a033.1 Byggherren legger ikke til grunn at fremdriften er hindret, eller at en hindring skyldes forholdet. Byggherren avslår derfor kravet om fristforlengelse.';
 const DAGER_FOR_SENT =
   'Kravet om antall dager punkt\u00a033.6.1 Byggherren gjør gjeldende at kravet om antall dager kom for sent. Byggherren mener derfor at totalentreprenøren bare har krav på den fristforlengelsen byggherren måtte forstå at totalentreprenøren hadde krav på.';
+// VS-U146 punkt 9: kravet i brev 3 er selv varselet.
 const VARSELET_FOR_SENT =
-  '2 Varsel om fristforlengelse\n\nVarselet punkt\u00a033.4 Byggherren gjør gjeldende at varselet i totalentreprenørens brev av 28. september 2026 kom for sent. Byggherren mener derfor at kravet om fristforlengelse er tapt.';
+  '2 Varsel om fristforlengelse\n\nVarselet punkt\u00a033.4 Byggherren gjør gjeldende at varselet i brev 3 av 4. oktober 2026 kom for sent. Byggherren mener derfor at kravet om fristforlengelse er tapt.';
 const INNSIGELSEN_33_4 =
   'innsigelsen om for sent varsel etter punkt\u00a033.4 (del 2) ikke fører frem';
 const FORBEHOLD_BH = 'Byggherrens forbehold';
@@ -735,29 +736,6 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     );
   });
 
-  it('et krav lagt til med kravskjemaet blir gjeldende krav, og byggherren svarer på det fra løsningen (OV-U80, OV-U98)', () => {
-    const s = sak();
-    const id = randomUUID();
-    s.rad('TE', {
-      krav: [
-        { id, spor: 'forhold', hovedkategori: 'endring', underkategori: 'irregulaer_endring' },
-      ],
-      opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-09-30' }],
-      ...SOM_BREV,
-    });
-    const u = s.u();
-    expect(u.forstaatt).toBe(true);
-    expect(u.spor.forhold.gjeldendeKrav?.id, 'kravet er gjeldende krav (OV-U80)').toBe(id);
-    const godkjent = {
-      type: 'brev',
-      svar: [svar('forhold', id, { resultat: 'godkjent', grunnlag_varslet_i_tide: true })],
-    };
-    expect(
-      s.avvist('BH', godkjent),
-      'samme virkning som et krav fra løsningen (OV-U80)'
-    ).toBeNull();
-  });
-
   it('et krav fra appen uten beskrivelse gir ingen godkjenning som endringsordre (GR-U14)', () => {
     const s = sak();
     // Et krav fra en annen skriver uten brevtekst, som en eldre TS-versjon.
@@ -1255,7 +1233,7 @@ describe('aksepten (LV-U4 punkt 6)', () => {
     ]);
   });
 
-  it('aksepten av svaret på forholdet viser til påberopelsen av forholdet, ikke «grunnlaget» (LV-U41, #2029)', () => {
+  it('aksepten av svaret på forholdet viser til påberopelsen av forholdet, ikke «grunnlaget», og sier hvilke krav som faller bort (LV-U41, #2029, VS-U146 punkt 12 og 20)', () => {
     const s = sakMedKrav();
     s.send('BH', {
       type: 'brev',
@@ -1273,7 +1251,7 @@ describe('aksepten (LV-U4 punkt 6)', () => {
       regelversjon: KJERNE.regler.versjon,
     });
     expect(laast(rad)).toEqual([
-      'Totalentreprenøren godtar byggherrens svar på påberopelsen av irregulær endring i brev K201-KOE-017-04 av 5. oktober 2026.',
+      'Totalentreprenøren godtar byggherrens svar på påberopelsen av irregulær endring i brev K201-KOE-017-04 av 5. oktober 2026. Kravet om justering av vederlaget i brev K201-KOE-017-02 av 3. oktober 2026 og kravet om fristforlengelse i brev K201-KOE-017-03 av 4. oktober 2026 faller bort. Saken er avsluttet.',
     ]);
   });
 
@@ -1408,35 +1386,6 @@ describe('protest og senere begrunnelse sendes som innlegg (MM-U48, KA-U46)', ()
     ).toBe(kontroll.forhold);
   });
 
-  it('OV-U104, OV-U102: et krav utenfor rekken sendt samme dag som det egne varselet etter § 33.4, står i sendtSammeDag med det', () => {
-    const merket = (kravet: string) => {
-      const s = sak();
-      s.send('TE', PAABEROPELSE);
-      const varsel = randomUUID();
-      s.rad('TE', {
-        utsagn: [{ id: varsel, art: 'varsel', hjemmel: '33.4' }],
-        opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-09-20' }],
-        ...SOM_BREV,
-      });
-      // Samme frist som i kravet fra løsningen (KA-U79), så bare datoen skiller dem.
-      const { frister } = (s.send('TE', FRISTKRAV).data.krav as Data[])[0];
-      const krav = randomUUID();
-      s.rad('TE', {
-        krav: [{ id: krav, spor: 'frist', frister }],
-        opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: kravet }],
-        ...SOM_BREV,
-      });
-      const u = s.u();
-      expect(u.forstaatt).toBe(true);
-      expect(u.spor.frist.kravUtenforRekken.map((k) => k.id)).toEqual([krav]);
-      return { u, krav, varsel };
-    };
-    const samme = merket('2026-09-20');
-    expect(samme.u.sendtSammeDag).toContainEqual({ element: samme.krav, med: samme.varsel });
-    const foer = merket('2026-09-19');
-    expect(foer.u.sendtSammeDag, 'kontrollsak: sendt dagen før varselet').toEqual([]);
-  });
-
   it('protest, bestridelse og senere begrunnelse er ukjente kommandoer for begge parter, og ingen hendelse skrives: de sendes som innlegg (MM-U48, KA-U46)', () => {
     const { s, brevet, svarId, rettidighet } = medSvaret();
     const foer = s.journal.length;
@@ -1484,8 +1433,7 @@ describe('protest og senere begrunnelse sendes som innlegg (MM-U48, KA-U46)', ()
     for (const spor of ['vederlag', 'frist'] as const) {
       expect(s.avvisning('TE', { type: 'ingen_krav', spor })).toEqual({
         regel: 'IKKE_I_FOERSTE_VERSJON',
-        melding:
-          '«Ingen krav» er ikke med i første versjon. Brevet kan registreres som dokumentasjon.',
+        melding: '«Ingen krav» er ikke med i første versjon. Brevet kan legges til som dokument.',
       });
       expect(s.avvist('BH', { type: 'ingen_krav', spor })).toBe('FEIL_PART');
     }
@@ -1641,13 +1589,6 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     erstatter: s.u().spor.vederlag.gjeldendeSvar!.id,
     svar: svar('vederlag', s.krav('vederlag'), heltVederlag[0], heltVederlag[1]),
   });
-  /** Fristkravet uten varselet sendt utenfor appen, så TE kan oppgi varseldatoen senere (OV-U5). */
-  const fristkravUtenVarsel = {
-    type: 'krav',
-    spor: 'frist',
-    innhold: { frister: [{ navn: 'Sluttfristen', dager: 20 }] },
-    utdypning: 'Pelingen tar fire uker lenger.',
-  };
   const varseldato = () => ({
     type: 'registrert_brev',
     ...SOM_BREV,
@@ -1724,22 +1665,6 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     expect(s.avvist('TE', FRISTKRAV)).toBeNull();
   });
 
-  it('TEs opplysning om varseldato godtas i et spor som var avgjort (OV-U3, OV-U5)', () => {
-    const s = utenFrist();
-    s.send('TE', fristkravUtenVarsel);
-    s.send('BH', {
-      type: 'brev',
-      svar: [svar('frist', s.krav('frist'), FRIST_FULLT[0], FRIST_FULLT[1])],
-    });
-    const u = s.u();
-    expect(kraveneErAvgjort(u), 'forutsetning: kravene er avgjort').toBe(true);
-    expect(s.avvist('TE', varseldato())).toBeNull();
-    s.send('TE', varseldato());
-    const etter = s.u();
-    expect(etter.spor.frist.varsler['33.4'], 'varselet har virkning (OV-U5)').toBeDefined();
-    expect(kraveneErAvgjort(etter), 'varselet endrer ikke at kravene er avgjort').toBe(true);
-  });
-
   it('det første kravet i sporet gjør at kravene ikke lenger er avgjort, og det som var avgjort, kan fortsatt endres (MM-U34 punkt 12, OV-U3)', () => {
     const s = utenFrist();
     s.send('TE', FRISTKRAV);
@@ -1779,7 +1704,7 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     expect(bortfalletISporet(u, 'frist')?.art).toBe('trekk');
   });
 
-  it('med et brev lagt til som dokumentasjon sier visningen også at saken har dokumentasjon som ikke er sendt herfra (OV-U10, OV-U86)', () => {
+  it('et dokument endrer ikke statusen (OV-U150 punkt 1 og 4)', () => {
     const s = utenFrist();
     s.send('TE', {
       type: 'registrert_brev',
@@ -1793,7 +1718,7 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     expect(u.forstaatt, 'forutsetning: saken er forstått').toBe(true);
     expect(visning(u, GJELDENDE_REGLER).status).toEqual({
       kode: 'alle_krav_avgjort',
-      tekst: `${AVGJORT}. Saken har dokumentasjon som er registrert, men ikke sendt herfra.`,
+      tekst: AVGJORT,
     });
   });
 

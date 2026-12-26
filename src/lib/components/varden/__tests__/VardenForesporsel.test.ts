@@ -11,7 +11,7 @@ import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import type { Part } from '#kjerne/typer.ts';
-import { BETEGNELSE, FORESPORSELEN, FRISTEN } from '#lib/components/varden/tekster/index.ts';
+import { BETEGNELSE, FORESPORSELEN } from '#lib/components/varden/tekster/index.ts';
 import { registrerOppsett, sendBrevet } from './vardenOppsett.ts';
 
 registrerOppsett();
@@ -132,53 +132,10 @@ describe('Byggherrens forespørsel om antall dager i Varden (BF-47)', () => {
     expect(screen.queryByRole('button', { name: BE_OM })).toBeNull();
   });
 
-  it('U-8: et krav om dager lagt til med en dato før forespørselen gir merknaden ved forespørselen for begge partene, og ingen veiledning om virkningen (OV-U109, OV-U111)', async () => {
-    const kravFoer = async (d: Demosak) => {
-      const { vedlegg_id } = await d.lastOppVedlegg(
-        d.sakId,
-        new File(['brev'], 'krav.pdf'),
-        'demo'
-      );
-      // Totalentreprenøren legger kravet til, også når saken vises for byggherren.
-      const part = d.part;
-      d.part = 'TE';
-      await d.send(
-        d.sakId,
-        d.journal().at(-1)!.versjon,
-        '',
-        {
-          type: 'krav',
-          spor: 'frist',
-          innhold: { frister: [{ navn: 'Sluttfristen', dager: 20 }] },
-          sendt: '2026-09-16',
-          korrespondansetype: 'brev',
-          sendemaate: 'post',
-          beskrivelse: 'Brevet ble sendt utenfor løsningen.',
-          dokumentasjon: [vedlegg_id],
-        },
-        'demo'
-      );
-      d.part = part;
-    };
-    for (const part of ['TE', 'BH'] as const) {
-      const { kjernesak } = await aapneFristen('te-har-mottatt-foresporselen', part, kravFoer);
-      expect(kjernesak.utledning?.spor.frist.foresporsler[0]?.kravFoer).not.toBeNull();
-      await vis(kjernesak);
-      const rad = brevraden(4);
-      expect(rad.textContent).toMatch(
-        /Forespørselen ble sendt etter at totalentreprenøren hadde sendt et krav om fristforlengelse i totalentreprenørens brev av 16\.\s?september\s2026\. Forespørselen gjelder da bare hvis det kravet ikke angav og begrunnet antall dager etter punkt\s33\.6\.1 \(punkt\s33\.6\.2 første ledd\)\./
-      );
-      expect(within(screen.getByRole('main')).queryByText(/^Byggherren ba om dagene/)).toBeNull();
-      expect(screen.queryByRole('button', { name: /^Svar på forespørselen/ })).toBeNull();
-      document.body.innerHTML = '';
-    }
-  });
-
   it('U-8, kontrollsak: uten et krav før forespørselen står veiledningen og ingen merknad', async () => {
     const { kjernesak } = await aapneFristen('te-har-mottatt-foresporselen', 'BH');
     await vis(kjernesak);
     expect(brevraden(4).textContent).not.toMatch(/hadde sendt et krav/);
-    expect(FRISTEN.kravFoerForesporselen(null)).toMatch(/^Forespørselen ble sendt etter/);
   });
   it('#1905 punkt 3: byggherrens svar på et krav som svarer på forespørselen, spør om forespørselen og ikke om spesifiseringen etter punkt 33.6.1 (KA-U78 siste setning)', async () => {
     // Totalentreprenøren sender kravet med brevteksten, og kjernen knytter det til forespørselen.
