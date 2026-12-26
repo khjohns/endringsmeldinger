@@ -44,9 +44,13 @@
  * Med `--rapport` skrives eksempelprosjektet for BF-53 i testbasen, og bare rapportsiden kjøres
  * (`rapportside.ts`, #3101): skjermbilder i tre bredder og begge temaene, axe og Excel-fila.
  *
+ * Med `--godkjenning` legges hvert svar fra byggherren fram for godkjenneren, som er logget inn for
+ * seg. Godkjenneren returnerer det første svaret og godkjenner så hvert av dem på sidene i BF-56
+ * (`godkjenningside.ts`, #3533).
+ *
  * Med `--behold` står alt og kjører til Ctrl+C, med innlogging per side i nettleseren:
  * `http://localhost:5173/api/auth/catenda/login?return_to=/<prosjekt>/<sak>` med cookien
- * `bruker=te|bh` på den falske Catenda-adressen.
+ * `bruker=te|bh|godkjenner` på den falske Catenda-adressen.
  */
 
 import { spawn, type ChildProcess } from 'node:child_process';
@@ -73,6 +77,7 @@ import { erHverdag, erLoerdag } from '../../../kjerne/regler/hverdager.ts';
 import { TESTSAKER, testsakSomForloep } from './testsaker.ts';
 import { globalPlaywright, startNettleser } from './nettleser.mjs';
 import { kjoerRapporten, skrivProsjektet } from './rapportside.ts';
+import { behandleBrevet } from './godkjenningside.ts';
 
 const { values } = parseArgs({
   options: {
@@ -85,6 +90,7 @@ const { values } = parseArgs({
     klokke: { type: 'boolean', default: false },
     stanset: { type: 'boolean', default: false },
     rapport: { type: 'boolean', default: false },
+    godkjenning: { type: 'boolean', default: false },
     spor: { type: 'string' },
   },
 });
@@ -194,8 +200,11 @@ const katalog = {
 const BRUKERE = {
   te: { id: randomUUID(), type: 'user', email: 'te@saksrute.example', name: 'TE Testbruker' },
   bh: { id: randomUUID(), type: 'user', email: 'bh@saksrute.example', name: 'BH Testbruker' },
+  /** Et medlem til i byggherrens team, som godkjenner svarene (GFK-U34). */
+  godkjenner: { id: randomUUID(), type: 'user', email: 'godkjenner@saksrute.example', name: 'BH Godkjenner' },
 };
 type Brukernavn = keyof typeof BRUKERE;
+const erBruker = (navn: string | undefined): navn is Brukernavn => navn !== undefined && Object.hasOwn(BRUKERE, navn);
 const INTEGRASJONEN = 'integrasjon-saksrute';
 /** Integrasjonens egen bruker har ikke `username` (#972), og serveren leser den med `egenBruker`. */
 const INTEGRASJONENS_BRUKER = {
@@ -222,7 +231,7 @@ function tokenFra(req: IncomingMessage): Brukernavn | 'integrasjon' | undefined 
   const token = req.headers.authorization?.replace(/^Bearer /, '');
   if (token === INTEGRASJONEN) return 'integrasjon';
   const navn = token?.replace(/^bruker-/, '');
-  return navn === 'te' || navn === 'bh' ? navn : undefined;
+  return erBruker(navn) ? navn : undefined;
 }
 
 /** Én side med alle radene: første side har dem, de neste er tomme. */
@@ -232,8 +241,8 @@ async function catenda(req: IncomingMessage, res: ServerResponse) {
   const url = new URL(req.url ?? '/', 'http://catenda');
   const sti = url.pathname;
   if (req.method === 'GET' && sti === '/oauth2/authorize') {
-    const valgt = /(?:^|;\s*)bruker=(te|bh)/.exec(req.headers.cookie ?? '')?.[1];
-    if (!valgt) return svarJson(res, { feil: 'Sett cookien bruker=te|bh' }, 400);
+    const valgt = /(?:^|;\s*)bruker=(\w+)/.exec(req.headers.cookie ?? '')?.[1];
+    if (!erBruker(valgt)) return svarJson(res, { feil: 'Sett cookien bruker=te|bh|godkjenner' }, 400);
     const tilbake = new URL(url.searchParams.get('redirect_uri') ?? '');
     tilbake.searchParams.set('code', `kode-${valgt}`);
     tilbake.searchParams.set('state', url.searchParams.get('state') ?? '');
@@ -244,7 +253,7 @@ async function catenda(req: IncomingMessage, res: ServerResponse) {
     if (skjema.get('grant_type') === 'client_credentials')
       return svarJson(res, { access_token: INTEGRASJONEN, expires_in: 3600 });
     const navn = skjema.get('code')?.replace(/^kode-/, '');
-    if (navn !== 'te' && navn !== 'bh') return svarJson(res, { error: 'invalid_grant' }, 400);
+    if (!erBruker(navn)) return svarJson(res, { error: 'invalid_grant' }, 400);
     return svarJson(res, { access_token: `bruker-${navn}` });
   }
   const hvem = tokenFra(req);
@@ -262,12 +271,12 @@ async function catenda(req: IncomingMessage, res: ServerResponse) {
         Object.values(BRUKERE).map((user) => ({ user, role: 'member' }))
       )
     );
-  for (const [team, navn] of [
-    [katalog.teTeam, 'te'],
-    [katalog.bhTeam, 'bh'],
+  for (const [team, medlemmene] of [
+    [katalog.teTeam, ['te']],
+    [katalog.bhTeam, ['bh', 'godkjenner']],
   ] as const)
     if (req.method === 'GET' && sti === `${prosjektsti}/teams/${hex(team)}/members`)
-      return svarJson(res, side(url, [{ user: BRUKERE[navn] }]));
+      return svarJson(res, side(url, medlemmene.map((navn) => ({ user: BRUKERE[navn] }))));
   // Jobben ser etter en topic fra et tidligere forsøk først (`finnTopic`, #3382); her finnes ingen.
   if (req.method === 'GET' && sti === `/opencde/bcf/3.0/projects/${katalog.board}/topics`)
     return svarJson(res, []);
@@ -791,6 +800,36 @@ try {
     return { TE: await hode(te), BH: await hode(bh) };
   }
 
+  /** Legger svaret fram som byggherren, og godkjenneren behandler det i nettleseren (#3533). */
+  async function gjennomGodkjenningen(sak: string, kommando: Kommando, forventet: number) {
+    const godkjenninger = `/api/kjerne/saker/${sak}/godkjenninger`;
+    const grunnlag = await kjerneKall<{ godkjennere: { id: string; navn: string | null }[] }>(bh, 'POST', `${godkjenninger}/grunnlag`, {
+      expected_version: forventet,
+      kommando,
+    });
+    const valgt = grunnlag.kropp.godkjennere?.find((g) => g.navn === BRUKERE.godkjenner.name);
+    if (!valgt) throw new Error(`Godkjenneren kan ikke velges: ${grunnlag.status} ${JSON.stringify(grunnlag.kropp)}`);
+    await behandleBrevet({
+      side: godkjenner!,
+      frontend: FRONTEND,
+      utdata: UT,
+      returnerFoerst: !harReturnert,
+      async leggFram() {
+        const lagt = await kjerneKall<{ pakke_id: string }>(bh, 'POST', godkjenninger, {
+          expected_version: forventet,
+          kommando_id: randomUUID(),
+          kommando,
+          godkjenner_id: valgt.id,
+          kommentar: 'Se særlig på begrunnelsen.',
+          stilling: 'Prosjektleder',
+        });
+        console.log(`BH  POST /api/kjerne/saker/{sak}/godkjenninger: ${lagt.status} ${JSON.stringify(lagt.kropp)}`);
+        if (lagt.status !== 201) throw new Error('Svaret ble ikke lagt fram');
+      },
+    });
+    harReturnert = true;
+  }
+
   /** En bane der stegene går gjennom serveren, som avviser et brev laget uten brevhodet (MM-U58). */
   type BaneMedBrevhode = Bane & { brevhode: Bane['brevhode'] };
 
@@ -805,6 +844,10 @@ try {
     },
     async kommando(kommando, part, forventet) {
       const side = part === 'TE' ? te : bh;
+      if (godkjenner && part === 'BH' && 'svar' in kommando && kommando.svar) {
+        await gjennomGodkjenningen(sak, kommando, forventet);
+        return (await lesJournal(sak)).filter((r) => r.versjon > forventet);
+      }
       const sendt = await kjerneKall(side, 'POST', `/api/kjerne/saker/${sak}/kommandoer`, {
         expected_version: forventet,
         kommando_id: randomUUID(),
@@ -1050,6 +1093,8 @@ try {
   }
 
   const bh = await loggInn('bh', OPPRETTES ? `/${katalog.prosjekt}` : `/${katalog.prosjekt}/${sak}`);
+  const godkjenner = values.godkjenning ? await loggInn('godkjenner', '/godkjenninger') : null;
+  let harReturnert = false;
   // Uten CSRF-token stopper autentiseringen kallet; med det slipper tilgangskontrollen
   // BH gjennom (kontraktsrolle `kreves`), og kjernen avviser kommandoen.
   const utenCsrf = await opprettSak(bh, 'Uten CSRF-token', false);

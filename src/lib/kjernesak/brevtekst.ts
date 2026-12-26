@@ -20,6 +20,7 @@ import type {
   Part,
   Rammetekst,
   Sakskode,
+  Underskriver,
 } from '#kjerne/typer.ts';
 
 /**
@@ -189,6 +190,29 @@ export function brevFor(
   const medBrev = harTekst(brev) ? { ...kommando, ...brevfeltene(brev) } : kommando;
   const vurdert = vurder(medBrev, kontekst, journal, kjerne, vedlegg ?? new Map());
   return vurdert.godtatt ? brev : { avvisning: vurdert.avvisning };
+}
+
+/**
+ * Brevet godkjenneren sender når svaret i pakken godkjennes, med begge underskriverne (GFK-U34 punkt
+ * 6). Serveren lager det samme brevet og avviser et annet (LV-U2).
+ */
+export function brevTilGodkjenning(
+  kommando: Record<string, unknown>,
+  sakId: string,
+  merking: Saksmerking,
+  journal: Journalrad[],
+  kjerne: Kjerne,
+  { utarbeidetAv, stilling }: { utarbeidetAv: Underskriver; stilling: string | null }
+): Brev {
+  const kontekst = stemplet(sakId, 'BH', merking);
+  const godkjentAv = { navn: merking.brevhode?.avsender.navn ?? null, stilling };
+  const vist = forhaandsvis(
+    kommando,
+    { ...kontekst, godkjenning: { utarbeidetAv, godkjentAv } },
+    journal,
+    kjerne
+  );
+  return vist.godtatt ? brevFraRad(vist.hendelser.at(-1)!) : { avvisning: vist.avvisning };
 }
 
 /**

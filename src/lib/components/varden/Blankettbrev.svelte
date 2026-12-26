@@ -8,18 +8,22 @@
   import Blankettdel from './Blankettdel.svelte';
   import Samlettekst from './Samlettekst.svelte';
   import Utkaststempel from './Utkaststempel.svelte';
+  import { GODKJENNINGEN } from './tekster';
 
   let {
     ramme,
     tittel,
     avsnitt,
     utkast = false,
+    tilGodkjenning = false,
     dato,
   }: {
     ramme: Blankettramme;
     tittel: string;
     avsnitt: Pick<Avsnitt, 'overskrift' | 'oppbygning'>[];
     utkast?: boolean;
+    /** Brevet venter hos godkjenneren, som ser dagens dato. Underskriften settes ved godkjenningen (U-5 i BF-56). */
+    tilGodkjenning?: boolean;
     /** Datoen i et utkast. Et sendt brev har sin egen i `ramme`. */
     dato: string;
   } = $props();
@@ -46,7 +50,9 @@
 
 <div class="blankett">
   <header>
-    {#if utkast}<div class="stempel"><Utkaststempel /></div>{/if}
+    {#if utkast || tilGodkjenning}<div class="stempel">
+        <Utkaststempel tekst={tilGodkjenning ? GODKJENNINGEN.stempel : undefined} />
+      </div>{/if}
     {#if ramme.prosjekt !== null || ramme.kontrakt !== null}
       <p class="prosjekt">
         {#if ramme.prosjekt !== null}<b>{ramme.prosjekt}</b>{/if}
@@ -89,13 +95,17 @@
       {#each ramme.underskrift.navn as n, i (i)}
         <p>
           {#if n.etikett !== null}<span class="ledetekst">{n.etikett}</span>{/if}
-          <b>{n.navn}</b>
-          {#if n.stilling !== null}<span>{n.stilling}</span>{/if}
+          {#if tilGodkjenning && i === ramme.underskrift.navn.length - 1}
+            <span class="settes">{GODKJENNINGEN.settes}</span>
+          {:else}
+            <b>{n.navn}</b>
+            {#if n.stilling !== null}<span>{n.stilling}</span>{/if}
+          {/if}
           {#if n.telefon !== null}<span><Samlettekst tekst={n.telefon} deles /></span>{/if}
         </p>
       {/each}
     </div>
-    {#if ramme.underskrift.bekreftelse !== null}
+    {#if ramme.underskrift.bekreftelse !== null && !tilGodkjenning}
       <p class="bekreftelse">{ramme.underskrift.bekreftelse}</p>
     {/if}
   </section>
@@ -210,6 +220,9 @@
   }
   .navnene > p > span:not(.ledetekst) {
     font-size: calc(10em / 11);
+  }
+  .navnene .settes {
+    color: var(--blankett-dempet);
   }
   .bekreftelse {
     margin-top: 7px;
