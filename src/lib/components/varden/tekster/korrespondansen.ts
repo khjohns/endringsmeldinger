@@ -1,17 +1,10 @@
-import { liste, PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
+import { PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
 import { KORRESPONDANSETYPEN } from '#kjerne/frosset/tekst.ts';
-import type {
-  Korrespondansetype,
-  Kravpostvarselhjemmel,
-  Part,
-  Sendemaate,
-  Spor,
-} from '#kjerne/typer.ts';
-import type { Brevet, Brevref, Rettingen } from '../lesing';
-import { GRENSEN_FOR_VEDLEGG, SPORNAVN, VARSELNAVN, brevref, brevrefStor } from './felles';
+import type { Korrespondansetype, Part, Sendemaate, Spor } from '#kjerne/typer.ts';
+import type { Brevet, Rettingen } from '../lesing';
+import { GRENSEN_FOR_VEDLEGG, SPORNAVN, VARSELNAVN, brevrefStor } from './felles';
 import type { Korrespondansehva, Korrespondansekategori } from './typer';
 import { dato, haerdet } from './format';
-import { innsigelsesordene } from './svaret';
 
 const KORRESPONDANSEORD: Record<
   Korrespondansehva,
@@ -135,8 +128,6 @@ export const LEGG_TIL = haerdet({
   gjelder: 'Gjelder',
   gjelderHjelp: 'Velger du ingen, står det ved saken.',
   kategorien: 'Hva er det etter kontrakten?',
-  // #3082: svarene er kategorien i tråden (`merke`), og dokumentasjonen har en forklaring.
-  dokumentasjonForklaring: 'For eksempel en avklaring',
   kategorienMangler: 'Velg hva det er etter kontrakten.',
   // OV-U80: løsningen utleder ikke noe av dokumentasjonen.
   // OV-U80: skjemaet åpnes i samme forløp og viser til korrespondansen.
@@ -148,7 +139,6 @@ export const LEGG_TIL = haerdet({
   /** #3137: en ny rad har ingen bestemmelse før parten velger den. */
   varselIkkeValgt: 'Nytt varsel',
   velgVarselet: 'Velg hva dokumentet varslet.',
-  klarOverHjelp: 'Datoen dokumentet oppgir, hvis det oppgir en.',
   neste: {
     krav: 'Kravskjemaet åpnes når du går videre. Det viser til korrespondansen, og du fyller det ut slik kravet står i dokumentet, uten begrunnelsen.',
     svar: 'Svarskjemaet åpnes når du går videre. Det viser til korrespondansen, og du fyller det ut slik svaret står i dokumentet, uten begrunnelsen.',
@@ -156,10 +146,6 @@ export const LEGG_TIL = haerdet({
   /** VS-U74. */
   kravetErVarselet:
     'Et brev som både varsler og krever, legger du til som krav. Kravet gjelder da også som varselet.',
-  svaret: 'Hvilket svar godtok du?',
-  svaretHjelp: 'Byggherrens svar i saken. Aksepten gjelder fra datoen du oppgir.',
-  svaretMangler: 'Velg svaret aksepten gjelder.',
-  svaretValg: (b: Brevet) => `${brevrefStor(b)} av ${dato(b.sendt ?? b.registrert)}`,
   /** OV-U131: korrespondansen motparten har lagt til, som denne kan være. */
   samme: (motparten: Part, hva: Korrespondansehva = 'korrespondanse') =>
     `Har ${PARTEN[motparten]} lagt til ${hva === 'korrespondanse' ? 'denne korrespondansen' : KORRESPONDANSEORD[hva].bestemt}?`,
@@ -198,13 +184,9 @@ export const LEGG_TIL = haerdet({
   ikkeLagtTilFeil: 'Korrespondansen ble ikke lagt til.',
   mangler: 'Dette mangler før det kan legges til:',
   leggTilKravet: 'Legg til kravet',
-  leggTilSvaret: 'Legg til svaret',
   /** OV-U102. */
   kravUtenforRekken: (spor: Spor) =>
     `Kravet er sendt før totalentreprenørens siste krav om ${SPORNAVN[spor].toLowerCase()}. Det blir ikke gjeldende krav, men kravet om ${SPORNAVN[spor].toLowerCase()} ble først sendt med det.`,
-  /** OV-U103. */
-  svarUtenforRekken:
-    'Svaret er sendt før byggherrens gjeldende svar på kravet. Det blir ikke gjeldende og erstatter ikke det nyere svaret.',
   /** U-10 og U-11 i BF-49: kategorien og merket ved korrespondansen i tråden. */
   merke: {
     dokumentasjon: 'Dokumentasjon',
@@ -214,27 +196,6 @@ export const LEGG_TIL = haerdet({
     aksept: 'Aksept',
   } satisfies Record<Korrespondansekategori, string>,
   ikkeFyltUt: 'Skjemaet er ikke fylt ut',
-  /** U-12 i BF-49. */
-  /** U-7 i BF-49: svaret lagt til der byggherrens innsigelse mot varselet står. */
-  somI: (b: Brevref) => `Som i ${brevref(b)}`,
-  tausOmVarselet: 'Svaret sier ikke noe om varselet',
-  /** #3082: det tredje svaret i knapperaden i et svar lagt til (`Kortsvar`). */
-  ikkeOmtalt: 'Ikke omtalt',
-  /** VS-U119: svaret lagt til sier ikke noe om spesifiseringen eller svaret på forespørselen. */
-  tausOmSpesifiseringen: 'Svaret sier ikke noe om spesifiseringen',
-  tausOmForesporselen: 'Svaret sier ikke noe om forespørselen',
-  svaretOmVarseletMangler: 'Velg hva svaret sier om varselet.',
-  forSentSomFoer: (b: Brevref, hjemmel: Kravpostvarselhjemmel, post?: string) =>
-    `Byggherren har gjort gjeldende at ${innsigelsesordene(hjemmel, { post })} (${brevref(b)}).`,
-  /** U-15 i BF-49, OV-U120: et eldre krav er varselet for kravposten. */
-  // Språkfila, «Varselet i kravet»: hvor varselet ble gitt, ikke at kravet er varselet.
-  varseletErEldreKrav: (b: Brevref, sendt: string | null, post?: string) => {
-    const datoITeksten = sendt && b.nummer !== null ? `, sendt ${dato(sendt)}` : '';
-    return `Varselet${post ? ` for ${post}` : ''} ble gitt med kravet i ${brevref(b)}${datoITeksten}.`;
-  },
-  /** U-15 i BF-49: ved det eldre kravet i tråden, i formen fra «Varselet i kravet» i språkfila. */
-  varseletGittMedKravet: (poster: readonly string[]) =>
-    `Varselet for ${liste([...poster])} ble gitt med dette kravet.`,
   /** U-9 i BF-49: krav- eller svarskjemaet lukkes uten at det er lagt til. */
   avbrudd: {
     tittel: (hva: 'krav' | 'svar') =>
@@ -248,7 +209,4 @@ export const LEGG_TIL = haerdet({
     tilbake: 'Tilbake til skjemaet',
     lagtTil: 'Korrespondansen er lagt til som dokumentasjon. Skjemaet er ikke fylt ut.',
   },
-  /** OV-U104 og MM-U50 punkt 8. */
-  sammeDag: (brev: readonly Brevref[]) =>
-    `Sendt samme dag som ${liste([...new Set(brev.map(brevref))])}. Rekkefølgen er ikke kjent. Det er ikke avgjort hvilket brev som kom først, eller hvem som er bundet.`,
 });

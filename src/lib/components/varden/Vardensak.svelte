@@ -184,7 +184,6 @@
     spor,
     nySakLenke,
     sakslenke,
-    endringsordre,
     oppslag,
     utkastlager,
     godkjenning = null,
@@ -194,8 +193,6 @@
     godkjenning?: Saksgodkjenning | null;
     /** Lageret for utkastene i nettleseren (#3465). Uten det står de bare i den åpne siden. */
     utkastlager?: (part: Part) => Utkastlager<Utkast> | null;
-    /** Koden til endringsordren som omfatter saken (EO-U49 punkt 68). */
-    endringsordre?: string;
     /** Sporet saken åpner i. Uten det står saken i vederlaget, eller i forholdet etter opprettelsen. */
     spor?: Spor;
     /** Kvitteringen for brevet som opprettet saken (BF-05 steg 6, F-6). */
@@ -248,7 +245,6 @@
     /** Vedleggene kommandoen viser til, som kjernen trenger for brevet (VS-U53). */
     vedlegg?: ReadonlyMap<string, { vedlegg_id: string; filnavn: string; innhold_sha256: string }>;
   };
-  type Kravspor = Exclude<Spor, 'forhold'>;
   type Arbeid = { art: 'les' } | { art: 'utkast'; id: string } | ({ art: 'kontroll' } & Kontroll);
   type Visning = { spor: Spor; arbeid: Arbeid };
 

@@ -1398,7 +1398,6 @@
     background: var(--surface-inset);
     border-radius: var(--r-innfelt);
   }
-  .hjelp,
   .dempet {
     color: var(--ink-3);
     font-size: 14px;
@@ -1455,9 +1454,6 @@
   .endre-varselet {
     margin-block: -12px;
   }
-  .filnavn {
-    overflow-wrap: anywhere;
-  }
   /* En virkning eller en opplysning som mangler, er ikke metadata (system.md, «Fire nivåer blekk»). */
   .virkning {
     color: var(--ink-2);
@@ -1472,11 +1468,6 @@
   .varselvalgene {
     grid-column: 1 / -1;
     font-size: 16px;
-  }
-  .innrykk {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-4);
   }
   .smal-etikett {
     display: none;

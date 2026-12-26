@@ -1091,13 +1091,6 @@
     color: var(--ink-2);
     font-size: 12px;
   }
-  .innrykk {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-4);
-    padding-left: var(--spacing-4);
-    border-left: 2px solid var(--rule-strong-color);
-  }
   /* En virkning er ikke metadata (system.md, «Fire nivåer blekk»). */
   .virkning {
     color: var(--ink-2);

@@ -57,8 +57,8 @@ const MODULER = new Set(
     'kjernesak/fristsvar',
     // Innsigelsene etter § 32.2 et svar lagt til på forholdet leses med (VS-U119). Kaller bare kjernen.
     'kjernesak/forholdssvar',
-    // Kravversjonene et krav sendt før det siste prøves mot (OV-U118, #2011). Kaller bare kjernen.
-    'kjernesak/eldrekrav',
+    // Kravene i sporet, også dem som er falt bort (OV-U144). Kaller bare kjernen.
+    'kjernesak/kravene',
     // Godkjenningen av byggherrens svar i saken og brevkontrollen (#3533). Serveren avgjør. Ingen regel.
     'components/godkjenning/Framlegging.svelte',
     'components/godkjenning/Godkjenningshistorikk.svelte',
