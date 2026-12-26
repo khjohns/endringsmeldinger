@@ -2,9 +2,9 @@
 
 Skrevet rett fra alle.json, før orkestratorens liste (8067156071) og utkast 15 ble lest. Rettet etter [kontrollen fra Codex](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8068501324) 25.12, der hvert funn er prøvd mot kommentaren. Bare spørsmålene 41 og 42 er hentet fra 8067156071. TE = totalentreprenøren, BH = byggherren.
 
-Numrene 1–73 er serien fra 25.12, og 74 og 75 er fra 26.12. V30–V37 er arbeidsvalg orkestratoren la fram i spørsmålsverktøyet 26.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
+Numrene 1–73 er serien fra 25.12, og 74 og 75 er fra 26.12. V30–V34 og V37 er arbeidsvalg orkestratoren la fram i spørsmålsverktøyet 26.12. 50 gjelder Dafny og står i #3498. Numrene 24-x er mine egne for 24.12 (de hadde bare løse numre). 25-Fx er føringer uten nummer. 14 var ikke et spørsmål, og 37 ble aldri besvart (falt bort med 30 og 39 A).
 
-**149 poster:** gjelder: 99, gjelder delvis: 24, erstattet: 23, uklart: 2, føring/bestilling: 1.
+**147 poster:** gjelder: 97, gjelder delvis: 24, erstattet: 23, uklart: 2, føring/bestilling: 1.
 
 Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modellen og vedtak tydelig nok? Eventuelt fortsatt noen svakheter i arkitekturen rundt dette?» og «[…] kan dette gjøres enklere, mer prinsipielt? I tillegg bør det ha review fra Codex, og også Fable etter hvert. Med andre ord: dette er ingen alminnelig vedtaksføring». De er ikke talt med.
 
@@ -1315,7 +1315,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Alternativer:** A, som i dag: bare når TE aldri har vist til varselet BH spurte om / B (anbefalt): nei, aldri når BH har bedt om dagene i et brev / C: ja, når kravet ikke viser til varselet
 - **Ordrett:** «B, B, B», på 71, 72 og 73
 - **Begrunnelse eller forbehold:** –
-- **Status:** gjelder. Presiserer 58. Erstatter arbeidsvalgene V24 og nr. 8. Utvidet av 74 A, og presisert av 75 A og V36.
+- **Status:** gjelder. Presiserer 58. Erstatter arbeidsvalgene V24 og nr. 8. Utvidet av 74 A, og presisert av 75 A.
 - **Regelen:** BH sier hvilken forespørsel og hvilke dager innsigelsen gjelder. Begge ser hva den bygger på, og partene avgjør om den fører fram.
 
 ## 72
@@ -1407,26 +1407,6 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Begrunnelse eller forbehold:** –
 - **Status:** erstattet av 75 A.
 - **Regelen:** –
-
-## V35
-
-- **Svaret:** [8086427082](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082) · **Spørsmålet:** [8086295746](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086295746)
-- **Spørsmål:** BH ba om dagene for stein. TE krever dager på et annet varsel, og bytter så til varselet om stein i et kort brev. Er brevet med byttet svaret på forespørselen?
-- **Alternativer:** Ja (anbefalt) / nei, bare et nytt krav er et svar
-- **Ordrett:** «Ja»
-- **Begrunnelse eller forbehold:** –
-- **Status:** gjelder. Presiserer 58.
-- **Regelen:** Løsningen viser datoen for byttet som svaret, og BH kan ikke be om dagene for det varselet på nytt. BH kan fortsatt mene at svaret kom for sent.
-
-## V36
-
-- **Svaret:** [8086427082](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082) · **Spørsmålet:** [8086295746](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086295746)
-- **Spørsmål:** BH ba om dagene for stein i sak A. I sak B krever TE dager uten å vise til det varselet. Kan BH bruke forespørselen fra sak A i svaret i sak B?
-- **Alternativer:** Ja (anbefalt) / nei, bare når kravet der viser til varselet om stein
-- **Ordrett:** «Ja»
-- **Begrunnelse eller forbehold:** –
-- **Status:** gjelder. Presiserer 63 og 71.
-- **Regelen:** Begge ser hvilken sak og hvilket varsel forespørselen gjaldt.
 
 ## V37
 

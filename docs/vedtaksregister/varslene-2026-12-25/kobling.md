@@ -6,7 +6,7 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 - **Definisjonen og egenskapen** er i [modellen med hele brev](https://github.com/khjohns/endringsmeldinger/tree/0ab01018/docs/vedlegg/bevis-hele-brev-2026-12-25) på `0ab01018`. En rad merket **R** er en regel modellen avviker fra. Rettingene i modellen etter kontrollen fra Codex er ikke kontrollert av andre.
 - **«Ikke i modellen»** har grunnen i raden.
 - **Fasiten** er ID-ene i [fasit.md](fasit.md).
-- **Svarene 59 B, 61 A, 62–64 A, 66 A, 67 B, 68 A, 69 A, 70 A, 71–73 B, 74 A, 75 A og V30–V36** er kommet etter `0ab01018`. Radene om dem er merket «**Må kontrolleres i modellen**» til modellen er rettet, eller «Ikke i modellen» ([#3498](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074300465)).
+- **Svarene 59 B, 61 A, 62–64 A, 66 A, 67 B, 68 A, 69 A, 70 A, 71–73 B, 74 A, 75 A og V30–V33** er kommet etter `0ab01018`. Radene om dem er merket «**Må kontrolleres i modellen**» til modellen er rettet, eller «Ikke i modellen» ([#3498](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074300465)).
 
 ## Felles og vedtak 1
 
@@ -67,8 +67,8 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | 15 g | For justerte enhetspriser godkjenner eller avslår byggherren oppgjørsformen, og oppgir aldri et beløp | 56 a B, VS-U148, OV-U115 punkt 5 | `tallKanStemme`, `leddetKanSendes`. **R:** Modellen følger 54 A, med et beløp når innsigelsen fører fram | H8 | N6, N28 a, N45, C5 |
 | 15 h | Innsigelsen etter V6 gjelder hvilke utgifter som er med, og V7 hvor mye enhetsprisene justeres. Fører begge fram, gjelder begge begrensningene | 66 A, VS-U153, punkt 34.1.3 og 34.3.3 | **Må kontrolleres i modellen** | – | N28 a, N61 |
 | 15 i | Mener byggherren at fremdriften ikke ble hindret, godkjenner de 0 dager for det tilfellet | 52 A, VS-U88 punkt 17 | `Innsigelse.ikkeHindret` | H8 | N42 |
-| 15 j | Gjelder innsigelsene ulike deler av en frist eller en kravpost med beløp, fordeler byggherren det krevde, sier hvilke varsler og forespørsler hver del gjelder, og hva de godkjenner. Løsningen regner ut tallene | 74 A, VS-U159 | **Må kontrolleres i modellen** | – | N67, N68, N69 |
-| 15 k | Følgen av V2, V5 og V6 gjelder bare det som bygger på varselet innsigelsen gjelder. Har kravposten ikke noe beløp, følger resten det byggherren ellers sier om oppgjørsformen | 74 A og V32, VS-U159, VS-U160 | **Må kontrolleres i modellen** | – | N67, N68, N71 |
+| 15 j | Gjelder innsigelsene ulike deler av en frist eller en kravpost med beløp, fordeler byggherren det krevde, sier hvilke varsler og forespørsler hver del gjelder, og hva de godkjenner. Løsningen regner ut tallene | 74 A, VS-U159 | **Må kontrolleres i modellen** | – | N67, N68 |
+| 15 k | Følgen av V5 og V6 gjelder bare det som bygger på varselet innsigelsen gjelder. Har kravposten ikke noe beløp, følger resten det byggherren ellers sier om oppgjørsformen | 74 A og V32, VS-U159, VS-U160 | **Må kontrolleres i modellen** | – | N70 |
 | 16 a | Byggherren svarer på varselet og kravet i det samme svaret, og bare på varselet når ikke noe som står i den samme saken, bygger på det | 47 B. At bare den samme saken teller, er en presisering oppdragsgiver har godkjent | `varseletKanBesvares`, `byggerPaa` | – | N17, N29, N30, C8 |
 | 16 b | Uten en innsigelse sier brevet ikke noe om varselet, og byggherren kan ikke svare bare på det, unntatt etter V7 | VS-U108–VS-U110 | `varseletKanBesvares`, `Kjerne.innsagt` | – | N30 b, C8 |
 | 17 a | Påberopelsen sier når pålegget ble mottatt, eller når totalentreprenøren ble klar over forholdet | 35 A, R10 | `Paaberopelse` | H11 | F78 |
@@ -107,13 +107,11 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | Forespørselen i V4 d | Løsningen hindrer aldri innsigelsen etter punkt 33.6.2 når byggherren har bedt om dagene i et brev, heller ikke når totalentreprenøren viser til et annet varsel. Byggherren sier hvilken forespørsel og hvilke dager den gjelder, og begge ser hva den bygger på | 71 B, VS-U157 | **Må kontrolleres i modellen** | – | N64 |
 | Forespørselen i V4 e | Kravet kan vise til en forespørsel i et dokument | 38 A, 8070572516 | `Forespoersel` leser bare brev | H1 | N23, C3 |
 | Forespørselen i V4 f | Forespørselen følger varselet til hver sak der varselet brukes, med svaret på den. Byggherrens svar på varselet følger ikke med | 63 A, VS-U151 | Ikke i modellen for to åpne saker. En ny sak etter en avsluttet står i 20 d | – | N53 |
-| Forespørselen i V4 g | Totalentreprenøren oppgir ikke når de mottok en forespørsel fra løsningen. Løsningen viser når den ble sendt, og når den ble levert til prosjekthotellet | 75 A, VS-U161 | Ikke i modellen. Løsningen avgjør ikke når den ble mottatt | – | N64 b, N72 |
-| Forespørselen i V4 h | Et bytte til varselet byggherren spurte om, i et kort brev, er svaret på forespørselen når den ikke er besvart før | V35, VS-U162 | **Må kontrolleres i modellen** | – | N73 |
-| Forespørselen i V4 i | Byggherren kan bruke forespørselen i en annen sak, også når kravet der ikke viser til varselet | V36, VS-U162 | Ikke i modellen for to åpne saker | – | N74 |
+| Forespørselen i V4 g | Totalentreprenøren oppgir ikke når de mottok en forespørsel fra løsningen. Løsningen viser når den ble sendt, og når den ble levert til prosjekthotellet | 75 A, VS-U161 | Ikke i modellen. Løsningen avgjør ikke når den ble mottatt | – | N64 b, N71 |
 | V5 (under) | Byggherren svarer ikke på et varsel etter 34.1.2 ved en endring | OV-U15 | `varseletKanBesvares`, `innsigelsenPasser` | – | N32 |
 | V7 (under) | Byggherren må svare på varselet | Punkt 34.3.3 annet ledd, VS-U110 | `varseletKanBesvares`. At byggherren må svare, er ikke i modellen, som ikke avgjør hva taushet fører til | – | C8, N38 |
 | V7 (under) b | Byggherren kan avslå at enhetsprisene justeres, og samtidig gjøre innsigelsen etter punkt 34.3.3 | 72 B, VS-U158 | **Må kontrolleres i modellen** | – | N65 |
-| V7 (under) c | Avslaget står foran innsigelsen etter punkt 34.1.3, og regningsarbeidet foran avslaget. Innsigelsen etter punkt 34.1.3 begrenser også dem | V30, V31 og V33, VS-U160. For avslaget uten regningsarbeid er begrensningen et arbeidsvalg (V38) | **Må kontrolleres i modellen** | – | N70 |
+| V7 (under) c | Avslaget står foran innsigelsen etter punkt 34.1.3, og regningsarbeidet foran avslaget. Innsigelsen etter punkt 34.1.3 begrenser også dem | V30, V31 og V33, VS-U160. For avslaget uten regningsarbeid er begrensningen et arbeidsvalg (V38) | **Må kontrolleres i modellen** | – | N69 |
 | Kontrakten endrer | 34.1.3 gjelder bare nedsatt produktivitet og forstyrrelser i byggherrens kontrakter | OV-U89 punkt 1, 2 og 5 | Ikke i modellen, som følger NS 8407 uten endringer | – | F68 |
 | Andre meldinger | Sendes som innlegg og leses ikke | 34 A | Ikke i modellen. Ingen regel leser dem | – | F63 |
 

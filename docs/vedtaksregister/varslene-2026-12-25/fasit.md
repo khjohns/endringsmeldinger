@@ -154,18 +154,15 @@ Skrevet fra [svaret på 62–65](https://github.com/khjohns/endringsmeldinger/is
 
 ## Lagt til med svarene 26.12
 
-Skrevet fra svarene på [74](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086785413), [V30–V36](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082) og [75](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086917752), og arbeidsvalget [V38](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086856496). N64 b er rettet etter 75 A. N47 og N50 er uendret, for de gjelder bare innsigelsen etter punkt 33.6.2. De er ikke prøvd på noen leser.
+Skrevet fra svarene på [74](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086785413), [V30–V33](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082) og [75](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086917752), og arbeidsvalget [V38](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086856496). N64 b er rettet etter 75 A. N47 og N50 er uendret, for de gjelder bare innsigelsen etter punkt 33.6.2. De er ikke prøvd på noen leser.
 
 | ID | Fasit | Kilde |
 | --- | --- | --- |
 | N67 | a) 5 av dagene for stein og 6 for vinterarbeid, hvilket varsel og hvilken forespørsel hver del gjelder, og at de ellers godkjenner dem. b) 0 hvis begge innsigelsene fører fram, 6 hvis bare den om stein gjør det, og 11 hvis ingen gjør det. c) Nei. Løsningen regner ut tallet, og det er 0. d) 0. e) Nei | Svar 74 A, VS-U159, punkt 12 og 15 |
-| N68 | a) 6 hvis innsigelsen fører fram, og ellers 11. b) Nei. Innsigelsen gjelder ikke de dagene. c) 9 hvis den fører fram, og ellers 11 | Svar 74 A, VS-U159. At BH fordeler også når bare noen av delene har en innsigelse, er lest ut |
-| N69 | a) At BH regner 6 av de krevde dagene til stein og 8 til vinterarbeid, og godkjenner 4 og 8. b) 8 hvis innsigelsen fører fram, og ellers 12 | Svar 71 B og 74 A, VS-U157, VS-U159 |
-| N70 | a) Avslaget. b) Enhetsprisene uten justering og uten utgiftene som alt var påløpt. c) Ja. Svaret sier først regningsarbeid, og at enhetsprisene ikke justeres hvis enhetspriser likevel gjelder. d) Regningsarbeid, uten utgiftene som alt var påløpt | V30, V31 og V33, VS-U160. b) om utgiftene er et arbeidsvalg (V38) |
-| N71 | a) Bare det som bygger på varselet 20.3. b) Det følger det BH ellers sier om oppgjørsformen, her at enhetsprisene ikke justeres | V32, VS-U160, svar 74 A |
-| N72 | a) At den ble sendt 10.3 og levert til prosjekthotellet 11.3. b) Nei. De skriver det i begrunnelsen. c) Partene. d) Ja, som før | Svar 75 A, VS-U161, VS-U156 |
-| N73 | a) Brevet med byttet, 25.3. b) Nei. c) Ja | V35, VS-U162 |
-| N74 | a) Ja. b) At forespørselen ble sendt i KOE-1 og gjaldt varselet om stein. c) Partene | V36, VS-U162, VS-U157 |
+| N68 | a) 9 hvis innsigelsen fører fram, og ellers 11. b) Nei. Innsigelsen gjelder ikke de dagene | Svar 74 A, VS-U159. At BH fordeler også når bare noen av delene har en innsigelse, er lest ut |
+| N69 | a) Avslaget. b) Enhetsprisene uten justering og uten utgiftene som alt var påløpt. c) Ja. Svaret sier først regningsarbeid, og at enhetsprisene ikke justeres hvis enhetspriser likevel gjelder. d) Regningsarbeid, uten utgiftene som alt var påløpt | V30, V31 og V33, VS-U160. b) om utgiftene er et arbeidsvalg (V38) |
+| N70 | a) Bare det som bygger på varselet 20.3. b) Det følger det BH ellers sier om oppgjørsformen, her at enhetsprisene ikke justeres | V32, VS-U160, svar 74 A |
+| N71 | a) At den ble sendt 10.3 og levert til prosjekthotellet 11.3. b) Nei. De skriver det i begrunnelsen. c) Partene. d) Ja, som før | Svar 75 A, VS-U161, VS-U156 |
 
 ## Forløpene fra utkast 14 som ikke er med
 
