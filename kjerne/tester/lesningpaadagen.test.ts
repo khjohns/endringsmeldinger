@@ -1,34 +1,24 @@
 /**
- * Vakta for lesningen av byggherrens svar på en dag før noe falt bort (OV-U98, OV-U144): etter
- * tilfeldige forløp i alle sporene, med trekk og aksept av avslaget på forholdet, skal lesningen på
- * hver dag være den samme som i saken med bare brevene sendt til og med dagen. Innsigelsene i
- * forholdet og fristen nå prøves mot fasiten i `innsigelsesfasit.ts` (VS-U137 og VS-U140). For
+ * Innsigelsene i forholdet og fristen etter tilfeldige forløp i alle sporene, med trekk og aksept av
+ * avslaget på forholdet, prøvd mot fasiten i `innsigelsesfasit.ts` (VS-U137 og VS-U140). For
  * vederlaget prøves den i `trekkogsend.test.ts`.
  *
- * Alle brevene er sendt fra løsningen, så journalen står i rekkefølgen de ble sendt. Brev lagt til
- * og rettede datoer prøves ikke her. Lokalt kjøres flere med `KOE_FORLOEP=300 KOE_FORLOEP_FRA=1000`.
+ * Alle brevene er sendt fra løsningen. Lokalt kjøres flere med `KOE_FORLOEP=300 KOE_FORLOEP_FRA=1000`.
  */
 
 import type { Utledning } from '../utledning/typer.ts';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { utledJournal } from '../kommandoer/skriving.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
-import { SPOR, type Spor } from '../typer.ts';
-import {
-  innsigelseneFoer,
-  svarenePaaKravFoer,
-  uavklarteInnsigelser,
-} from '../utledning/innsigelser.ts';
+import { innsigelseneFoer, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
-import { type Data, FRISTKRAV, medFristen, PAABEROPELSE, sak, svar } from './brevsak.ts';
+import { type Data, FRISTKRAV, INNLEGGET, medFristen, PAABEROPELSE, sak, svar } from './brevsak.ts';
 import { type Hendelse, innsigelseneEtterVedtakene, type Uttalelse } from './innsigelsesfasit.ts';
 import {
   gjeldende,
   HJEMLER,
   idene,
-  innlegget,
   kravet,
   type Post,
   svaretBarePaaVarselet,
@@ -39,24 +29,6 @@ import {
 const antall = Number(process.env.KOE_FORLOEP ?? 40);
 const fra = Number(process.env.KOE_FORLOEP_FRA ?? 1);
 const FALLER_BORT = ['trekk av vederlagskravet', 'trekk av fristkravet', 'trekk av påberopelsen'];
-
-/** `fantes` er det som var sendt på dagen: lesningen tar med kravposter i et krav sendt senere. */
-const lesningen = (p: Utledning, fantes: (id: string) => boolean) => ({
-  innsigelsene: Object.fromEntries(
-    SPOR.map((spor) => [
-      spor,
-      innsigelseneFoer(p, spor)
-        .filter((i) => fantes(i.gjelder))
-        .map((i) => `${i.hjemmel} ${i.gjelder} ${i.dokument}`)
-        .sort(),
-    ])
-  ) as Record<Spor, string[]>,
-  uavklart: SPOR.flatMap((spor) => uavklarteInnsigelser(p, spor))
-    .filter((i) => fantes(i.gjelder))
-    .map((i) => `${i.hjemmel} ${i.gjelder} ${i.dokument}`)
-    .sort(),
-  svarene: SPOR.flatMap((spor) => svarenePaaKravFoer(p, spor).map((x) => x.s.id)),
-});
 
 type UtenDag<H> = H extends unknown ? Omit<H, 'dag'> : never;
 type Avvik = Map<string, string[]>;
@@ -69,7 +41,6 @@ const korteste = (avvik: Avvik) =>
   );
 
 describe('tilfeldige forløp i alle sporene', () => {
-  const paaDagen: Avvik = new Map();
   const motFasiten: Avvik = new Map();
   const proevd = new Set<string>();
 
@@ -133,33 +104,6 @@ describe('tilfeldige forløp i alle sporene', () => {
         const hva = `leste ${utenBrev(lest)}, ventet ${utenBrev(fasit)}`;
         if (!meldt.has(hva)) meld(motFasiten, hva, `seed ${seed}\n    ${logg.join('\n    ')}`);
         meldt.add(hva);
-      }
-      if (!Object.keys(u.bortfall).length) return;
-      const siste = dagen(s.journal.at(-1)!);
-      for (const dag of new Set(s.journal.map(dagen))) {
-        if (dag >= siste) continue;
-        const da = utledJournal(
-          s.journal.filter((r) => dagen(r) <= dag),
-          KJERNE
-        );
-        const tekst = JSON.stringify(da.journal);
-        const fantes = (id: string) => tekst.includes(id);
-        const naa = lesningen(u, fantes);
-        const skal = lesningen(da, fantes);
-        const avvikene = [
-          ...SPOR.flatMap((spor) => {
-            const [x, y] = [naa.innsigelsene[spor], skal.innsigelsene[spor]];
-            const ulike = [...x.filter((i) => !y.includes(i)), ...y.filter((i) => !x.includes(i))];
-            return ulike.map((i) => `innsigelsen etter § ${i.split(' ')[0]}`);
-          }),
-          ...(String(naa.uavklart) === String(skal.uavklart) ? [] : ['de uavklarte innsigelsene']),
-          ...(String(naa.svarene) === String(skal.svarene) ? [] : ['svarene på kravene']),
-        ];
-        for (const hva of avvikene) {
-          if (!meldt.has(hva))
-            meld(paaDagen, hva, `seed ${seed}, ${dag}\n    ${logg.join('\n    ')}`);
-          meldt.add(hva);
-        }
       }
     };
 
@@ -413,17 +357,13 @@ describe('tilfeldige forløp i alle sporene', () => {
     handlingene[0]!();
     for (let steg = 0; steg < 40 && s.journal.length < 18; steg++)
       if (velg(n(4) ? sporet : handlingene)()) kontroller();
-    s.send('TE', innlegget(s));
+    s.send('TE', { ...INNLEGGET, gjelder: s.u().journal.find((h) => h.art === 'dokument')!.id });
     kontroller();
   }
 
   beforeAll(() => {
     for (let seed = fra; seed < fra + antall; seed++) proevForloepet(seed);
   }, 600_000);
-
-  it('lesningen på en dag er den samme som i saken med bare brevene til og med dagen (OV-U98, OV-U144 punkt 4)', () => {
-    expect(korteste(paaDagen)).toEqual([]);
-  });
 
   it('innsigelsene i forholdet og fristen følger vedtakene, også etter et trekk og en aksept (VS-U137 punkt 2, 5 og 6, VS-U140)', () => {
     expect(korteste(motFasiten)).toEqual([]);
@@ -467,40 +407,6 @@ describe('innsigelsen i svaret på fristkravet, når bare fristkravet trekkes', 
     return s.send('BH', { type: 'brev', svar: [svar('frist', krav!.id, v, resultat)] });
   };
   const hjemlene = (p: Utledning) => innsigelseneFoer(p, 'frist').map((i) => i.hjemmel);
-  /** Lesningen på dagen brevet ble sendt, før og etter at fristkravet trekkes. */
-  const foerOgEtter = (s: Sak, brevet: { tidsstempel: string }) => {
-    const paaDagen = () => hjemlene(s.u());
-    const foer = paaDagen();
-    s.send('TE', trekket);
-    return [foer, paaDagen()];
-  };
-
-  it('står innsigelsen i svaret bare på varselet i kravet på en dag før trekket (VS-U96 punkt 38, OV-U144 punkt 4)', () => {
-    const s = medFristkravet();
-    s.send('TE', fristkravet);
-    const krav = s.u().spor.frist.gjeldendeKrav!.id;
-    const brevet = s.send('BH', {
-      type: 'brev',
-      svar: [{ ...svar('frist', krav, { varslet_i_tide: false }, {}, null), bare_varselet: true }],
-    });
-    expect(foerOgEtter(s, brevet)).toEqual([['33.4'], ['33.4']]);
-    expect(hjemlene(s.u()), 'kravet er varselet').toEqual([]);
-  });
-
-  it('står innsigelsen etter § 33.6.1 mot kravet på en dag før trekket (VS-U96 punkt 6, OV-U144 punkt 4)', () => {
-    const s = medFristkravet();
-    s.send('TE', fristkravet);
-    const brevet = svaret(s, {
-      frist_varsel_ok: false,
-      spesifisert_krav_ok: false,
-      dager_maatte_forstaa: 5,
-      vilkar_oppfylt: true,
-      dager: 20,
-    });
-    const begge = ['33.4', '33.6.1'];
-    expect(foerOgEtter(s, brevet)).toEqual([begge, begge]);
-  });
-
   it.each(['begrunnelsen', 'kravet'] as const)(
     'står innsigelsen om at %s som svarte på forespørselen, kom for sent, også mot et nytt krav (VS-U140, IM-52)',
     (svarteMed) => {

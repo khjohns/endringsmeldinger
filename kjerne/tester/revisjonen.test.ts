@@ -20,9 +20,9 @@ import {
   venterPaaSvar,
 } from '../utledning/predikater.ts';
 import { kanInngaaIEo } from '../utledning/predikater.ts';
-import { harIkkeVurdertBrev, visning } from '../utledning/visning.ts';
+import { visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
-import { SOM_BREV, varselpunktet } from './brevet.ts';
+import { SOM_BREV } from './brevet.ts';
 import {
   type Data,
   FRIST_FULLT,
@@ -117,27 +117,6 @@ describe('et «i tide» fra appen sperrer ikke en senere påberopelse (MM-U34 pu
     });
     return s;
   };
-  /** Det første fristkravet med varselet etter § 33.4 registrert etter svaret med «i tide». */
-  const medVarselRegistrertEtterSvaret = () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('TE', {
-      type: 'krav',
-      spor: 'frist',
-      innhold: { frister: [{ navn: 'Sluttfristen', dager: 20 }] },
-      utdypning: 'Fire uker.',
-    });
-    brev(s, 'frist', iTide);
-    s.send('TE', {
-      type: 'registrert_brev',
-      ...SOM_BREV,
-      innhold: [varselpunktet({ hjemmel: '33.4' })],
-      sendt: '2026-09-28',
-      dokumentasjon: [randomUUID()],
-    });
-    expect(s.u().spor.frist.varsler['33.4'], 'forutsetning: varselet er registrert').toBeDefined();
-    return s;
-  };
 
   it.each<[string, () => { s: Sak; kommando: Data }]>([
     [
@@ -168,13 +147,6 @@ describe('et «i tide» fra appen sperrer ikke en senere påberopelse (MM-U34 pu
         const s = sakMedKrav();
         brev(s, 'frist', iTide);
         nyPaaberopelsesversjon(s);
-        return { s, kommando: revisjon(s, 'frist', forSent334) };
-      },
-    ],
-    [
-      '§ 33.4 når TE har registrert et tidligere sendt varsel etter svaret (oppdragsgiver 15.10, #498)',
-      () => {
-        const s = medVarselRegistrertEtterSvaret();
         return { s, kommando: revisjon(s, 'frist', forSent334) };
       },
     ],
@@ -258,73 +230,6 @@ describe('et «i tide» fra appen sperrer ikke en senere påberopelse (MM-U34 pu
     s.send('BH', paaberopelse);
     expect(s.u().forstaatt).toBe(true);
     expect(rettidighet()).toMatchObject({ hjemmel: '34.1.2', iTide: false });
-  });
-
-  it('et registrert svar med «i tide», sendt før fristkravet, får ingen virkning, og byggherren kan svare «for sent» fra appen (OV-U98)', () => {
-    const s = sakMedKrav();
-    const u = s.u();
-    expect(u.spor.frist.varsler['33.4'], 'forutsetning: varselet fra kravskjemaet').toBeDefined();
-    const fristId = (u.spor.frist.gjeldendeKrav!.innhold.frister as Data[])[0].id;
-    const svarId = randomUUID();
-    s.rad('BH', {
-      svar: [
-        {
-          id: svarId,
-          spor: 'frist',
-          gjelder: s.krav('frist'),
-          paaberopelse: u.spor.forhold.gjeldendeKrav!.id,
-          standpunkter: [
-            {
-              id: randomUUID(),
-              art: 'rettidighet',
-              gjelder: u.spor.frist.varsler['33.4']!.id,
-              hjemmel: '33.4',
-              i_tide: true,
-            },
-            { id: randomUUID(), art: 'dager', gjelder: fristId },
-          ],
-          utregning: {
-            frister: [
-              {
-                gjelder: fristId,
-                resultat: 'delvis_godkjent',
-                godkjent_dager: 10,
-                lag: [{ lag: 1, dager: 10 }],
-              },
-            ],
-          },
-        },
-      ],
-      // Fristkravet er sendt 04.10, så det var ikke gjeldende på sendedatoen.
-      opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-09-30' }],
-      ...SOM_BREV,
-    });
-    const etter = s.u();
-    expect(etter.forstaatt, JSON.stringify(etter.begrensninger)).toBe(true);
-    expect(etter.utenVirkning.map((x) => x.element)).toContain(svarId);
-    expect(etter.spor.frist.gjeldendeSvar).toBeNull();
-    expect(s.avvist('BH', nyttSvar(s, 'frist', forSent334))).toBeNull();
-  });
-
-  it('«for sent» etter § 32.2 på en registrert versjon i svikt avvises av utregningen (#520, GR-U11, MM-U43 punkt 8)', () => {
-    const s = sakMedKrav();
-    brev(s, 'forhold', avslaatt);
-    s.rad('TE', {
-      krav: [
-        {
-          id: randomUUID(),
-          spor: 'forhold',
-          erstatter: s.krav('forhold'),
-          hovedkategori: 'svikt',
-          underkategori: 'grunnforhold',
-        },
-      ],
-    });
-    const uten = { resultat: 'avslaatt' };
-    expect(s.avvist('BH', nyttSvar(s, 'forhold', uten)), 'kontrollsak').toBeNull();
-    const { resultat } = utregnet(s, 'forhold', uten);
-    const medFelt = svar('forhold', s.krav('forhold'), forSenPaaberopelse, resultat as Data);
-    expect(s.avvist('BH', { type: 'brev', svar: [medFelt] })).toBe('UGYLDIG_VURDERING');
   });
 });
 
@@ -520,15 +425,6 @@ describe('et frafall fra appen kan følges av et avslag (MM-U34 punkt 7, GR-U17,
       expect(s.avvist('BH', nyttSvar(s, avslag))).toBeNull();
       expect(s.avvist('BH', nyttSvar(s, paaberopelse))).toBeNull();
     });
-
-    it('et registrert frafall er gjeldende svar som et frafall fra appen, og etter en ny versjon godtas et avslag (OV-U80, OV-U98)', () => {
-      const s = sakMedKrav();
-      const id = registrertSvar(s, 'paalegg_frafalt', true);
-      expect(s.u().frafalt).toBe(true);
-      expect(s.u().spor.forhold.gjeldendeSvar?.id).toBe(id);
-      versjon(s, {});
-      expect(s.avvist('BH', nyttSvar(s, avslag))).toBeNull();
-    });
   });
 
   /**
@@ -607,46 +503,10 @@ describe('et frafall fra appen kan følges av et avslag (MM-U34 punkt 7, GR-U17,
       expect(k.u().frafalt, 'kontrollsak').toBe(true);
     });
 
-    it('etter frafall fra appen, en registrert endringsordre som godkjenner versjon 2 og en ny versjon 3 er forholdet ikke avklart ved frafallet, fordi det siste svaret er endringsordren, som for et svar fra appen (GR-U23, OV-U6, OV-U80, OV-U98)', () => {
+    it('etter frafallet, en endringsordre som godkjenner versjon 2 og en ny versjon 3 er forholdet ikke avklart ved frafallet, fordi det siste svaret er endringsordren (GR-U23)', () => {
       const s = medFrafall();
       versjon(s, {});
-      const v2 = s.u().spor.forhold.gjeldendeKrav!.id;
-      const eo = randomUUID();
-      s.rad('BH', {
-        svar: [
-          {
-            id: eo,
-            spor: 'forhold',
-            gjelder: v2,
-            standpunkter: [
-              // VS-U86 punkt 6: rettidigheten gjelder det første grunnlagskravet.
-              {
-                id: randomUUID(),
-                art: 'rettidighet',
-                gjelder: s.u().spor.forhold.krav[0]!.id,
-                hjemmel: '32.2',
-                i_tide: true,
-              },
-              { id: randomUUID(), art: 'forhold', resultat: 'godkjent' },
-            ],
-          },
-        ],
-        opplysninger: [
-          { id: randomUUID(), hva: 'sendt', dato: '2026-10-06' },
-          { id: randomUUID(), hva: 'endringsordre', oppfylt: true },
-        ],
-        ...SOM_BREV,
-      });
-      const etterEo = s.u();
-      expect(etterEo.forstaatt, JSON.stringify(etterEo.begrensninger)).toBe(true);
-      expect(
-        etterEo.spor.forhold.gjeldendeSvar?.id,
-        'forutsetning: den registrerte endringsordren er svaret på versjon 2 (OV-U6)'
-      ).toBe(eo);
-      expect(
-        etterEo.utenVirkning.map((x) => x.element),
-        'forutsetning: med virkning'
-      ).toEqual([]);
+      s.send('BH', nyttSvar(s, endringsordre));
       versjon(s, {});
       const u = s.u();
       expect(u.spor.forhold.krav.length, 'forutsetning: tre versjoner').toBe(3);
@@ -654,13 +514,6 @@ describe('et frafall fra appen kan følges av et avslag (MM-U34 punkt 7, GR-U17,
       expect(venterPaaSvar(u, 'forhold')).toBe(true);
       expect(u.forholdAvklart).toBe(false);
       expect(u.frafalt).toBe(false);
-      // Kontrollsak: endringsordren sendt fra appen gir det samme.
-      const k = medFrafall();
-      versjon(k, {});
-      k.send('BH', nyttSvar(k, endringsordre));
-      versjon(k, {});
-      expect(k.u().forholdAvklart, 'kontrollsak').toBe(false);
-      expect(k.u().frafalt, 'kontrollsak').toBe(false);
     });
 
     it('blir fristkravet avgjort mens versjon 2 venter, er kravene avgjort, og svaret på versjon 2 og trekket av forholdet godtas (MM-U34 punkt 12, OV-U3, KA-U11)', () => {
@@ -684,11 +537,11 @@ describe('et frafall fra appen kan følges av et avslag (MM-U34 punkt 7, GR-U17,
     });
   });
 
-  describe('et svar etter frafallet utenfor kommandoene, registrert eller ikke (MM-U43 punkt 6, OV-U80, OV-U98)', () => {
-    const brevet = [
-      ['et registrert brev', true],
-      ['et brev som ikke er registrert og ikke er sendt fra appen', false],
-    ] as [string, boolean][];
+  describe('et svar etter frafallet utenfor kommandoene (MM-U43 punkt 6)', () => {
+    const brevet = [['et brev som ikke er registrert og ikke er sendt fra appen', false]] as [
+      string,
+      boolean,
+    ][];
 
     it.each(brevet)(
       'et avslag av en ny påberopelsesversjon i %s er gjeldende svar og avløser frafallet',
@@ -719,25 +572,6 @@ describe('et frafall fra appen kan følges av et avslag (MM-U34 punkt 7, GR-U17,
         expect(u.frafalt).toBe(false);
       }
     );
-
-    it('et registrert svar på en ny grunnlagsversjon med påberopelse etter § 32.2 er gjeldende svar (MM-U34 punkt 6 og 7, GR-U20)', () => {
-      const s = medFrafall();
-      versjon(s, {});
-      const id = registrertSvar(s, 'godkjent', true, false);
-      const u = s.u();
-      expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
-      expect(u.spor.forhold.gjeldendeSvar?.id).toBe(id);
-    });
-
-    it('et registrert avslag etter et registrert frafall avløser frafallet (OV-U80, OV-U98)', () => {
-      const s = sakMedKrav();
-      registrertSvar(s, 'paalegg_frafalt', true);
-      const id = registrertSvar(s, 'avslaatt', true);
-      const u = s.u();
-      expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
-      expect(u.frafalt).toBe(false);
-      expect(u.spor.forhold.gjeldendeSvar?.id).toBe(id);
-    });
   });
 
   /**
@@ -825,113 +659,6 @@ describe('et frafall fra appen kan følges av et avslag (MM-U34 punkt 7, GR-U17,
       expect(grunner(s)).toEqual([
         'en aksept av et svar på et krav etter at det er falt bort (OV-U144)',
       ]);
-    });
-
-    /** Byggherrens registrerte endringsordre (OV-U6) etter trekket av forholdet, uten virkning. */
-    const endringsordreUtenVirkning = () => {
-      const s = sakMedKrav();
-      const krav = s.krav('forhold');
-      s.send('TE', { type: 'trekk', spor: 'forhold' });
-      const id = randomUUID();
-      s.rad('BH', {
-        svar: [
-          {
-            id,
-            spor: 'forhold',
-            gjelder: krav,
-            standpunkter: [
-              {
-                id: randomUUID(),
-                art: 'rettidighet',
-                gjelder: krav,
-                hjemmel: '32.2',
-                i_tide: true,
-              },
-              { id: randomUUID(), art: 'forhold', resultat: 'godkjent' },
-            ],
-          },
-        ],
-        opplysninger: [
-          { id: randomUUID(), hva: 'sendt', dato: '2026-10-06' },
-          { id: randomUUID(), hva: 'endringsordre', oppfylt: true },
-        ],
-        ...SOM_BREV,
-      });
-      const u = s.u();
-      expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
-      expect(
-        u.utenVirkning.map((x) => x.element),
-        'forutsetning: endringsordren har ingen virkning'
-      ).toEqual([id]);
-      return { s, id };
-    };
-
-    it('OV-U19, MM-U19 (opphevet av MM-U43): en endringsordre uten virkning er vurdert av appen og gir ikke merknaden om brev utenfor appen; et brev registrert som dokumentasjon gir den', () => {
-      const { s } = endringsordreUtenVirkning();
-      const foer = visning(s.u(), GJELDENDE_REGLER);
-      expect(foer.merknader).toContain('registrert_brev_uten_virkning');
-      expect(foer.merknader).not.toContain('brev_utenfor_appen');
-      expect(harIkkeVurdertBrev(s.u()), 'statusteksten og sakslisten').toBe(false);
-      s.rad('BH', {
-        ...SOM_BREV,
-        beskrivelse: 'Brev om fremdriften',
-        opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-10-06' }],
-        dokumentasjon: [
-          { vedlegg_id: randomUUID(), filnavn: 'brev.pdf', innhold_sha256: 'a'.repeat(64) },
-        ],
-      });
-      expect(s.u().forstaatt, 'forutsetning').toBe(true);
-      expect(visning(s.u(), GJELDENDE_REGLER).merknader, 'kontrollsak').toContain(
-        'brev_utenfor_appen'
-      );
-      expect(harIkkeVurdertBrev(s.u()), 'kontrollsak').toBe(true);
-    });
-
-    it('OV-U132: totalentreprenørens kopi av endringsordren uten virkning regnes blant korrespondansen løsningen ikke vurderer, også med henvisningen til byggherrens registrering', () => {
-      const { s } = endringsordreUtenVirkning();
-      const byggherrens = s.u().utenVirkning[0]!.hendelse;
-      s.rad('TE', {
-        ...SOM_BREV,
-        beskrivelse: 'Endringsordren',
-        avsender: 'BH',
-        samme_korrespondanse: byggherrens,
-        opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-10-06' }],
-        dokumentasjon: [
-          { vedlegg_id: randomUUID(), filnavn: 'eo.pdf', innhold_sha256: 'a'.repeat(64) },
-        ],
-      });
-      const u = s.u();
-      expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
-      expect(
-        u.sammeKorrespondanse.map((g) => g.dokument),
-        'forutsetning'
-      ).toEqual([byggherrens]);
-      expect(harIkkeVurdertBrev(u)).toBe(true);
-    });
-
-    it('en revisjon av et svar uten virkning (MM-U43 punkt 6)', () => {
-      const { s, id } = endringsordreUtenVirkning();
-      const krav = s.u().bortfalt.forhold.krav[0].id;
-      s.rad('BH', {
-        svar: [
-          {
-            id: randomUUID(),
-            spor: 'forhold',
-            gjelder: krav,
-            erstatter: id,
-            standpunkter: [{ id: randomUUID(), art: 'forhold', resultat: 'avslaatt' }],
-          },
-        ],
-      });
-      // Leseren avviser også kjeden, fordi svaret uten virkning ikke er lest inn i sporet.
-      expect(grunner(s)).toContain('svaret viser til et element uten virkning');
-    });
-
-    it('et innlegg som viser til svaret uten virkning i stedet for brevet, viser ikke til noe det kan gjelde (MM-U47 punkt 2, MM-U43 punkt 6)', () => {
-      const { s, id } = endringsordreUtenVirkning();
-      s.rad('BH', { utsagn: [{ id: randomUUID(), art: 'innlegg', gjelder: id }] });
-      expect(s.u().forstaatt).toBe(false);
-      expect(grunner(s)).toContain('innlegg viser ikke til noe den kan gjelde før den');
     });
   });
 });
@@ -1109,40 +836,6 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
       brev(s, 'forhold', { ...forSent, resultat: 'avslaatt' });
       expect(
         s.avvist('BH', revisjon(s, 'forhold', { ...forSent, resultat: 'godkjent' }))
-      ).toBeNull();
-    });
-
-    it('et registrert svar er gjeldende, og byggherren kan revidere det til avslag fra appen (OV-U80, OV-U98, HF-U5)', () => {
-      const s = sakMedKrav();
-      const u = s.u();
-      const id = randomUUID();
-      s.rad('BH', {
-        svar: [
-          {
-            id,
-            spor: 'forhold',
-            gjelder: u.spor.forhold.gjeldendeKrav!.id,
-            standpunkter: [
-              {
-                id: randomUUID(),
-                art: 'rettidighet',
-                gjelder: u.spor.forhold.gjeldendeKrav!.id,
-                hjemmel: '32.2',
-                i_tide: false,
-              },
-              { id: randomUUID(), art: 'forhold', resultat: 'godkjent' },
-            ],
-          },
-        ],
-        opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: dagenEtterSisteRad(s) }],
-        ...SOM_BREV,
-      });
-      expect(s.u().spor.forhold.gjeldendeSvar?.id).toBe(id);
-      expect(s.avvist('BH', nyttSvar(s, 'forhold', { ...forSent, resultat: 'avslaatt' }))).toBe(
-        'ALLEREDE_SVART'
-      );
-      expect(
-        s.avvist('BH', revisjon(s, 'forhold', { ...forSent, resultat: 'avslaatt' }))
       ).toBeNull();
     });
   });
@@ -1776,25 +1469,6 @@ describe('en registrert enighet sperrer ikke ny kravversjon eller nytt svar (MM-
     ).toBeNull();
   });
 
-  it('etter en ny påberopelsesversjon kan TE fortsatt ikke trekke forholdet når en godkjenning av det var en endringsordre (EO-U12, KA-U13)', () => {
-    const s = sakMedKrav();
-    brev(s, 'forhold', godkjentForhold);
-    const trekk = { type: 'trekk', spor: 'forhold' };
-    expect(s.avvist('TE', trekk), 'kontrollsak: sperret før den nye versjonen').toBe(
-      'FORHOLD_ER_ENDRINGSORDRE'
-    );
-    s.send('TE', {
-      ...PAABEROPELSE,
-      innhold: { ...PAABEROPELSE.innhold },
-    });
-    expect(
-      s.u().spor.forhold.gjeldendeSvar,
-      'forutsetning: ingen svar på den nye versjonen'
-    ).toBeNull();
-    expect(s.u().endringsordre).not.toBeNull();
-    expect(s.avvist('TE', trekk)).toBe('FORHOLD_ER_ENDRINGSORDRE');
-  });
-
   it('etter en ny kravversjon er enigheten ikke enighet om det gjeldende kravet, sporet venter på svar, og aksepten står i journalen (arbeidsvalg 3 i #1376, MM-U34 punkt 2)', () => {
     const s = sakMedKrav();
     brev(s, 'frist', tiDager);
@@ -1859,7 +1533,6 @@ describe('en registrert enighet sperrer ikke ny kravversjon eller nytt svar (MM-
   });
 
   const avslag = { resultat: 'avslaatt', grunnlag_varslet_i_tide: true };
-  const frafall = { resultat: 'paalegg_frafalt', grunnlag_varslet_i_tide: true };
   /** Godkjenningen av forholdet, som er en endringsordre (GR-U14), og brevet med den. */
   const medEndringsordre = () => {
     const s = sakMedKrav();
@@ -1871,25 +1544,6 @@ describe('en registrert enighet sperrer ikke ny kravversjon eller nytt svar (MM-
   // GR-U32.
   const endringsordreIBrevet =
     'Svaret er en endringsordre etter NS 8407 punkt\u00a032.3 første ledd a';
-
-  it.each([
-    ['avslag', avslag],
-    ['frafall', frafall],
-  ])(
-    'etter at byggherren har revidert en godkjenning av forholdet som er en endringsordre, til %s, kan TE fortsatt ikke trekke forholdet (EO-U12, KA-U13)',
-    (_n, v) => {
-      const trekk = { type: 'trekk', spor: 'forhold' };
-      const kontroll = sakMedKrav();
-      brev(kontroll, 'forhold', v);
-      expect(kontroll.avvist('TE', trekk), 'kontrollsak: uten godkjenningen').toBeNull();
-      const { s } = medEndringsordre();
-      s.send('BH', revisjon(s, 'forhold', v));
-      const u = s.u();
-      expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
-      expect(u.endringsordre).not.toBeNull();
-      expect(s.avvist('TE', trekk)).toBe('FORHOLD_ER_ENDRINGSORDRE');
-    }
-  );
 
   it('godkjenning som er en endringsordre, revisjon til avslag og TEs aksept av avslaget lukker saken, uten at endringsordren leses som bortfalt, og brevet med godkjenningen sier fortsatt at den er en endringsordre (GR-U27, EO-U12, MM-U12 (opphevet av MM-U50))', () => {
     const { s, godkjenningen, tekst } = medEndringsordre();
@@ -1903,23 +1557,6 @@ describe('en registrert enighet sperrer ikke ny kravversjon eller nytt svar (MM-
     expect(u.endringsordre).not.toBeNull();
     const lagret = s.journal.find((r) => r.event_id === godkjenningen.event_id)!;
     expect(laast(lagret)[0]).toBe(tekst);
-  });
-
-  it('godkjenning som er en endringsordre, revisjon til avslag og en ny påberopelsesversjon fra TE: endringsordren leses ikke som bortfalt, og brevet med godkjenningen står uendret (EO-U12, MM-U12 (opphevet av MM-U50))', () => {
-    const { s, godkjenningen, tekst } = medEndringsordre();
-    s.send('BH', revisjon(s, 'forhold', avslag));
-    s.send('TE', {
-      ...PAABEROPELSE,
-      innhold: { ...PAABEROPELSE.innhold },
-    });
-    const u = s.u();
-    expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
-    expect(u.forholdAvvist).toBe(false);
-    expect(u.endringsordre).not.toBeNull();
-    expect(s.avvist('TE', { type: 'trekk', spor: 'forhold' })).toBe('FORHOLD_ER_ENDRINGSORDRE');
-    const lagret = s.journal.find((r) => r.event_id === godkjenningen.event_id)!;
-    expect(laast(lagret)[0]).toBe(tekst);
-    expect(tekst).toContain(endringsordreIBrevet);
   });
 
   it('kontrollsak: TE kan fortsatt ikke godta et svar med registrert enighet (GR-U8)', () => {

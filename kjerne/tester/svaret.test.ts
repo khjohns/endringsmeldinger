@@ -735,29 +735,6 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     );
   });
 
-  it('et krav lagt til med kravskjemaet blir gjeldende krav, og byggherren svarer på det fra løsningen (OV-U80, OV-U98)', () => {
-    const s = sak();
-    const id = randomUUID();
-    s.rad('TE', {
-      krav: [
-        { id, spor: 'forhold', hovedkategori: 'endring', underkategori: 'irregulaer_endring' },
-      ],
-      opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-09-30' }],
-      ...SOM_BREV,
-    });
-    const u = s.u();
-    expect(u.forstaatt).toBe(true);
-    expect(u.spor.forhold.gjeldendeKrav?.id, 'kravet er gjeldende krav (OV-U80)').toBe(id);
-    const godkjent = {
-      type: 'brev',
-      svar: [svar('forhold', id, { resultat: 'godkjent', grunnlag_varslet_i_tide: true })],
-    };
-    expect(
-      s.avvist('BH', godkjent),
-      'samme virkning som et krav fra løsningen (OV-U80)'
-    ).toBeNull();
-  });
-
   it('et krav fra appen uten beskrivelse gir ingen godkjenning som endringsordre (GR-U14)', () => {
     const s = sak();
     // Et krav fra en annen skriver uten brevtekst, som en eldre TS-versjon.
@@ -1408,35 +1385,6 @@ describe('protest og senere begrunnelse sendes som innlegg (MM-U48, KA-U46)', ()
     ).toBe(kontroll.forhold);
   });
 
-  it('OV-U104, OV-U102: et krav utenfor rekken sendt samme dag som det egne varselet etter § 33.4, står i sendtSammeDag med det', () => {
-    const merket = (kravet: string) => {
-      const s = sak();
-      s.send('TE', PAABEROPELSE);
-      const varsel = randomUUID();
-      s.rad('TE', {
-        utsagn: [{ id: varsel, art: 'varsel', hjemmel: '33.4' }],
-        opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-09-20' }],
-        ...SOM_BREV,
-      });
-      // Samme frist som i kravet fra løsningen (KA-U79), så bare datoen skiller dem.
-      const { frister } = (s.send('TE', FRISTKRAV).data.krav as Data[])[0];
-      const krav = randomUUID();
-      s.rad('TE', {
-        krav: [{ id: krav, spor: 'frist', frister }],
-        opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: kravet }],
-        ...SOM_BREV,
-      });
-      const u = s.u();
-      expect(u.forstaatt).toBe(true);
-      expect(u.spor.frist.kravUtenforRekken.map((k) => k.id)).toEqual([krav]);
-      return { u, krav, varsel };
-    };
-    const samme = merket('2026-09-20');
-    expect(samme.u.sendtSammeDag).toContainEqual({ element: samme.krav, med: samme.varsel });
-    const foer = merket('2026-09-19');
-    expect(foer.u.sendtSammeDag, 'kontrollsak: sendt dagen før varselet').toEqual([]);
-  });
-
   it('protest, bestridelse og senere begrunnelse er ukjente kommandoer for begge parter, og ingen hendelse skrives: de sendes som innlegg (MM-U48, KA-U46)', () => {
     const { s, brevet, svarId, rettidighet } = medSvaret();
     const foer = s.journal.length;
@@ -1484,8 +1432,7 @@ describe('protest og senere begrunnelse sendes som innlegg (MM-U48, KA-U46)', ()
     for (const spor of ['vederlag', 'frist'] as const) {
       expect(s.avvisning('TE', { type: 'ingen_krav', spor })).toEqual({
         regel: 'IKKE_I_FOERSTE_VERSJON',
-        melding:
-          '«Ingen krav» er ikke med i første versjon. Brevet kan registreres som dokumentasjon.',
+        melding: '«Ingen krav» er ikke med i første versjon. Brevet kan legges til som dokument.',
       });
       expect(s.avvist('BH', { type: 'ingen_krav', spor })).toBe('FEIL_PART');
     }
@@ -1779,7 +1726,7 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     expect(bortfalletISporet(u, 'frist')?.art).toBe('trekk');
   });
 
-  it('med et brev lagt til som dokumentasjon sier visningen også at saken har dokumentasjon som ikke er sendt herfra (OV-U10, OV-U86)', () => {
+  it('et dokument endrer ikke statusen (OV-U150 punkt 1 og 4)', () => {
     const s = utenFrist();
     s.send('TE', {
       type: 'registrert_brev',
@@ -1793,7 +1740,7 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     expect(u.forstaatt, 'forutsetning: saken er forstått').toBe(true);
     expect(visning(u, GJELDENDE_REGLER).status).toEqual({
       kode: 'alle_krav_avgjort',
-      tekst: `${AVGJORT}. Saken har dokumentasjon som er registrert, men ikke sendt herfra.`,
+      tekst: AVGJORT,
     });
   });
 

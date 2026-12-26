@@ -863,15 +863,7 @@ describe('brevet avsenderen godkjenner, er det som fryses (MM-U58, LV-U2)', () =
 describe('meldingene før påberopelsen er sendt (språkfila, #1955)', () => {
   it('varselet avvises med en melding som sier «påberopelsen», ikke «grunnlaget»', () => {
     const uten = sak();
-    expect(
-      uten.avvisning('TE', {
-        type: 'registrert_brev',
-        ...SOM_BREV,
-        innhold: [varselpunktet({ hjemmel: '33.4' })],
-        sendt: '2026-09-28',
-        dokumentasjon: [randomUUID()],
-      })
-    ).toEqual({
+    expect(uten.avvisning('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] })).toEqual({
       regel: 'PAABEROPELSE_IKKE_SENDT',
       melding: 'Påberopelsen må være sendt før du kan varsle.',
     });

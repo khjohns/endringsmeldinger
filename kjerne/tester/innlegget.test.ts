@@ -252,7 +252,9 @@ describe('det innlegget må ha (MM-U47 punkt 2 og designdelen)', () => {
         },
       ],
     });
-    expect(s.u().begrensninger.map((b) => b.grunn)).toEqual(['et registrert brev har et innlegg']);
+    expect(s.u().begrensninger.map((b) => b.grunn)).toEqual([
+      expect.stringContaining('$.opplysninger: ukjent felt'),
+    ]);
   });
 });
 
