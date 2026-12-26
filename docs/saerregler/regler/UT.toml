@@ -39,11 +39,9 @@ dekker = ["M:F3294a", "M:F3294b", "M:F3294c", "M:F3294d"]
 [[regel]]
 id = "UT-04"
 regel = "Er påberopelsen trukket, begynner fristen på nytt. Innsigelsen mot et varsel fra før trekket gjelder ikke det som sendes etterpå, heller ikke når kravet ble trukket for seg først. Trekkes bare kravet, begynner fristen ikke på nytt."
-sted = ["kjerne/utledning/innsigelser.ts:medFristen"]
 belegg = ["VS-U146 punkt 10, 12 og 20"]
 utfall = "faller"
 grunn = "VS-U146 punkt 20: Et trekk av påberopelsen avslutter saken. I den nye saken tar byggherren stilling til varslene på nytt, og svaret fra den gamle følger ikke med (punkt 10)."
-dekker = ["M:F3294e", "M:F3294f"]
 
 [[regel]]
 id = "UT-05"

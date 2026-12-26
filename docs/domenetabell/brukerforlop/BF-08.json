@@ -389,12 +389,13 @@
           ]
         },
         {
-          "tekst": "TE ser at en ny versjon av påberopelsen har samme hjemmel, og at trekket av påberopelsen også trekker kravene om vederlag og frist (T-6). Saken vises da som avsluttet, men TE kan ta den opp igjen ved å påberope forholdet på nytt (D-13).",
+          "tekst": "TE ser at en ny versjon av påberopelsen har samme hjemmel, og at trekket av påberopelsen også trekker kravene om vederlag og frist (T-6). Saken er da avsluttet, og TE kan bare ta forholdet opp igjen i en ny sak (D-13).",
           "kilde": [
             "GR-U22",
             "GR-U1",
             "KA-U51",
-            "OV-U144"
+            "OV-U144",
+            "VS-U146"
           ]
         },
         {
@@ -547,6 +548,11 @@
       "dato": "2026-12-23",
       "forhold": "OV-U144, #3314",
       "hva": "Et trekk eller et godtatt avslag sperrer ikke saken. TE kan påberope forholdet på nytt. Bygges i #3314."
+    },
+    {
+      "dato": "2026-12-26",
+      "forhold": "VS-U146 punkt 20, #3524",
+      "hva": "Et trekk eller et godtatt avslag avslutter saken. TE tar forholdet opp igjen i en ny sak."
     }
   ]
 }

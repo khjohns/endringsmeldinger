@@ -1,6 +1,6 @@
 import { kroner } from '#kjerne/frosset/tekst.ts';
 import type { Brevref } from '../lesing';
-import { brevref } from './felles';
+import { I_EN_NY_SAK, brevref } from './felles';
 import { innsigelsesordene } from './svaret';
 import { dato, oppramset, punkt, haerdet } from './format';
 import type { Spor } from '#kjerne/typer.ts';
@@ -76,7 +76,9 @@ export const TREKKET = haerdet({
   avkallForholdet: 'Trekket er et avkall på alle kravene i saken.',
   /** KA-U51 og T-6 i BF-08. */
   endelig: (forholdet: boolean) =>
-    forholdet ? 'Trekket kan ikke gjøres om, og saken avsluttes.' : 'Trekket kan ikke gjøres om.',
+    forholdet
+      ? `Trekket kan ikke gjøres om, og saken avsluttes. ${I_EN_NY_SAK}`
+      : 'Trekket kan ikke gjøres om.',
 });
 
 /** Byggherrens forespørsel etter punkt 33.6.2 i brevkontrollen (U-4 og U-6 i BF-47). */
@@ -130,6 +132,9 @@ export const STILLING = haerdet({
         ];
   },
   vilkaar: 'Enigheten får virkning når forholdet er avklart.',
+  /** VS-U146 punkt 20: aksepten av avslaget på forholdet. */
+  avslutterSaken: (medKrav: boolean) =>
+    `Saken avsluttes${medKrav ? ', og kravene i saken faller bort' : ''}. ${I_EN_NY_SAK}`,
   kilde: (b: Brevref) => `Virkningen er regnet ut fra ${brevref(b)} slik det ble sendt.`,
   godtarBrev: (b: Brevref) => `Du godtar hele svaret i ${brevref(b)}`,
 });

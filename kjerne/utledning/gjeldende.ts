@@ -102,8 +102,8 @@ export function kravversjonenPaaDagen({ saken: u, dag }: SakenPaaDagen, spor: Sp
 
 /**
  * OV-U98, OV-U144: påberopelsen et svar på vederlag eller frist sendt på dagen regnes mot. Den som
- * sto på dagen, også når den senere falt bort fordi forholdet ble påberopt på nytt (#3392). Uten dag
- * er det den gjeldende. `samme` får hver påberopelse sendt samme dag (OV-U104).
+ * sto på dagen, også når den senere falt bort med en aksept lagt til (#3392). Uten dag er det
+ * den gjeldende. `samme` får hver påberopelse sendt samme dag (OV-U104).
  */
 export function paaberopelsenPaaDagen(
   { saken: u, dag }: SakenPaaDagen,

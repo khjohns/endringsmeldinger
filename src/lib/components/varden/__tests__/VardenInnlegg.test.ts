@@ -266,15 +266,15 @@ describe('innlegget fra byggherren (BF-03 steg 6–7)', () => {
     expect(kjernesak.utledning!.spor.vederlag.gjeldendeSvar).toEqual(svaret);
   });
 
-  it('U-10: etter et godtatt avslag kan byggherren sende et nytt svar på forholdet, og teksten sier det (OV-U146 punkt 2, BF-02D)', async () => {
+  it('U-10: etter et godtatt avslag kan byggherren sende et innlegg, men ikke et nytt svar, og teksten tilbyr det ikke (VS-U146 punkt 20, BF-02D)', async () => {
     const { kjernesak } = await aapneSaken('BH', 'BF-02D', 'saken-er-lukket', 'forhold');
-    expect(kjernesak.handlinger).toContain('revidere:forhold');
+    expect([...kjernesak.handlinger].sort()).toEqual(['registrere_brev', 'sende_innlegg']);
     await skrivInnlegget('Om korrigeringen', 'Byggherren står ved svaret.');
     await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
     await screen.findByRole('article', { name: /^Om korrigeringen i sak / });
     expect(
       screen.getByText(
-        'Et innlegg endrer ikke standpunktene i svaret, heller ikke når det sier at et varsel kom for sent. Du sender et nytt svar hvis du vil endre standpunktene.'
+        'Et innlegg endrer ikke standpunktene i svaret, heller ikke når det sier at et varsel kom for sent.'
       )
     ).toBeVisible();
   });

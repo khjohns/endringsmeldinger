@@ -12,7 +12,6 @@ import {
   kravetErTrukketForSeg,
   paaberopelsenErTrukket,
   varsleneI,
-  varsletPaaNytt,
 } from './bortfallet.ts';
 import { svaretSomKanGodtas } from './gjeldende.ts';
 import { kontrollerI } from './kontroller.ts';
@@ -69,20 +68,11 @@ export function paaberopelseFor(
 }
 
 /**
- * OV-U144 punkt 3: totalentreprenøren har godtatt avslaget på forholdet, og verken et krav eller et
- * varsel i kravsporene sendt en senere dag står. Forholdet må da påberopes på nytt før et krav sendes fra
- * løsningen, også når det er varslet på nytt etter punkt 32.2.
- */
-export const maaPaaberopesPaaNytt = (u: Utledning): boolean =>
-  u.forholdAvvist && !KRAVSPOR.some((n) => harInnhold(u.spor[n]));
-
-/**
- * OV-U144 punkt 2: totalentreprenøren har trukket påberopelsen eller godtatt avslaget på forholdet, og
- * verken et krav eller et varsel sendt en senere dag står, heller ikke varselet etter punkt 32.2
- * (OV-U147). Det sperrer ikke for nye brev.
+ * VS-U146 punkt 20: totalentreprenøren har trukket påberopelsen eller godtatt avslaget på forholdet. Et
+ * krav eller et varsel sendt en senere dag enn en aksept lagt til, holder saken åpen (OV-U144 punkt 4).
  */
 export const avsluttetAvTe = (u: Utledning): boolean =>
-  paaberopelsenErTrukket(u) || (maaPaaberopesPaaNytt(u) && !varsletPaaNytt(u));
+  paaberopelsenErTrukket(u) || (u.forholdAvvist && !KRAVSPOR.some((n) => harInnhold(u.spor[n])));
 
 /**
  * Svaret er registrert korrespondanse. Beslutningsgrunnlaget er da appens vurdering
@@ -100,8 +90,7 @@ export const harVarsel = (u: Utledning, spor: Spor): boolean => varsleneI(u.spor
 
 /**
  * MM-U34 punkt 20: byggherren kan la en endringsordre omfatte hele KOE-saken når
- * forholdet er sendt, også uten registrert enighet. Unntatt er en avsluttet sak, til den er åpen
- * igjen (OV-U146 punkt 3). En godtatt preklusjon hindrer ikke (HF-U35 punkt 10).
+ * forholdet er sendt, også uten registrert enighet. Unntatt er en avsluttet sak (VS-U146 punkt 20). En godtatt preklusjon hindrer ikke (HF-U35 punkt 10).
  * Et frafall etter § 32.3 c hindrer ikke (GR-U28). En sak som alt inngår i en sendt
  * endringsordre, kan ikke tas med (EO-U49 punkt 7 og 8).
  */

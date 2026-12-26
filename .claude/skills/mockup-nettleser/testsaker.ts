@@ -19,6 +19,8 @@ import type { Handling } from '../../../kjerne/tester/klient.ts';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Side = any;
 
+type Nettleseren = { te: Side; bh: Side; saksrute: string; ut: string };
+
 export type Testsak = {
   /** Saken i saksruta og sakslisten. */
   tittel: string;
@@ -31,8 +33,27 @@ export type Testsak = {
    * Det som drives i nettleseren etter skjermbildene av saksruta, som et skjema som ikke
    * sendes. Bildene legges i `ut`.
    */
-  iNettleseren?: (n: { te: Side; bh: Side; saksrute: string; ut: string }) => Promise<void>;
+  iNettleseren?: (n: Nettleseren) => Promise<void>;
 };
+
+/** Avslutter saken fra siden for forholdet og viser den for begge parter (VS-U146 punkt 20). */
+async function avslutter({ te, bh, saksrute, ut }: Nettleseren, knappen: string | RegExp): Promise<void> {
+  const vent = { timeout: 30_000 };
+  await te.goto(saksrute);
+  await te.getByRole('button', { name: knappen }).click(vent);
+  await te.getByText('Skal forholdet tas opp igjen, må totalentreprenøren gjøre det i en ny sak.', { exact: false }).first().waitFor(vent);
+  await te.screenshot({ path: `${ut}/avsluttet-kontroll-te.png`, fullPage: true });
+  const kontrollert = te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
+  if (await kontrollert.count()) await kontrollert.check();
+  await te.getByRole('button', { name: 'Send til byggherren', exact: true }).click();
+  await te.getByRole('button', { name: 'Tilbake til saken' }).click(vent);
+  for (const [navn, side] of [['te', te], ['bh', bh]] as const)
+    for (const spor of ['forhold', 'vederlag']) {
+      await side.goto(saksrute.replace(/spor=\w+/, `spor=${spor}`));
+      await side.getByRole('note').first().waitFor(vent);
+      await side.screenshot({ path: `${ut}/avsluttet-${spor}-${navn}.png`, fullPage: true });
+    }
+}
 
 /** Knappen for innsigelsen mot varselet etter § 34.4 (LV-U109). */
 /** Dagen i Oslo, som løsningen regner med, `dager` fra i dag. */
@@ -2115,10 +2136,54 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.screenshot({ path: `${ut}/avbrudd-lagt-til-bh.png`, fullPage: true });
     },
   },
+  'avsluttet-sak-avslaget': {
+    tittel: 'Endret trasé for drensledningen',
+    formaal: '#3524: totalentreprenøren godtar avslaget på forholdet, og saken er avsluttet (VS-U146 punkt 20).',
+    spor: 'forhold',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        dato: '2026-08-15',
+      },
+      { handling: 'krav', spor: 'vederlag', navn: 'K-v1', kravposter: [{ belop: 300000 }] },
+      {
+        handling: 'brev',
+        navn: 'D-svar',
+        svar: [{ spor: 'forhold', navn: 'S-g1', resultat: 'avslaatt', varslet_i_tide: true }],
+      },
+    ],
+    iNettleseren: (n) => avslutter(n, 'Godta avslaget'),
+  },
+  'avsluttet-sak-trekket': {
+    tittel: 'Endret plassering av porten',
+    formaal: '#3524: totalentreprenøren trekker påberopelsen, og saken er avsluttet (VS-U146 punkt 20).',
+    spor: 'forhold',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        dato: '2026-08-15',
+      },
+      { handling: 'krav', spor: 'vederlag', navn: 'K-v1', kravposter: [{ belop: 300000 }] },
+      {
+        handling: 'brev',
+        navn: 'D-svar',
+        svar: [{ spor: 'forhold', navn: 'S-g1', resultat: 'avslaatt', varslet_i_tide: true }],
+      },
+    ],
+    iNettleseren: (n) => avslutter(n, /^Trekk saken/),
+  },
   'svar-foer-ny-paaberopelse': {
     tittel: 'Omlegging av drensledningen',
     formaal:
-      '#3392: byggherrens svar på et krav, sendt mellom aksepten av avslaget og den nye påberopelsen, legges til når forholdet alt er påberopt på nytt (OV-U143, SL-11).',
+      '#3392: byggherrens svar på et krav, sendt mellom aksepten av avslaget og den nye påberopelsen, legges til når aksepten er lagt til etter dem begge (OV-U143, VS-U146 punkt 20).',
     spor: 'vederlag',
     steg: [
       {
@@ -2136,7 +2201,6 @@ export const TESTSAKER: Record<string, Testsak> = {
         sendt: '2026-08-25',
         svar: [{ spor: 'forhold', navn: 'S-g1', resultat: 'avslaatt', varslet_i_tide: true }],
       },
-      { handling: 'aksept', spor: 'forhold', navn: 'A1', sendt: '2026-09-01' },
       {
         handling: 'krav',
         spor: 'vederlag',
@@ -2153,6 +2217,8 @@ export const TESTSAKER: Record<string, Testsak> = {
         sendt: '2026-09-15',
         dato: '2026-08-15',
       },
+      // Aksepten er lagt til etter kravet og den nye påberopelsen, så saken er åpen (VS-U146 punkt 20).
+      { handling: 'aksept', spor: 'forhold', navn: 'A1', sendt: '2026-09-01' },
     ],
     // BH legger til e-posten 10.09, etter at forholdet er påberopt på nytt 15.09.
     async iNettleseren({ bh, saksrute, ut }) {
@@ -4275,18 +4341,6 @@ export const TESTSAKER: Record<string, Testsak> = {
     velg: async (bh) => {
       for (const ja of await bh.getByRole('radio', { name: 'Ja', exact: true }).all()) await ja.check();
       await bh.getByText('Du gir opp innsigelsen.').first().waitFor();
-    },
-  }),
-  'innsigelsen-nytt-forhold': innsigelsenISvaret({
-    tittel: 'Endret fundamentering i akse D',
-    formaal:
-      '#3454: påberopelsen er trukket og sendt på nytt, og innsigelsen etter punkt 32.2, 33.4 og 33.6.1 vises uten at den gjelder (VS-U137 punkt 6).',
-    kategori: { hovedkategori: 'endring', underkategori: 'irregulaer_endring' },
-    sporene: ['forhold', 'frist'],
-    etter: (kravene) => [{ handling: 'trekk', spor: 'forhold' }, ...kravene],
-    tekst: /Innsigelsen gjelder ikke dette varselet/,
-    velg: async (bh) => {
-      for (const ja of await bh.getByRole('radio', { name: /^(Ja|Nei, kravet er tapt)/ }).all()) await ja.check();
     },
   }),
   'innsigelsen-to-i-samme-spoersmaal': {

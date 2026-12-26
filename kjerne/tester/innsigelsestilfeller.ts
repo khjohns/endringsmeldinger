@@ -201,8 +201,6 @@ const etter = (f: Tilfellet, ...kommandoene: (readonly [Part, Data])[]): Tilfell
   for (const [part, kommando] of kommandoene) f.s.send(part, kommando);
   return f;
 };
-const igjen = (hjemmel: Fellesbestemmelse) =>
-  [...FELLES[hjemmel].foerst, ['TE', FELLES[hjemmel].krav]] as const;
 
 /** Innsigelsen mot dagene i det første fristkravet (§ 33.6.1). */
 function motDagene(): Tilfellet {
@@ -213,14 +211,15 @@ function motDagene(): Tilfellet {
   return { s, dokument: svarer(s, 'frist', vurderingene), dag: dagenTil(s) };
 }
 
-/** Innsigelsen etter § 32.2, der påberopelsen er avslått og avslaget akseptert. */
-function akseptertAvslag(): Tilfellet {
+/** Innsigelsen etter § 32.2, og en ny påberopelse sendt etter en aksept av avslaget lagt til. */
+function paaberoptEtterAksepten(): Tilfellet {
   const s = sak();
   s.send('TE', PAABEROPELSE);
   const vurderingene = { resultat: 'avslaatt', grunnlag_varslet_i_tide: false };
   const f = { s, dokument: svarer(s, 'forhold', vurderingene), dag: dagenTil(s) };
   const aksept = { spor: 'forhold', svar: s.u().spor.forhold.gjeldendeSvar!.id };
-  return etter(f, ['TE', { type: 'aksept', ...aksept, regelversjon: KJERNE.regler.versjon }]);
+  const aksepten = { type: 'aksept', ...aksept, regelversjon: KJERNE.regler.versjon };
+  return etter(f, ['TE', PAABEROPELSE], ['TE', lagtTil(aksepten, f.dag)]);
 }
 
 /** Innsigelsen for P1, og så kravet i en ny versjon. */
@@ -235,7 +234,6 @@ function forKravposten(
   return tilfellet;
 }
 
-const TREKK = ['TE', trekk('forhold')] as const;
 const forKravpostene = (hjemmel: Hjemmel) => ({
   spor: 'vederlag' as const,
   staar: () => forKravposten(hjemmel, med('P1')),
@@ -247,7 +245,6 @@ const etterKravet = (hjemmel: '33.4' | '34.1.2' | '34.1.3') => ({
   staar: () => etter(forSent(hjemmel), ['TE', FELLES[hjemmel].nyVersjon]),
   ta_stilling: () =>
     etter(forSent(hjemmel), ['TE', trekk(FELLES[hjemmel].spor)], ['TE', FELLES[hjemmel].krav]),
-  vises: () => etter(forSent(hjemmel), TREKK, ...igjen(hjemmel)),
 });
 
 /**
@@ -261,15 +258,13 @@ export const TILFELLENE: Record<
   '32.2': {
     spor: 'forhold',
     staar: () => etter(forSent('32.2'), ['TE', FELLES['32.2'].nyVersjon]),
-    ta_stilling: () => etter(akseptertAvslag(), ['TE', PAABEROPELSE]),
-    vises: () => etter(forSent('32.2'), TREKK, ...igjen('32.2')),
+    ta_stilling: () => paaberoptEtterAksepten(),
   },
   '33.4': etterKravet('33.4'),
   '33.6.1': {
     spor: 'frist',
     staar: motDagene,
     ta_stilling: () => etter(motDagene(), ['TE', fristkrav(25)]),
-    vises: () => etter(motDagene(), TREKK, ...igjen('33.4')),
   },
   '33.6.2': {
     spor: 'frist',

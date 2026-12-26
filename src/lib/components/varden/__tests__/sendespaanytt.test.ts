@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { KJERNE } from '#kjerne/versjon.ts';
 import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
 import { PAABEROPELSE, sak, svar } from '#kjerne/tester/brevsak.ts';
+import { dagenTil } from '#kjerne/tester/innsigelsesforloep.ts';
+import { lagtTil } from '#kjerne/tester/innsigelsessak.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import {
   innsigelserUtenKravpost,
@@ -109,35 +111,25 @@ describe('vederlagskravet sendes på nytt fra skjemaet etter et trekk', () => {
   });
 
   it.each(['34.3.3', '34.4'] as const)(
-    '§ %s: etter et godtatt avslag og en ny påberopelse kan kravet sendes fra skjemaet',
+    '§ %s: varselet som falt bort med aksepten av avslaget, tilbys ikke i kravet (OV-U148)',
     (art) => {
       const s = medPaaberopelsen(art);
-      sendFraSkjemaet(s, art);
+      expect(varslerUtenKravpost(s.u()), 'forutsetning').toHaveLength(1);
       const krav = s.u().spor.forhold.gjeldendeKrav!;
       const v = { resultat: 'avslaatt', grunnlag_varslet_i_tide: true };
       const resultat = regnUtSvar('forhold', v, { krav, paaberopelse: krav }, KJERNE.regler);
       s.send('BH', { type: 'brev', svar: [svar('forhold', krav.id, v, resultat)] });
-      s.send('TE', {
+      const dagen = dagenTil(s);
+      sendFraSkjemaet(s, 'tilbud');
+      // Kravet er sendt etter aksepten, så saken er åpen for kravet (VS-U146 punkt 20).
+      const aksepten = {
         type: 'aksept',
         spor: 'forhold',
         svar: s.u().spor.forhold.sisteSvar!.id,
         regelversjon: KJERNE.regler.versjon,
-      });
-      s.send('TE', PAABEROPELSE);
-      sendFraSkjemaet(s, art);
-      expect(s.u().spor.vederlag.krav).toHaveLength(1);
-    }
-  );
-
-  it.each(['34.3.3', '34.4'] as const)(
-    '§ %s: varselet som falt bort med påberopelsen, tilbys ikke i kravet (OV-U148)',
-    (art) => {
-      const s = medPaaberopelsen(art);
-      expect(varslerUtenKravpost(s.u()), 'forutsetning').toHaveLength(1);
-      s.send('TE', { type: 'trekk', spor: 'forhold' });
-      s.send('TE', PAABEROPELSE);
-      sendFraSkjemaet(s, 'tilbud');
-      s.send('TE', TREKKET);
+      };
+      s.send('TE', lagtTil(aksepten, dagen));
+      expect(s.u().spor.vederlag.gjeldendeKrav, 'kravet står').not.toBeNull();
       expect(varslerUtenKravpost(s.u())).toEqual([]);
     }
   );
