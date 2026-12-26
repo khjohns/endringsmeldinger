@@ -6,6 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { beloepeneILagene, kravposterI } from '../spor/vederlag/format.ts';
 import { type Data, PAABEROPELSE, sak, vederlagskrav, vederlagssvar } from './brevsak.ts';
+import { KJERNE } from '../versjon.ts';
 
 const saerskilt = (beskrivelse: string, form: Data): Data => ({
   beskrivelse,
@@ -52,8 +53,14 @@ describe('flere særskilte kravposter (OV-U152)', () => {
       [80000, 80000],
     ]);
     const { gjeldendeSvar, enighet } = s.u().spor.vederlag;
-    expect(gjeldendeSvar!.beslutningsgrunnlag.utfall.beloep).toBe(110000);
     expect(enighet).toBeNull();
+    s.send('TE', {
+      type: 'aksept',
+      spor: 'vederlag',
+      svar: gjeldendeSvar!.id,
+      regelversjon: KJERNE.regler.versjon,
+    });
+    expect(s.u().spor.vederlag.enighet!.grunnlag.utfall.beloep).toBe(110000);
   });
 
   it('innsigelsen kan ha hvert sitt beløp for hver kravpost', () => {
