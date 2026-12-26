@@ -17,7 +17,7 @@ Kartleggingen og utkastet til målbilde for [#3498](https://github.com/khjohns/e
 | [proeving-av-gemini-formatet.md](proeving-av-gemini-formatet.md) | Funnene fra Gemini om formatet, prøvd ett for ett |
 | [proeving-av-codex-g3.md](proeving-av-codex-g3.md) | De 32 funnene fra Codex om radene med «Står», prøvd mot koden |
 | **[proeving-av-codex-formatet.md](proeving-av-codex-formatet.md)** | Funnene fra Codex om formatet og byggemåten, og de ti funnene om versjon 2, med utfallene |
-| [proeven/](proeven/) | Prøvekoden for utfallsdelen, og formatet som typer med forløpene som data |
+| [proeven/](proeven/) | Prøvekoden for utfallsdelen, formatet som typer med forløpene som data, og utregningen av leddene i svaret (`ledd.ts`) |
 
 ## Kjøre prøvene
 
@@ -26,7 +26,7 @@ cd docs/vedlegg/maalbilde-kjernen-2026-12/proeven
 node forloepene.ts      # forløpene i målbildet, og dem som er lagt til etter 71 B og 72 B
 node mot-kjernen.ts     # de lagrede KOE-sakene, dagens kjerne mot utfallsdelen
 node mot-modellen.ts <fil.jsonl eller fil.jsonl.gz>
-node formatkontroll.ts  # forløpene og tabellene i formatet, mot vedtakene på main, og én feil for hver regel
+node formatkontroll.ts  # forløpene, tabellene og tallene i svaret, mot vedtakene på main, og én feil for hver regel
 npx tsc -p .            # typene, formene som skal være umulige, og det som kan legges til senere
 ```
 

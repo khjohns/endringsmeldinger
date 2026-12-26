@@ -13,7 +13,7 @@
 
 **Hvorfor A:** Reglene er i hovedsak avgjort, og et offentlig påbud eller en streik kan komme i den første saken. **Mot A:** Etter fjerde ledd bygger fristen på at den andre parten er hindret, og byggherrens eget krav kan ikke sendes i løsningen. Brevet og skjemaet må også lages.
 
-**Formatet stopper ikke:** Force majeure er en ny verdi og kan legges til senere.
+**Formatet stopper ikke:** Force majeure får en egen form og kan legges til senere, når løsningen avviser den til da.
 
 ## Følger av vedtak, og stilles ikke
 

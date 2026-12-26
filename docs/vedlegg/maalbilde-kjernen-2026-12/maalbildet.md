@@ -2,7 +2,7 @@
 
 26.12.2026. En vurdering, ikke et vedtak. Bygger på [kartleggingen](kartleggingen.md) og prøvene i [`proeven/`](proeven/). [Kortversjonen](kortversjon.md) er til oppdragsgiver. Hvordan det bygges, står i [byggemåten](byggemaaten.md), og rekkefølgen i [byggestegene](byggestegene.md).
 
-**Brevet får den formen vedtakene beskriver, og en liten, ny del regner ut utfallet av brevene.** Kravet sier hvilke varsler hver kravpost bygger på, og svaret har en ordnet liste med tall for hver kravpost.
+**Brevet får den formen vedtakene beskriver, og en liten, ny del regner ut utfallet av brevene.** Kravet sier hvilke varsler hver kravpost bygger på. Svaret har innsigelsene mot hver kravpost og det byggherren godkjenner, og løsningen regner ut tallene for hvert tilfelle ([74 A](formatet.md#leddene-i-svaret)).
 
 - Utfallsdelen får bare to ting: det saken husker, og ett brev. Et dokument har en annen type og kan ikke nå den.
 - Kontrollen før sending, brevteksten og visningen spør utfallsdelen om stillingen i stedet for å regne den ut selv.
@@ -54,6 +54,8 @@ Forholdet er godkjent når ikke annet står. Beløpene er i tusen kroner, og all
 | Brevteksten (`frosset/`) | Stillingen og brevet | Teksten | Får det alt gjennom `Saken`, så grensen er god |
 | Visningen og serveren | Stillingen, dokumentene og endringsordrene | Betegnelsene, lista og fristene | Leser `Utledning`. Felt som faller, står i [kartleggingen av dokumentene](kartlegging-4-dokumentene.md) |
 
+**Tallene i svaret** regnes ut av kravposten og svaret på den, uten stillingen ([prøven](proeven/ledd.ts)). Kontrollen før sending, brevteksten, visningen og utfallsdelen bruker den samme utregningen, så byggherren ser tallene før de sender svaret.
+
 **Det modellen ikke har,** må utfallsdelen likevel ha: kravet om tilbud, V8, og hva som falt bort og ved hvilket brev (K-19).
 
 **Vedtaket gjelder til det er endret.** At kjernen og modellen er like, viser bare at de to beskrivelsene er like ([byggemåten](byggemaaten.md#hva-som-er-fasit)).
@@ -72,5 +74,6 @@ Forholdet er godkjent når ikke annet står. Beløpene er i tusen kroner, og all
 
 - Prøven er skrevet av den samme økta som anbefaler alternativet, etter modellen. En annen bør prøve alternativene uten anbefalingen.
 - Alternativene i «regel for regel» i tabellen over forløpene er ikke bygd.
+- Utfallsdelen i prøven får fortsatt leddene ferdige, slik modellen har dem. Utregningen etter 74 A er prøvd for seg, i `formatkontroll.ts`.
 - Skjemaene er bare prøvd for vederlaget med fast sum.
 - De 13 bruddene på reglene fra `c59effc` er ikke kjørt på nytt etter at prøven ble oppdatert.

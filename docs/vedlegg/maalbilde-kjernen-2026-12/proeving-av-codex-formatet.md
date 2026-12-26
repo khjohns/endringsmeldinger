@@ -4,6 +4,8 @@
 
 **Rettelsene er ført inn** i typene, kontrollen, forløpene og [formatet.md](formatet.md), og kjørt (se «Prøvd som typer» i formatet). Byggemåten er rettet i [byggemaaten.md](byggemaaten.md), [byggestegene.md](byggestegene.md) og [kortversjon.md](kortversjon.md). Der de sier noe annet enn utfallene under, gjelder de. 71–73 er lest i #3515 (`da5c4ad`): VS-U157, VS-U158 og OV-U153.
 
+**Merknad 26.12, etter [74 A](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086785413):** Leddene lagres ikke lenger. `ledd`, `ellers`, `dager_paa_varselet`, `begrenset_av` og `ikke_sagt` i utfallene under er derfor borte fra svaret. Det som gjelder nå, står i [formatet](formatet.md#leddene-i-svaret).
+
 «Rettes» er en endring i typen. «Kontroll» er en endring i `formatkontroll.ts`, uten et nytt felt. «Feil» er et funn som ikke stemmer.
 
 ## Når forespørselen er mottatt
@@ -147,14 +149,14 @@ NS 8407 er ikke lest for disse utfallene, og svarregisteret er bare søkt i for 
 | Nr. | Utfall | Hva som er gjort |
 | --- | --- | --- |
 | 1. Svaret i en annen sak | **Rettet** | Det første brevet med dager på varselet er svaret og sier det selv, uansett sak. Et senere krav kan ikke ta plassen. Prøvd med tre saker, med bytte av varsel og i begge rekkefølger samme dag (N53, CF-22 til CF-25, CF-27). Mottaksdatoen kan også oppgis etter en begrunnelse uten den (CF-26) |
-| 2. Fordelingen av de krevde dagene | **Venter** | På de tre modellene |
+| 2. Fordelingen av de krevde dagene | **Rettet (74 A)** | Hver del har `krevd` ved siden av det byggherren godkjenner. 9 og 10 av 14 dager på stein gir ulike brev med de samme tallene (LD-5). Null for hele posten har én form |
 | 3. Regningsarbeid og avslag på justeringen | **Rettet, uten et nytt spørsmål** | Den andre oppgjørsformen, avslaget og så 34.3.3 (V31, CF-31). Svarregisteret sier ikke noe annet |
-| 4. Svar vedtakene utelukker | **Rettet:** kravet om tilbud (CF-28) og mottaksdatoen. **Venter:** resten | Er det krevd et tilbud, er det ikke noe sammenfall om posten. En forespørsel har høyst én mottaksdato i hvert brev |
+| 4. Svar vedtakene utelukker | **Rettet** | Begrensningene, avslaget på justeringen og det som ikke er sagt, regnes ut, så de kan ikke utelates (RS-06, CF-21 og N65). Et beløp for en post uten beløp avvises. Er det krevd et tilbud, er det ikke noe sammenfall om posten (CF-28). En forespørsel har høyst én mottaksdato i hvert brev |
 | 5. Hva som kan vente | **Rettet** | Nytt skille i [formatet](formatet.md#de-fire-punktene-i-del-d). PNS er lagt til (CF-29). Enhetsprisen og det korte brevet kan ikke vente |
 | 6. Fristen og fullmakten | **Rettet** | 10 og 10, så 10 og 14, og så 14 og 14, også på papir (CF-30). SU-54 er regnet med dager |
 | 7. Steg som ikke kan oppfylle sitt eget krav | **Rettet** | [Hvert steg](byggestegene.md) sier hva som prøves på nytt senere, og hvilke deler av #818 det trenger |
 | 8. Den første hele saken | **Rettet** | Steg 1a og 1b, og [ett kriterium](byggemaaten.md#hva-steg-1a-avgjør) |
 | 9. Registeret | **Rettet** | Hver rad uten et steg har en ansvarlig og et tidspunkt. Registeret slettes ikke før sammenhengen mellom regel og prøve finnes et annet sted |
-| 10. Kortversjonen | **Venter** | Skrives til slutt |
+| 10. Kortversjonen | **Rettet** | [Skrevet på nytt](kortversjon.md). Den sier hva som er vedtatt, hva som er prøvd, og hva oppdragsgiver blir spurt om |
 
 **Avvist (i nr. 9):** at SL-22 og SL-23 gjelder noe annet i steg 8. Steget mente to rader med samme ID i [tabellene 23.12](../../vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-23.md), og ikke radene i registeret. Steget sier det nå.
