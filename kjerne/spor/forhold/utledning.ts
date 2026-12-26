@@ -141,8 +141,7 @@ export function varsleneINyPaaberopelse(
     ];
   const krav = kraveneI(p.saken.spor.forhold).find((k) => k.id === foerste);
   const eget = krav?.varsler?.find((v) => v.henvisning.hendelse === krav.dokument);
-  const dato = krav && eget && datoenSomGjelder(p.saken, krav);
-  return dato ? [{ ...eget, henvisning: { ...eget.henvisning, dato } }] : undefined;
+  return eget && [eget];
 }
 
 /**

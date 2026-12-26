@@ -1543,7 +1543,13 @@ describe('varselet etter § 32.2 sendt utenfor løsningen (VS-U34, VS-U38, G-2 i
     const lagret = (gjelder: 'varselet' | 'paaberopelsen') => {
       const s = medPaaberopelse();
       s.send('TE', registrering());
-      const rad = s.send('BH', svaretPaaForholdet(s));
+      const rad = s.send('BH', {
+        type: 'brev',
+        svar: [utenFelt(svaretPaaForholdet(s).svar[0], 'utdypninger')],
+        ...SOM_BREV,
+        sendt: '2026-10-03',
+        dokumentasjon: [randomUUID()],
+      });
       const p = (rad.data.svar as { standpunkter: Data[] }[])[0].standpunkter.find(
         (x) => x.art === 'rettidighet'
       )!;
@@ -1833,6 +1839,7 @@ describe('varselet om forholdet og datoen i grunnlagskravet (VS-U58, VS-U59)', (
       ],
     });
     const rettidighet = (rad.data.svar as Data[])
+      .filter((x) => x.spor === 'vederlag')
       .flatMap((x) => x.standpunkter as Data[])
       .find((p) => p.art === 'rettidighet' && p.hjemmel === '34.1.2')!;
     expect(rettidighet.gjelder).toBe(kravet);
@@ -1879,10 +1886,10 @@ describe('varselet etter § 32.2 er det første grunnlagskravet (VS-U86 punkt 6 
         }),
       ],
     });
-  const rettidigheten = (rad: Journalrad) => {
-    const p = ((rad.data.svar as Data[])[0].standpunkter as Data[]).find(
-      (x) => x.art === 'rettidighet'
-    );
+  const rettidigheten = (s: ReturnType<typeof sak>, rad: Journalrad) => {
+    const { gjeldendeSvar } = s.u().spor.forhold;
+    expect(gjeldendeSvar?.id, 'forutsetning').toBe((rad.data.svar as Data[])[0].id);
+    const p = gjeldendeSvar!.standpunkter.find((x) => x.art === 'rettidighet');
     expect(p, 'forutsetning: svaret har et standpunkt om rettidigheten').toBeDefined();
     return p!;
   };
@@ -1894,7 +1901,7 @@ describe('varselet etter § 32.2 er det første grunnlagskravet (VS-U86 punkt 6 
     expect((rad.data.svar as Data[])[0].gjelder, 'forutsetning: svaret gjelder versjon 2').toBe(
       v2!.id
     );
-    expect(rettidigheten(rad).gjelder).toBe(v1!.id);
+    expect(rettidigheten(s, rad).gjelder).toBe(v1!.id);
     expect(laast(rad)[0]).toBe(
       '1 Forholdet\n\nVarselet punkt\u00a032.2 Byggherren gjør gjeldende at varselet i brev 1 av 2. oktober 2026 kom for sent.'
     );
@@ -1925,6 +1932,8 @@ describe('varselet etter § 32.2 er det første grunnlagskravet (VS-U86 punkt 6 
             ],
           },
         ],
+        opplysninger: [{ id: randomUUID(), hva: 'sendt', dato: '2026-10-04' }],
+        ...SOM_BREV,
       });
       return s.u();
     };

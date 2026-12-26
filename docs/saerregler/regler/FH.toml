@@ -250,14 +250,14 @@ id = "FH-21"
 regel = "Byggherrens standpunkt til varselet etter punkt 32.2 gjelder det første varselet løsningen kjenner, og ikke versjonen svaret gjelder. En ny versjon av påberopelsen gir derfor ikke et nytt varsel."
 sted = [
   "kjerne/spor/forhold/kommando.ts:STANDPUNKTER_I_FORHOLDET",
-  "kjerne/spor/forhold/frysing.ts:forholdsstandpunkter",
+  "kjerne/spor/forhold/utledning.ts:varseletForForholdssvaret",
 ]
 belegg = ["VS-U146 punkt 9, 11 og 12", "VS-U166"]
 utfall = "med videre"
 endring = "Svaret gjelder varselet eller varslene påberopelsen viser til, samlet (VS-U166). Viser den ikke til noe, er den første påberopelsen selv varselet, og senere versjoner kan vise til det (VS-U146 punkt 9)."
 dekning = "modellen"
 i_det_nye = "Tilfeller.mot med Paaberopelse.varsler. Brevet selv kan være varselet (datoeneKanStemme)."
-dekker = ["M:F449", "M:F451", "M:F3524i", "M:F3524k", "H:svar:forhold"]
+dekker = ["M:F449", "M:F451", "M:F3524i", "M:F3524k", "M:F3524l", "M:F3524p", "H:svar:forhold", "X:kjerne/spor/forhold/kommando.ts:STANDPUNKTER_I_FORHOLDET"]
 
 [[regel]]
 id = "FH-22"
@@ -409,7 +409,7 @@ endring = "Byggherren må ta stilling til varslene påberopelsen bygger på, sam
 dekning = "delvis"
 i_det_nye = "Svar på varsler: Modellen godtar innsigelsen, men krever ikke stilling til hvert varsel og skiller ikke «mangler». Prøven har ikke 32.2."
 tema = ["svaret, varslene og innsigelsene"]
-dekker = ["M:F794", "M:F3524d", "M:F3524e", "X:kjerne/spor/forhold/format.ts:standpunkterINyttSvar"]
+dekker = ["M:F794", "M:F3524d", "M:F3524e", "M:F3524n", "X:kjerne/spor/forhold/format.ts:standpunkterINyttSvar"]
 
 [[regel]]
 id = "FH-35"
@@ -1670,8 +1670,9 @@ endring = "Varselet kan også stå i et dokument (steg 1b) og i en annen sak (st
 bygget = [
   "kjerne/tester/nyttformat.test.ts: med et varsel i et brev som ikke finnes",
   "kjerne/tester/nyttformat.test.ts: med en annen dato enn varselet har",
+  "kjerne/tester/nyttformat.test.ts: den første påberopelsen er selv varselet, og den neste viser til den første",
 ]
-dekker = ["M:F3524g"]
+dekker = ["M:F3524g", "M:F3524m"]
 
 [[ikke_regel]]
 grunn = "Vern mot en umulig tilstand: elementet eller påberopelsen finnes alltid"
@@ -1682,4 +1683,4 @@ dekker = [
 
 [[ikke_regel]]
 grunn = "Avgrensningen mens løsningen har to formater (#3541): korrespondanse lagt til beholder dagens form til dokumentene bygges"
-dekker = ["M:F3524j"]
+dekker = ["M:F3524j", "M:F3524o"]

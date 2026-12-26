@@ -1,22 +1,24 @@
 /**
- * Leseren tar svaret på forholdet og varslene i påberopelsen i det nye formatet (#3524), ved siden
- * av dagens form. Fasiten er VS-U146 punkt 12, 14 og 20 og målbildet i
+ * Kjernen skriver og leser svaret på forholdet og varslene i påberopelsen i det nye formatet
+ * (#3524). Fasiten er VS-U146 punkt 12, 14 og 20 og målbildet i
  * `docs/vedlegg/maalbilde-kjernen-2026-12/formatet.md` (FM-24, FM-44, FM-45 og FM-60).
  */
 
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { utledJournal } from '../sakstyper/register.ts';
-import type { Journalrad } from '../typer.ts';
+import type { Journalrad, MenerOmVarselet } from '../typer.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { avsluttetAvTe } from '../utledning/predikater.ts';
+import { sakenNaa } from '../utledning/rettingen.ts';
+import { STANDPUNKTER_I_FORHOLDET } from '../spor/forhold/kommando.ts';
+import { nyttSvarPaaForholdet } from '../spor/forhold/format.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
 import { type Data, gjeldendeKrav, PAABEROPELSE, sak, svar } from './brevsak.ts';
-import { settet } from './journalsett.ts';
-import { iNyttFormat, nyttSvar, sammenlignbar } from './nyttformat.ts';
 
 type Resultat = 'godkjent' | 'avslaatt' | 'paalegg_frafalt';
+const VARSLET_OG_AVSLAATT = { resultat: 'avslaatt', grunnlag_varslet_i_tide: true };
 const SVIKT = {
   ...PAABEROPELSE,
   innhold: {
@@ -26,7 +28,7 @@ const SVIKT = {
   },
 };
 
-/** Saken med påberopelsen og svaret på den, i det nye formatet. */
+/** Saken med påberopelsen og svaret på den. */
 function besvart(
   resultat: Resultat,
   iTide: boolean | null = true,
@@ -45,7 +47,7 @@ function besvart(
       ),
     ],
   });
-  return { s, journal: iNyttFormat(s.journal) };
+  return { s, journal: structuredClone(s.journal) };
 }
 
 /** Kopien av journalen med kravet eller svaret på forholdet endret av `endre`. */
@@ -59,6 +61,10 @@ function medEndret(
   endre((rad.data[liste] as Data[])[0]!, rad);
   return ny;
 }
+/** Journalen der byggherren mener noe annet med innsigelsen i det siste svaret. */
+const medMeningen = (journal: readonly Journalrad[], mener: MenerOmVarselet) =>
+  medEndret(journal, 'svar', (s) => (s.innsigelser = [{ hjemmel: '32.2', mener }]));
+
 /** Det gjeldende svaret på forholdet. Mangler det, feiler testen med en assertion. */
 const svaretPaaForholdet = (u: Utledning) => {
   const { gjeldendeSvar } = u.spor.forhold;
@@ -68,20 +74,118 @@ const svaretPaaForholdet = (u: Utledning) => {
 const grunnene = (journal: Journalrad[]) =>
   utledJournal(journal, KJERNE).begrensninger.map((b) => b.grunn);
 
-describe('de faste journalene leses likt i begge formatene', () => {
-  const forloepene = settet();
-  it.each(forloepene.map((f) => [f.forloep, f.saker] as const))('%s', (_navn, saker) => {
-    for (const journal of Object.values(saker))
-      expect(sammenlignbar(iNyttFormat(journal))).toEqual(sammenlignbar(journal));
+describe('kjernen skriver det nye formatet i brevene (VS-U146 punkt 9 og 12)', () => {
+  const kravI = (rad: Journalrad) => (rad.data.krav as Data[])[0]!;
+  const svarI = (rad: Journalrad) => (rad.data.svar as Data[])[0]!;
+
+  it.each<[string, Resultat, boolean, Data]>([
+    [
+      'avslag med innsigelsen',
+      'avslaatt',
+      false,
+      {
+        innsigelser: [{ hjemmel: '32.2', mener: 'for_sent' }],
+        godkjenner: { resultat: 'avslaatt' },
+      },
+    ],
+    ['godkjenning uten innsigelsen', 'godkjent', true, { godkjenner: { resultat: 'godkjent' } }],
+    ['frafall av pålegget', 'paalegg_frafalt', true, { godkjenner: { resultat: 'frafalt' } }],
+  ])('%s', (_navn, resultat, iTide, ventet) => {
+    const { s, journal } = besvart(resultat, iTide);
+    const svaret = svarI(journal.at(-1)!);
+    expect(svaret).toEqual({
+      id: svaret.id,
+      spor: 'forhold',
+      gjelder: s.krav('forhold'),
+      regelversjon: KJERNE.regler.versjon,
+      varslingsplikt: true,
+      ...ventet,
+    });
   });
 
-  it('har svar med og uten innsigelsen, og påberopelser med varselet, i det nye formatet', () => {
-    const nye = forloepene.flatMap((f) => Object.values(f.saker).flatMap((j) => iNyttFormat(j)));
-    const svarene = nye.flatMap((h) => (h.data.svar as Data[] | undefined) ?? []);
-    const kravene = nye.flatMap((h) => (h.data.krav as Data[] | undefined) ?? []);
-    expect(svarene.some((s) => s.godkjenner && s.innsigelser)).toBe(true);
-    expect(svarene.some((s) => s.godkjenner && !s.innsigelser)).toBe(true);
-    expect(kravene.some((k) => k.spor === 'forhold' && k.varsler)).toBe(true);
+  it('gjelder forholdet ikke en endring, har svaret og påberopelsen ikke noe om varselet', () => {
+    const { journal } = besvart('avslaatt', null, SVIKT);
+    expect(kravI(journal[1]!)).not.toHaveProperty('varsler');
+    expect(Object.keys(svarI(journal.at(-1)!)).sort()).toEqual(
+      ['id', 'spor', 'gjelder', 'regelversjon', 'godkjenner'].sort()
+    );
+  });
+
+  it('den første påberopelsen er selv varselet, og den neste viser til den første', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', PAABEROPELSE);
+    const [, foerste, neste] = s.journal;
+    const [varselet] = kravI(foerste!).varsler as Data[];
+    expect(varselet).toEqual({
+      id: varselet!.id,
+      hjemmel: '32.2',
+      henvisning: { hendelse: foerste!.event_id, dato: '2026-10-02' },
+    });
+    expect(varselet!.id).not.toBe(kravI(foerste!).id);
+    expect(kravI(neste!).varsler).toEqual([varselet]);
+  });
+
+  it('et varsel lagt til med en eldre dato gjelder i svarene etter, og en ny påberopelse viser ikke til det ennå (VS-U86 punkt 6, steg 1b)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', {
+      type: 'varsel',
+      ...SOM_BREV,
+      varsler: [{ hjemmel: '32.2' }],
+      sendt: '2026-09-28',
+      dokumentasjon: [randomUUID()],
+    });
+    const varselet = s.u().spor.forhold.varsler['32.2']!.id;
+    const vurderinger = { resultat: 'avslaatt', grunnlag_varslet_i_tide: false };
+    const avslaa = () =>
+      s.send('BH', {
+        type: 'brev',
+        svar: [svar('forhold', s.krav('forhold'), vurderinger, {})],
+      });
+    avslaa();
+    expect(svaretPaaForholdet(s.u()).standpunkter[0]).toMatchObject({ gjelder: varselet });
+    s.send('TE', PAABEROPELSE);
+    expect(kravI(s.journal.at(-1)!)).not.toHaveProperty('varsler');
+    avslaa();
+    expect(svaretPaaForholdet(s.u()).standpunkter[0]).toMatchObject({ gjelder: varselet });
+  });
+
+  it('svaret lagt til beholder dagens form (FM-02)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('BH', {
+      type: 'brev',
+      svar: [svar('forhold', s.krav('forhold'), VARSLET_OG_AVSLAATT, {}, null)],
+      ...SOM_BREV,
+      sendt: '2026-10-03',
+      dokumentasjon: [randomUUID()],
+    });
+    expect(svarI(s.journal.at(-1)!)).toHaveProperty('standpunkter');
+    expect(svarI(s.journal.at(-1)!)).not.toHaveProperty('godkjenner');
+  });
+
+  it('kommandoen gir innsigelsen varselet påberopelsen viser til, ikke det første i saken', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', PAABEROPELSE);
+    const [, , rad] = s.journal;
+    const vist = (varsler?: Data[]) => {
+      if (varsler) kravI(rad!).varsler = varsler;
+      const u = s.u();
+      const krav = u.spor.forhold.gjeldendeKrav!;
+      const [rettidigheten] = STANDPUNKTER_I_FORHOLDET(
+        { resultat: 'avslaatt', grunnlag_varslet_i_tide: false },
+        krav,
+        sakenNaa(u),
+        randomUUID
+      );
+      return rettidigheten!.gjelder;
+    };
+    const [foerste, neste] = s.u().spor.forhold.krav;
+    expect(vist()).toBe(foerste!.id);
+    const henvisning = { hendelse: rad!.event_id, dato: '2026-10-03' };
+    expect(vist([{ id: randomUUID(), hjemmel: '32.2', henvisning }])).toBe(neste!.id);
   });
 });
 
@@ -90,7 +194,7 @@ describe('innsigelsen etter punkt 32.2 (VS-U146 punkt 12 og 14)', () => {
     '«%s» leses fra svaret, og forholdet er ikke avklart',
     (mener) => {
       const { s } = besvart('godkjent', false);
-      const u = utledJournal(iNyttFormat(s.journal, mener), KJERNE);
+      const u = utledJournal(medMeningen(s.journal, mener), KJERNE);
       expect(u.begrensninger).toEqual([]);
       expect(svaretPaaForholdet(u).standpunkter[0]).toMatchObject({
         art: 'rettidighet',
@@ -119,7 +223,9 @@ describe('innsigelsen etter punkt 32.2 (VS-U146 punkt 12 og 14)', () => {
   });
 
   it('en ny vurdering uten innsigelsen tar den bort', () => {
-    const { s } = besvart('godkjent', false);
+    const { s, journal } = besvart('godkjent', false);
+    s.journal.splice(0, s.journal.length, ...medMeningen(journal, 'mangler'));
+    expect(s.u().forholdAvklart, 'forutsetning: innsigelsen står').toBe(false);
     s.send('BH', {
       type: 'revisjon',
       erstatter: s.u().spor.forhold.sisteSvar!.id,
@@ -130,7 +236,7 @@ describe('innsigelsen etter punkt 32.2 (VS-U146 punkt 12 og 14)', () => {
         {}
       ),
     });
-    const u = utledJournal(iNyttFormat(s.journal, 'mangler'), KJERNE);
+    const u = s.u();
     expect(u.begrensninger).toEqual([]);
     expect(u.forholdAvklart).toBe(true);
   });
@@ -158,7 +264,7 @@ describe('innsigelsen gjelder varslene påberopelsen bygger på (VS-U146 punkt 9
         ),
       ],
     });
-    return iNyttFormat(s.journal);
+    return s.journal;
   };
   const varseletSelv = (rad: Journalrad): Data => ({
     id: 'varselet-i-ny-versjon',
@@ -198,16 +304,15 @@ describe('innsigelsen gjelder varslene påberopelsen bygger på (VS-U146 punkt 9
   });
 });
 
-describe('kjernen skriver videre i en sak lest i det nye formatet', () => {
+describe('saken etter svaret', () => {
   it('totalentreprenøren godtar avslaget, og saken er avsluttet (VS-U146 punkt 20, SU-36)', () => {
-    const { s, journal } = besvart('avslaatt', false);
+    const { s } = besvart('avslaatt', false);
     const godta = () => ({
       type: 'aksept',
       spor: 'forhold',
       svar: svaretPaaForholdet(s.u()).id,
       regelversjon: KJERNE.regler.versjon,
     });
-    s.journal.splice(0, s.journal.length, ...journal);
     expect(avsluttetAvTe(s.u())).toBeFalsy();
     s.send('TE', godta());
     expect(s.u().begrensninger).toEqual([]);
@@ -358,20 +463,39 @@ describe('en ugyldig form avvises, og den samme formen uten feilen leses', () =>
     expect(grunnene(medEndret(journal, liste, endre)).join('; ')).toMatch(grunn);
   });
 
-  it('svaret i korrespondanse lagt til, der dagens form fortsatt leses (FM-02)', () => {
+  it('dagens form i et brev fra løsningen, mens korrespondanse lagt til har den (FM-02)', () => {
+    const { s, journal } = besvart('avslaatt');
+    expect(grunnene(journal)).toEqual([]);
+    const lagtTil = sak();
+    lagtTil.send('TE', PAABEROPELSE);
+    lagtTil.send('BH', {
+      type: 'brev',
+      svar: [svar('forhold', lagtTil.krav('forhold'), VARSLET_OG_AVSLAATT, {}, null)],
+      ...SOM_BREV,
+      sendt: '2026-10-03',
+      dokumentasjon: [randomUUID()],
+    });
+    expect(grunnene(lagtTil.journal)).toEqual([]);
+    const [dagensForm] = lagtTil.journal.at(-1)!.data.svar as Data[];
+    const medDagensForm = medEndret(journal, 'svar', (_, rad) => {
+      rad.data.svar = [{ ...dagensForm, gjelder: s.krav('forhold') }];
+    });
+    expect(grunnene(medDagensForm).join('; ')).toMatch(/har ikke det nye formatet/);
+  });
+
+  it('det nye formatet i korrespondanse lagt til (FM-02)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
-    const vurderinger = { resultat: 'avslaatt', grunnlag_varslet_i_tide: true };
     s.send('BH', {
       type: 'brev',
-      svar: [svar('forhold', s.krav('forhold'), vurderinger, {}, null)],
+      svar: [svar('forhold', s.krav('forhold'), VARSLET_OG_AVSLAATT, {}, null)],
       ...SOM_BREV,
       sendt: '2026-10-03',
       dokumentasjon: [randomUUID()],
     });
     expect(grunnene(s.journal)).toEqual([]);
     const ny = medEndret(s.journal, 'svar', (_, rad) => {
-      rad.data.svar = (rad.data.svar as Data[]).map((x) => nyttSvar(x));
+      rad.data.svar = (rad.data.svar as Data[]).map((x) => nyttSvarPaaForholdet(x));
     });
     expect(grunnene(ny).join('; ')).toMatch(/bare i et brev fra løsningen/);
   });

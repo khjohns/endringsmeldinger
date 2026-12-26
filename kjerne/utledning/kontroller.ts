@@ -249,7 +249,6 @@ function kontrollerStandpunktet(
   // VS-U86 punkt 6 og 10: påberopelsen gjelder varselet `varseletFoerSvaret` gir, og en senere
   // versjon er ikke et nytt varsel. Et svar sendt før VS-U70 viser til det egne varselet,
   // og står med det (MM-U50). Etter § 34.3.3 og § 34.4 gjelder den kravposten (`kontrollerPostene`).
-  if (viserPaaberopelsenTil(p.gjelder, s, spor.forhold)) return;
   if (erVarselhjemmel(p.hjemmel) && !erKravpostvarselhjemmel(p.hjemmel)) {
     const n = VARSELSPOR[p.hjemmel];
     const varslene = varsler.filter((v) => v.hjemmel === p.hjemmel);
@@ -269,7 +268,11 @@ function kontrollerStandpunktet(
       andreVarsler.length > 0 &&
       eldreSvar &&
       p.gjelder === varseletFoerSvaret(varslene, krav, foer, dagen);
-    if (p.gjelder !== tidligste && !egetGjelder && !historisk)
+    // Er det første varselet lagt til, gjelder svaret det (`varseletForForholdssvaret`, #3498).
+    const iPaaberopelsen =
+      krav.some((k) => k.id === tidligste && k.varsler) &&
+      viserPaaberopelsenTil(p.gjelder, s, spor.forhold);
+    if (p.gjelder !== tidligste && !egetGjelder && !historisk && !iPaaberopelsen)
       ugyldig(
         s.id,
         `påberopelsen etter § ${p.hjemmel} viser til ${p.gjelder}, men varselet før svaret er ${tidligste ?? 'ikke i saken'}`

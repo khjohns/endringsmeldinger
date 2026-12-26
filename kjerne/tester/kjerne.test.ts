@@ -65,6 +65,26 @@ function svaret(rad: Journalrad, k: Kjoering, navn: string): Data {
   return s;
 }
 
+/** Kravene og byggherrens avslag på forholdet, lagt til med sendedatoen. */
+async function medForholdssvaretLagtTil() {
+  const bane = minnebane();
+  const k = await bygg(bane, [
+    'krav_irreg',
+    {
+      handling: 'rad',
+      part: 'BH',
+      spor: 'forhold',
+      navn: 'S-g1',
+      dokument: 'D4',
+      gjelder: 'K-g1',
+      resultat: 'avslaatt',
+      varslet_i_tide: true,
+      sendt: '2026-09-30',
+    },
+  ]);
+  return { k, rader: await bane.journal() };
+}
+
 describe('et spor kjernen ikke har (MM-U2, #1783)', () => {
   const ukjent = 'forsering' as Spor;
   const svar = { spor: ukjent, standpunkter: [], utregning: {} };
@@ -276,7 +296,13 @@ describe('formatet (7.1.2, 4.4)', () => {
     ).toEqual([]);
     const brev = radMed(rader, k, 'D4');
     expect((brev.data.svar as Data[]).map((s) => s.spor)).toEqual(['forhold', 'vederlag', 'frist']);
-    for (const s of brev.data.svar as Data[]) expect(s.beslutningsgrunnlag).toBeTypeOf('object');
+    const [forhold, ...kravsvar] = brev.data.svar as Data[];
+    expect(forhold).toMatchObject({
+      regelversjon: KJERNE.regler.versjon,
+      varslingsplikt: true,
+      godkjenner: { resultat: 'avslaatt' },
+    });
+    for (const s of kravsvar) expect(s.beslutningsgrunnlag).toBeTypeOf('object');
   });
 
   it('en revisjon har sitt eget beslutningsgrunnlag og viser til svaret den erstatter (7.4)', async () => {
@@ -308,10 +334,6 @@ describe('formatet (7.1.2, 4.4)', () => {
     // MM-U9, KA-U10 (opphevet av MM-U50): det kjernen leser, må være lagret (DM-06).
     ['et svar uten beslutningsgrunnlag', svarIBrevet('S-v2', (s) => delete s.beslutningsgrunnlag)],
     [
-      'et beslutningsgrunnlag som mangler en virkning',
-      svarIBrevet('S-g1', (s) => brev(s).virkninger.pop()),
-    ],
-    [
       'en virkning brevet ikke kan ha',
       svarIBrevet('S-f1', (s) => (brev(s).virkninger[0].virkning = 'uavklart')),
     ],
@@ -319,18 +341,7 @@ describe('formatet (7.1.2, 4.4)', () => {
       'et brev som ikke sier om det er sammenfall',
       svarIBrevet('S-f1', (s) => delete brev(s).sammenfall),
     ],
-    [
-      'en virkning til et standpunkt svaret ikke har',
-      svarIBrevet(
-        'S-g1',
-        (s) => (brev(s).virkninger[0] = { standpunkt: 'ukjent', virkning: 'uten_virkning' })
-      ),
-    ],
     // GR-U12: om § 32.2 gjaldt, fryses i svaret på påberopelsen og bare der.
-    [
-      'et svar på påberopelsen som ikke sier om § 32.2 gjaldt',
-      svarIBrevet('S-g1', (s) => delete brev(s).varslingsplikt),
-    ],
     [
       'et vederlagssvar med varslingsplikten etter § 32.2',
       svarIBrevet('S-v2', (s) => (brev(s).varslingsplikt = true)),
@@ -366,6 +377,31 @@ describe('formatet (7.1.2, 4.4)', () => {
     const endret = structuredClone(rader);
     endring(endret, k);
     expect(forstaatt(endret)).toBe(false);
+  });
+
+  // Et brev fra løsningen har ikke beslutningsgrunnlaget i svaret på forholdet (#3524).
+  it.each<[string, (s: Data) => void, RegExp]>([
+    [
+      'et beslutningsgrunnlag som mangler en virkning',
+      (s) => brev(s).virkninger.pop(),
+      /beslutningsgrunnlaget har ikke én virkning per standpunkt/,
+    ],
+    [
+      'en virkning til et standpunkt svaret ikke har',
+      (s) => (brev(s).virkninger[0] = { standpunkt: randomUUID(), lag: 1 }),
+      /virkningen gjelder et standpunkt svaret ikke har/,
+    ],
+    [
+      'et svar på påberopelsen som ikke sier om § 32.2 gjaldt',
+      (s) => delete brev(s).varslingsplikt,
+      /varslingsplikten hører til svaret på grunnlaget og bare der/,
+    ],
+  ])('er ikke forstått: %s', async (_hva, endring, grunnen) => {
+    const { k, rader } = await medForholdssvaretLagtTil();
+    expect(forstaatt(rader), 'kontrollsak').toBe(true);
+    svarIBrevet('S-g1', endring)(rader, k);
+    expect(forstaatt(rader)).toBe(false);
+    expect(grunner(rader)).toContainEqual(expect.stringMatching(grunnen));
   });
 });
 
@@ -2712,7 +2748,7 @@ describe('upåvirket hos leserne (OV-U33)', () => {
   const utenPaaberopelse = /et standpunkt er upåvirket uten en påberopelse i vederlag eller frist/;
 
   it('upåvirket i svaret på forholdet er ikke forstått', async () => {
-    const { k, rader } = await forloep();
+    const { k, rader } = await medForholdssvaretLagtTil();
     expect(uforstaatt(rader), 'kontrollsak').toEqual([]);
     const grunner = uforstaatt(upaavirket(rader, k, 'S-g1', 'forhold', 'rettidighet'));
     expect(grunner).toEqual([expect.stringMatching(utenPaaberopelse)]);

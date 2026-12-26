@@ -342,6 +342,12 @@ function frosneSvar(
   return svarene;
 }
 
+/** De frosne svarene slik brevet lagrer dem. FM-02: et svar lagt til beholder formen det har. */
+function lagreSvarene(data: Data): void {
+  if (!Array.isArray(data.svar) || erRegistrert((data.opplysninger ?? []) as Opplysning[])) return;
+  data.svar = (data.svar as Data[]).map((s) => iSporet(SKRIVING, s.spor as Spor).svaret?.(s) ?? s);
+}
+
 /** Det som er sporets eget i skrivingen (#1783). */
 export interface Sporsskriving {
   /** Innholdet i kravet slik det lagres. */
@@ -968,11 +974,7 @@ function skriv(
     ? akseptfristeneIBrevet(data.svar, erRegistrering(k) ? k.sendt : brevetsDato)
     : null;
   if (frist) return { godtatt: false, feil: 'REGELBRUDD', avvisning: frist };
-  // FM-02: et svar lagt til beholder formen det har.
-  if (Array.isArray(data.svar) && !erRegistrering(k))
-    data.svar = (data.svar as Data[]).map(
-      (s) => iSporet(SKRIVING, s.spor as Spor).svaret?.(s) ?? s
-    );
+  lagreSvarene(data);
   const rad: Journalrad = {
     event_id: eventId,
     sak_id: kontekst.sakId,
@@ -1538,4 +1540,5 @@ export function frysBrev(rad: Journalrad, foer: Journalrad[], kjerne: Kjerne): v
     kjerne,
     erRegistrert((rad.data.opplysninger ?? []) as Opplysning[])
   );
+  lagreSvarene(rad.data);
 }

@@ -170,11 +170,29 @@ describe('svaret på vederlag og frist viser til påberopelsesversjonen (#342, H
   });
 });
 
+/** Påberopelsen og byggherrens svar på den, lagt til med sendedatoen. */
+async function medRegistrertSvar(resultat: 'godkjent' | 'avslaatt') {
+  const bane = minnebane();
+  const k = await bygg(bane, [
+    'krav_irreg',
+    {
+      handling: 'rad',
+      part: 'BH',
+      spor: 'forhold',
+      navn: 'S-g1',
+      dokument: 'D4',
+      gjelder: 'K-g1',
+      resultat,
+      varslet_i_tide: true,
+      sendt: '2026-09-30',
+    },
+  ]);
+  return { k, journal: await bane.journal() };
+}
+
 describe('sammenfallet må stemme med standpunktene i brevet (MM-U43 punkt 8, #326)', () => {
   it('et avslag lagret med sammenfall er ikke forstått; kontrollsak: slik kjernen skrev det', async () => {
-    const bane = minnebane();
-    const k = await bygg(bane, avslag);
-    const journal = await bane.journal();
+    const { k, journal } = await medRegistrertSvar('avslaatt');
     const med = endre(journal, k, 'S-g1', (e) => {
       (e.beslutningsgrunnlag as Data).sammenfall = true;
     });
@@ -251,26 +269,8 @@ describe('formen på merkingen og utsagnene som viser til et annet element', () 
 });
 
 describe('en virkning i et registrert svar gjelder et standpunkt i svaret (OV-U4)', () => {
-  async function medRegistrertSvar() {
-    const bane = minnebane();
-    const k = await bygg(bane, [
-      'krav_irreg',
-      {
-        handling: 'rad',
-        part: 'BH',
-        spor: 'forhold',
-        navn: 'S-g1',
-        dokument: 'D4',
-        gjelder: 'K-g1',
-        resultat: 'godkjent',
-        sendt: '2026-09-30',
-      },
-    ]);
-    return { k, journal: await bane.journal() };
-  }
-
   it('kontrollsak: svaret har én virkning per standpunkt og er forstått', async () => {
-    const { journal } = await medRegistrertSvar();
+    const { journal } = await medRegistrertSvar('godkjent');
     expect(forstaatt(journal)).toBe(true);
   });
 
@@ -278,7 +278,7 @@ describe('en virkning i et registrert svar gjelder et standpunkt i svaret (OV-U4
     ['et krav', (k) => k.navn.id('K-v1')],
     ['en ID som ikke finnes', () => randomUUID()],
   ])('en virkning for %s er ikke forstått', async (_navn, id) => {
-    const { k, journal } = await medRegistrertSvar();
+    const { k, journal } = await medRegistrertSvar('godkjent');
     const med = endre(journal, k, 'S-g1', (e) => {
       const b = e.beslutningsgrunnlag as { virkninger: Data[] };
       b.virkninger.unshift({ standpunkt: id(k), lag: 1 });

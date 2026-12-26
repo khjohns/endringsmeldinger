@@ -348,8 +348,8 @@ export const FORUTSETNINGER_I_FORHOLDET = {
 } satisfies Sporsforutsetninger;
 
 /**
- * Standpunktene i svaret på forholdet (`standpunkter`). VS-U86 punkt 6 og 10: standpunktet
- * om rettidigheten gjelder det første varselet etter § 32.2, ikke versjonen svaret gjelder.
+ * Standpunktene i svaret på forholdet (`standpunkter`). Standpunktet om rettidigheten gjelder
+ * varselet påberopelsen bygger på (`varseletForForholdssvaret`), ikke versjonen svaret gjelder.
  */
 export const STANDPUNKTER_I_FORHOLDET: Sporsstandpunkter = (v, krav, p, nyId) => {
   const varselet = varseletForForholdssvaret(p, krav);

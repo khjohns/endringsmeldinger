@@ -62,7 +62,8 @@ const eldreKrav = (sendt: string) => ({
 });
 const utsagn = (r: { data: Data }) => r.data.utsagn as { id: string }[];
 const rettidigheten = (r: { data: Data }) =>
-  (r.data.svar as { standpunkter: Data[] }[])
+  (r.data.svar as { spor: string; standpunkter: Data[] }[])
+    .filter((svar) => svar.spor === 'vederlag')
     .flatMap((svar) => svar.standpunkter)
     .find((p) => p.art === 'rettidighet' && p.hjemmel === '34.1.2')!;
 
