@@ -1820,7 +1820,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SR-99 | Teamet føres på brevet bare når brukeren er i nøyaktig ett team på siden sin. Er de i flere, står brevet uten team. | bygget |  |
 | SR-100 | Sakene, brevene, sakslisten og rapporten kan leses av dem som er i et team for en av partene, og av medlemmer med leserolle. Andre medlemmer ser dem ikke. | bygget |  |
 | SR-101 | En kropp med ukjente felt avvises, også i innganger uten prosjekt og for godkjenneren. | bygget |  |
-| SR-102 | En kropp over 1 MB, med ugyldig JSON, for mange nivåer eller tegn som ikke kan lagres, avvises. Grunnen vises først etter tilgangskontrollen. | bygget |  |
+| SR-102 | En kropp over 1 MB, med ugyldig JSON, for mange nivåer, tegn som ikke kan lagres eller et tall som endres når det leses, avvises. Grunnen vises først etter tilgangskontrollen. | bygget |  |
 | SR-103 | En avvist handling føres i tilgangsloggen med grunnen. Kan den ikke skrives, går grunnen til driftsloggen. | bygget |  |
 | SR-104 | Avvisninger uten innlogget bruker og uten forsøkt identitet føres høyst én gang i minuttet per grunn, med antallet som ikke ble ført. Er identiteten kjent, føres alle. | bygget |  |
 | SR-105 | Svarene fra serveren mellomlagres ikke i nettleseren og har faste sikkerhetshoder, og det samme gjelder sikkerhetshodene på filene fra nginx. | bygget |  |
