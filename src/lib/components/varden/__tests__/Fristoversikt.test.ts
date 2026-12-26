@@ -422,7 +422,9 @@ describe('Siden for fristforlengelsen', () => {
 
   it('et registrert brev står med datoen det kom i saken, og sendedatoen i linja under (svar 1 A i #1999, OV-U85)', async () => {
     await vis(BF45.steg);
-    const rad = screen.getByText('Revidert fremdriftsplan, revisjon 4').closest('li')!;
+    const rad = screen
+      .getByRole('heading', { level: 4, name: /^Revidert fremdriftsplan, revisjon 4/ })
+      .closest('li')!;
     // Korrespondanse uten nummer begynner datolinja med «Lagt til», og datoen står uten årstall
     // (system.md, «Brevtråden, versjon 2»).
     expect(rad.querySelector('.dato')?.textContent?.replace(/\s+/g, ' ').trim()).toMatch(

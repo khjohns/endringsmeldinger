@@ -349,9 +349,8 @@ UtkastAv<"korrespondanse">
   valg: Lagttilvalg
 
 Lagttilvalg
-  avsender: "BH" | "TE" | null
   korrespondanse: Korrespondansevalg
-  spor: ["forhold" | "frist" | "vederlag"]
+  punkter: [Punktvalg]
 
 Korrespondansevalg
   beskrivelse: string
@@ -361,6 +360,21 @@ Korrespondansevalg
   sendemaate: "annen_maate" | "pdf_e_post" | "post" | "prosjekthotell" | null
   type: "brev" | "e_post" | "moetereferat" | "notat" | null
   vedlegg: [Kjernevedlegg]
+
+Punktvalg
+  art: "annet" | "foresporsel" | "godtakelse" | "krav" | "svar" | "trekk" | "varsel" | null
+  avsender: "BH" | "TE" | null
+  gjelder?: string | undefined
+  hjemmel: "32.2" | "33.4" | "34.1.2" | "34.1.3" | "34.3.3" | "34.4" | null
+  id?: string | undefined
+  noekkel: number
+  spor: "forhold" | "frist" | "saken" | "vederlag"
+  svarerPaa: HenvisningTilHendelse | null
+
+HenvisningTilHendelse
+  dato: string
+  element?: string | undefined
+  hendelse: string
 
 UtkastAv<"eldre">
   art: "eldre"

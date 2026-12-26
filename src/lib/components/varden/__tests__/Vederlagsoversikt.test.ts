@@ -254,7 +254,7 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     await vis(BF44.steg);
     const h = screen.getByRole('heading', { level: 2, name: 'Vederlagsjustering' });
     expect(h.nextElementSibling?.textContent).toMatch(
-      /^Byggherren la til korrespondanse \d+\. \p{L}+ 2026\.$/u
+      /^Byggherren la til et dokument \d+\. \p{L}+ 2026\.$/u
     );
   });
 
@@ -425,7 +425,7 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     expect(stanset!.closest('li')).toBe(raden(nyest!.id));
     expect(stanset!.textContent).toContain('Leveringen til Catenda er stanset');
     expect(stanset!.textContent).toContain(
-      'Kontrakten kan ha en frist for brevet. Totalentreprenøren bør derfor også sende det på annen måte, og legge det til i saken etterpå med «Legg til korrespondanse».'
+      'Kontrakten kan ha en frist for brevet. Totalentreprenøren bør derfor også sende det på annen måte, og legge det til i saken etterpå med «Legg til dokument».'
     );
     // Veiledningen gjelder begge parter som leser tråden, så «du» står bare i kvitteringen.
     expect(stanset!.textContent).not.toContain('du kan sende');

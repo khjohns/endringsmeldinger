@@ -149,7 +149,7 @@ describe('Siden for forholdet', () => {
     expect(brevene(u).at(-1)?.art).toBe('registrert');
     const tittel = screen.getByRole('heading', { level: 2, name: 'Irregulær endring' });
     expect(tittel.nextElementSibling?.textContent).toMatch(
-      /la til korrespondanse \d+\. \p{L}+ 2026\./u
+      /la til et dokument \d+\. \p{L}+ 2026\./u
     );
   });
 

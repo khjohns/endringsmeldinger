@@ -14,11 +14,10 @@ import {
   type Varselhjemmel,
 } from '#kjerne/typer.ts';
 import type { DokumentISaken } from '#kjerne/utledning/typer.ts';
-import { registrertDato } from '#kjerne/format/leser.ts';
 import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
 import { vedleggskart, type Kjernevedlegg } from './nysak';
 import { avsendereI } from './avsendere';
-import type { Brevet } from './lesing';
+import { dagenSendt, type Brevet } from './lesing';
 import { KORRESPONDANSEN, LEGG_TIL, type Korrespondansehva } from './tekster';
 
 export interface Korrespondansevalg {
@@ -284,11 +283,9 @@ export const dokumentkommandoen = (v: Lagttilvalg) => ({
 });
 
 /** Henvisningen til brevet eller dokumentet, med datoen kjernen har for det. */
-export const henvisningen = (
-  b: Pick<Brevet, 'id' | 'sendt' | 'registrert'>
-): HenvisningTilHendelse => ({
+export const henvisningen = (b: Brevet): HenvisningTilHendelse => ({
   hendelse: b.id,
-  dato: b.sendt ?? registrertDato(b),
+  dato: dagenSendt(b),
 });
 
 /**

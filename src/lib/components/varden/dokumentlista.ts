@@ -3,7 +3,6 @@
  * Bare visningen leser dem. De endrer ikke utfallet.
  */
 import { VARSELSPOR, type Dokumentpunkt, type Spor } from '#kjerne/typer.ts';
-import { gjeldendeDokumenter } from '#kjerne/utledning/dokumentene.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Betegnelse } from '#kjerne/utledning/visning.ts';
 import type { Brevet, Registreringen } from './lesing';
@@ -65,7 +64,9 @@ export const ikkeSendtSomBrev = (
 };
 
 const punkteneI = (u: Utledning, spor: Spor): Dokumentpunkt[] =>
-  gjeldendeDokumenter(u).flatMap((d) => d.innhold.filter((p) => sporet(p) === spor));
+  u.dokumentene
+    .filter((d) => d.rettetAv === null)
+    .flatMap((d) => d.innhold.filter((p) => sporet(p) === spor));
 
 /** Et dokument har et varsel eller krav fra totalentreprenøren i sporet. */
 export const varsletIDokument = (u: Utledning, spor: Spor): boolean =>
