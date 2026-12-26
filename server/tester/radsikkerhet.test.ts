@@ -119,6 +119,35 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
             .sort()
         );
       }, 60_000);
+
+      it('regelen for godkjenneren byttes med policyen på og de samme predikatene etter hver sats (GFK-U34)', async () => {
+        const plass = (l: Predikat[]) => l.map((x) => `${x.tabell} ${x.type} ${x.operasjon}`);
+        const godkjenneren = migrasjoner.find((m) =>
+          m.filnavn.endsWith('_godkjenningen_av_svaret.sql')
+        )!;
+        // Uten rader i godkjenningstabellene, som før migrasjonen.
+        const egen = await opprettTestbase('radsikkerhet_godkjenneren', { maks: 2 });
+        try {
+          await migrer(
+            egen.pool,
+            migrasjoner.filter((m) => m.filnavn < godkjenneren.filnavn)
+          );
+          const foerDen = plass(await predikater(egen));
+          const tx = egen.pool.transaction();
+          await tx.begin();
+          for (const [i, sats] of godkjenneren.satser.entries()) {
+            await tx.request().batch(sats);
+            expect(plass(await predikater({ pool: tx })), `sats ${i + 1}`).toEqual(foerDen);
+            expect(
+              await spoer({ pool: tx }, 'SELECT is_enabled FROM sys.security_policies'),
+              `sats ${i + 1}`
+            ).toEqual([{ is_enabled: true }]);
+          }
+          await tx.commit();
+        } finally {
+          await egen.slett();
+        }
+      }, 120_000);
     });
 
     describe('policyen', () => {

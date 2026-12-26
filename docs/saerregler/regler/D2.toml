@@ -333,7 +333,6 @@ dekker = [
   "DM:koe.team_uten_svar",
   "DM:koe_api.teamtilhoerighet",
   "DK:koe_api.teamtilhoerighet:52043",
-  "DK:koe_api.teamtilhoerighet:51422",
   "DK:koe_api.teamtilhoerighet:52044",
 ]
 
@@ -357,18 +356,18 @@ dekker = ["M:S3282i"]
 
 [[regel]]
 id = "D2-24"
-regel = "En person i et team for totalentreprenøren kan ikke være godkjenner for byggherren, heller ikke med leserolle eller uten medlemskap i prosjektet."
-sted = [
-  "database/objekter/koe_api.teamtilhoerighet.sql",
-  "database/migrasjoner/20261209100000_godkjennerens_vilkaar.sql",
-]
-belegg = ["GFK-U9"]
+regel = "En person i et team for totalentreprenøren kan ikke være godkjenner for byggherren."
+sted = ["database/objekter/koe.kan_godkjenne.sql"]
+belegg = ["GFK-U34 punkt 3"]
 utfall = "med videre"
 endring = "Sperren må fortsatt gjelde byggherrens brev når totalentreprenøren får egne godkjennere (GFK-U47)."
 grunn = "Kravet er 20.10 i #831 punkt 1."
+tester = [
+  "server/tester/godkjenning.test.ts: en som er med i team på begge sider, kan ikke velges og ikke godkjenne (GFK-U34 punkt 3)",
+]
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
-dekker = ["M:S130", "M:S3282j", "M:S203"]
+dekker = ["M:S3282j"]
 
 [[regel]]
 id = "D2-25"
@@ -386,10 +385,6 @@ dekker = [
   "DM:koe_sikkerhet.predikat_medlem",
   "DM:koe_sikkerhet.slipper_medlem",
   "DM:koe_sikkerhet.medlem_eller_grenseoppslag",
-  "DM:koe_sikkerhet.predikat_sak_synlig",
-  "DM:koe_sikkerhet.slipper_sak_synlig",
-  "DM:koe_sikkerhet.predikat_sak_synlig_eller_grenseoppslag",
-  "DM:koe_sikkerhet.slipper_sak_synlig_eller_grenseoppslag",
   "DM:koe_sikkerhet.grenseoppslag",
   "DM:koe_sikkerhet.medlem_grenseoppslag_eller_innboksoppslag",
   "DM:koe_sikkerhet.predikat_medlem_grenseoppslag_eller_innboksoppslag",
@@ -538,52 +533,29 @@ dekning = "utenfor kjernen"
 
 [[regel]]
 id = "D2-35"
-regel = "Godkjenneren ser saken og pakken bare mens pakken er åpen, og etterpå bare sin egen handling. Interne notater og vedleggsutkast vises ikke."
-sted = [
-  "database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql",
-  "database/migrasjoner/20261222150000_inaktiv_kontrakt.sql",
-]
-belegg = ["GFK-U9"]
+regel = "Godkjenneren fra et annet av byggherrens team ser svaret bare mens det venter, og etterpå bare sin egen handling. Interne notater vises ikke, og av vedleggene som ikke er sendt, bare dem svaret viser til."
+sted = ["database/migrasjoner/20261226120000_godkjenningen_av_svaret.sql"]
+belegg = ["GFK-U34 E3", "GFK-U9"]
 utfall = "med videre"
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
 dekker = [
-  "M:S125",
   "DM:koe_sikkerhet.pakke_synlig",
   "DM:koe_sikkerhet.pakke_synlig_eller_oppslag",
   "DM:koe_sikkerhet.predikat_pakke_synlig_eller_oppslag",
   "DM:koe_sikkerhet.slipper_pakke_synlig_eller_oppslag",
   "DM:koe_sikkerhet.handling_synlig",
-  "DM:koe_sikkerhet.handling_synlig_eller_oppslag",
-  "DM:koe_sikkerhet.predikat_handling_synlig_eller_oppslag",
-  "DM:koe_sikkerhet.slipper_handling_synlig_eller_oppslag",
-  "DM:koe_sikkerhet.predikat_vedlegg_synlig_for_godkjenner",
-  "DM:koe_sikkerhet.slipper_vedlegg_synlig_for_godkjenner",
 ]
 
 [[regel]]
 id = "D2-36"
 regel = "Godkjenneren i en åpen pakke ser den lagrede PDF-en av brevene i saken, om brev og vedlegg er levert, og om leveringen er stanset."
-sted = [
-  "database/migrasjoner/20261223130000_radsikkerhet_utenfor_planene.sql",
-  "database/migrasjoner/20261222150000_inaktiv_kontrakt.sql",
-]
-belegg = ["GFK-U9", "LV-U16"]
-utfall = "med videre"
+sted = ["database/migrasjoner/20261226120000_godkjenningen_av_svaret.sql"]
+belegg = ["GFK-U34 E3"]
+utfall = "faller"
+grunn = "GFK-U34 E3: Godkjenneren er medlem på byggherrens side og leser leveringen som de andre der."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
-dekker = [
-  "M:S202",
-  "M:S128",
-  "M:S197",
-  "M:S2028b",
-  "DM:koe_sikkerhet.oppdrag_synlig",
-  "DM:koe_sikkerhet.predikat_oppdrag_synlig",
-  "DM:koe_sikkerhet.slipper_oppdrag_synlig",
-  "DM:koe_sikkerhet.leveringskvittering_synlig",
-  "DM:koe_sikkerhet.predikat_leveringskvittering_synlig",
-  "DM:koe_sikkerhet.slipper_leveringskvittering_synlig",
-]
 
 [[regel]]
 id = "D2-37"

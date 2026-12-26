@@ -307,7 +307,7 @@ Artene en relasjon mellom to saker kan ha (#2998). `inngaar_i_endringsordre` er 
 
 ### `koe.sakrelasjon`
 
-Relasjonsprojeksjonen etter B-01 (a) (#2998): én rad per henvisningsrad (`henvisning_fra_sak`) i journalen, med saken raden står i (`sak_id`), arten og saken handlingen ble gjort i (`fra_sak_id`). Fremmednøklene holder begge sakene i prosjektet. Den unike indeksen `sakrelasjon_hoeyst_en_endringsordre` holder EO-U49 punkt 7: en sak inngår i høyst én endringsordre. `koe.sakrelasjon_fra_journalen` er den samme projeksjonen lest av journalen, og en trigger godtar bare en rad som er det henvisningsraden i samme transaksjon og skriving gir. En trigger avviser endring og sletting, og `koe.toemmingsvern` stopper TRUNCATE. Filterpredikatet er `koe_sikkerhet.sak_synlig`, og kjøretiden leser den med `lesRelasjoner` i `server/lager.ts`.
+Relasjonsprojeksjonen etter B-01 (a) (#2998): én rad per henvisningsrad (`henvisning_fra_sak`) i journalen, med saken raden står i (`sak_id`), arten og saken handlingen ble gjort i (`fra_sak_id`). Fremmednøklene holder begge sakene i prosjektet. Den unike indeksen `sakrelasjon_hoeyst_en_endringsordre` holder EO-U49 punkt 7: en sak inngår i høyst én endringsordre. `koe.sakrelasjon_fra_journalen` er den samme projeksjonen lest av journalen, og en trigger godtar bare en rad som er det henvisningsraden i samme transaksjon og skriving gir. En trigger avviser endring og sletting, og `koe.toemmingsvern` stopper TRUNCATE. Filterpredikatet er `koe_sikkerhet.medlem`, og kjøretiden leser den med `lesRelasjoner` i `server/lager.ts`.
 
 | Felt | Innhold |
 | --- | --- |
@@ -332,7 +332,7 @@ Journalen: ett dokument per brev, med teksten og brevhodet slik de ble sendt (LV
 | Status | i bruk |
 | Hvor fra appen lagres og redigeres | `koe_api.opprett_sak` skriver `sak_opprettet` og `koe_api.skriv_hendelse` de andre brevene, kalt fra `server/kommandoer.ts`. `koe_api.skriv_hendelse` kalles fra `POST /api/kjerne/saker/<sak_id>/kommandoer` (#661), og `koe_api.opprett_sak` fra `POST /api/kjerne/saker` (#370). |
 | Data fra Catenda | Delvis. Sakstittelen i `sak_opprettet` kan være tittelen på en topic i Catenda (KT-U6, C22). Dataflyt: fra Catenda i C22 (arket Dataflyt). |
-| Relasjoner | Nøkler: primærnøkkel (event_id); unik (event_id, sak_id, prosjekt_id); unik (sak_id, versjon). Viser til: (sak_id, prosjekt_id) → koe.sak_metadata.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); aktor_id → koe.app_users.id (fremmednøkkel, ON DELETE NO ACTION); aktor_team_id → koe.catenda_contract_teams.team_id (uten fremmednøkkel); refererer_til_event_id → koe.hendelse.event_id (uten fremmednøkkel). Vises til fra: koe.brevlesing.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.kvittering.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.leveringsoppdrag.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.notat.refererer_til_event_id (uten fremmednøkkel); koe.sakrelasjon.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.vedlegg.(bundet_av_event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). |
+| Relasjoner | Nøkler: primærnøkkel (event_id); unik (event_id, sak_id, prosjekt_id); unik (sak_id, versjon). Viser til: (sak_id, prosjekt_id) → koe.sak_metadata.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); aktor_id → koe.app_users.id (fremmednøkkel, ON DELETE NO ACTION); aktor_team_id → koe.catenda_contract_teams.team_id (uten fremmednøkkel); refererer_til_event_id → koe.hendelse.event_id (uten fremmednøkkel). Vises til fra: koe.brevlesing.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.godkjenningshandling.event_id (fremmednøkkel, ON DELETE NO ACTION); koe.kvittering.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.leveringsoppdrag.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.notat.refererer_til_event_id (uten fremmednøkkel); koe.sakrelasjon.(event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION); koe.vedlegg.(bundet_av_event_id, sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. Journalen er kilden alt annet regnes fra. |
 | Personopplysninger | `aktor_id` peker på en bruker. Brevhodet fryser navnene på avsenderen, mottakeren og kopimottakerne (LV-U88). Fritekst i `data` kan også inneholde personopplysninger. |
 | Skrives av | `koe_api.opprett_sak`; `koe_api.skriv_hendelse`; server/kommandoer.ts |
@@ -596,7 +596,7 @@ Opplysningene om en kontraktspart i prosjektet, etter feltene i Enhetsregisteret
 
 ### `koe.godkjenningspakke`
 
-Et svar fra byggherren til intern godkjenning (S-1a, #818): brevet, grunnlaget fullmakten ble regnet av, verdien godkjenneren må ha fullmakt til, saksbehandleren og teamet. Pakken er et utkast som bare teamet som laget den, ser, og uten team finnes den ikke (CLAUDE.md). Den endres ikke; en ny pakke kan erstatte en returnert eller trukket.
+Et svar fra byggherren til intern godkjenning (GFK-U34, #818): brevet og versjonen av saken det ble lagt fram på, vedleggene det viser til, grunnlaget fullmakten ble regnet av, verdien, kommentaren til godkjenneren, saksbehandleren med stillingen, og teamet. Pakken er et utkast som bare teamet som laget den, ser, og godkjenneren mens den er åpen. Uten team finnes den ikke (CLAUDE.md). Den endres ikke; en ny pakke kan erstatte en returnert eller trukket.
 
 | Felt | Innhold |
 | --- | --- |
@@ -630,20 +630,20 @@ Godkjenneren saksbehandleren valgte da pakken ble laget (GFK-U34 punkt 3), i ste
 
 ### `koe.godkjenningshandling`
 
-Hver godkjenning, retur og trekking av en pakke, i rekkefølge. En godkjenning krever at godkjenneren fortsatt er medlem av prosjektet (GFK-U34 punkt 3). En godkjenning eller retur fra godkjenneren har pakkens team i `aktor_team_id` og alltid `BH` i `aktor_rolle`, også når godkjenneren er i et annet team (GFK-U9). Feltene sier hvilket team pakken hører til, ikke godkjennerens eget team. Endres ikke.
+Godkjenningen, returen eller trekkingen som lukker en pakke. En godkjenning har fullmakten godkjenneren bekreftet, stillingen og brevet den sendte i samme transaksjon (GFK-U34 punkt 4, GFK-U7). En retur har grunnen, og kommentaren når noe må endres. En godkjenning eller retur har pakkens team i `aktor_team_id` og alltid `BH` i `aktor_rolle`, også når godkjenneren er i et annet team. Feltene sier hvilket team pakken hører til, ikke godkjennerens eget team. Endres ikke.
 
 | Felt | Innhold |
 | --- | --- |
 | Type | transaksjon |
 | Status | i bruk |
-| Hvor fra appen lagres og redigeres | `koe_api.registrer_godkjenningshandling`, kalt fra `server/godkjenning.ts`. Godkjenneren når den gjennom `POST /api/godkjenning/pakker/{pakke}/handlinger` i `server/godkjenner.ts`. |
+| Hvor fra appen lagres og redigeres | `koe_api.registrer_godkjenningshandling`, kalt fra `server/godkjenning.ts`. Inngangene er `POST …/godkjenn`, `…/returner` og `…/trekk` i `server/godkjenner.ts`. |
 | Data fra Catenda | Nei. Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
-| Relasjoner | Nøkler: primærnøkkel (pakke_id, loepenr); unik indeks (pakke_id) WHERE ([handling]<>N'godkjent'); unik indeks (pakke_id, steg) WHERE ([handling]=N'godkjent'). Viser til: (pakke_id, prosjekt_id, aktor_team_id) → koe.godkjenningspakke.(pakke_id, prosjekt_id, aktor_team_id) (fremmednøkkel, ON DELETE NO ACTION); (pakke_id, steg) → koe.godkjenningssteg.(pakke_id, steg) (fremmednøkkel, ON DELETE NO ACTION); aktor_id → koe.app_users.id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.(godkjenningshandling_pakke_id, godkjenningshandling_loepenr) (fremmednøkkel, ON DELETE NO ACTION). |
+| Relasjoner | Nøkler: primærnøkkel (pakke_id, loepenr); unik indeks (pakke_id) WHERE ([handling]<>N'godkjent'); unik indeks (pakke_id, steg) WHERE ([handling]=N'godkjent'). Viser til: (pakke_id, prosjekt_id, aktor_team_id) → koe.godkjenningspakke.(pakke_id, prosjekt_id, aktor_team_id) (fremmednøkkel, ON DELETE NO ACTION); (pakke_id, steg) → koe.godkjenningssteg.(pakke_id, steg) (fremmednøkkel, ON DELETE NO ACTION); aktor_id → koe.app_users.id (fremmednøkkel, ON DELETE NO ACTION); event_id → koe.hendelse.event_id (fremmednøkkel, ON DELETE NO ACTION). Vises til fra: koe.toemmingsvern.(godkjenningshandling_pakke_id, godkjenningshandling_loepenr) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | nei. |
 | Personopplysninger | Den som handlet (`aktor_id`) og begrunnelsen for en retur. |
 | Skrives av | `koe_api.registrer_godkjenningshandling`, kalt fra `server/godkjenning.ts` |
 | Funn | — |
-| Belegg | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. K 15.11: `server/tester/godkjenner.test.ts` over HTTP. |
+| Belegg | L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. K 26.12: samme fil, over HTTP. |
 
 ### `koe.leveringskvittering`
 
@@ -851,7 +851,7 @@ Når Catenda sist svarte for hvert av kontraktsteamene, med hentemerkene fra `ko
 
 ### `koe.teammedlem`
 
-Hvem som er i hvert kontraktsteam etter det siste svaret fra Catenda (DL-U21, #3282). `koe_api.teamtilhoerighet` avgjør av den hvilket team og hvilken side aktøren er på. Tilgangen krever fortsatt aktivt medlemskap i prosjektet. En godkjenner som står i et team for totalentreprenøren, avvises også uten medlemskap.
+Hvem som er i hvert kontraktsteam etter det siste svaret fra Catenda (DL-U21, #3282). `koe_api.teamtilhoerighet` avgjør av den hvilket team og hvilken side aktøren er på. Tilgangen krever fortsatt aktivt medlemskap i prosjektet. `koe.kan_godkjenne` leser av den hvem som kan godkjenne for byggherren (GFK-U34 punkt 3).
 
 | Felt | Innhold |
 | --- | --- |

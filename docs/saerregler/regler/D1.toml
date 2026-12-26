@@ -936,20 +936,17 @@ dekker = [
 
 [[regel]]
 id = "D1-55"
-regel = "Et vedlegg som ikke er sendt, ser bare teamet som lastet det opp. Når brevet er sendt, ser begge parter det, og godkjenneren i en åpen pakke i saken."
-sted = [
-  "database/objekter/koe_sikkerhet.vedlegg_synlig.sql",
-  "database/objekter/koe_sikkerhet.vedlegg_synlig_for_godkjenner.sql",
-]
+regel = "Et vedlegg som ikke er sendt, ser bare teamet som lastet det opp, og godkjenneren mens svaret som viser til det, venter på godkjenning. Når brevet er sendt, ser begge parter det."
+sted = ["database/migrasjoner/20261226120000_godkjenningen_av_svaret.sql"]
 belegg = ["LV-U12", "GFK-U34 E3", "CLAUDE.md, sikkerhetsinvariantene"]
 tester = [
   "server/tester/vedlegg.test.ts: et ubundet vedlegg finnes ikke for BH: ikke i lista, ikke til nedlasting og ikke til sletting",
-  "server/tester/godkjenner.test.ts: G1: godkjenneren leser saken, de sendte brevene og vedleggene, men ikke et vedleggsutkast",
+  "server/tester/godkjenning.test.ts: godkjenneren leser vedlegget i svaret, og ingen andre vedlegg som ikke er sendt",
 ]
 utfall = "med videre"
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
-dekker = ["DM:koe_sikkerhet.vedlegg_synlig", "DM:koe_sikkerhet.vedlegg_synlig_for_godkjenner"]
+dekker = ["DM:koe_sikkerhet.vedlegg_synlig"]
 
 [[regel]]
 id = "D1-56"
@@ -1152,11 +1149,10 @@ regel = "Byggherrens saksbehandler lager en godkjenningspakke for et svar og vel
 sted = ["database/objekter/koe_api.lag_godkjenningspakke.sql"]
 belegg = ["GFK-U34 punkt 1 og 3"]
 utfall = "med videre"
-endring = "Regelen står. Ingen kode i serveren lager en pakke ennå, så brevet i pakken har ikke noe format å ta hensyn til. Når den nye kjernen bygges, må pakken også kunne gjelde en endringsordre, også på papir (EO-U49 punkt 2, 3 og 52)."
+endring = "Pakken må også kunne gjelde en endringsordre, også på papir (EO-U49 punkt 2, 3 og 52)."
 dekning = "utenfor kjernen"
 tema = ["godkjenning", "fullmakt", "papirordre"]
 dekker = [
-  "M:S3197a",
   "DM:koe_api.lag_godkjenningspakke",
   "DK:koe_api.lag_godkjenningspakke:51403",
   "DK:koe_api.lag_godkjenningspakke:51422",
@@ -1167,20 +1163,17 @@ dekker = [
 
 [[regel]]
 id = "D1-66"
-regel = "Godkjenneren må være aktivt medlem av kontrakten uten leserolle når pakken lages, og fortsatt når de godkjenner eller returnerer. Er de ikke lenger det, må teamet trekke pakken og lage en ny."
+regel = "Godkjenneren må være med i et av byggherrens kontraktsteam, ikke i et av totalentreprenørens og ikke ha leserolle, når svaret legges fram og når de godkjenner eller returnerer. Er de ikke lenger det, må teamet trekke svaret."
 sted = [
+  "database/objekter/koe.kan_godkjenne.sql",
   "database/objekter/koe_api.lag_godkjenningspakke.sql",
   "database/objekter/koe_api.registrer_godkjenningshandling.sql",
 ]
 belegg = ["GFK-U34 punkt 3", "DL-U17 punkt 6"]
 utfall = "med videre"
-grunn = "Basen kontrollerer bare medlemskapet. At godkjenneren er i et av byggherrens kontraktsteam, kontrollerer serveren mot lista over teamene."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
 dekker = [
-  "M:S3197b",
-  "M:S3197c",
-  "M:S3197d",
   "DK:koe_api.registrer_godkjenningshandling:52072",
   "DK:koe_api.lag_godkjenningspakke:51422",
   "DF:koe.godkjenningssteg:godkjenningssteg_godkjenner",
@@ -1188,12 +1181,11 @@ dekker = [
 
 [[regel]]
 id = "D1-67"
-regel = "Bare den valgte godkjenneren kan godkjenne eller returnere pakken, og bare når det er deres tur. En pakke i et annet team eller uten tilgang ser ut som en pakke som ikke finnes."
+regel = "Bare den valgte godkjenneren kan godkjenne eller returnere svaret. Et svar i et annet team ser ut som et svar som ikke finnes."
 sted = ["database/objekter/koe_api.registrer_godkjenningshandling.sql"]
 belegg = ["GFK-U34 punkt 1 og 3", "GFK-U9"]
 tester = [
-  "server/tester/godkjenning.test.ts: bare den valgte godkjenneren godkjenner, og pakken er da godkjent",
-  "server/tester/godkjenning.test.ts: GFK-U9: en i et annet team som ikke er valgt, kan ikke godkjenne pakken; godkjenneren kan",
+  "server/tester/godkjenning.test.ts: en i et annet av byggherrens team som ikke er valgt, får samme svar som for et svar som ikke finnes",
 ]
 utfall = "med videre"
 dekning = "utenfor kjernen"
@@ -1214,7 +1206,7 @@ regel = "Bare teamet som laget pakken, kan trekke den. Alle i teamet kan gjøre 
 sted = ["database/objekter/koe_api.registrer_godkjenningshandling.sql"]
 belegg = ["DL-U17 punkt 6", "GFK-U34 punkt 3"]
 tester = [
-  "server/tester/godkjenning.test.ts: alle i teamet kan trekke pakken, også når alle steg er godkjent (B-04 punkt 3)",
+  "server/tester/godkjenning.test.ts: teamet trekker svaret mens det venter, og da kan det ikke godkjennes",
 ]
 utfall = "med videre"
 dekning = "utenfor kjernen"
@@ -1223,29 +1215,25 @@ dekker = ["DK:koe_api.registrer_godkjenningshandling:51403"]
 
 [[regel]]
 id = "D1-69"
-regel = "Teamet kan i dag trekke en pakke også etter at alle stegene er godkjent. Pakken regnes da ikke lenger som godkjent."
+regel = "Teamet kunne trekke en pakke også etter at den var godkjent."
 sted = ["database/objekter/koe_api.registrer_godkjenningshandling.sql"]
 belegg = ["GFK-U7", "DL-U17 punkt 6"]
-tester = [
-  "server/tester/godkjenning.test.ts: alle i teamet kan trekke pakken, også når alle steg er godkjent (B-04 punkt 3)",
-]
-utfall = "med videre"
-endring = "Den siste godkjenningen sender svaret med det samme (GFK-U7). Når sendingen bygges, må basen eller serveren avvise å trekke en pakke der brevet er sendt. I dag ville en slik pakke stå som trukket ved siden av et sendt brev."
-grunn = "Særregel fra før GFK-U7. Uten virkning i dag, fordi ingen inngang lager eller sender en pakke."
+utfall = "faller"
+grunn = "GFK-U7: Godkjenningen sender svaret med det samme, og en pakke som er godkjent, er lukket."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
 dekker = ["DK:koe_api.registrer_godkjenningshandling:51409"]
 
 [[regel]]
 id = "D1-70"
-regel = "En pakke som er returnert eller trukket, er avsluttet for godt, og hvert steg godkjennes høyst én gang. Det gjelder også når to handler samtidig."
+regel = "En pakke som er godkjent, returnert eller trukket, er avsluttet for godt. Det gjelder også når to handler samtidig. Godkjenningen og brevet lagres i samme transaksjon."
 sted = ["database/objekter/koe_api.registrer_godkjenningshandling.sql"]
 belegg = ["GFK-U34"]
 tester = [
-  "server/tester/godkjenning.test.ts: et samtidig godkjent steg gir PakkeAvsluttet fra godkjenningshandling_godkjent (#860 punkt 2)",
+  "server/tester/godkjenning.test.ts: godkjennes og trekkes svaret samtidig, gjelder den ene, og brevet er sendt bare når det er godkjent",
 ]
 utfall = "med videre"
-endring = "Får brevet nytt løpenummer, godkjenner godkjenneren det på nytt (GFK-U40 og LV-U88 punkt 4). Det går bare så lenge godkjenningen ikke er lagret når sendingen avvises. De må derfor skje i samme transaksjon."
+endring = "Får brevet nytt løpenummer, godkjenner godkjenneren det på nytt (GFK-U40 og LV-U88 punkt 4)."
 grunn = "GFK-U34 forutsetter det, men sier det ikke uttrykkelig."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
@@ -1261,8 +1249,7 @@ regel = "Et team har høyst én åpen pakke i en sak. Et annet av byggherrens te
 sted = ["database/objekter/koe_api.lag_godkjenningspakke.sql"]
 belegg = ["GFK-U40"]
 tester = [
-  "server/tester/godkjenning.test.ts: en pakke erstattes bare én gang, og teamet har høyst én åpen pakke i saken",
-  "server/tester/godkjenning.test.ts: to pakker som lages samtidig i samme sak, gir én åpen pakke",
+  "server/tester/godkjenning.test.ts: teamet har høyst ett svar til godkjenning i saken, også når to legges fram samtidig",
 ]
 utfall = "med videre"
 endring = "GFK-U40 tillater flere brev til godkjenning samtidig når de ikke svarer på det samme: Forholdet, vederlaget og fristen kan hver bare være besvart i ett brev som venter. Regelen må derfor gjelde hvert av de tre i saken og ikke teamet, og basen må få vite hva pakken svarer på. Den må også gjelde på tvers av teamene på byggherrens side. Den nye kjernen må gi pakken et felt for det."
@@ -1275,11 +1262,8 @@ id = "D1-72"
 regel = "En ny pakke kan vise til den forrige bare når den er returnert eller trukket, i den samme saken og av det samme teamet. En pakke erstattes høyst én gang."
 sted = ["database/objekter/koe_api.lag_godkjenningspakke.sql"]
 belegg = ["GFK-U34"]
-tester = [
-  "server/tester/godkjenning.test.ts: en returnert pakke er avsluttet og kan erstattes; en åpen pakke kan ikke",
-]
 utfall = "med videre"
-grunn = "GFK-U34 forutsetter at en ny pakke lages, men sier ikke hvordan den knyttes til den forrige. Teknisk regel."
+grunn = "GFK-U34 forutsetter at en ny pakke lages, men sier ikke hvordan den knyttes til den forrige. Teknisk regel. Serveren viser ikke til den forrige pakken ennå."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
 dekker = [
@@ -1318,9 +1302,8 @@ id = "D1-74"
 regel = "Pakken har verdien fullmakten regnes av, som er 0 kr eller mer. Kan verdien ikke regnes, lagres bare den laveste verdien som er kjent. Er den kjent, er de to like."
 sted = ["database/objekter/koe_api.lag_godkjenningspakke.sql"]
 belegg = ["GFK-U34 punkt 1", "GFK-U29"]
-tester = ["server/tester/godkjenning.test.ts: en ugyldig verdi avvises"]
 utfall = "med videre"
-endring = "Verdien kan aldri være negativ, også når summen av kravpostene er det (fradrag). Den nye kjernen må gi en verdi på 0 eller mer etter GFK-U29. Pakken har ikke felt for anslaget godkjenneren skal bekrefte (GFK-U36), eller for bekreftelsen av fullmakten (GFK-U34 punkt 4). De må legges til."
+endring = "Verdien kan aldri være negativ, også når summen av kravpostene er det (fradrag). Den nye kjernen må gi en verdi på 0 eller mer etter GFK-U29. Pakken har ikke felt for anslaget godkjenneren skal bekrefte (GFK-U36). Det må legges til."
 dekning = "utenfor kjernen"
 tema = ["godkjenning", "fullmakt", "negative beløp"]
 dekker = [
@@ -1330,16 +1313,13 @@ dekker = [
 
 [[regel]]
 id = "D1-75"
-regel = "Basen kan lagre flere godkjennere etter hverandre i en pakke, og den laveste som ikke har godkjent, har turen. Den samme personen kan bare stå én gang. I dag lages det alltid bare ett steg."
+regel = "Basen har plass til flere godkjennere etter hverandre i en pakke. Det lages alltid bare ett steg, og bare det leses."
 sted = [
   "database/objekter/koe_api.lag_godkjenningspakke.sql",
   "database/objekter/koe_api.registrer_godkjenningshandling.sql",
   "database/objekter/koe_api.ventende_pakker.sql",
 ]
 belegg = ["GFK-U34 E1"]
-tester = [
-  "server/tester/godkjenning.test.ts: to godkjenninger i samme steg dekker ikke det andre",
-]
 utfall = "faller"
 grunn = "GFK-U34 punkt 1 og E1: én godkjenner, og lederkjeden faller bort. Stegene er rester etter GFK-U30. At saksbehandleren og godkjenneren er to personer, står i en egen regel."
 tema = ["godkjenning"]
@@ -1352,48 +1332,24 @@ dekker = [
 [[regel]]
 id = "D1-76"
 regel = "En godkjenner som ikke er medlem av kontrakten, når likevel saken og pakken så lenge pakken er åpen."
-sted = [
-  "database/objekter/koe_sikkerhet.godkjenner.sql",
-  "database/objekter/koe_sikkerhet.godkjennerside.sql",
-  "database/objekter/koe_sikkerhet.godkjenner_i_sak.sql",
-  "database/objekter/koe_sikkerhet.sak_synlig.sql",
-]
+sted = ["database/migrasjoner/20261226120000_godkjenningen_av_svaret.sql"]
 belegg = ["GFK-U9"]
-tester = [
-  "server/tester/godkjenning.test.ts: GFK-U9: godkjenneren når saken og pakken mens pakken er åpen, uten medlemskap og team, og ser ingen interne notater",
-]
 utfall = "faller"
-grunn = "GFK-U34 E3: Godkjenneren er medlem av et kontraktsteam på byggherrens side og har den samme tilgangen som andre i teamet, og tilgangen uten medlemskap faller bort. GFK-U34 punkt 3 krever medlemskapet når pakken lages. GFK-U9 står likevel som gjeldende i registeret, og DL-U17 punkt 1 viser til den."
+grunn = "GFK-U34 E3: Godkjenneren er medlem av et kontraktsteam på byggherrens side og har den samme tilgangen som andre i teamet, og tilgangen uten medlemskap er fjernet. GFK-U9 står likevel som gjeldende i registeret, og DL-U17 punkt 1 viser til den."
 tema = ["godkjenning"]
-dekker = [
-  "DM:koe_sikkerhet.godkjennerside",
-  "DM:koe_sikkerhet.godkjenner",
-  "DM:koe_sikkerhet.godkjenner_i_sak",
-]
 
 [[regel]]
 id = "D1-77"
-regel = "Saken er synlig for medlemmene av kontrakten og for den valgte godkjenneren mens pakken er åpen. Godkjenneren ser aldri interne notater, og etter at pakken er lukket, bare sin egen handling. En godkjenner på totalentreprenørens side slipper ikke til."
-sted = [
-  "database/objekter/koe_sikkerhet.sak_synlig.sql",
-  "database/objekter/koe_sikkerhet.godkjenner.sql",
-  "database/objekter/koe_sikkerhet.sak_synlig_eller_grenseoppslag.sql",
-]
+regel = "Saken er synlig for medlemmene av kontrakten. En godkjenner fra et annet av byggherrens team ser svaret mens det venter, aldri interne notater, og etterpå bare sin egen handling. En godkjenner på totalentreprenørens side slipper ikke til."
+sted = ["database/migrasjoner/20261226120000_godkjenningen_av_svaret.sql"]
 belegg = ["DL-U17 punkt 1", "GFK-U9", "GFK-U34 E3"]
 tester = [
-  "server/tester/godkjenner.test.ts: GFK-U9: etter godkjenningen ser godkjenneren bare sin egen handling",
+  "server/tester/godkjenning.test.ts: godkjenneren ser svaret mens det venter, aldri de interne notatene, og etterpå bare sin egen handling (GFK-U9)",
 ]
 utfall = "med videre"
-endring = "Når godkjenneren alltid er medlem av et av byggherrens team (GFK-U34 E3), følger tilgangen til saken medlemskapet. Tilgangen til en pakke fra et annet av byggherrens team må fortsatt være knyttet til at personen er valgt."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
-dekker = [
-  "DM:koe_sikkerhet.sak_synlig",
-  "DM:koe_sikkerhet.sak_synlig_eller_grenseoppslag",
-  "DM:koe_sikkerhet.godkjenner",
-  "DM:koe_sikkerhet.godkjenner_i_sak",
-  "DM:koe_sikkerhet.godkjennerside",
-]
+dekker = ["DM:koe_sikkerhet.godkjenner"]
 
 [[regel]]
 id = "D1-78"
@@ -1403,13 +1359,13 @@ sted = [
   "database/objekter/koe_drift.antall_svar_til_godkjenning.sql",
 ]
 belegg = ["GFK-U34", "GFK-U9", "DL-U17 punkt 10", "DL-U20"]
-tester = ["server/tester/godkjenner.test.ts: i en inaktiv kontrakt er pakken ikke tilgjengelig for godkjenneren, drift ser den, og den er åpen når kontrakten blir aktiv igjen (GFK-U9, DL-U17 punkt 10, DL-U20)"]
+tester = [
+  "server/tester/godkjenning.test.ts: i en inaktiv kontrakt kan ingen godkjenne, og svaret venter når kontrakten blir aktiv igjen (DL-U17 punkt 10, DL-U20)",
+]
 utfall = "med videre"
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
 dekker = [
-  "M:S126",
-  "M:S127",
   "DM:koe_api.ventende_pakker",
   "DK:koe_api.ventende_pakker:51403",
   "DM:koe_sikkerhet.godkjenneroppslag",
@@ -1420,9 +1376,6 @@ id = "D1-79"
 regel = "Lukkes en pakke mens godkjenneren har den åpen, får de vite at den er lukket, og ikke at den ikke finnes."
 sted = ["database/objekter/koe_api.godkjenner_i_pakken.sql"]
 belegg = ["GFK-U9"]
-tester = [
-  "server/tester/godkjenner.test.ts: kravet 20.10 i #831 punkt 2: trekker teamet pakken, ser godkjenneren den som lukket, ikke som manglende tilgang",
-]
 utfall = "med videre"
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
