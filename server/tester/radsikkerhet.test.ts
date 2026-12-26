@@ -135,15 +135,18 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
           const foerDen = plass(await predikater(egen));
           const tx = egen.pool.transaction();
           await tx.begin();
-          for (const [i, sats] of godkjenneren.satser.entries()) {
-            await tx.request().batch(sats);
-            expect(plass(await predikater({ pool: tx })), `sats ${i + 1}`).toEqual(foerDen);
-            expect(
-              await spoer({ pool: tx }, 'SELECT is_enabled FROM sys.security_policies'),
-              `sats ${i + 1}`
-            ).toEqual([{ is_enabled: true }]);
+          try {
+            for (const [i, sats] of godkjenneren.satser.entries()) {
+              await tx.request().batch(sats);
+              expect(plass(await predikater({ pool: tx })), `sats ${i + 1}`).toEqual(foerDen);
+              expect(
+                await spoer({ pool: tx }, 'SELECT is_enabled FROM sys.security_policies'),
+                `sats ${i + 1}`
+              ).toEqual([{ is_enabled: true }]);
+            }
+          } finally {
+            await tx.rollback();
           }
-          await tx.commit();
         } finally {
           await egen.slett();
         }
