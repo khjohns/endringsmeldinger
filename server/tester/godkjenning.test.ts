@@ -460,7 +460,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
     });
 
     it.each(['avslaatt', 'godkjent'])(
-      'blir forholdet %s i et annet brev fra byggherren, blir vederlagssvaret hos godkjenneren, som sender det slik det nå er',
+      'blir forholdet %s i et annet brev fra byggherren, blir vederlagssvaret hos godkjenneren, som sender det slik det nå er (GFK-U49)',
       async (resultat) => {
         const lagt = await medVederlagssvaret({ bareVederlaget: true });
         expect(lagt.svar.status, JSON.stringify(lagt.svar.kropp)).toBe(201);

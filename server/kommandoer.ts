@@ -658,7 +658,7 @@ async function lesSkrivegrunnlag(
   const maal = await lesLeveringsmaal(foresp, sakId);
   const versjon = journal.at(-1)?.versjon ?? 0;
   // Et svar som er lagt fram, sendes også når saken har fått nye hendelser. Kravet, fullmakten og teksten
-  // prøves for seg (GFK-U7, GFK-U43, GFK-U40).
+  // prøves for seg (GFK-U7, GFK-U43, GFK-U49).
   if (pakkeId === undefined ? versjon !== forventet : versjon < forventet)
     throw new Versjonskonflikt(forventet, versjon);
   for (const b of berorte) {

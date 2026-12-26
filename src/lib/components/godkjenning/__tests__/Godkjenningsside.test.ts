@@ -394,7 +394,7 @@ describe('et annet brev er sendt i saken, så brevet får et nytt nummer (GFK-U4
   });
 });
 
-describe('teksten i brevet er en annen enn da det ble lagt fram', () => {
+describe('teksten i brevet er en annen enn da det ble lagt fram (GFK-U49)', () => {
   const brev = { ...lagtFram('Ola Berg'), brevtittel: 'Tittelen Kari la fram' };
 
   it('godkjenneren ser hva som er endret, og godkjenner brevet slik det er nå', async () => {

@@ -2132,9 +2132,10 @@ tema = ["godkjenning", "fullmakt"]
 [[regel]]
 id = "SR-191"
 regel = "Har byggherren sendt et annet brev som endrer forutsetningen for et svar som venter på godkjenning, blir svaret hos godkjenneren, som godkjenner det slik det nå er, eller returnerer det. Saksbehandleren får beskjed. Har totalentreprenøren endret eller trukket kravet svaret gjelder, går svaret tilbake til saksbehandleren. Er bare nummeret endret, godkjenner godkjenneren det på nytt. Er bare verdien av et svar i KOE-saken endret, blir brevet hos godkjenneren, som bekrefter det nye beløpet."
+sted = ["server/godkjenner.ts:svaretNaa", "server/godkjenner.ts:godkjenn"]
 belegg = ["GFK-U49", "GFK-U40", "GFK-U43"]
 utfall = "med videre"
-grunn = "Vedtatt, men ikke bygget. Regelen finnes ikke i dagens kode."
+grunn = "Bygget på serveren og i visningen (#3557). To brev som venter samtidig, kommer i en senere del av #818."
 dekning = "utenfor kjernen"
 tema = ["godkjenning", "fullmakt"]
 

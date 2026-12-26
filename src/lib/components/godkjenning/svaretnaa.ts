@@ -1,6 +1,6 @@
 /**
  * Svaret som venter på godkjenning, mot saken slik den er nå: om det kan sendes (GFK-U7), og hva som er
- * endret i brevet siden det ble lagt fram. Serveren avviser det som ikke kan sendes. Brevet som ble lagt
+ * endret i brevet siden det ble lagt fram (GFK-U49). Serveren avviser det som ikke kan sendes. Brevet som ble lagt
  * fram, kan leses likevel (GFK-U48).
  */
 import type { Sakspakke } from '#lib/api/godkjenning.ts';
