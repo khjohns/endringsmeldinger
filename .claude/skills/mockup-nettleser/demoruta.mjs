@@ -50,18 +50,19 @@ if (!NY_SAK && FORUTSETNINGER.length !== ETIKETTER.length - (ETIKETTER[0] === 'p
   throw new Error(`Lagene ${ETIKETTER.join(', ')} i ${arg.forlop} passer ikke med forutsetningene skriptet venter`);
 const forloep = (punkt) =>
   `${arg.url}/demo/${arg.forlop}?punkt=${punkt ?? 'start'}`;
-// Lagene i brevform C (LV-U98), hver i et avsnitt brevet lager. `.` går ikke over et avsnitt, så
-// begrunnelsen skriptet fyller inn («Subsidiært godtas 60 000 kr.»), teller ikke.
-const LAGET = {
-  prinsipalt: punktet('forholdet-er-avslaatt')
-    ? /ikke er grunnlag for kravet/
-    : /^Byggherren gjør gjeldende at .*, og at .* derfor er /m,
-  subsidiært: /Byggherrens standpunkt.* nedenfor er (?:derfor )?subsidiær[et]\./,
-  'videre subsidiært': /Byggherrens standpunkt.* nedenfor er (?:derfor )?videre subsidiær[et]\./,
-};
-// Beløpet står i kolonnen for det godkjente beløpet i tabellen, ikke bare i begrunnelsen.
+// Lagene i brevet, hver i et avsnitt: innsigelsen mot varselet, og hva delen om vederlaget
+// forutsetter. `.` går ikke over et avsnitt, så begrunnelsen skriptet fyller inn, teller ikke.
+const LAGET = punktet('forholdet-er-avslaatt')
+  ? {
+      subsidiært: /^Byggherren gjør gjeldende at .* derfor uansett er tapt\.$/m,
+      'videre subsidiært': /^Del \d gjelder bare dersom byggherren har risikoen for forholdet .* og innsigelsen .* ikke fører frem\.$/m,
+    }
+  : {
+      prinsipalt: /^Byggherren gjør gjeldende at .* derfor er tapt\.$/m,
+      subsidiært: /^Del \d gjelder bare dersom innsigelsen .* ikke fører frem\.$/m,
+    };
 const brevetHarLagene = (tekst) =>
-  ETIKETTER.every((e) => LAGET[e].test(tekst)) && /\t60\s000\skr$/m.test(tekst);
+  ETIKETTER.every((e) => LAGET[e].test(tekst)) && /^60\s000\skr$/m.test(tekst);
 const { chromium, start } = globalPlaywright();
 mkdirSync(arg.utdata, { recursive: true });
 const vite = await startVite(`${arg.url}/demo`);
@@ -161,7 +162,8 @@ try {
   await page.getByRole('textbox', { name: 'Beløpet du godkjenner' }).fill('60000');
   // Begrunnelsen står i punktet om varselet (KA-U46, #1858).
   await page
-    .getByRole('textbox', { name: /Varselet om vederlagsjustering/ })
+    .getByRole('textbox', { name: /Varsel(et)? om vederlagsjustering|punkt\s34\.1\.2/ })
+    .first()
     .fill('Varselet etter § 34.1.2 kom for sent. Subsidiært godtas 60 000 kr.');
   // Beløpet viser til forutsetningene over oppgjørsformen, i samme lag (KA-U72).
   // Lista ligger bak ordet «Subsidiært» og leses også når den er lukket (#3024).
