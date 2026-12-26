@@ -1,11 +1,10 @@
 -- Kontraktsteamene i prosjektet, med siden, om aktøren står i lista for teamet og om Catenda aldri
--- har svart for det, og så tilstanden til lista. For en part er teamene tomme uten et aktivt medlemskap og med leserollen. For en
--- godkjenner kreves ikke medlemskap (GFK-U9). `alder_sekunder` er alderen på det eldste svaret, og
+-- har svart for det, og så tilstanden til lista. Teamene er tomme uten et aktivt
+-- medlemskap og med leserollen. `alder_sekunder` er alderen på det eldste svaret, og
 -- NULL til alle teamene har svart. Et team uten svar regnes fra da driften registrerte det.
 CREATE OR ALTER PROCEDURE koe_api.teamtilhoerighet
   @aktor uniqueidentifier,
-  @prosjekt nvarchar(4000),
-  @godkjenner bit
+  @prosjekt nvarchar(4000)
 AS
 BEGIN
   SET NOCOUNT ON;
@@ -13,8 +12,6 @@ BEGIN
   IF @prosjekt IS NULL OR LEN(@prosjekt) = 0 OR DATALENGTH(@prosjekt) > 200
      OR DATALENGTH(@prosjekt) <> DATALENGTH(RTRIM(@prosjekt))
     THROW 52043, N'Prosjekt-ID-en er tom, for lang eller har mellomrom til slutt', 1;
-  IF @godkjenner IS NULL
-    THROW 51422, N'Det må sies om oppslaget gjelder en godkjenner', 1;
   DECLARE @subjekt TABLE (subjekt nvarchar(400) NOT NULL PRIMARY KEY);
   INSERT @subjekt (subjekt)
   SELECT subject FROM koe.app_identities
@@ -38,8 +35,7 @@ BEGIN
     FROM koe.catenda_contract_teams t
    CROSS APPLY koe_sikkerhet.koblet_prosjekt(t.internal_project_id) p
    WHERE t.internal_project_id = @prosjekt
-     AND (@godkjenner = 1
-          OR EXISTS (SELECT 1 FROM koe_sikkerhet.medlemskap(@prosjekt, @aktor) m WHERE m.viewer_override = 0));
+     AND EXISTS (SELECT 1 FROM koe_sikkerhet.medlemskap(@prosjekt, @aktor) m WHERE m.viewer_override = 0);
   SELECT CASE WHEN h.fullstendig = 1
               THEN CAST(GREATEST(0, DATEDIFF_BIG(millisecond, a.eldste, @naa) / 1000) AS int) END AS alder_sekunder,
          -- GREATEST hopper over NULL, og et prosjekt uten forsøk ville sett ut som nettopp hentet.

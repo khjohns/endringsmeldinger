@@ -15,6 +15,9 @@ export const JOURNALRADEN: Lesbar[] = [
     ['format/leser.ts', 'kommandoer/skriving.ts', 'spor/vederlag/kommando.ts:medVarslene'],
   ],
   ['Journalrad.data', 'rad', 'svar', ['kommandoer/skriving.ts']],
+  // GFK-U34 punkt 1 og 2: om brevet går gjennom byggherrens godkjenning.
+  ['Journalrad', 'rad', 'aktor_rolle data', ['kommandoer/godkjenning.ts:maaGodkjennes']],
+  ['Journalrad.data', 'rad', 'brevtekst svar', ['kommandoer/godkjenning.ts:maaGodkjennes']],
   // #2997: sakstypen i `sak_opprettet`, som velger reglene i registeret.
   ['Journalrad.data', 'rad', 'sakstype', ['format/leser.ts:lesJournal']],
   // #2998: henvisningsraden, som ikke kan vise til saken den står i.

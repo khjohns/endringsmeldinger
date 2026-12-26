@@ -12,6 +12,7 @@ import {
   utledJournal,
   vurder,
   vurderTrinnvis,
+  type Kontekst as Brevkontekst,
   type Utfall,
 } from '../kjerne/kommandoer/skriving.ts';
 import {
@@ -19,6 +20,7 @@ import {
   KRAV_OM_ENDRINGSORDRE,
   type Avvisning,
   type Journalrad,
+  type Part,
   type Sakskode as Kjernesakskode,
 } from '../kjerne/typer.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
@@ -48,6 +50,7 @@ import {
   utstedEndringsordre,
   Versjonskonflikt,
   type Sakskode,
+  type Skrivegrunnlag,
   type Skriveutfall,
 } from './kommandoer.ts';
 import { filnavn, KontraktsforkortelseMangler, lagOppdrag, type Oppdragsmaal } from './levering.ts';
@@ -64,13 +67,19 @@ import {
 } from './rutetyper.ts';
 
 /** Kjernens avvisning av kommandoen, i samme form fra hver inngang (#743). */
-const regelavvisning = ({ feil, avvisning }: { feil: string; avvisning: Avvisning }): Svar => [
+export const regelavvisning = ({
+  feil,
+  avvisning,
+}: {
+  feil: string;
+  avvisning: Avvisning;
+}): Svar => [
   400,
   { success: false, error: feil, rule: avvisning.regel, message: avvisning.melding },
 ];
 
 /** Kommandoen kan være lagret. Klienten sender på nytt med samme kommando-ID og får kvitteringen (#418). */
-const utfallUsikkert = () =>
+export const utfallUsikkert = () =>
   feilsvar(
     503,
     'UTFALL_USIKKERT',
@@ -109,13 +118,13 @@ function skriveavvisning(feil: unknown): Svar {
 }
 
 /** Kommando-ID-en fra kroppen når den er en UUID med små bokstaver, som basen krever (51422). */
-const kommandoId = (kropp: Record<string, unknown>): string | null =>
+export const kommandoId = (kropp: Record<string, unknown>): string | null =>
   typeof kropp.kommando_id === 'string' && UUID.test(kropp.kommando_id) ? kropp.kommando_id : null;
-const erHeltall = (v: unknown): v is number =>
+export const erHeltall = (v: unknown): v is number =>
   typeof v === 'number' && Number.isInteger(v) && v >= 0;
 
 /** Starter leveringen straks. Kommandoen er lagret, så en feil her gir ikke et annet svar (#3380). */
-function vekk(avh: Required<Avhengigheter>): void {
+export function vekk(avh: Required<Avhengigheter>): void {
   try {
     avh.vekkJobbkjoereren();
   } catch (feil) {
@@ -241,6 +250,83 @@ async function catendaLenke(
 /** Sakens kode til kjernen, som setter den i tittelen (LV-U27, LV-U44). */
 const tilKjernen = ({ kode, loepenummer }: Sakskode): Kjernesakskode => ({ kode, loepenummer });
 
+/** `skriveavvisning`, og svaret når saken er endret eller ikke finnes. */
+export function saksavvisning(feil: unknown): Svar {
+  if (feil instanceof Versjonskonflikt)
+    return [
+      409,
+      {
+        success: false,
+        error: 'VERSJONSKONFLIKT',
+        expected_version: feil.forventet,
+        current_version: feil.faktisk,
+        message: 'Saken er endret. Last den inn på nytt.',
+      },
+    ];
+  if (feil instanceof SakFinnesIkke) return finnesIkke();
+  return skriveavvisning(feil);
+}
+
+/**
+ * Konteksten kjernen lager et brev i saken med: aktøren, siden og teamet fra konteksten basen
+ * stempler, og resten fra det skrivingen har lest. `tidspunkt` og `kode` er de for raden.
+ */
+export const kjernekontekst = (
+  { kontraktsforkortelse, brevhode, kontraktsfrister }: Skrivegrunnlag,
+  kontekst: Kontekst & { side: Part },
+  sakId: string,
+  nyId: () => string,
+  tidspunkt: Date,
+  kode: Sakskode
+): Brevkontekst => ({
+  sakId,
+  aktoerId: kontekst.aktor,
+  part: kontekst.side,
+  teamId: kontekst.team ?? null,
+  tidspunkt: () => tidspunkt,
+  nyId,
+  sakskode: tilKjernen(kode),
+  kontraktsforkortelse,
+  brevhode,
+  kontraktsfrister,
+});
+
+type AvvistAvKjernen = Extract<Utfall, { godtatt: false }>;
+
+/**
+ * Radene kjernen lager for `kommando`. VS-U53: et dokument fra kravskjemaet skrives som et
+ * registrert varsel før kravet, og kravet er neste rad, med basens klokke for sin skriving.
+ */
+export function skriveutfall(
+  konteksten: (tidspunkt: Date, kode: Sakskode) => Brevkontekst,
+  { journal, tidspunkt, sakskode, vedlegg }: Skrivegrunnlag,
+  kommando: unknown,
+  { kjerne, nyId }: Pick<Required<Avhengigheter>, 'kjerne' | 'nyId'>
+): Skriveutfall<AvvistAvKjernen> {
+  const skrives = (vurdert: Utfall, foer: Journalrad[]): Skriveutfall<AvvistAvKjernen> => {
+    if (!vurdert.godtatt) return { skriv: false, avvisning: vurdert };
+    const [rad] = vurdert.hendelser;
+    const { status, aapen } = etterRaden([...foer, rad], kjerne);
+    const { neste } = vurdert;
+    return {
+      skriv: true,
+      rad,
+      aapen,
+      oppdrag: (m) => lagOppdrag(rad, m, status, kjerne, nyId),
+      ...(neste
+        ? {
+            neste: ({ tidspunkt: t, journal: j, sakskode: kode }) =>
+              skrives(neste(konteksten(t, kode), j), j),
+          }
+        : {}),
+    };
+  };
+  return skrives(
+    vurderTrinnvis(kommando, konteksten(tidspunkt, sakskode), journal, kjerne, vedlegg),
+    journal
+  );
+}
+
 const KOMMANDOKROPP = new Set(['expected_version', 'kommando', 'kommando_id']);
 const OPPRETTELSESKROPP = new Set(['kommando', 'kommando_id']);
 
@@ -264,80 +350,16 @@ async function sendKommando(f: Forespoersel, avh: Required<Avhengigheter>): Prom
   const kontekst = sesjonskontekst(bruker.id, prosjekt.prosjektId, medSide(side));
   let utfall;
   try {
-    utfall = await skrivHendelse(
-      avh.datalag,
-      kontekst,
-      sakId,
-      forventet,
-      kommando,
-      ({
-        journal,
-        tidspunkt,
-        vedlegg,
-        sakskode,
-        kontraktsforkortelse,
-        brevhode,
-        kontraktsfrister,
-      }) => {
-        const kjernekontekst = (t: Date, kode: Sakskode) => ({
-          sakId,
-          aktoerId: kontekst.aktor,
-          part: kontekst.side,
-          teamId: kontekst.team ?? null,
-          tidspunkt: () => t,
-          nyId: avh.nyId,
-          sakskode: tilKjernen(kode),
-          kontraktsforkortelse,
-          brevhode,
-          kontraktsfrister,
-        });
-        // VS-U53: et dokument fra kravskjemaet skrives som et registrert varsel før kravet, og
-        // kravet er neste rad, med basens klokke for sin skriving.
-        type Avvist = Extract<Utfall, { godtatt: false }>;
-        const skrives = (vurdert: Utfall, foer: Journalrad[]): Skriveutfall<Avvist> => {
-          if (!vurdert.godtatt) return { skriv: false, avvisning: vurdert };
-          const [rad] = vurdert.hendelser;
-          const { status, aapen } = etterRaden([...foer, rad], avh.kjerne);
-          const { neste } = vurdert;
-          return {
-            skriv: true,
-            rad,
-            aapen,
-            oppdrag: (m) => lagOppdrag(rad, m, status, avh.kjerne, avh.nyId),
-            ...(neste
-              ? {
-                  neste: ({ tidspunkt: t, journal: j, sakskode: kode }) =>
-                    skrives(neste(kjernekontekst(t, kode), j), j),
-                }
-              : {}),
-          };
-        };
-        return skrives(
-          vurderTrinnvis(
-            kropp.kommando,
-            kjernekontekst(tidspunkt, sakskode),
-            journal,
-            avh.kjerne,
-            vedlegg
-          ),
-          journal
-        );
-      }
+    utfall = await skrivHendelse(avh.datalag, kontekst, sakId, forventet, kommando, (grunnlag) =>
+      skriveutfall(
+        (t, kode) => kjernekontekst(grunnlag, kontekst, sakId, avh.nyId, t, kode),
+        grunnlag,
+        kropp.kommando,
+        avh
+      )
     );
   } catch (feil) {
-    if (feil instanceof Versjonskonflikt)
-      return [
-        409,
-        {
-          success: false,
-          error: 'VERSJONSKONFLIKT',
-          expected_version: feil.forventet,
-          current_version: feil.faktisk,
-          message: 'Saken er endret. Last den inn på nytt.',
-        },
-      ];
-    if (feil instanceof SakFinnesIkke) return finnesIkke();
-    return skriveavvisning(feil);
+    return saksavvisning(feil);
   }
   if (!utfall.skriv) return regelavvisning(utfall.avvisning);
   vekk(avh);

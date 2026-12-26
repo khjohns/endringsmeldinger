@@ -100,6 +100,7 @@ import {
   type Beslutningsgrunnlag,
   type Adresse,
   type Brevhode,
+  type Godkjenning,
   type Partsopplysninger,
   type Hodelinje,
   type Rammetekst,
@@ -144,6 +145,8 @@ export interface Kontekst {
   kontraktsforkortelse: string | null;
   /** Opplysningene til brevhodet for avsenderens side (LV-U88). */
   brevhode?: Brevhode;
+  /** Satt når byggherrens godkjenner sender svaret (GFK-U34 punkt 6). */
+  godkjenning?: Godkjenning;
   /**
    * Fristtabellen for prosjektet (GFK-U18, GFK-U23), lest i skrivetransaksjonen. Et fristkrav
    * viser til en frist i den, og kravet lagrer nummeret og navnet derfra (KA-U79). Tom når
@@ -1069,7 +1072,10 @@ export function frysBrevdelene(
     tittelopplysninger?: Tittelopplysninger;
   },
   deresRef: string[],
-  kontekst: Pick<Kontekst, 'brevhode' | 'part' | 'kontraktsforkortelse' | 'sakskode'>,
+  kontekst: Pick<
+    Kontekst,
+    'brevhode' | 'part' | 'kontraktsforkortelse' | 'sakskode' | 'godkjenning'
+  >,
   kjerne: Kjerne,
   brevnummer: number,
   tidspunkt: Date,
@@ -1113,9 +1119,17 @@ export function frysBrevdelene(
       sakskode: kontekst.sakskode,
       merking,
       dato,
+      godkjenning: kontekst.godkjenning,
     });
   else if (kjerne.format >= FORMAT_MED_RAMMETEKST)
-    data.rammetekst = rammetekst(brevhode, kontekst.part, merking, merking ? deresRef : [], dato);
+    data.rammetekst = rammetekst(
+      brevhode,
+      kontekst.part,
+      merking,
+      merking ? deresRef : [],
+      dato,
+      kontekst.godkjenning
+    );
 }
 
 /** LV-U45: et nummer kan stå to ganger i saken, så det neste regnes fra det høyeste. */

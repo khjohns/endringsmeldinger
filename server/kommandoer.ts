@@ -539,7 +539,12 @@ export async function skrivHendelse<A>(
   {
     vedlegg: vedleggider,
     berorte = [],
-  }: { vedlegg?: readonly string[]; berorte?: readonly Beroert[] } = {}
+    godkjenning,
+  }: {
+    vedlegg?: readonly string[];
+    berorte?: readonly Beroert[];
+    godkjenning?: Godkjenningssteg;
+  } = {}
 ): Promise<Skriveutfall<A> | Gjentatt> {
   const forsoek = () =>
     transaksjon<Skriveutfall<A> | Gjentatt>(pool, kontekst, async (foresp) => {
@@ -559,44 +564,19 @@ export async function skrivHendelse<A>(
       // Summen gjelder saken, så en kvittering for en annen sak har gitt 51410.
       const kvittering = await lesKvittering(foresp, kommando);
       if (kvittering) return { skriv: 'gjentatt', rad: kvittering };
-      // Løpenumrene låses før saken, som i opprettelsen. Ellers kan to saker uten kode
-      // låse hver sin journal og vente på hverandre (vranglås, 1205).
-      const sakskode = await lesSakskode(foresp, sakId, null);
-      // Sakene låses i stigende `sak_id`: de berørte foran saken, saken, så de etter (#2998).
-      const [foer, etter] = iRekkefoelge(sakId, berorte);
-      const journaler = await lesJournalene(foresp, foer);
-      // En sak uten journal er ikke skrevet av kjernen (#739, #597).
-      const journal = await lesJournal(foresp, sakId, true);
-      // Samme skille som lesingen, så GET og POST svarer likt for saken (#716 punkt 1).
-      if (!skrevetAvKjernen(journal))
-        throw new SakFinnesIkke(`Saken ${sakId} finnes ikke i prosjektet.`);
-      for (const [id, j] of await lesJournalene(foresp, etter)) journaler.set(id, j);
-      // Målet før versjonen, så klienten hører om det som hindrer (#763 punkt 1).
-      const maal = await lesLeveringsmaal(foresp, sakId);
-      const versjon = journal.at(-1)?.versjon ?? 0;
-      if (versjon !== forventet) throw new Versjonskonflikt(forventet, versjon);
-      for (const b of berorte) {
-        const v = journaler.get(b.sakId)!.at(-1)?.versjon ?? 0;
-        if (v !== b.forventet) throw new Versjonskonflikt(b.forventet, v);
-      }
-      // Før tidspunktet, så ventingen på låsen på vedleggene ikke eldes det (#880-1).
-      const vedlegg = await lesVedlegg(foresp, kontekst, sakId, vedleggider);
-      const brevgrunnlag = await lesBrevgrunnlag(foresp, kontekst);
-      const kontraktsfrister = await registrerteFrister(foresp);
-      const tid = await foresp()
-        .output('tidspunkt', sql.DateTime2(3))
-        .execute('koe_api.skrivetidspunkt');
-      const tidspunkt = tid.output.tidspunkt as Date;
-      let utfall = lag({
-        journal,
-        tidspunkt,
-        maal,
-        vedlegg,
-        sakskode,
-        ...brevgrunnlag,
-        kontraktsfrister,
-        berorte: new Map(berorte.map((b) => [b.sakId, journaler.get(b.sakId)!])),
-      });
+      const { grunnlag, journaler, maal } = await lesSkrivegrunnlag(
+        foresp,
+        kontekst,
+        sakId,
+        forventet,
+        { vedlegg: vedleggider, berorte, pakkeId: godkjenning?.pakkeId },
+        async () => {
+          await godkjenning?.foer(foresp);
+          return skrivetidspunkt(foresp);
+        }
+      );
+      const { journal, tidspunkt, sakskode } = grunnlag;
+      let utfall = lag(grunnlag);
       const skrevet = [...journal];
       for (let nr = 1, tid = tidspunkt, kode = sakskode; ; nr++) {
         // Rulles tilbake, så tidspunktet skrivetidspunkt førte og radene før ikke blir stående.
@@ -612,11 +592,14 @@ export async function skrivHendelse<A>(
           utfall,
           maal,
           { id, sha256: kommando.sha256 },
-          kode
+          kode,
+          godkjenning?.pakkeId
         );
-        if (!neste)
+        if (!neste) {
           await skrivHenvisningene(foresp, kontekst, kommando, rad, utfall.henvisninger, journaler);
-        if (!neste) return utfall;
+          await godkjenning?.etter(foresp, rad);
+          return utfall;
+        }
         skrevet.push(rad);
         tid = await skrivetidspunkt(foresp);
         kode = await lesSakskode(foresp, sakId, null);
@@ -624,6 +607,107 @@ export async function skrivHendelse<A>(
       }
     });
   return medNyttForsoek(forsoek, forventet);
+}
+
+/** Det skrivingen gjør når svaret sendes ved godkjenningen, i samme transaksjon (GFK-U7). */
+export interface Godkjenningssteg {
+  pakkeId: string;
+  /** Etter at saken er låst, og før brevet lages. */
+  foer: (foresp: Foresp) => Promise<void>;
+  /** Etter at brevet er skrevet og vedleggene bundet. */
+  etter: (foresp: Foresp, rad: Journalrad) => Promise<void>;
+}
+
+/**
+ * Det skrivingen ser, lest etter at sakene er låst og versjonen prøvd. `lesTidspunktet` kalles til
+ * slutt, så ventingen på låsene ikke eldes det (#880-1). Med `pakkeId` er vedleggene i svaret som
+ * venter på godkjenning, med for godkjenneren.
+ */
+async function lesSkrivegrunnlag(
+  foresp: Foresp,
+  kontekst: Kontekst,
+  sakId: string,
+  forventet: number,
+  {
+    vedlegg: vedleggider,
+    berorte = [],
+    pakkeId,
+  }: { vedlegg?: readonly string[]; berorte?: readonly Beroert[]; pakkeId?: string },
+  lesTidspunktet: () => Promise<Date>
+): Promise<{
+  grunnlag: Skrivegrunnlag;
+  journaler: Map<string, Journalrad[]>;
+  maal: Leveringsmaal;
+}> {
+  // Løpenumrene låses før saken, som i opprettelsen. Ellers kan to saker uten kode
+  // låse hver sin journal og vente på hverandre (vranglås, 1205).
+  const sakskode = await lesSakskode(foresp, sakId, null);
+  // Sakene låses i stigende `sak_id`: de berørte foran saken, saken, så de etter (#2998).
+  const [foer, etter] = iRekkefoelge(sakId, berorte);
+  const journaler = await lesJournalene(foresp, foer);
+  // En sak uten journal er ikke skrevet av kjernen (#739, #597).
+  const journal = await lesJournal(foresp, sakId, true);
+  // Samme skille som lesingen, så GET og POST svarer likt for saken (#716 punkt 1).
+  if (!skrevetAvKjernen(journal))
+    throw new SakFinnesIkke(`Saken ${sakId} finnes ikke i prosjektet.`);
+  for (const [id, j] of await lesJournalene(foresp, etter)) journaler.set(id, j);
+  // Målet før versjonen, så klienten hører om det som hindrer (#763 punkt 1).
+  const maal = await lesLeveringsmaal(foresp, sakId);
+  const versjon = journal.at(-1)?.versjon ?? 0;
+  if (versjon !== forventet) throw new Versjonskonflikt(forventet, versjon);
+  for (const b of berorte) {
+    const v = journaler.get(b.sakId)!.at(-1)?.versjon ?? 0;
+    if (v !== b.forventet) throw new Versjonskonflikt(b.forventet, v);
+  }
+  const vedlegg = await lesVedlegg(foresp, kontekst, sakId, vedleggider, pakkeId);
+  const brevgrunnlag = await lesBrevgrunnlag(foresp, kontekst);
+  const kontraktsfrister = await registrerteFrister(foresp);
+  return {
+    grunnlag: {
+      journal,
+      tidspunkt: await lesTidspunktet(),
+      maal,
+      vedlegg,
+      sakskode,
+      ...brevgrunnlag,
+      kontraktsfrister,
+      berorte: new Map(berorte.map((b) => [b.sakId, journaler.get(b.sakId)!])),
+    },
+    journaler,
+    maal,
+  };
+}
+
+/**
+ * Det skrivingen ville sett nå, uten å skrive i journalen: for et svar som legges fram til
+ * godkjenning. Tidspunktet er klokka i basen, og ingen skriving er knyttet til det.
+ *
+ * @throws Versjonskonflikt, SakFinnesIkke, SkrivingAvvist, UgyldigKontekst, UsikkertUtfall, og det `arbeid` kaster
+ */
+export async function medSkrivegrunnlag<T>(
+  pool: Pool,
+  kontekst: Kontekst,
+  sakId: string,
+  forventet: number,
+  vedlegg: readonly string[],
+  arbeid: (foresp: Foresp, grunnlag: Skrivegrunnlag) => Promise<T | Tilbakerulling<T>>
+): Promise<T> {
+  try {
+    return await transaksjon<T>(pool, kontekst, async (foresp) => {
+      if (!UUID.test(sakId)) throw new SakFinnesIkke(`Saken ${sakId} finnes ikke i prosjektet.`);
+      const { grunnlag } = await lesSkrivegrunnlag(
+        foresp,
+        kontekst,
+        sakId,
+        forventet,
+        { vedlegg },
+        async () => new Date(await lesKlokkaIBasen(foresp))
+      );
+      return arbeid(foresp, grunnlag);
+    });
+  } catch (feil) {
+    throw oversett(feil, forventet);
+  }
 }
 
 /**
@@ -979,7 +1063,8 @@ async function skrivOgBind(
   godtatt: Godtatt,
   maal: Leveringsmaal,
   kommando: Kommando,
-  sakskode: Sakskode
+  sakskode: Sakskode,
+  pakkeId?: string
 ): Promise<void> {
   const { rad } = godtatt;
   // Saken har koden etter skrivingen når den er tildelt, eller når raden er sakens første brev
@@ -1008,6 +1093,7 @@ async function skrivOgBind(
     await foresp()
       .input('event_id', sql.NVarChar(36), rad.event_id)
       .input('sak_id', sql.NVarChar(36), sakId)
+      .input('pakke_id', sql.UniqueIdentifier, pakkeId ?? null)
       .execute('koe_api.bind_vedlegg');
 }
 
@@ -1072,13 +1158,15 @@ async function lesVedleggUtenSak(
  * har lastet opp (arbeidsvalg 3 i #790), og med `ider` bare de oppgitte. Radsikkerheten
  * holder prosjektet og teamet i tillegg. Innholdet leses ikke. Radene låses til
  * transaksjonen er ferdig, så et vedlegg som slettes samtidig, enten finnes for
- * kjernen og bindes, eller mangler for begge (#827 punkt 2).
+ * kjernen og bindes, eller mangler for begge (#827 punkt 2). Med `pakkeId` er også vedleggene i den
+ * åpne pakken med, som et annet team kan ha lastet opp.
  */
 async function lesVedlegg(
   foresp: Foresp,
   kontekst: Kontekst,
   sakId: string,
-  ider?: readonly string[]
+  ider?: readonly string[],
+  pakkeId?: string
 ): Promise<Vedleggsoppslag> {
   if (ider?.length === 0) return new Map();
   const svar = await foresp()
@@ -1086,11 +1174,15 @@ async function lesVedlegg(
     .input('prosjekt', sql.NVarChar(100), kontekst.prosjekt)
     .input('team', sql.NVarChar(32), kontekst.team ?? null)
     .input('ider', sql.NVarChar(sql.MAX), ider ? JSON.stringify(ider) : null)
+    .input('pakke_id', sql.UniqueIdentifier, pakkeId ?? null)
     .query<Vedlegg>(
       `SELECT LOWER(CONVERT(nvarchar(36), vedlegg_id)) AS vedlegg_id, filnavn, innhold_sha256
          FROM koe.vedlegg WITH (UPDLOCK)
         WHERE sak_id = @sak_id AND prosjekt_id = @prosjekt
-          AND (bundet_av_event_id IS NOT NULL OR lastet_opp_team = @team)
+          AND (bundet_av_event_id IS NOT NULL OR lastet_opp_team = @team
+               OR vedlegg_id IN (SELECT TRY_CAST(f.value AS uniqueidentifier)
+                                   FROM koe.godkjenningspakke p CROSS APPLY OPENJSON(p.vedlegg) f
+                                  WHERE p.pakke_id = @pakke_id))
           AND (@ider IS NULL
                OR vedlegg_id IN (SELECT TRY_CAST(value AS uniqueidentifier) FROM OPENJSON(@ider)))`
     );

@@ -172,11 +172,10 @@ interface Lest {
   nyttTeam: boolean;
 }
 
-async function les(db: Pool, aktor: string, prosjekt: string, godkjenner: boolean): Promise<Lest> {
+async function les(db: Pool, aktor: string, prosjekt: string): Promise<Lest> {
   const svar = await utenKontekst(db)
     .input('aktor', sql.UniqueIdentifier, aktor)
     .input('prosjekt', sql.NVarChar(4000), prosjekt)
-    .input('godkjenner', sql.Bit, godkjenner)
     .execute('koe_api.teamtilhoerighet');
   const [rader, [tilstand]] = svar.recordsets as unknown as [
     { team: string; side: Rolle; er_medlem: boolean; uten_svar: boolean }[],
@@ -211,18 +210,17 @@ const aldersvarsel = lagAldersvarsel('Lista over teamene fra Catenda er utdatert
  * partens neste kall like lenge, men ikke med `endelig`, fordi kalleren da ikke prøver igjen.
  *
  * @throws TeamtilhoerighetUkjent når lista er eldre enn 72 timer eller aldri er hentet, og når en
- * part ikke står i den og Catenda ikke svarte for alle teamene. For en godkjenner gjelder det
- * siste et team for totalentreprenøren Catenda aldri har svart for
+ * part ikke står i den og Catenda ikke svarte for alle teamene
  */
 export async function teamtilhoerighet(
   db: Pool,
   catenda: Teamoppslag,
   aktor: string,
   kobling: Kobling,
-  { godkjenner = false, endelig = false }: { godkjenner?: boolean; endelig?: boolean } = {}
+  { endelig = false }: { endelig?: boolean } = {}
 ): Promise<Pick<Lest, 'team' | 'treff'>> {
   const { prosjekt } = kobling;
-  let lest = await les(db, aktor, prosjekt, godkjenner);
+  let lest = await les(db, aktor, prosjekt);
   const alle = [...lest.team.TE, ...lest.team.BH];
   if (!alle.length) return lest;
   const forGammel = ({ alder }: Lest) => alder === null || alder >= ELDSTE_LISTE_S;
@@ -233,7 +231,7 @@ export async function teamtilhoerighet(
     lest.nyttTeam ||
     ((!lest.treff.length || forGammel(lest)) && forsoekt >= MELLOM_OPPSLAG_S);
   let henting: Promise<Hentingsutfall> | null = null;
-  if (!lest.treff.length && !godkjenner) {
+  if (!lest.treff.length) {
     const noekkel = JSON.stringify([prosjekt, aktor]);
     const siste = oppslagene.get(noekkel);
     const begynt = Date.now();
@@ -245,13 +243,10 @@ export async function teamtilhoerighet(
     }
   } else if (maaHentes) henting = hentTeamliste(db, catenda, kobling, alle);
   const ikkeLagret = (await henting) === 'ikke_lagret';
-  if (henting) lest = await les(db, aktor, prosjekt, godkjenner);
+  if (henting) lest = await les(db, aktor, prosjekt);
   if (lest.alder !== null) aldersvarsel(prosjekt, lest.alder, VARSEL_OM_ALDER_S);
   if (forGammel(lest)) throw new TeamtilhoerighetUkjent(lest.alder !== null);
-  const ukjent = godkjenner
-    ? lest.utenSvar.has('TE') && !lest.treff.some(([side]) => side === 'TE')
-    : !lest.treff.length && (ikkeLagret || lest.feilet);
-  if (ukjent) throw new TeamtilhoerighetUkjent(false);
+  if (!lest.treff.length && (ikkeLagret || lest.feilet)) throw new TeamtilhoerighetUkjent(false);
   return lest;
 }
 

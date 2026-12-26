@@ -372,7 +372,7 @@ export const BLANKETTENE: Lesbar[] = [
   [
     'BLANKETTENS_ORDLYD.hode',
     'brevtekst',
-    'arkivsak avsenderlinje brev dato eksMva fra kontrakten kopi parten sak til underskriftFor ved vedlegg vedlegget',
+    'arkivsak avsenderlinje brev dato eksMva elektroniskGodkjent fra godkjentAv kontrakten kopi parten sak til underskriftFor underskriveren utarbeidetAv ved vedlegg vedlegget',
     ['frosset/brevhode.ts'],
   ],
   [
@@ -384,7 +384,7 @@ export const BLANKETTENE: Lesbar[] = [
   [
     'Blankettgrunnlag',
     'brevtekst',
-    'dato kontraktsforkortelse medBeloep merking part sakskode sakstittel vedlegg viserTil',
+    'dato godkjenning kontraktsforkortelse medBeloep merking part sakskode sakstittel vedlegg viserTil',
     ['frosset/brevhode.ts'],
   ],
   [
@@ -421,7 +421,16 @@ export const BLANKETTENE: Lesbar[] = [
   ['frosset/brevtekst.ts:brevetViserTil', 'brevtekst', 'brev elementer', ['frosset/brevtekst.ts']],
   ['frosset/brevtekst.ts:Henvisning', 'brevtekst', 'id varsel bareIRef', ['frosset/brevtekst.ts']],
   ['frosset/brevtekst.ts:varseleneISvaret', 'brevtekst', 'hjemmel', ['frosset/brevtekst.ts']],
-  ['Kontekst', 'kontekst', 'brevhode', ['kommandoer/skriving.ts']],
+  ['Kontekst', 'kontekst', 'brevhode godkjenning', ['kommandoer/skriving.ts']],
+  // Underskriverne i et godkjent svar (GFK-U34 punkt 6).
+  ['Godkjenning', 'brevtekst', 'godkjentAv utarbeidetAv', ['frosset/brevhode.ts:underskriverne']],
+  ['Underskriver', 'brevtekst', 'navn stilling', ['frosset/brevhode.ts:underskriverne']],
+  [
+    'frosset/brevhode.ts:underskriverne',
+    'brevtekst',
+    'etikett navn stilling',
+    ['frosset/brevhode.ts:rammetekst'],
+  ],
   ['Brevhode', 'brevtekst', 'kontraktsnavn', ['kommandoer/skriving.ts']],
   ['spor/vederlag/format.ts', 'predikat', 'svaretGjelderEtVarsel', ['kommandoer/skriving.ts']],
   ['frosset/ordlyd.ts', 'brevtekst', 'BLANKETTENS_ORDLYD PARTEN stor', ['frosset/brevhode.ts']],

@@ -1,4 +1,4 @@
-CREATE OR ALTER PROCEDURE koe_api.bind_vedlegg @event_id nvarchar(36), @sak_id nvarchar(36)
+CREATE OR ALTER PROCEDURE koe_api.bind_vedlegg @event_id nvarchar(36), @sak_id nvarchar(36), @pakke_id uniqueidentifier = NULL
 AS
 BEGIN
   SET NOCOUNT ON;
@@ -23,7 +23,14 @@ BEGIN
   UPDATE v SET bundet_av_event_id = @event_id
     FROM koe.vedlegg v JOIN @vedlegg b ON b.vedlegg_id = v.vedlegg_id
    WHERE v.sak_id = @sak_id AND v.prosjekt_id = @prosjekt AND v.bundet_av_event_id IS NULL
-     AND v.lastet_opp_team = @team;
+     AND (v.lastet_opp_team = @team
+          -- Svaret godkjenneren sender, har vedleggene til teamet som la det fram (D-7 i BF-56).
+          OR EXISTS (SELECT 1 FROM koe.godkjenningspakke p
+                      CROSS APPLY koe_sikkerhet.godkjenner(p.prosjekt_id, p.pakke_id) g
+                      CROSS APPLY OPENJSON(p.vedlegg) f
+                      WHERE p.pakke_id = @pakke_id AND p.sak_id = @sak_id
+                        AND v.lastet_opp_team = p.aktor_team_id
+                        AND TRY_CAST(f.value AS uniqueidentifier) = v.vedlegg_id));
   IF EXISTS (
     SELECT 1 FROM @vedlegg b
      WHERE NOT EXISTS (

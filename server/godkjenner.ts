@@ -1,302 +1,690 @@
 /**
- * Inngangene for godkjenneren i en godkjenningspakke (del 4 av #831). Godkjenneren
- * når pakken gjennom stien og aldri en sak hen oppgir selv. Konteksten har aktøren og
- * prosjektet, uten side og team, så basen slipper aktøren til pakken bare som godkjenner i en
- * åpen pakke (`koe_sikkerhet.godkjenner`, GFK-U9). Etterpå ser hen bare sine egne handlinger.
+ * Inngangene for godkjenningen av byggherrens svar (GFK-U34, del A av #818). Saksbehandleren legger
+ * fram et svar for én godkjenner, godkjenneren godkjenner eller returnerer det, og teamet kan trekke
+ * det. Alle er saksinnganger med kontraktsrolle, så godkjenneren har den samme tilgangen som andre på
+ * byggherrens side (E3 i GFK-U34). Radsikkerheten avgjør hvem som ser pakken, og prosedyrene hvem som
+ * kan handle i den.
  *
- * Publiseringen ved siste godkjenning hører til S-1b (#818).
+ * Godkjenningen sender svaret med det samme (GFK-U7) gjennom den samme skrivingen og kontrollen i
+ * kjernen som andre brev. Godkjenneren er avsenderen, og brevet får datoen det sendes.
  */
 
-import {
-  hindringForGodkjenner,
-  sesjonskontekst,
-  utilgjengelig,
-  type Bruker,
-} from './autorisasjon.ts';
-import {
-  transaksjon,
-  Tilbakerulling,
-  UsikkertUtfall,
-  UUID,
-  type Foresp,
-  type Kontekst,
-} from './datalag.ts';
+import { loggFeil } from './logg.ts';
+import { maaGodkjennes } from '../kjerne/kommandoer/godkjenning.ts';
+import { BREVFELTENE, type ForhaandsvistBrev } from '../kjerne/kommandoer/kommando.ts';
+import type { Svarutkast } from '../kjerne/kommandoer/kommando.ts';
+import { tegnSomIkkeKanVises } from '../kjerne/format/skjema.ts';
+import { utledJournal } from '../kjerne/kommandoer/skriving.ts';
+import type { Journalrad, Vedlegg } from '../kjerne/typer.ts';
+import { lesJournal } from './lager.ts';
+import { sidenTilMedlemmet, sesjonskontekst, utilgjengelig } from './autorisasjon.ts';
+import { Tilbakerulling, transaksjon, UsikkertUtfall, UUID, type Foresp } from './datalag.ts';
+import { fullmaktsverdi, lesFristgrunnlaget, type Fullmaktsverdi } from './fullmakt.ts';
 import {
   godkjennerIPakken,
-  lesEgneHandlinger,
+  IkkeLengerGodkjenner,
+  lagPakke,
+  lesEgenHandling,
+  lesKoen,
+  lesMuligeGodkjennere,
+  lesNavnene,
   lesPakke,
+  lesPakkene,
+  lesSisteStilling,
+  lesVentendePakker,
   PakkeAvsluttet,
-  pakkensSak,
   PakkeNektet,
   registrerHandling,
-  IkkeLengerMedlem,
-  lesVentendePakker,
-  ventendeGodkjenner,
+  UgyldigPakke,
+  type Fullmakt,
+  type Koerad,
   type LagretHandling,
+  type LagretPakke,
+  type NyHandling,
 } from './godkjenning.ts';
-import { brevSomPdf } from './brev.ts';
-import { fast, feilsvar, ugyldig } from './inngang.ts';
+import { fast, feilsvar, lagret, ugyldig } from './inngang.ts';
+import {
+  kommandosum,
+  medSkrivegrunnlag,
+  skrivHendelse,
+  Versjonskonflikt,
+  type Skrivegrunnlag,
+} from './kommandoer.ts';
+import {
+  erHeltall,
+  kjernekontekst,
+  kommandoId,
+  regelavvisning,
+  saksavvisning,
+  skriveutfall,
+  utfallUsikkert,
+  vekk,
+} from './saker.ts';
 import { TeamtilhoerighetUkjent } from './teamliste.ts';
-import { sakssvar } from './saker.ts';
-import { vedleggISaken, vedleggsfil } from './vedlegg.ts';
-import type {
-  Avhengigheter,
-  Godkjennerforespoersel,
-  Godkjennerrute,
-  Innlogget,
-  Sesjonsrute,
-  Svar,
+import {
+  medSide,
+  type Avhengigheter,
+  type Forespoersel,
+  type Innlogget,
+  type Saksrute,
+  type Sesjonsrute,
+  type Svar,
 } from './rutetyper.ts';
 
-const kontekst = (bruker: Bruker, prosjektId: string): Kontekst =>
-  sesjonskontekst(bruker.id, prosjektId, null);
+type Avh = Required<Avhengigheter>;
 
-/** Samme svar når pakken ikke finnes, er i et annet prosjekt eller ikke venter på aktøren. */
+const BARE_BYGGHERREN = () =>
+  feilsvar(403, 'FORBIDDEN', 'Bare byggherren har godkjenning av svar i løsningen.');
 const ingenPakke = () =>
-  feilsvar(404, 'PAKKE_FINNES_IKKE', 'Pakken finnes ikke, eller den er ikke åpen for deg.');
-const lukket = () => feilsvar(409, 'PAKKE_LUKKET', 'Pakken er ikke lenger åpen for godkjenning.');
+  feilsvar(
+    404,
+    'PAKKE_FINNES_IKKE',
+    'Svaret er ikke til godkjenning, eller du har ikke tilgang til det.'
+  );
+const lukket = () => feilsvar(409, 'PAKKE_LUKKET', 'Svaret venter ikke lenger på godkjenning.');
 
-const handlingssvar = (h: LagretHandling) => ({
+/** Konteksten på byggherrens side, eller `null` for totalentreprenøren. */
+const bhKontekst = ({ bruker, prosjekt, side }: Forespoersel) => {
+  const s = medSide(side);
+  return s.rolle === 'BH' ? sesjonskontekst(bruker.id, prosjekt.prosjektId, s) : null;
+};
+type BhKontekst = NonNullable<ReturnType<typeof bhKontekst>>;
+
+/** En inngang bare byggherren har. Totalentreprenøren får samme svar enten noe venter eller ikke. */
+const forByggherren =
+  (behandle: (f: Forespoersel, avh: Avh, kontekst: BhKontekst) => Promise<Svar>) =>
+  async (f: Forespoersel, avh: Avh): Promise<Svar> => {
+    const kontekst = bhKontekst(f);
+    return kontekst ? behandle(f, avh, kontekst) : BARE_BYGGHERREN();
+  };
+
+/** Svaret på en feil fra godkjenningen. Meldingene fra basen er ikke med i svaret (#831, 20.10). */
+function godkjenningsavvisning(feil: unknown): Svar {
+  if (feil instanceof PakkeNektet)
+    return feilsvar(403, 'PAKKE_NEKTET', 'Du kan ikke gjøre dette med svaret.');
+  if (feil instanceof PakkeAvsluttet) return lukket();
+  if (feil instanceof UgyldigPakke) return ugyldig('Basen avviste opplysningene.');
+  if (feil instanceof IkkeLengerGodkjenner)
+    return feilsvar(
+      409,
+      'IKKE_LENGER_GODKJENNER',
+      'Du er ikke lenger med i et av byggherrens team i prosjektet, så svaret må legges fram for en annen.'
+    );
+  return saksavvisning(feil);
+}
+
+const LENGSTE_KOMMENTAR = 4000;
+const LENGSTE_STILLING = 100;
+
+/** Teksten uten mellomrom rundt, `null` når den er tom, eller en avvisning. */
+function valgfriTekst(v: unknown, navn: string, lengst: number): { tekst: string | null } | Svar {
+  if (v === undefined || v === null) return { tekst: null };
+  if (typeof v !== 'string') return ugyldig(`${navn} må være tekst.`);
+  const tekst = v.trim();
+  if (tekst.length > lengst) return ugyldig(`${navn} kan ha høyst ${lengst} tegn.`);
+  return { tekst: tekst || null };
+}
+
+/** Stillingen til underskriften, med bare tegn brevet kan vise. */
+function lesStilling(v: unknown): { tekst: string | null } | Svar {
+  const lest = valgfriTekst(v, 'Stillingen', LENGSTE_STILLING);
+  if (Array.isArray(lest) || lest.tekst === null) return lest;
+  const tegn = tegnSomIkkeKanVises(lest.tekst, 'Stillingen');
+  return tegn ? ugyldig(tegn.melding) : lest;
+}
+
+const erObjekt = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** Kommandoen uten brevet, og brevet slik den som sendte den, så det (LV-U2). */
+function delKommandoen(kommando: Record<string, unknown>) {
+  const erBrevfelt = ([felt]: [string, unknown]) =>
+    (BREVFELTENE as readonly string[]).includes(felt);
+  const felt = Object.entries(kommando);
+  return {
+    kommando: Object.fromEntries(felt.filter((f) => !erBrevfelt(f))),
+    vist: Object.fromEntries(felt.filter(erBrevfelt)) as Partial<ForhaandsvistBrev>,
+  };
+}
+
+/** Verdien fullmakten regnes av, lest i samme transaksjon som saken (GFK-U29). */
+async function verdien(
+  foresp: Foresp,
+  sakId: string,
+  journal: Journalrad[],
+  kommando: Record<string, unknown>,
+  { kjerne }: Avh
+): Promise<Fullmaktsverdi> {
+  const { frister } = await lesFristgrunnlaget(foresp, sakId, kjerne);
+  // Kjernen har godtatt kommandoen, så svarene har formen (`Kommando`).
+  const svar = [kommando.svar].flat() as Svarutkast[];
+  return fullmaktsverdi(svar, utledJournal(journal, kjerne), frister, kjerne.regler);
+}
+
+const vedleggIRaden = (rad: Journalrad) =>
+  ((rad.data.dokumentasjon ?? []) as Vedlegg[]).map((v) => v.vedlegg_id);
+
+/** Svaret i `kommando` lagd av kjernen nå, eller en avvisning. */
+function lagSvaret(
+  g: Skrivegrunnlag,
+  kommando: Record<string, unknown>,
+  kontekst: BhKontekst,
+  sakId: string,
+  avh: Avh
+): { rad: Journalrad } | { avvist: Svar } {
+  const utfall = skriveutfall(
+    (t, kode) => kjernekontekst(g, kontekst, sakId, avh.nyId, t, kode),
+    g,
+    kommando,
+    avh
+  );
+  if (!utfall.skriv) return { avvist: regelavvisning(utfall.avvisning) };
+  if (utfall.neste || !maaGodkjennes(utfall.rad))
+    return { avvist: ugyldig('Bare byggherrens svar går gjennom godkjenningen.') };
+  return { rad: utfall.rad };
+}
+
+/** Det saksbehandleren ser før svaret legges fram: fullmakten som kreves, og hvem som kan velges. */
+async function visGrunnlaget(
+  { sakId, kropp }: Forespoersel,
+  avh: Avh,
+  kontekst: BhKontekst
+): Promise<Svar> {
+  const { expected_version: forventet, kommando } = kropp;
+  if (!erHeltall(forventet)) return ugyldig('expected_version må være et heltall ≥ 0.');
+  if (!erObjekt(kommando)) return ugyldig('kommando er påkrevd.');
+  try {
+    return await medSkrivegrunnlag<Svar>(
+      avh.datalag,
+      kontekst,
+      sakId,
+      forventet,
+      vedleggIKommandoen(kommando),
+      async (foresp, g) => {
+        const laget = lagSvaret(g, kommando, kontekst, sakId, avh);
+        if ('avvist' in laget) return new Tilbakerulling(laget.avvist);
+        const verdi = await verdien(foresp, sakId, g.journal, kommando, avh);
+        const godkjennere = await lesMuligeGodkjennere(foresp);
+        const stilling = await lesSisteStilling(foresp);
+        return new Tilbakerulling<Svar>([200, { success: true, verdi, godkjennere, stilling }]);
+      }
+    );
+  } catch (feil) {
+    return godkjenningsavvisning(feil);
+  }
+}
+
+const vedleggIKommandoen = ({ dokumentasjon }: Record<string, unknown>): string[] =>
+  Array.isArray(dokumentasjon) ? dokumentasjon.filter((v) => typeof v === 'string') : [];
+
+const MANGLER_TEAM = () =>
+  feilsvar(
+    403,
+    'MANGLER_TEAM',
+    'Du må være med i nøyaktig ett av byggherrens team i prosjektet for å legge fram et svar.'
+  );
+
+async function leggFram(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promise<Svar> {
+  const { sakId, kropp } = f;
+  const { expected_version: forventet, kommando, godkjenner_id: godkjennerId } = kropp;
+  if (!erHeltall(forventet)) return ugyldig('expected_version må være et heltall ≥ 0.');
+  if (!erObjekt(kommando)) return ugyldig('kommando er påkrevd.');
+  // Kommando-ID-en er pakkens ID, så et nytt forsøk finner pakken fra det forrige.
+  const pakkeId = kommandoId(kropp);
+  if (pakkeId === null)
+    return ugyldig('kommando_id mangler eller er ikke en UUID med små bokstaver.');
+  if (typeof godkjennerId !== 'string' || !UUID.test(godkjennerId))
+    return ugyldig('godkjenner_id mangler eller er ikke en UUID.');
+  if (godkjennerId === f.bruker.id)
+    return ugyldig('Godkjenneren må være en annen enn den som legger fram svaret.');
+  const kommentar = valgfriTekst(kropp.kommentar, 'Kommentaren', LENGSTE_KOMMENTAR);
+  if (Array.isArray(kommentar)) return kommentar;
+  const stilling = lesStilling(kropp.stilling);
+  if (Array.isArray(stilling)) return stilling;
+  if (!kontekst.team) return MANGLER_TEAM();
+  let side;
+  try {
+    side = await sidenTilMedlemmet(avh.datalag, avh.catenda, f.prosjekt.prosjektId, godkjennerId);
+  } catch (feil) {
+    utilgjengelig('Siden til godkjenneren kunne ikke avgjøres', feil);
+  }
+  if (side?.rolle !== 'BH')
+    return feilsvar(
+      422,
+      'GODKJENNER_IKKE_I_TEAM',
+      'Godkjenneren er ikke med i et av byggherrens team i prosjektet. Velg en annen.'
+    );
+  const brev = delKommandoen(kommando);
+  const innholdet = (p: Pick<LagretPakke, 'brev' | 'godkjennerId' | 'kommentar' | 'stilling'>) =>
+    kommandosum({ b: p.brev, g: p.godkjennerId, k: p.kommentar, s: p.stilling });
+  const lagt = { brev, godkjennerId, kommentar: kommentar.tekst, stilling: stilling.tekst };
+  const svaret = (): Svar => lagret([201, { success: true, pakke_id: pakkeId }], utfallUsikkert);
+  try {
+    const fra = await transaksjon(avh.datalag, kontekst, (foresp) =>
+      lesPakke(foresp, sakId, pakkeId)
+    );
+    if (fra)
+      return innholdet(fra) === innholdet(lagt)
+        ? svaret()
+        : feilsvar(422, 'KOMMANDO_ID_BRUKT', 'Kommando-ID-en er brukt for et annet svar.');
+    return await medSkrivegrunnlag<Svar>(
+      avh.datalag,
+      kontekst,
+      sakId,
+      forventet,
+      vedleggIKommandoen(kommando),
+      async (foresp, g) => {
+        const laget = lagSvaret(g, kommando, kontekst, sakId, avh);
+        if ('avvist' in laget) return new Tilbakerulling(laget.avvist);
+        await lagPakke(foresp, {
+          pakkeId,
+          sakId,
+          saksversjon: forventet,
+          vedlegg: vedleggIRaden(laget.rad),
+          verdi: await verdien(foresp, sakId, g.journal, kommando, avh),
+          ...lagt,
+        });
+        return svaret();
+      }
+    );
+  } catch (feil) {
+    if (feil instanceof PakkeAvsluttet)
+      return feilsvar(
+        409,
+        'SVAR_VENTER_ALT',
+        'Teamet ditt har alt et svar til godkjenning i saken. Ta det tilbake før du legger fram et nytt.'
+      );
+    return godkjenningsavvisning(feil);
+  }
+}
+
+const handlingssvar = (h: LagretHandling, navn: ReadonlyMap<string, string>) => ({
   handling: h.handling,
-  steg: h.steg,
-  aktor_id: h.aktorId,
-  begrunnelse: h.begrunnelse,
+  av: navn.get(h.aktorId) ?? h.aktorId,
   tidspunkt: h.tidspunkt,
+  grunn: h.grunn,
+  kommentar: h.kommentar,
+  fullmakt: h.fullmakt,
+  event_id: h.eventId,
 });
 
-/**
- * Pakken mens den er åpen, eller godkjennerens egne handlinger når den er lukket og aktøren
- * er godkjenneren (GFK-U9, kravet 20.10 i #831, punkt 2); `null` når aktøren ikke er godkjenneren.
- */
-async function forGodkjenneren<T>(
-  foresp: Foresp,
-  pakkeId: string,
-  les: (foresp: Foresp, pakkeId: string) => Promise<T | null>
-): Promise<{ pakke: T } | { egne: LagretHandling[] } | null> {
-  const pakke = await les(foresp, pakkeId);
-  if (pakke) return { pakke };
-  const egne = await lesEgneHandlinger(foresp, pakkeId);
-  return egne.length || (await godkjennerIPakken(foresp, pakkeId)) ? { egne } : null;
+const pakkesvar = (
+  p: LagretPakke,
+  navn: ReadonlyMap<string, string>,
+  versjon: number,
+  { aktor, team }: BhKontekst
+) => ({
+  pakke_id: p.pakkeId,
+  sak_id: p.sakId,
+  brevtittel: p.brev.vist.brevtittel ?? null,
+  saksbehandler: navn.get(p.aktorId) ?? p.aktorId,
+  godkjenner: navn.get(p.godkjennerId) ?? p.godkjennerId,
+  lagt_fram: p.opprettet,
+  kommentar: p.kommentar,
+  verdi: p.verdi,
+  handling: p.handling && handlingssvar(p.handling, navn),
+  venter_paa_deg: p.handling === null && p.godkjennerId === aktor.toLowerCase(),
+  kan_trekkes: p.handling === null && p.teamId === team,
+  // Svaret sendes ikke når saken er endret etter at det ble lagt fram (GFK-U7).
+  saken_er_endret: p.handling === null && p.saksversjon !== versjon,
+});
+
+/** Versjonen av saken aktøren i konteksten leser. */
+async function saksversjonen(foresp: Foresp, sakId: string): Promise<number> {
+  const r = await foresp().input('sak_id', sakId).query<{
+    versjon: number;
+  }>('SELECT ISNULL(MAX(versjon), 0) AS versjon FROM koe.hendelse WHERE sak_id = @sak_id;');
+  return r.recordset[0].versjon;
 }
 
-async function visPakken(
-  { bruker, prosjektId, pakkeId }: Godkjennerforespoersel,
-  avh: Required<Avhengigheter>
-): Promise<Svar> {
-  if (!UUID.test(pakkeId)) return ingenPakke();
-  const lest = await transaksjon(avh.datalag, kontekst(bruker, prosjektId), (foresp) =>
-    forGodkjenneren(foresp, pakkeId, lesPakke)
-  );
-  if (!lest) return ingenPakke();
-  if ('egne' in lest)
+async function visPakkene({ sakId }: Forespoersel, avh: Avh, kontekst: BhKontekst): Promise<Svar> {
+  return transaksjon<Svar>(avh.datalag, kontekst, async (foresp) => {
+    const pakker = await lesPakkene(foresp, sakId);
+    if (!pakker.length) return [200, { success: true, godkjenninger: [] }];
+    const navn = await lesNavnene(foresp, sakId);
+    const versjon = await saksversjonen(foresp, sakId);
     return [
       200,
-      { success: true, status: 'lukket', egne_handlinger: lest.egne.map(handlingssvar) },
+      { success: true, godkjenninger: pakker.map((p) => pakkesvar(p, navn, versjon, kontekst)) },
     ];
-  const p = lest.pakke;
-  return [
-    200,
-    {
-      success: true,
-      status: 'aapen',
-      pakke: {
-        pakke_id: p.pakkeId,
-        sak_id: p.sakId,
-        saksbehandler_id: p.aktorId,
-        brev: p.brev,
-        fullmaktsgrunnlag: p.fullmaktsgrunnlag,
-        opprettet: p.opprettet,
-        kjede: p.kjede.map((s) => ({ steg: s.steg, godkjenner_id: s.godkjennerId })),
-        handlinger: p.handlinger.map(handlingssvar),
-        venter_paa_deg: ventendeGodkjenner(p) === bruker.id,
-      },
-    },
-  ];
+  });
 }
 
-const HANDLINGSKROPP = new Set(['handling', 'begrunnelse']);
-const LENGSTE_BEGRUNNELSE = 4000;
-
-async function registrer(
-  { bruker, prosjektId, pakkeId, kropp }: Godkjennerforespoersel,
-  avh: Required<Avhengigheter>
+/**
+ * Svaret slik godkjenneren og teamet ser det, med kommandoen klienten lager brevet av og verdien
+ * slik den er nå. Er pakken lukket og skjult, ser godkjenneren sin egen handling (GFK-U9).
+ */
+async function visPakken(
+  { sakId, ressurs }: Forespoersel,
+  avh: Avh,
+  kontekst: BhKontekst
 ): Promise<Svar> {
-  const { handling, begrunnelse = null } = kropp;
-  if (handling !== 'godkjent' && handling !== 'returnert')
-    return ugyldig('Handlingen må være «godkjent» eller «returnert».');
-  if (begrunnelse !== null && typeof begrunnelse !== 'string')
-    return ugyldig('Begrunnelsen må være tekst.');
-  if (typeof begrunnelse === 'string' && begrunnelse.length > LENGSTE_BEGRUNNELSE)
-    return ugyldig(`Begrunnelsen kan ha høyst ${LENGSTE_BEGRUNNELSE} tegn.`);
-  if (!UUID.test(pakkeId)) return ingenPakke();
-  const k = kontekst(bruker, prosjektId);
-  const lagret: Svar = [200, { success: true, handling }];
-  /** Et nytt forsøk finner handlingen fra det forrige, som lukket pakken (#3389). */
-  const erLagret = (egne: LagretHandling[]) =>
-    egne.some((h) => h.handling === handling && h.begrunnelse === (begrunnelse || null));
+  if (!ressurs || !UUID.test(ressurs)) return ingenPakke();
+  const pakkeId = ressurs;
+  return transaksjon<Svar>(avh.datalag, kontekst, async (foresp) => {
+    const p = await lesPakke(foresp, sakId, pakkeId);
+    if (!p) {
+      const egen = await lesEgenHandling(foresp, pakkeId);
+      if (!egen && !(await godkjennerIPakken(foresp, pakkeId))) return ingenPakke();
+      const handling = egen && handlingssvar(egen, new Map());
+      return [200, { success: true, status: 'lukket', egen_handling: handling }];
+    }
+    const navn = await lesNavnene(foresp, sakId);
+    const svar = pakkesvar(p, navn, await saksversjonen(foresp, sakId), kontekst);
+    const kan = p.handling === null && !svar.saken_er_endret;
+    const journal = kan ? await lesJournal(foresp, sakId, false) : [];
+    return [
+      200,
+      {
+        success: true,
+        status: p.handling === null ? 'aapen' : 'lukket',
+        godkjenning: {
+          ...svar,
+          ...(kan ? { verdi: await verdien(foresp, sakId, journal, p.brev.kommando, avh) } : {}),
+          kommando: p.brev.kommando,
+          utarbeidet_av: { navn: navn.get(p.aktorId) ?? null, stilling: p.stilling },
+          stilling: svar.venter_paa_deg ? await lesSisteStilling(foresp) : null,
+        },
+      },
+    ];
+  });
+}
+
+function lesFullmakten(v: unknown): Fullmakt | null {
+  if (!erObjekt(v)) return null;
+  if (v.art === 'ubegrenset' && Object.keys(v).length === 1) return { art: 'ubegrenset' };
+  if (v.art !== 'beloep' || Object.keys(v).length !== 2) return null;
+  return typeof v.beloep === 'number' && Number.isFinite(v.beloep) && v.beloep >= 0
+    ? { art: 'beloep', beloep: v.beloep }
+    : null;
+}
+
+/** Om den bekreftede fullmakten er den verdien krever (GFK-U34 punkt 1 og 4). */
+const dekker = (f: Fullmakt, { beloep }: Fullmaktsverdi) =>
+  f.art === 'ubegrenset' ? beloep === null : f.beloep === beloep;
+
+/** Avbryter skrivingen med svaret, så ingenting er lagret. */
+class Stoppet extends Error {
+  readonly svar: Svar;
+  constructor(svar: Svar) {
+    super('Svaret ble ikke sendt.');
+    this.svar = svar;
+  }
+}
+
+async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promise<Svar> {
+  const { sakId, ressurs, kropp } = f;
+  if (!ressurs || !UUID.test(ressurs)) return ingenPakke();
+  const pakkeId = ressurs;
+  const id = kommandoId(kropp);
+  if (id === null) return ugyldig('kommando_id mangler eller er ikke en UUID med små bokstaver.');
+  const { brev } = kropp;
+  if (!erObjekt(brev)) return ugyldig('brev er påkrevd.');
+  if (Object.keys(delKommandoen(brev).kommando).length)
+    return ugyldig('brev har bare feltene i brevet godkjenneren har sett.');
+  const fullmakt = lesFullmakten(kropp.fullmakt);
+  if (!fullmakt)
+    return feilsvar(400, 'FULLMAKT_IKKE_BEKREFTET', 'Bekreft at du har fullmakten som kreves.');
+  const stilling = lesStilling(kropp.stilling);
+  if (Array.isArray(stilling)) return stilling;
+  const kommando = {
+    id,
+    sha256: kommandosum({
+      rute: 'godkjenn',
+      sak_id: sakId,
+      pakke_id: pakkeId,
+      brev,
+      fullmakt,
+      stilling: stilling.tekst,
+    }),
+  };
   try {
-    return await transaksjon(avh.datalag, k, async (foresp) => {
-      const lest = await forGodkjenneren(foresp, pakkeId, pakkensSak);
-      if (!lest) return new Tilbakerulling(ingenPakke());
-      if ('egne' in lest) return new Tilbakerulling(erLagret(lest.egne) ? lagret : lukket());
-      await registrerHandling(foresp, pakkeId, handling, begrunnelse || null);
-      return lagret;
+    // Pakken er uforanderlig. At den er åpen, prøver basen når godkjenningen registreres.
+    const lest = await transaksjon(avh.datalag, kontekst, async (foresp) => {
+      const pakke = await lesPakke(foresp, sakId, pakkeId);
+      if (pakke) return { pakke, navn: await lesNavnene(foresp, sakId) };
+      const egen = await lesEgenHandling(foresp, pakkeId);
+      return egen ?? ((await godkjennerIPakken(foresp, pakkeId)) ? 'lukket' : null);
+    });
+    if (lest === null) return ingenPakke();
+    if (lest === 'lukket') return lukket();
+    // Et nytt forsøk etter et usikkert utfall: godkjenningen fra det forrige lukket pakken.
+    if ('handling' in lest)
+      return lest.handling === 'godkjent'
+        ? lagret([201, { success: true, event_id: lest.eventId }], utfallUsikkert)
+        : lukket();
+    const { pakke, navn } = lest;
+    if (pakke.godkjennerId !== f.bruker.id || pakke.aktorId === f.bruker.id)
+      return feilsvar(403, 'PAKKE_NEKTET', 'Svaret venter ikke på din godkjenning.');
+    const foerste = await skrivHendelse(
+      avh.datalag,
+      kontekst,
+      sakId,
+      pakke.saksversjon,
+      kommando,
+      (g) => {
+        const utfall = skriveutfall(
+          (t, kode) => ({
+            ...kjernekontekst(g, kontekst, sakId, avh.nyId, t, kode),
+            godkjenning: {
+              utarbeidetAv: { navn: navn.get(pakke.aktorId) ?? null, stilling: pakke.stilling },
+              godkjentAv: { navn: g.brevhode.avsender.navn, stilling: stilling.tekst },
+            },
+          }),
+          g,
+          { ...pakke.brev.kommando, ...brev },
+          avh
+        );
+        if (utfall.skriv && !maaGodkjennes(utfall.rad)) throw new Error('Pakken har ikke et svar.');
+        // Teksten saksbehandleren la fram, er den som sendes (D-5 i BF-56).
+        if (utfall.skriv && !sammeTekst(pakke.brev.vist, brev)) throw new Stoppet(brevetEndret());
+        return utfall;
+      },
+      {
+        vedlegg: pakke.vedlegg,
+        godkjenning: {
+          pakkeId,
+          foer: async (foresp) => {
+            const journal = await lesJournal(foresp, sakId, false);
+            const verdi = await verdien(foresp, sakId, journal, pakke.brev.kommando, avh);
+            if (!dekker(fullmakt, verdi)) throw new Stoppet(fullmaktenEndret());
+          },
+          etter: (foresp, { event_id: eventId }) =>
+            registrerHandling(foresp, pakkeId, {
+              handling: 'godkjent',
+              fullmakt,
+              stilling: stilling.tekst,
+              eventId,
+            }),
+        },
+      }
+    );
+    if (!foerste.skriv) return regelavvisning(foerste.avvisning);
+    vekk(avh);
+    const { event_id, versjon } = foerste.rad;
+    return lagret([201, { success: true, event_id, versjon }], utfallUsikkert);
+  } catch (feil) {
+    if (feil instanceof Stoppet) return feil.svar;
+    if (feil instanceof Versjonskonflikt)
+      return feilsvar(
+        409,
+        'SAKEN_ER_ENDRET',
+        'Svaret ble ikke sendt. Saken er endret etter at det ble lagt fram.'
+      );
+    return godkjenningsavvisning(feil);
+  }
+}
+
+const fullmaktenEndret = () =>
+  feilsvar(
+    409,
+    'FULLMAKTEN_ER_ENDRET',
+    'Svaret ble ikke sendt. Fullmakten som kreves, er en annen enn den du bekreftet.'
+  );
+const brevetEndret = () =>
+  feilsvar(
+    409,
+    'BREVET_ER_ENDRET',
+    'Svaret ble ikke sendt. Teksten er en annen enn den saksbehandleren la fram.'
+  );
+
+const sammeTekst = (lagtFram: Partial<ForhaandsvistBrev>, sett: Record<string, unknown>) =>
+  lagtFram.brevtittel === sett.brevtittel &&
+  JSON.stringify(lagtFram.brevtekst) === JSON.stringify(sett.brevtekst);
+
+/** En handling som ikke sender noe. Et nytt likt forsøk finner handlingen fra det forrige (#3389). */
+async function handle(
+  avh: Avh,
+  kontekst: BhKontekst,
+  { sakId, ressurs }: Forespoersel,
+  handling: Extract<NyHandling, { handling: 'returnert' | 'trukket' }>
+): Promise<Svar> {
+  if (!ressurs || !UUID.test(ressurs)) return ingenPakke();
+  const pakkeId = ressurs;
+  const svaret = (): Svar =>
+    lagret([200, { success: true, handling: handling.handling }], utfallUsikkert);
+  const erGjort = (h: LagretHandling | null | undefined) =>
+    h?.handling === handling.handling &&
+    h.aktorId === kontekst.aktor.toLowerCase() &&
+    (handling.handling === 'trukket' ||
+      (h.grunn === handling.grunn && h.kommentar === handling.kommentar));
+  const gjort = () =>
+    transaksjon(avh.datalag, kontekst, async (foresp) => {
+      const pakke = await lesPakke(foresp, sakId, pakkeId);
+      const h = pakke ? pakke.handling : await lesEgenHandling(foresp, pakkeId);
+      if (h) return erGjort(h) ? svaret() : lukket();
+      if (pakke) return null;
+      return (await godkjennerIPakken(foresp, pakkeId)) ? lukket() : ingenPakke();
+    });
+  try {
+    const foer = await gjort();
+    if (foer) return foer;
+    return await transaksjon<Svar>(avh.datalag, kontekst, async (foresp) => {
+      await registrerHandling(foresp, pakkeId, handling);
+      return svaret();
     });
   } catch (feil) {
     if (feil instanceof UsikkertUtfall)
       return feilsvar(
         503,
         'UTFALL_USIKKERT',
-        'Det er usikkert om handlingen ble lagret. Prøv igjen.'
+        `Det er usikkert om ${handling.handling === 'returnert' ? 'returen' : 'tilbaketrekkingen'} ble lagret. Prøv igjen.`
       );
-    // Et samtidig forsøk kan ha lukket pakken mens dette ventet på låsen.
-    if (feil instanceof PakkeNektet || feil instanceof PakkeAvsluttet) {
-      const egne = await transaksjon(avh.datalag, k, (foresp) =>
-        lesEgneHandlinger(foresp, pakkeId)
-      );
-      if (erLagret(egne)) return lagret;
-    }
-    // Meldingene fra basen er ikke med i svaret; `cause` kan ha driftsopplysninger (#831, 20.10).
-    if (feil instanceof PakkeNektet)
-      return feilsvar(403, 'PAKKE_VENTER_IKKE', 'Pakken venter ikke på din godkjenning.');
-    if (feil instanceof PakkeAvsluttet) return lukket();
-    if (feil instanceof IkkeLengerMedlem)
-      return feilsvar(
-        409,
-        'IKKE_LENGER_MEDLEM',
-        'Du er ikke lenger medlem av prosjektet, så teamet må trekke pakken og lage en ny.'
-      );
-    throw feil;
+    // En samtidig handling kan ha lukket pakken mens denne ventet på låsen.
+    if (feil instanceof PakkeAvsluttet) return (await gjort()) ?? lukket();
+    return godkjenningsavvisning(feil);
   }
 }
 
-/**
- * En lesing i saken pakken gjelder, mens pakken er åpen og aktøren er godkjenneren (G1 i #831).
- * Konteksten er den samme, så basen slipper aktøren til saken bare som godkjenner.
- */
-const iSaken =
-  (
-    les: (
-      avh: Required<Avhengigheter>,
-      k: Kontekst,
-      sakId: string,
-      ressurs: string | null
-    ) => Promise<Svar>
-  ) =>
-  async (
-    { bruker, prosjektId, pakkeId, ressurs }: Godkjennerforespoersel,
-    avh: Required<Avhengigheter>
-  ): Promise<Svar> => {
-    if (!UUID.test(pakkeId)) return ingenPakke();
-    const k = kontekst(bruker, prosjektId);
-    const sakId = await transaksjon(avh.datalag, k, (foresp) => pakkensSak(foresp, pakkeId));
-    return sakId ? les(avh, k, sakId, ressurs) : ingenPakke();
-  };
+async function returner(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promise<Svar> {
+  const { grunn } = f.kropp;
+  if (grunn !== 'endres' && grunn !== 'fullmakt')
+    return ugyldig('grunn må være «endres» eller «fullmakt».');
+  const kommentar = valgfriTekst(f.kropp.kommentar, 'Kommentaren', LENGSTE_KOMMENTAR);
+  if (Array.isArray(kommentar)) return kommentar;
+  if (grunn === 'endres' && kommentar.tekst === null)
+    return ugyldig('Skriv hva som må endres i brevet.');
+  return handle(avh, kontekst, f, { handling: 'returnert', grunn, kommentar: kommentar.tekst });
+}
 
-const PAKKE = '([^/]+)';
-const RESSURS = '([^/]+)';
-const UTEN_MEDLEMSKAP =
-  'Godkjenneren når pakken som godkjenner, uten side og team i konteksten. Prosjektet er det i `X-Project-ID`; basen slipper aktøren til pakken bare som godkjenner i en åpen pakke (`koe_sikkerhet.godkjenner`, GFK-U9), og en aktør i et team for totalentreprenøren avvises.';
+const SAK = '/api/kjerne/saker/([^/]+)/godkjenninger';
+const PAKKE = '([0-9a-f-]{36})';
+const EKSEMPEL = '00000000-0000-4000-8000-000000000000';
 
-const lesning = (
+const rute = (
+  metode: 'GET' | 'POST',
   sti: string,
   eksempel: string,
-  behandle: Godkjennerrute['behandle']
-): Godkjennerrute => ({
-  metode: 'GET',
-  sti: new RegExp(`^/api/godkjenning/pakker/${PAKKE}/${sti}$`),
-  eksempel: (p) => `/api/godkjenning/pakker/${p}/${eksempel}`,
-  tilgang: { utenMedlemskap: UTEN_MEDLEMSKAP },
-  behandle,
+  behandle: (f: Forespoersel, avh: Avh, kontekst: BhKontekst) => Promise<Svar>,
+  kroppsfelt?: readonly string[]
+): Saksrute => ({
+  metode,
+  sti: new RegExp(`^${SAK}${sti}$`),
+  eksempel: (s) => `/api/kjerne/saker/${s}/godkjenninger${eksempel}`,
+  tilgang: { prosjektrolle: 'member', kontraktsrolle: 'kreves' },
+  ...(kroppsfelt ? { kroppsfelt: new Set(kroppsfelt) } : {}),
+  behandle: forByggherren(behandle),
 });
 
-export const GODKJENNERRUTER: readonly Godkjennerrute[] = [
-  {
-    metode: 'GET',
-    sti: new RegExp(`^/api/godkjenning/pakker/${PAKKE}$`),
-    eksempel: (p) => `/api/godkjenning/pakker/${p}`,
-    tilgang: { utenMedlemskap: UTEN_MEDLEMSKAP },
-    behandle: visPakken,
-  },
-  {
-    metode: 'POST',
-    sti: new RegExp(`^/api/godkjenning/pakker/${PAKKE}/handlinger$`),
-    eksempel: (p) => `/api/godkjenning/pakker/${p}/handlinger`,
-    tilgang: { utenMedlemskap: UTEN_MEDLEMSKAP },
-    kroppsfelt: HANDLINGSKROPP,
-    behandle: registrer,
-  },
-  lesning(
-    'saken',
-    'saken',
-    iSaken((avh, k, sakId) => sakssvar(avh, k, sakId, null, true))
-  ),
-  lesning(
-    `brev/${RESSURS}`,
-    'brev/00000000-0000-4000-8000-000000000000',
-    iSaken((avh, k, sakId, ressurs) => brevSomPdf(avh.datalag, k, sakId, ressurs))
-  ),
-  lesning(
-    'vedlegg',
-    'vedlegg',
-    iSaken((avh, k, sakId) => vedleggISaken(avh.datalag, k, sakId))
-  ),
-  lesning(
-    `vedlegg/${RESSURS}`,
-    'vedlegg/00000000-0000-4000-8000-000000000000',
-    iSaken((avh, k, sakId, ressurs) => vedleggsfil(avh.datalag, k, sakId, ressurs))
+export const GODKJENNINGSRUTER: readonly Saksrute[] = [
+  rute('GET', '', '', visPakkene),
+  rute('POST', '', '', leggFram, [
+    'expected_version',
+    'kommando_id',
+    'kommando',
+    'godkjenner_id',
+    'kommentar',
+    'stilling',
+  ]),
+  rute('POST', '/grunnlag', '/grunnlag', visGrunnlaget, ['expected_version', 'kommando']),
+  rute('GET', `/${PAKKE}`, `/${EKSEMPEL}`, visPakken),
+  rute('POST', `/${PAKKE}/godkjenn`, `/${EKSEMPEL}/godkjenn`, godkjenn, [
+    'kommando_id',
+    'brev',
+    'fullmakt',
+    'stilling',
+  ]),
+  rute('POST', `/${PAKKE}/returner`, `/${EKSEMPEL}/returner`, returner, ['grunn', 'kommentar']),
+  rute('POST', `/${PAKKE}/trekk`, `/${EKSEMPEL}/trekk`, (f, avh, kontekst) =>
+    handle(avh, kontekst, f, { handling: 'trukket' })
   ),
 ];
 
-async function visVentendePakker(
-  { sesjon }: Innlogget,
-  avh: Required<Avhengigheter>
-): Promise<Svar> {
-  const alle = await lesVentendePakker(avh.datalag, sesjon.bruker.id);
-  // Som i godkjennerinngangen: ingen pakker i et prosjekt der aktøren er i et TE-team.
-  // Et prosjekt der lista over teamene hindrer det, skjuler ikke pakkene i de andre (DL-U21).
-  let hindret: Set<string>;
+const koesvar = (prosjektId: string, prosjektnavn: string) => (p: Koerad) => ({
+  pakke_id: p.pakkeId,
+  prosjekt_id: prosjektId,
+  prosjektnavn,
+  sak_id: p.sakId,
+  sakskode: p.sakskode,
+  sakstittel: p.sakstittel,
+  brevtittel: p.brev.vist.brevtittel ?? null,
+  saksbehandler: p.saksbehandler ?? p.aktorId,
+  lagt_fram: p.opprettet,
+  beloep: p.verdi.beloep,
+});
+
+/**
+ * Svarene som venter på aktøren i alle prosjektene, det eldste først (U-4 i BF-56). Bare et prosjekt
+ * der aktøren er på byggherrens side nå, leses. Er lista over teamene i ett prosjekt ukjent, står de
+ * andre, og `ufullstendig` sier det (DL-U21).
+ */
+async function visVentendePakker({ sesjon }: Innlogget, avh: Avh): Promise<Svar> {
+  const { id } = sesjon.bruker;
+  const alle = await lesVentendePakker(avh.datalag, id);
+  const prosjekter = new Map(alle.map((p) => [p.prosjektId, p.prosjektnavn]));
   let ufullstendig = false;
   try {
-    const prosjekter = [...new Set(alle.map((p) => p.prosjektId))];
-    const hindringer = await Promise.all(
-      prosjekter.map((id) =>
-        hindringForGodkjenner(avh.datalag, avh.catenda, sesjon.bruker.id, id).catch((feil) => {
+    const iProsjektene = await Promise.all(
+      [...prosjekter].map(async ([prosjektId, prosjektnavn]) => {
+        try {
+          const side = await sidenTilMedlemmet(avh.datalag, avh.catenda, prosjektId, id);
+          if (side?.rolle !== 'BH') return [];
+          const kontekst = sesjonskontekst(id, prosjektId, side);
+          const koen = await transaksjon(avh.datalag, kontekst, lesKoen);
+          return koen.map(koesvar(prosjektId, prosjektnavn));
+        } catch (feil) {
           if (!(feil instanceof TeamtilhoerighetUkjent)) throw feil;
           ufullstendig = true;
-          return feil;
-        })
-      )
+          loggFeil('Svarene som venter i et prosjekt, kan ikke vises', feil, 'warn');
+          return [];
+        }
+      })
     );
-    hindret = new Set(prosjekter.filter((_, i) => hindringer[i] !== null));
+    const godkjenninger = iProsjektene
+      .flat()
+      .sort((a, b) => a.lagt_fram.getTime() - b.lagt_fram.getTime());
+    return [200, { success: true, ufullstendig, godkjenninger }];
   } catch (feil) {
-    utilgjengelig('Tilgangen til listen over pakkene kunne ikke avgjøres', feil);
+    utilgjengelig('Svarene som venter på godkjenning, kunne ikke leses', feil);
   }
-  const pakker = alle.filter((p) => !hindret.has(p.prosjektId));
-  return [
-    200,
-    {
-      success: true,
-      ufullstendig,
-      pakker: pakker.map((p) => ({
-        pakke_id: p.pakkeId,
-        prosjekt_id: p.prosjektId,
-        prosjektnavn: p.prosjektnavn,
-        sak_id: p.sakId,
-        opprettet: p.opprettet,
-        steg: p.steg,
-        venter_paa_deg: p.venterPaaDeg,
-      })),
-    },
-  ];
 }
 
 export const VENTENDE_PAKKER: Sesjonsrute = {
   metode: 'GET',
-  ...fast('/api/godkjenning/pakker'),
+  ...fast('/api/godkjenninger'),
   tilgang: {
     utenProsjekt:
-      'Listen over de åpne pakkene der aktøren er godkjenneren, på tvers av prosjektene (G2 i #831): pakkene er på tvers av prosjektene, så ingen har ett prosjekt å prøve medlemskapet mot. `koe_api.ventende_pakker` filtrerer på aktøren fra sesjonen og på at pakken er åpen, og raden har bare saken, prosjektet og pakken. Pakkene i et prosjekt der aktøren er med i et team for totalentreprenøren, tas bort, som i godkjennerinngangen.',
+      'Svarene som venter på aktøren, på tvers av prosjektene (G2 i #831), så ingen har ett prosjekt å prøve medlemskapet mot. `koe_api.ventende_pakker` filtrerer på aktøren fra sesjonen, og innholdet leses under radsikkerheten bare i prosjektene der aktøren er på byggherrens side.',
   },
   behandle: visVentendePakker,
 };
