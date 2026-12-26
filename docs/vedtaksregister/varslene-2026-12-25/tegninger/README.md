@@ -1,6 +1,6 @@
 # Tegningene til de to vedtakene
 
-25.12.2026, til OV-U150 og VS-U146, og rettet 26.12 etter VS-U159 til VS-U161. [Vedtaksteksten](../../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) gjelder ved motstrid. Tegning 0–7c, «Alt som virker inn» og «Det som gjelder på tvers» er kopiert fra [grunnstrukturen](https://github.com/khjohns/endringsmeldinger/tree/claude/gallant-hamilton-iah5pk/docs/vedlegg/grunnstrukturen-2026-12-24) og [varselmodellen](https://github.com/khjohns/endringsmeldinger/tree/claude/varselmodellen-3414/docs/vedlegg/varselmodellen-2026-12-23), og bare det svarene har endret, er rettet.
+25.12.2026, til OV-U150 og VS-U146, og rettet 26.12 etter VS-U159 til VS-U162. [Vedtaksteksten](../../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) gjelder ved motstrid. Tegning 0–7c, «Alt som virker inn» og «Det som gjelder på tvers» er kopiert fra [grunnstrukturen](https://github.com/khjohns/endringsmeldinger/tree/claude/gallant-hamilton-iah5pk/docs/vedlegg/grunnstrukturen-2026-12-24) og [varselmodellen](https://github.com/khjohns/endringsmeldinger/tree/claude/varselmodellen-3414/docs/vedlegg/varselmodellen-2026-12-23), og bare det svarene har endret, er rettet.
 
 | Tegningen | Vedtakene den viser | Rettet |
 | --- | --- | --- |
@@ -16,6 +16,7 @@
 | [6a. Varselet om fristen](6a-varselet-om-fristen.svg) | VS-U146 (V2 og punkt 10 og 12) | «Løsningen i dag» er tatt ut. Byggherren svarer på nytt når kravet kommer i ny versjon (39 A). |
 | [6b. Dagene](6b-dagene.svg) | VS-U146 (V3 og V4), VS-U149 og VS-U154 | «Løsningen i dag» er tatt ut. Forespørselen er et brev. Partene avgjør om punkt 33.6.2 hindrer innsigelsen mot dagene i svaret (svar 67 B). Taushet gjør at dagene for det varselet tapes (svar 58) |
 | [6c. Byggherrens svarplikt](6c-byggherrens-svarplikt.svg) | VS-U146 punkt 18 | «Løsningen i dag» er tatt ut |
+| [8a. Punkt 33.4 med to grunner](8a-to-grunner-etter-33-4.png) | VS-U146 (V2, V4 og punkt 8, 9 og 14), VS-U149, VS-U155 og VS-U159 | Ny 26.12 |
 | [8b. Innsigelser mot ulike deler](8b-innsigelser-mot-ulike-deler.png) | VS-U146 punkt 12 og 15 og VS-U159 | Ny 26.12. Eksempelet i spørsmål 74 |
 
 6b er lest mot svarene 26.12, og den er ikke endret. 6a, og raden om punkt 33.4 i 7a og i «Alt som virker inn», gjelder et krav som bygger på ett varsel etter punkt 33.4. De er ikke rettet for flere varsler, for oppdragsgiver har spurt om det trengs ([8087067026](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8087067026)).
@@ -57,6 +58,6 @@ Lest på papiret av økta som skrev teksten. **Ingen regel i tegningene er falt 
 | 6a og 6b | Innsigelsen i en ny versjon av kravet | **Endret** (39 A): Byggherren svarer på nytt (12) |
 | 6b | Forespørselen og det totalentreprenøren svarer | V4 og «V4 og V3». **Endret** (svar 58): Forespørselen gjelder ett varsel etter punkt 33.4, og taushet gjør at dagene som bygger på det varselet, tapes, ikke hele fristkravet. Forespørselen følger varselet til hver sak (svar 63 A), og løsningen hindrer ikke innsigelsen etter punkt 33.6.1 (svar 67 B). [Gangen når varselet brukes i flere saker](../tabeller.md#gangen), står i tabellene |
 | Leddene, 3 og 7a | Følgen av et sent varsel etter 34.1.2 | **Endret** (svar 74 A og V32): Bare det som bygger på varselet, er tapt. VS-U159 og VS-U160 |
-| 8b | Byggherren fordeler det krevde, og løsningen regner ut tallene | VS-U159 (svar 74 A) |
+| 8a og 8b | Byggherren fordeler det krevde, og løsningen regner ut tallene | VS-U159 (svar 74 A) |
 
 Tegning 5a, 5b og 7b er ikke kopiert. 7a viser det som står i 5a, og 5b og 7b er eksempler fra før svarene.

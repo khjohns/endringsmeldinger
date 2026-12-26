@@ -537,9 +537,10 @@ belegg = [
   "VS-U88 punkt 8",
   "VS-U146 V4",
   "VS-U157",
+  "VS-U162",
 ]
 utfall = "med videre"
-endring = "Innsigelsen gjelder varselet det ble spurt om, også i en annen sak som bruker varselet, og også når forespørselen ikke er besvart («Forespørselen i V4» og VS-U151). I dag må totalentreprenøren ha svart. Den kan også gjøres mot begrunnelsen alene før kravet er sendt (VS-U146 punkt 16, FR-34). Løsningen hindrer aldri innsigelsen når byggherren har bedt om dagene i et brev, også når totalentreprenøren viser til et annet varsel."
+endring = "Innsigelsen gjelder varselet det ble spurt om, også i en annen sak som bruker varselet, og også når forespørselen ikke er besvart («Forespørselen i V4» og VS-U151). I dag må totalentreprenøren ha svart. Den kan også gjøres mot begrunnelsen alene før kravet er sendt (VS-U146 punkt 16, FR-34). Løsningen hindrer aldri innsigelsen når byggherren har bedt om dagene i et brev, også når totalentreprenøren viser til et annet varsel. Det gjelder også når forespørselen står i en annen sak, og kravet ikke viser til varselet (VS-U162)."
 dekning = "modellen"
 i_det_nye = "kanMangle og svarsvarsel. Modellen tillater også innsigelsen når forespørselen er ubesvart."
 tema = ["flere saker"]

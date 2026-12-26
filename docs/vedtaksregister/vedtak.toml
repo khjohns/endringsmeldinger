@@ -13725,7 +13725,7 @@ viser kilden for hvert punkt. [Designet](../vedtaksregister/varslene-2026-12-25/
 
 Tre avsnitt er lagt til etter svarene «B, B, B» på 71–73 25.12 ([8076666159](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8076666159)): det andre avsnittet i punkt 2 (OV-U153), avsnittet om innsigelsen etter punkt 33.6.2 (VS-U157) og avsnittet om avslaget under V7 (VS-U158). Oppdragsgiver har godkjent teksten, også setningen «Avslaget går da foran innsigelsen, som et unntak fra rekkefølgen i punkt 15.» ([8076994393](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8076994393)).
 
-Avsnittene merket VS-U159, VS-U160 og VS-U161 er lagt til etter svarene 26.12 på 74 ([8086785413](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086785413)), på V30–V33 ([8086427082](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082)) og på 75 ([8086917752](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086917752)). De går foran resten av teksten der de sier noe annet.
+Avsnittene merket VS-U159, VS-U160, VS-U161 og VS-U162 er lagt til etter svarene 26.12 på 74 ([8086785413](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086785413)), på V30–V36 ([8086427082](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082)) og på 75 ([8086917752](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086917752)). De går foran resten av teksten der de sier noe annet.
 
 ###### Felles for vedtakene
 
@@ -13843,6 +13843,10 @@ Bytter totalentreprenøren varselet i et kort brev, eller sier et nytt krav at d
 Løsningen hindrer aldri byggherren i å gjøre innsigelse etter punkt 33.6.2 når de har bedt om dagene i et brev. Byggherren sier hvilken forespørsel innsigelsen gjelder, og hvilke dager de mener bygger på varselet de spurte om, også når totalentreprenøren viser til et annet varsel. Løsningen viser begge parter hvilket varsel byggherren spurte om, når forespørselen ble mottatt, hva totalentreprenøren svarte og når, og hvilke varsler kravet bygger på. Partene avgjør om innsigelsen fører fram. (VS-U157)
 
 Totalentreprenøren oppgir ikke når de mottok en forespørsel som er sendt fra løsningen. Løsningen viser når den ble sendt, og når den ble levert til prosjekthotellet. Det gjelder også der teksten over og punkt 20 sier at løsningen viser eller tar med datoen den ble mottatt. Mener totalentreprenøren at de mottok den senere, skriver de det i begrunnelsen. Løsningen avgjør ikke når den ble mottatt. Står forespørselen i et dokument, oppgir totalentreprenøren datoen som før. (VS-U161)
+
+Har totalentreprenøren krevd dager på et annet varsel, og bytter de så i et kort brev til varselet byggherren ba om dagene for, er brevet med byttet svaret på forespørselen, når de ikke har svart på den før. Løsningen viser datoen for byttet som svaret, og byggherren kan ikke be om dagene for det varselet på nytt. Byggherren kan fortsatt mene at svaret kom for sent. (VS-U162)
+
+Byggherren kan bruke forespørselen fra en sak i svaret i en annen, også når kravet der ikke viser til varselet de spurte om. Begge ser hvilken sak og hvilket varsel forespørselen gjaldt. (VS-U162)
 
 Har byggherren bedt om dagene i et dokument, kan totalentreprenøren vise til det i kravet.
 
@@ -20895,6 +20899,43 @@ Nei. Løsningen viser når forespørselen ble sendt, og når den ble levert til 
 navn = "B"
 tekst = '''
 Ja, frivillig. Oppgir de ikke noen dato, vises sendedatoen.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U162"
+dato = 2026-12-26
+hvem = "oppdragsgiver"
+kilde = ["#3498"]
+klasse = "vedtak"
+sporsmal = '''
+To arbeidsvalg fra orkestratoren om forespørselen etter punkt 33.6.2, lagt fram i spørsmålsverktøyet 26.12 ([8086295746](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086295746)). V35, ordrett: «Byggherren ba om dagene for stein. Totalentreprenøren krever dager på et annet varsel, og bytter så til varselet om stein i et kort brev. Er brevet med byttet svaret på forespørselen?» V36, ordrett: «Byggherren ba om dagene for stein i sak A. I sak B krever totalentreprenøren dager uten å vise til det varselet. Kan byggherren bruke forespørselen fra sak A i svaret i sak B?» Med det valgte i V36, ordrett: «VS-U157 sier at løsningen aldri hindrer innsigelsen etter punkt 33.6.2.»'''
+valgt = "«Ja» på V35 og «Ja» på V36"
+svar = '''
+Oppdragsgiver 26.12 svarte «Ja» på V35 og «Ja» på V36 ([8086427082](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082)).'''
+forhold = [
+    { art = "presiserer", vedtak = "vs-u146" },
+    { art = "utvider", vedtak = "vs-u151" },
+    { art = "presiserer", vedtak = "vs-u157" },
+]
+folge = '''
+De to svarene er satt sammen til én tekst. Den er satt inn etter avsnittene om innsigelsen etter punkt 33.6.2 i VS-U146. **Lest ut av raden V4, og ikke oppdragsgivers ord:** Brevet med byttet er svaret bare når totalentreprenøren ikke har svart på forespørselen før, for det er det første svaret som teller. Bygges i #3498.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "«Ja» på V35 og «Ja» på V36"
+anbefalt = true
+tekst = '''
+Har byggherren bedt om dagene for et varsel, krever totalentreprenøren dager på et annet varsel, og bytter de så til varselet byggherren spurte om i et kort brev, er brevet med byttet svaret på forespørselen. Løsningen viser datoen for byttet som svaret, og byggherren kan ikke be om dagene for varselet på nytt. Byggherren kan fortsatt mene at svaret kom for sent. (V35) Har byggherren bedt om dagene i én sak, kan de bruke forespørselen i svaret i en annen sak der kravet ikke viser til det varselet. Begge ser hvilken sak og hvilket varsel forespørselen gjaldt. (V36)'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "V35: Nei"
+tekst = '''
+V35, nei: Bare et nytt krav er et svar. Løsningen viser forespørselen som ubesvart til da.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "V36: Nei"
+tekst = '''
+V36, nei: Forespørselen kan bare brukes i sak B når kravet der viser til varselet om stein.'''
 forkastet = true
 
 [[gruppe]]
