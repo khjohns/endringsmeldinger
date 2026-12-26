@@ -28,7 +28,16 @@ import { KJERNE } from '../versjon.ts';
 import { minnebane, type Bane } from './bane.ts';
 import { SOM_BREV } from './brevet.ts';
 import { sakskodeFra } from './brukerforloep.ts';
-import { type Data, PAABEROPELSE, sak, utenFelt } from './brevsak.ts';
+import {
+  type Data,
+  INNLEGGET,
+  laast,
+  PAABEROPELSE,
+  sak,
+  tilbud,
+  utenFelt,
+  vederlagssvar,
+} from './brevsak.ts';
 import { kjoer, MAALMODELL, type Forloep } from './kjoerer.ts';
 import { mellomlager, type Handling } from './klient.ts';
 import { fasteIder } from './testmiljoe.ts';
@@ -221,6 +230,35 @@ describe('Et dokument har alltid en fil (OV-U153)', () => {
     expect(utledJournal(med(data), KJERNE).forstaatt).toBe(false);
     expect(utledJournal(med(rad.data), KJERNE).forstaatt).toBe(true);
     expect(lesJournal(med(rad.data), KJERNE.leserformat).at(-1)?.art).toBe('lagt_til');
+  });
+});
+
+describe('Et brev kan vise til et dokument (OV-U150 punkt 3 og 6)', () => {
+  const eposten = utenFelt(
+    dokument([{ avsender: 'BH', art: 'svar', spor: 'forhold' }], '2026-10-02', {
+      korrespondansetype: 'e_post',
+    }),
+    'sendemaate'
+  );
+
+  it('svaret på vederlaget viser til byggherrens e-post om forholdet (GR-U34 punkt 6, LV-U42)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) });
+    const korrespondanse = s.send('BH', eposten).event_id;
+    const rad = s.send('BH', {
+      type: 'brev',
+      svar: [vederlagssvar(s, { P1: { aksepterer: true, vurdering: 'godkjent' } })],
+      svart_utenfor_loesningen: { korrespondanse },
+    });
+    expect(laast(rad).join('\n')).toContain('byggherrens e-post av 2. oktober 2026');
+  });
+
+  it('innlegget fra totalentreprenøren viser til byggherrens e-post', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const rad = s.send('TE', { ...INNLEGGET, gjelder: s.send('BH', eposten).event_id });
+    expect(laast(rad).join('\n')).toContain('byggherrens e-post av 2. oktober 2026');
   });
 });
 

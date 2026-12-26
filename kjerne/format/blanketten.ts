@@ -15,6 +15,7 @@ import type {
   Blankettramme,
   Blankettrute,
   Dokument,
+  LagtTil,
   Kilde,
 } from '../typer.ts';
 
@@ -316,19 +317,20 @@ const henvisningene = (brevtekst: readonly Avsnitt[], ramme?: Blankettramme): Br
     ...(ramme?.viser_til ?? []).flatMap((f) => f.linjer.flat()),
   ].filter((l) => l.art === 'brevhenvisning');
 
-const harElementet = (d: Dokument, id: string): boolean =>
-  [...d.krav, ...d.utsagn, ...d.svar, ...d.svar.flatMap((s) => s.standpunkter)].some(
-    (e) => e.id === id
-  );
+const harElementet = (d: Dokument | LagtTil, id: string): boolean =>
+  ('innhold' in d
+    ? d.innhold
+    : [...d.krav, ...d.utsagn, ...d.svar, ...d.svar.flatMap((s) => s.standpunkter)]
+  ).some((e) => e.id === id);
 
 /**
- * Hvorfor en henvisning i brevet `d` ikke har en kilde, eller `null`. `tidligere` gir dokumentet
+ * Hvorfor en henvisning i brevet `d` ikke har en kilde, eller `null`. `tidligere` gir brevet eller dokumentet
  * med ID-en når det står før `d` i saken. Den som fastholder eller endrer et standpunkt, viser til
  * sitt eget standpunkt (BL-19).
  */
 export function avvikIKildene(
   d: Dokument,
-  tidligere: (id: Kilde['dokument']) => Dokument | undefined
+  tidligere: (id: Kilde['dokument']) => Dokument | LagtTil | undefined
 ): string | null {
   for (const h of henvisningene(d.brevtekst ?? [], d.blankettramme)) {
     const kilden = tidligere(h.kilde.dokument);
@@ -336,7 +338,10 @@ export function avvikIKildene(
     const { element } = h.kilde;
     if (element !== undefined && !harElementet(kilden, element))
       return `henvisningen «${h.tekst}» viser til noe som ikke står i brevet`;
-    if (h.erklaering !== undefined && (element === undefined || kilden.avsender !== d.avsender))
+    if (
+      h.erklaering !== undefined &&
+      (element === undefined || 'innhold' in kilden || kilden.avsender !== d.avsender)
+    )
       return `henvisningen «${h.tekst}» viser ikke til et standpunkt fra parten selv`;
   }
   return null;

@@ -192,11 +192,13 @@ export class Blankettbygger {
     } = {}
   ): Brevhenvisning {
     const { j, nytt } = this.t;
-    const d = j.dokumentMed(dokument)!;
+    // Et dokument en part har lagt til, er ikke et brev og har ikke nummer. Da gjelder omtalen.
+    const d = j.dokumentMed(dokument);
+    const nummer = d?.brevnummer ?? null;
     const entydig =
-      d.brevnummer !== null &&
-      j.dokumenter.filter((x) => x.id !== nytt.id && x.brevnummer === d.brevnummer).length === 1;
-    const tekst = entydig ? ORD.brevet(d.brevnummer!, norskDato(d.registrert)) : j.brevet(dokument);
+      nummer !== null &&
+      j.dokumenter.filter((x) => x.id !== nytt.id && x.brevnummer === nummer).length === 1;
+    const tekst = entydig ? ORD.brevet(nummer, norskDato(d!.registrert)) : j.brevet(dokument);
     return {
       art: 'brevhenvisning',
       tekst: storForbokstav ? stor(tekst) : tekst,
