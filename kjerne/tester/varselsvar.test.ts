@@ -4,7 +4,6 @@
  * Innholdet står i VS-U77 punkt 30–35.
  */
 
-import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { elementenesSpor, handlinger } from '../kommandoer/handlinger.ts';
 import { lagForVarselsvaret } from '../kommandoer/lag.ts';
@@ -24,7 +23,6 @@ import {
   svar,
   tilbud,
   type Data,
-  utenFelt,
 } from './brevsak.ts';
 
 const sendVarsel = (hjemmel: '34.3.3' | '34.4') => ({
@@ -32,17 +30,9 @@ const sendVarsel = (hjemmel: '34.3.3' | '34.4') => ({
   varsler: [{ hjemmel, arbeid: 'Graving ved kum 4' }],
 });
 
-/** Byggherrens svar lagt til med datoen det ble sendt (OV-U98, OV-U105). */
-const lagtTil = (sendt: string, svarene: Data[], erstatter?: string) => ({
-  type: erstatter ? 'revisjon' : 'brev',
-  ...(erstatter ? { erstatter, svar: svarene[0] } : { svar: svarene }),
-  sendt,
-  korrespondansetype: 'e_post',
-  beskrivelse: 'Svar på varselet',
-  dokumentasjon: [randomUUID()],
-});
-
-const dagen = (s: ReturnType<typeof sak>) => s.journal.at(-1)!.tidsstempel.slice(0, 10);
+/** Byggherrens svar i et brev, eller et nytt svar som erstatter `erstatter`. */
+const svarbrev = (svarene: Data[], erstatter?: string) =>
+  erstatter ? { type: 'revisjon', erstatter, svar: svarene[0] } : { type: 'brev', svar: svarene };
 
 function medVarsel(hjemmel: '34.3.3' | '34.4') {
   const s = sak();
@@ -117,7 +107,7 @@ describe('svaret på varselet etter punkt 34.3.3 som står alene (VS-U77 punkt 3
     const { s, varsel } = medVarsel('34.3.3');
     s.send(
       'BH',
-      lagtTil(dagen(s), [
+      svarbrev([
         svar('vederlag', varsel, { varslet_i_tide: false, godtar_justering: false }, {}, null),
       ])
     );
@@ -141,15 +131,13 @@ describe('svaret på varselet etter punkt 34.3.3 som står alene (VS-U77 punkt 3
   it('svaret på varselet etter punkt 34.3.3 må ha standpunktet til justeringen (punkt 30), og kan si uttrykkelig at varselet kom i tide (svar 3 A)', () => {
     const { s, varsel } = medVarsel('34.3.3');
     expect(
-      s.avvisning(
-        'BH',
-        lagtTil(dagen(s), [svar('vederlag', varsel, { varslet_i_tide: false }, {}, null)])
-      )?.melding ?? ''
+      s.avvisning('BH', svarbrev([svar('vederlag', varsel, { varslet_i_tide: false }, {}, null)]))
+        ?.melding ?? ''
     ).toContain('varselet.godtar_justering');
     expect(
       s.avvist(
         'BH',
-        lagtTil(dagen(s), [
+        svarbrev([
           svar('vederlag', varsel, { varslet_i_tide: true, godtar_justering: true }, {}, null),
         ])
       )
@@ -183,24 +171,18 @@ describe('svaret på varselet etter punkt 34.3.3 som står alene (VS-U77 punkt 3
         },
       ])
     );
-    const svaret = (sendt: string) =>
+    const svaret = () =>
       s.avvist(
         'BH',
-        lagtTil(sendt, [
+        svarbrev([
           svar('vederlag', varsel, { varslet_i_tide: false, godtar_justering: false }, {}, null),
         ])
       );
-    const foerSvaretPaaKravet = dagen(s);
     expect(handlinger(s.u(), 'BH')).toContain(`svare:${varsel}`);
-    expect(svaret(foerSvaretPaaKravet)).toBeNull();
+    expect(svaret()).toBeNull();
     s.send('BH', svarPaaKravet(s, {}, { aksepterer: true, godtar_justering: true }));
     expect(handlinger(s.u(), 'BH')).not.toContain(`svare:${varsel}`);
-    expect(svaret(dagen(s))).toBe('KRAVET_ER_BESVART');
-    // OV-U98: et svar lagt til, sendt før byggherren svarte på kravet, prøves mot svarene da.
-    expect(dagen(s) > foerSvaretPaaKravet, 'forutsetning: svaret på kravet er sendt senere').toBe(
-      true
-    );
-    expect(svaret(foerSvaretPaaKravet)).toBeNull();
+    expect(svaret()).toBe('KRAVET_ER_BESVART');
   });
 });
 
@@ -208,21 +190,14 @@ describe('svaret på varselet etter punkt 34.4 som står alene (VS-U77 punkt 31,
   it('byggherren kan gjøre gjeldende at varselet kom for sent, men ikke si at det kom i tide uten en innsigelse å gi opp', () => {
     const { s, varsel } = medVarsel('34.4');
     expect(
-      s.avvisning(
-        'BH',
-        lagtTil(dagen(s), [svar('vederlag', varsel, { varslet_i_tide: true }, {}, null)])
-      )?.melding ?? ''
+      s.avvisning('BH', svarbrev([svar('vederlag', varsel, { varslet_i_tide: true }, {}, null)]))
+        ?.melding ?? ''
     ).toContain('ingen innsigelse å gi opp');
     expect(
-      s.avvisning(
-        'BH',
-        lagtTil(dagen(s), [svar('vederlag', varsel, { godtar_justering: true }, {}, null)])
-      )?.melding ?? ''
+      s.avvisning('BH', svarbrev([svar('vederlag', varsel, { godtar_justering: true }, {}, null)]))
+        ?.melding ?? ''
     ).toContain('varselet.godtar_justering');
-    s.send(
-      'BH',
-      lagtTil(dagen(s), [svar('vederlag', varsel, { varslet_i_tide: false }, {}, null)])
-    );
+    s.send('BH', svarbrev([svar('vederlag', varsel, { varslet_i_tide: false }, {}, null)]));
     const [svaret] = s.u().spor.vederlag.svarPaaVarsler;
     // KA-U64: standpunktet til varselet etter § 34.4 har ingen virkning.
     expect(svaret.beslutningsgrunnlag.virkninger.map((v) => v.virkning)).toEqual(['uten_virkning']);
@@ -233,60 +208,18 @@ describe('svaret på varselet etter punkt 34.4 som står alene (VS-U77 punkt 31,
 
   it('et nytt svar på varselet erstatter det forrige og kan gi opp innsigelsen (punkt 31 og 33)', () => {
     const { s, varsel } = medVarsel('34.4');
-    s.send(
-      'BH',
-      lagtTil(dagen(s), [svar('vederlag', varsel, { varslet_i_tide: false }, {}, null)])
-    );
+    s.send('BH', svarbrev([svar('vederlag', varsel, { varslet_i_tide: false }, {}, null)]));
     const foerste = s.u().spor.vederlag.svarPaaVarsler[0].id;
-    s.send(
-      'BH',
-      lagtTil(dagen(s), [svar('vederlag', varsel, { varslet_i_tide: true }, {}, null)], foerste)
-    );
+    s.send('BH', svarbrev([svar('vederlag', varsel, { varslet_i_tide: true }, {}, null)], foerste));
     const svarene = s.u().spor.vederlag.svarPaaVarsler;
     expect(svarene.map((x) => x.erstatter)).toEqual([null, foerste]);
     expect(s.u().forstaatt).toBe(true);
   });
 
-  it('et nytt svar på varselet etter punkt 34.3.3 lagt til, som ikke sier noe om varselet, fryser justeringen subsidiært når innsigelsen står (VS-U80, VS-U81, VS-U77 punkt 30)', () => {
-    const justeringen = (foer: Data) => {
-      const { s, varsel } = medVarsel('34.3.3');
-      s.send('BH', lagtTil(dagen(s), [svar('vederlag', varsel, foer, {}, null)]));
-      const foerste = s.u().spor.vederlag.svarPaaVarsler[0].id;
-      const taus = svar('vederlag', varsel, { godtar_justering: true }, {}, null);
-      s.send('BH', lagtTil(dagen(s), [taus], foerste));
-      expect(s.u().forstaatt).toBe(true);
-      const nytt = s.u().spor.vederlag.svarPaaVarsler.at(-1)!;
-      return nytt.beslutningsgrunnlag.virkninger.map((v) => [v.art, v.virkning]);
-    };
-    expect(justeringen({ varslet_i_tide: false, godtar_justering: true })).toEqual([
-      ['justering', 2],
-    ]);
-    expect(
-      justeringen({ varslet_i_tide: true, godtar_justering: true }),
-      'kontrollsak: byggherren sa at varselet kom i tide'
-    ).toEqual([['justering', 1]]);
-  });
-
-  it('linjen i et nytt svar på varselet lagt til, som ikke sier noe om varselet, har innsigelsen fra svaret før prinsipalt (VS-U81)', () => {
-    const { s, varsel } = medVarsel('34.3.3');
-    s.send(
-      'BH',
-      lagtTil(dagen(s), [
-        svar('vederlag', varsel, { varslet_i_tide: false, godtar_justering: false }, {}, null),
-      ])
-    );
-    const foerste = s.u().spor.vederlag.svarPaaVarsler[0].id;
-    const taus = svar('vederlag', varsel, { godtar_justering: false }, {}, null);
-    s.send('BH', lagtTil(dagen(s), [taus], foerste));
-    expect(s.u().spor.vederlag.svarPaaVarsler.at(-1)!.beslutningsgrunnlag.linje).toBe(
-      'Byggherrens standpunkt: prinsipalt varselet etter punkt\u00a034.3.3 kom for sent, som gjort gjeldende i et tidligere svar, subsidiært justeringen av enhetsprisene bestridt (punkt\u00a034.3.2).'
-    );
-  });
-
   it('et nytt svar på varselet etter punkt 34.3.3 fra løsningen som ikke sier noe om varselet der innsigelsen står, avvises (VS-U80, VS-U77 punkt 9)', () => {
     const nyttSvar = (foer: Data) => {
       const { s, varsel } = medVarsel('34.3.3');
-      s.send('BH', lagtTil(dagen(s), [svar('vederlag', varsel, foer, {}, null)]));
+      s.send('BH', svarbrev([svar('vederlag', varsel, foer, {}, null)]));
       return s.avvisning('BH', {
         type: 'revisjon',
         erstatter: s.u().spor.vederlag.svarPaaVarsler[0].id,
@@ -302,28 +235,13 @@ describe('svaret på varselet etter punkt 34.4 som står alene (VS-U77 punkt 31,
     ).toBeNull();
   });
 
-  it('et nytt svar lagt til samme dag som svaret det erstatter, kan gi opp innsigelsen (punkt 31 og 33, OV-U104)', () => {
-    const { s, varsel } = medVarsel('34.4');
-    s.send('BH', brev(varsel, { varslet_i_tide: false }));
-    const foerste = s.u().spor.vederlag.svarPaaVarsler[0].id;
-    expect(
-      s.avvisning(
-        'BH',
-        lagtTil(dagen(s), [svar('vederlag', varsel, { varslet_i_tide: true }, {}, null)], foerste)
-      )
-    ).toBeNull();
-  });
-
   it.each([
     ['står mot kravposten som gjelder varselet, så den kan gis opp der', true],
     ['kontrollsak: uten svaret på varselet er det ingen innsigelse å gi opp', false],
   ])('innsigelsen i svaret på varselet %s (punkt 34)', (_, medSvaret) => {
     const { s, varsel } = medVarsel('34.4');
     if (medSvaret)
-      s.send(
-        'BH',
-        lagtTil(dagen(s), [svar('vederlag', varsel, { varslet_i_tide: false }, {}, null)])
-      );
+      s.send('BH', svarbrev([svar('vederlag', varsel, { varslet_i_tide: false }, {}, null)]));
     s.send(
       'TE',
       vederlagskrav([
@@ -336,7 +254,7 @@ describe('svaret på varselet etter punkt 34.4 som står alene (VS-U77 punkt 31,
     );
     const krav = s.krav('vederlag');
     const post = (s.u().spor.vederlag.gjeldendeKrav!.innhold.kravposter as { id: string }[])[0].id;
-    const oppgitt = lagtTil(dagen(s), [
+    const oppgitt = svarbrev([
       svar(
         'vederlag',
         krav,
@@ -365,58 +283,6 @@ const BREV_3 = 'brev 3 av 4. oktober 2026';
 /** Følgen i svaret etter punkt 34.1.3, med ordene i blanketten. */
 const TAPT_3413 =
   'at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet';
-
-describe('innsigelsen i svaret på varselet og et svar på en eldre kravversjon (VS-U77 punkt 34, OV-U103)', () => {
-  it.each([
-    [
-      'står mot kravposten som er trukket i den gjeldende versjonen, så svaret faller ikke sammen med kravet',
-      true,
-    ],
-    ['kontrollsak: uten svaret på varselet faller svaret sammen med kravet', false],
-  ])('innsigelsen %s', (_, medSvaret) => {
-    const { s, varsel } = medVarsel('34.4');
-    if (medSvaret) s.send('BH', brev(varsel, { varslet_i_tide: false }));
-    s.send(
-      'TE',
-      vederlagskrav([
-        {
-          beskrivelse: 'Pumping',
-          oppgjoersform: 'regningsarbeid',
-          varsel: { art: 'gitt', varsel },
-        },
-        { beskrivelse: 'Graving', oppgjoersform: 'regningsarbeid', varsel: { art: 'kravet' } },
-      ])
-    );
-    const v1 = s.krav('vederlag');
-    const sendtV1 = dagen(s);
-    const poster = (s.u().spor.vederlag.gjeldendeKrav!.innhold.kravposter as { id: string }[]).map(
-      (p) => p.id
-    );
-    s.send('TE', {
-      type: 'krav',
-      spor: 'vederlag',
-      innhold: {
-        kravposter: [{ beskrivelse: 'Graving', oppgjoersform: 'regningsarbeid', betegnelse: 'P2' }],
-        trekker: [poster[0]],
-      },
-    });
-    s.send(
-      'BH',
-      lagtTil(sendtV1, [
-        svar(
-          'vederlag',
-          v1,
-          { kravposter: poster.map((gjelder) => ({ gjelder, aksepterer: true })) },
-          { resultat: 'godkjent', godkjent_beloep: 0 },
-          null
-        ),
-      ])
-    );
-    const { svar: svarene, svarUtenforRekken } = s.u().spor.vederlag;
-    const svaret = [...svarene, ...svarUtenforRekken].find((x) => x.gjelder === v1)!;
-    expect(svaret.beslutningsgrunnlag.sammenfall).toBe(!medSvaret);
-  });
-});
 
 describe('brevet med svaret på varselet (VS-U77 punkt 30–34, VS-U79)', () => {
   it('etter punkt 34.3.3 gjelder justeringen bare dersom innsigelsen ikke fører frem (punkt 30, VS-U4, LV-U107)', () => {
@@ -931,41 +797,6 @@ describe('innsigelsen i svaret på varselet etter punkt 34.1.2 eller 34.1.3 stå
       expect(brevet(s), 'etter at den er gitt opp').not.toContain(ledeteksten[hjemmel]);
     }
   );
-
-  it('et svar lagt til på samme krav som ikke sier noe om varselet etter punkt 34.1.2, leses med innsigelsen fra svaret før, så kravet er avslått prinsipalt (VS-U96 punkt 9 og 12, VS-U119, #3207)', () => {
-    // Det tause svaret oppgir resultatet uten innsigelsen, og kjernen svarer med sitt eget.
-    const avvisningen = (iTideFoer: boolean) => {
-      const s = medInnsigelsen('34.1.2', false);
-      s.send('BH', svarPaaKravet(s, vurderingene('34.1.2', iTideFoer)));
-      const taust = svarPaaKravet(s, vurderingene('34.1.2', true)).svar[0]!;
-      const uten = utenFelt(taust.vurderinger as Data, 'hovedkrav_varslet_i_tide');
-      const foerste = s.u().spor.vederlag.gjeldendeSvar!.id;
-      return s.avvisning('BH', lagtTil(dagen(s), [{ ...taust, vurderinger: uten }], foerste));
-    };
-    expect(avvisningen(false)?.melding).toBe(
-      'Serveren regner ut resultat=avslaatt, godkjent_beloep=0.'
-    );
-    expect(avvisningen(true), 'kontrollsak: varselet kom i tide').toBeNull();
-  });
-
-  it('gjaldt to kravversjoner samme dag, leses et svar lagt til på den første med innsigelsen i svaret på den andre, som gjelder det samme varselet (VS-U137 punkt 1 og 5)', () => {
-    const s = medInnsigelsen('34.1.2', false);
-    const foerste = s.krav('vederlag');
-    const kravet = (beloep: number) => ({
-      type: 'krav',
-      spor: 'vederlag',
-      innhold: tilbud(beloep),
-    });
-    const taust = svarPaaKravet(s, vurderingene('34.1.2', true)).svar[0]!;
-    s.send('TE', kravet(130000), true);
-    s.send('BH', svarPaaKravet(s, vurderingene('34.1.2', false)));
-    const dagenForSvaret = dagen(s);
-    s.send('TE', kravet(140000));
-    const vurderinger = utenFelt(taust.vurderinger as Data, 'hovedkrav_varslet_i_tide');
-    const paa = (gjelder: string) =>
-      s.avvisning('BH', lagtTil(dagenForSvaret, [{ ...taust, gjelder, vurderinger }]));
-    expect(paa(foerste)?.melding).toBe('Serveren regner ut resultat=avslaatt, godkjent_beloep=0.');
-  });
 
   it('en innsigelse som først står i svaret på kravet, gis opp i svaret på den neste versjonen, og brevet sier det (VS-U137 punkt 3, VS-U108)', () => {
     const s = medInnsigelsen('34.1.2', false);

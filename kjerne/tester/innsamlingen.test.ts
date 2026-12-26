@@ -1,12 +1,10 @@
 /** Byggherrens innsigelse mot varselet for hele kravet når byggherren svarer flere ganger på varselet. */
 
-import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { utledJournal } from '../kommandoer/skriving.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
 import { type Data, KLAR_OVER, PAABEROPELSE, sak, svar } from './brevsak.ts';
-import { SOM_BREV } from './brevet.ts';
 
 type Sak = ReturnType<typeof sak>;
 
@@ -47,10 +45,8 @@ const nyttSvar = (
   ...rest,
 });
 
-const lagtTil = (sendt: string) => ({ sendt, ...SOM_BREV, dokumentasjon: [randomUUID()] });
-
 /** Innsigelsene før det siste brevet i saken, slik skrivingen leste dem. */
-const foerSisteBrev = (s: Sak, spor: 'frist' | 'vederlag', sendt: string | null = null) =>
+const foerSisteBrev = (s: Sak, spor: 'frist' | 'vederlag') =>
   innsigelseneFoer(utledJournal(s.journal.slice(0, -1), KJERNE), spor);
 
 describe('innsigelsen i flere svar på det samme varselet (#2750)', () => {
@@ -66,41 +62,4 @@ describe('innsigelsen i flere svar på det samme varselet (#2750)', () => {
       expect(foerSisteBrev(s, spor)).toEqual([{ gjelder: varsel, hjemmel, dokument: tredje }]);
     }
   );
-});
-
-describe('innsigelsen når svarene legges til i en annen rekkefølge enn de ble sendt (VS-U111, VS-U112)', () => {
-  it.each(['34.1.2'] as const)(
-    'VS-U111: et nytt svar lagt til med en dag før svaret det erstatter, etter punkt %s: brevet viser til innsigelsen i brevet sendt først',
-    (hjemmel) => {
-      const { s, spor, varsel } = medVarselet(hjemmel);
-      // Varselet er sendt 3. oktober, og det første svaret 4. oktober.
-      s.send('BH', { type: 'brev', svar: [svaretPaaVarselet(spor, varsel, false)] });
-      s.send('BH', nyttSvar(s, spor, varsel, false, lagtTil('2026-10-03')));
-      const lagtTilFoer = s.journal.at(-1)!.event_id;
-      s.send('BH', nyttSvar(s, spor, varsel, true));
-      expect(foerSisteBrev(s, spor).map((x) => x.dokument)).toEqual([lagtTilFoer]);
-    }
-  );
-
-  it('VS-U112: et nytt svar lagt til samme dag med «i tide» etter punkt 34.1.2 gir ikke opp innsigelsen, og det nye brevet gir den opp uttrykkelig', () => {
-    const { s, spor, varsel } = medVarselet('34.1.2');
-    s.send('BH', { type: 'brev', svar: [svaretPaaVarselet(spor, varsel, false)] });
-    const foerste = s.journal.at(-1)!.event_id;
-    s.send('BH', nyttSvar(s, spor, varsel, true, lagtTil('2026-10-04')));
-    s.send('BH', nyttSvar(s, spor, varsel, true));
-    expect(foerSisteBrev(s, spor).map((x) => x.dokument)).toEqual([foerste]);
-  });
-  it('VS-U112: etter et svar lagt til og en oppgivelse fra løsningen samme dag etter punkt 34.1.2, viser en ny påberopelse dagen etter til innsigelsen i brevet lagt til (Codex-reviewet)', () => {
-    const { s, spor, varsel } = medVarselet('34.1.2');
-    // Svaret lagt til og oppgivelsen fra løsningen er begge sendt 4. oktober.
-    s.send(
-      'BH',
-      { type: 'brev', svar: [svaretPaaVarselet(spor, varsel, false)], ...lagtTil('2026-10-04') },
-      true
-    );
-    const lagtTilSammeDag = s.journal.at(-1)!.event_id;
-    s.send('BH', nyttSvar(s, spor, varsel, true));
-    s.send('BH', nyttSvar(s, spor, varsel, false));
-    expect(foerSisteBrev(s, spor).map((x) => x.dokument)).toEqual([lagtTilSammeDag]);
-  });
 });

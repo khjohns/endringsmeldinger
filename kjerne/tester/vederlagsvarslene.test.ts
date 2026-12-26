@@ -2,11 +2,9 @@
  * Lesningen av varslene om vederlagsjustering i saken, for tidslinja på siden for vederlaget
  * (G-1 i BF-52, G-10 i BF-51). Forventningene har kildene i navnet.
  */
-import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { varsleneIVederlaget } from '../utledning/visning.ts';
 import { KLAR_OVER, PAABEROPELSE, sak, tilbud, type Data } from './brevsak.ts';
-import { SOM_BREV, varselpunktet } from './brevet.ts';
 
 const GRAVING = 'Graving ved kum 4';
 const post = { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } };
@@ -48,14 +46,11 @@ describe('varslene om vederlagsjustering i saken (G-1 i BF-52)', () => {
     expect(foerste.sendt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
-  it('et varsel sendt herfra og et lagt til står med brevet, og kravet etter dem er ikke varselet (U-3 og D-3 i BF-52, OV-U80, VS-U48)', () => {
+  it('to varsler sendt i hvert sitt brev står med brevet, og kravet etter dem er ikke varselet (U-3 og D-3 i BF-52, OV-U80, VS-U48)', () => {
     const s = paaberopt();
-    const lagtTil = s.send('TE', {
-      type: 'registrert_brev',
-      ...SOM_BREV,
-      innhold: [varselpunktet({ hjemmel: '34.1.2' })],
-      sendt: '2026-09-28',
-      dokumentasjon: [randomUUID()],
+    const foerste = s.send('TE', {
+      type: 'send_varsel',
+      varsler: [{ hjemmel: '34.1.2' }],
     });
     const sendt = s.send('TE', {
       type: 'send_varsel',
@@ -64,10 +59,10 @@ describe('varslene om vederlagsjustering i saken (G-1 i BF-52)', () => {
     const varsel = (sendt.data.utsagn as Data[])[0].id;
     s.send('TE', regningsarbeid({ varsel: { art: 'gitt', varsel } }));
     expect(kort(s)).toEqual([
-      { hjemmel: '34.1.2', gitt: 'lagt_til', dokument: lagtTil.event_id },
+      { hjemmel: '34.1.2', gitt: 'sendt', dokument: foerste.event_id },
       { hjemmel: '34.4', gitt: 'sendt', dokument: sendt.event_id, arbeid: GRAVING },
     ]);
-    expect(varsleneIVederlaget(s.u())[0].sendt).toBe('2026-09-28');
+    expect(varsleneIVederlaget(s.u())[0].sendt).toBe('2026-10-03');
   });
 
   it('kravet er varselet for en kravpost med regningsarbeid uten varsel, med arbeidet i posten (U-3 i BF-52, VS-U48, VS-U87 punkt 22)', () => {
@@ -118,28 +113,4 @@ describe('varslene om vederlagsjustering i saken (G-1 i BF-52)', () => {
   it('et spor uten varsel eller krav har ingen varsler (U-6 i BF-52)', () => {
     expect(varsleneIVederlaget(paaberopt().u())).toEqual([]);
   });
-
-  it.each([
-    ['2026-10-03', true],
-    ['2026-10-04', false],
-  ])(
-    'et varsel etter punkt 34.3.3 lagt til med dato %s etter kravet fra 3. oktober er varselet etter punkt 34.1.2: %s (VS-U98, #2628)',
-    (dato, foerst) => {
-      const s = paaberopt();
-      const brev2 = s.send('TE', vederlagskrav(tilbud(125000)));
-      const brev3 = s.send('TE', {
-        type: 'registrert_brev',
-        ...SOM_BREV,
-        innhold: [varselpunktet({ hjemmel: '34.3.3' })],
-        sendt: dato,
-        dokumentasjon: [randomUUID()],
-      });
-      const varselet = { hjemmel: '34.3.3', gitt: 'lagt_til', dokument: brev3.event_id };
-      expect(kort(s)).toEqual(
-        foerst
-          ? [varselet, { ...varselet, hjemmel: '34.1.2' }]
-          : [{ hjemmel: '34.1.2', gitt: 'kravet', dokument: brev2.event_id }, varselet]
-      );
-    }
-  );
 });

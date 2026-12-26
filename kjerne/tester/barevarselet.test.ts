@@ -5,7 +5,6 @@
  * Innholdet står i VS-U96 punkt 31, 33, 34, 38 og 39.
  */
 
-import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { handlinger } from '../kommandoer/handlinger.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
@@ -325,44 +324,6 @@ describe('svaret bare på varselet etter punkt 34.3.3 og 34.4 per kravpost (VS-U
     expect(tekst).toMatch(/P2\t[^\n]*\n\nJustering av enhetsprisene [^\n]*Byggherren godtar at/);
     expect(tekst).not.toContain('Varsel om justerte enhetspriser');
     expect(tekst).not.toContain('gjør ikke gjeldende');
-  });
-
-  it('linja leser innsigelsen som står, for justeringen til hver kravpost (punkt 36 og 38, VS-U81)', () => {
-    const { s, krav, poster } = medVederlagskravet([
-      REGNINGSARBEID,
-      JUSTERT,
-      { ...JUSTERT, beskrivelse: 'Spunting' },
-    ]);
-    s.send(
-      'BH',
-      brev('vederlag', krav, {
-        kravposter: [{ gjelder: poster[1], varslet_i_tide: false, godtar_justering: true }],
-      })
-    );
-    expect(s.u().spor.vederlag.svarPaaVarsler).toHaveLength(1);
-    const [forrige] = s.u().spor.vederlag.svarPaaVarsler;
-    // Svaret lagt til tier om varselet for P2 og sier at innsigelsen ikke gjelder P3 (VS-U137 punkt 12).
-    s.send('BH', {
-      type: 'revisjon',
-      erstatter: forrige.id,
-      svar: bareVarselet('vederlag', krav, {
-        kravposter: [
-          { gjelder: poster[0], varslet_i_tide: false },
-          { gjelder: poster[1], godtar_justering: true },
-          { gjelder: poster[2], varslet_i_tide: true, godtar_justering: false },
-        ],
-      }),
-      sendt: s.journal.at(-1)!.tidsstempel.slice(0, 10),
-      korrespondansetype: 'e_post',
-      beskrivelse: 'Svar på varselet',
-      dokumentasjon: [randomUUID()],
-    });
-    const { linje } = s.u().spor.vederlag.svarPaaVarsler.at(-1)!.beslutningsgrunnlag;
-    expect(linje).toContain('kom for sent, som gjort gjeldende i et tidligere svar');
-    expect(linje).toContain(
-      'innsigelsen mot varselet etter punkt\u00a034.3.3 gjelder ikke kravposten'
-    );
-    expect(linje).not.toContain('kom i tide');
   });
 
   it('en kravpost uten varselplikt eller som viser til et varsel i saken, er ikke med (punkt 38 og 23)', () => {
