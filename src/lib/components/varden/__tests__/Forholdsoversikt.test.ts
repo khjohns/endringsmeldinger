@@ -149,7 +149,7 @@ describe('Siden for forholdet', () => {
     expect(brevene(u).at(-1)?.art).toBe('registrert');
     const tittel = screen.getByRole('heading', { level: 2, name: 'Irregulær endring' });
     expect(tittel.nextElementSibling?.textContent).toMatch(
-      /la til korrespondanse \d+\. \p{L}+ 2026\./u
+      /la til et dokument \d+\. \p{L}+ 2026\./u
     );
   });
 
@@ -600,12 +600,12 @@ describe('Brevet linja for et spor viser til (#1631, code-review)', () => {
       brevtittel: null,
     } as Brevet;
     render(Brevtraad, {
-      brev: [{ ...r, beskrivelse: null, vedlegg: [] }],
+      brev: [{ ...r, beskrivelse: null, vedlegg: [], punkter: [] }],
       spor: 'forhold',
       onles: () => {},
     });
     expect(document.querySelector('.om')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'Dokumentasjon · korrespondanse fra byggherren'
+      'Dokumentasjon · dokument fra byggherren'
     );
     expect(document.querySelector('.dato')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
       'Lagt til 3. nov. 2026 · av byggherren'
@@ -626,7 +626,7 @@ describe('Brevet linja for et spor viser til (#1631, code-review)', () => {
       korrespondansetype: 'e_post',
     } as Brevet;
     render(Brevtraad, {
-      brev: [{ ...r, beskrivelse: null, vedlegg: [] }],
+      brev: [{ ...r, beskrivelse: null, vedlegg: [], punkter: [] }],
       spor: 'forhold',
       onles: () => {},
     });
@@ -665,8 +665,7 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       svarPaaVarselet: {},
       korrespondansetype: null,
       sendemaate: null,
-      kategori: null,
-      ikkeFyltUt: null,
+      punkter: [],
       retter: null,
       rettetAv: null,
       ogsaaLagtTil: [],
@@ -732,6 +731,7 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
   });
 
   const ogsaa = {
+    punkter: [],
     registrert: '2026-10-01T10:00:00Z',
     sendemaate: null,
     vedlegg: [],

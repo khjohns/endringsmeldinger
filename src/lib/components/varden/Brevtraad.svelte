@@ -26,6 +26,7 @@
     type Brevinnholdet,
     type Leveringen,
   } from './lesing';
+  import { avsendereI } from './avsendere';
   import { FORHOLDET, REGISTRERT, TRAADEN, kortDatoMedAar } from './tekster';
 
   let {
@@ -419,7 +420,7 @@
             >{#if titteltreff}{titteltreff.foer}<mark>{titteltreff.ord}</mark
               >{titteltreff.etter}{:else}{hva}{/if}</button
           ><span id={`${uid}-${b.id}-avsender`} class="visually-hidden"
-            >{TRAADEN.fra(b.avsender)}{paret ? TRAADEN.enighet(paret.ord) : ''}</span
+            >{TRAADEN.fra(avsendereI(b))}{paret ? TRAADEN.enighet(paret.ord) : ''}</span
           >
         </h4>
         <!-- Linja brytes mellom hele ledd, og skilletegnet foran et ledd som begynner en ny linje,
@@ -477,7 +478,7 @@
             <!-- U-16 i BF-49: kategorien, typen, avsenderen, sendedatoen og antall vedlegg i én linje,
                  og under den bare det som avviker. Resten står i høyre kolonne. -->
             <p class="om">
-              <b>{TRAADEN.dokumentasjon}</b><span aria-hidden="true">{SKILLE_I_TEKST}</span
+              <b>{REGISTRERT.merket(regs)}</b><span aria-hidden="true">{SKILLE_I_TEKST}</span
               >{REGISTRERT.typen(b)}{sendt.felles
                 ? `, ${sendt.felles}`
                 : ''}{#if vedleggene.length}{MELLOMROM}<span class="vedleggstall"

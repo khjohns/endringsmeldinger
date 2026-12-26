@@ -253,13 +253,13 @@ it('tittelen på et dokument lagt til åpner registreringene til høyre og merke
   await waitFor(() => expect(within(rad).queryByText('ulest')).toBeNull());
   expect(registrerLesing).toHaveBeenCalledWith(SAK, registrert.id, 'demo');
   expect(rad).toHaveAttribute('aria-current', 'true');
-  const panel = within(screen.getByRole('region', { name: 'Lagt til korrespondanse' }));
+  const panel = within(screen.getByRole('region', { name: 'Dokument lagt til' }));
   expect(
     panel.getByRole('region', { name: `Registreringene av ${TRAADEN.hva(registrert)}` })
   ).toBeVisible();
   // Arkhodet teller alle oppføringene i tråden som vises, og et registrert ark har ingen PDF.
   expect(panel.getByRole('heading', { level: 2 })).toHaveTextContent(
-    /^Lagt til korrespondanse · \d+ av \d+$/
+    /^Dokument lagt til · \d+ av \d+$/
   );
   expect(panel.queryByRole('button', { name: 'Last ned brevet som PDF' })).toBeNull();
 });

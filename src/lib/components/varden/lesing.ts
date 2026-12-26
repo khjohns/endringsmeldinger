@@ -38,6 +38,7 @@ import type {
   Brevhode,
   Rammetekst,
   Dokument,
+  Dokumentpunkt,
   Journalrad,
   Korrespondansetype,
   Krav,
@@ -124,6 +125,8 @@ export interface Brevet {
   /** Typen og sendemåten for korrespondanse lagt til (OV-U79), og `null` for et brev herfra. */
   korrespondansetype: Korrespondansetype | null;
   sendemaate: Sendemaate | null;
+  /** Det partene har sagt i et dokument lagt til (OV-U150 punkt 2). Tom for et brev herfra. */
+  punkter: readonly Dokumentpunkt[];
   /** D-13 i BF-49: dokumentasjonen korrespondansen ble lagt til på nytt i stedet for. */
   retter: Rettingen | null;
   /** Korrespondansen som ble lagt til på nytt i stedet for denne dokumentasjonen (OV-U17). */
@@ -150,6 +153,8 @@ export interface OgsaaLagtTil {
   sendemaate: Sendemaate | null;
   /** Vedleggene motparten la til med registreringen (#2922). */
   vedlegg: Brevet['vedlegg'];
+  /** Det partene har sagt i dokumentet, slik registreringen oppga det (OV-U150 punkt 2). */
+  punkter: readonly Dokumentpunkt[];
   /** Registreringen denne ble lagt til på nytt i stedet for (D-13 i BF-49). */
   retter: Rettingen | null;
 }
@@ -170,6 +175,7 @@ export function registreringene(
     | 'sendt'
     | 'sendemaate'
     | 'vedlegg'
+    | 'punkter'
     | 'retter'
     | 'ogsaaLagtTil'
   >
@@ -181,6 +187,7 @@ export function registreringene(
     sendt: b.sendt === null ? null : kalenderdag(b.sendt),
     sendemaate: b.sendemaate,
     vedlegg: b.vedlegg,
+    punkter: b.punkter,
     retter: b.retter,
   };
   return [egen, ...b.ogsaaLagtTil].sort((x, y) => y.registrert.localeCompare(x.registrert));
@@ -242,6 +249,7 @@ const avsenderen = (d: DokumentISaken): Part =>
 const UTEN_DOKUMENT = {
   korrespondansetype: null,
   sendemaate: null,
+  punkter: [],
   retter: null,
   rettetAv: null,
   ogsaaLagtTil: [],
@@ -291,6 +299,7 @@ function lesBrevene(u: Utledning): Brevet[] {
       svarPaaVarselet: {},
       korrespondansetype: d.korrespondansetype,
       sendemaate: d.sendemaate,
+      punkter: d.innhold,
       retter: rettingen(d.retter),
       rettetAv: rettingen(d.rettetAv),
       ogsaaLagtTil: (g?.datoer ?? []).flatMap((x) => {
@@ -307,6 +316,7 @@ function lesBrevene(u: Utledning): Brevet[] {
                   vedlegg_id,
                   filnavn,
                 })),
+                punkter: o.innhold,
                 retter: rettingen(o.retter),
               },
             ]
@@ -866,7 +876,7 @@ export interface Sideprops {
   regler?: Regelsett;
   /** Senkningen og enighetene om eldre svar i sporet (`Visning.spor`, S-1 og S-2 i #2014). */
   sporvisning?: Pick<Visning['spor'][Spor], 'senkning' | 'enigheterOmEldreSvar'> | null;
-  /** Lenkene i hodet til tråden: «Send innlegg» og «Legg til korrespondanse» (BF-03, OV-U80). */
+  /** Lenkene i hodet til tråden: «Send innlegg» og «Legg til dokument» (BF-03, OV-U150 punkt 2). */
   traadlenkene?: Snippet;
   /**
    * Siden gir fra seg det den viser først ved et brev, så høyre kolonne kan vise det ved

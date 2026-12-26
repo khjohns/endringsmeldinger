@@ -249,7 +249,9 @@ describe('når et utkast i saken er endret i en annen fane', () => {
       });
       await screen.findByText('eposten.pdf');
       await skriv(/Kort beskrivelse/, 'E-posten om rivingen.');
-      await radio(/^Dokumentasjon/);
+      await fireEvent.change(screen.getByRole('combobox', { name: LEGG_TIL.arten }), {
+        target: { value: 'annet' },
+      });
       await trykk(/^Legg til i saken|^Legg til$/);
       await waitFor(() => expect(kjernesak.sender).toBe(true));
       skrivDer(kravet, (t) => t.replaceAll('Riving', 'Rydding'));

@@ -5,17 +5,14 @@
   samme som på siden for forholdet (#1898).
 -->
 <script lang="ts">
-  import {
-    akseptfristen,
-    avsluttetAvTeFoer,
-    brevtraaden,
-    beggeDelene,
-  } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { akseptfristen, avsluttetAvTeFoer, beggeDelene } from '#lib/kjernesak/kontekst.svelte.ts';
   import Brevtraad from './Brevtraad.svelte';
   import Datolinjer from './Datolinjer.svelte';
   import Kunnskapsdatolinje from './Kunnskapsdatolinje.svelte';
   import Sporside from './Sporside.svelte';
   import Trekkmerknad from './Trekkmerknad.svelte';
+  import { traaddelene } from './dokumentlista';
+  import IkkeSendtSomBrev from './IkkeSendtSomBrev.svelte';
   import VarslerOgDatoer from './VarslerOgDatoer.svelte';
   import KravetOgSvaret from './KravetOgSvaret.svelte';
   import {
@@ -142,7 +139,7 @@
     brev={traad}
     {traadlenkene}
     spor="vederlag"
-    deler={brevtraaden(u)}
+    deler={traaddelene(u)}
     {fulgtOpp}
     varsleneIBrevet={varslene}
     {forslag}
@@ -161,6 +158,7 @@
 </Sporside>
 
 <VarslerOgDatoer {u} {alle} spor="vederlag" {onles} />
+<IkkeSendtSomBrev {u} {alle} spor="vederlag" {onles} />
 {@render varselblokk?.()}
 
 {#if k}<KravetOgSvaret
