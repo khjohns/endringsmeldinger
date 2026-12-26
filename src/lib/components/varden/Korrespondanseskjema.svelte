@@ -29,7 +29,7 @@
   import { brevet } from './lesing';
   import { fraLista, type Mangel } from './mangler';
   import { vedleggskart, type VedleggForNySak } from './nysak';
-  import { KORRESPONDANSEN, LEGG_TIL, SPORNAVN } from './tekster';
+  import { LEGG_TIL, SPORNAVN } from './tekster';
 
   let {
     kjernesak,

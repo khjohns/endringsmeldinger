@@ -316,7 +316,6 @@ function kravpostsvaret(
   post: Kravpost,
   p: Postvalg,
   u: Utledning,
-  sendt: string | null,
   innsigelsene: ReturnType<typeof innsigelseneSomStaar>,
   uavklarte: ReturnType<typeof uavklarteForPostene>
 ) {

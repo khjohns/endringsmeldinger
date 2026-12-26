@@ -60,7 +60,6 @@ import {
   beggeDelene,
   nesteIRekken,
   slikDenVises,
-  varseletMedId,
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { DokumentISaken, Utledning, Utsagn } from '#kjerne/utledning/typer.ts';
 import type { Betegnelse, BrevetISporet, Visning } from '#kjerne/utledning/visning.ts';

@@ -54,11 +54,6 @@
 {/if}
 
 <style>
-  .leggtil {
-    padding: 0 var(--spacing-5) var(--spacing-4);
-    font-size: 14px;
-    color: var(--ink-2);
-  }
   .kort {
     background: var(--surface);
     border: var(--rule);

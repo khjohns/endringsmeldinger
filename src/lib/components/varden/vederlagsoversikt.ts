@@ -13,7 +13,6 @@ import {
   erInnsigelseIVederlaget,
   innsigelsenIVederlaget,
   krevdSamlet,
-  kravposterI,
   postenIStandpunktet,
 } from '#kjerne/spor/vederlag/format.ts';
 import { posteneIOversikten } from '#kjerne/spor/vederlag/tekst.ts';
@@ -27,9 +26,9 @@ import type {
   Svar,
   Vederlagsvarselhjemmel,
 } from '#kjerne/typer.ts';
-import { alleKravene, sakenNaa, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
+import { alleKravene, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import { varseleneIEldreKrav, varseletFoerKravet } from '#lib/kjernesak/vederlagskrav.ts';
+import { varseletFoerKravet } from '#lib/kjernesak/vederlagskrav.ts';
 import { avsnitteneOm, svaretPaaGjeldende, type Brevet } from './lesing';
 import { lageneISvaret, medForbehold, type Svarlaget } from './svarlagene';
 
@@ -265,29 +264,8 @@ export function varsleneIKravene(
 }
 
 /**
- * U-15 i BF-49, OV-U120: kravpostene et eldre krav er varselet for, etter brevet med det eldre
- * kravet (`varseleneIEldreKrav`).
- */
-export function varseletIEldreKrav(u: Utledning): Map<string, string[]> {
-  const saken = slikDenVises(u);
-  const navn = new Map(
-    [...saken.spor.vederlag.kravUtenforRekken, ...saken.spor.vederlag.krav]
-      .flatMap(kravposterI)
-      .map((p) => [p.id, p.betegnelse])
-  );
-  const ut = new Map<string, string[]>();
-  for (const v of varseleneIEldreKrav(sakenNaa(saken))) {
-    const betegnelse = navn.get(v.gjelder);
-    if (betegnelse && !ut.get(v.dokument)?.includes(betegnelse))
-      ut.set(v.dokument, [...(ut.get(v.dokument) ?? []), betegnelse]);
-  }
-  return ut;
-}
-
-/**
  * Varslene datolinja nevner ved et brev med krav om vederlagsjustering (#3109): hjemlene kravet også
- * er varselet etter (`varsleneIKravene`), og hjemlene for kravpostene et eldre krav er varselet for
- * (`varseleneIEldreKrav`, OV-U120).
+ * er varselet etter (`varsleneIKravene`).
  */
 export function varsleneIBrevene(
   u: Utledning,
@@ -298,6 +276,4 @@ export function varsleneIBrevene(
     if (!ut.get(id)?.includes(h)) ut.set(id, [...(ut.get(id) ?? []), h]);
   };
   for (const [id, hjemler] of varsleneIKravene(u, alle)) for (const h of hjemler) legg(id, h);
-  for (const v of varseleneIEldreKrav(sakenNaa(slikDenVises(u)))) legg(v.dokument, v.hjemmel);
-  return ut;
 }

@@ -63,7 +63,7 @@
   import { varsleneSomVelgesPaaNytt } from './innsigelser';
   import { tomtFristsvar, valgFraFristsvaret } from './fristsvar';
   import Forholdssvar from './Forholdssvar.svelte';
-  import { erTomtForholdssvar, tomtForholdssvar, valgFraForholdssvaret } from './forholdssvar';
+  import { tomtForholdssvar, valgFraForholdssvaret } from './forholdssvar';
   import Vederlagskrav from './Vederlagskrav.svelte';
   import Vederlagsvarsel from './Vederlagsvarsel.svelte';
   import {
@@ -84,14 +84,8 @@
     startvalg as fristkravstart,
     type Fristkravvalg,
   } from './fristkrav';
-  import {
-    leggTilISaken,
-    skrevet,
-    tomKorrespondanse,
-    tomtLagtTil,
-    type Lagttilvalg,
-  } from './korrespondansen';
-  import { erTomtPaaberopelsesskjema, tomtPaaberopelsesskjema, vedleggskart } from './nysak';
+  import { skrevet, tomKorrespondanse, tomtLagtTil, type Lagttilvalg } from './korrespondansen';
+  import { erTomtPaaberopelsesskjema, tomtPaaberopelsesskjema } from './nysak';
   import NySak from './NySak.svelte';
   import Korrespondanseskjema from './Korrespondanseskjema.svelte';
   import Innlegg from './Innlegg.svelte';
@@ -158,7 +152,6 @@
     NYVERSJON,
     NYSAK,
     FORHOLDET,
-    FORHOLDSSVAR,
     INNLEGGET,
     SAKEN,
     SAKSLISTE,

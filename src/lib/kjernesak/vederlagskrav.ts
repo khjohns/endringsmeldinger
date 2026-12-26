@@ -22,13 +22,12 @@ import {
 } from '#kjerne/typer.ts';
 import { kalenderdag, registrertDato } from '#kjerne/format/leser.ts';
 import {
-  alleKraveneMedEldre,
   innsigelsenGjelderIkke as innsigelsenGjelderIkkeIBrevet,
-  kraveneI,
   sakenFoerBrevet,
   slikDenVises,
   varseletMedId,
   vederlagssvaretIBrevet,
+  alleKravene,
 } from '#kjerne/utledning/visning.ts';
 import { varseletForKunnskapsdatoen } from '#kjerne/spor/vederlag/kommando.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
@@ -108,7 +107,7 @@ export function varslenePerKravpost(
     );
     if (!siste) return null;
     const varsel = varseletForKravposten(paaDagen, siste, p.id);
-    const iKravet = alleKraveneMedEldre(u, 'vederlag').find((k) => k.id === varsel);
+    const iKravet = alleKravene(u, 'vederlag').find((k) => k.id === varsel);
     return {
       art: 'foer',
       hjemmel,
@@ -164,7 +163,7 @@ export function varsleneKravetKanViseTil(
  * punkt 23), blant dem et krav sendt dagen `sendt` kan vise til (`varsleneKravetKanViseTil`).
  */
 export function varslerUtenKravpost(u: Utledning, sendt: string | null = null): Kravpostvarsel[] {
-  const brukt = new Set(kraveneI(u.spor.vederlag).flatMap(kravposterI).map(varseletPostenViserTil));
+  const brukt = new Set(u.spor.vederlag.krav.flatMap(kravposterI).map(varseletPostenViserTil));
   return varsleneKravetKanViseTil(u, sendt).filter((v) => !brukt.has(v.id));
 }
 
@@ -225,7 +224,7 @@ export const innsigelseneSomStaar = (u: Utledning) =>
  */
 function kravpostenIBrevet(u: Utledning, id: string, dokument: string): Kravpost {
   const svaret = vederlagssvaretIBrevet(u, dokument);
-  const kravene = alleKraveneMedEldre(u, 'vederlag');
+  const kravene = alleKravene(u, 'vederlag');
   const posten = (k: Krav | undefined) => k && kravposterI(k).find((p) => p.id === id);
   return (
     posten(kravene.find((k) => k.id === svaret?.gjelder)) ??
@@ -241,7 +240,7 @@ export const navnetIBrevet = (u: Utledning, id: string, dokument: string): strin
 
 /** Betegnelsen på kravposten `id`, eller `null` når den ikke er en kravpost. */
 export const betegnelsenPaa = (u: Utledning, id: string): string | null =>
-  alleKraveneMedEldre(u, 'vederlag')
+  alleKravene(u, 'vederlag')
     .flatMap(kravposterI)
     .find((p) => p.id === id)?.betegnelse ?? null;
 
@@ -301,7 +300,7 @@ function aarsaken(
   }
   const gjelder = varseletForKravposten(u, gjeldendeKrav, id);
   if (gjelder === undefined || gjelder === varsel) return null;
-  const somKrav = alleKraveneMedEldre(u, 'vederlag').find((k) => k.id === gjelder);
+  const somKrav = alleKravene(u, 'vederlag').find((k) => k.id === gjelder);
   return { art: 'annet_varsel', dokument: somKrav?.dokument ?? dokumentet(u, gjelder) };
 }
 
@@ -314,7 +313,7 @@ export const innsigelserUtenKravpost = (u: Utledning) =>
   innsigelseneUtenKravpost(u).flatMap(({ poster, viserTil, uavklartFor, ...i }) => {
     // Et svar på et varsel som står alene, gjelder varselet og ingen kravpost.
     const besvart = vederlagssvaretIBrevet(u, i.dokument)?.gjelder;
-    const gjaldtVarselet = alleKraveneMedEldre(u, 'vederlag').every((k) => k.id !== besvart);
+    const gjaldtVarselet = alleKravene(u, 'vederlag').every((k) => k.id !== besvart);
     const naa = kravposterI(u.spor.vederlag.gjeldendeKrav!);
     const uavklarte = uavklarteInnsigelser(u, 'vederlag');
     const betegnelsen = (id: string) => naa.find((p) => p.id === id)!.betegnelse;
@@ -339,9 +338,6 @@ export const innsigelserUtenKravpost = (u: Utledning) =>
       })),
     };
   });
-
-/** U-15 i BF-49, OV-U120: kravpostene et eldre krav er varselet for, med brevet og datoen. */
-export { varseleneIEldreKrav } from '#kjerne/spor/vederlag/visning.ts';
 
 /**
  * Det første varselet etter § 34.1.3 i saken, registrert eller et krav, også et krav utenfor

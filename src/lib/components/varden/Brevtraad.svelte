@@ -26,7 +26,7 @@
     type Brevinnholdet,
     type Leveringen,
   } from './lesing';
-  import { FORHOLDET, LEGG_TIL, REGISTRERT, TRAADEN, kortDatoMedAar } from './tekster';
+  import { FORHOLDET, REGISTRERT, TRAADEN, kortDatoMedAar } from './tekster';
 
   let {
     brev,
@@ -903,15 +903,6 @@
   }
   .om > span[aria-hidden] {
     color: var(--ink-3);
-  }
-  .om .merke {
-    margin-left: var(--spacing-2);
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-    padding: 1px var(--spacing-2);
-    border: 1px solid var(--rule-strong-color);
-    border-radius: var(--r-merke);
   }
   .vedleggstall {
     white-space: nowrap;

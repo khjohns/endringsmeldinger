@@ -167,16 +167,6 @@
     border-radius: 50%;
     background: linear-gradient(90deg, var(--surface) 50%, var(--brand) 50%);
   }
-  .merke {
-    display: inline-block;
-    margin-top: var(--spacing-2);
-    padding: 1px var(--spacing-2);
-    border: 1px solid var(--rule-strong-color);
-    border-radius: var(--r-merke);
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--ink-2);
-  }
   section {
     margin-top: var(--spacing-6);
   }
@@ -219,10 +209,6 @@
   }
   dd.tom {
     color: var(--ink-2);
-  }
-  .datoene {
-    padding-top: var(--spacing-2);
-    border-top: var(--rule-subtle);
   }
   .gruppe {
     margin-top: var(--spacing-2);
@@ -275,9 +261,6 @@
   .erstattet,
   .melding {
     margin-top: var(--spacing-5);
-  }
-  .melding + .melding {
-    margin-top: var(--spacing-2);
   }
   @media (max-width: 560px) {
     .registreringene {
