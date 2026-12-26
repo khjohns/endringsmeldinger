@@ -42,8 +42,8 @@ export function rapportsvaret(
     })),
     ...rapporten(
       saker.map((s) => {
-        const lest = lesJournal(s.journal, kjerne.leserformat);
-        return { sakId: s.sakId, lest, u: utled(lest, kjerne.regler) };
+        const u = utled(lesJournal(s.journal, kjerne.leserformat), kjerne.regler);
+        return { sakId: s.sakId, lest: u.journal, u };
       }),
       kalenderdag(regnetUt)!
     ),

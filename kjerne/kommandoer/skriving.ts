@@ -800,8 +800,8 @@ function handlingen(
   // #2076: saken før handlingen utledes én gang. Kalleren kan legge rader til i samme liste
   // før den neste raden (`neste`), så lengden må være den samme.
   const les = (jx: Journalrad[]): LestSak => {
-    const lest = lesJournal(jx, kjerne.leserformat);
-    return { lest, u: utled(lest, kjerne.regler) };
+    const u = utled(lesJournal(jx, kjerne.leserformat), kjerne.regler);
+    return { lest: u.journal, u };
   };
   const antall = journal.length;
   const foer = les(journal);
