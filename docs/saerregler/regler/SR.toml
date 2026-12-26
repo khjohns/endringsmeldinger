@@ -13,17 +13,17 @@ dekker = ["M:S56"]
 [[regel]]
 id = "SR-02"
 regel = "En handling med flere rader (et dokument eller varsel foran kravet) skrives i én transaksjon, hver rad med basens klokke for sin egen skriving. Avviser kjernen en senere rad, lagres heller ikke radene foran."
-sted = ["server/kommandoer.ts:skrivHendelse"]
+sted = ["server/kommandoer.ts:opprettSakMedPaaberopelse"]
 belegg = ["VS-U124", "VS-U127", "LV-U87 punkt 1"]
 utfall = "med videre"
 endring = "Raden foran kravet er bare dokumentet, uten virkning, og kravet viser til det med bestemmelsen og datoen (OV-U150 punkt 1, VS-U146 punkt 9 og 10). Se SV-13. Skrivingen av flere rader i én transaksjon står."
 dekning = "utenfor kjernen"
-dekker = ["M:S99", "M:S100", "M:S933a"]
+dekker = ["M:S99", "M:S100", "M:S3561f"]
 
 [[regel]]
 id = "SR-03"
 regel = "Radene foran det siste brevet i en handling kvitteres under en egen ID avledet av kommando-ID-en. Bare den siste raden kvitteres under handlingens egen ID, så et nytt forsøk får brevet handlingen gjelder."
-sted = ["server/kommandoer.ts:radensKommandoId"]
+sted = ["server/kommandoer.ts:dokumentetsKommandoId"]
 belegg = ["KT-U5"]
 utfall = "med videre"
 dekning = "utenfor kjernen"
@@ -2218,6 +2218,8 @@ dekker = [
   "M:S3557b",
   "M:S3557c",
   "M:S3557e",
+  "M:S3561d",
+  "M:S3561e",
   "M:S818h",
   "M:S818j",
   "K:server/godkjenner.ts:KRAVET_ER_ENDRET:KRAVET_ER_ENDRET",

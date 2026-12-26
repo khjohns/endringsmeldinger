@@ -126,7 +126,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('en inaktiv kontrakt', () => {
   it('et brev avvises uten at noe lagres, og innlegget sendes av begge parter (MM-U47 E7)', async () => {
     const { sakId, brevId } = await sakMedBrev();
     await inaktiv();
-    for (const kommando of [PAABEROPELSE, { type: 'trekk', spor: 'forhold' }])
+    for (const kommando of [
+      { ...PAABEROPELSE, varsler: ['paaberopelsen'] },
+      { type: 'trekk', spor: 'forhold' },
+    ])
       expect(await send(sakId, kommando, 2)).toMatchObject({
         status: 409,
         kropp: { error: 'KONTRAKT_INAKTIV' },

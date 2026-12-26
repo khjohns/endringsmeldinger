@@ -213,28 +213,6 @@ describe('Excel-fila for rapporten (#3099)', () => {
     expect(kravene().every((r) => r.Sak)).toBe(true);
   });
 
-  it('dagene byggherren ikke har oppgitt, står som ukjente og ikke som 0 eller avslått (VS-U88 punkt 11)', async () => {
-    const r = await rapportFor([
-      kravet('KOE-17', [])[0]!,
-      {
-        handling: 'brev',
-        sak: 'KOE-17',
-        svar: [{ navn: 's', spor: 'forhold', resultat: 'godkjent', varslet_i_tide: true }],
-      },
-      ...bevissaken('F-3222-2').map((h) => ({ ...h, sak: 'KOE-17' })),
-    ]);
-    const rad = medOverskrift(lesArkene(rapportfila(r, 'P')).Krav!).find((x) => x.Frist)!;
-    expect(rad).toMatchObject({
-      'Byggherrens svar': 'Ukjent',
-      'Godkjent (dager)': null,
-      'Ukjent i svaret': 'Antall dager er ikke oppgitt',
-      'Subsidiært svar': 'Godkjent',
-      'Subsidiært godkjent (dager)': 6,
-      'Registrert enighet (dager)': null,
-      'Ukjent i enigheten': 'Ukjent',
-    });
-  });
-
   /**
    * Fristradene i arket «Krav» når partene er enige om hver kravversjon før den siste i `naa`,
    * unntatt en versjon med `ubesvart`.

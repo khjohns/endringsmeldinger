@@ -42,8 +42,8 @@ import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 const heks = () => randomBytes(32).toString('hex');
 
 /**
- * Skriver ett dokument med `koe_api.skriv_hendelse` i transaksjonen. Et brev fra
- * løsningen har brevteksten; et registrert brev har ingen (MM-U17, MM-U50).
+ * Skriver et brev, som har brevteksten, eller et dokument en part har lagt til, som ikke har den
+ * (MM-U50), med `koe_api.skriv_hendelse` i transaksjonen.
  */
 async function skrivI(
   f: () => sql.Request,
@@ -56,7 +56,7 @@ async function skrivI(
     .input('sak_id', sql.NVarChar(4000), sakId)
     .input('forventet_versjon', sql.Int, forventet)
     .input('event_id', sql.NVarChar(4000), randomUUID())
-    .input('event_type', sql.NVarChar(4000), 'dokument_registrert')
+    .input('event_type', sql.NVarChar(4000), brev ? 'dokument_registrert' : 'dokument_lagt_til')
     .input('tidsstempel', sql.DateTime2(3), tid.output.tidspunkt as Date)
     .input('format', sql.Int, 1)
     .input('projeksjonsversjon', sql.Int, 1)

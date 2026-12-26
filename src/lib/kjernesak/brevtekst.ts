@@ -23,7 +23,7 @@ import type {
   Sakskode,
   Underskriver,
 } from '#kjerne/typer.ts';
-import { dokumentetINySak, medVarseletI } from '#lib/kontroll/nysak.ts';
+import { DOKUMENTET_I_NY_SAK, dokumentetINySak, medVarseletI } from '#lib/kontroll/nysak.ts';
 
 /**
  * Brevet kjernen lager for kommandoen mot journalen slik den er lastet (B-15):
@@ -309,7 +309,7 @@ export function kravMotNySak(
     vedlegg
   );
   if (!vist.godtatt) return { avvisning: vist.avvisning };
-  const [dokumentet] = vist.hendelser;
+  const dokumentet = { ...vist.hendelser[0], event_id: DOKUMENTET_I_NY_SAK };
   return brevFor(
     medVarseletI(krav, dokumentet),
     sakId,

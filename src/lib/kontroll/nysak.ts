@@ -43,14 +43,32 @@ export const dokumentetINySak = (varsel: Record<string, unknown>): Record<string
   ...varsel,
 });
 
-/** Påberopelsen som bygger på varselet i raden `dokumentetINySak` ga (VS-U146 punkt 9 og 10). */
+/**
+ * Dokumentet i brevet klienten lager, der ID-en står i henvisningene. Serveren lager ID-en når saken lagres,
+ * så klienten bruker denne, og `medVarseletI` setter inn den riktige.
+ */
+export const DOKUMENTET_I_NY_SAK = '00000000-0000-0000-0000-000000000000';
+
+/**
+ * Påberopelsen som bygger på varselet i raden `dokumentetINySak` ga (VS-U146 punkt 9 og 10), med ID-en til
+ * raden i henvisningene i brevet klienten så.
+ */
 export function medVarseletI(
   krav: Record<string, unknown>,
   dokumentet: Journalrad
 ): Record<string, unknown> {
   const { innhold, sendt } = dokumentet.data as unknown as Pick<LagtTil, 'innhold' | 'sendt'>;
+  const medId = (verdi: unknown): unknown =>
+    JSON.parse(JSON.stringify(verdi), (felt, v: unknown) =>
+      felt === 'dokument' && v === DOKUMENTET_I_NY_SAK ? dokumentet.event_id : v
+    );
   return {
     ...krav,
+    ...Object.fromEntries(
+      (['inndeling', 'blankettramme'] as const)
+        .filter((felt) => krav[felt] !== undefined)
+        .map((felt) => [felt, medId(krav[felt])])
+    ),
     varsler: [{ dokument: dokumentet.event_id, varsel: innhold[0].varsel_id, dato: sendt }],
   };
 }

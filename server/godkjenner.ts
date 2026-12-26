@@ -305,12 +305,7 @@ function lagSvaret(
   sakId: string,
   avh: Avh
 ): { rad: Journalrad } | { avvist: Svar } {
-  const utfall = skriveutfall(
-    (t, kode) => kjernekontekst(g, kontekst, sakId, avh.nyId, t, kode),
-    g,
-    kommando,
-    avh
-  );
+  const utfall = skriveutfall(kjernekontekst(g, kontekst, sakId, avh.nyId), g, kommando, avh);
   if (!utfall.skriv) return { avvist: regelavvisning(utfall.avvisning) };
   if (!maaGodkjennes(utfall.rad))
     return { avvist: ugyldig('Bare byggherrens svar går gjennom godkjenningen.') };
@@ -333,7 +328,7 @@ async function brevetTilGodkjenneren(
   const vist = forhaandsvis(
     kommando,
     {
-      ...kjernekontekst(g, kontekst, sakId, nyId, g.tidspunkt, g.sakskode),
+      ...kjernekontekst(g, kontekst, sakId, nyId),
       brevhode: { ...g.brevhode, avsender: { ...avsender, navn: godkjenner } },
       godkjenning: {
         utarbeidetAv: { navn: avsender.navn, stilling },
@@ -634,8 +629,8 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
       kommando,
       (g) => {
         const utfall = skriveutfall(
-          (t, kode) => ({
-            ...kjernekontekst(g, kontekst, sakId, avh.nyId, t, kode),
+          {
+            ...kjernekontekst(g, kontekst, sakId, avh.nyId),
             godkjenning: {
               utarbeidetAv: {
                 navn: navn.get(pakke.aktorId) ?? pakke.aktorId,
@@ -643,7 +638,7 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
               },
               godkjentAv: { navn: g.brevhode.avsender.navn, stilling: stilling.tekst },
             },
-          }),
+          },
           g,
           { ...pakke.brev.kommando, ...brev },
           avh

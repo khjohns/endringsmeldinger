@@ -277,15 +277,22 @@ export function saksavvisning(feil: unknown): Svar {
 
 /**
  * Konteksten kjernen lager et brev i saken med: aktøren, siden og teamet fra konteksten basen
- * stempler, og resten fra det skrivingen har lest. `tidspunkt` og `kode` er de for raden.
+ * stempler, og resten fra det skrivingen har lest.
  */
 export const kjernekontekst = (
-  { kontraktsforkortelse, brevhode, kontraktsfrister }: Skrivegrunnlag,
+  {
+    tidspunkt,
+    sakskode,
+    kontraktsforkortelse,
+    brevhode,
+    kontraktsfrister,
+  }: Pick<
+    Skrivegrunnlag,
+    'tidspunkt' | 'sakskode' | 'kontraktsforkortelse' | 'brevhode' | 'kontraktsfrister'
+  >,
   kontekst: Kontekst & { side: Part },
   sakId: string,
-  nyId: () => string,
-  tidspunkt: Date,
-  kode: Sakskode
+  nyId: () => string
 ): Brevkontekst => ({
   sakId,
   aktoerId: kontekst.aktor,
@@ -293,7 +300,7 @@ export const kjernekontekst = (
   teamId: kontekst.team ?? null,
   tidspunkt: () => tidspunkt,
   nyId,
-  sakskode: tilKjernen(kode),
+  sakskode: tilKjernen(sakskode),
   kontraktsforkortelse,
   brevhode,
   kontraktsfrister,
@@ -303,16 +310,15 @@ type AvvistAvKjernen = Extract<Utfall, { godtatt: false }>;
 
 /** Raden kjernen lager for `kommando`, med oppdraget for den. */
 export function skriveutfall(
-  konteksten: (tidspunkt: Date, kode: Sakskode) => Brevkontekst,
-  { journal, tidspunkt, sakskode, vedlegg }: Skrivegrunnlag,
+  konteksten: Brevkontekst,
+  { journal, vedlegg }: Skrivegrunnlag,
   kommando: unknown,
   { kjerne, nyId }: Pick<Required<Avhengigheter>, 'kjerne' | 'nyId'>
 ): Skriveutfall<AvvistAvKjernen> {
-  return somGodtatt(
-    vurder(kommando, konteksten(tidspunkt, sakskode), journal, kjerne, vedlegg),
-    journal,
-    { kjerne, nyId }
-  );
+  return somGodtatt(vurder(kommando, konteksten, journal, kjerne, vedlegg), journal, {
+    kjerne,
+    nyId,
+  });
 }
 
 /** Raden etter `journal` i utfallet fra kjernen, med oppdraget for den, eller avvisningen. */
@@ -360,7 +366,7 @@ async function sendKommando(f: Forespoersel, avh: Required<Avhengigheter>): Prom
   try {
     utfall = await skrivHendelse(avh.datalag, kontekst, sakId, forventet, kommando, (grunnlag) => {
       const vurdert = skriveutfall(
-        (t, kode) => kjernekontekst(grunnlag, kontekst, sakId, avh.nyId, t, kode),
+        kjernekontekst(grunnlag, kontekst, sakId, avh.nyId),
         grunnlag,
         kropp.kommando,
         avh
@@ -449,7 +455,8 @@ async function opprettMedPaaberopelse(
       sakId,
       kommando,
       vedleggider,
-      ({ tidspunkt, vedlegg, sakskode, kontraktsforkortelse, brevhode, kontraktsfrister }) => {
+      (grunnlag) => {
+        const { tidspunkt, vedlegg } = grunnlag;
         const nySak = opprettelse({ type: 'opprett_sak', sakstittel: tittel }, side.rolle);
         if (!nySak.godtatt) return { skriv: false, avvisning: nySak };
         const opprettet: Journalrad = {
@@ -465,22 +472,15 @@ async function opprettMedPaaberopelse(
           format: nySak.format,
           data: nySak.data,
         };
-        // Uten kode (BH) avviser `opprettSakMedPaaberopelse` kommandoen etter `lag`.
-        const kjernekontekst = (t: Date) => ({
-          sakId,
-          aktoerId: kontekst.aktor,
-          part: kontekst.side,
-          teamId: kontekst.team ?? null,
-          tidspunkt: () => t,
-          nyId: avh.nyId,
-          sakskode: tilKjernen(sakskode),
-          kontraktsforkortelse,
-          brevhode,
-          kontraktsfrister,
-        });
         const skriv = (kommandoen: unknown, t: Date, journal: Journalrad[]) =>
           somGodtatt(
-            vurder(kommandoen, kjernekontekst(t), journal, avh.kjerne, vedlegg),
+            vurder(
+              kommandoen,
+              kjernekontekst({ ...grunnlag, tidspunkt: t }, kontekst, sakId, avh.nyId),
+              journal,
+              avh.kjerne,
+              vedlegg
+            ),
             journal,
             avh
           );
