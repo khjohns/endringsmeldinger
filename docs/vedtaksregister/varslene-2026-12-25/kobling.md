@@ -95,7 +95,7 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | V4 | 33.6.2 | Punkt 33.6.2, VS-U88 punkt 3–9, VS-U140 | `Punkt.p33_6_2`, `Forespoersel` | `Bevis3.lean` | N10, N33, F35 |
 | V5 | 34.1.2 | Punkt 34.1.2 | `Punkt.p34_1_2`, `Innsigelse.tap`, `innsigelsenPasser` | H8 | N8, N32, N28 |
 | V6 | 34.1.3 | Punkt 34.1.3, 11 A, OV-U89 punkt 8 | `Punkt.p34_1_3`, `begrensningenSies`, `Oppgjoer.utenPaaloepte` | H8 | N8, F25, F74 |
-| V7 | 34.3.3 | Punkt 34.3.3, VS-U134 | `Punkt.p34_3_3`, `innsigelsenPasser` | H8 | F24, F28, C5 |
+| V7 | 34.3.3 | Punkt 34.3.3, VS-U134. Innsigelsen: VS-U167 | `Punkt.p34_3_3`, `innsigelsenPasser` | H8 | F24, F28, C5 |
 | V8 | 34.4 | Punkt 34.4, 24-3, 24-10f | `Punkt.p34_4`. Merknaden er ikke i modellen, for den endrer ikke utfallet | – | F36, N28 b |
 | V4 og V3 a | Løsningen hindrer aldri innsigelsen etter punkt 33.6.1. Den viser når byggherren ba om dagene, når totalentreprenøren svarte og med hvor mange dager, og hva punkt 33.6.2 fjerde ledd sier. Partene avgjør om innsigelsen fører fram | 67 B, VS-U154, punkt 33.6.2 fjerde ledd | **R:** Modellen regner ut vernet og avviser innsigelsen (`vern`, `erVernet`, `krevdeFoer`). Prøvd uten vernet i [vurderingen](https://github.com/khjohns/endringsmeldinger/tree/be6559c/docs/vedlegg/vernet-2026-12-25) | – | C3, C4, F35, N23 c, N41 b, N46, N47 d, N49 b, N50, N53 c, N55, N56, N58, N62 |
 | V4 og V3 b | Utgått. Løsningen regner ikke ut hvilke dager som er vernet | 67 B, som erstatter 57 A, 60 A og 65 A | – | – | – |
@@ -112,8 +112,10 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | V5 (under) | Skjemaet spør ikke om et varsel etter 34.1.2 ved en endring, men byggherren kan legge innsigelsen til | 83 A, VS-U167 | **R:** `varseletKanBesvares` og `innsigelsenPasser` avviser innsigelsen | – | N32 |
 | V7 (under) | Byggherren må svare på varselet | Punkt 34.3.3 annet ledd, VS-U110 | `varseletKanBesvares`. At byggherren må svare, er ikke i modellen, som ikke avgjør hva taushet fører til | – | C8, N38 |
 | V7 (under) b | Byggherren kan avslå at enhetsprisene justeres, og samtidig gjøre innsigelsen etter punkt 34.3.3 | 72 B, VS-U158 | **Må kontrolleres i modellen** | – | N65 |
+| V7 (under) d | Byggherren kan gjøre innsigelsen når kravposten er krevd etter enhetspriser, også når totalentreprenøren ikke sier at de er justert. Ikke mot en fast sum eller regningsarbeid | VS-U167, [8090347303](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8090347303) | **Må kontrolleres i modellen** | – | N79 |
+| V8 (under) | Merknaden kan bare gjøres når kravposten er krevd som regningsarbeid | VS-U167, [8090347303](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8090347303) | Merknaden er ikke i modellen, for den endrer ikke utfallet | – | N79 |
 | V7 (under) c | Avslaget står foran innsigelsen etter punkt 34.1.3, og regningsarbeidet foran avslaget. Innsigelsen etter punkt 34.1.3 begrenser også dem | V30, V31 og V33, VS-U160. For avslaget uten regningsarbeid følger begrensningen av VS-U165 | **Må kontrolleres i modellen** | – | N69 |
-| Innsigelsene | Regelen i VS-U167 | 81 A, 82 B og 83 A, punkt 5 tredje ledd | **Må kontrolleres i modellen** | – | N32, N76, N77, N78 |
+| Innsigelsene | Regelen i VS-U167 | 81 A, 82 B og 83 A, punkt 5 tredje ledd | **Må kontrolleres i modellen** | – | N32, N76, N77, N78, N79 |
 | Kontrakten endrer | 34.1.3 gjelder bare nedsatt produktivitet og forstyrrelser i byggherrens kontrakter | OV-U89 punkt 1, 2 og 5 | Ikke i modellen, som følger NS 8407 uten endringer | – | F68 |
 | Andre meldinger | Sendes som innlegg og leses ikke | 34 A | Ikke i modellen. Ingen regel leser dem | – | F63 |
 

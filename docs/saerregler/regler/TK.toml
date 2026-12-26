@@ -254,7 +254,7 @@ sted = [
 ]
 belegg = ["GR-U11", "VS-U146 raden V1", "NS 8407 punkt 32.2"]
 utfall = "faller"
-grunn = "VS-U167: Byggherren kan gjøre innsigelsen også når varselet ikke trengs. Skjemaet spør ikke om den der, men byggherren kan legge den til (svar 83 A)."
+grunn = "VS-U167: Byggherren kan gjøre innsigelsen når de mener at totalentreprenøren krever noe som skulle vært varslet, uten å si det. Skjemaet spør ikke om den der den ikke er ventet, men byggherren kan legge den til (svar 83 A)."
 
 [[regel]]
 id = "TK-22"
@@ -262,7 +262,7 @@ regel = "En innsigelse om varselet etter punkt 34.1.2 har bare virkning når tot
 sted = ["kjerne/frosset/byggeklosser.ts:hjemmelenGjelder"]
 belegg = ["VS-U146 raden V5", "NS 8407 punkt 34.1.2"]
 utfall = "faller"
-grunn = "VS-U167: Byggherren kan gjøre innsigelsen også når varselet ikke trengs. Skjemaet spør ikke om den der, men byggherren kan legge den til (svar 83 A)."
+grunn = "VS-U167: Byggherren kan gjøre innsigelsen når de mener at totalentreprenøren krever noe som skulle vært varslet, uten å si det. Skjemaet spør ikke om den der den ikke er ventet, men byggherren kan legge den til (svar 83 A)."
 dekker = ["M:F179"]
 
 [[regel]]

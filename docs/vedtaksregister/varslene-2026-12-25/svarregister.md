@@ -1434,7 +1434,7 @@ Issuet selv har to føringer fra 24.12, ordrett, som gjelder: «[…] er modelle
 - **Spørsmål:** Gjelder regelen også når det er TEs valg som gjør at skjemaet ikke har innsigelsen?
 - **Alternativer:** A (anbefalt): ja / B: nei, regelen gjelder bare BHs egne valg i svaret
 - **Ordrett:** «83 A og ja og ja.»
-- **Begrunnelse eller forbehold:** De to andre svarene gjelder setningene som er tatt ut, og et tillegg i vedtaksskillen.
+- **Begrunnelse eller forbehold:** De to andre svarene gjelder setningene som er tatt ut, og et tillegg i vedtaksskillen. Etterpå spurte oppdragsgiver om 34.3.3 og 34.4, ordrett: «Hva er hensikten med at BH skal si noe om dette?» En ny midterste setning er godkjent med «ja til begge» ([8090347303](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8090347303)).
 - **Status:** gjelder. Endrer OV-U115 punkt 23 og VS-U164. Ført som VS-U167.
 - **Regelen:** Se VS-U167.
 

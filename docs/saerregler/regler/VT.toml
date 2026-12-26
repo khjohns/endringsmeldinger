@@ -24,7 +24,7 @@ sted = [
 ]
 belegg = ["VS-U146 V5", "NS 8407 punkt 34.1.1", "OV-U89 punkt 13"]
 utfall = "faller"
-grunn = "VS-U167: Byggherren kan gjøre innsigelsen også når varselet ikke trengs. Skjemaet spør ikke om den der, men byggherren kan legge den til (svar 83 A)."
+grunn = "VS-U167: Byggherren kan gjøre innsigelsen når de mener at totalentreprenøren krever noe som skulle vært varslet, uten å si det. Skjemaet spør ikke om den der den ikke er ventet, men byggherren kan legge den til (svar 83 A)."
 
 [[regel]]
 id = "VT-03"
@@ -727,8 +727,9 @@ i_det_nye = "henvisningene: de samme kravpostene, og ellers er påkrevd."
 id = "VT-60"
 regel = "Et lagret standpunkt må passe til kravposten: Svaret på oppgjørsformen gjelder formen totalentreprenøren krevde, innsigelsen gjelder en kravpost som trenger varselet, og svaret på justeringen gjelder en kravpost med justerte enhetspriser."
 sted = ["kjerne/spor/vederlag/utledning.ts:kravpoststandpunktetStrider"]
-belegg = ["OV-U115 punkt 5, 8 og 23", "VS-U146 V7 og V8", "MM-U2"]
+belegg = ["OV-U115 punkt 5, 8 og 23", "VS-U146 V7 og V8", "MM-U2", "VS-U167"]
 utfall = "med videre"
+endring = "Innsigelsen etter punkt 34.3.3 kan gjelde en kravpost krevd etter enhetspriser, også når totalentreprenøren ikke sier at de er justert. Innsigelsene etter punkt 34.1.2 og 34.1.3 kan gjøres også når varselet ikke er ventet (VS-U167)."
 grunn = "Verken feilkode eller feilinnføring. i denne delen."
 dekning = "delvis"
 i_det_nye = "Journalen og leseren: leddetKanSendes ved sending. Leseren prøver bare varselet, ikke formen eller justeringen."

@@ -610,7 +610,7 @@ sted = [
 ]
 belegg = ["OV-U89 punkt 9", "OV-U115 punkt 23"]
 utfall = "faller"
-grunn = "VS-U167: Byggherren kan gjøre innsigelsen også når varselet ikke trengs. Skjemaet spør ikke om den der, men byggherren kan legge den til (svar 83 A)."
+grunn = "VS-U167: Byggherren kan gjøre innsigelsen når de mener at totalentreprenøren krever noe som skulle vært varslet, uten å si det. Skjemaet spør ikke om den der den ikke er ventet, men byggherren kan legge den til (svar 83 A)."
 dekker = ["M:F759", "X:kjerne/spor/vederlag/format.ts:kontrollerSvaretPaaKravet"]
 
 [[regel]]
@@ -917,10 +917,10 @@ sted = [
   "kjerne/regler/vederlag.ts:kontrollerOppgjoersformen",
   "kjerne/regler/vederlag.ts:stiltIKravposten",
 ]
-belegg = ["VS-U146 tabellen, V7 og V8"]
+belegg = ["VS-U146 tabellen, V7 og V8", "VS-U167"]
 tester = ["kjerne/tester/kravpostene.test.ts: linje 1154"]
 utfall = "med videre"
-endring = "Svaret følger varslene kravposten viser til, også når varselet er gitt etter en annen bestemmelse (VS-U146 punkt 9 og 14)."
+endring = "Svaret følger varslene kravposten viser til, også når varselet er gitt etter en annen bestemmelse (VS-U146 punkt 9 og 14). Innsigelsen etter punkt 34.3.3 kan gjøres mot alle kravposter krevd etter enhetspriser, også når totalentreprenøren ikke sier at de er justert (VS-U167)."
 grunn = "Ingen egen feilinnføring. Gir UGYLDIG_VURDERING."
 dekning = "modellen"
 i_det_nye = "innsigelsenPasser (34.3.3); merknad i Ledd.kanSendes (34.4)."
@@ -1245,7 +1245,7 @@ regel = "Gjelder saken en endring, kan byggherren ikke svare på varselet etter 
 sted = ["kjerne/spor/vederlag/kommando.ts:hindrerSvaretPaaVarselet"]
 belegg = ["OV-U89 punkt 13", "VS-U146 tabellen, V5"]
 utfall = "faller"
-grunn = "VS-U167: Byggherren kan gjøre innsigelsen også når varselet ikke trengs. Skjemaet spør ikke om den der, men byggherren kan legge den til (svar 83 A)."
+grunn = "VS-U167: Byggherren kan gjøre innsigelsen når de mener at totalentreprenøren krever noe som skulle vært varslet, uten å si det. Skjemaet spør ikke om den der den ikke er ventet, men byggherren kan legge den til (svar 83 A)."
 dekker = [
   "M:F2409b",
   "K:kjerne/spor/vederlag/kommando.ts:VARSLINGSPLIKTEN_GJELDER_IKKE:VARSLINGSPLIKT_GJELDER_IKKE",

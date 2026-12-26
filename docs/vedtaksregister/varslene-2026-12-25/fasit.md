@@ -154,7 +154,7 @@ Skrevet fra [svaret på 62–65](https://github.com/khjohns/endringsmeldinger/is
 
 ## Lagt til med svarene 26.12
 
-Skrevet fra svarene på [78](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089001897), [79](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088940672), [V30, V31 og V33](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082), [75](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086917752), [76 og 77](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088068658), [80](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089609400), [81](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089715637), [82](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089885017) og [83](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089945476), som er [godkjent](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089016653). Forløpene over der to grunner etter 33.4 delte dagene, og N1 c, N9 a og N53 d, er rettet etter 76 D, 77 D og 79 A. De nye og de rettede er ikke prøvd på noen leser.
+Skrevet fra svarene på [78](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089001897), [79](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088940672), [V30, V31 og V33](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082), [75](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086917752), [76 og 77](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088068658), [80](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089609400), [81](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089715637), [82](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089885017), [83](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089945476) og [den nye setningen i VS-U167](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8090347303), som er [godkjent](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089016653). Forløpene over der to grunner etter 33.4 delte dagene, og N1 c, N9 a og N53 d, er rettet etter 76 D, 77 D og 79 A. De nye og de rettede er ikke prøvd på noen leser.
 
 | ID | Fasit | Kilde |
 | --- | --- | --- |
@@ -170,6 +170,7 @@ Skrevet fra svarene på [78](https://github.com/khjohns/endringsmeldinger/issues
 | N76 | a) Ja. Det er ikke å godta beregningsregelen. b) Nei. BH har bedt om tilbud, så det blir ikke sammenfall om kravposten. c) Ja | Svar 81 A, VS-U167, OV-U115 punkt 5a, 23 og 25 |
 | N77 | a) Ja, frafallet gjelder hvis innsigelsen ikke fører fram. b) Nei. c) Retten til å påberope pålegget som en endring er tapt, og med den kravene i saken. Saken er fortsatt åpen | Svar 82 B, VS-U167, V1, punkt 12 og 20 |
 | N78 | a) Ja. Skjemaet spør ikke om den, men BH kan legge den til. b) Partene | Svar 83 A, VS-U167 |
+| N79 | a) Ja. Partene avgjør om den fører fram. b) Nei. c) Nei | VS-U167, [8090347303](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8090347303) |
 
 ## Forløpene fra utkast 14 som ikke er med
 
