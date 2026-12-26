@@ -1887,7 +1887,7 @@ FEILINNFOERINGER = [
      "",
      "godkjennes to svar samtidig, regnes verdien"),
     ("S3533b", "køen og sakslisten viser verdien fra da svaret ble lagt fram (GFK-U43)", "server/godkjenner.ts",
-     "  if (pakker.every((p) => p.handling)) return",
+     "  if (pakker.every(erFerdig)) return",
      "  if (kjerne) return",
      "godkjennes to svar samtidig, regnes verdien"),
     ("S3533c", "basen godtar en tidligere hendelse som svaret godkjenningen sendte (GFK-U7)", "database/objekter/koe_api.registrer_godkjenningshandling.sql",
