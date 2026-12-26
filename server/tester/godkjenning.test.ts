@@ -9,12 +9,12 @@ import { blankettrammeI } from '../../kjerne/format/leser.ts';
 import { forhaandsvis, forhaandsvistBrev, utledJournal } from '../../kjerne/kommandoer/skriving.ts';
 import { FORHOLDSPUNKTET } from '../../kjerne/spor/forhold/tekst.ts';
 import { innholdIFristen, type Registrertfrist } from '../../kjerne/spor/frist/format.ts';
-import type { Godkjenning, Journalrad, Vedlegg } from '../../kjerne/typer.ts';
+import type { Journalrad, Vedlegg } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { catendaId } from '../autorisasjon.ts';
 import { transaksjon, type Foresp, type Kontekst } from '../datalag.ts';
 import { lagPakke, lesPakke, registrerHandling, UgyldigPakke } from '../godkjenning.ts';
-import { kommandosum, lesNesteSakskode, skrivHendelse } from '../kommandoer.ts';
+import { kommandosum, skrivHendelse } from '../kommandoer.ts';
 import { kjernekontekst, skriveutfall } from '../saker.ts';
 import {
   gjoerKontraktenAktiv,
@@ -27,11 +27,14 @@ import { tapSvaretNaarLagret } from './forbindelse.ts';
 import { opprettKjoeretid, SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import { iTransaksjon, settInn } from './sqlserver_migrert.ts';
 import {
+  byggherrensBrev,
   catendaFra,
   glemTeamlista,
+  godkjenningskroppen,
   kall,
   lagOppsett,
   lastOppVedlegg,
+  leggFramSvaret,
   medByttetTeam,
   medLaastTekst,
   opprettKjernesak,
@@ -108,47 +111,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
   let fristene: Registrertfrist[] = [];
 
   /** Brevet klienten til `bruker` lager av kommandoen, med feltene kjernen sammenligner (MM-U58). */
-  async function sett(
-    bruker: Testbruker,
-    sakId: string,
-    kommando: Record<string, unknown>,
-    godkjenning?: { utarbeidetAv: Godkjenning['utarbeidetAv']; stilling: string | null }
-  ) {
-    const pool = o.datalag.kjoeretid.pool;
-    const { kode, loepenummer, klokkaIBasen, ...g } = await lesNesteSakskode(
-      pool,
-      kontekst(bruker),
-      sakId,
-      null
-    );
-    const vist = forhaandsvis(
-      kommando,
-      {
-        sakId,
-        aktoerId: bruker.id,
-        part: 'BH',
-        teamId: null,
-        sakskode: { kode, loepenummer },
-        kontraktsforkortelse: g.kontraktsforkortelse,
-        brevhode: g.brevhode,
-        kontraktsfrister: fristene,
-        tidspunkt: () => new Date(klokkaIBasen),
-        nyId: randomUUID,
-        ...(godkjenning
-          ? {
-              godkjenning: {
-                utarbeidetAv: godkjenning.utarbeidetAv,
-                godkjentAv: { navn: g.brevhode.avsender.navn, stilling: godkjenning.stilling },
-              },
-            }
-          : {}),
-      },
-      await journalen(sakId),
-      KJERNE
-    );
-    if (!vist.godtatt) expect.fail(JSON.stringify(vist.avvisning));
-    return forhaandsvistBrev(vist.hendelser[0]!)!;
-  }
+  const sett = (bruker: Testbruker, sakId: string, kommando: Record<string, unknown>) =>
+    byggherrensBrev(o, bruker, sakId, kommando, { fristene });
 
   /** En sak der totalentreprenøren har påberopt forholdet, og byggherrens avslag, ikke sendt. */
   async function medAvslaget() {
@@ -174,37 +138,29 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
 
   async function leggFram(tillegg: Record<string, unknown> = {}, av: Testbruker = o.bh) {
     const { sakId, kommando } = await medAvslaget();
-    const pakkeId = randomUUID();
-    const svar = await send(av, `/api/kjerne/saker/${sakId}/godkjenninger`, {
-      expected_version: 2,
-      kommando_id: pakkeId,
+    return leggFramSvaret(server.url, o, sakId, {
+      av,
+      versjon: 2,
       kommando: { ...kommando, ...(await sett(av, sakId, kommando)) },
-      godkjenner_id: godkjenner.id,
-      kommentar: 'Tegningen viser arbeidet.',
-      stilling: 'Prosjektleder',
-      ...tillegg,
+      godkjenner,
+      tillegg: {
+        kommentar: 'Tegningen viser arbeidet.',
+        stilling: 'Prosjektleder',
+        ...tillegg,
+      },
     });
-    return { sakId, pakkeId, svar, sti: `/api/kjerne/saker/${sakId}/godkjenninger/${pakkeId}` };
   }
 
   /** Godkjenningen slik klienten sender den: brevet godkjenneren ser, og fullmakten hen bekrefter. */
   async function godkjenningen(
-    { sakId, sti }: { sakId: string; sti: string },
+    lagt: { sakId: string; sti: string },
     tillegg: Record<string, unknown> = {}
   ) {
-    const lest = await send(godkjenner, sti);
-    const g = lest.kropp.godkjenning as {
-      kommando: Record<string, unknown>;
-      utarbeidet_av: Godkjenning['utarbeidetAv'];
-    };
-    const stilling = 'Seksjonsleder';
-    return {
-      kommando_id: randomUUID(),
-      brev: await sett(godkjenner, sakId, g.kommando, { utarbeidetAv: g.utarbeidet_av, stilling }),
-      fullmakt: { art: 'beloep', beloep: 0 },
-      stilling,
-      ...tillegg,
-    };
+    const kroppen = await godkjenningskroppen(server.url, o, godkjenner, lagt, {
+      stilling: 'Seksjonsleder',
+      fristene,
+    });
+    return { ...kroppen, fullmakt: { art: 'beloep', beloep: 0 }, ...tillegg };
   }
 
   it('godkjenneren godkjenner avslaget, og totalentreprenøren har brevet med begge underskriverne (GFK-U34, GFK-U7)', async () => {
@@ -860,6 +816,71 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       status: 400,
       kropp: { message: 'Bare byggherrens svar går gjennom godkjenningen.' },
     });
+  });
+
+  const direkte = async (
+    bruker: Testbruker,
+    sakId: string,
+    versjon: number,
+    kommando: Record<string, unknown>
+  ) =>
+    send(bruker, `/api/kjerne/saker/${sakId}/kommandoer`, {
+      expected_version: versjon,
+      kommando_id: randomUUID(),
+      kommando,
+    });
+
+  it('et svar sendt direkte avvises, og det samme svaret sendes når det er godkjent (GFK-U34 punkt 1)', async () => {
+    const { sakId, kommando } = await medAvslaget();
+    const svaret = { ...kommando, ...(await sett(o.bh, sakId, kommando)) };
+    const foer = await journalen(sakId);
+    for (const [bruker, k] of [
+      [o.bh, svaret],
+      [godkjenner, { ...kommando, ...(await sett(godkjenner, sakId, kommando)) }],
+    ] as const)
+      expect(await direkte(bruker, sakId, 2, k)).toMatchObject({
+        status: 409,
+        kropp: {
+          error: 'SVARET_MAA_GODKJENNES',
+          message:
+            'Svaret må godkjennes før det sendes. Last inn siden på nytt, og legg fram svaret til godkjenning.',
+        },
+      });
+    expect(await journalen(sakId)).toEqual(foer);
+
+    const lagt = await leggFramSvaret(server.url, o, sakId, {
+      versjon: 2,
+      kommando: svaret,
+      godkjenner,
+    });
+    expect((await direkte(o.bh, sakId, 2, svaret)).kropp.error).toBe('SVARET_MAA_GODKJENNES');
+    const godkjent = await send(godkjenner, `${lagt.sti}/godkjenn`, await godkjenningen(lagt));
+    expect(godkjent.status).toBe(201);
+    expect(await journalen(sakId)).toHaveLength(foer.length + 1);
+  });
+
+  it('et svar kjernen avviser, får regelen og meldingen fra kjernen også når det sendes direkte', async () => {
+    const { sakId, kommando } = await medAvslaget();
+    const svaret = { ...kommando, ...(await sett(o.bh, sakId, kommando)) };
+    expect(
+      await direkte(o.bh, sakId, 2, { ...svaret, brevtekst: ['En annen tekst.'] })
+    ).toMatchObject({ status: 400, kropp: { rule: 'ANNEN_BREVTEKST' } });
+    expect(await direkte(o.bh, sakId, 2, kommando)).toMatchObject({
+      status: 400,
+      kropp: { rule: 'BREVTEKST_MANGLER' },
+    });
+  });
+
+  it('byggherrens innlegg sendes uten godkjenning (GFK-U34 punkt 2)', async () => {
+    const { sakId } = await medAvslaget();
+    const innlegget = {
+      type: 'innlegg',
+      gjelder: (await journalen(sakId)).at(-1)!.event_id,
+      tittel: 'Tegningen',
+      utdypning: 'Tegningen viser arbeidet.',
+    };
+    const kommando = { ...innlegget, ...(await sett(o.bh, sakId, innlegget)) };
+    expect((await direkte(o.bh, sakId, 2, kommando)).status).toBe(201);
   });
 
   it('basen godtar ikke en godkjenning uten brevet den sendte (GFK-U7)', async () => {

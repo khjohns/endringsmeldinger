@@ -20,8 +20,9 @@ import {
   forhaandsvistBrev,
   type Vedleggsoppslag,
 } from '../../kjerne/kommandoer/skriving.ts';
+import type { ForhaandsvistBrev } from '../../kjerne/kommandoer/kommando.ts';
 import type { Registrertfrist } from '../../kjerne/spor/frist/format.ts';
-import { KRAV_OM_ENDRINGSORDRE } from '../../kjerne/typer.ts';
+import { KRAV_OM_ENDRINGSORDRE, type Godkjenning } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { kommandosum, lesNesteSakskode, opprettSak } from '../kommandoer.ts';
 import { lesSaken } from '../lager.ts';
@@ -502,6 +503,135 @@ export function sendMedTekst(
     prosjektId: o.prosjekt.id,
     kropp: { expected_version: versjon, kommando_id: kommandoId, kommando },
   });
+}
+
+/** Det brevet til byggherren lages med, utover saken: fristtabellen, vedleggene og underskriverne. */
+export interface Brevvalg {
+  fristene?: Registrertfrist[];
+  vedlegg?: Vedleggsoppslag;
+  /** Settes når brevet er godkjennerens: den som utarbeidet det, og stillingen til godkjenneren. */
+  godkjenning?: { utarbeidetAv: Godkjenning['utarbeidetAv']; stilling: string | null };
+}
+
+/**
+ * Brevet klienten til `bruker` hos byggherren lager av kommandoen, med feltene kjernen sammenligner
+ * (MM-U58).
+ */
+export async function byggherrensBrev(
+  o: Oppsett,
+  bruker: Testbruker,
+  sakId: string,
+  kommando: Record<string, unknown>,
+  { fristene = [], vedlegg, godkjenning }: Brevvalg = {}
+): Promise<ForhaandsvistBrev> {
+  const pool = o.datalag.kjoeretid.pool;
+  const kontekst = {
+    aktor: bruker.id,
+    prosjekt: o.prosjekt.id,
+    side: 'BH' as const,
+    team: catendaId(o.prosjekt.bhTeam)!,
+  };
+  const { kode, loepenummer, klokkaIBasen, ...g } = await lesNesteSakskode(
+    pool,
+    kontekst,
+    sakId,
+    null
+  );
+  const { journal } = await lesSaken(pool, kontekst, sakId);
+  const vist = forhaandsvis(
+    kommando,
+    {
+      sakId,
+      aktoerId: bruker.id,
+      part: 'BH',
+      teamId: null,
+      sakskode: { kode, loepenummer },
+      kontraktsforkortelse: g.kontraktsforkortelse,
+      brevhode: g.brevhode,
+      kontraktsfrister: fristene,
+      tidspunkt: () => new Date(klokkaIBasen),
+      nyId: randomUUID,
+      ...(godkjenning
+        ? {
+            godkjenning: {
+              utarbeidetAv: godkjenning.utarbeidetAv,
+              godkjentAv: { navn: g.brevhode.avsender.navn, stilling: godkjenning.stilling },
+            },
+          }
+        : {}),
+    },
+    journal,
+    KJERNE,
+    vedlegg
+  );
+  if (!vist.godtatt)
+    throw new Error(`Forhåndsvisningen avviste kommandoen: ${JSON.stringify(vist.avvisning)}`);
+  return forhaandsvistBrev(vist.hendelser[0]!)!;
+}
+
+/** Legger fram kommandoen, med brevet i, for godkjenneren (GFK-U34 punkt 1). */
+export async function leggFramSvaret(
+  url: string,
+  o: Oppsett,
+  sakId: string,
+  {
+    av = o.bh,
+    versjon,
+    kommando,
+    godkjenner,
+    tillegg = {},
+  }: {
+    av?: Testbruker;
+    versjon: number;
+    kommando: Record<string, unknown>;
+    godkjenner: Testbruker;
+    /** Felt i kroppen utover de påkrevde, eller i stedet for dem. */
+    tillegg?: Record<string, unknown>;
+  }
+): Promise<{ sakId: string; pakkeId: string; svar: Svar; sti: string }> {
+  const pakkeId = randomUUID();
+  const sakens = `/api/kjerne/saker/${sakId}/godkjenninger`;
+  const svar = await kall(url, sakens, {
+    bruker: av,
+    prosjektId: o.prosjekt.id,
+    kropp: {
+      expected_version: versjon,
+      kommando_id: pakkeId,
+      kommando,
+      godkjenner_id: godkjenner.id,
+      ...tillegg,
+    },
+  });
+  return { sakId, pakkeId, svar, sti: `${sakens}/${pakkeId}` };
+}
+
+/**
+ * Godkjenningen slik klienten sender den: brevet godkjenneren ser, og fullmakten verdien krever,
+ * som godkjenneren bekrefter (GFK-U34 punkt 4).
+ */
+export async function godkjenningskroppen(
+  url: string,
+  o: Oppsett,
+  godkjenner: Testbruker,
+  { sakId, sti }: { sakId: string; sti: string },
+  { stilling, ...valg }: Omit<Brevvalg, 'godkjenning'> & { stilling: string | null }
+) {
+  const lest = await kall(url, sti, { bruker: godkjenner, prosjektId: o.prosjekt.id });
+  const g = lest.kropp.godkjenning as {
+    kommando: Record<string, unknown>;
+    utarbeidet_av: Godkjenning['utarbeidetAv'];
+    verdi: { beloep: number | null };
+  };
+  const { beloep } = g.verdi;
+  return {
+    kommando_id: randomUUID(),
+    brev: await byggherrensBrev(o, godkjenner, sakId, g.kommando, {
+      ...valg,
+      godkjenning: { utarbeidetAv: g.utarbeidet_av, stilling },
+    }),
+    fullmakt: beloep === null ? { art: 'ubegrenset' } : { art: 'beloep', beloep },
+    stilling,
+  };
 }
 
 export interface Svar {
