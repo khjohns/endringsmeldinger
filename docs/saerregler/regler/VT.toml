@@ -7,9 +7,9 @@ sted = [
   "kjerne/spor/vederlag/frysing.ts:vederlagsvirkninger",
   "kjerne/spor/vederlag/frysing.ts:prinsipaltIVederlaget",
 ]
-belegg = ["VS-U146 punkt 15 og V5", "NS 8407 punkt 34.1.2", "OV-U89 punkt 11", "VS-U159", "VS-U160"]
+belegg = ["VS-U146 punkt 15 og V5", "NS 8407 punkt 34.1.2", "OV-U89 punkt 11", "VS-U164"]
 utfall = "med videre"
-endring = "Innsigelsen gjelder bare kravpostene som bygger på varselet, og byggherren kan si at den bare gjelder noen av dem. Tilfellene regnes for hver kravpost (VS-U146 punkt 15). Bygger kravposten på flere varsler, er bare det som bygger på varselet, tapt (VS-U159 og VS-U160)."
+endring = "Byggherren skriver hva de godkjenner for hver kravpost hvis innsigelsen fører fram. Det er 0 når de ikke skriver noe annet (VS-U164). Tilfellene regnes for hver kravpost (VS-U146 punkt 15)."
 dekning = "begge"
 i_det_nye = "Innsigelse.tap med bare; TAPER_KRAVET med poster."
 dekker = ["M:F180"]
@@ -166,9 +166,9 @@ sted = [
   "kjerne/spor/vederlag/frysing.ts:vederlagsvirkninger",
   "kjerne/spor/vederlag/visning.ts:forskyvningIBrevet",
 ]
-belegg = ["LV-U85", "LV-U107"]
+belegg = ["LV-U85", "LV-U107", "VS-U164"]
 utfall = "med videre"
-endring = "For innsigelsen etter punkt 34.1.2 gjelder det bare kravpostene den rammer (VS-U146 punkt 15)."
+endring = "For innsigelsen etter punkt 34.1.2 gjelder det bare kravpostene der byggherren ikke godkjenner hele beløpet hvis innsigelsen fører fram (VS-U164)."
 dekning = "delvis"
 i_det_nye = "Forholdet som vilkår: Forholdet holdes for seg (Kjerne.avklart). Svaret sier ikke at beløpene er subsidiære til forholdet."
 tema = ["svaret, varslene og innsigelsene"]
@@ -590,9 +590,9 @@ sted = [
   "kjerne/spor/vederlag/utledning.ts:kravpostvarslene",
   "kjerne/spor/vederlag/utledning.ts:kravetVilleVaertVarselet",
 ]
-belegg = ["VS-U146 punkt 9", "NS 8407 punkt 34.3.3 og 34.4"]
+belegg = ["VS-U146 punkt 9", "NS 8407 punkt 34.3.3 og 34.4", "VS-U163", "VS-U164"]
 utfall = "med videre"
-endring = "Kravet er varselet når totalentreprenøren sier det, eller når saken ikke har et varsel etter bestemmelsen. Sier en senere versjon at den selv er varselet, er det den versjonen. Ellers viser den til den første (VS-U146 punkt 9). Det gjelder varslene etter alle bestemmelsene."
+endring = "Kravet er varselet når totalentreprenøren sier det, eller når saken ikke har et varsel etter bestemmelsen. Sier en senere versjon at den selv er varselet, er det den versjonen. Ellers viser den til den første (VS-U146 punkt 9). For punkt 33.4 og 34.1.2 viser kravet til alle varslene i saken (VS-U163 punkt 2 og VS-U164)."
 dekning = "modellen"
 i_det_nye = "varseletMaaVelges med Sted.brev. Prøven har DETTE_BREVET for 34.1.2 og 34.1.3."
 dekker = ["M:F479", "M:F2515c"]
@@ -1035,9 +1035,9 @@ dekker = ["X:kjerne/spor/vederlag/tekst.ts:kravetsDeler"]
 id = "VT-85"
 regel = "Kravet nevner ikke varselet etter punkt 34.1.2 når totalentreprenøren påberoper en endring, og varselet etter punkt 34.1.3 bare når kravet har den særskilte vederlagsjusteringen."
 sted = ["kjerne/spor/vederlag/tekst.ts:varsleneIKravet"]
-belegg = ["VS-U146 V5 og V6", "NS 8407 punkt 34.1.1"]
+belegg = ["VS-U146 V5 og V6", "NS 8407 punkt 34.1.1", "VS-U164"]
 utfall = "med videre"
-endring = "Kravet nevner de varslene hver kravpost bygger på (VS-U146 punkt 9)."
+endring = "Kravet nevner varslene etter punkt 34.1.2 i saken når totalentreprenøren ikke påberoper en endring (VS-U164), og de andre varslene hver kravpost bygger på (VS-U146 punkt 9)."
 dekning = "prøven"
 i_det_nye = "varslingen viser bare varslene kravpostene bygger på."
 dekker = ["M:F555"]

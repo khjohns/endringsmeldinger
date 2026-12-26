@@ -163,7 +163,7 @@ id = "U3"
 navn = "Forespørsel etter punkt 33.6.2, og svaret på den"
 part = "TE og BH"
 spor = ["frist"]
-kilde = ["punkt 33.6.2", "VS-U88", "VS-U149", "VS-U151", "VS-U154", "VS-U157", "VS-U161", "VS-U162", "OV-U99"]
+kilde = ["punkt 33.6.2", "VS-U88", "VS-U154", "VS-U157", "VS-U161", "VS-U163", "OV-U99"]
 finnes = "Ja. Fristen leser den."
 form = "Strukturert, egen. Byggherren spør, og totalentreprenøren svarer."
 naar = "Nå. Fristen løper fra forespørselen."
@@ -172,7 +172,7 @@ status = "naa"
 noekler = ["sende_foresporsel:frist", "svare_paa_foresporsel:*"]
 kommandoer = ["foresporsel", "foresporselssvar"]
 skjema = ["sende_foresporsel:frist", "svare_paa_foresporsel:*"]
-mangler = "Forespørselen skal gjelde ett varsel etter punkt 33.4, med én for hvert varsel (VS-U149, #3498), og følge varselet til hver sak der varselet brukes (VS-U151, #3498). Innsigelsen etter punkt 33.6.1 skal ikke lenger sperres når kravet svarer på forespørselen, og begge parter skal se forespørselen, svaret og bestemmelsen (VS-U154, #3498). Innsigelsen etter punkt 33.6.2 skal aldri sperres når byggherren har bedt om dagene i et brev (VS-U157, #3498), heller ikke når forespørselen står i en annen sak og kravet ikke viser til varselet (VS-U162, #3498). Et bytte til varselet byggherren spurte om, skal være svaret på forespørselen når den ikke er besvart (VS-U162, #3498). Løsningen skal vise når forespørselen ble sendt, og når den ble levert til prosjekthotellet (VS-U161, #3498). Varden åpner forespørselen i sporet, ikke fra `skjemaene` (U-2 i BF-47). Svaret på forespørselen åpner skjemaet for fristkravet, utenfor `skjemaene` (U-11 i BF-20)."
+mangler = "Byggherren skal skrive hva forespørselen gjelder, og kunne sende flere, også etter et krav med dager. Totalentreprenøren skal si om brevet svarer på en forespørsel, også fra en annen sak, og byggherren skal kunne vise til en forespørsel fra en annen sak (VS-U163, #3498). Innsigelsen etter punkt 33.6.1 skal ikke lenger sperres når kravet svarer på forespørselen, og begge parter skal se forespørselen, svaret og bestemmelsen (VS-U154, #3498). Innsigelsen etter punkt 33.6.2 skal aldri sperres når byggherren har bedt om dagene i et brev (VS-U157, #3498). Løsningen skal vise når forespørselen ble sendt, og når den ble levert til prosjekthotellet (VS-U161, #3498). Varden åpner forespørselen i sporet, ikke fra `skjemaene` (U-2 i BF-47). Svaret på forespørselen åpner skjemaet for fristkravet, utenfor `skjemaene` (U-11 i BF-20)."
 
 [[handling]]
 id = "U5"

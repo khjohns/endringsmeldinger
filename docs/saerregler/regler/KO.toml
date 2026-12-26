@@ -286,9 +286,9 @@ dekker = ["M:F1823d", "M:F141"]
 id = "KO-26"
 regel = "Saken har høyst ett varsel etter hver av bestemmelsene 32.2, 33.4, 34.1.2 og 34.1.3. Et nytt varsel etter den samme bestemmelsen avvises, og det første kan ikke flyttes."
 sted = ["kjerne/kommandoer/forutsetninger.ts:forutsetninger"]
-belegg = ["SK-12", "OV-U89 punkt 4"]
+belegg = ["SK-12", "OV-U89 punkt 4", "VS-U163"]
 utfall = "faller"
-grunn = "VS-U146 punkt 8, 9 og 11, V2, V6 og endringen av SK-12: Hver grunn kan varsles for seg. Se DO-13. Sperren etter at kravet er sendt, står i egne rader."
+grunn = "VS-U146 punkt 8, 9 og 11, V2, V6 og endringen av SK-12: Totalentreprenøren kan sende flere varsler etter samme bestemmelse (VS-U163 punkt 1). Se DO-13. Sperren etter at kravet er sendt, står i egne rader."
 dekker = ["K:kjerne/kommandoer/forutsetninger.ts:forutsetninger:VARSEL_REGISTRERT"]
 
 [[regel]]
@@ -305,9 +305,9 @@ dekker = ["M:F372"]
 id = "KO-28"
 regel = "Er vederlagskravet sendt, kan et varsel etter punkt 34.1.2 ikke sendes fra løsningen."
 sted = ["kjerne/kommandoer/forutsetninger.ts:forutsetninger"]
-belegg = ["OV-U89 punkt 3, slik VS-U146 endrer det"]
+belegg = ["OV-U89 punkt 3, slik VS-U146 endrer det", "VS-U164"]
 utfall = "med videre"
-endring = "Et nytt varsel tas imot også etter kravet når det gjelder en ny grunn (arbeidsvalget i «Endret innhold» i VS-U146)."
+endring = "Et nytt varsel tas imot også etter kravet, så lenge saken ikke er avsluttet eller stengt (VS-U164)."
 grunn = "DO-13, VE-22 og spørsmål 3 i kartlegging 4 sier at sperren står uendret. Teksten i vedtaket er nyere."
 dekning = "begge"
 i_det_nye = "Varsler tas imot også etter kravet. Ingen av dem kontrollerer at grunnen er ny"
@@ -317,9 +317,9 @@ dekker = ["K:kjerne/kommandoer/forutsetninger.ts:KRAVET_ER_SENDT:VEDERLAGSKRAV_S
 id = "KO-29"
 regel = "Er fristkravet sendt, kan et varsel etter punkt 33.4 ikke sendes fra løsningen."
 sted = ["kjerne/kommandoer/forutsetninger.ts:forutsetninger"]
-belegg = ["VS-U93 punkt 4, slik VS-U146 endrer det"]
+belegg = ["VS-U93 punkt 4, slik VS-U146 endrer det", "VS-U163"]
 utfall = "med videre"
-endring = "Et nytt varsel tas imot også etter kravet når det gjelder en ny grunn (arbeidsvalget i «Endret innhold» i VS-U146)."
+endring = "Et nytt varsel tas imot også etter kravet, så lenge saken ikke er avsluttet eller stengt (VS-U163 punkt 1)."
 grunn = "DO-13 sier at sperren står uendret. Teksten i vedtaket er nyere."
 dekning = "begge"
 i_det_nye = "Varsler tas imot også etter kravet. Ingen av dem kontrollerer at grunnen er ny"
@@ -459,9 +459,9 @@ dekker = ["M:F1823g"]
 id = "KO-42"
 regel = "Totalentreprenørens begrunnelse for at dagene ikke kan beregnes, må gjelde en forespørsel etter punkt 33.6.2 fra byggherren."
 sted = ["kjerne/kommandoer/forutsetninger.ts:henvisning"]
-belegg = ["NS 8407 punkt 33.6.2", "VS-U27", "VS-U146 V4"]
+belegg = ["NS 8407 punkt 33.6.2", "VS-U27", "VS-U146 V4", "VS-U163"]
 utfall = "med videre"
-endring = "Forespørselen gjelder ett varsel etter punkt 33.4 (VS-U149), og svaret kan stå i en annen sak der varselet brukes (VS-U151, DO-91)."
+endring = "Totalentreprenøren sier hvilken forespørsel brevet svarer på, også fra en annen sak (VS-U163 punkt 4, DO-91)."
 dekning = "modellen"
 i_det_nye = "kanBegrunnes og Arv"
 dekker = ["K:kjerne/kommandoer/forutsetninger.ts:henvisning:INGEN_FORESPORSEL"]
@@ -473,9 +473,10 @@ sted = [
   "kjerne/kommandoer/forutsetninger.ts:forutsetninger",
   "kjerne/kommandoer/kommando.ts:SKJEMA",
 ]
-belegg = ["VS-U88 punkt 3"]
-utfall = "faller"
-grunn = "VS-U149 og VS-U146 V4: Forespørselen gjelder ett varsel etter punkt 33.4, og byggherren oppgir hvilket. Se FR-38. Verken feilkode eller feilinnføring."
+belegg = ["VS-U88 punkt 3", "VS-U163"]
+utfall = "med videre"
+endring = "Byggherren skriver hva forespørselen gjelder. Den kan sendes så lenge saken ikke er avsluttet eller stengt (VS-U163 punkt 4)."
+grunn = "VS-U163 punkt 4: Forespørselen gjelder det byggherren skriver, og knyttes ikke til et varsel. Se FR-38. Verken feilkode eller feilinnføring."
 
 [[regel]]
 id = "KO-44"

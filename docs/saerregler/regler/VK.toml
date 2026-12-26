@@ -553,9 +553,9 @@ sted = [
   "kjerne/regler/vederlag.ts:paakrevd",
   "kjerne/regler/vederlag.ts:kontroller",
 ]
-belegg = ["VS-U146 punkt 12"]
+belegg = ["VS-U146 punkt 12", "VS-U164"]
 utfall = "med videre"
-endring = "Gjelder hvert varsel kravet bygger på, også etter punkt 34.3.3 og 34.4 (VE-15). Brevet nevner ikke varselet når byggherren aldri har hatt en innsigelse (VS-U146 punkt 16)."
+endring = "Gjelder hvert varsel kravet bygger på, også etter punkt 34.3.3 og 34.4 (VE-15). For varslene etter punkt 34.1.2 svarer byggherren samlet (VS-U164). Brevet nevner ikke varselet når byggherren aldri har hatt en innsigelse (VS-U146 punkt 16)."
 grunn = "Feil i dag: Er svaret en tekst og ikke ja eller nei, regnes spørsmålet som besvart, og svaret godkjenner kravet (VE-49)."
 dekning = "prøven"
 i_det_nye = "VARSELET_ER_UBESVART. Modellen kan ikke uttrykke et ubesvart spørsmål."
@@ -565,9 +565,9 @@ dekker = ["M:F282", "M:F283"]
 id = "VK-43"
 regel = "Innsigelsen etter punkt 34.1.2 eller 34.1.3 gjelder det første varselet løsningen kjenner etter bestemmelsen, ikke kravversjonen byggherren svarer på."
 sted = ["kjerne/spor/vederlag/kommando.ts:STANDPUNKTER_I_VEDERLAGET"]
-belegg = ["OV-U89 punkt 11"]
+belegg = ["OV-U89 punkt 11", "VS-U164"]
 utfall = "med videre"
-endring = "Den gjelder varslene kravposten viser til (VS-U146 punkt 9, VE-10)."
+endring = "Innsigelsen etter punkt 34.1.3 gjelder varslene kravposten viser til (VS-U146 punkt 9, VE-10). Innsigelsen etter punkt 34.1.2 er samlet og ikke knyttet til ett varsel (VS-U164)."
 dekning = "begge"
 i_det_nye = "kanGjoeres (varsler i kravposten); innsigelseneMot."
 dekker = ["M:F185", "M:F2762e"]
@@ -580,9 +580,9 @@ sted = [
   "kjerne/regler/vederlag.ts:beregnPreklusjon",
   "kjerne/spor/vederlag/format.ts:beloepILaget",
 ]
-belegg = ["VS-U146 punkt 15 og tabellen, V5", "OV-U89 punkt 11", "VS-U159", "VS-U160"]
+belegg = ["VS-U146 punkt 15 og tabellen, V5", "OV-U89 punkt 11", "VS-U164"]
 utfall = "med videre"
-endring = "Den gjelder bare kravpostene som bygger på varselet, og byggherren kan si at den bare gjelder noen av dem (VE-11). Bygger kravposten på flere varsler, er bare det som bygger på varselet, tapt (VS-U159 og VS-U160)."
+endring = "Byggherren skriver hva de godkjenner for hver kravpost hvis innsigelsen fører fram. Det er 0 når de ikke skriver noe annet. Har kravposten ikke noe beløp, beskriver de med ord hva som eventuelt står igjen (VS-U164)."
 dekning = "begge"
 i_det_nye = "Innsigelse.tap med bare; TAPER_KRAVET og poster."
 dekker = ["M:F393"]
@@ -635,7 +635,7 @@ sted = [
 ]
 belegg = ["VS-U146 punkt 15", "OV-U89 punkt 8", "KA-U88 punkt 3", "VS-U159"]
 utfall = "med videre"
-endring = "Bygger kravposten på flere varsler, og gjelder innsigelsen bare noen av dem, oppgir byggherren tallet for den delen, og løsningen regner ut resten (VS-U159)."
+endring = "Bygger kravposten på flere varsler, og gjelder innsigelsen bare noen av dem, kan byggherren oppgi tallet for den delen (VS-U146 punkt 15). Gjelder innsigelsene ulike deler av kravposten, regner løsningen ut tallene (VS-U159)."
 dekning = "begge"
 i_det_nye = "tallKanStemme (talleneFaller); svaret (UGYLDIG_BELOEP, BELOEPET_ER_FOR_HOEYT)."
 tema = ["negative beløp"]
@@ -1380,9 +1380,9 @@ sted = [
   "kjerne/spor/vederlag/kommando.ts:spoersmaaleneIVederlaget",
   "kjerne/regler/vederlag.ts:stilteSpoersmaal",
 ]
-belegg = ["VS-U146 punkt 12"]
+belegg = ["VS-U146 punkt 12", "VS-U164"]
 utfall = "med videre"
-endring = "Spørsmålene om varslene stilles for hvert varsel, også etter punkt 34.3.3 og 34.4 (VE-15)."
+endring = "Spørsmålene om varslene stilles for hvert varsel, også etter punkt 34.3.3 og 34.4 (VE-15), men samlet for varslene etter punkt 34.1.2 (VS-U164)."
 dekning = "mangler"
 i_det_nye = "Skjemaet: Ingen liste over spørsmålene."
 tema = ["skjemaene og hva som tilbys"]

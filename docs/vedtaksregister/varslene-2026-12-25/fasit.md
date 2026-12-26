@@ -6,7 +6,7 @@ L1–L11 er [lista](https://github.com/khjohns/endringsmeldinger/issues/3462#iss
 
 | ID | Fasit | Kilde |
 | --- | --- | --- |
-| N1 | a) I kravet, for P1. Nei. b) 3.10, datoen TE oppgir. c) Nei, saken har et varsel, så TE må velge. d) Kravet selv, 1.11 | L5 |
+| N1 | a) I kravet, for P1. Nei. b) 3.10, datoen TE oppgir. c) Ja, men da bygger det ikke på e-posten. Den kan TE vise til i et kort brev etterpå. d) Kravet selv, 1.11 | L5, svar 77 D, VS-U164 |
 | N2 | a) Ingen krav og ingen svar i utfallet. b) TE sender påberopelsen og kravet, BH svaret og TE godtakelsen, alle som brev. c) At forholdet og de 400 ble godkjent i e-posten 12.10. Brevet er fra 5.11. d) Nei. De kan be om brevet i et innlegg | L1, L2, P |
 | N3 | a) Det e-posten ikke svarer på, her varselet. b) De 400 ble gitt i e-posten 12.10. Innsigelsen har bare datoen for brevet, 20.10. c) Nei | P, L4 |
 | N4 | a) Nei. De 350 er nye i brevet. b) 350 av 500. c) Partene. E-posten står fortsatt i saken | P: De 350 følger ikke av e-posten. L1 |
@@ -14,7 +14,7 @@ L1–L11 er [lista](https://github.com/khjohns/endringsmeldinger/issues/3462#iss
 | N6 | a) Legger til e-posten og sier i et kort brev at P1 bygger på den. Nei. b) Uendret: Prisene justeres bare slik BH måtte forstå hvis innsigelsen fører fram, og ellers er justeringen godkjent. c) I et nytt svar på kravet, uten innsigelsen. d) Innsigelsen mot e-posten har datoen for det nye svaret. Brevet sier også at innsigelsen mot kravet som varsel ble gitt 2.11 | L9, L4, 8025553244 punkt 3 |
 | N7 | a) Ja. b) At påberopelsen i sak 1 ble trukket 8.10. c) Nei. d) Som en innsigelse i svaret på kravet i sak 2. Nei | L5, L10, S33, GR-U40 punkt 10 |
 | N8 | a) Begge. b) Innsigelsen gjelder bare varselet etter 34.1.3. 40 hvis den fører fram, og ellers 100. c) Bare varselet etter 34.1.3. d) Ja, hvis TE sier det. To | L5, L6, K1, OV-U89 punkt 8 og 13 |
-| N9 | a) Ja. b) Overtakelsen: 6 dager hvis innsigelsen fører fram, og ellers 14. Delfristen: 5 dager | L5, L6, VS-U88 punkt 1, 2 og 12 |
+| N9 | a) Nei. Kravet viser til alle varslene i saken. b) Overtakelsen: 6 dager hvis innsigelsen fører fram, og ellers 14. Delfristen: 5 dager | L5, L6, VS-U88 punkt 1, 2 og 12, svar 76 D, VS-U163 punkt 2 |
 | N10 | a) Ja. b) Ja. c) Hele kravet på fristforlengelse er tapt. d) Nei | L1, P, D2, VS-U88 punkt 3, NS 8407 punkt 33.6.2 |
 | N11 | a) BH legger den inn i skjemaet for ny endringsordre, med datoen 9.10 og dagene for hver frist. b) Nei. c) Nei, saken er stengt. TE starter en ny sak. d) Lar være å ta med saken, og svarer på kravet i et brev | L8, R11, R15, EO-U49 punkt 5, 12, 35 og 71 |
 | N12 | a) Ja. b) Nei. c) Nei. d) Ja | EO-U49 punkt 12, L1, L5 |
@@ -117,7 +117,7 @@ Skrevet fra svarene i [8070965177](https://github.com/khjohns/endringsmeldinger/
 | N44 | a) Ja. b) At påberopelsen er trukket, med datoen. c) Ja. d) Ja, begge | Svar 53 b A og 55 B, KA-U95, KA-U96 |
 | N45 | a) At prisene bare justeres slik de måtte forstå. Ikke noe beløp. b) At de godkjenner at enhetsprisene justeres. c) At prisene justeres slik BH måtte forstå, uten et beløp | Svar 56 a B, VS-U148, OV-U115 punkt 5 |
 | N46 | a) Ja. Løsningen hindrer det ikke, og viser når BH ba om dagene og når TE svarte. Partene avgjør om innsigelsen fører fram. b) Så lenge BH kan svare på kravet. Det er ingen annen grense i løsningen | Svar 67 B, VS-U154 |
-| N47 | a) Nei, men de kan. b) Ja. c) 0 for stein og 8 for vinterarbeid hvis innsigelsen fører fram, og ellers 6 og 8. d) Ja, for begge. Løsningen hindrer det ikke. e) Nei. BH sier hva de godkjenner for hvert varsel | Svar 58, 16 B, 67 B og 68 A, VS-U149, VS-U155, punkt 15, V2 og V4 |
+| N47 | a) Nei, som hovedregel. De kan varsle når de er i tvil. b) Ja. c) 6 hvis innsigelsen fører fram, og ellers 11. d) Ja. Løsningen hindrer det ikke. e) Nei. BH sier i begrunnelsen hvilke dager innsigelsen gjelder | Svar 16 B, 67 B og 76 D, VS-U163 punkt 1 og 3–6 |
 
 ## Lagt til med svarene 59–61
 
@@ -126,8 +126,8 @@ Skrevet fra svarene i [8074296313](https://github.com/khjohns/endringsmeldinger/
 | ID | Fasit | Kilde |
 | --- | --- | --- |
 | N48 | a) Nei. Saken er avsluttet. b) Nei. Endringsordren kan sendes uten å ta med saken, også om svikt. c) I en ny sak. Varselet er fra 3.2. d) At avslaget ble godtatt 20.2. e) Nei, det må sendes på nytt | Svar 59 B, punkt 10 og 20, OV-U146 punkt 3 |
-| N49 | a) Ja. Forespørselen følger varselet, og TE mottok den 1.3. b) Ja. Løsningen hindrer det ikke, og den nye saken viser forespørselen og svaret 5.3. Partene avgjør om innsigelsen fører fram | Svar 59 B og 67 B, punkt 20, V4 og «V4 og V3» |
-| N50 | a) Ja, for alle de 11. Løsningen hindrer det ikke, og viser når BH ba om dagene og når TE svarte. Partene avgjør om innsigelsen fører fram. b) De trenger ikke si hvilket varsel de 5 dagene bygde på da de ble krevd 1.3. c) Ja, når BH mener at svaret 15.3 kom for sent etter forespørselen | Svar 67 B, VS-U154, V4 |
+| N49 | a) Ja. De viser til forespørselen i den gamle saken. b) Ja. Løsningen hindrer det ikke, og den nye saken viser når forespørselen ble sendt og levert, og svaret 5.3. Partene avgjør om innsigelsen fører fram | Svar 67 B og 76 D, VS-U163 punkt 5, «V4 og V3» |
+| N50 | a) Ja, for alle de 11. Løsningen hindrer det ikke, og viser når BH ba om dagene og når TE svarte. Partene avgjør om innsigelsen fører fram. b) Nei. c) Ja, når BH mener at svaret 15.3 kom for sent etter forespørselen | Svar 67 B, VS-U154, V4 |
 | N51 | a) Ja. b) 0 for betong og 80 for armering. c) Bare betong. Armeringen bygger på et annet varsel. d) Ja | Svar 61 A, OV-U152, punkt 9 og 15 |
 
 ## Lagt til med svarene 62–73 og arbeidsvalgene oppdragsgiver har godkjent
@@ -137,35 +137,35 @@ Skrevet fra [svaret på 62–65](https://github.com/khjohns/endringsmeldinger/is
 | ID | Fasit | Kilde |
 | --- | --- | --- |
 | N52 | a) Ja, for de 13. b) Nei. Da er det sammenfall om 0 dager. c) Nei. Saken er avsluttet. d) 13 | Svar 62 A og 69 A, FO-U11, FO-U12, FO-U10 punkt 1, punkt 12 og 20 |
-| N53 | a) Ja. b) Ja. c) Ja, for alle de 8. KOE-2 viser svaret fra KOE-1. d) Nei. TE har alt krevd dager som bygger på varselet. e) Ja, svaret fra KOE-1 følger ikke med | Svar 63 A og 67 B, VS-U151, VS-U149, punkt 10. d) er lest ut av svaret |
+| N53 | a) Ja. b) Ja. c) Ja, for alle de 8. d) Ja, så lenge KOE-1 ikke er avsluttet eller stengt. e) Ja, svaret fra KOE-1 følger ikke med | Svar 67 B og 76 D, VS-U163 punkt 4 og 5, punkt 10 |
 | N54 | a) Ja, uten å ta med saken. b) De 5 dagene er med. c) Ingenting. Den er fortsatt avsluttet. d) Ja. e) I en ny sak | Svar 64 A, EO-U78, EO-U77 punkt 1, punkt 7 og 20. d) er lest ut av svaret |
 | N55 | a) Ja, mot alle de 6. Løsningen hindrer det ikke, og viser når BH ba om dagene og når TE svarte. Partene avgjør om innsigelsen fører fram. b) Nei | Svar 67 B, VS-U154 |
 | N56 | a) Ikke noe. b) Ja, for alle de 11. c) De kan bytte til e-posten som varsel i et kort brev, men trenger det ikke | Svar 67 B, VS-U154, punkt 11 |
-| N57 | a) 0 hvis svaret om stein kom for sent, 0 hvis fremdriften ikke ble hindret, og ellers 14. b) I begrunnelsen. c) 0 | V27 A, punkt 15 |
-| N58 | Ja. Løsningen hindrer det ikke, og den nye saken viser forespørselen og svaret 5.3 | Svar 67 B, VS-U154, VS-U151 |
+| N57 | a) 0 hvis svaret om fasaden kom for sent og fremdriften ikke ble hindret, 0 hvis bare fremdriften ikke ble hindret, og ellers 14. b) I begrunnelsen. c) 0 | V27 A, punkt 15, VS-U163 punkt 6 |
+| N58 | Ja. Løsningen hindrer det ikke, og den nye saken viser forespørselen og svaret 5.3 | Svar 67 B, VS-U154, VS-U163 punkt 5 |
 | N59 | a) Nei, den er frafalt for de 60. b) Resten er avslått, og innsigelsen vises med svaret den ble gitt i | Nr. 3, punkt 12 |
 | N60 | a) Begge postene samlet. b) 14 | Nr. 4 og 5, EO-U73 punkt 2, EO-U77 punkt 4 |
 | N61 | a) Ikke noe for utgiftene som var påløpt, og 1 000 kr for resten. b) Nei, bare at prisene justeres slik de måtte forstå. De 1 000 kr står i begrunnelsen. c) I begrunnelsen | Svar [66 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075225619), VS-U153, svar 56 a B |
 | N62 | a) Ja. b) At BH ba om dagene 10.3, at TE svarte 15.3 med 10 dager, og hva punkt 33.6.2 fjerde ledd sier. Begge ser det. c) 4. d) Partene | Svar [67 B](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075591437), VS-U154, punkt 12 |
-| N63 | a) Nei. b) 0 for stein og 5 for vinterarbeid hvis innsigelsen fører fram, og ellers 6 og 5. c) 5. d) De sender et nytt krav | Svar [68 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075676151), VS-U155, punkt 12 og 15 |
-| N64 | a) Ja. Løsningen hindrer det ikke. b) 0 dager hvis innsigelsen fører fram, og ellers 14. BH sier hvilken forespørsel og hvilke dager innsigelsen gjelder. Løsningen viser begge at BH spurte om varselet 1.3, når forespørselen ble sendt og levert til prosjekthotellet, at TE ikke svarte, og at kravet bygger på varselet 3.3. c) 0 | Svar [71 B](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8076666159), VS-U157, svar 75 A, VS-U161, punkt 12 |
+| N63 | a) Nei. b) 5 hvis innsigelsen fører fram, og ellers 11. c) 5. d) De sender et nytt krav | Svar [68 A](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8075676151) og 76 D, VS-U155, VS-U163 punkt 5 og 6, punkt 12 |
+| N64 | a) Ja. Løsningen hindrer det ikke. b) 0 dager hvis innsigelsen fører fram, og ellers 14. Løsningen viser når forespørselen ble sendt og levert til prosjekthotellet, og kravet 1.5. Den sier ikke at svaret mangler. c) 0 | Svar [71 B](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8076666159), 75 A og 76 D, VS-U157, VS-U163 punkt 4 og 5, punkt 12 |
 | N65 | a) Ja. b) At BH avslår at enhetsprisene justeres, og at de bare justeres slik BH måtte forstå hvis avslaget ikke fører fram. Ikke noe beløp. c) At enhetsprisene ikke justeres. d) Nei. Partene avgjør det | Svar [72 B](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8076666159), VS-U158, V7. c) er lest ut av svaret, og d) er et arbeidsvalg |
 | N66 | a) Nei. b) Laste opp et referat eller et notat | Svar [73 B](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8076666159), OV-U153, punkt 2 |
 
 ## Lagt til med svarene 26.12
 
-Skrevet fra svarene på [74](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086785413), [V30–V36](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082) og [75](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086917752), og arbeidsvalget [V38](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086856496). N64 b er rettet etter 75 A. N47 og N50 er uendret, for de gjelder bare innsigelsen etter punkt 33.6.2. De er ikke prøvd på noen leser.
+Skrevet fra svarene på [74](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086785413), [V30, V31 og V33](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086427082), [75](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086917752) og [76 og 77](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088068658), og arbeidsvalget [V38](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8086856496). Forløpene over der to grunner etter 33.4 delte dagene, og N1 c, N9 a og N53 d, er rettet etter 76 D og 77 D. De nye og de rettede er ikke prøvd på noen leser.
 
 | ID | Fasit | Kilde |
 | --- | --- | --- |
-| N67 | a) 5 av dagene for stein og 6 for vinterarbeid, hvilket varsel og hvilken forespørsel hver del gjelder, og at de ellers godkjenner dem. b) 0 hvis begge innsigelsene fører fram, 6 hvis bare den om stein gjør det, og 11 hvis ingen gjør det. c) Nei. Løsningen regner ut tallet, og det er 0. d) 0. e) Nei | Svar 74 A, VS-U159, punkt 12 og 15 |
-| N68 | a) 9 hvis innsigelsen fører fram, og ellers 11. b) Nei. Innsigelsen gjelder ikke de dagene | Svar 74 A, VS-U159. At BH fordeler også når bare noen av delene har en innsigelse, er lest ut |
+| N67 | a) Delene, 120 for betongen og 80 for armeringen, hvilken innsigelse som gjelder hver del, hva de godkjenner, og de 40. b) 40 hvis begge innsigelsene fører fram, 120 hvis bare den om betongen gjør det, og ellers 200. Løsningen regner ut tallene. c) 40. d) Nei | Svar 74 A, VS-U159, punkt 12 og 15. At BH fordeler når den ene innsigelsen er etter 34.1.2, er lest ut (VS-U164) |
+| N68 | a) Nei, som hovedregel. b) Varslet om tegning 2 for seg og krevd dagene i en ny sak. Løsningen foreslår en ny sak når årsaken er ny, og TE avgjør. c) 11 hvis innsigelsen fører fram, og ellers 15. d) 11. e) Partene | Svar 76 D, VS-U163 punkt 1 og 3, punkt 12 |
 | N69 | a) Avslaget. b) Enhetsprisene uten justering og uten utgiftene som alt var påløpt. c) Ja. Svaret sier først regningsarbeid, og at enhetsprisene ikke justeres hvis enhetspriser likevel gjelder. d) Regningsarbeid, uten utgiftene som alt var påløpt | V30, V31 og V33, VS-U160. b) om utgiftene er et arbeidsvalg (V38) |
-| N70 | a) Bare det som bygger på varselet 20.3. b) Det følger det BH ellers sier om oppgjørsformen, her at enhetsprisene ikke justeres | V32, VS-U160, svar 74 A |
+| N70 | a) De beskriver det med ord, her at fasaden står igjen, og at enhetsprisene ikke justeres for den. b) Kravposten er tapt hvis innsigelsen fører fram | Svar 77 D, VS-U164 |
 | N71 | a) At den ble sendt 10.3 og levert til prosjekthotellet 11.3. b) Nei. De skriver det i begrunnelsen. c) Partene. d) Ja, som før | Svar 75 A, VS-U161, VS-U156 |
-| N72 | a) At BH regner 6 av de krevde dagene til stein og 8 til vinterarbeid, og godkjenner 4 og 8. b) 8 hvis innsigelsen fører fram, og ellers 12 | Svar 71 B og 74 A, VS-U157, VS-U159 |
-| N73 | a) Brevet med byttet, 25.3. b) Nei. c) Ja | V35, VS-U162 |
-| N74 | a) Ja. b) At forespørselen ble sendt i KOE-1 og gjaldt varselet om stein. c) Partene | V36, VS-U162, VS-U157 |
+| N72 | a) Ja, så lenge saken ikke er avsluttet eller stengt. b) Brevet sier hva forespørselen gjelder, og at TE alt har krevd dager. Løsningen viser hva punkt 33.6.2 sier om det. c) Det brevet TE sier svarer på den | Svar 76 D, VS-U163 punkt 4 |
+| N73 | a) Nei. b) Ja. c) Ja, når de har en innsigelse, til et krav viser til det. d) Nei. Det viser til begge | Svar 76 D, VS-U163 punkt 2, punkt 16 |
+| N74 | a) Ja. b) Når forespørselen ble sendt og levert, og når TE krevde dagene. Den sier ikke at svaret mangler. c) Partene | Svar 76 D, VS-U163 punkt 4 og 5 |
 
 ## Forløpene fra utkast 14 som ikke er med
 

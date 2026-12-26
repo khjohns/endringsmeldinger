@@ -6,7 +6,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 
 |  | Rader | Gjenstår | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- |
-| **Kjernen** | 1495 | 1214 | 0 | 281 | 239 |
+| **Kjernen** | 1495 | 1212 | 0 | 283 | 240 |
 | **Serveren og basen** | 477 | 227 | 238 | 12 | 81 |
 
 ## Per del
@@ -16,8 +16,8 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 | [Forholdet, bortfallet og saken på en tidligere dag (FH)](#fh) | 136 | 107 | 0 | 29 | 18 |
 | [Vederlaget: kravet, svaret og utregningen (VK)](#vk) | 123 | 106 | 0 | 17 | 18 |
 | [Vederlaget: det som fryses, leses og står i brevet (VT)](#vt) | 140 | 120 | 0 | 20 | 37 |
-| [Fristen (FT)](#ft) | 125 | 104 | 0 | 21 | 10 |
-| [Hva partene kan sende (KO)](#ko) | 185 | 127 | 0 | 58 | 48 |
+| [Fristen (FT)](#ft) | 125 | 101 | 0 | 24 | 10 |
+| [Hva partene kan sende (KO)](#ko) | 185 | 128 | 0 | 57 | 49 |
 | [Skrivingen og kontrollen av den lagrede saken (SK)](#sk) | 187 | 138 | 0 | 49 | 11 |
 | [Formatet, leseren og hendelsestypene (LF)](#lf) | 154 | 135 | 0 | 19 | 32 |
 | [Endringsordren, bestridelsen, tellingen og rapporten (EB)](#eb) | 153 | 146 | 0 | 7 | 42 |
@@ -37,7 +37,7 @@ En rad kan ha flere temaer, og noen har ingen.
 | Bestridelse og fradrag | 143 | 133 | 1 | 9 | 30 |
 | Brevet | 117 | 117 | 0 | 0 | 13 |
 | Rapporten, sakslisten og visningen | 109 | 109 | 0 | 0 | 14 |
-| Flere saker | 110 | 103 | 2 | 5 | 23 |
+| Flere saker | 110 | 102 | 2 | 6 | 23 |
 | Svaret, varslene og innsigelsene | 89 | 89 | 0 | 0 | 16 |
 | Fristberegning | 101 | 84 | 12 | 5 | 18 |
 | Endringsordren og flere saker | 76 | 76 | 0 | 0 | 20 |
@@ -538,9 +538,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | FT-11 | En registrert frist kan ikke byttes med en annen frist i samme rad i en ny versjon. Den må trekkes, og den andre legges til. | gjenstår |  |
 | FT-12 | En frist som ikke er registrert, kan i en ny versjon erstattes med den registrerte fristen, eller få nummeret eller navnet rettet. Det er en erstatning og ikke et trekk, og fristen beholder den faste ID-en. Er raden alt erstattet med en registrert frist, kan den gamle formen ikke komme tilbake i den. | gjenstår |  |
 | FT-13 | En frist som er trukket, kan tas med igjen i en senere versjon. Den er da den samme fristen, med den samme faste ID-en, og ikke en ny. | gjenstår |  |
-| FT-15 | Byggherren kan sende forespørselen etter punkt 33.6.2 fra løsningen så lenge totalentreprenøren ikke har krevd dager. Etterpå avvises den, både når den sendes og når saken leses, også når kravet er trukket. | gjenstår |  |
-| FT-17 | Har totalentreprenøren svart på en forespørsel med en begrunnelse uten dager, kan byggherren ikke sende en ny forespørsel fra løsningen. | gjenstår |  |
-| FT-18 | Byggherren kan sende høyst én forespørsel fra løsningen i saken. Det gjelder også når den første er falt bort. | gjenstår |  |
 | FT-19 | Forespørselen løsningen lager, ber om antall dager med begrunnelse, eller en begrunnelse for hvorfor de ikke kan beregnes. Den sier at svaret må komme uten ugrunnet opphold etter mottaket, og at kravet ellers tapes. Den har egen overskrift. | gjenstår |  |
 | FT-20 | Løsningen regner ikke ut noen siste dag for å svare på forespørselen eller på kravet, og utleder ingen følge når totalentreprenøren ikke svarer. Følgen av et sent svar kommer bare når byggherren gjør innsigelsen i et svar på kravet. | gjenstår |  |
 | FT-21 | Totalentreprenøren kan bare svare én gang på forespørselen med en begrunnelse uten dager, og ikke etter at den er besvart med begrunnelse eller krav. | gjenstår |  |
@@ -623,7 +620,10 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | FT-124 | Byggherren kan sende svaret på fristkravet uten begrunnelse, også når de mener at varselet eller svaret på forespørselen kom for sent, eller at fremdriften ikke ble hindret. | gjenstår |  |
 | FT-125 | Regelsettet for fristsvaret har egne spørsmål når kravet er et varsel uten dager, eller når begrunnelsen er utsatt. Ved utsatt begrunnelse stilles bare spørsmålet om hindringen. | faller | VS-U146 punkt 12: Byggherren svarer for hvert varsel kravet bygger på. Grenene nås heller ikke i dag, for kjernen leser alltid kravet som spesifisert. |
 | FT-14 | Et krav lagt til som dokument prøves bare mot kravversjonene som ble sendt før det, også når fristen senere ble registrert. De andre versjonene avgjør fortsatt hvilken fast ID en frist har. | faller | OV-U150 punkt 1: Et krav i et dokument er dokumentasjon og går ikke inn i rekken av krav. |
+| FT-15 | Byggherren kan sende forespørselen etter punkt 33.6.2 fra løsningen så lenge totalentreprenøren ikke har krevd dager. Etterpå avvises den, både når den sendes og når saken leses, også når kravet er trukket. | faller | VS-U163 punkt 4: Byggherren kan be om dagene også etter et krav med dager, så lenge saken ikke er avsluttet eller stengt. Brevet sier at dagene alt er krevd, og løsningen viser hva punkt 33.6.2 sier om det. |
 | FT-16 | Også et krav om dager i et dokument stopper forespørselen etter punkt 33.6.2. | faller | OV-U150 punkt 1: Et krav om dager i et dokument hindrer ikke byggherren i å be om dagene. |
+| FT-17 | Har totalentreprenøren svart på en forespørsel med en begrunnelse uten dager, kan byggherren ikke sende en ny forespørsel fra løsningen. | faller | VS-U163 punkt 4: Byggherren kan be om dagene så lenge saken ikke er avsluttet eller stengt, også etter en begrunnelse. |
+| FT-18 | Byggherren kan sende høyst én forespørsel fra løsningen i saken. Det gjelder også når den første er falt bort. | faller | VS-U163 punkt 4: Byggherren kan sende flere forespørsler så lenge saken ikke er avsluttet eller stengt. |
 | FT-25 | Et krav i et dokument som er datert før forespørselen, svarer ikke på den. Forespørselen er likevel ikke lenger ubesvart, totalentreprenøren kan ikke begrunne, og hverken innsigelsen etter punkt 33.6.2 eller vernet mot punkt 33.6.1 får virkning. Det gjelder også for et krav som alt hadde svart på forespørselen. Svarene som er sendt, står. | faller | OV-U150 punkt 1 og 3: Et krav i et dokument endrer ikke utfallet. VS-U88 punkt 4, siste setning, har da ikke noe å gjelde for. |
 | FT-26 | Et krav lagt til og datert samme dag som forespørselen, regnes ikke som sendt før den. Det svarer på forespørselen. | faller | Verken feilkode eller feilinnføring. OV-U150 punkt 1: Bare et brev svarer på forespørselen, og rekkefølgen mellom brevene er kjent. |
 | FT-38 | Et svar lagt til som dokument vurderes mot det første varselet etter punkt 33.4 med datoene slik de var den dagen svaret oppgir, og ikke slik saken er nå. | faller | OV-U150 punkt 1 og 3, og VS-U146 om MM-U71: Svaret er et brev og leses med opplysningene som gjaldt da det ble sendt. |
@@ -633,7 +633,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | FT-48 | Et svar i et dokument som ikke nevner varselet etter punkt 33.4, svaret på forespørselen eller antall dager, leses med innsigelsen byggherren gjorde før. Innsigelsen mot varselet eller svaret på forespørselen gir 0 dager i sitt lag. Innsigelsen mot antall dager etter punkt 33.6.1 leses bare med når den ble gjort mot den samme kravversjonen. Laget står da uten tall, for det gamle dagtallet følger ikke med. Svaret må fortsatt si om fremdriften ble hindret, og ha dagene for hver frist. | faller | OV-U150 punkt 1 og 3 og VS-U146 punkt 12: Bare et brev endrer utfallet, og en innsigelse svaret ikke har, er frafalt. |
 | FT-49 | Er spørsmålet om en innsigelse ubesvart i utkastet, og byggherren har gjort innsigelsen i et tidligere svar, regnes lagene med innsigelsen. | faller | VS-U146 punkt 12 (og endringen av KA-U52 punkt 9 og 10): En tidligere innsigelse står ikke mot en ny versjon, og byggherren tar stilling i hvert svar. |
 | FT-58 | En innsigelse etter punkt 33.6.1 som ikke rammer noen dager (upåvirket), hindrer ikke sammenfall. | faller | VS-U146 punkt 12: Bare en merknad etter punkt 34.4 hindrer ikke sammenfall. Tilfellet oppstår ikke i fristen i dag, siden hver innsigelse rammer dagene. |
-| FT-59 | Innsigelsene etter punkt 33.4, 33.6.2 og 33.6.1 gjelder alltid alle fristene i kravet, og hver frist har like mange lag. Dager som er upåvirket av innsigelsen, er ikke forstått. | faller | VS-U146 punkt 15 og endringen av LV-U85 punkt 7: Innsigelsen gjelder fristene som bygger på varselet, og byggherren kan si at den bare gjelder noen av dem. Hver frist har sine egne tall, og en frist uten innsigelse står uten vilkår. |
+| FT-59 | Innsigelsene etter punkt 33.4, 33.6.2 og 33.6.1 gjelder alltid alle fristene i kravet, og hver frist har like mange lag. Dager som er upåvirket av innsigelsen, er ikke forstått. | faller | VS-U163 punkt 3 og endringen av LV-U85 punkt 7 i VS-U146: Byggherren skriver hvor mange dager de godkjenner for hver frist, så innsigelsen kan gjelde bare noen av fristene eller dagene. En frist uten innsigelse står uten vilkår. |
 | FT-69 | Er kravet selv varselet etter punkt 33.4, kan byggherren svare bare på varselet i kravet. Brevet sier da at kravet er ubesvart, og svarene på varselet i ulike kravversjoner er én kjede. | faller | VS-U146 punkt 16: Byggherren kan bare svare på varselet for seg så lenge ikke noe krav bygger på det. Et krav som selv er varselet, bygger på det. |
 | FT-70 | Oppgir totalentreprenøren et tidligere varsel i kravskjemaet, skriver løsningen det som et eget registrert brev foran kravet. Brevet med varselet må ligge ved. | faller | VS-U146 punkt 9 og 10 og OV-U150 punkt 2: Kravet viser til varselet i et brev, et dokument eller et tidligere krav, for hver frist. At et dokument kravet bygger på, ligger ved, følger av OV-U150 punkt 3. |
 | FT-71 | Står brevet med varselet etter punkt 33.4 alt i saken, avvises et krav som legger ved det samme brevet eller et av vedleggene på nytt. Vedleggene sammenliknes på innholdet. | faller | VS-U146 punkt 9 og 10: Kravet viser til varselet i saken, og registreringen sperren verner, faller (FR-02, FR-25). Dokumentet legges ved brevet (OV-U150 punkt 3). |
@@ -663,6 +663,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | KO-28 | Er vederlagskravet sendt, kan et varsel etter punkt 34.1.2 ikke sendes fra løsningen. | gjenstår, **uten test** |  |
 | KO-34 | Varselet etter punkt 32.2 kan ikke sendes som et eget varsel fra løsningen. Der er påberopelsen varselet. | gjenstår, **uten test** |  |
 | KO-42 | Totalentreprenørens begrunnelse for at dagene ikke kan beregnes, må gjelde en forespørsel etter punkt 33.6.2 fra byggherren. | gjenstår, **uten test** |  |
+| KO-43 | Forespørselen etter punkt 33.6.2 oppgir ikke hvilket varsel den gjelder, og krever bare at påberopelsen er sendt. | gjenstår, **uten test** |  |
 | KO-44 | Begrunnelsen for at dagene ikke kan beregnes, må ha en tekst. | gjenstår, **uten test** |  |
 | KO-45 | Har byggherren svart på det siste kravet, avvises et nytt førstegangssvar. Byggherren sender et nytt svar som erstatter det forrige. | gjenstår, **uten test** |  |
 | KO-46 | Byggherren kan bare sende et svar som erstatter et annet, når det siste kravet er besvart. | gjenstår, **uten test** |  |
@@ -778,11 +779,10 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | KO-185 | Byggherren trenger ikke begrunne svaret på vederlaget eller fristen, heller ikke når det er et avslag eller bare gjelder hvis avslaget på forholdet ikke fører fram. | gjenstår |  |
 | KO-11 | Etter at totalentreprenøren har godtatt avslaget på forholdet, kan byggherren svare på nytt på forholdet, og et svar som godkjenner det eller frafaller pålegget, åpner saken. | faller | VS-U146 punkt 20 og OV-U151: Byggherren kan ikke svare på nytt i en avsluttet sak. Verken feilkode eller feilinnføring. Virkningen regnes ut i forholdet (FO-35 og FO-36). |
 | KO-19 | Et krav eller varsel sendt utenfor løsningen kan legges til etter at påberopelsen er trukket, når det ble sendt senest samme dag som trekket. Er det sendt senere, avvises det. | faller | Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). Verken feilkode eller feilinnføring. |
-| KO-26 | Saken har høyst ett varsel etter hver av bestemmelsene 32.2, 33.4, 34.1.2 og 34.1.3. Et nytt varsel etter den samme bestemmelsen avvises, og det første kan ikke flyttes. | faller | VS-U146 punkt 8, 9 og 11, V2, V6 og endringen av SK-12: Hver grunn kan varsles for seg. Se DO-13. Sperren etter at kravet er sendt, står i egne rader. |
+| KO-26 | Saken har høyst ett varsel etter hver av bestemmelsene 32.2, 33.4, 34.1.2 og 34.1.3. Et nytt varsel etter den samme bestemmelsen avvises, og det første kan ikke flyttes. | faller | VS-U146 punkt 8, 9 og 11, V2, V6 og endringen av SK-12: Totalentreprenøren kan sende flere varsler etter samme bestemmelse (VS-U163 punkt 1). Se DO-13. Sperren etter at kravet er sendt, står i egne rader. |
 | KO-35 | Et varsel etter punkt 32.2 sendt utenfor løsningen kan legges til med virkning etter at påberopelsen er sendt. | faller | Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). Påberopelsen viser til dokumentet. Se FO-06. Verken feilkode eller feilinnføring. |
 | KO-37 | Et varsel etter en annen bestemmelse enn 34.3.3 og 34.4 kan ikke ha en beskrivelse av hva det gjelder. | faller | VS-U146 punkt 8: Hvert varsel fra løsningen sier hva det gjelder. Har bare UGYLDIG_FORM, og ingen feilinnføring. |
 | KO-39 | Ett brev kan ikke ha to varsler etter den samme bestemmelsen, unntatt etter punkt 34.3.3 og 34.4. | faller | VS-U146 punkt 8 og V2 og V6: Et varsel gjelder én ting, og flere hindre eller utgifter kan varsles hver for seg. Har bare UGYLDIG_FORM, og ingen feilinnføring. |
-| KO-43 | Forespørselen etter punkt 33.6.2 oppgir ikke hvilket varsel den gjelder, og krever bare at påberopelsen er sendt. | faller | VS-U149 og VS-U146 V4: Forespørselen gjelder ett varsel etter punkt 33.4, og byggherren oppgir hvilket. Se FR-38. Verken feilkode eller feilinnføring. |
 | KO-53 | Et svar på vederlag eller frist som er lagt til, avvises når påberopelsen ikke var sendt den dagen. | faller | Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). At påberopelsen må være sendt før et krav kan besvares, følger av radene om kravene. |
 | KO-85 | Et varsel avvises når det er oppgitt sendt før datoen i påberopelsen, både når det legges til og når datoen rettes. | faller | VS-U146 punkt 17: Varselet avvises ikke, men skjemaet ber totalentreprenøren kontrollere datoene. Sammenligningen brukes til den beskjeden (DO-12 og DO-60). |
 | KO-115 | Er varselet etter punkt 33.4 sendt fra løsningen, eller står det uten dato, kan fristkravet ikke oppgi en dato for det. | faller | VS-U146 punkt 10: Et brev brukes med datoen det ble sendt. Kravet viser bare til det. |
@@ -1474,7 +1474,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | UT-13 | Et svar som ikke sier noe om varselet etter punkt 34.4, gir ikke opp en tidligere innsigelse. Den står. | faller | VS-U146 punkt 12 snur regelen: Et nytt svar uten innsigelsen frafaller den, og brevet sier det. |
 | UT-18 | Løsningen viser innsigelser etter punkt 34.3.3 og 34.4 som ikke står mot noen kravpost i det gjeldende kravet, eller som byggherren må ta stilling til for en kravpost. Innsigelser fra før påberopelsen ble trukket, er også med. Er partene enige om kravet, er det ikke noe å ta stilling til. | faller | VS-U146 punkt 12: En innsigelse gjelder varslene i kravet svaret gjelder. En innsigelse som ikke står i det siste svaret, er frafalt (SV-10). |
 | UT-21 | Et svar bare på varselet etter punkt 34.1.3, 34.3.3 eller 34.4 kan også ta stilling etter punkt 34.1.2, når varselet er det første etter den bestemmelsen, ikke når saken gjelder en endring eller når byggherren har svart på et vederlagskrav. | faller | VS-U146 punkt 8: Et varsel gjelder én ting etter én bestemmelse (DO-08). |
-| UT-22 | Varselet svaret gjelder etter punkt 33.4, 34.1.2 og 34.1.3, er det tidligste løsningen kjenner: det første registrerte varselet eller det første kravet. Det er ett for hele kravet. | faller | VS-U146 punkt 9: Totalentreprenøren sier i hvert krav hvilke varsler hver kravpost bygger på. Har saken ikke et varsel etter bestemmelsen, er kravet selv varselet. |
+| UT-22 | Varselet svaret gjelder etter punkt 33.4, 34.1.2 og 34.1.3, er det tidligste løsningen kjenner: det første registrerte varselet eller det første kravet. Det er ett for hele kravet. | faller | VS-U146 punkt 9 og VS-U163 punkt 2 og VS-U164: Totalentreprenøren sier hvilke varsler etter punkt 34.1.3 hver kravpost bygger på. Etter punkt 33.4 og 34.1.2 viser kravet til alle varslene i saken. Har saken ikke et varsel etter bestemmelsen, er kravet selv varselet. |
 | UT-23 | Er et varsel og et krav datert samme dag, eller mangler kravet en dato, gjelder varselet foran kravet. Mangler bare varselet en dato, gjelder kravet. Er to varsler datert samme dag, eller mangler ett av dem en dato, gjelder det første i journalen, og et uttrykkelig varsel etter punkt 34.1.2 går foran de andre. | faller | VS-U146 punkt 9: Totalentreprenøren velger varselet, og datoen avgjør ikke hvilket det er. |
 | UT-24 | Retter totalentreprenøren datoen for et varsel, avgjør den rettede datoen hva som er det første varselet i et nytt svar. | faller | VS-U146 punkt 9 og 11: En rettet dato endrer ikke hvilket varsel kravet bygger på (DO-32). |
 | UT-28 | Er det egne varselet etter punkt 32.2 og en eldre påberopelse sendt samme dag, viser løsningen at rekkefølgen er ukjent. | faller | OV-U150 punkt 1 og VS-U146 punkt 9: En påberopelse lagt til virker ikke, og varselet velges ikke etter dato. |
