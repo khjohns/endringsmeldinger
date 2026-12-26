@@ -4,7 +4,7 @@
  */
 
 import { avvikIKildene } from '../format/blanketten.ts';
-import type { Dokument, Domenehendelse, LagtTil, Part } from '../typer.ts';
+import type { Dokument, Domenehendelse, LagtTil, Part, VarselIPaaberopelsen } from '../typer.ts';
 import type { DokumentISaken, SammeKorrespondanse, Utledning } from './typer.ts';
 
 /** Dokumentene som ikke er rettet, i journalens rekkefølge. */
@@ -18,7 +18,19 @@ export const harSagtNoe = (d: Pick<LagtTil, 'innhold'>, part: Part): boolean =>
   d.innhold.some((p) => p.avsender === part);
 
 /**
- * Innleggene og henvisningene i brevene, også i blanketten (#3168), som kan gjelde et dokument, og ikke gjelder noe som finnes før
+ * Dokumentet har varselet påberopelsen viser til, fra totalentreprenøren (VS-U146 punkt 10). Datoen sammenlignes
+ * ikke: den er totalentreprenørens egen, og den står når dokumentet rettes (OV-U150 punkt 2).
+ */
+const varseletIDokumentet = (
+  { id, henvisning }: VarselIPaaberopelsen,
+  d: Dokument | LagtTil | undefined
+): boolean =>
+  d !== undefined &&
+  'innhold' in d &&
+  d.innhold.some((p) => p.avsender === 'TE' && p.varsel_id === (henvisning.element ?? id));
+
+/**
+ * Varslene om forholdet i påberopelsene, innleggene og henvisningene i brevene, også i blanketten (#3168), som kan gjelde et dokument, og ikke gjelder noe som finnes før
  * dem: et innlegg gjelder et brev eller et dokument (MM-U47 punkt 2, OV-U150 punkt 6), og henvisningen
  * til byggherrens svar gjelder et dokument byggherren har sagt noe i (GR-U34 punkt 6–7).
  */
@@ -32,6 +44,12 @@ export function avvikIHenvisningene(
     if (h.art !== 'dokument') continue;
     const avvik = avvikIKildene(h.dokument, (id) => foer.get(id));
     if (avvik) feil.push({ hendelse: h.id, grunn: avvik });
+    for (const v of h.dokument.krav.flatMap((k) => k.varsler ?? []))
+      if ('dokument' in v.henvisning && !varseletIDokumentet(v, foer.get(v.henvisning.dokument)))
+        feil.push({
+          hendelse: h.id,
+          grunn: `påberopelsen viser til varselet ${v.id}, som ikke står i et dokument før den`,
+        });
     for (const x of h.dokument.utsagn) {
       if (x.art === 'innlegg' && !foer.has(x.gjelder))
         feil.push({ hendelse: h.id, grunn: 'innlegg viser ikke til noe den kan gjelde før den' });

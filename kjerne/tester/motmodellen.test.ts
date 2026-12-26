@@ -6,6 +6,7 @@
  * Er kjernen og modellen uenige, gjelder vedtaket. Det kjernen ennå ikke kan, sier `venter`.
  */
 
+import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +15,7 @@ import { describe, expect, it } from 'vitest';
 import { utledJournal } from '../sakstyper/register.ts';
 import { avsluttetAvTe } from '../utledning/predikater.ts';
 import { KJERNE } from '../versjon.ts';
+import { SOM_BREV } from './brevet.ts';
 import { type Data, PAABEROPELSE, sak, svar } from './brevsak.ts';
 
 const MAPPE = join(
@@ -21,21 +23,33 @@ const MAPPE = join(
   '../../docs/vedlegg/vernet-2026-12-25/modell/resultater'
 );
 
-type Sted = { brev: number } | { dokument: number };
+/**
+ * Et brev har nummeret i modellen. 0 er påberopelsen selv, og `null` et brev som ikke er sendt i saken av
+ * totalentreprenøren. Et dokument har datoen når brevet oppgir den: den samme dagen, eller en før.
+ */
+type Sted = { brev: number | null } | { dokument: number; dato?: 'samme' | 'foer' };
 type OmForholdet =
   | 'trekker'
   | 'godtarAvslaget'
-  | { paaberoper: { grunn: string; dato: number; varsler: { sted: Sted }[] } }
+  | { paaberoper: { grunn: string; dato: number; varsler: { sted: Sted }[] }; nr?: number }
   | { hvis: { svar: string }[]; ellers: 'godkjent' | 'avslaatt' | 'frafalt' }
   | { korrigererDatoen: number; annen?: boolean }
-  | { viserTil: unknown[] };
+  | { viserTil: unknown[] }
+  /** Et brev om vederlaget eller fristen, som en senere påberopelse viser til. */
+  | { varselbrev: number };
 interface Linje {
   sett: string;
   nr: number;
   etter: number | null;
   arv?: unknown;
   hendelse: {
-    brev?: { nr: number; forholdet?: OmForholdet | null } & Record<string, unknown>;
+    brev?: {
+      nr: number;
+      dato: number;
+      fra: 'TE' | 'BH';
+      datoer: { nr: number; dato: number }[];
+      forholdet?: OmForholdet | null;
+    } & Record<string, unknown>;
     ordre?: unknown;
   };
   avvist: boolean;
@@ -55,6 +69,28 @@ interface Kjede {
 const ANNET = ['vederlaget', 'fristen', 'varsler', 'omVarsler', 'spoer', 'svarerPaa', 'datoer'];
 const harInnhold = (v: unknown) => (Array.isArray(v) ? v.length > 0 : Boolean(v));
 
+type Brev = NonNullable<Linje['hendelse']['brev']>;
+/** Sendte brev og daterte dokumenter fram til en linje, med det brevene sier om forholdet. */
+interface Forloep {
+  steg: OmForholdet[];
+  dato: number | null;
+  brevene: number[];
+}
+
+/** Stegene uten brevene om vederlaget og fristen som ingen påberopelse viser til. */
+const utenResten = (steg: OmForholdet[]): OmForholdet[] => {
+  const viserTil = new Set(
+    steg.flatMap((om) =>
+      typeof om !== 'string' && 'paaberoper' in om
+        ? om.paaberoper.varsler.flatMap(({ sted }) => ('brev' in sted ? (sted.brev ?? []) : []))
+        : []
+    )
+  );
+  return steg.filter(
+    (om) => typeof om === 'string' || !('varselbrev' in om) || viserTil.has(om.varselbrev)
+  );
+};
+
 /**
  * De unike kjedene i fila. En kjede som gir flere utfall, avhenger av noe annet enn forholdet. Et
  * forløp følges til endringsordren som stenger saken, for kjeden har ikke med endringsordren.
@@ -65,21 +101,33 @@ function kjedene(fil: string): Kjede[] {
     .toString('utf8')
     .trimEnd()
     .split('\n');
-  const foer = new Map<string, { steg: OmForholdet[]; dato: number | null }>();
+  const foer = new Map<string, Forloep>();
   const unike = new Map<string, Kjede>();
   const flertydige = new Set<string>();
   for (const linje of linjer) {
     const l = JSON.parse(linje) as Linje;
     if (l.etter === null && l.arv) continue;
-    const forrige = l.etter === null ? { steg: [], dato: null } : foer.get(`${l.sett}/${l.etter}`);
+    const forrige: Forloep | undefined =
+      l.etter === null ? { steg: [], dato: null, brevene: [] } : foer.get(`${l.sett}/${l.etter}`);
     if (!forrige) continue;
     const { brev, ordre } = l.hendelse;
     if (ordre && !l.avvist) continue;
     const om = brev?.forholdet;
     // Et brev som avvises, kan være avvist for noe annet det sier.
     if (l.avvist && (!om || ANNET.some((n) => harInnhold(brev![n])))) continue;
-    const ny = om ? [...forrige.steg, medEgetSted(om, brev!.nr, forrige.dato)] : forrige.steg;
-    if (!l.avvist) foer.set(`${l.sett}/${l.nr}`, { steg: ny, dato: datoenEtter(om, forrige.dato) });
+    const fraTe = brev?.fra === 'TE';
+    const alle = om
+      ? [...forrige.steg, medEgetSted(om, brev!, forrige)]
+      : fraTe
+        ? [...forrige.steg, { varselbrev: brev.nr }]
+        : forrige.steg;
+    if (!l.avvist)
+      foer.set(`${l.sett}/${l.nr}`, {
+        steg: alle,
+        dato: datoenEtter(om, forrige.dato),
+        brevene: fraTe ? [...forrige.brevene, brev.nr] : forrige.brevene,
+      });
+    const ny = utenResten(alle);
     if (!om) continue;
     const utfall = l.avvist
       ? null
@@ -88,7 +136,7 @@ function kjedene(fil: string): Kjede[] {
           forholdetAvklart: l.utfall!.forholdetAvklart,
           avsluttet: l.utfall!.avsluttet,
         };
-    const noekkel = JSON.stringify(ny);
+    const noekkel = JSON.stringify(ny, (felt, v: unknown) => (felt === 'nr' ? undefined : v));
     const kjent = unike.get(noekkel);
     if (kjent && JSON.stringify(kjent.utfall) !== JSON.stringify(utfall)) flertydige.add(noekkel);
     unike.set(noekkel, { steg: ny, utfall });
@@ -109,14 +157,22 @@ function datoenEtter(om: OmForholdet | null | undefined, foer: number | null): n
  * Varselet er brevet selv, eller noe annet. Av datoen betyr det bare noe om den er en annen enn den
  * som gjelder fra før (`foer`): 0 er den samme, og 1 en annen. En korrigering sier det i `annen`.
  */
-function medEgetSted(om: OmForholdet, nr: number, foer: number | null): OmForholdet {
+function medEgetSted(om: OmForholdet, brev: Brev, { dato: foer, brevene }: Forloep): OmForholdet {
   if (typeof om === 'string') return om;
   if ('korrigererDatoen' in om) return { ...om, annen: om.korrigererDatoen !== foer };
   if (!('paaberoper' in om)) return om;
   const { grunn, varsler } = om.paaberoper;
   const dato = foer === null || foer === om.paaberoper.dato ? 0 : 1;
-  const eget = (s: Sted) => ('brev' in s && s.brev === nr ? { brev: 0 } : s);
-  return { paaberoper: { grunn, dato, varsler: varsler.map((v) => ({ sted: eget(v.sted) })) } };
+  const eget = (s: Sted): Sted => {
+    if ('brev' in s)
+      return { brev: s.brev === brev.nr ? 0 : brevene.includes(s.brev!) ? s.brev : null };
+    const oppgitt = brev.datoer.find((d) => d.nr === s.dokument);
+    return oppgitt ? { ...s, dato: oppgitt.dato === brev.dato ? 'samme' : 'foer' } : s;
+  };
+  return {
+    paaberoper: { grunn, dato, varsler: varsler.map((v) => ({ sted: eget(v.sted) })) },
+    nr: brev.nr,
+  };
 }
 
 const KATEGORI: Record<string, [string, string]> = {
@@ -128,22 +184,15 @@ const KATEGORI: Record<string, [string, string]> = {
 };
 
 /** Det kjernen ennå ikke kan, i rekkefølgen det bygges. */
-const IKKE_BYGGET = [
-  'varselet i et dokument eller et annet brev (B5 i #3552)',
-  'et annet varsel (B6 i #3552)',
-] as const;
+const IKKE_BYGGET = ['et annet varsel (B6 i #3552)'] as const;
 
 /** Hvorfor kjeden venter, eller `null`: det siste den trenger. */
 function venter({ steg }: Kjede): string | null {
-  const [varselet, byttet] = IKKE_BYGGET;
+  const [byttet] = IKKE_BYGGET;
   const trenger = new Set<string>();
   for (const om of steg) {
     if (typeof om === 'string') continue;
     if ('viserTil' in om) trenger.add(byttet);
-    else if ('paaberoper' in om) {
-      if (om.paaberoper.varsler.some((v) => !('brev' in v.sted && v.sted.brev === 0)))
-        trenger.add(varselet);
-    }
   }
   return IKKE_BYGGET.filter((x) => trenger.has(x)).at(-1) ?? null;
 }
@@ -153,8 +202,46 @@ type Sak = ReturnType<typeof sak>;
 const annenDag = (dato: string | undefined) =>
   dato === '2026-10-01' ? '2026-09-30' : '2026-10-01';
 
-function kommandoen(s: Sak, om: OmForholdet): ['TE' | 'BH', Data] {
+/** Varslene i brevene og dokumentene forløpet har så langt, etter nummeret i modellen. */
+interface Varslene {
+  brev: Map<number, string>;
+  dokument: Map<number, { dokument: string; varsel: string; dato: string }>;
+}
+
+const dagenEtter = (s: Sak): string => {
+  const dag = new Date(s.journal.at(-1)!.tidsstempel);
+  dag.setUTCDate(dag.getUTCDate() + 1);
+  return dag.toISOString().slice(0, 10);
+};
+
+/** Varselet slik kommandoen viser til det. Et dokument legges til når et brev viser til det første gang. */
+function varselvalget(s: Sak, { brev, dokument }: Varslene, sted: Sted): Data | string {
+  if ('brev' in sted)
+    return sted.brev === 0 ? 'paaberopelsen' : { varsel: brev.get(sted.brev!) ?? 'ingen' };
+  const dato = sted.dato && (sted.dato === 'samme' ? dagenEtter(s) : '2026-09-20');
+  if (!dokument.has(sted.dokument)) {
+    const rad = s.send(
+      'TE',
+      {
+        type: 'registrert_brev',
+        innhold: [{ avsender: 'TE', art: 'varsel', spor: 'forhold', hjemmel: '32.2' }],
+        sendt: dato ?? '2026-09-20',
+        ...SOM_BREV,
+        dokumentasjon: [randomUUID()],
+      },
+      true
+    );
+    const [{ varsel_id: varsel }] = rad.data.innhold as [{ varsel_id: string }];
+    dokument.set(sted.dokument, { dokument: rad.event_id, varsel, dato: dato ?? '2026-09-20' });
+  }
+  const varselet = dokument.get(sted.dokument)!;
+  return dato ? { ...varselet, dato } : { varsel: varselet.varsel };
+}
+
+function kommandoen(s: Sak, om: OmForholdet, varslene: Varslene): ['TE' | 'BH', Data] {
   const { forhold } = s.u().spor;
+  if (typeof om !== 'string' && 'varselbrev' in om)
+    return ['TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] }];
   if (om === 'trekker') return ['TE', { type: 'trekk', spor: 'forhold' }];
   if (om === 'godtarAvslaget')
     return [
@@ -177,6 +264,9 @@ function kommandoen(s: Sak, om: OmForholdet): ['TE' | 'BH', Data] {
       'TE',
       {
         ...PAABEROPELSE,
+        ...(om.paaberoper.varsler.length
+          ? { varsler: om.paaberoper.varsler.map((v) => varselvalget(s, varslene, v.sted)) }
+          : {}),
         innhold: {
           hovedkategori,
           underkategori,
@@ -196,7 +286,7 @@ function kommandoen(s: Sak, om: OmForholdet): ['TE' | 'BH', Data] {
       },
     ];
   }
-  if (!('ellers' in om) || om.hvis.some((h) => h.svar !== 'avslaatt'))
+  if (!('ellers' in om) || kanIkkeUttrykkes(om))
     throw new Error(`Steget venter: ${JSON.stringify(om)}`);
   const krav = forhold.gjeldendeKrav;
   const svaret = svar(
@@ -226,11 +316,30 @@ const utfallet = (journal: Sak['journal']): Utfall => {
   };
 };
 
+/** Nummeret til brevet i modellen, når en senere påberopelse kan vise til det. */
+const brevnummeret = (om: OmForholdet): number | undefined =>
+  typeof om === 'string'
+    ? undefined
+    : 'varselbrev' in om
+      ? om.varselbrev
+      : 'paaberoper' in om
+        ? om.nr
+        : undefined;
+
+/**
+ * En godkjenning også når innsigelsen fører frem. Modellen avviser den, og kommandoen har ingen form for den:
+ * svaret med en innsigelse er alltid subsidiært.
+ */
+const kanIkkeUttrykkes = (om: OmForholdet): boolean =>
+  typeof om !== 'string' && 'ellers' in om && om.hvis.some((h) => h.svar !== 'avslaatt');
+
 /** Hva kjernen gjør annerledes enn modellen i kjeden, eller `null`. */
 function avviket({ steg, utfall }: Kjede): unknown {
   const s = sak();
+  const varslene: Varslene = { brev: new Map(), dokument: new Map() };
   for (const [i, om] of steg.entries()) {
-    const [part, kommando] = kommandoen(s, om);
+    if (utfall === null && i === steg.length - 1 && kanIkkeUttrykkes(om)) return null;
+    const [part, kommando] = kommandoen(s, om, varslene);
     if (utfall === null && i === steg.length - 1)
       return s.avvist(part, kommando) === null ? 'tatt imot' : null;
     // Kjernen avviser en korrigering til den samme datoen, og utfallet er det samme uten den.
@@ -240,7 +349,10 @@ function avviket({ steg, utfall }: Kjede): unknown {
       continue;
     }
     try {
-      s.send(part, kommando);
+      const { data } = s.send(part, kommando);
+      const [sendt] = [...((data.krav ?? []) as Data[]), ...((data.utsagn ?? []) as Data[])];
+      const nr = brevnummeret(om);
+      if (sendt && nr !== undefined) varslene.brev.set(nr, sendt.id as string);
     } catch (feil) {
       return { steg: i + 1, feil: String(feil) };
     }
@@ -253,15 +365,13 @@ describe.each([
   [
     'funnene.jsonl',
     {
-      klar: 22,
-      'varselet i et dokument eller et annet brev (B5 i #3552)': 5,
+      klar: 27,
     },
   ],
   [
     'forloepene.jsonl.gz',
     {
-      klar: 899,
-      'varselet i et dokument eller et annet brev (B5 i #3552)': 103,
+      klar: 1004,
       'et annet varsel (B6 i #3552)': 180,
     },
   ],

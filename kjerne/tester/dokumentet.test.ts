@@ -34,6 +34,7 @@ import {
   laast,
   PAABEROPELSE,
   sak,
+  svar,
   tilbud,
   utenFelt,
   vederlagssvar,
@@ -444,4 +445,89 @@ describe('Dokumentene kan legges til i hvilken som helst rekkefølge', () => {
     const medBrev = await saken([paaberopelsen, fristkravet(20), fristsvaret('S-1', false, 20)]);
     expect(medBrev.u.spor.frist.enighet).toBeNull();
   });
+});
+
+describe('et dokument påberopelsen viser til (OV-U150 punkt 1 og 2, VS-U146 punkt 10)', () => {
+  const varselpunktet: Punktutkast = {
+    avsender: 'TE',
+    art: 'varsel',
+    spor: 'forhold',
+    hjemmel: '32.2',
+  };
+
+  /** Et forløp der påberopelsen bygger på et varsel i et dokument. `etter` kjøres etter hvert brev. */
+  function forloepet(etter: (s: ReturnType<typeof sak>, dokumentet: string) => void) {
+    const s = sak();
+    const rad = s.send('TE', dokument([varselpunktet], '2026-09-20'), true);
+    const [punktet] = rad.data.innhold as { varsel_id: string }[];
+    const varselet = { dokument: rad.event_id, varsel: punktet!.varsel_id, dato: '2026-09-20' };
+    const utfallene: unknown[] = [];
+    const brevene: string[][] = [];
+    const send = (part: Part, kommando: Data) => {
+      brevene.push(laast(s.send(part, kommando)));
+      etter(s, varselet.dokument);
+      const u = s.u();
+      expect(u.begrensninger).toEqual([]);
+      const alene = utledBrevene(
+        lesJournal(s.journal, KJERNE.leserformat).filter(
+          (h): h is Utfallshendelse => h.art !== 'lagt_til' && h.art !== 'ikke_i_saken'
+        ),
+        KJERNE.regler
+      );
+      expect(utfallet(alene)).toEqual(utfallet(u));
+      const { forhold } = u.spor;
+      utfallene.push({
+        varsler: forhold.gjeldendeKrav?.varsler?.map((v) => v.henvisning.dato),
+        innsigelsen: forhold.gjeldendeSvar?.standpunkter.map((p) =>
+          p.art === 'rettidighet' ? [p.iTide, p.gjelder === varselet.varsel] : p.art
+        ),
+        avklart: [u.forholdAvklart, u.preklusjonGodtatt, u.frafalt, avsluttetAvTe(u)],
+      });
+    };
+    const svaret = (resultat: string, iTide: boolean) =>
+      svar('forhold', s.krav('forhold'), { resultat, grunnlag_varslet_i_tide: iTide });
+    send('TE', { ...PAABEROPELSE, varsler: [varselet] });
+    send('BH', { type: 'brev', svar: [svaret('avslaatt', false)] });
+    send('TE', { ...PAABEROPELSE, varsler: [{ varsel: varselet.varsel }] });
+    send('BH', { type: 'brev', svar: [svaret('avslaatt', false)] });
+    send('TE', {
+      type: 'aksept',
+      spor: 'forhold',
+      svar: s.u().spor.forhold.gjeldendeSvar!.id,
+      regelversjon: KJERNE.regler.versjon,
+    });
+    return { utfallene, brevene };
+  }
+
+  const uendret = forloepet(() => {});
+
+  it('gir innsigelsen mot varselet i dokumentet i hvert svar', () => {
+    expect(uendret.utfallene).toMatchObject([
+      { varsler: ['2026-09-20'] },
+      { innsigelsen: [[false, true], 'forhold'] },
+      { varsler: ['2026-09-20'] },
+      { innsigelsen: [[false, true], 'forhold'] },
+      // Det godtatte avslaget avslutter saken (VS-U146 punkt 20).
+      { avklart: [false, true, false, true] },
+    ]);
+  });
+
+  it.each([1, 2, 3, 4, 5])('endrer ikke utfallet når det rettes etter brev nr. %i', (nr) => {
+    let sendt = 0;
+    const rettet = forloepet((s, retter) => {
+      if (++sendt === nr) s.send('TE', dokument([varselpunktet], '2026-09-28', { retter }), true);
+    });
+    expect(rettet).toEqual(uendret);
+  });
+
+  it.each([1, 2, 3, 4, 5])(
+    'endrer ikke utfallet når det ikke hører til saken etter brev nr. %i',
+    (nr) => {
+      let sendt = 0;
+      const rettet = forloepet((s, retter) => {
+        if (++sendt === nr) s.send('TE', { type: 'ikke_i_saken', retter }, true);
+      });
+      expect(rettet).toEqual(uendret);
+    }
+  );
 });

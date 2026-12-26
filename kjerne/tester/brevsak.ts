@@ -24,7 +24,7 @@ import {
   utledJournal,
   vurder,
 } from '../kommandoer/skriving.ts';
-import { P1, medKravpostIder, mellomlager } from './klient.ts';
+import { P1, medKravpostIder, mellomlager, varsleneSomFoer } from './klient.ts';
 import type {
   Blankettramme,
   Avsnitt,
@@ -139,6 +139,11 @@ export function sak(
         ...(svar ? { svar: Array.isArray(svar) ? svar.map(medId) : medId(svar) } : {}),
       });
     }
+    // `varsler: undefined` prøver en kommando uten valget.
+    if ('varsler' in kommando && kommando.varsler === undefined)
+      return utenFelt(kommando, 'varsler');
+    if (kommando.type === 'krav' && kommando.spor === 'forhold' && !('varsler' in kommando))
+      return structuredClone({ ...kommando, ...varsleneSomFoer(utledJournal(journal, KJERNE)) });
     if (kommando.type !== 'krav' || kommando.spor !== 'vederlag' || !innhold?.kravposter)
       return structuredClone(kommando);
     const forrige = utledJournal(journal, KJERNE).spor.vederlag.gjeldendeKrav;

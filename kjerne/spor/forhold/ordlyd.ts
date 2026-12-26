@@ -119,11 +119,17 @@ export const FORHOLDET_I_BLANKETTEN = {
   /** `paalegg` er om det er et pålegg (VS-U146 punkt 17 og V1). */
   kreverEndringsordreEtterVarsel: (navn: string, hjemmel: string, paalegg: boolean) =>
     `Totalentreprenøren påberoper seg at ${paalegg ? 'pålegget' : 'forholdet'} innebærer en endring, og krever endringsordre for ${navn.toLowerCase()} etter NS 8407 punkt ${hjemmel}.`,
-  erVarselet: ' Brevet er varsel etter NS 8407 punkt 32.2.',
+  erVarselet: 'Brevet er varsel etter NS 8407 punkt 32.2.',
   risiko: (navn: string, henvisning: string) =>
     `Totalentreprenøren påberoper ${navn.toLowerCase()} etter NS 8407 ${henvisning}.`,
   /** LV-U119: brevet med den forrige versjonen. */
   nyVersjonAv: (brevet: Blankettledd): Setning => ['Ny versjon av påberopelsen i ', brevet, '.'],
+  /** Det totalentreprenøren viser til som varsel, når det er et krav eller et varsel etter en annen bestemmelse. */
+  viserTil: (stedene: readonly Blankettledd[]): Setning => [
+    'Totalentreprenøren viser til ',
+    ...stedene.flatMap((sted, i): Setning => [skillet(i, stedene.length), sted]),
+    ' som varsel etter punkt 32.2.',
+  ],
   /** Varslene etter punkt 32.2 påberopelsen bygger på (VS-U146 punkt 9 og V1). */
   byggerPaa: (varslene: readonly Blankettledd[]): Setning => [
     `Påberopelsen bygger på ${varslene.length > 1 ? 'varslene' : 'varselet'} etter punkt 32.2 i `,

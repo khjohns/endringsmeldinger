@@ -27,10 +27,17 @@ import {
   type Krav,
   type MenerOmVarselet,
   type OppgittDatofelt,
+  type VarselIPaaberopelsen,
 } from '../../typer.ts';
 import { innsigelseneFoer } from '../../utledning/innsigelser.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
-import type { Innhold, Kommando, Kravform, Svarutkast } from '../../kommandoer/kommando.ts';
+import type {
+  Innhold,
+  Kommando,
+  Kravform,
+  Svarutkast,
+  Varselvalg,
+} from '../../kommandoer/kommando.ts';
 import type { OppgittDato, Sporsnyttelast } from '../../kommandoer/nyttelast.ts';
 import type { Sporsforutsetninger } from '../../kommandoer/forutsetninger.ts';
 import type { Sporsstandpunkter } from '../../kommandoer/standpunkter.ts';
@@ -43,14 +50,11 @@ import {
   innsigelsenIForholdet,
   kategori,
   nyttSvarPaaForholdet,
+  stedet,
   type ForutsetningIForholdet,
 } from './format.ts';
 import { forholdsstandpunkter } from './frysing.ts';
-import {
-  sisteDatoopplysning,
-  varseletForForholdssvaret,
-  varsleneINyPaaberopelse,
-} from './utledning.ts';
+import { sisteDatoopplysning, varseletForForholdssvaret, varseletIBrevet } from './utledning.ts';
 
 /** Feltet og datoen i korrigeringen. Formen har nøyaktig ett av feltene. */
 export function korrigertDato(k: Extract<Kommando, { type: 'korrigering' }>): {
@@ -163,16 +167,127 @@ function datosperre(k: Extract<Kommando, { type: 'krav' }>, u: Utledning): Avvis
   );
 }
 
-/** Datoen varslingsplikten løper fra i påberopelsen (VS-U26). */
-function oppgittDatoIForholdet(k: Extract<Kommando, { type: 'krav' }>): OppgittDato | null {
+/** Datoen i påberopelsen (VS-U26), og datoene for varslene i dokumenter (VS-U146 punkt 10 og 17). */
+function oppgitteDatoerIForholdet(k: Extract<Kommando, { type: 'krav' }>): OppgittDato[] {
   const oppgitt = datoenIPaaberopelsen(innholdIForholdet(k));
-  return (
-    oppgitt && {
-      dato: oppgitt.dato,
-      gjelder: DATOEN_GJELDER[oppgitt.felt],
-      av: 'Totalentreprenøren',
-    }
-  );
+  const av = 'Totalentreprenøren';
+  return [
+    ...(oppgitt
+      ? [{ dato: oppgitt.dato, gjelder: DATOEN_GJELDER[oppgitt.felt], av } as const]
+      : []),
+    ...(k.varsler ?? []).flatMap((v) =>
+      typeof v === 'object' && 'dato' in v
+        ? [{ dato: v.dato, gjelder: 'varselet i dokumentet ble sendt', av } as const]
+        : []
+    ),
+  ];
+}
+
+/**
+ * Varselet totalentreprenøren viser til, eller avvisningen (VS-U146 punkt 9 og 10). Et varsel en tidligere
+ * versjon bygger på, beholder ID-en og datoen, også når dokumentet er rettet siden (OV-U150 punkt 2): datoen
+ * endres bare etter VS-U146 punkt 11. `nyId` gir ID-en til et varsel som ikke er brukt etter punkt 32.2 før.
+ */
+function valgtVarsel(
+  valg: Exclude<Varselvalg, 'paaberopelsen'>,
+  u: Utledning,
+  nyId: () => string
+): VarselIPaaberopelsen | Avvisning {
+  const iBrevet = 'dokument' in valg ? null : varseletIBrevet(u, valg.varsel);
+  const id = iBrevet?.id ?? valg.varsel;
+  const brukt = u.spor.forhold.krav
+    .flatMap((k) => k.varsler ?? [])
+    .find((v) => v.id === id || v.henvisning.element === id);
+  if (brukt)
+    return 'dokument' in valg && valg.dato !== brukt.henvisning.dato
+      ? avvis(
+          'VARSELDATOEN_KAN_IKKE_ENDRES',
+          `Påberopelsen bygger alt på varselet med datoen ${norskDato(brukt.henvisning.dato)}, og en ny versjon kan ikke endre den.`
+        )
+      : brukt;
+  if (iBrevet) {
+    const { id: egen, ...henvisning } = iBrevet;
+    return { id: egen ?? nyId(), hjemmel: '32.2', henvisning };
+  }
+  if (!('dokument' in valg))
+    return avvis(
+      'UKJENT_VARSEL',
+      'Påberopelsen viser til noe som ikke er et varsel eller et krav fra totalentreprenøren i et tidligere brev i saken.'
+    );
+  const dokumentet = u.dokumentene.find((d) => d.id === valg.dokument);
+  const punktet = dokumentet?.innhold.find((p) => p.varsel_id === valg.varsel);
+  if (punktet?.avsender !== 'TE')
+    return avvis(
+      'UKJENT_VARSEL',
+      'Påberopelsen viser til noe som ikke er et varsel fra totalentreprenøren i et dokument i saken.'
+    );
+  if (dokumentet!.rettetAv !== null)
+    return avvis('REGISTRERINGEN_ER_RETTET', 'Dokumentet er rettet. Vis til det siste.');
+  const etter322 = punktet.hjemmel === '32.2';
+  return {
+    id: etter322 ? valg.varsel : nyId(),
+    hjemmel: '32.2',
+    henvisning: {
+      dokument: valg.dokument,
+      ...(etter322 ? {} : { element: valg.varsel }),
+      dato: valg.dato,
+    },
+  };
+}
+
+/**
+ * Varslene påberopelsen i brevet `brevet` bygger på, eller avvisningen (VS-U146 punkt 9). Har saken alt en
+ * påberopelse, velger totalentreprenøren mellom varselet og den nye versjonen selv.
+ */
+function varsleneIPaaberopelsen(
+  valgene: readonly Varselvalg[] | undefined,
+  u: Utledning,
+  brevet: { id: string; dato: string },
+  nyId: () => string
+): VarselIPaaberopelsen[] | Avvisning {
+  if (!valgene && u.spor.forhold.gjeldendeKrav)
+    return avvis(
+      'VARSELVALGET_MANGLER',
+      'Den nye versjonen av påberopelsen må si hvilket varsel etter punkt 32.2 den bygger på.'
+    );
+  const varslene: VarselIPaaberopelsen[] = [];
+  for (const valg of valgene ?? (['paaberopelsen'] as const)) {
+    const v =
+      valg === 'paaberopelsen'
+        ? {
+            id: nyId(),
+            hjemmel: '32.2' as const,
+            henvisning: { hendelse: brevet.id, dato: brevet.dato },
+          }
+        : valgtVarsel(valg, u, nyId);
+    if ('regel' in v) return v;
+    if (varslene.some((x) => x.id === v.id || stedet(x) === stedet(v)))
+      return avvis(
+        'SAMME_VARSEL',
+        'Påberopelsen viser til det samme brevet eller dokumentet som varsel to ganger.'
+      );
+    varslene.push(v);
+  }
+  return varslene;
+}
+
+/** Det som hindrer varslene påberopelsen viser til (`varsleneIPaaberopelsen`), eller `null`. */
+function varselsperre(
+  k: Extract<Kommando, { type: 'krav' }>,
+  u: Utledning,
+  regler: Regelsett
+): Avvisning | null {
+  if (!gjelderVarslingsplikten(k, regler))
+    return k.varsler
+      ? avvis(
+          'VARSEL_KREVES_IKKE',
+          'Forholdet krever ikke et varsel etter punkt 32.2, så påberopelsen viser ikke til et.'
+        )
+      : null;
+  let n = 0;
+  const nyId = () => `ny-${n++}`;
+  const varslene = varsleneIPaaberopelsen(k.varsler, u, { id: nyId(), dato: '' }, nyId);
+  return 'regel' in varslene ? varslene : null;
 }
 
 /**
@@ -207,7 +322,8 @@ export const NYTTELAST_I_FORHOLDET = {
   svarsperre: () => null,
   kravsperre: (k, u) => kategorisperre(k, u) ?? datosperre(k, u),
   utdypning: utdypningIForholdet,
-  oppgittDatoIKravet: oppgittDatoIForholdet,
+  varselsperre,
+  oppgitteDatoerIKravet: oppgitteDatoerIForholdet,
 } satisfies Sporsnyttelast;
 
 /**
@@ -285,8 +401,9 @@ export const SKRIVING_I_FORHOLDET = {
   kravinnhold: (innhold) => innhold,
   varsler(k, u, brevet, nyId, regler) {
     if (!gjelderVarslingsplikten(k, regler)) return {};
-    const varsler = varsleneINyPaaberopelse(u, brevet, nyId);
-    return varsler ? { varsler } : {};
+    const varsler = varsleneIPaaberopelsen(k.varsler, u, brevet, nyId);
+    if ('regel' in varsler) throw new Error(varsler.melding);
+    return { varsler };
   },
   svaret: nyttSvarPaaForholdet,
 } satisfies Sporsskriving;

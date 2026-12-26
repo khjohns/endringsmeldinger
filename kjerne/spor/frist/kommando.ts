@@ -106,7 +106,7 @@ export const NYTTELAST_I_FRISTEN = {
   svarsperre: () => null,
   kravsperre: fristsperre,
   utdypning: utdypningIFristen,
-  oppgittDatoIKravet: () => null,
+  oppgitteDatoerIKravet: () => [],
 } satisfies Sporsnyttelast;
 
 /** Forutsetningene i fristen (`FORUTSETNINGER`). */

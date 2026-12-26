@@ -541,12 +541,28 @@ export interface Krav {
   innhold: Record<string, unknown>;
 }
 
-/** Varselet etter § 32.2 med brevet det står i, og datoen brevet hadde da påberopelsen ble sendt. */
+/**
+ * Varselet etter § 32.2, med stedet det står og datoen det hadde da påberopelsen ble sendt (VS-U146
+ * punkt 10). `id` følger varselet i alle versjonene av påberopelsen.
+ */
 export interface VarselIPaaberopelsen {
   id: string;
   hjemmel: '32.2';
-  henvisning: { hendelse: string; dato: string };
+  henvisning: Varselsted & {
+    dato: string;
+    /**
+     * Varselet etter en annen bestemmelse, eller kravet, totalentreprenøren viser til (VS-U146 punkt 9).
+     * Uten feltet er `id` varselet på stedet.
+     */
+    element?: string;
+  };
 }
+
+/**
+ * Et brev i saken, eller et dokument partene har lagt til. Utledningen av utfallet ser ikke
+ * dokumentene, så henvisningen sier at den gjelder et (OV-U150 punkt 1).
+ */
+export type Varselsted = { hendelse: string } | { dokument: string };
 
 export interface Svar {
   id: string;

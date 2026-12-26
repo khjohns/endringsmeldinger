@@ -80,10 +80,16 @@ export interface Sporsnyttelast {
   svarsperre(s: Svarutkast, krav: Krav, p: Utledning): Avvisning | null;
   /** Det i kravet som strider mot kravversjonene før i sporet, eller `null`. */
   kravsperre(k: Extract<Kommando, { type: 'krav' }>, u: Utledning): Avvisning | null;
+  /** Det som hindrer varslene kravet viser til (VS-U146 punkt 9 og 10), eller `null`. */
+  varselsperre?(
+    k: Extract<Kommando, { type: 'krav' }>,
+    u: Utledning,
+    regler: Regelsett
+  ): Avvisning | null;
   /** Utdypningen kravet i sporet må ha under den låste teksten (`kravetsUtdypning`), eller `null`. */
   utdypning(k: Extract<Kommando, { type: 'krav' }>, regler: Regelsett): Avvisning | null;
-  /** Datoen TE oppgir i kravet i sporet og det den gjelder (`oppgittDatoI`), eller `null`. */
-  oppgittDatoIKravet(k: Extract<Kommando, { type: 'krav' }>): OppgittDato | null;
+  /** Datoene TE oppgir i kravet i sporet og det de gjelder (`oppgitteDatoerI`). */
+  oppgitteDatoerIKravet(k: Extract<Kommando, { type: 'krav' }>): readonly OppgittDato[];
 }
 
 /** Nyttelastkontrollen i hvert spor. */
@@ -276,21 +282,22 @@ export type OppgittDato = {
 };
 
 /**
- * Datoen parten oppgir i kommandoen og det den gjelder: datoen varslingsplikten løper fra i påberopelsen
- * (VS-U26) eller i en korrigering, eller dagen dokumentet ble sendt (OV-U150 punkt 2).
+ * Datoene parten oppgir i kommandoen og det de gjelder: datoen varslingsplikten løper fra i påberopelsen
+ * (VS-U26) eller i en korrigering, datoen for et varsel i et dokument (VS-U146 punkt 10), eller dagen
+ * dokumentet ble sendt (OV-U150 punkt 2).
  */
-function oppgittDatoI(k: Kommando): OppgittDato | null {
+function oppgitteDatoerI(k: Kommando): readonly OppgittDato[] {
   if (k.type === 'registrert_brev')
-    return { dato: k.sendt, gjelder: 'dokumentet ble sendt', av: null };
+    return [{ dato: k.sendt, gjelder: 'dokumentet ble sendt', av: null }];
   if (k.type === 'korrigering') {
     const { felt, dato } = korrigertDato(k);
-    return { dato, gjelder: DATOEN_GJELDER[felt], av: 'Totalentreprenøren' };
+    return [{ dato, gjelder: DATOEN_GJELDER[felt], av: 'Totalentreprenøren' }];
   }
-  return k.type === 'krav' ? nyttelastI(k.spor).oppgittDatoIKravet(k) : null;
+  return k.type === 'krav' ? nyttelastI(k.spor).oppgitteDatoerIKravet(k) : [];
 }
 
 /**
- * Datoen parten oppgir (`oppgittDatoI`), kan ikke være etter brevets dato, som er
+ * En dato parten oppgir (`oppgitteDatoerI`), kan ikke være etter brevets dato, som er
  * serverens (VS-U8) i norsk tid. Det er en kontroll av en dato som ikke kan
  * stemme; om varselet kom i tide, vurderes ikke (arbeidsvalg 1 i #664, samme form
  * som KA-U36 (opphevet av KA-U46)). `brevetsDato` er en kalenderdag, ÅÅÅÅ-MM-DD, fra `registrertDato`;
@@ -301,7 +308,7 @@ export function oppgittDatoEtterBrevet(k: Kommando, brevetsDato: string): Avvisn
     throw new Error(`Brevets dato ${brevetsDato} er ikke en kalenderdag på formen ÅÅÅÅ-MM-DD.`);
   const kunnskapsdato = kunnskapsdatoEtterBrevet(k, brevetsDato);
   if (kunnskapsdato) return kunnskapsdato;
-  const oppgitt = oppgittDatoI(k);
+  const oppgitt = oppgitteDatoerI(k).find((o) => dagenEtter(o.dato, brevetsDato));
   const dag = oppgitt && dagenEtter(oppgitt.dato, brevetsDato);
   if (!dag) return null;
   return avvis(
@@ -553,7 +560,11 @@ export function nyttelastkontroll(
   }
   switch (k.type) {
     case 'krav':
-      return kravsperren(k, u) ?? (utdypningKreves ? kravetsUtdypning(k, regler) : null);
+      return (
+        kravsperren(k, u) ??
+        nyttelastI(k.spor).varselsperre?.(k, u, regler) ??
+        (utdypningKreves ? kravetsUtdypning(k, regler) : null)
+      );
     case 'brev':
       return svarbrevet(k, u, regler, svarstandpunkter, utdypningKreves);
     case 'revisjon':

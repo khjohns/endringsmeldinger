@@ -196,9 +196,9 @@ export class Journalen {
   }
 
   /** Et tidligere brev eller et dokument slik `omtalen` gir det. Kaster når det ikke kan omtales. */
-  brevet(id: string): string {
+  brevet(id: string, sendt?: string): string {
     const lagtTil = this.lagtTil.get(id);
-    if (lagtTil) return omtalenAvDokumentet(lagtTil);
+    if (lagtTil) return omtalenAvDokumentet(sendt === undefined ? lagtTil : { ...lagtTil, sendt });
     const b = this.brev.get(id);
     if (!b || b.versjon === 0) throw new KanIkkeUttrykkes(`${id} er ikke et tidligere brev`);
     const omtale = omtalen(b.dokument);

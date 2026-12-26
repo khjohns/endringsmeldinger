@@ -186,9 +186,12 @@ export class Blankettbygger {
     {
       erklaering,
       storForbokstav = false,
+      sendt,
     }: {
       erklaering?: Brevhenvisning['erklaering'];
       storForbokstav?: boolean;
+      /** Datoen parten oppga for et dokument, når den er en annen enn i dokumentet. */
+      sendt?: string;
     } = {}
   ): Brevhenvisning {
     const { j, nytt } = this.t;
@@ -198,7 +201,9 @@ export class Blankettbygger {
     const entydig =
       nummer !== null &&
       j.dokumenter.filter((x) => x.id !== nytt.id && x.brevnummer === nummer).length === 1;
-    const tekst = entydig ? ORD.brevet(nummer, norskDato(d!.registrert)) : j.brevet(dokument);
+    const tekst = entydig
+      ? ORD.brevet(nummer, norskDato(d!.registrert))
+      : j.brevet(dokument, sendt);
     return {
       art: 'brevhenvisning',
       tekst: storForbokstav ? stor(tekst) : tekst,

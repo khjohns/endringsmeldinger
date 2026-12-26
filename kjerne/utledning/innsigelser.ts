@@ -141,12 +141,21 @@ const standpunktetTil = (s: Svar, v: Varselet) =>
     .filter(erStandpunktTilVarsel)
     .find((x) => x.hjemmel === v.hjemmel && x.gjelder === (v.post ?? v.varsel));
 
-/** Varselet `v` ble gitt etter svaret (VS-U137 punkt 11 og 13). */
+/**
+ * Varselet `v` ble gitt etter svaret (VS-U137 punkt 11 og 13). Et varsel i et dokument har bare datoen
+ * totalentreprenøren har oppgitt (VS-U146 punkt 10).
+ */
 const gittEtter = (
   u: Utledning,
   { varsel, sendt }: Pick<VarseletVedSvaret, 'varsel' | 'sendt'>,
   svaret: SvaretFoer
-): boolean => sendt !== null && sendtEtter(u, svaret.s.dokument, u.elementer[varsel].hendelse);
+): boolean => {
+  if (sendt === null) return false;
+  const { hendelse } = u.elementer[varsel];
+  return [...dokumenterI(u.journal)].some((d) => d.id === hendelse)
+    ? sendtEtter(u, svaret.s.dokument, hendelse)
+    : sendt > svaret.dag;
+};
 
 /** Det svaret sier om varselet `v`, lest mot det byggherren hadde sagt før, eller `null`. */
 function uttalelsen(

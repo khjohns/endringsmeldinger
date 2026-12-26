@@ -126,6 +126,16 @@ export interface SvaretUtenforLoesningen {
   svart_utenfor_loesningen?: Dokumentet;
 }
 
+/**
+ * Et varsel påberopelsen bygger på: påberopelsen selv, et varsel eller et krav i et brev i saken, eller et
+ * varsel i et dokument. `varsel` er ID-en til varselet eller kravet, og i et dokument `varsel_id` på
+ * punktet. `dato` er datoen totalentreprenøren oppgir for varselet i dokumentet.
+ */
+export type Varselvalg =
+  | 'paaberopelsen'
+  | { varsel: string }
+  | { varsel: string; dokument: string; dato: string };
+
 export type Kommando = (
   | {
       type: 'krav';
@@ -149,6 +159,11 @@ export type Kommando = (
       utdypninger?: Record<string, string>;
       /** Forbeholdet i kravet om fristforlengelse eller vederlagsjustering (KA-U82, LV-U74). */
       forbehold?: string;
+      /**
+       * Varslene etter punkt 32.2 påberopelsen bygger på (VS-U146 punkt 9 og 10). Uten feltet er den første
+       * påberopelsen varselet. En ny versjon har det alltid når forholdet krever et varsel.
+       */
+      varsler?: Varselvalg[];
       /** EO-U54, EO-U55: utsagnene i en endringsordre den første påberopelsen bestrider. */
       bestrider?: Bestrider;
       /** EO-U73 ledd 3: kravet skal være lavere enn posten eller dagene som står. */
@@ -321,6 +336,13 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
         'endringsordre',
         'utsagn',
       ]),
+      varsler: liste({
+        anyOf: [
+          { const: 'paaberopelsen' },
+          objekt({ varsel: ID }, ['varsel']),
+          objekt({ varsel: ID, dokument: ID, dato: KALENDERDAG }, ['varsel', 'dokument', 'dato']),
+        ],
+      }),
       bekrefter_lavere_krav: { const: true },
       dokumentasjon: liste(ID),
       ...BREVFELT,
@@ -534,6 +556,12 @@ const formenIKravet: Formkontroll = (kommando, type) => {
   // KA-U82: forbeholdet gjelder ikke påberopelsen av forholdet.
   if (k.spor === 'forhold' && 'forbehold' in k)
     feil.push('$.forbehold: påberopelsen av forholdet har ikke noe forbehold');
+  const { varsler } = kommando as Pick<Extract<Kommando, { type: 'krav' }>, 'varsler'>;
+  if (varsler && k.spor !== 'forhold')
+    feil.push('$.varsler: bare påberopelsen av forholdet viser til varslene her');
+  for (const v of varsler ?? [])
+    if (typeof v === 'object' && 'dato' in v && !erKalenderdato(v.dato))
+      feil.push(`$.varsler: ${JSON.stringify(v.dato)} er ikke en dato på formen ÅÅÅÅ-MM-DD`);
   return feil;
 };
 

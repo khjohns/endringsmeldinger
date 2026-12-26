@@ -564,6 +564,7 @@ export function kommandoFor(h: Handling, u: Utledning, regler: Regelsett, navn: 
               : INNHOLD.frist(h, u),
         ...(h.bekrefter_lavere_krav ? { bekrefter_lavere_krav: true } : {}),
         ...(spor === 'vederlag' ? {} : utdypning(h)),
+        ...(spor === 'forhold' ? varsleneSomFoer(u) : {}),
       };
     case 'brev':
       if (erLagtTil(h)) {
@@ -923,6 +924,15 @@ export function mellomlager(kommando: unknown, filnavn?: string): Vedleggsoppsla
       },
     ])
   );
+}
+
+/**
+ * Som skjemaet: en ny versjon av påberopelsen bygger på de samme varslene som den gjeldende, når
+ * testen ikke velger (VS-U146 punkt 9).
+ */
+export function varsleneSomFoer(u: Utledning): { varsler?: { varsel: string }[] } {
+  const varsler = u.spor.forhold.gjeldendeKrav?.varsler;
+  return varsler ? { varsler: varsler.map((v) => ({ varsel: v.id })) } : {};
 }
 
 /**

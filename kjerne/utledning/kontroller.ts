@@ -36,6 +36,7 @@ import type {
   Ugyldig,
   Utsagn,
 } from './typer.ts';
+import { stedet } from '../spor/forhold/format.ts';
 import { kravSomVarsler, varseletFoerSvaret } from './varslene.ts';
 
 const REGELVERSJON_VS_U98 = 152;
@@ -197,7 +198,12 @@ function viserPaaberopelsenTil(varsel: string, s: Svar, forhold: Sporutledning):
   const { krav } = forhold;
   const brevet = krav.find((k) => k.id === varsel)?.dokument;
   const varsler = s.spor === 'forhold' ? krav.find((k) => k.id === s.gjelder)?.varsler : undefined;
-  return !!varsler?.some((v) => v.id === varsel || v.henvisning.hendelse === brevet);
+  return !!varsler?.some(
+    (v) =>
+      v.id === varsel ||
+      v.henvisning.element === varsel ||
+      (brevet !== undefined && stedet(v) === brevet)
+  );
 }
 
 /** Spesifiseringen og rettidigheten i svaret `s` viser til det de kan gjelde. */
@@ -265,10 +271,7 @@ function kontrollerStandpunktet(
       andreVarsler.length > 0 &&
       eldreSvar &&
       p.gjelder === varseletFoerSvaret(varslene, krav, foer, sendt);
-    const iPaaberopelsen =
-      krav?.id === tidligste &&
-      krav?.varsler !== undefined &&
-      viserPaaberopelsenTil(p.gjelder, s, spor.forhold);
+    const iPaaberopelsen = viserPaaberopelsenTil(p.gjelder, s, spor.forhold);
     if (p.gjelder !== tidligste && !egetGjelder && !historisk && !iPaaberopelsen)
       ugyldig(
         s.id,

@@ -33,6 +33,7 @@ import type {
   OppgittDatofelt,
   Standpunkt,
   Standpunktsart,
+  VarselIPaaberopelsen,
 } from '../../typer.ts';
 import { MENER_OM_VARSELET } from '../../typer.ts';
 
@@ -153,8 +154,8 @@ export const STANDPUNKT_I_FORHOLDET: Record<'forhold', Skjema> = {
 };
 
 /**
- * Varslene påberopelsen bygger på (VS-U146). Varselet er et brev i saken, også brevet det selv står
- * i. Et varsel i et dokument eller i en annen sak kommer i et senere steg (#3498).
+ * Varslene påberopelsen bygger på (VS-U146 punkt 9 og 10): brevet selv, et tidligere brev eller et
+ * dokument. Et varsel i en annen sak kommer i et senere steg (#3498).
  */
 export const VARSLER_I_PAABEROPELSEN: Record<string, Skjema> = {
   varsler: {
@@ -164,12 +165,23 @@ export const VARSLER_I_PAABEROPELSEN: Record<string, Skjema> = {
       {
         id: ID,
         hjemmel: { const: '32.2' },
-        henvisning: objekt({ hendelse: ID, dato: KALENDERDAG }, ['hendelse', 'dato']),
+        henvisning: objekt(
+          { hendelse: ID, dokument: ID, element: ID, dato: KALENDERDAG },
+          ['dato'],
+          [
+            { required: ['hendelse'], properties: { dokument: { enum: [] } } },
+            { required: ['dokument'], properties: { hendelse: { enum: [] } } },
+          ]
+        ),
       },
       ['id', 'hjemmel', 'henvisning']
     ),
   },
 };
+
+/** Brevet eller dokumentet varselet står i. */
+export const stedet = ({ henvisning: h }: VarselIPaaberopelsen): string =>
+  'dokument' in h ? h.dokument : h.hendelse;
 
 /**
  * Svaret på forholdet i det nye formatet (#3524). Uten `innsigelser` har byggherren ingen

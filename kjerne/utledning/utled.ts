@@ -58,6 +58,7 @@ import {
   kontrollerTrekk,
   kontrollerVarslene,
 } from './kontroller.ts';
+import { stedet } from '../spor/forhold/format.ts';
 import { avvikIHenvisningene, dokumenteneI } from './dokumentene.ts';
 import { kanStride, strid } from './striden.ts';
 import type {
@@ -272,7 +273,12 @@ function utledSporene(
       plasser(k.id, h);
       registrer(k.id, h, d.avsender, 'krav');
       // Varselet påberopelsen selv er, har sin egen ID. Senere brev viser til den.
-      for (const v of k.varsler ?? []) if (v.henvisning.hendelse === h.id) plasser(v.id, h);
+      for (const v of k.varsler ?? []) {
+        if (stedet(v) === h.id) plasser(v.id, h);
+        // Et varsel i et dokument er kjent av påberopelsen alene (OV-U150 punkt 1).
+        if ('dokument' in v.henvisning)
+          registrer(v.id, { id: v.henvisning.dokument }, d.avsender, 'varsel');
+      }
       spor[k.spor].krav.push(k);
     }
     for (const s of d.svar) {
@@ -443,7 +449,11 @@ function utledSporene(
       .map((p) => ({ post: null, hjemmel: p.hjemmel, varsel: p.gjelder }));
     return [...iKravpostene, ...varslene].map((v) => {
       const brevet = dokumenter.get(elementer[v.varsel]?.hendelse);
-      return { ...v, sendt: brevet ? registrertDato(brevet) : null };
+      const iDokument = spor.forhold.krav
+        .flatMap((k) => k.varsler ?? [])
+        .find((x) => x.id === v.varsel && 'dokument' in x.henvisning);
+      const sendt = brevet ? registrertDato(brevet) : (iDokument?.henvisning.dato ?? null);
+      return { ...v, sendt };
     });
   };
   const varsleneVedSvaret = Object.fromEntries(

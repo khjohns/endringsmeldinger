@@ -935,7 +935,7 @@ export const NYTTELAST_I_VEDERLAGET = {
     kunnskapsdatoISperren(k, u) ??
     varselvalgetMangler(k, u),
   utdypning: () => null,
-  oppgittDatoIKravet: () => null,
+  oppgitteDatoerIKravet: () => [],
 } satisfies Sporsnyttelast;
 
 /**

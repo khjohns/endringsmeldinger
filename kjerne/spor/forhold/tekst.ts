@@ -45,6 +45,7 @@ import {
   datoenIPaaberopelsen,
   innholdIForholdet,
   paaberoptForholdskode,
+  stedet,
 } from './format.ts';
 import { endringsordrenI, godkjennerEndringen, grunnerFraForholdet } from './frysing.ts';
 import { erKravspor, KRAVSPOR } from '../../typer.ts';
@@ -59,6 +60,7 @@ import type {
   Standpunkt,
   Svar,
   Utsagn,
+  VarselIPaaberopelsen,
 } from '../../typer.ts';
 import type { KATEGORIER, Hovedkategori, Underkategori } from '../../format/koder.ts';
 
@@ -308,6 +310,8 @@ function paaberopelsensDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
     throw new KanIkkeUttrykkes(`kategorien ${hovedkategori}/${underkategori} har ingen brevtekst`);
   const nyVersjon = k.erstatter !== null;
   const erEndringsordre = f.kode === 'endringsordre';
+  // En påberopelse uten varslene er varselet selv (VS-U146, under punkt 9).
+  const erVarselet = k.varsler?.some((v) => stedet(v) === b.t.nytt.id) ?? true;
   const henvisning = risikohenvisning(hovedkategori, f);
   const setningen = erEndringsordre
     ? (nyVersjon ? BLANKETT.nyVersjonEtterEndringsordre : BLANKETT.mottattEndringsordre)(f.hjemmel)
@@ -316,12 +320,19 @@ function paaberopelsensDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
       : henvisning
         ? BLANKETT.risiko(f.navn, henvisning)
         : gjelderVarslingsplikten(k, b.regler)
-          ? `${BLANKETT.kreverEndringsordreEtterVarsel(f.navn, f.hjemmel, oppgitt?.felt !== 'klar_over_forholdet')}${BLANKETT.erVarselet}`
+          ? `${BLANKETT.kreverEndringsordreEtterVarsel(f.navn, f.hjemmel, oppgitt?.felt !== 'klar_over_forholdet')}${erVarselet ? ` ${BLANKETT.erVarselet}` : ''}`
           : BLANKETT.kreverEndringsordre(f.navn, f.hjemmel);
   // LV-U56: hver tidligere opplysning med brevet den ble oppgitt i, den opprinnelige først.
   const tidligere = nyVersjon ? saken.datoopplysninger.slice(0, -1) : [];
   const gjaldtNoeAnnet = tidligere.some((o) => o.felt !== oppgitt?.felt);
-  const varslene = nyVersjon ? (k.varsler ?? []) : [];
+  const andre = (k.varsler ?? []).filter((v) => stedet(v) !== b.t.nytt.id);
+  const omVarslene: Setning[] = [
+    ...(nyVersjon && k.varsler && erVarselet ? [[BLANKETT.erVarselet]] : []),
+    ...([BLANKETT.byggerPaa, BLANKETT.viserTil] as const).flatMap((setningen, i) => {
+      const stedene = andre.filter((v) => (v.henvisning.element === undefined) === (i === 0));
+      return stedene.length ? [setningen(stedene.map((v) => varselstedet(v, b)))] : [];
+    }),
+  ];
   return [
     {
       gjelder: k.id,
@@ -332,14 +343,7 @@ function paaberopelsensDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
           ? []
           : [felt(ledd(...BLANKETT.nyVersjonAv(b.brevetMed(k.erstatter))))]),
         felt(standpunktsledd(setningen)),
-        ...(varslene.length
-          ? [
-              felt(
-                ledd(...BLANKETT.byggerPaa(varslene.map((v) => b.brevet(v.henvisning.hendelse)))),
-                BLANKETT.varselet
-              ),
-            ]
-          : []),
+        ...(omVarslene.length ? [felt(etterHverandre(omVarslene), BLANKETT.varselet)] : []),
         ...(erEndringsordre && endringsordre
           ? [felt(ledd(`«${endringsordre}»`), BLANKETT.endringsordren)]
           : []),
@@ -439,11 +443,15 @@ function varselet(p: Rettidighet, s: Svar, b: Blankettbygger): Setning | null {
   if (!s.beslutningsgrunnlag.varslingsplikt) return null;
   const { varsler = [] } = b.t.j.krav(s.gjelder);
   return BLANKETT.omVarselet(
-    varsler.length > 1
-      ? varsler.map((v) => b.brevet(v.henvisning.hendelse))
-      : [b.brevetMed(p.gjelder)]
+    varsler.length ? varsler.map((v) => varselstedet(v, b)) : [b.brevetMed(p.gjelder)]
   );
 }
+
+/** Brevet varselet står i, eller dokumentet med datoen totalentreprenøren oppga i påberopelsen. */
+const varselstedet = (v: VarselIPaaberopelsen, b: Blankettbygger): Blankettledd =>
+  'dokument' in v.henvisning
+    ? b.brevet(stedet(v), undefined, { sendt: v.henvisning.dato })
+    : b.brevet(stedet(v), v.henvisning.element);
 
 /** Alt byggherren har ment i innsigelsen etter punkt 32.2 fra og med brevet `foerste` og til det nye. */
 function mentSiden(foerste: string, { j, nytt }: Blankettbygger['t']): MenerOmVarselet {

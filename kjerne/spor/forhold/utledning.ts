@@ -29,7 +29,7 @@ import type {
   Svar,
   VarselIPaaberopelsen,
 } from '../../typer.ts';
-import { datoenIPaaberopelsen, innholdIForholdet } from './format.ts';
+import { datoenIPaaberopelsen, innholdIForholdet, stedet } from './format.ts';
 import { endringsordrenI, forholdetErAvklart, preklusjonPaaberopt } from './frysing.ts';
 
 /** Kontrollene i forholdet, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`. */
@@ -49,17 +49,18 @@ export const KONTROLLER_I_FORHOLDET = {
 
 /**
  * Hvorfor varslene påberopelsen viser til, ikke kan leses, eller `null`: varselet er brevet selv,
- * eller et varsel etter § 32.2 i et tidligere brev fra løsningen, med datoen det hadde (VS-U146,
- * #3524). `foer` er saken før brevet.
+ * eller et varsel eller et krav i et tidligere brev fra løsningen, med datoen det hadde (VS-U146,
+ * #3524). `foer` er saken før brevet. Et varsel i et dokument prøves av `avvikIHenvisningene`.
  */
 export function avvikIVarslene(d: Dokument, foer: Utledning): string | null {
   for (const { varsler = [] } of d.krav) {
     if (
       new Set(varsler.map((v) => v.id)).size < varsler.length ||
-      new Set(varsler.map((v) => v.henvisning.hendelse)).size < varsler.length
+      new Set(varsler.map(stedet)).size < varsler.length
     )
       return 'påberopelsen viser til samme varsel to ganger';
     for (const v of varsler) {
+      if ('dokument' in v.henvisning) continue;
       const dato = v.henvisning.hendelse === d.id ? registrertDato(d) : datoenForVarselet(v, foer);
       if (dato === undefined)
         return `påberopelsen viser til varselet ${v.id}, som ikke står i et tidligere brev i saken`;
@@ -76,57 +77,79 @@ function datoenForVarselet(v: VarselIPaaberopelsen, foer: Utledning): string | u
   return varselet && datoenDetBleSendt(foer, varselet);
 }
 
-/** Varselutsagnet, eller påberopelsen som selv er varselet, i et tidligere brev fra løsningen. */
+/**
+ * Varselutsagnet, eller påberopelsen som selv er varselet, i et tidligere brev fra totalentreprenøren.
+ * Med `element` er det et varsel etter en annen bestemmelse, eller et krav.
+ */
 function elementetMedVarselet(
   v: VarselIPaaberopelsen,
   foer: Utledning
 ): Pick<Krav, 'id' | 'dokument'> | undefined {
+  const { henvisning } = v;
+  if ('dokument' in henvisning) return undefined;
   for (const d of dokumenterI(foer.journal)) {
-    if (d.id !== v.henvisning.hendelse) continue;
+    if (d.id !== henvisning.hendelse) continue;
+    const { element } = henvisning;
     const varselet =
-      d.utsagn.find((u) => u.art === 'varsel' && u.hjemmel === '32.2' && u.id === v.id) ??
-      d.krav.find((k) => k.varsler?.some((x) => x.id === v.id && x.henvisning.hendelse === d.id));
+      element !== undefined
+        ? [...d.utsagn.filter((u) => u.art === 'varsel'), ...d.krav].find((x) => x.id === element)
+        : varseletEtter322(d, v.id);
     return varselet && { id: varselet.id, dokument: d.id };
   }
   return undefined;
 }
 
+/** Varselet etter § 32.2 med ID-en i brevet: et utsagn, eller påberopelsen som selv er varselet. */
+const varseletEtter322 = (d: Dokument, id: string): { id: string } | undefined =>
+  d.utsagn.find((u) => u.art === 'varsel' && u.hjemmel === '32.2' && u.id === id) ??
+  d.krav.find((k) => k.varsler?.some((x) => x.id === id && stedet(x) === d.id));
+
+/**
+ * Varslene påberopelsen `krav` bygger på, det som ble sendt først, først. Samme dag avgjør rekkefølgen i
+ * journalen (OV-U104). Et dokument har ingen plass i den når utfallet utledes, så det står foran brevene.
+ */
+export function varsleneEtterDato(
+  u: Utledning,
+  krav: Pick<Krav, 'varsler'> | null | undefined
+): VarselIPaaberopelsen[] {
+  const rekken = u.journal.map((h) => h.id);
+  const plassen = (v: VarselIPaaberopelsen) =>
+    'dokument' in v.henvisning ? -1 : rekken.indexOf(v.henvisning.hendelse);
+  return [...(krav?.varsler ?? [])].sort(
+    (a, b) => a.henvisning.dato.localeCompare(b.henvisning.dato) || plassen(a) - plassen(b)
+  );
+}
+
 /**
  * Varselet etter § 32.2 et nytt svar på påberopelsen `krav` gjelder: det av varslene påberopelsen
  * bygger på som ble sendt først (VS-U146 punkt 9 og 12), for den tolkede formen har plass til ett.
- * Sier påberopelsen det ikke, eller er varslene falt bort (OV-U144), er det det første i saken.
+ * Står varselet i et dokument, er det ID-en i påberopelsen: dokumentet leses ikke her. Sier påberopelsen det ikke, eller er varslene falt bort (OV-U144), er det det første i saken.
  */
 export function varseletForForholdssvaret(
   u: Utledning,
   krav: Pick<Krav, 'varsler'> | null | undefined
 ): string | undefined {
-  const rekken = u.journal.map((h) => h.id);
-  // Samme dag avgjør rekkefølgen i journalen (OV-U104).
-  const varslene = [...(krav?.varsler ?? [])]
-    .sort(
-      ({ henvisning: a }, { henvisning: b }) =>
-        a.dato.localeCompare(b.dato) || rekken.indexOf(a.hendelse) - rekken.indexOf(b.hendelse)
-    )
-    .flatMap((v) => elementetMedVarselet(v, u)?.id ?? [])
+  const varslene = varsleneEtterDato(u, krav)
+    .map((v) => elementetMedVarselet(v, u)?.id ?? v.id)
     .filter((id) => !u.bortfall[id]);
   return varslene[0] ?? varseletFoerBrevet(u, '32.2');
 }
 
-/**
- * Varslene en ny påberopelse i brevet `brevet` bygger på (VS-U146 punkt 9): de samme som den første
- * påberopelsen, og brevet selv når den nye er den første.
- */
-export function varsleneINyPaaberopelse(
-  p: Utledning,
-  brevet: { id: string; dato: string },
-  nyId: () => string
-): readonly VarselIPaaberopelsen[] | undefined {
-  const foerste = varseletFoerBrevet(p, '32.2');
-  if (foerste === undefined)
-    return [
-      { id: nyId(), hjemmel: '32.2', henvisning: { hendelse: brevet.id, dato: brevet.dato } },
-    ];
-  return p.spor.forhold.krav.find((k) => k.id === foerste)?.varsler;
+/** Det totalentreprenøren viser til i et brev i saken, eller `null` når det ikke er et varsel eller et krav. */
+export function varseletIBrevet(
+  u: Utledning,
+  id: string
+): (VarselIPaaberopelsen['henvisning'] & { id?: string }) | null {
+  for (const d of dokumenterI(u.journal)) {
+    if (d.avsender !== 'TE') continue;
+    const dato = registrertDato(d);
+    const eget = d.krav.find((k) => k.id === id)?.varsler?.find((v) => stedet(v) === d.id)?.id;
+    const etter322 = eget ?? (varseletEtter322(d, id) && id);
+    if (etter322 !== undefined) return { id: etter322, hendelse: d.id, dato };
+    if (d.krav.some((k) => k.id === id) || d.utsagn.some((x) => x.art === 'varsel' && x.id === id))
+      return { hendelse: d.id, dato, element: id };
+  }
+  return null;
 }
 
 /**
