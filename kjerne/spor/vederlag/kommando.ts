@@ -894,7 +894,7 @@ export const varseletForKunnskapsdatoen = (u: Utledning): string | undefined =>
 
 /**
  * VS-U86 punkt 14 (VS-U82, VS-U84): det egne utsagnet viser til varselet etter § 34.1.3 saken har,
- * det registrerte eller kravet som er det første varselet løsningen kjenner (VS-U85). Sperrene for
+ * varselet i et eget brev eller kravet som er det første varselet løsningen kjenner (VS-U85). Sperrene for
  * saken gjelder ikke (VS-U84).
  */
 export function kunnskapsdatoen(gjelder: string, u: Utledning): Avvisning | null {
@@ -1012,7 +1012,7 @@ function varselvalgetMangler(
 /**
  * VS-U113, BL-14: for hver kravpost svaret kan gjelde varselet for, betegnelsen og det varselet ble
  * gitt i (`varseletForKravposten`): kravversjonen selv, den første versjonen med posten, et eldre
- * krav eller et eget varsel. Et svar på kravet har ikke med en post uten et registrert varsel. Svaret
+ * krav eller et eget varsel. Et svar på kravet har ikke med en post uten et varsel. Svaret
  * sendes fra løsningen, så saken leses nå (A2 i #2509).
  */
 function varselForKravposteneISvaret(

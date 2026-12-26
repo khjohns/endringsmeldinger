@@ -73,7 +73,6 @@ import type {
   Dokument,
   Domenehendelse,
   Hjemmel,
-  Innsigelseshjemmel,
   Journalrad,
   Krav,
   Utsagn,
@@ -240,7 +239,7 @@ const PAABEROPELSER = new Set<Standpunktsart>(['rettidighet', 'hindring', 'spesi
 /**
  * MM-U69: innsigelsene svaret ble lest med. Feltet står ikke når det ikke ble lest med noen, så et
  * svar lagret før feltet leses som lest uten innsigelser (MM-U2). Hver innsigelse gjelder et varsel
- * i sporet svaret er i (VS-U81).
+ * i vederlaget (VS-U81).
  */
 function innsigelserLestMed(
   spor: Spor,
@@ -248,20 +247,13 @@ function innsigelserLestMed(
   sti: string
 ): Beslutningsgrunnlag['innsigelser_lest_med'] {
   const lest = (b.innsigelser_lest_med ?? []) as Beslutningsgrunnlag['innsigelser_lest_med'];
-  const fremmed = lest.find((x) => !LEST_MED_I_SPORET[spor].includes(x.hjemmel));
+  const [fremmed] = spor === 'vederlag' ? [] : lest;
   if (fremmed)
     throw new Uforstaatt(
       `${sti}: innsigelsen etter ${fremmed.hjemmel} svaret ble lest med, hører ikke til sporet ${spor} (MM-U69)`
     );
   return lest;
 }
-
-/** Varslene i hvert spor et svar kan leses med innsigelsen mot (`innsigelserLestMed`). */
-const LEST_MED_I_SPORET: Record<Spor, readonly Innsigelseshjemmel[]> = {
-  forhold: [],
-  frist: [],
-  vederlag: ['34.1.2', '34.3.3', '34.4'],
-};
 
 function lesBeslutningsgrunnlag(
   spor: Spor,

@@ -141,7 +141,7 @@ function kontrollerSvar(
         krav,
         paaberopelse,
         foresporsel: foresporselForFristsvar(u),
-        // VS-U80, VS-U81, VS-U119: innsigelsene fra svarene før, som i frysingen (OV-U104).
+        // VS-U80, VS-U81: innsigelsene fra svarene før, som i frysingen.
         staar: innsigelseneFoer(u, s.spor, krav.id),
       },
       regler

@@ -280,7 +280,7 @@ export function kravpostvarseletStrider(
       return `${posten} ${valget}, men hadde oppgjørsformen i en tidligere kravversjon`;
     const gitt = varseletPostenViserTil(p);
     if (gitt !== undefined && !varsler.some((v) => v.id === gitt && v.hjemmel === hjemmel))
-      return `${posten} viser til et varsel som ikke er et varsel etter punkt ${hjemmel} sendt eller registrert i saken før kravet`;
+      return `${posten} viser til et varsel som ikke er et varsel etter punkt ${hjemmel} sendt i saken før kravet`;
   }
   return null;
 }

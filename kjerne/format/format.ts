@@ -180,12 +180,11 @@ export const BESLUTNINGSGRUNNLAG: Skjema = objekt(
     innsigelser_lest_med: {
       type: 'array',
       minItems: 1,
-      // VS-U119: varselet for hele kravet i et svar lagt til.
       items: objekt(
         {
           gjelder: ID,
           hjemmel: {
-            enum: ['32.2', '33.4', '33.6.1', '33.6.2', '34.1.2', '34.1.3', '34.3.3', '34.4'],
+            enum: ['34.1.2', '34.3.3', '34.4'],
           },
         },
         ['gjelder', 'hjemmel']
@@ -297,8 +296,7 @@ export const KONSEKVENSER = objekt(
 );
 
 export const UTSAGN: Record<Utsagnsart, Skjema> = {
-  // VS-U34: varselet etter § 32.2 sendt utenfor løsningen registreres som de andre.
-  // VS-U48, VS-U52: varslene etter § 34.3.3 første ledd og § 34.4, sendt eller registrert.
+  // VS-U48, VS-U52: varslene etter § 34.3.3 første ledd og § 34.4.
   // VS-U86 punkt 12: datoen TE ble klar over at utgiftene ville påløpe, bare etter § 34.1.3.
   // VS-U87 punkt 27: arbeidet bare etter § 34.3.3 og § 34.4.
   varsel: objekt(
@@ -353,7 +351,7 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
     ['id', 'art', 'gjelder', 'klar_over_utgiftene']
   ),
   innlegg: objekt({ ...artfelt('innlegg'), gjelder: ID }, ['id', 'art', 'gjelder']),
-  // GR-U34 punkt 6: en registrert korrespondanse, eller dokumenttypen, datoen og identifikasjonen.
+  // GR-U34 punkt 6: et dokument i saken, eller dokumenttypen, datoen og identifikasjonen.
   henvisning_til_svar: objekt(
     {
       ...artfelt('henvisning_til_svar'),

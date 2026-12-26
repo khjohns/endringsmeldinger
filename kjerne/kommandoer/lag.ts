@@ -30,9 +30,7 @@ import type { Svarutkast } from './kommando.ts';
 import { svaretsVarsel, type Svaretsvarsel } from './standpunkter.ts';
 
 /**
- * Lagene i et svarutkast i ett spor, med sporets egen type for lagene (`Utkastlag`). Lagene fra
- * forholdet leses på dagen (`lageneIUtkastet`), og kravversjonen er den utkastet gjelder
- * (`kravetUtkastetGjelder`, D-7 i BF-49).
+ * Lagene i et svarutkast i ett spor, med sporets egen type for lagene (`Utkastlag`).
  */
 export type Sporslag<L> = (utkast: Svarutkast, p: Utledning, regler: Regelsett) => L;
 

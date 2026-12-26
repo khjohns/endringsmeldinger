@@ -1,6 +1,5 @@
 /**
- * Det første varselet etter hver hjemmel, og kravene som regnes som varsel (VS-U86, VS-U98,
- * OV-U102).
+ * Det første varselet etter hver hjemmel, og kravene som regnes som varsel (VS-U86, VS-U98).
  */
 
 import { dokumenterI } from '../format/leser.ts';
@@ -63,7 +62,7 @@ export function varseletForNyttSvar(u: Utledning, hjemmel: Enkeltvarselhjemmel):
 }
 
 /**
- * VS-U98: de registrerte varslene etter § 34.1.3, § 34.3.3 første ledd og § 34.4 som også regnes
+ * VS-U98: varslene i egne brev etter § 34.1.3, § 34.3.3 første ledd og § 34.4 som også regnes
  * som varsel etter § 34.1.2, i rekkefølgen i journalen. Ingen når saken gjelder en endring der
  * § 34.1.2 ikke krever varsel. Utledningen og datokontrollene i kommandoene leser dem herfra
  * (VS-U117).
@@ -85,8 +84,8 @@ export function varsleneOgsaaEtter3412(u: Utledning): Utsagn<'varsel'>[] {
  */
 export function varseletFoerBrevet(u: Utledning, hjemmel: Enkeltvarselhjemmel): string | undefined {
   const s = u.spor[VARSELSPOR[hjemmel]];
-  const registrert = s.varsler[hjemmel];
-  const varslene = registrert ? [registrert] : [];
+  const egetBrev = s.varsler[hjemmel];
+  const varslene = egetBrev ? [egetBrev] : [];
   if (hjemmel === '34.1.2') varslene.push(...varsleneOgsaaEtter3412(u));
   return varseletFoerSvaret(
     varslene,

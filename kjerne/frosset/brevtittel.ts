@@ -1,6 +1,5 @@
 /**
  * Tittelen på brevet løsningen sender, frosset med teksten (LV-U2, LV-U25, MM-U9, MM-U50, #1536).
- * Et registrert brev har ingen frosset tittel; visningen gir det en etikett (MM-U17).
  */
 
 import {

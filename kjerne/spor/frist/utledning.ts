@@ -52,7 +52,7 @@ export const KONTROLLER_I_FRISTEN = {
   leserDatoen: false,
   svaretKanGodtas: () => true,
   saken: (s, bakover, stod, ugyldig) => {
-    // VS-U88 punkt 3: kravene om dager, også de lagt til og de uten virkning.
+    // VS-U88 punkt 3: kravene om dager, også de som er falt bort.
     const fristkrav: Krav[] = [];
     for (const d of s.dokumenter) for (const k of d.krav) if (k.spor === 'frist') fristkrav.push(k);
     kontrollerForesporslene(s.foresporsler, fristkrav, s.henvisninger, bakover, ugyldig);
@@ -142,8 +142,7 @@ export const begrunnelsenKanAvvisesSomSvar = (
 ): boolean => foresporselForFristsvar(u)?.art === 'begrunnelse' && krav?.erstatter === null;
 
 /**
- * VS-U19, VS-U88 punkt 3: TE har fremmet et krav om dager, fra løsningen eller lagt til med
- * kravskjemaet, også uten virkning, som kontrollen av forespørselen i utledningen.
+ * VS-U19, VS-U88 punkt 3: TE har fremmet et krav om dager i et brev, som kontrollen av forespørselen i utledningen.
  */
 export function fristkravErFremmet(u: Utledning): boolean {
   for (const d of dokumenterI(u.journal)) if (d.krav.some((k) => k.spor === 'frist')) return true;
@@ -403,7 +402,7 @@ export function stridenIFristene(
   andre: readonly Pick<Krav, 'innhold'>[]
 ): { grunn: string; toGanger: number | null } | null {
   const { forrige, sist, eier } = fristeneISporet(tidligere, andre);
-  // KA-U79 og OV-U118: en frist er registrert når den var det i en kravversjon i `tidligere`.
+  // KA-U79: en frist er registrert når den var det i en kravversjon i `tidligere`.
   const sistITidligere = fristeneISporet(tidligere, []).sist;
   const trekker = (ny.trekker ?? []) as string[];
   const trekket = trekketStrider(trekker, forrige, (id) => {

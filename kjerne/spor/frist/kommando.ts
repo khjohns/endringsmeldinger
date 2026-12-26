@@ -130,8 +130,7 @@ export const FORUTSETNINGER_I_FRISTEN = {
           'FORESPORSEL_BEGRUNNET',
           'Totalentreprenøren har svart på en forespørsel med en begrunnelse etter punkt 33.6.2 annet ledd b, så en ny forespørsel kan ikke sendes herfra.'
         );
-      // VS-U31: høyst én forespørsel fra appen i saken. En registrert forespørsel gjør saken
-      // uforstått (format/leser.ts); et brev registrert som dokumentasjon teller ikke (OV-U4).
+      // VS-U31: høyst én forespørsel fra løsningen i saken. Et dokument teller ikke (OV-U150 punkt 1).
       if (foresporsler.length)
         return avvis(
           'FORESPORSEL_SENDT',
@@ -159,7 +158,7 @@ export const STANDPUNKTER_I_FRISTEN: Sporsstandpunkter = (v, krav, p, nyId) =>
   );
 
 /**
- * VS-U96 punkt 32: det registrerte varselet etter § 33.4 et svar med `gjelder` gjelder, eller
+ * VS-U96 punkt 32: varselet etter § 33.4 i et eget brev et svar med `gjelder` gjelder, eller
  * `null`. Et svar på et krav som selv er varselet, gjelder kravet (VS-U96 punkt 38).
  */
 export function fristvarseletSvaretGjelder(
@@ -173,8 +172,7 @@ export function fristvarseletSvaretGjelder(
 /**
  * VS-U96 punkt 38: varselet etter § 33.4 et svar bare på varselet i kravversjonen `gjelder` gjelder,
  * når kravet selv er varselet (punkt 7), ellers `null`. Varselet er det første kravet som varsler,
- * som i svaret på kravet (`varseletForNyttSvar`), med datoene som gjaldt dagen svaret ble sendt
- * (MM-U59 punkt 8, OV-U98).
+ * som i svaret på kravet (`varseletForNyttSvar`).
  */
 export function fristvarseletIKravet(p: Utledning, gjelder: string): Svaretsvarsel<'33.4'> | null {
   const sporet = p.spor.frist;

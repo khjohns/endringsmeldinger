@@ -151,8 +151,7 @@ export const STANDPUNKT_I_FRISTEN: Record<
     'art',
     'oppfylt',
   ]),
-  // `gjelder` er kravet. Dagene byggherren måtte forstå, står for hver frist i kravet (D-5), uten
-  // tall når et svar lagt til ikke oppgir dem (VS-U88 punkt 11).
+  // `gjelder` er kravet. Dagene byggherren måtte forstå, står for hver frist i kravet (D-5).
   spesifisering: objekt(
     {
       ...artfelt('spesifisering'),

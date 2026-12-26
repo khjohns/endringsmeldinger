@@ -1161,10 +1161,6 @@ function brevtekstFor(
             return varsel === undefined ? [] : [[h, varsel]];
           })
       ),
-      registrerteVarsler: {
-        '34.1.2': u.spor.vederlag.varsler['34.1.2']?.id,
-        '34.1.3': u.spor.vederlag.varsler['34.1.3']?.id,
-      },
       paaberopelse:
         ny.dokument.krav.find((k) => k.spor === 'forhold') ?? u.spor.forhold.gjeldendeKrav,
       ...(bestridt ? { bestridelsen: bestridt.omtale } : {}),

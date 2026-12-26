@@ -570,25 +570,16 @@ function varsleneIKravet(k: Krav, b: Blankettbygger): { punkt: string; tekst: Se
     '34.1.3': !!produktivitetspostI(k),
   };
   for (const hjemmel of ['34.1.2', '34.1.3'] as const) {
-    const foer = gjelder[hjemmel] ? saken.varsletFoer[hjemmel] : undefined;
-    // VS-U96 punkt 25, VS-U125: et varsel som ligger ved kravet, omtales også når det ikke er det
-    // første etter bestemmelsen, eller bestemmelsen ikke gjelder (OV-U15).
-    const eget = saken.registrerteVarsler[hjemmel];
-    const vedlagt = eget !== foer && eget && varseletErVedlagt(eget, b.t) ? eget : undefined;
-    if (!gjelder[hjemmel] && !vedlagt) continue;
+    if (!gjelder[hjemmel]) continue;
+    const foer = saken.varsletFoer[hjemmel];
     const omtalen = (varsel: string) =>
       omVarseletFoer(hjemmel, varsel, (brevet, til) => BLANKETT.varslet(hjemmel, brevet, til), b);
     const kunnskapsdato = hjemmel === '34.1.3' ? kunnskapsdatoIKravet(k) : undefined;
     varsler.push({
       punkt: hjemmel,
-      naa: gjelder[hjemmel] && foer === undefined,
+      naa: foer === undefined,
       tekst: [
-        ...(foer !== undefined
-          ? omtalen(foer)
-          : gjelder[hjemmel]
-            ? [BLANKETT.varsler(hjemmel)]
-            : []),
-        ...(vedlagt ? [...(gjelder[hjemmel] ? [' '] : []), ...omtalen(vedlagt)] : []),
+        ...(foer === undefined ? [BLANKETT.varsler(hjemmel)] : omtalen(foer)),
         ...(kunnskapsdato === undefined ? [] : [` ${kunnskapsdatoTekst(kunnskapsdato)}`]),
       ],
     });

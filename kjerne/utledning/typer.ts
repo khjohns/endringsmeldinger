@@ -92,7 +92,7 @@ export interface Kunnskapsopplysning {
   dato: string;
   /**
    * Opplysningen ble TEs siste da den ble gitt: den første i løsningen og hvert eget utsagn.
-   * Datoen i et varsel lagt til etter det står som opplysningen i det brevet (VS-U85).
+   * Datoen i et senere varsel står som opplysningen i det brevet (VS-U85).
    */
   blirSiste: boolean;
 }
@@ -112,7 +112,7 @@ export interface Enighet {
 export interface Avslutning {
   utsagn: string;
   dokument: string;
-  /** Dagen det ble sendt (OV-U98). */
+  /** Dagen det ble sendt. */
   sendt: string | null;
   art: 'trekk' | 'aksept';
   /** Sporet til kravet som er trukket, og forholdet for aksepten. */
@@ -134,18 +134,17 @@ export interface Sporutledning {
   /** Enigheten om gjeldende svar (2.5). Om den har virkning, avgjør `enighetHarVirkning`. */
   enighet: Enighet | null;
   /**
-   * OV-U110, KA-U52 punkt 5, OV-U103: enighetene om byggherrens svar som ikke er det gjeldende, i
-   * rekkefølgen svarene ble lagt til. Bare visningen leser dem; utledningen av sporet bygger på
+   * OV-U110, KA-U52 punkt 5: enighetene om byggherrens svar som ikke er det gjeldende, i
+   * rekkefølgen svarene ble sendt. Bare visningen leser dem; utledningen av sporet bygger på
    * `enighet`.
    */
   enigheterOmEldreSvar: Enighet[];
   /**
-   * De registrerte varslene i sporet, ett per hjemmel (SK-12): § 32.2 i forholdet (VS-U34),
-   * § 33.4 i fristen, § 34.1.2 og § 34.1.3 i vederlaget (OV-U5, OV-U25).
+   * Varslene i egne brev i sporet, ett per hjemmel (SK-12): § 33.4 i fristen, § 34.1.2 og § 34.1.3 i vederlaget (OV-U5, OV-U25).
    */
   varsler: Partial<Record<Enkeltvarselhjemmel, LestVarsel>>;
   /**
-   * Varslene etter § 34.3.3 første ledd og § 34.4, sendt eller registrert, i rekkefølgen i
+   * Varslene etter § 34.3.3 første ledd og § 34.4, i rekkefølgen i
    * journalen. Saken kan ha flere (VS-U48, VS-U52); bare vederlaget har dem.
    */
   kravpostvarsler: LestVarsel[];
@@ -171,7 +170,7 @@ export interface Sporutledning {
 export interface Element {
   hendelse: string;
   part: Part;
-  art: 'dokument' | 'krav' | 'svar' | 'standpunkt' | 'opplysning' | Utsagnet['art'];
+  art: 'dokument' | 'krav' | 'svar' | 'standpunkt' | Utsagnet['art'];
 }
 
 /**
@@ -276,9 +275,7 @@ export interface Utledning {
    * Om byggherren har godkjent forholdet i et svar som er en endringsordre etter
    * § 32.3 første ledd a med § 31.3 (GR-U10, GR-U12, GR-U13): godkjent uten påberopt
    * preklusjon i en kategori § 32.2 gjaldt for, i et brev sendt fra appen. Det gjelder
-   * også når svaret er erstattet eller kravet har fått en ny versjon (EO-U12). En
-   * registrert endringsordre etter OV-U6 er `nei`: opplysningen fra byggherren
-   * vises, men gir ingen egen virkning i appen.
+   * også når svaret er erstattet eller kravet har fått en ny versjon (EO-U12).
    */
   endringsordre: 'ja' | 'nei';
   /**

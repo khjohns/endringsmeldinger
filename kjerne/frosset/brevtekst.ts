@@ -1,11 +1,11 @@
 /**
  * Brevteksten i et brev appen sender (LV-U2, LV-U3, #369): ett avsnitt for hvert
- * krav, svar, utsagn og hver opplysning parten sier i brevet, og ett for
+ * krav, svar og utsagn parten sier i brevet, og ett for
  * vedleggene, med den låste delen appen lager av valgene og partens utdypning hver
  * for seg (B-13 om begrunnelsestekst). Ordlyden er LV-U4, GR-U14 og GR-U16, og
  * hva teksten omfatter, A2–A5 i paragrafmatrisen. Teksten lages når brevet
  * skrives, fryses i dokumentet og lages ikke på nytt (MM-U9). Ingen regel leser
- * den. Et registrert brev får ingen tekst (MM-U17 (opphevet av MM-U50)).
+ * den.
  *
  * Teksten sier det parten sa, også et standpunkt appen regner som uten virkning.
  * Appens vurdering står ikke der: at et standpunkt er uten virkning, om § 32.2
@@ -400,7 +400,7 @@ const SVARER_GODTAR_BESTRIDER = new Set<Utsagn['art']>([
  * i rekkefølgen etter brevnummeret (U-2 i BF-07). En ny kravversjon viser til byggherrens siste
  * svar på kravversjonen den erstatter, slik journalen står når den sendes, lest av `erstatter`
  * og `gjelder` og ikke av rekkefølgen (LV-U50, LV-U51). Et eget brev står ikke, og heller ikke
- * motpartens brev uten merking, som registrert korrespondanse (LV-U27: «når de finnes»).
+ * motpartens brev uten merking (LV-U27: «når de finnes»).
  */
 export const lagDeresRef = (
   nytt: Dokument,

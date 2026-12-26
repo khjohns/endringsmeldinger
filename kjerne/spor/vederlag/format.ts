@@ -8,7 +8,6 @@ import { beloep, UgyldigBeloep, type Oere } from '../../regler/beloep.ts';
 import { SAERSKILTE, VEDERLAGSRESULTATER } from '../../regler/typer.ts';
 import {
   artfelt,
-  DATO,
   ID,
   KALENDERDAG,
   liste,
@@ -21,8 +20,6 @@ import {
 import {
   erVederlagsvarselhjemmel,
   etterBeregningsregel,
-  KORRESPONDANSETYPER,
-  SENDEMAATER,
   type Beregningsregel,
   type Krav,
   type Kravpost,
@@ -111,23 +108,6 @@ const PRODUKTIVITETSPOST: Skjema = {
 export const BETEGNELSE = '^P[1-9][0-9]*$';
 
 /**
- * Dokumentet sendt utenfor løsningen som TE legger til i kravskjemaet som varselet for
- * kravposten, med datoen og typen. Det skrives som et registrert varsel før kravet (VS-U53), og
- * kan oppgi at det er samme korrespondanse som en registrering byggherren har lagt til (OV-U131).
- */
-const KRAVPOSTVARSEL_I_KOMMANDOEN: Skjema = objekt(
-  {
-    sendt: DATO,
-    korrespondansetype: { enum: [...KORRESPONDANSETYPER] },
-    sendemaate: { enum: [...SENDEMAATER] },
-    beskrivelse: TEKST,
-    dokumentasjon: liste(ID),
-    samme_korrespondanse: ID,
-  },
-  ['sendt', 'korrespondansetype', 'dokumentasjon']
-);
-
-/**
  * En kravpost med feltene oppgjørsformen har (OV-U115 punkt 19, KA-U66). I kommandoen har en
  * ny kravpost ingen `id`, og ingen kravpost har `betegnelse`: serveren setter dem
  * (`kommandoer/skriving.ts`). En kravpost fra forrige versjon har sin `id`.
@@ -141,15 +121,14 @@ function kravpost(lagret: boolean): Skjema {
     // EO-U75. I kommandoen bare når KOE-en bestrider flere utsagn i gruppen.
     bestrider: ID,
     // VS-U87 punkt 23 og beslutningsdelen: varselet for kravposten etter § 34.3.3 eller § 34.4,
-    // gitt før kravet, eller at kravet er varselet. I kommandoen kan det gitte varselet også være
-    // dokumentet TE legger til i kravskjemaet (VS-U51, VS-U53).
+    // gitt før kravet, eller at kravet er varselet.
     varsel: {
       anyOf: [
         objekt({ art: { const: 'kravet' } }, ['art']),
         objekt(
           {
             art: { const: 'gitt' },
-            varsel: lagret ? ID : { anyOf: [ID, KRAVPOSTVARSEL_I_KOMMANDOEN] },
+            varsel: ID,
           },
           ['art', 'varsel']
         ),

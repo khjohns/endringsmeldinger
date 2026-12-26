@@ -241,8 +241,8 @@ function lest(les: () => Standpunkt[]): Standpunkt[] {
 }
 
 /**
- * Utregningen av én frist (§ 33): dagene i hvert lag i svaret (KA-U78, OV-U32). Et lag uten tall står uten dager, og er det det første, uten prinsipalt resultat
- * (VS-U88 punkt 11).
+ * Utregningen av én frist (§ 33): dagene i hvert lag i svaret (KA-U78, OV-U32). Et lag uten tall står
+ * uten dager, og er det det første, uten prinsipalt resultat (VS-U88 punkt 11).
  */
 function regnUtFristen(
   d: Extract<Standpunkt, { art: 'dager' }>,

@@ -82,8 +82,7 @@ const ikkeI = (felt: readonly string[]): Skjema =>
  * Hovedkategorien og underkategorien er et par fra `KATEGORIER` (#335, HF-U1).
  * Underkategorien endringsordre har endringsordrens dato eller nummer, som TE
  * oppgir (GR-U16); de andre har det ikke. Datoen etter VS-U26 finnes bare i
- * kategorien den hører til. Den er valgfri i formatet, fordi et registrert brev
- * ikke oppgir den; kommandoen krever den.
+ * kategorien den hører til. Den er valgfri i formatet, og kommandoen krever den.
  */
 const KATEGORIPAR: Skjema[] = HOVEDKATEGORIER.flatMap((h) => {
   const under: readonly string[] = KATEGORIER[h];
@@ -201,9 +200,6 @@ export function nyttSvarPaaForholdet(svar: Record<string, unknown>): Record<stri
 
 /** ID-en til standpunktet i svaret på forholdet, som et senere brev viser til (#3168). */
 const standpunktId = (svar: string, art: 'rettidighet' | 'forhold') => `${svar}/${art}`;
-
-/** ID-en til svaret standpunktet står i, av ID-en `standpunktId` gir. */
-export const svaretMedStandpunktet = (standpunkt: string): string => standpunkt.split('/')[0]!;
 
 /**
  * Standpunktene i den tolkede formen, regnet av svaret i det nye formatet. Varselet rettidigheten

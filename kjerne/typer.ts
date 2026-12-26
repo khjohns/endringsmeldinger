@@ -133,7 +133,7 @@ export type Innsigelseshjemmel = Hjemmel | '33.6.1';
  * TEs eget varsel: om fristforlengelse etter § 33.4, om vederlagsjustering etter § 34.1.2
  * (OV-U5), og det særskilte varselet etter § 34.1.3 tredje ledd for kravet etter annet ledd,
  * som etter OV-U25 er det eneste særskilte varselet. Varselet etter § 32.2 i forholdet er
- * påberopelsen, eller et varsel sendt utenfor løsningen og registrert (VS-U34, VS-U38).
+ * påberopelsen.
  * Varslene etter § 34.3.3 første ledd og § 34.4 gjelder kravpostene (`Kravpostvarselhjemmel`).
  */
 export type Varselhjemmel = '32.2' | '33.4' | '34.1.2' | '34.1.3' | Kravpostvarselhjemmel;
@@ -329,7 +329,7 @@ export type Utsagn =
   /**
    * VS-U86 punkt 14 (VS-U82): TE supplerer eller endrer datoen TE ble klar over at økte utgifter
    * etter § 34.1.3 annet ledd ville påløpe, i et eget utsagn. `gjelder` er varselet etter
-   * § 34.1.3, det registrerte eller kravet som er det første varselet løsningen kjenner.
+   * § 34.1.3, varselet i et eget brev eller kravet som er det første varselet løsningen kjenner.
    */
   | { id: string; art: 'kunnskapsdato'; gjelder: string; klar_over_utgiftene: string }
   /**
@@ -892,7 +892,7 @@ export interface Dokument {
   krav: Krav[];
   svar: Svar[];
   utsagn: Utsagn[];
-  /** Teksten i et brev appen sendte, frosset da det ble skrevet. Et registrert brev har ingen (MM-U17, MM-U50). */
+  /** Teksten i et brev appen sendte, frosset da det ble skrevet (MM-U50). */
   brevtekst: Avsnitt[] | null;
   /** Tittelen på et brev løsningen sendte, frosset med teksten (LV-U2, LV-U25, MM-U9, MM-U50, #1536). `null` ellers. */
   brevtittel: string | null;
@@ -905,20 +905,20 @@ export interface Dokument {
   traadtittel?: string;
   /**
    * Brevets nummer i saken (LV-U44, N3 i #1497), satt av kjernen for et brev fra løsningen.
-   * Korrespondanse lagt til har ikke noe nummer før LV-U45 bygges (G-15 i BF-49). Ikke unikt i saken.
+   * Ikke unikt i saken.
    */
   brevnummer: number | null;
   /**
    * Merkingen på et brev fra løsningen, `K201-KOE-017-03`, frosset da brevet ble skrevet
    * (LV-U24, LV-U44, oppdragsgiver 04.11 i #1570). Henvisningene, brevhodet og dokumentnavnet leser
-   * den. `null` for registrert korrespondanse og når prosjektet ikke hadde kontraktsforkortelsen.
+   * den. `null` når prosjektet ikke hadde kontraktsforkortelsen.
    */
   merking: string | null;
   /**
    * Deres ref. i brevhodet: merkingen på hvert av motpartens brev som brevet svarer på, godtar
    * eller bestrider, i rekkefølgen etter brevnummeret, frosset da brevet ble skrevet (LV-U27,
    * LV-U49, LV-U50, LV-U51, A-3 A i #1497). Tom når brevet ikke viser til noe slikt brev med
-   * merking, og for registrert korrespondanse.
+   * merking.
    */
   deresRef: string[];
 }
@@ -1027,8 +1027,7 @@ export type Utfallshendelse = Exclude<Domenehendelse, { art: 'lagt_til' | 'ikke_
  * Virkningen et standpunkt har i brevet: laget det står i, fra 1 og uten øvre grense,
  * eller upåvirket når ingen av byggherrens innsigelser rammer det (OV-U32). Lagene
  * regnes uten forholdet. Uten virkning er appens vurdering og ikke noe byggherren har
- * sagt (HF-U2). At svaret gjaldt et annet varsel enn det TE senere har registrert,
- * er ikke en virkning, men en relasjon som visningen leser (OV-U5).
+ * sagt (HF-U2).
  */
 export type Virkning = number | 'upaavirket' | 'uten_virkning';
 
@@ -1059,7 +1058,7 @@ export interface Beslutningsgrunnlag {
   varslingsplikt?: boolean;
   /**
    * MM-U69: byggherrens innsigelser fra svarene før som svaret ble lest med, fordi svaret ikke sier
-   * noe om varselet (VS-U81). Varselet for hele kravet bare i et svar lagt til (VS-U119). Tom når
+   * noe om varselet (VS-U81). Tom når
    * svaret ikke ble lest med noen.
    */
   innsigelser_lest_med: { gjelder: string; hjemmel: Innsigelseshjemmel }[];
@@ -1095,6 +1094,3 @@ export interface Avvisning {
 }
 
 export const avvis = (regel: string, melding: string): Avvisning => ({ regel, melding });
-
-/** Det en oppgitt dato for et varsel gjelder, i avvisningene. */
-export const varseletSendt = (hjemmel: string) => `varselet etter punkt ${hjemmel} ble sendt`;
