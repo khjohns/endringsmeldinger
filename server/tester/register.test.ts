@@ -31,7 +31,6 @@ import { ServerResponse } from 'node:http';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
   erAapen,
-  erGodkjenner,
   erOpprettelse,
   erSaksrute,
   erUtenProsjekt,
@@ -41,6 +40,7 @@ import {
 } from '../rutetyper.ts';
 import { RUTER } from '../app.ts';
 import { BREVRUTER } from '../brev.ts';
+import { GODKJENNINGSRUTER } from '../godkjenner.ts';
 import { catendaId } from '../autorisasjon.ts';
 import { sha256 } from '../sjekksum.ts';
 import type { Innloggingsleverandoer } from '../innlogging.ts';
@@ -59,8 +59,7 @@ import {
   type Testbruker,
 } from './testbase.ts';
 
-const navn = (r: Rute) =>
-  `${r.metode} ${r.eksempel(erUtenSak(r) ? '<prosjekt>' : erGodkjenner(r) ? '<pakke>' : '<sak>')}`;
+const navn = (r: Rute) => `${r.metode} ${r.eksempel(erUtenSak(r) ? '<prosjekt>' : '<sak>')}`;
 const kropp = (r: Rute) => (r.metode === 'GET' ? undefined : {});
 
 /**
@@ -87,7 +86,7 @@ const UTEN_PROSJEKT = [
   'POST /api/auth/logout',
   'GET /api/csrf-token',
   'GET /api/projects',
-  'GET /api/godkjenning/pakker',
+  'GET /api/godkjenninger',
 ];
 const UTEN_SAK = [
   'GET /api/projects/<prosjekt>',
@@ -99,15 +98,6 @@ const UTEN_SAK = [
   'GET /api/projects/<prosjekt>/rapport/excel',
   'GET /api/projects/<prosjekt>/kontraktsfrister',
 ];
-// Godkjennerinngangene prøves over HTTP i `godkjenner.test.ts`.
-const UTEN_MEDLEMSKAP = [
-  'GET /api/godkjenning/pakker/<pakke>',
-  'POST /api/godkjenning/pakker/<pakke>/handlinger',
-  'GET /api/godkjenning/pakker/<pakke>/saken',
-  'GET /api/godkjenning/pakker/<pakke>/brev/00000000-0000-4000-8000-000000000000',
-  'GET /api/godkjenning/pakker/<pakke>/vedlegg',
-  'GET /api/godkjenning/pakker/<pakke>/vedlegg/00000000-0000-4000-8000-000000000000',
-];
 const NY_SAK = [
   'POST /api/kjerne/saker',
   'GET /api/kjerne/sakskode',
@@ -117,12 +107,11 @@ const NY_SAK = [
 ];
 
 describe('registeret over inngangene', () => {
-  it('inngangene uten sesjon, uten prosjekt, uten sak og uten medlemskap er de i de lukkede listene', () => {
+  it('inngangene uten sesjon, uten prosjekt og uten sak er de i de lukkede listene', () => {
     expect(RUTER.filter(erAapen).map(navn)).toEqual(UTEN_SESJON);
     expect(RUTER.filter(erUtenProsjekt).map(navn)).toEqual(UTEN_PROSJEKT);
     expect(RUTER.filter(erUtenSak).map(navn)).toEqual(UTEN_SAK);
     expect(RUTER.filter(erOpprettelse).map(navn)).toEqual(NY_SAK);
-    expect(RUTER.filter(erGodkjenner).map(navn)).toEqual(UTEN_MEDLEMSKAP);
   });
 
   it.each(RUTER.filter((r) => !erSaksrute(r)).map((r) => [navn(r), r] as const))(
@@ -136,9 +125,7 @@ describe('registeret over inngangene', () => {
             ? r.tilgang.utenSak
             : erOpprettelse(r)
               ? r.tilgang.nySak
-              : erGodkjenner(r)
-                ? r.tilgang.utenMedlemskap
-                : '';
+              : '';
       expect(begrunnelse.trim().length).toBeGreaterThan(20);
       expect(r.eksempel('x')).toMatch(r.sti);
     }
@@ -592,14 +579,16 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('hver inngang i registeret mot testbasene
   );
 
   it.each(hver)('%s: kontrollsaken kommer forbi tilgangen', async (_n, r) => {
+    // Bare byggherren har godkjenningen.
     const svar = await kall(server.url, r.eksempel(sak), {
-      bruker: o.te,
+      bruker: GODKJENNINGSRUTER.includes(r) ? o.bh : o.te,
       prosjektId: o.prosjekt.id,
       kropp: kropp(r),
       metode: r.metode,
     });
-    // Vedlegget og brevet i eksempelstien finnes ikke; 404 kommer etter tilgangen.
-    if (svar.kropp.error === 'VEDLEGG_FINNES_IKKE') expect(svar.status).toBe(404);
+    // Vedlegget, svaret og brevet i eksempelstien finnes ikke; 404 kommer etter tilgangen.
+    if (/^(VEDLEGG|PAKKE)_FINNES_IKKE$/.test(String(svar.kropp.error)))
+      expect(svar.status).toBe(404);
     else if (lest(r) === 404) expect(svar.kropp.error).toBe('BREV_FINNES_IKKE');
     else expect([200, 400]).toContain(svar.status);
     expect(svar.kropp.error ?? 'ingen').not.toMatch(/FORBIDDEN|CSRF|UNAUTHORIZED|CONTRACT/);
@@ -641,11 +630,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('hver inngang i registeret mot testbasene
     }
   );
 
-  // Inngangene for godkjenneren krever en leder og prøves i `godkjenner.test.ts`.
   it.each(
-    RUTER.filter(
-      (r) => r.metode !== 'GET' && !erAapen(r) && !erGodkjenner(r) && !('fil' in r && r.fil)
-    ).map((r) => [navn(r), r] as const)
+    RUTER.filter((r) => r.metode !== 'GET' && !erAapen(r) && !('fil' in r && r.fil)).map(
+      (r) => [navn(r), r] as const
+    )
   )('%s: et tall som endres når kroppen leses, gir 400 (OV-U58, #3508)', async (_n, r) => {
     const ny = await opprettSesjon(o.datalag.kjoeretid.pool, o.te.id);
     const te = { ...o.te, token: ny.token, csrf: ny.csrfToken };

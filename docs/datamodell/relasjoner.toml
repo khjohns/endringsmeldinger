@@ -1001,6 +1001,16 @@ funn = []
 belegg = "L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`."
 
 [[relasjon]]
+fra = "koe.godkjenningshandling.event_id"
+til = "koe.hendelse.event_id"
+art = "fremmednøkkel"
+antall = "én til én"
+beskrivelse = """
+Brevet godkjenningen sendte i samme transaksjon (GFK-U7). En retur og en trekking har ingen."""
+funn = []
+belegg = "L 26.12: migrasjonen. K 26.12: `server/tester/godkjenning.test.ts`."
+
+[[relasjon]]
 fra = "koe.jobb.logg_aktor_id"
 til = "koe.app_users.id"
 art = "logisk"

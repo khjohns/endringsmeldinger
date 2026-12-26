@@ -49,6 +49,8 @@ const LAGRING_NEKTET = NEKTET;
 
 /** 51409 fra `slett_vedlegg`: en hendelse har bundet vedlegget. */
 const VEDLEGGET_ER_BUNDET = KONFLIKT;
+/** 52112 fra `slett_vedlegg`: et svar som venter på godkjenning, viser til vedlegget. */
+const VEDLEGGET_VENTER = 52112;
 
 /** Bytene i kroppen og filnavnet fra hodet `X-Filnavn`, kodet med `encodeURIComponent`. */
 export interface Fil {
@@ -315,6 +317,12 @@ async function slett(f: Forespoersel, avh: Required<Avhengigheter>): Promise<Sva
         409,
         'VEDLEGG_BUNDET',
         'En hendelse viser til vedlegget, så det er del av saken og kan ikke slettes.'
+      );
+    if (feilnummer(feil) === VEDLEGGET_VENTER)
+      return feilsvar(
+        409,
+        'VEDLEGG_TIL_GODKJENNING',
+        'Vedlegget hører til et svar som venter på godkjenning, så det kan ikke slettes før svaret er returnert eller trukket.'
       );
     throw feil;
   }

@@ -377,7 +377,7 @@ i journalen, med saken raden står i (`sak_id`), arten og saken handlingen ble g
 endringsordre. `koe.sakrelasjon_fra_journalen` er den samme projeksjonen lest av journalen,
 og en trigger godtar bare en rad som er det henvisningsraden i samme transaksjon og skriving
 gir. En trigger avviser endring og sletting, og `koe.toemmingsvern` stopper TRUNCATE.
-Filterpredikatet er `koe_sikkerhet.sak_synlig`, og kjøretiden leser den med
+Filterpredikatet er `koe_sikkerhet.medlem`, og kjøretiden leser den med
 `lesRelasjoner` i `server/lager.ts`."""
 lagres_fra = "`koe_api.skriv_hendelse`, i samme kall som henvisningsraden."
 fra_catenda = "Nei."
@@ -712,9 +712,10 @@ lagring = "SQL Server"
 type = ["transaksjon"]
 status = "i bruk"
 beskrivelse = """
-Et svar fra byggherren til intern godkjenning (S-1a, #818): brevet, grunnlaget
-fullmakten ble regnet av, verdien godkjenneren må ha fullmakt til, saksbehandleren og teamet. Pakken er et utkast som bare
-teamet som laget den, ser, og uten team finnes den ikke (CLAUDE.md). Den endres
+Et svar fra byggherren til intern godkjenning (GFK-U34, #818): brevet og versjonen av saken det ble
+lagt fram på, vedleggene det viser til, grunnlaget fullmakten ble regnet av, verdien, kommentaren til
+godkjenneren, saksbehandleren med stillingen, og teamet. Pakken er et utkast som bare teamet som
+laget den, ser, og godkjenneren mens den er åpen. Uten team finnes den ikke (CLAUDE.md). Den endres
 ikke; en ny pakke kan erstatte en returnert eller trukket."""
 lagres_fra = "`koe_api.lag_godkjenningspakke`, kalt fra `server/godkjenning.ts`."
 fra_catenda = "Nei."
@@ -746,18 +747,18 @@ lagring = "SQL Server"
 type = ["transaksjon"]
 status = "i bruk"
 beskrivelse = """
-Hver godkjenning, retur og trekking av en pakke, i rekkefølge. En godkjenning
-krever at godkjenneren fortsatt er medlem av prosjektet (GFK-U34 punkt 3). En godkjenning
-eller retur fra godkjenneren har pakkens team i `aktor_team_id` og alltid `BH` i
-`aktor_rolle`, også når godkjenneren er i et annet team (GFK-U9).
-Feltene sier hvilket team pakken hører til, ikke godkjennerens eget team. Endres ikke."""
-lagres_fra = "`koe_api.registrer_godkjenningshandling`, kalt fra `server/godkjenning.ts`. Godkjenneren når den gjennom `POST /api/godkjenning/pakker/{pakke}/handlinger` i `server/godkjenner.ts`."
+Godkjenningen, returen eller trekkingen som lukker en pakke. En godkjenning har fullmakten
+godkjenneren bekreftet, stillingen og brevet den sendte i samme transaksjon (GFK-U34 punkt 4,
+GFK-U7). En retur har grunnen, og kommentaren når noe må endres. En godkjenning eller retur har
+pakkens team i `aktor_team_id` og alltid `BH` i `aktor_rolle`, også når godkjenneren er i et annet
+team. Feltene sier hvilket team pakken hører til, ikke godkjennerens eget team. Endres ikke."""
+lagres_fra = "`koe_api.registrer_godkjenningshandling`, kalt fra `server/godkjenning.ts`. Inngangene er `POST …/godkjenn`, `…/returner` og `…/trekk` i `server/godkjenner.ts`."
 fra_catenda = "Nei."
 kan_gjenoppbygges = "nei."
 personopplysninger = "Den som handlet (`aktor_id`) og begrunnelsen for en retur."
 skrivere = ["`koe_api.registrer_godkjenningshandling`, kalt fra `server/godkjenning.ts`"]
 funn = []
-belegg = "L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. K 15.11: `server/tester/godkjenner.test.ts` over HTTP."
+belegg = "L 18.10: migrasjonen. K 18.10: `server/tester/godkjenning.test.ts`. K 26.12: samme fil, over HTTP."
 
 [[tabell]]
 navn = "koe.leveringskvittering"
@@ -1032,8 +1033,8 @@ status = "i bruk"
 beskrivelse = """
 Hvem som er i hvert kontraktsteam etter det siste svaret fra Catenda (DL-U21, #3282).
 `koe_api.teamtilhoerighet` avgjør av den hvilket team og hvilken side aktøren er på.
-Tilgangen krever fortsatt aktivt medlemskap i prosjektet. En godkjenner som står i et
-team for totalentreprenøren, avvises også uten medlemskap."""
+Tilgangen krever fortsatt aktivt medlemskap i prosjektet. `koe.kan_godkjenne` leser av den
+hvem som kan godkjenne for byggherren (GFK-U34 punkt 3)."""
 lagres_fra = "`koe_api.lagre_teamliste`, kalt fra `server/teamliste.ts`. Triggeren `koe.catenda_project_configs_kobling_endret` sletter radene når koblingen endres."
 fra_catenda = "Ja"
 kan_gjenoppbygges = "ja, ved en ny henting"

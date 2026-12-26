@@ -63,21 +63,17 @@ prosjekt gir `FORBIDDEN` før teamet leses eller Catenda spørres om det (#1106)
   `aktivt_prosjekt` og `aktivt_medlemskap`. Bare innlegget kan sendes (`koe_sikkerhet.innlegg`). En
   prosedyre som sender eller godkjenner, kaller `koe_api.krev_aktiv_kontrakt`, som låser statusen
   til transaksjonen er ferdig (#3233).
-- **Godkjenneren** (GFK-U9, del 4 av #831) når pakken gjennom `GODKJENNERRUTER` i
-  `server/godkjenner.ts`, som står i registeret med `utenMedlemskap` og begrunnelsen.
-  `krevGodkjennertilgang` i `server/autorisasjon.ts` krever sesjonen og et aktivt prosjekt
-  i `X-Project-ID`, men ikke medlemskap, og avviser en aktør i et team for
-  totalentreprenøren. Konteksten har aktøren og prosjektet, uten side og team, så bare
-  predikatet `koe_sikkerhet.godkjenner` slipper aktøren til pakken. Stien har pakken,
-  aldri en sak godkjenneren oppgir selv. Saken, de sendte brevene og vedleggene leses
-  gjennom pakken, under `godkjenner_i_sak` (G1 i #831). Listen over pakkene som venter,
-  er `GET /api/godkjenning/pakker` uten prosjekt; `koe_api.ventende_pakker` kjører som
-  `koe_godkjenneroppslag` og filtrerer selv på aktøren fra sesjonen (G2), og serveren tar
-  bort pakkene i et prosjekt der aktøren er i et TE-team. `koe_api.godkjenner_i_pakken`
-  kjører som samme bruker, så en pakke som er lukket, vises som lukket for godkjenneren. TE-teamene
-  leses fra lista med `koe_api.teamtilhoerighet` og `@godkjenner`, også med leserollen og uten
-  medlemskap i prosjektet. Har Catenda aldri svart for et av dem, gir inngangen 503. Medlemslisten
-  gjøres fersk først, fordi godkjenneren må være medlem når pakken godkjennes.
+- **Godkjenneren** ([GFK-U34](../../docs/plans/vedtak.md#gfk-u34) punkt 3 og E3) er med i et av
+  byggherrens kontraktsteam og når saken som de andre på siden. Inngangene står i
+  `GODKJENNINGSRUTER` i `server/godkjenner.ts` og krever medlemskap og kontraktsrolle. Hvem som kan
+  velges, avgjør `koe.kan_godkjenne`, både når svaret legges fram og når godkjenneren handler.
+  Pakken er teamets, og `koe_sikkerhet.godkjenner` slipper godkjenneren til den og vedleggene i den
+  mens den er åpen (`koe_sikkerhet.aapen_pakke`), også fra et annet team. Etterpå ser hen bare sin
+  egen handling, og aldri de interne notatene. `koe_api.godkjenner_i_pakken` kjører som
+  `koe_godkjenneroppslag`, så en lukket pakke vises som lukket. Køen er `GET /api/godkjenninger`
+  uten prosjekt: `koe_api.ventende_pakker` filtrerer på aktøren fra sesjonen, og serveren leser
+  innholdet bare i prosjektene der aktøren er på byggherrens side nå. Kan siden i ett prosjekt ikke
+  avgjøres, sier svaret at køen ikke er fullstendig (DL-U21).
 - **Serverstemplede felt.** En kommando har ingen aktør, ID eller tidspunkt.
   Kroppen avvises med ukjente felt, og kjernens skjema avviser ukjente felt i
   kommandoen. Aktøren er `app_users.id` fra sesjonen.
@@ -94,9 +90,8 @@ prosjekt gir `FORBIDDEN` før teamet leses eller Catenda spørres om det (#1106)
   i `server/lager.ts` og skrivingen i `server/kommandoer.ts` går hver i sin
   transaksjon med aktøren og prosjektet i konteksten, og med siden og teamet
   når de er avgjort. Filterpredikatet
-  `koe_sikkerhet.sak_synlig` slipper bare gjennom saker og hendelser i prosjektet i
-  konteksten, for medlemmene med siden eller leserollen (`medlem`) og for
-  godkjenneren i en åpen pakke i saken (GFK-U9), så en sak utenfor finnes ikke, og blokkpredikatet
+  `koe_sikkerhet.medlem` slipper bare gjennom saker og hendelser i prosjektet i
+  konteksten, for medlemmene med siden eller leserollen, så en sak utenfor finnes ikke, og blokkpredikatet
   `koe_sikkerhet.skriver` stopper en rad i et annet prosjekt.
   `koe_api.skriv_hendelse` kontrollerer og stempler prosjektet fra konteksten i
   tillegg.

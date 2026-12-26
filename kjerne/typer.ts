@@ -880,6 +880,18 @@ export interface Brevhode {
   kopi: Kopimottaker[];
 }
 
+/** Underskriveren av et svar byggherren har godkjent i løsningen, med stillingen hen selv har oppgitt. */
+export interface Underskriver {
+  navn: string | null;
+  stilling: string | null;
+}
+
+/** De to som står bak et svar byggherren har godkjent i løsningen (GFK-U34 punkt 6). */
+export interface Godkjenning {
+  utarbeidetAv: Underskriver;
+  godkjentAv: Underskriver;
+}
+
 export interface Dokument {
   id: string;
   /** Parten som sendte dokumentet: den som la det til, eller den oppgitte (OV-U79, OV-U80). */

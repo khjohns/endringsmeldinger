@@ -171,6 +171,7 @@ const UTEN_KONTROLL: Record<string, Grunn> = {
     grunn: 'verdiene_fyller_kolonnen',
     kontroll: 'godkjenningspakke_rolle',
   },
+  'koe.godkjenningspakke.vedlegg': { grunn: 'json', kontroll: 'godkjenningspakke_vedlegg' },
   'koe.godkjenningshandling.aktor_rolle': {
     grunn: 'verdiene_fyller_kolonnen',
     kontroll: 'godkjenningshandling_rolle',

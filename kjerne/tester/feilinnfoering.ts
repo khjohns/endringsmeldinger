@@ -13232,6 +13232,41 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['tilbys byggherren bare dokumenter og innlegg', 'F-MM-G25'],
   },
+  {
+    id: 'F818a',
+    feilklasse:
+      'avslaget og de andre svarene fra byggherren sendes uten godkjenning (GFK-U34 punkt 1)',
+    fil: `${K}/kommandoer/godkjenning.ts`,
+    endringer: [['rad.data.svar !== undefined;', 'false;']],
+    mal: ['byggherrens svar gjør det, også et avslag'],
+  },
+  {
+    id: 'F818b',
+    feilklasse: 'innlegget må godkjennes (GFK-U34 punkt 2)',
+    fil: `${K}/kommandoer/godkjenning.ts`,
+    endringer: [[' && rad.data.svar !== undefined;', ';']],
+    mal: ['byggherrens innlegg og totalentreprenørens brev gjør det ikke'],
+  },
+  {
+    id: 'F818c',
+    feilklasse: 'et svar sendt utenfor løsningen må godkjennes (GFK-U34 punkt 2)',
+    fil: `${K}/kommandoer/godkjenning.ts`,
+    endringer: [[' && rad.data.brevtekst !== undefined', '']],
+    mal: ['et svar byggherren har sendt utenfor løsningen, gjør det ikke'],
+  },
+  {
+    id: 'F818d',
+    feilklasse: 'brevet mangler den som utarbeidet svaret (GFK-U34 punkt 6)',
+    fil: `${K}/frosset/brevhode.ts`,
+    endringer: [
+      ['    { etikett: BLANKETTENS_ORDLYD.hode.utarbeidetAv, ...utarbeidetAv },\n', ''],
+      [
+        'const underskriverne = ({ utarbeidetAv, godkjentAv }: Godkjenning) =>',
+        'const underskriverne = ({ godkjentAv }: Godkjenning) =>',
+      ],
+    ],
+    mal: ['har den som utarbeidet svaret og godkjenneren, med stillingen som er oppgitt'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

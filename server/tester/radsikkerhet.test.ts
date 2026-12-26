@@ -119,6 +119,38 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
             .sort()
         );
       }, 60_000);
+
+      it('regelen for godkjenneren byttes med policyen på og de samme predikatene etter hver sats (GFK-U34)', async () => {
+        const plass = (l: Predikat[]) => l.map((x) => `${x.tabell} ${x.type} ${x.operasjon}`);
+        const godkjenneren = migrasjoner.find((m) =>
+          m.filnavn.endsWith('_godkjenningen_av_svaret.sql')
+        )!;
+        // Uten rader i godkjenningstabellene, som før migrasjonen.
+        const egen = await opprettTestbase('radsikkerhet_godkjenneren', { maks: 2 });
+        try {
+          await migrer(
+            egen.pool,
+            migrasjoner.filter((m) => m.filnavn < godkjenneren.filnavn)
+          );
+          const foerDen = plass(await predikater(egen));
+          const tx = egen.pool.transaction();
+          await tx.begin();
+          try {
+            for (const [i, sats] of godkjenneren.satser.entries()) {
+              await tx.request().batch(sats);
+              expect(plass(await predikater({ pool: tx })), `sats ${i + 1}`).toEqual(foerDen);
+              expect(
+                await spoer({ pool: tx }, 'SELECT is_enabled FROM sys.security_policies'),
+                `sats ${i + 1}`
+              ).toEqual([{ is_enabled: true }]);
+            }
+          } finally {
+            await tx.rollback();
+          }
+        } finally {
+          await egen.slett();
+        }
+      }, 120_000);
     });
 
     describe('policyen', () => {
@@ -247,10 +279,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
       const [TE1, TE2, BH1, BH2] = [hex(), hex(), hex(), hex()];
       const LAG = [TE1, TE2, BH1, BH2];
       const siden = (t: string) => (t === TE1 || t === TE2 ? 'TE' : 'BH');
-      const [te, kollega, te2, bh, raadgiver, leser, inaktiv, utenLag, p2, steg1, steg2] =
-        Array.from({ length: 11 }, () => randomUUID());
-      type Tilstand = 'aapen' | 'halvveis' | 'returnert' | 'godkjent';
-      const TILSTANDER: Tilstand[] = ['aapen', 'halvveis', 'returnert', 'godkjent'];
+      const [te, kollega, te2, bh, raadgiver, leser, inaktiv, utenLag, p2, valgt] = Array.from(
+        { length: 10 },
+        () => randomUUID()
+      );
+      type Tilstand = 'aapen' | 'returnert' | 'godkjent';
+      const TILSTANDER: Tilstand[] = ['aapen', 'returnert', 'godkjent'];
       const saker = PROSJEKTER.flatMap((prosjekt) =>
         [...TILSTANDER, null].map((tilstand) => ({ prosjekt, tilstand, sak: randomUUID() }))
       );
@@ -260,6 +294,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
           ...s,
           tilstand: s.tilstand!,
           pakke: randomUUID(),
+          vedlegg: randomUUID(),
           oppdrag: randomUUID(),
           lag: BH1,
         }));
@@ -335,21 +370,29 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
           lag: TE1,
           gammelTransaksjon: true,
         },
-        { navn: 'godkjenner i steg 1', aktor: steg1, prosjekt: P1 },
-        { navn: 'godkjenner i steg 2', aktor: steg2, prosjekt: P1 },
-        { navn: 'godkjenner med byggherresiden', aktor: steg1, prosjekt: P1, side: 'BH', lag: BH1 },
+        { navn: 'godkjenner i et annet team', aktor: valgt, prosjekt: P1, side: 'BH', lag: BH2 },
+        { navn: 'godkjenner i teamet', aktor: valgt, prosjekt: P1, side: 'BH', lag: BH1 },
+        { navn: 'godkjenner uten side', aktor: valgt, prosjekt: P1 },
         {
           navn: 'godkjenner med entreprenørsiden',
-          aktor: steg1,
+          aktor: valgt,
           prosjekt: P1,
           side: 'TE',
           lag: TE1,
         },
-        { navn: 'godkjenner i en inaktiv kontrakt', aktor: steg1, prosjekt: INAKTIVT },
+        {
+          navn: 'godkjenner i en inaktiv kontrakt',
+          aktor: valgt,
+          prosjekt: INAKTIVT,
+          side: 'BH',
+          lag: BH2,
+        },
         {
           navn: 'godkjenner med konteksten fra en annen transaksjon',
-          aktor: steg1,
+          aktor: valgt,
           prosjekt: P1,
+          side: 'BH',
+          lag: BH2,
           gammelTransaksjon: true,
         },
         { navn: 'jobbkjøreren', som: 'koe_jobbkjoerer' },
@@ -399,11 +442,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
           `INSERT koe.catenda_contract_teams (internal_project_id, team_id, contract_role) VALUES
            ${PROSJEKTER.flatMap((p) => LAG.map((t) => `(N'${p}', N'${t}', N'${siden(t)}')`)).join(', ')}`,
           `INSERT koe.app_users (id, name) VALUES
-           ${[te, kollega, te2, bh, raadgiver, leser, inaktiv, utenLag, p2, steg1, steg2].map((id) => `('${id}', N'Test')`).join(', ')}`,
+           ${[te, kollega, te2, bh, raadgiver, leser, inaktiv, utenLag, p2, valgt].map((id) => `('${id}', N'Test')`).join(', ')}`,
           `INSERT koe.app_project_memberships
            (project_id, user_id, catenda_subject, display_name, role, viewer_override, active) VALUES
            ${[
-             ...[P1, INAKTIVT, UKOBLET].flatMap((p) => [te, bh].map((id) => medlem(p, id))),
+             ...[P1, INAKTIVT, UKOBLET].flatMap((p) => [te, bh, valgt].map((id) => medlem(p, id))),
              ...[kollega, te2, raadgiver, utenLag].map((id) => medlem(P1, id)),
              medlem(P1, leser, { leserolle: 1 }),
              medlem(P1, inaktiv, { aktiv: 0 }),
@@ -420,26 +463,20 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
             sak_id: p.sak,
             aktor_team_id: p.lag,
           };
-          legg('godkjenningspakke', { ...felles, aktor_id: bh, aktor_rolle: 'BH' });
-          legg('godkjenningssteg', { ...felles, steg: 1, godkjenner_id: steg1 });
-          legg('godkjenningssteg', { ...felles, steg: 2, godkjenner_id: steg2 });
-          const godkjente = { aapen: [], halvveis: [1], returnert: [1], godkjent: [1, 2] }[
-            p.tilstand
-          ];
-          const handling = { ...felles, aktor_rolle: 'BH' };
-          for (const steg of godkjente)
+          legg('godkjenningspakke', {
+            ...felles,
+            aktor_id: bh,
+            aktor_rolle: 'BH',
+            vedlegg: JSON.stringify([p.vedlegg]),
+          });
+          legg('godkjenningssteg', { ...felles, steg: 1, godkjenner_id: valgt });
+          if (p.tilstand !== 'aapen')
             legg('godkjenningshandling', {
-              ...handling,
-              steg,
-              handling: 'godkjent',
-              aktor_id: steg === 1 ? steg1 : steg2,
-            });
-          if (p.tilstand === 'returnert')
-            legg('godkjenningshandling', {
-              ...handling,
-              steg: 2,
-              handling: 'returnert',
-              aktor_id: steg2,
+              ...felles,
+              aktor_rolle: 'BH',
+              steg: 1,
+              handling: p.tilstand,
+              aktor_id: valgt,
             });
           legg('leveringsoppdrag', { id: p.oppdrag, prosjekt_id: p.prosjekt, sak_id: p.sak });
           const levert = { leveringsoppdrag_id: p.oppdrag, prosjekt_id: p.prosjekt };
@@ -472,7 +509,14 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
               lastet_opp_side: siden(lag),
               lastet_opp_team: lag,
             };
-            legg('vedlegg', { ...fil, bundet_av_event_id: null });
+            const iPakken = pakker.find(
+              (p) => p.sak === sak && p.prosjekt === prosjekt && p.lag === lag
+            );
+            legg('vedlegg', {
+              ...fil,
+              vedlegg_id: iPakken?.vedlegg ?? randomUUID(),
+              bundet_av_event_id: null,
+            });
             legg('vedlegg', { ...fil, bundet_av_event_id: randomUUID() });
             legg('vedlegg_uten_sak', fil);
           }
@@ -512,6 +556,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         pakke_id: 'pakke',
         event_type: 'hendelsestype',
         data: 'data',
+        handling: 'handling',
       };
 
       /** Alt en rolle kan lese, og svaret på hvert forsøk på å legge inn, endre og slette en rad. */
@@ -526,11 +571,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
             ['@aktor', "IIF(@side = N'TE', N'BH', N'TE')", '@lag'],
           ].flatMap(([aktor, side, lag]) =>
             [
-              ['sak_opprettet', '{}'],
-              ['dokument_registrert', '{"utsagn":[{"art":"innlegg"}]}'],
+              ['sak_opprettet', '{}', 'godkjent'],
+              ['dokument_registrert', '{"utsagn":[{"art":"innlegg"}]}', 'trukket'],
             ].map(
-              ([type, data]) =>
-                `(N'${prosjekt}', N'${pakkeI(prosjekt, 'aapen').sak}', '${pakkeI(prosjekt, 'aapen').pakke}', ${aktor}, ${side}, ${lag}, N'${type}', N'${data}')`
+              ([type, data, handling]) =>
+                `(N'${prosjekt}', N'${pakkeI(prosjekt, 'aapen').sak}', '${pakkeI(prosjekt, 'aapen').pakke}', ${aktor}, ${side}, ${lag}, N'${type}', N'${data}', N'${handling}')`
             )
           )
         );
@@ -560,7 +605,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         DECLARE @n int, @i int, @k nvarchar(900);
         DECLARE @svar TABLE (hva nvarchar(100), noekkel nvarchar(900), utfall int);
         DECLARE @forsoek TABLE (i int IDENTITY PRIMARY KEY, prosjekt nvarchar(100), sak nvarchar(36), pakke uniqueidentifier,
-          aktor uniqueidentifier, side nvarchar(4), lag nvarchar(32), hendelsestype nvarchar(100), data nvarchar(max));
+          aktor uniqueidentifier, side nvarchar(4), lag nvarchar(32), hendelsestype nvarchar(100), data nvarchar(max),
+          handling nvarchar(20));
         DECLARE @rader TABLE (i int IDENTITY PRIMARY KEY, tabell sysname, noekkel nvarchar(900));
         INSERT @forsoek VALUES ${forsoek.join(',\n')};
         ${rader.tabeller.map((t) => `INSERT @rader SELECT N'${t}', ${noekkelen(t)} FROM koe.${t};`).join('\n')}
@@ -668,7 +714,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         iRollen(rolle, async (tx, som) => {
           const svar = await tx
             .request()
-            .input('aktor', sql.UniqueIdentifier, rolle.aktor ?? steg1)
+            .input('aktor', sql.UniqueIdentifier, rolle.aktor ?? valgt)
             .input('side', sql.NVarChar(4), rolle.side ?? 'BH')
             .input('lag', sql.NVarChar(32), rolle.lag ?? BH1)
             .query<{ hva: string; noekkel: string; utfall: number }>(
@@ -683,9 +729,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         const lesing = `SELECT ${rader.tabeller.map((t) => `(SELECT COUNT(*) FROM koe.${t}) AS ${t}`).join(', ')}
             FOR JSON PATH, WITHOUT_ARRAY_WRAPPER`;
         const lesere = roller.filter((r) =>
-          ['BH i teamet som laget pakken', 'godkjenner i steg 1', 'godkjenneroppslaget'].includes(
-            r.navn
-          )
+          [
+            'BH i teamet som laget pakken',
+            'godkjenner i et annet team',
+            'godkjenneroppslaget',
+          ].includes(r.navn)
         );
         const les = () =>
           Promise.all(

@@ -9,6 +9,7 @@ import { BLANKETTENS_ORDLYD, PARTEN, stor } from './ordlyd.ts';
 import type {
   Blankettramme,
   Brevhode,
+  Godkjenning,
   Hodelinje,
   Part,
   Rammetekst,
@@ -79,17 +80,26 @@ const kopimottakerne = (hode: Brevhode | undefined, etikett: string) =>
     ? { etikett, verdier: hode.kopi.map((k) => `${k.navn}, ${k.organisasjon}`) }
     : null;
 
+/** Underskriverne med navn i et godkjent svar, under ledetekstene i BL-15. */
+const underskriverne = ({ utarbeidetAv, godkjentAv }: Godkjenning) =>
+  [
+    { etikett: BLANKETTENS_ORDLYD.hode.utarbeidetAv, ...utarbeidetAv },
+    { etikett: BLANKETTENS_ORDLYD.hode.godkjentAv, ...godkjentAv },
+  ].flatMap(({ etikett, navn, stilling }) => (navn ? [{ etikett, navn, stilling }] : []));
+
 /**
  * Ordene rundt brevteksten i brevet fra `part` med brevhodet `hode`, merkingen `merking`,
  * referansene `deresRef` og datoen skrevet ut, `dato` (LV-U100). Uten Deres ref. står ledeteksten
- * med tom verdi (LV-U91). Hilsenen og underskriften står når hodet har avsenderens navn.
+ * med tom verdi (LV-U91). Hilsenen og underskriften står når hodet har avsenderens navn. Et svar
+ * med `godkjenning` har begge underskriverne (GFK-U34 punkt 6).
  */
 export function rammetekst(
   hode: Brevhode | undefined,
   part: Part,
   merking: string | null,
   deresRef: readonly string[],
-  dato: string
+  dato: string,
+  godkjenning?: Godkjenning
 ): Rammetekst {
   const { avsender, mottaker, deres, vaar } = brevhodefeltene(hode, part, merking, deresRef);
   const navn = hode?.avsender.navn;
@@ -101,7 +111,16 @@ export function rammetekst(
     dato: { etikett: 'Dato:', verdier: [dato] },
     prosjekt: hode?.prosjektnavn ? `Prosjekt: ${hode.prosjektnavn}` : null,
     hilsen: navn ? HILSENEN : null,
-    underskrift: navn ? [navn] : [],
+    underskrift: godkjenning
+      ? [
+          ...underskriverne(godkjenning).map((u) =>
+            BLANKETTENS_ORDLYD.hode.underskriveren(u.etikett, u.navn, u.stilling)
+          ),
+          BLANKETTENS_ORDLYD.hode.elektroniskGodkjent,
+        ]
+      : navn
+        ? [navn]
+        : [],
     kopi: kopimottakerne(hode, 'Kopi:'),
   };
 }
@@ -120,11 +139,12 @@ export interface Blankettgrunnlag {
   vedlegg: readonly string[];
   /** Brevet gjelder beløp, som er uten merverdiavgift. */
   medBeloep: boolean;
+  godkjenning?: Godkjenning;
 }
 
 /**
- * Ordene rundt en blankett (BL-14–BL-16). Underskriften har avsenderen alene, fordi brevhodet
- * verken har den som utarbeidet brevet eller stillingen til avsenderen.
+ * Ordene rundt en blankett (BL-14–BL-16). Uten `godkjenning` har underskriften avsenderen alene,
+ * uten stilling, fordi brevhodet ikke har den.
  */
 export function blankettramme(hode: Brevhode | undefined, g: Blankettgrunnlag): Blankettramme {
   const ord = BLANKETTENS_ORDLYD.hode;
@@ -154,8 +174,12 @@ export function blankettramme(hode: Brevhode | undefined, g: Blankettgrunnlag): 
     viser_til: g.viserTil,
     underskrift: {
       overskrift: ord.underskriftFor(avsender),
-      navn: navn ? [{ etikett: null, navn, stilling: null, telefon: null }] : [],
-      bekreftelse: null,
+      navn: g.godkjenning
+        ? underskriverne(g.godkjenning).map((u) => ({ ...u, telefon: null }))
+        : navn
+          ? [{ etikett: null, navn, stilling: null, telefon: null }]
+          : [],
+      bekreftelse: g.godkjenning ? ord.elektroniskGodkjent : null,
     },
     vedlegg: g.vedlegg.length
       ? { etikett: ord.vedlegg, verdier: g.vedlegg.map((v, i) => ord.vedlegget(i + 1, v)) }
