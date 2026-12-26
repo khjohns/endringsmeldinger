@@ -15,7 +15,6 @@ import { kravetErDetFoersteVarselet } from '../spor/vederlag/kommando.ts';
 import { sisteKunnskapsdato } from '../spor/vederlag/utledning.ts';
 import { utledJournal } from '../sakstyper/register.ts';
 import { kunnskapsdatoenPaaDagen } from '../utledning/dagene.ts';
-import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 import { KJERNE } from '../versjon.ts';
 import { minnebane } from './bane.ts';
 import { SOM_BREV } from './brevet.ts';
@@ -254,12 +253,10 @@ describe('det egne brevet som supplerer eller endrer datoen (VS-U86 punkt 14, MM
     // Totalentreprenøren oppgir 28.9 i brevet 4. oktober.
     const ny = s.send('TE', kunnskapsdato(s, '2026-09-28'));
     const u = s.u();
-    expect(kunnskapsdatoenPaaDagen(sakenPaaDagen(u, '2026-10-03'))?.id).toBe(
-      (krav.data.krav as Data[])[0].id
-    );
+    expect(kunnskapsdatoenPaaDagen(u)?.id).toBe((krav.data.krav as Data[])[0].id);
     const egen = (ny.data.utsagn as Data[])[0].id;
-    expect(kunnskapsdatoenPaaDagen(sakenPaaDagen(u, '2026-10-04'))?.id).toBe(egen);
-    expect(kunnskapsdatoenPaaDagen(sakenNaa(u))?.id).toBe(egen);
+    expect(kunnskapsdatoenPaaDagen(u)?.id).toBe(egen);
+    expect(kunnskapsdatoenPaaDagen(u)?.id).toBe(egen);
   });
 
   it('et varsel lagt til etter svaret, sendt samme dag som svaret, er ikke opplysningen svaret står med (U-8 i BF-48, VS-U86 punkt 15)', () => {

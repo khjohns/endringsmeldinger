@@ -22,8 +22,7 @@ import { elementenesSpor } from '../kommandoer/handlinger.ts';
 import type { Utfall } from '../kommandoer/skriving.ts';
 import { SOM_BREV } from './brevet.ts';
 import { dagenEtterSisteRad, PAABEROPELSE, sak, svar } from './brevsak.ts';
-import { formfeil, KRAVTEKSTENE, SVARTEKSTENE } from '../kommandoer/kommando.ts';
-import { sakenPaaDagen } from '../utledning/rettingen.ts';
+import { BREVFELTENE, formfeil } from '../kommandoer/kommando.ts';
 import { paaberopelseFor } from '../utledning/predikater.ts';
 
 async function prov(id: string, steg: Handling[], kontroller: Kontroll[]): Promise<void> {
@@ -241,6 +240,9 @@ async function provRegistrering(
   );
 }
 
+/** OV-U80: feltene med tekst fra løsningen, som et krav eller et svar lagt til ikke har. */
+const KRAVTEKSTENE = [...BREVFELTENE, 'utdypning', 'utdypninger', 'forbehold', 'varsel', 'varsler'];
+const SVARTEKSTENE = ['utdypning', 'utdypninger'];
 const VEDLEGG = '00000000-0000-4000-8000-000000002011';
 
 describe('kommandoene for svar og aksept sendt utenfor løsningen (OV-U80, OV-U98)', () => {
@@ -1549,7 +1551,7 @@ describe('et svar lagt til fryses med svaret på forholdet utenfor rekken som va
     };
     // Beløpet står i første lag i sporet, etter lagene fra forholdet.
     const beloepet = (sendt: string | null) => {
-      const x = lagForUtkastet(utkast, sakenPaaDagen(u, sendt), KJERNE.regler).standpunkter.find(
+      const x = lagForUtkastet(utkast, u, KJERNE.regler).standpunkter.find(
         (p) => p.art === 'beloep'
       );
       return x && { virkning: x.virkning, forutsetninger: x.forutsetninger };
@@ -1587,7 +1589,7 @@ describe('forhåndsvisningen av et svar lagt til leser kravversjonen det gjelder
         vurderinger: {},
         resultat: {},
       },
-      sakenPaaDagen(u, sendt),
+      u,
       KJERNE.regler
     ).standpunkter.filter((x) => x.art === 'beloep').length;
 

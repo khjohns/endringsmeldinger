@@ -29,7 +29,7 @@ import {
 import { kanInngaaIEo } from '../utledning/predikater.ts';
 import { visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
-import { SOM_BREV } from './brevet.ts';
+import { SOM_BREV, varselpunktet } from './brevet.ts';
 import {
   AVGJORT,
   BEGRUNNELSE,
@@ -297,7 +297,7 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
   it('med to frister nevner linjen fristen dagene byggherren måtte forstå gjelder, og ikke en frist med 0 dager som brevteksten nevner (#1931, VS-U4)', () => {
     const s = sakMedKrav();
     s.send('TE', {
-      ...utenFelt(FRISTKRAV, 'varsel'),
+      ...FRISTKRAV,
       innhold: {
         frister: [
           {
@@ -1419,7 +1419,7 @@ describe('protest og senere begrunnelse sendes som innlegg (MM-U48, KA-U46)', ()
         ...SOM_BREV,
       });
       // Samme frist som i kravet fra løsningen (KA-U79), så bare datoen skiller dem.
-      const { frister } = (s.send('TE', utenFelt(FRISTKRAV, 'varsel')).data.krav as Data[])[0];
+      const { frister } = (s.send('TE', FRISTKRAV).data.krav as Data[])[0];
       const krav = randomUUID();
       s.rad('TE', {
         krav: [{ id: krav, spor: 'frist', frister }],
@@ -1649,9 +1649,9 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     utdypning: 'Pelingen tar fire uker lenger.',
   };
   const varseldato = () => ({
-    type: 'varsel',
+    type: 'registrert_brev',
     ...SOM_BREV,
-    varsler: [{ hjemmel: '33.4' }],
+    innhold: [varselpunktet({ hjemmel: '33.4' })],
     sendt: '2026-09-28',
     dokumentasjon: [randomUUID()],
   });
@@ -1695,9 +1695,9 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     expect(s.avvist('TE', { type: 'trekk', spor: 'forhold' })).toBe('FORHOLD_ER_ENDRINGSORDRE');
     expect(
       s.avvist('TE', {
-        type: 'varsel',
+        type: 'registrert_brev',
         ...SOM_BREV,
-        varsler: [{ hjemmel: '34.1.3' }],
+        innhold: [varselpunktet({ hjemmel: '34.1.3' })],
         sendt: '2026-09-28',
         dokumentasjon: [randomUUID()],
       })
@@ -1737,7 +1737,6 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     s.send('TE', varseldato());
     const etter = s.u();
     expect(etter.spor.frist.varsler['33.4'], 'varselet har virkning (OV-U5)').toBeDefined();
-    expect(etter.utenVirkning).toEqual([]);
     expect(kraveneErAvgjort(etter), 'varselet endrer ikke at kravene er avgjort').toBe(true);
   });
 
@@ -1784,6 +1783,7 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     const s = utenFrist();
     s.send('TE', {
       type: 'registrert_brev',
+      innhold: [{ avsender: 'TE', art: 'annet' }],
       sendt: '2026-09-30',
       ...SOM_BREV,
       beskrivelse: 'Referat fra byggemøte',
@@ -1821,7 +1821,6 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     });
     const u = s.u();
     expect(u.forstaatt).toBe(true);
-    expect(u.utenVirkning).toEqual([]);
     expect(u.spor).toEqual(foer.spor);
   });
 
@@ -1859,7 +1858,6 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     });
     const u = s.u();
     expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
-    expect(u.utenVirkning).toEqual([]);
     expect(u.spor).toEqual(foer.spor);
   });
 });

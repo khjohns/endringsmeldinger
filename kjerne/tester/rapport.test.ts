@@ -329,8 +329,7 @@ describe('raden for en KOE', () => {
     s.send('BH', {
       type: 'registrert_brev',
       ...lagtTil('2026-09-30'),
-      avsender: 'TE',
-      spor: ['forhold'],
+      innhold: [{ avsender: 'TE', art: 'annet', spor: 'forhold' }],
       beskrivelse: 'Samme brev',
       samme_korrespondanse: krav.event_id,
     });

@@ -12,7 +12,6 @@ import { KRAVSPOR, type Krav, type Kravspor, type Spor } from '../typer.ts';
 import { paaberopelsenErTrukket, varseletMedId } from '../utledning/bortfallet.ts';
 import { innsigelseneFoer, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
 import { avsluttetAvTe, kanInngaaIEo, venterPaaSvar } from '../utledning/predikater.ts';
-import { sakenNaa } from '../utledning/rettingen.ts';
 import { telling } from '../utledning/telling.ts';
 import { kravposteneSomVarsler } from '../spor/vederlag/kommando.ts';
 import {
@@ -147,7 +146,7 @@ describe('den avsluttede saken (VS-U146 punkt 20)', () => {
   const kommandoene: [string, 'TE' | 'BH', (s: Sak) => Data][] = [
     ['en ny påberopelse', 'TE', () => PAABEROPELSE],
     ['et nytt vederlagskrav', 'TE', () => vederlagskravet(300000)],
-    ['et nytt fristkrav', 'TE', () => utenFelt(FRISTKRAV, 'varsel')],
+    ['et nytt fristkrav', 'TE', () => FRISTKRAV],
     [
       'et nytt varsel',
       'TE',
@@ -202,7 +201,10 @@ describe('den avsluttede saken (VS-U146 punkt 20)', () => {
       const gjelder = s.u().journal.find((h) => h.art === 'dokument')!.id;
       for (const part of ['TE', 'BH'] as const) {
         s.send(part, { ...INNLEGGET, gjelder });
-        s.send(part, lagtTil({ type: 'registrert_brev' }, 5));
+        s.send(
+          part,
+          lagtTil({ type: 'registrert_brev', innhold: [{ avsender: part, art: 'annet' }] }, 5)
+        );
       }
       const u = s.u();
       expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
@@ -249,7 +251,6 @@ describe('aksepten av avslaget er lagt til i ettertid (OV-U144 punkt 4, OV-U146 
     s.send('TE', lagtTil(aksepten(s, 'forhold'), 6));
     const u = s.u();
     expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
-    expect(u.utenVirkning).toEqual([]);
     expect(kravene(s, 'vederlag').staar).toEqual([nytt]);
     expect(kravene(s, 'frist').staar, 'fristkravet er sendt før aksepten').toEqual([]);
     expect(venterPaaSvar(u, 'vederlag')).toBe(true);
@@ -277,7 +278,6 @@ describe('aksepten av avslaget er lagt til i ettertid (OV-U144 punkt 4, OV-U146 
     const foer = s.u();
     s.send('TE', lagtTil(aksepten(s, 'forhold', avslaget), 6));
     const u = s.u();
-    expect(u.utenVirkning).toEqual([]);
     expect(u.bortfall).toEqual({});
     for (const spor of ['vederlag', 'frist'] as const)
       expect(u.spor[spor].gjeldendeKrav).toEqual(foer.spor[spor].gjeldendeKrav);
@@ -307,7 +307,10 @@ describe('aksepten av avslaget er lagt til i ettertid (OV-U144 punkt 4, OV-U146 
     inngaarIEndringsordre(s);
     enDagTil(s);
     expect(s.avvist('TE', lagtTil(aksepten(s, 'forhold'), 6))).toBe('INNGAAR_I_ENDRINGSORDRE');
-    s.send('TE', lagtTil({ type: 'registrert_brev' }, 6));
+    s.send(
+      'TE',
+      lagtTil({ type: 'registrert_brev', innhold: [{ avsender: 'TE', art: 'annet' }] }, 6)
+    );
     const u = s.u();
     expect([u.forstaatt, u.forholdAvvist, avsluttetAvTe(u)]).toEqual([true, false, false]);
     expect(kravene(s, 'vederlag').staar).toHaveLength(1);
@@ -400,7 +403,7 @@ describe('saken er åpen så lenge noe sendt etter en aksept lagt til, står (OV
 
   it('SL-10: et eldre krav lagt til når et krav sendt etter aksepten står, er falt bort', () => {
     const s = medEposten(vederlagskravet(300000));
-    s.send('TE', lagtTil(utenFelt(utenFelt(FRISTKRAV, 'varsel'), 'utdypning'), 5));
+    s.send('TE', lagtTil(utenFelt(FRISTKRAV, 'utdypning'), 5));
     expect(kravene(s, 'frist')).toMatchObject({ staar: [], bortfalt: { length: 1 } });
     expect(kravene(s, 'vederlag').staar).toHaveLength(1);
   });
@@ -482,7 +485,7 @@ describe('reglene for det som står, sammen med det som er falt bort', () => {
     s.send('TE', FRISTKRAV);
     expect(s.u().spor.frist.foresporsler[0].svar, 'forutsetning').toBe(s.krav('frist'));
     s.send('TE', { type: 'trekk', spor: 'frist' });
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     expect(s.u().spor.frist.krav).toHaveLength(1);
   });
 
@@ -495,10 +498,10 @@ describe('reglene for det som står, sammen med det som er falt bort', () => {
       dager: 20,
     };
     s.send('BH', { type: 'brev', svar: [svaretPaaKravet(s, 'frist', forSent)] });
-    const hjemlene = () => innsigelseneFoer(sakenNaa(s.u()), 'frist').map((i) => i.hjemmel);
+    const hjemlene = () => innsigelseneFoer(s.u(), 'frist').map((i) => i.hjemmel);
     expect(hjemlene(), 'forutsetning').toEqual(['33.4']);
     s.send('TE', { type: 'trekk', spor: 'frist' });
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     expect(hjemlene()).toEqual(['33.4']);
     s.send('TE', { type: 'trekk', spor: 'forhold' });
     expect(hjemlene(), 'varselet er falt bort').toEqual([]);
@@ -530,7 +533,7 @@ describe('reglene for det som står, sammen med det som er falt bort', () => {
     };
     const mot = (s: Sak) => {
       const post = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0].id;
-      return innsigelseneFoer(sakenNaa(s.u()), 'vederlag').filter((i) => i.gjelder === post);
+      return innsigelseneFoer(s.u(), 'vederlag').filter((i) => i.gjelder === post);
     };
     /** Kravet med P1, som viser til varselet, og innsigelsen mot det. */
     const medInnsigelsen = ({ post, varselet, vurdering }: typeof regningsarbeid) => {
@@ -590,7 +593,7 @@ describe('visningen av det som er falt bort (OV-U144)', () => {
     expect(visning(u, KJERNE.regler).spor.frist.betegnelse).toBe('trukket');
     expect(varseletStaar(u, 'frist'), 'teller ikke som varslet uten krav (MM-U38)').toBe(false);
     expect(slikDenVises(u).spor.frist.varsler['33.4']).toBeDefined();
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     expect(visning(s.u(), KJERNE.regler).spor.frist.betegnelse).toBe('venter_paa_svar');
   });
 
@@ -601,7 +604,7 @@ describe('visningen av det som er falt bort (OV-U144)', () => {
       s.send('TE', kommando);
       return s.u().spor.frist.gjeldendeKrav!.dokument;
     };
-    const nyttKrav = utenFelt(FRISTKRAV, 'varsel');
+    const nyttKrav = FRISTKRAV;
     const foerste = krev(FRISTKRAV);
     s.send('TE', { type: 'trekk', spor: 'frist' });
     const andre = krev(nyttKrav);
@@ -680,7 +683,7 @@ describe('et brev kontrolleres mot det som sto da det ble sendt (OV-U144 punkt 4
     s.send('TE', kravet('34.4', [{ varsel }])); // 7.
     const [post] = idene(s);
     const forKravposten = () => {
-      const p = sakenNaa(s.u());
+      const p = s.u();
       const [staar, maa] = [
         innsigelseneFoer(p, 'vederlag'),
         uavklarteInnsigelser(p, 'vederlag'),
@@ -726,7 +729,7 @@ describe('et nytt krav leses uten det som er falt bort (OV-U144 punkt 3)', () =>
         innhold: { kravposter: [{ beskrivelse: 'Graving', oppgjoersform: 'regningsarbeid' }] },
       },
     ],
-    ['frist', utenFelt(FRISTKRAV, 'varsel')],
+    ['frist', FRISTKRAV],
   ] as const)(
     'byggherren svarer bare på varselet i kravet om %s som er sendt på nytt (VS-U96 punkt 33 og 38)',
     (spor, krav) => {
@@ -786,7 +789,7 @@ describe('svaret er subsidiært når påberopelsen det ble regnet mot, er falt b
     s.send('BH', { type: 'brev', svar: [svaretPaaForholdet(s, 'avslaatt', iTide)] });
     enDagTil(s);
     s.send('TE', vederlagskravet(300000));
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
+    s.send('TE', FRISTKRAV);
     s.send('BH', {
       type: 'brev',
       svar: [

@@ -56,7 +56,6 @@ const SAKEN: Saken = {
   tittel: 'Saken',
   svarPaaPaaberopelsen: null,
   datoopplysninger: [],
-  rettetDato: {},
   sisteKunnskapsdato: null,
   subsidiaer: { vederlag: [], frist: [] },
   avklartVedFrafall: false,
@@ -64,9 +63,7 @@ const SAKEN: Saken = {
   varselOgsaaEtter3412: undefined,
   kravpostvarsler: {},
   varseletISvaret: {},
-  utenVirkning: [],
   varsletFoer: {},
-  registrerteVarsler: {},
   paaberopelse: null,
 };
 

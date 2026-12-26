@@ -11,7 +11,6 @@ import {
   uavklarteInnsigelser,
 } from '../utledning/innsigelser.ts';
 import type { Spor } from '../typer.ts';
-import { sakenNaa } from '../utledning/rettingen.ts';
 import { KJERNE } from '../versjon.ts';
 import type { Data } from './brevsak.ts';
 import { type Hendelse, innsigelseneEtterVedtakene, type Posten } from './innsigelsesfasit.ts';
@@ -19,9 +18,7 @@ import {
   gjeldende,
   type Hjemmel,
   idene,
-  innlegget,
   kravet,
-  lagtTil,
   medVarsler,
   type Sak,
   type Standpunkt,
@@ -29,7 +26,6 @@ import {
   svaretPaaKravet,
   svaretPaaVarselet,
   TREKKET,
-  utenUtdypning,
 } from './innsigelsessak.ts';
 
 /**
@@ -140,29 +136,22 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
     staarKravet = false;
   };
 
-  const kommandoen = (sagt: Sagt, sendt: string | null = null) =>
-    svaretPaaKravet(
+  const svaret = (sagt: Sagt): Data =>
+    somNyttSvar(
       s,
-      versjoner.at(-1)!.navn.map((x) => sagt[x] ?? 'ikke nevnt'),
-      gjeldende(s),
-      sendt
+      svaretPaaKravet(
+        s,
+        versjoner.at(-1)!.navn.map((x) => sagt[x] ?? 'ikke nevnt')
+      )
     );
-  const fraLoesningen = (sagt: Sagt): Data => somNyttSvar(s, kommandoen(sagt));
-  const epost = (sagt: Sagt): Data => {
-    const dag = dagenTil(s);
-    return lagtTil(somNyttSvar(s, utenUtdypning(kommandoen(sagt, dag))), dag);
-  };
-  /** Svaret på kravet fra løsningen, eller i en e-post som legges til. Gir brevet. */
-  const svar = (sagt: Sagt, somEpost = false): string => {
+  /** Svaret på kravet. Gir brevet. */
+  const svar = (sagt: Sagt): string => {
     let brev = `brev ${hendelser.length + 1}`;
-    if (!bareFasiten) {
-      if (somEpost) s.send('TE', innlegget(s));
-      brev = s.send('BH', somEpost ? epost(sagt) : fraLoesningen(sagt)).event_id;
-    }
+    if (!bareFasiten) brev = s.send('BH', svaret(sagt)).event_id;
     hendelser.push({
       art: 'svar',
       dag: dagen(),
-      lagtTil: somEpost,
+      lagtTil: false,
       brev,
       krav: versjoner.at(-1)!.id,
       uttalelser: uttalelsene(sagt),
@@ -241,9 +230,9 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
       'fasiten'
     ).toEqual(rad);
     if (bareFasiten) return;
-    const p = sakenNaa(s.u());
+    const u = s.u();
     expect(
-      forKravpostene(innsigelseneFoer(p, 'vederlag'), uavklarteInnsigelser(p, 'vederlag')),
+      forKravpostene(innsigelseneFoer(u, 'vederlag'), uavklarteInnsigelser(u, 'vederlag')),
       'kjernen'
     ).toEqual(rad);
   };
@@ -258,11 +247,9 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
     varsler,
     /** Betegnelsen fra tabellen for kravposten med denne ID-en. */
     navnet: (id: string) => [...ider].find(([, x]) => x === id)?.[0],
-    /** Regelen som hindrer svaret på kravet fra løsningen, eller `null`. */
-    hindrer: (sagt: Sagt) => s.avvist('BH', fraLoesningen(sagt)),
-    /** Regelen som hindrer at svaret på kravet legges til som en e-post, eller `null`. */
-    hindrerEpost: (sagt: Sagt) => s.avvist('BH', epost(sagt)),
-    vises: () => innsigelserUtenKravpost(sakenNaa(s.u())).length > 0,
+    /** Regelen som hindrer svaret på kravet, eller `null`. */
+    hindrer: (sagt: Sagt) => s.avvist('BH', svaret(sagt)),
+    vises: () => innsigelserUtenKravpost(s.u()).length > 0,
     enighet: () => s.u().spor.vederlag.enighet !== null,
     godta: () =>
       s.send('TE', {

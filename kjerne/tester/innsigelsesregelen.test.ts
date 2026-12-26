@@ -23,9 +23,8 @@ import {
   tidligereInnsigelser,
   uavklarteInnsigelser,
 } from '../utledning/innsigelser.ts';
-import { sakenNaa, sakenPaaDagen } from '../utledning/rettingen.ts';
 import { KJERNE } from '../versjon.ts';
-import { SOM_BREV } from './brevet.ts';
+import { SOM_BREV, varselpunktet } from './brevet.ts';
 import { type Data, laast, PAABEROPELSE, sak, utenFelt } from './brevsak.ts';
 import { type Hendelse, innsigelseneEtterVedtakene, type Innsigelse } from './innsigelsesfasit.ts';
 import { dagenTil, forloep, IKKE, med, somNyttSvar } from './innsigelsesforloep.ts';
@@ -126,7 +125,7 @@ describe('regelen (IM-01 til IM-09)', () => {
     f.krav({ P1: 'varselet', P2: 'annet varsel' });
     f.svar({ P1: 'for sent', P2: 'for sent' });
     f.krav({ P1: 'varselet', P2: 'annet varsel', P3: 'varselet' });
-    const uavklarte = uavklarteInnsigelser(sakenNaa(f.s.u()), 'vederlag');
+    const uavklarte = uavklarteInnsigelser(f.s.u(), 'vederlag');
     expect(uavklarte.map((x) => x.gjortGjeldendeFor.map(f.navnet))).toEqual([['P1']]);
   });
 
@@ -138,7 +137,7 @@ describe('regelen (IM-01 til IM-09)', () => {
     f.svar({ P1: 'for sent' });
     f.krav({ P1: 'uendret', P2: 'annet varsel' });
     f.gir({ P1: { staar: brev }, P2: { maaTaStilling: brev } });
-    const uavklarte = uavklarteInnsigelser(sakenNaa(f.s.u()), 'vederlag');
+    const uavklarte = uavklarteInnsigelser(f.s.u(), 'vederlag');
     expect(uavklarte.map((x) => x.gjortGjeldendeFor.map(f.navnet))).toEqual([['P1']]);
   });
 
@@ -147,7 +146,7 @@ describe('regelen (IM-01 til IM-09)', () => {
     const dokument = f.svarPaaVarselet('i tide');
     f.krav(med('P1'));
     const gjelder = idene(f.s)[0];
-    expect(standpunkteneTilVarslene(sakenNaa(f.s.u()))).toEqual([
+    expect(standpunkteneTilVarslene(f.s.u())).toEqual([
       { gjelder, hjemmel: '34.3.3', iTide: true, dokument },
     ]);
   });
@@ -444,14 +443,13 @@ describe('en e-post om et krav på 80 000 kr legges til (IM-23 til IM-32)', () =
       utregning: { godkjent_beloep: 80000 },
     });
     expect(enighet?.grunnlag).toMatchObject({ kilde: 'sammenfall', svar: gjeldendeSvar!.id });
-    expect(innsigelseneFoer(sakenNaa(s.u()), 'vederlag')).toEqual([]);
+    expect(innsigelseneFoer(s.u(), 'vederlag')).toEqual([]);
   });
 
   it('IM-23 og IM-24 (lesning 2): innsigelsen er gitt opp fra dagen e-posten ble sendt, og ikke fra dagen den ble lagt til', () => {
     const { s, dokument, foer, epost } = gittOpp();
     const u = s.u();
-    const paa = (dag: string) =>
-      innsigelseneFoer(sakenPaaDagen(u, dag), 'vederlag').map((i) => i.dokument);
+    const paa = (dag: string) => innsigelseneFoer(u, 'vederlag').map((i) => i.dokument);
     const dagenEtter = s.journal.at(-2)!.tidsstempel.slice(0, 10);
     expect(foer < epost.sendt && epost.sendt < dagenEtter, 'forutsetning').toBe(true);
     expect(dagenEtter < dagenTil(s), 'forutsetning: lagt til senere').toBe(true);
@@ -479,7 +477,7 @@ describe('en e-post om et krav på 80 000 kr legges til (IM-23 til IM-32)', () =
     expect(u.begrensninger).toEqual([]);
     expect(u.spor.vederlag.enighet).toEqual(enighet);
     expect(
-      innsigelseneFoer(sakenNaa(u), 'vederlag').map((i) => i.dokument),
+      innsigelseneFoer(u, 'vederlag').map((i) => i.dokument),
       'innsigelsen er ikke gitt opp'
     ).toEqual([brev.event_id]);
   });
@@ -503,8 +501,8 @@ describe('når noe er endret (IM-40 til IM-57)', () => {
   const medEldreVarsel = () => {
     const f = forSent('34.1.2');
     f.s.send('TE', {
-      type: 'varsel',
-      varsler: [{ hjemmel: '34.1.2' }],
+      type: 'registrert_brev',
+      innhold: [varselpunktet({ hjemmel: '34.1.2' })],
       sendt: '2026-09-28',
       ...SOM_BREV,
       dokumentasjon: [randomUUID()],
@@ -780,7 +778,7 @@ describe('forløp C, E og F i #3294', () => {
       f.svar({ P1: 'for sent', P2: 'for sent' });
       f.krav(med('P1', 'P2', 'P3'));
       f.gir({ P1: { staar: brev }, P2: { staar: brev }, P3: { maaTaStilling: brev } });
-      const [uavklart] = uavklarteInnsigelser(sakenNaa(f.s.u()), 'vederlag');
+      const [uavklart] = uavklarteInnsigelser(f.s.u(), 'vederlag');
       expect(uavklart.gjortGjeldendeFor.map(f.navnet)).toEqual(['P1']);
     }
   );
@@ -788,7 +786,7 @@ describe('forløp C, E og F i #3294', () => {
 
 describe('innsigelsen ved hvert varsel i svarskjemaet, for alle bestemmelsene (#3454, VS-U137 punkt 5, 10 og 14)', () => {
   const vist = (s: Sak, hjemmel: Innsigelseshjemmel) =>
-    tidligereInnsigelser(sakenNaa(s.u()), TILFELLENE[hjemmel].spor)
+    tidligereInnsigelser(s.u(), TILFELLENE[hjemmel].spor)
       .filter((x) => x.hjemmel === hjemmel)
       .map(({ utfall, dokument, dag }) => ({ utfall, dokument, dag }));
 
@@ -822,7 +820,7 @@ describe('innsigelsen ved hvert varsel i svarskjemaet, for alle bestemmelsene (#
         f.krav({ P1: 'varselet', P2: 'annet varsel' });
         f.svar({ P1: 'for sent', P2: 'for sent' });
         f.krav({ [andre]: 'varselet' });
-        const innsigelsene = tidligereInnsigelser(sakenNaa(f.s.u()), 'vederlag');
+        const innsigelsene = tidligereInnsigelser(f.s.u(), 'vederlag');
         expect(
           innsigelsene.map((x) => [
             x.utfall,
@@ -846,9 +844,9 @@ describe('innsigelsen ved hvert varsel i svarskjemaet, for alle bestemmelsene (#
       f.krav({ P1: 'annet varsel' });
       f.svar({ P1: 'for sent' });
       const u = f.s.u();
-      expect(
-        tidligereInnsigelser(sakenNaa(u), 'vederlag').map((x) => [x.dokument, x.motBrevet])
-      ).toEqual([[dokument, u.elementer[f.varsler[0]].hendelse]]);
+      expect(tidligereInnsigelser(u, 'vederlag').map((x) => [x.dokument, x.motBrevet])).toEqual([
+        [dokument, u.elementer[f.varsler[0]].hendelse],
+      ]);
     }
   );
 
@@ -865,7 +863,7 @@ describe('innsigelsen ved hvert varsel i svarskjemaet, for alle bestemmelsene (#
       const u = f.s.u();
       const brevet = u.elementer[f.varsler[0]].hendelse;
       expect(
-        tidligereInnsigelser(sakenNaa(u), 'vederlag').map((x) => [
+        tidligereInnsigelser(u, 'vederlag').map((x) => [
           f.navnet(x.gjelder),
           x.dokument,
           x.motBrevet,
@@ -917,7 +915,7 @@ describe('innsigelsen ved hvert varsel i svarskjemaet, for alle bestemmelsene (#
         const f = forSent(hjemmel, sammeDag);
         f.nyVersjon();
         const sendt = sammeDag ? f.dag : null;
-        const [foer] = tidligereInnsigelser(sakenPaaDagen(f.s.u(), sendt), spor);
+        const [foer] = tidligereInnsigelser(f.s.u(), spor);
         expect(foer.iTideBetyr, `sendt ${sendt}`).toBe(sammeDag ? null : 'gir_opp');
         f.s.send('BH', svaret(f.s, spor, svar(f.s, true), sendt));
         expect(vist(f.s, hjemmel).map((x) => x.utfall)).toEqual(sammeDag ? ['staar'] : []);
@@ -936,7 +934,7 @@ describe('innsigelsen ved hvert varsel i svarskjemaet, for alle bestemmelsene (#
         vurderinger: { frister: [{}] },
         resultat: {},
       };
-      const { standpunkter } = lagForUtkastet(utkast, sakenNaa(s.u()), KJERNE.regler);
+      const { standpunkter } = lagForUtkastet(utkast, s.u(), KJERNE.regler);
       expect(standpunkter.find((x) => x.art === 'dager')!.forutsetninger).toEqual([
         { innsigelse: hjemmel },
       ]);
