@@ -12,7 +12,8 @@ if [ -z "${KJOER:-}" ]; then
   KJOER="$bygget/kjoer"
 fi
 "$KJOER" funnene > "$ut/funnene.jsonl"
-for sett in en-post to-poster frister krevd-foer ny-sak begge tre-poster justerte; do
-  "$KJOER" korte "$sett" "$dybde" > "$ut/$sett.jsonl"
+for sett in en-post to-poster frister ny-sak begge tre-poster justerte; do
+  # Settet med justerte enhetspriser har så mange svar at det er ett steg kortere.
+  "$KJOER" korte "$sett" "$([ "$sett" = justerte ] && echo $((dybde - 1)) || echo "$dybde")" > "$ut/$sett.jsonl"
 done
 "$KJOER" tilfeldige "$antall" 40 "$froe" json > "$ut/tilfeldige.jsonl"

@@ -7,7 +7,7 @@ partial def skriv (S : Sett) (dybde i : Nat) (etter : Nat) (f : Forloep) (nr : I
   if i < dybde then
     for (h, tatt, s) in f.neste S i do
       let n ← nr.modifyGet fun n => (n, n + 1)
-      IO.println (jLinje S.navn n (some etter) h tatt s)
+      IO.println (jLinje S.navn n (some etter) f.sak h tatt s)
       if tatt then skriv S dybde (i + 1) n ⟨f.hendelser ++ [h], s, S.arv⟩ nr
 
 /-- Bruken står i README.md. -/
@@ -39,7 +39,7 @@ def main (args : List String) : IO UInt32 := do
     for h in S.start do
       let (tatt, s') := proev fasit s h
       let n ← nr.modifyGet fun n => (n, n + 1)
-      IO.println (jLinje S.navn n sist h tatt s' (if sist.isNone then S.arv else {}))
+      IO.println (jLinje S.navn n sist s h tatt s' (if sist.isNone then S.arv else {}))
       s := s'; sist := some n
     skriv S k.toNat! 0 (sist.getD 0) ⟨S.start, s, S.arv⟩ nr
     return 0
@@ -54,7 +54,7 @@ def main (args : List String) : IO UInt32 := do
         let mut sist : Option Nat := none
         for h in hendelser do
           let (tatt, s') := proev fasit s h
-          IO.println (jLinje navn nr sist h tatt s' (if sist.isNone then arv else {}))
+          IO.println (jLinje navn nr sist s h tatt s' (if sist.isNone then arv else {}))
           if tatt then sist := some nr; s := s'
           nr := nr + 1
     return 0
@@ -69,9 +69,10 @@ def main (args : List String) : IO UInt32 := do
       let mut hs : List Eksempler.H := []
       let hendelser : List (Option Arv × Eksempler.H × Bool × Sak) := (Tilfeldig.forloep lengde.toNat!).run' (mkStdGen (froe.toNat! + j))
       let mut arv : Arv := {}
+      let mut foer : Sak := {}
       for (ny, h, ok, s) in hendelser do
-        if let some a := ny then arv := a; sist := none; hs := []
-        if hva = "json" then IO.println (jLinje navn nr sist h ok s (if sist.isNone then arv else {}))
+        if let some a := ny then arv := a; sist := none; hs := []; foer := nySak a
+        if hva = "json" then IO.println (jLinje navn nr sist foer h ok s (if sist.isNone then arv else {}))
         if ok then
           tatt := tatt + 1; sist := some nr; hs := hs ++ [h]
           if hva ≠ "json" then
@@ -79,7 +80,7 @@ def main (args : List String) : IO UInt32 := do
             for g in nye do IO.eprintln s!"{navn}, linje {nr}: {g}"
             galt := nye ++ galt
         else avvist := avvist + 1
-        nr := nr + 1
+        nr := nr + 1; foer := s
     if hva ≠ "json" then IO.println s!"| {antall} forløp med {lengde} hendelser, fra frø {froe} | {tatt} | {avvist} | {galt.length} |"
     return if galt.isEmpty then 0 else 1
   | _ => IO.eprintln "Bruk: oversikt <sett> <antall>, korte <sett> <antall>, funnene, eller tilfeldige <antall> <lengde> <frø> <json|oversikt>"; return 1

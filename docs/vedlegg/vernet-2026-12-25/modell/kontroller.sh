@@ -17,7 +17,7 @@ export PATH="$lean_mappe/lean-4.15.0-linux/bin:$PATH"
 export LEAN_PATH="$ut"
 kontroller() { lean -DwarningAsError=true -o "$ut/$1.olean" "$1.lean"; }
 kontroller Proever & proever=$!
-for fil in Bevis1 Bevis2 Bevis3 Bevis4; do kontroller $fil; done
+for fil in Bevis1 Bevis2 Bevis3 Bevis4 Bevis5; do kontroller $fil; done
 wait $proever
 mkdir -p resultater
 lean -DwarningAsError=true Aksiomer.lean > resultater/aksiomer.txt
@@ -31,13 +31,21 @@ fi
   echo
   echo '| Sett | Hendelser etter starten, inntil | Gyldige forløp | Hendelser som avvises | Brudd på kontrollene |'
   echo '| --- | --- | --- | --- | --- |'
-  for sett in en-post to-poster frister krevd-foer ny-sak begge tre-poster justerte; do "$ut/kjoer" oversikt "$sett" 4; done
+  mkdir "$ut/o"; jobber=()
+  for sett in en-post to-poster frister ny-sak begge tre-poster justerte; do
+    "$ut/kjoer" oversikt "$sett" "$([ "$sett" = justerte ] && echo 3 || echo 4)" > "$ut/o/$sett" & jobber+=($!)
+  done
+  for jobb in "${jobber[@]}"; do wait "$jobb"; done
+  cat "$ut"/o/*
   echo
   echo '# Lange, tilfeldige forløp'
   echo
   echo '| Forløp | Hendelser som tas imot | Hendelser som avvises | Brudd på kontrollene |'
   echo '| --- | --- | --- | --- |'
-  for froe in 1 501 1001 1501; do "$ut/kjoer" tilfeldige 500 40 "$froe" oversikt; done
+  jobber=()
+  for froe in 1 501 1001 1501; do "$ut/kjoer" tilfeldige 500 40 "$froe" oversikt > "$ut/t$froe" & jobber+=($!); done
+  for jobb in "${jobber[@]}"; do wait "$jobb"; done
+  cat "$ut"/t1 "$ut"/t501 "$ut"/t1001 "$ut"/t1501
 } > "$ut/oversikt.md"
 mv "$ut/oversikt.md" resultater/oversikt.md
 # Forløpene CI kjører mot utfallsdelen. De er de samme hver gang.
