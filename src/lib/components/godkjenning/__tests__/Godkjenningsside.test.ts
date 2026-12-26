@@ -296,6 +296,16 @@ describe('fullmakten er endret siden brevet ble lagt fram (U-27, GFK-U43)', () =
     expect(screen.queryByText(/mens du leste/)).toBeNull();
   });
 
+  it('er fullmakten den samme igjen etter avvisningen, sier siden at brevet ikke ble sendt', async () => {
+    api.godkjennBrevet.mockRejectedValueOnce(
+      avvist(409, 'FULLMAKTEN_ER_ENDRET', 'Svaret ble ikke sendt. Fullmakten er en annen.')
+    );
+    vis();
+    await godkjennMedBekreftelse();
+    expect(await screen.findByText('Svaret ble ikke sendt. Fullmakten er en annen.')).toBeVisible();
+    expect(screen.getByRole('checkbox')).not.toBeChecked();
+  });
+
   it('var fullmakten ubegrenset, står det som den gamle', async () => {
     api.hentPakken.mockResolvedValue(pakken({ verdi: verdi(3000), beloep_lagt_fram: null }));
     vis();

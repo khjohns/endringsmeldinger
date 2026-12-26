@@ -231,7 +231,11 @@
       // Før lesingen, så den gamle bekreftelsen ikke står når lesingen feiler og prøves på nytt.
       bekreftet = false;
       foer = fullmaktsord(bekreftetFullmakt);
-      if (await last()) await fokuser(() => fullmaktsdelen);
+      if (await last()) {
+        // Er verdien tilbake på den bekreftede, står avvisningen ved knappen i stedet for ved beløpet.
+        if (!avvistMed) feil = (e as ApiError).message;
+        await fokuser(() => fullmaktsdelen);
+      }
       return;
     }
     if (kode === 'ANNEN_BREVTEKST' || kode === 'LOEPENUMMER_TATT') {
