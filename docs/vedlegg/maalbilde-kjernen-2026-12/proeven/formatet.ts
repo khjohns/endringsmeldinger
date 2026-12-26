@@ -150,7 +150,7 @@ type SamletMening = KanVaereGittFoer & { mener: 'for_sent' | 'mangler' | 'for_se
 /** Byggherren svarer samlet på om forholdet ble varslet i tide. Kom ett av varslene i tide, har de ingen innsigelse (svar 80 A). */
 export type InnsigelseMotForholdet = SamletMening & { hjemmel: '32.2' };
 /**
- * Innsigelsen mot én kravpost eller frist. Den etter 34.1.3 eller 34.3.3 gjelder ett varsel. Bygger ikke kravposten på et slikt varsel, viser
+ * Innsigelsen mot én kravpost eller frist. Den etter 34.1.3 eller 34.3.3 gjelder ett varsel. Er det ikke et kravposten bygger på, viser
  * innsigelsen til bestemmelsen (svar 83 A). Den etter 33.6.1 gjelder fristen, og har dagene byggherren godkjenner hvis den fører fram.
  */
 export type Innsigelse = (Mening & { varsel: ID; hjemmel?: never; godkjenner?: never }) | (Mening & { hjemmel: '34.1.3' | '34.3.3'; varsel?: never; godkjenner?: never }) | (SamletMening & { hjemmel: '33.6.1'; godkjenner: Dager });

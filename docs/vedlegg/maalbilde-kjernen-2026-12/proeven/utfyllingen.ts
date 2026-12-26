@@ -8,10 +8,12 @@ import type { Form, Innsigelse as Modellens, Kravpost, Ledd, Oppgjoer, Punkt, Sl
 
 /** Det innsigelsen mot hele kravet betyr for posten: tallet, nummeret på teksten om det som står igjen, at den ikke gjelder, eller `null` når byggherren ikke sa noe. */
 export type Betyr = number | { medOrd: number } | 'gjelderIkke' | null;
-export type Utfylt = { hvisForSent: Betyr; hvisSvaretForSent: Betyr; berOmTilbud: boolean; merknad344: Varsel[] } & (
+/** Varslene innsigelsen gjelder, eller `null` uten innsigelsen. Ingen varsler er at varselet mangler (83 A). */
+export type Mot = Varsel[] | null;
+export type Utfylt = { hvisForSent: Betyr; hvisSvaretForSent: Betyr; berOmTilbud: boolean; merknad344: Mot } & (
   | { hvis33_6_1: number | null; godkjenner: number }
-  | { mot34_1_3: Varsel[]; hvis34_1_3: number | null; godkjenner: number }
-  | { mot34_1_3: Varsel[]; mot34_3_3: Varsel[]; godkjenner: Form | 'formenAvslaatt'; hvisKravetsForm: Form | null }
+  | { mot34_1_3: Mot; hvis34_1_3: number | null; mot34_3_3: Mot; hvis34_3_3: number | null; godkjenner: number }
+  | { mot34_1_3: Mot; mot34_3_3: Mot; godkjenner: Form | 'formenAvslaatt'; hvisKravetsForm: Form | null }
 );
 export type Utfylling = { forSent: boolean; svaretForSent: number[]; ikkeHindret: boolean; poster: Utfylt[] };
 
@@ -28,13 +30,17 @@ const posten = (slag: Slag, p: Kravpost): Krevdpost => ({
 }) as unknown as Krevdpost;
 
 function postsvaret(p: Kravpost, x: Utfylt): Postsvaret {
-  const mot = (vs: Varsel[]): Innsigelse[] => vs.map((v) => ({ varsel: id(v), mener: 'for_sent' }));
+  const mot = (hjemmel: '34.1.3' | '34.3.3', vs: Mot): Innsigelse[] => (vs?.length === 0 ? [{ hjemmel, mener: 'mangler' }] : (vs ?? []).map((v) => ({ varsel: id(v), mener: 'for_sent' })));
+  const mine = 'mot34_1_3' in x ? [...mot('34.1.3', x.mot34_1_3), ...mot('34.3.3', x.mot34_3_3)] : [];
   const hode = (innsigelser: Innsigelse[]) => ({ id: '', post: String(p.navn), ...(innsigelser.length ? { innsigelser } : {}) });
   if ('hvis33_6_1' in x)
     return { ...hode(x.hvis33_6_1 === null ? [] : [{ hjemmel: '33.6.1', mener: 'for_sent', godkjenner: { dager: x.hvis33_6_1 } }]), godkjenner: { dager: x.godkjenner } } as Postsvaret;
-  if ('hvis34_1_3' in x) return { ...hode(mot(x.mot34_1_3)), godkjenner: { beloep: x.godkjenner }, ...(x.hvis34_1_3 === null ? {} : { begrenset: { beloep: x.hvis34_1_3 } }) } as Postsvaret;
+  if ('hvis34_1_3' in x) return {
+    ...hode(mine), godkjenner: { beloep: x.godkjenner }, ...(x.hvis34_1_3 === null ? {} : { begrenset: { beloep: x.hvis34_1_3 } }),
+    ...(x.hvis34_3_3 === null ? {} : { begrenset_justering: { beloep: x.hvis34_3_3 } }),
+  } as Postsvaret;
   return {
-    ...hode(mot([...x.mot34_1_3, ...x.mot34_3_3])), godkjenner: x.godkjenner === 'formenAvslaatt' ? { oppgjoersform_avslaatt: true } : tilForm(x.godkjenner),
+    ...hode(mine), godkjenner: x.godkjenner === 'formenAvslaatt' ? { oppgjoersform_avslaatt: true } : tilForm(x.godkjenner),
     ...(x.hvisKravetsForm ? { hvis_kravets_oppgjoersform: tilForm(x.hvisKravetsForm) } : {}), ...(x.berOmTilbud ? { krever_tilbud: {} } : {}),
   } as Formsvar;
 }

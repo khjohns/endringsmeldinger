@@ -38,8 +38,8 @@ export type Kravpost = {
   saerskilt: boolean;
   varsler: Varsel[];
 };
-/** `berOmTilbud` er OV-U115 punkt 5a. `merknad344` er varslene merknaden etter 34.4 gjelder. */
-export type Ledd = Tilfeller<Oppgjoer> & { berOmTilbud: boolean; merknad344: Varsel[] };
+/** `berOmTilbud` er OV-U115 punkt 5a. `merknad344` er varslene merknaden etter 34.4 gjelder. Ingen varsler er at varselet mangler (83 A). */
+export type Ledd = Tilfeller<Oppgjoer> & { berOmTilbud: boolean; merknad344: Varsel[] | null };
 export type Svar = Ledd[];
 export type Bytte = { foer: Varsel; naa: Varsel };
 export type Handling =

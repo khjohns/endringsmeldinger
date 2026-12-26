@@ -30,11 +30,12 @@ const krever = (...k: Kravpost[]) => ({ krever: k, trekkerKravposter: [], viserT
 const ett = <A>(ellers: A): Tilfeller<A> => ({ hvis: [], ellers });
 /** Svaret slik byggherren fyller det ut. `mot` er innsigelsene mot hele kravet. */
 const svar = (mot: Partial<Omit<Utfylling, 'poster'>>, ...poster: Utfylt[]): Utfylling => ({ forSent: false, svaretForSent: [], ikkeHindret: false, ...mot, poster });
-const hodet = { hvisForSent: null, hvisSvaretForSent: null, berOmTilbud: false, merknad344: [] };
+const hodet = { hvisForSent: null, hvisSvaretForSent: null, berOmTilbud: false, merknad344: null };
 type Mot = { hvisForSent?: Betyr; hvisSvaretForSent?: Betyr };
 const dager = (godkjenner: number, mot: Mot = {}, hvis33_6_1: number | null = null): Utfylt => ({ ...hodet, ...mot, hvis33_6_1, godkjenner });
-const kr = (godkjenner: number, mot: Mot = {}, mot34_1_3: Varsel[] = [], hvis34_1_3: number | null = null): Utfylt => ({ ...hodet, ...mot, mot34_1_3, hvis34_1_3, godkjenner });
-const form = (godkjenner: Form | 'formenAvslaatt', mot34_1_3: Varsel[], mot34_3_3: Varsel[], mer: Mot & { berOmTilbud?: boolean } = {}): Utfylt => ({ ...hodet, ...mer, mot34_1_3, mot34_3_3, godkjenner, hvisKravetsForm: null });
+const kr = (godkjenner: number, mot: Mot = {}, mot34_1_3: Varsel[] | null = null, hvis34_1_3: number | null = null, mot34_3_3: Varsel[] | null = null, hvis34_3_3: number | null = null): Utfylt =>
+  ({ ...hodet, ...mot, mot34_1_3, hvis34_1_3, mot34_3_3, hvis34_3_3, godkjenner });
+const form = (godkjenner: Form | 'formenAvslaatt', mot34_1_3: Varsel[] | null, mot34_3_3: Varsel[] | null, mer: Mot & { berOmTilbud?: boolean } = {}): Utfylt => ({ ...hodet, ...mer, mot34_1_3, mot34_3_3, godkjenner, hvisKravetsForm: null });
 const paaberoper = (dato: number, grunn: Grunn = 'sviktEllerAnnet') =>
   te(dato, (n) => ({
     forholdet: {
@@ -238,8 +239,8 @@ const FORLOEP: Record<string, () => void> = {
       begrenset('enhetspriser', 'p34_1_3'), begrenset('justerteEnhetspriser', 'p34_1_3', 'p34_3_3'), begrenset('justerteEnhetspriser', 'p34_3_3'), 'ikkeSagt',
     ]);
     // Krever byggherren et tilbud, sier svaret likevel hva det sene varselet fører til. De kan ikke godkjenne kravets oppgjørsform samtidig.
-    assert.deepEqual(leddene('enhetspriser', [], prisene, { berOmTilbud: true }), ['enhetspriser', begrenset('justerteEnhetspriser', 'p34_3_3'), 'ikkeSagt']);
-    avvises(s, bh(4, { vederlaget: svar({}, form('justerteEnhetspriser', [], prisene, { berOmTilbud: true })) }));
+    assert.deepEqual(leddene('enhetspriser', null, prisene, { berOmTilbud: true }), ['enhetspriser', begrenset('justerteEnhetspriser', 'p34_3_3'), 'ikkeSagt']);
+    avvises(s, bh(4, { vederlaget: svar({}, form('justerteEnhetspriser', null, prisene, { berOmTilbud: true })) }));
   },
   '15 forespørselen i et dokument vises, og gir ikke innsigelsen (VS-U156)': () => {
     let k = 0;
@@ -317,6 +318,15 @@ const FORLOEP: Record<string, () => void> = {
     assert.deepEqual(enige(send(krav, bh(4, { vederlaget: svar({ forSent: true }, kr(300, { hvisForSent: 0 })) }), te(5, { vederlaget: 'godtar' })), 'vederlaget'), [0]);
     const varsler = te(3, { varsler: [{ punkt: 'p34_1_2', gjelder: 0 }] });
     send(endring, varsler, bh(4, { omVarsler: [{ varsel: v('p34_1_2', varsler.nr), innsigelse: true }] }));
+    // 34.1.3, 34.3.3 og 34.4: Kravposten bygger ikke på et slikt varsel. Skriver de beløpet, kan svaret sendes. 34.4 er en merknad uten følge.
+    const godtatt = (x: Utfylt) => enige(send(krav, bh(4, { vederlaget: svar({}, x) }), te(5, { vederlaget: 'godtar' })), 'vederlaget');
+    assert.deepEqual(godtatt(kr(250, {}, [], 50)), [50]);
+    assert.deepEqual(godtatt(kr(250, {}, null, null, [], 200)), [200]);
+    assert.deepEqual(godtatt(kr(250, {}, [], 50, [], 200)), [50]);
+    assert.deepEqual(enige(send(krav, bh(4, { vederlaget: svar({}, { ...kr(300), merknad344: [] }) })), 'vederlaget'), [300]);
+    avvises(krav, bh(4, { vederlaget: svar({}, kr(250, {}, [])) }));
+    // Tallet etter 34.1.3 kan ikke være bedre enn det etter 34.3.3.
+    avvises(krav, bh(4, { vederlaget: svar({}, kr(250, {}, [], 220, [], 200)) }));
   },
 };
 for (const [navn, kjoer] of Object.entries(FORLOEP)) {

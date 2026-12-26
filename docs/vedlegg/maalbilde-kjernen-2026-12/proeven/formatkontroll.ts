@@ -15,7 +15,7 @@ import { FORLOEP } from './formatforloepene.ts';
 import { detFoerste, etter, gjelderPosten, harBeloep, leddene, leddeneOmForholdet, omFristen, type Gir, type Hjemler, type Krevdpost, type Leddene, type OmKravet, type Postsvaret } from './ledd.ts';
 import { GP, RS, SU, VF, type Rad } from './formatradene.ts';
 
-const GREN = '26972a38c'; // claude/vedtak-74-3498, #3519
+const GREN = '15d8975c3'; // claude/vedtak-74-3498, #3519
 const MAPPE = 'docs/vedtaksregister/varslene-2026-12-25';
 const les = (fil: string) => execFileSync('git', ['show', `${GREN}:${MAPPE}/${fil}`], { encoding: 'utf8' });
 const feil: string[] = [];
@@ -602,15 +602,12 @@ function kontroller(navn: string, hh: Hendelse[], andre: Record<ID, Hendelse[]>,
     for (const i of innsigelser) {
       foerst(i, h);
       if (i.varsel) nei(sine.includes(i.varsel), `${svar}: posten ${x.post} bygger ikke på ${i.varsel}`);
-      // 83 A: Innsigelsen kan alltid legges til. Bygger posten på et varsel etter bestemmelsen, sier den hvilket.
-      else if (i.hjemmel !== '33.6.1') nei(!sine.some((v) => etterHva(v) === i.hjemmel), `${svar}: innsigelsen etter ${i.hjemmel} sier ikke hvilket varsel den gjelder i ${x.post}`);
       nei(INNSIGELSER[k.spor].includes(etter(i, etterHva)), `${svar}: innsigelsen mot ${gjelder(i)} er etter en annen bestemmelse enn kravet`);
       if (i.godkjenner) tallet(i.godkjenner);
     }
     nei(new Set(innsigelser.map(gjelder)).size === innsigelser.length, `${svar} har to innsigelser mot det samme for ${x.post}`);
     for (const m of x.merknader ?? []) {
-      if (m.hjemmel) nei(!sine.some((v) => etterHva(v) === m.hjemmel), `${svar}: merknaden etter ${m.hjemmel} sier ikke hvilket varsel den gjelder i ${x.post}`);
-      else nei(m.varsel ? sine.includes(m.varsel) : begrunnelser.has(m.begrunnelse!), `${svar}: merknaden gjelder et annet varsel`);
+      nei(Boolean(m.hjemmel) || (m.varsel ? sine.includes(m.varsel) : begrunnelser.has(m.begrunnelse!)), `${svar}: merknaden gjelder et annet varsel`);
       // VS-U146 punkt 12 og V8, og OV-U115 punkt 25.
       if (m.varsel && etterHva(m.varsel)) nei(etterHva(m.varsel) === '34.4', `${svar} har en merknad til ${m.varsel}, men bare den etter 34.4 er uten følge`);
       foerst(m, h);
@@ -877,8 +874,6 @@ const FEILENE: [string, string, unknown, string][] = [
   ['I-8', '3.svar.0.innsigelser.0.foresporsler.0.element', 'x', 'x finnes ikke i e1'],
   ['I-5b', '2.utsagn.0.utfall.poster.0.godtatt.begrenset_av', undefined, 'utfallet i'],
   ['I-6', '2.utsagn.0.utfall.poster.0.godtatt.begrenset_av', undefined, 'utfallet i'],
-  ['RS-04', '1.svar.0.poster.0.innsigelser.0', { hjemmel: '34.1.3', mener: 'mangler' }, 'sier ikke hvilket varsel den gjelder'],
-  ['F36', '2.svar.0.poster.0.merknader.0', { hjemmel: '34.4', mener: 'mangler' }, 'sier ikke hvilket varsel den gjelder'],
   // Innsigelsen mot hele kravet
   ['D-16-gjelder-ikke', '4.svar.0.innsigelser.0.poster.1', undefined, 'sier ikke for hver post'],
   ['D-16-gjelder-ikke', '4.svar.0.innsigelser.0.poster.1.post', 'Overtakelse', 'sier ikke for hver post'],
@@ -1026,6 +1021,12 @@ let valgene = 0;
     const hh: Hendelse[] = [tePaaberoper('b1', 1, paaberopt), bhSvarer('b2', 9, forholdssvar('s0', 'k0', r, forholdetForSent))];
     feil.push(...kontroller(`valg: ${paaberopt.hovedkategori} er ${r}`, hh, {}));
     sjekk(utfallet(hh, 'forhold') === 'ikke avklart', `valg: ${paaberopt.hovedkategori} er ${r}: ${utfallet(hh, 'forhold')}`);
+  }
+  // Frafallet står når forholdet påberopes på nytt (GR-U41 punkt 3). Et subsidiært frafall er ikke et svar som står (82 B).
+  for (const [innsigelse, venter] of [[undefined, 'frafalt'], [forholdetForSent, 'ubesvart']] as const) {
+    const hh: Hendelse[] = [tePaaberoper('b1', 1, paalegg('k0', 1, [v0])), bhSvarer('b2', 5, forholdssvar('s0', 'k0', 'frafalt', innsigelse)), tePaaberoper('b3', 8, paalegg('k0b', 1, [v0], { erstatter: 'k0' }))];
+    feil.push(...kontroller('valg: påberopt på nytt', hh, {}));
+    sjekk(utfallet(hh, 'forhold') === venter, `påberopt på nytt etter et frafall: ${utfallet(hh, 'forhold')}, og ikke ${venter}`);
   }
   // 83 A: Kravposten bygger ikke på noe varsel, og forholdet er en endring. Byggherren har likevel alle innsigelsene, uansett hva de svarer.
   const [ingenVarsler, merknad] = [[utenVarsel('34.1.3'), utenVarsel('34.3.3')], { merknader: [{ hjemmel: '34.4', mener: 'mangler' }] as M<MerknadOmVarselet> }];

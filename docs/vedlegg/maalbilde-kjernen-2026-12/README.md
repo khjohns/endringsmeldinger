@@ -31,4 +31,4 @@ node formatkontroll.ts  # forløpene, tabellene og tallene i svaret, mot vedtake
 npx tsc -p .            # typene, formene som skal være umulige, og det som kan legges til senere
 ```
 
-Forløpene fra modellen står på `claude/modell-76-3498` (`7f97c10c`), i `docs/vedlegg/vernet-2026-12-25/modell/resultater/`: `forloepene.jsonl.gz` og `funnene.jsonl`.
+Forløpene fra modellen står på `claude/modell-76-3498` (`a0692de`), i `docs/vedlegg/vernet-2026-12-25/modell/resultater/`: `forloepene.jsonl.gz` og `funnene.jsonl`.

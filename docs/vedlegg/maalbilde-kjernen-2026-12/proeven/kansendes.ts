@@ -80,16 +80,16 @@ function postenKanSendes(slag: Slag, u: Utfylling, p: Kravpost, x: Utfylt, l: Le
   // Et tall når byggherren godkjenner et tall, og ord når de godkjenner en oppgjørsform (OV-U115 punkt 24).
   const sagt = (har: boolean, y: Betyr) => y === null || (har && (y === 'gjelderIkke' || (typeof y === 'number') === (typeof x.godkjenner === 'number')));
   if (!sagt(u.forSent, x.hvisForSent) || !sagt(u.svaretForSent.length > 0, x.hvisSvaretForSent)) return false;
-  if (x.merknad344.length && !(p.oppgjoer === 'regning' && harVarslene(p, 'p34_4', x.merknad344))) return false;
+  // 83 A: Innsigelsen og merknaden kan alltid legges til. Varslene de gjelder, er blant dem kravposten bygger på.
+  if (x.merknad344 && !(slag === 'vederlaget' && harVarslene(p, 'p34_4', x.merknad344))) return false;
   if ('hvis33_6_1' in x) return slag === 'fristen' && !x.berOmTilbud;
-  if (slag !== 'vederlaget' || !harVarslene(p, 'p34_1_3', x.mot34_1_3) || (x.mot34_1_3.length > 0 && !p.saerskilt)) return false;
-  if ('hvis34_1_3' in x) return harBeloep && !x.berOmTilbud && (x.hvis34_1_3 !== null) === x.mot34_1_3.length > 0;
+  if (slag !== 'vederlaget' || !harVarslene(p, 'p34_1_3', x.mot34_1_3 ?? []) || !harVarslene(p, 'p34_3_3', x.mot34_3_3 ?? [])) return false;
+  if ('hvis34_1_3' in x) return harBeloep && !x.berOmTilbud && (x.hvis34_1_3 === null) === (x.mot34_1_3 === null) && (x.hvis34_3_3 === null) === (x.mot34_3_3 === null);
   return (
     // OV-U115 punkt 24: Godtar byggherren ikke en fast sum, sier de hvilken oppgjørsform de mener gjelder.
     (!harBeloep || x.godkjenner !== 'formenAvslaatt') &&
-    harVarslene(p, 'p34_3_3', x.mot34_3_3) && (!x.mot34_3_3.length || justert) &&
-    // OV-U115 punkt 23: Mener byggherren at en annen oppgjørsform gjelder, sier de også hva som gjelder for enhetsprisene når varselet etter 34.3.3 kom for sent.
-    (!x.mot34_3_3.length || x.hvisKravetsForm !== null || x.godkjenner === 'enhetspriser' || x.godkjenner === 'justerteEnhetspriser') &&
+    // OV-U115 punkt 23: Er justerte enhetspriser krevd, og mener byggherren at en annen oppgjørsform gjelder, sier de også hva som gjelder for enhetsprisene når varselet etter 34.3.3 kom for sent.
+    (!x.mot34_3_3 || !justert || x.hvisKravetsForm !== null || x.godkjenner === 'enhetspriser' || x.godkjenner === 'justerteEnhetspriser') &&
     (x.hvisKravetsForm === null || (justert && x.godkjenner !== 'justerteEnhetspriser' && x.hvisKravetsForm !== 'regning')) &&
     // OV-U115 punkt 5a: Krever byggherren et tilbud, godkjenner de ikke kravets oppgjørsform. Det gjelder ikke det de sier for det tilfellet at den likevel gjelder (svar 81 A).
     (!x.berOmTilbud || (!harBeloep && x.godkjenner !== p.oppgjoer))
@@ -255,7 +255,7 @@ export const ordrenKanGis = (s: Sak, o: Ordre): boolean => s.begynt && !stengt(s
 // ── Det saken husker etter brevet ──
 /** Varslene innsigelsene i leddene gjelder. */
 const mot = (t: Tilfeller<unknown>, samlede: Varsel[], egne: Varsel[]): Varsel[] => t.hvis.flatMap(({ innsigelse: i }) =>
-  typeof i === 'string' ? [] : 'mot' in i && i.mot?.length ? i.mot : [...samlede, ...(i.forSent === 'p33_6_2' ? [] : egne)].filter((v) => v.punkt === i.forSent));
+  typeof i === 'string' ? [] : 'mot' in i && i.mot ? i.mot : [...samlede, ...(i.forSent === 'p33_6_2' ? [] : egne)].filter((v) => v.punkt === i.forSent));
 
 /** 76 D punkt 2 og 77 D: varslene kravet viser til. Kravet er selv et varsel når det ikke viser til et annet, eller når totalentreprenøren sier det (79 A). */
 function kravetsVarsler(s: Sak, slag: Slag, sendt: Varsel[], endring: boolean, b: BrevFraTe): Varsel[] {
@@ -287,7 +287,7 @@ export function sakenEtter(s: Sak, utfylt: UtfyltBrev): Sak {
       forespoersler: b.spoer ? [...s.forespoersler, { sted: { brev: b.nr }, spurt: b.dato, krevdFoer: !!s.stillingen.fristen.krav, annenSak: false, etter: [] }] : s.forespoersler,
       innsagt: unike([
         ...s.innsagt, ...(b.forholdet ? mot(b.forholdet, s.stillingen.forhold.paaberopt?.varsler ?? [], []) : []),
-        ...SLAG.flatMap((slag) => (b[slag] ?? []).flatMap((t, i) => [...mot(t, s.kravetsVarsler[slag], s.stillingen[slag].krav![i]!.varsler), ...t.merknad344])),
+        ...SLAG.flatMap((slag) => (b[slag] ?? []).flatMap((t, i) => [...mot(t, s.kravetsVarsler[slag], s.stillingen[slag].krav![i]!.varsler), ...(t.merknad344 ?? [])])),
         ...b.omVarsler.filter((v) => v.innsigelse).map((v) => v.varsel),
       ]),
     };
