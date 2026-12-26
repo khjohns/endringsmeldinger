@@ -54,7 +54,7 @@ regel = "Handler et brev om flere saker, låses sakene i stigende saks-ID, og ve
 sted = ["server/kommandoer.ts:skrivHendelse", "server/kommandoer.ts:lesJournalene"]
 belegg = ["CLAUDE.md sikkerhetsinvariantene", "EO-U49"]
 utfall = "med videre"
-endring = "Kjernen må i tillegg få varselet, datoen og om påberopelsen er trukket fra en sak kravet bare viser til, lest under lesefilteret uten at den saken endres (VS-U146 punkt 10). Se SV-18. Det samme gjelder forespørselen etter punkt 33.6.2, som følger varselet (VS-U151)."
+endring = "Kjernen må i tillegg få varselet, datoen og om påberopelsen er trukket fra en sak kravet bare viser til, lest under lesefilteret uten at den saken endres (VS-U146 punkt 10). Se SV-18. Det samme gjelder en forespørsel etter punkt 33.6.2 som en part viser til fra en annen sak (VS-U163 punkt 4 og 5)."
 dekning = "utenfor kjernen"
 tema = ["flere saker"]
 dekker = ["M:S2998a", "M:S2998c"]
@@ -1793,9 +1793,9 @@ sted = [
   "src/lib/components/varden/kommandoer.ts:Svarvalg",
   "src/lib/components/varden/fristsvar.ts:varselITide",
 ]
-belegg = ["VS-U146 punkt 15", "VS-U155"]
+belegg = ["VS-U146 punkt 15", "VS-U155", "VS-U163", "VS-U164", "VS-U165"]
 utfall = "med videre"
-endring = "Den gjelder kravpostene eller fristene som bygger på varselet, og byggherren kan si at den bare gjelder noen av dem. Bygger en frist på flere varsler, sier byggherren hvor mange dager de godkjenner for hvert. Totalentreprenøren trenger ikke fordele dagene (VS-U155)."
+endring = "For dagene skriver byggherren hvor mange de godkjenner for hver frist hvis innsigelsen fører fram, og for innsigelsen etter punkt 34.1.2 hva de godkjenner for hver kravpost. Det er 0 når de ikke skriver noe annet. Har kravposten ikke noe beløp, beskriver de med ord hva som eventuelt står igjen (VS-U163 og VS-U164). Byggherren kan si at innsigelsen ikke gjelder en kravpost eller en frist (VS-U165). Totalentreprenøren trenger ikke fordele dagene (VS-U155)."
 dekning = "utenfor kjernen"
 tema = ["fristberegning"]
 

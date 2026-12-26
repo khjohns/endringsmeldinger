@@ -5,10 +5,9 @@ Del av [orkestreringsskillen](SKILL.md). Leses når en økt opprettes med `creat
 - **Orkestratoren** skriver ikke kode og kjører på innsats `high`, ikke `xhigh`
   (#425). Startes den med `create_session`, får den `effort: "high"` der; ellers
   settes innsatsen i appen.
-- **Arbeidsøktene** som bygger, reviewer, retter eller vurderer, går på standardmodellen med
-  innsats `high`, og `medium` når arbeidet er nokså rett fram. Innsatsen settes i
-  `create_session`; uten den får økta standardnivået, og innsatsen kan ikke endres mens økta
-  kjører. Bestemt av oppdragsgiver 23.12 (#1065).
+- **Arbeidsøktene** som bygger, reviewer, retter eller vurderer, går på Opus 5.6 med innsats
+  `medium`. Innsatsen settes i `create_session`. Uten den får økta standardnivået, og
+  innsatsen kan ikke endres mens økta kjører. Bestemt av oppdragsgiver 26.12 (#1065).
 - **Mekaniske arbeidsøkter**, med rent mekanisk arbeid som infrastruktur, CI-bilder og
   ren flytting, kan gå på Haiku med innsats `high`, aldri en økt som rører kjernen,
   vedtak eller tilgang (#439). Modellen og innsatsen settes i `create_session`.

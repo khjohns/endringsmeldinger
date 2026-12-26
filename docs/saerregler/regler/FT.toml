@@ -30,12 +30,12 @@ sted = [
   "kjerne/spor/frist/kommando.ts:KRAVFORM_I_FRISTEN",
   "kjerne/spor/frist/format.ts:UTREGNINGSSKJEMA_I_FRISTEN",
 ]
-belegg = ["VS-U88 punkt 12", "KA-U74", "KA-U76"]
+belegg = ["VS-U88 punkt 12", "KA-U74", "KA-U76", "VS-U163"]
 tester = [
   "kjerne/tester/blankettfrist.test.ts: varselet og kravet i samme brev står sammen, med én rad per frist og uten sum",
 ]
 utfall = "med videre"
-endring = "For hver frist sier kravet også hvilke varsler dagene bygger på (VS-U146 punkt 9, FR-29)."
+endring = "Kravet viser til alle varslene etter punkt 33.4 i saken, og ikke for hver frist (VS-U163 punkt 2)."
 grunn = "Verken feilkode eller feilinnføring."
 dekning = "modellen"
 i_det_nye = "Kravpost for hver frist, og fristen gir en liste. utfallet.sum i prøven legger sammen ulike frister."
@@ -190,9 +190,9 @@ sted = [
   "kjerne/spor/frist/utledning.ts:kontrollerForesporslene",
   "kjerne/spor/frist/utledning.ts:fristkravErFremmet",
 ]
-belegg = ["VS-U88 punkt 3", "NS 8407 punkt 33.6.2"]
-utfall = "med videre"
-endring = "Bare et krav i et brev med dager som bygger på det samme varselet, stopper forespørselen. Byggherren oppgir hvilket varsel etter punkt 33.4 den gjelder, og uten et varsel avvises den (VS-U149, VS-U146 V4)."
+belegg = ["VS-U88 punkt 3", "NS 8407 punkt 33.6.2", "VS-U163"]
+utfall = "faller"
+grunn = "VS-U163 punkt 4: Byggherren kan be om dagene også etter et krav med dager, så lenge saken ikke er avsluttet eller stengt. Brevet sier at dagene alt er krevd, og løsningen viser hva punkt 33.6.2 sier om det."
 dekning = "begge"
 i_det_nye = "kanSpoerres (sagt); foresporselenKanSendes (kravde)."
 dekker = [
@@ -220,9 +220,9 @@ sted = [
   "kjerne/spor/frist/kommando.ts:FORUTSETNINGER_I_FRISTEN",
   "kjerne/spor/frist/utledning.ts:kontrollerForesporslene",
 ]
-belegg = ["VS-U88 (beslutningsdelen)", "VS-U30"]
-utfall = "med videre"
-endring = "Gjelder bare det varselet begrunnelsen svarte om. Byggherren kan spørre om et annet varsel (VS-U149)."
+belegg = ["VS-U88 (beslutningsdelen)", "VS-U30", "VS-U163"]
+utfall = "faller"
+grunn = "VS-U163 punkt 4: Byggherren kan be om dagene så lenge saken ikke er avsluttet eller stengt, også etter en begrunnelse."
 dekning = "begge"
 i_det_nye = "enForHvertVarsel; ALT_SPURT."
 dekker = [
@@ -237,10 +237,9 @@ sted = [
   "kjerne/spor/frist/kommando.ts:FORUTSETNINGER_I_FRISTEN",
   "kjerne/spor/frist/utledning.ts:kontrollerForesporslene",
 ]
-belegg = ["VS-U88 (beslutningsdelen)", "VS-U31"]
-utfall = "med videre"
-endring = "Høyst én for hvert varsel etter punkt 33.4. Forespørselen følger varselet til hver sak der varselet brukes, også etter at påberopelsen er trukket (VS-U149, VS-U151, VS-U146 punkt 20, FR-55)."
-grunn = "Etter vedtakene regnes grensen for hvert varsel, og ikke for saken."
+belegg = ["VS-U88 (beslutningsdelen)", "VS-U31", "VS-U163"]
+utfall = "faller"
+grunn = "VS-U163 punkt 4: Byggherren kan sende flere forespørsler så lenge saken ikke er avsluttet eller stengt."
 dekning = "modellen"
 i_det_nye = "enForHvertVarsel og nySak (arv). Prøven har ikke ny sak."
 tema = ["flere saker"]
@@ -302,9 +301,9 @@ sted = [
   "kjerne/spor/frist/utledning.ts:foresporselenKravetSvarerPaa",
   "kjerne/spor/frist/frysing.ts:svarPaaForesporsler",
 ]
-belegg = ["HF-U1", "LV-U84", "VS-U88 punkt 6"]
+belegg = ["HF-U1", "LV-U84", "VS-U88 punkt 6", "VS-U163"]
 utfall = "med videre"
-endring = "Kravet svarer bare når det er et brev og bygger på varselet forespørselen gjelder (OV-U150 punkt 1, VS-U149)."
+endring = "Kravet svarer bare når totalentreprenøren sier det i skjemaet. Et krav uten henvisningen gjør ikke lenger saken ikke forstått. Løsningen viser kravet og sier ikke at svaret mangler (VS-U163 punkt 4)."
 dekning = "delvis"
 i_det_nye = "Journalen og leseren: besvares; byggFristkravet (svarer_paa). Leseren stopper ikke et krav uten henvisningen."
 tema = ["journalen og formatet"]
@@ -389,9 +388,9 @@ sted = [
   "kjerne/spor/frist/visning.ts:VISNING_I_FRISTEN",
   "kjerne/spor/frist/frysing.ts:erUbesvart",
 ]
-belegg = ["MM-U30", "MM-U31"]
+belegg = ["MM-U30", "MM-U31", "VS-U163"]
 utfall = "med videre"
-endring = "Betegnelsen gjelder per varsel, og et dokument gjør ikke forespørselen besvart (VS-U149, OV-U150 punkt 1 og 4)."
+endring = "Har totalentreprenøren krevd dager etter forespørselen uten å si at det er svaret, viser løsningen kravet og sier ikke at svaret mangler (VS-U163 punkt 4). Et dokument gjør ikke forespørselen besvart (OV-U150 punkt 1 og 4)."
 dekning = "delvis"
 i_det_nye = "Visning i saken: Forespoersel.svar og ubesvarte har tilstanden. Betegnelsen mangler."
 tema = ["rapporten, sakslisten og visningen"]
@@ -401,9 +400,9 @@ dekker = ["M:F341"]
 id = "FT-29"
 regel = "Byggherren kan ikke sende svaret før de har sagt om de har en innsigelse mot varselet etter punkt 33.4, mot antall dager etter punkt 33.6.1 og mot svaret på forespørselen etter punkt 33.6.2, og om fremdriften ble hindret. Det gjelder på nytt i hvert svar."
 sted = ["kjerne/regler/frist.ts:paakrevdeSpoersmaal", "kjerne/regler/frist.ts:kontroller"]
-belegg = ["VS-U146 punkt 12", "KA-U4"]
+belegg = ["VS-U146 punkt 12", "KA-U4", "VS-U163"]
 utfall = "med videre"
-endring = "Byggherren svarer for hvert varsel kravet bygger på (VS-U146 punkt 12, 14 og 15). Spørsmålet etter punkt 33.6.1 stilles alltid (VS-U154)."
+endring = "Byggherren svarer samlet på om det ble varslet i tide (VS-U163 punkt 3), og kan mene at varselet mangler (VS-U146 punkt 14). Spørsmålet etter punkt 33.6.1 stilles alltid (VS-U154)."
 dekning = "delvis"
 i_det_nye = "Hindring: VARSELET_ER_UBESVART for hvert varsel. Hindringen finnes bare i modellen, uten krav om at den besvares."
 tema = ["svaret, varslene og innsigelsene"]
@@ -494,9 +493,9 @@ sted = [
   "kjerne/spor/frist/frysing.ts:fristkravet",
   "kjerne/spor/frist/kommando.ts:STANDPUNKTER_I_FRISTEN",
 ]
-belegg = ["NS 8407 punkt 33.4", "VS-U146 punkt 9 og 14"]
+belegg = ["NS 8407 punkt 33.4", "VS-U146 punkt 9 og 14", "VS-U163"]
 utfall = "med videre"
-endring = "Innsigelsen gjelder varselet totalentreprenøren viser til i kravet, eller kravet selv, og ikke det første varselet (VS-U146 punkt 9)."
+endring = "Innsigelsen er samlet og gjelder om det ble varslet i tide, og ikke ett bestemt varsel. Begrunnelsen sier hvilke dager den gjelder (VS-U163 punkt 3)."
 dekning = "begge"
 i_det_nye = "kanGjoeres; innsigelsene. Kravet selv som varsel bare i modellen."
 dekker = ["M:F30"]
@@ -505,10 +504,10 @@ dekker = ["M:F30"]
 id = "FT-37"
 regel = "Innsigelsen etter punkt 33.6.1 gjelder alltid kravversjonen byggherren svarer på, også når de samme dagene ble krevd i et tidligere krav."
 sted = ["kjerne/spor/frist/frysing.ts:standpunkterIFristen"]
-belegg = ["VS-U88 punkt 1"]
+belegg = ["VS-U88 punkt 1", "VS-U163"]
 tester = ["kjerne/tester/svaret.test.ts"]
 utfall = "med videre"
-endring = "Innsigelsen gjelder varselet dagene bygger på, som kan være et tidligere krav, et brev eller et dokument (VS-U146 punkt 9 og 10)."
+endring = "Løsningen knytter ikke dagene til et varsel (VS-U163 punkt 6)."
 grunn = "Verken feilkode eller feilinnføring."
 dekning = "modellen"
 i_det_nye = "maaVelge (33.6.1) med valgt varsel. Prøven bruker alltid det nye kravet."
@@ -537,9 +536,11 @@ belegg = [
   "VS-U88 punkt 8",
   "VS-U146 V4",
   "VS-U157",
+  "VS-U163",
+  "VS-U167",
 ]
 utfall = "med videre"
-endring = "Innsigelsen gjelder varselet det ble spurt om, også i en annen sak som bruker varselet, og også når forespørselen ikke er besvart («Forespørselen i V4» og VS-U151). I dag må totalentreprenøren ha svart. Den kan også gjøres mot begrunnelsen alene før kravet er sendt (VS-U146 punkt 16, FR-34). Løsningen hindrer aldri innsigelsen når byggherren har bedt om dagene i et brev, også når totalentreprenøren viser til et annet varsel."
+endring = "Innsigelsen kan vise til forespørselen også når den ikke er besvart, og når den står i en annen sak (VS-U163 punkt 5). I dag må totalentreprenøren ha svart. Den kan også gjøres mot begrunnelsen alene før kravet er sendt (VS-U146 punkt 16, FR-34). Løsningen hindrer aldri innsigelsen når byggherren har bedt om dagene, i et brev eller et dokument (VS-U157 og VS-U167)."
 dekning = "modellen"
 i_det_nye = "kanMangle og svarsvarsel. Modellen tillater også innsigelsen når forespørselen er ubesvart."
 tema = ["flere saker"]
@@ -552,9 +553,9 @@ sted = [
   "kjerne/spor/frist/format.ts:dagerILaget",
   "kjerne/spor/frist/frysing.ts:FRYSING_I_FRISTEN",
 ]
-belegg = ["NS 8407 punkt 33.6.2", "VS-U88 punkt 9"]
+belegg = ["NS 8407 punkt 33.6.2", "VS-U88 punkt 9", "VS-U163"]
 utfall = "med videre"
-endring = "Bare dagene som bygger på varselet det ble spurt om, er tapt. Totalentreprenøren trenger ikke fordele dagene. Byggherren oppgir selv dagene for hvert varsel, både hvis innsigelsen fører fram, og hvis den ikke gjør det (VS-U149, VS-U155)."
+endring = "Kravet er tapt når byggherren ikke skriver noe annet. Er bare noen av dagene rammet, skriver de hvor mange dager de godkjenner for hver frist. Dagene deles ikke, og totalentreprenøren trenger ikke fordele dem (VS-U163 punkt 5 og 6)."
 dekning = "modellen"
 i_det_nye = "Innsigelse.andre og delerStaar. Prøven har deler, men krever ikke at delen er 0."
 dekker = ["M:F318"]
@@ -721,9 +722,8 @@ sted = [
   "kjerne/spor/frist/format.ts:kontrollerStandpunkteneIFristen",
   "kjerne/spor/frist/format.ts:kontrollerHjemleneIFristen",
 ]
-belegg = ["VS-U88 punkt 16", "VS-U146 punkt 15", "VS-U24"]
+belegg = ["VS-U88 punkt 16", "VS-U146 punkt 15", "VS-U24", "VS-U163"]
 utfall = "med videre"
-endring = "Det kan være flere standpunkter etter samme bestemmelse når fristen bygger på flere varsler (VS-U146 punkt 15)."
 dekning = "delvis"
 i_det_nye = "Journalen og leseren: Innsigelse.plass; REKKEFOELGEN i frist.ts. Leseren prøver ikke rekkefølgen."
 tema = ["journalen og formatet"]
@@ -741,9 +741,9 @@ sted = [
   "kjerne/spor/frist/format.ts:dagerILaget",
   "kjerne/spor/frist/format.ts:kontrollerUtregningenIFristen",
 ]
-belegg = ["VS-U88 punkt 16", "NS 8407 punkt 33.4", "MM-U2"]
+belegg = ["VS-U88 punkt 16", "NS 8407 punkt 33.4", "MM-U2", "VS-U163"]
 utfall = "med videre"
-endring = "Bygger fristen på flere varsler, er bare delen for det varselet 0 (VS-U146 punkt 15, VS-U155)."
+endring = "Dagene er 0 når byggherren ikke skriver noe annet, for innsigelsen kan gjelde bare noen av dagene (VS-U163 punkt 3 og 5). Hvert tall forutsetter at også alle de neste standpunktene fører fram."
 dekning = "delvis"
 i_det_nye = "Journalen og leseren: tapGirNull og delerStaar. Prøven og leseren godtar dager når varselet etter 33.4 kom for sent."
 tema = ["journalen og formatet"]
@@ -786,9 +786,9 @@ dekker = ["M:F2438d"]
 id = "FT-57"
 regel = "Det er sammenfall uten godtakelse bare når alle dagene for alle fristene er godkjent, og byggherren ikke har en innsigelse etter punkt 33.6.1. Det gjelder også når byggherren måtte forstå alle dagene."
 sted = ["kjerne/spor/frist/frysing.ts:fristenGodkjent"]
-belegg = ["GR-U38", "VS-U146 punkt 12"]
+belegg = ["GR-U38", "VS-U146 punkt 12", "VS-U163"]
 utfall = "med videre"
-endring = "Ikke når totalentreprenøren har godtatt et svar på det samme kravet før. Da må de godta det nye (VS-U146 punkt 12, FR-18). Heller ikke når byggherren har en innsigelse etter punkt 33.4 eller 33.6.2. I dag gir de alltid 0 dager, men det følger ikke lenger av tallet når innsigelsen bare gjelder ett av flere varsler (VS-U146 punkt 15 og VS-U155)."
+endring = "Ikke når totalentreprenøren har godtatt et svar på det samme kravet før. Da må de godta det nye (VS-U146 punkt 12, FR-18). Heller ikke når byggherren har en innsigelse etter punkt 33.4 eller 33.6.2. I dag gir de alltid 0 dager, men det følger ikke lenger av tallet når innsigelsen bare gjelder noen av dagene (VS-U163)."
 dekning = "begge"
 i_det_nye = "fulltSamsvar; sammenfallet."
 dekker = ["M:F201"]
@@ -810,9 +810,9 @@ sted = [
   "kjerne/spor/frist/format.ts:innsigelsenIFristen",
   "kjerne/spor/frist/tekst.ts:vilkaarene",
 ]
-belegg = ["KA-U78", "OV-U100"]
+belegg = ["KA-U78", "OV-U100", "VS-U163"]
 utfall = "faller"
-grunn = "VS-U146 punkt 15 og endringen av LV-U85 punkt 7: Innsigelsen gjelder fristene som bygger på varselet, og byggherren kan si at den bare gjelder noen av dem. Hver frist har sine egne tall, og en frist uten innsigelse står uten vilkår."
+grunn = "VS-U163 punkt 3 og endringen av LV-U85 punkt 7 i VS-U146: Byggherren skriver hvor mange dager de godkjenner for hver frist, så innsigelsen kan gjelde bare noen av fristene eller dagene. En frist uten innsigelse står uten vilkår."
 dekker = ["M:F631"]
 
 [[regel]]
@@ -1002,12 +1002,12 @@ dekker = ["M:F148", "X:kjerne/spor/frist/tekst.ts:utsagnetsDel"]
 id = "FT-73"
 regel = "Har saken ikke noe varsel etter punkt 33.4 fra før, er kravet selv varselet, og brevet sier det. Ellers viser brevet til det første varselet i saken."
 sted = ["kjerne/spor/frist/tekst.ts:varselsdelen", "kjerne/spor/frist/tekst.ts:kravetsDeler"]
-belegg = ["VS-U146 punkt 9", "NS 8407 punkt 33.4"]
+belegg = ["VS-U146 punkt 9", "NS 8407 punkt 33.4", "VS-U163"]
 tester = [
   "kjerne/tester/blankettfrist.test.ts: et tidligere varsel står i sin egen del med brevet som kilde",
 ]
 utfall = "med videre"
-endring = "Totalentreprenøren velger for hver frist mellom et varsel i saken og kravet selv, og kan velge begge når noe er nytt (VS-U146 punkt 9)."
+endring = "Kravet viser til alle varslene etter punkt 33.4 som er sendt i saken. Totalentreprenøren kan også vise til et varsel i et dokument eller i en annen sak. Kravet er selv varselet når det ikke viser til et annet, eller når totalentreprenøren sier det (VS-U163 punkt 2)."
 grunn = "Verken feilkode eller feilinnføring."
 dekning = "delvis"
 i_det_nye = "Valg av varsel: maaVelge med Sted.brev. Prøven avviser kravet selv som varsel, og brevet nevner det ikke."
@@ -1526,10 +1526,10 @@ sted = [
   "kjerne/spor/frist/ordlyd.ts:FRISTEN_I_BLANKETTEN",
   "kjerne/spor/frist/tekst.ts:vilkaarene",
 ]
-belegg = ["LV-U108", "NS 8407 punkt 33.4 og 33.6.2", "VS-U88 punkt 17"]
+belegg = ["LV-U108", "NS 8407 punkt 33.4 og 33.6.2", "VS-U88 punkt 17", "VS-U163"]
 tester = ["kjerne/tester/blankettfrist.test.ts: rundt linje 395–449"]
 utfall = "med videre"
-endring = "Følgen gjelder bare dagene som bygger på varselet (VS-U146 punkt 15, VS-U149)."
+endring = "Kravet er tapt når byggherren ikke skriver noe annet. Godkjenner de noen av dagene hvis innsigelsen fører fram, sier brevet hvor mange (VS-U163 punkt 3 og 5)."
 dekning = "mangler"
 i_det_nye = "Brevtekst: fristen: fristsvaret sier «godkjenner da 0 dager», ikke at kravet er tapt."
 tema = ["brevet"]
@@ -1570,9 +1570,9 @@ sted = [
   "kjerne/spor/frist/tekst.ts:fristraden",
   "kjerne/spor/frist/tekst.ts:fristsvarene",
 ]
-belegg = ["LV-U108", "VS-U88 punkt 1"]
+belegg = ["LV-U108", "VS-U88 punkt 1", "VS-U163"]
 utfall = "med videre"
-endring = "Brevet viser hvert tall byggherren oppgir, også delen for hvert varsel (VS-U146 om LV-U108)."
+endring = "Brevet viser hvert tall byggherren oppgir, også etter punkt 33.4 og 33.6.2 (VS-U146 om LV-U108 og VS-U163 punkt 3 og 5)."
 dekning = "prøven"
 i_det_nye = "fristsvaret viser hvert tall og delene."
 dekker = ["M:F3163d", "M:F3163f", "M:F3163i"]
@@ -1693,7 +1693,7 @@ id = "FT-125"
 regel = "Regelsettet for fristsvaret har egne spørsmål når kravet er et varsel uten dager, eller når begrunnelsen er utsatt. Ved utsatt begrunnelse stilles bare spørsmålet om hindringen."
 sted = ["kjerne/regler/frist.ts:beregnSynlighet", "kjerne/spor/frist/frysing.ts:fristkravet"]
 utfall = "faller"
-grunn = "VS-U146 punkt 12: Byggherren svarer for hvert varsel kravet bygger på. Grenene nås heller ikke i dag, for kjernen leser alltid kravet som spesifisert."
+grunn = "VS-U146 punkt 12 og VS-U163 punkt 3: Byggherren svarer samlet på varslene etter punkt 33.4. Grenene nås heller ikke i dag, for kjernen leser alltid kravet som spesifisert."
 
 [[ikke_regel]]
 grunn = "Vern mot en ugyldig dato eller en feil i programmet. Datoene er kontrollert før de når hit"

@@ -37,6 +37,10 @@ Rettet 2026-12-07 (#2619): KA-03 og KA-05 er skrevet om etter KA-U52, som KA-04 
 KA-13. En ny kravversjon i et spor med enighet tas imot, og den registrerte enigheten
 bevares og vises. Avvisningen i merknaden over gjelder dem ikke lenger.
 
+**Merknad 2026-12-26:** [VS-U167](../plans/vedtak.md#vs-u167) endrer forventningen i GR-17, der svaret
+avvises, og i siste setning i KA-46. Radene og bevis-saken F-MM-B1x viser kjernen slik den er før den
+nye kjernen er bygget (#3498).
+
 | Fil | Innhold |
 | --- | --- |
 | [regler.json](regler.json) | Kilder, tolkningsstatuser og radene i tabellen |
@@ -76,7 +80,7 @@ og beholdes; tabellen bestiller ingen omdøping.
 | **Beslutningsgrunnlag** | Appens vurdering av brevet da det ble sendt, atskilt fra det byggherren sa, og ikke en rettslig avgjørelse: virkningen hvert standpunkt i svaret hadde etter reglene da, om svaret godkjenner hele kravet (sammenfall), linjen i brevet og, i grunnlaget, om § 32.2 gjaldt (GR-U12). Virkningen leses herfra; dagens regler vises bare som merknad. Utfallet og vilkåret lagres ikke, men utledes av standpunktene (MM-U60 punkt 9) | `beslutningsgrunnlag` i hvert svar i `dokument_registrert` (kjernen, [`kjernehendelser.md`](../datamodell/kjernehendelser.md)) | [MM-U60](../plans/vedtak.md#mm-u60) |
 | **Enighetsgrunnlag** | Innholdet i en enighet: brevets standpunkter og regelversjon, med utfallet og vilkåret utledet av dem. Lagres ikke; aksepten viser til svaret og lagrer regelversjonen TE fikk se (MM-U60, beslutningsdelen) | `Enighetsgrunnlag` i utledningen (kjernen) | [MM-U60](../plans/vedtak.md#mm-u60) punkt 13 og 14 |
 | **Uavklart standpunkt** | En preklusjon etter § 33.4 som gjaldt et annet varsel enn det som er registrert nå. Ikke en virkning i brevet, men en relasjon mellom brevet og varselet | `uavklart` i svaret (kjernen) | [MM-U1](../plans/vedtak.md#mm-u1), [MM-U60](../plans/vedtak.md#mm-u60) punkt 21 og 22 |
-| **Avklart grunnlag** | Byggherren har godkjent grunnlaget uten preklusjon etter § 32.2, eller frafalt pålegget | `forholdAvklart` i kjernen | GR-U7 |
+| **Avklart grunnlag** | Byggherren har godkjent grunnlaget eller frafalt pålegget, uten å påberope preklusjon etter § 32.2 | `forholdAvklart` i kjernen | GR-U7, [VS-U167](../plans/vedtak.md#vs-u167) |
 | **Oppgjort** | Enighet i sporet, og avklart grunnlag. Erstatter at statusen `godkjent` betydde begge deler | `oppgjort` på vederlag og frist i tilstanden (#274). I kjernen: enigheten er virksom (`enighetensVirkning`, et predikat av enigheten, grunnlaget og trekkene), og `oppgjort` er bare en etikett i visningen | GR-U7, [KA-U88](../plans/vedtak.md#ka-u88) punkt 12 |
 | **Rettidighetsvurdering** | Byggherrens vurdering i svaret: i tide (`true`), for sent (`false`) eller ikke vurdert (utelatt i hendelsen, `null` i tilstanden). Om spørsmålet gjelder kravet, utledes av kravet | `frist_varsel_ok`, `spesifisert_krav_ok`, `foresporsel_svar_ok`, `grunnlag_varslet_i_tide` | [KA-U4](../plans/vedtak.md#ka-u4) |
 | **Subsidiært til nytt svar** | Et svar på vederlag eller frist som var subsidiært fordi grunnlaget var avslått eller prekludert, og som forblir det mens grunnlaget venter på nytt svar. Et nytt svar på sporet eller grunnlaget avslutter det. Et svar gitt mens grunnlaget venter, har i stedet forbeholdet for ubesvart grunnlag | `subsidiaert_til_nytt_svar` | Vedtaket om endret underkategori 05.10, [GR-U1](../plans/vedtak.md#gr-u1), [GR-U26](../plans/vedtak.md#gr-u26) |

@@ -22,7 +22,7 @@
 <text x="38" y="516" font-size="25" fill="#16202c" font-weight="700" text-anchor="start">34.1.2</text>
 <text x="222" y="485" font-size="25" fill="#16202c" text-anchor="start">forholdet er</text>
 <text x="222" y="516" font-size="25" fill="#16202c" text-anchor="start">kjent</text>
-<text x="426" y="485" font-size="25" fill="#16202c" text-anchor="start">hele kravet tapes</text>
+<text x="426" y="485" font-size="25" fill="#16202c" text-anchor="start">kravet tapes</text>
 <rect x="24" y="546" width="672" height="124" rx="8" fill="#e4edf8" stroke="#c3cbd3" stroke-width="1.5"/>
 <text x="38" y="579" font-size="25" fill="#16202c" font-weight="700" text-anchor="start">Enhetspris,</text>
 <text x="38" y="610" font-size="25" fill="#16202c" font-weight="700" text-anchor="start">34.3.3</text>
@@ -49,14 +49,14 @@
 <text x="38" y="990" font-size="25" fill="#16202c" font-weight="700" text-anchor="start">33.4</text>
 <text x="222" y="959" font-size="25" fill="#16202c" text-anchor="start">forholdet er</text>
 <text x="222" y="990" font-size="25" fill="#16202c" text-anchor="start">kjent (tolkning)</text>
-<text x="426" y="959" font-size="25" fill="#16202c" text-anchor="start">hele fristkravet tapes</text>
+<text x="426" y="959" font-size="25" fill="#16202c" text-anchor="start">fristkravet tapes</text>
 <rect x="24" y="1020" width="672" height="86" rx="8" fill="#e4edf8" stroke="#c3cbd3" stroke-width="1.5"/>
 <text x="38" y="1053" font-size="25" fill="#16202c" font-weight="700" text-anchor="start">Forespørsel,</text>
 <text x="38" y="1084" font-size="25" fill="#16202c" font-weight="700" text-anchor="start">33.6.2</text>
 <text x="222" y="1053" font-size="25" fill="#16202c" text-anchor="start">forespørselen</text>
 <text x="222" y="1084" font-size="25" fill="#16202c" text-anchor="start">er mottatt</text>
-<text x="426" y="1053" font-size="25" fill="#16202c" text-anchor="start">dagene for varselet</text>
-<text x="426" y="1084" font-size="25" fill="#16202c" text-anchor="start">tapes</text>
+<text x="426" y="1053" font-size="25" fill="#16202c" text-anchor="start">dagene det ble spurt</text>
+<text x="426" y="1084" font-size="25" fill="#16202c" text-anchor="start">om, tapes</text>
 <rect x="24" y="1114" width="672" height="124" rx="8" fill="#e4edf8" stroke="#c3cbd3" stroke-width="1.5"/>
 <text x="38" y="1147" font-size="25" fill="#16202c" font-weight="700" text-anchor="start">Dagene,</text>
 <text x="38" y="1178" font-size="25" fill="#16202c" font-weight="700" text-anchor="start">33.6.1</text>
@@ -101,7 +101,7 @@
 <text x="176" y="2192" font-size="28" fill="#16202c" text-anchor="start">må alltid varsles for seg. Et varsel</text>
 <text x="176" y="2226" font-size="28" fill="#16202c" text-anchor="start">om penger er ikke nok</text>
 <text x="42" y="2274" font-size="26" fill="#5b6470" font-weight="700" text-anchor="start">Kravpost</text>
-<text x="176" y="2274" font-size="28" fill="#16202c" text-anchor="start">sier selv hvilke varsler den bygger</text>
-<text x="176" y="2308" font-size="28" fill="#16202c" text-anchor="start">på. En innsigelse gjelder bare</text>
-<text x="176" y="2342" font-size="28" fill="#16202c" text-anchor="start">kravpostene som bygger på varselet</text>
+<text x="176" y="2274" font-size="28" fill="#16202c" text-anchor="start">viser til varslene etter 34.1.3,</text>
+<text x="176" y="2308" font-size="28" fill="#16202c" text-anchor="start">34.3.3 og 34.4 den bygger på.</text>
+<text x="176" y="2342" font-size="28" fill="#16202c" text-anchor="start">Kravet viser til de andre varslene</text>
 </svg>
