@@ -1777,6 +1777,7 @@ describe('kjøreren og kvitteringene for vedleggene (#876)', () => {
                     prosjekt_id: 'p',
                     catenda_board_id: 'b',
                     tittel: 't',
+                    sakstype: 'krav_om_endringsordre',
                     topic_board_id: 'b',
                     topic_id: 't',
                     oppdrag: '{"maal":{},"dokument":null}',

@@ -17,6 +17,8 @@ import { forhaandsvistBrev } from '../../kjerne/kommandoer/skriving.ts';
 import { ENDRINGSORDRE } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { catendaId } from '../autorisasjon.ts';
+import type { Dokumentleverandoer, Innboksoppslag } from '../catenda.ts';
+import { kjoerEnJobb } from '../jobber.ts';
 import { lesNesteSakskode } from '../kommandoer.ts';
 import { lesSaken } from '../lager.ts';
 import { sql, SQLSERVER_TILKOBLING } from './sqlserver.ts';
@@ -362,5 +364,31 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('utstedelsen av en endringsordre (#2999, 
     });
     expect(pdf.status).toBe(200);
     expect(pdf.headers.get('content-type')).toBe('application/pdf');
+  });
+
+  it('topicen for EO-saken får typen Endringsordre, og topicen for KOE-saken Krav om endringsordre (KT-U12, #3512)', async () => {
+    const koe = await koeSak();
+    const k = await kropp([koe]);
+    expect((await send(k)).status).toBe(201);
+    const typer = new Map<string, string>();
+    const typeFor = (sakId: string) =>
+      [...typer].find(([beskrivelse]) => beskrivelse.includes(sakId))?.[1];
+    for (let i = 0; i < 100 && !(typeFor(koe) && typeFor(k.ny_sak_id)); i++)
+      await kjoerEnJobb({
+        datalag: o.datalag.kjoeretid.pool,
+        catenda: {
+          finnTopic: async () => null,
+          opprettTopic: async (_board, topic) => {
+            typer.set(topic.beskrivelse, topic.type);
+            return { guid: randomUUID(), nummer: null };
+          },
+        },
+        dokumenter: {} as Dokumentleverandoer,
+        innboks: {} as Innboksoppslag,
+        saksadresse: (p, s) => `https://app.example.no/${p}/${s}/kjerne`,
+        logg: { info: () => {}, warn: () => {}, error: () => {} },
+      });
+    expect(typeFor(koe)).toBe('Krav om endringsordre');
+    expect(typeFor(k.ny_sak_id)).toBe('Endringsordre');
   });
 });

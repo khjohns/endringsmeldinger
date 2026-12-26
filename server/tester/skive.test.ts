@@ -424,6 +424,37 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
       expect(await oppdragene(sakId)).toEqual([]);
     });
 
+    it('et beløp med brøkdeler av øre avvises selv om det leses som hele kroner (OV-U58, #3508)', async () => {
+      const sakId = await opprettKjernesak(o);
+      const forhold = await send(sakId, { expected_version: 1, kommando: PAABEROPELSE });
+      expect(forhold.status, JSON.stringify(forhold.kropp)).toBe(201);
+      const { rawJSON } = JSON as unknown as { rawJSON(tekst: string): unknown };
+      const krav = (beloep: string) => {
+        const [post] = VEDERLAGSKRAV.innhold.kravposter;
+        const kravposter = [{ ...post, beloep: Number(beloep) }];
+        return { ...VEDERLAGSKRAV, innhold: { ...VEDERLAGSKRAV.innhold, kravposter } };
+      };
+      /** Kommandoen med brevteksten for tallet slik det leses, og tallet slik det er skrevet. */
+      const sendBeloep = async (versjon: number, beloep: string) => {
+        const kropp = (await laas(sakId, {
+          expected_version: versjon,
+          kommando: krav(beloep),
+        })) as unknown as { kommando: ReturnType<typeof krav> };
+        const [post] = kropp.kommando.innhold.kravposter;
+        (post as { beloep: unknown }).beloep = rawJSON(beloep);
+        return sendSom(sakId, kropp);
+      };
+      for (const beloep of ['100.000000000000001', '99999999999999.999']) {
+        const svar = await sendBeloep(2, beloep);
+        expect(svar.status, beloep).toBe(400);
+        expect(svar.kropp.message).toBe('Kroppen har et tall som ikke kan leses nøyaktig.');
+      }
+      expect(await journalen(sakId)).toHaveLength(2);
+      expect(await oppdragene(sakId)).toHaveLength(1);
+      const godtatt = await sendBeloep(2, '100.40');
+      expect(godtatt.status, JSON.stringify(godtatt.kropp)).toBe(201);
+    });
+
     it('en dypt nestet kropp gir 401 uten sesjon og 400 med, ikke 500', async () => {
       const sakId = await opprettKjernesak(o);
       const dybde = 200_000;

@@ -451,7 +451,7 @@ status = "i bruk"
 beskrivelse = """
 Jobbene jobbkjøreren gjør etter commit (B-07, arbeidsvalget 18.10 i #741). En
 sak fra appen får jobben `catenda_topic` i samme transaksjon, med boardet,
-Catenda-prosjektet og sakstittelen frosset (KT-U3, invariant 6). En sak fra en
+Catenda-prosjektet, sakstittelen og sakstypen frosset (KT-U3, KT-U12, invariant 6). En sak fra en
 topic i innboksen får ingen jobb; den kobles til topicen (W-1b.1, #819). Et brev med tekst
 fra appen får jobben `levering` for leveringsoppdraget, lagt inn av triggeren
 `koe.leveringsoppdrag_levering` (#371). Triggeren legger også inn jobben `brevkommentar`, som

@@ -1112,14 +1112,18 @@ dekker = [
 
 [[regel]]
 id = "SR-102"
-regel = "En kropp over 1 MB, med ugyldig JSON, for mange nivåer eller tegn som ikke kan lagres, avvises. Grunnen vises først etter tilgangskontrollen."
-sted = ["server/app.ts:lesKropp", "server/app.ts:kroppsfeil", "server/inngang.ts:FOR_STOR"]
+regel = "En kropp over 1 MB, med ugyldig JSON, for mange nivåer, tegn som ikke kan lagres eller et tall som endres når det leses, avvises. Grunnen vises først etter tilgangskontrollen."
+sted = ["server/app.ts:lesKropp", "server/app.ts:kroppsfeil", "server/eksakte_tall.ts:harTallSomEndres", "server/inngang.ts:FOR_STOR"]
+belegg = ["OV-U58"]
 utfall = "med videre"
-grunn = "Teknisk regel"
+grunn = "Kontrollen av tallene følger av OV-U58 (#3508). Resten er tekniske regler."
 dekning = "utenfor kjernen"
 dekker = [
   "M:S10",
   "M:S11",
+  "M:S3508a",
+  "M:S3508b",
+  "M:S3508c",
   "K:server/app.ts:lesKropp:UGYLDIG_FORESPOERSEL",
   "K:server/inngang.ts:FOR_STOR:PAYLOAD_TOO_LARGE",
 ]

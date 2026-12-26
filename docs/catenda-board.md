@@ -1,6 +1,6 @@
 # Boardet i Catenda for et prosjekt
 
-Oppskrift for drift: slik får et prosjekt boardet for KOE-sakene i Catenda. Boardet heter
+Oppskrift for drift: slik får et prosjekt boardet for sakene i Catenda. Boardet heter
 «saksliste» i Catenda, og en topic heter «sak» der. Valgene står i arbeidsvalgene 17.12 i
 [#3050](https://github.com/khjohns/endringsmeldinger/issues/3050).
 
@@ -46,6 +46,7 @@ Skriptet gir boardet typene og statusene i `BOARDETS_OPPSETT`:
 | | Navn | Type i Catenda | Farge |
 | --- | --- | --- | --- |
 | Type | Krav om endringsordre | | Blå (`#2563eb`) |
+| Type | Endringsordre | | Lilla (`#7c3aed`) |
 | Status | Åpen | Åpen (`open`) | Grønn (`#1f8a3b`) |
 | Status | Lukket | Lukket (`closed`) | Grå (`#8a8f98`) |
 
@@ -56,6 +57,9 @@ De andre typene og statusene slettes, også standardoppsettet Catenda gir et nyt
 Warning, RFI og Info, og Active, In-progress, Resolved, Approved og Rejected). Catenda avviser
 slettingen av en type eller status som er i bruk på en topic. Den står da igjen, og skriptet
 nevner den. En ny kjøring endrer ingenting når boardet er satt opp.
+
+Mangler boardet en av typene, kan Catenda avvise topicen for en sak av den typen, og brevene i
+saken blir ikke levert til Catenda. Kjør da registreringen på nytt med `--board <uuid>`.
 
 Løsningen setter ingen status på en topic, og ingen regel leser statusen. Statusene er
 etiketter for dem som arbeider i Catenda.

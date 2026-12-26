@@ -119,7 +119,7 @@ export const APPENS_KOMMENTARER = [
   { utfall: 'tittel_kan_ikke_vises', moenster: /Endre tittelen i topicen, så opprettes saken/ },
 ];
 
-// Typen som gir en sak (`TOPICTYPE` i server/catenda.ts).
+// Typen som gir en sak (`TOPICTYPENE` i server/catenda.ts).
 const TOPICTYPE = 'Krav om endringsordre';
 
 // --- Argumentene --------------------------------------------------------------------

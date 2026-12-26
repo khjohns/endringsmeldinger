@@ -15,7 +15,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { catendaId, medlemslistensAlder } from '../autorisasjon.ts';
 import {
   CatendaUtilgjengelig,
-  TOPICTYPE,
+  TOPICTYPENE,
   UsikkertCatendautfall,
   type Innboksoppslag,
   type Kommentar,
@@ -171,7 +171,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     topic: string,
     {
       forfatter = catendaId(o.te.subjekt) as string | null,
-      type = TOPICTYPE,
+      type = TOPICTYPENE.krav_om_endringsordre,
       boardId = board,
       tittel = 'Rystelser fra spuntingen',
       iKroppen = {} as { forfatter?: string; type?: string; tittel?: string },
@@ -383,7 +383,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('behandlingen av innboksen fra webhooken 
     ],
     [
       'typen krav om endringsordre i kroppen, når topicen er en endringsordre',
-      () => ({ type: 'Endringsordre', iKroppen: { type: TOPICTYPE } }),
+      () => ({ type: 'Endringsordre', iKroppen: { type: TOPICTYPENE.krav_om_endringsordre } }),
       'sakstype_ikke_stoettet',
     ],
   ])(

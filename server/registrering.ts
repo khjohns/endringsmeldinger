@@ -17,7 +17,7 @@ import { catendaId, uuidMedBindestreker } from './autorisasjon.ts';
 import {
   CatendaAvvisning,
   CatendaUtilgjengelig,
-  TOPICTYPE,
+  TOPICTYPENE,
   type Boardstatus,
   type Boardtype,
   type CatendaOAuth,
@@ -46,7 +46,10 @@ import {
  * rekker, står i oppskriften i `docs/catenda-board.md`.
  */
 export const BOARDETS_OPPSETT: { typer: readonly Boardtype[]; statuser: readonly Boardstatus[] } = {
-  typer: [{ navn: TOPICTYPE, farge: '#2563eb' }],
+  typer: [
+    { navn: TOPICTYPENE.krav_om_endringsordre, farge: '#2563eb' },
+    { navn: TOPICTYPENE.endringsordre, farge: '#7c3aed' },
+  ],
   statuser: [
     { navn: 'Åpen', type: 'open', farge: '#1f8a3b' },
     { navn: 'Lukket', type: 'closed', farge: '#8a8f98' },

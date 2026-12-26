@@ -18,6 +18,7 @@
  * (`database/migrasjoner/20261018100000_jobber.sql`).
  */
 
+import { SAKSTYPENE } from '../kjerne/typer.ts';
 import { loggFeil, loggInfo, medLoggkontekst, type Loggmottaker } from './logg.ts';
 import {
   CatendaAvvisning,
@@ -26,6 +27,7 @@ import {
   medEndringsflagg,
   utenomEndringsflagget,
   sammenlignbarDokumentId,
+  TOPICTYPENE,
   VarigCatendaavvik,
   type Dokumentlenke,
   type Dokumentleverandoer,
@@ -106,6 +108,8 @@ interface Jobbrad {
   prosjekt_id: string;
   catenda_board_id: string | null;
   tittel: string | null;
+  /** Sakstypen for topicen, og null for de andre jobbtypene. */
+  sakstype: string | null;
   dokumentnoekkel: string | null;
   oppdrag: string | null;
   topic_board_id: string | null;
@@ -648,10 +652,17 @@ async function kommenterBrevet(avh: Jobbavhengigheter, jobb: Jobbrad, forsoek: F
 async function lagTopic(avh: Jobbavhengigheter, jobb: Jobbrad, forsoek: Forsoek) {
   const board = jobb.catenda_board_id!;
   const beskrivelse = `Saken i ${PRODUKTNAVN}: ${avh.saksadresse(jobb.prosjekt_id, jobb.sak_id)}`;
+  const sakstype = SAKSTYPENE.find((s) => s === jobb.sakstype);
+  if (!sakstype) throw new UgjennomfoerbarJobb(`Sakstypen ${jobb.sakstype} har ingen topictype`);
   const funnet = await avh.catenda.finnTopic(board, jobb.sak_id);
   if (!funnet) await forsoek.foerEndring();
   const topic =
-    funnet ?? (await avh.catenda.opprettTopic(board, { tittel: jobb.tittel!, beskrivelse }));
+    funnet ??
+    (await avh.catenda.opprettTopic(board, {
+      tittel: jobb.tittel!,
+      beskrivelse,
+      type: TOPICTYPENE[sakstype],
+    }));
   await forsoek.kvitter('koe_api.kvitter_topic', {
     // Samme form som topicene fra webhooken, så den unike begrensningen gjelder begge (#819).
     topic_id: [sql.NVarChar(100), uuidMedBindestreker(topic.guid) ?? topic.guid],

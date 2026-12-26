@@ -904,4 +904,20 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('inngangene for godkjenneren mot testbase
       expect(svar.kropp.error).toBe('CSRF validation failed');
     }
   });
+
+  it.each(
+    GODKJENNERRUTER.filter((r) => r.metode !== 'GET').map(
+      (r) => [`${r.metode} ${r.eksempel('<pakke>')}`, r] as const
+    )
+  )('%s: et tall som endres når kroppen leses, gir 400 (OV-U58, #3508)', async (_n, r) => {
+    const { rawJSON } = JSON as unknown as { rawJSON(tekst: string): unknown };
+    const svar = await kall(server.url, r.eksempel(randomUUID()), {
+      bruker: leder,
+      prosjektId: o.prosjekt.id,
+      kropp: { handling: 'godkjent', tall: rawJSON('100.000000000000001') },
+      metode: r.metode,
+    });
+    expect(svar.status).toBe(400);
+    expect(svar.kropp.message).toBe('Kroppen har et tall som ikke kan leses nøyaktig.');
+  });
 });

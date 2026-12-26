@@ -1604,6 +1604,7 @@ dekker = [
   "DC:koe.innkommende_behandling:innkommende_behandling_utfall_form",
   "DC:koe.innkommende_forsoek:innkommende_forsoek_steg_form",
   "DC:koe.jobb:jobb_jobbtype_form",
+  "DC:koe.jobb:jobb_sakstype_form",
   "DC:koe.jobb:jobb_tilstand_form",
   "DC:koe.jobbforsoek:jobbforsoek_utfall_form",
   "DC:koe.leveringskvittering:leveringskvittering_forutsetning_form",
