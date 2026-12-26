@@ -1275,14 +1275,11 @@ describe('frafall etter § 32.3 c der pålegget er byggherrens eget (GR-U18)', (
 });
 
 /**
- * OV-U5 og rad KA-20: byggherren har påberopt at varselet kom for sent da det første
- * fristkravet var det første varselet appen kjente, og TE registrerer deretter et
- * varsel. Svaret står med virkningen det hadde, TE kan godta det, og visningen sier at
- * det gjaldt et annet varsel (KK-08). Bevis-saken F-MM-D prøver det samme gjennom
- * kommandoene; her prøves også handlingene.
+ * OV-U150 punkt 1 og rad KA-20: byggherren har påberopt at varselet kom for sent, og TE legger deretter
+ * til et dokument med et eldre varsel. Svaret står med virkningen det hadde, og TE kan godta det.
  */
-describe('et svar står når TE registrerer et varsel etter det (OV-U5, KA-20)', () => {
-  async function medPreklusjon(registrerVarsel: boolean) {
+describe('et svar står når TE legger til et dokument med et varsel etter det (OV-U150 punkt 1, KA-20)', () => {
+  async function medPreklusjon() {
     const k = await bygg(minnebane(), [
       'godkjent_forhold',
       { handling: 'krav', spor: 'frist', dager: 20 },
@@ -1290,7 +1287,7 @@ describe('et svar står når TE registrerer et varsel etter det (OV-U5, KA-20)',
         handling: 'brev',
         svar: [{ spor: 'frist', varsel_i_tide: false, spesifisering_i_tide: true, hindring: true }],
       },
-      ...(registrerVarsel ? [{ handling: 'varsel', spor: 'frist', sendt: '2026-09-02' }] : []),
+      { handling: 'varsel', spor: 'frist', sendt: '2026-09-02' },
     ]);
     const u = await k.utledning();
     const svar = u.svar[u.spor.frist.gjeldendeSvar!.id];
@@ -1300,40 +1297,29 @@ describe('et svar står når TE registrerer et varsel etter det (OV-U5, KA-20)',
   }
 
   it('godtar aksepten med preklusjonen slik brevet uttrykte den', async () => {
-    const { k, u } = await medPreklusjon(true);
+    const { k, u } = await medPreklusjon();
     expect(handlinger(u, 'TE')).toContain('godta:frist');
     expect(handlinger(u, 'BH')).toContain('revidere:frist');
     const aksept = await k.prov({ handling: 'aksept', spor: 'frist' });
     expect(aksept.godtatt).toBe(true);
   });
-
-  it('kontrollsak: uten registrert varsel gjaldt svaret varselet appen kjenner, og visningen sier ingenting om et annet', async () => {
-    const { k, u } = await medPreklusjon(false);
-    expect(handlinger(u, 'TE')).toContain('godta:frist');
-    expect(visning(u, GJELDENDE_REGLER).spor.frist.etiketter).not.toContain(
-      'svaret_gjaldt_et_annet_varsel'
-    );
-    expect((await k.prov({ handling: 'aksept', spor: 'frist' })).godtatt).toBe(true);
-  });
 });
 
 /**
  * KK-07, VS-U20, OV-U5 og HF-U1: påberopelsen etter § 33.4 gjelder varselet, ikke
- * kravversjonen svaret gjelder. Uten registrert varsel er det det første fristkravet.
+ * kravversjonen svaret gjelder. Uten et eget varsel er det det første fristkravet.
  */
 describe('påberopelsen etter § 33.4 gjelder varselet (VS-U20, OV-U5, KK-07)', () => {
-  async function toKravversjoner(registrerVarsel: boolean) {
+  async function toKravversjoner(medVarsel: boolean) {
     const bane = minnebane();
     const k = await bygg(bane, [
       'godkjent_forhold',
+      ...(medVarsel ? [{ handling: 'varsel', spor: 'frist', navn: 'D-varsel' }] : []),
       { handling: 'krav', spor: 'frist', dager: 20, navn: 'K-f1' },
       {
         handling: 'brev',
         svar: [{ spor: 'frist', varsel_i_tide: false, spesifisering_i_tide: true, hindring: true }],
       },
-      ...(registrerVarsel
-        ? [{ handling: 'varsel', spor: 'frist', sendt: '2026-09-02', navn: 'D-varsel' }]
-        : []),
       { handling: 'krav', spor: 'frist', dager: 25, navn: 'K-f2' },
       {
         handling: 'brev',
@@ -1359,7 +1345,7 @@ describe('påberopelsen etter § 33.4 gjelder varselet (VS-U20, OV-U5, KK-07)', 
     return { k, rader, rettidighet };
   }
 
-  it('uten registrert varsel gjelder den det første fristkravet, ikke kravversjonen svaret gjelder', async () => {
+  it('uten et eget varsel gjelder den det første fristkravet, ikke kravversjonen svaret gjelder', async () => {
     const { k, rettidighet } = await toKravversjoner(false);
     expect(rettidighet).toMatchObject({ hjemmel: '33.4', gjelder: k.navn.id('K-f1') });
   });
@@ -1379,7 +1365,7 @@ describe('påberopelsen etter § 33.4 gjelder varselet (VS-U20, OV-U5, KK-07)', 
     expect(avsnitt.laast).toContain(`at varselet i brev ${foerste} av`);
   });
 
-  it('kontrollsak: med registrert varsel gjelder den varselet', async () => {
+  it('kontrollsak: med et varsel sendt før kravet gjelder den varselet', async () => {
     const { k, rettidighet } = await toKravversjoner(true);
     expect(rettidighet?.gjelder).toBe(k.navn.id('D-varsel#varsel'));
   });

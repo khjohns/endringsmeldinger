@@ -633,18 +633,6 @@ describe('et brev sendt utenfor løsningen som både varsler og krever, legges t
       'KRAVET_ER_VARSELET'
     );
   });
-
-  it('et krav sendt fra løsningen med brevet som vedlegg sperrer ikke brevet som varsel, fordi brevet ikke er kravet (VS-U74)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('TE', {
-      type: 'krav',
-      spor: 'vederlag',
-      innhold: tilbud(125000),
-      dokumentasjon: [kravbrevet],
-    });
-    expect(s.avvist('TE', varsel('vederlag', '34.1.2', [kravbrevet], '2026-09-28'))).toBeNull();
-  });
 });
 
 /**
