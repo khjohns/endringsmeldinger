@@ -237,6 +237,7 @@ vedtak kan bare stå sammen med posten som opphever det, eller i en test merket 
 | Regler som bare gjelder én del av treet: databasen, testene, tilgangen, kjernen, `docs/` | `.claude/rules/`, som lastes når du arbeider der |
 | Beslutningene for visningen og metoden for frontendarbeid | [`.interface-design/system.md`](.interface-design/system.md) |
 | Datamodellen: tabellene, hendelsestypene, relasjonene og kallene til Catenda | Kilderegistrene i `docs/datamodell/`, etter [`dokumentasjon.md`](.claude/rules/dokumentasjon.md) |
+| Særreglene i dagens kjerne, server og base, og om de gjenstår, er bygget eller faller i den nye kjernen | [Registeret over særreglene](docs/saerregler/README.md), til den gamle kjernen er slettet. En kartlegging, aldri en regelkilde |
 | Arbeidsrekkefølge, bestilling og overlevering: hva, hvem, hvilken PR, hva det venter på | GitHub-issues og milepæler, etter [GitHub-skillen](.claude/skills/github/SKILL.md). Les bestillingen og siste relevante overlevering |
 
 - **Skriv ikke arbeidsstatus i hovedplanen eller `docs/README.md`**: «neste
