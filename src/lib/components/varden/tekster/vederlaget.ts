@@ -44,7 +44,7 @@ export const VEDERLAGET = haerdet({
       : i.art === 'varsel'
         ? i.hjemmel === '33.6.2'
           ? 'innsigelsen om at svaret på forespørselen kom for sent'
-          : innsigelsenOmVarselet(i.hjemmel)
+          : innsigelsenOmVarselet(i.hjemmel, i.mener)
         : i.art === 'beregningsregel'
           ? MOT_BEREGNINGSREGELEN
           : i.art === 'spesifisering'

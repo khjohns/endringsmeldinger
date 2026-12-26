@@ -1,4 +1,5 @@
 import { PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
+import { FEILET_VED_VARSELET } from '#kjerne/frosset/ordlyd.ts';
 import { dager, kroner } from '#kjerne/frosset/tekst.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type { Innsigelseshjemmel, Kravpost, Standpunkt } from '#kjerne/typer.ts';
@@ -20,7 +21,7 @@ const henvisningen = (du: boolean, hjemmel: string) => (du ? '' : ` (punkt ${hje
 export const grunntekst = haerdet((grunn: Subsidiaergrunn, du: boolean, brev: Brevref) =>
   grunn === 'avslaatt'
     ? `${du ? 'Du' : 'Byggherren'} har avslått forholdet i ${brevref(brev)}`
-    : `${du ? 'Du' : 'Byggherren'} har gjort gjeldende i ${brevref(brev)} at varselet om forholdet kom for sent${henvisningen(du, '32.2')}`
+    : `${du ? 'Du' : 'Byggherren'} har en innsigelse mot varselet om forholdet i ${brevref(brev)}${henvisningen(du, '32.2')}`
 );
 
 /**
@@ -139,7 +140,10 @@ function standpunkttekstMedVanligeMellomrom(
           : sier('gjør', `gjeldende at svaret på forespørselen etter punkt 33.6.2 kom for sent`);
       return s.iTide
         ? sier('godkjenner', `at varselet etter ${punkt(s.hjemmel)}${forPosten} kom i tide`)
-        : sier('gjør', `gjeldende at varselet etter ${punkt(s.hjemmel)}${forPosten} kom for sent`) +
+        : sier(
+            'gjør',
+            `gjeldende at varselet etter ${punkt(s.hjemmel)}${forPosten} ${FEILET_VED_VARSELET[s.mener ?? 'for_sent']}`
+          ) +
             (s.begrenset !== undefined
               ? `, og godkjenner ${kroner(s.begrenset)} etter begrensningen`
               : '');
@@ -237,7 +241,10 @@ export function iSvaretPaaForholdet(
   if (s.art === 'rettidighet')
     return s.iTide
       ? ['godkjenner', `at varselet etter ${punkt(s.hjemmel)}${i} kom i tide`]
-      : ['gjør', `gjeldende at varselet etter ${punkt(s.hjemmel)}${i} kom for sent`];
+      : [
+          'gjør',
+          `gjeldende at varselet etter ${punkt(s.hjemmel)}${i} ${FEILET_VED_VARSELET[s.mener ?? 'for_sent']}`,
+        ];
   if (s.art === 'forhold') return I_FORHOLDET[forholdstilfellet(s.resultat, f)];
   return null;
 }

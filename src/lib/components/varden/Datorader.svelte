@@ -26,7 +26,8 @@
   class:bare-smal={rader.every((r) => r.bareSmal)}
   {id}
 >
-  {#each rader as r (r.navn)}
+  <!-- To varsler kan ha like rader. -->
+  {#each rader as r, i (i)}
     <div class="rad" class:bare-smal={r.bareSmal}>
       <dt>{r.navn}</dt>
       <dd class:sum={r.sum}>{r.verdi}</dd>
