@@ -46,6 +46,7 @@ export * from './forholdssvar';
 export * from './traaden';
 export * from './korrigering';
 export * from './kunnskapsdato';
+export * from './varselbrevet';
 export * from './nyversjon';
 export * from './saken';
 export * from './korrespondansen';

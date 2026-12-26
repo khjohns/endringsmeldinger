@@ -229,6 +229,28 @@ UtkastAv<"kunnskapsdato">
   spor: "forhold" | "frist" | "vederlag"
   valg: Korrigeringsvalg
 
+UtkastAv<"varselbytte">
+  art: "varselbytte"
+  framlagt?: [{ pakke: string; valg: string; }] | undefined
+  gjelder: string
+  id: string
+  sendes?: [Sending] | undefined
+  spor: "forhold" | "frist" | "vederlag"
+  valg: Byttevalg
+
+Byttevalg
+  forklaring: string
+  varsel: null | string
+
+UtkastAv<"varselretting">
+  art: "varselretting"
+  framlagt?: [{ pakke: string; valg: string; }] | undefined
+  gjelder: string
+  id: string
+  sendes?: [Sending] | undefined
+  spor: "forhold" | "frist" | "vederlag"
+  valg: Korrigeringsvalg
+
 UtkastAv<"nyversjon">
   art: "nyversjon"
   framlagt?: [{ pakke: string; valg: string; }] | undefined
