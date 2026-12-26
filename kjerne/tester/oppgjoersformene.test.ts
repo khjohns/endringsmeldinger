@@ -363,33 +363,33 @@ it.each([
   ['34.1.3', regning, { varslet_i_tide: true }, 'saerskilt_varslet_i_tide'],
   ['34.3.3', spunt, {}, 'varslet_i_tide'],
 ] as const)(
-  'et nytt svar må gjenta eller gi opp innsigelsen etter punkt %s som kravposten ikke trenger varsel for',
-  (_hjemmel, post, resten, felt) => {
+  'et nytt svar uten innsigelsen etter punkt %s frafaller den, og brevet sier det (VS-U146 punkt 12)',
+  (hjemmel, post, resten, felt) => {
     const s = medKrav(post);
     const svar = (v: Data) => brev(s, { P1: { aksepterer: true, ...resten, ...v } });
-    expect(teksten(s, svar({ [felt]: true }))).not.toContain('gir opp');
-    expect(s.avvist('BH', svar({}))).toBeNull();
+    expect(teksten(s, svar({}))).not.toContain('gir opp');
     s.send('BH', svar({ [felt]: false }));
-    expect(s.avvist('BH', svar({}))).toBe('UGYLDIG_VURDERING');
-    const [utkast] = [svar({}).svar].flat() as Data[];
-    expect(lagIVederlaget(utkast as never, s.u(), KJERNE.regler).ubesvart).toEqual([
-      { spoersmaal: felt, gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id },
-    ]);
-    expect(s.avvist('BH', svar({ [felt]: false }))).toBeNull();
-    expect(teksten(s, svar({ [felt]: true }))).toContain('Byggherren gir opp innsigelsen');
-    s.send('BH', svar({ [felt]: true }));
+    expect(teksten(s, svar({ [felt]: false }))).not.toContain('gir opp');
+    expect(teksten(s, svar({}))).toContain('Byggherren gir opp innsigelsen');
+    expect(teksten(s, svar({}))).toBe(teksten(s, svar({ [felt]: true })));
+    s.send('BH', svar({}));
     expect(s.u().forstaatt).toBe(true);
-    expect(s.avvist('BH', svar({}))).toBeNull();
+    expect(gjeldende(s).standpunkter).toContainEqual(
+      expect.objectContaining({ hjemmel, iTide: true })
+    );
+    expect(teksten(s, svar({}))).not.toContain('gir opp');
   }
 );
 
-it('et nytt svar må gjenta eller gi opp innsigelsen etter punkt 34.1.2 når saken gjelder en endring', () => {
+it('et nytt svar uten innsigelsen etter punkt 34.1.2 frafaller den når saken gjelder en endring', () => {
   const s = medKrav(regning);
   const svar = (hele: Data) => brev(s, { P1: { aksepterer: true, varslet_i_tide: true } }, hele);
-  expect(s.avvist('BH', svar({}))).toBeNull();
+  expect(teksten(s, svar({}))).not.toContain('gir opp');
   s.send('BH', svar({ hovedkrav_varslet_i_tide: false }));
-  expect(s.avvist('BH', svar({}))).toBe('UGYLDIG_VURDERING');
-  expect(s.avvist('BH', svar({ hovedkrav_varslet_i_tide: true }))).toBeNull();
+  expect(teksten(s, svar({}))).toContain('Byggherren gir opp innsigelsen');
+  s.send('BH', svar({}));
+  expect(ledd(s)).toEqual([[{ lag: 1, oppgjoer: { form: 'regningsarbeid' } }]]);
+  expect(teksten(s, svar({}))).not.toContain('gir opp');
 });
 
 it('RS-17: brevet og journalen sier hvilket av varslene innsigelsen gjelder', () => {

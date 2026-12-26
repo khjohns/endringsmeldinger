@@ -133,19 +133,23 @@ type Data = Record<string, unknown>;
 /** Standpunktene i vederlaget, i rekkefølgen brevet setter dem (`standpunkter`). */
 export const STANDPUNKTER_I_VEDERLAGET: Sporsstandpunkter = (v, krav, p, nyId) => {
   const ut: Data[] = [];
+  const frafalt = innsigelseneFoer(p, 'vederlag', krav.id);
+  const hovedkravet =
+    v.hovedkrav_varslet_i_tide ??
+    (varselEtter3412KrevesIkke(p) && frafalt.some((x) => x.hjemmel === '34.1.2') ? true : null);
   // VS-U20, OV-U5, HF-U1: varselet før svaret, som i fristen.
-  if (typeof v.hovedkrav_varslet_i_tide === 'boolean')
+  if (typeof hovedkravet === 'boolean')
     ut.push({
       id: nyId(),
       art: 'rettidighet',
       gjelder: varseletForNyttSvar(p, '34.1.2'),
       hjemmel: HJEMMEL.vederlag,
-      i_tide: v.hovedkrav_varslet_i_tide,
+      i_tide: hovedkravet,
       ...(v.mener_om_varselet === undefined ? {} : { mener: v.mener_om_varselet }),
     });
   // OV-U26, OV-U28, KA-U57, OV-U152: standpunktene for hver kravpost for seg, med beløpet sist.
   for (const post of vederlagsposter(v, krav)) {
-    ut.push(...kravpoststandpunkter(post.gjelder, post.svar, krav, nyId));
+    ut.push(...kravpoststandpunkter(post.gjelder, medFrafallet(post, krav, frafalt), krav, nyId));
     // KA-U72: uten aksept av tilbudet står standpunktet til beløpet uten beløp.
     ut.push({
       id: nyId(),
@@ -166,6 +170,26 @@ export const STANDPUNKTER_I_VEDERLAGET: Sporsstandpunkter = (v, krav, p, nyId) =
   }
   return ut;
 };
+
+/**
+ * Svaret på kravposten, der en innsigelse fra det forrige svaret er frafalt når svaret ikke har den (VS-U146
+ * punkt 12). Et varsel kravposten trenger, må byggherren selv svare på.
+ */
+function medFrafallet(
+  { gjelder, svar }: { gjelder: string; svar: Kravpostvurdering },
+  krav: Krav,
+  tidligere: readonly InnsigelseFoer[]
+): Kravpostvurdering {
+  const trenger = varslenePostenTrenger(kravposterI(krav).find((p) => p.id === gjelder)!);
+  const frafalt = (hjemmel: '34.1.3' | '34.3.3') =>
+    !trenger.includes(hjemmel) &&
+    tidligere.some((x) => x.gjelder === gjelder && x.hjemmel === hjemmel);
+  return {
+    ...svar,
+    saerskilt_varslet_i_tide: svar.saerskilt_varslet_i_tide ?? (frafalt('34.1.3') || undefined),
+    varslet_i_tide: svar.varslet_i_tide ?? (frafalt('34.3.3') || undefined),
+  };
+}
 
 /** Varslene innsigelsen gjelder. En tom liste sier at varselet mangler, og står i `mener`. */
 const motVarslene = (varsler: unknown): Data =>
@@ -1090,39 +1114,10 @@ export function henvisningen(
   return { art: k.type, gjelder: u.spor.vederlag.gjeldendeKrav!.id, til };
 }
 
-type Taustspoersmaal = { spoersmaal: Vederlagsspoersmaal; gjelder?: string };
-
-/**
- * Innsigelsene i det forrige svaret som svaret på kravet tier om (VS-U146 punkt 12). Spørsmålet stilles
- * da også for et varsel kravposten ikke trenger.
- */
-function tausOmInnsigelsen(v: Svarvurdering, krav: Krav, u: Utledning): Taustspoersmaal[] {
-  const svarene = new Map(kravpostvurderinger(v, krav).map(({ post, svar }) => [post.id, svar]));
-  return innsigelseneFoer(u, 'vederlag', krav.id).flatMap(
-    ({ gjelder, hjemmel }): Taustspoersmaal[] => {
-      if (hjemmel === '34.1.2')
-        return v.hovedkrav_varslet_i_tide == null
-          ? [{ spoersmaal: 'hovedkrav_varslet_i_tide' as const }]
-          : [];
-      const felt = hjemmel === '34.1.3' ? 'saerskilt_varslet_i_tide' : 'varslet_i_tide';
-      const svar = svarene.get(gjelder);
-      return svar && svar[felt] == null ? [{ spoersmaal: felt, gjelder }] : [];
-    }
-  );
-}
-
 /** Nyttelastkontrollen i vederlaget (`nyttelastkontroll`). */
 export const NYTTELAST_I_VEDERLAGET = {
   begrunnelse: () => null,
-  svarsperre: (s, krav, u) =>
-    avvisteVurderinger(
-      Object.fromEntries(
-        tausOmInnsigelsen(s.vurderinger, krav, u).map(({ spoersmaal, gjelder }) => [
-          gjelder ? `${gjelder}.${spoersmaal}` : spoersmaal,
-          'mangler: byggherren har gjort innsigelsen i et tidligere svar, og må gjenta den eller gi den opp',
-        ])
-      )
-    ),
+  svarsperre: () => null,
   kravsperre: (k, u) => kravetMotFradraget(k, u) ?? kravpostsperre(k, u),
   utdypning: () => null,
   varselsperre(k, u) {
@@ -1508,13 +1503,6 @@ export function lagIVederlaget(
   const besvart = utkast.vurderinger;
   const svaret = svaretFraVurderingene(besvart, krav, hovedkategori).svar;
   const { stilt, ubesvart } = spoersmaaleneIVederlaget(svaret, besvart, krav, regler);
-  for (const taust of tausOmInnsigelsen(besvart, krav, p)) {
-    const erTaust = (x: LagIVederlaget['stilt'][number]) =>
-      x.spoersmaal === taust.spoersmaal &&
-      ('gjelder' in x ? x.gjelder : undefined) === taust.gjelder;
-    if (!stilt.some(erTaust)) stilt.push(taust as LagIVederlaget['stilt'][number]);
-    if (!ubesvart.some(erTaust)) ubesvart.push(taust as LagIVederlaget['ubesvart'][number]);
-  }
   return {
     stilt,
     ubesvart,

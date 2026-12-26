@@ -19,7 +19,6 @@ import type { Formutfall, Kravpost } from '../typer.ts';
 import { registrertDato } from '../format/leser.ts';
 import { brevene } from '../spor/forhold/utledning.ts';
 import { varselEtter3412KrevesIkke } from '../utledning/gjeldende.ts';
-import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { avsluttetAvTe } from '../utledning/predikater.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
@@ -873,10 +872,6 @@ function vederlagskommandoene(
     ]);
   else if (v && 'poster' in v) {
     const poster = gjeldendeKrav ? kravposterI(gjeldendeKrav) : [];
-    // Modellen sier at en innsigelse er gitt opp ved å utelate den. Kommandoen må si det.
-    const staar = gjeldendeKrav ? innsigelseneFoer(s.u(), 'vederlag', gjeldendeKrav.id) : [];
-    const harInnsigelsen = (hjemmel: string, gjelder?: string) =>
-      staar.some((x) => x.hjemmel === hjemmel && (gjelder === undefined || x.gjelder === gjelder));
     const vurderingene = v.poster.map((p, i): [string, Data] => {
       const post = poster[i];
       const tall = typeof p.godkjenner === 'number' ? p.godkjenner : null;
@@ -951,7 +946,7 @@ function vederlagskommandoene(
               : tall === 0
                 ? { vurdering: 'avslaatt' }
                 : { vurdering: 'delvis', godkjent_beloep: tall }),
-          ...(post?.saerskilt || p.mot34_1_3 != null || harInnsigelsen('34.1.3', post?.id)
+          ...(post?.saerskilt || p.mot34_1_3 != null
             ? { saerskilt_varslet_i_tide: p.mot34_1_3 == null }
             : {}),
           // En tom liste er at varselet mangler.
@@ -971,7 +966,7 @@ function vederlagskommandoene(
       ? vederlagssvar(
           s,
           Object.fromEntries(vurderingene),
-          varselEtter3412KrevesIkke(s.u()) && !v.forSent && !harInnsigelsen('34.1.2')
+          varselEtter3412KrevesIkke(s.u()) && !v.forSent
             ? {}
             : { hovedkrav_varslet_i_tide: !v.forSent }
         )
