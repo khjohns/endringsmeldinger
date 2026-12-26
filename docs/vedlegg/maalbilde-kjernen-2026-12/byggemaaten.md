@@ -17,7 +17,7 @@ Typene for kravet, svaret og stillingen i saken ble byttet i en kopi, og typesje
 | Filer i visningen | 49, og 36 testfiler |
 | Filer i serveren | 1, og 2 testfiler |
 
-Det er et minstetall, for en regel kan være feil selv om den kompilerer. **For serveren sier tallet lite:** Arbeidet der er å finne sakene som bruker et varsel, låse dem, og lagre nye hendelser og henvisninger. Det gir ingen typefeil.
+Det er et minstetall, for en regel kan være feil selv om den kompilerer. **For serveren sier tallet lite:** Arbeidet der er å kontrollere henvisninger til andre saker, og lagre nye hendelser og henvisninger. Etter 76 D trenger serveren ikke lenger låse de andre sakene når byggherren ber om dagene. Det gir ingen typefeil.
 
 <!-- sammendraget -->
 

@@ -21,6 +21,6 @@
 | --- | --- |
 | Endringsordren på papir i en sak som bestrider en post, og om en korrigering kan endre hva datoen gjelder | Orkestratorens [arbeidsvalg](https://github.com/khjohns/endringsmeldinger/issues/3462#issuecomment-8076548369) etter EO-U49 punkt 57 og MM-U59 |
 | Hva er «gitt opp»? | Kolonnen tas ut, og ingen regel trenger den ([formatet](formatet.md#utfallet-i-brevet)) |
-| Må forespørselen være knyttet til et varsel kravet viser til? | 71 B: Løsningen hindrer aldri innsigelsen. Ført som [arbeidsvalg](formatet.md#valg-som-ikke-følger-av-et-vedtak) |
+| Må forespørselen være knyttet til et varsel kravet viser til? | Nei. Byggherren skriver hva forespørselen gjelder ([76 D](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088068658)) |
 
 **Må avklares når steget bygges:** «avkall» i brevet med trekket, «gjengir enigheten» i endringsordren, om endringsordren sier at innsigelsen etter punkt 32.2 er frafalt, og det brevet sier om enhetspriser når regningsarbeid godtas (TK-96, TK-107, FH-104 og VT-104). Ingen av dem endrer det som lagres.

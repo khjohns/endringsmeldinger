@@ -1,6 +1,6 @@
 # Kjernen etter vedtakene om varslene
 
-Kartleggingen og utkastet til målbilde for [#3498](https://github.com/khjohns/endringsmeldinger/issues/3498) del C og D, 25.12.2026. En vurdering, ikke et vedtak. Vedtakene (VS-U146, OV-U150 og de som følger med) går foran. Appen er ikke i produksjon og har ingen reelle data.
+Kartleggingen og utkastet til målbilde for [#3498](https://github.com/khjohns/endringsmeldinger/issues/3498) del C og D, 25.12.2026. En vurdering, ikke et vedtak. Vedtakene (VS-U146, OV-U150 og de som følger med) går foran. Kartleggingen og prøvingene er skrevet før [svarene 76 D og 77 D](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088068658), og sier derfor fortsatt at en forespørsel og en del av dagene hører til ett varsel. Målbildet, formatet, byggestegene og skissene er rettet. Appen er ikke i produksjon og har ingen reelle data.
 
 | Fila | Innholdet |
 | --- | --- |
@@ -17,7 +17,7 @@ Kartleggingen og utkastet til målbilde for [#3498](https://github.com/khjohns/e
 | [proeving-av-gemini-formatet.md](proeving-av-gemini-formatet.md) | Funnene fra Gemini om formatet, prøvd ett for ett |
 | [proeving-av-codex-g3.md](proeving-av-codex-g3.md) | De 32 funnene fra Codex om radene med «Står», prøvd mot koden |
 | **[proeving-av-codex-formatet.md](proeving-av-codex-formatet.md)** | Funnene fra Codex om formatet og byggemåten, og de ti funnene om versjon 2, med utfallene |
-| [proeven/](proeven/) | Prøvekoden for utfallsdelen, formatet som typer med forløpene som data, og utregningen av leddene i svaret (`ledd.ts`) |
+| [proeven/](proeven/) | Prøvekoden for utfallsdelen, formatet som typer med forløpene som data, og leddene i svaret (`ledd.ts`). `typer.ts`, `kansendes.ts` og `utfall.ts` følger modellen, som ikke er endret etter 74 A, 76 D og 77 D |
 
 ## Kjøre prøvene
 
