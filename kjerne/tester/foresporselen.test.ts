@@ -1005,7 +1005,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     const krav = (s.send('TE', FRISTKRAV).data.krav as Data[])[0];
     expect(krav.gjelder).toBe(f);
     expect(s.u().spor.frist.foresporsler).toEqual([
-      { foresporsel: f, svar: krav.id, medKrav: true, kravFoer: null, sendt: expect.any(String) },
+      { foresporsel: f, svar: krav.id, medKrav: true, sendt: expect.any(String) },
     ]);
     expect(s.journal.at(-1)!.data.deres_ref).toEqual(['K201-KOE-017-02']);
     // VS-U17: etter begrunnelsen er kravet ikke svaret på forespørselen.

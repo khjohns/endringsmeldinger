@@ -1036,9 +1036,7 @@ describe('varselet etter § 33.4 sendt fra appen (VS-U15)', () => {
     const dokument: Dokument = {
       id: 'brevet',
       avsender: 'TE',
-      lagtTilAv: 'TE',
       registrert: '2026-10-05T10:00:00Z',
-      opplysninger: [],
       dokumentasjon: [],
       krav: [
         {
@@ -1058,14 +1056,6 @@ describe('varselet etter § 33.4 sendt fra appen (VS-U15)', () => {
       brevnummer: null,
       merking: null,
       deresRef: [],
-      korrespondansetype: null,
-      sendemaate: null,
-      beskrivelse: null,
-      spor: [],
-      retter: null,
-      ikkeISaken: false,
-      sammeKorrespondanse: null,
-      ikkeFyltUt: null,
     };
     const saken = {
       sakskode: { kode: 'koe' as const, loepenummer: 17 },

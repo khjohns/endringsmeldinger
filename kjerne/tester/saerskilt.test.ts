@@ -1068,7 +1068,6 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       expect(v).toMatchObject({
         part: 'BH',
         eldreKravversjon: false,
-        vurdertVedRegistreringen: false,
       });
       // Utfallet summerer de samme postene (VS-U5): 100 000 + 10 000.
       s.send('TE', {
