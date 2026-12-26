@@ -69,7 +69,6 @@
   import {
     fraHandlingsnoekkel,
     hjemlerForRaden,
-    kanVarsle,
     nyVarselrad,
     startvarsling,
     tilbudteHjemler,
@@ -79,12 +78,10 @@
   import Fristkrav from './Fristkrav.svelte';
   import {
     kravetEtterVarselet,
-    tilKravet,
-    tilVarselet,
     startvalg as fristkravstart,
     type Fristkravvalg,
   } from './fristkrav';
-  import { skrevet, tomKorrespondanse, tomtLagtTil, type Lagttilvalg } from './korrespondansen';
+  import { tomtLagtTil, type Lagttilvalg } from './korrespondansen';
   import { erTomtPaaberopelsesskjema, tomtPaaberopelsesskjema } from './nysak';
   import NySak from './NySak.svelte';
   import Korrespondanseskjema from './Korrespondanseskjema.svelte';
@@ -92,7 +89,7 @@
   /** Handlingene i fristen som åpner skjemaet for kravet (BF-20). */
   // Handlingstypene i fristen som holder kravskjemaet åpent, med varselet alene eller kravet valgt.
   const FRISTSKJEMAET: Record<Fristkravvalg['hva'], ReadonlySet<string>> = {
-    varsel: new Set(['sende_varsel', 'varsle']),
+    varsel: new Set(['sende_varsel']),
     krav: new Set(['krav', 'svare_paa_foresporsel']),
   };
   import { type Kravvalg } from './vederlagskrav';
@@ -141,7 +138,6 @@
   import {
     BREVKONTROLL,
     ENDRINGSORDREN,
-    FRISTKRAV,
     GODKJENNINGEN,
     VEDERLAGSVARSEL,
     LEGG_TIL,
@@ -189,7 +185,6 @@
     spor,
     nySakLenke,
     sakslenke,
-    endringsordre,
     oppslag,
     utkastlager,
     godkjenning = null,
@@ -199,8 +194,6 @@
     godkjenning?: Saksgodkjenning | null;
     /** Lageret for utkastene i nettleseren (#3465). Uten det står de bare i den åpne siden. */
     utkastlager?: (part: Part) => Utkastlager<Utkast> | null;
-    /** Koden til endringsordren som omfatter saken (EO-U49 punkt 68). */
-    endringsordre?: string;
     /** Sporet saken åpner i. Uten det står saken i vederlaget, eller i forholdet etter opprettelsen. */
     spor?: Spor;
     /** Kvitteringen for brevet som opprettet saken (BF-05 steg 6, F-6). */
@@ -253,7 +246,6 @@
     /** Vedleggene kommandoen viser til, som kjernen trenger for brevet (VS-U53). */
     vedlegg?: ReadonlyMap<string, { vedlegg_id: string; filnavn: string; innhold_sha256: string }>;
   };
-  type Kravspor = Exclude<Spor, 'forhold'>;
   type Arbeid = { art: 'les' } | { art: 'utkast'; id: string } | ({ art: 'kontroll' } & Kontroll);
   type Visning = { spor: Spor; arbeid: Arbeid };
 
@@ -376,7 +368,7 @@
     vederlagssvar: tomtSvar,
     fristsvar: tomtFristsvar,
     vederlagskrav: (): Kravvalg | null => null,
-    vederlagsvarsel: (): Varslingsvalg => ({ rader: [], utenfor: null, nye: 0 }),
+    vederlagsvarsel: (): Varslingsvalg => ({ rader: [], nye: 0 }),
     fristkrav: (): Fristkravvalg | null => null,
     korrigering: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
     kunnskapsdato: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
@@ -397,10 +389,6 @@
     vederlag: 'vederlagssvar',
     frist: 'fristsvar',
   } as const satisfies Record<Spor, Art>;
-  const kravetI = {
-    vederlag: 'vederlagskrav',
-    frist: 'fristkrav',
-  } as const satisfies Record<Kravspor, Art>;
   type Svaret = Extract<Utkast, { art: (typeof svaretI)[Spor] }>;
   const erSvar = (x: Utkast): x is Svaret => x.art === svaretI[x.spor];
   /** `gjelder` for et nytt dokument. Ellers er det ID-en til dokumentet som legges til på nytt (U-12). */
@@ -454,10 +442,8 @@
   const kanSvarePaaVarselet = (gjelder: string) =>
     kjernesak.handlinger.includes(`svare:${gjelder}`) ||
     kjernesak.handlinger.includes(`revidere:${gjelder}`);
-  /** Kjernen tilbyr et varsel i vederlaget, sendt herfra eller registrert (`kanVarsle`). */
-  const kanVarsleIVederlaget = $derived(
-    Object.values(kanVarsle(kjernesak.handlinger)).some(Boolean)
-  );
+  /** Kjernen tilbyr et varsel i vederlaget. */
+  const kanVarsleIVederlaget = $derived(tilbudteHjemler(kjernesak.handlinger).length > 0);
   /** Et utkast som ikke kan sendes lenger, står til parten forkaster det, når noe er valgt i det. */
   const staar = (x: Utkast) =>
     kanAapnes(x) || (x.art === 'paaberopelse' ? !erTomtPaaberopelsesskjema(x.valg) : !!x.valg);
@@ -537,7 +523,7 @@
       case 'paaberopelse':
         return NYSAK.iSaken.tittel;
       case 'vederlagsvarsel':
-        return x.valg.utenfor ? VEDERLAGSVARSEL.tittelRegistrert : VEDERLAGSVARSEL.tittel;
+        return VEDERLAGSVARSEL.tittel;
       case 'korrespondanse':
         return korrespondansetittelen(x.gjelder);
       case 'innlegg':
@@ -647,9 +633,6 @@
     );
   });
   let knyttet = $state<Sakskortet[]>([]);
-  const endringsordensKode = $derived(
-    endringsordre ?? (erEndringsordre ? undefined : (knyttet[0]?.kode ?? undefined))
-  );
   // Nøkkelen er stabil når utledningen regnes på nytt med de samme sakene, så de hentes ikke igjen.
   const knyttedeNoekkel = $derived(knyttedeIder.join(','));
   $effect(() => {
@@ -704,7 +687,7 @@
    * med bare varsler er ikke en ny versjon av kravet (BF-37).
    */
   function tilKravkontroll(
-    x: Extract<Utkast, { art: (typeof kravetI)[Kravspor] | 'vederlagsvarsel' }>,
+    x: Extract<Utkast, { art: 'vederlagskrav' | 'fristkrav' | 'vederlagsvarsel' }>,
     k: TilBrevkontrollen & Pick<Kontroll, 'vedlegg'>
   ) {
     const s = x.spor;
@@ -1120,23 +1103,15 @@
         'sende_varsel:34.1.3',
         'sende_varsel:34.3.3',
         'sende_varsel:34.4',
-        'varsle:vederlag',
-        'varsle:34.1.3',
-        'varsle:34.3.3',
-        'varsle:34.4',
       ],
-      aapne: (n) => {
-        const [type, hjemmel] = fraHandlingsnoekkel(n);
-        aapneVederlagsvarselet(hjemmel, type === 'varsle');
-      },
+      aapne: (n) => aapneVederlagsvarselet(fraHandlingsnoekkel(n)),
       vises: () => kanVarsleIVederlaget,
       skjema: vederlagsvarselet,
     },
     fristkrav: {
       // U-13: varselet etter punkt 33.4 alene, i skjemaet for kravet (BF-20 steg 4).
-      noekler: ['krav:frist', 'sende_varsel:frist', 'varsle:frist'],
-      aapne: (n) =>
-        n === 'krav:frist' ? fristskjema('krav') : fristskjema('varsel', n === 'varsle:frist'),
+      noekler: ['krav:frist', 'sende_varsel:frist'],
+      aapne: (n) => fristskjema(n === 'krav:frist' ? 'krav' : 'varsel'),
       vises: (x) => fristskjemaTilbudt(x),
       skjema: fristkrav,
     },
@@ -1368,17 +1343,15 @@
   }
   /**
    * Skjemaet for varslene i vederlaget alene (U-1 i BF-37), med en rad for `hjemmel` når skjemaet
-   * ikke har varselet, og som registrering når `registrer` eller en registrering er påbegynt.
-   * Utkastet er et annet enn utkastet til kravet, så hvert av dem står til det selv er sendt eller
+   * ikke har varselet. Utkastet er et annet enn utkastet til kravet, så hvert av dem står til det selv er sendt eller
    * forkastet (#3228).
    */
-  function aapneVederlagsvarselet(hjemmel: Vederlagsvarselhjemmel, registrer: boolean) {
+  function aapneVederlagsvarselet(hjemmel: Vederlagsvarselhjemmel) {
     aapneUtkast(finn('vederlagsvarsel') ?? nytt('vederlagsvarsel'), (x) => {
-      if (!x.valg.rader.length) x.valg = startvarsling(hjemmel, registrer);
+      if (!x.valg.rader.length) x.valg = startvarsling(hjemmel);
       const v = x.valg;
-      v.utenfor = registrer ? (v.utenfor ?? tomKorrespondanse()) : skrevet(v.utenfor);
       // Varselet TE åpnet fra handlingene, får en rad når skjemaet ikke har det.
-      const tilbudt = tilbudteHjemler(kjernesak.handlinger, v.utenfor !== null);
+      const tilbudt = tilbudteHjemler(kjernesak.handlinger);
       if (
         !v.rader.some((r) => r.hjemmel === hjemmel) &&
         hjemlerForRaden(v, null, tilbudt).includes(hjemmel)
@@ -1388,14 +1361,13 @@
   }
 
   /**
-   * Varselet etter punkt 33.4 alene er sendt, registrert eller forkastet. Har TE skrevet i kravet,
+   * Varselet etter punkt 33.4 alene er sendt eller forkastet. Har TE skrevet i kravet,
    * står kravet som et eget utkast, som gis tilbake.
    */
-  function etterFristvarselet(x: UtkastAv<'fristkrav'>, forkastet = false) {
+  function etterFristvarselet(x: UtkastAv<'fristkrav'>) {
     // Kravet kan være lagt til mens varselet sto.
     const v = x.valg && u ? oppdatertFristkrav(x.valg, u) : null;
-    const kravet =
-      v && u ? kravetEtterVarselet(v, u, forkastet ? (v.utenforIKravet ?? null) : null) : null;
+    const kravet = v && u ? kravetEtterVarselet(v, u) : null;
     // Kravet lagres ikke herfra når et utkast er endret i en annen fane, så det som er lagret, står.
     if (kravet && lager?.erForeldet()) utkastene = utkastene.filter((y) => y.id !== x.id);
     else fjern(x);
@@ -1406,22 +1378,18 @@
 
   /** Varselet er forkastet. TE kommer tilbake til kravet når utkastet til det står (#3223). */
   async function forkastVarselet(x: UtkastAv<'fristkrav'>) {
-    const kravet = etterFristvarselet(x, true);
+    const kravet = etterFristvarselet(x);
     if (!kravet) return tilSaken(MOTTATT.forkastet, 'forkastet');
     tilArbeid({ art: 'utkast', id: kravet.id }, valgt, true);
     melding = { tekst: MOTTATT.varseletForkastet, art: 'forkastet' };
     await fokuser(() => meldingen);
   }
 
-  /**
-   * Skjemaet for kravet om fristforlengelse, med varselet alene eller kravet valgt. Uten
-   * `sende_varsel:frist` registreres varselet (VS-U16).
-   */
-  function fristskjema(hva: Fristkravvalg['hva'], registrer = false) {
+  /** Skjemaet for kravet om fristforlengelse, med varselet alene eller kravet valgt. */
+  function fristskjema(hva: Fristkravvalg['hva']) {
     aapneUtkast(finn('fristkrav') ?? nytt('fristkrav'), (x) => {
       if (!u) return;
-      const v = x.valg ?? fristkravstart(u);
-      x.valg = hva === 'varsel' ? tilVarselet(v, registrer) : tilKravet(v);
+      x.valg = { ...(x.valg ?? fristkravstart(u)), hva };
     });
   }
   // U-11: svaret på forespørselen etter punkt 33.6.2 åpner skjemaet for kravet.
@@ -1668,7 +1636,6 @@
 {#snippet vederlagskrav(u: Utledning, x: UtkastAv<'vederlagskrav'>)}
   <Vederlagskrav
     {kjernesak}
-    grense={vedleggene.grense(x.id)}
     {u}
     bind:valg={x.valg}
     onforkast={() => forkast(x)}
@@ -1680,15 +1647,10 @@
 {#snippet vederlagsvarselet(u: Utledning, x: UtkastAv<'vederlagsvarsel'>)}
   <Vederlagsvarsel
     {kjernesak}
-    grense={vedleggene.grense(x.id)}
     {u}
     bind:valg={x.valg}
     onforkast={() => forkast(x)}
     onbrevkontroll={(k) => tilKravkontroll(x, k)}
-    onregistrert={() => {
-      fjern(x);
-      return tilSaken(VEDERLAGSVARSEL.registrert, 'sendt');
-    }}
     onkunnskapsdato={(gjelder) => aapneFor('kunnskapsdato', gjelder)}
   />
 {/snippet}
@@ -1698,17 +1660,12 @@
   {#key x.valg?.hva ?? 'krav'}
     <Fristkrav
       {kjernesak}
-      grense={vedleggene.grense(x.id)}
       {u}
       {sakslenke}
       ontilSporet={tilSporet}
       bind:valg={x.valg}
       onforkast={() => forkastUtkastet(x)}
       onbrevkontroll={(k) => tilKravkontroll(x, k)}
-      onregistrert={() => {
-        etterFristvarselet(x);
-        return tilSaken(FRISTKRAV.registrert, 'sendt');
-      }}
     />
   {/key}
 {/snippet}

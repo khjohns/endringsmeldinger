@@ -1,13 +1,12 @@
 import { opplistet, stor } from '#kjerne/frosset/brevdeler.ts';
 import { VEDERLAGSVARSLENES_NAVN } from '#kjerne/frosset/brevtittel.ts';
-import { KORRESPONDANSETYPEN, kroner } from '#kjerne/frosset/tekst.ts';
-import type { Korrespondansetype } from '#kjerne/typer.ts';
+import { kroner } from '#kjerne/frosset/tekst.ts';
 import type { Brevref } from '../lesing';
-import { BREVSTEG, GRENSEN_FOR_VEDLEGG, brevref, brevrefStor } from './felles';
+import { BREVSTEG, brevref, brevrefStor } from './felles';
 import { dato, punkt, haerdet, oppramset } from './format';
 import { BREVTYPER } from './handlingene';
 import { FRISTKRAV } from './fristkrav';
-import { innsigelsesordene, SKJEMA, VARSELNAVNET } from './svaret';
+import { innsigelsesordene, SKJEMA } from './svaret';
 
 const GODTA = BREVTYPER.find((b) => b.type === 'godta')!.tekst;
 const IKKE_VALGT = 'Ikke valgt ennå.';
@@ -111,16 +110,6 @@ export const KRAVSKJEMA = haerdet({
   /** Postene og fristene kravet i brevet ikke har (svaret 23.12 i #3342). */
   staarEndret: (brev: Brevref, poster: string[]) =>
     `${stor(oppramset(poster))} er ikke med i kravet i ${brevref(brev)}, men står i utkastet fordi du har endret ${poster.length > 1 ? 'dem' : 'den'}.`,
-  // OV-U118 og OV-U119: et krav lagt til, sendt før det siste kravet i saken.
-  eldre: (forrige: Brevref | null, sendt: string) =>
-    forrige
-      ? `Kravpostene er hentet fra ${brevref(forrige)}, det siste kravet sendt før ${dato(sendt)}. Trekk en kravpost bare når dokumentet du legger til, sier at den er trukket.`
-      : `Ingen krav var sendt før ${dato(sendt)}, så kravet har ingen kravposter å ta med eller trekke.`,
-  sammeKravpost: 'Er dette en kravpost i et annet krav i saken?',
-  sammeKravpostHjelp: 'Da får den samme betegnelse, og byggherren ser at det er samme kravpost.',
-  sammeNy: 'Nei, en ny kravpost',
-  nyttNavn: (post: string) => `Kravposten heter nå ${post}.`,
-  sammeSom: (post: string, beskrivelse: string) => `Ja, ${post} · ${beskrivelse}`,
   // 2. Den særskilte vederlagsjusteringen (OV-U89, OV-U106, OV-U115 punkt 3).
   saerskilt: 'Særskilt vederlagsjustering',
   saerskiltKort: 'Særskilt',
@@ -136,21 +125,12 @@ export const KRAVSKJEMA = haerdet({
   // 3. Varslene (prototype v4).
   varslene: 'Varslene',
   varselkolonner: ['Punkt', 'Varselet', 'Slik står det i brevet'],
-  // OV-U80: et krav lagt til har ingen brevtekst, så varselet står i dokumentet.
-  varselkolonnerLagtTil: ['Punkt', 'Varselet', 'Slik står det i dokumentet'],
   varselnavn: { ...VEDERLAGSVARSLENES_NAVN } as Record<string, string>,
   gjelderHele: 'Gjelder hele kravet',
   gjelderSaerskilt: 'Gjelder den særskilte posten',
   gjelderPost: (post: string) => `Gjelder ${post}`,
   ingenPostViserTil: 'Ingen kravpost viser til det',
   gisIBrevet: 'Gis i dette brevet.',
-  // OV-U80, #2699.
-  gittIDokumentetLagtTil: 'Gitt i dokumentet du legger til.',
-  // Typen som i omtalen etter LV-U45 (arbeidsvalget 1 A 16.11 i #807).
-  gittIDokumentet: (type: Korrespondansetype | null, d: string) =>
-    `Gitt i ${KORRESPONDANSETYPEN[type ?? 'brev'].bestemt} av ${dato(d)}, som legges ved kravet.`,
-  sammeDokument: (d: string) =>
-    d ? `Dokumentet av ${dato(d)} legges ved én gang.` : 'Dokumentet legges ved én gang.',
   denSaerskilte: 'den særskilte vederlagsjusteringen',
   gittI: (b: Brevref) => `Gitt i ${brevref(b)}.`,
   gittMedKravet: (b: Brevref) => `Gitt med kravet i ${brevref(b)}.`,
@@ -167,37 +147,9 @@ export const KRAVSKJEMA = haerdet({
   utenKravpost: (hjemmel: string) =>
     `Saken har et varsel etter ${punkt(hjemmel)} som ingen kravpost viser til.`,
   seVarselet: (post: string) => `Se på varselet for ${post}`,
-  endreVarselet: (post: string) => `Endre varselet for ${post}`,
-  gittFoer: (post: string) => `Varselet for ${post} er gitt før`,
-  hvorGitt: (post: string) => `Hvor står varselet for ${post}?`,
-  varselvalg: {
-    kravet: 'I dette brevet',
-    saken: 'I et varsel som står i saken',
-    dokument: 'I et brev, en e-post eller et referat',
-    samme: (post: string) => `Samme dokument som for ${post}`,
-  },
-  // U-8 i BF-51: samme unntak for alle varslene i kravet.
-  gittFoerRad: 'Gitt før.',
   gittFoerNavn: FRISTKRAV.gittFoer,
-  giIBrevet: FRISTKRAV.likevel,
+  giIBrevet: 'Gi varselet i dette brevet',
   gittFoerSpoersmaal: 'Hvor ble varselet gitt?',
-  annetDokument: 'I et annet dokument',
-  gittIDokumentetKort: (type: Korrespondansetype | null, d: string) =>
-    `Gitt i ${KORRESPONDANSETYPEN[type ?? 'brev'].bestemt} av ${dato(d)}.`,
-  dokumentetNaar: `Når du sender kravet, legges dokumentet ved brevet, i saken og i Catenda. Til da er det bare teamet ditt som ser det. Opptil ${GRENSEN_FOR_VEDLEGG}.`,
-  ogsaaGittI: (type: Korrespondansetype, d: string) =>
-    `Også gitt i ${KORRESPONDANSETYPEN[type].bestemt} av ${dato(d)}.`,
-  dokumentvalget: (type: Korrespondansetype | null, d: string, filer: string[]) => {
-    const navn =
-      type && d ? `${stor(KORRESPONDANSETYPEN[type].bestemt)} av ${dato(d)}` : 'Dokumentet';
-    return filer.length ? `${navn} (${filer.join(', ')})` : navn;
-  },
-  klarOverUtgiftene: (d: string) => `Klar over utgiftene ${dato(d)}.`,
-  gittIAnnet: 'Varselet er gitt i et annet dokument',
-  regnesOgsaa: (hva: string) => `Varselet for ${hva} regnes også som varsel om vederlagsjustering.`,
-  iVarselet: (hjemmel: string, tekst: string) =>
-    `${VEDERLAGSVARSLENES_NAVN[hjemmel as keyof typeof VEDERLAGSVARSLENES_NAVN]}: ${tekst}`,
-  hvilketVarsel: 'Varselet i saken',
   /** U-7 i BF-37: varslene i saken etter samme bestemmelse som ingen kravpost viser til. */
   hvilketAvVarslene: (hjemmel: string, post: string) =>
     `Hvilket ${UBRUKT_VARSEL[hjemmel].spoersmaal} gjelder ${post}?`,
@@ -220,8 +172,6 @@ export const KRAVSKJEMA = haerdet({
   /** U-7 i BF-37: varselet i saken med brevet, datoen og arbeidet (VS-U87 punkt 27). */
   varseletMedArbeid: (b: Brevref & { sendt: string | null }, arbeid: string | undefined) =>
     `${b.nummer === null && b.omtale ? b.omtale : brevrefStor(b)}, ${dato(b.sendt ?? b.registrert)}${arbeid ? `: ${arbeid}` : ''}`,
-  ingenVarslerISaken: (hjemmel: string) =>
-    `Saken har ikke noe varsel etter ${punkt(hjemmel)}. Legg til dokumentet i stedet.`,
   /** LV-U74. Forbeholdet er for det skjemaet ellers ikke fanger opp (oppdragsgiver 06.12, #1901). */
   forbeholdHjelp: 'Skriv forbehold som ikke står andre steder i skjemaet.',
   /** KA-U90: varselet i brevkontrollen når den nye versjonen har det byggherren godkjente (U-20 i BF-14). */
@@ -243,18 +193,12 @@ export const KRAVSKJEMA = haerdet({
   manglerJustert: 'Velg kontraktens eller justerte enhetspriser.',
   merEnnNull: 'Beløpet må være mer enn 0 kr.',
   manglerVarselet: 'Velg varselet i saken.',
-  manglerSamme: 'Legg til dokumentet i den andre posten, eller velg et annet svar.',
-  varseletFor: (post: string) => `varselet for ${post}`,
-  kravetsvarselet: VARSELNAVNET,
-  /** D-11 i BF-51: `varselet` er det andre varselet dokumentet er oppgitt for. */
-  sammeOppgittUlikt: (varselet: string) =>
-    `Dokumentet er også oppgitt for ${varselet}, men opplysningene er ulike. Oppgi dem likt, eller velg dokumentet under «Hvor ble varselet gitt?».`,
   // Panelet til høyre (U-15, U-16).
   punktene: BREVSTEG.punktene,
   punkteneHjelp: 'Oppdateres mens du skriver.',
   antallPoster: (n: number) => (n === 1 ? '1 kravpost' : `${n} kravposter`),
-  antallVarsler: (n: number, iBrevet: number, lagtTil = false) =>
-    `${n === 1 ? '1 varsel' : `${n} varsler`}${iBrevet ? ` · ${iBrevet} ${lagtTil ? 'gitt i dokumentet' : 'gis i dette brevet'}` : ''}`,
+  antallVarsler: (n: number, iBrevet: number) =>
+    `${n === 1 ? '1 varsel' : `${n} varsler`}${iBrevet ? ` · ${iBrevet} gis i dette brevet` : ''}`,
   skrevet: 'Skrevet',
   ikkeSkrevet: 'Ikke skrevet',
   postenIkkeFerdig: 'Ikke ferdig',
@@ -273,13 +217,9 @@ export const KRAVSKJEMA = haerdet({
   tilbudet: (poster: string[]) =>
     `Kravet for ${opplistet(poster)} er et tilbud etter punkt 34.2.1. Byggherren kan godkjenne ${poster.length === 1 ? 'beløpet' : 'beløpene'}.`,
   trekkesListe: (poster: string[]) => `${stor(opplistet(poster))} trekkes.`,
-  // Tidslinja (U-17).
-  tidslinjeVarselet: (post: string) => `Varselet for ${post}`,
   oppgisIKravet: 'Oppgis i kravet',
   tidslinjeSendes: 'Kravet sendes',
   naarDuSender: 'I dag når du sender',
-  tidslinjeSendt: 'Kravet ble sendt',
-  iDokumentetLagtTil: 'I dokumentet du legger til',
   // Brevkontrollen og kvitteringen.
   forrigeKravet: (krav: Brevref) => `Kravet i ${brevref(krav)}`,
   seBrevet: 'Se brevet før sending',

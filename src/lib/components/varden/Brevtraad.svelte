@@ -72,7 +72,7 @@
     fulgtOpp?: Map<string, Brevref>;
     /**
      * Varslene et brev med krav om vederlagsjustering også gir, som datolinja nevner
-     * (`varsleneIBrevene`, #3109).
+     * (`varsleneIKravene`, #3109).
      */
     varsleneIBrevet?: ReadonlyMap<string, readonly Vederlagsvarselhjemmel[]>;
     /** Totalentreprenørens neste brev som forslag, stiplet øverst i tråden (#2610, #2626). */

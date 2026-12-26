@@ -63,15 +63,6 @@
     const f = saken.spor.frist.foresporsler.findLast(erUbesvart);
     return f ? brevMedUtsagn(u, f.foresporsel) : null;
   });
-  // Forespørslene sendt etter et krav om dager, med brevet kravet står i (U-8 i BF-47, OV-U111).
-  const kravFoer = $derived(
-    new Map(
-      saken.spor.frist.foresporsler.flatMap(({ foresporsel, kravFoer }) => {
-        const b = kravFoer === null ? null : brevMedUtsagn(u, foresporsel);
-        return b ? [[b.id, brevMedUtsagn(u, kravFoer!)] as const] : [];
-      })
-    )
-  );
   const varselbrev = $derived(varsel ? (alle.find((b) => b.id === varsel.dokument) ?? null) : null);
   $effect(() => {
     onoeverst?.(oeverst);
@@ -91,11 +82,6 @@
 <!-- Datoen under brevet med varselet, veiledningen under forespørselen og akseptfristen over
      handlingene ved byggherrens svar (U-8, U-9, U-11, HF-U23 punkt 4). -->
 {#snippet nederst(b: Brevet)}
-  {#if kravFoer.has(b.id)}
-    <Melding art="info" levende={false}>
-      {FRISTEN.kravFoerForesporselen(kravFoer.get(b.id) ?? null)}
-    </Melding>
-  {/if}
   {#if foresporsel?.id === b.id}
     <Melding art="info" levende={false}>
       <!-- #2485: regnet fra datoen brevet ble sendt; datoen det ble lagt til står i raden. -->

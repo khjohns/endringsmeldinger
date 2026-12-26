@@ -6,7 +6,7 @@
 
 import type { Krav, Kravspor } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import { kravetMedId, utgangspunktet, type Eldrekrav } from '#lib/kjernesak/eldrekrav.ts';
+import { kravetMedId } from '#lib/kjernesak/kravene.ts';
 import {
   nyFristpost,
   valgtFrist,
@@ -174,34 +174,30 @@ const fristkravet = (v: Fristkravvalg, foer: Fristkravvalg, naa: Fristkravvalg):
   }),
 });
 
-/**
- * Utkastet slik det står når et annet krav enn det `bygger` på, er blitt gjeldende. For et krav lagt
- * til, sendt før det siste i sporet, er det kravversjonen det tar utgangspunkt i (OV-U118).
- */
+/** Utkastet slik det står når et annet krav enn det `bygger` på, er blitt gjeldende. */
 function oppdater<V extends Kravgrunnlag>(
   v: V,
   u: Utledning,
   spor: Kravspor,
-  eldre: Eldrekrav | null,
   fra: (krav: Krav | null) => V,
   flettet: (v: V, foer: V, naa: V) => V,
   idene: (v: V) => string[],
   utenTrekkene: (v: V, nyttKrav: boolean) => V
 ): V {
-  const naa = utgangspunktet(u, spor, eldre);
+  const naa = u.spor[spor].gjeldendeKrav;
   if ((naa?.id ?? null) === v.bygger) return v;
   // Er kravet falt bort (OV-U144), er det ikke noe å trekke en post fra. Uten et nytt krav står
   // resten av utkastet.
   const egne = v.bygger !== null && u.bortfall[v.bygger] ? utenTrekkene(v, naa !== null) : v;
-  if (!naa && !eldre) return egne;
+  if (!naa) return egne;
   const foer = kravetMedId(u, spor, v.bygger);
   const [foerValg, naaValg] = [fra(foer), fra(naa)];
   const ny = flettet(egne, foerValg, naaValg);
   const fraFoer = [...idene(foerValg), ...(v.staar ?? [])];
   return {
     ...ny,
-    bygger: naa?.id ?? null,
-    oppdatertMed: naa?.id,
+    bygger: naa.id,
+    oppdatertMed: naa.id,
     staar: idene(ny).filter((id) => fraFoer.includes(id) && !idene(naaValg).includes(id)),
   };
 }
@@ -227,12 +223,11 @@ const idene = (poster: readonly { id: string | null }[]) =>
 export const erTomKravpost = (v: Kravvalg, p: Kravpostvalg): boolean =>
   p.id === null && lik(utfylt(p), utfylt(nyKravpost({ ...v })));
 
-export const oppdatertVederlagskrav = (v: Kravvalg, u: Utledning, eldre: Eldrekrav | null = null) =>
+export const oppdatertVederlagskrav = (v: Kravvalg, u: Utledning) =>
   oppdater(
     v,
     u,
     'vederlag',
-    eldre,
     postene,
     vederlaget,
     (x) => [...idene(x.poster), ...(x.saerskilt ? [SAERSKILT] : [])],
@@ -243,16 +238,11 @@ export const oppdatertVederlagskrav = (v: Kravvalg, u: Utledning, eldre: Eldrekr
       return ny;
     }
   );
-export const oppdatertFristkrav = (
-  v: Fristkravvalg,
-  u: Utledning,
-  eldre: Eldrekrav | null = null
-) =>
+export const oppdatertFristkrav = (v: Fristkravvalg, u: Utledning) =>
   oppdater(
     v,
     u,
     'frist',
-    eldre,
     fristeneFra,
     fristkravet,
     (x) => idene(x.frister),

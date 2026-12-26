@@ -39,8 +39,6 @@ export const VARSLENE = haerdet({
    */
   iKravskjemaet: {
     sende: (spor: Kravspor) => `Et varsel uten krav sender du fra siden for ${SAKSDELEN[spor]}.`,
-    registrere: (spor: Kravspor) =>
-      `Er varselet sendt på annen måte, legger du det til med «${LEGG_TIL.tittel}» på siden for ${SAKSDELEN[spor]}.`,
     lenke: (spor: Kravspor) => `Gå til siden for ${SAKSDELEN[spor]}`,
   },
   /**

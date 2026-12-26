@@ -40,7 +40,7 @@ describe('svaret på vederlagskravet', () => {
   const fast = (tall: number) => ({ tall, form: 'tilbud' });
   function svaret() {
     const v = tomtSvar();
-    foelgVederlagskravet(v, u(foer), null);
+    foelgVederlagskravet(v, u(foer));
     v.poster = {
       P1: { ...tomPost(), form: 'godtar', beloep: 'hele' },
       P2: { ...tomPost(), form: 'godtar', beloep: 'hele' },
@@ -52,7 +52,7 @@ describe('svaret på vederlagskravet', () => {
 
   it('«Hele» må velges på nytt for en post med nytt beløp, og resten av svaret står', () => {
     const v = svaret();
-    foelgVederlagskravet(v, u(naa), null);
+    foelgVederlagskravet(v, u(naa));
     expect([v.poster.P1!.beloep, v.poster.P2!.beloep, v.saerskilt!.beloep]).toEqual([
       null,
       'hele',
@@ -75,15 +75,15 @@ describe('svaret på vederlagskravet', () => {
       ],
       ...saerskilt(5000),
     });
-    foelgVederlagskravet(v, u(annenForm), null);
+    foelgVederlagskravet(v, u(annenForm));
     expect([v.poster.P1!.form, v.poster.P2!.form]).toEqual([null, 'godtar']);
   });
 
   it('et valg byggherren har tatt etter endringen, står når saken lastes på nytt', () => {
     const v = svaret();
-    foelgVederlagskravet(v, u(naa), null);
+    foelgVederlagskravet(v, u(naa));
     v.poster.P1!.beloep = 'hele';
-    foelgVederlagskravet(v, u(naa), null);
+    foelgVederlagskravet(v, u(naa));
     expect(v.poster.P1!.beloep).toBe('hele');
   });
 
@@ -91,7 +91,7 @@ describe('svaret på vederlagskravet', () => {
     const v = svaret();
     Object.assign(v.poster.P1!, { beloep: 'deler', delbeloep: '40 000' });
     v.saerskilt!.beloep = 'ingenting';
-    foelgVederlagskravet(v, u(naa), null);
+    foelgVederlagskravet(v, u(naa));
     expect([v.poster.P1!.beloep, v.poster.P1!.delbeloep, v.saerskilt!.beloep]).toEqual([
       'deler',
       '40 000',
@@ -101,7 +101,7 @@ describe('svaret på vederlagskravet', () => {
 
   it('er kravet det samme, er ingenting endret', () => {
     const v = svaret();
-    foelgVederlagskravet(v, u(foer), null);
+    foelgVederlagskravet(v, u(foer));
     expect(v.poster.P1!.beloep).toBe('hele');
     expect(endretSidenSvaret(u(foer), 'vederlag', v, gjeldende(foer, 'vederlag'))).toEqual([]);
   });
@@ -122,9 +122,9 @@ it('alle dagene må velges på nytt for en frist med et nytt antall dager', () =
     ],
   });
   const v = tomtFristsvar();
-  foelgFristkravet(v, u(foer), null);
+  foelgFristkravet(v, u(foer));
   v.frister = { [f1!]: { ...tomFrist(), dager: 'alle' }, [f2!]: { ...tomFrist(), dager: 'alle' } };
-  foelgFristkravet(v, u(naa), null);
+  foelgFristkravet(v, u(naa));
   expect([v.frister[f1!]!.dager, v.frister[f2!]!.dager]).toEqual([null, 'alle']);
   expect(endretSidenSvaret(u(naa), 'frist', v, gjeldende(naa, 'frist'))).toEqual([
     { post: f1, foer: { tall: 10, form: null }, naa: { tall: 45, form: null } },

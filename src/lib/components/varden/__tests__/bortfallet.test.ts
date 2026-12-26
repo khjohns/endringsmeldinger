@@ -6,17 +6,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/svelte';
 import {
-  FRISTKRAV,
   PAABEROPELSE,
   sak,
   sakMedKrav,
   svar,
   tilbud,
-  utenFelt,
   VEDERLAG_DELVIS,
 } from '#kjerne/tester/brevsak.ts';
-import { dagenTil } from '#kjerne/tester/innsigelsesforloep.ts';
-import { lagtTil } from '#kjerne/tester/innsigelsessak.ts';
 import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
 import { innsigelsenIForholdet } from '#kjerne/spor/forhold/format.ts';
 import { innsigelsenIFristen } from '#kjerne/spor/frist/format.ts';
@@ -190,24 +186,6 @@ describe('det som er falt bort, i visningen (OV-U144)', () => {
     render(Trekkmerknad, { u: s.u(), spor: 'vederlag', brev: alle });
     expect(screen.getByRole('note').textContent).not.toBe(egenTekst);
     expect(screen.getByRole('note').textContent).toContain(`brev ${alle.at(-1)!.nummer}`);
-  });
-
-  it('merknaden viser til trekket av påberopelsen når kravet falt bort med en aksept lagt til', () => {
-    const { s } = besvart();
-    const dagen = dagenTil(s);
-    // Fristkravet er sendt etter aksepten, så saken er åpen til påberopelsen trekkes.
-    s.send('TE', utenFelt(FRISTKRAV, 'varsel'));
-    const aksepten = s.send('TE', lagtTil(godta(s), dagen)).event_id;
-    s.send('TE', { type: 'trekk', spor: 'forhold' });
-    const alle = brevene(s.u());
-    const nummer = (id: string) => alle.find((b) => b.id === id)!.nummer;
-    render(Trekkmerknad, { u: s.u(), spor: 'vederlag', brev: alle });
-    expect(nummer(aksepten), 'forutsetning').not.toBe(alle.at(-1)!.nummer);
-    expect(screen.getByRole('note')).toHaveTextContent(
-      new RegExp(
-        `^Påberopelsen er trukket i brev ${alle.at(-1)!.nummer}, og saken er avsluttet\\. ${I_EN_NY_SAK}$`
-      )
-    );
   });
 
   it('etter et godtatt avslag sier merknaden at saken er avsluttet, og at kravet er falt bort (VS-U146 punkt 20)', () => {

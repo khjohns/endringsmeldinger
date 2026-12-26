@@ -6,7 +6,7 @@
 
 import type { Krav, Kravspor, Oppgjoersform } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import { kravetMedId } from '#lib/kjernesak/eldrekrav.ts';
+import { kravetMedId } from '#lib/kjernesak/kravene.ts';
 import { fristpostene, type Fristsvarvalg } from './fristsvar';
 import { vederlagspostene, type Svarvalg } from './kommandoer';
 

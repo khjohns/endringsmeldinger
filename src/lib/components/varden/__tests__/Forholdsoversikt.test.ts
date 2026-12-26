@@ -559,7 +559,6 @@ describe('Brevtråden er felles for sidene, og sporet styrer brevene (#1898 punk
       render(Brevtraad, {
         brev: brevITraaden(brevene(u), spor),
         spor,
-        dokumentasjon: [],
         onles: () => {},
       });
       expect(screen.getByRole('list', { name: tittel })).toBeTruthy();
@@ -603,7 +602,6 @@ describe('Brevet linja for et spor viser til (#1631, code-review)', () => {
     render(Brevtraad, {
       brev: [{ ...r, beskrivelse: null, vedlegg: [] }],
       spor: 'forhold',
-      dokumentasjon: [],
       onles: () => {},
     });
     expect(document.querySelector('.om')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
@@ -630,7 +628,6 @@ describe('Brevet linja for et spor viser til (#1631, code-review)', () => {
     render(Brevtraad, {
       brev: [{ ...r, beskrivelse: null, vedlegg: [] }],
       spor: 'forhold',
-      dokumentasjon: [],
       onles: () => {},
     });
     expect(document.querySelector('.om')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
@@ -711,7 +708,6 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       ],
       spor: 'forhold',
       innhold,
-      dokumentasjon: [],
       onles: () => {},
       vist: k.id,
     });
@@ -727,7 +723,6 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
     render(Brevtraad, {
       brev: [r2, { ...brev('i3', 3, 'innlegg', ['vederlag']), viserTil: 'r1' }],
       spor: 'vederlag',
-      dokumentasjon: [],
       onles: () => {},
     });
     // Relasjonen står i datolinja, ikke på egen linje (system.md, «Brevtråden, versjon 3»).
@@ -755,7 +750,6 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
     render(Brevtraad, {
       brev: [r],
       spor: 'forhold',
-      dokumentasjon: [],
       onles: () => {},
     });
     expect(linjene()).toEqual([
@@ -776,7 +770,6 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
     render(Brevtraad, {
       brev: [r],
       spor: 'forhold',
-      dokumentasjon: [],
       onles: () => {},
     });
     expect(linjene()).toEqual([
@@ -799,7 +792,6 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
     render(Brevtraad, {
       brev: [r],
       spor: 'forhold',
-      dokumentasjon: [],
       onles: () => {},
     });
     expect(linjene()).toEqual([
@@ -823,7 +815,6 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       render(Brevtraad, {
         brev: [b],
         spor: 'forhold',
-        dokumentasjon: [],
         onles: () => {},
       });
     vis(med('pdf_e_post'));
@@ -858,7 +849,6 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
     render(Brevtraad, {
       brev: [r],
       spor: 'forhold',
-      dokumentasjon: [],
       onles: () => {},
       vedleggslevering: new Map([['b', { levert: null, stanset: true }]]),
     });
@@ -878,7 +868,6 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
     render(Brevtraad, {
       brev: [r],
       spor: 'forhold',
-      dokumentasjon: [],
       onles: () => {},
       vist: 'r1',
     });

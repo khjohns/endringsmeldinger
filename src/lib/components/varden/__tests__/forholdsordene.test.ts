@@ -12,6 +12,7 @@ import { FORHOLDET } from '#lib/components/varden/tekster/index.ts';
 
 const ord = (o: Partial<Forholdsordene>): Forholdsordene => ({
   endringsordre: false,
+  endringsordrenStaar: false,
   varslingsplikt: false,
   risiko: false,
   ...o,

@@ -174,7 +174,6 @@
       kontrakt={DEMOKONTRAKT}
       {kvittering}
       spor={aapen.spor}
-      endringsordre={kontrollpunkt.endringsordre}
       {saksliste}
       {nySakLenke}
       oppslag={forloep.saker?.length ? aapen.demosak.oppslag : undefined}
