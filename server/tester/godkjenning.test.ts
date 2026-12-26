@@ -272,7 +272,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       { handling: { handling: 'returnert', grunn: 'endres', kommentar: 'Vis til tegningen.' } },
     ]);
     // Siden for saken legger det samme brevet fram for en annen, så kommandoen er uten brevet.
-    const { kommando } = kropp.godkjenninger[0] as { kommando: Record<string, unknown> };
+    const [{ kommando }] = kropp.godkjenninger as { kommando: Record<string, unknown> }[];
     expect(kommando.svar).toBeDefined();
     expect(kommando.brevtekst).toBeUndefined();
   });
