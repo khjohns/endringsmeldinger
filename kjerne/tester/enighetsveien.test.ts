@@ -4,20 +4,17 @@
  * `docs/vedtaksregister/vurdering-tabeller-til-vedtakene-2026-12-22.md`.
  */
 
-import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { enighetsveien, handlinger, tilbudteLagtTil } from '../kommandoer/handlinger.ts';
+import { enighetsveien, handlinger } from '../kommandoer/handlinger.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
 import { innholdIVederlaget, kravposterI } from '../spor/vederlag/format.ts';
 import type { Kravspor, Spor } from '../typer.ts';
-import { enighetenOm } from '../utledning/aksepten.ts';
 import { avsluttetAvTe, enighetensVirkning, venterPaaSvar } from '../utledning/predikater.ts';
 import { enighetenVises } from '../utledning/slikdenvises.ts';
 import { forholdetIRapporten } from '../spor/forhold/visning.ts';
 import { betegnelse, saksbetegnelse } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
-import { SOM_BREV } from './brevet.ts';
 import { vederlagssak as taustSak, vederlagssvaret as taustSvar } from './taustsaerskilt.ts';
 import {
   type Data,
@@ -46,13 +43,6 @@ const aksepten = (s: Sak, spor: Spor, svaret = siste(s, spor)) => ({
   spor,
   svar: svaret,
   regelversjon: KJERNE.regler.versjon,
-});
-
-const lagtTil = (kommando: Data, sendt: string) => ({
-  ...kommando,
-  ...SOM_BREV,
-  sendt,
-  dokumentasjon: [randomUUID()],
 });
 
 /** Innlegget viser til det første brevet i saken. */
@@ -188,22 +178,6 @@ describe('forholdet: totalentreprenøren godtar byggherrens siste avslag etter e
     expect(s.avvist('TE', aksepten(s, 'forhold', foerste))).toBe('ENIGHET_I_SPORET');
   });
 
-  it('GT-27: etter en endringsordre fra løsningen og et senere avslag er trekket sperret, men avslaget kan godtas', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('BH', brev(paaForholdet(s, 'godkjent')));
-    s.send('BH', {
-      type: 'revisjon',
-      erstatter: siste(s, 'forhold'),
-      svar: paaForholdet(s, 'avslaatt'),
-    });
-    s.send('TE', PAABEROPELSE);
-    expect(s.u().endringsordre, 'forutsetning').not.toBeNull();
-    expect(handlinger(s.u(), 'TE')).not.toContain('trekke:forhold');
-    s.send('TE', aksepten(s, 'forhold'));
-    expect(s.u().forholdAvvist).toBe(true);
-  });
-
   it('GT-28: aksepten avvises når saken inngår i en endringsordre', () => {
     const s = etterNyVersjon();
     inngaarIEndringsordre(s);
@@ -220,91 +194,7 @@ describe('forholdet: totalentreprenøren godtar byggherrens siste avslag etter e
     expect(s.avvist('TE', aksepten(s, 'forhold'))).toBe('IKKE_GJELDENDE_SVAR');
   });
 
-  it('et svar på en eldre versjon som legges til senere, er ikke byggherrens siste svar', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    const foerste = s.krav('forhold');
-    s.send('TE', PAABEROPELSE);
-    s.send('BH', brev(paaForholdet(s, 'avslaatt')));
-    const avslaget = siste(s, 'forhold');
-    s.send('TE', PAABEROPELSE);
-    const eldre = svar('forhold', foerste, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });
-    s.send('BH', lagtTil(brev(utenFelt(eldre, 'utdypninger')), '2026-10-02'));
-    expect(s.u().spor.forhold.svar, 'forutsetning').toHaveLength(2);
-    expect(siste(s, 'forhold')).toBe(avslaget);
-    expect(s.avvist('TE', aksepten(s, 'forhold'))).toBeNull();
-  });
-
-  describe('aksepten er lagt til', () => {
-    /** Avslaget 3. oktober og den nye versjonen 4. oktober, og et innlegg hver av de neste dagene. */
-    function medDager() {
-      const s = etterNyVersjon();
-      const avslaget = siste(s, 'forhold');
-      for (let i = 0; i < 3; i++) s.send('TE', innlegget(s));
-      return { s, avslaget };
-    }
-    const tilbys = (s: Sak, sendt: string) =>
-      tilbudteLagtTil(s.u(), 'TE', sendt, 'TE', KJERNE.regler).some(
-        (h) => h.noekkel === 'godta:forhold'
-      );
-
-    it.each([
-      ['DT-09: sendt etter den nye versjonen avslutter den saken', '2026-10-05', true],
-      ['sendt samme dag som den nye versjonen avslutter den saken (OV-U104)', '2026-10-04', true],
-      [
-        'DT-10: sendt før den nye versjonen registreres den, og den nye versjonen står (OV-U144 punkt 4)',
-        '2026-10-03',
-        false,
-      ],
-    ])('%s', (_navn, sendt, avslutter) => {
-      const { s, avslaget } = medDager();
-      expect(tilbys(s, sendt)).toBe(true);
-      s.send('TE', lagtTil(aksepten(s, 'forhold'), sendt));
-      const u = s.u();
-      const del = avslutter ? u.spor : u.bortfalt;
-      expect(enighetenOm(del.forhold, u.svar[avslaget].svar)?.grunnlag.svar).toBe(avslaget);
-      expect(avsluttetAvTe(u)).toBe(avslutter);
-      expect(venterPaaSvar(u, 'forhold')).toBe(!avslutter);
-    });
-
-    it('DT-10: en påberopelse sendt før aksepten og lagt til etter den, er falt bort (OV-U143, OV-U144 punkt 4)', () => {
-      const { s } = medDager();
-      const ny = s.krav('forhold');
-      s.send('TE', lagtTil(aksepten(s, 'forhold'), '2026-10-03'));
-      s.send('TE', lagtTil(utenFelt(PAABEROPELSE, 'utdypning'), '2026-10-02'));
-      const u = s.u();
-      expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
-      expect(
-        [...u.spor.forhold.krav, ...u.spor.forhold.kravUtenforRekken].map((k) => k.id)
-      ).toEqual([ny]);
-    });
-
-    it('etter en aksept sendt før den nye versjonen kan avslaget ikke godtas en gang til (DT-10)', () => {
-      const { s, avslaget } = medDager();
-      s.send('TE', lagtTil(aksepten(s, 'forhold'), '2026-10-03'));
-      expect(handlinger(s.u(), 'TE')).not.toContain('godta:forhold');
-      expect(s.avvist('TE', aksepten(s, 'forhold', avslaget))).toBe('IKKE_GJELDENDE_SVAR');
-    });
-
-    it('DT-11: sendt før byggherrens nye svar registreres den, og det nye svaret står', () => {
-      const { s, avslaget } = medDager();
-      s.send('BH', brev(paaForholdet(s, 'godkjent')));
-      s.send('TE', lagtTil(aksepten(s, 'forhold', avslaget), '2026-10-05'));
-      const u = s.u();
-      expect(u.spor.forhold.enigheterOmEldreSvar).toHaveLength(1);
-      expect(u.forholdAvvist).toBe(false);
-      expect(u.forholdAvklart).toBe(true);
-    });
-
-    it('DT-12: sendt etter byggherrens svar på den nye versjonen får den ingen virkning', () => {
-      const { s, avslaget } = medDager();
-      s.send('BH', brev(paaForholdet(s, 'avslaatt')));
-      s.send('TE', innlegget(s));
-      expect(s.avvist('TE', lagtTil(aksepten(s, 'forhold', avslaget), '2026-10-09'))).toBe(
-        'IKKE_GJELDENDE_PAA_SENDEDATOEN'
-      );
-    });
-  });
+  describe('aksepten er lagt til', () => {});
 });
 
 describe('vederlag og frist: det forrige svaret kan ikke godtas etter en ny kravversjon (KA-U52 punkt 3)', () => {

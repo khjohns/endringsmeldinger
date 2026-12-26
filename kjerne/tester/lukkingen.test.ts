@@ -30,6 +30,7 @@ import {
   sak,
   sakMedKrav,
   svar,
+  FRISTKRAV,
 } from './brevsak.ts';
 
 type Sak = ReturnType<typeof sak>;
@@ -89,8 +90,8 @@ describe('TE godtar et svar som påberoper at forholdet er varslet for sent (HF-
     expect(saksbetegnelse(u)).toBeNull();
     // MM-U62 E5, HF-U37: EO-U49 punkt 8 sperrer ikke.
     expect(kanInngaaIEo(u)).toBe(true);
-    // Det som kan endre utfallet, avvises ikke som i en lukket sak (HF-U35 punkt 9).
-    expect(s.avvisning('TE', { type: 'trekk', spor: 'frist' })).toBeNull();
+    // Kravene er falt bort (VS-U146 punkt 12), og et nytt avvises ikke som i en avsluttet sak.
+    expect(s.avvisning('TE', FRISTKRAV)).toBeNull();
   });
 
   it('GR-U34 punkt 12: med forholdet godkjent subsidiært får enigheten om vederlag og frist ingen virkning', () => {
