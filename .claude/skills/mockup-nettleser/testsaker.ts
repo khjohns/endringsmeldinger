@@ -949,10 +949,11 @@ export const TESTSAKER: Record<string, Testsak> = {
       erLagtFram('Godkjenneren', await arket(godkjenner), fristbrevet);
       await bilde(godkjenner, 'kravet-er-trukket');
       await tilBrevet(iToTeam, 'frist');
-      await staar(iToTeam, /Ta brevet tilbake, se over endringen/);
+      await staar(iToTeam, /Ta brevet tilbake og se om noe/);
       await staar(iToTeam, 'Se fremdriftsplanen.');
       await bilde(iToTeam, 'kravet-er-trukket-i-to-team');
       await kollega.goto(paaSporet('frist'));
+      await overskrift(kollega, /kan ikke sendes slik det er/);
       await bilde(kollega, 'kravet-er-trukket-kortet');
       await kollega.getByRole('button', { name: 'Ta brevet tilbake', exact: true }).click();
       await kollega.getByRole('heading', { name: /kan ikke sendes slik det er$/ }).waitFor({ state: 'detached', ...vent });

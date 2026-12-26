@@ -136,7 +136,13 @@
         tittel: T.endretSak,
         tekst: [
           `${hindring} ${T.brevetErIkkeSendt}`,
-          leser ? T.taTilbakeOgSeOver : T.endretSakMaa(saksbehandler),
+          svaret?.bortfalt
+            ? leser
+              ? T.taTilbakeBortfalt
+              : T.endretSakBortfalt(saksbehandler)
+            : leser
+              ? T.taTilbakeOgSeOver
+              : T.endretSakMaa(saksbehandler),
         ],
       };
     return null;
@@ -146,7 +152,7 @@
   /** Et annet brev er sendt siden brevet ble lagt fram (GFK-U40). */
   const nyttNummer = $derived(
     !sperre && harTekst(naa) && !!lagtFram && naa.merking !== lagtFram.merking
-      ? `${T.nyttNummer(naa.brevnummer)}${tekstendring ? '' : ` ${T.sammeTekst}`}`
+      ? `${T.nyttNummer(naa.brevnummer)}${tekstendring ? '' : ` ${T.sammeTekst}${leser ? ` ${T.somLagtFram}` : ''}`}`
       : null
   );
   const valget = $derived(u && godkjenning ? brevvalget(u, godkjenning.kommando) : null);
@@ -181,7 +187,10 @@
   /** Det første standpunktet i brevet, med brevets egne ord. */
   const standpunktet = $derived(
     harTekst(brevet)
-      ? brevet.avsnitt.flatMap(underOverskriften).find((t) => t.startsWith('Byggherren '))
+      ? brevet.avsnitt
+          .flatMap(underOverskriften)
+          .map((t) => /(?:^|\. )(Byggherren .*)$/s.exec(t)?.[1])
+          .find((t) => t !== undefined)
       : undefined
   );
   const mottaker = $derived(

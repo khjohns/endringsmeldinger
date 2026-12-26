@@ -359,6 +359,18 @@ describe('kortet på saken', () => {
     expect(pakker[0]!.kommando).toEqual(pakker[1]!.kommando);
   });
 
+  it('er en dato i påberopelsen endret etter en retur uten fullmakt, vurderes svaret på nytt og legges ikke rett fram for en annen (GFK-U49)', async () => {
+    const vist = await lagtFram();
+    behandle('returnert', { grunn: 'fullmakt' });
+    pakker[0] = { ...pakker[0]!, kravendring: { spor: 'forhold', varsel: false, hva: 'ny_dato' } };
+    await paaNytt(vist);
+    expect(await overskrift('Ola Berg har svart at fullmakten mangler')).toBeVisible();
+    expect(screen.getByText(/har endret en dato for påberopelsen/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Velg en annen godkjenner' })).toBeNull();
+    await fireEvent.click(knapp('Rett brevet'));
+    expect(await waitFor(tekstfeltet)).toBeVisible();
+  });
+
   it('en kollega ser at utkastet ikke er i nettleseren', async () => {
     const vist = await lagtFram();
     behandle('trukket', { av: 'Kari Lund' });

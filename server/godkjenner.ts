@@ -193,7 +193,10 @@ interface Kravendring {
 
 const kravene = (s: Sporutledning) => [...s.krav, ...s.kravUtenforRekken];
 
-/** Sporene der totalentreprenøren har endret en dato for kravet eller varselet etter `saksversjon`. */
+/**
+ * Sporene der totalentreprenøren har endret en dato for et krav eller et varsel etter `saksversjon`. Hele
+ * sporet regnes med, for kravet kan bygge på et varsel det ikke viser til, også et som er falt bort.
+ */
 const sporMedEndretDato = (u: Utledning, saksversjon: number): Set<Spor> =>
   new Set(
     u.journal
@@ -203,7 +206,9 @@ const sporMedEndretDato = (u: Utledning, saksversjon: number): Set<Spor> =>
         if (x.art === 'kunnskapsdato') return ['vederlag'];
         if (x.art !== 'retting') return [];
         return SPOR.filter((spor) =>
-          [...kravene(u.spor[spor]), ...varsleneI(u.spor[spor])].some((e) => e.id === x.gjelder)
+          beggeDelene(u, spor)
+            .flatMap((s) => [...kravene(s), ...varsleneI(s)])
+            .some((e) => e.id === x.gjelder)
         );
       })
   );

@@ -67,6 +67,17 @@ describe('delene som er endret i brevet', () => {
       { etikett: 'P1 Graving', tekst: 'Krevd 900 kr' },
     ],
     [
+      'summen, som ikke har noe nummer',
+      {
+        art: 'tabell',
+        gjelder: 'kravpost',
+        kolonner: ['Nr.', 'Kravpost', 'Godkjent'].map((overskrift) => ({ overskrift })),
+        rader: [],
+        sum: [{ tekst: [] }, { tekst: tekst('Sum') }, { tekst: beloep(900) }],
+      },
+      { etikett: 'Sum', tekst: 'Godkjent 900 kr' },
+    ],
+    [
       'partens egen tekst',
       {
         art: 'utdypning',
@@ -93,7 +104,7 @@ it.each<[Kravendring, string]>([
   ],
   [
     { spor: 'forhold', varsel: false, hva: 'ny_dato' },
-    'Totalentreprenøren har endret en dato som gjelder påberopelsen etter at Kari Lund la fram brevet.',
+    'Totalentreprenøren har endret en dato for påberopelsen etter at Kari Lund la fram brevet.',
   ],
   [
     { spor: 'vederlag', varsel: false, hva: 'trukket' },
@@ -101,5 +112,5 @@ it.each<[Kravendring, string]>([
   ],
 ])('siden sier hva som hindrer sendingen: %o', (kravendring, hindring) => {
   const pakke = { handling: null, kravendring, saksbehandler: 'Kari Lund', brev: brevet([]) };
-  expect(svaretNaa(pakke, null)).toEqual({ hindring, tekstendring: null });
+  expect(svaretNaa(pakke, null)).toMatchObject({ hindring, tekstendring: null });
 });

@@ -33,6 +33,8 @@ export interface Tekstendring {
 export interface SvaretNaa {
   /** Hvorfor svaret ikke kan sendes, eller `null`. */
   hindring: string | null;
+  /** Det svaret gjelder, står ikke lenger i saken, så det kan ikke legges fram på nytt. */
+  bortfalt?: boolean;
   /** `null` når teksten er den samme, eller svaret ikke kan sendes. */
   tekstendring: Tekstendring | null;
 }
@@ -41,7 +43,7 @@ const utenEtikett = (tekst: string): Brevdel => ({ etikett: null, tekst });
 
 /** Raden med navnet som etikett, og hver av de andre cellene på sin linje med det som står over tallet. */
 function delenAvRaden(celler: readonly Blankettcelle[], kolonner: readonly Blankettkolonne[] = []) {
-  const navn = erPostnummer(celler[0]) ? 2 : 1;
+  const navn = erPostnummer(celler[0]) || !celler[0]?.tekst.length ? 2 : 1;
   const teksten = (c: Blankettcelle) =>
     medMellomrom(tekstenILeddene(c.tekst) + (c.merke ?? ''), c.tillegg);
   return {
@@ -129,7 +131,11 @@ export function svaretNaa(
 ): SvaretNaa {
   if (p.handling || !p.brev) return { hindring: null, tekstendring: null };
   if (p.kravendring)
-    return { hindring: T.kravendring(p.kravendring, p.saksbehandler), tekstendring: null };
+    return {
+      hindring: T.kravendring(p.kravendring, p.saksbehandler),
+      bortfalt: ['trukket', 'falt_bort'].includes(p.kravendring.hva),
+      tekstendring: null,
+    };
   return harTekst(naa)
     ? { hindring: null, tekstendring: tekstendringen(brevAvFeltene(p.brev), naa) }
     : { hindring: brevaarsak(naa, T.endretEtter(p.saksbehandler)), tekstendring: null };

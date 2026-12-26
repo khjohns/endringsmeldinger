@@ -179,7 +179,7 @@ export const GODKJENNINGEN = haerdet({
     if (hva === 'falt_bort')
       return `${hvilket[0]!.toUpperCase()}${hvilket.slice(1)} er falt bort ${etter}`;
     return hva === 'ny_dato'
-      ? `Totalentreprenøren har endret en dato som gjelder ${hvilket} ${etter}`
+      ? `Totalentreprenøren har endret en dato for ${spor === 'forhold' ? kravet : `varselet eller kravet om ${KRAVET[spor]}`} ${etter}`
       : `Totalentreprenøren har ${hva} ${hvilket} ${etter}`;
   },
   endretEtter: (navn: string) => `Saken er endret etter at ${navn} la fram brevet.`,
@@ -203,6 +203,7 @@ export const GODKJENNINGEN = haerdet({
       : `${godkjenner} ser hva som er endret, og kan godkjenne eller returnere brevet.`,
   endretSakMaa: (navn: string) =>
     `Du trenger ikke gjøre noe. ${navn} må se på endringen og legge fram brevet på nytt.`,
+  endretSakBortfalt: (navn: string) => `Du trenger ikke gjøre noe. ${navn} må se på endringen.`,
   kanIkkeAapne: 'Du kan ikke åpne dette brevet',
   kanIkkeAapneGrunn:
     'Bare de som er med i byggherrens team i prosjektet, kan godkjenne det. Du er ikke med nå.',
@@ -286,6 +287,8 @@ export const GODKJENNINGEN = haerdet({
   tarTilbake: 'Tar brevet tilbake …',
   kanIkkeSendes: (navn: string) => `${navn} kan ikke sendes slik det er`,
   taTilbakeOgSeOver: 'Ta brevet tilbake, se over endringen og legg brevet fram på nytt.',
+  taTilbakeBortfalt: 'Ta brevet tilbake og se om noe i det fortsatt skal besvares.',
+  seOverEndringen: 'Se over endringen før du legger fram brevet på nytt.',
   erReturnert: (navn: string, av: string) => `${navn} er returnert fra ${av}`,
   manglerFullmakt: (av: string) => `${av} har svart at fullmakten mangler`,
   sitat: (tekst: string) => `«${tekst}»`,

@@ -43,10 +43,12 @@
 
   const navn = $derived(brevnavnet(pakke));
   const h = $derived(pakke.handling);
-  const { hindring, tekstendring } = $derived(svaret);
+  const { hindring, bortfalt, tekstendring } = $derived(svaret);
   const venter = $derived(!h);
   const uendret = $derived(!h && !hindring);
   const utenFullmakt = $derived(h?.handling === 'returnert' && h.grunn === 'fullmakt');
+  /** Svaret bygger på en dato som er endret, så det må vurderes på nytt før det legges fram for en annen. */
+  const vurderesPaaNytt = $derived(utenFullmakt && !!pakke.kravendring);
   const erUtkast = $derived(h?.handling === 'trukket' && !!onutkastet);
 
   const DOEGN = 24 * 60 * 60 * 1000;
@@ -77,12 +79,20 @@
             : []),
         ].join(' '),
         hindring ? `${hindring} ${T.ingentingErSendt}` : T.ingentingErSendt,
-        ...(hindring && !pakke.kan_trekkes ? [T.endretSakMaa(pakke.saksbehandler)] : []),
+        ...(hindring && !pakke.kan_trekkes
+          ? [(bortfalt ? T.endretSakBortfalt : T.endretSakMaa)(pakke.saksbehandler)]
+          : []),
         ...(pakke.kan_trekkes && kontraktAktiv
-          ? [hindring ? T.taTilbakeOgSeOver : T.alleKanTaTilbake]
+          ? [!hindring ? T.alleKanTaTilbake : bortfalt ? T.taTilbakeBortfalt : T.taTilbakeOgSeOver]
           : []),
       ];
     if (h.handling === 'trukket') return [T.tokTilbakeFra(h.av, pakke.godkjenner, h.tidspunkt)];
+    if (vurderesPaaNytt)
+      return [
+        T.kravendring(pakke.kravendring!, pakke.saksbehandler),
+        T.ingentingErSendt,
+        ...(onutkastet ? [T.seOverEndringen] : []),
+      ];
     return [...(utenFullmakt ? [T.velgEnMed(fullmaktsleddet(beloep))] : []), T.ingentingErSendt];
   });
 </script>
@@ -105,7 +115,9 @@
     </p>
   {/if}
   {#each linjer as linje, i (i)}<p>{linje}</p>{/each}
-  {#if h && !utenFullmakt && !onutkastet}<p>{T.ikkeUtkastHer(pakke.saksbehandler)}</p>{/if}
+  {#if h && (!utenFullmakt || vurderesPaaNytt) && !onutkastet}<p>
+      {T.ikkeUtkastHer(pakke.saksbehandler)}
+    </p>{/if}
   <div class="knapper">
     {#if venter}
       <Knapp
@@ -121,7 +133,7 @@
           aria-describedby={`${uid}-tittel`}
           onclick={ontatilbake}>{tarTilbake ? T.tarTilbake : T.taTilbake}</Knapp
         >
-      {:else if utenFullmakt}
+      {:else if utenFullmakt && !vurderesPaaNytt}
         <Knapp variant="primaer" aria-describedby={`${uid}-tittel`} onclick={onnygodkjenner}
           >{T.velgAnnen}</Knapp
         >
