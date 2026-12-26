@@ -355,7 +355,9 @@ function utsagnstekst(u: Utsagn, t: Tekst): string {
       const medFristen = etterAkseptfristen(svar.akseptfrist, registrertDato(nytt))
         ? ORD.aksept.etterFristen(aksept, norskDato(svar.akseptfrist!))
         : aksept;
-      return u.utfall ? [medFristen, ...detDenFoererTil(u.utfall, j)].join(' ') : medFristen;
+      return u.utfall && ('forholdet' in u.utfall || 'saken' in u.utfall)
+        ? [medFristen, ...detDenFoererTil(u.utfall, j)].join(' ')
+        : medFristen;
     }
     case 'trekk': {
       const krav = j.krav(u.gjelder);

@@ -418,11 +418,15 @@ describe('utfallet i godtakelsen og trekket (FM-77)', () => {
     }
   });
 
-  it('er ikke med i vederlaget og fristen', () => {
+  it('er med i vederlaget og fristen (FM-77)', () => {
     const s = sakenMedKravene();
     s.send(...svaret(s, 'vederlag', VEDERLAG_DELVIS[0]));
-    expect(utfalletI(s.send(...godta(s, 'vederlag')))).toBeUndefined();
-    expect(utfalletI(s.send('TE', { type: 'trekk', spor: 'frist' }))).toBeUndefined();
+    expect(utfalletI(s.send(...godta(s, 'vederlag')))).toMatchObject({
+      poster: [{ krevd: { beloep: 125000 }, godtatt: { beloep: 100000 } }],
+    });
+    expect(utfalletI(s.send('TE', { type: 'trekk', spor: 'frist' }))).toEqual({
+      kravet: 'trukket',
+    });
   });
 });
 

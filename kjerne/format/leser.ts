@@ -390,6 +390,8 @@ function lesNyttVederlagssvar(v: Data, dokument: string, sti: string): Svar {
       virkninger: [],
       linje: '',
       sammenfall: false,
+      godkjenner_hele_kravet: v.godkjenner_hele_kravet as boolean,
+      ...(v.maa_godtas_paa_nytt === true ? { maa_godtas_paa_nytt: true } : {}),
       innsigelser_lest_med: [],
     },
     uoversatt: true,
@@ -409,12 +411,27 @@ function lesSvar(v: unknown, dokument: string, sti: string): Svar {
   const standpunkter = standpunkterISvaret(spor, e, sti);
   if (spor === 'vederlag' && standpunkter.some((s) => s.art === 'beloep'))
     throw new Uforstaatt(`${sti}: svaret på vederlagskravet lagres uten utregningen (VS-U165)`);
+  const grunnlag = e.beslutningsgrunnlag as Data;
+  if (spor === 'frist' && !e.bare_varselet && standpunkter.some((s) => s.art === 'dager')) {
+    if ('sammenfall' in grunnlag || typeof e.godkjenner_hele_kravet !== 'boolean')
+      throw new Uforstaatt(`${sti}: fristsvaret skal lagre om hele kravet godkjennes`);
+  } else if (
+    typeof grunnlag.sammenfall !== 'boolean' ||
+    'godkjenner_hele_kravet' in e ||
+    'maa_godtas_paa_nytt' in e
+  )
+    throw new Uforstaatt(`${sti}: sammenfall mangler`);
   const beslutningsgrunnlag = lesBeslutningsgrunnlag(
     spor,
     e.beslutningsgrunnlag,
     standpunkter,
     `${sti}.beslutningsgrunnlag`
   );
+  if (spor === 'frist' && typeof e.godkjenner_hele_kravet === 'boolean') {
+    beslutningsgrunnlag.godkjenner_hele_kravet = e.godkjenner_hele_kravet;
+    if (e.maa_godtas_paa_nytt === true) beslutningsgrunnlag.maa_godtas_paa_nytt = true;
+    beslutningsgrunnlag.sammenfall = false;
+  }
   SVARLESING[spor].kontrollerUtregningen?.(
     standpunkter,
     e.utregning as Data,

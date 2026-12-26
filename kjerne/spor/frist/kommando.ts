@@ -509,6 +509,21 @@ function fristIkkeRegistrert(
 /** Skrivingen i fristen (`SKRIVING`). */
 export const SKRIVING_I_FRISTEN = {
   kravinnhold: fristeneSomLagres,
+  svaret: (svar) => {
+    const {
+      godkjenner_hele_kravet: godkjennerHeleKravet,
+      maa_godtas_paa_nytt: maaGodtas,
+      ...grunnlag
+    } = svar.beslutningsgrunnlag as Record<string, unknown>;
+    if (godkjennerHeleKravet === undefined) return svar;
+    delete grunnlag.sammenfall;
+    return {
+      ...svar,
+      godkjenner_hele_kravet: godkjennerHeleKravet,
+      ...(maaGodtas ? { maa_godtas_paa_nytt: maaGodtas } : {}),
+      beslutningsgrunnlag: grunnlag,
+    };
+  },
   kontekstsperre: fristIkkeRegistrert,
 } satisfies Sporsskriving;
 

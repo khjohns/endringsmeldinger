@@ -76,6 +76,8 @@ import {
   Uforstaatt,
 } from '../format/skjema.ts';
 import { utled, utledJournal } from '../sakstyper/register.ts';
+import { utfalletIKravsporet } from '../utledning/kravsutfall.ts';
+import { harGodtattSvarPaaKravet } from '../utledning/aksepten.ts';
 import { svaretPaaForholdet } from '../utledning/gjeldende.ts';
 import { paaberopelseFor } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
@@ -103,7 +105,7 @@ import {
   type Part,
   type Sakskode,
   type Spor,
-  type Forholdsutfall,
+  type Brevutfall,
   type Svar,
   type Tittelopplysninger,
   type Vedlegg,
@@ -283,7 +285,15 @@ function frysSvarene(
     const f = iBrevet === null ? svaretPaaForholdet(p, paaberopelse(s)) : null;
     const forskyvning = iBrevet ?? (f ? lagFraForholdet(f, f.beslutningsgrunnlag) : 0);
     s.beslutningsgrunnlag = lagret(
-      frys(s, paaberopelse(s), kjerne.regler, forskyvning, kravet(s), foer)
+      frys(
+        s,
+        paaberopelse(s),
+        kjerne.regler,
+        forskyvning,
+        kravet(s),
+        foer,
+        harGodtattSvarPaaKravet(p, s.spor as Spor, s.gjelder as string)
+      )
     );
   }
 }
@@ -449,13 +459,14 @@ function lagtTil(k: Dokumentkommando, u: Utledning, nyId: () => string, bundne: 
   };
 }
 
-/** `utfall` når trekket eller aksepten gjelder forholdet (FM-77). */
-function iForholdet(
+/** `utfall` i trekket eller godtakelsen (FM-77). */
+function utfalletIBrevet(
   spor: Spor,
   u: Utledning,
   handling: Parameters<typeof utfalletIForholdet>[1]
-): { utfall?: Forholdsutfall } {
-  const utfall = spor === 'forhold' ? utfalletIForholdet(u, handling) : undefined;
+): { utfall?: Brevutfall } {
+  const utfall =
+    spor === 'forhold' ? utfalletIForholdet(u, handling) : utfalletIKravsporet(u, spor, handling);
   return utfall ? { utfall } : {};
 }
 
@@ -529,7 +540,7 @@ function dokument(
             art: 'aksept',
             gjelder: k.svar,
             regelversjon: k.regelversjon,
-            ...iForholdet(k.spor, u, { art: 'aksept', gjelder: k.svar }),
+            ...utfalletIBrevet(k.spor, u, { art: 'aksept', gjelder: k.svar }),
           },
         ],
       };
@@ -540,7 +551,7 @@ function dokument(
             id: nyId(),
             art: 'trekk',
             gjelder: u.spor[k.spor].gjeldendeKrav!.id,
-            ...iForholdet(k.spor, u, { art: 'trekk' }),
+            ...utfalletIBrevet(k.spor, u, { art: 'trekk' }),
           },
         ],
       };

@@ -195,6 +195,7 @@ export function sammenfallet(
 export function sammenfallStemmer(svar: Svar, krav: Krav | undefined): boolean {
   const { sammenfall, virkninger } = svar.beslutningsgrunnlag;
   const godkjenner = godkjennerHeleKravet(svar, virkninger);
+  if (svar.beslutningsgrunnlag.godkjenner_hele_kravet === true && !sammenfall) return godkjenner;
   if (sammenfall || !godkjenner) return sammenfall === godkjenner;
   const lestMed = svar.beslutningsgrunnlag.innsigelser_lest_med.length;
   const taus =

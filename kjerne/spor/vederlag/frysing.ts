@@ -335,16 +335,23 @@ export function postlisten(
 function prinsipaltIVederlaget(svar: Svarinnhold): Utfall {
   let beloepet = 0n;
   const uten: string[] = [];
+  const oppgjoersformer: NonNullable<Utfall['oppgjoersformer']> = [];
   if ('poster' in svar.utregning) {
     for (const post of utregningIVederlaget(svar.utregning).poster) {
       const foerste = post.lag[0]!;
+      if (foerste.oppgjoer)
+        oppgjoersformer.push({ gjelder: post.gjelder, oppgjoer: foerste.oppgjoer });
       if (foerste.oppgjoer?.form === 'tapt' || foerste.oppgjoer?.form === 'avslaatt') continue;
       const bel = beloep(foerste.beloep);
       if (bel === null) uten.push(post.gjelder);
       else beloepet += bel;
     }
   }
-  return { beloep: tilTall(beloepet), ...(uten.length ? { uten_fast_beloep: uten } : {}) };
+  return {
+    beloep: tilTall(beloepet),
+    ...(uten.length ? { uten_fast_beloep: uten } : {}),
+    ...(oppgjoersformer.length ? { oppgjoersformer } : {}),
+  };
 }
 
 /**

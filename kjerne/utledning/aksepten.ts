@@ -4,7 +4,7 @@
  */
 
 import { dokumenterI } from '../format/leser.ts';
-import type { Svar } from '../typer.ts';
+import { erKravspor, type Svar } from '../typer.ts';
 import { frafaller } from '../spor/forhold/utledning.ts';
 import type { Bakover, Enighet, Sporutledning, Ugyldig, Utledning, Utsagn } from './typer.ts';
 
@@ -14,6 +14,21 @@ export const enighetenOm = (
   svar: Pick<Svar, 'id'>
 ): Enighet | null =>
   [enighet, ...enigheterOmEldreSvar].find((e) => e?.grunnlag.svar === svar.id) ?? null;
+
+/** VS-U146 punkt 12: tidligere godtakelse av et svar på samme krav. */
+export function harGodtattSvarPaaKravet(
+  u: Utledning,
+  spor: Svar['spor'],
+  gjelder: string
+): boolean {
+  if (!erKravspor(spor)) return false;
+  const svarene = new Set(
+    u.spor[spor].svar.filter((svar) => svar.gjelder === gjelder).map((svar) => svar.id)
+  );
+  return [...dokumenterI(u.journal)].some((d) =>
+    d.utsagn.some((a) => a.art === 'aksept' && svarene.has(a.gjelder))
+  );
+}
 
 /**
  * Hvorfor en aksept av svaret strider mot journalen, eller `null`.
@@ -27,6 +42,8 @@ export function akseptenStrider(
   if (svaret && u.bortfall[svaret.gjelder])
     return 'en aksept av et svar på et krav etter at det er falt bort (OV-U144)';
   // GR-U9 også for et frafall i et svar som ikke lenger er gjeldende (#2022 punkt 3).
+  if (svaret && erKravspor(svaret.spor) && u.spor[svaret.spor].gjeldendeSvar?.id !== gjelder)
+    return 'en aksept av et eldre svar (VS-U146 punkt 12)';
   if (svaret?.spor === 'forhold' && frafaller(svaret)) return 'en aksept av et frafall (GR-U9)';
   if (sporet && u.spor[sporet].enighet && u.spor[sporet].gjeldendeSvar?.id === gjelder)
     return 'en aksept av et svar med registrert enighet (GR-U8)';

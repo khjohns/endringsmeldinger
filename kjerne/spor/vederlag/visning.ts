@@ -26,7 +26,13 @@ import {
   utregningIVederlaget,
   type FasteBeloep,
 } from './format.ts';
-import { etterBeregningsregel, type Beregningsregel, type Part, type Svar } from '../../typer.ts';
+import {
+  etterBeregningsregel,
+  type Beregningsregel,
+  type Part,
+  type Svar,
+  type Utfall,
+} from '../../typer.ts';
 import { lagFraForholdet } from '../forhold/frysing.ts';
 
 /**
@@ -138,6 +144,7 @@ export interface VederlagetISakslisten {
 export interface BeloepeneIEnigheten {
   beloep: number | null;
   uten_fast_beloep: string[];
+  oppgjoersformer?: Utfall['oppgjoersformer'];
   /**
    * Bare når kravet mot det bestridte i en endringsordre er avslått: postene som står som før
    * (EO-U73 ledd 1). `beloep` er `null` når ingen av de andre postene har et fast beløp.
@@ -175,6 +182,9 @@ function beloepeneIEnigheten(
   return {
     beloep: beloepet,
     uten_fast_beloep: posteneUtenFastBeloep(enighet.grunnlag.utfall.uten_fast_beloep ?? [], krav),
+    ...(enighet.grunnlag.utfall.oppgjoersformer
+      ? { oppgjoersformer: enighet.grunnlag.utfall.oppgjoersformer }
+      : {}),
     ...(avslaatt && { avslaatt }),
   };
 }
