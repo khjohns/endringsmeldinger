@@ -1258,8 +1258,9 @@ sted = [
   "kjerne/spor/vederlag/tekst.ts:oppgjoersruten",
   "kjerne/spor/vederlag/ordlyd.ts:VEDERLAGET_I_BLANKETTEN",
 ]
-belegg = ["OV-U115 punkt 5a", "NS 8407 punkt 34.2.1"]
+belegg = ["OV-U115 punkt 5a", "NS 8407 punkt 34.2.1", "VS-U167"]
 utfall = "med videre"
+endring = "Svaret kan også si at enhetsprisene bare justeres slik byggherren måtte forstå, hvis varselet etter punkt 34.3.3 kom for sent (VS-U167)."
 grunn = "Verken feilkode eller feilinnføring. for denne teksten. Sammendraget prøves av F3162n."
 dekning = "delvis"
 i_det_nye = "Brevtekst: oppgjørsformen: berOmTilbud i modellen. Mangler teksten."

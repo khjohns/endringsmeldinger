@@ -6,7 +6,7 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 - **Definisjonen og egenskapen** er i [modellen med hele brev](https://github.com/khjohns/endringsmeldinger/tree/0ab01018/docs/vedlegg/bevis-hele-brev-2026-12-25) på `0ab01018`. En rad merket **R** er en regel modellen avviker fra. Rettingene i modellen etter kontrollen fra Codex er ikke kontrollert av andre.
 - **«Ikke i modellen»** har grunnen i raden.
 - **Fasiten** er ID-ene i [fasit.md](fasit.md).
-- **Svarene 59 B, 61 A, 62–64 A, 66 A, 67 B, 68 A, 69 A, 70 A, 71–73 B, 75 A, 76 D, 77 D, 78 C, 79 A, 80 A og V30, V31 og V33** er kommet etter `0ab01018`. Radene om dem er merket «**Må kontrolleres i modellen**» til modellen er rettet, eller «Ikke i modellen» ([#3498](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074300465)).
+- **Svarene 59 B, 61 A, 62–64 A, 66 A, 67 B, 68 A, 69 A, 70 A, 71–73 B, 75 A, 76 D, 77 D, 78 C, 79 A, 80 A, 81 A og V30, V31 og V33** er kommet etter `0ab01018`. Radene om dem er merket «**Må kontrolleres i modellen**» til modellen er rettet, eller «Ikke i modellen» ([#3498](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074300465)).
 
 ## Felles og vedtak 1
 
@@ -113,6 +113,9 @@ Til [vedtaksteksten](../../plans/vedtak.md#samlevedtak-dokumentene-og-varslene) 
 | V7 (under) | Byggherren må svare på varselet | Punkt 34.3.3 annet ledd, VS-U110 | `varseletKanBesvares`. At byggherren må svare, er ikke i modellen, som ikke avgjør hva taushet fører til | – | C8, N38 |
 | V7 (under) b | Byggherren kan avslå at enhetsprisene justeres, og samtidig gjøre innsigelsen etter punkt 34.3.3 | 72 B, VS-U158 | **Må kontrolleres i modellen** | – | N65 |
 | V7 (under) c | Avslaget står foran innsigelsen etter punkt 34.1.3, og regningsarbeidet foran avslaget. Innsigelsen etter punkt 34.1.3 begrenser også dem | V30, V31 og V33, VS-U160. For avslaget uten regningsarbeid følger begrensningen av V38, som er godkjent | **Må kontrolleres i modellen** | – | N69 |
+| V7 (under) d | Krever byggherren et tilbud, kan de likevel si at prisene bare justeres slik de måtte forstå hvis avslaget ikke fører fram, eller hvis posten ikke er regningsarbeid. Det blir ikke enighet om kravposten | 81 A, VS-U167, OV-U115 punkt 5a, 23 og 25 | **Må kontrolleres i modellen** | – | N76 |
+| V7 (under) e | Mener byggherren regningsarbeid, eller avslår de oppgjørsformen uten å si hvilken som gjelder, sier de med innsigelsen etter 34.3.3 også hva som gjelder hvis enhetsprisene likevel gjelder | OV-U115 punkt 23. Uten en annen oppgjørsform er det et arbeidsvalg (VS-U167) | **Må kontrolleres i modellen** | – | – |
+| Innsigelsene | Ingen valg byggherren gjør i svaret, fjerner muligheten til å gjøre gjeldende at et varsel eller et svar kom for sent | 81 A, VS-U168, punkt 5 tredje ledd | **Må kontrolleres i modellen** | – | N76 |
 | Kontrakten endrer | 34.1.3 gjelder bare nedsatt produktivitet og forstyrrelser i byggherrens kontrakter | OV-U89 punkt 1, 2 og 5 | Ikke i modellen, som følger NS 8407 uten endringer | – | F68 |
 | Andre meldinger | Sendes som innlegg og leses ikke | 34 A | Ikke i modellen. Ingen regel leser dem | – | F63 |
 
