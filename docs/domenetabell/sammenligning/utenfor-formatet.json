@@ -1,0 +1,281 @@
+{
+ "F-MM-D": {
+  "grunn": "Et varsel i et dokument virker ikke alene. Kan skrives om når kravet kan vise til dokumentet",
+  "proevde": "D",
+  "kilder": [
+   "MM-U1",
+   "AV-1126",
+   "V-B13-PREKLUSJON",
+   "OV-U5",
+   "MM-U9",
+   "V-SK12"
+  ]
+ },
+ "F-MM-D-godtatt": {
+  "grunn": "Et varsel i et dokument virker ikke alene. Kan skrives om når kravet kan vise til dokumentet",
+  "proevde": "D, steg 4 når TE har godtatt svaret først. MM-U34 punkt 4 og 11: byggherren kan likevel sende et nytt svar på fristen",
+  "kilder": [
+   "KA-U1",
+   "KA-U10",
+   "MM-U50",
+   "MM-U1",
+   "MM-U3",
+   "MM-U8",
+   "MM-U34"
+  ]
+ },
+ "F-MM-D-itide": {
+  "grunn": "Et varsel i et dokument virker ikke alene. Kan skrives om når kravet kan vise til dokumentet",
+  "proevde": "D: varselet registreres etter at byggherren har sagt at det kom i tide (samspillsreview av #308)",
+  "kilder": [
+   "OV-U5",
+   "MM-U1",
+   "MM-U8",
+   "MM-U50",
+   "KA-U1",
+   "KA-U10"
+  ]
+ },
+ "F-MM-D-kravvarsel": {
+  "grunn": "Et varsel i et dokument virker ikke alene. Kan skrives om når kravet kan vise til dokumentet",
+  "proevde": "VS-U34 og MM-U1: varselet TE legger til i et fristkrav sendt i appen, står som et eget registrert brev før kravet (C1 i #2056). Datoen gjelder varselet, ikke kravet, og kravet er ikke registrert korrespondanse",
+  "kilder": [
+   "VS-U34",
+   "MM-U1"
+  ]
+ },
+ "F-VS-07b": {
+  "grunn": "Et varsel i et dokument virker ikke alene. Kan skrives om når kravet kan vise til dokumentet",
+  "proevde": "OV-U5, VS-U16, OV-U15: etter vederlagskravet avvises et varsel fra appen, et tidligere varsel registreres, og der TE krever endring avvises innsigelsen mot det",
+  "kilder": [
+   "OV-U5",
+   "VS-U16",
+   "MM-U8",
+   "MM-U50"
+  ]
+ },
+ "F-MM-RETT1": {
+  "grunn": "Et varsel i et dokument virker ikke alene. Kan skrives om når kravet kan vise til dokumentet",
+  "proevde": "#1309: TE retter datoen for et varsel lagt til som korrespondanse til en tidligere dato, og rettingen gjelder straks",
+  "kilder": [
+   "MM-U59",
+   "MM-U63",
+   "VS-U58",
+   "OV-U123"
+  ]
+ },
+ "F-MM-VS-U34-34.1.2": {
+  "grunn": "Et varsel i et dokument virker ikke alene. Kan skrives om når kravet kan vise til dokumentet",
+  "proevde": "VS-U34, VS-U125: varselet etter punkt 34.1.2 oppgitt i kravet står som eget registrert varsel før kravet",
+  "kilder": [
+   "VS-U34",
+   "VS-U125",
+   "MM-U1"
+  ]
+ },
+ "F-MM-VS-U34-34.1.3": {
+  "grunn": "Et varsel i et dokument virker ikke alene. Kan skrives om når kravet kan vise til dokumentet",
+  "proevde": "VS-U34, VS-U86: varselet etter punkt 34.1.3 oppgitt i kravet har datoen for utgiftene, og kravet oppgir den ikke",
+  "kilder": [
+   "VS-U34",
+   "MM-U1"
+  ]
+ },
+ "F-MM-VS-U34-begge": {
+  "grunn": "Et varsel i et dokument virker ikke alene. Kan skrives om når kravet kan vise til dokumentet",
+  "proevde": "VS-U34: varslene etter punkt 34.1.2 og 34.1.3 oppgitt i kravet i hvert sitt dokument er to registreringer",
+  "kilder": [
+   "VS-U34",
+   "MM-U1"
+  ]
+ },
+ "F-MM-VS-U96-samme-dokument": {
+  "grunn": "Et varsel i et dokument virker ikke alene. Kan skrives om når kravet kan vise til dokumentet",
+  "proevde": "VS-U96, D-11 i BF-51: samme dokument for punkt 34.1.2 og en kravpost er én registrering med begge varslene",
+  "kilder": [
+   "VS-U96"
+  ]
+ },
+ "F-MM-OV-U118": {
+  "grunn": "Et krav eller svar i et dokument endrer ikke utfallet",
+  "proevde": "OV-U118: et vederlagskrav lagt til, sendt før totalentreprenørens siste krav i sporet, prøves mot kravversjonene sendt før det. Kontrollsaken er det samme brevet sendt samme dag som det siste kravet, som blir gjeldende etter rekkefølgen (OV-U104)",
+  "kilder": [
+   "OV-U118",
+   "OV-U104",
+   "KA-U56",
+   "OV-U102"
+  ]
+ },
+ "F-3222-1": {
+  "grunn": "Et krav eller svar i et dokument endrer ikke utfallet",
+  "proevde": "FO-U10 punkt 1 og 2: totalentreprenøren krever 6 dager, og svaret lagt til sier at kravet om antall dager kom for sent uten å oppgi dagene, og godkjenner 6 dager subsidiært. Dagene er ikke godkjent prinsipalt, så totalentreprenøren kan velge forsering (#3222)",
+  "kilder": [
+   "FO-U10",
+   "VS-U88"
+  ]
+ },
+ "F-3222-1-kontroll": {
+  "grunn": "Et krav eller svar i et dokument endrer ikke utfallet",
+  "proevde": "Kontrollsaken til F-3222-1: det samme svaret uten innsigelsen godkjenner alle dagene, og totalentreprenøren kan ikke velge forsering",
+  "kilder": [
+   "FO-U10",
+   "GR-U38"
+  ]
+ },
+ "F-3222-2": {
+  "grunn": "Et krav eller svar i et dokument endrer ikke utfallet",
+  "proevde": "GR-U38, VS-U88 punkt 15: totalentreprenøren godtar svaret lagt til der dagene byggherren måtte forstå, ikke er oppgitt. Aksepten gjelder hele svaret, enigheten står uten antall dager, og fristen flyttes ikke (#3222)",
+  "kilder": [
+   "GR-U38",
+   "VS-U88"
+  ]
+ },
+ "F-3222-3": {
+  "grunn": "Et krav eller svar i et dokument endrer ikke utfallet",
+  "proevde": "VS-U96 punkt 9 og 12: et svar lagt til på samme kravversjon, som ikke sier noe om kravet om antall dager, leses med innsigelsen fra svaret før. Dagene fra svaret før gjentas ikke, og partene er ikke enige (#3222)",
+  "kilder": [
+   "VS-U88",
+   "VS-U96"
+  ]
+ },
+ "F-3231-3": {
+  "grunn": "Et krav eller svar i et dokument endrer ikke utfallet",
+  "proevde": "Et krav med fast sum mot et fradrag uten beløp er sendt utenfor løsningen og lagt til. I en ny kravversjon kan kravposten stå, settes ned, trekkes og tas inn igjen, men ikke økes før byggherren har bedt om tilbud for den (EO-U66, EO-U68, EO-U69)",
+  "kilder": [
+   "EO-U58",
+   "EO-U66",
+   "EO-U59",
+   "EO-U68",
+   "OV-U115",
+   "EO-U69"
+  ]
+ },
+ "F-3231-4": {
+  "grunn": "Et krav eller svar i et dokument endrer ikke utfallet",
+  "proevde": "Et krav etter enhetspriser mot et fradrag med beløp er sendt utenfor løsningen og lagt til. I en ny kravversjon kan kravposten stå uendret, også når den er trukket og tas inn igjen, eller få fast sum (EO-U66, EO-U68)",
+  "kilder": [
+   "EO-U58",
+   "EO-U66",
+   "EO-U59",
+   "EO-U68",
+   "OV-U115"
+  ]
+ },
+ "F-3231-5": {
+  "grunn": "Et krav eller svar i et dokument endrer ikke utfallet",
+  "proevde": "Et krav med fast sum mot et fradrag uten beløp er sendt før det siste kravet og lagt til etter det. Kravposten kan stå eller settes ned i en ny kravversjon, men ikke økes (EO-U68, OV-U118)",
+  "kilder": [
+   "EO-U68"
+  ]
+ },
+ "F-3231-6": {
+  "grunn": "Et krav eller svar i et dokument endrer ikke utfallet",
+  "proevde": "Kravet mot et fradrag med beløp i den særskilte vederlagsjusteringen har fast sum når det sendes fra løsningen, og et krav etter enhetspriser som er lagt til, kan stå uendret (EO-U58, EO-U66, EO-U68)",
+  "kilder": [
+   "EO-U58",
+   "EO-U66",
+   "EO-U68"
+  ]
+ },
+ "F-3231-7": {
+  "grunn": "Et krav eller svar i et dokument endrer ikke utfallet",
+  "proevde": "Kravposten er trukket i det siste kravet, og et krav lagt til mellom de to første versjonene satte den ned. Tas den inn igjen, måles beløpet mot det kravet som ble sendt sist med posten (EO-U68, OV-U118)",
+  "kilder": [
+   "EO-U68",
+   "OV-U115"
+  ]
+ },
+ "F-3231-8": {
+  "grunn": "Et krav eller svar i et dokument endrer ikke utfallet",
+  "proevde": "En kravpost på regningsarbeid mot et fradrag med beløp er sendt utenfor løsningen og lagt til. I en ny kravversjon kan kravposten stå uendret eller få fast sum (EO-U66, EO-U70)",
+  "kilder": [
+   "EO-U70",
+   "EO-U58"
+  ]
+ },
+ "F-1600-1": {
+  "grunn": "Et varsel i et dokument virker ikke alene. Kan skrives om når kravet kan vise til dokumentet",
+  "proevde": "VS-U86 punkt 10: totalentreprenøren legger til et eget varsel etter punkt 32.2 etter byggherrens svar. Svaret står med påberopelsen det gjaldt, og revisjonen gjelder det egne varselet (#1600)",
+  "kilder": [
+   "VS-U86",
+   "MM-U50"
+  ]
+ },
+ "F-1600-2": {
+  "grunn": "Et krav eller svar i et dokument endrer ikke utfallet",
+  "proevde": "VS-U86 punkt 6 og 10, MM-U63: en eldre påberopelse er varselet etter punkt 32.2 når den er sendt før det egne varselet. Rettes datoen for det egne varselet til samme dag, gjelder revisjonen det egne varselet, og svaret før står (#1600)",
+  "kilder": [
+   "VS-U86",
+   "OV-U102",
+   "MM-U63"
+  ]
+ },
+ "F-1651-3": {
+  "grunn": "Et krav eller svar i et dokument endrer ikke utfallet",
+  "proevde": "MM-U63 og VS-U86 punkt 6: en eldre påberopelse som er det første varselet etter punkt 32.2, rettes til en tidligere dato, også før det egne varselet (#3285)",
+  "kilder": [
+   "MM-U63",
+   "VS-U86"
+  ]
+ },
+ "BF-48C": {
+  "grunn": "Et varsel i et dokument virker ikke alene. Kan skrives om når kravet kan vise til dokumentet",
+  "proevde": "Totalentreprenøren legger til det særskilte varselet etter punkt 34.1.3 som korrespondanse, med datoen utgiftene ble kjent",
+  "kilder": [
+   "VS-U86",
+   "VS-U83",
+   "VS-U82",
+   "VS-U100",
+   "VS-U96",
+   "VS-U85",
+   "VS-U98"
+  ]
+ },
+ "BF-49": {
+  "grunn": "Et krav eller svar i et dokument endrer ikke utfallet",
+  "proevde": "Partene legger til korrespondanse sendt utenfor løsningen",
+  "kilder": [
+   "OV-U98",
+   "OV-U123",
+   "OV-U84",
+   "OV-U5",
+   "VS-U80",
+   "VS-U81",
+   "OV-U103",
+   "OV-U118",
+   "MM-U59",
+   "OV-U6",
+   "OV-U124",
+   "VS-U40",
+   "MM-U2",
+   "OV-U102",
+   "OV-U119",
+   "OV-U120",
+   "OV-U130",
+   "OV-U131"
+  ]
+ },
+ "BF-50": {
+  "grunn": "Et krav eller svar i et dokument endrer ikke utfallet",
+  "proevde": "Totalentreprenøren retter datoen for et varsel eller et krav sendt utenfor løsningen",
+  "kilder": [
+   "MM-U59",
+   "MM-U63",
+   "VS-U58",
+   "VS-U122",
+   "EO-U49",
+   "MM-U50",
+   "OV-U144"
+  ]
+ },
+ "BF-51": {
+  "grunn": "Et varsel i et dokument virker ikke alene. Kan skrives om når kravet kan vise til dokumentet",
+  "proevde": "Vederlag og frist uten varsel eller krav fra totalentreprenøren",
+  "kilder": [
+   "KA-U2",
+   "OV-U97",
+   "OV-U99",
+   "OV-U3"
+  ]
+ }
+}

@@ -22,7 +22,7 @@ Statusen skrives ikke i raden. Skriptet leser den slik:
 | Status | Når |
 | --- | --- |
 | Faller | `utfall = "faller"`. Raden må vise til et vedtak som gjelder |
-| Bygget | `bygget` har testene som beviser regelen i den nye kjernen, som `"<fil>.test.ts: <navnet på testen>"`. Alle må finnes |
+| Bygget | `bygget` har testene som beviser regelen i den nye kjernen, som `"<fil>.test.ts: <navnet på testen>"`. Alle må finnes, og har raden `proeves`, må hver prøve ha minst én |
 | Gjenstår | Ellers, også når `utfall = "spørsmål"` |
 
 Serveren og basen byttes ikke. En regel der uten `endring` er derfor bygget når den har en feilinnføring eller en test med navn i `tester`. Har den bare navnet på en testfil, gjenstår det å finne testen.
@@ -38,6 +38,7 @@ Serveren og basen byttes ikke. En regel der uten `endring` er derfor bygget når
 | `tester` | Testene i dagens kode. For serveren og basen må de finnes, med hele navnet eller bare fila |
 | `utfall`, `endring` | `med videre`, `faller` eller `spørsmål`, og hva som blir annerledes i den nye kjernen |
 | `bygget` | Testene i den nye kjernen |
+| `proeves` | Valgfritt. Prøvene regelen trenger, når den kan være riktig ett sted og mangle et annet, for eksempel `["kjernen", "lagringen", "brevet", "visningen"]`. Da står testene i `bygget` etter navnet på prøven: `bygget = { kjernen = ["…"], brevet = ["…"] }`. Mangler én, gjenstår raden |
 | `foerst` | Hvorfor regelen er farlig å glemme |
 | `dekning`, `i_det_nye` | Hva modellen (`be6559c`) og prøven av kjernen hadde 25.12.2026. Vedlikeholdes ikke |
 | `tema` | Temaene raden står under i oversikten |
