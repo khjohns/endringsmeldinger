@@ -165,14 +165,13 @@ SELECT s.pakke_id, s.prosjekt_id, s.aktor_team_id, s.steg, s.godkjenner_id
    AND NOT EXISTS (SELECT 1 FROM koe.godkjenningshandling h WHERE h.pakke_id = s.pakke_id);
 GO
 
--- Aktøren i konteksten er på byggherrens side i et av kontraktsteamene (GFK-U34 punkt 3). Lest som
--- `nvarchar(2)` ville `BHX` bli `BH`, så lengden prøves også (#829 punkt 1).
+-- Aktøren i konteksten er på byggherrens side i et av kontraktsteamene (GFK-U34 punkt 3). At siden er
+-- en av kontraktens sider, prøver `kontraktsmedlem` (#829 punkt 1).
 CREATE FUNCTION koe_sikkerhet.paa_byggherrens_side(@prosjekt_id nvarchar(100))
 RETURNS TABLE WITH SCHEMABINDING AS RETURN
 SELECT m.tilgang
   FROM koe_sikkerhet.aktivt_kontraktsmedlem(@prosjekt_id) m
- WHERE TRY_CAST(SESSION_CONTEXT(N'koe_side') AS nvarchar(4000)) = N'BH'
-   AND DATALENGTH(TRY_CAST(SESSION_CONTEXT(N'koe_side') AS nvarchar(4000))) = 4;
+ WHERE TRY_CAST(SESSION_CONTEXT(N'koe_side') AS nvarchar(4000)) = N'BH';
 GO
 
 -- Aktøren i konteksten er godkjenneren i den åpne pakken.

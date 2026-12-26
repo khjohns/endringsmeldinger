@@ -480,7 +480,17 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
         kropp: { error: 'GODKJENNER_IKKE_I_TEAM' },
       });
       expect((await send(godkjenner, `${lagt.sti}/godkjenn`, kropp)).status).toBe(403);
-      // Prosedyren prøver det selv, også når konteksten sier byggherren.
+      // Radsikkerheten og prosedyren prøver det selv, uansett hva serveren setter i konteksten.
+      const forTe = {
+        ...kontekst(godkjenner),
+        side: 'TE' as const,
+        team: catendaId(o.prosjekt.teTeam)!,
+      };
+      expect(
+        await transaksjon(o.datalag.kjoeretid.pool, forTe, (f) =>
+          lesPakke(f, lagt.sakId, lagt.pakkeId)
+        )
+      ).toBe(null);
       await expect(
         transaksjon(o.datalag.kjoeretid.pool, kontekst(godkjenner), (f) =>
           registrerHandling(f, lagt.pakkeId, {
@@ -496,7 +506,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
     }
   });
 
-  it('en som er fjernet fra Catenda-prosjektet, kan ikke velges, også når medlemslisten i løsningen er gammel (DL-U17 punkt 6)', async () => {
+  it('en som er fjernet fra Catenda-prosjektet, har ingen svar i køen og kan ikke velges, også når medlemslisten i løsningen er gammel (DL-U17 punkt 6)', async () => {
     const eier = () => o.datalag.base.pool.request().input('p', o.prosjekt.id);
     const medlemmene = (
       await eier().query<{
@@ -518,8 +528,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
         .query(
           'UPDATE koe.app_membership_sync SET synced_at = DATEADD(hour, @t, SYSUTCDATETIME()) WHERE project_id = @p'
         );
+    const { pakkeId } = await leggFram();
     const { sakId, kommando } = await medAvslaget();
     const brev = await sett(o.bh, sakId, kommando);
+    const koen = (url: string) =>
+      kall(url, '/api/godkjenninger', { bruker: godkjenner, prosjektId: null });
+    const pakken = expect.objectContaining({ pakke_id: pakkeId });
+    expect((await koen(server.url)).kropp.godkjenninger).toContainEqual(pakken);
     const egen = await startServer(o, {
       catenda: {
         ...catendaFra(o.teammedlemmer),
@@ -531,6 +546,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
     });
     await alder(2);
     try {
+      expect((await koen(egen.url)).kropp.godkjenninger).toEqual([]);
       const svar = await kall(egen.url, `/api/kjerne/saker/${sakId}/godkjenninger`, {
         bruker: o.bh,
         prosjektId: o.prosjekt.id,
