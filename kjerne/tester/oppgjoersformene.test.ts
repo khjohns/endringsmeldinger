@@ -313,7 +313,13 @@ describe('innsigelsen etter punkt 34.1.3 uten fast beløp (VS-U153, VS-U160)', (
     });
     expect(teksten(s, kommando)).not.toContain(UANSETT);
     s.send('BH', kommando);
-    expect(lagene(s)).toMatchObject({ '34.1.3': 1, '34.3.3': 1, '34.3.2': 3 });
+    expect(lagene(s)).toEqual({
+      '34.1.3': 1,
+      '34.3': 'upaavirket',
+      '34.3.3': 1,
+      '34.3.2': 3,
+      beloep: 3,
+    });
   });
 
   it('RS-22: godtar regningsarbeidet uten vilkår, og et fast beløp med vilkår', () => {
