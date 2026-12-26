@@ -23,7 +23,7 @@ describe('svaret på påberopelsen av forholdet (BF-08, #2009)', () => {
     render(Vardensak, { kjernesak, spor: 'forhold' });
 
     await fireEvent.click(await screen.findByRole('button', { name: 'Svar på påberopelsen' }));
-    await fireEvent.click(screen.getByRole('radio', { name: 'Nei' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Ingen innsigelse' }));
     await fireEvent.click(screen.getByRole('radio', { name: 'Enig. Svaret er en endringsordre' }));
 
     // Utkastet står til det er sendt eller forkastet, også når et annet spor velges (BF-01 S-8).

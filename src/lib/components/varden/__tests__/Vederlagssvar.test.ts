@@ -22,8 +22,6 @@ import {
   skrevet,
 } from '#lib/kjernesak/__tests__/provejournal.ts';
 import type { TilBrevkontrollen } from '#lib/components/varden/Brevkontroll.svelte';
-import Demoforloep from '#lib/components/brukerforlop/Demoforloep.svelte';
-import { finnForloep } from '#lib/kjernesak/demosak.ts';
 import Vederlagssvar from '#lib/components/varden/Vederlagssvar.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { tomPost, tomtSvar, vederlagssvaret } from '#lib/components/varden/kommandoer.ts';
@@ -931,43 +929,60 @@ describe('knapperaden, den dempede henvisningen og datoene som rader (#3016)', (
 });
 
 describe('svaret etter en innsigelse mot varselet etter punkt 34.1.2 i et tidligere svar (#3015)', () => {
-  it('i BF-48C åpnes skjemaet og sier at innsigelsen står, også når svaret ennå ikke har sagt noe om å tie', async () => {
-    render(Demoforloep, {
-      forloep: finnForloep('BF-48C')!,
-      punkt: 'bh-har-mottatt-kravet',
-      onpunkt: () => {},
-      onstart: () => {},
+  it('sier skjemaet for svaret på det nye kravet at innsigelsen står', async () => {
+    const gjelder = utledJournal(svikt, KJERNE).spor.vederlag.gjeldendeKrav!;
+    const post = kravposterI(gjelder)[0]!.id;
+    const vurderinger = {
+      hovedkrav_varslet_i_tide: false,
+      kravposter: [
+        { gjelder: post, vurdering: 'godkjent', godkjent_beloep: 250000, aksepterer: true },
+      ],
+    };
+    const r = regnUtSvar(
+      'vederlag',
+      vurderinger,
+      { krav: gjelder, paaberopelse: utledJournal(svikt, KJERNE).spor.forhold.gjeldendeKrav },
+      KJERNE.regler
+    );
+    const besvart = skrevet(svikt, 'BH', {
+      type: 'brev',
+      svar: [
+        {
+          spor: 'vederlag',
+          gjelder: gjelder.id,
+          regelversjon: KJERNE.regler.versjon,
+          vurderinger,
+          resultat: { resultat: r.resultat, godkjent_beloep: r.godkjent_beloep },
+        },
+      ],
     });
-    await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
+    const nyttKrav = skrevet(besvart, 'TE', {
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: {
+        kravposter: [
+          { id: post, beskrivelse: 'Kravposten', oppgjoersform: 'tilbud', beloep: 260000 },
+        ],
+      },
+      utdypning: 'Kravet er oppdatert.',
+    });
+    await svarskjemaet(nyttKrav);
     expect(document.querySelector('[id$="-itide-standpunkt"]')?.textContent).toMatch(
       /Du har gjort gjeldende i brev \d+ av .+ at varselet/
     );
   });
 });
 
-describe('datoen for varselet når kravposten skifter oppgjørsform (VS-U96 punkt 2 og 22, #3411)', () => {
+describe('varselet når kravposten skifter oppgjørsform (VS-U96 punkt 2 og 22, #3411)', () => {
   const REGNINGSARBEID = { oppgjoersform: 'regningsarbeid' };
   const JUSTERT = { oppgjoersform: 'enhetspriser', justert: true };
-  /** P1 viser til et varsel før oppstart med en rettet dato, og har `post` i neste kravversjon. */
-  function medRettetVarsel(post: Record<string, unknown>) {
-    const vedlegget = {
-      vedlegg_id: 'v-1',
-      filnavn: 'varsel.pdf',
-      innhold_sha256: '0'.repeat(64),
-    };
-    let journal = skrevet(
-      medGrunnlag,
-      'TE',
-      {
-        type: 'varsel',
-        varsler: [{ hjemmel: '34.4', arbeid: 'Pumping' }],
-        sendt: '2026-10-10',
-        korrespondansetype: 'e_post',
-        beskrivelse: 'Varsel om pumping',
-        dokumentasjon: ['v-1'],
-      },
-      new Map([['v-1', vedlegget]])
-    );
+  const VARSELET_FOER_OPPSTART = 'Varselet før regningsarbeidet settes i gang';
+  /** P1 viser til et varsel før oppstart, og har `post` i neste kravversjon. */
+  function medVarselet(post: Record<string, unknown>) {
+    let journal = skrevet(medGrunnlag, 'TE', {
+      type: 'send_varsel',
+      varsler: [{ hjemmel: '34.4', arbeid: 'Pumping' }],
+    });
     const varsel = utledJournal(journal, KJERNE).spor.vederlag.kravpostvarsler[0]!.id;
     const krev = (p: Record<string, unknown>) => {
       const foer = utledJournal(journal, KJERNE).spor.vederlag.gjeldendeKrav;
@@ -980,7 +995,6 @@ describe('datoen for varselet når kravposten skifter oppgjørsform (VS-U96 punk
       });
     };
     krev({ ...REGNINGSARBEID, varsel: { art: 'gitt', varsel } });
-    journal = skrevet(journal, 'TE', { type: 'retting', gjelder: varsel, dato: '2026-10-09' });
     krev(post);
     return journal;
   }
@@ -991,15 +1005,15 @@ describe('datoen for varselet når kravposten skifter oppgjørsform (VS-U96 punk
     return kopien.textContent!;
   };
 
-  it('kontrollsak: med samme oppgjørsform står datoen for varselet kravposten viser til', async () => {
-    await svarskjemaet(medRettetVarsel(REGNINGSARBEID));
+  it('kontrollsak: med samme oppgjørsform står varselet kravposten viser til', async () => {
+    await svarskjemaet(medVarselet(REGNINGSARBEID));
     await radio(/^Regningsarbeid/);
-    expect(skjemateksten()).toMatch(/Varslet\s*9\. oktober 2026/);
+    expect(skjemateksten()).toContain(VARSELET_FOER_OPPSTART);
   });
 
-  it('skifter P1 til justerte enhetspriser, står ikke datoen for varselet før oppstart', async () => {
-    await svarskjemaet(medRettetVarsel(JUSTERT));
-    expect(skjemateksten()).not.toMatch(/Varslet\s*\d+\. \w+ 2026/);
-    expect(skjemateksten()).not.toContain('9. oktober 2026');
+  it('skifter P1 til justerte enhetspriser, gjelder svaret varselet etter punkt 34.3.3 og ikke varselet før oppstart', async () => {
+    await svarskjemaet(medVarselet(JUSTERT));
+    expect(skjemateksten()).not.toContain(VARSELET_FOER_OPPSTART);
+    expect(skjemateksten()).toMatch(/varselet etter punkt\s34\.3\.3 kom for sent/);
   });
 });

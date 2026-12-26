@@ -5,11 +5,11 @@
 
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { elementenesSpor, handlinger } from '../kommandoer/handlinger.ts';
+import { handlinger } from '../kommandoer/handlinger.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { KRAVSPOR, type Krav, type Kravspor, type Spor } from '../typer.ts';
-import { paaberopelsenErTrukket, varseletMedId } from '../utledning/bortfallet.ts';
+import { paaberopelsenErTrukket } from '../utledning/bortfallet.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { avsluttetAvTe, kanInngaaIEo } from '../utledning/predikater.ts';
 import { telling } from '../utledning/telling.ts';
@@ -225,23 +225,6 @@ describe('trekket av kravet i ett spor (VS-U146 punkt 20)', () => {
 });
 
 describe('aksepten av avslaget og endringsordren (OV-U150 punkt 1, 2 og 7)', () => {
-  it('SL-25: har byggherren bare svart på vederlagskravet, står det med svaret, og fristkravet faller bort', () => {
-    const s = medAvslag();
-    enDagTil(s);
-    s.send('BH', { type: 'brev', svar: [svaretPaaKravet(s, 'vederlag', VEDERLAG_DELVIS[0])] });
-    const vederlaget = s.krav('vederlag');
-    s.send('TE', lagtTil(aksepten(s, 'forhold'), 6));
-    const u = s.u();
-    expect(kravene(s, 'vederlag').staar).toEqual([vederlaget]);
-    expect(u.spor.vederlag.gjeldendeSvar).not.toBeNull();
-    expect(kravene(s, 'frist')).toMatchObject({ staar: [], bortfalt: [expect.any(String)] });
-    expect(s.avvisning('TE', { type: 'trekk', spor: 'frist' })).toEqual({
-      regel: 'FORHOLD_AVVIST',
-      melding:
-        'Totalentreprenøren har godtatt avslaget på forholdet, så kravet om fristforlengelse er falt bort.',
-    });
-  });
-
   it('SL-15: er endringsordren sendt, avvises aksepten og kan bare legges til som dokumentasjon', () => {
     const s = medAvslag();
     inngaarIEndringsordre(s);
@@ -282,34 +265,6 @@ describe('når saken er åpen (VS-U146 punkt 20)', () => {
     s.send('BH', { type: 'brev', svar: [svaretPaaForholdet(s, 'avslaatt')] });
     s.send('TE', aksepten(s, 'forhold'));
     expect(tilstanden(s)).toEqual(avsluttet);
-  });
-
-  describe('varselet etter punkt 33.4 er falt bort med aksepten, og et vederlagskrav står', () => {
-    const varsel = { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] };
-    const medNyttVarsel = () => {
-      const s = medAvslag();
-      const foerste = s.u().spor.frist.varsler['33.4']!.id;
-      expect(s.avvist('TE', varsel), 'kontrollsak').not.toBeNull();
-      enDagTil(s);
-      s.send('TE', vederlagskravet(300000)); // 7. oktober
-      s.send('TE', lagtTil(aksepten(s, 'forhold'), 6));
-      s.send('TE', varsel);
-      return { s, varslene: [foerste, s.u().spor.frist.varsler['33.4']!.id] };
-    };
-
-    it('varselet etter punkt 33.4 gis på nytt når det før aksepten er falt bort', () => {
-      const { s, varslene } = medNyttVarsel();
-      expect(s.u().begrensninger).toEqual([]);
-      expect(varslene[0]).not.toBe(varslene[1]);
-    });
-
-    it('hvert varsel etter punkt 33.4 har fortsatt sporet når to av dem er falt bort', () => {
-      const { s, varslene } = medNyttVarsel();
-      s.send('TE', TREKKET);
-      const sporet = elementenesSpor(s.u());
-      expect(varslene.map((id) => sporet.get(id))).toEqual(['frist', 'frist']);
-      expect(varseletMedId(s.u(), 'frist', varslene[0])?.id).toBe(varslene[0]);
-    });
   });
 
   it('SL-38: godkjenningen av en trukket påberopelse holder ikke saken åpen', () => {

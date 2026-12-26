@@ -302,26 +302,9 @@ describe('rapportsiden (BF-53)', () => {
     ]);
   });
 
-  it('kravet uten svar har datoen og dagene, og begge datoene med parten når de er ulike (U-9)', () => {
+  it('kravet uten svar har datoen og dagene (U-9)', () => {
     expect(cellen('KOE-9', 'svarVederlag')).toEqual([
       ['Svar ikke registrert', 'Sendt 20. nov. 2026', '32 dager'],
-    ]);
-    const to = structuredClone(rapport);
-    const koe = to.koene.find((k) => k.vederlag.uten_svar)!;
-    koe.vederlag.uten_svar!.sendt = [
-      { dato: '2026-11-12', oppgitt_av: 'TE' },
-      { dato: '2026-11-14', oppgitt_av: 'BH' },
-    ];
-    const v = rapportvisning(to);
-    const rad = v.grupper.flatMap((g) => g.rader).find((r) => r.sakId === koe.sak_id)!;
-    expect(
-      v
-        .celle(rad, 'svarVederlag', 'alle')[0]!
-        .linjer.slice(0, 2)
-        .map((l) => rent(l.tekst))
-    ).toEqual([
-      'Sendt 12. nov. 2026 ifølge totalentreprenøren',
-      'Sendt 14. nov. 2026 ifølge byggherren',
     ]);
   });
 

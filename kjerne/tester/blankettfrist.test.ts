@@ -155,21 +155,13 @@ describe('totalentreprenørens krav og varsel (BL-18, BL-23, BL-25)', () => {
     });
   });
 
-  it('varselet gitt utenfor løsningen er vedlagt, og brevet sier at totalentreprenøren opplyser det (VS-U51)', () => {
-    const s = sak();
-    s.send('TE', SVIKT);
-    const r = s.send('TE', FRISTKRAV);
-    expect(brevet(r)).toContain(
-      'Totalentreprenøren opplyser at krav om fristforlengelse ble varslet i totalentreprenørens brev av 28. september 2026 (punkt\u00a033.4). Brevet er vedlagt.'
-    );
-  });
-
-  describe('kilden til et varsel oppgitt i samme brev (VS-U34, MM-U58)', () => {
+  describe('kilden til varselet i kravet (VS-U34, MM-U58)', () => {
     const fremmed = '0a7d3c2b-5e6f-4a1b-8c9d-2e3f4a5b6c73';
     /** Avvisningen når `endre` har endret kildene i forhåndsvisningen kontrollen gjaldt. */
     const avvisningen = (endre: (forholdet: Kilde, varselet: Kilde) => void) => {
       const s = sak();
       const paaberopelsen = s.send('TE', SVIKT);
+      const varselbrevet = s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
       const { inndeling } = structuredClone(forhaandsvistBrev(s.visRad('TE', FRISTKRAV)!)!);
       const kilder: Kilde[] = [];
       JSON.stringify(inndeling, (felt, verdi: unknown) => {
@@ -179,12 +171,12 @@ describe('totalentreprenørens krav og varsel (BL-18, BL-23, BL-25)', () => {
       const [forholdet, varselet] = kilder;
       expect(kilder, 'brevet har én kilde til forholdet og én til varselet').toHaveLength(2);
       expect(forholdet!.dokument).toBe(paaberopelsen.event_id);
-      expect(s.journal.map((r) => r.event_id)).not.toContain(varselet!.dokument);
+      expect(varselet!.dokument).toBe(varselbrevet.event_id);
       endre(forholdet!, varselet!);
       return s.avvist('TE', { ...FRISTKRAV, inndeling });
     };
 
-    it('ID-en som er ny ved sendingen, er ikke et avvik', () => {
+    it('kontrollsak: med uendrede kilder godtas brevet', () => {
       expect(avvisningen(() => {})).toBeNull();
     });
 
