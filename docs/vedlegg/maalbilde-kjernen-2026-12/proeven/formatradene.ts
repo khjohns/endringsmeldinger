@@ -1,7 +1,7 @@
 /** Radene i tabeller.md på vedtaksgrenen (SU, RS og GP), som data i formatet. `utfallet` er kolonnen «Utfallet». */
 import type { Fristpost, Fristpostsvar, Hendelse, Henvisning, Svar, Utfall, Varsel, Vederlagspost, Vederlagspostsvar, Vederlagssvar } from './formatet.ts';
 import {
-  avslutter, begrunnelsen, betinget, bhSvarer, bortfalt, bytter, dgr, dokument, enhetspriser, forholdetForSent, forholdetTapt, forholdssvar, forSent, forSentEtter, frist, fristkrav, fristsvar, gir, hele, heleIgjen, henv,
+  avslutter, begrunnelsen, betinget, bhSvarer, bortfalt, bytter, dgr, dokument, enhetspriser, forholdetForSent, forholdetTapt, forholdssvar, FORMEN_AVSLAATT, forSent, forSentEtter, frist, fristkrav, fristsvar, gir, hele, heleIgjen, henv,
   gjelderIkke, ikkeBesvart, ikkeHindret, ikkeSkrevet, innlegg, kravetForSent, justeres, justert, kr, manglerEtter, omDagene, omKronene, p, paaForm, paalegg, papirordre, post, regning, sa, sier, spoer, spurtI, svarForSent, svikt, teGodtar,
   teKrever, tePaaberoper, teTrekker, varsel, varslet, vederlagskrav, vederlagssvar, viserTil, type M,
 } from './formatbyggere.ts';
@@ -92,6 +92,8 @@ export const SU: Rad[] = [
   su('SU-44', 'frafalt', 'forhold', P, forholdet('s0', 5, 'frafalt'), nyVersjon(8)),
   su('SU-45', 'ikke avklart', 'forhold', P, forholdet('s0', 5, 'godkjent'), forholdet('s2', 7, 'avslaatt')),
   su('SU-46', 'ikke avklart', 'forhold', P, forholdet('s0', 5, 'godkjent', true), dokument('e1', 'TE', 6, 1, [varslet('TE', 'v1', { hjemmel: '32.2' })]), bytter('b3', 6, ['k0'], 'v0', varsel('v1', '32.2', henv('e1', 1)))),
+  su('SU-46a', 'godkjent', 'forhold', sier('b0', 'TE', 1, { art: 'varsel', ...varsel('v0', '32.2', henv('b0', 1)) }), sier('b0b', 'TE', 3, { art: 'varsel', ...varsel('v1', '32.2', henv('b0b', 3)) }),
+    tePaaberoper('b1', 4, paalegg('k0', 1, [varsel('v0', '32.2', henv('b0', 1)), varsel('v1', '32.2', henv('b0b', 3))])), forholdet('s0', 5, 'godkjent')),
   { ...su('SU-47', 'avsluttet', 'forhold', P, forholdet('s0', 5, 'avslaatt'), godtar(6, 's0', avslutter()), teTrekker('b3', 8, 'k0', avslutter())), avvises: true },
   { ...su('SU-48', 'avsluttet', 'forhold', P, forholdet('s0', 5, 'avslaatt'), godtar(6, 's0', avslutter()), dokument('e1', 'TE', 7, 1, [varslet('TE', 'v1', { hjemmel: '33.4' })]), innlegg('i1', 'BH', 7, 'k0'), sier('b4', 'TE', 8, { art: 'varsel', ...varsel('v1', '33.4', henv('b4', 8)) })), avvises: true },
   { id: 'SU-49', hendelser: [P], merknad: 'Den nye saken og henvisningene står i N48.' },
@@ -243,6 +245,9 @@ export const RS: Rad[] = [
   vrad('RS-57', '120', [v6, v6b], [p('P1', 200, ['v6', 'v6b'], prod)], post('P1', [forSent('v6')], kr(200), { begrenset: kr(120) })),
   frad('RS-58', '8', [v2f, v3f], [frist('T1', 14, ['v3f'])], post('T1', [ikkeBesvart(dgr(8), spurtI('bf', 2, 'f1'))], dgr(12))),
   vrad('RS-59', '0', [v6, v6b], [p('P1', 200, ['v6', 'v6b'], prod)], post('P1', [], kr(0))),
+  vrad('RS-60', 'venter på tilbud', [v7], [justert('P1', 440, ['v7'])], post('P1', [forSent('v7')], paaForm('enhetspriser'), { krever_tilbud: {} })),
+  vrad('RS-61', 'venter på tilbud', [v7], [justert('P1', 440, ['v7'])], post('P1', [forSent('v7')], paaForm('regningsarbeid'), { hvis_kravets_oppgjoersform: justeres(), krever_tilbud: {} })),
+  vrad('RS-62', 'oppgjørsformen avslått', [v7], [justert('P1', 440, ['v7'])], post('P1', [forSent('v7')], FORMEN_AVSLAATT, { hvis_kravets_oppgjoersform: justeres() })),
   vrad('RS-45', 'enhetspriser', [v7], [justert('P1', 100, ['v7'])], post('P1', [forSent('v7')], paaForm('enhetspriser'))),
   vrad('RS-46', 'tapt', [v5, v6, v7], [justert('P1', 100, ['v6', 'v7'], prod)],
     post('P1', [ikkeSkrevet('34.1.2'), forSent('v6'), forSent('v7')], paaForm('enhetspriser'))),

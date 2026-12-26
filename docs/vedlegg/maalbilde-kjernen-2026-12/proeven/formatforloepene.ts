@@ -1090,5 +1090,5 @@ export const FORLOEP: Tilfelle[] = [
   { id: 'D-13-foresporsel', avvises: 'er stengt', hendelser: [VARSLET, VARSELET, sier('eo', 'BH', d(4, 3), { id: 'o', art: 'endringsordre', omfatter: ['sak-1'], beskrivelse: 'x' }), sier('b2', 'BH', d(5, 3), spoer('f1'))] },
 ];
 /** Forløp i forloep.md som alt står over med et annet navn. */
-const SAMME: [string, string][] = [['N67', 'LD-2'], ['N67b', 'LD-2-ikke-skrevet'], ['N67d', 'LD-2-avslag']];
+const SAMME: [string, string][] = [['N67', 'LD-2'], ['N67b', 'LD-2-ikke-skrevet'], ['N67d', 'LD-2-avslag'], ['N75', 'K-6'], ['N75c', 'K-6-innsigelsen'], ['N76', 'D-17'], ['N76c', 'D-17-regning']];
 for (const [id, som] of SAMME) FORLOEP.push({ ...FORLOEP.find((f) => f.id === som)!, id, merknad: `Det samme som ${som}.` });
