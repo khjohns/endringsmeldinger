@@ -47,6 +47,7 @@ BEGIN
         WHERE p.pakke_id = @forrige_pakke_id AND p.sak_id = @sak_id AND p.aktor_team_id = @team)
     THROW 51409, N'Den forrige pakken er ikke returnert eller trukket i saken', 1;
 
+  EXEC koe_api.krev_svar_for_teamene @prosjekt;
   IF NOT EXISTS (SELECT 1 FROM koe.kan_godkjenne(@prosjekt) WHERE user_id = @godkjenner_id)
     THROW 51422, N'Godkjenneren er ikke med i et team hos byggherren', 1;
 

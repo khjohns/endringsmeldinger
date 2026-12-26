@@ -21,6 +21,7 @@ import type { ForhaandsvistBrev } from '../kjerne/kommandoer/kommando.ts';
 import type { Fullmaktsverdi } from './fullmakt.ts';
 
 const IKKE_LENGER_GODKJENNER = 52072;
+const TEAM_UTEN_SVAR = 52113;
 
 /** Pakken finnes ikke for aktøren, eller aktøren kan ikke gjøre handlingen. */
 export class PakkeNektet extends Error {}
@@ -32,6 +33,8 @@ export class PakkeAvsluttet extends Error {}
 export class UgyldigPakke extends Error {}
 /** Godkjenneren er ikke lenger med i et team hos byggherren; teamet trekker pakken (GFK-U34 punkt 3). */
 export class IkkeLengerGodkjenner extends Error {}
+/** Catenda har aldri svart for et av totalentreprenørens team, så ingen vet hvem som kan godkjenne (DL-U21). */
+export class GodkjennereUkjent extends Error {}
 
 async function kall<T>(arbeid: Promise<T>): Promise<T> {
   try {
@@ -47,6 +50,7 @@ async function kall<T>(arbeid: Promise<T>): Promise<T> {
         cause: feil,
       });
     if (nr === UGYLDIG) throw new UgyldigPakke(melding, { cause: feil });
+    if (nr === TEAM_UTEN_SVAR) throw new GodkjennereUkjent(melding, { cause: feil });
     if (nr === IKKE_LENGER_GODKJENNER) throw new IkkeLengerGodkjenner(melding, { cause: feil });
     throw feil;
   }

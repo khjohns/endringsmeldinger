@@ -8,6 +8,7 @@ BEGIN
   DECLARE @prosjekt nvarchar(4000) = TRY_CAST(SESSION_CONTEXT(N'koe_prosjekt') AS nvarchar(4000));
   IF NOT EXISTS (SELECT 1 FROM koe_sikkerhet.paa_byggherrens_side(@prosjekt))
     THROW 51403, N'Bare byggherren velger en godkjenner', 1;
+  EXEC koe_api.krev_svar_for_teamene @prosjekt;
   SELECT LOWER(CONVERT(nvarchar(36), u.id)) AS id, u.name AS navn
     FROM koe.kan_godkjenne(@prosjekt) g
     JOIN koe.app_users u ON u.id = g.user_id

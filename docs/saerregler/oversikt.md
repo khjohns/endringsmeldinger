@@ -1751,7 +1751,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SR-66 | Byggherrens saksbehandler legger fram svarene i ett brev, med brevteksten og verdien, for én godkjenner. Godkjenneren er en annen enn saksbehandleren og er med i et av byggherrens kontraktsteam, ikke i et av totalentreprenørens og ikke med leserolle. | gjenstår |  |
 | SR-67 | Et team kan bare ha én åpen pakke i en sak. | gjenstår |  |
 | SR-68 | En ny pakke kan bare erstatte en som er returnert eller trukket i samme sak og av samme team, og en pakke kan bare erstattes én gang. | gjenstår |  |
-| SR-75 | Den som er med i et team for totalentreprenøren i prosjektet, kan ikke godkjenne for byggherren. Har Catenda aldri svart for et av totalentreprenørens team, kan ingen velges. | gjenstår |  |
+| SR-75 | Den som er med i et team for totalentreprenøren i prosjektet, kan ikke godkjenne for byggherren. Har Catenda aldri svart for et av totalentreprenørens team, kan ingen velges eller godkjenne, og svaret sier at det ikke kan kontrolleres. | gjenstår |  |
 | SR-78 | Køen viser bare svar som venter på brukeren, på tvers av prosjektene. Svarene i et prosjekt der brukeren ikke er på byggherrens side, er ikke med. | gjenstår |  |
 | SR-84 | Tillegget når flere poster erstatter en tidligere samlet, står bare ved én av dem, og de andre viser hvor det står. | gjenstår |  |
 | SR-89 | En sak kjernen ikke forstår, står i rapporten med koden og tittelen, uten tall, og er ikke med i summene. | gjenstår |  |

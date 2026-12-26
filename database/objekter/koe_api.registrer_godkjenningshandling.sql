@@ -39,6 +39,7 @@ BEGIN
   BEGIN
     IF @aktor IS DISTINCT FROM @godkjenner OR @aktor = @saksbehandler
       THROW 51403, N'Pakken venter ikke på deg', 1;
+    EXEC koe_api.krev_svar_for_teamene @prosjekt;
     IF NOT EXISTS (SELECT 1 FROM koe.kan_godkjenne(@prosjekt) WHERE user_id = @aktor)
       THROW 52072, N'Du er ikke lenger med i et team hos byggherren', 1;
     IF @handling = N'godkjent' AND NOT EXISTS (

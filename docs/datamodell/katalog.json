@@ -1611,6 +1611,7 @@
    "koe_api.kontraktsfrister": ["DK:51000", "DM"],
    "koe_api.kontraktsparter": ["DK:52043", "DM"],
    "koe_api.krev_aktiv_kontrakt": ["DK:51413", "DM"],
+   "koe_api.krev_svar_for_teamene": ["DK:52113", "DM"],
    "koe_api.kvitter_brevkommentar": ["DK:51422", "DM"],
    "koe_api.kvitter_dokument": ["DK:51422", "DM"],
    "koe_api.kvitter_kommentar": ["DM"],

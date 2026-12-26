@@ -21,6 +21,7 @@ import { sidenTilMedlemmet, sesjonskontekst, utilgjengelig } from './autorisasjo
 import { Tilbakerulling, transaksjon, UsikkertUtfall, UUID, type Foresp } from './datalag.ts';
 import { fullmaktsverdi, lesFristgrunnlaget, type Fullmaktsverdi } from './fullmakt.ts';
 import {
+  GodkjennereUkjent,
   godkjennerIPakken,
   IkkeLengerGodkjenner,
   lagPakke,
@@ -42,7 +43,7 @@ import {
   type LagretPakke,
   type NyHandling,
 } from './godkjenning.ts';
-import { fast, feilsvar, lagret, ugyldig } from './inngang.ts';
+import { fast, feilsvar, kontraktInaktiv, lagret, ugyldig } from './inngang.ts';
 import {
   kommandosum,
   medSkrivegrunnlag,
@@ -90,12 +91,20 @@ const bhKontekst = ({ bruker, prosjekt, side }: Forespoersel) => {
 };
 type BhKontekst = NonNullable<ReturnType<typeof bhKontekst>>;
 
-/** En inngang bare byggherren har. Totalentreprenøren får samme svar enten noe venter eller ikke. */
+/**
+ * En inngang bare byggherren har. Totalentreprenøren får samme svar enten noe venter eller ikke. En
+ * handling krever at kontrakten er aktiv (DL-U17 punkt 10).
+ */
 const forByggherren =
-  (behandle: (f: Forespoersel, avh: Avh, kontekst: BhKontekst) => Promise<Svar>) =>
+  (
+    behandle: (f: Forespoersel, avh: Avh, kontekst: BhKontekst) => Promise<Svar>,
+    handling: boolean
+  ) =>
   async (f: Forespoersel, avh: Avh): Promise<Svar> => {
     const kontekst = bhKontekst(f);
-    return kontekst ? behandle(f, avh, kontekst) : BARE_BYGGHERREN();
+    if (!kontekst) return BARE_BYGGHERREN();
+    if (handling && !f.prosjekt.oppsett.kontraktAktiv) return kontraktInaktiv();
+    return behandle(f, avh, kontekst);
   };
 
 /** Svaret på en feil fra godkjenningen. Meldingene fra basen er ikke med i svaret (#831, 20.10). */
@@ -104,6 +113,12 @@ function godkjenningsavvisning(feil: unknown): Svar {
     return feilsvar(403, 'PAKKE_NEKTET', 'Du kan ikke gjøre dette med svaret.');
   if (feil instanceof PakkeAvsluttet) return lukket();
   if (feil instanceof UgyldigPakke) return ugyldig('Basen avviste opplysningene.');
+  if (feil instanceof GodkjennereUkjent)
+    return feilsvar(
+      503,
+      'CONTRACT_ACCESS_UNAVAILABLE',
+      'Catenda svarer ikke, og løsningen kan derfor ikke kontrollere hvem som kan godkjenne. Prøv igjen om noen minutter.'
+    );
   if (feil instanceof IkkeLengerGodkjenner)
     return feilsvar(
       409,
@@ -259,14 +274,19 @@ async function leggFram(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
     kommandosum({ b: p.brev, g: p.godkjennerId, k: p.kommentar, s: p.stilling });
   const lagt = { brev, godkjennerId, kommentar: kommentar.tekst, stilling: stilling.tekst };
   const svaret = (): Svar => lagret([201, { success: true, pakke_id: pakkeId }], utfallUsikkert);
-  try {
+  /** Svaret når pakken med ID-en er lagret, eller `null`. */
+  const gjort = async () => {
     const fra = await transaksjon(avh.datalag, kontekst, (foresp) =>
       lesPakke(foresp, sakId, pakkeId)
     );
-    if (fra)
-      return innholdet(fra) === innholdet(lagt)
-        ? svaret()
-        : feilsvar(422, 'KOMMANDO_ID_BRUKT', 'Kommando-ID-en er brukt for et annet svar.');
+    if (!fra) return null;
+    return innholdet(fra) === innholdet(lagt)
+      ? svaret()
+      : feilsvar(422, 'KOMMANDO_ID_BRUKT', 'Kommando-ID-en er brukt for et annet svar.');
+  };
+  try {
+    const foer = await gjort();
+    if (foer) return foer;
     return await medSkrivegrunnlag<Svar>(
       avh.datalag,
       kontekst,
@@ -288,11 +308,15 @@ async function leggFram(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
       }
     );
   } catch (feil) {
+    // Det samme forsøket kan ha blitt lagret mens dette ventet på låsen.
     if (feil instanceof PakkeAvsluttet)
-      return feilsvar(
-        409,
-        'SVAR_VENTER_ALT',
-        'Teamet ditt har alt et svar til godkjenning i saken. Ta det tilbake før du legger fram et nytt.'
+      return (
+        (await gjort()) ??
+        feilsvar(
+          409,
+          'SVAR_VENTER_ALT',
+          'Teamet ditt har alt et svar til godkjenning i saken. Ta det tilbake før du legger fram et nytt.'
+        )
       );
     return godkjenningsavvisning(feil);
   }
@@ -355,7 +379,7 @@ async function visPakkene({ sakId }: Forespoersel, avh: Avh, kontekst: BhKonteks
  * slik den er nå. Er pakken lukket og skjult, ser godkjenneren sin egen handling (GFK-U9).
  */
 async function visPakken(
-  { sakId, ressurs }: Forespoersel,
+  { sakId, ressurs, prosjekt }: Forespoersel,
   avh: Avh,
   kontekst: BhKontekst
 ): Promise<Svar> {
@@ -367,7 +391,9 @@ async function visPakken(
       const egen = await lesEgenHandling(foresp, pakkeId);
       if (!egen && !(await godkjennerIPakken(foresp, pakkeId))) return ingenPakke();
       const handling = egen && handlingssvar(egen, new Map());
-      return [200, { success: true, status: 'lukket', egen_handling: handling }];
+      // I en inaktiv kontrakt er pakken skjult for godkjenneren, også når den venter (DL-U17 punkt 10).
+      const status = prosjekt.oppsett.kontraktAktiv ? 'lukket' : 'kontrakt_inaktiv';
+      return [200, { success: true, status, egen_handling: handling }];
     }
     const navn = await lesNavnene(foresp, sakId);
     const svar = pakkesvar(p, navn, await saksversjonen(foresp, sakId), kontekst);
@@ -438,24 +464,34 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
       stilling: stilling.tekst,
     }),
   };
+  /** Pakken når den er åpen, eller svaret når den er lukket: brevet er da sendt eller ikke. */
+  const lesDen = () =>
+    transaksjon<Svar | { pakke: LagretPakke; navn: Map<string, string> }>(
+      avh.datalag,
+      kontekst,
+      async (foresp) => {
+        const pakke = await lesPakke(foresp, sakId, pakkeId);
+        if (pakke && (pakke.godkjennerId !== f.bruker.id || pakke.aktorId === f.bruker.id))
+          return feilsvar(403, 'PAKKE_NEKTET', 'Svaret venter ikke på din godkjenning.');
+        const h = pakke ? pakke.handling : await lesEgenHandling(foresp, pakkeId);
+        if (h)
+          return h.handling === 'godkjent'
+            ? lagret([201, { success: true, event_id: h.eventId }], utfallUsikkert)
+            : lukket();
+        if (pakke) return { pakke, navn: await lesNavnene(foresp, sakId) };
+        return (await godkjennerIPakken(foresp, pakkeId)) ? lukket() : ingenPakke();
+      }
+    );
+  /** Svaret når pakken er lukket mens denne forespørselen ventet på låsen, eller `null`. */
+  const lukketImens = async () => {
+    const naa = await lesDen();
+    return 'pakke' in naa ? null : naa;
+  };
   try {
     // Pakken er uforanderlig. At den er åpen, prøver basen når godkjenningen registreres.
-    const lest = await transaksjon(avh.datalag, kontekst, async (foresp) => {
-      const pakke = await lesPakke(foresp, sakId, pakkeId);
-      if (pakke) return { pakke, navn: await lesNavnene(foresp, sakId) };
-      const egen = await lesEgenHandling(foresp, pakkeId);
-      return egen ?? ((await godkjennerIPakken(foresp, pakkeId)) ? 'lukket' : null);
-    });
-    if (lest === null) return ingenPakke();
-    if (lest === 'lukket') return lukket();
-    // Et nytt forsøk etter et usikkert utfall: godkjenningen fra det forrige lukket pakken.
-    if ('handling' in lest)
-      return lest.handling === 'godkjent'
-        ? lagret([201, { success: true, event_id: lest.eventId }], utfallUsikkert)
-        : lukket();
+    const lest = await lesDen();
+    if (!('pakke' in lest)) return lest;
     const { pakke, navn } = lest;
-    if (pakke.godkjennerId !== f.bruker.id || pakke.aktorId === f.bruker.id)
-      return feilsvar(403, 'PAKKE_NEKTET', 'Svaret venter ikke på din godkjenning.');
     const foerste = await skrivHendelse(
       avh.datalag,
       kontekst,
@@ -499,12 +535,20 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
         },
       }
     );
-    if (!foerste.skriv) return regelavvisning(foerste.avvisning);
+    if (!foerste.skriv) return (await lukketImens()) ?? regelavvisning(foerste.avvisning);
     vekk(avh);
     const { event_id, versjon } = foerste.rad;
     return lagret([201, { success: true, event_id, versjon }], utfallUsikkert);
   } catch (feil) {
     if (feil instanceof Stoppet) return feil.svar;
+    if (
+      feil instanceof Versjonskonflikt ||
+      feil instanceof PakkeAvsluttet ||
+      feil instanceof PakkeNektet
+    ) {
+      const imens = await lukketImens();
+      if (imens) return imens;
+    }
     if (feil instanceof Versjonskonflikt)
       return feilsvar(
         409,
@@ -570,8 +614,12 @@ async function handle(
         'UTFALL_USIKKERT',
         `Det er usikkert om ${handling.handling === 'returnert' ? 'returen' : 'tilbaketrekkingen'} ble lagret. Prøv igjen.`
       );
-    // En samtidig handling kan ha lukket pakken mens denne ventet på låsen.
-    if (feil instanceof PakkeAvsluttet) return (await gjort()) ?? lukket();
+    // En samtidig handling kan ha lukket pakken mens denne ventet på låsen. For en godkjenner i et
+    // annet team er den da skjult, og basen svarer som om den ikke finnes.
+    if (feil instanceof PakkeAvsluttet || feil instanceof PakkeNektet) {
+      const imens = await gjort();
+      if (imens) return imens;
+    }
     return godkjenningsavvisning(feil);
   }
 }
@@ -603,7 +651,7 @@ const rute = (
   eksempel: (s) => `/api/kjerne/saker/${s}/godkjenninger${eksempel}`,
   tilgang: { prosjektrolle: 'member', kontraktsrolle: 'kreves' },
   ...(kroppsfelt ? { kroppsfelt: new Set(kroppsfelt) } : {}),
-  behandle: forByggherren(behandle),
+  behandle: forByggherren(behandle, metode === 'POST'),
 });
 
 export const GODKJENNINGSRUTER: readonly Saksrute[] = [

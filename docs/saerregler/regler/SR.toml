@@ -846,6 +846,7 @@ dekker = [
   "M:S818p",
   "K:server/godkjenner.ts:handle:UTFALL_USIKKERT",
   "K:server/godkjenner.ts:leggFram:KOMMANDO_ID_BRUKT",
+  "M:S818u",
 ]
 
 [[regel]]
@@ -887,14 +888,20 @@ dekker = [
 
 [[regel]]
 id = "SR-75"
-regel = "Den som er med i et team for totalentreprenøren i prosjektet, kan ikke godkjenne for byggherren. Har Catenda aldri svart for et av totalentreprenørens team, kan ingen velges."
+regel = "Den som er med i et team for totalentreprenøren i prosjektet, kan ikke godkjenne for byggherren. Har Catenda aldri svart for et av totalentreprenørens team, kan ingen velges eller godkjenne, og svaret sier at det ikke kan kontrolleres."
 sted = ["database/objekter/koe.kan_godkjenne.sql"]
 belegg = ["GFK-U34 punkt 3", "DL-U21 punkt 2"]
 utfall = "med videre"
 endring = "Totalentreprenøren får også en godkjenner (GFK-U47). Sperren må da gjelde pakkene fra byggherren, ikke alle."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
-dekker = ["M:S818n"]
+dekker = [
+  "M:S818n",
+  "M:S818t",
+  "DM:koe_api.krev_svar_for_teamene",
+  "DK:koe_api.krev_svar_for_teamene:52113",
+  "K:server/godkjenner.ts:godkjenningsavvisning:CONTRACT_ACCESS_UNAVAILABLE",
+]
 
 [[regel]]
 id = "SR-76"
@@ -905,9 +912,9 @@ utfall = "med videre"
 tester = [
   "server/tester/godkjenning.test.ts: i en inaktiv kontrakt kan ingen godkjenne, og svaret venter når kontrakten blir aktiv igjen (DL-U17 punkt 10, DL-U20)",
 ]
-grunn = "Verken feilkode eller feilinnføring."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
+dekker = ["M:S818v"]
 
 [[regel]]
 id = "SR-77"

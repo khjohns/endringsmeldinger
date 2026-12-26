@@ -1838,6 +1838,18 @@ FEILINNFOERINGER = [
      "   AND NOT EXISTS (SELECT 1 FROM koe.godkjenningshandling h WHERE h.pakke_id = s.pakke_id);",
      ";",
      "godkjenneren leser vedlegget i svaret, og ingen andre"),
+    ("S818t", "et team Catenda aldri har svart for, gir beskjed om at godkjenneren ikke er med i teamet (TL-12)", "database/objekter/koe_api.krev_svar_for_teamene.sql",
+     "              WHERE t.contract_role = N'TE')",
+     "              WHERE 1 = 0)",
+     "har Catenda aldri svart for et av totalentreprenørens team, sier svaret"),
+    ("S818u", "et brev som er sendt, omtales som ikke sendt når godkjenneren godkjenner på nytt (GFK-U7)", "server/godkjenner.ts",
+     "          return h.handling === 'godkjent'\n            ?",
+     "          return false\n            ?",
+     "godkjenner hen på nytt fra en annen fane"),
+    ("S818v", "en handling i en inaktiv kontrakt får en annen grunn enn kontrakten (DL-U17 punkt 10)", "server/godkjenner.ts",
+     "if (handling && !f.prosjekt.oppsett.kontraktAktiv) return",
+     "if (false) return",
+     "i en inaktiv kontrakt kan ingen godkjenne"),
 ]
 
 # S8 nås ikke: avvisningen av ukjente felt i kroppen (S6) stopper aktor_id først.

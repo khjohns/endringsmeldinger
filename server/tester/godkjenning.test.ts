@@ -764,6 +764,44 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       }
     );
 
+    it('godkjenner hen på nytt fra en annen fane, er svaret at brevet er sendt', async () => {
+      const lagt = await leggFram();
+      const [en, to] = [await godkjenningen(lagt), await godkjenningen(lagt)];
+      const foerste = await send(godkjenner, `${lagt.sti}/godkjenn`, en);
+      const andre = await send(godkjenner, `${lagt.sti}/godkjenn`, to);
+      expect(andre).toMatchObject({ status: 201, kropp: { event_id: foerste.kropp.event_id } });
+      expect(await journalen(lagt.sakId)).toHaveLength(3);
+    });
+
+    it('to like forsøk samtidig gir samme svar: å legge fram, returnere og godkjenne', async () => {
+      const { sakId, kommando } = await medAvslaget();
+      const pakkeId = randomUUID();
+      const kropp = {
+        expected_version: 2,
+        kommando_id: pakkeId,
+        kommando: { ...kommando, ...(await sett(o.bh, sakId, kommando)) },
+        godkjenner_id: godkjenner.id,
+        kommentar: null,
+        stilling: null,
+      };
+      const saken = `/api/kjerne/saker/${sakId}/godkjenninger`;
+      const samtidig = async (sti: string, bruker: Testbruker, k: object) =>
+        (await Promise.all([1, 2, 3].map(() => send(bruker, sti, k)))).map((x) => x.status);
+      expect(await samtidig(saken, o.bh, kropp)).toEqual([201, 201, 201]);
+      const godkjent = await godkjenningen({ sakId, sti: `${saken}/${pakkeId}` });
+      expect(await samtidig(`${saken}/${pakkeId}/godkjenn`, godkjenner, godkjent)).toEqual([
+        201, 201, 201,
+      ]);
+      expect(await journalen(sakId)).toHaveLength(3);
+
+      // I et annet team er en lukket pakke skjult for godkjenneren.
+      await medByttetTeam(o, godkjenner.subjekt, [o.prosjekt.bhTeam, raadgiverne], async () => {
+        const ny = await leggFram();
+        const retur = { grunn: 'endres', kommentar: 'Vis til tegningen.' };
+        expect(await samtidig(`${ny.sti}/returner`, godkjenner, retur)).toEqual([200, 200, 200]);
+      });
+    });
+
     it('en retur med en annen kommentar enn den lagrede avvises', async () => {
       const lagt = await leggFram();
       const retur = (kommentar: string) =>
@@ -812,6 +850,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       });
       expect(await antall()).toBe(foer + 1);
       expect(await iKoen(lagt.pakkeId)).toBe(false);
+      expect((await send(o.bh, `${lagt.sti}/trekk`, {})).kropp.error).toBe('KONTRAKT_INAKTIV');
+      const nytt = { godkjenner_id: godkjenner.id };
+      const leggFramNy = `/api/kjerne/saker/${lagt.sakId}/godkjenninger`;
+      expect((await send(o.bh, leggFramNy, nytt)).kropp.error).toBe('KONTRAKT_INAKTIV');
+      await medByttetTeam(o, godkjenner.subjekt, [o.prosjekt.bhTeam, raadgiverne], async () => {
+        expect((await send(godkjenner, lagt.sti)).kropp.status).toBe('kontrakt_inaktiv');
+      });
       expect((await send(godkjenner, `${lagt.sti}/godkjenn`, kropp)).kropp.error).toBe(
         'KONTRAKT_INAKTIV'
       );
@@ -857,6 +902,35 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
     expect(koen.kropp.godkjenninger).toContainEqual(
       expect.objectContaining({ pakke_id: lagt.pakkeId })
     );
+  });
+
+  it('har Catenda aldri svart for et av totalentreprenørens team, sier svaret at godkjenneren ikke kan kontrolleres (TL-12 i DL-U21)', async () => {
+    const lagt = await leggFram();
+    const kropp = await godkjenningen(lagt);
+    const eier = () => o.datalag.base.pool.request();
+    const nytt = catendaId(randomUUID())!;
+    await settInn(eier, 'catenda_contract_teams', {
+      internal_project_id: o.prosjekt.id,
+      team_id: nytt,
+      contract_role: 'TE',
+      // Før den siste hentingen, så lista ikke hentes på nytt.
+      created_at: { sql: 'DATEADD(hour, -1, SYSUTCDATETIME())' },
+    });
+    try {
+      for (const [bruker, sti, k] of [
+        [godkjenner, `${lagt.sti}/godkjenn`, kropp],
+        [godkjenner, `${lagt.sti}/returner`, { grunn: 'fullmakt' }],
+      ] as const)
+        expect(await send(bruker, sti, k)).toMatchObject({
+          status: 503,
+          kropp: { error: 'CONTRACT_ACCESS_UNAVAILABLE' },
+        });
+      expect((await leggFram()).svar.status).toBe(503);
+      expect(await journalen(lagt.sakId)).toHaveLength(2);
+      expect((await send(o.bh, `${lagt.sti}/trekk`, {})).status).toBe(200);
+    } finally {
+      await eier().input('t', nytt).query('DELETE koe.catenda_contract_teams WHERE team_id = @t');
+    }
   });
 
   it('leserollen og en utenfor prosjektet når ikke svaret', async () => {
