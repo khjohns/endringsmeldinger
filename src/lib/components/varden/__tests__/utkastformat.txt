@@ -12,8 +12,8 @@ UtkastAv<"forholdssvar">
 Forholdssvarvalg
   begrunnelser: Record<string, string>
   erstatter?: string | undefined
-  forSent: false | null | true
   forbehold: string
+  omVarselet: "for_sent" | "for_sent_og_mangler" | "ingen" | "mangler" | null
   resultat: "avslaatt" | "godkjent" | "paalegg_frafalt" | null
   varselspoersmaal?: string | undefined
 

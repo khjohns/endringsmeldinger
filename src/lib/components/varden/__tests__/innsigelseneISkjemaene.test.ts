@@ -108,7 +108,8 @@ const TITTELEN: Partial<Record<Innsigelseshjemmel, string>> = {
 };
 const ETTER = (hjemmel: Innsigelseshjemmel, utfall: string) => {
   const kravet = hjemmel === '33.6.1';
-  if (utfall === 'staar') return ' Svaret gjentar innsigelsen.';
+  // Svaret på forholdet gjentar ikke innsigelsen av seg selv (VS-U146 punkt 12).
+  if (utfall === 'staar') return hjemmel === '32.2' ? '' : ' Svaret gjentar innsigelsen.';
   if (utfall === 'vises' && erKravpostvarselhjemmel(hjemmel))
     return ' Innsigelsen gjelder ikke P2.';
   if (utfall === 'vises')
@@ -135,7 +136,17 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
     ['tomt', false],
     ['fylt ut fra svaret med innsigelsen', true],
   ] as const)('skjemaet er %s', (_, fylt) => {
-    it.each(tilfellene().filter((x) => x.utfall === 'staar'))(
+    it('§ 32.2: innsigelsen som står, velges på nytt og frafalles med «Ingen innsigelse» (VS-U146 punkt 12)', async () => {
+      await svarskjemaet(TILFELLENE['32.2'].staar!(), '32.2', fylt);
+      const valgene = within(spoersmaalet()!).getAllByRole('radio');
+      expect(valgene).toHaveLength(4);
+      for (const x of valgene) expect(x).not.toBeChecked();
+      expect(punktene()).not.toContain('Du gir opp innsigelsen');
+      await fireEvent.click(screen.getByRole('radio', { name: 'Ingen innsigelse' }));
+      expect(punktene()).toContain('Du gir opp innsigelsen i brev');
+    });
+
+    it.each(tilfellene().filter((x) => x.utfall === 'staar' && x.hjemmel !== '32.2'))(
       '§ $hjemmel: innsigelsen som står, gjentas uten et spørsmål, og kan gis opp og gjentas',
       async ({ hjemmel, saken }) => {
         const f = saken();
@@ -177,7 +188,7 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
       const girOpp = utfall === 'ta_stilling' && !erKravpostvarselhjemmel(hjemmel);
       await fireEvent.click(
         within(spoersmaalet()!).getByRole('radio', {
-          name: hjemmel === '32.2' ? 'Nei' : /^(Ja|Nei, innsigelsen gjelder ikke P2)$/,
+          name: /^(Ja|Nei, innsigelsen gjelder ikke P2)$/,
         })
       );
       expect(!!screen.queryByText(GIR_OPP)).toBe(girOpp);

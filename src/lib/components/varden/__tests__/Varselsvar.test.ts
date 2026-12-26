@@ -354,7 +354,7 @@ describe('svaret på varselet etter et avslag av forholdet (OV-U32, VS-U4)', () 
     await fireEvent.click(screen.getAllByRole('button', { name: 'Subsidiært' })[0]!);
     await fireEvent.click(
       screen.getAllByRole('button', {
-        name: /^innsigelsen om at varselet etter punkt.32\.2 kom for sent \(brev.2\)$/,
+        name: /^innsigelsen mot varselet etter punkt.32\.2 \(brev.2\)$/,
       })[0]!
     );
     expect(onforholdet).toHaveBeenCalledOnce();
