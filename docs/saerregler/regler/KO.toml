@@ -456,7 +456,7 @@ sted = [
 belegg = ["VS-U34", "OV-U5"]
 utfall = "faller"
 grunn = "Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). At ett dokument kan være varsel etter flere bestemmelser, følger nå av VS-U146 punkt 8."
-dekker = ["M:F1823g"]
+dekker = []
 
 [[regel]]
 id = "KO-42"
@@ -547,7 +547,7 @@ grunn = "Feilinnføringen gjelder et svar som er lagt til. Den delen faller med 
 dekning = "mangler"
 i_det_nye = "Svar som erstatter svar: Nytt krav er ubesvart i begge, men svaret sier ikke hva det erstatter"
 tema = ["svaret, varslene og innsigelsene"]
-dekker = ["K:kjerne/kommandoer/nyttelast.ts:revisjonen:FEIL_SVARREFERANSE", "M:F683"]
+dekker = ["K:kjerne/kommandoer/nyttelast.ts:revisjonen:FEIL_SVARREFERANSE"]
 
 [[regel]]
 id = "KO-50"
@@ -1908,7 +1908,7 @@ sted = ["kjerne/kommandoer/handlinger.ts:veienEtterSvaret"]
 belegg = ["VS-U120"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12: En innsigelse svaret ikke har, er frafalt. Se DO-10."
-dekker = ["M:F1651v"]
+dekker = []
 
 [[regel]]
 id = "KO-172"

@@ -1422,7 +1422,7 @@ sted = ["kjerne/format/leser.ts:innsigelserLestMed"]
 belegg = ["VS-U146 punkt 12"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12: Et nytt svar erstatter hele det forrige, og en innsigelse som ikke står der, er frafalt. MM-U69 har ikke noe å gjelde for i et nytt svar."
-dekker = ["M:F2751b", "X:kjerne/format/leser.ts:innsigelserLestMed"]
+dekker = ["X:kjerne/format/leser.ts:innsigelserLestMed"]
 
 [[regel]]
 id = "LF-117"

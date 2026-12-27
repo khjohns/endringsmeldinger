@@ -237,7 +237,7 @@ sted = [
 belegg = ["VS-U80", "VS-U81", "VS-U119", "VS-U120"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12: Byggherren tar stilling til hvert varsel i hvert svar, og et nytt svar uten innsigelsen er et frafall. OV-U150 punkt 1: Et svar lagt til endrer ikke utfallet."
-dekker = ["M:F2333a", "M:F2333b", "M:F2333c", "M:F2529aa"]
+dekker = []
 
 [[regel]]
 id = "VT-19"
@@ -250,7 +250,7 @@ sted = [
 belegg = ["VS-U81", "VS-U119", "VS-U120"]
 utfall = "faller"
 grunn = "Som regelen om det tause svaret: VS-U146 punkt 12 og OV-U150 punkt 1. Linjen for et svar bare på varslene i kravet faller også med VS-U146 punkt 16. Se BR-02."
-dekker = ["M:F2333g", "M:F2456o", "M:F2529y"]
+dekker = []
 
 [[regel]]
 id = "VT-20"
@@ -749,7 +749,7 @@ belegg = ["EO-U58", "EO-U69", "OV-U115 punkt 19 og 21"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 samler EO-U68 og EO-U70. Bestridelsen står i den første påberopelsen og kan ikke endres (EB-69 og EB-70), så et krav sendt som brev har alltid vært prøvd mot fradraget. Se VK-39. Det som står, er VK-34 til VK-37."
 tema = ["bestridelse og fradrag", "negative beløp"]
-dekker = ["M:F3231j"]
+dekker = []
 
 [[regel]]
 id = "VT-63"
@@ -834,7 +834,7 @@ endring = "Det regnes for hvert varsel etter punkt 34.1.3, ikke én dato for sak
 dekning = "mangler"
 i_det_nye = "Datoen for utgiftene: Ingen ny opplysning om datoen."
 tema = ["datoene og rettingen av dem"]
-dekker = ["M:F2012c"]
+dekker = []
 
 [[regel]]
 id = "VT-70"

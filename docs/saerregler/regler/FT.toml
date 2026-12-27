@@ -180,7 +180,7 @@ sted = [
 belegg = ["OV-U118"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Et krav i et dokument er dokumentasjon og går ikke inn i rekken av krav."
-dekker = ["M:F2011g", "M:F2011l"]
+dekker = []
 
 [[regel]]
 id = "FT-15"
@@ -211,7 +211,7 @@ sted = [
 belegg = ["VS-U88 punkt 3"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Et krav om dager i et dokument hindrer ikke byggherren i å be om dagene."
-dekker = ["M:F324", "M:F357"]
+dekker = []
 
 [[regel]]
 id = "FT-17"
@@ -515,7 +515,7 @@ sted = [
 belegg = ["OV-U98", "MM-U59"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og 3, og VS-U146 om MM-U71: Svaret er et brev og leses med opplysningene som gjaldt da det ble sendt."
-dekker = ["M:F2762c", "M:F2762d"]
+dekker = []
 
 [[regel]]
 id = "FT-39"
@@ -665,7 +665,6 @@ tester = ["kjerne/tester/taustomvarselet.test.ts: linje 177–218, 218 og 345"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og 3 og VS-U146 punkt 12: Bare et brev endrer utfallet, og en innsigelse svaret ikke har, er frafalt."
 dekker = [
-  "M:F2812b",
 ]
 
 [[regel]]

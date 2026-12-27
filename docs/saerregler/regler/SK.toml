@@ -346,7 +346,7 @@ sted = ["kjerne/kommandoer/skriving.ts:lagret"]
 belegg = ["MM-U69"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12 og «Endret innhold»: MM-U69 har ikke noe å gjelde for i et nytt svar (FM-63)."
-dekker = ["M:F2751a"]
+dekker = []
 
 [[regel]]
 id = "SK-30"
@@ -1725,7 +1725,7 @@ sted = ["kjerne/utledning/kontroller.ts:kontrollerVarslene"]
 belegg = ["SK-12"]
 utfall = "faller"
 grunn = "VS-U146 punkt 8, 10 og 11: Saken kan ha flere varsler etter hver bestemmelse (DO-13 og FR-25)."
-dekker = ["M:F3324f"]
+dekker = []
 
 [[regel]]
 id = "SK-150"
@@ -1777,7 +1777,7 @@ sted = ["kjerne/utledning/utled.ts:utledSporene"]
 belegg = ["OV-U102"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Bare et brev endrer utfallet, og et dokument er dokumentasjon. Det finnes ingen påberopelser utenfor rekken (DO-02)."
-dekker = ["M:F2764h"]
+dekker = []
 
 [[regel]]
 id = "SK-155"
@@ -1802,7 +1802,7 @@ utfall = "med videre"
 dekning = "mangler"
 i_det_nye = "Innlegg: Verken modellen eller prøven har innlegg"
 tema = ["dokumenter, innlegg og vedlegg"]
-dekker = ["M:F279"]
+dekker = []
 
 [[regel]]
 id = "SK-157"
@@ -1860,7 +1860,7 @@ sted = ["kjerne/utledning/utled.ts:utledSporene"]
 belegg = ["GR-U34 punkt 14", "GR-U1"]
 utfall = "faller"
 grunn = "VS-U146 punkt 20 og OV-U151: Forholdet påberopes ikke på nytt i en avsluttet sak. For en ny versjon av påberopelsen står GR-U34 punkt 14, og den regelen hører til forholdet."
-dekker = ["M:F3450a"]
+dekker = []
 
 [[regel]]
 id = "SK-163"

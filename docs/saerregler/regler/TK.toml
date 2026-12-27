@@ -161,7 +161,7 @@ sted = ["kjerne/frosset/frysing.ts:beslutningsgrunnlag"]
 belegg = ["MM-U69"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12 («Endret innhold» om LV-U118 og MM-U60): et nytt svar leses ikke med innsigelser det ikke nevner, så det er ingenting å fryse. VS-U146 endrer MM-U69."
-dekker = ["M:F2509j"]
+dekker = []
 
 [[regel]]
 id = "TK-14"
@@ -184,7 +184,7 @@ endring = "Unntaket for et svar som tier, eller som er lest med en innsigelse, f
 dekning = "mangler"
 i_det_nye = "Journalen og leseren: Leseren kontrollerer ikke godkjenner_alt mot standpunktene"
 tema = ["journalen og formatet"]
-dekker = ["M:F792"]
+dekker = []
 
 [[regel]]
 id = "TK-16"

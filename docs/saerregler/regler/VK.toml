@@ -476,8 +476,6 @@ utfall = "faller"
 grunn = "OV-U150 punkt 1 (samler EO-U68): Den faste summen kunne bare komme fra et krav lagt til, og det virker ikke. Fast sum krever at byggherren har bedt om tilbud i et brev (EO-U69, VE-24)."
 tema = ["bestridelse og fradrag"]
 dekker = [
-  "M:F3231g",
-  "M:F3231h",
 ]
 
 [[regel]]
@@ -545,7 +543,7 @@ utfall = "med videre"
 endring = "Innsigelsen etter punkt 34.1.3 gjelder varslene kravposten viser til (VS-U146 punkt 9, VE-10). Innsigelsen etter punkt 34.1.2 er samlet og ikke knyttet til ett varsel (VS-U164)."
 dekning = "begge"
 i_det_nye = "kanGjoeres (varsler i kravposten); innsigelseneMot."
-dekker = ["M:F185", "M:F2762e"]
+dekker = ["M:F185"]
 
 [[regel]]
 id = "VK-44"
@@ -1170,8 +1168,6 @@ belegg = ["VS-U81", "VS-U119", "VS-U120"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og VS-U146 punkt 12: Et svar lagt til virker ikke, og hvert svar står for seg (VE-03)."
 dekker = [
-  "M:F2825b",
-  "M:F2825c",
   "M:F2825h",
 ]
 

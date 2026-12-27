@@ -244,7 +244,6 @@ dekker = [
   "M:F449",
   "M:F451",
   "M:F3524k",
-  "M:F3524l",
   "H:svar:forhold",
   "X:kjerne/spor/forhold/kommando.ts:STANDPUNKTER_I_FORHOLDET",
   "K:kjerne/spor/forhold/kommando.ts:valgtVarsel:UKJENT_VARSEL",
@@ -267,7 +266,7 @@ belegg = ["VS-U146 punkt 11 og 12", "OV-U150 punkt 2"]
 utfall = "med videre"
 dekning = "begge"
 i_det_nye = "svaretOmForholdetKanSendes. Prøven: svaret krever bare den siste påberopelsen."
-dekker = ["M:F453"]
+dekker = []
 
 [[regel]]
 id = "FH-23"
@@ -582,7 +581,7 @@ utfall = "med videre"
 endring = "Bare et svar sendt som brev teller (OV-U150 punkt 1)."
 dekning = "modellen"
 i_det_nye = "Forhold.etterBh erstatter svaret, og bareBrevVirker."
-dekker = ["M:F436"]
+dekker = []
 
 [[regel]]
 id = "FH-49"

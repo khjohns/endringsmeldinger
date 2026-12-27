@@ -382,7 +382,7 @@ sted = ["kjerne/utledning/utfylling.ts:fyllSporene"]
 belegg = ["VS-U146 punkt 8, 10 og 11", "VS-U163", "VS-U164"]
 utfall = "faller"
 grunn = "Saken kan ha flere varsler etter samme bestemmelse, og varslene blir en liste. Etter punkt 33.4 og 34.1.2 kan et nytt varsel sendes til saken er avsluttet eller stengt (VS-U163 punkt 1 og VS-U164), og etter punkt 34.1.3 kan nye utgifter varsles for seg (VS-U146 punkt 8 og V6). Punkt 5 i OV-U144 er erstattet av punkt 20 i VS-U146."
-dekker = ["M:F3324j"]
+dekker = []
 
 [[regel]]
 id = "UT-34"
@@ -858,7 +858,7 @@ sted = ["kjerne/utledning/visning.ts:regelenErEndret"]
 belegg = ["VS-U146 punkt 12"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12: Innsigelsene står i svaret selv. MM-U69 har ikke noe å gjelde for i et nytt svar."
-dekker = ["M:F2333f"]
+dekker = []
 
 [[regel]]
 id = "UT-73"
@@ -878,7 +878,7 @@ endring = "Dagen er alltid dagen brevet med godtakelsen ble sendt. Leddet om en 
 dekning = "mangler"
 i_det_nye = "Akseptfristen: Akseptfristen finnes ikke."
 tema = ["akseptfristen"]
-dekker = ["M:F636"]
+dekker = []
 
 [[regel]]
 id = "UT-75"
