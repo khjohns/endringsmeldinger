@@ -435,7 +435,6 @@ export const ENDRINGSORDRENS_ORD = {
     avslag: {
       kravpost: (betegnelse: string, sak: string) =>
         `avslaget på kravposten «${betegnelse}» i ${sak}`,
-      produktivitet: (sak: string) => `avslaget på kravet om særskilt vederlagsjustering i ${sak}`,
       frist: (sak: string) => `avslaget på kravet om fristforlengelse i ${sak}`,
     },
   },
@@ -473,8 +472,6 @@ export const ENDRINGSORDRENS_ORD = {
     svarerPaa: {
       kravpost: (betegnelse: string, sak: string) =>
         `Posten svarer på kravposten «${betegnelse}» i ${sak}.`,
-      produktivitet: (sak: string) =>
-        `Posten svarer på kravet om særskilt vederlagsjustering i ${sak}.`,
       frist: (sak: string) => `Posten svarer på kravet om fristforlengelse i ${sak}.`,
     },
     /** Punkt 21 og 25: posten gjengir en registrert enighet og viser til brevet. */
@@ -486,8 +483,6 @@ export const ENDRINGSORDRENS_ORD = {
     avslag: {
       kravpost: (betegnelse: string, sak: string) =>
         `Byggherren avslår kravposten «${betegnelse}» i ${sak}.`,
-      produktivitet: (sak: string) =>
-        `Byggherren avslår kravet om særskilt vederlagsjustering i ${sak}.`,
       frist: (sak: string) => `Byggherren avslår kravet om fristforlengelse i ${sak}.`,
     },
   },
@@ -560,11 +555,13 @@ export const BLANKETTENS_ORDLYD = {
   forbehold: 'Forbehold',
   akseptfrist: 'Akseptfrist',
 
+  /** `mente` er det innsigelsen i `foer` gikk ut på (VS-U146 punkt 13). */
   forSent: (
     om: Setning,
     foer: Blankettledd | null,
     foelgen?: string,
-    mener: MenerOmVarselet = 'for_sent'
+    mener: MenerOmVarselet = 'for_sent',
+    mente: MenerOmVarselet = mener
   ): Setning => [
     'Byggherren gjør gjeldende at ',
     ...(mener === 'mangler'
@@ -573,6 +570,7 @@ export const BLANKETTENS_ORDLYD = {
         ? ['varselet mangler, og at ', ...om, ' uansett kom for sent']
         : [...om, ' kom for sent']),
     ...(foer === null ? [] : [', jf. innsigelsen i ', foer]),
+    ...(foer === null || mente === mener ? [] : [` om at varselet ${FEILET_VED_VARSELET[mente]}`]),
     `${foelgen === undefined ? '' : `${foer === null ? '' : ','} og ${foelgen}`}.`,
   ],
   /** `post` er kravposten innsigelsen gis opp for, når den kan gjelde flere (VS-U137 punkt 12). */

@@ -5,7 +5,12 @@
  */
 
 import { beloep, UgyldigBeloep, type Oere } from '../../regler/beloep.ts';
-import { girIkkeOppgjoer } from '../../regler/vederlag.ts';
+import {
+  avslaarJusteringen,
+  formrekkefolgen,
+  girIkkeOppgjoer,
+  type Formvilkaar,
+} from '../../regler/vederlag.ts';
 import {
   artfelt,
   ID,
@@ -816,6 +821,48 @@ export function rammerKravposten(i: InnsigelseIVederlaget, post: string): boolea
   return i.innsigelse === '34.1.2' || i.gjelder === post;
 }
 
+/**
+ * Standpunktene til én kravpost, eller til ett varsel som står alene, avslår at enhetsprisene justeres
+ * (`avslaarJusteringen`). Svaret på varselet har ikke oppgjørsformen.
+ */
+export function avslaarJusteringenISvaret(iPosten: readonly Standpunkt[]): boolean {
+  const form = iPosten.find((s) => s.art === 'oppgjoersform');
+  const justeringen = iPosten.find((s) => s.art === 'justering');
+  return avslaarJusteringen({
+    ...form,
+    justert: form ? form.kravetsForm === 'justerte_enhetspriser' : justeringen !== undefined,
+    godtar: justeringen?.godtar,
+  });
+}
+
+/** Vilkåret i `formrekkefolgen` standpunktet er, eller `null` for beløpet og merknaden etter § 34.4. */
+function formvilkaaret(s: Standpunkt): Formvilkaar | null {
+  if (s.art === 'oppgjoersform') return 'annen';
+  if (s.art === 'justering') return 'avslag';
+  if (s.art !== 'rettidighet') return null;
+  return s.hjemmel === '34.1.3' ? 'V6' : s.hjemmel === '34.3.3' ? 'V7' : null;
+}
+
+/**
+ * Standpunktene i rekkefølgen svaret har dem (`formrekkefolgen`). De lagres i den faste rekkefølgen
+ * i `kontrollerVederlagsstandpunktene`, som bare er en annen når byggherren avslår justeringen (VS-U158, VS-U160).
+ */
+function iRekkefolgen(standpunkter: Standpunkt[]): Standpunkt[] {
+  const rekke = formrekkefolgen(true, true, true, true);
+  const plassen = (s: Standpunkt) => {
+    const vilkaaret = formvilkaaret(s);
+    return vilkaaret === null ? rekke.length : rekke.indexOf(vilkaaret);
+  };
+  const postene = new Map<string | null, Standpunkt[]>();
+  for (const s of standpunkter) {
+    const post = erHovedvarselet(s) || !('gjelder' in s) ? null : s.gjelder;
+    postene.set(post, [...(postene.get(post) ?? []), s]);
+  }
+  return [...postene.values()].flatMap((sine) =>
+    avslaarJusteringenISvaret(sine) ? [...sine].sort((a, b) => plassen(a) - plassen(b)) : sine
+  );
+}
+
 /** Det som er vederlagets eget i lesingen av svaret (`SVARLESING` i `format/leser.ts`). */
 export const LESING_I_VEDERLAGET = {
   standpunkt: standpunktIVederlaget,
@@ -826,6 +873,7 @@ export const LESING_I_VEDERLAGET = {
   rettidighet: ['34.1.3', '34.3.3', '34.4'],
   subsidiaertVerdi: 'subsidiaert_godkjent_beloep',
   kontrollerStandpunktene: kontrollerVederlagsstandpunktene,
+  iRekkefolgen,
   // OV-U32, OV-U33: en beregningsregel byggherren ikke godtar og et tilbud byggherren ikke
   // aksepterer, er innsigelser som rammer bare posten (arbeidsvalg 1 punkt 2 i spørsmålsfila
   // 09.11 for #1663, #1760).

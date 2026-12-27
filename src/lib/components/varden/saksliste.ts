@@ -1,6 +1,6 @@
 /**
  * Sakslisten i Varden (#1450, prototypen `saksliste-v2.html`, MM-U37–MM-U39). Raden
- * viser bare det totalentreprenøren har krevd. Byggherrens svar, enigheten og betegnelsen per
+ * viser det totalentreprenøren har krevd, og kravpostene byggherren venter på tilbud for. Byggherrens svar ellers, enigheten og betegnelsen per
  * spor står på siden for saken, og summene i rapporten (MM-U72).
  */
 import type { Sakslinje } from '#kjerne/utledning/visning.ts';
@@ -16,7 +16,7 @@ import { harVarselEllerKrav } from '#lib/kjernesak/kontekst.svelte.ts';
 import { sakensKode } from '#lib/kjernesak/endringsordre.ts';
 import { getKontraktsforholdLabel } from '#lib/constants/categories.ts';
 import { FORHOLDENE, type Utfylling } from './nysak';
-import { DOKUMENTENE, FORHOLDET, SAKSLISTE } from './tekster';
+import { DOKUMENTENE, FORHOLDET, RAPPORTEN, SAKSLISTE } from './tekster';
 
 /** Sakstypene i panelet etter KT-U9. Forsering står ikke der ennå (svaret på M4). */
 export type Fane = 'koe' | 'eo';
@@ -99,9 +99,23 @@ export type Krevd = {
   dempet: boolean;
   /** Antallet kravposter uten fast beløp ved summen, som i «Tilknyttede krav» (#1779). */
   utenFast: string | null;
+  /** Kravpostene byggherren har bedt om tilbud for, som i rapporten (OV-U115 punkt 5a og 25). */
+  venterPaaTilbud: string | null;
   /** «trukket» når kravet i sporet er trukket og saken ellers ikke er avsluttet av TE. */
   merknad: string | null;
 };
+
+/** Cellen for sporet: det TE har krevd (`detKrevde`), og kravpostene som venter på tilbud. */
+export function krevd(
+  linje: Sakslinje,
+  spor: 'vederlag' | 'frist',
+  iEndringsordre: boolean
+): Krevd | null {
+  if (!linje.forstaatt) return null;
+  const krevdISporet = detKrevde(linje, spor, iEndringsordre);
+  const venter = spor === 'vederlag' && !iEndringsordre && linje.vederlag.svar?.venter_paa_tilbud;
+  return { ...krevdISporet, venterPaaTilbud: venter ? RAPPORTEN.venterPaaTilbud(venter) : null };
+}
 
 /**
  * Det TE har krevd i sporet: beløpet eller dagene, «Ingen poster med fast beløp», «Varslet» eller
@@ -111,12 +125,11 @@ export type Krevd = {
  * trukket (MM-U30). En sak kjernen ikke forstår, har ingen celle, så tallene ikke leses som
  * riktige (MM-U2).
  */
-export function krevd(
+function detKrevde(
   linje: Sakslinje,
   spor: 'vederlag' | 'frist',
   iEndringsordre: boolean
-): Krevd | null {
-  if (!linje.forstaatt) return null;
+): Omit<Krevd, 'venterPaaTilbud'> {
   const l = linje[spor];
   const dempet = iEndringsordre || !l.kravet_staar;
   const trukket = l.betegnelse === 'trukket';

@@ -5,6 +5,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
+import { krevd } from '../saksliste';
 import Saksliste from '#lib/components/varden/Saksliste.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { ingenting, lagSakslinje } from './sakslinje';
@@ -203,6 +204,34 @@ describe('Sakslisten i Varden', () => {
       rad(t).querySelector('.brevet')!.textContent?.replace(/\s+/g, ' ').trim();
     expect(brevet('Med brev')).toBe('Fra BH 30. oktober 2026');
     expect(brevet('Uten brev')).toBe('Ingen brev');
+  });
+
+  it('kravpostene byggherren har bedt om tilbud for, står under beløpet, unntatt når saken inngår i en endringsordre (OV-U115 punkt 5a og 25)', () => {
+    const linje = lagSakslinje({
+      vederlag: {
+        ...ingenting,
+        betegnelse: 'byggherren_har_svart',
+        kravet_staar: true,
+        varselet_staar: false,
+        har_varsel: false,
+        krav: { beloep: 420000, antall_uten_fast_beloep: 1 },
+        svar: {
+          resultat: 'delvis_godkjent',
+          beloep: 420000,
+          antall_uten_fast_beloep: 1,
+          subsidiaert: false,
+          venter_paa_tilbud: ['P2', 'P3'],
+        },
+        enighet: null,
+      },
+    });
+    expect(krevd(linje, 'vederlag', false)?.venterPaaTilbud).toBe('P2 og P3 venter på tilbud');
+    expect(krevd(linje, 'vederlag', true)?.venterPaaTilbud).toBeNull();
+    vis({ saker: [linje] });
+    expect([...document.querySelectorAll('.krevd .uten')].map((x) => x.textContent)).toEqual([
+      '1 post uten fast beløp',
+      'P2 og P3 venter på tilbud',
+    ]);
   });
 
   it('raden viser det TE har krevd, og ikke byggherrens svar, enigheten eller betegnelsen (MM-U37)', () => {
