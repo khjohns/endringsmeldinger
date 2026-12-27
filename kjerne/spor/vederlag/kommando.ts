@@ -45,6 +45,7 @@ import {
   innsigelsenIVederlaget,
   rammerKravposten,
   justerteEnhetspriser,
+  innholdIVederlaget,
   kravposterI,
   varselhjemmel,
   varslenePostenTrenger,
@@ -467,8 +468,7 @@ function varseletIDokument(u: Utledning, id: string, hva: 'Svaret' | 'Revisjonen
   const krav = u.spor.vederlag.gjeldendeKrav;
   const bygger =
     krav &&
-    (kravposterI(krav).some((p) => p.varsler?.some((v) => v.id === id)) ||
-      varsleneOmVederlaget(u).some((v) => v.id === id));
+    (kravposterI(krav).some((p) => p.varsler?.some((v) => v.id === id)) || harVistTil(u, id));
   return bygger
     ? kravetByggerPaaVarselet(hva)
     : avvis(
@@ -898,6 +898,20 @@ const utenDetVarseletGjelder = ({ id, hjemmel, henvisning }: VarselOmVederlaget)
   henvisning,
 });
 
+/**
+ * Et krav eller et kort brev som ikke er falt bort, viser til varselet `id` etter § 34.1.2, så det gjeldende kravet
+ * bygger på det (VS-U163 punkt 2, VS-U164), som i `varseletEtter3412`.
+ */
+const harVistTil = (u: Utledning, id: string): boolean =>
+  brevene(u).some((d) =>
+    [
+      ...d.krav.flatMap((k) =>
+        k.spor === 'vederlag' && !u.bortfall[k.id] ? (innholdIVederlaget(k).viser_til ?? []) : []
+      ),
+      ...d.utsagn.flatMap((x) => (x.art === 'viser_til_varsel' && !u.bortfall[x.id] ? x.til : [])),
+    ].some((v) => v.id === id)
+  );
+
 /** Varslene det korte brevet viser til, eller avvisningen (VS-U163 punkt 2, VS-U164, VS-U146 punkt 17). */
 function varsleneIHenvisningen(
   k: Extract<Kommando, { type: 'viser_til_varsel' }>,
@@ -910,7 +924,7 @@ function varsleneIHenvisningen(
   for (const valg of k.til) {
     const v = valgtVederlagsvarsel(valg, '34.1.2', brukteVarsler(u), u, nyId);
     if ('regel' in v) return v;
-    const staar = varsleneOmVederlaget(u).some((x) => x.id === v.id);
+    const staar = harVistTil(u, v.id);
     const eget = varseletMedId(u, 'vederlag', v.id);
     const iKravet = v.henvisning.element === krav.id && varseletFoerBrevet(u, '34.1.2') === krav.id;
     if (staar || iKravet || (eget && !etterKravet(u, eget, krav)) || sammeVarsel(til, v))
@@ -1033,7 +1047,7 @@ export function varsleneSomKanVelgesEtter(
 
 /** Kravpostene i `krav` som bygger på varselet `id`, eller kravet når det viser til varselet etter § 34.1.2. */
 const byggerPaa = (u: Utledning, krav: Krav, id: string): string[] => [
-  ...(varsleneOmVederlaget(u).some((v) => v.id === id) ? [krav.id] : []),
+  ...(harVistTil(u, id) ? [krav.id] : []),
   ...kravposterI(krav).flatMap((p) => (p.varsler?.some((v) => v.id === id) ? [p.id] : [])),
 ];
 
