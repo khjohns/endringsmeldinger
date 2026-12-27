@@ -230,6 +230,10 @@ const sendt = (u: Utledning, spor: Spor): boolean => harInnhold(slikDenVises(u).
 export const ingenVarselEllerKrav = (u: Utledning, spor: Spor): boolean =>
   erKravspor(spor) && !sendt(u, spor);
 
+/** Kravet falt bort med innsigelsen etter punkt 32.2, og saken er åpen (VS-U146 punkt 12 og 20). */
+const faltBortIAapenSak = (u: Utledning, spor: Spor): boolean =>
+  erKravspor(spor) && !avsluttetAvTe(u) && kravetFaltMedInnsigelsen(u, spor);
+
 const FORELIGGER: Record<Betegnelse, (u: Utledning, spor: Spor) => boolean> = {
   // Et trukket forhold gir «Trukket» bare der krav eller varsel er sendt (GR-U25).
   trukket: (u, spor) => erTrukket(u, spor) && sendt(u, spor),
@@ -240,10 +244,12 @@ const FORELIGGER: Record<Betegnelse, (u: Utledning, spor: Spor) => boolean> = {
   paalegg_frafalt: (u, spor) => visningI(spor).paaleggFrafalt(u),
   // KA-U92: avslaget på forholdet kan være godtatt etter en ny versjon av påberopelsen.
   enige: (u, spor) =>
-    slikDenVises(u).spor[spor].enighet !== null || (spor === 'forhold' && u.forholdAvvist),
+    (slikDenVises(u).spor[spor].enighet !== null && !faltBortIAapenSak(u, spor)) ||
+    (spor === 'forhold' && u.forholdAvvist),
   // MM-U30, OV-U99 punkt 6: byggherren har et gjeldende svar, også i en avsluttet sak (MM-U31; svar
   // S2 15.11 i #2017).
-  byggherren_har_svart: (u, spor) => slikDenVises(u).spor[spor].gjeldendeSvar !== null,
+  byggherren_har_svart: (u, spor) =>
+    slikDenVises(u).spor[spor].gjeldendeSvar !== null && !faltBortIAapenSak(u, spor),
   // MM-U30: totalentreprenøren har varslet og ikke krevd (svar S4 16.11 i #2017).
   varslet: (u, spor) =>
     harVarsel(slikDenVises(u), spor) && slikDenVises(u).spor[spor].krav.length === 0,
@@ -577,12 +583,11 @@ function etiketter(u: Utledning, spor: Spor, regler: Regelsett): string[] {
   if (FORELIGGER.trukket(u, spor)) ut.push('trukket');
   if (venterPaaSvar(u, spor)) ut.push('venter_paa_svar');
   const virkning = enighetenVises(u, spor);
-  const faltBort = erKravspor(spor) && !avsluttetAvTe(u) && kravetFaltMedInnsigelsen(u, spor);
   const svaretsEtiketter = visningI(spor).svaretsEtiketter;
   if (svaretsEtiketter) ut.push(...svaretsEtiketter(u, virkning));
   else {
     if (virkning === 'betinget') ut.push('enige_betinget');
-    if (faltBort) ut.push('falt_bort');
+    if (faltBortIAapenSak(u, spor)) ut.push('falt_bort');
     else if (virkning === 'uten_virkning') ut.push('enighet_uten_virkning');
     if (s.gjeldendeKrav && s.subsidiaer.length) ut.push('subsidiaert');
   }

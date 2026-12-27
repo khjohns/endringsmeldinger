@@ -8,7 +8,7 @@ import { regnUtSvar } from '../frosset/utregning.ts';
 import { avsluttetAvTe, enighetensVirkning, kanInngaaIEo } from '../utledning/predikater.ts';
 import { forlengelseneISaken } from '../spor/frist/utledning.ts';
 import type { Avslutning, Utledning } from '../utledning/typer.ts';
-import { visning } from '../utledning/visning.ts';
+import { sakslinjen, visning } from '../utledning/visning.ts';
 import type { Forholdsutfall, Journalrad, Spor } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import {
@@ -296,6 +296,18 @@ describe('etter at innsigelsen er godtatt (VS-U146 punkt 12)', () => {
     expect(etikettene(), 'før aksepten').toEqual([[], []]);
     s.send(...godta(s, 'forhold'));
     expect(etikettene()).toEqual([['falt_bort'], ['falt_bort']]);
+  });
+
+  it('betegnelsen er ikke «Enige» eller «Byggherren har svart» når kravet er falt bort (VS-U146 punkt 12, K-19 i målbildet)', () => {
+    const s = sakenMedKravene();
+    s.send(...svaret(s, 'forhold', INNSIGELSE));
+    for (const spor of KRAVSPORENE) s.send(...svaret(s, spor, VURDERING[spor]));
+    const betegnelsene = () => KRAVSPORENE.map((n) => sakslinjen(s.u())[n].betegnelse);
+    expect(betegnelsene(), 'før aksepten').toEqual(['byggherren_har_svart', 'enige']);
+    s.send(...godta(s, 'forhold'));
+    expect(betegnelsene()).toEqual([null, null]);
+    s.send('TE', KRAVET.frist);
+    expect(betegnelsene(), 'etter et nytt krav').toEqual([null, 'venter_paa_svar']);
   });
 
   it('er avslaget godtatt, er etiketten fortsatt at enigheten ikke har virkning', () => {

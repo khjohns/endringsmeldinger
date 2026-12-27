@@ -316,7 +316,12 @@ export const KOMMANDOENE: Lesbar[] = [
     'utledning/innsigelser.ts',
     'relasjon',
     'innsigelserAaSvarePaa',
-    ['spor/vederlag/kommando.ts:kanSvareITide', 'kommandoer/nyttelast.ts:sierNoeOmVarselet'],
+    [
+      'spor/vederlag/kommando.ts:kanSvareITide',
+      'kommandoer/nyttelast.ts:sierNoeOmVarselet',
+      // VS-U146 punkt 12: frafallet i utkastet til svaret på forholdet.
+      'spor/forhold/kommando.ts:lagIForholdet',
+    ],
   ],
   // VS-U137 punkt 10: innsigelsene byggherren må ta stilling til.
   [
@@ -343,8 +348,6 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/nyttelast.ts:kontrollerSvar',
       'kommandoer/utkastlag.ts:lageneIUtkastet',
       'spor/frist/kommando.ts:utfylt',
-      // VS-U146 punkt 12 og 13: lagene i utkastet til svaret på forholdet.
-      'spor/forhold/kommando.ts:lagIForholdet',
     ],
   ],
   [
