@@ -514,9 +514,9 @@ function omVarseletFoer(
           (k) =>
             k.spor === 'vederlag' && kravposterI(k).some((p) => p.varsler?.some((v) => v.id === id))
         )?.id);
-  const retting = j.dokumenter.findLast((d) =>
-    d.utsagn.some((x) => x.art === 'retting_av_varseldato' && x.varsel === v.id)
-  );
+  const retting = j.dokumenter
+    .filter((d) => d.utsagn.some((x) => x.art === 'retting_av_varseldato' && x.varsel === v.id))
+    .at(-1);
   // VS-U96 punkt 27, VS-U105: beskrivelsen skiller varslene etter samme bestemmelse i samme brev.
   return setningen(
     'dokument' in h
