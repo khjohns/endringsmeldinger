@@ -22,21 +22,15 @@ import { datoenEtterForlengelsene, type SakensForlengelse } from '../kjerne/spor
 import {
   fasteBeloepIKravet,
   krevdSamlet,
-  produktivitetspostI,
+  utregningIVederlaget,
 } from '../kjerne/spor/vederlag/format.ts';
 import type { Svarutkast } from '../kjerne/kommandoer/kommando.ts';
 import type { Svarvurdering } from '../kjerne/frosset/byggeklosser.ts';
 import { kravpostvurderinger } from '../kjerne/spor/vederlag/frysing.ts';
 import { beloep, tilTall } from '../kjerne/regler/beloep.ts';
 import type { Regelsett } from '../kjerne/regler/regelsett.ts';
-import {
-  etterBeregningsregel,
-  type Kravspor,
-  KRAVSPOR,
-  type Fristrad,
-  type Krav,
-  type Kravpost,
-} from '../kjerne/typer.ts';
+import { girIkkeOppgjoer } from '../kjerne/regler/vederlag.ts';
+import { type Kravspor, KRAVSPOR, type Fristrad, type Krav } from '../kjerne/typer.ts';
 import type { Utledning } from '../kjerne/utledning/typer.ts';
 
 /**
@@ -179,8 +173,9 @@ function fristverdi(
  * frist som ikke er registrert, ikke er dagmulktbelagt, mangler sats eller dato, kan ikke
  * verdsettes (GFK-U3, GFK-U20, KA-U79). Null dager har verdien 0 for enhver frist.
  *
- * En kravpost etter en beregningsregel har ikke noe beløp. Godtar byggherren regelen, eller mener
- * byggherren selv at den gjelder, er verdien ukjent, også når kravet ikke besvares (GFK-U36).
+ * En kravpost etter en beregningsregel har ikke noe beløp. Godtar byggherren regelen, også bare
+ * subsidiært, eller mener byggherren selv at den gjelder, er verdien ukjent, også når kravet ikke
+ * besvares (GFK-U29 punkt 2, GFK-U36).
  *
  * Svarene må være kontrollert av kjernen først. Kaster det kjernens utregning
  * kaster (`regnUtSvar`): `UgyldigVurdering` og `UgyldigBeloep`, og `Error` for et krevd
@@ -235,7 +230,7 @@ export function fullmaktsverdi(
       regler
     );
     if (s.spor === 'vederlag') {
-      const ukjent = medBeregningsregel(krav, s.vurderinger) ? 'uten_fast_beloep' : null;
+      const ukjent = harOppgjoerUtenBeloep(krav, s.vurderinger, r) ? 'uten_fast_beloep' : null;
       const godkjent = r.godkjent_beloep as number;
       const subsidiaer = (r.subsidiaert_godkjent_beloep ?? godkjent) as number;
       tell(del, [godkjent, subsidiaer], [ukjent, ukjent]);
@@ -289,40 +284,24 @@ export function fullmaktsverdi(
 const ikkeVerdsatt = (linjer: readonly Fristverdi[]): UkjentVerdi | null =>
   linjer.some((l) => l.verdi === null) ? 'dager_ikke_verdsatt' : null;
 
-/** Svaret på oppgjørsformen for én post. */
-interface Oppgjoerssvar {
-  aksepterer?: unknown;
-  oensket_oppgjoersform?: unknown;
-  krever_tilbud?: unknown;
-}
-
 /**
- * Om svaret godtar en beregningsregel for en post, eller byggherren selv mener at den gjelder. Krever
- * byggherren et spesifisert tilbud, har posten ingen verdi ennå (GFK-U36).
+ * Om svaret i ett av standpunktene gir en kravpost et oppgjør uten beløp. En kravpost som venter på
+ * tilbud, har ingen verdi ennå (GFK-U36, OV-U115 punkt 5a).
  */
-function medBeregningsregel(krav: Krav, v: Svarvurdering): boolean {
-  const produktiviteten = produktivitetspostI(krav);
-  const poster: [Pick<Kravpost, 'oppgjoersform'>, Oppgjoerssvar][] = [
-    ...kravpostvurderinger(v, krav).map(
-      ({ post, svar }): [Pick<Kravpost, 'oppgjoersform'>, Oppgjoerssvar] => [post, svar]
-    ),
-    ...(produktiviteten
-      ? [
-          [
-            produktiviteten,
-            {
-              aksepterer: v.produktivitet_aksepterer,
-              oensket_oppgjoersform: v.produktivitet_oensket_oppgjoersform,
-              krever_tilbud: v.produktivitet_krever_tilbud,
-            },
-          ] satisfies [Pick<Kravpost, 'oppgjoersform'>, Oppgjoerssvar],
-        ]
-      : []),
-  ];
-  return poster.some(
-    ([post, svar]) =>
-      svar.krever_tilbud !== true &&
-      (!!svar.oensket_oppgjoersform || (etterBeregningsregel(post) && svar.aksepterer === true))
+function harOppgjoerUtenBeloep(
+  krav: Krav,
+  v: Svarvurdering,
+  utregning: Record<string, unknown>
+): boolean {
+  const venter = new Set(
+    kravpostvurderinger(v, krav).flatMap(({ post, svar }) =>
+      svar.krever_tilbud === true ? [post.id] : []
+    )
+  );
+  return utregningIVederlaget(utregning).poster.some(
+    ({ gjelder, lag }) =>
+      !venter.has(gjelder) &&
+      lag.some(({ oppgjoer }) => oppgjoer !== undefined && !girIkkeOppgjoer(oppgjoer))
   );
 }
 
@@ -337,7 +316,6 @@ function kravverdi(
   const krav = u.spor[spor].gjeldendeKrav;
   if (!krav) return [0, 'krav_ikke_sendt', []];
   if (spor === 'vederlag')
-    // OV-U23: vederlagskravet er justeringen ellers og posten etter § 34.1.3 annet ledd.
     return [
       tilTall(krevdSamlet(krav)),
       fasteBeloepIKravet(krav).utenFastBeloep > 0 ? 'uten_fast_beloep' : null,
