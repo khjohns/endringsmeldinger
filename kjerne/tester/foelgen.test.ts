@@ -81,27 +81,30 @@ describe('følgen står i samme setning som påberopelsen (LV-U98 punkt 1 og 2, 
       '34.1.3',
       () => {
         const s = endringMed(
-          vederlagskrav([fastSum('Spunt', 100000)], {
-            saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
-          })
+          vederlagskrav([
+            fastSum('Spunt', 100000),
+            {
+              ...fastSum('Nedsatt produktivitet eller forstyrrelser på annet arbeid', 40000),
+              saerskilt: 'produktivitet',
+            },
+          ])
         );
         return svarbrev(
           s,
-          vederlagssvar(
-            s,
-            { P1: { aksepterer: true, vurdering: 'godkjent', godkjent_beloep: 100000 } },
-            {
-              produktivitet_varslet_i_tide: false,
-              produktivitet_aksepterer: true,
-              produktivitet_vurdering: 'delvis',
-              produktivitet_godkjent_beloep: 20000,
-              produktivitet_begrenset_beloep: 10000,
-            }
-          )
+          vederlagssvar(s, {
+            P1: { aksepterer: true, vurdering: 'godkjent', godkjent_beloep: 100000 },
+            P2: {
+              saerskilt_varslet_i_tide: false,
+              aksepterer: true,
+              vurdering: 'delvis',
+              godkjent_beloep: 20000,
+              begrenset_beloep: 10000,
+            },
+          })
         );
       },
-      'Særskilt varsel punkt 34.1.3 tredje ledd',
-      'det særskilte varselet kom for sent og at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet',
+      'Varsel om nedsatt produktivitet eller forstyrrelser punkt 34.1.3 tredje ledd',
+      'varselet i kravet kom for sent og at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet',
     ],
     [
       '34.3.3',

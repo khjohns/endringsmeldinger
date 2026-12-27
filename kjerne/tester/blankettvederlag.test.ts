@@ -40,28 +40,29 @@ const REGNING = {
   beskrivelse: 'Pumping',
   oppgjoersform: 'regningsarbeid',
   kostnadsoverslag: 90000,
-  varsel: { art: 'kravet' },
+  varsler: [{ hjemmel: '34.4', kravet: true }],
 };
 const JUSTERT = {
   beskrivelse: 'Spunt',
   oppgjoersform: 'enhetspriser',
   justert: true,
   enhetspris: '100 kr per enhet',
-  varsel: { art: 'kravet' },
+  varsler: [{ hjemmel: '34.3.3', kravet: true }],
 };
 const PRODUKTIVITET = {
-  saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 75000 } },
+  ...fastSum('Nedsatt produktivitet eller forstyrrelser på annet arbeid', 75000),
+  saerskilt: 'produktivitet',
 };
 const DELVIS = { vurdering: 'delvis', godkjent_beloep: 140000, aksepterer: true };
 const ENHETSPRISER = { aksepterer: false, oensket_oppgjoersform: 'enhetspriser' };
-const KREVER_TILBUD = { aksepterer: false, krever_tilbud: true };
+const KREVER_TILBUD = { aksepterer: false, krever_tilbud: true, varslet_i_tide: true };
 const REGNING_FOR_SENT = { aksepterer: true, varslet_i_tide: false };
 const PRODUKTIVITET_FOR_SENT = {
-  produktivitet_varslet_i_tide: false,
-  produktivitet_begrenset_beloep: 0,
-  produktivitet_vurdering: 'delvis',
-  produktivitet_godkjent_beloep: 30000,
-  produktivitet_aksepterer: true,
+  saerskilt_varslet_i_tide: false,
+  begrenset_beloep: 0,
+  vurdering: 'delvis',
+  godkjent_beloep: 30000,
+  aksepterer: true,
 };
 
 type Sak = ReturnType<typeof sak>;
@@ -126,15 +127,15 @@ describe('kravet (eksempel 1 og 2)', () => {
   });
 
   it('flere varsler står i en egen del foran kravet (BL-18, BL-25)', () => {
-    const { krav } = medKravet([FAST_P1, REGNING, FAST_P2], PRODUKTIVITET, PAABEROPELSE);
+    const { krav } = medKravet([FAST_P1, REGNING, FAST_P2, PRODUKTIVITET], {}, PAABEROPELSE);
     expect(delen(krav, 'Varsler')).toEqual([
-      'Totalentreprenøren varsler særskilt krav om justering av vederlaget for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid (punkt 34.1.3 annet og tredje ledd).',
       'Totalentreprenøren varsler at arbeidet i P2 utføres som regningsarbeid (punkt 34.4).',
+      'Totalentreprenøren varsler særskilt krav om justering av vederlaget for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid i P4 (punkt 34.1.3 annet og tredje ledd).',
     ]);
   });
 
   it('kostnadsoverslaget inngår ikke i det krevde eller summen (LV-U108, KA-U66)', () => {
-    const { krav } = medKravet([FAST_P1, REGNING, FAST_P2], PRODUKTIVITET, PAABEROPELSE);
+    const { krav } = medKravet([FAST_P1, REGNING, FAST_P2, PRODUKTIVITET], {}, PAABEROPELSE);
     const linjer = delen(krav, 'Vederlagsjustering');
     expect(linjer).toContain('P2\tPumping\tRegningsarbeid punkt 34.4\tEtter regning');
     expect(linjer).toContain('Kostnadsoverslag 90 000 kr');
@@ -146,13 +147,13 @@ describe('kravet (eksempel 1 og 2)', () => {
 
   it('den særskilte justeringen kommer i tillegg også når ingen kravpost har beløp (OV-U115 punkt 3)', () => {
     const tillegget = 'Den særskilte vederlagsjusteringen kommer i tillegg til P1';
-    const medSaerskilt = medKravet([REGNING], PRODUKTIVITET, PAABEROPELSE).krav;
+    const medSaerskilt = medKravet([REGNING, PRODUKTIVITET], {}, PAABEROPELSE).krav;
     expect(delen(medSaerskilt, 'Vederlagsjustering')).toContain(
       `${tillegget}. Kravet for P1 er ikke et tilbud, fordi P1 gjøres opp etter en beregningsregel.`
     );
     expect(linjene(medKravet([REGNING], {}, PAABEROPELSE).krav).join(' ')).not.toContain(tillegget);
     // OV-U115 punkt 4: et krav med bare tilbud har ingen setning om beregningsregelen.
-    expect(delen(medKravet([FAST_P1], PRODUKTIVITET).krav, 'Vederlagsjustering')).toContain(
+    expect(delen(medKravet([FAST_P1, PRODUKTIVITET]).krav, 'Vederlagsjustering')).toContain(
       `${tillegget} og er med i summen.`
     );
   });
@@ -167,11 +168,11 @@ describe('kravet (eksempel 1 og 2)', () => {
 
 describe('svaret med kolonnene «Krevd» og «Godkjent» (eksempel 2, OV-U137, OV-U138)', () => {
   const eksempel2 = (utdypninger?: Record<string, string>) => {
-    const { s } = medKravet([FAST_P1, REGNING, FAST_P2], PRODUKTIVITET, PAABEROPELSE);
+    const { s } = medKravet([FAST_P1, REGNING, FAST_P2, PRODUKTIVITET], {}, PAABEROPELSE);
     return svarer(
       s,
-      { P1: DELVIS, P2: REGNING_FOR_SENT, P3: ENHETSPRISER },
-      PRODUKTIVITET_FOR_SENT,
+      { P1: DELVIS, P2: REGNING_FOR_SENT, P3: ENHETSPRISER, P4: PRODUKTIVITET_FOR_SENT },
+      {},
       utdypninger
     );
   };
@@ -179,14 +180,13 @@ describe('svaret med kolonnene «Krevd» og «Godkjent» (eksempel 2, OV-U137, O
   it('«Krevd» gjengir kravet også for posten der tilbudet ikke aksepteres', () => {
     const r = eksempel2();
     expect(erBlankett(r)).toBe(true);
-    expect(delen(r, 'Vederlagsjustering').slice(0, 7)).toEqual([
+    expect(delen(r, 'Vederlagsjustering').slice(0, 6)).toEqual([
       'Nr.\tKravpost\tKrevd\tGodkjent',
       'P1\tOmprosjektering\t180 000 kr\t140 000 kr',
       'P2\tPumping\tEtter regning\tRegningsarbeid',
-      'P3\tEkstra armering\t60 000 kr\tEnhetspriser',
-      '\tNedsatt produktivitet eller forstyrrelser på annet arbeid\t75 000 kr\t0 kr*',
-      '\tSum med fast beløp\t315 000 kr\t140 000 kr',
-      '* 30 000 kr hvis varselet etter punkt 34.1.3 kom i tide. Se den særskilte vederlagsjusteringen nedenfor.',
+      'P3\tEkstra armering\t60 000 kr\tKontraktens enhetspriser',
+      'P4\tNedsatt produktivitet eller forstyrrelser på annet arbeid Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd\t75 000 kr\tHvis innsigelsen etter punkt 34.1.3 fører frem: 0 kr',
+      '\tSum med fast beløp hvis innsigelsene fører frem\t315 000 kr\t140 000 kr',
     ]);
   });
 
@@ -202,7 +202,7 @@ describe('svaret med kolonnene «Krevd» og «Godkjent» (eksempel 2, OV-U137, O
     const linjer = delen(eksempel2(), 'Vederlagsjustering');
     const fra = linjer.findIndex((l) => l.startsWith('P3\tEkstra armering\tSpesifisert tilbud'));
     expect(linjer.slice(fra + 1, fra + 2)).toEqual([
-      'Oppgjør Byggherren aksepterer ikke tilbudet (punkt 34.2.2 første ledd) og mener at kontraktens enhetspriser er anvendelige for P3 (punkt 34.3.1). Enhetspriser',
+      'Oppgjør Byggherren aksepterer ikke tilbudet (punkt 34.2.2 første ledd) og mener at kontraktens enhetspriser er anvendelige for P3 (punkt 34.3.1).',
     ]);
   });
 
@@ -221,8 +221,8 @@ describe('svaret med kolonnene «Krevd» og «Godkjent» (eksempel 2, OV-U137, O
   it('den særskilte justeringen har én begrunnelse for varselet og én for beløpet (BL-20)', () => {
     const linjer = delen(
       eksempel2({
-        [innsigelsesnoekkel('produktivitet', '34.1.3')]: 'Ventetiden var over før varselet.',
-        produktivitet: 'Bare to av dagene skyldes omleggingen.',
+        [innsigelsesnoekkel('P4', '34.1.3')]: 'Ventetiden var over før varselet.',
+        P4: 'Bare to av dagene skyldes omleggingen.',
       }),
       'Vederlagsjustering'
     );
@@ -295,15 +295,15 @@ describe('innsigelsene mot hele kravet (eksempel 3 og 5, LV-U107)', () => {
   );
 
   it('sammendraget har postene uten fast sum og begge beløpene for den særskilte justeringen (BL-11, LV-U107)', () => {
-    const { s } = medKravet([REGNING], PRODUKTIVITET);
+    const { s } = medKravet([REGNING, PRODUKTIVITET]);
     const r = s.send('BH', {
       type: 'brev',
       svar: [
         svar('forhold', s.krav('forhold'), { resultat: 'avslaatt' }),
         vederlagssvar(
           s,
-          { P1: { aksepterer: true } },
-          { ...PRODUKTIVITET_FOR_SENT, hovedkrav_varslet_i_tide: true }
+          { P1: { aksepterer: true, varslet_i_tide: true }, P2: PRODUKTIVITET_FOR_SENT },
+          { hovedkrav_varslet_i_tide: true }
         ),
       ],
     });
@@ -328,17 +328,17 @@ describe('innsigelsene mot hele kravet (eksempel 3 og 5, LV-U107)', () => {
     expect(
       sammendraget(s, {
         P1: { aksepterer: true, varslet_i_tide: false, godtar_justering: true },
-        P2: { aksepterer: true, godtar_justering: false },
+        P2: { aksepterer: true, varslet_i_tide: true, godtar_justering: false },
       })
     ).toBe(
-      '2 Vederlagsjustering\tOppgjør etter justerte enhetspriser for P1 og P2\tKontraktens enhetspriser for P2 hvis byggherren har risikoen. Justerte enhetspriser for P1 hvis byggherren har risikoen og varselet etter punkt 34.3.3 kom i tide.'
+      '2 Vederlagsjustering\tOppgjør etter justerte enhetspriser for P1 og P2\tHvis byggherren har risikoen: P1: Hvis innsigelsen etter punkt 34.3.3 fører frem: Justerte enhetspriser, begrenset til justeringen byggherren måtte forstå (punkt 34.3.3). Hvis innsigelsen etter punkt 34.3.3 ikke fører frem: Justerte enhetspriser. P2: Kontraktens enhetspriser'
     );
   });
 
   it('sammendraget tar med et tilbud som ikke aksepteres når bare den særskilte justeringen har beløp (LV-U108)', () => {
-    const { s } = medKravet([FAST_P1], PRODUKTIVITET);
-    expect(sammendraget(s, { P1: ENHETSPRISER }, PRODUKTIVITET_FOR_SENT)).toContain(
-      '\t0 kr og enhetspriser for P1 hvis byggherren har risikoen. 30 000 kr for'
+    const { s } = medKravet([FAST_P1, PRODUKTIVITET]);
+    expect(sammendraget(s, { P1: ENHETSPRISER, P2: PRODUKTIVITET_FOR_SENT })).toBe(
+      '2 Vederlagsjustering\t255 000 kr\tHvis byggherren har risikoen: P1: Kontraktens enhetspriser. P2: Hvis innsigelsen etter punkt 34.1.3 fører frem: 0 kr. Hvis innsigelsen etter punkt 34.1.3 ikke fører frem: 30 000 kr'
     );
   });
 
@@ -431,14 +431,16 @@ describe('varselet om regningsarbeid (eksempel 6 A, LV-U109)', () => {
       'P1\tPumping\tRegningsarbeid\tEtter regning',
       'Oppgjør Byggherren godtar regningsarbeid. Byggherren er enig i at det ikke foreligger anvendelige enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.',
       innsigelsen,
+      'Godkjent Regningsarbeid',
     ]);
   });
 
   it('begrunnelsen er valgfri og står etter innsigelsen', () => {
-    expect(regningen({ P1: 'Pumpingen startet før varselet.' }).slice(-3)).toEqual([
+    expect(regningen({ P1: 'Pumpingen startet før varselet.' }).slice(-4)).toEqual([
       innsigelsen,
       'Byggherrens begrunnelse',
       'Pumpingen startet før varselet.',
+      'Godkjent Regningsarbeid',
     ]);
   });
 });
