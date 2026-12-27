@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest';
 import { utledJournal } from '../sakstyper/register.ts';
 import { varsleneEtterDato } from '../spor/forhold/utledning.ts';
 import { kravposterI, utregningIVederlaget, venterPaaTilbud } from '../spor/vederlag/format.ts';
-import type { Formutfall, Kravpost } from '../typer.ts';
+import type { Formutfall, GodtattOppgjoer, Kravpost, Utsagn } from '../typer.ts';
 import { registrertDato } from '../format/leser.ts';
 import { brevene } from '../spor/forhold/utledning.ts';
 import { varselEtter3412KrevesIkke } from '../utledning/gjeldende.ts';
@@ -501,6 +501,8 @@ interface Vederlagsbrev {
   omVarsler: { varsel: Varsel; innsigelse: boolean }[];
   /** Datoene brevet oppgir for dokumenter, mot brevet, eller mot kravet når brevet bare viser til et varsel. */
   datoer: { nr: number; dato: 'samme' | 'foer' | 'etter'; kjent: boolean }[];
+  /** Brevet i modellen oppgir datoer oversetteren ikke tar med, fordi det ikke sier noe om vederlaget. */
+  datoerUtelatt: boolean;
 }
 interface Ledd {
   hvis: { svar: unknown; innsigelse?: { forSent?: string } | string }[];
@@ -645,6 +647,7 @@ function vederlagskjedene(fil: string): Vederlagskjede[] {
                 kjent: brev.datoer.some((d) => d.nr === nr) && forrige.dokumenter.includes(nr),
               }))
             : [],
+          datoerUtelatt: !vederlaget && brev.datoer.length > 0,
         }
       : null;
     const omVederlaget =
@@ -1184,6 +1187,36 @@ function utenGjentattV7(s: Sak, utfall: Vederlagsutfall): Vederlagsutfall {
   };
 }
 
+/** Det godtakelsen lagrer i `utfall` (FM-77), mot kravet og sammenfallet i modellen. */
+function avviketIUtfallet(
+  s: Sak,
+  ider: ReadonlyMap<number, string>,
+  { krav, svar, sammenfall, avklart }: Vederlagsutfall
+): unknown {
+  const aksept = ((s.journal.at(-1)!.data.utsagn ?? []) as Utsagn[]).find(
+    (x) => x.art === 'aksept'
+  );
+  if (!aksept) return null;
+  if (!aksept.utfall || !('poster' in aksept.utfall)) return 'godtakelsen mangler utfall';
+  const navn = new Map([...ider].map(([n, id]) => [id, n]));
+  const verdien = (x: GodtattOppgjoer | { venter_paa: 'tilbud' }) =>
+    'venter_paa' in x ? x : 'form' in x ? formutfallet(x) : 'beloep' in x ? x.beloep : null;
+  const { poster, betinget } = aksept.utfall;
+  const rader = (felt: 'krevd' | 'godtatt') =>
+    poster.map((p) => ({ navn: navn.get(p.gjelder), oppgjoer: verdien(p[felt]) }));
+  const naa = JSON.stringify([rader('krevd'), rader('godtatt'), Boolean(betinget)]);
+  const par = (x: { navn: number; oppgjoer: unknown }[] | null) =>
+    x?.map(({ navn, oppgjoer }) => ({ navn, oppgjoer }));
+  const godtatt = krav?.map((p, i) => ({
+    navn: p.navn,
+    oppgjoer: svar?.[i]?.berOmTilbud
+      ? { venter_paa: 'tilbud' }
+      : sammenfall?.find((q) => q.navn === p.navn)?.oppgjoer,
+  }));
+  const modellen = JSON.stringify([par(krav), godtatt, avklart === null]);
+  return naa === modellen ? null : { utfall: naa, modellen };
+}
+
 /** Hva kjernen gjør annerledes enn modellen i rekken, eller `null`. */
 function avviketIVederlaget({ brev, utfall }: Vederlagskjede): unknown {
   const s = sak();
@@ -1250,17 +1283,10 @@ function avviketIVederlaget({ brev, utfall }: Vederlagskjede): unknown {
   }
   if (utfall === null) {
     const siste = brev.at(-1)!;
-    // VS-U164: et nytt varsel om vederlag etter kravet tas imot og endrer ikke godtakelsen.
-    if (
-      !siste.vederlaget &&
-      !siste.forholdet &&
-      siste.varsler.length === 1 &&
-      siste.varsler[0]!.punkt === 'p34_1_2' &&
-      s.u().spor.vederlag.enighet?.aksept
-    )
-      return null;
-    return kanIkkeUttrykkesIVederlaget(siste) ? null : 'tatt imot';
+    return siste.datoerUtelatt || kanIkkeUttrykkesIVederlaget(siste) ? null : 'tatt imot';
   }
+  const lagret = avviketIUtfallet(s, ider, utfall);
+  if (lagret) return lagret;
   const naa = sammenliknbart(vederlagsutfallet(s, ider));
   const modellen = sammenliknbart(utenGjentattV7(s, utfall));
   return naa === modellen ? null : { naa, modellen };
@@ -1269,7 +1295,7 @@ function avviketIVederlaget({ brev, utfall }: Vederlagskjede): unknown {
 export function proevVederlaget(delnummer: number) {
   describe.each([
     ['funnene.jsonl', { V1: 13, V2: 11, V3: 8, V4a: 8, V4b: 4, V5: 12, V6: 5 }],
-    ['forloepene.jsonl.gz', { V1: 638, V2: 333, V3: 425, V4a: 3791, V4b: 1255, V5: 1108, V6: 196 }],
+    ['forloepene.jsonl.gz', { V1: 638, V2: 335, V3: 425, V4a: 3791, V4b: 1255, V5: 1108, V6: 196 }],
   ])('vederlaget i %s', (fil, antall) => {
     const kjeder = vederlagskjedene(fil);
 
