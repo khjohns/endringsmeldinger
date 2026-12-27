@@ -319,8 +319,8 @@ export function manglerIKravet(
           {
             felt: `${prefiks}-varsel-34.1.2`,
             post: null,
-            tekst: KRAVSKJEMA.manglerKravvarselet,
-            ved: KRAVSKJEMA.manglerKravvarselet,
+            tekst: KRAVSKJEMA.manglerVarselet('34.1.2'),
+            ved: KRAVSKJEMA.manglerVarselet('34.1.2'),
           },
         ]
       : [];
@@ -333,7 +333,10 @@ export function manglerIKravet(
     const ut = feil.map(([felt, t]) => ({ felt: `${felt}-${p.noekkel}`, t }));
     for (const x of valgene)
       if (!valgteVarsler(p, x).length)
-        ut.push({ felt: `varsel-${p.noekkel}-${x.hjemmel}`, t: KRAVSKJEMA.manglerVarselet });
+        ut.push({
+          felt: `varsel-${p.noekkel}-${x.hjemmel}`,
+          t: KRAVSKJEMA.manglerVarselet(x.hjemmel),
+        });
     if (p.klarOver > sendes && kanOppgiKlarOver(p, valgene))
       ut.push({
         felt: `klar-over-${p.noekkel}`,

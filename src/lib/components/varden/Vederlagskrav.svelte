@@ -58,13 +58,7 @@
   import { beloepet } from './kommandoer';
   import Fold from './Fold.svelte';
   import Forbehold from './Forbehold.svelte';
-  import {
-    brevene,
-    forholdetISaken,
-    kunnskapsdatoTilbudt,
-    type Brevet,
-    type Brevref,
-  } from './lesing';
+  import { brevene, forholdetISaken, type Brevet, type Brevref } from './lesing';
   import {
     HODET,
     dagensDato,
@@ -156,7 +150,8 @@
       uansett: alle.filter((x) => byggerKravetPaa(u, x)).map((x) => x.valg.varsel),
     };
   });
-  const kunnskapsdatobrev = $derived(kunnskapsdatoTilbudt(kjernesak.tilbudte));
+  const kanOppgisIEgetBrev = (varsel: string) =>
+    kjernesak.tilbudte.some((h) => h.type === 'oppgi_kunnskapsdato' && h.gjelder === varsel);
   const iDag = dagensDato();
   const kommando = $derived(vederlagskravet(v, varslene, henvisningen));
 
@@ -764,8 +759,8 @@
       ? KRAVSKJEMA.klarOverUtgiftene(x.klarOverUtgiftene)
       : KUNNSKAPSDATO.fast(null)}
   </p>
-  {#if kunnskapsdatobrev === x.valg.varsel && onkunnskapsdato}
-    <Knapp variant="lenke" iFlukt onclick={() => onkunnskapsdato(kunnskapsdatobrev)}
+  {#if onkunnskapsdato && kanOppgisIEgetBrev(x.valg.varsel)}
+    <Knapp variant="lenke" iFlukt onclick={() => onkunnskapsdato(x.valg.varsel)}
       >{KUNNSKAPSDATO.egetBrevLenke(x.klarOverUtgiftene !== null)}</Knapp
     >
   {/if}
@@ -1114,6 +1109,7 @@
   }
   .detalj {
     display: block;
+    font-weight: 400;
     color: var(--ink-3);
     font-size: 12px;
   }
@@ -1233,8 +1229,14 @@
   .endre-varselet {
     margin-block: -12px;
   }
+  /* Lenken står rett under linjene i brevet, også når navnet på varselet går over flere linjer. */
   .endre-varselet.gitt-foer {
     grid-column: 3;
+  }
+  @media (min-width: 641px) {
+    .varselrad:has(> .gitt-foer) > .hva {
+      grid-row: span 2;
+    }
   }
   /* En virkning eller en opplysning som mangler, er ikke metadata (system.md, «Fire nivåer blekk»). */
   .virkning {

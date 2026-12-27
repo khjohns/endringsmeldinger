@@ -161,8 +161,7 @@ export const KRAVSKJEMA = haerdet({
   manglerJustert: 'Velg kontraktens eller justerte enhetspriser.',
   merEnnNull: 'Beløpet må være mer enn 0 kr.',
   manglerEnhetspris: 'Skriv enhetsprisene.',
-  manglerVarselet: 'Velg varselet posten bygger på.',
-  manglerKravvarselet: 'Velg varselet kravet bygger på.',
+  manglerVarselet: (hjemmel: string) => `Velg varselet etter ${punkt(hjemmel)}.`,
   // Panelet til høyre (U-15, U-16).
   punktene: BREVSTEG.punktene,
   punkteneHjelp: 'Oppdateres mens du skriver.',
