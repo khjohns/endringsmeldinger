@@ -526,6 +526,8 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       ['oppgjoersform', 2],
       ['beloep', 2],
     ]);
+    expect(lesJournal([rad], KJERNE.leserformat)[0]?.art).toBe('dokument');
+    expect(tabellen(tekst(rad))?.rader.map((r) => r.noekkel)).toEqual(['P1', 'P2']);
     // OV-U28: hver post for seg. LV-U107: P1 er upåvirket og står uten forutsetning, og standpunktene
     // til den særskilte posten sier hvilken innsigelse de forutsetter ikke fører frem. LV-U108: brevet
     // har begge beløpene byggherren har oppgitt, og tabellen har beløpet etter begrensningen.
@@ -553,8 +555,6 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     ]);
     // MM-U57 og OV-U73: les oppbygningen skrivingen fryser sammen med teksten. Svaret 16.11 i #1997:
     // hver rad i tabellen har nøkkelen til posten, i rekkefølgen i kravet.
-    expect(lesJournal([rad], KJERNE.leserformat)[0]?.art).toBe('dokument');
-    expect(tabellen(tekst(rad))?.rader.map((r) => r.noekkel)).toEqual(['P1', 'produktivitet']);
     // AK 4 i #1199: en upåvirket post er ingen grunn og får ingen etikett i linjen.
     expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(
       `Byggherrens standpunkt: godkjent med ${kroner(100000)} for justeringen ellers, prinsipalt begrenset etter punkt\u00a034.1.3 til ${kroner(10000)}, subsidiært godkjent med ${kroner(30000)} for særskilt justering (punkt\u00a034.1.3 annet ledd).`
@@ -1099,18 +1099,18 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         {
           id: 'r',
           art: 'rettidighet',
-          gjelder: 'k',
+          gjelder: 'p2',
           hjemmel: '34.1.3',
           iTide: false,
           begrenset: 10000,
         },
-        { id: 'b1', art: 'beloep', resultat: 'delvis_godkjent', godkjent: 100000 },
+        { id: 'b1', art: 'beloep', gjelder: 'p1', resultat: 'delvis_godkjent', godkjent: 100000 },
         {
           id: 'b2',
           art: 'beloep',
           resultat: 'delvis_godkjent',
           godkjent: 30000,
-          saerskilt: 'produktivitet',
+          gjelder: 'p2',
         },
       ];
       const { poster, paaberopt } = postlisten(
