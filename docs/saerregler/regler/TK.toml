@@ -147,9 +147,10 @@ sted = [
   "kjerne/frosset/standpunkt.ts:ulikeVirkninger",
   "kjerne/utledning/visning.ts:regelenErEndret",
 ]
-belegg = ["MM-U60 punkt 2 og 12", "LV-U85 punkt 5"]
+belegg = ["MM-U60 punkt 2 og 12", "LV-U85 punkt 5", "OV-U155"]
 tester = ["kjerne/tester/regelendring.ts"]
 utfall = "med videre"
+endring = "Svaret har ingen lag (OV-U155)."
 dekning = "mangler"
 i_det_nye = "Frosset vurdering: Ingen sammenlikning med dagens regler"
 tema = ["journalen og formatet"]
@@ -283,9 +284,9 @@ sted = [
   "kjerne/frosset/byggeklosser.ts:virkningerIForholdetOgFristen",
   "kjerne/frosset/byggeklosser.ts:laget",
 ]
-belegg = ["LV-U85 punkt 1 og 2", "VS-U146 punkt 15"]
+belegg = ["LV-U85 punkt 1 og 2", "VS-U146 punkt 15", "OV-U155"]
 utfall = "med videre"
-endring = "Lagene regnes for hver kravpost og frist, fordi innsigelsen kan gjelde bare noen av dem (VS-U146 punkt 15). Betegnelsen for laget er design."
+endring = "Leddene er for hver kravpost og frist, fordi innsigelsen kan gjelde bare noen av dem (VS-U146 punkt 15). Svaret har ingen lag (OV-U155)."
 dekning = "begge"
 i_det_nye = "Tilfeller og ledd for hver kravpost og frist"
 dekker = ["M:F376"]
@@ -311,8 +312,9 @@ sted = [
   "kjerne/frosset/byggeklosser.ts:plassene",
   "kjerne/frosset/frysing.ts:beslutningsgrunnlag",
 ]
-belegg = ["LV-U85 punkt 4"]
+belegg = ["LV-U85 punkt 4", "OV-U155"]
 utfall = "med videre"
+endring = "Svaret har ingen lag (OV-U155)."
 dekning = "delvis"
 i_det_nye = "Forholdet i svaret: Modellen har virkningen (Forhold.avklart), men lagene fra forholdet står ikke i svaret eller brevet"
 tema = ["svaret, varslene og innsigelsene"]
@@ -367,8 +369,9 @@ dekker = ["M:F2442a", "M:F2507a"]
 id = "TK-31"
 regel = "Et svar der byggherren godtar oppgjørsformen, har ingen egen virkning av det i lagene."
 sted = ["kjerne/frosset/byggeklosser.ts:virkningerIForholdetOgFristen"]
-belegg = ["LV-U85 punkt 5", "VS-U146 punkt 15"]
+belegg = ["LV-U85 punkt 5", "VS-U146 punkt 15", "OV-U155"]
 utfall = "med videre"
+endring = "Svaret har ingen lag (OV-U155)."
 grunn = "Verken feilkode eller feilinnføring. Grenen står i den felles funksjonen for forholdet og fristen, men oppgjørsformen brukes bare i vederlaget."
 dekning = "modellen"
 i_det_nye = "Oppgjoer.form i siste ledd uten innsigelse"
@@ -377,8 +380,9 @@ i_det_nye = "Oppgjoer.form i siste ledd uten innsigelse"
 id = "TK-32"
 regel = "Et standpunkt ingen innsigelse rammer, står sammen med det første laget i sporet og aldri under betegnelsen for et senere lag."
 sted = ["kjerne/frosset/tekst.ts:iLagene"]
-belegg = ["LV-U85 punkt 5", "LV-U107"]
+belegg = ["LV-U85 punkt 5", "LV-U107", "OV-U155"]
 utfall = "med videre"
+endring = "Svaret har ingen lag (OV-U155)."
 dekning = "begge"
 i_det_nye = "Tilfeller.alltid, og ellers uten ledd"
 dekker = ["M:F501"]
@@ -476,8 +480,9 @@ dekker = [
 id = "TK-40"
 regel = "Linjen med byggherrens standpunkt nevner grunnene og standpunktene i svaret i rekkefølgen etter lagene, også når svaret har flere innsigelser. Et standpunkt uten virkning er ikke en grunn i linjen."
 sted = ["kjerne/frosset/linje.ts:beslutningslinje"]
-belegg = ["LV-U85 punkt 1 og 2", "MM-U60 punkt 3"]
+belegg = ["LV-U85 punkt 1 og 2", "MM-U60 punkt 3", "MM-U79", "OV-U155"]
 utfall = "med videre"
+endring = "Svaret har ingen lag, og rekkefølgen er frosset med svaret (MM-U79 og OV-U155)."
 dekning = "mangler"
 i_det_nye = "Linjen med standpunktet: Prøven har ikke linjen"
 tema = ["rapporten, sakslisten og visningen"]
@@ -491,9 +496,9 @@ sted = [
   "kjerne/frosset/linje.ts:beslutningslinje",
   "kjerne/frosset/byggeklosser.ts:plassene",
 ]
-belegg = ["LV-U85 punkt 3 og designdelen"]
+belegg = ["LV-U85 punkt 3 og designdelen", "OV-U155"]
 utfall = "med videre"
-endring = "Betegnelsene er design. Brevet må ikke si laget, bare hvilke innsigelser standpunktet forutsetter ikke fører fram (LV-U107)."
+endring = "Betegnelsene er design. Brevet må ikke si laget, bare hvilke innsigelser standpunktet forutsetter ikke fører fram (LV-U107). Svaret har ingen lag (OV-U155)."
 dekning = "prøven"
 i_det_nye = "vilkaaret sier hvilke innsigelser som må falle. Betegnelsene er design"
 dekker = ["M:F213", "M:F400", "M:F401"]
