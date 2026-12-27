@@ -78,7 +78,8 @@ export function sak(
   sakskode?: Sakskode,
   forkortelse: string | null = 'K201',
   brevhode?: Brevhode,
-  kontraktsfrister: Kontekst['kontraktsfrister'] = []
+  kontraktsfrister: Kontekst['kontraktsfrister'] = [],
+  foersteDag = 2
 ) {
   // Driften kan endre kontraktsforkortelsen etter at saken har brev (`koe_drift.sett_kontraktsparter`).
   let kontraktsforkortelse = forkortelse;
@@ -97,7 +98,7 @@ export function sak(
       data: { sakstittel, sakstype: 'krav_om_endringsordre' },
     },
   ];
-  let dag = 2;
+  let dag = foersteDag;
   const kontekst = (part: Part): Kontekst => {
     const tid = new Date(`2026-10-${String(dag).padStart(2, '0')}T10:00:00Z`);
     return {

@@ -84,8 +84,12 @@ export function dokument(s: Sak, hjemmel: string, dato: string, gjelder?: string
 }
 export function varsle(s: Sak, hjemmel: string, ...gjelder: string[]) {
   return (
-    s.send('TE', { type: 'send_varsel', varsler: gjelder.map((g) => ({ hjemmel, gjelder: g })) })
-      .data.utsagn as { id: string }[]
+    s.send('TE', {
+      type: 'send_varsel',
+      varsler: gjelder.map((g) =>
+        hjemmel === '34.1.3' ? { hjemmel, gjelder: g } : { hjemmel, arbeid: g }
+      ),
+    }).data.utsagn as { id: string }[]
   ).map((u) => ({ varsel: u.id }));
 }
 
@@ -113,15 +117,15 @@ export const TILBUDSTILFELLER = [
   },
   {
     navn: 'merknad etter punkt 34.4',
-    hele: {},
+    hele: { hovedkrav_varslet_i_tide: true },
     post: { varslet_i_tide: false },
     andre: {},
     venter: true,
   },
 ];
 export function tilbudsforloep(tilfelle: (typeof TILBUDSTILFELLER)[number], medFast = true) {
-  const s = paaberopt();
-  forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });
+  const s = svikt();
+  forhold(s, { resultat: 'godkjent' });
   s.send('TE', vederlagskrav(medFast ? [REGNING, FAST] : [REGNING]));
   const svarbrev = svarVederlag(
     s,
@@ -173,7 +177,7 @@ export function varselbytte(mot: 'Betong' | 'Armering') {
   return { s, svarbrev };
 }
 export function dokumentvarslet(rettet: boolean) {
-  const s = paaberopt();
+  const s = svikt();
   const d = dokument(s, '34.1.2', '2026-10-01');
   s.send('TE', vederlagskrav([FAST], { viser_til: [d] }));
   if (rettet) s.send('TE', { type: 'retting_av_varseldato', varsel: d.varsel, til: '2026-10-02' });
@@ -270,18 +274,26 @@ export function uavklartOppgjoer() {
   return { s, svarbrev };
 }
 
-export function brevEllerDokument(iDokument: boolean) {
-  const s = sak();
-  s.send('TE', {
-    ...PAABEROPELSE,
-    innhold: {
-      hovedkategori: 'svikt',
-      underkategori: 'medvirkning',
-      klar_over_forholdet: '2026-10-01',
+export function svikt(s = sak(), sammeDag = false) {
+  s.send(
+    'TE',
+    {
+      ...PAABEROPELSE,
+      innhold: {
+        hovedkategori: 'svikt',
+        underkategori: 'medvirkning',
+        klar_over_forholdet: '2026-10-01',
+      },
     },
-  });
+    sammeDag
+  );
+  return s;
+}
+export function brevEllerDokument(iDokument: boolean) {
+  const s = sak(undefined, undefined, undefined, undefined, [], iDokument ? 2 : 1);
+  svikt(s, !iDokument);
   const varsel = iDokument
-    ? dokument(s, '34.1.2', '2026-10-03')
+    ? dokument(s, '34.1.2', '2026-10-01')
     : {
         varsel: (
           s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] }).data.utsagn as {
@@ -303,7 +315,7 @@ export function frafallFoerAvslag() {
 }
 
 export function flereInnsigelser() {
-  const s = paaberopt();
+  const s = svikt();
   s.send('TE', vederlagskrav([SAERSKILT, { ...FAST, beskrivelse: 'Spunt', beloep: 80000 }]));
   const svarbrev = svarVederlag(
     s,

@@ -870,7 +870,8 @@ function vederlagskommandoene(
   s: Sak,
   b: Vederlagsbrev,
   ider: Map<number, string>,
-  varslene: Varslene
+  varslene: Varslene,
+  variant?: 'begge' | 'retting'
 ): ['TE' | 'BH', Data][] {
   const ut: ['TE' | 'BH', Data][] = [];
   const v = b.vederlaget;
@@ -967,6 +968,9 @@ function vederlagskommandoene(
               ? registrertDato(brevene(s.u()).find((b) => b.id === gjeldendeKrav?.dokument)!)
               : dagenEtter(s);
         ut.push(['TE', { type: 'retting_av_varseldato', varsel: v.id, til: dato }]);
+        if (variant === 'retting')
+          for (const til of [annenDag(dato), dato])
+            ut.push(['TE', { type: 'retting_av_varseldato', varsel: v.id, til }]);
       }
     }
   } else if (v && 'poster' in v) {
@@ -1071,7 +1075,11 @@ function vederlagskommandoene(
           Object.fromEntries(vurderingene),
           varselEtter3412KrevesIkke(s.u()) && !v.forSent
             ? {}
-            : { hovedkrav_varslet_i_tide: !v.forSent }
+            : {
+                hovedkrav_varslet_i_tide: !v.forSent,
+                ...(variant === 'begge' &&
+                  v.forSent && { mener_om_varselet: 'for_sent_og_mangler' }),
+              }
         )
       : svar('vederlag', 'ingen', { kravposter: [] });
     ut.push(
@@ -1431,7 +1439,8 @@ function avvikForFristvarselet(brevene: Brev[]): unknown {
 /** Hva kjernen gjør annerledes enn modellen i rekken, eller `null`. */
 function avviketIVederlaget(
   { brev, utfall, fristbrev, del }: Vederlagskjede,
-  observer?: (tekst: string, ledd: string) => void
+  observer?: (tekst: string, ledd: string) => void,
+  variant?: 'begge' | 'retting'
 ): unknown {
   if (fristbrev) {
     try {
@@ -1454,7 +1463,8 @@ function avviketIVederlaget(
         s,
         uendret ? { ...b, forholdet: null } : b,
         ider,
-        varslene
+        varslene,
+        variant
       );
       for (const [nr, [part, kommando]] of kommandoer.entries()) {
         sisteKommando = kommando;
@@ -1552,6 +1562,46 @@ export function proevVederlaget(delnummer: number) {
   ])('vederlaget i %s', (fil, antall) => {
     const kjeder = vederlagskjedene(fil);
 
+    if (delnummer === 0 && fil === 'forloepene.jsonl.gz') {
+      it('begge innsigelser gir samme tap etter punkt 34.1.2 (VS-U146 punkt 14)', () => {
+        const utvalg = kjeder
+          .filter(
+            (k) =>
+              k.utfall &&
+              !k.fristbrev &&
+              k.brev.some(
+                (b) =>
+                  typeof b.vederlaget === 'object' &&
+                  b.vederlaget &&
+                  'forSent' in b.vederlaget &&
+                  b.vederlaget.forSent
+              )
+          )
+          .slice(0, 12);
+        expect(utvalg.length).toBeGreaterThan(0);
+        for (const kjede of utvalg)
+          expect(avviketIVederlaget(kjede, undefined, 'begge'), kjede.kilde).toBeNull();
+      });
+      it('retting frem og tilbake beholder utfallet for dokumentvarselet (OV-U150, GFK-U50)', () => {
+        const utvalg = kjeder
+          .filter(
+            (k) =>
+              k.utfall &&
+              !k.fristbrev &&
+              k.brev.some(
+                (b) =>
+                  b.datoer.some((d) => d.kjent) &&
+                  b.vederlaget &&
+                  typeof b.vederlaget === 'object' &&
+                  'bytter' in b.vederlaget
+              )
+          )
+          .slice(0, 12);
+        expect(utvalg.length).toBeGreaterThan(0);
+        for (const kjede of utvalg)
+          expect(avviketIVederlaget(kjede, undefined, 'retting'), kjede.kilde).toBeNull();
+      });
+    }
     if (delnummer === 0)
       it('har rekkene for hver del, også dem som venter', () =>
         expect(

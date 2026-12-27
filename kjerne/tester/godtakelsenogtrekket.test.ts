@@ -420,9 +420,11 @@ describe('trekket av påberopelsen (VS-U146 punkt 19 og 20)', () => {
     expect(s.avvist('TE', TREKKET)).toBe('INNGAAR_I_ENDRINGSORDRE');
   });
 
-  it('sier i brevet bare at påberopelsen trekkes når byggherren har gitt endringsordren', () => {
+  it('sier at påberopelsen trekkes og saken avsluttes etter endringsordren (#3631)', () => {
     const s = sakenMedSammenfall(GODKJENT);
-    expect(teksten(s.send('TE', TREKKET))).toBe(
+    const brev = teksten(s.send('TE', TREKKET));
+    expect(brev).toContain('Saken er avsluttet.');
+    expect(brev).toContain(
       'Totalentreprenøren trekker påberopelsen av forholdet i sak KOE-17 («Endret fundamentering»).'
     );
   });

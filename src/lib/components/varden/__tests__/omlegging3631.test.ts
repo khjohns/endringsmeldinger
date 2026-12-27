@@ -1,5 +1,14 @@
+import { krevd } from '../saksliste';
+import { lagSakslinje } from './sakslinje';
+import { sakslinjen } from '#kjerne/utledning/visning.ts';
+
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  forhold,
+  svikt,
+  FAST,
+  REGNING,
+  paaberopt,
   dokumentvarslet,
   flereInnsigelser,
   rettingEtterSvar,
@@ -15,9 +24,12 @@ import { varselsdatoene } from '../varselsdatoene';
 import { brevene } from '../lesing';
 import { kravetOgSvaret } from '../vederlagsoversikt';
 import { vederlagetIAksepten } from '../akseptvirkning';
-import { valgFraSvaret } from '../kommandoer';
+
 import { varsleneSomVelgesPaaNytt } from '../innsigelser';
-import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
+import Vederlagsoversikt from '../Vederlagsoversikt.svelte';
+import { valgFraSvaret, vederlagssvaret, type Svarvalg } from '../kommandoer';
+
+import { vederlagskrav } from '#kjerne/tester/brevsak.ts';
 import { cleanup, screen, fireEvent } from '@testing-library/svelte';
 import { render } from '@testing-library/svelte';
 import Vederlagssvar from '../Vederlagssvar.svelte';
@@ -30,7 +42,7 @@ import Kravvarselbytte from '../Kravvarselbytte.svelte';
 import { reaktiv } from './reaktiv.svelte.ts';
 afterEach(cleanup);
 
-describe('Samme tilbudsforløp som kjernen (OV-U115 punkt 5a og 25, #3560 svar 8 A)', () => {
+describe('Samme tilbudsforløp som kjernen (OV-U115 punkt 5a og 25, OV-U154)', () => {
   it.each(TILBUDSTILFELLER)('$navn: Når du sender', (tilfelle) => {
     const { s } = tilbudsforloep(tilfelle);
     godta(s);
@@ -70,15 +82,26 @@ describe('Samme tilbudsforløp som kjernen (OV-U115 punkt 5a og 25, #3560 svar 8
       expect(celle.includes('P1 venter på tilbud')).toBe(tilfelle.venter);
     }
   });
+  it.each(TILBUDSTILFELLER)(
+    '$navn i skjemaet og sakslisten etter ny lesing av journalen (OV-U154)',
+    async (tilfelle) => {
+      const { s } = tilbudsforloep(tilfelle);
+      const u = (await skjemaKontekst(s, 'BH')).utledning!;
+      const v = u.spor.vederlag;
+      const valg = valgFraSvaret(v.gjeldendeSvar!, v.gjeldendeKrav!, new Set());
+      expect(valg.poster.P1?.kreverTilbud).toBe(true);
+      expect(valg.poster.P1?.staarIgjen).toBe(tilfelle.post.staar_igjen ?? '');
+      expect(valg.poster.P2?.delbeloep.replace(/\s/g, '')).toBe('100000');
+      const celle = krevd(lagSakslinje(sakslinjen(u)), 'vederlag', false)!;
+      expect(celle.venterPaaTilbud?.includes('P1') ?? false).toBe(tilfelle.venter);
+    }
+  );
   it('oversikten viser det byggherren skriver at står igjen (VS-U164)', () => {
     const { s } = tilbudsforloep(TILBUDSTILFELLER[1]!);
     const u = s.u();
-    const oversikt = kravetOgSvaret(u, brevene(u))!;
-    expect(
-      oversikt.lagene.flatMap((l) =>
-        l.staarIgjen.map((p) => ({ post: p.post.post, tekst: p.tekst }))
-      )
-    ).toContainEqual({ post: 'P1', tekst: 'Arbeidet med taket' });
+    expect(kravetOgSvaret(u, brevene(u))!.poster.find((p) => p.post === 'P1')).toMatchObject({
+      staarIgjen: 'Arbeidet med taket',
+    });
   });
 });
 it.each([false, true])(
@@ -91,7 +114,7 @@ it.each([false, true])(
   }
 );
 
-it('ingen innsigelse fylles ikke inn i nytt svar etter retting av datoen (VS-U146 punkt 11 og 12)', () => {
+it('ingen innsigelse fylles ikke inn i nytt svar etter retting av datoen (VS-U146 punkt 11 og 12)', async () => {
   const { s, svarbrev } = rettingEtterSvar();
   const u = s.u();
   const svar = u.spor.vederlag.gjeldendeSvar!;
@@ -101,7 +124,14 @@ it('ingen innsigelse fylles ikke inn i nytt svar etter retting av datoen (VS-U14
     krav,
     varsleneSomVelgesPaaNytt(u, 'vederlag', svarbrev.event_id)
   );
-  expect(valg.poster[kravposterI(krav)[0]!.betegnelse]?.omSaerskiltVarsel).toBeNull();
+  await visSvar(s, valg);
+  for (const navn of knappene) {
+    const knapp = screen.getByText(navn).closest('button,label,[role=radio]')!;
+    expect(knapp).toBeTruthy();
+    expect(knapp.matches('[aria-pressed=true],[aria-checked=true],:has(input:checked)')).toBe(
+      false
+    );
+  }
 });
 
 async function skjemaKontekst(s: Sak, part: Part) {
@@ -155,18 +185,18 @@ it('avkrysningsvalget for dokumentvarselet har rettet dato (VS-U146 punkt 10, 11
     u: kjernesak.utledning!,
     valg: reaktiv({
       ...tomtSvar(),
-      poster: { P1: { ...tomPost(), form: 'godtar', godtarJustering: true } },
+      poster: { P1: { ...tomPost(), form: 'godtar' as const, godtarJustering: true } },
     }),
     onbrevkontroll: () => {},
     onforkast: () => {},
   });
-  await fireEvent.click(screen.getByRole('radio', { name: /Varslene kom for sent/ }));
+  await fireEvent.click(screen.getByText('Kom for sent'));
   const transport = screen.getByRole('checkbox', { name: /Transport/ });
   expect(transport).toBeDefined();
   expect(transport.parentElement?.textContent).toMatch(/3\. okt/);
 });
 
-it('Når du sender sier at eneste kravpost venter på tilbud (OV-U115 punkt 5a og 25, #3560 svar 8 A)', () => {
+it('Når du sender sier at eneste kravpost venter på tilbud (OV-U115 punkt 5a og 25, OV-U154)', () => {
   const { s } = tilbudsforloep(TILBUDSTILFELLER[3]!, false);
   godta(s);
   const u = s.u();
@@ -205,12 +235,99 @@ it('rapporten omtaler kravposten som venter på tilbud også når den er eneste 
 
 it('oversikten gir P1 alle vilkårene og P2 sitt eget beløp (VS-U165, LV-U107)', () => {
   const { s } = flereInnsigelser();
-  const u = s.u();
-  const oversikt = kravetOgSvaret(u, brevene(u))!;
-  const p1 = oversikt.poster.find((p) => p.post === 'P1')!;
-  const p2 = oversikt.poster.find((p) => p.post === 'P2')!;
-  expect(oversikt.lagene.map((l) => l.postbeloep.get(p1.kravpost.id))).toEqual([0, 40000, 100000]);
-  expect(oversikt.lagene.map((l) => l.postbeloep.get(p2.kravpost.id))).toEqual([
-    80000, 80000, 80000,
-  ]);
+  const vis = visOversikt(s);
+  expect(vis).toMatch(/P1.*?40 000 kr\s*\*/);
+  expect(vis).toMatch(/P2.*?80 000 kr/);
+  expect(vis).toMatch(/Sum.*?120 000 kr/);
 });
+
+function visOversikt(s: Sak) {
+  const { container } = render(Vederlagsoversikt, {
+    u: s.u(),
+    betegnelser: { forhold: null, vederlag: null, frist: null },
+    onles: () => {},
+    onspor: () => {},
+    vist: null,
+  });
+  return container.textContent.replaceAll('\u00a0', ' ').replace(/\s+/g, ' ');
+}
+
+const knappene = ['Ingen innsigelse', 'Kom for sent', 'Mangler', 'Begge'];
+async function visSvar(s: Sak, valg: Svarvalg) {
+  const kjernesak = await skjemaKontekst(s, 'BH');
+  const tilstand = reaktiv(valg);
+  render(Vederlagssvar, {
+    kjernesak,
+    u: kjernesak.utledning!,
+    valg: tilstand,
+    onbrevkontroll: () => {},
+    onforkast: () => {},
+  });
+  return tilstand;
+}
+it('innsigelsen om tap har fire valg og tomt felt etter Endre (#3631)', async () => {
+  const s = svikt();
+  s.send('TE', vederlagskrav([FAST]));
+  const valg = await visSvar(s, {
+    ...tomtSvar(),
+    poster: { P1: { ...tomPost(), form: 'godtar', beloep: 'deler', delbeloep: '100000' } },
+  });
+  for (const navn of knappene) expect.soft(screen.queryByText(navn)).toBeTruthy();
+  await fireEvent.click(screen.getByText('Kom for sent'));
+  expect(document.body.textContent).not.toMatch(/subsidiært/i);
+  const felt = () => screen.queryByLabelText(/beløp.*(?:tapt|for sent|fører frem)/i);
+  expect(felt()).toBeNull();
+  await fireEvent.click(screen.getByText('Endre'));
+  expect(felt()).toHaveProperty('value', '');
+  const svar = vederlagssvaret(valg, s.u(), KJERNE.regler)!.svar[0]!;
+  expect(svar.vurderinger).toMatchObject({ hovedkrav_varslet_i_tide: false });
+  expect(JSON.stringify(svar.vurderinger)).not.toContain('hvis_for_sent');
+});
+it('regningsarbeid kan avslås uten en annen oppgjørsform eller et tilbud (VS-U146 punkt 15)', async () => {
+  const s = paaberopt();
+  s.send('TE', vederlagskrav([REGNING]));
+  const valg = await visSvar(s, { ...tomtSvar(), poster: { P1: tomPost() } });
+  await fireEvent.click(screen.getByText(/^Avslår$/));
+  const svar = vederlagssvaret(valg, s.u(), KJERNE.regler)!.svar[0]!;
+  expect(svar.vurderinger).toMatchObject({ kravposter: [{ aksepterer: false }] });
+  expect(JSON.stringify(svar.vurderinger)).not.toMatch(
+    /oensket_oppgjoersform|"krever_tilbud":true/
+  );
+});
+
+it.each(['Falt bort', 'Trukket'])(
+  'vederlagskravet står som %s på siden, i sakslisten og i rapporten (VS-U146 punkt 20, MM-U78)',
+  (stilling) => {
+    const s = paaberopt();
+    s.send('TE', vederlagskrav([FAST]));
+    if (stilling === 'Trukket') s.send('TE', { type: 'trekk', spor: 'vederlag' });
+    else {
+      forhold(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: true });
+      godta(s, 'forhold');
+    }
+    const side = visOversikt(s);
+    const celle = krevd(lagSakslinje(sakslinjen(s.u())), 'vederlag', false)!;
+    const v = rapportvisning(
+      rapportsvaret(
+        [
+          {
+            sakId: s.journal[0]!.sak_id,
+            opprettet: '2026-10-01T08:00:00Z',
+            sakskode: { kode: 'koe', loepenummer: 17 },
+            journal: s.journal,
+          },
+        ],
+        new Date('2026-10-31'),
+        KJERNE
+      )
+    );
+    const rapport = v
+      .celle(v.grupper[0]!.rader[0]!, 'krevdVederlag', 'alle')
+      .flatMap((x) => [x.tekst, ...x.linjer.map((l) => l.tekst)])
+      .join(' ');
+    for (const flate of [side, [celle.tekst, celle.merknad].join(' '), rapport]) {
+      expect.soft(flate).toMatch(new RegExp(stilling, 'i'));
+      expect.soft(flate).not.toMatch(/ikke sendt/i);
+    }
+  }
+);
