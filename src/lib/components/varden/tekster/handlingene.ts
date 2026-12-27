@@ -1,9 +1,9 @@
 import { kroner } from '#kjerne/frosset/tekst.ts';
 import type { Brevref } from '../lesing';
 import { I_EN_NY_SAK, brevref } from './felles';
-import { innsigelsesordene } from './svaret';
+import { FEILET_VED_VARSELET, innsigelsesordene } from './svaret';
 import { dato, punkt, haerdet } from './format';
-import type { Spor } from '#kjerne/typer.ts';
+import type { MenerOmVarselet, Spor } from '#kjerne/typer.ts';
 
 /**
  * Brevtypene kjernen kan tilby i sporet, i fast rekkefølge, med teksten de vises med. En
@@ -100,6 +100,9 @@ export const STILLING = haerdet({
     hjemmel === '34.4'
       ? `Aksepten omfatter også at byggherren gjør gjeldende at ${innsigelsesordene('34.4', { henvisning: true })}. Hva påberopelsen betyr for kravet, er ikke vurdert her.`
       : `Aksepten omfatter også at byggherren gjør gjeldende at ${hjemmel === '33.6.2' ? 'svaret på forespørselen' : hjemmel === '33.6.1' ? 'kravet om antall dager' : 'varselet'} etter ${punkt(hjemmel)} kom for sent, ikke bare ${spor === 'frist' ? 'de subsidiære dagene' : hjemmel === '34.3.3' ? 'det subsidiære standpunktet til justeringen' : 'det subsidiære beløpet'}.`,
+  /** Innsigelsen etter punkt 32.2 i svaret på forholdet, der ingenting er subsidiært i beløp eller dager. */
+  omfatterForholdet: (mener: MenerOmVarselet) =>
+    `Aksepten omfatter også at byggherren gjør gjeldende at varselet etter ${punkt('32.2')} ${FEILET_VED_VARSELET[mener]}.`,
   /** OV-U69 */
   heleSvaret: (b: Brevref) =>
     `Aksepten gjelder hele svaret i ${brevref(b)} slik det står, også begrunnelsen. Begrunnelsen er ikke tolket her.`,
@@ -133,6 +136,9 @@ export const STILLING = haerdet({
   /** VS-U146 punkt 20: aksepten av avslaget på forholdet. */
   avslutterSaken: (medKrav: boolean) =>
     `Saken avsluttes${medKrav ? ', og kravene i saken faller bort' : ''}. ${I_EN_NY_SAK}`,
+  /** VS-U146 punkt 12: aksepten av svaret med innsigelsen etter punkt 32.2, når forholdet ikke er avslått. */
+  innsigelsen: (medKrav: boolean) =>
+    `${medKrav ? 'Kravene i saken faller bort, men saken' : 'Saken'} er fortsatt åpen.`,
   kilde: (b: Brevref) => `Virkningen er regnet ut fra ${brevref(b)} slik det ble sendt.`,
   godtarBrev: (b: Brevref) => `Du godtar hele svaret i ${brevref(b)}`,
 });

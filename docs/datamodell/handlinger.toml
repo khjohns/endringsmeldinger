@@ -188,7 +188,7 @@ status = "naa"
 noekler = ["registrere_brev"]
 kommandoer = ["registrert_brev", "ikke_i_saken"]
 skjema = ["registrere_brev"]
-mangler = "Varden sender ikke `ikke_i_saken` (OV-U18). Kjernen tar imot den. Bare retter er bygget (`leggTilPaaNytt` i `Vardensak.svelte`). Byggherren hindres ikke fra å legge til korrespondanse i en KOE-sak uten kode (OV-U142, #3171)."
+mangler = "Byggherren hindres ikke fra å legge til korrespondanse i en KOE-sak uten kode (OV-U142, #3171)."
 
 [[handling]]
 id = "U7"

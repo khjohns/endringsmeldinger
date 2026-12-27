@@ -118,6 +118,26 @@ describe('totalentreprenøren bytter varselet (VS-U146 punkt 11)', () => {
     expect(gammelt()).toBe(0);
   });
 
+  it.each([
+    ['før pålegget ble mottatt', '2026-09-20', true],
+    ['etter at pålegget ble mottatt', '2026-10-05', false],
+  ])(
+    'ber om en kontroll av datoene bare når varselet er sendt %s (punkt 17)',
+    async (_, sendt, ber) => {
+      await visSaken(medEposten(paaberopt([opprettet]), 'TE', VARSEL, { sendt }), 'TE', 'forhold');
+      await aapne(/^Bytt varselet påberopelsen bygger på/);
+      const paaminnelsen = () => /Kontroller datoene/.test(tekst(document.body));
+      const valget = await screen.findByRole('radio', { name: /e-post av/ });
+      expect(paaminnelsen()).toBe(false);
+      await fireEvent.click(valget);
+      expect(paaminnelsen()).toBe(ber);
+      await seBrevet();
+      expect(
+        await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+      ).toBeTruthy();
+    }
+  );
+
   it('sier hva som mangler når totalentreprenøren ikke har valgt, og sender ikke noe', async () => {
     await visSaken(medBegge, 'TE', 'forhold');
     await aapne(/^Bytt varselet påberopelsen bygger på/);
@@ -179,6 +199,23 @@ describe('totalentreprenøren retter datoen for varselet (VS-U146 punkt 11 og 17
       til: '2026-10-03',
     });
   });
+
+  it.each([
+    ['før pålegget ble mottatt', '2026-09-30', true],
+    ['etter at pålegget ble mottatt', '2026-10-03', false],
+  ])(
+    'ber om en kontroll av datoene bare når varselet er sendt %s (punkt 17)',
+    async (_, dato, ber) => {
+      await visSaken(paaEposten, 'TE', 'forhold');
+      await aapne(/^Rett datoen for varselet/);
+      await skriv(dato);
+      expect(/Kontroller datoene/.test(tekst(document.body))).toBe(ber);
+      await seBrevet();
+      expect(
+        await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+      ).toBeTruthy();
+    }
+  );
 
   const gammelDato = /gjelder den gamle datoen til byggherren har svart på nytt/;
 

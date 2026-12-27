@@ -505,6 +505,7 @@
               {#if r.retter}<p class="om">{REGISTRERT.retter(r.retter)}</p>{/if}
             {/each}
             {#if b.rettetAv}<p class="om">{REGISTRERT.erstattet(b.rettetAv)}</p>{/if}
+            {#if b.ikkeISaken}<p class="om">{REGISTRERT.ikkeISaken(b.ikkeISaken)}</p>{/if}
           {/if}
           <!-- Standpunktene og utdragene står i kortet «Påberopelsen og svaret» og i brevet, ikke i raden (#3107). -->
           {#if i && aapen}

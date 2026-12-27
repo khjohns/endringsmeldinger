@@ -4,9 +4,10 @@
   avviser det den ikke godtar.
 -->
 <script lang="ts">
-  import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { sisteDatoopplysning, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
+  import Datokontroll from './Datokontroll.svelte';
   import { varselbyttet, type Byttevalg } from './kommandoer';
   import Kortbrev from './Kortbrev.svelte';
   import Melding from './Melding.svelte';
@@ -18,6 +19,7 @@
     varseletIBrevet,
     varsleneIByttet,
   } from './varselbrevet';
+  import { datokontrollen } from './varselvalget';
 
   let {
     kjernesak,
@@ -96,6 +98,7 @@
       {:else}
         <Melding art="info" levende={false}>{VARSELBYTTE.ingen}</Melding>
       {/if}
+      <Datokontroll tekst={til ? datokontrollen([til.dato], sisteDatoopplysning(u)) : null} />
     </div>
   {/snippet}
 </Kortbrev>

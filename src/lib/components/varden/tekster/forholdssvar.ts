@@ -77,9 +77,9 @@ export const FORHOLDSSVAR = haerdet({
     'Pålegget er frafalt, og forholdet er avklart. Kravene om vederlag og frist for det utførte arbeidet behandles i saken.',
   virkningSubsidiaertAvslag:
     'Svarene på vederlag og frist gjelder subsidiært. Totalentreprenøren kan godta svaret, og da avsluttes saken.',
-  // HF-U35 punkt 10, HF-U37: aksepten gir enighet om innsigelsen, og saken lukkes ikke.
+  // VS-U146 punkt 12.
   virkningSubsidiaertEnig: (mener: MenerOmVarselet) =>
-    `Svarene på vederlag og frist gjelder subsidiært. Partene er enige om at varselet etter punkt 32.2 ${FEILET_VED_VARSELET[mener]} hvis totalentreprenøren godtar svaret. Enigheten om vederlag og frist får da ingen virkning, og saken avsluttes ikke.`,
+    `Svarene på vederlag og frist gjelder subsidiært. Partene er enige om at varselet etter punkt 32.2 ${FEILET_VED_VARSELET[mener]} hvis totalentreprenøren godtar svaret. Kravene i saken faller da bort, men saken er fortsatt åpen.`,
   // VS-U167.
   virkningSubsidiaertFrafall:
     'Frafallet av pålegget gjelder bare hvis innsigelsen mot varselet ikke fører frem.',
