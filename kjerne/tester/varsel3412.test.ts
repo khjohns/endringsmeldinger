@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { datoenDetBleSendt } from '../utledning/dagene.ts';
 import { varseletFoerBrevet } from '../utledning/varslene.ts';
-import { kravposterI } from '../spor/vederlag/format.ts';
 import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 import { utledJournal } from '../kommandoer/skriving.ts';
 import { KJERNE } from '../versjon.ts';
@@ -41,7 +40,11 @@ function paaberopt(hovedkategori: 'svikt' | 'endring' = 'svikt') {
 const sendVarsel = (...hjemler: (Hjemmel | '34.1.2')[]) => ({
   type: 'send_varsel',
   varsler: hjemler.map((hjemmel) =>
-    hjemmel === '34.3.3' || hjemmel === '34.4' ? { hjemmel, arbeid: ARBEIDET } : { hjemmel }
+    hjemmel === '34.3.3' || hjemmel === '34.4'
+      ? { hjemmel, arbeid: ARBEIDET }
+      : hjemmel === '34.1.3'
+        ? { hjemmel, gjelder: ARBEIDET, utgifter: 'produktivitet' }
+        : { hjemmel }
   ),
 });
 const utsagn = (r: { data: Data }) => r.data.utsagn as { id: string }[];
@@ -69,10 +72,6 @@ function svarPaaKravet(s: ReturnType<typeof sak>, iTide: boolean, sammeDag = fal
     sammeDag
   );
 }
-
-/** Innsigelsen etter punkt 34.1.2 i svaret på et varsel som er i brevet svaret gjelder. */
-const FOR_SENT_3412 =
-  'Varselet punkt\u00a034.1.2 annet ledd Byggherren gjør gjeldende at varselet kom for sent og at kravet på vederlagsjustering derfor er tapt.';
 
 describe('leseren prøver standpunktet etter punkt 34.1.2 mot det som er frosset i svaret (MM-U60 punkt 2, #3434)', () => {
   /** Grunnene til at saken ikke er forstått når beslutningsgrunnlaget i svaret på vederlaget er endret. */
@@ -106,17 +105,6 @@ describe('leseren prøver standpunktet etter punkt 34.1.2 mot det som er frosset
 });
 
 describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
-  it.each(HJEMLER)(
-    'et sendt varsel etter punkt %s er kandidat, og brevet sier det (VS-U102)',
-    (h) => {
-      const s = paaberopt();
-      const rad = s.send('TE', sendVarsel(h));
-      expect(varseletFoerBrevet(s.u(), '34.1.2')).toBe(utsagn(rad)[0].id);
-      expect(laast(rad).join(' ')).toContain(OGSAA);
-      expect(s.u().spor.vederlag.varsler['34.1.2']).toBeUndefined();
-    }
-  );
-
   describe('setningen om varselet etter punkt 34.1.2 i brevet med varslene (VS-U98, VS-U102, #3210)', () => {
     const medSetningen = (rad: ReturnType<ReturnType<typeof sak>['send']>) =>
       laast(rad).join('\n\n').split(OGSAA).length - 1;
@@ -152,14 +140,6 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
       }
     );
 
-    it('står én gang med flere varsler, ved varselet som regnes som det første', () => {
-      const s = paaberopt();
-      const rad = s.send('TE', arbeider('34.4', '34.4', '34.3.3'));
-      expect(medSetningen(rad)).toBe(1);
-      expect(laast(rad).find((x) => x.includes(OGSAA))).toContain('Arbeid 1');
-      expect(varseletFoerBrevet(s.u(), '34.1.2')).toBe(utsagn(rad)[0].id);
-    });
-
     it('kravet nevner arbeidet bare ved varselet det hører til (VS-U100)', () => {
       const s = paaberopt();
       const varsel = utsagn(s.send('TE', sendVarsel('34.4')))[0].id;
@@ -171,7 +151,7 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
             {
               beskrivelse: 'Graving',
               oppgjoersform: 'regningsarbeid',
-              varsel: { art: 'gitt', varsel },
+              varsler: [{ hjemmel: '34.4', varsel }],
             },
           ],
         },
@@ -179,28 +159,23 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
       const tekst = laast(rad).join(' ');
       expect(tekst.split(`Varselet gjelder arbeidet «${ARBEIDET}».`)).toHaveLength(2);
       expect(tekst).toContain(`(punkt\u00a034.4). Varselet gjelder arbeidet «${ARBEIDET}».`);
-      expect(tekst).toMatch(/i brev 2 av 3\. oktober 2026 .*34\.1\.2/);
+      expect(tekst).toContain('34.1.2');
+      expect(tekst).not.toContain(OGSAA);
     });
-  });
-
-  it('det første varselet i journalen vinner ved lik dato', () => {
-    const s = paaberopt();
-    const foerste = s.send('TE', sendVarsel('34.4'));
-    s.send('TE', sendVarsel('34.3.3'), true);
-    expect(varseletFoerBrevet(s.u(), '34.1.2')).toBe(utsagn(foerste)[0].id);
   });
 
   const svaretPaaKravetOmVarselet = (iTide: boolean) => {
     const s = paaberopt();
-    const varsel = s.send('TE', sendVarsel('34.4'));
-    s.send('TE', VEDERLAGSKRAV);
-    s.send('TE', { ...VEDERLAGSKRAV, innhold: tilbud(130000) });
+    const varsel = s.send('TE', sendVarsel('34.1.2'));
+    const viserTil = [{ varsel: utsagn(varsel)[0].id }];
+    s.send('TE', { ...VEDERLAGSKRAV, innhold: tilbud(125000, { viser_til: viserTil }) });
+    s.send('TE', { ...VEDERLAGSKRAV, innhold: tilbud(130000, { viser_til: viserTil }) });
     const rad = svarPaaKravet(s, iTide);
     expect(rettidigheten(rad)).toMatchObject({ gjelder: utsagn(varsel)[0].id, i_tide: iTide });
     expect(s.u().forstaatt).toBe(true);
     return laast(rad).join(' ');
   };
-  const omVarselet = `varselet i brev 2 av 3. oktober 2026 (varselet om regningsarbeid for arbeidet «${ARBEIDET}»)`;
+  const omVarselet = 'varselet i brev 2 av 3. oktober 2026';
 
   it('svaret på kravet om at varselet kom for sent, viser til varselet', () => {
     expect(svaretPaaKravetOmVarselet(false)).toContain(omVarselet);
@@ -268,19 +243,19 @@ describe('eget varsel etter punkt 34.1.2 (VS-U99, VS-U101)', () => {
     'et eget varsel kan sendes etter varselet etter punkt %s før kravet (VS-U99)',
     (h) => {
       const s = paaberopt();
-      const rad = s.send('TE', sendVarsel(h));
-      s.send('TE', sendVarsel('34.1.2'));
+      s.send('TE', sendVarsel(h));
+      const rad = s.send('TE', sendVarsel('34.1.2'));
       expect(varseletFoerBrevet(s.u(), '34.1.2')).toBe(utsagn(rad)[0].id);
     }
   );
 
   it.each(HJEMLER)(
-    'etter kravet avvises et eget varsel også når punkt %s er varslet (VS-U99)',
+    'etter kravet godtas et eget varsel også når punkt %s er varslet (VS-U164)',
     (h) => {
       const s = paaberopt();
       s.send('TE', sendVarsel(h));
       s.send('TE', VEDERLAGSKRAV);
-      expect(s.avvist('TE', sendVarsel('34.1.2'))).toBe('VEDERLAGSKRAV_SENDT');
+      expect(s.avvist('TE', sendVarsel('34.1.2'))).toBeNull();
     }
   );
 
@@ -291,10 +266,7 @@ describe('eget varsel etter punkt 34.1.2 (VS-U99, VS-U101)', () => {
       const rad = s.send('TE', sendVarsel(h, '34.1.2'));
       const u = s.u();
       const vederlag = u.spor.vederlag;
-      const varslene = [
-        h === '34.1.3' ? vederlag.varsler[h]! : vederlag.kravpostvarsler[0],
-        vederlag.varsler['34.1.2']!,
-      ];
+      const varslene = [vederlag.kravpostvarsler[0], vederlag.varsler['34.1.2']!];
       expect(varslene.map((v) => v.hjemmel)).toEqual([h, '34.1.2']);
       expect(varslene.map((v) => v.dokument)).toEqual(Array(2).fill(rad.event_id));
       expect(varslene.map((v) => datoenDetBleSendt(u, v))).toEqual(Array(2).fill('2026-10-03'));
@@ -343,30 +315,6 @@ describe('standpunkt etter punkt 34.1.2 i svaret på varselet (VS-U100)', () => 
     ],
   });
 
-  it.each(HJEMLER)(
-    'svaret på det første varselet etter punkt %s lagrer begge standpunktene',
-    (h) => {
-      const s = paaberopt();
-      const gjelder = utsagn(s.send('TE', sendVarsel(h)))[0].id;
-      const rad = s.send('BH', svarPaa(gjelder, h, false));
-      const u = s.u();
-      const lagret = u.spor.vederlag.svarPaaVarsler[0];
-      expect(u.forstaatt).toBe(true);
-      expect(lagret.standpunkter).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({ art: 'rettidighet', hjemmel: '34.1.2', gjelder, iTide: false }),
-          expect.objectContaining({ art: 'rettidighet', hjemmel: h, gjelder, iTide: false }),
-        ])
-      );
-      expect(lagret.beslutningsgrunnlag.virkninger[0]).toMatchObject({
-        standpunkt: lagret.standpunkter[0].id,
-        virkning: 1,
-      });
-      expect(laast(rad).join('\n')).toContain(FOR_SENT_3412);
-      expect(u.spor.vederlag.gjeldendeSvar).toBeNull();
-    }
-  );
-
   it.each(['svikt', 'endring'] as const)(
     'standpunktet avvises ved %s når varselet ikke kan besvares etter punkt 34.1.2',
     (h) => {
@@ -378,43 +326,6 @@ describe('standpunkt etter punkt 34.1.2 i svaret på varselet (VS-U100)', () => 
         melding: expect.stringContaining('hovedkrav_varslet_i_tide'),
       });
       expect(s.avvist('BH', svarPaa(gjelder, '34.1.3', undefined))).toBeNull();
-    }
-  );
-
-  it('linjen i varselsvaret nevner standpunktet etter punkt 34.1.2 én gang (VS-U100)', () => {
-    for (const iTide of [false, true]) {
-      const s = paaberopt();
-      const gjelder = utsagn(s.send('TE', sendVarsel('34.1.3')))[0].id;
-      s.send('BH', svarPaa(gjelder, '34.1.3', iTide));
-      const { linje } = s.u().spor.vederlag.svarPaaVarsler[0].beslutningsgrunnlag;
-      const tekst = `varselet etter punkt\u00a034.1.2 kom ${iTide ? 'i tide' : 'for sent'}`;
-      expect(linje.split(tekst)).toHaveLength(2);
-    }
-  });
-
-  it.each(HJEMLER)(
-    'et nytt svar fra løsningen på punkt %s må gjenta eller gi opp den stående innsigelsen etter punkt 34.1.2 (VS-U104)',
-    (h) => {
-      const s = paaberopt();
-      const gjelder = utsagn(s.send('TE', sendVarsel(h)))[0].id;
-      s.send('BH', svarPaa(gjelder, h, false));
-      const nyttSvar = (iTide: boolean | undefined) => ({
-        type: 'revisjon',
-        erstatter: s.u().spor.vederlag.svarPaaVarsler.at(-1)!.id,
-        svar: svarPaa(gjelder, h, iTide).svar[0],
-      });
-      expect(s.avvisning('BH', nyttSvar(undefined))).toMatchObject({
-        regel: 'UGYLDIG_VURDERING',
-        melding: expect.stringContaining('varselet.hovedkrav_varslet_i_tide: mangler'),
-      });
-      s.send('BH', nyttSvar(false));
-      expect(standpunkteneTilVarslene(s.u())).toContainEqual(
-        expect.objectContaining({ gjelder, hjemmel: '34.1.2', iTide: false })
-      );
-      s.send('BH', nyttSvar(true));
-      expect(standpunkteneTilVarslene(s.u())).toContainEqual(
-        expect.objectContaining({ gjelder, hjemmel: '34.1.2', iTide: true })
-      );
     }
   );
 
@@ -458,79 +369,6 @@ describe('standpunkt etter punkt 34.1.2 i svaret på varselet (VS-U100)', () => 
       melding: expect.stringContaining('hovedkrav_varslet_i_tide'),
     });
     expect(s.avvist('BH', svarPaa(gjelder, '34.4', undefined))).toBeNull();
-  });
-
-  it('svaret bare på kravpostvarselet kan påberope punkt 34.1.2 mot hele kravet', () => {
-    const s = paaberopt();
-    s.send('TE', {
-      ...VEDERLAGSKRAV,
-      innhold: { kravposter: [{ beskrivelse: ARBEIDET, oppgjoersform: 'regningsarbeid' }] },
-    });
-    const krav = s.u().spor.vederlag.gjeldendeKrav!;
-    const [post] = kravposterI(krav);
-    const kommando = {
-      type: 'brev',
-      svar: [
-        {
-          ...svar(
-            'vederlag',
-            krav.id,
-            {
-              hovedkrav_varslet_i_tide: false,
-              kravposter: [{ gjelder: post.id, varslet_i_tide: false }],
-            },
-            {},
-            null
-          ),
-          bare_varselet: true,
-        },
-      ],
-    };
-    const rad = s.send('BH', kommando);
-    const u = s.u();
-    expect(rettidigheten(rad)).toMatchObject({ gjelder: krav.id, i_tide: false });
-    expect(u.spor.vederlag.svarPaaVarsler[0].standpunkter).toContainEqual(
-      expect.objectContaining({ hjemmel: '34.4', gjelder: post.id })
-    );
-    expect(standpunkteneTilVarslene(u)).toContainEqual(
-      expect.objectContaining({ hjemmel: '34.1.2', gjelder: krav.id, iTide: false })
-    );
-    expect(u.spor.vederlag.gjeldendeSvar).toBeNull();
-    expect(laast(rad).join(' ')).toContain(FOR_SENT_3412);
-  });
-
-  it('når kravet selv er varselet, avvises et nytt svar bare på varselet som tier om den stående innsigelsen etter punkt 34.1.2 (VS-U104)', () => {
-    const s = paaberopt();
-    s.send('TE', {
-      ...VEDERLAGSKRAV,
-      innhold: { kravposter: [{ beskrivelse: ARBEIDET, oppgjoersform: 'regningsarbeid' }] },
-    });
-    const krav = s.u().spor.vederlag.gjeldendeKrav!;
-    const [post] = kravposterI(krav);
-    const svarBarePaaVarselet = (iTide?: boolean) => ({
-      ...svar(
-        'vederlag',
-        krav.id,
-        {
-          ...(iTide === undefined ? {} : { hovedkrav_varslet_i_tide: iTide }),
-          kravposter: [{ gjelder: post.id, varslet_i_tide: false }],
-        },
-        {},
-        null
-      ),
-      bare_varselet: true,
-    });
-    s.send('BH', { type: 'brev', svar: [svarBarePaaVarselet(false)] });
-    expect(
-      s.avvisning('BH', {
-        type: 'revisjon',
-        erstatter: s.u().spor.vederlag.svarPaaVarsler[0].id,
-        svar: svarBarePaaVarselet(),
-      })
-    ).toMatchObject({
-      regel: 'UGYLDIG_VURDERING',
-      melding: expect.stringContaining('varselet.hovedkrav_varslet_i_tide: mangler'),
-    });
   });
 
   it('svaret på hele kravet viser til innsigelsen fra varselet og kan gi den opp', () => {

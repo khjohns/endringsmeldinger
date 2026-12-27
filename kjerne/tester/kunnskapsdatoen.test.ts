@@ -9,10 +9,10 @@
 
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { kravposterI } from '../spor/vederlag/format.ts';
 import { handlinger } from '../kommandoer/handlinger.ts';
 import { lesJournal } from '../format/leser.ts';
-import { kravetErDetFoersteVarselet } from '../spor/vederlag/kommando.ts';
-import { sisteKunnskapsdato } from '../spor/vederlag/utledning.ts';
+import { kravpostvarsleneISaken, sisteKunnskapsdato } from '../spor/vederlag/utledning.ts';
 import { utledJournal } from '../sakstyper/register.ts';
 import { KJERNE } from '../versjon.ts';
 import { minnebane } from './bane.ts';
@@ -28,19 +28,35 @@ const OPPGIR = (dato: string) =>
 
 const sendVarsel = (dato?: string) => ({
   type: 'send_varsel',
-  varsler: [{ hjemmel: '34.1.3', ...(dato ? { klar_over_utgiftene: dato } : {}) }],
+  varsler: [
+    {
+      hjemmel: '34.1.3',
+      gjelder: PRODUKTIVITET,
+      utgifter: 'produktivitet',
+      ...(dato ? { klar_over_utgiftene: dato } : {}),
+    },
+  ],
 });
-const kravet = (dato?: string, beloep = 40000) => ({
+const kravet = (dato?: string, beloep = 40000, varsel?: string) => ({
   type: 'krav',
   spor: 'vederlag',
   innhold: {
-    saerskilt: {
-      produktivitet: {
+    kravposter: [
+      {
+        betegnelse: 'P1',
+        beskrivelse: PRODUKTIVITET,
+        saerskilt: 'produktivitet',
         oppgjoersform: 'tilbud',
         beloep,
-        ...(dato ? { klar_over_utgiftene: dato } : {}),
+        varsler: [
+          {
+            hjemmel: '34.1.3',
+            ...(varsel ? { varsel } : { kravet: true }),
+            ...(dato ? { klar_over_utgiftene: dato } : {}),
+          },
+        ],
       },
-    },
+    ],
   },
 });
 const kunnskapsdato = (s: ReturnType<typeof sak>, dato: string, gjelder?: string) => ({
@@ -53,7 +69,7 @@ const varselet = (s: ReturnType<typeof sak>) =>
   handlinger(s.u(), 'TE')
     .find((h) => h.startsWith('oppgi_kunnskapsdato:'))
     ?.slice('oppgi_kunnskapsdato:'.length) ?? 'ingen';
-const siste = (s: ReturnType<typeof sak>) => sisteKunnskapsdato(s.u())?.dato ?? null;
+const siste = (s: ReturnType<typeof sak>) => sisteKunnskapsdato(s.u(), varselet(s))?.dato ?? null;
 
 /** Påberopelsen i brev 1 (2. oktober). */
 function medPaaberopelsen() {
@@ -70,10 +86,15 @@ const forSent = (s: ReturnType<typeof sak>) => ({
       'vederlag',
       s.krav('vederlag'),
       {
-        produktivitet_aksepterer: true,
-        produktivitet_vurdering: 'godkjent',
-        produktivitet_varslet_i_tide: false,
-        produktivitet_begrenset_beloep: 10000,
+        kravposter: [
+          {
+            gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0].id,
+            aksepterer: true,
+            vurdering: 'godkjent',
+            saerskilt_varslet_i_tide: false,
+            begrenset_beloep: 10000,
+          },
+        ],
       },
       { resultat: 'delvis_godkjent', godkjent_beloep: 10000 }
     ),
@@ -119,36 +140,29 @@ describe('datoen i brevet med varselet (VS-U86 punkt 12 og 13, VS-U82)', () => {
     expect(laast(rad)[1]).toContain(
       `Totalentreprenøren varsler særskilt krav om justering av vederlaget for ${PRODUKTIVITET} på annet arbeid (punkt\u00a034.1.3 annet og tredje ledd). ${OPPGIR('28. september 2026')}`
     );
-    expect(sisteKunnskapsdato(s.u())).toMatchObject({ id: krav.id, dato: '2026-09-28' });
-  });
-
-  it('vederlagskravet oppgir ikke datoen når et varsel etter § 34.1.3 er gitt før, og kontrollsaken uten dato godtas (VS-U86 punkt 9, D-2 i BF-48)', () => {
-    const s = medPaaberopelsen();
-    s.send('TE', sendVarsel());
-    expect(s.avvisning('TE', kravet('2026-09-28'))).toEqual({
-      regel: 'KRAVET_ER_IKKE_VARSELET',
-      melding:
-        'Vederlagskravet er ikke det første varselet om den særskilte vederlagsjusteringen etter punkt 34.1.3, så datoen totalentreprenøren ble klar over at utgiftene ville påløpe, oppgis ikke i kravet. Den oppgis i et eget brev.',
+    expect(sisteKunnskapsdato(s.u(), varselet(s))).toMatchObject({
+      id: krav.id,
+      dato: '2026-09-28',
     });
-    expect(s.avvist('TE', kravet())).toBeNull();
   });
 
-  it('kravet er det første varselet når saken ikke har et varsel fra før (VS-U86 punkt 9, #2425)', () => {
+  it('vederlagskravet kan oppgi kunnskapsdatoen for et tidligere varsel (VS-U146 punkt 17)', () => {
     const s = medPaaberopelsen();
-    expect(kravetErDetFoersteVarselet(s.u())).toBe(true);
-    s.send('TE', sendVarsel());
-    expect(kravetErDetFoersteVarselet(s.u())).toBe(false);
+    const rad = s.send('TE', sendVarsel());
+    const id = (rad.data.utsagn as Data[])[0].id as string;
+    expect(s.avvist('TE', kravet('2026-09-28', 40000, id))).toBeNull();
+    expect(s.avvist('TE', kravet(undefined, 40000, id))).toBeNull();
   });
 
   it('en ny versjon av vederlagskravet kan ikke endre datoen, og en versjon uten datoen godtas og endrer ikke opplysningen (VS-U85, D-2 og D-7 i BF-48)', () => {
     const s = medPaaberopelsen();
     s.send('TE', kravet('2026-09-28'));
-    expect(s.avvisning('TE', kravet('2026-09-20', 50000))).toEqual({
+    expect(s.avvisning('TE', kravet('2026-09-20', 50000, varselet(s)))).toEqual({
       regel: 'DATOEN_KAN_IKKE_ENDRES',
       melding:
         'Vederlagskravet kan ikke oppgi datoen totalentreprenøren ble klar over at utgiftene ville påløpe, fordi totalentreprenøren alt har oppgitt å ha blitt klar over at utgiftene ville påløpe 28. september 2026. Datoen endres i et eget brev.',
     });
-    const ny = s.send('TE', kravet(undefined, 50000));
+    const ny = s.send('TE', kravet(undefined, 50000, varselet(s)));
     expect(laast(ny).join('\n')).not.toContain('klar over');
     expect(siste(s)).toBe('2026-09-28');
   });
@@ -257,9 +271,14 @@ describe('det egne brevet som supplerer eller endrer datoen (VS-U86 punkt 14, MM
           'vederlag',
           s.krav('vederlag'),
           {
-            produktivitet_aksepterer: true,
-            produktivitet_vurdering: 'godkjent',
-            produktivitet_varslet_i_tide: true,
+            kravposter: [
+              {
+                gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0].id,
+                aksepterer: true,
+                vurdering: 'godkjent',
+                saerskilt_varslet_i_tide: true,
+              },
+            ],
           },
           { resultat: 'godkjent', godkjent_beloep: 40000 }
         ),
@@ -310,11 +329,11 @@ describe('det egne brevet som supplerer eller endrer datoen (VS-U86 punkt 14, MM
 });
 
 describe('totalentreprenørens siste opplysning når datoen står i flere brev (VS-U85, D-7 i BF-48)', () => {
-  it('et særskilt varsel fra løsningen etter at kravet har oppgitt datoen, avvises også uten datoen, og datoen endres i et eget brev (OV-U135, VS-U85)', () => {
+  it('et nytt særskilt varsel etter at kravet har oppgitt datoen, godtas, og datoen for det første kan endres i et eget brev (VS-U146 punkt 8, 9 og 17)', () => {
     const s = medPaaberopelsen();
     s.send('TE', kravet('2026-09-28'));
-    expect(s.avvist('TE', sendVarsel('2026-09-20'))).toBe('SAERSKILT_VARSEL_GITT_I_KRAVET');
-    expect(s.avvist('TE', sendVarsel())).toBe('SAERSKILT_VARSEL_GITT_I_KRAVET');
+    expect(s.avvist('TE', sendVarsel('2026-09-20'))).toBeNull();
+    expect(s.avvist('TE', sendVarsel())).toBeNull();
     expect(s.avvist('TE', kunnskapsdato(s, '2026-09-20'))).toBeNull();
   });
 });
@@ -336,7 +355,7 @@ describe('det egne brevet i en sak som er avgjort eller lukket (VS-U84, MM-U59 p
       regelversjon: KJERNE.regler.versjon,
     });
     expect(s.u().forholdAvvist, 'forutsetning: saken er lukket').toBe(true);
-    expect(s.avvist('TE', kravet(undefined, 50000)), 'kontroll: kravet avvises').toBe(
+    expect(s.avvist('TE', kravet(undefined, 50000, varselet(s))), 'kontroll: kravet avvises').toBe(
       'SAK_AVSLUTTET'
     );
     s.send('TE', kunnskapsdato(s, '2026-09-28'));
@@ -356,9 +375,14 @@ describe('det egne brevet i en sak som er avgjort eller lukket (VS-U84, MM-U59 p
           'vederlag',
           s.krav('vederlag'),
           {
-            produktivitet_aksepterer: true,
-            produktivitet_vurdering: 'godkjent',
-            produktivitet_varslet_i_tide: true,
+            kravposter: [
+              {
+                gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0].id,
+                aksepterer: true,
+                vurdering: 'godkjent',
+                saerskilt_varslet_i_tide: true,
+              },
+            ],
           },
           { resultat: 'godkjent', godkjent_beloep: 40000 }
         ),
@@ -396,7 +420,7 @@ describe('det kjernen leser (MM-U2, DM-06)', () => {
   it('en lagret senere kravversjon med datoen gjør saken ikke forstått, og kontrollsaken uten datoen er forstått (D-2 i BF-48)', () => {
     const s = medPaaberopelsen();
     s.send('TE', kravet('2026-09-28'));
-    const neste = s.send('TE', kravet(undefined, 50000));
+    const neste = s.send('TE', kravet(undefined, 50000, varselet(s)));
     const krav = (neste.data.krav as Data[])[0];
     const med = structuredClone(neste);
     (med.data.krav as Data[])[0] = {
@@ -446,7 +470,9 @@ describe('forløpet i minnet med testklienten (G-9 i BF-48)', () => {
     const u = await k.utledning();
     expect(u.forstaatt).toBe(true);
     expect(u.kunnskapsdatoer.map((o) => o.dato)).toEqual(['2026-09-01', '2026-09-03']);
-    expect(sisteKunnskapsdato(u)?.dato).toBe('2026-09-03');
+    expect(
+      sisteKunnskapsdato(u, kravpostvarsleneISaken(u).find((v) => v.hjemmel === '34.1.3')!.id)?.dato
+    ).toBe('2026-09-03');
   });
 
   it('variant A: varselet med datoen', async () => {
@@ -461,6 +487,8 @@ describe('forløpet i minnet med testklienten (G-9 i BF-48)', () => {
     ];
     const forloep: Forloep = { id: 'varselet', rader: [], start: null, steg, kontroller: [] };
     const u = await (await kjoer(forloep, minnebane({ sakstittel: 'Fasaden' }))).utledning();
-    expect(sisteKunnskapsdato(u)?.dato).toBe('2026-09-01');
+    expect(
+      sisteKunnskapsdato(u, kravpostvarsleneISaken(u).find((v) => v.hjemmel === '34.1.3')!.id)?.dato
+    ).toBe('2026-09-01');
   });
 });

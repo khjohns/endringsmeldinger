@@ -4,9 +4,9 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { kravposterI } from '../spor/vederlag/format.ts';
+import { kravposterI, stedetForVarselet } from '../spor/vederlag/format.ts';
 import { kravposteneSomVarsler } from '../spor/vederlag/kommando.ts';
-import { kravpostvarslene, varseletForKravposten } from '../spor/vederlag/utledning.ts';
+import { varseletForKravposten } from '../spor/vederlag/utledning.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { type Data, laast, PAABEROPELSE, sak, svar } from './brevsak.ts';
 
@@ -50,7 +50,7 @@ describe('svaret bare på varselet i en kravversjon som ikke selv er varselet (V
   it('svaret bare på varselet i K2 med bare standpunktet til justeringen sier at varselet ble gitt i K1 (VS-U113, VS-U110)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
-    const justert = (beskrivelse: string) => ({
+    const justert = (beskrivelse: string, varsel?: string) => ({
       type: 'krav',
       spor: 'vederlag',
       innhold: {
@@ -61,12 +61,14 @@ describe('svaret bare på varselet i en kravversjon som ikke selv er varselet (V
             oppgjoersform: 'enhetspriser',
             justert: true,
             enhetspris: '100 kr per enhet',
+            ...(varsel ? { varsler: [{ hjemmel: '34.3.3', varsel }] } : {}),
           },
         ],
       },
     });
     s.send('TE', justert('Riving'));
-    const k2 = kravet(s.send('TE', justert('Riving og bortkjøring')));
+    const varsel = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0].varsler![0].id;
+    const k2 = kravet(s.send('TE', justert('Riving og bortkjøring', varsel)));
     const p = postenI(s.u(), k2);
     const tekst = laast(
       s.send('BH', {
@@ -95,8 +97,17 @@ describe('svaret bare på varselet i en kravversjon som ikke selv er varselet (V
     const s = sak();
     s.send('TE', PAABEROPELSE);
     const k1 = kravet(s.send('TE', fraLoesningen(P1(iK1))));
+    const varsel = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0].varsler?.[0]?.id;
     const k2 = kravet(
-      s.send('TE', fraLoesningen(P1('regningsarbeid', { beskrivelse: 'Riving og bortkjøring' })))
+      s.send(
+        'TE',
+        fraLoesningen(
+          P1('regningsarbeid', {
+            beskrivelse: 'Riving og bortkjøring',
+            ...(varsel ? { varsler: [{ hjemmel: '34.4', varsel }] } : {}),
+          })
+        )
+      )
     );
     return { s, k1, k2 };
   }
@@ -105,9 +116,10 @@ describe('svaret bare på varselet i en kravversjon som ikke selv er varselet (V
     const { s, k1, k2 } = medToVersjoner();
     const u = s.u();
     const p = postenI(u, k2);
-    const tidligere = [kravversjonen(u, k1)];
-    expect(kravpostvarslene(kravversjonen(u, k2), tidligere)).toEqual({});
-    expect(varseletForKravposten(u, kravversjonen(u, k2), p)).toBe(k1);
+    const v1 = varseletForKravposten(kravposterI(kravversjonen(u, k1))[0], '34.4')!;
+    const v2 = varseletForKravposten(kravposterI(kravversjonen(u, k2))[0], '34.4')!;
+    expect(v2.id).toBe(v1.id);
+    expect(stedetForVarselet(v2)).toBe(kravversjonen(u, k1).dokument);
     expect(kravposteneSomVarsler(u, k2)).toEqual([{ id: p, hjemmel: '34.4' }]);
     const rad = s.send('BH', bareVarselet(k2, p));
     const tekst = laast(rad).join(' ');
@@ -122,7 +134,9 @@ describe('svaret bare på varselet i en kravversjon som ikke selv er varselet (V
     const { s, k2 } = medToVersjoner('tilbud');
     const u = s.u();
     const p = postenI(u, k2);
-    expect(varseletForKravposten(u, kravversjonen(u, k2), p)).toBe(k2);
+    expect(
+      stedetForVarselet(varseletForKravposten(kravposterI(kravversjonen(u, k2))[0], '34.4')!)
+    ).toBe(kravversjonen(u, k2).dokument);
     expect(kravposteneSomVarsler(u, k2)).toEqual([{ id: p, hjemmel: '34.4' }]);
     expect(s.avvisning('BH', bareVarselet(k2, p))).toBeNull();
   });
