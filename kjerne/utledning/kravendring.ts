@@ -1,7 +1,8 @@
-import type { Spor, VarselOmVederlaget } from '../typer.ts';
+import type { Spor } from '../typer.ts';
 import { varsleneEtterDato } from '../spor/forhold/utledning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { alleKravene, varseletMedId } from './bortfallet.ts';
+import { varselEtter3412KrevesIkke } from './gjeldende.ts';
 import { avsluttetAvTe } from './predikater.ts';
 import type { Utledning } from './typer.ts';
 import { byggerPaaVarselet, trukneKravSomVarsler, varsleneForVederlagskravet } from './varslene.ts';
@@ -39,24 +40,43 @@ function grunnlaget(u: Utledning, { spor, gjelder }: Besvart) {
   }
 }
 
+/** Varselet svaret gjelder for seg, også når det er et trukket krav. */
+function varseletForSeg(u: Utledning, { spor, gjelder }: Besvart) {
+  const trukket = trukneKravSomVarsler(u).find((k) => k.id === gjelder);
+  return (
+    varseletMedId(u, spor, gjelder) ??
+    (spor === 'vederlag' && trukket
+      ? { id: gjelder, hjemmel: '34.1.2' as const, dokument: trukket.dokument }
+      : undefined)
+  );
+}
+
+/** Varselet etter punkt 33.4 og 34.1.2 vurderes mot når totalentreprenøren ble klar over forholdet (#3631). */
+function vurderesMotKlarOver(u: Utledning, svar: Besvart): boolean {
+  if (u.spor[svar.spor].gjeldendeKrav?.id === svar.gjelder)
+    return svar.spor === 'frist' || (svar.spor === 'vederlag' && !varselEtter3412KrevesIkke(u));
+  const hjemmel = varseletForSeg(u, svar)?.hjemmel;
+  return hjemmel === '33.4' || hjemmel === '34.1.2';
+}
+
 /** Det totalentreprenøren sist har endret i et kort brev etter `versjon`, også når endringen er gjort om. */
 function endretIKortBrev(u: Utledning, versjon: number, svar: Besvart) {
   const grunnlag = grunnlaget(u, svar);
   const poster = new Set(grunnlag.poster);
   const varsler = new Set(grunnlag.varsler);
-  /** Et trukket krav som er varselet etter punkt 34.1.2, vises til med ID-en til kravet. */
-  const gjelderEtKrav = alleKravene(u, svar.spor).some((k) => k.id === svar.gjelder);
-  const viserTilSvaretsVarsel = (til: readonly VarselOmVederlaget[]) =>
-    til.some(
-      (v) => v.id === svar.gjelder || (gjelderEtKrav && v.henvisning.element === svar.gjelder)
-    );
+  // Et bytte i et krav som siden er trukket, teller ikke (#3631).
+  const staaende = new Set(
+    svar.spor === 'vederlag' ? u.spor.vederlag.krav.flatMap(kravposterI).map((p) => p.id) : []
+  );
+  const klarOverTeller = vurderesMotKlarOver(u, svar);
   let hva: 'endret' | 'ny_dato' | null = null;
   for (const h of u.journal) {
     if (h.versjon <= versjon || h.art !== 'dokument' || h.dokument.avsender !== 'TE') continue;
     for (const x of h.dokument.utsagn) {
       switch (x.art) {
         case 'korrigering':
-          if (svar.spor === 'forhold') hva = 'ny_dato';
+          if (svar.spor === 'forhold' || (x.felt === 'klar_over_forholdet' && klarOverTeller))
+            hva = 'ny_dato';
           break;
         case 'retting_av_varseldato':
           if (varsler.has(x.varsel)) hva = 'ny_dato';
@@ -65,11 +85,14 @@ function endretIKortBrev(u: Utledning, versjon: number, svar: Besvart) {
           if (varsler.has(x.gjelder)) hva = 'ny_dato';
           break;
         case 'bytte_av_varsel':
-          if (x.poster.some((id) => poster.has(id)) || x.til.some((v) => v.id === svar.gjelder))
+          if (
+            x.poster.some((id) => poster.has(id)) ||
+            (x.til.some((v) => v.id === svar.gjelder) && x.poster.some((id) => staaende.has(id)))
+          )
             hva = 'endret';
           break;
         case 'viser_til_varsel':
-          if (x.gjelder === svar.gjelder || viserTilSvaretsVarsel(x.til)) hva = 'endret';
+          if (x.gjelder === svar.gjelder) hva = 'endret';
           break;
       }
     }
@@ -80,10 +103,7 @@ function endretIKortBrev(u: Utledning, versjon: number, svar: Besvart) {
 /** Om et krav sendt etter `versjon`, eller det gjeldende, bygger på varselet svaret gjelder for seg (VS-U146 punkt 16). */
 function etKravByggerPaaVarselet(u: Utledning, versjon: number, { spor, gjelder }: Besvart) {
   if (spor === 'forhold') return false;
-  const trukket = trukneKravSomVarsler(u).find((k) => k.id === gjelder);
-  const varsel =
-    varseletMedId(u, spor, gjelder) ??
-    (trukket && { id: gjelder, hjemmel: '34.1.2' as const, dokument: trukket.dokument });
+  const varsel = varseletForSeg(u, { spor, gjelder });
   if (!varsel) return false;
   const nye = new Set(
     u.journal.flatMap((h) => (h.art === 'dokument' && h.versjon > versjon ? [h.dokument.id] : []))

@@ -770,6 +770,47 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       }
     );
 
+    it('retter totalentreprenøren når de ble klar over svikten, går svaret på varselet etter punkt 34.1.2 tilbake (NS 8407 punkt 34.1.2, #3631)', async () => {
+      const sakId = await opprettKjernesak(o);
+      await teSender(sakId, {
+        ...PAABEROPELSE,
+        innhold: {
+          hovedkategori: 'svikt',
+          underkategori: 'medvirkning',
+          klar_over_forholdet: '2026-01-10',
+        },
+      });
+      await teSender(sakId, { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
+      const [varsel] = (await journalen(sakId)).at(-1)!.data.utsagn as { id: string }[];
+      const lagt = await leggesFram(sakId, {
+        type: 'brev',
+        svar: [
+          {
+            spor: 'vederlag',
+            gjelder: varsel!.id,
+            regelversjon: KJERNE.regler.versjon,
+            vurderinger: { varslet_i_tide: false },
+            resultat: {},
+            utdypninger: {},
+          },
+        ],
+      });
+      const kropp = await godkjenningen(lagt, { fullmakt: { art: 'ubegrenset' } });
+      expect((await pakken(godkjenner, lagt.sti)).kravendring).toBeNull();
+      const u = utledJournal(await journalen(sakId), KJERNE);
+      await teSender(sakId, {
+        type: 'korrigering',
+        gjelder: u.spor.forhold.gjeldendeKrav!.id,
+        klar_over_forholdet: '2026-01-05',
+      });
+      expect((await pakken(godkjenner, lagt.sti)).kravendring).toEqual({
+        spor: 'vederlag',
+        varsel: true,
+        hva: 'ny_dato',
+      });
+      expect((await godkjennDet(lagt.sti, kropp)).kropp.error).toBe('KRAVET_ER_ENDRET');
+    });
+
     type Varslet = Awaited<ReturnType<typeof medVarsletVederlagskrav>>;
     const bytterTil = ({ brukt, ubrukt }: Varslet) => ({
       type: 'bytte_av_varsel',
