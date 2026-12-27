@@ -30,6 +30,11 @@ const svikt = skrevet([opprettet], 'TE', {
 const varslet = (j: Journalrad[], varsel: object) =>
   skrevet(j, 'TE', { type: 'send_varsel', varsler: [varsel] });
 const GRAVING = { hjemmel: '34.4', arbeid: 'Graving' };
+const varselEtter = (hjemmel: string) => ({
+  hjemmel,
+  ...(['34.3.3', '34.4'].includes(hjemmel) ? { arbeid: 'Graving' } : {}),
+  ...(hjemmel === '34.1.3' ? { utgifter: 'produktivitet', gjelder: 'Omrigging' } : {}),
+});
 const krevd = (j: Journalrad[], varsler?: object[]) =>
   skrevet(j, 'TE', {
     type: 'krav',
@@ -255,29 +260,57 @@ describe('byggherrens svar på et varsel for seg', () => {
     expect(s.tilServeren).toHaveLength(0);
   });
 
-  it.each([
-    ['34.4', 'Varselet mangler', 'mangler'],
-    ['34.4', 'Varselet mangler, og kom uansett for sent', 'for_sent_og_mangler'],
-    ['34.1.2', 'Varselet mangler', 'mangler'],
-    ['34.1.3', 'Varselet mangler, og kom uansett for sent', 'for_sent_og_mangler'],
-  ])(
-    'svaret på varselet etter punkt %s sendes med «%s» (punkt 14)',
-    async (hjemmel, svar, mener) => {
-      const j = varslet(svikt, {
-        hjemmel,
-        ...(hjemmel === '34.4' ? { arbeid: 'Graving' } : {}),
-        ...(hjemmel === '34.1.3' ? { utgifter: 'produktivitet', gjelder: 'Omrigging' } : {}),
-      });
+  describe.each(['34.1.2', '34.1.3', '34.3.3', '34.4'])('varselet etter punkt %s', (hjemmel) => {
+    it.each([
+      ['Varselet kom for sent', 'for_sent'],
+      ['Varselet mangler', 'mangler'],
+      ['Varselet mangler, og kom uansett for sent', 'for_sent_og_mangler'],
+    ])('«%s» sendes, og kjernen leser det samme (punkt 14)', async (svar, mener) => {
+      const j = varslet(svikt, varselEtter(hjemmel));
       const s = await visSaken(j, 'BH', 'vederlag');
       await klikk('button', /^Svar på varselet/);
       await klikk('radio', svar);
+      if (hjemmel === '34.3.3') await klikk('radio', 'Godtar justeringen');
+      const k = await sendt(s, 'Send til totalentreprenøren');
+      const etter = utledJournal(skrevet(j, 'BH', k), KJERNE);
+      const lest = etter.spor.vederlag.svarPaaVarsler
+        .at(-1)!
+        .standpunkter.find((x) => x.art === 'rettidighet')!;
+      expect(lest).toMatchObject({ hjemmel, iTide: false });
+      expect(lest.mener ?? 'for_sent').toBe(mener);
+    });
+
+    it('«Ingen innsigelse» frafaller innsigelsen byggherren har hatt (punkt 12)', async () => {
+      const v = varslet(svikt, varselEtter(hjemmel));
+      const id = utledJournal(v, KJERNE).journal.flatMap((d) =>
+        d.art === 'dokument' ? d.dokument.utsagn.filter((x) => x.art === 'varsel') : []
+      )[0]!.id;
+      const j = skrevet(v, 'BH', {
+        type: 'brev',
+        svar: [
+          {
+            spor: 'vederlag',
+            gjelder: id,
+            regelversjon: KJERNE.regler.versjon,
+            vurderinger: {
+              varslet_i_tide: false,
+              ...(hjemmel === '34.3.3' ? { godtar_justering: true } : {}),
+            },
+            resultat: {},
+          },
+        ],
+      });
+      const s = await visSaken(j, 'BH', 'vederlag');
+      await klikk('button', /^Nytt svar på varselet/);
+      await klikk('radio', 'Ingen innsigelse');
+      if (hjemmel === '34.3.3') await klikk('radio', 'Godtar justeringen');
       const k = await sendt(s, 'Send til totalentreprenøren');
       const etter = utledJournal(skrevet(j, 'BH', k), KJERNE);
       expect(etter.spor.vederlag.svarPaaVarsler.at(-1)!.standpunkter).toContainEqual(
-        expect.objectContaining({ hjemmel, iTide: false, mener })
+        expect.objectContaining({ hjemmel, iTide: true })
       );
-    }
-  );
+    });
+  });
 
   it('«Ingen innsigelse» kan ikke sendes når byggherren ikke har hatt en', async () => {
     await visSaken(varslet(svikt, GRAVING), 'BH', 'vederlag');
