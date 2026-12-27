@@ -22,6 +22,9 @@ import {
   samletForholdsvarsel,
   uavklartOppgjoer,
   toEnhetsprisvarsler,
+  brevEllerDokument,
+  frafallFoerAvslag,
+  flereInnsigelser,
 } from './omleggingsforloep.ts';
 
 describe('Tilbud og tap (#3560 svar 8 A, OV-U115 punkt 5a og 25, VS-U164)', () => {
@@ -80,7 +83,8 @@ it('rettingen endrer svarets varseldato, men ikke beløpet (VS-U146 punkt 11 og 
 });
 it('første påberopelse må velge varselet som finnes i dokumentet (VS-U146 punkt 9 og 10, V1)', () => {
   const s = sak();
-  dokument(s, '32.2', '2026-10-01');
+  const d = dokument(s, '32.2', '2026-10-01');
+  expect(s.avvist('TE', { ...PAABEROPELSE, varsler: [d] })).toBeNull();
   expect(s.avvist('TE', { ...PAABEROPELSE, varsler: undefined })).toBe('VARSELVALGET_MANGLER');
 });
 it('kravbrevet bevarer vilkåret for subsidiært frafall (VS-U167 svar 82 B, GR-U34 punkt 12)', () => {
@@ -95,7 +99,8 @@ it('godtakelse etter ny påberopelse erklærer ikke uenighet om den godtatte inn
   const { s } = etterGodtattInnsigelse();
   const brev = tekst(godta(s));
   expect(brev).toContain('100 000 kr');
-  expect(brev).not.toMatch(/uenig[^\n]*forholdet/i);
+  expect(brev).toContain('Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.');
+  expect(brev).not.toMatch(/(?:uenig|men ikke)[^\n]*forholdet/i);
 });
 it('rapporten bevarer subsidiært beløp etter godtatt avslag (GR-U34 punkt 12, KA-U88 punkt 6 og 12, VS-U146 punkt 20)', () => {
   const s = paaberopt();
@@ -120,7 +125,7 @@ it('trekk etter endringsordre avslutter saken og identifiserer kravet som faller
   const brev = tekst(s.send('TE', TREKKET));
   expect(avsluttetAvTe(s.u())).toBe(true);
   expect(brev).toContain('Saken er avsluttet');
-  expect(brev).toMatch(/kravet om justering av vederlaget[^.]*brev/i);
+  expect(brev).toMatch(/kravet om justering av vederlaget[^\n]*brev/i);
 });
 it('ulike nye varsler etter punkt 34.4 gir forskjellige kravbrev (VS-U146 punkt 8 og 9)', () => {
   const brev = (gjelder: string) => {
@@ -191,4 +196,48 @@ it('ett kort brev kan bytte til to varsler og svaret kan fortsatt godtas (VS-U14
   expect(brev).toContain('1. oktober 2026');
   expect(brev).toContain('2. oktober 2026');
   expect(aksept).toContain('Regningsarbeid');
+});
+
+it('varsel i brev og dokument med samme dato gir samme opplysninger om beløp og tap (VS-U146 punkt 10 og 15, VS-U164)', () => {
+  for (const iDokument of [false, true]) {
+    const { s, svarbrev } = brevEllerDokument(iDokument);
+    const aksept = godta(s);
+    expect(tekst(svarbrev)).toContain('3. oktober 2026');
+    expect(tekst(svarbrev)).toContain('100 000 kr');
+    expect(tekst(svarbrev)).toContain('er tapt');
+    expect(aksept.data.utsagn).toMatchObject([
+      { utfall: { poster: [{ godtatt: { beloep: 0 } }] } },
+    ]);
+    expect(sakslinjen(s.u()).vederlag.enighet).toMatchObject({ beloep: 0 });
+  }
+});
+it('avslag etter frafall opplyser om frafallet, og enighet om 100 000 kr er betinget (#3560 svar 7 A, GR-U34 punkt 12)', () => {
+  const { s, svarbrev } = frafallFoerAvslag();
+  godta(s);
+  expect(tekst(svarbrev)).toMatch(/I brev 3 av 4\. oktober 2026 frafalt byggherren pålegget/);
+  expect(sakslinjen(s.u()).vederlag.enighet).toMatchObject({
+    beloep: 100000,
+    virkning: 'betinget',
+  });
+});
+it('svar på dokumentvarsel etter punkt 32.2 identifiserer datoen (VS-U146 punkt 10, 12 og V1)', () => {
+  const s = sak();
+  const d = dokument(s, '32.2', '2026-10-01');
+  s.send('TE', { ...PAABEROPELSE, varsler: [d] });
+  s.send('TE', vederlagskrav([FAST]));
+  const brev = tekst(forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: false }));
+  expect(brev).toMatch(/varselet[^\n]*1\. oktober 2026 kom for sent/);
+});
+
+it('beløpet for P1 forutsetter begge innsigelsene, mens P2 er uberørt (VS-U165, LV-U107)', () => {
+  const { s, svarbrev } = flereInnsigelser();
+  const aksept = godta(s);
+  expect(tekst(svarbrev)).toMatch(
+    /ingen av innsigelsene[^\n]*34\.1\.2 og 34\.1\.3 fører frem 100 000 kr/
+  );
+  expect(tekst(svarbrev)).toMatch(/Godkjent beløp 80 000 kr/);
+  expect(aksept.data.utsagn).toMatchObject([
+    { utfall: { poster: [{ godtatt: { beloep: 0 } }, { godtatt: { beloep: 80000 } }] } },
+  ]);
+  expect(sakslinjen(s.u()).vederlag.enighet).toMatchObject({ beloep: 80000 });
 });

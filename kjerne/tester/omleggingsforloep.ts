@@ -20,7 +20,11 @@ export const tekst = (rad: Journalrad) => laast(rad).join('\n').replaceAll('\u00
 export const FAST = fastSum('Fundament', 125000);
 export const FULLT = { aksepterer: true, vurdering: 'godkjent' };
 export const DELVIS = { aksepterer: true, vurdering: 'delvis', godkjent_beloep: 100000 };
-export const REGNING = { beskrivelse: 'Graving', oppgjoersform: 'regningsarbeid' };
+export const REGNING = {
+  beskrivelse: 'Graving',
+  oppgjoersform: 'regningsarbeid',
+  kostnadsoverslag: 200000,
+};
 export const SAERSKILT = { ...FAST, saerskilt: 'produktivitet' };
 export const postene = (s: Sak) => kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
 export function paaberopt() {
@@ -86,20 +90,34 @@ export function varsle(s: Sak, hjemmel: string, ...gjelder: string[]) {
 }
 
 export const TILBUDSTILFELLER = [
-  { navn: 'tapt', hele: { hovedkrav_varslet_i_tide: false }, post: {}, venter: false },
+  {
+    navn: 'tapt',
+    hele: { hovedkrav_varslet_i_tide: false },
+    post: {},
+    andre: { hvis_for_sent: 'gjelder_ikke' },
+    venter: false,
+  },
   {
     navn: 'taket står igjen',
     hele: { hovedkrav_varslet_i_tide: false },
     post: { staar_igjen: 'Arbeidet med taket' },
+    andre: { hvis_for_sent: 'gjelder_ikke' },
     venter: true,
   },
   {
     navn: 'innsigelsen gjelder ikke P1',
     hele: { hovedkrav_varslet_i_tide: false },
     post: { hvis_for_sent: 'gjelder_ikke' },
+    andre: { hvis_for_sent: 100000 },
     venter: true,
   },
-  { navn: 'merknad etter punkt 34.4', hele: {}, post: { varslet_i_tide: false }, venter: true },
+  {
+    navn: 'merknad etter punkt 34.4',
+    hele: {},
+    post: { varslet_i_tide: false },
+    andre: {},
+    venter: true,
+  },
 ];
 export function tilbudsforloep(tilfelle: (typeof TILBUDSTILFELLER)[number], medFast = true) {
   const s = paaberopt();
@@ -109,14 +127,7 @@ export function tilbudsforloep(tilfelle: (typeof TILBUDSTILFELLER)[number], medF
     s,
     {
       P1: { aksepterer: false, krever_tilbud: true, varslet_i_tide: true, ...tilfelle.post },
-      ...(medFast && {
-        P2: {
-          ...DELVIS,
-          ...(tilfelle.navn === 'innsigelsen gjelder ikke P1' && { hvis_for_sent: 100000 }),
-          ...(tilfelle.hele.hovedkrav_varslet_i_tide === false &&
-            tilfelle.navn !== 'innsigelsen gjelder ikke P1' && { hvis_for_sent: 'gjelder_ikke' }),
-        },
-      }),
+      ...(medFast && { P2: { ...DELVIS, ...tilfelle.andre } }),
     },
     tilfelle.hele
   );
@@ -256,5 +267,51 @@ export function uavklartOppgjoer() {
   const svarbrev = svarVederlag(s, {
     P1: { aksepterer: true, godtar_justering: false, varslet_i_tide: false },
   });
+  return { s, svarbrev };
+}
+
+export function brevEllerDokument(iDokument: boolean) {
+  const s = sak();
+  s.send('TE', {
+    ...PAABEROPELSE,
+    innhold: {
+      hovedkategori: 'svikt',
+      underkategori: 'medvirkning',
+      klar_over_forholdet: '2026-10-01',
+    },
+  });
+  const varsel = iDokument
+    ? dokument(s, '34.1.2', '2026-10-03')
+    : {
+        varsel: (
+          s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] }).data.utsagn as {
+            id: string;
+          }[]
+        )[0]!.id,
+      };
+  s.send('TE', vederlagskrav([FAST], { viser_til: [varsel] }));
+  const svarbrev = svarVederlag(s, { P1: DELVIS }, { hovedkrav_varslet_i_tide: false });
+  return { s, svarbrev };
+}
+export function frafallFoerAvslag() {
+  const s = paaberopt();
+  s.send('TE', vederlagskrav([FAST]));
+  forhold(s, { resultat: 'paalegg_frafalt', grunnlag_varslet_i_tide: true });
+  const svarbrev = forhold(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: true });
+  svarVederlag(s, { P1: DELVIS });
+  return { s, svarbrev };
+}
+
+export function flereInnsigelser() {
+  const s = paaberopt();
+  s.send('TE', vederlagskrav([SAERSKILT, { ...FAST, beskrivelse: 'Spunt', beloep: 80000 }]));
+  const svarbrev = svarVederlag(
+    s,
+    {
+      P1: { ...DELVIS, saerskilt_varslet_i_tide: false, begrenset_beloep: 40000, hvis_for_sent: 0 },
+      P2: { ...FULLT, hvis_for_sent: 'gjelder_ikke' },
+    },
+    { hovedkrav_varslet_i_tide: false }
+  );
   return { s, svarbrev };
 }
