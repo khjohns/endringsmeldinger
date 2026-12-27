@@ -2459,6 +2459,95 @@ export const TESTSAKER: Record<string, Testsak> = {
     ],
     iNettleseren: (n) => avslutter(n, 'Godta avslaget'),
   },
+  'innsigelsen-godtatt': {
+    tittel: 'Endret trasé for spillvannsledningen',
+    formaal:
+      '#3561 (resultat 8), VS-U146 punkt 12 og OV-U150 punkt 2: totalentreprenøren godtar innsigelsen etter punkt 32.2, kravene faller bort, og saken er åpen. Deretter retter totalentreprenøren bort et dokument som ikke hører til saken.',
+    spor: 'forhold',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        dato: '2026-08-15',
+      },
+      { handling: 'krav', spor: 'vederlag', navn: 'K-v1', kravposter: [{ belop: 300000 }] },
+      {
+        handling: 'registrert_brev',
+        part: 'TE',
+        sporene: ['vederlag'],
+        sendt: '2026-09-20',
+        korrespondansetype: 'e_post',
+        beskrivelse: 'E-post om asfalten i akse D',
+        navn: 'R1',
+      },
+      {
+        handling: 'brev',
+        navn: 'D-svar',
+        svar: [
+          {
+            spor: 'forhold',
+            navn: 'S-g1',
+            resultat: 'godkjent',
+            varslet_i_tide: false,
+            utdypning: 'Byggherren mottok varselet flere uker etter pålegget.',
+          },
+        ],
+      },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut }) {
+      const vent = { timeout: 30_000 };
+      const paaSiden = (spor: string) => saksrute.replace(/spor=\w+/, `spor=${spor}`);
+      const beggeModusene = async (side: Side, hva: string) => {
+        for (const colorScheme of ['light', 'dark'] as const) {
+          await side.emulateMedia({ colorScheme });
+          for (const [width, height] of [[1440, 900], [390, 844]] as const) {
+            await side.setViewportSize({ width, height });
+            await side.waitForTimeout(500);
+            await side.screenshot({ path: `${ut}/${hva}-${width}-${colorScheme}.png`, fullPage: true });
+            await kontrollerAxe(side, `${hva} ${width} ${colorScheme}`);
+            const bred = await side.evaluate(
+              () => document.documentElement.scrollWidth > document.documentElement.clientWidth
+            );
+            if (bred) throw new Error(`${hva}: vannrett rulling på ${width} px`);
+          }
+        }
+        await side.emulateMedia({ colorScheme: 'light' });
+        await side.setViewportSize({ width: 1440, height: 900 });
+      };
+
+      await te.goto(saksrute);
+      await te.getByRole('button', { name: /^Godta svaret/ }).click(vent);
+      await te.getByText('Kravene i saken faller bort, men saken er fortsatt åpen.').waitFor(vent);
+      await beggeModusene(te, 'godta-kontroll-te');
+      await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
+      await te.getByRole('button', { name: 'Send til byggherren', exact: true }).click();
+      await te.getByRole('button', { name: 'Tilbake til saken' }).waitFor(vent);
+      for (const [part, side] of [['te', te], ['bh', bh]] as const)
+        for (const spor of ['forhold', 'vederlag']) {
+          await side.goto(paaSiden(spor));
+          await side.getByRole('note').filter({ hasText: 'Innsigelsen etter punkt' }).first().waitFor(vent);
+          await beggeModusene(side, `godtatt-${spor}-${part}`);
+        }
+
+      await te.goto(paaSiden('vederlag'));
+      await te.getByRole('button', { name: /^E-post om asfalten i akse D/ }).first().click(vent);
+      const knappen = te.getByRole('button', { name: /^Hører ikke til saken:/ });
+      await knappen.waitFor(vent);
+      await beggeModusene(te, 'dokumentet-te');
+      await knappen.click();
+      await te.getByRole('dialog').waitFor(vent);
+      await beggeModusene(te, 'dokumentet-dialog-te');
+      await te.getByRole('dialog').getByRole('button', { name: 'Hører ikke til saken' }).click();
+      await te.getByText('Dokumentet er merket. Det hører ikke til saken.').waitFor(vent);
+      await beggeModusene(te, 'dokumentet-merket-te');
+      await bh.goto(paaSiden('vederlag'));
+      await bh.getByText('Dokumentet hører ikke til saken, ifølge totalentreprenøren').first().waitFor(vent);
+      await beggeModusene(bh, 'dokumentet-merket-bh');
+    },
+  },
   'avsluttet-sak-trekket': {
     tittel: 'Endret plassering av porten',
     formaal: '#3524: totalentreprenøren trekker påberopelsen, og saken er avsluttet (VS-U146 punkt 20).',
