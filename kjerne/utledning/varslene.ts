@@ -3,7 +3,7 @@
  */
 
 import { dokumenterI, registrertDato } from '../format/leser.ts';
-import { innholdIVederlaget, kravposterI } from '../spor/vederlag/format.ts';
+import { erKravetSelv, innholdIVederlaget, kravposterI } from '../spor/vederlag/format.ts';
 import {
   avvis,
   type Avvisning,
@@ -94,12 +94,13 @@ export function varseletEtter3412(
 }
 
 /**
- * De trukne vederlagskravene som selv var varselet etter punkt 34.1.2 (VS-U146 punkt 16). Et krav er ikke det når
- * totalentreprenøren hadde varslet før det, i et varsel eller en tidligere versjon.
+ * De trukne vederlagskravene som selv var varselet etter punkt 34.1.2: det første, når totalentreprenøren ikke hadde
+ * varslet før det, og et krav de sa var et varsel (VS-U146 punkt 16, VS-U163 punkt 2, VS-U164).
  */
 export function trukneKravSomVarsler(u: Utledning): Krav[] {
   const brevene = [...dokumenterI(u.journal)];
   return u.bortfalt.vederlag.krav.filter((k) => {
+    if (innholdIVederlaget(k).viser_til?.some((v) => erKravetSelv(v, k.dokument))) return true;
     const med = (id: string) =>
       !u.bortfall[id] || u.bortfall[id].utsagn === u.bortfall[k.id]!.utsagn;
     const tilOgMed = brevene.slice(0, brevene.findIndex((d) => d.id === k.dokument) + 1);

@@ -713,3 +713,18 @@ it('tilbyr byttet én gang når to kravposter bygger på det samme varselet', ()
   const byttene = handlinger(s.u(), 'TE').filter((h) => h.startsWith('bytte_varsel'));
   expect(byttene.filter((h) => h.endsWith(a!.varsel))).toHaveLength(1);
 });
+
+it('et senere krav totalentreprenøren sa var et varsel, kan også besvares for seg etter trekket (VS-U163 punkt 2)', () => {
+  const s = sak();
+  s.send('TE', PAABEROPELSE);
+  const post = { betegnelse: 'P1', beskrivelse: 'Graving', oppgjoersform: 'tilbud' };
+  s.send('TE', vederlagskrav([{ ...post, beloep: 100 }]));
+  s.send('TE', vederlagskrav([{ ...post, beloep: 200 }], { viser_til: [{ kravet: true }] }));
+  const andre = s.krav('vederlag');
+  s.send('TE', { type: 'trekk', spor: 'vederlag' });
+  s.send('BH', {
+    type: 'brev',
+    svar: [svar('vederlag', andre, { varslet_i_tide: false }, {}, null)],
+  });
+  expect(s.u().forstaatt).toBe(true);
+});
