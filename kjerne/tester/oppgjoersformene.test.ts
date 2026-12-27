@@ -423,6 +423,46 @@ it.each([
   }
 );
 
+it.each([
+  ['34.1.3', regning, 'saerskilt_varslet_i_tide', 'saerskilt_mener_om_varselet'],
+  ['34.3.3', justert, 'varslet_i_tide', 'mener_om_varselet'],
+] as const)(
+  'endres innsigelsen etter punkt %s fra at varselet kom for sent, til at det mangler, sier brevet hva den første gjaldt (VS-U146 punkt 13)',
+  (_hjemmel, post, felt, mener) => {
+    const s = medKrav(post);
+    const svar = (v: Data) =>
+      brev(s, {
+        P1: {
+          aksepterer: true,
+          varslet_i_tide: true,
+          ...(post === justert ? { godtar_justering: true } : {}),
+          [felt]: false,
+          ...v,
+        },
+      });
+    s.send('BH', svar({}));
+    expect(teksten(s, svar({ [mener]: 'mangler' }))).toMatch(
+      /gjør gjeldende at varselet mangler, jf\. innsigelsen i brev 3 av \d+\. oktober 2026 om at varselet kom for sent, og at/
+    );
+    expect(teksten(s, svar({})), 'kontrollsak: samme innsigelse').toMatch(
+      /kom for sent, jf\. innsigelsen i brev 3 av \d+\. oktober 2026, og at/
+    );
+  }
+);
+
+it('endres innsigelsen etter punkt 34.1.2, sier brevet hva den første gjaldt (VS-U146 punkt 13)', () => {
+  const s = medKrav(regning);
+  const svar = (hele: Data) =>
+    brev(
+      s,
+      { P1: { aksepterer: true, varslet_i_tide: true } },
+      { hovedkrav_varslet_i_tide: false, ...hele }
+    );
+  s.send('BH', svar({ mener_om_varselet: 'mangler' }));
+  expect(teksten(s, svar({}))).toContain(' om at varselet mangler, og at ');
+  expect(teksten(s, svar({ mener_om_varselet: 'mangler' }))).not.toContain(' om at varselet');
+});
+
 it('et nytt svar uten innsigelsen etter punkt 34.1.2 frafaller den når saken gjelder en endring', () => {
   const s = medKrav(regning);
   const svar = (hele: Data) => brev(s, { P1: { aksepterer: true, varslet_i_tide: true } }, hele);

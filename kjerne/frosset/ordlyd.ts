@@ -560,11 +560,13 @@ export const BLANKETTENS_ORDLYD = {
   forbehold: 'Forbehold',
   akseptfrist: 'Akseptfrist',
 
+  /** `mente` er det innsigelsen i `foer` gikk ut på (VS-U146 punkt 13). */
   forSent: (
     om: Setning,
     foer: Blankettledd | null,
     foelgen?: string,
-    mener: MenerOmVarselet = 'for_sent'
+    mener: MenerOmVarselet = 'for_sent',
+    mente: MenerOmVarselet = mener
   ): Setning => [
     'Byggherren gjør gjeldende at ',
     ...(mener === 'mangler'
@@ -573,6 +575,7 @@ export const BLANKETTENS_ORDLYD = {
         ? ['varselet mangler, og at ', ...om, ' uansett kom for sent']
         : [...om, ' kom for sent']),
     ...(foer === null ? [] : [', jf. innsigelsen i ', foer]),
+    ...(foer === null || mente === mener ? [] : [` om at varselet ${FEILET_VED_VARSELET[mente]}`]),
     `${foelgen === undefined ? '' : `${foer === null ? '' : ','} og ${foelgen}`}.`,
   ],
   /** `post` er kravposten innsigelsen gis opp for, når den kan gjelde flere (VS-U137 punkt 12). */
