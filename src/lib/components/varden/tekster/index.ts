@@ -33,6 +33,8 @@ export {
   postenEllerVarselet,
   grunntekst,
   leselinjene,
+  leselinjeneMedVilkaar,
+  type Leselinje,
   oppgivelsestekst,
   standpunkttekst,
 } from './standpunkt';

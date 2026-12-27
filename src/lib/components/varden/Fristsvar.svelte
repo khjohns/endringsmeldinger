@@ -93,6 +93,7 @@
     grunntekst,
     innsigelsenOmVarselet,
     standpunkttekst,
+    type Leselinje,
   } from './tekster';
 
   let {
@@ -361,18 +362,18 @@
   );
   // Leselinjen for en lukket frist: dagene slik kjernen leser dem, eller valget til svaret er
   // fullstendig.
-  const leselinje = (f: Fristpost): string[] => {
+  const leselinje = (f: Fristpost): Leselinje[] => {
     // Det første vilkåret for fristen sier ikke «heller ikke» (#2280).
     let vist = false;
     const medVilkaar = (
       t: string,
       vilkaar: Parameters<typeof FRISTEN.vilkaar>[0] = [],
       heller?: boolean
-    ) => {
-      if (!vilkaar.length) return [t];
+    ): Leselinje[] => {
+      if (!vilkaar.length) return [{ tekst: t }];
       const linje = FRISTEN.vilkaar(vilkaar, vist && heller);
       vist = true;
-      return [linje, t];
+      return [{ tekst: linje, vilkaar: true }, { tekst: t }];
     };
     // D-5: dagene byggherren måtte forstå står i laget sitt før dagene byggherren godkjenner.
     const fra = nyeStandpunkter.flatMap((l) => {
@@ -387,7 +388,7 @@
     });
     if (fra.length) return fra;
     const d = visteDager(f);
-    return d === undefined ? [] : [FRISTSVAR.leselinjeDager(d, f.dager)];
+    return d === undefined ? [] : [{ tekst: FRISTSVAR.leselinjeDager(d, f.dager) }];
   };
   const punktstatus = (punkt: string): string[] => {
     switch (punkt) {
@@ -412,7 +413,7 @@
           : [spesifisertITide ? FRISTSVAR.spesifisertITide : FRISTSVAR.spesifisertForSent];
       default: {
         const f = fristen(punkt);
-        return f ? leselinje(f) : [];
+        return f ? leselinje(f).map((l) => l.tekst) : [];
       }
     }
   };

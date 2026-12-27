@@ -7,7 +7,7 @@
   import type { Snippet } from 'svelte';
   import { fokuser } from './mangler';
   import Knapp from './Knapp.svelte';
-  import { SKJEMA, SVARSKJEMA } from './tekster';
+  import { SKJEMA, SVARSKJEMA, type Leselinje } from './tekster';
 
   let {
     poster,
@@ -41,8 +41,8 @@
     krever: (p: P) => string | null;
     /** Kravet i kortform, i kolonnen «Kravet» i en lukket post. */
     kravet: (p: P) => string;
-    /** Svaret i en lukket post, én linje per standpunkt. Tom før posten er besvart. */
-    leselinje: (p: P) => string[];
+    /** Svaret i en lukket post, én linje per vilkår og standpunkt. Tom før posten er besvart. */
+    leselinje: (p: P) => Leselinje[];
     /** Feltet som får fokus når posten åpnes. */
     foersteFelt: (p: P) => string;
     /** ID-en til et felt som må rettes før posten kan lukkes. */
@@ -144,7 +144,7 @@
             <span class="visually-hidden">{SVARSKJEMA.svaret}:</span>
             {#if lest.length}
               <ul>
-                {#each lest as l, i (i)}<li>{l}</li>{/each}
+                {#each lest as l, i (i)}<li class:vilkaar={l.vilkaar}>{l.tekst}</li>{/each}
               </ul>
             {:else}
               <span class="dempet">{SKJEMA.ikkeBesvart}</span>
@@ -242,6 +242,15 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  /* Vilkåret har samme skrift som i panelet (`Standpunktlinje`). */
+  .vilkaar {
+    color: var(--ink-3);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  li + .vilkaar {
+    margin-top: var(--spacing-1);
   }
   /* Smalt står posten og kravet over svaret, og overskriftene faller bort. */
   @media (max-width: 640px) {

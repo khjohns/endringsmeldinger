@@ -51,10 +51,7 @@ function kortStandpunkt(s: Standpunkt, krevd: number | undefined, oppgir: boolea
           ? null
           : SKJEMA.linjeInnsigelsen(s.hjemmel, s.mener ?? 'for_sent', s.begrenset);
       if (s.hjemmel !== '34.3.3' && s.hjemmel !== '34.4') return null;
-      if (!s.iTide && s.hjemmel === '34.3.3')
-        return SKJEMA.linjeInnsigelsen(s.hjemmel, s.mener ?? 'for_sent');
-      if (!s.iTide)
-        return `Gjør gjeldende at ${innsigelsesordene(s.hjemmel, { henvisning: true })}`;
+      if (!s.iTide) return SKJEMA.linjeInnsigelsen(s.hjemmel, s.mener ?? 'for_sent');
       // VS-U77 punkt 10: «i tide» etter en innsigelse som står, er at innsigelsen gis opp.
       return s.hjemmel === '34.4' || oppgir
         ? `Gir opp innsigelsen om at ${innsigelsesordene(s.hjemmel, { henvisning: true })}`
@@ -72,17 +69,23 @@ function kortStandpunkt(s: Standpunkt, krevd: number | undefined, oppgir: boolea
   }
 }
 
+/** En linje i svaret på en lukket post: vilkåret, eller standpunktet under det. */
+export interface Leselinje {
+  tekst: string;
+  vilkaar?: boolean;
+}
+
 /**
  * Leselinjene for kravposten med vilkåret for hvert standpunkt. `gjelderIkke` er teksten når svaret sier
  * at innsigelsen for en annen kravpost ikke gjelder denne (`gjelderIkkeTekst`).
  */
-function leselinjeneMedVanligeMellomrom(
+function leselinjeneIPosten(
   linjer: Standpunktet[],
   post: Kravpost,
   vilkaar: (innsigelser: Innsigelsen[], heller?: boolean) => string,
   innsigelsenStaar = false,
   gjelderIkke: string | null = null
-): string[] {
+): Leselinje[] {
   // Vilkåret står én gang for standpunktene i samme lag (#2182), med innsigelsene som rammer
   // kravposten (`vilkaaretFor`). Bare et vilkår etter et annet for posten sier «heller ikke»
   // (#2280).
@@ -99,10 +102,10 @@ function leselinjeneMedVanligeMellomrom(
     if (!t) return [];
     const nytt = l.vilkaar !== forrige;
     forrige = l.vilkaar;
-    if (!nytt || !l.vilkaar?.length) return [t];
+    if (!nytt || !l.vilkaar?.length) return [{ tekst: t }];
     const linje = vilkaar(l.vilkaar, vist);
     vist = true;
-    return [linje, t];
+    return [{ tekst: linje, vilkaar: true }, { tekst: t }];
   });
 }
 
@@ -277,7 +280,9 @@ export const setningene = (rader: Brevinnholdet['standpunkter']): string[] =>
     return medLaget(i === 0 && r.lag === 'prinsipalt' ? null : r.lag, u);
   });
 
-export const leselinjene = haerdet(leselinjeneMedVanligeMellomrom);
+export const leselinjeneMedVilkaar = haerdet(leselinjeneIPosten);
+export const leselinjene = (...x: Parameters<typeof leselinjeneMedVilkaar>): string[] =>
+  leselinjeneMedVilkaar(...x).map((l) => l.tekst);
 
 /**
  * VS-U77 punkt 10: byggherren gir opp innsigelsen mot varselet for kravposten fra `brev`, med

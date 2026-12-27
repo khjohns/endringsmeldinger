@@ -269,6 +269,9 @@ export const SKJEMA = haerdet({
   // VS-U146 punkt 12 og 14: spørsmålet om innsigelsen for varslene ved en kravpost.
   innsigelsenMot: (hjemmel: Kravpostvarsel['hjemmel'], flere: boolean) =>
     `Har du en innsigelse mot ${flere ? 'varslene' : 'varselet'} om ${VARSELET_FOR_POSTEN[hjemmel]} (punkt ${hjemmel})?`,
+  /** Overskriften over datoene for varselet etter punkt 34.1.3 i kravposten. */
+  datoeneSaerskilt: (flere: boolean) =>
+    `${flere ? 'Varslene' : 'Varselet'} om ${VARSELET_FOR_POSTEN['34.1.3']}`,
   /** Navnet på varselet foran den tidligere innsigelsen, når spørsmålet ikke har en egen overskrift. */
   varselSaerskilt: 'Varselet om særskilt vederlagsjustering (punkt 34.1.3).',
   // VS-U167: innsigelsen kan alltid legges til der skjemaet ikke spør.
@@ -300,9 +303,17 @@ export const SKJEMA = haerdet({
   hvisJustertSpoersmaal: 'Skal enhetsprisene justeres hvis enhetspriser likevel gjelder?',
   svaretOmJusteringen: 'svaret ditt om justeringen av enhetsprisene',
   manglerHvisJustert: 'Velg om enhetsprisene skal justeres hvis enhetspriser likevel gjelder.',
-  // Linjene i «Punktene i brevet» og i den lukkede kravposten.
-  linjeInnsigelsen: (hjemmel: string, mener: MenerOmVarselet, begrenset?: number) =>
-    `Gjør gjeldende at varselet etter punkt ${hjemmel} ${FEILET_VED_VARSELET[mener]}${
+  /** Linjene i «Punktene i brevet» og i den lukkede kravposten, med ordene brevet har (LV-U109). */
+  linjeInnsigelsen: (
+    hjemmel: Kravpostvarsel['hjemmel'],
+    mener: MenerOmVarselet,
+    begrenset?: number
+  ) =>
+    `Gjør gjeldende at ${
+      hjemmel === '34.4'
+        ? innsigelsesordene('34.4', { henvisning: true })
+        : `varselet etter punkt ${hjemmel} ${FEILET_VED_VARSELET[mener]}`
+    }${
       begrenset === undefined ? '' : `. Godkjenner ${kroner(begrenset)} hvis innsigelsen fører frem`
     }`,
   linjeHvisForSent: (

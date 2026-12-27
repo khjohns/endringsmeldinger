@@ -98,13 +98,14 @@
     brevref,
     grunntekst,
     innsigelsenOmVarselet,
-    leselinjene,
+    leselinjeneMedVilkaar,
     gjelderIkkeTekst,
     oppgivelsestekst,
     VEDERLAGET,
     standpunkttekst,
     dato,
     hjemmelsmerke,
+    type Leselinje,
   } from './tekster';
 
   let {
@@ -328,8 +329,8 @@
   );
   // Leselinjen for en lukket kravpost: standpunktene slik kjernen skriver dem, eller valgene
   // til svaret er fullstendig.
-  const leselinje = (p: Kravpost): string[] => {
-    const fra = leselinjene(
+  const leselinje = (p: Kravpost): Leselinje[] => {
+    const fra = leselinjeneMedVilkaar(
       nyeStandpunkter,
       p,
       VEDERLAGET.lagetVilkaar,
@@ -339,7 +340,7 @@
     if (fra.length) return fra;
     const v = postvalget(valg, p.betegnelse);
     const innsigelseslinje = (
-      hjemmel: string | null,
+      hjemmel: Kravpostvarsel['hjemmel'] | null,
       svaret: Postvalg['omVarselet'],
       beloep?: number
     ) => {
@@ -355,7 +356,7 @@
       formlinje(v, p),
       innsigelseslinje(hjemmelenVedFormen(p), v.omVarselet),
       beloepslinje(beloepsvalget(v, p), v.delbeloep),
-    ].filter((x): x is string => x !== null);
+    ].flatMap((tekst) => (tekst ? [{ tekst }] : []));
   };
   const formlinje = (v: Postvalg, p: Kravpost): string | null => {
     const krevd = krevdForm(p);
@@ -450,13 +451,19 @@
     begrunnelserForTemaene(svartemaene, (punkt) => {
       if (!lagene || utenforBrevet(lagene, punkt)) return false;
       if (punkt === '34.1.2') return valg.omVarselet !== null;
-      const feil = [...lagene.ubesvart, ...lagene.ugyldig];
       const post = poster.find((p) => p.betegnelse === punkt);
-      return (
-        !!post &&
-        lagene.standpunkter.some((s) => s.gjelder === post.id && s.besvart) &&
-        !feil.some((s) => s.gjelder === post.id)
-      );
+      return !!post && lagene.standpunkter.some((s) => s.gjelder === post.id && s.besvart);
+    })
+  );
+  // Innsigelsen etter § 34.1.3 har sin egen begrunnelse når kravposten har et beløp (BL-20).
+  const innsigelsesbegrunnelsene = $derived(
+    poster.map((p) => {
+      const v = postvalget(valg, p.betegnelse);
+      return {
+        punkt: innsigelsesnoekkel(p.betegnelse, '34.1.3'),
+        navn: [navnet(p), SKJEMA.datoeneSaerskilt(false)].filter(Boolean).join(': '),
+        besvart: !!innsigelsenI(v.omSaerskiltVarsel) && harBeloep(v, p),
+      };
     })
   );
   const varsellinje = $derived(
@@ -491,7 +498,7 @@
         const fraBrevet = linjer.filter((l) => l.punkt === p.punkt);
         const post = poster.find((q) => q.betegnelse === p.punkt);
         const status: Skjemalinje[] = (
-          post ? leselinje(post) : varsellinje ? [varsellinje] : []
+          post ? leselinje(post).map((l) => l.tekst) : varsellinje ? [varsellinje] : []
         ).map((tekst) => ({ tekst, lag: null }));
         return {
           ...p,
@@ -689,7 +696,7 @@
   {mangler}
   {postliste}
   {begrunnelserISkjemaet}
-  begrunnelserUtenTema={poster.map((p) => innsigelsesnoekkel(p.betegnelse, '34.1.3'))}
+  begrunnelserUtenTema={innsigelsesbegrunnelsene}
   {skjemapunkter}
   {onbrevkontroll}
   {onforkast}
@@ -739,11 +746,12 @@
       {@const id = `${uid}-saerskilt-${p.betegnelse}`}
       {@const forutsatt = forutsetningene(p, 'rettidighet', '34.1.3')}
       {@const rader = datoene(p, '34.1.3')}
+      {@const flereVarsler = varsleneEtter(p, '34.1.3').length > 1}
       <Varselspoersmaal
         navn={id}
         hjemmel="34.1.3"
-        spoersmaal={SKJEMA.innsigelsenMot('34.1.3', rader.length > 2)}
-        tittel={SKJEMA.varselSaerskilt}
+        spoersmaal={SKJEMA.innsigelsenMot('34.1.3', flereVarsler)}
+        tittel={rader.length ? null : SKJEMA.varselSaerskilt}
         bind:svaret={v.omSaerskiltVarsel}
         valgfri={valgfri(lagene, 'saerskilt_varslet_i_tide', p.id)}
         innsigelsene={tidligere('34.1.3', p)}
@@ -760,7 +768,12 @@
           .join(' ') || undefined}
       >
         {#snippet foran()}
-          {#if rader.length}<Datorader {rader} id={`${id}-datoer`} />{/if}
+          {#if rader.length}
+            <div class="felt" id={`${id}-datoer`}>
+              <p class="datotittel">{SKJEMA.datoeneSaerskilt(flereVarsler)}</p>
+              <Datorader {rader} />
+            </div>
+          {/if}
           <Gjelderhvis id={`${id}-forutsetninger`} liste={forutsatt} punkt={forutsetning} />
         {/snippet}
         {#if innsigelsenI(v.omSaerskiltVarsel)}
@@ -1015,6 +1028,10 @@
     display: flex;
     flex-direction: column;
     gap: var(--spacing-2);
+  }
+  .datotittel {
+    font-weight: 600;
+    color: var(--ink);
   }
   .avkrysning {
     display: flex;
