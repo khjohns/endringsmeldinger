@@ -307,9 +307,8 @@ export type Kravsutfall =
       poster: {
         gjelder: string;
         krevd: GodtattOppgjoer;
-        godtatt: GodtattOppgjoer;
+        godtatt: GodtattOppgjoer | { venter_paa: 'tilbud' };
         innsigelser?: { hjemmel: string; gjelder?: string }[];
-        tilbud_kreves?: true;
       }[];
     };
 export type Brevutfall = Forholdsutfall | Kravsutfall;

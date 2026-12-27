@@ -24,6 +24,7 @@ import {
   fasteBeloepISvaret,
   kravposterI,
   utregningIVederlaget,
+  venterPaaTilbud,
   type FasteBeloep,
 } from './format.ts';
 import {
@@ -137,7 +138,7 @@ export interface VederlagetISakslisten {
    * `uten_fast_beloep` er betegnelsene på kravpostene uten fast beløp i det første laget, som
    * `beloep` ikke regner med (OV-U73, svar 6 A i #1663).
    */
-  enighet: (BeloepeneIEnigheten & { virkning: Enighetsvirkning }) | null;
+  enighet: (BeloepeneIEnigheten & { virkning: Enighetsvirkning | null }) | null;
 }
 
 /** Det partene er enige om i vederlaget. */
@@ -145,6 +146,7 @@ export interface BeloepeneIEnigheten {
   beloep: number | null;
   uten_fast_beloep: string[];
   oppgjoersformer?: Utfall['oppgjoersformer'];
+  venter_paa_tilbud?: string[];
   /**
    * Bare når kravet mot det bestridte i en endringsordre er avslått: postene som står som før
    * (EO-U73 ledd 1). `beloep` er `null` når ingen av de andre postene har et fast beløp.
@@ -179,7 +181,12 @@ function beloepeneIEnigheten(
   krav: Utledning['spor']['vederlag']['krav']
 ): BeloepeneIEnigheten {
   const { beloep: beloepet, avslaatt } = vederlagetIEnigheten(u, enighet);
+  const svar = u.svar[enighet.grunnlag.svar].svar;
+  const venter = kravposterI(krav.find((k) => k.id === svar.gjelder)!)
+    .filter((p) => venterPaaTilbud(svar, p.id))
+    .map((p) => p.betegnelse);
   return {
+    ...(venter.length ? { venter_paa_tilbud: venter } : {}),
     beloep: beloepet,
     uten_fast_beloep: posteneUtenFastBeloep(enighet.grunnlag.utfall.uten_fast_beloep ?? [], krav),
     ...(enighet.grunnlag.utfall.oppgjoersformer
@@ -195,13 +202,12 @@ export function vederlagetISakslisten(u: Utledning): VederlagetISakslisten {
   return {
     krav: s.gjeldendeKrav ? beloepene(fasteBeloepIKravet(s.gjeldendeKrav)) : null,
     svar: vederlagssvaretISakslisten(u),
-    enighet:
-      s.enighet && virkning
-        ? {
-            ...beloepeneIEnigheten(u, s.enighet, s.krav),
-            virkning,
-          }
-        : null,
+    enighet: s.enighet
+      ? {
+          ...beloepeneIEnigheten(u, s.enighet, s.krav),
+          virkning,
+        }
+      : null,
   };
 }
 

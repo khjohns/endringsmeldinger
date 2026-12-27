@@ -14,7 +14,7 @@ import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { utledJournal } from '../sakstyper/register.ts';
 import { varsleneEtterDato } from '../spor/forhold/utledning.ts';
-import { kravposterI, utregningIVederlaget } from '../spor/vederlag/format.ts';
+import { kravposterI, utregningIVederlaget, venterPaaTilbud } from '../spor/vederlag/format.ts';
 import type { Formutfall, Kravpost } from '../typer.ts';
 import { registrertDato } from '../format/leser.ts';
 import { brevene } from '../spor/forhold/utledning.ts';
@@ -449,7 +449,7 @@ export function proevForholdet() {
 const DELENE = ['V1', 'V2', 'V3', 'V4a', 'V5', 'V4b', 'V6'] as const;
 type Del = (typeof DELENE)[number];
 /** Delene som er bygget. Rekkene for de andre telles, og prøves når delen er bygget. */
-const BYGGET: ReadonlySet<Del> = new Set(['V1', 'V2', 'V3', 'V4a', 'V5']);
+const BYGGET: ReadonlySet<Del> = new Set(['V1', 'V2', 'V3', 'V4a', 'V5', 'V4b']);
 
 const VEDERLAGSVARSEL: Record<string, string> = {
   p34_1_2: '34.1.2',
@@ -506,6 +506,7 @@ interface Ledd {
   hvis: { svar: unknown; innsigelse?: { forSent?: string } | string }[];
   ellers: unknown;
   merknad344?: unknown;
+  berOmTilbud?: boolean;
 }
 interface Vederlagsutfall {
   krav: { navn: number; oppgjoer: unknown }[] | null;
@@ -908,7 +909,8 @@ function vederlagskommandoene(
         p.godkjenner === kravetsForm ||
         (kravetsForm === 'justerteEnhetspriser' &&
           p.godkjenner === 'enhetspriser' &&
-          p.hvisKravetsForm == null);
+          p.hvisKravetsForm == null &&
+          !p.berOmTilbud);
       const alternativ =
         !sammeForm && tall === null && p.godkjenner !== 'formenAvslaatt'
           ? FORMEN[p.godkjenner as keyof typeof FORMEN]
@@ -923,6 +925,7 @@ function vederlagskommandoene(
         post?.betegnelse ?? 'ukjent',
         {
           aksepterer: tall !== null || sammeForm,
+          ...(p.berOmTilbud ? { krever_tilbud: true } : {}),
           ...(alternativ
             ? {
                 oensket_oppgjoersform: alternativ.oppgjoersform,
@@ -932,7 +935,9 @@ function vederlagskommandoene(
           ...(p.hvisKravetsForm != null
             ? { hvis_kravets_form: p.hvisKravetsForm === 'regning' ? 'regning' : true }
             : {}),
-          ...(kravetsForm === 'justerteEnhetspriser' && justering != null
+          ...((kravetsForm === 'justerteEnhetspriser' ||
+            (kravetsForm === 'enhetspriser' && p.berOmTilbud && p.hvisKravetsForm != null)) &&
+          justering != null
             ? { godtar_justering: justering === 'justerteEnhetspriser' }
             : {}),
           ...(p.mot34_3_3 != null
@@ -1060,10 +1065,12 @@ function vederlagsutfallet(s: Sak, ider: ReadonlyMap<number, string>): Vederlags
         )
       : null;
   const enigOm = enighet
-    ? poster.map((p) => ({
-        navn: navn.get(p.id)!,
-        oppgjoer: lagene?.get(p.id)?.[0] ?? formen(p),
-      }))
+    ? poster
+        .filter((p) => !svar || !venterPaaTilbud(svar, p.id))
+        .map((p) => ({
+          navn: navn.get(p.id)!,
+          oppgjoer: lagene?.get(p.id)?.[0] ?? formen(p),
+        }))
     : null;
   const godtatt = Boolean(enighet?.aksept);
   return {
@@ -1072,6 +1079,7 @@ function vederlagsutfallet(s: Sak, ider: ReadonlyMap<number, string>): Vederlags
       ? poster.map((p) => {
           const tallene: unknown[] = lagene.get(p.id)!.slice();
           return {
+            berOmTilbud: !!svar && venterPaaTilbud(svar, p.id),
             ellers: tallene.pop(),
             hvis: tallene.map((t) => ({ svar: t })),
             merknad344: svar?.standpunkter.some(
@@ -1097,6 +1105,7 @@ const sammenliknbart = (x: Vederlagsutfall) =>
     x.krav?.map((k) => [k.navn, k.oppgjoer]) ?? null,
     x.svar?.map((l) => [...l.hvis.map((h) => h.svar), l.ellers]) ?? null,
     x.svar?.map((l) => Boolean(l.merknad344)) ?? null,
+    x.svar?.map((l) => Boolean(l.berOmTilbud)) ?? null,
     x.godtatt,
     x.sammenfall?.map((k) => [k.navn, k.oppgjoer]) ?? null,
     (x.avklart as { navn: number; oppgjoer: unknown }[] | null)?.map((k) => [k.navn, k.oppgjoer]) ??

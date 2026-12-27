@@ -6,7 +6,11 @@
  */
 
 import { dagsvarene } from '../spor/frist/format.ts';
-import { kravposterI, vederlagskravetErAvslaatt } from '../spor/vederlag/format.ts';
+import {
+  kravposterI,
+  vederlagskravetErAvslaatt,
+  venterPaaTilbud,
+} from '../spor/vederlag/format.ts';
 import type { Bestridelsesgruppe, BestridtUtsagn, Krav, Kravet } from '../typer.ts';
 import { gjeldendeKravene, kraveneIVersjonen } from './endringsordre.ts';
 import { avslaattOmFristen, gruppen } from './oppgjoeret.ts';
@@ -67,7 +71,9 @@ function avslagetErGodtatt(u: Utledning, b: BestridtUtsagn): boolean {
   const { svaret, versjonen, mot } = siste;
   return b.spor === 'frist'
     ? avslaattOmFristen(dagsvarene(versjonen, svaret), u.bestridelsen!.utsagn).includes(b)
-    : mot.every((k) => vederlagskravetErAvslaatt(svaret, k.gjelder));
+    : mot.every(
+        (k) => !venterPaaTilbud(svaret, k.gjelder) && vederlagskravetErAvslaatt(svaret, k.gjelder)
+      );
 }
 
 /** De bestridte utsagnene der totalentreprenøren har godtatt at hele kravet er avslått (EO-U74). */

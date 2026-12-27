@@ -3,6 +3,7 @@
  */
 
 import { type Krav, type Kravspor, KRAVSPOR, type Spor, type Svar, erKravspor } from '../typer.ts';
+import { venterPaaTilbud } from '../spor/vederlag/format.ts';
 import { enighetenOm } from './aksepten.ts';
 import {
   alleKravene,
@@ -19,8 +20,8 @@ import type { Utledning } from './typer.ts';
  * er oppfylt, og `virksom` når det er det. `null` uten enighet om et krav som står.
  */
 export function enighetensVirkning(u: Utledning, spor: Spor): 'betinget' | 'virksom' | null {
-  const e = u.spor[spor].enighet;
-  if (!e) return null;
+  const { enighet: e, gjeldendeSvar } = u.spor[spor];
+  if (!e || (spor === 'vederlag' && gjeldendeSvar && venterPaaTilbud(gjeldendeSvar))) return null;
   return e.grunnlag.vilkaar === null || u.forholdAvklart ? 'virksom' : 'betinget';
 }
 

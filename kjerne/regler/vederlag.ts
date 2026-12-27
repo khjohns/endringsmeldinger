@@ -60,6 +60,7 @@ export interface Kravpostsvar extends Postbeloep {
   oensket_oppgjoersform?: 'enhetspriser' | 'regningsarbeid';
   oensket_justert?: boolean;
   hvis_kravets_form?: boolean;
+  krever_tilbud?: boolean;
   staar_igjen?: string;
   /** Kravposten er krevd etter § 34.1.3 annet ledd (OV-U152). */
   saerskilt?: 'produktivitet';
@@ -304,17 +305,29 @@ export function formrekkefolgen(annen: boolean, avslag: boolean, v6: boolean, v7
 /** Ledd med oppgjørsform, i rekkefølgen i VS-U146 punkt 15, VS-U158 og VS-U160. */
 function formleddene(post: Kravpostsvar, hovedinnsigelse: boolean): Postlag[] {
   const r = post.beregningsregel;
-  const annen = post.aksepterer === false;
+  const avslaarJusteringen =
+    post.krever_tilbud &&
+    r?.justert &&
+    post.oensket_oppgjoersform === 'enhetspriser' &&
+    !post.oensket_justert &&
+    !post.hvis_kravets_form;
+  const annen = post.aksepterer === false && !avslaarJusteringen;
   const alternativ: Formutfall = post.oensket_oppgjoersform
     ? { form: post.oensket_oppgjoersform, ...(post.oensket_justert ? { justert: true } : {}) }
     : { form: 'avslaatt' };
   const kravets: Formutfall = r
-    ? { form: r.form, ...(r.justering === true ? { justert: true } : {}) }
+    ? { form: r.form, ...(r.justering === true && !avslaarJusteringen ? { justert: true } : {}) }
     : alternativ;
   const subsidiaert = annen && post.hvis_kravets_form === true;
   const v6 = begrensningPaaberopt(post);
-  const v7 = r?.varselForSent === true && (r.justert || post.oensket_justert === true);
-  const avslag = r?.justert && r.justering === false && (!annen || subsidiaert) && (v6 || v7);
+  const v7 =
+    r?.varselForSent === true &&
+    (r.justert || r.justering === true || post.oensket_justert === true);
+  const avslag =
+    r?.justert &&
+    (r.justering === false || avslaarJusteringen) &&
+    (!annen || subsidiaert) &&
+    (v6 || v7);
   const ledd = formrekkefolgen(subsidiaert, Boolean(avslag), v6, v7);
   const gir = (vilkaar: string[]): Formutfall => {
     const form =
@@ -661,14 +674,16 @@ export function ubesvartIKravposten(
       : []),
     ...(justerteEnhetspriser(post) &&
     p.aksepterer === false &&
-    (p.varslet_i_tide === false ||
-      (p.oensket_oppgjoersform === 'enhetspriser' && p.oensket_justert !== true)) &&
+    ((p.varslet_i_tide === false &&
+      !(p.krever_tilbud === true && p.oensket_oppgjoersform === 'enhetspriser')) ||
+      (p.oensket_oppgjoersform === 'enhetspriser' &&
+        p.oensket_justert !== true &&
+        p.krever_tilbud !== true)) &&
     p.hvis_kravets_form !== true
       ? (['hvis_kravets_form'] as const)
       : []),
     ...(trengerVarsel(post) && mangler(p.varslet_i_tide) ? (['varslet_i_tide'] as const) : []),
-    ...(justerteEnhetspriser(post) &&
-    (p.aksepterer === true || p.hvis_kravets_form === true) &&
+    ...(((justerteEnhetspriser(post) && p.aksepterer === true) || p.hvis_kravets_form === true) &&
     mangler(p.godtar_justering)
       ? (['godtar_justering'] as const)
       : []),
@@ -745,10 +760,12 @@ export type SpoersmaalIKravposten =
  * (KA-U71).
  */
 export function stiltIKravposten(
-  p: { aksepterer?: unknown },
+  p: { aksepterer?: unknown; krever_tilbud?: unknown },
   post: { oppgjoersform: Oppgjoersform; justert?: boolean }
 ): SpoersmaalIKravposten[] {
-  const justert = justerteEnhetspriser(post);
+  const justert =
+    justerteEnhetspriser(post) ||
+    (post.oppgjoersform === 'enhetspriser' && p.krever_tilbud === true);
   return [
     'aksepterer',
     ...(p.aksepterer === false ? (['oensket_oppgjoersform'] as const) : []),
@@ -779,9 +796,12 @@ export function kontrollerOppgjoersformen(
 ): void {
   const feil: Record<string, string> = {};
   const ubesvart = ubesvartIKravposten(p, post);
+  const kanSiOmJusteringen =
+    justerteEnhetspriser(post) ||
+    (post.oppgjoersform === 'enhetspriser' && p.krever_tilbud === true && p.aksepterer === false);
   if (
     p.hvis_kravets_form != null &&
-    (p.hvis_kravets_form !== true || p.aksepterer !== false || !justerteEnhetspriser(post))
+    (p.hvis_kravets_form !== true || p.aksepterer !== false || !kanSiOmJusteringen)
   )
     feil[`${navn}.hvis_kravets_form`] = 'gjelder bare når kravets form avslås';
   if (
@@ -819,7 +839,6 @@ export function kontrollerOppgjoersformen(
   else if (kreverTilbud && p.aksepterer !== false)
     feil[`${navn}.krever_tilbud`] =
       'kan ikke stå når byggherren godtar beregningsregelen for kravposten';
-  const justert = justerteEnhetspriser(post);
   if (ubesvart.includes('hvis_kravets_form'))
     feil[`${navn}.hvis_kravets_form`] =
       'mangler: byggherren må si hva som gjelder hvis oppgjørsformen i kravet legges til grunn';
@@ -832,7 +851,7 @@ export function kontrollerOppgjoersformen(
   // beregningsregelen godtas. Uten aksept står den subsidiært og er valgfri (VS-U56).
   if (p.godtar_justering != null && typeof p.godtar_justering !== 'boolean')
     feil[`${navn}.godtar_justering`] = 'er verken true eller false';
-  else if (p.godtar_justering != null && !justert)
+  else if (p.godtar_justering != null && !kanSiOmJusteringen)
     feil[`${navn}.godtar_justering`] = 'gjelder bare en kravpost med justerte enhetspriser';
   else if (ubesvart.includes('godtar_justering'))
     feil[`${navn}.godtar_justering`] =

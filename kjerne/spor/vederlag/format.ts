@@ -525,10 +525,14 @@ function standpunktIVederlaget(
       const aksepterer =
         hvisKravetsForm === undefined &&
         (godkjenner === kravetsForm ||
-          (kravetsForm === 'justerte_enhetspriser' && godkjenner === 'enhetspriser'));
+          (kravetsForm === 'justerte_enhetspriser' &&
+            godkjenner === 'enhetspriser' &&
+            !kreverTilbud));
       if (
         hvisKravetsForm !== undefined &&
-        (kravetsForm !== 'justerte_enhetspriser' || godkjenner === 'justerte_enhetspriser')
+        ((kravetsForm !== 'justerte_enhetspriser' &&
+          !(kravetsForm === 'enhetspriser' && kreverTilbud)) ||
+          godkjenner === kravetsForm)
       )
         throw new Uforstaatt(`${sti}: svaret for kravets oppgjørsform stemmer ikke med kravet`);
       if (kreverTilbud && (aksepterer || hjemmel === '34.2.2'))
@@ -806,3 +810,13 @@ export const LESING_I_VEDERLAGET = {
       standpunkter.flatMap((s) => (s.art === 'oppgjoersform' && !s.aksepterer ? [s.id] : []))
     ),
 } satisfies Svarlesing;
+
+/** OV-U115 punkt 5a og 25: godtakelsen avgjør ikke en post byggherren krever tilbud for. */
+export function venterPaaTilbud(svar: Pick<Svar, 'standpunkter'>, gjelder?: string): boolean {
+  return svar.standpunkter.some(
+    (s) =>
+      s.art === 'oppgjoersform' &&
+      s.kreverTilbud === true &&
+      (gjelder === undefined || s.gjelder === gjelder)
+  );
+}

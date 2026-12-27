@@ -301,6 +301,8 @@ function leddIVederlaget(
             : linjeordlyd.beregningsregelenIkkeGodtatt(form.hjemmel, post),
         virkning: virkning(form.id),
       });
+    if (form?.art === 'oppgjoersform' && form.kreverTilbud)
+      sine.push({ tekst: linjeordlyd.kreverTilbud(post), virkning: virkning(form.id) });
     const varselet = svar.standpunkter.find(
       (s) =>
         s.art === 'rettidighet' &&
@@ -1095,7 +1097,7 @@ function oppgjoersruten(x: Oppgjoeret, navn: string): Blankettradrute {
   if (!regelen && !x.oensket)
     throw new KanIkkeUttrykkes('svaret sier ikke hvilken oppgjørsform byggherren mener');
   const ordene = menerUtenJustering(x)
-    ? BLANKETT.bestriderJusteringen(navn)
+    ? BLANKETT.bestriderJusteringen(navn, x.kreverTilbud === true)
     : regelen
       ? BLANKETT.godtarIkkeRegelen(
           regelen,

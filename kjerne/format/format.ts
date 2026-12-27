@@ -364,9 +364,13 @@ const BREVUTFALL = {
             {
               gjelder: ID,
               krevd: OPPGJOER_I_UTFALLET,
-              godtatt: OPPGJOER_I_UTFALLET,
+              godtatt: {
+                anyOf: [
+                  ...OPPGJOER_I_UTFALLET.anyOf,
+                  objekt({ venter_paa: { const: 'tilbud' } }, ['venter_paa']),
+                ],
+              },
               innsigelser: liste(objekt({ hjemmel: TEKST, gjelder: ID }, ['hjemmel'])),
-              tilbud_kreves: { const: true },
             },
             ['gjelder', 'krevd', 'godtatt']
           )
