@@ -139,7 +139,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('forløp A–E gjennom testbasen', () => 
     }
   );
 
-  it('varslene etter punkt 34.3.3 og 34.4, sendt og registrert, lagres og leses igjen, og kravposten viser til varselet den velger (VS-U48, VS-U52, VS-U55, VS-U87 punkt 23)', async () => {
+  it('varselet etter punkt 34.4, sendt og i et dokument, lagres og leses igjen, og kravposten viser til varselet den velger (OV-U150 punkt 1, VS-U48, VS-U52, VS-U55, VS-U87 punkt 23)', async () => {
     const bane = await basebane(o);
     await bygg(bane, [
       { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring' },
@@ -154,7 +154,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('forløp A–E gjennom testbasen', () => 
     const lest = await journalen(o, bane.sakId);
     const u = utledJournal(lest, KJERNE);
     expect(u.forstaatt).toBe(true);
-    expect(u.spor.vederlag.kravpostvarsler.map((v) => v.hjemmel)).toEqual(['34.4', '34.4']);
+    expect(u.spor.vederlag.kravpostvarsler.map((v) => v.hjemmel)).toEqual(['34.4']);
+    expect(u.dokumentene.map((d) => d.innhold)).toMatchObject([
+      [{ avsender: 'TE', art: 'varsel', hjemmel: '34.4' }],
+    ]);
     const kravet = lest.at(-1)!.data as { brevtekst: { laast: string }[] };
     expect(kravet.brevtekst.map((a) => a.laast).join(' ')).toContain(
       'Regningsarbeid punkt\u00a034.4\tEtter regning'
@@ -196,49 +199,46 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('forløp A–E gjennom testbasen', () => 
     ]);
   });
 
-  it('et brev motparten sendte, lagt til som dokumentasjon, lagres og leses igjen med avsenderen og parten som la det til (OV-U79, OV-U80, #2069)', async () => {
+  it('et brev motparten sendte, lagt til som dokument, lagres og leses igjen med avsenderen og parten som la det til (OV-U150, #2069)', async () => {
     const bane = await basebane(o);
     const k = await bygg(bane, [
       { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring' },
     ]);
     const journal = await bane.journal();
-    const utfall = await k.prov(
-      {
-        handling: 'registrert_brev',
-        part: 'TE',
-        sendt: '2026-09-10',
-        beskrivelse: 'Brev fra byggherren om fremdriften',
-      },
-      (kommando) => {
-        kommando.avsender = 'BH';
-      }
-    );
+    const utfall = await k.prov({
+      handling: 'registrert_brev',
+      part: 'TE',
+      avsender: 'BH',
+      sendt: '2026-09-10',
+      beskrivelse: 'Brev fra byggherren om fremdriften',
+    });
     if (!utfall.godtatt)
       throw new Error(`Forutsetning: brevet ble avvist: ${utfall.avvisning.regel}`);
     await skrivRader(o, utfall.hendelser, journal.at(-1)!.versjon);
     const lest = await journalen(o, bane.sakId);
     const raden = lest.at(-1)!;
     expect(raden.aktor_rolle).toBe('TE');
-    expect(raden.data.avsender).toBe('BH');
+    expect(raden.data.innhold).toMatchObject([{ avsender: 'BH' }]);
     const u = utledJournal(lest, KJERNE);
     expect(u.forstaatt).toBe(true);
-    expect(u.registrerteBrev.at(-1)).toMatchObject({ avsender: 'BH', lagtTilAv: 'TE' });
+    expect(u.dokumentene).toMatchObject([{ innhold: [{ avsender: 'BH' }], lagtTilAv: 'TE' }]);
   });
 
-  it('samme korrespondanse lagt til av begge sider lagres, og raden leses igjen med henvisningen til motpartens registrering (OV-U130, OV-U131, #2506)', async () => {
+  it('samme korrespondanse lagt til av begge sider lagres, og raden leses igjen med henvisningen til dokumentet motparten la til (OV-U130, OV-U131, #2506)', async () => {
     const bane = await basebane(o);
     const k = await bygg(bane, [
       { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring' },
     ]);
     const leggTil = async (
       part: 'TE' | 'BH',
-      endre: (kommando: Record<string, unknown>) => void
+      endre?: (kommando: Record<string, unknown>) => void
     ) => {
       const journal = await bane.journal();
       const utfall = await k.prov(
         {
           handling: 'registrert_brev',
           part,
+          avsender: 'TE',
           sendt: part === 'BH' ? '2026-09-11' : '2026-09-10',
           beskrivelse: 'Brev fra totalentreprenøren om fremdriften',
         },
@@ -249,9 +249,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('forløp A–E gjennom testbasen', () => 
       await skrivRader(o, utfall.hendelser, journal.at(-1)!.versjon);
       return utfall.hendelser[0].event_id;
     };
-    const bh = await leggTil('BH', (kommando) => {
-      kommando.avsender = 'TE';
-    });
+    const bh = await leggTil('BH');
     const te = await leggTil('TE', (kommando) => {
       kommando.samme_korrespondanse = bh;
     });
