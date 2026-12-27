@@ -95,17 +95,28 @@ describe('tabellen over de krevde beløpene i vederlagskravet (LV-U97 punkt 6)',
   });
 
   it('den særskilte vederlagsjusteringen er en rad, med oppgjørsformen når den ikke har fast sum (svar 3 A)', () => {
-    const fast = kravet([tilbudet('Graving', 100000)], {
-      saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
-    });
+    const fast = kravet([
+      tilbudet('Graving', 100000),
+      {
+        beskrivelse: 'Nedsatt produktivitet eller forstyrrelser på annet arbeid',
+        saerskilt: 'produktivitet',
+        oppgjoersform: 'tilbud',
+        beloep: 40000,
+      },
+    ]);
     expect(tabellen(fast)?.slice(1)).toEqual([
       ['P1', 'Graving', TILBUD, kr('100 000')],
       ['', SAERSKILT, TILBUD, kr('40 000')],
       ['', 'Sum krevd med fast beløp', '', kr('140 000')],
     ]);
-    const uten = kravet([tilbudet('Graving', 100000)], {
-      saerskilt: { produktivitet: { oppgjoersform: 'regningsarbeid' } },
-    });
+    const uten = kravet([
+      tilbudet('Graving', 100000),
+      {
+        beskrivelse: 'Nedsatt produktivitet eller forstyrrelser på annet arbeid',
+        saerskilt: 'produktivitet',
+        oppgjoersform: 'regningsarbeid',
+      },
+    ]);
     expect(tabellen(uten)?.slice(1)).toEqual([
       ['P1', 'Graving', TILBUD, kr('100 000')],
       ['', SAERSKILT, 'Regningsarbeid punkt 34.4', 'Etter regning'],
@@ -136,7 +147,7 @@ describe('tabellen over de krevde beløpene i vederlagskravet (LV-U97 punkt 6)',
       svar: [
         vederlagssvar(s, {
           P1: { vurdering: 'delvis', godkjent_beloep: 100000, aksepterer: true },
-          P2: { aksepterer: true },
+          P2: { aksepterer: true, varslet_i_tide: true },
           // OV-U137: «Krevd» gjengir kravet også når tilbudet ikke er akseptert.
           P3: { aksepterer: false, oensket_oppgjoersform: 'regningsarbeid' },
         }),

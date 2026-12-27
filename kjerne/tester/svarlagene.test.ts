@@ -36,8 +36,38 @@ import {
   sak,
   svar,
   tekst,
-  tilbud,
+  tilbud as tilbudUtenSaerskilt,
 } from './brevsak.ts';
+
+const tilbud = (beloep?: number, rest: Data = {}): Data => {
+  const { saerskilt: gammelPost, ...innhold } = rest;
+  const krav = tilbudUtenSaerskilt(beloep, innhold);
+  if (!gammelPost) return krav;
+  return {
+    ...krav,
+    kravposter: [
+      ...((krav.kravposter as Data[] | undefined) ?? []),
+      {
+        beskrivelse: 'Nedsatt produktivitet eller forstyrrelser på annet arbeid',
+        saerskilt: 'produktivitet',
+        ...(gammelPost as { produktivitet: Data }).produktivitet,
+        varsler: [{ hjemmel: '34.1.3', kravet: true }],
+      },
+    ],
+  };
+};
+
+const medSaerskiltSvar = (vurderinger: Data, gjelder: string): Data => {
+  const post: Data = { gjelder };
+  const hoved: Data = {};
+  for (const [felt, verdi] of Object.entries(vurderinger)) {
+    if (felt.startsWith('produktivitet_')) {
+      const navn = felt.slice('produktivitet_'.length);
+      post[navn === 'varslet_i_tide' ? 'saerskilt_varslet_i_tide' : navn] = verdi;
+    } else hoved[felt] = verdi;
+  }
+  return { ...hoved, kravposter: [...((hoved.kravposter as Data[] | undefined) ?? []), post] };
+};
 
 describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, OV-U32, OV-U33)', () => {
   /** Forholdet, BHs svar på det og fristkravet med varselet etter § 33.4 i et tidligere brev. */
@@ -421,7 +451,19 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
       svar(
         'vederlag',
         s.krav('vederlag'),
-        medKravpostIder(vurderinger, s.u().spor.vederlag.gjeldendeKrav)
+        medKravpostIder(
+          kravposterI(s.u().spor.vederlag.gjeldendeKrav!).some(
+            (p) => p.saerskilt === 'produktivitet'
+          )
+            ? medSaerskiltSvar(
+                vurderinger,
+                kravposterI(s.u().spor.vederlag.gjeldendeKrav!).find(
+                  (p) => p.saerskilt === 'produktivitet'
+                )!.id
+              )
+            : vurderinger,
+          s.u().spor.vederlag.gjeldendeKrav
+        )
       ) as never,
       s.u(),
       KJERNE.regler
@@ -892,7 +934,19 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
         svar(
           'vederlag',
           s.krav('vederlag'),
-          medKravpostIder(vurderinger, s.u().spor.vederlag.gjeldendeKrav)
+          medKravpostIder(
+            kravposterI(s.u().spor.vederlag.gjeldendeKrav!).some(
+              (p) => p.saerskilt === 'produktivitet'
+            )
+              ? medSaerskiltSvar(
+                  vurderinger,
+                  kravposterI(s.u().spor.vederlag.gjeldendeKrav!).find(
+                    (p) => p.saerskilt === 'produktivitet'
+                  )!.id
+                )
+              : vurderinger,
+            s.u().spor.vederlag.gjeldendeKrav
+          )
         ) as never,
         s.u(),
         KJERNE.regler
@@ -1002,7 +1056,19 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
       spor,
       s.krav(spor),
       spor === 'vederlag'
-        ? medKravpostIder(vurderinger, s.u().spor.vederlag.gjeldendeKrav)
+        ? medKravpostIder(
+            kravposterI(s.u().spor.vederlag.gjeldendeKrav!).some(
+              (p) => p.saerskilt === 'produktivitet'
+            )
+              ? medSaerskiltSvar(
+                  vurderinger,
+                  kravposterI(s.u().spor.vederlag.gjeldendeKrav!).find(
+                    (p) => p.saerskilt === 'produktivitet'
+                  )!.id
+                )
+              : vurderinger,
+            s.u().spor.vederlag.gjeldendeKrav
+          )
         : vurderinger
     );
   /** Spørsmålene i `liste` med kravposten og fristen som betegnelse, så forventningen kan leses. */
@@ -1865,8 +1931,13 @@ describe('lagene i utregningen er lagene i beslutningsgrunnlaget (OV-U32, KA-U64
             enhetspris: '100 kr per enhet',
           },
           { betegnelse: 'P3', beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid' },
+          {
+            beskrivelse: 'Nedsatt produktivitet',
+            saerskilt: 'produktivitet',
+            oppgjoersform: 'tilbud',
+            beloep: 40000,
+          },
         ],
-        saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
       },
     });
     return s;
@@ -1908,7 +1979,7 @@ describe('lagene i utregningen er lagene i beslutningsgrunnlaget (OV-U32, KA-U64
                   ],
                 });
               const k = s.u().spor.vederlag.gjeldendeKrav!;
-              const [i1, i2, i3] = kravposterI(k).map((p) => p.id);
+              const [i1, i2, i3, i4] = kravposterI(k).map((p) => p.id);
               const v: Data = {
                 ...(hovedkrav === null ? {} : { hovedkrav_varslet_i_tide: hovedkrav }),
                 kravposter: [
@@ -1928,12 +1999,15 @@ describe('lagene i utregningen er lagene i beslutningsgrunnlaget (OV-U32, KA-U64
                     ...(p3 ? {} : { oensket_oppgjoersform: 'enhetspriser' }),
                     varslet_i_tide: p3Varsel,
                   },
+                  {
+                    gjelder: i4,
+                    aksepterer: true,
+                    vurdering: 'delvis',
+                    godkjent_beloep: 30000,
+                    saerskilt_varslet_i_tide: produktivitet,
+                    ...(produktivitet ? {} : { begrenset_beloep: 10000 }),
+                  },
                 ],
-                produktivitet_aksepterer: true,
-                produktivitet_vurdering: 'delvis',
-                produktivitet_godkjent_beloep: 30000,
-                produktivitet_varslet_i_tide: produktivitet,
-                ...(produktivitet ? {} : { produktivitet_begrenset_beloep: 10000 }),
               };
               const tilfellet = JSON.stringify(v);
               let r: ReturnType<typeof regnUtSvar>;

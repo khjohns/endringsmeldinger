@@ -30,8 +30,38 @@ import {
   sakMedKrav,
   svar,
   tekst,
-  tilbud,
+  tilbud as tilbudUtenSaerskilt,
 } from './brevsak.ts';
+
+const tilbud = (beloep?: number, rest: Data = {}): Data => {
+  const { saerskilt: gammelPost, ...innhold } = rest;
+  const krav = tilbudUtenSaerskilt(beloep, innhold);
+  if (!gammelPost) return krav;
+  return {
+    ...krav,
+    kravposter: [
+      ...((krav.kravposter as Data[] | undefined) ?? []),
+      {
+        beskrivelse: 'Nedsatt produktivitet eller forstyrrelser på annet arbeid',
+        saerskilt: 'produktivitet',
+        ...(gammelPost as { produktivitet: Data }).produktivitet,
+        varsler: [{ hjemmel: '34.1.3', kravet: true }],
+      },
+    ],
+  };
+};
+
+const medSaerskiltSvar = (vurderinger: Data, gjelder: string): Data => {
+  const post: Data = { gjelder };
+  const hoved: Data = {};
+  for (const [felt, verdi] of Object.entries(vurderinger)) {
+    if (felt.startsWith('produktivitet_')) {
+      const navn = felt.slice('produktivitet_'.length);
+      post[navn === 'varslet_i_tide' ? 'saerskilt_varslet_i_tide' : navn] = verdi;
+    } else hoved[felt] = verdi;
+  }
+  return { ...hoved, kravposter: [...((hoved.kravposter as Data[] | undefined) ?? []), post] };
+};
 
 /** Brevet som én tekst med vanlige mellomrom, så ordlyden kan leses i forventningene. */
 const brevet = (rad: Journalrad) => laast(rad).join('\n\n').replaceAll('\u00a0', ' ');
@@ -77,9 +107,14 @@ describe('beløpsvurderingen må stemme med beløpet, i hele øre (#1301, OV-U58
         'vederlag',
         s.krav('vederlag'),
         // Tilbudet er akseptert, med mindre `vurderinger` sier noe annet om P1.
-        medP1(
-          { produktivitet_varslet_i_tide: true, ...vurderinger },
-          { aksepterer: true, ...(vurderinger.kravposter as Data[] | undefined)?.[0] }
+        medSaerskiltSvar(
+          medP1(
+            { produktivitet_varslet_i_tide: true, ...vurderinger },
+            { aksepterer: true, ...(vurderinger.kravposter as Data[] | undefined)?.[0] }
+          ),
+          kravposterI(s.u().spor.vederlag.gjeldendeKrav!).find(
+            (p) => p.saerskilt === 'produktivitet'
+          )!.id
         ),
         resultat
       ),
@@ -88,7 +123,7 @@ describe('beløpsvurderingen må stemme med beløpet, i hele øre (#1301, OV-U58
   const fullt = { resultat: 'godkjent', godkjent_beloep: 190000 };
 
   /** Feltet i kommandoen for posten, foran `godkjent_beloep`. */
-  const felt = { kravposten: 'P1.', produktivitet: 'produktivitet_' } as const;
+  const felt = { kravposten: 'P1.', produktivitet: 'P2.' } as const;
   const postsvar = (
     post: keyof typeof felt,
     resten: Data,
@@ -256,7 +291,7 @@ describe('beløpsvurderingen må stemme med beløpet, i hele øre (#1301, OV-U58
         }
       );
     expect(s.avvisning('BH', begrenset(10000.001))?.melding).toBe(
-      'Vurderingene kan ikke regnes ut: produktivitet_begrenset_beloep: 10000.001 har brøkdeler av øre.'
+      'Vurderingene kan ikke regnes ut: P2.begrenset_beloep: 10000.001 har brøkdeler av øre.'
     );
     expect(s.avvist('BH', begrenset(10000.01)), 'kontrollsak').toBeNull();
   });
@@ -276,7 +311,11 @@ describe('beløpsvurderingen må stemme med beløpet, i hele øre (#1301, OV-U58
     expect(
       s.avvist(
         'TE',
-        krav({ saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000.001 } } })
+        krav(
+          tilbud(undefined, {
+            saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000.001 } },
+          })
+        )
       )
     ).toBe('UGYLDIG_FORM');
     const anslag = { beskrivelse: 'P2', oppgjoersform: 'enhetspriser', anslag: 5000.001 };
@@ -690,7 +729,11 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     const u = s.u();
     const k = u.spor.vederlag.gjeldendeKrav!;
     const v = {
-      kravposter: kravposterI(k).map((p) => ({ gjelder: p.id, ...svarene[p.betegnelse] })),
+      kravposter: kravposterI(k).map((p) => ({
+        gjelder: p.id,
+        ...(p.oppgjoersform === 'regningsarbeid' || p.justert ? { varslet_i_tide: true } : {}),
+        ...svarene[p.betegnelse],
+      })),
     };
     let resultat: Data = {};
     try {
@@ -1210,9 +1253,12 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       (_, post, rest) => {
         const s = sakMed(post);
         s.send('BH', svaret(s, { P2: { aksepterer: true, varslet_i_tide: false, ...rest } }));
-        expect(s.avvist('BH', revisjon(s, { P2: { aksepterer: true, ...rest } }))).toBe(
-          'UGYLDIG_VURDERING'
-        );
+        expect(
+          s.avvist(
+            'BH',
+            revisjon(s, { P2: { aksepterer: true, varslet_i_tide: undefined, ...rest } })
+          )
+        ).toBe('UGYLDIG_VURDERING');
         expect(
           s.avvisning(
             'BH',
@@ -1535,12 +1581,18 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
       s.send('TE', vederlagskrav(tilbud(125000, saerskilt)));
       return s;
     };
-    const trekk = { trekker_saerskilt: ['produktivitet'] };
+    const id = (s: ReturnType<typeof sak>) =>
+      kravposterI(s.u().spor.vederlag.gjeldendeKrav!).find((p) => p.saerskilt === 'produktivitet')!
+        .id;
+    const trekk = (s: ReturnType<typeof sak>) => ({ trekker: [id(s)] });
+    const medId = (postId: string) => ({
+      saerskilt: { produktivitet: { ...saerskilt.saerskilt.produktivitet, id: postId } },
+    });
 
     it('brevet sier at totalentreprenøren trekker kravet, og den nye versjonen har ikke posten', () => {
       const s = medPosten();
-      const rad = s.send('TE', vederlagskrav(tilbud(125000, trekk)));
-      const punktet: Partial<Avsnitt> = tekst(rad).find((a) => a.punkt === 'produktivitet') ?? {};
+      const rad = s.send('TE', vederlagskrav(tilbud(125000, trekk(s))));
+      const punktet: Partial<Avsnitt> = tekst(rad).find((a) => a.punkt === 'P2') ?? {};
       expect(punktet.laast).toBe(
         'Totalentreprenøren trekker kravet om særskilt justering av vederlaget (punkt\u00a034.1.3 annet ledd), fremsatt i brev 2 av 3. oktober 2026.'
       );
@@ -1556,35 +1608,34 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
       const s = medPosten();
       expect(s.avvisning('TE', vederlagskrav(tilbud(125000)))).toEqual({
         regel: 'KRAVPOSTENE',
-        melding: 'Kravversjonen mangler den særskilte vederlagsjusteringen uten at den er trukket.',
+        melding: 'Kravversjonen mangler P2 uten at den er trukket.',
       });
-      expect(s.avvist('TE', vederlagskrav(tilbud(125000, saerskilt))), 'tatt med').toBeNull();
-      expect(s.avvist('TE', vederlagskrav(tilbud(125000, trekk))), 'trukket').toBeNull();
+      expect(s.avvist('TE', vederlagskrav(tilbud(125000, medId(id(s))))), 'tatt med').toBeNull();
+      expect(s.avvist('TE', vederlagskrav(tilbud(125000, trekk(s)))), 'trukket').toBeNull();
     });
 
     it('et trekk gjelder posten i forrige versjon, én gang, og posten kan ikke både tas med og trekkes', () => {
       const s = sak();
       s.send('TE', PAABEROPELSE);
       s.send('TE', vederlagskrav(tilbud(125000)));
-      expect(s.avvist('TE', vederlagskrav(tilbud(125000, trekk))), 'ikke i forrige').toBe(
-        'KRAVPOSTENE'
-      );
-      const m = medPosten();
-      expect(m.avvist('TE', vederlagskrav(tilbud(125000, { ...saerskilt, ...trekk })))).toBe(
-        'KRAVPOSTENE'
-      );
       expect(
-        m.avvist(
-          'TE',
-          vederlagskrav(tilbud(125000, { trekker_saerskilt: ['produktivitet', 'produktivitet'] }))
-        )
+        s.avvist('TE', vederlagskrav(tilbud(125000, { trekker: [randomUUID()] }))),
+        'ikke i forrige'
       ).toBe('KRAVPOSTENE');
+      const m = medPosten();
+      expect(m.avvist('TE', vederlagskrav(tilbud(125000, { ...medId(id(m)), ...trekk(m) })))).toBe(
+        'KRAVPOSTENE'
+      );
+      expect(m.avvist('TE', vederlagskrav(tilbud(125000, { trekker: [id(m), id(m)] })))).toBe(
+        'KRAVPOSTENE'
+      );
     });
 
     it('posten kan tas med igjen i en senere versjon', () => {
       const s = medPosten();
-      s.send('TE', vederlagskrav(tilbud(125000, trekk)));
-      s.send('TE', vederlagskrav(tilbud(125000, saerskilt)));
+      const postId = id(s);
+      s.send('TE', vederlagskrav(tilbud(125000, trekk(s))));
+      s.send('TE', vederlagskrav(tilbud(125000, medId(postId))));
       expect(harProduktivitetspost(s.u().spor.vederlag.gjeldendeKrav!)).toBe(true);
       expect(s.u().forstaatt).toBe(true);
     });
@@ -1592,42 +1643,40 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
     it('er posten den eneste i kravet, trekkes den ikke alene, og vederlagskravet trekkes i stedet (KA-U22)', () => {
       const s = sak();
       s.send('TE', PAABEROPELSE);
-      s.send('TE', vederlagskrav(saerskilt));
-      expect(s.avvisning('TE', vederlagskrav(trekk))).toEqual({
+      s.send('TE', vederlagskrav(tilbud(undefined, saerskilt)));
+      expect(s.avvisning('TE', vederlagskrav({ kravposter: [], ...trekk(s) }))).toEqual({
         regel: 'KRAVPOSTENE',
-        melding:
-          'Kravversjonen har ingen poster igjen når den særskilte vederlagsjusteringen er trukket.',
+        melding: 'Kravversjonen har ingen poster igjen.',
       });
-      expect(s.avvist('TE', vederlagskrav(tilbud(125000, trekk))), 'kontrollsak').toBeNull();
-      expect(s.avvist('TE', vederlagskrav({ trekker_saerskilt: [] })), 'tomt trekk').toBe(
+      expect(s.avvist('TE', vederlagskrav(tilbud(125000, trekk(s)))), 'kontrollsak').toBeNull();
+      expect(s.avvist('TE', vederlagskrav({ kravposter: [], trekker: [] })), 'tomt trekk').toBe(
         'UGYLDIG_FORM'
       );
     });
 
     it('et trekk uten andre poster får meldingen om det som hindrer: posten som mangler, eller posten som ikke er med i forrige versjon', () => {
       const s = medPosten();
-      expect(s.avvisning('TE', vederlagskrav(trekk))?.melding).toBe(
+      expect(s.avvisning('TE', vederlagskrav({ kravposter: [], ...trekk(s) }))?.melding).toBe(
         'Kravversjonen mangler P1 uten at den er trukket.'
       );
       const f = sak();
       f.send('TE', PAABEROPELSE);
-      expect(f.avvisning('TE', vederlagskrav(trekk))?.melding).toBe(
-        'Kravversjonen trekker den særskilte vederlagsjusteringen, som ikke er med i forrige kravversjon.'
+      expect(f.avvisning('TE', vederlagskrav({ kravposter: [], ...trekk(s) }))?.melding).toBe(
+        `Kravversjonen trekker ${id(s)}, som ikke er med i forrige kravversjon.`
       );
     });
 
     it('en lagret versjon uten posten og uten trekk har en begrensning, og trekket leses tilbake', () => {
       const s = medPosten();
-      const rad = s.send('TE', vederlagskrav(tilbud(125000, trekk)));
+      const trukket = trekk(s).trekker;
+      const rad = s.send('TE', vederlagskrav(tilbud(125000, trekk(s))));
       const kravet = (rad.data.krav as Data[])[0]!;
-      expect(kravet.trekker_saerskilt).toEqual(['produktivitet']);
+      expect(kravet.trekker).toEqual(trukket);
       expect(JSON.stringify(s.u().begrensninger), 'kontrollsak').not.toContain(
-        'mangler den særskilte vederlagsjusteringen uten at den er trukket'
+        'mangler P2 uten at den er trukket'
       );
-      delete kravet.trekker_saerskilt;
-      expect(JSON.stringify(s.u().begrensninger)).toContain(
-        'mangler den særskilte vederlagsjusteringen uten at den er trukket'
-      );
+      delete kravet.trekker;
+      expect(JSON.stringify(s.u().begrensninger)).toContain('mangler P2 uten at den er trukket');
     });
   });
 

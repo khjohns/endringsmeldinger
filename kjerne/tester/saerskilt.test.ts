@@ -5,6 +5,7 @@
 
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { kravposterI } from '../spor/vederlag/format.ts';
 import { postlisten } from '../spor/vederlag/frysing.ts';
 import { kroner } from '../frosset/tekst.ts';
 import { partensTekster } from '../format/blanketten.ts';
@@ -25,11 +26,41 @@ import {
   p1I,
   sak,
   sakMedKrav,
-  svar,
+  svar as svarUtenSaerskilt,
   tekst,
-  tilbud,
+  tilbud as tilbudUtenSaerskilt,
   utenFelt,
 } from './brevsak.ts';
+
+const tilbud = (beloep?: number, rest: Data = {}): Data => {
+  const { saerskilt: gammelPost, ...innhold } = rest;
+  const krav = tilbudUtenSaerskilt(beloep, innhold);
+  if (!gammelPost) return krav;
+  return {
+    ...krav,
+    kravposter: [
+      ...((krav.kravposter as Data[] | undefined) ?? []),
+      {
+        beskrivelse: 'Nedsatt produktivitet eller forstyrrelser på annet arbeid',
+        saerskilt: 'produktivitet',
+        ...(gammelPost as { produktivitet: Data }).produktivitet,
+        varsler: [{ hjemmel: '34.1.3', kravet: true }],
+      },
+    ],
+  };
+};
+
+const medSaerskiltSvar = (vurderinger: Data, gjelder: string): Data => {
+  const post: Data = { gjelder };
+  const hoved: Data = {};
+  for (const [felt, verdi] of Object.entries(vurderinger)) {
+    if (felt.startsWith('produktivitet_')) {
+      const navn = felt.slice('produktivitet_'.length);
+      post[navn === 'varslet_i_tide' ? 'saerskilt_varslet_i_tide' : navn] = verdi;
+    } else hoved[felt] = verdi;
+  }
+  return { ...hoved, kravposter: [...((hoved.kravposter as Data[] | undefined) ?? []), post] };
+};
 
 /** Delene i brevet med vanlige mellomrom, så ordlyden kan leses i forventningene. */
 const delene = (rad: Journalrad) => laast(rad).map((x) => x.replaceAll('\u00a0', ' '));
@@ -52,7 +83,16 @@ const tabellen = (avsnitt: Avsnitt[]) =>
 const radene = (...rader: string[][]) => rader.map((r) => r.join('\t')).join('\n');
 
 describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–OV-U25, #1047)', () => {
-  const sendVarsel = { type: 'send_varsel', varsler: [{ hjemmel: '34.1.3' }] };
+  const sendVarsel = {
+    type: 'send_varsel',
+    varsler: [
+      {
+        hjemmel: '34.1.3',
+        gjelder: 'Nedsatt produktivitet eller forstyrrelser på annet arbeid',
+        utgifter: 'produktivitet',
+      },
+    ],
+  };
   const vederlagskrav = (innhold: Data) => ({ type: 'krav', spor: 'vederlag', innhold });
   const post = { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } };
   /** Setningen når kravet selv er varselet etter punkt 34.1.3 tredje ledd (OV-U24, VS-U14). */
@@ -164,7 +204,13 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
     const uten = s.krav('vederlag');
     s.send('TE', vederlagskrav(tilbud(150000, { saerskilt: post })));
     const medPost = s.krav('vederlag');
-    s.send('TE', vederlagskrav(tilbud(160000, { saerskilt: post })));
+    const p2 = kravposterI(s.u().spor.vederlag.gjeldendeKrav!).find((p) => p.saerskilt)!;
+    s.send(
+      'TE',
+      vederlagskrav(
+        tilbud(160000, { saerskilt: { produktivitet: { ...post.produktivitet, id: p2.id } } })
+      )
+    );
     expect(medPost).not.toBe(uten);
     expect(varseletForNyttSvar(s.u(), '34.1.3')).toBe(medPost);
     // Etter § 34.1.2 er det fortsatt det første vederlagskravet (OV-U5).
@@ -293,7 +339,9 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     s.send('TE', {
       type: 'krav',
       spor: 'vederlag',
-      innhold: innhold.kravposter ? innhold : { ...innhold, trekker: [p1I(s)] },
+      innhold: (innhold.kravposter as Data[] | undefined)?.some((p) => !p.saerskilt)
+        ? innhold
+        : { ...innhold, trekker: [p1I(s)] },
     });
     return s;
   };
@@ -305,11 +353,20 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     produktivitet_godkjent_beloep: 30000,
   };
   const begrenset = { produktivitet_varslet_i_tide: false, produktivitet_begrenset_beloep: 10000 };
+  const vederlagssvar = (s: ReturnType<typeof sak>, vurderinger: Data, resultat?: Data) =>
+    svarUtenSaerskilt(
+      'vederlag',
+      s.krav('vederlag'),
+      medSaerskiltSvar(
+        vurderinger,
+        kravposterI(s.u().spor.vederlag.gjeldendeKrav!).find(
+          (p) => p.saerskilt === 'produktivitet'
+        )!.id
+      ),
+      resultat
+    );
   const brevet = (s: ReturnType<typeof sak>, vurderinger: Data, resultat: Data) =>
-    s.send('BH', {
-      type: 'brev',
-      svar: [svar('vederlag', s.krav('vederlag'), vurderinger, resultat)],
-    });
+    s.send('BH', { type: 'brev', svar: [vederlagssvar(s, vurderinger, resultat)] });
   const lagret = (rad: Journalrad) => (rad.data.svar as Data[])[0];
   const virkningene = (s: ReturnType<typeof sak>) =>
     s
@@ -320,14 +377,13 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     const s = sakMedPost(tilbud(150000, { saerskilt: post }), true);
     s.send('BH', {
       type: 'brev',
-      svar: [svar('forhold', s.krav('forhold'), { resultat: 'avslaatt' })],
+      svar: [svarUtenSaerskilt('forhold', s.krav('forhold'), { resultat: 'avslaatt' })],
     });
     const rad = s.send('BH', {
       type: 'brev',
       svar: [
-        svar(
-          'vederlag',
-          s.krav('vederlag'),
+        vederlagssvar(
+          s,
           { ...postene, hovedkrav_varslet_i_tide: true, produktivitet_varslet_i_tide: true },
           { resultat: 'delvis_godkjent', godkjent_beloep: 130000 }
         ),
@@ -343,7 +399,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
 
   it('tabellen regner lagene i sporet: med forholdet avslått i samme brev og ett lag i vederlaget har tabellen én kolonne for det godkjente beløpet, med forutsetningen i overskriften (LV-U97 punkt 1 og 2, LV-U107)', () => {
     const s = sakMedPost();
-    const avslag = svar('forhold', s.krav('forhold'), {
+    const avslag = svarUtenSaerskilt('forhold', s.krav('forhold'), {
       resultat: 'avslaatt',
       grunnlag_varslet_i_tide: true,
     });
@@ -351,9 +407,8 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       type: 'brev',
       svar: [
         avslag,
-        svar(
-          'vederlag',
-          s.krav('vederlag'),
+        vederlagssvar(
+          s,
           { ...postene, produktivitet_varslet_i_tide: true },
           { resultat: 'delvis_godkjent', godkjent_beloep: 130000 }
         ),
@@ -484,9 +539,8 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         type: 'brev',
         svar: [
           {
-            ...svar(
-              'vederlag',
-              s.krav('vederlag'),
+            ...vederlagssvar(
+              s,
               { ...postene, ...begrenset },
               { resultat: 'delvis_godkjent', godkjent_beloep: 110000 }
             ),
@@ -777,13 +831,12 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     s.send('BH', {
       type: 'brev',
       svar: [
-        svar('forhold', s.krav('forhold'), {
+        svarUtenSaerskilt('forhold', s.krav('forhold'), {
           grunnlag_varslet_i_tide: true,
           resultat: 'avslaatt',
         }),
-        svar(
-          'vederlag',
-          s.krav('vederlag'),
+        vederlagssvar(
+          s,
           { ...postene, ...begrenset },
           {
             resultat: 'delvis_godkjent',
@@ -818,9 +871,8 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         s.avvist('BH', {
           type: 'brev',
           svar: [
-            svar(
-              'vederlag',
-              s.krav('vederlag'),
+            vederlagssvar(
+              s,
               { ...uten, ...kravpost },
               {
                 resultat: 'godkjent',
@@ -855,9 +907,8 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       s.avvist('BH', {
         type: 'brev',
         svar: [
-          svar(
-            'vederlag',
-            s.krav('vederlag'),
+          vederlagssvar(
+            s,
             { ...postene, ...rettidighet },
             {
               resultat: 'delvis_godkjent',
@@ -878,13 +929,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       produktivitet_varslet_i_tide: false,
       produktivitet_begrenset_beloep: 40000,
     };
-    const uten = svar(
-      'vederlag',
-      s.krav('vederlag'),
-      fullt,
-      { resultat: 'godkjent', godkjent_beloep: 190000 },
-      null
-    );
+    const uten = vederlagssvar(s, fullt, { resultat: 'godkjent', godkjent_beloep: 190000 }, null);
     expect(s.avvist('BH', { type: 'brev', svar: [uten] })).toBeNull();
     // Uten påberopelse og med alt godkjent trengs heller ingen begrunnelse.
     const iTide = {
@@ -895,15 +940,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     expect(
       s.avvist('BH', {
         type: 'brev',
-        svar: [
-          svar(
-            'vederlag',
-            s.krav('vederlag'),
-            iTide,
-            { resultat: 'godkjent', godkjent_beloep: 190000 },
-            null
-          ),
-        ],
+        svar: [vederlagssvar(s, iTide, { resultat: 'godkjent', godkjent_beloep: 190000 }, null)],
       })
     ).toBeNull();
   });
@@ -935,9 +972,8 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     const revisjon = (v: Data, godkjent: number) => ({
       type: 'revisjon',
       erstatter: s.u().spor.vederlag.gjeldendeSvar!.id,
-      svar: svar(
-        'vederlag',
-        s.krav('vederlag'),
+      svar: vederlagssvar(
+        s,
         { ...postene, ...begrenset, ...v },
         {
           resultat: 'delvis_godkjent',
@@ -1069,7 +1105,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       s.send('BH', {
         type: 'brev',
         svar: [
-          svar('forhold', s.krav('forhold'), {
+          svarUtenSaerskilt('forhold', s.krav('forhold'), {
             resultat: 'avslaatt',
             grunnlag_varslet_i_tide: true,
           }),
@@ -1111,7 +1147,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         s.avvisning('BH', {
           type: 'brev',
           svar: [
-            svar('vederlag', s.krav('vederlag'), {
+            vederlagssvar(s, {
               ...svaret,
               produktivitet_vurdering: 'godkjent',
             }),
@@ -1151,7 +1187,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         s.avvisning('BH', {
           type: 'brev',
           svar: [
-            svar('vederlag', s.krav('vederlag'), {
+            vederlagssvar(s, {
               ...svaret,
               produktivitet_begrenset_beloep: 10000,
             }),
@@ -1229,7 +1265,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         s.avvist('BH', {
           type: 'brev',
           svar: [
-            svar('vederlag', s.krav('vederlag'), {
+            vederlagssvar(s, {
               ...svaret,
               produktivitet_oensket_oppgjoersform: undefined,
             }),
@@ -1251,7 +1287,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         s.avvisning('BH', {
           type: 'brev',
           svar: [
-            svar('vederlag', s.krav('vederlag'), {
+            vederlagssvar(s, {
               ...p1,
               produktivitet_vurdering: 'godkjent',
               produktivitet_varslet_i_tide: true,
@@ -1303,7 +1339,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       expect(
         s.avvisning('BH', {
           type: 'brev',
-          svar: [svar('vederlag', s.krav('vederlag'), uten)],
+          svar: [vederlagssvar(s, uten)],
         })
       ).toMatchObject({
         regel: 'UGYLDIG_VURDERING',
@@ -1313,9 +1349,8 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         s.avvist('BH', {
           type: 'brev',
           svar: [
-            svar(
-              'vederlag',
-              s.krav('vederlag'),
+            vederlagssvar(
+              s,
               { ...uten, produktivitet_aksepterer: true },
               { resultat: 'godkjent', godkjent_beloep: 140000 }
             ),
