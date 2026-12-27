@@ -1,4 +1,4 @@
-import type { Kravspor, Kravsutfall, Standpunkt } from '../typer.ts';
+import type { GodtattInnsigelse, Kravspor, Kravsutfall, Standpunkt } from '../typer.ts';
 import { innholdIFristen, erInnsigelseIFristen, utregningIFristen } from '../spor/frist/format.ts';
 import {
   kravposterI,
@@ -7,10 +7,11 @@ import {
 } from '../spor/vederlag/format.ts';
 import type { Utledning } from './typer.ts';
 
-function innsigelsen(p: Standpunkt): { hjemmel: string; gjelder?: string } {
+function innsigelsen(p: Standpunkt): GodtattInnsigelse {
   return {
     hjemmel: 'hjemmel' in p ? p.hjemmel : p.art === 'hindring' ? '33.1' : p.art,
     ...('gjelder' in p ? { gjelder: p.gjelder } : {}),
+    ...(p.art === 'rettidighet' && p.motVarslene ? { mot_varslene: p.motVarslene } : {}),
   };
 }
 
@@ -51,13 +52,14 @@ export function utfalletIKravsporet(
       const innsigelser = svar.standpunkter
         .filter(
           (s) =>
+            s.art === 'rettidighet' &&
             erInnsigelseIVederlaget(s) &&
-            (s.art === 'rettidighet' && s.hjemmel === '34.1.2'
+            (s.hjemmel === '34.1.2'
               ? !(
                   beloepsstandpunkt?.art === 'beloep' &&
                   beloepsstandpunkt.hvisForSent === 'gjelder_ikke'
                 )
-              : 'gjelder' in s && s.gjelder === p.id)
+              : s.gjelder === p.id)
         )
         .map(innsigelsen);
       return {

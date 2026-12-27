@@ -232,8 +232,8 @@ it('RS-22, RS-23, RS-28 og RS-31: godtakelsen uttrykker formen og begrensningen'
   expect(resultat.rapport.koene[0]!.vederlag.enigheter[0]).toMatchObject({
     beloep: null,
     oppgjoersformer: [
-      { oppgjoer: { form: 'regningsarbeid', begrenset_av: ['34.1.3'] } },
-      { oppgjoer: { form: 'enhetspriser', justert: true, begrenset_av: ['34.3.3'] } },
+      { post: 'P1', oppgjoer: { form: 'regningsarbeid', begrenset_av: ['34.1.3'] } },
+      { post: 'P2', oppgjoer: { form: 'enhetspriser', justert: true, begrenset_av: ['34.3.3'] } },
       { oppgjoer: { form: 'enhetspriser', begrenset_av: ['34.1.3'] } },
       { oppgjoer: { form: 'regningsarbeid' } },
     ],
@@ -299,4 +299,52 @@ it('innsigelsen gjelder bare én av to poster, og bortfaller ved nytt svar (VS-U
   expect(les(s, 'vederlag').kanGodtas).toBe(true);
   s.send('TE', godta(s, 'vederlag'));
   expect(les(s, 'vederlag').linje.enighet).toMatchObject({ beloep: 180 });
+});
+
+it('godtakelsen fører opp innsigelsene mot varslene, og ikke uenighet om oppgjørsformen (FM-77)', () => {
+  const s = sak();
+  s.send('TE', PAABEROPELSE);
+  const justert = { beskrivelse: 'Justert', oppgjoersform: 'enhetspriser', justert: true };
+  s.send('TE', vederlagskrav([justert, justert]));
+  const svaret = vederlagssvar(s, {
+    P1: { aksepterer: true, varslet_i_tide: true, godtar_justering: false },
+    P2: {
+      aksepterer: false,
+      oensket_oppgjoersform: 'regningsarbeid',
+      hvis_kravets_form: true,
+      varslet_i_tide: false,
+      godtar_justering: true,
+    },
+  });
+  s.send('BH', { type: 'brev', svar: [svaret] });
+  const rad = s.send('TE', godta(s, 'vederlag'));
+  const { poster } = (rad.data.utsagn as Data[])[0]!.utfall as { poster: Data[] };
+  expect(poster[0]).toMatchObject({ godtatt: { form: 'enhetspriser' } });
+  expect(poster[0]).not.toHaveProperty('innsigelser');
+  expect(poster[1]).toMatchObject({ godtatt: { form: 'regningsarbeid' } });
+  expect(poster[1]!.innsigelser).toEqual([{ hjemmel: '34.3.3', gjelder: poster[1]!.gjelder }]);
+});
+
+it('godtakelsen sier hvilket av varslene innsigelsen gjelder (FM-77, VS-U146 punkt 15)', () => {
+  const s = sak();
+  s.send('TE', PAABEROPELSE);
+  const varsler = ['stein', 'vinter'].map((gjelder) => {
+    const { data } = s.send('TE', {
+      type: 'send_varsel',
+      varsler: [{ hjemmel: '34.3.3', arbeid: gjelder }],
+    });
+    return { hjemmel: '34.3.3', varsel: (data.utsagn as Data[])[0]!.id, gjelder };
+  });
+  const justert = { beskrivelse: 'Justert', oppgjoersform: 'enhetspriser', justert: true };
+  s.send('TE', vederlagskrav([{ ...justert, varsler }]));
+  const [post] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
+  const vinter = post!.varsler![1]!.id;
+  const vurdering = { aksepterer: true, varslet_i_tide: false, godtar_justering: true };
+  const svaret = vederlagssvar(s, { P1: { ...vurdering, mot_varslene: [vinter] } });
+  s.send('BH', { type: 'brev', svar: [svaret] });
+  const rad = s.send('TE', godta(s, 'vederlag'));
+  expect((rad.data.utsagn as Data[])[0]!.utfall).toMatchObject({
+    poster: [{ innsigelser: [{ hjemmel: '34.3.3', gjelder: post!.id, mot_varslene: [vinter] }] }],
+  });
+  expect(les(s, 'vederlag').enighet?.aksept).toBeTruthy();
 });

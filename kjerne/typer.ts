@@ -300,6 +300,8 @@ export type Forholdsutfall = (
 
 /** FM-77: utfallet som godtakelsesbrevet uttrykker. */
 export type GodtattOppgjoer = { beloep: number } | { dager?: number } | Formutfall;
+/** `mot_varslene` når byggherren sier hvilke av varslene innsigelsen gjelder (VS-U146 punkt 15). */
+export type GodtattInnsigelse = { hjemmel: string; gjelder?: string; mot_varslene?: string[] };
 export type Kravsutfall =
   | { kravet: 'trukket' }
   | {
@@ -308,7 +310,7 @@ export type Kravsutfall =
         gjelder: string;
         krevd: GodtattOppgjoer;
         godtatt: GodtattOppgjoer;
-        innsigelser?: { hjemmel: string; gjelder?: string }[];
+        innsigelser?: GodtattInnsigelse[];
         tilbud_kreves?: true;
       }[];
     };

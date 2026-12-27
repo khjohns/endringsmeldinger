@@ -29,9 +29,9 @@ import {
 import {
   etterBeregningsregel,
   type Beregningsregel,
+  type Formutfall,
   type Part,
   type Svar,
-  type Utfall,
 } from '../../typer.ts';
 import { lagFraForholdet } from '../forhold/frysing.ts';
 
@@ -144,7 +144,8 @@ export interface VederlagetISakslisten {
 export interface BeloepeneIEnigheten {
   beloep: number | null;
   uten_fast_beloep: string[];
-  oppgjoersformer?: Utfall['oppgjoersformer'];
+  /** Oppgjøret for hver post uten fast sum, med betegnelsen til posten. */
+  oppgjoersformer?: { post: string; oppgjoer: Formutfall }[];
   /**
    * Bare når kravet mot det bestridte i en endringsordre er avslått: postene som står som før
    * (EO-U73 ledd 1). `beloep` er `null` når ingen av de andre postene har et fast beløp.
@@ -179,12 +180,16 @@ function beloepeneIEnigheten(
   krav: Utledning['spor']['vederlag']['krav']
 ): BeloepeneIEnigheten {
   const { beloep: beloepet, avslaatt } = vederlagetIEnigheten(u, enighet);
+  const { uten_fast_beloep: uten = [], oppgjoersformer } = enighet.grunnlag.utfall;
   return {
     beloep: beloepet,
-    uten_fast_beloep: posteneUtenFastBeloep(enighet.grunnlag.utfall.uten_fast_beloep ?? [], krav),
-    ...(enighet.grunnlag.utfall.oppgjoersformer
-      ? { oppgjoersformer: enighet.grunnlag.utfall.oppgjoersformer }
-      : {}),
+    uten_fast_beloep: posteneUtenFastBeloep(uten, krav),
+    ...(oppgjoersformer && {
+      oppgjoersformer: oppgjoersformer.map(({ gjelder, oppgjoer }) => ({
+        post: posteneUtenFastBeloep([gjelder], krav)[0]!,
+        oppgjoer,
+      })),
+    }),
     ...(avslaatt && { avslaatt }),
   };
 }

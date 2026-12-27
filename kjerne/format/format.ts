@@ -365,7 +365,9 @@ const BREVUTFALL = {
               gjelder: ID,
               krevd: OPPGJOER_I_UTFALLET,
               godtatt: OPPGJOER_I_UTFALLET,
-              innsigelser: liste(objekt({ hjemmel: TEKST, gjelder: ID }, ['hjemmel'])),
+              innsigelser: liste(
+                objekt({ hjemmel: TEKST, gjelder: ID, mot_varslene: liste(ID) }, ['hjemmel'])
+              ),
               tilbud_kreves: { const: true },
             },
             ['gjelder', 'krevd', 'godtatt']
