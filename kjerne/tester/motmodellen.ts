@@ -17,6 +17,7 @@ import { varsleneEtterDato } from '../spor/forhold/utledning.ts';
 import { kravposterI, utregningIVederlaget, venterPaaTilbud } from '../spor/vederlag/format.ts';
 import type { Formutfall, GodtattOppgjoer, Kravpost, Utsagn } from '../typer.ts';
 import { registrertDato } from '../format/leser.ts';
+import { innholdIFristen } from '../spor/frist/format.ts';
 import { brevene } from '../spor/forhold/utledning.ts';
 import { varselEtter3412KrevesIkke } from '../utledning/gjeldende.ts';
 import { avsluttetAvTe } from '../utledning/predikater.ts';
@@ -216,7 +217,7 @@ const PUNKTENE = [
   { spor: 'forhold', hjemmel: '32.2' },
   { spor: 'vederlag', hjemmel: '34.1.2' },
   ...['34.1.3', '34.3.3', '34.4'].flatMap((hjemmel) =>
-    [0, 1, 2].map((n) => ({ spor: 'vederlag', hjemmel, gjelder: grunnen(n) }))
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({ spor: 'vederlag', hjemmel, gjelder: grunnen(n) }))
   ),
 ];
 interface Vederlagsvarslene {
@@ -236,13 +237,10 @@ interface Varslene {
   /** Brevet i vederlaget, etter nummeret, med varslene i det. */
   vederlag: Map<number, Vederlagsvarslene>;
   kravpostvarsler?: Map<string, Map<string, string>>;
+  oppgitteDatoer?: Map<number, string>;
 }
 
-const dagenEtter = (s: Sak): string => {
-  const dag = new Date(s.journal.at(-1)!.tidsstempel);
-  dag.setUTCDate(dag.getUTCDate() + 1);
-  return dag.toISOString().slice(0, 10);
-};
+const dagenEtter = (s: Sak): string => s.kontekst('TE').tidspunkt().toISOString().slice(0, 10);
 
 /** Varselet slik kommandoen viser til det. Et dokument legges til når et brev viser til det første gang. */
 function varselvalget(s: Sak, { brev, dokument, vederlag }: Varslene, sted: Sted): Data | string {
@@ -257,7 +255,10 @@ function varselvalget(s: Sak, { brev, dokument, vederlag }: Varslene, sted: Sted
       {
         type: 'registrert_brev',
         innhold: PUNKTENE.map((p) => ({ ...p, avsender: 'TE', art: 'varsel' })),
-        sendt: dato ?? '2026-09-20',
+        sendt:
+          dato && dato > s.journal.at(-1)!.tidsstempel.slice(0, 10)
+            ? s.journal.at(-1)!.tidsstempel.slice(0, 10)
+            : (dato ?? '2026-09-20'),
         ...SOM_BREV,
         dokumentasjon: [randomUUID()],
       },
@@ -449,7 +450,7 @@ export function proevForholdet() {
 const DELENE = ['V1', 'V2', 'V3', 'V4a', 'V5', 'V4b', 'V6'] as const;
 type Del = (typeof DELENE)[number];
 /** Delene som er bygget. Rekkene for de andre telles, og prøves når delen er bygget. */
-const BYGGET: ReadonlySet<Del> = new Set(['V1', 'V2', 'V3', 'V4a', 'V5', 'V4b']);
+const BYGGET: ReadonlySet<Del> = new Set(['V1', 'V2', 'V3', 'V4a', 'V5', 'V4b', 'V6']);
 
 const VEDERLAGSVARSEL: Record<string, string> = {
   p34_1_2: '34.1.2',
@@ -489,7 +490,7 @@ type OmVederlaget =
   | 'trekker'
   | 'godtar'
   | Vederlagskrav
-  | { bytter: unknown[]; viserTil: Varsel[] }
+  | { bytter: { navn: number; foer: Varsel; naa: Varsel }[]; viserTil: Varsel[] }
   | Vederlagssvaret;
 /** Det ett brev sier om forholdet og vederlaget. */
 interface Vederlagsbrev {
@@ -519,6 +520,8 @@ interface Vederlagsutfall {
   avsluttet: boolean;
 }
 interface Vederlagskjede {
+  kilde: string;
+  fristbrev?: Brev[];
   brev: Vederlagsbrev[];
   utfall: Vederlagsutfall | null;
   del: Del;
@@ -577,6 +580,7 @@ function vederlagskjedene(fil: string): Vederlagskjede[] {
   const tekst = (fil.endsWith('.gz') ? gunzipSync(raa) : raa).toString('utf8').trimEnd();
   interface Foer {
     brev: { brev: Vederlagsbrev; nr: number }[];
+    fristbrev: Brev[];
     forholdet: Forloep;
     deler: Del[];
     /** Dokumentene brevene har oppgitt en dato for. */
@@ -593,6 +597,7 @@ function vederlagskjedene(fil: string): Vederlagskjede[] {
       l.etter === null
         ? {
             brev: [],
+            fristbrev: [],
             forholdet: { steg: [], dato: null, brevene: [] },
             deler: [],
             dokumenter: [],
@@ -677,6 +682,10 @@ function vederlagskjedene(fil: string): Vederlagskjede[] {
     if (!l.avvist)
       foer.set(`${l.sett}/${l.nr}`, {
         brev: alle,
+        fristbrev:
+          brev && (brev.fristen || harInnhold(brev.varsler) || harInnhold(brev.omVarsler))
+            ? [...forrige.fristbrev, brev]
+            : forrige.fristbrev,
         deler,
         dokumenter: [...forrige.dokumenter, ...(brev?.datoer ?? []).map((d) => d.nr)],
         dokumentdatoer: datoer,
@@ -712,6 +721,13 @@ function vederlagskjedene(fil: string): Vederlagskjede[] {
     const kjent = unike.get(noekkel);
     if (kjent === undefined)
       unike.set(noekkel, {
+        kilde: l.sett + '/' + l.nr,
+        ...(l.avvist &&
+        ((brev?.omVarsler ?? []) as Vederlagsbrev['omVarsler']).some(
+          (x) => !(x.varsel.punkt in VEDERLAGSVARSEL)
+        )
+          ? { fristbrev: [...forrige.fristbrev, brev!] }
+          : {}),
         brev: alle.map((x) => x.brev),
         utfall,
         del: [...DELENE].reverse().find((d) => deler.includes(d))!,
@@ -756,7 +772,9 @@ function vistVarsel(
     const dagen =
       b.vederlaget && typeof b.vederlaget !== 'string' && 'krever' in b.vederlaget
         ? dagenEtter(s)
-        : registrertDato(brevene(s.u()).find((d) => d.id === gjeldendeKrav?.dokument)!);
+        : gjeldendeKrav
+          ? registrertDato(brevene(s.u()).find((d) => d.id === gjeldendeKrav.dokument)!)
+          : dagenEtter(s);
     const dag = new Date(dagen);
     dag.setUTCDate(dag.getUTCDate() + 1);
     const dato =
@@ -767,6 +785,10 @@ function vistVarsel(
           : dag.toISOString().slice(0, 10);
     varselvalget(s, varslene, { dokument: sted.dokument, dato: 'foer' });
     varslene.dokument.get(sted.dokument)!.dato = dato;
+  }
+  if (!varslene.dokument.has(sted.dokument) && varslene.oppgitteDatoer?.has(sted.dokument)) {
+    varselvalget(s, varslene, { dokument: sted.dokument, dato: 'foer' });
+    varslene.dokument.get(sted.dokument)!.dato = varslene.oppgitteDatoer.get(sted.dokument)!;
   }
   const dokumentet = varslene.dokument.get(sted.dokument);
   if (!dokumentet) return { varsel: 'ingen', ...grunn };
@@ -830,6 +852,10 @@ function vederlagskommandoene(
 ): ['TE' | 'BH', Data][] {
   const ut: ['TE' | 'BH', Data][] = [];
   const v = b.vederlaget;
+  varslene.oppgitteDatoer ??= new Map();
+  for (const d of b.datoer)
+    if (!varslene.oppgitteDatoer.has(d.nr))
+      varslene.oppgitteDatoer.set(d.nr, d.dato === 'samme' ? dagenEtter(s) : '2026-09-20');
   if (b.varsler.length)
     ut.push([
       'TE',
@@ -887,15 +913,41 @@ function vederlagskommandoene(
         }
       ),
     ]);
-  else if (v && 'bytter' in v)
-    ut.push([
-      'TE',
-      {
-        type: 'viser_til_varsel',
-        til: v.viserTil.map((x) => utenGrunnen(vist(x))),
-      },
-    ]);
-  else if (v && 'poster' in v) {
+  else if (v && 'bytter' in v) {
+    const grupper = new Map<string, { fra: string; post: string; til: Data[] }>();
+    for (const { navn, foer, naa } of v.bytter) {
+      const post = ider.get(navn);
+      const fra =
+        varslene.kravpostvarsler?.get(post!)?.get(JSON.stringify(foer)) ??
+        ((vist(foer) as Data).varsel as string);
+      const gruppe = grupper.get(fra + '/' + post) ?? { fra, post: post!, til: [] };
+      gruppe.til.push(vist(naa));
+      grupper.set(fra + '/' + post, gruppe);
+    }
+    for (const { fra, post, til } of grupper.values())
+      ut.push(['TE', { type: 'bytte_av_varsel', fra, poster: [post], til }]);
+    if (v.viserTil.length)
+      ut.push([
+        'TE',
+        { type: 'viser_til_varsel', til: v.viserTil.map((x) => utenGrunnen(vist(x))) },
+      ]);
+    for (const d of b.datoer.filter((d) => d.kjent)) {
+      const dokument = varslene.dokument.get(d.nr);
+      if (!dokument) continue;
+      const kjente = (gjeldendeKrav ? kravposterI(gjeldendeKrav) : [])
+        .flatMap((p) => p.varsler ?? [])
+        .filter((v) => 'dokument' in v.henvisning && v.henvisning.dokument === dokument.dokument);
+      for (const v of kjente) {
+        const dato =
+          d.dato === 'foer'
+            ? '2026-09-20'
+            : d.dato === 'samme'
+              ? registrertDato(brevene(s.u()).find((b) => b.id === gjeldendeKrav?.dokument)!)
+              : dagenEtter(s);
+        ut.push(['TE', { type: 'retting_av_varseldato', varsel: v.id, til: dato }]);
+      }
+    }
+  } else if (v && 'poster' in v) {
     const poster = gjeldendeKrav ? kravposterI(gjeldendeKrav) : [];
     const vurderingene = v.poster.map((p, i): [string, Data] => {
       const post = poster[i];
@@ -1005,6 +1057,30 @@ function vederlagskommandoene(
         ? ['BH', { type: 'revisjon', erstatter: gjeldendeSvar.id, svar: svaret }]
         : ['BH', { type: 'brev', svar: [svaret] }]
     );
+  }
+  for (const { varsel, innsigelse } of b.omVarsler) {
+    const valg = vist(varsel);
+    const id = 'varsel' in valg ? valg.varsel : 'ingen';
+    const standpunkt = svar(
+      'vederlag',
+      id,
+      {
+        varslet_i_tide: !innsigelse,
+        ...(varsel.punkt === 'p34_3_3' ? { godtar_justering: true } : {}),
+      },
+      {},
+      null
+    );
+    const forrige = s
+      .u()
+      .spor.vederlag.svarPaaVarsler.filter((x) => x.gjelder === id)
+      .at(-1);
+    ut.push([
+      'BH',
+      forrige
+        ? { type: 'revisjon', erstatter: forrige.id, svar: standpunkt }
+        : { type: 'brev', svar: [standpunkt] },
+    ]);
   }
   if (!b.forholdet) return ut;
   const [part, forholdet] = kommandoen(s, b.forholdet, varslene);
@@ -1140,7 +1216,15 @@ function nyttKravEtterGodtattInnsigelse({ brev, utfall }: Vederlagskjede): boole
  * Modellen har ett brev der løsningen har ett for varslene og ett for kravet. Den avviser et eget varsel ved siden av et
  * krav som selv er det samme varselet, og et varsel etter punkt 34.1.2 som gjelder noe bestemt.
  */
-const kanIkkeUttrykkesIVederlaget = ({ nr, vederlaget: v, varsler }: Vederlagsbrev): boolean =>
+const kanIkkeUttrykkesIVederlaget = ({
+  nr,
+  vederlaget: v,
+  varsler,
+  datoer,
+}: Vederlagsbrev): boolean =>
+  // Modell.lean datoeneKanStemme: retting av en kjent dato må stå i et kort brev.
+  // Trekk og retting er to kommandotyper i kjernen.
+  (v === 'trekker' && datoer.some((d) => d.kjent)) ||
   varsler.some((x) => x.punkt === 'p34_1_2' && x.gjelder !== 0) ||
   (v !== null &&
     typeof v !== 'string' &&
@@ -1216,8 +1300,84 @@ function avviketIUtfallet(
   return naa === modellen ? null : { utfall: naa, modellen };
 }
 
+/** Prøv avvisningen av et svar for seg etter punkt 33.4, med kravene og varslene fra rårekken. */
+function avvikForFristvarselet(brevene: Brev[]): unknown {
+  const siste = brevene.at(-1)!;
+  const om = (siste.omVarsler as Vederlagsbrev['omVarsler']).find(
+    (x) => !(x.varsel.punkt in VEDERLAGSVARSEL)
+  );
+  const sted = om?.varsel.sted;
+  if (!om || om.varsel.punkt !== 'p33_4' || !sted || !('brev' in sted))
+    return {
+      feil: 'Fristvarselet i det avviste brevet er ennå ikke oversatt.',
+      punkt: om?.varsel.punkt,
+    };
+  const s = sak();
+  s.send('TE', PAABEROPELSE);
+  const ider = new Map<number, { id: string; krav: boolean }>();
+  for (const b of brevene.slice(0, -1)) {
+    const varsler = (b.varsler ?? []) as { punkt: string }[];
+    const krav = b.fristen as null | {
+      krever?: { navn: number; oppgjoer: number }[];
+      selvVarsel?: boolean;
+      trekkerKravposter?: number[];
+    };
+    if (b.fristen && !krav?.krever)
+      return { feil: 'Svaret eller aksepten i fristen er ennå ikke oversatt.' };
+    if (varsler.some((v) => v.punkt === 'p33_4')) {
+      const rad = s.send(
+        'TE',
+        { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] },
+        !!krav?.krever
+      );
+      ider.set(b.nr, { id: (rad.data.utsagn as Data[])[0]!.id as string, krav: false });
+    }
+    if (krav?.krever) {
+      const harEget = ider.has(b.nr);
+      const tilstand = s.u().spor.frist;
+      const varselFoer = tilstand.varsler['33.4'];
+      const forrige = tilstand.gjeldendeKrav ? innholdIFristen(tilstand.gjeldendeKrav).frister : [];
+      const trekker = forrige
+        .filter((f) => krav.trekkerKravposter?.some((n) => grunnen(n) === f.navn))
+        .map((f) => f.id);
+      s.send('TE', {
+        type: 'krav',
+        spor: 'frist',
+        innhold: {
+          frister: krav.krever.map((p) => {
+            const navn = grunnen(p.navn);
+            const f = forrige.find((f) => f.navn === navn);
+            return { ...(f ? { id: f.id } : {}), navn, dager: p.oppgjoer };
+          }),
+          ...(trekker.length ? { trekker } : {}),
+        },
+        utdypning: 'Fristforlengelse.',
+      });
+      if (!harEget && (!varselFoer || krav.selvVarsel))
+        ider.set(b.nr, { id: s.u().spor.frist.gjeldendeKrav!.id, krav: true });
+    }
+  }
+  const varsel = sted.brev === null ? undefined : ider.get(sted.brev);
+  if (!varsel) return { feil: 'Varselet i rårekken er ennå ikke representert i fristen.' };
+  const svaret = {
+    ...svar('frist', varsel.id, { varslet_i_tide: !om.innsigelse }, {}, null),
+    ...(varsel.krav ? { bare_varselet: true } : {}),
+  };
+  const avvist = s.avvist('BH', { type: 'brev', svar: [svaret] });
+  return avvist === 'KRAVET_BYGGER_PAA_VARSELET'
+    ? null
+    : { feil: 'Svaret på fristvarselet ga en annen avvisning.', avvist };
+}
+
 /** Hva kjernen gjør annerledes enn modellen i rekken, eller `null`. */
-function avviketIVederlaget({ brev, utfall }: Vederlagskjede): unknown {
+function avviketIVederlaget({ brev, utfall, fristbrev, del }: Vederlagskjede): unknown {
+  if (fristbrev) {
+    try {
+      return avvikForFristvarselet(fristbrev);
+    } catch (feil) {
+      return { feil: String(feil) };
+    }
+  }
   const s = sak();
   const ider = new Map<number, string>();
   const varslene: Varslene = { brev: new Map(), dokument: new Map(), vederlag: new Map() };
@@ -1226,13 +1386,16 @@ function avviketIVederlaget({ brev, utfall }: Vederlagskjede): unknown {
     const om = b.forholdet;
     // Kjernen avviser en korrigering til den samme datoen, og utfallet er det samme uten den.
     const uendret = om && typeof om !== 'string' && 'korrigererDatoen' in om && !om.annen;
+    let sisteKommando: Data | undefined;
     try {
-      for (const [part, kommando] of vederlagskommandoene(
+      const kommandoer = vederlagskommandoene(
         s,
         uendret ? { ...b, forholdet: null } : b,
         ider,
         varslene
-      )) {
+      );
+      for (const [nr, [part, kommando]] of kommandoer.entries()) {
+        sisteKommando = kommando;
         if (utfall === null && siste && s.avvist(part, kommando) !== null) return null;
         if (
           kommando.type === 'krav' &&
@@ -1256,13 +1419,13 @@ function avviketIVederlaget({ brev, utfall }: Vederlagskjede): unknown {
           // VS-U146 punkt 9: brevet må ha varslet eller vært et krav. Modellen tillater også en ren godtakelse.
           return null;
         }
-        const { data } = s.send(part, kommando);
+        const { data } = s.send(part, kommando, del === 'V6' && nr < kommandoer.length - 1);
         husk(varslene, b.nr, data);
         if (om && kommando.spor === 'forhold' && kommando.type === 'krav')
           varslene.brev.set(b.nr, (data.krav as Data[])[0]!.id as string);
       }
     } catch (feil) {
-      return { brev: i + 1, feil: String(feil).slice(0, 300) };
+      return { brev: i + 1, feil: String(feil).slice(0, 300), kommando: sisteKommando };
     }
     const v = b.vederlaget;
     const krav = s.u().spor.vederlag.gjeldendeKrav;
@@ -1319,6 +1482,13 @@ export function proevVederlaget(delnummer: number) {
             if (nyttKravEtterGodtattInnsigelse(kjede)) return avvik === 'tatt imot' ? [] : [kjede];
             return avvik === null ? [] : [{ ...kjede, avvik }];
           });
+        if (del === 'V6' && ulike.length)
+          console.log(
+            'V6_AVVIK',
+            JSON.stringify(
+              ulike.map((k) => ({ kilde: k.kilde, avvik: 'avvik' in k ? k.avvik : null }))
+            )
+          );
         expect(ulike).toEqual([]);
       },
       180_000
