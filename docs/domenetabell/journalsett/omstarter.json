@@ -8,5 +8,10 @@
     "dato": "2026-12-26",
     "issue": "#3524",
     "grunn": "kjernen skriver svaret på forholdet og varslene i påberopelsen i det nye formatet"
+  },
+  {
+    "dato": "2026-12-27",
+    "issue": "#3552",
+    "grunn": "et dokument og forholdet skrives i formen kjernen har etter OV-U150 og VS-U146, og den gamle formen leses ikke"
   }
 ]
