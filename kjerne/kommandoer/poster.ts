@@ -42,10 +42,8 @@ export type PostIKommandoen =
 export type AvslagIKommandoen = Omit<Extract<Utsagn, { art: 'avslag' }>, 'id' | 'art'>;
 
 /** Nøkkelen til kravet eller kravposten. En post eller et avslag må si at kravposten er krevd særskilt. */
-export const kravetsNoekkel = (
-  gjelder: string,
-  saerskilt?: 'produktivitet' | 'rigg_og_drift'
-): string => (saerskilt ? `${gjelder}#produktivitet` : gjelder);
+export const kravetsNoekkel = (gjelder: string, saerskilt?: Kravet['saerskilt']): string =>
+  saerskilt ? `${gjelder}#produktivitet` : gjelder;
 
 /**
  * Kravene og kravpostene i saken byggherren må ta stilling til (punkt 69): fristkravet, og

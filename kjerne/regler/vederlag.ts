@@ -8,6 +8,7 @@ import {
   BELOEPSVURDERINGER,
   mangler,
   type Beloepsvurdering,
+  type Saerskilt,
   type Vederlagsresultat,
 } from './typer.ts';
 import { UgyldigVurdering } from './feil.ts';
@@ -63,7 +64,7 @@ export interface Kravpostsvar extends Postbeloep {
   krever_tilbud?: boolean;
   staar_igjen?: string;
   /** Kravposten er krevd etter § 34.1.3 annet ledd (OV-U152). */
-  saerskilt?: 'produktivitet' | 'rigg_og_drift';
+  saerskilt?: Saerskilt;
   /** Standpunktet til varselet etter § 34.1.3, og beløpet etter begrensningen (VS-U5, OV-U22). */
   saerskilt_varslet_i_tide?: boolean | null;
   begrenset_beloep?: Tall | null;

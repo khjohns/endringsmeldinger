@@ -50,7 +50,7 @@ const iGruppen = (bestridt: readonly BestridtUtsagn[], g: Bestridelsesgruppe) =>
 export function utsagnetKravpostenBestrider(
   bestridt: readonly BestridtUtsagn[],
   oppgitt: string | undefined,
-  saerskilt?: 'produktivitet' | 'rigg_og_drift'
+  saerskilt?: Kravet['saerskilt']
 ): string | undefined {
   const utsagnene = iGruppen(bestridt, gruppen({ spor: 'vederlag', saerskilt }));
   return oppgitt ?? (utsagnene.length === 1 ? utsagnene[0].id : undefined);

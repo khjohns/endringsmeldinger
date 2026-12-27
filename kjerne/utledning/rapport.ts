@@ -19,7 +19,7 @@ import {
 } from '../spor/frist/visning.ts';
 import { innholdIVederlaget } from '../spor/vederlag/format.ts';
 import { vederlagetIRapporten, type VederlagetIRapporten } from '../spor/vederlag/visning.ts';
-import { type Oppgjoersform, type Spor } from '../typer.ts';
+import { type Oppgjoersform, type Spor, type Kravet } from '../typer.ts';
 import {
   endringsordrebrevet,
   erstatter,
@@ -121,7 +121,7 @@ export interface Utsagnsnavn {
 export interface Kravhenvisning {
   sak_id: string;
   spor: 'vederlag' | 'frist';
-  saerskilt?: 'produktivitet' | 'rigg_og_drift';
+  saerskilt?: Kravet['saerskilt'];
   /** Kravposten: P1 og beskrivelsen. `null` for fristkravet og den særskilte vederlagsjusteringen. */
   betegnelse: string | null;
   beskrivelse: string | null;

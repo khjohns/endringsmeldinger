@@ -5,7 +5,12 @@
  * (B-10, #273).
  */
 
-import type { Fristresultat, Forholdsresultat, Vederlagsresultat } from './regler/typer.ts';
+import type {
+  Fristresultat,
+  Forholdsresultat,
+  Vederlagsresultat,
+  Saerskilt,
+} from './regler/typer.ts';
 
 export type Spor = 'forhold' | 'vederlag' | 'frist';
 export type Part = 'TE' | 'BH';
@@ -544,7 +549,7 @@ export interface Kravpost {
   beskrivelse: string;
   oppgjoersform?: Oppgjoersform;
   /** Kravet etter § 34.1.3 annet ledd (OV-U152). */
-  saerskilt?: 'produktivitet' | 'rigg_og_drift';
+  saerskilt?: Saerskilt;
   enhetspris?: string;
   pns?: string;
   /** Det bestridte utsagnet kravposten gjelder, i en KOE som bestrider (EO-U75). */

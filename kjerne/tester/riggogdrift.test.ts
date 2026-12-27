@@ -10,7 +10,7 @@ import type { Data } from './brevsak.ts';
 import { enighetensVirkning } from '../utledning/predikater.ts';
 import { sakslinjen } from '../utledning/visning.ts';
 import { rapporten } from '../utledning/rapport.ts';
-import { PAABEROPELSE, sak, svar, vederlagskrav, vederlagssvar } from './brevsak.ts';
+import { PAABEROPELSE, laast, sak, svar, vederlagskrav, vederlagssvar } from './brevsak.ts';
 import { beloepeneILagene, kravposterI } from '../spor/vederlag/format.ts';
 import { KJERNE } from '../versjon.ts';
 
@@ -128,7 +128,7 @@ it.each(['rigg_og_drift', 'produktivitet'])(
         ? { begrenset_beloep: 40000, saerskilt_mot_varslene: [p.varsler![0]!.id] }
         : {}),
     });
-    s.send('BH', {
+    const svarbrevet = s.send('BH', {
       type: 'brev',
       svar: [
         vederlagssvar(s, {
@@ -146,11 +146,27 @@ it.each(['rigg_og_drift', 'produktivitet'])(
         iTide: false,
       })
     );
-    s.send('TE', {
+    const teksten = laast(svarbrevet).join(' ');
+    const start = teksten.lastIndexOf(sen.betegnelse + '\t');
+    const nestePost = teksten.indexOf('P2\t', start + 1);
+    expect(teksten.slice(start, nestePost < 0 ? undefined : nestePost)).toContain(
+      'Særskilt varsel'
+    );
+    const aksept = s.send('TE', {
       type: 'aksept',
       spor: 'vederlag',
       svar: svaret.id,
       regelversjon: KJERNE.regler.versjon,
+    });
+    expect((aksept.data.utsagn as Data[])[0]!.utfall).toMatchObject({
+      poster: expect.arrayContaining([
+        expect.objectContaining({
+          gjelder: sen.id,
+          innsigelser: [
+            { hjemmel: '34.1.3', gjelder: sen.id, mot_varslene: [sen.varsler![0]!.id] },
+          ],
+        }),
+      ]),
     });
     const u = s.u();
     expect(u.forstaatt).toBe(true);
