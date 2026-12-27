@@ -188,8 +188,17 @@ function beloepet(
 }
 
 function vederlagslaget(lag: NonNullable<Koerad['vederlag']['svar']>['prinsipalt']) {
-  if (lag.resultat === 'avslaatt') return { tekst: RESULTAT.avslaatt, uten: null };
-  return beloepet(lag.beloep, lag.antall_uten_fast_beloep, RESULTAT[lag.resultat]);
+  if (lag.resultat === 'avslaatt') return { tekst: RESULTAT.avslaatt, under: [] };
+  const { tekst, uten } = beloepet(lag.beloep, lag.antall_uten_fast_beloep, RESULTAT[lag.resultat]);
+  // OV-U115 punkt 5a: kravpostene uten beløp står i hver sin gruppe (`Vederlagslaget`).
+  return {
+    tekst,
+    under: [
+      uten,
+      lag.venter_paa_tilbud && T.venterPaaTilbud(lag.venter_paa_tilbud),
+      lag.avslaatt_oppgjoersform && T.avslaattOppgjoersform(lag.avslaatt_oppgjoersform),
+    ],
+  };
 }
 
 const fristlaget = ({
@@ -365,9 +374,9 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
       {
         tekst: prinsipalt.tekst,
         linjer: linjer(
-          prinsipalt.uten,
+          ...prinsipalt.under,
           subsidiaert && T.subsidiaert(subsidiaert.tekst),
-          subsidiaert?.uten
+          ...(subsidiaert?.under ?? [])
         ),
       },
     ];

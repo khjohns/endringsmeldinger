@@ -21,8 +21,8 @@ const REGNING = { beskrivelse: 'Riving', oppgjoersform: 'regningsarbeid' };
 const FULLT = { vurdering: 'godkjent', aksepterer: true };
 const TILBUD = { aksepterer: false, krever_tilbud: true, varslet_i_tide: true };
 
-/** Cellen for enigheten når byggherren har svart, og totalentreprenøren har godtatt svaret. */
-function enigheten(krav: Data[], poster: Record<string, Data>, forholdet: 'godkjent' | 'avslaatt') {
+/** Cellene for svaret og enigheten når byggherren har svart, og totalentreprenøren har godtatt svaret. */
+function cellene(krav: Data[], poster: Record<string, Data>, forholdet: 'godkjent' | 'avslaatt') {
   const s = sak();
   s.send('TE', PAABEROPELSE);
   s.send('BH', {
@@ -55,31 +55,42 @@ function enigheten(krav: Data[], poster: Record<string, Data>, forholdet: 'godkj
     KJERNE
   );
   const v = rapportvisning(r);
-  return v
-    .celle(v.grupper[0]!.rader[0]!, 'enighetVederlag', 'alle')
-    .map((x) => [x.tekst, ...x.linjer.map((l) => l.tekst)]);
+  const cellen = (kolonne: 'enighetVederlag' | 'svarVederlag') =>
+    v
+      .celle(v.grupper[0]!.rader[0]!, kolonne, 'alle')
+      .map((x) => [x.tekst, ...x.linjer.map((l) => l.tekst)]);
+  return { enigheten: cellen('enighetVederlag'), svaret: cellen('svarVederlag') };
 }
 
 describe('enigheten i rapporten når en kravpost venter på tilbud', () => {
   it('beløpet gjelder de andre postene, og linja under sier hvilken post som venter', () => {
     expect(
-      enigheten([REGNING, fastSum('Spunt', 100)], { P1: TILBUD, P2: FULLT }, 'godkjent')
+      cellene([REGNING, fastSum('Spunt', 100)], { P1: TILBUD, P2: FULLT }, 'godkjent').enigheten
     ).toEqual([['100\u00a0kr', 'P1 venter på tilbud']]);
   });
 
   it('er forholdet avslått, står også virkningen av enigheten', () => {
     expect(
-      enigheten([REGNING, fastSum('Spunt', 100)], { P1: TILBUD, P2: FULLT }, 'avslaatt')
+      cellene([REGNING, fastSum('Spunt', 100)], { P1: TILBUD, P2: FULLT }, 'avslaatt').enigheten
     ).toEqual([['100\u00a0kr', 'P1 venter på tilbud', 'Betinget til forholdet er avklart']]);
   });
 
   it('uten et krav om tilbud står bare beløpet (kontrollsak)', () => {
     const P1 = { vurdering: 'delvis', godkjent_beloep: 60, aksepterer: true };
-    expect(enigheten([fastSum('Spunt', 100)], { P1 }, 'godkjent')).toEqual([['60\u00a0kr']]);
+    expect(cellene([fastSum('Spunt', 100)], { P1 }, 'godkjent').enigheten).toEqual([
+      ['60\u00a0kr'],
+    ]);
   });
 
   it('venter alle postene på tilbud, står det ingen enighet', () => {
-    expect(enigheten([REGNING], { P1: TILBUD }, 'godkjent')).toEqual([]);
+    expect(cellene([REGNING], { P1: TILBUD }, 'godkjent').enigheten).toEqual([]);
+  });
+
+  it('cellen for svaret sier hvilken post som venter, og hvilken oppgjørsform som er avslått (OV-U115 punkt 5a)', () => {
+    const poster = { P1: TILBUD, P2: FULLT, P3: { aksepterer: false, varslet_i_tide: true } };
+    expect(
+      cellene([REGNING, fastSum('Spunt', 100), { ...REGNING }], poster, 'godkjent').svaret
+    ).toEqual([['100\u00a0kr', 'P1 venter på tilbud', 'Oppgjørsformen for P3 er avslått']]);
   });
 
   it('står kravet mot en endringsordre med begge gruppene, sier cellen hvilken differanse som er ukjent, og hva som venter (EO-U59 regel 4)', async () => {
