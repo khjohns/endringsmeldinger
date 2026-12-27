@@ -1247,10 +1247,17 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         ['oppgjoersform', 'upaavirket'],
         ['beloep', 'upaavirket'],
         ['rettidighet', 1],
-        ['oppgjoersform', 2],
+        ['oppgjoersform', 'upaavirket'],
         ['rettidighet', 'uten_virkning'],
         ['beloep', 2],
       ]);
+      expect(s.u().spor.vederlag.gjeldendeSvar!.utregning.poster).toContainEqual({
+        gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[1]!.id,
+        lag: [
+          { lag: 1, oppgjoer: { form: 'regningsarbeid', begrenset_av: ['34.1.3'] } },
+          { lag: 2, oppgjoer: { form: 'regningsarbeid' } },
+        ],
+      });
       const rettidigheten = (lagret(rad).standpunkter as Data[]).find(
         (p) => p.hjemmel === '34.1.3'
       )!;
@@ -1277,7 +1284,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       );
     });
 
-    it('regningsarbeid for posten ikke godtatt og varselet for sent: standpunktet til oppgjørsformen står subsidiært til begrensningen (OV-U106, OV-U115 spørsmål 3)', () => {
+    it('regningsarbeid for posten ikke godtatt og varselet for sent: oppgjørsformen gjelder med og uten begrensningen (VS-U146 punkt 15, VS-U165)', () => {
       const s = sakMedPost(etterRegning);
       brevet(
         s,
@@ -1292,10 +1299,17 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       );
       expect(virkningene(s).slice(2)).toEqual([
         ['rettidighet', 1],
-        ['oppgjoersform', 2],
+        ['oppgjoersform', 1],
         ['rettidighet', 'uten_virkning'],
         ['beloep', 2],
       ]);
+      expect(s.u().spor.vederlag.gjeldendeSvar!.utregning.poster).toContainEqual({
+        gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[1]!.id,
+        lag: [
+          { lag: 1, oppgjoer: { form: 'enhetspriser', begrenset_av: ['34.1.3'] } },
+          { lag: 2, oppgjoer: { form: 'enhetspriser' } },
+        ],
+      });
     });
 
     it('tilbudet for posten ikke akseptert og varselet for sent: begrensningen står uten beløp, og posten har ikke beløp (OV-U106, KA-U72)', () => {
@@ -1321,9 +1335,16 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       brevet(s, svaret, { resultat: 'delvis_godkjent', godkjent_beloep: 100000 });
       expect(virkningene(s).slice(2)).toEqual([
         ['rettidighet', 1],
-        ['oppgjoersform', 2],
+        ['oppgjoersform', 1],
         ['beloep', 2],
       ]);
+      expect(s.u().spor.vederlag.gjeldendeSvar!.utregning.poster).toContainEqual({
+        gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[1]!.id,
+        lag: [
+          { lag: 1, oppgjoer: { form: 'regningsarbeid', begrenset_av: ['34.1.3'] } },
+          { lag: 2, oppgjoer: { form: 'regningsarbeid' } },
+        ],
+      });
     });
 
     it('en feil i oppgjørsformen for posten står på feltet i kommandoen (OV-U106)', () => {

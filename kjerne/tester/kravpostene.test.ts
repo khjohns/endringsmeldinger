@@ -791,17 +791,20 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     );
   });
 
-  it('byggherren som mener den andre beregningsregelen, må oppgi den, og kan ikke mene den TE krever (OV-U115 punkt 1 og 5)', () => {
+  it('byggherren kan avslå beregningsregelen uten å oppgi en annen, og kan ikke avslå og mene den samme (OV-U115 punkt 5, VS-U146 punkt 15)', () => {
     const s = sakMed(regning);
-    expect(s.avvisning('BH', svaret(s, { P2: { aksepterer: false } }))?.melding).toContain(
-      'P2.oensket_oppgjoersform: mangler når beregningsregelen ikke godtas'
-    );
+    expect(s.avvisning('BH', svaret(s, { P2: { aksepterer: false } }))).toBeNull();
     expect(
       s.avvisning(
         'BH',
         svaret(s, { P2: { aksepterer: false, oensket_oppgjoersform: 'regningsarbeid' } })
       )?.melding
     ).toContain('P2.oensket_oppgjoersform: er oppgjørsformen totalentreprenøren krever');
+    const t = sakMed(regning);
+    t.send('BH', svaret(t, { P2: { aksepterer: false } }));
+    expect(gjeldende(t).standpunkter.find((p) => p.art === 'oppgjoersform')).toMatchObject({
+      godkjenner: 'oppgjoersform_avslaatt',
+    });
     const rad = s.send(
       'BH',
       svaret(s, { P2: { aksepterer: false, oensket_oppgjoersform: 'enhetspriser' } })

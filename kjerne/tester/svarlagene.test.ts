@@ -971,11 +971,11 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
       ]);
     });
 
-    it('varselet etter § 34.1.3 for sent uten fast sum: oppgjørsformen og beløpet for posten står i laget etter begrensningen, uten beløp etter begrensningen (OV-U106)', () => {
+    it('varselet etter § 34.1.3 for sent uten fast sum: oppgjørsformen står med begrensning for påløpte utgifter (VS-U146 punkt 15, VS-U165)', () => {
       const forventet = [
         ['rettidighet 34.1.3', true, 1, []],
-        ['oppgjoersform produktivitet', true, 2, [{ innsigelse: '34.1.3' }]],
-        ['beloep produktivitet', true, 2, [{ innsigelse: '34.1.3' }]],
+        ['oppgjoersform produktivitet', true, 'upaavirket', []],
+        ['beloep produktivitet', true, 2, []],
       ];
       expect(
         () =>
@@ -998,7 +998,11 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
           produktivitet_oensket_oppgjoersform: 'regningsarbeid',
         }),
         'tilbudet ikke akseptert'
-      ).toEqual(forventet);
+      ).toEqual([
+        ['rettidighet 34.1.3', true, 1, []],
+        ['oppgjoersform produktivitet', true, 1, []],
+        ['beloep produktivitet', true, 2, []],
+      ]);
     });
 
     it('tilbudet ikke akseptert uten oppgjørsformen byggherren mener: spørsmålet står ubesvart, og lagene regnes (#2140)', () => {
@@ -1699,15 +1703,25 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
     ).toBe(true);
   });
 
-  it('vederlaget: når beregningsregelen ikke godtas, gir lagene oppgjørsformen byggherren mener som ubesvart før den er valgt (arbeidsvalget i #479, #2140)', () => {
+  it('vederlaget: et avslag på beregningsregelen kan stå uten annen oppgjørsform (OV-U115 punkt 5, VS-U146 punkt 15)', () => {
     const s = saken(
       vederlagskravet({
         kravposter: [{ betegnelse: 'P1', beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid' }],
       })
     );
     const v = { kravposter: [{ gjelder: 'P1', aksepterer: false, varslet_i_tide: true }] };
-    expect(ubesvart(s, 'vederlag', v)).toEqual(['P1.oensket_oppgjoersform']);
-    expect(melding(s, 'vederlag', v)).toContain('oensket_oppgjoersform: mangler');
+    expect(ubesvart(s, 'vederlag', v)).toEqual([]);
+    expect(
+      s.avvisning('BH', {
+        type: 'brev',
+        svar: [
+          {
+            ...utkastet(s, 'vederlag', v),
+            resultat: { resultat: 'avslaatt', godkjent_beloep: 0 },
+          },
+        ],
+      })
+    ).toBeNull();
   });
 
   it('vederlaget: uten svar er varselet etter § 34.1.2, beløpet og svaret på tilbudet etter § 34.2.2 påkrevd (OV-U15, KA-U57 (d))', () => {
