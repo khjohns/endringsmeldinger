@@ -274,7 +274,9 @@ export class Kjoering {
   private async utsted(h: Handling): Promise<Utfall> {
     const journal = await this.bane.journal();
     const kontekst = this.kontekst(h, 'BH');
-    const kravene = h.avslag === 'alle' ? kraveneISaken(utledJournal(journal, this.kjerne)) : [];
+    const kravene =
+      h.avslag === 'alle' ? kraveneISaken(utledJournal(journal, this.kjerne), 'saken') : [];
+    if (!Array.isArray(kravene)) return { godtatt: false, feil: 'REGELBRUDD', avvisning: kravene };
     const u = utstedelse(
       {
         type: 'utstede_endringsordre',
