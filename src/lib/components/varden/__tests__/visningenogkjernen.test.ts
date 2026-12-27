@@ -9,7 +9,7 @@ import { minnebane } from '#kjerne/tester/bane.ts';
 import { kjoer, type Forloep } from '#kjerne/tester/kjoerer.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
 import { kroner } from '#kjerne/frosset/tekst.ts';
-import { innsigelsenIVederlaget } from '#kjerne/spor/vederlag/format.ts';
+import { innsigelsenIVederlaget, kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { brevene } from '../lesing';
 import { lageneISvaret } from '../svarlagene';
 import { kravetOgSvaret } from '../vederlagsoversikt';
@@ -75,7 +75,12 @@ describe('#2763 5: vilkåret og «heller ikke» i lagene i svaret (LV-U79, LV-U4
     ]);
     // Brevet: lagslinjen nevner innsigelsene i det nærmeste laget foran som rammer standpunktet,
     // med «heller ikke» fra tredje lag (`lagslinje` i `kjerne/frosset/brevtekst.ts`).
-    expect(lagene[2]).toMatchObject({ vilkaar: [{ hjemmel: '34.1.3' }], heller: true });
+    // Innsigelsen rammer bare den særskilte kravposten, så vilkåret står ved standpunktet (OV-U152).
+    expect(lagene[2]!.vilkaar).toEqual([]);
+    expect(lagene[2]!.standpunkter.map((x) => x.vilkaar)).toContainEqual({
+      vilkaar: [{ art: 'varsel', hjemmel: '34.1.3' }],
+      heller: true,
+    });
   });
 
   it('kontrollsak: uten innsigelsen etter § 34.1.2 har svaret to lag, og det andre sier ikke «heller ikke»', async () => {
@@ -83,7 +88,11 @@ describe('#2763 5: vilkåret og «heller ikke» i lagene i svaret (LV-U79, LV-U4
     const s = u.spor.vederlag.gjeldendeSvar!;
     const lagene = lageneISvaret(u, s, brevene(u), 2, null, innsigelsenIVederlaget);
     expect(lagene).toHaveLength(2);
-    expect(lagene[1]).toMatchObject({ vilkaar: [{ hjemmel: '34.1.3' }], heller: false });
+    expect(lagene[1]!.vilkaar).toEqual([]);
+    expect(lagene[1]!.standpunkter.map((x) => x.vilkaar)).toContainEqual({
+      vilkaar: [{ art: 'varsel', hjemmel: '34.1.3' }],
+      heller: false,
+    });
   });
 });
 
@@ -94,7 +103,9 @@ describe('innsigelsen etter § 34.1.3 gjelder bare den særskilte posten (OV-U22
     const [foerste] = lageneISvaret(u, s, brevene(u), 2, null, innsigelsenIVederlaget);
     const [i] = foerste!.innsigelsene;
     expect(i!.innsigelse).toEqual({ art: 'varsel', hjemmel: '34.1.3' });
-    expect([i!.rammer(null), i!.rammer('P1')]).toEqual([true, false]);
+    const [p1, p2] = kravposterI(u.spor.vederlag.gjeldendeKrav!);
+    expect(p2!.saerskilt).toBe('produktivitet');
+    expect([i!.rammer(p2!.id), i!.rammer(p1!.id)]).toEqual([true, false]);
   });
 
   it('i et lag med en kravpost er innsigelsen vilkår bare for den særskilte posten, ikke for hele laget (LV-U85 punkt 2)', async () => {
@@ -136,8 +147,9 @@ describe('innsigelsen etter § 34.1.3 gjelder bare den særskilte posten (OV-U22
       'forutsetning: justeringen for kravposten og den særskilte posten står i det andre laget'
     ).toEqual(expect.arrayContaining(['justering', 'beloep']));
     expect(andre.vilkaar).not.toContainEqual({ art: 'varsel', hjemmel: '34.1.3' });
+    const post = kravposterI(u.spor.vederlag.gjeldendeKrav!).find((p) => p.saerskilt)!;
     const saerskilt = andre.standpunkter.find(
-      (x) => x.standpunkt.art === 'beloep' && 'saerskilt' in x.standpunkt && x.standpunkt.saerskilt
+      (x) => x.standpunkt.art === 'beloep' && x.standpunkt.gjelder === post.id
     );
     expect(saerskilt?.vilkaar?.vilkaar).toContainEqual({ art: 'varsel', hjemmel: '34.1.3' });
   });
@@ -158,12 +170,13 @@ describe('#2763 8: summen per lag i kortet «Kravet og svaret» (OV-U73)', () =>
       expect([kroner(foerste!.beloep!)]).toEqual(sum.slice(2));
       // Laget der også varselet etter § 34.1.3 kom i tide, skiller seg i den særskilte posten, og
       // brevet har beløpet i fotnoten til posten.
-      const utenSaerskilt = (l: typeof foerste) => l!.beloep! - l!.postbeloep.get('produktivitet')!;
+      const post = ko.poster.find((p) => p.kravpost.saerskilt)!.kravpost.id;
+      const utenSaerskilt = (l: typeof foerste) => l!.beloep! - l!.postbeloep.get(post)!;
       expect(utenSaerskilt(andre)).toBe(utenSaerskilt(foerste));
       const laast = ko.svarbrev!.avsnitt!.map((a) => a.laast).join('\n');
       expect(
         /^\*+ (.+?\skr) hvis .*varselet etter punkt\s34\.1\.3 kom i tide/mu.exec(laast)?.[1]
-      ).toBe(kroner(andre!.postbeloep.get('produktivitet')!));
+      ).toBe(kroner(andre!.postbeloep.get(post)!));
     }
   );
 });

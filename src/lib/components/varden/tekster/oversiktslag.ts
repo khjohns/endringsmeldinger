@@ -1,4 +1,3 @@
-import { stor } from '#kjerne/frosset/brevdeler.ts';
 import { kroner } from '#kjerne/frosset/tekst.ts';
 import type { MenerOmVarselet, Standpunkt } from '#kjerne/typer.ts';
 import { beloep } from '#kjerne/regler/beloep.ts';
@@ -10,7 +9,6 @@ import { VEDERLAGET } from './vederlaget';
 import { brevref } from './felles';
 import { dato, haerdet, hjemmelsmerke, medSkille, oppramset, punkt } from './format';
 import { grunntekst, standpunkttekst } from './standpunkt';
-import { FEILET_VED_VARSELET } from './svaret';
 
 interface Standpunktrad {
   tema: string;
@@ -22,16 +20,14 @@ interface Standpunktrad {
 /** Kortformen i BF-44 U-2 og BF-45 U-3, med brevets ord for en grunn fra forholdet. */
 export function lagoverskrift({ vilkaar, heller }: Pick<Svarlaget, 'vilkaar' | 'heller'>): string {
   if (!vilkaar.length) return 'Byggherrens standpunkt';
-  if (vilkaar.some((i) => i.art === 'beregningsregel'))
-    return VEDERLAGET.lagetVilkaar(vilkaar, heller);
   return FRISTEN.radnavn(vilkaar, heller, true);
 }
 
 /** Det byggherren mener om varselet, i kortform (VS-U146 punkt 12 og 14). */
 const OM_VARSELET: Record<MenerOmVarselet, string> = {
   for_sent: 'For sent',
-  mangler: stor(FEILET_VED_VARSELET.mangler),
-  for_sent_og_mangler: stor(FEILET_VED_VARSELET.for_sent_og_mangler),
+  mangler: 'Mangler',
+  for_sent_og_mangler: 'Mangler og uansett kom for sent',
 };
 
 /**

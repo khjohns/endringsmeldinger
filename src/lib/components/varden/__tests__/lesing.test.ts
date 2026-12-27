@@ -680,23 +680,37 @@ it('standpunktet omtaler godkjent og avslått fast sum som et tilbud (#2624)', (
     art: 'oppgjoersform',
     gjelder: 'p1',
     hjemmel: '34.2.2',
+    kravetsForm: 'tilbud',
+    godkjenner: 'tilbud',
     aksepterer: true,
+  } as const;
+  const avslaatt = {
+    ...standpunkt,
+    aksepterer: false,
+    godkjenner: 'enhetspriser',
+    oensket: 'enhetspriser',
   } as const;
   expect(standpunkttekst(standpunkt, false)).toBe(
     'Byggherren godkjenner fast sum totalentreprenøren tilbyr'
   );
-  expect(standpunkttekst({ ...standpunkt, aksepterer: false, oensket: 'enhetspriser' }, true)).toBe(
+  expect(standpunkttekst(avslaatt, true)).toBe(
     'Du godkjenner ikke fast sum totalentreprenøren tilbyr, og mener vederlaget skal justeres etter enhetspriser'
   );
   // På sporsiden står henvisningen i parentes; i panelet står den ikke (#3021).
-  expect(
-    standpunkttekst({ ...standpunkt, aksepterer: false, oensket: 'enhetspriser' }, false)
-  ).toBe(
+  expect(standpunkttekst(avslaatt, false)).toBe(
     'Byggherren godkjenner ikke fast sum totalentreprenøren tilbyr, og mener vederlaget skal justeres etter enhetspriser (punkt\u00a034.3)'
   );
-  expect(standpunkttekst({ ...standpunkt, hjemmel: '34.3' }, true)).toBe(
-    'Du godtar oppgjørsformen totalentreprenøren krever'
-  );
+  expect(
+    standpunkttekst(
+      {
+        ...standpunkt,
+        hjemmel: '34.3',
+        kravetsForm: 'enhetspriser',
+        godkjenner: 'enhetspriser',
+      },
+      true
+    )
+  ).toBe('Du godtar oppgjørsformen totalentreprenøren krever');
 });
 
 describe('Standpunktet til varselet etter punkt 34.4 (VS-U63, #2278)', () => {
@@ -743,7 +757,7 @@ describe('Meldingen om oppgjørsformen (#1848)', () => {
 describe('vilkåret for et standpunkt om én kravpost (OV-U117, LV-U79, #2337)', () => {
   // Scenariet i #2337: for P1 godtar byggherren beregningsregelen og gjør gjeldende at varselet
   // etter punkt 34.3.3 kom for sent. For P2 godtar byggherren ikke beregningsregelen.
-  async function vilkaarene() {
+  async function vilkaarene(godtarForP1 = true) {
     const u = await utledning([
       PAABEROPELSE,
       {
@@ -759,7 +773,12 @@ describe('vilkåret for et standpunkt om én kravpost (OV-U117, LV-U79, #2337)',
         spor: 'vederlag',
         navn: 'S-v1',
         kravposter: [
-          { post: 'P1', metode_akseptert: true, varslet_i_tide: false, godtar_justering: false },
+          {
+            post: 'P1',
+            metode_akseptert: true,
+            varslet_i_tide: false,
+            godtar_justering: godtarForP1,
+          },
           {
             post: 'P2',
             metode_akseptert: false,
@@ -779,6 +798,13 @@ describe('vilkåret for et standpunkt om én kravpost (OV-U117, LV-U79, #2337)',
     return {
       p1: justeringen(p1!),
       p2: justeringen(p2!),
+      varselet: standpunktene(u.spor.vederlag.svar[0]!, u).find(
+        (l) =>
+          'standpunkt' in l &&
+          l.standpunkt.art === 'rettidighet' &&
+          l.standpunkt.hjemmel === '34.3.3' &&
+          l.standpunkt.gjelder === p1!.id
+      )?.vilkaar,
       p1Id: p1!.id,
       p2Id: p2!.id,
       lagene: kravetOgSvaret(u, brevene(u))!.lagene.map((l) => l.vilkaar),
@@ -814,6 +840,13 @@ describe('vilkåret for et standpunkt om én kravpost (OV-U117, LV-U79, #2337)',
       ['P1', [{ art: 'varsel', hjemmel: '34.3.3', gjelder: p1Id }]],
       ['P2', []],
     ]);
+  });
+
+  it('avslår byggherren justeringen for P1, står avslaget uten vilkår og foran innsigelsen etter punkt 34.3.3 (VS-U158)', async () => {
+    const { p1, p2, p1Id, p2Id, varselet } = await vilkaarene(false);
+    expect(p1).toBeUndefined();
+    expect(varselet).toEqual([{ art: 'justering', gjelder: p1Id }]);
+    expect(p2).toEqual([{ art: 'beregningsregel', gjelder: p2Id }]);
   });
 
   it('samme vilkår for to kravposter i samme lag er samme liste, så det står én gang (#2182)', async () => {

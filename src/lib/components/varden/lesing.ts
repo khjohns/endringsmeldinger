@@ -1,7 +1,13 @@
 import { innsigelsenIFristen } from '#kjerne/spor/frist/format.ts';
 import { innsigelsenIVederlaget } from '#kjerne/spor/vederlag/format.ts';
 import { postenISvaret, posteneUtenFastBeloep } from '#kjerne/spor/vederlag/tekst.ts';
-import { lageneISvaret, vilkaaretFor, type Innsigelsen, type Vilkaaret } from './svarlagene';
+import {
+  lageneISvaret,
+  vilkaaretFor,
+  type Innsigelsen,
+  type Svarlaget,
+  type Vilkaaret,
+} from './svarlagene';
 import { kravetOgSvaretIFristen } from './fristoversikt';
 import { kravetOgSvaret } from './vederlagsoversikt';
 
@@ -757,6 +763,23 @@ export type Standpunktet = {
 } & ({ grunn: Subsidiaergrunn; brev: Brevref } | { standpunkt: Standpunkt });
 
 /**
+ * Standpunktene med dem som har et lag, i lagets rekkefølge for hver kravpost, som i brevet
+ * (`standpunktsrutene` i kjernen): avslaget på justeringen står foran innsigelsen etter punkt 34.3.3
+ * (VS-U158, VS-U160). De andre beholder plassen.
+ */
+function iLagrekkefoelgen(svar: Svar, laget: (s: Standpunkt) => number | null): Standpunkt[] {
+  if (svar.spor !== 'vederlag') return [...svar.standpunkter];
+  const etterLag = new Map<string | undefined, Standpunkt[]>();
+  for (const s of svar.standpunkter)
+    if (laget(s) !== null)
+      etterLag.set(postenISvaret(s), [...(etterLag.get(postenISvaret(s)) ?? []), s]);
+  for (const x of etterLag.values()) x.sort((a, b) => laget(a)! - laget(b)!);
+  return svar.standpunkter.map((s) =>
+    laget(s) === null ? s : etterLag.get(postenISvaret(s))!.shift()!
+  );
+}
+
+/**
  * Linjene i svaret `svar` i brevets rekkefølge, med laget brevet ga dem (OV-U32). Grunnene
  * fra svaret på forholdet brevet hadde foran seg står først, ett lag hver (OV-U33,
  * `Svarberegning.forholdssvaret`). Et svar på forholdet revidert etter brevet endrer ikke det
@@ -815,7 +838,7 @@ export function standpunktene(
       ...vilkaarFor(plass.grunn(i).lag),
     })),
     // KA-U72: standpunktet til beløpet uten beløp, når tilbudet ikke er akseptert, vises ikke.
-    ...svar.standpunkter
+    ...iLagrekkefoelgen(svar, (s) => plass.standpunkt(s.id).lag)
       .filter((s) => !(s.art === 'beloep' && s.godkjent === undefined))
       .map((s) => {
         const p = plass.standpunkt(s.id);
@@ -1181,6 +1204,19 @@ const lagraden = (l: Lagraden): Lagraden => ({
   tall: l.tall,
 });
 
+/**
+ * Vilkåret for beløpet i et lag i vederlaget. Rammer innsigelsen bare noen av kravpostene, står vilkåret
+ * ved standpunktene (LV-U85 punkt 8), men summen har postene med og forutsetter det samme.
+ */
+function vilkaaretForSummen(l: Svarlaget): Vilkaaret {
+  if (l.vilkaar.length) return l;
+  const egne = l.standpunkter.flatMap((x) => (x.vilkaar ? [x.vilkaar] : []));
+  return {
+    vilkaar: [...new Set(egne.flatMap((v) => v.vilkaar))],
+    heller: egne.some((v) => v.heller),
+  };
+}
+
 export function tilknyttetKrav(u: Utledning, spor: 'vederlag' | 'frist'): TilknyttetKrav {
   const alle = brevene(u);
   const s = slikDenVises(u).spor[spor];
@@ -1209,7 +1245,9 @@ export function tilknyttetKrav(u: Utledning, spor: 'vederlag' | 'frist'): Tilkny
               // Uten et beløp for noen post har svaret ikke et tall i laget (KA-U72).
               lagene: svar.standpunkter.some((x) => x.art === 'beloep' && x.godkjent !== undefined)
                 ? k.lagene.flatMap((l) =>
-                    l.beloep === null ? [] : [lagraden({ ...l, tall: l.beloep })]
+                    l.beloep === null
+                      ? []
+                      : [lagraden({ ...l, ...vilkaaretForSummen(l), tall: l.beloep })]
                   )
                 : [],
               forAlle: [],

@@ -154,8 +154,13 @@ describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
     expect(k.lagene.map((l) => l.vilkaar)).toEqual([
       [],
       [{ art: 'varsel', hjemmel: '34.1.2' }],
-      [{ art: 'varsel', hjemmel: '34.1.3' }],
+      // Innsigelsen etter punkt 34.1.3 rammer bare den særskilte kravposten (LV-U85 punkt 8, OV-U152).
+      [],
     ]);
+    expect(k.lagene[2]!.standpunkter.map((x) => x.vilkaar)).toContainEqual({
+      vilkaar: [{ art: 'varsel', hjemmel: '34.1.3' }],
+      heller: true,
+    });
   });
 
   it('postene i kravet heter som i tabellen i brevet, med oppgjørsformen (U-4)', async () => {
@@ -164,12 +169,12 @@ describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
       // LV-U97 og V7 i brevform C: raden er kravposten med betegnelse og beskrivelse.
       ['P1 Kravposten i bevis-saken', 'tilbud', 150000],
       // OV-U106: den særskilte posten har oppgjørsform.
-      ['Særskilt vederlagsjustering', 'tilbud', 40000],
+      ['P2 Den særskilte kravposten i bevis-saken', 'tilbud', 40000],
     ]);
-    // MM-U57: raden har navnet i brevet, og den særskilte posten har ikke noe nummer der (KA-U53).
+    // MM-U57: raden har navnet i brevet. Den særskilte posten er en kravpost med betegnelse (OV-U152).
     expect(k.tabell?.slice(1, -1).map((r) => r[0])).toEqual([
       'P1 Kravposten i bevis-saken',
-      'Nedsatt produktivitet eller forstyrrelser på annet arbeid',
+      'P2 Den særskilte kravposten i bevis-saken',
     ]);
   });
 
@@ -187,28 +192,32 @@ describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
         })),
       }));
     const k = kravetOgSvaret(u, brevene(u).map(omdoept((n) => n)))!;
-    expect(k.tabell?.slice(1, -1).map((r) => r[0])).toEqual(['P1 Et annet navn', 'Et annet navn']);
+    expect(k.tabell?.slice(1, -1).map((r) => r[0])).toEqual([
+      'P1 Et annet navn',
+      'P2 Et annet navn',
+    ]);
     expect(k.tabell?.slice(1).map((_, r) => postIRaden(k, r)?.post)).toEqual([
       'P1',
-      'produktivitet',
+      'P2',
       // Summen gjelder ingen post.
       undefined,
     ]);
     // Navnet kjernen gir raden i dag, står ved siden av.
     expect(k.poster.map((p) => p.navn)).toEqual([
       'P1 Kravposten i bevis-saken',
-      'Særskilt vederlagsjustering',
+      'P2 Den særskilte kravposten i bevis-saken',
     ]);
     // OV-U106: den særskilte posten har oppgjørsformen fra kravet, som en kravpost.
     expect(
-      k.poster.map((p) => VEDERLAGET.oppgjoersform(p.oppgjoersform, p.kravpost === null))
+      k.poster.map((p) => VEDERLAGET.oppgjoersform(p.oppgjoersform, p.kravpost.saerskilt))
     ).toEqual([
       'Tilbud om fast sum (pkt.\u00a034.2.1)',
       'Nedsatt produktivitet · tilbud om fast sum',
     ]);
-    expect(VEDERLAGET.oppgjoersform('regningsarbeid', true), 'etter en beregningsregel').toBe(
-      'Nedsatt produktivitet · regningsarbeid'
-    );
+    expect(
+      VEDERLAGET.oppgjoersform('regningsarbeid', 'produktivitet'),
+      'etter en beregningsregel'
+    ).toBe('Nedsatt produktivitet · regningsarbeid');
     // Kontrollsaken: med en nøkkel ingen post har, gjelder raden ingen post.
     const uten = kravetOgSvaret(u, brevene(u).map(omdoept(() => 'ukjent')))!;
     expect(postIRaden(uten, 0)).toBeUndefined();
@@ -460,29 +469,36 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     expect(lagene.map((l) => within(l).getByRole('heading', { level: 3 }).textContent)).toEqual([
       'Byggherrens standpunkt',
       'Hvis varselet etter punkt\u00a034.1.2 kom i tide',
-      'Hvis også varselet etter punkt\u00a034.1.3 kom i tide',
+      // Vilkåret etter punkt 34.1.3 gjelder bare den særskilte kravposten (LV-U85 punkt 8, OV-U152).
+      'Byggherrens standpunkt',
     ]);
     const [foerste, andre, tredje] = lagene.map((l) => l.querySelector('dl')!);
     expect(within(foerste!).getByText('Varselet etter pkt. 34.1.2, brev 2').tagName).toBe('DT');
     expect(within(foerste!).getByText('For sent').closest('dd')).toBeTruthy();
-    expect(within(andre!).getByText('Oppgjørsform').nextElementSibling).toHaveTextContent(
-      'Godkjent'
+    expect(
+      within(andre!).getByText('Oppgjørsform for P1 Kravposten i bevis-saken').nextElementSibling
+    ).toHaveTextContent('Godkjent');
+    const saerskilt = within(andre!).getByText(
+      'Varselet etter pkt. 34.1.3 for P2 Den særskilte kravposten i bevis-saken, brev 3'
     );
-    const saerskilt = within(andre!).getByText('Varselet etter pkt. 34.1.3, brev 3');
     expect(saerskilt.nextElementSibling).toHaveTextContent('For sent');
     expect(saerskilt.nextElementSibling?.nextElementSibling).toHaveTextContent(
-      'Særskilt vederlagsjustering begrenset til 10 000 kr'
+      'Begrenset til 10 000 kr'
     );
-    expect(
-      within(tredje!).getByText('Særskilt vederlagsjustering').nextElementSibling
-    ).toHaveTextContent('30 000 kr');
+    const iDetSiste = within(tredje!).getByText(
+      'P2 Den særskilte kravposten i bevis-saken'
+    ).nextElementSibling;
+    expect(iDetSiste).toHaveTextContent('30 000 kr');
+    expect(iDetSiste).toHaveTextContent(
+      'Hvis heller ikke innsigelsen om at varselet etter punkt 34.1.3 kom for sent fører frem'
+    );
     expect(region.querySelector('dl svg')).toBeNull();
     expect(
       lagene.map((l) => l.querySelector('.poster')?.textContent?.replaceAll('\u00a0', ' '))
     ).toEqual([
-      'P1 Kravposten i bevis-saken 0 kr + særskilt 0 kr',
-      'P1 Kravposten i bevis-saken 100 000 kr + særskilt 10 000 kr',
-      'P1 Kravposten i bevis-saken 100 000 kr + særskilt 30 000 kr',
+      'P1 Kravposten i bevis-saken 0 kr + P2 Den særskilte kravposten i bevis-saken 0 kr',
+      'P1 Kravposten i bevis-saken 100 000 kr + P2 Den særskilte kravposten i bevis-saken 10 000 kr',
+      'P1 Kravposten i bevis-saken 100 000 kr + P2 Den særskilte kravposten i bevis-saken 30 000 kr',
     ]);
     for (const [i, verdi] of ['0 kr', '110 000 kr', '130 000 kr'].entries()) {
       const beloep = within(lagene[i]!).getByText(verdi);
@@ -640,7 +656,9 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
         .closest('div')!
         .textContent!.replaceAll('\u00a0', ' ');
     expect(rad('P1 Kravposten i bevis-saken')).not.toContain('Delvis godkjent');
-    expect(rad('Særskilt vederlagsjustering')).toContain('Delvis godkjent av 40 000 kr');
+    expect(rad('P2 Den særskilte kravposten i bevis-saken')).toContain(
+      'Delvis godkjent av 40 000 kr'
+    );
   });
 
   it('postene under kravet er postene i kravet, også når svaret ikke har beløp for en post (BF-44 U-2, MM-U50)', async () => {
@@ -671,7 +689,7 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     const kravet = region.querySelector('.poster')!.textContent!.replaceAll('\u00a0', ' ');
     expect(kravet).toContain('150 000 kr');
     expect(kravet).toContain('50 000 kr');
-    expect(kravet).toContain('særskilt 40 000 kr');
+    expect(kravet).toContain('P3 Den særskilte kravposten i bevis-saken 40 000 kr');
   });
 
   it('en post etter enhetspriser har ikke beløp under laget, heller ikke 0 kr (KA-U72, OV-U115 punkt 5)', async () => {

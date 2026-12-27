@@ -58,10 +58,12 @@ describe('Lagene i vederlagssvaret (#2242)', () => {
     ).utledning();
     // Byttes etter kjøringen, så bare lesingen i visningen rammes, ikke kjernen.
     vi.mocked(innsigelsenIFristen).mockReturnValue(null);
-    expect(kravetOgSvaret(u, brevene(u))!.lagene.map((l) => l.vilkaar)).toEqual([
-      [],
-      [{ art: 'varsel', hjemmel: '34.1.2' }],
-      [{ art: 'varsel', hjemmel: '34.1.3' }],
+    const { lagene } = kravetOgSvaret(u, brevene(u))!;
+    // Innsigelsen etter punkt 34.1.3 rammer bare den særskilte kravposten, så vilkåret står ved
+    // standpunktet (LV-U85 punkt 8, OV-U152).
+    expect(lagene.map((l) => l.vilkaar)).toEqual([[], [{ art: 'varsel', hjemmel: '34.1.2' }], []]);
+    expect(lagene[2]!.standpunkter.map((x) => x.vilkaar?.vilkaar)).toContainEqual([
+      { art: 'varsel', hjemmel: '34.1.3' },
     ]);
     // Punktene ved svarskjemaet leser lagene gjennom `standpunktene`.
     const svar = Object.values(u.svar).find((b) => b.svar.spor === 'vederlag')!.svar;
@@ -77,7 +79,14 @@ async function medBeregningsregel(vurdering: Record<string, unknown>) {
     type: 'krav',
     spor: 'vederlag',
     innhold: {
-      kravposter: [{ beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser', justert: true }],
+      kravposter: [
+        {
+          beskrivelse: 'Spunt',
+          oppgjoersform: 'enhetspriser',
+          justert: true,
+          enhetspris: '100 kr per meter',
+        },
+      ],
     },
   });
   const v = utledJournal(krav, KJERNE).spor.vederlag.gjeldendeKrav!;
@@ -121,6 +130,8 @@ describe('Vilkåret ved posten etter en innsigelse mot beregningsregelen (svar A
     const { u, k } = await medBeregningsregel({
       aksepterer: false,
       oensket_oppgjoersform: 'regningsarbeid',
+      hvis_kravets_form: true,
+      varslet_i_tide: true,
       godtar_justering: false,
     });
     expect(k.poster.map((p) => p.innsigelser)).toEqual([['beregningsregel']]);
@@ -136,6 +147,7 @@ describe('Vilkåret ved posten etter en innsigelse mot beregningsregelen (svar A
     const { k } = await medBeregningsregel({
       aksepterer: false,
       oensket_oppgjoersform: 'regningsarbeid',
+      varslet_i_tide: true,
     });
     expect(k.lagene).toHaveLength(1);
     expect(k.poster.map((p) => p.innsigelser)).toEqual([[]]);
@@ -154,6 +166,7 @@ describe('Leselinjen for en lukket kravpost med en innsigelse mot beregningsrege
     const { u, k } = await medBeregningsregel({
       aksepterer: false,
       oensket_oppgjoersform: 'regningsarbeid',
+      hvis_kravets_form: true,
       varslet_i_tide: false,
       godtar_justering: false,
     });
@@ -162,14 +175,15 @@ describe('Leselinjen for en lukket kravpost med en innsigelse mot beregningsrege
     expect(vilkaar).toBeGreaterThan(0);
     expect(linjer.slice(vilkaar + 1).some((l) => l.includes('34.3.3'))).toBe(true);
     expect(linjer).toContain(
-      'Hvis heller ikke innsigelsen om at varselet etter punkt\u00a034.3.3 kom for sent fører frem'
+      // Avslaget på justeringen går foran innsigelsen etter punkt 34.3.3 (VS-U158, VS-U160).
+      'Hvis heller ikke avslaget på justeringen av enhetsprisene fører frem'
     );
     // Laget i kortet har ikke vilkåret; det står ved posten (svar A 24.11 i #2242). Det første
     // vilkåret på laget sier derfor ikke «heller ikke» (LV-U4 punkt 4, #2280).
     expect(k.lagene.map((l) => [l.vilkaar.map((i) => i.art), l.heller])).toEqual([
       [[], false],
       [[], false],
-      [['varsel'], false],
+      [['justering'], false],
     ]);
   });
 
