@@ -397,7 +397,12 @@ describe.each(HJEMLER)(
         const beskrivelsene = gruppe.getAttribute('aria-describedby')!.split(' ');
         const innsigelsen = beskrivelsene.find((id) => id.endsWith('-foer'))!;
         expect(tekst(document.getElementById(innsigelsen)!)).toMatch(
-          foerst === 'bare varselet' ? /[a-z]\.$/ : /P\d [^.]+\.$|med P\d .+\.$/
+          foerst === 'bare varselet'
+            ? /[a-z]\. Innsigelsen/
+            : /P\d [^.]+\. Innsigelsen|med P\d .+\. Innsigelsen/
+        );
+        expect(tekst(document.getElementById(innsigelsen)!)).toMatch(
+          /Innsigelsen gjaldt et annet varsel\.$/
         );
       }
     );

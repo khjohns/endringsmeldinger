@@ -151,11 +151,12 @@ export const SKJEMA = haerdet({
       ? { foer: `${du} ${IKKE_VARSLET.foer} med`, kravposter, etter: ` ${IKKE_VARSLET.etter}.` }
       : { foer: `${du} ${varselet} for`, kravposter, etter: '.' };
   },
-  /** VS-U137 punkt 5: hvorfor innsigelsen ikke er fylt ut. For en kravpost sier spørsmålet det. */
-  innsigelsenGjaldt: ({ utfall, hjemmel, iTideBetyr, kravpost }: Innsigelsesvisning) => {
+  /** Hvorfor innsigelsen ikke er fylt ut. */
+  innsigelsenGjaldt: ({ utfall, hjemmel, iTideBetyr, gjaldt, kravpost }: Innsigelsesvisning) => {
     if (utfall === 'vises')
       return `Innsigelsen gjelder ikke ${kravpost ?? (hjemmel === '33.6.1' ? 'dette kravet' : hjemmel === '33.6.2' ? 'dette svaret' : 'dette varselet')}.`;
-    if (utfall === 'staar' || iTideBetyr === 'gjelder_ikke') return '';
+    if (utfall === 'staar' || (iTideBetyr === 'gjelder_ikke' && gjaldt !== 'annet_varsel'))
+      return '';
     return `Innsigelsen gjaldt et ${hjemmel === '33.6.1' ? 'tidligere krav' : 'annet varsel'}.`;
   },
   gjentarInnsigelsen: 'Svaret gjentar innsigelsen.',
