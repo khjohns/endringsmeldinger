@@ -34,6 +34,7 @@ import type { Utledning } from '../utledning/typer.ts';
 import { kanInngaaIEo } from '../utledning/predikater.ts';
 import { forlengelseneISaken } from '../spor/frist/utledning.ts';
 import { forseringKanVelges, visning } from '../utledning/visning.ts';
+import { vederlagsvarsleneI } from '../spor/vederlag/format.ts';
 import type { Bane } from './bane.ts';
 import { testklokke, tilfeldigeIder, type Klokke, type NyId } from './testmiljoe.ts';
 import {
@@ -325,7 +326,7 @@ export class Kjoering {
     }
     // Et utsagn om særskilt vederlagsjustering viser i forløpene til kravet med den særskilte kravposten.
     const postId = (x: Record<string, unknown>, g: string) =>
-      this.navn.id(x.saerskilt ? `${g}#saerskilt` : g);
+      this.navn.id(x.saerskilt && !g.includes('#') ? `${g}#saerskilt` : g);
     const medId = (liste: unknown) =>
       ((liste ?? []) as Record<string, unknown>[])
         .map((p) => Object.fromEntries(Object.entries(p).filter(([k]) => k !== 'navn')))
@@ -431,6 +432,16 @@ export class Kjoering {
       typeof h.klientregler === 'string' ? REGELSETT[h.klientregler] : this.kjerne.regler;
     const klient = utledJournal(journal, medRegler(klientregler, this.kjerne));
     const k = kommandoFor(h, klient, klientregler, this.navn);
+    // VS-U146 punkt 10: vis til et dokument som allerede er lagt til i forløpet.
+    if (k.type === 'krav' && k.spor === 'vederlag' && Array.isArray(h.viser_til)) {
+      k.innhold.viser_til = (
+        h.viser_til as { varsel: string; dokument: string; dato: string }[]
+      ).map(({ varsel, dokument, dato }) => ({
+        varsel: this.navn.id(varsel),
+        dokument: this.navn.id(dokument),
+        dato,
+      }));
+    }
     const endringsordren = await this.endringsordren(h);
     // #3175: utsagnene påberopelsen bestrider, med etikettene, i EO-saken med koden i `sak`.
     if (endringsordren)
@@ -685,14 +696,35 @@ export class Kjoering {
       this.navn.sett(h.navn, data.krav![0].id);
       // #3175: kravpostene heter `<etikett>#<betegnelse>`, så en post i en endringsordre kan gjelde dem.
       // Den særskilte heter også `<etikett>#saerskilt`.
-      const { kravposter = [] } = data.krav![0] as {
-        kravposter?: { id: string; betegnelse: string; saerskilt?: string }[];
+      const { kravposter = [], viser_til: viserTil = [] } = data.krav![0] as {
+        viser_til?: { id: string; henvisning: { element?: string } }[];
+        kravposter?: {
+          id: string;
+          betegnelse: string;
+          saerskilt?: string;
+          varsler?: {
+            id: string;
+            hjemmel: string;
+            henvisning: { hendelse?: string; element?: string };
+          }[];
+        }[];
       };
-      if (typeof h.navn === 'string')
+      if (typeof h.navn === 'string') {
+        for (const v of viserTil)
+          if (v.henvisning.element && viserTil.length === 1 && this.navn.navngi(v.id) === v.id)
+            this.navn.sett(`${h.navn}#34.1.2`, v.id);
         for (const p of kravposter) {
-          if (p.saerskilt) this.navn.sett(`${h.navn}#saerskilt`, p.id);
+          if (p.saerskilt && kravposter.filter((q) => q.saerskilt).length === 1)
+            this.navn.sett(`${h.navn}#saerskilt`, p.id);
           this.navn.sett(`${h.navn}#${p.betegnelse}`, p.id);
+          for (const v of p.varsler ?? [])
+            if (
+              (v.henvisning.hendelse === rad.event_id || v.henvisning.element) &&
+              this.navn.navngi(v.id) === v.id
+            )
+              this.navn.sett(`${h.navn}#${p.betegnelse}#${v.hjemmel}`, v.id);
         }
+      }
     } else {
       this.navn.sett(h.navn, rad.event_id);
     }
@@ -909,12 +941,40 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
       return hale[0] === 'frist'
         ? (u.spor.frist.varsler['33.4']?.dokument ?? null)
         : (u.spor.vederlag.varsler['34.1.2']?.dokument ?? null);
+    case 'innlegg': {
+      const brev = [...dokumenterI(u.journal)].find((d) => d.id === id(hale[0]));
+      const innlegg = brev?.utsagn.find((x) => x.art === 'innlegg');
+      if (innlegg?.art !== 'innlegg') throw new Forutsetning(`${sti}: innlegget finnes ikke`);
+      const avsnitt = brev?.brevtekst?.find((a) => a.gjelder === innlegg.id);
+      return { gjelder: innlegg.gjelder, laast: avsnitt?.laast, utdypning: avsnitt?.utdypning };
+    }
+    case 'varselvalg': {
+      const krav = u.spor.vederlag.krav.find((x) => x.id === id(hale[0]));
+      if (!krav) throw new Forutsetning(`${sti}: kravet finnes ikke`);
+      const varsler = vederlagsvarsleneI({ krav: [krav], utsagn: [] });
+      // Serveren bruker sin egen klokke. Prøv datoen mot brevet varselet viser til.
+      if (hale[1] === 'brevdato')
+        return varsler.map((v) => {
+          const h = v.henvisning;
+          const brev =
+            'hendelse' in h
+              ? [...dokumenterI(u.journal)].find((d) => d.id === h.hendelse)
+              : undefined;
+          return brev && registrertDato(brev) === h.dato
+            ? { ...v, henvisning: { ...h, dato: 'brevets dato' } }
+            : v;
+        });
+      return varsler;
+    }
     case 'opplysning':
       return fjernet(sti);
     case 'handlinger':
       return handlinger(u, hale[0] as 'TE');
     case 'dato_som_gjelder': {
-      const brev = [...dokumenterI(u.journal)].find((d) => d.id === hendelsenMed(id(hale[0]), u));
+      const hendelse = hendelsenMed(id(hale[0]), u);
+      const dokument = u.dokumentene.find((d) => d.id === hendelse);
+      if (dokument) return dokument.sendt;
+      const brev = [...dokumenterI(u.journal)].find((d) => d.id === hendelse);
       return brev ? registrertDato(brev) : null;
     }
     case 'dato_ved_svar':
@@ -965,6 +1025,8 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
 function hendelsenMed(id: string, u: Utledning): string {
   for (const h of u.journal) {
     if (h.id === id) return id;
+    if (h.art === 'lagt_til' && h.lagtTil.innhold.some((p) => p.id === id || p.varsel_id === id))
+      return h.id;
     if (h.art !== 'dokument') continue;
     const d = h.dokument;
     const ider = [

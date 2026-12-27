@@ -66,7 +66,7 @@ import {
 import { beloep, BroekdelAvOere, heleOere, tilTall } from '../../regler/beloep.ts';
 import type { Subsidiaergrunn } from '../../regler/forhold.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
-import { registrertDato, standpunkterISvaret } from '../../format/leser.ts';
+import { dokumenterI, registrertDato, standpunkterISvaret } from '../../format/leser.ts';
 import { brevene, muligeVarsler, type MuligVarsel } from '../forhold/utledning.ts';
 import {
   avvis,
@@ -95,6 +95,7 @@ import {
   hindrerSvarForSeg,
   kravetByggerPaaVarselet,
   trukneKravSomVarsler,
+  varsleneEtter3412,
   varsleneEtterHjemmelen,
   varseletFoerBrevet,
   varseletForNyttSvar,
@@ -964,6 +965,8 @@ export interface ValgbartIVederlaget extends Omit<MuligVarsel, 'valg'> {
    * kravet selv når totalentreprenøren har vist til varselet.
    */
   bruktAv: string[];
+  /** Varselet er etter § 34.1.2, og et nytt krav bygger på det også uten å vise til det (`varsleneEtter3412`). */
+  byggerPaaUansett: boolean;
   /** Totalentreprenørens siste opplysning om når de ble klar over utgiftene. Et krav kan ikke endre den. */
   klarOverUtgiftene: string | null;
 }
@@ -983,6 +986,11 @@ export function varsleneSomKanVelgesEtter(
   const alle = brukteVarsler(u);
   const mulige = muligeVarsler(u);
   const krav = u.spor.vederlag.gjeldendeKrav;
+  const uansett = new Set(
+    hjemmel === '34.1.2'
+      ? varsleneEtter3412([...dokumenterI(u.journal)], (id) => !u.bortfall[id]).map((v) => v.id)
+      : []
+  );
   const valgbart = (
     valg: ValgbartIVederlaget['valg'],
     fra: MuligVarsel | undefined
@@ -990,9 +998,10 @@ export function varsleneSomKanVelgesEtter(
     const v = valgtVederlagsvarsel({ ...valg, utgifter }, hjemmel, alle, u, midlertidigeIder());
     if ('regel' in v) return [];
     const { henvisning: h } = v;
+    const varsel = h.element ?? v.id;
     return [
       {
-        valg: { ...valg, varsel: h.element ?? v.id },
+        valg: { ...valg, varsel },
         sted: 'dokument' in h ? { dokument: h.dokument } : { hendelse: h.hendelse },
         dato: h.dato,
         art: fra?.art ?? 'varsel',
@@ -1000,6 +1009,7 @@ export function varsleneSomKanVelgesEtter(
         spor: fra?.spor ?? 'vederlag',
         gjelder: v.gjelder ?? fra?.gjelder ?? null,
         bruktAv: krav ? byggerPaa(u, krav, v.id) : [],
+        byggerPaaUansett: uansett.has(varsel),
         klarOverUtgiftene: sisteKunnskapsdato(u, v.id)?.dato ?? null,
       },
     ];
@@ -1758,8 +1768,6 @@ const godkjentVederlagskrav: Sporsenighetsvei['kravet'] = (godkjent, besvart, kr
 /** KA-U92: `Sporsenighetsvei` i vederlaget. */
 export const ENIGHETSVEI_I_VEDERLAGET: Sporsenighetsvei = {
   tallene: beloepeneILagene,
-  // KA-U64: varselet etter punkt 34.4 har ingen virkning på beløpet, men byggherren sier at det kom
-  // for sent.
-  innsigelse: (s) => erInnsigelseIVederlaget(s) || (s.art === 'rettidighet' && !s.iTide),
+  innsigelse: erInnsigelseIVederlaget,
   kravet: godkjentVederlagskrav,
 };

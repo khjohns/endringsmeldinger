@@ -129,7 +129,9 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('gjenoppbyggingen mot testbasen', () => {
       expect(etter.svar).toEqual(foer.get(id)!.svar);
     }
     const rort = await lager.les(saker['rørt av regelendringen']);
-    expect(rort?.visning.spor.vederlag.etiketter).toContain('regel_endret_etter_brevet');
+    // VS-U167: innsigelsen beholder virkningen også når varsel ikke kreves.
+    expect(rort?.visning.spor.vederlag.etiketter).toContain('varsel_kreves_ikke');
+    expect(rort?.visning.spor.vederlag.etiketter).not.toContain('regel_endret_etter_brevet');
     // Kontrollsak: en sak regelendringen ikke rører, får ingen merknad.
     const urort = await lager.les(saker['enighet om beløpet']);
     expect(urort?.visning.spor.vederlag.etiketter).not.toContain('regel_endret_etter_enighet');

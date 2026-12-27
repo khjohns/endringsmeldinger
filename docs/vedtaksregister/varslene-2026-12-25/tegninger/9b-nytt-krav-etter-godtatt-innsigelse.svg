@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1491" width="720" height="1491" font-family="Inter, Arial, Helvetica, sans-serif">
+<title>Eksempel: et nytt krav etter en godtatt innsigelse</title>
+<defs><marker id="p" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 z" fill="#5b6470"/></marker></defs>
+<rect width="720" height="1491" fill="#fff"/>
+<line x1="130" y1="238" x2="130" y2="1139" stroke="#aab3bd" stroke-width="4"/>
+<text x="24" y="50" font-size="34" fill="#16202c" font-weight="700" text-anchor="start">Nytt krav etter en godtatt innsigelse</text>
+<text x="24" y="92" font-size="26" fill="#5b6470" text-anchor="start">Slik løsningen er bygget nå (alternativ A).</text>
+<text x="24" y="126" font-size="26" fill="#5b6470" text-anchor="start">«Krevd» er det saken teller i summen av kravene.</text>
+<rect x="24" y="150" width="24" height="24" rx="4" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<text x="56" y="171" font-size="23" fill="#5b6470" text-anchor="start">Totalentreprenøren</text>
+<rect x="302" y="150" width="24" height="24" rx="4" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
+<text x="334" y="171" font-size="23" fill="#5b6470" text-anchor="start">Byggherren</text>
+<text x="24" y="247" font-size="26" fill="#16202c" font-weight="700" text-anchor="start">5. okt</text>
+<rect x="152" y="206" width="544" height="129" rx="8" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<text x="168" y="244" font-size="26" fill="#16202c" font-weight="700" text-anchor="start">Krever 300 000 kr og 20 dager</text>
+<text x="168" y="276" font-size="25" fill="#16202c" text-anchor="start">Påberopte forholdet 2. oktober</text>
+<line x1="168" y1="289" x2="680" y2="289" stroke="#2b568c" stroke-width="1" opacity=".5"/>
+<text x="168" y="318" font-size="23" fill="#16202c" font-weight="700" text-anchor="start">Krevd 300 000 kr</text>
+<text x="680" y="318" font-size="23" fill="#16202c" text-anchor="end">Ikke sammenfall</text>
+<text x="24" y="392" font-size="26" fill="#16202c" font-weight="700" text-anchor="start">9. okt</text>
+<rect x="152" y="351" width="544" height="129" rx="8" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
+<text x="168" y="389" font-size="26" fill="#16202c" font-weight="700" text-anchor="start">Mener at varselet kom for sent</text>
+<text x="168" y="421" font-size="25" fill="#16202c" text-anchor="start">Er ellers enig i at det er en endring</text>
+<line x1="168" y1="434" x2="680" y2="434" stroke="#8a6a14" stroke-width="1" opacity=".5"/>
+<text x="168" y="463" font-size="23" fill="#16202c" font-weight="700" text-anchor="start">Krevd 300 000 kr</text>
+<text x="680" y="463" font-size="23" fill="#16202c" text-anchor="end">Ikke sammenfall</text>
+<text x="24" y="537" font-size="26" fill="#16202c" font-weight="700" text-anchor="start">14. okt</text>
+<rect x="152" y="496" width="544" height="129" rx="8" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<text x="168" y="534" font-size="26" fill="#16202c" font-weight="700" text-anchor="start">Godtar innsigelsen</text>
+<text x="168" y="566" font-size="25" fill="#16202c" text-anchor="start">Kravet faller bort. Saken er åpen</text>
+<line x1="168" y1="579" x2="680" y2="579" stroke="#2b568c" stroke-width="1" opacity=".5"/>
+<text x="168" y="608" font-size="23" fill="#16202c" font-weight="700" text-anchor="start">Krevd 0 kr</text>
+<text x="680" y="608" font-size="23" fill="#16202c" text-anchor="end">Ikke sammenfall</text>
+<text x="24" y="682" font-size="26" fill="#16202c" font-weight="700" text-anchor="start">16. okt</text>
+<rect x="152" y="641" width="544" height="129" rx="8" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<text x="168" y="679" font-size="26" fill="#16202c" font-weight="700" text-anchor="start">Krever 250 000 kr og 20 dager</text>
+<text x="168" y="711" font-size="25" fill="#16202c" text-anchor="start">Kravet tas imot og venter på svar</text>
+<line x1="168" y1="724" x2="680" y2="724" stroke="#2b568c" stroke-width="1" opacity=".5"/>
+<text x="168" y="753" font-size="23" fill="#16202c" font-weight="700" text-anchor="start">Krevd 250 000 kr</text>
+<text x="680" y="753" font-size="23" fill="#16202c" text-anchor="end">Ikke sammenfall</text>
+<text x="24" y="827" font-size="26" fill="#16202c" font-weight="700" text-anchor="start">20. okt</text>
+<rect x="152" y="786" width="544" height="129" rx="8" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
+<text x="168" y="824" font-size="26" fill="#16202c" font-weight="700" text-anchor="start">Godkjenner 200 000 kr og 14 dager</text>
+<text x="168" y="856" font-size="25" fill="#16202c" text-anchor="start">Hvis varselet kom i tide</text>
+<line x1="168" y1="869" x2="680" y2="869" stroke="#8a6a14" stroke-width="1" opacity=".5"/>
+<text x="168" y="898" font-size="23" fill="#16202c" font-weight="700" text-anchor="start">Krevd 250 000 kr</text>
+<text x="680" y="898" font-size="23" fill="#16202c" text-anchor="end">Ikke sammenfall</text>
+<text x="24" y="972" font-size="26" fill="#16202c" font-weight="700" text-anchor="start">22. okt</text>
+<rect x="152" y="931" width="544" height="160" rx="8" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<text x="168" y="969" font-size="26" fill="#16202c" font-weight="700" text-anchor="start">Godtar beløpet og dagene</text>
+<text x="168" y="1001" font-size="25" fill="#16202c" text-anchor="start">Betinget av at byggherren gir opp</text>
+<text x="168" y="1032" font-size="25" fill="#16202c" text-anchor="start">innsigelsen</text>
+<line x1="168" y1="1045" x2="680" y2="1045" stroke="#2b568c" stroke-width="1" opacity=".5"/>
+<text x="168" y="1074" font-size="23" fill="#16202c" font-weight="700" text-anchor="start">Krevd 250 000 kr</text>
+<text x="680" y="1074" font-size="23" fill="#16202c" text-anchor="end">Betinget: 200 000 kr</text>
+<text x="24" y="1148" font-size="26" fill="#16202c" font-weight="700" text-anchor="start">28. okt</text>
+<rect x="152" y="1107" width="544" height="160" rx="8" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
+<text x="168" y="1145" font-size="26" fill="#16202c" font-weight="700" text-anchor="start">Gir opp innsigelsen</text>
+<text x="168" y="1177" font-size="25" fill="#16202c" text-anchor="start">Totalentreprenøren trenger ikke godta</text>
+<text x="168" y="1208" font-size="25" fill="#16202c" text-anchor="start">en gang til</text>
+<line x1="168" y1="1221" x2="680" y2="1221" stroke="#8a6a14" stroke-width="1" opacity=".5"/>
+<text x="168" y="1250" font-size="23" fill="#16202c" font-weight="700" text-anchor="start">Krevd 250 000 kr</text>
+<text x="680" y="1250" font-size="23" fill="#16202c" text-anchor="end">Gjelder: 200 000 kr</text>
+<circle cx="130" cy="238" r="10" fill="#2b568c"/>
+<circle cx="130" cy="383" r="10" fill="#8a6a14"/>
+<circle cx="130" cy="528" r="10" fill="#2b568c"/>
+<circle cx="130" cy="673" r="10" fill="#2b568c"/>
+<circle cx="130" cy="818" r="10" fill="#8a6a14"/>
+<circle cx="130" cy="963" r="10" fill="#2b568c"/>
+<circle cx="130" cy="1139" r="10" fill="#8a6a14"/>
+<rect x="24" y="1287" width="672" height="182" rx="8" fill="#fff" stroke="#b3261e" stroke-width="3"/>
+<text x="42" y="1327" font-size="27" fill="#16202c" font-weight="700" text-anchor="start">Hvis byggherren ikke svarer på forholdet igjen</text>
+<text x="42" y="1365" font-size="25" fill="#16202c" text-anchor="start">De 200 000 kr og 14 dagene er fortsatt betinget.</text>
+<text x="42" y="1397" font-size="25" fill="#16202c" text-anchor="start">Totalentreprenøren kan sende en ny versjon av</text>
+<text x="42" y="1429" font-size="25" fill="#16202c" text-anchor="start">påberopelsen, som byggherren kan svare på.</text>
+</svg>

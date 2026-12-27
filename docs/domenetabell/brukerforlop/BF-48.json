@@ -184,7 +184,7 @@
             "gjeldende_krav.vederlag": "K-v1",
             "handlinger.TE": {
               "inneholder": [
-                "oppgi_kunnskapsdato:K-v1"
+                "oppgi_kunnskapsdato:K-v1#P2#34.1.3"
               ]
             }
           }
@@ -214,7 +214,7 @@
             "gjeldende_svar.vederlag": "S-v1",
             "handlinger.TE": {
               "inneholder": [
-                "oppgi_kunnskapsdato:K-v1"
+                "oppgi_kunnskapsdato:K-v1#P2#34.1.3"
               ]
             }
           }
@@ -284,7 +284,7 @@
             "gjeldende_svar.vederlag": "S-v1",
             "handlinger.TE": {
               "inneholder": [
-                "oppgi_kunnskapsdato:K-v1"
+                "oppgi_kunnskapsdato:K-v1#P2#34.1.3"
               ]
             }
           }
@@ -329,7 +329,7 @@
             "gjeldende_svar.vederlag": "S-v1",
             "handlinger.TE": {
               "inneholder": [
-                "oppgi_kunnskapsdato:K-v1"
+                "oppgi_kunnskapsdato:K-v1#P2#34.1.3"
               ]
             }
           }

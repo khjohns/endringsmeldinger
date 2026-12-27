@@ -294,9 +294,15 @@ export const VEDERLAGET_I_BLANKETTEN = {
   } satisfies Record<Beregningsregelen | 'justert', string>,
   kreverITillegg: (oppgjoer: string) => `Totalentreprenøren krever i tillegg ${oppgjoer}.`,
   oppgjoeretFor: (oppgjoeret: string, postene: string) => `${oppgjoeret} for ${postene}`,
-  /** OV-U115 punkt 3. */
-  saerskiltITillegg: (postene: string, iSummen: boolean) =>
-    `Den særskilte vederlagsjusteringen kommer i tillegg til ${postene}${iSummen ? ' og er med i summen' : ''}.`,
+  /** OV-U115 punkt 3, OV-U152. `iSummen` er de særskilte kravpostene som er med i summen. */
+  saerskiltITillegg: (saerskilte: string[], andre: string, iSummen: string[]) =>
+    `Den særskilte vederlagsjusteringen i ${liste(saerskilte)} kommer i tillegg til ${andre}${
+      iSummen.length === 0
+        ? ''
+        : iSummen.length === saerskilte.length
+          ? ' og er med i summen'
+          : `, og ${liste(iSummen)} er med i summen`
+    }.`,
   /** OV-U115 punkt 4. */
   ikkeTilbud: (postene: string, flere: boolean) =>
     `Kravet for ${postene} er ikke et tilbud, fordi ${flere ? 'postene' : postene} gjøres opp etter en beregningsregel.`,
@@ -330,6 +336,14 @@ export const VEDERLAGET_I_BLANKETTEN = {
     '34.3.3': (derfor: string) =>
       `at totalentreprenøren ${derfor} bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til`,
   },
+  /** Følgen etter punkt 34.1.2 når saken har et krav svaret ikke gjelder (VS-U163 punkt 2, VS-U164). */
+  varseletGirIkkeKrav: (derfor: string) =>
+    `at totalentreprenøren ${derfor} har tapt retten til å kreve vederlagsjustering på grunnlag av varselet`,
+  svaretGjelderIkkeKravet: (kravet: Blankettledd): Setning => [
+    ' Svaret gjelder ikke kravet på vederlagsjustering i ',
+    kravet,
+    '.',
+  ],
   godkjennerEtterDette: ' Byggherren godkjenner etter dette:',
   ledd: { '34.1.2': ' annet ledd', '34.1.3': ' tredje ledd', '34.3.3': ' første ledd' },
   foererIkkeFrem,
@@ -419,10 +433,18 @@ export const VEDERLAGET_I_BLANKETTEN = {
     }`,
   ],
   varselFoerOppstart: 'Varsel før oppstart',
-  /** LV-U109: standpunktet etter punkt 34.4 står uten følge. `varselbrevet` er et annet brev enn kravet (BL-14). */
-  ikkeVarslet: (foer: Blankettledd | null, varselet: Setning | null): Setning => [
+  /**
+   * LV-U109: standpunktet etter punkt 34.4 står uten følge. `varselet` står i et annet brev enn
+   * kravet (BL-14), og `mente` er det innsigelsen i `foer` gikk ut på (VS-U146 punkt 13).
+   */
+  ikkeVarslet: (
+    foer: Blankettledd | null,
+    varselet: Setning | null,
+    mente: MenerOmVarselet
+  ): Setning => [
     `Byggherren gjør gjeldende at ${IKKE_VARSLET}`,
     ...(foer ? [', jf. innsigelsen i ', foer] : []),
+    ...(foer && mente !== 'for_sent' ? [` om at varselet ${FEILET_VED_VARSELET[mente]}`] : []),
     '.',
     ...(varselet ? [' Innsigelsen gjelder ', ...varselet, '.'] : []),
   ],
@@ -473,12 +495,12 @@ export const VEDERLAGET_I_BLANKETTEN = {
   enhetspriseneISammendraget: (justert: boolean) =>
     justert ? 'Justerte enhetspriser' : 'Kontraktens enhetspriser',
   varselISammendraget: {
-    rettidigheten: (hjemmel: Hjemmel, iTide: boolean, mener?: MenerOmVarselet) =>
+    rettidigheten: (hjemmel: Hjemmel, iTide: boolean, mener: MenerOmVarselet = 'for_sent') =>
       iTide
         ? `Byggherren gir opp innsigelsen etter punkt ${hjemmel}.`
-        : hjemmel === '34.4'
+        : hjemmel === '34.4' && mener === 'for_sent'
           ? `Byggherren gjør gjeldende at ${IKKE_VARSLET} (punkt 34.4).`
-          : `Byggherren gjør gjeldende at varselet etter punkt ${hjemmel} ${mener === 'mangler' ? 'mangler' : mener === 'for_sent_og_mangler' ? 'mangler og uansett kom for sent' : 'kom for sent'}.`,
+          : `Byggherren gjør gjeldende at varselet etter punkt ${hjemmel} ${FEILET_VED_VARSELET[mener]}.`,
     /** VS-U137 punkt 12. */
     gjelderIkke: (hjemmel: Hjemmel, annetVarsel: boolean) =>
       `Byggherrens innsigelse etter punkt ${hjemmel} gjelder ikke ${annetVarsel ? 'varselet kravposten viser til nå' : 'kravposten'}.`,

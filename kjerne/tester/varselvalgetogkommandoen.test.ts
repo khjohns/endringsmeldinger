@@ -16,7 +16,7 @@ import {
 import { varsleneOmVederlaget } from '../spor/vederlag/utledning.ts';
 import { varseletFoerBrevet } from '../utledning/varslene.ts';
 import { SOM_BREV } from './brevet.ts';
-import { type Data, FRISTKRAV, PAABEROPELSE, sak, vederlagskrav } from './brevsak.ts';
+import { type Data, FRISTKRAV, PAABEROPELSE, sak, svar, vederlagskrav } from './brevsak.ts';
 
 type Sak = ReturnType<typeof sak>;
 type Hjemmel = '34.1.2' | '34.1.3' | '34.3.3' | '34.4';
@@ -252,6 +252,60 @@ describe('varselet etter at et krav bygger på det (VS-U146 punkt 9 til 11 og 17
     expect(kort(naa)).toEqual([
       { art: 'varsel', hjemmel: '34.4', dato: '2026-09-18', bruktAv: [p2] },
     ]);
+  });
+
+  it('sier hvilke varsler etter punkt 34.1.2 et nytt krav bygger på uten å vise til dem (VS-U163 punkt 2, VS-U164)', () => {
+    const s = sak();
+    s.send('TE', {
+      ...PAABEROPELSE,
+      innhold: {
+        hovedkategori: 'svikt',
+        underkategori: 'medvirkning',
+        klar_over_forholdet: '2026-09-25',
+      },
+    });
+    const uansett = () =>
+      valgbare(s, '34.1.2').map((v) => [v.valg.varsel, v.byggerPaaUansett] as const);
+    const sendVarsel = (hjemmel: string) =>
+      (s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel }] }).data.utsagn as Data[])[0]!
+        .id as string;
+    const eget = sendVarsel('34.1.2');
+    const omFristen = sendVarsel('33.4');
+    s.send('TE', dokument('34.1.2', '2026-09-20'));
+    const [iDokumentet] = valgbare(s, '34.1.2').filter((v) => 'dokument' in v.sted);
+    const paaberopelsen = s.u().spor.forhold.krav[0]!.id;
+    expect(new Map(uansett())).toEqual(
+      new Map([
+        [paaberopelsen, false],
+        [eget, true],
+        [omFristen, false],
+        [iDokumentet!.valg.varsel, false],
+      ])
+    );
+
+    s.send('TE', krev({})(s));
+    const foerste = kravet(s)!.id;
+    expect(new Map(uansett()).get(foerste), 'et tidligere krav').toBe(true);
+    const senere = sendVarsel('34.1.2');
+    s.send('TE', { type: 'viser_til_varsel', til: [iDokumentet!.valg] });
+    const vistTil = valgbare(s, '34.1.2').find((v) => 'dokument' in v.sted)!;
+    expect(vistTil.byggerPaaUansett, 'varselet det er vist til').toBe(true);
+    expect(new Map(uansett()).get(senere), 'varselet sendt etter kravet').toBe(true);
+    // Utfallet av feltet: byggherren svarer på varslene i svaret på det nye kravet.
+    const forSeg = {
+      type: 'brev',
+      svar: [svar('vederlag', senere, { varslet_i_tide: false }, {}, null)],
+    };
+    expect(s.avvist('BH', forSeg)).toBeNull();
+    s.send('TE', krev({})(s));
+    expect(s.avvist('BH', forSeg)).toBe('KRAVET_BYGGER_PAA_VARSELET');
+
+    s.send('TE', { type: 'trekk', spor: 'vederlag' });
+    expect(new Map(uansett()).get(foerste), 'et trukket krav').not.toBe(true);
+    expect(
+      valgbare(s, '34.3.3').some((v) => v.byggerPaaUansett),
+      'feltet gjelder bare punkt 34.1.2'
+    ).toBe(false);
   });
 
   it('kan velges når dokumentet er rettet og varselet tatt bort, men bare når kravet bygger på det', () => {

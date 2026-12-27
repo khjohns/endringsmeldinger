@@ -140,12 +140,12 @@ describe('kravet (eksempel 1 og 2)', () => {
     expect(linjer).toContain('Kostnadsoverslag 90 000 kr');
     expect(linjer).toContain('\tSum krevd med fast beløp\t\t315 000 kr');
     expect(linjer).toContain(
-      'Totalentreprenøren krever i tillegg oppgjør etter regning for P2. Den særskilte vederlagsjusteringen kommer i tillegg til P1, P2 og P3 og er med i summen. Kravet for P2 er ikke et tilbud, fordi P2 gjøres opp etter en beregningsregel.'
+      'Totalentreprenøren krever i tillegg oppgjør etter regning for P2. Den særskilte vederlagsjusteringen i P4 kommer i tillegg til P1, P2 og P3 og er med i summen. Kravet for P2 er ikke et tilbud, fordi P2 gjøres opp etter en beregningsregel.'
     );
   });
 
   it('den særskilte justeringen kommer i tillegg også når ingen kravpost har beløp (OV-U115 punkt 3)', () => {
-    const tillegget = 'Den særskilte vederlagsjusteringen kommer i tillegg til P1';
+    const tillegget = 'Den særskilte vederlagsjusteringen i P2 kommer i tillegg til P1';
     const medSaerskilt = medKravet([REGNING, PRODUKTIVITET], {}, PAABEROPELSE).krav;
     expect(delen(medSaerskilt, 'Vederlagsjustering')).toContain(
       `${tillegget}. Kravet for P1 er ikke et tilbud, fordi P1 gjøres opp etter en beregningsregel.`
@@ -154,6 +154,25 @@ describe('kravet (eksempel 1 og 2)', () => {
     // OV-U115 punkt 4: et krav med bare tilbud har ingen setning om beregningsregelen.
     expect(delen(medKravet([FAST_P1, PRODUKTIVITET]).krav, 'Vederlagsjustering')).toContain(
       `${tillegget} og er med i summen.`
+    );
+  });
+
+  it('med flere særskilte kravposter sier brevet hvilke de er, og hvilke som er med i summen (OV-U152)', () => {
+    const utenBeloep = {
+      ...REGNING,
+      beskrivelse: 'Nedsatt produktivitet for betong',
+      saerskilt: 'produktivitet',
+    };
+    const setningen = (kravposter: Data[]) =>
+      delen(medKravet(kravposter, {}, PAABEROPELSE).krav, 'Vederlagsjustering').join('\n');
+    expect(setningen([FAST_P1, PRODUKTIVITET, PRODUKTIVITET])).toContain(
+      'Den særskilte vederlagsjusteringen i P2 og P3 kommer i tillegg til P1 og er med i summen.'
+    );
+    expect(setningen([FAST_P1, PRODUKTIVITET, utenBeloep])).toContain(
+      'Den særskilte vederlagsjusteringen i P2 og P3 kommer i tillegg til P1, og P2 er med i summen.'
+    );
+    expect(setningen([FAST_P1, FAST_P2, utenBeloep, utenBeloep])).toContain(
+      'Den særskilte vederlagsjusteringen i P3 og P4 kommer i tillegg til P1 og P2.'
     );
   });
 
@@ -417,7 +436,7 @@ describe('svaret på varslene om enhetsprisene for seg (VS-U146 punkt 16 og V7)'
     });
     expect(linjene(r).filter((l) => /^[23] .*\t/.test(l))).toEqual([
       '2 Varsel om justering av enhetsprisene\tVarsel om justering av enhetsprisene\tByggherren gjør gjeldende at varselet etter punkt 34.3.3 kom for sent. Byggherren godtar at enhetsprisene justeres hvis byggherren har risikoen og innsigelsen etter punkt 34.3.3 ikke fører frem.',
-      '3 Varsel om justering av enhetsprisene\tVarsel om justering av enhetsprisene\tByggherren har ingen innsigelse mot varselet etter punkt 34.3.3. Byggherren bestrider at enhetsprisene skal justeres.',
+      '3 Varsel om justering av enhetsprisene\tVarsel om justering av enhetsprisene\tByggherren bestrider at enhetsprisene skal justeres.',
     ]);
   });
 });
@@ -447,6 +466,92 @@ describe('varselet om regningsarbeid (eksempel 6 A, LV-U109)', () => {
       'Godkjent Regningsarbeid',
     ]);
   });
+});
+
+describe('byggherren mener at varselet etter punkt 34.4 mangler (VS-U146 punkt 14)', () => {
+  const rutensNavn = 'Varsel før oppstart punkt 34.4 ';
+  const medInnsigelsen = (mener?: string) => ({
+    ...REGNING_FOR_SENT,
+    ...(mener ? { mener_om_varselet: mener } : {}),
+  });
+  const ruten = (r: Journalrad) =>
+    linjene(r)
+      .find((l) => l.startsWith(rutensNavn))
+      ?.slice(rutensNavn.length);
+
+  it.each([
+    ['mangler', 'Byggherren gjør gjeldende at varselet mangler.'],
+    [
+      'for_sent_og_mangler',
+      'Byggherren gjør gjeldende at varselet mangler, og at varselet i kravet uansett kom for sent.',
+    ],
+    [
+      'for_sent',
+      'Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt.',
+    ],
+  ])('svaret på kravposten med «%s» sier det byggherren har valgt', (mener, setningen) => {
+    const { s } = medKravet([REGNING], {}, PAABEROPELSE);
+    expect(ruten(svarer(s, { P1: medInnsigelsen(mener) }))).toBe(setningen);
+  });
+
+  it.each([
+    ['mangler', 'varselet etter punkt 34.4 mangler.'],
+    ['for_sent_og_mangler', 'varselet etter punkt 34.4 mangler og uansett kom for sent.'],
+    ['for_sent', 'totalentreprenøren ikke varslet før arbeidet ble igangsatt (punkt 34.4).'],
+  ])('sammendraget med «%s» sier det byggherren har valgt', (mener, setningen) => {
+    const s = sak();
+    s.send('TE', SVIKT);
+    const varselet = s.send('TE', {
+      type: 'send_varsel',
+      varsler: [{ hjemmel: '34.4', arbeid: 'Pumping' }],
+    }).data.utsagn as Data[];
+    const r = s.send('BH', {
+      type: 'brev',
+      svar: [
+        svar('forhold', s.krav('forhold'), { resultat: 'avslaatt' }),
+        svar(
+          'vederlag',
+          varselet[0]!.id as string,
+          { varslet_i_tide: false, mener_om_varselet: mener },
+          {},
+          null
+        ),
+      ],
+    });
+    expect(linjene(r).find((l) => /^2 .*\t/.test(l))).toMatch(
+      new RegExp(`\tByggherren gjør gjeldende at ${setningen.replace(/[().]/g, '\\$&')}$`)
+    );
+  });
+
+  it.each([
+    [
+      'for_sent',
+      'mangler',
+      /^Byggherren gjør gjeldende at varselet mangler, jf\. innsigelsen i .+ om at varselet kom for sent\.$/,
+    ],
+    [
+      'mangler',
+      'for_sent',
+      /^Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt, jf\. innsigelsen i .+ om at varselet mangler\.$/,
+    ],
+    [
+      'for_sent',
+      'for_sent',
+      /^Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt, jf\. innsigelsen i [^,]+ av [^,]+ 2026\.$/,
+    ],
+  ])(
+    'gikk innsigelsen først ut på «%s» og nå på «%s», sier brevet hva den gikk ut på (VS-U146 punkt 13)',
+    (foer, naa, setningen) => {
+      const { s } = medKravet([REGNING], {}, PAABEROPELSE);
+      svarer(s, { P1: medInnsigelsen(foer) });
+      const r = s.send('BH', {
+        type: 'revisjon',
+        erstatter: s.u().spor.vederlag.gjeldendeSvar!.id,
+        svar: vederlagssvar(s, { P1: medInnsigelsen(naa) }, {}, null),
+      });
+      expect(ruten(r)).toMatch(setningen);
+    }
+  );
 });
 
 describe('begrunnelser og varsler på tvers av delene', () => {

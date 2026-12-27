@@ -377,6 +377,44 @@ describe('brevet med svaret på varselet (VS-U77 punkt 30–34, VS-U79)', () => 
     ]);
   });
 
+  it.each([[true], [false]])(
+    'etter punkt 34.3.3 sier brevet ikke noe om varselet når byggherren aldri har hatt en innsigelse mot det, med godtar_justering %s (VS-U146 punkt 16)',
+    (godtar) => {
+      const s = sak();
+      s.send('TE', PAABEROPELSE);
+      const varselet = () =>
+        (
+          s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.3.3', arbeid: 'Spunt' }] })
+            .data.utsagn as Data[]
+        )[0]!.id as string;
+      const [foerste, andre] = [varselet(), varselet()];
+      // Innsigelsen mot det første varselet er ikke mot det andre.
+      s.send('BH', brev(foerste, { varslet_i_tide: false, godtar_justering: true }));
+      const uten = laast(
+        s.send('BH', brev(andre, { varslet_i_tide: true, godtar_justering: godtar }))
+      ).join('\n\n');
+      expect(uten).toContain('Justering av enhetsprisene');
+      expect(uten).not.toMatch(/innsigelse|kom for sent/i);
+
+      // Punkt 12: innsigelsen gis opp i det neste svaret. Etter det har byggherren ingen.
+      const paaNytt = () =>
+        laast(
+          s.send('BH', {
+            type: 'revisjon',
+            erstatter: s
+              .u()
+              .spor.vederlag.svarPaaVarsler.filter((x) => x.gjelder === foerste)
+              .at(-1)!.id,
+            svar: brev(foerste, { varslet_i_tide: true, godtar_justering: godtar }).svar[0],
+          })
+        ).join('\n\n');
+      expect(paaNytt()).toContain('Byggherren gir opp innsigelsen i brev 4 av');
+      expect(paaNytt()).toContain(
+        'Byggherren har ingen innsigelse mot varselet etter punkt\u00a034.3.3.'
+      );
+    }
+  );
+
   it('etter punkt 34.4 sier brevet at totalentreprenøren ikke varslet før arbeidet ble igangsatt, uten følge, og et nytt svar gir opp innsigelsen uttrykkelig (LV-U109, punkt 31 og 33)', () => {
     const { s, varsel } = medVarsel('34.4');
     s.send('BH', brev(varsel, { varslet_i_tide: false }));
@@ -526,14 +564,12 @@ describe('byggherren mener at varselet mangler, i svaret på et varsel ingen kra
       expect.objectContaining({ art: 'rettidighet', hjemmel, iTide: false, mener })
     );
     const tekst = laast(s.journal.at(-1)!).join(' ');
-    // Setningen etter punkt 34.4 er den samme for alle innsigelsene, som i svaret på kravet.
     expect(tekst).toContain(
-      hjemmel === '34.4'
-        ? 'Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt'
-        : mener === 'mangler'
-          ? 'Byggherren gjør gjeldende at varselet mangler'
-          : 'Byggherren gjør gjeldende at varselet mangler, og at varselet'
+      mener === 'mangler'
+        ? 'Byggherren gjør gjeldende at varselet mangler'
+        : 'Byggherren gjør gjeldende at varselet mangler, og at varselet'
     );
+    expect(tekst).not.toContain('ikke varslet før');
     expect(svaret.beslutningsgrunnlag.linje!.replaceAll('\u00a0', ' ')).toContain(
       mener === 'mangler' ? ' mangler' : ' mangler og uansett kom for sent'
     );

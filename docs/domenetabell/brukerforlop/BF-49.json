@@ -1,7 +1,7 @@
 {
   "id": "BF-49",
   "tittel": "Partene legger til korrespondanse sendt utenfor løsningen",
-  "brukerhistorie": "En part legger til i saken et brev, en e-post, et møtereferat eller et annet dokument partene har sendt hverandre utenfor løsningen, med typen, avsenderen, datoen, dokumentet og beskrivelsen, og sier hva det er etter kontrakten: dokumentasjon, varsel, krav, svar eller aksept. Avsenderen får samme virkning som om det var sendt fra løsningen, med datoen det ble sendt. BH legger til et svar på vederlaget som ikke sier noe om varselet der BHs innsigelse står, uten at svaret får innsigelsen som eget utsagn.",
+  "brukerhistorie": "En part legger til i saken et brev, en e-post, et møtereferat eller et annet dokument partene har sendt hverandre utenfor løsningen, med typen, avsenderen, datoen, dokumentet og beskrivelsen, og sier hva det er etter kontrakten: dokumentasjon, varsel, krav, svar eller aksept. Dokumentet har datoen det ble sendt og endrer ikke utfallet. BH svarer på et varsel i et dokument i et innlegg, og gjør innsigelsen i svaret på kravet.",
   "status": "kjørbar",
   "utgangspunkt": {
     "start": null,
@@ -138,18 +138,12 @@
       "til": "2026-10-05"
     },
     {
-      "handling": "brev",
+      "handling": "innlegg",
+      "part": "BH",
       "navn": "D4",
-      "svar": [
-        {
-          "spor": "vederlag",
-          "navn": "S-v1",
-          "gjelder": "V-v#varsel",
-          "varslet_i_tide": false,
-          "utdypning": "Varselet etter punkt 34.3.3 kom for sent.",
-          "godtar_justering": true
-        }
-      ]
+      "gjelder": "V-v",
+      "tittel": "Svar på varselet",
+      "utdypning": "Varselet etter punkt 34.3.3 kom for sent."
     },
     {
       "handling": "tiden_gaar",
@@ -305,7 +299,7 @@
               "varslet_i_tide": false
             }
           ],
-          "utdypning": "Varselet for den andre kravposten kom for sent, som gjort gjeldende i brev 4."
+          "utdypning": "Varselet for den andre kravposten kom for sent, som gjort gjeldende i innlegget 5. oktober 2026."
         }
       ]
     },
@@ -399,6 +393,28 @@
             "registrert.R1": true,
             "registrert.V-v": true
           }
+        },
+        {
+          "rolle": "mal",
+          "kilde": [
+            "OV-U150",
+            "VS-U146"
+          ],
+          "prov": {
+            "handling": "brev",
+            "svar": [
+              {
+                "spor": "vederlag",
+                "gjelder": "V-v#varsel",
+                "varslet_i_tide": false,
+                "godtar_justering": true
+              }
+            ]
+          },
+          "forventet": {
+            "avvist": true,
+            "regel": "INGEN_VARSEL"
+          }
         }
       ],
       "forstaaelse": [
@@ -432,7 +448,7 @@
     {
       "id": "bh-svarer-med-innsigelsen-som-staar",
       "etter": 10,
-      "beskrivelse": "BH har i brev 4 gjort gjeldende at varselet etter punkt 34.3.3 kom for sent. TE har sendt et nytt krav i brev 5, der den nye kravposten viser til varselet. BH legger til e-posten 10.10.2026 som svar (variant C).",
+      "beskrivelse": "BH har i innlegget på dokumentet gjort gjeldende at varselet etter punkt 34.3.3 kom for sent. TE har sendt et nytt krav i brev 5, der den nye kravposten viser til varselet. BH legger til e-posten 10.10.2026 som svar (variant C).",
       "kontroller": [
         {
           "rolle": "forutsetning",
@@ -441,7 +457,12 @@
           ],
           "forventet": {
             "gjeldende_krav.vederlag": "K-v2",
-            "gjeldende_svar.vederlag": null
+            "gjeldende_svar.vederlag": null,
+            "innlegg.D4": {
+              "gjelder": "V-v",
+              "laast": "Byggherren viser til totalentreprenørens e-post av 25. september 2026:",
+              "utdypning": "Varselet etter punkt 34.3.3 kom for sent."
+            }
           }
         }
       ],
@@ -454,10 +475,9 @@
           ]
         },
         {
-          "tekst": "BH ser innsigelsen med brevet den sto i, og tar stilling til om den gjelder kravposten, uten forhåndsvalg (U-7).",
+          "tekst": "BH ser varselet kravposten viser til, og tar stilling til om det kom i tide, uten forhåndsvalg (U-7).",
           "kilde": [
-            "VS-U137",
-            "LV-U42"
+            "VS-U146"
           ]
         }
       ]
@@ -667,7 +687,7 @@
       ],
       "forstaaelse": [
         {
-          "tekst": "BH ser ved P1 i svarskjemaet og i tråden at varselet er det eldre kravet, med brevet omtalt med parten, typen og datoen og datoen det ble sendt. Innsigelsen fra brev 4 gjelder varselet for den andre kravposten, og BH tar stilling til den der, ikke ved P1 (U-15).",
+          "tekst": "BH ser ved P1 i svarskjemaet og i tråden at varselet er det eldre kravet, med brevet omtalt med parten, typen og datoen og datoen det ble sendt. Innlegget gjelder varselet for den andre kravposten, og BH tar stilling til det der, ikke ved P1 (U-15).",
           "kilde": [
             "VS-U137",
             "OV-U120",
@@ -697,7 +717,7 @@
       ],
       "forstaaelse": [
         {
-          "tekst": "TE ser at byggherren har tatt stilling til varselet for P1, som er det eldre kravet, og at innsigelsen mot det andre varselet fortsatt står.",
+          "tekst": "TE ser at byggherren har tatt stilling til varselet for P1, som er det eldre kravet, og at byggherren har en innsigelse mot det andre varselet.",
           "kilde": [
             "OV-U120",
             "VS-U80"
