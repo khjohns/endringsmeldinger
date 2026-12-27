@@ -138,7 +138,7 @@ export interface VederlagetISakslisten {
    * `uten_fast_beloep` er betegnelsene på kravpostene uten fast beløp i det første laget, som
    * `beloep` ikke regner med (OV-U73, svar 6 A i #1663).
    */
-  enighet: (BeloepeneIEnigheten & { virkning: Enighetsvirkning | null }) | null;
+  enighet: (BeloepeneIEnigheten & { virkning: Enighetsvirkning }) | null;
 }
 
 /** Det partene er enige om i vederlaget. */
@@ -147,6 +147,7 @@ export interface BeloepeneIEnigheten {
   uten_fast_beloep: string[];
   /** Oppgjøret for hver post uten fast sum, med betegnelsen til posten. */
   oppgjoersformer?: { post: string; oppgjoer: Formutfall }[];
+  /** Betegnelsene på kravpostene som venter på tilbud, og som enigheten ikke gjelder (OV-U115 punkt 25). */
   venter_paa_tilbud?: string[];
   /**
    * Bare når kravet mot det bestridte i en endringsordre er avslått: postene som står som før
@@ -176,20 +177,23 @@ function vederlagssvaretISakslisten(u: Utledning): VederlagetISakslisten['svar']
   };
 }
 
-function beloepeneIEnigheten(
+/** Enigheten om kravpostene som ikke venter på tilbud, eller `null` når alle venter. */
+function enighetenIVederlaget(
   u: Utledning,
   enighet: EnighetIRapporten['enighet'],
   krav: Utledning['spor']['vederlag']['krav']
-): BeloepeneIEnigheten {
-  const { beloep: beloepet, avslaatt } = vederlagetIEnigheten(u, enighet);
+): (BeloepeneIEnigheten & { virkning: Enighetsvirkning | null }) | null {
   const svar = u.svar[enighet.grunnlag.svar].svar;
-  const venter = kravposterI(krav.find((k) => k.id === svar.gjelder)!)
-    .filter((p) => venterPaaTilbud(svar, p.id))
-    .map((p) => p.betegnelse);
+  const poster = kravposterI(krav.find((k) => k.id === svar.gjelder)!);
+  const venter = poster.filter((p) => venterPaaTilbud(svar, p.id));
+  if (venter.length === poster.length) return null;
+  const avgjorte = poster.filter((p) => !venter.includes(p)).map((p) => p.id);
+  const { beloep: beloepet, avslaatt } = vederlagetIEnigheten(u, enighet);
   const { uten_fast_beloep: uten = [], oppgjoersformer } = enighet.grunnlag.utfall;
-
+  const erGjeldende = slikDenVises(u).spor.vederlag.enighet === enighet;
   return {
-    ...(venter.length ? { venter_paa_tilbud: venter } : {}),
+    virkning: erGjeldende ? enighetenVises(u, 'vederlag', avgjorte) : null,
+    ...(venter.length ? { venter_paa_tilbud: venter.map((p) => p.betegnelse) } : {}),
     beloep: beloepet,
     uten_fast_beloep: posteneUtenFastBeloep(uten, krav),
     ...(oppgjoersformer && {
@@ -204,16 +208,11 @@ function beloepeneIEnigheten(
 
 export function vederlagetISakslisten(u: Utledning): VederlagetISakslisten {
   const s = slikDenVises(u).spor.vederlag;
-  const virkning = enighetenVises(u, 'vederlag');
+  const enighet = s.enighet && enighetenIVederlaget(u, s.enighet, s.krav);
   return {
     krav: s.gjeldendeKrav ? beloepene(fasteBeloepIKravet(s.gjeldendeKrav)) : null,
     svar: vederlagssvaretISakslisten(u),
-    enighet: s.enighet
-      ? {
-          ...beloepeneIEnigheten(u, s.enighet, s.krav),
-          virkning,
-        }
-      : null,
+    enighet: enighet?.virkning ? { ...enighet, virkning: enighet.virkning } : null,
   };
 }
 
@@ -274,9 +273,8 @@ export function vederlagetIRapporten(
       ),
     },
     svar: vederlagssvaretIRapporten(u),
-    enigheter: enigheter.map(({ enighet, virkning, kravet }) => ({
-      virkning,
-      ...beloepeneIEnigheten(u, enighet, [kravet]),
-    })),
+    enigheter: enigheter.flatMap(
+      ({ enighet, kravet }) => enighetenIVederlaget(u, enighet, [kravet]) ?? []
+    ),
   };
 }

@@ -15,6 +15,10 @@ import { enighetensVirkning, kraveneErAvgjort } from '../utledning/predikater.ts
 import { sakslinjen, visning } from '../utledning/visning.ts';
 import { rapporten } from '../utledning/rapport.ts';
 import { lagIVederlaget } from '../spor/vederlag/kommando.ts';
+import { minnebane } from './bane.ts';
+import { sakskodeFra } from './brukerforloep.ts';
+import { kjoer } from './kjoerer.ts';
+import type { Handling } from './klient.ts';
 
 const regning = { beskrivelse: 'Graving', oppgjoersform: 'regningsarbeid' };
 const fast = { beskrivelse: 'Betong', oppgjoersform: 'tilbud', beloep: 100 };
@@ -287,5 +291,113 @@ describe('krav om tilbud (OV-U115 punkt 5a og 25)', () => {
     s.send('TE', vederlagskrav([{ ...fast, id: p.id, beloep: 150 }]));
     s.send('BH', brev(s, { P1: fullt }));
     avklart(s, true);
+  });
+
+  it.each([
+    ['avklart', 'virksom', 'godkjent'],
+    ['omtvistet', 'betinget', 'avslaatt'],
+  ])(
+    'enigheten om de andre postene har virkning når en post venter og forholdet er %s',
+    (_, virkning, forholdet) => {
+      const s = medKrav(regning, fast);
+      if (forholdet === 'avslaatt')
+        s.send('BH', {
+          type: 'revisjon',
+          erstatter: s.u().spor.forhold.gjeldendeSvar!.id,
+          svar: svar('forhold', s.krav('forhold'), {
+            resultat: 'avslaatt',
+            grunnlag_varslet_i_tide: true,
+          }),
+        });
+      s.send('BH', brev(s, { P1: kreverTilbud, P2: fullt }));
+      godta(s);
+      const ventet = { virkning, beloep: 100, venter_paa_tilbud: ['P1'] };
+      expect(vederlagetIRapporten(s).enigheter).toMatchObject([ventet]);
+      expect(sakslinjen(s.u()).vederlag.enighet).toMatchObject(ventet);
+      avklart(s, false);
+    }
+  );
+
+  it('det er ingen enighet å vise når alle postene i svaret venter på tilbud', () => {
+    const s = medKrav(regning);
+    s.send('BH', brev(s, { P1: kreverTilbud }));
+    godta(s);
+    expect(vederlagetIRapporten(s).enigheter).toEqual([]);
+    expect(sakslinjen(s.u()).vederlag.enighet).toBeNull();
+    s.send(
+      'TE',
+      vederlagskrav([{ ...fast, id: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id }])
+    );
+    expect(vederlagetIRapporten(s).enigheter).toEqual([]);
+  });
+
+  it('en post som venter, holder ikke differansen for den andre gruppen åpen (EO-U59 regel 4)', async () => {
+    const post = (navn: string, beloep: number, mer: Data = {}): Data => ({
+      spor: 'vederlag',
+      gjelder: [],
+      oppgjoersform: 'tilbud',
+      navn,
+      omtale: `Arbeidet i ${navn}.`,
+      beloep,
+      ...mer,
+    });
+    const steg = [
+      {
+        handling: 'utstede_endringsordre',
+        sak: 'EO-1',
+        sakstittel: 'Endringsordren EO-1',
+        omfatter: [],
+        beskrivelse: 'Endringen byggherren pålegger.',
+        poster: [post('V1', 100), post('V2', 200, { saerskilt: 'produktivitet' })],
+      },
+      {
+        handling: 'krav',
+        sak: 'KOE-2',
+        spor: 'forhold',
+        navn: 'K2-g',
+        underkategori: 'endringsordre',
+        bestrider: { sak: 'EO-1', utsagn: ['V1', 'V2'] },
+      },
+      {
+        handling: 'krav',
+        sak: 'KOE-2',
+        spor: 'vederlag',
+        navn: 'K2-v',
+        kravposter: [{ oppgjoersform: 'regningsarbeid' }],
+        produktivitet: 300,
+      },
+      {
+        handling: 'brev',
+        sak: 'KOE-2',
+        navn: 'S2',
+        svar: [
+          { spor: 'forhold', navn: 'S2-g', resultat: 'godkjent' },
+          {
+            spor: 'vederlag',
+            navn: 'S2-x',
+            kravposter: [{ post: 'P1', metode_akseptert: false, krever_tilbud: true }],
+            produktivitet: { varslet_i_tide: true, vurdering: 'delvis', godkjent_belop: 250 },
+          },
+        ],
+      },
+      { handling: 'aksept', sak: 'KOE-2', spor: 'vederlag', svar: 'S2-x' },
+    ] as unknown as Handling[];
+    const saker = ['EO-1', 'KOE-2'].map((kode) => {
+      const sakskode = sakskodeFra(kode);
+      return minnebane({ sakstittel: `Saken ${kode}`, sakskode, tom: sakskode.kode === 'eo' });
+    });
+    const k = await kjoer(
+      { id: 'tilbudet', rader: [], start: null, steg, kontroller: [] },
+      minnebane(),
+      { saker }
+    );
+    expect(k.sist?.utfall, 'kontrollsak').toMatchObject({ godtatt: true });
+    const koe = rapporten(await k.sakene(), '2026-10-20').koene.find((x) => x.bestrider)!;
+    expect(
+      koe.bestrider!.differansene.map(({ differanse, enige }) => ({ differanse, enige }))
+    ).toEqual([
+      { differanse: null, enige: false },
+      { differanse: 0, enige: true },
+    ]);
   });
 });

@@ -70,8 +70,9 @@ export function visesSomBortfalt(u: Utledning, spor: Spor): boolean {
  */
 export const enighetenVises = (
   u: Utledning,
-  spor: Spor
+  spor: Spor,
+  poster?: readonly string[]
 ): ReturnType<typeof enighetensVirkning> | 'uten_virkning' =>
   visesSomBortfalt(u, spor)
     ? u.bortfalt[spor].enighet && 'uten_virkning'
-    : enighetensVirkning(u, spor);
+    : enighetensVirkning(u, spor, poster);

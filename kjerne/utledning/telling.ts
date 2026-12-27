@@ -382,8 +382,6 @@ function koen({ sakId: sak, u }: SakITellingen): KoenITellingen {
   const vederlag = stillingen(u, 'vederlag', bestrider);
   const frist = stillingen(u, 'frist', bestrider);
   const kravene = new Set(kraveneSomStaar(u).map((k) => k.gjelder));
-  // GR-U7: en betinget enighet er ikke nok, fordi forholdet da fortsatt er omtvistet.
-  const enige = enighetensVirkning(u, 'vederlag') === 'virksom';
   const krav = u.spor.vederlag.gjeldendeKrav;
   const { sum, utenFastBeloep } =
     krav && (vederlag === 'krevd' || vederlag === 'uten_beloep')
@@ -401,6 +399,9 @@ function koen({ sakId: sak, u }: SakITellingen): KoenITellingen {
           differansene: (['vederlagsjustering', 'produktivitet'] as const).flatMap((g) => {
             const iGruppen = bestridt.filter((b) => gruppen(b) === g);
             const krav = kravetIGruppen(u, g).filter((k) => kravene.has(k.post.gjelder));
+            // GR-U7: en betinget enighet er ikke nok, fordi forholdet da fortsatt er omtvistet.
+            const poster = krav.map((k) => k.post.gjelder);
+            const enige = enighetensVirkning(u, 'vederlag', poster) === 'virksom';
             return iGruppen.length ? [differansen(krav, iGruppen, enige)] : [];
           }),
           fristkrav:
