@@ -243,7 +243,8 @@ export type Kommando = (
   | {
       type: 'bytte_av_varsel';
       fra: string;
-      til: Exclude<Varselvalg, 'paaberopelsen'>[];
+      poster?: string[];
+      til: (Exclude<Varselvalg, 'paaberopelsen'> & { gjelder?: string })[];
       /** Forklaringen, som i korrigeringen (MM-U53). Løsningen tolker den ikke. */
       utdypning?: string;
     }
@@ -469,7 +470,20 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
     {
       type: { const: 'bytte_av_varsel' },
       fra: ID,
-      til: { ...liste({ anyOf: TIDLIGERE_VARSEL }), minItems: 1 },
+      poster: { ...liste(ID), minItems: 1, uniqueItems: true },
+      til: {
+        ...liste({
+          anyOf: [
+            objekt({ varsel: ID, gjelder: TEKST }, ['varsel']),
+            objekt({ varsel: ID, dokument: ID, dato: KALENDERDAG, gjelder: TEKST }, [
+              'varsel',
+              'dokument',
+              'dato',
+            ]),
+          ],
+        }),
+        minItems: 1,
+      },
       utdypning: TEKST,
       ...BREVFELT,
     },

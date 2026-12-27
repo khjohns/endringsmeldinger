@@ -10,11 +10,10 @@ import { PARTEN } from '../frosset/ordlyd.ts';
 import {
   kontrollerKunnskapsdatoen,
   NYTTELAST_I_VEDERLAGET,
-  vurderingeneISvaretBarePaaVarselet,
   vurderingeneISvaretPaaVarselet,
   kontrollerHenvisningen,
 } from '../spor/vederlag/kommando.ts';
-import { svaretsVarsel, type Svaretsvarsel, type VarsleneIKravet } from './standpunkter.ts';
+import { svaretsVarsel, type Svaretsvarsel } from './standpunkter.ts';
 import { UgyldigBeloep } from '../regler/beloep.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
 import { forbeholdetGjelder } from '../regler/forhold.ts';
@@ -68,7 +67,7 @@ export type Svarstandpunkter = (
   s: Svarutkast,
   utregning: Record<string, unknown>,
   /** Kravversjonen svaret gjelder, eller varselet som står alene (VS-U79). */
-  krav: Krav | Svaretsvarsel | VarsleneIKravet,
+  krav: Krav | Svaretsvarsel,
   /** Påberopelsen svaret er regnet mot (#342), `null` i forholdet. */
   paaberopelse: Krav | null
 ) => Standpunkt[];
@@ -183,22 +182,15 @@ function kontrollerSvar(
  */
 function kontrollerSvaretPaaVarselet(
   s: Svarutkast,
-  varselet: Svaretsvarsel | VarsleneIKravet,
+  varselet: Svaretsvarsel,
   u: Utledning,
   svarstandpunkter: Svarstandpunkter,
   paaberopelse: Krav
 ): Avvisning | null {
   const feil =
-    'poster' in varselet
-      ? vurderingeneISvaretBarePaaVarselet(
-          s,
-          varselet.poster,
-          u.spor.vederlag.krav.find((k) => k.id === varselet.krav)!,
-          u
-        )
-      : varselet.hjemmel === '33.4'
-        ? vurderingeneISvaretPaaFristvarselet(s)
-        : vurderingeneISvaretPaaVarselet(s, varselet, u);
+    varselet.hjemmel === '33.4'
+      ? vurderingeneISvaretPaaFristvarselet(s)
+      : vurderingeneISvaretPaaVarselet(s, varselet, u);
   if (feil) return feil;
   svarstandpunkter(s, {}, varselet, paaberopelse);
   const avvik = avvikIResultatet(s.spor, s.resultat, {});

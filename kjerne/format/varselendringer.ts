@@ -89,7 +89,14 @@ export function kravMedVarselendringer(k: Krav, brevene: Brevene): Krav {
       ...k.innhold,
       kravposter: kravposterI(k).map((p) => ({
         ...p,
-        ...(p.varsler ? { varsler: varsleneEtter<Kravpostvarsel>(p, brevene) } : {}),
+        ...(p.varsler
+          ? {
+              varsler: varsleneEtter<Kravpostvarsel>(
+                p,
+                brevene.slice(brevene.findIndex((d) => d.id === k.dokument))
+              ),
+            }
+          : {}),
       })),
     },
   };

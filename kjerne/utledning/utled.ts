@@ -1,4 +1,5 @@
-import { kravMedVarselendringer } from '../format/varselendringer.ts';
+import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
+import { kjenteVarslerISpor, kravMedVarselendringer } from '../format/varselendringer.ts';
 /**
  * `utledKravOmEndringsordre(journal, regler)`: predikatene kjernen regner av journalen i en
  * KOE-sak (2.6 i modellforslaget), valgt gjennom registeret i `sakstyper/register.ts`.
@@ -102,9 +103,12 @@ import {
  * og `Sporskontroller.svaretBarePaaVarselet`. Tekstlaget leser det samme (`frosset/brevdeler.ts`).
  */
 const erSvarPaaVarselet = (
-  s: Pick<Svar, 'gjelder' | 'bareVarselet'>,
+  s: Pick<Svar, 'gjelder' | 'bareVarselet' | 'spor' | 'standpunkter'>,
   elementer: Record<string, Element>
-) => s.bareVarselet || elementer[s.gjelder]?.art === 'varsel';
+) =>
+  s.bareVarselet ||
+  elementer[s.gjelder]?.art === 'varsel' ||
+  (s.spor === 'vederlag' && svaretGjelderEtVarsel(s));
 
 const tomtSpor = (): Sporutledning => ({
   krav: [],
@@ -512,17 +516,23 @@ function utledSporene(
   if (staar.vederlag.gjeldendeKrav)
     staar.vederlag.gjeldendeKrav = kravMedVarselendringer(staar.vederlag.gjeldendeKrav, brevene);
   const varsleneISvaret = (s: Svar): VarseletVedSvaret[] => {
-    const krav = s.spor === 'vederlag' ? alleKrav.get(s.gjelder) : undefined;
+    const foer = brevene.slice(
+      0,
+      brevene.findIndex((d) => d.id === s.dokument)
+    );
+    const opprinnelig =
+      s.spor === 'vederlag' && !svaretGjelderEtVarsel(s) ? alleKrav.get(s.gjelder) : undefined;
+    const krav = opprinnelig ? kravMedVarselendringer(opprinnelig, foer) : undefined;
+    const kjente = kjenteVarslerISpor(foer, true);
     const iKravpostene: Varselet[] = krav
-      ? varsleneForKravpostene(
-          kravMedVarselendringer(
-            krav,
-            brevene.slice(
-              0,
-              brevene.findIndex((d) => d.id === s.dokument)
-            )
-          )
-        )
+      ? varsleneForKravpostene(krav).flatMap((v) => {
+          const mot = s.standpunkter.find(
+            (p) => p.art === 'rettidighet' && p.gjelder === v.post && p.hjemmel === v.hjemmel
+          );
+          const ider =
+            mot?.art === 'rettidighet' && mot.motVarslene?.length ? mot.motVarslene : [v.varsel];
+          return ider.map((varsel) => ({ ...v, varsel }));
+        })
       : [];
     const varslene = s.standpunkter
       .filter(erStandpunktTilVarsel)
@@ -540,7 +550,10 @@ function utledSporene(
       );
       const sendt = brevet
         ? registrertDato(brevet)
-        : (iDokument?.henvisning.dato ?? varseldatoer.get(v.varsel) ?? null);
+        : (iDokument?.henvisning.dato ??
+          kjente.get(v.varsel)?.varsel.henvisning.dato ??
+          varseldatoer.get(v.varsel) ??
+          null);
       return { ...v, sendt };
     });
   };

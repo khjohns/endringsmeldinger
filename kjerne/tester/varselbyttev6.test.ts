@@ -1,3 +1,7 @@
+import { akseptfristen, sakslinjen } from '../utledning/visning.ts';
+import { rapporten } from '../utledning/rapport.ts';
+import { enighetensVirkning } from '../utledning/predikater.ts';
+import { lagIVederlaget } from '../spor/vederlag/kommando.ts';
 import { it, expect } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { sak, PAABEROPELSE, vederlagskrav, vederlagssvar, laast } from './brevsak.ts';
@@ -43,20 +47,51 @@ it('bytter og retter varselet uten å endre det sendte svaret (VS-U146 punkt 11 
   });
   s.send('BH', { type: 'brev', svar: [svar] });
   const svaret = s.u().spor.vederlag.gjeldendeSvar!;
+  const les = () => {
+    const u = s.u();
+    return {
+      linje: sakslinjen(u).vederlag,
+      rapport: rapporten([{ sakId: s.journal[0]!.sak_id, lest: u.journal, u }], '2026-10-30'),
+      frist: akseptfristen(u, 'vederlag'),
+      virkning: enighetensVirkning(u, 'vederlag'),
+    };
+  };
+  const foer = les();
   const bytt = (dato: string) => ({ type: 'bytte_av_varsel', fra, til: [{ ...b, dato }] });
   expect(s.avvist('TE', bytt('2026-12-01'))).toBe('VARSEL_ETTER_KRAVET');
-  const rad = s.send('TE', bytt(b.dato));
+  const rad = s.send(
+    'TE',
+    bytt(s.journal.find((r) => r.event_id === krav.dokument)!.tidsstempel.slice(0, 10))
+  );
   expect(laast(rad).join(' ')).toContain('34.4');
   expect(s.u().forstaatt).toBe(true);
   const naa = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.varsler![0]!;
   expect(naa.id).toBe(b.varsel);
   expect(s.u().spor.vederlag.gjeldendeSvar!.id).toBe(svaret.id);
+  expect(s.u().varsleneVedSvaret[svaret.id]).toEqual(
+    expect.arrayContaining([expect.objectContaining({ varsel: fra })])
+  );
+  expect(les().linje).toEqual(foer.linje);
+  expect(les().rapport.gruppene.map((g) => g.summer)).toEqual(
+    foer.rapport.gruppene.map((g) => g.summer)
+  );
+  expect(les().frist).toEqual(foer.frist);
+  expect(les().virkning).toEqual(foer.virkning);
   s.send('TE', {
     type: 'aksept',
     spor: 'vederlag',
     svar: svaret.id,
     regelversjon: KJERNE.regler.versjon,
   });
+  const nyttUtkast = vederlagssvar(s, { P1: { aksepterer: true, varslet_i_tide: true } });
+  expect(
+    lagIVederlaget(nyttUtkast as Parameters<typeof lagIVederlaget>[0], s.u(), KJERNE.regler).ugyldig
+  ).toEqual([]);
+  s.send('BH', { type: 'revisjon', erstatter: svaret.id, svar: nyttUtkast });
+  const nySvar = s.u().spor.vederlag.gjeldendeSvar!;
+  expect(s.u().varsleneVedSvaret[nySvar.id]).toEqual(
+    expect.arrayContaining([expect.objectContaining({ varsel: naa.id })])
+  );
   const rett = (til: string) => ({ type: 'retting_av_varseldato', varsel: naa.id, til });
   expect(s.avvist('TE', rett('2026-12-01'))).toBe('VARSEL_ETTER_KRAVET');
   s.send('TE', rett('2026-09-19'));
@@ -64,4 +99,50 @@ it('bytter og retter varselet uten å endre det sendte svaret (VS-U146 punkt 11 
   expect(kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.varsler![0]!.henvisning.dato).toBe(
     '2026-09-19'
   );
+});
+
+it('svarer med varselets egen ID etter at kravet som varslet er trukket (VS-U146 punkt 16)', () => {
+  const s = sak();
+  s.send('TE', PAABEROPELSE);
+  s.send('TE', vederlagskrav([{ beskrivelse: 'Graving', oppgjoersform: 'regningsarbeid' }]));
+  const id = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.varsler![0]!.id;
+  const svar = {
+    type: 'brev',
+    svar: [
+      {
+        spor: 'vederlag',
+        gjelder: id,
+        regelversjon: KJERNE.regler.versjon,
+        vurderinger: { varslet_i_tide: false },
+        resultat: {},
+      },
+    ],
+  };
+  expect(s.avvist('BH', svar)).toBe('KRAVET_BYGGER_PAA_VARSELET');
+  s.send('TE', { type: 'trekk', spor: 'vederlag' });
+  s.send('BH', svar);
+  expect(s.u().forstaatt).toBe(true);
+  expect(s.u().spor.vederlag.svarPaaVarsler.at(-1)!.gjelder).toBe(id);
+});
+
+it('svarer på varselet etter punkt 34.1.2 i et trukket krav', () => {
+  const s = sak();
+  s.send('TE', PAABEROPELSE);
+  s.send('TE', vederlagskrav([{ beskrivelse: 'Graving', oppgjoersform: 'tilbud', beloep: 100 }]));
+  const id = s.u().spor.vederlag.gjeldendeKrav!.id;
+  s.send('TE', { type: 'trekk', spor: 'vederlag' });
+  s.send('BH', {
+    type: 'brev',
+    svar: [
+      {
+        spor: 'vederlag',
+        gjelder: id,
+        regelversjon: KJERNE.regler.versjon,
+        vurderinger: { varslet_i_tide: false },
+        resultat: {},
+      },
+    ],
+  });
+  expect(s.u().forstaatt).toBe(true);
+  expect(s.u().bortfalt.vederlag.svarPaaVarsler.at(-1)!.gjelder).toBe(id);
 });

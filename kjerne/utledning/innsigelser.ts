@@ -28,7 +28,6 @@ import {
   type Svar,
 } from '../typer.ts';
 import { sendtEtter } from './bortfallet.ts';
-import { varselEtter3412KrevesIkke } from './gjeldende.ts';
 import type { Utledning, Varselet, VarseletVedSvaret } from './typer.ts';
 import { varseletFoerBrevet } from './varslene.ts';
 
@@ -332,7 +331,8 @@ export function harHattInnsigelseMotVarselet(
             (st.gjelder === varsel ||
               (st.motVarslene
                 ? st.motVarslene.includes(varsel)
-                : u.varsleneVedSvaret[s.id]?.some(
+                : st.mener !== 'mangler' &&
+                  u.varsleneVedSvaret[s.id]?.some(
                     (v) => v.varsel === varsel && v.post === st.gjelder && v.hjemmel === hjemmel
                   )))
         )
@@ -525,12 +525,3 @@ export const innsigelseneISporene = (
     uavklart: SPOR.flatMap((spor) => uavklarteInnsigelser(p, spor, gjelder(spor))),
   };
 };
-
-/**
- * VS-U96 punkt 38: kan svaret bare på varselet i kravet `gjelder` også ta stilling etter § 34.1.2? Ikke når byggherren
- * har svart på et vederlagskrav.
- */
-export const varseletGjelderOgsaa3412 = (p: Utledning, gjelder: string): boolean =>
-  !varselEtter3412KrevesIkke(p) &&
-  varseletFoerBrevet(p, '34.1.2') === gjelder &&
-  !p.spor.vederlag.svar.length;

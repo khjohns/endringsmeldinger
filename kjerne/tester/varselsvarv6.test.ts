@@ -178,3 +178,16 @@ it('avviser svar på begge varslene kravposten bygger på og tar imot svar på e
   expect(s.u().forstaatt).toBe(true);
   expect(s.u().spor.vederlag.svarPaaVarsler.at(-1)!.gjelder).toBe(c);
 });
+
+it('tar imot svar for seg på et senere fristvarsel mens kravet står', () => {
+  const s = sak();
+  s.send('TE', SVIKT);
+  s.send('TE', FRISTKRAV);
+  const krav = s.u().spor.frist.gjeldendeKrav!.id;
+  const { data } = s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
+  const id = (data.utsagn as { id: string }[])[0]!.id;
+  s.send('BH', { type: 'brev', svar: [svar('frist', id, { varslet_i_tide: false }, {}, null)] });
+  expect(s.u().forstaatt).toBe(true);
+  expect(s.u().spor.frist.gjeldendeKrav!.id).toBe(krav);
+  expect(s.u().spor.frist.svarPaaVarsler.at(-1)!.gjelder).toBe(id);
+});

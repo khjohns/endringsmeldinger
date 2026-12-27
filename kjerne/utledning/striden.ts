@@ -1,3 +1,4 @@
+import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
 /** Stridene et brev har med journalen før det (MM-U43 punkt 6). */
 
 import type { Dokument, Krav, Svar, Utsagn as Utsagnet } from '../typer.ts';
@@ -54,6 +55,14 @@ function kravetStrider(k: Krav, u: Utledning): string | null {
 function svaretStrider(s: Svar, u: Utledning): string | null {
   const l = sperret(u);
   if (l) return `et svar etter at ${l}`;
+  if (s.spor === 'vederlag' && svaretGjelderEtVarsel(s) && u.bortfall[s.gjelder]?.art !== 'trekk')
+    return null;
+  if (
+    s.spor === 'vederlag' &&
+    svaretGjelderEtVarsel(s) &&
+    u.bortfall[s.gjelder]?.spor === 'vederlag'
+  )
+    return null;
   return u.bortfall[s.gjelder] ? 'et svar på et krav etter at det er falt bort (OV-U144)' : null;
 }
 

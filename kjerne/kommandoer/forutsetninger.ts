@@ -288,22 +288,8 @@ export function forutsetninger(h: Handlingsnoekkel, part: Part, u: Utledning): A
       if (!s.gjeldendeKrav) return ingenKrav(u, h.spor);
       // KA-U22: et avtalt fradrag (KA-U9) avvises av formatet, og sperren bygges med det.
       return forutsetningerI(h.spor).trekket(u);
-    case 'sende_varsel': {
-      const mangler = paaberopelsenMangler(u, 'varsle');
-      if (mangler) return mangler;
-      // VS-U146 V6, VS-U164: saken kan ha flere varsler etter hver bestemmelse, før og etter kravet.
-      if (h.spor === 'vederlag') return null;
-      // SK-12.
-      if (s.varsler[VARSEL_I_SPORET[h.spor]])
-        return avvis('VARSEL_REGISTRERT', 'Varselet er alt sendt.');
-      // VS-U16, OV-U5: etter kravet i sporet kan varselet bare få en senere dato enn kravet.
-      return s.krav.length
-        ? avvis(
-            'FRISTKRAV_SENDT',
-            'Fristkravet er sendt, så et varsel sendt herfra kommer etter det. Et varsel sendt tidligere på annen måte kan legges til som dokument.'
-          )
-        : null;
-    }
+    case 'sende_varsel':
+      return paaberopelsenMangler(u, 'varsle');
     case 'sende_foresporsel': {
       const foresporsel = forutsetningerI(h.spor).foresporsel;
       if (!foresporsel) throw new Error(`${h.spor} har ingen forespørsel etter punkt 33.6.2.`);

@@ -1,3 +1,4 @@
+import { vederlagsvarsleneI, erKravetSelv } from '../spor/vederlag/format.ts';
 /**
  * Delene i et brev i blankettform (#3160): leserekkefølgen den låste teksten og gjengivelsen lages
  * av, det leseren prøver i dem (MM-U2), og kildene de viser til (#3168). Reglene for formen, BL-1
@@ -321,7 +322,8 @@ const harElementet = (d: Dokument | LagtTil, id: string): boolean =>
   ('innhold' in d
     ? d.innhold
     : [...d.krav, ...d.utsagn, ...d.svar, ...d.svar.flatMap((s) => s.standpunkter)]
-  ).some((e) => e.id === id);
+  ).some((e) => e.id === id) ||
+  (!('innhold' in d) && vederlagsvarsleneI(d).some((v) => v.id === id && erKravetSelv(v, d.id)));
 
 /**
  * Hvorfor en henvisning i brevet `d` ikke har en kilde, eller `null`. `tidligere` gir brevet eller dokumentet

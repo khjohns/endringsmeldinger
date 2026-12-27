@@ -1,3 +1,4 @@
+import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
 /**
  * Lesereglene som går på tvers av radene: kravkjedene, svarene, standpunktene, henvisningene,
  * trekkene og varslene. Det som er sporets eget, slås opp gjennom `KONTROLLER`
@@ -103,8 +104,21 @@ export function kontrollerSvarene(
   ugyldig: Ugyldig
 ): void {
   for (const s of alleSvar.values()) {
-    const varselet = s.bareVarselet ? undefined : varsler.find((v) => v.id === s.gjelder);
-    if (varselet) kontrollerSvarPaaVarselet(s, varselet, bakover, ugyldig);
+    const kravSomVarsler =
+      s.spor === 'vederlag' && svaretGjelderEtVarsel(s) && alleKrav.get(s.gjelder);
+    const varselet = s.bareVarselet
+      ? undefined
+      : (varsler.find((v) => v.id === s.gjelder) ??
+        (kravSomVarsler
+          ? {
+              id: kravSomVarsler.id,
+              art: 'varsel' as const,
+              hjemmel: '34.1.2' as const,
+              dokument: kravSomVarsler.dokument,
+            }
+          : undefined));
+    if (varselet)
+      kontrollerSvarPaaVarselet(s, varselet, kravSomVarsler ? medBortfalt : bakover, ugyldig);
     else if (alleKrav.get(s.gjelder)?.spor !== s.spor || !bakover(s.id, s.gjelder))
       ugyldig(s.id, 'svaret viser til et krav som ikke står før det i sporet');
     if (s.erstatter !== null) {
@@ -273,7 +287,18 @@ function kontrollerStandpunktet(
     const n = VARSELSPOR[p.hjemmel];
     const varslene = varsler.filter((v) => v.hjemmel === p.hjemmel);
     const foer = (v: string) => bakover(s.id, v);
-    const tidligste = varseletFoerSvaret(varslene, kravSomVarsler(spor[n], foer), foer, sendt);
+    if (
+      p.hjemmel === '33.4' &&
+      s.gjelder === p.gjelder &&
+      varslene.some((v) => v.id === p.gjelder && foer(v.id))
+    )
+      return;
+    const gjelderKrav = spor[n].krav.find((k) => k.id === s.gjelder);
+    const vedKravet =
+      p.hjemmel === '33.4' && gjelderKrav
+        ? varslene.filter((v) => bakover(gjelderKrav.id, v.id))
+        : varslene;
+    const tidligste = varseletFoerSvaret(vedKravet, kravSomVarsler(spor[n], foer), foer, sendt);
     const egetGjelder = p.gjelder === varslene.find((v) => foer(v.id))?.id;
     const iPaaberopelsen = viserPaaberopelsenTil(p.gjelder, varsleneVed(s), spor.forhold);
     if (p.gjelder !== tidligste && !egetGjelder && !iPaaberopelsen) avvik(tidligste);
@@ -393,7 +418,7 @@ export function kontrollerVarslene(
   ugyldig: Ugyldig
 ): void {
   for (const hjemmel of Object.keys(VARSELSPOR) as Varselhjemmel[]) {
-    if (VARSELSPOR[hjemmel] === 'vederlag') continue;
+    if (VARSELSPOR[hjemmel] !== 'forhold') continue;
     const varslene = varsler.filter((v) => v.hjemmel === hjemmel);
     const andre = varslene.find((v, i) => varslene.slice(0, i).some((x) => !faltFoer(v.id, x.id)));
     if (andre) ugyldig(andre.id, `saken har to varsler etter § ${hjemmel} (SK-12)`);

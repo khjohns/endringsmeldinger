@@ -90,7 +90,7 @@ const vederlagspostene = (u: Utledning, fra: string) => {
   const krav = u.spor.vederlag.gjeldendeKrav;
   return krav ? kravposterI(krav).filter((p) => p.varsler?.some((v) => v.id === fra)) : [];
 };
-const kjentVarsel = (u: Utledning, id: string) =>
+export const kjentVarsel = (u: Utledning, id: string) =>
   varsleneISaken(u).get(id) ?? kjenteVarslerISpor(brevene(u), true).get(id);
 export function byttet(fra: string, u: Utledning): Avvisning | null {
   return vederlagspostene(u, fra).length ||
@@ -105,7 +105,10 @@ function varsleneIByttet(
   u: Utledning,
   nyId: () => string
 ): VarselMedSted[] | Avvisning {
-  const poster = vederlagspostene(u, k.fra);
+  const mulige = vederlagspostene(u, k.fra);
+  const poster = k.poster ? mulige.filter((p) => k.poster!.includes(p.id)) : mulige;
+  if (k.poster && poster.length !== k.poster.length)
+    return avvis('UKJENT_VARSEL', 'Kravposten bygger ikke på varselet som skal byttes.');
   if (poster.length) {
     const krav = u.spor.vederlag.gjeldendeKrav!;
     const fra = poster[0]!.varsler!.find((v) => v.id === k.fra)!;
@@ -114,17 +117,18 @@ function varsleneIByttet(
       const v = valgtVederlagsvarsel(valg, fra.hjemmel, brukteVarsler(u), u, nyId);
       if ('regel' in v) return v;
       if (
-        v.id === k.fra ||
         til.some((x) => x.id === v.id) ||
-        poster.some((p) => p.varsler?.some((x) => x.id === v.id))
+        poster.some((p) => p.varsler?.some((x) => x.id === v.id && x.id !== k.fra))
       )
         return SAMME_STED;
       const sperren = varselEtterPaaberopelsen(v.henvisning.dato, krav.dokument, u);
       if (sperren) return sperren;
       til.push(v);
     }
-    return til;
+    return til.length === 1 && til[0]!.id === k.fra ? SAMME_STED : til;
   }
+  if (k.til.some((v) => v.gjelder !== undefined))
+    return avvis('UGYLDIG_KRAV', 'Påberopelsens varsel har ikke en egen kravpost.');
   const krav = u.spor.forhold.gjeldendeKrav!;
   const til: VarselIPaaberopelsen[] = [];
   const staar = varsleneEtterDato(u, krav).filter((v) => v.id !== k.fra);
@@ -200,7 +204,9 @@ export function varselendringen(
     return {
       art: k.type,
       poster: vederlagspostene(u, k.fra).length
-        ? vederlagspostene(u, k.fra).map((p) => p.id)
+        ? vederlagspostene(u, k.fra)
+            .filter((p) => !k.poster || k.poster.includes(p.id))
+            .map((p) => p.id)
         : [u.spor.forhold.gjeldendeKrav!.id],
       fra: k.fra,
       til,

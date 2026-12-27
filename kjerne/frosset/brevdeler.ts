@@ -1,4 +1,8 @@
-import { vederlagsvarsleneI, erKravetSelv } from '../spor/vederlag/format.ts';
+import {
+  vederlagsvarsleneI,
+  erKravetSelv,
+  svaretGjelderEtVarsel,
+} from '../spor/vederlag/format.ts';
 /**
  * Byggeklossene i brevteksten (#1783): journalen teksten slår opp i, saken før brevet, datoen
  * og beløpet med ordene i brevet og setningene teksten i flere spor deler. `frosset/brevtekst.ts`
@@ -319,9 +323,14 @@ export function erVarselet(id: string, j: Journalen): boolean {
 
 /** Svaret gjelder et varsel som står alene (VS-U79), eller bare varselet i kravet (VS-U96 punkt 38). */
 export const erSvarPaaVarselet = (
-  s: Pick<Svar, 'gjelder' | 'bareVarselet'>,
+  s: Pick<Svar, 'gjelder' | 'bareVarselet'> & Partial<Pick<Svar, 'spor' | 'standpunkter'>>,
   j: Journalen
-): boolean => s.bareVarselet || erVarselet(s.gjelder, j);
+): boolean =>
+  s.bareVarselet ||
+  erVarselet(s.gjelder, j) ||
+  (s.spor === 'vederlag' &&
+    !!s.standpunkter &&
+    svaretGjelderEtVarsel({ standpunkter: s.standpunkter }));
 
 /**
  * Brevet med byggherrens innsigelse mot varselet standpunktet `p` i det nye brevet gjelder, fra et

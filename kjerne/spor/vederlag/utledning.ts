@@ -204,28 +204,6 @@ function kontrollerPostene(s: Svar, krav: Krav, ugyldig: Ugyldig): void {
 }
 
 /**
- * VS-U96 punkt 38: svaret bare på varselet har bare standpunktene til varselet etter § 34.3.3
- * første ledd eller § 34.4 og til justeringen, og hvert passer til kravposten det gjelder.
- */
-function kontrollerVarslenePaaPostene(s: Svar, krav: Krav, ugyldig: Ugyldig): void {
-  const poster = new Map(kravposterI(krav).map((p) => [p.id, p]));
-  const omKravpostene = s.standpunkter.filter(
-    (p) => p.art !== 'rettidighet' || p.hjemmel !== '34.1.2'
-  );
-  if (!omKravpostene.length)
-    ugyldig(s.id, 'svaret bare på varselet mangler standpunktet til varselet for en kravpost');
-  for (const p of omKravpostene) {
-    if (!(p.art === 'justering' || (p.art === 'rettidighet' && erKravpostvarselhjemmel(p.hjemmel))))
-      ugyldig(
-        s.id,
-        'svaret bare på varselet har et annet standpunkt enn til varselet for en kravpost'
-      );
-    const grunn = kravpoststandpunktetStrider(p, poster);
-    if (grunn) ugyldig(s.id, grunn);
-  }
-}
-
-/**
  * Hvorfor et standpunkt som gjelder en kravpost, ikke passer til kravposten i kravet, eller
  * `null`: standpunktet til oppgjørsformen har TEs oppgjørsform som hjemmel, rettidigheten etter
  * § 34.1.3, § 34.3.3 eller § 34.4 gjelder en kravpost som trenger det varselet (KA-U64), justeringen
@@ -287,7 +265,8 @@ export const KONTROLLER_I_VEDERLAGET = {
     kravposteneStrider(innholdIVederlaget(k), tidligere, true, andre),
   kravene: () => {},
   svaret: kontrollerPostene,
-  svaretBarePaaVarselet: kontrollerVarslenePaaPostene,
+  svaretBarePaaVarselet: (s, _, ugyldig) =>
+    ugyldig(s.id, 'Svaret må gjelde kravet eller et varsel for seg.'),
   leserDatoen: false,
   svaretKanGodtas: () => true,
   saken: () => {},

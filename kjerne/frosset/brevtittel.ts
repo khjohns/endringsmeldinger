@@ -91,6 +91,7 @@ export const korrigeringstittel = (felt: OppgittDatofelt): string =>
 /** Oppslaget tittelen trenger i saken: sporet til kravet et trekk gjelder. */
 export interface Tittelsoppslag {
   trukket: (gjelder: string) => Spor;
+  varselhjemmel?: (id: string) => string | undefined;
 }
 
 /** Påberopelsen svaret på forholdet gjelder, som tittelen på en blankett nevner. */
@@ -216,6 +217,9 @@ function tittelen(
         ? UTSAGNSTITTEL.trekk
         : UTSAGNSTITTEL.trekkAvForholdet;
     }
+    if (x.art === 'bytte_av_varsel') return UTSAGNSTITTEL[x.art].replace('32.2', x.til[0]!.hjemmel);
+    if (x.art === 'retting_av_varseldato')
+      return UTSAGNSTITTEL[x.art].replace('32.2', oppslag?.varselhjemmel?.(x.varsel) ?? '32.2');
     if (harUtsagnstittel(x.art)) return UTSAGNSTITTEL[x.art];
     if (x.art === 'korrigering') return korrigeringstittel(x.felt);
   }

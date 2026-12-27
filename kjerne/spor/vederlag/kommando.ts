@@ -25,7 +25,6 @@ import {
 import {
   kontroller as kontrollerVederlaget,
   kontrollerInnsigelsenSomStaar,
-  kontrollerHovedvarseletISvaret,
   kontrollerOppgjoersformen,
   kontrollerSvaretPaaVarselet,
   kontrollerVarseletForKravposten,
@@ -53,7 +52,6 @@ import {
   type Vederlagsvarsel,
 } from './format.ts';
 import { erKalenderdato, erObjekt, feilI, objekt } from '../../format/skjema.ts';
-import { UgyldigVurdering } from '../../regler/feil.ts';
 import { brukteBetegnelser, motForrigeVersjon, nesteBetegnelse } from '../poster/utledning.ts';
 import {
   kravposteneStrider,
@@ -103,8 +101,6 @@ import { varseletIDokumentet } from '../../utledning/dokumentene.ts';
 import {
   harHattInnsigelseMotVarselet,
   innsigelseneFoer,
-  uavklarteInnsigelser,
-  varseletGjelderOgsaa3412,
 } from '../../utledning/innsigelser.ts';
 import type {
   Innhold,
@@ -458,7 +454,17 @@ export function hindrerSvaretPaaVarselet(
   gjelder: string,
   hva: 'Svaret' | 'Revisjonen'
 ): Avvisning | null {
-  const varselet = varseletMedId(u, 'vederlag', gjelder);
+  const eldre = u.bortfalt.vederlag.krav.find((k) => k.id === gjelder);
+  const varselet =
+    varseletMedId(u, 'vederlag', gjelder) ??
+    (eldre
+      ? {
+          id: gjelder,
+          art: 'varsel' as const,
+          hjemmel: '34.1.2' as const,
+          dokument: eldre.dokument,
+        }
+      : undefined);
   if (!varselet || !erVederlagsvarselhjemmel(varselet.hjemmel))
     return avvis('INGEN_VARSEL', `${hva} må gjelde et varsel fra totalentreprenøren.`);
   return hindrerSvarForSeg(u, 'vederlag', varselet, hva);
@@ -468,18 +474,6 @@ export function hindrerSvaretPaaVarselet(
 export interface VarseletIKravposten {
   id: string;
   hjemmel: Kravpostvarselhjemmel;
-}
-
-/**
- * VS-U96 punkt 33: vederlagskravene byggherren har svart på, med ID-en til svaret. Et krav står én
- * gang per svar.
- */
-function besvarteVederlagskrav(u: Utledning): { krav: Krav; svar: string }[] {
-  const { krav, svar } = u.spor.vederlag;
-  return svar.flatMap((s) => {
-    const k = krav.find((x) => x.id === s.gjelder);
-    return k ? [{ krav: k, svar: s.id }] : [];
-  });
 }
 
 /**
@@ -503,164 +497,6 @@ export function kravposteneSomVarsler(u: Utledning, gjelder: string): VarseletIK
 }
 
 /**
- * VS-U96 punkt 33: postene i `poster` byggherren ikke har svart på i en kravversjon med posten og
- * samme varselhjemmel.
- */
-export function ubesvartePoster(
-  p: Utledning,
-  poster: readonly VarseletIKravposten[]
-): VarseletIKravposten[] {
-  const besvart = new Set(
-    besvarteVederlagskrav(p).flatMap(({ krav }) =>
-      kravposterI(krav).map((p) => `${p.id} ${varselhjemmel(p)}`)
-    )
-  );
-  return poster.filter((p) => !besvart.has(`${p.id} ${p.hjemmel}`));
-}
-
-/**
- * VS-U96 punkt 38: vurderingene i svaret bare på varselet i vederlagskravet, én per kravpost i
- * `poster`, med standpunktene etter VS-U96 punkt 30 og 31 (`kontrollerSvaretPaaVarselet`).
- */
-export function vurderingeneISvaretBarePaaVarselet(
-  s: Svarutkast,
-  poster: readonly VarseletIKravposten[],
-  krav: Krav,
-  p: Utledning
-): Avvisning | null {
-  return avvisteVurderinger(feilIVurderingeneBarePaaVarselet(s, poster, krav, p));
-}
-
-/**
- * Feltfeilene i vurderingene i svaret bare på varselet i vederlagskravet, for hovedvarselet og
- * for hver kravpost for seg, lest av de samme kontrollene som sendingen. Felles for sendingen
- * (`vurderingeneISvaretBarePaaVarselet`) og utkastflaten (`lagForSvaretBarePaaVarslene`, #2840).
- * Feilene for en kravpost står på `<betegnelse>.<felt>`, og for hovedvarselet på
- * `hovedkrav_varslet_i_tide` og `varselet.hovedkrav_varslet_i_tide`. Er postene i svaret ikke
- * postene i `poster`, står feilen på `kravposter`, og postene kontrolleres ikke.
- */
-export function feilIVurderingeneBarePaaVarselet(
-  s: Svarutkast,
-  poster: readonly VarseletIKravposten[],
-  krav: Krav,
-  p: Utledning
-): Record<string, string> {
-  const staar = innsigelseneFoer(p, 'vederlag', krav.id);
-  const uavklart = uavklarteInnsigelser(p, 'vederlag', krav.id);
-  const v = s.vurderinger as Data;
-  const ukjent = Object.keys(v).filter(
-    (f) => f !== 'kravposter' && f !== 'hovedkrav_varslet_i_tide'
-  );
-  if (ukjent.length)
-    return Object.fromEntries(
-      ukjent.map((f) => [f, 'kjernen leser ikke feltet i svaret bare på varselet'])
-    );
-  const gjelderOgsaa3412 = varseletGjelderOgsaa3412(p, krav.id);
-  const feil: Record<string, string> = {
-    ...avvisteFelt(() => kontrollerHovedvarseletISvaret(v, gjelderOgsaa3412)),
-    ...(gjelderOgsaa3412
-      ? avvisteFelt(() =>
-          kontrollerInnsigelsenSomStaar(
-            'varselet',
-            v,
-            staar.some((x) => x.gjelder === krav.id && x.hjemmel === '34.1.2'),
-            'hovedkrav_varslet_i_tide'
-          )
-        )
-      : {}),
-  };
-  let svarene: ReturnType<typeof postsvarene> = [];
-  const iPostene = avvisteFelt(() => (svarene = postsvarene(v, poster, krav)));
-  if (Object.keys(iPostene).length) return { ...feil, ...iPostene };
-  for (const { post, svar } of svarene) {
-    const gjelderPosten = (x: InnsigelseFoer) =>
-      x.gjelder === post.id && x.hjemmel === post.hjemmel;
-    const innsigelsenStaar = staar.some(gjelderPosten);
-    const kanSiITide = innsigelsenStaar || uavklart.some(gjelderPosten);
-    Object.assign(
-      feil,
-      avvisteFelt(() =>
-        kontrollerSvaretPaaVarselet(post.hjemmel, svar, kanSiITide, post.betegnelse)
-      ),
-      avvisteFelt(() => kontrollerInnsigelsenSomStaar(post.betegnelse, svar, innsigelsenStaar))
-    );
-  }
-  return feil;
-}
-
-/**
- * Svaret på hver kravpost i svaret bare på varselet, i rekkefølgen i kravet. Hver post i svaret
- * er en av `poster`, én gang, og svaret har minst én.
- */
-function postsvarene(
-  v: Data,
-  poster: readonly VarseletIKravposten[],
-  krav: Krav
-): { post: VarseletIKravposten & { betegnelse: string }; svar: Data }[] {
-  if (
-    !Array.isArray(v.kravposter) ||
-    !v.kravposter.length ||
-    v.kravposter.some((p) => !erObjekt(p))
-  )
-    throw new UgyldigVurdering({
-      kravposter:
-        'mangler: svaret bare på varselet har standpunktet til varselet for minst én kravpost',
-    });
-  const svarene = new Map<string, Data>();
-  for (const p of v.kravposter as Data[]) {
-    const post = poster.find((x) => x.id === p.gjelder);
-    if (!post)
-      throw new UgyldigVurdering({
-        kravposter: `kravet er ikke selv varselet for kravposten «${String(p.gjelder)}»`,
-      });
-    if (svarene.has(post.id))
-      throw new UgyldigVurdering({
-        kravposter: `kravposten «${post.id}» er besvart mer enn én gang`,
-      });
-    // Svaret på posten uten `gjelder`, som svaret på et varsel som står alene.
-    svarene.set(post.id, Object.fromEntries(Object.entries(p).filter(([f]) => f !== 'gjelder')));
-  }
-  return kravposterI(krav).flatMap((k) => {
-    const post = poster.find((x) => x.id === k.id);
-    const svar = svarene.get(k.id);
-    return post && svar ? [{ post: { ...post, betegnelse: k.betegnelse }, svar }] : [];
-  });
-}
-
-/**
- * VS-U96 punkt 38: standpunktene i svaret bare på varselet i vederlagskravet, i rekkefølgen
- * kravpostene står i kravet. Hvert gjelder kravposten, som i svaret på kravet.
- */
-export function standpunkterBarePaaVarselet(
-  v: Svarvurdering,
-  poster: readonly VarseletIKravposten[],
-  krav: Krav,
-  nyId: () => string
-): Data[] {
-  return [
-    ...standpunktTilHovedvarselet(v, krav.id, nyId),
-    ...postsvarene(v as Data, poster, krav).flatMap(({ post, svar }) =>
-      standpunkterPaaVarselet(svar, { id: post.id, hjemmel: post.hjemmel }, nyId)
-    ),
-  ];
-}
-
-function standpunktTilHovedvarselet(v: Svarvurdering, gjelder: string, nyId: () => string): Data[] {
-  const iTide = v.hovedkrav_varslet_i_tide;
-  return typeof iTide === 'boolean'
-    ? [
-        {
-          id: nyId(),
-          art: 'rettidighet',
-          gjelder,
-          hjemmel: '34.1.2',
-          i_tide: iTide,
-        },
-      ]
-    : [];
-}
-
-/**
  * VS-U79, VS-U87 punkt 30–32: varselet i vederlaget som står alene, et svar med `gjelder` gjelder,
  * eller `null` når svaret gjelder et krav. Kommandoene slår det opp her.
  */
@@ -669,6 +505,8 @@ export function varseletSvaretGjelder(
   gjelder: string
 ): Svaretsvarsel<Vederlagsvarselhjemmel> | null {
   const v = varseletMedId(u, 'vederlag', gjelder);
+  if (!v && u.bortfalt.vederlag.krav.some((k) => k.id === gjelder))
+    return { id: gjelder, hjemmel: '34.1.2' };
   return v && erVederlagsvarselhjemmel(v.hjemmel) ? { id: v.id, hjemmel: v.hjemmel } : null;
 }
 
@@ -857,7 +695,9 @@ export function valgtVederlagsvarsel<H extends Hjemmelen>(
       ...(samme ? {} : { element: valg.varsel }),
       dato: valg.dato,
     },
-    ...(samme && punktet.gjelder ? { gjelder: punktet.gjelder } : {}),
+    ...((valg.gjelder ?? (samme ? punktet.gjelder : undefined))
+      ? { gjelder: valg.gjelder ?? punktet.gjelder }
+      : {}),
   };
 }
 
@@ -891,7 +731,12 @@ function varseletIBrevet<H extends Hjemmelen>(
     );
     return krav && eget.length === 1
       ? (eget[0] as unknown as Lest<H>)
-      : { id: nyId(), hjemmel, henvisning: { ...sted, element } };
+      : {
+          id: nyId(),
+          hjemmel,
+          henvisning: { ...sted, element },
+          ...(valg.gjelder ? { gjelder: valg.gjelder } : {}),
+        };
   }
   return IKKE_ET_VARSEL;
 }
@@ -1113,15 +958,6 @@ function varselForKravposteneISvaret(s: Svar, u: Utledning): Record<string, Vars
     const eget = varseletMedId(u, 'vederlag', v.id);
     return { betegnelse, krav: h.element ?? kravet?.id ?? eget?.id ?? h.hendelse };
   };
-  if (s.bareVarselet) {
-    const somVarsler = new Map(kravposteneSomVarsler(u, krav.id).map((p) => [p.id, p.hjemmel]));
-    return Object.fromEntries(
-      poster.flatMap((p) => {
-        const hjemmel = somVarsler.get(p.id);
-        return hjemmel ? [[p.id, omtalen(p, varseletForKravposten(p, hjemmel))] as const] : [];
-      })
-    );
-  }
   const etter3412 = s.standpunkter.flatMap((x) => {
     const v =
       x.art === 'rettidighet' && x.hjemmel === '34.1.2'

@@ -81,6 +81,8 @@ export function varseletEtter3412(
       if (!staar(x.id)) continue;
       if (x.art === 'varsel' && x.hjemmel === '34.1.2') ut.push({ id: x.id, ...her });
       if (x.art === 'viser_til_varsel') viserTil(x.til);
+      if (x.art === 'retting_av_varseldato')
+        for (const v of ut) if (v.id === x.varsel) v.dato = x.til;
     }
     for (const k of d.krav) {
       if (k.spor !== 'vederlag' || !staar(k.id)) continue;
@@ -117,7 +119,12 @@ export function varseletFoerBrevet(u: Utledning, hjemmel: Enkeltvarselhjemmel): 
     return varseletEtter3412([...dokumenterI(u.journal)], (id) => !u.bortfall[id])?.id;
   const s = u.spor[VARSELSPOR[hjemmel]];
   return varseletFoerSvaret(
-    varsleneEtterHjemmelen(s, hjemmel),
+    varsleneEtterHjemmelen(s, hjemmel).filter(
+      (v) =>
+        hjemmel !== '33.4' ||
+        !s.gjeldendeKrav ||
+        !sendtEtter(u, s.gjeldendeKrav.dokument, v.dokument)
+    ),
     kravSomVarsler(s, () => true),
     () => true,
     (v) => datoenDetBleSendt(u, v)

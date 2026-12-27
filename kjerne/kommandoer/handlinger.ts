@@ -69,7 +69,7 @@ export function kandidater(u: Utledning): Handlingsnoekkel[] {
   for (const hjemmel of ['34.1.3', '34.3.3', '34.4'] as const)
     ut.push({ type: 'sende_varsel', spor: 'vederlag', hjemmel });
   // VS-U96 punkt 32: også varselet om fristforlengelse etter § 33.4.
-  for (const v of [u.spor.frist.varsler['33.4'], ...varsleneI(u.spor.vederlag), ...varslerIKrav(u)])
+  for (const v of [...varsleneI(u.spor.frist), ...varsleneI(u.spor.vederlag), ...varslerIKrav(u)])
     if (v) for (const type of ['svare', 'revidere'] as const) ut.push({ type, gjelder: v.id });
   for (const [id, e] of Object.entries(u.elementer))
     if (e.art === 'foresporsel') ut.push({ type: 'svare_paa_foresporsel', gjelder: id });
