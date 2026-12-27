@@ -83,20 +83,16 @@ describe('et brev etter at saken inngår i en endringsordre (EO-U49 punkt 12)', 
   });
 });
 
-describe('en aksept av et svar totalentreprenøren alt har godtatt (GR-U8)', () => {
-  it.each([true, false])(
-    'når svaret er revidert etterpå, og det var godtatt før: %s',
-    (godtatt) => {
-      const { s, svaret } = besvart();
-      const rad = raden(s, 'TE', aksepten(svaret));
-      if (godtatt) s.send('TE', aksepten(svaret));
-      s.send('BH', { type: 'revisjon', erstatter: svaret, svar: delvis(s) });
-      s.rad('TE', { utsagn: rad.data.utsagn });
-      const grunn = 'en aksept av et svar totalentreprenøren alt har godtatt (GR-U8)';
-      if (godtatt) expect(grunnene(s)).toContain(grunn);
-      else expect(grunnene(s)).toEqual([]);
-    }
-  );
+describe('en aksept av et svar som er revidert etterpå (VS-U146 punkt 12)', () => {
+  it.each([true, false])('gjør saken ikke forstått, godtatt før: %s', (godtatt) => {
+    const { s, svaret } = besvart();
+    const rad = raden(s, 'TE', aksepten(svaret));
+    if (godtatt) s.send('TE', aksepten(svaret));
+    s.send('BH', { type: 'revisjon', erstatter: svaret, svar: delvis(s) });
+    expect(grunnene(s), 'kontroll: uten aksepten av det eldre svaret').toEqual([]);
+    s.rad('TE', { utsagn: rad.data.utsagn });
+    expect(grunnene(s)).toContain('en aksept av et eldre svar (VS-U146 punkt 12)');
+  });
 });
 
 describe('et utsagn som viser til noe det ikke kan gjelde', () => {
