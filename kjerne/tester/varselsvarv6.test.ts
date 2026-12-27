@@ -291,12 +291,12 @@ it('lagrer bare standpunktene som er gitt om enhetsprisene (VS-U167, VE-17)', ()
       melding: expect.stringContaining('godtar_justering'),
     });
   }
-  const første = s.send('BH', { type: 'brev', svar: [svaret({ godtar_justering: false })] });
-  const standpunktene = (første.data.svar as Data[])[0]!.standpunkter;
+  const foerste = s.send('BH', { type: 'brev', svar: [svaret({ godtar_justering: false })] });
+  const standpunktene = (foerste.data.svar as Data[])[0]!.standpunkter;
   expect(standpunktene).toEqual([
     expect.objectContaining({ art: 'justering', gjelder: id, godtar: false }),
   ]);
-  expect(laast(første).join(' ')).toContain('justering');
+  expect(laast(foerste).join(' ')).toContain('justering');
   const revider = (v: Data) =>
     s.send('BH', {
       type: 'revisjon',
