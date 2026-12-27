@@ -519,38 +519,34 @@ function utledSporene(
     const oppslag = varseloppslag(foer);
     const krav = opprinnelig ? oppslag.krav(opprinnelig) : undefined;
     const datoer = sisteKunnskapsdatoer(kunnskapsopplysninger.filter((o) => bakover(s.id, o.id)));
-    const iKravpostene: Varselet[] = krav
-      ? varsleneForKravpostene(krav).flatMap((v) => {
-          const mot = s.standpunkter.find(
-            (p) => p.art === 'rettidighet' && p.gjelder === v.post && p.hjemmel === v.hjemmel
-          );
-          const ider = mot
-            ? (kravposterI(krav).find((p) => p.id === v.post)?.varsler ?? [])
-                .filter((x) => x.hjemmel === v.hjemmel)
-                .map((x) => x.id)
-            : [];
-          return (ider.length ? ider : [v.varsel]).map((varsel) => ({ ...v, varsel }));
-        })
-      : [];
+    const iKravpostene = krav ? varsleneForKravpostene(krav) : [];
+    const poster = krav ? kravposterI(krav) : [];
+    const alleForPosten = (v: Varselet): Varselet[] => {
+      const post = poster.find((p) => p.id === v.post);
+      const alle = post?.varsler?.filter((x) => x.hjemmel === v.hjemmel);
+      return alle?.length ? alle.map((x) => ({ ...v, varsel: x.id })) : [v];
+    };
     const varslene = s.standpunkter
       .filter(erStandpunktTilVarsel)
       .filter((p) => !iKravpostene.some((v) => v.post === p.gjelder && v.hjemmel === p.hjemmel))
       .map((p) => {
-        const post = krav && kravposterI(krav).find((k) => k.id === p.gjelder);
+        const post = poster.find((k) => k.id === p.gjelder);
         return post && (p.hjemmel === '34.1.3' || p.hjemmel === '34.3.3')
           ? varseletVedKravposten(post, p.hjemmel)
           : { post: null, hjemmel: p.hjemmel, varsel: p.gjelder };
       });
-    const vedSvaret = [...iKravpostene, ...varslene].map((v): VarseletVedSvaret => {
-      const h = oppslag.kjente.get(v.varsel)?.varsel.henvisning;
-      const brevet = dokumenter.get(elementer[v.varsel]?.hendelse);
-      return {
-        ...v,
-        kilde: h && 'dokument' in h ? 'dokument' : 'brev',
-        sendt: h?.dato ?? (brevet ? registrertDato(brevet) : null),
-        kunnskapsdato: v.hjemmel === '34.1.3' ? (datoer.get(v.varsel)?.dato ?? null) : null,
-      };
-    });
+    const vedSvaret = [...iKravpostene, ...varslene]
+      .flatMap(alleForPosten)
+      .map((v): VarseletVedSvaret => {
+        const h = oppslag.kjente.get(v.varsel)?.varsel.henvisning;
+        const brevet = dokumenter.get(elementer[v.varsel]?.hendelse);
+        return {
+          ...v,
+          kilde: h && 'dokument' in h ? 'dokument' : 'brev',
+          sendt: h?.dato ?? (brevet ? registrertDato(brevet) : null),
+          kunnskapsdato: v.hjemmel === '34.1.3' ? (datoer.get(v.varsel)?.dato ?? null) : null,
+        };
+      });
     const beregning = svar[s.id];
     const etter3413 = new Set(vedSvaret.filter((v) => v.hjemmel === '34.1.3').map((v) => v.varsel));
     if (beregning && etter3413.size === 1) {

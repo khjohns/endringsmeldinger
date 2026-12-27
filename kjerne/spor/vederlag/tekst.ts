@@ -836,12 +836,15 @@ const derfor = (uansett: boolean) => BREVTEKSTENS_ORDLYD.derfor(uansett);
  */
 function varsleneMotKravet(gjelder: string, krav: Krav, b: Blankettbygger): VarselOmVederlaget[] {
   const foer = b.t.j.dokumenter.filter((d) => d.id !== b.t.nytt.id);
-  const viserTil = varseloppslag(foer).henvisninger(krav);
+  const oppslag = varseloppslag(foer);
+  const viserTil = oppslag.henvisninger(krav);
   if (
     !viserTil.length ||
     viserTil.some((v) => (v.henvisning.element ?? v.id) === gjelder || v.id === gjelder)
   )
     return viserTil;
+  const kjent = oppslag.kjente.get(gjelder)?.varsel;
+  if (kjent?.hjemmel === '34.1.2') return [kjent, ...viserTil];
   const dokument = b.t.j.dokumentMed(gjelder);
   return dokument && dokument.id !== krav.dokument
     ? [

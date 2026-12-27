@@ -104,14 +104,20 @@ export function kildeIBrev(u: Utledning, id: string, kravbrev?: string) {
     const kilder = [...kildeneIBrevet(d)];
     const kilde = kilder.find((k) => k.id === id || k.krav?.id === id);
     if (kilde) return kilde;
-    if (d.id === kravbrev) return kilder.find((k) => k.krav) ?? null;
+    if (d.id === kravbrev) return kilder.find((k) => k.krav?.spor === 'vederlag') ?? null;
   }
   return null;
 }
 
-export function kildeIDokument(u: Utledning, valg: { dokument: string; varsel: string }) {
+export function kildeIDokument(
+  u: Utledning,
+  valg: { dokument: string; varsel: string },
+  element?: string
+) {
   const dokument = u.dokumentene.find((d) => d.id === valg.dokument);
-  const punkt = dokument?.innhold.find((p) => p.varsel_id === valg.varsel && p.avsender === 'TE');
+  const punkt = dokument?.innhold.find(
+    (p) => p.varsel_id === (element ?? valg.varsel) && p.avsender === 'TE'
+  );
   return dokument && punkt ? { dokument, punkt } : null;
 }
 

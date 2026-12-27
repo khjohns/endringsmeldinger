@@ -685,13 +685,13 @@ export function valgtVederlagsvarsel<H extends Hjemmelen>(
   u: Utledning,
   nyId: () => string
 ): Lest<H> | Avvisning {
-  const kilde = 'dokument' in valg ? kildeIDokument(u, valg) : null;
   const brukt = brukte.find(
     (v): v is Extract<Vederlagsvarsel, { hjemmel: H }> =>
       v.hjemmel === hjemmel &&
       (v.id === valg.varsel || v.henvisning.element === valg.varsel) &&
       gjelderDetSamme(valg, omUtgiftene(v))
   );
+  const kilde = 'dokument' in valg ? kildeIDokument(u, valg, brukt?.henvisning.element) : null;
   if (brukt) {
     if ('dokument' in valg) {
       const { henvisning } = brukt;

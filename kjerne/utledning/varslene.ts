@@ -70,14 +70,22 @@ export function varsleneEtter3412(
   krav?: string
 ): VarseletEtter3412[] {
   const ut: VarseletEtter3412[] = [];
+  const egne = new Map<string, string>();
   let etterKravet = false;
   for (const d of brevene) {
     const her = { kilde: 'brev' as const, dokument: d.id, dato: registrertDato(d) };
     const viserTil = (til: readonly VarselOmVederlaget[] | undefined) => {
       for (const { id, henvisning: h } of til ?? [])
-        if ('dokument' in h) ut.push({ kilde: 'dokument', id, dokument: h.dokument, dato: h.dato });
+        if ('dokument' in h)
+          ut.push({ kilde: 'dokument', id, varsel: h.element, dokument: h.dokument, dato: h.dato });
         else if (h.hendelse !== d.id)
-          ut.push({ kilde: 'brev', id: h.element ?? id, dokument: h.hendelse, dato: h.dato });
+          ut.push({
+            kilde: 'brev',
+            id: h.element ?? egne.get(id) ?? id,
+            varsel: id,
+            dokument: h.hendelse,
+            dato: h.dato,
+          });
     };
     for (const x of d.utsagn) {
       if (!staar(x.id)) continue;
@@ -88,11 +96,13 @@ export function varsleneEtter3412(
         for (const v of ut) if (v.id === x.varsel) v.dato = x.til;
     }
     for (const k of d.krav) {
-      if (etterKravet || k.spor !== 'vederlag' || !staar(k.id)) continue;
+      if (etterKravet || k.spor !== 'vederlag') continue;
+      const eget = innholdIVederlaget(k).viser_til?.find((v) => erKravetSelv(v, d.id));
+      if (eget) egne.set(eget.id, k.id);
+      if (!staar(k.id)) continue;
       etterKravet = k.id === krav;
       // Varselet kravet viser til, går foran kravet selv samme dag (VS-U163 punkt 2, VS-U164).
       viserTil(innholdIVederlaget(k).viser_til);
-      const eget = innholdIVederlaget(k).viser_til?.find((v) => erKravetSelv(v, d.id));
       if (!ut.length || eget) ut.push({ id: k.id, varsel: eget?.id, ...her });
     }
   }

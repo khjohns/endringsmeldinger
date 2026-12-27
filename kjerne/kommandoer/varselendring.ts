@@ -42,7 +42,7 @@ export function valgtVarsel(
   const brukt = [...varsleneISaken(u).values()]
     .map((k) => k.varsel)
     .find((v) => v.id === id || v.henvisning.element === id);
-  const kilde = 'dokument' in valg ? kildeIDokument(u, valg) : null;
+  const kilde = 'dokument' in valg ? kildeIDokument(u, valg, brukt?.henvisning.element) : null;
   if (brukt && 'dokument' in valg && !varseletIDokumentet(brukt, kilde?.dokument))
     return IKKE_I_DOKUMENTET;
   if (brukt)

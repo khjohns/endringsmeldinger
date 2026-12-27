@@ -203,7 +203,9 @@ function besvartMedKravet(varsel: string, s: Svar, p: Utledning): boolean {
     0,
     brevene.findIndex((d) => d.id === s.dokument)
   );
-  return varsleneEtter3412(foerSvaret, () => true, s.gjelder).some((v) => v.id === varsel);
+  const stod = (id: string) =>
+    !p.bortfall[id] || sendtEtter(p, s.dokument, p.bortfall[id].dokument);
+  return varsleneEtter3412(foerSvaret, stod, s.gjelder).some((v) => v.id === varsel);
 }
 
 /**

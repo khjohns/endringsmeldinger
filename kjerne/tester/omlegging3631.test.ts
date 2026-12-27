@@ -1,3 +1,5 @@
+import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { kildeIBrev } from '../spor/forhold/utledning.ts';
 import { varsleneSomKanVelgesEtter } from '../spor/vederlag/kommando.ts';
 import { utregningIVederlaget } from '../spor/vederlag/format.ts';
 import { vi } from 'vitest';
@@ -693,6 +695,10 @@ it.each([
         svarVederlag(s, { P1: postSvar, P2: DELVIS });
       }
       const spor = forholdet ? 'forhold' : 'vederlag';
+      const lest = s.u();
+      expect(lest.varsleneVedSvaret[lest.spor[spor].sisteSvar!.id]).toContainEqual(
+        expect.objectContaining({ hjemmel, kilde: iDokument ? 'dokument' : 'brev' })
+      );
       const svar = sakslinjen(s.u())[spor].svar;
       expect(svar).not.toBeNull();
       const svartekst = tekst(s.journal.at(-1)!);
@@ -979,4 +985,171 @@ it('et kort brev kan ikke vise til kravet på nytt når det selv varsler (VS-U16
   const vis = (valg: unknown) => s.avvist('TE', { type: 'viser_til_varsel', til: [valg] });
   expect(vis(d)).toBeNull();
   expect(vis({ varsel: s.krav('vederlag') })).toBe('SAMME_VARSEL');
+});
+
+describe('oppslag i steg 2', () => {
+  it.each([true, false])(
+    'en annen hjemmel kan brukes etter punkt 34.1.2, dokument %s (VS-U146 punkt 9, VS-U164)',
+    (dok) => {
+      const s = svikt();
+      const d = dokument(s, '32.2', '2026-10-01');
+      const valg = dok
+        ? d
+        : {
+            varsel: (
+              s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] }).data.utsagn as {
+                id: string;
+              }[]
+            )[0]!.id,
+          };
+      const annet = dokument(s, '34.1.2', '2026-10-01');
+      s.send('TE', vederlagskrav([FAST], { viser_til: [valg] }));
+      const v = varsleneSomKanVelgesEtter(s.u(), '34.1.2').find(
+        (v) => v.valg.varsel === valg.varsel
+      );
+      expect.soft(v).toMatchObject({ bruktAv: [s.krav('vederlag')], byggerPaaUansett: true });
+      const vis = (til: unknown) => s.avvist('TE', { type: 'viser_til_varsel', til: [til] });
+      expect(vis(annet)).toBeNull();
+      expect(vis(valg)).toBe('SAMME_VARSEL');
+    }
+  );
+  it('svaret viser det tidligere dokumentvarselet etter punkt 34.1.2 (VS-U164)', () => {
+    const s = svikt();
+    const d = dokument(s, '34.1.2', '2026-09-25');
+    s.send('TE', vederlagskrav([FAST], { viser_til: [d] }));
+    s.send(
+      'TE',
+      vederlagskrav([{ ...FAST, betegnelse: 'P1', beloep: 150000 }], {
+        viser_til: [{ kravet: true }],
+      })
+    );
+    const brev = svarVederlag(s, { P1: DELVIS }, { hovedkrav_varslet_i_tide: false });
+    expect(tekst(brev)).toContain('25. september 2026');
+  });
+  it('svar for seg på et trukket krav avhenger av henvisningen (VS-U146 punkt 16)', () => {
+    for (const viserTil of [false, true]) {
+      const s = svikt();
+      s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
+      s.send('TE', vederlagskrav([FAST], { viser_til: [{ kravet: true }] }));
+      const id = s.krav('vederlag');
+      s.send('TE', { type: 'trekk', spor: 'vederlag' });
+      s.send('TE', vederlagskrav([FAST], viserTil ? { viser_til: [{ varsel: id }] } : {}));
+      expect(
+        s.avvist('BH', {
+          type: 'brev',
+          svar: [svar('vederlag', id, { varslet_i_tide: false }, {}, null)],
+        })
+      ).toBe(viserTil ? 'KRAVET_BYGGER_PAA_VARSELET' : null);
+    }
+  });
+  it('svar på et annet krav frafaller ikke innsigelsen mot det trukne kravet (VS-U146 punkt 12)', () => {
+    const s = svikt();
+    s.send('TE', vederlagskrav([FAST]));
+    const id = s.krav('vederlag');
+    s.send('TE', { type: 'trekk', spor: 'vederlag' });
+    s.send('BH', {
+      type: 'brev',
+      svar: [svar('vederlag', id, { varslet_i_tide: false }, {}, null)],
+    });
+    s.send('TE', vederlagskrav([FAST]));
+    svarVederlag(s, { P2: DELVIS }, { hovedkrav_varslet_i_tide: true });
+    s.send(
+      'TE',
+      vederlagskrav([{ ...FAST, betegnelse: 'P2', beloep: 150000 }], {
+        viser_til: [{ varsel: id }],
+      })
+    );
+    expect(innsigelseneFoer(s.u(), 'vederlag')).toMatchObject([{ gjelder: id }]);
+  });
+  it('merknad etter punkt 34.4 beholder begge varslene (VS-U146 punkt 9)', () => {
+    const s = paaberopt();
+    const d = dokument(s, '34.4', '2026-09-25', 'Graving');
+    const [b] = varsle(s, '34.4', 'Pigging');
+    s.send(
+      'TE',
+      vederlagskrav([{ ...REGNING, varsler: [d, b].map((v) => ({ hjemmel: '34.4', ...v })) }, FAST])
+    );
+    svarVederlag(s, {
+      P1: { aksepterer: true, varslet_i_tide: false, mot_varslene: [b!.varsel] },
+      P2: DELVIS,
+    });
+
+    const u = s.u();
+    expect(u.varsleneVedSvaret[u.spor.vederlag.sisteSvar!.id]).toMatchObject([
+      { varsel: d.varsel, kilde: 'dokument' },
+      { varsel: b!.varsel, kilde: 'brev' },
+    ]);
+  });
+  it('ny påberopelse kan bruke ID-en fra forrige påberopelse (OV-U150)', () => {
+    const s = sak();
+    const d = dokument(s, '34.1.2', '2026-10-01');
+    s.send('TE', { ...PAABEROPELSE, varsler: [d] });
+    const varsel = s.u().spor.forhold.gjeldendeKrav!.varsler![0]!.id;
+    expect(varsel).not.toBe(d.varsel);
+    const proev = (dato: string) =>
+      s.avvist('TE', { ...PAABEROPELSE, varsler: [{ ...d, varsel, dato }] });
+    expect(proev(d.dato)).toBeNull();
+    expect(proev('2026-09-25')).toBe('VARSELDATOEN_KAN_IKKE_ENDRES');
+  });
+});
+it('oppslag i steg 2 finner vederlagskravet i et felles brev (VS-U126)', () => {
+  const s = paaberopt();
+  s.send(
+    'TE',
+    vederlagskrav([
+      { ...SAERSKILT, varsler: [{ hjemmel: '34.1.3', kravet: true, gjelder: 'Graving' }] },
+    ]),
+    true
+  );
+  const journal = JSON.parse(JSON.stringify(s.journal));
+  const krav = journal.pop().data.krav[0];
+  const brev = journal.at(-1);
+  const v = krav.kravposter[0].varsler[0];
+  v.henvisning.hendelse = brev.event_id;
+  v.henvisning.dato = '2026-10-02';
+  brev.data.krav.push(krav);
+  const u = utledJournal(journal, KJERNE);
+  expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
+  expect(kildeIBrev(u, v.id, brev.event_id)?.krav?.id).toBe(krav.id);
+});
+it('oppslag i steg 2 gjenbruker varsel-ID i vederlagskravet (VS-U146 punkt 11)', () => {
+  const s = svikt();
+  const d = dokument(s, '32.2', '2026-10-01');
+  s.send('TE', vederlagskrav([FAST], { viser_til: [d] }));
+  const varsel = (s.u().spor.vederlag.gjeldendeKrav!.innhold.viser_til as { id: string }[])[0]!.id;
+  expect(varsel).not.toBe(d.varsel);
+  const proev = (dato: string) =>
+    s.avvist(
+      'TE',
+      vederlagskrav([{ ...FAST, betegnelse: 'P1', beloep: 150000 }], {
+        viser_til: [{ ...d, varsel, dato }],
+      })
+    );
+  expect(proev(d.dato)).toBeNull();
+  expect(proev('2026-09-25')).toBe('VARSELDATOEN_KAN_IKKE_ENDRES');
+});
+it('oppslag i steg 2 beholder begge frivillige varsler ved innsigelse (VS-U167)', () => {
+  const s = paaberopt();
+  const [a, b] = varsle(s, '34.3.3', 'Betong', 'Armering');
+  s.send(
+    'TE',
+    vederlagskrav([
+      {
+        beskrivelse: 'Graving',
+        oppgjoersform: 'enhetspriser',
+        enhetspris: '100 kr per enhet',
+        varsler: [a, b].map((v) => ({ hjemmel: '34.3.3', ...v })),
+      },
+      FAST,
+    ])
+  );
+  svarVederlag(s, {
+    P1: { aksepterer: true, varslet_i_tide: false, mot_varslene: [b!.varsel] },
+    P2: DELVIS,
+  });
+  const u = s.u();
+  expect(u.varsleneVedSvaret[u.spor.vederlag.sisteSvar!.id]).toMatchObject([
+    { varsel: a!.varsel },
+    { varsel: b!.varsel },
+  ]);
 });
