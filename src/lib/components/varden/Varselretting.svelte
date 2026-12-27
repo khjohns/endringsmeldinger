@@ -5,18 +5,14 @@
   den ikke godtar.
 -->
 <script lang="ts">
-  import {
-    avsluttetAvTe,
-    sisteDatoopplysning,
-    type Kjernesakkontekst,
-  } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { sisteDatoopplysning, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Datobrev from './Datobrev.svelte';
   import Datokontroll from './Datokontroll.svelte';
   import { varselrettingen, type Korrigeringsvalg } from './kommandoer';
   import { VARSELBREVET, VARSELRETTING, VARSELRETTING_I_KRAVET } from './tekster';
-  import { svaretMedDatoen, varseletIBrevet } from './varselbrevet';
+  import { erLukket, svaretMedDatoen, varseletIBrevet, virkningeneAvBrevet } from './varselbrevet';
   import { datokontrollen } from './varselvalget';
 
   let {
@@ -41,19 +37,19 @@
   const det = $derived(varseletIBrevet(u, gjelder)!);
   const spor = $derived(det.hjemmel ? 'vederlag' : 'forhold');
   const T = $derived(det.hjemmel ? VARSELRETTING_I_KRAVET : VARSELRETTING);
-  const lukket = $derived(avsluttetAvTe(u));
-  const svaret = $derived(svaretMedDatoen(u, gjelder));
+  const lukket = $derived(erLukket(u));
+  const kanGodtas = $derived(kjernesak.handlinger.includes(`godta:${spor}`));
+  // En lukket sak får ikke et nytt svar. Uten forklaringen, så saken ikke regnes på nytt for hvert tegn.
+  const etter = $derived(
+    lukket || !valg.dato || det.hjemmel
+      ? null
+      : kjernesak.forhaandsvist(varselrettingen({ ...valg, forklaring: '' }, gjelder))
+  );
+  // Kjernen merker ikke svaret på vederlagskravet når datoen er rettet (`varselendringer`).
+  const svaretPaaKravet = $derived(det.hjemmel && !lukket ? svaretMedDatoen(u, gjelder) : null);
   const virkninger = $derived([
-    T.utfallet(lukket),
-    ...(svaret && !lukket
-      ? [
-          VARSELBREVET.svaretGjelder(
-            svaret,
-            'datoen',
-            kjernesak.handlinger.includes(`godta:${spor}`)
-          ),
-        ]
-      : []),
+    ...virkningeneAvBrevet(T.utfallet(lukket), etter, kjernesak.handlinger),
+    ...(svaretPaaKravet ? [VARSELBREVET.svaretGjelder(svaretPaaKravet, 'datoen', kanGodtas)] : []),
   ]);
 
   // Det som hindrer, med skjemaets ord, før brevkontrollen (MM-U32). Kjernen avviser det samme med

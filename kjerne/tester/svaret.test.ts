@@ -58,19 +58,16 @@ import {
 const ruteneForP1 = (...rutene: string[]) =>
   [`P1\tNy fundamentering\tSpesifisert tilbud\tKrevd ${kr('125 000')}`, ...rutene].join('\n\n');
 /** LV-U31 og LV-U32: byggherren godkjenner oppgjør som fast sum med `beloep`. */
+const FAST_SUM =
+  'Oppgjør Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.';
 const fastSumFor = (beloep: string, vilkaar = '') =>
-  ruteneForP1(
-    'Oppgjør Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.',
-    `Godkjent beløp ${vilkaar}${kr(beloep)}`
-  );
+  ruteneForP1(FAST_SUM, `Godkjent beløp ${vilkaar}${kr(beloep)}`);
 /** GR-U34 og GR-U45: forbeholdet om forholdet som ikke er besvart, først i brevet. */
 const FORHOLDET_UBESVART =
   '1 Forholdet\n\nByggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.';
 /** Innsigelsen mot varselet etter § 34.1.2, og forutsetningen den gir delen med beløpet (LV-U107). */
 const VARSELET_34_1_2_FOR_SENT =
   '2 Innsigelser mot hele kravet\n\nVarselet punkt\u00a034.1.2 annet ledd Byggherren gjør gjeldende at varselet kom for sent og at kravet på vederlagsjustering derfor er tapt.';
-const HVIS_VARSELET_ER_I_TIDE =
-  'Del 3 gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a034.1.2 annet ledd (del 2) ikke fører frem.';
 
 /** Vilkårene og delene i svaret på fristen (LV-U107, LV-U108). */
 const HINDRET_I_BLANKETTEN =
@@ -126,7 +123,11 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     // vilkåret står ved beløpet. LV-U108: det står ikke noe beløp der følgen er at kravet er tapt.
     expect(vederlagssvar(false)).toEqual([
       VARSELET_34_1_2_FOR_SENT,
-      `3 Vederlagsjustering\n\n${HVIS_VARSELET_ER_I_TIDE}\n\n${fastSumFor('100 000', 'hvis varselet etter punkt\u00a034.1.2 kom i tide ')}`,
+      `3 Vederlagsjustering\n\n${ruteneForP1(
+        FAST_SUM,
+        `Godkjent beløp hvis innsigelsen etter punkt\u00a034.1.2 fører frem ${kr('0')}`,
+        `Godkjent beløp hvis innsigelsen etter punkt\u00a034.1.2 ikke fører frem ${kr('100 000')}`
+      )}`,
       `4 Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
     ]);
   });
@@ -151,8 +152,8 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     // OV-U138: oppgjørsformen byggherren mener, står der det godkjente beløpet ellers står.
     expect(laast(rad).slice(2)).toEqual([
       VARSELET_34_1_2_FOR_SENT,
-      `3 Vederlagsjustering\n\n${HVIS_VARSELET_ER_I_TIDE}\n\n${ruteneForP1(
-        'Oppgjør Byggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd) og mener at P1 skal gjøres opp som regningsarbeid (punkt\u00a034.4). Regningsarbeid'
+      `3 Vederlagsjustering\n\n${ruteneForP1(
+        'Oppgjør Byggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd) og mener at P1 skal gjøres opp som regningsarbeid (punkt\u00a034.4).\n\nGodkjent Hvis innsigelsen etter punkt\u00a034.1.2 fører frem: Kravet er tapt\n\nGodkjent Hvis innsigelsen etter punkt\u00a034.1.2 ikke fører frem: Regningsarbeid'
       )}`,
       `4 Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
     ]);
@@ -267,7 +268,7 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
       FORHOLDET_UBESVART,
       `2 Vilkår for fristforlengelse\n\n${HINDRET_I_BLANKETTEN}`,
       DAGER_FOR_SENT,
-      `3 Fristforlengelse\n\n${fristen('Godkjent fristforlengelse 5 dager', 'Godkjent fristforlengelse hvis kravet om antall dager kom i tide 15 dager')}`,
+      `3 Fristforlengelse\n\n${fristen('Godkjent fristforlengelse 5 dager', 'Godkjent fristforlengelse hvis innsigelsen etter punkt\u00a033.6.1 ikke fører frem 15 dager')}`,
       `4 Forbehold\n\n${FORBEHOLD_BH}`,
     ]);
     const b = (rad.data.svar as Data[])[0].beslutningsgrunnlag as Data;
@@ -336,7 +337,7 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     });
     expect(laast(rad).join('\n\n')).toContain(
       [
-        'Frist\tKrevd\tGodkjent*\tHvis kravet om antall dager kom i tide',
+        'Frist\tKrevd\tGodkjent*\tHvis innsigelsen etter punkt\u00a033.6.1 ikke fører frem',
         'Sluttfristen\t20 dager\t0 dager\t15 dager',
         'Delfristen\t10 dager\t5 dager\t10 dager',
       ].join('\n')
@@ -512,7 +513,7 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
       VARSELET_FOR_SENT,
       `3 Vilkår for fristforlengelse\n\nDel 3 gjelder bare dersom ${INNSIGELSEN_33_4}.\n\n${IKKE_HINDRET}`,
       `4 Fristforlengelse\n\nDel 4 gjelder bare dersom ${INNSIGELSEN_33_4} og forholdet har hindret fremdriften (del 3).\n\n${fristen(
-        'Godkjent fristforlengelse hvis varselet etter punkt\u00a033.4 kom i tide og forholdet har hindret fremdriften 10 dager'
+        'Godkjent fristforlengelse hvis innsigelsen etter punkt\u00a033.4 ikke fører frem og forholdet har hindret fremdriften 10 dager'
       )}`,
       `5 Forbehold\n\n${FORBEHOLD_BH}`,
     ]);
@@ -539,7 +540,9 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
       `3 Fristforlengelse\n\nDel 3 gjelder bare dersom ${INNSIGELSEN_33_4}.\n\n${HINDRET_I_BLANKETTEN}`
     );
     expect(laast(rad)).toContain(
-      fristen('Godkjent fristforlengelse hvis varselet etter punkt\u00a033.4 kom i tide 10 dager')
+      fristen(
+        'Godkjent fristforlengelse hvis innsigelsen etter punkt\u00a033.4 ikke fører frem 10 dager'
+      )
     );
   });
 
@@ -566,7 +569,7 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
       'innsigelsen om for sent varsel etter punkt\u00a032.2 (del 1) ikke fører frem';
     const [sammendraget, ...delene] = laast(rad);
     expect(sammendraget).toContain(
-      '4 Fristforlengelse\tSluttfristen 20 dager\t10 dager hvis varselet etter punkt\u00a032.2 kom i tide, varselet etter punkt\u00a033.4 kom i tide og forholdet har hindret fremdriften'
+      '4 Fristforlengelse\tSluttfristen 20 dager\t10 dager hvis varselet etter punkt\u00a032.2 kom i tide, innsigelsen etter punkt\u00a033.4 ikke fører frem og forholdet har hindret fremdriften'
     );
     expect(delene).toEqual([
       '1 Forholdet\n\nVarselet punkt\u00a032.2 Byggherren gjør gjeldende at varselet i brev 1 av 2. oktober 2026 kom for sent.',
@@ -574,7 +577,7 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
       VARSELET_FOR_SENT,
       `3 Vilkår for fristforlengelse\n\nDel 3 gjelder bare dersom ${forholdet} og ${INNSIGELSEN_33_4}.\n\n${IKKE_HINDRET}`,
       `4 Fristforlengelse\n\nDel 4 gjelder bare dersom ${forholdet}, ${INNSIGELSEN_33_4} og forholdet har hindret fremdriften (del 3).\n\n${fristen(
-        'Godkjent fristforlengelse hvis varselet etter punkt\u00a032.2 kom i tide, varselet etter punkt\u00a033.4 kom i tide og forholdet har hindret fremdriften 10 dager'
+        'Godkjent fristforlengelse hvis varselet etter punkt\u00a032.2 kom i tide, innsigelsen etter punkt\u00a033.4 ikke fører frem og forholdet har hindret fremdriften 10 dager'
       )}`,
       '5 Forbehold\n\nForbehold for svaret på kravet om fristforlengelse:',
     ]);
@@ -1229,7 +1232,7 @@ describe('aksepten (LV-U4 punkt 6)', () => {
       regelversjon: KJERNE.regler.versjon,
     });
     expect(laast(rad)).toEqual([
-      'Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-04 av 5. oktober 2026.',
+      'Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-04 av 5. oktober 2026. Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.\nP1 Ny fundamentering. Krevd: Spesifisert tilbud, 125\u00a0000\u00a0kr. Godtatt: 100\u00a0000\u00a0kr.',
     ]);
   });
 
@@ -1310,7 +1313,7 @@ describe('aksepten (LV-U4 punkt 6)', () => {
       regelversjon: KJERNE.regler.versjon,
     });
     expect(laast(rad)).toEqual([
-      'Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-04 av 5. oktober 2026.',
+      'Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-04 av 5. oktober 2026.\nP1 Ny fundamentering. Krevd: Spesifisert tilbud, 125\u00a0000\u00a0kr. Godtatt: 100\u00a0000\u00a0kr.',
     ]);
   });
 });

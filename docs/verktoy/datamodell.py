@@ -258,7 +258,7 @@ def om_rader() -> list[list[str]]:
         [
             "Kjernehendelser",
             (
-                "Én rad per hendelsestype, krav, svar, standpunkt, utsagn, del og opplysning "
+                "Én rad per hendelsestype, krav, svar, standpunkt, utsagn og del "
                 "TS-kjernen skriver, fra docs/datamodell/kjernehendelser.toml. Innholdet ligger "
                 "i kolonnen data i koe.hendelse."
             ),

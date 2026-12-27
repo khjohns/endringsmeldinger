@@ -1,5 +1,5 @@
 import type { Brevref } from '../lesing';
-import { brevref, brevrefMedDatoen } from './felles';
+import { KORTBREV, brevref, brevrefMedDatoen } from './felles';
 import { dato, haerdet, oppramset } from './format';
 
 /**
@@ -16,6 +16,7 @@ const forVarselet = (navn: string | null) => (navn ? ` for ${navn}` : '');
 const KUNNSKAPSDATO_IKKE_OPPGITT = 'Totalentreprenøren har ikke oppgitt når utgiftene ble kjent.';
 
 export const KUNNSKAPSDATO = haerdet({
+  ...KORTBREV,
   // Tråden (U-7, U-8).
   /** Hvilket varsel datoen gjelder, når saken har flere etter punkt 34.1.3 (VS-U146 punkt 17). */
   navnet: ({ poster, gjelder }: { poster: string[]; gjelder: string | null }): string | null =>
@@ -72,14 +73,12 @@ export const KUNNSKAPSDATO = haerdet({
   straks: 'Den nye datoen står i saken etter at brevet er sendt.',
   lukket: 'Saken står lukket. Brevet endrer ikke utfallet.',
   datoHjelp: 'Datoen kan ikke være etter dagens dato.',
-  forklaring: 'Forklaring',
   forklaringHjelp: 'Forklaringen står i brevet under datoen.',
   skrivDatoen: 'Skriv datoen totalentreprenøren ble klar over at utgiftene ville påløpe.',
   uendret: (o: Opplysningen) =>
     `Datoen er den samme som i ${brevref(o.brev)}, ${dato(o.dato)}. Skriv en annen dato.`,
   etterIdag: (valgt: string, idag: string) =>
     `Datoen ${dato(valgt)} er etter dagens dato, ${dato(idag)}. Skriv en dato fram til i dag.`,
-  kanIkkeLages: 'Brevet kan ikke lages ennå.',
   forkastTekst:
     'Datoen og forklaringen du har skrevet i utkastet, slettes. Det kan ikke gjøres om.',
   panel: 'Hovedlinjene i brevet',
@@ -88,9 +87,7 @@ export const KUNNSKAPSDATO = haerdet({
   linjeTidligere: (o: Opplysningen | null) =>
     o ? `Tidligere oppgitt ${dato(o.dato)} i ${brevref(o.brev)}` : 'Ikke oppgitt før',
   linjeForklaring: 'Forklaringen din står under datoen',
-  seBrevet: 'Se brevet før sending',
   sendTekst: 'Send brevet til byggherren',
-  tilbakeTil: 'utkastet',
   /** U-7 i BF-48: den nye datoen står i saken, og i en lukket sak endres ikke utfallet. */
   kvittering: (d: string, lukket: boolean) =>
     `Brevet er sendt til byggherren. Det står nå i saken at totalentreprenøren ble klar over at utgiftene ville påløpe ${dato(d)}.${lukket ? ' Saken står lukket. Utfallet er det samme.' : ''}`,

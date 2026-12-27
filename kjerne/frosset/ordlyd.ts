@@ -339,6 +339,7 @@ export const BREVTEKSTENS_ORDLYD = {
   aksept: {
     godtar: (svaretGjelder: string, brevet: string) =>
       `Totalentreprenøren godtar byggherrens svar på ${svaretGjelder} i ${brevet}.`,
+    forutsetterForholdet: 'Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.',
     ikkeForholdet: (godtar: string, enigI: string) =>
       `${godtar} Totalentreprenøren er enig i ${enigI}, men ikke i byggherrens standpunkt til forholdet.`,
     etterFristen: (aksept: string, frist: string) =>
@@ -582,6 +583,18 @@ export const BLANKETTENS_ORDLYD = {
     ...om,
     ' kom for sent.',
   ],
+  /** Frafallet av en innsigelse mot et varsel i vederlaget (VS-U146 punkt 12). */
+  girOppMot: (foer: Blankettledd, om: Setning, post?: string): Setning => [
+    'Byggherren gir opp innsigelsen i ',
+    foer,
+    post === undefined ? ' mot ' : ` for ${post} mot `,
+    ...om,
+    '.',
+  ],
+  /** VS-U146 punkt 12 og 16. */
+  ingenInnsigelse: (hjemmel: string): Setning => [
+    `Byggherren har ingen innsigelse mot varselet etter punkt ${hjemmel}.`,
+  ],
   gjoerIkkeGjeldende: (om: Setning): Setning => [
     'Byggherren gjør ikke gjeldende at ',
     ...om,
@@ -661,5 +674,5 @@ export const VARSELENDRINGENES_ORDLYD = {
     hjemmel = '32.2',
     gjelder?: string
   ) =>
-    `Totalentreprenøren oppgir nå at varselet etter punkt ${hjemmel}${gjelder ? ` om «${gjelder}»` : ''} i ${varselet} ble sendt ${dato}. I ${brevet} oppga totalentreprenøren ${tidligere}.`,
+    `Totalentreprenøren har i ${brevet} oppgitt at varselet etter punkt ${hjemmel}${gjelder ? ` om «${gjelder}»` : ''} i ${varselet} ble sendt ${tidligere}. Datoen er feil. Varselet ble sendt ${dato}.`,
 };

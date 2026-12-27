@@ -407,19 +407,13 @@
     )
   );
   const brevMedId = $derived(new Map(alleBrev.map((b) => [b.id, b])));
-  const paaNyttVed = $derived(
-    new Map(
-      onpaanytt && u.forstaatt
-        ? brevITraaden(alleBrev, spor).flatMap((b) => {
-            // OV-U133: egen registrering som tråden viser i motpartens (OV-U132), rettes herfra.
-            const egen = kanRettes.has(b.id)
-              ? b
-              : brevMedId.get(b.ogsaaLagtTil.find((o) => kanRettes.has(o.id))?.id ?? '');
-            return egen ? [[b.id, egen] as const] : [];
-          })
-        : []
-    )
-  );
+  // OV-U133: egen registrering som tråden viser i motpartens (OV-U132), rettes herfra.
+  const egneVed = (b: Brevet): Brevet[] =>
+    onpaanytt && u.forstaatt
+      ? [b.id, ...b.ogsaaLagtTil.map((o) => o.id)].flatMap((id) =>
+          kanRettes.has(id) ? (brevMedId.get(id) ?? []) : []
+        )
+      : [];
   const vedVarslene = $derived(Object.values(varselVed).flat());
   const godtaVedBrevet = $derived(kanGodta && handlingVed !== null);
   // Kjernen sier om forseringen kan velges (`forseringKanVelges`, FO-U1, U-6 i BF-45), og
@@ -775,25 +769,25 @@
 <!-- Handlingen står ved brevet den svarer på (U-16 i BF-44). -->
 <!-- `ved` er brevet handlingene står ved, så svarene på varslene i det står i samme gruppe. -->
 {#snippet vedBrevet(ved: string | null = null)}
-  <div class="knapper">
-    {#if primaer}{@render primaerknapp(primaer)}{/if}
-    {#if godtaVedBrevet}
-      <Knapp onclick={() => velg(`godta:${spor}`)} aria-describedby={hindringFor(`godta:${spor}`)}
-        >{HANDLINGENE.godta(avslag)}</Knapp
-      >
-    {/if}
-    {#if ved}{@render varselknapper(ved)}{/if}
-    {#if revidere}
-      {@const r = revidere}
-      <!-- Kantstilt med linja under og i samme størrelse, som i prototypene (#2000). -->
-      <Knapp
-        variant="lenke"
-        kompakt
-        onclick={() => (bygget.includes(r) ? velg(r) : (primaerIkkeBygget = true))}
-        >{innsigelsestekst(r) ?? BREVTYPER.find((b) => b.type === 'revidere')!.tekst}</Knapp
-      >
-    {/if}
-  </div>
+  {#if primaer || godtaVedBrevet || ved || revidere}<div class="knapper">
+      {#if primaer}{@render primaerknapp(primaer)}{/if}
+      {#if godtaVedBrevet}
+        <Knapp onclick={() => velg(`godta:${spor}`)} aria-describedby={hindringFor(`godta:${spor}`)}
+          >{HANDLINGENE.godta(avslag)}</Knapp
+        >
+      {/if}
+      {#if ved}{@render varselknapper(ved)}{/if}
+      {#if revidere}
+        {@const r = revidere}
+        <!-- Kantstilt med linja under og i samme størrelse, som i prototypene (#2000). -->
+        <Knapp
+          variant="lenke"
+          kompakt
+          onclick={() => (bygget.includes(r) ? velg(r) : (primaerIkkeBygget = true))}
+          >{innsigelsestekst(r) ?? BREVTYPER.find((b) => b.type === 'revidere')!.tekst}</Knapp
+        >
+      {/if}
+    </div>{/if}
   {@render ikkeBygget()}
   {#if ved === null && utenBrev.length}{@render meny(utenBrev)}{/if}
   {#if godtaVedBrevet && hindret([`godta:${spor}`])}{@render hindringen()}{/if}
@@ -894,7 +888,7 @@
     {iRaden}
     {oeverst}
     {vedleggslevering}
-    egen={paaNyttVed.get(b.id)}
+    egne={egneVed(b)}
     {onpaanytt}
     onikkeisaken={kanLeggeTil ? onikkeisaken : undefined}
   />

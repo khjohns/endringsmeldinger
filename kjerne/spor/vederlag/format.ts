@@ -735,7 +735,7 @@ function kontrollerSvaretPaaKravet(ut: Standpunkt[], sti: string): void {
       throw new Uforstaatt(
         begrenset.begrenset === undefined
           ? `${sti}: beløpet etter begrensningen mangler, men varselet etter § 34.1.3 kom for sent`
-          : `${sti}: beløpet etter begrensningen står, men byggherren godkjenner ikke fast sum for posten, eller varselet kom i tide (OV-U106)`
+          : `${sti}: beløpet etter begrensningen står, men byggherren godkjenner ikke fast sum for posten, eller byggherren har ingen innsigelse mot varselet (OV-U106)`
       );
     // Valg 2 i #1047: beløpet etter begrensningen er høyst det byggherren godkjenner for posten.
     // Skjemaet har alt avvist et negativt beløp.

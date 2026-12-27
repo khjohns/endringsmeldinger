@@ -246,7 +246,6 @@ utfall = "med videre"
 endring = "Dokumentet får én dato. Datoen for varselet står i varselhenvisningen i kravet (FM-04, FM-20), og et brev har alltid datoen det ble sendt. Regelen for krav og svar lagt til faller (OV-U150 punkt 1)."
 dekning = "begge"
 i_det_nye = "Varsel.dato, og Dokument.sendt med Sted.dato"
-dekker = ["H:opplysning:sendt"]
 
 [[regel]]
 id = "LF-21"
@@ -256,7 +255,6 @@ belegg = ["OV-U150 punkt 1"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Bare brev virker, og rekkefølgen i journalen er rekkefølgen de er sendt (DO-04). At et varsel sendt samme dag som kravet ikke er for sent for kravet, følger av VS-U146 punkt 17 og bygges i datokontrollen."
 tema = ["samme dag"]
-dekker = ["M:F652"]
 
 [[regel]]
 id = "LF-22"
@@ -265,7 +263,6 @@ sted = ["kjerne/format/format.ts:OPPLYSNING", "kjerne/format/leser.ts:datoForDok
 belegg = ["OV-U150 punkt 2"]
 utfall = "faller"
 grunn = "FM-05: Et dokument har én dato etter OV-U150 punkt 2. Ingen kommando skriver feltet, og ingen lagret sak har det."
-dekker = ["M:F750", "H:opplysning:mottatt"]
 
 [[regel]]
 id = "LF-23"
@@ -274,7 +271,6 @@ sted = ["kjerne/format/leser.ts:kontrollerDatoeneForVarslene"]
 belegg = ["VS-U146 punkt 10", "OV-U150 punkt 1"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og FM-04: Dokumentet har ikke lenger varsler, og datoen per varsel i dokumentet faller. At et brev fra løsningen alltid har datoen det ble sendt, følger av VS-U146 punkt 10."
-dekker = ["M:F816", "X:kjerne/format/leser.ts:kontrollerDatoeneForVarslene"]
 
 [[regel]]
 id = "LF-24"
@@ -425,7 +421,6 @@ tester = [
 utfall = "med videre"
 dekning = "prøven"
 i_det_nye = "sendt er påkrevd, og andre datofelt er ukjente"
-dekker = ["X:kjerne/format/leser.ts:dokumentasjonsbrev"]
 
 [[regel]]
 id = "LF-36"
@@ -439,7 +434,10 @@ utfall = "med videre"
 dekning = "mangler"
 i_det_nye = "Vedlegg: Dokumentet i prøven har ingen fil"
 tema = ["dokumenter, innlegg og vedlegg"]
-dekker = ["X:kjerne/format/leser.ts:dokumentasjonsbrev"]
+dekker = [
+  "X:kjerne/format/leser.ts:lesLagtTil",
+  "M:F3552a",
+]
 
 [[regel]]
 id = "LF-37"
@@ -455,7 +453,6 @@ endring = "Sporet står på hvert punkt dokumentet sier noe om (FM-03)."
 dekning = "delvis"
 i_det_nye = "Opplysninger om dokumentet: spor står på hvert punkt, men skjemaene avviser fristen, og like punkter tillates"
 tema = ["dokumenter, innlegg og vedlegg"]
-dekker = ["X:kjerne/format/leser.ts:dokumentasjonsbrev"]
 
 [[regel]]
 id = "LF-38"
@@ -464,7 +461,6 @@ sted = ["kjerne/format/leser.ts:kontrollerRegistreringen"]
 belegg = ["OV-U150 punkt 1"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og FM-01: Et dokument har aldri krav, svar eller utsagn med virkning, og er en egen type. Da finnes ikke tilfellet."
-dekker = ["M:F354", "X:kjerne/format/leser.ts:kontrollerRegistreringen"]
 
 [[regel]]
 id = "LF-39"
@@ -477,7 +473,6 @@ tester = [
 utfall = "med videre"
 dekning = "prøven"
 i_det_nye = "beskrivelse bare i DOKUMENTET"
-dekker = ["X:kjerne/format/leser.ts:kontrollerRegistreringen"]
 
 [[regel]]
 id = "LF-40"
@@ -497,7 +492,6 @@ sted = ["kjerne/format/leser.ts:kontrollerRegistreringen"]
 belegg = ["MM-U43 punkt 1"]
 utfall = "faller"
 grunn = "FM-07: Parten står alltid på hvert punkt i dokumentet, også for den egne siden, etter OV-U150 punkt 2 («De oppgir hvem som har sagt det»)."
-dekker = ["M:F812", "X:kjerne/format/leser.ts:kontrollerRegistreringen"]
 
 [[regel]]
 id = "LF-42"
@@ -507,7 +501,6 @@ belegg = ["OV-U150 punkt 1 og 2"]
 tester = ["kjerne/tester/avsenderen.test.ts"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Registrering med virkning faller. At bare den som har sagt det, kan sende det som brev, står i punkt 2 og kontrolleres av parten på brevet."
-dekker = ["X:kjerne/format/leser.ts:kontrollerRegistreringen"]
 
 [[regel]]
 id = "LF-43"
@@ -518,7 +511,7 @@ utfall = "med videre"
 dekning = "delvis"
 i_det_nye = "Opplysninger om dokumentet: korrespondansetype mangler notat og annet dokument"
 tema = ["dokumenter, innlegg og vedlegg"]
-dekker = ["M:F444", "X:kjerne/format/leser.ts:kontrollerBrevfeltene"]
+dekker = ["X:kjerne/format/leser.ts:kontrollerBrevfeltene", "M:F444"]
 
 [[regel]]
 id = "LF-44"
@@ -542,7 +535,6 @@ grunn = "Hvem som kan rette, og at bare den siste utgaven rettes, er prøvd i DO
 dekning = "mangler"
 i_det_nye = "Retting av dokumenter: Dokumentet kan ikke rettes"
 tema = ["dokumenter, innlegg og vedlegg"]
-dekker = ["M:F807f", "X:kjerne/format/leser.ts:kontrollerRegistreringen"]
 
 [[regel]]
 id = "LF-46"
@@ -554,7 +546,6 @@ utfall = "med videre"
 dekning = "mangler"
 i_det_nye = "Retting av dokumenter: Dokumentet kan ikke tas bort fra saken"
 tema = ["flere saker", "dokumenter, innlegg og vedlegg"]
-dekker = ["X:kjerne/format/leser.ts:ikkeISaken"]
 
 [[regel]]
 id = "LF-47"
@@ -565,7 +556,6 @@ utfall = "med videre"
 dekning = "mangler"
 i_det_nye = "Samme dokument: Ingen henvisning til motpartens dokument"
 tema = ["dokumenter, innlegg og vedlegg"]
-dekker = ["M:F2506g", "X:kjerne/format/leser.ts:kontrollerRegistreringen"]
 
 [[regel]]
 id = "LF-48"
@@ -574,7 +564,6 @@ sted = ["kjerne/format/leser.ts:kontrollerRegistreringen", "kjerne/typer.ts:IKKE
 belegg = ["OV-U150 punkt 1 og 2"]
 utfall = "faller"
 grunn = "FM-08: Skjemaet for å legge til et krav eller svar finnes ikke etter OV-U150 punkt 1. Hva dokumentet sier, står i FM-03."
-dekker = ["M:F807d", "X:kjerne/format/leser.ts:kontrollerRegistreringen"]
 
 [[regel]]
 id = "LF-49"
@@ -586,7 +575,7 @@ endring = "LV-U45 lar avsenderen oppgi sin egen merking på dokumentet, også se
 dekning = "mangler"
 i_det_nye = "Merking på dokumenter: Dokumentet har ikke avsenderens merking"
 tema = ["dokumenter, innlegg og vedlegg"]
-dekker = ["M:F807a", "X:kjerne/format/leser.ts:kontrollerBrevfeltene"]
+dekker = ["X:kjerne/format/leser.ts:kontrollerBrevfeltene"]
 
 [[regel]]
 id = "LF-50"
@@ -597,7 +586,6 @@ tester = ["kjerne/tester/kjerne.test.ts: opplysningen om § 31.3 i registrert ko
 utfall = "faller"
 grunn = "OV-U150 punkt 7: En endringsordre på papir er ikke et svar i saken. Den legges bare inn i skjemaet for ny endringsordre (FM-06, FM-68)."
 tema = ["papirordre"]
-dekker = ["X:kjerne/format/leser.ts:lesOpplysningene", "H:opplysning:endringsordre"]
 
 [[regel]]
 id = "LF-51"
@@ -625,7 +613,6 @@ utfall = "med videre"
 endring = "Dokumentet har ett datofelt, så regelen følger av formen (FM-04)."
 dekning = "prøven"
 i_det_nye = "DOKUMENTET har ett datofelt"
-dekker = ["X:kjerne/format/leser.ts:lesOpplysningene"]
 
 [[regel]]
 id = "LF-53"
@@ -639,7 +626,7 @@ utfall = "med videre"
 endring = "Gjelder nå alt i et dokument, ikke bare disse utsagnene. Et dokument med en forespørsel kan kravet vise til (VS-U156)."
 dekning = "begge"
 i_det_nye = "bareBrevVirker, og dokumentet når aldri etter()"
-dekker = ["M:F2012j", "M:F1377g", "X:kjerne/format/leser.ts:kontrollerUtsagnene"]
+dekker = ["X:kjerne/format/leser.ts:kontrollerUtsagnene"]
 
 [[regel]]
 id = "LF-54"
@@ -812,7 +799,6 @@ belegg = ["VS-U146 punkt 11", "OV-U150 punkt 2"]
 tester = ["kjerne/tester/rettingen.test.ts"]
 utfall = "faller"
 grunn = "FM-29: Erstattes av et kort brev der totalentreprenøren bytter varsel eller retter datoen for et dokument kravet viser til (VS-U146 punkt 11, FM-28). Et krav i et dokument har ingen virkning å rette (OV-U150 punkt 1)."
-dekker = ["H:utsagn:retting"]
 
 [[regel]]
 id = "LF-68"
@@ -824,7 +810,7 @@ endring = "Gjelder det korte brevet for bytte av varsel (FM-28)."
 dekning = "delvis"
 i_det_nye = "Bytte av varsel: korrigererForSeg gjelder bare påberopelsen. Et brev med viserTil kan også ha krav og varsler"
 tema = ["svaret, varslene og innsigelsene"]
-dekker = ["M:F1309m", "X:kjerne/format/leser.ts:kontrollerUtsagnene"]
+dekker = ["X:kjerne/format/leser.ts:kontrollerUtsagnene", "M:F1309m"]
 
 [[regel]]
 id = "LF-69"
@@ -1416,7 +1402,7 @@ utfall = "med videre"
 endring = "Følger av leddene på hver kravpost (FM-64). Innsigelser fra tidligere svar teller ikke lenger (VS-U146 punkt 12)."
 dekning = "begge"
 i_det_nye = "Tilfeller.ellers uten innsigelser. Tidligere svar teller ikke"
-dekker = ["M:F388", "M:F389", "X:kjerne/format/leser.ts:lesBeslutningsgrunnlag"]
+dekker = ["M:F389", "X:kjerne/format/leser.ts:lesBeslutningsgrunnlag"]
 
 [[regel]]
 id = "LF-115"
@@ -1436,7 +1422,7 @@ sted = ["kjerne/format/leser.ts:innsigelserLestMed"]
 belegg = ["VS-U146 punkt 12"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12: Et nytt svar erstatter hele det forrige, og en innsigelse som ikke står der, er frafalt. MM-U69 har ikke noe å gjelde for i et nytt svar."
-dekker = ["M:F2751b", "X:kjerne/format/leser.ts:innsigelserLestMed"]
+dekker = ["X:kjerne/format/leser.ts:innsigelserLestMed"]
 
 [[regel]]
 id = "LF-117"
@@ -1462,7 +1448,7 @@ belegg = ["MM-U60 (samler MM-U17 og MM-U50)", "OV-U150, «Felles»"]
 utfall = "med videre"
 dekning = "prøven"
 i_det_nye = "DOKUMENTET har ikke feltet brevtekst"
-dekker = ["M:F110", "X:kjerne/format/leser.ts:kontrollerBrevteksten"]
+dekker = ["X:kjerne/format/leser.ts:kontrollerBrevteksten"]
 
 [[regel]]
 id = "LF-119"

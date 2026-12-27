@@ -180,7 +180,7 @@ sted = [
 belegg = ["OV-U118"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Et krav i et dokument er dokumentasjon og går ikke inn i rekken av krav."
-dekker = ["M:F2011f", "M:F2011g", "M:F2011l"]
+dekker = ["M:F2011g"]
 
 [[regel]]
 id = "FT-15"
@@ -211,7 +211,7 @@ sted = [
 belegg = ["VS-U88 punkt 3"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Et krav om dager i et dokument hindrer ikke byggherren i å be om dagene."
-dekker = ["M:F324", "M:F357"]
+dekker = []
 
 [[regel]]
 id = "FT-17"
@@ -343,13 +343,6 @@ belegg = ["OV-U109", "OV-U111"]
 tester = ["kjerne/tester/foresporselen.test.ts: linje 308–360"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og 3: Et krav i et dokument endrer ikke utfallet. VS-U88 punkt 4, siste setning, har da ikke noe å gjelde for."
-dekker = [
-  "K:kjerne/spor/frist/kommando.ts:FORUTSETNINGER_I_FRISTEN:KRAV_FOER_FORESPORSELEN",
-  "M:F658",
-  "M:F659",
-  "M:F660",
-  "M:F661",
-]
 
 [[regel]]
 id = "FT-26"
@@ -522,7 +515,7 @@ sted = [
 belegg = ["OV-U98", "MM-U59"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og 3, og VS-U146 om MM-U71: Svaret er et brev og leses med opplysningene som gjaldt da det ble sendt."
-dekker = ["M:F2762c", "M:F2762d"]
+dekker = []
 
 [[regel]]
 id = "FT-39"
@@ -600,7 +593,7 @@ sted = [
 belegg = ["VS-U95"]
 utfall = "faller"
 grunn = "VS-U146 («V4 og V3» og endringen av VS-U95): Det kan sies i hvert svar på et krav med dager. OV-U150 punkt 1: Bare et brev endrer utfallet."
-dekker = ["M:F2442e", "M:F807r"]
+dekker = ["M:F2442e"]
 
 [[regel]]
 id = "FT-44"
@@ -657,7 +650,6 @@ belegg = ["VS-U88 punkt 11"]
 tester = ["kjerne/tester/taustomvarselet.test.ts: linje 231–304"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og 3: Svaret sendes som brev med hele skjemaet fylt ut (KA-U46 punkt 6 faller)."
-dekker = ["M:F3222b", "M:F3222f", "M:F3222g", "M:F3098u"]
 
 [[regel]]
 id = "FT-48"
@@ -673,12 +665,6 @@ tester = ["kjerne/tester/taustomvarselet.test.ts: linje 177–218, 218 og 345"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og 3 og VS-U146 punkt 12: Bare et brev endrer utfallet, og en innsigelse svaret ikke har, er frafalt."
 dekker = [
-  "M:F2812a",
-  "M:F2812b",
-  "M:F2812e",
-  "M:F3222a",
-  "M:F3324ax",
-  "X:kjerne/spor/frist/tekst.ts:svaretsDeler",
 ]
 
 [[regel]]
@@ -966,12 +952,6 @@ sted = [
 belegg = ["OV-U5", "VS-U34", "VS-U53"]
 utfall = "faller"
 grunn = "VS-U146 punkt 9 og 10 og OV-U150 punkt 2: Kravet viser til varselet i et brev, et dokument eller et tidligere krav, for hver frist. At et dokument kravet bygger på, ligger ved, følger av OV-U150 punkt 3."
-dekker = [
-  "K:kjerne/spor/frist/kommando.ts:varseletIKravet:REGELBRUDD",
-  "K:kjerne/spor/frist/kommando.ts:varseletIKravet:VEDLEGG_MANGLER",
-  "M:F690",
-  "M:F296",
-]
 
 [[regel]]
 id = "FT-71"
@@ -980,14 +960,6 @@ sted = ["kjerne/spor/frist/kommando.ts:varseldokumentetISaken"]
 belegg = ["VS-U73", "VS-U75", "OV-U80"]
 utfall = "faller"
 grunn = "VS-U146 punkt 9 og 10: Kravet viser til varselet i saken, og registreringen sperren verner, faller (FR-02, FR-25). Dokumentet legges ved brevet (OV-U150 punkt 3)."
-dekker = [
-  "K:kjerne/spor/frist/kommando.ts:fjernBrevet:VARSEL_REGISTRERT",
-  "M:F704",
-  "M:F706",
-  "M:F712",
-  "M:F718",
-  "M:F720",
-]
 
 [[regel]]
 id = "FT-72"
@@ -1186,7 +1158,6 @@ utfall = "med videre"
 dekning = "modellen"
 i_det_nye = "kraveneFallerBort og avsluttet."
 tema = ["fullmakt"]
-dekker = ["M:F592"]
 
 [[regel]]
 id = "FT-87"

@@ -12,7 +12,7 @@ import {
   type DatertUtsagn,
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Datorad } from './Datorader.svelte';
-import { brevet, type Brevet } from './lesing';
+import { brevet, stedet, type Brevet } from './lesing';
 import { SKJEMA, brevref, dato, kalenderdager } from './tekster';
 
 /** Et varsel eller et krav med datoen, og brevet eller dokumentet det står i. */
@@ -52,10 +52,10 @@ export function varselsdatoene(
 
 /** Varslene etter punkt 32.2 påberopelsen bygger på, i rekkefølgen de ble gitt (VS-U166). */
 export const varsleneIPaaberopelsen = (u: Utledning, krav: Krav): DatertMedBrev[] =>
-  varsleneEtterDato(u, krav).map(({ id, henvisning: h }) => ({
-    id,
-    dato: h.dato,
-    brev: brevet(u, 'dokument' in h ? h.dokument : h.hendelse)!,
+  varsleneEtterDato(u, krav).map((v) => ({
+    id: v.id,
+    dato: v.henvisning.dato,
+    brev: brevet(u, stedet(v.henvisning))!,
   }));
 
 /** Raden for varselet eller kravet, med brevet datoen kommer fra. */

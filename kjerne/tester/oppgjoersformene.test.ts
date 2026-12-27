@@ -293,9 +293,8 @@ describe('innsigelsen etter punkt 34.1.3 uten fast beløp (VS-U153, VS-U160)', (
       utkast.standpunkter.find((l) => l.art === 'rettidighet' && l.hjemmel === '34.1.3')
     ).toMatchObject({ virkning: 1, forutsetninger: [] });
     const t = teksten(s, kommando);
-    expect(t.indexOf('det særskilte varselet kom for sent')).toBeGreaterThan(0);
-    expect(t.indexOf('det særskilte varselet kom for sent')).toBeLessThan(
-      t.indexOf('Svaret nedenfor for P1')
+    expect(t).toContain(
+      'at varselet kom for sent og at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet. Oppgjør'
     );
     expect(t).not.toContain('varselet etter punkt 34.1.3 kom i tide');
     s.send('BH', kommando);
@@ -338,8 +337,10 @@ describe('innsigelsen etter punkt 34.1.3 uten fast beløp (VS-U153, VS-U160)', (
       })
     );
     expect(t).not.toContain(UANSETT);
-    expect(t).toContain('P1 Rigging Etter regning Regningsarbeid');
-    expect(t).toContain('hvis varselet etter punkt 34.1.3 kom i tide');
+    expect(t).toContain(
+      'P1 Rigging Etter regning Hvis innsigelsen etter punkt 34.1.3 fører frem: Regningsarbeid, uten utgiftene som alt var påløpt (punkt 34.1.3)'
+    );
+    expect(t).toContain('Hvis innsigelsen etter punkt 34.1.3 ikke fører frem:');
   });
 });
 
@@ -355,7 +356,7 @@ it('avviser enhetspriser uten justering når det ikke er sagt hva som gjelder hv
   expect(t).toContain(
     'Byggherren bestrider at enhetsprisene skal justeres og mener at P1 skal gjøres opp etter kontraktens enhetspriser.'
   );
-  expect(t).toContain('gjelder bare dersom justerte enhetspriser legges til grunn');
+  expect(t).toContain('gjelder bare hvis avslaget på justeringen av enhetsprisene ikke fører frem');
   expect(t).not.toContain('godtar ikke oppgjør etter kontraktens enhetspriser');
   s.send('BH', kommando);
   expect(ledd(s)[0]!.map((l) => l.oppgjoer)).toEqual([
@@ -417,7 +418,7 @@ it('RS-17: brevet og journalen sier hvilket av varslene innsigelsen gjelder', ()
   expect(teksten(s, svar([stein!.id, vinter!.id]))).not.toContain('Innsigelsen gjelder bare');
   const t = teksten(s, svar([vinter!.id]));
   expect(t).toContain('Innsigelsen gjelder bare varselet om «vinter».');
-  expect(t).toContain('varselet i brev 3 av');
+  expect(t).toContain('varselet om «vinter» i brev 3 av');
   s.send('BH', svar([vinter!.id]));
   expect(gjeldende(s).standpunkter).toContainEqual(
     expect.objectContaining({ hjemmel: '34.3.3', iTide: false, motVarslene: [vinter!.id] })
@@ -430,7 +431,8 @@ it('RS-17: brevet og journalen sier hvilket av varslene innsigelsen gjelder', ()
 
 it('innsigelsen etter punkt 34.3.3 uten eget ledd gjelder bare hvis enhetspriser legges til grunn', () => {
   const s = medKrav(spunt);
-  const vilkaaret = 'gjelder bare dersom oppgjør etter enhetspriser legges til grunn';
+  const vilkaaret =
+    'Innsigelsen har bare betydning hvis avslaget på oppgjørsformen ikke fører frem.';
   const v7 = { varslet_i_tide: false };
   expect(teksten(s, brev(s, { P1: { ...REGNING, ...v7 } }))).toContain(vilkaaret);
   expect(teksten(s, brev(s, { P1: { aksepterer: true, ...v7 } }))).not.toContain(vilkaaret);

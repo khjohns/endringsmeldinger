@@ -1,5 +1,5 @@
 import type { Brevref } from '../lesing';
-import { VARSELNAVN, brevref, brevrefMedDatoen, brevrefMedDatoenStor } from './felles';
+import { KORTBREV, VARSELNAVN, brevref, brevrefMedDatoen, brevrefMedDatoenStor } from './felles';
 import { dato, haerdet, oppramset } from './format';
 import type { Vederlagsvarselhjemmel } from '#kjerne/typer.ts';
 
@@ -19,12 +19,6 @@ const DET_GAMLE = {
 };
 export type DetGamle = keyof typeof DET_GAMLE;
 
-const fellesSkjematekster = {
-  forklaring: 'Forklaring',
-  kanIkkeLages: 'Brevet kan ikke lages ennå.',
-  seBrevet: 'Se brevet før sending',
-  tilbakeTil: 'utkastet',
-};
 const LUKKET = 'Saken står lukket.';
 
 /** Det korte brevet der totalentreprenøren bytter varselet eller retter datoen for det (VS-U146 punkt 11). */
@@ -48,12 +42,11 @@ export const VARSELBREVET = haerdet({
 });
 
 export const VARSELBYTTE = haerdet({
-  ...fellesSkjematekster,
+  ...KORTBREV,
   utfallet: 'Byttet endrer ikke utfallet, og påberopelsen sendes ikke på nytt.',
   spoersmaal: 'Hvilket varsel bygger påberopelsen på?',
   hjelp: (paaberopelsen: Varselref) =>
     `Varselet må være sendt senest samme dag som påberopelsen, ${dato(paaberopelsen.dato)}.`,
-  mangler: 'Velg varselet påberopelsen bygger på.',
   ingen:
     'Saken har ingen andre varsler som er sendt senest samme dag som påberopelsen. Står varselet i et dokument, må du legge til dokumentet i saken først.',
   forklaringHjelp: 'Forklaringen står i brevet under det nye varselet.',
@@ -66,7 +59,7 @@ export const VARSELBYTTE = haerdet({
   linjeForklaring: 'Forklaringen din står under det nye varselet',
   sendTekst: 'Send byttet til byggherren',
   kvittering: (v: Varselref) =>
-    `Byttet er sendt til byggherren. Påberopelsen bygger nå på varselet i ${varselet(v)}.`,
+    `Byttet er sendt til byggherren. Det nye varselet står i ${varselet(v)}.`,
 });
 
 /** Byttet av et varsel kravposter i vederlagskravet bygger på. */
@@ -81,13 +74,11 @@ export const VARSELBYTTE_I_KRAVET = haerdet({
   mangler: (poster: string[]) => `Velg varselet ${oppramset(poster)} bygger på.`,
   ingen: (poster: string[]) =>
     `Saken har ingen andre varsler ${oppramset(poster)} kan bygge på, som er sendt senest samme dag som kravet. Står varselet i et dokument, må du legge til dokumentet i saken først.`,
-  kvittering: (v: Varselref, poster: string[]) =>
-    `Byttet er sendt til byggherren. ${oppramset(poster)} bygger nå på varselet i ${varselet(v)}.`,
 });
 
 /** Det korte brevet som viser til varsler etter punkt 34.1.2 kravet også bygger på (VS-U163 punkt 2, VS-U164). */
 export const VARSELHENVISNING = haerdet({
-  ...fellesSkjematekster,
+  ...KORTBREV,
   utfallet: 'Henvisningen endrer ikke utfallet, og kravet sendes ikke på nytt.',
   spoersmaal: 'Hvilke varsler bygger kravet også på?',
   hjelp: VARSELBYTTE_I_KRAVET.hjelp,
@@ -102,11 +93,11 @@ export const VARSELHENVISNING = haerdet({
   linjeForklaring: 'Forklaringen din står under henvisningen',
   sendTekst: 'Send henvisningen til byggherren',
   kvittering: (varslene: Varselref[]) =>
-    `Henvisningen er sendt til byggherren. Kravet bygger nå også på ${varslene.length > 1 ? 'varslene' : 'varselet'} i ${oppramset(varslene.map(varselet))}.`,
+    `Henvisningen er sendt til byggherren. ${varslene.length > 1 ? 'Varslene' : 'Varselet'} står i ${oppramset(varslene.map(varselet))}.`,
 });
 
 export const VARSELRETTING = haerdet({
-  ...fellesSkjematekster,
+  ...KORTBREV,
   utfallet: (lukket: boolean) =>
     `${lukket ? `${LUKKET} ` : ''}Rettingen endrer ikke utfallet, og påberopelsen sendes ikke på nytt.`,
   oppgitt: 'Oppgitt dato',
@@ -152,5 +143,5 @@ export const VARSELENDRINGEN = haerdet({
     `Svaret gjelder ${DET_GAMLE[gammelt]}${lukket ? '' : ' til byggherren har svart på nytt'}.`,
   /** Leddene i datolinja ved svaret, som «oppdatert i brev 5». */
   byttetI: 'varselet byttet i ',
-  rettetI: 'varseldatoen rettet i ',
+  rettetI: 'datoen for varselet rettet i ',
 });

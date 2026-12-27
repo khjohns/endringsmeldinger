@@ -34,15 +34,13 @@ grunnlag = "B-17, LV-U2, DL-U6, EO-U49 punkt 1. Andre sakstyper enn `krav_om_end
 [[hendelse]]
 navn = "dokument_registrert"
 beskrivelse = """
-Ett dokument fra én part: kravene, svarene, utsagnene og opplysningene i det.
+Ett brev fra løsningen, fra én part: kravene, svarene og utsagnene i det.
 Et brev med flere svar er én rad, og saksversjonen øker med én. Dokumentet har
-minst ett krav, ett svar eller ett utsagn, eller er et brev registrert som
-dokumentasjon. Avsenderen er `aktor_rolle`, eller `avsender` når et brev registrert
-som dokumentasjon er sendt av motparten (OV-U79). Et brev appen sender, har brevteksten
-(`brevtekst`); et registrert brev har ingen. Et brev appen sender med krav, svar,
+minst ett krav, ett svar eller ett utsagn. Avsenderen er `aktor_rolle`. Et dokument en part
+legger til, er `dokument_lagt_til`. Et brev appen sender, har brevteksten (`brevtekst`). Et brev appen sender med krav, svar,
 aksept, trekk eller innlegg, har også tittelen på brevet, frosset med teksten
 (`brevtittel`, MM-U3, #1536), og hvert brev appen sender, har nummeret sitt i saken
-(`brevnummer`, LV-U44; korrespondanse lagt til har ikke noe nummer før LV-U45 bygges, G-15 i BF-49) og merkingen, frosset da brevet ble skrevet
+(`brevnummer`, LV-U44) og merkingen, frosset da brevet ble skrevet
 (`merking`, for eksempel K201-KOE-017-03, LV-U53, LV-U24). Med merkingen står Deres ref.:
 merkingen på hvert av motpartens brev som brevet svarer på, godtar, bestrider eller viser til i et innlegg,
 frosset da brevet ble skrevet (`deres_ref`, LV-U27, LV-U49, LV-U50, LV-U51); uten slike brev
@@ -62,28 +60,6 @@ stedet for `rammetekst` (#3164). Vedleggene står da der, og ikke i et eget avsn
 `blankettramme` har
 prosjektet og kontrakten, merknaden ved tittelen, saken, brevnummeret, datoen, partene, brevene
 det svarer på eller gjelder (`viser_til`), underskriften, vedleggene, kopilisten og bunnteksten.
-Registrert korrespondanse har typen: brev, e-post, møtereferat, eller notat
-og annet dokument (`korrespondansetype`, `brev`, `e_post`, `moetereferat` eller `notat`, OV-U79,
-LV-U42), og et brev fra appen har den ikke. Et registrert brev kan ha sendemåten
-(`sendemaate`, `post`, `pdf_e_post`, `prosjekthotell` eller `annen_maate`, OV-U79), og
-annen korrespondanse har den ikke. All registrert korrespondanse kan ha den korte beskrivelsen
-med egne ord (`beskrivelse`, OV-U79). Et brev registrert som
-dokumentasjon har beskrivelsen med egne ord (`beskrivelse`), sporene det hører
-til (`spor`, uten dem saken), datoen det ble sendt, brevet som vedlegg og
-eventuelt avsenderen, og ikke noe annet. En retting av en slik registrering fra samme side viser til den
-(`retter`): enten en fullstendig ny registrering, også som et krav, svar, aksept eller
-varsel lagt til (D-13 i BF-49, OV-U123 punkt 23), eller, når brevet ikke hører
-til saken, bare henvisningen og `ikke_i_saken`. Registreringen som rettes, står.
-Korrespondanse som legges til, kan vise til en registrering motparten har lagt til av samme
-korrespondanse, med samme avsender (`samme_korrespondanse`, OV-U130, OV-U131). Motpartens
-registrering står, og bare visningen leser henvisningen (OV-U132).
-Et krav, et svar eller en aksept i registrert korrespondanse har samme virkning
-som fra appen, med datoen avsenderen oppgir (`opplysninger` med `hva` = `sendt`).
-Det som ikke kunne gis på den datoen, et svar på en kravversjon som da ikke var
-gjeldende eller en aksept av et svar som da ikke var byggherrens gjeldende svar,
-står uten virkning. Et krav sendt før totalentreprenørens siste krav i sporet
-blir ikke gjeldende, men datoen regnes med for hvilket varsel som kom først
-(OV-U102).
 
 Fra format 2 skrives `tittelopplysninger` sammen med `brevtittel`: `sak` med `kode`
 (`koe` eller `eo`) og positivt heltall `loepenummer`, og `paaberopt_forhold`
@@ -91,8 +67,24 @@ med underkategorien når brevet har en påberopelse. En blankett med bare varsle
 `traadtittel` er brevets
 frosne betegnelse i brevtråden. Feltene hører til brev med tekst fra løsningen
 (MM-U57)."""
-felt = ["krav", "svar", "utsagn", "opplysninger", "dokumentasjon", "brevtekst", "brevtittel", "brevhode", "rammetekst", "blankettramme", "tittelopplysninger", "traadtittel", "brevnummer", "merking", "deres_ref", "korrespondansetype", "sendemaate", "beskrivelse", "spor", "retter", "ikke_i_saken", "samme_korrespondanse", "avsender", "ikke_fylt_ut"]
-grunnlag = "MM-U10, LV-U2, OV-U4, OV-U16, OV-U17, OV-U18, OV-U80, OV-U98, MM-U43 punkt 9, designnotatet 4.1. Navnene `retter` og `ikke_i_saken` er arbeidsvalget 22.10 i #1045. `brevtittel` er MM-U3 og svaret 03.11 i #1488. `brevnummer` er arbeidsvalget N3 A i #1497. `korrespondansetype` er D1 A i #1497, med `moetereferat` og `notat` fra kapittel D i kontraktsgrunnlaget (B i #2056). `sendemaate` er OV-U79, med verdiene fra skjemaet i Varden (#807). At sendemåten og beskrivelsen er valgfrie til skjemaet i Varden har dem, er arbeidsvalget 2 A 16.11 i #807. `merking` er avgjørelsen fra oppdragsgiver 04.11 i #1570. `deres_ref` er arbeidsvalget A-3 A i #1497. `avsender` er OV-U79 og OV-U80 (#2069): parten som sendte et brev registrert som dokumentasjon, bare når det er motparten av den som la det til. `ikke_fylt_ut` er svaret 27.11 i #807 (D-12 i BF-49): skjemaet for kravet eller svaret parten avbrøt, `krav` eller `svar`, bare i et brev registrert som dokumentasjon og ikke i et brev motparten sendte. Ingen regel leser det. `samme_korrespondanse` er OV-U130 og OV-U131, med navnet fra arbeidsvalget 6 A i #2506. Ingen regel leser det (OV-U132)"
+felt = ["krav", "svar", "utsagn", "dokumentasjon", "brevtekst", "brevtittel", "brevhode", "rammetekst", "blankettramme", "tittelopplysninger", "traadtittel", "brevnummer", "merking", "deres_ref"]
+grunnlag = "MM-U10, LV-U2, OV-U150, designnotatet 4.1. `brevtittel` er MM-U3 og svaret 03.11 i #1488. `brevnummer` er arbeidsvalget N3 A i #1497. `merking` er avgjørelsen fra oppdragsgiver 04.11 i #1570. `deres_ref` er arbeidsvalget A-3 A i #1497."
+
+[[hendelse]]
+navn = "dokument_lagt_til"
+beskrivelse = """
+Et dokument en part har lagt til i saken (OV-U150 punkt 2). Det endrer ikke utfallet (punkt 1), og
+utledningen av utfallet leser det ikke. `innhold` er det partene har sagt i det, punkt for punkt, med
+hvem som har sagt det (`avsender`), arten, sporet, bestemmelsen for et varsel og eventuelt det punktet
+svarer på (`svarer_paa`). Et varsel har en egen ID (`varsel_id`), som en påberopelse kan vise til
+(VS-U146 punkt 10). `dokumentasjon` er filen, som er påkrevd (OV-U153). `sendt` er dagen parten oppgir,
+`beskrivelse` beskrivelsen med egne ord, og `korrespondansetype` er `brev`, `e_post`, `moetereferat`
+eller `notat`. Bare et brev kan ha `sendemaate` (OV-U79). Parten som la det til, er `aktor_rolle`.
+`retter` viser til dokumentet det erstatter, fra samme side (OV-U17). Hører et dokument ikke til saken,
+har raden bare `retter` og `ikke_i_saken` (OV-U18). Raden som rettes, står. `samme_korrespondanse` viser
+til et dokument motparten har lagt til av samme korrespondanse (OV-U130, OV-U131)."""
+felt = ["innhold", "dokumentasjon", "sendt", "beskrivelse", "korrespondansetype", "sendemaate", "samme_korrespondanse", "retter", "ikke_i_saken"]
+grunnlag = "OV-U150, OV-U153, VS-U146, OV-U17, OV-U18, OV-U79, OV-U130, OV-U131"
 
 [[hendelse]]
 navn = "henvisning_fra_sak"
@@ -184,9 +176,8 @@ Byggherrens svar på en kravversjon av grunnlaget. `gjelder` er kravversjonen,
 `erstatter` svaret en revisjon erstatter. Grunnlaget har ingen utregning.
 Et brev fra løsningen har `godkjenner` med resultatet, `innsigelser` med det byggherren mener om
 varselet etter punkt 32.2, `varslingsplikt` når punktet gjaldt, og `regelversjon`. Uten
-`innsigelser` har byggherren ingen innsigelse. Et svar lagt til har `standpunkter` og
-`beslutningsgrunnlag` i stedet (#3524)."""
-felt = ["id", "spor", "gjelder", "erstatter", "regelversjon", "varslingsplikt", "innsigelser", "godkjenner", "standpunkter", "beslutningsgrunnlag"]
+`innsigelser` har byggherren ingen innsigelse."""
+felt = ["id", "spor", "gjelder", "erstatter", "regelversjon", "varslingsplikt", "innsigelser", "godkjenner"]
 grunnlag = "KA-U1, MM-U9, VS-U146, designnotatet 4.2 og 4.3"
 
 [[svar]]
@@ -232,8 +223,9 @@ Om varselet kom i tide: § 32.2 i grunnlaget, § 34.1.2, § 34.1.3, § 34.3.3 el
 etter § 33.4, § 34.1.2 eller § 34.1.3. Etter § 34.3.3 og § 34.4 er `gjelder`
 kravposten. Når varselet etter § 34.1.3 kom for sent og byggherren godkjenner fast sum
 for posten etter § 34.1.3 annet ledd, er `begrenset_beloep` det byggherren godkjenner for
-posten etter begrensningen. Ellers står begrensningen uten beløp (OV-U106)."""
-felt = ["id", "art", "gjelder", "hjemmel", "i_tide", "begrenset_beloep"]
+posten etter begrensningen. Ellers står begrensningen uten beløp (OV-U106). Etter § 32.2 er `mener` det
+byggherren mener om varselet: at det kom for sent, mangler, eller begge deler (VS-U146 punkt 14)."""
+felt = ["id", "art", "gjelder", "hjemmel", "i_tide", "mener", "begrenset_beloep"]
 grunnlag = "KA-U4, MM-U1, MM-U8, VS-U3, VS-U5, OV-U22, KA-U64, VS-U56"
 
 [[standpunkt]]
@@ -326,15 +318,15 @@ grunnlag = "MM-U1, SK-12, VS-U15, OV-U25, VS-U34, VS-U38, VS-U48, VS-U52, VS-U82
 [[utsagn]]
 art = "trekk"
 avsender = "TE"
-beskrivelse = "TE trekker kravet. `gjelder` er gjeldende kravversjon i sporet."
-felt = ["id", "art", "gjelder"]
+beskrivelse = "TE trekker kravet. `gjelder` er gjeldende kravversjon i sporet. Når TE trekker påberopelsen, er `utfall` det som skjer med saken og kravene som faller bort (FM-77). Ingen regel leser det."
+felt = ["id", "art", "gjelder", "utfall"]
 grunnlag = "KA-U6, GR-U5"
 
 [[utsagn]]
 art = "aksept"
 avsender = "TE"
-beskrivelse = "TE godtar ett svar. `regelversjon` er den TE fikk se. Innholdet står i brevet."
-felt = ["id", "art", "gjelder", "regelversjon"]
+beskrivelse = "TE godtar ett svar. `regelversjon` er den TE fikk se. Innholdet står i brevet. Når svaret gjelder forholdet, er `utfall` det som skjer med saken og kravene som faller bort (FM-77). Ingen regel leser det."
+felt = ["id", "art", "gjelder", "regelversjon", "utfall"]
 grunnlag = "KA-U1, KA-U10"
 
 [[utsagn]]
@@ -370,6 +362,20 @@ felt = ["id", "art", "gjelder", "paalegg_mottatt", "klar_over_forholdet"]
 grunnlag = "MM-U41, MM-U51, VS-U26, VS-U9, OV-U4, MM-U53, LV-U55"
 
 [[utsagn]]
+art = "bytte_av_varsel"
+avsender = "TE"
+beskrivelse = "TE bytter varselet påberopelsen bygger på, i et eget brev. `poster` er påberopelsene byttet gjelder, `fra` varselet som byttes ut, og `til` varslene i stedet. Utfallet endres ikke, og svaret gjelder det gamle varselet til byggherren har svart på nytt."
+felt = ["id", "art", "poster", "fra", "til"]
+grunnlag = "VS-U146 punkt 11"
+
+[[utsagn]]
+art = "retting_av_varseldato"
+avsender = "TE"
+beskrivelse = "TE retter datoen de har oppgitt for et varsel i et dokument, i et eget brev. `varsel` er varselet, `fra` datoen som sto, og `til` den nye. Brevet tas imot også når saken er avsluttet eller stengt."
+felt = ["id", "art", "varsel", "fra", "til"]
+grunnlag = "VS-U146 punkt 7, 11 og 20"
+
+[[utsagn]]
 art = "kunnskapsdato"
 avsender = "TE"
 beskrivelse = """
@@ -383,21 +389,6 @@ i en lukket sak. Et slikt brev sendt utenfor løsningen står som korrespondanse
 valgfrie forklaring står som utdypningen under den faste teksten."""
 felt = ["id", "art", "gjelder", "klar_over_utgiftene"]
 grunnlag = "VS-U82, VS-U83, VS-U84, VS-U85, VS-U86, MM-U59, MM-U53"
-
-[[utsagn]]
-art = "retting"
-avsender = "TE"
-beskrivelse = """
-TEs retting av datoen for et varsel eller et krav TE har sendt utenfor løsningen og lagt til
-som korrespondanse, i et eget brev fra løsningen. `gjelder` er varselet eller kravet, og
-`dato` den nye datoen. Opplysningen i brevet med varselet eller kravet står uendret. Ikke en
-kravversjon, og den endrer ikke hvilket krav eller svar som er gjeldende. Den nye datoen gjelder
-straks som TEs siste opplysning, også når den er tidligere, uten byggherrens aksept, og er premiss
-for nye svar og for det første varselet løsningen kjenner. Et svar byggherren alt har gitt, står
-med virkningen det hadde. Godtas også i en lukket sak og i en sak en endringsordre omfatter, og
-endrer ikke utfallet. En retting sendt utenfor løsningen står som dokumentasjon."""
-felt = ["id", "art", "gjelder", "dato"]
-grunnlag = "MM-U59 punkt 8 og 18, MM-U63, VS-U58, VS-U86, OV-U123 punkt 17, EO-U49 punkt 68"
 
 [[utsagn]]
 art = "innlegg"
@@ -518,11 +509,9 @@ og, i grunnlaget, om § 32.2 gjaldt etter reglene og underkategorien da
 `uten_virkning`. Byggherrens innsigelser fra svarene før som svaret ble lest
 med fordi det ikke sier noe om varselet, står også
 (`innsigelser_lest_med`, med `gjelder` og `hjemmel`, MM-U69): i vederlaget for
-kravpostene, og i et svar lagt til også for varselet for hele kravet i hvert spor
-og for antall dager etter § 33.6.1, der `gjelder` er kravversjonen (VS-U119). Feltet står ikke
+kravpostene. Feltet står ikke
 når svaret ikke ble lest med noen, og et svar lagret før feltet leses slik.
-Et registrert svar har appens vurdering ved registreringen
-(OV-U6, OV-U80). Utfallet og vilkåret utledes og lagres ikke."""
+Utfallet og vilkåret utledes og lagres ikke."""
 felt = ["regelversjon", "virkninger", "upaavirket", "uten_virkning", "linje", "sammenfall", "varslingsplikt", "innsigelser_lest_med"]
 grunnlag = "MM-U9, MM-U11, GR-U12, KA-U10, OV-U6, OV-U80, OV-U32, MM-U69, VS-U119"
 
@@ -530,7 +519,7 @@ grunnlag = "MM-U9, MM-U11, GR-U12, KA-U10, OV-U6, OV-U80, OV-U32, MM-U69, VS-U11
 navn = "brevtekst"
 beskrivelse = """
 Teksten i et brev appen sender, frosset da brevet ble skrevet: ett avsnitt per
-krav, svar, utsagn og opplysning parten sier i brevet (`gjelder`), og ett for
+krav, svar og utsagn parten sier i brevet (`gjelder`), og ett for
 vedleggene, som gjelder dokumentet, med den låste delen appen lager av valgene
 (`laast`) og partens utdypning (`utdypning`) hver for seg. Har elementet punkter, står
 det ett avsnitt per punkt etter hverandre, med punktet i elementet (`punkt`) og
@@ -587,36 +576,3 @@ spor = "frist"
 beskrivelse = "Serverens utregning: én rad per frist i kravet (`frister`), med fristen (`gjelder`), resultatet (`godkjent`, `delvis_godkjent` eller `avslaatt`), de godkjente dagene og det subsidiære standpunktet når det finnes. Et lag uten tall for dagene byggherren måtte forstå (§ 33.6.1) har ikke `dager` i `lag`, og er det det første laget, mangler `resultat` og `godkjent_dager` (VS-U88 punkt 11). Dagene legges ikke sammen."
 felt = ["frister"]
 grunnlag = "B-13, KA-U74, vedtaket 05.10 (#211)"
-
-# Opplysningene om dokumentet, oppgitt av avsenderen. Et brev sendt i appen har
-# ingen: sendt er registrert. Motparten bestrider en opplysning i et innlegg (MM-U48).
-
-[[opplysning]]
-hva = "sendt"
-beskrivelse = """
-Når dokumentet ble sendt utenfor appen. Et dokument med `sendt` eller `mottatt`
-uten `gjelder` er registrert korrespondanse. Med `gjelder` gjelder datoen et
-varsel i dokumentet, for eksempel et varsel sendt før kravet det står i (HF-U1)."""
-felt = ["id", "hva", "dato", "gjelder"]
-grunnlag = "Modellforslaget 2.4, MM-U1"
-
-[[opplysning]]
-hva = "mottatt"
-beskrivelse = "Når dokumentet ble mottatt, eller med `gjelder`, varselet i dokumentet."
-felt = ["id", "hva", "dato", "gjelder"]
-grunnlag = "Modellforslaget 2.4, MM-U7"
-
-[[opplysning]]
-hva = "endringsordre"
-beskrivelse = """
-Om registrert korrespondanse med et svar på grunnlaget var en endringsordre
-etter § 31.3, oppgitt av den som registrerer, med vedlegget i `dokumentasjon`.
-Registratorens vurdering, ikke en rettslig avgjørelse. Uten `gjelder` står den i
-brevet selv. En senere avklaring er et nytt dokument med bare opplysningen, der
-`gjelder` er det registrerte brevet, som ikke skrives om. Det står høyst én slik
-opplysning per brev. Med opplysningen i brevet selv er byggherrens registrerte
-godkjenning byggherrens endringsordre som svar på grunnlaget (OV-U6), uten egen
-virkning etter § 31.3; uten opplysningen er det et registrert svar som andre
-(OV-U80, OV-U98). Opplysningen sperrer ikke trekket av grunnlaget."""
-felt = ["id", "hva", "oppfylt", "gjelder"]
-grunnlag = "§ 31.3, § 32.3 a, GR-U13, KA-U14, MM-U12, OV-U6, OV-U80, OV-U98"

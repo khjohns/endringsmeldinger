@@ -103,8 +103,7 @@
   const nyttSvarI = (k: Record<string, unknown>) => {
     const etter = kjernesak.forhaandsvist(k);
     const s = etter?.spor[spor].svarPaaVarsler.findLast(iKjedenTil(varselet));
-    // Svaret sendes fra løsningen, så det fryses med det gjeldende svaret på forholdet
-    // (`svaretPaaForholdetPaaDagen` uten dag, OV-U32).
+    // Svaret fryses med det gjeldende svaret på forholdet (OV-U32).
     return s && s.id !== varselet.forrigeSvar
       ? standpunktene(s, etter!, etter!.spor.forhold.gjeldendeSvar)
       : [];

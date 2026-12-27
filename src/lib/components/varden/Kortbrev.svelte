@@ -29,7 +29,8 @@
   import Skjemasteg from './Skjemasteg.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
   import Skjematidslinje from './Skjematidslinje.svelte';
-  import { KRAVSKJEMA, TIDSLINJE, dagensDato } from './tekster';
+  import { TIDSLINJE } from './tekster';
+  import { sendelinjen } from './tidslinjelinjene';
   import Utkastkort from './Utkastkort.svelte';
   import { utkastetsHode } from './utkastetsHode';
 
@@ -92,10 +93,7 @@
   const hovedlinjer = $derived(
     mangel ? [] : [...linjer, ...(forklaring.trim() ? [tekster.linjeForklaring] : [])]
   );
-  const iTidslinja = $derived([
-    ...(mangel ? [] : utfylt),
-    { naar: dagensDato(), hva: TIDSLINJE.brevetSendes, kilde: KRAVSKJEMA.naarDuSender },
-  ]);
+  const iTidslinja = $derived([...(mangel ? [] : utfylt), sendelinjen(TIDSLINJE.brevetSendes)]);
 
   function seBrevet() {
     return flyt.send({
@@ -248,6 +246,7 @@
   .gjelder dl > div {
     display: grid;
     grid-template-columns: 8rem 1fr;
+    align-items: baseline;
     gap: var(--spacing-3);
   }
   .gjelder dt {

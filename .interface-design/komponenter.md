@@ -43,7 +43,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Hjemmel`](../src/lib/components/varden/Hjemmel.svelte) | 4 | Bestemmelsen i NS 8407 til høyre på linja med overskriften i et skjema og med punktet i panelet (#3021), som dempet tekst og ikke som et merke (OV-U75, system.md, «Høyst tre nivåer av flater», #1925). |
 | [`Hovedlinjer`](../src/lib/components/varden/Hovedlinjer.svelte) | 2 | Hovedlinjene i brevet (Varden, skjerm B): standpunktene og beløpene slik kjernen forhåndsviser brevet, i brevets rekkefølge og med laget. |
 | [`IkkeSendtSomBrev`](../src/lib/components/varden/IkkeSendtSomBrev.svelte) | 3 | Lista over det partene har sagt i dokumenter, og som ikke er sendt som brev (OV-U150 punkt 4). |
-| [`Knapp`](../src/lib/components/varden/Knapp.svelte) | 49 | Knappen i Varden: 6 px radius, minst 44 px høy. |
+| [`Knapp`](../src/lib/components/varden/Knapp.svelte) | 50 | Knappen i Varden: 6 px radius, minst 44 px høy. |
 | [`Knapperad`](../src/lib/components/varden/Knapperad.svelte) | 12 | To eller tre korte svar som utelukker hverandre, som vannrette knapper i et spor (`system.md`, «Knapperaden», variant A i skissen `vederlagssvar-knapper.html`, #3016). |
 | [`Korrespondansen`](../src/lib/components/varden/Korrespondansen.svelte) | 2 | Dokumentet partene har sendt eller fått utenfor løsningen (OV-U150 punkt 2): typen, datoen det ble sendt, sendemåten for et brev (U-1 i BF-49), filen (OV-U153) og den korte beskrivelsen. |
 | [`Kortbrev`](../src/lib/components/varden/Kortbrev.svelte) | 4 | Rammen for et kort brev fra TE om én opplysning i saken: `Datobrev` for en dato, og byttet av varselet. |
@@ -93,6 +93,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Utkaststempel`](../src/lib/components/varden/Utkaststempel.svelte) | 6 | Stempelet i brevhodet mens brevet skrives og kontrolleres, og ved TEs utkast i sakslisten (system.md, #2178, #1508). |
 | [`Valg`](../src/lib/components/varden/Valg.svelte) | 14 | Valgkortene i Varden: ekte radioknapper i en `fieldset` med spørsmålet som `legend`, eller én avkrysning med samme form. |
 | [`Valgfri`](../src/lib/components/varden/Valgfri.svelte) | 4 | Teksten i en label eller et spørsmål over et valgfritt felt, med «Valgfri» til høyre på linja (system.md, «Et valgfritt felt har «Valgfri» til høyre», oppdragsgiver 16.11). |
+| [`Valgfrittvarsel`](../src/lib/components/varden/Valgfrittvarsel.svelte) | 2 | Valget om å vise til et varsel når forholdet ikke krever et etter punkt 32.2 (VS-U167). |
 | [`Vardensak`](../src/lib/components/varden/Vardensak.svelte) | 4 | Varden: eksperimentell saksvisning (#1331, konseptet i docs/design/konsept-varden/). |
 | [`Varseldatoer`](../src/lib/components/varden/Varseldatoer.svelte) | 2 | Datoene ved spørsmålet om varselet i svarskjemaet: når TE ble klar over forholdet, når varselet og kravet ble sendt, og tiden til varselet, eller til kravet når det er varselet. |
 | [`Varselendring`](../src/lib/components/varden/Varselendring.svelte) | 2 | Merket ved byggherrens svar når totalentreprenøren har byttet varselet eller rettet datoen for det etter svaret (VS-U146 punkt 11): det som er endret, og hva svaret gjelder. |

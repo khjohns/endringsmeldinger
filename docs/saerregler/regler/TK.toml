@@ -34,7 +34,6 @@ utfall = "med videre"
 endring = "Et dokument er bare dokumentasjon og har ikke en brevtekst å mangle."
 dekning = "prøven"
 i_det_nye = "Bare brev får lagBrevtekst"
-dekker = ["X:kjerne/frosset/brevtekst.ts:lagBrevtekst"]
 
 [[regel]]
 id = "TK-04"
@@ -162,7 +161,7 @@ sted = ["kjerne/frosset/frysing.ts:beslutningsgrunnlag"]
 belegg = ["MM-U69"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12 («Endret innhold» om LV-U118 og MM-U60): et nytt svar leses ikke med innsigelser det ikke nevner, så det er ingenting å fryse. VS-U146 endrer MM-U69."
-dekker = ["M:F2509j"]
+dekker = []
 
 [[regel]]
 id = "TK-14"
@@ -185,7 +184,7 @@ endring = "Unntaket for et svar som tier, eller som er lest med en innsigelse, f
 dekning = "mangler"
 i_det_nye = "Journalen og leseren: Leseren kontrollerer ikke godkjenner_alt mot standpunktene"
 tema = ["journalen og formatet"]
-dekker = ["M:F792"]
+dekker = []
 
 [[regel]]
 id = "TK-16"
@@ -441,7 +440,6 @@ sted = [
 belegg = ["VS-U137 punkt 8 og 18 (samlet i VS-U146)"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12 og «Endret innhold» om GR-U34, GR-U38 og KA-U88: en innsigelse svaret ikke nevner, hindrer ikke sammenfall."
-dekker = ["M:F3324au"]
 
 [[regel]]
 id = "TK-38"
@@ -465,12 +463,6 @@ sted = [
 belegg = ["VS-U119 og VS-U120 (samlet i VS-U146)"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12 og OV-U150 punkt 1: svaret leses ikke lenger med tidligere innsigelser."
-dekker = [
-  "X:kjerne/frosset/byggeklosser.ts:lagetForanDagene",
-  "X:kjerne/frosset/byggeklosser.ts:lagetForanDenSaerskiltePosten",
-  "M:F2825e",
-  "M:F2825f",
-]
 
 [[regel]]
 id = "TK-40"
@@ -631,6 +623,9 @@ endring = "Byggherren kan også mene at varselet mangler, og brevet må kunne si
 dekning = "delvis"
 i_det_nye = "Innsigelsen i brevet: innsigelsen() har alt for vederlaget. Fristen sier ikke hvilket varsel det er, eller følgen"
 tema = ["brevet"]
+dekker = [
+  "M:F3552c",
+]
 
 [[regel]]
 id = "TK-54"
@@ -699,7 +694,6 @@ utfall = "med videre"
 dekning = "delvis"
 i_det_nye = "Hva varselet gjelder: Bare varselet etter 33.4 gjengis med grunnen. Henvisningene i vederlaget har den ikke"
 tema = ["brevet"]
-dekker = ["M:F1309s"]
 
 [[regel]]
 id = "TK-59"
@@ -818,7 +812,9 @@ endring = "Bare datoen for et dokument et krav eller en påberopelse viser til, 
 dekning = "mangler"
 i_det_nye = "Retting av datoer: Modellen har virkningen (viserTil), men brevet mangler"
 tema = ["datoene og rettingen av dem"]
-dekker = ["M:F2572b"]
+dekker = [
+  "X:kjerne/spor/forhold/tekst.ts:varselendringstekst",
+]
 
 [[regel]]
 id = "TK-68"
@@ -827,7 +823,6 @@ sted = ["kjerne/frosset/brevtekst.ts:utsagnstekst"]
 belegg = ["MM-U59 punkt 9 og 17"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og 2, og VS-U146 «Endret innhold» om MM-U59: et krav i et dokument har ingen virkning, så det er ingen sendedato å rette i et brev."
-dekker = ["M:F2572d"]
 
 [[regel]]
 id = "TK-69"
@@ -838,7 +833,7 @@ utfall = "med videre"
 endring = "Brevet bruker datoen totalentreprenøren har oppgitt for varselet, til de retter den i et kort brev. At selve dokumentet rettes, endrer ikke datoen (OV-U150 punkt 2, R:BR-23)."
 dekning = "prøven"
 i_det_nye = "henvisning() bruker datoen i varselets sted"
-dekker = ["M:F2572a", "M:F2572c"]
+dekker = ["M:F2572a"]
 
 [[regel]]
 id = "TK-70"
@@ -861,7 +856,6 @@ endring = "Dokumentet legges alltid ved, og teksten skiller mellom et brev og et
 dekning = "mangler"
 i_det_nye = "Vedlegg: Prøven har ingen vedlegg"
 tema = ["dokumenter, innlegg og vedlegg"]
-dekker = ["M:F535"]
 
 [[regel]]
 id = "TK-72"
@@ -1191,7 +1185,6 @@ belegg = ["LV-U84"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og 7, og VS-U146 «Endret innhold» om HF-U36 punkt 7 og EO-U49: opplysningen skrives bare ved et svar som er lagt til, og en endringsordre på papir legges bare inn i skjemaet for ny endringsordre. Ingen kommando fra løsningen lager teksten i dag."
 tema = ["papirordre"]
-dekker = ["X:kjerne/frosset/brevtekst.ts:opplysningstekst"]
 
 [[regel]]
 id = "TK-99"
@@ -1528,7 +1521,6 @@ endring = "Bare varselet: et krav som er lagt til, har ingen dato å rette (OV-U
 dekning = "mangler"
 i_det_nye = "Titler: Prøven har ikke rettingen eller byttet"
 tema = ["brevet"]
-dekker = ["M:F1309k"]
 
 [[regel]]
 id = "TK-124"
@@ -1907,8 +1899,6 @@ dekker = [
   "X:kjerne/frosset/brevdeler.ts:kravpostenI",
   "X:kjerne/frosset/brevdeler.ts:innsigelsenFoer",
   "X:kjerne/frosset/brevtekst.ts:varseletISvaret",
-  "X:kjerne/frosset/brevtekst.ts:omtalenAvDetSomRettes",
-  "X:kjerne/frosset/brevtekst.ts:varselhjemmel",
   "X:kjerne/frosset/brevtekst.ts:endringsordretekst",
 ]
 

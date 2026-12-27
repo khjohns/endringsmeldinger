@@ -10371,6 +10371,13 @@
           "rolle": "mal",
           "kilde": ["OV-U150"],
           "forventet": { "avvist": false, "visning.rettet.V1": "R1", "varsel.frist": null }
+        },
+        {
+          "etter": 3,
+          "rolle": "mal",
+          "kilde": ["MM-U59"],
+          "prov": { "handling": "korrigering", "dato": "2026-09-15" },
+          "forventet": { "avvist": true, "regel": "DATOEN_ER_UENDRET" }
         }
       ],
       "forventningsgrunnlag": "avklart_tolkning"
@@ -10977,6 +10984,17 @@
           "rolle": "mal",
           "kilde": ["OV-U150"],
           "forventet": { "avvist": false, "forstaatt": true, "gjeldende_krav.vederlag": "K-v2" }
+        },
+        {
+          "etter": 1,
+          "rolle": "mal",
+          "kilde": ["KA-U56"],
+          "prov": {
+            "handling": "krav",
+            "spor": "vederlag",
+            "kravposter": [{ "post": "P1", "belop": 60000 }]
+          },
+          "forventet": { "avvist": true, "regel": "KRAVPOSTENE" }
         }
       ],
       "forventningsgrunnlag": "avklart_tolkning"
@@ -11018,6 +11036,17 @@
             "sendt": "2026-09-20"
           },
           "forventet": { "avvist": false }
+        },
+        {
+          "etter": 1,
+          "rolle": "mal",
+          "kilde": ["KA-U76"],
+          "prov": {
+            "handling": "krav",
+            "spor": "frist",
+            "frister": [{ "navn": "Sluttfristen", "dager": 15 }]
+          },
+          "forventet": { "avvist": true, "regel": "FRISTENE" }
         }
       ],
       "forventningsgrunnlag": "avklart_tolkning"
@@ -11065,6 +11094,13 @@
             "sendt": "2026-09-12"
           },
           "forventet": { "avvist": false }
+        },
+        {
+          "etter": 0,
+          "rolle": "mal",
+          "kilde": ["GR-U40"],
+          "prov": { "handling": "krav", "spor": "forhold", "underkategori": "endringsordre" },
+          "forventet": { "avvist": true, "regel": "ANNEN_HJEMMEL" }
         }
       ],
       "forventningsgrunnlag": "avklart_tolkning"

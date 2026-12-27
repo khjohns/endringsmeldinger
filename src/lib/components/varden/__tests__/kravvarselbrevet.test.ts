@@ -255,6 +255,30 @@ describe('byggherrens svar på et varsel for seg', () => {
     expect(s.tilServeren).toHaveLength(0);
   });
 
+  it.each([
+    ['34.4', 'Varselet mangler', 'mangler'],
+    ['34.4', 'Varselet mangler, og kom uansett for sent', 'for_sent_og_mangler'],
+    ['34.1.2', 'Varselet mangler', 'mangler'],
+    ['34.1.3', 'Varselet mangler, og kom uansett for sent', 'for_sent_og_mangler'],
+  ])(
+    'svaret på varselet etter punkt %s sendes med «%s» (punkt 14)',
+    async (hjemmel, svar, mener) => {
+      const j = varslet(svikt, {
+        hjemmel,
+        ...(hjemmel === '34.4' ? { arbeid: 'Graving' } : {}),
+        ...(hjemmel === '34.1.3' ? { utgifter: 'produktivitet', gjelder: 'Omrigging' } : {}),
+      });
+      const s = await visSaken(j, 'BH', 'vederlag');
+      await klikk('button', /^Svar på varselet/);
+      await klikk('radio', svar);
+      const k = await sendt(s, 'Send til totalentreprenøren');
+      const etter = utledJournal(skrevet(j, 'BH', k), KJERNE);
+      expect(etter.spor.vederlag.svarPaaVarsler.at(-1)!.standpunkter).toContainEqual(
+        expect.objectContaining({ hjemmel, iTide: false, mener })
+      );
+    }
+  );
+
   it('«Ingen innsigelse» kan ikke sendes når byggherren ikke har hatt en', async () => {
     await visSaken(varslet(svikt, GRAVING), 'BH', 'vederlag');
     await klikk('button', /^Svar på varselet/);

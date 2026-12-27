@@ -907,15 +907,7 @@ export const KOMMANDOENE: Lesbar[] = [
   ['Bestridelsen', 'utsagn', 'utsagn', ['spor/vederlag/kommando.ts:kravetMotFradraget']],
   ['Utledning', 'utsagn', 'bestridelsen', ['spor/vederlag/kommando.ts:kravetMotFradraget']],
   ['Kravpost', 'utsagn', 'oppgjoersform', ['spor/vederlag/kommando.ts:motFradragMedBeloep']],
-  [
-    'Kravpost',
-    'utsagn',
-    'beloep',
-    [
-      'spor/vederlag/kommando.ts:motFradragUtenBeloep',
-      'spor/vederlag/kommando.ts:godkjentVederlagskrav',
-    ],
-  ],
+  ['Kravpost', 'utsagn', 'beloep', ['spor/vederlag/kommando.ts:godkjentVederlagskrav']],
   [
     'spor/vederlag/utledning.ts',
     'predikat',
@@ -928,7 +920,6 @@ export const KOMMANDOENE: Lesbar[] = [
     'sisteUtgaveAvKravposten sisteUtgaveAvSaerskilt',
     ['spor/vederlag/kommando.ts:kravetMotFradraget'],
   ],
-  ['frosset/tekst.ts', 'brevtekst', 'kroner', ['spor/vederlag/kommando.ts:motFradragUtenBeloep']],
   ['BestridtUtsagn', 'frosset', 'id', ['kommandoer/endringsordre.ts']],
   ['BestridtUtsagn', 'frosset', 'id spor', ['kommandoer/poster.ts']],
   ['Dokument', 'relasjon', 'merking', ['kommandoer/bestridelse.ts']],

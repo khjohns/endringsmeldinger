@@ -34,7 +34,6 @@
     sendes,
     klarOverHjelp,
     feil,
-    overskrift = 'h4',
   }: {
     /** ID-en for et felt, som `manglerIRadene` bygger med samme prefiks. */
     id: (felt: string) => string;
@@ -49,8 +48,6 @@
     sendes: string;
     klarOverHjelp: string;
     feil: (felt: string) => string | null;
-    /** Nivået på overskriften i raden, under overskriften i skjemaet. */
-    overskrift?: 'h3' | 'h4';
   } = $props();
 
   const navnet = (r: Varselrad<H>) => VARSELNAVN[r.hjemmel];
@@ -96,10 +93,10 @@
   {@const linje = underlinjen(r)}
   <div class="linje">
     <span class="nr" aria-hidden="true">{nummeret(r)}</span>
-    <svelte:element this={overskrift} class="navn">
+    <h4 class="navn">
       <span class="visually-hidden">{nummeret(r)}.</span>{navnet(r)}
       <span class="merke">{hjemmelsmerke(r.hjemmel)}</span>
-    </svelte:element>
+    </h4>
     {#if aapen !== n}
       <span class="handlinger">
         <Knapp

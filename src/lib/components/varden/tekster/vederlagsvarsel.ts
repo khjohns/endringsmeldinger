@@ -58,7 +58,8 @@ export const VEDERLAGSVARSEL = haerdet({
   panel: 'Varslene',
   tomt: 'Ingen varsler ennå.',
   ingenVarsler: 'Legg til minst ett varsel.',
-  kanIkkeSendes: 'Varselet kan ikke sendes nå. Velg et annet varsel, eller registrer det.',
+  kanIkkeSendes:
+    'Varselet kan ikke sendes nå. Velg et annet varsel, eller legg det til som dokument.',
   forkastTekst: 'Det du har fylt ut i varselet, slettes. Det kan ikke gjøres om.',
   virkning: 'Hvert varsel står som et eget avsnitt i brevet. Kravet sender du senere.',
   // Tidslinja.

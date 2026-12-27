@@ -22,15 +22,14 @@
     kapittelB = false,
     hva = 'varsel',
     foerBeskrivelsen,
-    dokumentetNaar,
   }: {
     /** ID-en til feltet for hver del. */
     id: (felt: Korrespondansefelt) => string;
     valg: Korrespondansevalg;
     /** Feilen ved feltet, eller `null`. */
     feil?: (felt: Korrespondansefelt) => string | null;
-    /** Opplastingen av dokumentet, eller `null` når dokumentet ikke kan legges ved ennå (#1488). */
-    grense: VedleggForNySak | null;
+    /** Opplastingen av dokumentet. */
+    grense: VedleggForNySak;
     /** Kalles når et felt endres, så skjemaet kan fjerne feilen ved det. */
     endret?: (felt: Korrespondansefelt) => void;
     /**
@@ -42,8 +41,6 @@
     hva?: Korrespondansehva;
     /** Det skjemaet spør om før beskrivelsen: punktene i dokumentet (OV-U150 punkt 2). */
     foerBeskrivelsen?: Snippet;
-    /** Hjelpen ved dokumentet når den også sier når det legges i saken og i Catenda (#3224). */
-    dokumentetNaar?: string;
   } = $props();
 
   const iDag = dagensDato();
@@ -98,27 +95,20 @@
     />
   {/if}
 
-  {#if grense}
-    <Filvalg
-      id={id('dokument')}
-      etikett={KORRESPONDANSEN.dokumentet(hva)}
-      hjelp={dokumentetNaar ?? KORRESPONDANSEN.dokumentetHjelp(hva)}
-      {grense}
-      bind:vedlegg={
-        () => valg.vedlegg,
-        (v) => {
-          valg.vedlegg = v;
-          endret('dokument');
-        }
+  <Filvalg
+    id={id('dokument')}
+    etikett={KORRESPONDANSEN.dokumentet(hva)}
+    hjelp={KORRESPONDANSEN.dokumentetHjelp(hva)}
+    {grense}
+    bind:vedlegg={
+      () => valg.vedlegg,
+      (v) => {
+        valg.vedlegg = v;
+        endret('dokument');
       }
-      feil={feil('dokument')}
-    />
-  {:else}
-    <div class="felt">
-      <span class="etikett">{KORRESPONDANSEN.dokumentet(hva)}</span>
-      <p class="hjelp">{KORRESPONDANSEN.dokumentetIkkeEnnaa}</p>
-    </div>
-  {/if}
+    }
+    feil={feil('dokument')}
+  />
 
   {@render foerBeskrivelsen?.()}
 
@@ -144,19 +134,5 @@
   .kapittel-b {
     margin: 0;
     color: var(--ink-2);
-  }
-  .felt {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-2);
-  }
-  .etikett {
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--ink);
-  }
-  .hjelp {
-    color: var(--ink-3);
-    font-size: 14px;
   }
 </style>
