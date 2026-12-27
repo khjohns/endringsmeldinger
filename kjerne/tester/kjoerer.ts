@@ -700,7 +700,11 @@ export class Kjoering {
           id: string;
           betegnelse: string;
           saerskilt?: string;
-          varsler?: { id: string; hjemmel: string; henvisning: { hendelse?: string } }[];
+          varsler?: {
+            id: string;
+            hjemmel: string;
+            henvisning: { hendelse?: string; element?: string };
+          }[];
         }[];
       };
       if (typeof h.navn === 'string') {
@@ -712,7 +716,10 @@ export class Kjoering {
             this.navn.sett(`${h.navn}#saerskilt`, p.id);
           this.navn.sett(`${h.navn}#${p.betegnelse}`, p.id);
           for (const v of p.varsler ?? [])
-            if (v.henvisning.hendelse === rad.event_id)
+            if (
+              (v.henvisning.hendelse === rad.event_id || v.henvisning.element) &&
+              this.navn.navngi(v.id) === v.id
+            )
               this.navn.sett(`${h.navn}#${p.betegnelse}#${v.hjemmel}`, v.id);
         }
       }

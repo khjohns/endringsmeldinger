@@ -10742,48 +10742,104 @@
     {
       "id": "F-MM-VS-U50",
       "forslag": "VS-U146 punkt 9: kravposten kan vise til et varsel etter en annen bestemmelse, men varselet må finnes",
-      "rader": ["VS-08"],
+      "rader": [
+        "VS-08"
+      ],
       "start": "krav_irreg",
-      "steg": [{ "handling": "varsel", "spor": "vederlag", "hjemmel": "34.4", "arbeid": "Pumping", "navn": "V1" }],
+      "steg": [
+        {
+          "handling": "varsel",
+          "spor": "vederlag",
+          "hjemmel": "34.4",
+          "arbeid": "Pumping",
+          "navn": "V1"
+        },
+        {
+          "handling": "krav",
+          "spor": "vederlag",
+          "kravposter": [
+            {
+              "post": "P1",
+              "belop": 100000
+            },
+            {
+              "oppgjoersform": "enhetspriser",
+              "justert": true,
+              "varsel": "V1"
+            }
+          ],
+          "navn": "K-v2"
+        }
+      ],
       "kontroller": [
         {
           "etter": 1,
           "rolle": "mal",
-          "kilde": ["VS-U146"],
+          "kilde": [
+            "VS-U146"
+          ],
           "prov": {
             "handling": "krav",
             "spor": "vederlag",
             "kravposter": [
-              { "post": "P1", "belop": 100000 },
-              { "oppgjoersform": "enhetspriser", "justert": true, "varsel": "V1" }
+              {
+                "post": "P1",
+                "belop": 100000,
+                "varsel": "ukjent"
+              }
             ]
           },
-          "forventet": { "avvist": false }
-        },
-        {
-          "etter": 1,
-          "rolle": "mal",
-          "kilde": ["VS-U146"],
-          "prov": {
-            "handling": "krav",
-            "spor": "vederlag",
-            "kravposter": [{ "post": "P1", "belop": 100000, "varsel": "ukjent" }]
-          },
-          "forventet": { "avvist": true, "regel": "UKJENT_VARSEL" }
+          "forventet": {
+            "avvist": true,
+            "regel": "UKJENT_VARSEL"
+          }
         },
         {
           "etter": 1,
           "rolle": "kontroll",
-          "kilde": ["VS-U50", "VS-U54"],
+          "kilde": [
+            "VS-U50",
+            "VS-U54"
+          ],
           "prov": {
             "handling": "krav",
             "spor": "vederlag",
             "kravposter": [
-              { "post": "P1", "belop": 100000 },
-              { "oppgjoersform": "regningsarbeid", "varsel": "V1" }
+              {
+                "post": "P1",
+                "belop": 100000
+              },
+              {
+                "oppgjoersform": "regningsarbeid",
+                "varsel": "V1"
+              }
             ]
           },
-          "forventet": { "avvist": false }
+          "forventet": {
+            "avvist": false
+          }
+        },
+        {
+          "etter": 2,
+          "rolle": "mal",
+          "kilde": [
+            "VS-U146"
+          ],
+          "forventet": {
+            "avvist": false,
+            "gjeldende_krav.vederlag": "K-v2",
+            "varselvalg.K-v2": [
+              {
+                "id": "K-v2#P2#34.3.3",
+                "hjemmel": "34.3.3",
+                "henvisning": {
+                  "hendelse": "V1",
+                  "dato": "2026-09-20",
+                  "element": "V1#varsel"
+                }
+              }
+            ]
+          }
         }
       ],
       "forventningsgrunnlag": "avklart_tolkning"
@@ -10791,34 +10847,78 @@
     {
       "id": "F-MM-VS-U51",
       "forslag": "VS-U51, VS-U53: dokumentet fra kravskjemaet står som eget registrert varsel før kravet",
-      "rader": ["VS-09"],
+      "rader": [
+        "VS-09"
+      ],
       "start": "krav_irreg",
-      "steg": [],
+      "steg": [
+        {
+          "handling": "krav",
+          "spor": "vederlag",
+          "kravposter": [
+            {
+              "post": "P1",
+              "belop": 100000
+            },
+            {
+              "oppgjoersform": "regningsarbeid",
+              "varsel": {
+                "sendt": "2026-09-10"
+              }
+            }
+          ],
+          "navn": "K-v2"
+        }
+      ],
       "kontroller": [
         {
           "etter": 0,
           "rolle": "mal",
-          "kilde": ["VS-U146"],
-          "prov": {
-            "handling": "krav",
-            "spor": "vederlag",
-            "kravposter": [{ "post": "P1", "belop": 100000, "varsel": { "sendt": "2026-09-10" } }]
-          },
-          "forventet": { "avvist": true, "regel": "UKJENT_VARSEL" }
-        },
-        {
-          "etter": 0,
-          "rolle": "kontroll",
-          "kilde": ["VS-U51", "VS-U54"],
+          "kilde": [
+            "VS-U146"
+          ],
           "prov": {
             "handling": "krav",
             "spor": "vederlag",
             "kravposter": [
-              { "post": "P1", "belop": 100000 },
-              { "oppgjoersform": "regningsarbeid", "varsel": { "sendt": "2026-09-10" } }
+              {
+                "post": "P1",
+                "belop": 100000
+              },
+              {
+                "oppgjoersform": "regningsarbeid",
+                "varsel": "ukjent"
+              }
             ]
           },
-          "forventet": { "avvist": false }
+          "forventet": {
+            "avvist": true,
+            "regel": "UKJENT_VARSEL"
+          }
+        },
+        {
+          "etter": 1,
+          "rolle": "mal",
+          "kilde": [
+            "VS-U146",
+            "OV-U150"
+          ],
+          "forventet": {
+            "avvist": false,
+            "nye_hendelser": 2,
+            "gjeldende_krav.vederlag": "K-v2",
+            "registrert.K-v2#varselbrevet": true,
+            "varselvalg.K-v2": [
+              {
+                "id": "K-v2#varselbrevet#varsel",
+                "hjemmel": "34.4",
+                "henvisning": {
+                  "dokument": "K-v2#varselbrevet",
+                  "dato": "2026-09-10"
+                }
+              }
+            ]
+          }
         }
       ],
       "forventningsgrunnlag": "avklart_tolkning"
