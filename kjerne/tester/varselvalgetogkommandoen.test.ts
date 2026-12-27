@@ -267,4 +267,20 @@ describe('varselet etter at et krav bygger på det (VS-U146 punkt 9 til 11 og 17
     expect(medDatoen(eget.klarOverUtgiftene!)).toBeNull();
     expect(medDatoen('2026-09-13')).toBe('DATOEN_KAN_IKKE_ENDRES');
   });
+
+  it.each(['kravet', 'et kort brev'])(
+    'kan vises til i %s når dokumentet sier hva varselet etter punkt 34.1.2 gjelder (VS-U164)',
+    (hvor) => {
+      const s = sak();
+      s.send('TE', PAABEROPELSE);
+      s.send('TE', dokument('34.1.2', '2026-09-20'));
+      const til = valgbare(s, '34.1.2').flatMap((v) => ('dokument' in v.sted ? [v.valg] : []));
+      expect(til).toHaveLength(1);
+      s.send('TE', medValg('34.1.2', hvor === 'kravet' ? til : [])(s));
+      if (hvor === 'et kort brev') s.send('TE', { type: 'viser_til_varsel', til });
+      expect(valgbare(s, '34.1.2').filter((v) => v.bruktAv.length)).toMatchObject([
+        { dato: '2026-09-20', bruktAv: [kravet(s)!.id] },
+      ]);
+    }
+  );
 });
