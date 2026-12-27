@@ -9588,8 +9588,12 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/format/leser.ts`,
     endringer: [
       [
-        "  kontroller(h.data, LAGT_TIL, '$');\n  const data = h.data as {",
-        "  const medTypen = { korrespondansetype: 'brev', ...h.data };\n  kontroller(medTypen, LAGT_TIL, '$');\n  const data = medTypen as unknown as {",
+        'kontroller(h.data, LAGT_TIL,',
+        "kontroller({ korrespondansetype: 'brev', ...h.data }, LAGT_TIL,",
+      ],
+      [
+        'const data = h.data as {\n    innhold: Dokumentpunkt[];',
+        "const data = { korrespondansetype: 'brev', ...h.data } as unknown as {\n    innhold: Dokumentpunkt[];",
       ],
     ],
     mal: ['et dokument uten typen, og typen i et brev fra løsningen, er ikke forstått'],
