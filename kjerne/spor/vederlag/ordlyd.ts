@@ -471,6 +471,19 @@ export const VEDERLAGET_I_BLANKETTEN = {
     foer,
     ` mot ${VARSELET_INNSIGELSEN_GJALDT[hjemmel]} gjelder ikke ${annetVarsel ? `varselet ${post} viser til nå` : post}.`,
   ],
+  /** VS-U146 punkt 13. */
+  innsigelsenGjaldt: (foer: Blankettledd, varselet: Setning): Setning => [
+    ' Innsigelsen i ',
+    foer,
+    ' gjaldt ',
+    ...varselet,
+    '.',
+  ],
+  hellerIngenInnsigelse: (varselet: Setning): Setning => [
+    ' Byggherren har heller ingen innsigelse mot ',
+    ...varselet,
+    '.',
+  ],
   varselOmEnhetspriser: 'Varsel om justerte enhetspriser',
   justering: 'Justering av enhetsprisene',
   godtarJusteringen: [

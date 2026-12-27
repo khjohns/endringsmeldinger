@@ -14,7 +14,12 @@ import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { utledJournal } from '../sakstyper/register.ts';
 import { varsleneEtterDato } from '../spor/forhold/utledning.ts';
-import { kravposterI, utregningIVederlaget, venterPaaTilbud } from '../spor/vederlag/format.ts';
+import {
+  harKrevdTilbud,
+  kravposterI,
+  utregningIVederlaget,
+  venterPaaTilbud,
+} from '../spor/vederlag/format.ts';
 import type { Formutfall, GodtattOppgjoer, Kravpost, Utsagn } from '../typer.ts';
 import { registrertDato } from '../format/leser.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
@@ -1175,7 +1180,7 @@ function vederlagsutfallet(s: Sak, ider: ReadonlyMap<number, string>): Vederlags
       ? poster.map((p) => {
           const tallene: unknown[] = lagene.get(p.id)!.slice();
           return {
-            berOmTilbud: !!svar && venterPaaTilbud(svar, p.id),
+            berOmTilbud: !!svar && harKrevdTilbud(svar, p.id),
             ellers: tallene.pop(),
             hvis: tallene.map((t) => ({ svar: t })),
             merknad344: svar?.standpunkter.some(

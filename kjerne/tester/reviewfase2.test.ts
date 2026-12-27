@@ -2,6 +2,7 @@
 
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { enighetensVirkning } from '../utledning/predikater.ts';
 import { kravposterI, vederlagskravetErAvslaatt } from '../spor/vederlag/format.ts';
 import { datoeneVedVarselet } from '../utledning/varselsdatoene.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
@@ -9,7 +10,17 @@ import type { Standpunkt } from '../typer.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
-import { type Data, laast, PAABEROPELSE, sak, vederlagskrav, vederlagssvar } from './brevsak.ts';
+import {
+  type Data,
+  laast,
+  PAABEROPELSE,
+  sak,
+  sakMedKrav,
+  svar as svaret,
+  vederlagskrav,
+  vederlagssvar,
+} from './brevsak.ts';
+import { rapporten } from '../utledning/rapport.ts';
 
 const REGNING = { beskrivelse: 'Graving', oppgjoersform: 'regningsarbeid' };
 const JUSTERT = {
@@ -446,3 +457,110 @@ describe('leddene og varslene i brevet', () => {
     expect(brev).not.toMatch(/gir opp[^\n]*20\. september/);
   });
 });
+
+describe('godtakelsen av et svar med innsigelse og krav om tilbud (OV-U115 punkt 5a og 25)', () => {
+  const tilbud = { aksepterer: false, krever_tilbud: true, varslet_i_tide: true };
+  const forSent = { hovedkrav_varslet_i_tide: false };
+  const venterteksten = 'Kravposten venter på spesifisert tilbud og er ikke avgjort.';
+
+  it.each([
+    ['er tapt etter punkt 34.1.2', forSent, {}, false],
+    ['har noe som står igjen', forSent, { staar_igjen: 'Taket' }, true],
+    ['ikke rammes av innsigelsen', forSent, { hvis_for_sent: 'gjelder_ikke' }, true],
+    ['bare har merknaden etter punkt 34.4', {}, { varslet_i_tide: false }, true],
+  ])('kravposten som %s', (_, hele, post, venter) => {
+    const s = paaberopt();
+    s.send('TE', vederlagskrav([REGNING, FAST]));
+    const brev = svar(
+      s,
+      { P1: { ...tilbud, ...post }, P2: { aksepterer: true, vurdering: 'godkjent' } },
+      hele
+    );
+    const godtakelsen = s.send('TE', {
+      type: 'aksept',
+      spor: 'vederlag',
+      svar: s.u().spor.vederlag.gjeldendeSvar!.id,
+      regelversjon: KJERNE.regler.versjon,
+    });
+    const u = s.u();
+    const { enigheter } = rapporten(
+      [{ sakId: s.journal[0]!.sak_id, lest: u.journal, u }],
+      '2026-10-30'
+    ).koene[0]!.vederlag;
+    const utfall = (godtakelsen.data.utsagn as { utfall: { poster: Data[] } }[])[0]!.utfall;
+    expect(brev.includes(venterteksten)).toBe(venter);
+    expect(laast(godtakelsen).join('\n').includes(venterteksten)).toBe(venter);
+    expect(utfall.poster[0]!.godtatt).toEqual(venter ? { venter_paa: 'tilbud' } : { form: 'tapt' });
+    expect(enighetensVirkning(u, 'vederlag') === null).toBe(venter);
+    expect(enigheter[0]!.venter_paa_tilbud).toEqual(venter ? ['P1'] : undefined);
+  });
+});
+
+describe('innsigelsen etter et bytte av varsel (VS-U146 punkt 12 og 13)', () => {
+  it('sier hvilket varsel den først gjaldt etter punkt 34.1.2', () => {
+    const s = paaberopt();
+    const d = dokument(s, '2026-09-10', '34.1.2');
+    const post = { P1: { aksepterer: true, vurdering: 'godkjent' } };
+    const forSent = { hovedkrav_varslet_i_tide: false };
+    s.send('TE', vederlagskrav([FAST]));
+    expect(svar(s, post, forSent)).not.toContain('gjaldt varselet');
+    s.send('TE', { type: 'viser_til_varsel', til: [d] });
+    expect(svar(s, post, forSent)).toMatch(/Innsigelsen i brev [^\n]* gjaldt varselet i brev 2 /);
+  });
+
+  it.each([
+    [REGNING, '34.4', { aksepterer: true }, 'varslet_i_tide'],
+    [
+      { ...SAERSKILT },
+      '34.1.3',
+      { aksepterer: true, vurdering: 'godkjent', begrenset_beloep: 0 },
+      'saerskilt_varslet_i_tide',
+    ],
+  ])('sier hvilket varsel den først gjaldt: %#', (post, hjemmel, vurdering, felt) => {
+    const s = paaberopt();
+    const hva = hjemmel === '34.4' ? 'arbeid' : 'gjelder';
+    const [a] = varsle(s, { hjemmel, [hva]: 'Venting' });
+    const d = dokument(s, '2026-09-20', hjemmel, 'Rigging');
+    s.send('TE', vederlagskrav([{ ...post, varsler: [{ hjemmel, varsel: a }] }]));
+    expect(svar(s, { P1: { ...vurdering, [felt]: false } })).not.toContain('gjaldt varselet');
+    s.send('TE', { type: 'bytte_av_varsel', fra: a, til: [d] });
+    expect(svar(s, { P1: { ...vurdering, [felt]: false } })).toMatch(
+      /Innsigelsen i brev 4 [^\n]* gjaldt varselet om «Venting» i brev 2 /
+    );
+    const frafalt = svar(s, { P1: { ...vurdering, begrenset_beloep: undefined, [felt]: true } });
+    expect(frafalt).toMatch(/innsigelsen i brev 4 [^\n]*varselet om «Venting» i brev 2 /i);
+    expect(frafalt).not.toMatch(
+      /gir opp innsigelsen i brev 4 [^.]*\. [a-z]+ 2026 mot varselet om «Rigging»/
+    );
+  });
+});
+
+it.each([true, false])(
+  'brevet som avslår forholdet, sier at byggherren først frafalt pålegget (revisjon: %s)',
+  (revisjon) => {
+    const s = sakMedKrav();
+    const forholdet = (resultat: string) => {
+      const krav = s.u().spor.forhold.gjeldendeKrav!;
+      const v = { resultat, grunnlag_varslet_i_tide: true };
+      return svaret(
+        'forhold',
+        krav.id,
+        v,
+        regnUtSvar('forhold', v, { krav, paaberopelse: krav }, KJERNE.regler)
+      );
+    };
+    s.send('BH', { type: 'brev', svar: [forholdet('paalegg_frafalt')] });
+    const frafallet = s.u().spor.forhold.gjeldendeSvar!.id;
+    if (!revisjon) s.send('TE', PAABEROPELSE);
+    const avslag = forholdet('avslaatt');
+    const brev = laast(
+      s.send(
+        'BH',
+        revisjon
+          ? { type: 'revisjon', erstatter: frafallet, svar: avslag }
+          : { type: 'brev', svar: [avslag] }
+      )
+    ).join('\n');
+    expect(brev).toMatch(/I brev 4 [^\n]* frafalt byggherren pålegget/);
+  }
+);

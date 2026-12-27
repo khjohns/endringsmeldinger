@@ -887,12 +887,26 @@ export const LESING_I_VEDERLAGET = {
     ),
 } satisfies Svarlesing;
 
-/** OV-U115 punkt 5a og 25: godtakelsen avgjør ikke en post byggherren krever tilbud for. */
-export function venterPaaTilbud(svar: Pick<Svar, 'standpunkter'>, gjelder?: string): boolean {
+/** Byggherren har krevd tilbud for kravposten (OV-U115 punkt 5a), også når den er tapt. */
+export const harKrevdTilbud = (svar: Pick<Svar, 'standpunkter'>, gjelder: string): boolean =>
+  svar.standpunkter.some(
+    (s) => s.art === 'oppgjoersform' && s.kreverTilbud === true && s.gjelder === gjelder
+  );
+
+/**
+ * OV-U115 punkt 5a og 25: godtakelsen avgjør ikke en post byggherren krever tilbud for, med mindre
+ * første ledd er at posten er tapt.
+ */
+export function venterPaaTilbud(
+  svar: Pick<Svar, 'standpunkter' | 'utregning'>,
+  gjelder?: string
+): boolean {
+  const poster = 'poster' in svar.utregning ? utregningIVederlaget(svar.utregning).poster : [];
   return svar.standpunkter.some(
     (s) =>
       s.art === 'oppgjoersform' &&
       s.kreverTilbud === true &&
-      (gjelder === undefined || s.gjelder === gjelder)
+      (gjelder === undefined || s.gjelder === gjelder) &&
+      poster.find((p) => p.gjelder === s.gjelder)?.lag[0]?.oppgjoer?.form !== 'tapt'
   );
 }

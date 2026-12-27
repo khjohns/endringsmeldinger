@@ -17,7 +17,7 @@ import {
   varslenePostenTrenger,
   vederlagsvarsleneI,
   type Vederlagsvarsel,
-  venterPaaTilbud,
+  harKrevdTilbud,
 } from './format.ts';
 import type {
   Bakover,
@@ -85,7 +85,7 @@ export const sisteUtgaveAvKravposten = (u: Utledning, id: string): Kravpost | un
  * også i et svar som ikke er det gjeldende.
  */
 export const byggherrenHarBedtOmTilbud = (u: Utledning, id: string | undefined): boolean =>
-  id !== undefined && u.spor.vederlag.svar.some((s) => venterPaaTilbud(s, id));
+  id !== undefined && u.spor.vederlag.svar.some((s) => harKrevdTilbud(s, id));
 
 /** Varslene kravpostene i brevene bygger på, det første stedet hvert av dem står (VS-U146 punkt 9). */
 export function kravpostvarsleneISaken(u: Pick<Utledning, 'journal'>): Kravpostvarsel[] {

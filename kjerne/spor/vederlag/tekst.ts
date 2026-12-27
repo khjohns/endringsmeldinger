@@ -901,10 +901,12 @@ function omVarselet(p: Rettidighet, varselet: string, { krav, b }: Svarsammenhen
   return [varselet, ...steder.flatMap((sted, i) => [i ? skillet(i, steder.length) : ' ', ...sted])];
 }
 
-/** Varselet etter punkt 34.1.2 innsigelsen byggherren gir opp, gjaldt, også når kravet nå viser til et annet (VS-U146 punkt 12). */
-function varseletSomErGittOpp(p: Rettidighet, sammenhengen: Svarsammenhengen): Setning {
-  const { b } = sammenhengen;
-  const foer = b.innsigelsen(p);
+/** Varselet innsigelsen etter punkt 34.1.2 først gjaldt, når kravet nå viser til et annet, eller `null` (VS-U146 punkt 12 og 13). */
+function detFoersteVarselet(
+  p: Rettidighet,
+  foer: Extract<Blankettledd, { art: 'brevhenvisning' }> | null,
+  { b }: Svarsammenhengen
+): Setning | null {
   const gjaldt = (foer ? b.t.j.dokumentMed(foer.kilde.dokument)!.svar : [])
     .flatMap((s) => s.standpunkter)
     .find((x) => x.art === 'rettidighet' && x.hjemmel === '34.1.2' && !x.iTide);
@@ -912,7 +914,7 @@ function varseletSomErGittOpp(p: Rettidighet, sammenhengen: Svarsammenhengen): S
     gjaldt.gjelder !== p.gjelder &&
     b.t.j.dokumentMed(gjaldt.gjelder)
     ? ['varselet i ', b.brevetMed(gjaldt.gjelder)]
-    : omVarselet(p, 'varselet', sammenhengen);
+    : null;
 }
 
 /** Standpunktet til varselet etter punkt 34.1.2, som rammer hele kravet (BL-4), eller ingenting. */
@@ -933,9 +935,11 @@ function hovedvarseletsDel(sammenhengen: Svarsammenhengen): Blankettdel | null {
     )
   );
   const kravet = p.iTide ? null : b.kravetSvaretIkkeGjelder(s);
+  const foer = b.innsigelsen(p);
+  const detFoerste = detFoersteVarselet(p, foer, sammenhengen);
   const tekst = b.rettidigheten(
     p,
-    p.iTide ? varseletSomErGittOpp(p, sammenhengen) : omVarselet(p, 'varselet', sammenhengen),
+    (p.iTide && detFoerste) || omVarselet(p, 'varselet', sammenhengen),
     noeStaar
       ? 'at vederlagsjusteringen derfor begrenses'
       : (kravet ? BLANKETT.varseletGirIkkeKrav : BLANKETT.foelgen['34.1.2'])(
@@ -952,7 +956,13 @@ function hovedvarseletsDel(sammenhengen: Svarsammenhengen): Blankettdel | null {
         : BLANKETT.innsigelser,
     ruter: [
       felt(
-        [...tekst, ...(kravet ? ledd(...BLANKETT.svaretGjelderIkkeKravet(kravet)) : [])],
+        [
+          ...tekst,
+          ...(!p.iTide && foer && detFoerste
+            ? ledd(...BLANKETT.innsigelsenGjaldt(foer, detFoerste))
+            : []),
+          ...(kravet ? ledd(...BLANKETT.svaretGjelderIkkeKravet(kravet)) : []),
+        ],
         BLANKETT.varselet,
         `${bestemmelsen('34.1.2')}${BLANKETT.ledd['34.1.2']}`
       ),
@@ -1337,7 +1347,9 @@ function postsvaret(p: PostenIOversikten, sammenhengen: Svarsammenhengen): Posts
         ? felt(leddtekst[i]!, medForholdet(BLANKETT.godkjent, sammenhengen))
         : tallraden(l.beloep, l.hvis, sammenhengen)
     ),
-    ...(kreverTilbud ? [felt(ledd(BLANKETT.venterPaaTilbud))] : []),
+    ...(kreverTilbud && lag[0]!.oppgjoer?.form !== 'tapt'
+      ? [felt(ledd(BLANKETT.venterPaaTilbud))]
+      : []),
   ];
   return {
     p,
@@ -1573,6 +1585,43 @@ const gjortISvarPaaVarselet = (
     )
     .every((s) => erSvarPaaVarselet(s, j));
 
+/** Varselet innsigelsen i `foer` gjaldt, når det er et annet enn det kravposten viser til nå, eller `null` (VS-U146 punkt 13). */
+function detAndreVarselet(
+  x: Rettidighet,
+  foer: Extract<Blankettledd, { art: 'brevhenvisning' }> | null,
+  sammenhengen: Svarsammenhengen
+): Setning | null {
+  const { krav, b } = sammenhengen;
+  if (!krav || !foer) return null;
+  const { dokumenter } = b.t.j;
+  const nr = dokumenter.findIndex((d) => d.id === foer.kilde.dokument);
+  const like = dokumenter[nr]!.svar.flatMap((s) =>
+    s.standpunkter.flatMap((p) =>
+      p.art === 'rettidighet' && p.hjemmel === x.hjemmel && !p.iTide ? [{ s, p }] : []
+    )
+  );
+  const gjaldt =
+    like.find(({ p }) => p.gjelder === x.gjelder) ?? (like.length === 1 ? like[0] : null);
+  if (!gjaldt) return null;
+  const varslene = (k: Krav, p: Rettidighet) =>
+    (kravposterI(k).find((post) => post.id === p.gjelder)?.varsler ?? [])
+      .filter((v) => v.hjemmel === p.hjemmel && (!p.motVarslene || p.motVarslene.includes(v.id)))
+      .map((v) => v.id);
+  const naa = varslene(krav, { ...x, motVarslene: undefined });
+  const besvart = b.t.j.element(gjaldt.s.gjelder);
+  if (besvart.art !== 'krav')
+    return !naa.length || naa.includes(gjaldt.p.gjelder)
+      ? null
+      : ['varselet i ', b.brevetMed(gjaldt.p.gjelder)];
+  const da = kravMedVarselendringer(besvart.krav, dokumenter.slice(0, nr));
+  const varsleneDa = varslene(da, gjaldt.p);
+  if (!naa.length || !varsleneDa.length || varsleneDa.some((v) => naa.includes(v))) return null;
+  return omVarselet(gjaldt.p, 'varselet', {
+    ...sammenhengen,
+    krav: { ...da, dokument: krav.dokument },
+  });
+}
+
 /**
  * Standpunktet til det særskilte varselet eller varselet for en kravpost (BL-7, BL-13, LV-U109). `navn`
  * er posten, eller `null` i svaret på et varsel som står alene.
@@ -1588,6 +1637,14 @@ function varselruten(
   const datoene = innsigelsesdatoene(x, sammenhengen);
   const foer = datoene.length ? null : b.innsigelsen(x);
   const frafalt = x.iTide ? varsleneInnsigelsenGjaldt(x, sammenhengen) : x;
+  const annet = detAndreVarselet(x, foer, sammenhengen);
+  const omFrafalt = (x.iTide && annet) || omVarselet(frafalt, 'varselet', sammenhengen);
+  const gjaldtAnnet =
+    foer && annet
+      ? x.iTide && x.hjemmel !== '34.4'
+        ? ledd(...BLANKETT.hellerIngenInnsigelse(omVarselet(x, 'varselet', sammenhengen)))
+        : ledd(...BLANKETT.innsigelsenGjaldt(foer, annet))
+      : [];
   const saerskilt = utgifteneVarseletGjelder(x, sammenhengen);
   if (
     x.iTide &&
@@ -1643,7 +1700,7 @@ function varselruten(
             );
       return [
         felt(
-          [...standpunktet, ...bareNoenAvVarslene(x, sammenhengen), ...datoene],
+          [...standpunktet, ...bareNoenAvVarslene(x, sammenhengen), ...datoene, ...gjaldtAnnet],
           BLANKETT.varselFoerOppstart,
           bestemmelsen(x.hjemmel)
         ),
@@ -1652,7 +1709,7 @@ function varselruten(
     case '34.3.3': {
       const tekst = b.rettidigheten(
         x,
-        omVarselet(frafalt, 'varselet', sammenhengen),
+        omFrafalt,
         BLANKETT.foelgen['34.3.3'](derfor(subsidiaert)),
         navn ?? undefined,
         foer
@@ -1660,7 +1717,7 @@ function varselruten(
       return tekst
         ? [
             felt(
-              [...tekst, ...bareNoenAvVarslene(x, sammenhengen), ...datoene],
+              [...tekst, ...bareNoenAvVarslene(x, sammenhengen), ...datoene, ...gjaldtAnnet],
               BLANKETT.varselOmEnhetspriser,
               `${bestemmelsen(x.hjemmel)}${BLANKETT.ledd['34.3.3']}`
             ),
@@ -1670,7 +1727,7 @@ function varselruten(
     case '34.1.3': {
       const tekst = b.rettidigheten(
         x,
-        omVarselet(frafalt, 'varselet', sammenhengen),
+        omFrafalt,
         BLANKETT.foelgen['34.1.3'](derfor(subsidiaert)),
         undefined,
         foer
@@ -1702,7 +1759,7 @@ function varselruten(
       return [
         {
           ...felt(
-            [...tekst, ...bareNoenAvVarslene(x, sammenhengen), ...datoene],
+            [...tekst, ...bareNoenAvVarslene(x, sammenhengen), ...datoene, ...gjaldtAnnet],
             BLANKETT.saerskiltVarsel(saerskilt),
             `${bestemmelsen(x.hjemmel)}${BLANKETT.ledd['34.1.3']}`
           ),
