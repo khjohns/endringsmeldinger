@@ -47,6 +47,7 @@ export {
   varsleneByttetKanVelge,
 } from '#kjerne/innganger/varselvalget.ts';
 export { varseletForKravposten } from '#kjerne/spor/vederlag/utledning.ts';
+export { vederlagsvarsleneI } from '#kjerne/spor/vederlag/format.ts';
 
 /** Et varsel et vederlagskrav i saken bygger på eller har bygget på, for de korte brevene om det (VS-U146 punkt 11). */
 export interface KjentVederlagsvarsel {

@@ -76,6 +76,7 @@ import {
 import { KUNNSKAPSDATO } from './tekster/kunnskapsdato';
 import {
   detVarseletGjelder,
+  kjentVederlagsvarsel,
   type Utgiftene,
   utgifteneIVarselet,
   varsleneMedKunnskapsdato,
@@ -278,6 +279,16 @@ const UTEN_DOKUMENT = {
   vistI: null,
 } satisfies Partial<Brevet>;
 
+/** Sporet til varselet et kort brev bytter eller retter datoen for (VS-U146 punkt 11). */
+const sporetTilVarselendringen = (
+  u: Utledning,
+  x: Dokument['utsagn'][number]
+): Spor | undefined => {
+  if (x.art === 'bytte_av_varsel') return x.til[0] && VARSELSPOR[x.til[0].hjemmel];
+  if (x.art !== 'retting_av_varseldato') return undefined;
+  return kjentVederlagsvarsel(u, x.varsel) ? 'vederlag' : 'forhold';
+};
+
 function lesBrevene(u: Utledning): Brevet[] {
   const spor = elementenesSpor(u);
   // Innlegget hører til sporene til brevet det viser til, som står før det i journalen (G-7 i BF-03).
@@ -363,6 +374,7 @@ function lesBrevene(u: Utledning): Brevet[] {
       // Et varsel har sporet selv, som et varsel for en kravpost (VS-U53).
       ...d.utsagn.flatMap((x) => {
         const s =
+          sporetTilVarselendringen(u, x) ??
           ('gjelder' in x && typeof x.gjelder === 'string' ? spor.get(x.gjelder) : undefined) ??
           spor.get(x.id);
         return s ? [s] : [];

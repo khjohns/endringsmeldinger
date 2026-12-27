@@ -45,7 +45,6 @@ function kortStandpunkt(s: Standpunkt, krevd: number | undefined, oppgir: boolea
     }
     // Byggherrens standpunkt, ikke løsningens konklusjon.
     case 'rettidighet':
-      // VS-U63: etter punkt 34.4 er «i tide» at byggherren gir opp innsigelsen.
       if (s.hjemmel === '34.1.3')
         return s.iTide
           ? null
@@ -53,9 +52,9 @@ function kortStandpunkt(s: Standpunkt, krevd: number | undefined, oppgir: boolea
       if (s.hjemmel !== '34.3.3' && s.hjemmel !== '34.4') return null;
       if (!s.iTide) return SKJEMA.linjeInnsigelsen(s.hjemmel, s.mener ?? 'for_sent');
       // VS-U77 punkt 10: «i tide» etter en innsigelse som står, er at innsigelsen gis opp.
-      return s.hjemmel === '34.4' || oppgir
+      return oppgir
         ? `Gir opp innsigelsen om at ${innsigelsesordene(s.hjemmel, { henvisning: true })}`
-        : 'Ingen innsigelse mot varselet etter punkt 34.3.3';
+        : `Ingen innsigelse mot varselet etter punkt ${s.hjemmel}`;
     case 'justering':
       return s.godtar ? 'Godtar justeringen' : 'Bestrider justeringen';
     case 'beloep':
@@ -131,13 +130,8 @@ function standpunkttekstMedVanligeMellomrom(
     etterLeddsetning ? `${verb} ${hvemLiten} ${resten}` : `${hvem} ${verb} ${resten}`;
   switch (s.art) {
     case 'rettidighet':
-      // VS-U63: etter punkt 34.4 er «i tide» at byggherren gir opp innsigelsen.
-      if (s.hjemmel === '34.4') {
-        const ordene = innsigelsesordene('34.4', { post, henvisning: !du });
-        return s.iTide
-          ? sier('gir', `opp innsigelsen om at ${ordene}`)
-          : sier('gjør', `gjeldende at ${ordene}`);
-      }
+      if (s.hjemmel === '34.4' && !s.iTide && (s.mener ?? 'for_sent') === 'for_sent')
+        return sier('gjør', `gjeldende at ${innsigelsesordene('34.4', { post, henvisning: !du })}`);
       if (s.hjemmel === '33.6.2')
         return s.iTide
           ? sier('har', `ingen innsigelse mot svaret på forespørselen etter punkt 33.6.2`)

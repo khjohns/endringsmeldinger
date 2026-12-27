@@ -260,7 +260,7 @@ export const SKJEMA = haerdet({
     begrenset?: number
   ) =>
     `Gjør gjeldende at ${
-      hjemmel === '34.4'
+      hjemmel === '34.4' && mener === 'for_sent'
         ? innsigelsesordene('34.4', { henvisning: true })
         : `varselet etter punkt ${hjemmel} ${FEILET_VED_VARSELET[mener]}`
     }${
