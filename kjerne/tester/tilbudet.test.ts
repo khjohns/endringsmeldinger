@@ -38,6 +38,11 @@ function medKrav(...poster: Data[]) {
   return s;
 }
 type Sak = ReturnType<typeof medKrav>;
+const vederlagetIRapporten = (s: Sak) => {
+  const u = s.u();
+  return rapporten([{ sakId: s.journal[0]!.sak_id, lest: u.journal, u }], '2026-10-30').koene[0]!
+    .vederlag;
+};
 const gjeldende = (s: Sak) => s.u().spor.vederlag.gjeldendeSvar!;
 function brev(s: Sak, poster: Record<string, Data>) {
   const utkast = vederlagssvar(s, poster);
@@ -66,14 +71,22 @@ describe('krav om tilbud (OV-U115 punkt 5a og 25)', () => {
     const s = medKrav(regning, fast);
     const vurderinger = { P1: kreverTilbud, P2: fullt };
     const utkast = vederlagssvar(s, vurderinger);
-    expect(
-      lagIVederlaget(utkast as Parameters<typeof lagIVederlaget>[0], s.u(), KJERNE.regler).ugyldig
-    ).toEqual([]);
+    const lag = lagIVederlaget(
+      utkast as Parameters<typeof lagIVederlaget>[0],
+      s.u(),
+      KJERNE.regler
+    );
+    expect(lag.ugyldig).toEqual([]);
+    expect(lag.standpunkter.filter((p) => p.art === 'oppgjoersform').map((p) => p.besvart)).toEqual(
+      [true, true]
+    );
     const rad = s.send('BH', brev(s, vurderinger));
     expect(laast(rad).join(' ')).toContain('spesifisert tilbud');
     expect(gjeldende(s).beslutningsgrunnlag.sammenfall).toBe(false);
     expect(gjeldende(s).beslutningsgrunnlag.linje).toContain('krever spesifisert tilbud for P1');
     avklart(s, false);
+    expect(sakslinjen(s.u()).vederlag.enighet).toBeNull();
+    expect(vederlagetIRapporten(s).enigheter).toEqual([]);
     const aksept = godta(s);
     avklart(s, false);
     expect((aksept.data.utsagn as Data[])[0]!.utfall).toMatchObject({
@@ -89,10 +102,10 @@ describe('krav om tilbud (OV-U115 punkt 5a og 25)', () => {
       beloep: 100,
       venter_paa_tilbud: ['P1'],
     });
-    expect(
-      rapporten([{ sakId: s.journal[0]!.sak_id, lest: s.u().journal, u: s.u() }], '2026-10-30')
-        .koene[0]!.vederlag.enigheter[0]
-    ).toMatchObject({ beloep: 100, venter_paa_tilbud: ['P1'] });
+    expect(vederlagetIRapporten(s).enigheter[0]).toMatchObject({
+      beloep: 100,
+      venter_paa_tilbud: ['P1'],
+    });
     const poster = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
     s.send(
       'TE',
@@ -102,15 +115,45 @@ describe('krav om tilbud (OV-U115 punkt 5a og 25)', () => {
       ])
     );
     avklart(s, false);
-    s.send(
-      'BH',
-      brev(s, { P1: { aksepterer: true, vurdering: 'delvis', godkjent_beloep: 60 }, P2: fullt })
-    );
-    avklart(s, false);
-    godta(s);
+    expect(sakslinjen(s.u()).vederlag.enighet).toBeNull();
+    expect(vederlagetIRapporten(s).krav).toMatchObject({ beloep: 200 });
+    s.send('BH', brev(s, { P1: fullt, P2: fullt }));
     avklart(s, true);
-    s.send('TE', { type: 'trekk', spor: 'vederlag' });
+    expect(sakslinjen(s.u()).vederlag.enighet).toMatchObject({ beloep: 200, virkning: 'virksom' });
+    expect(vederlagetIRapporten(s).enigheter[0]).toMatchObject({
+      beloep: 200,
+      virkning: 'virksom',
+    });
+    const delvis = {
+      P1: { aksepterer: true, vurdering: 'delvis', godkjent_beloep: 60 },
+      P2: fullt,
+    };
+    const nyttUtkast = vederlagssvar(s, delvis);
+    expect(
+      lagIVederlaget(nyttUtkast as Parameters<typeof lagIVederlaget>[0], s.u(), KJERNE.regler)
+        .ugyldig
+    ).toEqual([]);
+    const nyttSvar = s.send('BH', brev(s, delvis));
+    expect(laast(nyttSvar).join(' ')).toContain('60');
+    avklart(s, false);
+    expect(sakslinjen(s.u()).vederlag.svar).toMatchObject({ beloep: 160 });
+    expect(vederlagetIRapporten(s).svar?.prinsipalt).toMatchObject({ beloep: 160 });
+    const nyGodtakelse = godta(s);
+    avklart(s, true);
+    expect((nyGodtakelse.data.utsagn as Data[])[0]!.utfall).toMatchObject({
+      poster: [{ godtatt: { beloep: 60 } }, { godtatt: { beloep: 100 } }],
+    });
+    expect(sakslinjen(s.u()).vederlag.enighet).toMatchObject({ beloep: 160, virkning: 'virksom' });
+    expect(vederlagetIRapporten(s).enigheter[0]).toMatchObject({
+      beloep: 160,
+      virkning: 'virksom',
+    });
+    const trekt = s.send('TE', { type: 'trekk', spor: 'vederlag' });
+    expect((trekt.data.utsagn as Data[])[0]!.utfall).toEqual({ kravet: 'trukket' });
     expect(s.u().forstaatt).toBe(true);
+    expect(kraveneErAvgjort(s.u())).toBe(true);
+    expect(enighetensVirkning(s.u(), 'vederlag')).toBeNull();
+    expect(sakslinjen(s.u()).vederlag.enighet).toMatchObject({ virkning: 'uten_virkning' });
     s.send('TE', vederlagskrav([fast]));
     avklart(s, false);
   });
