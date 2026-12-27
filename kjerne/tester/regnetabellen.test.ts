@@ -716,7 +716,11 @@ describe('partene er enige om svaret på vederlaget etter en ny kravversjon (KA-
     const etter = (krav: Data) => veien(steg, [delvis(200_000)], [p1(280_000)], { svar, krav });
     expect(await etter({ produktivitet: 70_000 }), 'kontrollsak').toMatchObject({
       art: 'nytt_krav',
-      innhold: { saerskilt: { produktivitet: { beloep: 60_000 } } },
+      innhold: {
+        kravposter: expect.arrayContaining([
+          expect.objectContaining({ saerskilt: 'produktivitet', beloep: 60_000 }),
+        ]),
+      },
     });
     expect(await etter({ trekker_saerskilt: true })).toMatchObject({
       art: 'nytt_svar',
@@ -881,6 +885,7 @@ describe('enigheten i rapporten og sakslisten når avslaget er godtatt (EO-U73 l
       virkning: 'virksom',
       beloep: null,
       uten_fast_beloep: ['P2'],
+      oppgjoersformer: [{ post: 'P2', oppgjoer: { form: 'regningsarbeid' } }],
       avslaatt: [v1],
     };
     expect(enigheter).toEqual([enigheten]);
