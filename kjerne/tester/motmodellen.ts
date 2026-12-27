@@ -23,7 +23,15 @@ import { varselEtter3412KrevesIkke } from '../utledning/gjeldende.ts';
 import { avsluttetAvTe } from '../utledning/predikater.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
-import { type Data, PAABEROPELSE, sak, svar, vederlagskrav, vederlagssvar } from './brevsak.ts';
+import {
+  type Data,
+  PAABEROPELSE,
+  sak,
+  svar,
+  vederlagskrav,
+  vederlagssvar,
+  laast,
+} from './brevsak.ts';
 
 const MAPPE = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -1416,7 +1424,10 @@ function avvikForFristvarselet(brevene: Brev[]): unknown {
 }
 
 /** Hva kjernen gjør annerledes enn modellen i rekken, eller `null`. */
-function avviketIVederlaget({ brev, utfall, fristbrev, del }: Vederlagskjede): unknown {
+function avviketIVederlaget(
+  { brev, utfall, fristbrev, del }: Vederlagskjede,
+  observer?: (tekst: string, ledd: string) => void
+): unknown {
   if (fristbrev) {
     try {
       return avvikForFristvarselet(fristbrev);
@@ -1465,7 +1476,20 @@ function avviketIVederlaget({ brev, utfall, fristbrev, del }: Vederlagskjede): u
           // VS-U146 punkt 9: brevet må ha varslet eller vært et krav. Modellen tillater også en ren godtakelse.
           return null;
         }
-        const { data } = s.send(part, kommando, del === 'V6' && nr < kommandoer.length - 1);
+        const rad = s.send(part, kommando, del === 'V6' && nr < kommandoer.length - 1);
+        const { data } = rad;
+        if (
+          observer &&
+          part === 'BH' &&
+          Array.isArray(data.svar) &&
+          data.svar.some((x: Data) => x.spor === 'vederlag')
+        ) {
+          const svaret = s.u().spor.vederlag.gjeldendeSvar;
+          if (svaret && 'poster' in svaret.utregning) {
+            const rader = utregningIVederlaget(svaret.utregning).poster.map((p) => p.lag);
+            observer(laast(rad).join('\n'), JSON.stringify(rader));
+          }
+        }
         husk(varslene, b.nr, data);
         if (om && kommando.spor === 'forhold' && kommando.type === 'krav')
           varslene.brev.set(b.nr, (data.krav as Data[])[0]!.id as string);
@@ -1540,4 +1564,34 @@ export function proevVederlaget(delnummer: number) {
       180_000
     );
   });
+}
+
+/** Ett forløp per kombinasjon av ledd i modellen, og alle funn (V8). */
+export function proevVederlagsbrevene() {
+  it('ulike ledd i motmodellen får ulikt svarbrev', () => {
+    const funn = vederlagskjedene('funnene.jsonl');
+    const kombinasjoner = new Map<string, Vederlagskjede>();
+    for (const kjede of vederlagskjedene('forloepene.jsonl.gz')) {
+      if (!kjede.utfall?.svar) continue;
+      const noekkel = JSON.stringify(kjede.utfall.svar, (felt, verdi) =>
+        typeof verdi === 'number' && felt !== 'navn' && verdi !== 0 ? 1 : verdi
+      );
+      if (!kombinasjoner.has(noekkel)) kombinasjoner.set(noekkel, kjede);
+    }
+    const utvalg = [...funn, ...kombinasjoner.values()];
+    expect(utvalg).toHaveLength(246);
+    const tekster = new Map<string, string>();
+    const avvik: unknown[] = [];
+    for (const kjede of utvalg) {
+      const resultat = avviketIVederlaget(kjede, (tekst, ledd) => {
+        const foer = tekster.get(tekst);
+        if (foer !== undefined && foer !== ledd)
+          avvik.push({ kilde: kjede.kilde, foer, ledd, tekst });
+        tekster.set(tekst, ledd);
+      });
+      if (resultat !== null && !nyttKravEtterGodtattInnsigelse(kjede))
+        avvik.push({ kilde: kjede.kilde, resultat });
+    }
+    expect(avvik).toEqual([]);
+  }, 120_000);
 }

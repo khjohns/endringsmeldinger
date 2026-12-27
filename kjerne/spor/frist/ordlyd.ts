@@ -154,12 +154,12 @@ export const FRISTEN_I_BLANKETTEN = {
   hvisDageneITide: (dagene: Blankettledd, iTillegg: boolean, del: Blankettledd, andre: number) =>
     [
       dagene,
-      ` hvis ${iTillegg ? 'i tillegg ' : ''}innsigelsen etter punkt 33.6.1 ikke fører fram (del `,
+      ` hvis ${iTillegg ? 'i tillegg ' : ''}kravet om antall dager kom i tide (del `,
       del,
       `). Antallet dager for ${andre === 1 ? 'den andre fristen' : 'de andre fristene'} er da det samme.`,
     ] satisfies Setning,
-  oevrigeISammendraget: 'Hvis innsigelsen etter punkt 33.6.1 ikke fører fram: ',
-  oevrigeITilleggISammendraget: 'Hvis også innsigelsen etter punkt 33.6.1 ikke fører fram: ',
+  oevrigeISammendraget: 'Hvis kravet om antall dager kom i tide: ',
+  oevrigeITilleggISammendraget: 'Hvis også kravet om antall dager kom i tide: ',
   varseletISammendraget: 'Varselet om fristforlengelse',
 
   /** Det som må være riktig for at de neste delene skal gjelde (BL-3, BL-27, LV-U107). */
@@ -172,15 +172,15 @@ export const FRISTEN_I_BLANKETTEN = {
     '33.6.2': {
       foer: 'innsigelsen om for sent svar på forespørselen etter punkt 33.6.2',
       etter: ' ikke fører frem',
-      hvis: 'innsigelsen etter punkt 33.6.2 ikke fører fram',
+      hvis: 'svaret på forespørselen etter punkt 33.6.2 kom i tide',
     },
     hindring: {
       foer: 'forholdet har hindret fremdriften',
       hvis: 'forholdet har hindret fremdriften',
     },
     spesifisering: {
-      foer: 'innsigelsen etter punkt 33.6.1 ikke fører fram',
-      hvis: 'innsigelsen etter punkt 33.6.1 ikke fører fram',
+      foer: 'kravet om antall dager kom i tide',
+      hvis: 'kravet om antall dager kom i tide',
     },
   } satisfies Record<string, { foer: string; etter?: string; hvis: string }>,
 };

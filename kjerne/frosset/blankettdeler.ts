@@ -262,8 +262,18 @@ export class Blankettbygger {
       return standpunktsledd(...ORD.forSent(om, foer, foelgen, 'mener' in p ? p.mener : undefined));
     return standpunktsledd(
       ...(foer
-        ? ORD.girOpp(foer, om, post)
-        : ['Byggherren har ingen innsigelse mot varselet etter punkt ', p.hjemmel, '.'])
+        ? p.hjemmel.startsWith('34.')
+          ? [
+              'Byggherren gir opp innsigelsen i ',
+              foer,
+              post === undefined ? ' mot ' : ` for ${post} mot `,
+              ...om,
+              '.',
+            ]
+          : ORD.girOpp(foer, om, post)
+        : p.hjemmel === '33.4' || p.hjemmel.startsWith('34.')
+          ? ['Byggherren har ingen innsigelse mot varselet etter punkt ', p.hjemmel, '.']
+          : ORD.gjoerIkkeGjeldende(om))
     );
   }
 

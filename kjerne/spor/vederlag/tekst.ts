@@ -254,7 +254,7 @@ function leddIVederlaget(
       sine.push({
         tekst:
           begrenset.begrenset === undefined
-            ? linjeordlyd.forSent('34.1.3', post)
+            ? linjeordlyd.forSent('34.1.3', post, begrenset.mener)
             : linjeordlyd.begrenset(kroner(begrenset.begrenset), post),
         virkning: virkning(begrenset.id),
       });
@@ -282,7 +282,7 @@ function leddIVederlaget(
     );
     if (varselet?.art === 'rettidighet')
       sine.push({
-        tekst: linjeordlyd.forSent(varselet.hjemmel, post),
+        tekst: linjeordlyd.forSent(varselet.hjemmel, post, varselet.mener),
         virkning: virkning(varselet.id),
       });
     const justeringen = svar.standpunkter.find(
@@ -359,7 +359,7 @@ function leddISvaretPaaVarselet(
     if (s.art !== 'rettidighet') return [];
     if (s.hjemmel === '34.1.2' && !s.iTide && typeof virkning(s.id) === 'number') return [];
     const tekst = !s.iTide
-      ? linjeordlyd.forSent(s.hjemmel)
+      ? linjeordlyd.forSent(s.hjemmel, undefined, s.mener)
       : erKravpostvarselhjemmel(s.hjemmel) && gjelderAnnenKravpost(s, uavklart)
         ? linjeordlyd.gjelderIkke(s.hjemmel)
         : s.hjemmel === '34.4'
@@ -782,6 +782,8 @@ type Postinnsigelse = Forutsetning & { lag: number };
 /** Det svaret sier om én post: det i tabellen, det andre tallet eller standpunktet, og rutene. */
 interface Postsvaret {
   p: PostenIOversikten;
+  beloep: Oere | null;
+  medVilkaar: boolean;
   svaret: Blankettledd[];
   ruter: Blankettradrute[];
 }
@@ -792,6 +794,7 @@ interface Svarsammenhengen {
   krav: Krav | null;
   felles: readonly Forutsetning[];
   b: Blankettbygger;
+  fellesVarsler?: ReadonlySet<string>;
 }
 
 const derfor = (uansett: boolean) => BREVTEKSTENS_ORDLYD.derfor(uansett);
@@ -809,13 +812,15 @@ function omVarselet(p: Rettidighet, varselet: string, { krav, b }: Svarsammenhen
         );
   const valgte = varslene.filter((v) => !p.motVarslene || p.motVarslene.includes(v.id));
   const steder: Setning[] = valgte.map((v) => {
-    if (erKravetSelv(v, krav.dokument)) return ['i kravet'];
+    if (erKravetSelv(v, krav.dokument))
+      return ['gjelder' in v && v.gjelder ? `om «${v.gjelder}» i kravet` : 'i kravet'];
     const h = v.henvisning;
     return [
       'i ',
       'dokument' in h
         ? b.brevet(h.dokument, undefined, { sendt: h.dato })
         : b.brevet(h.hendelse, h.element),
+      ...('gjelder' in v && v.gjelder ? [` (om «${v.gjelder}»)`] : []),
     ];
   });
   if (!steder.length && p.hjemmel === '34.1.2') {
@@ -836,7 +841,11 @@ function hovedvarseletsDel(sammenhengen: Svarsammenhengen): Blankettdel | null {
   );
   if (!p) return null;
   const medBeloep = s.standpunkter.some(
-    (x) => x.art === 'beloep' && (x.hvisForSent !== undefined || x.staarIgjen !== undefined)
+    (x) =>
+      x.art === 'beloep' &&
+      (x.hvisForSent === 'gjelder_ikke' ||
+        (typeof x.hvisForSent === 'number' && x.hvisForSent > 0) ||
+        x.staarIgjen !== undefined)
   );
   const tekst = b.rettidigheten(
     p,
@@ -894,7 +903,49 @@ function vederlagsdelene(
   sammenhengen: Svarsammenhengen
 ): Blankettdel[] {
   const { s, b } = sammenhengen;
-  const svarene = poster.map((p) => postsvaret(p, sammenhengen));
+  // BR-16: samme innsigelse mot samme varsel, for alle postene.
+  const fellesVarsler = new Set<string>();
+  const fellesRuter: Blankettradrute[] = [];
+  if (poster.length > 1) {
+    for (const hjemmel of ['34.1.3', '34.3.3', '34.4'] as const) {
+      const svarene = poster.map((p) =>
+        s.standpunkter.find(
+          (x): x is Rettidighet =>
+            x.art === 'rettidighet' &&
+            !x.iTide &&
+            x.hjemmel === hjemmel &&
+            x.gjelder === postenId(p)
+        )
+      );
+      const foerste = svarene[0];
+      if (!foerste || svarene.some((x) => !x)) continue;
+      const varslene = (x: Rettidighet) =>
+        (kravposterI(krav).find((p) => p.id === x.gjelder)?.varsler ?? [])
+          .filter((v) => v.hjemmel === hjemmel && (!x.motVarslene || x.motVarslene.includes(v.id)))
+          .map((v) => v.id)
+          .sort();
+      const mot = varslene(foerste);
+      if (
+        !mot.length ||
+        svarene.some(
+          (x) =>
+            x!.mener !== foerste.mener ||
+            JSON.stringify(varslene(x!)) !== JSON.stringify(mot) ||
+            b.innsigelsen(x!)?.kilde.dokument !== b.innsigelsen(foerste)?.kilde.dokument
+        )
+      )
+        continue;
+      fellesRuter.push(
+        ...varselruten(foerste, null, false, sammenhengen),
+        felt(ledd('Innsigelsen gjelder alle kravpostene.'))
+      );
+      for (const [i, x] of svarene.entries()) {
+        fellesVarsler.add(x!.id);
+        fellesRuter.push(...b.begrunnelse(s.id, innsigelsesnoekkel(poster[i]!.post, hjemmel)));
+      }
+    }
+  }
+  const svarene = poster.map((p) => postsvaret(p, { ...sammenhengen, fellesVarsler }));
   const postrutene = svarene.map(({ p, ruter }) => postruten(p, ruter));
   const egenDel = medInnsigelse && svarene.length > 1;
   const kravpostene = { gjelder: s.id, punkt: KRAVPOSTENE };
@@ -904,6 +955,7 @@ function vederlagsdelene(
       punkt: VEDERLAGSPUNKTET,
       overskrift: BLANKETT.overskrift,
       ruter: [
+        ...fellesRuter,
         ...(svarene.length > 1 ? [svartabellen(svarene)] : []),
         ...(egenDel ? [] : postrutene),
         ...posteneEtterSvaret(godkjentPrinsipalt(s, krav), b.t.j.bestridt).map((x) =>
@@ -912,7 +964,7 @@ function vederlagsdelene(
       ],
       sammendrag: {
         krav: kravetISammendraget(krav),
-        svar: svaretISammendraget(svarene),
+        svar: svaretISammendraget(svarene, sammenhengen),
       },
     },
     ...(egenDel ? [{ ...kravpostene, overskrift: BLANKETT.kravpostene, ruter: postrutene }] : []),
@@ -1066,6 +1118,8 @@ function postsvaret(p: PostenIOversikten, sammenhengen: Svarsammenhengen): Posts
   return {
     p,
     ruter,
+    beloep: lag[0]!.oppgjoer ? null : beloep(lag[0]!.beloep),
+    medVilkaar: vilkaar.length > 0,
     svaret: leddtekst[0]!,
   };
 }
@@ -1098,7 +1152,9 @@ function standpunktsrutene(
     const utenLedd = x.art === 'rettidighet' && x.hjemmel === '34.3.3' && !x.iTide && lag === null;
     const egne = foran.filter((i) => utenLedd || (lag !== null && lag > i.lag));
     if (x.art === 'beloep') return { x, ruter: [] };
-    const rutene = standpunktsruten(x, navn, felles.length + egne.length > 0, sammenhengen);
+    const rutene = sammenhengen.fellesVarsler?.has(x.id)
+      ? []
+      : standpunktsruten(x, navn, felles.length + egne.length > 0, sammenhengen);
     const ruter: Blankettradrute[] = [];
     if (rutene.length && egne.length > sagt) {
       ruter.push(felt(ledd(BLANKETT.resten(navn, liste(egne.map((i) => i.hvis))))));
@@ -1228,6 +1284,32 @@ function bareNoenAvVarslene(x: Rettidighet, { krav, b }: Svarsammenhengen): Blan
   );
 }
 
+/** Første innsigelse mot hvert av flere varsler (VS-U146 punkt 13). */
+function innsigelsesdatoene(x: Rettidighet, sammenhengen: Svarsammenhengen): Blankettledd[] {
+  const { krav, b } = sammenhengen;
+  if (!krav || x.iTide) return [];
+  const varsler = (kravposterI(krav).find((p) => p.id === x.gjelder)?.varsler ?? []).filter(
+    (v) => v.hjemmel === x.hjemmel && (!x.motVarslene || x.motVarslene.includes(v.id))
+  );
+  if (varsler.length < 2) return [];
+  const kilder = varsler.map((v) => {
+    const mot = { ...x, motVarslene: [v.id] };
+    return { mot, foer: b.innsigelsen(mot) };
+  });
+  if (new Set(kilder.map((k) => k.foer?.kilde.dokument)).size < 2) return [];
+  return kilder.flatMap(({ mot, foer }) =>
+    foer
+      ? ledd(
+          ' Innsigelsen mot ',
+          ...omVarselet(mot, 'varselet', sammenhengen),
+          ' ble først gjort gjeldende i ',
+          foer,
+          '.'
+        )
+      : []
+  );
+}
+
 /**
  * Standpunktet til det særskilte varselet eller varselet for en kravpost (BL-7, BL-13, LV-U109). `navn`
  * er posten, eller `null` i svaret på et varsel som står alene.
@@ -1270,7 +1352,9 @@ function varselruten(
         felt(
           standpunktsledd(
             ...(x.iTide
-              ? BLANKETT.girOppIkkeVarslet(foer, navn)
+              ? foer
+                ? BLANKETT.girOppIkkeVarslet(foer, navn)
+                : ['Byggherren har ingen innsigelse mot varselet etter punkt 34.4.']
               : [
                   ...BLANKETT.ikkeVarslet(foer, varselbrevet),
                   ...(krav
@@ -1297,7 +1381,11 @@ function varselruten(
       return tekst
         ? [
             felt(
-              [...tekst, ...bareNoenAvVarslene(x, sammenhengen)],
+              [
+                ...tekst,
+                ...bareNoenAvVarslene(x, sammenhengen),
+                ...innsigelsesdatoene(x, sammenhengen),
+              ],
               BLANKETT.varselOmEnhetspriser,
               `${bestemmelsen(x.hjemmel)}${BLANKETT.ledd['34.3.3']}`
             ),
@@ -1337,7 +1425,11 @@ function varselruten(
       return [
         {
           ...felt(
-            [...tekst, ...bareNoenAvVarslene(x, sammenhengen)],
+            [
+              ...tekst,
+              ...bareNoenAvVarslene(x, sammenhengen),
+              ...innsigelsesdatoene(x, sammenhengen),
+            ],
             BLANKETT.saerskiltVarsel,
             `${bestemmelsen(x.hjemmel)}${BLANKETT.ledd['34.1.3']}`
           ),
@@ -1359,6 +1451,8 @@ function varselruten(
  */
 function svartabellen(svarene: readonly Postsvaret[]): Blankettrute {
   const { nummer, post, krevd } = BLANKETT.kolonner;
+  const krevde = beloepeneI(svarene.map((x) => x.p));
+  const godkjente = svarene.flatMap((x) => (x.beloep === null ? [] : [x.beloep]));
   return {
     art: 'tabell',
     gjelder: 'kravpost',
@@ -1372,11 +1466,30 @@ function svartabellen(svarene: readonly Postsvaret[]): Blankettrute {
       noekkel: x.p.post,
       celler: [nummercellen(x.p), navnecellen(x.p, true), krevdcellen(x.p), { tekst: x.svaret }],
     })),
+    ...(krevde.length > 1
+      ? {
+          sum: [
+            celle(),
+            celle(BLANKETT.sum),
+            celle(kronerledd(summen(krevde))),
+            godkjente.length ? celle(kronerledd(summen(godkjente))) : celle(),
+          ],
+        }
+      : {}),
   };
 }
 
 /** Det første leddet for hver kravpost i sammendraget. */
-function svaretISammendraget(svarene: readonly Postsvaret[]): Blankettledd[] {
+function svaretISammendraget(
+  svarene: readonly Postsvaret[],
+  { b, felles }: Svarsammenhengen
+): Blankettledd[] {
+  const alleBeloep = svarene.every((x) => x.beloep !== null && !x.medVilkaar);
+  if (alleBeloep)
+    return [
+      kronerledd(summen(svarene.map((x) => x.beloep!))),
+      ...ledd(felles.length ? ' ' + b.hvis(felles) : ''),
+    ];
   return svarene.flatMap((x, i) => [...ledd(i ? '. ' : '', postnavnet(x.p), ': '), ...x.svaret]);
 }
 

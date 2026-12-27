@@ -1,6 +1,11 @@
 /** Vederlagets ordlyd i brev og i linjen for byggherrens standpunkt. */
 
-import { medBeskrivelsen, SENT_I_LINJEN, SOM_FOER } from '../../frosset/ordlyd.ts';
+import {
+  FEILET_VED_VARSELET,
+  medBeskrivelsen,
+  SENT_I_LINJEN,
+  SOM_FOER,
+} from '../../frosset/ordlyd.ts';
 import type { Setning } from '../../frosset/blankettdeler.ts';
 import type {
   Blankettledd,
@@ -83,8 +88,8 @@ export const VEDERLAGSLINJENS_ORDLYD = {
     `beregningsregelen${forKravpost(post)} ikke godtatt (punkt ${hjemmel})`,
   beregningsregelenGodtatt: (hjemmel: string, post?: string) =>
     `beregningsregelen${forKravpost(post)} godtatt (punkt ${hjemmel})`,
-  forSent: (hjemmel: Hjemmel, post?: string) =>
-    `${SENT_I_LINJEN[hjemmel]}${forKravpost(post)} kom for sent`,
+  forSent: (hjemmel: Hjemmel, post?: string, mener: MenerOmVarselet = 'for_sent') =>
+    `${SENT_I_LINJEN[hjemmel]}${forKravpost(post)} ${FEILET_VED_VARSELET[mener]}`,
   forSentFoer: (hjemmel: Hjemmel, post?: string) =>
     `${SENT_I_LINJEN[hjemmel]}${forKravpost(post)} kom for sent${SOM_FOER}`,
   iTide: (hjemmel: Hjemmel) => `ingen innsigelse mot varselet etter punkt ${hjemmel}`,

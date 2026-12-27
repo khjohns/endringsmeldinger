@@ -51,8 +51,8 @@ const godta = (s: Sak) =>
   });
 
 it.each([
-  ['RS-06', justert, { aksepterer: true, ...v6, ...v7 }, {}],
-  ['RS-08', justert, { aksepterer: true, ...v6, ...v7 }, v5],
+  ['RS-06', { ...justert, saerskilt: 'produktivitet' }, { aksepterer: true, ...v6, ...v7 }, {}],
+  ['RS-08', { ...justert, saerskilt: 'produktivitet' }, { aksepterer: true, ...v6, ...v7 }, v5],
   ['RS-22', regning, { aksepterer: true, varslet_i_tide: true, ...v6 }, {}],
   ['RS-23', justert, { aksepterer: true, ...v7 }, {}],
   ['RS-28', enhetspriser, { aksepterer: true, ...v6 }, {}],
@@ -63,7 +63,7 @@ it.each([
     {},
   ],
   ['RS-45', justert, { aksepterer: true, ...avslag }, {}],
-  ['RS-46', justert, { aksepterer: true, ...v6, ...avslag }, v5],
+  ['RS-46', { ...justert, saerskilt: 'produktivitet' }, { aksepterer: true, ...v6, ...avslag }, v5],
   [
     'RS-60',
     justert,
@@ -171,4 +171,22 @@ it('SU-18 – det korte brevet etter svaret', () => {
     ],
   });
   expect([laast(krav), laast(svar), laast(kort), laast(godta(s))]).toMatchSnapshot();
+});
+
+it('første innsigelse følger det valgte varselet når kravposten bygger på to varsler', () => {
+  const s = medSak();
+  const varsler = ['Sommerarbeid', 'Vinterarbeid'].map((gjelder) => {
+    const rad = s.send('TE', {
+      type: 'send_varsel',
+      varsler: [{ hjemmel: '34.3.3', arbeid: gjelder }],
+    });
+    return { hjemmel: '34.3.3', varsel: (rad.data.utsagn as Data[])[0]!.id, gjelder };
+  });
+  s.send('TE', vederlagskrav([{ ...justert, varsler }]));
+  const [sommer, vinter] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.varsler!;
+  const svar = (id: string) => svarbrev(s, { P1: { aksepterer: true, ...v7, mot_varslene: [id] } });
+  svar(sommer!.id);
+  const nytt = laast(svar(vinter!.id)).join(' ');
+  expect(nytt).not.toContain('jf. innsigelsen i brev 5');
+  expect(laast(svar(vinter!.id)).join(' ')).toContain('jf. innsigelsen i brev 6 av');
 });
