@@ -205,7 +205,6 @@ utfall = "faller"
 grunn = "OV-U150 punkt 1: Bare et brev endrer utfallet, og et dokument er dokumentasjon. Se DO-05 og DO-17."
 dekker = [
   "K:kjerne/kommandoer/skriving.ts:skriv:REGELBRUDD",
-  "K:kjerne/kommandoer/skriving.ts:skriv:IKKE_GJELDENDE_PAA_SENDEDATOEN",
 ]
 
 [[regel]]
@@ -284,7 +283,6 @@ sted = ["kjerne/kommandoer/skriving.ts:dokument"]
 belegg = ["OV-U102"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Bare et brev endrer utfallet, og et dokument er dokumentasjon. Se DO-02."
-dekker = ["M:F657"]
 
 [[regel]]
 id = "SK-24"
@@ -293,7 +291,6 @@ sted = ["kjerne/kommandoer/skriving.ts:dokument"]
 belegg = ["OV-U103"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Bare et brev endrer utfallet, og et dokument er dokumentasjon. Se DO-02."
-dekker = ["M:F664"]
 
 [[regel]]
 id = "SK-25"
@@ -341,7 +338,6 @@ sted = [
 belegg = ["VS-U77 punkt 9 og 12", "OV-U115 punkt 25"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12: Innsigelsen er en del av svaret, og et nytt svar uten den frafaller den (DO-10)."
-dekker = ["M:F791"]
 
 [[regel]]
 id = "SK-29"
@@ -362,7 +358,6 @@ sted = [
 belegg = ["VS-U120", "OV-U89"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12: Svaret leses ikke lenger med innsigelser fra før (DO-10). At innsigelsen bare rammer kravpostene som bygger på varselet, følger av VS-U146 punkt 15 og må med i svaret."
-dekker = ["M:F2825g"]
 
 [[regel]]
 id = "SK-31"
@@ -386,7 +381,6 @@ sted = ["kjerne/kommandoer/skriving.ts:frysSvarene"]
 belegg = ["OV-U98"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Bare et brev endrer utfallet, og et dokument er dokumentasjon. Se DO-03. At svaret følger påberopelsen det viser til, står i raden om påberopelsen svaret er regnet mot."
-dekker = ["M:F2090a"]
 
 [[regel]]
 id = "SK-33"
@@ -426,7 +420,6 @@ endring = "Dokumentet får sin egen type i journalen og sier hvem som har sagt n
 dekning = "delvis"
 i_det_nye = "Opplysninger om dokumentet: Egen type med dato og avsender. Vedlegget og hva dokumentet gjelder, mangler"
 tema = ["dokumenter, innlegg og vedlegg"]
-dekker = ["M:F356"]
 
 [[regel]]
 id = "SK-36"
@@ -437,7 +430,6 @@ utfall = "med videre"
 endring = "Den som har sagt det, lagres alltid, også for den egne siden (FM-07)."
 dekning = "prøven"
 i_det_nye = "avsender lagres alltid i innhold"
-dekker = ["M:F813"]
 
 [[regel]]
 id = "SK-37"
@@ -465,7 +457,6 @@ belegg = ["OV-U6", "NS 8407 punkt 31.3"]
 utfall = "faller"
 grunn = "OV-U150 punkt 7: En endringsordre på papir er ikke et svar i saken, og legges bare inn i skjemaet for ny endringsordre (DO-14)."
 tema = ["papirordre"]
-dekker = ["M:F807l"]
 
 [[regel]]
 id = "SK-40"
@@ -475,7 +466,6 @@ belegg = ["OV-U6"]
 utfall = "faller"
 grunn = "OV-U150 punkt 7: Endringsordren på papir er ikke et svar i saken (DO-14). frysBrev brukes bare av testene i dag."
 tema = ["papirordre"]
-dekker = ["M:F53"]
 
 [[regel]]
 id = "SK-41"
@@ -511,7 +501,6 @@ endring = "For et varsel er det datoen kravet eller det siste korte brevet hadde
 dekning = "mangler"
 i_det_nye = "Retting av datoer: viserTil har varselet før, men brevet finnes ikke i prøven"
 tema = ["datoene og rettingen av dem"]
-dekker = ["M:F1309i"]
 
 [[regel]]
 id = "SK-44"
@@ -520,7 +509,6 @@ sted = ["kjerne/kommandoer/skriving.ts:skriv"]
 belegg = ["MM-U59 punkt 8", "OV-U98"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Bare et brev endrer utfallet, og et dokument er dokumentasjon. Se DO-03."
-dekker = ["M:F1309p"]
 
 [[regel]]
 id = "SK-45"
@@ -767,7 +755,6 @@ belegg = ["HF-U23 punkt 1", "OV-U98"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Bare et brev endrer utfallet, og et dokument er dokumentasjon. Se DO-15."
 tema = ["fristberegning"]
-dekker = ["M:F635"]
 
 [[regel]]
 id = "SK-66"
@@ -869,7 +856,6 @@ endring = "Raden før kravet er bare et dokument (DO-06 og SV-13)."
 grunn = "Unntak fra kontrollen, #3163"
 dekning = "prøven"
 i_det_nye = "likTekst har bare teksten, ikke ID-ene"
-dekker = ["M:F3163a"]
 
 [[regel]]
 id = "SK-74"
@@ -930,7 +916,6 @@ endring = "Kravet viser til dokumentet som varselet, og dokumentet legges ved (D
 dekning = "delvis"
 i_det_nye = "Vedlegg: Modellen lar kravet vise til dokumentet (Sted.dokument). Vedlegget mangler"
 tema = ["dokumenter, innlegg og vedlegg"]
-dekker = ["M:F536", "M:F297"]
 
 [[regel]]
 id = "SK-79"
@@ -945,7 +930,6 @@ endring = "Raden før kravet er bare dokumentet, ikke et varsel med virkning (DO
 dekning = "mangler"
 i_det_nye = "Flere rader i én handling: vurder skriver én rad for hver kommando"
 tema = ["endringsordren og flere saker"]
-dekker = ["M:F538"]
 
 [[regel]]
 id = "SK-80"
@@ -957,7 +941,6 @@ endring = "Raden før kravet er bare dokumentet (SV-13)."
 dekning = "mangler"
 i_det_nye = "Flere rader i én handling: vurder skriver én rad for hver kommando"
 tema = ["endringsordren og flere saker"]
-dekker = ["M:F713"]
 
 [[regel]]
 id = "SK-81"
@@ -969,7 +952,6 @@ sted = [
 belegg = ["VS-U73"]
 utfall = "faller"
 grunn = "VS-U146 punkt 8 og 10: Det samme dokumentet kan være varsel etter to bestemmelser og ligge ved et krav, så sperrene som bruker sammenligningen, faller (SK-82 til SK-86, FT-71 og DO-16). Selve sammenligningen står, se SK-187."
-dekker = ["M:F711", "M:F705"]
 
 [[regel]]
 id = "SK-82"
@@ -979,7 +961,6 @@ belegg = ["OV-U84"]
 tester = ["kjerne/tester/varslerfoerkravet.test.ts"]
 utfall = "faller"
 grunn = "VS-U146 punkt 8 og 10 (DO-16)."
-dekker = ["K:kjerne/kommandoer/vedlegg.ts:brevetMedVarseletStaarISaken:VARSEL_REGISTRERT"]
 
 [[regel]]
 id = "SK-83"
@@ -988,7 +969,6 @@ sted = ["kjerne/kommandoer/vedlegg.ts:kravetErVarselet"]
 belegg = ["VS-U74"]
 utfall = "faller"
 grunn = "VS-U146 punkt 8 til 10: Totalentreprenøren sier selv hvilket varsel kravet bygger på (DO-16)."
-dekker = ["M:F737", "K:kjerne/kommandoer/vedlegg.ts:kravetErVarselet:KRAVET_ER_VARSELET"]
 
 [[regel]]
 id = "SK-84"
@@ -997,7 +977,6 @@ sted = ["kjerne/kommandoer/vedlegg.ts:kravetErVarselet"]
 belegg = ["VS-U74"]
 utfall = "faller"
 grunn = "VS-U146 punkt 8 til 10: Unntaket faller med sperren (DO-16)."
-dekker = ["M:F738"]
 
 [[regel]]
 id = "SK-85"
@@ -1006,7 +985,6 @@ sted = ["kjerne/kommandoer/vedlegg.ts:kravetErVarselet"]
 belegg = ["VS-U74"]
 utfall = "faller"
 grunn = "VS-U146 punkt 8 til 10: Unntaket faller med sperren (DO-16)."
-dekker = ["M:F739"]
 
 [[regel]]
 id = "SK-86"
@@ -1015,7 +993,6 @@ sted = ["kjerne/kommandoer/vedlegg.ts:brevLagtTil"]
 belegg = ["OV-U130"]
 utfall = "faller"
 grunn = "VS-U146 punkt 10: Totalentreprenøren kan vise til et dokument i saken uansett, så sperren faller (DO-16)."
-dekker = ["M:F814"]
 
 [[regel]]
 id = "SK-87"
@@ -1147,7 +1124,6 @@ sted = ["kjerne/kommandoer/utkastlag.ts:lageneIUtkastet"]
 belegg = ["OV-U33", "OV-U98"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Bare et brev endrer utfallet, og et dokument er dokumentasjon. Se DO-03."
-dekker = ["M:F781"]
 
 [[regel]]
 id = "SK-97"
@@ -1156,7 +1132,6 @@ sted = ["kjerne/kommandoer/utkastlag.ts:kravetUtkastetGjelder"]
 belegg = ["OV-U98"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og 3: Brevet svarer på det siste kravet (DO-03)."
-dekker = ["M:F807b"]
 
 [[regel]]
 id = "SK-98"
@@ -1280,7 +1255,6 @@ sted = ["kjerne/utledning/registreringen.ts:utsagnetStrider"]
 belegg = ["EO-U49 punkt 12", "MM-U43 punkt 9"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Bare et brev endrer utfallet, og et dokument er dokumentasjon. Unntaket trengs ikke når dokumenter aldri har virkning (DO-17)."
-dekker = ["M:F2999f"]
 
 [[regel]]
 id = "SK-108"
@@ -1419,7 +1393,6 @@ utfall = "med videre"
 endring = "Et dokument har aldri virkning, så det prøves ikke mot saken og trenger ingen grunn (OV-U150 punkt 1, DO-17). At dokumentet aldri gjør saken uforstått, står."
 dekning = "begge"
 i_det_nye = "bareBrevVirker, og lesSaken prøver ikke dokumentet mot saken"
-dekker = ["M:F70"]
 
 [[regel]]
 id = "SK-120"
@@ -1440,7 +1413,7 @@ utfall = "med videre"
 dekning = "mangler"
 i_det_nye = "Endringsordre etter 32.3: Ingen av dem sier om godkjenningen er en endringsordre"
 tema = ["endringsordren og flere saker"]
-dekker = ["M:F25", "M:F3524h"]
+dekker = ["M:F3524h"]
 
 [[regel]]
 id = "SK-122"
@@ -1712,7 +1685,7 @@ sted = ["kjerne/utledning/kontroller.ts:kontrollerStandpunktet"]
 belegg = ["VS-U86 punkt 6 og 10", "VS-U70"]
 utfall = "faller"
 grunn = "VS-U146 punkt 9 og 11: Totalentreprenøren sier i kravet hvilke varsler det bygger på (DO-07)."
-dekker = ["M:F560", "M:F1600a"]
+dekker = ["M:F560"]
 
 [[regel]]
 id = "SK-146"
@@ -1775,7 +1748,6 @@ endring = "Gjelder varslene etter alle bestemmelsene, også i et dokument og i e
 dekning = "modellen"
 i_det_nye = "ingenDatoErSenere og varselFoerKravet. Prøven prøver bare vederlaget"
 tema = ["samme dag"]
-dekker = ["M:F2766j"]
 
 [[regel]]
 id = "SK-152"
@@ -1797,7 +1769,6 @@ utfall = "med videre"
 endring = "Byggherren kan ikke svare i en avsluttet sak i det hele tatt. Unntaket for et svar som er lagt til, faller (DO-03)."
 dekning = "modellen"
 i_det_nye = "erStengt når saken er avsluttet"
-dekker = ["M:F3392c"]
 
 [[regel]]
 id = "SK-154"
@@ -1854,7 +1825,6 @@ utfall = "med videre"
 endring = "De retter datoen de har oppgitt for et dokument et krav eller en påberopelse viser til, i et kort brev (VS-U146 punkt 11, DO-32 og FM-28). Rettingen av et krav som er lagt til, faller. Datoen for et brev fra løsningen kan fortsatt ikke rettes."
 dekning = "modellen"
 i_det_nye = "viserTil med brevetMaaFinnes"
-dekker = ["M:F1309g"]
 
 [[regel]]
 id = "SK-159"
@@ -1866,7 +1836,6 @@ endring = "Gjelder også når totalentreprenøren bytter varsel (DO-34)."
 dekning = "delvis"
 i_det_nye = "Bytte av varsel: Varselets dato står i kravet i prøven, men byttet finnes ikke. Modellen endrer kravet uten å ta vare på den gamle datoen"
 tema = ["svaret, varslene og innsigelsene"]
-dekker = ["M:F1309a", "M:F2515a", "M:F2515b"]
 
 [[regel]]
 id = "SK-160"
@@ -1875,7 +1844,6 @@ sted = ["kjerne/utledning/utled.ts:utledSporene"]
 belegg = ["MM-U59 punkt 8", "OV-U98"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Bare et brev endrer utfallet, og et dokument er dokumentasjon. Se DO-03. MM-U71 har ikke noe å gjelde for."
-dekker = ["M:F1309q", "M:F2509h"]
 
 [[regel]]
 id = "SK-161"
@@ -1884,7 +1852,6 @@ sted = ["kjerne/utledning/utled.ts:utledSporene"]
 belegg = ["VS-U137"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og VS-U146 punkt 9: Et krav som er lagt til, er bare et dokument, og totalentreprenøren sier selv hvilket varsel kravet bygger på (DO-02 og DO-07)."
-dekker = ["M:F2509f", "M:F2766d"]
 
 [[regel]]
 id = "SK-162"
@@ -1902,7 +1869,7 @@ sted = ["kjerne/utledning/utled.ts:utledSporene"]
 belegg = ["GR-U34 punkt 12", "OV-U144"]
 utfall = "faller"
 grunn = "VS-U146 punkt 20 og OV-U151: Det kommer ingen ny påberopelse i den avsluttede saken. Den nye saken har sine egne krav."
-dekker = ["M:F3450b", "M:F3324ah"]
+dekker = ["M:F3324ah"]
 
 [[regel]]
 id = "SK-164"
@@ -1923,7 +1890,6 @@ utfall = "med videre"
 endring = "Gjelder alt i et dokument (DO-01 og FM-02)."
 dekning = "begge"
 i_det_nye = "bareBrevVirker, og lesSaken legger bare dokumentet i listen"
-dekker = ["M:F246", "M:F368"]
 
 [[regel]]
 id = "SK-166"
@@ -1932,7 +1898,6 @@ sted = ["kjerne/utledning/registreringen.ts:kilden"]
 belegg = ["OV-U44", "OV-U98"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Bare et brev endrer utfallet, og et dokument er dokumentasjon. Kilden er enten brevet eller dokumentet (DO-18)."
-dekker = ["M:F367", "M:F642"]
 
 [[regel]]
 id = "SK-167"
@@ -1956,7 +1921,6 @@ sted = ["kjerne/utledning/registreringen.ts:ikkeVurderte"]
 belegg = ["OV-U19", "OV-U21"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og 4: Hvert dokument er dokumentasjon, og listen har alt som ikke er sendt som brev (DO-18 og DO-52)."
-dekker = ["M:F365", "M:F369"]
 
 [[regel]]
 id = "SK-169"
@@ -1965,7 +1929,6 @@ sted = ["kjerne/utledning/registreringen.ts:ikkeVurderte"]
 belegg = ["OV-U132"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Bare et brev endrer utfallet, og et dokument er dokumentasjon. Siste setning i OV-U132 har ikke noe å gjelde for (DO-18). I listen står dokumentet én gang (DO-52)."
-dekker = ["M:F2506c", "M:F2506i"]
 
 [[regel]]
 id = "SK-170"
@@ -2118,7 +2081,6 @@ utfall = "med videre"
 endring = "Et brev kan aldri erstatte eller godta et svar som bare står i et dokument (OV-U150 punkt 1). Listen over elementer uten virkning faller (DO-17)."
 dekning = "begge"
 i_det_nye = "bareBrevVirker, og aksepten krever svaret i stillingen"
-dekker = ["M:F280"]
 
 [[regel]]
 id = "SK-183"
@@ -2130,7 +2092,6 @@ sted = [
 belegg = ["OV-U102"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Bare et brev endrer utfallet, og et dokument er dokumentasjon. Se DO-02."
-dekker = ["M:F643", "M:F644"]
 
 [[regel]]
 id = "SK-184"
@@ -2139,7 +2100,6 @@ sted = ["kjerne/utledning/registreringen.ts:registreringenStrider"]
 belegg = ["OV-U103"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Bare et brev endrer utfallet, og et dokument er dokumentasjon. Se DO-02."
-dekker = ["M:F662"]
 
 [[regel]]
 id = "SK-185"
@@ -2151,7 +2111,6 @@ sted = [
 belegg = ["OV-U98"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Bare et brev endrer utfallet, og et dokument er dokumentasjon. Se DO-01 og DO-03."
-dekker = ["M:F647", "M:F2011b"]
 
 [[regel]]
 id = "SK-186"
@@ -2164,7 +2123,6 @@ belegg = ["OV-U104"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Bare brev virker, og rekkefølgen i journalen er rekkefølgen de er sendt i (DO-04)."
 tema = ["samme dag"]
-dekker = ["M:F666", "M:F667", "M:F2529i", "M:F2090b", "M:F3392d"]
 
 [[regel]]
 id = "SK-187"
@@ -2178,7 +2136,6 @@ utfall = "med videre"
 endring = "Brukes bare til å kjenne igjen dokumentet når flere varsler viser til det (VK-29), ikke til en sperre."
 dekning = "mangler"
 tema = ["dokumenter, innlegg og vedlegg"]
-dekker = ["M:F711", "M:F705"]
 
 [[ikke_regel]]
 grunn = "Typen til utfallet nevner feilkodene, men avgjør ikke noe."
@@ -2199,10 +2156,13 @@ dekker = [
   "X:kjerne/kommandoer/skriving.ts:svar",
   "X:kjerne/kommandoer/skriving.ts:dokument",
   "X:kjerne/kommandoer/skriving.ts:trukket",
-  "X:kjerne/kommandoer/skriving.ts:rettes",
   "X:kjerne/kommandoer/utkastlag.ts:kravetUtkastetGjelder",
 ]
 
 [[ikke_regel]]
 grunn = "Vern om arkitekturen: Kjernen importerer ikke kode utenfor mappa (B-14)."
 dekker = ["M:F11"]
+
+[[ikke_regel]]
+grunn = "Teknisk vern mot en umulig tilstand. Kontrollene før har alt avvist den."
+dekker = ["X:kjerne/kommandoer/skriving.ts:kontrollerAtRadenForstaas"]

@@ -990,7 +990,7 @@ sted = ["server/rapportark.ts:vederlagsraden", "server/rapportark.ts:fristlaget"
 belegg = ["MM-U45 punkt 2"]
 utfall = "med videre"
 dekning = "utenfor kjernen"
-dekker = ["M:S3099c", "M:S3099d"]
+dekker = ["M:S3099c"]
 
 [[regel]]
 id = "SR-82"

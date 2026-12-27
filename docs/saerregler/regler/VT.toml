@@ -237,7 +237,7 @@ sted = [
 belegg = ["VS-U80", "VS-U81", "VS-U119", "VS-U120"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12: Byggherren tar stilling til hvert varsel i hvert svar, og et nytt svar uten innsigelsen er et frafall. OV-U150 punkt 1: Et svar lagt til endrer ikke utfallet."
-dekker = ["M:F2333a", "M:F2333b", "M:F2333c", "M:F2529aa", "M:F2825a", "M:F2825d"]
+dekker = ["M:F2333a", "M:F2333b", "M:F2333c", "M:F2529aa"]
 
 [[regel]]
 id = "VT-19"
@@ -553,7 +553,6 @@ sted = [
 belegg = ["OV-U120"]
 utfall = "faller"
 grunn = "VS-U146 punkt 9 og 10 og OV-U150 punkt 1: Et dokument er et varsel bare når totalentreprenøren viser til det i kravet."
-dekker = ["M:F2011q", "M:F2011r", "M:F2011s", "M:F2011t", "M:F3411b", "M:F3411e", "M:F2599f"]
 
 [[regel]]
 id = "VT-47"
@@ -568,7 +567,6 @@ belegg = ["VS-U115", "OV-U120", "VS-U96 punkt 22 og 23"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og VS-U146 punkt 9–11: Bare brev er krav, et brev har datoen det ble sendt, og totalentreprenøren velger varselet. Rekkefølgen kan da ikke endres av en retting."
 tema = ["samme dag"]
-dekker = ["M:F2509a", "M:F2509d", "M:F2509e", "M:F2509m"]
 
 [[regel]]
 id = "VT-48"
@@ -580,7 +578,6 @@ sted = [
 belegg = ["OV-U120", "MM-U63"]
 utfall = "faller"
 grunn = "VS-U146 punkt 9 og 10: Varselet er det totalentreprenøren viser til, og visningen leser det av kravet."
-dekker = ["M:F2509c"]
 
 [[regel]]
 id = "VT-49"
@@ -699,7 +696,6 @@ endring = "En rettet dato og et bytte av varsel avvises også når datoen er ett
 dekning = "delvis"
 i_det_nye = "Journalen og leseren: varselFoerKravet og VARSELET_ER_ETTER_KRAVET. Mangler prøvingen av lagrede krav."
 tema = ["samme dag", "journalen og formatet"]
-dekker = ["M:F2766b"]
 
 [[regel]]
 id = "VT-58"
@@ -711,7 +707,6 @@ sted = [
 belegg = ["VS-U114", "MM-U70"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Et krav lagt til er dokumentasjon og bygger ikke på varsler i løsningen."
-dekker = ["M:F2766g", "M:F2766i"]
 
 [[regel]]
 id = "VT-59"
@@ -767,7 +762,6 @@ belegg = ["EO-U68", "OV-U118"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 samler EO-U68: Et krav i et dokument endrer ikke utfallet. Leddet i EO-U69 om et krav fra en e-post har ikke noe å gjelde for."
 tema = ["bestridelse og fradrag", "negative beløp"]
-dekker = ["M:F3231i", "M:F3231k", "M:F3231q"]
 
 [[regel]]
 id = "VT-64"
@@ -779,7 +773,7 @@ endring = "Bare et svar sendt som brev regnes med, ikke et svar lagt til (OV-U15
 dekning = "mangler"
 i_det_nye = "Bestridelse: Saken husker ikke at byggherren ba om tilbud."
 tema = ["bestridelse og fradrag", "negative beløp"]
-dekker = ["M:F3231d", "M:F3231e"]
+dekker = ["M:F3231d"]
 
 [[regel]]
 id = "VT-65"
@@ -1064,7 +1058,6 @@ sted = ["kjerne/spor/vederlag/tekst.ts:varsleneIKravet"]
 belegg = ["VS-U96 punkt 25", "VS-U125"]
 utfall = "faller"
 grunn = "VS-U146 punkt 9: Totalentreprenøren velger varslene kravposten bygger på, og kravet nevner dem. Et eget «første varsel» finnes ikke lenger. At et dokument kravet viser til, legges ved, står (OV-U150 punkt 3)."
-dekker = ["M:F3224i"]
 
 [[regel]]
 id = "VT-88"

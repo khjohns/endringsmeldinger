@@ -141,7 +141,6 @@ sted = ["kjerne/spor/forhold/kommando.ts:kategorisperre"]
 belegg = ["OV-U121"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Et dokument har ingen virkning og prøves ikke mot påberopelsen."
-dekker = ["M:F2011j"]
 
 [[regel]]
 id = "FH-12"
@@ -167,11 +166,6 @@ sted = ["kjerne/spor/forhold/kommando.ts:datosperre"]
 belegg = ["OV-U122"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1. Siste ledd i MM-U59 punkt 10 faller (VS-U146, «Endret innhold»)."
-dekker = [
-  "M:F2011h",
-  "M:F2011i",
-  "K:kjerne/spor/forhold/kommando.ts:datosperre:OPPLYSNINGEN_ETTER_BREVET",
-]
 
 [[regel]]
 id = "FH-15"
@@ -181,11 +175,6 @@ belegg = ["VS-U58", "VS-U117"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Et dokument er ikke en påberopelse med virkning. For brevet står regelen om at ingen dato er senere enn brevet (FO-46)."
 tema = ["samme dag"]
-dekker = [
-  "M:F2926a",
-  "M:F2926b",
-  "K:kjerne/spor/forhold/kommando.ts:sendtFoerEgenDato:OPPLYSNINGEN_ETTER_BREVET",
-]
 
 [[regel]]
 id = "FH-16"
@@ -198,8 +187,8 @@ dekning = "modellen"
 i_det_nye = "datoeneKanStemme for påberopelsen, varselFoerKravet for det korte brevet."
 tema = ["samme dag"]
 dekker = [
-  "M:F431",
-  "K:kjerne/spor/forhold/kommando.ts:varseletEtter322:VARSEL_ETTER_PAABEROPELSEN",
+  "K:kjerne/spor/forhold/kommando.ts:varselEtterPaaberopelsen:VARSEL_ETTER_KRAVET",
+  "M:F3552j",
 ]
 
 [[regel]]
@@ -209,7 +198,6 @@ sted = ["kjerne/spor/forhold/kommando.ts:varseletEtter322"]
 belegg = ["VS-U38", "OV-U102"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og VS-U146 punkt 9: Påberopelsen er alltid et brev og viser selv til varselet, så varselet måles mot det brevet."
-dekker = ["M:F656"]
 
 [[regel]]
 id = "FH-18"
@@ -221,10 +209,6 @@ endring = "Et dokument kan alltid legges til (OV-U150 punkt 2). Kravet gjelder i
 dekning = "delvis"
 i_det_nye = "Forholdslista: Dokumenter er frie. Men forholdetKanSendes godtar et varsel etter 32.2 også ved svikt."
 tema = ["forholdslista"]
-dekker = [
-  "M:F432",
-  "K:kjerne/spor/forhold/kommando.ts:varseletEtter322:VARSLINGSPLIKT_GJELDER_IKKE",
-]
 
 [[regel]]
 id = "FH-19"
@@ -236,7 +220,6 @@ endring = "Gjelder datoen totalentreprenøren oppgir for varselet påberopelsen 
 dekning = "delvis"
 i_det_nye = "Journalen og leseren: Prøven avviser datoer som ikke er en KALENDERDAG, men har ikke varsler etter 32.2."
 tema = ["journalen og formatet"]
-dekker = ["K:kjerne/spor/forhold/kommando.ts:varseletEtter322:DATO_KAN_IKKE_LESES"]
 
 [[regel]]
 id = "FH-20"
@@ -257,7 +240,24 @@ utfall = "med videre"
 endring = "Svaret gjelder varselet eller varslene påberopelsen viser til, samlet (VS-U166). Viser den ikke til noe, er den første påberopelsen selv varselet, og senere versjoner kan vise til det (VS-U146 punkt 9)."
 dekning = "modellen"
 i_det_nye = "Tilfeller.mot med Paaberopelse.varsler. Brevet selv kan være varselet (datoeneKanStemme)."
-dekker = ["M:F449", "M:F451", "M:F3524i", "M:F3524k", "M:F3524l", "M:F3524p", "H:svar:forhold", "X:kjerne/spor/forhold/kommando.ts:STANDPUNKTER_I_FORHOLDET"]
+dekker = [
+  "M:F449",
+  "M:F451",
+  "M:F3524k",
+  "M:F3524l",
+  "H:svar:forhold",
+  "X:kjerne/spor/forhold/kommando.ts:STANDPUNKTER_I_FORHOLDET",
+  "K:kjerne/spor/forhold/kommando.ts:valgtVarsel:UKJENT_VARSEL",
+  "K:kjerne/spor/forhold/kommando.ts:valgtVarsel:REGISTRERINGEN_ER_RETTET",
+  "K:kjerne/spor/forhold/kommando.ts:IKKE_I_DOKUMENTET:UKJENT_VARSEL",
+  "K:kjerne/spor/forhold/kommando.ts:SAMME_STED:SAMME_VARSEL",
+  "K:kjerne/spor/forhold/kommando.ts:varsleneIPaaberopelsen:VARSELVALGET_MANGLER",
+  "K:kjerne/spor/forhold/kommando.ts:byttet:UKJENT_VARSEL",
+  "K:kjerne/spor/forhold/kommando.ts:varsleneIByttet:SAMME_VARSEL",
+  "M:F3552g",
+  "M:F3552l",
+  "H:utsagn:bytte_av_varsel",
+]
 
 [[regel]]
 id = "FH-22"
@@ -409,7 +409,12 @@ endring = "Byggherren må ta stilling til varslene påberopelsen bygger på, sam
 dekning = "delvis"
 i_det_nye = "Svar på varsler: Modellen godtar innsigelsen, men krever ikke stilling til hvert varsel og skiller ikke «mangler». Prøven har ikke 32.2."
 tema = ["svaret, varslene og innsigelsene"]
-dekker = ["M:F794", "M:F3524d", "M:F3524e", "M:F3524n", "X:kjerne/spor/forhold/format.ts:standpunkterINyttSvar"]
+dekker = [
+  "M:F3524d",
+  "M:F3524n",
+  "X:kjerne/spor/forhold/format.ts:standpunkterINyttSvar",
+  "M:F3552b",
+]
 
 [[regel]]
 id = "FH-35"
@@ -434,7 +439,6 @@ sted = [
 belegg = ["GR-U41 punkt 2"]
 utfall = "faller"
 grunn = "VS-U167: Frafallet kan stå subsidiært til innsigelsen etter punkt 32.2 (svar 82 B)."
-dekker = ["M:F732", "M:F3524f"]
 
 [[regel]]
 id = "FH-37"
@@ -509,7 +513,6 @@ sted = [
 belegg = ["VS-U119"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12 og OV-U150 punkt 1: Svaret er et brev og erstatter hele det forrige. En innsigelse som ikke står i det nye svaret, er frafalt."
-dekker = ["M:F2812c", "M:F2812f", "M:F3098k"]
 
 [[regel]]
 id = "FH-43"
@@ -602,7 +605,10 @@ grunn = "Feil i dag: Et nytt svar på en utvidet beskrivelse sier igjen at det e
 dekning = "mangler"
 i_det_nye = "Virkningen av svaret som endringsordre: Ingen av dem sier at godkjenningen etter 32.2 er en endringsordre."
 tema = ["endringsordren og flere saker"]
-dekker = ["M:F28"]
+dekker = [
+  "M:F3552p",
+  "X:kjerne/spor/forhold/tekst.ts:fastholdtOmForholdet",
+]
 
 [[regel]]
 id = "FH-51"
@@ -626,13 +632,6 @@ sted = [
 belegg = ["KA-U51 punkt 7"]
 utfall = "faller"
 grunn = "VS-U146 punkt 19: Bare en endringsordre som omfatter saken, eller at saken alt er avsluttet, sperrer trekket."
-dekker = [
-  "M:F23",
-  "M:F24",
-  "M:F26",
-  "M:F26b",
-  "K:kjerne/spor/forhold/kommando.ts:trekkAvPaaberopelsen:FORHOLD_ER_ENDRINGSORDRE",
-]
 
 [[regel]]
 id = "FH-53"
@@ -646,7 +645,6 @@ belegg = ["OV-U6", "OV-U13", "EO-U49 punkt 43–50", "EO-U49 punkt 44, 47 og 48"
 utfall = "faller"
 grunn = "OV-U150 punkt 7: En endringsordre på papir er ikke svaret på forholdet. Den legges inn i skjemaet for ny endringsordre."
 tema = ["papirordre"]
-dekker = ["M:F43", "M:F236", "M:F267"]
 
 [[regel]]
 id = "FH-54"
@@ -701,7 +699,7 @@ belegg = ["KA-U88 punkt 11"]
 utfall = "med videre"
 dekning = "begge"
 i_det_nye = "handlingenKanSendes .godtar. Prøven: ALT_GODTATT og ELDRE_SVAR."
-dekker = ["M:F277", "M:F637"]
+dekker = ["M:F277"]
 
 [[regel]]
 id = "FH-58"
@@ -737,7 +735,12 @@ utfall = "med videre"
 endring = "Saken er avsluttet for godt og tar bare imot dokumenter, innlegg og rettinger av dokumenter og datoer (OV-U151). I dag kan den åpnes igjen."
 dekning = "modellen"
 i_det_nye = "fallerBort, avsluttet og erStengt."
-dekker = ["M:F312", "M:F313"]
+dekker = [
+  "M:F312",
+  "M:F313",
+  "M:F3552f",
+  "X:kjerne/frosset/brevtekst.ts:detDenFoererTil",
+]
 
 [[regel]]
 id = "FH-61"
@@ -773,7 +776,10 @@ belegg = ["HF-U35 punkt 10", "VS-U146 punkt 20"]
 utfall = "med videre"
 dekning = "modellen"
 i_det_nye = "subsidiaerGodkjenningHolderAapen i Forhold.aapent."
-dekker = ["M:F2426a"]
+dekker = [
+  "M:F2426a",
+  "M:F3552d",
+]
 
 [[regel]]
 id = "FH-64"
@@ -788,7 +794,6 @@ endring = "Alle kravene i saken faller bort (VS-U146 punkt 12 og V1). Et nytt kr
 grunn = "Feil i dag: Sammenfallet blir virksomt igjen når byggherren svarer på nytt (FO-10)."
 dekning = "modellen"
 i_det_nye = "fallerBort tømmer sporene. Et nytt svar gjør at forholdet står igjen (Forhold.etterBh)."
-dekker = ["M:F2426c"]
 
 [[regel]]
 id = "FH-65"
@@ -816,7 +821,6 @@ sted = [
 belegg = ["OV-U146 punkt 1"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og «Endret innhold» (OV-U146 punkt 1): En godtakelse i et dokument endrer ikke utfallet. I et brev kan bare det siste avslaget godtas (VS-U146 punkt 12)."
-dekker = ["M:F685", "M:F3324p"]
 
 [[regel]]
 id = "FH-68"
@@ -842,7 +846,11 @@ utfall = "med videre"
 endring = "Saken er avsluttet for godt og tar bare imot dokumenter, innlegg og rettinger av dokumenter og datoer (OV-U151). Datoen i påberopelsen rettes likevel ikke (MM-U68)."
 dekning = "modellen"
 i_det_nye = "fallerBort, avsluttet og erStengt."
-dekker = ["M:F571"]
+dekker = [
+  "M:F571",
+  "M:F3552e",
+  "M:F3552m",
+]
 
 [[regel]]
 id = "FH-70"
@@ -906,7 +914,6 @@ belegg = ["OV-U144 punkt 4"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1. OV-U144 punkt 4 har ikke lenger noe å gjelde for («Endret innhold»). For brev er rekkefølgen i journalen nok."
 tema = ["samme dag"]
-dekker = ["M:F3324a", "M:F3324b"]
 
 [[regel]]
 id = "FH-75"
@@ -915,7 +922,6 @@ sted = ["kjerne/utledning/bortfallet.ts:bortfalletVed"]
 belegg = ["OV-U146 punkt 1"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1. OV-U146 punkt 1 har ikke noe å gjelde for («Endret innhold»)."
-dekker = ["M:F3324c"]
 
 [[regel]]
 id = "FH-76"
@@ -924,7 +930,6 @@ sted = ["kjerne/utledning/bortfallet.ts:bortfalletVed"]
 belegg = ["OV-U143"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Et krav i et dokument har ingen virkning."
-dekker = ["M:F3324d"]
 
 [[regel]]
 id = "FH-77"
@@ -962,7 +967,6 @@ tester = ["kjerne/tester/bortfallet.test.ts: linje 764 og 772"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Et dokument kontrolleres ikke mot saken. OV-U144 punkt 4 har ikke noe å gjelde for."
 tema = ["samme dag"]
-dekker = ["M:F3324aq", "M:F3324ar"]
 
 [[regel]]
 id = "FH-80"
@@ -975,7 +979,6 @@ belegg = ["MM-U59 punkt 8", "OV-U98"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Et svar er alltid et brev som sendes nå, og leses med opplysningene som gjelder da."
 tema = ["samme dag"]
-dekker = ["M:F2762a"]
 
 [[regel]]
 id = "FH-81"
@@ -988,7 +991,6 @@ belegg = ["MM-U71"]
 utfall = "faller"
 grunn = "VS-U146, «Endret innhold»: MM-U71 har ikke noe å gjelde for. Svaret er et brev og leses med opplysningene som gjaldt da det ble sendt."
 tema = ["samme dag"]
-dekker = ["M:F2012m", "M:F2763c"]
 
 [[regel]]
 id = "FH-82"
@@ -1024,7 +1026,15 @@ endring = "Dokumentet rettes for seg av den siden som la det til (OV-U150 punkt 
 dekning = "delvis"
 i_det_nye = "Dokumenter og innlegg: Modellen: viserTil retter datoen kravet viser til. Rettingen av selve dokumentet mangler."
 tema = ["dokumenter, innlegg og vedlegg"]
-dekker = ["M:F1309e", "K:kjerne/kommandoer/rettingen.ts:rettingen:UGYLDIG_HENVISNING"]
+dekker = [
+  "K:kjerne/spor/forhold/kommando.ts:rettingen:UKJENT_VARSEL",
+  "K:kjerne/spor/forhold/kommando.ts:rettingen:VARSELDATOEN_KAN_IKKE_ENDRES",
+  "K:kjerne/spor/forhold/kommando.ts:valgtVarsel:VARSELDATOEN_KAN_IKKE_ENDRES",
+  "K:kjerne/spor/forhold/kommando.ts:kontrollerRettingen:DATOEN_ER_UENDRET",
+  "M:F3552h",
+  "M:F3552i",
+  "H:utsagn:retting_av_varseldato",
+]
 
 [[regel]]
 id = "FH-85"
@@ -1039,7 +1049,6 @@ utfall = "med videre"
 endring = "Å rette dokumentet endrer ikke datoen på et varsel et krav alt viser til. Det skjer i et kort brev, og svaret gjelder det gamle varselet til byggherren svarer på nytt (VS-U146 punkt 11)."
 dekning = "modellen"
 i_det_nye = "viserTil og henvisningenVenter. Et dokument endrer ikke kjernen (steg)."
-dekker = ["M:F1309b", "M:F1309h"]
 
 [[regel]]
 id = "FH-86"
@@ -1075,7 +1084,6 @@ sted = ["kjerne/utledning/bortfallet.ts:bortfalletVed"]
 belegg = ["OV-U143", "OV-U144 punkt 4"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: En aksept utenfor løsningen er dokumentasjon og endrer ikke utfallet."
-dekker = ["M:F1651c", "M:F3524c"]
 
 [[regel]]
 id = "FH-89"
@@ -1544,7 +1552,6 @@ endring = "Leddet om et svar som er lagt til, faller (OV-U150 punkt 1). Rekken g
 dekning = "delvis"
 i_det_nye = "Først gitt: Brev.foerstGitt lagrer stedet. Regelen om rekken og frafallet imellom mangler."
 tema = ["brevet"]
-dekker = ["M:F3161h"]
 
 [[regel]]
 id = "FH-127"
@@ -1683,4 +1690,7 @@ dekker = [
 
 [[ikke_regel]]
 grunn = "Avgrensningen mens løsningen har to formater (#3541): korrespondanse lagt til beholder dagens form til dokumentene bygges"
-dekker = ["M:F3524j", "M:F3524o", "M:F3524q"]
+
+[[ikke_regel]]
+grunn = "Teknisk vern mot en umulig tilstand. Kontrollene før har alt avvist den."
+dekker = ["X:kjerne/spor/forhold/kommando.ts:SKRIVING_I_FORHOLDET", "X:kjerne/spor/forhold/kommando.ts:varselendringen"]
