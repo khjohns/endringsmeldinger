@@ -13,8 +13,8 @@ import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 
 afterEach(cleanup);
 
-async function vis(punkt: string, part: Part) {
-  const demosak = lagDemosak(finnForloep('BF-52')!, punkt, part);
+async function vis(punkt: string, part: Part, forloep = 'BF-52') {
+  const demosak = lagDemosak(finnForloep(forloep)!, punkt, part);
   const kjernesak = lagKjernesak({
     sakId: demosak.sakId,
     prosjektId: 'demo',
@@ -38,17 +38,20 @@ describe('varslene på siden for vederlaget (BF-52)', () => {
     await vis('te-har-mottatt-svaret', 'TE');
     expect(linjene()).toEqual([
       expect.stringMatching(/Varsel om vederlagsjustering Gitt med kravet i brev 2$/),
-      expect.stringMatching(/Varsel om særskilt vederlagsjustering Gitt med kravet i brev 3$/),
+      expect.stringMatching(
+        /Varsel om særskilt vederlagsjustering Den særskilte kravposten i bevis-saken Gitt med kravet i brev 3$/
+      ),
       expect.stringMatching(/Akseptfrist for byggherrens svar Svaret i brev 4$/),
     ]);
     expect(within(tidslinja()).getByText('Fristene i kontrakten')).toBeTruthy();
     const blokken = within(screen.getByRole('region', { name: 'Varsler du kan sende' }));
     expect(blokken.getAllByRole('listitem').map((li) => li.textContent!.trim())).toEqual([
+      // Et nytt varsel kan sendes også etter kravet (VS-U163 punkt 1, VS-U164).
+      expect.stringMatching(/^Varsel om vederlagsjustering pkt\.\u00a034\.1\.2/),
+      expect.stringMatching(/^Varsel om særskilt vederlagsjustering pkt\.\u00a034\.1\.3/),
       expect.stringMatching(/^Varsel om justering av enhetsprisene pkt\.\u00a034\.3\.3/),
       expect.stringMatching(/^Varsel før regningsarbeidet settes i gang pkt\.\u00a034\.4/),
     ]);
-    // U-4 og D-5: det særskilte varselet er gitt i kravet og har ingen rad.
-    expect(blokken.queryByText(/særskilt/)).toBeNull();
     expect(screen.queryByRole('button', { name: /^Send varsel etter/ })).toBeNull();
   });
 
@@ -88,4 +91,14 @@ describe('varslene på siden for vederlaget (BF-52)', () => {
       )
     ).toBeTruthy();
   });
+});
+
+it('hver lenke som retter datoen for et varsel, sier hvilket varsel den gjelder, når ett dokument har to (BF-48C, VS-U146 punkt 8 og 11)', async () => {
+  await vis('bh-har-svart-paa-kravet', 'TE', 'BF-48C');
+  const navnene = screen
+    .getAllByRole('button', { name: /^Rett datoen for varselet/ })
+    .map((k) => k.textContent!.replace(/\s+/g, ' ').trim());
+  expect(navnene).toHaveLength(2);
+  expect(navnene).toContainEqual(expect.stringMatching(/etter punkt 34\.1\.2/));
+  expect(navnene).toContainEqual(expect.stringMatching(/etter punkt 34\.1\.3/));
 });

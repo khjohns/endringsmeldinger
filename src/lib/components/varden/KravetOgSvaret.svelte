@@ -284,12 +284,10 @@
     vertical-align: top;
     border-bottom: var(--rule-subtle);
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
   }
   th:first-child {
     padding-left: 0;
     text-align: left;
-    white-space: normal;
   }
   thead th {
     font-weight: 600;
@@ -354,7 +352,6 @@
     .tabell thead th {
       font-size: 12px;
       padding-bottom: 6px;
-      white-space: normal;
     }
     /* «Post» står for skjermleseren; posten står over beløpene sine. */
     .tabell thead th:first-child {

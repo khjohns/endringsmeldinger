@@ -182,7 +182,7 @@ describe('Varden med brukerforløpet BF-01', () => {
     const linjene = laast.replaceAll('\u00a0', ' ').split('\n');
     expect(linjene).toContain('P1\tKravposten i bevis-saken\tSpesifisert tilbud\tKrevd 100 000 kr');
     expect(linjene).toContain(
-      'Godkjent beløp hvis varselet etter punkt 34.1.2 kom i tide 60 000 kr'
+      'Godkjent beløp hvis innsigelsen etter punkt 34.1.2 ikke fører frem 60 000 kr'
     );
     k.registrer(BF.steg![3], [svaret]);
     await kontrollerEtter(forloep, 4, k, paastand);

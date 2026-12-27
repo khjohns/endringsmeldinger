@@ -34,7 +34,7 @@ const paastand = (holder: boolean, melding: string) => expect(holder, melding).t
 
 /** Svaret i forløpets steg 4, med valgene BHs skjema i Varden gir (`Vederlagssvar.svelte`). */
 const BH_SVARER: Svarvalg = {
-  iTide: false,
+  omVarselet: 'for_sent',
   poster: { P1: { ...tomPost(), form: 'godtar', beloep: 'deler', delbeloep: '60 000' } },
   begrunnelser: { '34.1.2': 'Varselet kom for sent. Subsidiært godtas 60 000 kr.' },
   forbehold: '',

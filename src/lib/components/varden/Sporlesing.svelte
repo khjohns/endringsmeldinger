@@ -372,7 +372,13 @@
       },
       linje: gjelderVarselet,
     },
-    rette_varseldato: { linje: gjelderVarselet },
+    rette_varseldato: {
+      tekst: (n) => {
+        const det = varseletIBrevet(u, handlingen(n)!.gjelder!);
+        return det?.hjemmel ? VARSELBREVET.rettDatoen(det.hjemmel, det.gjelder) : null;
+      },
+      linje: gjelderVarselet,
+    },
     svare_paa_foresporsel: {
       tekst: () => FRISTEN.svarPaaForesporsel,
       ved: () => (foresporsel ? (brevMedUtsagn(u, foresporsel.gjelder!)?.id ?? null) : null),

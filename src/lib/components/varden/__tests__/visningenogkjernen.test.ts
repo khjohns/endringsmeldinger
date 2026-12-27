@@ -157,25 +157,26 @@ describe('innsigelsen etter § 34.1.3 gjelder bare den særskilte posten (OV-U22
 
 describe('#2763 8: summen per lag i kortet «Kravet og svaret» (OV-U73)', () => {
   it.each([true, false])(
-    'summen i hvert lag med beløp er summen i tabellen i det frosne brevet (innsigelsen etter § 34.1.2: %s)',
+    'summen i det første laget er summen i tabellen i det frosne brevet, og beløpene for den særskilte kravposten står ved den (VS-U165, innsigelsen etter § 34.1.2: %s)',
     async (hele) => {
       const u = await utledning([...MED_SAERSKILT, svaret(hele)]);
       const ko = kravetOgSvaret(u, brevene(u))!;
       const sum = ko.tabell!.at(-1)!;
-      expect(sum[0]).toBe('Sum med fast beløp');
+      expect(sum[0]).toBe('Sum med fast beløp hvis innsigelsene fører frem');
+      expect(kroner(ko.lagene[0]!.beloep!)).toBe(sum.at(-1));
       const [foerste, andre, ...resten] = ko.lagene.filter(
         (l) => l.beloep !== null && l.beloep > 0
       );
       expect(resten).toEqual([]);
-      expect([kroner(foerste!.beloep!)]).toEqual(sum.slice(2));
-      // Laget der også varselet etter § 34.1.3 kom i tide, skiller seg i den særskilte posten, og
-      // brevet har beløpet i fotnoten til posten.
+      // Laget der heller ikke innsigelsen etter § 34.1.3 fører frem, skiller seg i den særskilte posten.
       const post = ko.poster.find((p) => p.kravpost.saerskilt)!.kravpost.id;
       const utenSaerskilt = (l: typeof foerste) => l!.beloep! - l!.postbeloep.get(post)!;
       expect(utenSaerskilt(andre)).toBe(utenSaerskilt(foerste));
       const laast = ko.svarbrev!.avsnitt!.map((a) => a.laast).join('\n');
       expect(
-        /^\*+ (.+?\skr) hvis .*varselet etter punkt\s34\.1\.3 kom i tide/mu.exec(laast)?.[1]
+        /^Godkjent beløp hvis (?:ingen av innsigelsene etter punkt\s34\.1\.2 og 34\.1\.3 fører|innsigelsen etter punkt\s34\.1\.3 ikke fører) frem (.+?\skr)$/mu.exec(
+          laast
+        )?.[1]
       ).toBe(kroner(andre!.postbeloep.get(post)!));
     }
   );

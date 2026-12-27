@@ -286,3 +286,76 @@ describe('oppgjørsformene og tilbudet (OV-U115, VS-U148, VS-U160)', () => {
     expect((await f.sendes()).kravposter[0]).toMatchObject({ vurdering: 'godkjent' });
   });
 });
+
+describe('kravposten mens byggherren svarer, og når den er lukket', () => {
+  const PUMPING = { beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid' };
+  const REGNINGSARBEID = 'Har du en innsigelse mot varselet om regningsarbeid (punkt 34.4)?';
+  const IKKE_VARSLET =
+    /Gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt \(punkt\s34\.4\)/;
+  const linjene = (post: string) => [
+    ...screen
+      .getByRole('button', { name: medHarde(`Endre svaret på ${post}`) })
+      .closest('.postlinje')!
+      .querySelectorAll('.lest li'),
+  ];
+  const lukk = () => fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+
+  it('feltet for begrunnelsen står når byggherren har begynt å svare på kravposten, og teksten står når svaret er fullstendig', async () => {
+    const f = await skjemaet([justert('Sprengning')], false);
+    await velg('Oppgjørsform', /Justerte enhetspriser/);
+    const feltet = () => screen.getByRole('textbox', { name: /^Begrunnelse/ });
+    await fireEvent.input(feltet(), { target: { value: '1 100 kr per tonn' } });
+    await velg(medHarde(JUSTERING), 'Varselet kom for sent');
+    expect(feltet()).toHaveValue('1 100 kr per tonn');
+    await f.sendes();
+  });
+
+  it('innsigelsen etter punkt 34.1.3 får feltet for begrunnelsen før beløpene er skrevet', async () => {
+    await skjemaet([{ ...fastSum('Forstyrrelser', 100000), saerskilt: 'produktivitet' }], false);
+    const feltet = () => document.querySelector('textarea[id$=":34.1.3"]');
+    expect(feltet()).toBeNull();
+    await velg(medHarde(SAERSKILT), 'Varselet kom for sent');
+    await velg('Oppgjørsform', /Fast sum/);
+    expect(feltet()).toHaveAccessibleName(/^Begrunnelse/);
+  });
+
+  it('innsigelsen etter punkt 34.4 har de samme ordene før og etter at svaret er fullstendig (LV-U109)', async () => {
+    await skjemaet([PUMPING, fastSum('Betong', 100000)], false);
+    await velg('Oppgjørsform', /Regningsarbeid/);
+    await velg(medHarde(REGNINGSARBEID), 'Varselet kom for sent');
+    await lukk();
+    expect(linjene('P1').map((l) => l.textContent)).toContainEqual(
+      expect.stringMatching(IKKE_VARSLET)
+    );
+    await velg('Oppgjørsform', /Fast sum/);
+    await velg(/Hvor mye av beløpet/, 'Hele');
+    expect(linjene('P1').map((l) => l.textContent)).toContainEqual(
+      expect.stringMatching(IKKE_VARSLET)
+    );
+  });
+
+  it('i en lukket kravpost er vilkåret skilt fra svaret', async () => {
+    await skjemaet([fastSum('Betong', 100000), fastSum('Graving', 50000)]);
+    await velg(HOVEDVARSELET, 'Varselet kom for sent');
+    const svarOgLukk = async () => {
+      await velg('Oppgjørsform', /Fast sum/);
+      await velg(/Hvor mye av beløpet/, 'Hele');
+      await lukk();
+    };
+    await svarOgLukk();
+    await svarOgLukk();
+    const [vilkaaret, ...svarene] = linjene('P1');
+    expect(vilkaaret).toHaveTextContent(/^Hvis innsigelsen .* ikke fører frem/);
+    expect(vilkaaret).toHaveClass('vilkaar');
+    expect(svarene.length).toBeGreaterThan(0);
+    for (const l of svarene) expect(l).not.toHaveClass('vilkaar');
+  });
+
+  it('datoene for varselet etter punkt 34.1.3 har en overskrift, som også er i beskrivelsen av spørsmålet', async () => {
+    await skjemaet([{ ...fastSum('Forstyrrelser', 100000), saerskilt: 'produktivitet' }], false);
+    expect(screen.getByText('Varselet om særskilt vederlagsjustering')).toBeInTheDocument();
+    expect(gruppen(medHarde(SAERSKILT))).toHaveAccessibleDescription(
+      /^Varselet om særskilt vederlagsjustering Klar over utgiftene/
+    );
+  });
+});

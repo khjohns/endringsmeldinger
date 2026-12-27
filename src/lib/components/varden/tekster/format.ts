@@ -47,7 +47,7 @@ const KLOKKE = new Intl.DateTimeFormat('nb-NO', {
  * Beløpet uten enheten, for en tabell eller en celle der enheten står ved siden av (#1997):
  * `kroner` skriver enheten etter et hardt mellomrom.
  */
-export const utenKr = (beloep: string) => beloep.replace(/\u00a0kr$/, '');
+export const utenKr = (beloep: string) => beloep.replace(/^([\d\u00a0,−]+)\u00a0kr$/u, '$1');
 
 /** «15. september 2026» for en dato («2026-09-15») eller et tidspunkt. */
 export const dato = (d: string) =>

@@ -97,7 +97,7 @@ describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
   it('vederlagsoversikten leser kolonnene fra den frosne tabellen (MM-U57, OV-U73)', async () => {
     const u = await utledning(BF44.steg);
     const kontroll = kravetOgSvaretI(u)!;
-    expect(kontroll.tabell!.at(-1)![0]).toBe('Sum med fast beløp');
+    expect(kontroll.tabell!.at(-1)![0]).toBe('Sum med fast beløp hvis innsigelsene fører frem');
     const brev = brevene(u).map(
       medTabellen((t) => ({
         ...t,
@@ -122,7 +122,7 @@ describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
     expect(kravetOgSvaret(u, brev)).toMatchObject({ tabell: null, postradene: [] });
   });
 
-  it('svaret med tre lag: 0 kr prinsipalt, 110 000 kr subsidiært og 130 000 kr videre subsidiært, og tabellen i brevet har bare laget med de godkjente beløpene, med det siste i fotnoten (D-1, D-2, OV-U31, LV-U97)', async () => {
+  it('svaret med tre lag: 0 kr prinsipalt, 110 000 kr subsidiært og 130 000 kr videre subsidiært, og brevet har det første i tabellen og alle ved kravposten (D-1, D-2, OV-U31, VS-U165)', async () => {
     const k = kravetOgSvaretI(await utledning(BF44.steg))!;
     expect(k.krevd).toBe(190000);
     expect(k.lagene.map((l) => [l.etikett, l.beloep])).toEqual([
@@ -130,21 +130,16 @@ describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
       ['subsidiært', 110000],
       ['videre subsidiært', 130000],
     ]);
-    // Summen i laget med de godkjente beløpene er summen i tabellen i brevet (U-14). Laget der
-    // innsigelsen rammer postene, har ingen kolonne (LV-U97 punkt 5), og kolonnen har vilkåret
-    // (LV-U107). Den særskilte posten i det siste laget står i fotnoten.
-    expect(k.tabell?.[0]).toEqual([
-      'Kravpost',
-      'Krevd',
-      'Hvis varselet etter punkt\u00a034.1.2 kom i tide',
-    ]);
+    // Tabellen i brevet har det byggherren godkjenner hvis innsigelsene fører frem, med vilkåret i cellen
+    // (LV-U107, VS-U165).
+    expect(k.tabell?.[0]).toEqual(['Kravpost', 'Krevd', 'Godkjent']);
     expect(k.tabell?.at(-1)?.map((c) => c.replaceAll('\u00a0', ' '))).toEqual([
-      'Sum med fast beløp',
+      'Sum med fast beløp hvis innsigelsene fører frem',
       '190 000 kr',
-      '110 000 kr',
+      '0 kr',
     ]);
     expect(k.svarbrev!.avsnitt!.map((a) => a.laast.replaceAll('\u00a0', ' ')).join('\n')).toContain(
-      '* 30 000 kr hvis også varselet etter punkt 34.1.3 kom i tide.'
+      'Godkjent beløp hvis ingen av innsigelsene etter punkt 34.1.2 og 34.1.3 fører frem 30 000 kr'
     );
     expect(k.forbehold).toBe(true);
   });
@@ -529,13 +524,12 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
           [...r.querySelectorAll('td')].map((c) => c.textContent?.replaceAll('\u00a0', ' '))
         )
     ).toEqual([
-      // U-14: tabellen som i brevet, uten kolonne for laget innsigelsen rammer (LV-U97 punkt 5).
-      // Beløpet i det siste laget står i lista over.
-      ['150 000', '100 000'],
-      ['40 000', '10 000'],
+      // U-14: tabellen som i brevet. Beløpene i de andre leddene står i lista over.
+      ['150 000', 'Hvis innsigelsen etter punkt 34.1.2 fører frem: 0 kr'],
+      ['40 000', 'Hvis innsigelsen etter punkt 34.1.2 fører frem: 0 kr'],
     ]);
     expect(within(tabell).getAllByRole('row').at(-1)?.textContent).toBe(
-      'Sum med fast beløp190 000110 000'
+      'Sum med fast beløp hvis innsigelsene fører frem190 0000'
     );
     expect(kort.getAllByText(/gis under forutsetning av at forholdet gir grunnlag/)).toHaveLength(
       1

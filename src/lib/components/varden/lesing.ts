@@ -1401,6 +1401,8 @@ export function underOverskriften(
     .filter((del) => del !== '');
 }
 
-/** Avsnittene i `a` om kravposten eller fristen `noekkel`. */
-export const avsnitteneOm = (a: Avsnitt, noekkel: string): string[] =>
-  a.oppbygning?.art === 'blankett' ? standpunktstekstene(a.oppbygning, noekkel) : [];
+/** Ledeteksten det frosne brevet har foran standpunktet til oppgjørsformen. */
+const OPPGJOER = 'Oppgjør';
+/** Det brevet sier om oppgjørsformen for kravposten `noekkel`. */
+export const omOppgjoersformen = (a: Avsnitt, noekkel: string): string[] =>
+  a.oppbygning?.art === 'blankett' ? standpunktstekstene(a.oppbygning, noekkel, OPPGJOER) : [];
