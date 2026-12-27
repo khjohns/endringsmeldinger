@@ -1,3 +1,4 @@
+import { utregningIVederlaget } from '../spor/vederlag/format.ts';
 import { vi } from 'vitest';
 import * as reglene from '../regler/vederlag.ts';
 import { utledJournal } from '../sakstyper/register.ts';
@@ -10,6 +11,8 @@ import {
   svar,
   sakMedKrav,
   FRIST_FULLT,
+  FRISTKRAV,
+  justert,
   PAABEROPELSE,
   sak,
   vederlagssvar,
@@ -394,8 +397,12 @@ for (const hjemmel of ['32.2', '34.1.2', '34.1.3', '34.3.3', '34.4']) {
       }
       const brev = tekst(godta(s, hjemmel === '32.2' ? 'forhold' : 'vederlag'));
       expect.soft(brev).toContain(hjemmel);
-      expect.soft(/mangler|ikke (?:ble |er |har )?varsl/i.test(brev)).toBe(mener !== 'for_sent');
-      expect(/for sent|ikke .*i tide/i.test(brev)).toBe(mener !== 'mangler');
+      const omtale =
+        hjemmel === '34.4'
+          ? brev.replace(/ikke varslet før arbeidet ble igangsatt/gi, 'varslet for sent')
+          : brev;
+      expect.soft(/mangler|ikke (?:ble |er |har )?varsl/i.test(omtale)).toBe(mener !== 'for_sent');
+      expect(/for sent|ikke .*i tide/i.test(omtale)).toBe(mener !== 'mangler');
     }
   );
 }
@@ -533,7 +540,18 @@ it.each(['linje', 'virkninger', 'upaavirket', 'uten_virkning', 'hvis_for_sent'])
       const tall = svar!.standpunkter.find((p) => p.art === 'beloep')!;
       expect(tall.hvis_for_sent).toBe(30000);
       tall.hvis_for_sent = 125001;
-    } else Object.assign(svar!, { [felt]: felt === 'linje' ? 'Godkjent' : [] });
+    } else {
+      const verdi = felt === 'linje' ? 'Godkjent' : [];
+      const lagret = svar as Record<string, unknown>;
+      const grunnlag = lagret.beslutningsgrunnlag as Record<string, unknown> | undefined;
+      expect(grunnlag ?? {}).not.toHaveProperty(felt);
+      lagret.beslutningsgrunnlag = { ...grunnlag, [felt]: verdi };
+      expect.soft(s.u().forstaatt).toBe(false);
+      if (grunnlag) lagret.beslutningsgrunnlag = grunnlag;
+      else delete lagret.beslutningsgrunnlag;
+      expect(s.u().forstaatt).toBe(true);
+      lagret[felt] = verdi;
+    }
     expect(s.u().forstaatt).toBe(false);
   }
 );
@@ -592,6 +610,9 @@ it('endret rekkefølge for avslag og innsigelse endrer ikke det sendte svaret (M
     return r;
   });
   try {
+    const nytt = uavklartOppgjoer().s.u().spor.vederlag.gjeldendeSvar!;
+    const rekkefoelge = (v: typeof foer) => utregningIVederlaget(v.utregning).poster[0]!.lag;
+    expect(rekkefoelge(nytt)).not.toEqual(rekkefoelge(foer));
     const etter = utledJournal(journal, KJERNE);
     expect(etter.forstaatt).toBe(true);
     expect.soft(etter.spor.vederlag.gjeldendeSvar).toEqual(foer);
@@ -699,3 +720,155 @@ it.each([
     expect(forloep(true)).toEqual(forloep(false));
   }
 );
+
+for (const verdi of ['nei', 0]) {
+  it.each(['foresporsel_svar_ok', 'begrunnelse_ikke_svar'])(
+    'etter forespørsel avvises %s satt til ' + verdi + ' (#3507, VS-U95)',
+    (felt) => {
+      const s = svikt();
+      s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
+      const rad = s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
+      const begrunnelse = felt === 'begrunnelse_ikke_svar';
+      if (begrunnelse)
+        s.send('TE', {
+          type: 'foresporselssvar',
+          gjelder: (rad.data.utsagn as { id: string }[])[0]!.id,
+          utdypning: 'Arbeidet er fortsatt stanset.',
+        });
+      s.send('TE', FRISTKRAV);
+      const proev = (v: unknown, medSvar = false) =>
+        s.avvist('BH', {
+          type: 'brev',
+          svar: [
+            svar(
+              'frist',
+              s.krav('frist'),
+              {
+                frist_varsel_ok: true,
+                vilkar_oppfylt: true,
+                dager: 20,
+                ...(begrunnelse && { spesifisert_krav_ok: true }),
+                ...(medSvar && { foresporsel_svar_ok: true }),
+                [felt]: v,
+              },
+              FRIST_FULLT[1]
+            ),
+          ],
+        });
+      if (begrunnelse) {
+        expect(proev(false, true)).toBeNull();
+        expect(proev(verdi, true)).toBe('UGYLDIG_VURDERING');
+      }
+      expect(proev(true)).toBeNull();
+      expect(proev(verdi)).toBe('UGYLDIG_VURDERING');
+    }
+  );
+  it.each([
+    ['33.4', 'frist', 'varslet_i_tide'],
+    ['34.4', 'vederlag', 'varslet_i_tide'],
+    ['34.1.2', 'vederlag', 'varslet_i_tide'],
+    ['34.1.3', 'vederlag', 'varslet_i_tide'],
+    ['34.3.3', 'vederlag', 'varslet_i_tide'],
+    ['34.3.3', 'vederlag', 'godtar_justering'],
+  ] as const)(
+    'svar på eget varsel etter %s i %s avviser %s satt til ' + verdi + ' (#3507)',
+    (hjemmel, spor, felt) => {
+      const s = hjemmel === '34.1.2' ? svikt() : paaberopt();
+      const innhold =
+        hjemmel === '34.1.3'
+          ? { gjelder: 'Betong' }
+          : hjemmel === '34.1.2' || spor === 'frist'
+            ? {}
+            : { arbeid: 'Betong' };
+      const rad = s.send('TE', {
+        type: 'send_varsel',
+        varsler: [{ hjemmel, ...innhold }],
+      });
+      const id = (rad.data.utsagn as { id: string }[])[0]!.id;
+      const proev = (v: unknown) =>
+        s.avvist('BH', {
+          type: 'brev',
+          svar: [
+            svar(
+              spor,
+              id,
+              {
+                ...(hjemmel === '34.3.3' && { varslet_i_tide: true, godtar_justering: true }),
+                [felt]: v,
+              },
+              {},
+              null
+            ),
+          ],
+        });
+      expect(proev(felt === 'godtar_justering')).toBeNull();
+      expect(proev(verdi)).toBe('UGYLDIG_VURDERING');
+    }
+  );
+  it.each([
+    [
+      'hvis_kravets_form',
+      justert('Graving'),
+      { aksepterer: false, varslet_i_tide: true, oensket_oppgjoersform: 'regningsarbeid' },
+    ],
+    [
+      'oensket_justert',
+      REGNING,
+      { aksepterer: false, varslet_i_tide: true, oensket_oppgjoersform: 'enhetspriser' },
+    ],
+  ] as const)(
+    'uten andre endringer i svaret avvises %s satt til ' + verdi + ' (#3507)',
+    (felt, post, valg) => {
+      const s = paaberopt();
+      s.send('TE', vederlagskrav([post]));
+      const kontroll = vederlagssvar(s, { P1: valg });
+      const brev = { type: 'brev', svar: [kontroll] };
+      expect(s.avvist('BH', brev)).toBeNull();
+      (kontroll.vurderinger.kravposter as Record<string, unknown>[])[0]![felt] = verdi;
+      expect(s.avvist('BH', brev)).toBe('UGYLDIG_VURDERING');
+    }
+  );
+  it.each([
+    [
+      'hvis_kravets_form',
+      justert('Graving'),
+      {
+        aksepterer: false,
+        varslet_i_tide: false,
+        oensket_oppgjoersform: 'regningsarbeid',
+        godtar_justering: false,
+      },
+    ],
+    [
+      'oensket_justert',
+      { beskrivelse: 'Betong', oppgjoersform: 'enhetspriser', enhetspris: '100 kr per enhet' },
+      { aksepterer: false, oensket_oppgjoersform: 'enhetspriser', varslet_i_tide: false },
+    ],
+  ] as const)('oppgjørsformen avviser %s satt til ' + verdi + ' (#3507)', (felt, post, valg) => {
+    const s = paaberopt();
+    s.send('TE', vederlagskrav([post]));
+    const kontroll = vederlagssvar(s, { P1: { ...valg, [felt]: true } });
+    const brev = { type: 'brev', svar: [kontroll] };
+    expect(s.avvist('BH', brev)).toBeNull();
+    (kontroll.vurderinger.kravposter as Record<string, unknown>[])[0]![felt] = verdi;
+    expect(s.avvist('BH', brev)).toBe('UGYLDIG_VURDERING');
+  });
+}
+
+for (const spor of ['frist', 'vederlag'] as const) {
+  it.each(['nei', 0])('blir_null i ' + spor + ' kan ikke være %s (#3507)', (verdi) => {
+    const s = sakMedKrav();
+    const { dager, ...resten } = FRIST_FULLT[0];
+    const frist: Record<string, unknown> = { dager };
+    const brev =
+      spor === 'frist'
+        ? svar('frist', s.krav('frist'), { ...resten, frister: [frist] }, FRIST_FULLT[1])
+        : vederlagssvar(s, { P1: DELVIS });
+    const post =
+      spor === 'frist' ? frist : (brev.vurderinger.kravposter as Record<string, unknown>[])[0]!;
+    const proev = () => s.avvist('BH', { type: 'brev', svar: [brev] });
+    expect(proev()).toBeNull();
+    post.blir_null = verdi;
+    expect(proev()).toBe('UGYLDIG_VURDERING');
+  });
+}

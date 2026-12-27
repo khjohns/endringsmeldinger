@@ -692,37 +692,146 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       til: '2026-09-30',
     });
 
-    it.each(['varseldato', 'bytte', 'påberopelse'])(
-      'endring av %s frem og tilbake stopper godkjenningen (GFK-U49, GFK-U50)',
-      async (endring) => {
-        const v = await medVarsletVederlagskrav();
-        const forhold = endring === 'påberopelse';
-        const lagt = await leggesFram(v.sakId, forhold ? v.avslaget : v.svaret);
-        const kropp = await godkjenningen(lagt, { fullmakt: { art: 'ubegrenset' } });
-        expect((await pakken(godkjenner, lagt.sti)).kravendring).toBeNull();
-        for (const tilbake of [false, true]) {
-          const dato = tilbake ? '2026-10-01' : '2026-10-02';
-          const fra = tilbake ? v.ubrukt : v.brukt,
-            til = tilbake ? v.brukt : v.ubrukt;
-          await teSender(
-            v.sakId,
-            forhold
-              ? {
-                  type: 'korrigering',
-                  gjelder: utledJournal(await journalen(v.sakId), KJERNE).datoopplysninger.at(-1)!
-                    .id,
-                  paalegg_mottatt: dato,
-                }
-              : endring === 'bytte'
-                ? { type: 'bytte_av_varsel', fra: fra.varsel, til: [til] }
-                : { ...retter(v.brukt.varsel), til: dato }
-          );
+    for (const gjelderSvaret of [true, false])
+      it.each(['varseldato', 'bytte', 'påberopelse'])(
+        'endring av %s frem og tilbake gjelder svaret: ' + gjelderSvaret + ' (GFK-U49, GFK-U50)',
+        async (endring) => {
+          const v = await medVarsletVederlagskrav();
+          const forhold = endring === 'påberopelse';
+          const svarerPaaForholdet = forhold === gjelderSvaret;
+          const lagt = await leggesFram(v.sakId, svarerPaaForholdet ? v.avslaget : v.svaret);
+          const kropp = await godkjenningen(lagt, {
+            fullmakt: svarerPaaForholdet ? { art: 'beloep', beloep: 0 } : { art: 'ubegrenset' },
+          });
+          expect((await pakken(godkjenner, lagt.sti)).kravendring).toBeNull();
+          for (const tilbake of [false, true]) {
+            const dato = tilbake ? '2026-10-01' : '2026-10-02';
+            const fra = tilbake ? v.ubrukt : v.brukt,
+              til = tilbake ? v.brukt : v.ubrukt;
+            await teSender(
+              v.sakId,
+              forhold
+                ? {
+                    type: 'korrigering',
+                    gjelder: utledJournal(await journalen(v.sakId), KJERNE).datoopplysninger.at(-1)!
+                      .id,
+                    paalegg_mottatt: dato,
+                  }
+                : endring === 'bytte'
+                  ? { type: 'bytte_av_varsel', fra: fra.varsel, til: [til] }
+                  : { ...retter(v.brukt.varsel), til: dato }
+            );
+          }
+          if (!gjelderSvaret) {
+            expect((await pakken(godkjenner, lagt.sti)).kravendring).toBeNull();
+            await sendesAvGodkjenneren(lagt);
+            return;
+          }
+          expect((await pakken(godkjenner, lagt.sti)).kravendring).toMatchObject({
+            spor: forhold ? 'forhold' : 'vederlag',
+            hva: endring === 'bytte' ? 'endret' : 'ny_dato',
+          });
+          expect((await godkjennDet(lagt.sti, kropp)).kropp.error).toBe('KRAVET_ER_ENDRET');
         }
-        expect((await pakken(godkjenner, lagt.sti)).kravendring).toMatchObject({
-          spor: forhold ? 'forhold' : 'vederlag',
-          hva: endring === 'bytte' ? 'endret' : 'ny_dato',
+      );
+
+    const verdiForForholdet = (beloep: number) => ({
+      beloep: null,
+      gulv: beloep,
+      deler: expect.arrayContaining([
+        expect.objectContaining({ spor: 'vederlag', kilde: 'kravet', beloep }),
+        expect.objectContaining({ spor: 'frist', ukjent: 'krav_ikke_sendt' }),
+      ]),
+    });
+
+    it('godkjenning av forholdet regner med 100 000 og deretter 150 000 kr selv om fristkravet mangler (GFK-U29 punkt 2, GFK-U41, GFK-U43)', async () => {
+      const { sakId, kommando } = await medAvslaget();
+      await teKrever(sakId, 100_000);
+      const avslag = kommando.svar[0]!;
+      const lagt = await leggesFram(sakId, {
+        type: 'brev',
+        svar: [
+          {
+            ...avslag,
+            vurderinger: { ...avslag.vurderinger, resultat: 'godkjent' },
+            utdypninger: {},
+          },
+        ],
+      });
+      expect(await pakken(godkjenner, lagt.sti)).toMatchObject({
+        verdi: verdiForForholdet(100_000),
+      });
+      await teKrever(sakId, 150_000);
+      expect(await pakken(godkjenner, lagt.sti)).toMatchObject({
+        verdi: verdiForForholdet(150_000),
+        venter_paa_deg: true,
+        kravendring: null,
+      });
+      await sendesAvGodkjenneren(lagt);
+    });
+
+    it.each(['overlapp', 'godkjenn', 'returner', 'trekk'])(
+      'forholdet godkjennes mens 60 000 av 100 000 kr venter, %s (GFK-U40, GFK-U41, GFK-U49)',
+      async (valg) => {
+        const lagt = await medVederlagssvaret({ bareVederlaget: valg !== 'overlapp' });
+        expect(lagt.svar.status).toBe(201);
+        const { sakId, sti, avslag } = lagt;
+        const fullmakt = { art: 'beloep', beloep: 60_000 };
+        const foer = await godkjenningen(lagt, { fullmakt });
+        const kommando = {
+          type: 'brev',
+          svar: [
+            {
+              ...avslag,
+              vurderinger: { ...avslag.vurderinger, resultat: 'godkjent' },
+              utdypninger: {},
+            },
+          ],
+        };
+        const forhold = await leggFramSvaret(server.url, o, sakId, {
+          versjon: (await journalen(sakId)).length,
+          kommando: { ...kommando, ...(await sett(o.bh, sakId, kommando)) },
+          godkjenner,
+          tillegg: { stilling: 'Prosjektleder' },
         });
-        expect((await godkjennDet(lagt.sti, kropp)).kropp.error).toBe('KRAVET_ER_ENDRET');
+        if (valg === 'overlapp') {
+          expect(forhold.svar).toMatchObject({ status: 409, kropp: { error: 'SVAR_VENTER_ALT' } });
+          return;
+        }
+        expect(forhold.svar.status, JSON.stringify(forhold.svar.kropp)).toBe(201);
+        expect(await pakken(godkjenner, forhold.sti)).toMatchObject({
+          verdi: verdiForForholdet(100_000),
+        });
+        await sendesAvGodkjenneren(forhold);
+        expect(await pakken(godkjenner, sti)).toMatchObject({
+          venter_paa_deg: true,
+          kravendring: null,
+          verdi: { beloep: 60_000 },
+        });
+        expect(await pakken(o.bh, sti)).toMatchObject({ kan_trekkes: true });
+        const naa = await godkjenningen(lagt, { fullmakt });
+        expect(naa.brev.inndeling).not.toEqual(foer.brev.inndeling);
+        if (valg === 'godkjenn') {
+          expect((await godkjennDet(sti, foer)).kropp.rule).toBe('ANNEN_BREVTEKST');
+          expect(
+            (await godkjennDet(sti, { ...naa, fullmakt: { art: 'beloep', beloep: 59_999 } })).kropp
+              .error
+          ).toBe('FULLMAKTEN_ER_ENDRET');
+          expect((await godkjennDet(sti, naa)).status).toBe(201);
+          expect(forhaandsvistBrev((await journalen(sakId)).at(-1)!)!.inndeling).toEqual(
+            naa.brev.inndeling
+          );
+        } else {
+          const svar =
+            valg === 'trekk'
+              ? await send(o.bh, sti + '/trekk', {})
+              : await send(godkjenner, sti + '/returner', {
+                  grunn: 'endres',
+                  kommentar: 'Se på beløpet.',
+                });
+          expect(svar.status).toBe(200);
+          expect(await journalen(sakId)).toHaveLength(4);
+        }
       }
     );
 

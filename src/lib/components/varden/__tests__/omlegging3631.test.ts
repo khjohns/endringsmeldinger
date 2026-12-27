@@ -1,3 +1,6 @@
+import Godkjenningskort from '../../godkjenning/Godkjenningskort.svelte';
+import { svaretNaa } from '../../godkjenning/svaretnaa';
+import { brevfeltene, brevTilGodkjenning, harTekst } from '#lib/kjernesak/brevtekst.ts';
 import { krevd } from '../saksliste';
 import { lagSakslinje } from './sakslinje';
 import { sakslinjen } from '#kjerne/utledning/visning.ts';
@@ -8,6 +11,7 @@ import {
   svarMedForhold,
   svikt,
   FAST,
+  DELVIS,
   REGNING,
   paaberopt,
   dokumentvarslet,
@@ -30,7 +34,7 @@ import { varsleneSomVelgesPaaNytt } from '../innsigelser';
 import Vederlagsoversikt from '../Vederlagsoversikt.svelte';
 import { valgFraSvaret, vederlagssvaret, type Svarvalg } from '../kommandoer';
 
-import { vederlagskrav } from '#kjerne/tester/brevsak.ts';
+import { vederlagskrav, vederlagssvar } from '#kjerne/tester/brevsak.ts';
 import { cleanup, screen, fireEvent } from '@testing-library/svelte';
 import { render } from '@testing-library/svelte';
 import Vederlagssvar from '../Vederlagssvar.svelte';
@@ -348,7 +352,11 @@ for (const resultat of ['godkjent', 'ubesvart', 'avslaatt', 'for_sent']) {
     const aksept = vederlagetIAksepten(u, v.enighet, v.krav, brev)
       .join(' ')
       .replaceAll('\u00a0', ' ');
-    expect(aksept).toMatch(iTide ? /100 000 kr/ : /avslag|avslått|\b0 kr/i);
+    if (iTide) expect(aksept).toContain('100 000 kr');
+    else {
+      expect.soft(aksept).toMatch(/tapt/i);
+      expect(aksept).not.toMatch(/\b0 kr|avslått|avslag/i);
+    }
   });
 }
 it('rapporten viser ikke 100 000 kr uten forbehold etter godtatt avslag på forholdet (OV-U155)', () => {
@@ -359,4 +367,72 @@ it('rapporten viser ikke 100 000 kr uten forbehold etter godtatt avslag på forh
   if (svar.includes('100 000 kr'))
     expect(svar).toMatch(/falt bort|bortfalt|dersom|hvis|forutsatt|subsidiært/i);
   expect(sakslinjen(s.u()).vederlag.kravet_staar).toBe(false);
+});
+
+it('saksbehandleren og godkjenneren ser at forbeholdet faller bort når forholdet godkjennes (GFK-U49, GR-U43)', () => {
+  const s = paaberopt();
+  s.send('TE', vederlagskrav([{ ...FAST, beloep: 100000 }]));
+  const kommando = {
+    type: 'brev',
+    svar: [vederlagssvar(s, { P1: { ...DELVIS, godkjent_beloep: 60000 } })],
+  };
+  const vis = () =>
+    brevTilGodkjenning(kommando, s.journal[0]!.sak_id, MERKING, s.journal, KJERNE, {
+      utarbeidetAv: { navn: 'Kari Lund', stilling: null },
+      stilling: null,
+      godkjenner: 'Ola Berg',
+    });
+  const foer = vis();
+  if (!harTekst(foer)) throw new Error(JSON.stringify(foer));
+  const pakke = {
+    handling: null,
+    kravendring: null,
+    saksbehandler: 'Kari Lund',
+    brev: brevfeltene(foer),
+  };
+  expect(svaretNaa(pakke, foer).tekstendring).toBeNull();
+  forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });
+  const naa = vis();
+  if (!harTekst(naa)) throw new Error(JSON.stringify(naa));
+  const svaret = svaretNaa(pakke, naa);
+  const { hindring, tekstendring } = svaret;
+  expect(hindring).toBeNull();
+  expect(tekstendring?.foer.map((d) => d.tekst).join(' ')).toContain(
+    'forholdet gir grunnlag for kravet'
+  );
+  expect(tekstendring?.naa.map((d) => d.tekst).join(' ')).not.toContain(
+    'forholdet gir grunnlag for kravet'
+  );
+  for (const brev of [foer, naa])
+    expect(brevfeltene(brev).brevtekst.join(' ').replaceAll('\u00a0', ' ')).toContain('60 000 kr');
+  const sak_id = s.journal[0]!.sak_id;
+  render(Godkjenningskort, {
+    u: s.u(),
+    svaret,
+    kontraktAktiv: true,
+    lenken: { prosjekt_id: 'prosjekt', sak_id, pakke_id: 'pakke' },
+    ontatilbake: () => {},
+    onnygodkjenner: () => {},
+    pakke: {
+      ...pakke,
+      kommando,
+      pakke_id: 'pakke',
+      sak_id,
+      brevtittel: pakke.brev.brevtittel ?? null,
+      godkjenner: 'Ola Berg',
+      lagt_fram: '2026-10-04T08:00:00Z',
+      kommentar: null,
+      verdi: {
+        beloep: 60000,
+        lag: 'prinsipalt',
+        frister: [],
+        deler: [{ spor: 'vederlag', kilde: 'svaret', beloep: 60000, ukjent: null }],
+      },
+      beloep_lagt_fram: 60000,
+      venter_paa_deg: false,
+      kan_trekkes: true,
+    },
+  });
+  expect(screen.getByText(/Teksten i brevet er derfor en annen nå/)).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Ta brevet tilbake' })).toBeEnabled();
 });
