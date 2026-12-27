@@ -95,6 +95,7 @@ export {
   varseletMedId,
 };
 export { datoeneVedVarselet, utsagnetMedDatoen, type DatertUtsagn } from './varselsdatoene.ts';
+export { varsleneSomKanVelges, type ValgbartVarsel } from '../spor/forhold/visning.ts';
 
 export type Statuskode =
   | 'kan_ikke_utledes'

@@ -95,6 +95,8 @@
   import { type Kravvalg } from './vederlagskrav';
   import { oppdatertFristkrav, oppdatertVederlagskrav } from './oppdatertkrav';
   import Korrigering from './Korrigering.svelte';
+  import Varselbytte from './Varselbytte.svelte';
+  import Varselretting from './Varselretting.svelte';
   import Kunnskapsdato from './Kunnskapsdato.svelte';
   import Paaberopelsesversjon from './Paaberopelsesversjon.svelte';
   import {
@@ -104,6 +106,7 @@
     postenITittelen,
     valgFraSvaret,
     type Innleggsvalg,
+    type Byttevalg,
     type Korrigeringsvalg,
     type Varselbrevvalg,
     type Versjonsvalg,
@@ -122,6 +125,7 @@
     type UtkastAv,
     type Utkastvalg,
   } from './utkastene';
+  import { varseletIBrevet, varsleneIByttet } from './varselbrevet';
   import { utkastvedlegg } from './utkastvedlegg';
   import { kontraktFraProsjektet, type Kontrakt } from './kontrakt';
   import {
@@ -154,6 +158,8 @@
     SPORNAVN,
     TRAADEN,
     USENDT,
+    VARSELBYTTE,
+    VARSELRETTING,
     VARSELSVARET,
     brevref,
     omtalenAvKorrespondansen,
@@ -372,6 +378,8 @@
     fristkrav: (): Fristkravvalg | null => null,
     korrigering: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
     kunnskapsdato: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
+    varselbytte: (): Byttevalg => ({ varsel: null, forklaring: '' }),
+    varselretting: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
     nyversjon: (): Versjonsvalg => ({
       tekst: '',
       vedlegg: [],
@@ -408,7 +416,13 @@
     korrespondanse: 'korrespondanse',
   };
   // Ett i saken, på siden det sist ble åpnet fra.
-  const I_SAKEN: readonly Art[] = ['innlegg', 'korrigering', 'kunnskapsdato'];
+  const I_SAKEN: readonly Art[] = [
+    'innlegg',
+    'korrigering',
+    'kunnskapsdato',
+    'varselbytte',
+    'varselretting',
+  ];
 
   /** Det sist åpnede først. */
   let utkastene = $state<Utkast[]>([]);
@@ -518,6 +532,10 @@
       }
       case 'kunnskapsdato':
         return UTSAGNSTITTEL.kunnskapsdato;
+      case 'varselbytte':
+        return UTSAGNSTITTEL.bytte_av_varsel;
+      case 'varselretting':
+        return UTSAGNSTITTEL.retting_av_varseldato;
       case 'nyversjon':
         return FORHOLDET.oppdater;
       case 'paaberopelse':
@@ -1035,10 +1053,15 @@
     };
   }
   /** Skjemaet for en dato, som gjelder ett varsel, krav eller opplysning. */
-  function aapneFor(art: 'korrigering' | 'kunnskapsdato', gjelder: string) {
+  function aapneFor(
+    art: 'korrigering' | 'kunnskapsdato' | 'varselbytte' | 'varselretting',
+    gjelder: string
+  ) {
     melding = null;
-    aapneUtkast(finn(art, gjelder) ?? nytt(art, { gjelder }));
+    aapneUtkast((finn(art, gjelder) ?? nytt(art, { gjelder })) as Utkast);
   }
+  /** Elementet handlingen `n` gjelder. */
+  const gjelderI = (n: string) => kjernesak.tilbudte.find((h) => h.noekkel === n)!.gjelder!;
   const varselsvaret = (x: { spor: Spor; gjelder: string }) =>
     x.spor === varselsporet(x.gjelder) && kanSvarePaaVarselet(x.gjelder);
   /**
@@ -1056,6 +1079,19 @@
       noekler: [],
       vises: (x) => kjernesak.handlinger.includes(`oppgi_kunnskapsdato:${x.gjelder}`),
       skjema: kunnskapsdato,
+    },
+    // VS-U146 punkt 11: det korte brevet om varselet påberopelsen bygger på.
+    varselbytte: {
+      noekler: ['bytte_varsel:*'],
+      aapne: (n) => aapneFor('varselbytte', gjelderI(n)),
+      vises: (x) => kjernesak.handlinger.includes(`bytte_varsel:${x.gjelder}`),
+      skjema: varselbytte,
+    },
+    varselretting: {
+      noekler: ['rette_varseldato:*'],
+      aapne: (n) => aapneFor('varselretting', gjelderI(n)),
+      vises: (x) => kjernesak.handlinger.includes(`rette_varseldato:${x.gjelder}`),
+      skjema: varselretting,
     },
     nyversjon: {
       noekler: ['krav:forhold'],
@@ -1151,7 +1187,7 @@
       // svar på det, i sporet varselet står i.
       noekler: ['svare:*', 'revidere:*'],
       aapne: (n) => {
-        const gjelder = kjernesak.tilbudte.find((h) => h.noekkel === n)!.gjelder!;
+        const gjelder = gjelderI(n);
         // M-5 i BF-37: varslene i et brev med flere varsler besvares i ett svar.
         const foerste = (u && varsleneIBrevet(u, kjernesak.tilbudte, gjelder))?.[0]?.id;
         // VS-U96 punkt 38: svaret bare på varslene i vederlagskravet `gjelder`.
@@ -1519,6 +1555,51 @@
           k.kommando.klar_over_utgiftene as string,
           avsluttetAvTe(u)
         ),
+        utkast: x.id,
+      });
+    }}
+  />
+{/snippet}
+
+{#snippet varselbytte(u: Utledning, x: UtkastAv<'varselbytte'>)}
+  <Varselbytte
+    {kjernesak}
+    {u}
+    tittel={skjematittel(x)}
+    gjelder={x.gjelder}
+    bind:valg={x.valg}
+    onforkast={() => forkast(x)}
+    onbrevkontroll={(k) => {
+      const til = varsleneIByttet(u).find((v) => v.valg.varsel === x.valg.varsel)!;
+      tilKontroll({
+        ...k,
+        sendTekst: VARSELBYTTE.sendTekst,
+        tilbakeTil: VARSELBYTTE.tilbakeTil,
+        svarerPaa: brevet(u, u.spor.forhold.gjeldendeKrav!.dokument),
+        henvisning: BREVKONTROLL.viserTil,
+        kvittering: VARSELBYTTE.kvittering(til.ref),
+        utkast: x.id,
+      });
+    }}
+  />
+{/snippet}
+
+{#snippet varselretting(u: Utledning, x: UtkastAv<'varselretting'>)}
+  <Varselretting
+    {kjernesak}
+    {u}
+    tittel={skjematittel(x)}
+    gjelder={x.gjelder}
+    bind:valg={x.valg}
+    onforkast={() => forkast(x)}
+    onbrevkontroll={(k) => {
+      tilKontroll({
+        ...k,
+        sendTekst: VARSELRETTING.sendTekst,
+        tilbakeTil: VARSELRETTING.tilbakeTil,
+        svarerPaa: varseletIBrevet(u, x.gjelder)!.paaberopelsen.brev as Brevet,
+        henvisning: BREVKONTROLL.viserTil,
+        kvittering: VARSELRETTING.kvittering(x.valg.dato, avsluttetAvTe(u)),
         utkast: x.id,
       });
     }}

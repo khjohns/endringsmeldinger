@@ -32,6 +32,7 @@
     type Sideprops,
   } from './lesing';
   import { FORHOLDET } from './tekster';
+  import { varselendringen } from './varselbrevet';
 
   let {
     u,
@@ -90,6 +91,7 @@
     {innhold}
     paaberopelse={saken.spor.forhold.gjeldendeKrav?.dokument}
     {fulgtOpp}
+    varselendring={varselendringen(u)}
     {vist}
     {smal}
     {uleste}

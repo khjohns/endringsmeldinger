@@ -523,6 +523,107 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bilde(te, 'rettet-te');
     },
   },
+  'varselet-i-paaberopelsen': {
+    tittel: 'Pålagt endring av fundamenteringen',
+    formaal:
+      '#3561: ny sak der varselet alt er gitt i en e-post, en ny versjon av påberopelsen som velger varslene, og korrigeringen av hva datoen gjelder, med kontrollen av datoene (VS-U146 punkt 9, 10 og 17).',
+    spor: 'forhold',
+    steg: [
+      { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring', navn: 'K-g1', dato: '2026-08-25' },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut }) {
+      const vent = { timeout: 30_000 };
+      const bilde = (side: Side, navn: string) => bildene(side, ut, 'varselvalg')(navn);
+      const trykk = (name: string | RegExp) => te.getByRole('button', { name }).first().click(vent);
+      const send = async (navn: string, knapp: string | RegExp, ventet: string[]) => {
+        await trykk(/^Se brevet før sending/);
+        await te.getByRole('region', { name: 'Sending' }).waitFor(vent);
+        const brevet = (await te.getByTestId('laast-tekst').first().innerText()).replace(/\s+/g, ' ');
+        console.log(`    ${navn}: ${brevet.slice(0, 500)}`);
+        for (const v of ventet) if (!brevet.includes(v)) throw new Error(`${navn}: ventet «${v}»`);
+        await bilde(te, `${navn}-brevet`);
+        await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
+        const svar = te.waitForResponse(
+          (r: Side) => r.request().method() === 'POST' && r.url().includes('/api/kjerne/saker')
+        );
+        await trykk(knapp);
+        const status = (await svar).status();
+        console.log(`    ${navn}: ${status}`);
+        if (status !== 201) throw new Error(`${navn} ble ikke lagret: ${await (await svar).text()}`);
+      };
+      /** Byggherren leser det siste brevet i saken. */
+      const byggherrenLeser = async (navn: string) => {
+        await bh.goto(te.url().replace(/\?.*$/, '') + '?spor=forhold');
+        await bh.getByRole('heading', { name: 'Endret fundamentering i akse 4', level: 1 }).waitFor(vent);
+        await bh.waitForLoadState('networkidle');
+        await bilde(bh, `${navn}-bh`);
+      };
+
+      // Ny sak: varselet er gitt i en e-post, som sendes med saken.
+      await te.goto(new URL(saksrute).origin + new URL(saksrute).pathname.replace(/\/[^/]+$/, '/ny'));
+      await te.getByRole('heading', { name: 'Nytt krav om endringsordre', level: 1 }).waitFor(vent);
+      await trykk(/^Endringer, jf/);
+      await te.getByRole('radio', { name: /^Irregulær endring/ }).click();
+      await te.getByLabel('Tittel på saken').fill('Endret fundamentering i akse 4');
+      await te.getByLabel('Beskrivelse av pålegget').fill('Byggherren påla borede peler i stedet for rammede.');
+      await te.getByLabel('Når mottok totalentreprenøren pålegget?').fill('2026-09-10');
+      await bilde(te, 'ny-sak-i-brevet');
+      await trykk('Varselet er gitt før');
+      await trykk(/^Se brevet før sending/);
+      await bilde(te, 'ny-sak-mangler');
+      await te.getByRole('radio', { name: 'E-post', exact: true }).check(vent);
+      await te.getByLabel('Datoen det ble sendt').fill('2026-09-08');
+      await te.getByLabel('Dokumentet du varslet i').setInputFiles({
+        name: 'varselet.pdf',
+        mimeType: 'application/pdf',
+        buffer: Buffer.from('%PDF-1.4\n%%EOF\n'),
+      });
+      await te.getByRole('button', { name: 'Fjern varselet.pdf' }).waitFor(vent);
+      await te.getByLabel(/Kort beskrivelse/).fill('E-post til byggelederen om pelene');
+      await te.getByText('Kontroller datoene').waitFor(vent);
+      await bilde(te, 'ny-sak-gitt-foer');
+      await send('ny-sak', 'Send til byggherren', [
+        'bygger på varselet etter punkt 32.2 i totalentreprenørens e-post av 8. september 2026',
+      ]);
+      await te.waitForURL(/\/[0-9a-f-]{36}$/, vent);
+      await te.getByText('Påberopelsen er sendt.').waitFor(vent);
+      const sak = te.url().replace(/\?.*$/, '');
+      await byggherrenLeser('ny-sak');
+
+      // Ny versjon: e-posten er valgt fra før, og brevet varsler også om noe nytt.
+      const aapne = async (knapp: string | RegExp) => {
+        await te.goto(`${sak}?spor=forhold`);
+        await trykk(knapp);
+      };
+      await aapne('Oppdater påberopelse');
+      await te.getByRole('textbox', { name: 'Begrunnelse' }).fill('Pålegget gjelder også pelene i akse 5.');
+      if (!(await te.getByRole('checkbox', { name: /e-post av 8/ }).isChecked()))
+        throw new Error('Det forrige varselet er ikke valgt på forhånd');
+      await te.getByRole('checkbox', { name: /^Dette brevet/ }).check();
+      await bilde(te, 'ny-versjon');
+      await send('ny-versjon', 'Send til byggherren', [
+        'Brevet er varsel etter NS 8407 punkt 32.2.',
+        'e-post av 8. september 2026',
+      ]);
+      await te.getByText('Brevet er sendt til byggherren.').waitFor(vent);
+      await byggherrenLeser('ny-versjon');
+
+      // Korrigeringen: det var ikke noe pålegg.
+      await te.goto(`${sak}?spor=forhold`);
+      await te.getByRole('listitem').filter({ hasText: 'Brev 1' }).locator('button.tittel').first().click(vent);
+      await trykk(/^Korriger når/);
+      await te.getByLabel('Ny dato for når pålegget ble mottatt').fill('2026-09-09');
+      await bilde(te, 'korrigering');
+      await trykk('Totalentreprenøren har ikke mottatt et pålegg');
+      await te.getByLabel('Ny dato for når totalentreprenøren ble klar over forholdet').fill('2026-09-07');
+      await bilde(te, 'korrigering-uten-paalegg');
+      await send('korrigering', 'Send korrigeringen til byggherren', [
+        'oppgir nå at totalentreprenøren ble klar over forholdet 7. september 2026',
+      ]);
+      await te.getByText(/^Korrigeringen er sendt/).waitFor(vent);
+      await byggherrenLeser('korrigering');
+    },
+  },
   'vedlegg-ny-versjon': {
     tittel: 'Pålagt flytting av heissjakten',
     formaal:
@@ -4994,6 +5095,103 @@ export const TESTSAKER: Record<string, Testsak> = {
         await bilde(te, 'innlegg-te', linja);
       });
       if (feil.length) throw new Error(`Skjemaene som ikke åpnet:\n${feil.join('\n')}`);
+    },
+  },
+  'varselet-byttet': {
+    tittel: 'Ny peling ved landkaret',
+    formaal:
+      '#3561 (resultat 5), VS-U146 punkt 11: totalentreprenøren bytter varselet påberopelsen bygger på etter at byggherren har svart, og retter datoen for det nye. Svaret er merket for begge parter, og totalentreprenøren godtar det etterpå.',
+    spor: 'forhold',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Byggherren påla ny peling ved landkaret i byggemøte 14.',
+      },
+      {
+        handling: 'varsel',
+        spor: 'forhold',
+        sendt: '2026-09-18',
+        korrespondansetype: 'e_post',
+        beskrivelse: 'E-post til prosjektlederen om pelingen',
+        navn: 'V1',
+      },
+      {
+        handling: 'brev',
+        navn: 'D3',
+        svar: [
+          {
+            spor: 'forhold',
+            navn: 'S-g1',
+            resultat: 'avslaatt',
+            varslet_i_tide: true,
+            utdypning: 'Pelingen er en del av kontrakten.',
+          },
+        ],
+      },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut }) {
+      const vent = { timeout: 30_000 };
+      const skjemaet = async (navn: string, utfylt: () => Promise<void>, sendetekst: string) => {
+        await te.getByRole('button', { name: 'Se brevet før sending' }).first().waitFor(vent);
+        await utfylt();
+        await bilderIToBredder(te, `${ut}/${navn}-skjema-te`);
+        await kontrollerAxe(te, `skjemaet for ${navn}`);
+        await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+        const kontrollert = te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
+        await kontrollert.waitFor(vent);
+        await bilderIToBredder(te, `${ut}/${navn}-kontroll-te`);
+        await kontrollert.check();
+        await te.getByRole('button', { name: sendetekst, exact: true }).click();
+        await te.getByRole('button', { name: 'Tilbake til saken' }).waitFor(vent);
+        await te.screenshot({ path: `${ut}/${navn}-sendt-te.png`, fullPage: true });
+      };
+      const merket = async (navn: string, forventet: string[]) => {
+        for (const [part, side] of [['te', te], ['bh', bh]] as const) {
+          await side.goto(saksrute);
+          const endringen = side.locator('[data-varselendring]').first();
+          await endringen.waitFor(vent);
+          const teksten = (await endringen.innerText()).replace(/\s+/g, ' ');
+          console.log(`merket for ${part}: ${teksten}`);
+          for (const t of forventet)
+            if (!teksten.includes(t)) throw new Error(`Merket for ${part} mangler «${t}»`);
+          await bilderIToBredder(side, `${ut}/${navn}-merket-${part}`);
+          await kontrollerAxe(side, `merket for ${part}`);
+        }
+        await bh.getByRole('button', { name: /^Send nytt svar/ }).first().waitFor(vent);
+      };
+
+      await te.goto(saksrute);
+      await te.getByRole('button', { name: /^Bytt varselet påberopelsen bygger på/ }).click(vent);
+      await skjemaet(
+        'byttet',
+        () => te.getByRole('radio', { name: /e-post av 18\.\s+september/ }).check(),
+        'Send byttet til byggherren'
+      );
+      await merket('byttet', ['byttet varselet fra brev 1', 'e-post av 18. september 2026']);
+
+      await te.goto(saksrute);
+      await te.getByRole('button', { name: /^Rett datoen for varselet/ }).click(vent);
+      await skjemaet(
+        'rettet',
+        () => te.getByLabel('Ny dato for når varselet ble sendt').fill('2026-09-16'),
+        'Send rettingen til byggherren'
+      );
+      await merket('rettet', ['e-post av 16. september 2026']);
+
+      await te.goto(saksrute);
+      await te.getByRole('button', { name: /^Godta avslaget/ }).click(vent);
+      await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check(vent);
+      await te.getByRole('button', { name: 'Send til byggherren', exact: true }).click();
+      await te.getByRole('button', { name: 'Tilbake til saken' }).waitFor(vent);
+      for (const [part, side] of [['te', te], ['bh', bh]] as const) {
+        await side.goto(saksrute);
+        await side.getByText('Svaret gjelder det gamle varselet.').first().waitFor(vent);
+        await bilderIToBredder(side, `${ut}/godtatt-${part}`);
+      }
     },
   },
   'endringsordre-poster': {
