@@ -7,7 +7,8 @@ import { vederlagetIEnigheten, type PostMedBeloep } from '../../utledning/godtat
 import { enighetenVises, slikDenVises } from '../../utledning/slikdenvises.ts';
 import { postlisten, type Paaberopt, type Vederlagspost } from './frysing.ts';
 import { posteneUtenFastBeloep } from './tekst.ts';
-import { beloep, NULL_OERE, tilTall } from '../../regler/beloep.ts';
+import { beloep, NULL_OERE, type Oere, tilTall } from '../../regler/beloep.ts';
+import { girIkkeOppgjoer } from '../../regler/vederlag.ts';
 import type { Vederlagsresultat } from '../../regler/typer.ts';
 import { varselEtter3412KrevesIkke } from '../../utledning/gjeldende.ts';
 import { lageneISvaret, standpunktetErSubsidiaert } from '../../utledning/predikater.ts';
@@ -31,6 +32,7 @@ import {
   etterBeregningsregel,
   type Beregningsregel,
   type Formutfall,
+  type Krav,
   type Part,
   type Svar,
 } from '../../typer.ts';
@@ -222,8 +224,18 @@ export function vederlagetISakslisten(u: Utledning): VederlagetISakslisten {
   };
 }
 
-/** Det byggherren godkjenner i ett lag i svaret på vederlaget. */
-export type Vederlagslaget = Beloepene & { resultat: Vederlagsresultat };
+/**
+ * Det byggherren godkjenner i ett lag i svaret på vederlaget. `antall_uten_fast_beloep` er kravpostene med en godkjent
+ * oppgjørsform uten beløp. De to andre gruppene er betegnelsene på kravposter som heller ikke har et beløp i laget,
+ * og hver kravpost står i bare én av dem.
+ */
+export interface Vederlagslaget extends Beloepene {
+  resultat: Vederlagsresultat;
+  /** Byggherren krever et tilbud for kravposten (OV-U115 punkt 5a). */
+  venter_paa_tilbud?: string[];
+  /** Byggherren avslår oppgjørsformen, uten å mene en annen eller kreve tilbud. */
+  avslaatt_oppgjoersform?: string[];
+}
 
 /** Kravet, svaret og enighetene om vederlaget i rapporten (#3098, U-6 og U-7 i BF-53). */
 export interface VederlagetIRapporten {
@@ -242,25 +254,40 @@ export interface VederlagetIRapporten {
   enigheter: (BeloepeneIEnigheten & { virkning: Enighetsvirkning | null })[];
 }
 
-/** Beløpene postene i svaret har i ett lag: summen av de faste, og antallet uten fast beløp. */
-function beloepeneILaget(svar: Svar, lag: 0 | -1): Beloepene {
-  const iLaget = [...beloepeneILagene(svar.utregning).values()].map((l) => l.at(lag) ?? null);
-  const faste = iLaget.flatMap((b) => (b === null ? [] : [beloep(b)!]));
-  return beloepene({
-    sum: faste.length ? faste.reduce((a, b) => a + b, NULL_OERE) : null,
-    utenFastBeloep: iLaget.length - faste.length,
-  });
+/** Kravpostene i ett lag i svaret: summen av de faste beløpene, og de som ikke har et (`Vederlagslaget`). */
+function kravposteneILaget(svar: Svar, krav: Krav, lag: 0 | -1): Omit<Vederlagslaget, 'resultat'> {
+  const faste: Oere[] = [];
+  const venter: string[] = [];
+  const avslaatt: string[] = [];
+  let uten = 0;
+  for (const p of utregningIVederlaget(svar.utregning).poster) {
+    const iLaget = p.lag.at(lag);
+    const post = kravposterI(krav).find((x) => x.id === p.gjelder)!;
+    if (iLaget?.beloep != null) faste.push(beloep(iLaget.beloep)!);
+    else if (venterPaaTilbud(svar, post.id)) venter.push(post.betegnelse);
+    else if (girIkkeOppgjoer(iLaget?.oppgjoer)) avslaatt.push(post.betegnelse);
+    else uten++;
+  }
+  return {
+    ...beloepene({
+      sum: faste.length ? faste.reduce((a, b) => a + b, NULL_OERE) : null,
+      utenFastBeloep: uten,
+    }),
+    ...(venter.length ? { venter_paa_tilbud: venter } : {}),
+    ...(avslaatt.length ? { avslaatt_oppgjoersform: avslaatt } : {}),
+  };
 }
 
 function vederlagssvaretIRapporten(u: Utledning): VederlagetIRapporten['svar'] {
-  const svar = slikDenVises(u).spor.vederlag.gjeldendeSvar;
-  if (!svar?.standpunkter.some((s) => s.art === 'beloep')) return null;
+  const { gjeldendeSvar: svar, krav: kravene } = slikDenVises(u).spor.vederlag;
+  const krav = kravene.find((k) => k.id === svar?.gjelder);
+  if (!krav || !svar?.standpunkter.some((s) => s.art === 'beloep')) return null;
   const { resultat, subsidiaert_resultat: iSisteLag } = utregningIVederlaget(svar.utregning);
   return lageneISvaret<Vederlagslaget>(
     u,
     'vederlag',
-    { resultat, ...beloepeneILaget(svar, 0) },
-    iSisteLag ? { resultat: iSisteLag, ...beloepeneILaget(svar, -1) } : null,
+    { resultat, ...kravposteneILaget(svar, krav, 0) },
+    iSisteLag ? { resultat: iSisteLag, ...kravposteneILaget(svar, krav, -1) } : null,
     { resultat: 'avslaatt', beloep: 0, antall_uten_fast_beloep: 0 }
   );
 }

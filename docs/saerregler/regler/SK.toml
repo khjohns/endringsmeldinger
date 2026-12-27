@@ -1043,7 +1043,7 @@ sted = [
 ]
 belegg = ["B-13"]
 tester = [
-  "kjerne/tester/barevarseletlag.test.ts: for hver kombinasjon av svarene på postene godtar sendingen svaret bare når laget ikke har noe ubesvart eller ugyldig",
+  "kjerne/tester/varselsvar.test.ts: projeksjonen og avvisningen gir samme felt for hjemlene og valgene, også INGEN_INNSIGELSE (VS-U110, #2821)",
 ]
 utfall = "med videre"
 dekning = "mangler"
