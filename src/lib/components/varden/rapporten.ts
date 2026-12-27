@@ -14,6 +14,7 @@ import type {
   Vederlagspostrad,
 } from '#kjerne/utledning/rapport.ts';
 import type { Part, Spor } from '#kjerne/typer.ts';
+import { harVarselEllerKrav } from '#lib/kjernesak/kontekst.svelte.ts';
 import { kroner, sakensKode } from '#lib/kjernesak/endringsordre.ts';
 import {
   AVSLAGET_GODTATT,
@@ -24,7 +25,8 @@ import {
   saksmerke,
   bleStaaende,
   STILLINGENE,
-  SVAR_IKKE_REGISTRERT,
+  utenSvarteksten,
+  VARSEL_ELLER_KRAV_I_DOKUMENT,
   type Rapportsvaret,
 } from '#lib/kontroll/rapport.ts';
 import {
@@ -152,15 +154,26 @@ const sendt = ({ sendt: datoer }: UtenSvar): string[] =>
   );
 const dagene = ({ dager }: UtenSvar): string | null => (dager === null ? null : T.dager(dager));
 
-/** «Svar ikke registrert på vederlagskravet, sendt 12. nov. 2026». */
-const utenSvarPaa = (spor: Spor, u: UtenSvar): string =>
-  [T.svarIkkeRegistrertPaa[spor], ...sendt(u).map(liten)].join(', ');
+type Svaret = Pick<Koerad['forhold'], 'uten_svar' | 'i_dokument'>;
 
-const utenSvarverdi = (u: UtenSvar): Verdi => ({
-  tekst: SVAR_IKKE_REGISTRERT,
+/** «Svar ikke registrert på vederlagskravet, sendt 12. nov. 2026» og dagene, eller at et dokument har svaret. */
+function utenSvarPaa(spor: Spor, { uten_svar: u, i_dokument }: Svaret): (string | null)[] {
+  if (!u) return [];
+  if (i_dokument.svar) return [T.svarIDokumentPaa[spor]];
+  return [[T.svarIkkeRegistrertPaa[spor], ...sendt(u).map(liten)].join(', '), dagene(u)];
+}
+
+const utenSvarverdi = (s: Svaret, u: UtenSvar): Verdi => ({
+  tekst: utenSvarteksten(s),
   liten: true,
-  linjer: linjer(...sendt(u), dagene(u)),
+  // Datoen gjelder kravet, og ville vært lest som datoen for svaret i dokumentet.
+  linjer: s.i_dokument.svar ? [] : linjer(...sendt(u), dagene(u)),
 });
+
+const ikkeKrevd = ({ i_dokument }: Svaret): Verdi =>
+  harVarselEllerKrav(i_dokument)
+    ? { tekst: VARSEL_ELLER_KRAV_I_DOKUMENT, liten: true, linjer: [] }
+    : { tekst: T.ikkeKrevd, dempet: true, linjer: [] };
 
 /** Beløpet i et svar eller en enighet. Et ukjent beløp står med ordet og aldri som 0 (U-7). */
 function beloepet(
@@ -220,12 +233,12 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
 
   function koeinfo(koe: Koerad): Tekstledd[][] {
     if (!koe.gruppe) return [[T.ikkePaaberopt]];
-    const uten = koe.forhold.uten_svar;
     const svaret = forholdssvaret(koe);
     return [
       forholdetsNavn(koe.underkategori),
-      uten ? utenSvarPaa('forhold', uten) : svaret && T.byggherrensSvar(svaret),
-      uten && dagene(uten),
+      ...(koe.forhold.uten_svar
+        ? utenSvarPaa('forhold', koe.forhold)
+        : [svaret && T.byggherrensSvar(svaret)]),
     ].flatMap((ledd) => (ledd ? [[ledd]] : []));
   }
 
@@ -275,8 +288,10 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
   // Cellene
 
   /** Kravet uten svar i kortform under «Krevd», i «Samlet» (U-9). */
-  const utenSvarILinja = (u: UtenSvar | null, valg: Visningsvalg) =>
-    u && valg === 'samlet' ? linjer(SVAR_IKKE_REGISTRERT, dagene(u)) : [];
+  const utenSvarILinja = (s: Svaret, valg: Visningsvalg) =>
+    s.uten_svar && valg === 'samlet'
+      ? linjer(utenSvarteksten(s), !s.i_dokument.svar && dagene(s.uten_svar))
+      : [];
 
   const bestridelsen = (koe: Koerad, spor: 'vederlag' | 'frist') => {
     const omVederlaget = bestridtOmVederlaget(koe);
@@ -312,8 +327,8 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
   }
 
   function krevdVederlag(koe: Koerad, valg: Visningsvalg): Verdi[] {
-    const { krav, stilling, uten_svar } = koe.vederlag;
-    if (stilling === 'ikke_krevd') return [{ tekst: T.ikkeKrevd, dempet: true, linjer: [] }];
+    const { krav, stilling } = koe.vederlag;
+    if (stilling === 'ikke_krevd') return [ikkeKrevd(koe.vederlag)];
     const former = [...new Set(krav?.uten_fast_beloep.map((f) => formnavn(f)))];
     return [
       {
@@ -334,14 +349,15 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
               T.kravposterUtenBeloep(krav.uten_fast_beloep.length)
           ),
           ...stillingen(koe, 'vederlag', valg),
-          ...utenSvarILinja(uten_svar, valg),
+          ...utenSvarILinja(koe.vederlag, valg),
         ],
       },
     ];
   }
 
-  function svarVederlag({ vederlag: { svar, uten_svar } }: Koerad): Verdi[] {
-    if (uten_svar) return [utenSvarverdi(uten_svar)];
+  function svarVederlag({ vederlag }: Koerad): Verdi[] {
+    const { svar, uten_svar } = vederlag;
+    if (uten_svar) return [utenSvarverdi(vederlag, uten_svar)];
     if (!svar) return [];
     const prinsipalt = vederlagslaget(svar.prinsipalt);
     const subsidiaert = svar.subsidiaert && vederlagslaget(svar.subsidiaert);
@@ -382,10 +398,10 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
     ).size > 1;
 
   function krevdFrist(koe: Koerad, valg: Visningsvalg): Verdi[] {
-    const { krav, stilling, uten_svar } = koe.frist;
-    if (stilling === 'ikke_krevd') return [{ tekst: T.ikkeKrevd, dempet: true, linjer: [] }];
+    const { krav, stilling } = koe.frist;
+    if (stilling === 'ikke_krevd') return [ikkeKrevd(koe.frist)];
     const dempet = !STILLINGENE[stilling].telles;
-    const sist = [...stillingen(koe, 'frist', valg), ...utenSvarILinja(uten_svar, valg)];
+    const sist = [...stillingen(koe, 'frist', valg), ...utenSvarILinja(koe.frist, valg)];
     if (!krav) return [{ tekst: T.bareVarslet, dempet, linjer: sist }];
     return krav.frister.map((f, i) => ({
       tekst: T.dager(f.dager),
@@ -399,7 +415,7 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
 
   function svarFrist(koe: Koerad): Verdi[] {
     const { svar, uten_svar } = koe.frist;
-    if (uten_svar) return [utenSvarverdi(uten_svar)];
+    if (uten_svar) return [utenSvarverdi(koe.frist, uten_svar)];
     return (svar?.frister ?? []).map((f) => ({
       tekst: fristlaget(f.prinsipalt),
       linjer: linjer(
@@ -526,8 +542,8 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
 
   const utenSvar = (koe: Koerad): string[] =>
     (['vederlag', 'frist'] as const).flatMap((spor) => {
-      const u = koe[spor].uten_svar;
-      return u ? [medSkille(utenSvarPaa(spor, u), dagene(u))] : [];
+      const ledd = utenSvarPaa(spor, koe[spor]);
+      return ledd.length ? [medSkille(...ledd)] : [];
     });
 
   // Radene i gruppene

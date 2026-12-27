@@ -596,3 +596,53 @@ describe('formatet for Excel', () => {
     expect([0, 25, 26, 51, 52].map(kolonnen)).toEqual(['A', 'Z', 'AA', 'AZ', 'BA']);
   });
 });
+
+describe('regnearket når et dokument har et svar, et varsel eller et krav (OV-U150 punkt 4)', () => {
+  const lest = async (dokumentene: Handling[]) => {
+    const ark = lesArkene(
+      rapportfila(await rapportFor([...kravet('KOE-17', [{ belop: 90_000 }]), ...dokumentene]), '')
+    );
+    const krav = medOverskrift(ark.Krav!);
+    return {
+      forhold: medOverskrift(ark.Saker!)[0]!['Byggherrens svar på påberopelsen'],
+      vederlag: krav.find((r) => r.Krav === 'Vederlag')!,
+      frist: krav.find((r) => r.Krav === 'Fristforlengelse')!,
+      summer: ark.Summer,
+    };
+  };
+
+  it('cellene sier det, og summene er de samme; uten dokumentene er svaret ikke registrert og fristen ikke krevd', async () => {
+    const uten = await lest([]);
+    expect(uten.forhold).toBe('Svar ikke registrert');
+    expect(uten.vederlag['Byggherrens svar']).toBe('Svar ikke registrert');
+    expect(uten.frist['Med i summene']).toBe('Ikke krevd');
+    const med = await lest([
+      {
+        handling: 'registrert_brev',
+        sak: 'KOE-17',
+        part: 'BH',
+        navn: 'D-1',
+        sendt: '2026-09-19',
+        beskrivelse: 'Svaret på e-post',
+        sporene: ['forhold', 'vederlag'],
+        ikke_fylt_ut: 'svar',
+      },
+      {
+        handling: 'registrert_brev',
+        sak: 'KOE-17',
+        part: 'TE',
+        navn: 'D-2',
+        sendt: '2026-09-19',
+        beskrivelse: 'Kravet på e-post',
+        sporene: ['frist'],
+        ikke_fylt_ut: 'krav',
+      },
+    ]);
+    expect(med.forhold).toBe('Svar i et dokument');
+    expect(med.vederlag['Byggherrens svar']).toBe('Svar i et dokument');
+    expect(med.vederlag['Kravet sendt']).toEqual(uten.vederlag['Kravet sendt']);
+    expect(med.vederlag['Med i summene']).toBe('Ja');
+    expect(med.frist['Med i summene']).toBe('Nei, varsel eller krav i et dokument');
+    expect(med.summer).toEqual(uten.summer);
+  });
+});

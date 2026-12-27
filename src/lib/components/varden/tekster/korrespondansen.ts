@@ -9,6 +9,7 @@ import type {
   Spor,
   Varselhjemmel,
 } from '#kjerne/typer.ts';
+import { SVAR_I_DOKUMENT, VARSEL_ELLER_KRAV_I_DOKUMENT } from '#lib/kontroll/rapport.ts';
 import type { Brevet, Rettingen } from '../lesing';
 import { GRENSEN_FOR_VEDLEGG, KRAVET, SPORNAVN, VARSELNAVN, brevref, brevrefStor } from './felles';
 import type { Korrespondansehva } from './typer';
@@ -189,12 +190,12 @@ export const DOKUMENTENE = haerdet({
   /** Betegnelsen og linja når et dokument sier noe annet enn «ikke varslet» og «ikke besvart». */
   sier: {
     varslet: {
-      betegnelse: 'Varsel eller krav i et dokument',
+      betegnelse: VARSEL_ELLER_KRAV_I_DOKUMENT,
       linje:
         'Det finnes et dokument med et varsel eller krav fra totalentreprenøren. Det endrer ikke utfallet.',
     },
     besvart: {
-      betegnelse: 'Svar i et dokument',
+      betegnelse: SVAR_I_DOKUMENT,
       linje: 'Det finnes et dokument med et svar fra byggherren. Det endrer ikke utfallet.',
     },
   },

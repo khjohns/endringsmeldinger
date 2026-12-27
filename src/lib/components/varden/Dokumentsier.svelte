@@ -3,10 +3,9 @@
   dokument sier noe annet, og det endrer ikke utfallet (OV-U150 punkt 4).
 -->
 <script lang="ts">
-  import { bortfalletISporet } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { bortfalletISporet, iDokument } from '#lib/kjernesak/kontekst.svelte.ts';
   import { erKravspor, type Spor } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
-  import { besvartIDokument } from './dokumentlista';
   import { DOKUMENTENE, KRAVET_TRUKKET } from './tekster';
 
   let { u, spor, ikkeBesvart }: { u: Utledning; spor: Spor; ikkeBesvart: string } = $props();
@@ -16,7 +15,7 @@
       ? bortfallet.art === 'trekk'
         ? KRAVET_TRUKKET.kravet(null)
         : KRAVET_TRUKKET.faltBort
-      : besvartIDokument(u, spor)
+      : iDokument(u, spor).svar
         ? DOKUMENTENE.sier.besvart.linje
         : ikkeBesvart
   );

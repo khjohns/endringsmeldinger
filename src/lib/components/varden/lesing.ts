@@ -132,7 +132,7 @@ export interface Brevet {
   /** Korrespondansen som ble lagt til på nytt i stedet for denne dokumentasjonen (OV-U17). */
   rettetAv: Rettingen | null;
   /** Siden som har rettet bort dokumentet fordi det ikke hører til saken (OV-U150 punkt 2), ellers `null`. */
-  ikkeISaken: Part | null;
+  ikkeISaken: { lagtTilAv: Part; registrert: string } | null;
   /**
    * OV-U132, U-10 i BF-49: motpartens registreringer av samme korrespondanse, som tråden viser i
    * denne. Tom ellers.
@@ -273,7 +273,7 @@ function lesBrevene(u: Utledning): Brevet[] {
     return d ? { id: d.id, registrert: d.registrert, beskrivelse: d.beskrivelse } : null;
   };
   const rettetBort = new Map(
-    u.journal.flatMap((h) => (h.art === 'ikke_i_saken' ? [[h.retter, h.lagtTilAv] as const] : []))
+    u.journal.flatMap((h) => (h.art === 'ikke_i_saken' ? [[h.retter, h] as const] : []))
   );
   const samme = u.sammeKorrespondanse;
   const vistI = new Map(samme.flatMap((g) => g.ogsaa.map((id) => [id, g.dokument] as const)));

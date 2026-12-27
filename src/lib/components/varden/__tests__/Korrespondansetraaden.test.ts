@@ -147,14 +147,14 @@ describe('dokumentet i tråden', () => {
     });
 
     it.each(['TE', 'BH'] as const)(
-      '%s ser etterpå hvem som sa det, og dokumentet kan ikke rettes og står ikke i lista',
+      '%s ser etterpå hvem som sa det og når, og dokumentet kan ikke rettes og står ikke i lista',
       async (part) => {
         const bort = skrevet(lagtTil, 'TE', {
           type: 'ikke_i_saken',
           retter: lagtTil.at(-1)!.event_id,
         });
         await vis(bort, part);
-        const MERKET = 'Dokumentet hører ikke til saken, ifølge totalentreprenøren';
+        const MERKET = 'Dokumentet hører ikke til saken, ifølge totalentreprenøren 16. okt. 2026';
         expect(linjene(raden(TITTEL)[0]!)).toContain(MERKET);
         const ark = await aapne(TITTEL);
         expect(ark.getByText(MERKET)).toBeInTheDocument();

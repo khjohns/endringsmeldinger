@@ -80,7 +80,8 @@ const FILTERET: Record<
   { koe: (koe: Koerad) => boolean; eo: (eo: Endringsordrerad) => boolean }
 > = {
   'uten-svar': {
-    koe: (k) => !!(k.forhold.uten_svar || k.vederlag.uten_svar || k.frist.uten_svar),
+    koe: (k) =>
+      [k.forhold, k.vederlag, k.frist].some((s) => s.uten_svar !== null && !s.i_dokument.svar),
     eo: () => false,
   },
   // Kravet i en sak som inngår i en endringsordre, eller er trukket, er ikke med noe sted.
