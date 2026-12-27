@@ -15,7 +15,6 @@ import type {
   Part,
   SvarbarVarselhjemmel,
 } from '#kjerne/typer.ts';
-import type { InnsigelsenGjaldt } from '#lib/kjernesak/innsigelser.ts';
 import type { Innsigelsesvisning } from '../innsigelser';
 import type { Endretpost } from '../oppdatertsvar';
 import type { Brevref } from '../lesing';
@@ -65,31 +64,6 @@ export const innsigelsesordene = (
   }
 };
 
-// Spørsmålet om varselet og nei-svaret med virkningen, per bestemmelse, i svaret på kravet og på
-// varselet som står alene (#3016, #3018, #3022).
-const UTEN_OPPHOLD = 'Ble det varslet uten ugrunnet opphold?';
-const MANGLER_UTEN_OPPHOLD = 'Velg om varselet ble gitt uten ugrunnet opphold.';
-const utenOpphold = (nei: string) => ({
-  spoersmaal: UTEN_OPPHOLD,
-  nei,
-  mangler: MANGLER_UTEN_OPPHOLD,
-});
-const VARSELVALGET: Record<
-  SvarbarVarselhjemmel,
-  { spoersmaal: string; nei: string; mangler: string }
-> = {
-  '33.4': utenOpphold('Nei, kravet er tapt'),
-  '34.1.2': utenOpphold('Nei, kravet er tapt'),
-  '34.1.3': utenOpphold('Nei, påløpte utgifter er tapt'),
-  '34.3.3': utenOpphold('Nei, justeringen begrenses'),
-  '34.4': {
-    spoersmaal: 'Ble det varslet før regningsarbeidet ble satt i gang?',
-    nei: 'Nei',
-    // Normalsvaret er en setning med en lenke, ikke et spørsmål (system.md).
-    mangler: 'Ta stilling til varselet.',
-  },
-};
-
 type Formen = Oppgjoersform | 'justerte_enhetspriser';
 const FORMKNAPP: Record<Formen, string> = {
   tilbud: 'Fast sum',
@@ -118,14 +92,12 @@ export const SKJEMA = haerdet({
   // Standpunktet til varselet i leselinja og panelet før brevet kan lages (#3021).
   komITide: 'Kom i tide',
   komForSent: 'Kom for sent',
-  // Varselet etter punkt 34.1.2 og 34.1.3 annet ledd i svaret på vederlagskravet, og etter punkt
-  // 33.4 i svaret på fristkravet: vilkåret i spørsmålet og virkningen i svaret (#3016, #3018).
-  varsletUtenOpphold: UTEN_OPPHOLD,
+  // Varselet etter punkt 33.4 i svaret på fristkravet: vilkåret i spørsmålet og virkningen i svaret (#3018).
+  varsletUtenOpphold: 'Ble det varslet uten ugrunnet opphold?',
   ja: 'Ja',
   nei: 'Nei',
-  neiKravetTapt: VARSELVALGET['34.1.2'].nei,
-  varselvalget: (h: SvarbarVarselhjemmel) => VARSELVALGET[h],
-  manglerUtenOpphold: MANGLER_UTEN_OPPHOLD,
+  neiKravetTapt: 'Nei, kravet er tapt',
+  manglerUtenOpphold: 'Velg om varselet ble gitt uten ugrunnet opphold.',
   // Datoene ved varselet som rader med navn, dato og kilde (#3016).
   datorader: {
     klarOverForholdet: 'Klar over forholdet',
@@ -161,10 +133,6 @@ export const SKJEMA = haerdet({
   // Punkt 34.4: normalsvaret er en setning, unntaket en lenke (prototype v4, VS-U63).
   varselRegning: 'Varselet før regningsarbeidet settes i gang (punkt 34.4).',
   ingenInnsigelse: 'Ingen innsigelse.',
-  gjoerGjeldende: (hjemmel: SvarbarVarselhjemmel) =>
-    `Du gjør gjeldende at ${innsigelsesordene(hjemmel)}.`,
-  ikkeVarsletKnapp: 'Totalentreprenøren varslet ikke før arbeidet ble igangsatt',
-  ingenInnsigelseLikevel: 'Ingen innsigelse likevel',
   // VS-U77 punkt 9, 10, 30 og 31: innsigelsen mot varselet for kravposten står fra et tidligere svar.
   varselJustering: 'Varselet om justering av enhetsprisene (punkt 34.3.3).',
   /**
@@ -195,23 +163,7 @@ export const SKJEMA = haerdet({
   girOppInnsigelsen: 'Du gir opp innsigelsen.',
   girOppInnsigelsenKnapp: 'Gi opp innsigelsen',
   gjentaInnsigelsenKnapp: 'Gjenta innsigelsen',
-  /** VS-U137 punkt 10 og 12: om innsigelsen for en annen kravpost også gjelder denne. */
   uavklart: {
-    /** `varselbrev` er brevet med varselet kravposten viser til nå, når det er et annet enn før. */
-    spoersmaal: (post: string, gjaldt: InnsigelsenGjaldt, varselbrev: Brevref | null) =>
-      varselbrev
-        ? `Gjelder innsigelsen også varselet i ${brevref(varselbrev)}, som ${post} viser til nå?`
-        : `Gjelder innsigelsen ${gjaldt === 'annen_kravpost' ? 'også ' : ''}${post}?`,
-    ja: (post: string, hjemmel: SvarbarVarselhjemmel, gjaldt: InnsigelsenGjaldt) =>
-      hjemmel === '34.4'
-        ? `Ja, totalentreprenøren varslet ikke før arbeidet med ${post} ble igangsatt`
-        : gjaldt === 'annet_varsel'
-          ? 'Ja, dette varselet kom også for sent'
-          : `Ja, varselet kom for sent for ${post}`,
-    nei: (post: string, gjaldt: InnsigelsenGjaldt) =>
-      `Nei, innsigelsen gjelder ikke ${gjaldt === 'annet_varsel' ? 'dette varselet' : post}`,
-    mangler: (gjaldt: InnsigelsenGjaldt | undefined) =>
-      `Velg om innsigelsen gjelder ${gjaldt === 'annet_varsel' ? 'varselet' : 'kravposten'}.`,
     /** Svaret i et tidligere brev, når byggherren svarer på nytt. */
     gjaldtIkke: (b: Brevref, post: string) =>
       `Du har svart i ${brevref(b)} at innsigelsen ikke gjelder ${post}.`,

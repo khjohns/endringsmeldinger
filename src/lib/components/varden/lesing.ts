@@ -53,6 +53,7 @@ import type {
   Korrespondansetype,
   Krav,
   LagtTil,
+  MenerOmVarselet,
   Part,
   Sendemaate,
   Spor,
@@ -1344,13 +1345,16 @@ export function tilknyttetKrav(u: Utledning, spor: 'vederlag' | 'frist'): Tilkny
  */
 export function paaberopteVarsler(
   svar: Pick<Svar, 'standpunkter' | 'beslutningsgrunnlag'>
-): string[] {
+): { hjemmel: string; mener: MenerOmVarselet }[] {
   const egne = svar.standpunkter.flatMap((s) => (s.art === 'rettidighet' && !s.iTide ? [s] : []));
-  return [
-    ...new Set(
-      [...egne, ...svar.beslutningsgrunnlag.innsigelser_lest_med].map(({ hjemmel }) => hjemmel)
-    ),
+  const alle = [
+    ...egne.map((s) => ({ hjemmel: s.hjemmel, mener: s.mener ?? ('for_sent' as const) })),
+    ...svar.beslutningsgrunnlag.innsigelser_lest_med.map(({ hjemmel }) => ({
+      hjemmel,
+      mener: 'for_sent' as const,
+    })),
   ];
+  return [...new Map(alle.map((x) => [`${x.hjemmel} ${x.mener}`, x])).values()];
 }
 
 /**

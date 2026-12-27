@@ -194,7 +194,6 @@
 
 <style>
   .intro,
-  .dempet,
   .gitte {
     font-size: 14px;
     color: var(--ink-2);

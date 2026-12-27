@@ -558,11 +558,6 @@
     kanGodta && svaret ? aksepten(spor, svaret.id, kjernesak.regelversjon) : null
   );
   const paaberopt = $derived(svaret ? paaberopteVarsler(svaret) : []);
-  /** Det byggherren mener om varselet i svaret på forholdet (VS-U146 punkt 12). */
-  const menerOmVarselet = $derived(
-    svaret?.standpunkter.flatMap((s) => (s.art === 'rettidighet' && s.mener ? [s.mener] : []))[0] ??
-      'for_sent'
-  );
   // Virkningen av aksepten slik kjernen regner den, av svaret slik det ble sendt (KA-U10, MM-U50).
   const enighet = $derived(
     akseptkommando ? (kjernesak.forhaandsvist(akseptkommando)?.spor[spor].enighet ?? null) : null
@@ -608,10 +603,10 @@
     if (!svarbrevet) return [];
     const oversittet = kjernesak.akseptfristenAkseptenOversitter(kommando, spor);
     return [
-      ...paaberopt.map((hjemmel) =>
+      ...paaberopt.map(({ hjemmel, mener }) =>
         spor === 'forhold'
-          ? STILLING.omfatterForholdet(menerOmVarselet)
-          : STILLING.omfatter(hjemmel, spor)
+          ? STILLING.omfatterForholdet(mener)
+          : STILLING.omfatter(hjemmel, spor, mener)
       ),
       ...vederlagetIAksepten(u, enighet, saken.spor[spor].krav, svarbrevet),
       ...(enighet?.grunnlag.vilkaar === 'forhold_avklart' && !u.forholdAvklart

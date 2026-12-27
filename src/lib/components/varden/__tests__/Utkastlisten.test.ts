@@ -73,7 +73,7 @@ describe('et utkast som ikke kan sendes lenger, står med grunnen og teksten (sv
       'vederlag'
     );
     await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
-    await fireEvent.click(screen.getByRole('radio', { name: 'Nei, kravet er tapt' }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Varselet kom for sent' }));
     await fireEvent.input(screen.getByRole('textbox', { name: /Varselet om vederlagsjustering/ }), {
       target: { value: 'Varselet kom\ntre uker for sent.' },
     });
@@ -202,11 +202,9 @@ describe('et utkast som ikke kan sendes lenger, står med grunnen og teksten (sv
       await screen.findByRole('button', { name: 'Send varsel om fristforlengelse' })
     );
     await imens('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
-    expect(
-      await screen.findByText(
-        /^Saken er endret siden du begynte på utkastet, så varselet kan ikke sendes\./
-      )
-    ).toBeVisible();
+    // VS-U163 punkt 1: totalentreprenøren kan sende et nytt varsel.
+    expect(await screen.findByRole('button', { name: 'Se brevet før sending' })).toBeVisible();
+    expect(screen.queryByText(/varselet kan ikke sendes/)).toBeNull();
     await fireEvent.click(screen.getByRole('button', { name: 'Forkast utkast' }));
     await fireEvent.click(
       within(screen.getByRole('dialog', { hidden: true })).getByRole('button', {

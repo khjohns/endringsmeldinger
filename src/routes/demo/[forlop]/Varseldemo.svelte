@@ -6,7 +6,7 @@
   import Datofelt from '#lib/components/varden/Datofelt.svelte';
   import Linjefelt from '#lib/components/varden/Linjefelt.svelte';
   import Knapp from '#lib/components/varden/Knapp.svelte';
-  import { dagensDato, NYSAK } from '#lib/components/varden/tekster/index.ts';
+  import { dagensDato, NYSAK, VEDERLAGSVARSEL } from '#lib/components/varden/tekster/index.ts';
   import { kategoriFor, vedleggskart, type Forholdsvalg } from '#lib/components/varden/nysak.ts';
   import { VARSELNAVN } from '#lib/components/varden/tekster/felles.ts';
   import { varselposten } from '#lib/components/varden/varselrader.ts';
@@ -28,16 +28,24 @@
   let dato = $state('');
   let provd = $state(false);
   let ferdig = $state(false);
-  let neste = 2;
-  let rader = $state({ '34.3.3': [{ id: 0, tekst: '' }], '34.4': [{ id: 1, tekst: '' }] });
+  let neste = 3;
+  let rader = $state({
+    '34.1.3': [{ id: 2, tekst: '' }],
+    '34.3.3': [{ id: 0, tekst: '' }],
+    '34.4': [{ id: 1, tekst: '' }],
+  });
   const feltId = (id: number) => uid + '-' + id;
   const mangler = (h: Type) =>
-    h === '34.4' ? 'Oppgi arbeidet varselet gjelder' : 'Oppgi hva justeringen gjelder';
+    h === '34.1.3'
+      ? VEDERLAGSVARSEL.utgifter.mangler
+      : h === '34.4'
+        ? 'Oppgi arbeidet varselet gjelder'
+        : 'Oppgi hva justeringen gjelder';
   const varsler = $derived(
     typer
       .filter((h) => valgt.includes(h))
       .flatMap((h) =>
-        (h === '34.4' || h === '34.3.3' ? rader[h] : [{ id: -1, tekst: '' }]).map((r) => ({
+        (h in rader ? rader[h as keyof typeof rader] : [{ id: -1, tekst: '' }]).map((r) => ({
           h,
           id: r.id,
           tekst: r.tekst.trim(),
@@ -113,6 +121,14 @@
         {#if valgt.includes(h)}
           {#if h === '34.1.3'}
             <div class="detaljer">
+              <Linjefelt
+                id={feltId(rader[h][0].id)}
+                etikett={VEDERLAGSVARSEL.utgifter.etikett}
+                bredde="tekst"
+                paakrevd
+                bind:verdi={rader[h][0].tekst}
+                feil={provd && !rader[h][0].tekst.trim() ? mangler(h) : null}
+              />
               <Datofelt
                 id={uid + '-dato'}
                 etikett="Når ble du klar over at utgiftene ville påløpe?"
@@ -168,7 +184,15 @@
     u.tittel,
     brev.kommando,
     vedleggskart(u.vedlegg),
-    varsler.map(({ h, tekst }) => varselposten({ hjemmel: h, arbeid: tekst, klarOver: dato }))
+    varsler.map(({ h, tekst }) =>
+      varselposten({
+        hjemmel: h,
+        arbeid: tekst,
+        klarOver: dato,
+        utgifter: 'produktivitet',
+        gjelder: tekst,
+      })
+    )
   )}
   {#if typeof tekster === 'string'}
     <section class="ferdig">
