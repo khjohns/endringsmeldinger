@@ -5,7 +5,9 @@
 import { cleanup, render, screen, within } from '@testing-library/svelte';
 import { afterEach, describe, expect, it } from 'vitest';
 import KravetOgSvaret from '#lib/components/varden/KravetOgSvaret.svelte';
-import { brevene, tilknyttetKrav } from '#lib/components/varden/lesing.ts';
+import { brevene, standpunktene, tilknyttetKrav } from '#lib/components/varden/lesing.ts';
+import type { Kravpost } from '#kjerne/typer.ts';
+import { leselinjene, VEDERLAGET } from '#lib/components/varden/tekster/index.ts';
 import { lagoverskrift } from '#lib/components/varden/tekster/oversiktslag.ts';
 import { kravetOgSvaret, varsleneIKravene } from '#lib/components/varden/vederlagsoversikt.ts';
 import {
@@ -259,5 +261,45 @@ describe('varslene i kravet', () => {
     expect(varsleneIKravene(x.u, x.alle).size).toBe(0);
     vis(x);
     expect(raden('Varsel før arbeidet')).toContain('Brev 2');
+  });
+});
+
+describe('leselinjene for kravposten', () => {
+  const linjene = (krav: Data[], P1: Data) => {
+    const { u } = saken(krav, { P1 });
+    const krevd = u.spor.vederlag.gjeldendeKrav!.innhold as { kravposter: Kravpost[] };
+    return leselinjene(
+      standpunktene(u.spor.vederlag.gjeldendeSvar!, u),
+      krevd.kravposter[0]!,
+      VEDERLAGET.lagetVilkaar
+    ).map((x) => x.replace(/\s/g, ' '));
+  };
+
+  it('har innsigelsen etter punkt 34.1.3 med beløpet, foran vilkåret og beløpet hvis den ikke fører frem (VS-U165)', () => {
+    expect(
+      linjene([produktivitet(fastSum('Armering', 40000))], {
+        ...FULLT,
+        saerskilt_varslet_i_tide: false,
+        saerskilt_mener_om_varselet: 'mangler',
+        begrenset_beloep: 10000,
+      })
+    ).toEqual([
+      'Gjør gjeldende at varselet etter punkt 34.1.3 mangler. Godkjenner 10 000 kr hvis innsigelsen fører frem',
+      'Hvis innsigelsen om at varselet etter punkt 34.1.3 mangler ikke fører frem',
+      'Godkjenner fast sum',
+      'Hele beløpet på 40 000 kr godkjent',
+    ]);
+  });
+
+  it('skiller justerte enhetspriser fra kontraktens', () => {
+    const regning = (justerte: boolean) =>
+      linjene([REGNING], {
+        aksepterer: false,
+        oensket_oppgjoersform: 'enhetspriser',
+        varslet_i_tide: true,
+        ...(justerte ? { oensket_justert: true } : {}),
+      })[0];
+    expect(regning(true)).toBe('Mener justerte enhetspriser');
+    expect(regning(false)).toBe('Mener enhetspriser');
   });
 });

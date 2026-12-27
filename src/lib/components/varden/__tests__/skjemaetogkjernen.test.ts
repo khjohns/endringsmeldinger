@@ -12,6 +12,7 @@ import { fristeneIKravetStrider } from '#kjerne/spor/frist/kommando.ts';
 import { innsigelsenMotFristvarselet } from '#kjerne/tester/innsigelsestilfeller.ts';
 import {
   type Data,
+  fastSum,
   medFristen,
   PAABEROPELSE,
   sak,
@@ -36,6 +37,7 @@ import {
   vederlagssvaret,
   varselsvaret,
 } from '../kommandoer';
+import type { SvarOmVarselet } from '../forholdssvar';
 import { sisteKunnskapsdatoen } from '../lesing';
 import { FRISTKRAV } from '../tekster';
 
@@ -122,7 +124,7 @@ describe('2. standpunktet som sendes når byggherren ikke har valgt (VS-U96 punk
   });
 });
 
-describe('#2763 2: standpunktet til varselet for en kravpost når byggherren ikke har valgt, i svaret på kravet (VS-U96 punkt 9 og 12)', () => {
+describe('#2763 2: standpunktet til varselet for en kravpost når byggherren ikke har valgt, i svaret på kravet (VS-U146 punkt 12)', () => {
   /** Kravposten P1 etter regningsarbeid, og svaret S1 som gjør gjeldende at varselet etter § 34.4 kom for sent. */
   function medInnsigelsen() {
     const s = sak();
@@ -142,7 +144,14 @@ describe('#2763 2: standpunktet til varselet for en kravpost når byggherren ikk
           'vederlag',
           s.krav('vederlag'),
           {
-            kravposter: [{ gjelder: post.id, aksepterer: true, varslet_i_tide: false }],
+            kravposter: [
+              {
+                gjelder: post.id,
+                aksepterer: true,
+                varslet_i_tide: false,
+                mener_om_varselet: 'for_sent',
+              },
+            ],
           },
           { resultat: 'godkjent', godkjent_beloep: 0 }
         ),
@@ -150,32 +159,35 @@ describe('#2763 2: standpunktet til varselet for en kravpost når byggherren ikk
     });
     return { s, post };
   }
-  /** Kommandoen skjemaet bygger for et nytt svar uten valg om varselet, som `Vederlagssvar`. */
-  const ubesvart = (s: Sak) => {
+  /** Kommandoen skjemaet bygger for et nytt svar med valget om varselet, som `Vederlagssvar`. */
+  const nyttSvar = (s: Sak, omVarselet?: SvarOmVarselet) => {
     const u = s.u();
     const valg = valgFraSvaret(
       u.spor.vederlag.gjeldendeSvar!,
       u.spor.vederlag.gjeldendeKrav!,
       new Set()
     );
-    valg.poster.P1 = { ...valg.poster.P1!, varsletITide: null };
+    if (omVarselet) valg.poster.P1 = { ...valg.poster.P1!, omVarselet };
     const brev = vederlagssvaret(valg, u, KJERNE.regler, [])!;
     return somNyttSvar(brev, valg.erstatter) as unknown as { type: 'revisjon'; svar: Data };
   };
   const varseletIKommandoen = (k: { svar: Data }) =>
     ((k.svar.vurderinger as Data).kravposter as Data[])[0]!.varslet_i_tide;
 
-  it('et svar fra løsningen: skjemaet gjentar innsigelsen, og kjernen avviser det samme svaret uten standpunkt', () => {
+  it('skjemaet gjentar ikke innsigelsen av seg selv, og kjernen avviser svaret til byggherren har gjentatt den eller frafalt den', () => {
     const { s } = medInnsigelsen();
-    const kommandoen = ubesvart(s);
-    expect(varseletIKommandoen(kommandoen)).toBe(false);
-    const uten = structuredClone(kommandoen);
-    delete ((uten.svar.vurderinger as Data).kravposter as Data[])[0]!.varslet_i_tide;
+    const uten = nyttSvar(s);
+    expect(varseletIKommandoen(uten)).toBeUndefined();
     expect(s.avvisning('BH', uten)).toEqual({
       regel: 'UGYLDIG_VURDERING',
-      melding: expect.stringContaining('svaret må gjenta innsigelsen eller gi den opp'),
+      melding: expect.stringContaining('varslet_i_tide: mangler'),
     });
-    expect(s.avvisning('BH', kommandoen)).toBeNull();
+    const gjentatt = nyttSvar(s, 'for_sent');
+    expect(varseletIKommandoen(gjentatt)).toBe(false);
+    expect(s.avvisning('BH', gjentatt)).toBeNull();
+    const frafalt = nyttSvar(s, 'ingen');
+    expect(varseletIKommandoen(frafalt)).toBe(true);
+    expect(s.avvisning('BH', frafalt)).toBeNull();
   });
 });
 
@@ -186,10 +198,8 @@ describe('3. kunnskapsdatoen svaret leses med (VS-U86 punkt 15, U-8 og U-9 i BF-
     innhold: {
       kravposter: [
         {
-          beskrivelse: 'Nedsatt produktivitet',
+          ...fastSum('Forstyrrelser', 40000),
           saerskilt: 'produktivitet',
-          oppgjoersform: 'tilbud',
-          beloep: 40000,
           varsler: [{ hjemmel: '34.1.3', kravet: true, klar_over_utgiftene: dato }],
         },
       ],
@@ -221,12 +231,15 @@ describe('3. kunnskapsdatoen svaret leses med (VS-U86 punkt 15, U-8 og U-9 i BF-
           'vederlag',
           s.krav('vederlag'),
           {
+            hovedkrav_varslet_i_tide: true,
             kravposter: [
               {
                 gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id,
                 aksepterer: true,
                 vurdering: 'godkjent',
+                godkjent_beloep: 40000,
                 saerskilt_varslet_i_tide: false,
+                saerskilt_mener_om_varselet: 'for_sent',
                 begrenset_beloep: 10000,
               },
             ],

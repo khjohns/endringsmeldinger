@@ -1,8 +1,8 @@
 /**
  * Byggherrens svar på kravposter etter en beregningsregel i Varden (#1756), med kjernen i minnet.
  * Kildene er BF-14 (D-7, D-14, D-15) og vedtakene der: KA-U66 for at posten ikke har et krevd
- * beløp, KA-U69 og KA-U71 for kravet om tilbud, KA-U64 og VS-U63 for varselet etter punkt 34.4,
- * KA-U68, VS-U4 og VS-U56 for varselet etter punkt 34.3.3 og justeringen. Ordene i skjemaet er
+ * beløp, KA-U69 og KA-U71 for kravet om tilbud, VS-U146 for varselet etter punkt 34.4 og 34.3.3, og
+ * VS-U148, VS-U158 og VS-U160 for justeringen. Ordene i skjemaet er
  * design etter prototype v3 og v4 (`#svar`).
  */
 
@@ -37,7 +37,12 @@ const journal = skrevet(grunnforhold, 'TE', {
         kostnadsoverslag: 150000,
         pns: '21',
       },
-      { beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser', justert: true },
+      {
+        beskrivelse: 'Spunt',
+        oppgjoersform: 'enhetspriser',
+        justert: true,
+        enhetspris: '100 kr per enhet',
+      },
     ],
   },
   utdypning: 'Pumpingen og spunten gjøres opp etter en beregningsregel.',
@@ -79,28 +84,18 @@ async function svarskjemaet() {
 }
 
 const radio = (navn: string | RegExp) => screen.getByRole('radio', { name: navn });
-// Varselet etter punkt 34.1.2 og varselet for kravposten har de samme valgene (#2443).
-const hovedvarselet = (navn: string) =>
-  within(
-    document.querySelector<HTMLElement>('fieldset[id$="-itide"]:not([id$="saerskilt-itide"])')!
-  ).getByRole('radio', { name: navn });
-const kravpostvarselet = (navn: string | RegExp) =>
-  screen
-    .queryAllByRole('group', { name: /^Ble det varslet uten ugrunnet opphold/ })
-    // Varselet for kravposten står i posten, ikke i punktet om varselet etter punkt 34.1.2.
-    .filter((g) => g.closest('li'))
-    .flatMap((g) => within(g).queryAllByRole('radio', { name: navn }))[0];
+/** Svarer på spørsmålet om varselet i gruppen med id-en som slutter på `slutt`. */
+const omVarselet = (slutt: string) =>
+  document.querySelector<HTMLElement>(`fieldset[id$="-${slutt}"]`)!;
+const svarPaaVarselet = (slutt: string, navn: string) =>
+  fireEvent.click(within(omVarselet(slutt)).getByRole('radio', { name: navn }));
+const hovedvarselet = (navn: string) => svarPaaVarselet('itide', navn);
 const aapne = (post: string) =>
   fireEvent.click(screen.getByRole('button', { name: `Svar på ${post}` }));
 const ferdig = () => fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
 const seBrevet = async () => {
   return fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
 };
-const forutsetningene = (gruppe: string) => {
-  const id = screen.getByRole('group', { name: gruppe }).getAttribute('aria-describedby');
-  return id ? document.getElementById(id.split(' ')[0]!)?.textContent?.replace(/\s+/g, ' ') : null;
-};
-
 afterEach(cleanup);
 
 describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
@@ -115,18 +110,19 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
     // Formen totalentreprenøren krever, er merket i knappen, og navnet sier det (#3016).
     const formen = screen.getByRole('group', { name: 'Oppgjørsform' });
     const formene = within(formen).getAllByRole('radio');
-    expect(formene).toHaveLength(2);
+    expect(formene).toHaveLength(3);
     expect(formene[0]).toHaveAccessibleName('Regningsarbeid, krevd av totalentreprenøren');
     expect(formene[0].closest('label')).toHaveTextContent(/^Regningsarbeid\s*krevd$/);
     expect(formene[1]).toHaveAccessibleName('Enhetspriser');
+    expect(formene[2]).toHaveAccessibleName('Justerte enhetspriser');
     expect(screen.queryByRole('group', { name: 'Hvor mye av beløpet godkjenner du?' })).toBeNull();
   });
 
-  it('en kravpost med justerte enhetspriser har linjen om kravet, fordi knappen bare sier «Enhetspriser» (#3016)', async () => {
+  it('en kravpost med justerte enhetspriser har linjen om kravet, og den krevde formen i knappen er «Justerte enhetspriser» (#3016, VS-U148)', async () => {
     await svarskjemaet();
     await aapne('P2');
     expect(screen.getByText('Totalentreprenøren krever justerte enhetspriser')).toBeInTheDocument();
-    expect(radio(/^Enhetspriser, krevd/)).toBeInTheDocument();
+    expect(radio(/^Justerte enhetspriser, krevd/)).toBeInTheDocument();
   });
 
   it('kravet om tilbud står bare når BH ikke godkjenner regelen, og alene er det svaret på oppgjørsformen (KA-U71, svar 3 A 10.11)', async () => {
@@ -140,18 +136,15 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
     expect(tilbud()).toBeNull();
     await fireEvent.click(radio('Enhetspriser'));
     await fireEvent.click(tilbud()!);
+    await svarPaaVarselet('varsel-P1', 'Ingen innsigelse');
     await ferdig();
     // «Ferdig» åpner P2, den neste ubesvarte posten (#2862); P1 står som en besvart leselinje.
     expect(
       screen.getByRole('button', { name: 'Endre svaret på P1' }).closest('li')!.textContent
     ).toContain('Mener enhetspriser, krever spesifisert tilbud');
-    await fireEvent.click(radio(/^Enhetspriser, krevd/));
-    // To svar står som knapperad (#3016).
-    expect(kravpostvarselet('Ja')!.closest('.spor')).not.toBeNull();
-    expect(radio('Godtar justeringen').closest('.spor')).not.toBeNull();
-    await fireEvent.click(kravpostvarselet('Ja')!);
-    await fireEvent.click(radio('Godtar justeringen'));
-    await fireEvent.click(hovedvarselet('Ja'));
+    await fireEvent.click(radio(/^Justerte enhetspriser, krevd/));
+    await svarPaaVarselet('varsel-P2', 'Ingen innsigelse');
+    await hovedvarselet('Ingen innsigelse');
     await seBrevet();
     expect(sendt).toHaveLength(1);
     expect(sendt[0]!.avsnitt.map((a) => a.laast).join(' ')).toContain(
@@ -174,55 +167,55 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
     expect(screen.queryByRole('group', { name: /^Spesifisert tilbud/ })).toBeNull();
   });
 
-  it('punkt 34.4 er en setning, og med kravet som varselet for P1 gir lenken innsigelsen i brevet om at totalentreprenøren ikke varslet før arbeidet ble igangsatt (VS-U63, LV-U109)', async () => {
+  it('punkt 34.4 er et spørsmål med de fire svarene, og «Varselet kom for sent» gir innsigelsen i brevet om at totalentreprenøren ikke varslet før arbeidet ble igangsatt (VS-U146 punkt 14, LV-U109)', async () => {
     const sendt = await svarskjemaet();
     await fireEvent.click(radio(/^Regningsarbeid, krevd/));
-    expect(screen.getByText('Ingen innsigelse.')).toBeInTheDocument();
-    // #3338: kravposten og setningen beskriver knappen, som er lik for hver kravpost.
-    expect(
-      screen.getByRole('button', {
-        name: 'Totalentreprenøren varslet ikke før arbeidet ble igangsatt',
-      })
-    ).toHaveAccessibleDescription(/^P1 .+ Ingen innsigelse\.$/);
-    expect(kravpostvarselet('Ja')).toBeUndefined();
-    await fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Totalentreprenøren varslet ikke før arbeidet ble igangsatt',
-      })
-    );
-    expect(
-      screen.getByText(
-        'Du gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt.'
-      )
-    ).toBeInTheDocument();
+    const valgene = within(omVarselet('varsel-P1')).getAllByRole('radio');
+    expect(valgene.map((x) => x.closest('label')!.textContent!.trim())).toEqual([
+      'Ingen innsigelse',
+      'Varselet kom for sent',
+      'Varselet mangler',
+      'Varselet mangler, og kom uansett for sent',
+    ]);
+    for (const x of valgene) expect(x).not.toBeChecked();
+    await svarPaaVarselet('varsel-P1', 'Varselet kom for sent');
     await ferdig();
     await fireEvent.click(radio('Regningsarbeid'));
-    await fireEvent.click(hovedvarselet('Ja'));
+    await svarPaaVarselet('varsel-P2', 'Ingen innsigelse');
+    await hovedvarselet('Ingen innsigelse');
     await seBrevet();
     expect(rutene(sendt[0]!)).toContain(IKKE_VARSLET);
+  });
+
+  it('kravposten beskriver lenken som legger til en innsigelse, som er lik for hver kravpost (#3338, VS-U167)', async () => {
+    await svarskjemaet();
+    expect(
+      screen.getByRole('button', {
+        name: 'Legg til innsigelse mot varselet etter punkt\u00a034.1.3',
+      })
+    ).toHaveAccessibleDescription(/^P1\b/);
   });
 
   it('mener BH enhetspriser for regningsarbeidet, kan BH likevel gjøre gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt (oppdragsgiver 23.11 i #2171, LV-U109)', async () => {
     const sendt = await svarskjemaet();
     await fireEvent.click(radio('Enhetspriser'));
-    await fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Totalentreprenøren varslet ikke før arbeidet ble igangsatt',
-      })
-    );
+    await svarPaaVarselet('varsel-P1', 'Varselet kom for sent');
     await ferdig();
     await fireEvent.click(radio('Regningsarbeid'));
-    await fireEvent.click(hovedvarselet('Ja'));
+    await svarPaaVarselet('varsel-P2', 'Ingen innsigelse');
+    await hovedvarselet('Ingen innsigelse');
     await seBrevet();
     expect(rutene(sendt[0]!)).toContain(IKKE_VARSLET);
   });
 
-  it('godkjenner BH justerte enhetspriser, må justeringen besvares, mens svaret på varselet er valgfritt (arbeidsvalg A i #2025)', async () => {
+  it('godkjenner BH justerte enhetspriser, må varselet etter punkt 34.3.3 besvares, og skjemaet spør ikke om justeringen (VS-U146 punkt 12, VS-U148)', async () => {
     const sendt = await svarskjemaet();
     await fireEvent.click(radio(/^Regningsarbeid, krevd/));
+    await svarPaaVarselet('varsel-P1', 'Ingen innsigelse');
     await ferdig();
-    await fireEvent.click(radio(/^Enhetspriser, krevd/));
-    await fireEvent.click(hovedvarselet('Ja'));
+    await fireEvent.click(radio(/^Justerte enhetspriser, krevd/));
+    await hovedvarselet('Ingen innsigelse');
+    expect(screen.queryByRole('group', { name: /^Skal enhetsprisene justeres/ })).toBeNull();
     await seBrevet();
     expect(sendt).toHaveLength(0);
     const mangler = screen.getByRole('group', { name: 'Dette mangler før brevet kan lages:' });
@@ -230,28 +223,22 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
       within(mangler)
         .getAllByRole('link')
         .map((a) => a.textContent)
-    ).toEqual(['P2: Velg om du godtar justeringen av enhetsprisene.']);
-    expect(
-      screen.getByRole('group', {
-        name: 'Ble det varslet uten ugrunnet opphold?, Valgfri',
-      })
-    ).toBeTruthy();
+    ).toEqual(['P2: Svar på om du har en innsigelse mot varselet etter punkt\u00a034.3.3.']);
   });
 
-  it('mener BH en annen regel, er varselet etter punkt 34.3.3 og justeringen valgfrie og står subsidiært, med lenke til standpunktet (VS-U56, VS-U4)', async () => {
+  it('mener BH en annen regel, står varselet etter punkt 34.3.3 subsidiært med lenke til standpunktet, og justeringen er valgfri til BH har innsigelsen (VS-U160, VS-U146 punkt 12)', async () => {
     await svarskjemaet();
     await aapne('P2');
     await fireEvent.click(radio('Regningsarbeid'));
     // Innsigelsen rammer bare P2, og setningen sier det (#3024).
     const setningen = 'Svarene under om P2 er subsidiære.';
     expect(screen.getAllByText(setningen)).toHaveLength(1);
-    const varselet = 'Ble det varslet uten ugrunnet opphold?, Valgfri';
-    const justeringen = 'Justeringen av enhetsprisene (punkt\u00a034.3.2), Valgfri';
-    expect(forutsetningene(varselet)).toBe(
+    const varselet = omVarselet('varsel-P2');
+    const liste = document.getElementById(varselet.getAttribute('aria-describedby')!)!;
+    expect(liste.textContent!.replace(/\s+/g, ' ')).toBe(
       'Gjelder hvis standpunktet ditt til oppgjørsformen ikke fører frem'
     );
-    const foran = screen.getByRole('group', { name: varselet })
-      .previousElementSibling as HTMLElement;
+    const foran = varselet.previousElementSibling as HTMLElement;
     // Lista ligger bak ordet «Subsidiært» (#3024).
     await fireEvent.click(within(foran).getByRole('button', { name: 'Subsidiært' }));
     expect(
@@ -259,43 +246,35 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
         name: 'standpunktet ditt til oppgjørsformen',
       })
     ).toHaveAttribute('href', expect.stringMatching(/-form-P2$/));
-    await fireEvent.click(kravpostvarselet('Nei, justeringen begrenses')!);
+    const justeringen = 'Skal enhetsprisene justeres hvis enhetspriser likevel gjelder?';
+    expect(screen.getByRole('group', { name: `${justeringen}, Valgfri` })).toBeInTheDocument();
+    await svarPaaVarselet('varsel-P2', 'Varselet kom for sent');
     expect(screen.getAllByText(setningen)).toHaveLength(2);
-    const liste = document.getElementById(
-      screen.getByRole('group', { name: justeringen }).getAttribute('aria-describedby')!
-    )!;
-    expect([...liste.querySelectorAll('li')].map((li) => li.textContent?.trim())).toEqual([
-      'standpunktet ditt til oppgjørsformen ikke fører frem',
-      'innsigelsen om at varselet etter punkt\u00a034.3.3 kom for sent ikke fører frem',
-    ]);
-    // Justeringen står i et lag lenger ned enn varselet, men ordet er det samme (#3024).
-    expect(liste.parentElement!.querySelector('button')!.textContent?.trim()).toBe('Subsidiært');
+    expect(screen.getByRole('group', { name: justeringen })).toBeInTheDocument();
     expect(screen.getByRole('form').textContent).not.toMatch(/[Vv]idere subsidiært/);
   });
 
-  it('et valgfritt svar på varselet etter punkt 34.3.3 kan fjernes med «Fjern svaret», og fokus går til valget som var gjort (oppdragsgiver 17.11 i #2137, U-19 i BF-14)', async () => {
+  it('et valgfritt svar på varselet kan fjernes med «Fjern svaret», og fokus går til valget som var gjort (oppdragsgiver 17.11 i #2137, VS-U167)', async () => {
     const sendt = await svarskjemaet();
     await fireEvent.click(radio(/^Regningsarbeid, krevd/));
-    await ferdig();
-    await fireEvent.click(radio('Regningsarbeid'));
-    const gruppe = screen.getByRole('group', {
-      name: 'Ble det varslet uten ugrunnet opphold?, Valgfri',
-    });
+    await svarPaaVarselet('varsel-P1', 'Ingen innsigelse');
+    await fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Legg til innsigelse mot varselet etter punkt\u00a034.1.3',
+      })
+    );
+    const gruppe = omVarselet('saerskilt-P1');
     const fjern = () => within(gruppe).queryByRole('button', { name: /^Fjern svaret/ });
     expect(fjern()).toBeNull();
     // Kontrollsak: spørsmålet om oppgjørsformen er ikke valgfritt og har ingen knapp.
     expect(
-      within(radio('Regningsarbeid').closest('fieldset')!).queryByRole('button', {
+      within(radio(/^Regningsarbeid, krevd/).closest('fieldset')!).queryByRole('button', {
         name: /^Fjern svaret/,
       })
     ).toBeNull();
-    await fireEvent.click(
-      within(gruppe).getByRole('radio', {
-        name: 'Nei, justeringen begrenses',
-      })
-    );
+    await svarPaaVarselet('saerskilt-P1', 'Varselet kom for sent');
     expect(fjern()).toHaveAccessibleName(
-      'Fjern svaret på «Ble det varslet uten ugrunnet opphold?»'
+      'Fjern svaret på «Har du en innsigelse mot varselet om særskilt vederlagsjustering (punkt\u00a034.1.3)?»'
     );
     await fireEvent.click(fjern()!);
     expect(
@@ -305,18 +284,15 @@ describe('svaret på en kravpost etter en beregningsregel (#1756)', () => {
     ).toEqual([]);
     expect(fjern()).toBeNull();
     await vi.waitFor(() =>
-      expect(
-        within(gruppe).getByRole('radio', {
-          name: 'Nei, justeringen begrenses',
-        })
-      ).toHaveFocus()
+      expect(within(gruppe).getByRole('radio', { name: 'Varselet kom for sent' })).toHaveFocus()
     );
-    // Brevet har ikke noe standpunkt til varselet etter punkt 34.3.3.
-    await fireEvent.click(hovedvarselet('Ja'));
+    // Brevet har ikke noe standpunkt til varselet etter punkt 34.1.3.
+    await ferdig();
+    await fireEvent.click(radio('Regningsarbeid'));
+    await svarPaaVarselet('varsel-P2', 'Ingen innsigelse');
+    await hovedvarselet('Ingen innsigelse');
     await seBrevet();
     expect(sendt).toHaveLength(1);
-    expect(sendt[0]!.avsnitt.map((a) => a.laast).join(' ')).not.toMatch(
-      /varselet om justering av enhetsprisene/
-    );
+    expect(sendt[0]!.avsnitt.map((a) => a.laast).join(' ')).not.toMatch(/34\.1\.3/);
   });
 });

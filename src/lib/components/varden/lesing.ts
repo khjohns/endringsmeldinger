@@ -1,5 +1,9 @@
 import { innsigelsenIFristen } from '#kjerne/spor/frist/format.ts';
-import { innsigelsenIVederlaget } from '#kjerne/spor/vederlag/format.ts';
+import {
+  innsigelsenIVederlaget,
+  stedetForVarselet,
+  vederlagsvarsleneI,
+} from '#kjerne/spor/vederlag/format.ts';
 import { postenISvaret, posteneUtenFastBeloep } from '#kjerne/spor/vederlag/tekst.ts';
 import {
   lageneISvaret,
@@ -571,6 +575,14 @@ export function brevMedElement(u: Utledning, id: string): Brevet | null {
       if (!b) continue;
       for (const x of [...h.dokument.krav, ...h.dokument.svar, ...h.dokument.utsagn])
         kart.set(x.id, b);
+    }
+    // Varslene kravpostene bygger på, ligger i kravet og har brevet de viser til (VS-U146 punkt 9).
+    for (const h of u.journal) {
+      if (h.art !== 'dokument') continue;
+      for (const v of vederlagsvarsleneI(h.dokument)) {
+        const b = kart.has(v.id) ? null : brevet(u, stedetForVarselet(v));
+        if (b) kart.set(v.id, b);
+      }
     }
     elementenePerUtledning.set(u, kart);
   }
