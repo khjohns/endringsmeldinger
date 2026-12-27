@@ -161,18 +161,32 @@ it.each([
   }
 );
 
-it('kravposten byttes til varselet svaret gjelder for seg, og tilbake (VS-U146 punkt 11 og 16, GFK-U49)', () => {
-  const s = paaberopt();
-  const [a, b, c] = varsle(s, '34.1.3', 'Betong', 'Armering', 'Forskaling');
-  s.send('TE', vederlagskrav([{ ...SAERSKILT, varsler: [{ hjemmel: '34.1.3', ...a }] }]));
-  const paaB = leggFram(s, svarPaaVarselet(b!.varsel));
-  const paaC = leggFram(s, svarPaaVarselet(c!.varsel));
-  s.send('TE', { type: 'bytte_av_varsel', fra: a!.varsel, til: [b] });
-  s.send('TE', { type: 'bytte_av_varsel', fra: b!.varsel, til: [a] });
-  expect(postene(s)[0]!.varsler).toMatchObject([{ id: a!.varsel }]);
-  expect(paaB()).toEqual({ spor: 'vederlag', varsel: true, hva: 'endret' });
-  expect(paaC()).toBeNull();
-});
+it.each(['et kort brev', 'nye kravversjoner'])(
+  'kravposten byttes til varselet svaret gjelder for seg, og tilbake, i %s (VS-U146 punkt 11 og 16, GFK-U49)',
+  (hvordan) => {
+    const s = paaberopt();
+    const [a, b, c] = varsle(s, '34.1.3', 'Betong', 'Armering', 'Forskaling');
+    const krev = (varsel: typeof a, id?: string) =>
+      s.send(
+        'TE',
+        vederlagskrav([
+          { ...SAERSKILT, ...(id && { id }), varsler: [{ hjemmel: '34.1.3', ...varsel }] },
+        ])
+      );
+    krev(a);
+    const { id } = postene(s)[0]!;
+    const paaB = leggFram(s, svarPaaVarselet(b!.varsel));
+    const paaC = leggFram(s, svarPaaVarselet(c!.varsel));
+    if (hvordan === 'nye kravversjoner') for (const varsel of [b, a]) krev(varsel, id);
+    else {
+      s.send('TE', { type: 'bytte_av_varsel', fra: a!.varsel, til: [b] });
+      s.send('TE', { type: 'bytte_av_varsel', fra: b!.varsel, til: [a] });
+    }
+    expect(postene(s)[0]!.varsler).toMatchObject([{ id: a!.varsel }]);
+    expect(paaB()).toEqual({ spor: 'vederlag', varsel: true, hva: 'endret' });
+    expect(paaC()).toBeNull();
+  }
+);
 
 it('svaret på varselet i et trukket krav faller bort med påberopelsen, og ikke med et innlegg (VS-U146 punkt 16 og 20)', () => {
   const s = svikt();
