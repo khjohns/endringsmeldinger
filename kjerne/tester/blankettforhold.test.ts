@@ -485,19 +485,16 @@ describe('forholdet i brevene om vederlaget og fristen', () => {
   });
 
   // VS-U96 punkt 39, BL-23: et svar bare på varselet er ikke et svar på kravet.
-  describe('når byggherren bare svarer på varselet, avslår brevet ikke kravet (VS-U96 punkt 39)', () => {
-    const kravSomVarsel = FRISTKRAV;
-    const paaVarselet = (s: Sak) => ({
-      ...svar('frist', s.krav('frist'), { varslet_i_tide: false }, {}, null),
-      bare_varselet: true,
-    });
+  describe('når byggherren svarer på et selvstendig varsel, avslår brevet ikke kravet (VS-U146 punkt 16)', () => {
+    const varsel = { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] };
+    const paaVarselet = (id: string) => svar('frist', id, { varslet_i_tide: false }, {}, null);
     it('i samme brev som avslaget av forholdet', () => {
       const s = sak();
       s.send('TE', SVIKT);
-      s.send('TE', kravSomVarsel);
+      const id = (s.send('TE', varsel).data.utsagn as Data[])[0]!.id as string;
       const r = s.send('BH', {
         type: 'brev',
-        svar: [paaForholdet(s, { resultat: 'avslaatt' }), paaVarselet(s)],
+        svar: [paaForholdet(s, { resultat: 'avslaatt' }), paaVarselet(id)],
       });
       expect(erBlankett(r)).toBe(true);
       expect(brevet(r)).toContain('Byggherren bestrider å ha risikoen for forholdet (');
@@ -507,8 +504,8 @@ describe('forholdet i brevene om vederlaget og fristen', () => {
       const s = sak();
       s.send('TE', SVIKT);
       s.send('BH', avslag(s));
-      s.send('TE', kravSomVarsel);
-      const r = s.send('BH', { type: 'brev', svar: [paaVarselet(s)] });
+      const id = (s.send('TE', varsel).data.utsagn as Data[])[0]!.id as string;
+      const r = s.send('BH', { type: 'brev', svar: [paaVarselet(id)] });
       expect(erBlankett(r)).toBe(true);
       expect(brevet(r)).toContain(
         'I brev 2 av 3. oktober 2026 bestred byggherren å ha risikoen for forholdet.'

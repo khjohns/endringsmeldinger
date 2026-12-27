@@ -942,7 +942,14 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
             }),
           ],
         };
-        expect(() => s.rad('BH', raden)).toThrow('utregning: ukjent felt');
+        s.rad('BH', raden);
+        expect(s.u().forstaatt).toBe(false);
+        expect(
+          s
+            .u()
+            .begrensninger.map((b) => b.grunn)
+            .join(' ')
+        ).toContain('utregning: ukjent felt');
       });
     });
 
@@ -971,7 +978,7 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
         expect(laast(rad)[1]).toBe(
           `2 Vederlagsjustering\n\nP1\tNy fundamentering\tSpesifisert tilbud\tKrevd ${kr('125 000')}\n\n${ikkeAkseptert}`
         );
-        expect(laast(rad).join('\n\n')).not.toMatch(/godkjen/i);
+        expect(laast(rad).join('\n\n')).not.toMatch(/Godkjent beløp/);
         expect(laast(rad)).toHaveLength(3);
       });
 
@@ -997,7 +1004,7 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
         expect(s.u().forstaatt).toBe(true);
         expect(laast(rad)[2]).toBe(
           // LV-U107: delen sier hvilken innsigelse som ikke må føre frem.
-          `3 Vederlagsjustering\n\nDel 3 gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a034.1.2 annet ledd (del 2) ikke fører frem.\n\nP1\tNy fundamentering\tSpesifisert tilbud\tKrevd ${kr('125 000')}\n\n${ikkeAkseptert}`
+          `3 Vederlagsjustering\n\nP1\tNy fundamentering\tSpesifisert tilbud\tKrevd ${kr('125 000')}\n\n${ikkeAkseptert.replace('Godkjent Regningsarbeid', 'Godkjent Hvis innsigelsen etter punkt\u00a034.1.2 fører frem: Kravet er tapt\n\nGodkjent Hvis innsigelsen etter punkt\u00a034.1.2 ikke fører frem: Regningsarbeid')}`
         );
         // LV-U108: der følgen er at kravet er tapt, står det ikke noe beløp.
         expect(laast(rad)[1]).toContain('derfor er tapt.');

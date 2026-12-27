@@ -234,10 +234,10 @@ describe('svaret med kolonnene «Krevd» og «Godkjent» (eksempel 2, OV-U137, O
       'Byggherrens begrunnelse',
       'Ventetiden var over før varselet.',
       'Oppgjør Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.',
-      'Godkjent beløp hvis innsigelsen etter punkt 34.1.3 fører frem 0 kr',
-      'Godkjent beløp hvis innsigelsen etter punkt 34.1.3 ikke fører frem 30 000 kr',
       'Byggherrens begrunnelse',
       'Bare to av dagene skyldes omleggingen.',
+      'Godkjent beløp hvis innsigelsen etter punkt 34.1.3 fører frem 0 kr',
+      'Godkjent beløp hvis innsigelsen etter punkt 34.1.3 ikke fører frem 30 000 kr',
     ]);
   });
 });
@@ -274,8 +274,16 @@ describe('innsigelsene mot hele kravet (eksempel 3 og 5, LV-U107)', () => {
   });
 
   it.each([
-    ['140 000 kr og krav om tilbud for P2', [FAST_P1, REGNING], { P1: DELVIS, P2: KREVER_TILBUD }],
-    ['Krav om tilbud for P1', [REGNING], { P1: KREVER_TILBUD }],
+    [
+      'Hvis byggherren har risikoen: P1: Hvis innsigelsen etter punkt 34.1.2 fører frem: 0 kr. Hvis innsigelsen etter punkt 34.1.2 ikke fører frem: 140 000 kr. P2: Hvis innsigelsen etter punkt 34.1.2 fører frem: Kravet er tapt. Hvis innsigelsen etter punkt 34.1.2 ikke fører frem: Tilbud kreves',
+      [FAST_P1, REGNING],
+      { P1: DELVIS, P2: KREVER_TILBUD },
+    ],
+    [
+      'Hvis byggherren har risikoen: Hvis innsigelsen etter punkt 34.1.2 fører frem: Kravet er tapt. Hvis innsigelsen etter punkt 34.1.2 ikke fører frem: Tilbud kreves',
+      [REGNING],
+      { P1: KREVER_TILBUD },
+    ],
   ])(
     'krever byggherren et tilbud uten å nevne en oppgjørsform, sier sammendraget «%s», og tabellen «Tilbud kreves» (KA-U69, #3162)',
     (svaret, poster, vurderingene) => {
@@ -287,11 +295,7 @@ describe('innsigelsene mot hele kravet (eksempel 3 og 5, LV-U107)', () => {
           vederlagssvar(s, vurderingene, { hovedkrav_varslet_i_tide: false }),
         ],
       });
-      expect(linjene(r).find((l) => l.startsWith('3 Vederlagsjustering'))).toMatch(
-        new RegExp(
-          `\\t${svaret} hvis byggherren har risikoen og varselet etter punkt 34\\.1\\.2 kom i tide$`
-        )
-      );
+      expect(linjene(r).find((l) => l.startsWith('3 Vederlagsjustering'))).toContain(`\t${svaret}`);
       expect(delen(r, 'Vederlagsjustering').join('\n')).toContain('Tilbud kreves');
     }
   );
@@ -388,34 +392,27 @@ describe('forholdet, vederlaget og fristen i samme svar (BL-11, LV-U107)', () =>
   });
 });
 
-describe('svaret bare på varselet for kravpostene (VS-U96 punkt 38 og 39)', () => {
+describe('varselinnsigelsene i svaret på kravpostene (VS-U146 punkt 16)', () => {
   it('sammendraget har standpunktene per post og det justeringen forutsetter (BL-1, LV-U107)', () => {
     const { s } = medKravet([JUSTERT, { ...JUSTERT, beskrivelse: 'Graving' }], {});
-    const krav = s.krav('vederlag');
-    const [p1, p2] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!).map((p) => p.id);
+
     const r = s.send('BH', {
       type: 'brev',
       svar: [
         svar('forhold', s.krav('forhold'), { resultat: 'avslaatt' }),
-        {
-          ...svar(
-            'vederlag',
-            krav,
-            {
-              kravposter: [
-                { gjelder: p1, varslet_i_tide: false, godtar_justering: true },
-                { gjelder: p2, godtar_justering: false },
-              ],
-            },
-            {},
-            null
-          ),
-          bare_varselet: true,
-        },
+        vederlagssvar(
+          s,
+          {
+            P1: { aksepterer: true, varslet_i_tide: false, godtar_justering: true },
+            P2: { aksepterer: true, varslet_i_tide: true, godtar_justering: false },
+          },
+          { hovedkrav_varslet_i_tide: true },
+          null
+        ),
       ],
     });
     expect(linjene(r).find((l) => l.startsWith('2 ') && l.includes('\t'))).toBe(
-      '2 Varsel for kravpostene\tOppgjør etter justerte enhetspriser for P1 og P2\tP1: Byggherren gjør gjeldende at varselet etter punkt 34.3.3 kom for sent. Byggherren godtar at enhetsprisene justeres hvis byggherren har risikoen og varselet etter punkt 34.3.3 kom i tide. P2: Byggherren bestrider at enhetsprisene skal justeres.'
+      '2 Vederlagsjustering\tOppgjør etter justerte enhetspriser for P1 og P2\tHvis byggherren har risikoen: P1: Hvis innsigelsen etter punkt 34.3.3 fører frem: Justerte enhetspriser, begrenset til justeringen byggherren måtte forstå (punkt 34.3.3). Hvis innsigelsen etter punkt 34.3.3 ikke fører frem: Justerte enhetspriser. P2: Kontraktens enhetspriser'
     );
   });
 });

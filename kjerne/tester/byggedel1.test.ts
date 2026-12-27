@@ -181,7 +181,7 @@ describe('sammenfallet må stemme med standpunktene i brevet (MM-U43 punkt 8, #3
   it('et avslag lagret med sammenfall er ikke forstått; kontrollsak: slik kjernen skrev det', async () => {
     const { k, journal } = await medAvslaget();
     const med = endre(journal, k, 'S-v1', (e) => {
-      (e.beslutningsgrunnlag as Data).sammenfall = true;
+      e.godkjenner_hele_kravet = true;
     });
     expect(forstaatt(journal)).toBe(true);
     expect(forstaatt(med)).toBe(false);
@@ -215,11 +215,11 @@ describe('en virkning i et registrert svar gjelder et standpunkt i svaret (OV-U4
   it.each<[string, (k: Kjoering) => string]>([
     ['et krav', (k) => k.navn.id('K-v1')],
     ['en ID som ikke finnes', () => randomUUID()],
-  ])('en virkning for %s er ikke forstått', async (_navn, id) => {
+  ])('et standpunkt som viser til %s er ikke forstått', async (_navn, id) => {
     const { k, journal } = await medAvslaget();
     const med = endre(journal, k, 'S-v1', (e) => {
-      const b = e.beslutningsgrunnlag as { virkninger: Data[] };
-      b.virkninger.unshift({ standpunkt: id(k), lag: 1 });
+      const b = (e.standpunkter as Data[])[0]!;
+      b.gjelder = id(k);
     });
     expect(forstaatt(med)).toBe(false);
   });
