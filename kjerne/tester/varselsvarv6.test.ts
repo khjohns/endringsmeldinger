@@ -273,3 +273,43 @@ it('tar imot svar for seg på et senere fristvarsel mens kravet står', () => {
   expect(s.u().spor.frist.svarPaaVarsler.at(-1)!.gjelder).toBe(id);
   expect(laast(rad).join(' ')).toContain('33.4');
 });
+
+it('lagrer bare standpunktene som er gitt om enhetsprisene (VS-U167, VE-17)', () => {
+  const s = sak();
+  s.send('TE', PAABEROPELSE);
+  const { data } = s.send('TE', {
+    type: 'send_varsel',
+    varsler: [{ hjemmel: '34.3.3', arbeid: 'Graving' }],
+  });
+  const id = (data.utsagn as Data[])[0]!.id as string;
+  const svaret = (v: Data) => svar('vederlag', id, v, {}, null);
+  for (const verdi of ['nei', 0]) {
+    expect(
+      s.avvisning('BH', { type: 'brev', svar: [svaret({ godtar_justering: verdi })] })
+    ).toMatchObject({
+      regel: 'UGYLDIG_VURDERING',
+      melding: expect.stringContaining('godtar_justering'),
+    });
+  }
+  const første = s.send('BH', { type: 'brev', svar: [svaret({ godtar_justering: false })] });
+  const standpunktene = (første.data.svar as Data[])[0]!.standpunkter;
+  expect(standpunktene).toEqual([
+    expect.objectContaining({ art: 'justering', gjelder: id, godtar: false }),
+  ]);
+  expect(laast(første).join(' ')).toContain('justering');
+  const revider = (v: Data) =>
+    s.send('BH', {
+      type: 'revisjon',
+      erstatter: s.u().spor.vederlag.svarPaaVarsler.at(-1)!.id,
+      svar: svaret(v),
+    });
+  revider({ varslet_i_tide: false, godtar_justering: false });
+  expect(laast(revider({ varslet_i_tide: true, godtar_justering: true })).join(' ')).toContain(
+    'gir opp innsigelsen'
+  );
+  const siste = revider({ godtar_justering: true });
+  expect((siste.data.svar as Data[])[0]!.standpunkter).toEqual([
+    expect.objectContaining({ art: 'justering', gjelder: id, godtar: true }),
+  ]);
+  expect(s.u().forstaatt).toBe(true);
+});

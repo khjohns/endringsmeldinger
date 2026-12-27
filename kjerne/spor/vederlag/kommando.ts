@@ -98,10 +98,7 @@ import {
 } from '../../utledning/varslene.ts';
 import { datoenDetBleSendt } from '../../utledning/dagene.ts';
 import { varseletIDokumentet } from '../../utledning/dokumentene.ts';
-import {
-  harHattInnsigelseMotVarselet,
-  innsigelseneFoer,
-} from '../../utledning/innsigelser.ts';
+import { harHattInnsigelseMotVarselet, innsigelseneFoer } from '../../utledning/innsigelser.ts';
 import type {
   Innhold,
   Kommando,
@@ -558,10 +555,13 @@ export function feilIVurderingenePaaVarselet(
   varselet: Svaretsvarsel<Vederlagsvarselhjemmel>,
   p: Utledning
 ): Record<string, string> {
-  const staar = harHattInnsigelseMotVarselet(p, 'vederlag', varselet.id, varselet.hjemmel);
+  const harHatt = harHattInnsigelseMotVarselet(p, 'vederlag', varselet.id, varselet.hjemmel);
+  const staar = innsigelseneFoer(p, 'vederlag', varselet.id).some(
+    (i) => i.gjelder === varselet.id && i.hjemmel === varselet.hjemmel
+  );
   const v = s.vurderinger as Data;
   return {
-    ...avvisteFelt(() => kontrollerSvaretPaaVarselet(varselet.hjemmel, v, staar)),
+    ...avvisteFelt(() => kontrollerSvaretPaaVarselet(varselet.hjemmel, v, harHatt)),
     ...avvisteFelt(() => kontrollerInnsigelsenSomStaar('varselet', v, staar)),
   };
 }
