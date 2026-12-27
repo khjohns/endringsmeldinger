@@ -21,6 +21,11 @@ const besvart = (kommando: Kommando): string[] =>
 /** Sporet det første svaret i pakken gjelder. */
 export const sporet = (p: Sakspakke): Spor => svarene(p.kommando)[0]!.spor;
 
+export function venterISammeSpor(pakker: readonly Sakspakke[], kommando: Kommando) {
+  const spor = new Set(svarene(kommando).map((s) => s.spor));
+  return pakker.find((p) => p.kan_trekkes && svarene(p.kommando).some((s) => spor.has(s.spor)));
+}
+
 /** Handlingsnøklene for svarene som venter på godkjenning, og for nye svar på det samme. */
 export const svareneSomVenter = (pakker: readonly Sakspakke[]): string[] =>
   pakker

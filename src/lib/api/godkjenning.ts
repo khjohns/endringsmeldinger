@@ -2,7 +2,9 @@
 
 import { ApiError, apiFetch, prosjekthode } from './client';
 import type { ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
-import type { Kravspor, Sakskode, Spor, Underskriver } from '#kjerne/typer.ts';
+import type { Kravspor, Sakskode, Underskriver } from '#kjerne/typer.ts';
+import type { Kravendring } from '#kjerne/utledning/kravendring.ts';
+export type { Kravendring };
 
 /** Raden i køen, på tvers av prosjektene (U-4 i BF-56). `beloep` er `null` når verdien er ukjent. */
 export interface VentendeBrev {
@@ -57,13 +59,6 @@ export interface Handling {
   kommentar: string | null;
   fullmakt: Fullmakt | null;
   event_id: string | null;
-}
-
-export interface Kravendring {
-  spor: Spor;
-  /** Svaret gjelder et varsel og ikke et krav eller påberopelsen. */
-  varsel: boolean;
-  hva: 'endret' | 'ny_dato' | 'trukket' | 'falt_bort';
 }
 
 /** Pakken i saken, slik teamet og godkjenneren ser den på siden for saken. */

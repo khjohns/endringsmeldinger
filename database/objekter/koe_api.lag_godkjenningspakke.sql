@@ -35,8 +35,11 @@ BEGIN
   IF EXISTS (
        SELECT 1 FROM koe.godkjenningspakke p
         CROSS APPLY koe_sikkerhet.aapen_pakke(p.pakke_id) a
+        CROSS APPLY OPENJSON(p.brev, 'strict $.kommando.svar') WITH (spor nvarchar(20) 'strict $.spor') ventende
+        JOIN OPENJSON(@brev, 'strict $.kommando.svar') WITH (spor nvarchar(20) 'strict $.spor') nytt
+          ON nytt.spor = ventende.spor
         WHERE p.sak_id = @sak_id)
-    THROW 51409, N'Byggherren har en åpen pakke i saken', 1;
+    THROW 51409, N'Byggherren har alt et svar til godkjenning i samme spor', 1;
   IF @forrige_pakke_id IS NOT NULL AND EXISTS (
        SELECT 1 FROM koe.godkjenningspakke WHERE forrige_pakke_id = @forrige_pakke_id)
     THROW 51409, N'Den forrige pakken er alt erstattet', 1;

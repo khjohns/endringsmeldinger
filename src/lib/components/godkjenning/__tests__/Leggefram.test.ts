@@ -16,6 +16,7 @@ vi.mock('#lib/api/godkjenning.ts', async (original) => ({ ...(await original()),
 import { ApiError, NETTFEIL } from '#lib/api/client.ts';
 import type { Framlegging, Handling, Sakspakke } from '#lib/api/godkjenning.ts';
 import { BREVFELTENE, type ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
+import FramleggingPanel from '../Framlegging.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import { merkInnlogget, utkastlager } from '#lib/components/varden/lagredeutkast.ts';
 import { registrerOppsett } from '#lib/components/varden/__tests__/vardenOppsett.ts';
@@ -278,6 +279,44 @@ describe('framleggingen', () => {
     ).toBeVisible();
     expect(await waitFor(tekstfeltet)).toHaveValue('Tegningene kom i tide.');
   });
+
+  it.each(['frist', 'vederlag'])(
+    'et brev om forholdet og vederlaget venter når svaret på %s legges fram (GFK-U40)',
+    async (spor) => {
+      const { kjernesak, demosak } = lagSaken();
+      await kjernesak.last();
+      const godkjenning = lagSaksgodkjenning({ prosjektId: 'p-1', sakId: demosak.sakId });
+      const vederlag = { spor: 'vederlag', gjelder: 'k' };
+      lagre({
+        kommando_id: 'samlet',
+        expected_version: kjernesak.versjon!,
+        kommando: { type: 'brev', svar: [{ spor: 'forhold', gjelder: 'p' }, vederlag] },
+        godkjenner_id: NINA.id,
+        stilling: null,
+        kommentar: null,
+      });
+      await godkjenning.hent();
+      render(FramleggingPanel, {
+        kjernesak,
+        godkjenning,
+        versjon: kjernesak.versjon,
+        forrige: null,
+        kommando: { type: 'brev', svar: [spor === 'frist' ? { spor, gjelder: 'f' } : vederlag] },
+        onleggerfram: vi.fn(),
+        onlagtfram: vi.fn(),
+        onendret: vi.fn(),
+        ontilsaken: vi.fn(),
+      });
+      await screen.findByRole('radio', { name: /Ola Berg/ });
+      if (spor === 'frist') expect(knapp(LEGG_FRAM)).toBeEnabled();
+      else {
+        expect(
+          screen.getByText(/Et annet brev i saken er til godkjenning hos Nina Solli/)
+        ).toBeVisible();
+        expect(screen.queryByRole('button', { name: LEGG_FRAM })).toBeNull();
+      }
+    }
+  );
 
   it('venter teamet alt på et brev i saken, sier siden hvem som har det (SVAR_VENTER_ALT)', async () => {
     await vis();

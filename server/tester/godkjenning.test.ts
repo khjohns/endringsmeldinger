@@ -59,6 +59,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
   let server: KjorendeServer;
   /** Et medlem til i byggherrens team, som godkjenner svarene. */
   let godkjenner: Testbruker;
+  const lista = (sakId: string) => `/api/kjerne/saker/${sakId}/godkjenninger`;
   /** Et team til på byggherrens side, med den eksterne rådgiveren. */
   const raadgiverne = randomUUID();
   const raadgiver: Testbruker = {
@@ -680,6 +681,34 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       expect(lagt.svar.status, JSON.stringify(lagt.svar.kropp)).toBe(201);
       return lagt;
     };
+    it.each([false, true])(
+      'to team legger fram svar samtidig, med overlapp i vederlaget: %s (GFK-U40, GFK-U48)',
+      async (overlapp) => {
+        const { sakId, svaret, avslaget } = await medVarsletVederlagskrav();
+        const begge = { type: 'brev', svar: [...avslaget.svar, ...svaret.svar] };
+        const versjon = (await journalen(sakId)).length;
+        const forbered = async (bruker: Testbruker, kommando: Record<string, unknown>) => ({
+          expected_version: versjon,
+          kommando_id: randomUUID(),
+          kommando: { ...kommando, ...(await sett(bruker, sakId, kommando)) },
+          godkjenner_id: godkjenner.id,
+          stilling: 'Prosjektleder',
+        });
+        const a = await forbered(o.bh, svaret);
+        const b = await forbered(raadgiver, overlapp ? begge : avslaget);
+        const svar = await Promise.all([
+          send(o.bh, lista(sakId), a),
+          send(raadgiver, lista(sakId), b),
+        ]);
+        expect(svar.map((r) => r.status).sort()).toEqual(overlapp ? [201, 409] : [201, 201]);
+        if (overlapp)
+          expect(svar.find((r) => r.status === 409)?.kropp.error).toBe('SVAR_VENTER_ALT');
+        expect((await send(raadgiver, lista(sakId))).kropp.godkjenninger).toHaveLength(
+          overlapp ? 1 : 2
+        );
+      }
+    );
+
     type Varslet = Awaited<ReturnType<typeof medVarsletVederlagskrav>>;
     const bytterTil = ({ brukt, ubrukt }: Varslet) => ({
       type: 'bytte_av_varsel',
@@ -1209,7 +1238,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
   });
 
   describe('svaret hører til byggherren og ikke til ett team (GFK-U48)', () => {
-    const lista = (sakId: string) => `/api/kjerne/saker/${sakId}/godkjenninger`;
     /** Kjører `arbeid` mens brukeren også er med i det andre av byggherrens team. */
     async function iBeggeTeam<T>(bruker: Testbruker, arbeid: () => Promise<T>): Promise<T> {
       const foer = o.teammedlemmer[raadgiverne]!;
@@ -1285,7 +1313,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
         expect((await send(godkjenner, `${ny.sti}/godkjenn`, kropp)).status).toBe(201);
       }));
 
-    it('byggherren har høyst ett svar til godkjenning i saken, også fra to team', async () => {
+    it('byggherren har høyst ett svar til godkjenning i saken, også fra to team, når begge svarer på forholdet (GFK-U40)', async () => {
       const lagt = await leggFram();
       const lest = (await send(o.bh, lagt.sti)).kropp.godkjenning as { kommando: object };
       const brev = await sett(raadgiver, lagt.sakId, lest.kommando as Record<string, unknown>);
@@ -1968,7 +1996,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
   });
 
   describe('samtidige og gjentatte forsøk', () => {
-    it('byggherren har høyst ett svar til godkjenning i saken, også når to legges fram samtidig', async () => {
+    it('byggherren har høyst ett svar på forholdet til godkjenning i saken, også når to legges fram samtidig', async () => {
       const { sakId, kommando } = await medAvslaget();
       const brev = { ...kommando, ...(await sett(o.bh, sakId, kommando)) };
       const nytt = () =>
