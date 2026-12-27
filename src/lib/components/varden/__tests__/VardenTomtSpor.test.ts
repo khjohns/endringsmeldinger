@@ -100,7 +100,8 @@ describe('et spor uten varsel eller krav (BF-51)', () => {
     expect(raden.getByText('Gis i dette brevet.')).toBeTruthy();
     // #3017: virkningen står når varselet gis i brevet, også uten datoen for klar over forholdet.
     expect(raden.getByText('Kravet kan tapes hvis varselet kommer for sent.')).toBeTruthy();
-    expect(raden.queryByRole('button', { name: 'Varselet er gitt før' })).toBeNull();
+    // VS-U146 punkt 9: kravposten kan også vise til påberopelsen i brev 1, som varslet etter en annen bestemmelse.
+    expect(raden.getByRole('button', { name: 'Varselet er gitt før' })).toBeTruthy();
     expect(
       screen.getByRole('heading', { level: 2, name: /^Krav om vederlagsjustering/ })
     ).toBeTruthy();

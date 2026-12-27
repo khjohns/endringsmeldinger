@@ -311,7 +311,9 @@ describe('datoen i vederlagskravet (BF-48 variant B)', () => {
     await fireEvent.click(await screen.findByRole('button', { name: /^Oppdater kravet/ }));
     expect(screen.queryByLabelText(FELTET)).toBeNull();
     expect(
-      screen.getByText('Klar over utgiftene 25. september 2026, oppgitt i brev 6.')
+      screen.getByText(
+        'Klar over utgiftene ved produktivitetstap 25. september 2026, oppgitt i brev 6.'
+      )
     ).toBeTruthy();
     await aapneForbeholdet();
     await fireEvent.input(screen.getByRole('textbox', { name: /Forbehold/ }), {

@@ -4,6 +4,7 @@ import { KORRESPONDANSETYPEN } from '#kjerne/frosset/tekst.ts';
 import type { Betegnelse } from '#kjerne/utledning/visning.ts';
 import type { Korrespondansetype, Oppgjoersform, Part, Spor } from '#kjerne/typer.ts';
 import { OPPGJOERSHJEMMEL } from '#kjerne/spor/vederlag/format.ts';
+import type { Utgiftene } from '#lib/kjernesak/vederlagskrav.ts';
 import type { Brevet, Brevref, OppgittDato } from '../lesing';
 import { STOERSTE_VEDLEGG } from '../vedlegg';
 import { dato, haerdet } from './format';
@@ -96,10 +97,23 @@ export const brevrefMedDatoenStor = (b: Brevref, sendt: string) => stor(brevrefM
 export const brevhode = (b: Pick<Brevet, 'merking' | 'art' | 'brevtittel'>) =>
   b.merking === null ? brevtittel(b) : `${b.merking} · ${brevtittel(b)}`;
 
-export const OPPGITT: Record<OppgittDato['hva'], string> = haerdet({
+/** Utgiftene etter punkt 34.1.3 i navnet på datoen (U-2 i BF-48, U-7 i BF-52). */
+const UTGIFTENE_I_DATOEN: Record<Utgiftene, string> = {
+  produktivitet: 'utgiftene ved produktivitetstap',
+  rigg_og_drift: 'utgiftene til rigg og drift',
+};
+export const klarOverUtgiftene = (utgifter: Utgiftene) =>
+  `Klar over ${UTGIFTENE_I_DATOEN[utgifter]}`;
+
+/** Navnet på datoen parten har oppgitt. */
+export const oppgittDato = (d: Pick<OppgittDato, 'hva' | 'utgifter'>): string =>
+  d.hva === 'klar_over_utgiftene'
+    ? klarOverUtgiftene(d.utgifter ?? 'produktivitet')
+    : OPPGITT[d.hva];
+
+export const OPPGITT: Record<Exclude<OppgittDato['hva'], 'klar_over_utgiftene'>, string> = haerdet({
   paalegg_mottatt: 'Pålegget mottatt',
   klar_over_forholdet: 'Klar over forholdet',
-  klar_over_utgiftene: 'Klar over utgiftene ved produktivitetstap',
   mottatt: 'Dokumentet mottatt',
 });
 

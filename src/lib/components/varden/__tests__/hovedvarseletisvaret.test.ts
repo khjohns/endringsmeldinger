@@ -2,9 +2,9 @@
  * Standpunktet etter punkt 34.1.2 i kommandoen fra skjemaene for svaret, mot det kjernen krever og
  * leser av samme journal (punkt 6 i andre runde i #2763). Kilden er VS-U146 punkt 8, 12, 13 og 16.
  *
- * `Varselsvar`, `Varslenesvar` og `Varselbrevsvar` har ikke noe svar lagt til, så kommandoen derfra
- * sendes alltid fra løsningen. Testene kjører `varselsvaret` (`Varselsvar`). `varslenesvaret` og
- * `varselbrevsvaret` bruker samme utfylling og er ikke kjørt her. Et svar lagt til åpner
+ * `Varselsvar` og `Varselbrevsvar` har ikke noe svar lagt til, så kommandoen derfra
+ * sendes alltid fra løsningen. Testene kjører `varselsvaret` (`Varselsvar`). `varselbrevsvaret`
+ * bruker samme utfylling og er ikke kjørt her. Et svar lagt til åpner
  * svarskjemaet for kravet, og den siste gruppen kjører `vederlagssvaret` (`Vederlagssvar`).
  */
 
@@ -46,7 +46,7 @@ function medForsteSvar(varselet: Record<string, unknown>) {
 /** Det nye svaret skjemaet bygger når byggherren gjentar innsigelsen mot varselet. */
 const nyttSvar = (s: Sak, varsel: string) =>
   varselsvaret(
-    { ...tomtVarselsvar(), varsletITide: false },
+    { ...tomtVarselsvar(), omVarselet: 'for_sent' },
     varseletSvaretPaa(s.u(), varsel)!,
     KJERNE.regler
   );
@@ -56,7 +56,6 @@ const etter3412 = (s: Sak) => standpunkteneTilVarslene(s.u()).filter((x) => x.hj
 describe('punkt 6 i #2763: svaret på et varsel gjelder bare det varselet (VS-U146 punkt 8 og 16)', () => {
   it('svaret på varselet etter punkt 34.4 har ikke noe standpunkt etter punkt 34.1.2, og kjernen avviser et svar med det', () => {
     const { s, varsel } = medForsteSvar({ hjemmel: '34.4', arbeid: 'Graving' });
-    expect(varseletSvaretPaa(s.u(), varsel)?.hovedvarseletFoer).toBeUndefined();
     const kommandoen = nyttSvar(s, varsel) as unknown as {
       svar: { vurderinger: Record<string, unknown> };
     };

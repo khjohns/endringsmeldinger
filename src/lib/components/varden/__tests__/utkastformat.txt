@@ -1,4 +1,4 @@
-UTKASTFORMAT 3
+UTKASTFORMAT 4
 
 UtkastAv<"forholdssvar">
   art: "forholdssvar"
@@ -165,9 +165,11 @@ Varslingsvalg
 
 Varselrad<"34.1.3" | "34.3.3" | "34.4" | "34.1.2">
   arbeid: string
+  gjelder: string
   hjemmel: "34.1.2" | "34.1.3" | "34.3.3" | "34.4"
   klarOver: string
   noekkel: string
+  utgifter: "produktivitet" | "rigg_og_drift" | null
 
 UtkastAv<"fristkrav">
   art: "fristkrav"
@@ -234,6 +236,7 @@ UtkastAv<"varselbytte">
 
 Byttevalg
   forklaring: string
+  poster?: [string] | undefined
   varsel: null | string
 
 UtkastAv<"varselretting">
@@ -244,6 +247,19 @@ UtkastAv<"varselretting">
   sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
   valg: Korrigeringsvalg
+
+UtkastAv<"varselhenvisning">
+  art: "varselhenvisning"
+  framlagt?: [{ pakke: string; valg: string; }] | undefined
+  gjelder: string
+  id: string
+  sendes?: [Sending] | undefined
+  spor: "forhold" | "frist" | "vederlag"
+  valg: Henvisningsbrevvalg
+
+Henvisningsbrevvalg
+  forklaring: string
+  varsler: [string]
 
 UtkastAv<"nyversjon">
   art: "nyversjon"
@@ -317,30 +333,7 @@ Varselsvalg
   begrunnelser: Record<string, string>
   forbehold: string
   godtarJustering: false | null | true
-  hovedvarseletITide?: false | null | true | undefined
-  varsletITide: false | null | true
-
-UtkastAv<"varslenesvar">
-  art: "varslenesvar"
-  framlagt?: [{ pakke: string; valg: string; }] | undefined
-  gjelder: string
-  id: string
-  sendes?: [Sending] | undefined
-  spor: "forhold" | "frist" | "vederlag"
-  valg: Varslenesvalg
-
-Varslenesvalg
-  begrunnelser: Record<string, string>
-  forbehold: string
-  hovedvarseletITide?: false | null | true | undefined
-  poster: Record<string, Postvarselvalg>
-
-Record<string, Postvarselvalg>
-  [ ]: Postvarselvalg
-
-Postvarselvalg
-  godtarJustering: false | null | true
-  varsletITide: false | null | true
+  omVarselet: "for_sent" | "for_sent_og_mangler" | "ingen" | "mangler" | null
 
 UtkastAv<"varselbrevsvar">
   art: "varselbrevsvar"

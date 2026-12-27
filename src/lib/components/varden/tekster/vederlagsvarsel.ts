@@ -32,6 +32,17 @@ export const VEDERLAGSVARSEL = haerdet({
       mangler: 'Mangler arbeidet varselet gjelder',
     },
   } satisfies Record<Kravpostvarselhjemmel, Record<string, string>>,
+  /** Varselet etter § 34.1.3 gjelder én type utgifter (VS-U146 punkt 8). */
+  utgifter: {
+    spoersmaal: 'Hvilke utgifter gjelder varselet?',
+    produktivitet: 'Nedsatt produktivitet eller forstyrrelser på annet arbeid',
+    rigg_og_drift: 'Rigg, drift og kapitalytelser',
+    etikett: 'Hva gjelder utgiftene?',
+    hjelp:
+      'Står i brevet. Lag ett varsel for hver type utgifter, så du senere kan si hvilket varsel en kravpost gjelder.',
+    velg: 'Velg hvilke utgifter varselet gjelder.',
+    mangler: 'Mangler hva utgiftene gjelder',
+  },
   leggTil: 'Legg til et varsel',
   endre: KRAVSKJEMA.endre,
   ferdig: KRAVSKJEMA.ferdig,
@@ -39,7 +50,6 @@ export const VEDERLAGSVARSEL = haerdet({
   endreRaden: (navn: string) => `Endre ${liten(navn)}`,
   fjernRaden: (navn: string) => `Fjern ${liten(navn)}`,
   gjelderHele: KRAVSKJEMA.gjelderHele,
-  gjelderSaerskilt: 'Gjelder den særskilte vederlagsjusteringen',
   /** Et varsel som alt er gitt i saken (U-3, D-2). */
   gitt: (navn: string, b: Brevref | null, arbeid: string | undefined) =>
     `${navn} er gitt${b ? ` i ${brevref(b)}` : ''}${arbeid ? `: ${arbeid}` : ''}.`,

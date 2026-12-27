@@ -7,12 +7,12 @@ import type { Fristkravvalg } from './fristkrav';
 import type { Fristsvarvalg } from './fristsvar';
 import type {
   Byttevalg,
+  Henvisningsbrevvalg,
   Innleggsvalg,
   Korrigeringsvalg,
   Svarvalg,
   Varselbrevvalg,
   Varselsvalg,
-  Varslenesvalg,
   Versjonsvalg,
 } from './kommandoer';
 import type { Lagttilvalg } from './korrespondansen';
@@ -36,10 +36,10 @@ export interface Utkastvalg {
   kunnskapsdato: Korrigeringsvalg;
   varselbytte: Byttevalg;
   varselretting: Korrigeringsvalg;
+  varselhenvisning: Henvisningsbrevvalg;
   nyversjon: Versjonsvalg;
   paaberopelse: Paaberopelsesskjema;
   varselsvar: Varselsvalg;
-  varslenesvar: Varslenesvalg;
   varselbrevsvar: Varselbrevvalg;
   innlegg: Innleggsvalg;
   korrespondanse: Lagttilvalg;

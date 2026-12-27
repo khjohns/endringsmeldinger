@@ -1,7 +1,7 @@
 /**
  * Byggherrens svar på flere varsler i samme brev, i ett svarskjema og ett brev (M-5 og U-8 i BF-37,
  * #2451), med kjernen i minnet. Brevet har ett svar per varsel med varselet i `gjelder` (svaret
- * 27.11 i #2451, VS-U96 punkt 32 og 33).
+ * 27.11 i #2451, VS-U146 punkt 16).
  */
 
 import '@testing-library/jest-dom/vitest';
@@ -17,7 +17,6 @@ import {
   SAK,
   linje,
   medGrunnlag,
-  opprettet,
   skrevet,
 } from '#lib/kjernesak/__tests__/provejournal.ts';
 import type { TilBrevkontrollen } from '#lib/components/varden/Brevkontroll.svelte';
@@ -81,44 +80,6 @@ const raden = (nr: number) =>
 
 afterEach(cleanup);
 
-it.each(['34.1.3', '34.4'] as const)(
-  'bare standpunkt etter punkt 34.1.2 i svaret på punkt %s gir beskjed om at varselet må besvares (VS-U100)',
-  async (hjemmel) => {
-    const medSvikt = skrevet([opprettet], 'TE', {
-      type: 'krav',
-      spor: 'forhold',
-      innhold: {
-        hovedkategori: 'svikt',
-        underkategori: 'grunnforhold',
-        klar_over_forholdet: '2026-09-25',
-      },
-      utdypning: 'Fjell der grunnundersøkelsen viste løsmasser.',
-    });
-    const sendt = await svarskjemaet(
-      skrevet(medSvikt, 'TE', {
-        type: 'send_varsel',
-        varsler: [
-          hjemmel === '34.4' ? { hjemmel, arbeid: GRAVING } : { hjemmel },
-          { hjemmel: '34.4', arbeid: FJERNVARME },
-        ],
-      })
-    );
-    await fireEvent.click(raden(1).getByRole('radio', { name: 'Nei, kravet er tapt' }));
-    await seBrevet();
-    expect(sendt).toHaveLength(0);
-    const feil = screen.queryByRole('link', {
-      name:
-        hjemmel === '34.4'
-          ? 'Ta stilling til varselet.'
-          : 'Velg om varselet ble gitt uten ugrunnet opphold.',
-    });
-    expect(feil).not.toBeNull();
-    const felt = feil!.getAttribute('href')!.slice(1);
-    expect(document.getElementById(felt)).toBeInTheDocument();
-    expect(felt).toMatch(/-varsel$/);
-  }
-);
-
 describe('byggherrens svar på to varsler i samme brev (M-5 og U-8 i BF-37, #2451)', () => {
   it('skjemaet har én rad per varsel, med arbeidet under navnet (U-8)', async () => {
     await svarskjemaet(toRegningsarbeid());
@@ -131,34 +92,30 @@ describe('byggherrens svar på to varsler i samme brev (M-5 og U-8 i BF-37, #245
     expect(overskrift.closest('section')).toHaveAccessibleName(/^1\. Varselet .+ pkt\.\s34\.4$/);
   });
 
-  it('uten standpunkt til noe varsel er det ikke noe å sende (prototypen `#svar`)', async () => {
+  it('uten standpunkt til noe varsel er det ikke noe å sende (VS-U146 punkt 16)', async () => {
     const sendt = await svarskjemaet(toRegningsarbeid());
     await seBrevet();
     expect(sendt).toHaveLength(0);
     expect(
-      screen.getByRole('link', { name: 'Ta stilling til minst ett varsel.' })
+      screen.getByRole('link', { name: /^Gjør gjeldende minst én innsigelse/ })
     ).toBeInTheDocument();
   });
 
-  it('de like knappene beskrives av varselet og setningen de gjelder (#3338)', async () => {
+  it('de like spørsmålene står hver i sin region med navnet på varselet (#3338)', async () => {
     await svarskjemaet(toRegningsarbeid());
-    const knappen = (nr: number) =>
-      raden(nr).getByRole('button', {
-        name: 'Totalentreprenøren varslet ikke før arbeidet ble igangsatt',
-      });
-    expect(knappen(1)).toHaveAccessibleDescription(/^1\. Varselet .+ Ingen innsigelse\.$/);
-    expect(knappen(2)).toHaveAccessibleDescription(/^2\. Varselet .+ Ingen innsigelse\.$/);
+    const regionene = screen
+      .getAllByRole('group', { name: /^Har du en innsigelse mot varselet\?/ })
+      .map((x) => x.closest('section'));
+    expect(regionene).toHaveLength(2);
+    expect(regionene[0]).toHaveAccessibleName(/^1\. Varselet/);
+    expect(regionene[1]).toHaveAccessibleName(/^2\. Varselet/);
   });
 
-  it('svaret på det ene varselet er ett svar i brevet, med det varselet i `gjelder` (VS-U96 punkt 32)', async () => {
+  it('svaret på det ene varselet er ett svar i brevet, med det varselet i `gjelder` (VS-U146 punkt 16)', async () => {
     const journal = toRegningsarbeid();
     const [, fjernvarme] = varsleneI(journal);
     const sendt = await svarskjemaet(journal);
-    await fireEvent.click(
-      raden(2).getByRole('button', {
-        name: 'Totalentreprenøren varslet ikke før arbeidet ble igangsatt',
-      })
-    );
+    await fireEvent.click(raden(2).getByRole('radio', { name: 'Varselet kom for sent' }));
     await seBrevet();
     expect(sendt).toHaveLength(1);
     expect(kommandoen(sendt[0]!)).toMatchObject({
@@ -172,16 +129,8 @@ describe('byggherrens svar på to varsler i samme brev (M-5 og U-8 i BF-37, #245
     const journal = toRegningsarbeid();
     const [graving, fjernvarme] = varsleneI(journal);
     const sendt = await svarskjemaet(journal);
-    await fireEvent.click(
-      raden(1).getByRole('button', {
-        name: 'Totalentreprenøren varslet ikke før arbeidet ble igangsatt',
-      })
-    );
-    await fireEvent.click(
-      raden(2).getByRole('button', {
-        name: 'Totalentreprenøren varslet ikke før arbeidet ble igangsatt',
-      })
-    );
+    await fireEvent.click(raden(1).getByRole('radio', { name: 'Varselet kom for sent' }));
+    await fireEvent.click(raden(2).getByRole('radio', { name: 'Varselet kom for sent' }));
     await fireEvent.input(raden(2).getByRole('textbox', { name: /^Begrunnelse/ }), {
       target: { value: 'Arbeidet var i gang.' },
     });
@@ -210,12 +159,12 @@ describe('byggherrens svar på to varsler i samme brev (M-5 og U-8 i BF-37, #245
   });
 });
 
-describe('svaret på varselet om justering av enhetsprisene i et brev med flere varsler (VS-U77 punkt 30)', () => {
+describe('svaret på varselet om justering av enhetsprisene i et brev med flere varsler (VS-U146 V7)', () => {
   it('har byggherren tatt stilling til varselet, må justeringen også besvares', async () => {
     const sendt = await svarskjemaet(
       iEttBrev({ hjemmel: '34.3.3', arbeid: GRAVING }, { hjemmel: '34.4', arbeid: FJERNVARME })
     );
-    await fireEvent.click(raden(1).getByRole('radio', { name: 'Ja' }));
+    await fireEvent.click(raden(1).getByRole('radio', { name: 'Ingen innsigelse' }));
     await seBrevet();
     expect(sendt).toHaveLength(0);
     expect(
@@ -228,7 +177,7 @@ describe('svaret på varselet om justering av enhetsprisene i et brev med flere 
     ]);
   });
 
-  it('med bare justeringen besvart kan svaret sendes, fordi kjernen ikke krever standpunktet til varselet (VS-U57, #2840)', async () => {
+  it('med bare justeringen besvart kan svaret sendes, fordi kjernen ikke krever standpunktet til varselet (VS-U146 V7, #2840)', async () => {
     const sendt = await svarskjemaet(
       iEttBrev({ hjemmel: '34.3.3', arbeid: GRAVING }, { hjemmel: '34.4', arbeid: FJERNVARME })
     );
@@ -259,7 +208,7 @@ describe('svaret på varslene i Varden (M-5 i BF-37)', () => {
     expect(raden(2).getByText(`Arbeidet varselet gjelder: ${FJERNVARME}`)).toBeInTheDocument();
   });
 
-  it('etter svaret på det ene varselet står svaret på det andre for seg (VS-U96 punkt 33)', async () => {
+  it('etter svaret på det ene varselet står svaret på det andre for seg (VS-U146 punkt 16)', async () => {
     const journal = toRegningsarbeid();
     const [graving] = varsleneI(journal);
     const besvart = skrevet(journal, 'BH', {

@@ -23,12 +23,14 @@ const ALLE = ['34.4', '34.3.3', '34.1.2', '34.1.3'] as const;
 /** Kjernens predikat i lesepunktet, som `Vederlagsvarsel.svelte` sender den inn som. */
 const etterBrevet = ((k: unknown, d: string) =>
   etterBrevetIKjernen(k as never, d) !== null) as never;
+/** Et varsel etter punkt 34.1.3 sier hvilke utgifter det gjelder (VS-U146 punkt 8). */
+const UTGIFTENE = { utgifter: 'produktivitet', gjelder: 'Betongarbeid i akse 4–6' } as const;
 const brev = (): Varslingsvalg => {
   const v = startvarsling('34.4');
   v.rader[0]!.arbeid = 'Ekstra graving i grøften ved kum 4';
   const r = nyVarselrad(v, '34.4');
   r.arbeid = '  Omlegging av fjernvarmerør  ';
-  v.rader.push(r, nyVarselrad(v, '34.1.3'));
+  v.rader.push(r, { ...nyVarselrad(v, '34.1.3'), ...UTGIFTENE });
   return v;
 };
 
@@ -39,17 +41,17 @@ describe('kommandoen for varslene (BF-37)', () => {
       varsler: [
         { hjemmel: '34.4', arbeid: 'Ekstra graving i grøften ved kum 4' },
         { hjemmel: '34.4', arbeid: 'Omlegging av fjernvarmerør' },
-        { hjemmel: '34.1.3' },
+        { hjemmel: '34.1.3', ...UTGIFTENE },
       ],
     });
   });
 
-  it('datoen etter punkt 34.1.3 følger bare det varselet (U-1 i BF-48, VS-U86 punkt 12)', () => {
+  it('datoen etter punkt 34.1.3 følger bare det varselet (U-1 i BF-48, VS-U146 punkt 17)', () => {
     const v = startvarsling('34.1.3');
-    v.rader[0]!.klarOver = '2026-10-10';
+    Object.assign(v.rader[0]!, UTGIFTENE, { klarOver: '2026-10-10' });
     v.rader.push({ ...nyVarselrad(v, '34.1.2'), klarOver: '2026-10-11' });
     expect(varslingen(v).varsler).toEqual([
-      { hjemmel: '34.1.3', klar_over_utgiftene: '2026-10-10' },
+      { hjemmel: '34.1.3', klar_over_utgiftene: '2026-10-10', ...UTGIFTENE },
       { hjemmel: '34.1.2' },
     ]);
   });
@@ -70,6 +72,15 @@ describe('det som mangler (BF-37)', () => {
     expect(manglerIVarslingen(v, 'x', navnet, '2026-11-26', ALLE, etterBrevet)).toEqual([]);
   });
 
+  it('et varsel etter punkt 34.1.3 må si hvilke utgifter det gjelder (VS-U146 punkt 8)', () => {
+    const v = startvarsling('34.1.3');
+    const feltene = () =>
+      manglerIVarslingen(v, 'x', navnet, '2026-11-26', ALLE, etterBrevet).map((m) => m.felt);
+    expect(feltene()).toEqual(['x-utgifter-varsel-1', 'x-gjelder-varsel-1']);
+    Object.assign(v.rader[0]!, UTGIFTENE);
+    expect(feltene()).toEqual([]);
+  });
+
   it('et brev uten varsler sendes ikke («Ugyldig valg og avbrudd» i BF-37)', () => {
     const v = startvarsling('34.4');
     v.rader = [];
@@ -80,7 +91,7 @@ describe('det som mangler (BF-37)', () => {
 
   it('en dato etter punkt 34.1.3 etter datoen brevet sendes, stoppes ved feltet, og samme dag går (U-6 i BF-48, VS-U83)', () => {
     const v = startvarsling('34.1.3');
-    v.rader[0]!.klarOver = '2026-11-27';
+    Object.assign(v.rader[0]!, UTGIFTENE, { klarOver: '2026-11-27' });
     expect(
       manglerIVarslingen(v, 'x', navnet, '2026-11-26', ALLE, etterBrevet).map((m) => m.felt)
     ).toEqual(['x-klar-over-varsel-1']);
@@ -104,6 +115,11 @@ describe('bestemmelsene skjemaet tilbyr (D-2 i BF-37)', () => {
   it('følger handlingene kjernen tilbyr', () => {
     expect(handlingsnoekkel('34.1.2')).toBe('sende_varsel:vederlag');
     expect(tilbudteHjemler(handlinger)).toEqual(['34.4', '34.1.2']);
+  });
+
+  it('varselet etter punkt 34.1.3 kan stå i flere rader, for hver type utgifter (VS-U146 punkt 8)', () => {
+    const v = startvarsling('34.1.3');
+    expect(hjemlerForRaden(v, null, ['34.1.3', '34.1.2'])).toEqual(['34.1.3', '34.1.2']);
   });
 
   it('varselet etter punkt 34.1.2 står i én rad, og varselet etter punkt 34.4 i flere (SK-12, VS-U87 punkt 27)', () => {

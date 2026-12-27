@@ -53,6 +53,7 @@ import type {
   Korrespondansetype,
   Krav,
   LagtTil,
+  MenerOmVarselet,
   Part,
   Sendemaate,
   Spor,
@@ -72,6 +73,13 @@ import {
   nesteIRekken,
   slikDenVises,
 } from '#lib/kjernesak/kontekst.svelte.ts';
+import { KUNNSKAPSDATO } from './tekster/kunnskapsdato';
+import {
+  detVarseletGjelder,
+  type Utgiftene,
+  utgifteneIVarselet,
+  varsleneMedKunnskapsdato,
+} from '#lib/kjernesak/vederlagskrav.ts';
 import type { DokumentISaken, Utledning, Utsagn } from '#kjerne/utledning/typer.ts';
 import type { Betegnelse, BrevetISporet, Visning } from '#kjerne/utledning/visning.ts';
 import { partstekstene, standpunktstekstene } from './blanketten';
@@ -614,6 +622,8 @@ export const dokumentene = (u: Pick<Utledning, 'journal'>) => [...dokumenterI(u.
 export interface OppgittDato {
   dato: string;
   hva: 'paalegg_mottatt' | 'klar_over_forholdet' | 'klar_over_utgiftene';
+  /** Utgiftene datoen etter § 34.1.3 gjelder. */
+  utgifter?: Utgiftene;
   oppgittAv: Part;
   brev: Brevref;
   spor: Spor[];
@@ -638,6 +648,7 @@ export function oppgitteDatoer(u: Utledning): OppgittDato[] {
       ut.push({
         dato: o.dato,
         hva: 'klar_over_utgiftene',
+        utgifter: utgifteneIVarselet(u, o.varsel),
         oppgittAv: 'TE',
         brev: ref(b),
         spor: ['vederlag'],
@@ -692,15 +703,19 @@ export function datoopplysningene(u: Utledning): Datoopplysningen[] {
 export interface Kunnskapsdatoen {
   /** Varselet, kravet eller det egne utsagnet med opplysningen (`Kunnskapsopplysning.id`). */
   id: string;
+  /** Varselet etter § 34.1.3 datoen gjelder. Opplysningene om hvert varsel står for seg (VS-U146 punkt 17). */
+  varsel: string;
   dato: string;
   brev: Brevref;
   /** Opplysningen står i et eget brev etter VS-U86 punkt 14. */
   egen: boolean;
-  /** TEs siste opplysning da det egne brevet ble sendt, som brevet nevner. */
+  /** Opplysningen ble TEs siste om varselet da den ble gitt (VS-U85). */
+  blirSiste: boolean;
+  /** TEs siste opplysning om varselet da det egne brevet ble sendt, som brevet nevner. */
   forrige: Kunnskapsdatoen | null;
-  /** TEs siste opplysning (VS-U85). */
+  /** TEs siste opplysning om varselet (VS-U85). */
   siste: boolean;
-  /** Det egne brevet med TEs neste opplysning, `null` når ingen er sendt etter denne. */
+  /** Det egne brevet med TEs neste opplysning om varselet, `null` når ingen er sendt etter denne. */
   endretI: Brevref | null;
 }
 
@@ -720,51 +735,76 @@ export function kunnskapsdatoene(u: Utledning): Kunnskapsdatoen[] {
     )
   );
   const ut: Kunnskapsdatoen[] = [];
-  let siste: Kunnskapsdatoen | null = null;
+  const siste = new Map<string, Kunnskapsdatoen>();
   for (const o of u.kunnskapsdatoer) {
     const b = brev.get(o.dokument);
     if (!b) continue;
     const egen = egne.has(o.id);
+    const forrige = siste.get(o.varsel) ?? null;
     const x: Kunnskapsdatoen = {
       id: o.id,
+      varsel: o.varsel,
       dato: o.dato,
       brev: ref(b),
       egen,
-      forrige: egen ? siste : null,
+      blirSiste: o.blirSiste,
+      forrige: egen ? forrige : null,
       siste: false,
       endretI: null,
     };
-    if (egen && siste) siste.endretI = ref(b);
-    if (o.blirSiste) siste = x;
+    if (egen && forrige) forrige.endretI = ref(b);
+    if (o.blirSiste) siste.set(o.varsel, x);
     ut.push(x);
   }
-  if (siste) siste.siste = true;
+  for (const x of siste.values()) x.siste = true;
   kunnskapsdatoenePerUtledning.set(u, ut);
   return ut;
 }
 
 const kunnskapsdatoenePerUtledning = new WeakMap<Utledning, Kunnskapsdatoen[]>();
 
-/**
- * Brevet handlingen for kunnskapsdatoen står ved: TEs siste opplysning, eller varselet når datoen
- * ikke er oppgitt (U-4 i BF-48). Handlingen står i verktøylinja over brevet (#3087).
- */
-export function kunnskapsdatobrevet(
-  opplysningene: readonly Kunnskapsdatoen[],
-  varselbrev: string | null
-): string | null {
-  const siste = opplysningene.find((o) => o.siste);
-  return siste ? siste.brev.id : varselbrev;
+/** TEs siste opplysning om kunnskapsdatoen for varselet, eller `null` når datoen ikke er oppgitt (VS-U85). */
+export const sisteKunnskapsdatoen = (u: Utledning, varsel: string): Kunnskapsdatoen | null =>
+  kunnskapsdatoene(u).find((o) => o.varsel === varsel && o.siste) ?? null;
+
+/** Et varsel etter § 34.1.3 i saken, med TEs opplysninger om når utgiftene det gjelder, ble kjent. */
+export interface Kunnskapsdatovarselet {
+  id: string;
+  /** Det varselet gjelder, når saken har flere varsler etter § 34.1.3: kravpostene, eller TEs egne ord. */
+  navn: string | null;
+  utgifter: Utgiftene;
+  /** Brevet varselet står i. */
+  varselbrev: string | null;
+  opplysningene: Kunnskapsdatoen[];
+  /**
+   * Brevet handlingen for datoen står ved: TEs siste opplysning, eller varselet når datoen ikke er oppgitt
+   * (U-4 i BF-48). Handlingen står i verktøylinja over brevet (#3087).
+   */
+  handlingVed: string | null;
 }
 
-/** TEs siste opplysning om kunnskapsdatoen, eller `null` når datoen ikke er oppgitt (VS-U85). */
-export const sisteKunnskapsdatoen = (u: Utledning): Kunnskapsdatoen | null =>
-  kunnskapsdatoene(u).find((o) => o.siste) ?? null;
+/** Varslene det egne brevet med kunnskapsdatoen kan gjelde, hvert for seg (VS-U146 punkt 17). */
+export function kunnskapsdatovarslene(u: Utledning): Kunnskapsdatovarselet[] {
+  const varslene = varsleneMedKunnskapsdato(u);
+  return varslene.map((id) => {
+    const opplysningene = kunnskapsdatoene(u).filter((o) => o.varsel === id);
+    const varselbrev = brevMedUtsagn(u, id)?.id ?? null;
+    return {
+      id,
+      navn: varslene.length > 1 ? KUNNSKAPSDATO.navnet(detVarseletGjelder(u, id)) : null,
+      utgifter: utgifteneIVarselet(u, id),
+      varselbrev,
+      opplysningene,
+      handlingVed: opplysningene.find((o) => o.siste)?.brev.id ?? varselbrev,
+    };
+  });
+}
 
-/** Varselet etter § 34.1.3 kjernen tilbyr TE å oppgi datoen for (`oppgi_kunnskapsdato:<id>`). */
-export const kunnskapsdatoTilbudt = (
+/** Varslene etter § 34.1.3 kjernen tilbyr TE å oppgi datoen for (`oppgi_kunnskapsdato:<id>`). */
+export const kunnskapsdatoerTilbudt = (
   tilbudte: readonly { type: string; gjelder: string | null }[]
-): string | null => tilbudte.find((h) => h.type === 'oppgi_kunnskapsdato')?.gjelder ?? null;
+): string[] =>
+  tilbudte.flatMap((h) => (h.type === 'oppgi_kunnskapsdato' && h.gjelder ? [h.gjelder] : []));
 
 /**
  * Én linje i et svar, med etiketten for laget den står i når svaret har flere lag: en grunn
@@ -896,11 +936,14 @@ const VARSLENE_I_VARDEN: readonly Varselhjemmel[] = ['33.4', '34.1.2', '34.1.3',
 
 /**
  * Handlingene kjernen tilbyr i sporet, med sporet kjernen gir hver av dem. Saken som helhet
- * (`registrere_brev`) hører ikke til et spor.
+ * (`registrere_brev`) hører ikke til et spor. Henvisningen til et varsel etter § 34.1.2 har ikke noe spor fra
+ * kjernen, og gjelder vederlagskravet (U13 i handlingsregisteret).
  */
 export function handlingerISporet(tilbudt: TilbudtHandling[], spor: Spor): TilbudtHandling[] {
   return tilbudt.filter(
-    (h) => h.spor === spor && (h.hjemmel === null || VARSLENE_I_VARDEN.includes(h.hjemmel))
+    (h) =>
+      (h.type === 'vise_til_varsel' ? 'vederlag' : h.spor) === spor &&
+      (h.hjemmel === null || VARSLENE_I_VARDEN.includes(h.hjemmel))
   );
 }
 
@@ -968,8 +1011,8 @@ export interface Sideprops {
   /** Brukeren går til et annet spor, som forholdet fra forbeholdet. */
   onspor?: (spor: Spor) => void;
   onkorriger?: (opplysning: string) => void;
-  /** Varselet etter § 34.1.3 kjernen tilbyr TE å oppgi datoen for (`oppgi_kunnskapsdato:<id>`). */
-  kunnskapsdatoVarselet?: string | null;
+  /** Varslene etter § 34.1.3 kjernen tilbyr TE å oppgi datoen for (`kunnskapsdatoerTilbudt`). */
+  kunnskapsdatoerTilbudt?: readonly string[];
   onkunnskapsdato?: (varselet: string) => void;
   /** Brevene som har en handling ved seg, den brevet svarer på (U-16 i BF-44). */
   handlingerVed?: readonly string[];
@@ -1316,13 +1359,16 @@ export function tilknyttetKrav(u: Utledning, spor: 'vederlag' | 'frist'): Tilkny
  */
 export function paaberopteVarsler(
   svar: Pick<Svar, 'standpunkter' | 'beslutningsgrunnlag'>
-): string[] {
+): { hjemmel: string; mener: MenerOmVarselet }[] {
   const egne = svar.standpunkter.flatMap((s) => (s.art === 'rettidighet' && !s.iTide ? [s] : []));
-  return [
-    ...new Set(
-      [...egne, ...svar.beslutningsgrunnlag.innsigelser_lest_med].map(({ hjemmel }) => hjemmel)
-    ),
+  const alle = [
+    ...egne.map((s) => ({ hjemmel: s.hjemmel, mener: s.mener ?? ('for_sent' as const) })),
+    ...svar.beslutningsgrunnlag.innsigelser_lest_med.map(({ hjemmel }) => ({
+      hjemmel,
+      mener: 'for_sent' as const,
+    })),
   ];
+  return [...new Map(alle.map((x) => [`${x.hjemmel} ${x.mener}`, x])).values()];
 }
 
 /**
