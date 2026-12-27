@@ -5,7 +5,12 @@
  * rettslig har avtalt (EO-U59). Rapporten (#3098) leser dem.
  */
 
-import { harInnhold, kravetErTrukketForSeg, paaberopelsenErTrukket } from './bortfallet.ts';
+import {
+  harInnhold,
+  kravetErTrukketForSeg,
+  kravetFaltMedInnsigelsen,
+  paaberopelsenErTrukket,
+} from './bortfallet.ts';
 import { avsluttetAvTe } from './predikater.ts';
 import { beloep, tilTall, type Oere } from '../regler/beloep.ts';
 import { fasteBeloepIKravet, krevdIVederlaget } from '../spor/vederlag/format.ts';
@@ -104,6 +109,7 @@ export type Stilling =
   | 'trukket'
   | 'paaberopelsen_trukket'
   | 'avslaget_paa_forholdet_godtatt'
+  | 'falt_bort'
   | 'ikke_krevd';
 
 /** En KOE i telleregelen. */
@@ -357,6 +363,7 @@ function stillingen(u: Utledning, spor: Kravspor, bestrider: boolean): Stilling 
     if (paaberopelsenErTrukket(u)) return 'paaberopelsen_trukket';
     if (avsluttetAvTe(u)) return 'avslaget_paa_forholdet_godtatt';
     if (kravetErTrukketForSeg(u, spor)) return 'trukket';
+    if (kravetFaltMedInnsigelsen(u, spor)) return 'falt_bort';
   }
   if (!harInnhold(s)) return 'ikke_krevd';
   if (u.inngaarIEndringsordre) return 'inngaar_i_endringsordre';

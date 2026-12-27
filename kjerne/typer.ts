@@ -263,7 +263,7 @@ export type Standpunkt =
       gjelder: string;
       hjemmel: '33.6.1';
       iTide: boolean;
-      maatteForstaa?: { frist: string; dager?: number }[];
+      maatteForstaa?: { frist: string; dager: number }[];
     }
   /**
    * Dagene for fristen `gjelder` i kravet (KA-U74). `vurdert` er dagene byggherren har vurdert,
@@ -649,9 +649,8 @@ export interface Fristutregning {
 /** Utregningen for én frist (`gjelder`) i svaret på fristen. */
 export interface Fristrad {
   gjelder: string;
-  /** Mangler med `godkjent_dager` når det første laget ikke har noe tall (VS-U88 punkt 11). */
-  resultat?: Fristresultat;
-  godkjent_dager?: number;
+  resultat: Fristresultat;
+  godkjent_dager: number;
   subsidiaert_resultat?: Fristresultat;
   subsidiaert_godkjent_dager?: number;
   /**
@@ -664,8 +663,7 @@ export interface Fristrad {
 /** Ett lag i raden for en frist i utregningen: dagene fristen får når standpunktet i laget gjelder. */
 export interface Fristlag {
   lag: number;
-  /** Mangler i laget for § 33.6.1 når dagene byggherren måtte forstå, ikke er oppgitt (VS-U88 punkt 11). */
-  dager?: number;
+  dager: number;
 }
 
 /**
@@ -1108,8 +1106,8 @@ export interface Utfall {
   beloep?: number;
   /** Kravpostene uten fast beløp i det første laget, som `beloep` ikke regner med (OV-U73). */
   uten_fast_beloep?: string[];
-  /** Dagene for hver frist i kravet (KA-U74), uten `dager` når det første laget ikke har noe tall. */
-  frister?: { gjelder: string; dager?: number }[];
+  /** Dagene for hver frist i kravet (KA-U74). */
+  frister?: { gjelder: string; dager: number }[];
 }
 
 /**

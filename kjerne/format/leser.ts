@@ -352,8 +352,7 @@ function lesNyttSvar(v: Data, dokument: string, sti: string): Svar {
 }
 
 function lesSvar(v: unknown, dokument: string, sti: string): Svar {
-  if (erObjekt(v) && v.spor === 'forhold' && 'godkjenner' in v)
-    return lesNyttSvar(v, dokument, sti);
+  if (erObjekt(v) && v.spor === 'forhold') return lesNyttSvar(v, dokument, sti);
   const e = element(v, SVAR, 'spor', sti);
   // HF-U23 punkt 2: akseptfristen er en dag som finnes.
   if (e.akseptfrist !== undefined && !erKalenderdato(e.akseptfrist as string))
@@ -609,6 +608,8 @@ function lesUtsagnet(v: unknown, sti: string, id: string, lagtTilAv: Part): Utsa
   return e as unknown as Utsagn;
 }
 
+const VARSELENDRING = new Set<Utsagnsart>(['bytte_av_varsel', 'retting_av_varseldato']);
+
 function kontrollerUtsagnene(dokument: Dokument): void {
   // EO-U54, EO-U55: bestridelsen står i brevet fra løsningen med den første påberopelsen, med
   // forholdet endringsordre (EO-U49 punkt 35 og 36), og ett utsagn bestrides én gang.
@@ -650,6 +651,12 @@ function kontrollerUtsagnene(dokument: Dokument): void {
       dokument.svar.length)
   )
     throw new Uforstaatt('endringsordren står ikke alene i et brev fra løsningen');
+  // VS-U146 punkt 11 og 17: byttet av varselet og rettingen av datoen er et eget brev.
+  if (
+    dokument.utsagn.some((u) => VARSELENDRING.has(u.art)) &&
+    (dokument.utsagn.length > 1 || dokument.krav.length || dokument.svar.length)
+  )
+    throw new Uforstaatt('byttet av varselet eller rettingen av datoen står ikke alene i brevet');
   const innlegg = erInnlegg(dokument);
   // MM-U47 punkt 1–2: innlegget er et eget brev med én henvisning.
   if (innlegg && (dokument.utsagn.length > 1 || dokument.krav.length || dokument.svar.length))

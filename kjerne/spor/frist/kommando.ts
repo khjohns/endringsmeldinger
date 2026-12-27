@@ -307,16 +307,16 @@ function utfylt(v: Svarutkast['vurderinger'], p: Utledning, krav: Krav) {
     utfylt.frister = v.frister.map((r: unknown) =>
       r !== null &&
       typeof r === 'object' &&
-      ugyldigeDager((r as Record<string, unknown>).dager_maatte_forstaa)
+      utenGyldigeDager((r as Record<string, unknown>).dager_maatte_forstaa)
         ? { ...r, dager_maatte_forstaa: 0 }
         : r
     );
   return { v: utfylt, ubesvart, stilte };
 }
 
-/** Dagene er oppgitt, men kjernen avviser dem (`ugyldigIFristen`). De påvirker ikke lagene. */
-const ugyldigeDager = (d: unknown): boolean =>
-  !mangler(d) && !(typeof d === 'number' && Number.isInteger(d) && d >= 0);
+/** Dagene er ikke oppgitt, eller kjernen avviser dem (`ugyldigIFristen`). De påvirker ikke lagene. */
+const utenGyldigeDager = (d: unknown): boolean =>
+  !(typeof d === 'number' && Number.isInteger(d) && d >= 0);
 
 /**
  * Lagene i et svarutkast på fristen, også før alle spørsmålene er besvart (M-8 i BF-20). Et
