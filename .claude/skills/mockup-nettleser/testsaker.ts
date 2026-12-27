@@ -2537,6 +2537,14 @@ export const TESTSAKER: Record<string, Testsak> = {
           await beggeModusene(side, `godtatt-${spor}-${part}`);
         }
 
+      // Saken er åpen, så byggherren kan svare på nytt. Skjemaet sier hva en ny godtakelse gjør.
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: /^Send nytt svar/ }).first().click(vent);
+      await bh.getByRole('radio', { name: 'Varselet kom for sent' }).check(vent);
+      await bh.getByRole('radio', { name: /^Enig/ }).check();
+      await bh.getByText('Kravene i saken faller da bort, men saken er fortsatt åpen.', { exact: false }).first().waitFor(vent);
+      await beggeModusene(bh, 'svarskjemaet-bh');
+
       await te.goto(paaSiden('vederlag'));
       await te.getByRole('button', { name: /^E-post om asfalten i akse D/ }).first().click(vent);
       const knappen = te.getByRole('button', { name: /^Hører ikke til saken:/ });
