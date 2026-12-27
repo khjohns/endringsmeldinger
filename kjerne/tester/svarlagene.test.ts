@@ -792,7 +792,7 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
         (x) => x.art === art && (hjemmel === undefined || x.hjemmel === hjemmel)
       )!;
     // Forutsetningen for prøven: justeringen står i et senere lag enn innsigelsen etter § 34.1.3.
-    expect([finn('rettidighet', '34.1.3').virkning, finn('justering').virkning]).toEqual([1, 2]);
+    expect([finn('rettidighet', '34.1.3')?.virkning, finn('justering')?.virkning]).toEqual([1, 2]);
     expect(finn('justering').forutsetninger).toEqual([{ oppgjoersform: p1!.id }]);
   });
 

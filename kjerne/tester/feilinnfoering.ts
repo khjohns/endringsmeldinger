@@ -6421,7 +6421,7 @@ const MUTASJONER: Mutasjon[] = [
       'svaret på et varsel som står alene, meddeler «i tide» uten påberopelse før (VS-U108, VS-U110, #2733)',
     fil: `${K}/frosset/blankettdeler.ts`,
     endringer: [['    if (utelates(p, this.t)) return null;\n', '']],
-    mal: ['dekningsoversikten og startjournalene stemmer med forløpsfilene'],
+    mal: ['VS-U110: med en innsigelse mot det ene varselet kan brevet sendes'],
   },
   {
     id: 'F2733e',
