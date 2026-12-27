@@ -127,7 +127,9 @@ Kommandoene for testene, typesjekkene og verktøykjeden, og omveiene i skyøkta,
   [`database.md`](.claude/rules/database.md), som lastes for migrasjonene og
   TS-serveren; les den før du endrer en base.
 - **Sett etiketten `feilinnfoering` på en PR som rører kjernen, ved første push.** Hva
-  den kjører, står i miljø-skillen.
+  den kjører, står i miljø-skillen. Unntaket er en PR mot en fasegren
+  ([orkestreringsskillen](.claude/skills/orkestrering/SKILL.md#2-fordel-og-skriv-oppdragene),
+  «Stort arbeid bygges i faser»).
 
 ## Sikkerhetsinvarianter
 

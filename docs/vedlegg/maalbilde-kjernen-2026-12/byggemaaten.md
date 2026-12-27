@@ -1,5 +1,7 @@
 # Hvordan kjernen bygges om
 
+> **Merknad 27.12.2026:** Byggemåten under er erstattet. Arbeidet bygges i faser på en egen gren, og de gamle testene, registrene og feilinnføringene rettes ikke i hver PR ([oppdragsgiver 26.12](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8100751584) og [27.12](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8113869190)). Reglene står i [orkestreringsskillen](../../../.claude/skills/orkestrering/SKILL.md#2-fordel-og-skriv-oppdragene), «Stort arbeid bygges i faser». Målingen gjelder fortsatt.
+
 26.12.2026. TE er totalentreprenøren, BH er byggherren. Kjernen er målt på `0002b1c`, og radene er fra [registeret over særreglene](../../saerregler/README.md).
 
 **Bestemt av oppdragsgiver 26.12** ([8090686451](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8090686451)): **Dagens kode endres der den står, på `main`, ett helt forløp om gangen.** Det blir ingen ny mappe, ingen egen testbygging, ingen integrasjonsgren og ikke noe samlet bytte. Den første leveransen er en liten, ekte sak: TE oppretter, BH avslår forholdet, TE godtar, fra skjema til visning.

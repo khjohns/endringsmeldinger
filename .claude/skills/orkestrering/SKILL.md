@@ -152,6 +152,8 @@ Ber oppdragsgiver om en etikett («ta review-oppfølging»), velges runden etter
   - De røde testene rettes av en subagent, som svarer med hver endret forventning og
     grunnen. Økta kontrollerer lista.
   - Oppdraget har filene, linjene og testene fra forkontrollen.
+  - Bygges arbeidet i faser, gjelder «Stort arbeid bygges i faser» under for når de gamle
+    testene og registrene rettes.
 - **Flere PR-er i én økt.** En økt tar en ny oppgave bare når den er liten, bygger på det
   økta nettopp har lest, og økta har brukt under 300 000 tokens. Ellers starter en ny økt.
 - **Størrelse per PR.** Ingen grense på antall linjer. Arbeidet deles i flere PR-er
@@ -165,6 +167,24 @@ Ber oppdragsgiver om en etikett («ta review-oppfølging»), velges runden etter
   `diffkontroll` kontrollerer diffen mot bestillingen før merge, og `/code-review`
   kjøres etter leveranseskillen, «Review og funn», før PR-en markeres klar.
 
+**Stort arbeid bygges i faser** (oppdragsgiver 26.12 og 27.12, #3498 og #3554). Det gjelder
+arbeid som endrer regler i flere spor eller lag, som alle stegene i målbildet for kjernen.
+
+- **Fasen bygges på sin egen gren.** Bare det som bygges, får nye tester. De gamle testene får
+  være røde.
+- **Hele veien kjøres** modellrekkene (`motmodellen.test.ts`) og sammenligningen
+  (`sammenligning.ts`). Testene for tilgang og sikkerhet kjøres når serveren endres.
+- **Etter fasen kjøres alle de gamle testene, og hver rød test sorteres:**
+  - Koden er feil: den rettes.
+  - Et vedtak har fjernet regelen: testen slettes, med vedtaket.
+  - Bare formen er ny: testen rettes, og forventningen er den samme.
+  - Koden endres i et senere steg: testen rettes ikke. Den føres på en liste med steget.
+- **Registrene, `LESBART`, startjournalene og feilinnføringene rettes én gang,** rett før
+  grenen går til `main`. Går en fase ikke til `main`, venter de. En PR mot fasegrenen får ikke
+  etiketten `feilinnfoering`.
+- **`forkontroll` deler fasen etter regel,** og planen ligger i issuet før øktene starter.
+  Regn med det dobbelte av anslaget den gir.
+
 **Oppdraget** står i [oppdraget.md](oppdraget.md), som leses når oppdragene skrives.
 
 ## 3. Følg øktene
@@ -176,7 +196,9 @@ tekst i økta» i [arbeidsøkt-skillen](../arbeidsokt/orkestrert.md#i-en-orkestr
 
 **Meldinger.** Øktene melder fra når PR-en er klar. Send melding til en økt bare når den
 må gjøre noe (bestilling, svar, funn, rebase eller endret filoverlapp) — ingen orientering
-om andre økter. Samle alt til én økt i én melding og vent på svar før neste. Ingen nye
+om andre økter. Samle alt til én økt i én melding og vent på svar før neste.
+Endrer meldingen det økta holder på med, stoppes økta først med `interrupt_session`. Ellers
+leser den ikke meldingen før den er ferdig (oppdragsgiver 27.12). Ingen nye
 issues midt i en oppgave (et relatert issue kan gis når PR-en er klar eller venter på CI).
 Skriv svar der de kan leses igjen (vedtak i registeret, arbeidsvalg i issuet) før de sendes.
 
