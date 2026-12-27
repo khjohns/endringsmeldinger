@@ -53,8 +53,8 @@ export type Kontrollbrev = {
 /** Varselet etter punkt 32.2 som er gitt før, slik serveren tar det (`VARSEL_I_NY_SAK`). */
 export type VarseletINySak = Pick<
   ReturnType<typeof registreringen>,
-  'sendt' | 'sendemaate' | 'beskrivelse' | 'dokumentasjon'
-> & { korrespondansetype: Korrespondansetype };
+  'sendt' | 'sendemaate' | 'dokumentasjon'
+> & { korrespondansetype: Korrespondansetype; beskrivelse: string };
 
 /** Opprettelsen og påberopelsen, med brevteksten kjernen laget i brevkontrollen. */
 export interface NySak {
@@ -271,7 +271,7 @@ const alleVedleggene = (u: Utfylling, varsel: Korrespondansevalg | null) => [
 export function kommandoene(u: Utfylling, kjerne: Kjerne, varsler?: Varselvalg[]) {
   const kategori = kategoriFor(u.forhold);
   const f = feltene(u.forhold, kjerne, u.datofelt);
-  const gittFoer = (f.punkt322 && u.varsel) || null;
+  const gittFoer = u.varsel || null;
   const vedlegg = alleVedleggene(u, gittFoer);
   const utdypning = u.beskrivelse.trim();
   const opprettelse = { type: 'opprett_sak' as const, sakstittel: u.tittel.trim() };
@@ -288,9 +288,9 @@ export function kommandoene(u: Utfylling, kjerne: Kjerne, varsler?: Varselvalg[]
     },
     ...(utdypning ? { utdypning } : {}),
     ...vedleggsfelt(vedlegg),
-    ...(f.punkt322 && varsler ? { varsler } : {}),
+    ...(varsler ? { varsler } : {}),
   };
-  // Skjemaet krever typen før brevet lages (`korrespondansefeilene`).
+  // Skjemaet krever typen og beskrivelsen før brevet lages (`korrespondansefeilene`).
   const varsel = gittFoer && (registreringen(gittFoer) as VarseletINySak);
   return { opprettelse, paaberopelse, vedlegg, ...(varsel ? { varsel } : {}) };
 }

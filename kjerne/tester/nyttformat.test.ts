@@ -177,6 +177,7 @@ describe('innsigelsen etter punkt 32.2 (VS-U146 punkt 12 og 14)', () => {
     const u = utledJournal(besvart('godkjent', false).journal, { ...KJERNE, regler });
     expect(u.begrensninger).toEqual([]);
     expect(u.forholdAvklart).toBe(false);
+    expect(svaretPaaForholdet(u).beslutningsgrunnlag.varslingsplikt).toBe(true);
   });
 
   it('en ny vurdering uten innsigelsen tar den bort', () => {

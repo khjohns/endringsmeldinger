@@ -674,5 +674,5 @@ export const VARSELENDRINGENES_ORDLYD = {
     hjemmel = '32.2',
     gjelder?: string
   ) =>
-    `Totalentreprenøren oppgir nå at varselet etter punkt ${hjemmel}${gjelder ? ` om «${gjelder}»` : ''} i ${varselet} ble sendt ${dato}. I ${brevet} oppga totalentreprenøren ${tidligere}.`,
+    `Totalentreprenøren har i ${brevet} oppgitt at varselet etter punkt ${hjemmel}${gjelder ? ` om «${gjelder}»` : ''} i ${varselet} ble sendt ${tidligere}. Datoen er feil. Varselet ble sendt ${dato}.`,
 };

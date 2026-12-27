@@ -14,7 +14,6 @@
     ikon = false,
     tekst,
     handling,
-    underStatus = false,
     element = $bindable(null),
     children,
     ...rest
@@ -29,8 +28,6 @@
     tekst?: string;
     /** Lenken til slutt i `tekst`. */
     handling?: Snippet;
-    /** En forklaring rett under en status: teksten begynner på samme sted i begge. */
-    underStatus?: boolean;
     element?: HTMLElement | null;
     children?: Snippet;
     [k: string]: unknown;
@@ -40,7 +37,6 @@
 
 <div
   class="melding"
-  class:under-status={underStatus}
   role={levende ? (art === 'feil' ? 'alert' : 'status') : undefined}
   data-art={art}
   bind:this={element}
@@ -88,10 +84,6 @@
   }
   .tekst {
     min-width: 0;
-  }
-  /* Ikonet er 18 px. */
-  .under-status .tekst {
-    padding-left: calc(18px + var(--spacing-3));
   }
   .tekst > :global(strong) {
     display: block;

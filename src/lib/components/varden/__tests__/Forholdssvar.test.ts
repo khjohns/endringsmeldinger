@@ -215,6 +215,23 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     expect(screen.getAllByRole('radio').filter((r) => (r as HTMLInputElement).checked)).toEqual([]);
   });
 
+  it('viser datoen totalentreprenøren ble klar over forholdet når de ikke har mottatt et pålegg (VS-U146 punkt 17)', async () => {
+    await svarskjemaet(
+      skrevet(medGrunnlag.slice(0, 1), 'TE', {
+        type: 'krav',
+        spor: 'forhold',
+        innhold: {
+          hovedkategori: 'endring',
+          underkategori: 'irregulaer_endring',
+          klar_over_forholdet: '2026-10-01',
+        },
+        utdypning: 'Byggherren endret fremdriften.',
+      })
+    );
+    expect(document.querySelector('.datorader .rad')).toHaveTextContent(/1\. oktober/);
+    expect(screen.getByText('Tid brukt')).toBeInTheDocument();
+  });
+
   it('datoen for et varsel i et dokument står som varslet, og påberopelsen har sin egen rad (VS-U86 punkt 6 og 10, LV-U62)', async () => {
     const medVarsel = paaVarslene('2026-10-05');
     const radene = () =>
@@ -380,7 +397,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
       expect(f).not.toHaveAttribute('aria-required');
       const beskrevet = f.getAttribute('aria-describedby')!.split(' ');
       expect(beskrevet.map((id) => document.getElementById(id)?.textContent)).toContain(
-        'Kreves fordi du har en innsigelse mot varselet. Skriv den under punktet om varselet eller forholdet.'
+        'Kreves fordi du har en innsigelse mot varselet. Skriv begrunnelsen under punktet om varselet eller forholdet.'
       );
     }
     // Feilen står ved punktet om forholdet, det første i kravet (D-7).

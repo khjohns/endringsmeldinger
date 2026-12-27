@@ -540,6 +540,10 @@ const ref = ({ id, nummer, registrert, omtale, art }: Brevref): Brevref => ({
   art,
 });
 
+/** Brevet eller dokumentet et varsel står i. */
+export const stedet = (h: { dokument: string } | { hendelse: string }): string =>
+  'dokument' in h ? h.dokument : h.hendelse;
+
 /** Brevet med dokumentet `id`. */
 export const brevet = (u: Utledning, id: string) => brevene(u).find((b) => b.id === id) ?? null;
 
