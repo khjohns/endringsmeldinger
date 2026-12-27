@@ -1,3 +1,5 @@
+import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
+import { kjenteVarslerISpor, kravMedVarselendringer } from '../format/varselendringer.ts';
 /**
  * `utledKravOmEndringsordre(journal, regler)`: predikatene kjernen regner av journalen i en
  * KOE-sak (2.6 i modellforslaget), valgt gjennom registeret i `sakstyper/register.ts`.
@@ -52,7 +54,7 @@ import {
 } from '../spor/forhold/utledning.ts';
 import { oversettSvarene } from './oversettelsen.ts';
 import { kontrollerAksepter } from './aksepten.ts';
-import { avslutningeneI, bortfalletVed } from './bortfallet.ts';
+import { avslutningeneI, bortfalletVed, varsleneIKravene } from './bortfallet.ts';
 import { erKravetSelv, kravposterI, vederlagsvarsleneI } from '../spor/vederlag/format.ts';
 import { varseletEtter3412 } from './varslene.ts';
 import {
@@ -101,9 +103,12 @@ import {
  * og `Sporskontroller.svaretBarePaaVarselet`. Tekstlaget leser det samme (`frosset/brevdeler.ts`).
  */
 const erSvarPaaVarselet = (
-  s: Pick<Svar, 'gjelder' | 'bareVarselet'>,
+  s: Pick<Svar, 'gjelder' | 'bareVarselet' | 'spor' | 'standpunkter'>,
   elementer: Record<string, Element>
-) => s.bareVarselet || elementer[s.gjelder]?.art === 'varsel';
+) =>
+  s.bareVarselet ||
+  elementer[s.gjelder]?.art === 'varsel' ||
+  (s.spor === 'vederlag' && svaretGjelderEtVarsel(s));
 
 const tomtSpor = (): Sporutledning => ({
   krav: [],
@@ -288,7 +293,7 @@ function utledSporene(
       case 'kunnskapsdato':
         return kunnskapsdatoer.push(u);
       case 'bytte_av_varsel':
-        for (const v of u.til) registrerVarselet(v);
+        for (const v of u.til) if (v.hjemmel === '32.2') registrerVarselet(v);
         return;
       // Leses av `varsleneEtter`, og prøves av `avvikIVarslene`.
       case 'retting_av_varseldato':
@@ -427,7 +432,7 @@ function utledSporene(
     svareneSomKontrolleres,
     alleKrav,
     spor,
-    varsler,
+    [...varsler, ...varsleneIKravene(alleKrav.values())],
     besvart,
     stod,
     bakover,
@@ -493,9 +498,30 @@ function utledSporene(
     );
     settSubsidiaer(sporene, spor.forhold, svar, faltBortFoer, iSammeRekke);
   }
+  if (staar.vederlag.gjeldendeKrav)
+    staar.vederlag.gjeldendeKrav = kravMedVarselendringer(staar.vederlag.gjeldendeKrav, brevene);
   const varsleneISvaret = (s: Svar): VarseletVedSvaret[] => {
-    const krav = s.spor === 'vederlag' ? alleKrav.get(s.gjelder) : undefined;
-    const iKravpostene: Varselet[] = krav ? varsleneForKravpostene(krav) : [];
+    const foer = brevene.slice(
+      0,
+      brevene.findIndex((d) => d.id === s.dokument)
+    );
+    const opprinnelig =
+      s.spor === 'vederlag' && !svaretGjelderEtVarsel(s) ? alleKrav.get(s.gjelder) : undefined;
+    const krav = opprinnelig ? kravMedVarselendringer(opprinnelig, foer) : undefined;
+    const kjente = kjenteVarslerISpor(foer, true);
+    const iKravpostene: Varselet[] = krav
+      ? varsleneForKravpostene(krav).flatMap((v) => {
+          const mot = s.standpunkter.find(
+            (p) => p.art === 'rettidighet' && p.gjelder === v.post && p.hjemmel === v.hjemmel
+          );
+          const ider = mot
+            ? (kravposterI(krav).find((p) => p.id === v.post)?.varsler ?? [])
+                .filter((x) => x.hjemmel === v.hjemmel)
+                .map((x) => x.id)
+            : [];
+          return (ider.length ? ider : [v.varsel]).map((varsel) => ({ ...v, varsel }));
+        })
+      : [];
     const varslene = s.standpunkter
       .filter(erStandpunktTilVarsel)
       .filter((p) => !iKravpostene.some((v) => v.post === p.gjelder && v.hjemmel === p.hjemmel))
@@ -512,7 +538,10 @@ function utledSporene(
       );
       const sendt = brevet
         ? registrertDato(brevet)
-        : (iDokument?.henvisning.dato ?? varseldatoer.get(v.varsel) ?? null);
+        : (iDokument?.henvisning.dato ??
+          kjente.get(v.varsel)?.varsel.henvisning.dato ??
+          varseldatoer.get(v.varsel) ??
+          null);
       return { ...v, sendt };
     });
   };

@@ -175,6 +175,11 @@ export const VEDERLAGET_I_BLANKETTEN = {
   ],
   varseletGjelder: (gjelder: string) => ` Varselet gjelder «${gjelder}».`,
   varseletGjelderUtgiftene: (gjelder: string) => ` Varselet gjelder utgiftene «${gjelder}».`,
+  datoenOppgittIBrev: (brevet: Blankettledd): Setning => [
+    ' Totalentreprenøren har opplyst datoen for varselet i ',
+    brevet,
+    '.',
+  ],
   vedlagt: ' Brevet er vedlagt.',
   /** Varselet alene i brevet (eksempel 8 A, BL-23). */
   utsagnet: (hjemmel: Exclude<Vederlagsvarselhjemmel, '34.1.2'>, arbeid: string | undefined) =>

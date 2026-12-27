@@ -16,6 +16,7 @@ import { ulikeVirkninger, virkninger } from '../frosset/standpunkt.ts';
 import { type TidligereInnsigelse, uavklarteInnsigelser } from './innsigelser.ts';
 import {
   kravposterI,
+  venterPaaTilbud,
   erKravetSelv,
   stedetForVarselet,
   vederlagsvarsleneI,
@@ -75,6 +76,7 @@ import {
   SPOR,
   VARSELSPOR,
   type Dokument,
+  type Dokumentpunkt,
   type Krav,
   type Kravpostvarselhjemmel,
   type Kravspor,
@@ -702,6 +704,40 @@ function dokumenteneVedKravet(u: Utledning, spor: Spor): DokumentVedKravet[] {
     .map(({ id, innhold, beskrivelse }) => ({ id, innhold, beskrivelse }));
 }
 
+/** Sporet punktet gjelder. Det som gjelder hele saken, hører til forholdet. */
+export const sporetTilPunktet = (p: Dokumentpunkt): Spor =>
+  p.spor ?? (p.hjemmel ? VARSELSPOR[p.hjemmel] : 'forhold');
+
+/** Det dokumentene har om sporet: et varsel eller et krav fra totalentreprenøren, og et svar fra byggherren. */
+export interface IDokument {
+  varsel: boolean;
+  krav: boolean;
+  svar: boolean;
+}
+
+const INGENTING_I_DOKUMENT: IDokument = { varsel: false, krav: false, svar: false };
+
+/**
+ * OV-U150 punkt 4. Et rettet dokument teller ikke, og heller ikke et svar på et eldre krav.
+ */
+export function iDokument(u: Utledning, spor: Spor): IDokument {
+  const { krav, gjeldendeKrav } = u.spor[spor];
+  const eldre = new Set(krav.filter((k) => k.id !== gjeldendeKrav?.id).map((k) => k.dokument));
+  const punktene = gjeldendeDokumenter(u)
+    .flatMap((d) => d.innhold)
+    .filter((p) => sporetTilPunktet(p) === spor);
+  const har = (avsender: Part, art: Dokumentpunkt['art']) =>
+    punktene.some(
+      (p) =>
+        p.avsender === avsender &&
+        p.art === art &&
+        !(art === 'svar' && p.svarer_paa && eldre.has(p.svarer_paa.hendelse))
+    );
+  return { varsel: har('TE', 'varsel'), krav: har('TE', 'krav'), svar: har('BH', 'svar') };
+}
+
+export const harVarselEllerKrav = ({ varsel, krav }: IDokument): boolean => varsel || krav;
+
 /** Kilden til hver journalpost, og om dokumentet er rettet. */
 function kilder(u: Utledning): Visning['journal'] {
   const ikkeTolket = new Set(u.begrensninger.map((b) => b.hendelse));
@@ -901,9 +937,16 @@ export function enighetene(u: Utledning, spor: Spor): EnighetIRapporten[] {
     const { svar } = u.svar[e.grunnlag.svar];
     return { svar, kravet: s.krav.find((k) => k.id === svar.gjelder)! };
   };
+  const gjeldende = enighet ? svaretOgKravet(enighet) : null;
+  const poster =
+    gjeldende && spor === 'vederlag'
+      ? kravposterI(gjeldende.kravet)
+          .filter((p) => !venterPaaTilbud(gjeldende.svar, p.id))
+          .map((p) => p.id)
+      : undefined;
   return [
-    ...(enighet
-      ? [{ enighet, virkning: enighetenVises(u, spor), ...svaretOgKravet(enighet) }]
+    ...(enighet && gjeldende && (poster === undefined || poster.length)
+      ? [{ enighet, virkning: enighetenVises(u, spor, poster), ...gjeldende }]
       : []),
     ...eldre.map((e) => ({ enighet: e, virkning: null, ...svaretOgKravet(e) })),
   ];
@@ -916,6 +959,7 @@ export interface Foreligger {
   venter_paa_svar: boolean;
   /** Byggherrens gjeldende svar står, og TE kan fortsatt godta det (`svarIkkeGodtatt`, MM-U29 (opphevet av MM-U40)). */
   svar_ikke_godtatt: boolean;
+  i_dokument: IDokument;
 }
 
 /**
@@ -987,6 +1031,7 @@ const INGENTING: Foreligger = {
   betegnelse: null,
   venter_paa_svar: false,
   svar_ikke_godtatt: false,
+  i_dokument: INGENTING_I_DOKUMENT,
 };
 
 function foreligger(u: Utledning, spor: Spor): Foreligger {
@@ -994,6 +1039,7 @@ function foreligger(u: Utledning, spor: Spor): Foreligger {
     betegnelse: betegnelse(u, spor),
     venter_paa_svar: venterPaaSvar(u, spor),
     svar_ikke_godtatt: svarIkkeGodtatt(u, spor),
+    i_dokument: iDokument(u, spor),
   };
 }
 

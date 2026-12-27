@@ -910,22 +910,6 @@ export function kontrollerSvaretPaaVarselet(
   if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
 }
 
-/** Standpunktet etter § 34.1.2 i svaret bare på varselet i kravet gjelder hele vederlagskravet (VS-U96 punkt 38). */
-export function kontrollerHovedvarseletISvaret(
-  v: { hovedkrav_varslet_i_tide?: unknown },
-  gjelderOgsaa3412: boolean
-): void {
-  const standpunkt = v.hovedkrav_varslet_i_tide;
-  if (standpunkt === undefined) return;
-  const felt = 'hovedkrav_varslet_i_tide';
-  if (!gjelderOgsaa3412)
-    throw new UgyldigVurdering({
-      [felt]: 'standpunktet etter punkt 34.1.2 kan ikke gis i dette svaret på varselet',
-    });
-  if (typeof standpunkt !== 'boolean')
-    throw new UgyldigVurdering({ [felt]: 'er verken true eller false' });
-}
-
 /**
  * VS-U80, VS-U77 punkt 9 første setning: et svar fra løsningen viser til byggherrens innsigelse
  * mot varselet for kravposten fra et tidligere svar og gjentar den, eller gir den opp

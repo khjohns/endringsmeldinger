@@ -3,8 +3,17 @@
  */
 
 import { dokumenterI, registrertDato } from '../format/leser.ts';
-import { innholdIVederlaget } from '../spor/vederlag/format.ts';
-import { type Dokument, type Krav, type VarselOmVederlaget, VARSELSPOR } from '../typer.ts';
+import { erKravetSelv, innholdIVederlaget, kravposterI } from '../spor/vederlag/format.ts';
+import {
+  avvis,
+  type Avvisning,
+  type Kravspor,
+  type Dokument,
+  type Krav,
+  type VarselOmVederlaget,
+  VARSELSPOR,
+} from '../typer.ts';
+import { beggeDelene, sendtEtter } from './bortfallet.ts';
 import { datoenDetBleSendt } from './dagene.ts';
 import type { Enkeltvarselhjemmel, LestVarsel, Sporutledning, Utledning } from './typer.ts';
 
@@ -72,6 +81,8 @@ export function varseletEtter3412(
       if (!staar(x.id)) continue;
       if (x.art === 'varsel' && x.hjemmel === '34.1.2') ut.push({ id: x.id, ...her });
       if (x.art === 'viser_til_varsel') viserTil(x.til);
+      if (x.art === 'retting_av_varseldato')
+        for (const v of ut) if (v.id === x.varsel) v.dato = x.til;
     }
     for (const k of d.krav) {
       if (k.spor !== 'vederlag' || !staar(k.id)) continue;
@@ -80,6 +91,21 @@ export function varseletEtter3412(
     }
   }
   return foerstSendt(ut, (v) => v.dato);
+}
+
+/**
+ * De trukne vederlagskravene som selv var varselet etter punkt 34.1.2: det første, når totalentreprenøren ikke hadde
+ * varslet før det, og et krav de sa var et varsel (VS-U146 punkt 16, VS-U163 punkt 2, VS-U164).
+ */
+export function trukneKravSomVarsler(u: Utledning): Krav[] {
+  const brevene = [...dokumenterI(u.journal)];
+  return u.bortfalt.vederlag.krav.filter((k) => {
+    if (innholdIVederlaget(k).viser_til?.some((v) => erKravetSelv(v, k.dokument))) return true;
+    const med = (id: string) =>
+      !u.bortfall[id] || u.bortfall[id].utsagn === u.bortfall[k.id]!.utsagn;
+    const tilOgMed = brevene.slice(0, brevene.findIndex((d) => d.id === k.dokument) + 1);
+    return varseletEtter3412(tilOgMed, med)?.id === k.id;
+  });
 }
 
 /** Varselet en påberopelse etter hjemmelen gjelder i et nytt svar (#766). */
@@ -108,9 +134,51 @@ export function varseletFoerBrevet(u: Utledning, hjemmel: Enkeltvarselhjemmel): 
     return varseletEtter3412([...dokumenterI(u.journal)], (id) => !u.bortfall[id])?.id;
   const s = u.spor[VARSELSPOR[hjemmel]];
   return varseletFoerSvaret(
-    varsleneEtterHjemmelen(s, hjemmel),
+    varsleneEtterHjemmelen(s, hjemmel).filter(
+      (v) =>
+        hjemmel !== '33.4' ||
+        !s.gjeldendeKrav ||
+        !sendtEtter(u, s.gjeldendeKrav.dokument, v.dokument)
+    ),
     kravSomVarsler(s, () => true),
     () => true,
     (v) => datoenDetBleSendt(u, v)
   );
+}
+
+export const kravetByggerPaaVarselet = (hva: 'Svaret' | 'Revisjonen'): Avvisning =>
+  avvis('KRAVET_BYGGER_PAA_VARSELET', `${hva} må gis i svaret på kravet, som bygger på varselet.`);
+
+/** VS-U146 punkt 16: varselet besvares i svaret på kravet som bygger på det. */
+export function hindrerSvarForSeg(
+  u: Utledning,
+  spor: Kravspor,
+  varsel: LestVarsel,
+  hva: 'Svaret' | 'Revisjonen'
+): Avvisning | null {
+  const krav = u.spor[spor].gjeldendeKrav;
+  if (krav) {
+    const byggerPaa =
+      varsel.hjemmel === '33.4' || varsel.hjemmel === '34.1.2'
+        ? !sendtEtter(u, krav.dokument, varsel.dokument) ||
+          (spor === 'vederlag' &&
+            [...dokumenterI(u.journal)].some((d) =>
+              d.utsagn.some(
+                (x) =>
+                  x.art === 'viser_til_varsel' &&
+                  x.gjelder === krav.id &&
+                  x.til.some((v) => v.id === varsel.id)
+              )
+            ))
+        : kravposterI(krav).some((post) => post.varsler?.some((v) => v.id === varsel.id));
+    if (byggerPaa) return kravetByggerPaaVarselet(hva);
+  }
+  const forrige = beggeDelene(u, spor).some((s) =>
+    s.svarPaaVarsler.some((x) => x.gjelder === varsel.id)
+  );
+  if (hva === 'Svaret' && forrige)
+    return avvis('ALLEREDE_SVART', 'Du har allerede svart på varselet. Send et nytt svar.');
+  if (hva === 'Revisjonen' && !forrige)
+    return avvis('INGEN_SVAR', 'Det finnes ikke noe svar på varselet å erstatte.');
+  return null;
 }

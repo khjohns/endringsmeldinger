@@ -10,7 +10,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'Dokumentdata',
     'rad',
-    'brevtekst brevtittel brevnummer merking deres_ref korrespondansetype sendemaate tittelopplysninger traadtittel',
+    'brevtekst brevtittel brevnummer merking deres_ref tittelopplysninger traadtittel',
     [
       'format/leser.ts:lesDokument',
       'format/leser.ts:kontrollerTittelopplysningene',
@@ -109,12 +109,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'brevtittel brevhode merking deres_ref brevtekst rammetekst ledetekster',
     ['kommandoer/skriving.ts:tekstavvik'],
   ],
-  [
-    'kommandoer/kommando.ts',
-    'skjema',
-    'BREVFELTENE',
-    ['kommandoer/skriving.ts:skriv', 'kommandoer/skriving.ts:tekstavvik'],
-  ],
+  ['kommandoer/kommando.ts', 'skjema', 'BREVFELTENE', ['kommandoer/skriving.ts:skriv']],
   [
     'Journalrad.data',
     'rad',
@@ -244,7 +239,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'Brevhode',
     'brevtekst',
-    'avsender avsender.navn prosjektnavn kopi',
+    'avsender avsender.navn prosjektnavn',
     ['frosset/brevhode.ts:rammetekst'],
   ],
   // LV-U90, LV-U91: partene og referansene i hodet, som PDF-en og visningen leser (#2763).
@@ -293,7 +288,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['format/brevet.ts', 'brevtekst', 'avvikITittelen', ['format/leser.ts:kontrollerBrevfeltene']],
   ['frosset/brevtittel.ts', 'brevtekst', 'lagBrevetsTitler', ['kommandoer/skriving.ts']],
   // #1635, U-3 i BF-50: hva rettingen retter, og sporet til kravet trekket gjelder.
-  ['Tittelsoppslag', 'relasjon', 'rettes trukket', ['frosset/brevtittel.ts']],
+  ['Tittelsoppslag', 'relasjon', 'trukket', ['frosset/brevtittel.ts']],
   // MM-U47, designdelen: innlegget har tittelen parten skrev (`leser.ts`).
   [
     'format/brevet.ts',
@@ -320,8 +315,6 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['Dokument', 'brevtekst', 'brevnummer', ['kommandoer/skriving.ts:nesteBrevnummer']],
   // LV-U49, U-2 i BF-07: Deres ref. står i rekkefølgen etter brevnummeret.
   ['Dokument', 'brevtekst', 'brevnummer', ['frosset/brevtekst.ts:brevetViserTil']],
-  // LV-U42: registrert korrespondanse omtales med parten, typen og datoen.
-  ['Dokument', 'brevtekst', 'korrespondansetype', ['frosset/brevdeler.ts']],
   [
     'kommandoer/skriving.ts:brevtekstFor',
     'brevtekst',
@@ -367,12 +360,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['frosset/tekst.ts', 'brevtekst', 'partensTekst', ['frosset/brevtekst.ts:deleneTilGjengivelse']],
   ['Partstekst', 'brevtekst', 'partstekst ledetekst', ['frosset/brevtekst.ts:gjengi']],
   ['frosset/ordlyd.ts', 'brevtekst', 'dager', ['spor/frist/ordlyd.ts']],
-  [
-    'frosset/ordlyd.ts',
-    'brevtekst',
-    'KRAVET_ETTER_33_6_1 VARSELET_ETTER_33_4',
-    ['spor/frist/ordlyd.ts'],
-  ],
+  ['frosset/ordlyd.ts', 'brevtekst', 'VARSELET_ETTER_33_4', ['spor/frist/ordlyd.ts']],
   [
     'spor/frist/ordlyd.ts',
     'brevtekst',
@@ -391,7 +379,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'FRISTLINJENS_ORDLYD',
     'brevtekst',
-    'medHindring utenHindring spesifisertITide spesifisertForSentMedDager spesifisertForSentUtenDager dageneErIkkeOppgitt dageneErIkkeOppgittFor varseletKomITide godkjent avslaatt',
+    'medHindring utenHindring spesifisertITide spesifisertForSentMedDager spesifisertForSentUtenDager varseletKomITide godkjent avslaatt',
     ['spor/frist/tekst.ts'],
   ],
   ['frosset/tekst.ts', 'brevtekst', 'kroner', ['frosset/brevdeler.ts']],
@@ -473,29 +461,17 @@ export const BREVTEKSTEN: Lesbar[] = [
   ['spor/vederlag/tekst.ts', 'brevtekst', 'LINJEN_I_VEDERLAGET', ['frosset/linje.ts']],
   ['spor/frist/tekst.ts', 'brevtekst', 'BREVTEKSTEN_I_FRISTEN', ['frosset/brevtekst.ts']],
   ['spor/frist/tekst.ts', 'brevtekst', 'LINJEN_I_FRISTEN', ['frosset/linje.ts']],
-  [
-    'spor/forhold/tekst.ts',
-    'brevtekst',
-    'BREVTEKSTEN_I_FORHOLDET paaberopelsenAvForholdet',
-    ['frosset/brevtekst.ts'],
-  ],
+  ['spor/forhold/tekst.ts', 'brevtekst', 'BREVTEKSTEN_I_FORHOLDET', ['frosset/brevtekst.ts']],
   ['spor/forhold/tekst.ts', 'brevtekst', 'LINJEN_I_FORHOLDET', ['frosset/linje.ts']],
   // Byggeklossene i brevteksten (#1783).
   [
     'frosset/brevdeler.ts',
     'brevtekst',
-    'Journalen KanIkkeUttrykkes eksMva erDato kravpostenI norskDato tidligere',
+    'Journalen KanIkkeUttrykkes eksMva kravpostenI norskDato tidligere',
     ['frosset/brevtekst.ts', 'spor/vederlag/tekst.ts', 'spor/frist/tekst.ts'],
   ],
   ['frosset/ordlyd.ts', 'brevtekst', 'punktum', ['spor/vederlag/tekst.ts']],
-  [
-    'frosset/brevdeler.ts',
-    'brevtekst',
-    'Journalen KanIkkeUttrykkes norskDato',
-    ['spor/forhold/tekst.ts'],
-  ],
-  // LV-U35: partene skrives fullt ut, i eiendomsform, i brevteksten.
-  ['frosset/ordlyd.ts', 'brevtekst', 'PARTENS', ['kommandoer/nyttelast.ts:retting']],
+  ['frosset/brevdeler.ts', 'brevtekst', 'KanIkkeUttrykkes norskDato', ['spor/forhold/tekst.ts']],
   // Byggeklossene i brevteksten som teksten i sporene også bruker (#1783).
   [
     'frosset/ordlyd.ts',
@@ -506,8 +482,6 @@ export const BREVTEKSTEN: Lesbar[] = [
       'frosset/brevhode.ts:brevhodefeltene',
       'spor/forhold/tekst.ts',
       'spor/frist/ordlyd.ts',
-      // VS-U122: kravet i meldingen, som i rettingen (`DET_SOM_RETTES`).
-      'kommandoer/nyttelast.ts:kravetsDato',
     ],
   ],
   ['frosset/ordlyd.ts', 'brevtekst', 'liste', ['frosset/brevtekst.ts']],
@@ -554,19 +528,12 @@ export const BREVTEKSTEN: Lesbar[] = [
     ],
   ],
   // GR-U26: forbeholdet for ubesvart forhold skrives ikke når forholdet er avklart ved frafall.
-  [
-    'Saken',
-    'brevtekst',
-    'sakskode tittel svarPaaPaaberopelsen datoopplysninger subsidiaer avklartVedFrafall',
-    ['frosset/brevtekst.ts'],
-  ],
-  ['Saken', 'brevtekst', 'sakskode tittel datoopplysninger', ['spor/forhold/tekst.ts']],
+  ['Saken', 'brevtekst', 'sakskode tittel subsidiaer', ['frosset/brevtekst.ts']],
+  ['Saken', 'brevtekst', 'datoopplysninger', ['spor/forhold/tekst.ts']],
   // VS-U49, VS-U55: varselet for hver kravpost, utledet før brevet (`kravpostvarslene`, A6).
   ['Saken', 'relasjon', 'kravpostvarsler kravpostvarsler.*', ['spor/vederlag/tekst.ts']],
   ['Kravpostvarselet', 'relasjon', 'art varsel', ['spor/vederlag/tekst.ts']],
   ['Saken', 'relasjon', 'varsletFoer', ['spor/vederlag/tekst.ts', 'spor/frist/tekst.ts']],
-  // VS-U96 punkt 25: et varsel som ligger ved kravet, omtales også når det ikke er det første.
-  ['Saken', 'relasjon', 'registrerteVarsler', ['spor/vederlag/tekst.ts']],
   // VS-U113: kravet varselet for kravposten ble gitt i, for innledningen i svaret bare på varselet.
   [
     'Saken',
@@ -590,12 +557,6 @@ export const BREVTEKSTEN: Lesbar[] = [
   // egne utsagnet og i svaret (`sisteKunnskapsdato`).
   ['Saken', 'utsagn', 'sisteKunnskapsdato sisteKunnskapsdato.dato', ['frosset/brevtekst.ts']],
   ['Saken', 'relasjon', 'sisteKunnskapsdato.dokument', ['frosset/brevtekst.ts']],
-  // Punkt 8 i samlevedtaket for retting av sendt brev (MM-U59), D-9 i BF-50 og LV-U83, endret av
-  // MM-U63: den siste rettingen av datoen før brevet, i brevet med rettingen og i varselsetningen.
-  ['Saken', 'utsagn', 'rettetDato rettetDato.* rettetDato.dato', ['frosset/brevtekst.ts']],
-  ['Saken', 'relasjon', 'rettetDato.dokument', ['frosset/brevtekst.ts']],
-  // U-3 i BF-50: tittelen på brevet med rettingen.
-  ['RETTINGSTITTEL', 'brevtekst', 'varsel krav', ['frosset/brevtittel.ts']],
   [
     'frosset/brevdeler.ts',
     'brevtekst',
@@ -618,7 +579,7 @@ export const BREVTEKSTEN: Lesbar[] = [
       'spor/frist/tekst.ts',
     ],
   ],
-  ['Tekst', 'brevtekst', 'j saken sak', ['spor/forhold/tekst.ts']],
+  ['Tekst', 'brevtekst', 'j saken', ['spor/forhold/tekst.ts']],
   ['Dokument', 'relasjon', 'id registrert', ['frosset/brevtekst.ts', 'frosset/brevdeler.ts']],
   // Datoen appen registrerte brevet.
   ['Dokument', 'relasjon', 'registrert', ['format/leser.ts:registrertDato']],
@@ -635,14 +596,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     ],
   ],
   // Feltene i meldingen, listet som i brevet.
-  [
-    'frosset/ordlyd.ts',
-    'brevtekst',
-    'opplistet',
-    ['kommandoer/nyttelast.ts:fristvarseletVedKravet', 'spor/frist/ordlyd.ts'],
-  ],
-  // #2144: kravpostene avvisningen nevner.
-  ['frosset/ordlyd.ts', 'brevtekst', 'liste', ['spor/vederlag/kommando.ts:varslenesNavn']],
+  ['frosset/ordlyd.ts', 'brevtekst', 'opplistet', ['spor/frist/ordlyd.ts']],
   // LV-U80: tittelen nevner alle kravene brevet svarer på.
   ['frosset/ordlyd.ts', 'brevtekst', 'liste', ['frosset/brevtittel.ts']],
   // Datoene i meldingen, skrevet som i brevet.
@@ -653,13 +607,8 @@ export const BREVTEKSTEN: Lesbar[] = [
     [
       'kommandoer/nyttelast.ts:oppgittDatoEtterBrevet',
       'kommandoer/nyttelast.ts:ugyldigFrist',
-      'spor/forhold/kommando.ts:varseletEtter322',
       'spor/forhold/kommando.ts:datosperre',
-      'spor/forhold/kommando.ts:sendtFoerEgenDato',
       'spor/forhold/kommando.ts:kontrollerKorrigering',
-      'kommandoer/nyttelast.ts:varseletFoerGrunnlagsdatoen',
-      'kommandoer/nyttelast.ts:kravetsDato',
-      'kommandoer/nyttelast.ts:korrigeringEtterVarslene',
       'kommandoer/nyttelast.ts:kunnskapsdatoEtterBrevet',
     ],
   ],
@@ -670,12 +619,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'dokumentasjon',
     ['frosset/brevtekst.ts', 'format/leser.ts', 'frosset/brevdeler.ts'],
   ],
-  [
-    'Vedlegg',
-    'relasjon',
-    'vedlegg_id',
-    ['spor/vederlag/kommando.ts:vedleggIVarslene', 'frosset/brevdeler.ts'],
-  ],
+  ['Vedlegg', 'relasjon', 'vedlegg_id', ['frosset/brevdeler.ts']],
   // Arbeidsvalg 10 i #790: teksten lister vedleggene med filnavnet.
   ['Vedlegg', 'utsagn', 'filnavn', ['frosset/brevtekst.ts', 'kommandoer/skriving.ts:skriv']],
   // GR-U14: TEs beskrivelse siteres fra teksten i brevet kravet står i.
@@ -693,17 +637,11 @@ export const BREVTEKSTEN: Lesbar[] = [
       'spor/vederlag/tekst.ts',
     ],
   ],
-  [
-    'Krav',
-    'relasjon',
-    'dokument',
-    ['utledning/dagene.ts:datoenDetBleSendt', 'utledning/utled.ts:utledSporene.sendt'],
-  ],
-  ['Forholdsinnhold', 'utsagn', 'datoer', ['frosset/brevtekst.ts', 'spor/forhold/tekst.ts']],
+  ['Krav', 'relasjon', 'dokument', ['utledning/dagene.ts:datoenDetBleSendt']],
   [
     'Journalen',
     'brevtekst',
-    'legg brev brevet dokument dokumentetTil dokumentMed dokumenter element elementer erRegistrert iDokument krav rettetSendt rettetSendtFor svar utdypning versjon',
+    'legg brev brevet dokument dokumentetTil dokumentMed dokumenter element elementer iDokument krav svar versjon',
     [
       'frosset/brevtekst.ts',
       'frosset/brevdeler.ts',
@@ -711,7 +649,7 @@ export const BREVTEKSTEN: Lesbar[] = [
       'spor/frist/tekst.ts',
     ],
   ],
-  ['Journalen', 'brevtekst', 'brevet erRegistrert utdypning', ['spor/forhold/tekst.ts']],
+  ['Journalen', 'brevtekst', 'brevet utdypning', ['spor/forhold/tekst.ts']],
   // #1711: brevtekstens egen `Element`, ikke elementet i utledningen.
   [
     'frosset/brevdeler.ts:Element',
@@ -765,20 +703,19 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['frosset/brevtekst.ts'],
   ],
   // Teksten sier det brevet sier: § 32.2 for kravet og endringsordren etter GR-U12.
-  ['spor/forhold/frysing.ts', 'brevtekst', 'blirEndringsordre', ['spor/forhold/tekst.ts']],
   ['frosset/byggeklosser.ts', 'brevtekst', 'gjelderVarslingsplikten', ['spor/forhold/tekst.ts']],
   // Den felles ordlyden i tekstlaget (#2297, MM-U58): ordene brevteksten, titlene og linjen
   // for byggherrens standpunkt settes sammen av.
   [
     'frosset/ordlyd.ts',
     'brevtekst',
-    'datoMedOrd KUNNSKAPSDATOEN medEksMva OMTALEN medBeskrivelsen',
+    'datoMedOrd KUNNSKAPSDATOEN medEksMva OMTALEN',
     ['frosset/brevdeler.ts'],
   ],
   [
     'frosset/ordlyd.ts',
     'brevtekst',
-    'TITLENES_ORDLYD SVARET_GJELDER VARSLENE_I_VEDERLAGSKRAVET UTSAGNSTITTEL RETTINGSTITTEL KRAVTITTEL',
+    'TITLENES_ORDLYD SVARET_GJELDER VARSLENE_I_VEDERLAGSKRAVET UTSAGNSTITTEL KRAVTITTEL',
     ['frosset/brevtittel.ts'],
   ],
   ['frosset/ordlyd.ts', 'brevtekst', 'LINJENS_ORDLYD', ['frosset/linje.ts']],
@@ -788,7 +725,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'BREVTEKSTENS_ORDLYD',
     'brevtekst',
-    'sak forbeholdFor vedlegg derfor foresporselen omArbeidet aksept trekk korrigering kunnskapsdato retting innlegg opplysning',
+    'sak forbeholdFor vedlegg aksept trekk korrigering kunnskapsdato innlegg',
     ['frosset/brevtekst.ts'],
   ],
   [
@@ -805,24 +742,6 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['frosset/brevtekst.ts'],
   ],
   [
-    'BREVTEKSTENS_ORDLYD.retting.kort',
-    'brevtekst',
-    'paaberopelse krav varsel',
-    ['frosset/brevtekst.ts'],
-  ],
-  [
-    'BREVTEKSTENS_ORDLYD.retting',
-    'brevtekst',
-    'kort riktig rettetFoer lagtTil oppgitt',
-    ['frosset/brevtekst.ts'],
-  ],
-  [
-    'BREVTEKSTENS_ORDLYD.opplysning',
-    'brevtekst',
-    'sendtEllerMottatt endringsordre opplyser',
-    ['frosset/brevtekst.ts'],
-  ],
-  [
     'TITLENES_ORDLYD',
     'brevtekst',
     'medSakskode svar korrigering svarene paaberopelsen utenTittel varsler flereVarsler VARSLET VARSLET_I_SPORET',
@@ -834,7 +753,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'forhold vederlag frist',
     ['frosset/brevtittel.ts'],
   ],
-  ['LINJENS_ORDLYD', 'brevtekst', 'sent sentFoer etikettert linje', ['frosset/linje.ts']],
+  ['LINJENS_ORDLYD', 'brevtekst', 'sent etikettert linje', ['frosset/linje.ts']],
   [
     'Saken',
     'relasjon',
@@ -1014,7 +933,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'spor/vederlag/format.ts',
     'frosset svar',
-    'beloepeneILagene utregningIVederlaget vederlagskravetErAvslaatt',
+    'beloepeneILagene vederlagskravetErAvslaatt',
     ['spor/vederlag/tekst.ts'],
   ],
   [
@@ -1033,15 +952,10 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'utledning/oppgjoeret.ts',
     'predikat',
-    'bestridtAvKravet dageneBlir posteneBlir somStaar vederlagskravetPerPost',
+    'posteneBlir vederlagskravetPerPost',
     ['frosset/oppgjoerstekst.ts'],
   ],
-  [
-    'utledning/oppgjoeret.ts',
-    'predikat',
-    'bestridtAvKravet dageneBlir dageneEtterSvaret somStaar',
-    ['spor/frist/tekst.ts'],
-  ],
+  ['utledning/oppgjoeret.ts', 'predikat', 'dageneBlir dageneEtterSvaret', ['spor/frist/tekst.ts']],
   [
     'utledning/oppgjoeret.ts',
     'predikat',
@@ -1055,4 +969,103 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['spor/frist/tekst.ts'],
   ],
   ['VEDERLAGET_I_BLANKETTEN', 'brevtekst', 'gjelderPosten', ['spor/vederlag/tekst.ts']],
+  // VS-U146 punkt 11: det korte brevet om varselet, og LV-U119: en ny versjon nevner den forrige.
+  [
+    'UTSAGNSTITTEL',
+    'brevtekst',
+    'bytte_av_varsel retting_av_varseldato',
+    ['frosset/brevtekst.ts', 'frosset/brevtittel.ts'],
+  ],
+  ['VARSELENDRINGENES_ORDLYD', 'brevtekst', 'bytte retting', ['spor/forhold/tekst.ts']],
+  ['spor/forhold/ordlyd.ts', 'brevtekst', 'VARSELENDRINGENES_ORDLYD', ['spor/forhold/tekst.ts']],
+  ['spor/forhold/tekst.ts', 'brevtekst', 'varselendringstekst', ['frosset/brevtekst.ts']],
+  ['spor/forhold/tekst.ts:varselendringstekst', 'brevtekst', 'j nytt', ['spor/forhold/tekst.ts']],
+  ['BREVTEKSTENS_ORDLYD', 'brevtekst', 'gjaldtNoeAnnet', ['frosset/brevtekst.ts']],
+  [
+    'FORHOLDET_I_BLANKETTEN',
+    'brevtekst',
+    'kreverEndringsordreEtterVarsel erVarselet byggerPaa viserTil nyVersjonAv',
+    ['spor/forhold/tekst.ts'],
+  ],
+  // FM-77, VS-U146 punkt 12, 19 og 20: hva aksepten og trekket fører til, i brevet.
+  [
+    'BREVTEKSTENS_ORDLYD.aksept',
+    'brevtekst',
+    'kravet innsigelsen fallerBort avsluttet aapen',
+    ['frosset/brevtekst.ts'],
+  ],
+  ['BREVTEKSTENS_ORDLYD.trekk', 'brevtekst', 'bareForholdet', ['frosset/brevtekst.ts']],
+  // GR-U46: en ny godkjenning viser til endringsordren som står.
+  ['spor/forhold/tekst.ts', 'brevtekst', 'endringsordrenISaken', ['frosset/brevtekst.ts']],
+  ['Forholdsordene', 'frosset', 'endringsordrenStaar', ['spor/forhold/tekst.ts']],
+  ['FORHOLDET_I_BLANKETTEN', 'brevtekst', 'endringsordrenStaar', ['spor/forhold/tekst.ts']],
+  // VS-U146 punkt 14 og VS-U167: ordene for innsigelsen om varselet, frafallet av den og fastholdelsen.
+  [
+    'frosset/ordlyd.ts',
+    'brevtekst',
+    'FEILET_VED_VARSELET',
+    ['spor/forhold/kommando.ts:begrunnelseIForholdet', 'spor/forhold/ordlyd.ts'],
+  ],
+  ['frosset/ordlyd.ts', 'brevtekst', 'feiletVedVarselet', ['spor/forhold/ordlyd.ts']],
+  ['frosset/ordlyd.ts', 'brevtekst', 'BLANKETTENS_ORDLYD', ['spor/forhold/tekst.ts']],
+  [
+    'spor/forhold/ordlyd.ts:?',
+    'brevtekst',
+    'gjelder annetVarsel mente',
+    ['spor/forhold/ordlyd.ts'],
+  ],
+  ['spor/forhold/ordlyd.ts:?.annetVarsel', 'brevtekst', 'om', ['spor/forhold/ordlyd.ts']],
+  ['BLANKETTENS_ORDLYD', 'brevtekst', 'fastholdt', ['spor/forhold/tekst.ts']],
+  ['BLANKETTENS_ORDLYD.fastholdt', 'brevtekst', 'varsel322', ['spor/forhold/tekst.ts']],
+  ['spor/forhold/tekst.ts', 'brevtekst', 'fastholdtOmForholdet', ['frosset/blankett.ts']],
+  ['Fastholdelse.varsel', 'brevtekst', 'svar', ['frosset/blankett.ts']],
+  [
+    'FORHOLDET_I_BLANKETTEN',
+    'brevtekst',
+    'girOppInnsigelsen innsigelsen forutsetterInnsigelsen',
+    ['spor/forhold/tekst.ts'],
+  ],
+  [
+    'FORHOLDET_I_BLANKETTEN.forutsetninger',
+    'brevtekst',
+    'endringen_uten_paalegg',
+    ['spor/forhold/tekst.ts'],
+  ],
+  [
+    'FORHOLDSSTANDPUNKTETS_ORDLYD',
+    'brevtekst',
+    'enig_i_endring_uten_paalegg',
+    ['spor/forhold/tekst.ts'],
+  ],
+  ['Blankettledd', 'brevtekst', 'kilde', ['spor/forhold/tekst.ts']],
+  ['Kilde', 'relasjon', 'dokument', ['spor/forhold/tekst.ts']],
+  ['frosset/brevdeler.ts', 'brevtekst', 'utelates', ['spor/forhold/tekst.ts']],
+  ['Journalen', 'brevtekst', 'svar', ['frosset/blankett.ts']],
+  ['Journalen', 'brevtekst', 'dokumentMed', ['spor/forhold/tekst.ts']],
+  [
+    'frosset/brevtekst.ts:innsigelseneIForesporselen',
+    'brevtekst',
+    'svar',
+    ['frosset/brevtekst.ts'],
+  ],
+  // Omtalen av et dokument og vedleggene i brevet (OV-U150, LV-U42), og datoene i meldingene.
+  ['Journalen', 'brevtekst', 'lagtTil', ['frosset/brevdeler.ts']],
+  ['KORRESPONDANSETYPEN', 'brevtekst', 'bestemt', ['frosset/ordlyd.ts']],
+  [
+    'frosset/brevdeler.ts',
+    'brevtekst',
+    'varseletErVedlagt',
+    ['spor/frist/tekst.ts', 'spor/vederlag/tekst.ts'],
+  ],
+  [
+    'frosset/brevdeler.ts',
+    'brevtekst',
+    'norskDato',
+    [
+      'spor/forhold/kommando.ts:kontrollerRettingen',
+      'spor/forhold/kommando.ts:valgtVarsel',
+      'spor/forhold/kommando.ts:varselEtterPaaberopelsen',
+    ],
+  ],
+  ['frosset/blankettdeler.ts:brevet', 'brevtekst', 'sendt', ['frosset/blankettdeler.ts']],
 ];

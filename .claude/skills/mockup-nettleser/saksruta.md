@@ -35,6 +35,11 @@ vannrett rulling. Bruk `--forlop BF-04 --godkjenning`, som har et avslag og et s
 
 Testsaken `fullmakten-endret` viser et svar der fullmakten endres mens det venter (U-27).
 
+De hele forløpene i den nye kjernen står i [`forloepene.ts`](forloepene.ts): `forloepet-avslaget`,
+`forloepet-varselet-i-e-post` og `forloepet-frafallet` (#3524, #3529). Partene og godkjenneren gjør alt i
+nettleseren, fra skjemaet for ny sak. `kall` sender en kommando rett til serveren, så en avvisning er prøvd
+der også når skjemaet ikke tilbyr handlingen. Stopper en testsak, ligger sidene i `stoppet-*.png`.
+
 Skriptet trenger `KOE_SQLSERVER_TILKOBLING`, som oppstartshooken setter, og port 5173
 og 8090 ledige. Det tar 1–2 minutter, og rydder basen, innloggingen og prosessene
 etterpå. Det skriver hvert kall med status og svar og stopper med exit 1 når et svar

@@ -1,3 +1,4 @@
+import { kjentVarsel } from './varselendring.ts';
 /**
  * Én kommando blir ett dokument i journalen, eller en avvisning: formen,
  * utledningen av journalen, forutsetningene, nyttelastkontrollen og til sist
@@ -30,7 +31,7 @@ import { foresporselenKravetSvarerPaa } from '../spor/frist/utledning.ts';
 import type { Registrertfrist } from '../spor/frist/format.ts';
 import { frys } from '../frosset/frysing.ts';
 import { INGEN_INNSIGELSER, type InnsigelseneISporene } from '../frosset/standpunkt.ts';
-import { standpunkter, type Svaretsvarsel, type VarsleneIKravet } from './standpunkter.ts';
+import { standpunkter, type Svaretsvarsel } from './standpunkter.ts';
 import {
   forbeholdetBestrider,
   lagBrevtekst,
@@ -744,7 +745,7 @@ function skriv(
   const svarstandpunkter = (
     s: Svarutkast,
     utregning: Data,
-    krav: Krav | Svaretsvarsel | VarsleneIKravet,
+    krav: Krav | Svaretsvarsel,
     paaberopelse: Krav | null
   ) => {
     const lagret = standpunkter(s, krav, u, kontekst.nyId);
@@ -1251,7 +1252,10 @@ function brevtekstFor(
       titler: lagBrevetsTitler(
         ny.dokument,
         sakskode,
-        { trukket: (gjelder) => trukket(u, gjelder) },
+        {
+          trukket: (gjelder) => trukket(u, gjelder),
+          varselhjemmel: (id) => kjentVarsel(u, id)?.varsel.hjemmel,
+        },
         partensTittel,
         blankett && paaberopelsen
       ),

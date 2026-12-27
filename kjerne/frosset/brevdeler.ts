@@ -1,3 +1,8 @@
+import {
+  vederlagsvarsleneI,
+  erKravetSelv,
+  svaretGjelderEtVarsel,
+} from '../spor/vederlag/format.ts';
 /**
  * Byggeklossene i brevteksten (#1783): journalen teksten slår opp i, saken før brevet, datoen
  * og beløpet med ordene i brevet og setningene teksten i flere spor deler. `frosset/brevtekst.ts`
@@ -168,6 +173,19 @@ export class Journalen {
     this.dokumenter.push(d);
     this.elementer.set(d.id, { art: 'dokument', dokument: d });
     for (const krav of d.krav) this.elementer.set(krav.id, { art: 'krav', krav });
+    for (const v of vederlagsvarsleneI(d))
+      if (v.hjemmel !== '34.1.2' && erKravetSelv(v, d.id))
+        this.elementer.set(v.id, {
+          art: 'utsagn',
+          utsagn: {
+            art: 'varsel',
+            id: v.id,
+            hjemmel: v.hjemmel,
+            dokument: d.id,
+            ...(v.gjelder ? { gjelder: v.gjelder } : {}),
+          },
+          dokument: d.id,
+        });
     for (const svar of d.svar) {
       this.elementer.set(svar.id, { art: 'svar', svar });
       for (const standpunkt of svar.standpunkter)
@@ -305,9 +323,14 @@ export function erVarselet(id: string, j: Journalen): boolean {
 
 /** Svaret gjelder et varsel som står alene (VS-U79), eller bare varselet i kravet (VS-U96 punkt 38). */
 export const erSvarPaaVarselet = (
-  s: Pick<Svar, 'gjelder' | 'bareVarselet'>,
+  s: Pick<Svar, 'gjelder' | 'bareVarselet'> & Partial<Pick<Svar, 'spor' | 'standpunkter'>>,
   j: Journalen
-): boolean => s.bareVarselet || erVarselet(s.gjelder, j);
+): boolean =>
+  s.bareVarselet ||
+  erVarselet(s.gjelder, j) ||
+  (s.spor === 'vederlag' &&
+    !!s.standpunkter &&
+    svaretGjelderEtVarsel({ standpunkter: s.standpunkter }));
 
 /**
  * Brevet med byggherrens innsigelse mot varselet standpunktet `p` i det nye brevet gjelder, fra et
@@ -354,10 +377,12 @@ export const gjelderAnnetVarsel = (
  */
 export function utelates(
   p: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }>,
-  t: Pick<Tekst, 'saken' | 'nytt'>
+  t: Pick<Tekst, 'saken' | 'nytt'> & Partial<Pick<Tekst, 'j'>>
 ): boolean {
   if (!p.iTide) return false;
   if (p.art === 'rettidighet' && !erVarselhjemmel(p.hjemmel)) return false;
+  const s = t.nytt.svar.find((s) => s.standpunkter.some((q) => q.id === p.id));
+  if (s && t.j && erSvarPaaVarselet(s, t.j)) return false;
   return !innsigelsenFoer(p, t);
 }
 

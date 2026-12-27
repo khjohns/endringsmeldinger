@@ -363,7 +363,7 @@ export type Utsagn =
       art: 'bytte_av_varsel';
       poster: string[];
       fra: string;
-      til: VarselIPaaberopelsen[];
+      til: (VarselIPaaberopelsen | Kravpostvarsel)[];
     }
   /** VS-U146 punkt 11: datoen for et varsel i et dokument, i hele saken. Brevene som er sendt, står. */
   | { id: string; art: 'retting_av_varseldato'; varsel: string; fra: string; til: string }
@@ -1105,6 +1105,8 @@ export type Domenehendelse =
       versjon: number;
       type: string;
       lagtTilAv: Part;
+      /** Tidspunktet parten sa det. */
+      registrert: string;
       retter: string;
     }
   | { art: 'henvisning'; id: string; versjon: number; type: string; henvisning: Henvisning }

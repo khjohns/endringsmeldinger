@@ -5,7 +5,7 @@
   svaret er subsidiært til forholdet (vedtaket 05.10). «Åpne» fører til kravet.
 -->
 <script lang="ts">
-  import { erTrukket, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { erTrukket, iDokument, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Betegnelse } from '#kjerne/utledning/visning.ts';
   import type { Spor } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
@@ -23,7 +23,7 @@
     type Lagraden,
     type TilknyttetKrav,
   } from './lesing';
-  import { besvartIDokument, dokumentetSier } from './dokumentlista';
+  import { dokumentetSier } from './dokumentlista';
   import {
     BETEGNELSE,
     DOKUMENTENE,
@@ -242,7 +242,7 @@
                     <p class="delhode">
                       <span class="part">{FORHOLDET.byggherren}</span>
                       <span class="verdi dempet"
-                        >{besvartIDokument(u, k.spor)
+                        >{iDokument(u, k.spor).svar
                           ? DOKUMENTENE.sier.besvart.betegnelse
                           : FORHOLDET.ikkeSvart}</span
                       >

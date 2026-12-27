@@ -212,7 +212,7 @@ export const SVAR: Record<Spor, Skjema> = Object.fromEntries(
           // HF-U23 punkt 1 og 2: akseptfristen, bare i et svar på vederlag eller frist.
           ...(erKravspor(s) ? { paaberopelse: ID, akseptfrist: KALENDERDAG } : {}),
           // VS-U96 punkt 38: svaret bare på varselet i kravversjonen.
-          ...(erKravspor(s) ? { bare_varselet: { const: true } } : {}),
+          ...(s === 'frist' ? { bare_varselet: { const: true } } : {}),
           ...(s === 'frist'
             ? { godkjenner_hele_kravet: { type: 'boolean' }, maa_godtas_paa_nytt: { const: true } }
             : {}),

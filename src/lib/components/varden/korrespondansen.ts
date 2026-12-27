@@ -17,7 +17,7 @@ import type { DokumentISaken } from '#kjerne/utledning/typer.ts';
 import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
 import { vedleggskart, type Kjernevedlegg } from './nysak';
 import { avsendereI } from './avsendere';
-import { dagenSendt, type Brevet } from './lesing';
+import { dagenSendt, erRettet, type Brevet } from './lesing';
 import { KORRESPONDANSEN, LEGG_TIL, type Korrespondansehva } from './tekster';
 
 export interface Korrespondansevalg {
@@ -140,7 +140,7 @@ export const motpartensKorrespondanse = (
         (b) =>
           b.sendt !== null &&
           b.lagtTilAv !== part &&
-          b.rettetAv === null &&
+          !erRettet(b) &&
           avsendereI(b).some((p) => avsendere.includes(p))
       );
 
@@ -301,7 +301,7 @@ export const kanBesvares = (
     (b) =>
       b.id === valgt?.hendelse ||
       (b.id !== retter &&
-        b.rettetAv === null &&
+        !erRettet(b) &&
         b.vistI === null &&
         avsender !== null &&
         avsendereI(b).some((p) => p !== avsender))

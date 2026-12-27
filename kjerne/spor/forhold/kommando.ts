@@ -6,7 +6,7 @@
 
 import { paaberopelsenErTrukket } from '../../utledning/bortfallet.ts';
 import { etikett, FEILET_VED_VARSELET } from '../../frosset/ordlyd.ts';
-import { registrertDato, standpunkterISvaret } from '../../format/leser.ts';
+import { standpunkterISvaret } from '../../format/leser.ts';
 import { virkninger } from '../../frosset/standpunkt.ts';
 
 import { laget } from '../../frosset/byggeklosser.ts';
@@ -42,7 +42,19 @@ import type { OppgittDato, Sporsnyttelast } from '../../kommandoer/nyttelast.ts'
 import type { Sporsforutsetninger } from '../../kommandoer/forutsetninger.ts';
 import type { Sporsstandpunkter } from '../../kommandoer/standpunkter.ts';
 import type { Sporsskriving } from '../../kommandoer/skriving.ts';
-import { varseletIDokumentet } from '../../utledning/dokumentene.ts';
+import {
+  valgtVarsel,
+  harVarselet,
+  SAMME_STED,
+  midlertidigeIder,
+} from '../../kommandoer/varselendring.ts';
+export {
+  byttet,
+  rettingen,
+  kontrollerByttet,
+  kontrollerRettingen,
+  varselendringen,
+} from '../../kommandoer/varselendring.ts';
 import {
   DATOEN_GJELDER,
   datoenIPaaberopelsen,
@@ -51,18 +63,10 @@ import {
   innsigelsenIForholdet,
   kategori,
   nyttSvarPaaForholdet,
-  stedet,
   type ForutsetningIForholdet,
 } from './format.ts';
 import { forholdsstandpunkter } from './frysing.ts';
-import {
-  brevene,
-  sisteDatoopplysning,
-  varseletForForholdssvaret,
-  varseletIBrevet,
-  varsleneEtterDato,
-  varsleneISaken,
-} from './utledning.ts';
+import { sisteDatoopplysning, varseletForForholdssvaret, varsleneEtterDato } from './utledning.ts';
 
 /** Feltet og datoen i korrigeringen. Formen har nøyaktig ett av feltene. */
 export function korrigertDato(k: Extract<Kommando, { type: 'korrigering' }>): {
@@ -192,62 +196,6 @@ function oppgitteDatoerIForholdet(k: Extract<Kommando, { type: 'krav' }>): Oppgi
 }
 
 /**
- * Varselet totalentreprenøren viser til, eller avvisningen (VS-U146 punkt 9 og 10). Et varsel en tidligere
- * versjon bygger på, beholder ID-en og datoen, også når dokumentet er rettet siden (OV-U150 punkt 2): datoen
- * endres bare etter VS-U146 punkt 11. `nyId` gir ID-en til et varsel som ikke er brukt etter punkt 32.2 før.
- */
-function valgtVarsel(
-  valg: Exclude<Varselvalg, 'paaberopelsen'>,
-  u: Utledning,
-  nyId: () => string
-): VarselIPaaberopelsen | Avvisning {
-  const iBrevet = 'dokument' in valg ? null : varseletIBrevet(u, valg.varsel);
-  const id = iBrevet?.id ?? valg.varsel;
-  const brukt = [...varsleneISaken(u).values()]
-    .map((k) => k.varsel)
-    .find((v) => v.id === id || v.henvisning.element === id);
-  const dokumentet =
-    'dokument' in valg ? u.dokumentene.find((d) => d.id === valg.dokument) : undefined;
-  if (brukt && 'dokument' in valg && !varseletIDokumentet(brukt, dokumentet))
-    return IKKE_I_DOKUMENTET;
-  if (brukt)
-    return 'dokument' in valg && valg.dato !== brukt.henvisning.dato
-      ? avvis(
-          'VARSELDATOEN_KAN_IKKE_ENDRES',
-          `Påberopelsen bygger alt på varselet med datoen ${norskDato(brukt.henvisning.dato)}, og en ny versjon kan ikke endre den.`
-        )
-      : brukt;
-  if (iBrevet) {
-    const { id: egen, ...henvisning } = iBrevet;
-    return { id: egen ?? nyId(), hjemmel: '32.2', henvisning };
-  }
-  if (!('dokument' in valg))
-    return avvis(
-      'UKJENT_VARSEL',
-      'Påberopelsen viser til noe som ikke er et varsel eller et krav fra totalentreprenøren i et tidligere brev i saken.'
-    );
-  const punktet = dokumentet?.innhold.find((p) => p.varsel_id === valg.varsel);
-  if (punktet?.avsender !== 'TE') return IKKE_I_DOKUMENTET;
-  if (dokumentet!.rettetAv !== null)
-    return avvis('REGISTRERINGEN_ER_RETTET', 'Dokumentet er rettet. Vis til det siste.');
-  const etter322 = punktet.hjemmel === '32.2';
-  return {
-    id: etter322 ? valg.varsel : nyId(),
-    hjemmel: '32.2',
-    henvisning: {
-      dokument: valg.dokument,
-      ...(etter322 ? {} : { element: valg.varsel }),
-      dato: valg.dato,
-    },
-  };
-}
-
-const IKKE_I_DOKUMENTET = avvis(
-  'UKJENT_VARSEL',
-  'Påberopelsen viser til noe som ikke er et varsel fra totalentreprenøren i et dokument i saken.'
-);
-
-/**
  * Varslene påberopelsen i brevet `brevet` bygger på, eller avvisningen (VS-U146 punkt 9). Har saken alt en
  * påberopelse, velger totalentreprenøren mellom varselet og den nye versjonen selv.
  */
@@ -277,20 +225,6 @@ function varsleneIPaaberopelsen(
     varslene.push(v);
   }
   return varslene;
-}
-
-const harVarselet = (varslene: readonly VarselIPaaberopelsen[], v: VarselIPaaberopelsen) =>
-  varslene.some((x) => x.id === v.id || stedet(x) === stedet(v));
-
-const SAMME_STED = avvis(
-  'SAMME_VARSEL',
-  'Påberopelsen viser til det samme brevet eller dokumentet som varsel to ganger.'
-);
-
-/** ID-ene i en kontroll som ikke skriver noe. */
-function midlertidigeIder(): () => string {
-  let n = 0;
-  return () => `ny-${n++}`;
 }
 
 /**
@@ -342,97 +276,6 @@ export function kontrollerKorrigering(
         `Totalentreprenøren har alt oppgitt at ${DATOEN_GJELDER[felt]} ${norskDato(dato)}. Korrigeringen må oppgi en annen dato.`
       )
     : null;
-}
-
-/** Varselet `fra` er et av dem den gjeldende påberopelsen bygger på (VS-U146 punkt 11). */
-export function byttet(fra: string, u: Utledning): Avvisning | null {
-  return varsleneEtterDato(u, u.spor.forhold.gjeldendeKrav).some((v) => v.id === fra)
-    ? null
-    : avvis('UKJENT_VARSEL', 'Påberopelsen bygger ikke på varselet som skal byttes.');
-}
-
-/** Varslene byttet gir i stedet for `fra`, eller avvisningen (VS-U146 punkt 11 og 17). */
-function varsleneIByttet(
-  k: Extract<Kommando, { type: 'bytte_av_varsel' }>,
-  u: Utledning,
-  nyId: () => string
-): VarselIPaaberopelsen[] | Avvisning {
-  const krav = u.spor.forhold.gjeldendeKrav!;
-  const til: VarselIPaaberopelsen[] = [];
-  const staar = varsleneEtterDato(u, krav).filter((v) => v.id !== k.fra);
-  for (const valg of k.til) {
-    const v = valgtVarsel(valg, u, nyId);
-    if ('regel' in v) return v;
-    if (v.id === k.fra) return avvis('SAMME_VARSEL', 'Påberopelsen bygger alt på dette varselet.');
-    if (harVarselet([...staar, ...til], v)) return SAMME_STED;
-    const sperren = varselEtterPaaberopelsen(v.henvisning.dato, krav.dokument, u);
-    if (sperren) return sperren;
-    til.push(v);
-  }
-  return til;
-}
-
-/** VS-U146 punkt 17: varselet er ikke sendt en senere dag enn påberopelsen i `brevet`, som bygger på det. */
-function varselEtterPaaberopelsen(dato: string, brevet: string, u: Utledning): Avvisning | null {
-  const sendt = registrertDato(brevene(u).find((d) => d.id === brevet)!);
-  return dato > sendt
-    ? avvis(
-        'VARSEL_ETTER_KRAVET',
-        `Varselet kan ikke være sendt ${norskDato(dato)}, etter påberopelsen som bygger på det, ${norskDato(sendt)}.`
-      )
-    : null;
-}
-
-export function kontrollerByttet(
-  k: Extract<Kommando, { type: 'bytte_av_varsel' }>,
-  u: Utledning
-): Avvisning | null {
-  const til = varsleneIByttet(k, u, midlertidigeIder());
-  return 'regel' in til ? til : null;
-}
-
-/**
- * Datoen for varselet kan rettes: totalentreprenøren har oppgitt den for et dokument. Det gjelder også i en
- * avsluttet eller stengt sak (VS-U146 punkt 7, 11 og 20).
- */
-export function rettingen(varsel: string, u: Utledning): Avvisning | null {
-  const kjent = varsleneISaken(u).get(varsel);
-  if (!kjent)
-    return avvis('UKJENT_VARSEL', 'Ingen påberopelse i saken bygger på varselet datoen gjelder.');
-  return 'dokument' in kjent.varsel.henvisning
-    ? null
-    : avvis(
-        'VARSELDATOEN_KAN_IKKE_ENDRES',
-        'Varselet står i et brev i saken, og datoen er dagen brevet ble sendt.'
-      );
-}
-
-export function kontrollerRettingen(
-  k: Extract<Kommando, { type: 'retting_av_varseldato' }>,
-  u: Utledning
-): Avvisning | null {
-  const { varsel, paaberopelsen } = varsleneISaken(u).get(k.varsel)!;
-  return varsel.henvisning.dato === k.til
-    ? avvis(
-        'DATOEN_ER_UENDRET',
-        `Totalentreprenøren har alt oppgitt at varselet ble sendt ${norskDato(k.til)}. Rettingen må oppgi en annen dato.`
-      )
-    : varselEtterPaaberopelsen(k.til, paaberopelsen, u);
-}
-
-/** Utsagnet i det korte brevet, uten ID-en. Kommandoen er kontrollert. */
-export function varselendringen(
-  k: Extract<Kommando, { type: 'bytte_av_varsel' | 'retting_av_varseldato' }>,
-  u: Utledning,
-  nyId: () => string
-): Record<string, unknown> {
-  if (k.type === 'bytte_av_varsel') {
-    const til = varsleneIByttet(k, u, nyId);
-    if ('regel' in til) throw new Error(til.melding);
-    return { art: k.type, poster: [u.spor.forhold.gjeldendeKrav!.id], fra: k.fra, til };
-  }
-  const { varsel } = varsleneISaken(u).get(k.varsel)!;
-  return { art: k.type, varsel: k.varsel, fra: varsel.henvisning.dato, til: k.til };
 }
 
 /** Nyttelastkontrollen i forholdet (`nyttelastkontroll`). */

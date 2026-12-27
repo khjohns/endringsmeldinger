@@ -300,12 +300,13 @@
           ]
         },
         {
-          "tekst": "BH ser at frafall er et valg bare der pålegget er byggherrens eget, og ikke sammen med at varselet kom for sent. Frafallet avklarer forholdet, totalentreprenøren kan ikke godta det, og endringsordren for utført arbeid utstedes i en EO-sak (D-6).",
+          "tekst": "BH ser at frafall er et valg bare der pålegget er byggherrens eget. Med en innsigelse mot varselet gjelder frafallet bare hvis innsigelsen ikke fører frem. Uten innsigelse avklarer frafallet forholdet, og totalentreprenøren kan ikke godta det. BH ser også at endringsordren for utført arbeid utstedes i en EO-sak (D-6).",
           "kilde": [
             "GR-U18",
             "GR-U9",
             "GR-U23",
-            "GR-U28"
+            "GR-U28",
+            "VS-U167"
           ]
         },
         {
@@ -553,6 +554,11 @@
       "dato": "2026-12-26",
       "forhold": "VS-U146 punkt 20, #3524",
       "hva": "Et trekk eller et godtatt avslag avslutter saken. TE tar forholdet opp igjen i en ny sak."
+    },
+    {
+      "dato": "2026-12-27",
+      "forhold": "VS-U167, #3561",
+      "hva": "Forståelsen sa at frafall ikke kan velges sammen med at varselet kom for sent. Det kan det, og frafallet gjelder da bare hvis innsigelsen ikke fører frem."
     }
   ]
 }

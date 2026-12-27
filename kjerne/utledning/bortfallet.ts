@@ -1,3 +1,4 @@
+import { erKravetSelv, kravposterI } from '../spor/vederlag/format.ts';
 /**
  * Det som faller bort når totalentreprenøren trekker et krav eller påberopelsen, eller godtar
  * byggherrens avslag på forholdet (OV-U144, VS-U146 punkt 20) eller innsigelsen etter punkt 32.2
@@ -157,7 +158,29 @@ export const alleKravene = (u: Utledning, spor: Spor): Krav[] =>
 export const varseletMedId = (u: Utledning, spor: Spor, id: string): LestVarsel | undefined =>
   beggeDelene(u, spor)
     .flatMap(varsleneI)
-    .find((v) => v.id === id);
+    .find((v) => v.id === id) ??
+  (spor === 'vederlag' ? varslerIKrav(u).find((v) => v.id === id) : undefined);
+
+/** Varslene der en kravpost i `kravene` selv er varselet. De har en egen ID (VS-U146 punkt 9). */
+export const varsleneIKravene = (kravene: Iterable<Krav>): LestVarsel[] =>
+  [...kravene]
+    .filter((k) => k.spor === 'vederlag')
+    .flatMap((k) =>
+      kravposterI(k)
+        .flatMap((p) => p.varsler ?? [])
+        .filter((v) => erKravetSelv(v, k.dokument))
+        .map((v) => ({
+          id: v.id,
+          art: 'varsel' as const,
+          hjemmel: v.hjemmel,
+          dokument: k.dokument,
+          ...(v.gjelder ? { gjelder: v.gjelder } : {}),
+        }))
+    );
+
+/** Varslene i vederlagskravene i saken, også dem som er falt bort. */
+export const varslerIKrav = (u: Utledning): LestVarsel[] =>
+  beggeDelene(u, 'vederlag').flatMap((s) => varsleneIKravene(s.krav));
 
 /** Totalentreprenøren har trukket påberopelsen. */
 export const paaberopelsenErTrukket = (u: Utledning): boolean =>

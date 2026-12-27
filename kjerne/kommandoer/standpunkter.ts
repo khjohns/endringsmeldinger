@@ -6,13 +6,9 @@
 
 import { iSporet, type Svarvurdering } from '../frosset/byggeklosser.ts';
 import {
-  kravposteneSomVarsler,
   STANDPUNKTER_I_VEDERLAGET,
-  standpunkterBarePaaVarselet,
   standpunkterPaaVarselet,
   varseletSvaretGjelder,
-  ubesvartePoster,
-  type VarseletIKravposten,
 } from '../spor/vederlag/kommando.ts';
 import type { Svarutkast } from './kommando.ts';
 import type { Utledning } from '../utledning/typer.ts';
@@ -42,15 +38,6 @@ export type Svaretsvarsel<H extends SvarbarVarselhjemmel = SvarbarVarselhjemmel>
   : never;
 
 /**
- * VS-U96 punkt 38: kravpostene i vederlagskravet `krav` et svar bare på varselet gjelder, der kravet
- * selv er varselet (`kravposteneSomVarsler`).
- */
-export interface VarsleneIKravet {
-  krav: string;
-  poster: readonly VarseletIKravposten[];
-}
-
-/**
  * Varselet et svar med `gjelder` i sporet `spor` gjelder, eller `null` når svaret gjelder et krav:
  * et varsel i vederlaget som står alene (VS-U79), varselet etter § 33.4 i fristen (VS-U96 punkt
  * 32), eller med `bare_varselet` varselet i kravversjonen når kravet selv er varselet (punkt 38).
@@ -59,16 +46,13 @@ export interface VarsleneIKravet {
 export function svaretsVarsel(
   p: Utledning,
   { spor, gjelder, bare_varselet: bare }: { spor: Spor; gjelder: string; bare_varselet?: true }
-): Svaretsvarsel | VarsleneIKravet | null {
+): Svaretsvarsel | null {
   const u = p;
   switch (spor) {
     case 'forhold':
       return null;
-    case 'vederlag': {
-      if (!bare) return varseletSvaretGjelder(u, gjelder);
-      const poster = ubesvartePoster(p, kravposteneSomVarsler(u, gjelder));
-      return poster.length ? { krav: gjelder, poster } : null;
-    }
+    case 'vederlag':
+      return bare ? null : varseletSvaretGjelder(u, gjelder);
     case 'frist':
       return bare ? fristvarseletIKravet(p, gjelder) : fristvarseletSvaretGjelder(u, gjelder);
     default:
@@ -82,14 +66,10 @@ export function svaretsVarsel(
  */
 export function standpunkter(
   s: Svarutkast,
-  maal: Krav | Svaretsvarsel | VarsleneIKravet,
+  maal: Krav | Svaretsvarsel,
   p: Utledning,
   nyId: () => string
 ): Data[] {
-  if ('poster' in maal) {
-    const krav = p.spor.vederlag.krav.find((k) => k.id === maal.krav)!;
-    return standpunkterBarePaaVarselet(s.vurderinger, maal.poster, krav, nyId);
-  }
   if ('hjemmel' in maal)
     return maal.hjemmel === '33.4'
       ? standpunkterPaaFristvarselet(s.vurderinger, maal, nyId)

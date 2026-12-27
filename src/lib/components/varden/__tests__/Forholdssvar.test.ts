@@ -396,7 +396,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     expect(svaret(sendt).utdypninger).toEqual({ '32.2': 'Pålegget kom 1. oktober.' });
   });
 
-  it('#2445: «Varselet kom for sent» med «Enig i at pålegget innebærer en endring» sier at saken ikke avsluttes ved aksept (HF-U35 punkt 10, HF-U37)', async () => {
+  it('#2445: «Varselet kom for sent» med «Enig i at pålegget innebærer en endring» sier at kravene faller bort ved aksept, og at saken er åpen (VS-U146 punkt 12)', async () => {
     await svarskjemaet(medGrunnlag);
     await radio('Varselet kom for sent');
     await radio('Enig');
@@ -404,8 +404,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     expect(virkning).toMatch(
       /Partene er enige om at varselet etter punkt\s32\.2 kom for sent hvis totalentreprenøren godtar svaret/
     );
-    expect(virkning).toContain('Enigheten om vederlag og frist får da ingen virkning');
-    expect(virkning).toContain('saken avsluttes ikke');
+    expect(virkning).toContain('Kravene i saken faller da bort, men saken er fortsatt åpen.');
     expect(virkning).not.toContain('da avsluttes saken');
   });
 
@@ -415,7 +414,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
     await radio('Avslår');
     const virkning = document.querySelector('.virkning')!.textContent!;
     expect(virkning).toContain('og da avsluttes saken');
-    expect(virkning).not.toContain('avsluttes ikke');
+    expect(virkning).not.toContain('fortsatt åpen');
   });
 
   it('avslaget på kravet om endringsordre krever en begrunnelse under punktet om forholdet (D-7)', async () => {

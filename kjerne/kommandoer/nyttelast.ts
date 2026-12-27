@@ -10,11 +10,10 @@ import { PARTEN } from '../frosset/ordlyd.ts';
 import {
   kontrollerKunnskapsdatoen,
   NYTTELAST_I_VEDERLAGET,
-  vurderingeneISvaretBarePaaVarselet,
   vurderingeneISvaretPaaVarselet,
   kontrollerHenvisningen,
 } from '../spor/vederlag/kommando.ts';
-import { svaretsVarsel, type Svaretsvarsel, type VarsleneIKravet } from './standpunkter.ts';
+import { svaretsVarsel, type Svaretsvarsel } from './standpunkter.ts';
 import { UgyldigBeloep } from '../regler/beloep.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
 import { forbeholdetGjelder } from '../regler/forhold.ts';
@@ -36,10 +35,11 @@ import { avvikIResultatet, regnUtSvar, utenforOmfanget } from '../frosset/utregn
 
 import { svaretSomKanGodtas } from '../utledning/gjeldende.ts';
 import { svarkjeden } from '../utledning/kontroller.ts';
+import { beggeDelene } from '../utledning/bortfallet.ts';
 import { gjeldendeDokumenter, harSagtNoe } from '../utledning/dokumentene.ts';
 import type { DokumentISaken, Utledning } from '../utledning/typer.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
-import { innsigelserAaSvarePaa } from '../utledning/innsigelser.ts';
+import { harHattInnsigelseMotVarselet } from '../utledning/innsigelser.ts';
 import {
   NYTTELAST_I_FRISTEN,
   vurderingeneISvaretPaaFristvarselet,
@@ -68,7 +68,7 @@ export type Svarstandpunkter = (
   s: Svarutkast,
   utregning: Record<string, unknown>,
   /** Kravversjonen svaret gjelder, eller varselet som står alene (VS-U79). */
-  krav: Krav | Svaretsvarsel | VarsleneIKravet,
+  krav: Krav | Svaretsvarsel,
   /** Påberopelsen svaret er regnet mot (#342), `null` i forholdet. */
   paaberopelse: Krav | null
 ) => Standpunkt[];
@@ -117,6 +117,8 @@ function kontrollerSvar(
   svarstandpunkter: Svarstandpunkter,
   utdypningKreves: boolean
 ): Avvisning | null {
+  if (s.spor === 'vederlag' && s.bare_varselet)
+    return avvis('UGYLDIG_VURDERING', 'Svaret må gjelde kravet eller et varsel for seg.');
   const varselet = svaretsVarsel(u, s);
   const funnet = u.spor[s.spor].gjeldendeKrav;
   const krav = varselet ? null : funnet;
@@ -181,22 +183,15 @@ function kontrollerSvar(
  */
 function kontrollerSvaretPaaVarselet(
   s: Svarutkast,
-  varselet: Svaretsvarsel | VarsleneIKravet,
+  varselet: Svaretsvarsel,
   u: Utledning,
   svarstandpunkter: Svarstandpunkter,
   paaberopelse: Krav
 ): Avvisning | null {
   const feil =
-    'poster' in varselet
-      ? vurderingeneISvaretBarePaaVarselet(
-          s,
-          varselet.poster,
-          u.spor.vederlag.krav.find((k) => k.id === varselet.krav)!,
-          u
-        )
-      : varselet.hjemmel === '33.4'
-        ? vurderingeneISvaretPaaFristvarselet(s)
-        : vurderingeneISvaretPaaVarselet(s, varselet, u);
+    varselet.hjemmel === '33.4'
+      ? vurderingeneISvaretPaaFristvarselet(s)
+      : vurderingeneISvaretPaaVarselet(s, varselet, u);
   if (feil) return feil;
   svarstandpunkter(s, {}, varselet, paaberopelse);
   const avvik = avvikIResultatet(s.spor, s.resultat, {});
@@ -217,8 +212,7 @@ export function utenInnsigelseAvvisning(
   svarene: readonly { spor: Spor; gjelder: string; standpunkter: Standpunkt[] }[],
   u: Utledning
 ): Avvisning | null {
-  return svarene.length &&
-    !svarene.some((x) => x.standpunkter.some((st) => sierNoeOmVarselet(st, x, u)))
+  return svarene.some((x) => !x.standpunkter.some((st) => sierNoeOmVarselet(st, x, u)))
     ? avvis(
         'INGEN_INNSIGELSE',
         'Svaret på varselet sier ikke noe ut over at varselet kom i tide. Har byggherren ingen innsigelse mot varselet, trenger byggherren ikke svare.'
@@ -250,15 +244,13 @@ function medSvarPaaVarsler(svarstandpunkter: Svarstandpunkter) {
  */
 export function sierNoeOmVarselet(
   st: Standpunkt,
-  { spor, gjelder }: { spor: Spor; gjelder: string },
+  { spor }: { spor: Spor; gjelder: string },
   u: Utledning
 ): boolean {
   if (st.art === 'justering') return true;
   if (st.art !== 'rettidighet') return false;
   if (!st.iTide) return true;
-  return innsigelserAaSvarePaa(u, spor, gjelder).some(
-    (x) => x.gjelder === st.gjelder && x.hjemmel === st.hjemmel
-  );
+  return harHattInnsigelseMotVarselet(u, spor, st.gjelder, st.hjemmel);
 }
 
 /**
@@ -638,13 +630,15 @@ function revisjonen(
   svarstandpunkter: Svarstandpunkter,
   utdypningKreves: boolean
 ): Avvisning | null {
-  const sporet = u.spor[k.svar.spor];
   // VS-U77 punkt 33: det nye svaret på et varsel erstatter det forrige på samme varsel.
   // VS-U96 punkt 33 og 38: svarene bare på varselet er én kjede på tvers av kravversjonene.
   const kjeden = svarkjeden({ ...k.svar, bareVarselet: k.svar.bare_varselet === true });
   const forrige = svaretsVarsel(u, k.svar)
-    ? sporet.svarPaaVarsler.filter((x) => svarkjeden(x) === kjeden).at(-1)
-    : sporet.gjeldendeSvar;
+    ? beggeDelene(u, k.svar.spor)
+        .flatMap((s) => s.svarPaaVarsler)
+        .filter((x) => svarkjeden(x) === kjeden)
+        .at(-1)
+    : u.spor[k.svar.spor].gjeldendeSvar;
   if (k.erstatter !== forrige?.id)
     return avvis('FEIL_SVARREFERANSE', 'Svaret er endret eller gjelder et tidligere krav.');
   if (!k.svar.bare_varselet && k.svar.gjelder !== forrige.gjelder)
@@ -669,8 +663,8 @@ function aksepten(
     return avvis(
       'IKKE_GJELDENDE_SVAR',
       u.svar[k.svar]?.svar.spor === k.spor
-        ? ELDRE_SVAR
-        : 'Aksepten gjelder ikke et svar byggherren har sendt på kravet.'
+        ? ELDRE_SVAR(k.spor)
+        : `Aksepten gjelder ikke et svar byggherren har sendt på ${k.spor === 'forhold' ? 'påberopelsen' : 'kravet'}.`
     );
   if (k.regelversjon !== regler.versjon)
     return avvis(

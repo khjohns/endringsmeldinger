@@ -138,19 +138,16 @@ describe('svaret på varselet etter punkt 33.4 som står alene (VS-U96 punkt 32 
     expect(a?.melding).toContain(melding);
   });
 
-  it('svaret kan gis etter kravet om fristforlengelse, til byggherren har svart på det (punkt 33)', () => {
+  it('svaret på varselet avvises når kravet bygger på det (VS-U146 punkt 16)', () => {
     const { s, varsel } = medVarselet();
+    const kommando = paaVarselet(varsel, { varslet_i_tide: false });
+    expect(s.avvist('BH', kommando)).toBeNull();
     s.send('TE', FRISTKRAVET);
-    expect(handlinger(s.u(), 'BH')).toContain(`svare:${varsel}`);
-    expect(s.avvist('BH', paaVarselet(varsel, { varslet_i_tide: false }))).toBeNull();
-    s.send('BH', svarPaaKravet(s, true));
     expect(handlinger(s.u(), 'BH')).not.toContain(`svare:${varsel}`);
-    expect(s.avvist('BH', paaVarselet(varsel, { varslet_i_tide: false }))).toBe(
-      'KRAVET_ER_BESVART'
-    );
+    expect(s.avvist('BH', kommando)).toBe('KRAVET_BYGGER_PAA_VARSELET');
   });
 
-  it('det nye svaret på varselet kan sendes til byggherren har svart på kravet (punkt 33)', () => {
+  it('et nytt svar på varselet avvises når kravet bygger på det (VS-U146 punkt 16)', () => {
     const { s, varsel } = medVarselet();
     s.send('BH', paaVarselet(varsel, { varslet_i_tide: false }));
     const [svaret] = s.u().spor.frist.svarPaaVarsler;
@@ -159,11 +156,10 @@ describe('svaret på varselet etter punkt 33.4 som står alene (VS-U96 punkt 32 
       erstatter: svaret.id,
       svar: svar('frist', varsel, { varslet_i_tide: true }, {}, null),
     };
-    s.send('TE', FRISTKRAVET);
     expect(s.avvist('BH', nytt)).toBeNull();
-    s.send('BH', svarPaaKravet(s, false));
+    s.send('TE', FRISTKRAVET);
     expect(handlinger(s.u(), 'BH')).not.toContain(`revidere:${varsel}`);
-    expect(s.avvist('BH', nytt)).toBe('KRAVET_ER_BESVART');
+    expect(s.avvist('BH', nytt)).toBe('KRAVET_BYGGER_PAA_VARSELET');
   });
 
   it('svaret på varselet med en akseptfrist avvises, fordi det ikke godkjenner dager (HF-U23, punkt 32)', () => {
@@ -292,19 +288,15 @@ describe('innsigelsen mot varselet etter punkt 33.4 i skjemaet for svaret på kr
     expect(varselet(s, { frister: [{}] }).virkning).toBe(1);
   });
 
-  it('innsigelsen i svaret bare på varselet i kravet står mot svaret på kravet (punkt 34 og 38)', () => {
+  it('byggherren svarer ikke for seg på varselet i kravet mens kravet står (VS-U146 punkt 16)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     s.send('TE', FRISTKRAVET);
     const krav = s.u().spor.frist.gjeldendeKrav!.id;
-    s.send('BH', {
-      type: 'brev',
-      svar: [{ ...svar('frist', krav, { varslet_i_tide: false }, {}, null), bare_varselet: true }],
-    });
-    expect(innsigelsenMotFristvarselet(s.u())?.dokument).toBe(
-      s.u().spor.frist.svarPaaVarsler[0]!.dokument
+    const forSeg = svar('frist', krav, { varslet_i_tide: false }, {}, null);
+    expect(s.avvist('BH', { type: 'brev', svar: [{ ...forSeg, bare_varselet: true }] })).toBe(
+      'KRAVET_BYGGER_PAA_VARSELET'
     );
-    expect(varselet(s, { frister: [{}] }).virkning).toBe(1);
   });
 
   it('kontrollsak: uten innsigelse regnes det ubesvarte spørsmålet som uten innsigelse (S1-A, punkt 8)', () => {

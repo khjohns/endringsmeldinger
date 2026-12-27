@@ -26,7 +26,6 @@ import { avvis, ENDRINGSORDRE, SPOR, erKravspor } from '../typer.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
 import {
   FORUTSETNINGER_I_VEDERLAGET,
-  hindrerSvaretBarePaaVarselet,
   hindrerSvaretPaaVarselet,
   kunnskapsdatoen,
 } from '../spor/vederlag/kommando.ts';
@@ -130,9 +129,7 @@ function henvisning(h: Extract<Handlingsnoekkel, { gjelder: string }>, u: Utledn
       const hindrer =
         fristvarseletSvaretGjelder(u, h.gjelder) || fristvarseletIKravet(u, h.gjelder)
           ? hindrerSvaretPaaFristvarselet
-          : u.spor.vederlag.krav.some((k) => k.id === h.gjelder)
-            ? hindrerSvaretBarePaaVarselet
-            : hindrerSvaretPaaVarselet;
+          : hindrerSvaretPaaVarselet;
       return sperret(u) ?? hindrer(u, h.gjelder, h.type === 'svare' ? 'Svaret' : 'Revisjonen');
     }
     case 'svare_paa_foresporsel': {
@@ -213,9 +210,12 @@ const paaberopelsenMangler = (u: Utledning, hva: string): Avvisning | null =>
     ? null
     : avvis('PAABEROPELSE_IKKE_SENDT', `Påberopelsen må være sendt før du kan ${hva}.`);
 
-/** KA-U1, HF-U8: avvisningen sier ikke at det eldre svaret er avslått eller har falt bort. */
-export const ELDRE_SVAR =
-  'Aksepten må gjelde byggherrens gjeldende svar på kravet. Et eldre svar kan ikke godtas herfra. Det er en begrensning i løsningen, og svaret er ikke avslått eller falt bort av det.';
+/**
+ * KA-U1, HF-U8: avvisningen sier ikke at det eldre svaret er avslått eller har falt bort. Avslaget på
+ * forholdet kan godtas også etter en ny versjon av påberopelsen (KA-U92).
+ */
+export const ELDRE_SVAR = (spor: Spor): string =>
+  `Aksepten må gjelde byggherrens ${spor === 'forhold' ? 'siste svar på påberopelsen' : 'gjeldende svar på kravet'}. Et eldre svar kan ikke godtas herfra. Det er en begrensning i løsningen, og svaret er ikke avslått eller falt bort av det.`;
 
 /** Det som er sporets eget i forutsetningene (#1783). */
 export interface Sporsforutsetninger {
@@ -291,22 +291,8 @@ export function forutsetninger(h: Handlingsnoekkel, part: Part, u: Utledning): A
       if (!s.gjeldendeKrav) return ingenKrav(u, h.spor);
       // KA-U22: et avtalt fradrag (KA-U9) avvises av formatet, og sperren bygges med det.
       return forutsetningerI(h.spor).trekket(u);
-    case 'sende_varsel': {
-      const mangler = paaberopelsenMangler(u, 'varsle');
-      if (mangler) return mangler;
-      // VS-U146 V6, VS-U164: saken kan ha flere varsler etter hver bestemmelse, før og etter kravet.
-      if (h.spor === 'vederlag') return null;
-      // SK-12.
-      if (s.varsler[VARSEL_I_SPORET[h.spor]])
-        return avvis('VARSEL_REGISTRERT', 'Varselet er alt sendt.');
-      // VS-U16, OV-U5: etter kravet i sporet kan varselet bare få en senere dato enn kravet.
-      return s.krav.length
-        ? avvis(
-            'FRISTKRAV_SENDT',
-            'Fristkravet er sendt, så et varsel sendt herfra kommer etter det. Et varsel sendt tidligere på annen måte kan legges til som dokument.'
-          )
-        : null;
-    }
+    case 'sende_varsel':
+      return paaberopelsenMangler(u, 'varsle');
     case 'sende_foresporsel': {
       const foresporsel = forutsetningerI(h.spor).foresporsel;
       if (!foresporsel) throw new Error(`${h.spor} har ingen forespørsel etter punkt 33.6.2.`);
@@ -330,7 +316,7 @@ export function forutsetninger(h: Handlingsnoekkel, part: Part, u: Utledning): A
         return avvis(
           'IKKE_GJELDENDE_SVAR',
           s.svar.length > 0
-            ? `Byggherren har ikke svart på gjeldende krav. ${ELDRE_SVAR}`
+            ? `Byggherren har ikke svart på ${h.spor === 'forhold' ? 'den gjeldende påberopelsen' : 'gjeldende krav'}. ${ELDRE_SVAR(h.spor)}`
             : `Byggherren har ikke svart på ${kravet(h.spor)}.`
         );
       // GR-U8: enigheten er alt registrert, også når byggherren har godkjent hele kravet.

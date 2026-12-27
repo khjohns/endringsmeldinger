@@ -778,6 +778,7 @@
     }
     .rad {
       grid-template-columns: 1.2fr 1fr;
+      align-items: start;
       gap: 10px 6px;
       padding: 16px;
     }

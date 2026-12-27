@@ -1214,6 +1214,14 @@ try {
     ut: UT,
     leggFram,
     loggInn: (navn) => loggInn(navn, `/${katalog.prosjekt}`),
+    kall: (part, sti, kropp) =>
+      kjerneKall(part === 'TE' ? te : bh, kropp === undefined ? 'GET' : 'POST', sti, kropp),
+    iSaken: async (id) =>
+      kjoer(
+        { id, rader: [], start: null, steg: [], kontroller: [] },
+        serverbane(id, await sakskodeFor(id), await brevhodeFor(id)),
+        { valg: { klokke: veggklokke } }
+      ),
     async send(handling) {
       const utfall = await kjoeringen!.send(handling);
       if (!utfall?.godtatt) throw new Error(`${handling.handling} ble avvist: ${JSON.stringify(utfall)}`);
@@ -1230,6 +1238,11 @@ try {
       const lest = frister.find((f) => f.fristtype === 'overtakelsesfrist')!;
       await rettKontraktsfrist(base.pool, katalog.prosjekt, { dato }, lest);
     },
+  }).catch(async (feil: unknown) => {
+    // Sidene slik de sto da testsaken stoppet.
+    for (const [navn, side] of [['te', te], ['bh', bh], ['godkjenner', godkjenner]] as const)
+      await side.screenshot({ path: join(UT, `stoppet-${navn}.png`), fullPage: true });
+    throw feil;
   });
   if (values.stanset) {
     // Den stansede leveringen etter en sending i nettleseren (#1046): TE godtar BHs svar, og

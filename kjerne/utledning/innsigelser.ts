@@ -12,7 +12,6 @@ import type {
   UavklartFoer,
 } from '../frosset/standpunkt.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
-import { varsleneI } from './bortfallet.ts';
 import { varseletForForholdssvaret } from '../spor/forhold/utledning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { varseletVedKravposten, varsleneForKravpostene } from '../spor/vederlag/utledning.ts';
@@ -27,8 +26,7 @@ import {
   SPOR,
   type Svar,
 } from '../typer.ts';
-import { sendtEtter } from './bortfallet.ts';
-import { varselEtter3412KrevesIkke } from './gjeldende.ts';
+import { sendtEtter, varseletMedId } from './bortfallet.ts';
 import type { Utledning, Varselet, VarseletVedSvaret } from './typer.ts';
 import { varseletFoerBrevet } from './varslene.ts';
 
@@ -138,10 +136,16 @@ const avgrensetTilAndre = (v: Varselet, forSent: readonly Varselet[]): boolean =
   v.hjemmel === '34.4' && forSent.some((x) => sammeVarsel(x, v));
 
 /** Standpunktet til varselet `v` i svaret. */
-const standpunktetTil = (s: Svar, v: Varselet) =>
-  s.standpunkter
+const standpunktetTil = (s: Svar, v: Varselet) => {
+  const standpunkt = s.standpunkter
     .filter(erStandpunktTilVarsel)
     .find((x) => x.hjemmel === v.hjemmel && x.gjelder === (v.post ?? v.varsel));
+  return standpunkt?.art === 'rettidighet' &&
+    standpunkt.motVarslene?.length &&
+    !standpunkt.motVarslene.includes(v.varsel)
+    ? { ...standpunkt, iTide: true }
+    : standpunkt;
+};
 
 /**
  * Varselet `v` ble gitt etter svaret (VS-U137 punkt 11 og 13). Et varsel i et dokument har bare datoen
@@ -188,7 +192,7 @@ function uttalelsen(
 
 /** Uttalelsen `ny` erstatter `x`: den siste gjelder (VS-U137 punkt 4). */
 const erstatter = (ny: Uttalelsen, x: Uttalelsen): boolean =>
-  sammeVarsel(ny, x) && ny.post === x.post;
+  sammeVarsel(ny, x) && (ny.post === x.post || x.post === null);
 
 /**
  * Innsigelsen i `x` er gitt opp med «i tide» i `ny` (VS-U137 punkt 12). For en kravpost er det bare når den
@@ -254,10 +258,13 @@ function detSomErSagt(p: Utledning, spor: Spor): Uttalelsen[] {
  */
 function varsleneSvaretGjelder(p: Utledning, spor: Spor, gjelder?: string): Varselet[] {
   const s = p.spor[spor];
-  const krav = s.krav.find((k) => k.id === gjelder) ?? s.gjeldendeKrav;
+  const krav =
+    s.gjeldendeKrav?.id === gjelder
+      ? s.gjeldendeKrav
+      : (s.krav.find((k) => k.id === gjelder) ?? s.gjeldendeKrav);
   const varselet = (hjemmel: Innsigelseshjemmel, varsel: string | undefined): Varselet[] =>
     varsel === undefined ? [] : [{ post: null, hjemmel, varsel }];
-  const alene = varsleneI(s).find((v) => v.id === gjelder);
+  const alene = gjelder === undefined ? undefined : varseletMedId(p, spor, gjelder);
   const foerste = (hjemmel: '33.4' | '34.1.2'): Varselet[] =>
     varselet(hjemmel, alene?.hjemmel === hjemmel ? alene.id : varseletFoerBrevet(p, hjemmel));
   switch (spor) {
@@ -309,6 +316,34 @@ const innsigelsen = (
   { gjelder, hjemmel }: { gjelder: string; hjemmel: Innsigelseshjemmel },
   { foerst }: Uttalelsen
 ): InnsigelseFoer => ({ gjelder, hjemmel, dokument: foerst.s.dokument });
+
+/** VS-U146 punkt 16: byggherren har gjort en innsigelse mot dette varselet i et brev. */
+export function harHattInnsigelseMotVarselet(
+  u: Utledning,
+  spor: Spor,
+  varsel: string,
+  hjemmel: Innsigelseshjemmel
+): boolean {
+  return [...dokumenterI(u.journal)].some((d) =>
+    d.svar.some(
+      (s) =>
+        s.spor === spor &&
+        s.standpunkter.some(
+          (st) =>
+            st.art === 'rettidighet' &&
+            !st.iTide &&
+            st.hjemmel === hjemmel &&
+            (st.gjelder === varsel ||
+              (st.motVarslene
+                ? st.motVarslene.includes(varsel)
+                : st.mener !== 'mangler' &&
+                  u.varsleneVedSvaret[s.id]?.some(
+                    (v) => v.varsel === varsel && v.post === st.gjelder && v.hjemmel === hjemmel
+                  )))
+        )
+    )
+  );
+}
 
 /** Byggherrens innsigelser som står før brevet. */
 export const innsigelseneFoer = (p: Utledning, spor: Spor, gjelder?: string): InnsigelseFoer[] =>
@@ -399,16 +434,6 @@ export const uavklarteInnsigelser = (
   svaretGjelder?: string
 ): TidligereInnsigelse[] =>
   tidligereInnsigelser(p, spor, svaretGjelder).filter((x) => x.utfall === 'ta_stilling');
-
-/** Innsigelsene et «i tide» i et nytt svar er et svar på: de som står, og de som er uavklart. */
-export const innsigelserAaSvarePaa = (
-  p: Utledning,
-  spor: Spor,
-  gjelder?: string
-): InnsigelseFoer[] =>
-  lest(p, spor, gjelder).varslene.flatMap((v) =>
-    v.vurdert ? [innsigelsen(v, v.vurdert.innsigelsen)] : []
-  );
 
 /**
  * Byggherrens siste standpunkt til hvert varsel et nytt svar tar stilling til, også «i tide», som
@@ -505,12 +530,3 @@ export const innsigelseneISporene = (
     uavklart: SPOR.flatMap((spor) => uavklarteInnsigelser(p, spor, gjelder(spor))),
   };
 };
-
-/**
- * VS-U96 punkt 38: kan svaret bare på varselet i kravet `gjelder` også ta stilling etter § 34.1.2? Ikke når byggherren
- * har svart på et vederlagskrav.
- */
-export const varseletGjelderOgsaa3412 = (p: Utledning, gjelder: string): boolean =>
-  !varselEtter3412KrevesIkke(p) &&
-  varseletFoerBrevet(p, '34.1.2') === gjelder &&
-  !p.spor.vederlag.svar.length;

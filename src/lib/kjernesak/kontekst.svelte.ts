@@ -81,6 +81,8 @@ export { varsleneSomKanVelges } from '#kjerne/utledning/visning.ts';
 export { forskyvningIBrevet } from '#kjerne/spor/vederlag/visning.ts';
 /** Brevenes del i hvert spor i brevtråden, med tilstanden og relasjonene, for Varden (#2560). */
 export { brevtraaden, type Brevtilstand, type BrevetISporet } from '#kjerne/utledning/visning.ts';
+/** Om et dokument har et varsel, et krav eller et svar i sporet, for saksruta, rapporten og sakslisten (OV-U150 punkt 4). */
+export { harVarselEllerKrav, iDokument, sporetTilPunktet } from '#kjerne/utledning/visning.ts';
 /** Enigheten om et svar, for merknaden om det godtatte avslaget (VS-U146 punkt 20). */
 export { enighetenOm } from '#kjerne/utledning/visning.ts';
 /** Lukkingen nå og ved et sendt brev, for Varden (GR-U27, MM-U50). */

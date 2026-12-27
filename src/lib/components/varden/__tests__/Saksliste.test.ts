@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import Saksliste from '#lib/components/varden/Saksliste.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
-import { lagSakslinje } from './sakslinje';
+import { ingenting, lagSakslinje } from './sakslinje';
 import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { ApiError } from '#lib/api/client.ts';
@@ -15,8 +15,6 @@ import type { Sakslinje } from '#kjerne/utledning/visning.ts';
 import { endringsordrerI, sorter } from '#lib/components/varden/saksliste.ts';
 
 afterEach(cleanup);
-
-const ingenting = { betegnelse: null, venter_paa_svar: false, svar_ikke_godtatt: false };
 
 function vis(over: Partial<Parameters<typeof render<typeof Saksliste>>[1]> = {}) {
   return render(Saksliste, {
@@ -211,8 +209,8 @@ describe('Sakslisten i Varden', () => {
     const linje: Sakslinje = lagSakslinje({
       forhold: { ...ingenting, betegnelse: 'byggherren_har_svart', svar: { resultat: 'avslaatt' } },
       vederlag: {
+        ...ingenting,
         betegnelse: 'byggherren_har_svart',
-        venter_paa_svar: false,
         svar_ikke_godtatt: true,
         kravet_staar: true,
         varselet_staar: false,
@@ -227,9 +225,8 @@ describe('Sakslisten i Varden', () => {
         enighet: null,
       },
       frist: {
+        ...ingenting,
         betegnelse: 'enige',
-        venter_paa_svar: false,
-        svar_ikke_godtatt: false,
         kravet_staar: true,
         varselet_staar: false,
         har_varsel: false,
@@ -261,6 +258,40 @@ describe('Sakslisten i Varden', () => {
       'Byggherren har svart',
     ])
       expect(r.textContent).not.toContain(ute);
+  });
+
+  it('et varsel eller et krav i et dokument står i stedet for «Ikke krevd»; uten dokumentet står «Ikke krevd» (OV-U150 punkt 4)', () => {
+    const tom = lagSakslinje();
+    const I_DOKUMENT = 'Varsel eller krav i et dokument';
+    vis({
+      saker: [
+        lagSakslinje({
+          sak_id: 'A',
+          sakstittel: 'Med dokument',
+          vederlag: {
+            ...tom.vederlag,
+            i_dokument: { ...ingenting.i_dokument, krav: true },
+          },
+          frist: { ...tom.frist, i_dokument: { ...ingenting.i_dokument, varsel: true } },
+        }),
+        lagSakslinje({ sak_id: 'B', sakstittel: 'Uten dokument' }),
+        lagSakslinje({
+          sak_id: 'C',
+          sakstittel: 'Krav i brev',
+          vederlag: {
+            ...tom.vederlag,
+            kravet_staar: true,
+            krav: { beloep: 90000, antall_uten_fast_beloep: 0 },
+            i_dokument: { ...ingenting.i_dokument, krav: true },
+          },
+        }),
+      ],
+    });
+    const celler = (t: string) =>
+      [...rad(t).querySelectorAll('.krevd .verdi')].map((c) => c.textContent?.replace(/\s+/g, ' '));
+    expect(celler('Med dokument')).toEqual([I_DOKUMENT, I_DOKUMENT]);
+    expect(celler('Uten dokument')).toEqual(['Ikke krevd', 'Ikke krevd']);
+    expect(celler('Krav i brev')).toEqual(['90 000 kr', 'Ikke krevd']);
   });
 
   it('cellen sier «Ingen poster med fast beløp», «Varslet» eller «Ikke krevd» når det ikke er noe beløp eller dager, og antallet poster uten fast beløp under summen (MM-U37, OV-U43, arbeidsvalget 12.11 i #1779)', () => {
