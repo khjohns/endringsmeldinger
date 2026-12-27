@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { sak, PAABEROPELSE, FRISTKRAV, svar, vederlagskrav, type Data } from './brevsak.ts';
+import {
+  sak,
+  PAABEROPELSE,
+  FRISTKRAV,
+  svar,
+  vederlagskrav,
+  vederlagssvar,
+  medFristen,
+  type Data,
+} from './brevsak.ts';
+import { regnUtSvar } from '../frosset/utregning.ts';
+import { KJERNE } from '../versjon.ts';
+import { enighetensVirkning } from '../utledning/predikater.ts';
+import { svaretSomKanGodtas } from '../utledning/gjeldende.ts';
 
 const FAST = { beskrivelse: 'Graving', oppgjoersform: 'tilbud', beloep: 100 };
 const SVIKT = {
@@ -55,6 +68,55 @@ describe.each(['frist', 'vederlag'] as const)('svar for seg i %s (VS-U146 punkt 
       expect(s.u().forstaatt).toBe(true);
       expect(s.u().spor[spor].svarPaaVarsler.at(-1)!.erstatter).toBe(forrige.id);
     }
+  });
+
+  it('kan svare på varselet igjen etter trukket krav', () => {
+    const s = opprett();
+    const id = varsel(s);
+    s.send('BH', svaret(id));
+    const forrige = s.u().spor[spor].svarPaaVarsler[0]!;
+    s.send('TE', krav);
+    const u = s.u();
+    const gjeldendeKrav = u.spor[spor].gjeldendeKrav!;
+    const vurdering = medFristen({
+      frist_varsel_ok: true,
+      spesifisert_krav_ok: true,
+      vilkar_oppfylt: true,
+      dager: 10,
+    });
+    const fullt =
+      spor === 'frist'
+        ? svar(
+            spor,
+            gjeldendeKrav.id,
+            vurdering,
+            regnUtSvar(
+              spor,
+              vurdering,
+              { krav: gjeldendeKrav, paaberopelse: u.spor.forhold.gjeldendeKrav },
+              KJERNE.regler
+            )
+          )
+        : vederlagssvar(
+            s,
+            { P1: { aksepterer: true, vurdering: 'delvis', godkjent_beloep: 60 } },
+            { hovedkrav_varslet_i_tide: true }
+          );
+    s.send('BH', { type: 'brev', svar: [fullt] });
+    expect(s.u().forstaatt).toBe(true);
+    const kanGodtas = svaretSomKanGodtas(s.u(), spor)!;
+    s.send('TE', { type: 'aksept', spor, svar: kanGodtas.id, regelversjon: KJERNE.regler.versjon });
+    expect(enighetensVirkning(s.u(), spor)).toBe('betinget');
+    s.send('TE', { type: 'trekk', spor });
+    expect(s.u().forstaatt).toBe(true);
+    expect(s.u().spor[spor].gjeldendeKrav).toBeNull();
+    s.send('BH', {
+      type: 'revisjon',
+      erstatter: forrige.id,
+      svar: svar(spor, id, { varslet_i_tide: false }, {}, null),
+    });
+    expect(s.u().forstaatt).toBe(true);
+    expect(s.u().spor[spor].gjeldendeSvar).toBeNull();
   });
 
   it('avviser andre verdier enn ja og nei med en grunn', () => {
