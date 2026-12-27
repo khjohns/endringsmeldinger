@@ -459,14 +459,14 @@ function krevdcellen(p: PostenIOversikten): Blankettcelle {
 const postbeskrivelsen = (p: PostenIOversikten) =>
   kravpostbeskrivelsen(p.kravpost).replace(/\s+/g, ' ');
 
-function navnecellen(p: PostenIOversikten): Blankettcelle {
+function navnecellen(p: PostenIOversikten, medEnhetspris = false): Blankettcelle {
   const tillegg = [
     ...(p.kravpost.saerskilt === 'rigg_og_drift'
       ? ['Rigg og drift i forlenget byggetid']
       : p.kravpost.saerskilt
         ? [BLANKETT.saerskiltTillegg]
         : []),
-    ...(p.kravpost.enhetspris ? [p.kravpost.enhetspris] : []),
+    ...(medEnhetspris && p.kravpost.enhetspris ? [p.kravpost.enhetspris] : []),
     ...(p.kravpost.pns ? [BLANKETT.pns(p.kravpost.pns.replace(/\s+/g, ' '))] : []),
   ].join('. ');
   return { ...celle(postbeskrivelsen(p)), ...(tillegg ? { tillegg } : {}) };
@@ -598,6 +598,9 @@ function varselleddeneIKravet(k: Krav, b: Blankettbygger): { punkt: string; teks
                     : BLANKETT.varsletForPosten(v.hjemmel, p.betegnelse, brevet, til),
                 b
               )),
+          ...(naa && v.utgifter === 'rigg_og_drift' && v.gjelder
+            ? [' ' + BLANKETT.varseletGjelderUtgiftene(v.gjelder)]
+            : []),
           ...(v.klar_over_utgiftene === undefined
             ? []
             : [` ${kunnskapsdatoTekst(v.klar_over_utgiftene)}`]),
@@ -711,7 +714,7 @@ function kravtabellen(
       rader: [
         ...poster.map((p) => ({
           noekkel: p.post,
-          celler: [nummercellen(p), navnecellen(p), formcellen(formen(p)), krevdcellen(p)],
+          celler: [nummercellen(p), navnecellen(p, true), formcellen(formen(p)), krevdcellen(p)],
           ...medRuter([
             ...postenKravetGjelder(p.kravpost, b.t.j.bestridt),
             ...overslaget(p.kravpost),

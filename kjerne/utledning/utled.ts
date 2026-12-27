@@ -280,7 +280,7 @@ function utledSporene(
             hjemmel: v.hjemmel,
             dokument: h.id,
             ...(v.gjelder ? { gjelder: v.gjelder } : {}),
-                  ...('utgifter' in v && v.utgifter ? { utgifter: v.utgifter } : {}),
+            ...('utgifter' in v && v.utgifter ? { utgifter: v.utgifter } : {}),
           });
       }
       if (!elementer[v.id])

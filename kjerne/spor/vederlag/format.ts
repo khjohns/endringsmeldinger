@@ -199,9 +199,7 @@ function kravpost(lagret: boolean): Skjema {
 }
 
 /**
- * Innholdet i vederlagskravet, lagret eller i kommandoen. Rigg og drift i forlenget
- * byggetid (OV-U89 punkt 17) er ikke i formatet før #1724 har satt formen, så en lagret rad med
- * posten er ikke forstått (#1775). `trekker` er kravpostene fra forrige versjon TE trekker (KA-U56).
+ * Innholdet i vederlagskravet, lagret eller i kommandoen. `trekker` er kravpostene fra forrige versjon TE trekker (KA-U56).
  * Formen følger OV-U115 punkt 19–22 og arbeidsvalget 07.11 i domenetabellen.
  */
 export function vederlagsinnhold(lagret: boolean): {

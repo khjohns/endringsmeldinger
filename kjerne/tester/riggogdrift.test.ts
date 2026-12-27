@@ -1,8 +1,16 @@
 import { expect, it } from 'vitest';
+import { postene, kraveneISaken } from '../kommandoer/poster.ts';
+import { minnebane } from './bane.ts';
+import { sakskodeFra } from './brukerforloep.ts';
+import { kjoer } from './kjoerer.ts';
+import type { Handling } from './klient.ts';
+import { regnUtSvar } from '../frosset/utregning.ts';
+import type { Svarutkast } from '../kommandoer/kommando.ts';
+import type { Data } from './brevsak.ts';
 import { enighetensVirkning } from '../utledning/predikater.ts';
 import { sakslinjen } from '../utledning/visning.ts';
 import { rapporten } from '../utledning/rapport.ts';
-import { PAABEROPELSE, sak, vederlagskrav, vederlagssvar } from './brevsak.ts';
+import { PAABEROPELSE, sak, svar, vederlagskrav, vederlagssvar } from './brevsak.ts';
 import { beloepeneILagene, kravposterI } from '../spor/vederlag/format.ts';
 import { KJERNE } from '../versjon.ts';
 
@@ -20,7 +28,7 @@ const medSak = () => {
 
 it('rigg og drift alene har beløp og kan godtas med innsigelser', () => {
   const s = medSak();
-  expect(s.avvist('TE', vederlagskrav([rigg, rigg]))).toBe('UGYLDIG_FORM');
+  expect(s.avvist('TE', vederlagskrav([rigg, rigg]))).toBe('KRAVPOSTENE');
   s.send('TE', vederlagskrav([rigg]));
   expect(kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]).toMatchObject(rigg);
   const svar = (post: Record<string, unknown>, hele = {}) => ({
@@ -39,7 +47,10 @@ it('rigg og drift alene har beløp og kan godtas med innsigelser', () => {
     )
   ).toBe('UGYLDIG_VURDERING');
   expect(
-    s.avvist('BH', svar({ vurdering: 'avslaatt', saerskilt_varslet_i_tide: true }))
+    s.avvist(
+      'BH',
+      svar({ vurdering: 'avslaatt', godkjent_beloep: 0, saerskilt_varslet_i_tide: true })
+    )
   ).toBeNull();
   s.send(
     'BH',
@@ -157,3 +168,173 @@ it.each(['rigg_og_drift', 'produktivitet'])(
     expect(sakslinjen(s.u()).vederlag.enighet).toMatchObject({ virkning: 'uten_virkning' });
   }
 );
+
+it('rigg og drift i bestridelsen har virksom enighet selv om den andre gruppen venter på tilbud', async () => {
+  const post = (navn: string, beloep: number, mer: Data = {}) => ({
+    spor: 'vederlag',
+    gjelder: [],
+    oppgjoersform: 'tilbud',
+    navn,
+    omtale: 'Arbeidet i ' + navn,
+    beloep,
+    ...mer,
+  });
+  const steg = [
+    {
+      handling: 'utstede_endringsordre',
+      sak: 'EO-1',
+      sakstittel: 'Endringsordren',
+      omfatter: [],
+      beskrivelse: 'Endringen byggherren pålegger.',
+      poster: [post('V1', 100), post('V2', 200, { saerskilt: 'produktivitet' })],
+    },
+    {
+      handling: 'krav',
+      sak: 'KOE-2',
+      spor: 'forhold',
+      navn: 'K2-g',
+      underkategori: 'endringsordre',
+      bestrider: { sak: 'EO-1', utsagn: ['V1', 'V2'] },
+    },
+    {
+      handling: 'krav',
+      sak: 'KOE-2',
+      spor: 'vederlag',
+      navn: 'K2-v',
+      kravposter: [{ oppgjoersform: 'regningsarbeid' }],
+      produktivitet: { saerskilt: 'rigg_og_drift', beloep: 300 },
+    },
+  ] as unknown as Handling[];
+  const saker = ['EO-1', 'KOE-2'].map((kode) => {
+    const sakskode = sakskodeFra(kode);
+    return minnebane({ sakstittel: kode, sakskode, tom: sakskode.kode === 'eo' });
+  });
+  const k = await kjoer({ id: 'rigg', rader: [], start: null, steg, kontroller: [] }, minnebane(), {
+    saker,
+  });
+  expect(k.sist.utfall).toMatchObject({ godtatt: true });
+  const koe = saker[1]!;
+  const u = await k.iSak('KOE-2', () => k.utledning());
+  const [vanlig, riggpost] = kravposterI(u.spor.vederlag.gjeldendeKrav!);
+  const resultat = await k.prov(
+    {
+      handling: 'brev',
+      sak: 'KOE-2',
+      navn: 'S2',
+      svar: [
+        { spor: 'forhold', resultat: 'godkjent' },
+        {
+          spor: 'vederlag',
+          kravposter: [{ post: 'P1', metode_akseptert: false, krever_tilbud: true }],
+          produktivitet: { varslet_i_tide: true, vurdering: 'delvis', godkjent_belop: 250 },
+        },
+      ],
+    } as unknown as Handling,
+    (kommando) => {
+      const svar = (kommando.svar as Svarutkast[])[1]!;
+      const poster = svar.vurderinger.kravposter as Data[];
+      delete poster[1]!.aksepterer;
+      svar.resultat = regnUtSvar(
+        'vederlag',
+        svar.vurderinger,
+        {
+          krav: u.spor.vederlag.gjeldendeKrav!,
+          paaberopelse: u.spor.forhold.gjeldendeKrav,
+        },
+        KJERNE.regler
+      );
+    }
+  );
+  expect(resultat).toMatchObject({ godtatt: true });
+  if (!resultat.godtatt) throw new Error(resultat.avvisning.melding);
+  await koe.skriv(resultat.hendelser, (await koe.journal()).at(-1)!.versjon);
+  const etterSvar = await k.iSak('KOE-2', () => k.utledning());
+  k.navn.sett('S2-v', etterSvar.spor.vederlag.gjeldendeSvar!.id);
+  expect(
+    await k.send({ handling: 'aksept', sak: 'KOE-2', spor: 'vederlag', svar: 'S2-v' } as Handling)
+  ).toMatchObject({ godtatt: true });
+  const etter = await k.iSak('KOE-2', () => k.utledning());
+  expect(enighetensVirkning(etter, 'vederlag', [vanlig!.id])).toBeNull();
+  expect(enighetensVirkning(etter, 'vederlag', [riggpost!.id])).toBe('virksom');
+  const forventet = { virkning: 'virksom', beloep: 250, venter_paa_tilbud: ['P1'] };
+  expect(sakslinjen(etter).vederlag.enighet).toMatchObject(forventet);
+  const rad = (await k.rapporten('2026-10-20')).koene.find((x) => x.bestrider)!;
+  expect(rad.vederlag.krav).toMatchObject({ beloep: 300, antall_uten_fast_beloep: 1 });
+  expect(rad.vederlag.enigheter).toMatchObject([forventet]);
+  expect(rad.bestrider!.differansene.map(({ enige }) => enige)).toEqual([false, true]);
+});
+
+it('eget varsel om rigg og drift, svar for seg, nytt krav og trekk', () => {
+  const s = medSak();
+  const { data } = s.send('TE', {
+    type: 'send_varsel',
+    varsler: [
+      { hjemmel: '34.1.3', utgifter: 'rigg_og_drift', gjelder: 'Forlenget byggetid' },
+      { hjemmel: '34.1.3', utgifter: 'produktivitet', gjelder: 'Forstyrrelser' },
+    ],
+  });
+  const [a, b] = data.utsagn as { id: string }[];
+  const krav = (varsel: string) =>
+    vederlagskrav([{ ...rigg, varsler: [{ hjemmel: '34.1.3', varsel }] }]);
+  expect(s.avvist('TE', krav(b!.id))).toBe('VARSELET_GJELDER_ANDRE_UTGIFTER');
+  const bareVarselet = {
+    type: 'brev',
+    svar: [svar('vederlag', a!.id, { varslet_i_tide: false }, {}, null)],
+  };
+  s.send('BH', bareVarselet);
+  s.send('TE', krav(a!.id));
+  expect(s.avvist('BH', bareVarselet)).toBe('KRAVET_BYGGER_PAA_VARSELET');
+  const brev = (post: Data) => ({ type: 'brev', svar: [vederlagssvar(s, { P1: post })] });
+  expect(s.avvist('BH', brev({ vurdering: 'godkjent' }))).toBe('UGYLDIG_VURDERING');
+  s.send(
+    'BH',
+    brev({ vurdering: 'godkjent', saerskilt_varslet_i_tide: false, begrenset_beloep: 150000 })
+  );
+  const svarId = s.u().spor.vederlag.gjeldendeSvar!.id;
+  s.send('TE', {
+    type: 'aksept',
+    spor: 'vederlag',
+    svar: svarId,
+    regelversjon: KJERNE.regler.versjon,
+  });
+  s.send(
+    'TE',
+    vederlagskrav([
+      {
+        ...rigg,
+        betegnelse: 'P1',
+        beloep: 250000,
+        varsler: [{ hjemmel: '34.1.3', varsel: a!.id }],
+      },
+    ])
+  );
+  expect(s.u().forstaatt).toBe(true);
+  expect(enighetensVirkning(s.u(), 'vederlag')).toBeNull();
+  s.send('TE', { type: 'trekk', spor: 'vederlag' });
+  expect(s.u().forstaatt).toBe(true);
+  s.send('BH', {
+    type: 'revisjon',
+    erstatter: s.u().spor.vederlag.svarPaaVarsler.at(-1)!.id,
+    svar: bareVarselet.svar[0]!,
+  });
+  expect(s.u().forstaatt).toBe(true);
+});
+
+it('endringsordren avviser oppgjør av rigg og drift med en grunn til steg 6', () => {
+  const s = medSak();
+  s.send('TE', vederlagskrav([rigg]));
+  expect(
+    postene(
+      [],
+      [],
+      [{ omtalt: 'Saken', kravene: kraveneISaken(s.u()), enighet: null, bestridt: [] }],
+      s.kontekst('BH')
+    )
+  ).toMatchObject({
+    feil: 'REGELBRUDD',
+    avvisning: {
+      regel: 'RIGG_OG_DRIFT_I_ENDRINGSORDREN',
+      melding: expect.stringContaining('rigg og drift'),
+    },
+  });
+});

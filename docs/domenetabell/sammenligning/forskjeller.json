@@ -29,17 +29,25 @@
  },
  "BF-49": {
   "steder": {
+   "KOE-17 brev 3": {
+    "vedtak": [
+     "VS-U136"
+    ],
+    "naa": "ef97ef98d89c850c"
+   },
    "KOE-17 brev 4": {
     "vedtak": [
      "OV-U150",
-     "VS-U146"
+     "VS-U146",
+     "VS-U136"
     ],
-    "naa": "dcae0de61d05e198"
+    "naa": "992ff4bdc536f9a7"
    },
    "KOE-17 brev 5": {
     "vedtak": [
      "OV-U150",
-     "VS-U146"
+     "VS-U146",
+     "VS-U136"
     ],
     "naa": "d86071910f15e213"
    },
@@ -240,9 +248,10 @@
     "vedtak": [
      "OV-U150",
      "VS-U146",
-     "OV-U152"
+     "OV-U152",
+     "VS-U136"
     ],
-    "naa": "01318b6f3deb6d12"
+    "naa": "fc8b57d76fea44d4"
    },
    "KOE-17 brev 5": {
     "vedtak": [

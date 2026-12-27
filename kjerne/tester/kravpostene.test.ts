@@ -475,7 +475,7 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
       krav([
         { ...post1, beloep: 125000 },
         { ...regning, betegnelse: 'P2' },
-        { ...justert, justert: false },
+        { beskrivelse: justert.beskrivelse, oppgjoersform: justert.oppgjoersform, justert: false },
       ])
     );
     const sjette = brevet(
@@ -499,7 +499,11 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
         'TE',
         krav([
           { ...post1, beloep: 125000 },
-          { ...justert, justert: false },
+          {
+            beskrivelse: justert.beskrivelse,
+            oppgjoersform: justert.oppgjoersform,
+            justert: false,
+          },
         ])
       )
     );

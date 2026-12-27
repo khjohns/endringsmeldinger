@@ -315,11 +315,6 @@ function kravfeil(innhold: unknown): string[] {
   const feil = feilI(innhold, objekt(properties, required), '$.innhold');
   if (feil.length) return feil;
   feil.push(...oerefeil(innhold as Innhold));
-  if (
-    ((innhold as Innhold).kravposter as Kravpost[]).filter((p) => p.saerskilt === 'rigg_og_drift')
-      .length > 1
-  )
-    feil.push('Kravet kan ha høyst én kravpost for rigg og drift.');
   const datoene = [
     ...varselvalgeneI(innhold as Innhold).flatMap((v) => [
       ...('dato' in v ? [v.dato] : []),
@@ -799,8 +794,13 @@ function varsleneIKravet(
           `Vederlagskravet kan ikke endre datoen for varselet. Totalentreprenøren har alt oppgitt ${klarOverUtgiftene(foer)}. Datoen endres i et eget brev.`
         );
       if (dato !== undefined) datoer.set(v.id, dato);
+      if (valg.utgifter !== undefined && valg.hjemmel !== '34.1.3')
+        return avvis('FEIL_VARSELTYPE', 'Bare varselet etter punkt 34.1.3 angir typen utgifter.');
       const utgifter = v.utgifter ?? valg.utgifter ?? p.saerskilt;
-      if (valg.hjemmel === '34.1.3' && p.saerskilt && utgifter !== p.saerskilt)
+      if (
+        valg.hjemmel === '34.1.3' &&
+        ((p.saerskilt && utgifter !== p.saerskilt) || (valg.utgifter && valg.utgifter !== utgifter))
+      )
         return avvis(
           'VARSELET_GJELDER_ANDRE_UTGIFTER',
           posten + ' viser til et varsel om andre utgifter.'

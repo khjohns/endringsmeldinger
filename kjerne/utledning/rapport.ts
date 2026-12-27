@@ -150,7 +150,7 @@ export interface Tillegget {
 export interface Vederlagspostrad extends Utsagnsrad {
   navn: string;
   omtale: string | null;
-  oppgjoersform?: Oppgjoersform;
+  oppgjoersform: Oppgjoersform;
   justert: boolean;
   /** Under 0 for et fradrag med beløp. */
   beloep: number | null;
@@ -437,7 +437,7 @@ function endringsordrerad(
     }
     poster.push({
       ...felles,
-      ...(x.oppgjoersform ? { oppgjoersform: x.oppgjoersform } : {}),
+      oppgjoersform: x.oppgjoersform,
       justert: x.justert ?? false,
       beloep: x.beloep ?? null,
       fradrag: erFradrag(x),
