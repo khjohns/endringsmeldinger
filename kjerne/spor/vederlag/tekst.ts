@@ -15,6 +15,7 @@ import {
   type Setning,
 } from '../../frosset/blankettdeler.ts';
 import { bestemmelsen, innsigelsesnoekkel } from '../../format/blanketten.ts';
+import { kjenteVarslerISpor } from '../../format/varselendringer.ts';
 import { BREVTEKSTENS_ORDLYD, liste, liten, punktum, skillet, stor } from '../../frosset/ordlyd.ts';
 import { beloep, tilTall, type Oere } from '../../regler/beloep.ts';
 import { varseletForKravposten } from './utledning.ts';
@@ -221,7 +222,9 @@ function cellenUtenBeloep(
 
 /** Brevet eller dokumentet varselet `id` i vederlaget står i. */
 export function stedetForVarsel(id: string, j: Journalen): string {
-  const h = j.dokumenter.flatMap(vederlagsvarsleneI).find((v) => v.id === id)?.henvisning;
+  const h =
+    kjenteVarslerISpor(j.dokumenter, true).get(id)?.varsel.henvisning ??
+    j.dokumenter.flatMap(vederlagsvarsleneI).find((v) => v.id === id)?.henvisning;
   if (!h) return j.brevet(j.dokumentetTil(id));
   return 'dokument' in h ? j.brevet(h.dokument, h.dato) : j.brevet(h.hendelse);
 }
@@ -511,6 +514,9 @@ function omVarseletFoer(
           (k) =>
             k.spor === 'vederlag' && kravposterI(k).some((p) => p.varsler?.some((v) => v.id === id))
         )?.id);
+  const retting = j.dokumenter.findLast((d) =>
+    d.utsagn.some((x) => x.art === 'retting_av_varseldato' && x.varsel === v.id)
+  );
   // VS-U96 punkt 27, VS-U105: beskrivelsen skiller varslene etter samme bestemmelse i samme brev.
   return setningen(
     'dokument' in h
@@ -518,6 +524,7 @@ function omVarseletFoer(
       : b.brevet(h.hendelse, element),
     [
       ...(v.gjelder === undefined ? [] : [[BLANKETT.varseletGjelder(v.gjelder)]]),
+      ...(retting ? [BLANKETT.datoenOppgittIBrev(b.brevet(retting.id))] : []),
       ...(!('dokument' in h) && element && varseletErVedlagt(element, b.t)
         ? [[BLANKETT.vedlagt]]
         : []),

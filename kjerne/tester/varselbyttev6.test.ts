@@ -106,6 +106,21 @@ it('bytter og retter varselet uten å endre det sendte svaret (VS-U146 punkt 11 
   expect(kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.varsler![0]!.henvisning.dato).toBe(
     '2026-09-19'
   );
+  const nyVersjon = s.send(
+    'TE',
+    vederlagskrav([
+      {
+        betegnelse: 'P1',
+        beskrivelse: 'Graving og opplasting',
+        oppgjoersform: 'regningsarbeid',
+        varsler: [{ hjemmel: '34.4', ...b, dato: '2026-09-19' }],
+      },
+    ])
+  );
+  const teksten = laast(nyVersjon).join(' ');
+  expect(teksten).toContain('19. september 2026');
+  expect(teksten).toContain('Totalentreprenøren har opplyst datoen for varselet i brev');
+  expect(s.u().forstaatt).toBe(true);
 });
 
 it('svarer med varselets egen ID etter at kravet som varslet er trukket (VS-U146 punkt 16)', () => {

@@ -46,6 +46,7 @@ export function varselendringstekst(
     norskDato(u.til),
     j.brevet(oppgittI),
     norskDato(u.fra),
-    varsel.hjemmel
+    varsel.hjemmel,
+    'gjelder' in varsel ? varsel.gjelder : undefined
   );
 }
