@@ -277,16 +277,23 @@ describe('varselet i totalentreprenørens krav er det kjernen regner med (#3429)
     }
     const linjene = (navn: string) =>
       [
-        ...screen.getByRole('heading', { name: navn }).closest('li')!.querySelectorAll('.brevet p'),
+        ...screen
+          .getAllByRole('heading', { name: navn })
+          .flatMap((h) => [...h.closest('li')!.querySelectorAll('.brevet p')]),
       ].map((p) => p.textContent!.trim());
 
-    it('varselet etter punkt 34.4 er varselet også når et eget varsel etter punkt 34.1.2 er sendt senere, og datoen er dets (VS-U98)', async () => {
+    it('det egne varselet etter punkt 34.1.2 er varselet også når et varsel etter punkt 34.4 er sendt før, og datoen er dets (VS-U146 punkt 8)', async () => {
       const journal = varslet(regningsvarsel(svikt, '2026-10-03'), '34.1.2', '2026-10-07');
-      expect(await raden(journal)).toEqual(['Gitt i brev 2.', 'Sendt 3. oktober 2026.']);
+      expect(await raden(journal)).toEqual(['Gitt i brev 3.', 'Sendt 7. oktober 2026.']);
     });
 
-    it('datoen står også når saken bare har varselet etter punkt 34.4 (VS-U98)', async () => {
-      expect(await raden(regningsvarsel(svikt, '2026-10-03'))).toEqual([
+    it('har saken bare varselet etter punkt 34.4, gis varselet i brevet til totalentreprenøren viser til det andre, og da står datoen for det (VS-U146 punkt 9, VS-U164)', async () => {
+      const raden34 = await raden(regningsvarsel(svikt, '2026-10-03'));
+      expect(raden34[0]).toBe('Gis i dette brevet.');
+      expect(raden34).not.toContain('Sendt 3. oktober 2026.');
+      await fireEvent.click(screen.getByRole('button', { name: 'Varselet er gitt før' }));
+      await fireEvent.click(screen.getByRole('checkbox', { name: /brev 2/i }));
+      expect(linjene('Varsel om vederlagsjustering')).toEqual([
         'Gitt i brev 2.',
         'Sendt 3. oktober 2026.',
       ]);
@@ -306,14 +313,22 @@ describe('varselet i totalentreprenørens krav er det kjernen regner med (#3429)
       'datoen for det særskilte varselet står også etter at den særskilte posten er lagt til, i en sak om %s (U-3 i BF-51)',
       async (_, sak) => {
         await aapne(
-          sendtDen(sak, { type: 'send_varsel', varsler: [{ hjemmel: '34.1.3' }] }, '2026-10-03')
+          sendtDen(
+            sak,
+            { type: 'send_varsel', varsler: [{ hjemmel: '34.1.3', gjelder: 'Pumping' }] },
+            '2026-10-03'
+          )
         );
         const datoen = 'Sendt 3. oktober 2026.';
         expect(linjene('Varsel om særskilt vederlagsjustering')).toContain(datoen);
         await fireEvent.click(
           screen.getByRole('button', { name: 'Legg til særskilt vederlagsjustering' })
         );
-        expect(linjene('Varsel om særskilt vederlagsjustering')).toContain(datoen);
+        const varselet = 'Varsel om særskilt vederlagsjustering';
+        expect(linjene(varselet)).toContain(datoen);
+        await fireEvent.click(screen.getByRole('checkbox', { name: /brev 2/i }));
+        expect(screen.queryByText('Ingen kravpost viser til det')).toBeNull();
+        expect(linjene(varselet).slice(0, 2)).toEqual(['Gitt i brev 2.', datoen]);
       }
     );
 
@@ -328,8 +343,9 @@ describe('varselet i totalentreprenørens krav er det kjernen regner med (#3429)
           target: { value: 'Pumping' },
         });
         await fireEvent.click(screen.getByRole('radio', { name: /^Regningsarbeid/ }));
-        await fireEvent.click(screen.getByRole('radio', { name: /brev 2/i }));
-        expect(linjene(navnet)).toContain(datoen);
+        await fireEvent.click(screen.getByRole('checkbox', { name: /brev 2/i }));
+        expect(screen.queryByText('Ingen kravpost viser til det')).toBeNull();
+        expect(linjene(navnet)).toEqual(['Gitt i brev 2.', datoen]);
       }
     );
   });

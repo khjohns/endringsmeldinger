@@ -327,6 +327,14 @@
   }
   const stedet = (x: ValgbartIVederlaget) =>
     'dokument' in x.sted ? x.sted.dokument : x.sted.hendelse;
+  /** Brevet med totalentreprenørens siste opplysning om datoen etter punkt 34.1.3. */
+  const oppgittI = (x: ValgbartIVederlaget) =>
+    brevMed(u.kunnskapsdatoer.findLast((o) => o.blirSiste && o.varsel === x.valg.varsel)?.dokument);
+  /** Påberopelsen er ikke et krav (språkfila, «Datolinja i brevtråden»). */
+  const varselgittI = (x: ValgbartIVederlaget) => {
+    const b = brevMed(stedet(x));
+    return b && x.art === 'krav' && x.spor === 'forhold' ? KRAVSKJEMA.gittI(b) : varselI(stedet(x));
+  };
   const sendtLinje = (sendt: string | undefined): string | null =>
     foerste && sendt ? KRAVSKJEMA.sendtDato(sendt, false) : null;
   /** Kravet er det eneste varselet etter punkt 34.1.2 i brevet. */
@@ -336,7 +344,7 @@
   const linjene = (valgte: string[], blant: readonly ValgbartIVederlaget[]): Varsellinje[] => [
     ...blant
       .filter((x) => valgte.includes(x.valg.varsel))
-      .map((x) => ({ tekst: varselI(stedet(x)), dato: sendtLinje(x.dato) })),
+      .map((x) => ({ tekst: varselgittI(x), dato: sendtLinje(x.dato) })),
     ...(valgte.includes(DETTE_KRAVET) ? [{ tekst: KRAVSKJEMA.gisIBrevet, dato: null }] : []),
   ];
   const postlinjene = (valgte: string[], valget: VarselvalgForKravposten): Varsellinje[] =>
@@ -755,7 +763,7 @@
 {#snippet kunnskapsdatoen(x: ValgbartIVederlaget)}
   <p class={x.klarOverUtgiftene ? 'dempet' : 'virkning'}>
     {x.klarOverUtgiftene
-      ? KRAVSKJEMA.klarOverUtgiftene(x.klarOverUtgiftene)
+      ? KRAVSKJEMA.klarOverUtgiftene(x.klarOverUtgiftene, oppgittI(x))
       : KUNNSKAPSDATO.fast(null)}
   </p>
   {#if onkunnskapsdato && kanOppgisIEgetBrev(x.valg.varsel)}

@@ -239,6 +239,25 @@ describe('varslene for kravposten (VS-U146 punkt 9)', () => {
   });
 });
 
+it('datoen for et varsel gitt før står fast i et oppdatert krav, med brevet den er oppgitt i (VS-U146 punkt 17)', async () => {
+  const send = await skjemaet(
+    saken(
+      krav({
+        beskrivelse: 'Betong',
+        saerskilt: 'produktivitet',
+        oppgjoersform: 'tilbud',
+        beloep: 1,
+        varsler: [{ hjemmel: '34.1.3', kravet: true, klar_over_utgiftene: '2026-10-12' }],
+      })
+    )
+  );
+  expect(
+    screen.getByText('Klar over utgiftene 12. oktober 2026, oppgitt i brev 2.')
+  ).toBeInTheDocument();
+  expect(screen.queryByLabelText(/Når ble totalentreprenøren klar over/)).toBeNull();
+  expect(((await send()) as Sendt).poster[0].varsler![0]).toMatchObject({ hjemmel: '34.1.3' });
+});
+
 describe('varselet etter punkt 34.1.2 (VS-U163 punkt 2, VS-U164)', () => {
   const RADEN = 'Varsel om vederlagsjustering';
   const raden = () => screen.getByRole('heading', { name: RADEN }).closest('li')!;
@@ -272,6 +291,7 @@ describe('varselet etter punkt 34.1.2 (VS-U163 punkt 2, VS-U164)', () => {
     await skriv('Beløpet du krever', '1 000');
     expect(innholdIVederlaget(((await send()) as Sendt).krav).viser_til).toBeUndefined();
     await fireEvent.click(within(raden()).getByRole('button', { name: 'Varselet er gitt før' }));
+    expect(raden()).toHaveTextContent('Gitt i brev 1.');
     const { krav: k } = (await send()) as Sendt;
     expect(innholdIVederlaget(k).viser_til).toEqual([
       expect.objectContaining({

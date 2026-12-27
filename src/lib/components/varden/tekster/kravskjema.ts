@@ -139,7 +139,8 @@ export const KRAVSKJEMA = haerdet({
   hvilkeVarsler: (hva: string) => `Hvilke varsler bygger ${hva} på?`,
   kravet: 'kravet',
   /** Kunnskapsdatoen for et varsel gitt før (VS-U146 punkt 17). */
-  klarOverUtgiftene: (d: string) => `Totalentreprenøren ble klar over utgiftene ${dato(d)}.`,
+  klarOverUtgiftene: (d: string, b: Brevref | null) =>
+    `Klar over utgiftene ${dato(d)}${b ? `, oppgitt i ${brevref(b)}` : ''}.`,
   ikkeValgt: IKKE_VALGT,
   /** LV-U74. Forbeholdet er for det skjemaet ellers ikke fanger opp (oppdragsgiver 06.12, #1901). */
   forbeholdHjelp: 'Skriv forbehold som ikke står andre steder i skjemaet.',
