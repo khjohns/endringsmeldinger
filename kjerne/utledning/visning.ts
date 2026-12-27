@@ -52,6 +52,7 @@ import { datoenDetBleSendt } from './dagene.ts';
 import { enighetenVises, nesteIRekken, slikDenVises, visesSomBortfalt } from './slikdenvises.ts';
 export { vederlagetIEnigheten } from './godtattavslag.ts';
 export { enighetenOm } from './aksepten.ts';
+export { FEILET_VED_VARSELET } from '../frosset/ordlyd.ts';
 
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
 import {

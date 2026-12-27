@@ -4,7 +4,6 @@
  * (`server/rapportark.ts`) og siden leser teksten herfra, så begge har samme ordlyd (#3099 punkt 7).
  */
 
-import { FEILET_VED_VARSELET } from '../../../kjerne/frosset/ordlyd.ts';
 import type { Hovedkategori } from '../../../kjerne/regler/typer.ts';
 import type { Sakskode, StaaendePost } from '../../../kjerne/typer.ts';
 import type {
@@ -14,7 +13,11 @@ import type {
   Rapportsummer,
 } from '../../../kjerne/utledning/rapport.ts';
 import type { Stilling } from '../../../kjerne/utledning/telling.ts';
-import type { Enighetsvirkning, Saksbetegnelse } from '../../../kjerne/utledning/visning.ts';
+import {
+  FEILET_VED_VARSELET,
+  type Enighetsvirkning,
+  type Saksbetegnelse,
+} from '../../../kjerne/utledning/visning.ts';
 
 /** En sak i rapporten med det lagringen vet om den. */
 export interface SakIRapporten {
