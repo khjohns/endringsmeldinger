@@ -1,3 +1,6 @@
+import { kjenteVarslerISpor } from '../format/varselendringer.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
+import { brevene } from '../spor/forhold/utledning.ts';
 /**
  * `handlinger(u, part)`: det brukeren får tilbud om (`pending_actions`). En
  * handling tilbys når forutsetningene for kommandoen holder, så tilbudet og
@@ -5,7 +8,7 @@
  * det parten også er autorisert for (`capabilities`).
  */
 
-import { beggeDelene, varsleneI } from '../utledning/bortfallet.ts';
+import { beggeDelene, varsleneI, varslerIKrav } from '../utledning/bortfallet.ts';
 import {
   forutsetninger,
   noekkel,
@@ -66,7 +69,7 @@ export function kandidater(u: Utledning): Handlingsnoekkel[] {
   for (const hjemmel of ['34.1.3', '34.3.3', '34.4'] as const)
     ut.push({ type: 'sende_varsel', spor: 'vederlag', hjemmel });
   // VS-U96 punkt 32: også varselet om fristforlengelse etter § 33.4.
-  for (const v of [u.spor.frist.varsler['33.4'], ...varsleneI(u.spor.vederlag)])
+  for (const v of [u.spor.frist.varsler['33.4'], ...varsleneI(u.spor.vederlag), ...varslerIKrav(u)])
     if (v) for (const type of ['svare', 'revidere'] as const) ut.push({ type, gjelder: v.id });
   for (const [id, e] of Object.entries(u.elementer))
     if (e.art === 'foresporsel') ut.push({ type: 'svare_paa_foresporsel', gjelder: id });
@@ -76,6 +79,12 @@ export function kandidater(u: Utledning): Handlingsnoekkel[] {
   for (const { id } of varsleneEtterDato(u, u.spor.forhold.gjeldendeKrav))
     ut.push({ type: 'bytte_varsel', gjelder: id });
   for (const id of varsleneISaken(u).keys()) ut.push({ type: 'rette_varseldato', gjelder: id });
+  const krav = u.spor.vederlag.gjeldendeKrav;
+  if (krav)
+    for (const v of kravposterI(krav).flatMap((p) => p.varsler ?? []))
+      ut.push({ type: 'bytte_varsel', gjelder: v.id });
+  for (const id of kjenteVarslerISpor(brevene(u), true).keys())
+    ut.push({ type: 'rette_varseldato', gjelder: id });
   ut.push({ type: 'vise_til_varsel' });
   for (const gjelder of varsleneMedKunnskapsdato(u))
     ut.push({ type: 'oppgi_kunnskapsdato', gjelder });

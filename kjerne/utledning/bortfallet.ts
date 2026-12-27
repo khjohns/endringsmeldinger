@@ -1,3 +1,4 @@
+import { kravposterI } from '../spor/vederlag/format.ts';
 /**
  * Det som faller bort når totalentreprenøren trekker et krav eller påberopelsen, eller godtar
  * byggherrens avslag på forholdet (OV-U144, VS-U146 punkt 20) eller innsigelsen etter punkt 32.2
@@ -157,7 +158,33 @@ export const alleKravene = (u: Utledning, spor: Spor): Krav[] =>
 export const varseletMedId = (u: Utledning, spor: Spor, id: string): LestVarsel | undefined =>
   beggeDelene(u, spor)
     .flatMap(varsleneI)
-    .find((v) => v.id === id);
+    .find((v) => v.id === id) ??
+  (spor === 'vederlag' ? varslerIKrav(u).find((v) => v.id === id) : undefined);
+
+/** Varslene som står i et vederlagskrav og har egen ID. */
+export function varslerIKrav(u: Utledning): LestVarsel[] {
+  return beggeDelene(u, 'vederlag').flatMap((s) =>
+    s.krav.flatMap((k) =>
+      kravposterI(k).flatMap((p) =>
+        (p.varsler ?? []).flatMap((v) =>
+          'hendelse' in v.henvisning &&
+          v.henvisning.hendelse === k.dokument &&
+          !v.henvisning.element
+            ? [
+                {
+                  id: v.id,
+                  art: 'varsel' as const,
+                  hjemmel: v.hjemmel,
+                  dokument: k.dokument,
+                  ...(v.gjelder ? { gjelder: v.gjelder } : {}),
+                },
+              ]
+            : []
+        )
+      )
+    )
+  );
+}
 
 /** Totalentreprenøren har trukket påberopelsen. */
 export const paaberopelsenErTrukket = (u: Utledning): boolean =>

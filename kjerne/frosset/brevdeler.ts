@@ -1,3 +1,4 @@
+import { vederlagsvarsleneI, erKravetSelv } from '../spor/vederlag/format.ts';
 /**
  * Byggeklossene i brevteksten (#1783): journalen teksten slår opp i, saken før brevet, datoen
  * og beløpet med ordene i brevet og setningene teksten i flere spor deler. `frosset/brevtekst.ts`
@@ -168,6 +169,19 @@ export class Journalen {
     this.dokumenter.push(d);
     this.elementer.set(d.id, { art: 'dokument', dokument: d });
     for (const krav of d.krav) this.elementer.set(krav.id, { art: 'krav', krav });
+    for (const v of vederlagsvarsleneI(d))
+      if (v.hjemmel !== '34.1.2' && erKravetSelv(v, d.id))
+        this.elementer.set(v.id, {
+          art: 'utsagn',
+          utsagn: {
+            art: 'varsel',
+            id: v.id,
+            hjemmel: v.hjemmel,
+            dokument: d.id,
+            ...(v.gjelder ? { gjelder: v.gjelder } : {}),
+          },
+          dokument: d.id,
+        });
     for (const svar of d.svar) {
       this.elementer.set(svar.id, { art: 'svar', svar });
       for (const standpunkt of svar.standpunkter)

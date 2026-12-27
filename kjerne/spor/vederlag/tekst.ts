@@ -502,7 +502,15 @@ function omVarseletFoer(
   const { j } = b.t;
   const { henvisning: h } = v;
   const id = h.element ?? v.id;
-  const element = j.dokumentMed(id) && id;
+  const d = j.dokumentMed(id);
+  const element =
+    d &&
+    (d.utsagn.some((x) => x.id === id) || d.krav.some((x) => x.id === id)
+      ? id
+      : d.krav.find(
+          (k) =>
+            k.spor === 'vederlag' && kravposterI(k).some((p) => p.varsler?.some((v) => v.id === id))
+        )?.id);
   // VS-U96 punkt 27, VS-U105: beskrivelsen skiller varslene etter samme bestemmelse i samme brev.
   return setningen(
     'dokument' in h

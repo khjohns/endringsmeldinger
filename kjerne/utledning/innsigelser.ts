@@ -188,7 +188,7 @@ function uttalelsen(
 
 /** Uttalelsen `ny` erstatter `x`: den siste gjelder (VS-U137 punkt 4). */
 const erstatter = (ny: Uttalelsen, x: Uttalelsen): boolean =>
-  sammeVarsel(ny, x) && ny.post === x.post;
+  sammeVarsel(ny, x) && (ny.post === x.post || x.post === null);
 
 /**
  * Innsigelsen i `x` er gitt opp med «i tide» i `ny` (VS-U137 punkt 12). For en kravpost er det bare når den
@@ -254,7 +254,10 @@ function detSomErSagt(p: Utledning, spor: Spor): Uttalelsen[] {
  */
 function varsleneSvaretGjelder(p: Utledning, spor: Spor, gjelder?: string): Varselet[] {
   const s = p.spor[spor];
-  const krav = s.krav.find((k) => k.id === gjelder) ?? s.gjeldendeKrav;
+  const krav =
+    s.gjeldendeKrav?.id === gjelder
+      ? s.gjeldendeKrav
+      : (s.krav.find((k) => k.id === gjelder) ?? s.gjeldendeKrav);
   const varselet = (hjemmel: Innsigelseshjemmel, varsel: string | undefined): Varselet[] =>
     varsel === undefined ? [] : [{ post: null, hjemmel, varsel }];
   const alene = varsleneI(s).find((v) => v.id === gjelder);

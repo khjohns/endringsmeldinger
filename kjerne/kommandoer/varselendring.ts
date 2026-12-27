@@ -1,4 +1,7 @@
-import { avvis, type Avvisning, type VarselIPaaberopelsen } from '../typer.ts';
+import { kjenteVarslerISpor, type VarselMedSted } from '../format/varselendringer.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
+import { valgtVederlagsvarsel, brukteVarsler } from '../spor/vederlag/kommando.ts';
+import { avvis, type Avvisning, type Kravpostvarsel, type VarselIPaaberopelsen } from '../typer.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import type { Kommando, Varselvalg } from './kommando.ts';
 import { norskDato } from '../frosset/brevdeler.ts';
@@ -83,8 +86,15 @@ export function midlertidigeIder(): () => string {
 }
 
 /** Varselet `fra` er et av dem den gjeldende påberopelsen bygger på (VS-U146 punkt 11). */
+const vederlagspostene = (u: Utledning, fra: string) => {
+  const krav = u.spor.vederlag.gjeldendeKrav;
+  return krav ? kravposterI(krav).filter((p) => p.varsler?.some((v) => v.id === fra)) : [];
+};
+const kjentVarsel = (u: Utledning, id: string) =>
+  varsleneISaken(u).get(id) ?? kjenteVarslerISpor(brevene(u), true).get(id);
 export function byttet(fra: string, u: Utledning): Avvisning | null {
-  return varsleneEtterDato(u, u.spor.forhold.gjeldendeKrav).some((v) => v.id === fra)
+  return vederlagspostene(u, fra).length ||
+    varsleneEtterDato(u, u.spor.forhold.gjeldendeKrav).some((v) => v.id === fra)
     ? null
     : avvis('UKJENT_VARSEL', 'Påberopelsen bygger ikke på varselet som skal byttes.');
 }
@@ -94,7 +104,27 @@ function varsleneIByttet(
   k: Extract<Kommando, { type: 'bytte_av_varsel' }>,
   u: Utledning,
   nyId: () => string
-): VarselIPaaberopelsen[] | Avvisning {
+): VarselMedSted[] | Avvisning {
+  const poster = vederlagspostene(u, k.fra);
+  if (poster.length) {
+    const krav = u.spor.vederlag.gjeldendeKrav!;
+    const fra = poster[0]!.varsler!.find((v) => v.id === k.fra)!;
+    const til: Kravpostvarsel[] = [];
+    for (const valg of k.til) {
+      const v = valgtVederlagsvarsel(valg, fra.hjemmel, brukteVarsler(u), u, nyId);
+      if ('regel' in v) return v;
+      if (
+        v.id === k.fra ||
+        til.some((x) => x.id === v.id) ||
+        poster.some((p) => p.varsler?.some((x) => x.id === v.id))
+      )
+        return SAMME_STED;
+      const sperren = varselEtterPaaberopelsen(v.henvisning.dato, krav.dokument, u);
+      if (sperren) return sperren;
+      til.push(v);
+    }
+    return til;
+  }
   const krav = u.spor.forhold.gjeldendeKrav!;
   const til: VarselIPaaberopelsen[] = [];
   const staar = varsleneEtterDato(u, krav).filter((v) => v.id !== k.fra);
@@ -134,7 +164,7 @@ export function kontrollerByttet(
  * avsluttet eller stengt sak (VS-U146 punkt 7, 11 og 20).
  */
 export function rettingen(varsel: string, u: Utledning): Avvisning | null {
-  const kjent = varsleneISaken(u).get(varsel);
+  const kjent = kjentVarsel(u, varsel);
   if (!kjent)
     return avvis('UKJENT_VARSEL', 'Ingen påberopelse i saken bygger på varselet datoen gjelder.');
   return 'dokument' in kjent.varsel.henvisning
@@ -149,7 +179,7 @@ export function kontrollerRettingen(
   k: Extract<Kommando, { type: 'retting_av_varseldato' }>,
   u: Utledning
 ): Avvisning | null {
-  const { varsel, paaberopelsen } = varsleneISaken(u).get(k.varsel)!;
+  const { varsel, paaberopelsen } = kjentVarsel(u, k.varsel)!;
   return varsel.henvisning.dato === k.til
     ? avvis(
         'DATOEN_ER_UENDRET',
@@ -167,8 +197,15 @@ export function varselendringen(
   if (k.type === 'bytte_av_varsel') {
     const til = varsleneIByttet(k, u, nyId);
     if ('regel' in til) throw new Error(til.melding);
-    return { art: k.type, poster: [u.spor.forhold.gjeldendeKrav!.id], fra: k.fra, til };
+    return {
+      art: k.type,
+      poster: vederlagspostene(u, k.fra).length
+        ? vederlagspostene(u, k.fra).map((p) => p.id)
+        : [u.spor.forhold.gjeldendeKrav!.id],
+      fra: k.fra,
+      til,
+    };
   }
-  const { varsel } = varsleneISaken(u).get(k.varsel)!;
+  const { varsel } = kjentVarsel(u, k.varsel)!;
   return { art: k.type, varsel: k.varsel, fra: varsel.henvisning.dato, til: k.til };
 }

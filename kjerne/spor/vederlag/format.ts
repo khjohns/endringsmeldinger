@@ -89,7 +89,7 @@ const BARE_ETTER_3413: Skjema[] = [
   { properties: { hjemmel: { const: '34.1.3' } } },
   { properties: { klar_over_utgiftene: { enum: [] } } },
 ];
-const KRAVPOSTVARSEL = objekt(
+export const KRAVPOSTVARSEL = objekt(
   {
     id: ID,
     hjemmel: { enum: [...KRAVPOSTVARSLER] },
@@ -326,7 +326,13 @@ export const vederlagsvarsleneI = (d: Pick<Dokument, 'krav' | 'utsagn'>): Vederl
         ]
       : []
   ),
-  ...d.utsagn.flatMap((x) => (x.art === 'viser_til_varsel' ? x.til : [])),
+  ...d.utsagn.flatMap<Vederlagsvarsel>((x) =>
+    x.art === 'viser_til_varsel'
+      ? x.til
+      : x.art === 'bytte_av_varsel'
+        ? x.til.filter((v): v is Kravpostvarsel => v.hjemmel !== '32.2')
+        : []
+  ),
 ];
 
 /** Varselet står i det samme brevet, og er kravet selv. */

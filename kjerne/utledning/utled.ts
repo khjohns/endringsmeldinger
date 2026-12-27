@@ -1,3 +1,4 @@
+import { kravMedVarselendringer } from '../format/varselendringer.ts';
 /**
  * `utledKravOmEndringsordre(journal, regler)`: predikatene kjernen regner av journalen i en
  * KOE-sak (2.6 i modellforslaget), valgt gjennom registeret i `sakstyper/register.ts`.
@@ -261,7 +262,22 @@ function utledSporene(
     for (const v of vederlagsvarsleneI(h.dokument)) {
       const { henvisning } = v;
       varseldatoer.set(v.id, henvisning.dato);
-      if (erKravetSelv(v, h.id) && !plass.has(v.id)) plasser(v.id, h);
+      if (erKravetSelv(v, h.id) && !plass.has(v.id)) {
+        plasser(v.id, h);
+        if (
+          v.hjemmel !== '34.1.2' &&
+          journal.some(
+            (h) => h.art === 'dokument' && h.dokument.svar.some((s) => s.gjelder === v.id)
+          )
+        )
+          varsler.push({
+            id: v.id,
+            art: 'varsel',
+            hjemmel: v.hjemmel,
+            dokument: h.id,
+            ...(v.gjelder ? { gjelder: v.gjelder } : {}),
+          });
+      }
       if (!elementer[v.id])
         registrer(
           v.id,
@@ -288,7 +304,7 @@ function utledSporene(
       case 'kunnskapsdato':
         return kunnskapsdatoer.push(u);
       case 'bytte_av_varsel':
-        for (const v of u.til) registrerVarselet(v);
+        for (const v of u.til) if (v.hjemmel === '32.2') registrerVarselet(v);
         return;
       // Leses av `varsleneEtter`, og prøves av `avvikIVarslene`.
       case 'retting_av_varseldato':
@@ -493,9 +509,21 @@ function utledSporene(
     );
     settSubsidiaer(sporene, spor.forhold, svar, faltBortFoer, iSammeRekke);
   }
+  if (staar.vederlag.gjeldendeKrav)
+    staar.vederlag.gjeldendeKrav = kravMedVarselendringer(staar.vederlag.gjeldendeKrav, brevene);
   const varsleneISvaret = (s: Svar): VarseletVedSvaret[] => {
     const krav = s.spor === 'vederlag' ? alleKrav.get(s.gjelder) : undefined;
-    const iKravpostene: Varselet[] = krav ? varsleneForKravpostene(krav) : [];
+    const iKravpostene: Varselet[] = krav
+      ? varsleneForKravpostene(
+          kravMedVarselendringer(
+            krav,
+            brevene.slice(
+              0,
+              brevene.findIndex((d) => d.id === s.dokument)
+            )
+          )
+        )
+      : [];
     const varslene = s.standpunkter
       .filter(erStandpunktTilVarsel)
       .filter((p) => !iKravpostene.some((v) => v.post === p.gjelder && v.hjemmel === p.hjemmel))

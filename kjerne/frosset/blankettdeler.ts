@@ -216,7 +216,17 @@ export class Blankettbygger {
   brevetMed(id: string, valg?: Parameters<Blankettbygger['brevet']>[2]): Brevhenvisning {
     const d = this.t.j.dokumentMed(id);
     if (!d) throw new KanIkkeUttrykkes(`brevet viser til ${id}, som ikke finnes i saken`);
-    return this.brevet(d.id, id === d.id ? undefined : id, valg);
+    return this.brevet(
+      d.id,
+      id === d.id
+        ? undefined
+        : d.utsagn.some((x) => x.id === id) ||
+            d.krav.some((x) => x.id === id) ||
+            d.svar.some((x) => x.id === id || x.standpunkter.some((p) => p.id === id))
+          ? id
+          : undefined,
+      valg
+    );
   }
 
   /**

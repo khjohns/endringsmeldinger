@@ -1,3 +1,4 @@
+import { kjenteVarslerISpor } from '../../format/varselendringer.ts';
 /**
  * Utledningen i vederlagssporet: versjonsreglene for kravpostene, varselet hver kravpost
  * bygger på, og lesereglene i 4.2 som er vederlagets egne (`KONTROLLER_I_VEDERLAGET`, som
@@ -86,23 +87,16 @@ export const byggherrenHarBedtOmTilbud = (u: Utledning, id: string | undefined):
 
 /** Varslene kravpostene i brevene bygger på, det første stedet hvert av dem står (VS-U146 punkt 9). */
 export function kravpostvarsleneISaken(u: Pick<Utledning, 'journal'>): Kravpostvarsel[] {
-  const kjente = new Map<string, Kravpostvarsel>();
-  for (const k of vederlagskravene(u))
-    for (const v of kravposterI(k).flatMap((p) => p.varsler ?? []))
-      if (!kjente.has(v.id)) kjente.set(v.id, v);
-  return [...kjente.values()];
+  return [...kjenteVarslerISpor(brevene(u), true).values()]
+    .map((x) => x.varsel)
+    .filter((v): v is Kravpostvarsel => v.hjemmel !== '32.2' && v.hjemmel !== '34.1.2');
 }
 
-const vederlagskravene = (u: Pick<Utledning, 'journal'>): Krav[] =>
-  brevene(u).flatMap((d) => d.krav.filter((k) => k.spor === 'vederlag'));
-
 /** Varslene etter § 34.1.2 vederlagskravene og de korte brevene viser til (VS-U164). */
-export const varsleneOmVederlaget = (u: Pick<Utledning, 'journal'>): VarselOmVederlaget[] => [
-  ...vederlagskravene(u).flatMap((k) => innholdIVederlaget(k).viser_til ?? []),
-  ...brevene(u).flatMap((d) =>
-    d.utsagn.flatMap((x) => (x.art === 'viser_til_varsel' ? x.til : []))
-  ),
-];
+export const varsleneOmVederlaget = (u: Pick<Utledning, 'journal'>): VarselOmVederlaget[] =>
+  [...kjenteVarslerISpor(brevene(u), true).values()]
+    .map((x) => x.varsel)
+    .filter((v): v is VarselOmVederlaget => v.hjemmel === '34.1.2');
 
 /**
  * Varselet etter `hjemmel` innsigelsen mot kravposten `p` gjelder: det av varslene kravposten bygger på som ble sendt
@@ -146,6 +140,26 @@ export function avvikIVederlagsvarslene(d: Dokument, foer: Utledning): string | 
   for (const x of d.utsagn)
     if (x.art === 'viser_til_varsel' && x.gjelder !== foer.spor.vederlag.gjeldendeKrav?.id)
       return `varselet gjelder kravet ${x.gjelder}, som ikke er det siste vederlagskravet før brevet`;
+  for (const x of d.utsagn)
+    if (x.art === 'bytte_av_varsel' && x.til.some((v) => v.hjemmel !== '32.2')) {
+      const krav = foer.spor.vederlag.gjeldendeKrav;
+      if (
+        !krav ||
+        x.poster.some(
+          (id) =>
+            !kravposterI(krav).some(
+              (p) =>
+                p.id === id &&
+                p.varsler?.some(
+                  (v) => v.id === x.fra && x.til.every((t) => t.hjemmel === v.hjemmel)
+                )
+            )
+        )
+      )
+        return 'Byttet gjelder ikke varselet kravposten bygger på.';
+      const sendt = registrertDato(brevene(foer).find((b) => b.id === krav.dokument)!);
+      if (x.til.some((v) => v.henvisning.dato > sendt)) return 'Varselet er sendt etter kravet.';
+    }
   const kjente = new Map<string, Vederlagsvarsel>(
     [...kravpostvarsleneISaken(foer), ...varsleneOmVederlaget(foer)].map((v) => [v.id, v])
   );

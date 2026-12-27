@@ -797,7 +797,7 @@ function midlertidigeIder(): () => string {
 }
 
 /** Varslene vederlagskravene i saken har vist til før. Et varsel beholder ID-en og datoen i alle versjonene. */
-const brukteVarsler = (u: Utledning): Vederlagsvarsel[] => [
+export const brukteVarsler = (u: Utledning): Vederlagsvarsel[] => [
   ...kravpostvarsleneISaken(u),
   ...varsleneOmVederlaget(u),
 ];
@@ -815,7 +815,7 @@ const IKKE_I_DOKUMENTET = avvis(
  * Varselet totalentreprenøren viser til etter `hjemmel`, eller avvisningen (VS-U146 punkt 9 og 10). `brukte` er varslene kravene
  * har vist til før. Etter en annen bestemmelse enn varselet ble gitt etter, er det et varsel for seg (punkt 8).
  */
-function valgtVarsel<H extends Hjemmelen>(
+export function valgtVederlagsvarsel<H extends Hjemmelen>(
   valg: Tidligerevalg & { gjelder?: string },
   hjemmel: H,
   brukte: readonly Vederlagsvarsel[],
@@ -928,7 +928,7 @@ function varsleneIKravet(
   const lest = <H extends Hjemmelen>(valg: Vederlagsvarselvalg, hjemmel: H) =>
     'kravet' in valg
       ? { id: nyId(), hjemmel, henvisning: { hendelse: brevet.id, dato: brevet.dato } }
-      : valgtVarsel(valg, hjemmel, brukte, u, nyId);
+      : valgtVederlagsvarsel(valg, hjemmel, brukte, u, nyId);
   const datoer = new Map<string, string>();
   const postene: Kravpostvarsel[][] = [];
   for (const [i, p] of (innhold.kravposter as Kravpostutkast[]).entries()) {
@@ -992,7 +992,7 @@ function varsleneIHenvisningen(
   const sendt = datoenDetBleSendt(u, krav);
   const til: VarselOmVederlaget[] = [];
   for (const valg of k.til) {
-    const v = valgtVarsel(valg, '34.1.2', brukteVarsler(u), u, nyId);
+    const v = valgtVederlagsvarsel(valg, '34.1.2', brukteVarsler(u), u, nyId);
     if ('regel' in v) return v;
     const staar = varsleneOmVederlaget(u).some((x) => x.id === v.id);
     const eget = varseletMedId(u, 'vederlag', v.id);
@@ -1099,7 +1099,10 @@ function medKravposter(
  * ikke med en post uten et varsel.
  */
 function varselForKravposteneISvaret(s: Svar, u: Utledning): Record<string, VarseletISvaret> {
-  const krav = u.spor.vederlag.krav.find((k) => k.id === s.gjelder);
+  const krav =
+    u.spor.vederlag.gjeldendeKrav?.id === s.gjelder
+      ? u.spor.vederlag.gjeldendeKrav
+      : u.spor.vederlag.krav.find((k) => k.id === s.gjelder);
   if (!krav) return {};
   const poster = kravposterI(krav);
   const omtalen = ({ betegnelse }: Kravpost, v: Kravpostvarsel | undefined): VarseletISvaret => {
@@ -1108,7 +1111,7 @@ function varselForKravposteneISvaret(s: Svar, u: Utledning): Record<string, Vars
     if ('dokument' in h) return { betegnelse, krav: h.dokument, sendt: h.dato };
     const kravet = alleKravene(u, 'vederlag').find((k) => k.dokument === h.hendelse);
     const eget = varseletMedId(u, 'vederlag', v.id);
-    return { betegnelse, krav: h.element ?? eget?.id ?? kravet?.id ?? h.hendelse };
+    return { betegnelse, krav: h.element ?? kravet?.id ?? eget?.id ?? h.hendelse };
   };
   if (s.bareVarselet) {
     const somVarsler = new Map(kravposteneSomVarsler(u, krav.id).map((p) => [p.id, p.hjemmel]));
