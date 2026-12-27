@@ -400,7 +400,7 @@ describe('linja i sakslisten (#1022)', () => {
           sak.svar('vederlag', {
             kravposter: [
               { gjelder: 'P1', aksepterer: false, oensket_oppgjoersform: 'regningsarbeid' },
-              { gjelder: 'P2', aksepterer: true },
+              { gjelder: 'P2', aksepterer: true, varslet_i_tide: true },
             ],
           }),
         ],
@@ -532,8 +532,15 @@ describe('linja i sakslisten (#1022)', () => {
         type: 'krav',
         spor: 'vederlag',
         innhold: {
-          kravposter: [{ beskrivelse: 'Kravposten', oppgjoersform: 'tilbud', beloep: 100000 }],
-          saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
+          kravposter: [
+            { beskrivelse: 'Kravposten', oppgjoersform: 'tilbud', beloep: 100000 },
+            {
+              beskrivelse: 'Forstyrrelser på annet arbeid',
+              saerskilt: 'produktivitet',
+              oppgjoersform: 'tilbud',
+              beloep: 40000,
+            },
+          ],
         },
         utdypning: UTDYPNING,
       });
@@ -544,12 +551,15 @@ describe('linja i sakslisten (#1022)', () => {
           sak.svar('vederlag', {
             kravposter: [
               { gjelder: 'P1', vurdering: 'godkjent', godkjent_beloep: 100000, aksepterer: true },
+              {
+                gjelder: 'P2',
+                vurdering: 'delvis',
+                godkjent_beloep: 30000,
+                aksepterer: true,
+                saerskilt_varslet_i_tide: false,
+                begrenset_beloep: 10000,
+              },
             ],
-            produktivitet_aksepterer: true,
-            produktivitet_vurdering: 'delvis',
-            produktivitet_godkjent_beloep: 30000,
-            produktivitet_varslet_i_tide: false,
-            produktivitet_begrenset_beloep: 10000,
           }),
         ],
       });

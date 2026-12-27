@@ -207,6 +207,68 @@ describe('Excel-fila for rapporten (#3099)', () => {
     });
   });
 
+  it('en enighet sier hvilke kravposter som venter på tilbud, og hvor mange som er uten beløp (OV-U115 punkt 5a og 25)', async () => {
+    const r = await rapportFor([
+      ...kravet('KOE-17', [
+        { belop: 100_000 },
+        { oppgjoersform: 'regningsarbeid' },
+        { oppgjoersform: 'enhetspriser' },
+        { oppgjoersform: 'regningsarbeid' },
+      ]),
+      {
+        handling: 'brev',
+        sak: 'KOE-17',
+        svar: [
+          { navn: 's0', spor: 'forhold', resultat: 'godkjent', varslet_i_tide: true },
+          {
+            navn: 's1',
+            spor: 'vederlag',
+            kravposter: [
+              { post: 'P1', vurdering: 'godkjent' },
+              { post: 'P2', metode_akseptert: false, krever_tilbud: true, varslet_i_tide: true },
+              { post: 'P3', metode_akseptert: false, krever_tilbud: true },
+              { post: 'P4', metode_akseptert: true, varslet_i_tide: true },
+            ],
+          },
+        ],
+      },
+      { handling: 'aksept', sak: 'KOE-17', spor: 'vederlag', svar: 's1' },
+    ]);
+    const lest = lesArkene(rapportfila(r, 'P'));
+    expect(medOverskrift(lest.Krav!)[0]).toMatchObject({
+      'Krevd (kr eks. mva.)': 100_000,
+      'Ukjent i kravet': '3 poster uten beløp: regningsarbeid og enhetspriser',
+      'Ukjent i svaret': '3 poster uten beløp',
+      'Registrert enighet (kr eks. mva.)': 100_000,
+      'Ukjent i enigheten': '1 post uten beløp; P2 og P3 venter på tilbud',
+    });
+    const summen = (navn: string) => lest.Summer!.find((x) => x[0] === navn)?.[2];
+    expect(summen('Vederlag krevd utenfor EO')).toBe(100_000);
+    expect(summen('Kravposter uten beløp')).toBe(3);
+  });
+
+  it('en post som svarer på særskilte kravposter, har beskrivelsen av hver av dem (OV-U152)', () => {
+    const [eo, ...andre] = rapport.endringsordrene;
+    const kravpost = (betegnelse: string, beskrivelse: string) => ({
+      sak_id: rapport.koene[0]!.sak_id,
+      spor: 'vederlag' as const,
+      saerskilt: 'produktivitet' as const,
+      betegnelse,
+      beskrivelse,
+    });
+    const post = {
+      ...eo!.poster[0]!,
+      omtale: null,
+      svarer_paa: [kravpost('P1', 'Ventetid'), kravpost('P2', 'Omrokkering')],
+    };
+    const { Poster } = lesArkene(
+      rapportfila({ ...rapport, endringsordrene: [{ ...eo!, poster: [post] }, ...andre] }, 'P')
+    );
+    expect(medOverskrift(Poster!)[0]!.Beskrivelse).toMatch(
+      /^KOE-\d+ P1: Ventetid; KOE-\d+ P2: Omrokkering$/
+    );
+  });
+
   it('dagene har én rad per frist og ingen sumrad (punkt 6, MM-U45 punkt 7)', () => {
     expect(kravetI('KOE-40', 'Fristforlengelse')).toMatchObject({ 'Krevd (dager)': 10 });
     expect(ark.Summer!.flatMap((r) => r[1] ?? [])).not.toContain('dager');
