@@ -8,7 +8,14 @@ import { paaberopelsenErTrukket } from '../../utledning/bortfallet.ts';
 import { slikDenVises } from '../../utledning/slikdenvises.ts';
 import type { Forholdsresultat } from '../../regler/typer.ts';
 import { registrertDato } from '../../format/leser.ts';
-import type { Dokument, Spor, Svar, Varselhjemmel, Varselsted } from '../../typer.ts';
+import type {
+  Dokument,
+  MenerOmVarselet,
+  Spor,
+  Svar,
+  Varselhjemmel,
+  Varselsted,
+} from '../../typer.ts';
 import { gjeldendeDokumenter } from '../../utledning/dokumentene.ts';
 import type { DokumentISaken, Utledning } from '../../utledning/typer.ts';
 import type { Sporsvisning } from '../../utledning/visning.ts';
@@ -50,23 +57,28 @@ export function forholdetISakslisten(u: Utledning): ForholdetISakslisten {
 /** Svaret på forholdet i rapporten (`svaretSomGjelder`, #3098, U-7 i BF-53). */
 export interface ForholdetIRapporten {
   /**
-   * `subsidiaert` når byggherren prinsipalt påberoper at varselet etter punkt 32.2 kom for sent, så
-   * resultatet er det subsidiære standpunktet.
+   * `subsidiaert` når byggherren prinsipalt gjør innsigelsen etter punkt 32.2 gjeldende, så
+   * resultatet er det subsidiære standpunktet. `mener_om_varselet` står bare da.
    */
-  svar: { resultat: Forholdsresultat; subsidiaert: boolean } | null;
+  svar: {
+    resultat: Forholdsresultat;
+    subsidiaert: boolean;
+    mener_om_varselet?: MenerOmVarselet;
+  } | null;
 }
 
 export function forholdetIRapporten(u: Utledning): ForholdetIRapporten {
   const { svar } = forholdetISakslisten(u);
   const g = svaretSomGjelder(u);
+  if (!svar || !g) return { svar: null };
+  const subsidiaert = preklusjonPaaberopt(g, g.beslutningsgrunnlag);
+  const mener = g.standpunkter.find((p) => p.art === 'rettidighet')?.mener;
   return {
-    svar:
-      svar && g
-        ? {
-            resultat: svar.resultat,
-            subsidiaert: preklusjonPaaberopt(g, g.beslutningsgrunnlag),
-          }
-        : null,
+    svar: {
+      resultat: svar.resultat,
+      subsidiaert,
+      ...(subsidiaert && mener ? { mener_om_varselet: mener } : {}),
+    },
   };
 }
 

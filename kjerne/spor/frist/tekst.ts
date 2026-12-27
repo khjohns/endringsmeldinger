@@ -180,7 +180,6 @@ export const LINJEN_I_FRISTEN = {
     const spesifisert = standpunktet(svar, 'spesifisering');
     const maatte = spesifisert?.maatteForstaa ?? [];
     const medDager = maatte.flatMap(({ frist, dager: n }) => (n ? [{ frist, dager: n }] : []));
-    const utenTall = maatte.filter((m) => m.dager === undefined);
     const krav = () =>
       kravetMedFristene(
         kravet,
@@ -197,15 +196,7 @@ export const LINJEN_I_FRISTEN = {
         ? FRISTLINJENS_ORDLYD.medHindring(hindringenEtter(paaberopelse))
         : FRISTLINJENS_ORDLYD.utenHindring(hindringenEtter(paaberopelse)),
       // Bare fristene med dager, med fristens betegnelse som i brevteksten (#1931).
-      spesifisering: spesifisert?.iTide
-        ? FRISTLINJENS_ORDLYD.spesifisertITide
-        : !utenTall.length
-          ? maatteForstaa
-          : utenTall.length === maatte.length
-            ? FRISTLINJENS_ORDLYD.dageneErIkkeOppgitt
-            : `${maatteForstaa}, ${FRISTLINJENS_ORDLYD.dageneErIkkeOppgittFor(
-                utenTall.map((m) => betegnelsen(fristenI(krav(), m.frist)))
-              )}`,
+      spesifisering: spesifisert?.iTide ? FRISTLINJENS_ORDLYD.spesifisertITide : maatteForstaa,
     };
   },
   egetLedd: () => undefined,

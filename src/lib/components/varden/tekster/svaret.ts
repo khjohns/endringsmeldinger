@@ -415,13 +415,9 @@ export const FRISTSVAR = haerdet({
   dagerSpoersmaal: 'Hvor mange av dagene godkjenner du?',
   // U-14: når du gjør gjeldende at kravet ble spesifisert for sent.
   dagerSpoersmaalITide: 'Dagene du godkjenner hvis kravet ble spesifisert uten ugrunnet opphold',
-  maatteForstaaLinje: (n: number | undefined) =>
-    n === undefined ? 'dagene du måtte forstå, er ikke oppgitt' : `${dager(n)} du måtte forstå`,
-  maatteForstaaIkkeOppgitt: '. Antall dager er ikke oppgitt',
+  maatteForstaaLinje: (n: number) => `${dager(n)} du måtte forstå`,
   maatteForstaaPerFrist: (linjer: string[]) => `: ${opplistet(linjer)}`,
-  /** VS-U88 punkt 11: dagene for en frist i et svar lagt til, eller `undefined` når de ikke er oppgitt. */
-  maatteForstaaIFristen: (n: number | undefined, frist: string) =>
-    `${n === undefined ? 'antall dager er ikke oppgitt' : dager(n)} for ${frist}`,
+  maatteForstaaIFristen: (n: number, frist: string) => `${dager(n)} for ${frist}`,
   // Knapperaden for dagene (#3018). Leselinja og brevet har egne ord.
   alle: 'Alle',
   noen: 'Noen',

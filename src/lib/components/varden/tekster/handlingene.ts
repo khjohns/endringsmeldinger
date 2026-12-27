@@ -2,7 +2,7 @@ import { kroner } from '#kjerne/frosset/tekst.ts';
 import type { Brevref } from '../lesing';
 import { I_EN_NY_SAK, brevref } from './felles';
 import { FEILET_VED_VARSELET, innsigelsesordene } from './svaret';
-import { dato, oppramset, punkt, haerdet } from './format';
+import { dato, punkt, haerdet } from './format';
 import type { MenerOmVarselet, Spor } from '#kjerne/typer.ts';
 
 /**
@@ -103,9 +103,6 @@ export const STILLING = haerdet({
   /** Innsigelsen etter punkt 32.2 i svaret på forholdet, der ingenting er subsidiært i beløp eller dager. */
   omfatterForholdet: (mener: MenerOmVarselet) =>
     `Aksepten omfatter også at byggherren gjør gjeldende at varselet etter ${punkt('32.2')} ${FEILET_VED_VARSELET[mener]}.`,
-  /** GR-U38, VS-U88 punkt 11 og 15: `fristene` er dem svaret ikke oppgir dagene for, når kravet har flere. */
-  utenDager: (b: Brevref, fristene: readonly string[]) =>
-    `Svaret i ${brevref(b)} oppgir ikke hvor mange dager byggherren mener byggherren måtte forstå at totalentreprenøren hadde krav på${fristene.length ? ` for ${oppramset([...fristene])}` : ''} (${punkt('33.6.1')}). Godtar du svaret, er partene enige, men uten et antall dager${fristene.length ? ' der' : ''}. ${fristene.length > 1 ? 'Fristene' : 'Fristen'} blir ikke forlenget i løsningen.`,
   /** OV-U69 */
   heleSvaret: (b: Brevref) =>
     `Aksepten gjelder hele svaret i ${brevref(b)} slik det står, også begrunnelsen. Begrunnelsen er ikke tolket her.`,

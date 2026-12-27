@@ -1258,18 +1258,12 @@ export function tilknyttetKrav(u: Utledning, spor: 'vederlag' | 'frist'): Tilkny
  * Innsigelsene mot varslene som aksepten av svaret omfatter, hver én gang (D-1 i BF-03, MM-U34
  * punkt 16, K-1 i #1290): de svaret gjør gjeldende, og de fra et tidligere svar som svaret ikke
  * sier noe om og leses med, slik brevet er frosset (`innsigelser_lest_med`, VS-U96 punkt 9 og 12,
- * MM-U50). Innsigelsen etter § 33.6.1 er med når svaret ikke oppgir dagene byggherren måtte forstå
- * (VS-U88 punkt 11).
+ * MM-U50).
  */
 export function paaberopteVarsler(
   svar: Pick<Svar, 'standpunkter' | 'beslutningsgrunnlag'>
 ): string[] {
-  const egne = svar.standpunkter.flatMap((s) =>
-    (s.art === 'rettidighet' && !s.iTide) ||
-    (s.art === 'spesifisering' && s.maatteForstaa?.some((m) => m.dager === undefined))
-      ? [s]
-      : []
-  );
+  const egne = svar.standpunkter.flatMap((s) => (s.art === 'rettidighet' && !s.iTide ? [s] : []));
   return [
     ...new Set(
       [...egne, ...svar.beslutningsgrunnlag.innsigelser_lest_med].map(({ hjemmel }) => hjemmel)
