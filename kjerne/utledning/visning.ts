@@ -213,6 +213,7 @@ export type DokumentVedKravet = Pick<DokumentISaken, 'id' | 'innhold' | 'beskriv
  */
 export const BETEGNELSER = [
   'trukket',
+  'falt_bort',
   'spesifisert_krav_etterspurt',
   'venter_paa_svar',
   'paalegg_frafalt',
@@ -237,6 +238,8 @@ const faltBortIAapenSak = (u: Utledning, spor: Spor): boolean =>
 const FORELIGGER: Record<Betegnelse, (u: Utledning, spor: Spor) => boolean> = {
   // Et trukket forhold gir «Trukket» bare der krav eller varsel er sendt (GR-U25).
   trukket: (u, spor) => erTrukket(u, spor) && sendt(u, spor),
+  // K-19 i målbildet for kjernen. Enigheten eller svaret om kravet sier ikke lenger noe.
+  falt_bort: faltBortIAapenSak,
   // Mens saken ikke er avsluttet og ikke inngår i en endringsordre (MM-U31).
   spesifisert_krav_etterspurt: (u, spor) =>
     !avsluttetAvTe(u) && u.inngaarIEndringsordre === null && visningI(spor).kravetErEtterspurt(u),
@@ -244,12 +247,10 @@ const FORELIGGER: Record<Betegnelse, (u: Utledning, spor: Spor) => boolean> = {
   paalegg_frafalt: (u, spor) => visningI(spor).paaleggFrafalt(u),
   // KA-U92: avslaget på forholdet kan være godtatt etter en ny versjon av påberopelsen.
   enige: (u, spor) =>
-    (slikDenVises(u).spor[spor].enighet !== null && !faltBortIAapenSak(u, spor)) ||
-    (spor === 'forhold' && u.forholdAvvist),
+    slikDenVises(u).spor[spor].enighet !== null || (spor === 'forhold' && u.forholdAvvist),
   // MM-U30, OV-U99 punkt 6: byggherren har et gjeldende svar, også i en avsluttet sak (MM-U31; svar
   // S2 15.11 i #2017).
-  byggherren_har_svart: (u, spor) =>
-    slikDenVises(u).spor[spor].gjeldendeSvar !== null && !faltBortIAapenSak(u, spor),
+  byggherren_har_svart: (u, spor) => slikDenVises(u).spor[spor].gjeldendeSvar !== null,
   // MM-U30: totalentreprenøren har varslet og ikke krevd (svar S4 16.11 i #2017).
   varslet: (u, spor) =>
     harVarsel(slikDenVises(u), spor) && slikDenVises(u).spor[spor].krav.length === 0,

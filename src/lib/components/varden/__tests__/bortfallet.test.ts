@@ -17,7 +17,7 @@ import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
 import { innsigelsenIForholdet } from '#kjerne/spor/forhold/format.ts';
 import { innsigelsenIFristen } from '#kjerne/spor/frist/format.ts';
 import { innsigelsenIVederlaget, kravposterI } from '#kjerne/spor/vederlag/format.ts';
-import { brevtraaden } from '#kjerne/utledning/visning.ts';
+import { betegnelse, brevtraaden, sakslinjen } from '#kjerne/utledning/visning.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import { kravdagene } from '#lib/components/varden/fristoversikt.ts';
 import {
@@ -26,6 +26,8 @@ import {
   oppfoelgingene,
   standpunktene,
 } from '#lib/components/varden/lesing.ts';
+import { krevd } from '#lib/components/varden/saksliste.ts';
+import TilknyttedeKrav from '#lib/components/varden/TilknyttedeKrav.svelte';
 import Trekkmerknad from '#lib/components/varden/Trekkmerknad.svelte';
 import { lageneISvaret } from '#lib/components/varden/svarlagene.ts';
 import { kravbeloepene } from '#lib/components/varden/vederlagsoversikt.ts';
@@ -259,5 +261,26 @@ describe('det som er falt bort, i visningen (OV-U144)', () => {
     unmount();
     render(Trekkmerknad, { u: s.u(), spor: 'vederlag', brev: alle });
     expect(screen.getByRole('note').textContent).toBe(`${trukket}, og dermed også kravet.`);
+  });
+});
+
+describe('kravene når innsigelsen etter punkt 32.2 er godtatt (VS-U146 punkt 12, K-19 i målbildet)', () => {
+  afterEach(cleanup);
+
+  it('står som «Falt bort» ved forholdet og i sakslisten, også det som er besvart', () => {
+    const { s } = besvart('godkjent');
+    s.send('TE', godta(s));
+    const u = s.u();
+    const betegnelser = {
+      forhold: betegnelse(u, 'forhold'),
+      vederlag: betegnelse(u, 'vederlag'),
+      frist: betegnelse(u, 'frist'),
+    };
+    const { container } = render(TilknyttedeKrav, { u, betegnelser, brev: brevene(u) });
+    const merkene = [...container.querySelectorAll('.merke')].map((m) => m.textContent);
+    expect(merkene).toEqual(['Falt bort', 'Falt bort']);
+    const linja = sakslinjen(u) as Parameters<typeof krevd>[0];
+    expect(krevd(linja, 'vederlag', false)).toMatchObject({ merknad: 'falt bort', dempet: true });
+    expect(krevd(linja, 'frist', false)).toMatchObject({ merknad: 'falt bort', dempet: true });
   });
 });

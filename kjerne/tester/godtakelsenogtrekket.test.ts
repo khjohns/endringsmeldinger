@@ -298,16 +298,16 @@ describe('etter at innsigelsen er godtatt (VS-U146 punkt 12)', () => {
     expect(etikettene()).toEqual([['falt_bort'], ['falt_bort']]);
   });
 
-  it('betegnelsen er ikke «Enige» eller «Byggherren har svart» når kravet er falt bort (VS-U146 punkt 12, K-19 i målbildet)', () => {
+  it('betegnelsen er «falt bort», ikke «enige» eller «byggherren har svart» (VS-U146 punkt 12, K-19 i målbildet)', () => {
     const s = sakenMedKravene();
     s.send(...svaret(s, 'forhold', INNSIGELSE));
     for (const spor of KRAVSPORENE) s.send(...svaret(s, spor, VURDERING[spor]));
     const betegnelsene = () => KRAVSPORENE.map((n) => sakslinjen(s.u())[n].betegnelse);
     expect(betegnelsene(), 'før aksepten').toEqual(['byggherren_har_svart', 'enige']);
     s.send(...godta(s, 'forhold'));
-    expect(betegnelsene()).toEqual([null, null]);
+    expect(betegnelsene()).toEqual(['falt_bort', 'falt_bort']);
     s.send('TE', KRAVET.frist);
-    expect(betegnelsene(), 'etter et nytt krav').toEqual([null, 'venter_paa_svar']);
+    expect(betegnelsene(), 'etter et nytt krav').toEqual(['falt_bort', 'venter_paa_svar']);
   });
 
   it('er avslaget godtatt, er etiketten fortsatt at enigheten ikke har virkning', () => {
