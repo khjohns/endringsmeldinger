@@ -256,11 +256,7 @@
     try {
       const lest = await hentSak(k.sakId);
       // Saken omtalt inne i en setning, som kjernen gjør det i avvisningene.
-      const kravene = kraveneIKoeSaken(lest.sakId, lest.journal, `sak ${sakensNavn(lest)}`);
-      if (!Array.isArray(kravene)) {
-        hentefeil = kravene.melding;
-        return;
-      }
+      const kravene = kraveneIKoeSaken(lest.sakId, lest.journal);
       const sak = { ...lest, kravene };
       sakene = [...sakene, sak];
       valg = medSaken(valg, sak, () => crypto.randomUUID());

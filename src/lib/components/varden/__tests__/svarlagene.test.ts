@@ -177,14 +177,15 @@ describe('Leselinjen for en lukket kravpost med en innsigelse mot beregningsrege
     expect(vilkaar).toBeGreaterThan(0);
     expect(linjer.slice(vilkaar + 1).some((l) => l.includes('34.3.3'))).toBe(true);
     expect(linjer).toContain(
-      'Hvis heller ikke innsigelsen om at varselet etter punkt\u00a034.3.3 kom for sent fører frem'
+      // Avslaget på justeringen går foran innsigelsen etter punkt 34.3.3 (VS-U158, VS-U160).
+      'Hvis heller ikke avslaget på justeringen av enhetsprisene fører frem'
     );
     // Laget i kortet har ikke vilkåret; det står ved posten (svar A 24.11 i #2242). Det første
     // vilkåret på laget sier derfor ikke «heller ikke» (LV-U4 punkt 4, #2280).
     expect(k.lagene.map((l) => [l.vilkaar.map((i) => i.art), l.heller])).toEqual([
       [[], false],
       [[], false],
-      [['varsel'], false],
+      [['justering'], false],
     ]);
   });
 

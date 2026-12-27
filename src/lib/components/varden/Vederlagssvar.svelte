@@ -336,7 +336,7 @@
       varseletFoer(u, p)?.iTide === false,
       gjelderIkke(p)
     );
-    if (fra.length) return [...saerskiltlinje(p), ...fra];
+    if (fra.length) return fra;
     const v = postvalget(valg, p.betegnelse);
     const innsigelseslinje = (
       hjemmel: string | null,
@@ -357,17 +357,6 @@
       beloepslinje(beloepsvalget(v, p), v.delbeloep),
     ].filter((x): x is string => x !== null);
   };
-  const saerskiltlinje = (p: Kravpost): string[] =>
-    nyeStandpunkter.flatMap((l) => {
-      if (!('standpunkt' in l)) return [];
-      const s = l.standpunkt;
-      if (s.art !== 'rettidighet' || s.hjemmel !== '34.1.3' || s.gjelder !== p.id || s.iTide)
-        return [];
-      return [
-        ...(l.vilkaar?.length ? [VEDERLAGET.lagetVilkaar(l.vilkaar)] : []),
-        SKJEMA.linjeInnsigelsen('34.1.3', s.mener ?? 'for_sent', s.begrenset),
-      ];
-    });
   const formlinje = (v: Postvalg, p: Kravpost): string | null => {
     const krevd = krevdForm(p);
     if (!krevd) return null;

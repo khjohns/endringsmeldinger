@@ -1,11 +1,13 @@
 import { liste } from '#kjerne/frosset/brevdeler.ts';
 import { kroner } from '#kjerne/frosset/tekst.ts';
-import type { Oppgjoersform } from '#kjerne/typer.ts';
+import type { Kravpost, Oppgjoersform, Standpunkt } from '#kjerne/typer.ts';
 import type { Brevref } from '../lesing';
 import type { Innsigelsen } from '../svarlagene';
+import type { Posten } from '../vederlagsoversikt';
 import { SKJEMA, innsigelsenOmVarselet } from './svaret';
 import { brevref, brevrefStor } from './felles';
-import { dato, punkt, haerdet } from './format';
+import { standpunkttekst } from './standpunkt';
+import { dato, medSkille, punkt, haerdet } from './format';
 
 const MOT_BEREGNINGSREGELEN = 'innsigelsen mot beregningsregelen';
 
@@ -20,6 +22,12 @@ const SAERSKILT_FORM: Record<Oppgjoersform, string> = {
   tilbud: 'tilbud om fast sum',
   enhetspriser: 'enhetspriser',
   regningsarbeid: 'regningsarbeid',
+};
+
+/** Utgiftene kravposten er krevd særskilt for, med brevets ord for rigg og drift. */
+const SAERSKILT: Record<NonNullable<Kravpost['saerskilt']>, string> = {
+  produktivitet: 'Nedsatt produktivitet',
+  rigg_og_drift: 'Rigg og drift i forlenget byggetid',
 };
 
 /** Siden for vederlaget (BF-44, prototypen `vederlagsoversikt.html` v3, oppsett B). */
@@ -49,9 +57,11 @@ export const VEDERLAGET = haerdet({
           : innsigelsenOmVarselet(i.hjemmel, i.mener)
         : i.art === 'beregningsregel'
           ? MOT_BEREGNINGSREGELEN
-          : i.art === 'spesifisering'
-            ? 'innsigelsen om at kravet ble spesifisert for sent'
-            : 'innsigelsen om hindringen',
+          : i.art === 'justering'
+            ? 'avslaget på justeringen av enhetsprisene'
+            : i.art === 'spesifisering'
+              ? 'innsigelsen om at kravet ble spesifisert for sent'
+              : 'innsigelsen om hindringen',
   /** Vilkåret ved beløpet i et lag: «Hvis innsigelsen … ikke fører frem» (U-2, LV-U4 punkt 4). */
   vilkaar: (innsigelser: string[], heller: boolean) =>
     heller
@@ -61,8 +71,13 @@ export const VEDERLAGET = haerdet({
     VEDERLAGET.vilkaar(innsigelser.map(VEDERLAGET.innsigelsen), heller),
   eksMva: 'eks. mva.',
   /** Beløpet ved navnet på posten i linja under summen (BF-44 U-2). */
-  postbeloep: (navn: string, verdi: string, post?: string) =>
-    `${post === 'produktivitet' && navn === 'Særskilt vederlagsjustering' ? 'særskilt' : navn} ${verdi}`,
+  postbeloep: (navn: string, verdi: string) => `${navn} ${verdi}`,
+  /** Det byggherren skriver at står igjen når varselet etter punkt 34.1.2 kom for sent (VS-U164). */
+  staarIgjen: (post: string, tekst: string) =>
+    `Dette står igjen for ${post} hvis innsigelsen fører frem: ${tekst}`,
+  /** Innsigelsen uten lag, med kravposten når kravet har flere. */
+  utenLag: (s: Standpunkt, post: Pick<Posten, 'post'> | null) =>
+    `${standpunkttekst(s, false, undefined, post?.post)}.`,
   perPost: 'Per post',
   /**
    * Vilkåret ved en post i tabellen «Per post» når byggherren ikke godtar beregningsregelen for
@@ -75,9 +90,13 @@ export const VEDERLAGET = haerdet({
     ),
   post: 'Post',
   krevd: 'Krevd',
-  /** Oppgjørsformen for posten, og for den særskilte posten med navnet (OV-U106). */
-  oppgjoersform: (f: Oppgjoersform, saerskilt: boolean) =>
-    saerskilt ? `Nedsatt produktivitet · ${SAERSKILT_FORM[f]}` : OPPGJOERSFORMEN[f],
+  /** Oppgjørsformen for posten, med utgiftene kravet etter punkt 34.1.3 gjelder (OV-U106, OV-U152). */
+  oppgjoersform: (f: Oppgjoersform | undefined, saerskilt?: Kravpost['saerskilt']) =>
+    saerskilt
+      ? medSkille(SAERSKILT[saerskilt], f ? SAERSKILT_FORM[f] : null)
+      : f === undefined
+        ? ''
+        : OPPGJOERSFORMEN[f],
   /** Forbeholdet etter GR-U34, som svaret ble sendt med, og stillingen i forholdet nå (U-3, D-3). */
   forbehold: (svar: Brevref, forholdssvar: Brevref | null) =>
     `Svaret i ${brevref(svar)} gis under forutsetning av at forholdet gir grunnlag for kravet. ` +
@@ -92,7 +111,9 @@ export const VEDERLAGET = haerdet({
     godkjent: (svar: Brevref) => `Byggherren godtar regningsarbeid i ${brevref(svar)}.`,
     ikkeGodkjent: (svar: Brevref) => `Byggherren godtar ikke regningsarbeid i ${brevref(svar)}.`,
     varsel: 'Varsel før arbeidet',
-    varselet: (b: Brevref) => `${brevrefStor(b)}, ${dato(b.registrert)} (pkt. 34.4 første ledd)`,
+    /** `b` er `null` når varselet står i en annen sak. */
+    varselet: (b: Brevref | null, sendt: string) =>
+      `${b ? `${brevrefStor(b)}, ${dato(sendt)}` : `Varsel sendt ${dato(sendt)}`} (pkt. 34.4 første ledd)`,
     overslag: 'Kostnadsoverslag',
     overslaget: (beloep: number, krav: Brevref) =>
       `${kroner(beloep)} ifølge totalentreprenøren i ${brevref(krav)}, ${dato(krav.registrert)}`,

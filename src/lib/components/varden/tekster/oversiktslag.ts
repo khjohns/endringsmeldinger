@@ -1,4 +1,5 @@
 import { kroner } from '#kjerne/frosset/tekst.ts';
+import type { MenerOmVarselet, Standpunkt } from '#kjerne/typer.ts';
 import { beloep } from '#kjerne/regler/beloep.ts';
 import { erBeloepetGodkjentFullt } from '#kjerne/regler/vederlag.ts';
 import type { Svarlaget } from '../svarlagene';
@@ -6,7 +7,7 @@ import type { Posten } from '../vederlagsoversikt';
 import { FRISTEN } from './fristen';
 import { VEDERLAGET } from './vederlaget';
 import { brevref } from './felles';
-import { haerdet, hjemmelsmerke, punkt } from './format';
+import { dato, haerdet, hjemmelsmerke, medSkille, oppramset, punkt } from './format';
 import { grunntekst, standpunkttekst } from './standpunkt';
 
 interface Standpunktrad {
@@ -19,12 +20,35 @@ interface Standpunktrad {
 /** Kortformen i BF-44 U-2 og BF-45 U-3, med brevets ord for en grunn fra forholdet. */
 export function lagoverskrift({ vilkaar, heller }: Pick<Svarlaget, 'vilkaar' | 'heller'>): string {
   if (!vilkaar.length) return 'Byggherrens standpunkt';
-  if (vilkaar.some((i) => i.art === 'beregningsregel'))
-    return VEDERLAGET.lagetVilkaar(vilkaar, heller);
   return FRISTEN.radnavn(vilkaar, heller, true);
 }
 
-const saerskilt = 'Særskilt vederlagsjustering';
+/** Det byggherren mener om varselet, i kortform (VS-U146 punkt 12 og 14). */
+const OM_VARSELET: Record<MenerOmVarselet, string> = {
+  for_sent: 'For sent',
+  mangler: 'Mangler',
+  for_sent_og_mangler: 'Mangler og uansett kom for sent',
+};
+
+/**
+ * Varslene innsigelsen gjelder, når den ikke gjelder alle kravposten bygger på etter bestemmelsen
+ * (VS-U146 punkt 15).
+ */
+function bareNoenAvVarslene(
+  s: Extract<Standpunkt, { art: 'rettidighet' }>,
+  post: Posten | undefined
+): string | undefined {
+  const varslene = (post?.kravpost.varsler ?? []).filter((v) => v.hjemmel === s.hjemmel);
+  const mot = varslene.filter((v) => s.motVarslene?.includes(v.id));
+  if (!s.motVarslene || mot.length === varslene.length) return undefined;
+  return `Innsigelsen gjelder bare ${oppramset(
+    mot.map((v) =>
+      v.gjelder === undefined
+        ? `varselet sendt ${dato(v.henvisning.dato)}`
+        : `varselet om «${v.gjelder}»`
+    )
+  )}`;
+}
 
 /** Resultatet for posten, ikke for svaret samlet, som i brevet (kjerne/spor/vederlag/tekst.ts). */
 function delvisGodkjent(krevd: number | null, godkjent: Parameters<typeof beloep>[0]): boolean {
@@ -41,12 +65,12 @@ const standpunktrad = haerdet(
     { standpunkt: s, brev }: Svarlaget['standpunkter'][number],
     poster: readonly Posten[]
   ): Standpunktrad | null => {
-    const post = poster.find((p) => p.kravpost && 'gjelder' in s && p.kravpost.id === s.gjelder);
-    const forPosten =
-      post && poster.filter((p) => p.kravpost).length > 1 ? ` for ${post.navn}` : '';
+    const post = poster.find((p) => 'gjelder' in s && p.kravpost.id === s.gjelder);
+    const forPosten = post && poster.length > 1 ? ` for ${post.navn}` : '';
     switch (s.art) {
       case 'rettidighet': {
         const hjemmel = hjemmelsmerke(s.hjemmel);
+        const utenInnsigelsen = poster.filter((p) => p.utenHovedinnsigelsen);
         const tema =
           s.hjemmel === '33.6.2'
             ? `Svaret på forespørselen etter ${hjemmel}`
@@ -54,11 +78,15 @@ const standpunktrad = haerdet(
         return {
           tema: brev ? `${tema}, ${brevref(brev)}` : tema,
           // Punkt 34.4 har ikke noe lag og kommer ikke hit.
-          standpunkt: s.iTide ? 'I tide' : 'For sent',
+          standpunkt: s.iTide ? 'Ingen innsigelse' : OM_VARSELET[s.mener ?? 'for_sent'],
           merknad:
-            s.begrenset === undefined
-              ? undefined
-              : `${saerskilt} begrenset til ${kroner(s.begrenset)}`,
+            medSkille(
+              bareNoenAvVarslene(s, post) ?? null,
+              s.hjemmel === '34.1.2' && utenInnsigelsen.length
+                ? `Innsigelsen gjelder ikke ${oppramset(utenInnsigelsen.map((p) => p.post))}`
+                : null,
+              s.begrenset === undefined ? null : `Begrenset til ${kroner(s.begrenset)}`
+            ) || undefined,
         };
       }
       case 'oppgjoersform':
@@ -69,7 +97,9 @@ const standpunktrad = haerdet(
               ? 'Godkjent'
               : 'Godtatt'
             : s.oensket
-              ? OENSKET[s.oensket]
+              ? s.oensketJustert
+                ? 'Justerte enhetspriser'
+                : OENSKET[s.oensket]
               : s.hjemmel === '34.2.2'
                 ? 'Ikke godkjent'
                 : 'Ikke godtatt',
@@ -83,13 +113,12 @@ const standpunktrad = haerdet(
           standpunkt: s.godtar ? 'Godtatt' : 'Bestridt',
         };
       case 'beloep': {
-        const belopsposten = s.saerskilt ? poster.find((p) => p.post === s.saerskilt) : post;
-        if (!belopsposten || s.godkjent === undefined) return null;
+        if (!post || s.godkjent === undefined) return null;
         return {
-          tema: belopsposten.navn,
+          tema: post.navn,
           standpunkt: kroner(s.godkjent),
-          merknad: delvisGodkjent(belopsposten.krevd, s.godkjent)
-            ? `Delvis godkjent av ${kroner(belopsposten.krevd!)}`
+          merknad: delvisGodkjent(post.krevd, s.godkjent)
+            ? `Delvis godkjent av ${kroner(post.krevd!)}`
             : undefined,
         };
       }

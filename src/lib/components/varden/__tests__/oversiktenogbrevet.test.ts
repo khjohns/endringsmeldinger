@@ -58,7 +58,7 @@ function cellene(k: KravetOgSvaret) {
   )?.[1];
   const nokkel = (post: string) => {
     const p = k.poster.find((x) => x.post === post)!;
-    return p.kravpost?.id ?? p.post;
+    return p.kravpost.id;
   };
   const iOversikten = (l: KravetOgSvaret['lagene'][number], post: string) => {
     const beloepet = l.postbeloep.get(nokkel(post));
@@ -79,8 +79,16 @@ function cellene(k: KravetOgSvaret) {
           },
         },
       ];
-    if (!l.vilkaar.some((v) => v.art === 'varsel' && v.hjemmel === '34.1.3')) return [];
-    return [{ brevet: fotnoten, oversikten: iOversikten(l, 'produktivitet') }];
+    // Vilkåret etter punkt 34.1.3 står ved standpunktet til den særskilte kravposten (OV-U152).
+    const saerskilt = k.poster.find((p) =>
+      l.standpunkter.some(
+        ({ standpunkt: s, vilkaar: v }) =>
+          'gjelder' in s &&
+          s.gjelder === p.kravpost.id &&
+          v?.vilkaar.some((i) => i.art === 'varsel' && i.hjemmel === '34.1.3')
+      )
+    );
+    return saerskilt ? [{ brevet: fotnoten, oversikten: iOversikten(l, saerskilt.post) }] : [];
   });
 }
 

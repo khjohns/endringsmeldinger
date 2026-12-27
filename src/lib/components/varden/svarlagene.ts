@@ -14,6 +14,7 @@ import type { InnsigelseIFristen } from '#kjerne/spor/frist/format.ts';
 import {
   kravposterI,
   rammerKravposten,
+  stedetForVarselet,
   type InnsigelseIVederlaget,
 } from '#kjerne/spor/vederlag/format.ts';
 import type { PostenISvaret } from '#kjerne/frosset/brevdeler.ts';
@@ -31,6 +32,8 @@ export type Innsigelsen =
   | { art: 'grunn'; grunn: Subsidiaergrunn; brev: Brevet }
   | { art: 'varsel'; hjemmel: string; gjelder?: string; mener?: MenerOmVarselet }
   | { art: 'beregningsregel'; gjelder: string }
+  /** Avslaget på at enhetsprisene justeres (VS-U158, VS-U160). */
+  | { art: 'justering'; gjelder: string }
   | { art: 'spesifisering' }
   | { art: 'hindring' };
 
@@ -94,6 +97,7 @@ function innsigelsen(
     : () => true;
   const som = (innsigelse: Innsigelsen): InnsigelsenILaget[] => [{ innsigelse, rammer }];
   if ('oppgjoersform' in i) return som({ art: 'beregningsregel', gjelder: i.oppgjoersform });
+  if ('justering' in i) return som({ art: 'justering', gjelder: i.justering });
   if (!('innsigelse' in i)) return [];
   if (i.innsigelse === '33.6.1') return som({ art: 'spesifisering' });
   if (i.innsigelse === 'hindring') return som({ art: 'hindring' });
@@ -166,8 +170,17 @@ export function lageneISvaret(
   );
   // Svaret står også når kravet er falt bort (OV-U144).
   const kravene = alleKravene(u, svar.spor);
-  // Påberopelsen gjelder et krav eller et varsel i sporet; brevet er det kravet eller varselet står i.
-  const paaberopt = (gjelder: string) => {
+  const krav = kravene.find((k) => k.id === svar.gjelder);
+  const kravposter = svar.spor === 'vederlag' && krav ? kravposterI(krav) : [];
+  // Påberopelsen gjelder et krav eller et varsel i sporet, eller en kravpost som bygger på ett varsel
+  // etter bestemmelsen (VS-U146 punkt 9); brevet er det kravet eller varselet står i.
+  const paaberopt = ({ gjelder, hjemmel, mener }: Extract<Standpunkt, { art: 'rettidighet' }>) => {
+    if (mener === 'mangler') return null;
+    const post = kravposter.find((p) => p.id === gjelder);
+    if (post) {
+      const varslene = (post.varsler ?? []).filter((v) => v.hjemmel === hjemmel);
+      return varslene.length === 1 ? brev(stedetForVarselet(varslene[0]!)) : null;
+    }
     const k = kravene.find((x) => x.id === gjelder);
     if (k) return brev(k.dokument);
     const h = u.journal.find(
@@ -189,13 +202,12 @@ export function lageneISvaret(
         .filter((x) => x.art !== utenom && plass.standpunkt(x.id).lag === lag)
         .map((x) => ({
           standpunkt: x,
-          brev: x.art === 'rettidighet' && 'gjelder' in x ? paaberopt(x.gjelder) : null,
+          brev: x.art === 'rettidighet' ? paaberopt(x) : null,
         })),
     };
   });
   // En innsigelse som rammer noen av kravpostene, men ikke alle, er ikke vilkår for hele laget (OV-U117).
-  const krav = kravene.find((k) => k.id === svar.gjelder);
-  const poster = svar.spor === 'vederlag' && krav ? kravposterI(krav).map((p) => p.id) : [];
+  const poster = kravposter.map((p) => p.id);
   // VS-U165: innsigelsen etter § 34.1.2 rammer ikke en kravpost byggherren sier at den ikke gjelder.
   const unntatt = new Set<PostenISvaret>(
     svar.standpunkter.flatMap((x) =>

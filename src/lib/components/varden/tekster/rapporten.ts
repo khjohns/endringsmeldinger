@@ -173,6 +173,8 @@ export const RAPPORTEN = haerdet({
   ingen: 'Ingen',
   avslag: 'Avslag',
   kravposterUtenBeloep: (n: number) => antall(n, 'kravpost uten beløp', 'kravposter uten beløp'),
+  venterPaaTilbud: (poster: string[]) => `${oppramset(poster)} venter på tilbud`,
+  avslaattOppgjoersform: (poster: string[]) => `Oppgjørsformen for ${oppramset(poster)} er avslått`,
   subsidiaert: (verdi: string) => `Subsidiært ${/^\d/.test(verdi) ? verdi : liten(verdi)}`,
   sendt: (d: string | null) => (d ? `Sendt ${kortDato(d)}` : 'Datoen er ukjent'),
   sendtIfoelge: (d: string | null, part: string) =>

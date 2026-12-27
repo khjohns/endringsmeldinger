@@ -25,7 +25,7 @@ export const grunntekst = haerdet((grunn: Subsidiaergrunn, du: boolean, brev: Br
 
 /**
  * Standpunktet i den lukkede kravposten, kort og uten kravposten, som raden navngir (prototype v3,
- * `leselinje`). Bare standpunktene til oppgjørsformen, beløpet, varselet etter § 34.3.3 eller
+ * `leselinje`). Bare standpunktene til oppgjørsformen, beløpet, varselet etter § 34.1.3, § 34.3.3 eller
  * § 34.4 og justeringen gjelder én kravpost; ellers `null`.
  */
 function kortStandpunkt(s: Standpunkt, krevd: number | undefined, oppgir: boolean): string | null {
@@ -38,7 +38,7 @@ function kortStandpunkt(s: Standpunkt, krevd: number | undefined, oppgir: boolea
         (s.aksepterer
           ? `${verb} ${formnavn(f)}`
           : s.oensket
-            ? `Mener ${formnavn(s.oensket)}`
+            ? SKJEMA.menerForm(s.oensketJustert ? 'justerte_enhetspriser' : s.oensket)
             : `${verb} ikke ${formnavn(f)}`) +
         (s.kreverTilbud ? `, ${SKJEMA.kreverTilbudKort}` : '')
       );
@@ -46,7 +46,13 @@ function kortStandpunkt(s: Standpunkt, krevd: number | undefined, oppgir: boolea
     // Byggherrens standpunkt, ikke løsningens konklusjon.
     case 'rettidighet':
       // VS-U63: etter punkt 34.4 er «i tide» at byggherren gir opp innsigelsen.
+      if (s.hjemmel === '34.1.3')
+        return s.iTide
+          ? null
+          : SKJEMA.linjeInnsigelsen(s.hjemmel, s.mener ?? 'for_sent', s.begrenset);
       if (s.hjemmel !== '34.3.3' && s.hjemmel !== '34.4') return null;
+      if (!s.iTide && s.hjemmel === '34.3.3')
+        return SKJEMA.linjeInnsigelsen(s.hjemmel, s.mener ?? 'for_sent');
       if (!s.iTide)
         return `Gjør gjeldende at ${innsigelsesordene(s.hjemmel, { henvisning: true })}`;
       // VS-U77 punkt 10: «i tide» etter en innsigelse som står, er at innsigelsen gis opp.
@@ -87,13 +93,9 @@ function leselinjeneMedVanligeMellomrom(
     const s = l.standpunkt;
     if (!('gjelder' in s) || s.gjelder !== post.id) return [];
     const t =
-      gjelderIkke !== null && s.art === 'rettidighet' && s.iTide
+      gjelderIkke !== null && s.art === 'rettidighet' && s.hjemmel !== '34.1.3' && s.iTide
         ? gjelderIkke
-        : kortStandpunkt(
-            s,
-            s.art === 'beloep' && !s.saerskilt ? (post.beloep ?? 0) : undefined,
-            innsigelsenStaar
-          );
+        : kortStandpunkt(s, s.art === 'beloep' ? (post.beloep ?? 0) : undefined, innsigelsenStaar);
     if (!t) return [];
     const nytt = l.vilkaar !== forrige;
     forrige = l.vilkaar;
@@ -164,7 +166,7 @@ function standpunkttekstMedVanligeMellomrom(
           ? sier(verb, `${formen}${forPosten}`)
           : sier(verb, `ikke ${formen}${forPosten}`) +
             (s.oensket
-              ? `, og mener vederlaget skal justeres etter ${(du ? formnavn : metodenavn)(s.oensket)}`
+              ? `, og mener vederlaget skal justeres etter ${s.oensketJustert ? 'justerte enhetspriser' : (du ? formnavn : metodenavn)(s.oensket)}`
               : '')) +
         (s.kreverTilbud ? `, og krever et spesifisert tilbud${henvisningen(du, '34.2.1')}` : '')
       );
@@ -177,10 +179,9 @@ function standpunkttekstMedVanligeMellomrom(
             `justeringen av enhetsprisene${forPosten}${henvisningen(du, '34.3.2')}`
           );
     case 'beloep': {
-      const hva = s.saerskilt ? 'Særskilt vederlagsjustering' : `Vederlagsjustering${forPosten}`;
       const av = krevd !== undefined ? ` av ${kroner(krevd)}` : '';
       // `standpunktene` i `lesing.ts` tar ikke med et beløp uten standpunkt (KA-U72).
-      return `${hva}: ${hvemLiten} godkjenner ${kroner(s.godkjent!)}${av}`;
+      return `Vederlagsjustering${forPosten}: ${hvemLiten} godkjenner ${kroner(s.godkjent!)}${av}`;
     }
     case 'forhold':
       return sier('svarer', `på forholdet: ${s.resultat}`);
