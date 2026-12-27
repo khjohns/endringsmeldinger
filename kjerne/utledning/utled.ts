@@ -464,7 +464,16 @@ function utledSporene(
   for (const n of SPOR) kontrollerI(n).saken(saken, bakover, stod, ugyldig);
   kontrollerVarslene(varsler, faltFoer, ugyldig);
   kontrollerKorrigeringene(korrigeringer, alleKrav, elementer, bakover, ugyldig);
-  kontrollerKunnskapsdatoene(kunnskapsdatoer, spor.vederlag, varsler, bakover, ugyldig);
+  kontrollerKunnskapsdatoene(
+    kunnskapsdatoer,
+    spor.vederlag,
+    varsler,
+    brevene.flatMap((d) =>
+      d.utsagn.filter((x): x is Utsagn<'bytte_av_varsel'> => x.art === 'bytte_av_varsel')
+    ),
+    bakover,
+    ugyldig
+  );
 
   if (begrensninger.length) return ikkeForstaatt(journal, regler, begrensninger);
 

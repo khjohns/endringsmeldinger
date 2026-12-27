@@ -488,13 +488,17 @@ export function vederlagskravetErAvslaatt(
     ?.lag[0];
   if (girIkkeOppgjoer(foerste?.oppgjoer)) return true;
   if (foerste?.beloep !== 0) return false;
+  const beloepet = svar.standpunkter.find((s) => s.art === 'beloep' && s.gjelder === posten);
   const forSent = svar.standpunkter.some(
-    (s) => s.art === 'rettidighet' && s.hjemmel === '34.1.3' && s.gjelder === posten && !s.iTide
+    (s) =>
+      s.art === 'rettidighet' &&
+      !s.iTide &&
+      ((s.hjemmel === '34.1.3' && s.gjelder === posten) ||
+        (s.hjemmel === '34.1.2' &&
+          beloepet?.art === 'beloep' &&
+          beloepet.hvisForSent !== 'gjelder_ikke'))
   );
-  return (
-    forSent ||
-    !svar.standpunkter.some((s) => s.art === 'beloep' && s.blirNull && s.gjelder === posten)
-  );
+  return forSent || !(beloepet?.art === 'beloep' && beloepet.blirNull);
 }
 
 /**

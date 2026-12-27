@@ -365,30 +365,52 @@ export function innsigelsenFoer(
   ].filter((x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel);
   if (svaret.spor !== 'vederlag' || p.art !== 'rettidighet' || !p.motVarslene?.length || !j)
     return mulige[0]?.dokument;
+  const staar = innsigelseneMotVarslene(p, { nytt, j });
+  return p.motVarslene.map((v) => staar.get(v)).find((d) => d !== undefined);
+}
+
+/**
+ * Innsigelsene etter bestemmelsen i `p` som står før brevet, etter varselet de gjelder, med brevet hver først ble
+ * gitt i. Et svar uten innsigelsen for en annen kravpost endrer dem ikke. Er innsigelsen frafalt for kravposten i `p`,
+ * regnes bare det som er gitt etter det (VS-U146 punkt 13).
+ */
+export function innsigelseneMotVarslene(
+  p: Extract<Standpunkt, { art: 'rettidighet' }>,
+  { nytt, j }: Pick<Tekst, 'nytt' | 'j'>
+): Map<string, string> {
   const staar = new Map<string, string>();
   for (const [i, d] of j.dokumenter.entries()) {
     if (d.id === nytt.id) break;
     for (const s of d.svar.filter((s) => s.spor === 'vederlag')) {
-      for (const q of s.standpunkter) {
-        if (q.art !== 'rettidighet' || q.hjemmel !== p.hjemmel) continue;
-        const varslene =
-          q.motVarslene ??
-          (() => {
-            const element = j.element(s.gjelder);
-            if (element.art !== 'krav') return [q.gjelder];
-            const krav = kravMedVarselendringer(element.krav, j.dokumenter.slice(0, i));
-            return (kravposterI(krav).find((k) => k.id === q.gjelder)?.varsler ?? [])
+      const element = j.element(s.gjelder);
+      const krav =
+        element.art === 'krav'
+          ? kravMedVarselendringer(element.krav, j.dokumenter.slice(0, i))
+          : null;
+      const uttalelsene = s.standpunkter.flatMap((q) => {
+        if (q.art !== 'rettidighet' || q.hjemmel !== p.hjemmel) return [];
+        const iPosten = krav
+          ? (kravposterI(krav).find((k) => k.id === q.gjelder)?.varsler ?? [])
               .filter((v) => v.hjemmel === q.hjemmel)
-              .map((v) => v.id);
-          })();
-        for (const v of varslene) {
-          if (q.iTide) staar.delete(v);
-          else if (!staar.has(v)) staar.set(v, d.id);
-        }
-      }
+              .map((v) => v.id)
+          : [q.gjelder];
+        return [
+          {
+            varslene: q.iTide ? [] : (q.motVarslene ?? iPosten),
+            frafalt:
+              krav && q.gjelder !== p.gjelder
+                ? []
+                : iPosten.filter((v) => q.iTide || (q.motVarslene && !q.motVarslene.includes(v))),
+          },
+        ];
+      });
+      const frafalt = new Set(uttalelsene.flatMap((x) => x.frafalt));
+      for (const v of frafalt) staar.delete(v);
+      for (const v of uttalelsene.flatMap((x) => x.varslene))
+        if (!frafalt.has(v) && !staar.has(v)) staar.set(v, d.id);
     }
   }
-  return p.motVarslene.map((v) => staar.get(v)).find((d) => d !== undefined);
+  return staar;
 }
 
 /**
@@ -400,7 +422,7 @@ export const gjelderAnnenKravpost = (
   uavklart: readonly InnsigelseFoer[]
 ): boolean =>
   p.art === 'rettidighet' &&
-  erKravpostvarselhjemmel(p.hjemmel) &&
+  (p.hjemmel === '34.1.3' || erKravpostvarselhjemmel(p.hjemmel)) &&
   uavklart.some((x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel);
 
 /** Kravposten i standpunktet `p` viser til et annet varsel enn det innsigelsen i `uavklart` gjelder. */

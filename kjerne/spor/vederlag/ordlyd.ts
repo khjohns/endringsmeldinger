@@ -168,6 +168,12 @@ const foererIkkeFrem = (vilkaar: readonly Leddvilkaar[]): string => {
   return `verken ${deler.slice(0, -1).join(', ')} eller ${deler.at(-1)} fører frem`;
 };
 
+const VARSELET_INNSIGELSEN_GJALDT = {
+  '34.1.3': 'varselet etter punkt 34.1.3',
+  '34.3.3': 'varselet om justerte enhetspriser',
+  '34.4': 'varselet før oppstart av regningsarbeidet',
+} as const;
+
 const IKKE_VARSLET = 'totalentreprenøren ikke varslet før arbeidet ble igangsatt';
 
 /** Ordene i kravet, svaret og varslene i blankettform. */
@@ -457,13 +463,13 @@ export const VEDERLAGET_I_BLANKETTEN = {
   /** VS-U137 punkt 12: innsigelsen er gjort gjeldende for en annen kravpost, og er ikke gitt opp for den. */
   innsigelsenGjelderIkke: (
     foer: Blankettledd,
-    hjemmel: Kravpostvarselhjemmel,
+    hjemmel: '34.1.3' | Kravpostvarselhjemmel,
     post: string,
     annetVarsel: boolean
   ): Setning => [
     'Byggherrens innsigelse i ',
     foer,
-    ` mot ${hjemmel === '34.4' ? 'varselet før oppstart av regningsarbeidet' : 'varselet om justerte enhetspriser'} gjelder ikke ${annetVarsel ? `varselet ${post} viser til nå` : post}.`,
+    ` mot ${VARSELET_INNSIGELSEN_GJALDT[hjemmel]} gjelder ikke ${annetVarsel ? `varselet ${post} viser til nå` : post}.`,
   ],
   varselOmEnhetspriser: 'Varsel om justerte enhetspriser',
   justering: 'Justering av enhetsprisene',

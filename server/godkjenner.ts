@@ -21,8 +21,9 @@ import { UgyldigVurdering } from '../kjerne/regler/feil.ts';
 import { varsleneEtterDato } from '../kjerne/spor/forhold/utledning.ts';
 import type { VarselMedSted } from '../kjerne/format/varselendringer.ts';
 import { kravposterI } from '../kjerne/spor/vederlag/format.ts';
-import { varsleneOmVederlaget } from '../kjerne/spor/vederlag/utledning.ts';
+import { varsleneEtter3412 } from '../kjerne/utledning/varslene.ts';
 import { alleKravene } from '../kjerne/utledning/bortfallet.ts';
+import { dokumenterI } from '../kjerne/format/leser.ts';
 import type { Utledning } from '../kjerne/utledning/typer.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
 import { lesJournal } from './lager.ts';
@@ -195,14 +196,17 @@ interface Kravendring {
   hva: 'endret' | 'ny_dato' | 'trukket' | 'falt_bort';
 }
 
-/** ID-ene til varslene kravet i sporet bygger på nå. Etter § 34.1.2 bygger det også på dem et tidligere krav viste til. */
+/** ID-ene til varslene kravet i sporet bygger på nå. Det som er falt bort, teller ikke (VS-U164). */
 const varsleneKravetByggerPaa = (u: Utledning, spor: Spor): Set<string> => {
   const krav = u.spor[spor].gjeldendeKrav;
   const varslene =
     spor === 'forhold'
       ? varsleneEtterDato(u, krav)
       : spor === 'vederlag' && krav
-        ? [...kravposterI(krav).flatMap((p) => p.varsler ?? []), ...varsleneOmVederlaget(u)]
+        ? [
+            ...kravposterI(krav).flatMap((p) => p.varsler ?? []),
+            ...varsleneEtter3412([...dokumenterI(u.journal)], (id) => !u.bortfall[id]),
+          ]
         : [];
   return new Set(varslene.map((v) => v.id));
 };

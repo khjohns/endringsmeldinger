@@ -83,18 +83,18 @@ export function kjenteVarslerISpor(
 
 export function kravMedVarselendringer(k: Krav, brevene: Brevene): Krav {
   if (k.spor !== 'vederlag') return k;
+  const etterKravet = brevene.slice(brevene.findIndex((d) => d.id === k.dokument));
+  const { viser_til: viserTil } = innholdIVederlaget(k);
   return {
     ...k,
     innhold: {
       ...k.innhold,
+      ...(viserTil ? { viser_til: varsleneEtter({ varsler: viserTil }, etterKravet) } : {}),
       kravposter: kravposterI(k).map((p) => ({
         ...p,
         ...(p.varsler
           ? {
-              varsler: varsleneEtter<Kravpostvarsel>(
-                p,
-                brevene.slice(brevene.findIndex((d) => d.id === k.dokument))
-              ),
+              varsler: varsleneEtter<Kravpostvarsel>(p, etterKravet),
             }
           : {}),
       })),

@@ -661,9 +661,10 @@ export const VARSELENDRINGENES_ORDLYD = {
     paaberopelsen: string,
     fra: string | null,
     hjemmel = '32.2',
-    krav = 'påberopelsen'
+    krav = 'påberopelsen',
+    gjelder?: string
   ) =>
-    `Totalentreprenøren viser nå til ${til.map((sted, i) => `${skillet(i, til.length)}${sted}`).join('')} som varsel etter punkt ${hjemmel} for ${krav} i ${paaberopelsen}. Tidligere ${fra === null ? `var ${krav} selv varselet` : `viste totalentreprenøren til ${fra}`}.`,
+    `Totalentreprenøren viser nå til ${til.map((sted, i) => `${skillet(i, til.length)}${sted}`).join('')} som varsel etter punkt ${hjemmel} for ${krav} i ${paaberopelsen}. Tidligere ${fra === null ? `var ${krav} selv varselet${gjelder ? ` om «${gjelder}»` : ''}` : `viste totalentreprenøren til ${fra}`}.`,
   retting: (
     varselet: string,
     dato: string,
