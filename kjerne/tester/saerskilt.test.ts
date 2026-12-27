@@ -177,6 +177,23 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
     expect(varseletForNyttSvar(s.u(), '34.1.2')).toBe(s.krav('vederlag'));
   });
 
+  it('bygger kravposten på to varsler etter punkt 34.1.3, gjelder innsigelsen det som ble sendt først, uansett rekkefølgen i kravet (VS-U146 punkt 9 og 12)', () => {
+    const s = sakMedKrav();
+    for (const gjelder of ['Betongarbeid', 'Armeringsarbeid'])
+      s.send('TE', { ...sendVarsel, varsler: [{ ...sendVarsel.varsler[0], gjelder }] });
+    const ider = varsleneEtterHjemmelen(s.u().spor.vederlag, '34.1.3').map((v) => v.id);
+    const varsler = [...ider].reverse().map((varsel) => ({ hjemmel: '34.1.3', varsel }));
+    s.send(
+      'TE',
+      vederlagskrav(
+        tilbud(150000, { saerskilt: { produktivitet: { ...post.produktivitet, varsler } } })
+      )
+    );
+    const p2 = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[1]!;
+    expect(p2.varsler!.map((v) => v.id)).toEqual([...ider].reverse());
+    expect(varseletForKravposten(p2, '34.1.3')?.id).toBe(ider[0]);
+  });
+
   it('vederlagskravet kan ha bare posten, uten hovedbeløp, men ikke ingen av dem (OV-U23)', () => {
     const s = sakMedKrav();
     expect(s.avvist('TE', vederlagskrav({}))).toBe('UGYLDIG_FORM');
