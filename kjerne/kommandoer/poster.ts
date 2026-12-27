@@ -47,9 +47,18 @@ export const kravetsNoekkel = (gjelder: string, saerskilt?: Kravet['saerskilt'])
 
 /**
  * Kravene og kravpostene i saken byggherren må ta stilling til (punkt 69): fristkravet, og
- * kravpostene i vederlagskravet (`kraveneSomStaar`).
+ * kravpostene i vederlagskravet (`kraveneSomStaar`). Avviser en sak med en kravpost endringsordren ennå
+ * ikke kan gjøre opp, så byggherren får vite det når saken velges. `omtalt` er saken inne i en setning.
  */
-export const kraveneISaken = (u: Utledning): Kravet[] => kraveneSomStaar(u);
+export function kraveneISaken(u: Utledning, omtalt: string): Kravet[] | Avvisning {
+  const kravene = kraveneSomStaar(u);
+  return kravene.some((k) => k.saerskilt === 'rigg_og_drift')
+    ? avvis(
+        'RIGG_OG_DRIFT_I_ENDRINGSORDREN',
+        `Vederlagskravet i ${omtalt} har en kravpost for rigg og drift i forlenget byggetid. Endringsordren kan ennå ikke gjøre den opp.`
+      )
+    : kravene;
+}
 
 /** Et bestridt utsagn som virker i en sak endringsordren omfatter, med omtalen av det. */
 export interface BestridtISaken {
@@ -132,16 +141,8 @@ export function postene(
   const kravene = new Map<string, { kravet: Kravet; sak: SakenForPostene }>();
   const bestridt = new Map<string, { x: BestridtISaken; sak: SakenForPostene }>();
   for (const sak of sakene) {
-    for (const kravet of sak.kravene) {
-      if (kravet.saerskilt === 'rigg_og_drift')
-        return brudd(
-          avvis(
-            'RIGG_OG_DRIFT_I_ENDRINGSORDREN',
-            'Endringsordren kan ennå ikke gjøre opp en kravpost for rigg og drift i forlenget byggetid.'
-          )
-        );
+    for (const kravet of sak.kravene)
       kravene.set(kravetsNoekkel(kravet.gjelder, kravet.saerskilt), { kravet, sak });
-    }
     for (const x of sak.bestridt) bestridt.set(x.b.id, { x, sak });
   }
 

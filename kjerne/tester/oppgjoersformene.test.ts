@@ -294,15 +294,51 @@ describe('innsigelsen etter punkt 34.1.3 uten fast beløp (VS-U153, VS-U160)', (
     ).toMatchObject({ virkning: 1, forutsetninger: [] });
     const t = teksten(s, kommando);
     expect(t).toContain(
-      'at varselet kom for sent og at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet. Oppgjør'
+      'at varselet kom for sent og at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet.'
     );
     expect(t).not.toContain('varselet etter punkt 34.1.3 kom i tide');
     s.send('BH', kommando);
     expect(ledd(s)[0]![0]!.oppgjoer).toEqual({ form: 'regningsarbeid', begrenset_av: ['34.1.3'] });
     expect(lagene(s)).toEqual({ '34.1.3': 1, '34.3': 1, '34.3.2': 2, '34.3.3': 3, beloep: 5 });
     expect(gjeldende(s).beslutningsgrunnlag.linje?.replaceAll('\u00a0', ' ')).toBe(
-      'Byggherrens standpunkt: prinsipalt varselet etter punkt 34.1.3 kom for sent, beregningsregelen ikke godtatt (punkt 34.3), subsidiært justeringen av enhetsprisene bestridt (punkt 34.3.2), videre subsidiært varselet etter punkt 34.3.3 kom for sent.'
+      'Byggherrens standpunkt: prinsipalt beregningsregelen ikke godtatt (punkt 34.3), varselet etter punkt 34.1.3 kom for sent, subsidiært justeringen av enhetsprisene bestridt (punkt 34.3.2), videre subsidiært varselet etter punkt 34.3.3 kom for sent.'
     );
+  });
+
+  it('V30: avslaget på justeringen står foran innsigelsen etter punkt 34.1.3 i brevet, linjen og standpunktene, og prisene justeres ikke når svaret godtas', () => {
+    const s = medKrav(justert);
+    const kommando = brev(s, {
+      P1: {
+        aksepterer: true,
+        varslet_i_tide: true,
+        saerskilt_varslet_i_tide: false,
+        godtar_justering: false,
+      },
+    });
+    const t = teksten(s, kommando);
+    const avslaget = t.indexOf('Byggherren bestrider at enhetsprisene skal justeres');
+    const innsigelsen = t.indexOf('Varsel om særskilt vederlagsjustering');
+    expect(avslaget).toBeGreaterThan(-1);
+    expect(innsigelsen).toBeGreaterThan(avslaget);
+    s.send('BH', kommando);
+    expect(gjeldende(s).standpunkter.map((p) => ('hjemmel' in p ? p.hjemmel : p.art))).toEqual([
+      '34.3',
+      '34.3.2',
+      '34.1.3',
+      '34.3.3',
+      'beloep',
+    ]);
+    expect(lagene(s)).toMatchObject({ '34.3.2': 1, '34.1.3': 1 });
+    expect(gjeldende(s).beslutningsgrunnlag.linje?.replaceAll('\u00a0', ' ')).toBe(
+      'Byggherrens standpunkt: justeringen av enhetsprisene bestridt (punkt 34.3.2), varselet etter punkt 34.1.3 kom for sent.'
+    );
+    s.send('TE', {
+      type: 'aksept',
+      spor: 'vederlag',
+      svar: gjeldende(s).id,
+      regelversjon: KJERNE.regler.versjon,
+    });
+    expect(ledd(s)[0]![0]!.oppgjoer).toEqual({ form: 'enhetspriser', begrenset_av: ['34.1.3'] });
   });
 
   it('RS-06: begge begrensningene gjelder i det første leddet, og bare justeringen er subsidiær', () => {
@@ -387,6 +423,46 @@ it.each([
   }
 );
 
+it.each([
+  ['34.1.3', regning, 'saerskilt_varslet_i_tide', 'saerskilt_mener_om_varselet'],
+  ['34.3.3', justert, 'varslet_i_tide', 'mener_om_varselet'],
+] as const)(
+  'endres innsigelsen etter punkt %s fra at varselet kom for sent, til at det mangler, sier brevet hva den første gjaldt (VS-U146 punkt 13)',
+  (_hjemmel, post, felt, mener) => {
+    const s = medKrav(post);
+    const svar = (v: Data) =>
+      brev(s, {
+        P1: {
+          aksepterer: true,
+          varslet_i_tide: true,
+          ...(post === justert ? { godtar_justering: true } : {}),
+          [felt]: false,
+          ...v,
+        },
+      });
+    s.send('BH', svar({}));
+    expect(teksten(s, svar({ [mener]: 'mangler' }))).toMatch(
+      /gjør gjeldende at varselet mangler, jf\. innsigelsen i brev 3 av \d+\. oktober 2026 om at varselet kom for sent, og at/
+    );
+    expect(teksten(s, svar({})), 'kontrollsak: samme innsigelse').toMatch(
+      /kom for sent, jf\. innsigelsen i brev 3 av \d+\. oktober 2026, og at/
+    );
+  }
+);
+
+it('endres innsigelsen etter punkt 34.1.2, sier brevet hva den første gjaldt (VS-U146 punkt 13)', () => {
+  const s = medKrav(regning);
+  const svar = (hele: Data) =>
+    brev(
+      s,
+      { P1: { aksepterer: true, varslet_i_tide: true } },
+      { hovedkrav_varslet_i_tide: false, ...hele }
+    );
+  s.send('BH', svar({ mener_om_varselet: 'mangler' }));
+  expect(teksten(s, svar({}))).toContain(' om at varselet mangler, og at ');
+  expect(teksten(s, svar({ mener_om_varselet: 'mangler' }))).not.toContain(' om at varselet');
+});
+
 it('et nytt svar uten innsigelsen etter punkt 34.1.2 frafaller den når saken gjelder en endring', () => {
   const s = medKrav(regning);
   const svar = (hele: Data) => brev(s, { P1: { aksepterer: true, varslet_i_tide: true } }, hele);
@@ -436,6 +512,28 @@ it('innsigelsen etter punkt 34.3.3 uten eget ledd gjelder bare hvis enhetspriser
   const v7 = { varslet_i_tide: false };
   expect(teksten(s, brev(s, { P1: { ...REGNING, ...v7 } }))).toContain(vilkaaret);
   expect(teksten(s, brev(s, { P1: { aksepterer: true, ...v7 } }))).not.toContain(vilkaaret);
+});
+
+it('forutsetter ikke innsigelsen etter punkt 34.1.2 for en kravpost byggherren sier at den ikke gjelder (VS-U165)', () => {
+  const s = medKrav(justert, justert);
+  const innsigelsene = {
+    aksepterer: true,
+    varslet_i_tide: false,
+    saerskilt_varslet_i_tide: false,
+    godtar_justering: true,
+  };
+  const kommando = brev(
+    s,
+    { P1: innsigelsene, P2: { ...innsigelsene, hvis_for_sent: 'gjelder_ikke' } },
+    { hovedkrav_varslet_i_tide: false }
+  );
+  const [p1, p2] = s
+    .vis('BH', kommando)!
+    .find((a) => a.includes('De enkelte kravpostene'))!
+    .split('P2\tGraving');
+  expect(p1).toContain('34.1.2');
+  expect(p2).toContain('34.3.3');
+  expect(p2).not.toContain('34.1.2');
 });
 
 it('kravet er ikke avslått når noe står igjen (VS-U164)', () => {

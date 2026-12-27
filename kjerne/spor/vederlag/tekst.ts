@@ -71,6 +71,7 @@ import {
   postenSomStandpunktetGjelder,
   kravposterI,
   svaretGjelderEtVarsel,
+  avslaarJusteringenISvaret,
 } from './format.ts';
 import {
   VEDERLAGSKRAVETS_ORDLYD as kravordlyd,
@@ -249,53 +250,55 @@ function leddIVederlaget(
   const kravposter = kravet ? kravposterI(kravet) : [];
   const betegnelse = (gjelder: string | undefined) =>
     kravposter.length > 1 ? kravposter.find((k) => k.id === gjelder)?.betegnelse : undefined;
+  /** Leddene for standpunktet når byggherren er uenig med totalentreprenøren i kravposten. */
+  const innsigelsesledd = (
+    s: Standpunkt,
+    begrenset: Rettidighet | undefined,
+    post: string | undefined
+  ): Linjeledd[] => {
+    const plass = { virkning: virkning(s.id) };
+    if (s === begrenset)
+      return [
+        {
+          tekst:
+            begrenset.begrenset === undefined
+              ? linjeordlyd.forSent('34.1.3', post, begrenset.mener)
+              : linjeordlyd.begrenset(kroner(begrenset.begrenset), post),
+          ...plass,
+        },
+      ];
+    // KA-U57 (d), KA-U60, KA-U54: standpunktet til oppgjørsformen gjelder posten og står i
+    // sitt lag, med TEs oppgjørsform som hjemmel (OV-U106). KA-U68: justeringen som er bestridt, likeså.
+    if (s.art === 'oppgjoersform')
+      return [
+        ...(s.aksepterer
+          ? []
+          : [
+              {
+                tekst:
+                  s.hjemmel === '34.2.2'
+                    ? linjeordlyd.tilbudetIkkeAkseptert(post)
+                    : linjeordlyd.beregningsregelenIkkeGodtatt(s.hjemmel, post),
+                ...plass,
+              },
+            ]),
+        ...(s.kreverTilbud ? [{ tekst: linjeordlyd.kreverTilbud(post), ...plass }] : []),
+      ];
+    if (s.art === 'justering')
+      return s.godtar ? [] : [{ tekst: linjeordlyd.justering(false, post), ...plass }];
+    if (s.art === 'rettidighet' && forKravposten.has(s.id) && laget(plass.virkning))
+      return [{ tekst: linjeordlyd.forSent(s.hjemmel, post, s.mener), ...plass }];
+    return [];
+  };
   poster.forEach((b) => {
     const foer = sine.length;
     const post = betegnelse(b.gjelder);
     const begrenset = begrensede.get(b.gjelder);
-    if (begrenset)
-      sine.push({
-        tekst:
-          begrenset.begrenset === undefined
-            ? linjeordlyd.forSent('34.1.3', post, begrenset.mener)
-            : linjeordlyd.begrenset(kroner(begrenset.begrenset), post),
-        virkning: virkning(begrenset.id),
-      });
-    // KA-U57 (d), KA-U60, KA-U54: standpunktet til oppgjørsformen gjelder posten og står i
-    // sitt lag, med TEs oppgjørsform som hjemmel (OV-U106). KA-U68: justeringen som er bestridt, likeså.
-    const form = svar.standpunkter.find(
-      (s) => s.art === 'oppgjoersform' && s.gjelder === b.gjelder
-    );
-    if (form?.art === 'oppgjoersform' && !form.aksepterer)
-      sine.push({
-        tekst:
-          form.hjemmel === '34.2.2'
-            ? linjeordlyd.tilbudetIkkeAkseptert(post)
-            : linjeordlyd.beregningsregelenIkkeGodtatt(form.hjemmel, post),
-        virkning: virkning(form.id),
-      });
-    if (form?.art === 'oppgjoersform' && form.kreverTilbud)
-      sine.push({ tekst: linjeordlyd.kreverTilbud(post), virkning: virkning(form.id) });
-    const varselet = svar.standpunkter.find(
-      (s) =>
-        s.art === 'rettidighet' &&
-        forKravposten.has(s.id) &&
-        s.gjelder === b.gjelder &&
-        laget(virkning(s.id))
-    );
-    if (varselet?.art === 'rettidighet')
-      sine.push({
-        tekst: linjeordlyd.forSent(varselet.hjemmel, post, varselet.mener),
-        virkning: virkning(varselet.id),
-      });
-    const justeringen = svar.standpunkter.find(
-      (s) => s.art === 'justering' && s.gjelder === b.gjelder
-    );
-    if (justeringen?.art === 'justering' && !justeringen.godtar)
-      sine.push({
-        tekst: linjeordlyd.justering(false, post),
-        virkning: virkning(justeringen.id),
-      });
+    // Leddene står i rekkefølgen standpunktene har i svaret (`iRekkefolgen` i `format.ts`).
+    const iPosten = svar.standpunkter.filter((s) => 'gjelder' in s && s.gjelder === b.gjelder);
+    for (const s of iPosten) sine.push(...innsigelsesledd(s, begrenset, post));
+    const form = iPosten.find((s) => s.art === 'oppgjoersform');
+    const justeringen = iPosten.find((s) => s.art === 'justering');
     // En kravpost uten beløp (KA-U72) har ikke et ledd for beløpet. Er byggherren ikke uenig i noe
     // ved den, sier linjen hva som er godtatt.
     if (b.godkjent === undefined) {
@@ -339,6 +342,11 @@ function leddISvaretPaaVarselet(
 ): Linjeledd[] {
   // VS-U96 punkt 38: svaret bare på varselet i kravet har standpunktene for hver kravpost, så
   // innsigelsen som står, leses for justeringen til hver post.
+  /** Laget for innsigelsen etter § 34.3.3: foran justeringen byggherren godtar, og etter avslaget (VS-U158). */
+  const innsigelsenVed = (justeringen: Extract<Standpunkt, { art: 'justering' }>): Virkning => {
+    const v = virkning(justeringen.id);
+    return typeof v === 'number' ? v + (justeringen.godtar ? -1 : 1) : v;
+  };
   return svar.standpunkter.flatMap((s): Linjeledd[] => {
     if (s.art === 'justering') {
       const staar =
@@ -349,15 +357,12 @@ function leddISvaretPaaVarselet(
         tekst: linjeordlyd.justering(s.godtar),
         virkning: virkning(s.id),
       };
-      return staar
-        ? [
-            {
-              tekst: linjeordlyd.forSentFoer('34.3.3'),
-              virkning: foranJusteringen(virkning(s.id)),
-            },
-            justeringen,
-          ]
-        : [justeringen];
+      if (!staar) return [justeringen];
+      const innsigelsen = {
+        tekst: linjeordlyd.forSentFoer('34.3.3'),
+        virkning: innsigelsenVed(s),
+      };
+      return s.godtar ? [innsigelsen, justeringen] : [justeringen, innsigelsen];
     }
     if (s.art !== 'rettidighet') return [];
     if (s.hjemmel === '34.1.2' && !s.iTide && typeof virkning(s.id) === 'number') return [];
@@ -371,9 +376,6 @@ function leddISvaretPaaVarselet(
     return [{ tekst, virkning: virkning(s.id) }];
   });
 }
-
-/** Laget for innsigelsen etter § 34.3.3, foran justeringen. */
-const foranJusteringen = (v: Virkning): Virkning => (typeof v === 'number' ? v - 1 : v);
 
 /** Linjen i vederlagssporet. */
 export const LINJEN_I_VEDERLAGET = {
@@ -1212,17 +1214,10 @@ function postsvaret(p: PostenIOversikten, sammenhengen: Svarsammenhengen): Posts
       form?.oensketJustert ||
       form?.hvisKravetsOppgjoersform === 'justerte_enhetspriser');
   const annen = form?.aksepterer === false && form.hvisKravetsForm === true;
-  const avslag =
-    form?.kravetsForm === 'justerte_enhetspriser' &&
-    (standpunkter.some((x) => x.art === 'justering' && !x.godtar) ||
-      (form.kreverTilbud &&
-        form.oensket === 'enhetspriser' &&
-        !form.oensketJustert &&
-        !form.hvisKravetsForm)) &&
-    (v6 || v7);
+  const avslag = avslaarJusteringenISvaret(standpunkter) && (v6 || Boolean(v7));
   const vilkaar: Leddvilkaar[] = [
     ...(hoved && !unntatt ? ['34.1.2' as const] : []),
-    ...formrekkefolgen(annen, Boolean(avslag), v6, Boolean(v7)).map((x) =>
+    ...formrekkefolgen(annen, avslag, v6, Boolean(v7)).map((x) =>
       x === 'annen' && !avslag && menerUtenJustering(form!) && !form!.oensketJustert
         ? 'avslag'
         : VILKAARET[x]
@@ -1296,12 +1291,7 @@ function standpunktsrutene(
   const foran: Postinnsigelse[] = [];
   // Innsigelsen har sin egen begrunnelse når posten også har et tall under den (P4 i eksempel 2).
   const medTall = standpunkter.some((x) => x.art === 'beloep' && x.godkjent !== undefined);
-  const medLag = standpunkter
-    .filter((x) => lagetFor(x) !== null)
-    .sort((a, b) => lagetFor(a)! - lagetFor(b)!);
-  let neste = 0;
-  const ordnet = standpunkter.map((x) => (lagetFor(x) === null ? x : medLag[neste++]!));
-  return ordnet.map((x) => {
+  return standpunkter.map((x) => {
     const lag = lagetFor(x);
     // Innsigelsen etter punkt 34.3.3 uten eget ledd (arbeidsvalg 6 i #3560) gjelder fortsatt bare enhetspriser.
     const utenLedd = x.art === 'rettidighet' && x.hjemmel === '34.3.3' && !x.iTide && lag === null;

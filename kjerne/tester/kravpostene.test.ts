@@ -908,8 +908,8 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     );
     expect(lagene(s)).toEqual([
       ['oppgjoersform', 1],
-      ['rettidighet 34.3.3', 3],
       ['justering', 2],
+      ['rettidighet 34.3.3', 3],
       ['beloep', 4],
     ]);
     expect(gjeldende(s).utregning.poster).toEqual([
@@ -1066,8 +1066,8 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       ['oppgjoersform', 'upaavirket'],
       ['beloep', 'upaavirket'],
       ['oppgjoersform', 1],
-      ['rettidighet 34.3.3', 'uten_virkning'],
       ['justering', 2],
+      ['rettidighet 34.3.3', 'uten_virkning'],
       ['beloep', 2],
     ]);
     expect(gjeldende(s).beslutningsgrunnlag.linje).toBe(

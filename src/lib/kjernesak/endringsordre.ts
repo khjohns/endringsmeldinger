@@ -27,7 +27,7 @@ import {
 import type { LestKoeSak } from '#kjerne/kommandoer/endringsordre.ts';
 import { hentKjernesak } from '#lib/api/kjerne.ts';
 import { brevFraRad, stemplet, type Brev, type Saksmerking } from './brevtekst';
-import type { Journalrad, Oppgjoersform, Sakskode } from '#kjerne/typer.ts';
+import type { Avvisning, Journalrad, Oppgjoersform, Sakskode } from '#kjerne/typer.ts';
 import { somJournal } from './journal';
 
 /** Saken med journalen, den tildelte koden og versjonen som ble lest (EO-U25, LV-U47). */
@@ -135,18 +135,24 @@ export type KravISkjemaet = {
 );
 
 /**
- * Kravene i KOE-saken byggherren tar stilling til i skjemaet. En sak kjernen ikke forstår, har
- * ingen krav her. Utstedelsen avviser den når brevet lages, og også en sak med et krav
- * endringsordren ikke kan gjøre opp (`RIGG_OG_DRIFT_I_ENDRINGSORDREN`).
+ * Kravene i KOE-saken byggherren tar stilling til i skjemaet, eller avvisningen kjernen gir for
+ * saken (`kraveneISaken`). En sak kjernen ikke forstår, har ingen krav her; utstedelsen avviser
+ * den når brevet lages.
  */
-export function kraveneIKoeSaken(sakId: string, journal: Journalrad[]): KravISkjemaet[] {
+export function kraveneIKoeSaken(
+  sakId: string,
+  journal: Journalrad[],
+  omtalt: string
+): KravISkjemaet[] | Avvisning {
   const u = utled(lesJournal(journal, KJERNE.leserformat), KJERNE.regler);
   if (!u.forstaatt) return [];
+  const kravene = kraveneISaken(u, omtalt);
+  if (!Array.isArray(kravene)) return kravene;
   const kravposter = u.spor.vederlag.gjeldendeKrav
     ? innholdIVederlaget(u.spor.vederlag.gjeldendeKrav).kravposter
     : [];
   const enighet = enighetenOmDagene(u);
-  return kraveneISaken(u).map((k): KravISkjemaet => {
+  return kravene.map((k): KravISkjemaet => {
     const felles = { noekkel: kravetsNoekkel(k.gjelder, k.saerskilt), sakId, gjelder: k.gjelder };
     if (k.spor === 'frist') {
       const frister = u.spor.frist.gjeldendeKrav
