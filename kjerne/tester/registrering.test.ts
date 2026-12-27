@@ -16,7 +16,6 @@ import { dagklokke } from './testmiljoe.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { lagForUtkastet } from '../kommandoer/lag.ts';
 import { KJERNE } from '../versjon.ts';
-import type { Utfall } from '../kommandoer/skriving.ts';
 import { SOM_BREV } from './brevet.ts';
 import { BREVFELTENE, formfeil } from '../kommandoer/kommando.ts';
 
@@ -26,61 +25,6 @@ async function prov(id: string, steg: Handling[], kontroller: Kontroll[]): Promi
     paastand: (holder, melding) => expect(holder, melding).toBe(true),
     valg: { klokke: dagklokke() },
   });
-}
-
-/** Byggherrens svar på grunnlagskravet, registrert med datoen det ble sendt. */
-const registrertSvar = (gjelder: string, sendt: string): Handling => ({
-  handling: 'rad',
-  part: 'BH',
-  spor: 'forhold',
-  navn: 'S-r',
-  dokument: 'D-r',
-  gjelder,
-  resultat: 'avslaatt',
-  varslet_i_tide: true,
-  sendt,
-});
-
-const avslag = (navn: string): Handling => ({
-  handling: 'brev',
-  svar: [{ spor: 'forhold', resultat: 'avslaatt', varslet_i_tide: true, navn }],
-});
-
-/**
- * Kjører forløpet og prøver handlingen `h` som en registrering sendt `sendt`. Et felt i `felt`
- * med verdien `undefined` tas bort.
- */
-async function provRegistrering(
-  steg: Handling[],
-  h: Handling,
-  sendt: string,
-  felt: Record<string, unknown> = { ...SOM_BREV, dokumentasjon: [VEDLEGG] }
-) {
-  const forloep: Forloep = {
-    id: 'registrering',
-    rader: [],
-    start: 'krav_irreg',
-    steg,
-    kontroller: [],
-  };
-  const k = await kjoer(forloep, minnebane(), { valg: { klokke: dagklokke() } });
-  // ID-ene i hendelsene skrives med navnene i forløpet.
-  const navngitt = (utfall: Utfall) => k.navn.navngi(utfall) as Utfall;
-  return navngitt(
-    await k.prov(h, (kommando) => {
-      // Et registrert svar har ingen tekst fra løsningen (OV-U80).
-      for (const s of [kommando.svar ?? []].flat() as Record<string, unknown>[])
-        if (typeof s === 'object') {
-          delete s.utdypning;
-          delete s.utdypninger;
-        }
-      // GR-U34 punkt 1: forbeholdet og henvisningen står bare i et brev fra løsningen.
-      delete kommando.svart_utenfor_loesningen;
-      Object.assign(kommando, { sendt, ...felt });
-      for (const [felt, verdi] of Object.entries(kommando))
-        if (verdi === undefined) delete kommando[felt];
-    })
-  );
 }
 
 /** OV-U80: feltene med tekst fra løsningen, som et krav eller et svar lagt til ikke har. */
@@ -175,289 +119,6 @@ describe('et svar som legges til, kan gjelde en eldre kravversjon som var gjelde
       avvisning: { regel: 'FEIL_KRAVREFERANSE' },
     });
   });
-
-  it('svaret på vederlagskravet regnes mot påberopelsen slik den var da svaret ble sendt (#342)', async () => {
-    const svaret: Handling = {
-      handling: 'brev',
-      svar: [{ spor: 'vederlag', vurdering: 'delvis', godkjent_belop: 60000, navn: 'S-v' }],
-    };
-    const paaberopelsen = async (sendt: string) => {
-      const utfall = await provRegistrering([nyVersjon], svaret, sendt);
-      if (!utfall.godtatt) throw new Error(utfall.avvisning.melding);
-      const data = utfall.hendelser[0].data as { svar: { paaberopelse: string }[] };
-      return data.svar[0].paaberopelse;
-    };
-    const [foer, etter] = [await paaberopelsen('2026-09-23'), await paaberopelsen('2026-09-25')];
-    expect(foer, 'sendt før den nye versjonen av grunnlagskravet').toBe('K-g1');
-    expect(etter, 'kontrollsak: sendt etter den nye versjonen').toBe('K-g2');
-  });
-});
-
-describe('et svar lagt til fryses med svaret på forholdet utenfor rekken som var gjeldende da det ble sendt (OV-U98, OV-U103, arbeidsvalget 16.11 i #2090)', () => {
-  /** Svaret `svar` lagt til etter stegene `steg`: linjen og svaret på forholdet. */
-  const svaretLagtTil = async (steg: Handling[], svar: Handling) => {
-    const forloep: Forloep = {
-      id: 'svar-utenfor-rekken',
-      rader: [],
-      start: 'krav_irreg',
-      steg: [...steg, svar],
-      kontroller: [],
-    };
-    // Avvises et steg, kaster kjøreren en vanlig feil; feilinnføringene teller bare assertions.
-    const k = await kjoer(forloep, minnebane(), { valg: { klokke: dagklokke() } }).catch(
-      (feil: unknown) =>
-        expect.fail(
-          `forutsetning: stegene ble ikke kjørt: ${feil instanceof Error ? feil.message : String(feil)}`
-        )
-    );
-    const u = await k.utledning();
-    const data = (await k.bane.journal()).at(-1)!.data as {
-      svar: { id: string; beslutningsgrunnlag: { linje: string } }[];
-    };
-    expect(u.forstaatt, 'forutsetning: saken er forstått').toBe(true);
-    return {
-      linje: data.svar[0].beslutningsgrunnlag.linje,
-      forholdssvaret: k.navn.navngi(u.svar[data.svar[0].id]!.forholdssvaret),
-      samme: u.sendtSammeDag
-        .filter((x) => x.element === data.svar[0].id)
-        .map((x) => k.navn.navngi(x.med)),
-    };
-  };
-  /** Vederlagssvaret lagt til, sendt `sendt`, etter stegene `steg`. */
-  const vederlagssvaret = (steg: Handling[], sendt: string) =>
-    svaretLagtTil(steg, {
-      handling: 'rad',
-      part: 'BH',
-      spor: 'vederlag',
-      vurdering: 'delvis',
-      godkjent_belop: 60000,
-      gjelder: 'K-v1',
-      navn: 'S-v',
-      dokument: 'D-v',
-      sendt,
-    });
-  const godkjent: Handling = {
-    handling: 'brev',
-    svar: [{ spor: 'forhold', resultat: 'godkjent', varslet_i_tide: true, navn: 'S-1' }],
-  };
-
-  it('et avslag utenfor rekken og en godkjenning i rekken: vederlagssvaret sendt imellom står i lag 2 (OV-U33)', async () => {
-    expect(
-      await vederlagssvaret([godkjent, registrertSvar('K-g1', '2026-09-22')], '2026-09-23')
-    ).toEqual({
-      linje: expect.stringMatching(
-        /^Byggherrens standpunkt: subsidiært godkjent med 60\s000\skr\.$/
-      ),
-      forholdssvaret: 'S-r',
-      samme: [],
-    });
-  });
-
-  it('en godkjenning utenfor rekken med preklusjon påberopt prinsipalt: vederlagssvaret sendt etter den står i lag 2 (OV-U32)', async () => {
-    const prekludert: Handling = {
-      ...registrertSvar('K-g1', '2026-09-22'),
-      resultat: 'godkjent',
-      varslet_i_tide: false,
-    };
-    expect(await vederlagssvaret([godkjent, prekludert], '2026-09-23')).toEqual({
-      linje: expect.stringMatching(
-        /^Byggherrens standpunkt: subsidiært godkjent med 60\s000\skr\.$/
-      ),
-      forholdssvaret: 'S-r',
-      samme: [],
-    });
-  });
-
-  it('vederlagssvaret sendt samme dag som svaret i rekken fryses med det sist sendte (OV-U104)', async () => {
-    expect(
-      await vederlagssvaret([godkjent, registrertSvar('K-g1', '2026-09-22')], '2026-09-24')
-    ).toEqual({
-      linje: expect.stringMatching(/^Byggherrens standpunkt: godkjent med 60\s000\skr\.$/),
-      forholdssvaret: 'S-1',
-      samme: ['S-1'],
-    });
-  });
-
-  it('vederlagssvaret sendt samme dag som svaret utenfor rekken fryses med det og merkes (OV-U104)', async () => {
-    expect(
-      await vederlagssvaret([godkjent, registrertSvar('K-g1', '2026-09-23')], '2026-09-23')
-    ).toEqual({
-      linje: expect.stringMatching(
-        /^Byggherrens standpunkt: subsidiært godkjent med 60\s000\skr\.$/
-      ),
-      forholdssvaret: 'S-r',
-      samme: ['S-r'],
-    });
-  });
-
-  it('kontrollsak: vederlagssvaret sendt etter svaret i rekken fryses med det', async () => {
-    expect(
-      await vederlagssvaret([godkjent, registrertSvar('K-g1', '2026-09-22')], '2026-09-25')
-    ).toEqual({
-      linje: expect.stringMatching(/^Byggherrens standpunkt: godkjent med 60\s000\skr\.$/),
-      forholdssvaret: 'S-1',
-      samme: [],
-    });
-  });
-
-  // Svaret på forholdet sendes 24.09. Fyllstegene er nye kravversjoner i et annet spor, så
-  // revisjonen sendes 27.09 og svaret utenfor rekken kan ha en dag mellom dem.
-  const fyll = (spor: 'vederlag' | 'frist', navn: string): Handling =>
-    spor === 'frist'
-      ? { handling: 'krav', spor, dager: 20, navn }
-      : { handling: 'krav', spor, belop: 90000, navn };
-  const revidert = (annet: 'vederlag' | 'frist'): Handling[] => [
-    godkjent,
-    fyll(annet, 'K-fyll1'),
-    fyll(annet, 'K-fyll2'),
-    {
-      handling: 'revisjon',
-      spor: 'forhold',
-      resultat: 'godkjent',
-      varslet_i_tide: true,
-      navn: 'S-2',
-    },
-    registrertSvar('K-g1', '2026-09-25'),
-  ];
-
-  it('OV-U103: et svar utenfor rekken sendt mellom svaret i rekken og revisjonen av det: vederlagssvaret sendt imellom fryses med svaret utenfor rekken', async () => {
-    expect(await vederlagssvaret(revidert('frist'), '2026-09-26')).toEqual({
-      linje: expect.stringMatching(
-        /^Byggherrens standpunkt: subsidiært godkjent med 60\s000\skr\.$/
-      ),
-      forholdssvaret: 'S-r',
-      samme: [],
-    });
-  });
-
-  it('kontrollsak: vederlagssvaret sendt etter revisjonen fryses med revisjonen', async () => {
-    expect(await vederlagssvaret(revidert('frist'), '2026-09-28')).toEqual({
-      linje: expect.stringMatching(/^Byggherrens standpunkt: godkjent med 60\s000\skr\.$/),
-      forholdssvaret: 'S-2',
-      samme: [],
-    });
-  });
-
-  // K7 i #2090: frysingen, visningen og merkingen samme dag regner svaret mot påberopelsen det
-  // viser til (#342), også når en rad fra en annen skriver viser til en annen enn den som gjaldt.
-  it('#342: et vederlagssvar lagt til fryses, vises og merkes med svaret på påberopelsen det viser til', async () => {
-    expect(
-      await svaretLagtTil(
-        [
-          avslag('S-1'),
-          { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring', navn: 'K-g2' },
-        ],
-        {
-          handling: 'rad',
-          part: 'BH',
-          spor: 'vederlag',
-          vurdering: 'delvis',
-          godkjent_belop: 60000,
-          gjelder: 'K-v1',
-          paaberopelse: 'K-g2',
-          navn: 'S-v',
-          dokument: 'D-v',
-          sendt: '2026-09-24',
-        }
-      )
-    ).toEqual({
-      linje: expect.stringMatching(/^Byggherrens standpunkt: godkjent med 60\s000\skr\.$/),
-      forholdssvaret: null,
-      samme: [],
-    });
-  });
-
-  it('kontrollsak: et vederlagssvar lagt til mot påberopelsen som gjaldt, fryses med avslaget på den', async () => {
-    expect(
-      await svaretLagtTil(
-        [
-          avslag('S-1'),
-          { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring', navn: 'K-g2' },
-        ],
-        {
-          handling: 'rad',
-          part: 'BH',
-          spor: 'vederlag',
-          vurdering: 'delvis',
-          godkjent_belop: 60000,
-          gjelder: 'K-v1',
-          paaberopelse: 'K-g1',
-          navn: 'S-v',
-          dokument: 'D-v',
-          sendt: '2026-09-24',
-        }
-      )
-    ).toEqual({
-      linje: expect.stringMatching(
-        /^Byggherrens standpunkt: subsidiært godkjent med 60\s000\skr\.$/
-      ),
-      forholdssvaret: 'S-1',
-      samme: ['S-1'],
-    });
-  });
-
-  // Punktet om `frysBrev` 16.11 i #2090: frysingen leser brevets dag, og visningen dagen for hvert
-  // svar (`dagenSendt`). De er samme dag fordi en dag med `gjelder` bare kan gjelde et varsel (HF-U1).
-  it('HF-U1: et vederlagssvar med egen dag i et brev lagt til uten kommandoen gjør saken ikke forstått', async () => {
-    const k = await kjoer(
-      {
-        id: 'svar-med-egen-dag',
-        rader: [],
-        start: 'krav_irreg',
-        steg: [
-          godkjent,
-          {
-            handling: 'rad',
-            part: 'BH',
-            dokument: 'D-v',
-            sendt: '2026-09-25',
-            svar: [
-              {
-                spor: 'vederlag',
-                vurdering: 'delvis',
-                godkjent_belop: 60000,
-                gjelder: 'K-v1',
-                navn: 'S-v',
-                sendt: '2026-09-23',
-              },
-            ],
-          },
-        ],
-        kontroller: [],
-      },
-      minnebane(),
-      { valg: { klokke: dagklokke() } }
-    );
-    const u = await k.utledning();
-    expect(u.forstaatt).toBe(false);
-    expect(u.begrensninger.map((b) => b.grunn)).toEqual([
-      'opplysningen gjelder ikke et varsel i dokumentet',
-    ]);
-  });
-
-  it('kontrollsak: et vederlagssvar uten egen dag i samme brev fryses med svaret på forholdet på brevets dag', async () => {
-    expect(
-      await svaretLagtTil([godkjent, registrertSvar('K-g1', '2026-09-22')], {
-        handling: 'rad',
-        part: 'BH',
-        dokument: 'D-v',
-        sendt: '2026-09-25',
-        svar: [
-          {
-            spor: 'vederlag',
-            vurdering: 'delvis',
-            godkjent_belop: 60000,
-            gjelder: 'K-v1',
-            navn: 'S-v',
-          },
-        ],
-      })
-    ).toEqual({
-      linje: expect.stringMatching(/^Byggherrens standpunkt: godkjent med 60\s000\skr\.$/),
-      forholdssvaret: 'S-1',
-      samme: [],
-    });
-  });
 });
 
 describe('forhåndsvisningen av et svar lagt til leser kravversjonen det gjelder (OV-U98, D-7 i BF-49)', () => {
@@ -473,7 +134,7 @@ describe('forhåndsvisningen av et svar lagt til leser kravversjonen det gjelder
       minnebane(),
       { valg: { klokke: dagklokke() } }
     ).then((k) => k.utledning());
-  const lagene = (u: Utledning, sendt: string | null, gjelder: string) =>
+  const lagene = (u: Utledning, gjelder: string) =>
     lagForUtkastet(
       {
         spor: 'vederlag',
@@ -486,14 +147,9 @@ describe('forhåndsvisningen av et svar lagt til leser kravversjonen det gjelder
       KJERNE.regler
     ).standpunkter.filter((x) => x.art === 'beloep').length;
 
-  it('et svar sendt 23.09 på den første versjonen har lagene for kravpostene i den, ikke i den nye', async () => {
-    const u = await saken();
-    expect(lagene(u, '2026-09-23', u.spor.vederlag.krav[0]!.id)).toBe(1);
-  });
-
   it('kontrollsak: et svar fra løsningen har lagene for kravpostene i det gjeldende kravet', async () => {
     const u = await saken();
-    expect(lagene(u, null, u.spor.vederlag.gjeldendeKrav!.id)).toBe(2);
+    expect(lagene(u, u.spor.vederlag.gjeldendeKrav!.id)).toBe(2);
   });
 });
 

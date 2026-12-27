@@ -15,7 +15,6 @@
   import { ArrowRight } from 'lucide-svelte';
   import { untrack, type Component, type Snippet } from 'svelte';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { fristerUtenDager, fristnavnUtenDager } from './fristoversikt';
   import {
     erVederlagsvarselhjemmel,
     KRAVSPOR,
@@ -65,6 +64,7 @@
   } from './lesing';
   import {
     BREVTYPER,
+    VARSELBREVET,
     FRISTEN,
     HANDLINGENE,
     FORESPORSELEN,
@@ -91,6 +91,7 @@
   };
   /** Raden for forsering etter punkt 33.8, som ikke er en handling i kjernen (U-6 i BF-45, OV-U2). */
   const FORSERING = 'forsering:frist';
+  import { varseletIBrevet } from './varselbrevet';
 
   let {
     kjernesak,
@@ -302,12 +303,17 @@
     /** Teksten på knappen eller raden; uten den gjelder teksten i `BREVTYPER`. */
     tekst?: () => string | null;
     /** Hva handlingen gjør med saken. */
-    linje?: () => string | null;
+    linje?: (noekkel: string) => string | null;
     /** Brevet handlingen står ved når den er primærhandlingen. */
     ved?: () => string | null;
     /** Handlingen står nederst, alene, og ikke ved et brev (oppdragsgiver 27.11 i #2477). */
     nederst?: true;
   }
+  // Påberopelsen kan bygge på flere varsler, og hvert av dem har sin handling.
+  const gjelderVarselet = (n: string) => {
+    const det = varseletIBrevet(u, handlingen(n)!.gjelder!);
+    return det && VARSELBREVET.gjelder(det.varselet);
+  };
   const kravbrevet = () => u.spor[spor].gjeldendeKrav?.dokument ?? null;
   const vedSvaret = () => svarbrevet?.id ?? null;
   // Handlingene etter type (`TilbudtHandling.type`), og forseringen, som ikke er en handling i
@@ -358,6 +364,8 @@
               ? HANDLINGENE.virkning.trekkKravetEtterSvar
               : null,
     },
+    bytte_varsel: { linje: gjelderVarselet },
+    rette_varseldato: { linje: gjelderVarselet },
     svare_paa_foresporsel: {
       tekst: () => FRISTEN.svarPaaForesporsel,
       ved: () => (foresporsel ? (brevMedUtsagn(u, foresporsel.gjelder!)?.id ?? null) : null),
@@ -572,7 +580,7 @@
     ukjentHandling(n);
 
   /** Linja under handlingen: hva den gjør med saken. */
-  const virkningen = (n: string): string | null => omtalen(n)?.linje?.() ?? null;
+  const virkningen = (n: string): string | null => omtalen(n)?.linje?.(n) ?? null;
 
   /**
    * Det aksepten omfatter, og beløpet og vilkåret kjernen regner ut, av svaret slik det ble sendt.
@@ -584,9 +592,6 @@
     return [
       ...paaberopt.map((hjemmel) => STILLING.omfatter(hjemmel, spor)),
       ...vederlagetIAksepten(u, enighet, saken.spor[spor].krav, svarbrevet),
-      ...(svaret && fristerUtenDager(svaret).length
-        ? [STILLING.utenDager(svarbrevet, fristnavnUtenDager(svaret, saken.spor[spor].krav))]
-        : []),
       ...(enighet?.grunnlag.vilkaar === 'forhold_avklart' && !u.forholdAvklart
         ? [STILLING.vilkaar]
         : []),
@@ -786,6 +791,7 @@
 <!-- Et spor uten varsel eller krav har betegnelsen og handlingene i hodet (U-2 i BF-51). -->
 {#snippet tomtHode()}
   {#if spor !== 'forhold'}<Tomtspor
+      {u}
       {spor}
       handlinger={primaer || utenBrev.length ? vedBrevet : undefined}
     />{/if}
@@ -825,9 +831,6 @@
   {#if handlinger.includes(FORSERING)}
     <p class="dempet">
       {virkningen(FORSERING)}
-      {#if svaret && !saken.spor.frist.subsidiaer.length && fristerUtenDager(svaret).length}
-        {FRISTEN.avslaatteDagerIkkeOppgitt}
-      {/if}
     </p>
   {/if}
   {#if handlinger.some((n) => !bygget.includes(n))}
@@ -872,6 +875,7 @@
 {#snippet registreringene(b: Brevet, iRaden: boolean)}
   <Registreringene
     brev={b}
+    saksbrev={alleBrev}
     {iRaden}
     {oeverst}
     {vedleggslevering}

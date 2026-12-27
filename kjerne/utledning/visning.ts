@@ -46,6 +46,7 @@ import {
   bortfalletISporet,
   falletVedEgetTrekk,
   kravetErTrukketForSeg,
+  kravetFaltMedInnsigelsen,
   harInnhold,
   paaberopelsenErTrukket,
   varseletMedId,
@@ -55,6 +56,7 @@ import { datoenDetBleSendt } from './dagene.ts';
 import { enighetenVises, nesteIRekken, slikDenVises, visesSomBortfalt } from './slikdenvises.ts';
 export { vederlagetIEnigheten } from './godtattavslag.ts';
 export { enighetenOm } from './aksepten.ts';
+export { FEILET_VED_VARSELET } from '../frosset/ordlyd.ts';
 
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
 import {
@@ -97,6 +99,7 @@ export {
   varseletMedId,
 };
 export { datoeneVedVarselet, utsagnetMedDatoen, type DatertUtsagn } from './varselsdatoene.ts';
+export { varsleneSomKanVelges, type ValgbartVarsel } from '../spor/forhold/visning.ts';
 
 export type Statuskode =
   | 'kan_ikke_utledes'
@@ -240,7 +243,7 @@ const FORELIGGER: Record<Betegnelse, (u: Utledning, spor: Spor) => boolean> = {
   paalegg_frafalt: (u, spor) => visningI(spor).paaleggFrafalt(u),
   // KA-U92: avslaget på forholdet kan være godtatt etter en ny versjon av påberopelsen.
   enige: (u, spor) =>
-    slikDenVises(u).spor[spor].enighet !== null || (spor === 'forhold' && u.forholdAvvist),
+    enighetensVirkning(slikDenVises(u), spor) !== null || (spor === 'forhold' && u.forholdAvvist),
   // MM-U30, OV-U99 punkt 6: byggherren har et gjeldende svar, også i en avsluttet sak (MM-U31; svar
   // S2 15.11 i #2017).
   byggherren_har_svart: (u, spor) => slikDenVises(u).spor[spor].gjeldendeSvar !== null,
@@ -588,11 +591,13 @@ function etiketter(u: Utledning, spor: Spor, regler: Regelsett): string[] {
   if (FORELIGGER.trukket(u, spor)) ut.push('trukket');
   if (venterPaaSvar(u, spor)) ut.push('venter_paa_svar');
   const virkning = enighetenVises(u, spor);
+  const faltBort = erKravspor(spor) && !avsluttetAvTe(u) && kravetFaltMedInnsigelsen(u, spor);
   const svaretsEtiketter = visningI(spor).svaretsEtiketter;
   if (svaretsEtiketter) ut.push(...svaretsEtiketter(u, virkning));
   else {
     if (virkning === 'betinget') ut.push('enige_betinget');
-    if (virkning === 'uten_virkning') ut.push('enighet_uten_virkning');
+    if (faltBort) ut.push('falt_bort');
+    else if (virkning === 'uten_virkning') ut.push('enighet_uten_virkning');
     if (s.gjeldendeKrav && s.subsidiaer.length) ut.push('subsidiaert');
   }
   if (akseptertEtterFristen(u, s.enighet)) ut.push('aksept_etter_akseptfristen');

@@ -909,25 +909,11 @@ describe('linjene før aksepten om påberopelsene i svaret (D-1 i BF-03, MM-U34 
     );
     expect(paaberopteVarsler(svaret)).toEqual([]);
   });
-  // #2677: et svar lagt til som ikke sier noe om varselet, leses med innsigelsen fra svaret før
-  // (VS-U96 punkt 9 og 12), og aksepten av det omfatter innsigelsen (KA-U88 punkt 7).
   const nyttSvar = (kravpost: Record<string, unknown>): Handling => ({
     handling: 'revisjon',
     spor: 'vederlag',
     navn: 'S-v2',
-    sendt: '2026-09-20',
     kravposter: [{ post: 'P1', ...kravpost }],
-  });
-
-  it('#2677: innsigelsen etter § 34.4 fra et tidligere svar står når et nytt svar ikke sier noe om varselet, og aksepten omfatter den (VS-U96 punkt 9 og 12, KA-U88 punkt 7)', async () => {
-    const { svaret } = await svaretPaa(
-      { oppgjoersform: 'regningsarbeid' },
-      { kravposter: [{ post: 'P1', varslet_i_tide: false }] },
-      nyttSvar({})
-    );
-    // Det nye svaret sier ikke noe om varselet; innsigelsen står bare i det brevet er lest med.
-    expect(svaret.standpunkter.filter((s) => s.art === 'rettidighet')).toEqual([]);
-    expect(paaberopteVarsler(svaret)).toEqual(['34.4']);
   });
 
   it('#2677 kontrollsak: en innsigelse det nye svaret gir opp, står ikke (VS-U96 punkt 10 og 12)', async () => {

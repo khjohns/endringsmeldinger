@@ -10,6 +10,7 @@ import {
   beloepeneILagene,
   krevdIVederlaget,
   vederlagskravetErAvslaatt,
+  venterPaaTilbud,
 } from '../spor/vederlag/format.ts';
 import type { BestridtUtsagn, StaaendePost } from '../typer.ts';
 import { alleKravene } from './bortfallet.ts';
@@ -56,12 +57,16 @@ export function vederlagetIEnigheten(u: Utledning, enighet: Enighet): Vederlagse
   const { svar, krav } = svaretOgKravet(u, enighet);
   const kravene = krevdIVederlaget(krav);
   const avslaatt = vederlagskravetPerPost(u.bestridelsen?.utsagn ?? [], kravene).filter((x) =>
-    x.krav.every((k) => vederlagskravetErAvslaatt(svar, k.gjelder))
+    x.krav.every(
+      (k) => !venterPaaTilbud(svar, k.gjelder) && vederlagskravetErAvslaatt(svar, k.gjelder)
+    )
   );
   const avslaatte = new Set(avslaatt.flatMap((x) => x.krav));
   const resten = kravene.filter((k) => !avslaatte.has(k));
   const lagene = beloepeneILagene(svar.utregning);
-  const harBeloep = resten.some((k) => (lagene.get(k.gjelder)?.[0] ?? null) !== null);
+  const harBeloep = resten.some(
+    (k) => !venterPaaTilbud(svar, k.gjelder) && (lagene.get(k.gjelder)?.[0] ?? null) !== null
+  );
   return {
     beloep: harBeloep ? (enighet.grunnlag.utfall.beloep ?? null) : null,
     ...(avslaatt.length && {

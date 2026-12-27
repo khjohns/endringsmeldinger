@@ -7,7 +7,8 @@ import type { Spor } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Betegnelse } from '#kjerne/utledning/visning.ts';
 import { betegnelsene, brevForLinja, brevMedElement, ulesteBrev, type Brevet } from './lesing';
-import { BETEGNELSE, SAKEN, TRAADEN, brevref } from './tekster';
+import { dokumentetSier } from './dokumentlista';
+import { BETEGNELSE, DOKUMENTENE, SAKEN, TRAADEN, brevref } from './tekster';
 
 /** Gruppene og rekkefølgen for sporene i panelet og i raden i topplinja. */
 export const SPORGRUPPENE: { id: string; etikett: string; spor: Spor[] }[] = [
@@ -78,9 +79,10 @@ export function sporlinjene(
     // BF-46), og et innlegg etter siste brev (D-9 og D-4 i BF-03), står under betegnelsen.
     const frist = u && s !== 'forhold' ? akseptfristen(u, s)?.dato : null;
     const oversittet = kjernesak.saksbilde?.spor.find((x) => x.spor === s)?.akseptEtterFristen;
+    const sier = u && dokumentetSier(u, s, kode);
     return {
       kode,
-      betegnelse: kode ? BETEGNELSE[kode] : null,
+      betegnelse: sier ? DOKUMENTENE.sier[sier].betegnelse : kode ? BETEGNELSE[kode] : null,
       brev:
         kode === 'enige' && enige[s].length
           ? SAKEN.brevene(enige[s])

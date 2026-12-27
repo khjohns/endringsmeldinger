@@ -27,11 +27,9 @@ import {
   type Hjemmel,
   HJEMLER,
   idene,
-  innlegget,
   innsigelsene,
   iTide,
   kravet,
-  lagtTil,
   medVarsler,
   oppgjoeret,
   type Sak,
@@ -40,7 +38,6 @@ import {
   svaretPaaVarselet,
   SVIKT,
   TREKKET,
-  utenUtdypning,
 } from './innsigelsessak.ts';
 
 /** Utfallet for hver kravpost i kravet, med brevet innsigelsen først sto i, eller `null`. */
@@ -119,21 +116,6 @@ describe.each(HJEMLER)('innsigelsen mot varselet etter § %s', (hjemmel) => {
     s.send('TE', TREKKET);
     s.send('TE', kravet(hjemmel, [{ id: post, varsel: varsler[0] }]));
     expect(innsigelsene(s)).toEqual([brev]);
-  });
-
-  it('viser til brevet som ble sendt først, også når det ble lagt til sist (VS-U96 punkt 6)', () => {
-    const { s, varsler } = medVarsler(hjemmel);
-    const post = { varsel: varsler[0] };
-    s.send('TE', kravet(hjemmel, [post, post]));
-    const dag = s.journal.at(-1)!.tidsstempel.slice(0, 10);
-    const eldre = svaretPaaKravet(s, ['for sent', 'for sent']);
-    s.send('TE', innlegget(s));
-    s.send('BH', svaretPaaKravet(s, ['for sent', 'ikke nevnt']));
-    const brev = s.send('BH', lagtTil(utenUtdypning(eldre), dag)).event_id;
-    const poster = idene(s).map((id) => ({ id, ...post }));
-    s.send('TE', TREKKET);
-    s.send('TE', kravet(hjemmel, poster));
-    expect(innsigelsene(s)).toEqual([brev, brev]);
   });
 
   describe('sto den i svaret bare på varselet, og byggherren tar stilling per kravpost', () => {
@@ -310,25 +292,9 @@ it.each(['34.1.2', '34.1.3'] as const)(
   }
 );
 
-it.each(HJEMLER)(
-  'innsigelsen etter § %s står i lesningen av saken på en dag før kravet ble trukket (OV-U98, OV-U144 punkt 4)',
-  (hjemmel) => {
-    const { s, varsler } = medVarsler(hjemmel);
-    s.send('TE', kravet(hjemmel, [{ varsel: varsler[0] }]));
-    const [post] = idene(s);
-    const rad = s.send('BH', svaretPaaKravet(s, ['for sent']));
-    const paaDagen = () => innsigelseneFoer(s.u(), 'vederlag');
-    const innsigelsen = [{ gjelder: post, hjemmel, dokument: rad.event_id }];
-    expect(paaDagen(), 'forutsetning').toEqual(innsigelsen);
-    s.send('TE', TREKKET);
-    expect(paaDagen()).toEqual(innsigelsen);
-  }
-);
-
 /**
  * Tilfeldige forløp med ett varsel etter § 34.1.2 og § 34.1.3 om gangen og to etter § 34.3.3 og § 34.4. Etter hvert
- * steg sammenlignes innsigelsene nå, og slik de sto hver dag i forløpet, med fasiten fra vedtakene
- * (`innsigelsesfasit.ts`). Lokalt kjøres flere med `KOE_FORLOEP=300 KOE_FORLOEP_FRA=1000`.
+ * steg sammenlignes innsigelsene med fasiten fra vedtakene (`innsigelsesfasit.ts`). Lokalt kjøres flere med `KOE_FORLOEP=300 KOE_FORLOEP_FRA=1000`.
  */
 describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () => {
   const antall = Number(process.env.KOE_FORLOEP ?? 35);
@@ -344,9 +310,8 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
   }
   type Valgt = Omit<Post, 'id'> & { id?: string; velger: boolean };
 
-  const lesningene = ['nå', 'på en dag før et trekk', 'på en annen dag'] as const;
   const bestemmelsene = ['34.1.2', '34.1.3', '34.3.3', '34.4'] as const;
-  type Klasse = `§ ${(typeof bestemmelsene)[number]} ${(typeof lesningene)[number]}`;
+  type Klasse = `§ ${(typeof bestemmelsene)[number]}`;
   type Utfall =
     | 'innsigelsen mangler'
     | 'innsigelsen står uten grunn'
@@ -354,7 +319,7 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
     | 'byggherren må ta stilling, og innsigelsen står'
     | 'byggherren må ta stilling, og kjernen sier ingenting'
     | 'byggherren må ta stilling uten grunn';
-  /** Det første avviket i hvert forløp, for hver bestemmelse, lesning og utfall. */
+  /** Det første avviket i hvert forløp, for hver bestemmelse og hvert utfall. */
   const avvikene = new Map<`${Klasse}: ${Utfall}`, string[]>();
   /** Svarene på kravet kjernen tok imot, avviste eller leste som enighet i strid med fasiten. */
   const omSvarene = new Map<string, string[]>();
@@ -421,23 +386,17 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
     const kaltPost = (q: Post) =>
       `${kalt(q.id)} ${q.hjemmel ?? 'fast'}${q.hjemmel ? ` ${q.varsel ? kalt(q.varsel) : 'kravet'}` : ''}`;
 
-    const sammenlign = (
-      u: ReturnType<Sak['u']>,
-      dag: string | null,
-      lesning: (typeof lesningene)[number]
-    ) => {
-      const versjonen = hendelser
-        .filter((h) => h.art !== 'svar' && (dag === null || h.dag <= dag))
-        .at(-1);
+    const sammenlign = () => {
+      const p = s.u();
+      const versjonen = hendelser.filter((h) => h.art !== 'svar').at(-1);
       // Utfallet i VS-U137 gjelder kravet eller kravposten, så det prøves bare når et krav står.
       if (versjonen?.art !== 'krav') return;
       const krav = versjonen.id;
-      const p = u;
       const lest = [
         ...innsigelseneFoer(p, 'vederlag', krav),
         ...uavklarteInnsigelser(p, 'vederlag', krav).map((i) => ({ ...i, maaTaStilling: true })),
       ];
-      const fasit = innsigelseneEtterVedtakene(hendelser, dag);
+      const fasit = innsigelseneEtterVedtakene(hendelser);
       for (const hjemmel of bestemmelsene) {
         // VS-U137 punkt 2: innsigelsen etter § 34.1.3 gjelder utgiftene i den særskilte posten.
         if (hjemmel === '34.1.3' && !saerskilte.has(krav)) continue;
@@ -457,10 +416,10 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
           const likt = k?.brev === v?.brev || (k && v?.uklarDato);
           if (likt && !!k?.maaTaStilling === !!v?.maaTaStilling) continue;
           const utfall = utfallet(k, v);
-          const klasse = `§ ${hjemmel} ${lesning}: ${utfall}` as const;
+          const klasse = `§ ${hjemmel}: ${utfall}` as const;
           if (avvikIForloepet.has(klasse)) continue;
           avvikIForloepet.add(klasse);
-          const om = `seed ${seed}, ${dag ?? 'nå'}, ${kalt(id)}`;
+          const om = `seed ${seed}, ${kalt(id)}`;
           avvikene.set(klasse, [
             ...(avvikene.get(klasse) ?? []),
             `${om}\n    ${logg.join('\n    ')}`,
@@ -471,17 +430,7 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
     const kontroller = (hva: string, om = '') => {
       proevd.add(hva);
       logg.push(`${dagen(s.journal.at(-1)!)} ${hva}${om && ` (${om})`}`);
-      const u = s.u();
-      sammenlign(u, null, 'nå');
-      const trekkene = hendelser.filter((h) => h.art === 'trekk').map((h) => h.dag);
-      const siste = dagen(s.journal.at(-1)!);
-      for (const dag of new Set(hendelser.map((h) => h.dag)))
-        if (dag < siste)
-          sammenlign(
-            u,
-            dag,
-            trekkene.some((t) => dag < t) ? 'på en dag før et trekk' : 'på en annen dag'
-          );
+      sammenlign();
     };
 
     const viserTil = (): Omit<Valgt, 'id'> => {
@@ -558,24 +507,19 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
     const sendSvaret = (
       hva: string,
       kommando: Data,
-      om: Pick<Svaret, 'krav' | 'bareVarselet' | 'uttalelser'>,
-      lagtTilDagen: string | null
+      om: Pick<Svaret, 'krav' | 'bareVarselet' | 'uttalelser'>
     ) => {
-      const brevet = lagtTilDagen
-        ? lagtTil(om.krav && !om.bareVarselet ? utenUtdypning(kommando) : kommando, lagtTilDagen)
-        : kommando;
-      const avvist = s.avvisning('BH', brevet);
-      const skal = om.krav && !om.bareVarselet ? forventet(om, lagtTilDagen) : null;
-      if (skal && avvist?.regel === 'UGYLDIG_VURDERING' && skal.kanSendes === true)
+      const avvist = s.avvisning('BH', kommando);
+      const skal = om.krav && !om.bareVarselet ? forventet(om) : null;
+      if (skal && avvist?.regel === 'UGYLDIG_VURDERING' && skal.kanSendes)
         avvikISvaret('avvist uten grunn', avvist.melding);
-      if (skal && !avvist && skal.kanSendes === false && !lagtTilDagen)
+      if (skal && !avvist && !skal.kanSendes)
         avvikISvaret('tatt imot uten at byggherren tok stilling');
       if (avvist) return;
-      const rad = s.send('BH', brevet, n(3) === 0);
+      const rad = s.send('BH', kommando, n(3) === 0);
       hendelser.push({
         art: 'svar',
-        dag: lagtTilDagen ?? dagen(rad),
-        lagtTil: lagtTilDagen !== null,
+        dag: dagen(rad),
         brev: rad.event_id,
         ...om,
       });
@@ -587,10 +531,7 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
       const sammenfall = gjeldendeSvar?.beslutningsgrunnlag.sammenfall;
       if (skal && gjeldendeSvar?.dokument === rad.event_id && sammenfall !== skal.enighet)
         avvikISvaret(sammenfall ? 'enighet uten grunn' : 'ingen enighet');
-      kontroller(
-        lagtTilDagen ? `${hva} lagt til` : hva,
-        `${sagt.join(', ')}${lagtTilDagen ? `, sendt ${lagtTilDagen}` : ''}`
-      );
+      kontroller(hva, sagt.join(', '));
     };
     const avvikISvaret = (hva: string, melding = '') =>
       omSvarene.set(hva, [
@@ -600,17 +541,12 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
     /**
      * Om svaret på kravet kan sendes, og om det gir enighet uten aksept: ikke når det tier om et varsel
      * der innsigelsen står eller byggherren må ta stilling (VS-U137 punkt 3, 10, 14 og 18). Etter § 34.4
-     * kan byggherren bare gi opp en innsigelse (punkt 3). `null` når et svar som legges til, tier om en
-     * innsigelse som står: bekreftelsen er ikke bygget ennå (punkt 14 til 16). Et svar som legges til og ikke
-     * tar stilling, avvises heller ikke ennå (punkt 10, #3294).
+     * kan byggherren bare gi opp en innsigelse (punkt 3).
      */
-    const forventet = (
-      { krav, uttalelser }: Pick<Svaret, 'krav' | 'uttalelser'>,
-      dag: string | null
-    ) => {
+    const forventet = ({ krav, uttalelser }: Pick<Svaret, 'krav' | 'uttalelser'>) => {
       const kravet = hendelser.find((h) => h.art === 'krav' && h.id === krav);
       const { poster } = kravet as Extract<Hendelse, { art: 'krav' }>;
-      const foer = innsigelseneEtterVedtakene(hendelser, dag).filter(
+      const foer = innsigelseneEtterVedtakene(hendelser).filter(
         (i) =>
           poster.some((q) => q.id === i.gjelder) ||
           i.hjemmel === '34.1.2' ||
@@ -625,14 +561,10 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
       );
       return {
         kanSendes:
-          dag === null
-            ? !girOppIngenting &&
-              foer.every(sagt) &&
-              sierAlt &&
-              (sierOmSaerskilt || !saerskilte.has(krav!))
-            : girOppIngenting || foer.some((i) => i.maaTaStilling && !sagt(i))
-              ? false
-              : foer.every(sagt) || null,
+          !girOppIngenting &&
+          foer.every(sagt) &&
+          sierAlt &&
+          (sierOmSaerskilt || !saerskilte.has(krav!)),
         enighet: foer.every(sagt) && uttalelser.every((u) => u.iTide),
       };
     };
@@ -647,21 +579,16 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
       const sagt = valgte.map(
         (q) => [q.id, velg(['for sent', 'for sent', 'i tide'] as const)] as const
       );
-      sendSvaret(
-        'svar bare på varselet i kravet',
-        svaretBarePaaVarselet(s, hjemmel, sagt),
-        {
-          krav: kravet.id,
-          bareVarselet: true,
-          uttalelser: sagt.map(([post, x]) => ({
-            hjemmel,
-            post,
-            varsel: null,
-            iTide: x === 'i tide',
-          })),
-        },
-        null
-      );
+      sendSvaret('svar bare på varselet i kravet', svaretBarePaaVarselet(s, hjemmel, sagt), {
+        krav: kravet.id,
+        bareVarselet: true,
+        uttalelser: sagt.map(([post, x]) => ({
+          hjemmel,
+          post,
+          varsel: null,
+          iTide: x === 'i tide',
+        })),
+      });
     };
     const svarPaaVarselet = () => {
       const [felles, egetVarsel] = velg(Object.entries(egneFellesvarsler) as [Felles, string][]);
@@ -679,10 +606,8 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
         type: 'brev',
         svar: [svar('vederlag', varsel, vurderinger, {}, null)],
       };
-      const dagene = [...new Set(s.journal.slice(8).map(dagen))].slice(-4);
-      const dag = n(3) === 0 && dagene.length ? velg(dagene) : null;
       const uttalelser = [{ hjemmel, varsel, iTide: iTideNaa }];
-      sendSvaret('svar på varselet', kommando, { krav: null, uttalelser }, dag);
+      sendSvaret('svar på varselet', kommando, { krav: null, uttalelser });
     };
     const svarPaaKravet = () => {
       const krav = gjeldende(s);
@@ -693,8 +618,6 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
       )[0];
       const harSaerskilt = 'saerskilt' in krav.innhold && krav.innhold.saerskilt !== undefined;
       const revisjon = s.u().spor.vederlag.gjeldendeSvar;
-      const sendtDag = dagen(s.journal.find((r) => r.event_id === krav.dokument)!);
-      const dag = n(3) === 0 && !revisjon ? sendtDag : null;
       const x = poster.map(standpunkt);
       const hoved = standpunkt();
       const omSaerskilt = harSaerskilt ? standpunkt() : 'ikke nevnt';
@@ -721,12 +644,7 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
       const staar = innsigelseneFoer(s.u(), 'vederlag', krav.id);
       let resultat: Data;
       try {
-        resultat = regnUtSvar(
-          'vederlag',
-          v,
-          { krav, paaberopelse, staar, lagtTil: dag !== null },
-          KJERNE.regler
-        ) as Data;
+        resultat = regnUtSvar('vederlag', v, { krav, paaberopelse, staar }, KJERNE.regler) as Data;
       } catch (feil) {
         if (feil instanceof UgyldigVurdering) return;
         throw feil;
@@ -748,7 +666,7 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
             : [{ post: q.id, hjemmel: q.hjemmel, varsel: null, iTide: x[i] === 'i tide' }]
         ),
       ];
-      sendSvaret('svar på kravet', kommando, { krav: krav.id, uttalelser }, dag);
+      sendSvaret('svar på kravet', kommando, { krav: krav.id, uttalelser });
     };
     for (let steg = 0; steg < 14; steg++) {
       const valg = n(staarKravet ? 14 : 6);
@@ -793,7 +711,7 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
     for (let seed = fra; seed < fra + antall; seed++) proevForloepet(seed);
   }, 600_000);
 
-  it.each(lesningene.flatMap((lesning) => bestemmelsene.map((h): Klasse => `§ ${h} ${lesning}`)))(
+  it.each(bestemmelsene.map((h): Klasse => `§ ${h}`))(
     'innsigelsene etter %s følger vedtakene',
     (klasse) => {
       const avvik = [...avvikene]
@@ -824,10 +742,8 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
       'trekk av en kravpost',
       'trekk av kravet',
       'svar på varselet',
-      'svar på varselet lagt til',
       'svar bare på varselet i kravet',
       'svar på kravet',
-      'svar på kravet lagt til',
     ];
     expect(hver.filter((x) => !proevd.has(x))).toEqual([]);
   });

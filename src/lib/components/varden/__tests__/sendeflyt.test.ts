@@ -97,53 +97,6 @@ describe('sendeflyten (MM-U32)', () => {
     expect(screen.getByText('Kan ikke lages.')).toBeTruthy();
   });
 
-  it('korrespondanse lagt til sendes uten brevkontroll; feiler det, står feilen fra saken', async () => {
-    const ferdig = vi.fn();
-    const k = kjerne({ send: false, feil: 'Saken er endret.' });
-    const bruker = proev(k, () => ({
-      mangler: null,
-      lagtTil: { kommando: { type: 'registrert' }, vedlegg: new Map(), ferdig },
-      kommando: { type: 'krav' },
-      kanIkkeLages: 'Kan ikke lages.',
-      tilBrevkontrollen: vi.fn(),
-    }));
-    await bruker.click(knappen());
-    expect(k.send).toHaveBeenCalledWith({ type: 'registrert' }, undefined, new Map());
-    expect(k.brev).not.toHaveBeenCalled();
-    expect(ferdig).not.toHaveBeenCalled();
-    expect(document.activeElement).toBe(screen.getByText('Saken er endret.'));
-  });
-
-  it('korrespondanse som er lagt til, gir det som skjer etterpå', async () => {
-    const ferdig = vi.fn();
-    const k = kjerne({ send: true });
-    const bruker = proev(k, () => ({
-      mangler: null,
-      lagtTil: { kommando: {}, vedlegg: new Map(), ferdig },
-      kommando: {},
-      kanIkkeLages: 'Kan ikke lages.',
-      tilBrevkontrollen: vi.fn(),
-    }));
-    await bruker.click(knappen());
-    expect(ferdig).toHaveBeenCalledOnce();
-  });
-
-  it('et varsel som registreres, sendes uten brevkontroll; uten feil fra saken står reserveteksten', async () => {
-    const registrert = vi.fn();
-    const k = kjerne({ send: false });
-    const bruker = proev(k, () => ({
-      mangler: null,
-      kommando: { type: 'varsel' },
-      registrert,
-      kanIkkeLages: 'Kan ikke lages.',
-      tilBrevkontrollen: vi.fn(),
-    }));
-    await bruker.click(knappen());
-    expect(k.send).toHaveBeenCalledWith({ type: 'varsel' }, undefined, undefined);
-    expect(registrert).not.toHaveBeenCalled();
-    expect(screen.getByText('Kan ikke lages.')).toBeTruthy();
-  });
-
   it('et nytt forsøk fjerner hindringen fra forrige', async () => {
     let mangler = false;
     const k = kjerne({ brev: { avvisning: { regel: 'X', melding: 'Nei.' } } });

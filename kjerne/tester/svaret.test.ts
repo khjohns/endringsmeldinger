@@ -1338,52 +1338,32 @@ describe('protest og senere begrunnelse sendes som innlegg (MM-U48, KA-U46)', ()
     };
   };
 
-  /** Svarene som et brev lagt til, sendt `sendt`, uten tekst fra løsningen (OV-U80). */
-  const lagtTilSomBrev = (svarene: Data[], sendt: string) => ({
-    type: 'brev',
-    svar: svarene.map((x) => utenFelt(utenFelt(x, 'utdypning'), 'utdypninger')),
-    sendt,
-    ...SOM_BREV,
-    dokumentasjon: [randomUUID()],
-  });
-
-  it('OV-U32, OV-U103: et vederlagssvar lagt til leser svaret på forholdet i samme brev, også når det står utenfor rekken', () => {
-    const lest = (senere: boolean) => {
+  it('OV-U32: vederlagssvaret leser svaret på forholdet i samme brev, også når det erstatter et tidligere', () => {
+    const lest = (medTidligere: boolean) => {
       const s = sakMedKrav();
-      if (senere)
-        s.send('BH', {
-          type: 'brev',
-          svar: [
-            svar('forhold', s.krav('forhold'), {
-              resultat: 'avslaatt',
-              grunnlag_varslet_i_tide: true,
-            }),
-          ],
+      const avslaget = () =>
+        svar('forhold', s.krav('forhold'), {
+          resultat: 'avslaatt',
+          grunnlag_varslet_i_tide: true,
         });
-      const rad = s.send('BH', lagTilSomBrev(s, '2026-10-04'));
-      const [forhold, vederlag] = (rad.data.svar as Data[]).map((x) => x.id as string);
-      const u = s.u();
-      return { u, forhold, vederlag };
-    };
-    const lagTilSomBrev = (s: ReturnType<typeof sak>, sendt: string) =>
-      lagtTilSomBrev(
-        [
-          svar('forhold', s.krav('forhold'), {
-            resultat: 'avslaatt',
-            grunnlag_varslet_i_tide: true,
-          }),
+      if (medTidligere) {
+        s.send('BH', { type: 'brev', svar: [avslaget()] });
+        s.send('TE', PAABEROPELSE);
+      }
+      const rad = s.send('BH', {
+        type: 'brev',
+        svar: [
+          avslaget(),
           svar('vederlag', s.krav('vederlag'), VEDERLAG_DELVIS[0], VEDERLAG_DELVIS[1]),
         ],
-        sendt
-      );
-    const utenfor = lest(true);
-    expect(utenfor.u.spor.forhold.svarUtenforRekken.map((x) => x.id)).toEqual([utenfor.forhold]);
-    expect(utenfor.u.svar[utenfor.vederlag].forholdssvaret).toBe(utenfor.forhold);
-    const kontroll = lest(false);
-    expect(
-      kontroll.u.svar[kontroll.vederlag].forholdssvaret,
-      'kontrollsak: uten det senere svaret'
-    ).toBe(kontroll.forhold);
+      });
+      const [forhold, vederlag] = (rad.data.svar as Data[]).map((x) => x.id as string);
+      return [s.u().svar[vederlag!]!.forholdssvaret, forhold];
+    };
+    for (const medTidligere of [true, false]) {
+      const [leste, forhold] = lest(medTidligere);
+      expect(leste, `tidligere svar: ${medTidligere}`).toBe(forhold);
+    }
   });
 
   it('protest, bestridelse og senere begrunnelse er ukjente kommandoer for begge parter, og ingen hendelse skrives: de sendes som innlegg (MM-U48, KA-U46)', () => {
@@ -1624,25 +1604,15 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     expect(visning(u, GJELDENDE_REGLER).status).toBeNull();
   });
 
-  it('når kravene er avgjort, godtas trekk av vederlagskravet, ny kravversjon, byggherrens revisjon og det særskilte varselet fra appen, og datoen for det kan registreres (MM-U34 punkt 9, 11 og 12, OV-U5, OV-U8 (opphevet av OV-U89))', () => {
+  it('når kravene er avgjort, godtas trekk av vederlagskravet, ny kravversjon, byggherrens revisjon og det særskilte varselet (MM-U34 punkt 9, 11 og 12)', () => {
     const s = utenFrist();
     expect(kraveneErAvgjort(s.u()), 'forutsetning: kravene er avgjort').toBe(true);
     expect(s.avvist('TE', { type: 'trekk', spor: 'vederlag' })).toBeNull();
     expect(s.avvist('TE', vederlagskrav)).toBeNull();
     expect(s.avvist('BH', revisjonAvVederlaget(s))).toBeNull();
     expect(s.avvist('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.3' }] })).toBeNull();
-    // Kontrollsak: godkjenningen av forholdet er en endringsordre, så trekket av forholdet
-    // avvises av sperren i KA-U13, ikke fordi kravene er avgjort (EO-U12).
-    expect(s.avvist('TE', { type: 'trekk', spor: 'forhold' })).toBe('FORHOLD_ER_ENDRINGSORDRE');
-    expect(
-      s.avvist('TE', {
-        type: 'registrert_brev',
-        ...SOM_BREV,
-        innhold: [varselpunktet({ hjemmel: '34.1.3' })],
-        sendt: '2026-09-28',
-        dokumentasjon: [randomUUID()],
-      })
-    ).toBeNull();
+    // VS-U146 punkt 19: påberopelsen kan trekkes også når byggherren har godkjent forholdet.
+    expect(s.avvist('TE', { type: 'trekk', spor: 'forhold' })).toBeNull();
   });
 
   it('når kravene er avgjort, kan TE sende en ny kravversjon og byggherren revidere svaret, og saken er forstått (MM-U34 punkt 9, 11 og 12)', () => {

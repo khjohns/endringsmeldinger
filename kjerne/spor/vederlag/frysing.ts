@@ -45,6 +45,7 @@ import {
   svaretGjelderEtVarsel,
   utenFastBeloep,
   utregningIVederlaget,
+  venterPaaTilbud,
 } from './format.ts';
 import { etterBeregningsregel } from '../../typer.ts';
 import type {
@@ -231,9 +232,18 @@ function formlagene(
     const v7 =
       varselet?.art === 'rettidighet' &&
       !varselet.iTide &&
-      (regel.kravetsForm === 'justerte_enhetspriser' || regel.oensketJustert === true);
-    const avslag = justeringen?.art === 'justering' && !justeringen.godtar && (v6 || v7);
-    const ledd = formrekkefolgen(regel.hvisKravetsForm === true, avslag, v6, v7);
+      (regel.kravetsForm === 'justerte_enhetspriser' ||
+        regel.hvisKravetsOppgjoersform === 'justerte_enhetspriser' ||
+        regel.oensketJustert === true);
+    const avslag =
+      regel.kravetsForm === 'justerte_enhetspriser' &&
+      ((justeringen?.art === 'justering' && !justeringen.godtar) ||
+        (regel.kreverTilbud &&
+          regel.oensket === 'enhetspriser' &&
+          !regel.oensketJustert &&
+          !regel.hvisKravetsForm)) &&
+      (v6 || v7);
+    const ledd = formrekkefolgen(regel.hvisKravetsForm === true, Boolean(avslag), v6, v7);
     const foerste = foersteFor(regel.gjelder);
     const etter = (vilkaar: (typeof ledd)[number]) => foerste + ledd.indexOf(vilkaar) + 1;
     if (!regel.aksepterer) ut.set(regel.id, foerste);
@@ -345,6 +355,7 @@ function prinsipaltIVederlaget(svar: Svarinnhold): Utfall {
   const oppgjoersformer: NonNullable<Utfall['oppgjoersformer']> = [];
   if ('poster' in svar.utregning) {
     for (const post of utregningIVederlaget(svar.utregning).poster) {
+      if (venterPaaTilbud(svar, post.gjelder)) continue;
       const foerste = post.lag[0]!;
       if (foerste.oppgjoer)
         oppgjoersformer.push({ gjelder: post.gjelder, oppgjoer: foerste.oppgjoer });
@@ -539,7 +550,8 @@ export function kravpostvurderinger(
       p.aksepterer === false &&
         p.hvis_kravets_form === undefined &&
         typeof p.godtar_justering === 'boolean' &&
-        justerteEnhetspriser(post)
+        (justerteEnhetspriser(post) ||
+          (post.oppgjoersform === 'enhetspriser' && p.krever_tilbud === true))
         ? { ...p, hvis_kravets_form: true }
         : p
     );
@@ -594,6 +606,7 @@ export function svaretFraVurderingene(
         | undefined,
       oensket_justert: svar.oensket_justert as boolean | undefined,
       hvis_kravets_form: svar.hvis_kravets_form as boolean | undefined,
+      krever_tilbud: svar.krever_tilbud === true,
       staar_igjen: svar.staar_igjen as string | undefined,
       ...(post.saerskilt ? { saerskilt: post.saerskilt } : {}),
       saerskilt_varslet_i_tide: svar.saerskilt_varslet_i_tide as boolean | undefined,

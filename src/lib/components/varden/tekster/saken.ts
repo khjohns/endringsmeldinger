@@ -39,7 +39,7 @@ export const SAKEN = haerdet({
     kanVaereEndret: 'Saken kan være endret siden du åpnet den.',
     tidligere: 'Et brev du sendte eller la til tidligere, vises ikke her ennå.',
     sendt: 'Brevet er sendt',
-    lagtTil: 'Korrespondansen er lagt til',
+    lagtTil: 'Dokumentet er lagt til',
     vises: (hva: string) => `Siden er ikke oppdatert, så ${hva} vises ikke her ennå.`,
   },
   oppdater: 'Oppdater siden',

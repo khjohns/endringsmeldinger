@@ -15,7 +15,7 @@ import { enighetenVises } from '../utledning/slikdenvises.ts';
 import { forholdetIRapporten } from '../spor/forhold/visning.ts';
 import { betegnelse, saksbetegnelse } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
-import { vederlagssak as taustSak, vederlagssvaret as taustSvar } from './taustsaerskilt.ts';
+
 import {
   type Data,
   fastSum,
@@ -134,7 +134,11 @@ describe('forholdet: totalentreprenøren godtar byggherrens siste avslag etter e
     expect(u.forholdAvvist).toBe(true);
     expect(saksbetegnelse(u)).toBe('avslaget_paa_forholdet_godtatt');
     expect(betegnelse(u, 'forhold'), 'betegnelsen i sporet (MM-U30)').toBe('enige');
-    expect(forholdetIRapporten(u).svar).toEqual({ resultat: 'avslaatt', subsidiaert: !iTide });
+    expect(forholdetIRapporten(u).svar).toEqual({
+      resultat: 'avslaatt',
+      subsidiaert: !iTide,
+      ...(iTide ? {} : { mener_om_varselet: 'for_sent' }),
+    });
     expect(avsluttetAvTe(u)).toBe(true);
     expect(venterPaaSvar(u, 'forhold')).toBe(false);
     expect(handlinger(u, 'BH')).not.toContain('svare:forhold');
@@ -575,37 +579,6 @@ describe('vederlaget: totalentreprenøren krever beløpene byggherren godkjente 
         saerskilt(100000)
       );
       expect(veien(s)).toMatchObject({ art: 'nytt_svar', grunn: 'innsigelse' });
-    });
-  });
-
-  describe('svaret lagt til sier ikke noe om det særskilte varselet, og leses med innsigelsen fra svaret før (VS-U120)', () => {
-    function lestMedInnsigelsen(saerskilteSvar: Data, kravposten: Data) {
-      const s = taustSak(true);
-      s.send('BH', taustSvar(s, saerskilteSvar, '2026-10-04', kravposten));
-      expect(
-        s.u().spor.vederlag.sisteSvar!.beslutningsgrunnlag.innsigelser_lest_med.length,
-        'forutsetning'
-      ).toBe(1);
-      s.send(
-        'TE',
-        vederlagskrav([{ id: postene(s)[0]!.id, ...fastSum('Peling', 110000) }], saerskilt(30000))
-      );
-      return veien(s);
-    }
-
-    it('GT-06: alt i svaret er avslått, så kravet trekkes', () => {
-      const avslaatt = {
-        produktivitet_vurdering: 'avslaatt',
-        produktivitet_godkjent_beloep: undefined,
-      };
-      expect(lestMedInnsigelsen(avslaatt, avslag)).toMatchObject({ art: 'trekk' });
-    });
-
-    it('GT-07: beløpene er godkjent, så innsigelsen er grunnen til at byggherren sender et nytt svar først', () => {
-      expect(lestMedInnsigelsen({}, godkjent(100000))).toMatchObject({
-        art: 'nytt_svar',
-        grunn: 'innsigelse',
-      });
     });
   });
 

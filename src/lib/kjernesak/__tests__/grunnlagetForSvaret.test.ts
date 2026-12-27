@@ -63,6 +63,7 @@ describe('grunnlaget foran svaret på vederlaget', () => {
         paalegg_mottatt: '2026-10-01',
       },
       utdypning: 'Påberopelsen i versjon 2.',
+      varsler: [{ varsel: utledJournal(frafall, KJERNE).spor.forhold.gjeldendeKrav!.id }],
     });
     const u = utledJournal(journal, KJERNE);
     expect(u.spor.forhold.gjeldendeSvar, 'forutsetning: versjon 2 er ikke besvart').toBeNull();

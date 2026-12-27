@@ -429,9 +429,23 @@ describe('Excel-fila for rapporten (#3099)', () => {
       false,
       'Gjør gjeldende at varselet kom for sent. Subsidiært: enig i påberopelsen',
     ],
-  ])(
+    [
+      'irregulaer_endring',
+      'godkjent',
+      false,
+      'Gjør gjeldende at varselet mangler. Subsidiært: enig i påberopelsen',
+      'mangler',
+    ],
+    [
+      'irregulaer_endring',
+      'avslaatt',
+      false,
+      'Gjør gjeldende at varselet mangler og uansett kom for sent. Subsidiært: avslår kravet på endringsordre',
+      'for_sent_og_mangler',
+    ],
+  ] as [string, string, boolean | undefined, string, string?][])(
     'svaret på påberopelsen av %s med resultatet %s har ordene i brevet (GR-U32, LV-U84, U-5)',
-    async (underkategori, resultat, iTide, ventet) => {
+    async (underkategori, resultat, iTide, ventet, mener) => {
       const r = await rapportFor([
         { ...kravet('KOE-17', [])[0]!, underkategori },
         {
@@ -443,6 +457,7 @@ describe('Excel-fila for rapporten (#3099)', () => {
               spor: 'forhold',
               resultat,
               ...(iTide === undefined ? {} : { varslet_i_tide: iTide }),
+              ...(mener === undefined ? {} : { mener_om_varselet: mener }),
             },
           ],
         },
@@ -497,6 +512,25 @@ describe('Excel-fila for rapporten (#3099)', () => {
       ['KOE-17', 'Påberopelsen trukket'],
       ['KOE-18', 'Avslaget godtatt av totalentreprenøren'],
     ]);
+  });
+
+  it('kravene som falt bort da innsigelsen etter punkt 32.2 ble godtatt, står som falt bort (VS-U146 punkt 12)', async () => {
+    const steg: Handling[] = [
+      ...kravet('KOE-17', [{ belop: 180_000 }], 10),
+      {
+        handling: 'brev',
+        sak: 'KOE-17',
+        svar: [{ navn: 'S1', spor: 'forhold', resultat: 'godkjent', varslet_i_tide: false }],
+      },
+    ];
+    const kolonnen = async (handlinger: Handling[]) =>
+      medOverskrift(lesArkene(rapportfila(await rapportFor(handlinger), 'P')).Krav!).map(
+        (x) => x['Med i summene']
+      );
+    expect(await kolonnen(steg), 'før aksepten').toEqual(['Ja', 'Ja']);
+    expect(
+      await kolonnen([...steg, { handling: 'aksept', sak: 'KOE-17', spor: 'forhold', navn: 'A1' }])
+    ).toEqual(['Nei, falt bort', 'Nei, falt bort']);
   });
 
   it('en sak kjernen ikke forstår, står med koden og tittelen og uten tall (U-10, MM-U43)', () => {

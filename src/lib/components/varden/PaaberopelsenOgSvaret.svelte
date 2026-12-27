@@ -6,11 +6,14 @@
 -->
 <script lang="ts">
   import type { Utledning } from '#kjerne/utledning/typer.ts';
+  import Dokumentsier from './Dokumentsier.svelte';
   import Kravkort from './Kravkort.svelte';
   import Tidligeresvar from './Tidligeresvar.svelte';
+  import Varselendring from './Varselendring.svelte';
   import { svaretPaaGjeldende, type Brevet, type Brevinnholdet, type Sideprops } from './lesing';
   import { FORHOLDET } from './tekster';
   import { lagoverskrift } from './tekster/oversiktslag';
+  import { varselendringen } from './varselbrevet';
 
   let {
     u,
@@ -29,6 +32,7 @@
   const brev = (id: string | undefined) => alle.find((b) => b.id === id) ?? null;
   const paaberopelse = $derived(brev(u.spor.forhold.gjeldendeKrav?.dokument));
   const svar = $derived(brev(svaretPaaGjeldende(u, 'forhold')?.dokument));
+  const endringen = $derived(varselendringen(u));
   /** Lagene i svaret, i rekkefølgen i brevet (OV-U32). */
   const lagene = $derived.by(() => {
     const ut: Brevinnholdet['standpunkter'][] = [];
@@ -44,6 +48,9 @@
 {#if paaberopelse}
   <Kravkort tittel={FORHOLDET.kortet} kilde={FORHOLDET.kilde(paaberopelse, svar)}>
     {#if svar}
+      {#if endringen?.svaret === svar.id}
+        <div class="endret"><Varselendring {endringen} /></div>
+      {/if}
       {#each lagene as linjer, i (i)}
         <section class="lag" class:dempet={linjer[0]!.lag !== lagene[0]![0]!.lag}>
           <h3>
@@ -57,7 +64,9 @@
         </section>
       {/each}
     {:else}
-      <p class="ikke-svart">{FORHOLDET.ikkeBesvart}</p>
+      <p class="ikke-svart">
+        <Dokumentsier {u} spor="forhold" ikkeBesvart={FORHOLDET.ikkeBesvart} />
+      </p>
     {/if}
     <!-- Det tidligere svaret leses mot byggherrens gjeldende svar, også når det gjelder en eldre
          påberopelse (OV-U110). -->
@@ -71,6 +80,9 @@
 {/if}
 
 <style>
+  .endret {
+    margin-bottom: var(--spacing-4);
+  }
   .lag + .lag {
     margin-top: var(--spacing-5);
   }

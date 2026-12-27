@@ -1,0 +1,266 @@
+/**
+ * Det korte brevet der totalentreprenøren bytter varselet påberopelsen bygger på, eller retter datoen for et
+ * varsel i et dokument, og merket ved svaret etterpå (VS-U146 punkt 11, 17 og 20; resultat 5 i #3561).
+ * Kjernen skriver journalen og avgjør utfallet. Ordlyden i skjemaet er et designvalg.
+ */
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/svelte';
+import { opprettet, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
+import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
+import { varsleneSomKanVelges } from '#lib/kjernesak/kontekst.svelte.ts';
+import { KJERNE } from '#kjerne/versjon.ts';
+import type { Journalrad } from '#kjerne/typer.ts';
+import { medEposten, tekst, visSaken } from './dokumentsak';
+
+afterEach(cleanup);
+
+const E_POSTEN = 'totalentreprenørens e-post av 5. oktober 2026';
+const VARSEL = [{ avsender: 'TE', art: 'varsel', spor: 'forhold', hjemmel: '32.2' }] as Parameters<
+  typeof medEposten
+>[2];
+const utledet = (j: Journalrad[]) => utledJournal(j, KJERNE);
+const paaberopt = (j: Journalrad[], varsler: unknown[] = ['paaberopelsen']) =>
+  skrevet(j, 'TE', {
+    type: 'krav',
+    spor: 'forhold',
+    innhold: {
+      hovedkategori: 'endring',
+      underkategori: 'irregulaer_endring',
+      paalegg_mottatt: '2026-10-01',
+    },
+    varsler,
+    utdypning: 'Byggherren påla ny peling.',
+  });
+const valgene = (j: Journalrad[]) => varsleneSomKanVelges(utledet(j));
+/** Varselet påberopelsen bygger på nå. */
+const varselet = (j: Journalrad[]) => valgene(j).find((v) => v.brukt)!.brukt!.id;
+const iEposten = (j: Journalrad[]) => valgene(j).find((v) => 'dokument' in v.valg)!.valg;
+
+function besvart(j: Journalrad[]): Journalrad[] {
+  const { gjeldendeKrav, gjeldendeSvar } = utledet(j).spor.forhold;
+  const svar = {
+    spor: 'forhold',
+    gjelder: gjeldendeKrav!.id,
+    regelversjon: KJERNE.regler.versjon,
+    vurderinger: { resultat: 'avslaatt', grunnlag_varslet_i_tide: true },
+    resultat: {},
+    utdypning: 'Pelingen er en del av kontrakten.',
+  };
+  return skrevet(
+    j,
+    'BH',
+    gjeldendeSvar
+      ? { type: 'revisjon', erstatter: gjeldendeSvar.id, svar }
+      : { type: 'brev', svar: [svar] }
+  );
+}
+const byttetTil = (j: Journalrad[], til: unknown) =>
+  skrevet(j, 'TE', { type: 'bytte_av_varsel', fra: varselet(j), til: [til] });
+const rettetTil = (j: Journalrad[], til: string) =>
+  skrevet(j, 'TE', { type: 'retting_av_varseldato', varsel: varselet(j), til });
+
+/** Påberopelsen er varselet selv, og e-posten er lagt til. */
+const medBegge = medEposten(paaberopt([opprettet]), 'TE', VARSEL);
+/** Påberopelsen bygger på varselet i e-posten. */
+const paaEposten = (() => {
+  const j = medEposten([opprettet], 'TE', VARSEL);
+  return paaberopt(j, [iEposten(j)]);
+})();
+
+const knappen = (navn: RegExp | string) => screen.findByRole('button', { name: navn });
+const aapne = async (navn: RegExp) => fireEvent.click(await knappen(navn));
+const seBrevet = async () => fireEvent.click(await knappen('Se brevet før sending'));
+async function send(tekst: string) {
+  await fireEvent.click(
+    await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
+  );
+  await fireEvent.click(await knappen(tekst));
+}
+const merkene = () =>
+  [...document.querySelectorAll('[data-varselendring]')].map((e) =>
+    [...e.querySelectorAll('p')].map(tekst).join(' ')
+  );
+const kortet = async () =>
+  tekst(
+    (await screen.findByRole('heading', { name: 'Påberopelsen og svaret' })).closest('section')
+  );
+
+describe('totalentreprenøren bytter varselet (VS-U146 punkt 11)', () => {
+  it('sender byttet til varselet i e-posten, og skjemaet sier hva svaret gjelder', async () => {
+    const journal = besvart(medBegge);
+    const s = await visSaken(journal, 'TE', 'forhold');
+    await aapne(/^Bytt varselet påberopelsen bygger på/);
+    const siden = () => tekst(document.body);
+    expect(siden()).toContain('Byttet endrer ikke utfallet');
+    expect(siden()).toContain(
+      'gjelder det gamle varselet til byggherren har svart på nytt. Totalentreprenøren kan fortsatt godta svaret.'
+    );
+    await fireEvent.click(await screen.findByRole('radio', { name: /e-post av 5\. oktober 2026/ }));
+    await seBrevet();
+    const brev = await screen.findByRole('article', {
+      name: /^Bytte av varselet etter punkt\s32\.2/,
+    });
+    expect(tekst(brev)).toContain(`Totalentreprenøren viser nå til ${E_POSTEN}`);
+    await send('Send byttet til byggherren');
+    await waitFor(() => expect(s.tilServeren).toHaveLength(1));
+    expect(s.tilServeren[0]).toMatchObject({
+      type: 'bytte_av_varsel',
+      fra: varselet(journal),
+      til: [iEposten(journal)],
+    });
+  });
+
+  it('sier ikke at svaret gjelder det gamle varselet når totalentreprenøren bytter tilbake til det', async () => {
+    await visSaken(byttetTil(besvart(medBegge), iEposten(medBegge)), 'TE', 'forhold');
+    await aapne(/^Bytt varselet påberopelsen bygger på/);
+    const gammelt = () => screen.queryAllByText(/gjelder det gamle varselet/).length;
+    await fireEvent.click(await screen.findByRole('radio', { name: /Brev 1 av/ }));
+    expect(gammelt()).toBe(0);
+  });
+
+  it('sier hva som mangler når totalentreprenøren ikke har valgt, og sender ikke noe', async () => {
+    await visSaken(medBegge, 'TE', 'forhold');
+    await aapne(/^Bytt varselet påberopelsen bygger på/);
+    expect(screen.queryByText('Velg varselet påberopelsen bygger på.')).toBeNull();
+    await seBrevet();
+    expect(await screen.findByText('Velg varselet påberopelsen bygger på.')).toBeTruthy();
+    expect(screen.queryByRole('checkbox', { name: 'Jeg har kontrollert brevet' })).toBeNull();
+  });
+
+  it('viser ikke varselet påberopelsen alt bygger på, eller et som er sendt etter den (punkt 17)', async () => {
+    const senere = skrevet(
+      medBegge,
+      'TE',
+      { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] },
+      new Map(),
+      [],
+      '2026-10-17'
+    );
+    await visSaken(senere, 'TE', 'forhold');
+    await aapne(/^Bytt varselet påberopelsen bygger på/);
+    const radioene = await screen.findAllByRole('radio');
+    expect(radioene).toHaveLength(1);
+    expect(tekst(radioene[0]!.closest('label'))).toContain('e-post av 5. oktober 2026');
+  });
+
+  it('sier at dokumentet må legges til når saken ikke har et annet varsel', async () => {
+    await visSaken(paaberopt([opprettet]), 'TE', 'forhold');
+    await aapne(/^Bytt varselet påberopelsen bygger på/);
+    expect(await screen.findByText(/må du legge til dokumentet i saken først/)).toBeTruthy();
+    expect(screen.queryByRole('radio')).toBeNull();
+  });
+});
+
+describe('totalentreprenøren retter datoen for varselet (VS-U146 punkt 11 og 17)', () => {
+  const skriv = async (dato: string) =>
+    fireEvent.input(await screen.findByLabelText('Ny dato for når varselet ble sendt'), {
+      target: { value: dato },
+    });
+
+  it('tilbys bare for et varsel i et dokument', async () => {
+    await visSaken(medBegge, 'TE', 'forhold');
+    await knappen(/^Bytt varselet påberopelsen bygger på/);
+    expect(screen.queryByRole('button', { name: /^Rett datoen for varselet/ })).toBeNull();
+  });
+
+  it('sender den nye datoen', async () => {
+    const s = await visSaken(paaEposten, 'TE', 'forhold');
+    await aapne(/^Rett datoen for varselet/);
+    await skriv('2026-10-03');
+    await seBrevet();
+    await screen.findByRole('article', {
+      name: /^Retting av datoen for varselet etter punkt\s32\.2/,
+    });
+    await send('Send rettingen til byggherren');
+    await waitFor(() => expect(s.tilServeren).toHaveLength(1));
+    expect(s.tilServeren[0]).toMatchObject({
+      type: 'retting_av_varseldato',
+      varsel: varselet(paaEposten),
+      til: '2026-10-03',
+    });
+  });
+
+  const gammelDato = /gjelder den gamle datoen til byggherren har svart på nytt/;
+
+  it('sier at svaret gjelder den gamle datoen når svaret bygger på varselet', async () => {
+    await visSaken(besvart(paaEposten), 'TE', 'forhold');
+    await aapne(/^Rett datoen for varselet/);
+    expect(tekst(document.body)).toMatch(gammelDato);
+  });
+
+  it('sier det ikke når totalentreprenøren byttet til varselet etter svaret', async () => {
+    await visSaken(byttetTil(besvart(medBegge), iEposten(medBegge)), 'TE', 'forhold');
+    await aapne(/^Rett datoen for varselet/);
+    await screen.findByLabelText('Ny dato for når varselet ble sendt');
+    expect(tekst(document.body)).not.toMatch(gammelDato);
+  });
+
+  it.each([
+    ['den samme datoen', '2026-10-05', /har alt oppgitt 5\. oktober 2026/],
+    ['en dato etter påberopelsen', '2026-10-17', /Datoen er etter påberopelsen/],
+    ['ingen dato', '', /^Skriv datoen varselet ble sendt\.$/],
+  ])('stopper %s ved feltet', async (_, dato, feil) => {
+    await visSaken(paaEposten, 'TE', 'forhold');
+    await aapne(/^Rett datoen for varselet/);
+    await skriv(dato);
+    await seBrevet();
+    expect(await screen.findByText(feil)).toBeTruthy();
+  });
+});
+
+describe('merket ved svaret (VS-U146 punkt 11)', () => {
+  const byttet = byttetTil(besvart(medBegge), iEposten(medBegge));
+  const rettet = rettetTil(besvart(paaEposten), '2026-10-03');
+
+  it.each(['TE', 'BH'] as const)(
+    '%s ser at varselet er byttet etter svaret, og hva svaret gjelder',
+    async (part) => {
+      await visSaken(byttet, part, 'forhold');
+      const merket = await kortet();
+      expect(merket).toContain('Etter svaret har totalentreprenøren byttet varselet fra brev 1');
+      expect(merket).toContain(`til ${E_POSTEN}.`);
+      expect(merket).toContain(
+        'Svaret gjelder det gamle varselet til byggherren har svart på nytt.'
+      );
+      const traaden = screen.getByRole('list', { name: 'Brevene i saken, nyeste først' });
+      expect(tekst(traaden)).toMatch(/varselet byttet i brev 3/);
+      expect(
+        within(document.body).getByRole('button', {
+          name: part === 'TE' ? /^Godta (svaret|avslaget)/ : /^Send nytt svar/,
+        })
+      ).toBeTruthy();
+    }
+  );
+
+  it.each(['TE', 'BH'] as const)('%s ser den gamle og den nye datoen', async (part) => {
+    await visSaken(rettet, part, 'forhold');
+    const merket = await kortet();
+    expect(merket).toContain(
+      'Etter svaret har totalentreprenøren rettet datoen for varselet fra 5. oktober 2026 til 3. oktober 2026.'
+    );
+    expect(merket).toContain('Svaret gjelder den gamle datoen til byggherren har svart på nytt.');
+  });
+
+  it('står ikke når endringen kom før svaret, og er borte når byggherren har svart på nytt', async () => {
+    await visSaken(besvart(byttetTil(medBegge, iEposten(medBegge))), 'BH', 'forhold');
+    await kortet();
+    expect(merkene()).toEqual([]);
+    cleanup();
+    await visSaken(besvart(byttet), 'TE', 'forhold');
+    await kortet();
+    expect(merkene()).toEqual([]);
+  });
+
+  it('sier ikke at byggherren kan svare på nytt når saken er avsluttet (punkt 20)', async () => {
+    const j = besvart(paaEposten);
+    const godtatt = skrevet(j, 'TE', {
+      type: 'aksept',
+      spor: 'forhold',
+      svar: utledet(j).spor.forhold.sisteSvar!.id,
+      regelversjon: KJERNE.regler.versjon,
+    });
+    await visSaken(rettetTil(godtatt, '2026-10-03'), 'BH', 'forhold');
+    const merket = await kortet();
+    expect(merket).toContain('Svaret gjelder den gamle datoen.');
+  });
+});

@@ -16,6 +16,7 @@ import {
   varslenePostenTrenger,
   vederlagsvarsleneI,
   type Vederlagsvarsel,
+  venterPaaTilbud,
 } from './format.ts';
 import type {
   Bakover,
@@ -80,10 +81,8 @@ export const sisteUtgaveAvKravposten = (u: Utledning, id: string): Kravpost | un
  * EO-U65, EO-U69: byggherren har i et svar bedt om tilbud for kravposten `id` (OV-U115 punkt 5a),
  * også i et svar som ikke er det gjeldende.
  */
-export const byggherrenHarBedtOmTilbud = (u: Utledning, id: string): boolean =>
-  u.spor.vederlag.svar.some((s) =>
-    s.standpunkter.some((t) => t.art === 'oppgjoersform' && t.gjelder === id && t.kreverTilbud)
-  );
+export const byggherrenHarBedtOmTilbud = (u: Utledning, id: string | undefined): boolean =>
+  id !== undefined && u.spor.vederlag.svar.some((s) => venterPaaTilbud(s, id));
 
 /** Varslene kravpostene i brevene bygger på, det første stedet hvert av dem står (VS-U146 punkt 9). */
 export function kravpostvarsleneISaken(u: Pick<Utledning, 'journal'>): Kravpostvarsel[] {
@@ -185,7 +184,7 @@ function kontrollerPostene(s: Svar, krav: Krav, ugyldig: Ugyldig): void {
     ugyldig(s.id, 'beløpene i svaret er ikke de samme postene som i kravet');
   const poster = new Map(kravposterI(krav).map((p) => [p.id, p]));
   for (const p of s.standpunkter) {
-    const grunn = kravpoststandpunktetStrider(p, poster);
+    const grunn = kravpoststandpunktetStrider(p, poster, s.standpunkter);
     if (grunn) ugyldig(s.id, grunn);
   }
 }
@@ -221,7 +220,8 @@ function kontrollerVarslenePaaPostene(s: Svar, krav: Krav, ugyldig: Ugyldig): vo
  */
 function kravpoststandpunktetStrider(
   p: Standpunkt,
-  poster: ReadonlyMap<string, ReturnType<typeof kravposterI>[number]>
+  poster: ReadonlyMap<string, ReturnType<typeof kravposterI>[number]>,
+  standpunkter: readonly Standpunkt[] = []
 ): string | null {
   if (p.art === 'oppgjoersform') {
     const post = poster.get(p.gjelder);
@@ -244,7 +244,16 @@ function kravpoststandpunktetStrider(
   }
   if (p.art === 'justering') {
     const post = poster.get(p.gjelder);
-    return post && justerteEnhetspriser(post)
+    return post &&
+      (justerteEnhetspriser(post) ||
+        (post.oppgjoersform === 'enhetspriser' &&
+          standpunkter.some(
+            (s) =>
+              s.art === 'oppgjoersform' &&
+              s.gjelder === p.gjelder &&
+              s.kreverTilbud &&
+              s.hvisKravetsForm
+          )))
       ? null
       : 'justeringen gjelder ikke en kravpost med justerte enhetspriser';
   }

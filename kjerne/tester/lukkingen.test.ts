@@ -94,10 +94,12 @@ describe('TE godtar et svar som påberoper at forholdet er varslet for sent (HF-
     expect(s.avvisning('TE', FRISTKRAV)).toBeNull();
   });
 
-  it('GR-U34 punkt 12: med forholdet godkjent subsidiært får enigheten om vederlag og frist ingen virkning', () => {
+  it('godtas innsigelsen etter punkt 32.2, faller kravene bort, og enigheten om vederlag og frist har ikke noe å gjelde (VS-U146 punkt 12)', () => {
     const u = godtattSvar(PREKLUSJON_OG_GODKJENT).u();
-    expect(enighetensVirkning(u, 'vederlag')).toBe('uten_virkning');
-    expect(enighetensVirkning(u, 'frist')).toBe('uten_virkning');
+    for (const spor of ['vederlag', 'frist'] as const) {
+      expect(u.spor[spor].gjeldendeKrav).toBeNull();
+      expect(enighetensVirkning(u, spor)).toBeNull();
+    }
     expect(forlengelseneISaken(u, new Set())).toEqual({ tattMed: [], ikkeTattMed: [] });
   });
 

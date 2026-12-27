@@ -56,7 +56,6 @@ export type Hendelse =
   | {
       art: 'svar';
       dag: string;
-      lagtTil: boolean;
       brev: string;
       /** Kravversjonen svaret gjelder, eller `null` når det bare gjelder et varsel. */
       krav: string | null;
@@ -114,22 +113,14 @@ interface Standpunkt {
   grunn?: string;
   /** `null` når byggherren har gitt den opp, sagt at varselet kom i tide eller svart nei. */
   innsigelse: Fremsatt | null;
-  /** Punkt 8: svaret nevnte bare en annen kravpost med det samme varselet. */
-  uavklartForAndre?: boolean;
   /** Når svaret med standpunktet ble sendt, som plass i rekkefølgen. */
   plass: number;
-  dag: string;
-  lagtTil: boolean;
 }
 
 type Svar = Extract<Hendelse, { art: 'svar' }>;
 interface Utfall {
   innsigelse: Fremsatt;
   maa: boolean;
-  dag: string;
-  lagtTil: boolean;
-  /** Innsigelsen er gjort for den samme kravposten eller for varselet selv. */
-  egen: boolean;
 }
 
 const erKravposthjemmel = (h: Hjemmel): h is Kravposthjemmel => h === '34.3.3' || h === '34.4';
@@ -178,14 +169,9 @@ function regnesFra(s: Standpunkt, q: Varslet): 'det samme' | 'noe nytt' | 'ukjen
   }
 }
 
-/** Innsigelsene mot varslene i kravene som står, nå eller på en dag. */
-export function innsigelseneEtterVedtakene(
-  hendelser: readonly Hendelse[],
-  dag: string | null
-): Innsigelse[] {
-  const sendt = hendelser
-    .filter((h) => dag === null || h.dag <= dag)
-    .sort((a, b) => (a.dag < b.dag ? -1 : a.dag > b.dag ? 1 : 0));
+/** Innsigelsene mot varslene i kravene som står. */
+export function innsigelseneEtterVedtakene(hendelser: readonly Hendelse[]): Innsigelse[] {
+  const sendt = hendelser;
   /** Når varselet ble gitt, som plass i rekkefølgen. */
   const gitt = (varsel: string) =>
     sendt.findIndex((h) => (h.art === 'varsel' || h.art === 'krav') && h.id === varsel);
@@ -210,7 +196,6 @@ export function innsigelseneEtterVedtakene(
   const utfallet = (q: Varslet): Utfall | null => {
     const gir = (av: readonly Standpunkt[], maa: boolean): Utfall => {
       const s = [...av].sort((a, b) => a.innsigelse!.plass - b.innsigelse!.plass)[0];
-      const { dag, lagtTil } = s;
       const uklarDato =
         maa &&
         av.some((x) => x.varsel !== q.varsel) &&
@@ -218,9 +203,6 @@ export function innsigelseneEtterVedtakene(
       return {
         innsigelse: { ...s.innsigelse!, ...(uklarDato && { uklarDato }) },
         maa,
-        dag,
-        lagtTil,
-        egen: s.emne === q.emne || s.emne === null,
       };
     };
     const sagt = eget(q.hjemmel, q.emne, q.varsel);
@@ -239,9 +221,7 @@ export function innsigelseneEtterVedtakene(
       return fra === 'det samme' || (fra === 'ukjent' && s.emne === q.emne);
     });
     if (motVarselet.length) {
-      const staar = motVarselet.filter(
-        (s) => regnesFra(s, q) === 'det samme' && !s.uavklartForAndre
-      );
+      const staar = motVarselet.filter((s) => regnesFra(s, q) === 'det samme');
       if (staar.length) return gir(staar, false);
       return gir([...motVarselet, ...motEtAnnet], true);
     }
@@ -250,17 +230,14 @@ export function innsigelseneEtterVedtakene(
     return motEtAnnet.length ? gir(motEtAnnet, true) : null;
   };
 
-  type Om = Pick<Standpunkt, 'hjemmel' | 'emne' | 'varsel' | 'grunn' | 'uavklartForAndre'>;
+  type Om = Pick<Standpunkt, 'hjemmel' | 'emne' | 'varsel' | 'grunn'>;
   const si = (
     svar: Svar,
     plass: number,
-    { hjemmel, emne, varsel, grunn, uavklartForAndre }: Om,
+    { hjemmel, emne, varsel, grunn }: Om,
     iTide: boolean,
     foer: Utfall | null
   ) => {
-    // OV-U104 og VS-U96 punkt 7: er rekkefølgen samme dag ukjent, står innsigelsen.
-    const sammeDag = foer !== null && foer.egen && foer.dag === svar.dag;
-    if (iTide && sammeDag && (foer.lagtTil || svar.lagtTil)) return;
     // Punkt 11: er det nye varselet gitt etter innsigelsen, er svaret en innsigelse mot det varselet.
     const beholder = foer && !(foer.maa && gitt(varsel) > foer.innsigelse.plass);
     const nytt: Standpunkt = {
@@ -268,11 +245,8 @@ export function innsigelseneEtterVedtakene(
       emne,
       varsel,
       grunn,
-      uavklartForAndre,
       plass,
       innsigelse: iTide ? null : beholder ? foer.innsigelse : { brev: svar.brev, plass },
-      dag: svar.dag,
-      lagtTil: svar.lagtTil || (sammeDag && foer.lagtTil),
     };
     // Punkt 12: etter bestemmelsene uten kravpost er innsigelsen gitt opp, også mot det forrige varselet.
     if (iTide && !erKravposthjemmel(hjemmel))
@@ -295,7 +269,7 @@ export function innsigelseneEtterVedtakene(
     }
     const forrige = eget(hjemmel, null, varsel);
     const foer = forrige?.innsigelse
-      ? { ...forrige, innsigelse: forrige.innsigelse, maa: false, egen: true }
+      ? { ...forrige, innsigelse: forrige.innsigelse, maa: false }
       : null;
     si(svar, plass, { hjemmel, emne: null, varsel }, iTide, foer);
   };
@@ -317,18 +291,12 @@ export function innsigelseneEtterVedtakene(
       nevnt.add(noekkel(q));
       if (u.iTide) gittOpp.push(q);
     }
-    const uavklartForAndre = (q: Varslet) =>
-      svar.lagtTil &&
-      q.hjemmel === '34.3.3' &&
-      iKravet.some(
-        (x) => x.hjemmel === q.hjemmel && x.varsel === q.varsel && !nevnt.has(noekkel(x))
-      );
     for (const q of varslede.filter((q) => nevnt.has(noekkel(q)))) {
       const iTide = gittOpp.includes(q);
       // Punkt 3 og 12: en innsigelse som sto og er gitt opp, er gitt opp også mot det forrige varselet til
       // kravposten. Et nei når byggherren må ta stilling, gir den ikke opp.
       const sto = foer.get(noekkel(q));
-      if (iTide && sto && !sto.maa && !(sto.dag === svar.dag && (sto.lagtTil || svar.lagtTil)))
+      if (iTide && sto && !sto.maa)
         for (const s of standpunkter)
           if (
             s.hjemmel === q.hjemmel &&
@@ -336,14 +304,7 @@ export function innsigelseneEtterVedtakene(
             s.innsigelse?.brev === sto.innsigelse.brev
           )
             s.innsigelse = null;
-      const egenInnsigelse = eget(q.hjemmel, q.emne, q.varsel)?.innsigelse;
-      si(
-        svar,
-        plass,
-        { ...q, uavklartForAndre: !iTide && !egenInnsigelse && uavklartForAndre(q) },
-        iTide,
-        foer.get(noekkel(q))!
-      );
+      si(svar, plass, q, iTide, foer.get(noekkel(q))!);
     }
     for (const q of iKravet) {
       if (q.hjemmel !== '34.4' || nevnt.has(noekkel(q)) || foer.get(noekkel(q))?.maa) continue;

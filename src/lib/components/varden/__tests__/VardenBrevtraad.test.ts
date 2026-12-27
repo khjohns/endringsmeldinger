@@ -2,7 +2,13 @@ import { expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
-import { MERKING, linje, medVederlag, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
+import {
+  MERKING,
+  SAK,
+  linje,
+  medVederlag,
+  skrevet,
+} from '#lib/kjernesak/__tests__/provejournal.ts';
 import { utledJournal } from '#kjerne/sakstyper/register.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Avsnitt } from '#kjerne/typer.ts';
@@ -84,7 +90,7 @@ it('viser det nyeste brevet i vederlagstråden til høyre (BF-08, #2242)', async
 });
 
 it('viser det nyeste brevet med tekst i fristtråden til høyre også når et senere brev i et annet spor har tekst (BF-45, #2242)', async () => {
-  const demosak = lagDemosak(finnForloep('BF-45')!, 'bh-har-registrert-fremdriftsplanen', 'TE');
+  const demosak = lagDemosak(finnForloep('BF-45')!, 'te-har-mottatt-svaret', 'TE');
   const journal = skrevet(demosak.journal(), 'TE', {
     type: 'krav',
     spor: 'vederlag',
@@ -202,14 +208,39 @@ it('der panelet er felt inn, har fanen med uleste prikken og «1 ulest» for skj
   expect(document.querySelector('.saksrader')).not.toBeNull();
 });
 
-it('tittelen på registrert korrespondanse åpner registreringene til høyre og merker den lest (U-16 i BF-49, #2561)', async () => {
-  const demosak = lagDemosak(finnForloep('BF-45')!, 'bh-har-registrert-fremdriftsplanen', 'TE');
+it('tittelen på et dokument lagt til åpner registreringene til høyre og merker den lest (U-16 i BF-49, #2561)', async () => {
+  const vedlegg = { vedlegg_id: 'v-1', filnavn: 'plan.pdf', innhold_sha256: '0'.repeat(64) };
+  const journal = skrevet(
+    medVederlag,
+    'BH',
+    {
+      type: 'registrert_brev',
+      korrespondansetype: 'e_post',
+      innhold: [{ avsender: 'BH', art: 'annet', spor: 'forhold' }],
+      sendt: '2026-10-10',
+      beskrivelse: 'Oppdatert fremdriftsplan',
+      dokumentasjon: ['v-1'],
+    },
+    new Map([['v-1', vedlegg]])
+  );
   const registrerLesing = vi.fn(async () => ({ success: true as const }));
   const kjernesak = lagKjernesak({
-    sakId: demosak.sakId,
+    sakId: SAK,
     prosjektId: 'demo',
     part: 'TE',
-    hent: async (...args) => ({ ...(await demosak.hent(...args)), leste_brev: [] }),
+    hent: async () => ({
+      versjon: journal.at(-1)!.versjon,
+      part: 'TE',
+      visning: null as never,
+      journal: journal.map(linje),
+      leveringsoppdrag: [],
+      catenda_lenke: null,
+      sakskode: null,
+      kontraktsforkortelse: null,
+      kan_foreslaa_sakskode: false,
+      merking: MERKING,
+      leste_brev: [],
+    }),
     registrerLesing,
   });
   await kjernesak.last();
@@ -220,15 +251,15 @@ it('tittelen på registrert korrespondanse åpner registreringene til høyre og 
   expect(within(rad).getByText('ulest')).toBeVisible();
   await fireEvent.click(within(rad).getByRole('button', { name: TRAADEN.hva(registrert) }));
   await waitFor(() => expect(within(rad).queryByText('ulest')).toBeNull());
-  expect(registrerLesing).toHaveBeenCalledWith(demosak.sakId, registrert.id, 'demo');
+  expect(registrerLesing).toHaveBeenCalledWith(SAK, registrert.id, 'demo');
   expect(rad).toHaveAttribute('aria-current', 'true');
-  const panel = within(screen.getByRole('region', { name: 'Lagt til korrespondanse' }));
+  const panel = within(screen.getByRole('region', { name: 'Dokument lagt til' }));
   expect(
     panel.getByRole('region', { name: `Registreringene av ${TRAADEN.hva(registrert)}` })
   ).toBeVisible();
   // Arkhodet teller alle oppføringene i tråden som vises, og et registrert ark har ingen PDF.
   expect(panel.getByRole('heading', { level: 2 })).toHaveTextContent(
-    /^Lagt til korrespondanse · \d+ av \d+$/
+    /^Dokument lagt til · \d+ av \d+$/
   );
   expect(panel.queryByRole('button', { name: 'Last ned brevet som PDF' })).toBeNull();
 });

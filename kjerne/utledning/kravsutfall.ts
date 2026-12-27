@@ -2,6 +2,7 @@ import type { GodtattInnsigelse, Kravspor, Kravsutfall, Standpunkt } from '../ty
 import { innholdIFristen, erInnsigelseIFristen, utregningIFristen } from '../spor/frist/format.ts';
 import {
   kravposterI,
+  venterPaaTilbud,
   erInnsigelseIVederlaget,
   utregningIVederlaget,
 } from '../spor/vederlag/format.ts';
@@ -68,7 +69,9 @@ export function utfalletIKravsporet(
           p.oppgjoersform === 'tilbud'
             ? { beloep: p.beloep! }
             : { form: p.oppgjoersform, ...(p.justert ? { justert: true as const } : {}) },
-        godtatt: ledd.oppgjoer ?? { beloep: ledd.beloep ?? 0 },
+        godtatt: venterPaaTilbud(svar, p.id)
+          ? { venter_paa: 'tilbud' as const }
+          : (ledd.oppgjoer ?? { beloep: ledd.beloep ?? 0 }),
         ...(innsigelser.length ? { innsigelser } : {}),
       };
     }),

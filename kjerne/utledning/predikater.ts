@@ -3,6 +3,7 @@
  */
 
 import { type Krav, type Kravspor, KRAVSPOR, type Spor, type Svar, erKravspor } from '../typer.ts';
+import { venterPaaTilbud } from '../spor/vederlag/format.ts';
 import { enighetenOm } from './aksepten.ts';
 import {
   alleKravene,
@@ -16,11 +17,23 @@ import type { Utledning } from './typer.ts';
 
 /**
  * Om enigheten i sporet har virkning (GR-U7, MM-U3 (opphevet av MM-U50)): `betinget` til vilkåret
- * er oppfylt, og `virksom` når det er det. `null` uten enighet om et krav som står.
+ * er oppfylt, og `virksom` når det er det. `null` uten enighet om et krav som står, og når en av
+ * kravpostene venter på tilbud (OV-U115 punkt 25). `poster` er ID-ene til kravpostene det spørres
+ * om. Uten den gjelder svaret hele sporet.
  */
-export function enighetensVirkning(u: Utledning, spor: Spor): 'betinget' | 'virksom' | null {
-  const e = u.spor[spor].enighet;
+export function enighetensVirkning(
+  u: Utledning,
+  spor: Spor,
+  poster?: readonly string[]
+): 'betinget' | 'virksom' | null {
+  const { enighet: e, gjeldendeSvar: svar } = u.spor[spor];
   if (!e) return null;
+  if (
+    spor === 'vederlag' &&
+    svar &&
+    (poster ? poster.some((id) => venterPaaTilbud(svar, id)) : venterPaaTilbud(svar))
+  )
+    return null;
   return e.grunnlag.vilkaar === null || u.forholdAvklart ? 'virksom' : 'betinget';
 }
 

@@ -1,0 +1,101 @@
+import type { Brevref } from '../lesing';
+import { brevref, brevrefMedDatoen, brevrefMedDatoenStor } from './felles';
+import { dato, haerdet, oppramset } from './format';
+
+/** Et varsel med datoen totalentreprenøren oppgir, og brevet eller dokumentet det står i. */
+export interface Varselref {
+  brev: Brevref;
+  dato: string;
+}
+
+const varselet = (v: Varselref) => brevrefMedDatoen(v.brev, v.dato);
+
+/** Det svaret gjelder når varselet er byttet eller datoen er rettet etter det. */
+const DET_GAMLE = {
+  varselet: 'det gamle varselet',
+  datoen: 'den gamle datoen',
+  begge: 'det gamle varselet og den gamle datoen',
+};
+export type DetGamle = keyof typeof DET_GAMLE;
+
+const fellesSkjematekster = {
+  forklaring: 'Forklaring',
+  kanIkkeLages: 'Brevet kan ikke lages ennå.',
+  seBrevet: 'Se brevet før sending',
+  tilbakeTil: 'utkastet',
+};
+const LUKKET = 'Saken står lukket.';
+
+/** Det korte brevet der totalentreprenøren bytter varselet eller retter datoen for det (VS-U146 punkt 11). */
+export const VARSELBREVET = haerdet({
+  /** Hva svaret gjelder etterpå. `kanGodtas` når totalentreprenøren kan godta svaret nå. */
+  svaretGjelder: (svar: Brevref, gammelt: DetGamle, kanGodtas: boolean) =>
+    `Svaret i ${brevref(svar)} gjelder ${DET_GAMLE[gammelt]} til byggherren har svart på nytt.${kanGodtas ? ' Totalentreprenøren kan fortsatt godta svaret.' : ''}`,
+  /** Under handlingen i «Det du kan gjøre nå». */
+  gjelder: (v: Varselref) => `Gjelder varselet i ${varselet(v)}.`,
+  paaberopelsen: 'Påberopelsen',
+  staarI: 'Varselet står i',
+  brevet: (v: Varselref) => brevrefMedDatoenStor(v.brev, v.dato),
+});
+
+export const VARSELBYTTE = haerdet({
+  ...fellesSkjematekster,
+  utfallet: 'Byttet endrer ikke utfallet, og påberopelsen sendes ikke på nytt.',
+  spoersmaal: 'Hvilket varsel bygger påberopelsen på?',
+  hjelp: (paaberopelsen: Varselref) =>
+    `Varselet må være sendt senest samme dag som påberopelsen, ${dato(paaberopelsen.dato)}.`,
+  mangler: 'Velg varselet påberopelsen bygger på.',
+  ingen:
+    'Saken har ingen andre varsler som er sendt senest samme dag som påberopelsen. Står varselet i et dokument, må du legge til dokumentet i saken først.',
+  forklaringHjelp: 'Forklaringen står i brevet under det nye varselet.',
+  forkastTekst:
+    'Valget og forklaringen du har skrevet i utkastet, slettes. Det kan ikke gjøres om.',
+  panel: 'Hovedlinjene i byttet',
+  panelTom: 'Velg det nye varselet, så står byttet her.',
+  linjeNy: (v: Varselref) => `Nytt varsel: ${varselet(v)}`,
+  linjeTidligere: (v: Varselref) => `Tidligere varsel: ${varselet(v)}`,
+  linjeForklaring: 'Forklaringen din står under det nye varselet',
+  sendTekst: 'Send byttet til byggherren',
+  kvittering: (v: Varselref) =>
+    `Byttet er sendt til byggherren. Påberopelsen bygger nå på varselet i ${varselet(v)}.`,
+});
+
+export const VARSELRETTING = haerdet({
+  ...fellesSkjematekster,
+  utfallet: (lukket: boolean) =>
+    `${lukket ? `${LUKKET} ` : ''}Rettingen endrer ikke utfallet, og påberopelsen sendes ikke på nytt.`,
+  oppgitt: 'Oppgitt dato',
+  dato,
+  nyDato: 'Ny dato for når varselet ble sendt',
+  datoHjelp: 'Datoen kan ikke være etter dagen påberopelsen ble sendt.',
+  skrivDatoen: 'Skriv datoen varselet ble sendt.',
+  uendret: (d: string) =>
+    `Totalentreprenøren har alt oppgitt ${dato(d)}. Skriv datoen varselet ble sendt.`,
+  etterPaaberopelsen: (paaberopelsen: Varselref) =>
+    `Datoen er etter påberopelsen i ${varselet(paaberopelsen)}. Skriv en dato fram til den dagen.`,
+  forklaringHjelp: 'Forklaringen står i brevet under den nye datoen.',
+  forkastTekst:
+    'Datoen og forklaringen du har skrevet i utkastet, slettes. Det kan ikke gjøres om.',
+  panel: 'Hovedlinjene i rettingen',
+  panelTom: 'Skriv den nye datoen, så står rettingen her.',
+  linjeNy: (d: string) => `Ny dato for når varselet ble sendt: ${dato(d)}`,
+  linjeTidligere: (d: string) => `Tidligere oppgitt ${dato(d)}`,
+  linjeForklaring: 'Forklaringen din står under den nye datoen',
+  iTidslinja: 'Varselet sendt',
+  sendTekst: 'Send rettingen til byggherren',
+  kvittering: (d: string, lukket: boolean) =>
+    `Rettingen er sendt til byggherren. Det står nå i saken at varselet ble sendt ${dato(d)}.${lukket ? ` ${LUKKET} Utfallet er det samme.` : ''}`,
+});
+
+/** Merket ved svaret når varselet er byttet eller datoen rettet etter det (VS-U146 punkt 11). */
+export const VARSELENDRINGEN = haerdet({
+  byttet: (fra: Varselref[], til: Varselref[]) =>
+    `Etter svaret har totalentreprenøren byttet varselet fra ${oppramset(fra.map(varselet))} til ${oppramset(til.map(varselet))}.`,
+  rettet: (fra: string, til: string) =>
+    `Etter svaret har totalentreprenøren rettet datoen for varselet fra ${dato(fra)} til ${dato(til)}.`,
+  gjelder: (gammelt: DetGamle, lukket: boolean) =>
+    `Svaret gjelder ${DET_GAMLE[gammelt]}${lukket ? '' : ' til byggherren har svart på nytt'}.`,
+  /** Leddene i datolinja ved svaret, som «oppdatert i brev 5». */
+  byttetI: 'varselet byttet i ',
+  rettetI: 'varseldatoen rettet i ',
+});

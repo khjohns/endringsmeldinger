@@ -18,7 +18,7 @@ import {
 } from '#kjerne/spor/vederlag/format.ts';
 import type { PostenISvaret } from '#kjerne/frosset/brevdeler.ts';
 import { postenISvaret } from '#kjerne/spor/vederlag/tekst.ts';
-import type { Avsnitt, Standpunkt, Standpunktsart, Svar } from '#kjerne/typer.ts';
+import type { Avsnitt, MenerOmVarselet, Standpunkt, Standpunktsart, Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { alleKravene } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Brevet, Brevref } from './lesing';
@@ -29,7 +29,7 @@ import type { Brevet, Brevref } from './lesing';
  */
 export type Innsigelsen =
   | { art: 'grunn'; grunn: Subsidiaergrunn; brev: Brevet }
-  | { art: 'varsel'; hjemmel: string; gjelder?: string }
+  | { art: 'varsel'; hjemmel: string; gjelder?: string; mener?: MenerOmVarselet }
   | { art: 'beregningsregel'; gjelder: string }
   | { art: 'spesifisering' }
   | { art: 'hindring' };
@@ -100,6 +100,7 @@ function innsigelsen(
     art: 'varsel',
     hjemmel: i.innsigelse,
     ...(i.innsigelse === '34.3.3' ? { gjelder: i.gjelder } : {}),
+    ...(s.art === 'rettidighet' && s.mener ? { mener: s.mener } : {}),
   });
 }
 

@@ -75,6 +75,7 @@ const forKravpost = (post: string | null | undefined) => (post ? ` for ${post}` 
 export const VEDERLAGSLINJENS_ORDLYD = {
   begrenset: (beloep: string, post?: string) =>
     `begrenset etter punkt 34.1.3 til ${beloep}${forKravpost(post)}`,
+  kreverTilbud: (post?: string) => `krever spesifisert tilbud${forKravpost(post)}`,
   tilbudetIkkeAkseptert: (post?: string) =>
     `tilbudet${forKravpost(post)} ikke akseptert (punkt 34.2.2)`,
   beregningsregelenIkkeGodtatt: (hjemmel: string, post?: string) =>
@@ -329,9 +330,11 @@ export const VEDERLAGET_I_BLANKETTEN = {
     'Byggherren godtar at enhetsprisene justeres.',
     ` ${OMFATTER_IKKE.justeringen}`,
   ] as [string, string],
-  bestriderJusteringen: (post: string | null): [string, string] => [
+  bestriderJusteringen: (post: string | null, kreverTilbud = false): [string, string] => [
     'Byggherren bestrider at enhetsprisene skal justeres',
-    post === null ? '.' : ` og mener at ${post} skal gjøres opp etter kontraktens enhetspriser.`,
+    post === null
+      ? '.'
+      : ` og mener at ${post} skal gjøres opp etter kontraktens enhetspriser.${kreverTilbud ? ` Byggherren krever at totalentreprenøren gir et spesifisert tilbud for ${post} (punkt 34.2.1 første ledd).` : ''}`,
   ],
   godkjentBeloep: 'Godkjent beløp',
 

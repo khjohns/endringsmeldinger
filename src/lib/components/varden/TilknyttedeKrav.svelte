@@ -23,7 +23,16 @@
     type Lagraden,
     type TilknyttetKrav,
   } from './lesing';
-  import { BETEGNELSE, FORHOLDET, FRISTEN, SPORNAVN, brevref, brevrefFra } from './tekster';
+  import { besvartIDokument, dokumentetSier } from './dokumentlista';
+  import {
+    BETEGNELSE,
+    DOKUMENTENE,
+    FORHOLDET,
+    FRISTEN,
+    SPORNAVN,
+    brevref,
+    brevrefFra,
+  } from './tekster';
 
   let {
     u,
@@ -48,11 +57,12 @@
       const siste = brevForLinja(brev, spor, b === 'trukket');
       // Et spor uten varsel eller krav står også, uten brev (U-6 i BF-51, OV-U125).
       const tomt = b === 'ingen_varsel_eller_krav';
+      const sier = dokumentetSier(u, spor, b);
       return b && (siste || tomt)
         ? [
             {
               ...tilknyttetKrav(u, spor),
-              betegnelse: BETEGNELSE[b],
+              betegnelse: sier ? DOKUMENTENE.sier[sier].betegnelse : BETEGNELSE[b],
               trukket: b === 'trukket',
               tomt,
               siste,
@@ -231,7 +241,11 @@
                   {:else}
                     <p class="delhode">
                       <span class="part">{FORHOLDET.byggherren}</span>
-                      <span class="verdi dempet">{FORHOLDET.ikkeSvart}</span>
+                      <span class="verdi dempet"
+                        >{besvartIDokument(u, k.spor)
+                          ? DOKUMENTENE.sier.besvart.betegnelse
+                          : FORHOLDET.ikkeSvart}</span
+                      >
                     </p>
                   {/if}
                 </div>{/if}

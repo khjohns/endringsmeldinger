@@ -5,7 +5,12 @@
  * rettslig har avtalt (EO-U59). Rapporten (#3098) leser dem.
  */
 
-import { harInnhold, kravetErTrukketForSeg, paaberopelsenErTrukket } from './bortfallet.ts';
+import {
+  harInnhold,
+  kravetErTrukketForSeg,
+  kravetFaltMedInnsigelsen,
+  paaberopelsenErTrukket,
+} from './bortfallet.ts';
 import { avsluttetAvTe } from './predikater.ts';
 import { beloep, tilTall, type Oere } from '../regler/beloep.ts';
 import { fasteBeloepIKravet, krevdIVederlaget } from '../spor/vederlag/format.ts';
@@ -104,6 +109,7 @@ export type Stilling =
   | 'trukket'
   | 'paaberopelsen_trukket'
   | 'avslaget_paa_forholdet_godtatt'
+  | 'falt_bort'
   | 'ikke_krevd';
 
 /** En KOE i telleregelen. */
@@ -357,6 +363,7 @@ function stillingen(u: Utledning, spor: Kravspor, bestrider: boolean): Stilling 
     if (paaberopelsenErTrukket(u)) return 'paaberopelsen_trukket';
     if (avsluttetAvTe(u)) return 'avslaget_paa_forholdet_godtatt';
     if (kravetErTrukketForSeg(u, spor)) return 'trukket';
+    if (kravetFaltMedInnsigelsen(u, spor)) return 'falt_bort';
   }
   if (!harInnhold(s)) return 'ikke_krevd';
   if (u.inngaarIEndringsordre) return 'inngaar_i_endringsordre';
@@ -375,8 +382,6 @@ function koen({ sakId: sak, u }: SakITellingen): KoenITellingen {
   const vederlag = stillingen(u, 'vederlag', bestrider);
   const frist = stillingen(u, 'frist', bestrider);
   const kravene = new Set(kraveneSomStaar(u).map((k) => k.gjelder));
-  // GR-U7: en betinget enighet er ikke nok, fordi forholdet da fortsatt er omtvistet.
-  const enige = enighetensVirkning(u, 'vederlag') === 'virksom';
   const krav = u.spor.vederlag.gjeldendeKrav;
   const { sum, utenFastBeloep } =
     krav && (vederlag === 'krevd' || vederlag === 'uten_beloep')
@@ -394,6 +399,9 @@ function koen({ sakId: sak, u }: SakITellingen): KoenITellingen {
           differansene: (['vederlagsjustering', 'produktivitet'] as const).flatMap((g) => {
             const iGruppen = bestridt.filter((b) => gruppen(b) === g);
             const krav = kravetIGruppen(u, g).filter((k) => kravene.has(k.post.gjelder));
+            // GR-U7: en betinget enighet er ikke nok, fordi forholdet da fortsatt er omtvistet.
+            const poster = krav.map((k) => k.post.gjelder);
+            const enige = enighetensVirkning(u, 'vederlag', poster) === 'virksom';
             return iGruppen.length ? [differansen(krav, iGruppen, enige)] : [];
           }),
           fristkrav:

@@ -11,14 +11,13 @@ import { sakensKode } from '#kjerne/format/brevet.ts';
 import { forlengetFrist } from '#kjerne/regler/hverdager.ts';
 import {
   betegnelsen,
-  dageneILagene,
   erInnsigelseIFristen,
   gjelderHeleFristkravet,
   innholdIFristen,
   innsigelsenIFristen,
   utregningIFristen,
 } from '#kjerne/spor/frist/format.ts';
-import type { Krav, Standpunkt, Svar } from '#kjerne/typer.ts';
+import type { Krav, Standpunkt } from '#kjerne/typer.ts';
 import { alleKravene, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Fristdato } from '#lib/kjernesak/brevtekst.ts';
@@ -35,8 +34,7 @@ export interface Fristlaget {
   /** Innsigelsene laget gjelder hvis ikke fører frem, som raden heter etter (U-4). */
   vilkaar: Svarlaget['vilkaar'];
   heller: boolean;
-  /** `null` når svaret ikke oppgir dagene byggherren måtte forstå (VS-U88 punkt 11). */
-  dager: number | null;
+  dager: number;
 }
 
 /** En frist i kravet som gjelder, med dagene i kravet og i lagene som er ulike per frist (U-4). */
@@ -126,10 +124,8 @@ export function kravetOgSvaretIFristen(
   const rader = new Map(utregningIFristen(svar.utregning).frister.map((r) => [r.gjelder, r]));
   const sporlag = Math.max(0, ...[...rader.values()].map((r) => r.lag.length));
   const lagene = lageneISvaret(u, svar, alle, sporlag, 'dager', innsigelsenIFristen);
-  const dagerI = (gjelder: string, l: Svarlaget): number | null | undefined => {
-    const laget = l.iSporet < 1 ? undefined : rader.get(gjelder)?.lag[l.iSporet - 1];
-    return laget && (laget.dager ?? null);
-  };
+  const dagerI = (gjelder: string, l: Svarlaget): number | undefined =>
+    l.iSporet < 1 ? undefined : rader.get(gjelder)?.lag[l.iSporet - 1]?.dager;
   const felles = lagene.flatMap((l): Felleslaget[] => {
     if (!gjelderAlle(l)) {
       const standpunkter = l.standpunkter.filter(forAlleFristene);
@@ -137,7 +133,7 @@ export function kravetOgSvaretIFristen(
     }
     const dagene = new Set(frister.map((f) => dagerI(f.id, l)));
     const [dager] = dagene;
-    return [{ ...l, dager: dagene.size === 1 && dager !== undefined ? dager : null }];
+    return [{ ...l, dager: dagene.size === 1 ? (dager ?? null) : null }];
   });
   const perFrist = lagene
     .filter((l) => !gjelderAlle(l))
@@ -214,14 +210,12 @@ export function gjeldendeFrist(fristId: number | null, { datoer }: Fristtabellen
 }
 
 /** Ny frist ved dagene, regnet fra gjeldende frist (G-4, U-5), eller `null` uten dager eller dato. */
-export const nyFrist = (gjeldende: GjeldendeFrist, dager: number | null): string | null =>
-  gjeldende?.art === 'kjent' && dager !== null && dager > 0
-    ? forlengetFrist(gjeldende.dato, dager)
-    : null;
+export const nyFrist = (gjeldende: GjeldendeFrist, dager: number): string | null =>
+  gjeldende?.art === 'kjent' && dager > 0 ? forlengetFrist(gjeldende.dato, dager) : null;
 
 /** Det største antallet dager i kravet og lagene, som skalaen er felles for (U-2). */
 export const stoerstAntall = (k: KravetOgSvaretIFristen): number =>
-  Math.max(0, ...k.frister.flatMap((f) => [f.krevd, ...f.lagene.map((l) => l.dager ?? 0)]));
+  Math.max(0, ...k.frister.flatMap((f) => [f.krevd, ...f.lagene.map((l) => l.dager)]));
 
 /** Dagene i hvert krav i fristen, etter brevet med kravet, i rekkefølgen i brevet (U-12). */
 export function kravdagene(
@@ -237,24 +231,6 @@ export function kravdagene(
       })),
     ])
   );
-}
-
-/** Fristene svaret ikke har noe antall dager for i det første laget (VS-U88 punkt 11). */
-export const fristerUtenDager = (svar: Pick<Svar, 'utregning'>): string[] =>
-  'frister' in svar.utregning
-    ? [...dageneILagene(svar.utregning)].flatMap(([frist, [foerste]]) =>
-        foerste === null ? [frist] : []
-      )
-    : [];
-
-/** Betegnelsene på `fristerUtenDager`, eller ingen når det gjelder alle fristene i kravet. */
-export function fristnavnUtenDager(svar: Svar, krav: readonly Krav[]): string[] {
-  const uten = new Set(fristerUtenDager(svar));
-  const kravet = krav.find((k) => k.id === svar.gjelder);
-  const frister = kravet ? innholdIFristen(kravet).frister : [];
-  return uten.size === frister.length
-    ? []
-    : frister.flatMap((f) => (uten.has(f.id) ? [betegnelsen(f)] : []));
 }
 
 /**

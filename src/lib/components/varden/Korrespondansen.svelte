@@ -1,8 +1,6 @@
 <!--
-  Korrespondansen sendt utenfor løsningen: varselet i skjemaet for ny sak, fristkravet og
-  vederlagskravet, og kravet, svaret eller aksepten som legges til (OV-U98). Typen, datoen det ble
-  sendt, sendemåten for et brev (U-1 i BF-49), dokumentet og den korte beskrivelsen (OV-U79, VS-U34, VS-U38, A1 i
-  #2056). Skjemaet gir ID-en til hvert felt, så
+  Dokumentet partene har sendt eller fått utenfor løsningen (OV-U150 punkt 2): typen, datoen det ble
+  sendt, sendemåten for et brev (U-1 i BF-49), filen (OV-U153) og den korte beskrivelsen. Skjemaet gir ID-en til hvert felt, så
   oppsummeringen av feilene kan flytte fokus dit.
 -->
 <script lang="ts">
@@ -23,7 +21,6 @@
     endret = () => {},
     kapittelB = false,
     hva = 'varsel',
-    etterTypen,
     foerBeskrivelsen,
     dokumentetNaar,
   }: {
@@ -43,9 +40,7 @@
     kapittelB?: boolean;
     /** Det korrespondansen er etter kontrakten, som bestemmer ordene (OV-U80). */
     hva?: Korrespondansehva;
-    /** Feltet etter typen, som avsenderen i skjemaet for korrespondanse lagt til (U-1 i BF-49). */
-    etterTypen?: Snippet;
-    /** Det skjemaet spør om før beskrivelsen, som kategorien (prototypen `#reg-skjema`). */
+    /** Det skjemaet spør om før beskrivelsen: punktene i dokumentet (OV-U150 punkt 2). */
     foerBeskrivelsen?: Snippet;
     /** Hjelpen ved dokumentet når den også sier når det legges i saken og i Catenda (#3224). */
     dokumentetNaar?: string;
@@ -74,7 +69,6 @@
     }
     feil={feil('type')}
   />
-  {@render etterTypen?.()}
   <Datofelt
     id={id('dato')}
     etikett={KORRESPONDANSEN.dato}

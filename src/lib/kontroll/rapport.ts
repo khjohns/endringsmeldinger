@@ -13,7 +13,11 @@ import type {
   Rapportsummer,
 } from '../../../kjerne/utledning/rapport.ts';
 import type { Stilling } from '../../../kjerne/utledning/telling.ts';
-import type { Enighetsvirkning, Saksbetegnelse } from '../../../kjerne/utledning/visning.ts';
+import {
+  FEILET_VED_VARSELET,
+  type Enighetsvirkning,
+  type Saksbetegnelse,
+} from '../../../kjerne/utledning/visning.ts';
 
 /** En sak i rapporten med det lagringen vet om den. */
 export interface SakIRapporten {
@@ -56,6 +60,7 @@ export const STILLINGENE: Record<Stilling, { telles: boolean; i_summene: string 
     telles: false,
     i_summene: 'Nei, avslaget på forholdet er godtatt',
   },
+  falt_bort: { telles: false, i_summene: 'Nei, falt bort' },
   ikke_krevd: { telles: false, i_summene: 'Ikke krevd' },
 };
 
@@ -122,11 +127,11 @@ const SVARET_ETTER_31_3 = {
 export function forholdssvaret({ gruppe, underkategori, forhold }: Koerad): string | null {
   if (forhold.uten_svar) return SVAR_IKKE_REGISTRERT;
   if (!forhold.svar || !gruppe) return null;
-  const { resultat, subsidiaert } = forhold.svar;
+  const { resultat, mener_om_varselet: mener } = forhold.svar;
   const ordene = underkategori === 'endringsordre' ? SVARET_ETTER_31_3 : FORHOLDSSVARET[gruppe];
   const svaret = resultat === 'paalegg_frafalt' ? 'Frafaller pålegget' : ordene[resultat];
-  return subsidiaert
-    ? `Gjør gjeldende at varselet kom for sent. Subsidiært: ${svaret.charAt(0).toLowerCase()}${svaret.slice(1)}`
+  return mener
+    ? `Gjør gjeldende at varselet ${FEILET_VED_VARSELET[mener]}. Subsidiært: ${svaret.charAt(0).toLowerCase()}${svaret.slice(1)}`
     : svaret;
 }
 
