@@ -294,13 +294,13 @@ describe('rettet dato for varselet (VS-U146 punkt 11 og 17)', () => {
     const { s, d } = byggetPaaDokumentet();
     const brevet = s.send('TE', rett(d.varsel, '2026-09-18'));
     expect(tekst(brevet)).toBe(
-      'Totalentreprenøren oppgir nå at varselet etter punkt 32.2 i totalentreprenørens brev av 20. september 2026 ble sendt 18. september 2026. I brev K201-KOE-017-01 av 3. oktober 2026 oppga totalentreprenøren 20. september 2026.'
+      'Totalentreprenøren har i brev K201-KOE-017-01 av 3. oktober 2026 oppgitt at varselet etter punkt 32.2 i totalentreprenørens brev av 20. september 2026 ble sendt 20. september 2026. Datoen er feil. Varselet ble sendt 18. september 2026.'
     );
     expect(String(brevet.data.brevtittel).replaceAll('\u00a0', ' ')).toBe(
       'Retting av datoen for varselet etter punkt 32.2 i sak KOE-17'
     );
     expect(tekst(s.send('TE', rett(d.varsel, '2026-09-19')))).toContain(
-      'I brev K201-KOE-017-02 av 4. oktober 2026 oppga totalentreprenøren 18. september 2026.'
+      'har i brev K201-KOE-017-02 av 4. oktober 2026 oppgitt at varselet etter punkt 32.2 i totalentreprenørens brev av 18. september 2026 ble sendt 18. september 2026.'
     );
   });
 
@@ -310,6 +310,15 @@ describe('rettet dato for varselet (VS-U146 punkt 11 og 17)', () => {
     expect(s.avvist('TE', rett(d.varsel, '2026-09-18'))).toBe('DATOEN_ER_UENDRET');
     s.send('TE', rett(d.varsel, '2026-09-20'));
     expect(varslene(s)[0]!.henvisning.dato).toBe('2026-09-20');
+  });
+
+  it('avgjør hvilket varsel som kom først, når påberopelsen bygger på flere', () => {
+    const s = sak();
+    const [a, b] = [leggTil(s), leggTil(s)];
+    s.send('TE', { ...PAABEROPELSE, varsler: [den(a), den(b, '2026-09-22')] });
+    expect(varslene(s).map((v) => v.id)).toEqual([a.varsel, b.varsel]);
+    s.send('TE', rett(a.varsel, '2026-09-25'));
+    expect(varslene(s).map((v) => v.id)).toEqual([b.varsel, a.varsel]);
   });
 
   it('avviser den samme datoen, og en etter påberopelsen', () => {
@@ -449,6 +458,19 @@ describe('leseren forstår ikke et brev som ikke henger sammen med saken (MM-U2)
     const s = bygg();
     expect(grunnene(s, () => {})).toEqual([]);
     expect(grunnene(s, endre)).toContainEqual(expect.stringContaining(grunnen));
+  });
+
+  it('rettingen er av datoen for et varsel i et brev, som løsningen har satt (VS-U146 punkt 11)', () => {
+    const { s, d } = medDokumentet();
+    const [paaberopelsen] = varslene(s);
+    s.send('TE', bytt(paaberopelsen!.id, den(d)));
+    s.send('TE', rett(d.varsel, '2026-09-18'));
+    expect(grunnene(s, () => {})).toEqual([]);
+    const endre = (x: Data) => {
+      x.varsel = paaberopelsen!.id;
+      x.fra = paaberopelsen!.henvisning.dato;
+    };
+    expect(grunnene(s, endre)).toContainEqual(expect.stringContaining('ikke har oppgitt'));
   });
 
   it.each<[string, () => Sak]>([

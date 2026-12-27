@@ -234,7 +234,7 @@ endringsordre og forsering.
   merking sperrer ikke trekket
   ([OV-U7](plans/vedtak.md#ov-u7), #587). En hendelse som strider mot enigheten, leses etter
   [MM-U18](plans/vedtak.md#mm-u18) (`strid` i
-  [`registreringen.ts`](../kjerne/utledning/registreringen.ts), #326).
+  [`striden.ts`](../kjerne/utledning/striden.ts), #326).
 
 ### § 32.3 annet ledd — passivitet
 

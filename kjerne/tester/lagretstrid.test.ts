@@ -3,6 +3,7 @@
  * avviser slike brev, så testene legger raden inn i journalen utenom dem.
  */
 
+import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import type { Journalrad, Part } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
@@ -97,6 +98,40 @@ describe('en aksept av et svar totalentreprenøren alt har godtatt (GR-U8)', () 
       else expect(grunnene(s)).toEqual([]);
     }
   );
+});
+
+describe('et brev om noe som ikke lenger kan godtas eller besvares', () => {
+  it('et svar på et krav etter at det er falt bort (OV-U144)', () => {
+    const s = sakMedKrav();
+    const rad = raden(s, 'BH', { type: 'brev', svar: [delvis(s)] });
+    const uten = [...s.journal];
+    leggInn(s, rad);
+    expect(grunnene(s), 'kontroll: før trekket').toEqual([]);
+    s.journal.splice(0, s.journal.length, ...uten);
+    s.send('TE', { type: 'trekk', spor: 'vederlag' });
+    expect(grunnene(s), 'kontroll: uten svaret').toEqual([]);
+    leggInn(s, rad);
+    expect(grunnene(s)).toContain('et svar på et krav etter at det er falt bort (OV-U144)');
+  });
+
+  it.each([
+    ['avslaatt', []],
+    ['paalegg_frafalt', ['en aksept av et frafall (GR-U9)']],
+  ])('en aksept av et svar som senere er revidert, og som var %s (GR-U9)', (resultat, grunner) => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const svaret = (r: string) =>
+      svar('forhold', s.krav('forhold'), { resultat: r, grunnlag_varslet_i_tide: true });
+    s.send('BH', { type: 'brev', svar: [svaret(resultat)] });
+    const { id } = s.u().spor.forhold.gjeldendeSvar!;
+    s.send('BH', { type: 'revisjon', erstatter: id, svar: svaret('godkjent') });
+    s.rad('TE', {
+      utsagn: [
+        { id: randomUUID(), art: 'aksept', gjelder: id, regelversjon: KJERNE.regler.versjon },
+      ],
+    });
+    expect(grunnene(s)).toEqual(grunner);
+  });
 });
 
 describe('et utsagn som viser til noe det ikke kan gjelde', () => {

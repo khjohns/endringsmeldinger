@@ -132,7 +132,6 @@ sted = ["kjerne/spor/vederlag/kommando.ts:medKravposter"]
 belegg = ["OV-U119"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 (samler OV-U119): Et krav lagt til er bare dokumentasjon og har ingen kravposter i løsningen."
-dekker = ["M:F2011e"]
 
 [[regel]]
 id = "VK-12"
@@ -236,7 +235,6 @@ belegg = ["OV-U118", "OV-U120", "OV-U104", "VS-U115"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og VS-U146 punkt 9 og 10: Et krav lagt til virker ikke, og totalentreprenøren sier selv hvilket brev eller dokument som er varselet (VE-02)."
 tema = ["samme dag"]
-dekker = ["M:F2011a", "M:F2011m", "M:F2011p", "M:F2509k", "M:F2509l", "M:F3411h"]
 
 [[regel]]
 id = "VK-20"
@@ -248,7 +246,6 @@ endring = "Gjelder hvert varsel, også et dokument og et brev i en annen sak, og
 dekning = "begge"
 i_det_nye = "ingenDatoErSenere, varselFoerKravet; VARSELET_ER_ETTER_KRAVET. Prøven har ikke dokumenter og rettinger."
 tema = ["samme dag", "flere saker"]
-dekker = ["M:F2766a"]
 
 [[regel]]
 id = "VK-21"
@@ -280,7 +277,6 @@ endring = "Kravposten kan vise til et brev, dokument eller tidligere krav som va
 dekning = "delvis"
 i_det_nye = "Valg av varsel: Modellen tillater et varsel kravposten ikke trenger. Prøven avviser det, men også brev etter en annen bestemmelse."
 tema = ["svaret, varslene og innsigelsene"]
-dekker = ["K:kjerne/spor/vederlag/kommando.ts:medVarslene:REGELBRUDD"]
 
 [[regel]]
 id = "VK-23"
@@ -305,7 +301,6 @@ belegg = ["OV-U98"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Et krav lagt til virker ikke og velger ikke varsel."
 tema = ["samme dag"]
-dekker = ["M:F2408c"]
 
 [[regel]]
 id = "VK-25"
@@ -316,7 +311,6 @@ utfall = "med videre"
 endring = "Hver kravpost sier uansett hvilke varsler den bygger på, og dokumentet kan velges for flere av dem."
 dekning = "modellen"
 i_det_nye = "varsleneKanStemme prøver hver kravpost for seg, med Sted.dokument."
-dekker = ["M:F539"]
 
 [[regel]]
 id = "VK-26"
@@ -344,7 +338,6 @@ endring = "Det legges til som et dokument og er dokumentasjon. Det er varsel for
 dekning = "delvis"
 i_det_nye = "Dokument som varsel: Sted.dokument i modellen, legg_til_dokument i prøven. Mangler vedlegget i kravbrevet."
 tema = ["dokumenter, innlegg og vedlegg"]
-dekker = ["M:F3224a"]
 
 [[regel]]
 id = "VK-28"
@@ -358,7 +351,6 @@ utfall = "med videre"
 dekning = "mangler"
 i_det_nye = "Dokument som varsel: Ingen filer eller gjenkjenning av samme dokument."
 tema = ["dokumenter, innlegg og vedlegg"]
-dekker = ["M:F542", "M:F2126a", "M:F3224b", "M:F3224c"]
 
 [[regel]]
 id = "VK-29"
@@ -370,12 +362,6 @@ grunn = "Vedtaket sier at dokumentet har den datoen totalentreprenøren oppgir. 
 dekning = "mangler"
 i_det_nye = "Dokument som varsel: Ingen sammenlikning av opplysningene om dokumentet."
 tema = ["dokumenter, innlegg og vedlegg"]
-dekker = [
-  "M:F543",
-  "M:F2126b",
-  "M:F2609c",
-  "K:kjerne/spor/vederlag/kommando.ts:medDokumentvarslene:UGYLDIG_FORM",
-]
 
 [[regel]]
 id = "VK-30"
@@ -387,15 +373,6 @@ sted = [
 belegg = ["OV-U80", "OV-U84", "VS-U73"]
 utfall = "faller"
 grunn = "VS-U146 punkt 8 og 10: Det samme dokumentet kan være varsel etter flere bestemmelser og for flere krav. Totalentreprenøren viser til dokumentet som alt er i saken (VE-25 og DO-16)."
-dekker = [
-  "M:F719",
-  "M:F721",
-  "M:F628",
-  "M:F629",
-  "M:F2144a",
-  "M:F3224e",
-  "K:kjerne/spor/vederlag/kommando.ts:medVarslene:REGELBRUDD",
-]
 
 [[regel]]
 id = "VK-31"
@@ -406,7 +383,6 @@ utfall = "med videre"
 dekning = "mangler"
 i_det_nye = "Dokument som varsel: Ingen vedlegg i prøven."
 tema = ["dokumenter, innlegg og vedlegg"]
-dekker = ["M:F3224h", "M:F2144b"]
 
 [[regel]]
 id = "VK-32"
@@ -417,7 +393,6 @@ utfall = "med videre"
 endring = "Varselet knyttes til en bestemt kravpost for nedsatt produktivitet og forstyrrelser (OV-U152)."
 dekning = "prøven"
 i_det_nye = "VARSELET_TRENGS_IKKE. Modellen lar en vanlig kravpost vise til 34.1.3."
-dekker = ["M:F3224f"]
 
 [[regel]]
 id = "VK-33"
@@ -501,9 +476,6 @@ utfall = "faller"
 grunn = "OV-U150 punkt 1 (samler EO-U68): Den faste summen kunne bare komme fra et krav lagt til, og det virker ikke. Fast sum krever at byggherren har bedt om tilbud i et brev (EO-U69, VE-24)."
 tema = ["bestridelse og fradrag"]
 dekker = [
-  "M:F3231g",
-  "M:F3231h",
-  "K:kjerne/spor/vederlag/kommando.ts:motFradragUtenBeloep:KRAV_MOT_FRADRAGET_OEKT",
 ]
 
 [[regel]]
@@ -514,7 +486,7 @@ belegg = ["EO-U68", "EO-U70"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 (samler EO-U68 og EO-U70): En slik kravpost kunne bare komme fra et krav lagt til, og det virker ikke."
 tema = ["bestridelse og fradrag"]
-dekker = ["M:F3231l", "M:F3231n", "M:F3231o", "M:F3231s", "M:F3231t"]
+dekker = []
 
 [[regel]]
 id = "VK-40"
@@ -524,7 +496,6 @@ belegg = ["EO-U66"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 (samler EO-U66): Et krav lagt til er bare dokumentasjon."
 tema = ["bestridelse og fradrag"]
-dekker = ["M:F3231c"]
 
 [[regel]]
 id = "VK-41"
@@ -572,7 +543,7 @@ utfall = "med videre"
 endring = "Innsigelsen etter punkt 34.1.3 gjelder varslene kravposten viser til (VS-U146 punkt 9, VE-10). Innsigelsen etter punkt 34.1.2 er samlet og ikke knyttet til ett varsel (VS-U164)."
 dekning = "begge"
 i_det_nye = "kanGjoeres (varsler i kravposten); innsigelseneMot."
-dekker = ["M:F185", "M:F2762e"]
+dekker = ["M:F185"]
 
 [[regel]]
 id = "VK-44"
@@ -1197,11 +1168,7 @@ belegg = ["VS-U81", "VS-U119", "VS-U120"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og VS-U146 punkt 12: Et svar lagt til virker ikke, og hvert svar står for seg (VE-03)."
 dekker = [
-  "M:F2812d",
-  "M:F2825b",
-  "M:F2825c",
   "M:F2825h",
-  "X:kjerne/spor/vederlag/kommando.ts:lestMedIVederlaget",
 ]
 
 [[regel]]
@@ -1279,7 +1246,7 @@ utfall = "med videre"
 endring = "Sperren følger kravet som står, ikke svaret på det. Er kravet trukket, eller er varselet byttet så ikke noe krav bygger på det, kan varselet besvares for seg."
 dekning = "mangler"
 tema = ["svaret, varslene og innsigelsene"]
-dekker = ["M:F3411g"]
+dekker = []
 
 [[regel]]
 id = "VK-93"
@@ -1483,7 +1450,6 @@ belegg = ["VS-U86 punkt 9 og 12"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Et krav lagt til er bare dokumentasjon."
 tema = ["samme dag"]
-dekker = ["M:F2012l", "M:F2425a"]
 
 [[regel]]
 id = "VK-107"
@@ -1493,7 +1459,6 @@ belegg = ["VS-U146 punkt 17"]
 utfall = "med videre"
 dekning = "prøven"
 i_det_nye = "byggKravet kopierer varselet med datoen."
-dekker = ["M:F3224d"]
 
 [[regel]]
 id = "VK-108"
@@ -1642,7 +1607,6 @@ sted = ["kjerne/regler/svarkontroll.ts:kontrollerForholdet"]
 belegg = ["VS-U119", "VS-U96 punkt 9"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og VS-U146 punkt 12: Et svar lagt til virker ikke, og hvert svar står for seg."
-dekker = ["M:F2812g"]
 
 [[regel]]
 id = "VK-121"
@@ -1666,7 +1630,6 @@ sted = ["kjerne/regler/svarkontroll.ts:kontrollerSpesifiseringen"]
 belegg = ["VS-U88 punkt 11"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Et svar lagt til virker ikke."
-dekker = ["M:F3222e"]
 
 [[regel]]
 id = "VK-123"
