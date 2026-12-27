@@ -25,6 +25,7 @@ import {
   kunnskapsdatoTekst,
   tidligere,
   gjelderAnnenKravpost,
+  erSvarPaaVarselet,
   gjelderAnnetVarsel,
   utelates,
   varseletErVedlagt,
@@ -1466,6 +1467,19 @@ function innsigelsesdatoene(x: Rettidighet, sammenhengen: Svarsammenhengen): Bla
   );
 }
 
+/** Innsigelsen gjaldt varselet for seg, og ikke en annen kravpost (VS-U146 punkt 12). */
+const gjortISvarPaaVarselet = (
+  { hjemmel }: Rettidighet,
+  { kilde }: Extract<Blankettledd, { art: 'brevhenvisning' }>,
+  j: Journalen
+): boolean =>
+  j
+    .dokumentMed(kilde.dokument)!
+    .svar.filter((s) =>
+      s.standpunkter.some((p) => p.art === 'rettidighet' && p.hjemmel === hjemmel && !p.iTide)
+    )
+    .every((s) => erSvarPaaVarselet(s, j));
+
 /**
  * Standpunktet til det særskilte varselet eller varselet for en kravpost (BL-7, BL-13, LV-U109). `navn`
  * er posten, eller `null` i svaret på et varsel som står alene.
@@ -1483,7 +1497,9 @@ function varselruten(
     foer &&
     navn &&
     erKravpostvarselhjemmel(x.hjemmel) &&
-    gjelderAnnenKravpost(x, b.t.saken.innsigelseneFoer.uavklart)
+    gjelderAnnenKravpost(x, b.t.saken.innsigelseneFoer.uavklart) &&
+    (gjelderAnnetVarsel(x, b.t.saken.innsigelseneFoer.uavklart) ||
+      !gjortISvarPaaVarselet(x, foer, b.t.j))
   )
     return [
       felt(

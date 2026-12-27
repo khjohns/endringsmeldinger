@@ -278,3 +278,84 @@ it('det korte brevet og svaret navngir andre utgifter i et dokument', () => {
   );
   expect([laast(krav), laast(kort), laast(svar)]).toMatchSnapshot();
 });
+
+it.each([
+  ['34.1.2', {}, fast, { aksepterer: true, vurdering: 'godkjent' }, 'mot varselet i brev 2 av '],
+  [
+    '34.1.3',
+    { utgifter: 'produktivitet', gjelder: 'Stans' },
+    { ...fast, saerskilt: 'produktivitet' },
+    { aksepterer: true, vurdering: 'godkjent', saerskilt_varslet_i_tide: true },
+    'mot varselet om «Stans» i brev 2 av ',
+  ],
+  [
+    '34.3.3',
+    { arbeid: 'Graving' },
+    justert,
+    { aksepterer: true, varslet_i_tide: true, godtar_justering: true },
+    'for P1 mot varselet om «Graving» i brev 2 av ',
+  ],
+  [
+    '34.4',
+    { arbeid: 'Rigging' },
+    regning,
+    { aksepterer: true, varslet_i_tide: true },
+    'mot varselet før oppstart av regningsarbeidet for P1.',
+  ],
+] as const)(
+  'frafaller byggherren innsigelsen etter punkt %s fra et svar for seg, sier svaret på kravet det (VS-U146 punkt 12)',
+  (hjemmel, varselet, post, vurdering, mot) => {
+    const s = medSak();
+    const rad = s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel, ...varselet }] });
+    const varsel = (rad.data.utsagn as Data[])[0]!.id as string;
+    s.send('BH', {
+      type: 'brev',
+      svar: [
+        svar(
+          'vederlag',
+          varsel,
+          { varslet_i_tide: false, ...(hjemmel === '34.3.3' ? { godtar_justering: true } : {}) },
+          {},
+          null
+        ),
+      ],
+    });
+    s.send(
+      'TE',
+      vederlagskrav([hjemmel === '34.1.2' ? post : { ...post, varsler: [{ hjemmel, varsel }] }])
+    );
+    const tekst = laast(svarbrev(s, { P1: vurdering }, { hovedkrav_varslet_i_tide: true })).join(
+      ' '
+    );
+    expect(tekst).toMatch(/Byggherren gir opp innsigelsen i brev 3 av 4\. oktober 2026 /);
+    expect(tekst).toContain(mot);
+    expect(tekst).not.toContain('gjelder ikke P1');
+  }
+);
+
+it('gjaldt innsigelsen bare en annen kravpost, er den ikke frafalt (kontrollsak til VS-U146 punkt 12)', () => {
+  const s = medSak();
+  const rad = s.send('TE', {
+    type: 'send_varsel',
+    varsler: [{ hjemmel: '34.4', arbeid: 'Rigging' }],
+  });
+  const varsler = [{ hjemmel: '34.4', varsel: (rad.data.utsagn as Data[])[0]!.id }];
+  const post = { ...regning, varsler };
+  s.send('TE', vederlagskrav([post]));
+  svarbrev(s, { P1: { aksepterer: true, varslet_i_tide: false } });
+  const p1 = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id;
+  s.send(
+    'TE',
+    vederlagskrav([
+      { ...post, id: p1 },
+      { ...post, beskrivelse: 'Pumping' },
+    ])
+  );
+  const tekst = laast(
+    svarbrev(s, {
+      P1: { aksepterer: true, varslet_i_tide: false },
+      P2: { aksepterer: true, varslet_i_tide: true },
+    })
+  ).join(' ');
+  expect(tekst).not.toContain('gir opp innsigelsen');
+});
