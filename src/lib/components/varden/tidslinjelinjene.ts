@@ -13,11 +13,12 @@ import {
   dagenSendt,
   datoopplysningene,
   dokumentene,
-  sisteKunnskapsdatoen,
+  kunnskapsdatoene,
   type Brevet,
   type Brevref,
 } from './lesing';
-import { KRAVSKJEMA, OPPGITT, TIDSLINJE, VARSLENE, dagensDato, kl } from './tekster';
+import { utgifteneIVarselet } from '#lib/kjernesak/vederlagskrav.ts';
+import { KRAVSKJEMA, TIDSLINJE, VARSLENE, dagensDato, kl, oppgittDato } from './tekster';
 import {
   akseptfristene,
   varsellinjeneIForholdet,
@@ -59,15 +60,23 @@ const brevkilden = (b: Brevet): Pick<Datolinje, 'merke' | 'kilde'> =>
 function oppgitteLinjer(u: Utledning, spor: Spor): Datolinje[] {
   const linja = (
     hva: OppgittDatofelt | 'klar_over_utgiftene',
-    o: { dato: string; brev: Brevref; forrige: { dato: string; brev: Brevref } | null } | null
+    o: {
+      dato: string;
+      brev: Brevref;
+      forrige: { dato: string; brev: Brevref } | null;
+      varsel?: string;
+    } | null
   ): Datolinje[] =>
     o
       ? [
           {
-            noekkel: `oppgitt-${hva}`,
+            noekkel: `oppgitt-${hva}-${o.varsel ?? ''}`,
             naar: o.dato,
             merke: 'oppgitt',
-            hva: OPPGITT[hva],
+            hva: oppgittDato({
+              hva,
+              utgifter: o.varsel ? utgifteneIVarselet(u, o.varsel) : undefined,
+            }),
             tillegg: [],
             kilde: o.forrige
               ? TIDSLINJE.endret(o.brev, o.forrige)
@@ -84,7 +93,9 @@ function oppgitteLinjer(u: Utledning, spor: Spor): Datolinje[] {
   return [
     ...linja('paalegg_mottatt', siste('paalegg_mottatt')),
     ...linja('klar_over_forholdet', siste('klar_over_forholdet')),
-    ...(spor === 'vederlag' ? linja('klar_over_utgiftene', sisteKunnskapsdatoen(u)) : []),
+    ...(spor === 'vederlag'
+      ? kunnskapsdatoene(u).flatMap((o) => (o.siste ? linja('klar_over_utgiftene', o) : []))
+      : []),
   ];
 }
 

@@ -252,7 +252,9 @@ it('datoen for et varsel gitt før står fast i et oppdatert krav, med brevet de
     )
   );
   expect(
-    screen.getByText('Klar over utgiftene 12. oktober 2026, oppgitt i brev 2.')
+    screen.getByText(
+      'Klar over utgiftene ved produktivitetstap 12. oktober 2026, oppgitt i brev 2.'
+    )
   ).toBeInTheDocument();
   expect(screen.queryByLabelText(/Når ble totalentreprenøren klar over/)).toBeNull();
   expect(((await send()) as Sendt).poster[0].varsler![0]).toMatchObject({ hjemmel: '34.1.3' });

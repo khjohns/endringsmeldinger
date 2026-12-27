@@ -17,6 +17,7 @@ export const BREVTYPER: { type: string; tekst: string }[] = haerdet([
   { type: 'sende_varsel', tekst: 'Send varsel' },
   { type: 'bytte_varsel', tekst: 'Bytt varselet påberopelsen bygger på' },
   { type: 'rette_varseldato', tekst: 'Rett datoen for varselet' },
+  { type: 'vise_til_varsel', tekst: 'Vis til et varsel etter punkt 34.1.2' },
   { type: 'svare_paa_foresporsel', tekst: 'Svar på forespørselen om dagene' },
   // Står ved totalentreprenørens varsel etter punkt 33.4 (U-1 i BF-47).
   { type: 'sende_foresporsel', tekst: 'Be om antall dager' },
@@ -96,10 +97,10 @@ export const STILLING = haerdet({
   // Etter § 34.3.3 står justeringen subsidiært, ikke beløpet (VS-U4, KA-U64), og i fristen
   // dagene (#2346). Punkt 33.6.2 gjelder svaret på forespørselen, ikke et varsel.
   // K-1 i #1290, KA-U64, VS-U63.
-  omfatter: (hjemmel: string, spor: Spor) =>
+  omfatter: (hjemmel: string, spor: Spor, mener: MenerOmVarselet) =>
     hjemmel === '34.4'
-      ? `Aksepten omfatter også at byggherren gjør gjeldende at ${innsigelsesordene('34.4', { henvisning: true })}. Hva påberopelsen betyr for kravet, er ikke vurdert her.`
-      : `Aksepten omfatter også at byggherren gjør gjeldende at ${hjemmel === '33.6.2' ? 'svaret på forespørselen' : hjemmel === '33.6.1' ? 'kravet om antall dager' : 'varselet'} etter ${punkt(hjemmel)} kom for sent, ikke bare ${spor === 'frist' ? 'de subsidiære dagene' : hjemmel === '34.3.3' ? 'det subsidiære standpunktet til justeringen' : 'det subsidiære beløpet'}.`,
+      ? `Aksepten omfatter også at byggherren gjør gjeldende at ${mener === 'for_sent' ? innsigelsesordene('34.4', { henvisning: true }) : `varselet etter ${punkt('34.4')} ${FEILET_VED_VARSELET[mener]}`}. Hva påberopelsen betyr for kravet, er ikke vurdert her.`
+      : `Aksepten omfatter også at byggherren gjør gjeldende at ${hjemmel === '33.6.2' ? 'svaret på forespørselen' : hjemmel === '33.6.1' ? 'kravet om antall dager' : 'varselet'} etter ${punkt(hjemmel)} ${FEILET_VED_VARSELET[mener]}, ikke bare ${spor === 'frist' ? 'de subsidiære dagene' : hjemmel === '34.3.3' ? 'det subsidiære standpunktet til justeringen' : 'det subsidiære beløpet'}.`,
   /** Innsigelsen etter punkt 32.2 i svaret på forholdet, der ingenting er subsidiært i beløp eller dager. */
   omfatterForholdet: (mener: MenerOmVarselet) =>
     `Aksepten omfatter også at byggherren gjør gjeldende at varselet etter ${punkt('32.2')} ${FEILET_VED_VARSELET[mener]}.`,

@@ -1,8 +1,9 @@
 import { opplistet, stor } from '#kjerne/frosset/brevdeler.ts';
 import { VEDERLAGSVARSLENES_NAVN } from '#kjerne/frosset/brevtittel.ts';
 import { kroner } from '#kjerne/frosset/tekst.ts';
+import type { Utgiftene } from '#lib/kjernesak/vederlagskrav.ts';
 import type { Brevref } from '../lesing';
-import { BREVSTEG, brevref } from './felles';
+import { BREVSTEG, brevref, klarOverUtgiftene } from './felles';
 import { dato, punkt, haerdet, oppramset } from './format';
 import { BREVTYPER } from './handlingene';
 import { FRISTKRAV } from './fristkrav';
@@ -139,8 +140,8 @@ export const KRAVSKJEMA = haerdet({
   hvilkeVarsler: (hva: string) => `Hvilke varsler bygger ${hva} på?`,
   kravet: 'kravet',
   /** Kunnskapsdatoen for et varsel gitt før (VS-U146 punkt 17). */
-  klarOverUtgiftene: (d: string, b: Brevref | null) =>
-    `Klar over utgiftene ${dato(d)}${b ? `, oppgitt i ${brevref(b)}` : ''}.`,
+  klarOverUtgiftene: (d: string, b: Brevref | null, utgifter: Utgiftene) =>
+    `${klarOverUtgiftene(utgifter)} ${dato(d)}${b ? `, oppgitt i ${brevref(b)}` : ''}.`,
   ikkeValgt: IKKE_VALGT,
   /** LV-U74. Forbeholdet er for det skjemaet ellers ikke fanger opp (oppdragsgiver 06.12, #1901). */
   forbeholdHjelp: 'Skriv forbehold som ikke står andre steder i skjemaet.',

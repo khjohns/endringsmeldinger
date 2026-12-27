@@ -7,8 +7,11 @@
 import type { Kommando, Varselposten } from '#kjerne/kommandoer/kommando.ts';
 import type { Kravpostvarselhjemmel, Varselhjemmel } from '#kjerne/typer.ts';
 import { definert } from './kommandoer';
+import type { Utgiftene } from '#lib/kjernesak/vederlagskrav.ts';
 import type { Mangel } from './mangler';
-import { dato, OPPGITT, VEDERLAGSVARSEL } from './tekster';
+import { VEDERLAGSVARSEL } from './tekster';
+
+export const UTGIFTENE = ['produktivitet', 'rigg_og_drift'] as const satisfies Utgiftene[];
 
 /**
  * Ett varsel i brevet. `klarOver` er datoen etter § 34.1.3 annet ledd (U-1 i BF-48, VS-U86).
@@ -18,6 +21,9 @@ export interface Varselrad<H extends Varselhjemmel = Varselhjemmel> {
   hjemmel: H;
   arbeid: string;
   klarOver: string;
+  /** Typen utgifter varselet etter § 34.1.3 gjelder, og hva det gjelder med TEs egne ord (VS-U146 punkt 8). */
+  utgifter: Utgiftene | null;
+  gjelder: string;
 }
 
 /** Radene i brevet, med telleren for nøklene til nye rader. */
@@ -38,10 +44,7 @@ export const harArbeid = (h: Varselhjemmel): h is Kravpostvarselhjemmel =>
 /** U-9 i BF-37: det som står under navnet i en lukket rad og i oppsummeringen, eller `null`. */
 export function underlinjen(r: Varselrad): string | null {
   if (harArbeid(r.hjemmel)) return r.arbeid.trim() || VEDERLAGSVARSEL.beskrivelse[r.hjemmel].oppgi;
-  if (r.hjemmel === '34.1.3')
-    return r.klarOver
-      ? `${OPPGITT.klar_over_utgiftene} ${dato(r.klarOver)}`
-      : VEDERLAGSVARSEL.gjelderSaerskilt;
+  if (r.hjemmel === '34.1.3') return r.gjelder.trim() || VEDERLAGSVARSEL.utgifter.mangler;
   if (r.hjemmel === '34.1.2') return VEDERLAGSVARSEL.gjelderHele;
   return null;
 }
@@ -49,7 +52,14 @@ export function underlinjen(r: Varselrad): string | null {
 /** En ny rad med bestemmelsen. */
 export function nyVarselrad<H extends Varselhjemmel>(v: Varselradene<H>, hjemmel: H): Varselrad<H> {
   v.nye += 1;
-  return { noekkel: `varsel-${v.nye}`, hjemmel, arbeid: '', klarOver: '' };
+  return {
+    noekkel: `varsel-${v.nye}`,
+    hjemmel,
+    arbeid: '',
+    klarOver: '',
+    utgifter: null,
+    gjelder: '',
+  };
 }
 
 /**
@@ -64,7 +74,11 @@ export function hjemlerForRaden<H extends Varselhjemmel>(
   rekkefoelge: readonly H[]
 ): H[] {
   const valgbare = tilbudt.filter(
-    (h) => h === rad?.hjemmel || harArbeid(h) || !v.rader.some((r) => r !== rad && r.hjemmel === h)
+    (h) =>
+      h === rad?.hjemmel ||
+      harArbeid(h) ||
+      h === '34.1.3' ||
+      !v.rader.some((r) => r !== rad && r.hjemmel === h)
   );
   return rad && !valgbare.includes(rad.hjemmel)
     ? rekkefoelge.filter((h) => h === rad.hjemmel || valgbare.includes(h))
@@ -75,11 +89,13 @@ export function hjemlerForRaden<H extends Varselhjemmel>(
  * Varselet slik kommandoen bærer det: arbeidet bare etter § 34.3.3 og § 34.4, og datoen bare
  * etter § 34.1.3 (`varselfeil` i kjernen).
  */
-export const varselposten = (r: Pick<Varselrad, 'hjemmel' | 'arbeid' | 'klarOver'>) =>
+export const varselposten = (r: Omit<Varselrad, 'noekkel'>) =>
   definert({
     hjemmel: r.hjemmel,
     arbeid: harArbeid(r.hjemmel) ? r.arbeid.trim() || undefined : undefined,
     klar_over_utgiftene: r.hjemmel === '34.1.3' ? r.klarOver || undefined : undefined,
+    gjelder: r.hjemmel === '34.1.3' ? r.gjelder.trim() || undefined : undefined,
+    utgifter: r.hjemmel === '34.1.3' ? (r.utgifter ?? undefined) : undefined,
   }) as Varselposten;
 
 export type KunnskapsdatoEtterBrevet = (k: Kommando, brevetsDato: string) => boolean;
@@ -156,6 +172,9 @@ export function manglerIRadene<H extends Varselhjemmel>(
       });
     if (!tilbudt.includes(r.hjemmel)) legg('hjemmel', tekstene.kanIkke);
     if (harArbeid(r.hjemmel) && !r.arbeid.trim()) legg('arbeid', tekstene.arbeidMangler(r.hjemmel));
+    if (r.hjemmel === '34.1.3' && !r.utgifter) legg('utgifter', VEDERLAGSVARSEL.utgifter.velg);
+    if (r.hjemmel === '34.1.3' && !r.gjelder.trim())
+      legg('gjelder', VEDERLAGSVARSEL.utgifter.mangler);
     if (kunnskapsdatoEtterBrevetIRaden(r, sendes, etterBrevet))
       legg('klar-over', tekstene.etterBrevet(r.klarOver, sendes));
   }

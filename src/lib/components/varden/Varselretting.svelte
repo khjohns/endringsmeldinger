@@ -1,6 +1,7 @@
 <!--
   TE retter datoen for et varsel i et dokument, i et kort brev (VS-U146 punkt 11). Rammen er
-  `Datobrev`, som for korrigeringen av datoen i påberopelsen. Kjernen lager brevet og avviser det
+  `Datobrev`, som for korrigeringen av datoen i påberopelsen. Varselet gjelder påberopelsen eller
+  vederlagskravet. Kjernen lager brevet og avviser det
   den ikke godtar.
 -->
 <script lang="ts">
@@ -10,8 +11,8 @@
   import Datobrev from './Datobrev.svelte';
   import Datokontroll from './Datokontroll.svelte';
   import { varselrettingen, type Korrigeringsvalg } from './kommandoer';
-  import { VARSELBREVET, VARSELRETTING } from './tekster';
-  import { erLukket, varseletIBrevet, virkningeneAvBrevet } from './varselbrevet';
+  import { VARSELBREVET, VARSELRETTING, VARSELRETTING_I_KRAVET } from './tekster';
+  import { erLukket, svaretMedDatoen, varseletIBrevet, virkningeneAvBrevet } from './varselbrevet';
   import { datokontrollen } from './varselvalget';
 
   let {
@@ -34,26 +35,32 @@
   } = $props();
 
   const det = $derived(varseletIBrevet(u, gjelder)!);
+  const spor = $derived(det.hjemmel ? 'vederlag' : 'forhold');
+  const T = $derived(det.hjemmel ? VARSELRETTING_I_KRAVET : VARSELRETTING);
   const lukket = $derived(erLukket(u));
+  const kanGodtas = $derived(kjernesak.handlinger.includes(`godta:${spor}`));
   // En lukket sak får ikke et nytt svar. Uten forklaringen, så saken ikke regnes på nytt for hvert tegn.
   const etter = $derived(
-    lukket || !valg.dato
+    lukket || !valg.dato || det.hjemmel
       ? null
       : kjernesak.forhaandsvist(varselrettingen({ ...valg, forklaring: '' }, gjelder))
   );
-  const virkninger = $derived(
-    virkningeneAvBrevet(VARSELRETTING.utfallet(lukket), etter, kjernesak.handlinger)
-  );
+  // Kjernen merker ikke svaret på vederlagskravet når datoen er rettet (`varselendringer`).
+  const svaretPaaKravet = $derived(det.hjemmel && !lukket ? svaretMedDatoen(u, gjelder) : null);
+  const virkninger = $derived([
+    ...virkningeneAvBrevet(T.utfallet(lukket), etter, kjernesak.handlinger),
+    ...(svaretPaaKravet ? [VARSELBREVET.svaretGjelder(svaretPaaKravet, 'datoen', kanGodtas)] : []),
+  ]);
 
   // Det som hindrer, med skjemaets ord, før brevkontrollen (MM-U32). Kjernen avviser det samme med
   // `DATOEN_ER_UENDRET` og `VARSEL_ETTER_KRAVET`.
   const datofeil = $derived(
     !valg.dato
-      ? VARSELRETTING.skrivDatoen
+      ? T.skrivDatoen
       : valg.dato === det.varselet.dato
-        ? VARSELRETTING.uendret(valg.dato)
+        ? T.uendret(valg.dato)
         : valg.dato > det.paaberopelsen.dato
-          ? VARSELRETTING.etterPaaberopelsen(det.paaberopelsen)
+          ? T.etterPaaberopelsen(det.paaberopelsen)
           : null
   );
 </script>
@@ -61,22 +68,25 @@
 <Datobrev
   {kjernesak}
   {u}
-  spor="forhold"
+  {spor}
   {tittel}
-  tekster={VARSELRETTING}
+  tekster={T}
   rader={[
+    ...(det.hjemmel
+      ? [{ dt: VARSELBREVET.varselet, dd: VARSELBREVET.navnet(det.hjemmel, det.gjelder) }]
+      : []),
     {
       dt: VARSELBREVET.staarI,
       dd: VARSELBREVET.brevet(det.varselet),
       brev: det.varselet.brev,
     },
-    { dt: VARSELRETTING.oppgitt, dd: VARSELRETTING.dato(det.varselet.dato) },
+    { dt: T.oppgitt, dd: T.dato(det.varselet.dato) },
   ]}
   {virkninger}
   iBrevkontrollen={virkninger}
-  dato={{ etikett: VARSELRETTING.nyDato, maks: det.paaberopelsen.dato, feil: datofeil }}
-  linjer={(dato) => [VARSELRETTING.linjeNy(dato), VARSELRETTING.linjeTidligere(det.varselet.dato)]}
-  iTidslinja={VARSELRETTING.iTidslinja}
+  dato={{ etikett: T.nyDato, maks: det.paaberopelsen.dato, feil: datofeil }}
+  linjer={(dato) => [T.linjeNy(dato), T.linjeTidligere(det.varselet.dato)]}
+  iTidslinja={T.iTidslinja}
   kommando={varselrettingen(valg, gjelder)}
   bind:valg
   {onbrevkontroll}

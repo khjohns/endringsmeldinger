@@ -8,7 +8,6 @@
 -->
 <script lang="ts">
   import { kravposterI, stedetForVarselet } from '#kjerne/spor/vederlag/format.ts';
-  import { sisteKunnskapsdato } from '#kjerne/spor/vederlag/utledning.ts';
   import { innsigelsesnoekkel } from '#kjerne/innganger/blankett.ts';
   import { svarpunktet, svarpunkteneIVederlaget } from '#kjerne/spor/vederlag/tekst.ts';
   import { FORHOLDET, kroner, medHardeMellomrom } from '#kjerne/frosset/tekst.ts';
@@ -72,7 +71,7 @@
   } from './kommandoer';
   import { fokuser } from './mangler';
   import { innsigelsenGjaldtIkke } from './varsellinjene';
-  import { brevet, nyttSvarIUtkastet, standpunktene } from './lesing';
+  import { brevet, nyttSvarIUtkastet, sisteKunnskapsdatoen, standpunktene } from './lesing';
   import {
     type Skjemalinje,
     begrunnelserForTemaene,
@@ -609,14 +608,14 @@
   const datoene = (p: Kravpost, hjemmel: Kravpostvarsel['hjemmel']): Datorad[] =>
     varsleneEtter(p, hjemmel).flatMap((v) => {
       const R = SKJEMA.datorader;
-      const klarOver = hjemmel === '34.1.3' ? sisteKunnskapsdato(u, v.id) : null;
+      const klarOver = hjemmel === '34.1.3' ? sisteKunnskapsdatoen(u, v.id) : null;
       return [
         ...(hjemmel === '34.1.3'
           ? [
               {
                 navn: R.klarOverUtgiftene,
                 verdi: klarOver ? dato(klarOver.dato) : R.ikkeOppgitt,
-                kilde: klarOver ? R.oppgittI(brevet(u, klarOver.dokument)!) : undefined,
+                kilde: klarOver ? R.oppgittI(klarOver.brev) : undefined,
               },
             ]
           : []),

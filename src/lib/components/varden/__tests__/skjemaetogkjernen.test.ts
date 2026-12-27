@@ -90,15 +90,23 @@ describe('1. innsigelsen mot varselet etter punkt 33.4 som står før et nytt sv
   });
 });
 
-describe('2. standpunktet som sendes når byggherren ikke har valgt (VS-U96 punkt 9)', () => {
-  it('skjemaet gjentar innsigelsen uttrykkelig, og kjernen leser innsigelsen fra samme brev etter gjentakelsen', () => {
+describe('2. standpunktet som sendes når byggherren ikke har valgt (VS-U146 punkt 12)', () => {
+  it('skjemaet gjentar ikke innsigelsen av seg selv, og når byggherren gjentar den, leser kjernen den fra brevet den først ble gitt i (VS-U146 punkt 13)', () => {
     const { s, varsel } = medFristvarselet();
     const s1 = s.send('BH', innsigelsen(varsel)).event_id;
-    const kommandoen = varselsvaret(
-      tomtVarselsvar(),
-      varseletSvaretPaa(s.u(), varsel)!,
-      KJERNE.regler
-    );
+    const kommandoenMed = (omVarselet: SvarOmVarselet | null) =>
+      varselsvaret(
+        { ...tomtVarselsvar(), omVarselet },
+        varseletSvaretPaa(s.u(), varsel)!,
+        KJERNE.regler
+      );
+    const uten = kommandoenMed(null) as unknown as { svar: Data };
+    expect(uten.svar.vurderinger).toEqual({});
+    expect(s.avvisning('BH', uten as unknown as Data)).toEqual({
+      regel: 'UGYLDIG_VURDERING',
+      melding: expect.stringContaining('varselet.varslet_i_tide: mangler'),
+    });
+    const kommandoen = kommandoenMed('for_sent');
     expect(kommandoen).toMatchObject({
       type: 'revisjon',
       svar: { vurderinger: { varslet_i_tide: false } },
@@ -218,8 +226,9 @@ describe('3. kunnskapsdatoen svaret leses med (VS-U86 punkt 15, U-8 og U-9 i BF-
     const s = sak();
     s.send('TE', PAABEROPELSE);
     s.send('TE', kravet('2026-09-20'));
-    s.send('TE', nyDato(s, '2026-09-28'));
-    return s;
+    const opplysningen = nyDato(s, '2026-09-28');
+    s.send('TE', opplysningen);
+    return { s, varsel: opplysningen.gjelder };
   }
 
   /** Datoen kjernen leser svaret med. */
@@ -254,9 +263,9 @@ describe('3. kunnskapsdatoen svaret leses med (VS-U86 punkt 15, U-8 og U-9 i BF-
     return u.kunnskapsdatoer.find((o) => o.id === id)?.dato ?? null;
   }
 
-  it('svaret leses med totalentreprenørens siste opplysning, som skjemaet viser (MM-U71)', () => {
-    const s = medToDatoer();
-    expect(sisteKunnskapsdatoen(s.u())?.dato).toBe('2026-09-28');
+  it('svaret leses med totalentreprenørens siste opplysning, som skjemaet viser (VS-U146 punkt 17)', () => {
+    const { s, varsel } = medToDatoer();
+    expect(sisteKunnskapsdatoen(s.u(), varsel)?.dato).toBe('2026-09-28');
     expect(kjernensDato(s)).toBe('2026-09-28');
   });
 });

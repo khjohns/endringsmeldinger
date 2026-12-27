@@ -929,8 +929,8 @@ describe('linjene før aksepten om påberopelsene i svaret (D-1 i BF-03, MM-U34 
     );
     // Brevet sier at totalentreprenøren ikke varslet før arbeidet ble igangsatt, også når kravet er
     // varselet for posten (LV-U109).
-    expect(paaberopteVarsler(svaret)).toEqual(['34.4']);
-    expect(STILLING.omfatter('34.4', 'vederlag')).toBe(
+    expect(paaberopteVarsler(svaret)).toEqual([{ hjemmel: '34.4', mener: 'for_sent' }]);
+    expect(STILLING.omfatter('34.4', 'vederlag', 'for_sent')).toBe(
       'Aksepten omfatter også at byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt (punkt\u00a034.4). Hva påberopelsen betyr for kravet, er ikke vurdert her.'
     );
   });
