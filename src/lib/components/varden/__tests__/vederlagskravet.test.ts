@@ -4,20 +4,22 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import type { Kravpost } from '#kjerne/typer.ts';
+import type { ValgbartIVederlaget, VarselvalgForKravposten } from '#lib/kjernesak/vederlagskrav.ts';
 import {
+  DETTE_KRAVET,
   fordelingenPaaPns,
-  gjeldendeVarselvalg,
   manglerIKravet,
   nyKravpost,
   startvalg,
   summene,
-  tomtOppgjoer,
   vederlagskravet,
+  type Kravpostvalg,
   type Kravvalg,
 } from '../vederlagskrav';
 
 function valg(): Kravvalg {
-  const v: Kravvalg = { bygger: null, poster: [], saerskilt: null, forbehold: '', nye: 0 };
+  const v: Kravvalg = { bygger: null, poster: [], forbehold: '', nye: 0 };
   const p1 = nyKravpost(v);
   Object.assign(p1, { beskrivelse: ' Omlegging ', form: 'tilbud', beloep: '210 000', pns: '31' });
   const p2 = nyKravpost(v);
@@ -32,9 +34,17 @@ function valg(): Kravvalg {
   return v;
 }
 
+/** Varselvalget etter punkt 34.4 når saken har varslene `ider`, der `bruktAv` er postene som bygger på dem. */
+const valget = (ider: string[] = [], bruktAv: string[] = []): VarselvalgForKravposten => ({
+  hjemmel: '34.4',
+  maaVelges: ider.length > 0,
+  varslene: ider.map((varsel) => ({ valg: { varsel }, bruktAv }) as unknown as ValgbartIVederlaget),
+});
+const SENDES = '2026-10-16';
+
 describe('vederlagskravet', () => {
   it('sender bare feltene oppgjørsformen har: beløp ved fast sum, overslag ved regningsarbeid (KA-U66, OV-U115 punkt 19)', () => {
-    const k = vederlagskravet(valg(), [null, { art: 'kravet', hjemmel: '34.4' }]);
+    const k = vederlagskravet(valg(), [[], [valget()]]);
     expect(k.innhold.kravposter).toEqual([
       { beskrivelse: 'Omlegging', oppgjoersform: 'tilbud', beloep: 210000, pns: '31' },
       {
@@ -42,89 +52,86 @@ describe('vederlagskravet', () => {
         oppgjoersform: 'regningsarbeid',
         kostnadsoverslag: 150000,
         pns: '21',
+        varsler: [{ hjemmel: '34.4', kravet: true }],
       },
     ]);
   });
 
   it('sender forbeholdet i feltet «forbehold», ikke som utdypningen for hele kravet (LV-U74)', () => {
     const v = { ...valg(), forbehold: ' Forutsetter dagtid. ' };
-    const k = vederlagskravet(v, [null, null]) as Record<string, unknown>;
+    const k = vederlagskravet(v, []) as Record<string, unknown>;
     expect(k.forbehold).toBe('Forutsetter dagtid.');
     expect(k).not.toHaveProperty('utdypning');
-    expect(vederlagskravet(valg(), [null, null]), 'kontrollsak').not.toHaveProperty('forbehold');
+    expect(vederlagskravet(valg(), []), 'kontrollsak').not.toHaveProperty('forbehold');
   });
 
-  it('sender varselvalget bare for en post kravet ellers er varselet for (VS-U49, VS-U50)', () => {
-    const v = valg();
-    v.poster[1].varsel = { art: 'saken', varsel: 'v1' };
-    expect(
-      (
-        vederlagskravet(v, [null, { art: 'kravet', hjemmel: '34.4' }]).innhold.kravposter as {
-          varsel?: unknown;
-        }[]
-      )[1].varsel
-    ).toEqual({ art: 'gitt', varsel: 'v1' });
-    const foer = { art: 'foer' as const, hjemmel: '34.4' as const, krav: 'd1', varsel: null };
-    expect(
-      (vederlagskravet(v, [null, foer]).innhold.kravposter as { varsel?: string }[])[1].varsel
-    ).toBeUndefined();
-  });
+  describe('varslene kravposten bygger på (VS-U146 punkt 9)', () => {
+    const sendt = (v: Kravvalg, x?: VarselvalgForKravposten) =>
+      vederlagskravet(v, [[], x ? [x] : []]).innhold.kravposter[1].varsler;
+    const mangler = (v: Kravvalg, x: VarselvalgForKravposten) =>
+      manglerIKravet(v, [[], [x]], 'k', () => 'P2', SENDES).map((m) => m.felt);
+    const feltet = (v: Kravvalg) => `k-varsel-${v.poster[1].noekkel}-34.4`;
 
-  describe('varslene uten kravpost etter samme bestemmelse (U-7 i BF-37, VS-U87 punkt 23)', () => {
-    const varsel = (id: string) => ({ id, hjemmel: '34.4' as const, dokument: `d-${id}` });
-    const kravet = (...ider: string[]) => ({
-      art: 'kravet' as const,
-      hjemmel: '34.4' as const,
-      velges: ider.map(varsel),
-    });
-    const sendt = (v: Kravvalg, vs: ReturnType<typeof kravet>) =>
-      (vederlagskravet(v, [null, vs]).innhold.kravposter as { varsel?: unknown }[])[1].varsel;
-
-    it('ett varsel er forhåndsvalgt og sendes som varselet posten viser til (D-5)', () => {
-      expect(sendt(valg(), kravet('v1'))).toEqual({ art: 'gitt', varsel: 'v1' });
-    });
-
-    it('med to varsler er ingen forhåndsvalgt, og valget mangler (VS-U87 punkt 23, sjette setning)', () => {
+    it('sender varslene bare for en post som trenger et varsel, også når posten har et valg fra før', () => {
       const v = valg();
-      expect(sendt(v, kravet('v1', 'v2'))).toBeUndefined();
-      const mangler = manglerIKravet(v, [null, kravet('v1', 'v2')], 'k', () => 'P2');
-      expect(mangler.map((m) => m.felt)).toEqual([`k-varsel-${v.poster[1].noekkel}`]);
-      v.poster[1].varsel = { art: 'saken', varsel: 'v2' };
-      expect(sendt(v, kravet('v1', 'v2'))).toEqual({ art: 'gitt', varsel: 'v2' });
-      expect(manglerIKravet(v, [null, kravet('v1', 'v2')], 'k', () => 'P2')).toEqual([]);
+      v.poster[1].varsler = { '34.4': ['v1'] };
+      expect(sendt(v, valget(['v1']))).toEqual([{ hjemmel: '34.4', varsel: 'v1' }]);
+      expect(sendt(v)).toBeUndefined();
     });
 
-    it('«Ingen av dem» sender at kravet er varselet for posten', () => {
+    it('en post fra forrige krav har varselet den bygger på, krysset av', () => {
       const v = valg();
-      v.poster[1].varsel = { art: 'ingen', varsel: null };
-      expect(sendt(v, kravet('v1'))).toEqual({ art: 'kravet' });
-      expect(gjeldendeVarselvalg(v.poster[1], kravet('v1')).art).toBe('ingen');
+      v.poster[1].id = 'k2';
+      expect(sendt(v, valget(['v1'], ['k2']))).toEqual([{ hjemmel: '34.4', varsel: 'v1' }]);
+      expect(mangler(v, valget(['v1'], ['k2']))).toEqual([]);
     });
 
-    it('et varsel valgt før som ikke lenger er blant varslene uten kravpost, gjelder ikke', () => {
+    it('for en ny post er ingenting forhåndsvalgt når saken har ett varsel, og valget mangler', () => {
       const v = valg();
-      v.poster[1].varsel = { art: 'saken', varsel: 'brukt' };
-      expect(sendt(v, kravet('v1'))).toEqual({ art: 'gitt', varsel: 'v1' });
+      expect(sendt(v, valget(['v1']))).toBeUndefined();
+      expect(mangler(v, valget(['v1']))).toEqual([feltet(v)]);
     });
 
-    it('uten varsler uten kravpost sendes standardvalget ikke, som før (#2010, kontrollsak)', () => {
-      expect(sendt(valg(), kravet())).toBeUndefined();
+    it('med to varsler er ingen forhåndsvalgt, og valget mangler', () => {
+      const v = valg();
+      expect(sendt(v, valget(['v1', 'v2']))).toBeUndefined();
+      expect(mangler(v, valget(['v1', 'v2']))).toEqual([feltet(v)]);
+      v.poster[1].varsler = { '34.4': ['v2'] };
+      expect(sendt(v, valget(['v1', 'v2']))).toEqual([{ hjemmel: '34.4', varsel: 'v2' }]);
+      expect(mangler(v, valget(['v1', 'v2']))).toEqual([]);
+    });
+
+    it('«Dette brevet» sender at kravet er varselet for posten, alene eller sammen med et varsel i saken', () => {
+      const v = valg();
+      v.poster[1].varsler = { '34.4': [DETTE_KRAVET] };
+      expect(sendt(v, valget(['v1']))).toEqual([{ hjemmel: '34.4', kravet: true }]);
+      v.poster[1].varsler = { '34.4': ['v1', DETTE_KRAVET] };
+      expect(sendt(v, valget(['v1']))).toEqual([
+        { hjemmel: '34.4', varsel: 'v1' },
+        { hjemmel: '34.4', kravet: true },
+      ]);
+    });
+
+    it('et varsel valgt før som ikke lenger kan velges, gjelder ikke, og valget mangler', () => {
+      const v = valg();
+      v.poster[1].varsler = { '34.4': ['borte'] };
+      expect(sendt(v, valget(['v1']))).toBeUndefined();
+      expect(mangler(v, valget(['v1']))).toEqual([feltet(v)]);
+    });
+
+    it('uten varsler i saken er kravet selv varselet, uten at noe velges (kontrollsak)', () => {
+      expect(sendt(valg(), valget())).toEqual([{ hjemmel: '34.4', kravet: true }]);
+      expect(mangler(valg(), valget())).toEqual([]);
     });
   });
 
   it('summerer de faste beløpene for seg og anslagene for seg, også per PNS (U-3, U-5)', () => {
-    const v = valg();
-    v.saerskilt = { ...tomtOppgjoer(), form: 'tilbud', beloep: '40 000' };
-    expect(summene(v)).toEqual({ faste: 250000, iKravpostene: 210000, anslag: 150000 });
+    const v = medSaerskilt({ form: 'tilbud', beloep: '40 000' });
+    expect(summene(v)).toEqual({ faste: 250000, anslag: 150000 });
     // OV-U106: posten etter en beregningsregel har anslaget som opplysning, ikke et krevd beløp.
-    v.saerskilt = {
-      ...tomtOppgjoer(),
-      form: 'enhetspriser',
-      beloep: '40 000',
-      anslag: '30 000',
-    };
-    expect(summene(v)).toEqual({ faste: 210000, iKravpostene: 210000, anslag: 180000 });
-    expect(fordelingenPaaPns(v)).toEqual([
+    const etterRegel = medSaerskilt({ form: 'enhetspriser', beloep: '40 000', anslag: '30 000' });
+    expect(summene(etterRegel)).toEqual({ faste: 210000, anslag: 180000 });
+    expect(fordelingenPaaPns(etterRegel)).toEqual([
       { pns: '21', faste: 0, anslag: 150000 },
       { pns: '31', faste: 210000, anslag: 0 },
     ]);
@@ -133,80 +140,93 @@ describe('vederlagskravet', () => {
   it('en trukket post sendes som trekk og ikke som kravpost (KA-U56)', () => {
     const v = valg();
     Object.assign(v.poster[0], { id: 'k1', betegnelse: 'P1', trukket: true });
-    const k = vederlagskravet(v, [{ art: 'kravet', hjemmel: '34.4' }]);
+    const k = vederlagskravet(v, [[valget()]]);
     expect(k.innhold.trekker).toEqual(['k1']);
-    expect((k.innhold.kravposter as unknown[]).length).toBe(1);
+    expect(k.innhold.kravposter.map((p) => p.beskrivelse)).toEqual(['Graving']);
   });
 });
 
-describe('trekket av den særskilte vederlagsjusteringen (KA-U83)', () => {
+/** Utkastet med de to kravpostene og en særskilt vederlagsjustering (OV-U152). */
+function medSaerskilt(post: Partial<Kravpostvalg>): Kravvalg {
+  const v = valg();
+  v.poster.push(
+    Object.assign(nyKravpost(v, 'produktivitet'), { beskrivelse: 'Nedsatt produktivitet', ...post })
+  );
+  return v;
+}
+
+describe('trekket av den særskilte vederlagsjusteringen (KA-U83, OV-U152)', () => {
+  const fraForrige = { id: 'k3', form: 'tilbud' as const, beloep: '40 000' };
+
   it('kravet trekker posten når TE har trukket den, og ellers ikke (kontrollsak)', () => {
-    const v = { ...valg(), trekkerSaerskilt: true };
-    expect(vederlagskravet(v, [null, null]).innhold).toMatchObject({
-      trekker_saerskilt: ['produktivitet'],
-    });
-    expect(vederlagskravet(valg(), [null, null]).innhold).not.toHaveProperty('trekker_saerskilt');
+    const { innhold } = vederlagskravet(medSaerskilt({ ...fraForrige, trukket: true }), []);
+    expect(innhold.trekker).toEqual(['k3']);
+    expect(innhold.kravposter).toHaveLength(2);
+    expect(vederlagskravet(medSaerskilt(fraForrige), []).innhold).not.toHaveProperty('trekker');
   });
 
   it('tar TE med posten igjen, trekkes den ikke', () => {
-    const v = {
-      ...valg(),
-      trekkerSaerskilt: true,
-      saerskilt: { ...tomtOppgjoer(), form: 'tilbud' as const, beloep: '40 000' },
-    };
-    expect(vederlagskravet(v, [null, null]).innhold).not.toHaveProperty('trekker_saerskilt');
+    const v = medSaerskilt({ ...fraForrige, trukket: true });
+    v.poster[2].trukket = false;
+    const { innhold } = vederlagskravet(v, []);
+    expect(innhold).not.toHaveProperty('trekker');
+    expect(innhold.kravposter[2]).toMatchObject({ id: 'k3', saerskilt: 'produktivitet' });
   });
 });
 
-describe('oppgjørsformen for den særskilte vederlagsjusteringen (OV-U106, OV-U107)', () => {
-  const medPost = (post: Partial<ReturnType<typeof tomtOppgjoer>>) => ({
-    ...valg(),
-    saerskilt: { ...tomtOppgjoer(), ...post },
-  });
-  const posten = (v: Kravvalg) =>
-    (vederlagskravet(v, [null, null]).innhold.saerskilt as { produktivitet: unknown })
-      .produktivitet;
+describe('oppgjørsformen for den særskilte vederlagsjusteringen (OV-U106, OV-U107, OV-U152)', () => {
+  const posten = (v: Kravvalg) => vederlagskravet(v, []).innhold.kravposter.at(-1);
+  const FELLES = { beskrivelse: 'Nedsatt produktivitet', saerskilt: 'produktivitet' };
 
   it('sender bare feltet oppgjørsformen har: beløp ved fast sum, anslag ved enhetspriser, overslag ved regningsarbeid', () => {
     const tekstene = { beloep: '40 000', anslag: '30 000', overslag: '20 000' };
-    expect(posten(medPost({ ...tekstene, form: 'tilbud' }))).toEqual({
+    expect(posten(medSaerskilt({ ...tekstene, form: 'tilbud' }))).toEqual({
+      ...FELLES,
       oppgjoersform: 'tilbud',
       beloep: 40000,
     });
-    expect(posten(medPost({ ...tekstene, form: 'enhetspriser' }))).toEqual({
+    expect(posten(medSaerskilt({ ...tekstene, form: 'enhetspriser' }))).toEqual({
+      ...FELLES,
       oppgjoersform: 'enhetspriser',
       anslag: 30000,
     });
-    expect(posten(medPost({ ...tekstene, form: 'regningsarbeid' }))).toEqual({
+    expect(posten(medSaerskilt({ ...tekstene, form: 'regningsarbeid' }))).toEqual({
+      ...FELLES,
       oppgjoersform: 'regningsarbeid',
       kostnadsoverslag: 20000,
     });
   });
 
-  it('oppgjørsformen er påkrevd, og beløpet bare ved fast sum (OV-U106, KA-U72)', () => {
-    const felt = (v: Kravvalg) =>
-      manglerIKravet(v, [null, null], 'k', () => 'P').map((m) => m.felt);
-    expect(felt(medPost({}))).toEqual(['k-saerskilt-form']);
-    expect(felt(medPost({ form: 'tilbud' }))).toEqual(['k-saerskilt-beloep']);
-    expect(felt(medPost({ form: 'enhetspriser' }))).toEqual([]);
-    expect(felt(medPost({ form: 'regningsarbeid', overslag: '0' }))).toEqual([
-      'k-saerskilt-overslag',
-    ]);
+  it('oppgjørsformen er påkrevd, beløpet bare ved fast sum, og enhetsprisen bare når prisene er justert (OV-U106, KA-U72, VS-U136)', () => {
+    const felt = (post: Partial<Kravpostvalg>) =>
+      manglerIKravet(medSaerskilt(post), [], 'k', () => 'P', SENDES).map((m) => m.felt);
+    expect(felt({})).toEqual(['k-form-ny-3']);
+    expect(felt({ form: 'tilbud' })).toEqual(['k-beloep-ny-3']);
+    expect(felt({ form: 'enhetspriser', justert: false })).toEqual([]);
+    expect(felt({ form: 'enhetspriser', justert: true })).toEqual(['k-enhetspris-ny-3']);
+    expect(felt({ form: 'regningsarbeid', overslag: '0' })).toEqual(['k-overslag-ny-3']);
   });
 
   it('skjemaet åpner posten fra forrige versjon med oppgjørsformen den hadde, så en post etter en beregningsregel ikke blir et tilbud (funn 2 i #2667)', () => {
-    const krav = {
-      innhold: {
-        kravposter: [],
-        saerskilt: { produktivitet: { oppgjoersform: 'regningsarbeid', kostnadsoverslag: 20000 } },
-      },
-    };
+    const post = {
+      ...FELLES,
+      id: 'k1',
+      betegnelse: 'P1',
+      oppgjoersform: 'regningsarbeid',
+      kostnadsoverslag: 20000,
+    } as Kravpost;
+    const krav = { innhold: { kravposter: [post] } };
     const u = { spor: { vederlag: { gjeldendeKrav: krav } } } as unknown as Parameters<
       typeof startvalg
     >[0];
     const v = startvalg(u);
-    expect(v.saerskilt).toMatchObject({ form: 'regningsarbeid', beloep: '', anslag: '' });
-    expect(v.saerskilt?.overslag.replace(/\s/g, '')).toBe('20000');
-    expect(posten(v)).toEqual({ oppgjoersform: 'regningsarbeid', kostnadsoverslag: 20000 });
+    expect(v.poster).toMatchObject([{ form: 'regningsarbeid', beloep: '', anslag: '' }]);
+    expect(v.poster[0].overslag.replace(/\s/g, '')).toBe('20000');
+    expect(posten(v)).toEqual({
+      ...FELLES,
+      id: 'k1',
+      oppgjoersform: 'regningsarbeid',
+      kostnadsoverslag: 20000,
+    });
   });
 });

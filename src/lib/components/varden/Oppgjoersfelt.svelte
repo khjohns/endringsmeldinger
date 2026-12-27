@@ -3,7 +3,7 @@
   med valget av kontraktens eller justerte (punkt 34.3.2) og regningsarbeid med overslaget. Felles
   for totalentreprenørens kravpost og den særskilte posten (OV-U106) og byggherrens post i
   endringsordren (EO-U43, #3000), så postene ser like ut i begge skjemaene. Feltene som bare ett
-  skjema har, som PNS, kommer i `children`, i samme rutenett som beløpet.
+  skjema har, som PNS, kommer i `children`, i samme rutenett som beløpet, og enhetsprisene i `prisene`.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
@@ -19,8 +19,10 @@
     id,
     feil,
     justering = false,
+    bareBeloep = false,
     tekster,
     oninput,
+    prisene,
     children,
   }: {
     valg: {
@@ -35,6 +37,8 @@
     feil: (felt: Felt) => string | null;
     /** Valget av kontraktens eller justerte enhetspriser (punkt 34.3.2). */
     justering?: boolean;
+    /** Posten har et beløp og ingen oppgjørsform, som rigg og drift (OV-U89 punkt 17). */
+    bareBeloep?: boolean;
     /** Etiketten og hjelpeteksten per felt. Uten `anslag` har enhetsprisene ikke noe beløp. */
     tekster: {
       beloep: string;
@@ -45,6 +49,7 @@
       overslagHjelp: string;
     };
     oninput?: () => void;
+    prisene?: Snippet;
     children?: Snippet;
   } = $props();
 </script>
@@ -70,21 +75,23 @@
   />
 {/snippet}
 
-<Knapperad
-  navn={id('form')}
-  spoersmaal={KRAVSKJEMA.form}
-  valg={KRAVSKJEMA.former}
-  bind:verdi={
-    () => valg.form,
-    (v) => {
-      valg.form = v;
-      oninput?.();
+{#if !bareBeloep}
+  <Knapperad
+    navn={id('form')}
+    spoersmaal={KRAVSKJEMA.form}
+    valg={KRAVSKJEMA.former}
+    bind:verdi={
+      () => valg.form,
+      (v) => {
+        valg.form = v;
+        oninput?.();
+      }
     }
-  }
-  feil={feil('form')}
-/>
+    feil={feil('form')}
+  />
+{/if}
 <div class="belop-og-pns">
-  {#if valg.form === 'tilbud'}
+  {#if bareBeloep || valg.form === 'tilbud'}
     {@render beloepsfelt('beloep', tekster.beloep, tekster.beloepHjelp, true)}
   {:else if valg.form === 'enhetspriser'}
     {#if justering}
@@ -103,6 +110,7 @@
         feil={feil('justert')}
       />
     {/if}
+    {#if prisene}<div class="prisene">{@render prisene()}</div>{/if}
     {#if tekster.anslag}
       {@render beloepsfelt('anslag', tekster.anslag, tekster.anslagHjelp ?? '', false)}
     {/if}
@@ -127,7 +135,8 @@
   .belop-og-pns :global(.inndata) {
     width: 100%;
   }
-  .belop-og-pns :global(fieldset) {
+  .belop-og-pns :global(fieldset),
+  .prisene {
     grid-column: 1/-1;
   }
   @media (max-width: 700px) {
