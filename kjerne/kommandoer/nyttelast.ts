@@ -666,8 +666,8 @@ function aksepten(
     return avvis(
       'IKKE_GJELDENDE_SVAR',
       u.svar[k.svar]?.svar.spor === k.spor
-        ? ELDRE_SVAR
-        : 'Aksepten gjelder ikke et svar byggherren har sendt på kravet.'
+        ? ELDRE_SVAR(k.spor)
+        : `Aksepten gjelder ikke et svar byggherren har sendt på ${k.spor === 'forhold' ? 'påberopelsen' : 'kravet'}.`
     );
   if (k.regelversjon !== regler.versjon)
     return avvis(

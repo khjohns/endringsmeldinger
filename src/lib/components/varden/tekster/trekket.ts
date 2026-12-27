@@ -9,6 +9,8 @@ import { haerdet } from './format';
  */
 export const KRAVET_TRUKKET = haerdet({
   kravet: (b: Brevref | null) => (b ? `Kravet er trukket i ${brevref(b)}.` : 'Kravet er trukket.'),
+  /** Under kravet, der siden ellers sier at det ikke er besvart. */
+  faltBort: 'Kravet er falt bort.',
   medPaaberopelsen: (b: Brevref) =>
     `Påberopelsen er trukket i ${brevref(b)}, og dermed også kravet.`,
   /** VS-U146 punkt 20. */

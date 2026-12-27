@@ -30,6 +30,8 @@ export const VEDERLAGET = haerdet({
   kilde: (krav: Brevref, svar: Brevref | null) =>
     svar ? `Kravet i ${brevref(krav)} og svaret i ${brevref(svar)}` : `Kravet i ${brevref(krav)}`,
   krever: 'Totalentreprenøren krever',
+  /** Kravet er trukket eller falt bort uten et svar. */
+  krevde: 'Totalentreprenøren krevde',
   godkjenner: 'Byggherren godkjenner',
   ikkeSvart: 'Byggherren har ikke svart på dette kravet.',
   /** Beløpet i et krav i registreringene i høyre kolonne, med hjemlene kravet også varsler etter (U-12). */

@@ -5,6 +5,7 @@
   som liste. Tallene og standpunktene er de byggherren sendte i brevet (MM-U50).
 -->
 <script lang="ts">
+  import { bortfalletISporet } from '#lib/kjernesak/kontekst.svelte.ts';
   import { brevMedUtsagn, type Brevet, type Sideprops } from './lesing';
   import { kroner } from '#kjerne/frosset/tekst.ts';
   import Forbeholdet from './Forbeholdet.svelte';
@@ -34,6 +35,7 @@
     sporvisning?: Sideprops['sporvisning'];
   } = $props();
   const uid = $props.id();
+  const faltBort = $derived(bortfalletISporet(u, 'vederlag') !== null);
 
   const regning = $derived(k.poster.filter((p) => p.oppgjoersform === 'regningsarbeid'));
   const fast = $derived(k.poster.filter((p) => p.oppgjoersform !== 'regningsarbeid'));
@@ -89,7 +91,7 @@
       {#if k.krevd !== null}
         <div>
           <Maalrad
-            navn={VEDERLAGET.krever}
+            navn={faltBort && !k.lagene.length ? VEDERLAGET.krevde : VEDERLAGET.krever}
             verdi={kroner(k.krevd)}
             poster={postfordeling()}
             andel={andel(k.krevd)}

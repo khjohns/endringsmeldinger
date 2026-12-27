@@ -10,6 +10,7 @@
   import {
     avsluttetAvTe,
     forseringKanVelges,
+    bortfalletISporet,
     nesteKravErDetFoerste,
     slikDenVises,
   } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -475,11 +476,15 @@
   // Det første kravet om vederlagsjustering eller fristforlengelse, uten brev å stå ved, står
   // stiplet øverst i tråden som forslag til neste brev etter varselet (oppdragsgiver 03.12 i #2610
   // og #2626). Har byggherren bedt om dagene, er svaret på forespørselen neste brev (U-9 i BF-45).
+  // Etter et krav som er trukket eller falt bort, er et nytt krav ikke neste brev, og det og
+  // varslene står nederst.
+  const faltBort = $derived(spor !== 'forhold' && bortfalletISporet(u, spor) !== null);
   const kravforslag = $derived(
     spor !== 'forhold' &&
       !foresporsel &&
       iTraaden.size > 0 &&
       nesteKravErDetFoerste(u, spor) &&
+      !faltBort &&
       plassert.some((p) => p.n === `krav:${spor}` && p.ved === null)
       ? `krav:${spor}`
       : null
@@ -972,15 +977,18 @@
       }}
       ondatohandling={tilDatohandlingen}
       merknad={tomt ? tomtHode : undefined}
-      varselblokk={iBlokken.length ? varselblokk : undefined}
+      varselblokk={iBlokken.length && !faltBort ? varselblokk : undefined}
       forslag={kravforslag ? forslaget : undefined}
     />
     {#if !tomt && ((handlingVed === null && primaer) || utenBrev.length)}
       <!-- Uten et brev å stå ved står handlingen i kortet, så den aldri faller bort. -->
       <section class="kort andre" aria-label={FORHOLDET.handlinger}>
-        {#if handlingVed === null}{@render vedBrevet()}{:else}{@render meny(utenBrev)}{/if}
+        {#if handlingVed === null && (primaer || !faltBort)}{@render vedBrevet()}{:else}{@render meny(
+            utenBrev
+          )}{/if}
       </section>
     {/if}
+    {#if faltBort && iBlokken.length}{@render varselblokk()}{/if}
     {#if trekket.length || nySak}
       <div class="andre">
         {#if trekket.length}{@render meny(trekket)}{/if}
