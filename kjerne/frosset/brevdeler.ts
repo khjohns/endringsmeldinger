@@ -354,10 +354,12 @@ export const gjelderAnnetVarsel = (
  */
 export function utelates(
   p: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }>,
-  t: Pick<Tekst, 'saken' | 'nytt'>
+  t: Pick<Tekst, 'saken' | 'nytt'> & Partial<Pick<Tekst, 'j'>>
 ): boolean {
   if (!p.iTide) return false;
   if (p.art === 'rettidighet' && !erVarselhjemmel(p.hjemmel)) return false;
+  const s = t.nytt.svar.find((s) => s.standpunkter.some((q) => q.id === p.id));
+  if (s && t.j && erSvarPaaVarselet(s, t.j)) return false;
   return !innsigelsenFoer(p, t);
 }
 

@@ -7,6 +7,7 @@ import {
   vederlagskrav,
   vederlagssvar,
   medFristen,
+  laast,
   type Data,
 } from './brevsak.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
@@ -60,11 +61,14 @@ describe.each(['frist', 'vederlag'] as const)('svar for seg i %s (VS-U146 punkt 
     s.send('BH', svaret(id));
     for (let i = 0; i < 2; i++) {
       const forrige = s.u().spor[spor].svarPaaVarsler.at(-1)!;
-      s.send('BH', {
+      const rad = s.send('BH', {
         type: 'revisjon',
         erstatter: forrige.id,
         svar: svar(spor, id, { varslet_i_tide: true }, {}, null),
       });
+      expect(laast(rad).join(' ')).toContain(
+        i === 0 ? 'gir opp innsigelsen' : 'gjør ikke gjeldende'
+      );
       expect(s.u().forstaatt).toBe(true);
       expect(s.u().spor[spor].svarPaaVarsler.at(-1)!.erstatter).toBe(forrige.id);
     }

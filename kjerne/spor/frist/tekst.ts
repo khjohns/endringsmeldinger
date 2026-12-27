@@ -50,7 +50,7 @@ import {
   FRISTSVARETS_ORDLYD,
   type OmtaltFrist,
 } from './ordlyd.ts';
-import { BLANKETTENS_ORDLYD, dager, skillet, stor } from '../../frosset/ordlyd.ts';
+import { dager, skillet, stor } from '../../frosset/ordlyd.ts';
 
 /** Fristen `gjelder` i kravet (KA-U74). */
 function fristenI(krav: Krav, gjelder: string): FristIKravet {
@@ -401,11 +401,7 @@ function omRettidigheten(
   const om = erVarselet
     ? BLANKETT.omVarselet(b.brevetMed(p.gjelder))
     : BLANKETT.omSvaret(b.brevetMed(foresporselenTil(p.gjelder, j)));
-  const standpunktet =
-    b.rettidigheten(p, om) ??
-    (erVarselet && p.iTide && erSvarPaaVarselet(s, j)
-      ? standpunktsledd(...BLANKETTENS_ORDLYD.gjoerIkkeGjeldende(om))
-      : null);
+  const standpunktet = b.rettidigheten(p, om);
   if (!standpunktet) return [];
   const del = { gjelder: s.id, punkt: p.hjemmel };
   return [
