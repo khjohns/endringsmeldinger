@@ -146,3 +146,64 @@ it('svarer på varselet etter punkt 34.1.2 i et trukket krav', () => {
   expect(s.u().forstaatt).toBe(true);
   expect(s.u().bortfalt.vederlag.svarPaaVarsler.at(-1)!.gjelder).toBe(id);
 });
+
+it('bevarer en uttrykkelig akseptfrist og beløpet ved bytte og datoretting', () => {
+  const s = sak();
+  s.send('TE', PAABEROPELSE);
+  const varsler = ['2026-09-20', '2026-09-21'].map((dato) => {
+    const d = s.send('TE', {
+      type: 'registrert_brev',
+      innhold: [
+        { avsender: 'TE', art: 'varsel', spor: 'vederlag', hjemmel: '34.1.3', gjelder: 'Graving' },
+      ],
+      sendt: dato,
+      ...SOM_BREV,
+      dokumentasjon: [randomUUID()],
+    });
+    return {
+      dokument: d.event_id,
+      dato,
+      varsel: (d.data.innhold as { varsel_id: string }[])[0]!.varsel_id,
+    };
+  });
+  s.send(
+    'TE',
+    vederlagskrav([
+      {
+        beskrivelse: 'Graving',
+        saerskilt: 'produktivitet',
+        oppgjoersform: 'tilbud',
+        beloep: 100,
+        varsler: [{ hjemmel: '34.1.3', ...varsler[0] }],
+      },
+    ])
+  );
+  const vurdering = vederlagssvar(s, {
+    P1: {
+      aksepterer: true,
+      vurdering: 'delvis',
+      godkjent_beloep: 60,
+      saerskilt_varslet_i_tide: true,
+    },
+  });
+  const brev = s.send('BH', { type: 'brev', svar: [{ ...vurdering, akseptfrist: '2026-10-26' }] });
+  const svar = s.u().spor.vederlag.gjeldendeSvar!;
+  const frist = akseptfristen(s.u(), 'vederlag');
+  expect(frist?.dato).toBe('2026-10-26');
+  expect(laast(brev).join(' ')).toContain('Akseptfrist 26. oktober 2026');
+  const fra = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.varsler![0]!.id;
+  const linje = sakslinjen(s.u()).vederlag;
+  s.send('TE', { type: 'bytte_av_varsel', fra, til: [varsler[1]] });
+  s.send('TE', { type: 'retting_av_varseldato', varsel: varsler[1]!.varsel, til: '2026-09-18' });
+  expect(s.u().forstaatt).toBe(true);
+  expect(sakslinjen(s.u()).vederlag).toEqual(linje);
+  expect(akseptfristen(s.u(), 'vederlag')).toEqual(frist);
+  expect(s.u().spor.vederlag.gjeldendeSvar!.id).toBe(svar.id);
+  s.send('TE', {
+    type: 'aksept',
+    spor: 'vederlag',
+    svar: svar.id,
+    regelversjon: KJERNE.regler.versjon,
+  });
+  expect(s.u().forstaatt).toBe(true);
+});

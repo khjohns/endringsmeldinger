@@ -188,16 +188,12 @@ export type LagPaaVarsleneIKravet = Utkastlag<never, Varselspoersmaal> & {
   utenPost: boolean;
 };
 
-/**
- * Spørsmålene i svaret bare på varslene i vederlagskravet `utkast` gjelder (`Utkastlag`-formen,
- * #2840), lest av de samme kontrollene som sendingen (`feilIVurderingeneBarePaaVarselet`). `valgfri`
- * er spørsmålene til en post svaret ikke har (VS-U96 punkt 38), og for en post svaret har, de som
- * ikke ville vært ubesvart med et tomt svar på posten (VS-U57). `null` når svaret ikke er et svar
- * bare på varslene i kravet.
- */
+/** VS-U146 punkt 16. Klienten får ikke lenger et lag for den utgåtte handlingen. */
 export function lagForSvaretBarePaaVarslene(
-  _utkast: Svarutkast,
-  _p: Utledning
+  utkast: Svarutkast,
+  p: Utledning
 ): LagPaaVarsleneIKravet | null {
+  void utkast;
+  void p;
   return null;
 }
