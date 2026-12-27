@@ -982,7 +982,7 @@
   .stanset {
     padding-top: var(--spacing-2);
   }
-  /* Som `underStatus` i `Melding`, og 3 px for kanten informasjonen ikke har i tråden. */
+  /* Teksten begynner på samme sted som i meldingen over: ikonet på 18 px, og 3 px for kanten. */
   .stanset + .innhold > :global(.melding[data-art='info']:not(:has(> svg)) > .tekst) {
     padding-left: calc(21px + var(--spacing-3));
   }
