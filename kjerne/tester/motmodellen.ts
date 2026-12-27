@@ -1196,8 +1196,7 @@ function avviketIUtfallet(
   const aksept = ((s.journal.at(-1)!.data.utsagn ?? []) as Utsagn[]).find(
     (x) => x.art === 'aksept'
   );
-  if (!aksept) return null;
-  if (!aksept.utfall || !('poster' in aksept.utfall)) return 'godtakelsen mangler utfall';
+  if (!aksept?.utfall || !('poster' in aksept.utfall)) return 'godtakelsen mangler utfall';
   const navn = new Map([...ider].map(([n, id]) => [id, n]));
   const verdien = (x: GodtattOppgjoer | { venter_paa: 'tilbud' }) =>
     'venter_paa' in x ? x : 'form' in x ? formutfallet(x) : 'beloep' in x ? x.beloep : null;
@@ -1285,8 +1284,10 @@ function avviketIVederlaget({ brev, utfall }: Vederlagskjede): unknown {
     const siste = brev.at(-1)!;
     return siste.datoerUtelatt || kanIkkeUttrykkesIVederlaget(siste) ? null : 'tatt imot';
   }
-  const lagret = avviketIUtfallet(s, ider, utfall);
-  if (lagret) return lagret;
+  if (brev.at(-1)!.vederlaget === 'godtar') {
+    const lagret = avviketIUtfallet(s, ider, utfall);
+    if (lagret) return lagret;
+  }
   const naa = sammenliknbart(vederlagsutfallet(s, ider));
   const modellen = sammenliknbart(utenGjentattV7(s, utfall));
   return naa === modellen ? null : { naa, modellen };

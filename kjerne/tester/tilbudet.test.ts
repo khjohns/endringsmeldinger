@@ -189,7 +189,19 @@ describe('krav om tilbud (OV-U115 punkt 5a og 25)', () => {
       { form: 'enhetspriser', justert: true, begrenset_av: ['34.3.3'] },
       { form: 'ikke_sagt' },
     ]);
-    godta(s);
+    const aksept = godta(s);
+    const utfall = (aksept.data.utsagn as Data[])[0]!.utfall;
+    const post = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!;
+    expect(utfall).toEqual({
+      poster: [
+        {
+          gjelder: post.id,
+          krevd: { form: post.oppgjoersform, ...(post.justert ? { justert: true } : {}) },
+          godtatt: { venter_paa: 'tilbud' },
+          innsigelser: [{ hjemmel: '34.3.3', gjelder: post.id }],
+        },
+      ],
+    });
     avklart(s, false);
   });
 
@@ -211,7 +223,19 @@ describe('krav om tilbud (OV-U115 punkt 5a og 25)', () => {
       { form: 'enhetspriser', justert: true, begrenset_av: ['34.3.3'] },
       { form: 'enhetspriser', justert: true },
     ]);
-    godta(s);
+    const aksept = godta(s);
+    const utfall = (aksept.data.utsagn as Data[])[0]!.utfall;
+    const post = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!;
+    expect(utfall).toEqual({
+      poster: [
+        {
+          gjelder: post.id,
+          krevd: { form: post.oppgjoersform, ...(post.justert ? { justert: true } : {}) },
+          godtatt: { venter_paa: 'tilbud' },
+          innsigelser: [{ hjemmel: '34.3.3', gjelder: post.id }],
+        },
+      ],
+    });
     avklart(s, false);
   });
 
