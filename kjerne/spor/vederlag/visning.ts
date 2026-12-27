@@ -181,7 +181,8 @@ function vederlagssvaretISakslisten(u: Utledning): VederlagetISakslisten['svar']
 function enighetenIVederlaget(
   u: Utledning,
   enighet: EnighetIRapporten['enighet'],
-  krav: Utledning['spor']['vederlag']['krav']
+  krav: Utledning['spor']['vederlag']['krav'],
+  virkning?: Enighetsvirkning | null
 ): (BeloepeneIEnigheten & { virkning: Enighetsvirkning | null }) | null {
   const svar = u.svar[enighet.grunnlag.svar].svar;
   const poster = kravposterI(krav.find((k) => k.id === svar.gjelder)!);
@@ -192,7 +193,12 @@ function enighetenIVederlaget(
   const { uten_fast_beloep: uten = [], oppgjoersformer } = enighet.grunnlag.utfall;
   const erGjeldende = slikDenVises(u).spor.vederlag.enighet === enighet;
   return {
-    virkning: erGjeldende ? enighetenVises(u, 'vederlag', avgjorte) : null,
+    virkning:
+      virkning !== undefined
+        ? virkning
+        : erGjeldende
+          ? enighetenVises(u, 'vederlag', avgjorte)
+          : null,
     ...(venter.length ? { venter_paa_tilbud: venter.map((p) => p.betegnelse) } : {}),
     beloep: beloepet,
     uten_fast_beloep: posteneUtenFastBeloep(uten, krav),
@@ -274,7 +280,7 @@ export function vederlagetIRapporten(
     },
     svar: vederlagssvaretIRapporten(u),
     enigheter: enigheter.flatMap(
-      ({ enighet, kravet }) => enighetenIVederlaget(u, enighet, [kravet]) ?? []
+      ({ enighet, kravet, virkning }) => enighetenIVederlaget(u, enighet, [kravet], virkning) ?? []
     ),
   };
 }

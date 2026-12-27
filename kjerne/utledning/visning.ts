@@ -16,6 +16,7 @@ import { ulikeVirkninger, virkninger } from '../frosset/standpunkt.ts';
 import { type TidligereInnsigelse, uavklarteInnsigelser } from './innsigelser.ts';
 import {
   kravposterI,
+  venterPaaTilbud,
   erKravetSelv,
   stedetForVarselet,
   vederlagsvarsleneI,
@@ -901,9 +902,16 @@ export function enighetene(u: Utledning, spor: Spor): EnighetIRapporten[] {
     const { svar } = u.svar[e.grunnlag.svar];
     return { svar, kravet: s.krav.find((k) => k.id === svar.gjelder)! };
   };
+  const gjeldende = enighet ? svaretOgKravet(enighet) : null;
+  const poster =
+    gjeldende && spor === 'vederlag'
+      ? kravposterI(gjeldende.kravet)
+          .filter((p) => !venterPaaTilbud(gjeldende.svar, p.id))
+          .map((p) => p.id)
+      : undefined;
   return [
-    ...(enighet
-      ? [{ enighet, virkning: enighetenVises(u, spor), ...svaretOgKravet(enighet) }]
+    ...(enighet && gjeldende && (poster === undefined || poster.length)
+      ? [{ enighet, virkning: enighetenVises(u, spor, poster), ...gjeldende }]
       : []),
     ...eldre.map((e) => ({ enighet: e, virkning: null, ...svaretOgKravet(e) })),
   ];

@@ -1,4 +1,4 @@
-import { akseptfristen, sakslinjen } from '../utledning/visning.ts';
+import { akseptfristen, enighetene, sakslinjen } from '../utledning/visning.ts';
 import { rapporten } from '../utledning/rapport.ts';
 import { enighetensVirkning } from '../utledning/predikater.ts';
 import { tidligereInnsigelser } from '../utledning/innsigelser.ts';
@@ -10,6 +10,7 @@ import { SOM_BREV } from './brevet.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { KJERNE } from '../versjon.ts';
 import { utledJournal } from '../sakstyper/register.ts';
+import { datoeneVedVarselet } from '../utledning/varselsdatoene.ts';
 import type { Data } from './brevsak.ts';
 import { minnebane } from './bane.ts';
 import { sakskodeFra } from './brukerforloep.ts';
@@ -52,7 +53,7 @@ it('bytter og retter varselet uten å endre det sendte svaret (VS-U146 punkt 11 
   const svar = vederlagssvar(s, {
     P1: { aksepterer: false, oensket_oppgjoersform: 'enhetspriser', varslet_i_tide: false },
   });
-  s.send('BH', { type: 'brev', svar: [svar] });
+  s.send('BH', { type: 'brev', svar: [svar] }, true);
   const svaret = s.u().spor.vederlag.gjeldendeSvar!;
   const les = () => {
     const u = s.u();
@@ -356,6 +357,7 @@ it('bytte og retting bevarer virkningen for den delen av enigheten som står', (
     expect(enighetensVirkning(u, 'vederlag')).toBeNull();
     expect(enighetensVirkning(u, 'vederlag', [a!.id])).toBeNull();
     expect(enighetensVirkning(u, 'vederlag', [b!.id])).toBe('virksom');
+    expect(enighetene(u, 'vederlag')).toMatchObject([{ virkning: 'virksom' }]);
     const ventet = { virkning: 'virksom', beloep: 100, venter_paa_tilbud: ['P1'] };
     expect(sakslinjen(u).vederlag.enighet).toMatchObject(ventet);
     expect(
@@ -368,6 +370,42 @@ it('bytte og retting bevarer virkningen for den delen av enigheten som står', (
   sjekk();
   s.send('TE', { type: 'retting_av_varseldato', varsel: varsler[1]!.varsel, til: '2026-09-18' });
   sjekk();
+  const forrige = s.u().spor.vederlag.gjeldendeSvar!;
+  s.send('BH', {
+    type: 'revisjon',
+    erstatter: forrige.id,
+    svar: vederlagssvar(s, {
+      P1: { aksepterer: false, krever_tilbud: true, varslet_i_tide: true },
+      P2: { aksepterer: true, vurdering: 'delvis', godkjent_beloep: 80 },
+    }),
+  });
+  const etter = s.u();
+  expect(etter.forstaatt).toBe(true);
+  expect(sakslinjen(etter).vederlag.enighet).toBeNull();
+  const rapport = rapporten(
+    [{ sakId: s.journal[0]!.sak_id, lest: etter.journal, u: etter }],
+    '2026-10-30'
+  );
+  expect(rapport.koene[0]!.vederlag.enigheter).toMatchObject([
+    { virkning: null, beloep: 100, venter_paa_tilbud: ['P1'] },
+  ]);
+  s.send('TE', {
+    type: 'aksept',
+    spor: 'vederlag',
+    svar: etter.spor.vederlag.gjeldendeSvar!.id,
+    regelversjon: KJERNE.regler.versjon,
+  });
+  expect(sakslinjen(s.u()).vederlag.enighet).toMatchObject({
+    virkning: 'virksom',
+    beloep: 80,
+    venter_paa_tilbud: ['P1'],
+  });
+  s.send('TE', { type: 'trekk', spor: 'vederlag' });
+  expect(sakslinjen(s.u()).vederlag.enighet).toMatchObject({
+    virkning: 'uten_virkning',
+    beloep: 80,
+  });
+  expect(s.u().forstaatt).toBe(true);
 });
 
 it('rapport og sakslinje viser virkning når bare én gruppe i endringsordren er avgjort', async () => {
@@ -443,4 +481,75 @@ it('rapport og sakslinje viser virkning når bare én gruppe i endringsordren er
     { differanse: null, enige: false },
     { differanse: 0, enige: true },
   ]);
+});
+
+it('daterettingen gjelder alle kravposter som bygger på dokumentvarselet', () => {
+  const s = sak();
+  s.send('TE', PAABEROPELSE);
+  const dokument = s.send('TE', {
+    type: 'registrert_brev',
+    innhold: [
+      { avsender: 'TE', art: 'varsel', spor: 'vederlag', hjemmel: '34.4', gjelder: 'Graving' },
+    ],
+    sendt: '2026-09-20',
+    ...SOM_BREV,
+    dokumentasjon: [randomUUID()],
+  });
+  const id = (dokument.data.innhold as Data[])[0]!.varsel_id;
+  s.send(
+    'TE',
+    vederlagskrav(
+      ['Graving', 'Opplasting'].map((beskrivelse) => ({
+        beskrivelse,
+        oppgjoersform: 'regningsarbeid',
+        varsler: [{ hjemmel: '34.4', dokument: dokument.event_id, varsel: id, dato: '2026-09-20' }],
+      }))
+    )
+  );
+  s.send('BH', {
+    type: 'brev',
+    svar: [
+      vederlagssvar(s, {
+        P1: { aksepterer: true, varslet_i_tide: false },
+        P2: { aksepterer: true, varslet_i_tide: false },
+      }),
+    ],
+  });
+  const svar = s.u().spor.vederlag.gjeldendeSvar!;
+  const foer = s.u().varsleneVedSvaret[svar.id];
+  s.send('TE', { type: 'retting_av_varseldato', varsel: id, til: '2026-09-19' }, true);
+  const u = s.u();
+  expect(u.forstaatt).toBe(true);
+  expect(
+    kravposterI(u.spor.vederlag.gjeldendeKrav!).map((p) => p.varsler![0]!.henvisning.dato)
+  ).toEqual(['2026-09-19', '2026-09-19']);
+  expect(u.varsleneVedSvaret[svar.id]).toEqual(foer);
+  expect(u.varsleneVedSvaret[svar.id]).toEqual(
+    expect.arrayContaining([expect.objectContaining({ varsel: id, sendt: '2026-09-20' })])
+  );
+});
+
+it('leser kunnskapsdatoen som gjaldt foran brevet og etter korrigeringen', () => {
+  const s = sak();
+  const paaberopelse = s.send('TE', {
+    ...PAABEROPELSE,
+    innhold: {
+      hovedkategori: 'svikt',
+      underkategori: 'medvirkning',
+      klar_over_forholdet: '2026-09-25',
+    },
+  });
+  const foer = s.journal.length;
+  const korrigering = s.send('TE', {
+    type: 'korrigering',
+    gjelder: s.krav('forhold'),
+    klar_over_forholdet: '2026-09-20',
+  });
+  expect(
+    datoeneVedVarselet(utledJournal(s.journal.slice(0, foer), KJERNE), '34.1.2').klarOver
+  ).toMatchObject({ dato: '2026-09-25', dokument: paaberopelse.event_id });
+  expect(datoeneVedVarselet(s.u(), '34.1.2').klarOver).toMatchObject({
+    dato: '2026-09-20',
+    dokument: korrigering.event_id,
+  });
 });
