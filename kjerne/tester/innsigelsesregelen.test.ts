@@ -21,7 +21,8 @@ import {
   uavklarteInnsigelser,
 } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
-import { laast, PAABEROPELSE, sak } from './brevsak.ts';
+import { type Data, laast, PAABEROPELSE, sak, vederlagskrav, vederlagssvar } from './brevsak.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
 import { type Hendelse, innsigelseneEtterVedtakene, type Innsigelse } from './innsigelsesfasit.ts';
 import { dagenTil, forloep, IKKE, med } from './innsigelsesforloep.ts';
 import { idene, type Sak, SVIKT } from './innsigelsessak.ts';
@@ -79,13 +80,14 @@ describe('regelen (IM-01 til IM-09)', () => {
     f.gir({ P1: { staar: brev }, P3: { staar: brev } });
   });
 
-  it('IM-03: byggherren har avgrenset innsigelsen til P1, og blir ikke spurt om P2', () => {
+  it('IM-03: byggherren har avgrenset innsigelsen til P1, og svarer på P2 i hver versjon (VS-U146 punkt 12)', () => {
     const f = forloep('34.3.3');
     f.krav(med('P1', 'P2'));
     const brev = f.svar({ P1: 'for sent', P2: 'i tide' });
     f.krav(med('P1', 'P2'));
     f.gir({ P1: { staar: brev }, P2: IKKE });
-    expect(f.hindrer({ P1: 'for sent' })).toBeNull();
+    expect(f.hindrer({ P1: 'for sent' })).toBe('UGYLDIG_VURDERING');
+    expect(f.hindrer({ P1: 'for sent', P2: 'i tide' })).toBeNull();
   });
 
   it('IM-04: etter § 34.4 sto P2 i kravet, og byggherren gjorde bare innsigelse for P1', () => {
@@ -94,7 +96,8 @@ describe('regelen (IM-01 til IM-09)', () => {
     const brev = f.svar({ P1: 'for sent' });
     f.krav(med('P1', 'P2'));
     f.gir({ P1: { staar: brev }, P2: IKKE });
-    expect(f.hindrer({ P1: 'for sent' })).toBeNull();
+    expect(f.hindrer({ P1: 'for sent' })).toBe('UGYLDIG_VURDERING');
+    expect(f.hindrer({ P1: 'for sent', P2: 'i tide' })).toBeNull();
   });
 
   it.each(['34.3.3', '34.4'] as const)(
@@ -163,11 +166,9 @@ describe('regelen (IM-01 til IM-09)', () => {
     }
   );
 
-  it('IM-05 og IM-07: etter § 34.3.3 nevner svaret bare P1, og byggherren må ta stilling til P2 i det neste svaret (VS-U137 punkt 5)', () => {
+  it('IM-05 og IM-07: etter § 34.3.3 må byggherren ta stilling til P2 i det første svaret (VS-U146 punkt 12)', () => {
     const f = forloep('34.3.3');
     f.krav(med('P1', 'P2'));
-    const brev = f.svar({ P1: 'for sent' });
-    f.gir({ P1: { staar: brev }, P2: { maaTaStilling: brev } });
     expect(f.hindrer({ P1: 'for sent' })).toBe('UGYLDIG_VURDERING');
     expect(f.hindrer({ P1: 'for sent', P2: 'i tide' })).toBeNull();
   });
@@ -219,13 +220,14 @@ describe('regelen (IM-01 til IM-09)', () => {
       f.krav({ P2: 'annet varsel' });
       f.gir({ P2: IKKE });
       expect(f.vises()).toBe(true);
-      expect(f.hindrer({})).toBeNull();
+      expect(f.hindrer({})).toBe('UGYLDIG_VURDERING');
+      expect(f.hindrer({ P2: 'i tide' })).toBeNull();
     }
   );
 });
 
 describe('hva fristen regnes fra (IM-10 til IM-15)', () => {
-  it.each(['33.4', '34.1.2', '34.1.3'] as const)(
+  it.each(['33.4', '34.1.2'] as const)(
     'IM-10, IM-11 og IM-49 (lesning 5): kravet trekkes, og det nye er selv varselet etter § %s. Byggherren må ta stilling',
     (hjemmel) => {
       const f = forSent(hjemmel);
@@ -234,6 +236,13 @@ describe('hva fristen regnes fra (IM-10 til IM-15)', () => {
       expect(f.gir()).toEqual({ maaTaStilling: f.dokument });
     }
   );
+
+  it('IM-10 og IM-49: en ny særskilt kravpost som selv er et nytt varsel har ingen stående innsigelse (VS-U146 punkt 8, 9 og 13)', () => {
+    const f = forSent('34.1.3');
+    f.s.send('TE', trekk('vederlag'));
+    f.s.send('TE', FELLES['34.1.3'].krav);
+    expect(f.gir()).toBe(IKKE);
+  });
 
   it('IM-10 og IM-49: svarer byggherren at det nye varselet etter § 34.1.2 kom i tide, er innsigelsen gitt opp (VS-U137 punkt 12)', () => {
     const f = forSent('34.1.2');
@@ -484,10 +493,10 @@ describe('byggherrens svar nevner bare P1 (§ 34.3.3, IM-72 og IM-73)', () => {
     expect(f.vises(), 'partene er enige, så det er ikke noe å ta stilling til').toBe(false);
   });
 
-  it('IM-73: P3 kommer før P2 er avklart, og byggherren må ta stilling til begge', () => {
+  it('IM-73: P3 kommer etter at P2 er avklart, og byggherren må ta stilling til P3 (VS-U146 punkt 12)', () => {
     const { f, staar, maa } = bareP1();
     f.krav(med('P1', 'P2', 'P3'));
-    f.gir({ P1: staar, P2: maa, P3: maa });
+    f.gir({ P1: staar, P2: IKKE, P3: maa });
   });
 });
 
@@ -529,28 +538,13 @@ describe('forløp C, E og F i #3294', () => {
     }
   );
 
-  /** Kravet er selv varselet for P1 og P2, og byggherren har svart bare på varselet for P1. */
-  const bareVarselet = () => {
-    const f = forloep('34.3.3');
-    f.krav({ P1: 'kravet', P2: 'kravet' });
-    const staar = { staar: f.svarPaaVarselet({ P1: 'for sent' }) };
-    return { f, staar };
-  };
-
-  it('forløp E: byggherren svarer nei for P2 i et nytt svar bare på varselet, og brevet sier at innsigelsen ikke gjelder P2', () => {
-    const { f, staar } = bareVarselet();
-    f.svarPaaVarselet({ P1: 'for sent', P2: 'i tide' }, true);
-    expect(brevet(f)).toContain('gjelder ikke P2.');
-    f.gir({ P1: staar, P2: IKKE });
-  });
-
-  it('forløp E: byggherren svarer på nytt på det samme kravet etter et nei for P2, og er ikke spurt igjen (VS-U137 punkt 10)', () => {
+  it('forløp E: byggherren svarer på nytt på det samme kravet etter et nei for P2, og svarer på nytt for P2 (VS-U146 punkt 12)', () => {
     const f = forloep('34.3.3');
     f.krav(med('P1'));
     const brev = f.svar({ P1: 'for sent' });
     f.krav(med('P1', 'P2'));
     f.svar({ P1: 'for sent', P2: 'i tide' });
-    expect(f.hindrer({ P1: 'for sent' }), 'uten å nevne P2').toBeNull();
+    expect(f.hindrer({ P1: 'for sent' }), 'uten å nevne P2').toBe('UGYLDIG_VURDERING');
     f.svar({ P1: 'for sent' });
     f.gir({ P1: { staar: brev }, P2: IKKE });
   });
@@ -722,6 +716,52 @@ describe('innsigelsen ved hvert varsel i svarskjemaet, for alle bestemmelsene (#
       ]);
     }
   );
+});
+
+describe('flere særskilte kravposter med det samme varselet etter § 34.1.3 (OV-U152)', () => {
+  const post = (beskrivelse: string, beloep: number) => ({
+    beskrivelse,
+    saerskilt: 'produktivitet',
+    oppgjoersform: 'tilbud',
+    beloep,
+  });
+  const betong = post('Betongarbeid', 120000);
+  const armering = post('Armeringsarbeid', 80000);
+  const utenVarselet = { aksepterer: true, vurdering: 'godkjent' };
+  const godkjent = { ...utenVarselet, saerskilt_varslet_i_tide: true };
+
+  it('innsigelsen for P1 står ikke mot en ny kravpost med det samme varselet, og byggherren må ta stilling til den (VS-U146 punkt 12)', () => {
+    const s = sak();
+    const paaKravet = (poster: Record<string, Data>): Data => ({
+      type: 'brev',
+      svar: [vederlagssvar(s, poster)],
+    });
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', {
+      type: 'send_varsel',
+      varsler: [{ hjemmel: '34.1.3', gjelder: 'Montasje', utgifter: 'produktivitet' }],
+    });
+    const varsler = [{ hjemmel: '34.1.3', varsel: s.u().spor.vederlag.varsler['34.1.3']!.id }];
+    s.send('TE', vederlagskrav([{ ...betong, varsler }]));
+    const forSent = { ...godkjent, saerskilt_varslet_i_tide: false, begrenset_beloep: 30000 };
+    const brev = s.send('BH', paaKravet({ P1: forSent })).event_id;
+    s.send(
+      'TE',
+      vederlagskrav([
+        { betegnelse: 'P1', ...betong, varsler },
+        { ...armering, varsler },
+      ])
+    );
+    const [p1, p2] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
+    expect(innsigelseneFoer(s.u(), 'vederlag')).toEqual([
+      { gjelder: p1.id, hjemmel: '34.1.3', dokument: brev },
+    ]);
+    expect(uavklarteInnsigelser(s.u(), 'vederlag')).toMatchObject([
+      { gjelder: p2.id, hjemmel: '34.1.3', dokument: brev },
+    ]);
+    expect(s.avvist('BH', paaKravet({ P1: forSent, P2: utenVarselet }))).toBe('UGYLDIG_VURDERING');
+    expect(s.avvist('BH', paaKravet({ P1: forSent, P2: godkjent }))).toBeNull();
+  });
 });
 
 describe('fasiten alene, til kjernen kjenner grunnen (#3413) og flere særskilte poster', () => {

@@ -13,7 +13,7 @@ import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
 import { etterAkseptfristen } from '../regler/akseptfrist.ts';
 import { dokumenterI, registrertDato, sakstittelen } from '../format/leser.ts';
 import { ulikeVirkninger, virkninger } from '../frosset/standpunkt.ts';
-import { type TidligereInnsigelse, uavklarteInnsigelser } from './innsigelser.ts';
+import { innsigelserBrevetKanSvarePaa, type TidligereInnsigelse } from './innsigelser.ts';
 import {
   kravposterI,
   venterPaaTilbud,
@@ -318,7 +318,7 @@ export function innsigelsenGjelderIkke(
   const foer = iTide.length ? sakenFoerBrevet(u, dokument, regler) : null;
   if (!svar || !foer) return new Map();
   return new Map(
-    uavklarteInnsigelser(foer, 'vederlag', svar.gjelder)
+    innsigelserBrevetKanSvarePaa(foer, 'vederlag', svar.gjelder)
       .filter((x) => iTide.includes(x.gjelder))
       .map((x) => [x.gjelder, x])
   );

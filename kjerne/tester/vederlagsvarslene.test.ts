@@ -7,7 +7,12 @@ import { varsleneIVederlaget } from '../utledning/visning.ts';
 import { KLAR_OVER, PAABEROPELSE, sak, tilbud, type Data } from './brevsak.ts';
 
 const GRAVING = 'Graving ved kum 4';
-const post = { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } };
+const post = {
+  beskrivelse: 'Nedsatt produktivitet',
+  saerskilt: 'produktivitet',
+  oppgjoersform: 'tilbud',
+  beloep: 40000,
+};
 const vederlagskrav = (innhold: Data) => ({ type: 'krav', spor: 'vederlag', innhold });
 const regningsarbeid = (h: Data = {}) =>
   vederlagskrav({
@@ -37,10 +42,24 @@ describe('varslene om vederlagsjustering i saken (G-1 i BF-52)', () => {
   it('kravet er varselet etter punkt 34.1.2, og den nye versjonen med posten etter annet ledd er det særskilte varselet (U-3 i BF-52, OV-U5, OV-U24)', () => {
     const s = paaberopt();
     const brev2 = s.send('TE', vederlagskrav(tilbud(125000)));
-    const brev3 = s.send('TE', vederlagskrav(tilbud(150000, { saerskilt: post })));
+    const krav = s.u().spor.vederlag.gjeldendeKrav!;
+    const v = (krav.innhold.viser_til as Data[] | undefined)?.[0]?.id;
+    const brev3 = s.send(
+      'TE',
+      vederlagskrav({
+        kravposter: [...(tilbud(150000).kravposter as Data[]), post],
+        ...(v ? { viser_til: [{ varsel: v }] } : {}),
+      })
+    );
     expect(kort(s)).toEqual([
       { hjemmel: '34.1.2', gitt: 'kravet', dokument: brev2.event_id },
-      { hjemmel: '34.1.3', gitt: 'kravet', dokument: brev3.event_id },
+      {
+        hjemmel: '34.1.3',
+        gitt: 'kravet',
+        dokument: brev3.event_id,
+        arbeid: post.beskrivelse,
+        kravpost: true,
+      },
     ]);
     const [foerste] = varsleneIVederlaget(s.u());
     expect(foerste.sendt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -57,7 +76,7 @@ describe('varslene om vederlagsjustering i saken (G-1 i BF-52)', () => {
       varsler: [{ hjemmel: '34.4', arbeid: GRAVING }],
     });
     const varsel = (sendt.data.utsagn as Data[])[0].id;
-    s.send('TE', regningsarbeid({ varsel: { art: 'gitt', varsel } }));
+    s.send('TE', regningsarbeid({ varsler: [{ hjemmel: '34.4', varsel }] }));
     expect(kort(s)).toEqual([
       { hjemmel: '34.1.2', gitt: 'sendt', dokument: foerste.event_id },
       { hjemmel: '34.4', gitt: 'sendt', dokument: sendt.event_id, arbeid: GRAVING },
@@ -68,11 +87,27 @@ describe('varslene om vederlagsjustering i saken (G-1 i BF-52)', () => {
   it('kravet er varselet for en kravpost med regningsarbeid uten varsel, med arbeidet i posten (U-3 i BF-52, VS-U48, VS-U87 punkt 22)', () => {
     const s = paaberopt();
     const brev = s.send('TE', regningsarbeid());
-    // Den neste versjonen med posten er ikke et nytt varsel (VS-U49).
+    const varsel = (s.u().spor.vederlag.gjeldendeKrav!.innhold.kravposter as Data[])[0]
+      .varsler as Data[];
+    // Den neste versjonen viser til det samme varselet (VS-U146 punkt 9).
     expect(
-      s.avvist('TE', regningsarbeid({ betegnelse: 'P1', kostnadsoverslag: 20000 }))
+      s.avvist(
+        'TE',
+        regningsarbeid({
+          betegnelse: 'P1',
+          kostnadsoverslag: 20000,
+          varsler: [{ hjemmel: '34.4', varsel: varsel[0].id }],
+        })
+      )
     ).toBeNull();
-    s.send('TE', regningsarbeid({ betegnelse: 'P1', kostnadsoverslag: 20000 }));
+    s.send(
+      'TE',
+      regningsarbeid({
+        betegnelse: 'P1',
+        kostnadsoverslag: 20000,
+        varsler: [{ hjemmel: '34.4', varsel: varsel[0].id }],
+      })
+    );
     expect(kort(s)).toEqual([
       { hjemmel: '34.1.2', gitt: 'kravet', dokument: brev.event_id },
       {
@@ -99,10 +134,14 @@ describe('varslene om vederlagsjustering i saken (G-1 i BF-52)', () => {
       varsler: [{ hjemmel: '34.4', arbeid: GRAVING }],
     });
     const varsel = (sendt.data.utsagn as Data[])[0].id;
-    s.send('TE', regningsarbeid({ varsel: { art: 'gitt', varsel } }));
+    s.send('TE', regningsarbeid({ varsler: [{ hjemmel: '34.4', varsel }] }));
     const k2 = s.send(
       'TE',
-      regningsarbeid({ betegnelse: 'P1', kostnadsoverslag: 20000, varsel: { art: 'kravet' } })
+      regningsarbeid({
+        betegnelse: 'P1',
+        kostnadsoverslag: 20000,
+        varsler: [{ hjemmel: '34.4', kravet: true }],
+      })
     );
     expect(kort(s).filter((v) => v.hjemmel === '34.4')).toEqual([
       { hjemmel: '34.4', gitt: 'sendt', dokument: sendt.event_id, arbeid: GRAVING },
