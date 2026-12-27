@@ -194,7 +194,13 @@ export function hindrerSvaretPaaFristvarselet(
   gjelder: string,
   hva: 'Svaret' | 'Revisjonen'
 ): Avvisning | null {
-  const varselet = varseletMedId(p, 'frist', gjelder);
+  const eget = fristvarseletIKravet(p, gjelder);
+  const krav = eget && p.spor.frist.krav.find((k) => k.id === eget.id);
+  const varselet =
+    varseletMedId(p, 'frist', gjelder) ??
+    (krav
+      ? { id: krav.id, dokument: krav.dokument, art: 'varsel' as const, hjemmel: '33.4' as const }
+      : undefined);
   if (!varselet || varselet.hjemmel !== '33.4')
     return avvis('INGEN_VARSEL', `${hva} må gjelde et varsel etter punkt 33.4.`);
   return hindrerSvarForSeg(p, 'frist', varselet, hva);

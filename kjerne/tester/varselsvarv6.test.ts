@@ -13,6 +13,7 @@ import {
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { KJERNE } from '../versjon.ts';
 import { enighetensVirkning } from '../utledning/predikater.ts';
+import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { svaretSomKanGodtas } from '../utledning/gjeldende.ts';
 
 const FAST = { beskrivelse: 'Graving', oppgjoersform: 'tilbud', beloep: 100 };
@@ -162,7 +163,7 @@ it('avviser svar på begge varslene kravposten bygger på og tar imot svar på e
     type: 'brev',
     svar: [svar('vederlag', id, { varslet_i_tide: false }, {}, null)],
   });
-  expect(s.avvist('BH', svaret(a!))).toBeNull();
+  s.send('BH', svaret(a!));
   s.send(
     'TE',
     vederlagskrav([
@@ -177,6 +178,16 @@ it('avviser svar på begge varslene kravposten bygger på og tar imot svar på e
   s.send('BH', svaret(c!));
   expect(s.u().forstaatt).toBe(true);
   expect(s.u().spor.vederlag.svarPaaVarsler.at(-1)!.gjelder).toBe(c);
+  const full = vederlagssvar(
+    s,
+    { P1: { aksepterer: true, varslet_i_tide: false, mot_varslene: [b] } },
+    { hovedkrav_varslet_i_tide: true }
+  );
+  const rad = s.send('BH', { type: 'brev', svar: [full] });
+  expect(s.u().forstaatt).toBe(true);
+  expect(laast(rad).join(' ')).toContain('Innsigelsen gjelder bare varselet om «Sprenging».');
+  expect(innsigelseneFoer(s.u(), 'vederlag', a).some((i) => i.gjelder === a)).toBe(false);
+  expect(innsigelseneFoer(s.u(), 'vederlag', c).some((i) => i.gjelder === c)).toBe(true);
 });
 
 it('tar imot svar for seg på et senere fristvarsel mens kravet står', () => {
@@ -190,4 +201,39 @@ it('tar imot svar for seg på et senere fristvarsel mens kravet står', () => {
   expect(s.u().forstaatt).toBe(true);
   expect(s.u().spor.frist.gjeldendeKrav!.id).toBe(krav);
   expect(s.u().spor.frist.svarPaaVarsler.at(-1)!.gjelder).toBe(id);
+  expect(
+    s.avvist('BH', {
+      type: 'brev',
+      svar: [{ ...svar('frist', krav, { varslet_i_tide: false }, {}, null), bare_varselet: true }],
+    })
+  ).toBe('KRAVET_BYGGER_PAA_VARSELET');
+  const u = s.u();
+  const vurdering = medFristen({
+    frist_varsel_ok: false,
+    spesifisert_krav_ok: true,
+    vilkar_oppfylt: true,
+    dager: 10,
+  });
+  const rad = s.send('BH', {
+    type: 'brev',
+    svar: [
+      svar(
+        'frist',
+        krav,
+        vurdering,
+        regnUtSvar(
+          'frist',
+          vurdering,
+          { krav: u.spor.frist.gjeldendeKrav!, paaberopelse: u.spor.forhold.gjeldendeKrav },
+          KJERNE.regler
+        )
+      ),
+    ],
+  });
+  expect(s.u().forstaatt).toBe(true);
+  expect(s.u().spor.frist.gjeldendeSvar!.standpunkter).toContainEqual(
+    expect.objectContaining({ art: 'rettidighet', hjemmel: '33.4', gjelder: krav })
+  );
+  expect(s.u().spor.frist.svarPaaVarsler.at(-1)!.gjelder).toBe(id);
+  expect(laast(rad).join(' ')).toContain('33.4');
 });

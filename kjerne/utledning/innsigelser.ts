@@ -137,10 +137,14 @@ const avgrensetTilAndre = (v: Varselet, forSent: readonly Varselet[]): boolean =
   v.hjemmel === '34.4' && forSent.some((x) => sammeVarsel(x, v));
 
 /** Standpunktet til varselet `v` i svaret. */
-const standpunktetTil = (s: Svar, v: Varselet) =>
-  s.standpunkter
+const standpunktetTil = (s: Svar, v: Varselet) => {
+  const standpunkt = s.standpunkter
     .filter(erStandpunktTilVarsel)
     .find((x) => x.hjemmel === v.hjemmel && x.gjelder === (v.post ?? v.varsel));
+  return standpunkt?.motVarslene?.length && !standpunkt.motVarslene.includes(v.varsel)
+    ? { ...standpunkt, iTide: true }
+    : standpunkt;
+};
 
 /**
  * Varselet `v` ble gitt etter svaret (VS-U137 punkt 11 og 13). Et varsel i et dokument har bare datoen

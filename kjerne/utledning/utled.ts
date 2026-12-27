@@ -529,9 +529,12 @@ function utledSporene(
           const mot = s.standpunkter.find(
             (p) => p.art === 'rettidighet' && p.gjelder === v.post && p.hjemmel === v.hjemmel
           );
-          const ider =
-            mot?.art === 'rettidighet' && mot.motVarslene?.length ? mot.motVarslene : [v.varsel];
-          return ider.map((varsel) => ({ ...v, varsel }));
+          const ider = mot
+            ? (kravposterI(krav).find((p) => p.id === v.post)?.varsler ?? [])
+                .filter((x) => x.hjemmel === v.hjemmel)
+                .map((x) => x.id)
+            : [];
+          return (ider.length ? ider : [v.varsel]).map((varsel) => ({ ...v, varsel }));
         })
       : [];
     const varslene = s.standpunkter
