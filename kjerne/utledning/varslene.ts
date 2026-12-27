@@ -131,6 +131,9 @@ export function varseletFoerBrevet(u: Utledning, hjemmel: Enkeltvarselhjemmel): 
   );
 }
 
+export const kravetByggerPaaVarselet = (hva: 'Svaret' | 'Revisjonen'): Avvisning =>
+  avvis('KRAVET_BYGGER_PAA_VARSELET', `${hva} må gis i svaret på kravet, som bygger på varselet.`);
+
 /** VS-U146 punkt 16: varselet besvares i svaret på kravet som bygger på det. */
 export function hindrerSvarForSeg(
   u: Utledning,
@@ -154,11 +157,7 @@ export function hindrerSvarForSeg(
               )
             ))
         : kravposterI(krav).some((post) => post.varsler?.some((v) => v.id === varsel.id));
-    if (byggerPaa)
-      return avvis(
-        'KRAVET_BYGGER_PAA_VARSELET',
-        `${hva} må gis i svaret på kravet, som bygger på varselet.`
-      );
+    if (byggerPaa) return kravetByggerPaaVarselet(hva);
   }
   const forrige = sporet.svarPaaVarsler.some((s) => s.gjelder === varsel.id);
   if (hva === 'Svaret' && forrige)

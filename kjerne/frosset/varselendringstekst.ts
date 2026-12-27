@@ -21,6 +21,8 @@ export function varselendringstekst(
     return k;
   };
   const omtalt = (v: VarselMedSted) => j.brevet(stedet(v), v.henvisning.dato);
+  const medArbeidet = (v: VarselMedSted) =>
+    VARSELENDRINGENES_ORDLYD.varselet(omtalt(v), 'gjelder' in v ? v.gjelder : undefined);
   if (u.art === 'bytte_av_varsel') {
     const krav = brevene
       .flatMap((d) => d.krav)
@@ -33,11 +35,17 @@ export function varselendringstekst(
     const { dokument } = krav;
     const fra = kjent(u.fra).varsel;
     return VARSELENDRINGENES_ORDLYD.bytte(
-      u.til.map(omtalt),
+      u.til.map(medArbeidet),
       j.brevet(dokument),
-      stedet(fra) === dokument ? null : omtalt(fra),
+      stedet(fra) === dokument ? null : medArbeidet(fra),
       fra.hjemmel,
-      krav.spor === 'vederlag' ? 'kravposten' : 'påberopelsen'
+      krav.spor === 'vederlag'
+        ? VARSELENDRINGENES_ORDLYD.kravpostene(
+            kravposterI(krav)
+              .filter((p) => u.poster.includes(p.id))
+              .map((p) => p.betegnelse)
+          )
+        : undefined
     );
   }
   const { varsel, oppgittI } = kjent(u.varsel);

@@ -12,6 +12,7 @@
 import { forutsetninger, type Handlingsnoekkel } from './forutsetninger.ts';
 import { VARSELSPOR, type Spor } from '../typer.ts';
 import { svaretsVarsel } from './standpunkter.ts';
+import { staarIEtDokument } from '../spor/vederlag/kommando.ts';
 import type { Kommando } from './kommando.ts';
 import { nyttelastkontroll, oppgittDatoEtterBrevet, type Svarstandpunkter } from './nyttelast.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
@@ -23,7 +24,7 @@ export function handlingsnoekler(k: Kommando, u: Utledning): Handlingsnoekkel[] 
   // VS-U79, VS-U96 punkt 32 og 38: et svar på et varsel som står alene, eller bare på varselet i
   // kravet, gjelder varselet.
   const paaVarselet = (s: { spor: Spor; gjelder: string; bare_varselet?: true }) =>
-    s.bare_varselet === true || svaretsVarsel(u, s) !== null;
+    s.bare_varselet === true || svaretsVarsel(u, s) !== null || staarIEtDokument(u, s.gjelder);
   switch (k.type) {
     case 'krav':
       return [{ type: 'krav', spor: k.spor }];

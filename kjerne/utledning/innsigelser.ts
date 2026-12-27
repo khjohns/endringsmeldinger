@@ -12,7 +12,6 @@ import type {
   UavklartFoer,
 } from '../frosset/standpunkt.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
-import { varsleneI } from './bortfallet.ts';
 import { varseletForForholdssvaret } from '../spor/forhold/utledning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { varseletVedKravposten, varsleneForKravpostene } from '../spor/vederlag/utledning.ts';
@@ -27,7 +26,7 @@ import {
   SPOR,
   type Svar,
 } from '../typer.ts';
-import { sendtEtter } from './bortfallet.ts';
+import { sendtEtter, varseletMedId } from './bortfallet.ts';
 import type { Utledning, Varselet, VarseletVedSvaret } from './typer.ts';
 import { varseletFoerBrevet } from './varslene.ts';
 
@@ -265,7 +264,7 @@ function varsleneSvaretGjelder(p: Utledning, spor: Spor, gjelder?: string): Vars
       : (s.krav.find((k) => k.id === gjelder) ?? s.gjeldendeKrav);
   const varselet = (hjemmel: Innsigelseshjemmel, varsel: string | undefined): Varselet[] =>
     varsel === undefined ? [] : [{ post: null, hjemmel, varsel }];
-  const alene = varsleneI(s).find((v) => v.id === gjelder);
+  const alene = gjelder === undefined ? undefined : varseletMedId(p, spor, gjelder);
   const foerste = (hjemmel: '33.4' | '34.1.2'): Varselet[] =>
     varselet(hjemmel, alene?.hjemmel === hjemmel ? alene.id : varseletFoerBrevet(p, hjemmel));
   switch (spor) {

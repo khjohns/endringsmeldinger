@@ -92,6 +92,7 @@ import {
 import type { Utledning } from '../../utledning/typer.ts';
 import {
   hindrerSvarForSeg,
+  kravetByggerPaaVarselet,
   varsleneEtterHjemmelen,
   varseletFoerBrevet,
   varseletForNyttSvar,
@@ -462,9 +463,30 @@ export function hindrerSvaretPaaVarselet(
           dokument: eldre.dokument,
         }
       : undefined);
+  if (!varselet && staarIEtDokument(u, gjelder)) return varseletIDokument(u, gjelder, hva);
   if (!varselet || !erVederlagsvarselhjemmel(varselet.hjemmel))
     return avvis('INGEN_VARSEL', `${hva} må gjelde et varsel fra totalentreprenøren.`);
   return hindrerSvarForSeg(u, 'vederlag', varselet, hva);
+}
+
+/** Varselet med ID-en står i et dokument, og ikke i et brev. */
+export const staarIEtDokument = (u: Utledning, id: string): boolean =>
+  u.dokumentene.some((d) => d.innhold.some((p) => p.art === 'varsel' && p.varsel_id === id)) ||
+  brukteVarsler(u).some((v) => v.id === id && 'dokument' in v.henvisning);
+
+/** OV-U150 punkt 6, VS-U146 punkt 16. */
+function varseletIDokument(u: Utledning, id: string, hva: 'Svaret' | 'Revisjonen'): Avvisning {
+  const krav = u.spor.vederlag.gjeldendeKrav;
+  const bygger =
+    krav &&
+    (kravposterI(krav).some((p) => p.varsler?.some((v) => v.id === id)) ||
+      varsleneOmVederlaget(u).some((v) => v.id === id));
+  return bygger
+    ? kravetByggerPaaVarselet(hva)
+    : avvis(
+        'INGEN_VARSEL',
+        `${hva} kan ikke gjelde varselet for seg, fordi det står i et dokument. Byggherren svarer på det i et innlegg, eller i svaret på et krav som bygger på det.`
+      );
 }
 
 /** VS-U96 punkt 38: en kravpost i kravversjonen der kravet selv er varselet. */

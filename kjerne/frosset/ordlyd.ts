@@ -640,6 +640,10 @@ export const BLANKETTENS_ORDLYD = {
 
 /** Det korte brevet om varselet påberopelsen bygger på (VS-U146 punkt 11). */
 export const VARSELENDRINGENES_ORDLYD = {
+  kravpostene: (betegnelsene: readonly string[]) =>
+    `${betegnelsene.length > 1 ? 'kravpostene' : 'kravposten'} ${betegnelsene.map((p, i) => `${skillet(i, betegnelsene.length)}${p}`).join('')}`,
+  varselet: (stedet: string, gjelder?: string) =>
+    gjelder ? `varselet om «${gjelder}» i ${stedet}` : stedet,
   /** `fra` er brevet eller dokumentet før byttet, eller `null` når påberopelsen selv var varselet. */
   bytte: (
     til: readonly string[],
