@@ -268,7 +268,7 @@ describe('byggherrens svar for flere frister (BL-5, LV-U108)', () => {
         'Byggherrens begrunnelse',
         'Kravet kom 15. oktober.',
         '3 Fristforlengelse',
-        'Frist\tKrevd\tGodkjent*\tHvis kravet om antall dager kom i tide\nFerdigstillelse\t10 dager\t3 dager\t6 dager\nD2 Tett bygg\t6 dager\t0 dager\t6 dager',
+        'Frist\tKrevd\tGodkjent*\tHvis innsigelsen etter punkt\u00a033.6.1 ikke fører frem\nFerdigstillelse\t10 dager\t3 dager\t6 dager\nD2 Tett bygg\t6 dager\t0 dager\t6 dager',
         '* Fristforlengelsen byggherren måtte forstå at totalentreprenøren hadde krav på (punkt\u00a033.6.1).',
         'Byggherrens begrunnelse',
         'Ferdigstillelse',
@@ -290,7 +290,7 @@ describe('byggherrens svar for flere frister (BL-5, LV-U108)', () => {
     );
     expect(svartallene(r)).toEqual([[3], [4]]);
     expect(brevet(r)).toContain(
-      '** 6 dager hvis kravet om antall dager kom i tide (del 2). Antallet dager for den andre fristen er da det samme.'
+      '** 6 dager hvis innsigelsen etter punkt\u00a033.6.1 ikke fører frem (del 2). Antallet dager for den andre fristen er da det samme.'
     );
     expect(tabellen(r)!.rader.map((x) => x.celler[2]!.merke)).toEqual(['**', undefined]);
   });
@@ -385,8 +385,8 @@ describe('innsigelsene i rekkefølge (BL-27, LV-U107)', () => {
         `Kravet om antall dager punkt\u00a033.6.1 ${MAATTE_FORSTAA}`,
         '4 Fristforlengelse',
         'Frist\tKrevd\tSubsidiært*\tSubsidiært**\nFerdigstillelse\t10 dager\t3 dager\t6 dager\nD2 Tett bygg\t6 dager\t0 dager\t6 dager',
-        '* Hvis byggherren har risikoen (del 1) og varselet etter punkt\u00a033.4 kom i tide (del 2), med begrensningen i punkt\u00a033.6.1.',
-        '** Hvis i tillegg kravet om antall dager kom i tide (del 3).',
+        '* Hvis byggherren har risikoen (del 1) og innsigelsen etter punkt\u00a033.4 ikke fører frem (del 2), med begrensningen i punkt\u00a033.6.1.',
+        '** Hvis i tillegg innsigelsen etter punkt\u00a033.6.1 ikke fører frem (del 3).',
       ].join('\n\n')
     );
   });
@@ -497,11 +497,11 @@ describe('byggherrens svar for én frist (eksempel 5, BL-22)', () => {
       fristsvar(s, { spesifisert_krav_ok: false }, [{ dager_maatte_forstaa: 3, dager: 6 }])
     );
     expect(brevet(r)).toContain(
-      'Godkjent fristforlengelse 3 dager\n\nGodkjent fristforlengelse hvis kravet om antall dager kom i tide 6 dager'
+      'Godkjent fristforlengelse 3 dager\n\nGodkjent fristforlengelse hvis innsigelsen etter punkt\u00a033.6.1 ikke fører frem 6 dager'
     );
   });
 
-  it('et nytt svar på samme krav viser til svaret innsigelsen etter punkt 33.6.1 først sto i, når den gjentas og når den gis opp, og et svar på en ny kravversjon gjør det ikke (VS-U96 punkt 6, 9 og 10, VS-U108, #3207)', () => {
+  it('et nytt svar på samme krav viser til svaret innsigelsen etter punkt\u00a033.6.1 først sto i, når den gjentas og når den gis opp, og et svar på en ny kravversjon gjør det ikke (VS-U96 punkt 6, 9 og 10, VS-U108, #3207)', () => {
     const s = medKrav([FERDIG]);
     const forSent = () =>
       fristsvar(s, { spesifisert_krav_ok: false }, [{ dager_maatte_forstaa: 3, dager: 6 }]);
@@ -589,7 +589,7 @@ describe('forespørselen etter punkt 33.6.2 (eksempel 12, BL-26, BF-47)', () => 
       'Svaret punkt\u00a033.6.2 Byggherren gjør gjeldende at totalentreprenørens svar på forespørselen i brev 3 av 4. oktober 2026 kom for sent. Byggherren mener derfor at kravet om fristforlengelse er tapt.'
     );
     expect(brevet(r)).toContain(
-      'Godkjent fristforlengelse hvis svaret på forespørselen etter punkt\u00a033.6.2 kom i tide 4 dager'
+      'Godkjent fristforlengelse hvis innsigelsen etter punkt\u00a033.6.2 ikke fører frem 4 dager'
     );
   });
 

@@ -154,12 +154,12 @@ export const FRISTEN_I_BLANKETTEN = {
   hvisDageneITide: (dagene: Blankettledd, iTillegg: boolean, del: Blankettledd, andre: number) =>
     [
       dagene,
-      ` hvis ${iTillegg ? 'i tillegg ' : ''}kravet om antall dager kom i tide (del `,
+      ` hvis ${iTillegg ? 'i tillegg ' : ''}innsigelsen etter punkt 33.6.1 ikke fører frem (del `,
       del,
       `). Antallet dager for ${andre === 1 ? 'den andre fristen' : 'de andre fristene'} er da det samme.`,
     ] satisfies Setning,
-  oevrigeISammendraget: 'Hvis kravet om antall dager kom i tide: ',
-  oevrigeITilleggISammendraget: 'Hvis også kravet om antall dager kom i tide: ',
+  oevrigeISammendraget: 'Hvis innsigelsen etter punkt 33.6.1 ikke fører frem: ',
+  oevrigeITilleggISammendraget: 'Hvis heller ikke innsigelsen etter punkt 33.6.1 fører frem: ',
   varseletISammendraget: 'Varselet om fristforlengelse',
 
   /** Det som må være riktig for at de neste delene skal gjelde (BL-3, BL-27, LV-U107). */
@@ -167,20 +167,21 @@ export const FRISTEN_I_BLANKETTEN = {
     '33.4': {
       foer: 'innsigelsen om for sent varsel etter punkt 33.4',
       etter: ' ikke fører frem',
-      hvis: `innsigelsen etter punkt 33.4 ikke fører fram`,
+      hvis: 'innsigelsen etter punkt 33.4 ikke fører frem',
     },
     '33.6.2': {
       foer: 'innsigelsen om for sent svar på forespørselen etter punkt 33.6.2',
       etter: ' ikke fører frem',
-      hvis: 'svaret på forespørselen etter punkt 33.6.2 kom i tide',
+      hvis: 'innsigelsen etter punkt 33.6.2 ikke fører frem',
     },
     hindring: {
       foer: 'forholdet har hindret fremdriften',
       hvis: 'forholdet har hindret fremdriften',
     },
     spesifisering: {
-      foer: 'kravet om antall dager kom i tide',
-      hvis: 'kravet om antall dager kom i tide',
+      foer: 'innsigelsen etter punkt 33.6.1',
+      etter: ' ikke fører frem',
+      hvis: 'innsigelsen etter punkt 33.6.1 ikke fører frem',
     },
   } satisfies Record<string, { foer: string; etter?: string; hvis: string }>,
 };

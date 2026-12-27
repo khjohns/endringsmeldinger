@@ -1580,24 +1580,31 @@ export function proevVederlaget(delnummer: number) {
   });
 }
 
-/** Ett forløp per kombinasjon av ledd i modellen, og alle funn (V8). */
+/** Brevet uten numre og datoer på brevene det viser til, som ellers skiller like brev. */
+const utenHenvisninger = (tekst: string) =>
+  tekst
+    .replace(/brev\s+\S*\d+(?= av )/gi, 'brev N')
+    .replace(/\d+\.\s(?:september|oktober|november|desember)\s\d{4}/g, 'DATO');
+
+/**
+ * Alle funn, og ett forløp for hvert utfall i modellen (V8). Av de 278 kombinasjonene av ledd og
+ * godtakelser i alle 7809 rekkene mangler utvalget én.
+ */
 export function proevVederlagsbrevene() {
   it('ulike ledd og godtakelser i motmodellen får ulike brev', () => {
     const funn = vederlagskjedene('funnene.jsonl');
     const kombinasjoner = new Map<string, Vederlagskjede>();
     for (const kjede of vederlagskjedene('forloepene.jsonl.gz')) {
-      if (!kjede.utfall?.svar) continue;
-      const noekkel = JSON.stringify(kjede.utfall.svar, (felt, verdi) =>
-        typeof verdi === 'number' && felt !== 'navn' && verdi !== 0 ? 1 : verdi
-      );
+      const noekkel = JSON.stringify(kjede.utfall);
       if (!kombinasjoner.has(noekkel)) kombinasjoner.set(noekkel, kjede);
     }
     const utvalg = [...funn, ...kombinasjoner.values()];
-    expect(utvalg).toHaveLength(246);
+    expect(utvalg).toHaveLength(711);
     const tekster = new Map<string, string>();
     const avvik: unknown[] = [];
     for (const kjede of utvalg) {
-      const resultat = avviketIVederlaget(kjede, (tekst, ledd) => {
+      const resultat = avviketIVederlaget(kjede, (brev, ledd) => {
+        const tekst = utenHenvisninger(brev);
         const foer = tekster.get(tekst);
         if (foer !== undefined && foer !== ledd)
           avvik.push({ kilde: kjede.kilde, foer, ledd, tekst });

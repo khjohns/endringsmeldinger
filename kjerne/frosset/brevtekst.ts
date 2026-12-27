@@ -73,6 +73,7 @@ import {
 } from '../spor/forhold/tekst.ts';
 import {
   BREVTEKSTEN_I_VEDERLAGET,
+  enigIOppgjoeret,
   godtakelsenIVederlaget,
   henvisningstekst,
   stedetForVarsel,
@@ -351,15 +352,23 @@ function utsagnstekst(u: Utsagn, t: Tekst): string {
       const aksept =
         !erKravspor(svar.spor) || !saken.subsidiaer[svar.spor].length
           ? godtar
-          : ORD.aksept.ikkeForholdet(godtar, brevtekstI(svar.spor).enigI);
+          : ORD.aksept.ikkeForholdet(
+              godtar,
+              svar.spor === 'vederlag' && u.utfall && 'poster' in u.utfall
+                ? enigIOppgjoeret(u.utfall)
+                : brevtekstI(svar.spor).enigI
+            );
       // HF-U23 punkt 7: brevet sier bare at aksepten er sendt etter fristen (punkt 5).
       const medFristen = etterAkseptfristen(svar.akseptfrist, registrertDato(nytt))
         ? ORD.aksept.etterFristen(aksept, norskDato(svar.akseptfrist!))
         : aksept;
       if (u.utfall && 'poster' in u.utfall && svar.spor === 'vederlag') {
-        return [medFristen, ...godtakelsenIVederlaget(j.krav(svar.gjelder), u.utfall, j)].join(
-          '\n'
-        );
+        // GR-U7: uten et svar på forholdet er godtakelsen betinget, som svaret den gjelder.
+        const betinget = u.utfall.betinget && !saken.subsidiaer.vederlag.length;
+        return [
+          betinget ? `${medFristen} ${ORD.aksept.forutsetterForholdet}` : medFristen,
+          ...godtakelsenIVederlaget(j.krav(svar.gjelder), u.utfall, j),
+        ].join('\n');
       }
       return u.utfall && ('forholdet' in u.utfall || 'saken' in u.utfall)
         ? [medFristen, ...detDenFoererTil(u.utfall, j)].join(' ')

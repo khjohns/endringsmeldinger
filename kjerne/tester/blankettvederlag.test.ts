@@ -257,19 +257,17 @@ describe('innsigelsene mot hele kravet (eksempel 3 og 5, LV-U107)', () => {
     expect(delen(r, 'Innsigelser mot hele kravet')).toEqual([
       'Varselet punkt 34.1.2 annet ledd Byggherren gjør gjeldende at varselet kom for sent og at kravet på vederlagsjustering derfor uansett er tapt.',
     ]);
-    expect(delen(r, 'Vederlagsjustering').slice(0, 6)).toEqual([
-      'Del 3 og 4 gjelder bare dersom byggherren har risikoen for forholdet (del 1) og innsigelsen om for sent varsel etter punkt 34.1.2 annet ledd (del 2) ikke fører frem.',
-      'Nr.\tKravpost\tKrevd\tSubsidiært*',
-      'P1\tOmprosjektering\t180 000 kr\t140 000 kr',
-      'P2\tEkstra armering\t60 000 kr\tEnhetspriser',
-      '\tSum med fast beløp\t240 000 kr\t140 000 kr',
-      '* Hvis innsigelsene i del 1 og 2 ikke fører frem.',
+    expect(delen(r, 'Vederlagsjustering').slice(0, 4)).toEqual([
+      'Nr.\tKravpost\tKrevd\tGodkjent hvis byggherren har risikoen',
+      'P1\tOmprosjektering\t180 000 kr\tHvis innsigelsen etter punkt 34.1.2 fører frem: 0 kr',
+      'P2\tEkstra armering\t60 000 kr\tHvis innsigelsen etter punkt 34.1.2 fører frem: Kravet er tapt',
+      '\tSum med fast beløp hvis innsigelsene fører frem\t240 000 kr\t0 kr',
     ]);
   });
 
   it('sammendraget har kravet og svaret med vilkårene, og oppgjøret for tilbudet som ikke er akseptert (BL-19, #3162)', () => {
     expect(linjene(samlet())).toContain(
-      '3 Vederlagsjustering\t240 000 kr\t140 000 kr og enhetspriser for P2 hvis byggherren har risikoen og varselet etter punkt 34.1.2 kom i tide'
+      '3 Vederlagsjustering\t240 000 kr\tHvis byggherren har risikoen: P1: Hvis innsigelsen etter punkt 34.1.2 fører frem: 0 kr. Hvis innsigelsen etter punkt 34.1.2 ikke fører frem: 140 000 kr. P2: Hvis innsigelsen etter punkt 34.1.2 fører frem: Kravet er tapt. Hvis innsigelsen etter punkt 34.1.2 ikke fører frem: Kontraktens enhetspriser'
     );
   });
 
@@ -344,14 +342,14 @@ describe('innsigelsene mot hele kravet (eksempel 3 og 5, LV-U107)', () => {
     );
   });
 
-  it('én innsigelse gir vilkåret i kolonnen og ved beløpet, uten fotnote', () => {
+  it('én innsigelse gir vilkåret i raden og ved beløpet, uten fotnote', () => {
     const { s } = medKravet([FAST_P1, FAST_P2]);
     const r = svarer(s, { P1: DELVIS, P2: ENHETSPRISER }, { hovedkrav_varslet_i_tide: false });
     expect(delen(r, 'Vederlagsjustering')).toContain(
-      'Nr.\tKravpost\tKrevd\tHvis varselet etter punkt 34.1.2 kom i tide'
+      'P1\tOmprosjektering\t180 000 kr\tHvis innsigelsen etter punkt 34.1.2 fører frem: 0 kr'
     );
     expect(delen(r, 'De enkelte kravpostene')).toContain(
-      'Godkjent beløp hvis varselet etter punkt 34.1.2 kom i tide 140 000 kr'
+      'Godkjent beløp hvis innsigelsen etter punkt 34.1.2 ikke fører frem 140 000 kr'
     );
     expect(linjene(r).filter((l) => l.startsWith('*'))).toEqual([]);
   });
@@ -476,7 +474,7 @@ describe('begrunnelser og varsler på tvers av delene', () => {
       ],
     });
     expect(linjene(r).find((l) => l.startsWith('2 Vederlagsjustering\t'))).toBe(
-      '2 Vederlagsjustering\t240 000 kr\tEnhetspriser for P1 og regningsarbeid for P2 hvis byggherren har risikoen'
+      '2 Vederlagsjustering\t240 000 kr\tHvis byggherren har risikoen: P1: Kontraktens enhetspriser. P2: Regningsarbeid'
     );
   });
 });

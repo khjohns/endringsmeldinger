@@ -30,11 +30,9 @@ export function varselendringstekst(
     );
     if (!('utgifter' in v) || !v.utgifter) return omtale;
     const opprinnelig = utgiftstypeFoer(v, j);
-    return (
-      omtale +
-      (opprinnelig ? VEDERLAG.andreUtgifterIHenv(opprinnelig) : '') +
-      (opprinnelig !== v.utgifter ? VEDERLAG.gjelderUtgiftstype(v.utgifter) : '')
-    );
+    return opprinnelig && opprinnelig !== v.utgifter
+      ? omtale + VEDERLAG.andreUtgifterIHenv(opprinnelig)
+      : omtale;
   };
   if (u.art === 'bytte_av_varsel') {
     const krav = brevene
@@ -47,7 +45,10 @@ export function varselendringstekst(
       )!;
     const { dokument } = krav;
     const fra = kjent(u.fra).varsel;
-    return VARSELENDRINGENES_ORDLYD.bytte(
+    const utgifter = u.til.flatMap((v) =>
+      'utgifter' in v && v.utgifter && utgiftstypeFoer(v, j) !== v.utgifter ? [v.utgifter] : []
+    )[0];
+    const bytte = VARSELENDRINGENES_ORDLYD.bytte(
       u.til.map(medArbeidet),
       j.brevet(dokument),
       stedet(fra) === dokument ? null : medArbeidet(fra),
@@ -60,6 +61,7 @@ export function varselendringstekst(
           )
         : undefined
     );
+    return utgifter ? bytte + VEDERLAG.kravpostenGjelderUtgiftene(utgifter) : bytte;
   }
   const { varsel, oppgittI } = kjent(u.varsel);
   return VARSELENDRINGENES_ORDLYD.retting(

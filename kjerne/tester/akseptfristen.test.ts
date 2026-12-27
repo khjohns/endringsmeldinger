@@ -170,7 +170,7 @@ describe('akseptfristen (HF-U23)', () => {
     s.send('BH', brev(medFrist(delvis(s), '2026-10-05')));
     const rad = s.send('TE', aksept(s, 'vederlag'));
     expect(laast(rad)).toEqual([
-      'Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-04 av 5. oktober 2026. Aksepten er sendt etter akseptfristen 5. oktober 2026 i byggherrens svar.',
+      'Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-04 av 5. oktober 2026. Aksepten er sendt etter akseptfristen 5. oktober 2026 i byggherrens svar. Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.\nP1 Ny fundamentering. Krevd: Spesifisert tilbud, 125\u00a0000\u00a0kr. Godtatt: 100\u00a0000\u00a0kr.',
     ]);
     expect(
       s.u().spor.vederlag.enighet,
@@ -186,7 +186,7 @@ describe('akseptfristen (HF-U23)', () => {
     s.send('BH', brev(medFrist(delvis(s), '2026-10-06')));
     const rad = s.send('TE', aksept(s, 'vederlag'));
     expect(laast(rad)).toEqual([
-      'Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-04 av 5. oktober 2026.',
+      'Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-04 av 5. oktober 2026. Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.\nP1 Ny fundamentering. Krevd: Spesifisert tilbud, 125\u00a0000\u00a0kr. Godtatt: 100\u00a0000\u00a0kr.',
     ]);
     expect(visning(s.u(), KJERNE.regler).spor.vederlag.etiketter).not.toContain(
       'aksept_etter_akseptfristen'

@@ -227,7 +227,9 @@ it('brevene skiller rigg og drift fra produktivitet, også når varselet gjelder
   });
   const svartekst = laast(svar).join(' ');
   expect(svartekst).toContain('Varsel om rigg og drift');
-  expect(svartekst).toContain('varselet gjelder økte utgifter på grunn av nedsatt produktivitet');
+  expect(svartekst).toContain(
+    'varselet i brev 2 av 3. oktober 2026 (om økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid) kom for sent'
+  );
   expect(svartekst).toContain('Varsel om nedsatt produktivitet eller forstyrrelser');
   expect([laast(krav), laast(svar), laast(godta(s))]).toMatchSnapshot();
 });
@@ -257,9 +259,11 @@ it('det korte brevet og svaret navngir andre utgifter i et dokument', () => {
     fra,
     til: [{ dokument: dokument.event_id, varsel, dato: '2026-10-01' }],
   });
-  expect(laast(kort).join(' ')).toContain('varselet gjelder rigg og drift i forlenget byggetid');
   expect(laast(kort).join(' ')).toContain(
-    'kravposten gjelder økte utgifter på grunn av nedsatt produktivitet'
+    '(om rigg og drift i forlenget byggetid) som varsel etter'
+  );
+  expect(laast(kort).join(' ')).toContain(
+    'Kravposten gjelder økte utgifter på grunn av nedsatt produktivitet'
   );
   const svar = svarbrev(s, {
     P1: {
