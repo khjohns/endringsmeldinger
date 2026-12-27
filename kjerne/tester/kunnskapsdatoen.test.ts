@@ -109,7 +109,7 @@ describe('datoen i brevet med varselet (VS-U86 punkt 12 og 13, VS-U82)', () => {
     expect(utsagn.klar_over_utgiftene).toBe('2026-09-28');
     expect(laast(rad)).toEqual([
       '1 Forholdet\n\nI brev 1 av 2. oktober 2026 påberopte totalentreprenøren irregulær endring.',
-      `2 Varsel om særskilt vederlagsjustering\n\nTotalentreprenøren varsler særskilt krav om justering av vederlaget for ${PRODUKTIVITET} på annet arbeid etter NS 8407 punkt\u00a034.1.3 annet og tredje ledd. ${OPPGIR('28. september 2026')}`,
+      `2 Varsel om særskilt vederlagsjustering\n\nTotalentreprenøren varsler særskilt krav om justering av vederlaget for ${PRODUKTIVITET} på annet arbeid etter NS 8407 punkt\u00a034.1.3 annet og tredje ledd. Varselet gjelder utgiftene «${PRODUKTIVITET}». ${OPPGIR('28. september 2026')}`,
     ]);
     expect(s.u().kunnskapsdatoer).toEqual([
       { id: utsagn.id, dokument: rad.event_id, dato: '2026-09-28', blirSiste: true },
@@ -128,17 +128,17 @@ describe('datoen i brevet med varselet (VS-U86 punkt 12 og 13, VS-U82)', () => {
     const s = medPaaberopelsen();
     const rad = s.send('TE', kravet('2026-09-28'));
     const krav = s.u().spor.vederlag.gjeldendeKrav!;
-    expect(krav.innhold).toEqual({
-      saerskilt: {
-        produktivitet: {
-          oppgjoersform: 'tilbud',
-          beloep: 40000,
-          klar_over_utgiftene: '2026-09-28',
-        },
-      },
+    const [post] = kravposterI(krav);
+    expect(post).toMatchObject({
+      saerskilt: 'produktivitet',
+      oppgjoersform: 'tilbud',
+      beloep: 40000,
     });
+    expect(post.varsler).toEqual([
+      expect.objectContaining({ hjemmel: '34.1.3', klar_over_utgiftene: '2026-09-28' }),
+    ]);
     expect(laast(rad)[1]).toContain(
-      `Totalentreprenøren varsler særskilt krav om justering av vederlaget for ${PRODUKTIVITET} på annet arbeid (punkt\u00a034.1.3 annet og tredje ledd). ${OPPGIR('28. september 2026')}`
+      `Totalentreprenøren varsler særskilt krav om justering av vederlaget for ${PRODUKTIVITET} på annet arbeid i P1 (punkt\u00a034.1.3 annet og tredje ledd). ${OPPGIR('28. september 2026')}`
     );
     expect(sisteKunnskapsdato(s.u(), varselet(s))).toMatchObject({
       id: krav.id,
@@ -160,7 +160,7 @@ describe('datoen i brevet med varselet (VS-U86 punkt 12 og 13, VS-U82)', () => {
     expect(s.avvisning('TE', kravet('2026-09-20', 50000, varselet(s)))).toEqual({
       regel: 'DATOEN_KAN_IKKE_ENDRES',
       melding:
-        'Vederlagskravet kan ikke oppgi datoen totalentreprenøren ble klar over at utgiftene ville påløpe, fordi totalentreprenøren alt har oppgitt å ha blitt klar over at utgiftene ville påløpe 28. september 2026. Datoen endres i et eget brev.',
+        'Vederlagskravet kan ikke endre datoen for varselet. Totalentreprenøren har alt oppgitt å ha blitt klar over at utgiftene ville påløpe 28. september 2026. Datoen endres i et eget brev.',
     });
     const ny = s.send('TE', kravet(undefined, 50000, varselet(s)));
     expect(laast(ny).join('\n')).not.toContain('klar over');
@@ -216,7 +216,9 @@ describe('det egne brevet som supplerer eller endrer datoen (VS-U86 punkt 14, MM
     expect(rad.data.krav, 'ikke en kravversjon').toBeUndefined();
     expect(rad.data.svar).toBeUndefined();
     const u = s.u();
-    expect((rad.data.utsagn as Data[])[0].gjelder).toBe(u.spor.vederlag.gjeldendeKrav!.id);
+    expect((rad.data.utsagn as Data[])[0].gjelder).toBe(
+      kravposterI(u.spor.vederlag.gjeldendeKrav!)[0].varsler![0].id
+    );
     expect(u.spor.vederlag.gjeldendeKrav!.dokument).toBe(krav.event_id);
     // Svaret står, og opplysningen som gjaldt da det ble sendt, var ingen.
     expect(u.spor.vederlag.gjeldendeSvar!.id).toBe(svaret.id);
@@ -471,7 +473,11 @@ describe('forløpet i minnet med testklienten (G-9 i BF-48)', () => {
     expect(u.forstaatt).toBe(true);
     expect(u.kunnskapsdatoer.map((o) => o.dato)).toEqual(['2026-09-01', '2026-09-03']);
     expect(
-      sisteKunnskapsdato(u, kravpostvarsleneISaken(u).find((v) => v.hjemmel === '34.1.3')!.id)?.dato
+      sisteKunnskapsdato(
+        u,
+        u.spor.vederlag.varsler['34.1.3']?.id ??
+          kravpostvarsleneISaken(u).find((v) => v.hjemmel === '34.1.3')!.id
+      )?.dato
     ).toBe('2026-09-03');
   });
 
@@ -488,7 +494,11 @@ describe('forløpet i minnet med testklienten (G-9 i BF-48)', () => {
     const forloep: Forloep = { id: 'varselet', rader: [], start: null, steg, kontroller: [] };
     const u = await (await kjoer(forloep, minnebane({ sakstittel: 'Fasaden' }))).utledning();
     expect(
-      sisteKunnskapsdato(u, kravpostvarsleneISaken(u).find((v) => v.hjemmel === '34.1.3')!.id)?.dato
+      sisteKunnskapsdato(
+        u,
+        u.spor.vederlag.varsler['34.1.3']?.id ??
+          kravpostvarsleneISaken(u).find((v) => v.hjemmel === '34.1.3')!.id
+      )?.dato
     ).toBe('2026-09-01');
   });
 });

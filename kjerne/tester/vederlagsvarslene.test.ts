@@ -43,7 +43,7 @@ describe('varslene om vederlagsjustering i saken (G-1 i BF-52)', () => {
     const s = paaberopt();
     const brev2 = s.send('TE', vederlagskrav(tilbud(125000)));
     const krav = s.u().spor.vederlag.gjeldendeKrav!;
-    const v = (krav.innhold.viser_til as Data[])[0]?.id;
+    const v = (krav.innhold.viser_til as Data[] | undefined)?.[0]?.id;
     const brev3 = s.send(
       'TE',
       vederlagskrav({
@@ -53,7 +53,13 @@ describe('varslene om vederlagsjustering i saken (G-1 i BF-52)', () => {
     );
     expect(kort(s)).toEqual([
       { hjemmel: '34.1.2', gitt: 'kravet', dokument: brev2.event_id },
-      { hjemmel: '34.1.3', gitt: 'kravet', dokument: brev3.event_id },
+      {
+        hjemmel: '34.1.3',
+        gitt: 'kravet',
+        dokument: brev3.event_id,
+        arbeid: post.beskrivelse,
+        kravpost: true,
+      },
     ]);
     const [foerste] = varsleneIVederlaget(s.u());
     expect(foerste.sendt).toMatch(/^\d{4}-\d{2}-\d{2}$/);

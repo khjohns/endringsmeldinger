@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { kravposterI, varselhjemmel, stedetForVarselet } from '../spor/vederlag/format.ts';
-import { hindrerSvaretPaaVarselet, kravposteneSomVarsler } from '../spor/vederlag/kommando.ts';
+import { hindrerSvaretPaaVarselet } from '../spor/vederlag/kommando.ts';
 import { varseletForKravposten as valgtVarsel } from '../spor/vederlag/utledning.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { varsleneIVederlaget } from '../utledning/visning.ts';
@@ -178,7 +178,10 @@ describe('en kravpost som skifter oppgjørsform', () => {
       const { krav: k2, p1 } = krev(s, til);
       expect(gjelderNaa(s)).toBe(k2.id);
       expect(varseletForKravposten(s.u(), k1, p1)).toBe(varselet);
-      expect(kravposteneSomVarsler(s.u(), k2.id)).toEqual([{ id: p1, hjemmel: til }]);
+      const varsel = valgtVarsel(kravposterI(k2)[0], til)!;
+      expect(hindrerSvaretPaaVarselet(s.u(), varsel.id, 'Svaret')?.regel).toBe(
+        'KRAVET_BYGGER_PAA_VARSELET'
+      );
     }
   );
 
