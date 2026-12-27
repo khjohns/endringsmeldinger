@@ -120,13 +120,16 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
 
   it('varsler etter punkt 34.1.2 og 34.1.3 kan gis også etter vederlagskravet (VS-U146 punkt 8–9)', () => {
     const s = sakMedKrav();
-    s.send('TE', {
+    const hoved = s.send('TE', {
       type: 'send_varsel',
       varsler: [{ hjemmel: '34.1.2' }],
     });
-    s.send('TE', sendVarsel);
-    expect(varsleneEtterHjemmelen(s.u().spor.vederlag, '34.1.3').map((v) => v.hjemmel)).toContain(
-      '34.1.3'
+    const saerskilt = s.send('TE', sendVarsel);
+    expect(varsleneEtterHjemmelen(s.u().spor.vederlag, '34.1.2').map((v) => v.dokument)).toContain(
+      hoved.event_id
+    );
+    expect(varsleneEtterHjemmelen(s.u().spor.vederlag, '34.1.3').map((v) => v.dokument)).toContain(
+      saerskilt.event_id
     );
   });
 
@@ -134,10 +137,13 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
     const s = sakMedKrav();
     s.send('TE', vederlagskrav(tilbud(150000, { saerskilt: post })));
     const foer = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[1]!.varsler;
-    s.send('TE', sendVarsel);
+    const nytt = s.send('TE', {
+      ...sendVarsel,
+      varsler: [{ ...sendVarsel.varsler[0], gjelder: 'Forstyrrelser på armeringsarbeid' }],
+    });
     expect(kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[1]!.varsler).toEqual(foer);
-    expect(varsleneEtterHjemmelen(s.u().spor.vederlag, '34.1.3').map((v) => v.hjemmel)).toContain(
-      '34.1.3'
+    expect(varsleneEtterHjemmelen(s.u().spor.vederlag, '34.1.3').map((v) => v.dokument)).toContain(
+      nytt.event_id
     );
   });
 
