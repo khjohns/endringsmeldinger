@@ -345,7 +345,11 @@ describe('verdien av et vederlagskrav med særskilte kravposter', () => {
         regler
       );
     expect(v({ aksepterer: true })).toEqual({ beloep: null, gulv: 100000 });
-    expect(v({ aksepterer: false, krever_tilbud: true })).toEqual({ beloep: 100000, gulv: 100000 });
+    for (const mener of [{}, { oensket_oppgjoersform: 'enhetspriser' }])
+      expect(v({ aksepterer: false, krever_tilbud: true, ...mener })).toEqual({
+        beloep: 100000,
+        gulv: 100000,
+      });
   });
 });
 
