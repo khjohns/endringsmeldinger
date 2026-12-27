@@ -17,7 +17,7 @@ const saerskilt = (beskrivelse: string, form: Data): Data => ({
 const fast = (beloep: number) => ({ oppgjoersform: 'tilbud', beloep });
 const BETONG = saerskilt('Betongarbeid', fast(120000));
 const ARMERING = saerskilt('Armeringsarbeid', fast(80000));
-const JUSTERTE = { oppgjoersform: 'enhetspriser', justert: true };
+const JUSTERTE = { oppgjoersform: 'enhetspriser', justert: true, enhetspris: '100 kr per enhet' };
 
 const medKrav = (...kravposter: Data[]) => {
   const s = sak();

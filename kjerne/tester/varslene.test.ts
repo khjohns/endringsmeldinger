@@ -1001,7 +1001,12 @@ describe('varselet etter punkt 34.3.3 og 34.4 som står alene (VS-U48, VS-U52, V
   });
   const tilbudspost = { betegnelse: 'P1', beskrivelse: 'Graving', oppgjoersform: 'tilbud' };
   const regning = { beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid' };
-  const justert = { beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser', justert: true };
+  const justert = {
+    beskrivelse: 'Spunt',
+    oppgjoersform: 'enhetspriser',
+    justert: true,
+    enhetspris: '100 kr per enhet',
+  };
   const sendVarsel = (hjemmel: '34.1.3' | '34.3.3' | '34.4') => ({
     type: 'send_varsel',
     varsler: [hjemmel === '34.1.3' ? { hjemmel } : { hjemmel, arbeid: ARBEIDET }],
@@ -1105,7 +1110,12 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
   });
   const tilbudspost = { betegnelse: 'P1', beskrivelse: 'Graving', oppgjoersform: 'tilbud' };
   const regning = { beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid' };
-  const justert = { beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser', justert: true };
+  const justert = {
+    beskrivelse: 'Spunt',
+    oppgjoersform: 'enhetspriser',
+    justert: true,
+    enhetspris: '100 kr per enhet',
+  };
   const sendVarsel = (hjemmel: '34.3.3' | '34.4') => ({
     type: 'send_varsel',
     varsler: [{ hjemmel, arbeid: ARBEIDET }],

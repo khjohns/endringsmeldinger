@@ -394,6 +394,7 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
       klar_over_utgiftene: KALENDERDAG,
       arbeid: { type: 'string', minLength: 1 },
       gjelder: { type: 'string', minLength: 1 },
+      utgifter: { enum: ['produktivitet', 'rigg_og_drift'] },
     },
     ['id', 'art', 'hjemmel'],
     [
@@ -403,6 +404,7 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
           hjemmel: { enum: ['34.3.3', '34.4'] },
           klar_over_utgiftene: { enum: [] },
           gjelder: { enum: [] },
+          utgifter: { enum: [] },
         },
       },
       {
@@ -410,6 +412,7 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
           arbeid: { enum: [] },
           klar_over_utgiftene: { enum: [] },
           gjelder: { enum: [] },
+          utgifter: { enum: [] },
         },
       },
     ]
@@ -892,6 +895,7 @@ export const PUNKTFELT = {
   spor: { enum: [...SPOR] },
   hjemmel: { enum: Object.keys(VARSELSPOR) },
   gjelder: TEKST,
+  utgifter: { enum: ['produktivitet', 'rigg_og_drift'] },
   svarer_paa: objekt({ hendelse: ID, element: ID, dato: KALENDERDAG }, ['hendelse', 'dato']),
   varsel_id: ID,
 };

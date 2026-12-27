@@ -69,7 +69,7 @@ describe('en kravpost som står i flere versjoner i rekken (VS-U87 punkt 22)', (
  */
 describe('en kravpost som skifter oppgjørsform', () => {
   const former = {
-    '34.3.3': { oppgjoersform: 'enhetspriser', justert: true },
+    '34.3.3': { oppgjoersform: 'enhetspriser', justert: true, enhetspris: '100 kr per enhet' },
     '34.4': { oppgjoersform: 'regningsarbeid' },
     'fast sum': { oppgjoersform: 'tilbud', beloep: 50000 },
   } as const;

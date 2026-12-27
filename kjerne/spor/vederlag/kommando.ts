@@ -51,7 +51,7 @@ import {
   vederlagsinnhold,
   type Vederlagsvarsel,
 } from './format.ts';
-import { erKalenderdato, erObjekt, feilI, objekt } from '../../format/skjema.ts';
+import { erKalenderdato, feilI, objekt } from '../../format/skjema.ts';
 import { brukteBetegnelser, motForrigeVersjon, nesteBetegnelse } from '../poster/utledning.ts';
 import {
   kravposteneStrider,
@@ -261,7 +261,7 @@ function oppgjoersformstandpunkt(
   svar: Kravpostvurdering,
   nyId: () => string
 ): Data[] {
-  if (typeof svar.aksepterer !== 'boolean') return [];
+  if (!post.oppgjoersform || typeof svar.aksepterer !== 'boolean') return [];
   return [
     {
       id: nyId(),
@@ -311,23 +311,10 @@ function oerefeil(innhold: Innhold): string[] {
   });
 }
 
-/** Kravpostene for rigg og drift i forlenget byggetid, som formatet ikke har ennå (#1775). */
-const riggOgDriftfeil = (innhold: unknown): string[] => {
-  const poster: unknown = erObjekt(innhold) ? (innhold as Innhold).kravposter : undefined;
-  return (Array.isArray(poster) ? poster : []).flatMap((p: unknown, i) =>
-    erObjekt(p) && (p as Data).saerskilt === 'rigg_og_drift'
-      ? [
-          `$.innhold.kravposter[${i}].saerskilt: posten for rigg og drift i forlenget byggetid er ikke bygget ennå, så kravet kan ikke sendes med den`,
-        ]
-      : []
-  );
-};
-
 /** Feilene i innholdet i vederlagskravet (`formfeil`). */
 function kravfeil(innhold: unknown): string[] {
   const { properties, required } = vederlagsinnhold(false);
-  const rigg = riggOgDriftfeil(innhold);
-  const feil = rigg.length ? rigg : feilI(innhold, objekt(properties, required), '$.innhold');
+  const feil = feilI(innhold, objekt(properties, required), '$.innhold');
   if (feil.length) return feil;
   feil.push(...oerefeil(innhold as Innhold));
   const datoene = [
@@ -640,16 +627,35 @@ export function kontrollerKunnskapsdatoen(
 
 type Brevet = { id: string; dato: string };
 type Hjemmelen = Vederlagsvarsel['hjemmel'];
-type Lest<H extends Hjemmelen> = Pick<Kravpostvarsel, 'id' | 'henvisning' | 'gjelder'> & {
+type Lest<H extends Hjemmelen> = Pick<
+  Kravpostvarsel,
+  'id' | 'henvisning' | 'gjelder' | 'utgifter'
+> & {
   hjemmel: H;
 };
 
 const detVarseletGjelder = (v: Vederlagsvarsel): string | undefined =>
   v.hjemmel === '34.1.2' ? undefined : v.gjelder;
 
-/** Sier totalentreprenøren at brevet eller dokumentet varslet om noe annet, er det et varsel for seg (VS-U146 punkt 8). */
-const gjelderDetSamme = (valg: { gjelder?: string }, gjelder: string | undefined): boolean =>
-  valg.gjelder === undefined || gjelder === undefined || valg.gjelder === gjelder;
+type Utgiftene = Pick<Kravpostvarsel, 'gjelder' | 'utgifter'>;
+
+const omUtgiftene = (v: Vederlagsvarsel): Utgiftene => (v.hjemmel === '34.1.2' ? {} : v);
+
+/** Viser totalentreprenøren til brevet eller dokumentet for noe annet, er det et varsel for seg (VS-U146 punkt 8, FM-18). */
+const gjelderDetSamme = (valg: Utgiftene, varslet: Utgiftene): boolean =>
+  (['gjelder', 'utgifter'] as const).every(
+    (f) => valg[f] === undefined || varslet[f] === undefined || valg[f] === varslet[f]
+  );
+
+/** Et krav bruker alt varselet `valg` viser til, for noe annet. */
+const bruktForNoeAnnet = (
+  valg: { varsel: string } & Utgiftene,
+  hjemmel: Hjemmelen,
+  brukte: readonly Vederlagsvarsel[]
+): boolean =>
+  brukte.some(
+    (v) => v.id === valg.varsel && v.hjemmel === hjemmel && !gjelderDetSamme(valg, omUtgiftene(v))
+  );
 
 /** ID-ene i en kontroll som ikke skriver noe. */
 function midlertidigeIder(): () => string {
@@ -677,7 +683,7 @@ const IKKE_I_DOKUMENTET = avvis(
  * har vist til før. Etter en annen bestemmelse enn varselet ble gitt etter, er det et varsel for seg (punkt 8).
  */
 export function valgtVederlagsvarsel<H extends Hjemmelen>(
-  valg: Tidligerevalg & { gjelder?: string },
+  valg: Tidligerevalg & Utgiftene,
   hjemmel: H,
   brukte: readonly Vederlagsvarsel[],
   u: Utledning,
@@ -689,7 +695,7 @@ export function valgtVederlagsvarsel<H extends Hjemmelen>(
     (v): v is Extract<Vederlagsvarsel, { hjemmel: H }> =>
       v.hjemmel === hjemmel &&
       (v.id === valg.varsel || v.henvisning.element === valg.varsel) &&
-      gjelderDetSamme(valg, detVarseletGjelder(v))
+      gjelderDetSamme(valg, omUtgiftene(v))
   );
   if (brukt) {
     if ('dokument' in valg) {
@@ -709,7 +715,10 @@ export function valgtVederlagsvarsel<H extends Hjemmelen>(
   if (punktet?.avsender !== 'TE') return IKKE_I_DOKUMENTET;
   if (dokumentet!.rettetAv !== null)
     return avvis('REGISTRERINGEN_ER_RETTET', 'Dokumentet er rettet. Vis til det siste.');
-  const samme = punktet.hjemmel === hjemmel && gjelderDetSamme(valg, punktet.gjelder);
+  const samme =
+    punktet.hjemmel === hjemmel &&
+    gjelderDetSamme(valg, punktet) &&
+    !bruktForNoeAnnet(valg, hjemmel, brukte);
   return {
     id: samme ? valg.varsel : nyId(),
     hjemmel,
@@ -718,6 +727,7 @@ export function valgtVederlagsvarsel<H extends Hjemmelen>(
       ...(samme ? {} : { element: valg.varsel }),
       dato: valg.dato,
     },
+    ...(samme && punktet.utgifter ? { utgifter: punktet.utgifter } : {}),
     ...((valg.gjelder ?? (samme ? punktet.gjelder : undefined))
       ? { gjelder: valg.gjelder ?? punktet.gjelder }
       : {}),
@@ -726,7 +736,7 @@ export function valgtVederlagsvarsel<H extends Hjemmelen>(
 
 /** Varselutsagnet, kravet eller varselet et krav selv er, med ID-en `id` i et brev fra totalentreprenøren. */
 function varseletIBrevet<H extends Hjemmelen>(
-  valg: { varsel: string; gjelder?: string },
+  valg: { varsel: string } & Utgiftene,
   hjemmel: H,
   brukte: readonly Vederlagsvarsel[],
   u: Utledning,
@@ -738,8 +748,19 @@ function varseletIBrevet<H extends Hjemmelen>(
     const sted = { hendelse: d.id, dato: registrertDato(d) };
     const x = d.utsagn.find((v) => v.art === 'varsel' && v.id === id);
     const gjelder = x?.art === 'varsel' ? (x.gjelder ?? x.arbeid) : undefined;
-    if (x?.art === 'varsel' && x.hjemmel === hjemmel && gjelderDetSamme(valg, gjelder))
-      return { id, hjemmel, henvisning: sted, ...(gjelder ? { gjelder } : {}) };
+    if (
+      x?.art === 'varsel' &&
+      x.hjemmel === hjemmel &&
+      gjelderDetSamme(valg, { gjelder, utgifter: x.utgifter }) &&
+      !bruktForNoeAnnet(valg, hjemmel, brukte)
+    )
+      return {
+        id,
+        hjemmel,
+        henvisning: sted,
+        ...(gjelder ? { gjelder } : {}),
+        ...(x.utgifter ? { utgifter: x.utgifter } : {}),
+      };
     const krav = d.krav.find(
       (k) => k.id === id || k.varsler?.some((v) => v.id === id && erKravetSelv(v, d.id))
     );
@@ -747,10 +768,7 @@ function varseletIBrevet<H extends Hjemmelen>(
     const element = x?.id ?? krav?.id ?? (iVederlaget ? d.krav[0]?.id : undefined);
     if (element === undefined) continue;
     const eget = brukte.filter(
-      (v) =>
-        v.hjemmel === hjemmel &&
-        erKravetSelv(v, d.id) &&
-        gjelderDetSamme(valg, detVarseletGjelder(v))
+      (v) => v.hjemmel === hjemmel && erKravetSelv(v, d.id) && gjelderDetSamme(valg, omUtgiftene(v))
     );
     return krav && eget.length === 1
       ? (eget[0] as unknown as Lest<H>)
@@ -782,6 +800,24 @@ const TO_GANGER = avvis('SAMME_VARSEL', 'Kravet viser til det samme varselet to 
 const bestemmelseneMedVarsel = (u: Utledning): ReadonlySet<string> =>
   new Set([...varsleneI(u.spor.vederlag), ...brukteVarsler(u)].map((v) => v.hjemmel));
 
+/** Utgiftene varselet etter punkt 34.1.3 gjelder: dem kravposten omfatter (FM-18). */
+function utgifteneForVarselet(
+  { hjemmel, utgifter: oppgitt }: Pick<Kravpostvarsel, 'hjemmel' | 'utgifter'>,
+  saerskilt: Kravpost['saerskilt']
+): Pick<Kravpostvarsel, 'utgifter'> | Avvisning {
+  if (hjemmel !== '34.1.3')
+    return oppgitt === undefined
+      ? {}
+      : avvis('FEIL_VARSELTYPE', 'Bare varselet etter punkt 34.1.3 angir typen utgifter.');
+  if (saerskilt && oppgitt && oppgitt !== saerskilt)
+    return avvis(
+      'VARSELET_GJELDER_ANDRE_UTGIFTER',
+      'Kravposten viser til et varsel om andre utgifter.'
+    );
+  const utgifter = oppgitt ?? saerskilt;
+  return utgifter ? { utgifter } : {};
+}
+
 /**
  * Varslene hver kravpost bygger på, og varslene etter § 34.1.2 kravet viser til, eller avvisningen. Har saken alt et varsel etter en
  * bestemmelse kravposten trenger et etter, velger totalentreprenøren mellom det og kravet selv (VS-U146 punkt 9).
@@ -794,7 +830,7 @@ function varsleneIKravet(
 ): { postene: Kravpostvarsel[][]; viserTil: VarselOmVederlaget[] } | Avvisning {
   const brukte = brukteVarsler(u);
   const maaVelges = bestemmelseneMedVarsel(u);
-  const lest = <H extends Hjemmelen>(valg: Vederlagsvarselvalg, hjemmel: H) =>
+  const lest = <H extends Hjemmelen>(valg: Vederlagsvarselvalg & Utgiftene, hjemmel: H) =>
     'kravet' in valg
       ? { id: nyId(), hjemmel, henvisning: { hendelse: brevet.id, dato: brevet.dato } }
       : valgtVederlagsvarsel(valg, hjemmel, brukte, u, nyId);
@@ -814,7 +850,9 @@ function varsleneIKravet(
     }
     const varslene: Kravpostvarsel[] = [];
     for (const valg of valgene) {
-      const v: Kravpostvarsel | Avvisning = lest(valg, valg.hjemmel);
+      const utgiftene = utgifteneForVarselet(valg, p.saerskilt);
+      if ('regel' in utgiftene) return utgiftene;
+      const v: Kravpostvarsel | Avvisning = lest({ ...valg, ...utgiftene }, valg.hjemmel);
       if ('regel' in v) return v;
       const dato = valg.klar_over_utgiftene;
       const foer = sisteKunnskapsdato(u, v.id)?.dato ?? datoer.get(v.id);
@@ -828,6 +866,8 @@ function varsleneIKravet(
         id: v.id,
         hjemmel: v.hjemmel,
         henvisning: v.henvisning,
+        ...(v.utgifter ? { utgifter: v.utgifter } : {}),
+        ...utgiftene,
         ...((v.gjelder ?? valg.gjelder) ? { gjelder: v.gjelder ?? valg.gjelder } : {}),
         ...(dato === undefined ? {} : { klar_over_utgiftene: dato }),
       };
@@ -842,7 +882,7 @@ function varsleneIKravet(
     const v = lest(valg, '34.1.2');
     if ('regel' in v) return v;
     if (sammeVarsel(viserTil, v, brevet.id)) return TO_GANGER;
-    viserTil.push(v);
+    viserTil.push(utenDetVarseletGjelder(v));
   }
   return { postene, viserTil };
 }
@@ -850,6 +890,13 @@ function varsleneIKravet(
 type Kravpostutkast = Pick<Kravpost, 'oppgjoersform' | 'justert' | 'saerskilt'> & {
   varsler?: Kravpostvarselvalg[];
 };
+
+/** Henvisningen etter § 34.1.2 slik den lagres (`VarselOmVederlaget`), også når dokumentet sier hva varselet gjelder. */
+const utenDetVarseletGjelder = ({ id, hjemmel, henvisning }: VarselOmVederlaget) => ({
+  id,
+  hjemmel,
+  henvisning,
+});
 
 /** Varslene det korte brevet viser til, eller avvisningen (VS-U163 punkt 2, VS-U164, VS-U146 punkt 17). */
 function varsleneIHenvisningen(
@@ -873,7 +920,7 @@ function varsleneIHenvisningen(
         'VARSEL_ETTER_KRAVET',
         `Varselet kan ikke være sendt ${norskDato(v.henvisning.dato)}, etter kravet som bygger på det, ${norskDato(sendt)}.`
       );
-    til.push(v);
+    til.push(utenDetVarseletGjelder(v));
   }
   return til;
 }
@@ -920,9 +967,14 @@ export interface ValgbartIVederlaget extends Omit<MuligVarsel, 'valg'> {
  * Varslene totalentreprenøren kan velge etter `hjemmel`, det som ble sendt først, først: dem kravene har vist
  * til før, og ellers varslene og kravene i saken. Et vederlagskrav som alt er varselet etter bestemmelsen, står som
  * varselet. Lista har bare det `valgtVederlagsvarsel` tar imot. For et varsel i et dokument kan
- * totalentreprenøren oppgi en annen dato til et krav har vist til det.
+ * totalentreprenøren oppgi en annen dato til et krav har vist til det. `utgifter` er dem en særskilt kravpost omfatter, og et
+ * varsel om andre utgifter er da ikke det samme (FM-18).
  */
-export function varsleneSomKanVelgesEtter(u: Utledning, hjemmel: Hjemmelen): ValgbartIVederlaget[] {
+export function varsleneSomKanVelgesEtter(
+  u: Utledning,
+  hjemmel: Hjemmelen,
+  utgifter?: Kravpost['saerskilt']
+): ValgbartIVederlaget[] {
   const alle = brukteVarsler(u);
   const mulige = muligeVarsler(u);
   const krav = u.spor.vederlag.gjeldendeKrav;
@@ -930,7 +982,7 @@ export function varsleneSomKanVelgesEtter(u: Utledning, hjemmel: Hjemmelen): Val
     valg: ValgbartIVederlaget['valg'],
     fra: MuligVarsel | undefined
   ): ValgbartIVederlaget[] => {
-    const v = valgtVederlagsvarsel(valg, hjemmel, alle, u, midlertidigeIder());
+    const v = valgtVederlagsvarsel({ ...valg, utgifter }, hjemmel, alle, u, midlertidigeIder());
     if ('regel' in v) return [];
     const { henvisning: h } = v;
     return [
@@ -948,7 +1000,11 @@ export function varsleneSomKanVelgesEtter(u: Utledning, hjemmel: Hjemmelen): Val
     ];
   };
   const brukte = [
-    ...new Map(alle.filter((v) => v.hjemmel === hjemmel).map((v) => [v.id, v])).values(),
+    ...new Map(
+      alle
+        .filter((v) => v.hjemmel === hjemmel && gjelderDetSamme({ utgifter }, omUtgiftene(v)))
+        .map((v) => [v.id, v])
+    ).values(),
   ];
   const stedene = new Set(brukte.map((v) => v.henvisning.element ?? v.id));
   const kravetErVarselet = ({ sted, art, spor }: MuligVarsel): boolean =>
@@ -999,7 +1055,11 @@ export function varselvalgetForKravposten(
   return varslenePostenTrenger(post).map((hjemmel) => ({
     hjemmel,
     maaVelges: maaVelges.has(hjemmel),
-    varslene: varsleneSomKanVelgesEtter(u, hjemmel),
+    varslene: varsleneSomKanVelgesEtter(
+      u,
+      hjemmel,
+      hjemmel === '34.1.3' ? post.saerskilt : undefined
+    ),
   }));
 }
 
@@ -1059,7 +1119,7 @@ function medKravposter(
     const bestrider = utsagnetKravpostenBestrider(
       u.bestridelsen?.utsagn ?? [],
       p.bestrider as string | undefined,
-      p.saerskilt as 'produktivitet' | undefined
+      p.saerskilt as Kravpost['saerskilt']
     );
     const mot = bestrider === undefined ? {} : { bestrider };
     if (typeof p.id === 'string')
@@ -1476,7 +1536,7 @@ export function lagIVederlaget(
         ? {
             ...svar,
             oensket_oppgjoersform:
-              post.oppgjoersform === 'tilbud'
+              !post.oppgjoersform || post.oppgjoersform === 'tilbud'
                 ? 'regningsarbeid'
                 : denAndreRegelen(post.oppgjoersform),
           }
@@ -1487,14 +1547,16 @@ export function lagIVederlaget(
     utfylt((svar, post) => ({
       saerskilt_varslet_i_tide: svar.saerskilt_varslet_i_tide,
       hvis_for_sent: svar.hvis_for_sent,
-      ...(typeof svar.aksepterer === 'boolean'
-        ? regelGodtatt(svar, post)
-        : post.oppgjoersform === 'tilbud'
-          ? { aksepterer: true }
-          : {
-              aksepterer: false,
-              oensket_oppgjoersform: denAndreRegelen(post.oppgjoersform),
-            }),
+      ...(!post.oppgjoersform
+        ? {}
+        : typeof svar.aksepterer === 'boolean'
+          ? regelGodtatt(svar, post)
+          : post.oppgjoersform === 'tilbud'
+            ? { aksepterer: true }
+            : {
+                aksepterer: false,
+                oensket_oppgjoersform: denAndreRegelen(post.oppgjoersform),
+              }),
     }))
   ).filter(({ s }) => s.art === 'oppgjoersform');
   // Uten justerte enhetspriser er utfyllingen for varselet den samme som for beløpet.
@@ -1580,7 +1642,7 @@ function lagIUtfyllingen(
       // OV-U106: uten fast sum står begrensningen uten beløp.
       begrenset_beloep:
         svar.saerskilt_varslet_i_tide === false &&
-        post.oppgjoersform === 'tilbud' &&
+        (!post.oppgjoersform || post.oppgjoersform === 'tilbud') &&
         svar.aksepterer !== false
           ? 0
           : undefined,

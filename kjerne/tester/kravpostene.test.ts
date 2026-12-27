@@ -302,7 +302,12 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
   });
   const post1 = { betegnelse: 'P1', beskrivelse: 'Ny fundamentering', oppgjoersform: 'tilbud' };
   const regning = { beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid' };
-  const justert = { beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser', justert: true };
+  const justert = {
+    beskrivelse: 'Spunt',
+    oppgjoersform: 'enhetspriser',
+    justert: true,
+    enhetspris: '100 kr per enhet',
+  };
   const poster = (s: ReturnType<typeof sakMedKrav>) =>
     kravposterI(s.u().spor.vederlag.gjeldendeKrav!).map((p) => [p.betegnelse, p.id]);
 
@@ -470,7 +475,7 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
       krav([
         { ...post1, beloep: 125000 },
         { ...regning, betegnelse: 'P2' },
-        { ...justert, justert: false },
+        { beskrivelse: justert.beskrivelse, oppgjoersform: justert.oppgjoersform, justert: false },
       ])
     );
     const sjette = brevet(
@@ -494,7 +499,11 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
         'TE',
         krav([
           { ...post1, beloep: 125000 },
-          { ...justert, justert: false },
+          {
+            beskrivelse: justert.beskrivelse,
+            oppgjoersform: justert.oppgjoersform,
+            justert: false,
+          },
         ])
       )
     );
@@ -657,7 +666,12 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     innhold: { kravposter, ...rest },
   });
   const regning = { beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid' };
-  const justert = { beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser', justert: true };
+  const justert = {
+    beskrivelse: 'Spunt',
+    oppgjoersform: 'enhetspriser',
+    justert: true,
+    enhetspris: '100 kr per enhet',
+  };
   /** Saken der vederlagskravet bare har kravpostene `kravposter`, P2 og videre (P1 er trukket). */
   const sakMed = (...kravposter: Data[]) => {
     const s = sakMedKrav();

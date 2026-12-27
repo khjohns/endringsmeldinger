@@ -237,7 +237,13 @@ export function bestridelsen(
       throw new Error(`Avslaget ${x.id} gjelder ikke et krav i sakene endringsordren omfatter`);
     const spor = x.art === 'post' ? x.spor : kravet!.k.spor;
     const saerskilt =
-      x.art === 'post' ? (x.spor === 'vederlag' ? x.saerskilt : undefined) : kravet!.k.saerskilt;
+      x.art === 'post'
+        ? x.spor === 'vederlag'
+          ? x.saerskilt
+          : undefined
+        : kravet!.k.saerskilt
+          ? ('produktivitet' as const)
+          : undefined;
     const postene =
       x.art === 'post'
         ? [staaendePost(x, postensNavn(utsagnene.values(), x), eoKode)]

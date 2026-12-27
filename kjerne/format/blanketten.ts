@@ -318,7 +318,8 @@ const henvisningene = (brevtekst: readonly Avsnitt[], ramme?: Blankettramme): Br
     ...(ramme?.viser_til ?? []).flatMap((f) => f.linjer.flat()),
   ].filter((l) => l.art === 'brevhenvisning');
 
-const harElementet = (d: Dokument | LagtTil, id: string): boolean =>
+/** Brevet eller dokumentet har elementet med ID-en, også når saken ikke er forstått. */
+export const harElementet = (d: Dokument | LagtTil, id: string): boolean =>
   ('innhold' in d
     ? d.innhold
     : [...d.krav, ...d.utsagn, ...d.svar, ...d.svar.flatMap((s) => s.standpunkter)]

@@ -21,10 +21,22 @@ type Hjemmel = '34.1.2' | '34.1.3' | '34.3.3' | '34.4';
 
 const HJEMLENE = ['34.1.2', '34.1.3', '34.3.3', '34.4'] as const;
 const FORM = {
-  '34.3.3': { oppgjoersform: 'enhetspriser', justert: true },
+  '34.3.3': { oppgjoersform: 'enhetspriser', justert: true, enhetspris: '100 kr per time' },
   '34.4': { oppgjoersform: 'regningsarbeid' },
 } as const;
-const SAERSKILT = { oppgjoersform: 'tilbud', saerskilt: 'produktivitet' } as const;
+const SAERSKILT = [
+  { saerskilt: 'produktivitet', oppgjoersform: 'tilbud' },
+  { saerskilt: 'rigg_og_drift' },
+] as const;
+type Saerskilt = (typeof SAERSKILT)[number];
+/** Den særskilte kravposten i saken, produktivitet før det første kravet er sendt. */
+const saerskiltI = (s: Sak): Saerskilt => {
+  const k = kravet(s);
+  const art = k && kravposterI(k)[0]!.saerskilt;
+  return SAERSKILT.find((x) => x.saerskilt === art) ?? SAERSKILT[0];
+};
+const valgbare = (s: Sak, hjemmel: Hjemmel, post = saerskiltI(s)) =>
+  varsleneSomKanVelgesEtter(s.u(), hjemmel, hjemmel === '34.1.3' ? post.saerskilt : undefined);
 
 const kravet = (s: Sak) => s.u().spor.vederlag.gjeldendeKrav;
 const posten = (s: Sak, i: number) => {
@@ -35,7 +47,8 @@ const posten = (s: Sak, i: number) => {
 /** Vederlagskravet med en særskilt kravpost og en vanlig, der varslene etter hver bestemmelse er `valgene`. */
 function krev(
   valgene: Partial<Record<Hjemmel, Data[]>>,
-  form: '34.3.3' | '34.4' = '34.4'
+  form: '34.3.3' | '34.4' = '34.4',
+  saerskilt?: Saerskilt
 ): (s: Sak) => Data {
   const varsler = (hjemmel: Hjemmel) => {
     const v = valgene[hjemmel] ?? [{ kravet: true }];
@@ -48,7 +61,7 @@ function krev(
           ...posten(s, 0),
           beskrivelse: 'Forstyrrelser',
           beloep: 1000,
-          ...SAERSKILT,
+          ...(saerskilt ?? saerskiltI(s)),
           ...varsler('34.1.3'),
         },
         { ...posten(s, 1), beskrivelse: 'Graving', ...FORM[form], ...varsler(form) },
@@ -65,10 +78,10 @@ const VARSEL: Record<Hjemmel, Data> = {
   '34.3.3': { hjemmel: '34.3.3', arbeid: 'Riving' },
   '34.4': { hjemmel: '34.4', arbeid: 'Riving' },
 };
-const dokument = (hjemmel: Hjemmel, sendt: string, rest: Data = {}): Data => ({
+const dokument = (hjemmel: Hjemmel, sendt: string, rest: Data = {}, punkt: Data = {}): Data => ({
   type: 'registrert_brev',
   innhold: [
-    { avsender: 'TE', art: 'varsel', spor: 'vederlag', hjemmel, gjelder: 'Riving' },
+    { avsender: 'TE', art: 'varsel', spor: 'vederlag', hjemmel, gjelder: 'Riving', ...punkt },
     { avsender: 'BH', art: 'varsel', spor: 'vederlag', hjemmel },
   ],
   sendt,
@@ -88,17 +101,25 @@ function terning(froe: number) {
 /** Saken etter `steg` tilfeldige brev og dokumenter fra totalentreprenøren. */
 function saken(froe: number, steg: number): Sak {
   const kast = terning(froe);
+  const saerskilt = SAERSKILT[froe % 2]!;
   const s = sak();
   s.send('TE', PAABEROPELSE);
   const noen = (hjemmel: Hjemmel) =>
-    varsleneSomKanVelgesEtter(s.u(), hjemmel)
+    valgbare(s, hjemmel, saerskilt)
       .filter(() => kast(3) === 0)
       .map((v) => v.valg as Data);
+  const utgifter = (hjemmel: Hjemmel): Data =>
+    hjemmel === '34.1.3' ? { utgifter: SAERSKILT[kast(2)]!.saerskilt } : {};
   for (let i = 0; i < steg; i++) {
     const hjemmel = HJEMLENE[kast(4)]!;
     const handling = kast(7);
-    if (handling === 0) s.send('TE', { type: 'send_varsel', varsler: [VARSEL[hjemmel]] });
-    else if (handling === 1) s.send('TE', dokument(hjemmel, `2026-09-2${kast(9)}`));
+    if (handling === 0)
+      s.send('TE', {
+        type: 'send_varsel',
+        varsler: [{ ...VARSEL[hjemmel], ...utgifter(hjemmel) }],
+      });
+    else if (handling === 1)
+      s.send('TE', dokument(hjemmel, `2026-09-2${kast(9)}`, {}, utgifter(hjemmel)));
     else if (handling === 2 && kast(2)) s.send('TE', FRISTKRAV);
     else if (handling === 3 && kravet(s)) {
       const til = varsleneHenvisningenKanVelge(s.u())[0];
@@ -111,7 +132,7 @@ function saken(froe: number, steg: number): Sak {
           [...noen(h), ...(h === '34.1.2' || kast(2) ? [] : [{ kravet: true }])],
         ]).map(([h, v]) => [h, h === '34.1.2' || v!.length ? v : [{ kravet: true }]])
       ) as Partial<Record<Hjemmel, Data[]>>;
-      s.send('TE', krev(valgene, form)(s));
+      s.send('TE', krev(valgene, form, saerskilt)(s));
     }
   }
   return s;
@@ -137,7 +158,7 @@ describe.each(SAKENE)('varslene som kan velges i sak %i, etter %i brev', (froe, 
   const s = saken(froe, steg);
 
   it.each(HJEMLENE)('er det kravet kan bygge på etter punkt %s', (hjemmel) => {
-    const lista = varsleneSomKanVelgesEtter(s.u(), hjemmel);
+    const lista = valgbare(s, hjemmel);
     for (const { valg } of lista)
       expect([valg, s.avvist('TE', medValg(hjemmel, [valg])(s))]).toEqual([valg, null]);
     if (lista.length)
@@ -150,11 +171,13 @@ describe.each(SAKENE)('varslene som kan velges i sak %i, etter %i brev', (froe, 
           )(s)
         )
       ).toBeNull();
-    // Et krav som selv er varselet, står i lista som varselet, og kan også velges med ID-en til kravet.
-    const steder = lista.flatMap((v) => ('hendelse' in v.sted ? [v.sted.hendelse] : []));
+    // Kommandoen tar også imot en annen ID for et varsel på et sted i lista: ID-en til kravet som selv er
+    // varselet, eller ID-en et varsel i et dokument har etter en annen bestemmelse.
+    const steder = lista.map((v) => ('hendelse' in v.sted ? v.sted.hendelse : v.sted.dokument));
     for (const valg of alleValg(s)) {
       if (lista.some((v) => v.valg.varsel === valg.varsel)) continue;
-      if (steder.includes(s.u().elementer[valg.varsel as string]?.hendelse ?? '')) continue;
+      const element = s.u().elementer[valg.varsel as string];
+      if (element?.part === 'TE' && steder.includes(element.hendelse)) continue;
       expect([valg, s.avvist('TE', medValg(hjemmel, [valg])(s))]).toEqual([
         valg,
         expect.stringMatching(/^(UKJENT_VARSEL|REGISTRERINGEN_ER_RETTET)$/),
@@ -165,18 +188,18 @@ describe.each(SAKENE)('varslene som kan velges i sak %i, etter %i brev', (froe, 
   it.each(['34.1.3', '34.3.3', '34.4'] as const)(
     'må velges etter punkt %s når kommandoen krever det',
     (hjemmel) => {
-      const post = hjemmel === '34.1.3' ? SAERSKILT : FORM[hjemmel];
+      const post = hjemmel === '34.1.3' ? saerskiltI(s) : FORM[hjemmel];
       const valget = varselvalgetForKravposten(s.u(), post).find((v) => v.hjemmel === hjemmel)!;
       expect(s.avvist('TE', medValg(hjemmel, [])(s))).toBe(
         valget.maaVelges ? 'VARSELVALGET_MANGLER' : null
       );
-      expect(valget.varslene).toEqual(varsleneSomKanVelgesEtter(s.u(), hjemmel));
+      expect(valget.varslene).toEqual(valgbare(s, hjemmel));
     }
   );
 
   it('er det kortet brevet og byttet kan vise til', () => {
     const iBrevet = varsleneHenvisningenKanVelge(s.u()).map((v) => v.valg.varsel);
-    for (const { valg } of varsleneSomKanVelgesEtter(s.u(), '34.1.2'))
+    for (const { valg } of valgbare(s, '34.1.2'))
       expect([valg, s.avvist('TE', { type: 'viser_til_varsel', til: [valg] }) === null]).toEqual([
         valg,
         iBrevet.includes(valg.varsel),
@@ -184,7 +207,7 @@ describe.each(SAKENE)('varslene som kan velges i sak %i, etter %i brev', (froe, 
     const k = kravet(s);
     for (const { id: fra, hjemmel } of k ? kravposterI(k).flatMap((p) => p.varsler ?? []) : []) {
       const iByttet = varsleneByttetKanVelge(s.u(), fra).map((v) => v.valg.varsel);
-      for (const { valg } of varsleneSomKanVelgesEtter(s.u(), hjemmel))
+      for (const { valg } of valgbare(s, hjemmel))
         expect([
           valg,
           s.avvist('TE', { type: 'bytte_av_varsel', fra, til: [valg] }) === null,
@@ -201,11 +224,11 @@ describe('varselet etter at et krav bygger på det (VS-U146 punkt 9 til 11 og 17
     const s = sak();
     s.send('TE', PAABEROPELSE);
     s.send('TE', dokument('34.4', '2026-09-20'));
-    const [foer] = varsleneSomKanVelgesEtter(s.u(), '34.4').filter((v) => 'dokument' in v.sted);
+    const [foer] = valgbare(s, '34.4').filter((v) => 'dokument' in v.sted);
     expect(foer).toMatchObject({ dato: '2026-09-20', gjelder: 'Riving', bruktAv: [] });
     s.send('TE', medValg('34.4', [{ ...foer!.valg, dato: '2026-09-18' }])(s));
     const p2 = kravposterI(kravet(s)!)[1]!.id;
-    const naa = varsleneSomKanVelgesEtter(s.u(), '34.4').filter((v) => 'dokument' in v.sted);
+    const naa = valgbare(s, '34.4').filter((v) => 'dokument' in v.sted);
     expect(kort(naa)).toEqual([
       { art: 'varsel', hjemmel: '34.4', dato: '2026-09-18', bruktAv: [p2] },
     ]);
@@ -216,7 +239,7 @@ describe('varselet etter at et krav bygger på det (VS-U146 punkt 9 til 11 og 17
       const s = sak();
       s.send('TE', PAABEROPELSE);
       const d = s.send('TE', dokument('34.4', '2026-09-20'));
-      const [v] = varsleneSomKanVelgesEtter(s.u(), '34.4').filter((x) => 'dokument' in x.sted);
+      const [v] = valgbare(s, '34.4').filter((x) => 'dokument' in x.sted);
       s.send('TE', medValg('34.4', bygger ? [v!.valg as Data] : [{ kravet: true }])(s));
       s.send(
         'TE',
@@ -225,7 +248,7 @@ describe('varselet etter at et krav bygger på det (VS-U146 punkt 9 til 11 og 17
           retter: d.event_id,
         })
       );
-      const lista = varsleneSomKanVelgesEtter(s.u(), '34.4').filter((x) => 'dokument' in x.sted);
+      const lista = valgbare(s, '34.4').filter((x) => 'dokument' in x.sted);
       return { lista, avvist: s.avvist('TE', medValg('34.4', [v!.valg as Data])(s)) };
     };
     expect(rettetBort(true)).toMatchObject({ lista: [{}], avvist: null });
@@ -237,7 +260,7 @@ describe('varselet etter at et krav bygger på det (VS-U146 punkt 9 til 11 og 17
     s.send('TE', PAABEROPELSE);
     const oppgitt = { kravet: true, klar_over_utgiftene: '2026-09-12' };
     s.send('TE', medValg('34.1.3', [oppgitt])(s));
-    const eget = varsleneSomKanVelgesEtter(s.u(), '34.1.3').find((v) => v.bruktAv.length)!;
+    const eget = valgbare(s, '34.1.3').find((v) => v.bruktAv.length)!;
     expect(eget.klarOverUtgiftene).toBe('2026-09-12');
     const medDatoen = (klar_over_utgiftene: string) =>
       s.avvist('TE', medValg('34.1.3', [{ ...eget.valg, klar_over_utgiftene }])(s));

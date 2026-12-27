@@ -6,7 +6,13 @@ import {
   valgtVederlagsvarsel,
   varsleneSomKanVelgesEtter,
 } from '../spor/vederlag/kommando.ts';
-import { avvis, type Avvisning, type Kravpostvarsel, type VarselIPaaberopelsen } from '../typer.ts';
+import {
+  avvis,
+  type Avvisning,
+  type Kravpost,
+  type Kravpostvarsel,
+  type VarselIPaaberopelsen,
+} from '../typer.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import type { Kommando, Varselvalg } from './kommando.ts';
 import { norskDato } from '../frosset/brevdeler.ts';
@@ -104,6 +110,10 @@ export function byttet(fra: string, u: Utledning): Avvisning | null {
     : avvis('UKJENT_VARSEL', 'Påberopelsen bygger ikke på varselet som skal byttes.');
 }
 
+/** Utgiftene varselet etter punkt 34.1.3 gjelder i byttet (FM-18). */
+const utgifteneIByttet = (fra: Kravpostvarsel, post: Kravpost): Kravpost['saerskilt'] =>
+  fra.hjemmel === '34.1.3' ? (fra.utgifter ?? post.saerskilt) : undefined;
+
 /** Varslene byttet gir i stedet for `fra`, eller avvisningen (VS-U146 punkt 11 og 17). */
 function varsleneIByttet(
   k: Extract<Kommando, { type: 'bytte_av_varsel' }>,
@@ -119,7 +129,8 @@ function varsleneIByttet(
     const fra = poster[0]!.varsler!.find((v) => v.id === k.fra)!;
     const til: Kravpostvarsel[] = [];
     for (const valg of k.til) {
-      const v = valgtVederlagsvarsel(valg, fra.hjemmel, brukteVarsler(u), u, nyId);
+      const utgifter = utgifteneIByttet(fra, poster[0]!);
+      const v = valgtVederlagsvarsel({ ...valg, utgifter }, fra.hjemmel, brukteVarsler(u), u, nyId);
       if ('regel' in v) return v;
       if (
         til.some((x) => x.id === v.id) ||
@@ -128,7 +139,7 @@ function varsleneIByttet(
         return SAMME_STED;
       const sperren = varselEtterPaaberopelsen(v.henvisning.dato, krav.dokument, u, 'kravet');
       if (sperren) return sperren;
-      til.push(v);
+      til.push(utgifter ? { ...v, utgifter } : v);
     }
     return til.length === 1 && til[0]!.id === k.fra ? SAMME_STED : til;
   }
@@ -182,11 +193,10 @@ export function varsleneByttetKanVelge(
   fra: string,
   poster?: string[]
 ): ValgbartIVederlaget[] {
-  const varselet = vederlagspostene(u, fra)
-    .flatMap((p) => p.varsler ?? [])
-    .find((v) => v.id === fra);
-  return varselet
-    ? varsleneSomKanVelgesEtter(u, varselet.hjemmel).filter(
+  const [post] = vederlagspostene(u, fra).filter((p) => !poster || poster.includes(p.id));
+  const varselet = post?.varsler?.find((v) => v.id === fra);
+  return post && varselet
+    ? varsleneSomKanVelgesEtter(u, varselet.hjemmel, utgifteneIByttet(varselet, post)).filter(
         ({ valg }) =>
           kontrollerByttet(
             { type: 'bytte_av_varsel', fra, til: [valg], ...(poster ? { poster } : {}) },

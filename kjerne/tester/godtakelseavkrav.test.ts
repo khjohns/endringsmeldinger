@@ -191,7 +191,12 @@ it('RS-22, RS-23, RS-28 og RS-31: godtakelsen uttrykker formen og begrensningen'
   const s = sak();
   s.send('TE', PAABEROPELSE);
   const regning = { beskrivelse: 'Regning', oppgjoersform: 'regningsarbeid' };
-  const justert = { beskrivelse: 'Justert', oppgjoersform: 'enhetspriser', justert: true };
+  const justert = {
+    beskrivelse: 'Justert',
+    oppgjoersform: 'enhetspriser',
+    justert: true,
+    enhetspris: '100 kr per enhet',
+  };
   s.send(
     'TE',
     vederlagskrav([
@@ -304,7 +309,12 @@ it('innsigelsen gjelder bare én av to poster, og bortfaller ved nytt svar (VS-U
 it('godtakelsen fører opp innsigelsene mot varslene, og ikke uenighet om oppgjørsformen (FM-77)', () => {
   const s = sak();
   s.send('TE', PAABEROPELSE);
-  const justert = { beskrivelse: 'Justert', oppgjoersform: 'enhetspriser', justert: true };
+  const justert = {
+    beskrivelse: 'Justert',
+    oppgjoersform: 'enhetspriser',
+    justert: true,
+    enhetspris: '100 kr per enhet',
+  };
   s.send('TE', vederlagskrav([justert, justert]));
   const svaret = vederlagssvar(s, {
     P1: { aksepterer: true, varslet_i_tide: true, godtar_justering: false },
@@ -335,7 +345,12 @@ it('godtakelsen sier hvilket av varslene innsigelsen gjelder (FM-77, VS-U146 pun
     });
     return { hjemmel: '34.3.3', varsel: (data.utsagn as Data[])[0]!.id, gjelder };
   });
-  const justert = { beskrivelse: 'Justert', oppgjoersform: 'enhetspriser', justert: true };
+  const justert = {
+    beskrivelse: 'Justert',
+    oppgjoersform: 'enhetspriser',
+    justert: true,
+    enhetspris: '100 kr per enhet',
+  };
   s.send('TE', vederlagskrav([{ ...justert, varsler }]));
   const [post] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
   const vinter = post!.varsler![1]!.id;

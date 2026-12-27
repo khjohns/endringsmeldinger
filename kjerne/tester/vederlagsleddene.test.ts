@@ -230,7 +230,12 @@ it('lagrer standpunktene, og regner ut leddene når journalen leses', () => {
   expect(s.u().forstaatt).toBe(true);
 });
 
-const justert = { beskrivelse: 'Graving', oppgjoersform: 'enhetspriser', justert: true };
+const justert = {
+  beskrivelse: 'Graving',
+  oppgjoersform: 'enhetspriser',
+  justert: true,
+  enhetspris: '100 kr per enhet',
+};
 const regning = { beskrivelse: 'Rigging', oppgjoersform: 'regningsarbeid' };
 const fast = (beskrivelse: string, beloep: number) => ({
   beskrivelse,

@@ -175,6 +175,7 @@ export const varsleneIKravene = (kravene: Iterable<Krav>): LestVarsel[] =>
           hjemmel: v.hjemmel,
           dokument: k.dokument,
           ...(v.gjelder ? { gjelder: v.gjelder } : {}),
+          ...('utgifter' in v && v.utgifter ? { utgifter: v.utgifter } : {}),
         }))
     );
 

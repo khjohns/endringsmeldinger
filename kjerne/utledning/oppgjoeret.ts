@@ -40,7 +40,7 @@ export const staarEtterAvslaget = (
 ): StaaendePost[] => somStaar(bestridt).filter((p) => !erstattet.has(p.id));
 
 /** Gruppen det bestridte utsagnet hører til (EO-U49 punkt 23, EO-U59 regel 6). */
-export const gruppen = (b: Pick<BestridtUtsagn, 'spor' | 'saerskilt'>): Bestridelsesgruppe =>
+export const gruppen = (b: Pick<Kravet, 'spor' | 'saerskilt'>): Bestridelsesgruppe =>
   b.spor === 'frist' ? 'frist' : b.saerskilt ? 'produktivitet' : 'vederlagsjustering';
 
 const iGruppen = (bestridt: readonly BestridtUtsagn[], g: Bestridelsesgruppe) =>
@@ -50,7 +50,7 @@ const iGruppen = (bestridt: readonly BestridtUtsagn[], g: Bestridelsesgruppe) =>
 export function utsagnetKravpostenBestrider(
   bestridt: readonly BestridtUtsagn[],
   oppgitt: string | undefined,
-  saerskilt?: 'produktivitet'
+  saerskilt?: Kravet['saerskilt']
 ): string | undefined {
   const utsagnene = iGruppen(bestridt, gruppen({ spor: 'vederlag', saerskilt }));
   return oppgitt ?? (utsagnene.length === 1 ? utsagnene[0].id : undefined);

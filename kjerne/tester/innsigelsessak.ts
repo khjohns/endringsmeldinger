@@ -16,7 +16,7 @@ export type Standpunkt = 'for sent' | 'i tide' | 'ikke nevnt';
 
 export const HJEMLER: readonly Hjemmel[] = ['34.3.3', '34.4'];
 export const OPPGJOERET: Record<Hjemmel, Data> = {
-  '34.3.3': { oppgjoersform: 'enhetspriser', justert: true },
+  '34.3.3': { oppgjoersform: 'enhetspriser', justert: true, enhetspris: '100 kr per enhet' },
   '34.4': { oppgjoersform: 'regningsarbeid' },
 };
 

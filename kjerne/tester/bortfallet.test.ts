@@ -332,7 +332,7 @@ describe('reglene for det som står, sammen med det som er falt bort', () => {
       vurdering: { aksepterer: true, varslet_i_tide: false },
     };
     const enhetspriser = {
-      post: { oppgjoersform: 'enhetspriser', justert: true },
+      post: { oppgjoersform: 'enhetspriser', justert: true, enhetspris: '100 kr per enhet' },
       varselet: { hjemmel: '34.3.3', arbeid: 'Graving' },
       vurdering: { aksepterer: true, varslet_i_tide: false, godtar_justering: true },
     };

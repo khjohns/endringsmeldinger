@@ -21,6 +21,7 @@ import {
   type Domenehendelse,
   type Endringsordrepost,
   type Kravspor,
+  type Kravet,
 } from '../typer.ts';
 import {
   gjortOpp,
@@ -75,7 +76,7 @@ export interface Differansen {
   /** De bestridte postene og avslagene. */
   bestridt: string[];
   /** Kravpostene, med `saerskilt` for dem som er krevd etter § 34.1.3 annet ledd. */
-  kravposter: { gjelder: string; saerskilt?: 'produktivitet' }[];
+  kravposter: { gjelder: string; saerskilt?: Kravet['saerskilt'] }[];
   /** Postene som står bak de bestridte utsagnene. Tomt når det ikke sto noen post før avslaget. */
   staar: string[];
   /**

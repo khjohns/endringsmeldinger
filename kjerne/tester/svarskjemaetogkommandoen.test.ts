@@ -26,8 +26,9 @@ const POSTENE = {
   P1: fastSum('Betong', 100000),
   P2: { ...fastSum('Forstyrrelser', 100000), saerskilt: 'produktivitet' },
   P3: { beskrivelse: 'Graving', oppgjoersform: 'enhetspriser' },
-  P4: justert('Sprengning'),
+  P4: { ...justert('Sprengning'), enhetspris: '100 kr per kubikkmeter' },
   P5: { beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid' },
+  P6: { beskrivelse: 'Rigg', saerskilt: 'rigg_og_drift', beloep: 100000 },
 };
 
 /** Verdiene utkastene trekkes av. `undefined` er ubesvart. */

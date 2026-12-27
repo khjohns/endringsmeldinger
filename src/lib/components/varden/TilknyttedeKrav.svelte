@@ -64,6 +64,7 @@
               ...tilknyttetKrav(u, spor),
               betegnelse: sier ? DOKUMENTENE.sier[sier].betegnelse : BETEGNELSE[b],
               trukket: b === 'trukket',
+              faltBort: b === 'falt_bort',
               tomt,
               siste,
             },
@@ -83,7 +84,7 @@
   // Hvorfor svaret er, eller blir, subsidiært til forholdet. Et trukket krav og et spor uten krav
   // har ikke noe vilkår.
   const vilkaaret = (k: (typeof kravene)[number]): string | null =>
-    !k.grunner.length || k.trukket || k.tomt
+    !k.grunner.length || k.trukket || k.faltBort || k.tomt
       ? null
       : k.svaret
         ? FORHOLDET.gjelderHvis(k.grunner)

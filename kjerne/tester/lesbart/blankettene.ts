@@ -251,6 +251,13 @@ export const BLANKETTENE: Lesbar[] = [
   ['PartensTekst', 'brevtekst', 'noekkel tekst', ['frosset/brevdeler.ts']],
   ['Saken', 'brevtekst', 'avklartVedFrafall svarPaaPaaberopelsen', ['frosset/brevdeler.ts']],
   ['format/blanketten.ts', 'brevtekst', 'partensTekster', ['frosset/brevdeler.ts']],
+  // OV-U150 punkt 3: elementet et dokument svarer på, står i brevet.
+  [
+    'format/blanketten.ts',
+    'predikat',
+    'harElementet',
+    ['kommandoer/nyttelast.ts:detPunkteneSvarerPaa.finnes'],
+  ],
   ['Sporsbrevtekst', 'brevtekst', 'blankett', ['frosset/brevtekst.ts']],
   ['frosset/blankett.ts', 'brevtekst', 'lagBlankett', ['frosset/brevtekst.ts']],
   ['frosset/brevdeler.ts', 'brevtekst', 'svaretPaaForholdet utelates', ['frosset/brevtekst.ts']],
