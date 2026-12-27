@@ -10,14 +10,15 @@ import {
   harVarselEllerKrav,
   iDokument,
   sporetTilPunktet,
+  varsleneEtterDato,
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import { erRettet, type Brevet, type Registreringen } from './lesing';
 
-/** ID-ene til varslene i dokumenter som et brev bygger på (VS-U146 punkt 10). */
+/** ID-ene til varslene i dokumenter som et brev bygger på, også etter et bytte (VS-U146 punkt 10 og 11). */
 const varsleneIBrev = (u: Utledning): Set<string> =>
   new Set(
     u.spor.forhold.krav.flatMap((k) =>
-      (k.varsler ?? []).flatMap((v) =>
+      [...(k.varsler ?? []), ...varsleneEtterDato(u, k)].flatMap((v) =>
         'dokument' in v.henvisning ? [v.henvisning.element ?? v.id] : []
       )
     )

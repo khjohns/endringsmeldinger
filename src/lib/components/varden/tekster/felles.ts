@@ -147,3 +147,11 @@ export const omtalenAvKorrespondansen = (
 /** VS-U146 punkt 20: hva totalentreprenøren kan gjøre når saken er avsluttet, eller blir det. */
 export const I_EN_NY_SAK =
   'Skal forholdet tas opp igjen, må totalentreprenøren gjøre det i en ny sak.';
+
+/** Tekstene i de korte brevene fra totalentreprenøren (`Kortbrev`). */
+export const KORTBREV = {
+  forklaring: 'Forklaring',
+  kanIkkeLages: 'Brevet kan ikke lages ennå.',
+  seBrevet: 'Se brevet før sending',
+  tilbakeTil: 'utkastet',
+};

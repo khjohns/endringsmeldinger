@@ -23,7 +23,7 @@
     u: Utledning;
     /** Parten som legger korrespondansen til. */
     part: Part | null;
-    /** Partene som har sagt noe i dokumentet (`avsenderne`). */
+    /** Partene som har sagt noe i dokumentet (`parteneI`). */
     avsendere: readonly Part[];
     /** Det korrespondansen er etter kontrakten, som bestemmer ordene (OV-U80). */
     hva?: Korrespondansehva;

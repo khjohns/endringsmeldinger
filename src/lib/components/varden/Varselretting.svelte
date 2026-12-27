@@ -4,18 +4,14 @@
   den ikke godtar.
 -->
 <script lang="ts">
-  import {
-    avsluttetAvTe,
-    sisteDatoopplysning,
-    type Kjernesakkontekst,
-  } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { sisteDatoopplysning, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Datobrev from './Datobrev.svelte';
   import Datokontroll from './Datokontroll.svelte';
   import { varselrettingen, type Korrigeringsvalg } from './kommandoer';
   import { VARSELBREVET, VARSELRETTING } from './tekster';
-  import { svaretMedDatoen, varseletIBrevet } from './varselbrevet';
+  import { erLukket, varseletIBrevet, virkningeneAvBrevet } from './varselbrevet';
   import { datokontrollen } from './varselvalget';
 
   let {
@@ -38,20 +34,16 @@
   } = $props();
 
   const det = $derived(varseletIBrevet(u, gjelder)!);
-  const lukket = $derived(avsluttetAvTe(u));
-  const svaret = $derived(svaretMedDatoen(u, gjelder));
-  const virkninger = $derived([
-    VARSELRETTING.utfallet(lukket),
-    ...(svaret && !lukket
-      ? [
-          VARSELBREVET.svaretGjelder(
-            svaret,
-            'datoen',
-            kjernesak.handlinger.includes('godta:forhold')
-          ),
-        ]
-      : []),
-  ]);
+  const lukket = $derived(erLukket(u));
+  // En lukket sak får ikke et nytt svar. Uten forklaringen, så saken ikke regnes på nytt for hvert tegn.
+  const etter = $derived(
+    lukket || !valg.dato
+      ? null
+      : kjernesak.forhaandsvist(varselrettingen({ ...valg, forklaring: '' }, gjelder))
+  );
+  const virkninger = $derived(
+    virkningeneAvBrevet(VARSELRETTING.utfallet(lukket), etter, kjernesak.handlinger)
+  );
 
   // Det som hindrer, med skjemaets ord, før brevkontrollen (MM-U32). Kjernen avviser det samme med
   // `DATOEN_ER_UENDRET` og `VARSEL_ETTER_KRAVET`.

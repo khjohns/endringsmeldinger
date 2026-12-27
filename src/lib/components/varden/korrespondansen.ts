@@ -199,10 +199,6 @@ export const tomtLagtTil = (spor: Spor): Lagttilvalg => ({
   punkter: [nyttPunkt(spor)],
 });
 
-/** Partene som har sagt noe i dokumentet, totalentreprenøren først. */
-export const avsenderne = (v: Pick<Lagttilvalg, 'punkter'>): Part[] =>
-  (['TE', 'BH'] as const).filter((p) => v.punkter.some((x) => x.avsender === p));
-
 /** Skjemaet utfylt fra dokumentet `d`, som det legges til på nytt i stedet for (OV-U17). */
 export const utfyltFra = (d: DokumentISaken, samme: string | undefined): Lagttilvalg => ({
   korrespondanse: {

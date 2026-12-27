@@ -68,7 +68,7 @@ export const KORRESPONDANSEN = haerdet({
   datoHjelp: (hva: Korrespondansehva) =>
     hva === 'korrespondanse'
       ? 'Er noe bare sagt, oppgir du datoen det ble sagt.'
-      : 'Datoen avsenderen oppgir. Den settes én gang.',
+      : 'Datoen totalentreprenøren varslet.',
   dokumentet: (hva: Korrespondansehva) => KORRESPONDANSEORD[hva].dokumentet,
   dokumentetHjelp: (hva: Korrespondansehva) =>
     hva === 'korrespondanse'
