@@ -28,6 +28,7 @@
   import {
     hjemmelenForVarselet,
     varsleneIBrevet,
+    kjentVederlagsvarsel,
     kravposteneMedVarselet,
   } from '#lib/kjernesak/vederlagskrav.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
@@ -367,8 +368,15 @@
     },
     bytte_varsel: {
       tekst: (n) => {
-        const poster = kravposteneMedVarselet(u, handlingen(n)!.gjelder!);
-        return poster.length ? VARSELBREVET.bytt(poster.map((p) => p.betegnelse)) : null;
+        const varselet = handlingen(n)!.gjelder!;
+        const poster = kravposteneMedVarselet(u, varselet);
+        const hjemmel = kjentVederlagsvarsel(u, varselet)?.hjemmel;
+        return poster.length && hjemmel
+          ? VARSELBREVET.bytt(
+              hjemmel,
+              poster.map((p) => p.betegnelse)
+            )
+          : null;
       },
       linje: gjelderVarselet,
     },

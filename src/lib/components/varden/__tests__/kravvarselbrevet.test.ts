@@ -11,8 +11,9 @@ import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
 import { varsleneSomKanVelgesEtter } from '#lib/kjernesak/vederlagskrav.ts';
-import { brevene, kunnskapsdatovarslene } from '../lesing';
-import { TIDSLINJE, TRAADEN } from '../tekster';
+import { ikkeSendtSomBrev } from '../dokumentlista';
+import { brevene, brevITraaden, kunnskapsdatovarslene } from '../lesing';
+import { leselinjene, SKJEMA, standpunkttekst, TIDSLINJE, TRAADEN, VARSELBREVET } from '../tekster';
 import { medEposten, tekst, visSaken } from './dokumentsak';
 
 afterEach(cleanup);
@@ -103,7 +104,7 @@ describe('varslene vederlagskravet bygger på', () => {
   it('totalentreprenøren bytter varselet en kravpost bygger på', async () => {
     const j = medEposten(krevd(svikt), 'TE', EPOST('34.4'));
     const s = await visSaken(j, 'TE', 'vederlag');
-    await klikk('button', /^Bytt varselet P1 bygger på/);
+    await klikk('button', /^Bytt varselet etter punkt\s34\.4 for\sP1/);
     expect(tekst(document.body)).toContain('kravet sendes ikke på nytt');
     await klikk('radio', /e-post av 5\. oktober 2026/);
     const k = await sendt(s, 'Send byttet til byggherren');
@@ -136,7 +137,7 @@ describe('varslene vederlagskravet bygger på', () => {
       },
     });
     const s = await visSaken(j, 'TE', 'vederlag');
-    await klikk('button', /^Bytt varselet P1 og P2 bygger på/);
+    await klikk('button', /^Bytt varselet etter punkt\s34\.4 for\sP1 og\sP2/);
     await klikk('checkbox', 'P1 Graving');
     await klikk('checkbox', 'P2 Spunt');
     await klikk('button', 'Se brevet før sending');
@@ -403,5 +404,69 @@ describe('byggherrens svar på et varsel for seg', () => {
     const brevet = brevene(utledJournal(besvart, KJERNE)).at(-1)!;
     expect(TRAADEN.hva(brevet)).toMatch(/^Svar på varsel .* og varsel om fristforlengelse$/);
     expect(TIDSLINJE.hva(brevet)).toMatch(/^Svar på varselet .* og varselet om fristforlengelse$/);
+  });
+});
+
+describe('det korte brevet i visningen (VS-U146 punkt 11)', () => {
+  const medEpost = (j: Journalrad[]) => medEposten(j, 'TE', EPOST('34.4'));
+  const start = medEpost(varslet(svikt, GRAVING));
+  const foer = krevd(start, [{ hjemmel: '34.4', ...valgbart(start, 'hendelse') }]);
+  const byttet = skrevet(foer, 'TE', {
+    type: 'bytte_av_varsel',
+    fra: varselet(foer).id,
+    til: [valgbart(foer, 'dokument')],
+  });
+  const lista = (j: Journalrad[]) => {
+    const u = utledJournal(j, KJERNE);
+    return ikkeSendtSomBrev(u, brevene(u), 'vederlag');
+  };
+
+  it('byttet og rettingen av datoen står i brevtråden for vederlaget', () => {
+    const rettet = skrevet(byttet, 'TE', {
+      type: 'retting_av_varseldato',
+      varsel: varselet(byttet).id,
+      til: '2026-10-01',
+    });
+    const i = (j: Journalrad[]) =>
+      brevITraaden(brevene(utledJournal(j, KJERNE)), 'vederlag').length;
+    expect(i(byttet)).toBe(i(foer) + 1);
+    expect(i(rettet)).toBe(i(foer) + 2);
+  });
+
+  it('varselet i dokumentet er ikke lenger «Ikke sendt som brev» når kravposten bygger på det (OV-U150 punkt 4)', () => {
+    expect(lista(foer)).toHaveLength(1);
+    expect(lista(byttet)).toHaveLength(0);
+  });
+
+  it('handlingen for byttet sier hvilken bestemmelse varselet gjelder', () => {
+    expect(VARSELBREVET.bytt('34.1.3', ['P4'])).not.toBe(VARSELBREVET.bytt('34.4', ['P4']));
+  });
+});
+
+describe('byggherrens standpunkt til varselet etter punkt 34.4 (VS-U146 punkt 12 og 14)', () => {
+  const s = (iTide: boolean, mener?: 'mangler') =>
+    ({
+      id: 's',
+      art: 'rettidighet',
+      hjemmel: '34.4',
+      gjelder: 'p',
+      iTide,
+      ...(mener ? { mener } : {}),
+    }) as never;
+  const linjene = (x: never, haddeInnsigelse = false) =>
+    leselinjene([{ standpunkt: x } as never], { id: 'p' } as never, () => '', haddeInnsigelse);
+
+  it('«Ingen innsigelse» sier ikke at en innsigelse er gitt opp når byggherren ikke har hatt en', () => {
+    expect(standpunkttekst(s(true), true).replace(/\s+/g, ' ')).toBe(
+      'Du har ingen innsigelse mot varselet etter punkt 34.4'
+    );
+    expect(linjene(s(true)).join()).not.toContain('Gir opp');
+    expect(linjene(s(true), true).join()).toContain('Gir opp');
+  });
+
+  it('«Varselet mangler» står som at varselet mangler', () => {
+    expect(standpunkttekst(s(false, 'mangler'), true)).toContain('mangler');
+    expect(linjene(s(false, 'mangler')).join()).toContain('mangler');
+    expect(SKJEMA.linjeInnsigelsen('34.4', 'mangler')).toContain('mangler');
   });
 });

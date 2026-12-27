@@ -203,14 +203,12 @@ describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
       'P2 Den særskilte kravposten i bevis-saken',
     ]);
     // OV-U106: den særskilte posten har oppgjørsformen fra kravet, som en kravpost.
-    expect(
-      k.poster.map((p) => VEDERLAGET.oppgjoersform(p.oppgjoersform, p.kravpost.saerskilt))
-    ).toEqual([
+    expect(k.poster.map((p) => VEDERLAGET.oppgjoersform(p.oppgjoersform, p.kravpost))).toEqual([
       'Tilbud om fast sum (pkt.\u00a034.2.1)',
       'Nedsatt produktivitet · tilbud om fast sum',
     ]);
     expect(
-      VEDERLAGET.oppgjoersform('regningsarbeid', 'produktivitet'),
+      VEDERLAGET.oppgjoersform('regningsarbeid', { saerskilt: 'produktivitet' }),
       'etter en beregningsregel'
     ).toBe('Nedsatt produktivitet · regningsarbeid');
     // Kontrollsaken: med en nøkkel ingen post har, gjelder raden ingen post.

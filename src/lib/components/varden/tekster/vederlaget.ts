@@ -91,12 +91,20 @@ export const VEDERLAGET = haerdet({
   post: 'Post',
   krevd: 'Krevd',
   /** Oppgjørsformen for posten, med utgiftene kravet etter punkt 34.1.3 gjelder (OV-U106, OV-U152). */
-  oppgjoersform: (f: Oppgjoersform | undefined, saerskilt?: Kravpost['saerskilt']) =>
+  oppgjoersform: (
+    f: Oppgjoersform | undefined,
+    { saerskilt, justert }: Pick<Kravpost, 'saerskilt' | 'justert'> = {}
+  ) =>
     saerskilt
-      ? medSkille(SAERSKILT[saerskilt], f ? SAERSKILT_FORM[f] : null)
+      ? medSkille(
+          SAERSKILT[saerskilt],
+          f ? (justert ? 'justerte enhetspriser' : SAERSKILT_FORM[f]) : null
+        )
       : f === undefined
         ? ''
-        : OPPGJOERSFORMEN[f],
+        : justert
+          ? 'Justerte enhetspriser (pkt. 34.3.2)'
+          : OPPGJOERSFORMEN[f],
   /** Forbeholdet etter GR-U34, som svaret ble sendt med, og stillingen i forholdet nå (U-3, D-3). */
   forbehold: (svar: Brevref, forholdssvar: Brevref | null) =>
     `Svaret i ${brevref(svar)} gis under forutsetning av at forholdet gir grunnlag for kravet. ` +

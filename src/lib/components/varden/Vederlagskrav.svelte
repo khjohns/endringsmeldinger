@@ -369,12 +369,14 @@
   const utenKravpost = $derived(
     (['34.1.3', '34.3.3', '34.4'] as const).flatMap((hjemmel) =>
       varsleneSomKanVelgesEtter(u, hjemmel).filter(
-        (x) =>
+        (x, i, alle) =>
           x.hjemmel === hjemmel &&
           x.art === 'varsel' &&
           !varselradene.some(
             (y) => y.valget.hjemmel === hjemmel && y.valgte.includes(x.valg.varsel)
-          )
+          ) &&
+          // Et varsel for to typer utgifter står to ganger i lista fra kjernen.
+          alle.findIndex((y) => y.valg.varsel === x.valg.varsel) === i
       )
     )
   );
@@ -1156,6 +1158,7 @@
     gap: var(--spacing-3);
     overflow-wrap: anywhere;
   }
+  .navn .betegnelse,
   .postnavn .betegnelse {
     flex: none;
   }
