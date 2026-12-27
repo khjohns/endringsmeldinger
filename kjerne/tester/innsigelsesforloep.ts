@@ -5,6 +5,7 @@
  */
 
 import { expect } from 'vitest';
+import { kravposterI } from '../spor/vederlag/format.ts';
 import {
   innsigelseneFoer,
   innsigelserUtenKravpost,
@@ -97,7 +98,11 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
             return {
               id: ider.get(x),
               ...(poster[x] === 'uendret'
-                ? {}
+                ? {
+                    varsel: kravposterI(gjeldende(s))
+                      .find((p) => p.id === ider.get(x))
+                      ?.varsler?.find((v) => v.hjemmel === hjemmel)?.id,
+                  }
                 : valg === undefined
                   ? { hjemmel: null }
                   : valg === 'kravet'

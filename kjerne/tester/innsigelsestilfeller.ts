@@ -36,7 +36,17 @@ export const fastSum = (beloep: number): Data => ({
 export const produktivitet = (beloep: number): Data => ({
   type: 'krav',
   spor: 'vederlag',
-  innhold: { saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep } } },
+  innhold: {
+    kravposter: [
+      {
+        betegnelse: 'P1',
+        beskrivelse: 'Nedsatt produktivitet',
+        saerskilt: 'produktivitet',
+        oppgjoersform: 'tilbud',
+        beloep,
+      },
+    ],
+  },
 });
 export const trekk = (spor: Spor): Data => ({ type: 'trekk', spor });
 export const FORESPORSELEN = { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' };
@@ -72,12 +82,15 @@ export const vederlaget = (s: Sak, rest: Data, hoved?: boolean): Data => ({
     ...rest,
   })),
 });
-export const nedsattProduktivitet = (iTide: boolean): Data => ({
+export const nedsattProduktivitet = (s: Sak, iTide: boolean): Data => ({
   hovedkrav_varslet_i_tide: true,
-  produktivitet_vurdering: 'godkjent',
-  produktivitet_aksepterer: true,
-  produktivitet_varslet_i_tide: iTide,
-  ...(iTide ? {} : { produktivitet_begrenset_beloep: 10000 }),
+  kravposter: kravposterI(s.u().spor.vederlag.gjeldendeKrav!).map((p) => ({
+    gjelder: p.id,
+    vurdering: 'godkjent',
+    aksepterer: true,
+    saerskilt_varslet_i_tide: iTide,
+    ...(iTide ? {} : { begrenset_beloep: 10000 }),
+  })),
 });
 export const fristen = (rest: Data): Data => ({
   frist_varsel_ok: true,
@@ -146,7 +159,7 @@ export const FELLES = {
     foerst: [['TE', SVIKT]],
     krav: produktivitet(40000),
     nyVersjon: produktivitet(60000),
-    svar: (_: Sak, iTide: boolean): Data => nedsattProduktivitet(iTide),
+    svar: (s: Sak, iTide: boolean): Data => nedsattProduktivitet(s, iTide),
   },
 } as const satisfies Record<
   string,

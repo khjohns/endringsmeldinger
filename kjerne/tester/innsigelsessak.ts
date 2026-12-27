@@ -56,8 +56,8 @@ export const kravet = (
       ...(id ? { id } : {}),
       beskrivelse: `Arbeid ${i + 1}`,
       ...oppgjoeret(egen === undefined ? hjemmel : egen),
-      ...(varsel ? { varsel: { art: 'gitt', varsel } } : {}),
-      ...(kravetErVarselet ? { varsel: { art: 'kravet' } } : {}),
+      ...(varsel ? { varsler: [{ hjemmel: egen ?? hjemmel, varsel }] } : {}),
+      ...(kravetErVarselet ? { varsler: [{ hjemmel: egen ?? hjemmel, kravet: true }] } : {}),
     })),
   },
 });
