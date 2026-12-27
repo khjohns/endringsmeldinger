@@ -81,7 +81,7 @@ export interface UavklartFoer extends InnsigelseFoer {
 
 /**
  * Innsigelsene som står før brevet i hvert spor (`innsigelseneFoer`), og `uavklart`: innsigelsene byggherren
- * må ta stilling til om også gjelder en annen kravpost (`uavklarteInnsigelser`, VS-U137 punkt 10).
+ * tar stilling til om også gjelder en annen kravpost eller et annet varsel (`innsigelserBrevetKanSvarePaa`).
  */
 export interface InnsigelseneISporene extends Readonly<Record<Spor, readonly InnsigelseFoer[]>> {
   readonly uavklart: readonly UavklartFoer[];

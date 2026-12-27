@@ -10,12 +10,14 @@ import { UgyldigVurdering } from '../regler/feil.ts';
 import {
   innsigelseneFoer,
   innsigelserUtenKravpost,
+  tidligereInnsigelser,
   uavklarteInnsigelser,
 } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
 import {
   type Data,
   FRISTKRAV,
+  laast,
   medFristen,
   PAABEROPELSE,
   sak,
@@ -340,6 +342,65 @@ it.each(['34.1.2', '34.1.3'] as const)(
  * Tilfeldige forløp med ett varsel etter § 34.1.2 og § 34.1.3 om gangen og to etter § 34.3.3 og § 34.4. Etter hvert
  * steg sammenlignes innsigelsene med fasiten fra vedtakene (`innsigelsesfasit.ts`). Lokalt kjøres flere med `KOE_FORLOEP=300 KOE_FORLOEP_FRA=1000`.
  */
+describe('innsigelsen etter § 34.3.3 når kravposten får en oppgjørsform som ikke trenger varselet (VS-U146 punkt 12, VS-U167)', () => {
+  const etterNy = (ny: Data) => {
+    const { s, varsler } = medVarsler('34.3.3');
+    s.send('TE', kravet('34.3.3', [{ varsel: varsler[0] }]));
+    const brev = s.send('BH', svaretPaaKravet(s, ['for sent'])).event_id;
+    const [id] = idene(s);
+    s.send('TE', {
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: { kravposter: [{ id, beskrivelse: 'Arbeid 1', ...ny }] },
+    });
+    return { s, brev, id };
+  };
+  const utfallet = (s: Sak) =>
+    tidligereInnsigelser(s.u(), 'vederlag').map((x) => [x.hjemmel, x.dokument, x.utfall]);
+
+  it.each([
+    ['regningsarbeid', { ...oppgjoeret('34.4'), varsler: [{ hjemmel: '34.4', kravet: true }] }],
+    ['fast sum', oppgjoeret(null)],
+    ['enhetspriser uten justering', { oppgjoersform: 'enhetspriser' }],
+  ])('byggherren må ikke ta stilling til den ved %s, men den vises', (_, ny) => {
+    const { s, brev, id } = etterNy(ny);
+    expect(uavklarteInnsigelser(s.u(), 'vederlag')).toEqual([]);
+    expect(innsigelserUtenKravpost(s.u())).toMatchObject([{ dokument: brev, uavklartFor: [] }]);
+    expect(utfallet(s)).toEqual([['34.3.3', brev, 'vises']]);
+    expect(kravposterI(gjeldende(s))[0].id, 'den samme kravposten').toBe(id);
+  });
+
+  it('kontrollsak: byggherren må ta stilling til den når kravposten fortsatt trenger varselet', () => {
+    const { s, brev } = etterNy({
+      ...oppgjoeret('34.3.3'),
+      varsler: [{ hjemmel: '34.3.3', kravet: true }],
+    });
+    expect(utfallet(s)).toEqual([['34.3.3', brev, 'ta_stilling']]);
+  });
+
+  it('gjør byggherren den gjeldende igjen, sier brevet når den først ble gitt (VS-U146 punkt 13)', () => {
+    const { s, id } = etterNy({ oppgjoersform: 'enhetspriser' });
+    const v = {
+      kravposter: [
+        {
+          gjelder: id,
+          aksepterer: false,
+          oensket_oppgjoersform: 'enhetspriser',
+          oensket_justert: true,
+          varslet_i_tide: false,
+        },
+      ],
+    };
+    const paaberopelse = s.u().spor.forhold.gjeldendeKrav;
+    const krav = gjeldende(s);
+    const resultat = regnUtSvar('vederlag', v, { krav, paaberopelse }, KJERNE.regler) as Data;
+    const rad = s.send('BH', { type: 'brev', svar: [svar('vederlag', krav.id, v, resultat)] });
+    expect(laast(rad).join(' ')).toContain(
+      'Byggherren gjør gjeldende at varselet kom for sent, jf. innsigelsen i brev 4 av 5. oktober 2026,'
+    );
+  });
+});
+
 describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () => {
   const antall = Number(process.env.KOE_FORLOEP ?? 35);
   const fra = Number(process.env.KOE_FORLOEP_FRA ?? 1);
