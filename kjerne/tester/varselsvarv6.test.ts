@@ -145,3 +145,32 @@ it('tar imot svar for seg på et senere varsel etter punkt 34.1.2 (VS-U164)', ()
   expect(s.u().spor.vederlag.gjeldendeSvar).toBeNull();
   expect(s.u().spor.vederlag.svarPaaVarsler[0]!.gjelder).toBe(id);
 });
+
+it('avviser svar på begge varslene kravposten bygger på og tar imot svar på et tredje (VS-U146 punkt 16)', () => {
+  const s = sak();
+  s.send('TE', SVIKT);
+  const { data } = s.send('TE', {
+    type: 'send_varsel',
+    varsler: ['Graving', 'Sprenging', 'Boring'].map((arbeid) => ({ hjemmel: '34.4', arbeid })),
+  });
+  const [a, b, c] = (data.utsagn as { id: string }[]).map((v) => v.id);
+  const svaret = (id: string) => ({
+    type: 'brev',
+    svar: [svar('vederlag', id, { varslet_i_tide: false }, {}, null)],
+  });
+  expect(s.avvist('BH', svaret(a!))).toBeNull();
+  s.send(
+    'TE',
+    vederlagskrav([
+      {
+        beskrivelse: 'Graving og sprenging',
+        oppgjoersform: 'regningsarbeid',
+        varsler: [a, b].map((varsel) => ({ hjemmel: '34.4', varsel })),
+      },
+    ])
+  );
+  for (const id of [a, b]) expect(s.avvist('BH', svaret(id!))).toBe('KRAVET_BYGGER_PAA_VARSELET');
+  s.send('BH', svaret(c!));
+  expect(s.u().forstaatt).toBe(true);
+  expect(s.u().spor.vederlag.svarPaaVarsler.at(-1)!.gjelder).toBe(c);
+});
