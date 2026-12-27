@@ -435,7 +435,6 @@ export const ENDRINGSORDRENS_ORD = {
     avslag: {
       kravpost: (betegnelse: string, sak: string) =>
         `avslaget på kravposten «${betegnelse}» i ${sak}`,
-      produktivitet: (sak: string) => `avslaget på kravet om særskilt vederlagsjustering i ${sak}`,
       frist: (sak: string) => `avslaget på kravet om fristforlengelse i ${sak}`,
     },
   },
@@ -473,8 +472,6 @@ export const ENDRINGSORDRENS_ORD = {
     svarerPaa: {
       kravpost: (betegnelse: string, sak: string) =>
         `Posten svarer på kravposten «${betegnelse}» i ${sak}.`,
-      produktivitet: (sak: string) =>
-        `Posten svarer på kravet om særskilt vederlagsjustering i ${sak}.`,
       frist: (sak: string) => `Posten svarer på kravet om fristforlengelse i ${sak}.`,
     },
     /** Punkt 21 og 25: posten gjengir en registrert enighet og viser til brevet. */
@@ -486,8 +483,6 @@ export const ENDRINGSORDRENS_ORD = {
     avslag: {
       kravpost: (betegnelse: string, sak: string) =>
         `Byggherren avslår kravposten «${betegnelse}» i ${sak}.`,
-      produktivitet: (sak: string) =>
-        `Byggherren avslår kravet om særskilt vederlagsjustering i ${sak}.`,
       frist: (sak: string) => `Byggherren avslår kravet om fristforlengelse i ${sak}.`,
     },
   },

@@ -391,6 +391,24 @@ describe('skjemaet for endringsordren (BF-06, #3000)', () => {
   });
 
   // Kilde: EO-U49 punkt 19 (EO-U47): en sak om svikt kan tas med uten post, med den faste teksten.
+  it('en sak med en kravpost for rigg og drift kan ikke legges til, og grunnen står i skjemaet før brevet lages', async () => {
+    const s = sak(undefined, KOE_18);
+    s.send('TE', PAABEROPELSE);
+    s.send(
+      'TE',
+      vederlagskrav([
+        { beskrivelse: 'Rigg', saerskilt: 'rigg_og_drift', beloep: 200000, pns: '1.2' },
+      ])
+    );
+    aapne({ ...koeSak('koe-a'), versjon: s.journal.length, journal: s.journal });
+    await fireEvent.click(screen.getByRole('button', { name: 'Legg til sak' }));
+    await fireEvent.click(screen.getByRole('button', { name: /KOE-18/ }));
+    expect(
+      await screen.findByText(/har en kravpost for rigg og drift i forlenget byggetid/)
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Fjern KOE-18' })).toBeNull();
+  });
+
   it('EO-U49 punkt 19: en KOE-sak om svikt uten krav tas med, brevet har den faste teksten, og brevkontrollen åpnes', async () => {
     aapne(
       koeSak('koe-b', {
@@ -470,7 +488,8 @@ describe('postene i kommandoen fra skjemaet for endringsordren (#3000)', () => {
       versjon: s.journal.length,
       journal: s.journal.map((r) => ({ ...r, sak_id: 'koe-a' })),
     };
-    const kravene = kraveneIKoeSaken(lest.sakId, lest.journal);
+    const kravene = kraveneIKoeSaken(lest.sakId, lest.journal, 'sak KOE-18');
+    if (!Array.isArray(kravene)) throw new Error(kravene.melding);
     const sakene: KoeISkjemaet[] = [{ ...lest, kravene }];
     expect(kravene.map((k) => kravtittel(k, sakene))).toEqual([
       'KOE-18 P1 · Betong',
