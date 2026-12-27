@@ -2500,22 +2500,27 @@ export const TESTSAKER: Record<string, Testsak> = {
     async iNettleseren({ te, bh, saksrute, ut }) {
       const vent = { timeout: 30_000 };
       const paaSiden = (spor: string) => saksrute.replace(/spor=\w+/, `spor=${spor}`);
-      const beggeModusene = async (side: Side, hva: string) => {
+      const beggeModusene = async (side: Side, hva: string, dialog?: { aapne: () => Promise<void>; lukk: () => Promise<void> }) => {
         for (const colorScheme of ['light', 'dark'] as const) {
           await side.emulateMedia({ colorScheme });
           for (const [width, height] of [[1440, 900], [390, 844]] as const) {
             await side.setViewportSize({ width, height });
             await side.waitForTimeout(500);
-            await side.screenshot({ path: `${ut}/${hva}-${width}-${colorScheme}.png`, fullPage: true });
+            await dialog?.aapne();
+            // Hele siden endrer vinduet mens bildet tas, og registreringene med dialogen settes inn på nytt.
+            await side.screenshot({ path: `${ut}/${hva}-${width}-${colorScheme}.png`, fullPage: !dialog });
             await kontrollerAxe(side, `${hva} ${width} ${colorScheme}`);
             const bred = await side.evaluate(
               () => document.documentElement.scrollWidth > document.documentElement.clientWidth
             );
             if (bred) throw new Error(`${hva}: vannrett rulling på ${width} px`);
+            await dialog?.lukk();
           }
         }
         await side.emulateMedia({ colorScheme: 'light' });
         await side.setViewportSize({ width: 1440, height: 900 });
+        // Registreringene flytter seg mellom raden og høyre kolonne.
+        await side.waitForTimeout(500);
       };
 
       await te.goto(saksrute);
@@ -2537,10 +2542,17 @@ export const TESTSAKER: Record<string, Testsak> = {
       const knappen = te.getByRole('button', { name: /^Hører ikke til saken:/ });
       await knappen.waitFor(vent);
       await beggeModusene(te, 'dokumentet-te');
-      await knappen.click();
-      await te.getByRole('dialog').waitFor(vent);
-      await beggeModusene(te, 'dokumentet-dialog-te');
-      await te.getByRole('dialog').getByRole('button', { name: 'Hører ikke til saken' }).click();
+      const dialogen = te.getByRole('dialog');
+      const aapne = async () => {
+        await knappen.click();
+        await dialogen.waitFor(vent);
+      };
+      await beggeModusene(te, 'dokumentet-dialog-te', {
+        aapne,
+        lukk: () => dialogen.getByRole('button', { name: 'Avbryt' }).click(),
+      });
+      await aapne();
+      await dialogen.getByRole('button', { name: 'Hører ikke til saken' }).click();
       await te.getByText('Dokumentet er merket. Det hører ikke til saken.').waitFor(vent);
       await beggeModusene(te, 'dokumentet-merket-te');
       await bh.goto(paaSiden('vederlag'));

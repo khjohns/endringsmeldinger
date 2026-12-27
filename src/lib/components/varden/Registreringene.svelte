@@ -97,27 +97,31 @@
         <p class="gruppehode">
           <b>{REGISTRERT.siden(r.lagtTilAv)}</b>
           <span>{REGISTRERT.lagtTilDag(r.registrert)}</span>
-          {#if egen?.id === r.id && onpaanytt}
-            <Knapp
-              variant="lenke"
-              kompakt
-              aria-label={REGISTRERT.rettNavn(egen.beskrivelse ?? '')}
-              onclick={() => onpaanytt(egen)}>{REGISTRERT.rett}</Knapp
-            >
-          {/if}
-          {#if egen?.id === r.id && onikkeisaken}
-            <Forkastutkast
-              iTeksten
-              knapp={REGISTRERT.boert.knapp}
-              navn={REGISTRERT.boert.navn(egen.beskrivelse ?? '')}
-              tittel={REGISTRERT.boert.tittel}
-              tekst={REGISTRERT.boert.tekst}
-              behold={REGISTRERT.boert.avbryt}
-              bekreft={REGISTRERT.boert.knapp}
-              onforkast={() => onikkeisaken(egen)}
-            />
-          {/if}
         </p>
+        {#if egen?.id === r.id}
+          <div class="handlinger">
+            {#if onpaanytt}
+              <Knapp
+                variant="lenke"
+                kompakt
+                aria-label={REGISTRERT.rettNavn(egen.beskrivelse ?? '')}
+                onclick={() => onpaanytt(egen)}>{REGISTRERT.rett}</Knapp
+              >
+            {/if}
+            {#if onikkeisaken}
+              <Forkastutkast
+                iTeksten
+                knapp={REGISTRERT.boert.knapp}
+                navn={REGISTRERT.boert.navn(egen.beskrivelse ?? '')}
+                tittel={REGISTRERT.boert.tittel}
+                tekst={REGISTRERT.boert.tekst}
+                behold={REGISTRERT.boert.avbryt}
+                bekreft={REGISTRERT.boert.knapp}
+                onforkast={() => onikkeisaken(egen)}
+              />
+            {/if}
+          </div>
+        {/if}
         {#if r.retter}<p class="retter">{REGISTRERT.retterLang(r.retter)}</p>{/if}
         {#if r.vedlegg.length}
           <ul aria-label={REGISTRERT.vedleggeneLagtTilAv(r.lagtTilAv)}>
@@ -225,6 +229,12 @@
     margin-top: var(--spacing-2);
     padding-top: var(--spacing-2);
     border-top: var(--rule);
+  }
+  .handlinger {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--spacing-4);
+    margin-bottom: var(--spacing-1);
   }
   .par {
     display: grid;
