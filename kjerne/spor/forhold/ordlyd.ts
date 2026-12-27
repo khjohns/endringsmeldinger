@@ -74,7 +74,7 @@ export const FORHOLDSSTANDPUNKTETS_ORDLYD = {
   string
 >;
 
-export { VARSELENDRINGENES_ORDLYD } from '../../frosset/varselendringsordlyd.ts';
+export { VARSELENDRINGENES_ORDLYD } from '../../frosset/ordlyd.ts';
 
 /** Svaret på forholdet med ordene i brevet (#628). */
 export const SVARET_PAA_PAABEROPELSEN: Record<
