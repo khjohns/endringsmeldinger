@@ -58,9 +58,12 @@ describe('Lagene i vederlagssvaret (#2242)', () => {
     ).utledning();
     // Byttes etter kjøringen, så bare lesingen i visningen rammes, ikke kjernen.
     vi.mocked(innsigelsenIFristen).mockReturnValue(null);
-    expect(kravetOgSvaret(u, brevene(u))!.lagene.map((l) => l.vilkaar)).toEqual([
-      [],
-      [{ art: 'varsel', hjemmel: '34.1.2' }],
+    const { lagene } = kravetOgSvaret(u, brevene(u))!;
+    // Innsigelsen etter punkt 34.1.3 gjelder bare den særskilte kravposten, så vilkåret står ved
+    // standpunktene til den og ikke på laget (OV-U152, OV-U117).
+    expect(lagene.map((l) => l.vilkaar)).toEqual([[], [{ art: 'varsel', hjemmel: '34.1.2' }], []]);
+    expect(lagene[2]!.standpunkter.map((x) => x.vilkaar?.vilkaar)).toEqual([
+      [{ art: 'varsel', hjemmel: '34.1.3' }],
       [{ art: 'varsel', hjemmel: '34.1.3' }],
     ]);
     // Punktene ved svarskjemaet leser lagene gjennom `standpunktene`.
@@ -77,7 +80,14 @@ async function medBeregningsregel(vurdering: Record<string, unknown>) {
     type: 'krav',
     spor: 'vederlag',
     innhold: {
-      kravposter: [{ beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser', justert: true }],
+      kravposter: [
+        {
+          beskrivelse: 'Spunt',
+          oppgjoersform: 'enhetspriser',
+          justert: true,
+          enhetspris: '1 100 kr per tonn',
+        },
+      ],
     },
   });
   const v = utledJournal(krav, KJERNE).spor.vederlag.gjeldendeKrav!;
@@ -121,6 +131,8 @@ describe('Vilkåret ved posten etter en innsigelse mot beregningsregelen (svar A
     const { u, k } = await medBeregningsregel({
       aksepterer: false,
       oensket_oppgjoersform: 'regningsarbeid',
+      varslet_i_tide: true,
+      hvis_kravets_form: true,
       godtar_justering: false,
     });
     expect(k.poster.map((p) => p.innsigelser)).toEqual([['beregningsregel']]);
@@ -136,6 +148,7 @@ describe('Vilkåret ved posten etter en innsigelse mot beregningsregelen (svar A
     const { k } = await medBeregningsregel({
       aksepterer: false,
       oensket_oppgjoersform: 'regningsarbeid',
+      varslet_i_tide: true,
     });
     expect(k.lagene).toHaveLength(1);
     expect(k.poster.map((p) => p.innsigelser)).toEqual([[]]);
@@ -155,6 +168,8 @@ describe('Leselinjen for en lukket kravpost med en innsigelse mot beregningsrege
       aksepterer: false,
       oensket_oppgjoersform: 'regningsarbeid',
       varslet_i_tide: false,
+      mener_om_varselet: 'for_sent',
+      hvis_kravets_form: true,
       godtar_justering: false,
     });
     const linjer = leselinjenFor(u);
@@ -178,6 +193,7 @@ describe('Leselinjen for en lukket kravpost med en innsigelse mot beregningsrege
       aksepterer: true,
       godtar_justering: true,
       varslet_i_tide: false,
+      mener_om_varselet: 'for_sent',
     });
     expect(leselinjenFor(u)).not.toContain(
       'Hvis innsigelsen mot beregningsregelen ikke fører frem'

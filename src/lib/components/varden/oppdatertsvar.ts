@@ -19,8 +19,8 @@ export interface Svargrunnlag {
 
 /** En post i kravet slik den var da svaret ble påbegynt, og nå. */
 export interface Endretpost {
-  /** Betegnelsen på kravposten, `null` for den særskilte vederlagsjusteringen, eller ID-en til fristen. */
-  post: string | null;
+  /** Betegnelsen på kravposten, eller ID-en til fristen. */
+  post: string;
   /** `null` når posten er ny. */
   foer: Krevd | null;
   naa: Krevd;
@@ -28,10 +28,10 @@ export interface Endretpost {
 /** Beløpet eller dagene totalentreprenøren krever, og oppgjørsformen for et beløp. */
 export interface Krevd {
   tall: number | null;
-  form: Oppgjoersform | null;
+  form: Oppgjoersform | 'justerte_enhetspriser' | null;
 }
 
-export type Postene = Map<string | null, Krevd>;
+export type Postene = Map<string, Krevd>;
 const postene = { vederlag: vederlagspostene, frist: fristpostene };
 
 /** Postene i `naa` som er nye, eller som har et annet beløp, andre dager eller en annen form enn i `foer`. */
@@ -73,12 +73,15 @@ function foelg(
 
 export const foelgVederlagskravet = (v: Svarvalg, u: Utledning) =>
   foelg(u, 'vederlag', v, ({ post, foer, naa }) => {
-    const valg = post === null ? v.saerskilt : v.poster[post];
-    if (valg?.beloep === 'hele') valg.beloep = null;
-    if (valg?.form === 'godtar' && foer?.form !== naa.form) valg.form = null;
+    const valg = v.poster[post];
+    if (!valg) return;
+    if (valg.beloep === 'hele') valg.beloep = null;
+    // En form byggherren mente, er ikke lenger et avslag når totalentreprenøren krever den.
+    if (foer?.form !== naa.form && (valg.form === 'godtar' || valg.form === naa.form))
+      valg.form = null;
   });
 export const foelgFristkravet = (v: Fristsvarvalg, u: Utledning) =>
   foelg(u, 'frist', v, ({ post }) => {
-    const valg = post === null ? undefined : v.frister[post];
+    const valg = v.frister[post];
     if (valg?.dager === 'alle') valg.dager = null;
   });

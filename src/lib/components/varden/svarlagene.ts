@@ -196,7 +196,18 @@ export function lageneISvaret(
   // En innsigelse som rammer noen av kravpostene, men ikke alle, er ikke vilkår for hele laget (OV-U117).
   const krav = kravene.find((k) => k.id === svar.gjelder);
   const poster = svar.spor === 'vederlag' && krav ? kravposterI(krav).map((p) => p.id) : [];
-  for (const l of lagene) l.innsigelsene = innsigelseneI(l, innsigelsenI, svar.spor === 'vederlag');
+  // VS-U165: innsigelsen etter § 34.1.2 rammer ikke en kravpost byggherren sier at den ikke gjelder.
+  const unntatt = new Set<PostenISvaret>(
+    svar.standpunkter.flatMap((x) =>
+      x.art === 'beloep' && x.hvisForSent === 'gjelder_ikke' ? [x.gjelder] : []
+    )
+  );
+  for (const l of lagene)
+    l.innsigelsene = innsigelseneI(l, innsigelsenI, svar.spor === 'vederlag').map((x) =>
+      unntatt.size && x.innsigelse.art === 'varsel' && x.innsigelse.hjemmel === '34.1.2'
+        ? { ...x, rammer: (post) => !unntatt.has(post) && x.rammer(post) }
+        : x
+    );
   // OV-U117: heller ikke en innsigelse som ikke rammer en post med standpunkt i laget, som
   // innsigelsen etter § 34.1.3 når laget også har en kravpost (lagslinjen i brevet).
   const posteneI = (lag: number) =>
