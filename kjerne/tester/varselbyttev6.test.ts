@@ -5,12 +5,16 @@ import { tidligereInnsigelser } from '../utledning/innsigelser.ts';
 import { lagIVederlaget } from '../spor/vederlag/kommando.ts';
 import { it, expect } from 'vitest';
 import { randomUUID } from 'node:crypto';
-import { sak, PAABEROPELSE, vederlagskrav, vederlagssvar, laast } from './brevsak.ts';
+import { sak, PAABEROPELSE, vederlagskrav, vederlagssvar, laast, svar } from './brevsak.ts';
 import { SOM_BREV } from './brevet.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { KJERNE } from '../versjon.ts';
 import { utledJournal } from '../sakstyper/register.ts';
 import type { Data } from './brevsak.ts';
+import { minnebane } from './bane.ts';
+import { sakskodeFra } from './brukerforloep.ts';
+import { kjoer } from './kjoerer.ts';
+import type { Handling } from './klient.ts';
 
 it('bytter og retter varselet uten å endre det sendte svaret (VS-U146 punkt 11 og 17)', () => {
   const s = sak();
@@ -295,4 +299,148 @@ it('retter hvilket varsel etter punkt 34.1.2 nye svar gjelder (MM-U50, VS-U146 p
   expect(ref()).toBe(varsler[1]!.varsel);
   expect(laast(ny).join(' ')).toContain('21. september 2026');
   expect(s.u().forstaatt).toBe(true);
+});
+
+it('bytte og retting bevarer virkningen for den delen av enigheten som står', () => {
+  const s = sak();
+  s.send('TE', PAABEROPELSE);
+  s.send('BH', {
+    type: 'brev',
+    svar: [
+      svar('forhold', s.krav('forhold'), { resultat: 'godkjent', grunnlag_varslet_i_tide: true }),
+    ],
+  });
+  const varsler = ['2026-09-20', '2026-09-21'].map((dato) => {
+    const d = s.send('TE', {
+      type: 'registrert_brev',
+      innhold: [
+        { avsender: 'TE', art: 'varsel', spor: 'vederlag', hjemmel: '34.4', gjelder: 'Graving' },
+      ],
+      sendt: dato,
+      ...SOM_BREV,
+      dokumentasjon: [randomUUID()],
+    });
+    return { dokument: d.event_id, dato, varsel: (d.data.innhold as Data[])[0]!.varsel_id };
+  });
+  s.send(
+    'TE',
+    vederlagskrav([
+      {
+        beskrivelse: 'Graving',
+        oppgjoersform: 'regningsarbeid',
+        varsler: [{ hjemmel: '34.4', ...varsler[0] }],
+      },
+      { beskrivelse: 'Betong', oppgjoersform: 'tilbud', beloep: 100 },
+    ])
+  );
+  s.send('BH', {
+    type: 'brev',
+    svar: [
+      vederlagssvar(s, {
+        P1: { aksepterer: false, krever_tilbud: true, varslet_i_tide: true },
+        P2: { aksepterer: true, vurdering: 'godkjent' },
+      }),
+    ],
+  });
+  const u = s.u();
+  const [a, b] = kravposterI(u.spor.vederlag.gjeldendeKrav!);
+  s.send('TE', {
+    type: 'aksept',
+    spor: 'vederlag',
+    svar: u.spor.vederlag.gjeldendeSvar!.id,
+    regelversjon: KJERNE.regler.versjon,
+  });
+  const sjekk = () => {
+    const u = s.u();
+    expect(u.forstaatt).toBe(true);
+    expect(enighetensVirkning(u, 'vederlag')).toBeNull();
+    expect(enighetensVirkning(u, 'vederlag', [a!.id])).toBeNull();
+    expect(enighetensVirkning(u, 'vederlag', [b!.id])).toBe('virksom');
+    const ventet = { virkning: 'virksom', beloep: 100, venter_paa_tilbud: ['P1'] };
+    expect(sakslinjen(u).vederlag.enighet).toMatchObject(ventet);
+    expect(
+      rapporten([{ sakId: s.journal[0]!.sak_id, lest: u.journal, u }], '2026-10-30').koene[0]!
+        .vederlag.enigheter
+    ).toMatchObject([ventet]);
+  };
+  sjekk();
+  s.send('TE', { type: 'bytte_av_varsel', fra: a!.varsler![0]!.id, til: [varsler[1]] });
+  sjekk();
+  s.send('TE', { type: 'retting_av_varseldato', varsel: varsler[1]!.varsel, til: '2026-09-18' });
+  sjekk();
+});
+
+it('rapport og sakslinje viser virkning når bare én gruppe i endringsordren er avgjort', async () => {
+  const post = (navn: string, beloep: number, mer: Data = {}): Data => ({
+    spor: 'vederlag',
+    gjelder: [],
+    oppgjoersform: 'tilbud',
+    navn,
+    omtale: `Arbeidet i ${navn}.`,
+    beloep,
+    ...mer,
+  });
+  const steg = [
+    {
+      handling: 'utstede_endringsordre',
+      sak: 'EO-1',
+      sakstittel: 'Endringsordren EO-1',
+      omfatter: [],
+      beskrivelse: 'Endringen byggherren pålegger.',
+      poster: [post('V1', 100), post('V2', 200, { saerskilt: 'produktivitet' })],
+    },
+    {
+      handling: 'krav',
+      sak: 'KOE-2',
+      spor: 'forhold',
+      navn: 'K2-g',
+      underkategori: 'endringsordre',
+      bestrider: { sak: 'EO-1', utsagn: ['V1', 'V2'] },
+    },
+    {
+      handling: 'krav',
+      sak: 'KOE-2',
+      spor: 'vederlag',
+      navn: 'K2-v',
+      kravposter: [{ oppgjoersform: 'regningsarbeid' }],
+      produktivitet: 300,
+    },
+    {
+      handling: 'brev',
+      sak: 'KOE-2',
+      navn: 'S2',
+      svar: [
+        { spor: 'forhold', navn: 'S2-g', resultat: 'godkjent' },
+        {
+          spor: 'vederlag',
+          navn: 'S2-x',
+          kravposter: [{ post: 'P1', metode_akseptert: false, krever_tilbud: true }],
+          produktivitet: { varslet_i_tide: true, vurdering: 'delvis', godkjent_belop: 250 },
+        },
+      ],
+    },
+    { handling: 'aksept', sak: 'KOE-2', spor: 'vederlag', svar: 'S2-x' },
+  ] as unknown as Handling[];
+  const saker = ['EO-1', 'KOE-2'].map((kode) => {
+    const sakskode = sakskodeFra(kode);
+    return minnebane({ sakstittel: `Saken ${kode}`, sakskode, tom: sakskode.kode === 'eo' });
+  });
+  const k = await kjoer(
+    { id: 'tilbudet', rader: [], start: null, steg, kontroller: [] },
+    minnebane(),
+    { saker }
+  );
+  expect(k.sist?.utfall, 'kontrollsak').toMatchObject({ godtatt: true });
+  const sakene = await k.sakene();
+  const koe = rapporten(sakene, '2026-10-20').koene.find((x) => x.bestrider)!;
+  const u = sakene.find((x) => x.sakId === koe.sak_id)!.u;
+  const forventet = { virkning: 'virksom', beloep: 250, venter_paa_tilbud: ['P1'] };
+  expect(koe.vederlag.enigheter).toMatchObject([forventet]);
+  expect(sakslinjen(u).vederlag.enighet).toMatchObject(forventet);
+  expect(
+    koe.bestrider!.differansene.map(({ differanse, enige }) => ({ differanse, enige }))
+  ).toEqual([
+    { differanse: null, enige: false },
+    { differanse: 0, enige: true },
+  ]);
 });

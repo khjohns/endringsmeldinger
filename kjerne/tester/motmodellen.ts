@@ -683,7 +683,12 @@ function vederlagskjedene(fil: string): Vederlagskjede[] {
       foer.set(`${l.sett}/${l.nr}`, {
         brev: alle,
         fristbrev:
-          brev && (brev.fristen || harInnhold(brev.varsler) || harInnhold(brev.omVarsler))
+          brev &&
+          (brev.forholdet ||
+            brev.fristen ||
+            harInnhold(brev.varsler) ||
+            harInnhold(brev.omVarsler) ||
+            harInnhold(brev.svarerPaa))
             ? [...forrige.fristbrev, brev]
             : forrige.fristbrev,
         deler,
@@ -1307,6 +1312,43 @@ function avvikForFristvarselet(brevene: Brev[]): unknown {
     (x) => !(x.varsel.punkt in VEDERLAGSVARSEL)
   );
   const sted = om?.varsel.sted;
+  // Modell.lean: byggerPaa og varseletKanBesvares. Disse bestemmelsene har ingen
+  // egen varselsvarkommando i kjernen. Rårekken må vise at kravet bygger på varselet.
+  if (om && sted && 'brev' in sted) {
+    const foer = brevene.slice(0, -1);
+    const samme = (v: Varsel) =>
+      v.punkt === om.varsel.punkt &&
+      'brev' in v.sted &&
+      v.sted.brev === sted.brev &&
+      v.gjelder === om.varsel.gjelder;
+    const fristkrav = foer
+      .filter(
+        (b) =>
+          b.fristen === 'trekker' ||
+          (typeof b.fristen === 'object' && b.fristen && 'krever' in b.fristen)
+      )
+      .at(-1);
+    const fristen = fristkrav?.fristen as { krever?: { varsler: Varsel[] }[] } | undefined;
+    if (om.varsel.punkt === 'p33_6_1' && fristen?.krever?.some((p) => p.varsler.some(samme)))
+      return null;
+    if (
+      om.varsel.punkt === 'p33_6_2' &&
+      fristen?.krever &&
+      foer.some((b) => b.nr === sted.brev && harInnhold(b.svarerPaa))
+    )
+      return null;
+    if (om.varsel.punkt === 'p32_2') {
+      const forhold = foer
+        .filter(
+          (b) =>
+            b.forholdet === 'trekker' ||
+            b.forholdet === 'godtarAvslaget' ||
+            (typeof b.forholdet === 'object' && b.forholdet && 'paaberoper' in b.forholdet)
+        )
+        .at(-1)?.forholdet as { paaberoper?: { varsler: Varsel[] } } | undefined;
+      if (forhold?.paaberoper?.varsler.some(samme)) return null;
+    }
+  }
   if (!om || om.varsel.punkt !== 'p33_4' || !sted || !('brev' in sted))
     return {
       feil: 'Fristvarselet i det avviste brevet er ennå ikke oversatt.',
