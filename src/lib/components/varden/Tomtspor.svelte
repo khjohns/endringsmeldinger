@@ -6,7 +6,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
-  import { harVarselEllerKrav, iDokument } from '#kjerne/utledning/visning.ts';
+  import { harVarselEllerKrav, iDokument } from '#lib/kjernesak/kontekst.svelte.ts';
   import { BETEGNELSE, DOKUMENTENE, TOMT_SPOR } from './tekster';
 
   let { u, spor, handlinger }: { u: Utledning; spor: 'vederlag' | 'frist'; handlinger?: Snippet } =

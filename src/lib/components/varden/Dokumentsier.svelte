@@ -5,7 +5,7 @@
 <script lang="ts">
   import type { Spor } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
-  import { iDokument } from '#kjerne/utledning/visning.ts';
+  import { iDokument } from '#lib/kjernesak/kontekst.svelte.ts';
   import { DOKUMENTENE } from './tekster';
 
   let { u, spor, ikkeBesvart }: { u: Utledning; spor: Spor; ikkeBesvart: string } = $props();

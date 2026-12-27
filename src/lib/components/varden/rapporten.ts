@@ -13,8 +13,8 @@ import type {
   UtenSvar,
   Vederlagspostrad,
 } from '#kjerne/utledning/rapport.ts';
-import { harVarselEllerKrav } from '#kjerne/utledning/visning.ts';
 import type { Part, Spor } from '#kjerne/typer.ts';
+import { harVarselEllerKrav } from '#lib/kjernesak/kontekst.svelte.ts';
 import { kroner, sakensKode } from '#lib/kjernesak/endringsordre.ts';
 import {
   AVSLAGET_GODTATT,

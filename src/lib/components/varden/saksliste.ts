@@ -3,7 +3,7 @@
  * viser bare det totalentreprenøren har krevd. Byggherrens svar, enigheten og betegnelsen per
  * spor står på siden for saken, og summene i rapporten (MM-U72).
  */
-import { harVarselEllerKrav, type Sakslinje } from '#kjerne/utledning/visning.ts';
+import type { Sakslinje } from '#kjerne/utledning/visning.ts';
 import {
   HOVEDKATEGORI_FRA_KATALOGEN,
   tilKatalogen,
@@ -12,6 +12,7 @@ import {
 import { dager, kroner } from '#kjerne/frosset/tekst.ts';
 import { kalenderdag } from '#kjerne/format/leser.ts';
 import { KRAV_OM_ENDRINGSORDRE, type Sakskode } from '#kjerne/typer.ts';
+import { harVarselEllerKrav } from '#lib/kjernesak/kontekst.svelte.ts';
 import { sakensKode } from '#lib/kjernesak/endringsordre.ts';
 import { getKontraktsforholdLabel } from '#lib/constants/categories.ts';
 import { FORHOLDENE, type Utfylling } from './nysak';

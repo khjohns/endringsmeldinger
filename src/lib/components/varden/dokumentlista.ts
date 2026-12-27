@@ -4,14 +4,13 @@
  */
 import type { Dokumentpunkt, Spor } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
+import type { Betegnelse, BrevetISporet } from '#kjerne/utledning/visning.ts';
 import {
+  brevtraaden,
   harVarselEllerKrav,
   iDokument,
   sporetTilPunktet,
-  type Betegnelse,
-  type BrevetISporet,
-} from '#kjerne/utledning/visning.ts';
-import { brevtraaden } from '#lib/kjernesak/kontekst.svelte.ts';
+} from '#lib/kjernesak/kontekst.svelte.ts';
 import { erRettet, type Brevet, type Registreringen } from './lesing';
 
 /** ID-ene til varslene i dokumenter som et brev bygger på (VS-U146 punkt 10). */
