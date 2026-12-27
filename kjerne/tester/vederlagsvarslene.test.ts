@@ -153,17 +153,16 @@ describe('varslene om vederlagsjustering i saken (G-1 i BF-52)', () => {
     expect(varsleneIVederlaget(paaberopt().u())).toEqual([]);
   });
 
-  it('et varsel etter punkt 34.3.3 sendt før kravet er også det første varselet etter punkt 34.1.2 (VS-U98, #2628)', () => {
+  it('kravet er varselet etter punkt 34.1.2 når det ikke viser til et eldre varsel, også etter et varsel etter punkt 34.3.3 (VS-U163, VS-U164)', () => {
     const s = paaberopt();
     const brevet = s.send('TE', {
       type: 'send_varsel',
       varsler: [{ hjemmel: '34.3.3', arbeid: GRAVING }],
     });
-    s.send('TE', vederlagskrav(tilbud(125000)));
-    const varselet = { gitt: 'sendt', dokument: brevet.event_id };
+    const kravet = s.send('TE', vederlagskrav(tilbud(125000)));
     expect(kort(s)).toEqual([
-      { ...varselet, hjemmel: '34.3.3', arbeid: GRAVING },
-      { ...varselet, hjemmel: '34.1.2' },
+      { gitt: 'sendt', dokument: brevet.event_id, hjemmel: '34.3.3', arbeid: GRAVING },
+      { gitt: 'kravet', dokument: kravet.event_id, hjemmel: '34.1.2' },
     ]);
   });
 });
