@@ -458,7 +458,7 @@ export const VIRKNING = haerdet({
   sammenfall: (kravet: 'fristforlengelse' | 'vederlagsjustering') =>
     `Svaret samsvarer med totalentreprenørens krav om ${kravet}. Partene er enige uten at totalentreprenøren må godta svaret.`,
   forbehold:
-    'Det er ikke registrert svar på påberopelsen. Det er heller ikke registrert at byggherren har frafalt pålegget. Standpunktene i svaret gjelder hvis forholdet gir rett til kravet. Enigheten om kravet får ingen virkning hvis totalentreprenøren godtar et avslag på forholdet.',
+    'Det er ikke registrert svar på påberopelsen. Det er heller ikke registrert at byggherren har frafalt pålegget. Standpunktene i svaret gjelder hvis forholdet gir rett til kravet. Kravet faller bort hvis totalentreprenøren godtar et avslag på forholdet eller en innsigelse etter punkt 32.2.',
 });
 
 export const HOVEDLINJER = haerdet({

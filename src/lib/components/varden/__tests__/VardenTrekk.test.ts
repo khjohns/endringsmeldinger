@@ -12,6 +12,11 @@ import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import type { Spor } from '#kjerne/typer.ts';
 import { TREKKET } from '#lib/components/varden/tekster/index.ts';
 import { registrerOppsett, sendBrevet } from './vardenOppsett.ts';
+import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
+import { KJERNE } from '#kjerne/versjon.ts';
+import type { Journalrad } from '#kjerne/typer.ts';
+import { medGrunnlag, medVederlag, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
+import { tekst, visSaken } from './dokumentsak.ts';
 
 registrerOppsett();
 
@@ -167,5 +172,50 @@ describe('aksepten av avslaget på forholdet i brevkontrollen (VS-U146 punkt 20)
     await fireEvent.click(await screen.findByRole('button', { name: 'Godta avslaget' }));
     const kontrollen = screen.getByRole('region', { name: 'Sending' });
     expect(within(kontrollen).getByText(setningen)).toBeVisible();
+  });
+});
+
+describe('aksepten av innsigelsen etter punkt 32.2 i brevkontrollen (VS-U146 punkt 12)', () => {
+  const besvart = (journal: Journalrad[], vurderinger: Record<string, unknown>) =>
+    skrevet(journal, 'BH', {
+      type: 'brev',
+      svar: [
+        {
+          spor: 'forhold',
+          gjelder: utledJournal(journal, KJERNE).spor.forhold.gjeldendeKrav!.id,
+          regelversjon: KJERNE.regler.versjon,
+          vurderinger: { grunnlag_varslet_i_tide: false, ...vurderinger },
+          resultat: {},
+          utdypning: 'Byggherren mottok ikke noe varsel.',
+        },
+      ],
+    });
+  async function virkningen(journal: Journalrad[], knapp: string) {
+    await visSaken(journal, 'TE', 'forhold');
+    await fireEvent.click(await screen.findByRole('button', { name: knapp }));
+    return tekst(screen.getByRole('region', { name: 'Sending' }).querySelector('.virkninger'));
+  }
+  const AAPEN = 'saken er fortsatt åpen.';
+
+  it.each([
+    ['med krav i saken', medVederlag, `Kravene i saken faller bort, men ${AAPEN}`],
+    ['uten krav i saken', medGrunnlag, `Saken er fortsatt åpen.`],
+  ])('%s sier den hva som skjer med kravene og saken', async (_navn, journal, setningen) => {
+    const vist = await virkningen(
+      besvart(journal, { resultat: 'godkjent', mener_om_varselet: 'mangler' }),
+      'Godta svaret'
+    );
+    expect(vist).toContain(setningen);
+    expect(vist).toContain('at varselet etter punkt 32.2 mangler.');
+    expect(vist).not.toMatch(/subsidiære beløpet|avsluttes/);
+  });
+
+  it('kontrollsak: er forholdet også avslått, sier den at saken avsluttes', async () => {
+    const vist = await virkningen(
+      besvart(medVederlag, { resultat: 'avslaatt', mener_om_varselet: 'for_sent' }),
+      'Godta avslaget'
+    );
+    expect(vist).toContain('Saken avsluttes, og kravene i saken faller bort.');
+    expect(vist).not.toContain(AAPEN);
   });
 });

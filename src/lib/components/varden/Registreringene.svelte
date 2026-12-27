@@ -8,6 +8,7 @@
   import { File } from 'lucide-svelte';
   import type { Snippet } from 'svelte';
   import Dokumentpunkter from './Dokumentpunkter.svelte';
+  import Forkastutkast from './Forkastutkast.svelte';
   import Knapp from './Knapp.svelte';
   import Melding from './Melding.svelte';
   import { punkteneIRegistreringene } from './dokumentlista';
@@ -20,6 +21,7 @@
     vedleggslevering = new Map(),
     egen,
     onpaanytt,
+    onikkeisaken,
     iRaden = false,
     oeverst,
   }: {
@@ -34,6 +36,8 @@
     /** Egen registrering parten kan rette (U-12 i BF-49, OV-U133). */
     egen?: Brevet;
     onpaanytt?: (b: Brevet) => void;
+    /** Dokumentet hører ikke til saken (OV-U150 punkt 2). */
+    onikkeisaken?: (b: Brevet) => void;
   } = $props();
 
   const alle = $derived(registreringene(brev));
@@ -101,6 +105,18 @@
               onclick={() => onpaanytt(egen)}>{REGISTRERT.rett}</Knapp
             >
           {/if}
+          {#if egen?.id === r.id && onikkeisaken}
+            <Forkastutkast
+              iTeksten
+              knapp={REGISTRERT.boert.knapp}
+              navn={REGISTRERT.boert.navn(egen.beskrivelse ?? '')}
+              tittel={REGISTRERT.boert.tittel}
+              tekst={REGISTRERT.boert.tekst}
+              behold={REGISTRERT.boert.avbryt}
+              bekreft={REGISTRERT.boert.knapp}
+              onforkast={() => onikkeisaken(egen)}
+            />
+          {/if}
         </p>
         {#if r.retter}<p class="retter">{REGISTRERT.retterLang(r.retter)}</p>{/if}
         {#if r.vedlegg.length}
@@ -123,6 +139,7 @@
   </section>
 
   {#if brev.rettetAv}<p class="om erstattet">{REGISTRERT.erstattet(brev.rettetAv)}</p>{/if}
+  {#if brev.ikkeISaken}<p class="om erstattet">{REGISTRERT.ikkeISaken(brev.ikkeISaken)}</p>{/if}
   {#if stansede}
     <div class="melding">
       <Melding art="info" ikon levende={false} data-stanset>

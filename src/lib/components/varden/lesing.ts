@@ -131,6 +131,8 @@ export interface Brevet {
   retter: Rettingen | null;
   /** Korrespondansen som ble lagt til på nytt i stedet for denne dokumentasjonen (OV-U17). */
   rettetAv: Rettingen | null;
+  /** Siden som har rettet bort dokumentet fordi det ikke hører til saken (OV-U150 punkt 2), ellers `null`. */
+  ikkeISaken: Part | null;
   /**
    * OV-U132, U-10 i BF-49: motpartens registreringer av samme korrespondanse, som tråden viser i
    * denne. Tom ellers.
@@ -252,6 +254,7 @@ const UTEN_DOKUMENT = {
   punkter: [],
   retter: null,
   rettetAv: null,
+  ikkeISaken: null,
   ogsaaLagtTil: [],
   sammeOppgittAv: [],
   vistI: null,
@@ -269,6 +272,9 @@ function lesBrevene(u: Utledning): Brevet[] {
     const d = id ? dokumentene.get(id) : undefined;
     return d ? { id: d.id, registrert: d.registrert, beskrivelse: d.beskrivelse } : null;
   };
+  const rettetBort = new Map(
+    u.journal.flatMap((h) => (h.art === 'ikke_i_saken' ? [[h.retter, h.lagtTilAv] as const] : []))
+  );
   const samme = u.sammeKorrespondanse;
   const vistI = new Map(samme.flatMap((g) => g.ogsaa.map((id) => [id, g.dokument] as const)));
   const gruppen = new Map(samme.map((g) => [g.dokument, g]));
@@ -302,6 +308,7 @@ function lesBrevene(u: Utledning): Brevet[] {
       punkter: d.innhold,
       retter: rettingen(d.retter),
       rettetAv: rettingen(d.rettetAv),
+      ikkeISaken: rettetBort.get(d.id) ?? null,
       ogsaaLagtTil: (g?.datoer ?? []).flatMap((x) => {
         const o = x.dokument === d.id ? undefined : dokumentene.get(x.dokument);
         return o
@@ -399,6 +406,10 @@ export function sendtBrevhode(brev: Brevet, journal: Journalrad[]): Brevhode | n
  * Brevene i tråden på siden for sporet, i rekkefølgen i journalen: alle brevene i saken på siden
  * for forholdet, og brevene i sporet på siden for et krav (oppdragsgiver 13.11, #1898).
  */
+/** Dokumentet er rettet: det er lagt til på nytt, eller det hører ikke til saken. */
+export const erRettet = (b: Pick<Brevet, 'rettetAv' | 'ikkeISaken'>): boolean =>
+  b.rettetAv !== null || b.ikkeISaken !== null;
+
 export const brevITraaden = (brev: Brevet[], spor: Spor): Brevet[] =>
   brev.filter((b) => b.vistI === null && (spor === 'forhold' || b.spor.includes(spor)));
 
