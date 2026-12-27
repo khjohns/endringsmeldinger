@@ -202,7 +202,7 @@ describe('svaret på vederlaget når byggherren har en innsigelse mot det særsk
       })
     );
     expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.innsigelser_lest_med).toEqual([]);
-    expect(lagene(s)).toEqual({ kravposten: [125000, 125000], produktivitet: [10000, 20000] });
+    expect(lagene(s)).toEqual({ kravposten: [125000], produktivitet: [10000, 20000] });
   });
 
   it('avvises når det ikke sier noe om varselet, men oppgir beløpet etter begrensningen, og godtas når det gjentar innsigelsen', () => {

@@ -1,5 +1,6 @@
 /** Saken og svaret på vederlaget der byggherren har en innsigelse mot varselet etter § 34.1.3 (#2825). */
 
+import { UgyldigVurdering } from '../regler/feil.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { KJERNE } from '../versjon.ts';
@@ -80,9 +81,9 @@ export function vederlagssvaret(
 ) {
   const u = s.u();
   const krav = u.spor.vederlag.gjeldendeKrav!;
-  const { hovedkrav_varslet_i_tide, ...postvurdering } = saerskilt;
+  const { hovedkrav_varslet_i_tide: hovedvarselITide, ...postvurdering } = saerskilt;
   const v = {
-    ...(hovedkrav_varslet_i_tide === undefined ? {} : { hovedkrav_varslet_i_tide }),
+    ...(hovedvarselITide === undefined ? {} : { hovedkrav_varslet_i_tide: hovedvarselITide }),
     kravposter: kravposterI(krav).map((p) => ({
       gjelder: p.id,
       ...(p.saerskilt === 'produktivitet'
@@ -106,8 +107,8 @@ export function vederlagssvaret(
       },
       KJERNE.regler
     ) as Data;
-  } catch {
-    // Avvisningen prøves i kommandoen.
+  } catch (feil) {
+    if (!(feil instanceof UgyldigVurdering)) throw feil;
   }
   return {
     type: 'brev',
