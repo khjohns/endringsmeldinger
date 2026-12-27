@@ -745,7 +745,11 @@ function vederlagskjedene(fil: string): Vederlagskjede[] {
 
 const FORMEN = {
   enhetspriser: { oppgjoersform: 'enhetspriser' },
-  justerteEnhetspriser: { oppgjoersform: 'enhetspriser', justert: true },
+  justerteEnhetspriser: {
+    oppgjoersform: 'enhetspriser',
+    justert: true,
+    enhetspris: '100 kr per enhet',
+  },
   regning: { oppgjoersform: 'regningsarbeid' },
 } as const;
 

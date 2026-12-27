@@ -177,6 +177,7 @@ export function varslerIKrav(u: Utledning): LestVarsel[] {
                   hjemmel: v.hjemmel,
                   dokument: k.dokument,
                   ...(v.gjelder ? { gjelder: v.gjelder } : {}),
+                  ...('utgifter' in v && v.utgifter ? { utgifter: v.utgifter } : {}),
                 },
               ]
             : []

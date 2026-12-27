@@ -87,7 +87,7 @@ const HENVISNING: Skjema = objekt(
 /** Kunnskapsdatoen står bare i et varsel etter § 34.1.3 (VS-U146 punkt 17). */
 const BARE_ETTER_3413: Skjema[] = [
   { properties: { hjemmel: { const: '34.1.3' } } },
-  { properties: { klar_over_utgiftene: { enum: [] } } },
+  { properties: { klar_over_utgiftene: { enum: [] }, utgifter: { enum: [] } } },
 ];
 export const KRAVPOSTVARSEL = objekt(
   {
@@ -95,6 +95,7 @@ export const KRAVPOSTVARSEL = objekt(
     hjemmel: { enum: [...KRAVPOSTVARSLER] },
     henvisning: HENVISNING,
     gjelder: TEKST,
+    utgifter: { enum: ['produktivitet', 'rigg_og_drift'] },
     klar_over_utgiftene: KALENDERDAG,
   },
   ['id', 'hjemmel', 'henvisning'],
@@ -114,6 +115,7 @@ const KRAVPOSTVARSELVALG: Skjema = {
     {
       hjemmel: { enum: [...KRAVPOSTVARSLER] },
       gjelder: TEKST,
+      utgifter: { enum: ['produktivitet', 'rigg_og_drift'] },
       klar_over_utgiftene: KALENDERDAG,
     },
     ['hjemmel']
@@ -155,6 +157,11 @@ function kravpost(lagret: boolean): Skjema {
     : ['beskrivelse', 'oppgjoersform'];
   return {
     anyOf: [
+      objekt({ ...felles, saerskilt: { const: 'rigg_og_drift' }, beloep: POSITIVT_BELOEP }, [
+        ...paakrevd.filter((f) => f !== 'oppgjoersform'),
+        'saerskilt',
+        'beloep',
+      ]),
       objekt({ ...felles, oppgjoersform: { const: 'tilbud' }, beloep: POSITIVT_BELOEP }, [
         ...paakrevd,
         'beloep',
@@ -163,10 +170,21 @@ function kravpost(lagret: boolean): Skjema {
         {
           ...felles,
           oppgjoersform: { const: 'enhetspriser' },
-          justert: { type: 'boolean' },
+          justert: { enum: [false] },
+          enhetspris: TEKST,
           anslag: POSITIVT_BELOEP,
         },
         paakrevd
+      ),
+      objekt(
+        {
+          ...felles,
+          oppgjoersform: { const: 'enhetspriser' },
+          justert: { const: true },
+          enhetspris: TEKST,
+          anslag: POSITIVT_BELOEP,
+        },
+        [...paakrevd, 'justert', 'enhetspris']
       ),
       objekt(
         {
@@ -363,12 +381,14 @@ export const denAndreRegelen = (r: Beregningsregel): Beregningsregel =>
 
 /** Det krevde beløpet i en kravpost med fast sum, i øre, eller `null` etter en beregningsregel. */
 export const krevdIKravposten = (krav: MedInnhold, post: Kravpost): Oere | null =>
-  post.oppgjoersform === 'tilbud' ? lesKrevd(krav, post.beloep) : null;
+  post.oppgjoersform === 'tilbud' || post.saerskilt === 'rigg_og_drift'
+    ? lesKrevd(krav, post.beloep)
+    : null;
 
 /** Kravet eller svaret på det for en kravpost, i øre. */
 export interface BeloepIPosten {
   gjelder: string;
-  saerskilt?: 'produktivitet';
+  saerskilt?: Kravpost['saerskilt'];
   bestrider?: string;
   beloep: Oere | null;
 }

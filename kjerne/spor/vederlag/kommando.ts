@@ -51,7 +51,7 @@ import {
   vederlagsinnhold,
   type Vederlagsvarsel,
 } from './format.ts';
-import { erKalenderdato, erObjekt, feilI, objekt } from '../../format/skjema.ts';
+import { erKalenderdato, feilI, objekt } from '../../format/skjema.ts';
 import { brukteBetegnelser, motForrigeVersjon, nesteBetegnelse } from '../poster/utledning.ts';
 import {
   kravposteneStrider,
@@ -259,7 +259,7 @@ function oppgjoersformstandpunkt(
   svar: Kravpostvurdering,
   nyId: () => string
 ): Data[] {
-  if (typeof svar.aksepterer !== 'boolean') return [];
+  if (!post.oppgjoersform || typeof svar.aksepterer !== 'boolean') return [];
   return [
     {
       id: nyId(),
@@ -309,25 +309,17 @@ function oerefeil(innhold: Innhold): string[] {
   });
 }
 
-/** Kravpostene for rigg og drift i forlenget byggetid, som formatet ikke har ennå (#1775). */
-const riggOgDriftfeil = (innhold: unknown): string[] => {
-  const poster: unknown = erObjekt(innhold) ? (innhold as Innhold).kravposter : undefined;
-  return (Array.isArray(poster) ? poster : []).flatMap((p: unknown, i) =>
-    erObjekt(p) && (p as Data).saerskilt === 'rigg_og_drift'
-      ? [
-          `$.innhold.kravposter[${i}].saerskilt: posten for rigg og drift i forlenget byggetid er ikke bygget ennå, så kravet kan ikke sendes med den`,
-        ]
-      : []
-  );
-};
-
 /** Feilene i innholdet i vederlagskravet (`formfeil`). */
 function kravfeil(innhold: unknown): string[] {
   const { properties, required } = vederlagsinnhold(false);
-  const rigg = riggOgDriftfeil(innhold);
-  const feil = rigg.length ? rigg : feilI(innhold, objekt(properties, required), '$.innhold');
+  const feil = feilI(innhold, objekt(properties, required), '$.innhold');
   if (feil.length) return feil;
   feil.push(...oerefeil(innhold as Innhold));
+  if (
+    ((innhold as Innhold).kravposter as Kravpost[]).filter((p) => p.saerskilt === 'rigg_og_drift')
+      .length > 1
+  )
+    feil.push('Kravet kan ha høyst én kravpost for rigg og drift.');
   const datoene = [
     ...varselvalgeneI(innhold as Innhold).flatMap((v) => [
       ...('dato' in v ? [v.dato] : []),
@@ -695,6 +687,7 @@ export function valgtVederlagsvarsel<H extends Hjemmelen>(
       ...(samme ? {} : { element: valg.varsel }),
       dato: valg.dato,
     },
+    ...(hjemmel === '34.1.3' && punktet.utgifter ? { utgifter: punktet.utgifter } : {}),
     ...((valg.gjelder ?? (samme ? punktet.gjelder : undefined))
       ? { gjelder: valg.gjelder ?? punktet.gjelder }
       : {}),
@@ -716,7 +709,13 @@ function varseletIBrevet<H extends Hjemmelen>(
     const x = d.utsagn.find((v) => v.art === 'varsel' && v.id === id);
     const gjelder = x?.art === 'varsel' ? (x.gjelder ?? x.arbeid) : undefined;
     if (x?.art === 'varsel' && x.hjemmel === hjemmel && gjelderDetSamme(valg, gjelder))
-      return { id, hjemmel, henvisning: sted, ...(gjelder ? { gjelder } : {}) };
+      return {
+        id,
+        hjemmel,
+        henvisning: sted,
+        ...(gjelder ? { gjelder } : {}),
+        ...(x.utgifter ? { utgifter: x.utgifter } : {}),
+      };
     const krav = d.krav.find(
       (k) => k.id === id || k.varsler?.some((v) => v.id === id && erKravetSelv(v, d.id))
     );
@@ -800,10 +799,17 @@ function varsleneIKravet(
           `Vederlagskravet kan ikke endre datoen for varselet. Totalentreprenøren har alt oppgitt ${klarOverUtgiftene(foer)}. Datoen endres i et eget brev.`
         );
       if (dato !== undefined) datoer.set(v.id, dato);
+      const utgifter = v.utgifter ?? valg.utgifter ?? p.saerskilt;
+      if (valg.hjemmel === '34.1.3' && p.saerskilt && utgifter !== p.saerskilt)
+        return avvis(
+          'VARSELET_GJELDER_ANDRE_UTGIFTER',
+          posten + ' viser til et varsel om andre utgifter.'
+        );
       const nytt: Kravpostvarsel = {
         id: v.id,
         hjemmel: v.hjemmel,
         henvisning: v.henvisning,
+        ...(v.hjemmel === '34.1.3' && utgifter ? { utgifter } : {}),
         ...((v.gjelder ?? valg.gjelder) ? { gjelder: v.gjelder ?? valg.gjelder } : {}),
         ...(dato === undefined ? {} : { klar_over_utgiftene: dato }),
       };
@@ -927,7 +933,7 @@ function medKravposter(
     const bestrider = utsagnetKravpostenBestrider(
       u.bestridelsen?.utsagn ?? [],
       p.bestrider as string | undefined,
-      p.saerskilt as 'produktivitet' | undefined
+      p.saerskilt as Kravpost['saerskilt']
     );
     const mot = bestrider === undefined ? {} : { bestrider };
     if (typeof p.id === 'string')
@@ -1227,7 +1233,7 @@ export function lagIVederlaget(
         ? {
             ...svar,
             oensket_oppgjoersform:
-              post.oppgjoersform === 'tilbud'
+              !post.oppgjoersform || post.oppgjoersform === 'tilbud'
                 ? 'regningsarbeid'
                 : denAndreRegelen(post.oppgjoersform),
           }
@@ -1238,14 +1244,16 @@ export function lagIVederlaget(
     utfylt((svar, post) => ({
       saerskilt_varslet_i_tide: svar.saerskilt_varslet_i_tide,
       hvis_for_sent: svar.hvis_for_sent,
-      ...(typeof svar.aksepterer === 'boolean'
-        ? regelGodtatt(svar, post)
-        : post.oppgjoersform === 'tilbud'
-          ? { aksepterer: true }
-          : {
-              aksepterer: false,
-              oensket_oppgjoersform: denAndreRegelen(post.oppgjoersform),
-            }),
+      ...(!post.oppgjoersform
+        ? {}
+        : typeof svar.aksepterer === 'boolean'
+          ? regelGodtatt(svar, post)
+          : post.oppgjoersform === 'tilbud'
+            ? { aksepterer: true }
+            : {
+                aksepterer: false,
+                oensket_oppgjoersform: denAndreRegelen(post.oppgjoersform),
+              }),
     }))
   ).filter(({ s }) => s.art === 'oppgjoersform');
   // Uten justerte enhetspriser er utfyllingen for varselet den samme som for beløpet.
@@ -1323,7 +1331,7 @@ function lagIUtfyllingen(
       // OV-U106: uten fast sum står begrensningen uten beløp.
       begrenset_beloep:
         svar.saerskilt_varslet_i_tide === false &&
-        post.oppgjoersform === 'tilbud' &&
+        (!post.oppgjoersform || post.oppgjoersform === 'tilbud') &&
         svar.aksepterer !== false
           ? 0
           : undefined,

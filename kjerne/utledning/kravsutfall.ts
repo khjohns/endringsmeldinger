@@ -66,7 +66,7 @@ export function utfalletIKravsporet(
       return {
         gjelder: p.id,
         krevd:
-          p.oppgjoersform === 'tilbud'
+          !p.oppgjoersform || p.oppgjoersform === 'tilbud'
             ? { beloep: p.beloep! }
             : { form: p.oppgjoersform, ...(p.justert ? { justert: true as const } : {}) },
         godtatt: venterPaaTilbud(svar, p.id)

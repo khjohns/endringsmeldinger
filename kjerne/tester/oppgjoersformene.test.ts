@@ -11,7 +11,12 @@ import {
 import { lagIVederlaget } from '../spor/vederlag/kommando.ts';
 
 const regning = { beskrivelse: 'Rigging', oppgjoersform: 'regningsarbeid' };
-const justert = { beskrivelse: 'Graving', oppgjoersform: 'enhetspriser', justert: true };
+const justert = {
+  beskrivelse: 'Graving',
+  oppgjoersform: 'enhetspriser',
+  justert: true,
+  enhetspris: '100 kr per enhet',
+};
 const fast = { beskrivelse: 'Betong', oppgjoersform: 'tilbud', beloep: 100000 };
 
 function medKrav(...poster: Data[]) {

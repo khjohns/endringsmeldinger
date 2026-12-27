@@ -55,7 +55,13 @@ describe('svaret bare på varselet i en kravversjon som ikke selv er varselet (V
       spor: 'vederlag',
       innhold: {
         kravposter: [
-          { betegnelse: 'P1', beskrivelse, oppgjoersform: 'enhetspriser', justert: true },
+          {
+            betegnelse: 'P1',
+            beskrivelse,
+            oppgjoersform: 'enhetspriser',
+            justert: true,
+            enhetspris: '100 kr per enhet',
+          },
         ],
       },
     });

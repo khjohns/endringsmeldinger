@@ -230,6 +230,7 @@ const JUSTERT = {
   beskrivelse: 'Graving',
   oppgjoersform: 'enhetspriser',
   justert: true,
+  enhetspris: '100 kr per enhet',
   varsel: { art: 'kravet' },
 };
 const FAST = { beskrivelse: 'Rigg', oppgjoersform: 'tilbud', beloep: 10000 };

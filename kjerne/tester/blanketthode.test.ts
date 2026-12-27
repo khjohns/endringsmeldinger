@@ -306,7 +306,12 @@ describe('«Svarer på» og «Gjelder» (BL-14, BL-20)', () => {
       'Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt.';
     const post = {
       '34.4': { beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid' },
-      '34.3.3': { beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser', justert: true },
+      '34.3.3': {
+        beskrivelse: 'Spunt',
+        oppgjoersform: 'enhetspriser',
+        justert: true,
+        enhetspris: '100 kr per enhet',
+      },
     } as const;
     type Bestemmelsen = keyof typeof post;
     const kravet = (hjemmel: Bestemmelsen, h: Data = {}) => ({

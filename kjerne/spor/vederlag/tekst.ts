@@ -161,7 +161,7 @@ export interface PostenIOversikten {
   kravpost: Kravpost;
   /** Kravposten med betegnelse og beskrivelse (KA-U53). */
   navn: string;
-  oppgjoersform: Oppgjoersform;
+  oppgjoersform?: Oppgjoersform;
   krevd: Oere | null;
 }
 
@@ -187,8 +187,9 @@ export const posteneIOversikten = (krav: Krav): PostenIOversikten[] =>
  * Ordet for en oppgjørsform etter en beregningsregel i cellen for en post uten fast beløp (V10 i
  * brevform C). En post med tilbud har et beløp, eller et standpunkt som ikke kan stå uten.
  */
-function ordetForOppgjoersformen(p: PostenIOversikten, form: Oppgjoersform): string {
-  if (form === 'tilbud') throw new KanIkkeUttrykkes(`tabellen har ikke et beløp for ${p.navn}`);
+function ordetForOppgjoersformen(p: PostenIOversikten, form: Oppgjoersform | undefined): string {
+  if (!form || form === 'tilbud')
+    throw new KanIkkeUttrykkes(`tabellen har ikke et beløp for ${p.navn}`);
   return svarordlyd.oppgjoersformICellen[form];
 }
 
@@ -442,12 +443,14 @@ const postnavnet = (p: PostenIOversikten) => p.kravpost.betegnelse;
 const postenId = (p: PostenIOversikten) => p.kravpost.id;
 
 const formen = (p: PostenIOversikten) =>
-  BLANKETT.formen[p.kravpost.justert ? 'justert' : p.oppgjoersform];
+  p.oppgjoersform
+    ? BLANKETT.formen[p.kravpost.justert ? 'justert' : p.oppgjoersform]
+    : (['', undefined] as const);
 
 /** Cellen «Krevd»: beløpet, eller hvordan posten gjøres opp uten fast beløp (LV-U108). */
 function krevdcellen(p: PostenIOversikten): Blankettcelle {
   if (p.krevd !== null) return celle(kronerledd(p.krevd));
-  if (p.oppgjoersform === 'tilbud')
+  if (!p.oppgjoersform || p.oppgjoersform === 'tilbud')
     throw new KanIkkeUttrykkes(`kravet har ikke et beløp for ${p.navn}`);
   return celle(BLANKETT.utenBeloep[p.oppgjoersform]);
 }
@@ -458,7 +461,12 @@ const postbeskrivelsen = (p: PostenIOversikten) =>
 
 function navnecellen(p: PostenIOversikten): Blankettcelle {
   const tillegg = [
-    ...(p.kravpost.saerskilt ? [BLANKETT.saerskiltTillegg] : []),
+    ...(p.kravpost.saerskilt === 'rigg_og_drift'
+      ? ['Rigg og drift i forlenget byggetid']
+      : p.kravpost.saerskilt
+        ? [BLANKETT.saerskiltTillegg]
+        : []),
+    ...(p.kravpost.enhetspris ? [p.kravpost.enhetspris] : []),
     ...(p.kravpost.pns ? [BLANKETT.pns(p.kravpost.pns.replace(/\s+/g, ' '))] : []),
   ].join('. ');
   return { ...celle(postbeskrivelsen(p)), ...(tillegg ? { tillegg } : {}) };
@@ -568,10 +576,26 @@ function varselleddeneIKravet(k: Krav, b: Blankettbygger): { punkt: string; teks
         naa,
         tekst: [
           ...(naa
-            ? [BLANKETT.varslerForPosten(v.hjemmel, p.betegnelse)]
+            ? [
+                v.utgifter === 'rigg_og_drift'
+                  ? 'Totalentreprenøren varsler krav om vederlagsjustering for rigg og drift i forlenget byggetid i ' +
+                    p.betegnelse +
+                    ' (punkt 34.1.3).'
+                  : BLANKETT.varslerForPosten(v.hjemmel, p.betegnelse),
+              ]
             : omVarseletFoer(
                 v,
-                (brevet, til) => BLANKETT.varsletForPosten(v.hjemmel, p.betegnelse, brevet, til),
+                (brevet, til) =>
+                  v.utgifter === 'rigg_og_drift'
+                    ? [
+                        'Totalentreprenøren varslet i ',
+                        brevet,
+                        ' krav om vederlagsjustering for rigg og drift i forlenget byggetid i ' +
+                          p.betegnelse +
+                          ' (punkt 34.1.3).',
+                        ...til.flat(),
+                      ]
+                    : BLANKETT.varsletForPosten(v.hjemmel, p.betegnelse, brevet, til),
                 b
               )),
           ...(v.klar_over_utgiftene === undefined
@@ -664,7 +688,9 @@ function kravtabellen(
   const medSum = beloepene.length > 1;
   const vanlige = poster.filter((p) => !p.kravpost.saerskilt);
   const iTillegg = medSum ? kravetsOppgjoer(poster) : [];
-  const etterRegel = poster.filter((p) => p.oppgjoersform !== 'tilbud').map(postnavnet);
+  const etterRegel = poster
+    .filter((p) => p.oppgjoersform && p.oppgjoersform !== 'tilbud')
+    .map(postnavnet);
   const setningene = [
     ...(iTillegg.length ? [BLANKETT.kreverITillegg(liste(iTillegg))] : []),
     ...(vanlige.length && vanlige.length < poster.length
@@ -762,7 +788,11 @@ function varseletsDel(u: Utsagn, b: Blankettbygger): Blankettdel[] | null {
       ruter: [
         felt([
           ...standpunktsledd(
-            hjemmel === '34.1.2' ? BLANKETT.varslerVederlag : BLANKETT.utsagnet(hjemmel, u.arbeid)
+            hjemmel === '34.1.2'
+              ? BLANKETT.varslerVederlag
+              : u.utgifter === 'rigg_og_drift'
+                ? 'Totalentreprenøren varsler krav om vederlagsjustering for rigg og drift i forlenget byggetid etter punkt 34.1.3.'
+                : BLANKETT.utsagnet(hjemmel, u.arbeid)
           ),
           ...ledd(
             u.gjelder ? BLANKETT.varseletGjelderUtgiftene(u.gjelder) : '',

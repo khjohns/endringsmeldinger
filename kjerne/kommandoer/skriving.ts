@@ -424,6 +424,7 @@ const varselutsagn = (varsler: readonly Varselposten[], nyId: () => string) =>
     hjemmel: v.hjemmel,
     ...(v.arbeid === undefined ? {} : { arbeid: v.arbeid }),
     ...(v.gjelder === undefined ? {} : { gjelder: v.gjelder }),
+    ...(v.hjemmel === '34.1.3' ? { utgifter: v.utgifter ?? 'produktivitet' } : {}),
     ...medKunnskapsdatoen(v),
   }));
 

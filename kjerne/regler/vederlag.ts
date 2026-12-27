@@ -63,7 +63,7 @@ export interface Kravpostsvar extends Postbeloep {
   krever_tilbud?: boolean;
   staar_igjen?: string;
   /** Kravposten er krevd etter § 34.1.3 annet ledd (OV-U152). */
-  saerskilt?: 'produktivitet';
+  saerskilt?: 'produktivitet' | 'rigg_og_drift';
   /** Standpunktet til varselet etter § 34.1.3, og beløpet etter begrensningen (VS-U5, OV-U22). */
   saerskilt_varslet_i_tide?: boolean | null;
   begrenset_beloep?: Tall | null;
@@ -232,7 +232,8 @@ export function stilteSpoersmaal(svar: Vederlagssvar, regler: Varslingsplikt): S
     if ('gjelder' in p) {
       if (beloepetStilles(!!regelen(p), p.aksepterer))
         for (const b of beloepet(p)) ut.push({ post: p, ...b });
-      ut.push({ post: p, felt: 'aksepterer', besvart: !mangler(p.aksepterer) });
+      if (p.saerskilt !== 'rigg_og_drift')
+        ut.push({ post: p, felt: 'aksepterer', besvart: !mangler(p.aksepterer) });
       if (p.saerskilt)
         ut.push({
           post: p,
@@ -664,7 +665,7 @@ export function ubesvartIKravposten(
     hvis_kravets_form?: unknown;
     oensket_justert?: unknown;
   },
-  post: { oppgjoersform: Oppgjoersform; justert?: boolean }
+  post: { oppgjoersform?: Oppgjoersform; justert?: boolean }
 ): ('oensket_oppgjoersform' | 'varslet_i_tide' | 'godtar_justering' | 'hvis_kravets_form')[] {
   return [
     ...(post.oppgjoersform === 'tilbud' &&
@@ -691,7 +692,7 @@ export function ubesvartIKravposten(
 }
 
 /** Kravposten bygger på et varsel etter § 34.3.3 (justerte enhetspriser) eller § 34.4 (regningsarbeid) (KA-U64). */
-const trengerVarsel = (post: { oppgjoersform: Oppgjoersform; justert?: boolean }): boolean =>
+const trengerVarsel = (post: { oppgjoersform?: Oppgjoersform; justert?: boolean }): boolean =>
   post.oppgjoersform === 'regningsarbeid' || justerteEnhetspriser(post);
 
 /**
@@ -708,7 +709,7 @@ export function kontrollerVarseletForKravposten(
     saerskilt_mot_varslene?: unknown;
     saerskilt_varslet_i_tide?: unknown;
   },
-  post: { oppgjoersform: Oppgjoersform; justert?: boolean; varsler?: readonly Kravpostvarsel[] }
+  post: { oppgjoersform?: Oppgjoersform; justert?: boolean; varsler?: readonly Kravpostvarsel[] }
 ): void {
   const feil: Record<string, string> = {};
   if (ubesvartIKravposten(p, post).includes('varslet_i_tide'))
@@ -761,8 +762,9 @@ export type SpoersmaalIKravposten =
  */
 export function stiltIKravposten(
   p: { aksepterer?: unknown; krever_tilbud?: unknown },
-  post: { oppgjoersform: Oppgjoersform; justert?: boolean }
+  post: { oppgjoersform?: Oppgjoersform; justert?: boolean }
 ): SpoersmaalIKravposten[] {
+  if (!post.oppgjoersform) return [];
   const justert =
     justerteEnhetspriser(post) ||
     (post.oppgjoersform === 'enhetspriser' && p.krever_tilbud === true);
@@ -792,9 +794,27 @@ export function kontrollerOppgjoersformen(
     hvis_kravets_form?: unknown;
     oensket_justert?: unknown;
   },
-  post: { oppgjoersform: Oppgjoersform; justert?: boolean }
+  post: { oppgjoersform?: Oppgjoersform; justert?: boolean }
 ): void {
   const feil: Record<string, string> = {};
+  if (!post.oppgjoersform) {
+    for (const [felt, verdi] of Object.entries(p))
+      if (
+        [
+          'aksepterer',
+          'oensket_oppgjoersform',
+          'krever_tilbud',
+          'varslet_i_tide',
+          'godtar_justering',
+          'hvis_kravets_form',
+          'oensket_justert',
+        ].includes(felt) &&
+        verdi !== undefined
+      )
+        feil[navn + '.' + felt] = 'Rigg og drift har bare et beløp.';
+    if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
+    return;
+  }
   const ubesvart = ubesvartIKravposten(p, post);
   const kanSiOmJusteringen =
     justerteEnhetspriser(post) ||
@@ -941,7 +961,7 @@ export function kontrollerInnsigelsenSomStaar(
 export function kontrollerOppgivelsenEtter344(
   navn: string,
   p: { varslet_i_tide?: unknown },
-  post: { oppgjoersform: Oppgjoersform },
+  post: { oppgjoersform?: Oppgjoersform },
   innsigelsenStaar: boolean
 ): void {
   if (post.oppgjoersform === 'regningsarbeid' && p.varslet_i_tide === true && !innsigelsenStaar)
