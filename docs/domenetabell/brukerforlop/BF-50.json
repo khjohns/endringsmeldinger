@@ -56,6 +56,11 @@
       "dato": "2026-12-26",
       "forhold": "OV-U150 punkt 1 og 2, VS-U146 punkt 17, #3552",
       "hva": "Kontrollene er endret: Rettingen er et nytt dokument i stedet for det forrige, og verken dokumentet eller rettingen endrer utfallet. En dato før påberopelsen avvises ikke. Avvisningen av den samme datoen er tatt ut, for den gjelder datoen i et brev (MM-U59). Beskrivelsene, forståelsen og BF-50.md er ikke endret og må tas når varselet i et dokument er bygget for fristen og vederlaget (#3562)."
+    },
+    {
+      "dato": "2026-12-27",
+      "forhold": "OV-U150 punkt 1, #3561",
+      "hva": "Et krav i et dokument kan ikke besvares. Forløpet har derfor fått et vederlagskrav fra løsningen, med tre kravposter, og et kontrollpunkt der byggherren kan svare på det."
     }
   ],
   "steg": [

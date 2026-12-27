@@ -554,6 +554,11 @@
       "dato": "2026-12-26",
       "forhold": "VS-U146 punkt 20, #3524",
       "hva": "Et trekk eller et godtatt avslag avslutter saken. TE tar forholdet opp igjen i en ny sak."
+    },
+    {
+      "dato": "2026-12-27",
+      "forhold": "VS-U167, #3561",
+      "hva": "Forståelsen sa at frafall ikke kan velges sammen med at varselet kom for sent. Det kan det, og frafallet gjelder da bare hvis innsigelsen ikke fører frem."
     }
   ]
 }
