@@ -68,12 +68,6 @@ export function kandidater(u: Utledning): Handlingsnoekkel[] {
   // VS-U96 punkt 32: også varselet om fristforlengelse etter § 33.4.
   for (const v of [u.spor.frist.varsler['33.4'], ...varsleneI(u.spor.vederlag)])
     if (v) for (const type of ['svare', 'revidere'] as const) ut.push({ type, gjelder: v.id });
-  // VS-U96 punkt 38: svaret bare på varselet i den gjeldende kravversjonen, når kravet selv er
-  // varselet.
-  for (const spor of KRAVSPOR) {
-    const k = u.spor[spor].gjeldendeKrav;
-    if (k) for (const type of ['svare', 'revidere'] as const) ut.push({ type, gjelder: k.id });
-  }
   for (const [id, e] of Object.entries(u.elementer))
     if (e.art === 'foresporsel') ut.push({ type: 'svare_paa_foresporsel', gjelder: id });
   // Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59): korrigeringen viser til TEs

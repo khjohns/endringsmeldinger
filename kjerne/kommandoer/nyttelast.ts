@@ -39,7 +39,7 @@ import { svarkjeden } from '../utledning/kontroller.ts';
 import { gjeldendeDokumenter, harSagtNoe } from '../utledning/dokumentene.ts';
 import type { DokumentISaken, Utledning } from '../utledning/typer.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
-import { innsigelserAaSvarePaa } from '../utledning/innsigelser.ts';
+import { harHattInnsigelseMotVarselet } from '../utledning/innsigelser.ts';
 import {
   NYTTELAST_I_FRISTEN,
   vurderingeneISvaretPaaFristvarselet,
@@ -117,6 +117,8 @@ function kontrollerSvar(
   svarstandpunkter: Svarstandpunkter,
   utdypningKreves: boolean
 ): Avvisning | null {
+  if (s.spor === 'vederlag' && s.bare_varselet)
+    return avvis('UGYLDIG_VURDERING', 'Svaret må gjelde kravet eller et varsel for seg.');
   const varselet = svaretsVarsel(u, s);
   const funnet = u.spor[s.spor].gjeldendeKrav;
   const krav = varselet ? null : funnet;
@@ -217,8 +219,7 @@ export function utenInnsigelseAvvisning(
   svarene: readonly { spor: Spor; gjelder: string; standpunkter: Standpunkt[] }[],
   u: Utledning
 ): Avvisning | null {
-  return svarene.length &&
-    !svarene.some((x) => x.standpunkter.some((st) => sierNoeOmVarselet(st, x, u)))
+  return svarene.some((x) => !x.standpunkter.some((st) => sierNoeOmVarselet(st, x, u)))
     ? avvis(
         'INGEN_INNSIGELSE',
         'Svaret på varselet sier ikke noe ut over at varselet kom i tide. Har byggherren ingen innsigelse mot varselet, trenger byggherren ikke svare.'
@@ -250,15 +251,13 @@ function medSvarPaaVarsler(svarstandpunkter: Svarstandpunkter) {
  */
 export function sierNoeOmVarselet(
   st: Standpunkt,
-  { spor, gjelder }: { spor: Spor; gjelder: string },
+  { spor }: { spor: Spor; gjelder: string },
   u: Utledning
 ): boolean {
   if (st.art === 'justering') return true;
   if (st.art !== 'rettidighet') return false;
   if (!st.iTide) return true;
-  return innsigelserAaSvarePaa(u, spor, gjelder).some(
-    (x) => x.gjelder === st.gjelder && x.hjemmel === st.hjemmel
-  );
+  return harHattInnsigelseMotVarselet(u, spor, st.gjelder, st.hjemmel);
 }
 
 /**

@@ -310,6 +310,33 @@ const innsigelsen = (
   { foerst }: Uttalelsen
 ): InnsigelseFoer => ({ gjelder, hjemmel, dokument: foerst.s.dokument });
 
+/** VS-U146 punkt 16: byggherren har gjort en innsigelse mot dette varselet i et brev. */
+export function harHattInnsigelseMotVarselet(
+  u: Utledning,
+  spor: Spor,
+  varsel: string,
+  hjemmel: Innsigelseshjemmel
+): boolean {
+  return [...dokumenterI(u.journal)].some((d) =>
+    d.svar.some(
+      (s) =>
+        s.spor === spor &&
+        s.standpunkter.some(
+          (st) =>
+            st.art === 'rettidighet' &&
+            !st.iTide &&
+            st.hjemmel === hjemmel &&
+            (st.gjelder === varsel ||
+              (st.motVarslene
+                ? st.motVarslene.includes(varsel)
+                : u.varsleneVedSvaret[s.id]?.some(
+                    (v) => v.varsel === varsel && v.post === st.gjelder && v.hjemmel === hjemmel
+                  )))
+        )
+    )
+  );
+}
+
 /** Byggherrens innsigelser som står før brevet. */
 export const innsigelseneFoer = (p: Utledning, spor: Spor, gjelder?: string): InnsigelseFoer[] =>
   lest(p, spor, gjelder).varslene.flatMap((v) =>
@@ -399,16 +426,6 @@ export const uavklarteInnsigelser = (
   svaretGjelder?: string
 ): TidligereInnsigelse[] =>
   tidligereInnsigelser(p, spor, svaretGjelder).filter((x) => x.utfall === 'ta_stilling');
-
-/** Innsigelsene et «i tide» i et nytt svar er et svar på: de som står, og de som er uavklart. */
-export const innsigelserAaSvarePaa = (
-  p: Utledning,
-  spor: Spor,
-  gjelder?: string
-): InnsigelseFoer[] =>
-  lest(p, spor, gjelder).varslene.flatMap((v) =>
-    v.vurdert ? [innsigelsen(v, v.vurdert.innsigelsen)] : []
-  );
 
 /**
  * Byggherrens siste standpunkt til hvert varsel et nytt svar tar stilling til, også «i tide», som

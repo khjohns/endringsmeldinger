@@ -3,8 +3,17 @@
  */
 
 import { dokumenterI, registrertDato } from '../format/leser.ts';
-import { innholdIVederlaget } from '../spor/vederlag/format.ts';
-import { type Dokument, type Krav, type VarselOmVederlaget, VARSELSPOR } from '../typer.ts';
+import { innholdIVederlaget, kravposterI } from '../spor/vederlag/format.ts';
+import {
+  avvis,
+  type Avvisning,
+  type Kravspor,
+  type Dokument,
+  type Krav,
+  type VarselOmVederlaget,
+  VARSELSPOR,
+} from '../typer.ts';
+import { sendtEtter } from './bortfallet.ts';
 import { datoenDetBleSendt } from './dagene.ts';
 import type { Enkeltvarselhjemmel, LestVarsel, Sporutledning, Utledning } from './typer.ts';
 
@@ -113,4 +122,41 @@ export function varseletFoerBrevet(u: Utledning, hjemmel: Enkeltvarselhjemmel): 
     () => true,
     (v) => datoenDetBleSendt(u, v)
   );
+}
+
+/** VS-U146 punkt 16: varselet besvares i svaret på kravet som bygger på det. */
+export function hindrerSvarForSeg(
+  u: Utledning,
+  spor: Kravspor,
+  varsel: LestVarsel,
+  hva: 'Svaret' | 'Revisjonen'
+): Avvisning | null {
+  const sporet = u.spor[spor];
+  const krav = sporet.gjeldendeKrav;
+  if (krav) {
+    const byggerPaa =
+      varsel.hjemmel === '33.4' || varsel.hjemmel === '34.1.2'
+        ? !sendtEtter(u, krav.dokument, varsel.dokument) ||
+          (spor === 'vederlag' &&
+            [...dokumenterI(u.journal)].some((d) =>
+              d.utsagn.some(
+                (x) =>
+                  x.art === 'viser_til_varsel' &&
+                  x.gjelder === krav.id &&
+                  x.til.some((v) => v.id === varsel.id)
+              )
+            ))
+        : kravposterI(krav).some((post) => post.varsler?.some((v) => v.id === varsel.id));
+    if (byggerPaa)
+      return avvis(
+        'KRAVET_BYGGER_PAA_VARSELET',
+        `${hva} må gis i svaret på kravet, som bygger på varselet.`
+      );
+  }
+  const forrige = sporet.svarPaaVarsler.some((s) => s.gjelder === varsel.id);
+  if (hva === 'Svaret' && forrige)
+    return avvis('ALLEREDE_SVART', 'Du har allerede svart på varselet. Send et nytt svar.');
+  if (hva === 'Revisjonen' && !forrige)
+    return avvis('INGEN_SVAR', 'Det finnes ikke noe svar på varselet å erstatte.');
+  return null;
 }

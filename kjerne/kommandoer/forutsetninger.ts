@@ -26,7 +26,6 @@ import { avvis, ENDRINGSORDRE, SPOR, erKravspor } from '../typer.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
 import {
   FORUTSETNINGER_I_VEDERLAGET,
-  hindrerSvaretBarePaaVarselet,
   hindrerSvaretPaaVarselet,
   kunnskapsdatoen,
 } from '../spor/vederlag/kommando.ts';
@@ -130,9 +129,7 @@ function henvisning(h: Extract<Handlingsnoekkel, { gjelder: string }>, u: Utledn
       const hindrer =
         fristvarseletSvaretGjelder(u, h.gjelder) || fristvarseletIKravet(u, h.gjelder)
           ? hindrerSvaretPaaFristvarselet
-          : u.spor.vederlag.krav.some((k) => k.id === h.gjelder)
-            ? hindrerSvaretBarePaaVarselet
-            : hindrerSvaretPaaVarselet;
+          : hindrerSvaretPaaVarselet;
       return sperret(u) ?? hindrer(u, h.gjelder, h.type === 'svare' ? 'Svaret' : 'Revisjonen');
     }
     case 'svare_paa_foresporsel': {

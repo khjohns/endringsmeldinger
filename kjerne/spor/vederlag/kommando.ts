@@ -93,6 +93,7 @@ import {
 } from '../../utledning/oppgjoeret.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import {
+  hindrerSvarForSeg,
   varsleneEtterHjemmelen,
   varseletFoerBrevet,
   varseletForNyttSvar,
@@ -100,6 +101,7 @@ import {
 import { datoenDetBleSendt } from '../../utledning/dagene.ts';
 import { varseletIDokumentet } from '../../utledning/dokumentene.ts';
 import {
+  harHattInnsigelseMotVarselet,
   innsigelseneFoer,
   uavklarteInnsigelser,
   varseletGjelderOgsaa3412,
@@ -450,76 +452,22 @@ function kravpostsperre(k: Extract<Kommando, { type: 'krav' }>, u: Utledning): A
   return strid ? avvis('KRAVPOSTENE', `Kravversjonen ${strid}.`) : null;
 }
 
-const VARSLINGSPLIKTEN_GJELDER_IKKE = avvis(
-  'VARSLINGSPLIKT_GJELDER_IKKE',
-  'Punkt 34.1.2 gjelder bare svikt og andre forhold, ikke forholdet som er påberopt, så byggherren tar ikke stilling til om varselet kom i tide.'
-);
-
-/**
- * VS-U96 punkt 33: det som hindrer byggherrens svar på varselet `gjelder` som står alene, eller et
- * nytt svar som erstatter det forrige (`hva`).
- */
+/** VS-U146 punkt 16: det som hindrer et svar på et varsel for seg. */
 export function hindrerSvaretPaaVarselet(
-  p: Utledning,
+  u: Utledning,
   gjelder: string,
   hva: 'Svaret' | 'Revisjonen'
 ): Avvisning | null {
-  const u = p;
-  const varselet = varseletSvaretGjelder(u, gjelder);
-  if (!varselet)
-    return avvis(
-      'INGEN_VARSEL',
-      `${hva} må gjelde et varsel etter punkt 33.4, 34.1.2, 34.1.3, 34.3.3 eller 34.4 fra totalentreprenøren.`
-    );
-  // VS-U87 punkt 32, OV-U89 punkt 13: der saken gjelder en endring, krever § 34.1.2 ikke varsel.
-  if (varselet.hjemmel === '34.1.2' && varselEtter3412KrevesIkke(p))
-    return VARSLINGSPLIKTEN_GJELDER_IKKE;
-  const iKjeden = hindrerSvaretIKjeden(u, gjelder, hva);
-  if (iKjeden) return iKjeden;
-  // VS-U96 punkt 33: byggherrens svar med virkning på kravversjonene med det varselet gjelder.
-  // Varselet for en kravpost er det som gjaldt da svaret ble gitt, så tidsrommet ikke åpnes igjen når
-  // en dato rettes (VS-U137 punkt 13).
-  const besvartIKravet = besvarteVederlagskrav(p).some(
-    ({ svar }) =>
-      varselet.hjemmel === '34.1.2' ||
-      u.varsleneVedSvaret[svar].some((v) => v.post !== null && v.varsel === gjelder)
-  );
-  if (!besvartIKravet) return null;
-  const ikke = `${hva} kan ikke gjelde varselet, fordi byggherren har svart på`;
-  return avvis(
-    'KRAVET_ER_BESVART',
-    varselet.hjemmel === '34.1.2'
-      ? `${ikke} vederlagskravet. Byggherren tar stilling til varselet i svaret på vederlagskravet.`
-      : `${ikke} en kravversjon med en kravpost som gjelder det. Byggherren tar stilling til varselet i svaret på kravposten.`
-  );
+  const varselet = varseletMedId(u, 'vederlag', gjelder);
+  if (!varselet || !erVederlagsvarselhjemmel(varselet.hjemmel))
+    return avvis('INGEN_VARSEL', `${hva} må gjelde et varsel fra totalentreprenøren.`);
+  return hindrerSvarForSeg(u, 'vederlag', varselet, hva);
 }
 
 /** VS-U96 punkt 38: en kravpost i kravversjonen der kravet selv er varselet. */
 export interface VarseletIKravposten {
   id: string;
   hjemmel: Kravpostvarselhjemmel;
-}
-
-/**
- * Det som hindrer svaret på varselet `gjelder` eller revisjonen av det i kjeden av svar på varselet
- * (`hva`): byggherren har svart (VS-U96 punkt 33).
- */
-function hindrerSvaretIKjeden(
-  u: Utledning,
-  gjelder: string,
-  hva: 'Svaret' | 'Revisjonen'
-): Avvisning | null {
-  const sporet = u.spor.vederlag;
-  // VS-U96 punkt 33 og 38: svarene bare på varselet i kravet er én kjede (`svarkjeden`).
-  const bare = sporet.krav.some((k) => k.id === gjelder);
-  const forrige = sporet.svarPaaVarsler.some((x) =>
-    bare ? x.bareVarselet : x.gjelder === gjelder
-  );
-  if (hva === 'Svaret' && forrige)
-    return avvis('ALLEREDE_SVART', 'Du har allerede svart på varselet. Send et nytt svar.');
-  if (hva === 'Revisjonen' && !forrige)
-    return avvis('INGEN_SVAR', 'Det finnes ikke noe svar på varselet å erstatte.');
-  return null;
 }
 
 /**
@@ -568,33 +516,6 @@ export function ubesvartePoster(
     )
   );
   return poster.filter((p) => !besvart.has(`${p.id} ${p.hjemmel}`));
-}
-
-/**
- * VS-U96 punkt 38 og 33: det som hindrer byggherrens svar bare på varselet i vederlagskravet
- * `gjelder`, eller et nytt svar som erstatter det forrige (`hva`).
- */
-export function hindrerSvaretBarePaaVarselet(
-  p: Utledning,
-  gjelder: string,
-  hva: 'Svaret' | 'Revisjonen'
-): Avvisning | null {
-  const u = p;
-  const poster = kravposteneSomVarsler(u, gjelder);
-  if (!poster.length)
-    return avvis(
-      'INGEN_VARSEL',
-      `${hva} kan ikke gjelde bare varselet, fordi kravet ikke selv er varselet etter punkt 34.3.3 eller 34.4 for noen kravpost.`
-    );
-  return (
-    hindrerSvaretIKjeden(u, gjelder, hva) ??
-    (ubesvartePoster(p, poster).length
-      ? null
-      : avvis(
-          'KRAVET_ER_BESVART',
-          `${hva} kan ikke gjelde varselet, fordi byggherren har svart på en kravversjon med kravpostene kravet er varselet for. Byggherren tar stilling til varselet i svaret på kravposten.`
-        ))
-  );
 }
 
 /**
@@ -799,8 +720,7 @@ export function feilIVurderingenePaaVarselet(
   varselet: Svaretsvarsel<Vederlagsvarselhjemmel>,
   p: Utledning
 ): Record<string, string> {
-  const tidligere = innsigelseneFoer(p, 'vederlag', varselet.id);
-  const staar = tidligere.some((x) => x.gjelder === varselet.id && x.hjemmel === varselet.hjemmel);
+  const staar = harHattInnsigelseMotVarselet(p, 'vederlag', varselet.id, varselet.hjemmel);
   const v = s.vurderinger as Data;
   return {
     ...avvisteFelt(() => kontrollerSvaretPaaVarselet(varselet.hjemmel, v, staar)),

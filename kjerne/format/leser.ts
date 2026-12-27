@@ -408,6 +408,10 @@ function lesSvar(v: unknown, dokument: string, sti: string): Svar {
   if (erObjekt(v) && v.spor === 'forhold') return lesNyttSvar(v, dokument, sti);
   if (erObjekt(v) && v.spor === 'vederlag' && 'regelversjon' in v)
     return lesNyttVederlagssvar(v, dokument, sti);
+  if (erObjekt(v) && v.spor === 'vederlag' && 'bare_varselet' in v)
+    throw new Uforstaatt(
+      `${sti}: svaret må gjelde kravet eller et varsel for seg (VS-U146 punkt 16)`
+    );
   const e = element(v, SVAR, 'spor', sti);
   // HF-U23 punkt 2: akseptfristen er en dag som finnes.
   if (e.akseptfrist !== undefined && !erKalenderdato(e.akseptfrist as string))

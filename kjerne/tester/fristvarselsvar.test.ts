@@ -138,19 +138,16 @@ describe('svaret på varselet etter punkt 33.4 som står alene (VS-U96 punkt 32 
     expect(a?.melding).toContain(melding);
   });
 
-  it('svaret kan gis etter kravet om fristforlengelse, til byggherren har svart på det (punkt 33)', () => {
+  it('svaret på varselet avvises når kravet bygger på det (VS-U146 punkt 16)', () => {
     const { s, varsel } = medVarselet();
+    const kommando = paaVarselet(varsel, { varslet_i_tide: false });
+    expect(s.avvist('BH', kommando)).toBeNull();
     s.send('TE', FRISTKRAVET);
-    expect(handlinger(s.u(), 'BH')).toContain(`svare:${varsel}`);
-    expect(s.avvist('BH', paaVarselet(varsel, { varslet_i_tide: false }))).toBeNull();
-    s.send('BH', svarPaaKravet(s, true));
     expect(handlinger(s.u(), 'BH')).not.toContain(`svare:${varsel}`);
-    expect(s.avvist('BH', paaVarselet(varsel, { varslet_i_tide: false }))).toBe(
-      'KRAVET_ER_BESVART'
-    );
+    expect(s.avvist('BH', kommando)).toBe('KRAVET_BYGGER_PAA_VARSELET');
   });
 
-  it('det nye svaret på varselet kan sendes til byggherren har svart på kravet (punkt 33)', () => {
+  it('et nytt svar på varselet avvises når kravet bygger på det (VS-U146 punkt 16)', () => {
     const { s, varsel } = medVarselet();
     s.send('BH', paaVarselet(varsel, { varslet_i_tide: false }));
     const [svaret] = s.u().spor.frist.svarPaaVarsler;
@@ -159,11 +156,10 @@ describe('svaret på varselet etter punkt 33.4 som står alene (VS-U96 punkt 32 
       erstatter: svaret.id,
       svar: svar('frist', varsel, { varslet_i_tide: true }, {}, null),
     };
-    s.send('TE', FRISTKRAVET);
     expect(s.avvist('BH', nytt)).toBeNull();
-    s.send('BH', svarPaaKravet(s, false));
+    s.send('TE', FRISTKRAVET);
     expect(handlinger(s.u(), 'BH')).not.toContain(`revidere:${varsel}`);
-    expect(s.avvist('BH', nytt)).toBe('KRAVET_ER_BESVART');
+    expect(s.avvist('BH', nytt)).toBe('KRAVET_BYGGER_PAA_VARSELET');
   });
 
   it('svaret på varselet med en akseptfrist avvises, fordi det ikke godkjenner dager (HF-U23, punkt 32)', () => {

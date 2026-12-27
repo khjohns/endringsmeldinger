@@ -9,8 +9,12 @@ import { feilI, objekt } from '../../format/skjema.ts';
 import type { Subsidiaergrunn } from '../../regler/forhold.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
 import type { Utledning } from '../../utledning/typer.ts';
-import { varseletFoerBrevet, varseletForNyttSvar } from '../../utledning/varslene.ts';
-import { alleKravene, beggeDelene } from '../../utledning/bortfallet.ts';
+import {
+  hindrerSvarForSeg,
+  varseletFoerBrevet,
+  varseletForNyttSvar,
+} from '../../utledning/varslene.ts';
+import { alleKravene, beggeDelene, varseletMedId } from '../../utledning/bortfallet.ts';
 import { innsigelseneFoer } from '../../utledning/innsigelser.ts';
 import { avvis, type Avvisning, type Krav, type Standpunkt } from '../../typer.ts';
 import type { Kommando, Kravform, Svarutkast } from '../../kommandoer/kommando.ts';
@@ -165,8 +169,8 @@ export function fristvarseletSvaretGjelder(
   u: Utledning,
   gjelder: string
 ): Svaretsvarsel<'33.4'> | null {
-  const v = u.spor.frist.varsler['33.4'];
-  return v?.id === gjelder ? { id: v.id, hjemmel: '33.4' } : null;
+  const v = varseletMedId(u, 'frist', gjelder);
+  return v?.hjemmel === '33.4' ? { id: v.id, hjemmel: '33.4' } : null;
 }
 
 /**
@@ -190,23 +194,10 @@ export function hindrerSvaretPaaFristvarselet(
   gjelder: string,
   hva: 'Svaret' | 'Revisjonen'
 ): Avvisning | null {
-  const sporet = p.spor.frist;
-  // VS-U96 punkt 33 og 38: svarene bare på varselet i kravet er én kjede (`svarkjeden`).
-  const bare = sporet.krav.some((k) => k.id === gjelder);
-  const forrige = sporet.svarPaaVarsler.some((x) =>
-    bare ? x.bareVarselet : x.gjelder === gjelder
-  );
-  if (hva === 'Svaret' && forrige)
-    return avvis('ALLEREDE_SVART', 'Du har allerede svart på varselet. Send et nytt svar.');
-  if (hva === 'Revisjonen' && !forrige)
-    return avvis('INGEN_SVAR', 'Det finnes ikke noe svar på varselet å erstatte.');
-  // VS-U96 punkt 33: ethvert svar med virkning på et krav i fristen.
-  return sporet.svar.length
-    ? avvis(
-        'KRAVET_ER_BESVART',
-        `${hva} kan ikke gjelde varselet, fordi byggherren har svart på kravet om fristforlengelse. Byggherren tar stilling til varselet i svaret på kravet.`
-      )
-    : null;
+  const varselet = varseletMedId(p, 'frist', gjelder);
+  if (!varselet || varselet.hjemmel !== '33.4')
+    return avvis('INGEN_VARSEL', `${hva} må gjelde et varsel etter punkt 33.4.`);
+  return hindrerSvarForSeg(p, 'frist', varselet, hva);
 }
 
 /**
