@@ -1,0 +1,407 @@
+/**
+ * De korte brevene om varslene i vederlaget, gjennom skjemaet, brevkontrollen og kjernen: byttet og rettingen for en
+ * kravpost (VS-U146 punkt 11), henvisningen etter punkt 34.1.2 (VS-U163 punkt 2, VS-U164), og svaret på et varsel for
+ * seg (VS-U146 punkt 14 og 16).
+ */
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/svelte';
+import { opprettet, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
+import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
+import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
+import { KJERNE } from '#kjerne/versjon.ts';
+import type { Journalrad } from '#kjerne/typer.ts';
+import { varsleneSomKanVelgesEtter } from '#lib/kjernesak/vederlagskrav.ts';
+import { brevene, kunnskapsdatovarslene } from '../lesing';
+import { TIDSLINJE, TRAADEN } from '../tekster';
+import { medEposten, tekst, visSaken } from './dokumentsak';
+
+afterEach(cleanup);
+
+const svikt = skrevet([opprettet], 'TE', {
+  type: 'krav',
+  spor: 'forhold',
+  innhold: {
+    hovedkategori: 'svikt',
+    underkategori: 'prosjektering',
+    klar_over_forholdet: '2026-10-01',
+  },
+  utdypning: 'Tegningen kom for sent.',
+});
+const varslet = (j: Journalrad[], varsel: object) =>
+  skrevet(j, 'TE', { type: 'send_varsel', varsler: [varsel] });
+const GRAVING = { hjemmel: '34.4', arbeid: 'Graving' };
+const varselEtter = (hjemmel: string) => ({
+  hjemmel,
+  ...(['34.3.3', '34.4'].includes(hjemmel) ? { arbeid: 'Graving' } : {}),
+  ...(hjemmel === '34.1.3' ? { utgifter: 'produktivitet', gjelder: 'Omrigging' } : {}),
+});
+const krevd = (j: Journalrad[], varsler?: object[]) =>
+  skrevet(j, 'TE', {
+    type: 'krav',
+    spor: 'vederlag',
+    innhold: {
+      kravposter: [
+        {
+          beskrivelse: 'Graving',
+          oppgjoersform: 'regningsarbeid',
+          ...(varsler ? { varsler } : {}),
+        },
+      ],
+    },
+  });
+const kravet = (j: Journalrad[]) => utledJournal(j, KJERNE).spor.vederlag.gjeldendeKrav!;
+const varselet = (j: Journalrad[]) => kravposterI(kravet(j))[0]!.varsler![0]!;
+const EPOST = (hjemmel: string) =>
+  [{ avsender: 'TE', art: 'varsel', spor: 'vederlag', hjemmel }] as Parameters<
+    typeof medEposten
+  >[2];
+
+/** Varselet etter punkt 34.4 i et brev eller et dokument, slik kravet viser til det. */
+const valgbart = (j: Journalrad[], sted: 'hendelse' | 'dokument') =>
+  varsleneSomKanVelgesEtter(utledJournal(j, KJERNE), '34.4').find(
+    (v) => sted in v.sted && v.art === 'varsel'
+  )!.valg;
+function besvart(j: Journalrad[]) {
+  const krav = kravet(j);
+  return skrevet(j, 'BH', {
+    type: 'brev',
+    svar: [
+      {
+        spor: 'vederlag',
+        gjelder: krav.id,
+        regelversjon: KJERNE.regler.versjon,
+        vurderinger: {
+          hovedkrav_varslet_i_tide: true,
+          kravposter: kravposterI(krav).map((p) => ({
+            gjelder: p.id,
+            aksepterer: true,
+            varslet_i_tide: true,
+          })),
+        },
+        resultat: { resultat: 'godkjent', godkjent_beloep: 0 },
+      },
+    ],
+  });
+}
+const skriv = async (dato: string) =>
+  fireEvent.input(document.querySelector('input[type="date"], input[placeholder^="dd"]')!, {
+    target: { value: dato },
+  });
+
+const klikk = async (rolle: string, name: string | RegExp) =>
+  fireEvent.click(await screen.findByRole(rolle, { name }));
+/** Kommandoen skjemaet sender, som kjernen har tatt imot i brevkontrollen. */
+async function sendt(s: { tilServeren: Record<string, unknown>[] }, knapp: string) {
+  await klikk('button', 'Se brevet før sending');
+  await klikk('checkbox', 'Jeg har kontrollert brevet');
+  await klikk('button', knapp);
+  await waitFor(() => expect(s.tilServeren).toHaveLength(1));
+  return s.tilServeren[0]!;
+}
+
+describe('varslene vederlagskravet bygger på', () => {
+  it('totalentreprenøren bytter varselet en kravpost bygger på', async () => {
+    const j = medEposten(krevd(svikt), 'TE', EPOST('34.4'));
+    const s = await visSaken(j, 'TE', 'vederlag');
+    await klikk('button', /^Bytt varselet P1 bygger på/);
+    expect(tekst(document.body)).toContain('kravet sendes ikke på nytt');
+    await klikk('radio', /e-post av 5\. oktober 2026/);
+    const k = await sendt(s, 'Send byttet til byggherren');
+    expect(k).toMatchObject({ type: 'bytte_av_varsel', fra: varselet(j).id });
+    expect(varselet(skrevet(j, 'TE', k)).henvisning).toHaveProperty('dokument');
+  });
+
+  it('totalentreprenøren viser til et varsel etter punkt 34.1.2 uten en ny versjon av kravet', async () => {
+    const j = medEposten(krevd(svikt), 'TE', EPOST('34.1.2'));
+    const s = await visSaken(j, 'TE', 'vederlag');
+    await klikk('button', /^Vis til et varsel etter punkt\s34\.1\.2/);
+    await klikk('checkbox', /e-post av 5\. oktober 2026/);
+    const k = await sendt(s, 'Send henvisningen til byggherren');
+    expect(k).toMatchObject({ type: 'viser_til_varsel' });
+    expect(kravet(skrevet(j, 'TE', k)).id).toBe(kravet(j).id);
+  });
+
+  it('to kravposter bygger på varselet: totalentreprenøren bytter bare for den de velger', async () => {
+    const e = medEposten(varslet(svikt, GRAVING), 'TE', EPOST('34.4'));
+    const felles = [{ hjemmel: '34.4', ...valgbart(e, 'hendelse') }];
+    const j = skrevet(e, 'TE', {
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: {
+        kravposter: ['Graving', 'Spunt'].map((beskrivelse) => ({
+          beskrivelse,
+          oppgjoersform: 'regningsarbeid',
+          varsler: felles,
+        })),
+      },
+    });
+    const s = await visSaken(j, 'TE', 'vederlag');
+    await klikk('button', /^Bytt varselet P1 og P2 bygger på/);
+    await klikk('checkbox', 'P1 Graving');
+    await klikk('checkbox', 'P2 Spunt');
+    await klikk('button', 'Se brevet før sending');
+    expect((await screen.findAllByText('Velg minst én kravpost.')).length).toBeGreaterThan(0);
+    await klikk('checkbox', 'P2 Spunt');
+    await klikk('radio', /e-post av 5\. oktober 2026/);
+    const k = await sendt(s, 'Send byttet til byggherren');
+    const [p1, p2] = kravposterI(kravet(j));
+    expect(k).toMatchObject({ type: 'bytte_av_varsel', poster: [p2!.id] });
+    const etter = kravposterI(kravet(skrevet(j, 'TE', k)));
+    expect(etter[0]!.varsler).toEqual(p1!.varsler);
+    expect(etter[1]!.varsler![0]!.henvisning).toHaveProperty('dokument');
+  });
+
+  describe('datoen for et varsel i et dokument', () => {
+    const e = medEposten(svikt, 'TE', EPOST('34.4'));
+    const paaEposten = krevd(e, [{ hjemmel: '34.4', ...valgbart(e, 'dokument') }]);
+
+    it('totalentreprenøren retter datoen, og kravet og utfallet er det samme', async () => {
+      const s = await visSaken(paaEposten, 'TE', 'vederlag');
+      await klikk('button', /^Rett datoen for varselet/);
+      expect(tekst(document.body)).toContain('kravet sendes ikke på nytt');
+      expect(tekst(document.body)).not.toMatch(/gjelder den gamle datoen/);
+      await skriv('2026-10-03');
+      const k = await sendt(s, 'Send rettingen til byggherren');
+      expect(k).toMatchObject({
+        type: 'retting_av_varseldato',
+        varsel: varselet(paaEposten).id,
+        til: '2026-10-03',
+      });
+      const etter = skrevet(paaEposten, 'TE', k);
+      expect(kravet(etter).id).toBe(kravet(paaEposten).id);
+      expect(varselet(etter).henvisning.dato).toBe('2026-10-03');
+    });
+
+    it('er kravet besvart, sier skjemaet at svaret gjelder den gamle datoen', async () => {
+      await visSaken(besvart(paaEposten), 'TE', 'vederlag');
+      await klikk('button', /^Rett datoen for varselet/);
+      expect(tekst(document.body)).toMatch(
+        /Svaret i brev \d+ gjelder den gamle datoen til byggherren har svart på nytt/
+      );
+    });
+  });
+});
+
+describe('varslene etter punkt 34.1.3', () => {
+  const utgiftene = (gjelder: string, klar_over_utgiftene?: string) => ({
+    hjemmel: '34.1.3',
+    utgifter: 'produktivitet',
+    gjelder,
+    ...(klar_over_utgiftene ? { klar_over_utgiftene } : {}),
+  });
+
+  it('hvert varsel har sin egen dato, og totalentreprenøren endrer den for det ene (punkt 17)', async () => {
+    const j = varslet(
+      varslet(svikt, utgiftene('Omrigging', '2026-10-01')),
+      utgiftene('Venting på kran')
+    );
+    const s = await visSaken(j, 'TE', 'vederlag');
+    await klikk('button', 'Oppgi når utgiftene for «Venting på kran» ble kjent');
+    await skriv('2026-10-02');
+    const k = await sendt(s, 'Send brevet til byggherren');
+    const datoene = kunnskapsdatovarslene(utledJournal(skrevet(j, 'TE', k), KJERNE)).map((v) => [
+      v.navn,
+      v.opplysningene.find((o) => o.siste)?.dato,
+    ]);
+    expect(datoene).toEqual([
+      ['«Omrigging»', '2026-10-01'],
+      ['«Venting på kran»', '2026-10-02'],
+    ]);
+  });
+
+  it('handlingen ved brevet med det andre varselet gjelder det varselet', async () => {
+    const j = varslet(
+      varslet(svikt, utgiftene('Omrigging', '2026-10-01')),
+      utgiftene('Venting på kran')
+    );
+    await visSaken(j, 'TE', 'vederlag');
+    await klikk('button', 'brev 2');
+    await screen.findByRole('button', { name: 'Endre når utgiftene for «Omrigging» ble kjent' });
+  });
+
+  it.each([
+    [
+      'produktivitet',
+      'Klar over utgiftene ved produktivitetstap',
+      'når utgiftene ved nedsatt produktivitet eller forstyrrelser på annet arbeid ble kjent',
+    ],
+    [
+      'rigg_og_drift',
+      'Klar over utgiftene til rigg og drift',
+      'når utgiftene til rigg og drift i forlenget byggetid ble kjent',
+    ],
+  ])(
+    'datoen har navn etter utgiftene varselet gjelder: %s (U-2 i BF-48, U-7 i BF-52)',
+    async (utgifter, navnet, kjent) => {
+      await visSaken(varslet(svikt, { ...utgiftene('Omrigging'), utgifter }), 'TE', 'vederlag');
+      await screen.findByRole('button', { name: 'Oppgi når utgiftene ble kjent' });
+      expect(tekst(document.body)).toContain(`Totalentreprenøren har ikke oppgitt ${kjent}.`);
+      cleanup();
+      await visSaken(
+        varslet(svikt, { ...utgiftene('Omrigging', '2026-10-01'), utgifter }),
+        'TE',
+        'vederlag'
+      );
+      await klikk('button', 'Endre når utgiftene ble kjent');
+      await skriv('2026-10-02');
+      const linjen = `${navnet}: 2. oktober 2026`;
+      await waitFor(() => expect(tekst(document.body)).toContain(linjen));
+      cleanup();
+      await visSaken(
+        varslet(svikt, { ...utgiftene('Omrigging', '2026-10-01'), utgifter }),
+        'BH',
+        'vederlag'
+      );
+      await waitFor(() => expect(tekst(document.body)).toContain(navnet));
+    }
+  );
+
+  it('har saken bare ett, står varselet ikke i teksten', async () => {
+    await visSaken(varslet(svikt, utgiftene('Omrigging')), 'TE', 'vederlag');
+    await screen.findByRole('button', { name: 'Oppgi når utgiftene ble kjent' });
+  });
+
+  it('skjemaet krever typen utgifter og hva de gjelder, og sender begge (punkt 8)', async () => {
+    const s = await visSaken(svikt, 'TE', 'vederlag');
+    await klikk('button', /^Send varsel om særskilt vederlagsjustering/);
+    await klikk('button', 'Se brevet før sending');
+    for (const mangel of [/Velg hvilke utgifter varselet gjelder/, /Mangler hva utgiftene gjelder/])
+      await screen.findByRole('link', { name: mangel });
+    await klikk('button', /^Endre varsel om særskilt vederlagsjustering/i);
+    await klikk('radio', 'Rigg, drift og kapitalytelser');
+    await fireEvent.input(screen.getByLabelText(/^Hva gjelder utgiftene\?/), {
+      target: { value: 'Forlenget rigg' },
+    });
+    const k = await sendt(s, 'Send til byggherren');
+    expect(k).toMatchObject({
+      type: 'send_varsel',
+      varsler: [{ hjemmel: '34.1.3', utgifter: 'rigg_og_drift', gjelder: 'Forlenget rigg' }],
+    });
+    expect(() => skrevet(svikt, 'TE', k)).not.toThrow();
+  });
+});
+
+describe('byggherrens svar på et varsel for seg', () => {
+  it('har de fire svarene, og «Varselet kom for sent» sendes', async () => {
+    const s = await visSaken(varslet(svikt, GRAVING), 'BH', 'vederlag');
+    await klikk('button', /^Svar på varselet/);
+    expect((await screen.findAllByRole('radio')).map((r) => tekst(r.closest('label')))).toEqual([
+      'Ingen innsigelse',
+      'Varselet kom for sent',
+      'Varselet mangler',
+      'Varselet mangler, og kom uansett for sent',
+    ]);
+    await klikk('radio', 'Varselet kom for sent');
+    await klikk('button', 'Se brevet før sending');
+    await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
+    expect(s.tilServeren).toHaveLength(0);
+  });
+
+  describe.each(['34.1.2', '34.1.3', '34.3.3', '34.4'])('varselet etter punkt %s', (hjemmel) => {
+    it.each([
+      ['Varselet kom for sent', 'for_sent'],
+      ['Varselet mangler', 'mangler'],
+      ['Varselet mangler, og kom uansett for sent', 'for_sent_og_mangler'],
+    ])('«%s» sendes, og kjernen leser det samme (punkt 14)', async (svar, mener) => {
+      const j = varslet(svikt, varselEtter(hjemmel));
+      const s = await visSaken(j, 'BH', 'vederlag');
+      await klikk('button', /^Svar på varselet/);
+      await klikk('radio', svar);
+      if (hjemmel === '34.3.3') await klikk('radio', 'Godtar justeringen');
+      const k = await sendt(s, 'Send til totalentreprenøren');
+      const etter = utledJournal(skrevet(j, 'BH', k), KJERNE);
+      const lest = etter.spor.vederlag.svarPaaVarsler
+        .at(-1)!
+        .standpunkter.find((x) => x.art === 'rettidighet')!;
+      expect(lest).toMatchObject({ hjemmel, iTide: false });
+      expect(lest.mener ?? 'for_sent').toBe(mener);
+    });
+
+    it('«Ingen innsigelse» frafaller innsigelsen byggherren har hatt (punkt 12)', async () => {
+      const v = varslet(svikt, varselEtter(hjemmel));
+      const id = utledJournal(v, KJERNE).journal.flatMap((d) =>
+        d.art === 'dokument' ? d.dokument.utsagn.filter((x) => x.art === 'varsel') : []
+      )[0]!.id;
+      const j = skrevet(v, 'BH', {
+        type: 'brev',
+        svar: [
+          {
+            spor: 'vederlag',
+            gjelder: id,
+            regelversjon: KJERNE.regler.versjon,
+            vurderinger: {
+              varslet_i_tide: false,
+              ...(hjemmel === '34.3.3' ? { godtar_justering: true } : {}),
+            },
+            resultat: {},
+          },
+        ],
+      });
+      const s = await visSaken(j, 'BH', 'vederlag');
+      await klikk('button', /^Nytt svar på varselet/);
+      await klikk('radio', 'Ingen innsigelse');
+      if (hjemmel === '34.3.3') await klikk('radio', 'Godtar justeringen');
+      const k = await sendt(s, 'Send til totalentreprenøren');
+      const etter = utledJournal(skrevet(j, 'BH', k), KJERNE);
+      expect(etter.spor.vederlag.svarPaaVarsler.at(-1)!.standpunkter).toContainEqual(
+        expect.objectContaining({ hjemmel, iTide: true })
+      );
+    });
+  });
+
+  it('«Ingen innsigelse» kan ikke sendes når byggherren ikke har hatt en', async () => {
+    await visSaken(varslet(svikt, GRAVING), 'BH', 'vederlag');
+    await klikk('button', /^Svar på varselet/);
+    await klikk('radio', 'Ingen innsigelse');
+    await klikk('button', 'Se brevet før sending');
+    expect((await screen.findAllByText(/Ingenting å sende/)).length).toBeGreaterThan(0);
+  });
+
+  it.each(['vederlag', 'frist'] as const)(
+    'tilbys ikke i sporet %s når kravet bygger på varselet, bare svaret på kravet',
+    async (spor) => {
+      const hjemmel = spor === 'vederlag' ? '34.4' : '33.4';
+      const varsel = varslet(svikt, spor === 'vederlag' ? GRAVING : { hjemmel });
+      const iSaken = () => screen.queryByRole('button', { name: /^Svar på varselet/ });
+      await visSaken(varsel, 'BH', spor);
+      await waitFor(() => expect(iSaken()).not.toBeNull());
+      cleanup();
+      const krav =
+        spor === 'vederlag'
+          ? krevd(varsel, [{ hjemmel, ...valgbart(varsel, 'hendelse') }])
+          : skrevet(varsel, 'TE', {
+              type: 'krav',
+              spor,
+              innhold: { frister: [{ navn: 'Sluttfristen', dager: 20 }] },
+              utdypning: 'Pelingen tar fire uker lenger.',
+            });
+      await visSaken(krav, 'BH', spor);
+      await screen.findByRole('button', { name: 'Svar på kravet' });
+      expect(iSaken()).toBeNull();
+    }
+  );
+
+  it('brevtråden og tidslinja nevner begge varslene når brevet svarer på ett i vederlaget og ett i fristen (#2481)', () => {
+    const j = varslet(varslet(svikt, GRAVING), { hjemmel: '33.4' });
+    const id = (hjemmel: string) =>
+      utledJournal(j, KJERNE).journal.flatMap((d) =>
+        d.art === 'dokument'
+          ? d.dokument.utsagn.filter((x) => x.art === 'varsel' && x.hjemmel === hjemmel)
+          : []
+      )[0]!.id;
+    const svar = (spor: string, gjelder: string) => ({
+      spor,
+      gjelder,
+      regelversjon: KJERNE.regler.versjon,
+      vurderinger: { varslet_i_tide: false },
+      resultat: {},
+    });
+    const besvart = skrevet(j, 'BH', {
+      type: 'brev',
+      svar: [svar('vederlag', id('34.4')), svar('frist', id('33.4'))],
+    });
+    const brevet = brevene(utledJournal(besvart, KJERNE)).at(-1)!;
+    expect(TRAADEN.hva(brevet)).toMatch(/^Svar på varsel .* og varsel om fristforlengelse$/);
+    expect(TIDSLINJE.hva(brevet)).toMatch(/^Svar på varselet .* og varselet om fristforlengelse$/);
+  });
+});

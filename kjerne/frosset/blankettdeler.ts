@@ -8,14 +8,16 @@
 import { SAMMENDRAGET } from '../format/blanketten.ts';
 import { laastMedOppbygning } from '../format/brevet.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
-import type {
-  Avsnitt,
-  Blankettledd,
-  Blankettradrute,
-  Blankettrute,
-  Krav,
-  Svar,
-  Utsagn,
+import {
+  type Avsnitt,
+  type Blankettledd,
+  type Blankettradrute,
+  type Blankettrute,
+  erKravspor,
+  type Krav,
+  type MenerOmVarselet,
+  type Svar,
+  type Utsagn,
 } from '../typer.ts';
 import {
   innsigelsenFoer,
@@ -236,13 +238,29 @@ export class Blankettbygger {
   innsigelsen(p: Innsigelse): Brevhenvisning | null {
     const dokument = innsigelsenFoer(p, this.t);
     if (!dokument) return null;
+    const kilden = this.innsigelseneI(dokument, p);
+    return this.brevet(dokument, kilden.length === 1 ? kilden[0]!.id : undefined);
+  }
+
+  /** Innsigelsene i `dokument` som svarer til `p`: mot det samme varselet, eller ellers etter samme bestemmelse. */
+  private innsigelseneI(dokument: string, p: Innsigelse): Innsigelse[] {
     const like = this.t.j
       .dokumentMed(dokument)!
       .svar.flatMap((s) => s.standpunkter)
       .filter((q): q is Innsigelse => q.art === p.art && q.hjemmel === p.hjemmel && !q.iTide);
     const samme = like.filter((q) => q.gjelder === p.gjelder);
-    const kilden = samme.length ? samme : like;
-    return this.brevet(dokument, kilden.length === 1 ? kilden[0]!.id : undefined);
+    return samme.length ? samme : like;
+  }
+
+  /** Det innsigelsen `p` gikk ut på i `brevet` den først ble gjort i, eller `undefined` når den er lik eller uavklart. */
+  private mente(p: Rettidighet, brevet: Brevhenvisning | null): MenerOmVarselet | undefined {
+    if (!brevet) return undefined;
+    const ment = new Set(
+      this.innsigelseneI(brevet.kilde.dokument, p).map((q) =>
+        'mener' in q ? (q.mener ?? 'for_sent') : 'for_sent'
+      )
+    );
+    return ment.size === 1 ? [...ment][0] : undefined;
   }
 
   /**
@@ -259,7 +277,7 @@ export class Blankettbygger {
     if (utelates(p, this.t)) return null;
     const foer = this.innsigelsen(p);
     if (!p.iTide)
-      return standpunktsledd(...ORD.forSent(om, foer, foelgen, 'mener' in p ? p.mener : undefined));
+      return standpunktsledd(...ORD.forSent(om, foer, foelgen, p.mener, this.mente(p, foer)));
     return standpunktsledd(
       ...(foer
         ? p.hjemmel.startsWith('34.')
@@ -269,6 +287,12 @@ export class Blankettbygger {
           ? ORD.ingenInnsigelse(p.hjemmel)
           : ORD.gjoerIkkeGjeldende(om))
     );
+  }
+
+  /** Brevet med kravet saken har når svaret bare gjelder et varsel, eller `null` (VS-U163 punkt 2, VS-U164). */
+  kravetSvaretIkkeGjelder(s: Pick<Svar, 'spor' | 'gjelder'>): Brevhenvisning | null {
+    const krav = erKravspor(s.spor) ? this.t.saken.gjeldendeKrav[s.spor] : null;
+    return krav === null || krav === s.gjelder ? null : this.brevetMed(krav);
   }
 
   /** «Kravet erstatter totalentreprenørens krav i brev 3 av <dato>.» (BL-24), eller ingenting. */

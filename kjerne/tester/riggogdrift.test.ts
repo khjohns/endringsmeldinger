@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { postene, kraveneISaken } from '../kommandoer/poster.ts';
+import { kraveneISaken } from '../kommandoer/poster.ts';
 import { minnebane } from './bane.ts';
 import { sakskodeFra } from './brukerforloep.ts';
 import { kjoer } from './kjoerer.ts';
@@ -352,23 +352,16 @@ it('eget varsel om rigg og drift, svar for seg, nytt krav og trekk', () => {
   expect(s.u().forstaatt).toBe(true);
 });
 
-it('endringsordren avviser oppgjør av rigg og drift med en grunn til steg 6', () => {
+it('en sak med en kravpost for rigg og drift avvises når byggherren velger den, og ikke når kravposten er trukket', () => {
   const s = medSak();
   s.send('TE', vederlagskrav([rigg]));
-  expect(
-    postene(
-      [],
-      [],
-      [{ omtalt: 'Saken', kravene: kraveneISaken(s.u()), enighet: null, bestridt: [] }],
-      s.kontekst('BH')
-    )
-  ).toMatchObject({
-    feil: 'REGELBRUDD',
-    avvisning: {
-      regel: 'RIGG_OG_DRIFT_I_ENDRINGSORDREN',
-      melding: expect.stringContaining('rigg og drift'),
-    },
+  expect(kraveneISaken(s.u(), 'sak KOE-17')).toEqual({
+    regel: 'RIGG_OG_DRIFT_I_ENDRINGSORDREN',
+    melding:
+      'Vederlagskravet i sak KOE-17 har en kravpost for rigg og drift i forlenget byggetid. Endringsordren kan ennå ikke gjøre den opp.',
   });
+  s.send('TE', { type: 'trekk', spor: 'vederlag' });
+  expect(kraveneISaken(s.u(), 'sak KOE-17')).toEqual([]);
 });
 
 const produktivitet = {

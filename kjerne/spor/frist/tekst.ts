@@ -404,13 +404,15 @@ function omRettidigheten(
   const standpunktet = b.rettidigheten(p, om);
   if (!standpunktet) return [];
   const del = { gjelder: s.id, punkt: p.hjemmel };
+  const kravet = b.kravetSvaretIkkeGjelder(s);
+  const foelgen = kravet ? BLANKETT.varseletGirIkkeKrav(kravet) : [BLANKETT.kravetErTapt];
   return [
     {
       ...del,
       overskrift: erVarselet ? BLANKETT.varsel : BLANKETT.svaretPaaForesporselen,
       ledetekst: erVarselet ? BLANKETT.varselet : BLANKETT.svaret,
       tillegg: bestemmelsen(p.hjemmel),
-      tekst: [...standpunktet, ...(p.iTide ? [] : ledd(BLANKETT.kravetErTapt))],
+      tekst: [...standpunktet, ...(p.iTide ? [] : ledd(...foelgen))],
       ...(p.iTide ? {} : { innsigelse: forutsetningen(del, erVarselet ? '33.4' : '33.6.2') }),
       ubetinget: erUbetinget(s, p),
     },

@@ -135,7 +135,17 @@ export interface Beloepene {
 export interface VederlagetISakslisten {
   krav: Beloepene | null;
   /** Beløpet er det byggherren godkjenner om ingen påberopelse fører fram (OV-U31). */
-  svar: (Beloepene & { resultat: Vederlagsresultat; subsidiaert: boolean }) | null;
+  svar:
+    | (Beloepene & {
+        resultat: Vederlagsresultat;
+        subsidiaert: boolean;
+        /**
+         * Betegnelsene på kravpostene i kravet som gjelder, der byggherren har bedt om tilbud
+         * (OV-U115 punkt 5a og 25). Feltet mangler når ingen venter.
+         */
+        venter_paa_tilbud?: string[];
+      })
+    | null;
   /**
    * `uten_fast_beloep` er betegnelsene på kravpostene uten fast beløp i det første laget, som
    * `beloep` ikke regner med (OV-U73, svar 6 A i #1663).
@@ -172,7 +182,13 @@ function vederlagssvaretISakslisten(u: Utledning): VederlagetISakslisten['svar']
   const svar = saken.spor.vederlag.gjeldendeSvar;
   const poster = (svar?.standpunkter ?? []).filter((p) => p.art === 'beloep');
   if (!svar || !poster.length) return null;
+  const { gjeldendeKrav, gjeldendeSvar } = u.spor.vederlag;
+  const venter =
+    gjeldendeKrav && gjeldendeSvar?.gjelder === gjeldendeKrav.id
+      ? kravposterI(gjeldendeKrav).filter((p) => venterPaaTilbud(gjeldendeSvar, p.id))
+      : [];
   return {
+    ...(venter.length ? { venter_paa_tilbud: venter.map((p) => p.betegnelse) } : {}),
     resultat: poster[0]!.resultat,
     ...beloepene(fasteBeloepISvaret(svar)),
     subsidiaert: poster.some((p) => standpunktetErSubsidiaert(saken, 'vederlag', p.id)),

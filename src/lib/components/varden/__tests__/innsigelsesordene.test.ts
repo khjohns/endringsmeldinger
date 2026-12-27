@@ -94,10 +94,10 @@ describe.each([
     );
     // Aksepten (`Sporlesing.svelte`).
     const paaberopt = paaberopteVarsler(svaret);
-    expect(paaberopt).toEqual(['34.4']);
-    expect(STILLING.omfatter(paaberopt[0]!, 'vederlag').replaceAll(' ', ' ')).toContain(
-      `at ${IKKE_VARSLET} (punkt 34.4).`
-    );
+    expect(paaberopt).toEqual([{ hjemmel: '34.4', mener: 'for_sent' }]);
+    expect(
+      STILLING.omfatter('34.4', 'vederlag', paaberopt[0]!.mener).replaceAll(' ', ' ')
+    ).toContain(`at ${IKKE_VARSLET} (punkt 34.4).`);
   });
 
   it('oppgivelsen viser til brevet med innsigelsen, og visningen gjengir den slik den var der (VS-U63, MM-U50)', async () => {

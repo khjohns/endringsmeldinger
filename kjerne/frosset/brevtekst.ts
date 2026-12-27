@@ -851,16 +851,12 @@ export function endringsordretekst(
     return funnet;
   };
   const linjen = (
-    ordene: Record<'kravpost' | 'produktivitet' | 'frist', (...x: string[]) => string>,
+    ordene: Record<'kravpost' | 'frist', (...x: string[]) => string>,
     gjelder: string,
     saerskilt?: 'produktivitet'
   ) => {
     const { k, sak } = kravet(gjelder, saerskilt);
-    return k.spor === 'frist'
-      ? ordene.frist(sak)
-      : k.saerskilt
-        ? ordene.produktivitet(sak)
-        : ordene.kravpost(k.betegnelse ?? '', sak);
+    return k.spor === 'frist' ? ordene.frist(sak) : ordene.kravpost(k.betegnelse ?? '', sak);
   };
   const p = ord.poster;
   // EO-U49 punkt 39 og 40, EO-U73 ledd 2: det posten erstatter, og det den blir.

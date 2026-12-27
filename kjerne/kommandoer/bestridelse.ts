@@ -204,9 +204,7 @@ export function bestridelsen(
       ? ENDRINGSORDRENS_ORD.bestridt.post(postensNavn(utsagnene.values(), x))
       : kravet!.k.spor === 'frist'
         ? ENDRINGSORDRENS_ORD.bestridt.avslag.frist(kravet!.sak)
-        : kravet!.k.saerskilt
-          ? ENDRINGSORDRENS_ORD.bestridt.avslag.produktivitet(kravet!.sak)
-          : ENDRINGSORDRENS_ORD.bestridt.avslag.kravpost(kravet!.k.betegnelse ?? '', kravet!.sak);
+        : ENDRINGSORDRENS_ORD.bestridt.avslag.kravpost(kravet!.k.betegnelse ?? '', kravet!.sak);
 
   // Kravet hvert avslag gjelder, i sakene endringsordren omfatter, for sporet, omtalen og postene
   // avslaget lot stå (EO-U73 ledd 1).
@@ -218,7 +216,9 @@ export function bestridelsen(
     for (const sakId of endringsordreutsagnet.omfatter) {
       const s = andre(sakId);
       if ('regel' in s) return s;
-      for (const kravet of kraveneISaken(s.u))
+      const kravene = kraveneISaken(s.u, s.omtalt);
+      if (!Array.isArray(kravene)) return kravene;
+      for (const kravet of kravene)
         avslaatt.set(kravetsNoekkel(kravet.gjelder, kravet.saerskilt), {
           k: kravet,
           sak: s.omtalt,

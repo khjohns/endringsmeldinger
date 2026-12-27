@@ -14,7 +14,7 @@ import type { Part } from '#kjerne/typer.ts';
  * Formen på utkastene. Øk tallet når valgene i et skjema endres, så et eldre utkast ikke gir et
  * brev med feil valg eller beløp. `lagredeutkast.test.ts` feiler når formen er endret.
  */
-export const UTKASTFORMAT = 3;
+export const UTKASTFORMAT = 4;
 
 interface Lagret {
   format: number;

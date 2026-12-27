@@ -57,7 +57,7 @@ describe('brevet i skjemaene for datoen har én dato (#3480)', () => {
   });
 
   it('kunnskapsdatoen: korrespondanse lagt til står med dagen den ble sendt, uten dagen den ble lagt til', () => {
-    expect(TEKSTER.KUNNSKAPSDATO.varselet(brev(lagtTil, '2026-12-24T10:00:00Z'))).toBe(
+    expect(TEKSTER.KUNNSKAPSDATO.varselet(brev(lagtTil, '2026-12-24T10:00:00Z'), null)).toBe(
       'Varselet etter punkt\u00a034.1.3 i totalentreprenørens brev av 20. august 2026'
     );
   });
@@ -66,7 +66,7 @@ describe('brevet i skjemaene for datoen har én dato (#3480)', () => {
     expect(TEKSTER.KORRIGERING.brevet(brev(sendt, '2026-10-01T10:00:00Z'))).toBe(
       'Brev 1 av 1. oktober 2026'
     );
-    expect(TEKSTER.KUNNSKAPSDATO.varselet(brev(sendt, '2026-10-01T10:00:00Z'))).toBe(
+    expect(TEKSTER.KUNNSKAPSDATO.varselet(brev(sendt, '2026-10-01T10:00:00Z'), null)).toBe(
       'Varselet etter punkt\u00a034.1.3 i brev 1 av 1. oktober 2026'
     );
   });

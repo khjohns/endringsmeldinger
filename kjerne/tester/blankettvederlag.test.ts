@@ -140,12 +140,12 @@ describe('kravet (eksempel 1 og 2)', () => {
     expect(linjer).toContain('Kostnadsoverslag 90 000 kr');
     expect(linjer).toContain('\tSum krevd med fast beløp\t\t315 000 kr');
     expect(linjer).toContain(
-      'Totalentreprenøren krever i tillegg oppgjør etter regning for P2. Den særskilte vederlagsjusteringen kommer i tillegg til P1, P2 og P3 og er med i summen. Kravet for P2 er ikke et tilbud, fordi P2 gjøres opp etter en beregningsregel.'
+      'Totalentreprenøren krever i tillegg oppgjør etter regning for P2. Den særskilte vederlagsjusteringen i P4 kommer i tillegg til P1, P2 og P3 og er med i summen. Kravet for P2 er ikke et tilbud, fordi P2 gjøres opp etter en beregningsregel.'
     );
   });
 
   it('den særskilte justeringen kommer i tillegg også når ingen kravpost har beløp (OV-U115 punkt 3)', () => {
-    const tillegget = 'Den særskilte vederlagsjusteringen kommer i tillegg til P1';
+    const tillegget = 'Den særskilte vederlagsjusteringen i P2 kommer i tillegg til P1';
     const medSaerskilt = medKravet([REGNING, PRODUKTIVITET], {}, PAABEROPELSE).krav;
     expect(delen(medSaerskilt, 'Vederlagsjustering')).toContain(
       `${tillegget}. Kravet for P1 er ikke et tilbud, fordi P1 gjøres opp etter en beregningsregel.`
@@ -154,6 +154,25 @@ describe('kravet (eksempel 1 og 2)', () => {
     // OV-U115 punkt 4: et krav med bare tilbud har ingen setning om beregningsregelen.
     expect(delen(medKravet([FAST_P1, PRODUKTIVITET]).krav, 'Vederlagsjustering')).toContain(
       `${tillegget} og er med i summen.`
+    );
+  });
+
+  it('med flere særskilte kravposter sier brevet hvilke de er, og hvilke som er med i summen (OV-U152)', () => {
+    const utenBeloep = {
+      ...REGNING,
+      beskrivelse: 'Nedsatt produktivitet for betong',
+      saerskilt: 'produktivitet',
+    };
+    const setningen = (kravposter: Data[]) =>
+      delen(medKravet(kravposter, {}, PAABEROPELSE).krav, 'Vederlagsjustering').join('\n');
+    expect(setningen([FAST_P1, PRODUKTIVITET, PRODUKTIVITET])).toContain(
+      'Den særskilte vederlagsjusteringen i P2 og P3 kommer i tillegg til P1 og er med i summen.'
+    );
+    expect(setningen([FAST_P1, PRODUKTIVITET, utenBeloep])).toContain(
+      'Den særskilte vederlagsjusteringen i P2 og P3 kommer i tillegg til P1, og P2 er med i summen.'
+    );
+    expect(setningen([FAST_P1, FAST_P2, utenBeloep, utenBeloep])).toContain(
+      'Den særskilte vederlagsjusteringen i P3 og P4 kommer i tillegg til P1 og P2.'
     );
   });
 
@@ -417,7 +436,7 @@ describe('svaret på varslene om enhetsprisene for seg (VS-U146 punkt 16 og V7)'
     });
     expect(linjene(r).filter((l) => /^[23] .*\t/.test(l))).toEqual([
       '2 Varsel om justering av enhetsprisene\tVarsel om justering av enhetsprisene\tByggherren gjør gjeldende at varselet etter punkt 34.3.3 kom for sent. Byggherren godtar at enhetsprisene justeres hvis byggherren har risikoen og innsigelsen etter punkt 34.3.3 ikke fører frem.',
-      '3 Varsel om justering av enhetsprisene\tVarsel om justering av enhetsprisene\tByggherren har ingen innsigelse mot varselet etter punkt 34.3.3. Byggherren bestrider at enhetsprisene skal justeres.',
+      '3 Varsel om justering av enhetsprisene\tVarsel om justering av enhetsprisene\tByggherren bestrider at enhetsprisene skal justeres.',
     ]);
   });
 });

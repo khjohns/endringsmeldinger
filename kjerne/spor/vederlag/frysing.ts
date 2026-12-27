@@ -38,6 +38,7 @@ import {
   type VarselIKravet,
 } from '../../frosset/byggeklosser.ts';
 import {
+  avslaarJusteringenISvaret,
   krevdIKravposten,
   kravposterI,
   justerteEnhetspriser,
@@ -152,9 +153,9 @@ function vederlagsvirkninger(
 }
 
 /**
- * VS-U79, VS-U77 punkt 30: i svaret på varselet etter § 34.3.3 står innsigelsen prinsipalt og
- * standpunktet til justeringen subsidiært, i lagene etter `lagIKravposten` (VS-U4). Uten
- * innsigelse står justeringen i det første laget. Standpunktet til varselet etter § 34.4 har
+ * VS-U79, VS-U77 punkt 30, VS-U158: i svaret på varselet etter § 34.3.3 står innsigelsen og
+ * standpunktet til justeringen i lagene etter `lagIKravposten`. Uten innsigelse står justeringen i
+ * det første laget. Standpunktet til varselet etter § 34.4 har
  * ingen virkning (KA-U64). Sier svaret ikke noe om varselet, står innsigelsen fra svaret før
  * når varselet er i `forSentFoer` (VS-U80, VS-U81).
  */
@@ -182,21 +183,17 @@ function virkningerISvaretPaaVarselet(
     const justeringen = standpunktene.find((s) => s.art === 'justering');
     const lag = lagIKravposten(
       {
-        godtarRegelen: true,
         varselForSent: varselet
           ? varselet.art === 'rettidighet' && varselet.hjemmel === '34.3.3' && !varselet.iTide
           : justeringen?.art === 'justering' && forSentFoer.has(justeringen.gjelder),
-        justering: justeringen !== undefined,
+        godtarJusteringen: justeringen?.art === 'justering' ? justeringen.godtar : null,
       },
       foersteLagForPostene
     );
     return standpunktene.map((s) => ({
       standpunkt: s.id,
       art: s.art,
-      virkning:
-        s.art === 'justering'
-          ? (lag?.justeringen ?? foersteLagForPostene)
-          : (lag?.varselet ?? 'uten_virkning'),
+      virkning: s.art === 'justering' ? lag.justeringen : (lag.varselet ?? 'uten_virkning'),
     }));
   });
   return hovedvarselet
@@ -235,15 +232,8 @@ function formlagene(
       (regel.kravetsForm === 'justerte_enhetspriser' ||
         regel.hvisKravetsOppgjoersform === 'justerte_enhetspriser' ||
         regel.oensketJustert === true);
-    const avslag =
-      regel.kravetsForm === 'justerte_enhetspriser' &&
-      ((justeringen?.art === 'justering' && !justeringen.godtar) ||
-        (regel.kreverTilbud &&
-          regel.oensket === 'enhetspriser' &&
-          !regel.oensketJustert &&
-          !regel.hvisKravetsForm)) &&
-      (v6 || v7);
-    const ledd = formrekkefolgen(regel.hvisKravetsForm === true, Boolean(avslag), v6, v7);
+    const avslag = avslaarJusteringenISvaret(alle) && (v6 || v7);
+    const ledd = formrekkefolgen(regel.hvisKravetsForm === true, avslag, v6, v7);
     const foerste = foersteFor(regel.gjelder);
     const etter = (vilkaar: (typeof ledd)[number]) => foerste + ledd.indexOf(vilkaar) + 1;
     if (!regel.aksepterer) ut.set(regel.id, foerste);

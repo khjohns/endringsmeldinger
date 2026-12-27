@@ -17,12 +17,14 @@
 | [6b. Dagene](6b-dagene.svg) | VS-U146 (V3 og V4), VS-U154 og VS-U163 | «Løsningen i dag» er tatt ut. Forespørselen er et brev. Partene avgjør om punkt 33.6.2 hindrer innsigelsen mot dagene i svaret (svar 67 B). 26.12: Taushet gjør at dagene det ble spurt om, tapes (svar 76 D) |
 | [6c. Byggherrens svarplikt](6c-byggherrens-svarplikt.svg) | VS-U146 punkt 18 | «Løsningen i dag» er tatt ut |
 | [8. Ett forhold eller to](8-ett-forhold-eller-to.png) | VS-U163 punkt 1, 3 og 6 | Ny 26.12 |
+| [9a. Forholdet og kravene](9a-forholdet-og-kravene.svg) | VS-U146 punkt 12, 19 og 20, GR-U34, GR-U41 punkt 3, KA-U88 punkt 12 og OV-U144 punkt 3 | Ny 27.12 (#3623). Et nytt krav i boks 5 er ikke avgjort |
+| [9b. Nytt krav etter en godtatt innsigelse](9b-nytt-krav-etter-godtatt-innsigelse.svg) | Ikke avgjort (spørsmål 6 i #3623) | Ny 27.12. Viser alternativ A, slik det er bygget |
 
 Tegningene 8a og 8b og to skisser av skjemaene i utkastet til vedtaks-PR-en viste flere grunner etter punkt 33.4 og delte dagene. De er tatt ut etter svar 76 D.
 
 ## Når et vedtak endrer noe en tegning viser
 
-Tegningen rettes i samme PR, og kolonnen med vedtakene oppdateres ([vedtaks-PR-en](../../../../.claude/skills/vedtak/vedtaks-pr.md)). Tegningene i PNG lages av HTML-filen med samme navn.
+Tegningen rettes i samme PR, og kolonnen med vedtakene oppdateres ([vedtaks-PR-en](../../../../.claude/skills/vedtak/vedtaks-pr.md)). Tegningene i PNG lages av HTML-filen med samme navn, og for 9a og 9b av SVG-filen.
 
 ## Kontrollen, ledd for ledd
 

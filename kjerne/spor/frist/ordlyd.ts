@@ -124,6 +124,12 @@ export const FRISTEN_I_BLANKETTEN = {
   ],
   /** Følgen etter punkt 33.4 og 33.6.2 (BL-7, eksempel 11). */
   kravetErTapt: ` Byggherren mener derfor at kravet om ${KRAVET_OM_FRIST} er tapt.`,
+  /** Følgen etter punkt 33.4 når saken har et krav svaret ikke gjelder (VS-U163 punkt 2). */
+  varseletGirIkkeKrav: (kravet: Blankettledd): Setning => [
+    ` Byggherren mener derfor at totalentreprenøren har tapt retten til å kreve ${KRAVET_OM_FRIST} på grunnlag av varselet. Svaret gjelder ikke kravet om ${KRAVET_OM_FRIST} i `,
+    kravet,
+    '.',
+  ],
   ikkeSvar: (brevet: Blankettledd): Setning => [
     'Byggherren gjør gjeldende at totalentreprenørens begrunnelse i ',
     brevet,

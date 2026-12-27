@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1608" width="720" height="1608" font-family="Inter, Arial, Helvetica, sans-serif">
+<title>Forholdet: tilstandene, og hva som skjer med kravene</title>
+<defs><marker id="p" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 z" fill="#5b6470"/></marker></defs>
+<rect width="720" height="1608" fill="#fff"/>
+<text x="24" y="50" font-size="40" fill="#16202c" font-weight="700" text-anchor="start">Forholdet og kravene</text>
+<text x="24" y="90" font-size="26" fill="#5b6470" text-anchor="start">Hver boks sier hvor forholdet står, og hva som</text>
+<text x="24" y="124" font-size="26" fill="#5b6470" text-anchor="start">da skjer med kravene om vederlag og frist.</text>
+<rect x="24" y="146" width="24" height="24" rx="4" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<text x="56" y="167" font-size="23" fill="#5b6470" text-anchor="start">Totalentreprenøren</text>
+<rect x="302" y="146" width="24" height="24" rx="4" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
+<text x="334" y="167" font-size="23" fill="#5b6470" text-anchor="start">Byggherren</text>
+<rect x="490" y="146" width="24" height="24" rx="4" fill="#eceff2" stroke="#2f3b48" stroke-width="2"/>
+<text x="522" y="167" font-size="23" fill="#5b6470" text-anchor="start">Nytt krav: ny sak</text>
+<rect x="24" y="196" width="672" height="112" rx="8" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<text x="38" y="232" font-size="26" fill="#16202c" font-weight="700" text-anchor="start">1  Påberopt, ikke besvart</text>
+<text x="38" y="268" font-size="24" fill="#16202c" text-anchor="start">Kravene står. Sammenfall om dem er betinget.</text>
+<path d="M360,308 V386" fill="none" stroke="#5b6470" stroke-width="3.5" marker-end="url(#p)"/>
+<path d="M360,340 H130 V386" fill="none" stroke="#5b6470" stroke-width="3.5" marker-end="url(#p)"/>
+<path d="M360,340 H590 V386" fill="none" stroke="#5b6470" stroke-width="3.5" marker-end="url(#p)"/>
+<text x="376" y="332" font-size="24" fill="#8a6a14" font-weight="700" text-anchor="start">Byggherren svarer</text>
+<rect x="24" y="392" width="212" height="296" rx="8" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
+<text x="38" y="428" font-size="26" fill="#16202c" font-weight="700" text-anchor="start">2  Avklart</text>
+<text x="38" y="464" font-size="24" fill="#16202c" text-anchor="start">Byggherren er</text>
+<text x="38" y="494" font-size="24" fill="#16202c" text-anchor="start">enig, eller fra-</text>
+<text x="38" y="524" font-size="24" fill="#16202c" text-anchor="start">faller pålegget.</text>
+<text x="38" y="554" font-size="24" fill="#16202c" text-anchor="start"></text>
+<text x="38" y="584" font-size="24" fill="#16202c" text-anchor="start">Kravene står.</text>
+<text x="38" y="614" font-size="24" fill="#16202c" text-anchor="start">Sammenfall</text>
+<text x="38" y="644" font-size="24" fill="#16202c" text-anchor="start">gjelder.</text>
+<rect x="254" y="392" width="212" height="296" rx="8" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
+<text x="268" y="428" font-size="26" fill="#16202c" font-weight="700" text-anchor="start">3  Avslag</text>
+<text x="268" y="464" font-size="24" fill="#16202c" text-anchor="start">Med eller uten</text>
+<text x="268" y="494" font-size="24" fill="#16202c" text-anchor="start">innsigelse mot</text>
+<text x="268" y="524" font-size="24" fill="#16202c" text-anchor="start">varselet.</text>
+<text x="268" y="554" font-size="24" fill="#16202c" text-anchor="start"></text>
+<text x="268" y="584" font-size="24" fill="#16202c" text-anchor="start">Kravene står.</text>
+<text x="268" y="614" font-size="24" fill="#16202c" text-anchor="start">Sammenfall</text>
+<text x="268" y="644" font-size="24" fill="#16202c" text-anchor="start">er betinget.</text>
+<rect x="484" y="392" width="212" height="296" rx="8" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
+<text x="498" y="428" font-size="26" fill="#16202c" font-weight="700" text-anchor="start">4  For sent</text>
+<text x="498" y="464" font-size="24" fill="#16202c" text-anchor="start">Varselet kom</text>
+<text x="498" y="494" font-size="24" fill="#16202c" text-anchor="start">for sent. Ellers</text>
+<text x="498" y="524" font-size="24" fill="#16202c" text-anchor="start">som i 2.</text>
+<text x="498" y="554" font-size="24" fill="#16202c" text-anchor="start"></text>
+<text x="498" y="584" font-size="24" fill="#16202c" text-anchor="start">Kravene står.</text>
+<text x="498" y="614" font-size="24" fill="#16202c" text-anchor="start">Sammenfall</text>
+<text x="498" y="644" font-size="24" fill="#16202c" text-anchor="start">er betinget.</text>
+<path d="M156,688 V844" fill="none" stroke="#5b6470" stroke-width="3.5" marker-end="url(#p)"/>
+<path d="M360,688 V844" fill="none" stroke="#5b6470" stroke-width="3.5" marker-end="url(#p)"/>
+<path d="M560,688 V844" fill="none" stroke="#5b6470" stroke-width="3.5" marker-end="url(#p)"/>
+<text x="144" y="746" font-size="23" fill="#8a6a14" font-weight="700" text-anchor="end">Endrings-</text>
+<text x="144" y="774" font-size="23" fill="#8a6a14" font-weight="700" text-anchor="end">ordre</text>
+<text x="348" y="746" font-size="23" fill="#2b568c" font-weight="700" text-anchor="end">Godtar</text>
+<text x="348" y="774" font-size="23" fill="#2b568c" font-weight="700" text-anchor="end">avslaget</text>
+<text x="548" y="746" font-size="23" fill="#2b568c" font-weight="700" text-anchor="end">Godtar</text>
+<text x="548" y="774" font-size="23" fill="#2b568c" font-weight="700" text-anchor="end">innsigelsen</text>
+<path d="M664,850 V696" fill="none" stroke="#5b6470" stroke-width="3.5" marker-end="url(#p)" stroke-dasharray="9 7"/>
+<rect x="24" y="850" width="212" height="300" rx="8" fill="#eceff2" stroke="#2f3b48" stroke-width="2"/>
+<text x="38" y="886" font-size="26" fill="#16202c" font-weight="700" text-anchor="start">7  Stengt</text>
+<text x="38" y="922" font-size="24" fill="#16202c" text-anchor="start">Endringsordren</text>
+<text x="38" y="952" font-size="24" fill="#16202c" text-anchor="start">omfatter saken.</text>
+<text x="38" y="982" font-size="24" fill="#16202c" text-anchor="start"></text>
+<text x="38" y="1012" font-size="24" fill="#16202c" text-anchor="start">Nytt krav bare</text>
+<text x="38" y="1042" font-size="24" fill="#16202c" text-anchor="start">i en ny sak.</text>
+<rect x="254" y="850" width="212" height="300" rx="8" fill="#eceff2" stroke="#2f3b48" stroke-width="2"/>
+<text x="268" y="886" font-size="26" fill="#16202c" font-weight="700" text-anchor="start">6  Avsluttet</text>
+<text x="268" y="922" font-size="24" fill="#16202c" text-anchor="start">Avslaget er god-</text>
+<text x="268" y="952" font-size="24" fill="#16202c" text-anchor="start">tatt, eller på-</text>
+<text x="268" y="982" font-size="24" fill="#16202c" text-anchor="start">beropelsen er</text>
+<text x="268" y="1012" font-size="24" fill="#16202c" text-anchor="start">trukket.</text>
+<text x="268" y="1042" font-size="24" fill="#16202c" text-anchor="start"></text>
+<text x="268" y="1072" font-size="24" fill="#16202c" text-anchor="start">Kravene faller</text>
+<text x="268" y="1102" font-size="24" fill="#16202c" text-anchor="start">bort.</text>
+<rect x="484" y="850" width="212" height="300" rx="8" fill="#fff" stroke="#b3261e" stroke-width="4"/>
+<text x="498" y="886" font-size="26" fill="#16202c" font-weight="700" text-anchor="start">5  Åpen, men</text>
+<text x="498" y="917" font-size="26" fill="#16202c" font-weight="700" text-anchor="start">kravene falt</text>
+<text x="498" y="953" font-size="24" fill="#16202c" text-anchor="start">Innsigelsen er</text>
+<text x="498" y="983" font-size="24" fill="#16202c" text-anchor="start">godtatt. Kravene</text>
+<text x="498" y="1013" font-size="24" fill="#16202c" text-anchor="start">som var sendt,</text>
+<text x="498" y="1043" font-size="24" fill="#16202c" text-anchor="start">faller bort.</text>
+<text x="498" y="1073" font-size="24" fill="#16202c" text-anchor="start">Nytt krav:</text>
+<text x="498" y="1103" font-size="24" fill="#16202c" text-anchor="start">spørsmål 6.</text>
+<text x="696" y="1184" font-size="21" fill="#5b6470" text-anchor="end">Stiplet pil: Byggherren svarer på nytt, og saken går til 2, 3 eller 4.</text>
+<rect x="24" y="1212" width="672" height="372" rx="8" fill="#fff" stroke="#6c7580" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="42" y="1254" font-size="28" fill="#16202c" font-weight="700" text-anchor="start">Kan også skje når saken er åpen (1–5)</text>
+<rect x="42" y="1280" width="22" height="22" rx="4" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<text x="76" y="1300" font-size="25" fill="#16202c" font-weight="700" text-anchor="start">Ny versjon av påberopelsen</text>
+<text x="76" y="1331" font-size="24" fill="#16202c" text-anchor="start">→ til 1. Kravene som står, står fortsatt</text>
+<rect x="42" y="1351" width="22" height="22" rx="4" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
+<text x="76" y="1371" font-size="25" fill="#16202c" font-weight="700" text-anchor="start">Nytt svar fra byggherren</text>
+<text x="76" y="1402" font-size="24" fill="#16202c" text-anchor="start">→ til 2, 3 eller 4</text>
+<rect x="42" y="1422" width="22" height="22" rx="4" fill="#e4edf8" stroke="#2b568c" stroke-width="2"/>
+<text x="76" y="1442" font-size="25" fill="#16202c" font-weight="700" text-anchor="start">Totalentreprenøren trekker</text>
+<text x="76" y="1473" font-size="24" fill="#16202c" text-anchor="start">→ til 6. Alle kravene faller bort</text>
+<rect x="42" y="1493" width="22" height="22" rx="4" fill="#fbf1d9" stroke="#8a6a14" stroke-width="2"/>
+<text x="76" y="1513" font-size="25" fill="#16202c" font-weight="700" text-anchor="start">Endringsordre som omfatter saken</text>
+<text x="76" y="1544" font-size="24" fill="#16202c" text-anchor="start">→ til 7</text>
+</svg>

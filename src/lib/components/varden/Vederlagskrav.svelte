@@ -28,6 +28,7 @@
   } from '#lib/kjernesak/kontekst.svelte.ts';
   import {
     betegnelsenPaa,
+    utgifteneIVarselet,
     varselvalgetForKravposten,
     varsleneSomKanVelgesEtter,
     type ValgbartIVederlaget,
@@ -65,13 +66,12 @@
     kalenderdager,
     KRAVSKJEMA,
     KUNNSKAPSDATO,
-    OPPGITT,
+    klarOverUtgiftene,
     VARSELVALGET,
   } from './tekster';
   import {
     DETTE_KRAVET,
     PNS_GRENSE,
-    byggerKravetPaa,
     fordelingenPaaPns,
     fraKravpost,
     harBeloep,
@@ -146,7 +146,7 @@
     const alle = varsleneSomKanVelgesEtter(u, '34.1.2');
     return {
       varslene: alle,
-      uansett: alle.filter((x) => byggerKravetPaa(u, x)).map((x) => x.valg.varsel),
+      uansett: alle.filter((x) => x.byggerPaaUansett).map((x) => x.valg.varsel),
     };
   });
   const kanOppgisIEgetBrev = (varsel: string) =>
@@ -513,7 +513,7 @@
         ? [
             {
               naar: p.klarOver,
-              hva: OPPGITT.klar_over_utgiftene,
+              hva: klarOverUtgiftene(p.saerskilt ?? 'produktivitet'),
               kilde: KRAVSKJEMA.oppgisIKravet,
             },
           ]
@@ -763,8 +763,12 @@
 {#snippet kunnskapsdatoen(x: ValgbartIVederlaget)}
   <p class={x.klarOverUtgiftene ? 'dempet' : 'virkning'}>
     {x.klarOverUtgiftene
-      ? KRAVSKJEMA.klarOverUtgiftene(x.klarOverUtgiftene, oppgittI(x))
-      : KUNNSKAPSDATO.fast(null)}
+      ? KRAVSKJEMA.klarOverUtgiftene(
+          x.klarOverUtgiftene,
+          oppgittI(x),
+          utgifteneIVarselet(u, x.valg.varsel)
+        )
+      : KUNNSKAPSDATO.ikkeOppgittFoer}
   </p>
   {#if onkunnskapsdato && kanOppgisIEgetBrev(x.valg.varsel)}
     <Knapp variant="lenke" iFlukt onclick={() => onkunnskapsdato(x.valg.varsel)}

@@ -281,3 +281,120 @@ describe('svaret på fristen etter forholdet i samme brev', () => {
     );
   });
 });
+
+describe('svaret for seg på et varsel sendt etter kravet sier ikke at kravet er tapt (VS-U163 punkt 2, VS-U164)', () => {
+  const varselene = {
+    '33.4': {
+      spor: 'frist',
+      krav: FRISTKRAV,
+      tapt: (brevet: string) =>
+        `Varselet punkt 33.4 Byggherren gjør gjeldende at varselet i ${brevet} kom for sent. Byggherren mener derfor at kravet om fristforlengelse er tapt.`,
+      avgrenset: (brevet: string, kravet: string) =>
+        `Varselet punkt 33.4 Byggherren gjør gjeldende at varselet i ${brevet} kom for sent. Byggherren mener derfor at totalentreprenøren har tapt retten til å kreve fristforlengelse på grunnlag av varselet. Svaret gjelder ikke kravet om fristforlengelse i ${kravet}.`,
+    },
+    '34.1.2': {
+      spor: 'vederlag',
+      krav: vederlagskrav([fastSum('Spunt', 100000)]),
+      tapt: (brevet: string) =>
+        `Byggherren svarer på varselet om vederlagsjustering i ${brevet}.\n\nVarselet punkt 34.1.2 annet ledd Byggherren gjør gjeldende at varselet kom for sent og at kravet på vederlagsjustering derfor er tapt.`,
+      avgrenset: (brevet: string, kravet: string) =>
+        `Byggherren svarer på varselet om vederlagsjustering i ${brevet}.\n\nVarselet punkt 34.1.2 annet ledd Byggherren gjør gjeldende at varselet kom for sent og at totalentreprenøren derfor har tapt retten til å kreve vederlagsjustering på grunnlag av varselet. Svaret gjelder ikke kravet på vederlagsjustering i ${kravet}.`,
+    },
+  } as const;
+  const brev2 = 'brev 2 av 3. oktober 2026';
+  const brev3 = 'brev 3 av 4. oktober 2026';
+
+  /** Forholdet, og så det som står i `foer`, og varselet etter `hjemmel`. */
+  function medVarselet(hjemmel: keyof typeof varselene, foer: (s: Saken) => void) {
+    const s = sviktUtenKrav();
+    foer(s);
+    const rad = s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel }] });
+    return { s, varsel: (rad.data.utsagn as Data[])[0]!.id as string };
+  }
+  function sviktUtenKrav() {
+    const s = sak();
+    s.send('TE', {
+      ...PAABEROPELSE,
+      innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
+    });
+    return s;
+  }
+  const paaVarselet = (spor: 'frist' | 'vederlag', varsel: string, rest: Data = {}) =>
+    svar(spor, varsel, { varslet_i_tide: false, ...rest }, {}, null);
+
+  describe.each(['33.4', '34.1.2'] as const)('etter punkt %s', (hjemmel) => {
+    const { spor, krav, tapt, avgrenset } = varselene[hjemmel];
+
+    it('uten et krav i saken er kravet tapt', () => {
+      const { s, varsel } = medVarselet(hjemmel, () => {});
+      const tekst = brevet(svarbrev(s, paaVarselet(spor, varsel)));
+      expect(tekst).toContain(tapt(brev2));
+      expect(tekst).not.toContain('Svaret gjelder ikke');
+    });
+
+    it('med et krav som er sendt før varselet, gjelder følgen varselet, og svaret ikke kravet', () => {
+      const { s, varsel } = medVarselet(hjemmel, (x) => x.send('TE', krav));
+      const tekst = brevet(svarbrev(s, paaVarselet(spor, varsel)));
+      expect(tekst).toContain(avgrenset(brev3, brev2));
+      expect(tekst).not.toMatch(/krav\S* (på|om) \S+ (derfor )?er tapt/);
+      expect(s.u().spor[spor].gjeldendeSvar, 'kravet er fortsatt ubesvart').toBeNull();
+    });
+
+    it('er kravet trukket før varselet, er det ikke noe krav å avgrense mot', () => {
+      const { s, varsel } = medVarselet(hjemmel, (x) => {
+        x.send('TE', krav);
+        x.send('TE', { type: 'trekk', spor });
+      });
+      const tekst = brevet(svarbrev(s, paaVarselet(spor, varsel)));
+      expect(tekst).toContain(tapt('brev 4 av 5. oktober 2026'));
+      expect(tekst).not.toContain('Svaret gjelder ikke');
+    });
+
+    it('et krav i det andre sporet endrer ikke brevet', () => {
+      const andre = varselene[hjemmel === '33.4' ? '34.1.2' : '33.4'].krav;
+      const { s, varsel } = medVarselet(hjemmel, (x) => x.send('TE', andre));
+      expect(brevet(svarbrev(s, paaVarselet(spor, varsel)))).toContain(tapt(brev3));
+    });
+  });
+
+  it('er forholdet avslått, har følgen «derfor uansett» som ellers (VS-U4)', () => {
+    const { s, varsel } = medVarselet('34.1.2', (x) => x.send('TE', varselene['34.1.2'].krav));
+    expect(brevet(svarbrev(s, paaVarselet('vederlag', varsel), avslaget(s)))).toContain(
+      `kom for sent og at totalentreprenøren derfor uansett har tapt retten til å kreve vederlagsjustering på grunnlag av varselet. Svaret gjelder ikke kravet på vederlagsjustering i ${brev2}.`
+    );
+  });
+});
+
+describe('innsigelsen etter punkt 34.1.2 står som forutsetning i leddene, ikke ved standpunktet til justeringen (LV-U107)', () => {
+  const godtatt = (rest: Data) => {
+    const s = sviktMed(vederlagskrav([justert('Betong')]));
+    return brevet(
+      svarbrev(
+        s,
+        vederlagssvar(
+          s,
+          { P1: { aksepterer: true, varslet_i_tide: false, godtar_justering: true, ...rest } },
+          { hovedkrav_varslet_i_tide: false }
+        )
+      )
+    );
+  };
+  const vedJusteringen =
+    'Standpunktet til justeringen gjelder bare hvis innsigelsen etter punkt 34.3.3 ikke fører frem.';
+
+  it('leddet med justeringen forutsetter at ingen av innsigelsene fører frem', () => {
+    const tekst = godtatt({});
+    expect(tekst).toContain(vedJusteringen);
+    expect(tekst).toContain(
+      'Hvis ingen av innsigelsene etter punkt 34.1.2 og 34.3.3 fører frem: Justerte enhetspriser'
+    );
+  });
+
+  it('står noe igjen, gjelder justeringen også når innsigelsen etter punkt 34.1.2 fører frem (VS-U164)', () => {
+    const tekst = godtatt({ staar_igjen: 'Betongen i akse A.' });
+    expect(tekst).toContain(vedJusteringen);
+    expect(tekst).toContain(
+      'Hvis innsigelsene etter punkt 34.1.2 og 34.3.3 fører frem: Justerte enhetspriser, begrenset til justeringen byggherren måtte forstå (punkt 34.3.3). Følgende står igjen: Betongen i akse A.'
+    );
+  });
+});
