@@ -310,6 +310,43 @@ describe('raden for en KOE', () => {
     expect(rad.svar?.prinsipalt).toMatchObject({ beloep: null, antall_uten_fast_beloep: 1 });
     expect(rad.enigheter).toMatchObject([{ beloep: null, uten_fast_beloep: ['P1'] }]);
   });
+
+  it.each([
+    ['godkjent', { metode_akseptert: true }, { resultat: 'godkjent', antall_uten_fast_beloep: 1 }],
+    [
+      'avslått, og byggherren krever tilbud',
+      { metode_akseptert: false, krever_tilbud: true },
+      { antall_uten_fast_beloep: 0, venter_paa_tilbud: ['P2'] },
+    ],
+    [
+      'avslått uten en annen form',
+      { metode_akseptert: false },
+      { antall_uten_fast_beloep: 0, avslaatt_oppgjoersform: ['P2'] },
+    ],
+  ])(
+    'svaret skiller kravposten uten beløp når oppgjørsformen er %s (OV-U115 punkt 5a)',
+    async (_navn, p2, forventet) => {
+      const steg = [
+        paaberopelsen('KOE-17'),
+        vederlagskravet('KOE-17', [{ belop: 100_000 }, { oppgjoersform: 'regningsarbeid' }]),
+        svaret('KOE-17', [
+          forholdet('godkjent', true),
+          {
+            spor: 'vederlag',
+            kravposter: [
+              { post: 'P1', vurdering: 'godkjent' },
+              { post: 'P2', varslet_i_tide: true, ...p2 },
+            ],
+          },
+        ]),
+      ];
+      const { svar } = koen(await rapportFor(steg), 'KOE-17').vederlag;
+      expect(svar).toEqual({
+        prinsipalt: { resultat: 'delvis_godkjent', beloep: 100_000, ...forventet },
+        subsidiaert: null,
+      });
+    }
+  );
 });
 
 describe('kravene når innsigelsen etter punkt 32.2 er godtatt (VS-U146 punkt 12, K-19 i målbildet)', () => {

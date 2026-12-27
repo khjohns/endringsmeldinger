@@ -238,7 +238,7 @@ describe('Excel-fila for rapporten (#3099)', () => {
     expect(medOverskrift(lest.Krav!)[0]).toMatchObject({
       'Krevd (kr eks. mva.)': 100_000,
       'Ukjent i kravet': '3 poster uten beløp: regningsarbeid og enhetspriser',
-      'Ukjent i svaret': '3 poster uten beløp',
+      'Ukjent i svaret': '1 post uten beløp; P2 og P3 venter på tilbud',
       'Registrert enighet (kr eks. mva.)': 100_000,
       'Ukjent i enigheten': '1 post uten beløp; P2 og P3 venter på tilbud',
     });
