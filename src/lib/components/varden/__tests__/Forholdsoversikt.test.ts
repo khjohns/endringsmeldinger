@@ -668,6 +668,7 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
       punkter: [],
       retter: null,
       rettetAv: null,
+      ikkeISaken: null,
       ogsaaLagtTil: [],
       sammeOppgittAv: [],
       vistI: null,

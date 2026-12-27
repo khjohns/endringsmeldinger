@@ -420,7 +420,7 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U77 
       })
     );
     expect(
-      screen.getByText('Du har godkjent i brev 3 at varselet kom i tide.')
+      screen.getByText('Du hadde ingen innsigelse mot varselet i brev 3.')
     ).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Ja' })).not.toBeChecked();
     expect(

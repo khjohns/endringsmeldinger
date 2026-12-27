@@ -7,7 +7,7 @@
 import { sakensKode } from '../kjerne/format/brevet.ts';
 import { kalenderdag } from '../kjerne/format/leser.ts';
 import { norskDato } from '../kjerne/frosset/brevdeler.ts';
-import { dager, PARTEN, stor } from '../kjerne/frosset/ordlyd.ts';
+import { dager, liten, PARTEN, stor } from '../kjerne/frosset/ordlyd.ts';
 import { kroner } from '../kjerne/frosset/tekst.ts';
 import { beloep, NULL_OERE, tilTall } from '../kjerne/regler/beloep.ts';
 import type { Underkategori } from '../kjerne/regler/typer.ts';
@@ -22,6 +22,7 @@ import type {
   UtenSvar,
   Vederlagspostrad,
 } from '../kjerne/utledning/rapport.ts';
+import { harVarselEllerKrav, type IDokument } from '../kjerne/utledning/visning.ts';
 import {
   AVSLAGET_GODTATT,
   bestridtOmVederlaget,
@@ -37,7 +38,8 @@ import {
   STILLINGENE,
   SLIK_FOERES_POSTENE,
   SLIK_LESES_SUMMENE,
-  SVAR_IKKE_REGISTRERT,
+  utenSvarteksten,
+  VARSEL_ELLER_KRAV_I_DOKUMENT,
   type Rapportsvaret,
 } from '../src/lib/kontroll/rapport.ts';
 import { arbeidsbok, type Ark, type Celle } from './xlsx.ts';
@@ -101,6 +103,7 @@ interface Kravraden {
   med_i_summene: string;
   /** Kravet uten registrert svar, eller `null` for en frist som ikke er med i kravet nå. */
   uten_svar: UtenSvar | null;
+  i_dokument: IDokument;
   krevd: Mengden;
   svar: Svarcellene;
   subsidiaert: Svarcellene;
@@ -142,6 +145,12 @@ const omAvslaget = (staar: string[] | undefined): string[] =>
 /** Utsagnet i en endringsordre med koden til saken: «EO-2 V1», eller «EO-2, avslag». */
 type Navngi = (u: Utsagnsnavn) => string;
 
+/** Om kravet er med i summene, eller at et dokument har varselet eller kravet når ingen brev har det. */
+const iSummene = ({ stilling, i_dokument }: Koerad['vederlag'] | Koerad['frist']): string =>
+  stilling === 'ikke_krevd' && harVarselEllerKrav(i_dokument)
+    ? `Nei, ${liten(VARSEL_ELLER_KRAV_I_DOKUMENT)}`
+    : STILLINGENE[stilling].i_summene;
+
 function vederlagsraden(koe: Koerad, navngi: Navngi): Kravraden {
   const v = koe.vederlag;
   const differansene = koe.bestrider?.differansene ?? [];
@@ -156,8 +165,9 @@ function vederlagsraden(koe: Koerad, navngi: Navngi): Kravraden {
     koe,
     krav: 'Vederlag',
     frist: null,
-    med_i_summene: STILLINGENE[v.stilling].i_summene,
+    med_i_summene: iSummene(v),
     uten_svar: v.uten_svar,
+    i_dokument: v.i_dokument,
     krevd: {
       kroner: v.krav?.beloep ?? null,
       dager: null,
@@ -220,10 +230,9 @@ function fristradene(koe: Koerad): Kravraden[] {
       koe,
       krav: 'Fristforlengelse',
       frist: navn,
-      med_i_summene: trukket
-        ? 'Nei, fristen er ikke med i kravet nå'
-        : STILLINGENE[f.stilling].i_summene,
+      med_i_summene: trukket ? 'Nei, fristen er ikke med i kravet nå' : iSummene(f),
       uten_svar: trukket ? null : f.uten_svar,
+      i_dokument: f.i_dokument,
       krevd: {
         kroner: null,
         dager: krevde.get(id)?.dager ?? null,
@@ -394,7 +403,7 @@ export function rapportark(r: Rapportsvaret, prosjektnavn: string): Ark[] {
       { navn: 'Med i summene', bredde: 34, celle: (x) => x.med_i_summene },
       ...svarkolonner(
         { resultat: 'Byggherrens svar', godkjent: 'Godkjent', ukjent: 'Ukjent i svaret' },
-        (x) => (x.uten_svar ? { ...x.svar, resultat: SVAR_IKKE_REGISTRERT } : x.svar)
+        (x) => (x.uten_svar ? { ...x.svar, resultat: utenSvarteksten(x) } : x.svar)
       ),
       ...svarkolonner(
         {

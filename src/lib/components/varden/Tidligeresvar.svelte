@@ -9,7 +9,7 @@
   import Melding from './Melding.svelte';
   import type { Brevet, Sideprops } from './lesing';
   import { brevrefStor, TIDLIGERE_SVAR } from './tekster';
-  import { enighetslinjer, senkningslinjer } from './tidligeresvar';
+  import { linjeneOmEldreSvar, senkningslinjer } from './tidligeresvar';
 
   let {
     u,
@@ -30,7 +30,7 @@
     sporvisning && svaret ? senkningslinjer(u, spor, sporvisning.senkning, svaret) : []
   );
   const enigheter = $derived(
-    sporvisning ? enighetslinjer(u, spor, sporvisning.enigheterOmEldreSvar, svaret) : []
+    sporvisning ? linjeneOmEldreSvar(u, spor, sporvisning.enigheterOmEldreSvar, svaret) : []
   );
 </script>
 

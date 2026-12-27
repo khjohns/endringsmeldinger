@@ -52,7 +52,7 @@ function kortStandpunkt(s: Standpunkt, krevd: number | undefined, oppgir: boolea
       // VS-U77 punkt 10: «i tide» etter en innsigelse som står, er at innsigelsen gis opp.
       return s.hjemmel === '34.4' || oppgir
         ? `Gir opp innsigelsen om at ${innsigelsesordene(s.hjemmel, { henvisning: true })}`
-        : 'Godkjenner at varselet etter punkt 34.3.3 kom i tide';
+        : 'Ingen innsigelse mot varselet etter punkt 34.3.3';
     case 'justering':
       return s.godtar ? 'Godtar justeringen' : 'Bestrider justeringen';
     case 'beloep':
@@ -135,10 +135,10 @@ function standpunkttekstMedVanligeMellomrom(
       }
       if (s.hjemmel === '33.6.2')
         return s.iTide
-          ? sier('godkjenner', `at svaret på forespørselen etter punkt 33.6.2 kom i tide`)
+          ? sier('har', `ingen innsigelse mot svaret på forespørselen etter punkt 33.6.2`)
           : sier('gjør', `gjeldende at svaret på forespørselen etter punkt 33.6.2 kom for sent`);
       return s.iTide
-        ? sier('godkjenner', `at varselet etter ${punkt(s.hjemmel)}${forPosten} kom i tide`)
+        ? sier('har', `ingen innsigelse mot varselet etter ${punkt(s.hjemmel)}${forPosten}`)
         : sier(
             'gjør',
             `gjeldende at varselet etter ${punkt(s.hjemmel)}${forPosten} ${FEILET_VED_VARSELET[s.mener ?? 'for_sent']}`
@@ -194,7 +194,10 @@ function standpunkttekstMedVanligeMellomrom(
           );
     case 'spesifisering':
       return s.iTide
-        ? sier('godkjenner', `at kravet ble spesifisert i tide${henvisningen(du, '33.6.1')}`)
+        ? sier(
+            'har',
+            `ingen innsigelse om at kravet ble spesifisert for sent${henvisningen(du, '33.6.1')}`
+          )
         : sier('gjør', `gjeldende at kravet ble spesifisert for sent${henvisningen(du, '33.6.1')}`);
     case 'dager': {
       const hva = `Fristforlengelse${forPosten}`;
@@ -239,7 +242,7 @@ export function iSvaretPaaForholdet(
   const i = brev ? ` i ${brevref(brev)}` : '';
   if (s.art === 'rettidighet')
     return s.iTide
-      ? ['godkjenner', `at varselet etter ${punkt(s.hjemmel)}${i} kom i tide`]
+      ? ['har', `ingen innsigelse mot varselet etter ${punkt(s.hjemmel)}${i}`]
       : [
           'gjør',
           `gjeldende at varselet etter ${punkt(s.hjemmel)}${i} ${FEILET_VED_VARSELET[s.mener ?? 'for_sent']}`,

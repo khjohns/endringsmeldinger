@@ -12,7 +12,7 @@ export const JOURNALRADEN: Lesbar[] = [
     'Journalrad',
     'rad',
     'event_id event_type versjon tidsstempel aktor_rolle refererer_til_event_id format data',
-    ['format/leser.ts', 'kommandoer/skriving.ts', 'spor/vederlag/kommando.ts:medVarslene'],
+    ['format/leser.ts', 'kommandoer/skriving.ts'],
   ],
   ['Journalrad.data', 'rad', 'svar', ['kommandoer/skriving.ts']],
   // GFK-U34 punkt 1 og 2: om brevet går gjennom byggherrens godkjenning.
@@ -28,16 +28,9 @@ export const JOURNALRADEN: Lesbar[] = [
   [
     'Dokumentdata',
     'rad',
-    'krav svar utsagn opplysninger dokumentasjon beskrivelse spor retter ikke_i_saken samme_korrespondanse avsender ikke_fylt_ut',
-    [
-      'format/leser.ts:lesDokument',
-      'format/leser.ts:kontrollerInnholdet',
-      'format/leser.ts:lesInnholdet',
-      'format/leser.ts:lesOpplysningene',
-      'format/leser.ts:kontrollerRegistreringen',
-    ],
+    'krav svar utsagn dokumentasjon',
+    ['format/leser.ts:kontrollerInnholdet', 'format/leser.ts:lesInnholdet'],
   ],
-  ['format/leser.ts:ikkeISaken(data)', 'rad', 'retter', ['format/leser.ts']],
   ['format/leser.ts:lesKravet(e)', 'rad', 'id spor erstatter gjelder innhold', ['format/leser.ts']],
   [
     'format/leser.ts:lesUtsagnet(e)',
@@ -45,14 +38,6 @@ export const JOURNALRADEN: Lesbar[] = [
     'id art hjemmel gjelder paalegg_mottatt klar_over_forholdet',
     ['format/leser.ts'],
   ],
-  ['format/leser.ts:kontrollerInnholdet(o)', 'rad', 'hva gjelder', ['format/leser.ts']],
-  [
-    'format/leser.ts:lesOpplysningene(o)',
-    'rad',
-    'id hva dato gjelder oppfylt',
-    ['format/leser.ts'],
-  ],
-  ['format/leser.ts:lesOpplysningene(s)', 'rad', 'spor', ['format/leser.ts']],
   [
     'format/leser.ts:lesSvar(e)',
     'rad',
@@ -181,16 +166,6 @@ export const JOURNALRADEN: Lesbar[] = [
     'hjemmel',
     ['format/leser.ts:innsigelserLestMed'],
   ],
-  // VS-U119: innsigelsen etter § 33.6.1 et svar lagt til ble lest med, står i laget foran dagene.
-  ['spor/frist/format.ts:dagerILaget', 'frosset', 'hjemmel', ['spor/frist/format.ts:dagerILaget']],
-  // VS-U119: innsigelsen etter § 34.1.2 et svar lagt til ble lest med, står i det første laget.
-  [
-    'spor/vederlag/format.ts:kontrollerUtregningenPerPost',
-    'frosset',
-    'hjemmel',
-    ['spor/vederlag/format.ts:kontrollerUtregningenPerPost'],
-  ],
-  ['format/leser.ts:datoFor', 'relasjon', 'id dokument', ['format/leser.ts']],
   // Det brevet fryser, som skrivingen og predikatet for et svarutkast deler (#351).
   ['frosset/frysing.ts', 'regelsett', 'frys', ['kommandoer/skriving.ts']],
   [
@@ -240,13 +215,9 @@ export const JOURNALRADEN: Lesbar[] = [
     'dokumenterI',
     [
       'spor/frist/utledning.ts',
-      'utledning/innsigelser.ts:tilOgMedDagen',
       'utledning/bortfallet.ts:sendtEtter',
-      'spor/vederlag/kommando.ts:besvarteVederlagskrav',
       'utledning/aksepten.ts',
       'utledning/dagene.ts',
-      'utledning/registreringen.ts',
-      'utledning/utfylling.ts',
       'utledning/varslene.ts',
     ],
   ],
@@ -284,60 +255,21 @@ export const JOURNALRADEN: Lesbar[] = [
       'spor/frist/frysing.ts:lest',
     ],
   ],
-  // Leseregler som deles: registrert korrespondanse, datoen for et varsel og bestridelsen
-  // av samme slag (MM-U1, MM-U7).
-  ['format/leser.ts', 'relasjon', 'erRegistrert datoFor'],
-  // #2088 punkt 1: datoen parten oppga for dokumentet, lest ett sted.
-  [
-    'format/leser.ts',
-    'relasjon',
-    'datoForDokumentet',
-    [
-      'utledning/registreringen.ts:registreringer',
-      'kommandoer/skriving.ts:frysBrev',
-      // #2140 punkt 2: datoen i omtalen av brevet.
-      'frosset/brevdeler.ts:omtalen',
-    ],
-  ],
   // Et svar som ikke er gitt, for spørsmålene regelen krever svar på (#2025).
   ['regler/typer.ts', 'predikat', 'mangler'],
-  // OV-U98, OV-U104: dagene sammenliknes som kalenderdager, og samme dag meldes der de sammenliknes.
-  ['format/leser.ts', 'relasjon', 'foerDagen'],
-  // OV-U32, OV-U98, #2057: dagen et svar ble sendt, og om brevet er lagt til, for svaret på
-  // forholdet svaret regnes med.
-  ['Dokument', 'relasjon', 'id', ['utledning/utfylling.ts:dagene']],
-  ['format/leser.ts', 'kontekst', 'dagenSendt', ['utledning/utfylling.ts:dagene']],
-  // OV-U118: dagen et krav lagt til ble sendt, for kravversjonene det prøves mot.
-  ['format/leser.ts', 'kontekst', 'dagenSendt', ['utledning/registreringen.ts:kravetStrider']],
-  [
-    'utledning/utfylling.ts:dagene',
-    'relasjon',
-    'dagen lagtTil',
-    ['utledning/utfylling.ts:settForholdssvarene'],
-  ],
-  // U-8 i BF-48: dagen et svar lagt til ble sendt, for kunnskapsdatoen som gjaldt da.
-  ['utledning/utfylling.ts:dagene', 'relasjon', 'dagen', ['utledning/utled.ts:utledSporene']],
   // #474: datoene i KA-U36 (opphevet av KA-U46) og VS-U26 sammenliknes som kalenderdager.
   [
     'format/leser.ts',
     'relasjon',
     'kalenderdag',
-    [
-      'kommandoer/nyttelast.ts',
-      'spor/forhold/kommando.ts:varseletEtter322',
-      'spor/forhold/kommando.ts:sendtFoerEgenDato',
-      'frosset/brevdeler.ts',
-      'utledning/utled.ts:utledSporene.sendt',
-    ],
+    ['kommandoer/nyttelast.ts', 'frosset/brevdeler.ts'],
   ],
-  // OV-U98, #2764: dagen avsenderen oppga at et element i et registrert brev ble sendt.
+  // OV-U150: dokumentet i lagret form, og rettingen som sier at det ikke hører til saken.
   [
-    'format/leser.ts',
-    'relasjon',
-    'oppgittDagSendt',
-    [
-      'utledning/registreringen.ts:registreringenStrider.dag',
-      'utledning/utled.ts:utledSporene.sendt',
-    ],
+    'format/leser.ts:lesLagtTil',
+    'rad',
+    'sendemaate korrespondansetype innhold sendt beskrivelse dokumentasjon retter samme_korrespondanse',
+    ['format/leser.ts'],
   ],
+  ['Journalrad.data', 'rad', 'ikke_i_saken retter', ['format/leser.ts']],
 ];

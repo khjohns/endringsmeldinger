@@ -56,6 +56,11 @@
       "dato": "2026-12-26",
       "forhold": "OV-U150 punkt 1 og 2, VS-U146 punkt 17, #3552",
       "hva": "Kontrollene er endret: Rettingen er et nytt dokument i stedet for det forrige, og verken dokumentet eller rettingen endrer utfallet. En dato før påberopelsen avvises ikke. Avvisningen av den samme datoen er tatt ut, for den gjelder datoen i et brev (MM-U59). Beskrivelsene, forståelsen og BF-50.md er ikke endret og må tas når varselet i et dokument er bygget for fristen og vederlaget (#3562)."
+    },
+    {
+      "dato": "2026-12-27",
+      "forhold": "OV-U150 punkt 1, #3561",
+      "hva": "Et krav i et dokument kan ikke besvares. Forløpet har derfor fått et vederlagskrav fra løsningen, med tre kravposter, og et kontrollpunkt der byggherren kan svare på det."
     }
   ],
   "steg": [
@@ -233,6 +238,27 @@
       "navn": "R11",
       "gjelder": "K-v2",
       "dato": "2026-10-25"
+    },
+    {
+      "handling": "krav",
+      "spor": "vederlag",
+      "navn": "K-v3",
+      "produktivitet": 40000,
+      "kravposter": [
+        {
+          "belop": 100000
+        },
+        {
+          "oppgjoersform": "enhetspriser",
+          "justert": true,
+          "varsel": "kravet"
+        },
+        {
+          "oppgjoersform": "regningsarbeid",
+          "varsel": "kravet"
+        }
+      ],
+      "utdypning": "Kravet i dokumentet er sendt som brev."
     },
     {
       "handling": "brev",
@@ -714,8 +740,38 @@
       ]
     },
     {
+      "id": "byggherren-kan-svare-paa-tre-kravposter",
+      "part": "BH",
+      "etter": 23,
+      "beskrivelse": "TE har sendt vederlagskravet fra løsningen, med tre kravposter og en særskilt justering.",
+      "kontroller": [
+        {
+          "rolle": "mal",
+          "kilde": [
+            "OV-U150"
+          ],
+          "forventet": {
+            "handlinger.BH": {
+              "inneholder": [
+                "svare:vederlag"
+              ]
+            },
+            "gjeldende_krav.vederlag": "K-v3"
+          }
+        }
+      ],
+      "forstaaelse": [
+        {
+          "tekst": "BH åpner svaret på vederlagskravet, som er sendt som brev, og svarer på hver av de tre kravpostene.",
+          "kilde": [
+            "OV-U150"
+          ]
+        }
+      ]
+    },
+    {
       "id": "datoen-er-rettet-i-en-lukket-sak",
-      "etter": 25,
+      "etter": 26,
       "beskrivelse": "Variant E: saken er avsluttet etter OV-U144, og TE har rettet varseldatoen til 09.10.2026.",
       "kontroller": [
         {

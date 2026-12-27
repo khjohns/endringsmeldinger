@@ -1019,6 +1019,7 @@ export function lesJournal(journal: Journalrad[], format: number): Domenehendels
           ...felles,
           art: 'ikke_i_saken',
           lagtTilAv: h.aktor_rolle,
+          registrert: h.tidsstempel,
           retter: h.data.retter as string,
         };
       }

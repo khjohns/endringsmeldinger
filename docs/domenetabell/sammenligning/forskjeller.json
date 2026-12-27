@@ -239,23 +239,24 @@
    "KOE-17 brev 4": {
     "vedtak": [
      "OV-U150",
-     "VS-U146"
+     "VS-U146",
+     "OV-U152"
     ],
-    "naa": "c66f952e5f9f137d"
+    "naa": "01318b6f3deb6d12"
    },
    "KOE-17 brev 5": {
     "vedtak": [
      "OV-U150",
      "VS-U146"
     ],
-    "naa": "b05961b186163668"
+    "naa": "c3ad5cd6cf936171"
    },
    "KOE-17 brev 6": {
     "vedtak": [
      "OV-U150",
      "VS-U146"
     ],
-    "naa": "e22015b458030658"
+    "naa": "25f37c4e1ee33f88"
    },
    "KOE-17 brev 7": {
     "vedtak": [
@@ -326,13 +327,6 @@
      "VS-U146"
     ],
     "naa": "e22015b458030658"
-   },
-   "KOE-17 vederlaget": {
-    "vedtak": [
-     "OV-U150",
-     "VS-U146"
-    ],
-    "naa": "bed39c52185faf67"
    }
   }
  },

@@ -25,9 +25,9 @@ const FILTERNAVN: Record<Filter, string> = {
 };
 /** Hvilke saker filteret tar med (T-2). */
 const FILTERFORKLARING: Record<Filter, string> = {
-  'uten-svar': 'Saker med en påberopelse eller et krav som ikke har et registrert svar.',
+  'uten-svar': 'Saker med en påberopelse eller et krav uten svar i et brev eller et dokument.',
   'uten-beloep':
-    'Saker der et vederlagskrav, en post eller et fradrag er uten beløp, eller vederlagskravet bare er varslet. Krav som er trukket, har falt bort eller inngår i en endringsordre, er ikke med.',
+    'Saker der et vederlagskrav, en post eller et fradrag er uten beløp, eller vederlagsjustering er varslet uten at kravet er sendt. Krav som er trukket, har falt bort eller inngår i en endringsordre, er ikke med.',
   'ikke-med':
     'Saker der et krav er trukket, har falt bort, bestrider en endringsordre eller inngår i en, og endringsordrer der alle postene er erstattet.',
 };
@@ -118,7 +118,7 @@ export const RAPPORTEN = haerdet({
   erUtenBeloepet: ' er uten beløp. ',
   leggesIkkeTilNoenSum: 'Beløpet legges ikke til noen sum.',
   omFristforlengelse: ' om fristforlengelse',
-  ingenFristkrav: 'Ingen har krevd et antall dager.',
+  ingenFristkrav: 'Ingen har sendt et krav med et antall dager.',
   varslerVisesOgsaa: (n: number) =>
     `${antall(n, 'varsel', 'varsler')} vises også, men er ikke med i antallet`,
   dageneLeggesIkkeSammen: 'Dagene legges ikke sammen.',
@@ -198,6 +198,11 @@ export const RAPPORTEN = haerdet({
     forhold: 'Svar ikke registrert på påberopelsen',
     vederlag: 'Svar ikke registrert på vederlagskravet',
     frist: 'Svar ikke registrert på fristkravet',
+  },
+  svarIDokumentPaa: {
+    forhold: 'Svar på påberopelsen i et dokument',
+    vederlag: 'Svar på vederlagskravet i et dokument',
+    frist: 'Svar på fristkravet i et dokument',
   },
   omfatter: 'Omfatter',
   utenKrav: 'Uten krav om endringsordre',

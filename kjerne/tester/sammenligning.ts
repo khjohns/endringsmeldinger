@@ -102,9 +102,9 @@ export function stedene({ saker }: Pick<FastForloep, 'saker'>): Steder {
     const kode = koder.get(rad.sak_id)!;
     const { forhold, vederlag, frist, ...saken } = rad;
     Object.assign(ut, {
-      [`${kode} forholdet`]: forhold,
-      [`${kode} vederlaget`]: vederlag,
-      [`${kode} fristen`]: frist,
+      [`${kode} forholdet`]: utenIDokument(forhold),
+      [`${kode} vederlaget`]: utenIDokument(vederlag),
+      [`${kode} fristen`]: utenIDokument(frist),
       [`${kode} saken`]: saken,
     });
   }
@@ -116,6 +116,10 @@ export function stedene({ saker }: Pick<FastForloep, 'saker'>): Steder {
   const uten = JSON.stringify(ut).replace(ID, (id) => koder.get(id) ?? 'id');
   return JSON.parse(uten) as Steder;
 }
+
+/** Grunnlaget er eldre enn `i_dokument`, som er lik i hver rad uten et dokument. `idokument.test.ts` prøver feltet. */
+const utenIDokument = (sporet: object) =>
+  Object.fromEntries(Object.entries(sporet).filter(([felt]) => felt !== 'i_dokument'));
 
 const PROSJEKTET = 'Rapportprosjektet';
 
