@@ -553,3 +553,119 @@ it('leser kunnskapsdatoen som gjaldt foran brevet og etter korrigeringen', () =>
     dokument: korrigering.event_id,
   });
 });
+
+/** Varslene i hvert sitt dokument, slik kommandoene viser til dem. */
+const dokumentvarsler = (s: ReturnType<typeof sak>, hjemmel: string, ...datoer: string[]) =>
+  datoer.map((dato) => {
+    const d = s.send('TE', {
+      type: 'registrert_brev',
+      innhold: [{ avsender: 'TE', art: 'varsel', spor: 'vederlag', hjemmel, gjelder: 'Graving' }],
+      sendt: dato,
+      ...SOM_BREV,
+      dokumentasjon: [randomUUID()],
+    });
+    return {
+      dokument: d.event_id,
+      dato,
+      varsel: (d.data.innhold as { varsel_id: string }[])[0]!.varsel_id,
+    };
+  });
+
+it('innsigelsen etter byttet kan gjelde ett av varslene kravposten bygger på (VS-U146 punkt 11 og 15)', () => {
+  const s = sak();
+  s.send('TE', PAABEROPELSE);
+  const [a, b, c] = dokumentvarsler(s, '34.4', '2026-09-20', '2026-09-21', '2026-09-22');
+  s.send(
+    'TE',
+    vederlagskrav([
+      {
+        beskrivelse: 'Graving',
+        oppgjoersform: 'regningsarbeid',
+        varsler: [{ hjemmel: '34.4', ...a }],
+      },
+    ])
+  );
+  s.send('TE', { type: 'bytte_av_varsel', fra: a!.varsel, til: [b, c] });
+  const rad = s.send('BH', {
+    type: 'brev',
+    svar: [
+      vederlagssvar(s, {
+        P1: { aksepterer: true, varslet_i_tide: false, mot_varslene: [c!.varsel] },
+      }),
+    ],
+  });
+  expect(s.u().forstaatt).toBe(true);
+  expect(laast(rad).join(' ')).toContain('Innsigelsen gjelder bare varselet');
+});
+
+it('byttebrevet sier hvilken kravpost det gjelder, og hva varslene i samme brev gjelder', () => {
+  const s = sak();
+  s.send('TE', PAABEROPELSE);
+  const { data } = s.send('TE', {
+    type: 'send_varsel',
+    varsler: ['Graving', 'Boring'].map((arbeid) => ({ hjemmel: '34.4', arbeid })),
+  });
+  const [graving, boring] = (data.utsagn as { id: string }[]).map((v) => v.id);
+  s.send(
+    'TE',
+    vederlagskrav(
+      ['Grøfta', 'Brønnen'].map((beskrivelse) => ({
+        beskrivelse,
+        oppgjoersform: 'regningsarbeid',
+        varsler: [{ hjemmel: '34.4', varsel: graving }],
+      }))
+    )
+  );
+  const poster = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
+  const bytt = (mer: Data) =>
+    s
+      .vis('TE', { type: 'bytte_av_varsel', fra: graving, til: [{ varsel: boring }], ...mer })!
+      .join(' ');
+  const forEn = bytt({ poster: [poster[1]!.id] });
+  expect(forEn).toContain('varselet om «Boring»');
+  expect(forEn).toContain('for kravposten P2 i brev');
+  expect(forEn).toContain('viste totalentreprenøren til varselet om «Graving»');
+  expect(bytt({})).toContain('for kravpostene P1 og P2 i brev');
+});
+
+it('sakslisten er lik før og etter svaret for seg på varselet i det trukne kravet', () => {
+  const s = sak();
+  s.send('TE', PAABEROPELSE);
+  s.send('TE', vederlagskrav([{ beskrivelse: 'Graving', oppgjoersform: 'regningsarbeid' }]));
+  const varsel = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.varsler![0]!.id;
+  s.send('TE', { type: 'trekk', spor: 'vederlag' });
+  const foer = sakslinjen(s.u()).vederlag;
+  s.send('BH', {
+    type: 'brev',
+    svar: [svar('vederlag', varsel, { varslet_i_tide: false }, {}, null)],
+  });
+  expect(sakslinjen(s.u()).vederlag).toEqual(foer);
+});
+
+it('avviser et svar for seg på varselet i et dokument med en grunn (OV-U150 punkt 6)', () => {
+  const s = sak();
+  s.send('TE', PAABEROPELSE);
+  const [a] = dokumentvarsler(s, '34.4', '2026-09-20');
+  const forSeg = {
+    type: 'brev',
+    svar: [svar('vederlag', a!.varsel, { varslet_i_tide: false }, {}, null)],
+  };
+  const iInnlegg = {
+    regel: 'INGEN_VARSEL',
+    melding: expect.stringContaining('svarer på det i et innlegg'),
+  };
+  expect(s.avvisning('BH', forSeg)).toMatchObject(iInnlegg);
+  s.send(
+    'TE',
+    vederlagskrav([
+      {
+        beskrivelse: 'Graving',
+        oppgjoersform: 'regningsarbeid',
+        varsler: [{ hjemmel: '34.4', ...a }],
+      },
+    ])
+  );
+  expect(s.avvist('BH', forSeg)).toBe('KRAVET_BYGGER_PAA_VARSELET');
+  s.send('TE', { type: 'trekk', spor: 'vederlag' });
+  expect(s.avvisning('BH', forSeg)).toMatchObject(iInnlegg);
+});
