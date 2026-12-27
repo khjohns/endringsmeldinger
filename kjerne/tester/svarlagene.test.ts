@@ -24,6 +24,7 @@ import { virkningen } from '../frosset/byggeklosser.ts';
 import { beloep } from '../regler/beloep.ts';
 import { lagForUtkastet } from '../kommandoer/lag.ts';
 import { P1, medKravpostIder, medP1 } from './klient.ts';
+import type { Journalrad, Krav, Svar } from '../typer.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { KJERNE } from '../versjon.ts';
 import { lagFraForholdet } from '../spor/forhold/frysing.ts';
