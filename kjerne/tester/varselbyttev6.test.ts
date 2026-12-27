@@ -266,12 +266,14 @@ it('retter hvilket varsel etter punkt 34.1.2 nye svar gjelder (MM-U50, VS-U146 p
       { P1: { aksepterer: true, vurdering: 'godkjent' } },
       { hovedkrav_varslet_i_tide: false }
     );
-  const ref = () =>
-    s
+  const ref = () => {
+    const standpunkt = s
       .u()
       .spor.vederlag.gjeldendeSvar!.standpunkter.find(
         (p) => p.art === 'rettidighet' && p.hjemmel === '34.1.2'
-      )?.gjelder;
+      );
+    return standpunkt?.art === 'rettidighet' ? standpunkt.gjelder : undefined;
+  };
   s.send('BH', { type: 'brev', svar: [svaret()] });
   const foer = s.u().spor.vederlag.gjeldendeSvar!;
   expect(ref()).toBe(varsler[0]!.varsel);
