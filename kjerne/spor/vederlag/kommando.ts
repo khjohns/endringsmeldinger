@@ -66,7 +66,7 @@ import { beloep, BroekdelAvOere, heleOere, tilTall } from '../../regler/beloep.t
 import type { Subsidiaergrunn } from '../../regler/forhold.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
 import { registrertDato, standpunkterISvaret } from '../../format/leser.ts';
-import { brevene } from '../forhold/utledning.ts';
+import { brevene, muligeVarsler, type MuligVarsel } from '../forhold/utledning.ts';
 import {
   avvis,
   erKravpostvarselhjemmel,
@@ -778,6 +778,10 @@ const sammeVarsel = (
 };
 const TO_GANGER = avvis('SAMME_VARSEL', 'Kravet viser til det samme varselet to ganger.');
 
+/** Bestemmelsene saken alt har et varsel etter, så kravposten må velge (VS-U146 punkt 9). */
+const bestemmelseneMedVarsel = (u: Utledning): ReadonlySet<string> =>
+  new Set([...varsleneI(u.spor.vederlag), ...brukteVarsler(u)].map((v) => v.hjemmel));
+
 /**
  * Varslene hver kravpost bygger på, og varslene etter § 34.1.2 kravet viser til, eller avvisningen. Har saken alt et varsel etter en
  * bestemmelse kravposten trenger et etter, velger totalentreprenøren mellom det og kravet selv (VS-U146 punkt 9).
@@ -789,10 +793,7 @@ function varsleneIKravet(
   nyId: () => string
 ): { postene: Kravpostvarsel[][]; viserTil: VarselOmVederlaget[] } | Avvisning {
   const brukte = brukteVarsler(u);
-  const varslet = new Set<string>([
-    ...varsleneI(u.spor.vederlag).map((v) => v.hjemmel),
-    ...brukte.map((v) => v.hjemmel),
-  ]);
+  const maaVelges = bestemmelseneMedVarsel(u);
   const lest = <H extends Hjemmelen>(valg: Vederlagsvarselvalg, hjemmel: H) =>
     'kravet' in valg
       ? { id: nyId(), hjemmel, henvisning: { hendelse: brevet.id, dato: brevet.dato } }
@@ -804,7 +805,7 @@ function varsleneIKravet(
     const valgene = [...(p.varsler ?? [])];
     for (const hjemmel of varslenePostenTrenger(p)) {
       if (valgene.some((v) => v.hjemmel === hjemmel)) continue;
-      if (varslet.has(hjemmel))
+      if (maaVelges.has(hjemmel))
         return avvis(
           'VARSELVALGET_MANGLER',
           `${posten} sier ikke hvilket varsel etter punkt ${hjemmel} den bygger på. Saken har et slikt varsel. Velg varselet, eller at kravet selv er varselet.`
@@ -901,6 +902,112 @@ export function henvisningen(
   if ('regel' in til) throw new Error(til.melding);
   return { art: k.type, gjelder: u.spor.vederlag.gjeldendeKrav!.id, til };
 }
+
+/** Et varsel totalentreprenøren kan velge i vederlaget (VS-U146 punkt 9 og 10, VS-U164). */
+export interface ValgbartIVederlaget extends Omit<MuligVarsel, 'valg'> {
+  /** Valget slik kommandoen tar det, uten hjemmelen. */
+  valg: Tidligerevalg & { gjelder?: string };
+  /**
+   * Det i det gjeldende kravet som bygger på varselet: kravpostene, og for et varsel etter § 34.1.2
+   * kravet selv når totalentreprenøren har vist til varselet.
+   */
+  bruktAv: string[];
+  /** Totalentreprenørens siste opplysning om når de ble klar over utgiftene. Et krav kan ikke endre den. */
+  klarOverUtgiftene: string | null;
+}
+
+/**
+ * Varslene totalentreprenøren kan velge etter `hjemmel`, det som ble sendt først, først: dem kravene har vist
+ * til før, og ellers varslene og kravene i saken. Et vederlagskrav som alt er varselet etter bestemmelsen, står som
+ * varselet. Lista har bare det `valgtVederlagsvarsel` tar imot. For et varsel i et dokument kan
+ * totalentreprenøren oppgi en annen dato til et krav har vist til det.
+ */
+export function varsleneSomKanVelgesEtter(u: Utledning, hjemmel: Hjemmelen): ValgbartIVederlaget[] {
+  const alle = brukteVarsler(u);
+  const mulige = muligeVarsler(u);
+  const krav = u.spor.vederlag.gjeldendeKrav;
+  const valgbart = (
+    valg: ValgbartIVederlaget['valg'],
+    fra: MuligVarsel | undefined
+  ): ValgbartIVederlaget[] => {
+    const v = valgtVederlagsvarsel(valg, hjemmel, alle, u, midlertidigeIder());
+    if ('regel' in v) return [];
+    const { henvisning: h } = v;
+    return [
+      {
+        valg: { ...valg, varsel: h.element ?? v.id },
+        sted: 'dokument' in h ? { dokument: h.dokument } : { hendelse: h.hendelse },
+        dato: h.dato,
+        art: fra?.art ?? 'varsel',
+        hjemmel: fra ? fra.hjemmel : hjemmel,
+        spor: fra?.spor ?? 'vederlag',
+        gjelder: v.gjelder ?? fra?.gjelder ?? null,
+        bruktAv: krav ? byggerPaa(u, krav, v.id) : [],
+        klarOverUtgiftene: sisteKunnskapsdato(u, v.id)?.dato ?? null,
+      },
+    ];
+  };
+  const brukte = [
+    ...new Map(alle.filter((v) => v.hjemmel === hjemmel).map((v) => [v.id, v])).values(),
+  ];
+  const stedene = new Set(brukte.map((v) => v.henvisning.element ?? v.id));
+  const erBrukt = ({ valg, sted, art, spor }: MuligVarsel): boolean => {
+    if (stedene.has(valg.varsel)) return true;
+    if (art !== 'krav' || spor !== 'vederlag' || !('hendelse' in sted)) return false;
+    return brukte.some((v) => erKravetSelv(v, sted.hendelse));
+  };
+  return [
+    ...brukte.flatMap((v) => {
+      const { henvisning: h } = v;
+      const gjelder = detVarseletGjelder(v);
+      const varsel = h.element ?? v.id;
+      return valgbart(
+        {
+          ...('dokument' in h ? { varsel, dokument: h.dokument, dato: h.dato } : { varsel }),
+          ...(gjelder === undefined ? {} : { gjelder }),
+        },
+        mulige.find((m) => m.valg.varsel === varsel)
+      );
+    }),
+    ...mulige.filter((m) => !erBrukt(m)).flatMap((m) => valgbart(m.valg, m)),
+  ].sort((a, b) => a.dato.localeCompare(b.dato));
+}
+
+/** Kravpostene i `krav` som bygger på varselet `id`, eller kravet når det viser til varselet etter § 34.1.2. */
+const byggerPaa = (u: Utledning, krav: Krav, id: string): string[] => [
+  ...(varsleneOmVederlaget(u).some((v) => v.id === id) ? [krav.id] : []),
+  ...kravposterI(krav).flatMap((p) => (p.varsler?.some((v) => v.id === id) ? [p.id] : [])),
+];
+
+/** Varselvalget for en kravpost etter én bestemmelse (`varselvalgetForKravposten`). */
+export interface VarselvalgForKravposten {
+  hjemmel: Kravpostvarsel['hjemmel'];
+  /** Kommandoen avviser kravposten uten et valg. Ellers er kravet selv varselet når valget mangler. */
+  maaVelges: boolean;
+  /** Varslene som kan velges. Kravet selv (`{ kravet: true }`) kan alltid velges i tillegg. */
+  varslene: ValgbartIVederlaget[];
+}
+
+/** Bestemmelsene kravposten i skjemaet trenger et varsel etter, med valget for hver (VS-U146 punkt 9). */
+export function varselvalgetForKravposten(
+  u: Utledning,
+  post: Pick<Kravpost, 'oppgjoersform' | 'justert' | 'saerskilt'>
+): VarselvalgForKravposten[] {
+  const maaVelges = bestemmelseneMedVarsel(u);
+  return varslenePostenTrenger(post).map((hjemmel) => ({
+    hjemmel,
+    maaVelges: maaVelges.has(hjemmel),
+    varslene: varsleneSomKanVelgesEtter(u, hjemmel),
+  }));
+}
+
+/** Varslene det korte brevet kan vise til i dag, hvert for seg (VS-U163 punkt 2, VS-U164). */
+export const varsleneHenvisningenKanVelge = (u: Utledning): ValgbartIVederlaget[] =>
+  u.spor.vederlag.gjeldendeKrav
+    ? varsleneSomKanVelgesEtter(u, '34.1.2').filter(
+        ({ valg }) => kontrollerHenvisningen({ type: 'viser_til_varsel', til: [valg] }, u) === null
+      )
+    : [];
 
 /** Nyttelastkontrollen i vederlaget (`nyttelastkontroll`). */
 export const NYTTELAST_I_VEDERLAGET = {
@@ -1080,7 +1187,8 @@ export type Vederlagsspoersmaal =
   | 'varslet_i_tide'
   | 'godtar_justering'
   | 'saerskilt_varslet_i_tide'
-  | 'begrenset_beloep';
+  | 'begrenset_beloep'
+  | (typeof VALGFRIE_SVAR)[number]['felt'];
 
 /** Lagene i et svarutkast på vederlaget. Spørsmålene om en kravpost har `gjelder`. */
 export type LagIVederlaget = Utkastlag<Forutsetning, Vederlagsspoersmaal>;
@@ -1090,37 +1198,142 @@ const iKravpost = (
 ): x is Extract<UbesvartIVederlaget, { post: { gjelder: string } }> =>
   x.post !== null && 'gjelder' in x.post;
 /**
- * Spørsmålene regelen stiller i utkastet (`stilteSpoersmaal` og `stiltIKravposten`, #2279), og de
- * som er påkrevd og ubesvart (`ubesvarteSpoersmaal` og `ubesvartIKravposten`, #2025): varselet
- * etter § 34.1.2 først, så postene i kravets rekkefølge. For
- * kravpostene stilles spørsmålene som følger av svaret.
+ * Svarene på en kravpost som aldri er påkrevd, med en verdi kontrollene godtar når spørsmålet stilles
+ * (VS-U146 punkt 13 til 15, VS-U164, VS-U165, VS-U167).
+ */
+const VALGFRIE_SVAR = [
+  { felt: 'oensket_justert', verdi: () => true },
+  { felt: 'saerskilt_varslet_i_tide', verdi: () => true },
+  { felt: 'saerskilt_mener_om_varselet', verdi: () => 'for_sent' },
+  { felt: 'saerskilt_mot_varslene', verdi: (p: Kravpost) => varsleneMedHjemmel(p, '34.1.3') },
+  { felt: 'varslet_i_tide', verdi: () => true },
+  { felt: 'mener_om_varselet', verdi: () => 'for_sent' },
+  {
+    felt: 'mot_varslene',
+    verdi: (p: Kravpost) =>
+      varsleneMedHjemmel(p, p.oppgjoersform === 'regningsarbeid' ? '34.4' : '34.3.3'),
+  },
+  { felt: 'hvis_for_sent', verdi: () => 'gjelder_ikke' },
+  { felt: 'staar_igjen', verdi: () => 'Det som står igjen' },
+] as const;
+
+/** Varslene etter `hjemmel` kravposten bygger på. */
+const varsleneMedHjemmel = (p: Kravpost, hjemmel: Kravpostvarsel['hjemmel']): string[] =>
+  (p.varsler ?? []).flatMap((v) => (v.hjemmel === hjemmel ? [v.id] : []));
+
+/** Kravet og svaret med bare én kravpost, så et svar på den kan prøves alene. */
+interface PostenAlene {
+  post: Kravpost;
+  krav: Krav;
+  hovedkategori: string | null;
+  regler: Regelsett;
+  /** Utkastet med `endring` i svaret på kravposten. */
+  med(endring: Kravpostvurdering): Svarvurdering;
+}
+
+function postenAlene(
+  post: Kravpost,
+  v: Svarvurdering,
+  krav: Krav,
+  hovedkategori: string | null,
+  regler: Regelsett
+): PostenAlene {
+  const svaret = ((v.kravposter ?? []) as readonly Kravpostvurdering[]).find(
+    (p) => p.gjelder === post.id
+  );
+  return {
+    post,
+    krav: { ...krav, innhold: { ...krav.innhold, kravposter: [post] } },
+    hovedkategori,
+    regler,
+    med: (endring) => ({ ...v, kravposter: [{ ...svaret, gjelder: post.id, ...endring }] }),
+  };
+}
+
+/** Kontrollene godtar et svar på det valgfrie spørsmålet `felt` for kravposten, gitt resten av utkastet. */
+function kanBesvares(
+  { felt, verdi }: (typeof VALGFRIE_SVAR)[number],
+  { post, krav, hovedkategori, regler, med }: PostenAlene
+): boolean {
+  const svaret = verdi(post);
+  if (Array.isArray(svaret) && !svaret.length) return false;
+  const v = med({ [felt]: svaret });
+  // De samme kontrollene som sendingen (`regnUtVederlag`).
+  const feil = {
+    ...avvisteFelt(() =>
+      kontrollerVederlaget(svaretFraVurderingene(v, krav, hovedkategori).svar, regler)
+    ),
+    ...feilIOppgjoersformen(v, krav).get(post.id),
+  };
+  return (
+    !feil[`${post.id}.${felt}`] &&
+    !(felt === 'oensket_justert' && feil[`${post.id}.oensket_oppgjoersform`])
+  );
+}
+
+/** Regelen krever svar på spørsmålet `felt` om oppgjørsformen for kravposten, gitt resten av utkastet. */
+const erPaakrevd = (felt: string, { post, krav, med }: PostenAlene): boolean =>
+  ubesvartIKravposten(kravpostvurderinger(med({ [felt]: undefined }), krav)[0]!.svar, post).some(
+    (x) => x === felt
+  );
+
+/**
+ * Spørsmålene regelen stiller i utkastet, varselet etter § 34.1.2 først og så postene i kravets rekkefølge:
+ * - de regelen krever svar på (`stilteSpoersmaal` og `stiltIKravposten`, #2279), og `ubesvart` er de av dem
+ *   som mangler (#2025);
+ * - innsigelsene og svarene som følger av dem, når kontrollene godtar et svar (`kanBesvares`).
+ * `valgfri` er de stilte svaret kan sendes uten (VS-U167).
  */
 function spoersmaaleneIVederlaget(
   svaret: Vederlagssvar,
   v: Svarvurdering,
   krav: Krav,
+  hovedkategori: string | null,
   regler: Regelsett
-): Pick<LagIVederlaget, 'stilt' | 'ubesvart'> {
+): Required<Pick<LagIVederlaget, 'stilt' | 'ubesvart' | 'valgfri'>> {
   const stilte = stilteSpoersmaal(svaret, regler);
   const stilt: LagIVederlaget['stilt'] = [];
   const ubesvart: LagIVederlaget['ubesvart'] = [];
-  const still = (spoersmaal: LagIVederlaget['stilt'][number], besvart: boolean) => {
+  const valgfri: LagIVederlaget['stilt'] = [];
+  const still = (
+    spoersmaal: LagIVederlaget['stilt'][number],
+    { besvart, paakrevd }: { besvart: boolean; paakrevd: boolean }
+  ) => {
     stilt.push(spoersmaal);
-    if (!besvart) ubesvart.push(spoersmaal);
+    if (!paakrevd) valgfri.push(spoersmaal);
+    else if (!besvart) ubesvart.push(spoersmaal);
   };
-  for (const x of stilte)
-    if (x.post === null) still({ spoersmaal: 'hovedkrav_varslet_i_tide' }, x.besvart);
+  const hovedvarselet = stilte.find((x) => x.post === null);
+  still(
+    { spoersmaal: 'hovedkrav_varslet_i_tide' },
+    { besvart: hovedvarselet?.besvart ?? true, paakrevd: hovedvarselet !== undefined }
+  );
+  if (!avvisteFelt(() => kontrollerVarseletForVederlag({ ...v, ...MENER })).mener_om_varselet)
+    still({ spoersmaal: 'mener_om_varselet' }, { besvart: true, paakrevd: false });
   for (const { post, svar } of kravpostvurderinger(v, krav)) {
+    const gjelder = post.id;
+    const alene = postenAlene(post, v, krav, hovedkategori, regler);
+    const iPosten = new Set<string>();
     for (const x of stilte)
-      if (iKravpost(x) && x.post.gjelder === post.id)
-        still({ spoersmaal: x.felt, gjelder: post.id }, x.besvart);
-    const paakrevd: string[] = ubesvartIKravposten(svar, post);
-    for (const felt of stiltIKravposten(svar, post))
-      if (felt !== 'aksepterer')
-        still({ spoersmaal: felt, gjelder: post.id }, !paakrevd.some((x) => x === felt));
+      if (iKravpost(x) && x.post.gjelder === gjelder) {
+        iPosten.add(x.felt);
+        still({ spoersmaal: x.felt, gjelder }, { besvart: x.besvart, paakrevd: true });
+      }
+    const mangler: string[] = ubesvartIKravposten(svar, post);
+    for (const felt of stiltIKravposten(svar, post)) {
+      if (iPosten.has(felt)) continue;
+      iPosten.add(felt);
+      const paakrevd = erPaakrevd(felt, alene);
+      still({ spoersmaal: felt, gjelder }, { besvart: !mangler.includes(felt), paakrevd });
+    }
+    for (const x of VALGFRIE_SVAR)
+      if (!iPosten.has(x.felt) && kanBesvares(x, alene))
+        still({ spoersmaal: x.felt, gjelder }, { besvart: true, paakrevd: false });
   }
-  return { stilt, ubesvart };
+  return { stilt, ubesvart, valgfri };
 }
+
+const MENER = { mener_om_varselet: 'for_sent' } as const;
 
 /** Feltene for en kravpost kontrollene av vederlaget fører feil for, med kravposten i nøkkelen. */
 const KRAVPOSTFELT = [
@@ -1128,13 +1341,19 @@ const KRAVPOSTFELT = [
   'godkjent_beloep',
   'aksepterer',
   'oensket_oppgjoersform',
+  'oensket_justert',
   'krever_tilbud',
   'hvis_kravets_form',
-  'staar_igjen',
   'varslet_i_tide',
+  'mener_om_varselet',
+  'mot_varslene',
   'godtar_justering',
   'saerskilt_varslet_i_tide',
+  'saerskilt_mener_om_varselet',
+  'saerskilt_mot_varslene',
   'begrenset_beloep',
+  'hvis_for_sent',
+  'staar_igjen',
 ] as const;
 
 /**
@@ -1160,6 +1379,7 @@ function ugyldigIVederlaget(
     ...(feil.varslet_i_tide || feil.hovedkrav_varslet_i_tide
       ? [{ spoersmaal: 'hovedkrav_varslet_i_tide' as const }]
       : []),
+    ...(feil.mener_om_varselet ? [{ spoersmaal: 'mener_om_varselet' as const }] : []),
     ...kravposterI(krav).flatMap((post) => {
       const iPosten = { ...feil, ...iOppgjoersformen.get(post.id) };
       return KRAVPOSTFELT.filter((felt) => iPosten[`${post.id}.${felt}`]).map((spoersmaal) => ({
@@ -1198,7 +1418,11 @@ function utenAvvisteSvar(
   return {
     ...v,
     kravposter: kravpostvurderinger(v, krav).map(({ post, svar }) => {
-      const feil = iOppgjoersformen.get(post.id) ?? {};
+      const avvist = iOppgjoersformen.get(post.id) ?? {};
+      // Justeringen er en del av oppgjørsformen byggherren mener.
+      const feil = avvist[`${post.id}.oensket_oppgjoersform`]
+        ? { ...avvist, [`${post.id}.oensket_justert`]: 'følger oppgjørsformen' }
+        : avvist;
       return Object.fromEntries(
         Object.entries({ ...svar, gjelder: post.id }).filter(
           ([felt]) => !feil[`${post.id}.${felt}`]
@@ -1294,12 +1518,18 @@ export function lagIVederlaget(
   const { hovedkategori } = kategori(p.spor.forhold.gjeldendeKrav);
   const besvart = utkast.vurderinger;
   const svaret = svaretFraVurderingene(besvart, krav, hovedkategori).svar;
-  const { stilt, ubesvart } = spoersmaaleneIVederlaget(svaret, besvart, krav, regler);
+  const { stilt, ubesvart, valgfri } = spoersmaaleneIVederlaget(
+    svaret,
+    besvart,
+    krav,
+    hovedkategori,
+    regler
+  );
   return {
     stilt,
     ubesvart,
     ugyldig: utenom(ugyldigIVederlaget(svaret, besvart, krav, iOppgjoersformen, regler), ubesvart),
-    valgfri: [],
+    valgfri,
     standpunkter: beloepet.flatMap(({ s, lag }) => {
       if (iKravposten(s)) return [];
       if (s.art !== 'beloep') return [lag];
@@ -1331,6 +1561,8 @@ function lagIUtfyllingen(
 ): { s: Standpunkt; lag: LagIVederlaget['standpunkter'][number] }[] {
   const utenBeloep: Svarvurdering = {
     ...v,
+    // Påvirker ikke lagene, og kan stå uten en innsigelse i et utkast (`ugyldig`).
+    mener_om_varselet: undefined,
     kravposter: kravpostvurderinger(v, krav).map(({ post, svar }) => ({
       gjelder: post.id,
       aksepterer: svar.aksepterer,

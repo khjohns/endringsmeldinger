@@ -7,10 +7,12 @@
 import { dokumenterI, registrertDato } from '../../format/leser.ts';
 import { prinsipalt, standpunktet } from '../../frosset/byggeklosser.ts';
 import { enighetenOm } from '../../utledning/aksepten.ts';
+import { gjeldendeDokumenter } from '../../utledning/dokumentene.ts';
 import { varseletFoerBrevet } from '../../utledning/varslene.ts';
 import type {
   Bakover,
   Datoopplysning,
+  DokumentISaken,
   Element,
   Sporskontroller,
   Sporutledning,
@@ -28,6 +30,8 @@ import type {
   Spor,
   Svar,
   VarselIPaaberopelsen,
+  Varselhjemmel,
+  Varselsted,
 } from '../../typer.ts';
 import {
   datoenIPaaberopelsen,
@@ -63,6 +67,63 @@ export const brevene = (u: Pick<Utledning, 'journal'>): Dokument[] => [...dokume
 /** Varslene påberopelsene i saken bygger på eller har bygget på, etter ID-en (`kjenteVarsler`). */
 export const varsleneISaken = (u: Pick<Utledning, 'journal'>): Map<string, KjentVarsel> =>
   kjenteVarsler(brevene(u));
+
+/** Et varsel eller et krav fra totalentreprenøren i saken (`muligeVarsler`). */
+export interface MuligVarsel {
+  /** Valget slik kommandoen tar det. `valg.varsel` er entydig i lista. */
+  valg: { varsel: string } | { varsel: string; dokument: string; dato: string };
+  /** Brevet eller dokumentet varselet står i, og det kravet viser til når varselet er brukt. */
+  sted: Varselsted;
+  dato: string;
+  art: 'varsel' | 'krav';
+  hjemmel: Varselhjemmel | null;
+  /** Sporet for et krav, og for et varsel i et dokument når det er oppgitt. */
+  spor: Spor | null;
+  /** Hva varselet gjelder, med totalentreprenørens egne ord, når de har sagt det. */
+  gjelder: string | null;
+}
+
+/** Varslene og kravene i et brev. En påberopelse som selv er varselet, står som varselet. */
+function varsleneIEtBrev(d: Dokument): MuligVarsel[] {
+  if (d.avsender !== 'TE') return [];
+  const felles = { sted: { hendelse: d.id }, dato: registrertDato(d), gjelder: null };
+  return [
+    ...d.krav.map((k): MuligVarsel => {
+      const eget = k.varsler?.find((v) => stedet(v) === d.id);
+      return eget
+        ? { ...felles, valg: { varsel: eget.id }, art: 'varsel', hjemmel: '32.2', spor: k.spor }
+        : { ...felles, valg: { varsel: k.id }, art: 'krav', hjemmel: null, spor: k.spor };
+    }),
+    ...d.utsagn.flatMap((u): MuligVarsel[] =>
+      u.art === 'varsel'
+        ? [{ ...felles, valg: { varsel: u.id }, art: 'varsel', hjemmel: u.hjemmel, spor: null }]
+        : []
+    ),
+  ];
+}
+
+export const varsleneIDokumentet = (d: DokumentISaken): MuligVarsel[] =>
+  d.innhold.flatMap((p) =>
+    p.avsender === 'TE' && p.varsel_id !== undefined
+      ? [
+          {
+            valg: { dokument: d.id, varsel: p.varsel_id, dato: d.sendt },
+            sted: { dokument: d.id },
+            dato: d.sendt,
+            art: 'varsel' as const,
+            hjemmel: p.hjemmel ?? null,
+            spor: p.spor ?? null,
+            gjelder: p.gjelder ?? null,
+          },
+        ]
+      : []
+  );
+
+/** Varslene og kravene totalentreprenøren har sendt, i de gjeldende dokumentene og i brevene (VS-U146 punkt 10). */
+export const muligeVarsler = (u: Utledning): MuligVarsel[] => [
+  ...gjeldendeDokumenter(u).flatMap(varsleneIDokumentet),
+  ...brevene(u).flatMap(varsleneIEtBrev),
+];
 
 /** Det som er endret i varslene påberopelsen bygger på, fra `foer` til `naa` (VS-U146 punkt 11). */
 export function varselendringene(

@@ -1,6 +1,11 @@
 import { kjenteVarslerISpor, type VarselMedSted } from '../format/varselendringer.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
-import { valgtVederlagsvarsel, brukteVarsler } from '../spor/vederlag/kommando.ts';
+import {
+  brukteVarsler,
+  type ValgbartIVederlaget,
+  valgtVederlagsvarsel,
+  varsleneSomKanVelgesEtter,
+} from '../spor/vederlag/kommando.ts';
 import { avvis, type Avvisning, type Kravpostvarsel, type VarselIPaaberopelsen } from '../typer.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import type { Kommando, Varselvalg } from './kommando.ts';
@@ -166,6 +171,29 @@ export function kontrollerByttet(
 ): Avvisning | null {
   const til = varsleneIByttet(k, u, midlertidigeIder());
   return 'regel' in til ? til : null;
+}
+
+/**
+ * Varslene kravposten kan bytte til fra `fra`, hvert for seg (VS-U146 punkt 11 og 17). `poster` er kravpostene byttet
+ * gjelder, eller alle som bygger på varselet.
+ */
+export function varsleneByttetKanVelge(
+  u: Utledning,
+  fra: string,
+  poster?: string[]
+): ValgbartIVederlaget[] {
+  const varselet = vederlagspostene(u, fra)
+    .flatMap((p) => p.varsler ?? [])
+    .find((v) => v.id === fra);
+  return varselet
+    ? varsleneSomKanVelgesEtter(u, varselet.hjemmel).filter(
+        ({ valg }) =>
+          kontrollerByttet(
+            { type: 'bytte_av_varsel', fra, til: [valg], ...(poster ? { poster } : {}) },
+            u
+          ) === null
+      )
+    : [];
 }
 
 /**
