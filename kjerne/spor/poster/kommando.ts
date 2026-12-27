@@ -40,11 +40,8 @@ export interface Utkastlag<F, S extends string, P extends object = object> {
    */
   ugyldig: SpoersmaalIUtkastet<S>[];
   /**
-   * Spørsmålene regelen stiller, men som ikke ville vært ubesvart med et tomt svar: de er
-   * valgfri for byggherren (VS-U57). Et spørsmål byggherren må besvare, står ikke her.
-   * Valgfritt i svaret på et varsel som ledes fra `lagForVarselsvaret` (#2821).
-   * Uten verdi i lagene for svar på kravet. I svaret på forholdet er det spørsmålet om varselet der
-   * varslingsplikten ikke gjelder (VS-U167).
+   * Spørsmålene i `stilt` svaret kan sendes uten slik det ellers er fylt ut (VS-U57, #2821), som en
+   * innsigelse mot et varsel som ikke er ventet (VS-U167). Uten verdi i fristen.
    */
   valgfri?: SpoersmaalIUtkastet<S>[];
   standpunkter: (P & {

@@ -13,7 +13,7 @@ import type { ForutsetningIForholdet } from '#kjerne/spor/forhold/format.ts';
 import type { InnsigelseIFristen } from '#kjerne/spor/frist/format.ts';
 import {
   kravposterI,
-  rammerPosten,
+  rammerKravposten,
   type InnsigelseIVederlaget,
 } from '#kjerne/spor/vederlag/format.ts';
 import type { PostenISvaret } from '#kjerne/frosset/brevdeler.ts';
@@ -77,7 +77,7 @@ export type InnsigelsenISporet = (
 
 /**
  * Innsigelsen et standpunkt i et lag er, som et senere lag gjelder hvis ikke fører frem, med
- * postene den rammer: i vederlaget etter `rammerPosten` i kjernen, og et standpunkt om hele
+ * postene den rammer: i vederlaget etter `rammerKravposten` i kjernen, og et standpunkt om hele
  * kravet (`undefined`) rammes av alle, som `vilkaaret` i brevteksten. I fristen og forholdet
  * rammer innsigelsen hele kravet (KA-U78).
  */
@@ -89,7 +89,8 @@ function innsigelsen(
   const i = innsigelsenI(s);
   if (i === null) return [];
   const rammer = vederlag
-    ? (post: PostenISvaret) => post === undefined || rammerPosten(i as InnsigelseIVederlaget, post)
+    ? (post: PostenISvaret) =>
+        post === undefined || rammerKravposten(i as InnsigelseIVederlaget, post)
     : () => true;
   const som = (innsigelse: Innsigelsen): InnsigelsenILaget[] => [{ innsigelse, rammer }];
   if ('oppgjoersform' in i) return som({ art: 'beregningsregel', gjelder: i.oppgjoersform });

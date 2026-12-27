@@ -116,9 +116,6 @@ export {
   type VarseletIVederlaget,
 } from '#kjerne/utledning/visning.ts';
 
-/** Det som hindrer byggherrens svar på kravet i dag (KA-U59), for vederlagssvaret i Varden. */
-export { hindrerSvarPaaKravet } from '#kjerne/spor/vederlag/kommando.ts';
-
 /**
  * En kommando som fikk et usikkert utfall. Den kan være lagret, så et nytt forsøk
  * sender den uendret, med samme ID og versjon, og får kvitteringen hvis den er det (#418).
