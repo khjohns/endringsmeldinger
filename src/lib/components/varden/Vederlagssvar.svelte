@@ -750,7 +750,7 @@
         navn={id}
         hjemmel="34.1.3"
         spoersmaal={SKJEMA.innsigelsenMot('34.1.3', flereVarsler)}
-        tittel={rader.length ? null : SKJEMA.varselSaerskilt}
+        tittel={SKJEMA.varselSaerskilt}
         bind:svaret={v.omSaerskiltVarsel}
         valgfri={valgfri(lagene, 'saerskilt_varslet_i_tide', p.id)}
         innsigelsene={tidligere('34.1.3', p)}
