@@ -161,12 +161,12 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
       utfall,
     };
   };
-  const DAGENE = [
+  const dagene = [
     ['samme dag', true],
     ['en senere dag', false],
   ] as const;
 
-  it.each(DAGENE)(
+  it.each(dagene)(
     'innsigelsen står når kravet sendes på nytt %s og viser til det første kravet (VS-U163 punkt 2, VS-U164, #3600)',
     (_, sammeDag) => {
       const { foerste, varselet, utfall } = sendtPaaNytt(sammeDag, (varsel) => ({
@@ -177,7 +177,7 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
   );
 
   it.each(
-    DAGENE.flatMap(([dagen, sammeDag]) => [
+    dagene.flatMap(([dagen, sammeDag]) => [
       { dagen, sammeDag, valget: 'ikke viser til et varsel', innhold: {} },
       {
         dagen,
