@@ -23,24 +23,14 @@ export const UTREGNINGEN: Lesbar[] = [
     'regelsett',
     'gjelderVarslingsplikten hjemmelenGjelder',
     [
-      'kommandoer/nyttelast.ts',
       'spor/forhold/kommando.ts:utdypningIForholdet',
       'spor/forhold/kommando.ts:begrunnelseIForholdet',
       'spor/forhold/kommando.ts:lagIForholdet',
-      'spor/forhold/kommando.ts:varseletEtter322',
       'utledning/utled.ts:utledSporene',
       'frosset/frysing.ts:beslutningsgrunnlag',
-      'frosset/standpunkt.ts:innsigelserSvaretLesesMed',
       'spor/vederlag/frysing.ts',
       'spor/vederlag/tekst.ts:svarpunkteneIVederlaget',
     ],
-  ],
-  // § 32.3 første ledd a for et brev sendt i appen, lest av beslutningsgrunnlaget (GR-U12, #351).
-  [
-    'spor/forhold/frysing.ts',
-    'frosset',
-    'blirEndringsordre',
-    ['spor/forhold/utledning.ts', 'frosset/frysing.ts'],
   ],
   ['frosset/byggeklosser.ts', 'utsagn', 'standpunktet'],
   // Standpunktene til oppgjørsformen etter § 34.2.2, ett per kravpost (KA-U57 (d)).
@@ -98,8 +88,6 @@ export const UTREGNINGEN: Lesbar[] = [
   ['Utregningsgrunnlag', 'relasjon', 'foresporsel'],
   // VS-U80, VS-U81: innsigelsene fra svarene før.
   ['Utregningsgrunnlag', 'relasjon', 'staar'],
-  // VS-U119: et svar lagt til kan la være å si noe om varselet for hele kravet.
-  ['Utregningsgrunnlag', 'utsagn', 'lagtTil'],
   [
     'spor/vederlag/frysing.ts',
     'regelsett',
@@ -114,7 +102,6 @@ export const UTREGNINGEN: Lesbar[] = [
     ['frosset/utregning.ts'],
   ],
   ['frosset/utregning.ts:regnUtSvar', 'relasjon', 'foresporsel staar'],
-  ['frosset/utregning.ts:regnUtSvar', 'utsagn', 'lagtTil'],
   // OV-U115 punkt 19–22: kravpostene og beløpene i dem, som brevet og versjonsreglene leser,
   // og utledningen, som prøver postene i svaret mot dem (OV-U23).
   [
@@ -325,13 +312,6 @@ export const UTREGNINGEN: Lesbar[] = [
       'spor/vederlag/kommando.ts:besvart',
     ],
   ],
-  // VS-U119: varselet for hele kravet et svar lagt til kan la være å si noe om.
-  [
-    'regler/vederlag.ts',
-    'regelsett',
-    'paakrevd',
-    ['spor/vederlag/kommando.ts:spoersmaaleneIVederlaget'],
-  ],
   ['UbesvartIVederlaget', 'regelsett', 'post felt'],
   // #2279: spørsmålene regelen stiller i utkastet, besvart eller ikke.
   ['StiltIVederlaget', 'regelsett', 'besvart'],
@@ -422,7 +402,6 @@ export const UTREGNINGEN: Lesbar[] = [
     'varslet_i_tide',
     ['regler/vederlag.ts:kontrollerInnsigelsenForAnnenKravpost'],
   ],
-  ['utledning/innsigelser.ts:tilOgMedDagen', 'relasjon', 'dag'],
   // VS-U79: varselet svaret på et varsel gjelder, og dagen kravene ble sendt.
   [
     'spor/vederlag/kommando.ts',
@@ -553,14 +532,11 @@ export const UTREGNINGEN: Lesbar[] = [
     // VS-U79: tittelen på svaret på varselet.
     ['spor/vederlag/frysing.ts', 'spor/vederlag/tekst.ts', 'frosset/brevtittel.ts'],
   ],
-  // OV-U104: brevene lagt til, som gjør rekkefølgen samme dag ukjent.
-  ['Dokument', 'relasjon', 'id', ['utledning/innsigelser.ts:tilOgMedDagen']],
   ['regler/svarkontroll.ts:kontrollerForholdet', 'utsagn', 'resultat grunnlag_varslet_i_tide'],
   // D-7, #2035: når svaret på forholdet må ha en begrunnelse, og punktene den kan stå i.
   ['regler/forhold.ts:begrunnelseskravet', 'utsagn', 'resultat grunnlag_varslet_i_tide'],
   // Vedtaket 05.10 for #235, #2120: frafallet etter kategorien og påberopelsen av § 32.2.
-  ['regler/forhold.ts:kanFrafalle', 'regelsett', 'varslingsplikt resultater'],
-  ['regler/forhold.ts', 'regelsett', 'kanFrafalle', ['regler/svarkontroll.ts']],
+  ['regler/forhold.ts:kanFrafalle', 'regelsett', 'resultater'],
   [
     'regler/forhold.ts',
     'regelsett',

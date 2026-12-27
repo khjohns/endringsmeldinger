@@ -10,8 +10,7 @@ export const FORMATET: Lesbar[] = [
   [
     'format/format.ts',
     'rad',
-    `BESLUTNINGSGRUNNLAG DOKUMENT KRAV OPPLYSNING SAK_OPPRETTET STANDPUNKT TILLATTE_STANDPUNKTER
-     SVAR UTSAGN`,
+    'BESLUTNINGSGRUNNLAG DOKUMENT KRAV SAK_OPPRETTET STANDPUNKT TILLATTE_STANDPUNKTER SVAR UTSAGN',
     ['format/leser.ts'],
   ],
   // #2998: henvisningsraden og artene den kan ha.
@@ -71,20 +70,6 @@ export const FORMATET: Lesbar[] = [
   // VS-U26: datoen TE oppgir i påberopelsen. Bare formkontrollen, kontrollen mot
   // brevets dato og brevteksten leser den, så ingen regel vurderer rettidigheten av den.
   ['OPPGITT_DATO', 'skjema', 'endring svikt andre_forhold', ['spor/forhold/format.ts']],
-  [
-    'spor/forhold/format.ts',
-    'skjema',
-    'oppgittDato',
-    [
-      'spor/forhold/kommando.ts:datofeil',
-      'spor/forhold/kommando.ts:oppgittDatoIForholdet',
-      'spor/forhold/kommando.ts:datosperre',
-      'spor/forhold/kommando.ts:kontrollerKorrigering',
-      'kommandoer/nyttelast.ts:grunnlagsdatoen',
-      'spor/forhold/kommando.ts:korrigering',
-      'spor/forhold/utledning.ts:opplysningerOmDatoen',
-    ],
-  ],
   // Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59): TEs korrigering av datoen
   // etter VS-U26, og TEs opplysninger om datoen i grunnlagskravet og i korrigeringene. Den
   // siste er TEs siste opplysning; ingen regel vurderer rettidigheten (punkt 11).
@@ -93,7 +78,6 @@ export const FORMATET: Lesbar[] = [
   ['Datoopplysning', 'relasjon', 'id'],
   ['Datoopplysning', 'utsagn', 'felt dato'],
   ['Dokument', 'relasjon', 'id', ['spor/forhold/utledning.ts:opplysningerOmDatoen']],
-  ['Forholdsinnhold', 'utsagn', 'datoer', ['spor/forhold/utledning.ts:opplysningerOmDatoen']],
   ['spor/forhold/utledning.ts:kontrollerKorrigeringene(elementer)', 'relasjon', '*'],
   [
     'spor/forhold/utledning.ts',
@@ -103,7 +87,6 @@ export const FORMATET: Lesbar[] = [
       'spor/forhold/kommando.ts:korrigering',
       'spor/forhold/kommando.ts:datosperre',
       'spor/forhold/kommando.ts:kontrollerKorrigering',
-      'kommandoer/nyttelast.ts:grunnlagsdatoen',
     ],
   ],
   // VS-U86 punkt 12–14 (VS-U82–VS-U85): kunnskapsdatoen etter § 34.1.3 annet ledd, i varselet,
@@ -167,7 +150,6 @@ export const FORMATET: Lesbar[] = [
       'spor/vederlag/kommando.ts:kunnskapsdatoenErOppgitt',
       'spor/vederlag/kommando.ts:kontrollerKunnskapsdatoen',
       'kommandoer/skriving.ts:brevtekstFor',
-      'utledning/dagene.ts:kunnskapsdatoenSendtTil',
     ],
   ],
   [
@@ -182,8 +164,6 @@ export const FORMATET: Lesbar[] = [
     'kontrollerKunnskapsdatoen',
     ['kommandoer/nyttelast.ts:nyttelastkontroll'],
   ],
-  // VS-U58: datoen i grunnlagskravet, som varselet om forholdet kontrolleres mot.
-  ['kommandoer/nyttelast.ts:grunnlagsdatoen', 'utsagn', 'dag'],
   [
     'Kommando',
     'kommando',
@@ -373,8 +353,8 @@ export const FORMATET: Lesbar[] = [
   [
     'Kommando.innhold',
     'kommando',
-    'hovedkategori underkategori paalegg_mottatt klar_over_forholdet',
-    ['spor/forhold/kommando.ts:oppgittDatoIForholdet', 'spor/forhold/kommando.ts:datosperre'],
+    'paalegg_mottatt klar_over_forholdet',
+    ['spor/forhold/kommando.ts:datosperre'],
   ],
   // Datoen parten oppgir, det den gjelder og hvem som oppgir den, som bare kontrollen mot
   // brevets dato leser.
@@ -406,22 +386,6 @@ export const FORMATET: Lesbar[] = [
   ],
   // Brevets dato er serverens tidspunkt i norsk tid (VS-U8).
   ['format/leser.ts', 'kontekst', 'registrertDato', ['kommandoer/skriving.ts:skriv']],
-  // VS-U38, OV-U98: dagen påberopelsen fra appen eller et brev lagt til ble sendt. OV-U105,
-  // OV-U104: et svar gir opp innsigelsen fra dagen det ble sendt.
-  [
-    'format/leser.ts',
-    'kontekst',
-    'dagenSendt',
-    [
-      'utledning/dagene.ts:datoenDetBleSendt',
-      // D-9 i BF-50: datoen som gjaldt da rettingen ble sendt, uten en tidligere retting.
-      'frosset/brevtekst.ts:utsagnstekst',
-      // VS-U77 punkt 9 og 12, VS-U88 punkt 9: dagen et svar før brevet ble sendt (#2750).
-      'utledning/innsigelser.ts:tilOgMedDagen',
-      // OV-U109, OV-U104: dagen forespørselen og fristkravet ble sendt.
-      'spor/frist/frysing.ts:svarPaaForesporsler',
-    ],
-  ],
   // HF-U23: akseptfristen i svaret, som brevet ved aksepten sammenlikner med dagen den sendes.
   ['format/leser.ts', 'kontekst', 'registrertDato', ['frosset/brevtekst.ts:utsagnstekst']],
   ['Svar', 'utsagn', 'akseptfrist', ['frosset/brevtekst.ts:utsagnstekst']],
@@ -560,31 +524,12 @@ export const FORMATET: Lesbar[] = [
     'resultat mener',
     ['spor/forhold/format.ts:standpunkterINyttSvar'],
   ],
-  [
-    'Svar',
-    'rad',
-    'uoversatt',
-    ['format/leser.ts:kontrollerRegistreringen', 'utledning/oversettelsen.ts'],
-  ],
-  [
-    'Krav',
-    'utsagn',
-    'varsler',
-    [
-      'format/leser.ts:kontrollerRegistreringen',
-      'spor/forhold/utledning.ts:avvikIVarslene',
-      'spor/forhold/utledning.ts:elementetMedVarselet',
-      'spor/forhold/utledning.ts:varseletForForholdssvaret',
-      'spor/forhold/utledning.ts:varsleneINyPaaberopelse',
-      'utledning/kontroller.ts:viserPaaberopelsenTil',
-      'utledning/kontroller.ts:kontrollerStandpunktet',
-      'utledning/utled.ts',
-    ],
-  ],
+  ['Svar', 'rad', 'uoversatt', ['utledning/oversettelsen.ts']],
+  ['Krav', 'utsagn', 'varsler', ['spor/forhold/utledning.ts:avvikIVarslene', 'utledning/utled.ts']],
   [
     'VarselIPaaberopelsen',
     'utsagn',
-    'id henvisning henvisning.hendelse henvisning.dato',
+    'id henvisning henvisning.dato',
     [
       'spor/forhold/utledning.ts:avvikIVarslene',
       'spor/forhold/utledning.ts:elementetMedVarselet',
@@ -597,22 +542,14 @@ export const FORMATET: Lesbar[] = [
     'Dokument',
     'relasjon',
     'id',
-    [
-      'spor/forhold/utledning.ts:avvikIVarslene',
-      'spor/forhold/utledning.ts:elementetMedVarselet',
-      'spor/forhold/utledning.ts:varseletForForholdssvaret',
-    ],
+    ['spor/forhold/utledning.ts:avvikIVarslene', 'spor/forhold/utledning.ts:elementetMedVarselet'],
   ],
   ['format/leser.ts', 'kontekst', 'registrertDato', ['spor/forhold/utledning.ts:avvikIVarslene']],
   [
     'format/leser.ts',
     'utsagn',
     'dokumenterI',
-    [
-      'spor/forhold/utledning.ts:elementetMedVarselet',
-      'spor/forhold/utledning.ts:varseletForForholdssvaret',
-      'utledning/oversettelsen.ts',
-    ],
+    ['spor/forhold/utledning.ts:elementetMedVarselet', 'utledning/oversettelsen.ts'],
   ],
   [
     'Utledning',
@@ -620,31 +557,15 @@ export const FORMATET: Lesbar[] = [
     'journal',
     [
       'spor/forhold/utledning.ts:elementetMedVarselet',
-      'spor/forhold/utledning.ts:varseletForForholdssvaret',
       'utledning/oversettelsen.ts',
       'kommandoer/skriving.ts',
     ],
   ],
   [
-    'utledning/dagene.ts',
-    'predikat',
-    'datoenSomGjelder',
-    ['spor/forhold/utledning.ts:datoenForVarselet'],
-  ],
-  [
-    'utledning/rettingen.ts',
-    'predikat',
-    'sakenNaa',
-    ['utledning/oversettelsen.ts', 'spor/forhold/kommando.ts'],
-  ],
-  [
     'utledning/varslene.ts',
     'predikat',
     'varseletFoerBrevet',
-    [
-      'spor/forhold/utledning.ts:varseletForForholdssvaret',
-      'spor/forhold/utledning.ts:varsleneINyPaaberopelse',
-    ],
+    ['spor/forhold/utledning.ts:varseletForForholdssvaret'],
   ],
   ['frosset/frysing.ts', 'frosset', 'beslutningsgrunnlag', ['utledning/oversettelsen.ts']],
   ['spor/forhold/utledning.ts', 'predikat', 'avvikIVarslene', ['utledning/utled.ts']],
@@ -661,49 +582,13 @@ export const FORMATET: Lesbar[] = [
     'oversettForholdet',
     ['utledning/utled.ts', 'kommandoer/skriving.ts:brevtekstFor'],
   ],
-  [
-    'spor/forhold/utledning.ts',
-    'predikat',
-    'varsleneINyPaaberopelse',
-    ['spor/forhold/kommando.ts'],
-  ],
   ['frosset/byggeklosser.ts', 'predikat', 'gjelderVarslingsplikten', ['spor/forhold/kommando.ts']],
   ['spor/forhold/format.ts', 'rad', 'nyttSvarPaaForholdet', ['spor/forhold/kommando.ts']],
   [
-    'spor/forhold/utledning.ts:varsleneINyPaaberopelse',
-    'kontekst',
-    'id dato',
-    ['spor/forhold/utledning.ts:varsleneINyPaaberopelse'],
-  ],
-  [
-    'spor/forhold/format.ts',
-    'relasjon',
-    'svaretMedStandpunktet',
-    ['kommandoer/skriving.ts:avvikVedSendingen.kjent'],
-  ],
-  [
     'Utledning',
     'relasjon',
-    'elementer.* bortfall bortfall.*',
+    'bortfall bortfall.*',
     ['spor/forhold/utledning.ts:varseletForForholdssvaret'],
-  ],
-  [
-    'utledning/typer.ts:Element',
-    'relasjon',
-    'hendelse',
-    ['spor/forhold/utledning.ts:varseletForForholdssvaret'],
-  ],
-  [
-    'utledning/bortfallet.ts',
-    'relasjon',
-    'stoPaaDagen',
-    ['spor/forhold/utledning.ts:varseletForForholdssvaret'],
-  ],
-  [
-    'utledning/bortfallet.ts',
-    'relasjon',
-    'kraveneI',
-    ['spor/forhold/utledning.ts:varsleneINyPaaberopelse'],
   ],
   [
     'spor/forhold/format.ts:nyttSvarPaaForholdet(svar)',
@@ -724,15 +609,9 @@ export const FORMATET: Lesbar[] = [
     ['spor/forhold/format.ts:nyttSvarPaaForholdet'],
   ],
   [
-    "spor/forhold/format.ts:nyttSvarPaaForholdet(om('rettidighet'))",
-    'rad',
-    'i_tide',
-    ['spor/forhold/format.ts:nyttSvarPaaForholdet'],
-  ],
-  [
     'kommandoer/skriving.ts:lagreSvarene(data)',
     'rad',
-    'svar opplysninger',
+    'svar',
     ['kommandoer/skriving.ts:lagreSvarene'],
   ],
   [
@@ -741,4 +620,95 @@ export const FORMATET: Lesbar[] = [
     'spor',
     ['kommandoer/skriving.ts:lagreSvarene'],
   ],
+  // VS-U146 punkt 17: datoen for pålegget, eller datoen totalentreprenøren ble klar over forholdet.
+  ['Forholdsinnhold', 'utsagn', 'datoer', ['spor/forhold/format.ts']],
+  [
+    'spor/forhold/format.ts',
+    'utsagn',
+    'innholdIForholdet',
+    [
+      'spor/forhold/kommando.ts:oppgitteDatoerIForholdet',
+      'spor/forhold/kommando.ts:utdypningIForholdet',
+    ],
+  ],
+  [
+    'spor/forhold/format.ts',
+    'utsagn',
+    'datoenIPaaberopelsen',
+    [
+      'frosset/brevtekst.ts',
+      'spor/forhold/kommando.ts:oppgitteDatoerIForholdet',
+      'spor/forhold/kommando.ts:utdypningIForholdet',
+      'spor/forhold/tekst.ts',
+      'spor/forhold/utledning.ts:opplysningerOmDatoen',
+    ],
+  ],
+  [
+    'spor/forhold/format.ts',
+    'utsagn',
+    'datofeltene',
+    [
+      'spor/forhold/kommando.ts:datofeil',
+      'spor/forhold/kommando.ts:kontrollerKorrigering',
+      'spor/forhold/kommando.ts:korrigering',
+    ],
+  ],
+  [
+    'spor/forhold/format.ts:datoenIPaaberopelsen',
+    'utsagn',
+    'felt',
+    [
+      'frosset/brevtekst.ts',
+      'spor/forhold/kommando.ts:oppgitteDatoerIForholdet',
+      'spor/forhold/kommando.ts:utdypningIForholdet',
+      'spor/forhold/tekst.ts',
+      'spor/forhold/utledning.ts:opplysningerOmDatoen',
+    ],
+  ],
+  [
+    'spor/forhold/format.ts:datoenIPaaberopelsen',
+    'utsagn',
+    'dato',
+    [
+      'frosset/brevtekst.ts',
+      'spor/forhold/kommando.ts:oppgitteDatoerIForholdet',
+      'spor/forhold/tekst.ts',
+      'spor/forhold/utledning.ts:opplysningerOmDatoen',
+    ],
+  ],
+  // VS-U146 punkt 14: leseren og kontrollen av svaret på varselet om forholdet.
+  ['format/leser.ts:standpunkterISvaret(e)', 'rad', 'mener', ['format/leser.ts']],
+  [
+    'spor/forhold/format.ts:nyttSvarPaaForholdet(varselet)',
+    'rad',
+    'i_tide mener',
+    ['spor/forhold/format.ts'],
+  ],
+  [
+    'Svarvurdering',
+    'utsagn',
+    'mener_om_varselet',
+    [
+      'spor/forhold/frysing.ts:forholdsstandpunkter',
+      'spor/forhold/kommando.ts:begrunnelseIForholdet',
+      'spor/forhold/kommando.ts:lagIForholdet.erUbesvart',
+    ],
+  ],
+  [
+    'regler/svarkontroll.ts:kontrollerForholdet',
+    'utsagn',
+    'mener_om_varselet',
+    ['regler/svarkontroll.ts:kontrollerForholdet'],
+  ],
+  [
+    'spor/forhold/kommando.ts:lagIForholdet(feil)',
+    'kommando',
+    'mener_om_varselet',
+    ['spor/forhold/kommando.ts:lagIForholdet'],
+  ],
+  // Skjemaene for utsagnene i VS-U146 punkt 11 og punktene i et dokument (OV-U150).
+  ['spor/forhold/format.ts', 'skjema', 'VARSELENDRINGENE', ['format/format.ts']],
+  ['typer.ts', 'skjema', 'PUNKTARTER', ['format/format.ts']],
+  ['format/format.ts', 'skjema', 'PUNKTFELT', ['kommandoer/kommando.ts']],
+  ['format/format.ts', 'skjema', 'LAGT_TIL IKKE_I_SAKEN', ['format/leser.ts']],
 ];
