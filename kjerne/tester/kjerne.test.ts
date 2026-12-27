@@ -15,7 +15,7 @@ import { handlinger } from '../kommandoer/handlinger.ts';
 import { formfeil, vedleggI, type Kommando } from '../kommandoer/kommando.ts';
 import { lesJournal, standpunkterISvaret } from '../format/leser.ts';
 import { BESLUTNINGSGRUNNLAG } from '../format/format.ts';
-import { feilI, Uforstaatt } from '../format/skjema.ts';
+import { feilI } from '../format/skjema.ts';
 import { utled } from '../sakstyper/register.ts';
 import { standpunktetErSubsidiaert } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
@@ -259,17 +259,14 @@ describe('formatet (7.1.2, 4.4)', () => {
 
   it.each<[string, (r: Journalrad[], k: Kjoering) => void]>([
     // MM-U9, KA-U10 (opphevet av MM-U50): det kjernen leser, må være lagret (DM-06).
-    [
-      'et vederlagssvar med gammelt beslutningsgrunnlag (FM-61)',
-      svarIBrevet('S-v2', (s) => (s.beslutningsgrunnlag = { sammenfall: true })),
-    ],
+    ['et svar uten beslutningsgrunnlag', svarIBrevet('S-f1', (s) => delete s.beslutningsgrunnlag)],
     [
       'en virkning brevet ikke kan ha',
       svarIBrevet('S-f1', (s) => (brev(s).virkninger[0].virkning = 'uavklart')),
     ],
     [
-      'et vederlagssvar med gammelt sammenfall (FM-61)',
-      svarIBrevet('S-v2', (s) => (s.sammenfall = true)),
+      'et fristsvar som ikke sier om hele kravet er godkjent (VS-U146 punkt 12, FM-61)',
+      svarIBrevet('S-f1', (s) => delete s.godkjenner_hele_kravet),
     ],
     // GR-U12: om § 32.2 gjaldt, fryses i svaret på påberopelsen og bare der.
     [
@@ -291,6 +288,7 @@ describe('formatet (7.1.2, 4.4)', () => {
       'et standpunkt i feil rekkefølge',
       svarIBrevet('S-f1', (s) => (s.standpunkter as Data[]).reverse()),
     ],
+    ['et fristsvar uten utregning', svarIBrevet('S-f1', (s) => delete s.utregning)],
     [
       'et vederlagssvar med gammel utregning (FM-52)',
       svarIBrevet('S-v2', (s) => (s.utregning = { resultat: 'godkjent' })),
@@ -315,18 +313,18 @@ describe('formatet (7.1.2, 4.4)', () => {
   it.each<[string, (s: Data) => void, RegExp]>([
     [
       'et beslutningsgrunnlag som mangler en virkning',
-      (s) => (s.beslutningsgrunnlag = { virkninger: [] }),
-      /beslutningsgrunnlag: ukjent felt/,
+      (s) => brev(s).virkninger.pop(),
+      /beslutningsgrunnlaget har ikke én virkning per standpunkt/,
     ],
     [
       'en virkning til et standpunkt svaret ikke har',
-      (s) => (s.beslutningsgrunnlag = { virkninger: [{ standpunkt: randomUUID(), lag: 1 }] }),
-      /beslutningsgrunnlag: ukjent felt/,
+      (s) => (brev(s).virkninger[0] = { standpunkt: randomUUID(), lag: 1 }),
+      /virkningen gjelder et standpunkt svaret ikke har/,
     ],
   ])('er ikke forstått: %s', async (_hva, endring, grunnen) => {
     const { k, rader } = await forloepA();
     expect(forstaatt(rader), 'kontrollsak').toBe(true);
-    svarIBrevet('S-v2', endring)(rader, k);
+    svarIBrevet('S-f1', endring)(rader, k);
     expect(forstaatt(rader)).toBe(false);
     expect(grunner(rader)).toContainEqual(expect.stringMatching(grunnen));
   });
@@ -505,7 +503,7 @@ describe('lesereglene for referansene (4.2)', () => {
       'resultatet «tilbakeholdelse» i utregningen, som ingen regel gir (MM-U2)',
       ['forlop_a'],
       (r, k) =>
-        (svaret(radMed(r, k, 'S-v1'), k, 'S-v1').utregning = { resultat: 'tilbakeholdelse' }),
+        ((svaret(radMed(r, k, 'S-f1'), k, 'S-f1').utregning as Data).resultat = 'tilbakeholdelse'),
     ],
     [
       'to standpunkter med samme ID',
@@ -2470,12 +2468,6 @@ describe('KA-U42: «delvis» er mer enn 0 kr og mindre enn det krevde, prinsipal
 });
 
 describe('leseren av svaret på det særskilte kravet (OV-U27, OV-U31, MM-U2)', () => {
-  const utregning = {
-    resultat: 'delvis_godkjent',
-    godkjent_beloep: 110000,
-    subsidiaert_resultat: 'delvis_godkjent',
-    subsidiaert_godkjent_beloep: 130000,
-  };
   const rettidighet = {
     id: 'r',
     art: 'rettidighet',
@@ -2493,10 +2485,13 @@ describe('leseren av svaret på det særskilte kravet (OV-U27, OV-U31, MM-U2)', 
     kravets_form: 'tilbud',
     godkjenner: 'tilbud',
   });
-  const les =
-    (standpunkter: object[], u: object = utregning) =>
-    () =>
-      standpunkterISvaret('vederlag', { standpunkter, utregning: u });
+  const les = (standpunkter: object[]) => () => standpunkterISvaret('vederlag', { standpunkter });
+  const ordinaer = [oppgjoersform(), justering];
+  const saerskiltPost = [rettidighet, oppgjoersform('særskilt'), posten];
+  const utenBegrensetBeloep = { ...rettidighet } as Partial<typeof rettidighet>;
+  delete utenBegrensetBeloep.begrenset_beloep;
+  const rekkefolgefeil =
+    'standpunktene i vederlaget står ikke i rekkefølgen § 34.1.2, og så varselet etter § 34.1.3, oppgjørsformen, varselet, justeringen og beløpet for hver kravpost';
 
   it('kontrollsak: justeringen ellers, begrensningen og posten i rekkefølge leses', () => {
     expect(
@@ -2506,46 +2501,62 @@ describe('leseren av svaret på det særskilte kravet (OV-U27, OV-U31, MM-U2)', 
     ).toEqual(['oppgjoersform', 'beloep', 'rettidighet', 'oppgjoersform', 'beloep']);
   });
 
+  it('kravpostene kan stå i omvendt rekkefølge (OV-U152)', () => {
+    expect(les([...saerskiltPost, ...ordinaer])().map((s) => s.art)).toEqual([
+      'rettidighet',
+      'oppgjoersform',
+      'beloep',
+      'oppgjoersform',
+      'beloep',
+    ]);
+  });
+
+  it('to særskilte kravposter med egne identifikatorer leses (OV-U152)', () => {
+    const andre = { ...posten, id: 'p2', gjelder: 'rigg' };
+    expect(
+      les([...ordinaer, ...saerskiltPost, oppgjoersform('rigg'), andre])().at(-1)
+    ).toMatchObject({ art: 'beloep', gjelder: 'rigg', godkjent: 30000 });
+  });
+
   it.each([
-    ['posten før justeringen ellers', [posten, rettidighet, justering]],
-    ['begrensningen etter posten', [justering, posten, rettidighet]],
-    ['begrensningen uten posten', [justering, rettidighet]],
+    [
+      'begrensningen etter posten',
+      [...ordinaer, oppgjoersform('særskilt'), posten, rettidighet],
+      rekkefolgefeil,
+    ],
+    ['begrensningen uten posten', [...ordinaer, rettidighet], rekkefolgefeil],
     [
       'begrensningen uten beløpet etter den',
-      [justering, { ...rettidighet, begrenset_beloep: undefined }, posten],
+      [...ordinaer, utenBegrensetBeloep, ...saerskiltPost.slice(1)],
+      'beløpet etter begrensningen mangler, men varselet etter § 34.1.3 kom for sent',
     ],
     [
       'et beløp etter begrensningen når varselet kom i tide',
-      [justering, { ...rettidighet, i_tide: true }, posten],
+      [...ordinaer, { ...rettidighet, i_tide: true }, ...saerskiltPost.slice(1)],
+      'beløpet etter begrensningen står bare når varselet etter § 34.1.3 kom for sent',
     ],
-    ['to poster etter annet ledd', [justering, rettidighet, posten, { ...posten, id: 'p2' }]],
     [
       'oppgjørsformen etter beløpet for kravposten',
-      [justering, oppgjoersform(), rettidighet, posten],
+      [justering, oppgjoersform(), ...saerskiltPost],
+      rekkefolgefeil,
     ],
     [
       'oppgjørsformen for en annen kravpost foran beløpet',
-      [oppgjoersform('k2'), justering, rettidighet, posten],
+      [oppgjoersform('k2'), justering, ...saerskiltPost],
+      rekkefolgefeil,
     ],
     [
       'to beløp for samme kravpost',
-      [justering, { ...justering, id: 'j2', beloep: 0 }, rettidighet, posten],
+      [...ordinaer, { ...justering, id: 'j2', beloep: 0 }, ...saerskiltPost],
+      rekkefolgefeil,
     ],
     [
       'et beløp med både kravpost og særskilt post',
-      [{ ...justering, saerskilt: 'produktivitet' }, rettidighet, posten],
+      [oppgjoersform(), { ...justering, saerskilt: 'produktivitet' }, ...saerskiltPost],
+      'saerskilt: ukjent felt',
     ],
-    [
-      'rigg og drift, som kjernen ikke regner ennå (#1663)',
-      [
-        justering,
-        rettidighet,
-        posten,
-        { id: 'rd', art: 'beloep', beloep: 0, saerskilt: 'rigg_og_drift' },
-      ],
-    ],
-  ])('%s er ikke forstått', (_, standpunkter) => {
-    expect(les(standpunkter)).toThrow(Uforstaatt);
+  ])('%s er ikke forstått', (_, standpunkter, grunn) => {
+    expect(les(standpunkter)).toThrow(grunn);
   });
 
   // KA-U57 (c) og (d): oppgjørsformen og beløpet står for hver kravpost.

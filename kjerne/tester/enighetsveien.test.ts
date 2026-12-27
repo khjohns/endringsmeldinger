@@ -551,16 +551,16 @@ describe('vederlaget: totalentreprenøren krever beløpene byggherren godkjente 
       const dato = { klar_over_utgiftene: '2026-09-28' };
       s.send('TE', vederlagskrav([fastSum('Peling', 300000), saerskilt(100000, dato)]));
       s.send('BH', brev(beloepene(s, { P1: avslag, P2: godkjentSaerskilt })));
-      const [ordinær, særskilt] = postene(s);
-      const p1 = ordinær!.id;
+      const [ordinaer, saerskiltPost] = postene(s);
+      const p1 = ordinaer!.id;
       s.send(
         'TE',
         vederlagskrav([
           { id: p1, ...fastSum('Peling', 280000) },
           {
             ...saerskilt(90000),
-            id: særskilt!.id,
-            varsler: [{ hjemmel: '34.1.3', varsel: særskilt!.varsler![0]!.id }],
+            id: saerskiltPost!.id,
+            varsler: [{ hjemmel: '34.1.3', varsel: saerskiltPost!.varsler![0]!.id }],
           },
         ])
       );
@@ -570,7 +570,7 @@ describe('vederlaget: totalentreprenøren krever beløpene byggherren godkjente 
         innhold: {
           kravposter: [
             expect.objectContaining({
-              id: særskilt!.id,
+              id: saerskiltPost!.id,
               beloep: 60000,
               saerskilt: 'produktivitet',
             }),
@@ -578,10 +578,15 @@ describe('vederlaget: totalentreprenøren krever beløpene byggherren godkjente 
           trekker: [p1],
         },
       });
+      expect(JSON.stringify(veien(s))).not.toContain(dato.klar_over_utgiftene);
       sendForslaget(s);
       expect(innholdIVederlaget(s.u().spor.vederlag.gjeldendeKrav!)).toMatchObject({
         kravposter: [
-          expect.objectContaining({ id: særskilt!.id, beloep: 60000, saerskilt: 'produktivitet' }),
+          expect.objectContaining({
+            id: saerskiltPost!.id,
+            beloep: 60000,
+            saerskilt: 'produktivitet',
+          }),
         ],
       });
       expect(veien(s), 'kravet er alt det byggherren godkjente').toBeNull();
@@ -743,7 +748,7 @@ describe('vederlaget: totalentreprenøren krever beløpene byggherren godkjente 
     [
       'har ikke noe beløp, og varselet etter punkt 34.4 kom for sent',
       { varslet_i_tide: false },
-      'uten_tall',
+      'innsigelse',
     ],
   ])(
     'GT-07: kravposten på regningsarbeid %s, så byggherren sender et nytt svar først',

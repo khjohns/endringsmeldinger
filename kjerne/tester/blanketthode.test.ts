@@ -61,21 +61,6 @@ const VEDERLAGSKRAV = { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) 
 const FRISTKRAV_ETTER_VARSELET = FRISTKRAV;
 const FRISTVARSEL = { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] };
 
-const REGNINGSARBEIDET = {
-  type: 'krav',
-  spor: 'vederlag',
-  innhold: {
-    kravposter: [
-      {
-        betegnelse: 'P1',
-        beskrivelse: 'Riving',
-        oppgjoersform: 'regningsarbeid',
-        varsel: { art: 'kravet' },
-      },
-    ],
-  },
-};
-
 const rammen = (r: Journalrad) => blankettrammeI(r)!;
 const tittelen = (r: Journalrad) => r.data.brevtittel;
 /** Linjene i «Svarer på» og «Gjelder», med ledeteksten foran. */

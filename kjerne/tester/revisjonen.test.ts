@@ -935,14 +935,12 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
       it('en lagret vederlagsrevisjon med utregning i gammel form avvises (FM-52)', () => {
         const s = sakMedKrav();
         brev(s, 'vederlag', delvis);
-        const raden = {
-          svar: [
-            kopi(s, (svaret) => {
-              svaret.utregning = { resultat: 'delvis_godkjent', godkjent_beloep: 90000 };
-            }),
-          ],
+        const raden = s.rad('BH', { svar: [kopi(s, () => {})] });
+        expect(s.u().forstaatt).toBe(true);
+        (raden.data.svar as Data[])[0].utregning = {
+          resultat: 'delvis_godkjent',
+          godkjent_beloep: 90000,
         };
-        s.rad('BH', raden);
         expect(s.u().forstaatt).toBe(false);
         expect(
           s

@@ -7,7 +7,6 @@
 import { describe, expect, it } from 'vitest';
 import { gjengi } from '../frosset/brevtekst.ts';
 import { brevtekstI } from '../format/leser.ts';
-import { kravposterI } from '../spor/vederlag/format.ts';
 import { innsigelsesnoekkel } from '../format/blanketten.ts';
 import type { Journalrad } from '../typer.ts';
 import {
@@ -313,8 +312,8 @@ describe('innsigelsene mot hele kravet (eksempel 3 og 5, LV-U107)', () => {
         ),
       ],
     });
-    expect(linjene(r)).toContain(
-      '2 Vederlagsjustering\t75 000 kr og oppgjør etter regning for P1\t0 kr og regningsarbeid for P1 hvis byggherren har risikoen. 30 000 kr for den særskilte vederlagsjusteringen hvis byggherren har risikoen og varselet etter punkt 34.1.3 kom i tide.'
+    expect(linjene(r).find((l) => l.startsWith('2 Vederlagsjustering\t'))).toBe(
+      '2 Vederlagsjustering\t75 000 kr og oppgjør etter regning for P1\tHvis byggherren har risikoen: P1: Regningsarbeid. P2: Hvis innsigelsen etter punkt 34.1.3 fører frem: 0 kr. Hvis innsigelsen etter punkt 34.1.3 ikke fører frem: 30 000 kr'
     );
   });
 
