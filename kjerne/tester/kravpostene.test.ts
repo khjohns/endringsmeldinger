@@ -463,7 +463,7 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
       [
         'P1\tNy fundamentering\tSpesifisert tilbud punkt 34.2.1\t125 000 kr',
         'P2\tPumping\tRegningsarbeid punkt 34.4\tEtter regning',
-        'P3\tSpunt\tJusterte enhetspriser punkt 34.3.2\tEtter enhetspriser',
+        'P3\tSpunt 100 kr per enhet\tJusterte enhetspriser punkt 34.3.2\tEtter enhetspriser',
       ].join('\n')
     );
     expect(neste).not.toContain('Totalentreprenøren varsler');
@@ -603,7 +603,8 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
         'Oppgjør Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.',
         'Godkjent beløp 100 000 kr',
         'P2\tPumping\tSpesifisert tilbud\tKrevd 40 000 kr',
-        'Oppgjør Byggherren aksepterer ikke tilbudet (punkt 34.2.2 første ledd) og mener at P2 skal gjøres opp som regningsarbeid (punkt 34.4). Regningsarbeid',
+        'Oppgjør Byggherren aksepterer ikke tilbudet (punkt 34.2.2 første ledd) og mener at P2 skal gjøres opp som regningsarbeid (punkt 34.4).',
+        'Godkjent Regningsarbeid',
       ].join('\n\n'),
       '3 Forbehold\n\nByggherrens forbehold',
     ]);
@@ -884,9 +885,10 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     // innsigelsen ikke fører frem.
     expect(brevet(rad)).toContain(
       [
-        'Varsel om justerte enhetspriser punkt 34.3.3 første ledd Byggherren gjør gjeldende at varselet kom for sent og at totalentreprenøren derfor bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til.',
-        'Svaret nedenfor for P2 gjelder bare dersom varselet etter punkt 34.3.3 kom i tide.',
-        'Justering av enhetsprisene punkt 34.3.2 Byggherren godtar at enhetsprisene justeres. Godkjenningen omfatter ikke priser, mengder eller beløp.',
+        'Varsel om justerte enhetspriser punkt 34.3.3 første ledd Byggherren gjør gjeldende at varselet i kravet kom for sent og at totalentreprenøren derfor bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til.',
+        'Justering av enhetsprisene punkt 34.3.2 Byggherren godtar at enhetsprisene justeres. Godkjenningen omfatter ikke priser, mengder eller beløp. Standpunktet til justeringen gjelder bare hvis innsigelsen etter punkt 34.3.3 ikke fører frem.',
+        'Godkjent Hvis innsigelsen etter punkt 34.3.3 fører frem: Justerte enhetspriser, begrenset til justeringen byggherren måtte forstå (punkt 34.3.3)',
+        'Godkjent Hvis innsigelsen etter punkt 34.3.3 ikke fører frem: Justerte enhetspriser',
       ].join('\n\n')
     );
   });
@@ -924,7 +926,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     // Ordlyden i linjen er design; at hvert standpunkt står i linjen med TEs oppgjørsform som
     // hjemmel, er KA-U54 og KA-U68.
     expect(gjeldende(s).beslutningsgrunnlag.linje).toBe(
-      'Byggherrens standpunkt: prinsipalt beregningsregelen ikke godtatt (punkt\u00a034.3), subsidiært varselet etter punkt\u00a034.3.3 kom for sent, videre subsidiært justeringen av enhetsprisene bestridt (punkt\u00a034.3.2).'
+      'Byggherrens standpunkt: prinsipalt beregningsregelen ikke godtatt (punkt\u00a034.3), subsidiært justeringen av enhetsprisene bestridt (punkt\u00a034.3.2), videre subsidiært varselet etter punkt\u00a034.3.3 kom for sent.'
     );
   });
 
@@ -939,8 +941,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     expect(gjeldende(s).beslutningsgrunnlag.sammenfall).toBe(true);
     // OV-U32, LV-U107, LV-U109: standpunktet står uten følge, og ingen standpunkter forutsetter at
     // det ikke fører frem.
-    expect(brevet(rad)).toContain(`${IKKE_VARSLET}.\n\n3 Forbehold`);
-    expect(brevet(rad)).not.toContain('Svaret nedenfor for P2');
+    expect(brevet(rad)).toContain(`${IKKE_VARSLET}.\n\nGodkjent Regningsarbeid\n\n3 Forbehold`);
   });
 
   it('når kravet er varselet for posten, sier svaret på kravposten at totalentreprenøren ikke varslet før arbeidet ble igangsatt, uten følge (LV-U109, VS-U96 punkt 22)', () => {
@@ -1635,11 +1636,11 @@ describe('punktene i totalentreprenørens vederlagskrav (#1824, prototype v4 i B
       const rad = s.send('TE', vederlagskrav(tilbud(125000, trekk(s))));
       const punktet: Partial<Avsnitt> = tekst(rad).find((a) => a.punkt === 'P2') ?? {};
       expect(punktet.laast).toBe(
-        'Totalentreprenøren trekker kravet om særskilt justering av vederlaget (punkt\u00a034.1.3 annet ledd), fremsatt i brev 2 av 3. oktober 2026.'
+        'Totalentreprenøren trekker kravet i P2 Nedsatt produktivitet eller forstyrrelser på annet arbeid, fremsatt i brev 2 av 3. oktober 2026.'
       );
       expect(brevet(rad)).not.toContain('avkall');
       expect(brevet(rad), 'posten står ikke i tabellen lenger').not.toContain(
-        'Nedsatt produktivitet eller forstyrrelser på annet arbeid'
+        'P2\tNedsatt produktivitet eller forstyrrelser på annet arbeid'
       );
       expect(
         kravposterI(s.u().spor.vederlag.gjeldendeKrav!).some((p) => p.saerskilt === 'produktivitet')

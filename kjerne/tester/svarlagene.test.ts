@@ -22,7 +22,6 @@ import { prinsipaltAvslaatteDager } from '../spor/frist/utledning.ts';
 import { enighetsgrunnlag } from '../frosset/standpunkt.ts';
 import { virkningen } from '../frosset/byggeklosser.ts';
 import { beloep } from '../regler/beloep.ts';
-import type { Blankettledd, Journalrad, Krav, Svar } from '../typer.ts';
 import { lagForUtkastet } from '../kommandoer/lag.ts';
 import { P1, medKravpostIder, medP1 } from './klient.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
@@ -1917,54 +1916,47 @@ const foersteLagIUtregningen = (sv: Svar) => {
   };
 };
 
-/** Beløpene som tall i leddene, med ett element for hvert tall. */
-const tallene = (ledd: readonly Blankettledd[] = []) =>
-  ledd.flatMap((l) => (l.art === 'beloep' ? [l.beloep] : []));
-
 /**
- * De godkjente beløpene i tabellen i brevet: for hver post tallet i cellen og så tallet i fotnoten
- * til cellen (BL-5), og summen. En post uten beløp har ord i cellen, og ingen tall.
+ * De godkjente beløpene i brevet for hver kravpost: beløpet i tabellen, beløpet i hvert ledd under
+ * kravposten, og summen i tabellen. En kravpost uten fast sum har ord, og ingen beløp.
  */
-const beloepeneITabellen = (brev: Journalrad, krav: Krav) => {
-  const tabell = tekst(brev)
-    .flatMap((a) => (a.oppbygning?.art === 'blankett' ? a.oppbygning.ruter : []))
-    .find((r) => r.art === 'tabell' && r.gjelder === 'kravpost');
-  if (tabell?.art !== 'tabell') expect.fail('Brevet har ingen tabell med kravpostene');
-  const id = (post: string) => kravposterI(krav).find((p) => p.betegnelse === post)?.id ?? post;
-  const poster = Object.fromEntries(
-    tabell.rader.map((rad) => {
-      const { tekst: iCellen, merke } = rad.celler.at(-1)!;
-      const note = merke && tabell.fotnoter?.filter((f) => f.merke === merke).at(-1);
-      return [id(rad.noekkel), [...tallene(iCellen), ...(note ? tallene(note.tekst) : [])]];
-    })
+const beloepeneIBrevet = (brev: Journalrad, krav: Krav) => {
+  const avsnittene = tekst(brev).flatMap((a) =>
+    a.laast.replaceAll('\u00a0', ' ').split('\n\n').filter(Boolean)
   );
-  return { poster, sum: tallene(tabell.sum?.at(-1)?.tekst) };
+  const beloepet = (x: string) => {
+    const treff = /(?:^|[^\d.])(\d{1,3}(?: \d{3})*) kr$/.exec(x);
+    return treff ? [Number(treff[1]!.replaceAll(' ', ''))] : [];
+  };
+  const rader = avsnittene
+    .find((x) => x.startsWith('Nr.\t'))!
+    .split('\n')
+    .map((r) => r.split('\t'));
+  const sum = beloepet(rader.find((r) => r[1]!.startsWith('Sum'))!.at(-1)!);
+  const poster = kravposterI(krav).map((p) => {
+    const start = avsnittene.findIndex((x) => x.startsWith(`${p.betegnelse}\t`));
+    const resten = avsnittene.slice(start + 1);
+    const slutt = resten.findIndex((x) => /^(P\d+\t|\d+ )/.test(x));
+    const ledd = resten
+      .slice(0, slutt < 0 ? undefined : slutt)
+      .filter((x) => x.startsWith('Godkjent beløp'))
+      .flatMap(beloepet);
+    const iTabellen = beloepet(rader.find((r) => r[0] === p.betegnelse)!.at(-1)!);
+    return [p.id, { iTabellen, ledd }];
+  });
+  return { poster: Object.fromEntries(poster), sum };
 };
 
-/**
- * De samme beløpene slik utregningen i svaret gir dem (`utregning.poster[].lag`), i laget
- * virkningen har for hvert standpunkt med et beløp byggherren har oppgitt (LV-U108). Summen har det
- * første beløpet for hver post.
- */
+/** De samme beløpene i utregningen (VS-U165): alle leddene, og det første i tabellen og summen. */
 const beloepeneAvUtregningen = (sv: Svar) => {
-  const poster = Object.fromEntries(
-    utregningIVederlaget(sv.utregning).poster.map((p): [string, number[]] => {
-      const post = p.gjelder!;
-      const lagene = sv.standpunkter.flatMap((x) => {
-        const medBeloep =
-          (x.art === 'beloep' && x.godkjent !== undefined) ||
-          (x.art === 'rettidighet' && x.begrenset !== undefined);
-        const gjelder = postenSomStandpunktetGjelder(x);
-        if (!medBeloep || gjelder !== post) return [];
-        const lag = virkningen(sv.beslutningsgrunnlag.virkninger, x.id);
-        // Et standpunkt ingen innsigelse rammer, står i det første laget.
-        return [lag === 'upaavirket' ? 1 : Number(lag)];
-      });
-      return [post, lagene.sort((a, b) => a - b).map((lag) => p.lag[lag - 1]!.beloep!)];
-    })
-  );
-  const foerste = Object.values(poster).flatMap((b) => b.slice(0, 1));
-  return { poster, sum: [foerste.reduce((a, b) => a + b, 0)] };
+  const poster = utregningIVederlaget(sv.utregning).poster.map((p) => {
+    const ledd = p.lag.flatMap((l) => (l.beloep === undefined || l.oppgjoer ? [] : [l.beloep]));
+    return [p.gjelder!, { iTabellen: ledd.slice(0, 1), ledd }] as const;
+  });
+  return {
+    poster: Object.fromEntries(poster),
+    sum: [poster.reduce((a, [, { iTabellen }]) => a + (iTabellen[0] ?? 0), 0)],
+  };
 };
 
 /**
@@ -2120,7 +2112,7 @@ describe('lagene i utregningen er lagene i beslutningsgrunnlaget (OV-U32, KA-U64
               expect(u.forstaatt, tilfellet).toBe(true);
               const sv = u.spor.vederlag.gjeldendeSvar!;
               expect(utfalletIEnigheten(sv), tilfellet).toEqual(foersteLagIUtregningen(sv));
-              expect(beloepeneITabellen(brevet, k), tilfellet).toEqual(beloepeneAvUtregningen(sv));
+              expect(beloepeneIBrevet(brevet, k), tilfellet).toEqual(beloepeneAvUtregningen(sv));
               // VS-U165: hver kravpost har sine egne lag.
               const poster = utregningIVederlaget(sv.utregning).poster;
               const antall = poster.map((p) => p.lag.length);

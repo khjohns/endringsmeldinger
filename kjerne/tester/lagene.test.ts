@@ -205,9 +205,8 @@ describe('svaret på kravet med posten etter § 34.1.3 gjennom klienten (BF-44, 
     ]);
     expect(svar.beslutningsgrunnlag.linje).toBe(
       'Byggherrens standpunkt: prinsipalt varselet etter punkt\u00a034.1.2 kom for sent, ' +
-        `subsidiært godkjent med ${kroner(100000)} for justeringen ellers, begrenset etter punkt\u00a0` +
-        `34.1.3 til ${kroner(10000)}, videre subsidiært godkjent med ${kroner(30000)} for ` +
-        'særskilt justering (punkt\u00a034.1.3 annet ledd).'
+        `subsidiært godkjent med ${kroner(100000)} for P1, begrenset etter punkt\u00a0` +
+        `34.1.3 til ${kroner(10000)} for P2, videre subsidiært godkjent med ${kroner(30000)} for P2.`
     );
   });
 

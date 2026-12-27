@@ -75,12 +75,12 @@ const delene = (rad: Journalrad) => laast(rad).map((x) => x.replaceAll('\u00a0',
 const heleBrevet = (rad: Journalrad) => delene(rad).join('\n\n');
 /** Navnet på posten etter punkt 34.1.3 annet ledd i tabellene, og kravlinjen med bestemmelsen. */
 const SAERSKILT = 'Nedsatt produktivitet eller forstyrrelser på annet arbeid';
-const SAERSKILT_LINJE = `${SAERSKILT} Særskilt vederlagsjustering, punkt 34.1.3 annet ledd`;
+const SAERSKILT_LINJE = `${SAERSKILT} Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd`;
 /** Rutene for oppgjørsformen når byggherren aksepterer tilbudet, og når byggherren ikke gjør det. */
 const FAST_SUM =
   'Oppgjør Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.';
 const REGNINGSARBEID_FOR_P1 =
-  'Oppgjør Byggherren aksepterer ikke tilbudet (punkt 34.2.2 første ledd) og mener at P1 skal gjøres opp som regningsarbeid (punkt 34.4). Regningsarbeid';
+  'Oppgjør Byggherren aksepterer ikke tilbudet (punkt 34.2.2 første ledd) og mener at P1 skal gjøres opp som regningsarbeid (punkt 34.4).\n\nGodkjent Regningsarbeid';
 /** Tabellen med postene i blanketten. */
 const tabellen = (avsnitt: Avsnitt[]) =>
   avsnitt
@@ -104,7 +104,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
   const post = { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } };
   /** Setningen når kravet selv er varselet etter punkt 34.1.3 tredje ledd (OV-U24, VS-U14). */
   const varsler =
-    'Totalentreprenøren varsler særskilt krav om justering av vederlaget for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid (punkt 34.1.3 annet og tredje ledd).';
+    'Totalentreprenøren varsler særskilt krav om justering av vederlaget for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid i P2 (punkt 34.1.3 annet og tredje ledd).';
 
   it('brevet er varselet etter § 34.1.3 tredje ledd for kravet etter annet ledd, uten beløp og dato (OV-U5, OV-U25, LV-U29)', () => {
     const s = sakMedKrav();
@@ -114,7 +114,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
     // LV-U29 med GR-U45: forholdet står i den første delen.
     expect(delene(varsel)).toEqual([
       '1 Forholdet\n\nI brev 1 av 2. oktober 2026 påberopte totalentreprenøren irregulær endring.',
-      '2 Varsel om særskilt vederlagsjustering\n\nTotalentreprenøren varsler særskilt krav om justering av vederlaget for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid etter NS 8407 punkt 34.1.3 annet og tredje ledd.',
+      '2 Varsel om nedsatt produktivitet eller forstyrrelser\n\nTotalentreprenøren varsler særskilt krav om justering av vederlaget for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid etter NS 8407 punkt 34.1.3 annet og tredje ledd. Varselet gjelder utgiftene «Nedsatt produktivitet eller forstyrrelser på annet arbeid».',
     ]);
     // VS-U146 punkt 8: varselet sier hvilke utgifter det gjelder.
     expect(varsel.data.utsagn).toEqual([
@@ -227,7 +227,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
     expect(delene(rad)[2]).toContain(
       radene(
         ['Nr.', 'Kravpost', 'Oppgjør', 'Krevd'],
-        ['', SAERSKILT_LINJE, 'Spesifisert tilbud punkt 34.2.1', '40 000 kr']
+        ['P2', SAERSKILT_LINJE, 'Spesifisert tilbud punkt 34.2.1', '40 000 kr']
       )
     );
     expect(heleBrevet(rad)).not.toContain('34.1.2');
@@ -241,15 +241,13 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
       radene(
         ['Nr.', 'Kravpost', 'Oppgjør', 'Krevd'],
         ['P1', 'Ny fundamentering', 'Spesifisert tilbud punkt 34.2.1', '150 000 kr'],
-        ['', SAERSKILT_LINJE, 'Spesifisert tilbud punkt 34.2.1', '40 000 kr'],
+        ['P2', SAERSKILT_LINJE, 'Spesifisert tilbud punkt 34.2.1', '40 000 kr'],
         ['', 'Sum krevd med fast beløp', '', '190 000 kr']
       )
     );
     expect(heleBrevet(krav)).toContain(varsler);
     const trekk = s.send('TE', { type: 'trekk', spor: 'vederlag' });
-    expect(tekst(trekk)[0].laast).toContain(
-      `(${KR('150 000')} i P1 og ${KR('40 000')} etter NS 8407 punkt\u00a034.1.3 annet ledd)`
-    );
+    expect(tekst(trekk)[0].laast).toContain(`(${KR('150 000')} i P1 og ${KR('40 000')} i P2)`);
   });
 
   it('uten registrert varsel er det første kjente varselet den første kravversjonen med posten (OV-U24)', () => {
@@ -298,7 +296,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
       expect(heleBrevet(krav)).toContain(
         `${radene(
           ['P1', 'Ny fundamentering', 'Spesifisert tilbud punkt 34.2.1', '150 000 kr'],
-          ['', SAERSKILT_LINJE, 'Regningsarbeid punkt 34.4', 'Etter regning']
+          ['P2', SAERSKILT_LINJE, 'Regningsarbeid punkt 34.4', 'Etter regning']
         )}\n\nKostnadsoverslag 60 000 kr`
       );
       expect(heleBrevet(krav), 'ett fast beløp, og ingen sum').not.toContain('Sum krevd');
@@ -318,7 +316,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
       expect(heleBrevet(krav)).toContain(
         radene(
           ['Nr.', 'Kravpost', 'Oppgjør', 'Krevd'],
-          ['', SAERSKILT_LINJE, 'Enhetspriser punkt 34.3.1', 'Etter enhetspriser']
+          ['P2', SAERSKILT_LINJE, 'Enhetspriser punkt 34.3.1', 'Etter enhetspriser']
         )
       );
     });
@@ -370,22 +368,21 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
 
 /**
  * Byggherrens svar på det særskilte kravet etter § 34.1.3 annet ledd (#1047 B2b). Kravet i
- * brev 5 er 150 000 kr for justeringen ellers og 40 000 kr for posten. Forventningene er
+ * brev 5 er 150 000 kr for P1 og 40 000 kr for posten. Forventningene er
  * vedtakene som står ved hvert tilfelle.
  */
 describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV-U26–OV-U33, VS-U5, #1047)', () => {
   const post = { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } };
-  /**
-   * Standpunktet til varselet etter punkt 34.1.3 med følgen (LV-U98 punkt 2), med «uansett» når en
-   * innsigelse foran rammer hele kravet.
-   */
-  const saerskiltForSent = ({ uansett = false } = {}) =>
-    `Særskilt varsel punkt 34.1.3 tredje ledd Byggherren gjør gjeldende at det særskilte varselet kom for sent og at totalentreprenøren derfor${uansett ? ' uansett' : ''} har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet.`;
-  /** LV-U107: innsigelsen standpunktene til posten forutsetter at ikke fører frem. */
-  const hvisITide =
-    'Svaret nedenfor for den særskilte vederlagsjusteringen gjelder bare dersom varselet etter punkt 34.1.3 kom i tide.';
+  /** Standpunktet til varselet etter punkt 34.1.3 med følgen (LV-U98 punkt 2, VS-U146 punkt 9). */
+  const saerskiltForSent =
+    'Varsel om nedsatt produktivitet eller forstyrrelser punkt 34.1.3 tredje ledd Byggherren gjør gjeldende at varselet i kravet kom for sent og at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet.';
+  /** VS-U165: beløpet i hvert ledd, med innsigelsen leddet forutsetter. */
+  const leddeneEtter3413 = [
+    'Godkjent beløp hvis innsigelsen etter punkt 34.1.3 fører frem 10 000 kr',
+    'Godkjent beløp hvis innsigelsen etter punkt 34.1.3 ikke fører frem 30 000 kr',
+  ];
   const p1Krevd = 'P1\tNy fundamentering\tSpesifisert tilbud\tKrevd 150 000 kr';
-  const postenKrevd = `${SAERSKILT_LINJE}\tSpesifisert tilbud\tKrevd 40 000 kr`;
+  const postenKrevd = `P2\t${SAERSKILT_LINJE}\tSpesifisert tilbud\tKrevd 40 000 kr`;
   /** GR-U45: forbeholdet om det ubesvarte forholdet står først. Partens forbehold står sist. */
   const foerst =
     '1 Forholdet\n\nByggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.';
@@ -496,9 +493,9 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     ).toBe(130000);
     expect(heleBrevet(rad)).toContain(
       radene(
-        ['Nr.', 'Kravpost', 'Krevd', 'Hvis pålegget innebærer en endring'],
+        ['Nr.', 'Kravpost', 'Krevd', 'Godkjent hvis pålegget innebærer en endring'],
         ['P1', 'Ny fundamentering', '150 000 kr', '100 000 kr'],
-        ['', SAERSKILT, '40 000 kr', '30 000 kr'],
+        ['P2', SAERSKILT_LINJE, '40 000 kr', '30 000 kr'],
         ['', 'Sum med fast beløp', '190 000 kr', '130 000 kr']
       )
     );
@@ -569,9 +566,8 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     ]);
     expect(lesJournal([rad], KJERNE.leserformat)[0]?.art).toBe('dokument');
     expect(tabellen(tekst(rad))?.rader.map((r) => r.noekkel)).toEqual(['P1', 'P2']);
-    // OV-U28: hver post for seg. LV-U107: P1 er upåvirket og står uten forutsetning, og standpunktene
-    // til den særskilte posten sier hvilken innsigelse de forutsetter ikke fører frem. LV-U108: brevet
-    // har begge beløpene byggherren har oppgitt, og tabellen har beløpet etter begrensningen.
+    // OV-U28: hver post for seg. P1 er upåvirket og står uten forutsetning. VS-U165: hvert ledd for den
+    // særskilte posten sier hva det forutsetter. Tabellen har det første leddet.
     expect(delene(rad)).toEqual([
       foerst,
       [
@@ -579,18 +575,21 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         radene(
           ['Nr.', 'Kravpost', 'Krevd', 'Godkjent'],
           ['P1', 'Ny fundamentering', '150 000 kr', '100 000 kr'],
-          ['', SAERSKILT, '40 000 kr', '10 000 kr*'],
-          ['', 'Sum med fast beløp', '190 000 kr', '110 000 kr']
+          [
+            'P2',
+            SAERSKILT_LINJE,
+            '40 000 kr',
+            'Hvis innsigelsen etter punkt 34.1.3 fører frem: 10 000 kr',
+          ],
+          ['', 'Sum med fast beløp hvis innsigelsene fører frem', '190 000 kr', '110 000 kr']
         ),
-        '* 30 000 kr hvis varselet etter punkt 34.1.3 kom i tide. Se den særskilte vederlagsjusteringen nedenfor.',
         p1Krevd,
         FAST_SUM,
         'Godkjent beløp 100 000 kr',
         postenKrevd,
-        `${saerskiltForSent()} Byggherren godkjenner etter dette: 10 000 kr`,
-        hvisITide,
+        saerskiltForSent,
         FAST_SUM,
-        'Godkjent beløp hvis varselet etter punkt 34.1.3 kom i tide 30 000 kr',
+        ...leddeneEtter3413,
       ].join('\n\n'),
       forbeholdet(3),
     ]);
@@ -598,7 +597,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     // hver rad i tabellen har nøkkelen til posten, i rekkefølgen i kravet.
     // AK 4 i #1199: en upåvirket post er ingen grunn og får ingen etikett i linjen.
     expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(
-      `Byggherrens standpunkt: godkjent med ${kroner(100000)} for justeringen ellers, prinsipalt begrenset etter punkt\u00a034.1.3 til ${kroner(10000)}, subsidiært godkjent med ${kroner(30000)} for særskilt justering (punkt\u00a034.1.3 annet ledd).`
+      `Byggherrens standpunkt: godkjent med ${kroner(100000)} for P1, prinsipalt begrenset etter punkt\u00a034.1.3 til ${kroner(10000)} for P2, subsidiært godkjent med ${kroner(30000)} for P2.`
     );
   });
 
@@ -720,23 +719,26 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         radene(
           ['Nr.', 'Kravpost', 'Krevd', 'Godkjent'],
           ['P1', 'Ny fundamentering', '150 000 kr', 'Regningsarbeid'],
-          ['', SAERSKILT, '40 000 kr', '10 000 kr*'],
-          ['', 'Sum med fast beløp', '190 000 kr', '10 000 kr']
+          [
+            'P2',
+            SAERSKILT_LINJE,
+            '40 000 kr',
+            'Hvis innsigelsen etter punkt 34.1.3 fører frem: 10 000 kr',
+          ],
+          ['', 'Sum med fast beløp hvis innsigelsene fører frem', '190 000 kr', '10 000 kr']
         ),
-        '* 30 000 kr hvis varselet etter punkt 34.1.3 kom i tide. Se den særskilte vederlagsjusteringen nedenfor.',
         p1Krevd,
         REGNINGSARBEID_FOR_P1,
         postenKrevd,
-        `${saerskiltForSent()} Byggherren godkjenner etter dette: 10 000 kr`,
-        hvisITide,
+        saerskiltForSent,
         FAST_SUM,
-        'Godkjent beløp hvis varselet etter punkt 34.1.3 kom i tide 30 000 kr',
+        ...leddeneEtter3413,
       ].join('\n\n'),
       forbeholdet(3),
     ]);
     expect(laast(rad).join(' ')).not.toContain('justeringen ellers');
     expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(
-      `Byggherrens standpunkt: prinsipalt tilbudet ikke akseptert (punkt\u00a034.2.2), begrenset etter punkt\u00a034.1.3 til ${kroner(10000)}, subsidiært godkjent med ${kroner(30000)} for særskilt justering (punkt\u00a034.1.3 annet ledd).`
+      `Byggherrens standpunkt: prinsipalt tilbudet for P1 ikke akseptert (punkt\u00a034.2.2), begrenset etter punkt\u00a034.1.3 til ${kroner(10000)} for P2, subsidiært godkjent med ${kroner(30000)} for P2.`
     );
   });
 
@@ -785,7 +787,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       ['beloep', 'upaavirket'],
     ]);
     expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(
-      `Byggherrens standpunkt: tilbudet ikke akseptert (punkt\u00a034.2.2), godkjent med ${kroner(30000)} for særskilt justering (punkt\u00a034.1.3 annet ledd).`
+      `Byggherrens standpunkt: tilbudet for P1 ikke akseptert (punkt\u00a034.2.2), godkjent med ${kroner(30000)} for P2.`
     );
     // LV-U107: ingen innsigelse rammer den særskilte posten, så den står uten forutsetning. OV-U137:
     // «Krevd» og summen gjengir kravet for P1, som ikke regnes med i det godkjente (LV-U97 punkt 4).
@@ -796,7 +798,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         radene(
           ['Nr.', 'Kravpost', 'Krevd', 'Godkjent'],
           ['P1', 'Ny fundamentering', '150 000 kr', 'Regningsarbeid'],
-          ['', SAERSKILT, '40 000 kr', '30 000 kr'],
+          ['P2', SAERSKILT_LINJE, '40 000 kr', '30 000 kr'],
           ['', 'Sum med fast beløp', '190 000 kr', '30 000 kr']
         ),
         p1Krevd,
@@ -850,39 +852,47 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       ['oppgjoersform', 3],
       ['beloep', 3],
     ]);
-    // LV-U108: innsigelsen etter punkt 34.1.2 har følgen og ikke noe beløp. LV-U107: de andre
-    // standpunktene sier hvilke innsigelser de forutsetter ikke fører frem, og den særskilte posten
-    // forutsetter begge. «Uansett» står når begge innsigelsene rammer posten.
+    // VS-U165: hvert ledd sier hvilke innsigelser det forutsetter. Tabellen har det første leddet.
     expect(delene(rad)).toEqual([
       foerst,
       '2 Innsigelser mot hele kravet\n\nVarselet punkt 34.1.2 annet ledd Byggherren gjør gjeldende at varselet i brev 2 av 3. oktober 2026 kom for sent og at kravet på vederlagsjustering derfor er tapt.',
       [
         '3 Vederlagsjustering',
-        'Del 3 og 4 gjelder bare dersom innsigelsen om for sent varsel etter punkt 34.1.2 annet ledd (del 2) ikke fører frem.',
         radene(
-          ['Nr.', 'Kravpost', 'Krevd', 'Hvis varselet etter punkt 34.1.2 kom i tide'],
-          ['P1', 'Ny fundamentering', '150 000 kr', '100 000 kr'],
-          ['', SAERSKILT, '40 000 kr', '10 000 kr*'],
-          ['', 'Sum med fast beløp', '190 000 kr', '110 000 kr']
+          ['Nr.', 'Kravpost', 'Krevd', 'Godkjent'],
+          [
+            'P1',
+            'Ny fundamentering',
+            '150 000 kr',
+            'Hvis innsigelsen etter punkt 34.1.2 fører frem: 0 kr',
+          ],
+          [
+            'P2',
+            SAERSKILT_LINJE,
+            '40 000 kr',
+            'Hvis innsigelsen etter punkt 34.1.2 fører frem: 0 kr',
+          ],
+          ['', 'Sum med fast beløp hvis innsigelsene fører frem', '190 000 kr', '0 kr']
         ),
-        '* 30 000 kr hvis også varselet etter punkt 34.1.3 kom i tide. Se den særskilte vederlagsjusteringen i del 4.',
       ].join('\n\n'),
       [
         '4 De enkelte kravpostene',
         p1Krevd,
         FAST_SUM,
-        'Godkjent beløp hvis varselet etter punkt 34.1.2 kom i tide 100 000 kr',
+        'Godkjent beløp hvis innsigelsen etter punkt 34.1.2 fører frem 0 kr',
+        'Godkjent beløp hvis innsigelsen etter punkt 34.1.2 ikke fører frem 100 000 kr',
         postenKrevd,
-        `${saerskiltForSent({ uansett: true })} Byggherren godkjenner etter dette: 10 000 kr`,
-        hvisITide,
+        saerskiltForSent,
         FAST_SUM,
-        'Godkjent beløp hvis varselet etter punkt 34.1.2 kom i tide og varselet etter punkt 34.1.3 kom i tide 30 000 kr',
+        'Godkjent beløp hvis innsigelsen etter punkt 34.1.2 fører frem 0 kr',
+        'Godkjent beløp hvis innsigelsen etter punkt 34.1.2 ikke fører frem, men innsigelsen etter punkt 34.1.3 gjør det 10 000 kr',
+        'Godkjent beløp hvis ingen av innsigelsene etter punkt 34.1.2 og 34.1.3 fører frem 30 000 kr',
       ].join('\n\n'),
       forbeholdet(5),
     ]);
     // OV-U32: standpunktene i samme lag står under én etikett, også i linjen.
     expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(
-      `Byggherrens standpunkt: prinsipalt varselet etter punkt\u00a034.1.2 kom for sent, subsidiært godkjent med ${kroner(100000)} for justeringen ellers, begrenset etter punkt\u00a034.1.3 til ${kroner(10000)}, videre subsidiært godkjent med ${kroner(30000)} for særskilt justering (punkt\u00a034.1.3 annet ledd).`
+      `Byggherrens standpunkt: prinsipalt varselet etter punkt\u00a034.1.2 kom for sent, subsidiært godkjent med ${kroner(100000)} for P1, begrenset etter punkt\u00a034.1.3 til ${kroner(10000)} for P2, videre subsidiært godkjent med ${kroner(30000)} for P2.`
     );
   });
 
@@ -894,7 +904,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       { resultat: 'delvis_godkjent', godkjent_beloep: 130000 }
     );
     expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(
-      `Byggherrens standpunkt: godkjent med ${kroner(100000)} for justeringen ellers, godkjent med ${kroner(30000)} for særskilt justering (punkt\u00a034.1.3 annet ledd).`
+      `Byggherrens standpunkt: godkjent med ${kroner(100000)} for P1, godkjent med ${kroner(30000)} for P2.`
     );
   });
 
@@ -926,7 +936,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     ]);
     // OV-U32, OV-U33: lagene flyttes ett ned, og laget med justeringen og begrensningen har én etikett.
     expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(
-      `Byggherrens standpunkt: subsidiært godkjent med ${kroner(100000)} for justeringen ellers, begrenset etter punkt\u00a034.1.3 til ${kroner(10000)}, videre subsidiært godkjent med ${kroner(30000)} for særskilt justering (punkt\u00a034.1.3 annet ledd).`
+      `Byggherrens standpunkt: subsidiært godkjent med ${kroner(100000)} for P1, begrenset etter punkt\u00a034.1.3 til ${kroner(10000)} for P2, videre subsidiært godkjent med ${kroner(30000)} for P2.`
     );
   });
 
@@ -1283,7 +1293,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       // Sakslisten har betegnelsen på kravposten, ikke ID-en (OV-U73, OV-U152).
       expect(vederlagetISakslisten(s.u()).enighet?.uten_fast_beloep).toEqual(['P2']);
       expect(heleBrevet(rad)).toContain(
-        `${SAERSKILT_LINJE}\tRegningsarbeid\tEtter regning\n\nOppgjør Byggherren godtar regningsarbeid. Byggherren er enig i at det ikke foreligger anvendelige enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.`
+        `P2\t${SAERSKILT_LINJE}\tRegningsarbeid\tEtter regning\n\nOppgjør Byggherren godtar regningsarbeid. Byggherren er enig i at det ikke foreligger anvendelige enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.`
       );
     });
 
@@ -1333,25 +1343,30 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         (p) => p.hjemmel === '34.1.3'
       )!;
       expect(rettidigheten).not.toHaveProperty('begrenset_beloep');
+      // VS-U146 punkt 15, VS-U160: oppgjørsformen gjelder i begge ledd, først uten de påløpte utgiftene.
       expect(heleBrevet(rad)).toContain(
-        `${saerskiltForSent()}\n\n${hvisITide}\n\nOppgjør Byggherren godtar regningsarbeid.`
+        [
+          saerskiltForSent,
+          'Oppgjør Byggherren godtar regningsarbeid. Byggherren er enig i at det ikke foreligger anvendelige enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.',
+          'Godkjent Hvis innsigelsen etter punkt 34.1.3 fører frem: Regningsarbeid, uten utgiftene som alt var påløpt (punkt 34.1.3)',
+          'Godkjent Hvis innsigelsen etter punkt 34.1.3 ikke fører frem: Regningsarbeid',
+        ].join('\n\n')
       );
-      expect(heleBrevet(rad), 'ingen beløp etter begrensningen').not.toContain('etter dette');
-      // LV-U107, LV-U108: standpunktet til oppgjørsformen for posten forutsetter at innsigelsen ikke
-      // fører frem, så det står i fotnoten med forutsetningen og ikke som det godkjente.
       expect(heleBrevet(rad)).toContain(
         radene(
           ['Nr.', 'Kravpost', 'Krevd', 'Godkjent'],
           ['P1', 'Ny fundamentering', '150 000 kr', '100 000 kr'],
-          ['', SAERSKILT, 'Etter regning', '–*']
+          [
+            'P2',
+            SAERSKILT_LINJE,
+            'Etter regning',
+            'Hvis innsigelsen etter punkt 34.1.3 fører frem: Regningsarbeid, uten utgiftene som alt var påløpt (punkt 34.1.3)',
+          ]
         )
-      );
-      expect(heleBrevet(rad)).toContain(
-        '* Regningsarbeid hvis varselet etter punkt 34.1.3 kom i tide.'
       );
       // Begrensningen uten beløp står i linjen som innsigelsen (MM-U9).
       expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(
-        `Byggherrens standpunkt: godkjent med ${kroner(100000)} for justeringen ellers, varselet etter punkt\u00a034.1.3 kom for sent.`
+        `Byggherrens standpunkt: godkjent med ${kroner(100000)} for P1, varselet etter punkt\u00a034.1.3 for P2 kom for sent.`
       );
     });
 

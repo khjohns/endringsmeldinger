@@ -52,7 +52,7 @@ const tabellen = (avsnitt: Avsnitt[]) => {
 const OVERSKRIFTENE = ['Nr.', 'Kravpost', 'Oppgjør', 'Krevd'];
 const TILBUD = 'Spesifisert tilbud punkt 34.2.1';
 const SAERSKILT =
-  'Nedsatt produktivitet eller forstyrrelser på annet arbeid Særskilt vederlagsjustering, punkt 34.1.3 annet ledd';
+  'Nedsatt produktivitet eller forstyrrelser på annet arbeid Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd';
 const brevet = (avsnitt: Avsnitt[]) => avsnitt.map((a) => a.laast).join('\n\n');
 
 describe('tabellen over de krevde beløpene i vederlagskravet (LV-U97 punkt 6)', () => {
@@ -106,7 +106,7 @@ describe('tabellen over de krevde beløpene i vederlagskravet (LV-U97 punkt 6)',
     ]);
     expect(tabellen(fast)?.slice(1)).toEqual([
       ['P1', 'Graving', TILBUD, kr('100 000')],
-      ['', SAERSKILT, TILBUD, kr('40 000')],
+      ['P2', SAERSKILT, TILBUD, kr('40 000')],
       ['', 'Sum krevd med fast beløp', '', kr('140 000')],
     ]);
     const uten = kravet([
@@ -119,7 +119,7 @@ describe('tabellen over de krevde beløpene i vederlagskravet (LV-U97 punkt 6)',
     ]);
     expect(tabellen(uten)?.slice(1)).toEqual([
       ['P1', 'Graving', TILBUD, kr('100 000')],
-      ['', SAERSKILT, 'Regningsarbeid punkt 34.4', 'Etter regning'],
+      ['P2', SAERSKILT, 'Regningsarbeid punkt 34.4', 'Etter regning'],
     ]);
   });
 
