@@ -14,6 +14,7 @@ import { blankettrammeI } from '../format/leser.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { KJERNE } from '../versjon.ts';
 import { erSvarPaaVarselet, Journalen } from '../frosset/brevdeler.ts';
+import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 import {
   FOELGEN,
   KLAR_OVER,
@@ -301,8 +302,11 @@ describe('svaret på varselet etter punkt 34.4 som står alene (VS-U77 punkt 31,
     const oppgitt = svarPaaKravet(s, {}, { aksepterer: true, varslet_i_tide: true });
     expect(s.avvist('BH', oppgitt)).toBeNull();
     s.send('BH', oppgitt);
-    expect(laast(s.journal.at(-1)!).join(' ')).toContain(
-      medSvaret ? 'gjelder ikke P1' : 'Regningsarbeid'
+    const brevet = laast(s.journal.at(-1)!).join(' ');
+    if (medSvaret) expect(brevet).toContain('gjelder ikke P1');
+    else expect(brevet).not.toContain('nnsigelse');
+    expect(standpunkteneTilVarslene(s.u())).toContainEqual(
+      expect.objectContaining({ hjemmel: '34.4', iTide: true })
     );
   });
 });

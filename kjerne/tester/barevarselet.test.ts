@@ -77,6 +77,9 @@ describe('svaret på varselet etter punkt 33.4 (VS-U163 punkt 2)', () => {
     expect(handlinger(s.u(), 'BH')).not.toContain(`svare:${krav}`);
     expect(handlinger(s.u(), 'BH')).not.toContain(`revidere:${krav}`);
     expect(handlinger(s.u(), 'TE')).not.toContain(`svare:${krav}`);
+    expect(s.avvist('BH', brev('frist', krav, { varslet_i_tide: false }))).toBe(
+      'KRAVET_BYGGER_PAA_VARSELET'
+    );
   });
 
   it('svaret på et varsel før kravet gjelder varselet, og det senere kravet venter på svar (VS-U146 punkt 12 og 16)', () => {
