@@ -89,11 +89,7 @@ function leselinjeneMedVanligeMellomrom(
     const t =
       gjelderIkke !== null && s.art === 'rettidighet' && s.iTide
         ? gjelderIkke
-        : kortStandpunkt(
-            s,
-            s.art === 'beloep' && !s.saerskilt ? (post.beloep ?? 0) : undefined,
-            innsigelsenStaar
-          );
+        : kortStandpunkt(s, s.art === 'beloep' ? (post.beloep ?? 0) : undefined, innsigelsenStaar);
     if (!t) return [];
     const nytt = l.vilkaar !== forrige;
     forrige = l.vilkaar;
@@ -177,10 +173,9 @@ function standpunkttekstMedVanligeMellomrom(
             `justeringen av enhetsprisene${forPosten}${henvisningen(du, '34.3.2')}`
           );
     case 'beloep': {
-      const hva = s.saerskilt ? 'Særskilt vederlagsjustering' : `Vederlagsjustering${forPosten}`;
       const av = krevd !== undefined ? ` av ${kroner(krevd)}` : '';
       // `standpunktene` i `lesing.ts` tar ikke med et beløp uten standpunkt (KA-U72).
-      return `${hva}: ${hvemLiten} godkjenner ${kroner(s.godkjent!)}${av}`;
+      return `Vederlagsjustering${forPosten}: ${hvemLiten} godkjenner ${kroner(s.godkjent!)}${av}`;
     }
     case 'forhold':
       return sier('svarer', `på forholdet: ${s.resultat}`);

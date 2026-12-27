@@ -379,13 +379,16 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
       const staar = e.avslaatt?.map((p) =>
         bleStaaende(p, p.beloep === null ? null : kroner(p.beloep))
       );
+      // OV-U115 punkt 5a og 25: enigheten gjelder ikke kravpostene som venter på tilbud.
+      const venter = e.venter_paa_tilbud && T.venterPaaTilbud(e.venter_paa_tilbud);
       if (staar && e.beloep === null && !uten)
-        return { tekst: AVSLAGET_GODTATT, linjer: linjer(...staar, ...omEnigheten([e])) };
+        return { tekst: AVSLAGET_GODTATT, linjer: linjer(...staar, venter, ...omEnigheten([e])) };
       return {
         tekst,
         linjer: linjer(
           e.beloep === null ? null : uten,
           ...(staar ?? []).map((s) => `${AVSLAGET_GODTATT}: ${s}`),
+          venter,
           ...omEnigheten([e])
         ),
       };
