@@ -142,33 +142,57 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
     expect(rettidigheten(svarPaaKravet(s, false)).gjelder).toBe(utsagn(foerste)[0].id);
   });
 
-  /** Kravet trekkes etter innsigelsen, og sendes på nytt med det første kravet som varselet. */
-  const sendtPaaNytt = (sammeDag: boolean) => {
+  /**
+   * Kravet trekkes etter innsigelsen, og sendes på nytt med `viserTil` det første kravet, uten noe varsel eller med
+   * kravet selv som varselet.
+   */
+  const sendtPaaNytt = (sammeDag: boolean, viserTil: (foerste: string) => Data) => {
     const s = paaberopt();
     s.send('TE', VEDERLAGSKRAV, sammeDag);
     const foerste = s.krav('vederlag');
     svarPaaKravet(s, false, sammeDag);
     s.send('TE', { type: 'trekk', spor: 'vederlag' }, sammeDag);
-    s.send('TE', {
-      ...VEDERLAGSKRAV,
-      innhold: tilbud(125000, { viser_til: [{ varsel: foerste }] }),
-    });
+    s.send('TE', { ...VEDERLAGSKRAV, innhold: tilbud(125000, viserTil(foerste)) });
     const utfall = tidligereInnsigelser(s.u(), 'vederlag').map((x) => x.utfall);
-    return { s, foerste, varselet: varseletFoerBrevet(s.u(), '34.1.2'), utfall };
+    return {
+      foerste,
+      nytt: s.krav('vederlag'),
+      varselet: varseletFoerBrevet(s.u(), '34.1.2'),
+      utfall,
+    };
   };
+  const dagene = [
+    ['samme dag', true],
+    ['en senere dag', false],
+  ] as const;
 
-  it('innsigelsen står når kravet sendes på nytt en senere dag og viser til det første kravet (VS-U163 punkt 2, VS-U164)', () => {
-    const { foerste, varselet, utfall } = sendtPaaNytt(false);
-    expect({ varselet, utfall }).toEqual({ varselet: foerste, utfall: ['staar'] });
-  });
+  it.each(dagene)(
+    'innsigelsen står når kravet sendes på nytt %s og viser til det første kravet (VS-U163 punkt 2, VS-U164, #3600)',
+    (_, sammeDag) => {
+      const { foerste, varselet, utfall } = sendtPaaNytt(sammeDag, (varsel) => ({
+        viser_til: [{ varsel }],
+      }));
+      expect({ varselet, utfall }).toEqual({ varselet: foerste, utfall: ['staar'] });
+    }
+  );
 
-  it('#3600, reproduksjon av feilen: samme dag regnes det nye kravet selv som varselet, og innsigelsen står ikke', () => {
-    const { s, varselet, utfall } = sendtPaaNytt(true);
-    expect({ varselet, utfall }).toEqual({
-      varselet: s.krav('vederlag'),
-      utfall: ['ta_stilling'],
-    });
-  });
+  it.each(
+    dagene.flatMap(([dagen, sammeDag]) => [
+      { dagen, sammeDag, valget: 'ikke viser til et varsel', innhold: {} },
+      {
+        dagen,
+        sammeDag,
+        valget: 'sier at kravet er varselet',
+        innhold: { viser_til: [{ kravet: true }] },
+      },
+    ])
+  )(
+    'kontrollsak: kravet er selv varselet når totalentreprenøren sender det på nytt $dagen og $valget (VS-U163 punkt 2, VS-U164)',
+    ({ sammeDag, innhold }) => {
+      const { nytt, varselet, utfall } = sendtPaaNytt(sammeDag, () => innhold);
+      expect({ varselet, utfall }).toEqual({ varselet: nytt, utfall: ['ta_stilling'] });
+    }
+  );
 
   const svaretPaaKravetOmVarselet = (iTide: boolean) => {
     const s = paaberopt();
