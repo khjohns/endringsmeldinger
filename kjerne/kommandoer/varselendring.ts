@@ -1,10 +1,6 @@
 import { kjenteVarslerISpor, type VarselMedSted } from '../format/varselendringer.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
-import {
-  valgtVederlagsvarsel,
-  brukteVarsler,
-  utgifteneForVarselet,
-} from '../spor/vederlag/kommando.ts';
+import { valgtVederlagsvarsel, brukteVarsler } from '../spor/vederlag/kommando.ts';
 import { avvis, type Avvisning, type Kravpostvarsel, type VarselIPaaberopelsen } from '../typer.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import type { Kommando, Varselvalg } from './kommando.ts';
@@ -118,10 +114,10 @@ function varsleneIByttet(
     const fra = poster[0]!.varsler!.find((v) => v.id === k.fra)!;
     const til: Kravpostvarsel[] = [];
     for (const valg of k.til) {
-      const v = valgtVederlagsvarsel(valg, fra.hjemmel, brukteVarsler(u), u, nyId);
+      const utgifter =
+        fra.hjemmel === '34.1.3' ? (fra.utgifter ?? poster[0]!.saerskilt) : undefined;
+      const v = valgtVederlagsvarsel({ ...valg, utgifter }, fra.hjemmel, brukteVarsler(u), u, nyId);
       if ('regel' in v) return v;
-      const utgiftene = utgifteneForVarselet(v, fra.utgifter ?? poster[0]!.saerskilt);
-      if ('regel' in utgiftene) return utgiftene;
       if (
         til.some((x) => x.id === v.id) ||
         poster.some((p) => p.varsler?.some((x) => x.id === v.id && x.id !== k.fra))
@@ -129,7 +125,7 @@ function varsleneIByttet(
         return SAMME_STED;
       const sperren = varselEtterPaaberopelsen(v.henvisning.dato, krav.dokument, u, 'kravet');
       if (sperren) return sperren;
-      til.push({ ...v, ...utgiftene });
+      til.push(utgifter ? { ...v, utgifter } : v);
     }
     return til.length === 1 && til[0]!.id === k.fra ? SAMME_STED : til;
   }
