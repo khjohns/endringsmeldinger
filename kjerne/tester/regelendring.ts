@@ -117,7 +117,11 @@ export function regelendringen(lagBaner: () => Baner): void {
       expect(visning(n, KJERNE.regler).spor.vederlag.etiketter).not.toContain(
         'regel_endret_etter_brevet'
       );
-      expect(visning(n1, N1.regler).spor.vederlag.etiketter).toContain('regel_endret_etter_brevet');
+      // VS-U167: innsigelsen kan stå også når varsel ikke kreves.
+      expect(visning(n1, N1.regler).spor.vederlag.etiketter).not.toContain(
+        'regel_endret_etter_brevet'
+      );
+      expect(visning(n1, N1.regler).spor.vederlag.etiketter).toContain('varsel_kreves_ikke');
       // Kontrollsak: svaret i en kategori endringen ikke rører, får ingen merknad.
       const kontroll = utledJournal(saker['utenfor endringen'].journal, N1);
       expect(visning(kontroll, N1.regler).spor.vederlag.etiketter).not.toContain(
@@ -135,7 +139,11 @@ export function regelendringen(lagBaner: () => Baner): void {
       const s = saker['til revisjon'];
       const n1 = utledJournal(s.journal, N1);
       const g = n1.spor.vederlag.gjeldendeSvar!;
-      expect(visning(n1, N1.regler).spor.vederlag.etiketter).toContain('regel_endret_etter_brevet');
+      // VS-U167: innsigelsen kan stå også når varsel ikke kreves.
+      expect(visning(n1, N1.regler).spor.vederlag.etiketter).not.toContain(
+        'regel_endret_etter_brevet'
+      );
+      expect(visning(n1, N1.regler).spor.vederlag.etiketter).toContain('varsel_kreves_ikke');
       const medVirkning = (v: Standpunktsvirkning[]) =>
         v.filter((p) => p.virkning !== 'uten_virkning').map((p) => p.standpunkt);
       const naa = medVirkning(virkninger(g, paaberopelseFor(g, n1), N1.regler, 0, []));
@@ -146,10 +154,14 @@ export function regelendringen(lagBaner: () => Baner): void {
         spor: 'vederlag',
         vurdering: 'delvis',
         godkjent_belop: 60000,
+        varslet_i_tide: true,
         klientregler: 'n+1',
       });
       expect(revidert?.godtatt ? 'godtatt' : revidert?.avvisning.regel).toBe('godtatt');
       const u = await s.k.utledning();
+      const aksept = await s.k.send({ handling: 'aksept', spor: 'vederlag', klientregler: 'n+1' });
+      expect(aksept?.godtatt).toBe(true);
+      expect((await s.k.utledning()).spor.vederlag.enighet?.grunnlag.utfall.beloep).toBe(60000);
       expect(visning(u, N1.regler).spor.vederlag.etiketter).not.toContain(
         'regel_endret_etter_brevet'
       );

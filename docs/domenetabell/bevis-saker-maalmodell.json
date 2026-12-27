@@ -438,7 +438,11 @@
     {
       "id": "F-MM-B1",
       "forslag": "B, sak 1: frafall",
-      "rader": ["GR-13", "GR-15", "GR-26"],
+      "rader": [
+        "GR-13",
+        "GR-15",
+        "GR-26"
+      ],
       "start": "krav_irreg",
       "steg": [
         {
@@ -457,7 +461,11 @@
           "handling": "brev",
           "navn": "D5",
           "svar": [
-            { "spor": "vederlag", "navn": "S-v1", "vurdering": "avslaatt" },
+            {
+              "spor": "vederlag",
+              "navn": "S-v1",
+              "vurdering": "avslaatt"
+            },
             {
               "spor": "frist",
               "navn": "S-f1",
@@ -468,14 +476,27 @@
             }
           ]
         },
-        { "handling": "aksept", "spor": "vederlag", "navn": "D6" },
-        { "handling": "aksept", "spor": "frist", "navn": "D7" }
+        {
+          "handling": "aksept",
+          "spor": "vederlag",
+          "navn": "D6"
+        },
+        {
+          "handling": "aksept",
+          "spor": "frist",
+          "navn": "D7"
+        }
       ],
       "kontroller": [
         {
           "etter": 1,
           "rolle": "mal",
-          "kilde": ["V-FRAFALT", "GR-U3", "GR-U7", "GR-U9"],
+          "kilde": [
+            "V-FRAFALT",
+            "GR-U3",
+            "GR-U7",
+            "GR-U9"
+          ],
           "forventet": {
             "forhold_avklart": true,
             "frafalt": true,
@@ -484,45 +505,83 @@
             "subsidiaer_aarsaker.vederlag": [],
             "subsidiaer_aarsaker.frist": [],
             "visning.etiketter.forhold": {
-              "inneholder": ["paalegg_frafalt"],
-              "mangler": ["trukket"]
+              "inneholder": [
+                "paalegg_frafalt"
+              ],
+              "mangler": [
+                "trukket"
+              ]
             },
-            "handlinger.BH": { "inneholder": ["svare:vederlag", "svare:frist"] },
+            "handlinger.BH": {
+              "inneholder": [
+                "svare:vederlag",
+                "svare:frist"
+              ]
+            },
             "enighet.forhold": null
           }
         },
         {
           "etter": 1,
           "rolle": "mal",
-          "kilde": ["GR-U9", "MM-U34"],
+          "kilde": [
+            "GR-U9",
+            "MM-U34"
+          ],
           "forventet": {
-            "handlinger.TE": { "inneholder": ["krav:forhold"], "mangler": ["godta:forhold"] }
+            "handlinger.TE": {
+              "inneholder": [
+                "krav:forhold"
+              ],
+              "mangler": [
+                "godta:forhold"
+              ]
+            }
           }
         },
         {
           "etter": 1,
           "rolle": "mal",
-          "kilde": ["GR-U9"],
-          "prov": { "handling": "aksept", "spor": "forhold" },
-          "forventet": { "avvist": true, "regel": "FRAFALL_KAN_IKKE_GODTAS" }
+          "kilde": [
+            "GR-U9"
+          ],
+          "prov": {
+            "handling": "aksept",
+            "spor": "forhold"
+          },
+          "forventet": {
+            "avvist": true,
+            "regel": "FRAFALL_KAN_IKKE_GODTAS"
+          }
         },
         {
           "etter": 1,
           "rolle": "kontroll",
-          "kilde": ["GR-U9", "GR-U4"],
+          "kilde": [
+            "GR-U9",
+            "GR-U4"
+          ],
           "prov": {
             "handling": "revisjon",
             "spor": "forhold",
             "resultat": "godkjent",
             "varslet_i_tide": true
           },
-          "forventet": { "avvist": false }
+          "forventet": {
+            "avvist": false
+          }
         },
         {
           "etter": 2,
           "rolle": "mal",
-          "kilde": ["V-FRAFALT", "GR-U3"],
-          "forventet": { "virkning.S-v1.beloep": 1, "subsidiaer_aarsaker.vederlag": [] }
+          "kilde": [
+            "V-FRAFALT",
+            "GR-U3"
+          ],
+          "forventet": {
+            "virkning.S-v1.beloep": 1,
+            "subsidiaer_aarsaker.vederlag": []
+          }
         },
         {
           "etter": 4,
@@ -546,7 +605,9 @@
             "MM-U59",
             "VS-U48",
             "VS-U52",
-            "OV-U150"
+            "OV-U150",
+            "VS-U164",
+            "VS-U163"
           ],
           "forventet": {
             "enighet.vederlag.virkning": "virksom",
@@ -566,14 +627,14 @@
                 "sende_varsel:34.1.3",
                 "sende_varsel:34.3.3",
                 "sende_varsel:34.4",
-                "korrigere:K-g1"
+                "korrigere:K-g1",
+                "sende_varsel:vederlag",
+                "sende_varsel:frist"
               ],
               "mangler": [
                 "godta:forhold",
                 "godta:vederlag",
-                "godta:frist",
-                "sende_varsel:vederlag",
-                "sende_varsel:frist"
+                "godta:frist"
               ]
             },
             "handlinger.BH": [
@@ -730,7 +791,7 @@
     },
     {
       "id": "F-MM-C3b",
-      "forslag": "C, steg 3b: regelendringen gjelder varselet etter punkt 34.1.2. Svaret beholder virkningen brevet hadde, og visningen viser regelendringen (MM-U9)",
+      "forslag": "C, steg 3b: regelendringen gjelder varselet etter punkt 34.1.2. Svaret beholder virkningen brevet hadde, og visningen viser at varsel ikke kreves (MM-U9)",
       "rader": ["KA-23"],
       "start": null,
       "steg": [
@@ -762,14 +823,14 @@
         {
           "etter": 4,
           "rolle": "mal",
-          "kilde": ["MM-U9", "V-B13-REGELVERSJON", "MM-U3", "MM-U50"],
+          "kilde": ["VS-U167", "MM-U9", "V-B13-REGELVERSJON", "MM-U3", "MM-U50"],
           "forventet": {
             "nye_hendelser": 0,
             "virkning.S-v1.rettidighet": 1,
             "virkning.S-v1.beloep": 2,
             "beslutningsgrunnlag.S-v1.regelversjon": "n",
             "enighet.vederlag": null,
-            "visning.etiketter.vederlag": { "inneholder": ["regel_endret_etter_brevet"] },
+            "visning.etiketter.vederlag": { "mangler": ["regel_endret_etter_brevet"], "inneholder": ["varsel_kreves_ikke"] },
             "visning.etiketter.forhold": { "mangler": ["regel_endret_etter_brevet"] }
           }
         },
@@ -802,7 +863,8 @@
             "handling": "revisjon",
             "spor": "vederlag",
             "vurdering": "delvis",
-            "godkjent_belop": 60000
+            "godkjent_belop": 60000,
+            "varslet_i_tide": true
           },
           "forventet": { "avvist": false }
         }
@@ -859,7 +921,7 @@
         {
           "etter": 5,
           "rolle": "mal",
-          "kilde": ["MM-U3", "MM-U50", "KA-U1", "KA-U10", "MM-U9"],
+          "kilde": ["MM-U3", "MM-U50", "KA-U1", "KA-U10", "MM-U9", "VS-U167"],
           "forventet": {
             "nye_hendelser": 0,
             "enighet.vederlag.regelversjon": "n",
@@ -868,8 +930,8 @@
             "enighet.vederlag.virkning.beloep": 2,
             "virkning.S-v1.rettidighet": 1,
             "visning.etiketter.vederlag": {
-              "inneholder": ["regel_endret_etter_enighet"],
-              "mangler": ["regel_endret_etter_brevet"]
+              "inneholder": ["varsel_kreves_ikke"],
+              "mangler": ["regel_endret_etter_brevet", "regel_endret_etter_enighet"]
             }
           }
         }
@@ -878,7 +940,7 @@
     },
     {
       "id": "F-MM-C3d",
-      "forslag": "C, steg 3d: regelendringen gjelder varselet etter punkt 34.1.2. Avviket sperrer ikke aksepten, og enigheten får virkningen brevet hadde (MM-U9)",
+      "forslag": "C, steg 3d: regelendringen gjelder varselet etter punkt 34.1.2. Regelendringen sperrer ikke aksepten, og enigheten får virkningen brevet hadde (MM-U9)",
       "rader": ["KA-23"],
       "start": null,
       "steg": [
@@ -911,9 +973,9 @@
         {
           "etter": 4,
           "rolle": "mal",
-          "kilde": ["MM-U9"],
+          "kilde": ["MM-U9", "VS-U167"],
           "forventet": {
-            "visning.etiketter.vederlag": { "inneholder": ["regel_endret_etter_brevet"] }
+            "visning.etiketter.vederlag": { "mangler": ["regel_endret_etter_brevet"], "inneholder": ["varsel_kreves_ikke"] }
           }
         },
         {
@@ -927,7 +989,7 @@
             "enighet.vederlag.regelversjon": "n",
             "enighet.vederlag.virkning.rettidighet": 1,
             "enighet.vederlag.utfall.beloep": 0,
-            "visning.etiketter.vederlag": { "inneholder": ["regel_endret_etter_enighet"] }
+            "visning.etiketter.vederlag": { "inneholder": ["varsel_kreves_ikke"], "mangler": ["regel_endret_etter_enighet"] }
           }
         }
       ],
@@ -1548,7 +1610,8 @@
             "subsidiaer_aarsaker.frist": ["prekludert"],
             "visning.etiketter.forhold": { "mangler": ["regel_endret_etter_brevet"] },
             "visning.etiketter.vederlag": {
-              "inneholder": ["enige_betinget", "subsidiaert", "regel_endret_etter_enighet"]
+              "inneholder": ["enige_betinget", "subsidiaert", "varsel_kreves_ikke"],
+              "mangler": ["regel_endret_etter_enighet"]
             },
             "enighet.vederlag.virkning": "betinget",
             "enighet.frist.virkning": "betinget",
@@ -1586,7 +1649,7 @@
             "kravene_avgjort": true,
             "kan_inngaa_i_eo": true,
             "visning.etiketter.forhold": { "mangler": ["regel_endret_etter_brevet"] },
-            "visning.etiketter.vederlag": { "inneholder": ["regel_endret_etter_enighet"] }
+            "visning.etiketter.vederlag": { "inneholder": ["varsel_kreves_ikke"], "mangler": ["regel_endret_etter_enighet"] }
           }
         }
       ],
@@ -2024,6 +2087,7 @@
               "registrere_brev",
               "sende_innlegg",
               "sende_varsel:vederlag",
+              "sende_varsel:frist",
               "sende_varsel:34.1.3",
               "sende_varsel:34.3.3",
               "sende_varsel:34.4"
@@ -2761,7 +2825,7 @@
           "rolle": "mal",
           "kilde": ["VS-U34", "MM-U1"],
           "forventet": {
-            "opplysning.K-f1#varselbrevet#sendt.dato": "2026-09-02",
+            "dato_som_gjelder.K-f1#varselbrevet": "2026-09-02",
             "varsel.frist": "K-f1#varselbrevet",
             "registrert.K-f1#varselbrevet": true,
             "registrert.K-f1": false
@@ -3798,7 +3862,7 @@
         {
           "etter": 1,
           "rolle": "mal",
-          "kilde": ["VS-U15", "MM-U1"],
+          "kilde": ["VS-U163", "MM-U1"],
           "forventet": {
             "avvist": false,
             "nye_hendelser": 1,
@@ -3806,7 +3870,7 @@
             "varsel.frist": "D-v",
             "registrert.D-v": false,
             "visning.etiketter.frist": { "mangler": ["varsel_ikke_registrert"] },
-            "handlinger.TE": { "inneholder": ["krav:frist"], "mangler": ["sende_varsel:frist"] }
+            "handlinger.TE": { "inneholder": ["krav:frist", "sende_varsel:frist"] }
           }
         },
         {
@@ -3819,9 +3883,9 @@
         {
           "etter": 1,
           "rolle": "mal",
-          "kilde": ["VS-U15", "V-SK12"],
+          "kilde": ["VS-U163"],
           "prov": { "handling": "varsel", "spor": "frist" },
-          "forventet": { "avvist": true, "regel": "VARSEL_REGISTRERT" }
+          "forventet": { "avvist": false }
         },
         {
           "etter": 1,
@@ -3838,7 +3902,7 @@
         {
           "etter": 2,
           "rolle": "mal",
-          "kilde": ["VS-U15", "MM-U1"],
+          "kilde": ["VS-U163", "MM-U1"],
           "forventet": { "avvist": false, "gjeldende_krav.frist": "K-f1", "varsel.frist": "D-v" }
         },
         {
@@ -3854,7 +3918,9 @@
     },
     {
       "id": "F-VS-07a",
-      "rader": ["VS-07"],
+      "rader": [
+        "VS-07"
+      ],
       "start": null,
       "forslag": "OV-U5, LV-U19: TE sender et eget varsel etter § 34.1.2 fra appen uten beløp; påberopelsen i svaret og innsigelsen gjelder det",
       "forventningsgrunnlag": "avklart_tolkning",
@@ -3866,13 +3932,26 @@
           "underkategori": "medvirkning",
           "navn": "K-g1"
         },
-        { "handling": "varsel", "spor": "vederlag", "navn": "D-v" },
-        { "handling": "krav", "spor": "vederlag", "belop": 100000, "navn": "K-v1" },
+        {
+          "handling": "varsel",
+          "spor": "vederlag",
+          "navn": "D-v"
+        },
+        {
+          "handling": "krav",
+          "spor": "vederlag",
+          "belop": 100000,
+          "navn": "K-v1"
+        },
         {
           "handling": "brev",
           "navn": "D5",
           "svar": [
-            { "spor": "forhold", "navn": "S-g1", "resultat": "godkjent" },
+            {
+              "spor": "forhold",
+              "navn": "S-g1",
+              "resultat": "godkjent"
+            },
             {
               "spor": "vederlag",
               "navn": "S-v1",
@@ -3887,45 +3966,80 @@
         {
           "etter": 1,
           "rolle": "forutsetning",
-          "kilde": ["OV-U5"],
+          "kilde": [
+            "OV-U5"
+          ],
           "forventet": {
             "varsel.vederlag": null,
-            "handlinger.TE": { "inneholder": ["sende_varsel:vederlag"] }
-          }
-        },
-        {
-          "etter": 2,
-          "rolle": "mal",
-          "kilde": ["OV-U5", "VS-U15", "V-SK12"],
-          "forventet": {
-            "avvist": false,
-            "varsel.vederlag": "D-v",
-            "varsel.frist": null,
-            "registrert.D-v": false,
             "handlinger.TE": {
-              "inneholder": ["krav:vederlag", "sende_varsel:frist"],
-              "mangler": ["sende_varsel:vederlag"]
+              "inneholder": [
+                "sende_varsel:vederlag"
+              ]
             }
           }
         },
         {
           "etter": 2,
           "rolle": "mal",
-          "kilde": ["OV-U150"],
-          "prov": { "handling": "varsel", "spor": "vederlag", "sendt": "2026-09-02" },
-          "forventet": { "avvist": false }
+          "kilde": [
+            "OV-U5",
+            "VS-U15",
+            "V-SK12",
+            "VS-U164"
+          ],
+          "forventet": {
+            "avvist": false,
+            "varsel.vederlag": "D-v",
+            "varsel.frist": null,
+            "registrert.D-v": false,
+            "handlinger.TE": {
+              "inneholder": [
+                "krav:vederlag",
+                "sende_varsel:frist",
+                "sende_varsel:vederlag"
+              ],
+              "mangler": []
+            }
+          }
         },
         {
           "etter": 2,
           "rolle": "mal",
-          "kilde": ["VS-U15", "V-SK12"],
-          "prov": { "handling": "varsel", "spor": "vederlag" },
-          "forventet": { "avvist": true, "regel": "VARSEL_REGISTRERT" }
+          "kilde": [
+            "OV-U150"
+          ],
+          "prov": {
+            "handling": "varsel",
+            "spor": "vederlag",
+            "sendt": "2026-09-02"
+          },
+          "forventet": {
+            "avvist": false
+          }
+        },
+        {
+          "etter": 2,
+          "rolle": "mal",
+          "kilde": [
+            "VS-U164",
+            "VS-U163"
+          ],
+          "prov": {
+            "handling": "varsel",
+            "spor": "vederlag"
+          },
+          "forventet": {
+            "avvist": false
+          }
         },
         {
           "etter": 4,
           "rolle": "mal",
-          "kilde": ["OV-U5", "VS-U20", "HF-U1"],
+          "kilde": [
+            "OV-U5",
+            "VS-U20",
+            "HF-U1"
+          ],
           "forventet": {
             "standpunkt.S-v1.rettidighet.hjemmel": "34.1.2",
             "standpunkt.S-v1.rettidighet.gjelder": "D-v#varsel",
@@ -3936,30 +4050,63 @@
     },
     {
       "id": "F-VS-07b",
-      "rader": ["VS-07"],
+      "rader": [
+        "VS-07"
+      ],
       "start": "krav_samord",
-      "forslag": "VS-U16 og OV-U150 punkt 1: etter vederlagskravet avvises et varsel fra appen, og et tidligere varsel legges til i et dokument uten å endre utfallet",
+      "forslag": "VS-U164 og OV-U150 punkt 1: også etter vederlagskravet kan et nytt varsel sendes, og et tidligere varsel legges til i et dokument uten å endre utfallet",
       "forventningsgrunnlag": "avklart_tolkning",
-      "steg": [{ "handling": "varsel", "spor": "vederlag", "sendt": "2026-09-16", "navn": "D-v" }],
+      "steg": [
+        {
+          "handling": "varsel",
+          "spor": "vederlag",
+          "sendt": "2026-09-16",
+          "navn": "D-v"
+        }
+      ],
       "kontroller": [
         {
           "etter": 0,
           "rolle": "mal",
-          "kilde": ["OV-U5", "VS-U16"],
-          "forventet": { "handlinger.TE": { "mangler": ["sende_varsel:vederlag"] } }
+          "kilde": [
+            "OV-U5",
+            "VS-U16",
+            "VS-U164"
+          ],
+          "forventet": {
+            "handlinger.TE": {
+              "inneholder": [
+                "sende_varsel:vederlag"
+              ]
+            }
+          }
         },
         {
           "etter": 0,
           "rolle": "mal",
-          "kilde": ["OV-U5", "VS-U16"],
-          "prov": { "handling": "varsel", "spor": "vederlag" },
-          "forventet": { "avvist": true, "regel": "VEDERLAGSKRAV_SENDT" }
+          "kilde": [
+            "VS-U164",
+            "VS-U163"
+          ],
+          "prov": {
+            "handling": "varsel",
+            "spor": "vederlag"
+          },
+          "forventet": {
+            "avvist": false
+          }
         },
         {
           "etter": 1,
           "rolle": "mal",
-          "kilde": ["OV-U150"],
-          "forventet": { "avvist": false, "varsel.vederlag": null, "registrert.D-v": true }
+          "kilde": [
+            "OV-U150"
+          ],
+          "forventet": {
+            "avvist": false,
+            "varsel.vederlag": null,
+            "registrert.D-v": true
+          }
         }
       ]
     },
@@ -4369,7 +4516,7 @@
         "VS-06"
       ],
       "start": "krav_irreg",
-      "forslag": "VS-U16: når et fristkrav er sendt, avvises et nytt varsel fra appen; et varsel sendt tidligere utenfor appen legges til i et dokument (OV-U150 punkt 2)",
+      "forslag": "VS-U163: når et fristkrav er sendt, kan et nytt varsel sendes fra appen; et varsel sendt tidligere utenfor appen legges til i et dokument (OV-U150 punkt 2)",
       "forventningsgrunnlag": "avklart_tolkning",
       "steg": [
         {
@@ -4398,13 +4545,13 @@
           "etter": 0,
           "rolle": "mal",
           "kilde": [
-            "VS-U16",
+            "VS-U163",
             "MM-U8",
             "MM-U50"
           ],
           "forventet": {
             "handlinger.TE": {
-              "mangler": [
+              "inneholder": [
                 "sende_varsel:frist"
               ]
             }
@@ -4414,15 +4561,14 @@
           "etter": 1,
           "rolle": "mal",
           "kilde": [
-            "VS-U16",
+            "VS-U163",
             "MM-U8",
             "MM-U50"
           ],
           "forventet": {
-            "avvist": true,
-            "regel": "FRISTKRAV_SENDT",
-            "nye_hendelser": 0,
-            "varsel.frist": null
+            "avvist": false,
+            "nye_hendelser": 1,
+            "varsel.frist": "D4"
           }
         }
       ]
@@ -6720,8 +6866,10 @@
     },
     {
       "id": "F-MM-V-34-1-2-endring",
-      "forslag": "#479: § 34.1.2 gjelder ikke en endring, så vurderingen avvises",
-      "rader": ["KA-46"],
+      "forslag": "VS-U164 og VS-U167: varselet etter punkt 34.1.2 trengs ikke ved endring, men byggherren kan gjøre innsigelsen gjeldende",
+      "rader": [
+        "KA-46"
+      ],
       "start": null,
       "steg": [
         {
@@ -6786,14 +6934,15 @@
           "etter": 3,
           "rolle": "mal",
           "kilde": [
-            "NS-34.1.2-1",
-            "NS-34.1.2-2",
-            "MM-U2"
+            "VS-U164",
+            "VS-U167"
           ],
           "forventet": {
-            "avvist": true,
-            "regel": "UGYLDIG_VURDERING",
-            "gjeldende_svar.vederlag": null
+            "avvist": false,
+            "gjeldende_svar.vederlag": "S-v1",
+            "standpunkt.S-v1.rettidighet.hjemmel": "34.1.2",
+            "standpunkt.S-v1.rettidighet.iTide": false,
+            "virkning.S-v1.rettidighet": 1
           }
         }
       ],
@@ -10473,7 +10622,7 @@
     },
     {
       "id": "F-MM-VS-U50",
-      "forslag": "VS-U50, VS-U54: kravposten viser til et varsel etter samme bestemmelse i saken",
+      "forslag": "VS-U146 punkt 9: kravposten kan vise til et varsel etter en annen bestemmelse, men varselet må finnes",
       "rader": ["VS-08"],
       "start": "krav_irreg",
       "steg": [{ "handling": "varsel", "spor": "vederlag", "hjemmel": "34.4", "arbeid": "Pumping", "navn": "V1" }],
@@ -10481,7 +10630,7 @@
         {
           "etter": 1,
           "rolle": "mal",
-          "kilde": ["VS-U50"],
+          "kilde": ["VS-U146"],
           "prov": {
             "handling": "krav",
             "spor": "vederlag",
@@ -10490,18 +10639,18 @@
               { "oppgjoersform": "enhetspriser", "justert": true, "varsel": "V1" }
             ]
           },
-          "forventet": { "avvist": true, "regel": "KRAVPOSTVARSELET" }
+          "forventet": { "avvist": false }
         },
         {
           "etter": 1,
           "rolle": "mal",
-          "kilde": ["VS-U49", "VS-U50"],
+          "kilde": ["VS-U146"],
           "prov": {
             "handling": "krav",
             "spor": "vederlag",
-            "kravposter": [{ "post": "P1", "belop": 100000, "varsel": "V1" }]
+            "kravposter": [{ "post": "P1", "belop": 100000, "varsel": "ukjent" }]
           },
-          "forventet": { "avvist": true, "regel": "KRAVPOSTVARSELET" }
+          "forventet": { "avvist": true, "regel": "UKJENT_VARSEL" }
         },
         {
           "etter": 1,
@@ -10530,13 +10679,13 @@
         {
           "etter": 0,
           "rolle": "mal",
-          "kilde": ["VS-U50"],
+          "kilde": ["VS-U146"],
           "prov": {
             "handling": "krav",
             "spor": "vederlag",
             "kravposter": [{ "post": "P1", "belop": 100000, "varsel": { "sendt": "2026-09-10" } }]
           },
-          "forventet": { "avvist": true, "regel": "KRAVPOSTVARSELET" }
+          "forventet": { "avvist": true, "regel": "UKJENT_VARSEL" }
         },
         {
           "etter": 0,
@@ -10558,74 +10707,416 @@
     {
       "id": "F-MM-VS-U34-34.1.2",
       "forslag": "VS-U34, VS-U125: varselet etter punkt 34.1.2 oppgitt i kravet står som eget registrert varsel før kravet",
-      "rader": ["VS-10"],
+      "rader": [
+        "VS-10"
+      ],
       "start": null,
       "steg": [
-        { "handling": "krav", "spor": "forhold", "underkategori": "samordning", "navn": "K-g1" },
-        {"handling": "krav", "spor": "vederlag", "belop": 100000, "varsler": [{"hjemmel": "34.1.2", "dokument": {"sendt": "2026-09-20"}}], "navn": "K-v1"}
+        {
+          "handling": "krav",
+          "spor": "forhold",
+          "underkategori": "samordning",
+          "navn": "K-g1"
+        },
+        {
+          "handling": "krav",
+          "spor": "vederlag",
+          "belop": 100000,
+          "varsler": [
+            {
+              "hjemmel": "34.1.2",
+              "dokument": {
+                "sendt": "2026-09-20"
+              }
+            }
+          ],
+          "navn": "K-v1"
+        }
       ],
       "kontroller": [
-        {"etter": 2, "rolle": "mal", "kilde": ["VS-U34", "VS-U125"], "forventet": {"nye_hendelser": 2, "varsel.vederlag": "K-v1#varselbrevet", "opplysning.K-v1#varselbrevet#sendt.dato": "2026-09-20", "registrert.K-v1#varselbrevet": true, "registrert.K-v1": false}},
-        {"etter": 2, "rolle": "kontroll", "kilde": ["MM-U1"], "prov": {"handling": "varsel", "spor": "vederlag", "hjemmel": "34.1.2", "sendt": "2026-09-20"}, "forventet": {"avvist": true, "regel": "VARSEL_REGISTRERT"}}
+        {
+          "etter": 2,
+          "rolle": "mal",
+          "kilde": [
+            "VS-U34",
+            "VS-U125",
+            "VS-U146"
+          ],
+          "forventet": {
+            "nye_hendelser": 2,
+            "registrert.K-v1#varselbrevet": true,
+            "registrert.K-v1": false,
+            "dato_som_gjelder.K-v1#varselbrevet": "2026-09-20",
+            "varselvalg.K-v1": [
+              {
+                "id": "K-v1#varselbrevet#varsel",
+                "hjemmel": "34.1.2",
+                "henvisning": {
+                  "dokument": "K-v1#varselbrevet",
+                  "dato": "2026-09-20"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "etter": 2,
+          "rolle": "kontroll",
+          "kilde": [
+            "OV-U150"
+          ],
+          "prov": {
+            "handling": "varsel",
+            "spor": "vederlag",
+            "hjemmel": "34.1.2",
+            "sendt": "2026-09-20"
+          },
+          "forventet": {
+            "avvist": false
+          }
+        }
       ],
       "forventningsgrunnlag": "avklart_tolkning"
     },
     {
       "id": "F-MM-VS-U34-34.1.3",
       "forslag": "VS-U34, VS-U86: varselet etter punkt 34.1.3 oppgitt i kravet har datoen for utgiftene, og kravet oppgir den ikke",
-      "rader": ["VS-10"],
+      "rader": [
+        "VS-10"
+      ],
       "start": null,
       "steg": [
-        { "handling": "krav", "spor": "forhold", "underkategori": "samordning", "navn": "K-g1" },
-        {"handling": "krav", "spor": "vederlag", "belop": 100000, "produktivitet": 20000, "varsler": [{"hjemmel": "34.1.3", "klar_over_utgiftene": "2026-09-18", "dokument": {"sendt": "2026-09-20"}}], "navn": "K-v1"}
+        {
+          "handling": "krav",
+          "spor": "forhold",
+          "underkategori": "samordning",
+          "navn": "K-g1"
+        },
+        {
+          "handling": "krav",
+          "spor": "vederlag",
+          "belop": 100000,
+          "produktivitet": {
+            "oppgjoersform": "tilbud",
+            "beloep": 20000,
+            "varsel": {
+              "sendt": "2026-09-20"
+            },
+            "klar_over_utgiftene": "2026-09-18"
+          },
+          "varsler": [
+            {
+              "hjemmel": "34.1.3",
+              "klar_over_utgiftene": "2026-09-18",
+              "dokument": {
+                "sendt": "2026-09-20"
+              }
+            }
+          ],
+          "navn": "K-v1"
+        }
       ],
       "kontroller": [
-        {"etter": 2, "rolle": "mal", "kilde": ["VS-U34"], "forventet": {"nye_hendelser": 2, "registrert.K-v1#varselbrevet": true, "varsel.vederlag": null}},
-        {"etter": 2, "rolle": "kontroll", "kilde": ["MM-U1"], "prov": {"handling": "varsel", "spor": "vederlag", "hjemmel": "34.1.3", "sendt": "2026-09-20"}, "forventet": {"avvist": true, "regel": "VARSEL_REGISTRERT"}}
+        {
+          "etter": 2,
+          "rolle": "mal",
+          "kilde": [
+            "VS-U34",
+            "VS-U146"
+          ],
+          "forventet": {
+            "nye_hendelser": 2,
+            "registrert.K-v1#varselbrevet": true,
+            "varselvalg.K-v1": [
+              {
+                "id": "K-v1#varselbrevet#varsel",
+                "hjemmel": "34.1.3",
+                "henvisning": {
+                  "dokument": "K-v1#varselbrevet",
+                  "dato": "2026-09-20"
+                },
+                "utgifter": "produktivitet",
+                "gjelder": "Utgiftene i bevis-saken",
+                "klar_over_utgiftene": "2026-09-18"
+              }
+            ]
+          }
+        },
+        {
+          "etter": 2,
+          "rolle": "kontroll",
+          "kilde": [
+            "OV-U150"
+          ],
+          "prov": {
+            "handling": "varsel",
+            "spor": "vederlag",
+            "hjemmel": "34.1.3",
+            "sendt": "2026-09-20"
+          },
+          "forventet": {
+            "avvist": false
+          }
+        }
       ],
       "forventningsgrunnlag": "avklart_tolkning"
     },
     {
       "id": "F-MM-VS-U34-begge",
       "forslag": "VS-U34: varslene etter punkt 34.1.2 og 34.1.3 oppgitt i kravet i hvert sitt dokument er to registreringer",
-      "rader": ["VS-10"],
+      "rader": [
+        "VS-10"
+      ],
       "start": null,
       "steg": [
-        { "handling": "krav", "spor": "forhold", "underkategori": "samordning", "navn": "K-g1" },
-        {"handling": "krav", "spor": "vederlag", "belop": 100000, "produktivitet": 20000, "varsler": [{"hjemmel": "34.1.2", "dokument": {"sendt": "2026-09-20"}}, {"hjemmel": "34.1.3", "dokument": {"sendt": "2026-09-19"}}], "navn": "K-v1"}
+        {
+          "handling": "krav",
+          "spor": "forhold",
+          "underkategori": "samordning",
+          "navn": "K-g1"
+        },
+        {
+          "handling": "krav",
+          "spor": "vederlag",
+          "belop": 100000,
+          "produktivitet": {
+            "oppgjoersform": "tilbud",
+            "beloep": 20000,
+            "varsel": {
+              "sendt": "2026-09-19"
+            }
+          },
+          "varsler": [
+            {
+              "hjemmel": "34.1.2",
+              "dokument": {
+                "sendt": "2026-09-20"
+              }
+            },
+            {
+              "hjemmel": "34.1.3",
+              "dokument": {
+                "sendt": "2026-09-19"
+              }
+            }
+          ],
+          "navn": "K-v1"
+        }
       ],
       "kontroller": [
-        {"etter": 2, "rolle": "mal", "kilde": ["VS-U34"], "forventet": {"nye_hendelser": 3, "varsel.vederlag": "K-v1#varselbrevet1", "opplysning.K-v1#varselbrevet1#sendt.dato": "2026-09-20", "opplysning.K-v1#varselbrevet2#sendt.dato": "2026-09-19"}},
-        {"etter": 2, "rolle": "kontroll", "kilde": ["MM-U1"], "prov": {"handling": "varsel", "spor": "vederlag", "hjemmel": "34.1.3", "sendt": "2026-09-20"}, "forventet": {"avvist": true, "regel": "VARSEL_REGISTRERT"}}
+        {
+          "etter": 2,
+          "rolle": "mal",
+          "kilde": [
+            "VS-U34",
+            "VS-U146"
+          ],
+          "forventet": {
+            "nye_hendelser": 3,
+            "dato_som_gjelder.K-v1#varselbrevet1": "2026-09-20",
+            "dato_som_gjelder.K-v1#varselbrevet2": "2026-09-19",
+            "varselvalg.K-v1": [
+              {
+                "id": "K-v1#varselbrevet1#varsel",
+                "hjemmel": "34.1.2",
+                "henvisning": {
+                  "dokument": "K-v1#varselbrevet1",
+                  "dato": "2026-09-20"
+                }
+              },
+              {
+                "id": "K-v1#varselbrevet2#varsel",
+                "hjemmel": "34.1.3",
+                "henvisning": {
+                  "dokument": "K-v1#varselbrevet2",
+                  "dato": "2026-09-19"
+                },
+                "utgifter": "produktivitet",
+                "gjelder": "Utgiftene i bevis-saken"
+              }
+            ]
+          }
+        },
+        {
+          "etter": 2,
+          "rolle": "kontroll",
+          "kilde": [
+            "OV-U150"
+          ],
+          "prov": {
+            "handling": "varsel",
+            "spor": "vederlag",
+            "hjemmel": "34.1.3",
+            "sendt": "2026-09-20"
+          },
+          "forventet": {
+            "avvist": false
+          }
+        }
       ],
       "forventningsgrunnlag": "avklart_tolkning"
     },
     {
       "id": "F-MM-VS-U96-samme-dokument",
       "forslag": "VS-U96, D-11 i BF-51: samme dokument for punkt 34.1.2 og en kravpost er én registrering med begge varslene",
-      "rader": ["VS-10"],
+      "rader": [
+        "VS-10"
+      ],
       "start": null,
       "steg": [
-        { "handling": "krav", "spor": "forhold", "underkategori": "samordning", "navn": "K-g1" },
-        {"handling": "krav", "spor": "vederlag", "kravposter": [{"oppgjoersform": "tilbud", "belop": 100000}, {"oppgjoersform": "regningsarbeid", "varsel": {"sendt": "2026-09-20", "dokumentasjon": ["00000000-0000-4000-8000-000000003224"]}}], "varsler": [{"hjemmel": "34.1.2", "dokument": {"sendt": "2026-09-20", "dokumentasjon": ["00000000-0000-4000-8000-000000003224"]}}], "navn": "K-v1"}
+        {
+          "handling": "krav",
+          "spor": "forhold",
+          "underkategori": "samordning",
+          "navn": "K-g1"
+        },
+        {
+          "handling": "krav",
+          "spor": "vederlag",
+          "kravposter": [
+            {
+              "oppgjoersform": "tilbud",
+              "belop": 100000
+            },
+            {
+              "oppgjoersform": "regningsarbeid",
+              "varsel": {
+                "sendt": "2026-09-20",
+                "dokumentasjon": [
+                  "00000000-0000-4000-8000-000000003224"
+                ]
+              }
+            }
+          ],
+          "varsler": [
+            {
+              "hjemmel": "34.1.2",
+              "dokument": {
+                "sendt": "2026-09-20",
+                "dokumentasjon": [
+                  "00000000-0000-4000-8000-000000003224"
+                ]
+              }
+            }
+          ],
+          "navn": "K-v1"
+        }
       ],
       "kontroller": [
-        {"etter": 2, "rolle": "mal", "kilde": ["VS-U96"], "forventet": {"nye_hendelser": 2, "varsel.vederlag": "K-v1#varselbrevet", "dato_som_gjelder.K-v1#varselbrevet#varsel2": "2026-09-20"}}
+        {
+          "etter": 2,
+          "rolle": "mal",
+          "kilde": [
+            "VS-U96",
+            "VS-U146"
+          ],
+          "forventet": {
+            "nye_hendelser": 2,
+            "dato_som_gjelder.K-v1#varselbrevet#varsel2": "2026-09-20",
+            "varselvalg.K-v1": [
+              {
+                "id": "K-v1#varselbrevet#varsel1",
+                "hjemmel": "34.1.2",
+                "henvisning": {
+                  "dokument": "K-v1#varselbrevet",
+                  "dato": "2026-09-20"
+                }
+              },
+              {
+                "id": "K-v1#varselbrevet#varsel2",
+                "hjemmel": "34.4",
+                "henvisning": {
+                  "dokument": "K-v1#varselbrevet",
+                  "dato": "2026-09-20"
+                }
+              }
+            ]
+          }
+        }
       ],
       "forventningsgrunnlag": "avklart_tolkning"
     },
     {
       "id": "F-MM-VS-U34-avvist",
       "forslag": "VS-U34, VS-U53, D-9 i BF-51: avvises kravet, registreres heller ikke varselet",
-      "rader": ["VS-10"],
+      "rader": [
+        "VS-10"
+      ],
       "start": null,
       "steg": [
-        { "handling": "krav", "spor": "forhold", "underkategori": "samordning", "navn": "K-g1" },
-        {"handling": "krav", "spor": "vederlag", "kravposter": [{"oppgjoersform": "tilbud", "belop": 100000, "varsel": {"sendt": "2026-09-20"}}], "varsler": [{"hjemmel": "34.1.2", "dokument": {"sendt": "2026-09-20"}}], "navn": "K-v1"}
+        {
+          "handling": "krav",
+          "spor": "forhold",
+          "underkategori": "samordning",
+          "navn": "K-g1"
+        },
+        {
+          "handling": "krav",
+          "spor": "vederlag",
+          "kravposter": [
+            {
+              "oppgjoersform": "tilbud",
+              "belop": 100000,
+              "varsel": {
+                "sendt": "2026-09-20"
+              }
+            }
+          ],
+          "varsler": [
+            {
+              "hjemmel": "34.1.2",
+              "dokument": {
+                "sendt": "2026-09-20"
+              }
+            }
+          ],
+          "navn": "K-v1"
+        }
       ],
       "kontroller": [
-        {"etter": 2, "rolle": "mal", "kilde": ["VS-U34", "VS-U50"], "forventet": {"avvist": true, "regel": "KRAVPOSTVARSELET", "nye_hendelser": 0, "varsel.vederlag": null}},
-        {"etter": 1, "rolle": "kontroll", "kilde": ["VS-U34"], "prov": {"handling": "krav", "spor": "vederlag", "kravposter": [{"oppgjoersform": "tilbud", "belop": 100000}], "varsler": [{"hjemmel": "34.1.2", "dokument": {"sendt": "2026-09-20"}}]}, "forventet": {"avvist": false}}
+        {
+          "etter": 2,
+          "rolle": "mal",
+          "kilde": [
+            "VS-U34",
+            "VS-U50",
+            "VS-U146"
+          ],
+          "forventet": {
+            "avvist": true,
+            "regel": "UKJENT_VARSEL",
+            "nye_hendelser": 0,
+            "varsel.vederlag": null
+          }
+        },
+        {
+          "etter": 1,
+          "rolle": "kontroll",
+          "kilde": [
+            "VS-U34"
+          ],
+          "prov": {
+            "handling": "krav",
+            "spor": "vederlag",
+            "kravposter": [
+              {
+                "oppgjoersform": "tilbud",
+                "belop": 100000
+              }
+            ],
+            "varsler": [
+              {
+                "hjemmel": "34.1.2",
+                "dokument": {
+                  "sendt": "2026-09-20"
+                }
+              }
+            ]
+          },
+          "forventet": {
+            "avvist": false
+          }
+        }
       ],
       "forventningsgrunnlag": "avklart_tolkning"
     },
@@ -11880,7 +12371,152 @@
     {"id": "F-3185-1", "forslag": "To bestridte poster i samme vederlagsgruppe, der den ene er uten beløp (krav 1 i #3185)", "rader": ["EO-32"], "start": null, "forventningsgrunnlag": "avklart_tolkning", "saker": [{"kode": "KOE-2", "tittel": "Saken KOE-2"}, {"kode": "EO-1", "tittel": "Saken EO-1"}], "steg": [{"handling": "krav", "sak": "KOE-17", "spor": "forhold", "navn": "K1-g", "underkategori": "irregulaer_endring"}, {"handling": "krav", "sak": "KOE-17", "spor": "vederlag", "navn": "K1-v", "kravposter": [{"belop": 100000}, {"oppgjoersform": "enhetspriser"}]}, {"handling": "utstede_endringsordre", "sak": "EO-1", "sakstittel": "Endringsordren EO-1", "omfatter": ["KOE-17"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K1-v#P1"], "oppgjoersform": "tilbud", "navn": "V1", "beloep": 100000}, {"spor": "vederlag", "gjelder": ["K1-v#P2"], "oppgjoersform": "enhetspriser", "navn": "V2"}]}, {"handling": "krav", "sak": "KOE-2", "spor": "forhold", "navn": "K2-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-1", "utsagn": ["V1", "V2"]}}, {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "navn": "K2-v", "kravposter": [{"belop": 300000, "bestrider": "V1"}]}], "kontroller": [{"etter": 3, "rolle": "mal", "kilde": ["EO-U64"], "forventet": {"telling.summen_av_endringsordrene": 100000, "telling.poster_uten_beloep": 1, "telling.fradrag_uten_beloep": 0}}, {"etter": 5, "rolle": "mal", "kilde": ["EO-U59", "EO-U64"], "forventet": {"telling.summen_av_endringsordrene": 100000, "telling.uenigheten": 0, "telling.uenigheten_kan_ikke_regnes": 1, "telling.differansene.KOE-2": [{"bestridt": ["V1", "V2"], "kravposter": [{"gjelder": "K2-v#P1"}], "beloep": null}]}}]},
     {"id": "F-3185-2", "forslag": "Et krav uten fast beløp mot en post med beløp (krav 2 i #3185)", "rader": ["EO-32"], "start": null, "forventningsgrunnlag": "avklart_tolkning", "saker": [{"kode": "KOE-2", "tittel": "Saken KOE-2"}, {"kode": "KOE-3", "tittel": "Saken KOE-3"}, {"kode": "EO-1", "tittel": "Saken EO-1"}], "steg": [{"handling": "krav", "sak": "KOE-17", "spor": "forhold", "navn": "K1-g", "underkategori": "irregulaer_endring"}, {"handling": "krav", "sak": "KOE-17", "spor": "vederlag", "navn": "K1-v", "kravposter": [{"belop": 100000}, {"belop": 50000}]}, {"handling": "utstede_endringsordre", "sak": "EO-1", "sakstittel": "Endringsordren EO-1", "omfatter": ["KOE-17"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K1-v#P1"], "oppgjoersform": "tilbud", "navn": "V1", "beloep": 80000}, {"spor": "vederlag", "gjelder": ["K1-v#P2"], "oppgjoersform": "tilbud", "navn": "V2", "beloep": 30000}]}, {"handling": "krav", "sak": "KOE-2", "spor": "forhold", "navn": "K2-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-1", "utsagn": ["V1"]}}, {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "navn": "K2-v", "kravposter": [{"oppgjoersform": "regningsarbeid"}]}, {"handling": "krav", "sak": "KOE-3", "spor": "forhold", "navn": "K3-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-1", "utsagn": ["V2"]}}, {"handling": "krav", "sak": "KOE-3", "spor": "vederlag", "navn": "K3-v", "kravposter": [{"belop": 50000}, {"oppgjoersform": "regningsarbeid"}]}], "kontroller": [{"etter": 5, "rolle": "mal", "kilde": ["EO-U59", "EO-U64"], "forventet": {"telling.summen_av_endringsordrene": 110000, "telling.poster_uten_beloep": 0, "telling.uenigheten": 0, "telling.uenigheten_kan_ikke_regnes": 1}}, {"etter": 7, "rolle": "mal", "kilde": ["EO-U59", "EO-U64"], "forventet": {"telling.uenigheten": 0, "telling.uenigheten_kan_ikke_regnes": 2, "telling.summen_av_kravene": 0, "telling.kravposter_uten_beloep": 0}}]},
     {"id": "F-3185-3", "forslag": "Et avslag telles ikke blant postene uten beløp, og teller som 0 kr når det bestrides (krav 3 i #3185)", "rader": ["EO-32"], "start": null, "forventningsgrunnlag": "avklart_tolkning", "saker": [{"kode": "KOE-2", "tittel": "Saken KOE-2"}, {"kode": "EO-1", "tittel": "Saken EO-1"}], "steg": [{"handling": "krav", "sak": "KOE-17", "spor": "forhold", "navn": "K1-g", "underkategori": "irregulaer_endring"}, {"handling": "krav", "sak": "KOE-17", "spor": "vederlag", "navn": "K1-v", "kravposter": [{"belop": 100000}, {"belop": 50000}, {"oppgjoersform": "regningsarbeid"}]}, {"handling": "utstede_endringsordre", "sak": "EO-1", "sakstittel": "Endringsordren EO-1", "omfatter": ["KOE-17"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K1-v#P1"], "oppgjoersform": "tilbud", "navn": "V1", "beloep": 100000}, {"spor": "vederlag", "gjelder": ["K1-v#P3"], "oppgjoersform": "regningsarbeid", "navn": "V2"}], "avslag": [{"navn": "A1", "gjelder": "K1-v#P2"}]}, {"handling": "krav", "sak": "KOE-2", "spor": "forhold", "navn": "K2-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-1", "utsagn": ["A1"]}}, {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "navn": "K2-v", "kravposter": [{"belop": 50000}]}], "kontroller": [{"etter": 3, "rolle": "mal", "kilde": ["EO-U59", "EO-U64"], "forventet": {"telling.summen_av_endringsordrene": 100000, "telling.poster_uten_beloep": 1, "telling.fradrag_uten_beloep": 0}}, {"etter": 5, "rolle": "mal", "kilde": ["EO-U59", "EO-U64"], "forventet": {"telling.uenigheten": 50000, "telling.uenigheten_kan_ikke_regnes": 0, "telling.differansene.KOE-2": [{"bestridt": ["A1"], "kravposter": [{"gjelder": "K2-v#P1"}], "beloep": 50000}]}}]},
-    {"id": "F-3185-5", "forslag": "En KOE bestrider i begge vederlagsgruppene, og bare den ene differansen kan regnes (krav 5 i #3185)", "rader": ["EO-32"], "start": null, "forventningsgrunnlag": "avklart_tolkning", "saker": [{"kode": "KOE-2", "tittel": "Saken KOE-2"}, {"kode": "EO-1", "tittel": "Saken EO-1"}], "steg": [{"handling": "krav", "sak": "KOE-17", "spor": "forhold", "navn": "K1-g", "underkategori": "irregulaer_endring"}, {"handling": "krav", "sak": "KOE-17", "spor": "vederlag", "navn": "K1-v", "kravposter": [{"belop": 150000}], "produktivitet": 60000}, {"handling": "utstede_endringsordre", "sak": "EO-1", "sakstittel": "Endringsordren EO-1", "omfatter": ["KOE-17"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K1-v#P1"], "oppgjoersform": "tilbud", "navn": "V1", "beloep": 100000}, {"spor": "vederlag", "gjelder": ["K1-v"], "oppgjoersform": "regningsarbeid", "navn": "V2", "saerskilt": "produktivitet"}]}, {"handling": "krav", "sak": "KOE-2", "spor": "forhold", "navn": "K2-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-1", "utsagn": ["V1", "V2"]}}, {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "navn": "K2-v", "kravposter": [{"belop": 160000}], "produktivitet": 50000}], "kontroller": [{"etter": 3, "rolle": "mal", "kilde": ["EO-U64"], "forventet": {"telling.summen_av_endringsordrene": 100000, "telling.poster_uten_beloep": 1}}, {"etter": 5, "rolle": "mal", "kilde": ["EO-U59", "EO-U64"], "forventet": {"telling.uenigheten": 60000, "telling.uenigheten_kan_ikke_regnes": 1, "telling.differansene.KOE-2": [{"bestridt": ["V1"], "kravposter": [{"gjelder": "K2-v#P1"}], "beloep": 60000}, {"bestridt": ["V2"], "kravposter": [{"gjelder": "K2-v", "saerskilt": "produktivitet"}], "beloep": null}]}}]},
+    {
+      "id": "F-3185-5",
+      "forslag": "En KOE bestrider i begge vederlagsgruppene, og bare den ene differansen kan regnes (krav 5 i #3185)",
+      "rader": [
+        "EO-32"
+      ],
+      "start": null,
+      "forventningsgrunnlag": "avklart_tolkning",
+      "saker": [
+        {
+          "kode": "KOE-2",
+          "tittel": "Saken KOE-2"
+        },
+        {
+          "kode": "EO-1",
+          "tittel": "Saken EO-1"
+        }
+      ],
+      "steg": [
+        {
+          "handling": "krav",
+          "sak": "KOE-17",
+          "spor": "forhold",
+          "navn": "K1-g",
+          "underkategori": "irregulaer_endring"
+        },
+        {
+          "handling": "krav",
+          "sak": "KOE-17",
+          "spor": "vederlag",
+          "navn": "K1-v",
+          "kravposter": [
+            {
+              "belop": 150000
+            }
+          ],
+          "produktivitet": 60000
+        },
+        {
+          "handling": "utstede_endringsordre",
+          "sak": "EO-1",
+          "sakstittel": "Endringsordren EO-1",
+          "omfatter": [
+            "KOE-17"
+          ],
+          "beskrivelse": "Endringen byggherren pålegger.",
+          "poster": [
+            {
+              "spor": "vederlag",
+              "gjelder": [
+                "K1-v#P1"
+              ],
+              "oppgjoersform": "tilbud",
+              "navn": "V1",
+              "beloep": 100000
+            },
+            {
+              "spor": "vederlag",
+              "gjelder": [
+                "K1-v"
+              ],
+              "oppgjoersform": "regningsarbeid",
+              "navn": "V2",
+              "saerskilt": "produktivitet"
+            }
+          ]
+        },
+        {
+          "handling": "krav",
+          "sak": "KOE-2",
+          "spor": "forhold",
+          "navn": "K2-g",
+          "underkategori": "endringsordre",
+          "bestrider": {
+            "sak": "EO-1",
+            "utsagn": [
+              "V1",
+              "V2"
+            ]
+          }
+        },
+        {
+          "handling": "krav",
+          "sak": "KOE-2",
+          "spor": "vederlag",
+          "navn": "K2-v",
+          "kravposter": [
+            {
+              "belop": 160000
+            }
+          ],
+          "produktivitet": 50000
+        }
+      ],
+      "kontroller": [
+        {
+          "etter": 3,
+          "rolle": "mal",
+          "kilde": [
+            "EO-U64"
+          ],
+          "forventet": {
+            "telling.summen_av_endringsordrene": 100000,
+            "telling.poster_uten_beloep": 1
+          }
+        },
+        {
+          "etter": 5,
+          "rolle": "mal",
+          "kilde": [
+            "EO-U59",
+            "EO-U64",
+            "OV-U152"
+          ],
+          "forventet": {
+            "telling.uenigheten": 60000,
+            "telling.uenigheten_kan_ikke_regnes": 1,
+            "telling.differansene.KOE-2": [
+              {
+                "bestridt": [
+                  "V1"
+                ],
+                "kravposter": [
+                  {
+                    "gjelder": "K2-v#P1"
+                  }
+                ],
+                "beloep": 60000
+              },
+              {
+                "bestridt": [
+                  "V2"
+                ],
+                "kravposter": [
+                  {
+                    "gjelder": "K2-v#P2",
+                    "saerskilt": "produktivitet"
+                  }
+                ],
+                "beloep": null
+              }
+            ]
+          }
+        }
+      ]
+    },
     {"id": "F-3185-6", "forslag": "Poster og fradrag uten beløp telles hver for seg, og bare dem om vederlag som ikke er erstattet (krav 6 i #3185)", "rader": ["EO-32"], "start": null, "forventningsgrunnlag": "avklart_tolkning", "saker": [{"kode": "KOE-2", "tittel": "Saken KOE-2"}, {"kode": "EO-1", "tittel": "Saken EO-1"}, {"kode": "EO-2", "tittel": "Saken EO-2"}, {"kode": "EO-3", "tittel": "Saken EO-3"}], "steg": [{"handling": "krav", "sak": "KOE-17", "spor": "forhold", "navn": "K1-g", "underkategori": "irregulaer_endring"}, {"handling": "krav", "sak": "KOE-17", "spor": "vederlag", "navn": "K1-v", "kravposter": [{"belop": 100000}, {"oppgjoersform": "regningsarbeid"}]}, {"handling": "krav", "sak": "KOE-17", "spor": "frist", "navn": "K1-f", "frister": [{"frist_id": 1, "dager": 10}]}, {"handling": "utstede_endringsordre", "sak": "EO-1", "sakstittel": "Endringsordren EO-1", "omfatter": ["KOE-17"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K1-v#P1"], "oppgjoersform": "tilbud", "navn": "V1", "beloep": 100000}, {"spor": "vederlag", "gjelder": ["K1-v#P2"], "oppgjoersform": "regningsarbeid", "navn": "V2"}, {"spor": "vederlag", "gjelder": [], "oppgjoersform": "enhetspriser", "navn": "F1", "omtale": "Arbeidet i F1.", "fradrag": true}, {"spor": "frist", "gjelder": ["K1-f"], "navn": "T1", "frister": [{"frist_id": 1, "dager": 10}]}]}, {"handling": "utstede_endringsordre", "sak": "EO-2", "sakstittel": "Endringsordren EO-2", "omfatter": [], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": [], "oppgjoersform": "enhetspriser", "navn": "F2", "omtale": "Arbeidet i F2.", "fradrag": true}]}, {"handling": "krav", "sak": "KOE-2", "spor": "forhold", "navn": "K2-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-1", "utsagn": ["V2"]}}, {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "navn": "K2-v", "kravposter": [{"oppgjoersform": "regningsarbeid"}]}, {"handling": "utstede_endringsordre", "sak": "EO-3", "sakstittel": "Endringsordren EO-3", "omfatter": ["KOE-2"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K2-v#P1"], "oppgjoersform": "tilbud", "navn": "V3", "beloep": 70000, "erstatter": ["V2"]}]}], "kontroller": [{"etter": 4, "rolle": "mal", "kilde": ["EO-U64"], "forventet": {"telling.summen_av_endringsordrene": 100000, "telling.poster_uten_beloep": 1, "telling.fradrag_uten_beloep": 1}}, {"etter": 5, "rolle": "mal", "kilde": ["EO-U64"], "forventet": {"telling.summen_av_endringsordrene": 100000, "telling.poster_uten_beloep": 1, "telling.fradrag_uten_beloep": 2, "telling.telles.EO-2": 0}}, {"etter": 8, "rolle": "mal", "kilde": ["EO-U59", "EO-U64"], "forventet": {"telling.summen_av_endringsordrene": 170000, "telling.poster_uten_beloep": 0, "telling.fradrag_uten_beloep": 2}}]},
     {"id": "F-3185-7", "forslag": "Et fradrag erstattes to ganger av et fradrag uten beløp (#3187)", "rader": ["EO-31", "EO-32"], "start": null, "forventningsgrunnlag": "avklart_tolkning", "saker": [{"kode": "KOE-2", "tittel": "Saken KOE-2"}, {"kode": "KOE-3", "tittel": "Saken KOE-3"}, {"kode": "EO-1", "tittel": "Saken EO-1"}, {"kode": "EO-2", "tittel": "Saken EO-2"}, {"kode": "EO-3", "tittel": "Saken EO-3"}], "steg": [{"handling": "krav", "sak": "KOE-17", "spor": "forhold", "navn": "K1-g", "underkategori": "irregulaer_endring"}, {"handling": "krav", "sak": "KOE-17", "spor": "vederlag", "navn": "K1-v", "kravposter": [{"belop": 500000}]}, {"handling": "utstede_endringsordre", "sak": "EO-1", "sakstittel": "Endringsordren EO-1", "omfatter": ["KOE-17"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K1-v#P1"], "oppgjoersform": "tilbud", "navn": "V1", "beloep": 500000}, {"spor": "vederlag", "gjelder": [], "oppgjoersform": "tilbud", "navn": "F1", "beloep": -200000, "omtale": "Arbeidet i F1."}]}, {"handling": "krav", "sak": "KOE-2", "spor": "forhold", "navn": "K2-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-1", "utsagn": ["F1"]}}, {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "navn": "K2-v", "kravposter": [{"belop": 50000}]}, {"handling": "utstede_endringsordre", "sak": "EO-2", "sakstittel": "Endringsordren EO-2", "omfatter": ["KOE-2"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K2-v#P1"], "oppgjoersform": "enhetspriser", "navn": "F2", "fradrag": true, "erstatter": ["F1"]}]}, {"handling": "krav", "sak": "KOE-3", "spor": "forhold", "navn": "K3-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-2", "utsagn": ["F2"]}}, {"handling": "krav", "sak": "KOE-3", "spor": "vederlag", "navn": "K3-v", "kravposter": [{"oppgjoersform": "enhetspriser"}]}, {"handling": "utstede_endringsordre", "sak": "EO-3", "sakstittel": "Endringsordren EO-3", "omfatter": ["KOE-3"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K3-v#P1"], "oppgjoersform": "enhetspriser", "navn": "F3", "fradrag": true, "erstatter": ["F2"]}]}], "kontroller": [{"etter": 3, "rolle": "mal", "kilde": ["EO-U64", "GFK-U37"], "forventet": {"telling.summen_av_endringsordrene": 300000, "telling.fradrag_uten_beloep": 0}}, {"etter": 5, "rolle": "mal", "kilde": ["EO-U59"], "prov": {"handling": "utstede_endringsordre", "sak": "EO-2", "sakstittel": "Endringsordren EO-2", "omfatter": ["KOE-2"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K2-v#P1"], "oppgjoersform": "enhetspriser", "navn": "F2", "fradrag": true, "erstatter": ["F1"]}]}, "forventet": {"avvist": false}}, {"etter": 6, "rolle": "mal", "kilde": ["EO-U59", "EO-U64"], "forventet": {"telling.summen_av_endringsordrene": 500000, "telling.fradrag_uten_beloep": 1}}, {"etter": 8, "rolle": "mal", "kilde": ["EO-U59"], "prov": {"handling": "utstede_endringsordre", "sak": "EO-3", "sakstittel": "Endringsordren EO-3", "omfatter": ["KOE-3"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K3-v#P1"], "oppgjoersform": "enhetspriser", "navn": "F3", "fradrag": true, "erstatter": ["F2"]}]}, "forventet": {"avvist": false}}, {"etter": 9, "rolle": "mal", "kilde": ["EO-U59", "EO-U64"], "forventet": {"telling.summen_av_endringsordrene": 500000, "telling.fradrag_uten_beloep": 1, "telling.telles.EO-1": 500000}}]},
     {"id": "F-3185-8", "forslag": "Et fradrag med beløp bestrides i en endringsordre med en post uten beløp (#3185)", "rader": ["EO-31", "EO-32"], "start": null, "forventningsgrunnlag": "avklart_tolkning", "saker": [{"kode": "KOE-2", "tittel": "Saken KOE-2"}, {"kode": "EO-1", "tittel": "Saken EO-1"}, {"kode": "EO-2", "tittel": "Saken EO-2"}], "steg": [{"handling": "krav", "sak": "KOE-17", "spor": "forhold", "navn": "K1-g", "underkategori": "irregulaer_endring"}, {"handling": "krav", "sak": "KOE-17", "spor": "vederlag", "navn": "K1-v", "kravposter": [{"belop": 500000}, {"oppgjoersform": "regningsarbeid"}]}, {"handling": "utstede_endringsordre", "sak": "EO-1", "sakstittel": "Endringsordren EO-1", "omfatter": ["KOE-17"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K1-v#P1"], "oppgjoersform": "tilbud", "navn": "V1", "beloep": 500000}, {"spor": "vederlag", "gjelder": ["K1-v#P2"], "oppgjoersform": "regningsarbeid", "navn": "V2"}, {"spor": "vederlag", "gjelder": [], "oppgjoersform": "tilbud", "navn": "F1", "beloep": -100000, "omtale": "Arbeidet i F1."}]}, {"handling": "krav", "sak": "KOE-2", "spor": "forhold", "navn": "K2-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-1", "utsagn": ["F1"]}}, {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "navn": "K2-v", "kravposter": [{"belop": 40000}]}, {"handling": "utstede_endringsordre", "sak": "EO-2", "sakstittel": "Endringsordren EO-2", "omfatter": ["KOE-2"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K2-v#P1"], "oppgjoersform": "tilbud", "navn": "F2", "beloep": -60000, "erstatter": ["F1"]}]}], "kontroller": [{"etter": 3, "rolle": "mal", "kilde": ["EO-U64", "GFK-U37"], "forventet": {"telling.summen_av_endringsordrene": 400000, "telling.poster_uten_beloep": 1, "telling.fradrag_uten_beloep": 0}}, {"etter": 5, "rolle": "mal", "kilde": ["EO-U58", "EO-U64"], "forventet": {"telling.summen_av_endringsordrene": 400000, "telling.uenigheten": 40000, "telling.uenigheten_kan_ikke_regnes": 0}}, {"etter": 6, "rolle": "mal", "kilde": ["EO-U63", "EO-U64"], "forventet": {"telling.summen_av_endringsordrene": 440000, "telling.telles.EO-2": -60000, "telling.uenigheten": 0}}]},

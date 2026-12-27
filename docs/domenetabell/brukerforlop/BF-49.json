@@ -138,18 +138,12 @@
       "til": "2026-10-05"
     },
     {
-      "handling": "brev",
+      "handling": "innlegg",
+      "part": "BH",
       "navn": "D4",
-      "svar": [
-        {
-          "spor": "vederlag",
-          "navn": "S-v1",
-          "gjelder": "V-v#varsel",
-          "varslet_i_tide": false,
-          "utdypning": "Varselet etter punkt 34.3.3 kom for sent.",
-          "godtar_justering": true
-        }
-      ]
+      "gjelder": "V-v",
+      "tittel": "Svar på varselet",
+      "utdypning": "Varselet etter punkt 34.3.3 kom for sent."
     },
     {
       "handling": "tiden_gaar",
@@ -432,7 +426,7 @@
     {
       "id": "bh-svarer-med-innsigelsen-som-staar",
       "etter": 10,
-      "beskrivelse": "BH har i brev 4 gjort gjeldende at varselet etter punkt 34.3.3 kom for sent. TE har sendt et nytt krav i brev 5, der den nye kravposten viser til varselet. BH legger til e-posten 10.10.2026 som svar (variant C).",
+      "beskrivelse": "BH har i innlegget på dokumentet gjort gjeldende at varselet etter punkt 34.3.3 kom for sent. TE har sendt et nytt krav i det neste kravet, der den nye kravposten viser til varselet. BH legger til e-posten 10.10.2026 som svar (variant C).",
       "kontroller": [
         {
           "rolle": "forutsetning",

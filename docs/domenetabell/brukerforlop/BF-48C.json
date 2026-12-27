@@ -1,7 +1,7 @@
 {
   "id": "BF-48C",
   "tittel": "Totalentreprenøren legger til det særskilte varselet etter punkt 34.1.3 som korrespondanse, med datoen utgiftene ble kjent",
-  "brukerhistorie": "TE har varslet særskilt justering etter punkt 34.1.3 annet ledd i en e-post utenfor løsningen, og e-posten oppga når TE ble klar over at økte utgifter ville påløpe. TE legger til varselet som korrespondanse og oppgir datoen fra e-posten. Begge partene ser datoen ved varselet som TEs siste opplysning, og vederlagskravet etter det har ikke datoen.",
+  "brukerhistorie": "TE legger til e-posten med varselet etter punkt 34.1.3. Byggherren svarer i et innlegg. TE viser til varselet i vederlagskravet og oppgir kunnskapsdatoen fra e-posten. Begge ser datoen ved varselet.",
   "status": "kjørbar",
   "utgangspunkt": {
     "start": null,
@@ -34,26 +34,25 @@
       "hjemmel": "34.1.3",
       "sendt": "2026-09-30",
       "korrespondansetype": "e_post",
-      "klar_over_utgiftene": "2026-09-28",
       "navn": "V1"
     },
     {
-      "handling": "brev",
+      "handling": "innlegg",
+      "part": "BH",
       "navn": "D-varsel",
-      "svar": [
-        {
-          "spor": "vederlag",
-          "gjelder": "V1#varsel",
-          "navn": "S-varsel",
-          "varslet_i_tide": true,
-          "hovedkrav_varslet_i_tide": false
-        }
-      ]
+      "gjelder": "V1",
+      "tittel": "Svar på varselet",
+      "utdypning": "Det særskilte varselet kom i tide, men varselet etter punkt 34.1.2 kom for sent."
     },
     {
       "handling": "krav",
       "spor": "vederlag",
-      "produktivitet": 40000,
+      "produktivitet": {
+        "oppgjoersform": "tilbud",
+        "beloep": 40000,
+        "varsel": "V1",
+        "klar_over_utgiftene": "2026-09-28"
+      },
       "navn": "K-v1",
       "belop": 150000
     },
@@ -105,16 +104,13 @@
         {
           "rolle": "mal",
           "kilde": [
-            "VS-U86",
-            "VS-U83"
+            "VS-U146"
           ],
           "prov": {
             "handling": "varsel",
             "spor": "vederlag",
             "hjemmel": "34.1.3",
-            "sendt": "2026-09-30",
-            "korrespondansetype": "e_post",
-            "klar_over_utgiftene": "2026-10-01"
+            "klar_over_utgiftene": "2099-01-01"
           },
           "forventet": {
             "avvist": true,
@@ -124,16 +120,9 @@
       ],
       "forstaaelse": [
         {
-          "tekst": "TE finner feltet for datoen når kategorien i korrespondanseskjemaet er et særskilt varsel etter punkt 34.1.3, og ser at det er valgfritt.",
+          "tekst": "TE kan legge til e-posten med varselet. Kunnskapsdatoen oppgis i et brev (VS-U146 punkt 17).",
           "kilde": [
-            "VS-U86",
-            "VS-U82"
-          ]
-        },
-        {
-          "tekst": "TE ser at en dato etter datoen e-posten ble sendt, stoppes ved feltet.",
-          "kilde": [
-            "VS-U83"
+            "VS-U146"
           ]
         }
       ]
@@ -141,45 +130,25 @@
     {
       "id": "te-har-lagt-til-varselet",
       "etter": 3,
-      "beskrivelse": "TE har lagt til varselet sendt med e-post 30.09.2026, med datoen 28.09.2026.",
+      "beskrivelse": "TE har lagt til dokumentet sendt 30.09.2026.",
       "kontroller": [
         {
           "rolle": "mal",
           "kilde": [
-            "VS-U86",
-            "VS-U82"
+            "OV-U150"
           ],
           "forventet": {
-            "handlinger.TE": {
-              "inneholder": [
-                "krav:vederlag",
-                "oppgi_kunnskapsdato:V1#varsel"
-              ]
-            }
-          }
-        },
-        {
-          "rolle": "mal",
-          "kilde": [
-            "VS-U86",
-            "VS-U82"
-          ],
-          "prov": {
-            "handling": "kunnskapsdato",
-            "klar_over_utgiftene": "2026-09-28"
-          },
-          "forventet": {
-            "avvist": true,
-            "regel": "DATOEN_ER_UENDRET"
+            "registrert.V1": true,
+            "dato_som_gjelder.V1": "2026-09-30",
+            "gjeldende_krav.vederlag": null
           }
         }
       ],
       "forstaaelse": [
         {
-          "tekst": "Begge ser 28.09.2026 ved varselet som TEs siste opplysning, og at den står i e-posten som er lagt til.",
+          "tekst": "Begge ser e-posten som dokumentasjon.",
           "kilde": [
-            "VS-U86",
-            "VS-U82"
+            "OV-U150"
           ]
         }
       ]
@@ -187,11 +156,14 @@
     {
       "id": "bh-har-svart-paa-varselet",
       "etter": 4,
-      "beskrivelse": "Byggherren har svart på det særskilte varselet og gjort gjeldende at varselet etter punkt 34.1.2 kom for sent.",
+      "beskrivelse": "Byggherren har svart i et innlegg på dokumentet.",
       "kontroller": [
         {
           "rolle": "mal",
-          "kilde": ["VS-U100", "VS-U96"],
+          "kilde": [
+            "VS-U100",
+            "VS-U96"
+          ],
           "forventet": {
             "forstaatt": true,
             "gjeldende_svar.vederlag": null
@@ -200,21 +172,22 @@
       ],
       "forstaaelse": [
         {
-          "tekst": "I svarskjemaet ser byggherren at det særskilte varselet også gjelder etter punkt 34.1.2. Begge standpunktene står i brevet.",
-          "kilde": ["VS-U100"]
+          "tekst": "Svaret står i innlegget.",
+          "kilde": [
+            "OV-U150"
+          ]
         }
       ]
     },
     {
       "id": "bh-har-mottatt-kravet",
       "etter": 5,
-      "beskrivelse": "TE har krevd 150 000 kr og 40 000 kr i særskilt vederlagsjustering i brev 4. Varselet etter punkt 34.1.3 er gitt før, så kravet har ikke datoen.",
+      "beskrivelse": "TE har krevd vederlaget, vist til dokumentet og oppgitt 28.09.2026 som kunnskapsdato.",
       "kontroller": [
         {
           "rolle": "mal",
           "kilde": [
-            "VS-U85",
-            "VS-U86"
+            "VS-U146"
           ],
           "forventet": {
             "gjeldende_krav.vederlag": "K-v1",
@@ -222,7 +195,20 @@
               "inneholder": [
                 "oppgi_kunnskapsdato:V1#varsel"
               ]
-            }
+            },
+            "varselvalg.K-v1": [
+              {
+                "id": "V1#varsel",
+                "hjemmel": "34.1.3",
+                "henvisning": {
+                  "dokument": "V1",
+                  "dato": "2026-09-30"
+                },
+                "utgifter": "produktivitet",
+                "gjelder": "Utgiftene i bevis-saken",
+                "klar_over_utgiftene": "2026-09-28"
+              }
+            ]
           }
         },
         {
@@ -257,21 +243,21 @@
         {
           "rolle": "mal",
           "kilde": [
-            "VS-U98"
+            "VS-U164"
           ],
           "forventet": {
             "gjeldende_svar.vederlag": "S-v1",
             "standpunkt.S-v1.rettidighet.hjemmel": "34.1.2",
-            "standpunkt.S-v1.rettidighet.gjelder": "V1#varsel",
+            "standpunkt.S-v1.rettidighet.gjelder": "K-v1",
             "standpunkt.S-v1.rettidighet.iTide": true
           }
         }
       ],
       "forstaaelse": [
         {
-          "tekst": "Svaret på vederlagskravet viser til det særskilte varselet som det første varselet etter punkt 34.1.2.",
+          "tekst": "Svaret tar stilling til varslene kravet bygger på.",
           "kilde": [
-            "VS-U98"
+            "VS-U164"
           ]
         }
       ]

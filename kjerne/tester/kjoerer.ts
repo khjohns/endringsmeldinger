@@ -34,6 +34,7 @@ import type { Utledning } from '../utledning/typer.ts';
 import { kanInngaaIEo } from '../utledning/predikater.ts';
 import { forlengelseneISaken } from '../spor/frist/utledning.ts';
 import { forseringKanVelges, visning } from '../utledning/visning.ts';
+import { vederlagsvarsleneI } from '../spor/vederlag/format.ts';
 import type { Bane } from './bane.ts';
 import { testklokke, tilfeldigeIder, type Klokke, type NyId } from './testmiljoe.ts';
 import {
@@ -273,9 +274,7 @@ export class Kjoering {
   private async utsted(h: Handling): Promise<Utfall> {
     const journal = await this.bane.journal();
     const kontekst = this.kontekst(h, 'BH');
-    const kravene =
-      h.avslag === 'alle' ? kraveneISaken(utledJournal(journal, this.kjerne), 'saken') : [];
-    if (!Array.isArray(kravene)) return { godtatt: false, feil: 'REGELBRUDD', avvisning: kravene };
+    const kravene = h.avslag === 'alle' ? kraveneISaken(utledJournal(journal, this.kjerne)) : [];
     const u = utstedelse(
       {
         type: 'utstede_endringsordre',
@@ -686,12 +685,20 @@ export class Kjoering {
       // #3175: kravpostene heter `<etikett>#<betegnelse>`, så en post i en endringsordre kan gjelde dem.
       // Den særskilte heter også `<etikett>#saerskilt`.
       const { kravposter = [] } = data.krav![0] as {
-        kravposter?: { id: string; betegnelse: string; saerskilt?: string }[];
+        kravposter?: {
+          id: string;
+          betegnelse: string;
+          saerskilt?: string;
+          varsler?: { id: string; hjemmel: string; henvisning: { hendelse?: string } }[];
+        }[];
       };
       if (typeof h.navn === 'string')
         for (const p of kravposter) {
           if (p.saerskilt) this.navn.sett(`${h.navn}#saerskilt`, p.id);
           this.navn.sett(`${h.navn}#${p.betegnelse}`, p.id);
+          for (const v of p.varsler ?? [])
+            if (v.henvisning.hendelse === rad.event_id)
+              this.navn.sett(`${h.navn}#${p.betegnelse}#${v.hjemmel}`, v.id);
         }
     } else {
       this.navn.sett(h.navn, rad.event_id);
@@ -909,12 +916,20 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
       return hale[0] === 'frist'
         ? (u.spor.frist.varsler['33.4']?.dokument ?? null)
         : (u.spor.vederlag.varsler['34.1.2']?.dokument ?? null);
+    case 'varselvalg': {
+      const krav = u.spor.vederlag.krav.find((x) => x.id === id(hale[0]));
+      if (!krav) throw new Forutsetning(`${sti}: kravet finnes ikke`);
+      return vederlagsvarsleneI({ krav: [krav], utsagn: [] });
+    }
     case 'opplysning':
       return fjernet(sti);
     case 'handlinger':
       return handlinger(u, hale[0] as 'TE');
     case 'dato_som_gjelder': {
-      const brev = [...dokumenterI(u.journal)].find((d) => d.id === hendelsenMed(id(hale[0]), u));
+      const hendelse = hendelsenMed(id(hale[0]), u);
+      const dokument = u.dokumentene.find((d) => d.id === hendelse);
+      if (dokument) return dokument.sendt;
+      const brev = [...dokumenterI(u.journal)].find((d) => d.id === hendelse);
       return brev ? registrertDato(brev) : null;
     }
     case 'dato_ved_svar':
@@ -965,6 +980,8 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
 function hendelsenMed(id: string, u: Utledning): string {
   for (const h of u.journal) {
     if (h.id === id) return id;
+    if (h.art === 'lagt_til' && h.lagtTil.innhold.some((p) => p.id === id || p.varsel_id === id))
+      return h.id;
     if (h.art !== 'dokument') continue;
     const d = h.dokument;
     const ider = [
