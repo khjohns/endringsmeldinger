@@ -23,7 +23,8 @@
     type Lagraden,
     type TilknyttetKrav,
   } from './lesing';
-  import { besvartIDokument, dokumentetSier } from './dokumentlista';
+  import { iDokument } from '#kjerne/utledning/visning.ts';
+  import { dokumentetSier } from './dokumentlista';
   import {
     BETEGNELSE,
     DOKUMENTENE,
@@ -242,7 +243,7 @@
                     <p class="delhode">
                       <span class="part">{FORHOLDET.byggherren}</span>
                       <span class="verdi dempet"
-                        >{besvartIDokument(u, k.spor)
+                        >{iDokument(u, k.spor).svar
                           ? DOKUMENTENE.sier.besvart.betegnelse
                           : FORHOLDET.ikkeSvart}</span
                       >

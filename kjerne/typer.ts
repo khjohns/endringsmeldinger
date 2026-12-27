@@ -1053,6 +1053,8 @@ export type Domenehendelse =
       versjon: number;
       type: string;
       lagtTilAv: Part;
+      /** Tidspunktet parten sa det. */
+      registrert: string;
       retter: string;
     }
   | { art: 'henvisning'; id: string; versjon: number; type: string; henvisning: Henvisning }

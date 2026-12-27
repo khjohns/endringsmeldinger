@@ -42,7 +42,7 @@ import {
 } from './telling.ts';
 import { erFradrag } from './oppgjoeret.ts';
 import type { Utledning } from './typer.ts';
-import { enighetene, sakslinjen, type Sakslinje } from './visning.ts';
+import { enighetene, sakslinjen, type IDokument, type Sakslinje } from './visning.ts';
 
 /**
  * Gruppene i rapporten (U-2 i BF-53): forholdet i KOE-en, og for en endringsordre forholdet sakene
@@ -77,6 +77,12 @@ export interface Differanserad {
   enige: boolean;
 }
 
+/** Om svaret i sporet mangler, og om et dokument har et varsel, et krav eller et svar (OV-U150 punkt 4). */
+interface Svaret {
+  uten_svar: UtenSvar | null;
+  i_dokument: IDokument;
+}
+
 /** Raden for en KOE. */
 export interface Koerad {
   sak_id: string;
@@ -90,9 +96,9 @@ export interface Koerad {
    */
   saksbetegnelse: Sakslinje['saksbetegnelse'];
   siste_brev: Sakslinje['siste_brev'];
-  forhold: ForholdetIRapporten & { uten_svar: UtenSvar | null };
-  vederlag: VederlagetIRapporten & { stilling: Stilling; uten_svar: UtenSvar | null };
-  frist: FristenIRapporten & { stilling: Stilling; uten_svar: UtenSvar | null };
+  forhold: ForholdetIRapporten & Svaret;
+  vederlag: VederlagetIRapporten & Svaret & { stilling: Stilling };
+  frist: FristenIRapporten & Svaret & { stilling: Stilling };
   /**
    * Endringsordren saken inngår i, og datoen den ble sendt. Svarene i raden er gitt før den, og
    * byggherrens svar på kravene står i den (J-2 A).
@@ -316,6 +322,10 @@ function koerad(
   const { u } = sak;
   const linja = sakslinjen(u);
   const inngaarI = u.inngaarIEndringsordre?.sak;
+  const svaret = (spor: Spor): Svaret => ({
+    uten_svar: utenSvar(u, spor, dato),
+    i_dokument: linja[spor].i_dokument,
+  });
   return {
     sak_id: sak.sakId,
     sakstittel: linja.sakstittel,
@@ -323,16 +333,16 @@ function koerad(
     underkategori: linja.underkategori,
     saksbetegnelse: linja.saksbetegnelse,
     siste_brev: linja.siste_brev,
-    forhold: { ...forholdetIRapporten(u), uten_svar: utenSvar(u, 'forhold', dato) },
+    forhold: { ...forholdetIRapporten(u), ...svaret('forhold') },
     vederlag: {
       stilling: telt.vederlag,
       ...vederlagetIRapporten(u, enighetene(u, 'vederlag')),
-      uten_svar: utenSvar(u, 'vederlag', dato),
+      ...svaret('vederlag'),
     },
     frist: {
       stilling: telt.frist,
       ...fristenIRapporten(u, enighetene(u, 'frist')),
-      uten_svar: utenSvar(u, 'frist', dato),
+      ...svaret('frist'),
     },
     inngaar_i: inngaarI
       ? { sak_id: inngaarI, dato: endringsordrene.get(inngaarI)?.dato ?? null }

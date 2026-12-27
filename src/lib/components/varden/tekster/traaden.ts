@@ -368,7 +368,8 @@ export const REGISTRERT = haerdet({
   erstattet: (r: Rettingen) => `Erstattet av registreringen fra ${kortDatoMedAar(r.registrert)}`,
 
   /** Dokumentet er rettet bort av siden som la det til (OV-U150 punkt 2). */
-  ikkeISaken: (p: Part) => `Dokumentet hører ikke til saken, ifølge ${PARTEN[p]}`,
+  ikkeISaken: (r: NonNullable<Brevet['ikkeISaken']>) =>
+    `Dokumentet hører ikke til saken, ifølge ${PARTEN[r.lagtTilAv]} ${kortDatoMedAar(r.registrert)}`,
 
   // Høyre kolonne.
   /**

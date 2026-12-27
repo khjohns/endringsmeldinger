@@ -5,10 +5,10 @@
 <script lang="ts">
   import type { Spor } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
-  import { besvartIDokument } from './dokumentlista';
+  import { iDokument } from '#kjerne/utledning/visning.ts';
   import { DOKUMENTENE } from './tekster';
 
   let { u, spor, ikkeBesvart }: { u: Utledning; spor: Spor; ikkeBesvart: string } = $props();
 </script>
 
-{besvartIDokument(u, spor) ? DOKUMENTENE.sier.besvart.linje : ikkeBesvart}
+{iDokument(u, spor).svar ? DOKUMENTENE.sier.besvart.linje : ikkeBesvart}

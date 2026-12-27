@@ -3,7 +3,7 @@
  * viser bare det totalentreprenøren har krevd. Byggherrens svar, enigheten og betegnelsen per
  * spor står på siden for saken, og summene i rapporten (MM-U72).
  */
-import type { Sakslinje } from '#kjerne/utledning/visning.ts';
+import { harVarselEllerKrav, type Sakslinje } from '#kjerne/utledning/visning.ts';
 import {
   HOVEDKATEGORI_FRA_KATALOGEN,
   tilKatalogen,
@@ -15,7 +15,7 @@ import { KRAV_OM_ENDRINGSORDRE, type Sakskode } from '#kjerne/typer.ts';
 import { sakensKode } from '#lib/kjernesak/endringsordre.ts';
 import { getKontraktsforholdLabel } from '#lib/constants/categories.ts';
 import { FORHOLDENE, type Utfylling } from './nysak';
-import { FORHOLDET, SAKSLISTE } from './tekster';
+import { DOKUMENTENE, FORHOLDET, SAKSLISTE } from './tekster';
 
 /** Sakstypene i panelet etter KT-U9. Forsering står ikke der ennå (svaret på M4). */
 export type Fane = 'koe' | 'eo';
@@ -104,7 +104,7 @@ export type Krevd = {
 
 /**
  * Det TE har krevd i sporet: beløpet eller dagene, «Ingen poster med fast beløp», «Varslet» eller
- * «Ikke krevd» (MM-U37). Summen står med antallet kravposter uten fast beløp, i samme form som
+ * «Ikke krevd» (MM-U37), eller at et dokument har varselet eller kravet (OV-U150 punkt 4). Summen står med antallet kravposter uten fast beløp, i samme form som
  * «Tilknyttede krav» (arbeidsvalget 12.11 i #1779). «Varslet» leses av `har_varsel` fra serveren, ikke av
  * betegnelsen, som er en annen når byggherren har bedt om spesifisert krav eller sporet er
  * trukket (MM-U30). En sak kjernen ikke forstår, har ingen celle, så tallene ikke leses som
@@ -156,7 +156,15 @@ export function krevd(
       utenFast: null,
       merknad,
     };
-  return { tekst: SAKSLISTE.ikkeKrevd, tall: false, dempet: false, utenFast: null, merknad: null };
+  return {
+    tekst: harVarselEllerKrav(l.i_dokument)
+      ? DOKUMENTENE.sier.varslet.betegnelse
+      : SAKSLISTE.ikkeKrevd,
+    tall: false,
+    dempet: false,
+    utenFast: null,
+    merknad: null,
+  };
 }
 
 export type Utvalg = 'alle' | 'eo' | 'ikke-eo' | 'avsluttet';

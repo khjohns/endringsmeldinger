@@ -16,6 +16,7 @@ import type { Stilling } from '../../../kjerne/utledning/telling.ts';
 import {
   FEILET_VED_VARSELET,
   type Enighetsvirkning,
+  type IDokument,
   type Saksbetegnelse,
 } from '../../../kjerne/utledning/visning.ts';
 
@@ -36,6 +37,12 @@ export type Rapportsvaret = Rapporten & {
 };
 
 export const SVAR_IKKE_REGISTRERT = 'Svar ikke registrert';
+/** Det raden sier i stedet når et dokument har svaret, varselet eller kravet (OV-U150 punkt 4). */
+export const SVAR_I_DOKUMENT = 'Svar i et dokument';
+export const VARSEL_ELLER_KRAV_I_DOKUMENT = 'Varsel eller krav i et dokument';
+export const utenSvarteksten = ({ i_dokument }: { i_dokument: IDokument }): string =>
+  i_dokument.svar ? SVAR_I_DOKUMENT : SVAR_IKKE_REGISTRERT;
+
 export const KAN_IKKE_REGNES = 'Kan ikke regnes';
 
 export const RESULTAT = {
@@ -51,7 +58,7 @@ export const RESULTAT = {
 export const STILLINGENE: Record<Stilling, { telles: boolean; i_summene: string }> = {
   krevd: { telles: true, i_summene: 'Ja' },
   uten_beloep: { telles: true, i_summene: 'Nei, uten beløp' },
-  varslet: { telles: true, i_summene: 'Nei, bare varslet' },
+  varslet: { telles: true, i_summene: 'Nei, varslet' },
   bestrider: { telles: false, i_summene: 'Nei, bestrider en endringsordre' },
   inngaar_i_endringsordre: { telles: false, i_summene: 'Nei, inngår i en endringsordre' },
   trukket: { telles: false, i_summene: 'Nei, trukket' },
@@ -125,7 +132,7 @@ const SVARET_ETTER_31_3 = {
 };
 
 export function forholdssvaret({ gruppe, underkategori, forhold }: Koerad): string | null {
-  if (forhold.uten_svar) return SVAR_IKKE_REGISTRERT;
+  if (forhold.uten_svar) return utenSvarteksten(forhold);
   if (!forhold.svar || !gruppe) return null;
   const { resultat, mener_om_varselet: mener } = forhold.svar;
   const ordene = underkategori === 'endringsordre' ? SVARET_ETTER_31_3 : FORHOLDSSVARET[gruppe];
@@ -289,7 +296,8 @@ export const RAPPORTENS_SUMMER: readonly Rapportsum[] = [
   {
     navn: 'Varsler om fristforlengelse',
     enhet: 'antall',
-    forklaring: 'Antall saker der totalentreprenøren har varslet, men ikke krevd et antall dager.',
+    forklaring:
+      'Antall saker der totalentreprenøren har varslet, men ikke sendt et krav med et antall dager.',
     verdi: (s) => s.frist.varslet,
   },
   {
@@ -352,7 +360,7 @@ export const SLIK_LESES_SUMMENE: readonly { spoersmaal: string; svar: string }[]
   },
   {
     spoersmaal: 'Hva sier rapporten ikke?',
-    svar: `Rapporten viser brevene som er sendt eller registrert i løsningen. Den sier ikke hva partene har avtalt, hvem som har rett, eller om en frist er oversittet. «${SVAR_IKKE_REGISTRERT}» viser datoen totalentreprenøren sendte kravet eller påberopelsen, og antall dager fra den datoen til dagen rapporten er regnet ut. Fristene står ved kravet i saken.`,
+    svar: `Rapporten viser brevene som er sendt eller registrert i løsningen. Den sier ikke hva partene har avtalt, hvem som har rett, eller om en frist er oversittet. «${SVAR_IKKE_REGISTRERT}» viser datoen totalentreprenøren sendte kravet eller påberopelsen, og antall dager fra den datoen til dagen rapporten er regnet ut. Fristene står ved kravet i saken. «${SVAR_I_DOKUMENT}» og «${VARSEL_ELLER_KRAV_I_DOKUMENT}» viser at det finnes et dokument partene har lagt til i saken. Dokumentet endrer ikke utfallet eller summene.`,
   },
 ];
 
