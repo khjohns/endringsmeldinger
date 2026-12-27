@@ -487,7 +487,7 @@
                 {:else}
                   <p>{haerdet(valgt.beskrivelse)}</p>
                 {/if}
-                <Knapp variant="lenke" onclick={endre}>{NYSAK.endre}</Knapp>
+                <Knapp variant="lenke" iFlukt onclick={endre}>{NYSAK.endre}</Knapp>
               </div>
             {:else}
               <label class="sok">

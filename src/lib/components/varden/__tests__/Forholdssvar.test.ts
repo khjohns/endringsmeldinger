@@ -397,7 +397,7 @@ describe('byggherrens svar på påberopelsen av forholdet i Varden (BF-08)', () 
       expect(f).not.toHaveAttribute('aria-required');
       const beskrevet = f.getAttribute('aria-describedby')!.split(' ');
       expect(beskrevet.map((id) => document.getElementById(id)?.textContent)).toContain(
-        'Kreves fordi du har en innsigelse mot varselet. Skriv den under punktet om varselet eller forholdet.'
+        'Kreves fordi du har en innsigelse mot varselet. Skriv begrunnelsen under punktet om varselet eller forholdet.'
       );
     }
     // Feilen står ved punktet om forholdet, det første i kravet (D-7).

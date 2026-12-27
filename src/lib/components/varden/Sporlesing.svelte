@@ -788,25 +788,25 @@
 <!-- Handlingen står ved brevet den svarer på (U-16 i BF-44). -->
 <!-- `ved` er brevet handlingene står ved, så svarene på varslene i det står i samme gruppe. -->
 {#snippet vedBrevet(ved: string | null = null)}
-  <div class="knapper">
-    {#if primaer}{@render primaerknapp(primaer)}{/if}
-    {#if godtaVedBrevet}
-      <Knapp onclick={() => velg(`godta:${spor}`)} aria-describedby={hindringFor(`godta:${spor}`)}
-        >{HANDLINGENE.godta(avslag)}</Knapp
-      >
-    {/if}
-    {#if ved}{@render varselknapper(ved)}{/if}
-    {#if revidere}
-      {@const r = revidere}
-      <!-- Kantstilt med linja under og i samme størrelse, som i prototypene (#2000). -->
-      <Knapp
-        variant="lenke"
-        kompakt
-        onclick={() => (bygget.includes(r) ? velg(r) : (primaerIkkeBygget = true))}
-        >{innsigelsestekst(r) ?? BREVTYPER.find((b) => b.type === 'revidere')!.tekst}</Knapp
-      >
-    {/if}
-  </div>
+  {#if primaer || godtaVedBrevet || ved || revidere}<div class="knapper">
+      {#if primaer}{@render primaerknapp(primaer)}{/if}
+      {#if godtaVedBrevet}
+        <Knapp onclick={() => velg(`godta:${spor}`)} aria-describedby={hindringFor(`godta:${spor}`)}
+          >{HANDLINGENE.godta(avslag)}</Knapp
+        >
+      {/if}
+      {#if ved}{@render varselknapper(ved)}{/if}
+      {#if revidere}
+        {@const r = revidere}
+        <!-- Kantstilt med linja under og i samme størrelse, som i prototypene (#2000). -->
+        <Knapp
+          variant="lenke"
+          kompakt
+          onclick={() => (bygget.includes(r) ? velg(r) : (primaerIkkeBygget = true))}
+          >{innsigelsestekst(r) ?? BREVTYPER.find((b) => b.type === 'revidere')!.tekst}</Knapp
+        >
+      {/if}
+    </div>{/if}
   {@render ikkeBygget()}
   {#if ved === null && utenBrev.length}{@render meny(utenBrev)}{/if}
   {#if godtaVedBrevet && hindret([`godta:${spor}`])}{@render hindringen()}{/if}

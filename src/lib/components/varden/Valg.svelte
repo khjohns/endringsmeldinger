@@ -162,7 +162,7 @@
     align-items: center;
     gap: var(--spacing-3);
     min-height: 48px;
-    padding: 0 var(--spacing-4);
+    padding: var(--spacing-2) var(--spacing-4);
     border: 1px solid var(--rule-strong-color);
     border-radius: var(--r-felt);
     background: var(--surface);
@@ -178,8 +178,10 @@
     align-items: flex-start;
     padding: var(--spacing-3) var(--spacing-4);
   }
-  .valgkort.forklart input {
+  .valgkort input {
     flex: none;
+  }
+  .valgkort.forklart input {
     margin-top: 2px;
   }
   .tekster {
@@ -212,6 +214,7 @@
   }
   .lett .valgkort:not(.forklart) {
     min-height: 44px;
+    padding-block: var(--spacing-1);
   }
   .valgkort:hover {
     background: var(--surface-inset);

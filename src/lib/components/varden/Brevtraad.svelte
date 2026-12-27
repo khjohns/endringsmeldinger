@@ -493,11 +493,11 @@
               <b>{REGISTRERT.merket(regs)}</b><span aria-hidden="true">{SKILLE_I_TEKST}</span
               >{REGISTRERT.typen(b)}{sendt.felles
                 ? `, ${sendt.felles}`
-                : ''}{#if vedleggene.length}{MELLOMROM}<span class="vedleggstall"
-                  ><span aria-hidden="true">·&nbsp;</span><File
-                    size={14}
-                    aria-hidden="true"
-                  />{TRAADEN.antallVedlegg(vedleggene.length)}</span
+                : ''}{#if vedleggene.length}<span aria-hidden="true">&nbsp;·</span>{MELLOMROM}<span
+                  class="vedleggstall"
+                  ><File size={14} aria-hidden="true" />{TRAADEN.antallVedlegg(
+                    vedleggene.length
+                  )}</span
                 >{/if}
             </p>
             {#if sendt.avvik}<p class="om">{sendt.avvik}</p>{/if}

@@ -246,6 +246,7 @@
   .gjelder dl > div {
     display: grid;
     grid-template-columns: 8rem 1fr;
+    align-items: baseline;
     gap: var(--spacing-3);
   }
   .gjelder dt {
