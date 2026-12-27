@@ -53,8 +53,8 @@ async function nySak(forhold = /^Irregulær endring/) {
   return { demosak, onsendt };
 }
 
-async function fyllUtDokumentet(dato: string) {
-  await klikk('button', 'Varselet er gitt før');
+async function fyllUtDokumentet(dato: string, knappen = 'Varselet er gitt før') {
+  await klikk('button', knappen);
   await klikk('radio', 'E-post');
   await skriv('Datoen det ble sendt', dato);
   await fireEvent.change(screen.getByLabelText('Dokumentet du varslet i'), {
@@ -110,10 +110,23 @@ describe('ny sak der varselet alt er gitt (resultat 1)', () => {
     );
   });
 
-  it('spør ikke om varselet når forholdet ikke krever det (VS-U167)', async () => {
+  it('kan vise til et varsel også når forholdet ikke krever det, og må ikke (VS-U146 punkt 10, VS-U167)', async () => {
     await nySak(/^Endringsordre/);
-    expect(screen.queryByText('Varsel om irregulær endring')).toBeNull();
-    expect(screen.queryByLabelText(/^Når /)).toBeNull();
+    await skriv(/^Beskrivelse av/, 'Endringsordren gjelder peling.');
+    await skriv(/^Endringsordrens nummer/, 'EO-7');
+    expect(screen.getByText(/Valgfritt for dette forholdet\./)).toBeVisible();
+    await seBrevet();
+    expect(await screen.findByTestId('laast-tekst')).not.toHaveTextContent('e-post av');
+    cleanup();
+
+    await nySak(/^Endringsordre/);
+    await skriv(/^Beskrivelse av/, 'Endringsordren gjelder peling.');
+    await skriv(/^Endringsordrens nummer/, 'EO-7');
+    await fyllUtDokumentet('2026-09-02', 'Vis til et varsel');
+    await seBrevet();
+    expect(await screen.findByTestId('laast-tekst')).toHaveTextContent(
+      'e-post av 2. september 2026'
+    );
   });
 });
 
@@ -238,6 +251,28 @@ describe('en ny versjon av påberopelsen (resultat 5)', () => {
     expect(brevet).toHaveTextContent('Brevet er varsel etter NS 8407 punkt 32.2.');
     expect(brevet).toHaveTextContent('i totalentreprenørens e-post av 20. september 2026.');
     expect(brevet).not.toHaveTextContent('punkt 32.2 i brev 1');
+  });
+
+  it('kan vise til et varsel når påberopelsen ikke bygger på et fra før (VS-U167)', async () => {
+    const svikt = skrevet(medGrunnlag.slice(0, 1), 'TE', {
+      type: 'krav',
+      spor: 'forhold',
+      innhold: {
+        hovedkategori: 'svikt',
+        underkategori: 'grunnforhold',
+        klar_over_forholdet: '2026-10-01',
+      },
+      utdypning: 'Fjell høyere enn antatt.',
+    });
+    await nyVersjon(medEposten(svikt));
+    expect(
+      screen.queryByRole('group', { name: 'Hvilke varsler bygger påberopelsen på?' })
+    ).toBeNull();
+    await klikk('button', 'Vis til et varsel');
+    await klikk('checkbox', /e-post/);
+    expect(await brevteksten()).toHaveTextContent(
+      'i totalentreprenørens e-post av 20. september 2026'
+    );
   });
 
   it('krever minst ett varsel', async () => {

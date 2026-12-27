@@ -405,19 +405,13 @@
     )
   );
   const brevMedId = $derived(new Map(alleBrev.map((b) => [b.id, b])));
-  const paaNyttVed = $derived(
-    new Map(
-      onpaanytt && u.forstaatt
-        ? brevITraaden(alleBrev, spor).flatMap((b) => {
-            // OV-U133: egen registrering som tråden viser i motpartens (OV-U132), rettes herfra.
-            const egen = kanRettes.has(b.id)
-              ? b
-              : brevMedId.get(b.ogsaaLagtTil.find((o) => kanRettes.has(o.id))?.id ?? '');
-            return egen ? [[b.id, egen] as const] : [];
-          })
-        : []
-    )
-  );
+  // OV-U133: egen registrering som tråden viser i motpartens (OV-U132), rettes herfra.
+  const egneVed = (b: Brevet): Brevet[] =>
+    onpaanytt && u.forstaatt
+      ? [b.id, ...b.ogsaaLagtTil.map((o) => o.id)].flatMap((id) =>
+          kanRettes.has(id) ? (brevMedId.get(id) ?? []) : []
+        )
+      : [];
   const vedVarslene = $derived(Object.values(varselVed).flat());
   const godtaVedBrevet = $derived(kanGodta && handlingVed !== null);
   // Kjernen sier om forseringen kan velges (`forseringKanVelges`, FO-U1, U-6 i BF-45), og
@@ -907,7 +901,7 @@
     {iRaden}
     {oeverst}
     {vedleggslevering}
-    egen={paaNyttVed.get(b.id)}
+    egne={egneVed(b)}
     {onpaanytt}
     onikkeisaken={kanLeggeTil ? onikkeisaken : undefined}
   />

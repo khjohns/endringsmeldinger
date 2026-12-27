@@ -50,6 +50,7 @@
   import Panelramme from './Panelramme.svelte';
   import Skjemafot from './Skjemafot.svelte';
   import Skjemasteg from './Skjemasteg.svelte';
+  import Valgfrittvarsel from './Valgfrittvarsel.svelte';
   import Varselvalg from './Varselvalg.svelte';
   import { datokontrollen, valgteVarsler, varselvalgene, varslerIKommandoen } from './varselvalget';
   import { ChevronDown } from 'lucide-svelte';
@@ -147,9 +148,13 @@
   const felt = $derived(s.forhold ? feltene(s.forhold, KJERNE, s.datofelt) : FELTENE_UTEN_FORHOLD);
   const oppgitt = $derived(felt.dato && { felt: felt.dato, dato: s.dato });
   // I en sak som finnes, velges varselet når noe annet enn brevet selv kan velges.
-  const velgerVarsel = $derived(!!saken && felt.punkt322 && varselvalgene(saken.u).length > 1);
-  /** Varselet gitt før, når forholdet krever et varsel. */
-  const gittFoer = $derived((!saken && felt.punkt322 && s.varsel) || null);
+  // Krever forholdet ikke et varsel, er det valgfritt å vise til et (VS-U167).
+  const andreVarsler = $derived(!!saken && varselvalgene(saken.u).length > 1);
+  const velgerVarsel = $derived(
+    andreVarsler && !!s.forhold && (felt.punkt322 || s.varsler !== undefined)
+  );
+  /** Varselet gitt før. */
+  const gittFoer = $derived((!saken && s.varsel) || null);
   let merking = $state<Saksmerking | null>(null);
   const valgt = $derived(s.forhold ? forholdet(s.forhold) : null);
   const hode = $derived(
@@ -192,7 +197,7 @@
         lag: NYSAK.linjeForholdet,
         tekst: haerdet(`${valgt.navn}, ${punkt(valgt.punkt)}`),
       },
-      felt.punkt322 &&
+      (felt.punkt322 || gittFoer) &&
         !velgerVarsel && {
           lag: NYSAK.linjeVarsel,
           tekst: gittFoer ? VARSELVALGET.linje(gittFoer.dato) : NYSAK.varslerEtter322,
@@ -222,7 +227,9 @@
     kommandoene(
       utfylling(),
       KJERNE,
-      saken && velgerVarsel ? varslerIKommandoen(saken.u, s.varsler) : undefined
+      saken && velgerVarsel && (felt.punkt322 || s.varsler?.length)
+        ? varslerIKommandoen(saken.u, s.varsler)
+        : undefined
     );
   $effect(() => {
     if (s.forhold) onendret?.($state.snapshot(utfylling()));
@@ -257,6 +264,7 @@
     s.forhold = { gruppe, kode };
     // Datoen følger forholdet til totalentreprenøren velger på nytt.
     delete s.datofelt;
+    if (!s.varsler?.length) delete s.varsler;
     velgerAapen = false;
     sok = '';
     delete feil.forhold;
@@ -296,7 +304,7 @@
     if (felt.datoMangler && !s.dato) ny.dato = felt.datoMangler;
     if (felt.endringsordre && !s.endringsordre.trim()) ny.endringsordre = NYSAK.oppgiEndringsordren;
     if (gittFoer) Object.assign(ny, Object.fromEntries(korrespondansefeilene(gittFoer, 'varsel')));
-    if (velgerVarsel && !valgteVarsler(saken!.u, s.varsler).length)
+    if (felt.punkt322 && velgerVarsel && !valgteVarsler(saken!.u, s.varsler).length)
       ny.varsler = VARSELVALGET.mangler;
     if (lasterOpp) ny.vedlegg = NYSAK.ventPaaOpplastingen;
     if (!Object.keys(ny).length) {
@@ -599,6 +607,14 @@
             />
           {/if}
 
+          {#if andreVarsler && s.forhold && !felt.punkt322}
+            <Valgfrittvarsel
+              id={id('valgfritt-varsel')}
+              valgt={velgerVarsel}
+              onvelg={() => (s.varsler = [])}
+              onangre={() => delete s.varsler}
+            />
+          {/if}
           {#if velgerVarsel && saken}
             <Varselvalg
               id={id('varsler')}
@@ -613,14 +629,14 @@
               {oppgitt}
               feil={feil.varsler ?? null}
             />
-          {:else if !saken && felt.punkt322}
+          {:else if !saken && s.forhold}
             <div class="felt" role="group" aria-labelledby={id('varsel-tittel')}>
               <span class="etikett" id={id('varsel-tittel')}>{VARSELVALGET.tittel}</span>
               {#if s.varsel}
                 <p class="varselet">
                   {VARSELVALGET.gittFoerHjelp}
                   <Knapp variant="lenke" kompakt iFlukt onclick={varselIDetteBrevet}
-                    >{VARSELVALGET.angre}</Knapp
+                    >{felt.punkt322 ? VARSELVALGET.angre : VARSELVALGET.angreValgfritt}</Knapp
                   >
                 </p>
                 <div class="dokumentet">
@@ -636,13 +652,14 @@
                 </div>
               {:else}
                 <p class="varselet">
-                  {VARSELVALGET.iDetteBrevet}
+                  {felt.punkt322 ? VARSELVALGET.iDetteBrevet : VARSELVALGET.valgfritt}
                   <Knapp
                     variant="lenke"
                     kompakt
                     iFlukt
                     id={id('varsel-gitt-foer')}
-                    onclick={varselGittFoer}>{VARSELVALGET.gittFoer}</Knapp
+                    onclick={varselGittFoer}
+                    >{felt.punkt322 ? VARSELVALGET.gittFoer : VARSELVALGET.visTil}</Knapp
                   >
                 </p>
               {/if}

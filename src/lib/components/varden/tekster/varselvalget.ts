@@ -13,6 +13,10 @@ export const VARSELVALGET = haerdet({
   gittFoer: 'Varselet er gitt før',
   gittFoerHjelp: 'Varselet står i et dokument du legger ved.',
   angre: 'Varselet gis i dette brevet',
+  // VS-U167: forholdet krever ikke et varsel etter punkt 32.2, men totalentreprenøren kan vise til et.
+  valgfritt: 'Valgfritt for dette forholdet.',
+  visTil: 'Vis til et varsel',
+  angreValgfritt: 'Ikke vis til et varsel',
   linje: (d: string) => (d ? `Varslet ${dato(d)}` : 'Varselet er gitt før'),
   tidslinje: 'Varslet',
   tidslinjeKilde: 'Dokumentet du legger ved',
