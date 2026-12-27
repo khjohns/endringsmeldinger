@@ -10,6 +10,7 @@ import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type {
   Innsigelseshjemmel,
   Kravpost,
+  Kravpostvarsel,
   Kravpostvarselhjemmel,
   MenerOmVarselet,
   Oppgjoersform,
@@ -18,7 +19,6 @@ import type {
   SvarbarVarselhjemmel,
 } from '#kjerne/typer.ts';
 import type { InnsigelsenGjaldt } from '#lib/kjernesak/innsigelser.ts';
-import type { Regel } from '../kommandoer';
 import type { Innsigelsesvisning } from '../innsigelser';
 import type { Endretpost } from '../oppdatertsvar';
 import type { Brevref } from '../lesing';
@@ -93,11 +93,23 @@ const VARSELVALGET: Record<
   },
 };
 
-const FORMKNAPP: Record<Oppgjoersform, string> = {
+type Formen = Oppgjoersform | 'justerte_enhetspriser';
+const FORMKNAPP: Record<Formen, string> = {
   tilbud: 'Fast sum',
   enhetspriser: 'Enhetspriser',
+  justerte_enhetspriser: 'Justerte enhetspriser',
   regningsarbeid: 'Regningsarbeid',
 };
+
+const formnavnet = (m: Formen | null) =>
+  m === 'justerte_enhetspriser' ? 'justerte enhetspriser' : formnavn(m);
+
+/** Varselet i vederlaget slik det står etter «innsigelse mot», for ett eller flere varsler. */
+const VARSELET_FOR_POSTEN = {
+  '34.1.3': 'særskilt vederlagsjustering',
+  '34.3.3': 'justering av enhetsprisene',
+  '34.4': 'regningsarbeid',
+} as const satisfies Record<Kravpostvarsel['hjemmel'], string>;
 
 export const SKJEMA = haerdet({
   overskrift: 'Svar på kravet',
@@ -115,7 +127,6 @@ export const SKJEMA = haerdet({
   ja: 'Ja',
   nei: 'Nei',
   neiKravetTapt: VARSELVALGET['34.1.2'].nei,
-  neiUtgifteneTapt: VARSELVALGET['34.1.3'].nei,
   varselvalget: (h: SvarbarVarselhjemmel) => VARSELVALGET[h],
   manglerUtenOpphold: MANGLER_UTEN_OPPHOLD,
   // Datoene ved varselet som rader med navn, dato og kilde (#3016).
@@ -135,10 +146,10 @@ export const SKJEMA = haerdet({
   // Oppgjørsformen som knapperad med bare formen, og formen totalentreprenøren har tilbudt eller
   // krevd merket i knappen (#3016).
   formSpoersmaalKort: 'Oppgjørsform',
-  formKnapp: (m: Oppgjoersform) => FORMKNAPP[m],
+  formKnapp: (m: Formen) => FORMKNAPP[m],
   krevd: 'krevd',
   tilbudtLest: (beloep: number) => `Fast sum, totalentreprenørens tilbud, ${kroner(beloep)}`,
-  krevdLest: (m: Oppgjoersform) => `${FORMKNAPP[m]}, krevd av totalentreprenøren`,
+  krevdLest: (m: Formen) => `${FORMKNAPP[m]}, krevd av totalentreprenøren`,
   heleKnapp: 'Hele',
   // Kravet om spesifisert tilbud under oppgjørsformen; posten står for skjermleseren (#3016).
   krevTilbud: 'Krev spesifisert tilbud',
@@ -146,9 +157,9 @@ export const SKJEMA = haerdet({
   kravposten: 'kravposten',
   delerKnapp: 'Deler',
   // Svaret på oppgjørsformen, for fast sum og for en beregningsregel (#1756, prototype v3 `#svar`).
-  godkjenner: (m: Oppgjoersform) => `${m === 'tilbud' ? 'Godkjenner' : 'Godtar'} ${formnavn(m)}`,
-  menerForm: (m: Regel) => `Mener ${formnavn(m)}`,
-  godkjennerIkkeRegel: (m: Regel) => `Godtar ikke ${formnavn(m)}`,
+  godkjenner: (m: Formen) => `${m === 'tilbud' ? 'Godkjenner' : 'Godtar'} ${formnavnet(m)}`,
+  menerForm: (m: Exclude<Formen, 'tilbud'>) => `Mener ${formnavnet(m)}`,
+  godkjennerIkkeRegel: (m: Exclude<Formen, 'tilbud'>) => `Godtar ikke ${formnavnet(m)}`,
   kreverTilbudKort: 'krever spesifisert tilbud',
   // Punkt 34.4: normalsvaret er en setning, unntaket en lenke (prototype v4, VS-U63).
   varselRegning: 'Varselet før regningsarbeidet settes i gang (punkt 34.4).',
@@ -249,18 +260,70 @@ export const SKJEMA = haerdet({
         : p.anslag !== undefined && `anslag ${kroner(p.anslag)}`;
     return `Totalentreprenøren krever ${regel}${opplysning ? `, ${opplysning}` : ''}${p.pns ? ` · PNS ${p.pns}` : ''}`;
   },
-  // Posten etter punkt 34.1.3 annet ledd (VS-U5, #2422).
-  saerskiltPosten: 'Særskilt vederlagsjustering',
-  /** I kravet om tilbud for posten (`tilbudFor`, OV-U106). */
-  denSaerskiltePosten: 'den særskilte vederlagsjusteringen',
-  begrensetEtikett: 'Beløpet du godkjenner etter begrensningen',
+  /** Rigg og drift har et beløp og ingen oppgjørsform (OV-U115 punkt 4). */
+  teKreverBeloep: (beloep: number) => `Totalentreprenøren krever ${kroner(beloep)}`,
+  // OV-U152: kravpostene etter punkt 34.1.3.
+  saerskiltPost: {
+    produktivitet: 'Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser',
+    rigg_og_drift: 'Særskilt vederlagsjustering for rigg, drift og kapitalytelser',
+  },
+  // VS-U146 punkt 12 og 14: spørsmålet om innsigelsen for varslene ved en kravpost.
+  innsigelsenMot: (hjemmel: Kravpostvarsel['hjemmel'], flere: boolean) =>
+    `Har du en innsigelse mot ${flere ? 'varslene' : 'varselet'} om ${VARSELET_FOR_POSTEN[hjemmel]} (punkt ${hjemmel})?`,
+  /** Navnet på varselet foran den tidligere innsigelsen, når spørsmålet ikke har en egen overskrift. */
+  varselSaerskilt: 'Varselet om særskilt vederlagsjustering (punkt 34.1.3).',
+  // VS-U167: innsigelsen kan alltid legges til der skjemaet ikke spør.
+  leggTilInnsigelse: (hjemmel: string) => `Legg til innsigelse mot varselet etter punkt ${hjemmel}`,
+  innsigelsenIkkeVentet: (hjemmel: string) =>
+    `Svar bare hvis du mener at totalentreprenøren skulle ha varslet etter punkt ${hjemmel}.`,
+  manglerInnsigelsen: (hjemmel: string) =>
+    `Svar på om du har en innsigelse mot varselet etter punkt ${hjemmel}.`,
+  innsigelsenMaaGjelde: 'Innsigelsen må gjelde minst én kravpost.',
+  // VS-U146 punkt 15: varslene innsigelsen gjelder, når kravposten bygger på flere.
+  motVarslene: 'Hvilke varsler gjelder innsigelsen?',
+  motVarsleneHjelp: 'Innsigelsen gjelder alle varslene hvis du ikke velger noen.',
+  varseletGjelder: (gjelder: string | undefined, sted: Brevref) =>
+    gjelder ? `${stor(gjelder)} (${brevref(sted)})` : `Varselet i ${brevref(sted)}`,
+  // VS-U164 og VS-U165: det som gjelder for kravposten hvis innsigelsen fører frem.
+  gjelderIkkePosten: 'Innsigelsen etter punkt 34.1.2 gjelder ikke kravposten',
+  hvisForSentEtikett: 'Beløpet du godkjenner hvis innsigelsen etter punkt 34.1.2 fører frem',
+  hvisForSentHjelp: (ogsaa3413: boolean) =>
+    `Beløpet er 0 kr hvis du ikke skriver noe.${ogsaa3413 ? ' Det gjelder når også innsigelsen etter punkt 34.1.3 fører frem.' : ''}`,
+  hvisForSentOver: 'Beløpet er høyere enn det neste beløpet du godkjenner. Endre ett av beløpene.',
+  staarIgjenEtikett:
+    'Det som står igjen av kravposten hvis innsigelsen etter punkt 34.1.2 fører frem',
+  staarIgjenHjelp: 'Kravet i kravposten er tapt hvis du ikke skriver noe.',
+  paaloepteUtgifter:
+    'Oppgjørsformen gjelder ikke de påløpte utgiftene hvis innsigelsen etter punkt 34.1.3 fører frem.',
+  beskrivJusteringen:
+    'Beskriv i begrunnelsen hvordan enhetsprisene skal justeres hvis innsigelsen fører frem, for eksempel «1 100 kr per tonn».',
+  // VS-U160: justeringen når byggherren mener en annen oppgjørsform.
+  hvisJustertSpoersmaal: 'Skal enhetsprisene justeres hvis enhetspriser likevel gjelder?',
+  svaretOmJusteringen: 'svaret ditt om justeringen av enhetsprisene',
+  manglerHvisJustert: 'Velg om enhetsprisene skal justeres hvis enhetspriser likevel gjelder.',
+  // Linjene i «Punktene i brevet» og i den lukkede kravposten.
+  linje3413: (mener: MenerOmVarselet, begrenset: number | undefined) =>
+    `Gjør gjeldende at varselet etter punkt 34.1.3 ${FEILET_VED_VARSELET[mener]}${
+      begrenset === undefined ? '' : `. Godkjenner ${kroner(begrenset)} hvis innsigelsen fører frem`
+    }`,
+  linjeHvisForSent: (
+    x: { beloep: number } | { staarIgjen: string } | 'gjelder_ikke' | 'tapt',
+    post: string | null
+  ) => {
+    if (x === 'gjelder_ikke') return `Innsigelsen gjelder ikke ${post ?? 'kravposten'}`;
+    const i = post ? `${post}: ` : '';
+    const teksten =
+      x === 'tapt'
+        ? 'kravet er tapt hvis innsigelsen fører frem'
+        : 'beloep' in x
+          ? `du godkjenner ${kroner(x.beloep)} hvis innsigelsen fører frem`
+          : `dette står igjen hvis innsigelsen fører frem: ${x.staarIgjen}`;
+    return post ? `${i}${teksten}` : stor(teksten);
+  },
+  begrensetEtikett: 'Beløpet du godkjenner hvis innsigelsen etter punkt 34.1.3 fører frem',
   begrensetHjelp: 'Kan være 0 kr. Det kan ikke være høyere enn beløpet du godkjenner under.',
-  godkjennerEtterBegrensningen: (beloep: string) => `godkjenner ${beloep} kr etter begrensningen`,
-  manglerSaerskiltITide:
-    'Velg om varselet om særskilt vederlagsjustering ble gitt uten ugrunnet opphold.',
-  manglerBegrenset: 'Skriv beløpet du godkjenner etter begrensningen.',
-  begrensetOver:
-    'Beløpet etter begrensningen er høyere enn beløpet du godkjenner under. Endre ett av beløpene.',
+  manglerBegrenset: 'Skriv beløpet du godkjenner hvis innsigelsen etter punkt 34.1.3 fører frem.',
+  begrensetOver: 'Beløpet er høyere enn beløpet du godkjenner under. Endre ett av beløpene.',
   ikkeBesvart: 'Ikke besvart',
   endre: 'Endre',
   svarPaa: 'Svar',
@@ -303,8 +366,6 @@ export const SKJEMA = haerdet({
   iPosten: (post: string | null, tekst: string) => (post ? `${post}: ${tekst}` : tekst),
   forkast: 'Forkast utkast',
   behold: 'Behold utkastet',
-  /** Hinderet kjernen gir for kravet (`hindrerSvarPaaKravet`). */
-  ikkeStoettetHinder: (hinder: string) => `${hinder}. Svaret på det er ikke tilgjengelig ennå.`,
 });
 
 /** Varselet byggherren kan svare på alene, med navnet i skjemaene for svaret på det. */
@@ -481,6 +542,8 @@ export const BREVKONTROLL = haerdet({
   /** Virkningen av sendingen, adskilt fra innholdet (oppdragsgiver 06.11, PR 1650). */
   naarDuSender: 'Når du sender',
   akseptOmfatter: 'Totalentreprenørens aksept omfatter hele svaret, også at varselet kom for sent.',
+  akseptOmfatterInnsigelsene:
+    'Totalentreprenørens aksept omfatter hele svaret, også innsigelsene mot varslene.',
   kontrollert: 'Jeg har kontrollert brevet',
   hvorforIkke: 'Kryss av for at du har kontrollert brevet, så kan du sende.',
   sender: 'Sender …',
@@ -580,7 +643,7 @@ export const ENDRET_KRAV = haerdet(({ foer, naa }: Endretpost): string => {
   const tall = (n: number | null) => (naa.form ? kroner(n ?? 0) : samlet(dager(n ?? 0)));
   const endringen =
     foer.form !== naa.form
-      ? `oppgjørsformen fra ${formnavn(foer.form)} til ${formnavn(naa.form)}`
+      ? `oppgjørsformen fra ${formnavnet(foer.form)} til ${formnavnet(naa.form)}`
       : `kravet fra ${tall(foer.tall)} til ${tall(naa.tall)}`;
   return `Totalentreprenøren har endret ${endringen} ${siden} Se over svaret.`;
 });
