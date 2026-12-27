@@ -400,11 +400,12 @@ export const FORLOEPENE: Record<string, Testsak> = {
       await f.aapne(te);
       await f.trykk(te, /^Godta svaret/);
       inneholder('aksepten', await f.send('aksepten'), 'godtar også byggherrens innsigelse etter punkt 32.2.', 'Saken er fortsatt åpen.', 'faller bort');
-      await f.begge('godtatt', 'godtatt i brev 4');
-      await f.begge('godtatt-vederlaget');
+      await f.begge('godtatt', 'Innsigelsen etter punkt 32.2 er godtatt i brev 4', 'falt bort');
+      await f.begge('godtatt-vederlaget', 'Innsigelsen etter punkt 32.2 er godtatt i brev 4, så kravet er falt bort.');
       await f.svar('svar-2', { varselet: 'Ingen innsigelse', svaret: ENIG });
       await f.begge('godkjent-etterpaa', 'Byggherren er enig', 'Totalentreprenøren godtok det i brev 4');
-      await f.begge('godkjent-etterpaa-vederlaget');
+      // Retten er tapt også når byggherren godkjenner forholdet etterpå (SU-38b).
+      await f.begge('godkjent-etterpaa-vederlaget', 'Innsigelsen etter punkt 32.2 er godtatt i brev 4, så kravet er falt bort.');
     },
   },
 };
