@@ -15,6 +15,7 @@
   import type { Part, Spor, Vederlagsvarselhjemmel } from '#kjerne/typer.ts';
   import type { BrevetISporet } from '#lib/kjernesak/kontekst.svelte.ts';
   import Melding from './Melding.svelte';
+  import Varselendring from './Varselendring.svelte';
   import Stansetlevering from './Stansetlevering.svelte';
   import {
     enighetsparet,
@@ -27,7 +28,8 @@
     type Leveringen,
   } from './lesing';
   import { avsendereI } from './avsendere';
-  import { FORHOLDET, REGISTRERT, TRAADEN, kortDatoMedAar } from './tekster';
+  import { FORHOLDET, REGISTRERT, TRAADEN, VARSELENDRINGEN, kortDatoMedAar } from './tekster';
+  import type { Varselendringen } from './varselbrevet';
 
   let {
     brev,
@@ -37,6 +39,7 @@
     paaberopelse,
     brevMedAkseptfrist = null,
     fulgtOpp = new Map(),
+    varselendring = null,
     varsleneIBrevet = new Map(),
     forslag,
     korrigerbare = [],
@@ -71,6 +74,8 @@
     brevMedAkseptfrist?: string | null;
     /** Brevet som følger opp et eldre krav, etter brevet med det eldre (`oppfoelgingene`). */
     fulgtOpp?: Map<string, Brevref>;
+    /** Det som er endret i varselet etter byggherrens siste svar på forholdet (VS-U146 punkt 11). */
+    varselendring?: Varselendringen | null;
     /**
      * Varslene et brev med krav om vederlagsjustering også gir, som datolinja nevner
      * (`varsleneIKravene`, #3109).
@@ -321,6 +326,7 @@
     {@const registrert = b.art === 'registrert'}
     {@const i = innhold.get(b.id)}
     {@const fulgt = fulgtOpp.get(b.id)}
+    {@const endringen = varselendring?.svaret === b.id ? varselendring : null}
     {@const regs = registrert ? registreringene(b) : []}
     {@const begge = new Set(regs.map((r) => r.lagtTilAv)).size > 1}
     {@const side = registrert ? b.lagtTilAv : b.avsender}
@@ -361,6 +367,12 @@
         : []),
       ...(registrert ? [[{ tekst: REGISTRERT.lagtTilAv(regs) }]] : []),
       ...TRAADEN.datolinja(delene, spor, (id) => brevMedId.get(id)),
+      ...(endringen?.byttet
+        ? [[{ tekst: VARSELENDRINGEN.byttetI }, { brev: endringen.byttet.i }]]
+        : []),
+      ...(endringen?.rettet
+        ? [[{ tekst: VARSELENDRINGEN.rettetI }, { brev: endringen.rettet.i }]]
+        : []),
       ...TRAADEN.medVarsel(varsleneIBrevet.get(b.id) ?? []),
     ]}
     {@const vedleggene = registrert ? regs.flatMap((r) => r.vedlegg) : b.vedlegg}
@@ -504,6 +516,7 @@
                 >{FORHOLDET.sisteOpplysningVedSvaret(i.sisteOpplysningVedSvaret)}</Melding
               >
             {/if}
+            {#if endringen}<Varselendring {endringen} />{/if}
             {#if i.opplysning && !i.opplysning.korrigering && lukketNaa && korrigerbare.includes(i.opplysning.id)}
               <!-- Under brevet, ikke i det parten skrev (oppdragsgiver 06.11, #1646). -->
               <Melding art="info" levende={false}>{FORHOLDET.korrigerILukket}</Melding>

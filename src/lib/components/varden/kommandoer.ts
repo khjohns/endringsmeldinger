@@ -32,6 +32,7 @@ import {
 import { KRAVINNHOLD } from '#kjerne/format/format.ts';
 import { datofeltene } from '#kjerne/spor/forhold/format.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
+import type { ValgbartVarsel } from '#kjerne/utledning/visning.ts';
 import { sisteDatoopplysning } from '#lib/kjernesak/kontekst.svelte.ts';
 import { lesKroner, visKroner } from '#lib/utils/belop.ts';
 import { kroner } from '#kjerne/frosset/tekst.ts';
@@ -835,6 +836,35 @@ export function kunnskapsdatoen(v: Korrigeringsvalg, gjelder: string) {
     type: 'kunnskapsdato' as const,
     gjelder,
     klar_over_utgiftene: v.dato,
+    ...(utdypning ? { utdypning } : {}),
+  };
+}
+
+/** Det TE har valgt og skrevet i skjemaet for byttet av varselet (VS-U146 punkt 11). */
+export interface Byttevalg {
+  /** ID-en til varselet i `varsleneSomKanVelges`, eller `null` før TE har valgt. */
+  varsel: string | null;
+  forklaring: string;
+}
+
+/** Byttet av varselet `fra` til det valgte varselet (VS-U146 punkt 11). Uten et valg er lista tom. */
+export function varselbyttet(v: Byttevalg, fra: string, til: Pick<ValgbartVarsel, 'valg'> | null) {
+  const utdypning = v.forklaring.trim();
+  return {
+    type: 'bytte_av_varsel' as const,
+    fra,
+    til: til ? [til.valg] : [],
+    ...(utdypning ? { utdypning } : {}),
+  };
+}
+
+/** Rettingen av datoen for varselet `varsel` i et dokument (VS-U146 punkt 11). */
+export function varselrettingen(v: Korrigeringsvalg, varsel: string) {
+  const utdypning = v.forklaring.trim();
+  return {
+    type: 'retting_av_varseldato' as const,
+    varsel,
+    til: v.dato,
     ...(utdypning ? { utdypning } : {}),
   };
 }

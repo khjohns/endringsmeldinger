@@ -522,6 +522,19 @@ const ref = ({ id, nummer, registrert, omtale, art }: Brevref): Brevref => ({
 /** Brevet med dokumentet `id`. */
 export const brevet = (u: Utledning, id: string) => brevene(u).find((b) => b.id === id) ?? null;
 
+/** Brevet eller dokumentet `b`. Et dokument omtales med `sendt`, datoen totalentreprenøren sist oppga for varselet i det. */
+export const brevetMedDatoen = (b: Brevet, sendt: string): Brevet =>
+  b.korrespondansetype
+    ? {
+        ...b,
+        omtale: omtalenAvDokumentet({
+          innhold: [...b.punkter],
+          korrespondansetype: b.korrespondansetype,
+          sendt,
+        }),
+      }
+    : b;
+
 /** Byggherrens standpunkt til varselet fra et svar før, med brevet det står i. */
 export const standpunktetMedBrevet = (
   u: Utledning,

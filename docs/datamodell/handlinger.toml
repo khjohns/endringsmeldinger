@@ -233,10 +233,10 @@ form = "Strukturert, eget kort brev uten en ny versjon av kravet."
 naar = "Nå. Omveien, en ny versjon av kravet, gjør kravet ubesvart."
 tilstander = "Ingen. Utfallet endres ikke, og svaret gjelder det gamle varselet til byggherren har svart på nytt."
 status = "naa"
-noekler = []
-kommandoer = []
-skjema = []
-mangler = "Byttet i kjernen og skjemaet i Varden (#3498). Rettingen av datoen finnes (U7)."
+noekler = ["bytte_varsel:*", "rette_varseldato:*"]
+kommandoer = ["bytte_av_varsel", "retting_av_varseldato"]
+skjema = ["bytte_varsel:*", "rette_varseldato:*"]
+mangler = "Byttet og rettingen for kravene om vederlagsjustering og fristforlengelse, som ikke kan vise til et varsel i et dokument ennå (#3498)."
 
 # ---------------------------------------------------------------------------
 # Venter (OV-U99 punkt 2 og 5)
