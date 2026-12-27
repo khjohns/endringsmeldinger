@@ -8,7 +8,8 @@ import { regnUtSvar } from '../frosset/utregning.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
 import type { Data } from './brevsak.ts';
 import { enighetensVirkning } from '../utledning/predikater.ts';
-import { sakslinjen } from '../utledning/visning.ts';
+import { akseptfristen, sakslinjen } from '../utledning/visning.ts';
+import { lagIVederlaget } from '../spor/vederlag/kommando.ts';
 import { rapporten } from '../utledning/rapport.ts';
 import { PAABEROPELSE, laast, sak, svar, vederlagskrav, vederlagssvar } from './brevsak.ts';
 import { beloepeneILagene, kravposterI } from '../spor/vederlag/format.ts';
@@ -30,7 +31,9 @@ it('rigg og drift alene har beløp og kan godtas med innsigelser', () => {
   const s = medSak();
   expect(s.avvist('TE', vederlagskrav([rigg, rigg]))).toBe('KRAVPOSTENE');
   s.send('TE', vederlagskrav([rigg]));
-  expect(kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]).toMatchObject(rigg);
+  const kravpost = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!;
+  expect(kravpost).toMatchObject(rigg);
+  expect(kravpost).not.toHaveProperty('oppgjoersform');
   const svar = (post: Record<string, unknown>, hele = {}) => ({
     type: 'brev',
     svar: [vederlagssvar(s, { P1: post }, hele)],
@@ -52,18 +55,28 @@ it('rigg og drift alene har beløp og kan godtas med innsigelser', () => {
       svar({ vurdering: 'avslaatt', godkjent_beloep: 0, saerskilt_varslet_i_tide: true })
     )
   ).toBeNull();
-  s.send(
-    'BH',
-    svar(
-      {
+  const utkast = vederlagssvar(
+    s,
+    {
+      P1: {
         vurdering: 'godkjent',
         saerskilt_varslet_i_tide: false,
         begrenset_beloep: 120000,
         hvis_for_sent: 40000,
       },
-      { hovedkrav_varslet_i_tide: false }
-    )
+    },
+    { hovedkrav_varslet_i_tide: false }
   );
+  const lag = lagIVederlaget(utkast as Svarutkast, s.u(), KJERNE.regler);
+  expect(lag.ugyldig).toEqual([]);
+  expect(lag.ubesvart).toEqual([]);
+  expect(lag.standpunkter.some((p) => p.art === 'oppgjoersform')).toBe(false);
+  const svarbrevet = s.send('BH', {
+    type: 'brev',
+    svar: [{ ...utkast, akseptfrist: '2026-10-26' }],
+  });
+  expect(akseptfristen(s.u(), 'vederlag')?.dato).toBe('2026-10-26');
+  expect(laast(svarbrevet).join(' ')).toContain('Akseptfrist 26. oktober 2026');
   const gjeldende = s.u().spor.vederlag.gjeldendeSvar!;
   expect([...beloepeneILagene(gjeldende.utregning).values()]).toEqual([[40000, 120000, 200000]]);
   s.send('TE', {
@@ -79,7 +92,8 @@ it.each([false, true])('enhetspris kreves ved justering %s', (justert) => {
   const s = medSak();
   const post = { beskrivelse: 'Graving', oppgjoersform: 'enhetspriser', justert };
   expect(s.avvist('TE', vederlagskrav([post]))).toBe(justert ? 'UGYLDIG_FORM' : null);
-  s.send('TE', vederlagskrav([{ ...post, enhetspris: '100 kr per tonn' }]));
+  const kravbrevet = s.send('TE', vederlagskrav([{ ...post, enhetspris: '100 kr per tonn' }]));
+  expect(laast(kravbrevet).join(' ')).toContain('100 kr per tonn');
   expect(kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]).toMatchObject({
     enhetspris: '100 kr per tonn',
   });
