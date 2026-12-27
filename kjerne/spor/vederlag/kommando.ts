@@ -604,7 +604,10 @@ export function kontrollerKunnskapsdatoen(
 
 type Brevet = { id: string; dato: string };
 type Hjemmelen = Vederlagsvarsel['hjemmel'];
-type Lest<H extends Hjemmelen> = Pick<Kravpostvarsel, 'id' | 'henvisning' | 'gjelder'> & {
+type Lest<H extends Hjemmelen> = Pick<
+  Kravpostvarsel,
+  'id' | 'henvisning' | 'gjelder' | 'utgifter'
+> & {
   hjemmel: H;
 };
 
@@ -749,6 +752,25 @@ const sammeVarsel = (
 };
 const TO_GANGER = avvis('SAMME_VARSEL', 'Kravet viser til det samme varselet to ganger.');
 
+/** FM-18: et varsel etter punkt 34.1.3 må gjelde utgiftene kravposten omfatter. */
+export function utgifteneForVarselet(
+  v: Pick<Kravpostvarsel, 'hjemmel' | 'utgifter'>,
+  saerskilt: Kravpost['saerskilt'],
+  oppgitt?: Kravpostvarsel['utgifter']
+): Pick<Kravpostvarsel, 'utgifter'> | Avvisning {
+  if (v.hjemmel !== '34.1.3')
+    return oppgitt === undefined
+      ? {}
+      : avvis('FEIL_VARSELTYPE', 'Bare varselet etter punkt 34.1.3 angir typen utgifter.');
+  const utgifter = v.utgifter ?? oppgitt ?? saerskilt;
+  if ((saerskilt && utgifter !== saerskilt) || (oppgitt && oppgitt !== utgifter))
+    return avvis(
+      'VARSELET_GJELDER_ANDRE_UTGIFTER',
+      'Kravposten viser til et varsel om andre utgifter.'
+    );
+  return utgifter ? { utgifter } : {};
+}
+
 /**
  * Varslene hver kravpost bygger på, og varslene etter § 34.1.2 kravet viser til, eller avvisningen. Har saken alt et varsel etter en
  * bestemmelse kravposten trenger et etter, velger totalentreprenøren mellom det og kravet selv (VS-U146 punkt 9).
@@ -794,22 +816,13 @@ function varsleneIKravet(
           `Vederlagskravet kan ikke endre datoen for varselet. Totalentreprenøren har alt oppgitt ${klarOverUtgiftene(foer)}. Datoen endres i et eget brev.`
         );
       if (dato !== undefined) datoer.set(v.id, dato);
-      if (valg.utgifter !== undefined && valg.hjemmel !== '34.1.3')
-        return avvis('FEIL_VARSELTYPE', 'Bare varselet etter punkt 34.1.3 angir typen utgifter.');
-      const utgifter = v.utgifter ?? valg.utgifter ?? p.saerskilt;
-      if (
-        valg.hjemmel === '34.1.3' &&
-        ((p.saerskilt && utgifter !== p.saerskilt) || (valg.utgifter && valg.utgifter !== utgifter))
-      )
-        return avvis(
-          'VARSELET_GJELDER_ANDRE_UTGIFTER',
-          posten + ' viser til et varsel om andre utgifter.'
-        );
+      const utgiftene = utgifteneForVarselet(v, p.saerskilt, valg.utgifter);
+      if ('regel' in utgiftene) return utgiftene;
       const nytt: Kravpostvarsel = {
         id: v.id,
         hjemmel: v.hjemmel,
         henvisning: v.henvisning,
-        ...(v.hjemmel === '34.1.3' && utgifter ? { utgifter } : {}),
+        ...utgiftene,
         ...((v.gjelder ?? valg.gjelder) ? { gjelder: v.gjelder ?? valg.gjelder } : {}),
         ...(dato === undefined ? {} : { klar_over_utgiftene: dato }),
       };

@@ -299,6 +299,9 @@ it('eget varsel om rigg og drift, svar for seg, nytt krav og trekk', () => {
   };
   s.send('BH', bareVarselet);
   s.send('TE', krav(a!.id));
+  expect(s.avvist('TE', { type: 'bytte_av_varsel', fra: a!.id, til: [{ varsel: b!.id }] })).toBe(
+    'VARSELET_GJELDER_ANDRE_UTGIFTER'
+  );
   expect(s.avvist('BH', bareVarselet)).toBe('KRAVET_BYGGER_PAA_VARSELET');
   const brev = (post: Data) => ({ type: 'brev', svar: [vederlagssvar(s, { P1: post })] });
   expect(s.avvist('BH', brev({ vurdering: 'godkjent' }))).toBe('UGYLDIG_VURDERING');
