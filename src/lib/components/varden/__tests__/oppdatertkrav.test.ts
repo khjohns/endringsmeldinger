@@ -13,9 +13,12 @@ import { medGrunnlag, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
 import { visKroner } from '#lib/utils/belop.ts';
 import { fristkravet, nyFristpost, startvalg as fristvalg } from '../fristkrav';
 import { oppdatertFristkrav, oppdatertVederlagskrav } from '../oppdatertkrav';
+import { varselvalgetForKravposten } from '#lib/kjernesak/vederlagskrav.ts';
 import {
-  SAERSKILT,
+  DETTE_KRAVET,
   nyKravpost,
+  postene as medIKravet,
+  postenForVarslene,
   startvalg as vederlagsvalg,
   vederlagskravet,
   type Kravvalg,
@@ -48,7 +51,26 @@ describe('det påbegynte vederlagskravet', () => {
     v.poster.map((p) => [p.id, p.beskrivelse, p.beloep.replace(/\s/g, ' ')]);
   /** Kjernen tar imot kravet i utkastet som den neste kravversjonen. */
   const sendes = (j: Journalrad[], v: Kravvalg) =>
-    skrevet(j, 'TE', vederlagskravet(v, []) as Parameters<typeof skrevet>[2]);
+    skrevet(
+      j,
+      'TE',
+      vederlagskravet(
+        v,
+        medIKravet(v).map((p) => varselvalgetForKravposten(u(j), postenForVarslene(p)))
+      )
+    );
+  /** Den særskilte vederlagsjusteringen, med varselet fra kravet i `j` når saken har et (VS-U146 punkt 9). */
+  function saerskilt(beloep: number, { id, j }: { id?: string; j?: Journalrad[] } = {}): Post {
+    const [valget] = j ? varselvalgetForKravposten(u(j), { saerskilt: 'produktivitet' }) : [];
+    const varsler = valget?.varslene.map((x) => ({ hjemmel: '34.1.3', ...x.valg }));
+    return {
+      ...tilbud('Nedsatt produktivitet', beloep, id),
+      saerskilt: 'produktivitet',
+      ...(varsler?.length ? { varsler } : {}),
+    };
+  }
+  const idene = (j: Journalrad[]) =>
+    kravposterI(u(j).spor.vederlag.gjeldendeKrav!).map((p) => p.id);
 
   it('en post TE ikke har rørt, får beløpet fra det nye kravet, og en ny post kommer med', () => {
     const naa = vederlag(foer, [
@@ -263,17 +285,17 @@ describe('det påbegynte vederlagskravet', () => {
   });
 
   it('den særskilte vederlagsjusteringen følger det nye kravet når TE ikke har rørt den, og står ellers', () => {
-    const saerskilt = (beloep: number) => ({
-      saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep } },
-    });
-    const poster = [tilbud('Riving', 60000)];
-    const med = vederlag(medGrunnlag, poster, saerskilt(5000));
-    const id = kravposterI(u(med).spor.vederlag.gjeldendeKrav!)[0]!.id;
-    const naa = vederlag(med, [tilbud('Riving', 60000, id)], saerskilt(9000));
+    const med = vederlag(medGrunnlag, [tilbud('Riving', 60000), saerskilt(5000)]);
+    const [riving, id] = idene(med);
+    const naa = vederlag(med, [tilbud('Riving', 60000, riving), saerskilt(9000, { id, j: med })]);
     const v = vederlagsvalg(u(med));
-    expect(oppdatertVederlagskrav(v, u(naa)).saerskilt!.beloep).toMatch(/^9\s000$/);
-    v.saerskilt!.beloep = '7 000';
-    expect(oppdatertVederlagskrav(v, u(naa)).saerskilt!.beloep).toBe('7 000');
+    expect(postene(oppdatertVederlagskrav(v, u(naa)))[1]).toEqual([
+      id,
+      'Nedsatt produktivitet',
+      '9 000',
+    ]);
+    v.poster[1]!.beloep = '7 000';
+    expect(postene(oppdatertVederlagskrav(v, u(naa)))[1]![2]).toBe('7 000');
   });
 
   it('en post TE har tatt med igjen selv, er ikke en post TE har endret, og en post som står, står også etter neste krav (svaret 23.12 i #3342)', () => {
@@ -290,17 +312,12 @@ describe('det påbegynte vederlagskravet', () => {
   });
 
   it('den særskilte vederlagsjusteringen TE har endret, står når det nye kravet ikke har den (svaret 23.12 i #3342)', () => {
-    const poster = [tilbud('Riving', 60000)];
-    const med = vederlag(medGrunnlag, poster, {
-      saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 5000 } },
-    });
-    const id = kravposterI(u(med).spor.vederlag.gjeldendeKrav!)[0]!.id;
-    const naa = vederlag(med, [tilbud('Riving', 60000, id)], {
-      trekker_saerskilt: ['produktivitet'],
-    });
+    const med = vederlag(medGrunnlag, [tilbud('Riving', 60000), saerskilt(5000)]);
+    const [riving, id] = idene(med);
+    const naa = vederlag(med, [tilbud('Riving', 60000, riving)], { trekker: [id] });
     const v = vederlagsvalg(u(med));
-    v.saerskilt!.beloep = '7 000';
-    expect(oppdatertVederlagskrav(v, u(naa)).staar).toEqual([SAERSKILT]);
+    v.poster[1]!.beloep = '7 000';
+    expect(oppdatertVederlagskrav(v, u(naa)).staar).toEqual([id]);
   });
 
   it('sendes det samme kravet på nytt etter et trekk, står posten én gang i utkastet (OV-U144 punkt 3)', () => {
@@ -326,48 +343,42 @@ describe('det påbegynte vederlagskravet', () => {
   });
 
   it('ville TE trekke den særskilte vederlagsjusteringen da hele kravet ble trukket, kan utkastet sendes', () => {
-    const med = vederlag(medGrunnlag, [tilbud('Riving', 60000)], {
-      saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 5000 } },
-    });
-    const v = { ...vederlagsvalg(u(med)), saerskilt: null, trekkerSaerskilt: true };
+    const med = vederlag(medGrunnlag, [tilbud('Riving', 60000), saerskilt(5000)]);
+    const v = vederlagsvalg(u(med));
+    v.poster[1]!.trukket = true;
     const naa = trekk(med, 'vederlag');
     expect(() => sendes(naa, oppdatertVederlagskrav(v, u(naa)))).not.toThrow();
   });
 
   describe('ville TE trekke den særskilte vederlagsjusteringen fra et krav som er falt bort, følger utkastet det nye kravet', () => {
-    const saerskilt = (beloep: number) => ({
-      saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep } },
-    });
-    const med = vederlag(medGrunnlag, [tilbud('Riving', 60000)], saerskilt(5000));
+    const med = vederlag(medGrunnlag, [tilbud('Riving', 60000), saerskilt(5000)]);
     const trukket = trekk(med, 'vederlag');
-    const naa = vederlag(trukket, [tilbud('Riving', 60000)], saerskilt(7000));
-    const utkastet = () => ({
-      ...vederlagsvalg(u(med)),
-      saerskilt: null,
-      trekkerSaerskilt: true,
-    });
+    const naa = vederlag(trukket, [tilbud('Riving', 60000), saerskilt(7000, { j: trukket })]);
+    const utkastet = () => {
+      const v = vederlagsvalg(u(med));
+      v.poster[1]!.trukket = true;
+      return v;
+    };
     it.each([
       ['når det åpnes først etter det nye kravet', () => utkastet()],
       ['når det er åpnet mellom', () => oppdatertVederlagskrav(utkastet(), u(trukket))],
     ])('%s', (_navn, v) => {
       const ny = oppdatertVederlagskrav(v(), u(naa));
-      expect([ny.trekkerSaerskilt, ny.saerskilt?.beloep.replace(/\s/g, ' ')]).toEqual([
-        false,
-        '7 000',
+      expect(ny.poster.map((p) => [p.saerskilt, p.trukket, p.beloep.replace(/\s/g, ' ')])).toEqual([
+        [null, false, '60 000'],
+        ['produktivitet', false, '7 000'],
       ]);
       expect(() => sendes(naa, ny)).not.toThrow();
     });
   });
 
   it('har utkastet bare den særskilte vederlagsjusteringen når kravet trekkes, får det ingen tom kravpost', () => {
-    const med = skrevet(medGrunnlag, 'TE', {
-      type: 'krav',
-      spor: 'vederlag',
-      innhold: { saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 5000 } } },
-    });
+    const med = vederlag(medGrunnlag, [saerskilt(5000)]);
     const naa = trekk(med, 'vederlag');
     const ny = oppdatertVederlagskrav(vederlagsvalg(u(med)), u(naa));
-    expect(ny.poster).toEqual([]);
+    expect(postene(ny)).toEqual([[idene(med)[0], 'Nedsatt produktivitet', '5 000']]);
+    // Det trukne kravet er et varsel saken har, så totalentreprenøren velger (VS-U146 punkt 9).
+    ny.poster[0]!.varsler = { '34.1.3': [DETTE_KRAVET] };
     expect(() => sendes(naa, ny)).not.toThrow();
   });
 

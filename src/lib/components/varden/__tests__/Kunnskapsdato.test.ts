@@ -263,6 +263,7 @@ describe('datoen i vederlagskravet (BF-48 variant B)', () => {
     await fireEvent.click(
       screen.getByRole('button', { name: 'Legg til særskilt vederlagsjustering' })
     );
+    await skriv('Beskrivelse av posten', 'Nedsatt produktivitet');
     await fireEvent.click(screen.getByRole('radio', { name: /^Fast sum/ }));
     await fireEvent.input(screen.getByRole('textbox', { name: 'Beløpet du krever' }), {
       target: { value: '40000' },
@@ -272,7 +273,7 @@ describe('datoen i vederlagskravet (BF-48 variant B)', () => {
   it('feltet står ved varselet når kravet gir det, er valgfritt, og datoen står i tidslinja og i brevet etter varselet (U-1, U-2, U-3, VS-U86 punkt 12)', async () => {
     await kravMedPosten();
     const felt = screen.getByLabelText(FELTET);
-    expect(felt.closest('li')!.id).toMatch(/varsel-34\.1\.3$/);
+    expect(felt.closest('li')!.id).toMatch(/varselrad-.*-34\.1\.3$/);
     expect(screen.getByText(FELTET).closest('label')!.textContent).toMatch(/Valgfri/);
     await skriv(FELTET, '2026-09-28');
     expect(
@@ -283,7 +284,7 @@ describe('datoen i vederlagskravet (BF-48 variant B)', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
     const brevet = await screen.findByRole('article', { name: /^Krav om vederlagsjustering/ });
     expect(tekst(brevet)).toContain(
-      'Totalentreprenøren varsler særskilt krav om justering av vederlaget for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid (punkt 34.1.3 annet og tredje ledd). Totalentreprenøren oppgir å ha blitt klar over at utgiftene ville påløpe 28. september 2026.'
+      'Totalentreprenøren varsler særskilt krav om justering av vederlaget for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid i P1 (punkt 34.1.3 annet og tredje ledd). Totalentreprenøren oppgir å ha blitt klar over at utgiftene ville påløpe 28. september 2026.'
     );
   });
 
@@ -310,9 +311,7 @@ describe('datoen i vederlagskravet (BF-48 variant B)', () => {
     await fireEvent.click(await screen.findByRole('button', { name: /^Oppdater kravet/ }));
     expect(screen.queryByLabelText(FELTET)).toBeNull();
     expect(
-      screen.getByText(
-        'Klar over utgiftene ved produktivitetstap 25. september 2026, oppgitt i brev 6.'
-      )
+      screen.getByText('Klar over utgiftene 25. september 2026, oppgitt i brev 6.')
     ).toBeTruthy();
     await aapneForbeholdet();
     await fireEvent.input(screen.getByRole('textbox', { name: /Forbehold/ }), {

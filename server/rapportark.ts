@@ -117,13 +117,21 @@ interface Kravraden {
 const antallUten = (antall: number) =>
   antall ? `${antall} ${antall === 1 ? 'post' : 'poster'} uten beløp` : null;
 
+/** Kravpostene uten beløp, og dem som venter på tilbud (OV-U115 punkt 5a og 25). */
+const ukjentBeloep = (uten: number, venter: string[] | undefined): string | null =>
+  liste(
+    [antallUten(uten), venter ? `${oppregning(venter)} venter på tilbud` : null].filter(
+      (x) => x !== null
+    )
+  ) || null;
+
 function vederlagslaget(lag: Vederlagslaget | null | undefined): Svarcellene {
   if (!lag) return INTET_SVAR;
   return {
     resultat: RESULTAT[lag.resultat],
     kroner: lag.beloep,
     dager: null,
-    ukjent: antallUten(lag.antall_uten_fast_beloep),
+    ukjent: ukjentBeloep(lag.antall_uten_fast_beloep, lag.venter_paa_tilbud),
   };
 }
 
@@ -184,14 +192,7 @@ function vederlagsraden(koe: Koerad, navngi: Navngi): Kravraden {
     enigheter: v.enigheter.map((e) => ({
       kroner: e.beloep,
       dager: null,
-      ukjent:
-        liste(
-          [
-            antallUten(e.uten_fast_beloep.length),
-            // OV-U115 punkt 5a og 25: enigheten gjelder ikke kravpostene som venter på tilbud.
-            e.venter_paa_tilbud ? `${oppregning(e.venter_paa_tilbud)} venter på tilbud` : null,
-          ].filter((x) => x !== null)
-        ) || null,
+      ukjent: ukjentBeloep(e.uten_fast_beloep.length, e.venter_paa_tilbud),
     })),
     om_enigheten: [
       ...v.enigheter.flatMap((e) =>

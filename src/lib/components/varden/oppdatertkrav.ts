@@ -15,8 +15,8 @@ import {
   type Fristpostvalg,
 } from './fristkrav';
 import {
+  DETTE_KRAVET,
   nyKravpost,
-  SAERSKILT,
   valgFraKravet as postene,
   type Kravpostvalg,
   type Kravvalg,
@@ -110,22 +110,32 @@ function postrekka<P extends Utkastpost>(
   ];
 }
 
-const oppgjoeret = ({ form, beloep, anslag, overslag, justert }: Kravpostvalg) => ({
+const oppgjoeret = ({ form, beloep, anslag, overslag, justert, enhetspris }: Kravpostvalg) => ({
   form,
   beloep,
   anslag,
   overslag,
   justert,
+  enhetspris,
 });
 const sammeKravpost = (a: Kravpostvalg, b: Kravpostvalg) => {
-  const navnet = (p: Kravpostvalg) => [p.beskrivelse.trim().toLowerCase(), p.pns.trim()];
+  const navnet = (p: Kravpostvalg) => [
+    p.beskrivelse.trim().toLowerCase(),
+    p.pns.trim(),
+    p.saerskilt,
+  ];
   return a.beskrivelse.trim() !== '' && lik(navnet(a), navnet(b));
 };
-const utfylt = (p: Kravpostvalg) => [p.beskrivelse, p.pns, oppgjoeret(p), p.varsel];
+const utfylt = (p: Kravpostvalg) => [p.beskrivelse, p.pns, oppgjoeret(p), p.varsler, p.klarOver];
 
 function vederlaget(v: Kravvalg, foer: Kravvalg, naa: Kravvalg): Kravvalg {
-  // Uten trekk er en post som mangler, ikke valgt bort: kravet den sto i, er falt bort.
-  const egenSaerskilt = v.saerskilt !== null && !lik(v.saerskilt, foer.saerskilt);
+  /** Varslene i brevet som kan være lagret (#3466), er dem kravet bygger på nå. */
+  const varslene = (p: Kravpostvalg): Pick<Kravpostvalg, 'varsler' | 'klarOver'> => {
+    const sendt = v.iBrevet?.find((x) => x.noekkel === p.noekkel);
+    return sendt && lik(sendt.varsler, p.varsler)
+      ? { varsler: {}, klarOver: '' }
+      : { varsler: p.varsler, klarOver: p.klarOver };
+  };
   return {
     ...v,
     poster: postrekka(v.poster, foer.poster, naa.poster, {
@@ -140,11 +150,14 @@ function vederlaget(v: Kravvalg, foer: Kravvalg, naa: Kravvalg): Kravvalg {
         pns: flett(p.pns, f?.pns, n.pns),
         // Oppgjørsformen og beløpene hører sammen.
         ...flett(oppgjoeret(p), f && oppgjoeret(f), oppgjoeret(n)),
+        ...varslene(p),
       }),
       sammeNye: sammeKravpost,
     }),
-    saerskilt: egenSaerskilt || v.trekkerSaerskilt ? v.saerskilt : naa.saerskilt,
-    trekkerSaerskilt: v.trekkerSaerskilt && naa.saerskilt !== null,
+    // Det nye kravet er selv sendt, så utkastet varsler ikke igjen uten et nytt valg.
+    viserTil: v.viserTil?.some((x) => x !== DETTE_KRAVET)
+      ? v.viserTil.filter((x) => x !== DETTE_KRAVET)
+      : undefined,
     // Den tomme posten i `naa` har en nøkkel fra telleren.
     nye: Math.max(v.nye, naa.nye),
   };
@@ -230,11 +243,11 @@ export const oppdatertVederlagskrav = (v: Kravvalg, u: Utledning) =>
     'vederlag',
     postene,
     vederlaget,
-    (x) => [...idene(x.poster), ...(x.saerskilt ? [SAERSKILT] : [])],
+    (x) => idene(x.poster),
     (x, nyttKrav) => {
       const poster = staarIgjen(x.poster, nyttKrav, (p) => erTomKravpost(x, p));
-      const ny = { ...x, poster, trekkerSaerskilt: false };
-      if (!poster.length && !x.saerskilt && !nyttKrav) ny.poster.push(nyKravpost(ny));
+      const ny = { ...x, poster };
+      if (!poster.length && !nyttKrav) ny.poster.push(nyKravpost(ny));
       return ny;
     }
   );

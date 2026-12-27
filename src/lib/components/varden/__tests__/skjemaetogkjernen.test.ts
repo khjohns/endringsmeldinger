@@ -62,7 +62,7 @@ function medFristvarselet() {
 }
 
 describe('1. innsigelsen mot varselet etter punkt 33.4 som står før et nytt svar på varselet (VS-U96 punkt 7 og 33, OV-U123)', () => {
-  it('forutsetningen: et svar bare på varselet kan ikke gis etter et svar på kravet, så innsigelsen i et svar på kravet står aldri før et svar på varselet (VS-U96 punkt 33)', () => {
+  it('forutsetningen: et svar bare på varselet kan ikke gis når kravet bygger på det (VS-U163 punkt 2), så innsigelsen i et svar på kravet står aldri før et svar på varselet (VS-U96 punkt 33)', () => {
     const { s, varsel } = medFristvarselet();
     s.send('TE', {
       type: 'krav',
@@ -86,7 +86,7 @@ describe('1. innsigelsen mot varselet etter punkt 33.4 som står før et nytt sv
     );
     s.send('BH', { type: 'brev', svar: [svar('frist', krav.id, v, r as unknown as Data, null)] });
     expect(handlinger(s.u(), 'BH').filter((h) => h.includes(varsel))).toEqual([]);
-    expect(s.avvisning('BH', innsigelsen(varsel))?.regel).toBe('KRAVET_ER_BESVART');
+    expect(s.avvisning('BH', innsigelsen(varsel))?.regel).toBe('KRAVET_BYGGER_PAA_VARSELET');
   });
 });
 

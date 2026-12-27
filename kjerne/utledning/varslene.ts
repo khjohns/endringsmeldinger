@@ -86,8 +86,9 @@ export function varseletEtter3412(
     }
     for (const k of d.krav) {
       if (k.spor !== 'vederlag' || !staar(k.id)) continue;
-      ut.push({ id: k.id, ...her });
+      // Varselet kravet viser til, går foran kravet selv samme dag (VS-U163 punkt 2, VS-U164).
       viserTil(innholdIVederlaget(k).viser_til);
+      ut.push({ id: k.id, ...her });
     }
   }
   return foerstSendt(ut, (v) => v.dato);

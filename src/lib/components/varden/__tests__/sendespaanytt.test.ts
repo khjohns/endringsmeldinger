@@ -9,15 +9,16 @@ import { PAABEROPELSE, sak, svar } from '#kjerne/tester/brevsak.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import {
   innsigelserUtenKravpost,
-  varslenePerKravpost,
-  varslerUtenKravpost,
+  varselvalgetForKravposten,
 } from '#lib/kjernesak/vederlagskrav.ts';
 import {
+  DETTE_KRAVET,
   fraKravpost,
-  gjeldendeVarselvalg,
   postene,
+  postenForVarslene,
   startvalg,
   trukneKravposter,
+  valgteVarsler,
   vederlagskravet,
   type Kravvalg,
 } from '../vederlagskrav';
@@ -30,29 +31,34 @@ type Sak = ReturnType<typeof sak>;
 
 const POSTEN = {
   tilbud: { form: 'tilbud', beloep: '60 000' },
-  '34.3.3': { form: 'enhetspriser', justert: true },
+  '34.3.3': { form: 'enhetspriser', justert: true, enhetspris: 'Graving, 1 000 kr per tonn' },
   '34.4': { form: 'regningsarbeid' },
 } as const;
 type Postart = keyof typeof POSTEN;
 const TREKKET = { type: 'trekk', spor: 'vederlag' };
 
-const varslene = (s: Sak, v: Kravvalg) => {
-  const u = s.u();
-  const poster = vederlagskravet(v, []).innhold.kravposter as unknown;
-  type Poster = Parameters<typeof varslenePerKravpost>[1];
-  return varslenePerKravpost(u, poster as Poster);
-};
+const varslene = (s: Sak, v: Kravvalg) =>
+  postene(v).map((p) => varselvalgetForKravposten(s.u(), postenForVarslene(p)));
 
-/** Skjemaet fylt ut med én post, der varselet er valgt når skjemaet spør om det. */
-function sendFraSkjemaet(s: Sak, art: Postart, varsel: 'gitt' | 'ingen' = 'gitt') {
+/** Skjemaet fylt ut med én post, der det første varselet eller kravet selv er valgt når skjemaet spør. */
+function sendFraSkjemaet(s: Sak, art: Postart, varsel: 'gitt' | 'kravet' = 'gitt') {
   const v = startvalg(s.u());
-  Object.assign(postene(v)[0], { beskrivelse: 'Graving', ...POSTEN[art] });
-  const [vs] = varslene(s, v);
-  const spurt = vs?.art === 'kravet' && vs.velges !== undefined;
-  if (spurt && varsel === 'ingen') postene(v)[0].varsel = { ...postene(v)[0].varsel, art: 'ingen' };
-  const valgt = gjeldendeVarselvalg(postene(v)[0], vs);
-  s.send('TE', vederlagskravet(v, varslene(s, v)) as Parameters<Sak['send']>[1]);
-  return { spurt, valgt: valgt.art };
+  const [p] = postene(v);
+  Object.assign(p, { beskrivelse: 'Graving', ...POSTEN[art] });
+  const [valget] = varslene(s, v)[0];
+  const spurt = valget?.maaVelges ?? false;
+  if (spurt) {
+    expect(valgteVarsler(p, valget), 'ingenting er forhåndsvalgt').toEqual([]);
+    p.varsler = {
+      [valget.hjemmel]: [
+        varsel === 'gitt'
+          ? valget.varslene.find((x) => x.spor === 'vederlag')!.valg.varsel
+          : DETTE_KRAVET,
+      ],
+    };
+  }
+  s.send('TE', vederlagskravet(v, varslene(s, v)));
+  return spurt;
 }
 
 function medPaaberopelsen(varsel?: Postart) {
@@ -63,33 +69,39 @@ function medPaaberopelsen(varsel?: Postart) {
   return s;
 }
 
-const viserTil = (s: Sak) => kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0].varsel;
+const viserTil = (s: Sak) =>
+  kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0].varsler?.map((v) => v.henvisning);
 
 describe('vederlagskravet sendes på nytt fra skjemaet etter et trekk', () => {
   it.each(['34.3.3', '34.4'] as const)(
     '§ %s: skjemaet spør om posten gjelder varselet i saken, som første gang',
     (art) => {
       const s = medPaaberopelsen(art);
-      const varsel = s.u().spor.vederlag.kravpostvarsler[0].id;
+      const { dokument } = s.u().spor.vederlag.kravpostvarsler[0];
       for (const runde of ['første gang', 'etter trekket', 'etter to trekk']) {
-        expect(sendFraSkjemaet(s, art), runde).toEqual({ spurt: true, valgt: 'saken' });
-        expect(viserTil(s), runde).toEqual({ art: 'gitt', varsel });
-        expect(varslerUtenKravpost(s.u()), runde).toEqual([]);
+        expect(sendFraSkjemaet(s, art), runde).toBe(true);
+        expect(viserTil(s), runde).toMatchObject([{ hendelse: dokument }]);
         s.send('TE', TREKKET);
       }
-      sendFraSkjemaet(s, art, 'ingen');
-      expect(viserTil(s), 'kravet er varselet').toEqual({ art: 'kravet' });
+      sendFraSkjemaet(s, art, 'kravet');
+      const krav = s.u().spor.vederlag.gjeldendeKrav!;
+      expect(kravposterI(krav)[0].varsler, 'kravet er varselet').toMatchObject([
+        { hjemmel: art, henvisning: { hendelse: krav.dokument } },
+      ]);
     }
   );
 
   it.each(['tilbud', '34.3.3', '34.4'] as const)(
-    'uten et eget varsel: posten med %s sendes på nytt uten spørsmål',
+    'uten et eget varsel: posten med %s sendes første gang uten spørsmål, og etter trekket kan det trukne kravet være varselet posten trenger (VS-U146 punkt 9 og 10)',
     (art) => {
       const s = medPaaberopelsen();
-      for (const runde of ['første gang', 'etter trekket']) {
-        expect(sendFraSkjemaet(s, art).spurt, runde).toBe(false);
-        s.send('TE', TREKKET);
-      }
+      expect(sendFraSkjemaet(s, art), 'første gang').toBe(false);
+      const varselet =
+        art === 'tilbud' ? undefined : [{ hendelse: s.u().spor.vederlag.gjeldendeKrav!.dokument }];
+      s.send('TE', TREKKET);
+      expect(sendFraSkjemaet(s, art), 'etter trekket').toBe(art !== 'tilbud');
+      if (varselet) expect(viserTil(s)).toMatchObject(varselet);
+      else expect(viserTil(s)).toBeUndefined();
     }
   );
 
@@ -101,9 +113,21 @@ describe('vederlagskravet sendes på nytt fra skjemaet etter et trekk', () => {
     const [trukket, ...andre] = trukneKravposter(s.u());
     expect([trukket.id, andre]).toEqual([foer.id, []]);
     const v = { ...startvalg(s.u()), poster: [fraKravpost(trukket)] };
-    s.send('TE', vederlagskravet(v, varslene(s, v)) as Parameters<Sak['send']>[1]);
+    // Det trukne kravet er ikke gjeldende, så totalentreprenøren velger varselet (VS-U146 punkt 9).
+    const [valget] = varslene(s, v)[0];
+    v.poster[0].varsler = {
+      '34.4': [valget.varslene.find((x) => x.spor === 'vederlag')!.valg.varsel],
+    };
+    s.send('TE', vederlagskravet(v, varslene(s, v)));
     expect(kravposterI(s.u().spor.vederlag.gjeldendeKrav!)).toMatchObject([
-      { id: foer.id, betegnelse: 'P1', varsel: foer.varsel },
+      {
+        id: foer.id,
+        betegnelse: 'P1',
+        varsler: foer.varsler!.map(({ hjemmel, henvisning }) => ({
+          hjemmel,
+          henvisning: { hendelse: 'hendelse' in henvisning && henvisning.hendelse },
+        })),
+      },
     ]);
     expect(trukneKravposter(s.u())).toEqual([]);
   });
@@ -128,7 +152,9 @@ describe('vederlagskravet sendes på nytt fra skjemaet etter et trekk', () => {
               ...(v
                 ? {
                     oppgjoersform: 'regningsarbeid',
-                    varsel: v === 'kravet' ? { art: 'kravet' } : { art: 'gitt', varsel: v },
+                    varsler: [
+                      { hjemmel: '34.4', ...(v === 'kravet' ? { kravet: true } : { varsel: v }) },
+                    ],
                   }
                 : { oppgjoersform: 'tilbud', beloep: 1000 }),
             })),
@@ -232,24 +258,29 @@ describe('vederlagskravet sendes på nytt fra skjemaet etter et trekk', () => {
             innhold: {
               ...(trekker.length ? { trekker } : {}),
               kravposter: poster.map(({ id, navn: beskrivelse }) => ({
-                ...(id ? { id } : { varsel: { art: 'gitt', varsel } }),
+                ...(id ? { id } : {}),
+                varsler: [{ hjemmel: art, varsel }],
                 beskrivelse,
                 ...(art === '34.3.3'
-                  ? { oppgjoersform: 'enhetspriser', justert: true }
+                  ? {
+                      oppgjoersform: 'enhetspriser',
+                      justert: true,
+                      enhetspris: 'Graving, 1 000 kr',
+                    }
                   : { oppgjoersform: 'regningsarbeid' }),
               })),
             },
           });
           return kravposterI(s.u().spor.vederlag.gjeldendeKrav!).map((p) => p.id);
         };
-        const svarPaaKravet = (...iTide: (boolean | null)[]) => {
+        const svarPaaKravet = (...iTide: boolean[]) => {
           const krav = s.u().spor.vederlag.gjeldendeKrav!;
           const v = {
             kravposter: kravposterI(krav).map(({ id }, i) => ({
               gjelder: id,
               aksepterer: true,
               ...justering,
-              ...(iTide[i] === null ? {} : { varslet_i_tide: iTide[i] }),
+              varslet_i_tide: iTide[i],
             })),
           };
           const paaberopelse = s.u().spor.forhold.gjeldendeKrav;
@@ -303,7 +334,7 @@ describe('vederlagskravet sendes på nytt fra skjemaet etter et trekk', () => {
           { id: p2, navn: 'Spunting' },
         ];
         send([...igjen, { id: p3, navn: 'Rør, rettet' }]);
-        const saa = svarPaaKravet(null, true, false);
+        const saa = svarPaaKravet(true, true, false);
         send(igjen, [p3]);
         expect(aarsakene()).toEqual([
           [
