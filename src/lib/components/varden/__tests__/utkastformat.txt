@@ -436,7 +436,7 @@ NySak
   paaberopelse: Paaberopelse
   sakId: string
   utkast: Utfylling
-  varsel?: undefined | { sendt: string; korrespondansetype: "brev" | "e_post" | "moetereferat" | "notat"; sendemaate?: "post" | "pdf_e_post" | "prosjekthotell" | "annen_maate" | undefined; beskrivelse?: string | undefined; dokumentasjon: string[]; }
+  varsel?: VarseletINySak | undefined
 
 { type: "opprett_sak"; sakstittel: string; }
   sakstittel: string
@@ -458,7 +458,7 @@ Paaberopelse
   dokument: string
   varsel: string
 
-{ sendt: string; korrespondansetype: "brev" | "e_post" | "moetereferat" | "notat"; sendemaate?: "post" | "pdf_e_post" | "prosjekthotell" | "annen_maate" | undefined; beskrivelse?: string | undefined; dokumentasjon: string[]; }
+VarseletINySak
   beskrivelse?: string | undefined
   dokumentasjon: [string]
   korrespondansetype: "brev" | "e_post" | "moetereferat" | "notat"
