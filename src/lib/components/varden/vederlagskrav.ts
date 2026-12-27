@@ -5,10 +5,10 @@
  * avgjør om kravet er varselet for en post (VS-U49) og lager brevet.
  */
 
-import { innholdIVederlaget, kravposterI } from '#kjerne/spor/vederlag/format.ts';
+import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import type { Krav, Kravpost, Oppgjoersform } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import type { Varselet } from '#lib/kjernesak/vederlagskrav.ts';
+import type { ValgbartIVederlaget, VarselvalgForKravposten } from '#lib/kjernesak/vederlagskrav.ts';
 import { lesKroner, visKroner } from '#lib/utils/belop.ts';
 import { beloepet, definert } from './kommandoer';
 import { kraveneMedTrukne } from '#lib/kjernesak/kravene.ts';
@@ -16,21 +16,10 @@ import { KRAVSKJEMA, KUNNSKAPSDATO } from './tekster';
 import type { Mangel } from './mangler';
 import type { Kravgrunnlag, Utkastpost } from './oppdatertkrav';
 
-/**
- * Det TE oppgir om varselet for en kravpost som kravet ellers er varselet for (VS-U50, D-19):
- * `kravet` er normalsvaret, og `saken` er varselet `varsel` i saken etter samme bestemmelse. `ingen`
- * er «Ingen av dem. Dette kravet er varselet» når skjemaet spør hvilket av varslene uten kravpost
- * posten gjelder (U-7 i BF-37, VS-U87 punkt 23).
- */
-export interface Varselvalg {
-  art: 'kravet' | 'saken' | 'ingen';
-  varsel: string | null;
-}
+/** Kravet selv er varselet, blant varslene totalentreprenøren krysser av (VS-U146 punkt 9). */
+export const DETTE_KRAVET = 'kravet';
 
-/**
- * Oppgjørsformen i en kravpost eller den særskilte vederlagsjusteringen, med beløpet, anslaget og
- * overslaget som TE skrev dem. Beløpene leses med `lesKroner` (KA-U72, OV-U106).
- */
+/** Beløpet, anslaget og overslaget slik totalentreprenøren skrev dem. De leses med `lesKroner` (KA-U72, OV-U106). */
 export interface Oppgjoersvalg {
   form: Oppgjoersform | null;
   beloep: string;
@@ -44,76 +33,56 @@ export interface Kravpostvalg extends Oppgjoersvalg, Utkastpost {
   id: string | null;
   betegnelse: string | null;
   beskrivelse: string;
+  /** Den særskilte vederlagsjusteringen, eller rigg og drift, som ikke har noen oppgjørsform (OV-U152). */
+  saerskilt: Kravpost['saerskilt'] | null;
   /** Justerte enhetspriser etter § 34.3.2, for enhetspriser (KA-U68). */
   justert: boolean | null;
+  /** VS-U136. */
+  enhetspris: string;
   pns: string;
   /** TE trekker posten fra forrige versjon (KA-U56). */
   trukket: boolean;
-  varsel: Varselvalg;
+  /** Varslene som er krysset av etter hver bestemmelse. Uten et valg gjelder `valgteVarsler`. */
+  varsler: Partial<Record<VarselvalgForKravposten['hjemmel'], string[]>>;
+  /** Når totalentreprenøren ble klar over utgiftene, når kravet er varselet etter § 34.1.3 (VS-U146 punkt 17). */
+  klarOver: string;
 }
 
 export interface Kravvalg extends Kravgrunnlag {
   poster: Kravpostvalg[];
   /** Postene slik de sto i brevet TE sist åpnet eller sendte. Sendes ikke. */
   iBrevet?: Kravpostvalg[];
-  /** Kravet etter § 34.1.3 annet ledd, eller `null` uten posten. */
-  saerskilt: Saerskiltpostvalg | null;
-  /** TE trekker den særskilte vederlagsjusteringen fra forrige versjon (KA-U83). */
-  trekkerSaerskilt?: boolean;
+  /** Varslene etter § 34.1.2 som er krysset av (`valgteForKravet`). */
+  viserTil?: string[];
   /** Forbeholdet i kravet (LV-U74, LV-U95). */
   forbehold: string;
   /** Teller for nøklene til nye poster. */
   nye: number;
 }
 
-/**
- * Den særskilte vederlagsjusteringen: én post med én oppgjørsform som en kravpost (OV-U106,
- * OV-U107). `klarOver` er datoen TE ble klar over at utgiftene ville påløpe, når kravet gir
- * varselet (U-1 i BF-48).
- */
-export interface Saerskiltpostvalg extends Oppgjoersvalg {
-  klarOver?: string;
-}
-
-export const tomtOppgjoer = (): Oppgjoersvalg => ({
-  form: null,
-  beloep: '',
-  anslag: '',
-  overslag: '',
-});
-
-/** Den særskilte posten i `Mangel.post`, ved siden av nøklene til kravpostene. */
-export const SAERSKILT = 'saerskilt';
-
-export const tomtVarselvalg = (): Varselvalg => ({ art: 'kravet', varsel: null });
-
 const tekst = (n: number | undefined) => (n === undefined ? '' : visKroner(n));
 
 /** En ny, tom kravpost. */
-export function nyKravpost(v: Kravvalg): Kravpostvalg {
+export function nyKravpost(v: Kravvalg, saerskilt: Kravpostvalg['saerskilt'] = null): Kravpostvalg {
   v.nye += 1;
   return {
     noekkel: `ny-${v.nye}`,
     id: null,
     betegnelse: null,
     beskrivelse: '',
-    ...tomtOppgjoer(),
+    saerskilt,
+    form: null,
+    beloep: '',
+    anslag: '',
+    overslag: '',
     justert: null,
+    enhetspris: '',
     pns: '',
     trukket: false,
-    varsel: tomtVarselvalg(),
+    varsler: {},
+    klarOver: '',
   };
 }
-
-/** Oppgjørsformen og tallene i en post fra en tidligere versjon. */
-export const fraOppgjoer = (
-  p: Pick<Kravpost, 'oppgjoersform' | 'beloep' | 'anslag' | 'kostnadsoverslag'>
-): Oppgjoersvalg => ({
-  form: p.oppgjoersform,
-  beloep: tekst(p.beloep),
-  anslag: tekst(p.anslag),
-  overslag: tekst(p.kostnadsoverslag),
-});
 
 /** Kravposten fra en tidligere versjon slik den sto, så TE kan endre den (KA-U56, KA-U75). */
 export const fraKravpost = (p: Kravpost): Kravpostvalg => ({
@@ -121,36 +90,33 @@ export const fraKravpost = (p: Kravpost): Kravpostvalg => ({
   id: p.id,
   betegnelse: p.betegnelse,
   beskrivelse: p.beskrivelse,
-  ...fraOppgjoer(p),
+  saerskilt: p.saerskilt ?? null,
+  form: p.oppgjoersform ?? null,
+  beloep: tekst(p.beloep),
+  anslag: tekst(p.anslag),
+  overslag: tekst(p.kostnadsoverslag),
   justert: p.oppgjoersform === 'enhetspriser' ? (p.justert ?? false) : null,
+  enhetspris: p.enhetspris ?? '',
   pns: p.pns ?? '',
   trukket: false,
-  // Varselet en tidligere versjon viste til, står i den versjonen (VS-U54).
-  varsel: tomtVarselvalg(),
+  varsler: {},
+  klarOver: '',
 });
 
 /**
- * Skjemaet når det åpnes: alle kravpostene i gjeldende krav og den særskilte
- * vederlagsjusteringen, så ingen post forsvinner av at TE lar den stå (KA-U56, D-4), eller én
- * tom kravpost i det første kravet.
+ * Skjemaet når det åpnes: alle kravpostene i gjeldende krav, så ingen post forsvinner av at TE lar den stå
+ * (KA-U56, D-4), eller én tom kravpost i det første kravet.
  */
 export const startvalg = (u: Utledning): Kravvalg => valgFraKravet(u.spor.vederlag.gjeldendeKrav);
 
 export function valgFraKravet(krav: Krav | null): Kravvalg {
   const v: Kravvalg = {
     bygger: krav?.id ?? null,
-    poster: [],
-    saerskilt: null,
+    poster: krav ? kravposterI(krav).map(fraKravpost) : [],
     forbehold: '',
     nye: 0,
   };
-  if (!krav) {
-    v.poster.push(nyKravpost(v));
-    return v;
-  }
-  v.poster = kravposterI(krav).map(fraKravpost);
-  const post = innholdIVederlaget(krav).saerskilt.produktivitet;
-  if (post) v.saerskilt = fraOppgjoer(post);
+  if (!krav) v.poster.push(nyKravpost(v));
   return v;
 }
 
@@ -174,75 +140,131 @@ function sistePerPost(krav: readonly Krav[]): Kravpost[] {
   return [...sist.values()];
 }
 
+/** Posten har et krevd beløp: fast sum, eller rigg og drift (OV-U89 punkt 17). */
+export const harBeloep = (p: Pick<Kravpostvalg, 'form' | 'saerskilt'>): boolean =>
+  p.saerskilt === 'rigg_og_drift' || p.form === 'tilbud';
+
+/** Kravposten slik kjernen trenger den for å si hvilke varsler den bygger på (`varselvalgetForKravposten`). */
+export const postenForVarslene = (p: Kravpostvalg) => ({
+  oppgjoersform: p.form ?? undefined,
+  justert: p.form === 'enhetspriser' ? (p.justert ?? undefined) : undefined,
+  saerskilt: p.saerskilt ?? undefined,
+});
+
 /**
- * Varselvalget som gjelder posten. Har saken varsler etter samme bestemmelse som ingen kravpost viser
- * til (`vs.velges`), gjelder et av dem eller `ingen`, og et enkelt varsel er forhåndsvalgt (U-7 i
- * BF-37, D-5).
+ * Varslene som er krysset av for posten. Før totalentreprenøren har valgt, er det dem posten bygger på i gjeldende
+ * krav. Ellers er kravet selv varselet når kjernen ikke krever et valg.
  */
-export function gjeldendeVarselvalg(p: Kravpostvalg, vs: Varselet | null = null): Varselvalg {
-  const velges = vs?.art === 'kravet' ? (vs.velges ?? []) : [];
-  if (!velges.length) return p.varsel.art === 'ingen' ? tomtVarselvalg() : p.varsel;
-  if (p.varsel.art === 'ingen') return p.varsel;
-  if (p.varsel.art === 'saken' && velges.some((x) => x.id === p.varsel.varsel)) return p.varsel;
-  return { art: 'saken', varsel: velges.length === 1 ? velges[0].id : null };
+export function valgteVarsler(p: Kravpostvalg, valget: VarselvalgForKravposten): string[] {
+  const valgt = p.varsler[valget.hjemmel];
+  if (valgt)
+    return valgt.filter(
+      (x) => x === DETTE_KRAVET || valget.varslene.some((v) => v.valg.varsel === x)
+    );
+  const brukt = valget.varslene
+    .filter((v) => p.id !== null && v.bruktAv.includes(p.id))
+    .map((v) => v.valg.varsel);
+  return brukt.length || valget.maaVelges ? brukt : [DETTE_KRAVET];
+}
+
+/**
+ * Kravet bygger på varselet etter § 34.1.2 uansett: det er sendt i saken som et varsel eller et krav om vederlag, eller
+ * totalentreprenøren har vist til det før (VS-U163 punkt 2, VS-U164).
+ */
+export const byggerKravetPaa = (u: Pick<Utledning, 'bortfall'>, v: ValgbartIVederlaget): boolean =>
+  v.bruktAv.length > 0 ||
+  ('hendelse' in v.sted &&
+    !u.bortfall[v.valg.varsel] &&
+    (v.hjemmel === '34.1.2' || (v.art === 'krav' && v.spor === 'vederlag')));
+
+/** Varslene etter § 34.1.2 kravet kan vise til, og dem det bygger på uansett. */
+export interface Henvisningsvalg {
+  varslene: readonly ValgbartIVederlaget[];
+  uansett: readonly string[];
+}
+
+/** Varslene etter § 34.1.2 som er krysset av, utenom dem kravet bygger på uansett. */
+export function valgteForKravet(v: Kravvalg, { varslene, uansett }: Henvisningsvalg): string[] {
+  if (!v.viserTil) return uansett.length ? [] : [DETTE_KRAVET];
+  return v.viserTil.filter(
+    (x) => x === DETTE_KRAVET || (!uansett.includes(x) && varslene.some((y) => y.valg.varsel === x))
+  );
+}
+
+/** Henvisningene etter § 34.1.2 i kommandoen. Kjernen regner selv kravet som varselet når det ikke viser til et annet. */
+function viserTil(v: Kravvalg, valget: Henvisningsvalg | null) {
+  if (!valget) return undefined;
+  const valgte = valgteForKravet(v, valget);
+  const andre = valget.varslene.filter((x) => valgte.includes(x.valg.varsel)).map((x) => x.valg);
+  const kravet = valgte.includes(DETTE_KRAVET) && (andre.length > 0 || valget.uansett.length > 0);
+  const ut = [...andre, ...(kravet ? [{ kravet: true as const }] : [])];
+  return ut.length ? ut : undefined;
 }
 
 /** Postene som er med i kravet, i rekkefølgen i skjemaet. */
 export const postene = (v: Kravvalg) => v.poster.filter((p) => !p.trukket);
 
+/** Kravet selv er varselet for utgiftene i posten, så datoen står i kravet. */
+export const kanOppgiKlarOver = (
+  p: Kravpostvalg,
+  valgene: readonly VarselvalgForKravposten[]
+): boolean =>
+  valgene.some((x) => x.hjemmel === '34.1.3' && valgteVarsler(p, x).includes(DETTE_KRAVET));
+
+function varsleneIKommandoen(p: Kravpostvalg, valgene: readonly VarselvalgForKravposten[]) {
+  const ut = valgene.flatMap((x) => {
+    const valgte = valgteVarsler(p, x);
+    return [
+      ...x.varslene
+        .filter((v) => valgte.includes(v.valg.varsel))
+        .map((v) => ({ hjemmel: x.hjemmel, ...v.valg })),
+      ...(valgte.includes(DETTE_KRAVET)
+        ? [
+            definert({
+              hjemmel: x.hjemmel,
+              kravet: true as const,
+              klar_over_utgiftene: (x.hjemmel === '34.1.3' && p.klarOver) || undefined,
+            }),
+          ]
+        : []),
+    ];
+  });
+  return ut.length ? ut : undefined;
+}
+
 /**
- * Kommandoen for kravet. `varslene` er varselet hver post trenger, i rekkefølgen i
- * `postene(v)`, fra kjernen. Varselvalget sendes bare for en post kravet ellers er varselet for
- * (VS-U50), og datoen i posten etter § 34.1.3 bare når kravet gir det særskilte varselet
- * (`saerskiltVarsler`, VS-U86 punkt 12, D-2 i BF-48).
+ * Kommandoen for kravet. `varslene` er varselvalget for hver post fra kjernen, i rekkefølgen i `postene(v)`, og
+ * `henvisningen` det for hele kravet, eller `null` når saken ikke krever varselet etter § 34.1.2.
  */
 export function vederlagskravet(
   v: Kravvalg,
-  varslene: readonly (Varselet | null)[],
-  saerskiltVarsler = false
+  varslene: readonly (readonly VarselvalgForKravposten[])[],
+  henvisningen: Henvisningsvalg | null = null
 ) {
-  const kravposter = postene(v).map((p, i) => {
-    const valg = gjeldendeVarselvalg(p, varslene[i]);
-    // VS-U87 punkt 23: valget sendes som varselet posten viser til. «Kravet er varselet» er
-    // standardvalget i skjemaet og sendes bare når skjemaet spør om det (U-7 i BF-37, #2010).
-    const varsel =
-      varslene[i]?.art !== 'kravet' || valg.art === 'kravet'
-        ? undefined
-        : valg.art === 'ingen'
-          ? ({ art: 'kravet' } as const)
-          : valg.varsel === null
-            ? undefined
-            : ({ art: 'gitt', varsel: valg.varsel } as const);
-    return definert({
+  const kravposter = postene(v).map((p, i) =>
+    definert({
       id: p.id ?? undefined,
       beskrivelse: p.beskrivelse.trim(),
+      saerskilt: p.saerskilt ?? undefined,
       pns: p.pns.trim() || undefined,
-      oppgjoersform: p.form ?? undefined,
-      ...beloepene(p),
+      oppgjoersform: p.saerskilt === 'rigg_og_drift' ? undefined : (p.form ?? undefined),
+      beloep: harBeloep(p) ? beloepet(p.beloep) : undefined,
+      anslag: p.form === 'enhetspriser' ? beloepet(p.anslag) : undefined,
+      kostnadsoverslag: p.form === 'regningsarbeid' ? beloepet(p.overslag) : undefined,
       justert: p.form === 'enhetspriser' ? (p.justert ?? undefined) : undefined,
-      varsel,
-    });
-  });
+      enhetspris: p.form === 'enhetspriser' ? p.enhetspris.trim() || undefined : undefined,
+      varsler: varsleneIKommandoen(p, varslene[i] ?? []),
+    })
+  );
   const trekker = v.poster.filter((p) => p.trukket && p.id).map((p) => p.id!);
-  const s = v.saerskilt;
-  const klarOver = (saerskiltVarsler && v.saerskilt?.klarOver) || undefined;
   const forbehold = v.forbehold.trim();
   return {
     type: 'krav' as const,
     spor: 'vederlag' as const,
     innhold: definert({
-      kravposter: kravposter.length ? kravposter : undefined,
-      saerskilt: s
-        ? {
-            produktivitet: definert({
-              oppgjoersform: s.form ?? undefined,
-              ...beloepene(s),
-              klar_over_utgiftene: klarOver,
-            }),
-          }
-        : undefined,
+      kravposter,
       trekker: trekker.length ? trekker : undefined,
-      trekker_saerskilt: v.trekkerSaerskilt && !v.saerskilt ? ['produktivitet'] : undefined,
+      viser_til: viserTil(v, henvisningen),
     }),
     ...(forbehold ? { forbehold } : {}),
   };
@@ -251,19 +273,17 @@ export function vederlagskravet(
 /** Oppgjøret i en skisse til kjernen, der beløpet ikke har betydning. */
 export const SKISSEBELOEPET = { oppgjoersform: 'tilbud', beloep: 1 } as const;
 
-/** Beløpet, anslaget eller overslaget oppgjørsformen tar, som i kommandoen (KA-U72, OV-U106). */
-const beloepene = (p: Oppgjoersvalg) => ({
-  beloep: p.form === 'tilbud' ? beloepet(p.beloep) : undefined,
-  anslag: p.form === 'enhetspriser' ? beloepet(p.anslag) : undefined,
-  kostnadsoverslag: p.form === 'regningsarbeid' ? beloepet(p.overslag) : undefined,
-});
-
 /** Det som mangler i oppgjørsformen, som feltet og teksten (OV-U106, KA-U72). */
-function oppgjoersfeil(p: Oppgjoersvalg): [string, string | null][] {
+function oppgjoersfeil(p: Kravpostvalg): [string, string | null][] {
+  if (harBeloep(p)) return [['beloep', beloepsfeil(p.beloep, true, KRAVSKJEMA.manglerBeloep)]];
   if (p.form === null) return [['form', KRAVSKJEMA.manglerForm]];
-  if (p.form === 'tilbud')
-    return [['beloep', beloepsfeil(p.beloep, true, KRAVSKJEMA.manglerBeloep)]];
-  if (p.form === 'enhetspriser') return [['anslag', beloepsfeil(p.anslag, false, '')]];
+  if (p.form === 'enhetspriser')
+    return [
+      ['justert', p.justert === null ? KRAVSKJEMA.manglerJustert : null],
+      // VS-U136: påkrevd bare for justerte enhetspriser.
+      ['enhetspris', p.justert && !p.enhetspris.trim() ? KRAVSKJEMA.manglerEnhetspris : null],
+      ['anslag', beloepsfeil(p.anslag, false, '')],
+    ];
   return [['overslag', beloepsfeil(p.overslag, false, '')]];
 }
 
@@ -277,89 +297,77 @@ function beloepsfeil(t: string, paakrevd: boolean, mangler: string): string | nu
 
 /**
  * Det som hindrer brevet, med skjemaets ord og ID-en til feltet etter `prefiks`. Kjernen avviser
- * det samme med feltkoder (D-1, D-19, «Ugyldig valg» i BF-14). `sendes` er datoen brevet sendes,
- * når kravet gir det særskilte varselet etter § 34.1.3, og datoen TE oppgir i posten kan ikke være
- * senere (U-6 i BF-48, VS-U83).
+ * det samme med feltkoder (D-1, D-19, «Ugyldig valg» i BF-14). `sendes` er datoen brevet sendes, og
+ * totalentreprenøren kan ikke bli klar over utgiftene etter den (VS-U146 punkt 17).
  */
 export function manglerIKravet(
   v: Kravvalg,
-  varslene: readonly (Varselet | null)[],
+  varslene: readonly (readonly VarselvalgForKravposten[])[],
   prefiks: string,
   navnet: (p: Kravpostvalg) => string,
-  sendes: string | null = null
+  sendes: string,
+  henvisningen: Henvisningsvalg | null = null
 ): Mangel[] {
-  const ut: Mangel[] = [];
   const med = postene(v);
-  if (!med.length && !v.saerskilt)
-    ut.push({
-      felt: `${prefiks}-legg-til`,
-      post: null,
-      tekst: KRAVSKJEMA.ingenPoster,
-      ved: KRAVSKJEMA.ingenPoster,
-    });
-  med.forEach((p, i) => {
-    const legg = (felt: string, t: string | null) => {
-      if (t)
-        ut.push({
-          felt: `${prefiks}-${felt}-${p.noekkel}`,
-          post: p.noekkel,
-          tekst: KRAVSKJEMA.iPosten(navnet(p), t),
-          ved: t,
-        });
-    };
-    legg('beskrivelse', p.beskrivelse.trim() ? null : KRAVSKJEMA.manglerBeskrivelse);
-    for (const [felt, t] of oppgjoersfeil(p)) {
-      if (felt === 'anslag') legg('justert', p.justert === null ? KRAVSKJEMA.manglerJustert : null);
-      legg(felt, t);
-    }
-    const vs = varslene[i];
-    if (vs?.art !== 'kravet') return;
-    const valg = gjeldendeVarselvalg(p, vs);
-    if (valg.art === 'saken' && valg.varsel === null)
-      legg('varsel', vs.velges?.length ? KRAVSKJEMA.manglerValget : KRAVSKJEMA.manglerVarselet);
-  });
-  if (v.saerskilt) {
-    for (const [felt, t] of oppgjoersfeil(v.saerskilt))
-      if (t)
-        ut.push({
-          felt: `${prefiks}-saerskilt-${felt}`,
-          post: SAERSKILT,
-          tekst: KRAVSKJEMA.iSaerskilt(t),
-          ved: t,
-        });
-    const klarOver = v.saerskilt.klarOver;
-    if (sendes && klarOver && klarOver > sendes) {
-      const t = KUNNSKAPSDATO.etterBrevet(klarOver, sendes);
-      ut.push({ felt: `${prefiks}-klar-over`, post: null, tekst: t, ved: t });
-    }
+  if (!med.length) {
+    const t = v.poster.length ? KRAVSKJEMA.alleTrekkes : KRAVSKJEMA.ingenPoster;
+    return [{ felt: `${prefiks}-legg-til`, post: null, tekst: t, ved: t }];
   }
-  return ut;
+  const kravet =
+    henvisningen && !henvisningen.uansett.length && !valgteForKravet(v, henvisningen).length
+      ? [
+          {
+            felt: `${prefiks}-varsel-34.1.2`,
+            post: null,
+            tekst: KRAVSKJEMA.manglerKravvarselet,
+            ved: KRAVSKJEMA.manglerKravvarselet,
+          },
+        ]
+      : [];
+  const iPostene = med.flatMap((p, i) => {
+    const valgene = varslene[i] ?? [];
+    const feil: [string, string | null][] = [
+      ['beskrivelse', p.beskrivelse.trim() ? null : KRAVSKJEMA.manglerBeskrivelse],
+      ...oppgjoersfeil(p),
+    ];
+    const ut = feil.map(([felt, t]) => ({ felt: `${felt}-${p.noekkel}`, t }));
+    for (const x of valgene)
+      if (!valgteVarsler(p, x).length)
+        ut.push({ felt: `varsel-${p.noekkel}-${x.hjemmel}`, t: KRAVSKJEMA.manglerVarselet });
+    if (p.klarOver > sendes && kanOppgiKlarOver(p, valgene))
+      ut.push({
+        felt: `klar-over-${p.noekkel}`,
+        t: KUNNSKAPSDATO.etterBrevet(p.klarOver, sendes),
+      });
+    return ut.flatMap(({ felt, t }) =>
+      t
+        ? [
+            {
+              felt: `${prefiks}-${felt}`,
+              post: p.noekkel,
+              tekst: KRAVSKJEMA.iPosten(navnet(p), t),
+              ved: t,
+            },
+          ]
+        : []
+    );
+  });
+  return [...iPostene, ...kravet];
 }
 
-/** De faste beløpene og anslagene eller overslaget i posten, i øre, så summen ikke får avrundingsfeil. */
-function iOere(p: Oppgjoersvalg): { faste: number; anslag: number } {
+/** Det faste beløpet og anslaget eller overslaget i posten, i øre, så summen ikke får avrundingsfeil. */
+function iOere(p: Kravpostvalg): { faste: number; anslag: number } {
   const oere = (t: string) => Math.round((beloepet(t) ?? 0) * 100);
-  if (p.form === 'tilbud') return { faste: oere(p.beloep), anslag: 0 };
+  if (harBeloep(p)) return { faste: oere(p.beloep), anslag: 0 };
   if (p.form === 'enhetspriser') return { faste: 0, anslag: oere(p.anslag) };
   if (p.form === 'regningsarbeid') return { faste: 0, anslag: oere(p.overslag) };
   return { faste: 0, anslag: 0 };
 }
 
 /** Det TE krever: summen av de faste beløpene og av anslagene og overslagene, som ikke er krevd. */
-export function summene(v: Kravvalg): { faste: number; iKravpostene: number; anslag: number } {
-  let faste = 0;
-  let anslag = 0;
-  for (const p of postene(v)) {
-    const s = iOere(p);
-    faste += s.faste;
-    anslag += s.anslag;
-  }
-  const s = v.saerskilt ? iOere(v.saerskilt) : { faste: 0, anslag: 0 };
-  return {
-    faste: (faste + s.faste) / 100,
-    iKravpostene: faste / 100,
-    anslag: (anslag + s.anslag) / 100,
-  };
+export function summene(v: Kravvalg): { faste: number; anslag: number } {
+  const sum = (hva: 'faste' | 'anslag') => postene(v).reduce((n, p) => n + iOere(p)[hva], 0) / 100;
+  return { faste: sum('faste'), anslag: sum('anslag') };
 }
 
 /** Fordelingen på PNS, med de faste beløpene og anslagene per kode (U-3 i BF-14). */
