@@ -119,6 +119,7 @@ export const KRAVSKJEMA = haerdet({
   varselnavn: { ...VEDERLAGSVARSLENES_NAVN } as Record<string, string>,
   gjelderHele: 'Gjelder hele kravet',
   gjelderPost: (post: string) => `Gjelder ${post}`,
+  gjelderPoster: (poster: string[]) => `Gjelder ${opplistet(poster)}`,
   ingenPostViserTil: 'Ingen kravpost viser til det',
   gisIBrevet: 'Gis i dette brevet.',
   gittI: (b: Brevref) => `Gitt i ${brevref(b)}.`,

@@ -15,7 +15,6 @@
   import { KRAVTITTEL } from '#kjerne/frosset/brevtittel.ts';
   import { Plus } from 'lucide-svelte';
   import { untrack } from 'svelte';
-  import { opplistet } from '#kjerne/frosset/brevdeler.ts';
   import { kroner } from '#kjerne/frosset/tekst.ts';
   import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
   import type { Kravpost } from '#kjerne/typer.ts';
@@ -381,7 +380,7 @@
         tekst: VARSELVALGET.navn(x),
         forklaring: [
           ...VARSELVALGET.sted(brevMed(stedet(x))!, x),
-          ...(poster.length ? [KRAVSKJEMA.gjelderPost(opplistet(poster))] : []),
+          ...(poster.length ? [KRAVSKJEMA.gjelderPoster(poster)] : []),
         ],
         laast: laast.includes(x.valg.varsel),
       };
@@ -419,7 +418,7 @@
     tilbud: tilbud.length ? KRAVSKJEMA.tilbudet(tilbud) : null,
     trekk: trekkes.length ? KRAVSKJEMA.trekkesListe(trekkes) : null,
   });
-  const radene = gittFoerRader({ id, mangler: manglerPaaRaden, aapne: [] });
+  const radene = gittFoerRader({ id, mangler: manglerPaaRaden });
   /** Raden for hele kravet i «Varslene». */
   const HELE = '34.1.2';
   async function siGittFoer(
