@@ -28,6 +28,7 @@
     varslene = [],
     mot = $bindable([]),
     aapen = false,
+    sagtFoer = null,
     lett = false,
     feil = null,
     overskrift,
@@ -50,6 +51,8 @@
     mot?: string[];
     /** Spørsmålet står åpent når skjemaet har lagt det til. */
     aapen?: boolean;
+    /** Byggherrens svar på varselet i et tidligere brev, når de ikke hadde en innsigelse. */
+    sagtFoer?: string | null;
     lett?: boolean;
     feil?: string | null;
     /** Id-en til overskriften, som skiller like lenker for skjermleseren (#3338). */
@@ -76,6 +79,7 @@
     [
       valgfri ? SKJEMA.innsigelsenIkkeVentet(hjemmel) : null,
       flere ? FORHOLDSSVAR.varselSamlet : null,
+      sagtFoer,
     ]
       .filter(Boolean)
       .join(' ') || undefined
@@ -88,7 +92,7 @@
 </script>
 
 {#if aapent}
-  <div class="varselet">
+  <div class="varselet" class:lett>
     {@render foran?.()}
     <TidligereInnsigelse id={`${navn}-foer`} {innsigelsene} {tittel} />
     <Valg
@@ -132,7 +136,11 @@
   .varselet {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-2);
+    gap: var(--spacing-3);
+  }
+  /* Datoene hører til spørsmålet under, ikke til feltet over. */
+  .varselet.lett {
+    margin-top: var(--spacing-4);
   }
   .dempet {
     color: var(--ink-3);

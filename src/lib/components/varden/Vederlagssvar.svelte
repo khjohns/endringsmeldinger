@@ -47,6 +47,7 @@
   } from './innsigelser';
   import {
     avslaarJusteringen,
+    beloepet,
     beloepsvalget,
     etterRegel,
     foelgVarselspoersmaalet,
@@ -70,6 +71,7 @@
     type Svarvalg,
   } from './kommandoer';
   import { fokuser } from './mangler';
+  import { innsigelsenGjaldtIkke } from './varsellinjene';
   import { brevet, nyttSvarIUtkastet, standpunktene } from './lesing';
   import {
     type Skjemalinje,
@@ -336,16 +338,36 @@
     );
     if (fra.length) return [...saerskiltlinje(p), ...fra];
     const v = postvalget(valg, p.betegnelse);
-    return [formlinje(v, p), beloepslinje(beloepsvalget(v, p), v.delbeloep)].filter(
-      (x): x is string => x !== null
-    );
+    const innsigelseslinje = (
+      hjemmel: string | null,
+      svaret: Postvalg['omVarselet'],
+      beloep?: number
+    ) => {
+      const mener = innsigelsenI(svaret);
+      return hjemmel && mener && SKJEMA.linjeInnsigelsen(hjemmel, mener, beloep);
+    };
+    return [
+      innsigelseslinje(
+        '34.1.3',
+        v.omSaerskiltVarsel,
+        harBeloep(v, p) ? beloepet(v.begrenset) : undefined
+      ),
+      formlinje(v, p),
+      innsigelseslinje(hjemmelenVedFormen(p), v.omVarselet),
+      beloepslinje(beloepsvalget(v, p), v.delbeloep),
+    ].filter((x): x is string => x !== null);
   };
   const saerskiltlinje = (p: Kravpost): string[] =>
-    (nyttSvar?.standpunkter ?? []).flatMap((s) =>
-      s.art === 'rettidighet' && s.hjemmel === '34.1.3' && s.gjelder === p.id && !s.iTide
-        ? [SKJEMA.linje3413(s.mener ?? 'for_sent', s.begrenset)]
-        : []
-    );
+    nyeStandpunkter.flatMap((l) => {
+      if (!('standpunkt' in l)) return [];
+      const s = l.standpunkt;
+      if (s.art !== 'rettidighet' || s.hjemmel !== '34.1.3' || s.gjelder !== p.id || s.iTide)
+        return [];
+      return [
+        ...(l.vilkaar?.length ? [VEDERLAGET.lagetVilkaar(l.vilkaar)] : []),
+        SKJEMA.linjeInnsigelsen('34.1.3', s.mener ?? 'for_sent', s.begrenset),
+      ];
+    });
   const formlinje = (v: Postvalg, p: Kravpost): string | null => {
     const krevd = krevdForm(p);
     if (!krevd) return null;
@@ -618,11 +640,26 @@
     lagtTil = true;
     await fokuser(() => document.getElementById(`${uid}-itide`));
   }
+  /** Byggherrens svar på varselet etter § 34.3.3 i et tidligere brev, når de ikke hadde en innsigelse. */
+  const sagtFoer = (p: Kravpost): string | null => {
+    const foer = varseletFoer(u, p);
+    if (!foer?.iTide || hjemmelenVedFormen(p) !== '34.3.3') return null;
+    const brev = brevet(u, foer.dokument)!;
+    const annet = innsigelsenGjaldtIkke(u, foer.dokument, p);
+    return annet ? SKJEMA.uavklart.gjaldtIkke(brev, annet) : SKJEMA.varseletITideFoer(brev);
+  };
   const overskriften = (p: Kravpost) => (flere ? `${uid}-postnavn-${p.id}` : `${uid}-sp-post`);
-  /** Det første feltet i kravposten: det som mangler, eller oppgjørsformen eller beløpet. */
-  const foersteFeltet = (p: Kravpost) =>
-    mangler.find((m) => m.post === p.id)?.felt ??
-    `${uid}-${p.oppgjoersform ? 'form' : 'beloep'}-${p.betegnelse}`;
+  /** Det første feltet i kravposten. */
+  const foersteFeltet = (p: Kravpost) => {
+    const felt = innsigelsen
+      ? 'gjelderikke'
+      : p.saerskilt
+        ? 'saerskilt'
+        : p.oppgjoersform
+          ? 'form'
+          : 'beloep';
+    return `${uid}-${felt}-${p.betegnelse}`;
+  };
 </script>
 
 <!-- Forutsetningene i en kravpost gjelder den, også innsigelsen etter § 34.3.3 (`innenforKravposten`). -->
@@ -807,6 +844,7 @@
         innsigelsene={tidligere(hjemmel, p)}
         {varslene}
         bind:mot={v.motVarslene}
+        sagtFoer={sagtFoer(p)}
         lett
         feil={feil(id)}
         overskrift={overskriften(p)}
@@ -996,6 +1034,10 @@
     gap: var(--spacing-1) var(--spacing-3);
     min-height: 44px;
     cursor: pointer;
+  }
+  /* Teksten brytes ved siden av ruta, ikke under den. */
+  .avkrysning > span {
+    max-width: calc(100% - var(--spacing-8));
   }
   .avkrysning .hjemmel {
     font-size: 14px;

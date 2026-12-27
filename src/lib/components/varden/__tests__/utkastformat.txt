@@ -1,4 +1,4 @@
-UTKASTFORMAT 2
+UTKASTFORMAT 3
 
 UtkastAv<"forholdssvar">
   art: "forholdssvar"
@@ -49,33 +49,31 @@ Svarvalg
   begrunnelser: Record<string, string>
   erstatter?: string | undefined
   forbehold: string
-  iTide: false | null | true
   kravet?: string | undefined
   kravetFoer?: string | undefined
+  omVarselet: "for_sent" | "for_sent_og_mangler" | "ingen" | "mangler" | null
   poster: Record<string, Postvalg>
-  saerskilt?: Saerskiltvalg | undefined
   varselspoersmaal?: string | undefined
 
 Record<string, Postvalg>
   [ ]: Postvalg
 
 Postvalg
-  beloep: "deler" | "hele" | "ingenting" | null
-  delbeloep: string
-  form: "enhetspriser" | "godtar" | "regningsarbeid" | null
-  godtarJustering: false | null | true
-  kreverTilbud: false | true
-  varselspoersmaal?: string | undefined
-  varsletITide: false | null | true
-
-Saerskiltvalg
   begrenset: string
   beloep: "deler" | "hele" | "ingenting" | null
   delbeloep: string
-  form: "enhetspriser" | "godtar" | "regningsarbeid" | null
+  form: "enhetspriser" | "godtar" | "justerte_enhetspriser" | "regningsarbeid" | null
+  gjelderIkke: false | true
+  godtarJustering: false | null | true
+  hvisForSent: string
   kreverTilbud: false | true
+  motSaerskilteVarsler: [string]
+  motVarslene: [string]
+  omSaerskiltVarsel: "for_sent" | "for_sent_og_mangler" | "ingen" | "mangler" | null
+  omVarselet: "for_sent" | "for_sent_og_mangler" | "ingen" | "mangler" | null
+  saerskiltspoersmaal?: string | undefined
+  staarIgjen: string
   varselspoersmaal?: string | undefined
-  varsletITide: false | null | true
 
 UtkastAv<"fristsvar">
   art: "fristsvar"

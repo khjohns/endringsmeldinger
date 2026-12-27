@@ -38,7 +38,7 @@ import type { ValgbartVarsel } from '#kjerne/utledning/visning.ts';
 import { sisteDatoopplysning } from '#lib/kjernesak/kontekst.svelte.ts';
 import { lesKroner, visKroner } from '#lib/utils/belop.ts';
 import { kroner } from '#kjerne/frosset/tekst.ts';
-import { KRAVSKJEMA } from './tekster';
+import { KRAVSKJEMA, SKJEMA } from './tekster';
 import { byggerPaaVarsler, varslerIKommandoen } from './varselvalget';
 import { justerteEnhetspriser, kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import {
@@ -181,9 +181,11 @@ export const etterRegel = (post: Pick<Kravpost, 'oppgjoersform'>): boolean =>
 
 /** Kravet i kravposten i kortform, i kolonnen «Kravet»: oppgjørsformen eller beløpet. */
 export const kravetIKortform = (post: Kravpost): string =>
-  post.oppgjoersform && etterRegel(post)
-    ? KRAVSKJEMA.formnavn[post.oppgjoersform]
-    : kroner(post.beloep ?? 0);
+  justerteEnhetspriser(post)
+    ? SKJEMA.formKnapp('justerte_enhetspriser')
+    : post.oppgjoersform && etterRegel(post)
+      ? KRAVSKJEMA.formnavn[post.oppgjoersform]
+      : kroner(post.beloep ?? 0);
 
 /**
  * Aksepten av oppgjørsformen slik valget gir den. Kontraktens enhetspriser i stedet for justerte godtar

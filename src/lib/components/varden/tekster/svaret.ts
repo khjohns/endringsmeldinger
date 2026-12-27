@@ -302,8 +302,8 @@ export const SKJEMA = haerdet({
   svaretOmJusteringen: 'svaret ditt om justeringen av enhetsprisene',
   manglerHvisJustert: 'Velg om enhetsprisene skal justeres hvis enhetspriser likevel gjelder.',
   // Linjene i «Punktene i brevet» og i den lukkede kravposten.
-  linje3413: (mener: MenerOmVarselet, begrenset: number | undefined) =>
-    `Gjør gjeldende at varselet etter punkt 34.1.3 ${FEILET_VED_VARSELET[mener]}${
+  linjeInnsigelsen: (hjemmel: string, mener: MenerOmVarselet, begrenset?: number) =>
+    `Gjør gjeldende at varselet etter punkt ${hjemmel} ${FEILET_VED_VARSELET[mener]}${
       begrenset === undefined ? '' : `. Godkjenner ${kroner(begrenset)} hvis innsigelsen fører frem`
     }`,
   linjeHvisForSent: (

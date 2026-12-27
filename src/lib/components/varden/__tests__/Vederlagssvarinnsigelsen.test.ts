@@ -223,6 +223,27 @@ describe('ett tall for hver innsigelse (VS-U164, VS-U165)', () => {
   });
 });
 
+it('en kravpost innsigelsen ikke gjelder, har den ikke som vilkår i panelet (VS-U165)', async () => {
+  const f = await skjemaet([
+    fastSum('Betong', 100000),
+    { ...fastSum('Forstyrrelser', 100000), saerskilt: 'produktivitet' },
+  ]);
+  await velg(HOVEDVARSELET, 'Varselet kom for sent');
+  await fireEvent.click(screen.getByRole('button', { name: /^Godkjenn fast sum for alle/ }));
+  await fireEvent.click(screen.getByRole('button', { name: /^Godkjenn alle beløpene/ }));
+  await fireEvent.click(screen.getByRole('button', { name: /P2$/ }));
+  await fireEvent.click(screen.getByRole('checkbox', { name: /gjelder ikke kravposten/ }));
+  await velg(medHarde(SAERSKILT), 'Varselet kom for sent');
+  await skriv(HVIS_3413, '30 000');
+  const vilkaarene = [...punktene().matchAll(/Hvis innsigelsen.*?ikke fører frem/g)].map(
+    (m) => m[0]
+  );
+  expect(vilkaarene.length).toBeGreaterThan(1);
+  expect(vilkaarene.at(-1)).toMatch(/34\.1\.3/);
+  expect(vilkaarene.at(-1)).not.toMatch(/34\.1\.2/);
+  expect((await f.sendes()).kravposter[1]).toMatchObject({ hvis_for_sent: 'gjelder_ikke' });
+});
+
 describe('oppgjørsformene og tilbudet (OV-U115, VS-U148, VS-U160)', () => {
   it('krav om justerte enhetspriser: byggherren avslår justeringen og krever et tilbud', async () => {
     const f = await skjemaet([justert('Sprengning')], false);
