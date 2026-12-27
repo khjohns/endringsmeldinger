@@ -5,6 +5,7 @@ import { sakslinjen } from '#kjerne/utledning/visning.ts';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   forhold,
+  svarMedForhold,
   svikt,
   FAST,
   REGNING,
@@ -59,20 +60,7 @@ describe('Samme tilbudsforløp som kjernen (OV-U115 punkt 5a og 25, OV-U154)', (
   it.each(TILBUDSTILFELLER)('$navn: svar og enighet i rapporten', (tilfelle) => {
     const { s } = tilbudsforloep(tilfelle);
     godta(s);
-    const v = rapportvisning(
-      rapportsvaret(
-        [
-          {
-            sakId: s.journal[0]!.sak_id,
-            opprettet: '2026-10-01T08:00:00Z',
-            sakskode: { kode: 'koe', loepenummer: 17 },
-            journal: s.journal,
-          },
-        ],
-        new Date('2026-10-31'),
-        KJERNE
-      )
-    );
+    const v = lagRapport(s);
     const rad = v.grupper[0]!.rader[0]!;
     for (const kolonne of ['svarVederlag', 'enighetVederlag'] as const) {
       const celle = v
@@ -212,20 +200,7 @@ it('Når du sender sier at eneste kravpost venter på tilbud (OV-U115 punkt 5a o
 it('rapporten omtaler kravposten som venter på tilbud også når den er eneste post (OV-U115 punkt 5a og 25)', () => {
   const { s } = tilbudsforloep(TILBUDSTILFELLER[3]!, false);
   godta(s);
-  const v = rapportvisning(
-    rapportsvaret(
-      [
-        {
-          sakId: s.journal[0]!.sak_id,
-          opprettet: '2026-10-01T08:00:00Z',
-          sakskode: { kode: 'koe', loepenummer: 17 },
-          journal: s.journal,
-        },
-      ],
-      new Date('2026-10-31'),
-      KJERNE
-    )
-  );
+  const v = lagRapport(s);
   const celle = v
     .celle(v.grupper[0]!.rader[0]!, 'svarVederlag', 'alle')
     .flatMap((x) => [x.tekst, ...x.linjer.map((l) => l.tekst)])
@@ -307,20 +282,7 @@ it.each(['Falt bort', 'Trukket'])(
     }
     const side = visOversikt(s);
     const celle = krevd(lagSakslinje(sakslinjen(s.u())), 'vederlag', false)!;
-    const v = rapportvisning(
-      rapportsvaret(
-        [
-          {
-            sakId: s.journal[0]!.sak_id,
-            opprettet: '2026-10-01T08:00:00Z',
-            sakskode: { kode: 'koe', loepenummer: 17 },
-            journal: s.journal,
-          },
-        ],
-        new Date('2026-10-31'),
-        KJERNE
-      )
-    );
+    const v = lagRapport(s);
     const rapport = v
       .celle(v.grupper[0]!.rader[0]!, 'krevdVederlag', 'alle')
       .flatMap((x) => [x.tekst, ...x.linjer.map((l) => l.tekst)])
@@ -331,3 +293,70 @@ it.each(['Falt bort', 'Trukket'])(
     }
   }
 );
+
+function lagRapport(s: Sak) {
+  return rapportvisning(
+    rapportsvaret(
+      [
+        {
+          sakId: s.journal[0]!.sak_id,
+          opprettet: '2026-10-01T08:00:00Z',
+          sakskode: { kode: 'koe', loepenummer: 17 },
+          journal: s.journal,
+        },
+      ],
+      new Date('2026-10-31'),
+      KJERNE
+    )
+  );
+}
+function rapporttekst(s: Sak) {
+  const v = lagRapport(s);
+  return v
+    .celle(v.grupper[0]!.rader[0]!, 'svarVederlag', 'alle')
+    .flatMap((x) => [x.tekst, ...x.linjer.map((l) => l.tekst)])
+    .join(' ')
+    .replaceAll('\u00a0', ' ');
+}
+for (const resultat of ['godkjent', 'ubesvart', 'avslaatt', 'for_sent']) {
+  it.each([true, false])('visning av ' + resultat + ', i tide %s (#3496, #3631)', (iTide) => {
+    const { s } = svarMedForhold(resultat, iTide);
+    const rad = lagSakslinje(sakslinjen(s.u()));
+
+    const betinget = resultat !== 'godkjent';
+    expect.soft(rad.vederlag.svar?.subsidiaert).toBe(betinget || !iTide);
+    expect
+      .soft(krevd(rad, 'vederlag', false)?.tekst.replaceAll('\u00a0', ' '))
+      .toContain('125 000');
+    const side = visOversikt(s);
+    const svar = rapporttekst(s);
+    for (const visning of [side, svar]) {
+      expect.soft(visning).toContain('100 000 kr');
+      expect
+        .soft(
+          visning.match(
+            /forholdet gir grunnlag for kravet|hvis avslaget av forholdet|hvis innsigelsen mot varselet etter punkt 32\.2/gi
+          ) ?? []
+        )
+        .toHaveLength(betinget ? 1 : 0);
+    }
+    expect.soft(svar.trim() === '100 000 kr').toBe(!betinget && iTide);
+    godta(s);
+    const u = s.u();
+    const v = u.spor.vederlag;
+    const brev = brevene(u).find((b) => b.id === v.gjeldendeSvar!.dokument)!;
+    const aksept = vederlagetIAksepten(u, v.enighet, v.krav, brev)
+      .join(' ')
+      .replaceAll('\u00a0', ' ');
+    expect(aksept).toMatch(iTide ? /100 000 kr/ : /avslag|avslått|\b0 kr/i);
+  });
+}
+it('rapporten viser ikke 100 000 kr uten forbehold etter godtatt avslag på forholdet (OV-U155)', () => {
+  const { s } = svarMedForhold('avslaatt', true);
+  godta(s);
+  godta(s, 'forhold');
+  const svar = rapporttekst(s);
+  if (svar.includes('100 000 kr'))
+    expect(svar).toMatch(/falt bort|bortfalt|dersom|hvis|forutsatt|subsidiært/i);
+  expect(sakslinjen(s.u()).vederlag.kravet_staar).toBe(false);
+});

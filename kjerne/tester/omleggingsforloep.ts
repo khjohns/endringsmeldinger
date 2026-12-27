@@ -327,3 +327,15 @@ export function flereInnsigelser() {
   );
   return { s, svarbrev };
 }
+
+export function svarMedForhold(resultat: string, iTide: boolean) {
+  const s = paaberopt();
+  if (resultat !== 'ubesvart')
+    forhold(s, {
+      resultat: resultat === 'for_sent' ? 'godkjent' : resultat,
+      grunnlag_varslet_i_tide: resultat !== 'for_sent',
+    });
+  s.send('TE', vederlagskrav([FAST]));
+  const svarbrev = svarVederlag(s, { P1: DELVIS }, { hovedkrav_varslet_i_tide: iTide });
+  return { s, svarbrev };
+}

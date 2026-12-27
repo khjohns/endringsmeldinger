@@ -17,6 +17,7 @@ import {
   TREKKET,
 } from './brevsak.ts';
 import {
+  svarMedForhold,
   svikt,
   SAERSKILT,
   varsle,
@@ -128,10 +129,10 @@ it('rapporten viser ikke 100 000 kr som ubetinget godkjent etter godtatt avslag 
   godta(s);
   godta(s, 'forhold');
   const u = s.u();
-  expect(
-    rapporten([{ sakId: s.journal[0]!.sak_id, lest: u.journal, u }], '2026-10-31').koene[0]!
-      .vederlag.svar
-  ).not.toMatchObject({ prinsipalt: { beloep: 100000 } });
+  const v = rapporten([{ sakId: s.journal[0]!.sak_id, lest: u.journal, u }], '2026-10-31').koene[0]!
+    .vederlag;
+  expect(v.stilling).toBe('avslaget_paa_forholdet_godtatt');
+  expect(v.svar).not.toMatchObject({ prinsipalt: { beloep: 100000 } });
 });
 it('trekk etter endringsordre avslutter saken og identifiserer kravet som faller bort (VS-U146 punkt 19 og 20, #3631)', () => {
   const s = paaberopt();
@@ -320,14 +321,8 @@ for (const resultat of ['godkjent', 'ubesvart', 'avslaatt', 'for_sent']) {
   it.each([true, false])(
     'forholdet er ' + resultat + ', rettidig etter punkt 34.1.2 er %s (#3496, #3631)',
     (iTide) => {
-      const s = paaberopt();
-      if (resultat !== 'ubesvart')
-        forhold(s, {
-          resultat: resultat === 'for_sent' ? 'godkjent' : resultat,
-          grunnlag_varslet_i_tide: resultat !== 'for_sent',
-        });
-      s.send('TE', vederlagskrav([FAST]));
-      const brev = tekst(svarVederlag(s, { P1: DELVIS }, { hovedkrav_varslet_i_tide: iTide }));
+      const { s, svarbrev } = svarMedForhold(resultat, iTide);
+      const brev = tekst(svarbrev);
       const u = s.u();
       const betinget = resultat !== 'godkjent';
       const rapport = rapporten([{ sakId: s.journal[0]!.sak_id, lest: u.journal, u }], '2026-10-31')
@@ -426,7 +421,7 @@ it('etter godtatt innsigelse kan entreprenøren varsle, kreve og bytte (VS-U168)
   godta(s);
   expect(sakslinjen(s.u()).vederlag.enighet?.virkning).toBe('betinget');
   forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });
-  expect(sakslinjen(s.u()).vederlag.enighet?.virkning).not.toBe('betinget');
+  expect(sakslinjen(s.u()).vederlag.enighet).toMatchObject({ virkning: 'virksom', beloep: 100000 });
 });
 
 for (const felt of [
@@ -543,6 +538,40 @@ it.each(['linje', 'virkninger', 'upaavirket', 'uten_virkning', 'hvis_for_sent'])
   }
 );
 
+it('100 001 kr ved tap overstiger de 100 000 kr som ellers godkjennes (VS-U146 punkt 15, MM-U2)', () => {
+  const s = svikt();
+  s.send('TE', vederlagskrav([FAST]));
+  const rad = svarVederlag(
+    s,
+    { P1: { ...DELVIS, hvis_for_sent: 100000 } },
+    { hovedkrav_varslet_i_tide: false }
+  );
+  expect(s.u().forstaatt).toBe(true);
+  const [sv] = rad.data.svar as { standpunkter: Record<string, unknown>[] }[];
+  const tall = sv!.standpunkter.find((p) => p.art === 'beloep')!;
+  expect(tall.hvis_for_sent).toBe(100000);
+  tall.hvis_for_sent = 100001;
+  expect(s.u().forstaatt).toBe(false);
+});
+
+it.each(['linje', 'virkninger', 'upaavirket', 'uten_virkning'])(
+  'beslutningsgrunnlaget i svar på et eget varsel skal ikke lagre %s (OV-U155, MM-U2)',
+  (felt) => {
+    const s = paaberopt();
+    const [v] = varsle(s, '34.4', 'Betong');
+    const rad = s.send('BH', {
+      type: 'brev',
+      svar: [svar('vederlag', v!.varsel, { varslet_i_tide: false }, {}, null)],
+    });
+    expect(s.u().forstaatt).toBe(true);
+    const [sv] = rad.data.svar as { beslutningsgrunnlag?: Record<string, unknown> }[];
+    const grunnlag = (sv!.beslutningsgrunnlag ??= {});
+    expect.soft(grunnlag).not.toHaveProperty(felt);
+    grunnlag[felt] ??= felt === 'linje' ? 'Byggherrens standpunkt: varselet kom for sent.' : [];
+    expect(s.u().forstaatt).toBe(false);
+  }
+);
+
 it('endret rekkefølge for avslag og innsigelse endrer ikke det sendte svaret (MM-U79)', () => {
   const { s, svarbrev } = uavklartOppgjoer();
   const foer = s.u().spor.vederlag.gjeldendeSvar!;
@@ -551,19 +580,39 @@ it('endret rekkefølge for avslag og innsigelse endrer ikke det sendte svaret (M
   const endret = vi
     .spyOn(reglene, 'formrekkefolgen')
     .mockImplementation((...valg) => opprinnelig(...valg).reverse());
+  const beregn = reglene.beregnVederlag;
+  const nyRegel = vi.spyOn(reglene, 'beregnVederlag').mockImplementation((...args) => {
+    const r = beregn(...args);
+    for (const { lag } of r.poster)
+      if (lag.length === 3) {
+        const [a, b] = lag;
+        lag[0] = { ...b!, lag: 1 };
+        lag[1] = { ...a!, lag: 2 };
+      }
+    return r;
+  });
   try {
     const etter = utledJournal(journal, KJERNE);
     expect(etter.forstaatt).toBe(true);
     expect.soft(etter.spor.vederlag.gjeldendeSvar).toEqual(foer);
-    expect(tekst(journal.at(-1))).toBe(tekst(svarbrev));
+    const lest = etter.journal.at(-1);
+    expect(lest?.art === 'dokument' && lest.dokument.brevtekst).toEqual(svarbrev.data.brevtekst);
+    expect.soft(etter.spor.vederlag.gjeldendeSvar?.utregning).toEqual(foer.utregning);
   } finally {
+    nyRegel.mockRestore();
     endret.mockRestore();
   }
 });
 
-it.each(['32.2', '34.1.3', '34.3.3', '34.4'])(
-  'brev og dokument gir samme utfall etter punkt %s (OV-U150)',
-  (hjemmel) => {
+it.each([
+  ['32.2', false],
+  ['34.1.3', false],
+  ['34.3.3', false],
+  ['34.3.3', true],
+  ['34.4', false],
+] as const)(
+  'brev og dokument gir samme utfall etter punkt %s, justering godtatt %s (OV-U150, VS-U158)',
+  (hjemmel, justering) => {
     function forloep(iDokument: boolean) {
       const forholdet = hjemmel === '32.2';
       const s = forholdet ? sak() : paaberopt();
@@ -582,6 +631,12 @@ it.each(['32.2', '34.1.3', '34.3.3', '34.4'])(
         const naa = sakslinjen(s.u());
         expect(naa.vederlag.krav).toEqual(foer.vederlag.krav);
         expect(naa.forhold.svar).toEqual(foer.forhold.svar);
+        expect(naa.forhold.betegnelse).toBe(foer.forhold.betegnelse);
+        expect(naa.vederlag).toMatchObject({
+          har_varsel: foer.vederlag.har_varsel,
+          varselet_staar: foer.vederlag.varselet_staar,
+          betegnelse: foer.vederlag.betegnelse,
+        });
       }
       if (forholdet) {
         s.send('TE', { ...PAABEROPELSE, varsler: [ref] });
@@ -611,21 +666,34 @@ it.each(['32.2', '34.1.3', '34.3.3', '34.4'])(
             : {
                 aksepterer: true,
                 varslet_i_tide: false,
-                ...(hjemmel === '34.3.3' && { godtar_justering: false }),
+                ...(hjemmel === '34.3.3' && { godtar_justering: justering }),
               };
         svarVederlag(s, { P1: postSvar, P2: DELVIS });
       }
       const spor = forholdet ? 'forhold' : 'vederlag';
       const svar = sakslinjen(s.u())[spor].svar;
       expect(svar).not.toBeNull();
-      godta(s, spor);
+      const svartekst = tekst(s.journal.at(-1)!);
+      const godtatt = godta(s, spor);
+      const aksept = tekst(godtatt);
+      if (forholdet) expect(godtatt.data.utsagn).toMatchObject([{ utfall: { forholdet: 'tapt' } }]);
+      if (justering)
+        expect(sakslinjen(s.u()).vederlag.enighet?.oppgjoersformer).toMatchObject([
+          {
+            post: 'P1',
+            oppgjoer: { form: 'enhetspriser', justert: true, begrenset_av: ['34.3.3'] },
+          },
+        ]);
       const u = utledJournal(JSON.parse(JSON.stringify(s.journal)), KJERNE);
       expect(u.forstaatt).toBe(true);
       return {
         svar,
-        enighet: sakslinjen(u).vederlag.enighet,
+        enighet: forholdet ? sakslinjen(u).forhold.betegnelse : sakslinjen(u).vederlag.enighet,
+        brev: [svartekst, aksept].map((b) =>
+          b.match(/(?:[\d ]+ kr|for sent|tapt|godtar|godkjenner|avslår|justeres|regningsarbeid)/gi)
+        ),
         rapport: rapporten([{ sakId: s.journal[0]!.sak_id, lest: u.journal, u }], '2026-10-31')
-          .koene[0]!.vederlag.svar,
+          .koene[0]![spor].svar,
       };
     }
     expect(forloep(true)).toEqual(forloep(false));
