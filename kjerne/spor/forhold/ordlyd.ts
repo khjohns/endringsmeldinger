@@ -80,7 +80,7 @@ export const VARSELENDRINGENES_ORDLYD = {
   bytte: (til: readonly string[], paaberopelsen: string, fra: string | null) =>
     `Totalentreprenøren viser nå til ${til.map((sted, i) => `${skillet(i, til.length)}${sted}`).join('')} som varsel etter punkt 32.2 for påberopelsen i ${paaberopelsen}. Tidligere ${fra === null ? 'var påberopelsen selv varselet' : `viste totalentreprenøren til ${fra}`}.`,
   retting: (varselet: string, dato: string, brevet: string, tidligere: string) =>
-    `Totalentreprenøren oppgir nå at varselet etter punkt 32.2 i ${varselet} ble sendt ${dato}. I ${brevet} oppga totalentreprenøren ${tidligere}.`,
+    `Totalentreprenøren har i ${brevet} oppgitt at varselet etter punkt 32.2 i ${varselet} ble sendt ${tidligere}. Datoen er feil. Varselet ble sendt ${dato}.`,
 };
 
 /** Svaret på forholdet med ordene i brevet (#628). */

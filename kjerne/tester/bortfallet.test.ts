@@ -573,6 +573,23 @@ describe('svaret er subsidiært når påberopelsen det ble regnet mot, er falt b
     }
   );
 
+  it.each([
+    ['avslaatt', ['avslaatt']],
+    ['godkjent', []],
+  ] as const)(
+    'svaret på kravet følger svaret på påberopelsen (%s) også når totalentreprenøren har trukket den, så begge er falt bort',
+    (resultat, ventet) => {
+      const s = sakMedKrav();
+      const svarene = [
+        svaretPaaForholdet(s, resultat),
+        svaretPaaKravet(s, 'vederlag', VEDERLAG_DELVIS[0]),
+      ];
+      s.send('BH', { type: 'brev', svar: svarene });
+      s.send('TE', { type: 'trekk', spor: 'forhold' });
+      expect(s.u().bortfalt.vederlag.subsidiaer).toEqual(ventet);
+    }
+  );
+
   it('et trukket krav følger ikke svaret på påberopelsen sendt senere samme dag', () => {
     const s = sakMedKrav();
     const svarene = [

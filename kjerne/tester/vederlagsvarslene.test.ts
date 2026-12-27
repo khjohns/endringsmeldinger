@@ -113,4 +113,18 @@ describe('varslene om vederlagsjustering i saken (G-1 i BF-52)', () => {
   it('et spor uten varsel eller krav har ingen varsler (U-6 i BF-52)', () => {
     expect(varsleneIVederlaget(paaberopt().u())).toEqual([]);
   });
+
+  it('et varsel etter punkt 34.3.3 sendt før kravet er også det første varselet etter punkt 34.1.2 (VS-U98, #2628)', () => {
+    const s = paaberopt();
+    const brevet = s.send('TE', {
+      type: 'send_varsel',
+      varsler: [{ hjemmel: '34.3.3', arbeid: GRAVING }],
+    });
+    s.send('TE', vederlagskrav(tilbud(125000)));
+    const varselet = { gitt: 'sendt', dokument: brevet.event_id };
+    expect(kort(s)).toEqual([
+      { ...varselet, hjemmel: '34.3.3', arbeid: GRAVING },
+      { ...varselet, hjemmel: '34.1.2' },
+    ]);
+  });
 });
