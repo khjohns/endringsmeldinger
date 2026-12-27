@@ -1,6 +1,7 @@
 import { akseptfristen, sakslinjen } from '../utledning/visning.ts';
 import { rapporten } from '../utledning/rapport.ts';
 import { enighetensVirkning } from '../utledning/predikater.ts';
+import { tidligereInnsigelser } from '../utledning/innsigelser.ts';
 import { lagIVederlaget } from '../spor/vederlag/kommando.ts';
 import { it, expect } from 'vitest';
 import { randomUUID } from 'node:crypto';
@@ -79,6 +80,9 @@ it('bytter og retter varselet uten å endre det sendte svaret (VS-U146 punkt 11 
   );
   expect(les().frist).toEqual(foer.frist);
   expect(les().virkning).toEqual(foer.virkning);
+  expect(tidligereInnsigelser(s.u(), 'vederlag')).toContainEqual(
+    expect.objectContaining({ hjemmel: '34.4', utfall: 'ta_stilling', dokument: svaret.dokument })
+  );
   s.send('TE', {
     type: 'aksept',
     spor: 'vederlag',
@@ -120,6 +124,11 @@ it('bytter og retter varselet uten å endre det sendte svaret (VS-U146 punkt 11 
   const teksten = laast(nyVersjon).join(' ');
   expect(teksten).toContain('19. september 2026');
   expect(teksten).toContain('Totalentreprenøren har opplyst datoen for varselet i brev');
+  expect(s.u().forstaatt).toBe(true);
+  s.send('TE', { type: 'bytte_av_varsel', fra: naa.id, til: [a] });
+  expect(tidligereInnsigelser(s.u(), 'vederlag')).toContainEqual(
+    expect.objectContaining({ hjemmel: '34.4', utfall: 'staar', dokument: svaret.dokument })
+  );
   expect(s.u().forstaatt).toBe(true);
 });
 
