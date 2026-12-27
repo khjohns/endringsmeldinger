@@ -4,6 +4,7 @@
  */
 
 import { beforeAll, describe, expect, it } from 'vitest';
+import { kravposterI } from '../spor/vederlag/format.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
 import {
@@ -33,7 +34,6 @@ import {
   medVarsler,
   oppgjoeret,
   type Sak,
-  svaretBarePaaVarselet,
   svaretPaaKravet,
   svaretPaaVarselet,
   SVIKT,
@@ -139,12 +139,12 @@ describe.each(HJEMLER)('innsigelsen mot varselet etter § %s', (hjemmel) => {
       expect(utfallene(s)).toEqual([staar, maa, null]);
     });
 
-    it('svarer byggherren nei for den eneste kravposten, må byggherren ta stilling til en ny, også uten et trekk (VS-U137 punkt 5 og 12, IV-79)', () => {
-      const { s, varsel, brev } = foerst();
+    it('svarer byggherren nei for den eneste kravposten, er innsigelsen fra varselet gitt opp også for en ny (VS-U146 punkt 12, IV-79)', () => {
+      const { s, varsel } = foerst();
       s.send('TE', kravet(hjemmel, [{ varsel }]));
       s.send('BH', svaretPaaKravet(s, ['i tide']));
       s.send('TE', kravet(hjemmel, [{ id: idene(s)[0], varsel }, { varsel }]));
-      expect(utfallene(s)).toEqual([null, { maaTaStilling: brev }]);
+      expect(utfallene(s)).toEqual([null, null]);
     });
 
     it('er den gitt opp for en ny kravpost, står den fortsatt mot P1, som ikke er tatt med (VS-U137 punkt 12)', () => {
@@ -269,7 +269,10 @@ it.each(['34.1.2', '34.1.3'] as const)(
   'innsigelsen mot varselet etter § %s som er gitt opp i svaret på et krav med en særskilt kravpost, kommer ikke tilbake når kravet trekkes og sendes på nytt (VS-U137 punkt 3)',
   (hjemmel) => {
     const s = sak();
-    const staar = () => innsigelseneFoer(s.u(), 'vederlag').map((i) => i.hjemmel);
+    const innsigelser = () =>
+      [...innsigelseneFoer(s.u(), 'vederlag'), ...uavklarteInnsigelser(s.u(), 'vederlag')].map(
+        (i) => i.hjemmel
+      );
     const krav = {
       type: 'krav',
       spor: 'vederlag',
@@ -313,7 +316,7 @@ it.each(['34.1.2', '34.1.3'] as const)(
     const paaVarselet = svar('vederlag', varsel, { varslet_i_tide: false }, {}, null);
     s.send('BH', { type: 'brev', svar: [paaVarselet] });
     s.send('TE', medVarsel);
-    expect(staar(), 'forutsetning').toEqual([hjemmel]);
+    expect(innsigelser(), 'forutsetning').toEqual([hjemmel]);
     const vurderinger = { hovedkrav_varslet_i_tide: true };
     s.send('BH', {
       type: 'brev',
@@ -325,11 +328,11 @@ it.each(['34.1.2', '34.1.3'] as const)(
         ),
       ],
     });
-    expect(staar(), 'forutsetning').toEqual([]);
+    expect(innsigelser(), 'forutsetning').toEqual([]);
     s.send('TE', TREKKET);
-    expect(staar(), 'etter trekket').toEqual([]);
+    expect(innsigelser(), 'etter trekket').toEqual([]);
     s.send('TE', medVarsel);
-    expect(staar(), 'etter kravet på nytt').toEqual([]);
+    expect(innsigelser(), 'etter kravet på nytt').toEqual([]);
   }
 );
 
@@ -394,12 +397,20 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
     /** Varslene i egne brev. I halvparten av forløpene er det ikke sendt noe etter § 34.1.2. */
     const egneFellesvarsler: Partial<Record<Felles, string>> = {};
     for (const hjemmel of n(2) ? fellesbestemmelsene : (['34.1.3'] as const)) {
-      s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel }] });
+      s.send('TE', {
+        type: 'send_varsel',
+        varsler: [
+          hjemmel === '34.1.3'
+            ? { hjemmel, gjelder: 'Nedsatt produktivitet', utgifter: 'produktivitet' }
+            : { hjemmel },
+        ],
+      });
       egneFellesvarsler[hjemmel] = s.u().spor.vederlag.varsler[hjemmel]!.id;
     }
-    /** VS-U98: uten et eget varsel etter § 34.1.2 er varselet etter § 34.1.3 også det. */
+    let hovedvarsel = egneFellesvarsler['34.1.2'];
+    let saerskiltPost: string | undefined;
     const fellesvarselet = (hjemmel: Felles) =>
-      egneFellesvarsler[hjemmel] ?? egneFellesvarsler['34.1.3']!;
+      hjemmel === '34.1.2' ? hovedvarsel! : egneFellesvarsler['34.1.3']!;
     const varslene = HJEMLER.flatMap((hjemmel) =>
       [1, 2].map((nr) => {
         s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel, arbeid: `Arbeid ${nr}` }] });
@@ -445,7 +456,7 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
           lest
             .filter((i) => i.hjemmel === hjemmel)
             .map(({ gjelder, dokument, ...i }) => [
-              gjelder,
+              hjemmel === '34.1.3' ? fellesvarselet('34.1.3') : gjelder,
               { brev: dokument, maaTaStilling: 'maaTaStilling' in i },
             ])
         );
@@ -487,50 +498,83 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
       trekker: string[] = []
     ) => {
       const valget = (q: Valgt) =>
-        !q.velger || !q.hjemmel ? undefined : q.varsel ? { varsel: q.varsel } : ('kravet' as const);
+        !q.hjemmel ? undefined : q.varsel ? { varsel: q.varsel } : ('kravet' as const);
       const kommando: Data = {
         type: 'krav',
         spor: 'vederlag',
         innhold: {
-          ...(trekker.length ? { trekker } : {}),
-          ...(poster.length && {
-            kravposter: poster.map((q, i) => {
+          ...(trekker.length || (medSaerskilt && !medSaerskiltNaa)
+            ? {
+                trekker: [
+                  ...trekker,
+                  ...(medSaerskilt && !medSaerskiltNaa && saerskiltPost ? [saerskiltPost] : []),
+                ],
+              }
+            : {}),
+          ...(hovedvarsel ? { viser_til: [{ varsel: hovedvarsel }] } : {}),
+          kravposter: [
+            ...poster.map((q, i) => {
               const valgt = valget(q);
               return {
                 ...(q.id && { id: q.id }),
                 beskrivelse: `Arbeid ${i + 1}`,
                 ...oppgjoeret(q.hjemmel),
                 ...(valgt && {
-                  varsel: valgt === 'kravet' ? { art: 'kravet' } : { art: 'gitt', ...valgt },
+                  varsler: [
+                    { hjemmel: q.hjemmel, ...(valgt === 'kravet' ? { kravet: true } : valgt) },
+                  ],
                 }),
               };
             }),
-          }),
-          ...(medSaerskiltNaa && {
-            saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
-          }),
+            ...(medSaerskiltNaa
+              ? [
+                  {
+                    ...(saerskiltPost ? { id: saerskiltPost } : {}),
+                    beskrivelse: 'Nedsatt produktivitet',
+                    saerskilt: 'produktivitet',
+                    oppgjoersform: 'tilbud',
+                    beloep: 40000,
+                    varsler: [{ hjemmel: '34.1.3', varsel: fellesvarselet('34.1.3') }],
+                  },
+                ]
+              : []),
+          ],
         },
       };
       if (s.avvisning('TE', kommando)) return;
       const rad = s.send('TE', kommando, n(3) === 0);
       const id = idene(s);
+      hovedvarsel ??= gjeldende(s).id;
+      if (medSaerskiltNaa) saerskiltPost = id.at(-1)!;
+      const posterMedVarsler = kravposterI(gjeldende(s));
+      const valgteVarsler = poster.map((q, i) =>
+        q.hjemmel ? (q.varsel ?? posterMedVarsler[i].varsler![0].id) : null
+      );
       hendelser.push({
         art: 'krav',
         spor: 'vederlag',
         dag: dagen(rad),
         id: gjeldende(s).id,
-        poster: poster.map((q, i) => ({ id: id[i], hjemmel: q.hjemmel, valg: valget(q) })),
+        poster: poster.map((q, i) => ({
+          id: id[i],
+          hjemmel: q.hjemmel,
+          valg: valgteVarsler[i] ? { varsel: valgteVarsler[i]! } : undefined,
+        })),
         felles: fellesbestemmelsene
           .filter((hjemmel) => hjemmel === '34.1.2' || medSaerskiltNaa)
-          .map((hjemmel) => ({ hjemmel, varsel: fellesvarselet(hjemmel) })),
+          .map((hjemmel) => ({
+            hjemmel,
+            varsel: fellesvarselet(hjemmel),
+            ...(hjemmel === '34.1.3' ? { gjelder: saerskiltPost } : {}),
+          })),
       });
-      naa = poster.map(({ hjemmel, varsel }, i) => ({ id: id[i], hjemmel, varsel }));
+      naa = poster.map(({ hjemmel }, i) => ({ id: id[i], hjemmel, varsel: valgteVarsler[i] }));
       for (const q of naa) kjente.set(q.id, q);
       medSaerskilt = medSaerskiltNaa;
       if (medSaerskilt) saerskilte.add(gjeldende(s).id);
       staarKravet = true;
       kontroller(
-        naa.length ? hva : `${hva} uten kravposter`,
+        naa.length ? hva : `${hva} uten ordinære kravposter`,
         [...naa.map(kaltPost), ...(medSaerskilt ? ['særskilt'] : [])].join(', ')
       );
     };
@@ -540,6 +584,7 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
       const rad = s.send('TE', TREKKET, n(3) === 0);
       hendelser.push({ art: 'trekk', spor: 'vederlag', dag: dagen(rad) });
       naa = [];
+      medSaerskilt = false;
       staarKravet = false;
       kontroller('trekk av kravet');
     };
@@ -585,51 +630,22 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
      * kan byggherren bare gi opp en innsigelse (punkt 3).
      */
     const forventet = ({ krav, uttalelser }: Pick<Svaret, 'krav' | 'uttalelser'>) => {
-      const kravet = hendelser.find((h) => h.art === 'krav' && h.id === krav);
-      const { poster } = kravet as Extract<Hendelse, { art: 'krav' }>;
-      const foer = innsigelseneEtterVedtakene(hendelser).filter(
-        (i) =>
-          poster.some((q) => q.id === i.gjelder) ||
-          i.hjemmel === '34.1.2' ||
-          (i.hjemmel === '34.1.3' && saerskilte.has(krav!))
-      );
-      const sagt = (i: { hjemmel: string; gjelder: string }) =>
-        uttalelser.some((u) => u.hjemmel === i.hjemmel && (u.post ?? u.varsel) === i.gjelder);
+      const kravet = hendelser.find((h) => h.art === 'krav' && h.id === krav) as Extract<
+        Hendelse,
+        { art: 'krav' }
+      >;
       const sierAlt = uttalelser.some((u) => u.hjemmel === '34.1.2');
       const sierOmSaerskilt = uttalelser.some((u) => u.hjemmel === '34.1.3');
-      const girOppIngenting = uttalelser.some(
-        (u) => u.hjemmel === '34.4' && u.iTide && !foer.some((i) => i.gjelder === u.post)
-      );
+      const kanSendes =
+        sierAlt &&
+        (!saerskilte.has(krav!) || sierOmSaerskilt) &&
+        kravet.poster.every(
+          (q) => !q.hjemmel || uttalelser.some((u) => u.hjemmel === q.hjemmel && u.post === q.id)
+        );
       return {
-        kanSendes:
-          !girOppIngenting &&
-          foer.every(sagt) &&
-          sierAlt &&
-          (sierOmSaerskilt || !saerskilte.has(krav!)),
-        enighet: foer.every(sagt) && uttalelser.every((u) => u.iTide),
+        kanSendes,
+        enighet: kanSendes && uttalelser.every((u) => u.iTide || u.hjemmel === '34.4'),
       };
-    };
-    const svarBarePaaVarselet = () => {
-      const kravet = hendelser.filter((h) => h.art === 'krav').at(-1)!;
-      const poster = (kravet as Extract<Hendelse, { art: 'krav' }>).poster.filter(
-        (q) => q.hjemmel !== null && q.valg === 'kravet' && n(3)
-      );
-      const hjemmel = poster[0]?.hjemmel;
-      const valgte = poster.filter((q) => q.hjemmel === hjemmel);
-      if (!hjemmel) return;
-      const sagt = valgte.map(
-        (q) => [q.id, velg(['for sent', 'for sent', 'i tide'] as const)] as const
-      );
-      sendSvaret('svar bare på varselet i kravet', svaretBarePaaVarselet(s, hjemmel, sagt), {
-        krav: kravet.id,
-        bareVarselet: true,
-        uttalelser: sagt.map(([post, x]) => ({
-          hjemmel,
-          post,
-          varsel: null,
-          iTide: x === 'i tide',
-        })),
-      });
     };
     const svarPaaVarselet = () => {
       const [felles, egetVarsel] = velg(Object.entries(egneFellesvarsler) as [Felles, string][]);
@@ -657,38 +673,43 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
       const { poster } = hendelser.flatMap((h) =>
         h.art === 'krav' && h.id === krav.id ? [h] : []
       )[0];
-      const harSaerskilt = 'saerskilt' in krav.innhold && krav.innhold.saerskilt !== undefined;
+      const produktivitet = kravposterI(krav).find((p) => p.saerskilt === 'produktivitet');
+      const harSaerskilt = produktivitet !== undefined;
       const revisjon = s.u().spor.vederlag.gjeldendeSvar;
       const x = poster.map(standpunkt);
       const hoved = standpunkt();
       const omSaerskilt = harSaerskilt ? standpunkt() : 'ikke nevnt';
       const v: Data = {
         ...(hoved === 'ikke nevnt' ? {} : { hovedkrav_varslet_i_tide: hoved === 'i tide' }),
-        ...(harSaerskilt && {
-          produktivitet_aksepterer: true,
-          produktivitet_vurdering: 'godkjent',
-          ...(omSaerskilt === 'ikke nevnt'
-            ? {}
-            : { produktivitet_varslet_i_tide: omSaerskilt === 'i tide' }),
-          ...(omSaerskilt === 'for sent' ? { produktivitet_begrenset_beloep: 10000 } : {}),
-        }),
-        ...(poster.length && {
-          kravposter: poster.map((q, i) => ({
+        kravposter: [
+          ...poster.map((q, i) => ({
             gjelder: q.id,
             aksepterer: true,
             ...(q.hjemmel === '34.3.3' ? { godtar_justering: true } : {}),
             ...(q.hjemmel ? iTide(x[i]) : { vurdering: 'godkjent' }),
           })),
-        }),
+          ...(produktivitet
+            ? [
+                {
+                  gjelder: produktivitet.id,
+                  aksepterer: true,
+                  vurdering: 'godkjent',
+                  ...(omSaerskilt === 'ikke nevnt'
+                    ? {}
+                    : { saerskilt_varslet_i_tide: omSaerskilt === 'i tide' }),
+                  ...(omSaerskilt === 'for sent' ? { begrenset_beloep: 10000 } : {}),
+                },
+              ]
+            : []),
+        ],
       };
       const paaberopelse = s.u().spor.forhold.gjeldendeKrav;
-      const staar = innsigelseneFoer(s.u(), 'vederlag', krav.id);
       let resultat: Data;
       try {
-        resultat = regnUtSvar('vederlag', v, { krav, paaberopelse, staar }, KJERNE.regler) as Data;
+        resultat = regnUtSvar('vederlag', v, { krav, paaberopelse }, KJERNE.regler) as Data;
       } catch (feil) {
-        if (feil instanceof UgyldigVurdering) return;
-        throw feil;
+        if (!(feil instanceof UgyldigVurdering)) throw feil;
+        resultat = {};
       }
       const innhold = svar('vederlag', krav.id, v, resultat);
       const kommando: Data = revisjon
@@ -699,7 +720,14 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
           const om = hjemmel === '34.1.2' ? hoved : omSaerskilt;
           return om === 'ikke nevnt'
             ? []
-            : [{ hjemmel, varsel: fellesvarselet(hjemmel), iTide: om === 'i tide' }];
+            : [
+                {
+                  hjemmel,
+                  varsel: fellesvarselet(hjemmel),
+                  ...(hjemmel === '34.1.3' ? { gjelder: produktivitet?.id } : {}),
+                  iTide: om === 'i tide',
+                },
+              ];
         }),
         ...poster.flatMap((q, i) =>
           x[i] === 'ikke nevnt' || !q.hjemmel
@@ -743,7 +771,7 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
         const { id } = velg(naa);
         send('trekk av en kravpost', uendret(naa.filter((q) => q.id !== id)), medSaerskilt, [id]);
       } else if (valg === 7) send('samme krav i ny versjon', uendret(naa), medSaerskilt);
-      else if (valg <= 10) svarBarePaaVarselet();
+      else if (valg <= 10) svarPaaVarselet();
       else trekk();
     }
   }
@@ -776,14 +804,13 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
   it('har prøvd hver type hendelse', () => {
     const hver = [
       'krav',
-      'krav uten kravposter',
+      'krav uten ordinære kravposter',
       'krav med kravposter fra før',
       'nytt varsel for en kravpost',
       'ny kravpost',
       'trekk av en kravpost',
       'trekk av kravet',
       'svar på varselet',
-      'svar bare på varselet i kravet',
       'svar på kravet',
     ];
     expect(hver.filter((x) => !proevd.has(x))).toEqual([]);
