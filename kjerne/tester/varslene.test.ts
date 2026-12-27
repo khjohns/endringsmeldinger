@@ -637,7 +637,7 @@ describe('varselet etter § 33.4 sendt fra appen (VS-U15)', () => {
       tittel: TITTEL,
       svarPaaPaaberopelsen: null,
       datoopplysninger: [],
-      sisteKunnskapsdato: null,
+      kunnskapsdatoer: {},
       subsidiaer: { vederlag: [], frist: [] },
       avklartVedFrafall: false,
       innsigelseneFoer: { forhold: [], vederlag: [], frist: [], uavklart: [] },

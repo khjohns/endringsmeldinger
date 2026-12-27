@@ -31,7 +31,7 @@ import {
 
 /**
  * Varselet kravposten viser til: brevet av 12. oktober, et annet varsel fra før innsigelsen, et varsel
- * sendt senere i forløpet (`varsle`), et tidligere krav eller kravet selv. «Uendret» sier ikke noe om varselet, så valget fra forrige versjon står. En kravpost med fast sum
+ * sendt senere i forløpet (`varsle`), et tidligere krav eller kravet selv. «Uendret» viser til varselet fra forrige versjon. En kravpost med fast sum
  * trenger ikke varsel.
  */
 export type Valg =

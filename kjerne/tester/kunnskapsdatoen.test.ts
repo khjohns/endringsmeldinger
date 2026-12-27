@@ -112,7 +112,13 @@ describe('datoen i brevet med varselet (VS-U86 punkt 12 og 13, VS-U82)', () => {
       `2 Varsel om særskilt vederlagsjustering\n\nTotalentreprenøren varsler særskilt krav om justering av vederlaget for ${PRODUKTIVITET} på annet arbeid etter NS 8407 punkt\u00a034.1.3 annet og tredje ledd. Varselet gjelder utgiftene «${PRODUKTIVITET}». ${OPPGIR('28. september 2026')}`,
     ]);
     expect(s.u().kunnskapsdatoer).toEqual([
-      { id: utsagn.id, dokument: rad.event_id, dato: '2026-09-28', blirSiste: true },
+      {
+        id: utsagn.id,
+        varsel: utsagn.id,
+        dokument: rad.event_id,
+        dato: '2026-09-28',
+        blirSiste: true,
+      },
     ]);
   });
 
@@ -250,7 +256,7 @@ describe('det egne brevet som supplerer eller endrer datoen (VS-U86 punkt 14, MM
       'Byggherren gjør gjeldende at det særskilte varselet kom for sent',
       'Byggherren godkjenner etter dette: 10\u00a0000\u00a0kr',
       OPPGIR('15. september 2026'),
-      'Svaret nedenfor for den særskilte vederlagsjusteringen gjelder bare dersom',
+      'Svaret nedenfor for P1 gjelder bare dersom',
     ].map((ordene) => brevet.indexOf(ordene));
     expect(stedene).not.toContain(-1);
     expect(stedene).toEqual([...stedene].sort((a, b) => a - b));

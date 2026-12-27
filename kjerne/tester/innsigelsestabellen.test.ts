@@ -215,15 +215,6 @@ describe.each(HJEMLER)('ett varsel etter § %s for flere kravposter', (hjemmel) 
     f.gir({ P1: { maaTaStilling: brev }, fylling: IKKE });
   });
 
-  it('IV-64: innsigelsen sto i svaret bare på varselet i kravet', () => {
-    const f = kravetErVarselet();
-    const brev = f.svarPaaVarselet({ P1: 'for sent' });
-    f.svar({ P1: 'for sent' });
-    f.trekk();
-    f.krav({ P1: 'første krav', fylling: 'første krav' });
-    f.gir({ P1: { staar: brev }, fylling: { maaTaStilling: brev } });
-  });
-
   it('IV-65 når varselet var et eget brev: det nye kravet er selv varselet', () => {
     const { f, maa } = trukket();
     f.krav({ P1: 'kravet', fylling: 'kravet' });
@@ -308,13 +299,13 @@ describe.each(HJEMLER)('ett varsel etter § %s for flere kravposter', (hjemmel) 
     f.gir({ spunting: staar, P1: staar, P2: { staar: nytt } });
   });
 
-  it('IV-79: byggherren svarer nei for alle kravpostene, og må ta stilling til P4 med det samme varselet (VS-U137 punkt 5 og 12)', () => {
+  it('IV-79: byggherren svarer nei for alle kravpostene, og den tidligere innsigelsen står ikke mot P4 (VS-U146 punkt 12)', () => {
     const f = forloep(hjemmel);
-    const brev = f.svarPaaVarselet();
+    f.svarPaaVarselet();
     f.krav(med('P1', 'P2', 'fylling'));
     f.svar({ P1: 'i tide', P2: 'i tide', fylling: 'i tide' });
     f.krav(med('P1', 'P2', 'fylling', 'P4'));
-    f.gir({ P1: IKKE, P2: IKKE, fylling: IKKE, P4: { maaTaStilling: brev } });
+    f.gir({ P1: IKKE, P2: IKKE, fylling: IKKE, P4: IKKE });
   });
 
   it('IV-80: innsigelsen i svaret bare på varselet er gitt opp bare for P1, og byggherren må ta stilling til P4 (IM-07)', () => {
@@ -400,13 +391,4 @@ describe.each(HJEMLER)('forløp A: to svar samme dag (§ %s)', (hjemmel) => {
       );
     }
   );
-});
-
-it('IV-73: kravet i IV-72 trekkes før byggherren har svart på det', () => {
-  const f = forloep('34.4', { bareFasiten: true });
-  f.krav({ P1: 'kravet', P2: 'kravet' });
-  const brev = f.svarPaaVarselet({ P1: 'for sent' });
-  f.trekk();
-  f.krav({ P1: 'første krav', P2: 'første krav' });
-  f.gir({ P1: { staar: brev }, P2: IKKE });
 });

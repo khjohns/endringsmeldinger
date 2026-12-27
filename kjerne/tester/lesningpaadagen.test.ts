@@ -22,7 +22,6 @@ import {
   idene,
   kravet,
   type Post,
-  svaretBarePaaVarselet,
   svaretPaaKravet,
   svaretPaaVarselet,
 } from './innsigelsessak.ts';
@@ -254,23 +253,17 @@ describe('tilfeldige forløp i alle sporene', () => {
       },
       () => {
         const krav = s.u().spor.frist.gjeldendeKrav;
-        const alene = varselet !== null && (!krav || n(2) === 0);
+        const alene = varselet !== null && !krav;
         if (!alene) return null;
         const iTide = n(2) === 0;
-        const iKravet = krav?.id === varselet;
-        const brev = send(
-          'BH',
-          iKravet ? 'svar bare på varselet i fristkravet' : 'svar på varselet',
-          {
-            type: 'brev',
-            svar: [
-              {
-                ...svar('frist', varselet!, { varslet_i_tide: iTide }, {}, null),
-                ...(iKravet ? { bare_varselet: true } : {}),
-              },
-            ],
-          }
-        );
+        const brev = send('BH', 'svar på varselet', {
+          type: 'brev',
+          svar: [
+            {
+              ...svar('frist', varselet!, { varslet_i_tide: iTide }, {}, null),
+            },
+          ],
+        });
         if (brev) svarer(brev, null, [{ hjemmel: '33.4', varsel: varselet, iTide }]);
         return brev;
       },
@@ -296,7 +289,6 @@ describe('tilfeldige forløp i alle sporene', () => {
             {
               krav,
               paaberopelse: s.u().spor.forhold.gjeldendeKrav,
-              staar: innsigelseneFoer(s.u(), 'frist'),
               foresporsel: foresporselForFristsvar(s.u()),
             },
             KJERNE.regler
@@ -338,15 +330,7 @@ describe('tilfeldige forløp i alle sporene', () => {
       () =>
         forholdet().krav.length ? send('TE', 'vederlagskrav', kravet(hjemmel, kravposter())) : null,
       () => send('TE', 'trekk av vederlagskravet', { type: 'trekk', spor: 'vederlag' }),
-      () => {
-        if (!gjeldendeEllerNull()) return null;
-        const post = velg(idene(s));
-        return send(
-          'BH',
-          'svar bare på varselet i vederlagskravet',
-          svaretBarePaaVarselet(s, hjemmel, [[post, velg(['for sent', 'i tide'] as const)]])
-        );
-      },
+
       () => {
         if (!gjeldendeEllerNull()) return null;
         const x = idene(s).map(() => velg(['for sent', 'i tide', 'ikke nevnt'] as const));
@@ -382,13 +366,11 @@ describe('tilfeldige forløp i alle sporene', () => {
     const hver = [
       ...FALLER_BORT,
       'aksept av avslaget',
-      'svar bare på varselet i fristkravet',
       'svar på varselet',
       'svar på fristkravet',
       'svar på fristkravet etter en forespørsel',
       'forespørsel om fristkravet',
       'begrunnelse for å vente med kravet',
-      'svar bare på varselet i vederlagskravet',
       'svar på vederlagskravet',
       'svar på varselet for kravposten',
       'avslag av forholdet',

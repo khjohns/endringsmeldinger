@@ -226,7 +226,7 @@ describe('regelen (IM-01 til IM-09)', () => {
 });
 
 describe('hva fristen regnes fra (IM-10 til IM-15)', () => {
-  it.each(['33.4', '34.1.2', '34.1.3'] as const)(
+  it.each(['33.4', '34.1.2'] as const)(
     'IM-10, IM-11 og IM-49 (lesning 5): kravet trekkes, og det nye er selv varselet etter § %s. Byggherren må ta stilling',
     (hjemmel) => {
       const f = forSent(hjemmel);
@@ -235,6 +235,13 @@ describe('hva fristen regnes fra (IM-10 til IM-15)', () => {
       expect(f.gir()).toEqual({ maaTaStilling: f.dokument });
     }
   );
+
+  it('IM-10 og IM-49: en ny særskilt kravpost som selv er et nytt varsel har ingen stående innsigelse (VS-U146 punkt 8, 9 og 13)', () => {
+    const f = forSent('34.1.3');
+    f.s.send('TE', trekk('vederlag'));
+    f.s.send('TE', FELLES['34.1.3'].krav);
+    expect(f.gir()).toBe(IKKE);
+  });
 
   it('IM-10 og IM-49: svarer byggherren at det nye varselet etter § 34.1.2 kom i tide, er innsigelsen gitt opp (VS-U137 punkt 12)', () => {
     const f = forSent('34.1.2');

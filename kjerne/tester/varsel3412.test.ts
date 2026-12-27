@@ -325,13 +325,13 @@ describe('standpunkt etter punkt 34.1.2 i svaret på varselet (VS-U100)', () => 
     const lagret = (rad.data.svar as Data[])[0];
     lagret.standpunkter = [];
     const grunnlag = lagret.beslutningsgrunnlag as Data;
-    grunnlag.virkninger = (grunnlag.virkninger as Data[]).filter(() => false);
+    grunnlag.virkninger = [];
     delete grunnlag.uten_virkning;
     const u = s.u();
     expect(u.forstaatt).toBe(false);
     expect(u.begrensninger).toContainEqual({
       hendelse: rad.event_id,
-      grunn: 'svaret på varselet etter punkt 34.4 har ikke standpunktet til varselet',
+      grunn: '$.svar[0].standpunkter: har færre enn 1 elementer',
     });
   });
 

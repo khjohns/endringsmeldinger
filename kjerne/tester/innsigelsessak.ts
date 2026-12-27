@@ -97,12 +97,7 @@ export function svaretPaaKravet(
   const paaberopelse = s.u().spor.forhold.gjeldendeKrav;
   let resultat: Data;
   try {
-    resultat = regnUtSvar(
-      'vederlag',
-      v,
-      { krav, paaberopelse, staar: innsigelseneFoer(s.u(), 'vederlag', krav.id) },
-      KJERNE.regler
-    );
+    resultat = regnUtSvar('vederlag', v, { krav, paaberopelse }, KJERNE.regler);
   } catch (feil) {
     if (!proevAvvisning || !(feil instanceof UgyldigVurdering)) throw feil;
     resultat = {};

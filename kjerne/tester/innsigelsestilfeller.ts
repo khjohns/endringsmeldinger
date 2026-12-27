@@ -63,7 +63,6 @@ export function svaret(s: Sak, spor: Spor, vurderinger: Data): Data {
     {
       krav,
       paaberopelse: spor === 'forhold' ? krav : u.spor.forhold.gjeldendeKrav,
-      staar: innsigelseneFoer(u, spor, krav.id),
       ...(spor === 'frist' ? { foresporsel: foresporselForFristsvar(u) } : {}),
     },
     KJERNE.regler
@@ -290,7 +289,11 @@ export const TILFELLENE: Record<
     staar: () => etter(forSent('33.6.2'), ['TE', FELLES['33.6.2'].nyVersjon]),
   },
   '34.1.2': etterKravet('34.1.2'),
-  '34.1.3': etterKravet('34.1.3'),
+  '34.1.3': {
+    spor: 'vederlag',
+    staar: etterKravet('34.1.3').staar,
+    vises: etterKravet('34.1.3').ta_stilling,
+  },
   '34.3.3': forKravpostene('34.3.3'),
   '34.4': forKravpostene('34.4'),
 };
