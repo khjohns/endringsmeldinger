@@ -225,8 +225,6 @@ export function innsigelseneEtterVedtakene(hendelser: readonly Hendelse[]): Inns
       if (staar.length) return gir(staar, false);
       return gir([...motVarselet, ...motEtAnnet], true);
     }
-    // Byggherren har sagt i et svar bare på varselet at det kom i tide.
-    if (eget(q.hjemmel, null, q.varsel)) return null;
     return motEtAnnet.length ? gir(motEtAnnet, true) : null;
   };
 

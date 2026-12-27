@@ -239,11 +239,11 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
       // OV-U137 og OV-U138: «Krevd» gjengir kravet, og oppgjørsformen byggherren mener, står der
       // det godkjente beløpet ellers står.
       `2 Vederlagsjustering\n\n${ruteneForP1(
-        'Oppgjør Byggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd) og mener at kontraktens enhetspriser er anvendelige for P1 (punkt\u00a034.3.1). Enhetspriser'
+        'Oppgjør Byggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd) og mener at kontraktens enhetspriser er anvendelige for P1 (punkt\u00a034.3.1).\n\nGodkjent Kontraktens enhetspriser'
       )}`,
       '3 Forbehold\n\nByggherrens forbehold',
     ]);
-    const b = (rad.data.svar as Data[])[0].beslutningsgrunnlag as Data;
+    const b = s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag;
     expect(b.sammenfall).toBe(false);
     expect(b.linje).toBe('Byggherrens standpunkt: tilbudet ikke akseptert (punkt\u00a034.2.2).');
   });
@@ -1155,7 +1155,7 @@ describe('forbeholdet når forholdet ikke er besvart (GR-U26)', () => {
       ],
     });
     expect(laast(rad)[0]).toBe(FORHOLDET_UBESVART);
-    const b = (rad.data.svar as Data[])[0].beslutningsgrunnlag as Data;
+    const b = s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag;
     expect(b.sammenfall, 'forbeholdet er ikke et vilkår etter HF-U7').toBe(true);
     expect(enighetensVirkning(s.u(), 'vederlag'), 'grunnlaget er ikke avklart (GR-U7)').toBe(
       'betinget'
@@ -1194,7 +1194,7 @@ describe('oppgjør som fast sum (LV-U31, LV-U32)', () => {
     });
     return {
       tekst: laast(rad).slice(2, 6),
-      b: (rad.data.svar as Data[])[1].beslutningsgrunnlag as Data,
+      b: s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag,
     };
   };
 
@@ -1613,7 +1613,18 @@ describe('når kravene er avgjort, er det en opplysning og ingen sperre (MM-U34 
     expect(s.avvist('TE', { type: 'trekk', spor: 'vederlag' })).toBeNull();
     expect(s.avvist('TE', vederlagskrav)).toBeNull();
     expect(s.avvist('BH', revisjonAvVederlaget(s))).toBeNull();
-    expect(s.avvist('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.3' }] })).toBeNull();
+    expect(
+      s.avvist('TE', {
+        type: 'send_varsel',
+        varsler: [
+          {
+            hjemmel: '34.1.3',
+            gjelder: 'Nedsatt produktivitet ved fundamentering',
+            utgifter: 'produktivitet',
+          },
+        ],
+      })
+    ).toBeNull();
     // VS-U146 punkt 19: påberopelsen kan trekkes også når byggherren har godkjent forholdet.
     expect(s.avvist('TE', { type: 'trekk', spor: 'forhold' })).toBeNull();
   });

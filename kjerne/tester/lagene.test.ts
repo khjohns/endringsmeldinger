@@ -13,7 +13,7 @@ import type { Handling } from './klient.ts';
 import { plassene } from '../frosset/byggeklosser.ts';
 import { kroner } from '../frosset/tekst.ts';
 import { vederlagssvaret } from '../spor/vederlag/visning.ts';
-import { krevdProduktivitet, kravposterI, utregningIVederlaget } from '../spor/vederlag/format.ts';
+import { kravposterI, utregningIVederlaget } from '../spor/vederlag/format.ts';
 
 async function utledning(steg: Handling[]) {
   const forloep: Forloep = { id: 'lagene', rader: [], start: null, steg, kontroller: [] };
@@ -205,18 +205,19 @@ describe('svaret på kravet med posten etter § 34.1.3 gjennom klienten (BF-44, 
     ]);
     expect(svar.beslutningsgrunnlag.linje).toBe(
       'Byggherrens standpunkt: prinsipalt varselet etter punkt\u00a034.1.2 kom for sent, ' +
-        `subsidiært godkjent med ${kroner(100000)} for justeringen ellers, begrenset etter punkt\u00a0` +
-        `34.1.3 til ${kroner(10000)}, videre subsidiært godkjent med ${kroner(30000)} for ` +
-        'særskilt justering (punkt\u00a034.1.3 annet ledd).'
+        `subsidiært godkjent med ${kroner(100000)} for P1, begrenset etter punkt\u00a0` +
+        `34.1.3 til ${kroner(10000)} for P2, videre subsidiært godkjent med ${kroner(30000)} for P2.`
     );
   });
 
-  it('et krav med bare posten har ingen kravpost (OV-U23)', async () => {
+  it('et krav med bare den særskilte posten har én kravpost (OV-U152)', async () => {
     const u = await utledning([
       paaberopelse,
       { handling: 'krav', spor: 'vederlag', produktivitet: 40000, navn: 'K-v1' },
     ]);
     const krav = u.spor.vederlag.gjeldendeKrav!;
-    expect([kravposterI(krav).length, krevdProduktivitet(krav)]).toEqual([0, 4000000n]);
+    expect(kravposterI(krav)).toEqual([
+      expect.objectContaining({ saerskilt: 'produktivitet', beloep: 40000 }),
+    ]);
   });
 });

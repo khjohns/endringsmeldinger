@@ -24,6 +24,8 @@ type Data = Record<string, unknown>;
 
 const forstaatt = (rader: Journalrad[]) =>
   utled(lesJournal(rader, KJERNE.leserformat), GJELDENDE_REGLER).forstaatt;
+const grunner = (rader: Journalrad[]) =>
+  utled(lesJournal(rader, KJERNE.leserformat), GJELDENDE_REGLER).begrensninger.map((b) => b.grunn);
 
 /** En ny rad etter journalen, fra parten, med `data`. */
 const rad = (journal: Journalrad[], part: 'TE' | 'BH', data: Data): Journalrad => {
@@ -181,10 +183,13 @@ describe('sammenfallet må stemme med standpunktene i brevet (MM-U43 punkt 8, #3
   it('et avslag lagret med sammenfall er ikke forstått; kontrollsak: slik kjernen skrev det', async () => {
     const { k, journal } = await medAvslaget();
     const med = endre(journal, k, 'S-v1', (e) => {
-      (e.beslutningsgrunnlag as Data).sammenfall = true;
+      e.godkjenner_hele_kravet = true;
     });
     expect(forstaatt(journal)).toBe(true);
     expect(forstaatt(med)).toBe(false);
+    expect(grunner(med)).toEqual([
+      'vederlagssvarets godtakelse stemmer ikke med kravet og tidligere svar',
+    ]);
   });
 });
 
@@ -212,16 +217,26 @@ describe('formen på merkingen og utsagnene som viser til et annet element', () 
 });
 
 describe('en virkning i et registrert svar gjelder et standpunkt i svaret (OV-U4)', () => {
+  // VS-U165: bare fristsvaret lagrer virkningene.
+  async function medFristsvaret() {
+    const bane = minnebane();
+    const k = await bygg(bane, ['forlop_a']);
+    return { k, journal: await bane.journal() };
+  }
   it.each<[string, (k: Kjoering) => string]>([
-    ['et krav', (k) => k.navn.id('K-v1')],
+    ['et krav', (k) => k.navn.id('K-f1')],
     ['en ID som ikke finnes', () => randomUUID()],
   ])('en virkning for %s er ikke forstått', async (_navn, id) => {
-    const { k, journal } = await medAvslaget();
-    const med = endre(journal, k, 'S-v1', (e) => {
+    const { k, journal } = await medFristsvaret();
+    const med = endre(journal, k, 'S-f1', (e) => {
       const b = e.beslutningsgrunnlag as { virkninger: Data[] };
       b.virkninger.unshift({ standpunkt: id(k), lag: 1 });
     });
+    expect(forstaatt(journal), 'kontrollsak').toBe(true);
     expect(forstaatt(med)).toBe(false);
+    expect(grunner(med)).toContainEqual(
+      expect.stringContaining('virkningen gjelder et standpunkt svaret ikke har')
+    );
   });
 });
 
