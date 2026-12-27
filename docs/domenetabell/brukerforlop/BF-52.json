@@ -271,16 +271,15 @@
           "rolle": "forutsetning",
           "kilde": [
             "OV-U89",
-            "OV-U135",
-            "VS-U48"
+            "VS-U164",
+            "VS-U48",
+            "VS-U146"
           ],
           "forventet": {
             "handlinger.TE": {
               "inneholder": [
                 "sende_varsel:34.3.3",
-                "sende_varsel:34.4"
-              ],
-              "mangler": [
+                "sende_varsel:34.4",
                 "sende_varsel:vederlag",
                 "sende_varsel:34.1.3"
               ]
@@ -298,7 +297,7 @@
         {
           "rolle": "mal",
           "kilde": [
-            "OV-U135"
+            "VS-U146"
           ],
           "prov": {
             "handling": "varsel",
@@ -306,8 +305,7 @@
             "hjemmel": "34.1.3"
           },
           "forventet": {
-            "avvist": true,
-            "regel": "SAERSKILT_VARSEL_GITT_I_KRAVET"
+            "avvist": false
           }
         }
       ],
@@ -322,9 +320,9 @@
           ]
         },
         {
-          "tekst": "TE ser ved varselet i brev 3 hvilke utgifter datoen gjelder, og at det særskilte varselet ikke kan sendes på nytt (steg 5, U-7, D-5).",
+          "tekst": "TE ser ved varselet i brev 3 hvilke utgifter datoen gjelder, og at totalentreprenøren kan sende et nytt særskilt varsel (steg 5, U-7, D-5).",
           "kilde": [
-            "OV-U135",
+            "VS-U146",
             "VS-U85"
           ]
         },
