@@ -723,9 +723,9 @@ sted = [
   "kjerne/utledning/visning.ts:betegnelse",
   "kjerne/utledning/visning.ts:etiketter",
 ]
-belegg = ["MM-U30", "OV-U125", "GR-U7", "HF-U23"]
+belegg = ["MM-U30", "OV-U125", "GR-U7", "HF-U23", "MM-U78"]
 utfall = "med videre"
-endring = "«Enige» blir et ord for sammenfall, for løsningen sier ikke at partene er enige («Felles» i VS-U146)."
+endring = "«Enige» blir et ord for sammenfall, for løsningen sier ikke at partene er enige («Felles» i VS-U146). Er kravet falt bort, vises «Falt bort», også når saken er avsluttet (MM-U78)."
 grunn = "Merket om at løsningen vurderte svaret ved registreringen, faller (OV-U150 punkt 1)."
 dekning = "mangler"
 i_det_nye = "Status og visning: Betegnelsene for sporene er ikke med."
