@@ -4,11 +4,11 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { kravposterI } from '../spor/vederlag/format.ts';
-import { kravposteneSomVarsler } from '../spor/vederlag/kommando.ts';
-import { kravpostvarslene, varseletForKravposten } from '../spor/vederlag/utledning.ts';
+import { kravposterI, stedetForVarselet } from '../spor/vederlag/format.ts';
+import { varseletForKravposten } from '../spor/vederlag/utledning.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { type Data, laast, PAABEROPELSE, sak, svar } from './brevsak.ts';
+import { svaretPaaKravet } from './innsigelsessak.ts';
 
 const P1 = (oppgjoersform: string, rest: Data = {}) => ({
   betegnelse: 'P1',
@@ -24,33 +24,17 @@ const fraLoesningen = (post: Data) => ({
 });
 const kravet = (rad: { data: Data }) => (rad.data.krav as Data[])[0].id as string;
 const kravversjonen = (u: Utledning, id: string) => u.spor.vederlag.krav.find((k) => k.id === id)!;
-const postenI = (u: Utledning, id: string) => kravposterI(kravversjonen(u, id))[0].id;
 
-const bareVarselet = (gjelder: string, post: string) => ({
+const bareVarselet = (gjelder: string, vurderinger: Data = { varslet_i_tide: false }) => ({
   type: 'brev',
-  svar: [
-    {
-      ...svar(
-        'vederlag',
-        gjelder,
-        { kravposter: [{ gjelder: post, varslet_i_tide: false }] },
-        {},
-        null
-      ),
-      bare_varselet: true,
-    },
-  ],
+  svar: [svar('vederlag', gjelder, vurderinger, {}, null)],
 });
 
-/** Innledningen i svaret bare på varselet. */
-const IKKE_TATT_STILLING = (kravet: string) =>
-  `Byggherren har ikke tatt stilling til totalentreprenørens krav om justering av vederlaget i ${kravet}.`;
-
-describe('svaret bare på varselet i en kravversjon som ikke selv er varselet (VS-U113)', () => {
-  it('svaret bare på varselet i K2 med bare standpunktet til justeringen sier at varselet ble gitt i K1 (VS-U113, VS-U110)', () => {
+describe('svaret på varselet når kravet bygger på det (VS-U146 punkt 16)', () => {
+  it('svaret bare på varselet om justering fra K1 avvises når K2 bygger på det (VS-U146 punkt 16)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
-    const justert = (beskrivelse: string) => ({
+    const justert = (beskrivelse: string, varsel?: string) => ({
       type: 'krav',
       spor: 'vederlag',
       innhold: {
@@ -61,32 +45,16 @@ describe('svaret bare på varselet i en kravversjon som ikke selv er varselet (V
             oppgjoersform: 'enhetspriser',
             justert: true,
             enhetspris: '100 kr per enhet',
+            ...(varsel ? { varsler: [{ hjemmel: '34.3.3', varsel }] } : {}),
           },
         ],
       },
     });
     s.send('TE', justert('Riving'));
-    const k2 = kravet(s.send('TE', justert('Riving og bortkjøring')));
-    const p = postenI(s.u(), k2);
-    const tekst = laast(
-      s.send('BH', {
-        type: 'brev',
-        svar: [
-          {
-            ...svar(
-              'vederlag',
-              k2,
-              { kravposter: [{ gjelder: p, godtar_justering: true }] },
-              {},
-              null
-            ),
-            bare_varselet: true,
-          },
-        ],
-      })
-    ).join(' ');
-    expect(tekst).toContain(
-      `Byggherren svarer bare på varselet for P1, som ble gitt i brev 2 av 3. oktober 2026. ${IKKE_TATT_STILLING('brev 3 av 4. oktober 2026')}`
+    const varsel = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0].varsler![0].id;
+    s.send('TE', justert('Riving og bortkjøring', varsel));
+    expect(s.avvist('BH', bareVarselet(varsel, { godtar_justering: true }))).toBe(
+      'KRAVET_BYGGER_PAA_VARSELET'
     );
   });
 
@@ -95,44 +63,51 @@ describe('svaret bare på varselet i en kravversjon som ikke selv er varselet (V
     const s = sak();
     s.send('TE', PAABEROPELSE);
     const k1 = kravet(s.send('TE', fraLoesningen(P1(iK1))));
+    const varsel = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0].varsler?.[0]?.id;
     const k2 = kravet(
-      s.send('TE', fraLoesningen(P1('regningsarbeid', { beskrivelse: 'Riving og bortkjøring' })))
+      s.send(
+        'TE',
+        fraLoesningen(
+          P1('regningsarbeid', {
+            beskrivelse: 'Riving og bortkjøring',
+            ...(varsel ? { varsler: [{ hjemmel: '34.4', varsel }] } : {}),
+          })
+        )
+      )
     );
     return { s, k1, k2 };
   }
 
-  it('K1 er varselet for P1: byggherren kan svare bare på varselet i K2, og brevet sier at det ble gitt i K1 (VS-U113)', () => {
+  it('K1 er varselet for P1: byggherren svarer på det i svaret på K2 (VS-U146 punkt 16)', () => {
     const { s, k1, k2 } = medToVersjoner();
     const u = s.u();
-    const p = postenI(u, k2);
-    const tidligere = [kravversjonen(u, k1)];
-    expect(kravpostvarslene(kravversjonen(u, k2), tidligere)).toEqual({});
-    expect(varseletForKravposten(u, kravversjonen(u, k2), p)).toBe(k1);
-    expect(kravposteneSomVarsler(u, k2)).toEqual([{ id: p, hjemmel: '34.4' }]);
-    const rad = s.send('BH', bareVarselet(k2, p));
-    const tekst = laast(rad).join(' ');
-    expect(tekst).toContain(
-      `Byggherren svarer bare på varselet for P1, som ble gitt i brev 2 av 3. oktober 2026. ${IKKE_TATT_STILLING('brev 3 av 4. oktober 2026')}`
+    const v1 = varseletForKravposten(kravposterI(kravversjonen(u, k1))[0], '34.4')!;
+    const v2 = varseletForKravposten(kravposterI(kravversjonen(u, k2))[0], '34.4')!;
+    expect(v2.id).toBe(v1.id);
+    expect(stedetForVarselet(v2)).toBe(kravversjonen(u, k1).dokument);
+    expect(s.avvist('BH', bareVarselet(v2.id))).toBe('KRAVET_BYGGER_PAA_VARSELET');
+    const rad = s.send('BH', svaretPaaKravet(s, ['for sent']));
+    expect(laast(rad).join(' ')).toContain(
+      'Innsigelsen gjelder varselet i brev 2 av 3. oktober 2026.'
     );
     // LV-U49: «Deres ref.» viser også til brevet med varselet.
     expect(rad.data.deres_ref).toEqual(['K201-KOE-017-02', 'K201-KOE-017-03']);
   });
 
-  it('kontrollsak: med P1 til fast sum i K1 er K2 varselet, og svaret bare på varselet i K2 godtas', () => {
+  it('kontrollsak: med P1 til fast sum i K1 er K2 varselet, og et eget svar på det avvises (VS-U146 punkt 16)', () => {
     const { s, k2 } = medToVersjoner('tilbud');
     const u = s.u();
-    const p = postenI(u, k2);
-    expect(varseletForKravposten(u, kravversjonen(u, k2), p)).toBe(k2);
-    expect(kravposteneSomVarsler(u, k2)).toEqual([{ id: p, hjemmel: '34.4' }]);
-    expect(s.avvisning('BH', bareVarselet(k2, p))).toBeNull();
+    expect(
+      stedetForVarselet(varseletForKravposten(kravposterI(kravversjonen(u, k2))[0], '34.4')!)
+    ).toBe(kravversjonen(u, k2).dokument);
+    const varsel = varseletForKravposten(kravposterI(kravversjonen(u, k2))[0], '34.4')!;
+    expect(s.avvist('BH', bareVarselet(varsel.id))).toBe('KRAVET_BYGGER_PAA_VARSELET');
   });
 
-  it('fastholder: svaret bare på varselet i K1 avvises når K2 er sendt (`FEIL_KRAVREFERANSE`)', () => {
+  it('svaret bare på varselet i K1 avvises når K2 bygger på det (VS-U146 punkt 16)', () => {
     const { s, k1 } = medToVersjoner();
     const u = s.u();
-    expect(s.avvisning('BH', bareVarselet(k1, postenI(u, k1)))).toEqual({
-      regel: 'FEIL_KRAVREFERANSE',
-      melding: 'Svaret må gjelde den gjeldende versjonen av kravet.',
-    });
+    const varsel = varseletForKravposten(kravposterI(kravversjonen(u, k1))[0], '34.4')!;
+    expect(s.avvist('BH', bareVarselet(varsel.id))).toBe('KRAVET_BYGGER_PAA_VARSELET');
   });
 });

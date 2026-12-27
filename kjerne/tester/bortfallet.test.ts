@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { handlinger } from '../kommandoer/handlinger.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
-import { KRAVSPOR, type Krav, type Kravspor, type Spor } from '../typer.ts';
+import { KRAVSPOR, type Kravspor, type Spor } from '../typer.ts';
 import { paaberopelsenErTrukket } from '../utledning/bortfallet.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { avsluttetAvTe, kanInngaaIEo } from '../utledning/predikater.ts';
@@ -341,7 +341,21 @@ describe('reglene for det som står, sammen med det som er falt bort', () => {
       spor: 'vederlag',
       innhold: {
         kravposter: [
-          { betegnelse: 'P1', beskrivelse: 'Graving', ...post, ...(varsel ? { varsel } : {}) },
+          {
+            betegnelse: 'P1',
+            beskrivelse: 'Graving',
+            ...post,
+            ...(varsel
+              ? {
+                  varsler: [
+                    {
+                      hjemmel: post.oppgjoersform === 'regningsarbeid' ? '34.4' : '34.3.3',
+                      ...varsel,
+                    },
+                  ],
+                }
+              : {}),
+          },
         ],
       },
     });
@@ -358,7 +372,7 @@ describe('reglene for det som står, sammen med det som er falt bort', () => {
       const s = sak();
       s.send('TE', PAABEROPELSE);
       const varsel = varselMed(s, varselet);
-      s.send('TE', kravet(post, { art: 'gitt', varsel }));
+      s.send('TE', kravet(post, { varsel }));
       const vurderinger = { kravposter: [{ gjelder: 'P1', ...vurdering }] };
       s.send('BH', { type: 'brev', svar: [svaretPaaKravet(s, 'vederlag', vurderinger)] });
       const [innsigelsen] = mot(s);
@@ -374,10 +388,10 @@ describe('reglene for det som står, sammen med det som er falt bort', () => {
       'IV-31, punkt %s: den står når posten viser til det samme varselet, også i en ny versjon',
       (_h, x) => {
         const { s, varsel, innsigelsen, id } = medInnsigelsen(x);
-        s.send('TE', kravet({ ...x.post, id }, { art: 'gitt', varsel }));
+        s.send('TE', kravet({ ...x.post, id }, { varsel }));
         const { hjemmel, dokument } = innsigelsen;
         expect(mot(s)).toMatchObject([{ hjemmel, dokument }]);
-        s.send('TE', kravet({ ...x.post, beskrivelse: 'Graving ved porten' }));
+        s.send('TE', kravet({ ...x.post, id, beskrivelse: 'Graving ved porten' }, { varsel }));
         expect(mot(s), 'ny versjon').toMatchObject([{ hjemmel, dokument }]);
       }
     );
@@ -387,14 +401,14 @@ describe('reglene for det som står, sammen med det som er falt bort', () => {
       ['34.3.3', enhetspriser],
     ])('IV-32, SL-49, punkt %s: den står ikke når kravet selv er varselet', (_h, x) => {
       const { s, id } = medInnsigelsen(x);
-      s.send('TE', kravet({ ...x.post, id }, { art: 'kravet' }));
+      s.send('TE', kravet({ ...x.post, id }, { kravet: true }));
       expect(mot(s)).toEqual([]);
     });
 
     it('SL-49: den står ikke når posten viser til et annet varsel', () => {
       const { s, id } = medInnsigelsen(regningsarbeid);
       const nytt = varselMed(s, regningsarbeid.varselet);
-      s.send('TE', kravet({ ...regningsarbeid.post, id }, { art: 'gitt', varsel: nytt }));
+      s.send('TE', kravet({ ...regningsarbeid.post, id }, { varsel: nytt }));
       expect(mot(s)).toEqual([]);
     });
   });
@@ -464,49 +478,37 @@ describe('et nytt krav leses uten det som er falt bort (OV-U144 punkt 3)', () =>
   const saerskilt = (rest: Data = {}): Data => ({
     type: 'krav',
     spor: 'vederlag',
-    innhold: { saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000, ...rest } } },
+    innhold: {
+      kravposter: [
+        {
+          beskrivelse: 'Nedsatt produktivitet',
+          saerskilt: 'produktivitet',
+          oppgjoersform: 'tilbud',
+          beloep: 40000,
+          varsler: [{ hjemmel: '34.1.3', kravet: true, ...rest }],
+        },
+      ],
+    },
   });
 
-  it.each([
-    [
-      'vederlag',
-      {
-        type: 'krav',
-        spor: 'vederlag',
-        innhold: { kravposter: [{ beskrivelse: 'Graving', oppgjoersform: 'regningsarbeid' }] },
-      },
-    ],
-    ['frist', FRISTKRAV],
-  ] as const)(
-    'byggherren svarer bare på varselet i kravet om %s som er sendt på nytt (VS-U96 punkt 33 og 38)',
-    (spor, krav) => {
-      const s = sak();
-      s.send('TE', PAABEROPELSE);
-      const vurderingen = (k: Krav): Data =>
-        spor === 'frist'
-          ? { varslet_i_tide: false }
-          : { kravposter: kravposterI(k).map((p) => ({ gjelder: p.id, varslet_i_tide: false })) };
-      const svarBarePaaVarselet = () => {
-        const { gjeldendeKrav } = s.u().spor[spor];
-        s.send('BH', {
-          type: 'brev',
-          svar: [
-            {
-              ...svar(spor, gjeldendeKrav!.id, vurderingen(gjeldendeKrav!), {}, null),
-              bare_varselet: true,
-            },
-          ],
-        });
-      };
-      s.send('TE', krav);
-      svarBarePaaVarselet();
-      s.send('TE', { type: 'trekk', spor });
-      s.send('TE', krav);
-      svarBarePaaVarselet();
-      forstaatt(s);
-      expect(s.u().spor[spor].svarPaaVarsler).toHaveLength(1);
-    }
-  );
+  it('etter trekket kan byggherren svare på varselet for seg frem til et nytt fristkrav bygger på det (VS-U163 punkt 2)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
+    const varsel = s.u().spor.frist.varsler['33.4']!.id;
+    const svaret = {
+      type: 'brev',
+      svar: [svar('frist', varsel, { varslet_i_tide: false }, {}, null)],
+    };
+    s.send('TE', FRISTKRAV);
+    expect(s.avvist('BH', svaret)).toBe('KRAVET_BYGGER_PAA_VARSELET');
+    s.send('TE', { type: 'trekk', spor: 'frist' });
+    s.send('BH', svaret);
+    s.send('TE', FRISTKRAV);
+    expect(s.avvist('BH', svaret)).toBe('KRAVET_BYGGER_PAA_VARSELET');
+    forstaatt(s);
+    expect(s.u().spor.frist.svarPaaVarsler).toHaveLength(1);
+  });
 
   it('datoen for når utgiftene ble kjent, står i det første kravet som ikke er falt bort (VS-U86 punkt 14)', () => {
     const s = sak();

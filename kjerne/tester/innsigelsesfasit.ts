@@ -306,6 +306,12 @@ export function innsigelseneEtterVedtakene(hendelser: readonly Hendelse[]): Inns
             s.innsigelse = null;
       si(svar, plass, q, iTide, foer.get(noekkel(q))!);
     }
+    // VS-U146 punkt 12, som endret av VS-U163 og VS-U164.
+    if (!svar.bareVarselet)
+      standpunkter = standpunkter.filter(
+        (s) =>
+          s.emne !== null || !varslede.some((q) => q.hjemmel === s.hjemmel && q.varsel === s.varsel)
+      );
     for (const q of iKravet) {
       if (q.hjemmel !== '34.4' || nevnt.has(noekkel(q)) || foer.get(noekkel(q))?.maa) continue;
       const stoIBrevet =
@@ -355,7 +361,8 @@ export function innsigelseneEtterVedtakene(hendelser: readonly Hendelse[]): Inns
         if (h.krav === null) {
           for (const u of h.uttalelser) {
             if (u.varsel === null) throw new Error('Uttalelsen har ikke et varsel');
-            if (erKravposthjemmel(u.hjemmel)) siOmVarselet(h, plass, u, u.varsel);
+            if (erKravposthjemmel(u.hjemmel) || (u.hjemmel === '34.1.3' && !u.gjelder))
+              siOmVarselet(h, plass, u, u.varsel);
             else {
               const om = { hjemmel: u.hjemmel, varsel: u.varsel, emne: u.gjelder ?? u.hjemmel };
               si(h, plass, om, u.iTide, utfallet(om));

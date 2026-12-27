@@ -1394,7 +1394,9 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
 
   it('vederlaget: spørsmålene regelen stiller, står også når de er besvart: varselet etter § 34.1.2 der varslingsplikten gjelder, beløpet for en kravpost med fast sum når tilbudet ikke avslås, og oppgjørsformen (OV-U15, KA-U57 (d), KA-U66, KA-U72, #2279)', () => {
     const s = saken(vederlagskravet(tilbud(100000)), true);
-    const forventet = ['hovedkrav_varslet_i_tide', 'P1.vurdering', 'P1.aksepterer'];
+    // VS-U167: innsigelsen etter § 34.1.3 stilles også for en vanlig kravpost.
+    const valgfri = 'P1.saerskilt_varslet_i_tide';
+    const forventet = ['hovedkrav_varslet_i_tide', 'P1.vurdering', 'P1.aksepterer', valgfri];
     expect(stiltIVederlaget(s, {})).toEqual(forventet);
     expect(
       stiltIVederlaget(s, { hovedkrav_varslet_i_tide: true, kravposter: [godkjentP1] }),
@@ -1405,24 +1407,28 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
       stiltIVederlaget(s, {
         kravposter: [{ gjelder: 'P1', aksepterer: true, vurdering: 'delvis' }],
       })
-    ).toEqual([...forventet.slice(0, 2), 'P1.godkjent_beloep', 'P1.aksepterer']);
+    ).toEqual([...forventet.slice(0, 2), 'P1.godkjent_beloep', 'P1.aksepterer', valgfri]);
     // KA-U72: uten aksept av tilbudet stilles ikke beløpet, men oppgjørsformen byggherren mener.
     expect(
       stiltIVederlaget(saken(vederlagskravet(tilbud(100000))), {
         kravposter: [{ gjelder: 'P1', aksepterer: false }],
       }),
       'tilbudet avslås, og varslingsplikten gjelder ikke'
-    ).toEqual(['P1.aksepterer', 'P1.oensket_oppgjoersform']);
+    ).toEqual(['hovedkrav_varslet_i_tide', 'P1.aksepterer', 'P1.oensket_oppgjoersform', valgfri]);
   });
 
   it('vederlaget: for en kravpost etter en beregningsregel stilles ikke beløpet, men varselet etter § 34.4 og kravet om tilbud (KA-U64, KA-U66, KA-U71, #2279)', () => {
     const s = saken(medRegel('regningsarbeid'));
     expect(stiltIVederlaget(s, { kravposter: [godkjentP1, { gjelder: 'P2' }] })).toEqual([
+      // VS-U167: innsigelsene etter § 34.1.2 og § 34.1.3 er valgfrie her.
+      'hovedkrav_varslet_i_tide',
       'P1.vurdering',
       'P1.aksepterer',
+      'P1.saerskilt_varslet_i_tide',
       'P2.aksepterer',
       'P2.krever_tilbud',
       'P2.varslet_i_tide',
+      'P2.saerskilt_varslet_i_tide',
     ]);
   });
 

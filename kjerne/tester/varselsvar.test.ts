@@ -14,6 +14,7 @@ import { blankettrammeI } from '../format/leser.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { KJERNE } from '../versjon.ts';
 import { erSvarPaaVarselet, Journalen } from '../frosset/brevdeler.ts';
+import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 import {
   FOELGEN,
   KLAR_OVER,
@@ -52,11 +53,23 @@ const vederlagskrav = (kravposter: Data[]) => ({
 function svarPaaKravet(s: ReturnType<typeof sak>, vurderinger: Data, postsvar?: Data) {
   const u = s.u();
   const k = u.spor.vederlag.gjeldendeKrav!;
+  const {
+    saerskilt_varslet_i_tide: saerskiltITide,
+    begrenset_beloep: begrensetBeloep,
+    ...hoved
+  } = vurderinger;
   const v = {
-    ...vurderinger,
+    ...hoved,
     kravposter: kravposterI(k).map((p) => ({
       gjelder: p.id,
-      ...(postsvar ?? { aksepterer: true, vurdering: 'godkjent', godkjent_beloep: p.beloep }),
+      ...(p.saerskilt === 'produktivitet'
+        ? {
+            aksepterer: true,
+            vurdering: 'godkjent',
+            ...(saerskiltITide === undefined ? {} : { saerskilt_varslet_i_tide: saerskiltITide }),
+            ...(begrensetBeloep === undefined ? {} : { begrenset_beloep: begrensetBeloep }),
+          }
+        : (postsvar ?? { aksepterer: true, vurdering: 'godkjent', godkjent_beloep: p.beloep })),
     })),
   };
   let resultat: Data = {};
@@ -77,18 +90,37 @@ function svarPaaKravet(s: ReturnType<typeof sak>, vurderinger: Data, postsvar?: 
   return { type: 'brev', svar: [svar('vederlag', k.id, v, resultat, null)] };
 }
 
+const saerskiltKrav = (varsel: string): Data => ({
+  kravposter: [
+    ...(tilbud(125000).kravposter as Data[]),
+    {
+      beskrivelse: 'Nedsatt produktivitet',
+      saerskilt: 'produktivitet',
+      oppgjoersform: 'tilbud',
+      beloep: 40000,
+      varsler: [{ hjemmel: '34.1.3', varsel }],
+    },
+  ],
+});
+const sendFellesvarsel = (hjemmel: '34.1.2' | '34.1.3') => ({
+  type: 'send_varsel',
+  varsler: [
+    hjemmel === '34.1.3'
+      ? { hjemmel, gjelder: 'Nedsatt produktivitet', utgifter: 'produktivitet' }
+      : { hjemmel },
+  ],
+});
+
 const feltet = {
   '34.1.2': 'hovedkrav_varslet_i_tide',
-  '34.1.3': 'produktivitet_varslet_i_tide',
+  '34.1.3': 'saerskilt_varslet_i_tide',
 } as const;
 /** Svaret på kravet med standpunktet `iTide` til varselet, eller uten det. */
 const vurderingene = (hjemmel: '34.1.2' | '34.1.3', iTide?: boolean): Data => ({
   ...(hjemmel === '34.1.3'
     ? {
         hovedkrav_varslet_i_tide: true,
-        produktivitet_aksepterer: true,
-        produktivitet_vurdering: 'godkjent',
-        ...(iTide === false ? { produktivitet_begrenset_beloep: 10000 } : {}),
+        ...(iTide === false ? { begrenset_beloep: 10000 } : {}),
       }
     : {}),
   ...(iTide === undefined ? {} : { [feltet[hjemmel]]: iTide }),
@@ -144,7 +176,7 @@ describe('svaret på varselet etter punkt 34.3.3 som står alene (VS-U77 punkt 3
     ).toBeNull();
   });
 
-  it('svaret kan ikke gis etter svaret på en ny kravversjon der kravposten beholder varselet fra den forrige uten valg (VS-U96 punkt 23 og 33)', () => {
+  it('svaret kan ikke gis når en ny kravversjon viser til samme varsel (VS-U146 punkt 9 og 16)', () => {
     const { s, varsel } = medVarsel('34.3.3');
     const post = {
       beskrivelse: 'Spunt',
@@ -152,18 +184,21 @@ describe('svaret på varselet etter punkt 34.3.3 som står alene (VS-U77 punkt 3
       justert: true,
       enhetspris: '100 kr per enhet',
     };
-    s.send('TE', vederlagskrav([{ ...post, varsel: { art: 'gitt', varsel } }]));
-    s.send('TE', vederlagskrav([{ ...post, betegnelse: 'P1' }]));
-    expect(
-      kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0].varsel,
-      'forutsetning: ingen valg i den nye versjonen'
-    ).toBeUndefined();
-    expect(handlinger(s.u(), 'BH'), 'kontrollsaken: ikke besvart').toContain(`svare:${varsel}`);
-    s.send('BH', svarPaaKravet(s, {}, { aksepterer: true, godtar_justering: true }));
+    s.send('TE', vederlagskrav([{ ...post, varsler: [{ hjemmel: '34.3.3', varsel }] }]));
+    s.send(
+      'TE',
+      vederlagskrav([{ ...post, betegnelse: 'P1', varsler: [{ hjemmel: '34.3.3', varsel }] }])
+    );
+    expect(kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0].varsler?.[0].id).toBe(varsel);
+    expect(handlinger(s.u(), 'BH'), 'kontrollsaken: ikke besvart').not.toContain(`svare:${varsel}`);
+    s.send(
+      'BH',
+      svarPaaKravet(s, {}, { aksepterer: true, godtar_justering: true, varslet_i_tide: true })
+    );
     expect(handlinger(s.u(), 'BH')).not.toContain(`svare:${varsel}`);
   });
 
-  it('svaret kan gis etter kravversjonen med en kravpost som gjelder varselet, til byggherren har svart på den (VS-U96 punkt 33)', () => {
+  it('svaret på varselet avvises straks kravet bygger på det (VS-U146 punkt 16)', () => {
     const { s, varsel } = medVarsel('34.3.3');
     s.send(
       'TE',
@@ -173,7 +208,7 @@ describe('svaret på varselet etter punkt 34.3.3 som står alene (VS-U77 punkt 3
           oppgjoersform: 'enhetspriser',
           justert: true,
           enhetspris: '100 kr per enhet',
-          varsel: { art: 'gitt', varsel },
+          varsler: [{ hjemmel: '34.3.3', varsel }],
         },
       ])
     );
@@ -184,11 +219,14 @@ describe('svaret på varselet etter punkt 34.3.3 som står alene (VS-U77 punkt 3
           svar('vederlag', varsel, { varslet_i_tide: false, godtar_justering: false }, {}, null),
         ])
       );
-    expect(handlinger(s.u(), 'BH')).toContain(`svare:${varsel}`);
-    expect(svaret()).toBeNull();
-    s.send('BH', svarPaaKravet(s, {}, { aksepterer: true, godtar_justering: true }));
     expect(handlinger(s.u(), 'BH')).not.toContain(`svare:${varsel}`);
-    expect(svaret()).toBe('KRAVET_ER_BESVART');
+    expect(svaret()).toBe('KRAVET_BYGGER_PAA_VARSELET');
+    s.send(
+      'BH',
+      svarPaaKravet(s, {}, { aksepterer: true, godtar_justering: true, varslet_i_tide: true })
+    );
+    expect(handlinger(s.u(), 'BH')).not.toContain(`svare:${varsel}`);
+    expect(svaret()).toBe('KRAVET_BYGGER_PAA_VARSELET');
   });
 });
 
@@ -243,7 +281,10 @@ describe('svaret på varselet etter punkt 34.4 som står alene (VS-U77 punkt 31,
 
   it.each([
     ['står mot kravposten som gjelder varselet, så den kan gis opp der', true],
-    ['kontrollsak: uten svaret på varselet er det ingen innsigelse å gi opp', false],
+    [
+      'kontrollsak: uten tidligere innsigelse har kravet likevel et fullstendig svar (VS-U146 punkt 12)',
+      false,
+    ],
   ])('innsigelsen i svaret på varselet %s (punkt 34)', (_, medSvaret) => {
     const { s, varsel } = medVarsel('34.4');
     if (medSvaret)
@@ -254,24 +295,19 @@ describe('svaret på varselet etter punkt 34.4 som står alene (VS-U77 punkt 31,
         {
           beskrivelse: 'Pumping',
           oppgjoersform: 'regningsarbeid',
-          varsel: { art: 'gitt', varsel },
+          varsler: [{ hjemmel: '34.4', varsel }],
         },
       ])
     );
-    const krav = s.krav('vederlag');
-    const post = (s.u().spor.vederlag.gjeldendeKrav!.innhold.kravposter as { id: string }[])[0].id;
-    const oppgitt = svarbrev([
-      svar(
-        'vederlag',
-        krav,
-        { kravposter: [{ gjelder: post, aksepterer: true, varslet_i_tide: true }] },
-        {},
-        null
-      ),
-    ]);
-    const melding = s.avvisning('BH', oppgitt)?.melding ?? '';
-    if (medSvaret) expect(melding).not.toContain('ingen innsigelse å gi opp');
-    else expect(melding).toContain('ingen innsigelse å gi opp');
+    const oppgitt = svarPaaKravet(s, {}, { aksepterer: true, varslet_i_tide: true });
+    expect(s.avvist('BH', oppgitt)).toBeNull();
+    s.send('BH', oppgitt);
+    const brevet = laast(s.journal.at(-1)!).join(' ');
+    if (medSvaret) expect(brevet).toContain('gjelder ikke P1');
+    else expect(brevet).not.toContain('nnsigelse');
+    expect(standpunkteneTilVarslene(s.u())).toContainEqual(
+      expect.objectContaining({ hjemmel: '34.4', iTide: true })
+    );
   });
 });
 
@@ -355,7 +391,7 @@ describe('brevet med svaret på varselet (VS-U77 punkt 30–34, VS-U79)', () => 
             oppgjoersform: 'enhetspriser',
             justert: true,
             enhetspris: '100 kr per enhet',
-            varsel: { art: 'gitt', varsel },
+            varsler: [{ hjemmel: '34.3.3', varsel }],
           },
         ])
       );
@@ -391,7 +427,7 @@ describe('brevet med svaret på varselet (VS-U77 punkt 30–34, VS-U79)', () => 
         {
           beskrivelse: 'Pumping',
           oppgjoersform: 'regningsarbeid',
-          varsel: { art: 'gitt', varsel },
+          varsler: [{ hjemmel: '34.4', varsel }],
         },
       ])
     );
@@ -504,7 +540,7 @@ describe('svaret på varselet etter punkt 34.1.2 eller 34.1.3 som står alene (V
           }
         : PAABEROPELSE
     );
-    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel }] });
+    s.send('TE', sendFellesvarsel(hjemmel));
     const varsel = s.u().spor.vederlag.varsler[hjemmel]!.id;
     return { s, varsel };
   }
@@ -580,10 +616,10 @@ describe('svaret på varselet etter punkt 34.1.2 eller 34.1.3 som står alene (V
   });
 
   it.each([
-    ['34.1.2', 'VARSLINGSPLIKT_GJELDER_IKKE'],
+    ['34.1.2', null],
     ['34.1.3', null],
   ] as const)(
-    'der saken gjelder en endring, tilbys og godtas svaret på varselet etter punkt %s bare når punktet krever varsel (OV-U89 punkt 13, #2464)',
+    'der saken gjelder en endring, kan byggherren gjøre innsigelse etter punkt %s (VS-U167)',
     (hjemmel, kode) => {
       const { s, varsel } = medVarselEtter(hjemmel, 'endring');
       expect(s.avvist('BH', brev(varsel, { varslet_i_tide: false }))).toBe(kode);
@@ -593,31 +629,35 @@ describe('svaret på varselet etter punkt 34.1.2 eller 34.1.3 som står alene (V
 
   it.each([
     ['34.1.2', tilbud(125000)],
-    [
-      '34.1.3',
-      tilbud(125000, { saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } } }),
-    ],
+    ['34.1.3', tilbud(125000)],
   ] as const)(
-    'svaret på varselet etter punkt %s kan gis etter vederlagskravet, til byggherren har svart på det (VS-U96 punkt 33)',
+    'svaret på varselet etter punkt %s må gis i kravssvaret (VS-U146 punkt 16)',
     (hjemmel, innhold) => {
       const { s, varsel } = medVarselEtter(hjemmel, 'svikt');
-      s.send('TE', { type: 'krav', spor: 'vederlag', innhold });
-      expect(handlinger(s.u(), 'BH')).toContain(`svare:${varsel}`);
-      expect(s.avvist('BH', brev(varsel, { varslet_i_tide: false }))).toBeNull();
+      s.send('TE', {
+        type: 'krav',
+        spor: 'vederlag',
+        innhold:
+          hjemmel === '34.1.3' ? saerskiltKrav(varsel) : { ...innhold, viser_til: [{ varsel }] },
+      });
+      expect(handlinger(s.u(), 'BH')).not.toContain(`svare:${varsel}`);
+      expect(s.avvist('BH', brev(varsel, { varslet_i_tide: false }))).toBe(
+        'KRAVET_BYGGER_PAA_VARSELET'
+      );
       s.send('BH', svarPaaKravet(s, vurderingene(hjemmel, true)));
       expect(handlinger(s.u(), 'BH')).not.toContain(`svare:${varsel}`);
-      expect(s.avvist('BH', brev(varsel, { varslet_i_tide: false }))).toBe('KRAVET_ER_BESVART');
+      expect(s.avvist('BH', brev(varsel, { varslet_i_tide: false }))).toBe(
+        'KRAVET_BYGGER_PAA_VARSELET'
+      );
     }
   );
 
   it('hodet i svaret på kravet nevner varselet etter punkt 34.1.3 én gang, også når det er vurdert etter punkt 34.1.2 (VS-U98, BL-14)', () => {
-    const { s } = medVarselEtter('34.1.3', 'svikt');
+    const { s, varsel } = medVarselEtter('34.1.3', 'svikt');
     s.send('TE', {
       type: 'krav',
       spor: 'vederlag',
-      innhold: tilbud(125000, {
-        saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
-      }),
+      innhold: saerskiltKrav(varsel),
     });
     const r = s.send(
       'BH',
@@ -640,7 +680,7 @@ describe('svaret på varselet etter punkt 34.1.2 eller 34.1.3 som står alene (V
     expect(s.avvist('BH', brev(varsel, { varslet_i_tide: false }))).toBeNull();
   });
 
-  it('det nye svaret på varselet etter punkt 34.1.2 kan sendes til byggherren har svart på vederlagskravet (VS-U96 punkt 33)', () => {
+  it('det nye svaret på varselet etter punkt 34.1.2 avvises når kravet bygger på det (VS-U146 punkt 16, VS-U164)', () => {
     const { s, varsel } = medVarselEtter('34.1.2', 'svikt');
     s.send('BH', brev(varsel, { varslet_i_tide: false }));
     const [svaret] = s.u().spor.vederlag.svarPaaVarsler;
@@ -649,12 +689,18 @@ describe('svaret på varselet etter punkt 34.1.2 eller 34.1.3 som står alene (V
       erstatter: svaret.id,
       svar: svar('vederlag', varsel, { varslet_i_tide: true }, {}, null),
     };
-    s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) });
     expect(handlinger(s.u(), 'BH')).toContain(`revidere:${varsel}`);
     expect(s.avvist('BH', nytt)).toBeNull();
+    s.send('TE', {
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: tilbud(125000, { viser_til: [{ varsel }] }),
+    });
+    expect(handlinger(s.u(), 'BH')).not.toContain(`revidere:${varsel}`);
+    expect(s.avvist('BH', nytt)).toBe('KRAVET_BYGGER_PAA_VARSELET');
     s.send('BH', svarPaaKravet(s, vurderingene('34.1.2', false)));
     expect(handlinger(s.u(), 'BH')).not.toContain(`revidere:${varsel}`);
-    expect(s.avvist('BH', nytt)).toBe('KRAVET_ER_BESVART');
+    expect(s.avvist('BH', nytt)).toBe('KRAVET_BYGGER_PAA_VARSELET');
   });
 });
 
@@ -666,18 +712,14 @@ describe('innsigelsen i svaret på varselet etter punkt 34.1.2 eller 34.1.3 stå
       ...PAABEROPELSE,
       innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
     });
-    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel }] });
+    s.send('TE', sendFellesvarsel(hjemmel));
     const varsel = s.u().spor.vederlag.varsler[hjemmel]!.id;
     if (forSent) s.send('BH', brev(varsel, { varslet_i_tide: false }));
     s.send('TE', {
       type: 'krav',
       spor: 'vederlag',
-      innhold: tilbud(
-        125000,
-        hjemmel === '34.1.3'
-          ? { saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } } }
-          : {}
-      ),
+      innhold:
+        hjemmel === '34.1.3' ? saerskiltKrav(varsel) : tilbud(125000, { viser_til: [{ varsel }] }),
     });
     return s;
   }
@@ -905,7 +947,7 @@ describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)
           ...PAABEROPELSE,
           innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
         });
-        s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel }] });
+        s.send('TE', sendFellesvarsel(hjemmel));
         return {
           s,
           varsel: s.u().spor.vederlag.varsler[hjemmel]!.id,
