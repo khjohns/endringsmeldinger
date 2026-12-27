@@ -1289,7 +1289,15 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
     varselet.henvisning = { hendelse: randomUUID(), dato: '2026-10-03' };
     const u = s.u();
     expect(u.forstaatt).toBe(false);
-    expect(u.begrensninger).toHaveLength(1);
+    expect(u.begrensninger.map((b) => b.grunn)).toEqual([
+      `vederlagskravet viser til varselet ${varsel}, som ikke står i et brev fra totalentreprenøren 2026-10-03`,
+    ]);
+    // Også et brev i saken som ikke har varselet.
+    const [paaberopelsen] = s.journal;
+    varselet.henvisning = { hendelse: paaberopelsen.event_id, dato: '2026-10-02' };
+    expect(s.u().begrensninger.map((b) => b.grunn)).toEqual([
+      `vederlagskravet viser til varselet ${varsel}, som ikke står i et brev fra totalentreprenøren 2026-10-02`,
+    ]);
   });
 
   it('et varsel i saken som én kravpost viser til, gjelder ikke en annen post i samme krav uten valget, og hver post velger (VS-U87 punkt 23, F-7 i BF-37, #2408)', () => {

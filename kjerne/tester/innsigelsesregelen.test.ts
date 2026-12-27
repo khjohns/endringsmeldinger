@@ -21,7 +21,8 @@ import {
   uavklarteInnsigelser,
 } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
-import { laast, PAABEROPELSE, sak } from './brevsak.ts';
+import { type Data, laast, PAABEROPELSE, sak, vederlagskrav, vederlagssvar } from './brevsak.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
 import { type Hendelse, innsigelseneEtterVedtakene, type Innsigelse } from './innsigelsesfasit.ts';
 import { dagenTil, forloep, IKKE, med } from './innsigelsesforloep.ts';
 import { idene, type Sak, SVIKT } from './innsigelsessak.ts';
@@ -715,6 +716,52 @@ describe('innsigelsen ved hvert varsel i svarskjemaet, for alle bestemmelsene (#
       ]);
     }
   );
+});
+
+describe('flere særskilte kravposter med det samme varselet etter § 34.1.3 (OV-U152)', () => {
+  const post = (beskrivelse: string, beloep: number) => ({
+    beskrivelse,
+    saerskilt: 'produktivitet',
+    oppgjoersform: 'tilbud',
+    beloep,
+  });
+  const betong = post('Betongarbeid', 120000);
+  const armering = post('Armeringsarbeid', 80000);
+  const utenVarselet = { aksepterer: true, vurdering: 'godkjent' };
+  const godkjent = { ...utenVarselet, saerskilt_varslet_i_tide: true };
+
+  it('innsigelsen for P1 står ikke mot en ny kravpost med det samme varselet, og byggherren må ta stilling til den (VS-U146 punkt 12)', () => {
+    const s = sak();
+    const paaKravet = (poster: Record<string, Data>): Data => ({
+      type: 'brev',
+      svar: [vederlagssvar(s, poster)],
+    });
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', {
+      type: 'send_varsel',
+      varsler: [{ hjemmel: '34.1.3', gjelder: 'Montasje', utgifter: 'produktivitet' }],
+    });
+    const varsler = [{ hjemmel: '34.1.3', varsel: s.u().spor.vederlag.varsler['34.1.3']!.id }];
+    s.send('TE', vederlagskrav([{ ...betong, varsler }]));
+    const forSent = { ...godkjent, saerskilt_varslet_i_tide: false, begrenset_beloep: 30000 };
+    const brev = s.send('BH', paaKravet({ P1: forSent })).event_id;
+    s.send(
+      'TE',
+      vederlagskrav([
+        { betegnelse: 'P1', ...betong, varsler },
+        { ...armering, varsler },
+      ])
+    );
+    const [p1, p2] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
+    expect(innsigelseneFoer(s.u(), 'vederlag')).toEqual([
+      { gjelder: p1.id, hjemmel: '34.1.3', dokument: brev },
+    ]);
+    expect(uavklarteInnsigelser(s.u(), 'vederlag')).toMatchObject([
+      { gjelder: p2.id, hjemmel: '34.1.3', dokument: brev },
+    ]);
+    expect(s.avvist('BH', paaKravet({ P1: forSent, P2: utenVarselet }))).toBe('UGYLDIG_VURDERING');
+    expect(s.avvist('BH', paaKravet({ P1: forSent, P2: godkjent }))).toBeNull();
+  });
 });
 
 describe('fasiten alene, til kjernen kjenner grunnen (#3413) og flere særskilte poster', () => {
