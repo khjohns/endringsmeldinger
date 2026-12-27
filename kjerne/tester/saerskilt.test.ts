@@ -923,7 +923,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     // KA-U59: svaret gjelder kravpostene i kravet, og P1 er trukket.
     for (const kravpost of [P1({ vurdering: 'godkjent' }), P1({ aksepterer: true })])
       expect(
-        s.avvist('BH', {
+        s.avvisning('BH', {
           type: 'brev',
           svar: [
             vederlagssvar(
@@ -936,7 +936,10 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
             ),
           ],
         })
-      ).toBe('UGYLDIG_VURDERING');
+      ).toMatchObject({
+        regel: 'UGYLDIG_VURDERING',
+        melding: expect.stringContaining('kravet har ikke kravposten «P1»'),
+      });
     const rad = brevet(s, uten, { resultat: 'godkjent', godkjent_beloep: 40000 });
     // VS-U108: varselet etter punkt 34.1.3 i tide står ikke i punktet for den særskilte justeringen.
     // LV-U108, BL-5: med én post står det krevde og det godkjente beløpet i ruten for posten.
@@ -946,20 +949,30 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
   });
 
   it.each([
-    ['beløpet etter begrensningen mangler', { produktivitet_varslet_i_tide: false }],
+    [
+      'beløpet etter begrensningen mangler',
+      { produktivitet_varslet_i_tide: false },
+      'P2.begrenset_beloep: mangler (punkt 34.1.3)',
+    ],
     [
       'beløpet etter begrensningen er høyere enn det byggherren godkjenner for posten',
       { produktivitet_varslet_i_tide: false, produktivitet_begrenset_beloep: 30001 },
+      'P2.begrenset_beloep: er høyere enn det byggherren godkjenner for posten',
     ],
     [
       'beløpet etter begrensningen står uten påberopt begrensning',
       { produktivitet_varslet_i_tide: true, produktivitet_begrenset_beloep: 10000 },
+      'P2.begrenset_beloep: gjelder bare en påberopt begrensning (punkt 34.1.3)',
     ],
-    ['rettidigheten etter § 34.1.3 mangler', {}],
-  ])('%s, og svaret avvises (valg 2 og 3 i #1047)', (_, rettidighet) => {
+    [
+      'rettidigheten etter § 34.1.3 mangler',
+      {},
+      'P2.saerskilt_varslet_i_tide: mangler (punkt 34.1.3)',
+    ],
+  ])('%s, og svaret avvises (valg 2 og 3 i #1047)', (_, rettidighet, grunnen) => {
     const s = sakMedPost();
     expect(
-      s.avvist('BH', {
+      s.avvisning('BH', {
         type: 'brev',
         svar: [
           vederlagssvar(
@@ -972,7 +985,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
           ),
         ],
       })
-    ).toBe('UGYLDIG_VURDERING');
+    ).toMatchObject({ regel: 'UGYLDIG_VURDERING', melding: expect.stringContaining(grunnen) });
   });
 
   it('en begrensning godtas uten begrunnelse, også når beløpet etter den er likt (KA-U46 punkt 1, valg d)', () => {
@@ -1220,7 +1233,12 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
             }),
           ],
         })
-      ).toMatchObject({ regel: 'UGYLDIG_VURDERING' });
+      ).toMatchObject({
+        regel: 'UGYLDIG_VURDERING',
+        melding: expect.stringContaining(
+          'P2.vurdering: kravposten følger en beregningsregel, og svaret godkjenner ikke noe beløp for den.'
+        ),
+      });
       const rad = brevet(s, svaret, { resultat: 'delvis_godkjent', godkjent_beloep: 100000 });
       const p2 = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[1]!.id;
       expect((lagret(rad).standpunkter as Data[]).map((p) => utenFelt(p, 'id')).slice(2)).toEqual([
@@ -1357,7 +1375,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         produktivitet_oensket_oppgjoersform: 'regningsarbeid',
       };
       expect(
-        s.avvist('BH', {
+        s.avvisning('BH', {
           type: 'brev',
           svar: [
             vederlagssvar(s, {
@@ -1365,9 +1383,9 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
               produktivitet_oensket_oppgjoersform: undefined,
             }),
           ],
-        }),
+        })?.melding,
         'oppgjørsformen byggherren mener, er påkrevd uten aksept'
-      ).toBe('UGYLDIG_VURDERING');
+      ).toContain('P2.oensket_oppgjoersform: mangler når tilbudet ikke aksepteres');
       brevet(s, svaret, { resultat: 'delvis_godkjent', godkjent_beloep: 100000 });
       expect(virkningene(s).slice(2)).toEqual([
         ['rettidighet', 1],

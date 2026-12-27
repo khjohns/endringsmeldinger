@@ -1280,16 +1280,18 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       ['34.3.3', justert, { godtar_justering: true }],
       ['34.4', regning, {}],
     ] as const)(
-      'et svar fra løsningen som ikke sier noe om varselet etter punkt %s der innsigelsen står, avvises (VS-U80, VS-U77 punkt 9)',
+      'et svar fra løsningen som ikke sier noe om varselet etter punkt %s, avvises med og uten en innsigelse fra før (VS-U146 punkt 12)',
       (_, post, rest) => {
         const s = sakMed(post);
         s.send('BH', svaret(s, { P2: { aksepterer: true, varslet_i_tide: false, ...rest } }));
         expect(
-          s.avvist(
+          s.avvisning(
             'BH',
             revisjon(s, { P2: { aksepterer: true, varslet_i_tide: undefined, ...rest } })
-          )
-        ).toBe('UGYLDIG_VURDERING');
+          )?.melding
+        ).toContain(
+          'P2.varslet_i_tide: mangler: svaret må si om byggherren har en innsigelse mot varselet.'
+        );
         expect(
           s.avvisning(
             'BH',
@@ -1297,10 +1299,11 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
           ),
           'kontrollsak: svaret gjentar innsigelsen'
         ).toBeNull();
-        // Kontrollsak: uten en innsigelse fra før kan svaret være taust om varselet.
         const t = sakMed(post);
-        t.send('BH', svaret(t, { P2: { aksepterer: true, ...rest } }));
-        expect(t.avvisning('BH', revisjon(t, { P2: { aksepterer: true, ...rest } }))).toBeNull();
+        const taust = { P2: { aksepterer: true, varslet_i_tide: undefined, ...rest } };
+        expect(t.avvisning('BH', svaret(t, taust))?.melding, 'det første svaret').toContain(
+          'P2.varslet_i_tide: mangler: svaret må si om byggherren har en innsigelse mot varselet.'
+        );
       }
     );
 
