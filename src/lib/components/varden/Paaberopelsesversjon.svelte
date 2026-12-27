@@ -33,6 +33,7 @@
   import { vedleggskart, type VedleggForNySak } from './nysak';
   import Tekstomraade from './Tekstomraade.svelte';
   import { sisteDatoopplysning } from '#lib/kjernesak/kontekst.svelte.ts';
+  import Valgfrittvarsel from './Valgfrittvarsel.svelte';
   import Varselvalg from './Varselvalg.svelte';
   import { byggerPaaVarsler, valgteVarsler } from './varselvalget';
   import {
@@ -94,8 +95,10 @@
   // Begrunnelsen kreves; beskjeden står under feltet etter et forsøk (oppdragsgiver 07.11, MM-U32).
   const mangler = $derived(flyt.forsoekt && !valg.tekst.trim());
   // Den nye versjonen sier hvilket varsel den bygger på (VS-U146 punkt 9).
-  const velgerVarsel = $derived(byggerPaaVarsler(u));
-  const manglerVarsel = $derived(velgerVarsel && !valgteVarsler(u, valg.varsler).length);
+  // Uten et varsel fra før er det valgfritt å vise til et (VS-U167).
+  const maaVelge = $derived(byggerPaaVarsler(u));
+  const velgerVarsel = $derived(maaVelge || valg.varsler !== undefined);
+  const manglerVarsel = $derived(maaVelge && !valgteVarsler(u, valg.varsler).length);
 
   // Steget i stegviseren og Enter venter på opplastingen som knappen, og sier hvorfor.
   function tilForhaandsvisningen() {
@@ -172,6 +175,14 @@
           bind:verdi={valg.tekst}
           bind:felt
         />
+        {#if !maaVelge}
+          <Valgfrittvarsel
+            id={id('valgfritt-varsel')}
+            valgt={velgerVarsel}
+            onvelg={() => (valg.varsler = [])}
+            onangre={() => delete valg.varsler}
+          />
+        {/if}
         {#if velgerVarsel}
           <Varselvalg
             id={id('varsler')}

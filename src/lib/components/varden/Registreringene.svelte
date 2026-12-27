@@ -19,7 +19,7 @@
     brev,
     saksbrev = [],
     vedleggslevering = new Map(),
-    egen,
+    egne = [],
     onpaanytt,
     onikkeisaken,
     iRaden = false,
@@ -34,7 +34,7 @@
     iRaden?: boolean;
     vedleggslevering?: ReadonlyMap<string, Leveringen>;
     /** Egen registrering parten kan rette (U-12 i BF-49, OV-U133). */
-    egen?: Brevet;
+    egne?: readonly Brevet[];
     onpaanytt?: (b: Brevet) => void;
     /** Dokumentet hører ikke til saken (OV-U150 punkt 2). */
     onikkeisaken?: (b: Brevet) => void;
@@ -93,12 +93,13 @@
         <span class="antall">{antall}</span>{:else}{REGISTRERT.registreringene}{/if}
     </h4>
     {#each alle as r (r.id)}
+      {@const egen = egne.find((b) => b.id === r.id)}
       <div class="gruppe" data-registrering={r.id}>
         <p class="gruppehode">
           <b>{REGISTRERT.siden(r.lagtTilAv)}</b>
           <span>{REGISTRERT.lagtTilDag(r.registrert)}</span>
         </p>
-        {#if egen?.id === r.id}
+        {#if egen}
           <div class="handlinger">
             {#if onpaanytt}
               <Knapp

@@ -127,7 +127,7 @@ const fristen = (p: Fristpostvalg): Record<string, unknown> =>
 
 /**
  * Kommandoen TE sender: varselet etter punkt 33.4 (VS-U15), begrunnelsen etter punkt 33.6.2 annet ledd b (VS-U17), eller kravet. Kravet er
- * varselet når saken ikke har et (`varselVedKravet` i kjernen), og et krav mens forespørselen er
+ * varselet når saken ikke har et, og et krav mens forespørselen er
  * ubesvart, svarer på den (`kommandoer/skriving.ts`). Kjernen avviser det den ikke godtar.
  */
 export function fristkravet(

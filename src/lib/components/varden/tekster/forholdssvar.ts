@@ -51,7 +51,7 @@ export const FORHOLDSSVAR = haerdet({
   manglerVarsel: 'Svar på om du har en innsigelse mot varselet.',
   manglerForhold: 'Velg hva du svarer på påberopelsen.',
   krevesInnsigelse:
-    'Kreves fordi du har en innsigelse mot varselet. Skriv den under punktet om varselet eller forholdet.',
+    'Kreves fordi du har en innsigelse mot varselet. Skriv begrunnelsen under punktet om varselet eller forholdet.',
   krevesAvslag: 'Kreves fordi du avslår kravet på endringsordre (punkt 32.3 første ledd b).',
   manglerBegrunnelse: 'Skriv en begrunnelse for svaret på forholdet.',
   linjeInnsigelse: (mener: MenerOmVarselet) =>

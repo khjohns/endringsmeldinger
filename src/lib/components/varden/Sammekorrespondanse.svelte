@@ -9,24 +9,21 @@
   import Valg from './Valg.svelte';
   import { brevene } from './lesing';
   import { motpartensKorrespondanse, type Korrespondansevalg } from './korrespondansen';
-  import { LEGG_TIL, type Korrespondansehva } from './tekster';
+  import { LEGG_TIL } from './tekster';
 
   let {
     navn,
     u,
     part,
     avsendere,
-    hva = 'korrespondanse',
     valg = $bindable(),
   }: {
     navn: string;
     u: Utledning;
     /** Parten som legger korrespondansen til. */
     part: Part | null;
-    /** Partene som har sagt noe i dokumentet (`avsenderne`). */
+    /** Partene som har sagt noe i dokumentet (`parteneI`). */
     avsendere: readonly Part[];
-    /** Det korrespondansen er etter kontrakten, som bestemmer ordene (OV-U80). */
-    hva?: Korrespondansehva;
     valg: Korrespondansevalg;
   } = $props();
 
@@ -42,7 +39,7 @@
 {#if motpartens.length}
   <Valg
     {navn}
-    spoersmaal={LEGG_TIL.samme(motpart, hva)}
+    spoersmaal={LEGG_TIL.samme(motpart)}
     valg={motpartens.map((b) => ({
       verdi: b.id,
       tekst: b.beskrivelse ?? LEGG_TIL.sammeValg(b),
