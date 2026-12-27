@@ -141,25 +141,30 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
     staarKravet = false;
   };
 
-  const svaret = (sagt: Sagt): Data =>
+  const svaret = (sagt: Sagt, proevAvvisning = false): Data =>
     somNyttSvar(
       s,
       svaretPaaKravet(
         s,
-        versjoner.at(-1)!.navn.map((x) => sagt[x] ?? 'ikke nevnt')
+        versjoner.at(-1)!.navn.map((x) => sagt[x] ?? 'ikke nevnt'),
+        gjeldende(s),
+        proevAvvisning
       )
     );
   /** Svaret på kravet. Gir brevet. */
   const svar = (sagt: Sagt): string => {
+    const fullstendig: Sagt = Object.fromEntries(
+      versjoner.at(-1)!.navn.map((x) => [x, sagt[x] ?? 'i tide'])
+    );
     let brev = `brev ${hendelser.length + 1}`;
-    if (!bareFasiten) brev = s.send('BH', svaret(sagt)).event_id;
+    if (!bareFasiten) brev = s.send('BH', svaret(fullstendig)).event_id;
     hendelser.push({
       art: 'svar',
       dag: dagen(),
 
       brev,
       krav: versjoner.at(-1)!.id,
-      uttalelser: uttalelsene(sagt),
+      uttalelser: uttalelsene(fullstendig),
     });
     return brev;
   };
@@ -253,7 +258,7 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
     /** Betegnelsen fra tabellen for kravposten med denne ID-en. */
     navnet: (id: string) => [...ider].find(([, x]) => x === id)?.[0],
     /** Regelen som hindrer svaret på kravet, eller `null`. */
-    hindrer: (sagt: Sagt) => s.avvist('BH', svaret(sagt)),
+    hindrer: (sagt: Sagt) => s.avvist('BH', svaret(sagt, true)),
     vises: () => innsigelserUtenKravpost(s.u()).length > 0,
     enighet: () => s.u().spor.vederlag.enighet !== null,
     godta: () =>

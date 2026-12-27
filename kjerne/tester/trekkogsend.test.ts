@@ -57,7 +57,7 @@ describe.each(HJEMLER)('innsigelsen mot varselet etter § %s', (hjemmel) => {
     s.send('TE', kravet(hjemmel, [{ varsel: varsler[0] }]));
     expect(utfallene(s), 'før svaret').toEqual([{ maaTaStilling: brev }]);
     s.send('BH', svaretPaaKravet(s, ['for sent']));
-    s.send('TE', kravet(hjemmel, [{ id: idene(s)[0] }]));
+    s.send('TE', kravet(hjemmel, [{ id: idene(s)[0], varsel: varsler[0] }]));
     expect(utfallene(s)).toEqual([{ staar: brev }]);
   });
 
@@ -77,7 +77,7 @@ describe.each(HJEMLER)('innsigelsen mot varselet etter § %s', (hjemmel) => {
     expect(innsigelsene(s), 'forutsetning').toEqual([null]);
     s.send('TE', TREKKET);
     s.send('TE', kravet(hjemmel, [{ varsel: varsler[0] }]));
-    s.send('TE', kravet(hjemmel, [{ id: idene(s)[0] }]));
+    s.send('TE', kravet(hjemmel, [{ id: idene(s)[0], varsel: varsler[0] }]));
     expect(innsigelsene(s)).toEqual([null]);
   });
 
@@ -135,7 +135,7 @@ describe.each(HJEMLER)('innsigelsen mot varselet etter § %s', (hjemmel) => {
       s.send('TE', TREKKET);
       s.send('TE', kravet(hjemmel, [p1, { varsel }]));
       expect(utfallene(s)).toEqual([staar, maa]);
-      s.send('TE', kravet(hjemmel, [{ id: idene(s)[0] }, { id: idene(s)[1] }, p2]));
+      s.send('TE', kravet(hjemmel, [{ id: idene(s)[0], varsel }, { id: idene(s)[1], varsel }, p2]));
       expect(utfallene(s)).toEqual([staar, maa, null]);
     });
 
@@ -143,7 +143,7 @@ describe.each(HJEMLER)('innsigelsen mot varselet etter § %s', (hjemmel) => {
       const { s, varsel, brev } = foerst();
       s.send('TE', kravet(hjemmel, [{ varsel }]));
       s.send('BH', svaretPaaKravet(s, ['i tide']));
-      s.send('TE', kravet(hjemmel, [{ id: idene(s)[0] }, { varsel }]));
+      s.send('TE', kravet(hjemmel, [{ id: idene(s)[0], varsel }, { varsel }]));
       expect(utfallene(s)).toEqual([null, { maaTaStilling: brev }]);
     });
 
@@ -155,7 +155,7 @@ describe.each(HJEMLER)('innsigelsen mot varselet etter § %s', (hjemmel) => {
       s.send('TE', TREKKET);
       s.send('TE', kravet(hjemmel, [{ varsel }]));
       s.send('BH', svaretPaaKravet(s, ['i tide']));
-      s.send('TE', kravet(hjemmel, [{ id: idene(s)[0] }, p1]));
+      s.send('TE', kravet(hjemmel, [{ id: idene(s)[0], varsel }, p1]));
       expect(innsigelsene(s)).toEqual([null, brev]);
     });
   });
@@ -167,7 +167,13 @@ it('byggherren må ta stilling til innsigelsen etter § 34.3.3 for en ny kravpos
   s.send('TE', kravet('34.3.3', [{ varsel }, { varsel }]));
   const [p1, p2] = idene(s);
   const gjortGjeldendeFor = [p2];
-  s.send('TE', kravet('34.3.3', [{ id: p1, hjemmel: '34.4', kravetErVarselet: true }, { id: p2 }]));
+  s.send(
+    'TE',
+    kravet('34.3.3', [
+      { id: p1, hjemmel: '34.4', kravetErVarselet: true },
+      { id: p2, varsel },
+    ])
+  );
   const brev = s.send('BH', svaretPaaKravet(s, ['for sent', 'for sent'])).event_id;
   s.send('TE', TREKKET);
   s.send('TE', kravet('34.3.3', [{ varsel }, { id: p1, varsel }]));
@@ -233,7 +239,7 @@ it('innsigelsen etter § 34.3.3 som er gitt opp i svaret bare på varselet etter
   expect(innsigelsene(s), 'forutsetning').not.toEqual([null]);
   s.send('BH', svaretPaaVarselet('34.3.3', varsler[0], 'i tide'));
   expect(innsigelsene(s), 'forutsetning').toEqual([null]);
-  s.send('TE', kravet('34.3.3', [{ id: idene(s)[0] }]));
+  s.send('TE', kravet('34.3.3', [{ id: idene(s)[0], ...post }]));
   expect(innsigelsene(s)).toEqual([null]);
 });
 
@@ -795,7 +801,13 @@ describe.each(HJEMLER)('innsigelsen etter § %s som ikke står mot noen kravpost
     s.send('TE', kravet(hjemmel, [post, post]));
     s.send('BH', svaretPaaKravet(s, ['for sent', 'for sent']));
     const [p1, p2] = idene(s);
-    s.send('TE', kravet(hjemmel, [{ id: p1, varsel: varsler[1] }, { id: p2 }]));
+    s.send(
+      'TE',
+      kravet(hjemmel, [
+        { id: p1, varsel: varsler[1] },
+        { id: p2, varsel: varsler[0] },
+      ])
+    );
     expect(utenKravpost(s), 'vises med spørsmålet').toHaveLength(1);
     s.send('BH', svaretPaaKravet(s, ['i tide', 'for sent']));
     expect(utenKravpost(s)).toEqual([]);

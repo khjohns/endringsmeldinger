@@ -51,7 +51,7 @@ describe('innsigelsene et svar ble lest med (MM-U69)', () => {
     const { s, varsler } = medVarsler('34.3.3');
     s.send('TE', kravet('34.3.3', [{ varsel: varsler[0] }]));
     s.send('BH', svaretPaaKravet(s, ['for sent']));
-    s.send('TE', kravet('34.3.3', [{ id: idene(s)[0] }]));
+    s.send('TE', kravet('34.3.3', [{ id: idene(s)[0], varsel: varsler[0] }]));
     s.send('BH', svaretPaaKravet(s, ['for sent']));
     expect(grunnlaget(s.journal)).not.toHaveProperty('innsigelser_lest_med');
     expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.innsigelser_lest_med).toEqual([]);

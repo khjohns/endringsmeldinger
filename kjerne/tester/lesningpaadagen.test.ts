@@ -7,6 +7,7 @@
  */
 
 import type { Utledning } from '../utledning/typer.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
@@ -123,7 +124,15 @@ describe('tilfeldige forløp i alle sporene', () => {
         const v = n(3) ? kravpostvarsler.filter((x) => x.hjemmel === hjemmel) : [];
         return v.length ? { varsel: velg(v).id } : { kravetErVarselet: true };
       };
-      return [...foer.map((id) => ({ id })), ...(n(2) || !foer.length ? [ny()] : [])];
+      return [
+        ...foer.map((id) => ({
+          id,
+          varsel: kravposterI(gjeldendeEllerNull()!)
+            .find((p) => p.id === id)
+            ?.varsler?.find((v) => v.hjemmel === hjemmel)?.id,
+        })),
+        ...(n(2) || !foer.length ? [ny()] : []),
+      ];
     };
     const gjeldendeEllerNull = () => s.u().spor.vederlag.gjeldendeKrav;
     const hjemmel = velg(HJEMLER);

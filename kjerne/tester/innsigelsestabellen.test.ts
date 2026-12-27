@@ -33,8 +33,8 @@ describe.each(HJEMLER)('ett varsel etter § %s for flere kravposter', (hjemmel) 
     f.krav(med('P1', 'P2', 'fylling'));
     f.gir({ P1: staar, P2: IKKE, fylling: maa });
     expect(f.hindrer({ P1: 'for sent' }), 'uten svar for fyllingen').toBe('UGYLDIG_VURDERING');
-    expect(f.hindrer({ P1: 'for sent', fylling: 'i tide' })).toBeNull();
-    expect(f.hindrer({ P1: 'for sent', fylling: 'for sent' })).toBeNull();
+    expect(f.hindrer({ P1: 'for sent', P2: 'i tide', fylling: 'i tide' })).toBeNull();
+    expect(f.hindrer({ P1: 'for sent', P2: 'i tide', fylling: 'for sent' })).toBeNull();
   });
 
   it('IV-35: bare spuntingen er sendt, som ny kravpost', () => {
@@ -50,7 +50,7 @@ describe.each(HJEMLER)('ett varsel etter § %s for flere kravposter', (hjemmel) 
     f.gir({ P2: IKKE });
     expect(f.vises()).toBe(true);
     f.svar({});
-    expect(f.enighet(), 'svaret kan sendes uten å nevne varselet').toBe(true);
+    expect(f.enighet(), 'svaret har ingen innsigelse').toBe(true);
   });
 
   it('IV-37 og IV-38: P2 er tatt med, og fyllingen er ny. P1 kommer i neste versjon', () => {
@@ -66,7 +66,7 @@ describe.each(HJEMLER)('ett varsel etter § %s for flere kravposter', (hjemmel) 
     f.krav({ P1: 'annet varsel', P2: 'varselet' });
     f.gir({ P1: maa, P2: IKKE });
     expect(f.hindrer({}), 'uten svar for P1').toBe('UGYLDIG_VURDERING');
-    expect(f.hindrer({ P1: 'i tide' })).toBeNull();
+    expect(f.hindrer({ P1: 'i tide', P2: 'i tide' })).toBeNull();
   });
 
   it('IV-41 og IV-45: byggherren svarer nei for spuntingen, og P1 tas med igjen', () => {
@@ -411,7 +411,7 @@ describe.each(HJEMLER)('forløp A: to svar samme dag (§ %s)', (hjemmel) => {
       s.send('TE', kravet(hjemmel, [{ varsel }]));
       const [p1] = idene(s);
       s.send('BH', svaretPaaKravet(s, ['for sent']), true);
-      s.send('TE', kravet(hjemmel, [{ id: p1 }, { varsel }]), true);
+      s.send('TE', kravet(hjemmel, [{ id: p1, varsel }, { varsel }]), true);
       const dag = dagenTil(s);
       const p = () => s.u();
       expect(

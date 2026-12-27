@@ -79,13 +79,14 @@ describe('regelen (IM-01 til IM-09)', () => {
     f.gir({ P1: { staar: brev }, P3: { staar: brev } });
   });
 
-  it('IM-03: byggherren har avgrenset innsigelsen til P1, og blir ikke spurt om P2', () => {
+  it('IM-03: byggherren har avgrenset innsigelsen til P1, og svarer på P2 i hver versjon (VS-U146 punkt 12)', () => {
     const f = forloep('34.3.3');
     f.krav(med('P1', 'P2'));
     const brev = f.svar({ P1: 'for sent', P2: 'i tide' });
     f.krav(med('P1', 'P2'));
     f.gir({ P1: { staar: brev }, P2: IKKE });
-    expect(f.hindrer({ P1: 'for sent' })).toBeNull();
+    expect(f.hindrer({ P1: 'for sent' })).toBe('UGYLDIG_VURDERING');
+    expect(f.hindrer({ P1: 'for sent', P2: 'i tide' })).toBeNull();
   });
 
   it('IM-04: etter § 34.4 sto P2 i kravet, og byggherren gjorde bare innsigelse for P1', () => {
@@ -94,7 +95,8 @@ describe('regelen (IM-01 til IM-09)', () => {
     const brev = f.svar({ P1: 'for sent' });
     f.krav(med('P1', 'P2'));
     f.gir({ P1: { staar: brev }, P2: IKKE });
-    expect(f.hindrer({ P1: 'for sent' })).toBeNull();
+    expect(f.hindrer({ P1: 'for sent' })).toBe('UGYLDIG_VURDERING');
+    expect(f.hindrer({ P1: 'for sent', P2: 'i tide' })).toBeNull();
   });
 
   it.each(['34.3.3', '34.4'] as const)(
@@ -163,11 +165,9 @@ describe('regelen (IM-01 til IM-09)', () => {
     }
   );
 
-  it('IM-05 og IM-07: etter § 34.3.3 nevner svaret bare P1, og byggherren må ta stilling til P2 i det neste svaret (VS-U137 punkt 5)', () => {
+  it('IM-05 og IM-07: etter § 34.3.3 må byggherren ta stilling til P2 i det første svaret (VS-U146 punkt 12)', () => {
     const f = forloep('34.3.3');
     f.krav(med('P1', 'P2'));
-    const brev = f.svar({ P1: 'for sent' });
-    f.gir({ P1: { staar: brev }, P2: { maaTaStilling: brev } });
     expect(f.hindrer({ P1: 'for sent' })).toBe('UGYLDIG_VURDERING');
     expect(f.hindrer({ P1: 'for sent', P2: 'i tide' })).toBeNull();
   });
@@ -219,7 +219,8 @@ describe('regelen (IM-01 til IM-09)', () => {
       f.krav({ P2: 'annet varsel' });
       f.gir({ P2: IKKE });
       expect(f.vises()).toBe(true);
-      expect(f.hindrer({})).toBeNull();
+      expect(f.hindrer({})).toBe('UGYLDIG_VURDERING');
+      expect(f.hindrer({ P2: 'i tide' })).toBeNull();
     }
   );
 });
@@ -484,10 +485,10 @@ describe('byggherrens svar nevner bare P1 (§ 34.3.3, IM-72 og IM-73)', () => {
     expect(f.vises(), 'partene er enige, så det er ikke noe å ta stilling til').toBe(false);
   });
 
-  it('IM-73: P3 kommer før P2 er avklart, og byggherren må ta stilling til begge', () => {
+  it('IM-73: P3 kommer etter at P2 er avklart, og byggherren må ta stilling til P3 (VS-U146 punkt 12)', () => {
     const { f, staar, maa } = bareP1();
     f.krav(med('P1', 'P2', 'P3'));
-    f.gir({ P1: staar, P2: maa, P3: maa });
+    f.gir({ P1: staar, P2: IKKE, P3: maa });
   });
 });
 
@@ -529,28 +530,13 @@ describe('forløp C, E og F i #3294', () => {
     }
   );
 
-  /** Kravet er selv varselet for P1 og P2, og byggherren har svart bare på varselet for P1. */
-  const bareVarselet = () => {
-    const f = forloep('34.3.3');
-    f.krav({ P1: 'kravet', P2: 'kravet' });
-    const staar = { staar: f.svarPaaVarselet({ P1: 'for sent' }) };
-    return { f, staar };
-  };
-
-  it('forløp E: byggherren svarer nei for P2 i et nytt svar bare på varselet, og brevet sier at innsigelsen ikke gjelder P2', () => {
-    const { f, staar } = bareVarselet();
-    f.svarPaaVarselet({ P1: 'for sent', P2: 'i tide' }, true);
-    expect(brevet(f)).toContain('gjelder ikke P2.');
-    f.gir({ P1: staar, P2: IKKE });
-  });
-
-  it('forløp E: byggherren svarer på nytt på det samme kravet etter et nei for P2, og er ikke spurt igjen (VS-U137 punkt 10)', () => {
+  it('forløp E: byggherren svarer på nytt på det samme kravet etter et nei for P2, og svarer på nytt for P2 (VS-U146 punkt 12)', () => {
     const f = forloep('34.3.3');
     f.krav(med('P1'));
     const brev = f.svar({ P1: 'for sent' });
     f.krav(med('P1', 'P2'));
     f.svar({ P1: 'for sent', P2: 'i tide' });
-    expect(f.hindrer({ P1: 'for sent' }), 'uten å nevne P2').toBeNull();
+    expect(f.hindrer({ P1: 'for sent' }), 'uten å nevne P2').toBe('UGYLDIG_VURDERING');
     f.svar({ P1: 'for sent' });
     f.gir({ P1: { staar: brev }, P2: IKKE });
   });
