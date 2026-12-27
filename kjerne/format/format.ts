@@ -149,6 +149,7 @@ export const STANDPUNKT: Record<Standpunktsart, Skjema> = {
       // VS-U5, OV-U22: beløpet byggherren godkjenner for posten etter begrensningen etter § 34.1.3.
       begrenset_beloep: { type: 'number', minimum: 0 },
       mener: { enum: [...MENER_OM_VARSELET] },
+      mot_varslene: { type: 'array', items: ID, minItems: 1 },
     },
     ['id', 'art', 'gjelder', 'hjemmel', 'i_tide']
   ),

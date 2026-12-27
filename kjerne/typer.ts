@@ -192,6 +192,8 @@ export type Standpunkt =
       begrenset?: number;
       /** Hva innsigelsen etter § 32.2 går ut på, når byggherren har en (VS-U146 punkt 14). */
       mener?: MenerOmVarselet;
+      /** Varslene i kravposten innsigelsen gjelder, når byggherren sier hvilke (VS-U146 punkt 15). */
+      motVarslene?: string[];
     }
   /**
    * § 33.6.2 annet ledd, VS-U95: byggherren gjør gjeldende at TEs begrunnelse `gjelder` ikke er et

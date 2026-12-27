@@ -16,6 +16,7 @@ import { varsleneI } from './bortfallet.ts';
 import { varseletForForholdssvaret } from '../spor/forhold/utledning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { varseletVedKravposten, varsleneForKravpostene } from '../spor/vederlag/utledning.ts';
+import { varslenePostenTrenger } from '../spor/vederlag/format.ts';
 import {
   erKravpostvarselhjemmel,
   erStandpunktTilVarsel,
@@ -277,14 +278,18 @@ function varsleneSvaretGjelder(p: Utledning, spor: Spor, gjelder?: string): Vars
   }
 }
 
-/** Kravpostene som ikke er krevd særskilt, der byggherren har uttalt seg om varselet etter § 34.1.3 (VS-U167). */
-const vanligeKravposter = (sagt: readonly Uttalelsen[], krav: Krav | null): Varselet[] =>
+/** Varslene kravpostene ikke trenger, og som byggherren likevel har uttalt seg om (VS-U167). */
+const varsleneUtenBehov = (sagt: readonly Uttalelsen[], krav: Krav | null): Varselet[] =>
   krav?.spor !== 'vederlag'
     ? []
     : kravposterI(krav).flatMap((post) =>
-        !post.saerskilt && sagt.some((x) => x.post === post.id && x.hjemmel === '34.1.3')
-          ? [varseletVedKravposten(post, '34.1.3')]
-          : []
+        (['34.1.3', '34.3.3'] as const)
+          .filter(
+            (hjemmel) =>
+              !varslenePostenTrenger(post).includes(hjemmel) &&
+              sagt.some((x) => x.post === post.id && x.hjemmel === hjemmel)
+          )
+          .map((hjemmel) => varseletVedKravposten(post, hjemmel))
       );
 
 /** Det som er sagt i sporet, og vurderingen av hvert varsel et nytt svar tar stilling til. */
@@ -292,7 +297,7 @@ function lest(p: Utledning, spor: Spor, gjelder?: string) {
   const sagt = detSomErSagt(p, spor);
   const iSvaret = varsleneSvaretGjelder(p, spor, gjelder);
   const krav = p.spor[spor].krav.find((k) => k.id === gjelder) ?? p.spor[spor].gjeldendeKrav;
-  const varslene = [...iSvaret, ...vanligeKravposter(sagt, krav)].map((v) => {
+  const varslene = [...iSvaret, ...varsleneUtenBehov(sagt, krav)].map((v) => {
     const vurdert = vurderingen(sagt, medFristen(v));
     return { ...v, gjelder: v.post ?? v.varsel, vurdert };
   });

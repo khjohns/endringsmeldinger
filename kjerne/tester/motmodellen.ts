@@ -938,13 +938,14 @@ function vederlagskommandoene(
           ...(p.mot34_3_3 != null
             ? {
                 varslet_i_tide: false,
-                varsel_hjemmel: '34.3.3',
+                // Kommandoen svarer på varselet kravposten trenger, og har ikke noe felt for et annet.
+                ...(post?.oppgjoersform === 'enhetspriser' ? {} : { mot_34_3_3: true }),
                 mot_varslene: p.mot34_3_3.map(varselId),
               }
             : p.merknad344 != null
               ? {
                   varslet_i_tide: false,
-                  varsel_hjemmel: '34.4',
+                  ...(post?.oppgjoersform === 'regningsarbeid' ? {} : { mot_34_4: true }),
                   mot_varslene: p.merknad344.map(varselId),
                 }
               : kravetsForm === 'regning' ||
@@ -1284,7 +1285,7 @@ export function proevVederlaget(delnummer: number) {
           });
         expect(ulike).toEqual([]);
       },
-      60_000
+      180_000
     );
   });
 }

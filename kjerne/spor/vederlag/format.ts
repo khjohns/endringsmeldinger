@@ -5,6 +5,7 @@
  */
 
 import { beloep, UgyldigBeloep, type Oere } from '../../regler/beloep.ts';
+import { girIkkeOppgjoer } from '../../regler/vederlag.ts';
 import {
   artfelt,
   ID,
@@ -200,10 +201,15 @@ export function vederlagsinnhold(lagret: boolean): {
   };
 }
 
-/** FM-59: Byggherrens merknad etter punkt 34.4 i et fullt svar, også når den er tom. */
+/** FM-59: byggherrens svar på varselet etter punkt 34.4 i et fullt svar. Uten `mener` har de ingen merknad. */
 export const MERKNAD_I_VEDERLAGET = objekt(
-  { ...artfelt('merknad'), gjelder: ID, mener: { enum: [...MENER_OM_VARSELET, null] } },
-  ['id', 'art', 'gjelder', 'mener']
+  {
+    ...artfelt('merknad'),
+    gjelder: ID,
+    mener: { enum: [...MENER_OM_VARSELET] },
+    mot_varslene: { type: 'array', items: ID, minItems: 1 },
+  },
+  ['id', 'art', 'gjelder']
 );
 
 /**
@@ -451,7 +457,7 @@ export function vederlagskravetErAvslaatt(
   if (!('poster' in svar.utregning)) return false;
   const foerste = utregningIVederlaget(svar.utregning).poster.find((p) => p.gjelder === posten)
     ?.lag[0];
-  if (foerste?.oppgjoer?.form === 'tapt' || foerste?.oppgjoer?.form === 'avslaatt') return true;
+  if (girIkkeOppgjoer(foerste?.oppgjoer)) return true;
   if (foerste?.beloep !== 0) return false;
   const forSent = svar.standpunkter.some(
     (s) => s.art === 'rettidighet' && s.hjemmel === '34.1.3' && s.gjelder === posten && !s.iTide
@@ -758,7 +764,9 @@ export type InnsigelseIVederlaget =
  * Det standpunktet `s` i et tidligere lag kan ramme et senere lag i vederlaget med (OV-U32), etter
  * sporets predikat (`erInnsigelseIVederlaget`). Skjemaet (`lagIVederlaget` i `kommando.ts`) og brevet
  * (`svarlagene.ts` i visningen) leser det samme. Justeringen rammer ikke noe senere lag: den står i
- * samme lag som beløpet for kravposten (`lagIKravposten`).
+ * samme lag som beløpet for kravposten, unntatt når byggherren avslår den og også har en innsigelse etter
+ * § 34.1.3 eller § 34.3.3 (VS-U160). Uten fast beløp begrenser innsigelsen etter § 34.1.3 hvert ledd, og
+ * rammer ikke noe senere.
  */
 export function innsigelsenIVederlaget(s: Standpunkt): InnsigelseIVederlaget | null {
   if (!erInnsigelseIVederlaget(s)) return null;
@@ -766,6 +774,7 @@ export function innsigelsenIVederlaget(s: Standpunkt): InnsigelseIVederlaget | n
   if (s.art === 'justering') return { justering: s.gjelder };
   if (s.art !== 'rettidighet') return null;
   if (s.hjemmel === '34.1.2') return { innsigelse: s.hjemmel };
+  if (s.hjemmel === '34.1.3' && s.begrenset === undefined) return null;
   if (s.hjemmel === '34.1.3' || s.hjemmel === '34.3.3')
     return { innsigelse: s.hjemmel, gjelder: s.gjelder };
   return null;

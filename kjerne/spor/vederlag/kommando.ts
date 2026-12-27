@@ -133,19 +133,23 @@ type Data = Record<string, unknown>;
 /** Standpunktene i vederlaget, i rekkefølgen brevet setter dem (`standpunkter`). */
 export const STANDPUNKTER_I_VEDERLAGET: Sporsstandpunkter = (v, krav, p, nyId) => {
   const ut: Data[] = [];
+  const frafalt = innsigelseneFoer(p, 'vederlag', krav.id);
+  const hovedkravet =
+    v.hovedkrav_varslet_i_tide ??
+    (varselEtter3412KrevesIkke(p) && frafalt.some((x) => x.hjemmel === '34.1.2') ? true : null);
   // VS-U20, OV-U5, HF-U1: varselet før svaret, som i fristen.
-  if (typeof v.hovedkrav_varslet_i_tide === 'boolean')
+  if (typeof hovedkravet === 'boolean')
     ut.push({
       id: nyId(),
       art: 'rettidighet',
       gjelder: varseletForNyttSvar(p, '34.1.2'),
       hjemmel: HJEMMEL.vederlag,
-      i_tide: v.hovedkrav_varslet_i_tide,
+      i_tide: hovedkravet,
       ...(v.mener_om_varselet === undefined ? {} : { mener: v.mener_om_varselet }),
     });
   // OV-U26, OV-U28, KA-U57, OV-U152: standpunktene for hver kravpost for seg, med beløpet sist.
   for (const post of vederlagsposter(v, krav)) {
-    ut.push(...kravpoststandpunkter(post.gjelder, post.svar, krav, nyId));
+    ut.push(...kravpoststandpunkter(post.gjelder, medFrafallet(post, krav, frafalt), krav, nyId));
     // KA-U72: uten aksept av tilbudet står standpunktet til beløpet uten beløp.
     ut.push({
       id: nyId(),
@@ -166,6 +170,30 @@ export const STANDPUNKTER_I_VEDERLAGET: Sporsstandpunkter = (v, krav, p, nyId) =
   }
   return ut;
 };
+
+/**
+ * Svaret på kravposten, der en innsigelse fra det forrige svaret er frafalt når svaret ikke har den (VS-U146
+ * punkt 12). Et varsel kravposten trenger, må byggherren selv svare på.
+ */
+function medFrafallet(
+  { gjelder, svar }: { gjelder: string; svar: Kravpostvurdering },
+  krav: Krav,
+  tidligere: readonly InnsigelseFoer[]
+): Kravpostvurdering {
+  const trenger = varslenePostenTrenger(kravposterI(krav).find((p) => p.id === gjelder)!);
+  const frafalt = (hjemmel: '34.1.3' | '34.3.3') =>
+    !trenger.includes(hjemmel) &&
+    tidligere.some((x) => x.gjelder === gjelder && x.hjemmel === hjemmel);
+  return {
+    ...svar,
+    saerskilt_varslet_i_tide: svar.saerskilt_varslet_i_tide ?? (frafalt('34.1.3') || undefined),
+    varslet_i_tide: svar.varslet_i_tide ?? (frafalt('34.3.3') || undefined),
+  };
+}
+
+/** Varslene innsigelsen gjelder. En tom liste sier at varselet mangler, og står i `mener`. */
+const motVarslene = (varsler: unknown): Data =>
+  Array.isArray(varsler) && varsler.length ? { mot_varslene: varsler } : {};
 
 /**
  * Standpunktene for én kravpost foran beløpet: varselet etter § 34.1.3 med beløpet etter
@@ -190,6 +218,7 @@ function kravpoststandpunkter(
       ...(svar.saerskilt_mener_om_varselet === undefined
         ? {}
         : { mener: svar.saerskilt_mener_om_varselet }),
+      ...motVarslene(svar.saerskilt_mot_varslene),
       // OV-U106: uten fast sum er begrensningen uten beløp.
       ...(svar.saerskilt_varslet_i_tide || svar.begrenset_beloep == null
         ? {}
@@ -203,7 +232,8 @@ function kravpoststandpunkter(
       id: nyId(),
       art: 'merknad',
       gjelder,
-      mener: svar.varslet_i_tide ? null : (svar.mener_om_varselet ?? 'for_sent'),
+      ...(svar.varslet_i_tide ? {} : { mener: svar.mener_om_varselet ?? 'for_sent' }),
+      ...motVarslene(svar.mot_varslene),
     });
   else if (hjemmel && typeof svar.varslet_i_tide === 'boolean')
     ut.push({
@@ -213,6 +243,7 @@ function kravpoststandpunkter(
       hjemmel,
       i_tide: svar.varslet_i_tide,
       ...(svar.mener_om_varselet === undefined ? {} : { mener: svar.mener_om_varselet }),
+      ...motVarslene(svar.mot_varslene),
     });
   if (typeof svar.godtar_justering === 'boolean')
     ut.push({
@@ -1181,7 +1212,15 @@ function varselForKravposteneISvaret(s: Svar, u: Utledning): Record<string, Vars
     ...etter3412,
     ...poster.flatMap((p) =>
       varslenePostenTrenger(p).flatMap((hjemmel) => {
-        const v = varseletForKravposten(p, hjemmel);
+        const mot = s.standpunkter.flatMap((x) =>
+          x.art === 'rettidighet' && x.gjelder === p.id && x.hjemmel === hjemmel
+            ? (x.motVarslene ?? [])
+            : []
+        );
+        const v = varseletForKravposten(
+          mot.length ? { varsler: p.varsler?.filter((x) => mot.includes(x.id)) } : p,
+          hjemmel
+        );
         return v ? [[varselnoekkelen(p.id, hjemmel), omtalen(p, v)] as const] : [];
       })
     ),
