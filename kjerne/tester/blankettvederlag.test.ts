@@ -468,6 +468,92 @@ describe('varselet om regningsarbeid (eksempel 6 A, LV-U109)', () => {
   });
 });
 
+describe('byggherren mener at varselet etter punkt 34.4 mangler (VS-U146 punkt 14)', () => {
+  const rutensNavn = 'Varsel før oppstart punkt 34.4 ';
+  const medInnsigelsen = (mener?: string) => ({
+    ...REGNING_FOR_SENT,
+    ...(mener ? { mener_om_varselet: mener } : {}),
+  });
+  const ruten = (r: Journalrad) =>
+    linjene(r)
+      .find((l) => l.startsWith(rutensNavn))
+      ?.slice(rutensNavn.length);
+
+  it.each([
+    ['mangler', 'Byggherren gjør gjeldende at varselet mangler.'],
+    [
+      'for_sent_og_mangler',
+      'Byggherren gjør gjeldende at varselet mangler, og at varselet i kravet uansett kom for sent.',
+    ],
+    [
+      'for_sent',
+      'Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt.',
+    ],
+  ])('svaret på kravposten med «%s» sier det byggherren har valgt', (mener, setningen) => {
+    const { s } = medKravet([REGNING], {}, PAABEROPELSE);
+    expect(ruten(svarer(s, { P1: medInnsigelsen(mener) }))).toBe(setningen);
+  });
+
+  it.each([
+    ['mangler', 'varselet etter punkt 34.4 mangler.'],
+    ['for_sent_og_mangler', 'varselet etter punkt 34.4 mangler og uansett kom for sent.'],
+    ['for_sent', 'totalentreprenøren ikke varslet før arbeidet ble igangsatt (punkt 34.4).'],
+  ])('sammendraget med «%s» sier det byggherren har valgt', (mener, setningen) => {
+    const s = sak();
+    s.send('TE', SVIKT);
+    const varselet = s.send('TE', {
+      type: 'send_varsel',
+      varsler: [{ hjemmel: '34.4', arbeid: 'Pumping' }],
+    }).data.utsagn as Data[];
+    const r = s.send('BH', {
+      type: 'brev',
+      svar: [
+        svar('forhold', s.krav('forhold'), { resultat: 'avslaatt' }),
+        svar(
+          'vederlag',
+          varselet[0]!.id as string,
+          { varslet_i_tide: false, mener_om_varselet: mener },
+          {},
+          null
+        ),
+      ],
+    });
+    expect(linjene(r).find((l) => /^2 .*\t/.test(l))).toMatch(
+      new RegExp(`\tByggherren gjør gjeldende at ${setningen.replace(/[().]/g, '\\$&')}$`)
+    );
+  });
+
+  it.each([
+    [
+      'for_sent',
+      'mangler',
+      /^Byggherren gjør gjeldende at varselet mangler, jf\. innsigelsen i .+ om at varselet kom for sent\.$/,
+    ],
+    [
+      'mangler',
+      'for_sent',
+      /^Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt, jf\. innsigelsen i .+ om at varselet mangler\.$/,
+    ],
+    [
+      'for_sent',
+      'for_sent',
+      /^Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt, jf\. innsigelsen i [^,]+ av [^,]+ 2026\.$/,
+    ],
+  ])(
+    'gikk innsigelsen først ut på «%s» og nå på «%s», sier brevet hva den gikk ut på (VS-U146 punkt 13)',
+    (foer, naa, setningen) => {
+      const { s } = medKravet([REGNING], {}, PAABEROPELSE);
+      svarer(s, { P1: medInnsigelsen(foer) });
+      const r = s.send('BH', {
+        type: 'revisjon',
+        erstatter: s.u().spor.vederlag.gjeldendeSvar!.id,
+        svar: vederlagssvar(s, { P1: medInnsigelsen(naa) }, {}, null),
+      });
+      expect(ruten(r)).toMatch(setningen);
+    }
+  );
+});
+
 describe('begrunnelser og varsler på tvers av delene', () => {
   it('en begrunnelse for en del uten begrunnelse avvises med navnet på delen (LV-U71)', () => {
     const { s } = medKravet([FAST_P1, FAST_P2]);

@@ -433,10 +433,18 @@ export const VEDERLAGET_I_BLANKETTEN = {
     }`,
   ],
   varselFoerOppstart: 'Varsel før oppstart',
-  /** LV-U109: standpunktet etter punkt 34.4 står uten følge. `varselbrevet` er et annet brev enn kravet (BL-14). */
-  ikkeVarslet: (foer: Blankettledd | null, varselet: Setning | null): Setning => [
+  /**
+   * LV-U109: standpunktet etter punkt 34.4 står uten følge. `varselet` står i et annet brev enn
+   * kravet (BL-14), og `mente` er det innsigelsen i `foer` gikk ut på (VS-U146 punkt 13).
+   */
+  ikkeVarslet: (
+    foer: Blankettledd | null,
+    varselet: Setning | null,
+    mente: MenerOmVarselet
+  ): Setning => [
     `Byggherren gjør gjeldende at ${IKKE_VARSLET}`,
     ...(foer ? [', jf. innsigelsen i ', foer] : []),
+    ...(foer && mente !== 'for_sent' ? [` om at varselet ${FEILET_VED_VARSELET[mente]}`] : []),
     '.',
     ...(varselet ? [' Innsigelsen gjelder ', ...varselet, '.'] : []),
   ],
@@ -487,12 +495,12 @@ export const VEDERLAGET_I_BLANKETTEN = {
   enhetspriseneISammendraget: (justert: boolean) =>
     justert ? 'Justerte enhetspriser' : 'Kontraktens enhetspriser',
   varselISammendraget: {
-    rettidigheten: (hjemmel: Hjemmel, iTide: boolean, mener?: MenerOmVarselet) =>
+    rettidigheten: (hjemmel: Hjemmel, iTide: boolean, mener: MenerOmVarselet = 'for_sent') =>
       iTide
         ? `Byggherren gir opp innsigelsen etter punkt ${hjemmel}.`
-        : hjemmel === '34.4'
+        : hjemmel === '34.4' && mener === 'for_sent'
           ? `Byggherren gjør gjeldende at ${IKKE_VARSLET} (punkt 34.4).`
-          : `Byggherren gjør gjeldende at varselet etter punkt ${hjemmel} ${mener === 'mangler' ? 'mangler' : mener === 'for_sent_og_mangler' ? 'mangler og uansett kom for sent' : 'kom for sent'}.`,
+          : `Byggherren gjør gjeldende at varselet etter punkt ${hjemmel} ${FEILET_VED_VARSELET[mener]}.`,
     /** VS-U137 punkt 12. */
     gjelderIkke: (hjemmel: Hjemmel, annetVarsel: boolean) =>
       `Byggherrens innsigelse etter punkt ${hjemmel} gjelder ikke ${annetVarsel ? 'varselet kravposten viser til nå' : 'kravposten'}.`,

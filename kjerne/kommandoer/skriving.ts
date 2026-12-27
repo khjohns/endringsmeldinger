@@ -1212,7 +1212,9 @@ function brevtekstFor(
       kunnskapsdatoer: Object.fromEntries(
         u.kunnskapsdatoer.flatMap((o) => (o.blirSiste ? [[o.varsel, o]] : []))
       ),
-      subsidiaer: { vederlag: u.spor.vederlag.subsidiaer, frist: u.spor.frist.subsidiaer },
+      subsidiaer: u.preklusjonGodtatt
+        ? { vederlag: [], frist: [] }
+        : { vederlag: u.spor.vederlag.subsidiaer, frist: u.spor.frist.subsidiaer },
       avklartVedFrafall: u.frafalt,
       innsigelseneFoer: innsigelser,
       varseletISvaret: Object.fromEntries(

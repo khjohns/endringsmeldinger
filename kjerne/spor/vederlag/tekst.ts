@@ -1522,20 +1522,26 @@ function varselruten(
         (kravposterI(krav).find((p) => p.id === x.gjelder)?.varsler ?? []).some(
           (v) => v.hjemmel === '34.4' && !erKravetSelv(v, krav.dokument)
         );
+      const omDet = omVarselet(x, 'varselet', sammenhengen);
+      const sierAtDetMangler = x.mener !== undefined && x.mener !== 'for_sent';
+      const standpunktet = x.iTide
+        ? standpunktsledd(
+            ...(foer
+              ? BLANKETT.girOppIkkeVarslet(foer, navn)
+              : ['Byggherren har ingen innsigelse mot varselet etter punkt 34.4.'])
+          )
+        : sierAtDetMangler
+          ? (b.rettidigheten(x, omDet) ?? [])
+          : standpunktsledd(
+              ...BLANKETT.ikkeVarslet(
+                foer,
+                staarUtenforKravet ? omDet : null,
+                b.mente(x, foer) ?? 'for_sent'
+              )
+            );
       return [
         felt(
-          standpunktsledd(
-            ...(x.iTide
-              ? foer
-                ? BLANKETT.girOppIkkeVarslet(foer, navn)
-                : ['Byggherren har ingen innsigelse mot varselet etter punkt 34.4.']
-              : [
-                  ...BLANKETT.ikkeVarslet(
-                    foer,
-                    staarUtenforKravet ? omVarselet(x, 'varselet', sammenhengen) : null
-                  ),
-                ])
-          ).concat(bareNoenAvVarslene(x, sammenhengen)),
+          [...standpunktet, ...bareNoenAvVarslene(x, sammenhengen)],
           BLANKETT.varselFoerOppstart,
           bestemmelsen(x.hjemmel)
         ),

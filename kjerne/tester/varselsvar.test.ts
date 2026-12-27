@@ -564,14 +564,12 @@ describe('byggherren mener at varselet mangler, i svaret på et varsel ingen kra
       expect.objectContaining({ art: 'rettidighet', hjemmel, iTide: false, mener })
     );
     const tekst = laast(s.journal.at(-1)!).join(' ');
-    // Setningen etter punkt 34.4 er den samme for alle innsigelsene, som i svaret på kravet.
     expect(tekst).toContain(
-      hjemmel === '34.4'
-        ? 'Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt'
-        : mener === 'mangler'
-          ? 'Byggherren gjør gjeldende at varselet mangler'
-          : 'Byggherren gjør gjeldende at varselet mangler, og at varselet'
+      mener === 'mangler'
+        ? 'Byggherren gjør gjeldende at varselet mangler'
+        : 'Byggherren gjør gjeldende at varselet mangler, og at varselet'
     );
+    expect(tekst).not.toContain('ikke varslet før');
     expect(svaret.beslutningsgrunnlag.linje!.replaceAll('\u00a0', ' ')).toContain(
       mener === 'mangler' ? ' mangler' : ' mangler og uansett kom for sent'
     );
