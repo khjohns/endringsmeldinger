@@ -226,14 +226,16 @@ describe('svaret med kolonnene «Krevd» og «Godkjent» (eksempel 2, OV-U137, O
       }),
       'Vederlagsjustering'
     );
-    const fra = linjer.findIndex((l) => l.startsWith('Særskilt varsel'));
+    const fra = linjer.findIndex((l) =>
+      l.startsWith('Varsel om nedsatt produktivitet eller forstyrrelser')
+    );
     expect(linjer.slice(fra)).toEqual([
-      'Særskilt varsel punkt 34.1.3 tredje ledd Byggherren gjør gjeldende at det særskilte varselet kom for sent og at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet. Byggherren godkjenner etter dette: 0 kr',
+      'Varsel om nedsatt produktivitet eller forstyrrelser punkt 34.1.3 tredje ledd Byggherren gjør gjeldende at varselet i kravet kom for sent og at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet.',
       'Byggherrens begrunnelse',
       'Ventetiden var over før varselet.',
-      'Svaret nedenfor for den særskilte vederlagsjusteringen gjelder bare dersom varselet etter punkt 34.1.3 kom i tide.',
       'Oppgjør Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.',
-      'Godkjent beløp hvis varselet etter punkt 34.1.3 kom i tide 30 000 kr',
+      'Godkjent beløp hvis innsigelsen etter punkt 34.1.3 fører frem 0 kr',
+      'Godkjent beløp hvis innsigelsen etter punkt 34.1.3 ikke fører frem 30 000 kr',
       'Byggherrens begrunnelse',
       'Bare to av dagene skyldes omleggingen.',
     ]);

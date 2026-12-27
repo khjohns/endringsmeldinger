@@ -24,7 +24,6 @@ import {
   beregnVederlag,
   postnoekkel,
   type Kravpostsvar,
-  type Produktivitetssvar,
   type Vederlagsberegning,
   type Vederlagssvar,
 } from '../regler/vederlag.ts';
@@ -227,7 +226,9 @@ describe('formatet (7.1.2, 4.4)', () => {
       varslingsplikt: true,
       godkjenner: { resultat: 'avslaatt' },
     });
-    for (const s of kravsvar) expect(s.beslutningsgrunnlag).toBeTypeOf('object');
+    expect(kravsvar[0]).not.toHaveProperty('beslutningsgrunnlag');
+    expect(kravsvar[0]).not.toHaveProperty('utregning');
+    expect(kravsvar[1]!.beslutningsgrunnlag).toBeTypeOf('object');
   });
 
   it('en revisjon har sitt eget beslutningsgrunnlag og viser til svaret den erstatter (7.4)', async () => {
@@ -235,9 +236,10 @@ describe('formatet (7.1.2, 4.4)', () => {
     const s = svaret(radMed(rader, k, 'S-v2'), k, 'S-v2');
     expect(s.erstatter).toBe(k.navn.id('S-v1'));
     // Forholdet er avslått i D4, så beløpet står i andre lag i brevet (OV-U32, #1199).
-    expect((s.beslutningsgrunnlag as Data).linje).toBe(
-      'Byggherrens standpunkt: subsidiært godkjent med 70\u00a0000\u00a0kr.'
-    );
+    expect(
+      utled(lesJournal(rader, KJERNE.leserformat), GJELDENDE_REGLER).spor.vederlag.gjeldendeSvar!
+        .beslutningsgrunnlag.linje
+    ).toBe('Byggherrens standpunkt: subsidiært godkjent med 70\u00a0000\u00a0kr.');
   });
 
   it('en rad uten format gjør saken ikke forstått (B-17, 4.4)', async () => {
@@ -257,19 +259,22 @@ describe('formatet (7.1.2, 4.4)', () => {
 
   it.each<[string, (r: Journalrad[], k: Kjoering) => void]>([
     // MM-U9, KA-U10 (opphevet av MM-U50): det kjernen leser, må være lagret (DM-06).
-    ['et svar uten beslutningsgrunnlag', svarIBrevet('S-v2', (s) => delete s.beslutningsgrunnlag)],
+    [
+      'et vederlagssvar med gammelt beslutningsgrunnlag (FM-61)',
+      svarIBrevet('S-v2', (s) => (s.beslutningsgrunnlag = { sammenfall: true })),
+    ],
     [
       'en virkning brevet ikke kan ha',
       svarIBrevet('S-f1', (s) => (brev(s).virkninger[0].virkning = 'uavklart')),
     ],
     [
-      'et brev som ikke sier om det er sammenfall',
-      svarIBrevet('S-f1', (s) => delete brev(s).sammenfall),
+      'et vederlagssvar med gammelt sammenfall (FM-61)',
+      svarIBrevet('S-v2', (s) => (s.sammenfall = true)),
     ],
     // GR-U12: om § 32.2 gjaldt, fryses i svaret på påberopelsen og bare der.
     [
       'et vederlagssvar med varslingsplikten etter § 32.2',
-      svarIBrevet('S-v2', (s) => (brev(s).varslingsplikt = true)),
+      svarIBrevet('S-v2', (s) => (s.varslingsplikt = true)),
     ],
     ['en aksept uten regelversjon', aksepten((a) => delete a.regelversjon)],
     ['en aksept med et ukjent felt', aksepten((a) => (a.enighetsgrunnlag = { utfall: 1 }))],
@@ -286,7 +291,10 @@ describe('formatet (7.1.2, 4.4)', () => {
       'et standpunkt i feil rekkefølge',
       svarIBrevet('S-f1', (s) => (s.standpunkter as Data[]).reverse()),
     ],
-    ['et svar uten utregning', svarIBrevet('S-v2', (s) => delete s.utregning)],
+    [
+      'et vederlagssvar med gammel utregning (FM-52)',
+      svarIBrevet('S-v2', (s) => (s.utregning = { resultat: 'godkjent' })),
+    ],
     // KA-U8: en kravversjon på 0 kr eller 0 dager finnes ikke.
     ['et krav på 0 kr', kravet('K-v1', (k) => (k.beloep = 0))],
     ['et krav på 0 dager', kravet('K-f1', (k) => ((k.frister as Data[])[0]!.dager = 0))],
@@ -307,13 +315,13 @@ describe('formatet (7.1.2, 4.4)', () => {
   it.each<[string, (s: Data) => void, RegExp]>([
     [
       'et beslutningsgrunnlag som mangler en virkning',
-      (s) => brev(s).virkninger.pop(),
-      /beslutningsgrunnlaget har ikke én virkning per standpunkt/,
+      (s) => (s.beslutningsgrunnlag = { virkninger: [] }),
+      /beslutningsgrunnlag: ukjent felt/,
     ],
     [
       'en virkning til et standpunkt svaret ikke har',
-      (s) => (brev(s).virkninger[0] = { standpunkt: randomUUID(), lag: 1 }),
-      /virkningen gjelder et standpunkt svaret ikke har/,
+      (s) => (s.beslutningsgrunnlag = { virkninger: [{ standpunkt: randomUUID(), lag: 1 }] }),
+      /beslutningsgrunnlag: ukjent felt/,
     ],
   ])('er ikke forstått: %s', async (_hva, endring, grunnen) => {
     const { k, rader } = await forloepA();
@@ -479,8 +487,6 @@ describe('lesereglene for referansene (4.2)', () => {
         for (const p of svar.standpunkter as Data[])
           if (p.gjelder && (p.art === 'beloep' || p.art === 'oppgjoersform'))
             p.gjelder = 'finnes-ikke';
-        for (const p of (svar.utregning as { poster: Data[] }).poster)
-          if (p.gjelder) p.gjelder = 'finnes-ikke';
       },
     ],
     [
@@ -489,22 +495,17 @@ describe('lesereglene for referansene (4.2)', () => {
       (r, k) => {
         const svar = svaret(radMed(r, k, 'S-v1'), k, 'S-v1');
         const form = (svar.standpunkter as Data[]).find((p) => p.art === 'oppgjoersform')!;
-        const grunnlag = svar.beslutningsgrunnlag as { virkninger: Data[] };
         svar.standpunkter = (svar.standpunkter as Data[]).filter((p) => p !== form);
-        grunnlag.virkninger = grunnlag.virkninger.filter((v) => v.standpunkt !== form.id);
         const p = (svar.standpunkter as Data[]).find((s) => s.art === 'beloep' && s.gjelder)!;
         delete p.gjelder;
         p.saerskilt = 'produktivitet';
-        const rad = (svar.utregning as { poster: Data[] }).poster.find((x) => x.gjelder)!;
-        delete rad.gjelder;
-        rad.saerskilt = 'produktivitet';
       },
     ],
     [
       'resultatet «tilbakeholdelse» i utregningen, som ingen regel gir (MM-U2)',
       ['forlop_a'],
       (r, k) =>
-        ((svaret(radMed(r, k, 'S-v1'), k, 'S-v1').utregning as Data).resultat = 'tilbakeholdelse'),
+        (svaret(radMed(r, k, 'S-v1'), k, 'S-v1').utregning = { resultat: 'tilbakeholdelse' }),
     ],
     [
       'to standpunkter med samme ID',
@@ -1019,8 +1020,7 @@ describe('byggherrens vurderinger etter § 34.1.2, § 34.2.2 og § 33.6.1 i en l
   };
   /** Et registrert brev kan ha en utregning som sier «godkjent» (MM-U17, MM-U50); sammenfallet leses av standpunktene. */
   const godkjentMedSammenfall = (s: Data) => {
-    (s.utregning as Data).resultat = 'godkjent';
-    (s.beslutningsgrunnlag as Data).sammenfall = true;
+    s.godkjenner_hele_kravet = true;
   };
   // KA-U74: utregningen i fristen har én rad per frist, og hele kravet er godkjent når hver rad er det.
   const fristenGodkjentMedSammenfall = (s: Data) => {
@@ -1075,7 +1075,7 @@ describe('byggherrens vurderinger etter § 34.1.2, § 34.2.2 og § 33.6.1 i en l
         return {
           k,
           rader,
-          endring: (s: Data) => delete standpunkt(s, 'oppgjoersform').oensket_oppgjoersform,
+          endring: (s: Data) => delete standpunkt(s, 'oppgjoersform').godkjenner,
         };
       },
       'S-v1',
@@ -1458,10 +1458,14 @@ describe('§ 34.1.2 leses av regelsettet i standpunktet og i utregningen (#490)'
     expect(virkninger(svar, paaberopelse, regler, 0, []).map((v) => v.virkning)).toEqual([1, 2]);
   });
 
-  it('kontrollsak: med gjeldende regler gjelder § 34.1.2 ikke en endring, og vurderingen avvises', () => {
-    expect(() =>
+  it('kontrollsak: med gjeldende regler kan BH gjøre innsigelsen etter § 34.1.2 også ved endring (VS-U167)', () => {
+    expect(
       regnUtSvar('vederlag', vurderinger, { krav, paaberopelse }, GJELDENDE_REGLER)
-    ).toThrow(/gjelder bare svikt og andre forhold/);
+    ).toMatchObject({
+      resultat: 'avslaatt',
+      godkjent_beloep: 0,
+      subsidiaert_godkjent_beloep: 100000,
+    });
   });
 });
 
@@ -2149,8 +2153,11 @@ describe('forskyvningen fra forholdet i linjen (OV-U32, OV-U33, #1199)', () => {
     ]);
     const rader = await bane.journal();
     if (!forstaatt(rader)) throw new Error('Forutsetning: saken er ikke forstått');
-    const linje = (navn: string) =>
-      (svaret(radMed(rader, k, navn), k, navn).beslutningsgrunnlag as Data).linje as string;
+    const u = utled(lesJournal(rader, KJERNE.leserformat), GJELDENDE_REGLER);
+    const linje = (navn: string) => {
+      const spor = navn === 'S-v1' ? u.spor.vederlag : u.spor.frist;
+      return spor.svar.find((s) => s.id === k.navn.id(navn))!.beslutningsgrunnlag.linje;
+    };
     return { linje, brevtekst: JSON.stringify(radMed(rader, k, 'D4').data) };
   }
   const kr = (n: number) => `${n.toLocaleString('nb-NO').replace(/\s/g, '\u00a0')}\u00a0kr`;
@@ -2333,12 +2340,13 @@ describe('regelsettet for det særskilte kravet (VS-U5, OV-U27)', () => {
     vurdering: 'godkjent',
     aksepterer: true,
   };
-  const produktivitet: Produktivitetssvar = {
+  const produktivitet: Kravpostsvar = {
+    gjelder: 'k2',
     saerskilt: 'produktivitet',
     krevd: 40000,
     vurdering: 'delvis',
     godkjent_beloep: 30000,
-    varslet_i_tide: false,
+    saerskilt_varslet_i_tide: false,
     begrenset_beloep: 10000,
     aksepterer: true,
   };
@@ -2353,7 +2361,7 @@ describe('regelsettet for det særskilte kravet (VS-U5, OV-U27)', () => {
     expect([r.total_godkjent_beloep, r.subsidiaer_godkjent_beloep]).toEqual([16000000n, 18000000n]);
     // Arbeidsvalg 1.1 og 1.3: begrensningen rammer bare posten; kravposten står likt i begge lag.
     expect(r.poster.map((p) => p.lag.map((l) => l.beloep))).toEqual([
-      [15000000n, 15000000n],
+      [15000000n],
       [1000000n, 3000000n],
     ]);
   });
@@ -2363,10 +2371,10 @@ describe('regelsettet for det særskilte kravet (VS-U5, OV-U27)', () => {
     expect([r.total_godkjent_beloep, r.subsidiaer_godkjent_beloep]).toEqual([0n, 18000000n]);
   });
 
-  it('et krav uten kravpost regnes av posten alene (OV-U23)', () => {
+  it('et krav med bare særskilt kravpost regnes av posten alene (OV-U152)', () => {
     const r = beregnVederlag({ ...svar, poster: [produktivitet] }, GJELDENDE_REGLER);
     expect([r.total_godkjent_beloep, r.total_krevd_beloep]).toEqual([1000000n, 4000000n]);
-    expect(r.poster.map((p) => postnoekkel(p.post))).toEqual(['produktivitet']);
+    expect(r.poster.map((p) => postnoekkel(p.post))).toEqual(['k2']);
   });
 
   it('aksepten etter § 34.2.2 gjelder kravposten og mangler for den (KA-U57 (d))', () => {
@@ -2405,7 +2413,7 @@ describe('rigg og drift: vurderingen må stemme med beløpet (#1301, KA-U9)', ()
   // varslingsplikt, så svaret spør ikke om varselet, og posten prekluderes ikke (#1576).
   it('rigg og drift uten spørsmål om særskilt varsel står med beløpet byggherren godkjenner', () => {
     const r = rigg('godkjent');
-    expect(r.preklusjon).toEqual({ hovedkrav: false, produktivitet: false });
+    expect(r.preklusjon).toEqual({ hovedkrav: false, saerskilt: [] });
     expect(r.subsidiaer_resultat).toBeNull();
     expect(r.total_godkjent_beloep).toBe(2000000n);
   });
@@ -2471,19 +2479,19 @@ describe('leseren av svaret på det særskilte kravet (OV-U27, OV-U31, MM-U2)', 
   const rettidighet = {
     id: 'r',
     art: 'rettidighet',
-    gjelder: 'k',
+    gjelder: 'særskilt',
     hjemmel: '34.1.3',
     i_tide: false,
     begrenset_beloep: 10000,
   };
   const justering = { id: 'j', art: 'beloep', beloep: 100000, gjelder: 'kravpost' };
-  const posten = { id: 'p', art: 'beloep', beloep: 30000, saerskilt: 'produktivitet' };
+  const posten = { id: 'p', art: 'beloep', beloep: 30000, gjelder: 'særskilt' };
   const oppgjoersform = (gjelder = 'kravpost') => ({
     id: `o-${gjelder}`,
     art: 'oppgjoersform',
     gjelder,
-    hjemmel: '34.2.2',
-    aksepterer: true,
+    kravets_form: 'tilbud',
+    godkjenner: 'tilbud',
   });
   const les =
     (standpunkter: object[], u: object = utregning) =>
@@ -2491,11 +2499,11 @@ describe('leseren av svaret på det særskilte kravet (OV-U27, OV-U31, MM-U2)', 
       standpunkterISvaret('vederlag', { standpunkter, utregning: u });
 
   it('kontrollsak: justeringen ellers, begrensningen og posten i rekkefølge leses', () => {
-    expect(les([justering, rettidighet, posten])().map((s) => s.art)).toEqual([
-      'beloep',
-      'rettidighet',
-      'beloep',
-    ]);
+    expect(
+      les([oppgjoersform(), justering, rettidighet, oppgjoersform('særskilt'), posten])().map(
+        (s) => s.art
+      )
+    ).toEqual(['oppgjoersform', 'beloep', 'rettidighet', 'oppgjoersform', 'beloep']);
   });
 
   it.each([
@@ -2544,31 +2552,60 @@ describe('leseren av svaret på det særskilte kravet (OV-U27, OV-U31, MM-U2)', 
   it('kontrollsak: oppgjørsformen og beløpet for to kravposter leses', () => {
     const andre = { ...justering, id: 'j2', gjelder: 'k2', beloep: 0 };
     expect(
-      les([oppgjoersform(), justering, oppgjoersform('k2'), andre, rettidighet, posten])().map(
-        (s) => s.art
-      )
-    ).toEqual(['oppgjoersform', 'beloep', 'oppgjoersform', 'beloep', 'rettidighet', 'beloep']);
+      les([
+        oppgjoersform(),
+        justering,
+        oppgjoersform('k2'),
+        andre,
+        rettidighet,
+        oppgjoersform('særskilt'),
+        posten,
+      ])().map((s) => s.art)
+    ).toEqual([
+      'oppgjoersform',
+      'beloep',
+      'oppgjoersform',
+      'beloep',
+      'rettidighet',
+      'oppgjoersform',
+      'beloep',
+    ]);
   });
 
-  it('poster som ikke summerer til det subsidiære beløpet, er ikke forstått (OV-U31)', () => {
-    expect(les([justering, rettidighet, { ...posten, beloep: 29000 }])).toThrow(/summerer ikke/);
+  it('leseren leser beløpet fra standpunktet (OV-U31, FM-52)', () => {
+    const lest = les([
+      oppgjoersform(),
+      justering,
+      rettidighet,
+      oppgjoersform('særskilt'),
+      { ...posten, beloep: 29000 },
+    ])();
+    expect(lest.at(-1)).toMatchObject({ art: 'beloep', gjelder: 'særskilt', godkjent: 29000 });
   });
 
   it('et beløp etter begrensningen over det byggherren godkjenner for posten, er ikke forstått (valg 2 i #1047)', () => {
     expect(
-      les([justering, { ...rettidighet, begrenset_beloep: 30000 }, posten]),
+      les([
+        oppgjoersform(),
+        justering,
+        { ...rettidighet, begrenset_beloep: 30000 },
+        oppgjoersform('særskilt'),
+        posten,
+      ]),
       'kontroll'
     ).not.toThrow();
-    expect(les([justering, { ...rettidighet, begrenset_beloep: 30001 }, posten])).toThrow(
-      /høyere enn det byggherren godkjenner for posten/
-    );
+    expect(
+      les([
+        oppgjoersform(),
+        justering,
+        { ...rettidighet, begrenset_beloep: 30001 },
+        oppgjoersform('særskilt'),
+        posten,
+      ])
+    ).toThrow(/høyere enn det byggherren godkjenner for posten/);
   });
 
   it('et svar uten beløpsstandpunkt sier at standpunktet mangler, ikke at postene ikke summerer (CLAUDE.md: feilmeldingen sier hva som hindrer)', () => {
-    expect(
-      les([
-        { id: 'm', art: 'oppgjoersform', gjelder: 'kravpost', hjemmel: '34.2.2', aksepterer: true },
-      ])
-    ).toThrow(/mangler standpunktet beloep/);
+    expect(les([oppgjoersform()])).toThrow(/mangler standpunktet beloep/);
   });
 });
