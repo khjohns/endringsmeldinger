@@ -77,6 +77,8 @@ export interface Saken {
   varsletFoer: { '33.4'?: string; '34.1.2'?: Pick<VarselOmVederlaget, 'id' | 'henvisning'> };
   /** Påberopelsen vederlagskravet bygger på: i brevet, ellers gjeldende versjon før det. */
   paaberopelse: Krav | null;
+  /** ID-en til det gjeldende kravet i hvert spor før brevet, eller `null`. */
+  gjeldendeKrav: Record<Kravspor, string | null>;
   /**
    * Byggherrens innsigelser mot varslene i hvert spor som står før brevet (`innsigelseneISporene` i
    * utledningen, #2750). Skrivingen gir frysingen de samme.

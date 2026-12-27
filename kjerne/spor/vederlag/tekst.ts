@@ -673,17 +673,19 @@ function kravtabellen(
   const { nummer, post, oppgjoer, krevd } = BLANKETT.kolonner;
   const medSum = beloepene.length > 1;
   const vanlige = poster.filter((p) => !p.kravpost.saerskilt);
+  const saerskilte = poster.filter((p) => p.kravpost.saerskilt);
   const iTillegg = medSum ? kravetsOppgjoer(poster) : [];
   const etterRegel = poster
     .filter((p) => p.oppgjoersform && p.oppgjoersform !== 'tilbud')
     .map(postnavnet);
   const setningene = [
     ...(iTillegg.length ? [BLANKETT.kreverITillegg(liste(iTillegg))] : []),
-    ...(vanlige.length && vanlige.length < poster.length
+    ...(vanlige.length && saerskilte.length
       ? [
           BLANKETT.saerskiltITillegg(
+            saerskilte.map(postnavnet),
             liste(vanlige.map(postnavnet)),
-            medSum && poster.some((p) => p.kravpost.saerskilt && p.krevd !== null)
+            medSum ? saerskilte.filter((p) => p.krevd !== null).map(postnavnet) : []
           ),
         ]
       : []),
@@ -875,12 +877,15 @@ function hovedvarseletsDel(sammenhengen: Svarsammenhengen): Blankettdel | null {
       (x) => x.art === 'beloep' && x.gjelder === post.id && x.hvisForSent === 'gjelder_ikke'
     )
   );
+  const kravet = p.iTide ? null : b.kravetSvaretIkkeGjelder(s);
   const tekst = b.rettidigheten(
     p,
     omVarselet(p, 'varselet', sammenhengen),
     noeStaar
       ? 'at vederlagsjusteringen derfor begrenses'
-      : BLANKETT.foelgen['34.1.2'](derfor(felles.length > 0))
+      : (kravet ? BLANKETT.varseletGirIkkeKrav : BLANKETT.foelgen['34.1.2'])(
+          derfor(felles.length > 0)
+        )
   );
   if (!tekst) return null;
   const del = { gjelder: s.id, punkt: '34.1.2' };
@@ -891,7 +896,11 @@ function hovedvarseletsDel(sammenhengen: Svarsammenhengen): Blankettdel | null {
         ? BLANKETT.varselnavn['34.1.2']
         : BLANKETT.innsigelser,
     ruter: [
-      felt(tekst, BLANKETT.varselet, `${bestemmelsen('34.1.2')}${BLANKETT.ledd['34.1.2']}`),
+      felt(
+        [...tekst, ...(kravet ? ledd(...BLANKETT.svaretGjelderIkkeKravet(kravet)) : [])],
+        BLANKETT.varselet,
+        `${bestemmelsen('34.1.2')}${BLANKETT.ledd['34.1.2']}`
+      ),
       ...(!p.iTide && unntatte.length
         ? [
             felt(

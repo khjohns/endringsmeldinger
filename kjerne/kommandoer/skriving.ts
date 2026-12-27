@@ -1224,6 +1224,10 @@ function brevtekstFor(
       varsletFoer: varsletFoer(ny.dokument, u),
       paaberopelse:
         ny.dokument.krav.find((k) => k.spor === 'forhold') ?? u.spor.forhold.gjeldendeKrav,
+      gjeldendeKrav: {
+        vederlag: u.spor.vederlag.gjeldendeKrav?.id ?? null,
+        frist: u.spor.frist.gjeldendeKrav?.id ?? null,
+      },
       ...(bestridt ? { bestridelsen: bestridt.omtale } : {}),
     };
     const tekst = lagBrevtekst(ny.dokument, lest, saken, kjerne.regler, utdypninger);

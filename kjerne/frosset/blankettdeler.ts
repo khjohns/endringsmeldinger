@@ -8,15 +8,16 @@
 import { SAMMENDRAGET } from '../format/blanketten.ts';
 import { laastMedOppbygning } from '../format/brevet.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
-import type {
-  Avsnitt,
-  Blankettledd,
-  Blankettradrute,
-  Blankettrute,
-  Krav,
-  MenerOmVarselet,
-  Svar,
-  Utsagn,
+import {
+  type Avsnitt,
+  type Blankettledd,
+  type Blankettradrute,
+  type Blankettrute,
+  erKravspor,
+  type Krav,
+  type MenerOmVarselet,
+  type Svar,
+  type Utsagn,
 } from '../typer.ts';
 import {
   innsigelsenFoer,
@@ -286,6 +287,12 @@ export class Blankettbygger {
           ? ORD.ingenInnsigelse(p.hjemmel)
           : ORD.gjoerIkkeGjeldende(om))
     );
+  }
+
+  /** Brevet med kravet saken har når svaret bare gjelder et varsel, eller `null` (VS-U163 punkt 2, VS-U164). */
+  kravetSvaretIkkeGjelder(s: Pick<Svar, 'spor' | 'gjelder'>): Brevhenvisning | null {
+    const krav = erKravspor(s.spor) ? this.t.saken.gjeldendeKrav[s.spor] : null;
+    return krav === null || krav === s.gjelder ? null : this.brevetMed(krav);
   }
 
   /** «Kravet erstatter totalentreprenørens krav i brev 3 av <dato>.» (BL-24), eller ingenting. */
