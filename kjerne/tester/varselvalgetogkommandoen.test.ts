@@ -13,6 +13,8 @@ import {
   varsleneHenvisningenKanVelge,
   varsleneSomKanVelgesEtter,
 } from '../spor/vederlag/kommando.ts';
+import { varsleneOmVederlaget } from '../spor/vederlag/utledning.ts';
+import { varseletFoerBrevet } from '../utledning/varslene.ts';
 import { SOM_BREV } from './brevet.ts';
 import { type Data, FRISTKRAV, PAABEROPELSE, sak, vederlagskrav } from './brevsak.ts';
 
@@ -112,7 +114,7 @@ function saken(froe: number, steg: number): Sak {
     hjemmel === '34.1.3' ? { utgifter: SAERSKILT[kast(2)]!.saerskilt } : {};
   for (let i = 0; i < steg; i++) {
     const hjemmel = HJEMLENE[kast(4)]!;
-    const handling = kast(7);
+    const handling = kast(8);
     if (handling === 0)
       s.send('TE', {
         type: 'send_varsel',
@@ -124,6 +126,10 @@ function saken(froe: number, steg: number): Sak {
     else if (handling === 3 && kravet(s)) {
       const til = varsleneHenvisningenKanVelge(s.u())[0];
       if (til) s.send('TE', { type: 'viser_til_varsel', til: [til.valg] });
+    } else if (handling === 7 && kravet(s)) {
+      const sammeDag = kast(2) === 0;
+      s.send('TE', { type: 'trekk', spor: 'vederlag' }, sammeDag);
+      s.send('TE', krev({}, kast(2) ? '34.3.3' : '34.4', saerskilt)(s), sammeDag);
     } else {
       const form = kast(2) ? '34.3.3' : '34.4';
       const valgene = Object.fromEntries(
@@ -196,6 +202,20 @@ describe.each(SAKENE)('varslene som kan velges i sak %i, etter %i brev', (froe, 
       expect(valget.varslene).toEqual(valgbare(s, hjemmel));
     }
   );
+
+  it('er brukt av kravet bare når det ikke er eldre enn varselet innsigelsen etter punkt 34.1.2 gjelder (VS-U164, #3603)', () => {
+    const k = kravet(s);
+    if (!k) return;
+    const gjelder = varseletFoerBrevet(s.u(), '34.1.2')!;
+    const iBrukt = varsleneOmVederlaget(s.u()).find((v) => v.id === gjelder)?.henvisning;
+    const dato = iBrukt && 'dokument' in iBrukt ? iBrukt.dato : null;
+    const brukte = valgbare(s, '34.1.2').filter(
+      (v) => 'dokument' in v.valg && v.bruktAv.includes(k.id)
+    );
+    // Dokumentene i saken er alle eldre enn brevene, så uten et slikt varsel er ingen av dem brukt.
+    if (dato === null) expect(brukte).toEqual([]);
+    else expect(brukte[0]?.dato).toBe(dato);
+  });
 
   it('er det kortet brevet og byttet kan vise til', () => {
     const iBrevet = varsleneHenvisningenKanVelge(s.u()).map((v) => v.valg.varsel);
