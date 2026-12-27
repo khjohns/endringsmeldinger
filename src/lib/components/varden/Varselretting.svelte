@@ -4,13 +4,19 @@
   den ikke godtar.
 -->
 <script lang="ts">
-  import { avsluttetAvTe, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+  import {
+    avsluttetAvTe,
+    sisteDatoopplysning,
+    type Kjernesakkontekst,
+  } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Datobrev from './Datobrev.svelte';
+  import Datokontroll from './Datokontroll.svelte';
   import { varselrettingen, type Korrigeringsvalg } from './kommandoer';
   import { VARSELBREVET, VARSELRETTING } from './tekster';
   import { svaretMedDatoen, varseletIBrevet } from './varselbrevet';
+  import { datokontrollen } from './varselvalget';
 
   let {
     kjernesak,
@@ -83,4 +89,8 @@
   bind:valg
   {onbrevkontroll}
   {onforkast}
-/>
+>
+  {#snippet underDatoen()}
+    <Datokontroll tekst={datofeil ? null : datokontrollen([valg.dato], sisteDatoopplysning(u))} />
+  {/snippet}
+</Datobrev>

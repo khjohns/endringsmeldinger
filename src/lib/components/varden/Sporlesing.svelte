@@ -8,6 +8,7 @@
 -->
 <script lang="ts">
   import {
+    avsluttetAvTe,
     forseringKanVelges,
     nesteKravErDetFoerste,
     slikDenVises,
@@ -110,6 +111,7 @@
     ontrekkbrev,
     onforesporselbrev,
     onpaanytt,
+    onikkeisaken,
     nySak,
     sakslenke,
   }: {
@@ -144,6 +146,8 @@
     onforesporselbrev: (k: TilBrevkontrollen) => void;
     /** Parten legger dokumentasjonen fra egen side til på nytt med valget (U-12 i BF-49). */
     onpaanytt?: (b: Brevet) => void;
+    /** Parten retter bort et dokument fra egen side som ikke hører til saken (OV-U150 punkt 2). */
+    onikkeisaken?: (b: Brevet) => void;
     /** Lenken til en annen sak i prosjektet, som en forlengelse av en frist står i (BF-45 U-5). */
     sakslenke?: (sakId: string) => string;
   } = $props();
@@ -547,6 +551,11 @@
     kanGodta && svaret ? aksepten(spor, svaret.id, kjernesak.regelversjon) : null
   );
   const paaberopt = $derived(svaret ? paaberopteVarsler(svaret) : []);
+  /** Det byggherren mener om varselet i svaret på forholdet (VS-U146 punkt 12). */
+  const menerOmVarselet = $derived(
+    svaret?.standpunkter.flatMap((s) => (s.art === 'rettidighet' && s.mener ? [s.mener] : []))[0] ??
+      'for_sent'
+  );
   // Virkningen av aksepten slik kjernen regner den, av svaret slik det ble sendt (KA-U10, MM-U50).
   const enighet = $derived(
     akseptkommando ? (kjernesak.forhaandsvist(akseptkommando)?.spor[spor].enighet ?? null) : null
@@ -583,6 +592,18 @@
   const virkningen = (n: string): string | null => omtalen(n)?.linje?.(n) ?? null;
 
   /**
+   * Hva aksepten av svaret på forholdet gjør med saken og kravene i den, lest av saken slik den blir
+   * (VS-U146 punkt 12 og 20).
+   */
+  function saksvirkningen(kommando: Record<string, unknown>): string[] {
+    const etter = kjernesak.forhaandsvist(kommando);
+    if (!etter) return [];
+    const medKrav = KRAVSPOR.some((s) => u.spor[s].gjeldendeKrav && !etter.spor[s].gjeldendeKrav);
+    if (avsluttetAvTe(etter)) return [STILLING.avslutterSaken(medKrav)];
+    return paaberopt.length ? [STILLING.innsigelsen(medKrav)] : [];
+  }
+
+  /**
    * Det aksepten omfatter, og beløpet og vilkåret kjernen regner ut, av svaret slik det ble sendt.
    * Sendes aksepten etter akseptfristen, står det sist (U-4 i BF-46).
    */
@@ -590,14 +611,16 @@
     if (!svarbrevet) return [];
     const oversittet = kjernesak.akseptfristenAkseptenOversitter(kommando, spor);
     return [
-      ...paaberopt.map((hjemmel) => STILLING.omfatter(hjemmel, spor)),
+      ...paaberopt.map((hjemmel) =>
+        spor === 'forhold'
+          ? STILLING.omfatterForholdet(menerOmVarselet)
+          : STILLING.omfatter(hjemmel, spor)
+      ),
       ...vederlagetIAksepten(u, enighet, saken.spor[spor].krav, svarbrevet),
       ...(enighet?.grunnlag.vilkaar === 'forhold_avklart' && !u.forholdAvklart
         ? [STILLING.vilkaar]
         : []),
-      ...(spor === 'forhold' && avslag
-        ? [STILLING.avslutterSaken(KRAVSPOR.some((s) => u.spor[s].gjeldendeKrav))]
-        : []),
+      ...(spor === 'forhold' ? saksvirkningen(kommando) : []),
       STILLING.kilde(svarbrevet),
       STILLING.heleSvaret(svarbrevet),
       ...(oversittet ? [STILLING.etterAkseptfristen(oversittet)] : []),
@@ -881,6 +904,7 @@
     {vedleggslevering}
     egen={paaNyttVed.get(b.id)}
     {onpaanytt}
+    onikkeisaken={kanLeggeTil ? onikkeisaken : undefined}
   />
 {/snippet}
 

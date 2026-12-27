@@ -39,11 +39,11 @@ const INNSIGELSEN = {
   frist: innsigelsenIFristen,
 };
 
-/** Byggherren avslår forholdet og svarer på vederlagskravet. */
-function besvart() {
+/** Byggherren svarer på forholdet med en innsigelse mot varselet, og på vederlagskravet. */
+function besvart(resultat = 'avslaatt') {
   const s = sakMedKrav();
   const paaberopelse = s.u().spor.forhold.gjeldendeKrav!;
-  const v = { resultat: 'avslaatt', grunnlag_varslet_i_tide: false };
+  const v = { resultat, grunnlag_varslet_i_tide: false };
   s.send('BH', {
     type: 'brev',
     svar: [
@@ -200,6 +200,51 @@ describe('det som er falt bort, i visningen (OV-U144)', () => {
     const godtatt = `Avslaget på forholdet er godtatt i brev ${brevene(s.u()).at(-1)!.nummer}`;
     expect(merknaden('forhold')).toBe(`${godtatt}, og saken er avsluttet. ${I_EN_NY_SAK}`);
     expect(merknaden('vederlag')).toBe(`${godtatt}, så kravet er falt bort.`);
+  });
+
+  describe('etter en godtatt innsigelse etter punkt 32.2 (VS-U146 punkt 12)', () => {
+    const merknaden = (
+      s: ReturnType<typeof sakMedKrav>,
+      spor: 'forhold' | 'vederlag' | 'frist'
+    ) => {
+      cleanup();
+      render(Trekkmerknad, { u: s.u(), spor, brev: brevene(s.u()) });
+      return screen.queryByRole('note')?.textContent?.replaceAll('\u00a0', ' ') ?? null;
+    };
+    function godtattInnsigelse() {
+      const { s } = besvart('godkjent');
+      expect(merknaden(s, 'vederlag'), 'før aksepten').toBeNull();
+      s.send('TE', godta(s));
+      return {
+        s,
+        godtatt: `Innsigelsen etter punkt 32.2 er godtatt i brev ${brevene(s.u()).at(-1)!.nummer}`,
+      };
+    }
+
+    it('sier merknaden på hver side at kravene er falt bort', () => {
+      const { s, godtatt } = godtattInnsigelse();
+      expect(merknaden(s, 'forhold')).toBe(
+        `${godtatt}, så kravene om vederlagsjustering og fristforlengelse er falt bort.`
+      );
+      expect(merknaden(s, 'vederlag')).toBe(`${godtatt}, så kravet er falt bort.`);
+      expect(merknaden(s, 'frist')).toBe(`${godtatt}, så kravet er falt bort.`);
+    });
+
+    it('gjelder merknaden bare kravet som ikke er sendt på nytt', () => {
+      const { s, godtatt } = godtattInnsigelse();
+      s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(250000) });
+      expect(merknaden(s, 'vederlag')).toBeNull();
+      expect(merknaden(s, 'forhold')).toBe(
+        `${godtatt}, så kravet om fristforlengelse er falt bort.`
+      );
+    });
+
+    it('viser siden for kravet til trekket når påberopelsen trekkes etterpå', () => {
+      const { s } = godtattInnsigelse();
+      s.send('TE', { type: 'trekk', spor: 'forhold' });
+      expect(merknaden(s, 'vederlag')).toBe(merknaden(s, 'forhold'));
+      expect(merknaden(s, 'vederlag')).toMatch(/^Påberopelsen er trukket/);
+    });
   });
 
   it('etter trekket av påberopelsen sier merknaden at saken er avsluttet, og at kravet er trukket med den (VS-U146 punkt 20)', () => {
