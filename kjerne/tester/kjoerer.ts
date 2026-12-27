@@ -949,7 +949,20 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
     case 'varselvalg': {
       const krav = u.spor.vederlag.krav.find((x) => x.id === id(hale[0]));
       if (!krav) throw new Forutsetning(`${sti}: kravet finnes ikke`);
-      return vederlagsvarsleneI({ krav: [krav], utsagn: [] });
+      const varsler = vederlagsvarsleneI({ krav: [krav], utsagn: [] });
+      // Serveren bruker sin egen klokke. Prøv datoen mot brevet varselet viser til.
+      if (hale[1] === 'brevdato')
+        return varsler.map((v) => {
+          const h = v.henvisning;
+          const brev =
+            'hendelse' in h
+              ? [...dokumenterI(u.journal)].find((d) => d.id === h.hendelse)
+              : undefined;
+          return brev && registrertDato(brev) === h.dato
+            ? { ...v, henvisning: { ...h, dato: 'brevets dato' } }
+            : v;
+        });
+      return varsler;
     }
     case 'opplysning':
       return fjernet(sti);

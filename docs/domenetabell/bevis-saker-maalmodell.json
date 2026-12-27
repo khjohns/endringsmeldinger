@@ -10828,13 +10828,13 @@
           "forventet": {
             "avvist": false,
             "gjeldende_krav.vederlag": "K-v2",
-            "varselvalg.K-v2": [
+            "varselvalg.K-v2.brevdato": [
               {
                 "id": "K-v2#P2#34.3.3",
                 "hjemmel": "34.3.3",
                 "henvisning": {
                   "hendelse": "V1",
-                  "dato": "2026-09-20",
+                  "dato": "brevets dato",
                   "element": "V1#varsel"
                 }
               }
