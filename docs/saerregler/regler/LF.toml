@@ -1357,9 +1357,9 @@ sted = [
   "kjerne/format/leser.ts:lesBeslutningsgrunnlag",
   "kjerne/format/format.ts:BESLUTNINGSGRUNNLAG",
 ]
-belegg = ["MM-U60 (samler MM-U9)", "B-10"]
+belegg = ["MM-U60 (samler MM-U9)", "B-10", "MM-U79"]
 utfall = "med videre"
-endring = "Linjen om standpunktet lagres ikke (FM-62). «Sammenfall» blir om svaret godkjenner hele kravet, og svaret sier om totalentreprenøren må godta det på nytt (VS-U146 punkt 12, FM-61 og FM-78)."
+endring = "Linjen om standpunktet lagres ikke (FM-62). «Sammenfall» blir om svaret godkjenner hele kravet, og svaret sier om totalentreprenøren må godta det på nytt (VS-U146 punkt 12, FM-61 og FM-78). Svaret fryser det byggherren har skrevet for hver innsigelse, kravpost og frist, rekkefølgen, og om det godkjenner hele kravet (MM-U79)."
 dekning = "delvis"
 i_det_nye = "Frosset vurdering: godkjenner_alt lagres. At svaret må godtas på nytt, lagres ikke"
 tema = ["journalen og formatet"]

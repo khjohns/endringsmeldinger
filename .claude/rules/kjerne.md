@@ -185,6 +185,11 @@ ellers ville falle gjennom uten å returnere.
 En regelendring fører med seg filer utenfor koden. Søk i dem, og les bare treffene: alt
 som leses, sendes på nytt i hvert senere kall til modellen (#2745).
 
+Bygges arbeidet på en fasegren, rettes `LESBART`, startjournalene, registrene og
+feilinnføringene ikke i hver PR, men samlet før grenen går til `main`
+([orkestreringsskillen](../skills/orkestrering/SKILL.md#2-fordel-og-skriv-oppdragene),
+«Stort arbeid bygges i faser»).
+
 **Genereres. Kjør kommandoen og se på `git diff --stat`; les fila bare når vakttesten er rød.**
 
 | Fil | Kommando |

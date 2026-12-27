@@ -386,12 +386,12 @@ grunn = "OV-U150 punkt 1: Bare et brev endrer utfallet, og et dokument er dokume
 id = "SK-33"
 regel = "Brevet lagrer hvilket lag hvert standpunkt står i, og for seg de standpunktene ingen innsigelse rammer."
 sted = ["kjerne/kommandoer/skriving.ts:lagret"]
-belegg = ["LV-U85 punkt 1, 2 og 5"]
+belegg = ["LV-U85 punkt 1, 2 og 5", "OV-U155"]
 tester = [
   "kjerne/tester/kjerne.test.ts: formatet lagrer laget som et heltall fra 1, og upåvirket for seg",
 ]
 utfall = "med videre"
-endring = "Lagene er for hver kravpost og hver frist, med leddene i rekkefølgen i VS-U146 punkt 15. Et felles nummer for svaret faller (FM-49, FM-51 og FM-64)."
+endring = "Leddene er for hver kravpost og hver frist, i rekkefølgen i VS-U146 punkt 15. Et felles nummer for svaret faller (FM-49, FM-51 og FM-64). Svaret har ingen lag (OV-U155)."
 grunn = "Verken feilkode eller feilinnføring"
 dekning = "begge"
 i_det_nye = "Tilfeller og Ledd for hver kravpost"
@@ -403,9 +403,9 @@ sted = [
   "kjerne/kommandoer/skriving.ts:lagret",
   "kjerne/kommandoer/utkastlag.ts:lageneIUtkastet",
 ]
-belegg = ["OV-U128", "GR-U11", "LV-U85 punkt 2"]
+belegg = ["OV-U128", "GR-U11", "LV-U85 punkt 2", "OV-U155"]
 utfall = "med videre"
-endring = "Når totalentreprenøren påberoper en endring, svarer byggherren ikke på et varsel etter punkt 34.1.2 (VS-U146, V5)."
+endring = "Når totalentreprenøren påberoper en endring, svarer byggherren ikke på et varsel etter punkt 34.1.2 (VS-U146, V5). Svaret har ingen lag (OV-U155)."
 dekning = "begge"
 i_det_nye = "innsigelsenPasser med erEndring, og VARSELET_TRENGS_IKKE"
 dekker = []
