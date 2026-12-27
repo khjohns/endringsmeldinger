@@ -10,8 +10,6 @@ import { KLAR_OVER, laast, PAABEROPELSE, sak, svar, tilbud, type Data } from './
 
 const GRAVING = 'Graving ved kum 4';
 const FJERNVARME = 'Omlegging av fjernvarmerøret';
-const OGSAA_VARSEL_3412 =
-  'Dette er også et varsel om vederlagsjustering etter NS 8407 punkt\u00a034.1.2.';
 const varselteksten = (arbeid: string) =>
   `Totalentreprenøren varsler at arbeidet «${arbeid}» utføres som regningsarbeid etter NS 8407 punkt\u00a034.4.`;
 /** Innledningen i svaret på varselet, med arbeidet. */
@@ -52,7 +50,7 @@ describe('flere varsler i ett brev fra løsningen (BF-37, VS-U87 punkt 27 og bes
       ['34.4', FJERNVARME],
     ]);
     expect(laast(rad).slice(1)).toEqual([
-      `2 Varsler\n\n${varselteksten(GRAVING)} ${OGSAA_VARSEL_3412}`,
+      `2 Varsler\n\n${varselteksten(GRAVING)}`,
       varselteksten(FJERNVARME),
     ]);
     expect(s.u().spor.vederlag.kravpostvarsler.map((v) => v.dokument)).toEqual([
@@ -70,12 +68,12 @@ describe('flere varsler i ett brev fra løsningen (BF-37, VS-U87 punkt 27 og bes
     );
     const [graving] = (rad.data.utsagn as Data[]).map((u) => u.id as string);
     expect(s.avvist('TE', regningsarbeid())).not.toBeNull();
-    s.send('TE', regningsarbeid({ varsel: { art: 'gitt', varsel: graving } }));
+    s.send('TE', regningsarbeid({ varsler: [{ hjemmel: '34.4', varsel: graving }] }));
     const [post] = s.u().spor.vederlag.gjeldendeKrav!.innhold.kravposter as Data[];
-    expect(post.varsel).toEqual({ art: 'gitt', varsel: graving });
+    expect(post.varsler).toEqual([expect.objectContaining({ id: graving, hjemmel: '34.4' })]);
     // VS-U87 punkt 27: arbeidet skiller varslene i samme brev.
     expect(laast(s.journal.at(-1)!).join(' ')).toContain(
-      `Totalentreprenøren varslet i brev 2 av 3. oktober 2026 at arbeidet i P1 utføres som regningsarbeid (punkt\u00a034.4). Varselet gjelder arbeidet «${GRAVING}».`
+      `Totalentreprenøren varslet i brev 2 av 3. oktober 2026 at arbeidet i P1 utføres som regningsarbeid (punkt\u00a034.4). Varselet gjelder «${GRAVING}».`
     );
   });
 
@@ -85,7 +83,12 @@ describe('flere varsler i ett brev fra løsningen (BF-37, VS-U87 punkt 27 og bes
       'TE',
       sendVarsler(
         { hjemmel: '34.1.2' },
-        { hjemmel: '34.1.3', klar_over_utgiftene: '2026-09-28' },
+        {
+          hjemmel: '34.1.3',
+          gjelder: GRAVING,
+          utgifter: 'produktivitet',
+          klar_over_utgiftene: '2026-09-28',
+        },
         { hjemmel: '34.3.3', arbeid: GRAVING }
       )
     );
@@ -124,7 +127,7 @@ describe('flere varsler i ett brev fra løsningen (BF-37, VS-U87 punkt 27 og bes
     const s = paaberopt();
     const rad = s.send('TE', sendVarsler({ hjemmel: '34.4', arbeid: GRAVING }));
     expect(laast(rad).slice(1)).toEqual([
-      `2 Varsel før regningsarbeidet settes i gang\n\n${varselteksten(GRAVING)} ${OGSAA_VARSEL_3412}`,
+      `2 Varsel før regningsarbeidet settes i gang\n\n${varselteksten(GRAVING)}`,
     ]);
   });
 });
@@ -201,11 +204,11 @@ describe('varslene i brevet og sporene (beslutningsdelen i VS-U87, D-1–D-4 i B
     ).toBeNull();
   });
 
-  it('et varsel som ikke kan sendes alene, kan heller ikke sendes i brevet: etter vederlagskravet avvises varselet etter punkt 34.1.2 også sammen med et annet (D-2, OV-U89 punkt 3)', () => {
+  it('etter vederlagskravet godtas varselet etter punkt 34.1.2 også sammen med et annet (VS-U164)', () => {
     const s = paaberopt();
     s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) });
     const sammen = sendVarsler({ hjemmel: '34.4', arbeid: GRAVING }, { hjemmel: '34.1.2' });
-    expect(s.avvist('TE', sammen)).toBe('VEDERLAGSKRAV_SENDT');
+    expect(s.avvist('TE', sammen)).toBeNull();
     expect(
       s.avvist('TE', sendVarsler({ hjemmel: '34.4', arbeid: GRAVING })),
       'kontrollsak'
@@ -252,11 +255,14 @@ describe('byggherrens svar på flere varsler i ett brev (#2451, svaret 27.11, VS
     expect(tekst.filter((t) => t.includes(IKKE_VARSLET))).toHaveLength(2);
   });
 
-  it('VS-U110: med en innsigelse mot det ene varselet kan brevet sendes, og «i tide» for det andre står ikke i brevet', () => {
+  it('et eget svar uten innsigelse avvises også i et brev med et annet svar (VS-U146 punkt 16)', () => {
     const s = paaberopt();
     const rad = s.send(
       'TE',
-      sendVarsler({ hjemmel: '34.1.3' }, { hjemmel: '34.4', arbeid: GRAVING })
+      sendVarsler(
+        { hjemmel: '34.1.3', gjelder: GRAVING, utgifter: 'produktivitet' },
+        { hjemmel: '34.4', arbeid: GRAVING }
+      )
     );
     const [saerskilt, graving] = (rad.data.utsagn as Data[]).map((u) => u.id as string);
     const brevet = {
@@ -266,16 +272,19 @@ describe('byggherrens svar på flere varsler i ett brev (#2451, svaret 27.11, VS
         svar('vederlag', graving!, { varslet_i_tide: false }, {}, null),
       ],
     };
-    expect(s.avvist('BH', brevet)).toBeNull();
-    const tekst = laast(s.send('BH', brevet)).join('\n');
-    expect(tekst).toContain(IKKE_VARSLET);
-    expect(tekst).not.toContain('Særskilt varsel');
-    expect(tekst).not.toContain('gjør ikke gjeldende');
+    expect(s.avvist('BH', brevet)).toBe('INGEN_INNSIGELSE');
+    expect(s.avvist('BH', { ...brevet, svar: [brevet.svar[1]] })).toBeNull();
   });
 
   it('VS-U110, kontrollsak: et brev der hvert svar på et varsel bare sier «i tide», avvises', () => {
     const s = paaberopt();
-    const rad = s.send('TE', sendVarsler({ hjemmel: '34.1.2' }, { hjemmel: '34.1.3' }));
+    const rad = s.send(
+      'TE',
+      sendVarsler(
+        { hjemmel: '34.1.2' },
+        { hjemmel: '34.1.3', gjelder: GRAVING, utgifter: 'produktivitet' }
+      )
+    );
     const [hoved, saerskilt] = (rad.data.utsagn as Data[]).map((u) => u.id as string);
     expect(
       s.avvist('BH', {
@@ -358,7 +367,7 @@ describe('byggherrens svar på flere varsler i ett brev (#2451, svaret 27.11, VS
       ],
     };
     expect(s.avvist('BH', paaVarslene)).toBeNull();
-    s.send('TE', regningsarbeid({ varsel: { art: 'gitt', varsel: graving } }));
+    s.send('TE', regningsarbeid({ varsler: [{ hjemmel: '34.4', varsel: graving }] }));
     const krav = s.u().spor.vederlag.gjeldendeKrav!;
     expect(
       s.avvisning('BH', {

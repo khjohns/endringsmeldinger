@@ -3,6 +3,7 @@
  * innsigelsene (`trekkogsend.test.ts` og `innsigelsestabellen.test.ts`).
  */
 
+import { UgyldigVurdering } from '../regler/feil.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import type { InnsigelseFoer } from '../frosset/standpunkt.ts';
@@ -56,8 +57,8 @@ export const kravet = (
       ...(id ? { id } : {}),
       beskrivelse: `Arbeid ${i + 1}`,
       ...oppgjoeret(egen === undefined ? hjemmel : egen),
-      ...(varsel ? { varsel: { art: 'gitt', varsel } } : {}),
-      ...(kravetErVarselet ? { varsel: { art: 'kravet' } } : {}),
+      ...(varsel ? { varsler: [{ hjemmel: egen ?? hjemmel, varsel }] } : {}),
+      ...(kravetErVarselet ? { varsler: [{ hjemmel: egen ?? hjemmel, kravet: true }] } : {}),
     })),
   },
 });
@@ -82,7 +83,8 @@ export const iTide = (x: Standpunkt) =>
 export function svaretPaaKravet(
   s: Sak,
   standpunkter: readonly Standpunkt[],
-  krav = gjeldende(s)
+  krav = gjeldende(s),
+  proevAvvisning = false
 ): Data {
   const v = {
     kravposter: kravposterI(krav).map((p, i) => ({
@@ -93,26 +95,14 @@ export function svaretPaaKravet(
     })),
   };
   const paaberopelse = s.u().spor.forhold.gjeldendeKrav;
-  return {
-    type: 'brev',
-    svar: [
-      svar(
-        'vederlag',
-        krav.id,
-        v,
-        regnUtSvar(
-          'vederlag',
-          v,
-          {
-            krav,
-            paaberopelse,
-            staar: innsigelseneFoer(s.u(), 'vederlag', krav.id),
-          },
-          KJERNE.regler
-        )
-      ),
-    ],
-  };
+  let resultat: Data;
+  try {
+    resultat = regnUtSvar('vederlag', v, { krav, paaberopelse }, KJERNE.regler);
+  } catch (feil) {
+    if (!proevAvvisning || !(feil instanceof UgyldigVurdering)) throw feil;
+    resultat = {};
+  }
+  return { type: 'brev', svar: [svar('vederlag', krav.id, v, resultat)] };
 }
 
 export const svaretPaaVarselet = (

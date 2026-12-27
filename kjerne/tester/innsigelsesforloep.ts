@@ -5,6 +5,7 @@
  */
 
 import { expect } from 'vitest';
+import { kravposterI } from '../spor/vederlag/format.ts';
 import {
   innsigelseneFoer,
   innsigelserUtenKravpost,
@@ -30,7 +31,7 @@ import {
 
 /**
  * Varselet kravposten viser til: brevet av 12. oktober, et annet varsel fra før innsigelsen, et varsel
- * sendt senere i forløpet (`varsle`), et tidligere krav eller kravet selv. «Uendret» sier ikke noe om varselet, så valget fra forrige versjon står. En kravpost med fast sum
+ * sendt senere i forløpet (`varsle`), et tidligere krav eller kravet selv. «Uendret» viser til varselet fra forrige versjon. En kravpost med fast sum
  * trenger ikke varsel.
  */
 export type Valg =
@@ -53,10 +54,14 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
   const { s, varsler } = medVarsler(hjemmel, 2);
   const hendelser: Hendelse[] = [];
   const ider = new Map<string, string>();
-  const versjoner: { id: string; navn: string[] }[] = [];
+  const versjoner: { id: string; navn: string[]; poster: Kravposter }[] = [];
   let staarKravet = false;
   let nr = 10;
   const dagen = () => (bareFasiten ? `2026-10-${++nr}` : dagenTil(s));
+  /** Varselet hver kravpost i det første kravet selv var (VS-U146 punkt 8). */
+  const iFoersteKrav = new Map<string, string>();
+  const varseletIFoersteKrav = (navn: string) =>
+    iFoersteKrav.get(navn) ?? [...iFoersteKrav.values()][0];
   const varselet = (valg: Valg): Posten['valg'] =>
     valg === 'fast sum' || valg === 'uendret'
       ? undefined
@@ -97,18 +102,29 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
             return {
               id: ider.get(x),
               ...(poster[x] === 'uendret'
-                ? {}
+                ? {
+                    varsel: kravposterI(gjeldende(s))
+                      .find((p) => p.id === ider.get(x))
+                      ?.varsler?.find((v) => v.hjemmel === hjemmel)?.id,
+                  }
                 : valg === undefined
                   ? { hjemmel: null }
                   : valg === 'kravet'
                     ? { kravetErVarselet: true }
-                    : { varsel: valg.varsel }),
+                    : {
+                        varsel: poster[x] === 'første krav' ? varseletIFoersteKrav(x) : valg.varsel,
+                      }),
             };
           }),
           trekker
         )
       );
       idene(s).forEach((id, i) => ider.set(navn[i], id));
+      if (!versjoner.length)
+        kravposterI(gjeldende(s)).forEach((p, i) => {
+          const eget = p.varsler?.find((v) => v.hjemmel === hjemmel);
+          if (eget) iFoersteKrav.set(navn[i], eget.id);
+        });
     } else for (const x of navn) ider.set(x, ider.get(x) ?? x);
     const id = bareFasiten ? `krav ${versjoner.length + 1}` : gjeldende(s).id;
     hendelser.push({
@@ -126,7 +142,7 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
         };
       }),
     });
-    versjoner.push({ id, navn });
+    versjoner.push({ id, navn, poster });
     staarKravet = true;
   };
 
@@ -136,25 +152,33 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
     staarKravet = false;
   };
 
-  const svaret = (sagt: Sagt): Data =>
+  const svaret = (sagt: Sagt, proevAvvisning = false): Data =>
     somNyttSvar(
       s,
       svaretPaaKravet(
         s,
-        versjoner.at(-1)!.navn.map((x) => sagt[x] ?? 'ikke nevnt')
+        versjoner.at(-1)!.navn.map((x) => sagt[x] ?? 'ikke nevnt'),
+        gjeldende(s),
+        proevAvvisning
       )
     );
   /** Svaret på kravet. Gir brevet. */
   const svar = (sagt: Sagt): string => {
+    const fullstendig: Sagt = Object.fromEntries(
+      versjoner
+        .at(-1)!
+        .navn.filter((x) => versjoner.at(-1)!.poster[x] !== 'fast sum')
+        .map((x) => [x, sagt[x] ?? 'i tide'])
+    );
     let brev = `brev ${hendelser.length + 1}`;
-    if (!bareFasiten) brev = s.send('BH', svaret(sagt)).event_id;
+    if (!bareFasiten) brev = s.send('BH', svaret(fullstendig)).event_id;
     hendelser.push({
       art: 'svar',
       dag: dagen(),
 
       brev,
       krav: versjoner.at(-1)!.id,
-      uttalelser: uttalelsene(sagt),
+      uttalelser: uttalelsene(fullstendig),
     });
     return brev;
   };
@@ -248,7 +272,7 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
     /** Betegnelsen fra tabellen for kravposten med denne ID-en. */
     navnet: (id: string) => [...ider].find(([, x]) => x === id)?.[0],
     /** Regelen som hindrer svaret på kravet, eller `null`. */
-    hindrer: (sagt: Sagt) => s.avvist('BH', svaret(sagt)),
+    hindrer: (sagt: Sagt) => s.avvist('BH', svaret(sagt, true)),
     vises: () => innsigelserUtenKravpost(s.u()).length > 0,
     enighet: () => s.u().spor.vederlag.enighet !== null,
     godta: () =>

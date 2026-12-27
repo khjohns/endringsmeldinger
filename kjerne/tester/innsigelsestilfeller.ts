@@ -36,7 +36,18 @@ export const fastSum = (beloep: number): Data => ({
 export const produktivitet = (beloep: number): Data => ({
   type: 'krav',
   spor: 'vederlag',
-  innhold: { saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep } } },
+  innhold: {
+    kravposter: [
+      {
+        betegnelse: 'P1',
+        beskrivelse: 'Nedsatt produktivitet',
+        saerskilt: 'produktivitet',
+        varsler: [{ hjemmel: '34.1.3', kravet: true }],
+        oppgjoersform: 'tilbud',
+        beloep,
+      },
+    ],
+  },
 });
 export const trekk = (spor: Spor): Data => ({ type: 'trekk', spor });
 export const FORESPORSELEN = { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' };
@@ -52,7 +63,6 @@ export function svaret(s: Sak, spor: Spor, vurderinger: Data): Data {
     {
       krav,
       paaberopelse: spor === 'forhold' ? krav : u.spor.forhold.gjeldendeKrav,
-      staar: innsigelseneFoer(u, spor, krav.id),
       ...(spor === 'frist' ? { foresporsel: foresporselForFristsvar(u) } : {}),
     },
     KJERNE.regler
@@ -72,12 +82,15 @@ export const vederlaget = (s: Sak, rest: Data, hoved?: boolean): Data => ({
     ...rest,
   })),
 });
-export const nedsattProduktivitet = (iTide: boolean): Data => ({
+export const nedsattProduktivitet = (s: Sak, iTide: boolean): Data => ({
   hovedkrav_varslet_i_tide: true,
-  produktivitet_vurdering: 'godkjent',
-  produktivitet_aksepterer: true,
-  produktivitet_varslet_i_tide: iTide,
-  ...(iTide ? {} : { produktivitet_begrenset_beloep: 10000 }),
+  kravposter: kravposterI(s.u().spor.vederlag.gjeldendeKrav!).map((p) => ({
+    gjelder: p.id,
+    vurdering: 'godkjent',
+    aksepterer: true,
+    saerskilt_varslet_i_tide: iTide,
+    ...(iTide ? {} : { begrenset_beloep: 10000 }),
+  })),
 });
 export const fristen = (rest: Data): Data => ({
   frist_varsel_ok: true,
@@ -146,7 +159,7 @@ export const FELLES = {
     foerst: [['TE', SVIKT]],
     krav: produktivitet(40000),
     nyVersjon: produktivitet(60000),
-    svar: (_: Sak, iTide: boolean): Data => nedsattProduktivitet(iTide),
+    svar: (s: Sak, iTide: boolean): Data => nedsattProduktivitet(s, iTide),
   },
 } as const satisfies Record<
   string,
@@ -161,6 +174,21 @@ export const FELLES = {
 export type Fellesbestemmelse = keyof typeof FELLES;
 export const FELLESBESTEMMELSENE = Object.keys(FELLES) as Fellesbestemmelse[];
 
+function nyVersjon(s: Sak, hjemmel: Fellesbestemmelse): Data {
+  if (hjemmel !== '34.1.3') return FELLES[hjemmel].nyVersjon;
+  const p = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0];
+  const innhold = FELLES[hjemmel].nyVersjon.innhold as Data;
+  return {
+    ...FELLES[hjemmel].nyVersjon,
+    innhold: {
+      kravposter: (innhold.kravposter as Data[]).map((post) => ({
+        ...post,
+        varsler: [{ hjemmel, varsel: p.varsler![0].id }],
+      })),
+    },
+  };
+}
+
 /** Kravet er selv varselet, og byggherren har svart at det kom for sent. */
 export function forSent(hjemmel: Fellesbestemmelse, sammeDag = false) {
   const x = FELLES[hjemmel];
@@ -172,7 +200,7 @@ export function forSent(hjemmel: Fellesbestemmelse, sammeDag = false) {
     s,
     dokument,
     dag: dagenTil(s),
-    nyVersjon: () => s.send('TE', x.nyVersjon),
+    nyVersjon: () => s.send('TE', nyVersjon(s, hjemmel)),
     svarer: (iTide: boolean) => svarer(s, x.spor, x.svar(s, iTide)),
     svaret: (iTide: boolean) => svaret(s, x.spor, x.svar(s, iTide)),
     gir: () => utfallet(s, x.spor, hjemmel),
@@ -228,7 +256,11 @@ const forKravpostene = (hjemmel: Hjemmel) => ({
 });
 const etterKravet = (hjemmel: '33.4' | '34.1.2' | '34.1.3') => ({
   spor: FELLES[hjemmel].spor,
-  staar: () => etter(forSent(hjemmel), ['TE', FELLES[hjemmel].nyVersjon]),
+  staar: () => {
+    const f = forSent(hjemmel);
+    f.nyVersjon();
+    return f;
+  },
   ta_stilling: () =>
     etter(forSent(hjemmel), ['TE', trekk(FELLES[hjemmel].spor)], ['TE', FELLES[hjemmel].krav]),
 });
@@ -257,7 +289,11 @@ export const TILFELLENE: Record<
     staar: () => etter(forSent('33.6.2'), ['TE', FELLES['33.6.2'].nyVersjon]),
   },
   '34.1.2': etterKravet('34.1.2'),
-  '34.1.3': etterKravet('34.1.3'),
+  '34.1.3': {
+    spor: 'vederlag',
+    staar: etterKravet('34.1.3').staar,
+    vises: etterKravet('34.1.3').ta_stilling,
+  },
   '34.3.3': forKravpostene('34.3.3'),
   '34.4': forKravpostene('34.4'),
 };

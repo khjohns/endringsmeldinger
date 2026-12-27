@@ -304,10 +304,14 @@ function lest(p: Utledning, spor: Spor, gjelder?: string) {
   const sagt = detSomErSagt(p, spor);
   const iSvaret = varsleneSvaretGjelder(p, spor, gjelder);
   const krav = p.spor[spor].krav.find((k) => k.id === gjelder) ?? p.spor[spor].gjeldendeKrav;
-  const varslene = [...iSvaret, ...varsleneUtenBehov(sagt, krav)].map((v) => {
+  const vurder = (v: Varselet, trengs: boolean) => {
     const vurdert = vurderingen(sagt, medFristen(v));
-    return { ...v, gjelder: v.post ?? v.varsel, vurdert };
-  });
+    return { ...v, gjelder: v.post ?? v.varsel, vurdert, trengs };
+  };
+  const varslene = [
+    ...iSvaret.map((v) => vurder(v, true)),
+    ...varsleneUtenBehov(sagt, krav).map((v) => vurder(v, false)),
+  ];
   return { sagt, varslene };
 }
 
@@ -386,10 +390,18 @@ const sammeInnsigelse = (a: Uttalelsen, b: Uttalelsen): boolean =>
  * Innsigelsene ved hvert varsel et nytt svar tar stilling til, for alle bestemmelsene: dem etter samme
  * bestemmelse som ikke gjelder noe varsel i svaret, og til slutt den som står eller byggherren må ta stilling til.
  */
-export function tidligereInnsigelser(
+export const tidligereInnsigelser = (
   p: Utledning,
   spor: Spor,
   svaretGjelder?: string
+): TidligereInnsigelse[] => innsigelseneFraFoer(p, spor, svaretGjelder, 'vises');
+
+/** `utenBehov` er utfallet for et varsel kravposten ikke trenger, når byggherren ellers måtte tatt stilling. */
+function innsigelseneFraFoer(
+  p: Utledning,
+  spor: Spor,
+  svaretGjelder: string | undefined,
+  utenBehov: 'vises' | 'ta_stilling'
 ): TidligereInnsigelse[] {
   const { sagt, varslene } = lest(p, spor, svaretGjelder);
   const iBruk = varslene.flatMap((v) => (v.vurdert ? [v.vurdert.innsigelsen] : []));
@@ -432,12 +444,36 @@ export function tidligereInnsigelser(
       ...utenVarsel
         .filter((x) => x.hjemmel === v.hjemmel && !sammeVarsel(x, her) && !sammeFrist(x, her))
         .map((x) => vist(v, x, 'vises')),
-      ...(v.vurdert ? [vist(v, v.vurdert.innsigelsen, v.vurdert.utfall)] : []),
+      ...(v.vurdert
+        ? [
+            vist(
+              v,
+              v.vurdert.innsigelsen,
+              v.vurdert.utfall === 'ta_stilling' && !v.trengs ? utenBehov : v.vurdert.utfall
+            ),
+          ]
+        : []),
     ];
   });
 }
 
-/** Innsigelsene byggherren må ta stilling til før et svar på kravet kan sendes (VS-U137 punkt 10). */
+/**
+ * Innsigelsene brevet kan svare på: dem byggherren må ta stilling til, og dem mot et varsel kravposten ikke
+ * trenger (VS-U146 punkt 13, VS-U167).
+ */
+export const innsigelserBrevetKanSvarePaa = (
+  p: Utledning,
+  spor: Spor,
+  svaretGjelder?: string
+): TidligereInnsigelse[] =>
+  innsigelseneFraFoer(p, spor, svaretGjelder, 'ta_stilling').filter(
+    (x) => x.utfall === 'ta_stilling'
+  );
+
+/**
+ * Innsigelsene byggherren må ta stilling til før et svar på kravet kan sendes. Det gjelder bare varslene
+ * kravet bygger på (VS-U146 punkt 12).
+ */
 export const uavklarteInnsigelser = (
   p: Utledning,
   spor: Spor,
@@ -503,8 +539,12 @@ export function innsigelserUtenKravpost(u: Utledning): InnsigelseUtenKravpost[] 
     if (uttalelsene[0] !== x || x.varsel === x.post) return [];
     const { hjemmel, varsel, foerst } = x;
     const medUtfall = (utfall: Vurderingen['utfall']) =>
-      iKravet.flatMap(({ gjelder, vurdert }) =>
-        vurdert?.utfall === utfall && uttalelsene.includes(vurdert.innsigelsen) ? [gjelder] : []
+      iKravet.flatMap(({ gjelder, vurdert, trengs }) =>
+        vurdert?.utfall === utfall &&
+        (trengs || utfall === 'staar') &&
+        uttalelsene.includes(vurdert.innsigelsen)
+          ? [gjelder]
+          : []
       );
     const uavklartFor = enighet ? [] : medUtfall('ta_stilling');
     if (medUtfall('staar').length && !uavklartFor.length) return [];
@@ -537,6 +577,6 @@ export const innsigelseneISporene = (
     forhold: iSporet('forhold'),
     vederlag: iSporet('vederlag'),
     frist: iSporet('frist'),
-    uavklart: SPOR.flatMap((spor) => uavklarteInnsigelser(p, spor, gjelder(spor))),
+    uavklart: SPOR.flatMap((spor) => innsigelserBrevetKanSvarePaa(p, spor, gjelder(spor))),
   };
 };

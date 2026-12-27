@@ -6,14 +6,28 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { kravposterI } from '../spor/vederlag/format.ts';
-import { hindrerSvaretPaaVarselet, kravposteneSomVarsler } from '../spor/vederlag/kommando.ts';
-import { varseletForKravposten } from '../spor/vederlag/utledning.ts';
+import { kravposterI, varselhjemmel, stedetForVarselet } from '../spor/vederlag/format.ts';
+import { hindrerSvaretPaaVarselet } from '../spor/vederlag/kommando.ts';
+import { varseletForKravposten as valgtVarsel } from '../spor/vederlag/utledning.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { varsleneIVederlaget } from '../utledning/visning.ts';
 import { type Data, laast, PAABEROPELSE, sak, svar, vederlagskrav } from './brevsak.ts';
 
 type Sak = ReturnType<typeof sak>;
+
+function varseletForKravposten(
+  u: ReturnType<Sak['u']>,
+  krav: ReturnType<Sak['u']>['spor']['vederlag']['krav'][number],
+  id: string
+) {
+  const post = kravposterI(krav).find((p) => p.id === id)!;
+  const hjemmel = varselhjemmel(post);
+  const varsel = hjemmel && valgtVarsel(post, hjemmel);
+  if (!varsel) return undefined;
+  return (
+    u.spor.vederlag.krav.find((k) => k.dokument === stedetForVarselet(varsel))?.id ?? varsel.id
+  );
+}
 
 const P1 = (oppgjoersform: string) => ({
   betegnelse: 'P1',
@@ -21,12 +35,29 @@ const P1 = (oppgjoersform: string) => ({
   oppgjoersform,
   ...(oppgjoersform === 'tilbud' ? { beloep: 50000 } : {}),
 });
-const fraLoesningen = (s: Sak) =>
-  s.send('TE', { type: 'krav', spor: 'vederlag', innhold: { kravposter: [P1('regningsarbeid')] } });
+const fraLoesningen = (s: Sak) => {
+  const foer = s.u().spor.vederlag.gjeldendeKrav;
+  const varsel = foer && kravposterI(foer)[0].varsler?.[0]?.id;
+  return s.send('TE', {
+    type: 'krav',
+    spor: 'vederlag',
+    innhold: {
+      kravposter: [
+        { ...P1('regningsarbeid'), ...(varsel ? { varsler: [{ hjemmel: '34.4', varsel }] } : {}) },
+      ],
+    },
+  });
+};
 const kravet = (rad: { data: Data }) => (rad.data.krav as Data[])[0].id as string;
 /** Kravene som er varselet for en kravpost, i visningen av varslene. */
-const iVisningen = (s: Sak) =>
-  varsleneIVederlaget(s.u()).flatMap((v) => (v.gitt === 'kravet' && v.kravpost ? [v.id] : []));
+const iVisningen = (s: Sak) => {
+  const u = s.u();
+  return varsleneIVederlaget(u).flatMap((v) =>
+    v.gitt === 'kravet' && v.kravpost
+      ? u.spor.vederlag.krav.filter((k) => k.dokument === v.dokument).map((k) => k.id)
+      : []
+  );
+};
 const posten = (s: Sak) => kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0].id;
 
 describe('en kravpost som står i flere versjoner i rekken (VS-U87 punkt 22)', () => {
@@ -85,7 +116,7 @@ describe('en kravpost som skifter oppgjørsform', () => {
           betegnelse: 'P1',
           beskrivelse: 'Riving',
           ...former[form],
-          ...(varsel ? { varsel } : {}),
+          ...(varsel ? { varsler: [{ hjemmel: form, ...varsel }] } : {}),
         },
       ])
     );
@@ -104,7 +135,7 @@ describe('en kravpost som skifter oppgjørsform', () => {
     const k1 = krev(
       s,
       form,
-      eget ? { art: 'gitt', varsel: eget } : valg === 'kravet' ? { art: 'kravet' } : undefined
+      eget ? { varsel: eget } : valg === 'kravet' ? { kravet: true } : undefined
     );
     return { s, k1: k1.krav, varselet: eget ?? k1.krav.id };
   }
@@ -147,7 +178,10 @@ describe('en kravpost som skifter oppgjørsform', () => {
       const { krav: k2, p1 } = krev(s, til);
       expect(gjelderNaa(s)).toBe(k2.id);
       expect(varseletForKravposten(s.u(), k1, p1)).toBe(varselet);
-      expect(kravposteneSomVarsler(s.u(), k2.id)).toEqual([{ id: p1, hjemmel: til }]);
+      const varsel = valgtVarsel(kravposterI(k2)[0], til)!;
+      expect(hindrerSvaretPaaVarselet(s.u(), varsel.id, 'Svaret')?.regel).toBe(
+        'KRAVET_BYGGER_PAA_VARSELET'
+      );
     }
   );
 
@@ -163,7 +197,8 @@ describe('en kravpost som skifter oppgjørsform', () => {
           : /punkt\u00a034\.3\.3 første ledd Byggherren gjør gjeldende at varselet kom for sent/
       );
       expect(brevet).not.toMatch(/varselet i brev/);
-      const { krav: k3 } = krev(s, til);
+      const forrige = s.u().spor.vederlag.gjeldendeKrav!;
+      const { krav: k3 } = krev(s, til, { varsel: kravposterI(forrige)[0].varsler![0].id });
       expect(innsigelseneFoer(s.u(), 'vederlag', k3.id)).toHaveLength(1);
     }
   );
@@ -173,9 +208,9 @@ describe('en kravpost som skifter oppgjørsform', () => {
     (fra, til) => {
       const { s, varselet } = foersteKrav(fra, 'eget varsel');
       const andre = varsle(s, til);
-      krev(s, til, { art: 'gitt', varsel: andre });
+      krev(s, til, { varsel: andre });
       expect(gjelderNaa(s)).toBe(andre);
-      krev(s, fra);
+      krev(s, fra, { varsel: varselet });
       expect(gjelderNaa(s)).toBe(varselet);
     }
   );
@@ -193,15 +228,16 @@ describe('en kravpost som skifter oppgjørsform', () => {
     ({ fra, til, foerst, valg }) => {
       const { s } = foersteKrav(fra, foerst);
       const andre = valg === 'eget varsel' ? varsle(s, til) : undefined;
-      krev(
-        s,
-        til,
-        andre ? { art: 'gitt', varsel: andre } : valg === 'kravet' ? { art: 'kravet' } : undefined
-      );
+      krev(s, til, andre ? { varsel: andre } : valg === 'kravet' ? { kravet: true } : undefined);
       const rad = s.send(
         'TE',
         vederlagskrav([
-          { betegnelse: 'P1', beskrivelse: 'Riving', ...former[fra], varsel: { art: 'kravet' } },
+          {
+            betegnelse: 'P1',
+            beskrivelse: 'Riving',
+            ...former[fra],
+            varsler: [{ hjemmel: fra, kravet: true }],
+          },
         ])
       );
       const k3 = kravet(rad);
@@ -212,8 +248,8 @@ describe('en kravpost som skifter oppgjørsform', () => {
           : /Totalentreprenøren varsler krav om justering av enhetsprisene for P1/
       );
       expect(iVisningen(s)).toContain(k3);
-      krev(s, fra, { art: 'kravet' });
-      expect(gjelderNaa(s), 'gjentas valget, er det første av de to kravene varselet').toBe(k3);
+      krev(s, fra, { kravet: true });
+      expect(gjelderNaa(s), 'gjentas valget, er det nye kravet varselet').toBe(s.krav('vederlag'));
     }
   );
 
@@ -223,7 +259,7 @@ describe('en kravpost som skifter oppgjørsform', () => {
       const { s, varselet } = foersteKrav(fra, 'eget varsel');
       krev(s, 'fast sum');
       expect(gjelderNaa(s)).toBeUndefined();
-      krev(s, fra);
+      krev(s, fra, { varsel: varselet });
       expect(gjelderNaa(s)).toBe(varselet);
     }
   );
@@ -236,24 +272,28 @@ describe('en kravpost som skifter oppgjørsform', () => {
       s.send('BH', forSent(s));
       expect(hindrerSvaretPaaVarselet(s.u(), varselet, 'Svaret')).toBeNull();
       // Kontrollsak: P1 får oppgjørsformen tilbake, og byggherren svarer på kravet.
-      krev(s, fra);
+      krev(s, fra, { varsel: varselet });
       s.send('BH', forSent(s));
-      expect(hindrerSvaretPaaVarselet(s.u(), varselet, 'Svaret')?.regel).toBe('KRAVET_ER_BESVART');
+      expect(hindrerSvaretPaaVarselet(s.u(), varselet, 'Svaret')?.regel).toBe(
+        'KRAVET_BYGGER_PAA_VARSELET'
+      );
     }
   );
 
-  it('er kravet som rettet valget, varselet også når neste versjon sier det på nytt (VS-U96 punkt 23)', () => {
+  it('er neste krav et nytt varsel når det velges uttrykkelig (VS-U146 punkt 9)', () => {
     const { s } = foersteKrav('34.4', 'eget varsel');
-    const { krav: k2 } = krev(s, '34.4', { art: 'kravet' });
+    const { krav: k2 } = krev(s, '34.4', { kravet: true });
     expect(gjelderNaa(s)).toBe(k2.id);
-    krev(s, '34.4', { art: 'kravet' });
-    expect(gjelderNaa(s)).toBe(k2.id);
+    const { krav: k3 } = krev(s, '34.4', { kravet: true });
+    expect(gjelderNaa(s)).toBe(k3.id);
   });
 
-  it('er kravet som rettet valget, varselet også når neste versjon ikke sier noe om varselet (VS-U96 punkt 23)', () => {
+  it('må neste versjon velge varsel igjen (VS-U146 punkt 9)', () => {
     const { s } = foersteKrav('34.4', 'eget varsel');
-    const { krav: k2 } = krev(s, '34.4', { art: 'kravet' });
-    krev(s, '34.4');
+    const { krav: k2 } = krev(s, '34.4', { kravet: true });
+    expect(s.avvist('TE', vederlagskrav([{ ...P1('regningsarbeid') }]))).toBe(
+      'VARSELVALGET_MANGLER'
+    );
     expect(gjelderNaa(s)).toBe(k2.id);
   });
 });

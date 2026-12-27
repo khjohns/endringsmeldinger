@@ -53,16 +53,20 @@ describe('datoen totalentreprenøren ble klar over forholdet', () => {
 });
 
 describe('varselet og kravet', () => {
-  it('har varselet som ble sendt først, og kravet, hver med datoen og brevet (VS-U86 punkt 8, VS-U98)', () => {
+  it('har varselet som ble sendt først, og kravet, hver med datoen og brevet (VS-U146 punkt 8 og 9, VS-U164)', () => {
     const { s } = paaberopt();
-    const varsel = varsle(s, '34.4');
-    varsle(s, '34.1.2');
-    s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) });
+    varsle(s, '34.4');
+    const varsel = varsle(s, '34.1.2');
+    s.send('TE', {
+      type: 'krav',
+      spor: 'vederlag',
+      innhold: tilbud(125000, { viser_til: [{ varsel: varsel.id }] }),
+    });
     const krav = s.u().spor.vederlag.gjeldendeKrav!;
     const datoene = datoeneVedVarselet(s.u(), '34.1.2', krav.id);
     expect(datoene.varselet).toEqual({
       ...varsel,
-      dato: '2026-10-03',
+      dato: '2026-10-04',
     });
     expect(datoene.kravet).toEqual({
       id: krav.id,
