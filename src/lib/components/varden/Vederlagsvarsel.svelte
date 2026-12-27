@@ -27,7 +27,7 @@
     HODET,
     KRAVSKJEMA,
     KUNNSKAPSDATO,
-    OPPGITT,
+    klarOverUtgiftene,
     VEDERLAGSVARSEL,
   } from './tekster';
   import { underlinjen } from './varselrader';
@@ -105,7 +105,7 @@
         ? [
             {
               naar: r.klarOver,
-              hva: OPPGITT.klar_over_utgiftene,
+              hva: klarOverUtgiftene(r.utgifter ?? 'produktivitet'),
               kilde: VEDERLAGSVARSEL.oppgisIVarselet,
             },
           ]

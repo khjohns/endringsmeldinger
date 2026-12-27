@@ -1,5 +1,6 @@
 import type { Brevref } from '../lesing';
-import { KORTBREV, brevref, brevrefMedDatoen } from './felles';
+import type { Utgiftene } from '#lib/kjernesak/vederlagskrav.ts';
+import { KORTBREV, brevref, brevrefMedDatoen, klarOverUtgiftene } from './felles';
 import { dato, haerdet, oppramset } from './format';
 
 /**
@@ -11,6 +12,14 @@ type Opplysningen = { dato: string; brev: Brevref };
 const LUKKET =
   'Saken står lukket. Brevet endrer ikke utfallet. Byggherren kan ta stilling til datoen i et innlegg.';
 
+type Datovarselet = { navn: string | null; utgifter: Utgiftene };
+
+/** Utgiftene med ordene i kravet (`PRODUKTIVITET` og `RIGG` i kjernen). */
+const UTGIFTENE_I_KRAVET: Record<Utgiftene, string> = {
+  produktivitet: 'ved nedsatt produktivitet eller forstyrrelser på annet arbeid',
+  rigg_og_drift: 'til rigg og drift i forlenget byggetid',
+};
+
 const forVarselet = (navn: string | null) => (navn ? ` for ${navn}` : '');
 
 const KUNNSKAPSDATO_IKKE_OPPGITT = 'Totalentreprenøren har ikke oppgitt når utgiftene ble kjent.';
@@ -21,11 +30,11 @@ export const KUNNSKAPSDATO = haerdet({
   /** Hvilket varsel datoen gjelder, når saken har flere etter punkt 34.1.3 (VS-U146 punkt 17). */
   navnet: ({ poster, gjelder }: { poster: string[]; gjelder: string | null }): string | null =>
     poster.length ? oppramset(poster) : gjelder && `«${gjelder}»`,
-  oppgitt: (d: string, navn: string | null = null) =>
-    `Klar over utgiftene${forVarselet(navn)} ${dato(d)}, ifølge totalentreprenøren.`,
-  /** Meldingen åpner brevet (#3087). */
-  ikkeOppgitt: (navn: string | null = null) =>
-    `Totalentreprenøren har ikke oppgitt når utgiftene${forVarselet(navn)} ble kjent.`,
+  oppgitt: (d: string, v: Datovarselet) =>
+    `${klarOverUtgiftene(v.utgifter)}${forVarselet(v.navn)} ${dato(d)}, ifølge totalentreprenøren.`,
+  /** Hvilke utgifter datoen gjelder, med ordene i kravet (U-7 i BF-52). Meldingen åpner brevet (#3087). */
+  ikkeOppgitt: (v: Datovarselet) =>
+    `Totalentreprenøren har ikke oppgitt når utgiftene ${UTGIFTENE_I_KRAVET[v.utgifter]}${forVarselet(v.navn)} ble kjent.`,
   endrer: (forrige: Opplysningen | null) =>
     forrige
       ? `Endrer datoen i ${brevref(forrige.brev)}, som var ${dato(forrige.dato)}.`
@@ -83,7 +92,7 @@ export const KUNNSKAPSDATO = haerdet({
     'Datoen og forklaringen du har skrevet i utkastet, slettes. Det kan ikke gjøres om.',
   panel: 'Hovedlinjene i brevet',
   panelTom: 'Skriv datoen, så står brevet her.',
-  linjeNy: (d: string) => `Klar over utgiftene: ${dato(d)}`,
+  linjeNy: (d: string, utgifter: Utgiftene) => `${klarOverUtgiftene(utgifter)}: ${dato(d)}`,
   linjeTidligere: (o: Opplysningen | null) =>
     o ? `Tidligere oppgitt ${dato(o.dato)} i ${brevref(o.brev)}` : 'Ikke oppgitt før',
   linjeForklaring: 'Forklaringen din står under datoen',

@@ -17,7 +17,7 @@
   import Datobrev from './Datobrev.svelte';
   import { kunnskapsdatoen, type Korrigeringsvalg } from './kommandoer';
   import { brevMedElement, brevene, kunnskapsdatovarslene, sisteKunnskapsdatoen } from './lesing';
-  import { KUNNSKAPSDATO, OPPGITT, dagensDato } from './tekster';
+  import { KUNNSKAPSDATO, dagensDato, klarOverUtgiftene } from './tekster';
 
   let {
     kjernesak,
@@ -42,7 +42,7 @@
 
   const siste = $derived(sisteKunnskapsdatoen(u, gjelder));
   const varselbrevet = $derived(brevMedElement(u, gjelder)!);
-  const navnet = $derived(kunnskapsdatovarslene(u).find((v) => v.id === gjelder)?.navn ?? null);
+  const varselet = $derived(kunnskapsdatovarslene(u).find((v) => v.id === gjelder)!);
   const svarbrevet = $derived.by(() => {
     const s = saken.spor.vederlag.gjeldendeSvar;
     return s ? (brevene(u).find((b) => b.id === s.dokument) ?? null) : null;
@@ -74,7 +74,7 @@
   rader={[
     {
       dt: KUNNSKAPSDATO.gjelder,
-      dd: KUNNSKAPSDATO.varselet(varselbrevet, navnet),
+      dd: KUNNSKAPSDATO.varselet(varselbrevet, varselet.navn),
       brev: varselbrevet,
     },
     { dt: KUNNSKAPSDATO.sisteOpplysning, dd: KUNNSKAPSDATO.opplysningen(siste) },
@@ -82,8 +82,11 @@
   virkninger={[KUNNSKAPSDATO.straks, ...(lukket ? [KUNNSKAPSDATO.lukket] : [])]}
   iBrevkontrollen={[KUNNSKAPSDATO.staar(lukket, svarbrevet)].filter((v) => v !== null)}
   dato={{ etikett: KUNNSKAPSDATO.etikett, maks: idag, feil: datofeil }}
-  linjer={(dato) => [KUNNSKAPSDATO.linjeNy(dato), KUNNSKAPSDATO.linjeTidligere(siste)]}
-  iTidslinja={OPPGITT.klar_over_utgiftene}
+  linjer={(dato) => [
+    KUNNSKAPSDATO.linjeNy(dato, varselet.utgifter),
+    KUNNSKAPSDATO.linjeTidligere(siste),
+  ]}
+  iTidslinja={klarOverUtgiftene(varselet.utgifter)}
   kommando={kunnskapsdatoen(valg, gjelder)}
   bind:valg
   {onbrevkontroll}

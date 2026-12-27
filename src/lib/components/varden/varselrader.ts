@@ -7,11 +7,11 @@
 import type { Kommando, Varselposten } from '#kjerne/kommandoer/kommando.ts';
 import type { Kravpostvarselhjemmel, Varselhjemmel } from '#kjerne/typer.ts';
 import { definert } from './kommandoer';
+import type { Utgiftene } from '#lib/kjernesak/vederlagskrav.ts';
 import type { Mangel } from './mangler';
 import { VEDERLAGSVARSEL } from './tekster';
 
-export const UTGIFTENE = ['produktivitet', 'rigg_og_drift'] as const;
-type Utgiftene = (typeof UTGIFTENE)[number];
+export const UTGIFTENE = ['produktivitet', 'rigg_og_drift'] as const satisfies Utgiftene[];
 
 /**
  * Ett varsel i brevet. `klarOver` er datoen etter § 34.1.3 annet ledd (U-1 i BF-48, VS-U86).

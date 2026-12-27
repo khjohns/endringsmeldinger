@@ -17,7 +17,8 @@ import {
   type Brevet,
   type Brevref,
 } from './lesing';
-import { KRAVSKJEMA, OPPGITT, TIDSLINJE, VARSLENE, dagensDato, kl } from './tekster';
+import { utgifteneIVarselet } from '#lib/kjernesak/vederlagskrav.ts';
+import { KRAVSKJEMA, TIDSLINJE, VARSLENE, dagensDato, kl, oppgittDato } from './tekster';
 import {
   akseptfristene,
   varsellinjeneIForholdet,
@@ -72,7 +73,10 @@ function oppgitteLinjer(u: Utledning, spor: Spor): Datolinje[] {
             noekkel: `oppgitt-${hva}-${o.varsel ?? ''}`,
             naar: o.dato,
             merke: 'oppgitt',
-            hva: OPPGITT[hva],
+            hva: oppgittDato({
+              hva,
+              utgifter: o.varsel ? utgifteneIVarselet(u, o.varsel) : undefined,
+            }),
             tillegg: [],
             kilde: o.forrige
               ? TIDSLINJE.endret(o.brev, o.forrige)

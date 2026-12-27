@@ -219,6 +219,43 @@ describe('varslene etter punkt 34.1.3', () => {
     await screen.findByRole('button', { name: 'Endre når utgiftene for «Omrigging» ble kjent' });
   });
 
+  it.each([
+    [
+      'produktivitet',
+      'Klar over utgiftene ved produktivitetstap',
+      'når utgiftene ved nedsatt produktivitet eller forstyrrelser på annet arbeid ble kjent',
+    ],
+    [
+      'rigg_og_drift',
+      'Klar over utgiftene til rigg og drift',
+      'når utgiftene til rigg og drift i forlenget byggetid ble kjent',
+    ],
+  ])(
+    'datoen har navn etter utgiftene varselet gjelder: %s (U-2 i BF-48, U-7 i BF-52)',
+    async (utgifter, navnet, kjent) => {
+      await visSaken(varslet(svikt, { ...utgiftene('Omrigging'), utgifter }), 'TE', 'vederlag');
+      await screen.findByRole('button', { name: 'Oppgi når utgiftene ble kjent' });
+      expect(tekst(document.body)).toContain(`Totalentreprenøren har ikke oppgitt ${kjent}.`);
+      cleanup();
+      await visSaken(
+        varslet(svikt, { ...utgiftene('Omrigging', '2026-10-01'), utgifter }),
+        'TE',
+        'vederlag'
+      );
+      await klikk('button', 'Endre når utgiftene ble kjent');
+      await skriv('2026-10-02');
+      const linjen = `${navnet}: 2. oktober 2026`;
+      await waitFor(() => expect(tekst(document.body)).toContain(linjen));
+      cleanup();
+      await visSaken(
+        varslet(svikt, { ...utgiftene('Omrigging', '2026-10-01'), utgifter }),
+        'BH',
+        'vederlag'
+      );
+      await waitFor(() => expect(tekst(document.body)).toContain(navnet));
+    }
+  );
+
   it('har saken bare ett, står varselet ikke i teksten', async () => {
     await visSaken(varslet(svikt, utgiftene('Omrigging')), 'TE', 'vederlag');
     await screen.findByRole('button', { name: 'Oppgi når utgiftene ble kjent' });

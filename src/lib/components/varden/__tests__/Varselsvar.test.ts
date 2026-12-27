@@ -227,9 +227,41 @@ describe('svaret på varselet etter punkt 34.3.3 som står alene (VS-U146 V7, VS
         name: /^innsigelsen om at varselet etter punkt.34\.3\.3 kom for sent$/,
       })
     ).toBeInTheDocument();
-    await radio('Bestrider justeringen');
+    await radio('Godtar justeringen');
     await seBrevet();
     expect(sendt).toHaveLength(1);
+    expect(svaret(sendt[0]!).svar).toMatchObject([
+      { vurderinger: { varslet_i_tide: false, godtar_justering: true } },
+    ]);
+  });
+
+  it.each([
+    ['Varselet kom for sent', 'kom for sent'],
+    ['Varselet mangler', 'mangler'],
+  ])(
+    'godtar byggherren justeringen, gjelder svaret hvis innsigelsen «%s» ikke fører frem (VS-U146 punkt 14)',
+    async (svar, feilen) => {
+      await svarskjemaet(medVarsel('34.3.3'));
+      await radio(svar);
+      await radio('Godtar justeringen');
+      await fireEvent.click(screen.getByRole('button', { name: 'Subsidiært' }));
+      expect(
+        screen.getByRole('link', {
+          name: new RegExp(`^innsigelsen om at varselet etter punkt.34\\.3\\.3 ${feilen}$`),
+        })
+      ).toBeInTheDocument();
+    }
+  );
+
+  it('avslår byggherren justeringen, går avslaget foran innsigelsen mot varselet (VS-U158)', async () => {
+    const sendt = await svarskjemaet(medVarsel('34.3.3'));
+    await radio('Varselet kom for sent');
+    await radio('Bestrider justeringen');
+    expect(screen.queryByText('Svarene under er subsidiære.')).toBeNull();
+    await fireEvent.click(screen.getByRole('button', { name: 'Subsidiært' }));
+    const lenken = screen.getByRole('link', { name: 'avslaget på justeringen av enhetsprisene' });
+    expect(document.getElementById(lenken.getAttribute('href')!.slice(1))).not.toBeNull();
+    await seBrevet();
     expect(svaret(sendt[0]!).svar).toMatchObject([
       { vurderinger: { varslet_i_tide: false, godtar_justering: false } },
     ]);
@@ -276,7 +308,7 @@ describe('svaret på varselet etter et avslag av forholdet (OV-U32, VS-U4)', () 
       panelet.getByText(/^Hvis avslaget av forholdet i brev.2 ikke fører frem$/)
     ).toBeInTheDocument();
     expect(
-      panelet.getByText(/^Hvis heller ikke innsigelsen om at varselet etter punkt.34\.3\.3/)
+      panelet.getByText(/^Hvis heller ikke avslaget på justeringen av enhetsprisene fører frem$/)
     ).toBeInTheDocument();
   });
 

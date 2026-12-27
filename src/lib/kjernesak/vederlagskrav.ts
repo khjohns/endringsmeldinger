@@ -272,6 +272,17 @@ export const innsigelserUtenKravpost = (u: Utledning) =>
     };
   });
 
+/** Utgiftene et varsel eller en særskilt kravpost etter § 34.1.3 gjelder. */
+export type Utgiftene = NonNullable<Kravpost['saerskilt']>;
+
+/** Typen utgifter varselet `id` etter § 34.1.3 gjelder. Uten en type gjelder det nedsatt produktivitet, som i kjernen. */
+export const utgifteneIVarselet = (u: Utledning, id: string): Utgiftene =>
+  varseletMedId(u, 'vederlag', id)?.utgifter ??
+  [u.spor.vederlag.gjeldendeKrav, ...alleKravene(u, 'vederlag')]
+    .flatMap((k) => (k ? medVarselet(k, id) : []))
+    .find((p) => p.saerskilt)?.saerskilt ??
+  'produktivitet';
+
 /**
  * Det varselet `id` gjelder: betegnelsene på kravpostene som bygger på det i det gjeldende kravet, eller i det siste
  * kravet som hadde noen, og totalentreprenørens egne ord.

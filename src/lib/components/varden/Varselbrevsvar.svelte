@@ -49,7 +49,7 @@
     grunntekst,
     SKJEMA,
     VARSELSVARET,
-    innsigelsenOmVarselet,
+    VEDERLAGET,
     standpunkttekst,
   } from './tekster';
 
@@ -124,7 +124,7 @@
   const nyeStandpunkter = $derived(nyeSvar(utkast));
   // OV-U32, VS-U4: det varselet og justeringen gjelder hvis, lest av kjernen også før de er besvart.
   // Som i `Varselsvar` regnes et ubesvart varsel som innsigelse og en ubesvart justering som
-  // bestridt. Standpunktet etter § 34.4 har ikke noe lag (KA-U64).
+  // godtatt. Standpunktet etter § 34.4 har ikke noe lag (KA-U64).
   const erUtfylt = (v: VarseletAlene) => {
     const x = varselvalget(valg, v.id);
     return (
@@ -333,8 +333,8 @@
         {#if i.art === 'grunn'}
           <Forholdsgrunn grunn={i.grunn} brev={i.brev} {onforholdet} />
         {:else}
-          <a href={`#${id}-varsel`}
-            >{innsigelsenOmVarselet(i.art === 'varsel' ? i.hjemmel : v.hjemmel)}</a
+          <a href={`#${id}-${i.art === 'justering' ? 'justering' : 'varsel'}`}
+            >{VEDERLAGET.innsigelsen(i)}</a
           >
         {/if}
       {/snippet}

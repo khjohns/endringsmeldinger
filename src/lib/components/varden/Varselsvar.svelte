@@ -61,7 +61,6 @@
     SVARSKJEMA,
     VARSELSVARET,
     VEDERLAGET,
-    innsigelsenOmVarselet,
     standpunkttekst,
   } from './tekster';
 
@@ -334,9 +333,9 @@
       {#if i.art === 'grunn'}
         <Forholdsgrunn grunn={i.grunn} brev={i.brev} {onforholdet} />
       {:else}
-        <!-- En innsigelse som står, er en setning, ikke et valg. -->
-        <a href={`#${uid}-varsel`}
-          >{innsigelsenOmVarselet(i.art === 'varsel' ? i.hjemmel : hjemmel)}</a
+        <!-- Innsigelsen mot varselet, eller avslaget på justeringen, som går foran den (VS-U158). -->
+        <a href={`#${uid}-${i.art === 'justering' ? 'justering' : 'varsel'}`}
+          >{VEDERLAGET.innsigelsen(i)}</a
         >
       {/if}
     {/snippet}

@@ -66,15 +66,15 @@
 
 {#if iBrevet && endret}
   <p class="datolinje">
-    {KUNNSKAPSDATO.oppgitt(iBrevet.dato, varselet.navn)}
+    {KUNNSKAPSDATO.oppgitt(iBrevet.dato, varselet)}
     {#if iBrevet.egen}{KUNNSKAPSDATO.endrer(iBrevet.forrige)}{/if}
     {#if iBrevet.endretI}{KUNNSKAPSDATO.endretI(iBrevet.endretI)}{/if}
   </p>
 {:else if mangler}
   <p class="datolinje">
     {#if tilHandlingen}<Knapp variant="lenke" kompakt onclick={() => ondatohandling?.(b.id)}
-        >{KUNNSKAPSDATO.ikkeOppgitt(varselet.navn)}</Knapp
-      >{:else}{KUNNSKAPSDATO.ikkeOppgitt(varselet.navn)}{/if}
+        >{KUNNSKAPSDATO.ikkeOppgitt(varselet)}</Knapp
+      >{:else}{KUNNSKAPSDATO.ikkeOppgitt(varselet)}{/if}
   </p>
 {/if}
 {#if staar}<Melding art="info" levende={false}>{staar}</Melding>{/if}

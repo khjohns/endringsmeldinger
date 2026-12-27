@@ -12,7 +12,7 @@
   import type { Brevet, OppgittDato } from './lesing';
   import type { Datolinje, Utfyltlinje } from './tidslinjelinjene';
   import type { Innsigelseslinje, Varsellinje } from './varsellinjene';
-  import { OPPGITT, TIDSLINJE, VARSLENE, dato, type Lenketekst } from './tekster';
+  import { oppgittDato, TIDSLINJE, VARSLENE, dato, type Lenketekst } from './tekster';
 
   let {
     linjer = [],
@@ -77,7 +77,7 @@
           noekkel: `oppgitt-${i}`,
           naar: d.dato,
           merke: 'oppgitt',
-          hva: OPPGITT[d.hva],
+          hva: oppgittDato(d),
           kilde: TIDSLINJE.oppgitt(d.oppgittAv, d.brev),
         })
       ),

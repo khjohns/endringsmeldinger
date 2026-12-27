@@ -74,7 +74,12 @@ import {
   slikDenVises,
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import { KUNNSKAPSDATO } from './tekster/kunnskapsdato';
-import { detVarseletGjelder, varsleneMedKunnskapsdato } from '#lib/kjernesak/vederlagskrav.ts';
+import {
+  detVarseletGjelder,
+  type Utgiftene,
+  utgifteneIVarselet,
+  varsleneMedKunnskapsdato,
+} from '#lib/kjernesak/vederlagskrav.ts';
 import type { DokumentISaken, Utledning, Utsagn } from '#kjerne/utledning/typer.ts';
 import type { Betegnelse, BrevetISporet, Visning } from '#kjerne/utledning/visning.ts';
 import { partstekstene, standpunktstekstene } from './blanketten';
@@ -617,6 +622,8 @@ export const dokumentene = (u: Pick<Utledning, 'journal'>) => [...dokumenterI(u.
 export interface OppgittDato {
   dato: string;
   hva: 'paalegg_mottatt' | 'klar_over_forholdet' | 'klar_over_utgiftene';
+  /** Utgiftene datoen etter § 34.1.3 gjelder. */
+  utgifter?: Utgiftene;
   oppgittAv: Part;
   brev: Brevref;
   spor: Spor[];
@@ -641,6 +648,7 @@ export function oppgitteDatoer(u: Utledning): OppgittDato[] {
       ut.push({
         dato: o.dato,
         hva: 'klar_over_utgiftene',
+        utgifter: utgifteneIVarselet(u, o.varsel),
         oppgittAv: 'TE',
         brev: ref(b),
         spor: ['vederlag'],
@@ -764,6 +772,7 @@ export interface Kunnskapsdatovarselet {
   id: string;
   /** Det varselet gjelder, når saken har flere varsler etter § 34.1.3: kravpostene, eller TEs egne ord. */
   navn: string | null;
+  utgifter: Utgiftene;
   /** Brevet varselet står i. */
   varselbrev: string | null;
   opplysningene: Kunnskapsdatoen[];
@@ -783,6 +792,7 @@ export function kunnskapsdatovarslene(u: Utledning): Kunnskapsdatovarselet[] {
     return {
       id,
       navn: varslene.length > 1 ? KUNNSKAPSDATO.navnet(detVarseletGjelder(u, id)) : null,
+      utgifter: utgifteneIVarselet(u, id),
       varselbrev,
       opplysningene,
       handlingVed: opplysningene.find((o) => o.siste)?.brev.id ?? varselbrev,
