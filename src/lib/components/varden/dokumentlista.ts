@@ -6,7 +6,7 @@ import { VARSELSPOR, type Dokumentpunkt, type Spor } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Betegnelse, BrevetISporet } from '#kjerne/utledning/visning.ts';
 import { brevtraaden } from '#lib/kjernesak/kontekst.svelte.ts';
-import type { Brevet, Registreringen } from './lesing';
+import { erRettet, type Brevet, type Registreringen } from './lesing';
 
 /** Sporet punktet gjelder. Det som gjelder hele saken, står på siden for forholdet, som i brevtråden. */
 const sporet = (p: Dokumentpunkt): Spor =>
@@ -52,7 +52,7 @@ export const ikkeSendtSomBrev = (
 ): Dokumentraden[] => {
   const iBrev = varsleneIBrev(u);
   return alle
-    .filter((b) => b.punkter.length > 0 && b.rettetAv === null && b.vistI === null)
+    .filter((b) => b.punkter.length > 0 && !erRettet(b) && b.vistI === null)
     .map((brev) => ({
       brev,
       punkter: punkteneIRegistreringene([brev, ...brev.ogsaaLagtTil]).filter(

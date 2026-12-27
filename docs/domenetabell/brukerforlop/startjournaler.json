@@ -7586,7 +7586,7 @@
             "BH ser datoen totalentreprenøren oppgir for pålegget, datoen påberopelsen ble sendt og dagene mellom, og avgjør selv om varselet kom i tide (U-3).",
             "BH ser valgene for forholdet med kontraktens ord, og brevet har de samme ordene, med «punkt» og partene skrevet fullt ut. Et varsel BH ikke påberoper er for sent, og ikke har påberopt før, står ikke i brevet (U-4, D-2).",
             "Gir valgene en endringsordre, ser BH setningen fra brevet med sitatet av totalentreprenørens beskrivelse før sending, og at svaret går gjennom fullmakten (U-5, D-3, D-14).",
-            "BH ser at frafall er et valg bare der pålegget er byggherrens eget, og ikke sammen med at varselet kom for sent. Frafallet avklarer forholdet, totalentreprenøren kan ikke godta det, og endringsordren for utført arbeid utstedes i en EO-sak (D-6).",
+            "BH ser at frafall er et valg bare der pålegget er byggherrens eget. Med en innsigelse mot varselet gjelder frafallet bare hvis innsigelsen ikke fører frem. Uten innsigelse avklarer frafallet forholdet, og totalentreprenøren kan ikke godta det. BH ser også at endringsordren for utført arbeid utstedes i en EO-sak (D-6).",
             "BH ser at begrunnelsen kreves for punktet om forholdet når BH avslår eller gjør gjeldende at varselet kom for sent, og ellers er valgfri (U-6, D-7).",
             "BH ser hva svaret gjør før sending, og at teksten under «Forbehold» gjelder hele svaret og ikke tolkes. Skjemaet har ikke noe eget spørsmål om vilkår (U-7, D-8).",
             "BH finner «Registrer tidligere svar» ved tittelen i svaret på forholdet. Lenken åpner skjemaet for korrespondansen, der et svar gitt før legges til med kategorien svar og gjelder fra datoen BH oppgir at det ble sendt. Svaret på vederlag eller frist viser veien dit med «Gå til forholdet». Byggherrens egen endringsordre sendt utenfor løsningen er ikke med (U-9, U-14, avgrensningen).",
@@ -21551,21 +21551,35 @@
             "BH åpner svaret bare på varslene og ser den rettede datoen for kravet ved valget for posten."
           ],
           "neste": {
-            "part": "BH",
-            "handling": "brev"
+            "part": "TE",
+            "handling": "krav"
           },
           "part": "BH",
           "klokke": "2026-10-26T08:10:00.000Z"
         },
         {
+          "id": "byggherren-kan-svare-paa-tre-kravposter",
+          "beskrivelse": "TE har sendt vederlagskravet fra løsningen, med tre kravposter og en særskilt justering.",
+          "versjon": 21,
+          "forstaaelse": [
+            "BH åpner svaret på vederlagskravet, som er sendt som brev, og svarer på hver av de tre kravpostene."
+          ],
+          "neste": {
+            "part": "BH",
+            "handling": "brev"
+          },
+          "part": "BH",
+          "klokke": "2026-10-26T08:11:00.000Z"
+        },
+        {
           "id": "datoen-er-rettet-i-en-lukket-sak",
           "beskrivelse": "Variant E: saken er avsluttet etter OV-U144, og TE har rettet varseldatoen til 09.10.2026.",
-          "versjon": 23,
+          "versjon": 24,
           "forstaaelse": [
             "TE ser at rettingen godtas i en avsluttet sak, og at utfallet ikke endres."
           ],
           "neste": null,
-          "klokke": "2026-10-26T08:13:00.000Z"
+          "klokke": "2026-10-26T08:14:00.000Z"
         }
       ],
       "journal": [
@@ -22947,11 +22961,458 @@
           }
         },
         {
-          "event_id": "a66e4f01-0000-4000-8000-00000000006d",
+          "event_id": "a66e4f01-0000-4000-8000-00000000006c",
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 21,
           "tidsstempel": "2026-10-26T08:11:00.000Z",
+          "aktor_id": "te",
+          "aktor_rolle": "TE",
+          "aktor_team_id": "team-te",
+          "refererer_til_event_id": null,
+          "format": 5,
+          "data": {
+            "krav": [
+              {
+                "id": "a66e4f01-0000-4000-8000-00000000006d",
+                "spor": "vederlag",
+                "kravposter": [
+                  {
+                    "id": "a66e4f01-0000-4000-8000-00000000006e",
+                    "betegnelse": "P1",
+                    "beskrivelse": "Kravposten i bevis-saken",
+                    "oppgjoersform": "tilbud",
+                    "beloep": 100000
+                  },
+                  {
+                    "id": "a66e4f01-0000-4000-8000-00000000006f",
+                    "betegnelse": "P2",
+                    "beskrivelse": "Kravposten i bevis-saken",
+                    "oppgjoersform": "enhetspriser",
+                    "justert": true,
+                    "varsel": {
+                      "art": "kravet"
+                    }
+                  },
+                  {
+                    "id": "a66e4f01-0000-4000-8000-000000000070",
+                    "betegnelse": "P3",
+                    "beskrivelse": "Kravposten i bevis-saken",
+                    "oppgjoersform": "regningsarbeid",
+                    "varsel": {
+                      "art": "kravet"
+                    }
+                  }
+                ],
+                "saerskilt": {
+                  "produktivitet": {
+                    "oppgjoersform": "tilbud",
+                    "beloep": 40000
+                  }
+                }
+              }
+            ],
+            "brevtekst": [
+              {
+                "gjelder": "a66e4f01-0000-4000-8000-00000000006d",
+                "punkt": "forholdet",
+                "overskrift": "1 Forholdet",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 1,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "ledetekst": "Påberopt i",
+                      "tekst": [
+                        {
+                          "art": "brevhenvisning",
+                          "tekst": "Brev 1 av 2. oktober 2026",
+                          "kilde": {
+                            "dokument": "a66e4f01-0000-4000-8000-000000000006",
+                            "element": "a66e4f01-0000-4000-8000-000000000007"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "ledetekst": "Forholdet",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Irregulær endring (NS 8407 punkt 32.1)"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "1 Forholdet\n\nPåberopt i Brev 1 av 2. oktober 2026\n\nForholdet Irregulær endring (NS 8407 punkt 32.1)"
+              },
+              {
+                "gjelder": "a66e4f01-0000-4000-8000-00000000006d",
+                "punkt": "34.1.3",
+                "overskrift": "2 Varsler",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 2,
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren varsler særskilt krav om justering av vederlaget for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid (punkt 34.1.3 annet og tredje ledd)."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "2 Varsler\n\nTotalentreprenøren varsler særskilt krav om justering av vederlaget for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid (punkt 34.1.3 annet og tredje ledd)."
+              },
+              {
+                "gjelder": "a66e4f01-0000-4000-8000-00000000006d",
+                "punkt": "P2:34.3.3",
+                "oppbygning": {
+                  "art": "blankett",
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren varsler krav om justering av enhetsprisene for P2 (punkt 34.3.3 første ledd)."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "Totalentreprenøren varsler krav om justering av enhetsprisene for P2 (punkt 34.3.3 første ledd)."
+              },
+              {
+                "gjelder": "a66e4f01-0000-4000-8000-00000000006d",
+                "punkt": "P3:34.4",
+                "oppbygning": {
+                  "art": "blankett",
+                  "ruter": [
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren varsler at arbeidet i P3 utføres som regningsarbeid (punkt 34.4)."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "Totalentreprenøren varsler at arbeidet i P3 utføres som regningsarbeid (punkt 34.4)."
+              },
+              {
+                "gjelder": "a66e4f01-0000-4000-8000-00000000006d",
+                "punkt": "vederlagsjustering",
+                "overskrift": "3 Vederlagsjustering",
+                "oppbygning": {
+                  "art": "blankett",
+                  "del": 3,
+                  "ruter": [
+                    {
+                      "art": "tabell",
+                      "gjelder": "kravpost",
+                      "kolonner": [
+                        {
+                          "overskrift": "Nr."
+                        },
+                        {
+                          "overskrift": "Kravpost"
+                        },
+                        {
+                          "overskrift": "Oppgjør"
+                        },
+                        {
+                          "overskrift": "Krevd"
+                        }
+                      ],
+                      "rader": [
+                        {
+                          "noekkel": "P1",
+                          "celler": [
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "P1"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "Kravposten i bevis-saken"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "Spesifisert tilbud"
+                                }
+                              ],
+                              "tillegg": "punkt 34.2.1"
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "beloep",
+                                  "beloep": 100000,
+                                  "tekst": "100 000 kr"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "noekkel": "P2",
+                          "celler": [
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "P2"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "Kravposten i bevis-saken"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "Justerte enhetspriser"
+                                }
+                              ],
+                              "tillegg": "punkt 34.3.2"
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "Etter enhetspriser"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "noekkel": "P3",
+                          "celler": [
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "P3"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "Kravposten i bevis-saken"
+                                }
+                              ]
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "Regningsarbeid"
+                                }
+                              ],
+                              "tillegg": "punkt 34.4"
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "Etter regning"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "noekkel": "produktivitet",
+                          "celler": [
+                            {
+                              "tekst": []
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "Nedsatt produktivitet eller forstyrrelser på annet arbeid"
+                                }
+                              ],
+                              "tillegg": "Særskilt vederlagsjustering, punkt 34.1.3 annet ledd"
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "tekst",
+                                  "tekst": "Spesifisert tilbud"
+                                }
+                              ],
+                              "tillegg": "punkt 34.2.1"
+                            },
+                            {
+                              "tekst": [
+                                {
+                                  "art": "beloep",
+                                  "beloep": 40000,
+                                  "tekst": "40 000 kr"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "sum": [
+                        {
+                          "tekst": []
+                        },
+                        {
+                          "tekst": [
+                            {
+                              "art": "tekst",
+                              "tekst": "Sum krevd med fast beløp"
+                            }
+                          ]
+                        },
+                        {
+                          "tekst": []
+                        },
+                        {
+                          "tekst": [
+                            {
+                              "art": "beloep",
+                              "beloep": 140000,
+                              "tekst": "140 000 kr"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "art": "felt",
+                      "tekst": [
+                        {
+                          "art": "tekst",
+                          "tekst": "Totalentreprenøren krever i tillegg oppgjør etter justerte enhetspriser for P2 og oppgjør etter regning for P3. Den særskilte vederlagsjusteringen kommer i tillegg til P1, P2 og P3 og er med i summen. Kravet for P2 og P3 er ikke et tilbud, fordi postene gjøres opp etter en beregningsregel."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "laast": "3 Vederlagsjustering\n\nNr.\tKravpost\tOppgjør\tKrevd\nP1\tKravposten i bevis-saken\tSpesifisert tilbud punkt 34.2.1\t100 000 kr\nP2\tKravposten i bevis-saken\tJusterte enhetspriser punkt 34.3.2\tEtter enhetspriser\nP3\tKravposten i bevis-saken\tRegningsarbeid punkt 34.4\tEtter regning\n\tNedsatt produktivitet eller forstyrrelser på annet arbeid Særskilt vederlagsjustering, punkt 34.1.3 annet ledd\tSpesifisert tilbud punkt 34.2.1\t40 000 kr\n\tSum krevd med fast beløp\t\t140 000 kr\n\nTotalentreprenøren krever i tillegg oppgjør etter justerte enhetspriser for P2 og oppgjør etter regning for P3. Den særskilte vederlagsjusteringen kommer i tillegg til P1, P2 og P3 og er med i summen. Kravet for P2 og P3 er ikke et tilbud, fordi postene gjøres opp etter en beregningsregel."
+              }
+            ],
+            "brevtittel": "Krav om vederlagsjustering i sak KOE-17",
+            "tittelopplysninger": {
+              "sak": {
+                "kode": "koe",
+                "loepenummer": 17
+              }
+            },
+            "traadtittel": "Krav om vederlagsjustering",
+            "brevhode": {
+              "prosjektnavn": null,
+              "kontraktsnavn": null,
+              "websak_saksnummer": null,
+              "avsender": {
+                "navn": null,
+                "organisasjon": null,
+                "opplysninger": {
+                  "organisasjonsnummer": null,
+                  "organisasjonsform": null,
+                  "forretningsadresse": null,
+                  "postadresse": null,
+                  "epost": null,
+                  "telefon": null
+                }
+              },
+              "mottaker": {
+                "navn": null,
+                "stilling": null,
+                "organisasjon": null
+              },
+              "kopi": []
+            },
+            "brevnummer": 4,
+            "merking": "K201-KOE-017-04",
+            "blankettramme": {
+              "prosjekt": null,
+              "kontrakt": "K201",
+              "merknad": "Beløp eks. mva.",
+              "sak": {
+                "etikett": "Sak",
+                "verdier": [
+                  "KOE-17 Totalentreprenøren retter datoen for et varsel eller et krav sendt utenfor løsningen"
+                ]
+              },
+              "brev": {
+                "etikett": "Brev",
+                "verdier": [
+                  "K201-KOE-017-04"
+                ]
+              },
+              "dato": {
+                "etikett": "Dato",
+                "verdier": [
+                  "26. oktober 2026"
+                ]
+              },
+              "fra": {
+                "etikett": "Fra",
+                "verdier": [
+                  "Totalentreprenøren"
+                ]
+              },
+              "til": {
+                "etikett": "Til",
+                "verdier": [
+                  "Byggherren"
+                ]
+              },
+              "viser_til": [],
+              "underskrift": {
+                "overskrift": "For Totalentreprenøren",
+                "navn": [],
+                "bekreftelse": null
+              },
+              "vedlegg": null,
+              "kopi": null,
+              "bunntekst": [
+                "Totalentreprenøren",
+                "K201-KOE-017-04"
+              ]
+            }
+          }
+        },
+        {
+          "event_id": "a66e4f01-0000-4000-8000-000000000077",
+          "sak_id": "a66e4f01-0000-4000-8000-000000000001",
+          "event_type": "dokument_registrert",
+          "versjon": 22,
+          "tidsstempel": "2026-10-26T08:12:00.000Z",
           "aktor_id": "bh",
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
@@ -22960,7 +23421,7 @@
           "data": {
             "svar": [
               {
-                "id": "a66e4f01-0000-4000-8000-00000000006e",
+                "id": "a66e4f01-0000-4000-8000-000000000078",
                 "spor": "forhold",
                 "gjelder": "a66e4f01-0000-4000-8000-000000000007",
                 "regelversjon": 0,
@@ -22972,7 +23433,7 @@
             ],
             "brevtekst": [
               {
-                "gjelder": "a66e4f01-0000-4000-8000-00000000006e",
+                "gjelder": "a66e4f01-0000-4000-8000-000000000078",
                 "punkt": "forhold",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -23035,8 +23496,8 @@
               },
               "kopi": []
             },
-            "brevnummer": 4,
-            "merking": "K201-KOE-017-04",
+            "brevnummer": 5,
+            "merking": "K201-KOE-017-05",
             "deres_ref": [
               "K201-KOE-017-01"
             ],
@@ -23053,7 +23514,7 @@
               "brev": {
                 "etikett": "Brev",
                 "verdier": [
-                  "K201-KOE-017-04"
+                  "K201-KOE-017-05"
                 ]
               },
               "dato": {
@@ -23104,17 +23565,17 @@
               "kopi": null,
               "bunntekst": [
                 "Byggherren",
-                "K201-KOE-017-04"
+                "K201-KOE-017-05"
               ]
             }
           }
         },
         {
-          "event_id": "a66e4f01-0000-4000-8000-000000000071",
+          "event_id": "a66e4f01-0000-4000-8000-00000000007b",
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
-          "versjon": 22,
-          "tidsstempel": "2026-10-26T08:12:00.000Z",
+          "versjon": 23,
+          "tidsstempel": "2026-10-26T08:13:00.000Z",
           "aktor_id": "te",
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
@@ -23123,13 +23584,14 @@
           "data": {
             "utsagn": [
               {
-                "id": "a66e4f01-0000-4000-8000-000000000072",
+                "id": "a66e4f01-0000-4000-8000-00000000007c",
                 "art": "aksept",
-                "gjelder": "a66e4f01-0000-4000-8000-00000000006e",
+                "gjelder": "a66e4f01-0000-4000-8000-000000000078",
                 "regelversjon": 0,
                 "utfall": {
                   "saken": "avsluttet",
                   "faller_bort": [
+                    "a66e4f01-0000-4000-8000-00000000006d",
                     "a66e4f01-0000-4000-8000-000000000025"
                   ]
                 }
@@ -23137,8 +23599,8 @@
             ],
             "brevtekst": [
               {
-                "gjelder": "a66e4f01-0000-4000-8000-000000000072",
-                "laast": "Totalentreprenøren godtar byggherrens svar på påberopelsen av irregulær endring i brev K201-KOE-017-04 av 26. oktober 2026. Kravet om fristforlengelse i brev K201-KOE-017-02 av 21. oktober 2026 faller bort. Saken er avsluttet."
+                "gjelder": "a66e4f01-0000-4000-8000-00000000007c",
+                "laast": "Totalentreprenøren godtar byggherrens svar på påberopelsen av irregulær endring i brev K201-KOE-017-05 av 26. oktober 2026. Kravet om justering av vederlaget i brev K201-KOE-017-04 av 26. oktober 2026 og kravet om fristforlengelse i brev K201-KOE-017-02 av 21. oktober 2026 faller bort. Saken er avsluttet."
               }
             ],
             "brevtittel": "Aksept av svaret i sak KOE-17",
@@ -23172,10 +23634,10 @@
               },
               "kopi": []
             },
-            "brevnummer": 5,
-            "merking": "K201-KOE-017-05",
+            "brevnummer": 6,
+            "merking": "K201-KOE-017-06",
             "deres_ref": [
-              "K201-KOE-017-04"
+              "K201-KOE-017-05"
             ],
             "rammetekst": {
               "avsender": [
@@ -23192,13 +23654,13 @@
               "deres": {
                 "etikett": "Deres ref.:",
                 "verdier": [
-                  "K201-KOE-017-04"
+                  "K201-KOE-017-05"
                 ]
               },
               "vaar": {
                 "etikett": "Vår ref.:",
                 "verdier": [
-                  "K201-KOE-017-05"
+                  "K201-KOE-017-06"
                 ]
               },
               "dato": {
@@ -23215,11 +23677,11 @@
           }
         },
         {
-          "event_id": "a66e4f01-0000-4000-8000-000000000075",
+          "event_id": "a66e4f01-0000-4000-8000-00000000007f",
           "sak_id": "a66e4f01-0000-4000-8000-000000000001",
           "event_type": "dokument_lagt_til",
-          "versjon": 23,
-          "tidsstempel": "2026-10-26T08:13:00.000Z",
+          "versjon": 24,
+          "tidsstempel": "2026-10-26T08:14:00.000Z",
           "aktor_id": "te",
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
@@ -23242,9 +23704,9 @@
             "sendemaate": "post",
             "dokumentasjon": [
               {
-                "vedlegg_id": "a66e4f01-0000-4000-8000-000000000073",
-                "filnavn": "a66e4f01-0000-4000-8000-000000000073.pdf",
-                "innhold_sha256": "0e1671dd943eb207cd014c120a113fe691f2e6fa25b4788e3520ae9f4aabba13"
+                "vedlegg_id": "a66e4f01-0000-4000-8000-00000000007d",
+                "filnavn": "a66e4f01-0000-4000-8000-00000000007d.pdf",
+                "innhold_sha256": "92edb6bf9f029c290b076eee6660ba822d539b0bbe9a5d26931c7a9cacffd3f3"
               }
             ],
             "retter": "a66e4f01-0000-4000-8000-00000000003b"

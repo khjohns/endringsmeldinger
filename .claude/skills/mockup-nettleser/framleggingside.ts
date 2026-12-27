@@ -33,8 +33,7 @@ async function fyllUt(side: Page, kommando: Kommando) {
   const beloep = JSON.stringify(svar).match(/"godkjent_beloep":(\d+)/)?.[1];
   if (!flere.length && svar?.spor === 'forhold' && v.resultat === 'avslaatt' && tekst.length === 1) {
     await side.getByRole('button', { name: 'Svar på påberopelsen' }).first().click({ timeout: 30_000 });
-    const iTide = radio('Nei');
-    if (await iTide.count()) await iTide.check();
+    await radio(v.grunnlag_varslet_i_tide === false ? 'Varselet kom for sent' : 'Ingen innsigelse').check();
     await radio('Avslår').check();
     await side.getByRole('textbox', { name: /Byggherrens svar|Forholdet|Risikoen/ }).fill(tekst[0]!, { timeout: 5000 });
     return;

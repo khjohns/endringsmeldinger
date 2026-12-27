@@ -116,6 +116,54 @@ describe('dokumentet i tråden', () => {
     expect(within(lista()!).getByText('E-posten med riktig dato')).toBeInTheDocument();
   });
 
+  describe('dokumentet hører ikke til saken (OV-U150 punkt 2)', () => {
+    const lagtTil = medEposten(medVederlag, 'TE', [KRAVET]);
+    const KNAPPEN = `Hører ikke til saken: ${TITTEL}`;
+
+    it('siden som la det til, bekrefter i dialogen, og kommandoen sendes; kontrollsak: «Avbryt» sender ingenting', async () => {
+      const { tilServeren } = await vis(lagtTil, 'TE');
+      const ark = await aapne(TITTEL);
+      const aapneDialogen = async () => {
+        await fireEvent.click(ark.getByRole('button', { name: KNAPPEN }));
+        return within(screen.getByRole('dialog', { name: 'Hører ikke dokumentet til saken?' }));
+      };
+      await fireEvent.click((await aapneDialogen()).getByRole('button', { name: 'Avbryt' }));
+      expect(tilServeren).toEqual([]);
+      await fireEvent.click(
+        (await aapneDialogen()).getByRole('button', { name: 'Hører ikke til saken' })
+      );
+      await waitFor(() =>
+        expect(tilServeren).toEqual([{ type: 'ikke_i_saken', retter: lagtTil.at(-1)!.event_id }])
+      );
+      expect(
+        await screen.findByText('Dokumentet er merket. Det hører ikke til saken.')
+      ).toBeInTheDocument();
+    });
+
+    it('den andre siden får ikke knappen', async () => {
+      await vis(lagtTil, 'BH');
+      const ark = await aapne(TITTEL);
+      expect(ark.queryByRole('button', { name: KNAPPEN })).toBeNull();
+    });
+
+    it.each(['TE', 'BH'] as const)(
+      '%s ser etterpå hvem som sa det, og dokumentet kan ikke rettes og står ikke i lista',
+      async (part) => {
+        const bort = skrevet(lagtTil, 'TE', {
+          type: 'ikke_i_saken',
+          retter: lagtTil.at(-1)!.event_id,
+        });
+        await vis(bort, part);
+        const MERKET = 'Dokumentet hører ikke til saken, ifølge totalentreprenøren';
+        expect(linjene(raden(TITTEL)[0]!)).toContain(MERKET);
+        const ark = await aapne(TITTEL);
+        expect(ark.getByText(MERKET)).toBeInTheDocument();
+        expect(ark.queryByRole('button', { name: /^(Rett|Hører ikke)/ })).toBeNull();
+        expect(lista()).toBeNull();
+      }
+    );
+  });
+
   describe('dokumentet begge sider har lagt til (OV-U132)', () => {
     const bhs = medEposten(medVederlag, 'BH', [KRAVET]);
     const begges = medEposten(bhs, 'TE', [KRAVET], {
