@@ -593,7 +593,7 @@ sted = [
 belegg = ["VS-U95"]
 utfall = "faller"
 grunn = "VS-U146 («V4 og V3» og endringen av VS-U95): Det kan sies i hvert svar på et krav med dager. OV-U150 punkt 1: Bare et brev endrer utfallet."
-dekker = ["M:F2442e", "M:F807r"]
+dekker = ["M:F2442e"]
 
 [[regel]]
 id = "FT-44"

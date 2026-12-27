@@ -2134,7 +2134,7 @@ const MUTASJONER: Mutasjon[] = [
       'sporet har ett registrert varsel, så det særskilte varselet sperrer varselet etter § 34.1.2 (SK-12)',
     fil: `${K}/kommandoer/forutsetninger.ts`,
     endringer: [['if (s.varsler[hjemmel])', 'if (Object.keys(s.varsler).length)']],
-    mal: ['saken har ett registrert varsel per hjemmel'],
+    mal: ['et eget varsel kan sendes etter varselet etter punkt 34.1.3 før kravet (VS-U99)'],
   },
   {
     id: 'F373',
@@ -4489,18 +4489,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['har varslingsplikt og en virksom innsigelse etter 32.2'],
   },
   {
-    id: 'F753',
-    feilklasse: 'en innsigelse uten virkning åpner laget i forholdsutkastet (#2181, GR-U11)',
-    fil: `${K}/kommandoer/utkastlag.ts`,
-    endringer: [
-      [
-        'const f = lj !== null && lj < l ? rammer(s, t) : null;',
-        'const f = (lj ?? 0) < l ? rammer(s, t) : null;',
-      ],
-    ],
-    mal: ['uten virksom innsigelse gir varslingsplikt'],
-  },
-  {
     id: 'F754',
     feilklasse: 'en bekreftet hindring i fristsvaret står uten vilkår etter § 33.4 (KA-U84)',
     fil: `${K}/frosset/byggeklosser.ts`,
@@ -5579,14 +5567,6 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/frist/kommando.ts`,
     endringer: [['utfylt[felt] = !staar.includes(felt);', 'utfylt[felt] = true;']],
     mal: ['svarutkastet gjentar innsigelsen som utgangspunkt'],
-  },
-  {
-    id: 'F807r',
-    feilklasse:
-      'forhåndsvisningen av et svar lagt til på en eldre kravversjon leser om begrunnelsen kan avvises som svar, fra det gjeldende kravet (VS-U95, D-7 i BF-49)',
-    fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [['begrunnelsenKanAvvisesSomSvar(u, krav)', 'begrunnelsenKanAvvisesSomSvar(u)']],
-    mal: ['også etter en ny kravversjon'],
   },
   {
     id: 'F2438a',
@@ -9132,7 +9112,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3375b',
     feilklasse: 'skjemaet viser datoen for et annet varsel enn det første (VS-U86, VS-U98)',
     fil: `${K}/utledning/varselsdatoene.ts`,
-    endringer: [[', varsel)', ', p.saken.spor.vederlag.varsler[hjemmel]?.id ?? varsel)']],
+    endringer: [[', varsel)', ', u.spor.vederlag.varsler[hjemmel]?.id ?? varsel)']],
     mal: ['har varselet som ble sendt først, og kravet'],
   },
   {

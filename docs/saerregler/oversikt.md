@@ -6,7 +6,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 
 |  | Rader | Gjenstår | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- |
-| **Kjernen** | 1497 | 1205 | 1 | 291 | 291 |
+| **Kjernen** | 1497 | 1205 | 1 | 291 | 292 |
 | **Serveren og basen** | 478 | 221 | 242 | 15 | 81 |
 
 ## Per del
@@ -18,7 +18,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 | [Vederlaget: det som fryses, leses og står i brevet (VT)](#vt) | 140 | 119 | 0 | 21 | 38 |
 | [Fristen (FT)](#ft) | 125 | 101 | 0 | 24 | 11 |
 | [Hva partene kan sende (KO)](#ko) | 186 | 128 | 0 | 58 | 58 |
-| [Skrivingen og kontrollen av den lagrede saken (SK)](#sk) | 187 | 138 | 0 | 49 | 24 |
+| [Skrivingen og kontrollen av den lagrede saken (SK)](#sk) | 187 | 138 | 0 | 49 | 25 |
 | [Formatet, leseren og hendelsestypene (LF)](#lf) | 154 | 135 | 0 | 19 | 36 |
 | [Endringsordren, bestridelsen, tellingen og rapporten (EB)](#eb) | 153 | 146 | 0 | 7 | 43 |
 | [Varslene, innsigelsene og stillingen i saken (UT)](#ut) | 138 | 94 | 0 | 44 | 13 |
@@ -844,6 +844,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | ID | Regelen | Status | Testen eller grunnen |
 | --- | --- | --- | --- |
 | SK-11 | Kontrollene går i fast rekkefølge: formen, vilkårene og vurderingene, sporets egne sperrer, bestridelsen, vedleggene, akseptfristen, brevteksten og tegnene, og til sist det avsenderen har sett. Den første feilen avgjør meldingen, og ingenting lagres. | gjenstår, **uten test** |  |
+| SK-34 | Et standpunkt uten virkning, som en innsigelse etter en bestemmelse som ikke gjelder saken, lagres for seg som løsningens vurdering og ikke som noe byggherren har sagt. Det åpner ikke et nytt lag i svaret. | gjenstår, **uten test** |  |
 | SK-35 | Et dokument lagres med datoen, typen, beskrivelsen, sporene det hører til og vedlegget, slik parten oppga dem. | gjenstår, **uten test** |  |
 | SK-36 | Løsningen lagrer motparten som avsender når det er den som har sendt dokumentet. Er avsenderen den samme siden som legger det til, lagres det ikke. | gjenstår, **uten test** |  |
 | SK-47 | Kan brevet ikke uttrykke det parten har valgt, avvises det med koden til regelen som hindrer det. | gjenstår, **uten test** |  |
@@ -890,7 +891,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SK-27 | Løsningen lagrer standpunktene og tallene slik kontrollen regnet dem ut, og ikke tallene fra skjemaet. Svaret på forholdet har ingen tall. | gjenstår |  |
 | SK-31 | Er forholdet avslått, eller er innsigelsen etter punkt 32.2 gjort, står det foran svaret på vederlaget og fristen. Svaret på forholdet i det samme brevet brukes først. Ellers brukes byggherrens gjeldende svar på den påberopelsen svaret regnes mot. | gjenstår |  |
 | SK-33 | Brevet lagrer hvilket lag hvert standpunkt står i, og for seg de standpunktene ingen innsigelse rammer. | gjenstår |  |
-| SK-34 | Et standpunkt uten virkning, som en innsigelse etter en bestemmelse som ikke gjelder saken, lagres for seg som løsningens vurdering og ikke som noe byggherren har sagt. Det åpner ikke et nytt lag i svaret. | gjenstår |  |
 | SK-42 | Totalentreprenørens forklaring når de retter eller oppgir en dato, står i brevet. | gjenstår |  |
 | SK-43 | Brevet som retter en dato, sier hvilken dato som gjaldt før, etter den siste rettingen. | gjenstår |  |
 | SK-45 | Byggherrens begrunnelse står i brevteksten, ved det punktet i svaret den gjelder. | gjenstår |  |

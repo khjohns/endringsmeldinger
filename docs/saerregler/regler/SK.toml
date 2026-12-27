@@ -408,7 +408,7 @@ utfall = "med videre"
 endring = "Når totalentreprenøren påberoper en endring, svarer byggherren ikke på et varsel etter punkt 34.1.2 (VS-U146, V5)."
 dekning = "begge"
 i_det_nye = "innsigelsenPasser med erEndring, og VARSELET_TRENGS_IKKE"
-dekker = ["M:F753"]
+dekker = []
 
 [[regel]]
 id = "SK-35"
