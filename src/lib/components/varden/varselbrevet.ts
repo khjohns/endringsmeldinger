@@ -4,7 +4,6 @@
  * (`varselendringer`).
  */
 
-import { stedet } from '#kjerne/spor/forhold/format.ts';
 import type { Dokument, Svar, VarselIPaaberopelsen } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
@@ -14,7 +13,7 @@ import {
   varsleneISaken,
   varsleneSomKanVelges,
 } from '#lib/kjernesak/kontekst.svelte.ts';
-import { brevet, brevetMedDatoen, dagenSendt, dokumentene, type Brevref } from './lesing';
+import { brevet, brevetMedDatoen, dagenSendt, dokumentene, stedet, type Brevref } from './lesing';
 import { VARSELBREVET, type DetGamle, type Varselref } from './tekster';
 
 const varselref = (u: Utledning, id: string, dato: string): Varselref => ({
@@ -22,7 +21,7 @@ const varselref = (u: Utledning, id: string, dato: string): Varselref => ({
   brev: brevetMedDatoen(brevet(u, id)!, dato),
 });
 const refTil = (u: Utledning, v: VarselIPaaberopelsen): Varselref =>
-  varselref(u, stedet(v), v.henvisning.dato);
+  varselref(u, stedet(v.henvisning), v.henvisning.dato);
 
 /** Varselet `id` i handlingen, med datoen totalentreprenøren sist oppga, og påberopelsen som bygger på det. */
 export function varseletIBrevet(u: Utledning, id: string) {
@@ -51,7 +50,7 @@ export function varsleneIByttet(u: Utledning) {
     .filter((v) => !v.brukt && !!grensen && v.dato <= grensen)
     .map((v) => ({
       ...v,
-      ref: varselref(u, 'dokument' in v.sted ? v.sted.dokument : v.sted.hendelse, v.dato),
+      ref: varselref(u, stedet(v.sted), v.dato),
     }));
 }
 

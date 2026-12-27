@@ -3,7 +3,6 @@
  * og datoene (`datoeneVedVarselet`), og modulen finner brevene og radene skjemaene viser.
  */
 
-import { stedet } from '#kjerne/spor/forhold/format.ts';
 import type { Krav, OppgittDatofelt } from '#kjerne/typer.ts';
 import type { Enkeltvarselhjemmel, Utledning } from '#kjerne/utledning/typer.ts';
 import {
@@ -13,7 +12,7 @@ import {
   type DatertUtsagn,
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Datorad } from './Datorader.svelte';
-import { brevet, type Brevet } from './lesing';
+import { brevet, stedet, type Brevet } from './lesing';
 import { SKJEMA, brevref, dato, kalenderdager } from './tekster';
 
 /** Et varsel eller et krav med datoen, og brevet eller dokumentet det står i. */
@@ -56,7 +55,7 @@ export const varsleneIPaaberopelsen = (u: Utledning, krav: Krav): DatertMedBrev[
   varsleneEtterDato(u, krav).map((v) => ({
     id: v.id,
     dato: v.henvisning.dato,
-    brev: brevet(u, stedet(v))!,
+    brev: brevet(u, stedet(v.henvisning))!,
   }));
 
 /** Raden for varselet eller kravet, med brevet datoen kommer fra. */
