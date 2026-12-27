@@ -211,6 +211,39 @@ describe('etter at innsigelsen er godtatt (VS-U146 punkt 12)', () => {
     expect(avsluttet.avvist('TE', KRAVET[spor])).toBe('SAK_AVSLUTTET');
   });
 
+  // LV-U84 punkt 17, og svaret A 27.12 på spørsmål 6 i #3623: reglene er de samme som når forholdet ikke er avklart.
+  it('godtakelsen av svaret på et nytt krav sier ikke at totalentreprenøren er uenig i standpunktet til forholdet de har godtatt', () => {
+    const s = innsigelsenGodtatt();
+    const brevene = KRAVSPORENE.map((spor) => {
+      s.send('TE', KRAVET[spor]);
+      // 15 av de 20 dagene, så svaret må godtas.
+      const v = spor === 'frist' ? { ...FRIST_FULLT[0], dager: 15 } : vurderingen(s, spor);
+      s.send(...svaret(s, spor, v));
+      return teksten(s.send(...godta(s, spor)));
+    });
+    expect(enighetene(s.u()), 'forutsetning: svarene er godtatt').not.toContain(null);
+    for (const brevet of brevene) expect(brevet).not.toContain('standpunkt til forholdet');
+    expect(brevene[0]).toMatch(
+      /^Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev \S+ av [^.]+\. oktober 2026\. Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet\./
+    );
+    expect(brevene[1]).toMatch(
+      /^Totalentreprenøren godtar byggherrens svar på kravet om fristforlengelse i brev \S+ av [^.]+\. oktober 2026\.$/
+    );
+  });
+
+  it.each([
+    ['uten at svaret på forholdet er godtatt', false],
+    ['når byggherren har gjort innsigelsen igjen etter godtakelsen', true],
+  ])('kontrollsak: %s, sier brevet at de ikke er enige i standpunktet', (_, igjen) => {
+    const s = igjen ? innsigelsenGodtatt() : sakenMedKravene();
+    if (igjen) s.send('TE', KRAVET.vederlag);
+    s.send(...svaret(s, 'forhold', INNSIGELSE));
+    s.send(...svaret(s, 'vederlag', vurderingen(s, 'vederlag')));
+    expect(teksten(s.send(...godta(s, 'vederlag')))).toContain(
+      'Totalentreprenøren er enig i beløpet, men ikke i byggherrens standpunkt til forholdet.'
+    );
+  });
+
   const virkningene = (s: Sak) => KRAVSPORENE.map((n) => enighetensVirkning(s.u(), n));
 
   it('et nytt krav gir ingen dager før byggherren svarer på det', () => {

@@ -253,7 +253,7 @@ export class Blankettbygger {
   }
 
   /** Det innsigelsen `p` gikk ut på i `brevet` den først ble gjort i, eller `undefined` når den er lik eller uavklart. */
-  private mente(p: Rettidighet, brevet: Brevhenvisning | null): MenerOmVarselet | undefined {
+  mente(p: Rettidighet, brevet: Brevhenvisning | null): MenerOmVarselet | undefined {
     if (!brevet) return undefined;
     const ment = new Set(
       this.innsigelseneI(brevet.kilde.dokument, p).map((q) =>

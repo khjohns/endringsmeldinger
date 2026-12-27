@@ -62,6 +62,7 @@ export interface Saken {
   datoopplysninger: { felt: OppgittDato; dato: string; dokument: string }[];
   /** TEs siste opplysning om kunnskapsdatoen før brevet for hvert varsel etter § 34.1.3 (`sisteKunnskapsdato`). */
   kunnskapsdatoer: Record<string, { dato: string; dokument: string }>;
+  /** Tom også når totalentreprenøren har godtatt standpunktet til forholdet (LV-U84 punkt 17). */
   subsidiaer: Record<Kravspor, Subsidiaergrunn[]>;
   avklartVedFrafall: boolean;
   /**
