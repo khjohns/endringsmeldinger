@@ -885,6 +885,7 @@ describe('enigheten i rapporten og sakslisten når avslaget er godtatt (EO-U73 l
       virkning: 'virksom',
       beloep: null,
       uten_fast_beloep: ['P2'],
+      oppgjoersformer: [{ post: 'P2', oppgjoer: { form: 'regningsarbeid' } }],
       avslaatt: [v1],
     };
     expect(enigheter).toEqual([enigheten]);
