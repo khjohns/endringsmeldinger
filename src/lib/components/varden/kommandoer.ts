@@ -13,7 +13,7 @@ import { UgyldigBeloep } from '#kjerne/regler/beloep.ts';
 import { UgyldigVurdering } from '#kjerne/regler/feil.ts';
 import { beloepetStilles } from '#kjerne/regler/vederlag.ts';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
-import type { Svarutkast } from '#kjerne/kommandoer/kommando.ts';
+import type { Svarutkast, Tidligerevalg } from '#kjerne/kommandoer/kommando.ts';
 import { vedleggsfelt, type Kjernevedlegg, type Opplastingsstatus } from './nysak';
 import {
   erKravpostvarselhjemmel,
@@ -34,19 +34,13 @@ import {
 import { KRAVINNHOLD } from '#kjerne/format/format.ts';
 import { datofeltene } from '#kjerne/spor/forhold/format.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import type { ValgbartVarsel } from '#kjerne/utledning/visning.ts';
 import { sisteDatoopplysning } from '#lib/kjernesak/kontekst.svelte.ts';
 import { lesKroner, visKroner } from '#lib/utils/belop.ts';
 import { kroner } from '#kjerne/frosset/tekst.ts';
 import { KRAVSKJEMA, SKJEMA } from './tekster';
 import { byggerPaaVarsler, varslerIKommandoen } from './varselvalget';
 import { justerteEnhetspriser, kravposterI } from '#kjerne/spor/vederlag/format.ts';
-import {
-  varselhjemmelFor,
-  type VarseletAlene,
-  type VarseletIPosten,
-  type VarsleneIVederlagskravet,
-} from '#lib/kjernesak/vederlagskrav.ts';
+import { varselhjemmelFor, type VarseletAlene } from '#lib/kjernesak/vederlagskrav.ts';
 
 export type Beloepsvalg = 'hele' | 'deler' | 'ingenting';
 
@@ -136,17 +130,6 @@ export const tomtSvar = (): Svarvalg => ({
   begrunnelser: {},
   forbehold: '',
 });
-
-/**
- * Standpunktet til et varsel etter § 34.3.3 eller § 34.4 i valget: en innsigelse som `staar`,
- * gjentas uten et valg (VS-U77 punkt 9), og etter § 34.4 er «i tide» bare oppgivelsen av den
- * (VS-U77 punkt 31).
- */
-function standpunktetIValget(valgt: boolean | null, staar: boolean, etter344: boolean) {
-  if (valgt === null) return staar ? false : null;
-  if (valgt === true && etter344 && !staar) return null;
-  return valgt;
-}
 
 /**
  * Tømmer standpunktet til varselet med `tomt` når utkastet svarte på noe annet enn `spoersmaalet`
@@ -509,18 +492,18 @@ export function vederlagssvaret(
   );
 }
 
-/** Det BH har valgt i svaret på et varsel som står alene (VS-U79, VS-U96 punkt 32). */
+/** Det byggherren har valgt i svaret på et varsel for seg (VS-U146 punkt 16). */
 export interface Varselsvalg {
-  varsletITide: boolean | null;
-  hovedvarseletITide?: boolean | null;
-  /** Bare for varselet etter § 34.3.3 (VS-U77 punkt 30). */
+  /** Har byggherren en innsigelse mot varselet (VS-U146 punkt 12 og 14)? */
+  omVarselet: SvarOmVarselet | null;
+  /** Bare for varselet etter § 34.3.3. */
   godtarJustering: boolean | null;
   begrunnelser: Record<string, string>;
   forbehold: string;
 }
 
 export const tomtVarselsvar = (): Varselsvalg => ({
-  varsletITide: null,
+  omVarselet: null,
   godtarJustering: null,
   begrunnelser: {},
   forbehold: '',
@@ -535,20 +518,11 @@ export const tomtVarselsvar = (): Varselsvalg => ({
 export const utfyltVarselsvalg = (v: Varselsvalg, hjemmel: SvarbarVarselhjemmel): Varselsvalg =>
   hjemmel === '34.4'
     ? v
-    : { ...v, varsletITide: v.varsletITide ?? false, godtarJustering: v.godtarJustering ?? false };
-
-/** Standpunktet til varselet i svaret på det, regnet som for kravposten (`varseletIValgene`). */
-export const varseletISvaret = (v: Varselsvalg, varselet: VarseletAlene): boolean | null =>
-  standpunktetIValget(v.varsletITide, varselet.foer?.iTide === false, varselet.hjemmel === '34.4');
-
-/** Standpunktet til hovedvarselet etter § 34.1.2 i svaret, regnet som for varselet (`varseletISvaret`). */
-export const hovedvarseletISvaret = (
-  v: { hovedvarseletITide?: boolean | null },
-  foer: VarseletAlene['hovedvarseletFoer']
-): boolean | undefined =>
-  foer === undefined
-    ? undefined
-    : (v.hovedvarseletITide ?? (foer?.iTide === false ? false : undefined));
+    : {
+        ...v,
+        omVarselet: v.omVarselet ?? 'for_sent',
+        godtarJustering: v.godtarJustering ?? false,
+      };
 
 /**
  * BHs svar på et varsel som står alene, eller et nytt svar som erstatter det forrige (VS-U79,
@@ -582,8 +556,10 @@ function svaretPaaVarselet(
     // Vurderingene i svaret på varselet står ikke i `Svarvurdering` (`standpunkterPaaVarselet` og
     // `standpunkterPaaFristvarselet`).
     vurderinger: definert({
-      varslet_i_tide: varseletISvaret(v, varselet) ?? undefined,
-      hovedkrav_varslet_i_tide: hovedvarseletISvaret(v, varselet.hovedvarseletFoer),
+      varslet_i_tide: v.omVarselet === null ? undefined : v.omVarselet === 'ingen',
+      // `for_sent` er det kjernen leser når feltet mangler.
+      mener_om_varselet:
+        v.omVarselet === 'for_sent' ? undefined : (innsigelsenI(v.omVarselet) ?? undefined),
       godtar_justering:
         varselet.hjemmel === '34.3.3' ? (v.godtarJustering ?? undefined) : undefined,
     }) as Svarvurdering,
@@ -598,14 +574,12 @@ export type Varselbrevvalg = Record<string, Varselsvalg>;
 export const varselvalget = (v: Varselbrevvalg, varsel: string): Varselsvalg =>
   v[varsel] ?? tomtVarselsvar();
 
-/** Om BH har tatt stilling til varselet i svaret på varslene i brevet. */
-export const harStandpunkt = (v: Varselsvalg, varselet: VarseletAlene): boolean =>
-  varseletISvaret(v, varselet) !== null ||
-  (varselet.hovedvarseletFoer !== undefined && v.hovedvarseletITide != null) ||
-  (varselet.hjemmel === '34.3.3' && v.godtarJustering !== null);
+/** Om byggherren har svart på noe av det skjemaet spør om for varselet. */
+export const harStandpunkt = (v: Varselsvalg, varselet: Pick<VarseletAlene, 'hjemmel'>): boolean =>
+  v.omVarselet !== null || (varselet.hjemmel === '34.3.3' && v.godtarJustering !== null);
 
 /**
- * BHs svar på varslene i et brev som står alene, ett svar per varsel BH har tatt stilling til
+ * BHs svar på varslene i et brev som står alene, ett svar per varsel i `varslene`
  * (svaret 27.11 i #2451, VS-U96 punkt 32). Begrunnelsen
  * for et varsel står bare for punktene svaret på det har i brevet (`punktene`), som i
  * `svarbrevet`.
@@ -618,9 +592,7 @@ export function varselbrevsvaret(
 ): { type: 'brev'; svar: Svarutkast[] } {
   return {
     type: 'brev',
-    svar: varslene
-      .filter((x) => harStandpunkt(varselvalget(v, x.id), x))
-      .map((x) => svaretPaaVarselet(varselvalget(v, x.id), x, regler, punktene(x.id))),
+    svar: varslene.map((x) => svaretPaaVarselet(varselvalget(v, x.id), x, regler, punktene(x.id))),
   };
 }
 
@@ -637,90 +609,6 @@ const brevEllerRevisjon = (
 export const utenTekster = <V extends { begrunnelser: Record<string, string>; forbehold: string }>(
   v: V
 ): V => ({ ...v, begrunnelser: {}, forbehold: '' });
-
-/** Det BH har valgt for varselet i én kravpost i svaret bare på varslene (VS-U96 punkt 38). */
-export interface Postvarselvalg {
-  varsletITide: boolean | null;
-  /** Bare for varselet etter § 34.3.3 (VS-U96 punkt 30). */
-  godtarJustering: boolean | null;
-}
-
-/** Det BH har valgt i svaret bare på varslene i vederlagskravet, per kravpost (VS-U96 punkt 38). */
-export interface Varslenesvalg {
-  poster: Record<string, Postvarselvalg>;
-  hovedvarseletITide?: boolean | null;
-  begrunnelser: Record<string, string>;
-  forbehold: string;
-}
-
-export const tomtVarslenesvar = (): Varslenesvalg => ({
-  poster: {},
-  begrunnelser: {},
-  forbehold: '',
-});
-
-export const postvarselvalget = (v: Varslenesvalg, post: string): Postvarselvalg =>
-  v.poster[post] ?? { varsletITide: null, godtarJustering: null };
-
-/** Standpunktet til varselet for kravposten i valget, regnet som for kravposten i svaret på kravet. */
-export const varseletIPosten = (v: Varslenesvalg, p: VarseletIPosten): boolean | null =>
-  standpunktetIValget(
-    postvarselvalget(v, p.post.id).varsletITide,
-    p.foer?.iTide === false,
-    p.hjemmel === '34.4' && !p.uavklart
-  );
-
-const justeringIPosten = (v: Varslenesvalg, p: VarseletIPosten): boolean | null =>
-  p.hjemmel === '34.3.3' ? postvarselvalget(v, p.post.id).godtarJustering : null;
-
-/** Kravpostene svaret har et standpunkt til, i rekkefølgen i kravet. */
-const besvartePoster = (v: Varslenesvalg, poster: readonly VarseletIPosten[]) =>
-  poster.filter((p) => varseletIPosten(v, p) !== null || justeringIPosten(v, p) !== null);
-
-/**
- * Postene tittelen på svaret gjelder, som kjernen leser dem av standpunktene (`svaretGjelder`):
- * postene svaret har et standpunkt til, eller alle før byggherren har valgt.
- */
-export const postenITittelen = (v: Varslenesvalg, poster: readonly VarseletIPosten[]) => {
-  const besvart = besvartePoster(v, poster);
-  return (besvart.length ? besvart : poster).map((p) => ({ id: p.post.id, hjemmel: p.hjemmel }));
-};
-
-/**
- * BHs svar bare på varslene i vederlagskravet der kravet selv er varselet, eller et nytt svar som
- * erstatter det forrige (VS-U96 punkt 33 og 38, svaret på spørsmål 3 i #2456): kravversjonen i
- * `gjelder`, `bare_varselet` og standpunktet til hver kravpost BH har tatt stilling til. Svaret har
- * ikke noe resultat. Begrunnelsen står bare for `punktene` brevet har, som i `svarbrevet`.
- */
-export function varslenesvaret(
-  v: Varslenesvalg,
-  varslene: VarsleneIVederlagskravet,
-  regler: Regelsett,
-  punktene: readonly string[] = []
-):
-  | { type: 'brev'; svar: Svarutkast[] }
-  | { type: 'revisjon'; erstatter: string; svar: Svarutkast } {
-  const kravposter = besvartePoster(v, varslene.poster).map((p) =>
-    definert({
-      gjelder: p.post.id,
-      varslet_i_tide: varseletIPosten(v, p) ?? undefined,
-      godtar_justering: justeringIPosten(v, p) ?? undefined,
-    })
-  );
-  const svar: Svarutkast = {
-    spor: 'vederlag',
-    gjelder: varslene.kravversjon,
-    bare_varselet: true,
-    regelversjon: regler.versjon,
-    vurderinger: definert({
-      kravposter,
-      hovedkrav_varslet_i_tide: hovedvarseletISvaret(v, varslene.hovedvarseletFoer),
-    }) as unknown as Svarvurdering,
-    resultat: {},
-    ...utdypningene(v, punktene),
-  };
-  return brevEllerRevisjon(svar, varslene.forrigeSvar);
-}
 
 /** TEs aksept av svaret `svar`, med regelversjonen brevet forhåndsvises med (KA-U10, MM-U50). */
 export const aksepten = (spor: Spor, svar: string, regelversjon: number) => ({
@@ -794,18 +682,49 @@ export function kunnskapsdatoen(v: Korrigeringsvalg, gjelder: string) {
 
 /** Det TE har valgt og skrevet i skjemaet for byttet av varselet (VS-U146 punkt 11). */
 export interface Byttevalg {
-  /** ID-en til varselet i `varsleneSomKanVelges`, eller `null` før TE har valgt. */
+  /** `valg.varsel` for varselet i lista fra kjernen, eller `null` før TE har valgt. */
   varsel: string | null;
+  /** Kravpostene byttet gjelder. Uten et valg er det alle som bygger på varselet. */
+  poster?: string[];
   forklaring: string;
 }
 
-/** Byttet av varselet `fra` til det valgte varselet (VS-U146 punkt 11). Uten et valg er lista tom. */
-export function varselbyttet(v: Byttevalg, fra: string, til: Pick<ValgbartVarsel, 'valg'> | null) {
+/**
+ * Byttet av varselet `fra` til det valgte varselet (VS-U146 punkt 11). Uten et valg er lista tom. `poster` er
+ * kravpostene, når byttet gjelder vederlagskravet.
+ */
+export function varselbyttet(
+  v: Byttevalg,
+  fra: string,
+  til: { valg: Tidligerevalg } | null,
+  poster?: readonly string[]
+) {
   const utdypning = v.forklaring.trim();
   return {
     type: 'bytte_av_varsel' as const,
     fra,
+    ...(poster ? { poster: [...poster] } : {}),
     til: til ? [til.valg] : [],
+    ...(utdypning ? { utdypning } : {}),
+  };
+}
+
+/** Det TE har valgt og skrevet i brevet som viser til varslene etter § 34.1.2 (VS-U163 punkt 2, VS-U164). */
+export interface Henvisningsbrevvalg {
+  /** `valg.varsel` for varslene i lista fra kjernen. */
+  varsler: string[];
+  forklaring: string;
+}
+
+/** Det korte brevet som viser til `varslene` etter § 34.1.2 (VS-U163 punkt 2, VS-U164). */
+export function varselhenvisningen(
+  v: Henvisningsbrevvalg,
+  varslene: readonly { valg: Tidligerevalg }[]
+) {
+  const utdypning = v.forklaring.trim();
+  return {
+    type: 'viser_til_varsel' as const,
+    til: varslene.map((x) => x.valg),
     ...(utdypning ? { utdypning } : {}),
   };
 }

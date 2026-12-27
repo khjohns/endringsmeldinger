@@ -17,6 +17,7 @@ export const BREVTYPER: { type: string; tekst: string }[] = haerdet([
   { type: 'sende_varsel', tekst: 'Send varsel' },
   { type: 'bytte_varsel', tekst: 'Bytt varselet påberopelsen bygger på' },
   { type: 'rette_varseldato', tekst: 'Rett datoen for varselet' },
+  { type: 'vise_til_varsel', tekst: 'Vis til et varsel etter punkt 34.1.2' },
   { type: 'svare_paa_foresporsel', tekst: 'Svar på forespørselen om dagene' },
   // Står ved totalentreprenørens varsel etter punkt 33.4 (U-1 i BF-47).
   { type: 'sende_foresporsel', tekst: 'Be om antall dager' },

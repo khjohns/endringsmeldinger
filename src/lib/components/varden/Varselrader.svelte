@@ -2,12 +2,11 @@
   Varslene i ett brev som rader (`varselrader.ts`), i varselskjemaet i vederlaget (BF-37,
   prototypen `varsler-i-ett-brev.html#varsler`).
   Varslene står som leselinjer, og én rad er åpen om gangen (`system.md`, «Én leselinje til du
-  åpner»): varselet som synlige alternativer, arbeidet etter punkt 34.3.3 og 34.4 (U-3 i BF-37) og
-  datoen etter punkt 34.1.3 (U-1 i BF-48). Kjernen tilbyr bestemmelsene og avviser det den ikke
+  åpner»): varselet som synlige alternativer, arbeidet etter punkt 34.3.3 og 34.4 (U-3 i BF-37), og
+  utgiftene (VS-U146 punkt 8) og datoen etter punkt 34.1.3 (U-1 i BF-48). Kjernen tilbyr bestemmelsene og avviser det den ikke
   godtar.
 -->
 <script lang="ts" generics="H extends Varselhjemmel">
-  import type { Snippet } from 'svelte';
   import { Plus } from 'lucide-svelte';
   import type { Varselhjemmel } from '#kjerne/typer.ts';
   import Datofelt from './Datofelt.svelte';
@@ -20,6 +19,7 @@
     hjemlerForRaden,
     nyVarselrad,
     underlinjen,
+    UTGIFTENE,
     type Varselrad,
     type Varselradene,
   } from './varselrader';
@@ -32,9 +32,6 @@
     tilbudt,
     rekkefoelge,
     sendes,
-    datoenStaarFast = false,
-    sisteKunnskapsdato = false,
-    fastDato,
     klarOverHjelp,
     feil,
     overskrift = 'h4',
@@ -50,12 +47,6 @@
     rekkefoelge: readonly H[];
     /** Datoen brevet sendes, så datoen etter § 34.1.3 ikke kan være senere. */
     sendes: string;
-    /** U-10 og D-7 i BF-48: datoen etter § 34.1.3 står fast i et varsel fra løsningen. */
-    datoenStaarFast?: boolean;
-    /** U-11 i BF-48: parten har oppgitt datoen før, og den står ved feltet. */
-    sisteKunnskapsdato?: boolean;
-    /** Datoen parten sist oppga, og veien til å endre den. */
-    fastDato?: Snippet;
     klarOverHjelp: string;
     feil: (felt: string) => string | null;
     /** Nivået på overskriften i raden, under overskriften i skjemaet. */
@@ -122,7 +113,13 @@
       </span>
       {#if linje}<p
           class="under"
-          class:mangler={!!(feil(`arbeid-${n}`) || feil(`hjemmel-${n}`) || feil(`klar-over-${n}`))}
+          class:mangler={!!(
+            feil(`arbeid-${n}`) ||
+            feil(`hjemmel-${n}`) ||
+            feil(`klar-over-${n}`) ||
+            feil(`gjelder-${n}`) ||
+            feil(`utgifter-${n}`)
+          )}
         >
           {linje}
         </p>{/if}
@@ -145,7 +142,7 @@
             if (x === null) return;
             r.hjemmel = x;
             if (!harArbeid(x)) r.arbeid = '';
-            if (x !== '34.1.3') r.klarOver = '';
+            if (x !== '34.1.3') Object.assign(r, { klarOver: '', gjelder: '', utgifter: null });
           }
         }
         feil={feil(`hjemmel-${n}`)}
@@ -161,20 +158,33 @@
           feil={feil(`arbeid-${n}`)}
         />
       {:else if r.hjemmel === '34.1.3'}
-        {#if datoenStaarFast}
-          {@render fastDato?.()}
-        {:else}
-          <Datofelt
-            id={id(`klar-over-${n}`)}
-            etikett={KUNNSKAPSDATO.etikett}
-            hjelp={klarOverHjelp}
-            maks={sendes}
-            valgfri
-            bind:verdi={r.klarOver}
-            feil={feil(`klar-over-${n}`)}
-          />
-          {#if sisteKunnskapsdato}{@render fastDato?.()}{/if}
-        {/if}
+        <Valg
+          navn={id(`utgifter-${n}`)}
+          spoersmaal={VEDERLAGSVARSEL.utgifter.spoersmaal}
+          stablet
+          lett
+          valg={UTGIFTENE.map((verdi) => ({ verdi, tekst: VEDERLAGSVARSEL.utgifter[verdi] }))}
+          bind:verdi={r.utgifter}
+          feil={feil(`utgifter-${n}`)}
+        />
+        <Linjefelt
+          id={id(`gjelder-${n}`)}
+          etikett={VEDERLAGSVARSEL.utgifter.etikett}
+          hjelp={VEDERLAGSVARSEL.utgifter.hjelp}
+          bredde="tekst"
+          paakrevd
+          bind:verdi={r.gjelder}
+          feil={feil(`gjelder-${n}`)}
+        />
+        <Datofelt
+          id={id(`klar-over-${n}`)}
+          etikett={KUNNSKAPSDATO.etikett}
+          hjelp={klarOverHjelp}
+          maks={sendes}
+          valgfri
+          bind:verdi={r.klarOver}
+          feil={feil(`klar-over-${n}`)}
+        />
       {/if}
       <div class="postfot">
         <Knapp variant="primaer" onclick={() => lukk(r)}>{VEDERLAGSVARSEL.ferdig}</Knapp>

@@ -14,18 +14,11 @@
   import { arbeidetI } from '#lib/kjernesak/vederlagskrav.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Brevskjema from './Brevskjema.svelte';
-  import Knapp from './Knapp.svelte';
   import Kravpunkter from './Kravpunkter.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
   import Skjematidslinje from './Skjematidslinje.svelte';
   import Varselrader from './Varselrader.svelte';
-  import {
-    brevet,
-    brevene,
-    forholdetISaken,
-    sisteKunnskapsdatoen,
-    kunnskapsdatoTilbudt,
-  } from './lesing';
+  import { brevet, brevene, forholdetISaken } from './lesing';
   import type { Mangel } from './mangler';
   import { sendelinjen } from './tidslinjelinjene';
   import { sendeflyt } from './sendeflyt.svelte';
@@ -54,15 +47,12 @@
     valg = $bindable(),
     onbrevkontroll,
     onforkast,
-    onkunnskapsdato,
   }: {
     kjernesak: Kjernesakkontekst;
     u: Utledning;
     valg: Varslingsvalg;
     onbrevkontroll: (k: TilBrevkontrollen) => void;
     onforkast: () => void;
-    /** TE endrer datoen etter § 34.1.3 i et eget brev (U-10 i BF-48). */
-    onkunnskapsdato?: (varselet: string) => void;
   } = $props();
   const uid = $props.id();
   const id = (felt: string) => `${uid}-${felt}`;
@@ -76,12 +66,6 @@
   const forholdet = $derived(forholdetISaken(u));
   // U-3, D-2: varslene som alt er gitt i saken, med brevet.
   const gitte = $derived(varsleneISporet(u, 'vederlag'));
-  // U-10 og D-7 i BF-48: etter at datoen er oppgitt, står den fast i varselet, med veien til det egne
-  // brevet (`kunnskapsdatoIVarselet` i kjernen).
-  const sisteKunnskapsdato = $derived(sisteKunnskapsdatoen(u));
-  const datoenStaarFast = $derived(!!sisteKunnskapsdato);
-  const kunnskapsdatoVarselet = $derived(kunnskapsdatoTilbudt(kjernesak.tilbudte));
-
   // Den åpne raden: `null` er ingen. En ny rad åpnes.
   let aapen = $state<string | null>(null);
 
@@ -141,17 +125,6 @@
   }
 </script>
 
-{#snippet fastDato()}
-  <p class="dempet">{KUNNSKAPSDATO.fast(sisteKunnskapsdato)}</p>
-  {#if kunnskapsdatoVarselet && onkunnskapsdato}
-    <div>
-      <Knapp variant="lenke" onclick={() => onkunnskapsdato(kunnskapsdatoVarselet)}
-        >{KUNNSKAPSDATO.egetBrevLenke(sisteKunnskapsdato !== null)}</Knapp
-      >
-    </div>
-  {/if}
-{/snippet}
-
 <Brevskjema
   id={id('tittel')}
   tittel={VEDERLAGSVARSEL.tittel}
@@ -200,9 +173,6 @@
       {tilbudt}
       rekkefoelge={VARSELHJEMLENE}
       sendes={iDag}
-      {datoenStaarFast}
-      sisteKunnskapsdato={!!sisteKunnskapsdato}
-      {fastDato}
       klarOverHjelp={KUNNSKAPSDATO.hjelp}
       {feil}
     />

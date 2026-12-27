@@ -236,7 +236,7 @@ status = "naa"
 noekler = ["bytte_varsel:*", "rette_varseldato:*"]
 kommandoer = ["bytte_av_varsel", "retting_av_varseldato"]
 skjema = ["bytte_varsel:*", "rette_varseldato:*"]
-mangler = "Byttet og rettingen for kravene om vederlagsjustering og fristforlengelse, som ikke kan vise til et varsel i et dokument ennå (#3498)."
+mangler = "Byttet og rettingen for kravet om fristforlengelse, som ikke kan vise til et varsel i et dokument ennå (#3498)."
 
 [[handling]]
 id = "U13"
@@ -251,8 +251,8 @@ tilstander = "Ingen."
 status = "naa"
 noekler = ["vise_til_varsel"]
 kommandoer = ["viser_til_varsel"]
-skjema = []
-mangler = "Skjemaet i Varden (#3560)."
+skjema = ["vise_til_varsel"]
+mangler = "Ingenting."
 
 # ---------------------------------------------------------------------------
 # Venter (OV-U99 punkt 2 og 5)

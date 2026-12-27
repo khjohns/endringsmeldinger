@@ -16,7 +16,7 @@
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Datobrev from './Datobrev.svelte';
   import { kunnskapsdatoen, type Korrigeringsvalg } from './kommandoer';
-  import { brevMedElement, brevene, sisteKunnskapsdatoen } from './lesing';
+  import { brevMedElement, brevene, kunnskapsdatovarslene, sisteKunnskapsdatoen } from './lesing';
   import { KUNNSKAPSDATO, OPPGITT, dagensDato } from './tekster';
 
   let {
@@ -40,8 +40,9 @@
   /** Med det som er falt bort (OV-U144). Handlingene leser `u`. */
   const saken = $derived(slikDenVises(u));
 
-  const siste = $derived(sisteKunnskapsdatoen(u));
+  const siste = $derived(sisteKunnskapsdatoen(u, gjelder));
   const varselbrevet = $derived(brevMedElement(u, gjelder)!);
+  const navnet = $derived(kunnskapsdatovarslene(u).find((v) => v.id === gjelder)?.navn ?? null);
   const svarbrevet = $derived.by(() => {
     const s = saken.spor.vederlag.gjeldendeSvar;
     return s ? (brevene(u).find((b) => b.id === s.dokument) ?? null) : null;
@@ -73,7 +74,7 @@
   rader={[
     {
       dt: KUNNSKAPSDATO.gjelder,
-      dd: KUNNSKAPSDATO.varselet(varselbrevet),
+      dd: KUNNSKAPSDATO.varselet(varselbrevet, navnet),
       brev: varselbrevet,
     },
     { dt: KUNNSKAPSDATO.sisteOpplysning, dd: KUNNSKAPSDATO.opplysningen(siste) },

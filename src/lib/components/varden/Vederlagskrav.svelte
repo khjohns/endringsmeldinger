@@ -764,7 +764,7 @@
   <p class={x.klarOverUtgiftene ? 'dempet' : 'virkning'}>
     {x.klarOverUtgiftene
       ? KRAVSKJEMA.klarOverUtgiftene(x.klarOverUtgiftene, oppgittI(x))
-      : KUNNSKAPSDATO.fast(null)}
+      : KUNNSKAPSDATO.ikkeOppgittFoer}
   </p>
   {#if onkunnskapsdato && kanOppgisIEgetBrev(x.valg.varsel)}
     <Knapp variant="lenke" iFlukt onclick={() => onkunnskapsdato(x.valg.varsel)}

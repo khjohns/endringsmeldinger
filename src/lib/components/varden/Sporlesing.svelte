@@ -28,7 +28,7 @@
   import {
     hjemmelenForVarselet,
     varsleneIBrevet,
-    varsleneIVederlagskravet,
+    kravposteneMedVarselet,
   } from '#lib/kjernesak/vederlagskrav.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
@@ -58,7 +58,7 @@
     handlingerISporet,
     innleggSomViserTil,
     paaberopteVarsler,
-    kunnskapsdatoTilbudt,
+    kunnskapsdatoerTilbudt,
     leveringene,
     vedleggsleveringene,
     type Brevet,
@@ -217,11 +217,6 @@
     h?.gjelder && (h.type === 'svare' || h.type === 'revidere')
       ? hjemmelenForVarselet(u, h.gjelder)
       : null;
-  // VS-U96 punkt 38: svaret bare på varslene i vederlagskravet, når kravet selv er varselet.
-  const varslene = (h: TilbudtHandling | undefined) =>
-    h?.gjelder && (h.type === 'svare' || h.type === 'revidere')
-      ? varsleneIVederlagskravet(u, h.gjelder)
-      : null;
   // M-5 i BF-37: varslene i et brev med flere varsler besvares i ett svar, med handlingen for det
   // første varselet i brevet (`varsleneIBrevet`). De andre står ikke for seg.
   // Handlingene for varslene i et slikt brev, og om handlingen åpner svaret.
@@ -234,9 +229,7 @@
   );
   const iSammeSvar = (n: string) => brevsvarene.some((x) => x.noekkel === n && !x.aapner);
   const varselsvarene = $derived(
-    iSporet.filter(
-      (h) => h.type === 'svare' && (varselhjemmel(h) || varslene(h)) && !iSammeSvar(h.noekkel)
-    )
+    iSporet.filter((h) => h.type === 'svare' && varselhjemmel(h) && !iSammeSvar(h.noekkel))
   );
   // Et svar uten skjema står ved varselet som en vanlig knapp, også det første.
   const svarPaaVarselet = $derived(
@@ -283,7 +276,7 @@
     kjernesak.tilbudte.flatMap((h) => (h.type === 'korrigere' && h.gjelder ? [h.gjelder] : []))
   );
   // Datoen etter § 34.1.3 oppgis ved varselet i brevtråden, ikke i lista (U-4 i BF-48).
-  const kunnskapsdatoVarselet = $derived(kunnskapsdatoTilbudt(kjernesak.tilbudte));
+  const datovarslene = $derived(kunnskapsdatoerTilbudt(kjernesak.tilbudte));
   const menyvalg = $derived(
     iSporet
       .filter(
@@ -306,7 +299,7 @@
   /** Teksten, linja under og brevet handlingen står ved, for én type handling. */
   interface Omtale {
     /** Teksten på knappen eller raden; uten den gjelder teksten i `BREVTYPER`. */
-    tekst?: () => string | null;
+    tekst?: (noekkel: string) => string | null;
     /** Hva handlingen gjør med saken. */
     linje?: (noekkel: string) => string | null;
     /** Brevet handlingen står ved når den er primærhandlingen. */
@@ -317,7 +310,10 @@
   // Påberopelsen kan bygge på flere varsler, og hvert av dem har sin handling.
   const gjelderVarselet = (n: string) => {
     const det = varseletIBrevet(u, handlingen(n)!.gjelder!);
-    return det && VARSELBREVET.gjelder(det.varselet);
+    if (!det) return null;
+    return det.hjemmel
+      ? VARSELBREVET.gjelderEtter(det.hjemmel, det.varselet)
+      : VARSELBREVET.gjelder(det.varselet);
   };
   const kravbrevet = () => u.spor[spor].gjeldendeKrav?.dokument ?? null;
   const vedSvaret = () => svarbrevet?.id ?? null;
@@ -369,7 +365,13 @@
               ? HANDLINGENE.virkning.trekkKravetEtterSvar
               : null,
     },
-    bytte_varsel: { linje: gjelderVarselet },
+    bytte_varsel: {
+      tekst: (n) => {
+        const poster = kravposteneMedVarselet(u, handlingen(n)!.gjelder!);
+        return poster.length ? VARSELBREVET.bytt(poster.map((p) => p.betegnelse)) : null;
+      },
+      linje: gjelderVarselet,
+    },
     rette_varseldato: { linje: gjelderVarselet },
     svare_paa_foresporsel: {
       tekst: () => FRISTEN.svarPaaForesporsel,
@@ -571,19 +573,9 @@
     const h = handlingen(n);
     if (h?.hjemmel) return varselet(h.type, h.hjemmel);
     if (brevsvarene.some((x) => x.noekkel === n && x.aapner)) return VARSELSVARET.svarPaaFlere;
-    const iKravet = varslene(h);
-    if (iKravet) {
-      const [en, ...flere] = iKravet.poster;
-      const svare = h!.type === 'svare';
-      return en && !flere.length
-        ? (svare ? VARSELSVARET.svar : VARSELSVARET.nyttSvar)(en.hjemmel)
-        : svare
-          ? VARSELSVARET.svarPaaVarslene
-          : VARSELSVARET.nyttSvarPaaVarslene;
-    }
     const v = varselhjemmel(h);
     if (v) return h!.type === 'svare' ? VARSELSVARET.svar(v) : VARSELSVARET.nyttSvar(v);
-    return omtalen(n)?.tekst?.() ?? null;
+    return omtalen(n)?.tekst?.(n) ?? null;
   }
 
   /** Teksten på knappen for handlingen, som i lista (`Brevtyper`). */
@@ -961,7 +953,7 @@
       {onspor}
       {korrigerbare}
       {onkorriger}
-      {kunnskapsdatoVarselet}
+      kunnskapsdatoerTilbudt={datovarslene}
       {onkunnskapsdato}
       {handlingerVed}
       handling={vedBrevene}

@@ -11,6 +11,7 @@ import {
   type Kravpostvarselhjemmel,
   type Svar,
   type SvarbarVarselhjemmel,
+  type Vederlagsvarselhjemmel,
   VARSELSPOR,
 } from '#kjerne/typer.ts';
 import {
@@ -28,8 +29,9 @@ import {
   standpunkteneTilVarslene,
   uavklarteInnsigelser,
 } from '#kjerne/utledning/innsigelser.ts';
-import { varseletSvaretGjelder, varsleneMedKunnskapsdato } from '#kjerne/spor/vederlag/kommando.ts';
+import { varseletSvaretGjelder } from '#kjerne/spor/vederlag/kommando.ts';
 import { fristvarseletIKravet, fristvarseletSvaretGjelder } from '#kjerne/spor/frist/kommando.ts';
+import { kjentVarsel } from '#kjerne/kommandoer/varselendring.ts';
 import { svarkjeden } from '#kjerne/utledning/kontroller.ts';
 import type { StandpunktTilVarselet } from '#kjerne/frosset/standpunkt.ts';
 import type { TilbudtHandling } from '#kjerne/kommandoer/handlinger.ts';
@@ -45,6 +47,74 @@ export {
   varsleneByttetKanVelge,
 } from '#kjerne/innganger/varselvalget.ts';
 export { varseletForKravposten } from '#kjerne/spor/vederlag/utledning.ts';
+
+/** Et varsel et vederlagskrav i saken bygger på eller har bygget på, for de korte brevene om det (VS-U146 punkt 11). */
+export interface KjentVederlagsvarsel {
+  hjemmel: Vederlagsvarselhjemmel;
+  /** Dokumentet eller brevet varselet står i. */
+  sted: string;
+  /** Datoen totalentreprenøren sist oppga. */
+  dato: string;
+  /** Det varselet gjelder, med totalentreprenørens egne ord. */
+  gjelder: string | null;
+  /** Brevet med det første kravet som bygger på varselet. */
+  kravbrevet: string;
+}
+
+export function kjentVederlagsvarsel(u: Utledning, id: string): KjentVederlagsvarsel | null {
+  const kjent = kjentVarsel(u, id);
+  if (!kjent || kjent.varsel.hjemmel === '32.2') return null;
+  const { varsel, paaberopelsen } = kjent;
+  return {
+    hjemmel: varsel.hjemmel,
+    sted: stedetForVarselet(varsel),
+    dato: varsel.henvisning.dato,
+    gjelder: ('gjelder' in varsel && varsel.gjelder) || arbeidetI(u, id) || null,
+    kravbrevet: paaberopelsen,
+  };
+}
+
+/** Kravpostene i det gjeldende kravet som bygger på varselet `id`. */
+export const kravposteneMedVarselet = (u: Utledning, id: string): Kravpost[] => {
+  const krav = u.spor.vederlag.gjeldendeKrav;
+  return krav ? medVarselet(krav, id) : [];
+};
+const medVarselet = (krav: Krav, id: string) =>
+  kravposterI(krav).filter((p) => p.varsler?.some((v) => v.id === id));
+
+/** Kravet i svaret slik det var da svaret ble sendt. */
+function kravetVedSvaret(u: Utledning, svar: Svar) {
+  const foer = sakenFoerBrevet(u, svar.dokument)!;
+  return { foer, krav: foer.spor.vederlag.krav.find((k) => k.id === svar.gjelder) };
+}
+
+/**
+ * Kravposten i svaret bygget på varselet `id` da svaret ble sendt, så svaret gjelder den gamle datoen når den
+ * rettes (VS-U146 punkt 11). Et varsel etter § 34.1.2 gjelder hele kravet.
+ */
+export function svaretGjelderVarselet(u: Utledning, svar: Svar, id: string): boolean {
+  const { foer, krav } = kravetVedSvaret(u, svar);
+  return (
+    !!krav &&
+    (kjentVarsel(foer, id)?.varsel.hjemmel === '34.1.2' || medVarselet(krav, id).length > 0)
+  );
+}
+
+/**
+ * Svaret gjelder et annet varsel enn det `poster` bygger på når varselet `fra` byttes til `til`
+ * (`ValgbartIVederlaget.valg.varsel`). Byttes det tilbake til varselet svaret gjelder, er det ingen forskjell.
+ */
+export function svaretGjelderEtAnnetVarsel(
+  u: Utledning,
+  svar: Svar,
+  til: string | null,
+  poster: readonly string[]
+): boolean {
+  const { krav } = kravetVedSvaret(u, svar);
+  if (!krav) return false;
+  const i = kravposterI(krav).filter((p) => poster.includes(p.id));
+  return i.some((p) => !p.varsler?.some((v) => (v.henvisning.element ?? v.id) === til));
+}
 
 /** Arbeidet varselet `id` etter § 34.3.3 eller § 34.4 gjelder (VS-U87 punkt 27), eller `undefined`. */
 export const arbeidetI = (u: Utledning, id: string): string | undefined =>
@@ -203,11 +273,22 @@ export const innsigelserUtenKravpost = (u: Utledning) =>
   });
 
 /**
- * Det første varselet etter § 34.1.3 i saken som det egne brevet med kunnskapsdatoen kan gjelde (VS-U146 punkt 17,
- * `varsleneMedKunnskapsdato`), eller `null`.
+ * Det varselet `id` gjelder: betegnelsene på kravpostene som bygger på det i det gjeldende kravet, eller i det siste
+ * kravet som hadde noen, og totalentreprenørens egne ord.
  */
-export const foersteVarsel3413 = (u: Utledning): string | null =>
-  varsleneMedKunnskapsdato(u)[0] ?? null;
+export function detVarseletGjelder(
+  u: Utledning,
+  id: string
+): { poster: string[]; gjelder: string | null } {
+  const poster = [u.spor.vederlag.gjeldendeKrav, ...alleKravene(u, 'vederlag').toReversed()]
+    .map((k) => (k ? medVarselet(k, id) : []))
+    .find((x) => x.length);
+  return {
+    poster: (poster ?? []).map((p) => p.betegnelse),
+    gjelder:
+      kjentVederlagsvarsel(u, id)?.gjelder ?? varseletMedId(u, 'vederlag', id)?.gjelder ?? null,
+  };
+}
 
 /**
  * Byggherrens standpunkt til varselet for kravposten slik det sto før brevet `dokument`, som
@@ -232,8 +313,6 @@ export interface VarseletAlene {
   hjemmel: SvarbarVarselhjemmel;
   /** Byggherrens siste standpunkt til varselet i svarene på det, slik kjernen leser det. */
   foer: Pick<StandpunktTilVarselet, 'iTide' | 'dokument'> | null;
-  /** Settes ikke lenger: svaret gjelder bare varselet (VS-U146 punkt 16). Faller med skjemaet for varselssvaret (#3560). */
-  hovedvarseletFoer?: StandpunktTilVarselet | null;
   /** Byggherrens forrige svar på varselet, som et nytt svar erstatter (VS-U96 punkt 33). */
   forrigeSvar: string | null;
   /** VS-U87 punkt 27: arbeidet varselet gjelder (U-8 i BF-37). */
@@ -259,10 +338,6 @@ export const iKjedenTil = (varselet: Pick<VarseletAlene, 'id' | 'hjemmel' | 'kra
     gjelder: varselet.kravversjon ?? varselet.id,
     bareVarselet: varselet.kravversjon !== null,
   });
-
-/** Om svaret `s` er i kjeden av svar bare på varslene i vederlagskravet `kravversjon`. */
-export const iKjedenTilVarslene = (kravversjon: string) =>
-  iKjeden({ spor: 'vederlag', gjelder: kravversjon, bareVarselet: true });
 
 /** Bestemmelsen for varselet `gjelder`, når byggherren kan svare på det alene, ellers `null`. */
 export const hjemmelenForVarselet = (u: Utledning, gjelder: string) =>
@@ -342,35 +417,4 @@ function fristvarseletSvaretPaa(u: Utledning, gjelder: string): VarseletAlene | 
     arbeid: undefined,
     kravversjon: alene ? null : gjelder,
   };
-}
-
-/** En kravpost i vederlagskravet der kravet selv er varselet (VS-U96 punkt 38). */
-export interface VarseletIPosten {
-  post: Kravpost;
-  hjemmel: Kravpostvarselhjemmel;
-  /** Byggherrens siste standpunkt til varselet for posten, slik kjernen leser det. */
-  foer: StandpunktTilVarselet | null;
-  /** Byggherren må ta stilling til om en innsigelse gjelder posten (VS-U137 punkt 10). */
-  uavklart: boolean;
-}
-
-/** Varslene i vederlagskravet byggherren kan svare bare på (`varsleneIVederlagskravet`). */
-export interface VarsleneIVederlagskravet {
-  kravversjon: string;
-  poster: VarseletIPosten[];
-  forrigeSvar: string | null;
-  hovedvarseletFoer?: StandpunktTilVarselet | null;
-}
-
-/**
- * Byggherren svarer ikke lenger bare på varslene i et krav (VS-U146 punkt 16), som `lagForSvaretBarePaaVarslene` i
- * kjernen. Faller med skjemaet for varslene i kravet (#3560).
- */
-export function varsleneIVederlagskravet(
-  u: Utledning,
-  gjelder: string
-): VarsleneIVederlagskravet | null {
-  void u;
-  void gjelder;
-  return null;
 }
