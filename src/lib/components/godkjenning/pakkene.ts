@@ -23,16 +23,12 @@ export const sporet = (p: Sakspakke): Spor => svarene(p.kommando)[0]!.spor;
 
 export function venterISammeSpor(pakker: readonly Sakspakke[], kommando: Kommando) {
   const spor = new Set(svarene(kommando).map((s) => s.spor));
-  return pakker.find((p) => p.kan_trekkes && svarene(p.kommando).some((s) => spor.has(s.spor)));
+  return pakker.find((p) => !p.handling && svarene(p.kommando).some((s) => spor.has(s.spor)));
 }
 
-/** Handlingsnøklene for svarene som venter på godkjenning, og for nye svar på det samme. */
-export const svareneSomVenter = (pakker: readonly Sakspakke[]): string[] =>
-  pakker
-    .filter((p) => !p.handling)
-    .flatMap((p) => svarene(p.kommando))
-    .flatMap((s) => (s.bare_varselet ? [s.gjelder] : [s.gjelder, s.spor]))
-    .flatMap((n) => [`svare:${n}`, `revidere:${n}`]);
+/** Sporene med et svar som venter på godkjenning, også når det bare gjelder et varsel (GFK-U40). */
+export const sporeneSomVenter = (pakker: readonly Sakspakke[]): Spor[] =>
+  pakker.filter((p) => !p.handling).flatMap((p) => svarene(p.kommando).map((s) => s.spor));
 
 /** Det siste som skjedde med et svar på det samme som `kommando`, eller `null`. `pakker` har den nyeste først. */
 export function forrigePakke(pakker: readonly Sakspakke[], kommando: Kommando): Sakspakke | null {

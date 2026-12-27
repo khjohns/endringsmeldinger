@@ -1,7 +1,13 @@
 /** Kortene og historikken på siden for saken (U-15, U-22 og U-26 i BF-56). */
 import { describe, expect, it } from 'vitest';
 import type { Handling, Sakspakke } from '#lib/api/godkjenning.ts';
-import { forrigePakke, historikken, kortpakkene, svareneSomVenter } from '../pakkene.ts';
+import {
+  forrigePakke,
+  historikken,
+  kortpakkene,
+  sporeneSomVenter,
+  venterISammeSpor,
+} from '../pakkene.ts';
 
 const FORHOLDET = { svar: { spor: 'forhold', gjelder: 'paaberopelsen' } };
 const VEDERLAGET = { svar: { spor: 'vederlag', gjelder: 'kravet' } };
@@ -71,9 +77,16 @@ it('forrige pakke er den nyeste som svarer på det samme', () => {
 
 it('svaret som venter, tilbys ikke, men et returnert gjør det', () => {
   const retur = pakke(1, { handling: gjort('returnert'), kommando: VEDERLAGET });
-  const noekler = svareneSomVenter([pakke(2), retur]);
-  expect(noekler).toContain('svare:forhold');
-  expect(noekler).not.toContain('svare:vederlag');
+  expect(sporeneSomVenter([pakke(2), retur])).toEqual(['forhold']);
+});
+
+it('et svar bare på varselet i fristkravet sperrer fristen, og ikke de andre sporene (GFK-U40)', () => {
+  const varselet = { type: 'revisjon', svar: { spor: 'frist', gjelder: 'f', bare_varselet: true } };
+  const venter = pakke(1, { kommando: varselet });
+  expect(sporeneSomVenter([venter])).toEqual(['frist']);
+  const nytt = (...spor: string[]) => ({ svar: spor.map((s) => ({ spor: s, gjelder: s })) });
+  expect(venterISammeSpor([venter], nytt('forhold', 'frist'))).toBe(venter);
+  expect(venterISammeSpor([venter], nytt('forhold', 'vederlag'))).toBeUndefined();
 });
 
 describe('historikken', () => {

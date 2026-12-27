@@ -184,7 +184,7 @@
     forrigePakke,
     kortpakkene,
     sporet,
-    svareneSomVenter,
+    sporeneSomVenter,
   } from '#lib/components/godkjenning/pakkene.ts';
   import type {
     Saksgodkjenning,
@@ -2188,7 +2188,7 @@
             skjemaene={skjemanoeklene}
             utkast={harUtkast(valgt) ? utkastkortene : undefined}
             godkjenning={kortene.length || godkjenning?.feilet ? godkjenningskortene : undefined}
-            besvart={svareneSomVenter(pakkene)}
+            venterISpor={sporeneSomVenter(pakkene)}
             historikk={pakkene.length ? godkjenningshistorikken : undefined}
             onvelg={(n) => {
               melding = null;

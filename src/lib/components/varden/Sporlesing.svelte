@@ -105,7 +105,7 @@
     onspor,
     utkast,
     godkjenning,
-    besvart = [],
+    venterISpor = [],
     historikk,
     onkorriger,
     onkunnskapsdato,
@@ -130,8 +130,8 @@
     utkast?: Snippet;
     /** Kortene om brev til godkjenning, øverst (U-15 i BF-56). */
     godkjenning?: Snippet;
-    /** Handlingene med et svar som venter på godkjenning. De tilbys ikke så lenge (U-15 i BF-56). */
-    besvart?: readonly string[];
+    /** Sporene med et svar som venter på godkjenning. Nye svar i dem tilbys ikke så lenge (U-15 i BF-56). */
+    venterISpor?: readonly Spor[];
     /** Historikken for godkjenningen, under brevene (U-26 i BF-56). */
     historikk?: Snippet;
     /** Lenken til skjemaet for ny sak, når TE kan sende en ny versjon av påberopelsen (BF-10 U-2). */
@@ -162,7 +162,9 @@
   const sporbrev = $derived(alleBrev.filter((b) => b.spor.includes(spor)));
   const iSporet = $derived(
     handlingerISporet(
-      kjernesak.tilbudte.filter((h) => !besvart.includes(h.noekkel)),
+      kjernesak.tilbudte.filter(
+        (h) => !(venterISpor.includes(spor) && ['svare', 'revidere'].includes(h.type))
+      ),
       spor
     )
   );

@@ -179,6 +179,17 @@ export function varseletFoerBrevet(u: Utledning, hjemmel: Enkeltvarselhjemmel): 
 export const kravetByggerPaaVarselet = (hva: 'Svaret' | 'Revisjonen'): Avvisning =>
   avvis('KRAVET_BYGGER_PAA_VARSELET', `${hva} må gis i svaret på kravet, som bygger på varselet.`);
 
+export const byggerPaaVarselet = (
+  u: Utledning,
+  krav: Krav,
+  varsel: Pick<LestVarsel, 'id' | 'hjemmel' | 'dokument'>
+): boolean =>
+  varsel.hjemmel === '33.4'
+    ? !sendtEtter(u, krav.dokument, varsel.dokument)
+    : varsel.hjemmel === '34.1.2'
+      ? varsleneForVederlagskravet(u, krav).some((v) => v.id === varsel.id)
+      : kravposterI(krav).some((post) => post.varsler?.some((v) => v.id === varsel.id));
+
 /** VS-U146 punkt 16: varselet besvares i svaret på kravet som bygger på det. */
 export function hindrerSvarForSeg(
   u: Utledning,
@@ -187,15 +198,7 @@ export function hindrerSvarForSeg(
   hva: 'Svaret' | 'Revisjonen'
 ): Avvisning | null {
   const krav = u.spor[spor].gjeldendeKrav;
-  if (krav) {
-    const byggerPaa =
-      varsel.hjemmel === '33.4'
-        ? !sendtEtter(u, krav.dokument, varsel.dokument)
-        : varsel.hjemmel === '34.1.2'
-          ? varsleneForVederlagskravet(u, krav).some((v) => v.id === varsel.id)
-          : kravposterI(krav).some((post) => post.varsler?.some((v) => v.id === varsel.id));
-    if (byggerPaa) return kravetByggerPaaVarselet(hva);
-  }
+  if (krav && byggerPaaVarselet(u, krav, varsel)) return kravetByggerPaaVarselet(hva);
   const forrige = beggeDelene(u, spor).some((s) =>
     s.svarPaaVarsler.some((x) => x.gjelder === varsel.id)
   );
