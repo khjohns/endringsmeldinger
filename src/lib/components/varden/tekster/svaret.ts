@@ -209,7 +209,7 @@ export const SKJEMA = haerdet({
       `Du har svart i ${brevref(b)} at innsigelsen ikke gjelder ${post}.`,
   },
   // VS-U77 punkt 8 og 30: «i tide» står mot senere kravversjoner.
-  varseletITideFoer: (b: Brevref) => `Du har godkjent i ${brevref(b)} at varselet kom i tide.`,
+  varseletITideFoer: (b: Brevref) => `Du hadde ingen innsigelse mot varselet i ${brevref(b)}.`,
   justeringSpoersmaal: 'Justeringen av enhetsprisene (punkt 34.3.2)',
   // Spørsmålet i et punkt med egen overskrift, i svaret på varselet som står alene.
   justeringSpoersmaalKort: 'Godtar du justeringen av enhetsprisene?',

@@ -1219,20 +1219,24 @@ describe('aksept uten gjeldende svar sier om det finnes et eldre svar (KA-U1, HF
     ]);
     expect(a).toMatchObject({
       regel: 'IKKE_GJELDENDE_SVAR',
-      melding: `Byggherren har ikke svart på gjeldende krav. ${ELDRE_SVAR}`,
+      melding: `Byggherren har ikke svart på den gjeldende påberopelsen. ${ELDRE_SVAR('forhold')}`,
     });
   });
 
   it('en aksept av det reviderte svaret sier at det ikke er avslått eller falt bort', async () => {
     const a = await aksept((tidligere) => tidligere);
-    expect(a).toEqual({ regel: 'IKKE_GJELDENDE_SVAR', melding: ELDRE_SVAR });
-    expect(ELDRE_SVAR).toContain('svaret er ikke avslått eller falt bort');
+    expect(a).toEqual({ regel: 'IKKE_GJELDENDE_SVAR', melding: ELDRE_SVAR('forhold') });
+    expect(a).toMatchObject({
+      melding: expect.stringMatching(
+        /^Aksepten må gjelde byggherrens siste svar på påberopelsen\..*svaret er ikke avslått eller falt bort/
+      ),
+    });
   });
 
   it('en aksept av et svar som ikke finnes i sporet, nevner ikke et eldre svar', async () => {
     expect(await aksept(() => 'finnes-ikke')).toEqual({
       regel: 'IKKE_GJELDENDE_SVAR',
-      melding: 'Aksepten gjelder ikke et svar byggherren har sendt på kravet.',
+      melding: 'Aksepten gjelder ikke et svar byggherren har sendt på påberopelsen.',
     });
   });
 });
