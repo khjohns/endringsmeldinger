@@ -81,8 +81,8 @@ export const sisteUtgaveAvKravposten = (u: Utledning, id: string): Kravpost | un
  * EO-U65, EO-U69: byggherren har i et svar bedt om tilbud for kravposten `id` (OV-U115 punkt 5a),
  * også i et svar som ikke er det gjeldende.
  */
-export const byggherrenHarBedtOmTilbud = (u: Utledning, id: string): boolean =>
-  u.spor.vederlag.svar.some((s) => venterPaaTilbud(s, id));
+export const byggherrenHarBedtOmTilbud = (u: Utledning, id: string | undefined): boolean =>
+  id !== undefined && u.spor.vederlag.svar.some((s) => venterPaaTilbud(s, id));
 
 /** Varslene kravpostene i brevene bygger på, det første stedet hvert av dem står (VS-U146 punkt 9). */
 export function kravpostvarsleneISaken(u: Pick<Utledning, 'journal'>): Kravpostvarsel[] {
