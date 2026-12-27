@@ -790,6 +790,67 @@ describe('vederlaget: totalentreprenøren krever beløpene byggherren godkjente 
     }
   );
 
+  it('GT-07: den eneste kravposten er regningsarbeid med merknaden etter punkt 34.4, så grunnen er at den ikke har noe beløp (VS-U146 V8)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    s.send('TE', vederlagskrav([regning('Rigg')]));
+    s.send('BH', brev(beloepene(s, { P1: { aksepterer: true, varslet_i_tide: false } })));
+    expect(s.u().spor.vederlag.enighet?.grunnlag.kilde).toBe('sammenfall');
+    const [p1] = postene(s);
+    s.send(
+      'TE',
+      vederlagskrav([
+        {
+          id: p1!.id,
+          ...regning('Rigg og drift'),
+          varsler: [{ hjemmel: '34.4', varsel: p1!.varsler![0]!.id }],
+        },
+      ])
+    );
+    expect(veien(s)).toMatchObject({ art: 'nytt_svar', grunn: 'uten_tall' });
+  });
+
+  it.each([
+    ['kom i tide', true],
+    ['kom for sent', false],
+  ])(
+    'GT-07: innsigelsen etter punkt 34.1.3 mot en kravpost på regningsarbeid hindrer, også når varselet etter punkt 34.4 %s (VS-U146 V6 og V8)',
+    (_navn, iTide) => {
+      const s = sak();
+      s.send('TE', PAABEROPELSE);
+      s.send(
+        'TE',
+        vederlagskrav([
+          fastSum('Peling', 300000),
+          {
+            ...regning('Nedsatt produktivitet'),
+            saerskilt: 'produktivitet',
+            varsler: [
+              { hjemmel: '34.1.3', kravet: true },
+              { hjemmel: '34.4', kravet: true },
+            ],
+          },
+        ])
+      );
+      s.send(
+        'BH',
+        brev(
+          beloepene(s, {
+            P1: godkjent(200000),
+            P2: { aksepterer: true, varslet_i_tide: iTide, saerskilt_varslet_i_tide: false },
+          })
+        )
+      );
+      s.send(
+        'TE',
+        vederlagskrav([{ id: postene(s)[0]!.id, ...fastSum('Peling', 280000) }], {
+          trekker: [postene(s)[1]!.id],
+        })
+      );
+      expect(veien(s)).toMatchObject({ art: 'nytt_svar', grunn: 'innsigelse' });
+    }
+  );
+
   it('GT-07: svaret har tekst under «Forbehold», så byggherren sender et nytt svar først', () => {
     const { s } = vederlagssak((x) => ({
       ...beloepene(x, { P1: godkjent(200000), P2: avslag }),

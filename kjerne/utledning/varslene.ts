@@ -58,16 +58,14 @@ interface VarseletEtter3412 {
 }
 
 /**
- * Varselet etter § 34.1.2 innsigelsen mot vederlagskravet gjelder: det som ble sendt først av varslene det bygger på, for
- * standpunktet har plass til ett. Kravet bygger på varslene som er sendt til og med det, også et tidligere krav, og
- * varslene totalentreprenøren har vist til i et krav eller et kort brev (VS-U163 punkt 2, VS-U164). Et varsel sendt etter
- * kravet er aldri det første. Samme dag avgjør rekkefølgen i journalen (OV-U104). `staar` sier om et varsel, et krav eller
- * et kort brev er med: det var sendt, og er ikke falt bort.
+ * Varslene etter § 34.1.2 et vederlagskrav etter `brevene` bygger på uten å vise til dem: varslene og kravene som er
+ * sendt, og varslene totalentreprenøren har vist til i et krav eller et kort brev (VS-U163 punkt 2, VS-U164). `staar` sier
+ * om et varsel, et krav eller et kort brev er med: det var sendt, og er ikke falt bort.
  */
-export function varseletEtter3412(
+export function varsleneEtter3412(
   brevene: readonly Dokument[],
   staar: (id: string) => boolean
-): VarseletEtter3412 | undefined {
+): VarseletEtter3412[] {
   const ut: VarseletEtter3412[] = [];
   for (const d of brevene) {
     const her = { dokument: d.id, dato: registrertDato(d) };
@@ -91,8 +89,18 @@ export function varseletEtter3412(
       ut.push({ id: k.id, ...her });
     }
   }
-  return foerstSendt(ut, (v) => v.dato);
+  return ut;
 }
+
+/**
+ * Varselet etter § 34.1.2 innsigelsen mot vederlagskravet gjelder: det som ble sendt først av varslene det bygger på
+ * (`varsleneEtter3412`), for standpunktet har plass til ett. Et varsel sendt etter kravet er aldri det første. Samme dag
+ * avgjør rekkefølgen i journalen (OV-U104).
+ */
+export const varseletEtter3412 = (
+  brevene: readonly Dokument[],
+  staar: (id: string) => boolean
+): VarseletEtter3412 | undefined => foerstSendt(varsleneEtter3412(brevene, staar), (v) => v.dato);
 
 /**
  * De trukne vederlagskravene som selv var varselet etter punkt 34.1.2: det første, når totalentreprenøren ikke hadde

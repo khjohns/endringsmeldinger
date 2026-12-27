@@ -167,16 +167,6 @@ export function valgteVarsler(p: Kravpostvalg, valget: VarselvalgForKravposten):
   return brukt.length || valget.maaVelges ? brukt : [DETTE_KRAVET];
 }
 
-/**
- * Kravet bygger på varselet etter § 34.1.2 uansett: det er sendt i saken som et varsel eller et krav om vederlag, eller
- * totalentreprenøren har vist til det før (VS-U163 punkt 2, VS-U164).
- */
-export const byggerKravetPaa = (u: Pick<Utledning, 'bortfall'>, v: ValgbartIVederlaget): boolean =>
-  v.bruktAv.length > 0 ||
-  ('hendelse' in v.sted &&
-    !u.bortfall[v.valg.varsel] &&
-    (v.hjemmel === '34.1.2' || (v.art === 'krav' && v.spor === 'vederlag')));
-
 /** Varslene etter § 34.1.2 kravet kan vise til, og dem det bygger på uansett. */
 export interface Henvisningsvalg {
   varslene: readonly ValgbartIVederlaget[];

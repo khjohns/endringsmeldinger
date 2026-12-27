@@ -72,7 +72,6 @@
   import {
     DETTE_KRAVET,
     PNS_GRENSE,
-    byggerKravetPaa,
     fordelingenPaaPns,
     fraKravpost,
     harBeloep,
@@ -147,7 +146,7 @@
     const alle = varsleneSomKanVelgesEtter(u, '34.1.2');
     return {
       varslene: alle,
-      uansett: alle.filter((x) => byggerKravetPaa(u, x)).map((x) => x.valg.varsel),
+      uansett: alle.filter((x) => x.byggerPaaUansett).map((x) => x.valg.varsel),
     };
   });
   const kanOppgisIEgetBrev = (varsel: string) =>
