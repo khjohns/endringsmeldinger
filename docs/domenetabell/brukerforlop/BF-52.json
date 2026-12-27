@@ -272,7 +272,8 @@
           "kilde": [
             "OV-U89",
             "VS-U164",
-            "VS-U48"
+            "VS-U48",
+            "VS-U146"
           ],
           "forventet": {
             "handlinger.TE": {
@@ -296,7 +297,7 @@
         {
           "rolle": "mal",
           "kilde": [
-            "VS-U164"
+            "VS-U146"
           ],
           "prov": {
             "handling": "varsel",
@@ -321,7 +322,7 @@
         {
           "tekst": "TE ser ved varselet i brev 3 hvilke utgifter datoen gjelder, og at totalentreprenøren kan sende et nytt særskilt varsel (steg 5, U-7, D-5).",
           "kilde": [
-            "VS-U164",
+            "VS-U146",
             "VS-U85"
           ]
         },

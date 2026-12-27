@@ -190,8 +190,7 @@
         {
           "rolle": "mal",
           "kilde": [
-            "VS-U100",
-            "VS-U96"
+            "OV-U150"
           ],
           "forventet": {
             "forstaatt": true,

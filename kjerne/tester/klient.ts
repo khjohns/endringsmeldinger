@@ -505,7 +505,15 @@ function kravposterIKravet(h: Handling, u?: Utledning, nyId?: () => string, navn
 
 /** Varselvalgene i de faste forløpene oversettes til kravpostens liste (VS-U146). */
 function medVarselvalg(p: Record<string, unknown>, h: Handling, u?: Utledning, navn?: Navn) {
-  const { varsel, klar_over_utgiftene: klarOverUtgiftene, ...post } = p;
+  // `varsler` i handlingen sier at varselet for den særskilte kravposten står i et dokument.
+  const iKravet = (Array.isArray(h.varsler) ? (h.varsler as Handling[]) : []).find(
+    (v) => p.saerskilt && v.hjemmel === '34.1.3'
+  );
+  const {
+    varsel = iKravet?.dokument,
+    klar_over_utgiftene: klarOverUtgiftene = iKravet?.klar_over_utgiftene,
+    ...post
+  } = p;
   const tidligere = u?.spor.vederlag.gjeldendeKrav;
   const foer = tidligere && kravposterI(tidligere).find((q) => q.id === p.id);
   const hjemler = [
@@ -554,7 +562,7 @@ function medVarselvalg(p: Record<string, unknown>, h: Handling, u?: Utledning, n
     return {
       hjemmel,
       ...(hjemler.length === 0
-        ? { varsel: 'ukjent-varsel' }
+        ? { varsel: typeof varsel === 'string' ? id : 'ukjent-varsel' }
         : varsel === 'kravet' || !id
           ? { kravet: true }
           : { varsel: id }),
