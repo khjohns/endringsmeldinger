@@ -6,6 +6,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { blankettrammeI } from '../../kjerne/format/leser.ts';
+import { varsleneEtterDato } from '../../kjerne/spor/forhold/utledning.ts';
 import { forhaandsvis, forhaandsvistBrev, utledJournal } from '../../kjerne/kommandoer/skriving.ts';
 import { FORHOLDSPUNKTET } from '../../kjerne/spor/forhold/tekst.ts';
 import { innholdIFristen, type Registrertfrist } from '../../kjerne/spor/frist/format.ts';
@@ -525,7 +526,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       const svar = await direkte(o.te, sakId, versjon, dokumentet);
       expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
       const u = utledJournal(await journalen(sakId), KJERNE);
-      const [lagtTil] = u.dokumentene;
+      const lagtTil = u.dokumentene.at(-1);
       return {
         dokument: lagtTil!.id,
         varsel: lagtTil!.innhold[0]!.varsel_id!,
@@ -534,7 +535,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
     }
     const bytterVarsel = async (sakId: string, til: Awaited<ReturnType<typeof medEposten>>) => {
       const u = utledJournal(await journalen(sakId), KJERNE);
-      const fra = u.spor.forhold.gjeldendeKrav!.varsler![0]!.id;
+      const fra = varsleneEtterDato(u, u.spor.forhold.gjeldendeKrav)[0]!.id;
       await teSender(sakId, { type: 'bytte_av_varsel', fra, til: [til] });
     };
 
@@ -587,6 +588,27 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
         hva: 'ny_dato',
       });
       expect((await godkjennDet(lagt.sti, kropp)).kropp.error).toBe('KRAVET_ER_ENDRET');
+    });
+
+    it('retter totalentreprenøren datoen for et varsel påberopelsen ikke lenger bygger på, sendes svaret på forholdet (GFK-U49, VS-U146 punkt 11)', async () => {
+      const { sakId, kommando } = await medAvslaget();
+      const forrige = await medEposten(sakId);
+      await bytterVarsel(sakId, forrige);
+      await bytterVarsel(sakId, await medEposten(sakId));
+      const lagt = await leggFramSvaret(server.url, o, sakId, {
+        versjon: (await journalen(sakId)).length,
+        kommando: { ...kommando, ...(await sett(o.bh, sakId, kommando)) },
+        godkjenner,
+        tillegg: { stilling: 'Prosjektleder' },
+      });
+      expect(lagt.svar.status, JSON.stringify(lagt.svar.kropp)).toBe(201);
+      await teSender(sakId, {
+        type: 'retting_av_varseldato',
+        varsel: forrige.varsel,
+        til: '2026-10-02',
+      });
+      expect((await pakken(godkjenner, lagt.sti)).kravendring).toBeNull();
+      await sendesAvGodkjenneren(lagt);
     });
 
     it('et vederlagskrav stopper ikke avslaget på forholdet (GFK-U7)', async () => {

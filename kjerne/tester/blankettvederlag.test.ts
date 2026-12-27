@@ -46,6 +46,7 @@ const JUSTERT = {
   beskrivelse: 'Spunt',
   oppgjoersform: 'enhetspriser',
   justert: true,
+  enhetspris: '100 kr per enhet',
   varsel: { art: 'kravet' },
 };
 const PRODUKTIVITET = {

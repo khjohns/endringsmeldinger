@@ -218,6 +218,7 @@ export type DokumentVedKravet = Pick<DokumentISaken, 'id' | 'innhold' | 'beskriv
  */
 export const BETEGNELSER = [
   'trukket',
+  'falt_bort',
   'spesifisert_krav_etterspurt',
   'venter_paa_svar',
   'paalegg_frafalt',
@@ -235,9 +236,15 @@ const sendt = (u: Utledning, spor: Spor): boolean => harInnhold(slikDenVises(u).
 export const ingenVarselEllerKrav = (u: Utledning, spor: Spor): boolean =>
   erKravspor(spor) && !sendt(u, spor);
 
+/** Kravet falt bort med innsigelsen etter punkt 32.2, og saken er åpen (VS-U146 punkt 12 og 20). */
+const faltBortIAapenSak = (u: Utledning, spor: Spor): boolean =>
+  erKravspor(spor) && !avsluttetAvTe(u) && kravetFaltMedInnsigelsen(u, spor);
+
 const FORELIGGER: Record<Betegnelse, (u: Utledning, spor: Spor) => boolean> = {
   // Et trukket forhold gir «Trukket» bare der krav eller varsel er sendt (GR-U25).
   trukket: (u, spor) => erTrukket(u, spor) && sendt(u, spor),
+  // K-19 i målbildet for kjernen. Enigheten eller svaret om kravet sier ikke lenger noe.
+  falt_bort: faltBortIAapenSak,
   // Mens saken ikke er avsluttet og ikke inngår i en endringsordre (MM-U31).
   spesifisert_krav_etterspurt: (u, spor) =>
     !avsluttetAvTe(u) && u.inngaarIEndringsordre === null && visningI(spor).kravetErEtterspurt(u),
@@ -593,12 +600,11 @@ function etiketter(u: Utledning, spor: Spor, regler: Regelsett): string[] {
   if (FORELIGGER.trukket(u, spor)) ut.push('trukket');
   if (venterPaaSvar(u, spor)) ut.push('venter_paa_svar');
   const virkning = enighetenVises(u, spor);
-  const faltBort = erKravspor(spor) && !avsluttetAvTe(u) && kravetFaltMedInnsigelsen(u, spor);
   const svaretsEtiketter = visningI(spor).svaretsEtiketter;
   if (svaretsEtiketter) ut.push(...svaretsEtiketter(u, virkning));
   else {
     if (virkning === 'betinget') ut.push('enige_betinget');
-    if (faltBort) ut.push('falt_bort');
+    if (faltBortIAapenSak(u, spor)) ut.push('falt_bort');
     else if (virkning === 'uten_virkning') ut.push('enighet_uten_virkning');
     if (s.gjeldendeKrav && s.subsidiaer.length) ut.push('subsidiaert');
   }

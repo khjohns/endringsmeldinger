@@ -12,8 +12,9 @@ export const FRISTRESULTATER = ['godkjent', 'delvis_godkjent', 'avslaatt'] as co
 export type Fristresultat = (typeof FRISTRESULTATER)[number];
 export const BELOEPSVURDERINGER = ['godkjent', 'delvis', 'avslaatt'] as const;
 export type Beloepsvurdering = (typeof BELOEPSVURDERINGER)[number];
-/** Postene utenfor kravpostene: § 34.1.3 annet ledd og rigg og drift (OV-U89 punkt 6 og 17). */
+/** Typene særskilte kravposter etter § 34.1.3 (OV-U89, OV-U152). */
 export const SAERSKILTE = ['produktivitet', 'rigg_og_drift'] as const;
+export type Saerskilt = (typeof SAERSKILTE)[number];
 export type Fristvarseltype = 'varsel' | 'spesifisert' | 'begrunnelse_utsatt';
 
 /** Hovedkategoriene (§ 33.1 a–c, § 33.3) med underkategoriene, som kontraktens overskrifter. */

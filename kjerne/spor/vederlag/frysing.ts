@@ -447,9 +447,6 @@ function utenforOmfanget(v: Record<string, unknown>): string | null {
   if (v.hold_tilbake === true) return 'tilbakeholdelse (punkt 30.2) er ikke i kjernen ennå';
   // MM-U2: en annen verdi enn et tomt felt eller `false` forenkles ikke til «ingen tilbakeholdelse».
   if ((v.hold_tilbake ?? false) !== false) return 'hold_tilbake er verken true eller false';
-  // Rigg og drift etter § 34.1.3 første ledd er ikke i kjernens svar ennå (#1663).
-  if ((v.rigg_vurdering ?? null) !== null)
-    return 'kravet om rigg og drift (punkt 34.1.3 første ledd) er ikke i kjernen ennå';
   return null;
 }
 
@@ -458,10 +455,8 @@ const VEDERLAGSVURDERINGER = new Set<string>([
   'hovedkrav_varslet_i_tide',
   'mener_om_varselet',
   'kravposter',
-  // Avvises med egne meldinger: `utenforOmfanget` og OV-U89 punkt 9 i `regler/vederlag.ts`.
+  // Avvises med egen melding i utenforOmfanget.
   'hold_tilbake',
-  'rigg_vurdering',
-  'rigg_varslet_i_tide',
 ]);
 
 /** Byggherrens svar på én kravpost i kommandoen. `gjelder` er kravpostens `id`. */
@@ -564,7 +559,7 @@ export function kravpostvurderinger(
  * `undefined` for en kravpost med fast sum (OV-U115 punkt 5, KA-U64, KA-U68).
  */
 function beregningsregelen(post: Kravpost, svar: Kravpostvurdering) {
-  if (post.oppgjoersform === 'tilbud') return undefined;
+  if (!post.oppgjoersform || post.oppgjoersform === 'tilbud') return undefined;
   return {
     form: post.oppgjoersform,
     justert: post.justert === true,
@@ -613,18 +608,6 @@ export function svaretFraVurderingene(
       begrenset_beloep: svar.begrenset_beloep as number | undefined,
       saerskilt_mener_om_varselet: svar.saerskilt_mener_om_varselet,
       hvis_for_sent: svar.hvis_for_sent as number | 'gjelder_ikke' | undefined,
-    });
-  }
-  // OV-U89 punkt 9: rigg og drift er ikke i kjernens svar (`utenforOmfanget`), men en
-  // påberopelse etter § 34.1.3 mot den avvises i regelen. Regelen kaster alltid for posten,
-  // så beløpet og vurderingen her når aldri utregningen.
-  if (v.rigg_varslet_i_tide != null) {
-    felt.set('rigg_og_drift.varslet_i_tide', 'rigg_varslet_i_tide');
-    poster.push({
-      saerskilt: 'rigg_og_drift',
-      krevd: 0,
-      vurdering: 'avslaatt',
-      varslet_i_tide: v.rigg_varslet_i_tide,
     });
   }
   return {
@@ -738,23 +721,23 @@ export function utregningenFraStandpunktene(
       (s) => s.art === 'rettidighet' && ['34.3.3', '34.4'].includes(s.hjemmel)
     );
     const justering = standpunkter.find((s) => s.art === 'justering');
-    if (form?.art !== 'oppgjoersform' || bel?.art !== 'beloep')
+    if ((post.oppgjoersform ? !form : !!form) || bel?.art !== 'beloep')
       throw new Uforstaatt('svaret mangler standpunktet til oppgjørsformen eller beløpet');
     if (
       justering?.art === 'justering' &&
-      (form.hvisKravetsOppgjoersform ?? form.godkjenner) !==
+      (form?.hvisKravetsOppgjoersform ?? form?.godkjenner) !==
         (justering.godtar ? 'justerte_enhetspriser' : 'enhetspriser')
     )
       throw new Uforstaatt('standpunktet til justeringen stemmer ikke med oppgjørsformen');
 
     return {
       gjelder: post.id,
-      aksepterer: form.aksepterer,
-      ...(form.oensket ? { oensket_oppgjoersform: form.oensket } : {}),
-      ...(form.oensketJustert ? { oensket_justert: true } : {}),
-      ...(form.hvisKravetsForm ? { hvis_kravets_form: true } : {}),
+      ...(form ? { aksepterer: form.aksepterer } : {}),
+      ...(form?.oensket ? { oensket_oppgjoersform: form.oensket } : {}),
+      ...(form?.oensketJustert ? { oensket_justert: true } : {}),
+      ...(form?.hvisKravetsForm ? { hvis_kravets_form: true } : {}),
       ...(bel.staarIgjen ? { staar_igjen: bel.staarIgjen } : {}),
-      ...(form.kreverTilbud ? { krever_tilbud: true } : {}),
+      ...(form?.kreverTilbud ? { krever_tilbud: true } : {}),
       ...(bel.godkjent === undefined
         ? {}
         : {

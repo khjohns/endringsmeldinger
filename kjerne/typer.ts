@@ -5,7 +5,12 @@
  * (B-10, #273).
  */
 
-import type { Fristresultat, Forholdsresultat, Vederlagsresultat } from './regler/typer.ts';
+import type {
+  Fristresultat,
+  Forholdsresultat,
+  Vederlagsresultat,
+  Saerskilt,
+} from './regler/typer.ts';
 
 export type Spor = 'forhold' | 'vederlag' | 'frist';
 export type Part = 'TE' | 'BH';
@@ -331,6 +336,7 @@ export type Utsagn =
       arbeid?: string;
       /** Utgiftene varselet etter § 34.1.3 gjelder (VS-U146 punkt 8). */
       gjelder?: string;
+      utgifter?: Kravpost['saerskilt'];
     }
   | { id: string; art: 'trekk'; gjelder: string; utfall?: Brevutfall }
   | {
@@ -426,8 +432,7 @@ export interface Kravet {
   spor: 'vederlag' | 'frist';
   /** Kravposten i vederlaget, eller kravet i fristen. */
   gjelder: string;
-  /** Kravposten er krevd særskilt (§ 34.1.3 annet ledd). */
-  saerskilt?: 'produktivitet';
+  saerskilt?: Kravpost['saerskilt'];
   /** Kravpostens betegnelse i vederlaget. */
   betegnelse?: string;
   /** De bestridte utsagnene kravet står mot, i en KOE som bestrider (EO-U75). */
@@ -527,9 +532,10 @@ export type Oppgjoersform = 'tilbud' | 'enhetspriser' | 'regningsarbeid';
 export type Beregningsregel = Exclude<Oppgjoersform, 'tilbud'>;
 
 /** Posten følger en beregningsregel: enhetspriser eller regningsarbeid, ikke en fast sum (OV-U115 punkt 5). */
-export const etterBeregningsregel = <P extends { oppgjoersform: Oppgjoersform }>(
+export const etterBeregningsregel = <P extends { oppgjoersform?: Oppgjoersform }>(
   post: P
-): post is P & { oppgjoersform: Beregningsregel } => post.oppgjoersform !== 'tilbud';
+): post is P & { oppgjoersform: Beregningsregel } =>
+  post.oppgjoersform === 'enhetspriser' || post.oppgjoersform === 'regningsarbeid';
 
 /**
  * En kravpost i vederlagskravet, slik den er lagret (OV-U115 punkt 19–22; arbeidsvalget 07.11 i
@@ -541,9 +547,10 @@ export interface Kravpost {
   id: string;
   betegnelse: string;
   beskrivelse: string;
-  oppgjoersform: Oppgjoersform;
+  oppgjoersform?: Oppgjoersform;
   /** Kravet etter § 34.1.3 annet ledd (OV-U152). */
-  saerskilt?: 'produktivitet';
+  saerskilt?: Saerskilt;
+  enhetspris?: string;
   pns?: string;
   /** Det bestridte utsagnet kravposten gjelder, i en KOE som bestrider (EO-U75). */
   bestrider?: string;
@@ -570,6 +577,7 @@ export interface Kravpostvarsel {
   henvisning: VarselIPaaberopelsen['henvisning'];
   /** Det varselet gjelder, med totalentreprenørens ord. */
   gjelder?: string;
+  utgifter?: Kravpost['saerskilt'];
   /** Når totalentreprenøren ble klar over utgiftene, bare etter § 34.1.3 (VS-U146 punkt 17). */
   klar_over_utgiftene?: string;
 }
@@ -1045,6 +1053,7 @@ export interface Dokumentpunkt {
   hjemmel?: Varselhjemmel;
   /** Hva varselet eller kravet gjelder, med partens egne ord. */
   gjelder?: string;
+  utgifter?: Kravpostvarsel['utgifter'];
   svarer_paa?: HenvisningTilHendelse;
   /** ID-en et brev viser til når det bygger på varselet. Bare et varsel har den. */
   varsel_id?: string;

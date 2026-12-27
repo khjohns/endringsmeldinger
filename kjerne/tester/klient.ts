@@ -472,6 +472,7 @@ function kravposterIKravet(h: Handling, u?: Utledning, nyId?: () => string, navn
         beskrivelse: p.beskrivelse ?? 'Kravposten i bevis-saken',
         oppgjoersform: p.oppgjoersform ?? 'tilbud',
         ...(p.justert === undefined ? {} : { justert: p.justert }),
+        ...(p.justert === true ? { enhetspris: p.enhetspris ?? '100 kr per enhet' } : {}),
         ...(p.saerskilt === undefined ? {} : { saerskilt: p.saerskilt }),
         ...(p.belop === undefined ? {} : { beloep: p.belop }),
         // EO-U75: etiketten til utsagnet i endringsordren.

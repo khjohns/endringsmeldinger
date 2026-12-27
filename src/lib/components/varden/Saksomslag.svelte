@@ -70,7 +70,7 @@
   const sportilstand = (kode: Betegnelse | null) =>
     kode === 'ingen_varsel_eller_krav'
       ? 'tomt'
-      : kode === 'enige' || kode === 'trukket' || kode === 'paalegg_frafalt'
+      : kode === 'enige' || kode === 'trukket' || kode === 'falt_bort' || kode === 'paalegg_frafalt'
         ? 'avklart'
         : 'aapent';
 

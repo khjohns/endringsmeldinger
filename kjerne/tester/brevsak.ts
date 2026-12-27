@@ -458,6 +458,7 @@ export const justert = (beskrivelse: string) => ({
   beskrivelse,
   oppgjoersform: 'enhetspriser',
   justert: true,
+  enhetspris: '100 kr per enhet',
 });
 /** En kravpost med tilbud om fast sum (§ 34.2.2). */
 export const fastSum = (beskrivelse: string, beloep: number) => ({

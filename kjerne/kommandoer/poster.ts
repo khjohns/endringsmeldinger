@@ -42,8 +42,8 @@ export type PostIKommandoen =
 export type AvslagIKommandoen = Omit<Extract<Utsagn, { art: 'avslag' }>, 'id' | 'art'>;
 
 /** Nøkkelen til kravet eller kravposten. En post eller et avslag må si at kravposten er krevd særskilt. */
-export const kravetsNoekkel = (gjelder: string, saerskilt?: 'produktivitet'): string =>
-  saerskilt ? `${gjelder}#${saerskilt}` : gjelder;
+export const kravetsNoekkel = (gjelder: string, saerskilt?: Kravet['saerskilt']): string =>
+  saerskilt ? `${gjelder}#produktivitet` : gjelder;
 
 /**
  * Kravene og kravpostene i saken byggherren må ta stilling til (punkt 69): fristkravet, og
@@ -132,8 +132,16 @@ export function postene(
   const kravene = new Map<string, { kravet: Kravet; sak: SakenForPostene }>();
   const bestridt = new Map<string, { x: BestridtISaken; sak: SakenForPostene }>();
   for (const sak of sakene) {
-    for (const kravet of sak.kravene)
+    for (const kravet of sak.kravene) {
+      if (kravet.saerskilt === 'rigg_og_drift')
+        return brudd(
+          avvis(
+            'RIGG_OG_DRIFT_I_ENDRINGSORDREN',
+            'Endringsordren kan ennå ikke gjøre opp en kravpost for rigg og drift i forlenget byggetid.'
+          )
+        );
       kravene.set(kravetsNoekkel(kravet.gjelder, kravet.saerskilt), { kravet, sak });
+    }
     for (const x of sak.bestridt) bestridt.set(x.b.id, { x, sak });
   }
 

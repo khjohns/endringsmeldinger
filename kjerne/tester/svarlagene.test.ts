@@ -575,7 +575,14 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
       { resultat: 'godkjent' },
       {
         vederlag: {
-          kravposter: [{ beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser', justert: true }],
+          kravposter: [
+            {
+              beskrivelse: 'Spunt',
+              oppgjoersform: 'enhetspriser',
+              justert: true,
+              enhetspris: '100 kr per enhet',
+            },
+          ],
         },
       }
     );
@@ -611,8 +618,18 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
       {
         vederlag: {
           kravposter: [
-            { beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser', justert: true },
-            { beskrivelse: 'Peler', oppgjoersform: 'enhetspriser', justert: true },
+            {
+              beskrivelse: 'Spunt',
+              oppgjoersform: 'enhetspriser',
+              justert: true,
+              enhetspris: '100 kr per enhet',
+            },
+            {
+              beskrivelse: 'Peler',
+              oppgjoersform: 'enhetspriser',
+              justert: true,
+              enhetspris: '100 kr per enhet',
+            },
           ],
         },
       }
@@ -653,7 +670,14 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
       { resultat: 'godkjent' },
       {
         vederlag: {
-          kravposter: [{ beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser', justert: true }],
+          kravposter: [
+            {
+              beskrivelse: 'Spunt',
+              oppgjoersform: 'enhetspriser',
+              justert: true,
+              enhetspris: '100 kr per enhet',
+            },
+          ],
         },
       }
     );
@@ -758,7 +782,14 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
       {
         svikt: false,
         vederlag: {
-          kravposter: [{ beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser', justert: true }],
+          kravposter: [
+            {
+              beskrivelse: 'Spunt',
+              oppgjoersform: 'enhetspriser',
+              justert: true,
+              enhetspris: '100 kr per enhet',
+            },
+          ],
           saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
         },
       }
@@ -1609,7 +1640,7 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
     const poster = [
       { oppgjoersform: 'tilbud' },
       { oppgjoersform: 'enhetspriser' },
-      { oppgjoersform: 'enhetspriser', justert: true },
+      { oppgjoersform: 'enhetspriser', justert: true, enhetspris: '100 kr per enhet' },
       { oppgjoersform: 'regningsarbeid' },
     ] as const;
     /** Et gyldig svar på spørsmålet, med aksepten skjemaet sender sammen med det. */
@@ -1653,7 +1684,12 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
     ]);
   });
 
-  const justert = { beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser', justert: true };
+  const justert = {
+    beskrivelse: 'Spunt',
+    oppgjoersform: 'enhetspriser',
+    justert: true,
+    enhetspris: '100 kr per enhet',
+  };
 
   it('vederlaget: med justerte enhetspriser godtatt er justeringen påkrevd, og svaret på varselet etter § 34.3.3 er det ikke (VS-U57 B, VS-U77 punkt 10 og 12, arbeidsvalg A 16.11 i #2025)', () => {
     const s = saken(vederlagskravet({ kravposter: [justert] }));
@@ -1815,7 +1851,13 @@ describe('lagene i utregningen er lagene i beslutningsgrunnlaget (OV-U32, KA-U64
       innhold: {
         kravposter: [
           { betegnelse: 'P1', beskrivelse: 'Fundament', oppgjoersform: 'tilbud', beloep: 100000 },
-          { betegnelse: 'P2', beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser', justert: true },
+          {
+            betegnelse: 'P2',
+            beskrivelse: 'Spunt',
+            oppgjoersform: 'enhetspriser',
+            justert: true,
+            enhetspris: '100 kr per enhet',
+          },
           { betegnelse: 'P3', beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid' },
         ],
         saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },

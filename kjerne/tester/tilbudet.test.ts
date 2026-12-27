@@ -22,7 +22,12 @@ import type { Handling } from './klient.ts';
 
 const regning = { beskrivelse: 'Graving', oppgjoersform: 'regningsarbeid' };
 const fast = { beskrivelse: 'Betong', oppgjoersform: 'tilbud', beloep: 100 };
-const justerte = { beskrivelse: 'Graving', oppgjoersform: 'enhetspriser', justert: true };
+const justerte = {
+  beskrivelse: 'Graving',
+  oppgjoersform: 'enhetspriser',
+  justert: true,
+  enhetspris: '100 kr per enhet',
+};
 const kreverTilbud = { aksepterer: false, krever_tilbud: true, varslet_i_tide: true };
 const fullt = { aksepterer: true, vurdering: 'godkjent' };
 

@@ -146,7 +146,12 @@ describe('svaret på varselet etter punkt 34.3.3 som står alene (VS-U77 punkt 3
 
   it('svaret kan ikke gis etter svaret på en ny kravversjon der kravposten beholder varselet fra den forrige uten valg (VS-U96 punkt 23 og 33)', () => {
     const { s, varsel } = medVarsel('34.3.3');
-    const post = { beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser', justert: true };
+    const post = {
+      beskrivelse: 'Spunt',
+      oppgjoersform: 'enhetspriser',
+      justert: true,
+      enhetspris: '100 kr per enhet',
+    };
     s.send('TE', vederlagskrav([{ ...post, varsel: { art: 'gitt', varsel } }]));
     s.send('TE', vederlagskrav([{ ...post, betegnelse: 'P1' }]));
     expect(
@@ -167,6 +172,7 @@ describe('svaret på varselet etter punkt 34.3.3 som står alene (VS-U77 punkt 3
           beskrivelse: 'Spunt',
           oppgjoersform: 'enhetspriser',
           justert: true,
+          enhetspris: '100 kr per enhet',
           varsel: { art: 'gitt', varsel },
         },
       ])
@@ -348,6 +354,7 @@ describe('brevet med svaret på varselet (VS-U77 punkt 30–34, VS-U79)', () => 
             beskrivelse: 'Spunt',
             oppgjoersform: 'enhetspriser',
             justert: true,
+            enhetspris: '100 kr per enhet',
             varsel: { art: 'gitt', varsel },
           },
         ])

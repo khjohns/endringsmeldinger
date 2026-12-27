@@ -59,13 +59,15 @@ export const kravposteneStrider = (
   lagret: boolean,
   andre: readonly Pick<Krav, 'innhold'>[]
 ): string | null =>
-  posteneStrider(
-    { poster: ny.kravposter, trekker: ny.trekker },
-    tidligere.map(kravposterI),
-    lagret,
-    'kravpost',
-    andre.map(kravposterI)
-  );
+  (ny.kravposter ?? []).filter((p) => (p as Kravpost).saerskilt === 'rigg_og_drift').length > 1
+    ? 'har mer enn én kravpost for rigg og drift'
+    : posteneStrider(
+        { poster: ny.kravposter, trekker: ny.trekker },
+        tidligere.map(kravposterI),
+        lagret,
+        'kravpost',
+        andre.map(kravposterI)
+      );
 
 /** Kravposten `id` i den siste versjonen i `tidligere` den står i (KA-U75). */
 const sistI = (tidligere: readonly Pick<Krav, 'innhold'>[], id: string) =>

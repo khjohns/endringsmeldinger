@@ -111,6 +111,7 @@ export interface Varselposten<H extends Kravvarselhjemmel = Kravvarselhjemmel> {
   arbeid?: string;
   /** Utgiftene varselet etter § 34.1.3 gjelder (VS-U146 punkt 8). */
   gjelder?: string;
+  utgifter?: Kravpostvarsel['utgifter'];
   /** VS-U86 punkt 12: datoen varselet etter § 34.1.3 oppga. */
   klar_over_utgiftene?: string;
 }
@@ -147,7 +148,7 @@ export type Vederlagsvarselvalg = { kravet: true } | Tidligerevalg;
 
 /** Varselet en kravpost bygger på (`Kravpost.varsler` i kommandoen). */
 export type Kravpostvarselvalg = Vederlagsvarselvalg &
-  Pick<Kravpostvarsel, 'hjemmel' | 'gjelder' | 'klar_over_utgiftene'>;
+  Pick<Kravpostvarsel, 'hjemmel' | 'gjelder' | 'klar_over_utgiftene' | 'utgifter'>;
 
 export type Kommando = (
   | {
@@ -341,7 +342,13 @@ const varslene = (hjemler: string[]) => ({
     type: 'array',
     minItems: 1,
     items: objekt(
-      { hjemmel: { enum: hjemler }, arbeid: TEKST, gjelder: TEKST, klar_over_utgiftene: DATO },
+      {
+        hjemmel: { enum: hjemler },
+        arbeid: TEKST,
+        gjelder: TEKST,
+        utgifter: { enum: ['produktivitet', 'rigg_og_drift'] },
+        klar_over_utgiftene: DATO,
+      },
       ['hjemmel']
     ),
   },
@@ -599,6 +606,8 @@ function varselfeil(k: Pick<Extract<Kommando, { type: 'send_varsel' }>, 'varsler
         `${sti}.arbeid: mangler: et varsel etter punkt ${v.hjemmel} fra løsningen har en beskrivelse`
       );
     const saerskilt = v.hjemmel === '34.1.3';
+    if (!saerskilt && v.utgifter !== undefined)
+      feil.push(sti + '.utgifter: gjelder bare varselet etter punkt 34.1.3');
     if (!saerskilt && v.gjelder !== undefined)
       feil.push(
         `${sti}.gjelder: bare varselet etter punkt 34.1.3 sier hvilke utgifter det gjelder`
@@ -724,6 +733,8 @@ const dokumentet: Formkontroll = (kommando, type) => {
       : []),
     ...(new Set(ider).size !== ider.length ? ['$.innhold: to punkter har samme ID'] : []),
     ...k.innhold.flatMap((p, i) => {
+      if (p.utgifter !== undefined && (p.art !== 'varsel' || p.hjemmel !== '34.1.3'))
+        return ['Bare varselet etter punkt 34.1.3 angir typen utgifter.'];
       if (p.art !== 'varsel') return [];
       if (p.hjemmel === undefined)
         return [`$.innhold[${i}].hjemmel: varselet har ingen bestemmelse`];
