@@ -12,7 +12,6 @@ import {
   type Fristvurdering,
 } from '../../regler/frist.ts';
 import { UgyldigVurdering } from '../../regler/feil.ts';
-import { mangler } from '../../regler/typer.ts';
 import { kontrollerSpesifiseringen } from '../../regler/svarkontroll.ts';
 import {
   avvisUkjenteFelt,
@@ -40,13 +39,12 @@ import type { Dokument, Krav, Standpunkt, Standpunktsvirkning, Utfall } from '..
 
 /**
  * Det svaret gir i dager for hver frist (KA-U74): dagene i det første laget, som i utregningen
- * (`dagerILaget`). En frist uten tall i det første laget står uten dager (VS-U88 punkt 11).
+ * (`dagerILaget`).
  */
 function utfallIFristen(svar: Svarinnhold, v: Standpunktsvirkning[]): Utfall {
   const frister = svar.standpunkter.flatMap((d) => {
     if (d.art !== 'dager') return [];
-    const dager = dagerILaget(svar.standpunkter, v, d, 1);
-    return [{ gjelder: d.gjelder, ...(dager === undefined ? {} : { dager }) }];
+    return [{ gjelder: d.gjelder, dager: dagerILaget(svar.standpunkter, v, d, 1) }];
   });
   return { frister };
 }
@@ -205,14 +203,13 @@ export function standpunkterIFristen(
       gjelder: krav.id,
       hjemmel: '33.6.1',
       i_tide: v.spesifisert_krav_ok,
-      // D-5: dagene byggherren måtte forstå, for hver frist i kravet. Uten tall når svaret ikke
-      // oppgir dem (VS-U88 punkt 11).
+      // D-5: dagene byggherren måtte forstå, for hver frist i kravet.
       ...(v.spesifisert_krav_ok
         ? {}
         : {
             maatte_forstaa: frister.map((f) => ({
               frist: f.gjelder,
-              ...(mangler(f.dager_maatte_forstaa) ? {} : { dager: f.dager_maatte_forstaa }),
+              dager: f.dager_maatte_forstaa,
             })),
           }),
     });
@@ -240,10 +237,7 @@ function lest(les: () => Standpunkt[]): Standpunkt[] {
   }
 }
 
-/**
- * Utregningen av én frist (§ 33): dagene i hvert lag i svaret (KA-U78, OV-U32). Et lag uten tall står
- * uten dager, og er det det første, uten prinsipalt resultat (VS-U88 punkt 11).
- */
+/** Utregningen av én frist (§ 33): dagene i hvert lag i svaret (KA-U78, OV-U32). */
 function regnUtFristen(
   d: Extract<Standpunkt, { art: 'dager' }>,
   krevd: number,
@@ -256,16 +250,16 @@ function regnUtFristen(
   // Et lag før det siste har færre dager på grunn av en innsigelse, så 0 dager der er et avslag.
   const resultat = (i: number) =>
     resultatAvDager(true, krevd, dager[i]!, d.blirNull && i === dager.length - 1);
-  const ut: Record<string, unknown> = { gjelder: d.gjelder };
-  if (dager[0] !== undefined) {
-    ut.resultat = resultat(0);
-    ut.godkjent_dager = dager[0];
-  }
+  const ut: Record<string, unknown> = {
+    gjelder: d.gjelder,
+    resultat: resultat(0),
+    godkjent_dager: dager[0],
+  };
   if (dager.length > 1) {
     ut.subsidiaert_resultat = resultat(dager.length - 1);
     ut.subsidiaert_godkjent_dager = dager.at(-1);
   }
-  ut.lag = dager.map((x, i) => ({ lag: i + 1, ...(x === undefined ? {} : { dager: x }) }));
+  ut.lag = dager.map((x, i) => ({ lag: i + 1, dager: x }));
   return ut;
 }
 

@@ -183,7 +183,7 @@ const fristlaget = ({
   resultat,
   dager,
 }: NonNullable<Koerad['frist']['svar']>['frister'][number]['prinsipalt']) =>
-  resultat === 'avslaatt' ? RESULTAT.avslaatt : dager === null ? T.dagerMangler : T.dager(dager);
+  resultat === 'avslaatt' ? RESULTAT.avslaatt : T.dager(dager);
 
 /** Valgene som avgjør hvilke rader som står, og rekkefølgen. */
 type Radvalg = Pick<Rapportvalg, 'utvalg' | 'filter' | 'finn' | 'sortering'>;
@@ -301,6 +301,7 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
   function stillingen(koe: Koerad, spor: 'vederlag' | 'frist', valg: Visningsvalg): Linje[] {
     const { stilling } = koe[spor];
     if (stilling === 'trukket') return [merke(T.trukket)];
+    if (stilling === 'falt_bort') return [merke(T.faltBort)];
     if (stilling !== 'bestrider') return [];
     return [
       ...bestridelsen(koe, spor).map((u) =>
@@ -411,7 +412,7 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
   const enighetFrist = (koe: Koerad): Verdi[] =>
     koe.frist.enigheter.flatMap((e) =>
       e.frister.map((f, i) => ({
-        tekst: f.avslaatt ? AVSLAGET_GODTATT : f.dager === null ? T.dagerMangler : T.dager(f.dager),
+        tekst: f.dager === null ? AVSLAGET_GODTATT : T.dager(f.dager),
         linjer: linjer(
           medNavn(koe) && f.betegnelse,
           ...(f.avslaatt ?? []).map((p) => bleStaaende(p, T.dager(p.dager))),

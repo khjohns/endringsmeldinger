@@ -3,12 +3,10 @@
  * VS-U87 punkt 23, 27 og 28 og beslutningsdelen, og formen er arbeidsvalg 1 og 2 26.11 i #2408.
  */
 
-import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { lesJournal } from '../format/leser.ts';
 import { KJERNE } from '../versjon.ts';
 import { KLAR_OVER, laast, PAABEROPELSE, sak, svar, tilbud, type Data } from './brevsak.ts';
-import { SOM_BREV, varselpunktet } from './brevet.ts';
 
 const GRAVING = 'Graving ved kum 4';
 const FJERNVARME = 'Omlegging av fjernvarmerøret';
@@ -24,14 +22,6 @@ const IKKE_VARSLET =
   'Varsel før oppstart punkt\u00a034.4 Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt.';
 
 const sendVarsler = (...varsler: Data[]) => ({ type: 'send_varsel', varsler });
-const registrer = (...varsler: Data[]) => ({
-  type: 'registrert_brev',
-  ...SOM_BREV,
-  innhold: varsler.map(varselpunktet),
-  sendt: '2026-09-28',
-  dokumentasjon: [randomUUID()],
-});
-
 /** Påberopelsen (svikt, så punkt 34.1.2 krever varsel) i brev 1. */
 function paaberopt() {
   const s = sak();
@@ -157,24 +147,13 @@ describe('arbeidet varselet gjelder (VS-U87 punkt 27, arbeidsvalg 1 26.11 i #240
     ).toContain('$.varsler[0].arbeid: mangler');
   });
 
-  it('F-5: ved registrering er arbeidet valgfritt, og datoen gjelder alle varslene (D-4)', () => {
-    const s = paaberopt();
-    const rad = s.send(
-      'TE',
-      registrer({ hjemmel: '34.4' }, { hjemmel: '34.3.3', arbeid: GRAVING })
-    );
-    expect((rad.data.utsagn as Data[]).map((u) => u.arbeid ?? null)).toEqual([null, GRAVING]);
-    expect(rad.data.opplysninger).toMatchObject([{ hva: 'sendt', dato: '2026-09-28' }]);
-  });
-
   it.each(['34.1.2', '34.1.3'])(
-    'varselet etter punkt %s har ingen beskrivelse av arbeidet, sendt eller registrert',
+    'varselet etter punkt %s har ingen beskrivelse av arbeidet',
     (hjemmel) => {
       const s = paaberopt();
-      for (const k of [sendVarsler, registrer])
-        expect(s.avvisning('TE', k({ hjemmel, arbeid: GRAVING }))?.melding).toContain(
-          `$.varsler[0].arbeid: varselet etter punkt ${hjemmel} har ingen beskrivelse av arbeidet`
-        );
+      expect(s.avvisning('TE', sendVarsler({ hjemmel, arbeid: GRAVING }))?.melding).toContain(
+        `$.varsler[0].arbeid: varselet etter punkt ${hjemmel} har ingen beskrivelse av arbeidet`
+      );
     }
   );
 
@@ -189,33 +168,12 @@ describe('arbeidet varselet gjelder (VS-U87 punkt 27, arbeidsvalg 1 26.11 i #240
 });
 
 describe('varslene i brevet og sporene (beslutningsdelen i VS-U87, D-1–D-4 i BF-37)', () => {
-  it('et brev fra løsningen har ikke varsler i både vederlaget og fristforlengelsen, men et registrert brev har begge (D-1, D-4)', () => {
+  it('et brev fra løsningen har ikke varsler i både vederlaget og fristforlengelsen (D-1)', () => {
     const s = paaberopt();
     expect(
       s.avvisning('TE', sendVarsler({ hjemmel: '34.1.2' }, { hjemmel: '33.4' }))?.melding
     ).toContain('varslene i et brev fra løsningen står i ett spor');
-    const rad = s.send('TE', registrer({ hjemmel: '34.1.2' }, { hjemmel: '33.4' }));
-    const u = s.u();
-    expect([
-      u.spor.vederlag.varsler['34.1.2']?.dokument,
-      u.spor.frist.varsler['33.4']?.dokument,
-    ]).toEqual([rad.event_id, rad.event_id]);
-  });
-
-  it('et brev sendt utenfor løsningen med varselet etter punkt 32.2 og varsler i vederlaget og fristforlengelsen legges til én gang med alle varslene (svaret A 26.11 i #1823)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    const rad = s.send(
-      'TE',
-      registrer({ hjemmel: '32.2' }, { hjemmel: '34.1.2' }, { hjemmel: '33.4' })
-    );
-    const u = s.u();
-    expect([
-      u.spor.forhold.varsler['32.2']?.dokument,
-      u.spor.vederlag.varsler['34.1.2']?.dokument,
-      u.spor.frist.varsler['33.4']?.dokument,
-    ]).toEqual([rad.event_id, rad.event_id, rad.event_id]);
-    expect(u.forstaatt).toBe(true);
+    expect(s.avvist('TE', sendVarsler({ hjemmel: '33.4' })), 'kontrollsak').toBeNull();
   });
 
   it('et lagret brev med ett varsel og punktet for varselet er ikke forstått, for kjernen skriver det uten punkt (MM-U2, U-6)', () => {

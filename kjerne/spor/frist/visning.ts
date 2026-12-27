@@ -42,7 +42,7 @@ export interface Fristdager {
   dager: number;
 }
 
-/** Én frist i enigheten. `dager` er også `null` når det første laget i svaret ikke har tall (VS-U88 punkt 11). */
+/** Én frist i enigheten. `dager` er `null` bare når kravet om fristen er avslått (`avslaatt`). */
 export interface FristIEnigheten {
   betegnelse: string;
   dager: number | null;
@@ -152,7 +152,7 @@ function fristeneIEnigheten(
     return {
       id: f.gjelder,
       betegnelse: betegnelseFor(sist, f.gjelder),
-      ...(avslaatt ? { dager: null, avslaatt } : { dager: f.dager ?? null }),
+      ...(avslaatt ? { dager: null, avslaatt } : { dager: f.dager }),
     };
   });
 }
@@ -183,13 +183,10 @@ export function fristenISakslisten(u: Utledning): FristenISakslisten {
   };
 }
 
-/**
- * Dagene byggherren godkjenner for en frist i ett lag i svaret. Begge er `null` når svaret ikke
- * oppgir dagene byggherren måtte forstå (VS-U88 punkt 11).
- */
+/** Dagene byggherren godkjenner for en frist i ett lag i svaret. */
 export interface Fristlaget {
-  resultat: Fristresultat | null;
-  dager: number | null;
+  resultat: Fristresultat;
+  dager: number;
 }
 
 /**
@@ -223,7 +220,7 @@ function fristsvaretIRapporten(
       ...lageneISvaret<Fristlaget>(
         u,
         'frist',
-        { resultat: f.resultat ?? null, dager: f.godkjent_dager ?? null },
+        { resultat: f.resultat, dager: f.godkjent_dager },
         f.subsidiaert_resultat && f.subsidiaert_godkjent_dager !== undefined
           ? { resultat: f.subsidiaert_resultat, dager: f.subsidiaert_godkjent_dager }
           : null,

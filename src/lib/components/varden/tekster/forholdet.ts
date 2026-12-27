@@ -14,7 +14,7 @@ const KORRIGERT_I_LUKKET =
 
 export const FORHOLDET = haerdet({
   utenNavn: 'Forholdet',
-  registrertTittel: (part: Part) => `Korrespondanse fra ${PARTEN[part]}`,
+  registrertTittel: (part: Part) => `Dokument fra ${PARTEN[part]}`,
   tilbake: 'Tilbake til forholdet',
   trukket: (b: Brevref | null) =>
     `Påberopelsen er trukket${b ? ` i ${brevref(b)}` : ''}, og saken er avsluttet. ${I_EN_NY_SAK}`,

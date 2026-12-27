@@ -286,11 +286,11 @@ describe('en ugyldig form avvises, og den samme formen uten feilen leses', () =>
     [string, () => Journalrad[], 'krav' | 'svar', (e: Data, rad: Journalrad) => void, RegExp]
   >([
     [
-      'uten det byggherren godkjenner og uten standpunkter',
+      'uten det byggherren godkjenner',
       godkjent,
       'svar',
       (s) => delete s.godkjenner,
-      /standpunkter: mangler/,
+      /godkjenner: mangler/,
     ],
     [
       'med begge formene',
@@ -404,40 +404,33 @@ describe('en ugyldig form avvises, og den samme formen uten feilen leses', () =>
     expect(grunnene(medEndret(journal, liste, endre)).join('; ')).toMatch(grunn);
   });
 
-  // FM-02: kontrollen av formen falt bort da dokumentet fikk sin egen form (#3553). Testen fastslår
-  // dagens utfall. Avvises formen igjen, blir dette en vanlig rad i tabellen over.
-  it('FM-02: den tidligere formen på svaret, med standpunkter, leses fortsatt i et brev fra løsningen, og skulle vært avvist (#3524)', () => {
+  it('FM-02: et svar på forholdet i den tidligere formen, med standpunkter, gjør saken ikke forstått (MM-U2, #3524)', () => {
     const { journal } = besvart('avslaatt');
+    expect(grunnene(journal), 'svaret slik kjernen skriver det').toEqual([]);
     const [varselet, forholdet] = [randomUUID(), randomUUID()];
-    const iFormen = (standpunkter: (gjelder: string) => Data[]) =>
-      grunnene(
-        medEndret(journal, 'svar', (s, rad) => {
-          rad.data.svar = [
-            {
-              id: s.id,
-              spor: 'forhold',
-              gjelder: s.gjelder,
-              standpunkter: standpunkter(s.gjelder as string),
-              beslutningsgrunnlag: {
-                regelversjon: s.regelversjon,
-                virkninger: [{ standpunkt: forholdet, lag: 1 }],
-                uten_virkning: [varselet],
-                linje: 'Byggherrens standpunkt: avslått.',
-                sammenfall: false,
-                varslingsplikt: true,
-              },
-            },
-          ];
-        })
-      );
-    const tidligere = (gjelder: string) => [
-      { id: varselet, art: 'rettidighet', gjelder, hjemmel: '32.2', i_tide: true },
-      { id: forholdet, art: 'forhold', resultat: 'avslaatt' },
-    ];
-    expect(iFormen(tidligere)).toEqual([]);
-    expect(
-      iFormen((gjelder) => tidligere(gjelder).slice(0, 1)),
-      'kontrollsak: formen kontrolleres ellers'
-    ).toHaveLength(1);
+    const iDenTidligereFormen = medEndret(journal, 'svar', (s, rad) => {
+      rad.data.svar = [
+        {
+          id: s.id,
+          spor: 'forhold',
+          gjelder: s.gjelder,
+          standpunkter: [
+            { id: varselet, art: 'rettidighet', gjelder: s.gjelder, hjemmel: '32.2', i_tide: true },
+            { id: forholdet, art: 'forhold', resultat: 'avslaatt' },
+          ],
+          beslutningsgrunnlag: {
+            regelversjon: s.regelversjon,
+            virkninger: [{ standpunkt: forholdet, lag: 1 }],
+            uten_virkning: [varselet],
+            linje: 'Byggherrens standpunkt: avslått.',
+            sammenfall: false,
+            varslingsplikt: true,
+          },
+        },
+      ];
+    });
+    expect(grunnene(iDenTidligereFormen)).toEqual([
+      expect.stringMatching(/svar\[0\].*standpunkter/),
+    ]);
   });
 });

@@ -76,13 +76,13 @@ describe('tilfeldige forløp i alle sporene', () => {
       gjelder: foresporsel,
     });
     const svarer = (brev: string, krav: string | null, uttalelser: readonly Uttalelse[]) =>
-      leggTil({ art: 'svar', lagtTil: false, brev, krav, uttalelser });
+      leggTil({ art: 'svar', brev, krav, uttalelser });
 
     const kontroller = () => {
       const u = s.u();
       expect(u.forstaatt, logg.join('\n')).toBe(true);
       const p = u;
-      const iFasiten = innsigelseneEtterVedtakene(hendelser, null);
+      const iFasiten = innsigelseneEtterVedtakene(hendelser);
       for (const spor of ['forhold', 'frist'] as const) {
         const krav = u.spor[spor].gjeldendeKrav?.id;
         if (!krav) continue;

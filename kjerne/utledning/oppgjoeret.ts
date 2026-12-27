@@ -179,10 +179,9 @@ export function dageneEtterSvaret(
     const dagene = avslag ? foer.get(fristnoekkel(frist)) : dager;
     return dagene === undefined ? [] : [{ ...frist, dager: dagene }];
   });
-  const kjente = blir.filter((f): f is Postfrist => f.dager !== null);
   return {
     staar: somStaar(avslaatt),
-    endringer: kjente.length === blir.length ? dageneBlir(kjente, resten) : [],
+    endringer: dageneBlir(blir, resten),
   };
 }
 

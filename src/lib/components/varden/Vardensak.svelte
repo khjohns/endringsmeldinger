@@ -81,7 +81,7 @@
     startvalg as fristkravstart,
     type Fristkravvalg,
   } from './fristkrav';
-  import { tomtLagtTil, type Lagttilvalg } from './korrespondansen';
+  import { avsenderne, tomtLagtTil, utfyltFra, type Lagttilvalg } from './korrespondansen';
   import { erTomtPaaberopelsesskjema, tomtPaaberopelsesskjema } from './nysak';
   import NySak from './NySak.svelte';
   import Korrespondanseskjema from './Korrespondanseskjema.svelte';
@@ -95,6 +95,8 @@
   import { type Kravvalg } from './vederlagskrav';
   import { oppdatertFristkrav, oppdatertVederlagskrav } from './oppdatertkrav';
   import Korrigering from './Korrigering.svelte';
+  import Varselbytte from './Varselbytte.svelte';
+  import Varselretting from './Varselretting.svelte';
   import Kunnskapsdato from './Kunnskapsdato.svelte';
   import Paaberopelsesversjon from './Paaberopelsesversjon.svelte';
   import {
@@ -104,6 +106,7 @@
     postenITittelen,
     valgFraSvaret,
     type Innleggsvalg,
+    type Byttevalg,
     type Korrigeringsvalg,
     type Varselbrevvalg,
     type Versjonsvalg,
@@ -122,6 +125,7 @@
     type UtkastAv,
     type Utkastvalg,
   } from './utkastene';
+  import { varseletIBrevet, varsleneIByttet } from './varselbrevet';
   import { utkastvedlegg } from './utkastvedlegg';
   import { kontraktFraProsjektet, type Kontrakt } from './kontrakt';
   import {
@@ -154,6 +158,8 @@
     SPORNAVN,
     TRAADEN,
     USENDT,
+    VARSELBYTTE,
+    VARSELRETTING,
     VARSELSVARET,
     brevref,
     omtalenAvKorrespondansen,
@@ -372,6 +378,8 @@
     fristkrav: (): Fristkravvalg | null => null,
     korrigering: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
     kunnskapsdato: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
+    varselbytte: (): Byttevalg => ({ varsel: null, forklaring: '' }),
+    varselretting: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
     nyversjon: (): Versjonsvalg => ({
       tekst: '',
       vedlegg: [],
@@ -408,7 +416,13 @@
     korrespondanse: 'korrespondanse',
   };
   // Ett i saken, på siden det sist ble åpnet fra.
-  const I_SAKEN: readonly Art[] = ['innlegg', 'korrigering', 'kunnskapsdato'];
+  const I_SAKEN: readonly Art[] = [
+    'innlegg',
+    'korrigering',
+    'kunnskapsdato',
+    'varselbytte',
+    'varselretting',
+  ];
 
   /** Det sist åpnede først. */
   let utkastene = $state<Utkast[]>([]);
@@ -494,8 +508,8 @@
   }
   /** Korrespondansen slik kortene viser til den, når parten har fylt ut nok. */
   const omtalen = (v: Lagttilvalg) =>
-    v.avsender && v.korrespondanse.type && v.korrespondanse.dato
-      ? omtalenAvKorrespondansen(v.avsender, v.korrespondanse.type, v.korrespondanse.dato)
+    avsenderne(v).length && v.korrespondanse.type && v.korrespondanse.dato
+      ? omtalenAvKorrespondansen(avsenderne(v), v.korrespondanse.type, v.korrespondanse.dato)
       : null;
   function korrespondansetittelen(gjelder: string) {
     return gjelder === NY ? LEGG_TIL.tittel : LEGG_TIL.tittelPaaNytt;
@@ -518,6 +532,10 @@
       }
       case 'kunnskapsdato':
         return UTSAGNSTITTEL.kunnskapsdato;
+      case 'varselbytte':
+        return UTSAGNSTITTEL.bytte_av_varsel;
+      case 'varselretting':
+        return UTSAGNSTITTEL.retting_av_varseldato;
       case 'nyversjon':
         return FORHOLDET.oppdater;
       case 'paaberopelse':
@@ -1035,10 +1053,15 @@
     };
   }
   /** Skjemaet for en dato, som gjelder ett varsel, krav eller opplysning. */
-  function aapneFor(art: 'korrigering' | 'kunnskapsdato', gjelder: string) {
+  function aapneFor(
+    art: 'korrigering' | 'kunnskapsdato' | 'varselbytte' | 'varselretting',
+    gjelder: string
+  ) {
     melding = null;
-    aapneUtkast(finn(art, gjelder) ?? nytt(art, { gjelder }));
+    aapneUtkast((finn(art, gjelder) ?? nytt(art, { gjelder })) as Utkast);
   }
+  /** Elementet handlingen `n` gjelder. */
+  const gjelderI = (n: string) => kjernesak.tilbudte.find((h) => h.noekkel === n)!.gjelder!;
   const varselsvaret = (x: { spor: Spor; gjelder: string }) =>
     x.spor === varselsporet(x.gjelder) && kanSvarePaaVarselet(x.gjelder);
   /**
@@ -1056,6 +1079,19 @@
       noekler: [],
       vises: (x) => kjernesak.handlinger.includes(`oppgi_kunnskapsdato:${x.gjelder}`),
       skjema: kunnskapsdato,
+    },
+    // VS-U146 punkt 11: det korte brevet om varselet påberopelsen bygger på.
+    varselbytte: {
+      noekler: ['bytte_varsel:*'],
+      aapne: (n) => aapneFor('varselbytte', gjelderI(n)),
+      vises: (x) => kjernesak.handlinger.includes(`bytte_varsel:${x.gjelder}`),
+      skjema: varselbytte,
+    },
+    varselretting: {
+      noekler: ['rette_varseldato:*'],
+      aapne: (n) => aapneFor('varselretting', gjelderI(n)),
+      vises: (x) => kjernesak.handlinger.includes(`rette_varseldato:${x.gjelder}`),
+      skjema: varselretting,
     },
     nyversjon: {
       noekler: ['krav:forhold'],
@@ -1151,7 +1187,7 @@
       // svar på det, i sporet varselet står i.
       noekler: ['svare:*', 'revidere:*'],
       aapne: (n) => {
-        const gjelder = kjernesak.tilbudte.find((h) => h.noekkel === n)!.gjelder!;
+        const gjelder = gjelderI(n);
         // M-5 i BF-37: varslene i et brev med flere varsler besvares i ett svar.
         const foerste = (u && varsleneIBrevet(u, kjernesak.tilbudte, gjelder))?.[0]?.id;
         // VS-U96 punkt 38: svaret bare på varslene i vederlagskravet `gjelder`.
@@ -1301,37 +1337,20 @@
     const kan = (h: 'svare' | 'revidere') => kjernesak.handlinger.includes(`${h}:${s}`);
     if (kan('revidere') && !kan('svare')) valg.erstatter = u?.spor[s].gjeldendeSvar?.id;
   }
-  /**
-   * D-13 og U-12 i BF-49: skjemaet for korrespondansen, utfylt fra dokumentasjonen `b` og med
-   * henvisningen til den (`retter`), så parten kan velge det den er etter kontrakten.
-   */
+  /** U-12 i BF-49: skjemaet utfylt fra dokumentet `b`, som legges til på nytt i stedet for det (OV-U17). */
   function leggTilPaaNytt(u: Utledning, b: Brevet) {
     const d = u.dokumentene.find((x) => x.id === b.id);
     if (!d) return;
-    aapneKorrespondansen(b.id, {
-      avsender: b.avsender,
-      spor: [...new Set(d.innhold.flatMap((p) => p.spor ?? []))],
-      korrespondanse: {
-        type: b.korrespondansetype,
-        sendemaate: b.sendemaate,
-        dato: b.sendt ?? '',
-        // Dokumentet er alt i saken; størrelsen er ikke lagret med det.
-        vedlegg: d.dokumentasjon.map((v) => ({ ...v, stoerrelse: 0 })),
-        beskrivelse: b.beskrivelse ?? '',
-        retter: b.id,
-        // OV-U133: henvisningen står til parten fjerner den. Den gjelder motpartens registrering
-        // slik den står nå, helst den tråden viser (OV-U132).
-        ...(d.sammeKorrespondanse
-          ? {
-              samme:
-                [b.vistI, ...b.ogsaaLagtTil.map((o) => o.id).reverse()].find((id) => {
-                  const x = brev.find((y) => y.id === id);
-                  return x !== undefined && x.lagtTilAv !== b.lagtTilAv;
-                }) ?? undefined,
-            }
-          : {}),
-      },
-    });
+    // OV-U133: henvisningen står til parten fjerner den. Den gjelder motpartens dokument slik det
+    // står nå, helst det tråden viser (OV-U132).
+    const samme =
+      d.sammeKorrespondanse === null
+        ? undefined
+        : [b.vistI, ...b.ogsaaLagtTil.map((o) => o.id).reverse()].find((id) => {
+            const x = brev.find((y) => y.id === id);
+            return x !== undefined && x.lagtTilAv !== b.lagtTilAv;
+          });
+    aapneKorrespondansen(b.id, utfyltFra(d, samme ?? undefined));
   }
   /** Dokumentet er lagt til. */
   function lagtTilKvittering(x: Utkast) {
@@ -1536,6 +1555,51 @@
           k.kommando.klar_over_utgiftene as string,
           avsluttetAvTe(u)
         ),
+        utkast: x.id,
+      });
+    }}
+  />
+{/snippet}
+
+{#snippet varselbytte(u: Utledning, x: UtkastAv<'varselbytte'>)}
+  <Varselbytte
+    {kjernesak}
+    {u}
+    tittel={skjematittel(x)}
+    gjelder={x.gjelder}
+    bind:valg={x.valg}
+    onforkast={() => forkast(x)}
+    onbrevkontroll={(k) => {
+      const til = varsleneIByttet(u).find((v) => v.valg.varsel === x.valg.varsel)!;
+      tilKontroll({
+        ...k,
+        sendTekst: VARSELBYTTE.sendTekst,
+        tilbakeTil: VARSELBYTTE.tilbakeTil,
+        svarerPaa: brevet(u, u.spor.forhold.gjeldendeKrav!.dokument),
+        henvisning: BREVKONTROLL.viserTil,
+        kvittering: VARSELBYTTE.kvittering(til.ref),
+        utkast: x.id,
+      });
+    }}
+  />
+{/snippet}
+
+{#snippet varselretting(u: Utledning, x: UtkastAv<'varselretting'>)}
+  <Varselretting
+    {kjernesak}
+    {u}
+    tittel={skjematittel(x)}
+    gjelder={x.gjelder}
+    bind:valg={x.valg}
+    onforkast={() => forkast(x)}
+    onbrevkontroll={(k) => {
+      tilKontroll({
+        ...k,
+        sendTekst: VARSELRETTING.sendTekst,
+        tilbakeTil: VARSELRETTING.tilbakeTil,
+        svarerPaa: varseletIBrevet(u, x.gjelder)!.paaberopelsen.brev as Brevet,
+        henvisning: BREVKONTROLL.viserTil,
+        kvittering: VARSELRETTING.kvittering(x.valg.dato, avsluttetAvTe(u)),
         utkast: x.id,
       });
     }}

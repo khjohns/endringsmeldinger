@@ -283,7 +283,27 @@ describe('etter at innsigelsen er godtatt (VS-U146 punkt 12)', () => {
     const u = s.u();
     const falt: Avslutning[] = Object.values(u.bortfall);
     expect(new Set(falt.map((b) => b.art))).toEqual(new Set(['godtatt_innsigelse']));
-    expect(visning(u, KJERNE.regler).spor.vederlag.etiketter).toContain('enighet_uten_virkning');
+  });
+
+  it.each(BYGGET)('etiketten sier at kravet er falt bort, %s (K-19 i målbildet)', (_, bygg) => {
+    const s = bygg(INNSIGELSE);
+    const etikettene = () =>
+      KRAVSPORENE.map((n) =>
+        visning(s.u(), KJERNE.regler).spor[n].etiketter.filter((e) =>
+          ['falt_bort', 'enighet_uten_virkning'].includes(e)
+        )
+      );
+    expect(etikettene(), 'før aksepten').toEqual([[], []]);
+    s.send(...godta(s, 'forhold'));
+    expect(etikettene()).toEqual([['falt_bort'], ['falt_bort']]);
+  });
+
+  it('er avslaget godtatt, er etiketten fortsatt at enigheten ikke har virkning', () => {
+    const s = sakenMedSammenfall(AVSLAG);
+    s.send(...godta(s, 'forhold'));
+    const { etiketter } = visning(s.u(), KJERNE.regler).spor.vederlag;
+    expect(etiketter).toContain('enighet_uten_virkning');
+    expect(etiketter).not.toContain('falt_bort');
   });
 });
 

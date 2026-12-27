@@ -347,16 +347,11 @@
             : (oppgittI(l.standpunkt) ??
               standpunkttekst(l.standpunkt, true, f?.dager, f && flere ? f.navn : undefined) +
                 (l.standpunkt.art === 'spesifisering' && l.standpunkt.maatteForstaa
-                  ? l.standpunkt.maatteForstaa.every((m) => m.dager === undefined)
-                    ? FRISTSVAR.maatteForstaaIkkeOppgitt
-                    : FRISTSVAR.maatteForstaaPerFrist(
-                        l.standpunkt.maatteForstaa.map((m) =>
-                          FRISTSVAR.maatteForstaaIFristen(
-                            m.dager,
-                            fristen(m.frist)?.navn ?? m.frist
-                          )
-                        )
+                  ? FRISTSVAR.maatteForstaaPerFrist(
+                      l.standpunkt.maatteForstaa.map((m) =>
+                        FRISTSVAR.maatteForstaaIFristen(m.dager, fristen(m.frist)?.navn ?? m.frist)
                       )
+                    )
                   : '')),
         lag: l.lag,
         vilkaar: l.vilkaar,

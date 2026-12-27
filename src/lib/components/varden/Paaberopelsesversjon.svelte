@@ -32,7 +32,18 @@
   import { fokuser } from './mangler';
   import { vedleggskart, type VedleggForNySak } from './nysak';
   import Tekstomraade from './Tekstomraade.svelte';
-  import { HODET, HOVEDLINJER, KRAVSKJEMA, NYSAK, NYVERSJON, dagensDato } from './tekster';
+  import { sisteDatoopplysning } from '#lib/kjernesak/kontekst.svelte.ts';
+  import Varselvalg from './Varselvalg.svelte';
+  import { byggerPaaVarsler, valgteVarsler } from './varselvalget';
+  import {
+    HODET,
+    HOVEDLINJER,
+    KRAVSKJEMA,
+    NYSAK,
+    NYVERSJON,
+    VARSELVALGET,
+    dagensDato,
+  } from './tekster';
 
   let {
     kjernesak,
@@ -82,13 +93,20 @@
 
   // Begrunnelsen kreves; beskjeden står under feltet etter et forsøk (oppdragsgiver 07.11, MM-U32).
   const mangler = $derived(flyt.forsoekt && !valg.tekst.trim());
+  // Den nye versjonen sier hvilket varsel den bygger på (VS-U146 punkt 9).
+  const velgerVarsel = $derived(byggerPaaVarsler(u));
+  const manglerVarsel = $derived(velgerVarsel && !valgteVarsler(u, valg.varsler).length);
 
   // Steget i stegviseren og Enter venter på opplastingen som knappen, og sier hvorfor.
   function tilForhaandsvisningen() {
     ventet = laster;
     if (laster) return;
     return flyt.send({
-      mangler: valg.tekst.trim() ? null : () => felt,
+      mangler: !valg.tekst.trim()
+        ? () => felt
+        : manglerVarsel
+          ? () => document.getElementById(id('varsler'))
+          : null,
       kommando,
       vedlegg,
       kanIkkeLages: NYVERSJON.kanIkkeLages,
@@ -154,6 +172,15 @@
           bind:verdi={valg.tekst}
           bind:felt
         />
+        {#if velgerVarsel}
+          <Varselvalg
+            id={id('varsler')}
+            {u}
+            bind:valgt={valg.varsler}
+            oppgitt={sisteDatoopplysning(u)}
+            feil={flyt.forsoekt && manglerVarsel ? VARSELVALGET.mangler : null}
+          />
+        {/if}
         <Filvalg
           id={id('vedlegg')}
           etikett={NYVERSJON.vedlegg}

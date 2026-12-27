@@ -27,9 +27,9 @@ const FILTERNAVN: Record<Filter, string> = {
 const FILTERFORKLARING: Record<Filter, string> = {
   'uten-svar': 'Saker med en påberopelse eller et krav som ikke har et registrert svar.',
   'uten-beloep':
-    'Saker der et vederlagskrav, en post eller et fradrag er uten beløp, eller vederlagskravet bare er varslet. Krav som er trukket eller inngår i en endringsordre, er ikke med.',
+    'Saker der et vederlagskrav, en post eller et fradrag er uten beløp, eller vederlagskravet bare er varslet. Krav som er trukket, har falt bort eller inngår i en endringsordre, er ikke med.',
   'ikke-med':
-    'Saker der et krav er trukket, bestrider en endringsordre eller inngår i en, og endringsordrer der alle postene er erstattet.',
+    'Saker der et krav er trukket, har falt bort, bestrider en endringsordre eller inngår i en, og endringsordrer der alle postene er erstattet.',
 };
 const SORTERINGSNAVN: Record<Sorteringsfelt, string> = {
   sak: 'Saksnummer',
@@ -168,8 +168,8 @@ export const RAPPORTEN = haerdet({
   ikkeKrevd: 'Ikke krevd',
   bareVarslet: 'Varslet',
   trukket: 'Trukket',
+  faltBort: 'Falt bort',
   beloepMangler: 'Uten beløp',
-  dagerMangler: 'Dager ikke oppgitt',
   ingen: 'Ingen',
   avslag: 'Avslag',
   kravposterUtenBeloep: (n: number) => antall(n, 'kravpost uten beløp', 'kravposter uten beløp'),

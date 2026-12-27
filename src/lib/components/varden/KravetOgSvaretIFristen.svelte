@@ -11,6 +11,7 @@
   import Forbeholdet from './Forbeholdet.svelte';
   import Tidligeresvar from './Tidligeresvar.svelte';
   import Gjeldendefrist from './Gjeldendefrist.svelte';
+  import Dokumentsier from './Dokumentsier.svelte';
   import Kravkort from './Kravkort.svelte';
   import Maalrad, { maalestokken } from './Maalrad.svelte';
   import Standpunktliste from './Standpunktliste.svelte';
@@ -108,7 +109,7 @@
             <li>
               <Maalrad
                 navn={FRISTEN.radnavn(l.vilkaar, l.heller)}
-                verdi={l.dager === null ? FRISTEN.ikkeOppgitt : dager(l.dager)}
+                verdi={dager(l.dager)}
                 etter={ny ? FRISTEN.nyFrist(ny) : null}
                 andel={l.dager && l.dager !== f.lagene[i - 1]?.dager ? andel(l.dager) : null}
                 aapen={k.svarbrev?.avsender === 'TE'}
@@ -125,7 +126,9 @@
         {/if}
       </section>
     {/each}
-    {#if !svart}<p class="ikke-svart">{FRISTEN.ikkeSvart}</p>{/if}
+    {#if !svart}<p class="ikke-svart">
+        <Dokumentsier {u} spor="frist" ikkeBesvart={FRISTEN.ikkeSvart} />
+      </p>{/if}
   </section>
 
   <Tidligeresvar {u} spor="frist" {sporvisning} svarbrev={k.svarbrev} />

@@ -6,6 +6,7 @@ import type { Forholdssvarvalg } from './forholdssvar';
 import type { Fristkravvalg } from './fristkrav';
 import type { Fristsvarvalg } from './fristsvar';
 import type {
+  Byttevalg,
   Innleggsvalg,
   Korrigeringsvalg,
   Svarvalg,
@@ -33,6 +34,8 @@ export interface Utkastvalg {
   fristkrav: Fristkravvalg | null;
   korrigering: Korrigeringsvalg;
   kunnskapsdato: Korrigeringsvalg;
+  varselbytte: Byttevalg;
+  varselretting: Korrigeringsvalg;
   nyversjon: Versjonsvalg;
   paaberopelse: Paaberopelsesskjema;
   varselsvar: Varselsvalg;

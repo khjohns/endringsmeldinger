@@ -53,9 +53,9 @@ describe('Varden med brukerforløpet BF-01', () => {
     const melding = await screen.findByText(/^Saken har en hendelse som ikke kan leses\./);
     expect(melding).toHaveTextContent('Brev kan ikke sendes herfra.');
     expect(melding).toHaveTextContent(
-      'Et varsel med frist sender du på annen måte, og legger til i saken etterpå med «Legg til korrespondanse».'
+      'Et varsel med frist sender du på annen måte, og legger til i saken etterpå med «Legg til dokument».'
     );
-    expect(screen.getByRole('button', { name: 'Legg til korrespondanse' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Legg til dokument' })).toBeTruthy();
   });
 
   it('kontrollsak for MM-U2: en sak kjernen forstår, har tittelen og ingen melding om at saken ikke kan leses (#2079)', async () => {
