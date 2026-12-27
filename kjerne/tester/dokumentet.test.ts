@@ -234,6 +234,35 @@ describe('Et dokument har alltid en fil (OV-U153)', () => {
   });
 });
 
+describe('Punktene i et dokument (OV-U150 punkt 2 og 3)', () => {
+  const krav = dokument([{ avsender: 'TE', art: 'krav', spor: 'frist' }]);
+
+  it('det dokumentet svarer på, må stå i saken med datoen', () => {
+    const s = sak();
+    const brevet = s.send('TE', PAABEROPELSE).event_id;
+    const lagtTil = s.send('TE', krav).event_id;
+    const svaret = (hendelse: string, dato: string) =>
+      dokument([{ avsender: 'BH', art: 'svar', spor: 'forhold', svarer_paa: { hendelse, dato } }]);
+    const sendt = registrertDato([...dokumenterI(lesJournal(s.journal, KJERNE.format))][0]);
+    expect(s.avvist('BH', svaret(brevet, sendt))).toBeNull();
+    expect(s.avvist('BH', svaret(brevet, '2026-01-01'))).toBe('INGEN_BREV');
+    expect(s.avvist('BH', svaret(lagtTil, krav.sendt))).toBeNull();
+    expect(s.avvist('BH', svaret(lagtTil, '2026-01-01'))).toBe('INGEN_BREV');
+    expect(s.avvist('BH', svaret(randomUUID(), krav.sendt))).toBe('INGEN_BREV');
+  });
+
+  it('et punkt i en retting må være et punkt i dokumentet som rettes', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const rettes = s.send('TE', krav).event_id;
+    const { id } = s.u().dokumentene[0].innhold[0];
+    const rettingen = (punkt: string) =>
+      dokument([{ ...krav.innhold[0], id: punkt }], krav.sendt, { retter: rettes });
+    expect(s.avvist('TE', rettingen(id))).toBeNull();
+    expect(s.avvist('TE', rettingen(randomUUID()))).toBe('UKJENT_PUNKT');
+  });
+});
+
 describe('Et brev kan vise til et dokument (OV-U150 punkt 3 og 6)', () => {
   const eposten = utenFelt(
     dokument([{ avsender: 'BH', art: 'svar', spor: 'forhold' }], '2026-10-02', {
