@@ -59,7 +59,8 @@ export function varselendringstekst(
               .filter((p) => u.poster.includes(p.id))
               .map((p) => p.betegnelse)
           )
-        : undefined
+        : undefined,
+      'gjelder' in fra ? fra.gjelder : undefined
     );
     return utgifter ? bytte + VEDERLAG.kravpostenGjelderUtgiftene(utgifter) : bytte;
   }

@@ -17,7 +17,7 @@ import {
   varslenePostenTrenger,
   vederlagsvarsleneI,
   type Vederlagsvarsel,
-  venterPaaTilbud,
+  harKrevdTilbud,
 } from './format.ts';
 import type {
   Bakover,
@@ -85,7 +85,7 @@ export const sisteUtgaveAvKravposten = (u: Utledning, id: string): Kravpost | un
  * også i et svar som ikke er det gjeldende.
  */
 export const byggherrenHarBedtOmTilbud = (u: Utledning, id: string | undefined): boolean =>
-  id !== undefined && u.spor.vederlag.svar.some((s) => venterPaaTilbud(s, id));
+  id !== undefined && u.spor.vederlag.svar.some((s) => harKrevdTilbud(s, id));
 
 /** Varslene kravpostene i brevene bygger på, det første stedet hvert av dem står (VS-U146 punkt 9). */
 export function kravpostvarsleneISaken(u: Pick<Utledning, 'journal'>): Kravpostvarsel[] {
@@ -282,6 +282,7 @@ export function kontrollerKunnskapsdatoene(
   utsagn: readonly Utsagn<'kunnskapsdato'>[],
   vederlag: Pick<Sporutledning, 'krav'>,
   varsler: readonly LestVarsel[],
+  byttene: readonly Utsagn<'bytte_av_varsel'>[],
   bakover: Bakover,
   ugyldig: Ugyldig
 ): void {
@@ -290,9 +291,13 @@ export function kontrollerKunnskapsdatoene(
     vederlag.krav.some(
       (k) => bakover(id, k.id) && datoeneIKravet(k).some(({ v }) => v.id === varsel)
     );
+  const iEtBytte = (id: string, varsel: string) =>
+    byttene.some(
+      (b) => bakover(id, b.id) && b.til.some((v) => v.id === varsel && v.hjemmel === '34.1.3')
+    );
   for (const x of utsagn) {
     const iEtBrev = etter3413.includes(x.gjelder) && bakover(x.id, x.gjelder);
-    if (!iEtBrev && !iKravene(x.id, x.gjelder))
+    if (!iEtBrev && !iKravene(x.id, x.gjelder) && !iEtBytte(x.id, x.gjelder))
       ugyldig(
         x.id,
         'opplysningen om kunnskapsdatoen viser ikke til et varsel etter § 34.1.3 før den'

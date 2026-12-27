@@ -15,7 +15,7 @@ import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import { varseletForForholdssvaret } from '../spor/forhold/utledning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { varseletVedKravposten, varsleneForKravpostene } from '../spor/vederlag/utledning.ts';
-import { varslenePostenTrenger } from '../spor/vederlag/format.ts';
+import { svaretGjelderEtVarsel, varslenePostenTrenger } from '../spor/vederlag/format.ts';
 import {
   erKravpostvarselhjemmel,
   erStandpunktTilVarsel,
@@ -28,7 +28,7 @@ import {
 } from '../typer.ts';
 import { sendtEtter, varseletMedId } from './bortfallet.ts';
 import type { Utledning, Varselet, VarseletVedSvaret } from './typer.ts';
-import { varseletFoerBrevet } from './varslene.ts';
+import { varseletFoerBrevet, varsleneEtter3412 } from './varslene.ts';
 
 /** Et svar innsigelsene leses av, med dagen det ble sendt. */
 interface SvaretFoer {
@@ -195,11 +195,40 @@ const erstatter = (ny: Uttalelsen, x: Uttalelsen): boolean =>
   sammeVarsel(ny, x) && (ny.post === x.post || x.post === null);
 
 /**
+ * Svaret `s` på kravet svarer også på varselet etter § 34.1.2: kravet bygger på det. Et varsel sendt etter
+ * kravet, og et svar bare på et annet varsel, berører det ikke (VS-U146 punkt 12, VS-U163 punkt 2, VS-U164).
+ */
+function besvartMedKravet(varsel: string, s: Svar, p: Utledning): boolean {
+  if (svaretGjelderEtVarsel(s)) return false;
+  const brevene = [...dokumenterI(p.journal)];
+  const foerSvaret = brevene.slice(
+    0,
+    brevene.findIndex((d) => d.id === s.dokument)
+  );
+  const kravet = foerSvaret.findIndex((d) => d.krav.some((k) => k.id === s.gjelder));
+  const viserTil = foerSvaret
+    .slice(kravet)
+    .flatMap((d) => d.utsagn)
+    .some((x) => x.art === 'viser_til_varsel' && x.til.some((v) => v.id === varsel));
+  return (
+    viserTil ||
+    varsleneEtter3412(foerSvaret.slice(0, kravet + 1), () => true).some((v) => v.id === varsel)
+  );
+}
+
+/**
  * Innsigelsen i `x` er gitt opp med «i tide» i `ny` (VS-U137 punkt 12). For en kravpost er det bare når den
  * sto: må byggherren ta stilling, er «i tide» et nei, og innsigelsen står for det den alt gjaldt.
  */
-function erGittOpp(x: Uttalelsen, ny: Uttalelsen, foer: readonly Uttalelsen[]): boolean {
+function erGittOpp(
+  x: Uttalelsen,
+  ny: Uttalelsen,
+  foer: readonly Uttalelsen[],
+  p: Utledning
+): boolean {
   if (ny.sier !== 'i_tide' || (x.sier !== 'for_sent' && x.sier !== 'uavklart')) return false;
+  if (ny.hjemmel === '34.1.2' && !sammeVarsel(ny, x))
+    return besvartMedKravet(x.varsel, ny.sist.s, p);
   if (ny.post === null) return sammeVarsel(ny, x) || sammeFrist(ny, x);
   const vurdert = vurderingen(foer, ny);
   return (
@@ -244,7 +273,7 @@ function detSomErSagt(p: Utledning, spor: Spor): Uttalelsen[] {
     const foer = sagt
       .filter((x) => !nye.some((ny) => erstatter(ny, x)))
       .map((x) => {
-        if (nye.some((ny) => erGittOpp(x, ny, sagt))) return naa(x, 'i_tide');
+        if (nye.some((ny) => erGittOpp(x, ny, sagt, p))) return naa(x, 'i_tide');
         return nye.some((ny) => fremsettesPaaNytt(ny, x)) ? naa(x, 'uavklart') : x;
       });
     sagt = [...foer, ...nye];
@@ -252,16 +281,20 @@ function detSomErSagt(p: Utledning, spor: Spor): Uttalelsen[] {
   return sagt;
 }
 
+/** Kravet `gjelder` med varslene det bygger på nå, eller det gjeldende (VS-U146 punkt 11). */
+function kravetSvaretGjelder(p: Utledning, spor: Spor, gjelder?: string): Krav | null {
+  const { gjeldendeKrav, krav } = p.spor[spor];
+  return gjeldendeKrav?.id === gjelder
+    ? gjeldendeKrav
+    : (krav.find((k) => k.id === gjelder) ?? gjeldendeKrav);
+}
+
 /**
  * Varslene et nytt svar i sporet tar stilling til. `gjelder` er kravversjonen, eller varselet, svaret
  * gjelder, og ellers den gjeldende versjonen.
  */
 function varsleneSvaretGjelder(p: Utledning, spor: Spor, gjelder?: string): Varselet[] {
-  const s = p.spor[spor];
-  const krav =
-    s.gjeldendeKrav?.id === gjelder
-      ? s.gjeldendeKrav
-      : (s.krav.find((k) => k.id === gjelder) ?? s.gjeldendeKrav);
+  const krav = kravetSvaretGjelder(p, spor, gjelder);
   const varselet = (hjemmel: Innsigelseshjemmel, varsel: string | undefined): Varselet[] =>
     varsel === undefined ? [] : [{ post: null, hjemmel, varsel }];
   const alene = gjelder === undefined ? undefined : varseletMedId(p, spor, gjelder);
@@ -299,14 +332,30 @@ const varsleneUtenBehov = (sagt: readonly Uttalelsen[], krav: Krav | null): Vars
           .map((hjemmel) => varseletVedKravposten(post, hjemmel))
       );
 
+/** De andre varslene etter samme bestemmelse kravposten i `v` bygger på. */
+const deAndreVarslene = (v: Varselet, krav: Krav | null): Varselet[] =>
+  v.post === null || krav?.spor !== 'vederlag'
+    ? []
+    : (kravposterI(krav).find((p) => p.id === v.post)?.varsler ?? [])
+        .filter((x) => x.hjemmel === v.hjemmel && x.id !== v.varsel)
+        .map((x) => ({ ...v, varsel: x.id }));
+
 /** Det som er sagt i sporet, og vurderingen av hvert varsel et nytt svar tar stilling til. */
 function lest(p: Utledning, spor: Spor, gjelder?: string) {
   const sagt = detSomErSagt(p, spor);
   const iSvaret = varsleneSvaretGjelder(p, spor, gjelder);
-  const krav = p.spor[spor].krav.find((k) => k.id === gjelder) ?? p.spor[spor].gjeldendeKrav;
-  const vurder = (v: Varselet, trengs: boolean) => {
-    const vurdert = vurderingen(sagt, medFristen(v));
-    return { ...v, gjelder: v.post ?? v.varsel, vurdert, trengs };
+  const krav = kravetSvaretGjelder(p, spor, gjelder);
+  const vurder = (foerste: Varselet, trengs: boolean) => {
+    // Bygger kravposten på flere varsler, kan innsigelsen gjelde et annet enn det første (VS-U146 punkt 15).
+    const vurdert = [foerste, ...deAndreVarslene(foerste, krav)].map((v) => ({
+      v,
+      vurdert: vurderingen(sagt, medFristen(v)),
+    }));
+    const valgt =
+      vurdert.find((x) => x.vurdert?.utfall === 'staar') ??
+      vurdert.find((x) => x.vurdert) ??
+      vurdert[0]!;
+    return { ...valgt.v, gjelder: foerste.post ?? foerste.varsel, vurdert: valgt.vurdert, trengs };
   };
   const varslene = [
     ...iSvaret.map((v) => vurder(v, true)),

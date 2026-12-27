@@ -4,6 +4,7 @@
  * Modulen sier ikke om varselet kom i tide.
  */
 
+import { dokumenterI } from '../format/leser.ts';
 import { stedet } from '../spor/forhold/format.ts';
 import {
   sisteDatoopplysning,
@@ -14,7 +15,7 @@ import type { OppgittDatofelt } from '../typer.ts';
 import { datoenDetBleSendt } from './dagene.ts';
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
 import type { Datoopplysning, Enkeltvarselhjemmel, Utledning } from './typer.ts';
-import { varseletFoerBrevet } from './varslene.ts';
+import { varseletEtter3412, varseletFoerBrevet } from './varslene.ts';
 
 /** Et varsel eller et krav med datoen det ble sendt. */
 export interface DatertUtsagn {
@@ -43,13 +44,19 @@ export function utsagnetMedDatoen(u: Utledning, id: string): DatertUtsagn | null
 }
 
 /**
- * Det første varselet etter hjemmelen. OV-U15: krever ikke § 34.1.2 varsel, er et krav ikke varselet,
- * bare et eget varsel.
+ * Det første varselet etter hjemmelen. Etter § 34.1.2 kan det stå i et dokument (VS-U164). OV-U15: krever
+ * ikke § 34.1.2 varsel, er et krav ikke varselet, bare et eget varsel.
  */
-const varselet = (u: Utledning, hjemmel: Enkeltvarselhjemmel): string | undefined =>
-  hjemmel === '34.1.2' && varselEtter3412KrevesIkke(u)
-    ? u.spor.vederlag.varsler['34.1.2']?.id
-    : varseletFoerBrevet(u, hjemmel);
+function varselet(u: Utledning, hjemmel: Enkeltvarselhjemmel): DatertUtsagn | null {
+  if (hjemmel !== '34.1.2') {
+    const id = varseletFoerBrevet(u, hjemmel);
+    return id === undefined ? null : utsagnetMedDatoen(u, id);
+  }
+  const foerst = varseletEtter3412([...dokumenterI(u.journal)], (id) => !u.bortfall[id]);
+  if (!foerst) return null;
+  const erKrav = u.spor.vederlag.krav.some((k) => k.id === foerst.id);
+  return erKrav && varselEtter3412KrevesIkke(u) ? null : foerst;
+}
 
 /**
  * Varselet etter § 32.2 den gjeldende påberopelsen bygger på (VS-U146 punkt 9 og 10), også når det står i et
@@ -74,15 +81,9 @@ export function datoeneVedVarselet(
   krav?: string,
   felt: OppgittDatofelt | null = 'klar_over_forholdet'
 ): DatoeneVedVarselet {
-  const varsel = hjemmel === '32.2' ? undefined : varselet(u, hjemmel);
   return {
     klarOver: felt && sisteDatoopplysning(u, felt),
-    varselet:
-      hjemmel === '32.2'
-        ? varseletEtter322(u)
-        : varsel === undefined
-          ? null
-          : utsagnetMedDatoen(u, varsel),
+    varselet: hjemmel === '32.2' ? varseletEtter322(u) : varselet(u, hjemmel),
     kravet: krav === undefined ? null : utsagnetMedDatoen(u, krav),
   };
 }

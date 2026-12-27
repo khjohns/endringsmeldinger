@@ -616,9 +616,17 @@ export function beregnVederlag(svar: Vederlagssvar, regler: Varslingsplikt): Ved
     const r = regelen(post);
     return ikkeAkseptert(post) || (r !== undefined && (r.varselForSent || r.justering === false));
   });
-  // Med påberopelsen etter § 34.1.3 er 0 kr for posten i det første laget et avslag.
+  // Med en innsigelse etter § 34.1.2 eller § 34.1.3 er 0 kr for posten i det første laget et avslag.
   const skalBliNull = (iFoersteLag: boolean) =>
-    svar.poster.some((post) => post.blir_null && !(iFoersteLag && begrensningPaaberopt(post)));
+    svar.poster.some(
+      (post) =>
+        post.blir_null &&
+        !(
+          iFoersteLag &&
+          (begrensningPaaberopt(post) ||
+            (p.hovedkrav && !(erKravpost(post) && post.hvis_for_sent === 'gjelder_ikke')))
+        )
+    );
   const visSubsidiaert = alle.some((r) => r.lag.length > 1);
   const uten = sum(siste.map((b) => b ?? NULL_OERE));
   return {

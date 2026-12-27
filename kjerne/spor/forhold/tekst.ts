@@ -400,16 +400,24 @@ const forholdssvarene = (j: Journalen): Svar[] =>
 export const endringsordrenISaken = (j: Journalen): Svar | null =>
   endringsordrenI(forholdssvarene(j));
 
-/** Svaret før `s` som ga endringsordren i saken, eller `null` (GR-U46). */
-function endringsordrenFoer(s: Svar, j: Journalen): Svar | null {
+/** Svarene på forholdet før `s`. */
+const svareneFoer = (s: Svar, j: Journalen): Svar[] => {
   const svarene = forholdssvarene(j);
-  return endringsordrenI(
-    svarene.slice(
-      0,
-      svarene.findIndex((x) => x.id === s.id)
-    )
+  return svarene.slice(
+    0,
+    svarene.findIndex((x) => x.id === s.id)
   );
-}
+};
+
+/** Svaret før `s` som ga endringsordren i saken, eller `null` (GR-U46). */
+const endringsordrenFoer = (s: Svar, j: Journalen): Svar | null =>
+  endringsordrenI(svareneFoer(s, j));
+
+/** Det siste svaret før `s` der byggherren frafalt pålegget, eller `null`. */
+const frafalletFoer = (s: Svar, j: Journalen): Svar | null =>
+  svareneFoer(s, j)
+    .filter((x) => standpunktetTilForholdet(x, j).tilfellet === 'frafall')
+    .at(-1) ?? null;
 
 /** Standpunktet til forholdet i `s`, med tilfellet ordene velges etter. */
 function standpunktetTilForholdet(
@@ -555,6 +563,7 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
       : null;
   // GR-U46: svarer byggherren nå noe annet, sier brevet også at byggherren ga endringsordren.
   const endringsordren = tilfellet === 'endringsordren_staar' ? null : endringsordrenFoer(s, j);
+  const frafallet = AVSLAG.has(tilfellet) ? frafalletFoer(s, j) : null;
   const deler: Omit<Blankettdel, 'overskrift'>[] = [
     ...(omVarselet
       ? [
@@ -580,12 +589,22 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
               ),
             ]
           : []),
+        ...(frafallet
+          ? [
+              felt(
+                ledd(...BLANKETT.svarteTidligere(b.brevetMed(frafallet.id), 'frafall')),
+                BLANKETT.tidligereSvar
+              ),
+            ]
+          : []),
         ...(forutsetterVarselet
           ? [felt(ledd(BLANKETT.forutsetterVarselet(forutsetterVarselet)))]
           : []),
         felt(
           standpunktsledd(...standpunktssetningen(tilfellet, s, b, kravsporene)),
-          omVarselet || endringsordren || nytt.svar.length > 1 ? BLANKETT.svaret : undefined
+          omVarselet || endringsordren || frafallet || nytt.svar.length > 1
+            ? BLANKETT.svaret
+            : undefined
         ),
         ...b.begrunnelse(s.id, FORHOLDSPUNKTET),
       ],

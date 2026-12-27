@@ -788,9 +788,15 @@ const sammeVarsel = (
 };
 const TO_GANGER = avvis('SAMME_VARSEL', 'Kravet viser til det samme varselet to ganger.');
 
-/** Bestemmelsene saken alt har et varsel etter, så kravposten må velge (VS-U146 punkt 9). */
+/** Bestemmelsene saken alt har et varsel etter, også i et dokument, så kravposten må velge (VS-U146 punkt 9 og 10). */
 const bestemmelseneMedVarsel = (u: Utledning): ReadonlySet<string> =>
-  new Set([...varsleneI(u.spor.vederlag), ...brukteVarsler(u)].map((v) => v.hjemmel));
+  new Set([
+    ...[...varsleneI(u.spor.vederlag), ...brukteVarsler(u)].map((v) => v.hjemmel),
+    ...u.dokumentene
+      .filter((d) => d.rettetAv === null)
+      .flatMap((d) => d.innhold)
+      .flatMap((p) => (p.avsender === 'TE' && p.varsel_id && p.hjemmel ? [p.hjemmel] : [])),
+  ]);
 
 /** Utgiftene varselet etter punkt 34.1.3 gjelder: dem kravposten omfatter (FM-18). */
 function utgifteneForVarselet(

@@ -743,6 +743,53 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       });
     });
 
+    it.each([
+      ['kravet svaret gjelder', 'ny_dato'],
+      ['bare et trukket krav', null],
+    ])(
+      'retter totalentreprenøren datoen for varselet etter punkt 34.1.2 som %s viser til, er kravendringen %s (GFK-U49, VS-U164)',
+      async (hvem, hva) => {
+        const { sakId } = await medAvslaget();
+        const eposten = await medEposten(sakId, '34.1.2');
+        const krev = (rest: Record<string, unknown>) =>
+          teSender(sakId, {
+            type: 'krav',
+            spor: 'vederlag',
+            innhold: {
+              kravposter: [{ beskrivelse: 'Rydding', oppgjoersform: 'tilbud', beloep: 50_000 }],
+              ...rest,
+            },
+          });
+        await krev({ viser_til: [eposten] });
+        if (hva === null) {
+          await teSender(sakId, { type: 'trekk', spor: 'vederlag' });
+          await krev({});
+        }
+        const krav = utledJournal(await journalen(sakId), KJERNE).spor.vederlag.gjeldendeKrav!;
+        const lagt = await leggesFram(sakId, {
+          type: 'brev',
+          svar: [
+            {
+              spor: 'vederlag',
+              gjelder: krav.id,
+              regelversjon: KJERNE.regler.versjon,
+              vurderinger: {
+                kravposter: [
+                  { gjelder: kravposterI(krav)[0]!.id, aksepterer: true, vurdering: 'godkjent' },
+                ],
+              },
+              resultat: { resultat: 'godkjent', godkjent_beloep: 50_000 },
+              utdypninger: {},
+            },
+          ],
+        });
+        await teSender(sakId, retter(eposten.varsel));
+        expect((await pakken(godkjenner, lagt.sti)).kravendring, hvem).toEqual(
+          hva && { spor: 'vederlag', varsel: false, hva }
+        );
+      }
+    );
+
     it('et svar for seg på varselet i et trukket krav kan sendes av godkjenneren (VS-U146 punkt 16)', async () => {
       const { sakId } = await medAvslaget();
       await teKrever(sakId, 100_000);
