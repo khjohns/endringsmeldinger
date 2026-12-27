@@ -396,7 +396,7 @@ describe('«Svarer på» og «Gjelder» (BL-14, BL-20)', () => {
           'Svarer på: Krav om vederlagsjustering i K201-KOE-017-02 av 3. oktober 2026',
         ]);
         expect(r.data.deres_ref).toEqual(['K201-KOE-017-02']);
-        expect(teksten(r)).not.toMatch(/Innsigelsen gjelder|varselet i /);
+        expect(teksten(r)).not.toMatch(/Innsigelsen gjelder|varselet i brev/);
       }
     );
   });

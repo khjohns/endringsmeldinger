@@ -165,7 +165,9 @@ it.each(['rigg_og_drift', 'produktivitet'])(
     const start = teksten.lastIndexOf(sen.betegnelse + '\t');
     const nestePost = teksten.indexOf('P2\t', start + 1);
     expect(teksten.slice(start, nestePost < 0 ? undefined : nestePost)).toContain(
-      'Særskilt varsel'
+      utgifter === 'rigg_og_drift'
+        ? 'Varsel om rigg og drift'
+        : 'Varsel om nedsatt produktivitet eller forstyrrelser'
     );
     const aksept = s.send('TE', {
       type: 'aksept',

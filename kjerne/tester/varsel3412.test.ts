@@ -438,7 +438,7 @@ describe('standpunkt etter punkt 34.1.2 i svaret på varselet (VS-U100)', () => 
     });
     const rad = svarPaaKravet(s, true);
     expect(laast(rad).join(' ')).toContain(
-      'Byggherren gir opp innsigelsen i brev 3 av 4. oktober 2026 og gjør ikke gjeldende at varselet i brev 2'
+      'Byggherren gir opp innsigelsen i brev 3 av 4. oktober 2026 mot varselet i brev 2'
     );
     expect(standpunkteneTilVarslene(s.u())).toContainEqual(
       expect.objectContaining({ hjemmel: '34.1.2', gjelder, iTide: true })

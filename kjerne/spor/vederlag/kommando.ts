@@ -1153,7 +1153,7 @@ function varselForKravposteneISvaret(s: Svar, u: Utledning): Record<string, Vars
   const krav =
     u.spor.vederlag.gjeldendeKrav?.id === s.gjelder
       ? u.spor.vederlag.gjeldendeKrav
-      : u.spor.vederlag.krav.find((k) => k.id === s.gjelder);
+      : alleKravene(u, 'vederlag').find((k) => k.id === s.gjelder);
   if (!krav) return {};
   const poster = kravposterI(krav);
   const omtalen = ({ betegnelse }: Kravpost, v: Kravpostvarsel | undefined): VarseletISvaret => {

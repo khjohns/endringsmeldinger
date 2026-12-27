@@ -1,12 +1,6 @@
 /** Fristens ordlyd i brev og i linjen for byggherrens standpunkt. */
 
-import {
-  BLANKETTENS_ORDLYD,
-  dager,
-  opplistet,
-  stor,
-  VARSELET_ETTER_33_4,
-} from '../../frosset/ordlyd.ts';
+import { BLANKETTENS_ORDLYD, dager, opplistet, stor } from '../../frosset/ordlyd.ts';
 import type { Setning } from '../../frosset/blankettdeler.ts';
 import type { Blankettledd } from '../../typer.ts';
 
@@ -55,7 +49,7 @@ export const FRISTLINJENS_ORDLYD = {
   spesifisertForSentMedDager: (fristene: string[]) =>
     `godkjent med ${opplistet(fristene)} (punkt 33.6.1)`,
   spesifisertForSentUtenDager: 'avslått (punkt 33.6.1)',
-  varseletKomITide: `${VARSELET_ETTER_33_4} kom i tide`,
+  varseletKomITide: `ingen innsigelse mot varselet etter punkt 33.4`,
   godkjent: (navn: string, antall: number) => `godkjent med ${dager(antall)} for frist ${navn}`,
   avslaatt: (navn: string) => `avslått for frist ${navn}`,
 };
@@ -160,12 +154,12 @@ export const FRISTEN_I_BLANKETTEN = {
   hvisDageneITide: (dagene: Blankettledd, iTillegg: boolean, del: Blankettledd, andre: number) =>
     [
       dagene,
-      ` hvis ${iTillegg ? 'i tillegg ' : ''}kravet om antall dager kom i tide (del `,
+      ` hvis ${iTillegg ? 'i tillegg ' : ''}innsigelsen etter punkt 33.6.1 ikke fører frem (del `,
       del,
       `). Antallet dager for ${andre === 1 ? 'den andre fristen' : 'de andre fristene'} er da det samme.`,
     ] satisfies Setning,
-  oevrigeISammendraget: 'Hvis kravet om antall dager kom i tide: ',
-  oevrigeITilleggISammendraget: 'Hvis også kravet om antall dager kom i tide: ',
+  oevrigeISammendraget: 'Hvis innsigelsen etter punkt 33.6.1 ikke fører frem: ',
+  oevrigeITilleggISammendraget: 'Hvis heller ikke innsigelsen etter punkt 33.6.1 fører frem: ',
   varseletISammendraget: 'Varselet om fristforlengelse',
 
   /** Det som må være riktig for at de neste delene skal gjelde (BL-3, BL-27, LV-U107). */
@@ -173,20 +167,21 @@ export const FRISTEN_I_BLANKETTEN = {
     '33.4': {
       foer: 'innsigelsen om for sent varsel etter punkt 33.4',
       etter: ' ikke fører frem',
-      hvis: `${VARSELET_ETTER_33_4} kom i tide`,
+      hvis: 'innsigelsen etter punkt 33.4 ikke fører frem',
     },
     '33.6.2': {
       foer: 'innsigelsen om for sent svar på forespørselen etter punkt 33.6.2',
       etter: ' ikke fører frem',
-      hvis: 'svaret på forespørselen etter punkt 33.6.2 kom i tide',
+      hvis: 'innsigelsen etter punkt 33.6.2 ikke fører frem',
     },
     hindring: {
       foer: 'forholdet har hindret fremdriften',
       hvis: 'forholdet har hindret fremdriften',
     },
     spesifisering: {
-      foer: 'kravet om antall dager kom i tide',
-      hvis: 'kravet om antall dager kom i tide',
+      foer: 'innsigelsen etter punkt 33.6.1',
+      etter: ' ikke fører frem',
+      hvis: 'innsigelsen etter punkt 33.6.1 ikke fører frem',
     },
   } satisfies Record<string, { foer: string; etter?: string; hvis: string }>,
 };
