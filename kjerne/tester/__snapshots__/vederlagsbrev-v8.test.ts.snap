@@ -1,0 +1,753 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`LD-2 – hele kravbrevet, svarbrevet og godtakelsen 1`] = `
+[
+  [
+    "1 Forholdet
+
+Påberopt i Brev 1 av 2. oktober 2026
+
+Forholdet Irregulær endring (NS 8407 punkt 32.1)",
+    "2 Varsler
+
+Totalentreprenøren varsler særskilt krav om justering av vederlaget for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid i P1 (punkt 34.1.3 annet og tredje ledd).",
+    "Totalentreprenøren varsler særskilt krav om justering av vederlaget for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid i P2 (punkt 34.1.3 annet og tredje ledd).",
+    "3 Vederlagsjustering
+
+Nr.	Kravpost	Oppgjør	Krevd
+P1	Betong Særskilt vederlagsjustering, punkt 34.1.3 annet ledd	Spesifisert tilbud punkt 34.2.1	120 000 kr
+P2	Armering Særskilt vederlagsjustering, punkt 34.1.3 annet ledd	Spesifisert tilbud punkt 34.2.1	80 000 kr
+	Sum krevd med fast beløp		200 000 kr",
+    "Totalentreprenørens begrunnelse",
+  ],
+  [
+    "1 Forholdet
+
+Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.",
+    "2 Innsigelser mot hele kravet
+
+Varselet punkt 34.1.2 annet ledd Byggherren gjør gjeldende at varselet kom for sent og at vederlagsjusteringen derfor begrenses.
+
+Innsigelsen gjelder ikke P1.",
+    "3 Vederlagsjustering
+
+Nr.	Kravpost	Krevd	Godkjent
+P1	Betong Særskilt vederlagsjustering, punkt 34.1.3 annet ledd	120 000 kr	Hvis innsigelsen etter punkt 34.1.3 fører fram: 40 000 kr
+P2	Armering Særskilt vederlagsjustering, punkt 34.1.3 annet ledd	80 000 kr	Hvis innsigelsen etter punkt 34.1.2 fører fram: Tapt",
+    "4 De enkelte kravpostene
+
+P1	Betong Særskilt vederlagsjustering, punkt 34.1.3 annet ledd	Spesifisert tilbud	Krevd 120 000 kr
+
+Særskilt varsel punkt 34.1.3 tredje ledd Byggherren gjør gjeldende at det særskilte varselet i kravet kom for sent og at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet.
+
+Svaret nedenfor for P1 gjelder bare dersom innsigelsen etter punkt 34.1.3 ikke fører fram.
+
+Oppgjør Byggherren godkjenner oppgjør som fast sum med beløpet som fremgår av svaret.
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.3 fører fram: 40 000 kr
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.3 ikke fører fram: 120 000 kr
+
+P2	Armering Særskilt vederlagsjustering, punkt 34.1.3 annet ledd	Spesifisert tilbud	Krevd 80 000 kr
+
+Oppgjør Byggherren godkjenner oppgjør som fast sum med beløpet som fremgår av svaret.
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.2 fører fram: Tapt
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.2 ikke fører fram: 80 000 kr",
+    "5 Forbehold
+
+Byggherrens forbehold",
+  ],
+  [
+    "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026.
+P1 Betong. Krevd: Spesifisert tilbud, 120 000 kr. Godtatt: 40 000 kr. Totalentreprenøren godtar innsigelsen etter punkt 34.1.3.
+P2 Armering. Krevd: Spesifisert tilbud, 80 000 kr. Godtatt: 0 kr. Totalentreprenøren godtar innsigelsen etter punkt 34.1.2.",
+  ],
+]
+`;
+
+exports[`LD-2-ikke-skrevet – hele kravbrevet, svarbrevet og godtakelsen 1`] = `
+[
+  [
+    "1 Forholdet
+
+Påberopt i Brev 1 av 2. oktober 2026
+
+Forholdet Irregulær endring (NS 8407 punkt 32.1)",
+    "2 Varsler
+
+Totalentreprenøren varsler særskilt krav om justering av vederlaget for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid i P1 (punkt 34.1.3 annet og tredje ledd).",
+    "Totalentreprenøren varsler særskilt krav om justering av vederlaget for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid i P2 (punkt 34.1.3 annet og tredje ledd).",
+    "3 Vederlagsjustering
+
+Nr.	Kravpost	Oppgjør	Krevd
+P1	Betong Særskilt vederlagsjustering, punkt 34.1.3 annet ledd	Spesifisert tilbud punkt 34.2.1	120 000 kr
+P2	Armering Særskilt vederlagsjustering, punkt 34.1.3 annet ledd	Spesifisert tilbud punkt 34.2.1	80 000 kr
+	Sum krevd med fast beløp		200 000 kr",
+    "Totalentreprenørens begrunnelse",
+  ],
+  [
+    "1 Forholdet
+
+Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.",
+    "2 Innsigelser mot hele kravet
+
+Varselet punkt 34.1.2 annet ledd Byggherren gjør gjeldende at varselet kom for sent og at kravet på vederlagsjustering derfor er tapt.",
+    "3 Vederlagsjustering
+
+Nr.	Kravpost	Krevd	Godkjent
+P1	Betong Særskilt vederlagsjustering, punkt 34.1.3 annet ledd	120 000 kr	Hvis innsigelsen etter punkt 34.1.2 og innsigelsen etter punkt 34.1.3 fører fram: Tapt
+P2	Armering Særskilt vederlagsjustering, punkt 34.1.3 annet ledd	80 000 kr	Hvis innsigelsen etter punkt 34.1.2 fører fram: Tapt",
+    "4 De enkelte kravpostene
+
+P1	Betong Særskilt vederlagsjustering, punkt 34.1.3 annet ledd	Spesifisert tilbud	Krevd 120 000 kr
+
+Særskilt varsel punkt 34.1.3 tredje ledd Byggherren gjør gjeldende at det særskilte varselet i kravet kom for sent og at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet.
+
+Svaret nedenfor for P1 gjelder bare dersom innsigelsen etter punkt 34.1.3 ikke fører fram.
+
+Oppgjør Byggherren godkjenner oppgjør som fast sum med beløpet som fremgår av svaret.
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.2 og innsigelsen etter punkt 34.1.3 fører fram: Tapt
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.2 ikke fører fram og innsigelsen etter punkt 34.1.3 fører fram: 40 000 kr
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.2 og innsigelsen etter punkt 34.1.3 ikke fører fram: 120 000 kr
+
+P2	Armering Særskilt vederlagsjustering, punkt 34.1.3 annet ledd	Spesifisert tilbud	Krevd 80 000 kr
+
+Oppgjør Byggherren godkjenner oppgjør som fast sum med beløpet som fremgår av svaret.
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.2 fører fram: Tapt
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.2 ikke fører fram: 80 000 kr",
+    "5 Forbehold
+
+Byggherrens forbehold",
+  ],
+  [
+    "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026.
+P1 Betong. Krevd: Spesifisert tilbud, 120 000 kr. Godtatt: 0 kr. Totalentreprenøren godtar innsigelsen etter punkt 34.1.2. Totalentreprenøren godtar innsigelsen etter punkt 34.1.3.
+P2 Armering. Krevd: Spesifisert tilbud, 80 000 kr. Godtatt: 0 kr. Totalentreprenøren godtar innsigelsen etter punkt 34.1.2.",
+  ],
+]
+`;
+
+exports[`RS-06 – hele kravbrevet og svarbrevet 1`] = `
+[
+  [
+    "1 Forholdet
+
+Påberopt i Brev 1 av 2. oktober 2026
+
+Forholdet Irregulær endring (NS 8407 punkt 32.1)",
+    "2 Vederlagsjustering
+
+Totalentreprenøren varsler krav om justering av enhetsprisene for P1 (punkt 34.3.3 første ledd).",
+    "Totalentreprenøren krever justering av vederlaget.
+
+Nr.	Kravpost	Oppgjør	Krevd
+P1	Graving 100 kr per tonn	Justerte enhetspriser punkt 34.3.2	Etter enhetspriser
+
+Kravet for P1 er ikke et tilbud, fordi P1 gjøres opp etter en beregningsregel.",
+    "Totalentreprenørens begrunnelse",
+  ],
+  [
+    "1 Forholdet
+
+Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.",
+    "2 Vederlagsjustering
+
+P1	Graving 100 kr per tonn	Justerte enhetspriser	Etter enhetspriser
+
+Særskilt varsel punkt 34.1.3 tredje ledd Byggherren gjør gjeldende at det særskilte varselet kom for sent og at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet.
+
+Oppgjør Byggherren godtar oppgjør etter kontraktens enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.
+
+Varsel om justerte enhetspriser punkt 34.3.3 første ledd Byggherren gjør gjeldende at varselet i kravet kom for sent og at totalentreprenøren derfor bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til.
+
+Svaret nedenfor for P1 gjelder bare dersom innsigelsen etter punkt 34.3.3 ikke fører fram.
+
+Justering av enhetsprisene punkt 34.3.2 Byggherren godtar at enhetsprisene justeres. Godkjenningen omfatter ikke priser, mengder eller beløp.
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.3 og innsigelsen etter punkt 34.3.3 fører fram: Justerte enhetspriser, uten påløpte utgifter etter punkt 34.1.3, begrenset til slik justering byggherren måtte forstå etter punkt 34.3.3
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.3 ikke fører fram og innsigelsen etter punkt 34.3.3 fører fram: Justerte enhetspriser, begrenset til slik justering byggherren måtte forstå etter punkt 34.3.3
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.3 og innsigelsen etter punkt 34.3.3 ikke fører fram: Justerte enhetspriser",
+    "3 Forbehold
+
+Byggherrens forbehold",
+  ],
+  [
+    "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026.
+P1 Graving. Krevd: Justerte enhetspriser. Godtatt: Justerte enhetspriser, uten påløpte utgifter etter punkt 34.1.3, begrenset til slik justering byggherren måtte forstå etter punkt 34.3.3. Enhetspris: 100 kr per tonn. Totalentreprenøren godtar innsigelsen etter punkt 34.1.3. Totalentreprenøren godtar innsigelsen etter punkt 34.3.3.",
+  ],
+]
+`;
+
+exports[`RS-08 – hele kravbrevet og svarbrevet 1`] = `
+[
+  [
+    "1 Forholdet
+
+Påberopt i Brev 1 av 2. oktober 2026
+
+Forholdet Irregulær endring (NS 8407 punkt 32.1)",
+    "2 Vederlagsjustering
+
+Totalentreprenøren varsler krav om justering av enhetsprisene for P1 (punkt 34.3.3 første ledd).",
+    "Totalentreprenøren krever justering av vederlaget.
+
+Nr.	Kravpost	Oppgjør	Krevd
+P1	Graving 100 kr per tonn	Justerte enhetspriser punkt 34.3.2	Etter enhetspriser
+
+Kravet for P1 er ikke et tilbud, fordi P1 gjøres opp etter en beregningsregel.",
+    "Totalentreprenørens begrunnelse",
+  ],
+  [
+    "1 Forholdet
+
+Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.",
+    "2 Innsigelser mot hele kravet
+
+Varselet punkt 34.1.2 annet ledd Byggherren gjør gjeldende at varselet kom for sent og at kravet på vederlagsjustering derfor er tapt.",
+    "3 Vederlagsjustering
+
+P1	Graving 100 kr per tonn	Justerte enhetspriser	Etter enhetspriser
+
+Særskilt varsel punkt 34.1.3 tredje ledd Byggherren gjør gjeldende at det særskilte varselet kom for sent og at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet.
+
+Oppgjør Byggherren godtar oppgjør etter kontraktens enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.
+
+Varsel om justerte enhetspriser punkt 34.3.3 første ledd Byggherren gjør gjeldende at varselet i kravet kom for sent og at totalentreprenøren derfor bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til.
+
+Svaret nedenfor for P1 gjelder bare dersom innsigelsen etter punkt 34.3.3 ikke fører fram.
+
+Justering av enhetsprisene punkt 34.3.2 Byggherren godtar at enhetsprisene justeres. Godkjenningen omfatter ikke priser, mengder eller beløp.
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.2, innsigelsen etter punkt 34.1.3 og innsigelsen etter punkt 34.3.3 fører fram: Tapt
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.2 ikke fører fram og innsigelsen etter punkt 34.1.3 og innsigelsen etter punkt 34.3.3 fører fram: Justerte enhetspriser, uten påløpte utgifter etter punkt 34.1.3, begrenset til slik justering byggherren måtte forstå etter punkt 34.3.3
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.2 og innsigelsen etter punkt 34.1.3 ikke fører fram og innsigelsen etter punkt 34.3.3 fører fram: Justerte enhetspriser, begrenset til slik justering byggherren måtte forstå etter punkt 34.3.3
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.2, innsigelsen etter punkt 34.1.3 og innsigelsen etter punkt 34.3.3 ikke fører fram: Justerte enhetspriser",
+    "4 Forbehold
+
+Byggherrens forbehold",
+  ],
+  [
+    "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026.
+P1 Graving. Krevd: Justerte enhetspriser. Godtatt: Tapt. Enhetspris: 100 kr per tonn. Totalentreprenøren godtar innsigelsen etter punkt 34.1.2. Totalentreprenøren godtar innsigelsen etter punkt 34.1.3. Totalentreprenøren godtar innsigelsen etter punkt 34.3.3.",
+  ],
+]
+`;
+
+exports[`RS-17 – varslene og hele kravbrevet, svarbrevet og godtakelsen 1`] = `
+[
+  [
+    "1 Forholdet
+
+Påberopt i Brev 1 av 2. oktober 2026
+
+Forholdet Irregulær endring (NS 8407 punkt 32.1)",
+    "2 Varsler
+
+Totalentreprenøren varslet i brev 2 av 3. oktober 2026 krav om justering av enhetsprisene for P1 (punkt 34.3.3 første ledd). Varselet gjelder «Sommerarbeid».
+
+Totalentreprenøren varslet i brev 3 av 4. oktober 2026 krav om justering av enhetsprisene for P1 (punkt 34.3.3 første ledd). Varselet gjelder «Vinterarbeid».",
+    "3 Vederlagsjustering
+
+Nr.	Kravpost	Oppgjør	Krevd
+P1	Graving 100 kr per tonn	Justerte enhetspriser punkt 34.3.2	Etter enhetspriser
+
+Kravet for P1 er ikke et tilbud, fordi P1 gjøres opp etter en beregningsregel.",
+    "Totalentreprenørens begrunnelse",
+  ],
+  [
+    "1 Forholdet
+
+Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.",
+    "2 Vederlagsjustering
+
+P1	Graving 100 kr per tonn	Justerte enhetspriser	Etter enhetspriser
+
+Oppgjør Byggherren godtar oppgjør etter kontraktens enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.
+
+Varsel om justerte enhetspriser punkt 34.3.3 første ledd Byggherren gjør gjeldende at varselet i brev 2 av 3. oktober 2026 kom for sent og at totalentreprenøren derfor bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til. Innsigelsen gjelder bare varselet om «Sommerarbeid».
+
+Svaret nedenfor for P1 gjelder bare dersom innsigelsen etter punkt 34.3.3 ikke fører fram.
+
+Justering av enhetsprisene punkt 34.3.2 Byggherren godtar at enhetsprisene justeres. Godkjenningen omfatter ikke priser, mengder eller beløp.
+
+Oppgjør Hvis innsigelsen etter punkt 34.3.3 fører fram: Justerte enhetspriser, begrenset til slik justering byggherren måtte forstå etter punkt 34.3.3
+
+Oppgjør Hvis innsigelsen etter punkt 34.3.3 ikke fører fram: Justerte enhetspriser",
+    "3 Forbehold
+
+Byggherrens forbehold",
+  ],
+  [
+    "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-05 av 6. oktober 2026.
+P1 Graving. Krevd: Justerte enhetspriser. Godtatt: Justerte enhetspriser, begrenset til slik justering byggherren måtte forstå etter punkt 34.3.3. Enhetspris: 100 kr per tonn. Totalentreprenøren godtar innsigelsen etter punkt 34.3.3 mot brev K201-KOE-017-02 av 3. oktober 2026.",
+  ],
+]
+`;
+
+exports[`RS-22 – hele kravbrevet og svarbrevet 1`] = `
+[
+  [
+    "1 Forholdet
+
+Påberopt i Brev 1 av 2. oktober 2026
+
+Forholdet Irregulær endring (NS 8407 punkt 32.1)",
+    "2 Vederlagsjustering
+
+Totalentreprenøren varsler at arbeidet i P1 utføres som regningsarbeid (punkt 34.4).",
+    "Totalentreprenøren krever justering av vederlaget.
+
+Nr.	Kravpost	Oppgjør	Krevd
+P1	Rigging	Regningsarbeid punkt 34.4	Etter regning
+
+Kravet for P1 er ikke et tilbud, fordi P1 gjøres opp etter en beregningsregel.",
+    "Totalentreprenørens begrunnelse",
+  ],
+  [
+    "1 Forholdet
+
+Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.",
+    "2 Vederlagsjustering
+
+P1	Rigging	Regningsarbeid	Etter regning
+
+Særskilt varsel punkt 34.1.3 tredje ledd Byggherren gjør gjeldende at det særskilte varselet kom for sent og at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet.
+
+Oppgjør Byggherren godtar regningsarbeid. Byggherren er enig i at det ikke foreligger anvendelige enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.3 fører fram: Regningsarbeid, uten påløpte utgifter etter punkt 34.1.3
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.3 ikke fører fram: Regningsarbeid",
+    "3 Forbehold
+
+Byggherrens forbehold",
+  ],
+  [
+    "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026.
+P1 Rigging. Krevd: Regningsarbeid. Godtatt: Regningsarbeid, uten påløpte utgifter etter punkt 34.1.3. Totalentreprenøren godtar innsigelsen etter punkt 34.1.3.",
+  ],
+]
+`;
+
+exports[`RS-23 – hele kravbrevet og svarbrevet 1`] = `
+[
+  [
+    "1 Forholdet
+
+Påberopt i Brev 1 av 2. oktober 2026
+
+Forholdet Irregulær endring (NS 8407 punkt 32.1)",
+    "2 Vederlagsjustering
+
+Totalentreprenøren varsler krav om justering av enhetsprisene for P1 (punkt 34.3.3 første ledd).",
+    "Totalentreprenøren krever justering av vederlaget.
+
+Nr.	Kravpost	Oppgjør	Krevd
+P1	Graving 100 kr per tonn	Justerte enhetspriser punkt 34.3.2	Etter enhetspriser
+
+Kravet for P1 er ikke et tilbud, fordi P1 gjøres opp etter en beregningsregel.",
+    "Totalentreprenørens begrunnelse",
+  ],
+  [
+    "1 Forholdet
+
+Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.",
+    "2 Vederlagsjustering
+
+P1	Graving 100 kr per tonn	Justerte enhetspriser	Etter enhetspriser
+
+Oppgjør Byggherren godtar oppgjør etter kontraktens enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.
+
+Varsel om justerte enhetspriser punkt 34.3.3 første ledd Byggherren gjør gjeldende at varselet i kravet kom for sent og at totalentreprenøren derfor bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til.
+
+Svaret nedenfor for P1 gjelder bare dersom innsigelsen etter punkt 34.3.3 ikke fører fram.
+
+Justering av enhetsprisene punkt 34.3.2 Byggherren godtar at enhetsprisene justeres. Godkjenningen omfatter ikke priser, mengder eller beløp.
+
+Oppgjør Hvis innsigelsen etter punkt 34.3.3 fører fram: Justerte enhetspriser, begrenset til slik justering byggherren måtte forstå etter punkt 34.3.3
+
+Oppgjør Hvis innsigelsen etter punkt 34.3.3 ikke fører fram: Justerte enhetspriser",
+    "3 Forbehold
+
+Byggherrens forbehold",
+  ],
+  [
+    "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026.
+P1 Graving. Krevd: Justerte enhetspriser. Godtatt: Justerte enhetspriser, begrenset til slik justering byggherren måtte forstå etter punkt 34.3.3. Enhetspris: 100 kr per tonn. Totalentreprenøren godtar innsigelsen etter punkt 34.3.3.",
+  ],
+]
+`;
+
+exports[`RS-28 – hele kravbrevet og svarbrevet 1`] = `
+[
+  [
+    "1 Forholdet
+
+Påberopt i Brev 1 av 2. oktober 2026
+
+Forholdet Irregulær endring (NS 8407 punkt 32.1)",
+    "2 Vederlagsjustering
+
+Nr.	Kravpost	Oppgjør	Krevd
+P1	Graving	Enhetspriser punkt 34.3.1	Etter enhetspriser
+
+Kravet for P1 er ikke et tilbud, fordi P1 gjøres opp etter en beregningsregel.",
+    "Totalentreprenørens begrunnelse",
+  ],
+  [
+    "1 Forholdet
+
+Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.",
+    "2 Vederlagsjustering
+
+P1	Graving	Enhetspriser	Etter enhetspriser
+
+Særskilt varsel punkt 34.1.3 tredje ledd Byggherren gjør gjeldende at det særskilte varselet kom for sent og at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet.
+
+Oppgjør Byggherren godtar oppgjør etter kontraktens enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.3 fører fram: Kontraktens enhetspriser, uten påløpte utgifter etter punkt 34.1.3
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.3 ikke fører fram: Kontraktens enhetspriser",
+    "3 Forbehold
+
+Byggherrens forbehold",
+  ],
+  [
+    "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026.
+P1 Graving. Krevd: Kontraktens enhetspriser. Godtatt: Kontraktens enhetspriser, uten påløpte utgifter etter punkt 34.1.3. Totalentreprenøren godtar innsigelsen etter punkt 34.1.3.",
+  ],
+]
+`;
+
+exports[`RS-31 – hele kravbrevet og svarbrevet 1`] = `
+[
+  [
+    "1 Forholdet
+
+Påberopt i Brev 1 av 2. oktober 2026
+
+Forholdet Irregulær endring (NS 8407 punkt 32.1)",
+    "2 Vederlagsjustering
+
+Totalentreprenøren varsler krav om justering av enhetsprisene for P1 (punkt 34.3.3 første ledd).",
+    "Totalentreprenøren krever justering av vederlaget.
+
+Nr.	Kravpost	Oppgjør	Krevd
+P1	Graving 100 kr per tonn	Justerte enhetspriser punkt 34.3.2	Etter enhetspriser
+
+Kravet for P1 er ikke et tilbud, fordi P1 gjøres opp etter en beregningsregel.",
+    "Totalentreprenørens begrunnelse",
+  ],
+  [
+    "1 Forholdet
+
+Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.",
+    "2 Vederlagsjustering
+
+P1	Graving 100 kr per tonn	Justerte enhetspriser	Etter enhetspriser
+
+Oppgjør Byggherren godtar ikke oppgjør etter kontraktens enhetspriser og mener at P1 skal gjøres opp som regningsarbeid (punkt 34.4). Regningsarbeid
+
+Svaret nedenfor for P1 gjelder bare dersom oppgjør etter enhetspriser legges til grunn.
+
+Varsel om justerte enhetspriser punkt 34.3.3 første ledd Byggherren gjør gjeldende at varselet i kravet kom for sent og at totalentreprenøren derfor uansett bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til.
+
+Svaret nedenfor for P1 gjelder bare dersom oppgjør etter enhetspriser legges til grunn og innsigelsen etter punkt 34.3.3 ikke fører fram.
+
+Justering av enhetsprisene punkt 34.3.2 Byggherren godtar at enhetsprisene justeres. Godkjenningen omfatter ikke priser, mengder eller beløp.
+
+Oppgjør Hvis innsigelsen mot kravets oppgjørsform og innsigelsen etter punkt 34.3.3 fører fram: Regningsarbeid
+
+Oppgjør Hvis innsigelsen mot kravets oppgjørsform ikke fører fram og innsigelsen etter punkt 34.3.3 fører fram: Justerte enhetspriser, begrenset til slik justering byggherren måtte forstå etter punkt 34.3.3
+
+Oppgjør Hvis innsigelsen mot kravets oppgjørsform og innsigelsen etter punkt 34.3.3 ikke fører fram: Justerte enhetspriser",
+    "3 Forbehold
+
+Byggherrens forbehold",
+  ],
+  [
+    "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026.
+P1 Graving. Krevd: Justerte enhetspriser. Godtatt: Regningsarbeid. Enhetspris: 100 kr per tonn. Totalentreprenøren godtar innsigelsen etter punkt 34.3.3.",
+  ],
+]
+`;
+
+exports[`RS-45 – hele kravbrevet og svarbrevet 1`] = `
+[
+  [
+    "1 Forholdet
+
+Påberopt i Brev 1 av 2. oktober 2026
+
+Forholdet Irregulær endring (NS 8407 punkt 32.1)",
+    "2 Vederlagsjustering
+
+Totalentreprenøren varsler krav om justering av enhetsprisene for P1 (punkt 34.3.3 første ledd).",
+    "Totalentreprenøren krever justering av vederlaget.
+
+Nr.	Kravpost	Oppgjør	Krevd
+P1	Graving 100 kr per tonn	Justerte enhetspriser punkt 34.3.2	Etter enhetspriser
+
+Kravet for P1 er ikke et tilbud, fordi P1 gjøres opp etter en beregningsregel.",
+    "Totalentreprenørens begrunnelse",
+  ],
+  [
+    "1 Forholdet
+
+Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.",
+    "2 Vederlagsjustering
+
+P1	Graving 100 kr per tonn	Justerte enhetspriser	Etter enhetspriser
+
+Oppgjør Byggherren godtar oppgjør etter kontraktens enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.
+
+Justering av enhetsprisene punkt 34.3.2 Byggherren bestrider at enhetsprisene skal justeres og mener at P1 skal gjøres opp etter kontraktens enhetspriser.
+
+Svaret nedenfor for P1 gjelder bare dersom enhetsprisene likevel skal justeres.
+
+Varsel om justerte enhetspriser punkt 34.3.3 første ledd Byggherren gjør gjeldende at varselet i kravet kom for sent og at totalentreprenøren derfor uansett bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til.
+
+Oppgjør Hvis avslaget på justeringen av enhetsprisene og innsigelsen etter punkt 34.3.3 fører fram: Kontraktens enhetspriser
+
+Oppgjør Hvis avslaget på justeringen av enhetsprisene ikke fører fram og innsigelsen etter punkt 34.3.3 fører fram: Justerte enhetspriser, begrenset til slik justering byggherren måtte forstå etter punkt 34.3.3
+
+Oppgjør Hvis avslaget på justeringen av enhetsprisene og innsigelsen etter punkt 34.3.3 ikke fører fram: Byggherren har ikke tatt stilling til oppgjøret",
+    "3 Forbehold
+
+Byggherrens forbehold",
+  ],
+  [
+    "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026.
+P1 Graving. Krevd: Justerte enhetspriser. Godtatt: Kontraktens enhetspriser. Enhetspris: 100 kr per tonn. Totalentreprenøren godtar innsigelsen etter punkt 34.3.3.",
+  ],
+]
+`;
+
+exports[`RS-46 – hele kravbrevet og svarbrevet 1`] = `
+[
+  [
+    "1 Forholdet
+
+Påberopt i Brev 1 av 2. oktober 2026
+
+Forholdet Irregulær endring (NS 8407 punkt 32.1)",
+    "2 Vederlagsjustering
+
+Totalentreprenøren varsler krav om justering av enhetsprisene for P1 (punkt 34.3.3 første ledd).",
+    "Totalentreprenøren krever justering av vederlaget.
+
+Nr.	Kravpost	Oppgjør	Krevd
+P1	Graving 100 kr per tonn	Justerte enhetspriser punkt 34.3.2	Etter enhetspriser
+
+Kravet for P1 er ikke et tilbud, fordi P1 gjøres opp etter en beregningsregel.",
+    "Totalentreprenørens begrunnelse",
+  ],
+  [
+    "1 Forholdet
+
+Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.",
+    "2 Innsigelser mot hele kravet
+
+Varselet punkt 34.1.2 annet ledd Byggherren gjør gjeldende at varselet kom for sent og at kravet på vederlagsjustering derfor er tapt.",
+    "3 Vederlagsjustering
+
+P1	Graving 100 kr per tonn	Justerte enhetspriser	Etter enhetspriser
+
+Særskilt varsel punkt 34.1.3 tredje ledd Byggherren gjør gjeldende at det særskilte varselet kom for sent og at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet.
+
+Oppgjør Byggherren godtar oppgjør etter kontraktens enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.
+
+Justering av enhetsprisene punkt 34.3.2 Byggherren bestrider at enhetsprisene skal justeres og mener at P1 skal gjøres opp etter kontraktens enhetspriser.
+
+Svaret nedenfor for P1 gjelder bare dersom enhetsprisene likevel skal justeres.
+
+Varsel om justerte enhetspriser punkt 34.3.3 første ledd Byggherren gjør gjeldende at varselet i kravet kom for sent og at totalentreprenøren derfor uansett bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til.
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.2, avslaget på justeringen av enhetsprisene, innsigelsen etter punkt 34.1.3 og innsigelsen etter punkt 34.3.3 fører fram: Tapt
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.2 ikke fører fram og avslaget på justeringen av enhetsprisene, innsigelsen etter punkt 34.1.3 og innsigelsen etter punkt 34.3.3 fører fram: Kontraktens enhetspriser, uten påløpte utgifter etter punkt 34.1.3
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.2 og avslaget på justeringen av enhetsprisene ikke fører fram og innsigelsen etter punkt 34.1.3 og innsigelsen etter punkt 34.3.3 fører fram: Justerte enhetspriser, uten påløpte utgifter etter punkt 34.1.3, begrenset til slik justering byggherren måtte forstå etter punkt 34.3.3
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.2, avslaget på justeringen av enhetsprisene og innsigelsen etter punkt 34.1.3 ikke fører fram og innsigelsen etter punkt 34.3.3 fører fram: Justerte enhetspriser, begrenset til slik justering byggherren måtte forstå etter punkt 34.3.3
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.2, avslaget på justeringen av enhetsprisene, innsigelsen etter punkt 34.1.3 og innsigelsen etter punkt 34.3.3 ikke fører fram: Byggherren har ikke tatt stilling til oppgjøret",
+    "4 Forbehold
+
+Byggherrens forbehold",
+  ],
+  [
+    "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026.
+P1 Graving. Krevd: Justerte enhetspriser. Godtatt: Tapt. Enhetspris: 100 kr per tonn. Totalentreprenøren godtar innsigelsen etter punkt 34.1.2. Totalentreprenøren godtar innsigelsen etter punkt 34.1.3. Totalentreprenøren godtar innsigelsen etter punkt 34.3.3.",
+  ],
+]
+`;
+
+exports[`RS-60 – hele kravbrevet og svarbrevet 1`] = `
+[
+  [
+    "1 Forholdet
+
+Påberopt i Brev 1 av 2. oktober 2026
+
+Forholdet Irregulær endring (NS 8407 punkt 32.1)",
+    "2 Vederlagsjustering
+
+Totalentreprenøren varsler krav om justering av enhetsprisene for P1 (punkt 34.3.3 første ledd).",
+    "Totalentreprenøren krever justering av vederlaget.
+
+Nr.	Kravpost	Oppgjør	Krevd
+P1	Graving 100 kr per tonn	Justerte enhetspriser punkt 34.3.2	Etter enhetspriser
+
+Kravet for P1 er ikke et tilbud, fordi P1 gjøres opp etter en beregningsregel.",
+    "Totalentreprenørens begrunnelse",
+  ],
+  [
+    "1 Forholdet
+
+Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.",
+    "2 Vederlagsjustering
+
+P1	Graving 100 kr per tonn	Justerte enhetspriser	Etter enhetspriser
+
+Oppgjør Byggherren bestrider at enhetsprisene skal justeres og mener at P1 skal gjøres opp etter kontraktens enhetspriser. Byggherren krever at totalentreprenøren gir et spesifisert tilbud for P1 (punkt 34.2.1 første ledd). Enhetspriser
+
+Svaret nedenfor for P1 gjelder bare dersom justerte enhetspriser legges til grunn.
+
+Varsel om justerte enhetspriser punkt 34.3.3 første ledd Byggherren gjør gjeldende at varselet i kravet kom for sent og at totalentreprenøren derfor uansett bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til.
+
+Oppgjør Hvis avslaget på justeringen av enhetsprisene og innsigelsen etter punkt 34.3.3 fører fram: Kontraktens enhetspriser
+
+Oppgjør Hvis avslaget på justeringen av enhetsprisene ikke fører fram og innsigelsen etter punkt 34.3.3 fører fram: Justerte enhetspriser, begrenset til slik justering byggherren måtte forstå etter punkt 34.3.3
+
+Oppgjør Hvis avslaget på justeringen av enhetsprisene og innsigelsen etter punkt 34.3.3 ikke fører fram: Byggherren har ikke tatt stilling til oppgjøret
+
+Kravposten venter på spesifisert tilbud og er ikke avgjort.",
+    "3 Forbehold
+
+Byggherrens forbehold",
+  ],
+  [
+    "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026.
+P1 Graving. Krevd: Justerte enhetspriser. Godtatt: Venter på spesifisert tilbud. Kravposten er ikke avgjort. Enhetspris: 100 kr per tonn. Totalentreprenøren godtar innsigelsen etter punkt 34.3.3.",
+  ],
+]
+`;
+
+exports[`SU-10 – delvis godtakelse og nytt fullt svar 1`] = `
+[
+  [
+    "1 Forholdet
+
+Påberopt i Brev 1 av 2. oktober 2026
+
+Forholdet Irregulær endring (NS 8407 punkt 32.1)
+
+Tidligere svar I brev 2 av 3. oktober 2026 ga byggherren endringsordre for forholdet.",
+    "2 Vederlagsjustering
+
+Nr.	Kravpost	Oppgjør	Krevd
+P1	Betong	Spesifisert tilbud punkt 34.2.1	120 000 kr",
+    "Totalentreprenørens begrunnelse",
+  ],
+  [
+    "1 Forholdet
+
+Tidligere svar I brev 2 av 3. oktober 2026 ga byggherren endringsordre for forholdet.",
+    "2 Vederlagsjustering
+
+P1	Betong	Spesifisert tilbud	Krevd 120 000 kr
+
+Oppgjør Byggherren godkjenner oppgjør som fast sum med beløpet som fremgår av svaret.
+
+Oppgjør 60 000 kr",
+    "3 Forbehold
+
+Byggherrens forbehold",
+  ],
+  [
+    "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-04 av 5. oktober 2026.
+P1 Betong. Krevd: Spesifisert tilbud, 120 000 kr. Godtatt: 60 000 kr.",
+  ],
+  [
+    "1 Forholdet
+
+Tidligere svar I brev 2 av 3. oktober 2026 ga byggherren endringsordre for forholdet.",
+    "2 Vederlagsjustering
+
+Dette er byggherrens nye svar. Byggherrens forrige svar står i brev 4 av 5. oktober 2026.
+
+P1	Betong	Spesifisert tilbud	Krevd 120 000 kr
+
+Oppgjør Byggherren godkjenner oppgjør som fast sum med beløpet som fremgår av svaret.
+
+Oppgjør 120 000 kr
+
+Totalentreprenøren må godta dette svaret.",
+    "3 Forbehold
+
+Byggherrens forbehold",
+  ],
+  [
+    "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-06 av 7. oktober 2026.
+P1 Betong. Krevd: Spesifisert tilbud, 120 000 kr. Godtatt: 120 000 kr.",
+  ],
+]
+`;
+
+exports[`SU-18 – det korte brevet etter svaret 1`] = `
+[
+  [
+    "1 Forholdet
+
+Påberopt i Brev 1 av 2. oktober 2026
+
+Forholdet Irregulær endring (NS 8407 punkt 32.1)",
+    "2 Vederlagsjustering
+
+Nr.	Kravpost	Oppgjør	Krevd
+P1	Betong	Spesifisert tilbud punkt 34.2.1	120 000 kr",
+    "Totalentreprenørens begrunnelse",
+  ],
+  [
+    "1 Forholdet
+
+Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.",
+    "2 Innsigelser mot hele kravet
+
+Varselet punkt 34.1.2 annet ledd Byggherren gjør gjeldende at varselet kom for sent og at kravet på vederlagsjustering derfor er tapt.",
+    "3 Vederlagsjustering
+
+P1	Betong	Spesifisert tilbud	Krevd 120 000 kr
+
+Oppgjør Byggherren godkjenner oppgjør som fast sum med beløpet som fremgår av svaret.
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.2 fører fram: Tapt
+
+Oppgjør Hvis innsigelsen etter punkt 34.1.2 ikke fører fram: 120 000 kr",
+    "4 Forbehold
+
+Byggherrens forbehold",
+  ],
+  [
+    "Kravet om vederlagsjustering i brev K201-KOE-017-02 av 3. oktober 2026 bygger også på varselet etter NS 8407 punkt 34.1.2 i totalentreprenørens brev av 1. oktober 2026.",
+  ],
+  [
+    "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026.
+P1 Betong. Krevd: Spesifisert tilbud, 120 000 kr. Godtatt: 0 kr. Totalentreprenøren godtar innsigelsen etter punkt 34.1.2.",
+  ],
+]
+`;

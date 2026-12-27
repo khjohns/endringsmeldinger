@@ -10,15 +10,14 @@ import {
   standpunktsledd,
   type Blankettbygger,
   type Blankettdel,
-  type Delnavn,
   type Forutsetning,
   type Setning,
 } from '../../frosset/blankettdeler.ts';
 import { bestemmelsen, innsigelsesnoekkel } from '../../format/blanketten.ts';
 import { kjenteVarslerISpor, kravMedVarselendringer } from '../../format/varselendringer.ts';
-import { BREVTEKSTENS_ORDLYD, liste, liten, punktum, skillet, stor } from '../../frosset/ordlyd.ts';
+import { BREVTEKSTENS_ORDLYD, liste, punktum, skillet, stor } from '../../frosset/ordlyd.ts';
+import { formrekkefolgen } from '../../regler/vederlag.ts';
 import { beloep, tilTall, type Oere } from '../../regler/beloep.ts';
-import { varseletForKravposten } from './utledning.ts';
 import {
   eksMva,
   KanIkkeUttrykkes,
@@ -29,7 +28,6 @@ import {
   gjelderAnnetVarsel,
   utelates,
   varseletIEtAnnetBrev,
-  varselnoekkelen,
   varseletErVedlagt,
   type Tema,
   type Kravsporsbrevtekst,
@@ -64,6 +62,7 @@ import {
   krevdIVederlaget,
   beloepeneILagene,
   vederlagskravetErAvslaatt,
+  utregningIVederlaget,
   erKravetSelv,
   innholdIVederlaget,
   vederlagsvarsleneI,
@@ -88,7 +87,6 @@ import type {
   BestridtUtsagn,
   Beregningsregel,
   Blankettcelle,
-  Blankettkolonne,
   Blankettledd,
   Blankettradrute,
   Blankettrute,
@@ -100,6 +98,8 @@ import type {
   Svar,
   Utsagn,
   Virkning,
+  GodtattOppgjoer,
+  Kravsutfall,
 } from '../../typer.ts';
 
 // ---------- Brevteksten (LV-U4) ----------
@@ -187,40 +187,6 @@ export const posteneIOversikten = (krav: Krav): PostenIOversikten[] =>
  * Ordet for en oppgjørsform etter en beregningsregel i cellen for en post uten fast beløp (V10 i
  * brevform C). En post med tilbud har et beløp, eller et standpunkt som ikke kan stå uten.
  */
-function ordetForOppgjoersformen(p: PostenIOversikten, form: Oppgjoersform | undefined): string {
-  if (!form || form === 'tilbud')
-    throw new KanIkkeUttrykkes(`tabellen har ikke et beløp for ${p.navn}`);
-  return svarordlyd.oppgjoersformICellen[form];
-}
-
-/**
- * Cellen i svaret for en post uten godkjent beløp: oppgjørsformen byggherren godtar eller mener,
- * eller at byggherren krever et spesifisert tilbud uten å si hvilken oppgjørsform byggherren
- * mener (KA-U69).
- */
-function standpunktetTilFormen(p: PostenIOversikten, standpunkter: readonly Standpunkt[]) {
-  const form = standpunkter.find(
-    (s): s is Extract<Standpunkt, { art: 'oppgjoersform' }> =>
-      s.art === 'oppgjoersform' && s.gjelder === postenId(p)
-  );
-  if (!form)
-    throw new KanIkkeUttrykkes(`svaret har ikke standpunkt til oppgjørsformen for ${p.navn}`);
-  return form;
-}
-
-function cellenUtenBeloep(
-  p: PostenIOversikten,
-  form: Extract<Standpunkt, { art: 'oppgjoersform' }>
-): string {
-  if (form.aksepterer) return ordetForOppgjoersformen(p, p.oppgjoersform);
-  if (form.oensketJustert) return svarordlyd.justerteEnhetspriser;
-  return form.oensket
-    ? ordetForOppgjoersformen(p, form.oensket)
-    : form.kreverTilbud
-      ? svarordlyd.tilbudKrevesICellen
-      : svarordlyd.avslaattICellen;
-}
-
 /** Brevet eller dokumentet varselet `id` i vederlaget står i. */
 export function stedetForVarsel(id: string, j: Journalen): string {
   const h =
@@ -816,13 +782,8 @@ type Postinnsigelse = Forutsetning & { lag: number };
 /** Det svaret sier om én post: det i tabellen, det andre tallet eller standpunktet, og rutene. */
 interface Postsvaret {
   p: PostenIOversikten;
-  /** Beløpet i svaret, som summen regnes av, eller `null` uten et beløp (LV-U108). */
-  beloep: Oere | null;
   svaret: Blankettledd[];
-  /** Svaret hvis varselet etter punkt 34.1.3 kom i tide (BL-5). */
-  hvisITide: Blankettledd[] | null;
   ruter: Blankettradrute[];
-  standpunkter: readonly Standpunkt[];
 }
 
 /** Det standpunktene i svaret leses med: svaret, kravet og forutsetningene som gjelder alle postene. */
@@ -839,23 +800,33 @@ const derfor = (uansett: boolean) => BREVTEKSTENS_ORDLYD.derfor(uansett);
  * Det rettidigheten gjelder, med brevet eller dokumentet når varselet står et annet sted enn i kravet.
  */
 function omVarselet(p: Rettidighet, varselet: string, { krav, b }: Svarsammenhengen): Setning {
-  const { j, saken } = b.t;
   if (!krav) return [varselet];
-  const omtale = saken.varseletISvaret[varselnoekkelen(p.gjelder, p.hjemmel)];
-  if (!omtale && p.hjemmel === '34.1.3') return [varselet];
-  const { krav: varsel, sendt } = omtale ?? { krav: p.gjelder };
-  if (sendt !== undefined)
-    return BLANKETT.varseletI(varselet, b.brevet(varsel, undefined, { sendt }));
-  const iKravet = j.dokumentMed(varsel)?.id === krav.dokument;
-  return BLANKETT.varseletI(varselet, iKravet ? null : b.brevetMed(varsel));
+  const varslene =
+    p.hjemmel === '34.1.2'
+      ? (innholdIVederlaget(krav).viser_til ?? [])
+      : (kravposterI(krav).find((k) => k.id === p.gjelder)?.varsler ?? []).filter(
+          (v) => v.hjemmel === p.hjemmel
+        );
+  const valgte = varslene.filter((v) => !p.motVarslene || p.motVarslene.includes(v.id));
+  const steder: Setning[] = valgte.map((v) => {
+    if (erKravetSelv(v, krav.dokument)) return ['i kravet'];
+    const h = v.henvisning;
+    return [
+      'i ',
+      'dokument' in h
+        ? b.brevet(h.dokument, undefined, { sendt: h.dato })
+        : b.brevet(h.hendelse, h.element),
+    ];
+  });
+  if (!steder.length && p.hjemmel === '34.1.2') {
+    const omtale = b.t.saken.varseletISvaret[p.gjelder];
+    if (omtale?.sendt)
+      return [varselet, ' i ', b.brevet(omtale.krav, undefined, { sendt: omtale.sendt })];
+    const dokument = b.t.j.dokumentMed(p.gjelder);
+    if (dokument && dokument.id !== krav.dokument) return [varselet, ' i ', b.brevetMed(p.gjelder)];
+  }
+  return [varselet, ...steder.flatMap((sted, i) => [i ? skillet(i, steder.length) : ' ', ...sted])];
 }
-
-/** Når totalentreprenøren ble klar over utgiftene varselet etter punkt 34.1.3 for kravposten gjelder. */
-const kunnskapsdatoenFor = (post: string, krav: Krav, b: Blankettbygger) => {
-  const p = kravposterI(krav).find((x) => x.id === post);
-  const v = p && varseletForKravposten(p, '34.1.3');
-  return v && b.t.saken.kunnskapsdatoer[v.id];
-};
 
 /** Standpunktet til varselet etter punkt 34.1.2, som rammer hele kravet (BL-4), eller ingenting. */
 function hovedvarseletsDel(sammenhengen: Svarsammenhengen): Blankettdel | null {
@@ -882,28 +853,17 @@ function hovedvarseletsDel(sammenhengen: Svarsammenhengen): Blankettdel | null {
       p.iTide || !sammenhengen.krav ? BLANKETT.varselnavn['34.1.2'] : BLANKETT.innsigelser,
     ruter: [
       felt(tekst, BLANKETT.varselet, `${bestemmelsen('34.1.2')}${BLANKETT.ledd['34.1.2']}`),
-      ...(medBeloep && sammenhengen.krav
-        ? kravposterI(sammenhengen.krav).map((post) => {
-            const bel = s.standpunkter.find((x) => x.art === 'beloep' && x.gjelder === post.id);
-            const verdi = bel?.art === 'beloep' ? bel.hvisForSent : undefined;
-            return felt(
-              ledd(
-                bel?.art === 'beloep' && bel.staarIgjen !== undefined
-                  ? `For ${post.betegnelse} står følgende igjen dersom innsigelsen fører fram: ${bel.staarIgjen}.`
-                  : verdi === 'gjelder_ikke'
-                    ? `Innsigelsen gjelder ikke ${post.betegnelse}.`
-                    : `Byggherren godkjenner ${kroner(tilTall(beloep(verdi) ?? 0n))} for ${post.betegnelse} dersom innsigelsen fører fram.`
-              )
-            );
-          })
+      ...(!p.iTide && sammenhengen.krav
+        ? kravposterI(sammenhengen.krav).flatMap((post) =>
+            s.standpunkter.some(
+              (x) => x.art === 'beloep' && x.gjelder === post.id && x.hvisForSent === 'gjelder_ikke'
+            )
+              ? [felt(ledd(`Innsigelsen gjelder ikke ${post.betegnelse}.`))]
+              : []
+          )
         : []),
       ...b.begrunnelse(s.id, '34.1.2'),
     ],
-    ...(p.iTide
-      ? {}
-      : {
-          innsigelse: { del, ...BLANKETT.hovedforutsetningen, hvis: BLANKETT.komITide('34.1.2') },
-        }),
   };
 }
 
@@ -919,15 +879,12 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
         )
       : null;
   const hoved = hovedvarseletsDel({ s, krav, felles: b.forholdet, b });
-  const felles = [...b.forholdet, ...(hoved?.innsigelse ? [hoved.innsigelse] : [])];
+  const felles = b.forholdet;
   const sammenhengen: Svarsammenhengen = { s, krav, felles, b };
   const foerst = hoved ? [hoved] : [];
   if (!krav) return svaretPaaVarseletsDeler(foerst, sammenhengen);
   const poster = posteneIOversikten(krav);
-  return [
-    ...foerst,
-    ...vederlagsdelene(poster, krav, hoved?.innsigelse !== undefined, sammenhengen),
-  ];
+  return [...foerst, ...vederlagsdelene(poster, krav, hoved !== null, sammenhengen)];
 }
 
 function vederlagsdelene(
@@ -936,7 +893,7 @@ function vederlagsdelene(
   medInnsigelse: boolean,
   sammenhengen: Svarsammenhengen
 ): Blankettdel[] {
-  const { s, felles, b } = sammenhengen;
+  const { s, b } = sammenhengen;
   const svarene = poster.map((p) => postsvaret(p, sammenhengen));
   const postrutene = svarene.map(({ p, ruter }) => postruten(p, ruter));
   const egenDel = medInnsigelse && svarene.length > 1;
@@ -947,9 +904,7 @@ function vederlagsdelene(
       punkt: VEDERLAGSPUNKTET,
       overskrift: BLANKETT.overskrift,
       ruter: [
-        ...(svarene.length > 1
-          ? [svartabellen(svarene, egenDel ? kravpostene : null, felles, b)]
-          : []),
+        ...(svarene.length > 1 ? [svartabellen(svarene)] : []),
         ...(egenDel ? [] : postrutene),
         ...posteneEtterSvaret(godkjentPrinsipalt(s, krav), b.t.j.bestridt).map((x) =>
           felt(ledd(x))
@@ -957,7 +912,7 @@ function vederlagsdelene(
       ],
       sammendrag: {
         krav: kravetISammendraget(krav),
-        svar: svaretISammendraget(svarene, felles, b),
+        svar: svaretISammendraget(svarene),
       },
     },
     ...(egenDel ? [{ ...kravpostene, overskrift: BLANKETT.kravpostene, ruter: postrutene }] : []),
@@ -982,7 +937,7 @@ const postruten = (p: PostenIOversikten, ruter: Blankettradrute[]): Blankettrute
     noekkel: p.post,
     celler: [
       nummercellen(p),
-      navnecellen(p),
+      navnecellen(p, true),
       celle(formen(p)[0]),
       {
         ...(p.krevd === null ? {} : { ledetekst: BLANKETT.kolonner.krevd }),
@@ -994,31 +949,124 @@ const postruten = (p: PostenIOversikten, ruter: Blankettradrute[]): Blankettrute
 });
 
 /** Standpunktene til posten i rekkefølgen i svaret, med forutsetningene de står under (LV-U107). */
+/** Oppgjøret i et ledd eller i en godtakelse (VS-U165, FM-77). */
+export function oppgjoerstekst(oppgjoer: GodtattOppgjoer | { venter_paa: 'tilbud' }): string {
+  if ('beloep' in oppgjoer) return kroner(oppgjoer.beloep);
+  if ('venter_paa' in oppgjoer) return 'Venter på spesifisert tilbud. Kravposten er ikke avgjort.';
+  if (!('form' in oppgjoer)) return 'Ikke oppgitt';
+  let tekst = {
+    enhetspriser: 'Kontraktens enhetspriser',
+    regningsarbeid: 'Regningsarbeid',
+    avslaatt: 'Avslått',
+    tapt: 'Tapt',
+    ikke_sagt: 'Byggherren har ikke tatt stilling til oppgjøret',
+  }[oppgjoer.form];
+  if ('justert' in oppgjoer && oppgjoer.justert) tekst = 'Justerte enhetspriser';
+  if ('begrenset_av' in oppgjoer) {
+    if (oppgjoer.begrenset_av?.includes('34.1.3'))
+      tekst += ', uten påløpte utgifter etter punkt 34.1.3';
+    if (oppgjoer.begrenset_av?.includes('34.3.3'))
+      tekst += ', begrenset til slik justering byggherren måtte forstå etter punkt 34.3.3';
+  }
+  if (oppgjoer.staar_igjen !== undefined) tekst += '. Følgende står igjen: ' + oppgjoer.staar_igjen;
+  return tekst;
+}
+
+export function godtakelsenIVederlaget(
+  krav: Krav,
+  utfall: Extract<Kravsutfall, { poster: unknown }>,
+  j: Journalen
+): string[] {
+  return utfall.poster.map((p) => {
+    const post = kravposterI(krav).find((k) => k.id === p.gjelder)!;
+    return [
+      post.betegnelse + ' ' + post.beskrivelse,
+      'Krevd: ' +
+        (post.oppgjoersform === 'tilbud' ? 'Spesifisert tilbud, ' : '') +
+        oppgjoerstekst(p.krevd),
+      'Godtatt: ' + oppgjoerstekst(p.godtatt),
+      ...(post.enhetspris ? ['Enhetspris: ' + post.enhetspris] : []),
+      ...(p.innsigelser ?? []).map(
+        (i) =>
+          'Totalentreprenøren godtar innsigelsen etter punkt ' +
+          i.hjemmel +
+          (i.mot_varslene?.length
+            ? ' mot ' + liste(i.mot_varslene.map((v) => stedetForVarsel(v, j)))
+            : '') +
+          '.'
+      ),
+    ]
+      .map((tekst) => punktum(tekst))
+      .join(' ');
+  });
+}
+
 function postsvaret(p: PostenIOversikten, sammenhengen: Svarsammenhengen): Postsvaret {
   const { s } = sammenhengen;
   const id = postenId(p);
   const standpunkter = s.standpunkter.filter((x) => postenSomStandpunktetGjelder(x) === id);
-  const ruter = rutenePaaPosten(standpunkter, p, sammenhengen);
-  const godkjent = standpunkter.find((x) => x.art === 'beloep')?.godkjent;
-  const saerskilt = standpunkter.find(
-    (x): x is Rettidighet => x.art === 'rettidighet' && x.hjemmel === '34.1.3' && !x.iTide
+  const lag = utregningIVederlaget(s.utregning).poster.find((x) => x.gjelder === id)!.lag;
+  const hoved = s.standpunkter.find(
+    (x) => x.art === 'rettidighet' && x.hjemmel === '34.1.2' && !x.iTide
   );
-  const beloepet = godkjent === undefined ? null : beloep(godkjent)!;
-  // OV-U138, KA-U69: en post uten beløp har oppgjørsformen byggherren mener.
-  const svaret =
-    beloepet === null
-      ? ledd(cellenUtenBeloep(p, standpunktetTilFormen(p, standpunkter)))
-      : [kronerledd(beloepet)];
-  if (saerskilt?.begrenset === undefined)
-    return { p, beloep: beloepet, svaret, hvisITide: null, ruter, standpunkter };
-  const begrenset = beloep(saerskilt.begrenset)!;
+  const unntatt = standpunkter.some((x) => x.art === 'beloep' && x.hvisForSent === 'gjelder_ikke');
+  const form = standpunkter.find((x) => x.art === 'oppgjoersform');
+  const v6 = standpunkter.some(
+    (x) => x.art === 'rettidighet' && x.hjemmel === '34.1.3' && !x.iTide
+  );
+  const v7 =
+    standpunkter.some((x) => x.art === 'rettidighet' && x.hjemmel === '34.3.3' && !x.iTide) &&
+    (form?.kravetsForm === 'justerte_enhetspriser' ||
+      form?.oensketJustert ||
+      form?.hvisKravetsOppgjoersform === 'justerte_enhetspriser');
+  const annen = form?.aksepterer === false && form.hvisKravetsForm === true;
+  const avslag =
+    form?.kravetsForm === 'justerte_enhetspriser' &&
+    (standpunkter.some((x) => x.art === 'justering' && !x.godtar) ||
+      (form.kreverTilbud &&
+        form.oensket === 'enhetspriser' &&
+        !form.oensketJustert &&
+        !form.hvisKravetsForm)) &&
+    (v6 || v7);
+  const navn = {
+    V6: 'innsigelsen etter punkt 34.1.3',
+    V7: 'innsigelsen etter punkt 34.3.3',
+    annen: 'innsigelsen mot kravets oppgjørsform',
+    avslag: 'avslaget på justeringen av enhetsprisene',
+  };
+  const vilkaar = [
+    ...(hoved && !unntatt ? ['innsigelsen etter punkt 34.1.2'] : []),
+    ...formrekkefolgen(annen, Boolean(avslag), v6, Boolean(v7)).map((x) => navn[x]),
+  ].slice(0, lag.length - 1);
+  const leddtekst = lag.map((l, i) => {
+    const oppgjoer = l.oppgjoer
+      ? oppgjoerstekst(l.oppgjoer)
+      : i === 0 && hoved && !unntatt && l.beloep === 0
+        ? 'Tapt'
+        : l.beloep !== undefined
+          ? kroner(l.beloep)
+          : 'Oppgjør uten fast beløp';
+    const foran = vilkaar.slice(0, i);
+    const neste = vilkaar.slice(i);
+    const vilkaarene = [
+      ...(foran.length ? [liste(foran) + ' ikke fører fram'] : []),
+      ...(neste.length ? [liste(neste) + ' fører fram'] : []),
+    ];
+    const hvis = vilkaarene.length ? 'Hvis ' + vilkaarene.join(' og ') + ': ' : '';
+    return ledd(hvis + oppgjoer);
+  });
+  const kreverTilbud = standpunkter.some((x) => x.art === 'oppgjoersform' && x.kreverTilbud);
+  const ruter = [
+    ...rutenePaaPosten(standpunkter, p, sammenhengen),
+    ...leddtekst.map((tekst) => felt(tekst, 'Oppgjør')),
+    ...(kreverTilbud
+      ? [felt(ledd('Kravposten venter på spesifisert tilbud og er ikke avgjort.'))]
+      : []),
+  ];
   return {
     p,
-    beloep: begrenset,
-    svaret: [kronerledd(begrenset)],
-    hvisITide: svaret,
     ruter,
-    standpunkter,
+    svaret: leddtekst[0]!,
   };
 }
 
@@ -1049,7 +1097,7 @@ function standpunktsrutene(
     // Innsigelsen etter punkt 34.3.3 uten eget ledd (arbeidsvalg 6 i #3560) gjelder fortsatt bare enhetspriser.
     const utenLedd = x.art === 'rettidighet' && x.hjemmel === '34.3.3' && !x.iTide && lag === null;
     const egne = foran.filter((i) => utenLedd || (lag !== null && lag > i.lag));
-    if (x.art === 'beloep') return { x, ruter: tallraden(x, felles, egne, b) };
+    if (x.art === 'beloep') return { x, ruter: [] };
     const rutene = standpunktsruten(x, navn, felles.length + egne.length > 0, sammenhengen);
     const ruter: Blankettradrute[] = [];
     if (rutene.length && egne.length > sagt) {
@@ -1064,25 +1112,6 @@ function standpunktsrutene(
       foran.push({ del: { gjelder: s.id, punkt: noekkel }, foer: hvis, hvis, lag });
     return { x, ruter };
   });
-}
-
-/** Beløpet med forutsetningene, når ikke en egen rute alt sier de felles (BL-3, BL-22). */
-function tallraden(
-  { godkjent }: StandpunktIArt['beloep'],
-  felles: readonly Forutsetning[],
-  egne: readonly Forutsetning[],
-  b: Blankettbygger
-): Blankettradrute[] {
-  if (godkjent === undefined) return [];
-  const vilkaarene = [...(felles.length === 1 ? felles : []), ...egne];
-  return [
-    {
-      art: 'tallrad',
-      ledetekst: BLANKETT.godkjentBeloep,
-      ...(vilkaarene.length ? { vilkaar: b.hvis(vilkaarene) } : {}),
-      verdi: [kronerledd(beloep(godkjent)!)],
-    },
-  ];
 }
 
 /** Rutene for alle standpunktene til posten, med partens begrunnelse sist. */
@@ -1148,7 +1177,7 @@ function oppgjoersruten(x: Oppgjoeret, navn: string): Blankettradrute {
     );
 
   if (!regelen && !x.oensket)
-    throw new KanIkkeUttrykkes('svaret sier ikke hvilken oppgjørsform byggherren mener');
+    return felt(ledd('Byggherren aksepterer ikke tilbudet.'), BLANKETT.oppgjoer);
   const ordene = menerUtenJustering(x)
     ? BLANKETT.bestriderJusteringen(navn, x.kreverTilbud === true)
     : regelen
@@ -1242,7 +1271,16 @@ function varselruten(
           standpunktsledd(
             ...(x.iTide
               ? BLANKETT.girOppIkkeVarslet(foer, navn)
-              : BLANKETT.ikkeVarslet(foer, varselbrevet))
+              : [
+                  ...BLANKETT.ikkeVarslet(foer, varselbrevet),
+                  ...(krav
+                    ? [
+                        ' Innsigelsen gjelder ',
+                        ...omVarselet(x, 'varselet om regningsarbeid', sammenhengen),
+                        '.',
+                      ]
+                    : []),
+                ])
           ).concat(bareNoenAvVarslene(x, sammenhengen)),
           BLANKETT.varselFoerOppstart,
           bestemmelsen(x.hjemmel)
@@ -1252,7 +1290,7 @@ function varselruten(
     case '34.3.3': {
       const tekst = b.rettidigheten(
         x,
-        BLANKETT.varseletI('varselet', varselbrevet),
+        omVarselet(x, 'varselet', sammenhengen),
         BLANKETT.foelgen['34.3.3'](derfor(subsidiaert)),
         navn ?? undefined
       );
@@ -1273,23 +1311,39 @@ function varselruten(
         BLANKETT.foelgen['34.1.3'](derfor(subsidiaert))
       );
       if (!tekst) return [];
-      const kunnskapsdato = !x.iTide && krav ? kunnskapsdatoenFor(x.gjelder, krav, b) : undefined;
-      const begrenset = x.begrenset === undefined ? null : beloep(x.begrenset)!;
+      const kunnskapsdatoer =
+        !x.iTide && krav
+          ? (kravposterI(krav).find((p) => p.id === x.gjelder)?.varsler ?? [])
+              .filter(
+                (v) => v.hjemmel === x.hjemmel && (!x.motVarslene || x.motVarslene.includes(v.id))
+              )
+              .flatMap((v) => {
+                const dato = b.t.saken.kunnskapsdatoer[v.id];
+                return dato
+                  ? [
+                      felt(
+                        ledd(
+                          kunnskapsdatoTekst(dato.dato),
+                          ' Varselet ble gitt',
+                          ...omVarselet({ ...x, motVarslene: [v.id] }, '', sammenhengen),
+                          '.'
+                        )
+                      ),
+                    ]
+                  : [];
+              })
+          : [];
+
       return [
         {
           ...felt(
-            [
-              ...tekst,
-              ...bareNoenAvVarslene(x, sammenhengen),
-              ...ledd(begrenset === null ? '' : BLANKETT.godkjennerEtterDette),
-            ],
+            [...tekst, ...bareNoenAvVarslene(x, sammenhengen)],
             BLANKETT.saerskiltVarsel,
             `${bestemmelsen(x.hjemmel)}${BLANKETT.ledd['34.1.3']}`
           ),
-          ...(begrenset === null ? {} : { verdi: [kronerledd(begrenset)] }),
         },
         // Designdelen i VS-U86: totalentreprenørens siste opplysning om kunnskapsdatoen før svaret.
-        ...(kunnskapsdato ? [felt(ledd(kunnskapsdatoTekst(kunnskapsdato.dato)))] : []),
+        ...kunnskapsdatoer,
       ];
     }
     default:
@@ -1303,159 +1357,27 @@ function varselruten(
  * Tabellen med det krevde og svaret per post (BL-5). «Krevd» gjengir kravet, også for et tilbud
  * byggherren ikke aksepterer (OV-U137), og summen har de faste beløpene i hver kolonne.
  */
-function svartabellen(
-  svarene: readonly Postsvaret[],
-  kravpostene: Delnavn | null,
-  felles: readonly Forutsetning[],
-  b: Blankettbygger
-): Blankettrute {
-  const flere = felles.length > 1;
-  // Hver særskilt kravpost med to tall har sin egen fotnote (OV-U152).
-  const medNote = svarene.filter((x) => x.hvisITide);
-  const merket = (x: Postsvaret) => '*'.repeat(medNote.indexOf(x) + (flere ? 2 : 1));
+function svartabellen(svarene: readonly Postsvaret[]): Blankettrute {
   const { nummer, post, krevd } = BLANKETT.kolonner;
-  const kolonnen: Blankettkolonne = flere
-    ? { overskrift: BLANKETT.subsidiaert, merke: '*', vilkaar: 'fotnoten' }
-    : felles.length
-      ? { overskrift: stor(b.hvis(felles)), vilkaar: 'overskriften' }
-      : { overskrift: BLANKETT.godkjent };
-  const krevde = beloepeneI(svarene.map((x) => x.p));
-  const godkjente = svarene.flatMap((x) => (x.beloep === null ? [] : [x.beloep]));
-  // Bare en særskilt kravpost kan ha to tall, så det andre står alltid i en fotnote.
-  const notene = svarene.flatMap((x) =>
-    x.hvisITide
-      ? [
-          {
-            merke: merket(x),
-            tekst: [
-              ...x.hvisITide,
-              ...ledd(
-                BLANKETT.hvisSaerskiltITide(felles.length > 0),
-                ...(kravpostene ? [BLANKETT.iDel, b.delen(kravpostene), '.'] : [BLANKETT.nedenfor])
-              ),
-            ],
-          },
-        ]
-      : []
-  );
   return {
     art: 'tabell',
     gjelder: 'kravpost',
-    kolonner: [{ overskrift: nummer }, { overskrift: post }, { overskrift: krevd }, kolonnen],
+    kolonner: [
+      { overskrift: nummer },
+      { overskrift: post },
+      { overskrift: krevd },
+      { overskrift: BLANKETT.godkjent },
+    ],
     rader: svarene.map((x) => ({
       noekkel: x.p.post,
-      celler: [
-        nummercellen(x.p),
-        celle(postbeskrivelsen(x.p)),
-        krevdcellen(x.p),
-        { tekst: x.svaret, ...(x.hvisITide ? { merke: merket(x) } : {}) },
-      ],
+      celler: [nummercellen(x.p), navnecellen(x.p, true), krevdcellen(x.p), { tekst: x.svaret }],
     })),
-    ...(krevde.length > 1
-      ? {
-          sum: [
-            celle(),
-            celle(BLANKETT.sum),
-            celle(kronerledd(summen(krevde))),
-            godkjente.length ? celle(kronerledd(summen(godkjente))) : celle(),
-          ],
-        }
-      : {}),
-    ...(flere || notene.length
-      ? { fotnoter: [...(flere ? [fotnotenTilKolonnen(felles, b)] : []), ...notene] }
-      : {}),
   };
 }
 
-/** «Hvis innsigelsene i del 1 og 2 ikke fører frem.» (BL-27). */
-function fotnotenTilKolonnen(felles: readonly Forutsetning[], b: Blankettbygger) {
-  const deler = felles
-    .map((f) => f.del)
-    .filter(
-      (d, i, alle) => alle.findIndex((x) => x.gjelder === d.gjelder && x.punkt === d.punkt) === i
-    );
-  return {
-    merke: '*',
-    tekst: ledd(
-      BLANKETT.hvisInnsigelsene,
-      ...deler.flatMap((d, i): Setning => [skillet(i, deler.length), b.delen(d)]),
-      BLANKETT.ikkeFrem
-    ),
-  };
-}
-
-/**
- * Oppgjøret for posten i sammendraget, med varselet svaret forutsetter kom i tide i tillegg til det
- * som gjelder alle postene (LV-U107).
- */
-function oppgjoeretISammendraget(x: Postsvaret): {
-  svaret: Blankettledd[];
-  forutsetter: '34.1.3' | '34.3.3' | null;
-} {
-  const kreverTilbud = x.standpunkter.some((s) => s.art === 'oppgjoersform' && s.kreverTilbud);
-  const tilbudet = kreverTilbud ? ledd(BLANKETT.kravOmTilbud) : null;
-  if (x.hvisITide) return { svaret: x.hvisITide, forutsetter: '34.1.3' };
-  if (tilbudet) return { svaret: tilbudet, forutsetter: null };
-  const justeringen = x.standpunkter.find((s) => s.art === 'justering');
-  const godtarRegelen = x.standpunkter.some((s) => s.art === 'oppgjoersform' && s.aksepterer);
-  if (!justeringen || !godtarRegelen) return { svaret: x.svaret, forutsetter: null };
-  const forSent = x.standpunkter.some(
-    (s) => s.art === 'rettidighet' && s.hjemmel === '34.3.3' && !s.iTide
-  );
-  return {
-    svaret: ledd(BLANKETT.enhetspriseneISammendraget(justeringen.godtar)),
-    forutsetter: justeringen.godtar && forSent ? '34.3.3' : null,
-  };
-}
-
-/**
- * Svaret i sammendraget (BL-11): summen av de godkjente beløpene, og oppgjøret for postene uten
- * godkjent beløp, også et tilbud byggherren ikke aksepterer (oppdragsgiver 22.12, #3162). En post med
- * et vilkår til har en egen setning.
- */
-function svaretISammendraget(
-  svarene: readonly Postsvaret[],
-  felles: readonly Forutsetning[],
-  b: Blankettbygger
-): Blankettledd[] {
-  const godkjente = svarene.flatMap((x) => (x.beloep === null ? [] : [x.beloep]));
-  const forPosten = (svaret: readonly Blankettledd[], x: Postsvaret, foerst: boolean) => [
-    ...svaret.map((l) => (!foerst && l.art === 'tekst' ? { ...l, tekst: liten(l.tekst) } : l)),
-    ...ledd(BLANKETT.oppgjoeretFor('', postnavnet(x.p))),
-  ];
-  const oppgjoerene = svarene
-    .filter((x) => x.hvisITide || x.beloep === null)
-    .map((x) => ({ x, ...oppgjoeretISammendraget(x) }));
-  const utenVilkaar = oppgjoerene.filter((o) => o.forutsetter === null);
-  const leddene = [
-    ...(godkjente.length ? [[kronerledd(summen(godkjente))]] : []),
-    ...utenVilkaar.map(({ x, svaret }, i) => forPosten(svaret, x, !godkjente.length && i === 0)),
-  ];
-  const hvis = (vilkaarene: readonly Pick<Forutsetning, 'hvis'>[]) =>
-    ledd(vilkaarene.length ? ` ${b.hvis(vilkaarene)}` : '');
-  const setningene = [
-    ...(leddene.length
-      ? [
-          [
-            ...leddene.flatMap((l, i) => [...ledd(skillet(i, leddene.length)), ...l]),
-            ...hvis(felles),
-          ],
-        ]
-      : []),
-    ...oppgjoerene.flatMap(({ x, svaret, forutsetter }) =>
-      forutsetter
-        ? [
-            [
-              ...forPosten(svaret, x, true),
-              ...hvis([...felles, { hvis: BLANKETT.komITide(forutsetter) }]),
-            ],
-          ]
-        : []
-    ),
-  ];
-  return setningene.length > 1
-    ? setningene.flatMap((l, i) => [...ledd(i ? ' ' : ''), ...l, ...ledd('.')])
-    : setningene.flat();
+/** Det første leddet for hver kravpost i sammendraget. */
+function svaretISammendraget(svarene: readonly Postsvaret[]): Blankettledd[] {
+  return svarene.flatMap((x, i) => [...ledd(i ? '. ' : '', postnavnet(x.p), ': '), ...x.svaret]);
 }
 
 /** Svaret på et varsel som står alene (VS-U79, VS-U96 punkt 30–32). */
@@ -1516,7 +1438,9 @@ function varselsvaretISammendraget({ s, felles, b }: Svarsammenhengen): Blankett
       return [
         x.iTide && gjelderAnnenKravpost(x, b.t.saken.innsigelseneFoer.uavklart)
           ? gjelderIkke(x.hjemmel, gjelderAnnetVarsel(x, b.t.saken.innsigelseneFoer.uavklart))
-          : rettidigheten(x.hjemmel, x.iTide),
+          : x.iTide && !b.innsigelsen(x)
+            ? `Byggherren har ingen innsigelse mot varselet etter punkt ${x.hjemmel}.`
+            : rettidigheten(x.hjemmel, x.iTide, x.mener),
       ];
     });
   };

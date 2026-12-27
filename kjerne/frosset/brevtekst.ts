@@ -14,7 +14,6 @@
  * utdypningen (KA-U16, KA-U19).
  */
 
-import { kravposterI } from '../spor/vederlag/format.ts';
 import { beloepsendringen, dagendringen, type Beloepsendringen } from './oppgjoerstekst.ts';
 import type { Dagene } from '../utledning/oppgjoeret.ts';
 import { kroner, partensTekst, type Partstekst } from './tekst.ts';
@@ -74,6 +73,7 @@ import {
 } from '../spor/forhold/tekst.ts';
 import {
   BREVTEKSTEN_I_VEDERLAGET,
+  godtakelsenIVederlaget,
   henvisningstekst,
   stedetForVarsel,
 } from '../spor/vederlag/tekst.ts';
@@ -357,19 +357,9 @@ function utsagnstekst(u: Utsagn, t: Tekst): string {
         ? ORD.aksept.etterFristen(aksept, norskDato(svar.akseptfrist!))
         : aksept;
       if (u.utfall && 'poster' in u.utfall && svar.spor === 'vederlag') {
-        const venter = u.utfall.poster.filter(
-          (p) => 'venter_paa' in p.godtatt && p.godtatt.venter_paa === 'tilbud'
+        return [medFristen, ...godtakelsenIVederlaget(j.krav(svar.gjelder), u.utfall, j)].join(
+          '\n'
         );
-        if (venter.length) {
-          const poster = kravposterI(j.krav(svar.gjelder));
-          return [
-            medFristen,
-            ...venter.map(
-              (p) =>
-                `Kravpost ${poster.find((k) => k.id === p.gjelder)!.betegnelse} venter på spesifisert tilbud.`
-            ),
-          ].join(' ');
-        }
       }
       return u.utfall && ('forholdet' in u.utfall || 'saken' in u.utfall)
         ? [medFristen, ...detDenFoererTil(u.utfall, j)].join(' ')

@@ -1,0 +1,174 @@
+import { randomUUID } from 'node:crypto';
+import { SOM_BREV } from './brevet.ts';
+import { expect, it } from 'vitest';
+import { KJERNE } from '../versjon.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
+import {
+  laast,
+  PAABEROPELSE,
+  sak,
+  svar,
+  vederlagskrav,
+  vederlagssvar,
+  type Data,
+} from './brevsak.ts';
+
+const fast = { beskrivelse: 'Betong', oppgjoersform: 'tilbud', beloep: 120000 };
+const justert = {
+  beskrivelse: 'Graving',
+  oppgjoersform: 'enhetspriser',
+  justert: true,
+  enhetspris: '100 kr per tonn',
+};
+const regning = { beskrivelse: 'Rigging', oppgjoersform: 'regningsarbeid' };
+const enhetspriser = { beskrivelse: 'Graving', oppgjoersform: 'enhetspriser' };
+const v6 = { saerskilt_varslet_i_tide: false };
+const v7 = { varslet_i_tide: false, godtar_justering: true };
+const v5 = { hovedkrav_varslet_i_tide: false };
+const avslag = { varslet_i_tide: false, godtar_justering: false };
+const medSak = () => {
+  const s = sak();
+  s.send('TE', PAABEROPELSE);
+  return s;
+};
+type Sak = ReturnType<typeof medSak>;
+const svarbrev = (s: Sak, poster: Record<string, Data>, hele: Data = {}) => {
+  const nytt = vederlagssvar(s, poster, hele);
+  const forrige = s.u().spor.vederlag.gjeldendeSvar;
+  return s.send(
+    'BH',
+    forrige
+      ? { type: 'revisjon', erstatter: forrige.id, svar: nytt }
+      : { type: 'brev', svar: [nytt] }
+  );
+};
+const godta = (s: Sak) =>
+  s.send('TE', {
+    type: 'aksept',
+    spor: 'vederlag',
+    svar: s.u().spor.vederlag.gjeldendeSvar!.id,
+    regelversjon: KJERNE.regler.versjon,
+  });
+
+it.each([
+  ['RS-06', justert, { aksepterer: true, ...v6, ...v7 }, {}],
+  ['RS-08', justert, { aksepterer: true, ...v6, ...v7 }, v5],
+  ['RS-22', regning, { aksepterer: true, varslet_i_tide: true, ...v6 }, {}],
+  ['RS-23', justert, { aksepterer: true, ...v7 }, {}],
+  ['RS-28', enhetspriser, { aksepterer: true, ...v6 }, {}],
+  [
+    'RS-31',
+    justert,
+    { aksepterer: false, oensket_oppgjoersform: 'regningsarbeid', hvis_kravets_form: true, ...v7 },
+    {},
+  ],
+  ['RS-45', justert, { aksepterer: true, ...avslag }, {}],
+  ['RS-46', justert, { aksepterer: true, ...v6, ...avslag }, v5],
+  [
+    'RS-60',
+    justert,
+    {
+      aksepterer: false,
+      oensket_oppgjoersform: 'enhetspriser',
+      krever_tilbud: true,
+      varslet_i_tide: false,
+    },
+    {},
+  ],
+] as const)('%s – hele kravbrevet og svarbrevet', (_id, post, vurdering, hele) => {
+  const s = medSak();
+  const krav = s.send('TE', vederlagskrav([post]));
+  const svar = svarbrev(s, { P1: vurdering }, hele);
+  expect([laast(krav), laast(svar), laast(godta(s))]).toMatchSnapshot();
+});
+
+it.each(['LD-2', 'LD-2-ikke-skrevet'])('%s – hele kravbrevet, svarbrevet og godtakelsen', (id) => {
+  const s = medSak();
+  const krav = s.send(
+    'TE',
+    vederlagskrav([
+      { ...fast, saerskilt: 'produktivitet' },
+      { ...fast, beskrivelse: 'Armering', beloep: 80000, saerskilt: 'produktivitet' },
+    ])
+  );
+  const svar = svarbrev(
+    s,
+    {
+      P1: {
+        aksepterer: true,
+        vurdering: 'godkjent',
+        ...v6,
+        begrenset_beloep: 40000,
+        ...(id === 'LD-2' ? { hvis_for_sent: 'gjelder_ikke' } : {}),
+      },
+      P2: { aksepterer: true, vurdering: 'godkjent', saerskilt_varslet_i_tide: true },
+    },
+    v5
+  );
+  expect([laast(krav), laast(svar), laast(godta(s))]).toMatchSnapshot();
+});
+
+it('RS-17 – varslene og hele kravbrevet, svarbrevet og godtakelsen', () => {
+  const s = medSak();
+  const varsler = ['Sommerarbeid', 'Vinterarbeid'].map((gjelder) => {
+    const rad = s.send('TE', {
+      type: 'send_varsel',
+      varsler: [{ hjemmel: '34.3.3', arbeid: gjelder }],
+    });
+    return { hjemmel: '34.3.3', varsel: (rad.data.utsagn as Data[])[0]!.id, gjelder };
+  });
+  const krav = s.send('TE', vederlagskrav([{ ...justert, varsler }]));
+  const [foerste] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.varsler!;
+  const svar = svarbrev(s, { P1: { aksepterer: true, ...v7, mot_varslene: [foerste!.id] } });
+  expect([laast(krav), laast(svar), laast(godta(s))]).toMatchSnapshot();
+});
+
+it('SU-10 – delvis godtakelse og nytt fullt svar', () => {
+  const s = medSak();
+  s.send('BH', {
+    type: 'brev',
+    svar: [
+      svar('forhold', s.u().spor.forhold.gjeldendeKrav!.id, {
+        resultat: 'godkjent',
+        grunnlag_varslet_i_tide: true,
+      }),
+    ],
+  });
+  const krav = s.send('TE', vederlagskrav([fast]));
+  const delvis = svarbrev(s, {
+    P1: { aksepterer: true, vurdering: 'delvis', godkjent_beloep: 60000 },
+  });
+  const godtatt = godta(s);
+  const fullt = svarbrev(s, { P1: { aksepterer: true, vurdering: 'godkjent' } });
+  expect([
+    laast(krav),
+    laast(delvis),
+    laast(godtatt),
+    laast(fullt),
+    laast(godta(s)),
+  ]).toMatchSnapshot();
+});
+
+it('SU-18 – det korte brevet etter svaret', () => {
+  const s = medSak();
+  const krav = s.send('TE', vederlagskrav([fast]));
+  const svar = svarbrev(s, { P1: { aksepterer: true, vurdering: 'godkjent' } }, v5);
+  const varsel = s.send('TE', {
+    type: 'registrert_brev',
+    innhold: [{ avsender: 'TE', art: 'varsel', spor: 'vederlag', hjemmel: '34.1.2' }],
+    sendt: '2026-10-01',
+    ...SOM_BREV,
+    dokumentasjon: [randomUUID()],
+  });
+  const kort = s.send('TE', {
+    type: 'viser_til_varsel',
+    til: [
+      {
+        varsel: (varsel.data.innhold as Data[])[0]!.varsel_id,
+        dokument: varsel.event_id,
+        dato: '2026-10-01',
+      },
+    ],
+  });
+  expect([laast(krav), laast(svar), laast(kort), laast(godta(s))]).toMatchSnapshot();
+});

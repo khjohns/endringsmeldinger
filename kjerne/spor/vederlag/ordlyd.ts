@@ -10,6 +10,7 @@ import type {
   Standpunkt,
   Vederlagsvarselhjemmel,
   Kravpostvarsel,
+  MenerOmVarselet,
 } from '../../typer.ts';
 
 const KRAVET_OM = 'justering av vederlaget';
@@ -32,7 +33,7 @@ export const VEDERLAGSKRAVETS_ORDLYD = {
 const VARSELET_OG_HJEMMELEN = {
   '34.1.2': { varselet: 'varselet om vederlagsjustering', hjemmel: 'NS 8407 punkt 34.1.2' },
   '34.1.3': {
-    varselet: 'varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser',
+    varselet: 'varselet om særskilt vederlagsjustering',
     hjemmel: 'NS 8407 punkt 34.1.3 tredje ledd',
   },
   '34.3.3': {
@@ -86,7 +87,7 @@ export const VEDERLAGSLINJENS_ORDLYD = {
     `${SENT_I_LINJEN[hjemmel]}${forKravpost(post)} kom for sent`,
   forSentFoer: (hjemmel: Hjemmel, post?: string) =>
     `${SENT_I_LINJEN[hjemmel]}${forKravpost(post)} kom for sent${SOM_FOER}`,
-  iTide: (hjemmel: Hjemmel) => `${SENT_I_LINJEN[hjemmel]} kom i tide`,
+  iTide: (hjemmel: Hjemmel) => `ingen innsigelse mot varselet etter punkt ${hjemmel}`,
   gittOpp: (hjemmel: Hjemmel) => `innsigelsen mot ${SENT_I_LINJEN[hjemmel]} gitt opp`,
   /** VS-U137 punkt 12. */
   gjelderIkke: (hjemmel: Hjemmel) =>
@@ -257,7 +258,7 @@ export const VEDERLAGET_I_BLANKETTEN = {
     foer: 'innsigelsen om for sent varsel etter punkt 34.1.2 annet ledd',
     etter: ' ikke fører frem',
   },
-  komITide: (hjemmel: Hjemmel) => `varselet etter punkt ${hjemmel} kom i tide`,
+  komITide: (hjemmel: Hjemmel) => `innsigelsen etter punkt ${hjemmel} ikke fører fram`,
   leggesTilGrunn: {
     enhetspriser: 'oppgjør etter enhetspriser legges til grunn',
     regningsarbeid: 'oppgjør som regningsarbeid legges til grunn',
@@ -269,7 +270,7 @@ export const VEDERLAGET_I_BLANKETTEN = {
   oppgjoer: 'Oppgjør',
   godkjennerFastSum: [
     'Byggherren godkjenner oppgjør som fast sum',
-    ' med beløpet og forbeholdene som fremgår av svaret.',
+    ' med beløpet som fremgår av svaret.',
   ] as [string, string],
   aksepterIkkeTilbudet: (post: string, oensket: Beregningsregelen): [string, string] => [
     'Byggherren aksepterer ikke tilbudet',
@@ -351,7 +352,7 @@ export const VEDERLAGET_I_BLANKETTEN = {
   ikkeFrem: ' ikke fører frem.',
   /** Fotnoten til posten med to tall (BL-5): vilkåret, og stedet posten står. */
   hvisSaerskiltITide: (ogsaa: boolean) =>
-    ` hvis ${ogsaa ? 'også ' : ''}varselet etter punkt 34.1.3 kom i tide. Se ${SAERSKILT_POST}`,
+    ` hvis ${ogsaa ? 'også ' : ''}innsigelsen etter punkt 34.1.3 ikke fører fram. Se ${SAERSKILT_POST}`,
   nedenfor: ' nedenfor.',
   iDel: ' i del ',
 
@@ -360,12 +361,12 @@ export const VEDERLAGET_I_BLANKETTEN = {
   enhetspriseneISammendraget: (justert: boolean) =>
     justert ? 'Justerte enhetspriser' : 'Kontraktens enhetspriser',
   varselISammendraget: {
-    rettidigheten: (hjemmel: Hjemmel, iTide: boolean) =>
+    rettidigheten: (hjemmel: Hjemmel, iTide: boolean, mener?: MenerOmVarselet) =>
       iTide
         ? `Byggherren gir opp innsigelsen etter punkt ${hjemmel}.`
         : hjemmel === '34.4'
           ? `Byggherren gjør gjeldende at ${IKKE_VARSLET} (punkt 34.4).`
-          : `Byggherren gjør gjeldende at varselet etter punkt ${hjemmel} kom for sent.`,
+          : `Byggherren gjør gjeldende at varselet etter punkt ${hjemmel} ${mener === 'mangler' ? 'mangler' : mener === 'for_sent_og_mangler' ? 'mangler og uansett kom for sent' : 'kom for sent'}.`,
     /** VS-U137 punkt 12. */
     gjelderIkke: (hjemmel: Hjemmel, annetVarsel: boolean) =>
       `Byggherrens innsigelse etter punkt ${hjemmel} gjelder ikke ${annetVarsel ? 'varselet kravposten viser til nå' : 'kravposten'}.`,

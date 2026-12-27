@@ -260,7 +260,11 @@ export class Blankettbygger {
     const foer = this.innsigelsen(p);
     if (!p.iTide)
       return standpunktsledd(...ORD.forSent(om, foer, foelgen, 'mener' in p ? p.mener : undefined));
-    return standpunktsledd(...(foer ? ORD.girOpp(foer, om, post) : ORD.gjoerIkkeGjeldende(om)));
+    return standpunktsledd(
+      ...(foer
+        ? ORD.girOpp(foer, om, post)
+        : ['Byggherren har ingen innsigelse mot varselet etter punkt ', p.hjemmel, '.'])
+    );
   }
 
   /** «Kravet erstatter totalentreprenørens krav i brev 3 av <dato>.» (BL-24), eller ingenting. */

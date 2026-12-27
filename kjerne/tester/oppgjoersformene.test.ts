@@ -338,8 +338,10 @@ describe('innsigelsen etter punkt 34.1.3 uten fast beløp (VS-U153, VS-U160)', (
       })
     );
     expect(t).not.toContain(UANSETT);
-    expect(t).toContain('P1 Rigging Etter regning Regningsarbeid');
-    expect(t).toContain('hvis varselet etter punkt 34.1.3 kom i tide');
+    expect(t).toContain(
+      'P1 Rigging Etter regning Hvis innsigelsen etter punkt 34.1.3 fører fram: Regningsarbeid'
+    );
+    expect(t).toContain('Hvis innsigelsen etter punkt 34.1.3 ikke fører fram:');
   });
 });
 
