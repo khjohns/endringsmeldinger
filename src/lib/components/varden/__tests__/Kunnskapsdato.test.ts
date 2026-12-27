@@ -139,7 +139,7 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
     // den faste teksten (D-5, MM-U53).
     const vist = lesBrevet(TITTEL);
     expect(vist[0]).toBe(
-      'Totalentreprenøren oppgir nå å ha blitt klar over at utgiftene ville påløpe 28. september 2026. Opplysningen gjelder varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter NS 8407 punkt 34.1.3 tredje ledd i brev K201-KOE-017-03 av 1. oktober 2026.'
+      'Totalentreprenøren oppgir nå å ha blitt klar over at utgiftene ville påløpe 28. september 2026. Opplysningen gjelder varselet om særskilt vederlagsjustering etter NS 8407 punkt 34.1.3 tredje ledd i brev K201-KOE-017-03 av 1. oktober 2026.'
     );
     expect(vist).toContain(FORKLARING);
     const kontrollen = screen.getByRole('region', { name: 'Sending' });
@@ -244,10 +244,12 @@ describe('TE oppgir datoen etter punkt 34.1.3 i Varden (BF-48)', () => {
     expect(varselet.li.queryByRole('button', { name: /har ikke oppgitt/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /utgiftene ble kjent/ })).toBeNull();
     await fireEvent.click(await screen.findByRole('button', { name: 'Svar på kravet' }));
-    const kortet = within(screen.getByText('Varselet etter punkt 34.1.3').closest('section')!);
+    // Datoen står ved spørsmålet i kravposten (OV-U152, VS-U146 punkt 17).
+    const lenken = screen.queryByRole('button', { name: /^Svar på P2/ });
+    if (lenken) await fireEvent.click(lenken);
     expect(
-      kortet.getByText('Totalentreprenøren har ikke oppgitt når utgiftene ble kjent.')
-    ).toBeTruthy();
+      screen.getByRole('group', { name: /om særskilt vederlagsjustering/ })
+    ).toHaveAccessibleDescription(/Klar over utgiftene Ikke oppgitt/);
   });
 });
 

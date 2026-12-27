@@ -60,16 +60,20 @@ export const soekbareDeler = (
 
 /**
  * Det løsningen skriver i feltene i delen, uten ledetekstene, tallene og partens egen tekst. Med
- * `noekkel` bare feltene for den kravposten eller fristen.
+ * `noekkel` bare feltene for den kravposten eller fristen, og med `ledetekst` bare det feltet.
  */
-export const standpunktstekstene = (b: Blankett, noekkel?: string): string[] =>
+export const standpunktstekstene = (b: Blankett, noekkel?: string, ledetekst?: string): string[] =>
   (noekkel === undefined
     ? alleRutene(b.ruter)
     : b.ruter
         .flatMap(radeneI)
         .filter((rad) => rad.noekkel === noekkel)
         .flatMap((rad) => rad.ruter ?? [])
-  ).flatMap((r) => (r.art === 'felt' ? [tekstenILeddene(r.tekst)] : []));
+  ).flatMap((r) =>
+    r.art === 'felt' && (ledetekst === undefined || r.ledetekst === ledetekst)
+      ? [tekstenILeddene(r.tekst)]
+      : []
+  );
 
 // ---------- Oppsettet på arket ----------
 

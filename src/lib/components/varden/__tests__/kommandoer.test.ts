@@ -356,10 +356,10 @@ describe('svaret på en kravpost etter en beregningsregel (#1756, BF-14 D-7, D-1
       tekst
         .replaceAll('\u00a0', ' ')
         .split('\n')
-        .filter((l) => l.startsWith('Svaret nedenfor'))
+        .flatMap((l) => l.match(/(?:Standpunktet|Innsigelsen) .* fører frem\.$/) ?? [])
     ).toEqual([
-      'Svaret nedenfor for P2 gjelder bare dersom oppgjør etter enhetspriser legges til grunn.',
-      'Svaret nedenfor for P2 gjelder bare dersom oppgjør etter enhetspriser legges til grunn og enhetsprisene likevel skal justeres.',
+      'Standpunktet til justeringen gjelder bare hvis avslaget på oppgjørsformen ikke fører frem.',
+      'Innsigelsen har bare betydning hvis verken avslaget på oppgjørsformen eller avslaget på justeringen av enhetsprisene fører frem.',
     ]);
   });
 

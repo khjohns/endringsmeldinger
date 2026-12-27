@@ -35,14 +35,17 @@ const linjene = () =>
 const blokken = () => screen.queryByRole('region', { name: 'Varsler du kan sende' });
 
 describe('varslene på siden for fristen (U-8 i BF-52)', () => {
-  it('tidslinja har varselet om fristforlengelse og akseptfristen, uten brevtitlene, og ingen blokk når kravet er sendt', async () => {
+  it('tidslinja har varselet om fristforlengelse og akseptfristen, uten brevtitlene, og blokken har et nytt varsel også når kravet er sendt (VS-U163 punkt 1)', async () => {
     await vis('BF-45', 'te-har-mottatt-svaret', 'TE', 'frist');
     expect(linjene()).toEqual([
       expect.stringMatching(/Varsel om fristforlengelse Sendt i brev 2$/),
       expect.stringMatching(/Akseptfrist for byggherrens svar Svaret i brev 4$/),
     ]);
-    // D-3 i BF-20: et nytt varsel avvises etter kravet, så kjernen tilbyr det ikke (MM-U25).
-    expect(blokken()).toBeNull();
+    expect(
+      within(blokken()!)
+        .getAllByRole('listitem')
+        .map((li) => li.textContent!.trim())
+    ).toEqual([expect.stringMatching(/^Varsel om fristforlengelse pkt\.\u00a033\.4/)]);
   });
 
   it('byggherren ser tidslinja, ikke blokken', async () => {
@@ -74,7 +77,9 @@ describe('tidslinja på siden for forholdet (U-9 i BF-52)', () => {
     expect(linjene()).toEqual([
       expect.stringMatching(/Klar over forholdet Oppgitt av totalentreprenøren i brev 1$/),
       expect.stringMatching(/Varsel om vederlagsjustering Gitt med kravet i brev 2$/),
-      expect.stringMatching(/Varsel om særskilt vederlagsjustering Gitt med kravet i brev 3$/),
+      expect.stringMatching(
+        /Varsel om særskilt vederlagsjustering Den særskilte kravposten i bevis-saken Gitt med kravet i brev 3$/
+      ),
       expect.stringMatching(
         /Akseptfrist for svaret på kravet om vederlagsjustering Svaret i brev 4$/
       ),

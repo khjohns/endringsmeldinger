@@ -34,7 +34,7 @@ import type {
 import { alleKravene, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { varseletFoerKravet } from '#lib/kjernesak/vederlagskrav.ts';
-import { avsnitteneOm, svaretPaaGjeldende, type Brevet } from './lesing';
+import { omOppgjoersformen, svaretPaaGjeldende, type Brevet } from './lesing';
 import { lageneISvaret, medForbehold, utenLag, type Svarlaget } from './svarlagene';
 
 /** Et lag i byggherrens svar, med beløpet byggherren godkjenner (U-2). */
@@ -227,7 +227,7 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
     if (l.beloep === null || medPostbeloep.has(l) || !avvist.size) continue;
     const tekst = ut.poster
       .filter((p) => avvist.has(p.kravpost.id))
-      .flatMap((p) => (svarbrev.avsnitt ?? []).flatMap((a) => avsnitteneOm(a, p.post)))
+      .flatMap((p) => (svarbrev.avsnitt ?? []).flatMap((a) => omOppgjoersformen(a, p.post)))
       .join(' ')
       .replace(UTEN_HENVISNING, '');
     if (tekst) l.forklaring = tekst;

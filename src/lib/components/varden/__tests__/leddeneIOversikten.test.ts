@@ -92,8 +92,8 @@ describe('leddene i «Kravet og svaret»', () => {
     );
     // 20 000 + 50 000 hvis innsigelsen fører frem, og 100 000 + 50 000 hvis den ikke gjør det.
     expect(x.k.lagene.map((l) => l.beloep)).toEqual([70000, 150000]);
-    // Summen i det siste leddet er summen i tabellen i brevet.
-    expect(x.k.tabell!.at(-1)!.at(-1)).toBe('150\u00a0000\u00a0kr');
+    // Tabellen i brevet har summen hvis innsigelsene fører frem.
+    expect(x.k.tabell!.at(-1)!.at(-1)).toBe('70\u00a0000\u00a0kr');
     vis(x);
     expect(raden(/^Varselet etter/)).toContain('Innsigelsen gjelder ikke P2');
   });

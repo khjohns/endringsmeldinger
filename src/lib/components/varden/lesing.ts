@@ -82,6 +82,7 @@ import {
 } from '#lib/kjernesak/vederlagskrav.ts';
 import type { DokumentISaken, Utledning, Utsagn } from '#kjerne/utledning/typer.ts';
 import type { Betegnelse, BrevetISporet, Visning } from '#kjerne/utledning/visning.ts';
+import { VEDERLAGET_I_BLANKETTEN } from '#kjerne/spor/vederlag/ordlyd.ts';
 import { partstekstene, standpunktstekstene } from './blanketten';
 import type { GjeldendeFristdato } from '#lib/kjernesak/brevtekst.ts';
 import type { Snippet } from 'svelte';
@@ -1401,6 +1402,8 @@ export function underOverskriften(
     .filter((del) => del !== '');
 }
 
-/** Avsnittene i `a` om kravposten eller fristen `noekkel`. */
-export const avsnitteneOm = (a: Avsnitt, noekkel: string): string[] =>
-  a.oppbygning?.art === 'blankett' ? standpunktstekstene(a.oppbygning, noekkel) : [];
+/** Det brevet sier om oppgjørsformen for kravposten `noekkel`. */
+export const omOppgjoersformen = (a: Avsnitt, noekkel: string): string[] =>
+  a.oppbygning?.art === 'blankett'
+    ? standpunktstekstene(a.oppbygning, noekkel, VEDERLAGET_I_BLANKETTEN.oppgjoer)
+    : [];
