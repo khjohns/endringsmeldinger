@@ -875,9 +875,6 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
     };
     /** Beløpet i posten, i raden for posten og i totalen i utregningen (OV-U31). Svaret har ett lag. */
     const beloepet = (kr: number) => (v: Data) => {
-      const u = v.utregning as Data;
-      u.godkjent_beloep = kr;
-      u.poster = [{ ...(u.poster as Data[])[0], lag: [{ lag: 1, beloep: kr }] }];
       (v.standpunkter as Data[]).find((p) => p.art === 'beloep')!.beloep = kr;
     };
 
@@ -897,8 +894,10 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
       type Utregning = { poster: { gjelder?: string; lag: Data[] }[] } & Data;
       const uten = medP1IkkeAkseptert({ ...delvis }, 'regningsarbeid');
       /** Svikt, så § 34.1.2 gjelder, og med preklusjonen har svaret to lag (OV-U27). */
-      const toLag = { ...delvis, hovedkrav_varslet_i_tide: false };
-      const toLagUten = medP1IkkeAkseptert({ ...toLag }, 'regningsarbeid');
+      const toLagUten = medP1IkkeAkseptert(
+        { ...delvis, hovedkrav_varslet_i_tide: false },
+        'regningsarbeid'
+      );
       const svikt = () => {
         const s = sak();
         s.send('TE', {
@@ -919,92 +918,36 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
         }
         const s = sakMedKrav();
         brev(s, 'vederlag', uten);
-        const ut = (s.journal.at(-1)!.data.svar as Data[])[0].utregning as Utregning;
-        expect(ut.poster[0].lag).toEqual([{ lag: 1 }]);
+        const ut = s.u().spor.vederlag.gjeldendeSvar!.utregning as Utregning;
+        expect(ut.poster[0].lag).toEqual([{ lag: 1, oppgjoer: { form: 'regningsarbeid' } }]);
         expect(ut.godkjent_beloep).toBe(0);
         const prekludert = svikt();
         brev(prekludert, 'vederlag', toLagUten);
-        const lagret = (prekludert.journal.at(-1)!.data.svar as Data[])[0].utregning as Utregning;
-        expect(lagret.poster[0].lag).toEqual([{ lag: 1, beloep: 0 }, { lag: 2 }]);
+        const lagret = prekludert.u().spor.vederlag.gjeldendeSvar!.utregning as Utregning;
+        expect(lagret.poster[0].lag).toEqual([
+          { lag: 1, beloep: 0, oppgjoer: { form: 'tapt' } },
+          { lag: 2, oppgjoer: { form: 'regningsarbeid' } },
+        ]);
         prekludert.rad('BH', { svar: [kopi(prekludert, () => {})] });
         expect(prekludert.u().forstaatt, 'med preklusjon og 0 kr i det første laget').toBe(true);
       });
 
-      it.each<[string, Data, (u: Utregning) => void, string]>([
-        [
-          'totalen er ikke summen av det første laget',
-          toLag,
-          (u) => (u.godkjent_beloep = 90000),
-          'det første laget summerer ikke',
-        ],
-        [
-          'raden gjelder en annen post enn beløpet',
-          delvis,
-          (u) => (u.poster[0].gjelder = 'en-annen-post'),
-          'gjelder ikke samme post',
-        ],
-        [
-          'det siste laget har et beløp, men tilbudet er ikke akseptert',
-          uten,
-          (u) => (u.poster[0].lag[0].beloep = 90000),
-          'det siste laget',
-        ],
-        [
-          'et lag før det siste har et beløp, men tilbudet er ikke akseptert',
-          toLagUten,
-          (u) => {
-            u.poster[0].lag[0].beloep = 90000;
-            u.godkjent_beloep = 90000;
-          },
-          'har ikke 0 kr i laget for § 34.1.2',
-        ],
-        [
-          'laget for § 34.1.2 mangler 0 kr, men tilbudet er ikke akseptert',
-          toLagUten,
-          (u) => delete u.poster[0].lag[0].beloep,
-          'har ikke 0 kr i laget for § 34.1.2',
-        ],
-        [
-          'et lag mangler beløpet når tilbudet er akseptert',
-          delvis,
-          (u) => {
-            u.godkjent_beloep = 0;
-            u.subsidiaert_resultat = 'delvis_godkjent';
-            u.subsidiaert_godkjent_beloep = 100000;
-            u.poster[0].lag = [{ lag: 1 }, { lag: 2, beloep: 100000 }];
-          },
-          'aksepterer tilbudet for posten (KA-U72)',
-        ],
-        [
-          'utregningen har to lag, men beslutningsgrunnlaget ett (#1774)',
-          delvis,
-          (u) => {
-            u.subsidiaert_resultat = 'delvis_godkjent';
-            u.subsidiaert_godkjent_beloep = 100000;
-            u.poster[0].lag = [
-              { lag: 1, beloep: 100000 },
-              { lag: 2, beloep: 100000 },
-            ];
-          },
-          'radene har 2 lag, men beslutningsgrunnlaget har 1',
-        ],
-        [
-          'svaret har ett lag, men et subsidiært beløp',
-          delvis,
-          (u) => {
-            u.subsidiaert_resultat = 'delvis_godkjent';
-            u.subsidiaert_godkjent_beloep = 100000;
-          },
-          'det subsidiære beløpet står ikke nøyaktig',
-        ],
-      ])('%s: saken er ikke forstått', (_n, v, endre, grunn) => {
-        const s = v === toLag || v === toLagUten ? svikt() : sakMedKrav();
-        brev(s, 'vederlag', v);
-        const raden = { svar: [kopi(s, (svar) => endre(svar.utregning as Utregning))] };
-        expect(() => s.rad('BH', raden), 'raden fryses, og lesingen avgjør').not.toThrow();
-        const u = s.u();
-        expect(u.forstaatt).toBe(false);
-        expect(u.begrensninger.map((b) => b.grunn).join(' ')).toContain(grunn);
+      it('en lagret vederlagsrevisjon med utregning i gammel form avvises (FM-52)', () => {
+        const s = sakMedKrav();
+        brev(s, 'vederlag', delvis);
+        const raden = s.rad('BH', { svar: [kopi(s, () => {})] });
+        expect(s.u().forstaatt).toBe(true);
+        (raden.data.svar as Data[])[0].utregning = {
+          resultat: 'delvis_godkjent',
+          godkjent_beloep: 90000,
+        };
+        expect(s.u().forstaatt).toBe(false);
+        expect(
+          s
+            .u()
+            .begrensninger.map((b) => b.grunn)
+            .join(' ')
+        ).toContain('utregning: ukjent felt');
       });
     });
 
@@ -1014,7 +957,7 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
       type Utregning = { poster: { gjelder?: string; lag: Data[] }[] } & Data;
       const uten = medP1IkkeAkseptert({}, 'regningsarbeid');
       const ikkeAkseptert =
-        'Oppgjør Byggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd) og mener at P1 skal gjøres opp som regningsarbeid (punkt\u00a034.4). Regningsarbeid';
+        'Oppgjør Byggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd) og mener at P1 skal gjøres opp som regningsarbeid (punkt\u00a034.4).\n\nGodkjent Regningsarbeid';
 
       it('svaret lagres med standpunktet til beløpet uten beløp og ett lag uten beløp, er forstått og avslår ikke kravet', () => {
         const s = sakMedKrav();
@@ -1022,8 +965,8 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
         const lagret = (rad.data.svar as Data[])[0];
         const beloepet = (lagret.standpunkter as Data[]).find((p) => p.art === 'beloep')!;
         expect('beloep' in beloepet).toBe(false);
-        const ut = lagret.utregning as Utregning;
-        expect(ut.poster[0].lag).toEqual([{ lag: 1 }]);
+        const ut = s.u().spor.vederlag.gjeldendeSvar!.utregning as Utregning;
+        expect(ut.poster[0].lag).toEqual([{ lag: 1, oppgjoer: { form: 'regningsarbeid' } }]);
         // OV-U73: en post uten fast beløp regnes ikke med, og summen 0 er ikke et avslag.
         expect([ut.resultat, ut.godkjent_beloep]).toEqual(['delvis_godkjent', 0]);
         const u = s.u();
@@ -1033,8 +976,12 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
         expect(laast(rad)[1]).toBe(
           `2 Vederlagsjustering\n\nP1\tNy fundamentering\tSpesifisert tilbud\tKrevd ${kr('125 000')}\n\n${ikkeAkseptert}`
         );
-        expect(laast(rad).join('\n\n')).not.toMatch(/godkjen/i);
         expect(laast(rad)).toHaveLength(3);
+        expect(
+          laast(rad)
+            .filter((_, i) => i !== 1)
+            .join('\n\n')
+        ).not.toMatch(/godkjen/i);
       });
 
       it('med preklusjon etter § 34.1.2 står kravposten med 0 kr i det første laget og uten beløp i det andre, og det subsidiære er ikke et avslag (OV-U27, OV-U73, KA-U72)', () => {
@@ -1049,14 +996,17 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
           'vederlag',
           medP1IkkeAkseptert({ hovedkrav_varslet_i_tide: false }, 'regningsarbeid')
         );
-        const ut = (rad.data.svar as Data[])[0].utregning as Utregning;
-        expect(ut.poster[0].lag).toEqual([{ lag: 1, beloep: 0 }, { lag: 2 }]);
+        const ut = s.u().spor.vederlag.gjeldendeSvar!.utregning as Utregning;
+        expect(ut.poster[0].lag).toEqual([
+          { lag: 1, beloep: 0, oppgjoer: { form: 'tapt' } },
+          { lag: 2, oppgjoer: { form: 'regningsarbeid' } },
+        ]);
         expect([ut.resultat, ut.subsidiaert_resultat]).toEqual(['avslaatt', 'delvis_godkjent']);
         expect([ut.godkjent_beloep, ut.subsidiaert_godkjent_beloep]).toEqual([0, 0]);
         expect(s.u().forstaatt).toBe(true);
         expect(laast(rad)[2]).toBe(
           // LV-U107: delen sier hvilken innsigelse som ikke må føre frem.
-          `3 Vederlagsjustering\n\nDel 3 gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a034.1.2 annet ledd (del 2) ikke fører frem.\n\nP1\tNy fundamentering\tSpesifisert tilbud\tKrevd ${kr('125 000')}\n\n${ikkeAkseptert}`
+          `3 Vederlagsjustering\n\nP1\tNy fundamentering\tSpesifisert tilbud\tKrevd ${kr('125 000')}\n\n${ikkeAkseptert.replace('Godkjent Regningsarbeid', 'Godkjent Hvis innsigelsen etter punkt\u00a034.1.2 fører frem: Kravet er tapt\n\nGodkjent Hvis innsigelsen etter punkt\u00a034.1.2 ikke fører frem: Regningsarbeid')}`
         );
         // LV-U108: der følgen er at kravet er tapt, står det ikke noe beløp.
         expect(laast(rad)[1]).toContain('derfor er tapt.');
@@ -1117,8 +1067,11 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
         expect(p2).toBe(
           `P2\tRør\tSpesifisert tilbud\tKrevd ${kr('25 000')}\n\n${ikkeAkseptert.replace('P1', 'P2')}`
         );
-        const ut = (rad.data.svar as Data[])[0].utregning as Utregning;
-        expect(ut.poster.map((p) => p.lag)).toEqual([[{ lag: 1, beloep: 100000 }], [{ lag: 1 }]]);
+        const ut = s.u().spor.vederlag.gjeldendeSvar!.utregning as Utregning;
+        expect(ut.poster.map((p) => p.lag)).toEqual([
+          [{ lag: 1, beloep: 100000 }],
+          [{ lag: 1, oppgjoer: { form: 'regningsarbeid' } }],
+        ]);
         expect(s.u().forstaatt).toBe(true);
       });
 
@@ -1147,9 +1100,6 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
           delvis,
           (svar) => {
             delete (svar.standpunkter as Data[]).find((p) => p.art === 'beloep')!.beloep;
-            const u = svar.utregning as Utregning;
-            u.godkjent_beloep = 0;
-            u.poster[0].lag = [{ lag: 1 }];
           },
           'standpunktet til beløpet står uten beløp, men byggherren aksepterer tilbudet for posten (KA-U72)',
         ],
@@ -1158,7 +1108,6 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
           uten,
           (svar) => {
             (svar.standpunkter as Data[]).find((p) => p.art === 'beloep')!.beloep = 0;
-            (svar.utregning as Utregning).poster[0].lag = [{ lag: 1, beloep: 0 }];
           },
           'standpunktet til beløpet har et beløp, men byggherren aksepterer ikke tilbudet for posten (KA-U72)',
         ],

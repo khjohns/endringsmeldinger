@@ -81,27 +81,30 @@ describe('følgen står i samme setning som påberopelsen (LV-U98 punkt 1 og 2, 
       '34.1.3',
       () => {
         const s = endringMed(
-          vederlagskrav([fastSum('Spunt', 100000)], {
-            saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
-          })
+          vederlagskrav([
+            fastSum('Spunt', 100000),
+            {
+              ...fastSum('Nedsatt produktivitet eller forstyrrelser på annet arbeid', 40000),
+              saerskilt: 'produktivitet',
+            },
+          ])
         );
         return svarbrev(
           s,
-          vederlagssvar(
-            s,
-            { P1: { aksepterer: true, vurdering: 'godkjent', godkjent_beloep: 100000 } },
-            {
-              produktivitet_varslet_i_tide: false,
-              produktivitet_aksepterer: true,
-              produktivitet_vurdering: 'delvis',
-              produktivitet_godkjent_beloep: 20000,
-              produktivitet_begrenset_beloep: 10000,
-            }
-          )
+          vederlagssvar(s, {
+            P1: { aksepterer: true, vurdering: 'godkjent', godkjent_beloep: 100000 },
+            P2: {
+              saerskilt_varslet_i_tide: false,
+              aksepterer: true,
+              vurdering: 'delvis',
+              godkjent_beloep: 20000,
+              begrenset_beloep: 10000,
+            },
+          })
         );
       },
-      'Særskilt varsel punkt 34.1.3 tredje ledd',
-      'det særskilte varselet kom for sent og at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet',
+      'Varsel om nedsatt produktivitet eller forstyrrelser punkt 34.1.3 tredje ledd',
+      'varselet i kravet kom for sent og at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet',
     ],
     [
       '34.3.3',
@@ -204,7 +207,8 @@ describe('svaret på kravet sier hva standpunktene forutsetter (LV-U107, LV-U98 
 });
 
 describe('svaret på varselet sier hva standpunktet til justeringen forutsetter (LV-U107)', () => {
-  it('forutsetningen fryses foran standpunktet, og følgen står uten «uansett» (LV-U98 punkt 1, MM-U57)', () => {
+  /** Svaret på et varsel etter punkt 34.3.3 som ikke noe krav bygger på. */
+  const svaretPaaVarselet = (godtar: boolean) => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     s.send('TE', {
@@ -212,12 +216,16 @@ describe('svaret på varselet sier hva standpunktet til justeringen forutsetter 
       varsler: [{ hjemmel: '34.3.3', arbeid: 'Graving ved kum 4' }],
     });
     const varsel = s.u().spor.vederlag.kravpostvarsler.at(-1)!.id;
-    const rad = s.send('BH', {
+    return s.send('BH', {
       type: 'brev',
       svar: [
-        svar('vederlag', varsel, { varslet_i_tide: false, godtar_justering: false }, {}, null),
+        svar('vederlag', varsel, { varslet_i_tide: false, godtar_justering: godtar }, {}, null),
       ],
     });
+  };
+
+  it('godtar byggherren justeringen, forutsetter standpunktet at innsigelsen ikke fører frem, og følgen står uten «uansett» (LV-U98 punkt 1, MM-U57)', () => {
+    const rad = svaretPaaVarselet(true);
     expect(brevet(rad)).toContain(
       `Byggherren gjør gjeldende at varselet kom for sent og ${FOELGEN_34_3_3}.`
     );
@@ -230,8 +238,8 @@ describe('svaret på varselet sier hva standpunktet til justeringen forutsetter 
           ledetekst: 'Justering av enhetsprisene',
           tillegg: 'punkt\u00a034.3.2',
           tekst: [
-            { standpunkt: true, tekst: 'Byggherren bestrider at enhetsprisene skal justeres' },
-            { tekst: '.' },
+            { standpunkt: true, tekst: 'Byggherren godtar at enhetsprisene justeres.' },
+            { tekst: ' Godkjenningen omfatter ikke priser, mengder eller beløp.' },
             {
               tekst:
                 ' Standpunktet til justeringen gjelder bare hvis innsigelsen etter punkt\u00a034.3.3 ikke fører frem.',
@@ -240,6 +248,16 @@ describe('svaret på varselet sier hva standpunktet til justeringen forutsetter 
         },
       ],
     });
+  });
+
+  it('avslår byggherren justeringen, går avslaget foran innsigelsen (VS-U158)', () => {
+    const tekst = brevet(svaretPaaVarselet(false));
+    const avslaget = 'Byggherren bestrider at enhetsprisene skal justeres.';
+    const innsigelsen = `Byggherren gjør gjeldende at varselet kom for sent og ${FOELGEN_34_3_3.replace('derfor bare', 'derfor uansett bare')}. Innsigelsen har bare betydning hvis avslaget på justeringen av enhetsprisene ikke fører frem.`;
+    expect(tekst).toContain(avslaget);
+    expect(tekst).toContain(innsigelsen);
+    expect(tekst.indexOf(avslaget)).toBeLessThan(tekst.indexOf(innsigelsen));
+    expect(tekst).not.toContain('Standpunktet til justeringen gjelder bare hvis innsigelsen');
   });
 });
 

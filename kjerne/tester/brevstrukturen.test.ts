@@ -100,48 +100,44 @@ describe('strukturen i byggherrens svar (#2337, LV-U78–LV-U82)', () => {
     expect(p2).not.toMatch(/varsel/i);
   });
 
-  it('LV-U78: varselet etter punkt 34.1.3 står i ruten for den særskilte justeringen, med beløpet etter begrensningen, og tabellen har begge beløpene (LV-U97 punkt 2, LV-U108)', () => {
+  it('LV-U78: varselet etter punkt 34.1.3 står i ruten for den særskilte justeringen, med begge beløpene, og tabellen har beløpet hvis innsigelsen fører frem (LV-U108, VS-U165)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     s.send(
       'TE',
-      vederlagskrav([fastSum('Ny fundamentering', 125000)], {
-        saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } },
-      })
+      vederlagskrav([
+        fastSum('Ny fundamentering', 125000),
+        {
+          ...fastSum('Nedsatt produktivitet eller forstyrrelser på annet arbeid', 40000),
+          saerskilt: 'produktivitet',
+        },
+      ])
     );
     const rad = s.send('BH', {
       type: 'brev',
       svar: [
-        vederlagssvar(
-          s,
-          { P1: { aksepterer: true, vurdering: 'delvis', godkjent_beloep: 100000 } },
-          {
-            produktivitet_varslet_i_tide: false,
-            produktivitet_aksepterer: true,
-            produktivitet_vurdering: 'delvis',
-            produktivitet_godkjent_beloep: 20000,
-            produktivitet_begrenset_beloep: 10000,
-          }
-        ),
+        vederlagssvar(s, {
+          P1: { aksepterer: true, vurdering: 'delvis', godkjent_beloep: 100000 },
+          P2: {
+            saerskilt_varslet_i_tide: false,
+            aksepterer: true,
+            vurdering: 'delvis',
+            godkjent_beloep: 20000,
+            begrenset_beloep: 10000,
+          },
+        }),
       ],
     });
     const vederlaget = avsnittet(rad, '2 Vederlagsjustering');
     const navnet = 'Nedsatt produktivitet eller forstyrrelser på annet arbeid';
-    const ruten = vederlaget
-      .slice(vederlaget.indexOf(`\n\n${navnet} Særskilt vederlagsjustering`) + 2)
-      .split('\n\n');
-    expect(ruten[1]).toMatch(
-      /^Særskilt varsel punkt 34\.1\.3 tredje ledd .* kom for sent .* Byggherren godkjenner etter dette: 10 000 kr$/
-    );
-    expect(ruten.slice(2)).toEqual([
-      'Svaret nedenfor for den særskilte vederlagsjusteringen gjelder bare dersom varselet etter punkt 34.1.3 kom i tide.',
-      expect.stringMatching(/^Oppgjør Byggherren godkjenner oppgjør som fast sum/),
-      'Godkjent beløp hvis varselet etter punkt 34.1.3 kom i tide 20 000 kr',
+    expect(rutenFor(rad, 'P2').split('\n\n').slice(1)).toEqual([
+      'Varsel om nedsatt produktivitet eller forstyrrelser punkt 34.1.3 tredje ledd Byggherren gjør gjeldende at varselet i kravet kom for sent og at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet.',
+      'Oppgjør Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.',
+      'Godkjent beløp hvis innsigelsen etter punkt 34.1.3 fører frem 10 000 kr',
+      'Godkjent beløp hvis innsigelsen etter punkt 34.1.3 ikke fører frem 20 000 kr',
     ]);
-    // LV-U108: tabellen har begge tallene, og sier hvilken innsigelse det andre forutsetter.
-    expect(vederlaget).toContain(`\t${navnet}\t40 000 kr\t10 000 kr*\n`);
     expect(vederlaget).toContain(
-      '\n\n* 20 000 kr hvis varselet etter punkt 34.1.3 kom i tide. Se den særskilte vederlagsjusteringen nedenfor.\n\n'
+      `P2\t${navnet} Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd\t40 000 kr\tHvis innsigelsen etter punkt 34.1.3 fører frem: 10 000 kr\n`
     );
   });
 
