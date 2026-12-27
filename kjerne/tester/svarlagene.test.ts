@@ -1524,8 +1524,10 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
       )
     );
     expect(stiltIVederlaget(s, { kravposter: [godkjentP1] })).toEqual([
+      'hovedkrav_varslet_i_tide',
       'P1.vurdering',
       'P1.aksepterer',
+      'P1.saerskilt_varslet_i_tide',
       'P2.vurdering',
       // OV-U106: standpunktet til oppgjørsformen for posten, som for en kravpost.
       'P2.aksepterer',
@@ -1539,13 +1541,17 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
         produktivitet_varslet_i_tide: false,
       })
     ).toEqual([
+      'hovedkrav_varslet_i_tide',
       'P1.vurdering',
       'P1.aksepterer',
+      'P1.saerskilt_varslet_i_tide',
       'P2.vurdering',
       // OV-U106: standpunktet til oppgjørsformen for posten, som for en kravpost.
       'P2.aksepterer',
       'P2.saerskilt_varslet_i_tide',
       'P2.begrenset_beloep',
+      'P2.saerskilt_mener_om_varselet',
+      'P2.saerskilt_mot_varslene',
     ]);
   });
 
@@ -1699,7 +1705,7 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
         kravposter: [{ betegnelse: 'P1', beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid' }],
       })
     );
-    const v = { kravposter: [{ gjelder: 'P1', aksepterer: false }] };
+    const v = { kravposter: [{ gjelder: 'P1', aksepterer: false, varslet_i_tide: true }] };
     expect(ubesvart(s, 'vederlag', v)).toEqual(['P1.oensket_oppgjoersform']);
     expect(melding(s, 'vederlag', v)).toContain('oensket_oppgjoersform: mangler');
   });
@@ -1769,11 +1775,14 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
           'krever_tilbud',
           'varslet_i_tide',
           'godtar_justering',
-        ] as const)
+        ] as const) {
+          const valgfrittVarsel =
+            felt === 'varslet_i_tide' && post.oppgjoersform === 'enhetspriser';
           expect(
             avvist(svaret(felt, post, aksepterer), post).includes(`P.${felt}`),
             `${JSON.stringify(post)} ${String(aksepterer)} ${felt}`
-          ).toBe(!stiltIKravposten({ aksepterer }, post).includes(felt));
+          ).toBe(!valgfrittVarsel && !stiltIKravposten({ aksepterer }, post).includes(felt));
+        }
     expect(stiltIKravposten({ aksepterer: true }, { oppgjoersform: 'tilbud' })).toEqual([
       'aksepterer',
     ]);

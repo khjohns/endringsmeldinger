@@ -1248,6 +1248,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         ['beloep', 'upaavirket'],
         ['rettidighet', 1],
         ['oppgjoersform', 2],
+        ['rettidighet', 'uten_virkning'],
         ['beloep', 2],
       ]);
       const rettidigheten = (lagret(rad).standpunkter as Data[]).find(
@@ -1292,6 +1293,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       expect(virkningene(s).slice(2)).toEqual([
         ['rettidighet', 1],
         ['oppgjoersform', 2],
+        ['rettidighet', 'uten_virkning'],
         ['beloep', 2],
       ]);
     });

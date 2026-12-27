@@ -438,6 +438,25 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
   it('kravposten med regningsarbeid eller justerte enhetspriser er varselet i den første versjonen den står i, ikke i den neste (VS-U48)', () => {
     const s = sakMedKrav();
     const foerste = brevet(s.send('TE', krav([{ ...post1, beloep: 125000 }, regning, justert])));
+    const [, p2, p3] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
+    const neste = brevet(
+      s.send(
+        'TE',
+        krav([
+          { ...post1, beloep: 125000 },
+          {
+            ...regning,
+            id: p2!.id,
+            kostnadsoverslag: 20000,
+            varsler: [{ hjemmel: '34.4', varsel: p2!.varsler![0]!.id }],
+          },
+          { ...justert, id: p3!.id, varsler: [{ hjemmel: '34.3.3', varsel: p3!.varsler![0]!.id }] },
+        ])
+      )
+    );
+    const [, nyP2, nyP3] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
+    expect(nyP2!.varsler).toEqual(p2!.varsler);
+    expect(nyP3!.varsler).toEqual(p3!.varsler);
     expect(foerste).toContain(VARSLER['34.4']('P2'));
     expect(foerste).toContain(VARSLER['34.3.3']('P3'));
     // KA-U61: brevet sier hvilke poster som er tilbud, og oppgjørsformen for de andre.
@@ -447,16 +466,6 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
         'P2\tPumping\tRegningsarbeid punkt 34.4\tEtter regning',
         'P3\tSpunt\tJusterte enhetspriser punkt 34.3.2\tEtter enhetspriser',
       ].join('\n')
-    );
-    const neste = brevet(
-      s.send(
-        'TE',
-        krav([
-          { ...post1, beloep: 125000 },
-          { ...regning, betegnelse: 'P2', kostnadsoverslag: 20000 },
-          { ...justert, betegnelse: 'P3' },
-        ])
-      )
     );
     expect(neste).not.toContain('Totalentreprenøren varsler');
     // KA-U66: kostnadsoverslaget står ved posten med sitt eget navn, ikke som det krevde.
