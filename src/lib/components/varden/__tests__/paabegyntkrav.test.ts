@@ -165,8 +165,7 @@ describe('totalentreprenørens påbegynte krav når det nye kravet ikke har en p
     expect(setningen()).toBeUndefined();
   });
 
-  it('nevner alle kravpostene, og den særskilte vederlagsjusteringen', async () => {
-    const saerskilt = { produktivitet: { oppgjoersform: 'tilbud', beloep: 5000 } };
+  it('nevner alle kravpostene, også den særskilte vederlagsjusteringen (OV-U152)', async () => {
     const foer = skrevet(medPaaberopelsen, 'TE', {
       type: 'krav',
       spor: 'vederlag',
@@ -174,8 +173,13 @@ describe('totalentreprenørens påbegynte krav når det nye kravet ikke har en p
         kravposter: [
           { beskrivelse: 'Riving', oppgjoersform: 'tilbud', beloep: 60000 },
           { beskrivelse: 'Stillas', oppgjoersform: 'tilbud', beloep: 10000 },
+          {
+            beskrivelse: 'Nedsatt produktivitet',
+            saerskilt: 'produktivitet',
+            oppgjoersform: 'tilbud',
+            beloep: 5000,
+          },
         ],
-        saerskilt,
       },
     });
     const u = utledJournal(foer, KJERNE);
@@ -185,15 +189,13 @@ describe('totalentreprenørens påbegynte krav når det nye kravet ikke har en p
       innhold: {
         kravposter: [{ beskrivelse: 'Montering', oppgjoersform: 'tilbud', beloep: 40000 }],
         trekker: kravposterI(u.spor.vederlag.gjeldendeKrav!).map((p) => p.id),
-        trekker_saerskilt: ['produktivitet'],
       },
     });
     const v = startvalg(u);
     for (const p of v.poster) p.beloep = '12 000';
-    v.saerskilt!.beloep = '7 000';
     await vederlaget(naa, v);
     expect(setningen()).toMatch(
-      /P1, P2 og den særskilte vederlagsjusteringen er ikke med i kravet i brev \d+, men står i utkastet fordi du har endret dem\.$/
+      /P1, P2 og P3 er ikke med i kravet i brev \d+, men står i utkastet fordi du har endret dem\.$/
     );
   });
 
