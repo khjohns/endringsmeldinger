@@ -10,6 +10,7 @@
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import Arbeidsflate from './Arbeidsflate.svelte';
+  import { parteneI } from './avsendere';
   import Knapp from './Knapp.svelte';
   import Korrespondansen from './Korrespondansen.svelte';
   import Manglene from './Manglene.svelte';
@@ -23,7 +24,6 @@
   import { sendeflyt } from './sendeflyt.svelte';
   import Valg from './Valg.svelte';
   import {
-    avsenderne,
     dokumentkommandoen,
     henvisningen,
     kanBesvares,
@@ -240,7 +240,7 @@
               navn={id('samme')}
               {u}
               part={kjernesak.part}
-              avsendere={avsenderne(valg)}
+              avsendere={parteneI(valg.punkter)}
               bind:valg={valg.korrespondanse}
             />
           {/snippet}

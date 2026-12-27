@@ -1146,6 +1146,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('mellomrom til slutt i SQL Server', () =>
     expect(KJENTE_VERDIER['koe.hendelse.event_type']).toEqual([
       'sak_opprettet',
       'dokument_registrert',
+      'dokument_lagt_til',
       'henvisning_fra_sak',
     ]);
     expect(KJENTE_VERDIER['koe.sak_metadata.sakstype']).toEqual(['krav_om_endringsordre']);

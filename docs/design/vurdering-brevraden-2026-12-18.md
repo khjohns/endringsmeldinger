@@ -11,7 +11,7 @@ det sidene legger inn i raden: `oeverst`, `nederst` og `fristen` i
 [`Fristoversikt.svelte`](../../src/lib/components/varden/Fristoversikt.svelte),
 [`Datolinjer.svelte`](../../src/lib/components/varden/Datolinjer.svelte),
 [`Kunnskapsdatolinje.svelte`](../../src/lib/components/varden/Kunnskapsdatolinje.svelte) og
-[`Rettingslinjer.svelte`](../../src/lib/components/varden/Rettingslinjer.svelte). Målet er
+`Rettingslinjer.svelte` (tatt ut i #3581). Målet er
 arbeidsdelingen i [designnotatet](prototyper/brevtraaden-v4.md#hvor-går-grensen-for-hva-vi-viser)
 og «Brevtråden, versjon 3» i [systemfila](../../.interface-design/system.md).
 

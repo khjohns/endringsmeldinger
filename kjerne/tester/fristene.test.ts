@@ -59,3 +59,22 @@ describe('fristen som står to ganger i kravet (KA-U79, #2763 4b)', () => {
     expect(strid?.avvisning.regel).toBe('FRISTENE');
   });
 });
+
+it('fristen i et trukket krav er den samme når den tas med igjen, og en annen frist er ny (VS-U137 punkt 22)', () => {
+  const { s, rad } = medSluttfristen();
+  s.send('TE', { type: 'trekk', spor: 'frist' });
+  s.send('TE', {
+    type: 'krav',
+    spor: 'frist',
+    innhold: {
+      frister: [
+        { nummer: '7', navn: 'Sluttfristen', dager: 10 },
+        { nummer: '8', navn: 'Delfristen', dager: 5 },
+      ],
+    },
+    utdypning: 'To uker.',
+  });
+  const [samme, annen] = innholdIFristen(s.u().spor.frist.gjeldendeKrav!).frister;
+  expect(samme!.id).toBe(rad);
+  expect(annen!.id).not.toBe(rad);
+});

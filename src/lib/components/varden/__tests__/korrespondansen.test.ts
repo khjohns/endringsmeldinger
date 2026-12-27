@@ -59,11 +59,10 @@ describe('varselet sendt utenfor løsningen, i den felles komponenten (OV-U79)',
     );
   });
 
-  it('dokumentet mangler ikke når det ikke kan legges ved ennå (skjemaet for ny sak, #1488)', () => {
+  it('dokumentet må legges ved (OV-U153)', () => {
     const v = { ...fylt(), vedlegg: [] };
     expect(korrespondansemangler(v)).toEqual({
       dokument: KORRESPONDANSEN.mangler('varsel').dokument,
     });
-    expect(korrespondansemangler(v, { dokument: false })).toEqual({});
   });
 });

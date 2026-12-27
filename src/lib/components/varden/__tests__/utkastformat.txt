@@ -453,7 +453,7 @@ Paaberopelse
   varsel: string
 
 VarseletINySak
-  beskrivelse?: string | undefined
+  beskrivelse: string
   dokumentasjon: [string]
   korrespondansetype: "brev" | "e_post" | "moetereferat" | "notat"
   sendemaate?: "annen_maate" | "pdf_e_post" | "post" | "prosjekthotell" | undefined

@@ -258,7 +258,7 @@ export type NySakTilServeren = {
     sendt: string;
     korrespondansetype: Korrespondansetype;
     sendemaate?: Sendemaate;
-    beskrivelse?: string;
+    beskrivelse: string;
     dokumentasjon: string[];
   };
 } & ({ brev: ForhaandsvistBrev } | { tekst: string[] });

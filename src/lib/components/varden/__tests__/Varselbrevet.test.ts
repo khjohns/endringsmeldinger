@@ -10,6 +10,9 @@ import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { varsleneSomKanVelges } from '#lib/kjernesak/kontekst.svelte.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
+import { erLukket, varselendringen } from '../varselbrevet';
+import { ikkeSendtSomBrev } from '../dokumentlista';
+import { brevene } from '../lesing';
 import { medEposten, tekst, visSaken } from './dokumentsak';
 
 afterEach(cleanup);
@@ -92,10 +95,10 @@ describe('totalentreprenøren bytter varselet (VS-U146 punkt 11)', () => {
     await aapne(/^Bytt varselet påberopelsen bygger på/);
     const siden = () => tekst(document.body);
     expect(siden()).toContain('Byttet endrer ikke utfallet');
+    await fireEvent.click(await screen.findByRole('radio', { name: /e-post av 5\. oktober 2026/ }));
     expect(siden()).toContain(
       'gjelder det gamle varselet til byggherren har svart på nytt. Totalentreprenøren kan fortsatt godta svaret.'
     );
-    await fireEvent.click(await screen.findByRole('radio', { name: /e-post av 5\. oktober 2026/ }));
     await seBrevet();
     const brev = await screen.findByRole('article', {
       name: /^Bytte av varselet etter punkt\s32\.2/,
@@ -222,13 +225,29 @@ describe('totalentreprenøren retter datoen for varselet (VS-U146 punkt 11 og 17
   it('sier at svaret gjelder den gamle datoen når svaret bygger på varselet', async () => {
     await visSaken(besvart(paaEposten), 'TE', 'forhold');
     await aapne(/^Rett datoen for varselet/);
+    await skriv('2026-10-03');
     expect(tekst(document.body)).toMatch(gammelDato);
+  });
+
+  it('sier det ikke når totalentreprenøren retter tilbake til datoen svaret gjelder', async () => {
+    await visSaken(rettetTil(besvart(paaEposten), '2026-10-03'), 'TE', 'forhold');
+    await aapne(/^Rett datoen for varselet/);
+    await skriv('2026-10-04');
+    expect(tekst(document.body), 'kontrollsak: en annen dato').toMatch(gammelDato);
+    await skriv('2026-10-05');
+    expect(tekst(document.body)).not.toMatch(gammelDato);
+  });
+
+  it('sier ikke at byggherren svarer på nytt i en sak som inngår i en endringsordre (punkt 20)', () => {
+    const u = utledet(besvart(paaEposten));
+    expect(erLukket(u)).toBe(false);
+    expect(erLukket({ ...u, inngaarIEndringsordre: { sak: 'EO-1' } as never })).toBe(true);
   });
 
   it('sier det ikke når totalentreprenøren byttet til varselet etter svaret', async () => {
     await visSaken(byttetTil(besvart(medBegge), iEposten(medBegge)), 'TE', 'forhold');
     await aapne(/^Rett datoen for varselet/);
-    await screen.findByLabelText('Ny dato for når varselet ble sendt');
+    await skriv('2026-10-03');
     expect(tekst(document.body)).not.toMatch(gammelDato);
   });
 
@@ -242,6 +261,16 @@ describe('totalentreprenøren retter datoen for varselet (VS-U146 punkt 11 og 17
     await skriv(dato);
     await seBrevet();
     expect(await screen.findByText(feil)).toBeTruthy();
+  });
+});
+
+describe('listen «Ikke sendt som brev» etter byttet (OV-U150 punkt 4)', () => {
+  const lista = (j: Journalrad[]) =>
+    ikkeSendtSomBrev(utledet(j), brevene(utledet(j)), 'forhold').length;
+
+  it('har varselet i dokumentet bare til påberopelsen bygger på det', () => {
+    expect(lista(medBegge)).toBe(1);
+    expect(lista(byttetTil(medBegge, iEposten(medBegge)))).toBe(0);
   });
 });
 
@@ -276,6 +305,20 @@ describe('merket ved svaret (VS-U146 punkt 11)', () => {
       'Etter svaret har totalentreprenøren rettet datoen for varselet fra 5. oktober 2026 til 3. oktober 2026.'
     );
     expect(merket).toContain('Svaret gjelder den gamle datoen til byggherren har svart på nytt.');
+  });
+
+  it('viser til brevet med rettingen av varselet svaret gjelder, ikke av et varsel som er byttet ut', async () => {
+    const [foerste] = [varselet(paaEposten)];
+    const med2 = medEposten(paaEposten, 'TE', VARSEL, { sendt: '2026-10-04' });
+    const til = valgene(med2).find((v) => 'dokument' in v.valg && !v.brukt)!.valg;
+    const rettetBegge = skrevet(rettetTil(besvart(byttetTil(med2, til)), '2026-10-03'), 'TE', {
+      type: 'retting_av_varseldato',
+      varsel: foerste,
+      til: '2026-10-02',
+    });
+    const endringen = varselendringen(utledet(rettetBegge))!;
+    expect(endringen.rettet?.datoer).toEqual([{ fra: '2026-10-04', til: '2026-10-03' }]);
+    expect(endringen.rettet?.i.nummer).toBe(4);
   });
 
   it('står ikke når endringen kom før svaret, og er borte når byggherren har svart på nytt', async () => {

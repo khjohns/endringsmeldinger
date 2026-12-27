@@ -6,7 +6,7 @@
   og avviser det den ikke godtar.
 -->
 <script lang="ts">
-  import { kategori, oppgittDato } from '#kjerne/spor/forhold/format.ts';
+  import { kategori } from '#kjerne/spor/forhold/format.ts';
   import { standpunktet } from '#kjerne/frosset/byggeklosser.ts';
   import { preklusjonPaaberopt } from '#kjerne/spor/forhold/frysing.ts';
   import {
@@ -15,7 +15,11 @@
   } from '#kjerne/spor/forhold/tekst.ts';
   import type { Forholdsresultat } from '#kjerne/regler/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
-  import { varseletFoerBrevet, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+  import {
+    sisteDatoopplysning,
+    varseletFoerBrevet,
+    type Kjernesakkontekst,
+  } from '#lib/kjernesak/kontekst.svelte.ts';
   import { harTekst } from '#lib/kjernesak/brevtekst.ts';
   import { foelgVarselspoersmaalet, somNyttSvar } from './kommandoer';
   import { innsigelseneISkjemaet, innsigelsespoersmaalet } from './innsigelser';
@@ -98,8 +102,8 @@
   // kom i tide.
   const R = SKJEMA.datorader;
   const datoene = $derived.by((): Datorad[] => {
-    const { hovedkategori, underkategori } = kategori(krav);
-    const felt = oppgittDato(hovedkategori, underkategori);
+    // Datoen gjelder det totalentreprenøren sist oppga (VS-U146 punkt 17, MM-U59).
+    const felt = sisteDatoopplysning(u)?.felt ?? null;
     return datoradene(
       varselsdatoene(u, '32.2', krav.id, felt),
       {

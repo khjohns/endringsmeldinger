@@ -49,12 +49,12 @@ const utsagnene = (s: Sak) => {
   return h.art === 'dokument' ? h.dokument.utsagn : [];
 };
 /** Byggherren legger til korrespondanse sendt utenfor løsningen (OV-U4). */
-const korrespondanse = (s: Sak, part: 'BH' | 'TE') =>
+const korrespondanse = (s: Sak, part: 'BH' | 'TE', korrespondansetype = 'e_post') =>
   s.send(part, {
     type: 'registrert_brev',
     innhold: [{ avsender: part, art: 'annet' }],
     sendt: '2026-09-28',
-    korrespondansetype: 'e_post',
+    korrespondansetype,
     beskrivelse: 'Svar om forholdet',
     dokumentasjon: [randomUUID()],
   }).event_id;
@@ -152,6 +152,12 @@ describe('henvisningen til svaret utenfor løsningen (GR-U34 punkt 6–7, D-10 i
     const rad = s.send('BH', brev(s, { korrespondanse: id }));
     expect(laast(rad)[0]).toBe(henvisningen('byggherrens e-post av 28. september 2026'));
     expect(utsagnene(s)).toMatchObject([{ art: 'henvisning_til_svar', korrespondanse: id }]);
+  });
+
+  it('et notat eller annet dokument omtales som et dokument (LV-U42)', () => {
+    const s = sakMedKrav();
+    const rad = s.send('BH', brev(s, { korrespondanse: korrespondanse(s, 'BH', 'notat') }));
+    expect(laast(rad)[0]).toBe(henvisningen('byggherrens dokument av 28. september 2026'));
   });
 
   it('korrespondanse fra totalentreprenøren kan ikke være byggherrens svar', () => {

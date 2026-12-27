@@ -413,9 +413,6 @@
 
 {#snippet begrunnelsesfelt(p: Begrunnelsespunkt, vedPunktet: boolean)}
   {@const id = begrunnelseId(p.punkt)}
-  {#if p.punkt === fellesHjelpVed}
-    <p class="dempet" id={`${uid}-begrunnelse-kreves`}>{begrunnelseKreves!.grunn}</p>
-  {/if}
   <!-- Ved punktet står navnet i overskriften over, så etiketten sier at feltet er begrunnelsen,
      og navnet sier hvilket punkt den gjelder (WCAG 2.4.6, 2.5.3). -->
   <Tekstomraade
@@ -424,13 +421,15 @@
     skjultTillegg={vedPunktet ? `, ${p.navn}` : undefined}
     underordnet
     valgfri={!kreves(p.punkt) && !kanStaa(p.punkt)}
-    hjelp={kreves(p.punkt) ? begrunnelseKreves!.grunn : null}
+    hjelp={kreves(p.punkt) || p.punkt === fellesHjelpVed ? begrunnelseKreves!.grunn : null}
     rader={2}
     bind:verdi={tekster.begrunnelser[p.punkt]}
     paakrevd={kreves(p.punkt)}
     feil={feil(id)}
     foran={vedPunktet ? [] : [`${uid}-begrunnelse-hjelp`]}
-    etter={kanStaa(p.punkt) ? [`${uid}-begrunnelse-kreves`] : []}
+    etter={kanStaa(p.punkt) && p.punkt !== fellesHjelpVed
+      ? [`${begrunnelseId(fellesHjelpVed!)}-hjelp`]
+      : []}
   />
 {/snippet}
 

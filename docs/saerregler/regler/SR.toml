@@ -774,7 +774,6 @@ dekker = [
   "DC:koe.godkjenningspakke:godkjenningspakke_vedlegg",
   "M:F818a",
   "M:F818b",
-  "M:F818c",
 ]
 
 [[regel]]
@@ -990,7 +989,7 @@ sted = ["server/rapportark.ts:vederlagsraden", "server/rapportark.ts:fristlaget"
 belegg = ["MM-U45 punkt 2"]
 utfall = "med videre"
 dekning = "utenfor kjernen"
-dekker = ["M:S3099c", "M:S3099d"]
+dekker = ["M:S3099c"]
 
 [[regel]]
 id = "SR-82"
@@ -2220,6 +2219,7 @@ dekker = [
   "M:S3557e",
   "M:S3561d",
   "M:S3561e",
+  "M:S3561g",
   "M:S818h",
   "M:S818j",
   "K:server/godkjenner.ts:KRAVET_ER_ENDRET:KRAVET_ER_ENDRET",

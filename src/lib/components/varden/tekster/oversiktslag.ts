@@ -152,7 +152,7 @@ export function standpunktlisten(lag: Svarlaget, poster: readonly Posten[]): Sta
   return [
     ...lag.grunner.map(({ grunn, brev }) => ({
       tema: `Forholdet, ${brevref(brev)}`,
-      standpunkt: grunn === 'avslaatt' ? 'Avslått' : 'Varselet for sent',
+      standpunkt: grunn === 'avslaatt' ? 'Avslått' : 'Innsigelse mot varselet',
       merknad: grunn === 'prekludert' ? grunntekst(grunn, false, brev) : undefined,
     })),
     ...lag.standpunkter.flatMap((s) => {

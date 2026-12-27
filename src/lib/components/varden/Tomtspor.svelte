@@ -6,13 +6,15 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
-  import { harVarselEllerKrav, iDokument } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { dokumentetSier } from './dokumentlista';
   import { BETEGNELSE, DOKUMENTENE, TOMT_SPOR } from './tekster';
 
   let { u, spor, handlinger }: { u: Utledning; spor: 'vederlag' | 'frist'; handlinger?: Snippet } =
     $props();
   // OV-U150 punkt 4.
-  const sier = $derived(harVarselEllerKrav(iDokument(u, spor)) ? DOKUMENTENE.sier.varslet : null);
+  const sier = $derived(
+    dokumentetSier(u, spor, 'ingen_varsel_eller_krav') ? DOKUMENTENE.sier.varslet : null
+  );
 </script>
 
 <div class="tomt">
