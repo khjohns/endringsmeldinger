@@ -1079,7 +1079,7 @@ describe('reglene leser bare det LESBART tillater (#308, #329)', () => {
         'Utledning.forholdAvvist',
         'Sporutledning.enighet',
         'Svar.beslutningsgrunnlag',
-        'spor/forhold/utledning.ts.trekkAvPaaberopelsenErSperret',
+        'spor/forhold/utledning.ts.varsleneEtterDato',
         'Fristrad.resultat',
       ])
     );

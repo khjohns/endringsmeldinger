@@ -1,50 +1,4 @@
 fil	linje	del	rad	vedtak eller årsak	test
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	format/blanketten.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	format/format.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	format/leser.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	frosset/blankett.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	frosset/blankettdeler.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	frosset/brevdeler.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	frosset/brevtekst.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	frosset/brevtittel.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	frosset/frysing.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	frosset/linje.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	frosset/ordlyd.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	kommandoer/avvisning.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	kommandoer/forutsetninger.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	kommandoer/handlinger.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	kommandoer/kommando.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	kommandoer/nyttelast.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	kommandoer/skriving.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	kommandoer/utkastlag.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	regler/svarkontroll.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	spor/forhold/format.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	spor/forhold/frysing.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	spor/forhold/kommando.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	spor/forhold/ordlyd.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	spor/forhold/tekst.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	spor/forhold/utledning.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	spor/frist/frysing.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	spor/frist/kommando.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	spor/frist/tekst.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	spor/frist/utledning.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	spor/vederlag/kommando.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	spor/vederlag/tekst.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	spor/vederlag/utledning.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	utledning/bortfallet.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	utledning/dagene.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	utledning/dokumentene.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	utledning/gjeldende.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	utledning/innsigelser.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	utledning/kontroller.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	utledning/oversettelsen.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	utledning/striden.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	utledning/utfylling.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	utledning/utled.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	utledning/varslene.ts
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	LESBART har ingen felt som ikke leses
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	LESBART har ingen sted som ikke leser feltene
-arkitektur		fasens verktøy	annet	LESBART er ikke oppdatert, tas til slutt i fasen	finner lesingene i reglene
 brukerforloep		vederlaget	venter til etter fase 2	steg som bygger på et varsel i et dokument, avvises (VS-U146 punkt 10, ikke bygget)	BF-48C
 brukerforloep		vederlaget	venter til etter fase 2	steg som bygger på et varsel i et dokument, avvises (VS-U146 punkt 10, ikke bygget)	BF-49
 brukerforloep		vederlaget	venter til etter fase 2	stopper på BF-48C, som venter på varselet i et dokument (VS-U146 punkt 10, ikke bygget)	en omstart gir samme journal, med samme ID-er og tidsstempler
@@ -56,49 +10,9 @@ forloep		vederlaget	venter til etter fase 2	et varsel eller krav i et dokument s
 forloep		vederlaget	venter til etter fase 2	kravet viser til et varsel i et dokument (VS-U146 punkt 10, ikke bygget)	F-MM-VS-U34-34.1.3
 forloep		vederlaget	venter til etter fase 2	et varsel eller krav i et dokument skulle hatt virkning (OV-U150 punkt 1)	F-MM-VS-U34-begge
 forloep		vederlaget	venter til etter fase 2	kravet viser til et varsel i et dokument (VS-U146 punkt 10, ikke bygget)	F-MM-VS-U96-samme-dokument
-handlingsregister		fasens verktøy	annet	registrene, tas til slutt i fasen	hver handlingsnøkkel kjernen kan lage, har rad
-handlingsregister		fasens verktøy	annet	registrene, tas til slutt i fasen	hver type i handlingsnøklene har rad, også de kjernen ikke tilbyr
 handlingsregister		fasens verktøy	annet	registrene, tas til slutt i fasen	hver nøkkel i registeret har en type kjernen kjenner
 handlingsregister		fasens verktøy	annet	registrene, tas til slutt i fasen	hver kommandotype har rad, og hver kommando i registeret finnes i kjernen
 handlingsregister		fasens verktøy	annet	registrene, tas til slutt i fasen	hvert avvik tilbys fortsatt og gjelder en rad som ikke skal tilbys, så lista ikke blir stående
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-MM-D i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-MM-D-godtatt i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-MM-D-itide i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-MM-D-kravvarsel i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-VS-07b i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-MM-OV-U17-retting i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-MM-OV-U18-feil-sak i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-MM-RETT1 i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-MM-VS-U34-34.1.2 i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-MM-VS-U34-34.1.3 i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-MM-VS-U34-begge i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-MM-VS-U96-samme-dokument i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-MM-OV-U118 i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-3222-1 i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-3222-1-kontroll i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-3222-2 i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-3222-3 i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-3231-3 i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-3231-4 i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-3231-5 i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-3231-6 i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-3231-7 i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-3231-8 i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-1600-1 i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-1600-2 i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	F-1651-3 i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	BF-44 i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	BF-45 i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	BF-48C i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	BF-49 i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	BF-50 i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	BF-51 i 3524.jsonl blir forstått og vist
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	3524.jsonl: utledningen sier det samme om sakene som før (ellers: journalsett.ts --les-paa-nytt, og si i PR-en hvilke saker som leses annerledes og hvorfor)
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	når punkt 32.2 krever aldri varsel
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	når punkt 32.2 krever alltid varsel
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	når ingen svar på forholdet er gyldige
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	når punkt 34.1.2 krever aldri varsel
-journalsett		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	når punkt 34.1.2 krever alltid varsel
-journalsettformene		fasens verktøy	annet	de faste journalene, tas til slutt i fasen	hver form kjernen skriver nå, står i en fast journal (ellers: journalsett.ts --legg-til <issuenummer>)
+journalsettformene		vederlaget	venter til etter fase 2	stopper på F-MM-D-kravvarsel, som venter på varselet i et dokument (VS-U146 punkt 10, ikke bygget)	hver form kjernen skriver nå, står i en fast journal (ellers: journalsett.ts --legg-til <issuenummer>)
 register		fasens verktøy	annet	registrene, tas til slutt i fasen	har de samme typene, sporene og artene som kjernen
 register		fasens verktøy	annet	registrene, tas til slutt i fasen	har feltene skjemaene har
