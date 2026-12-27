@@ -196,7 +196,7 @@ export const BESLUTNINGSGRUNNLAG: Skjema = objekt(
       ),
     },
   },
-  ['regelversjon', 'virkninger', 'linje', 'sammenfall']
+  ['regelversjon', 'virkninger', 'linje']
 );
 
 export const SVAR: Record<Spor, Skjema> = Object.fromEntries(
@@ -213,6 +213,9 @@ export const SVAR: Record<Spor, Skjema> = Object.fromEntries(
           ...(erKravspor(s) ? { paaberopelse: ID, akseptfrist: KALENDERDAG } : {}),
           // VS-U96 punkt 38: svaret bare på varselet i kravversjonen.
           ...(erKravspor(s) ? { bare_varselet: { const: true } } : {}),
+          ...(s === 'frist'
+            ? { godkjenner_hele_kravet: { type: 'boolean' }, maa_godtas_paa_nytt: { const: true } }
+            : {}),
           standpunkter: { type: 'array', minItems: 1 },
           ...(utregning ? { utregning } : {}),
           beslutningsgrunnlag: BESLUTNINGSGRUNNLAG,
@@ -236,8 +239,18 @@ export const NYTT_SVAR_I_VEDERLAGET = objekt(
     akseptfrist: KALENDERDAG,
     standpunkter: { type: 'array', minItems: 1 },
     regelversjon: { type: 'integer', minimum: 1 },
+    godkjenner_hele_kravet: { type: 'boolean' },
+    maa_godtas_paa_nytt: { const: true },
   },
-  ['id', 'spor', 'gjelder', 'paaberopelse', 'standpunkter', 'regelversjon']
+  [
+    'id',
+    'spor',
+    'gjelder',
+    'paaberopelse',
+    'standpunkter',
+    'regelversjon',
+    'godkjenner_hele_kravet',
+  ]
 );
 
 /** Feltene i en post om vederlaget, i utsagnet og i kommandoen (EO-U43, GFK-U37, GFK-U38, punkt 24). */
@@ -324,6 +337,48 @@ const FORHOLDSUTFALL = {
   ],
 };
 
+const OPPGJOER_I_UTFALLET = {
+  anyOf: [
+    objekt({ beloep: { type: 'number' } }, ['beloep']),
+    objekt({ dager: { type: 'integer', minimum: 0 } }, []),
+    objekt(
+      {
+        form: { enum: ['enhetspriser', 'regningsarbeid', 'avslaatt', 'tapt', 'ikke_sagt'] },
+        justert: { const: true },
+        begrenset_av: liste({ enum: ['34.1.3', '34.3.3'] }),
+        staar_igjen: TEKST,
+      },
+      ['form']
+    ),
+  ],
+};
+const BREVUTFALL = {
+  anyOf: [
+    ...FORHOLDSUTFALL.anyOf,
+    objekt({ kravet: { const: 'trukket' } }, ['kravet']),
+    objekt(
+      {
+        betinget: { const: true },
+        poster: liste(
+          objekt(
+            {
+              gjelder: ID,
+              krevd: OPPGJOER_I_UTFALLET,
+              godtatt: OPPGJOER_I_UTFALLET,
+              innsigelser: liste(
+                objekt({ hjemmel: TEKST, gjelder: ID, mot_varslene: liste(ID) }, ['hjemmel'])
+              ),
+              tilbud_kreves: { const: true },
+            },
+            ['gjelder', 'krevd', 'godtatt']
+          )
+        ),
+      },
+      ['poster']
+    ),
+  ],
+};
+
 export const UTSAGN: Record<Utsagnsart, Skjema> = {
   // VS-U48, VS-U52: varslene etter § 34.3.3 første ledd og § 34.4.
   // VS-U86 punkt 12: datoen TE ble klar over at utgiftene ville påløpe, bare etter § 34.1.3.
@@ -355,17 +410,13 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
       },
     ]
   ),
-  trekk: objekt({ ...artfelt('trekk'), gjelder: ID, utfall: FORHOLDSUTFALL }, [
-    'id',
-    'art',
-    'gjelder',
-  ]),
+  trekk: objekt({ ...artfelt('trekk'), gjelder: ID, utfall: BREVUTFALL }, ['id', 'art', 'gjelder']),
   aksept: objekt(
     {
       ...artfelt('aksept'),
       gjelder: ID,
       regelversjon: { type: 'integer' },
-      utfall: FORHOLDSUTFALL,
+      utfall: BREVUTFALL,
     },
     ['id', 'art', 'gjelder', 'regelversjon']
   ),

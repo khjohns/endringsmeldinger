@@ -291,12 +291,30 @@ export type Standpunktsart = Standpunkt['art'];
 
 /**
  * FM-77: hva godtakelsen eller trekket i forholdet fører til, med kravene som faller bort. Bare
- * brevteksten leser det, og ingen regel. Vederlaget og fristen kan utelate det.
+ * brevteksten leser det, og ingen regel.
  */
 export type Forholdsutfall = (
   | { /** Innsigelsen etter punkt 32.2 er godtatt, og saken er åpen. */ forholdet: 'tapt' }
   | { saken: 'avsluttet' }
 ) & { faller_bort?: string[] };
+
+/** FM-77: utfallet som godtakelsesbrevet uttrykker. */
+export type GodtattOppgjoer = { beloep: number } | { dager?: number } | Formutfall;
+/** `mot_varslene` når byggherren sier hvilke av varslene innsigelsen gjelder (VS-U146 punkt 15). */
+export type GodtattInnsigelse = { hjemmel: string; gjelder?: string; mot_varslene?: string[] };
+export type Kravsutfall =
+  | { kravet: 'trukket' }
+  | {
+      betinget?: true;
+      poster: {
+        gjelder: string;
+        krevd: GodtattOppgjoer;
+        godtatt: GodtattOppgjoer;
+        innsigelser?: GodtattInnsigelse[];
+        tilbud_kreves?: true;
+      }[];
+    };
+export type Brevutfall = Forholdsutfall | Kravsutfall;
 
 /** Utsagnene i et dokument som ikke er krav eller svar. */
 export type Utsagn =
@@ -315,14 +333,14 @@ export type Utsagn =
       /** Utgiftene varselet etter § 34.1.3 gjelder (VS-U146 punkt 8). */
       gjelder?: string;
     }
-  | { id: string; art: 'trekk'; gjelder: string; utfall?: Forholdsutfall }
+  | { id: string; art: 'trekk'; gjelder: string; utfall?: Brevutfall }
   | {
       id: string;
       art: 'aksept';
       gjelder: string;
       /** Regelversjonen TE fikk se (B-13, KA-U10 (opphevet av MM-U50)). Innholdet står i brevet. */
       regelversjon: number;
-      utfall?: Forholdsutfall;
+      utfall?: Brevutfall;
     }
   /** § 33.6.2 første ledd (VS-U19): byggherren ber TE angi og begrunne antall dager. */
   | { id: string; art: 'foresporsel'; hjemmel: '33.6.2' }
@@ -1125,6 +1143,8 @@ export interface Beslutningsgrunnlag {
   linje: string;
   /** Svaret godkjenner hele kravet, så partene er enige uten aksept (GR-U7, GR-U10). */
   sammenfall: boolean;
+  godkjenner_hele_kravet?: boolean;
+  maa_godtas_paa_nytt?: true;
   /**
    * GR-U12: appens vurdering av om § 32.2 gjaldt, etter reglene og
    * underkategorien da brevet ble sendt. Ikke en rettslig avgjørelse (MM-U9).
@@ -1143,6 +1163,8 @@ export interface Utfall {
   beloep?: number;
   /** Kravpostene uten fast beløp i det første laget, som `beloep` ikke regner med (OV-U73). */
   uten_fast_beloep?: string[];
+  /** Oppgjøret i det første leddet for postene uten fast sum (VS-U164). */
+  oppgjoersformer?: { gjelder: string; oppgjoer: Formutfall }[];
   /** Dagene for hver frist i kravet (KA-U74), uten `dager` når det første laget ikke har noe tall. */
   frister?: { gjelder: string; dager?: number }[];
 }

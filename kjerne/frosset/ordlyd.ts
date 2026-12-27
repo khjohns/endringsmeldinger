@@ -510,6 +510,7 @@ export const kravenesOmtale = (om: readonly string[]) =>
  * med henvisningen som `L`. Ordlyden er prototypens (`docs/design/prototyper/brevblankett.html`).
  */
 export const BLANKETTENS_ORDLYD = {
+  maaGodtasPaaNytt: 'Totalentreprenøren må godta dette svaret.',
   /** Hodet, underskriften, vedleggene, kopien og bunnteksten (BL-14–BL-16). */
   hode: {
     eksMva: 'Beløp eks. mva.',

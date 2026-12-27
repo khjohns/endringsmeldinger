@@ -39,15 +39,23 @@ export function beslutningsgrunnlag(
   regler: Regelsett,
   forskyvning: number,
   kravet?: Krav | null,
-  foer: InnsigelseneISporene = INGEN_INNSIGELSER
+  foer: InnsigelseneISporene = INGEN_INNSIGELSER,
+  harGodtatt = false
 ): Beslutningsgrunnlag {
   const staar = innsigelserSvaretLesesMed(svar, kravet, foer[svar.spor]);
   const v = virkninger(svar, paaberopelse, regler, forskyvning, staar);
+  const godkjenner = sammenfallet(svar, v, staar) && !tierOmUavklart(svar, kravet, foer.uavklart);
   return {
     regelversjon: regler.versjon,
     virkninger: v,
     linje: beslutningslinje(svar, v, paaberopelse, forskyvning, kravet, staar, foer.uavklart),
-    sammenfall: sammenfallet(svar, v, staar) && !tierOmUavklart(svar, kravet, foer.uavklart),
+    sammenfall: godkjenner && !harGodtatt,
+    ...(svar.standpunkter.some((p) => p.art === 'beloep' || p.art === 'dager')
+      ? {
+          godkjenner_hele_kravet: godkjenner,
+          ...(godkjenner && harGodtatt ? { maa_godtas_paa_nytt: true as const } : {}),
+        }
+      : {}),
     innsigelser_lest_med: staar,
     ...(svar.spor === 'forhold'
       ? { varslingsplikt: gjelderVarslingsplikten(paaberopelse, regler) }
@@ -69,7 +77,8 @@ export function frys(
   regler: Regelsett,
   forskyvning: number,
   kravet?: Krav | null,
-  foer: InnsigelseneISporene = INGEN_INNSIGELSER
+  foer: InnsigelseneISporene = INGEN_INNSIGELSER,
+  harGodtatt = false
 ) {
   const spor = svar.spor as Spor;
   const innhold = {
@@ -77,7 +86,7 @@ export function frys(
     standpunkter: standpunkterISvaret(spor, svar),
     utregning: (svar.utregning ?? {}) as Data,
   };
-  return beslutningsgrunnlag(innhold, paaberopelse, regler, forskyvning, kravet, foer);
+  return beslutningsgrunnlag(innhold, paaberopelse, regler, forskyvning, kravet, foer, harGodtatt);
 }
 
 /**

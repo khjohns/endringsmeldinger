@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest';
 import { utledJournal } from '../sakstyper/register.ts';
 import { varsleneEtterDato } from '../spor/forhold/utledning.ts';
 import { kravposterI, utregningIVederlaget } from '../spor/vederlag/format.ts';
-import type { Formutfall, Kravpost } from '../typer.ts';
+import type { Formutfall, GodtattOppgjoer, Kravpost, Utsagn } from '../typer.ts';
 import { registrertDato } from '../format/leser.ts';
 import { brevene } from '../spor/forhold/utledning.ts';
 import { varselEtter3412KrevesIkke } from '../utledning/gjeldende.ts';
@@ -446,10 +446,10 @@ export function proevForholdet() {
 // ---------- Vederlaget (#3560) ----------
 
 /** Delene av fase 2 en rekke kan vente på, i rekkefølgen de bygges. V7 og V8 har ingen rekker. */
-const DELENE = ['V1', 'V2', 'V3', 'V4a', 'V4b', 'V5', 'V6'] as const;
+const DELENE = ['V1', 'V2', 'V3', 'V4a', 'V5', 'V4b', 'V6'] as const;
 type Del = (typeof DELENE)[number];
 /** Delene som er bygget. Rekkene for de andre telles, og prøves når delen er bygget. */
-const BYGGET: ReadonlySet<Del> = new Set(['V1', 'V2', 'V3', 'V4a']);
+const BYGGET: ReadonlySet<Del> = new Set(['V1', 'V2', 'V3', 'V4a', 'V5']);
 
 const VEDERLAGSVARSEL: Record<string, string> = {
   p34_1_2: '34.1.2',
@@ -501,6 +501,8 @@ interface Vederlagsbrev {
   omVarsler: { varsel: Varsel; innsigelse: boolean }[];
   /** Datoene brevet oppgir for dokumenter, mot brevet, eller mot kravet når brevet bare viser til et varsel. */
   datoer: { nr: number; dato: 'samme' | 'foer' | 'etter'; kjent: boolean }[];
+  /** Brevet i modellen oppgir datoer oversetteren ikke tar med, fordi det ikke sier noe om vederlaget. */
+  datoerUtelatt: boolean;
 }
 interface Ledd {
   hvis: { svar: unknown; innsigelse?: { forSent?: string } | string }[];
@@ -511,7 +513,7 @@ interface Vederlagsutfall {
   krav: { navn: number; oppgjoer: unknown }[] | null;
   svar: Ledd[] | null;
   godtatt: boolean;
-  sammenfall: unknown[] | null;
+  sammenfall: { navn: number; oppgjoer: unknown }[] | null;
   avklart: unknown[] | null;
   avsluttet: boolean;
 }
@@ -578,6 +580,7 @@ function vederlagskjedene(fil: string): Vederlagskjede[] {
     deler: Del[];
     /** Dokumentene brevene har oppgitt en dato for. */
     dokumenter: number[];
+    dokumentdatoer: Map<number, number>;
     kravdato: number;
   }
   const foer = new Map<string, Foer>();
@@ -592,6 +595,7 @@ function vederlagskjedene(fil: string): Vederlagskjede[] {
             forholdet: { steg: [], dato: null, brevene: [] },
             deler: [],
             dokumenter: [],
+            dokumentdatoer: new Map(),
             kravdato: 0,
           }
         : foer.get(`${l.sett}/${l.etter}`);
@@ -606,6 +610,24 @@ function vederlagskjedene(fil: string): Vederlagskjede[] {
       vederlaget !== null && typeof vederlaget !== 'string' && 'krever' in vederlaget;
     const kravdato = nyttKrav ? brev!.dato : forrige.kravdato;
     const dagen = vederlaget !== null && !nyttKrav ? kravdato : (brev?.dato ?? 0);
+    const datoer = new Map(forrige.dokumentdatoer);
+    for (const { nr, dato } of brev?.datoer ?? []) datoer.set(nr, dato);
+    const dokumenterIKravet =
+      vederlaget && typeof vederlaget !== 'string' && 'viserTil' in vederlaget
+        ? [
+            ...vederlaget.viserTil,
+            ...('krever' in vederlaget ? vederlaget.krever.flatMap((k) => k.varsler) : []),
+          ].flatMap((v) => ('dokument' in v.sted ? [v.sted.dokument] : []))
+        : [];
+    const datoeneIBrevet = [...(brev?.datoer ?? [])];
+    for (const nr of new Set(dokumenterIKravet)) {
+      if (
+        !datoeneIBrevet.some((d) => d.nr === nr) &&
+        !forrige.brev.some(({ brev: b }) => b.datoer.some((d) => d.nr === nr)) &&
+        datoer.has(nr)
+      )
+        datoeneIBrevet.push({ nr, dato: datoer.get(nr)! });
+    }
     const her: Vederlagsbrev | null = brev
       ? {
           nr: brev.nr,
@@ -618,12 +640,13 @@ function vederlagskjedene(fil: string): Vederlagskjede[] {
             (x: Vederlagsbrev['omVarsler'][number]) => x.varsel.punkt
           ),
           datoer: vederlaget
-            ? brev.datoer.map(({ nr, dato }) => ({
+            ? datoeneIBrevet.map(({ nr, dato }) => ({
                 nr,
                 dato: dato === dagen ? 'samme' : dato < dagen ? 'foer' : 'etter',
-                kjent: forrige.dokumenter.includes(nr),
+                kjent: brev.datoer.some((d) => d.nr === nr) && forrige.dokumenter.includes(nr),
               }))
             : [],
+          datoerUtelatt: !vederlaget && brev.datoer.length > 0,
         }
       : null;
     const omVederlaget =
@@ -655,6 +678,7 @@ function vederlagskjedene(fil: string): Vederlagskjede[] {
         brev: alle,
         deler,
         dokumenter: [...forrige.dokumenter, ...(brev?.datoer ?? []).map((d) => d.nr)],
+        dokumentdatoer: datoer,
         kravdato,
         forholdet: {
           steg: [],
@@ -1064,7 +1088,7 @@ function vederlagsutfallet(s: Sak, ider: ReadonlyMap<number, string>): Vederlags
         })
       : null,
     godtatt,
-    sammenfall: godtatt ? null : enigOm,
+    sammenfall: enigOm,
     avklart: u.forholdAvklart ? enigOm : null,
     avsluttet: Boolean(avsluttetAvTe(u)),
   };
@@ -1077,7 +1101,7 @@ const sammenliknbart = (x: Vederlagsutfall) =>
     x.svar?.map((l) => [...l.hvis.map((h) => h.svar), l.ellers]) ?? null,
     x.svar?.map((l) => Boolean(l.merknad344)) ?? null,
     x.godtatt,
-    x.sammenfall !== null,
+    x.sammenfall?.map((k) => [k.navn, k.oppgjoer]) ?? null,
     (x.avklart as { navn: number; oppgjoer: unknown }[] | null)?.map((k) => [k.navn, k.oppgjoer]) ??
       null,
     x.avsluttet,
@@ -1154,6 +1178,29 @@ function utenGjentattV7(s: Sak, utfall: Vederlagsutfall): Vederlagsutfall {
   };
 }
 
+/** Det godtakelsen lagrer i `utfall` (FM-77), mot kravet og sammenfallet i modellen. */
+function avviketIUtfallet(
+  s: Sak,
+  ider: ReadonlyMap<number, string>,
+  { krav, sammenfall, avklart }: Vederlagsutfall
+): unknown {
+  const aksept = ((s.journal.at(-1)!.data.utsagn ?? []) as Utsagn[]).find(
+    (x) => x.art === 'aksept'
+  );
+  if (!aksept?.utfall || !('poster' in aksept.utfall)) return null;
+  const navn = new Map([...ider].map(([n, id]) => [id, n]));
+  const verdien = (x: GodtattOppgjoer) =>
+    'form' in x ? formutfallet(x) : 'beloep' in x ? x.beloep : null;
+  const { poster, betinget } = aksept.utfall;
+  const rader = (felt: 'krevd' | 'godtatt') =>
+    poster.map((p) => ({ navn: navn.get(p.gjelder), oppgjoer: verdien(p[felt]) }));
+  const naa = JSON.stringify([rader('krevd'), rader('godtatt'), Boolean(betinget)]);
+  const par = (x: { navn: number; oppgjoer: unknown }[] | null) =>
+    x?.map(({ navn, oppgjoer }) => ({ navn, oppgjoer }));
+  const modellen = JSON.stringify([par(krav), par(sammenfall), avklart === null]);
+  return naa === modellen ? null : { utfall: naa, modellen };
+}
+
 /** Hva kjernen gjør annerledes enn modellen i rekken, eller `null`. */
 function avviketIVederlaget({ brev, utfall }: Vederlagskjede): unknown {
   const s = sak();
@@ -1172,6 +1219,28 @@ function avviketIVederlaget({ brev, utfall }: Vederlagskjede): unknown {
         varslene
       )) {
         if (utfall === null && siste && s.avvist(part, kommando) !== null) return null;
+        if (
+          kommando.type === 'krav' &&
+          kommando.spor === 'vederlag' &&
+          viserTilI(b).some(
+            (v) =>
+              'brev' in v.sted &&
+              brev
+                .slice(0, i)
+                .some(
+                  (f) =>
+                    erBrevet(v, f.nr) &&
+                    f.fra === 'TE' &&
+                    !f.varsler.length &&
+                    f.vederlaget === null &&
+                    f.forholdet === 'godtarAvslaget'
+                )
+          ) &&
+          s.avvist(part, kommando) === 'UKJENT_VARSEL'
+        ) {
+          // VS-U146 punkt 9: brevet må ha varslet eller vært et krav. Modellen tillater også en ren godtakelse.
+          return null;
+        }
         const { data } = s.send(part, kommando);
         husk(varslene, b.nr, data);
         if (om && kommando.spor === 'forhold' && kommando.type === 'krav')
@@ -1196,7 +1265,12 @@ function avviketIVederlaget({ brev, utfall }: Vederlagskjede): unknown {
       });
     }
   }
-  if (utfall === null) return kanIkkeUttrykkesIVederlaget(brev.at(-1)!) ? null : 'tatt imot';
+  if (utfall === null) {
+    const siste = brev.at(-1)!;
+    return siste.datoerUtelatt || kanIkkeUttrykkesIVederlaget(siste) ? null : 'tatt imot';
+  }
+  const lagret = avviketIUtfallet(s, ider, utfall);
+  if (lagret) return lagret;
   const naa = sammenliknbart(vederlagsutfallet(s, ider));
   const modellen = sammenliknbart(utenGjentattV7(s, utfall));
   return naa === modellen ? null : { naa, modellen };
@@ -1204,8 +1278,8 @@ function avviketIVederlaget({ brev, utfall }: Vederlagskjede): unknown {
 
 export function proevVederlaget(delnummer: number) {
   describe.each([
-    ['funnene.jsonl', { V1: 13, V2: 11, V3: 8, V4a: 8, V4b: 2, V5: 14, V6: 5 }],
-    ['forloepene.jsonl.gz', { V1: 638, V2: 333, V3: 425, V4a: 3791, V4b: 1165, V5: 1198, V6: 196 }],
+    ['funnene.jsonl', { V1: 13, V2: 11, V3: 8, V4a: 8, V4b: 4, V5: 12, V6: 5 }],
+    ['forloepene.jsonl.gz', { V1: 638, V2: 335, V3: 425, V4a: 3791, V4b: 1255, V5: 1108, V6: 196 }],
   ])('vederlaget i %s', (fil, antall) => {
     const kjeder = vederlagskjedene(fil);
 

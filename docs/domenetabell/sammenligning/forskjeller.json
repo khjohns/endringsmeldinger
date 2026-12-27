@@ -1088,5 +1088,49 @@
     "naa": "f9cb8158d852aef0"
    }
   }
+ },
+ "F-MM-V-34-2-2-nei": {
+  "steder": {
+   "KOE-17 vederlaget": {
+    "vedtak": [
+     "VS-U146",
+     "VS-U164"
+    ],
+    "naa": "ff612cf9093d5063"
+   }
+  }
+ },
+ "F-MM-V-34-1-2-og-34-2-2-nei": {
+  "steder": {
+   "KOE-17 vederlaget": {
+    "vedtak": [
+     "VS-U146",
+     "VS-U164"
+    ],
+    "naa": "0b52d3cbd06c024e"
+   }
+  }
+ },
+ "F-MM-U66-4": {
+  "steder": {
+   "KOE-17 vederlaget": {
+    "vedtak": [
+     "VS-U146",
+     "VS-U164"
+    ],
+    "naa": "63b2f01ec770be54"
+   }
+  }
+ },
+ "F-MM-U66-5": {
+  "steder": {
+   "KOE-17 vederlaget": {
+    "vedtak": [
+     "VS-U146",
+     "VS-U164"
+    ],
+    "naa": "63b2f01ec770be54"
+   }
+  }
  }
 }

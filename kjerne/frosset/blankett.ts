@@ -176,7 +176,12 @@ function svarene(b: Blankettbygger, blankettene: Blankettene): Blankettdel[] | n
     ...iSporene.flatMap(({ s, deler }) => [
       ...(s === iBrevet
         ? medSist(deler, forutsetningenEtterSvaret(s, forholdsdelen, betingede, b))
-        : medForutsetningen(deler, felles, b)),
+        : medForutsetningen(deler, felles, b)
+      ).map((del, i) =>
+        s.beslutningsgrunnlag.maa_godtas_paa_nytt && i === deler.length - 1
+          ? { ...del, ruter: [...del.ruter, felt(ledd(ORD.maaGodtasPaaNytt))] }
+          : del
+      ),
       ...akseptfristen(s),
     ]),
   ];

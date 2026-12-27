@@ -1186,7 +1186,7 @@ function varselForKravposteneISvaret(s: Svar, u: Utledning): Record<string, Vars
     const h = v?.henvisning;
     if (!v || !h) return { betegnelse, krav: krav.id };
     if ('dokument' in h) return { betegnelse, krav: h.dokument, sendt: h.dato };
-    const kravet = u.spor.vederlag.krav.find((k) => k.dokument === h.hendelse);
+    const kravet = alleKravene(u, 'vederlag').find((k) => k.dokument === h.hendelse);
     const eget = varseletMedId(u, 'vederlag', v.id);
     return { betegnelse, krav: h.element ?? eget?.id ?? kravet?.id ?? h.hendelse };
   };
@@ -1235,7 +1235,17 @@ export const SKRIVING_I_VEDERLAGET = {
     const innhold = { ...svar };
     delete innhold.utregning;
     delete innhold.beslutningsgrunnlag;
-    return { ...innhold, regelversjon: (svar.beslutningsgrunnlag as Data).regelversjon };
+    const {
+      regelversjon,
+      godkjenner_hele_kravet: godkjennerHeleKravet,
+      maa_godtas_paa_nytt: maaGodtas,
+    } = svar.beslutningsgrunnlag as Data;
+    return {
+      ...innhold,
+      regelversjon,
+      godkjenner_hele_kravet: godkjennerHeleKravet,
+      ...(maaGodtas ? { maa_godtas_paa_nytt: maaGodtas } : {}),
+    };
   },
   varseletISvaret: varselForKravposteneISvaret,
 } satisfies Sporsskriving;

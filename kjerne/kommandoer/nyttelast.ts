@@ -387,7 +387,9 @@ export function akseptfristeneIBrevet(
       godkjennerNoe:
         erKravspor(spor) &&
         GODKJENNER_I_ET_LAG[spor]((s.utregning ?? {}) as Record<string, unknown>),
-      sammenfall: (s.beslutningsgrunnlag as { sammenfall: boolean }).sammenfall,
+      sammenfall:
+        (s.beslutningsgrunnlag as { godkjenner_hele_kravet?: boolean; sammenfall: boolean })
+          .godkjenner_hele_kravet ?? (s.beslutningsgrunnlag as { sammenfall: boolean }).sammenfall,
     });
     if (uten) return avvis('AKSEPTFRIST_IKKE_TILLATT', UTEN_AKSEPTFRIST[uten]);
     const ugyldig = ugyldigAkseptfrist(frist, brevetsDato);

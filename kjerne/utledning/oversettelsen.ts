@@ -13,12 +13,20 @@ import { innsigelseneFoer, innsigelseneISporene } from './innsigelser.ts';
 import { utregningenFraStandpunktene } from '../spor/vederlag/frysing.ts';
 import { lagFraForholdet } from '../spor/forhold/frysing.ts';
 import { svaretPaaForholdet } from './gjeldende.ts';
+import { harGodtattSvarPaaKravet } from './aksepten.ts';
 import { Uforstaatt } from '../format/skjema.ts';
 import type { Utledning } from './typer.ts';
 
 /** Dokumentet med svarene i den tolkede formen. `foer` er saken før brevet. */
 export function oversettSvarene(d: Dokument, foer: Utledning, regler: Regelsett): Dokument {
-  if (!d.svar.some((s) => s.uoversatt)) return d;
+  if (
+    !d.svar.some(
+      (s) =>
+        s.uoversatt ||
+        (s.spor === 'frist' && s.beslutningsgrunnlag.godkjenner_hele_kravet !== undefined)
+    )
+  )
+    return d;
   const svar = d.svar.map((s) =>
     s.uoversatt && s.spor === 'forhold' ? oversettForholdet(s, foer, regler) : s
   );
@@ -26,7 +34,11 @@ export function oversettSvarene(d: Dokument, foer: Utledning, regler: Regelsett)
   return {
     ...d,
     svar: svar.map((s) =>
-      s.uoversatt && s.spor === 'vederlag' ? oversattVederlag(s, foer, regler, forholdet, svar) : s
+      s.uoversatt && s.spor === 'vederlag'
+        ? oversattVederlag(s, foer, regler, forholdet, svar)
+        : s.spor === 'frist'
+          ? oversattFrist(s, foer)
+          : s
     ),
   };
 }
@@ -118,9 +130,31 @@ function oversattVederlag(
     brevetsRegler,
     forskyvning,
     krav,
-    innsigelseneISporene(foer, svarene)
+    innsigelseneISporene(foer, svarene),
+    harGodtattSvarPaaKravet(foer, svar.spor, svar.gjelder)
   );
+  if (
+    svar.beslutningsgrunnlag.godkjenner_hele_kravet !== beslutning.godkjenner_hele_kravet ||
+    svar.beslutningsgrunnlag.maa_godtas_paa_nytt !== beslutning.maa_godtas_paa_nytt
+  )
+    throw new Uforstaatt('vederlagssvarets godtakelse stemmer ikke med kravet og tidligere svar');
   const s = { ...svar, ...innhold, beslutningsgrunnlag: beslutning };
   delete s.uoversatt;
   return s;
+}
+
+/** FM-61 og FM-78: sammenfall regnes med godtakelsene før svaret. */
+function oversattFrist(svar: Svar, foer: Utledning): Svar {
+  const grunnlag = svar.beslutningsgrunnlag;
+  if (grunnlag.godkjenner_hele_kravet === undefined) return svar;
+  const maaGodtas =
+    grunnlag.godkjenner_hele_kravet && harGodtattSvarPaaKravet(foer, svar.spor, svar.gjelder);
+  if (Boolean(grunnlag.maa_godtas_paa_nytt) !== maaGodtas)
+    throw new Uforstaatt(
+      'fristsvarets godtakelse stemmer ikke med tidligere svar (VS-U146 punkt 12)'
+    );
+  return {
+    ...svar,
+    beslutningsgrunnlag: { ...grunnlag, sammenfall: grunnlag.godkjenner_hele_kravet && !maaGodtas },
+  };
 }
