@@ -83,8 +83,8 @@ describe.each(HJEMLER)('innsigelsen mot varselet etter § %s', (hjemmel) => {
 
   it('er gitt opp i det siste av to svar samme dag, også etter et trekk (OV-U104)', () => {
     const { s, varsler } = medVarsler(hjemmel);
-    s.send('TE', kravet(hjemmel, [{ varsel: varsler[0] }]));
     s.send('BH', svaretPaaVarselet(hjemmel, varsler[0], 'for sent'), true);
+    s.send('TE', kravet(hjemmel, [{ varsel: varsler[0] }]), true);
     s.send('BH', svaretPaaKravet(s, ['i tide']));
     expect(innsigelsene(s), 'forutsetning').toEqual([null]);
     s.send('TE', TREKKET);
@@ -235,9 +235,8 @@ it('innsigelsen etter § 34.3.3 som er gitt opp i svaret bare på varselet etter
   s.send('BH', svaretPaaKravet(s, ['for sent']));
   const [id] = idene(s);
   s.send('TE', TREKKET);
-  s.send('TE', kravet('34.3.3', [{ id, ...post }]));
-  expect(innsigelsene(s), 'forutsetning').not.toEqual([null]);
   s.send('BH', svaretPaaVarselet('34.3.3', varsler[0], 'i tide'));
+  s.send('TE', kravet('34.3.3', [{ id, ...post }]));
   expect(innsigelsene(s), 'forutsetning').toEqual([null]);
   s.send('TE', kravet('34.3.3', [{ id: idene(s)[0], ...post }]));
   expect(innsigelsene(s)).toEqual([null]);
@@ -249,10 +248,10 @@ it('innsigelsen etter § 33.4 er gitt opp i det siste av to svar samme dag, ogs�
   s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
   const varsel = s.u().spor.frist.varsler['33.4']!.id;
   const fristkravet = FRISTKRAV;
-  s.send('TE', fristkravet);
   const staar = () => innsigelseneFoer(s.u(), 'frist').map((i) => i.hjemmel);
   const paaVarselet = svar('frist', varsel, { varslet_i_tide: false }, {}, null);
   s.send('BH', { type: 'brev', svar: [paaVarselet] }, true);
+  s.send('TE', fristkravet, true);
   expect(staar(), 'forutsetning').toEqual(['33.4']);
   const v = { frist_varsel_ok: true, spesifisert_krav_ok: true, vilkar_oppfylt: true, dager: 20 };
   const krav = s.u().spor.frist.gjeldendeKrav!;
@@ -267,33 +266,69 @@ it('innsigelsen etter § 33.4 er gitt opp i det siste av to svar samme dag, ogs�
 });
 
 it.each(['34.1.2', '34.1.3'] as const)(
-  'innsigelsen mot varselet etter § %s som er gitt opp i svaret på et krav uten kravposter, kommer ikke tilbake når kravet trekkes og sendes på nytt (VS-U137 punkt 3)',
+  'innsigelsen mot varselet etter § %s som er gitt opp i svaret på et krav med en særskilt kravpost, kommer ikke tilbake når kravet trekkes og sendes på nytt (VS-U137 punkt 3)',
   (hjemmel) => {
     const s = sak();
     const staar = () => innsigelseneFoer(s.u(), 'vederlag').map((i) => i.hjemmel);
     const krav = {
       type: 'krav',
       spor: 'vederlag',
-      innhold: { saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 } } },
+      innhold: {
+        kravposter: [
+          {
+            betegnelse: 'P1',
+            beskrivelse: 'Nedsatt produktivitet',
+            saerskilt: 'produktivitet',
+            oppgjoersform: 'tilbud',
+            beloep: 40000,
+          },
+        ],
+      },
     };
     s.send('TE', SVIKT);
-    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel }] });
+    s.send('TE', {
+      type: 'send_varsel',
+      varsler: [
+        hjemmel === '34.1.3'
+          ? { hjemmel, gjelder: 'Nedsatt produktivitet', utgifter: 'produktivitet' }
+          : { hjemmel },
+      ],
+    });
     const varsel = s.u().spor.vederlag.varsler[hjemmel]!.id;
+    const post = krav.innhold.kravposter[0];
+    const medVarsel = {
+      ...krav,
+      innhold: {
+        kravposter: [
+          {
+            ...post,
+            varsler: [
+              { hjemmel: '34.1.3', ...(hjemmel === '34.1.3' ? { varsel } : { kravet: true }) },
+            ],
+          },
+        ],
+        ...(hjemmel === '34.1.2' ? { viser_til: [{ varsel }] } : {}),
+      },
+    };
     const paaVarselet = svar('vederlag', varsel, { varslet_i_tide: false }, {}, null);
     s.send('BH', { type: 'brev', svar: [paaVarselet] });
-    s.send('TE', krav);
+    s.send('TE', medVarsel);
     expect(staar(), 'forutsetning').toEqual([hjemmel]);
-    const vurderinger = {
-      hovedkrav_varslet_i_tide: true,
-      produktivitet_vurdering: 'godkjent',
-      produktivitet_aksepterer: true,
-      produktivitet_varslet_i_tide: true,
-    };
-    s.send('BH', { type: 'brev', svar: [vederlagssvar(s, {}, vurderinger)] });
+    const vurderinger = { hovedkrav_varslet_i_tide: true };
+    s.send('BH', {
+      type: 'brev',
+      svar: [
+        vederlagssvar(
+          s,
+          { P1: { vurdering: 'godkjent', aksepterer: true, saerskilt_varslet_i_tide: true } },
+          vurderinger
+        ),
+      ],
+    });
     expect(staar(), 'forutsetning').toEqual([]);
     s.send('TE', TREKKET);
     expect(staar(), 'etter trekket').toEqual([]);
-    s.send('TE', krav);
+    s.send('TE', medVarsel);
     expect(staar(), 'etter kravet på nytt').toEqual([]);
   }
 );

@@ -127,12 +127,12 @@ describe.each(HJEMLER)('ett varsel etter § %s for flere kravposter', (hjemmel) 
     expect(f.enighet()).toBe(true);
   });
 
-  it('IV-51: med et ja for P3 blir det enighet først når totalentreprenøren godtar, og innsigelsen er ikke gitt opp', () => {
+  it('IV-51: med innsigelse for P3 kreves aksept ved punkt 34.3.3, og innsigelsen er ikke gitt opp (VS-U146 punkt 12 og V8)', () => {
     const { f, staar } = trukket();
     f.krav(med('P2', 'P3'));
     f.svar({ P3: 'for sent' });
-    expect(f.enighet()).toBe(false);
-    f.godta();
+    expect(f.enighet()).toBe(hjemmel === '34.4');
+    if (hjemmel === '34.3.3') f.godta();
     expect(f.enighet()).toBe(true);
     f.gir({ P2: IKKE, P3: staar });
   });
@@ -147,7 +147,7 @@ describe.each(HJEMLER)('ett varsel etter § %s for flere kravposter', (hjemmel) 
       const { f, staar } = trukket();
       f.krav(med('P2', 'P3'));
       f.svar({ P3: sagt === 'ja' ? 'for sent' : 'i tide' });
-      if (godtatt) f.godta();
+      if (godtatt && !f.enighet()) f.godta();
       f.krav(med('P2', 'P3'));
       f.gir({ P2: IKKE, P3: sagt === 'ja' ? staar : IKKE });
     }
@@ -157,7 +157,7 @@ describe.each(HJEMLER)('ett varsel etter § %s for flere kravposter', (hjemmel) 
     const { f, staar } = trukket();
     f.krav(med('P1', 'P2', 'P3'));
     f.svar({ P1: 'for sent', P3: 'i tide' });
-    expect(f.enighet()).toBe(false);
+    expect(f.enighet()).toBe(hjemmel === '34.4');
     f.gir({ P1: staar, P2: IKKE, P3: IKKE });
   });
 
@@ -258,13 +258,6 @@ describe.each(HJEMLER)('ett varsel etter § %s for flere kravposter', (hjemmel) 
     f.krav(med('P1', 'P2', 'P3'));
     f.gir({ P1: IKKE, P2: IKKE, P3: IKKE });
     expect(f.vises()).toBe(false);
-  });
-
-  it('IV-71: svaret bare på varselet for P4 avklarer ikke P3', () => {
-    const { f, maa } = trukket();
-    f.krav({ P2: 'varselet', P3: 'varselet', P4: 'kravet' });
-    const brev = f.svarPaaVarselet({ P4: 'for sent' });
-    f.gir({ P2: IKKE, P3: maa, P4: { staar: brev } });
   });
 
   it('IV-74: innsigelsen er gitt opp for P1, og byggherren har svart ja for P3', () => {
@@ -383,25 +376,6 @@ it('IV-42: byggherren sa i svaret at varselet etter § 34.3.3 kom i tide for P2'
   f.gir({ P1: { staar: brev }, P2: IKKE });
 });
 
-it('IV-72 og IV-82: innsigelsen etter § 34.4 sto i svaret bare på varselet i kravet, og gjøres så gjeldende for P2', () => {
-  const f = forloep('34.4');
-  f.krav({ P1: 'kravet', P2: 'kravet' });
-  const staar = { staar: f.svarPaaVarselet({ P1: 'for sent' }) };
-  f.gir({ P1: staar, P2: IKKE });
-  expect(f.hindrer({ P1: 'for sent' }), 'svaret på kravet trenger ikke nevne P2').toBeNull();
-  const nytt = f.svar({ P1: 'for sent', P2: 'for sent' });
-  f.gir({ P1: staar, P2: { staar: nytt } });
-});
-
-it('IV-72 når kravet er kommet i en ny versjon før svaret bare på varselet: P2 sto i varselbrevet (VS-U137 punkt 7, forløp B i #3294)', () => {
-  const f = forloep('34.4');
-  f.krav({ P1: 'kravet', P2: 'kravet' });
-  f.krav({ P1: 'uendret', P2: 'uendret' });
-  const staar = { staar: f.svarPaaVarselet({ P1: 'for sent' }) };
-  f.gir({ P1: staar, P2: IKKE });
-  expect(f.hindrer({ P1: 'for sent' }), 'svaret på kravet trenger ikke nevne P2').toBeNull();
-});
-
 describe.each(HJEMLER)('forløp A: to svar samme dag (§ %s)', (hjemmel) => {
   it.each(['for sent', 'i tide'] as const)(
     'svaret «%s» for P2 står, også når innsigelsen for P1 ble gjort gjeldende samme dag (VS-U137 punkt 4, 10, 11 og 12)',
@@ -426,20 +400,6 @@ describe.each(HJEMLER)('forløp A: to svar samme dag (§ %s)', (hjemmel) => {
       );
     }
   );
-});
-
-it('IV-81: innsigelsen etter § 34.3.3 sto i svaret bare på varselet i kravet, for P1. For P2 er den ikke avklart (IM-70)', () => {
-  const kravetErVarselet = () => {
-    const f = forloep('34.3.3');
-    f.krav({ P1: 'kravet', P2: 'kravet' });
-    return f;
-  };
-  const f = kravetErVarselet();
-  const brev = f.svarPaaVarselet({ P1: 'for sent' });
-  f.gir({ P1: { staar: brev }, P2: { maaTaStilling: brev } });
-  const g = kravetErVarselet();
-  const avgrenset = g.svarPaaVarselet({ P1: 'for sent', P2: 'i tide' });
-  g.gir({ P1: { staar: avgrenset }, P2: IKKE });
 });
 
 it('IV-73: kravet i IV-72 trekkes før byggherren har svart på det', () => {

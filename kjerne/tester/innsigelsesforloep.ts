@@ -54,7 +54,7 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
   const { s, varsler } = medVarsler(hjemmel, 2);
   const hendelser: Hendelse[] = [];
   const ider = new Map<string, string>();
-  const versjoner: { id: string; navn: string[] }[] = [];
+  const versjoner: { id: string; navn: string[]; poster: Kravposter }[] = [];
   let staarKravet = false;
   let nr = 10;
   const dagen = () => (bareFasiten ? `2026-10-${++nr}` : dagenTil(s));
@@ -131,7 +131,7 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
         };
       }),
     });
-    versjoner.push({ id, navn });
+    versjoner.push({ id, navn, poster });
     staarKravet = true;
   };
 
@@ -154,7 +154,10 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
   /** Svaret på kravet. Gir brevet. */
   const svar = (sagt: Sagt): string => {
     const fullstendig: Sagt = Object.fromEntries(
-      versjoner.at(-1)!.navn.map((x) => [x, sagt[x] ?? 'i tide'])
+      versjoner
+        .at(-1)!
+        .navn.filter((x) => versjoner.at(-1)!.poster[x] !== 'fast sum')
+        .map((x) => [x, sagt[x] ?? 'i tide'])
     );
     let brev = `brev ${hendelser.length + 1}`;
     if (!bareFasiten) brev = s.send('BH', svaret(fullstendig)).event_id;
