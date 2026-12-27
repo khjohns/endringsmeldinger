@@ -514,6 +514,28 @@ it('innsigelsen etter punkt 34.3.3 uten eget ledd gjelder bare hvis enhetspriser
   expect(teksten(s, brev(s, { P1: { aksepterer: true, ...v7 } }))).not.toContain(vilkaaret);
 });
 
+it('forutsetter ikke innsigelsen etter punkt 34.1.2 for en kravpost byggherren sier at den ikke gjelder (VS-U165)', () => {
+  const s = medKrav(justert, justert);
+  const innsigelsene = {
+    aksepterer: true,
+    varslet_i_tide: false,
+    saerskilt_varslet_i_tide: false,
+    godtar_justering: true,
+  };
+  const kommando = brev(
+    s,
+    { P1: innsigelsene, P2: { ...innsigelsene, hvis_for_sent: 'gjelder_ikke' } },
+    { hovedkrav_varslet_i_tide: false }
+  );
+  const [p1, p2] = s
+    .vis('BH', kommando)!
+    .find((a) => a.includes('De enkelte kravpostene'))!
+    .split('P2\tGraving');
+  expect(p1).toContain('34.1.2');
+  expect(p2).toContain('34.3.3');
+  expect(p2).not.toContain('34.1.2');
+});
+
 it('kravet er ikke avslått når noe står igjen (VS-U164)', () => {
   const s = medKrav(regning);
   const svar = (v: Data) =>
