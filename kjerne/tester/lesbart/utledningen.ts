@@ -703,7 +703,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   [
     'utledning/innsigelser.ts',
     'predikat',
-    'innsigelseneFoer',
+    'innsigelserAaSvarePaa',
     ['utledning/oversettelsen.ts:frafallerInnsigelsen'],
   ],
   [
@@ -811,12 +811,5 @@ export const UTLEDNINGEN: Lesbar[] = [
     'relasjon',
     'datoenDetBleSendt',
     ['spor/forhold/utledning.ts:datoenForVarselet', 'utledning/varslene.ts:varseletFoerBrevet'],
-  ],
-  ['Utledning.elementer', 'relasjon', '*', ['kommandoer/nyttelast.ts:detPunkteneSvarerPaa.finnes']],
-  [
-    'utledning/typer.ts:Element',
-    'relasjon',
-    'hendelse',
-    ['kommandoer/nyttelast.ts:detPunkteneSvarerPaa.finnes'],
   ],
 ];

@@ -180,6 +180,7 @@ describe('betegnelsen per spor (MM-U30, #1043)', () => {
   it('lista har betegnelsene i rekkefølgen i MM-U30, med sporet uten varsel eller krav sist (OV-U125)', () => {
     expect(BETEGNELSER).toEqual([
       'trukket',
+      'falt_bort',
       'spesifisert_krav_etterspurt',
       'venter_paa_svar',
       'paalegg_frafalt',

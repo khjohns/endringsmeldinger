@@ -125,6 +125,7 @@ export const oppgjoersformEtter = (hjemmel: string): Oppgjoersform | undefined =
 /** Betegnelsene i MM-U30, slik lista står i system.md. */
 export const BETEGNELSE: Record<Betegnelse, string> = haerdet({
   trukket: 'Trukket',
+  falt_bort: 'Falt bort',
   spesifisert_krav_etterspurt: 'Byggherren har bedt om spesifisert krav (punkt 33.6.2)',
   venter_paa_svar: 'Svar ikke registrert',
   paalegg_frafalt: 'Byggherren har frafalt pålegget',

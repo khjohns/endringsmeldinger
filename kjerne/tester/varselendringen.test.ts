@@ -468,3 +468,69 @@ describe('leseren forstår ikke et brev som ikke henger sammen med saken (MM-U2)
     ]);
   });
 });
+
+describe('innsigelsen frafalles når varslingsplikten ikke gjelder og varselet er endret (VS-U146 punkt 11, 12 og 13, VS-U167)', () => {
+  const svikt = {
+    ...PAABEROPELSE,
+    innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
+  };
+  const forSent = { resultat: 'avslaatt', grunnlag_varslet_i_tide: false };
+
+  it.each<[string, () => Sak]>([
+    [
+      'varselet er byttet',
+      () => {
+        const s = sak();
+        const [a, b] = [leggTil(s), leggTil(s)];
+        s.send('TE', { ...svikt, varsler: [den(a)] });
+        besvar(s, forSent);
+        s.send('TE', bytt(a.varsel, den(b, '2026-09-21')));
+        return s;
+      },
+    ],
+    [
+      'datoen er rettet, så et annet av varslene er det første',
+      () => {
+        const s = sak();
+        const [a, b] = [leggTil(s), leggTil(s)];
+        s.send('TE', { ...svikt, varsler: [den(a), den(b, '2026-09-21')] });
+        besvar(s, forSent);
+        s.send('TE', rett(a.varsel, '2026-09-25'));
+        return s;
+      },
+    ],
+    [
+      'en ny versjon av påberopelsen selv er varselet',
+      () => {
+        const s = sak();
+        s.send('TE', { ...svikt, varsler: ['paaberopelsen'] });
+        besvar(s, forSent);
+        s.send('TE', { ...svikt, varsler: ['paaberopelsen'] });
+        return s;
+      },
+    ],
+  ])('av et nytt svar uten den, når %s', (_, bygg) => {
+    const s = bygg();
+    const [foerste] = innsigelseneISvarene(s);
+    expect(tekst(besvar(s, { resultat: 'avslaatt' }))).toContain(
+      `Byggherren gir opp innsigelsen i ${foerste}`
+    );
+    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
+    const forespoerselen = s.send('BH', {
+      type: 'foresporsel',
+      spor: 'frist',
+      hjemmel: '33.6.2',
+    });
+    expect(tekst(forespoerselen)).not.toContain('fastholder innsigelsen');
+    const igjen = tekst(besvar(s, forSent));
+    expect(igjen).toContain('Byggherren gjør gjeldende at');
+    expect(igjen, 'en ny innsigelse regnes fra det nye brevet').not.toContain('jf. innsigelsen');
+  });
+});
+
+/** Brevene med et svar som har innsigelsen etter punkt 32.2, slik et senere brev omtaler dem. */
+function innsigelseneISvarene(s: Sak): string[] {
+  return s.journal
+    .filter((r) => (r.data.svar as { innsigelser?: unknown }[] | undefined)?.[0]?.innsigelser)
+    .map((r) => `brev ${r.data.brevnummer as number} av`);
+}

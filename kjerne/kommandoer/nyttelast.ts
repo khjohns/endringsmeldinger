@@ -19,6 +19,7 @@ import { UgyldigVurdering } from '../regler/feil.ts';
 import { forbeholdetGjelder } from '../regler/forhold.ts';
 import { ELDRE_SVAR } from './forutsetninger.ts';
 import { klarOverUtgiftene, norskDato } from '../frosset/brevdeler.ts';
+import { harElementet } from '../format/blanketten.ts';
 import { dokumenterI, kalenderdag, registrertDato } from '../format/leser.ts';
 import { erKalenderdato } from '../format/skjema.ts';
 import { kunnskapsdatoIKommandoen, type Kommando, type Svarutkast } from './kommando.ts';
@@ -481,7 +482,7 @@ function detPunkteneSvarerPaa(
     return (
       brevet !== undefined &&
       registrertDato(brevet) === dato &&
-      (element === undefined || u.elementer[element]?.hendelse === hendelse)
+      (element === undefined || harElementet(brevet, element))
     );
   };
   return k.innhold.every((p) => p.svarer_paa === undefined || finnes(p.svarer_paa))

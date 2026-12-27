@@ -120,7 +120,12 @@ export function krevd(
   const l = linje[spor];
   const dempet = iEndringsordre || !l.kravet_staar;
   const trukket = l.betegnelse === 'trukket';
-  const merknad = trukket && !linje.avsluttet_av_te ? SAKSLISTE.trukket : null;
+  const merknad =
+    trukket && !linje.avsluttet_av_te
+      ? SAKSLISTE.trukket
+      : l.betegnelse === 'falt_bort'
+        ? SAKSLISTE.faltBort
+        : null;
   if (spor === 'vederlag' && linje.vederlag.krav) {
     // En kravpost etter en beregningsregel har ikke et krevd beløp (KA-U61). Uten et fast beløp
     // er kravet ikke med i summene: ukjent er ikke 0 (OV-U43).
