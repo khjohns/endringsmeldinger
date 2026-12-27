@@ -80,8 +80,8 @@ it('svaret som venter, tilbys ikke, men et returnert gjør det', () => {
   expect(sporeneSomVenter([pakke(2), retur])).toEqual(['forhold']);
 });
 
-it('et svar bare på varselet i fristkravet sperrer fristen, og ikke de andre sporene (GFK-U40)', () => {
-  const varselet = { type: 'revisjon', svar: { spor: 'frist', gjelder: 'f', bare_varselet: true } };
+it('en revisjon av svaret på et varsel for seg sperrer fristen, og ikke de andre sporene (GFK-U40)', () => {
+  const varselet = { type: 'revisjon', erstatter: 's', svar: { spor: 'frist', gjelder: 'v' } };
   const venter = pakke(1, { kommando: varselet });
   expect(sporeneSomVenter([venter])).toEqual(['frist']);
   const nytt = (...spor: string[]) => ({ svar: spor.map((s) => ({ spor: s, gjelder: s })) });

@@ -207,7 +207,7 @@ it('et nytt krav viser til varselet i det trukne kravet (VS-U146 punkt 16)', () 
   expect(endring()).toEqual({ spor: 'vederlag', varsel: true, hva: 'endret' });
 });
 
-it('totalentreprenøren godtar avslaget mens et nytt svar på påberopelsen venter (VS-U146 punkt 12 og 20)', () => {
+it('totalentreprenøren godtar avslaget mens et nytt svar på påberopelsen venter (OV-U151, VS-U146 punkt 20)', () => {
   const s = paaberopt();
   const avslag = forhold(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: true });
   const nytt = svar('forhold', s.krav('forhold'), {
@@ -221,6 +221,7 @@ it('totalentreprenøren godtar avslaget mens et nytt svar på påberopelsen vent
     kravendringen(s.u(), versjon, [{ spor: 'forhold', gjelder: s.krav('forhold') }]);
   expect(endring()).toBeNull();
   godta(s, 'forhold');
+  expect(s.avvist('BH', { type: 'revisjon', erstatter, svar: nytt })).toBe('SAK_AVSLUTTET');
   expect(endring()).toEqual({ spor: 'forhold', varsel: false, hva: 'falt_bort' });
 });
 
@@ -234,5 +235,38 @@ it.each(['godkjent', 'avslaatt'])(
     expect(endring()).toBeNull();
     s.send('TE', vederlagskrav([{ ...FAST, id: postene(s)[0]!.id }]));
     expect(endring()).toEqual({ spor: 'vederlag', varsel: false, hva: 'endret' });
+  }
+);
+
+it('kravposten er byttet bort fra varselet før svaret på det legges fram for seg (VS-U146 punkt 11 og 16, GFK-U7)', () => {
+  const s = paaberopt();
+  const [a, b] = varsle(s, '34.1.3', 'Betong', 'Armering');
+  s.send('TE', vederlagskrav([{ ...SAERSKILT, varsler: [{ hjemmel: '34.1.3', ...a }] }]));
+  s.send('TE', { type: 'bytte_av_varsel', fra: a!.varsel, til: [b] });
+  const endring = leggFram(s, svarPaaVarselet(a!.varsel));
+  expect(endring()).toBeNull();
+  s.send('TE', { type: 'bytte_av_varsel', fra: b!.varsel, til: [a] });
+  expect(endring()).toEqual({ spor: 'vederlag', varsel: true, hva: 'endret' });
+});
+
+it.each(['trukket', 'erstattet'])(
+  'datoen for varselet det %s kravet viste til i et kort brev, rettes (OV-U144, VS-U164, GFK-U50)',
+  (foerste) => {
+    const s = svikt();
+    const epost = dokument(s, '34.1.2', '2026-10-01');
+    s.send('TE', vederlagskrav([FAST]));
+    const { id } = postene(s)[0]!;
+    s.send('TE', { type: 'viser_til_varsel', til: [epost] });
+    if (foerste === 'trukket') s.send('TE', { type: 'trekk', spor: 'vederlag' });
+    s.send('TE', vederlagskrav([{ ...FAST, ...(foerste === 'erstattet' && { id }) }]));
+    const { betegnelse } = postene(s)[0]!;
+    const endring = leggFram(
+      s,
+      vederlagssvar(s, { [betegnelse]: DELVIS }, { hovedkrav_varslet_i_tide: true })
+    );
+    s.send('TE', { type: 'retting_av_varseldato', varsel: epost.varsel, til: '2026-09-30' });
+    expect(endring()).toEqual(
+      foerste === 'trukket' ? null : { spor: 'vederlag', varsel: false, hva: 'ny_dato' }
+    );
   }
 );

@@ -13,7 +13,7 @@ export interface Kravendring {
   hva: 'endret' | 'ny_dato' | 'trukket' | 'falt_bort';
 }
 
-type Besvart = { spor: Spor; gjelder: string; bare_varselet?: true };
+type Besvart = { spor: Spor; gjelder: string };
 
 /** ID-ene til kravpostene og varslene svaret bygger på. Et brev brukt etter to bestemmelser er to varsler (VS-U146 punkt 8). */
 function grunnlaget(u: Utledning, { spor, gjelder }: Besvart) {
@@ -82,10 +82,12 @@ function etKravByggerPaaVarselet(u: Utledning, versjon: number, { spor, gjelder 
   const nye = new Set(
     u.journal.flatMap((h) => (h.art === 'dokument' && h.versjon > versjon ? [h.dokument.id] : []))
   );
+  // Bare det gjeldende kravet har varslene slik de er etter byttene (VS-U146 punkt 11).
   const { krav, gjeldendeKrav } = u.spor[spor];
-  return krav.some(
-    (k) => (nye.has(k.dokument) || k.id === gjeldendeKrav?.id) && byggerPaaVarselet(u, k, varsel)
-  );
+  return [
+    ...krav.filter((k) => nye.has(k.dokument)),
+    ...(gjeldendeKrav ? [gjeldendeKrav] : []),
+  ].some((k) => byggerPaaVarselet(u, k, varsel));
 }
 
 /** Første berørte svar siden framleggingen, også når en retting er gjort om (GFK-U49, GFK-U50). */
@@ -99,7 +101,7 @@ export function kravendringen(
     const bortfall = u.bortfall[gjelder];
     const falt = !!bortfall && bortfall.versjon > versjon;
     const erKrav = (!bortfall || falt) && alleKravene(u, spor).some((k) => k.id === gjelder);
-    const varsel = !!svar.bare_varselet || !erKrav;
+    const varsel = !erKrav;
     if (falt) {
       const trukket = bortfall.art === 'trekk' && bortfall.spor === spor;
       return { spor, varsel, hva: trukket ? 'trukket' : 'falt_bort' };
