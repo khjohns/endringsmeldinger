@@ -47,7 +47,7 @@ Hva hver etikett dekker, står i beskrivelsen på GitHub:
 
 To etiketter står utenfor typene: `review-oppfølging` brukes slik stoppregelen for funn
 sier, og `feilinnfoering` settes på en PR som rører kjernen, aldri på et issue
-(`CLAUDE.md`, «Miljø»).
+eller på en PR mot en fasegren (`CLAUDE.md`, «Miljø»).
 
 **Lag** avgjøres av mappene arbeidet rører. Runder settes sammen etter hvilke filer øktene
 rører, og laget er det første utvalget. Et `samleissue` og en `bestilling` trenger ikke lag.
