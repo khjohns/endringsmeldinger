@@ -509,8 +509,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       expect(await journalen(lagt.sakId)).toHaveLength(3);
     });
 
-    /** Totalentreprenøren legger til en e-post som varslet om forholdet, og gir varselet i den. */
-    async function medEposten(sakId: string) {
+    /** Totalentreprenøren legger til en e-post som varslet etter bestemmelsen, og gir varselet i den. */
+    async function medEposten(
+      sakId: string,
+      hjemmel: Parameters<typeof varselIDokument>[1] = '32.2'
+    ) {
       const { kropp } = await lastOppVedlegg(server.url, {
         bruker: o.te,
         prosjektId: o.prosjekt.id,
@@ -520,7 +523,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       });
       const dokumentet = varselIDokument(
         [(kropp.vedlegg as { vedlegg_id: string }).vedlegg_id],
-        '32.2'
+        hjemmel
       );
       const versjon = (await journalen(sakId)).length;
       const svar = await direkte(o.te, sakId, versjon, dokumentet);
@@ -606,6 +609,157 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
         type: 'retting_av_varseldato',
         varsel: forrige.varsel,
         til: '2026-10-02',
+      });
+      expect((await pakken(godkjenner, lagt.sti)).kravendring).toBeNull();
+      await sendesAvGodkjenneren(lagt);
+    });
+
+    /**
+     * Et krav der P1 er regningsarbeid og bygger på varselet i en e-post, og P2 er særskilt og selv er
+     * varselet etter punkt 34.1.3. Saken har også en e-post med et varsel kravet ikke bygger på.
+     */
+    async function medVarsletVederlagskrav() {
+      const { sakId, kommando } = await medAvslaget();
+      const brukt = await medEposten(sakId, '34.4');
+      const ubrukt = await medEposten(sakId, '34.4');
+      await teSender(sakId, {
+        type: 'krav',
+        spor: 'vederlag',
+        innhold: {
+          kravposter: [
+            {
+              beskrivelse: 'Graving',
+              oppgjoersform: 'regningsarbeid',
+              varsler: [{ hjemmel: '34.4', ...brukt }],
+            },
+            {
+              beskrivelse: 'Forstyrrelser på annet arbeid',
+              saerskilt: 'produktivitet',
+              oppgjoersform: 'tilbud',
+              beloep: 50_000,
+            },
+          ],
+        },
+      });
+      const krav = utledJournal(await journalen(sakId), KJERNE).spor.vederlag.gjeldendeKrav!;
+      const [p1, p2] = kravposterI(krav);
+      const svaret = {
+        type: 'brev',
+        svar: [
+          {
+            spor: 'vederlag',
+            gjelder: krav.id,
+            regelversjon: KJERNE.regler.versjon,
+            vurderinger: {
+              kravposter: [
+                { gjelder: p1!.id, aksepterer: true, varslet_i_tide: true },
+                {
+                  gjelder: p2!.id,
+                  aksepterer: true,
+                  vurdering: 'godkjent',
+                  saerskilt_varslet_i_tide: true,
+                },
+              ],
+            },
+            resultat: { resultat: 'godkjent', godkjent_beloep: 50_000 },
+            utdypninger: {},
+          },
+        ],
+      };
+      return { sakId, avslaget: kommando, svaret, brukt, ubrukt, kravet: p2!.varsler![0]!.id };
+    }
+    const leggesFram = async (sakId: string, kommando: Record<string, unknown>) => {
+      const lagt = await leggFramSvaret(server.url, o, sakId, {
+        versjon: (await journalen(sakId)).length,
+        kommando: { ...kommando, ...(await sett(o.bh, sakId, kommando)) },
+        godkjenner,
+        tillegg: { stilling: 'Prosjektleder' },
+      });
+      expect(lagt.svar.status, JSON.stringify(lagt.svar.kropp)).toBe(201);
+      return lagt;
+    };
+    type Varslet = Awaited<ReturnType<typeof medVarsletVederlagskrav>>;
+    const bytterTil = ({ brukt, ubrukt }: Varslet) => ({
+      type: 'bytte_av_varsel',
+      fra: brukt.varsel,
+      til: [ubrukt],
+    });
+    const retter = (varsel: string) => ({
+      type: 'retting_av_varseldato',
+      varsel,
+      til: '2026-09-30',
+    });
+
+    it.each<[string, 'endret' | 'ny_dato' | null, (v: Varslet) => Record<string, unknown>]>([
+      ['bytter varselet P1 bygger på', 'endret', bytterTil],
+      ['retter datoen for varselet P1 bygger på', 'ny_dato', (v) => retter(v.brukt.varsel)],
+      [
+        'oppgir når de ble klar over utgiftene i P2',
+        'ny_dato',
+        (v) => ({ type: 'kunnskapsdato', gjelder: v.kravet, klar_over_utgiftene: '2026-10-05' }),
+      ],
+    ])(
+      'er endringen i vederlagskravet når totalentreprenøren %s, %s for svaret på vederlaget, og ingen for svaret på forholdet (GFK-U49, VS-U146 punkt 11)',
+      async (_navn, hva, brevet) => {
+        for (const spor of ['vederlag', 'forhold'] as const) {
+          const v = await medVarsletVederlagskrav();
+          const lagt = await leggesFram(v.sakId, spor === 'vederlag' ? v.svaret : v.avslaget);
+          expect((await pakken(godkjenner, lagt.sti)).kravendring, 'kontroll').toBeNull();
+          const fullmakt =
+            spor === 'vederlag' ? { art: 'ubegrenset' } : { art: 'beloep', beloep: 0 };
+          const kropp = await godkjenningen(lagt, { fullmakt });
+          await teSender(v.sakId, brevet(v));
+          const { kravendring } = await pakken(godkjenner, lagt.sti);
+          if (spor === 'forhold') {
+            expect(kravendring).toBeNull();
+            await sendesAvGodkjenneren(lagt);
+          } else {
+            expect(kravendring).toEqual({ spor, varsel: false, hva });
+            expect((await godkjennDet(lagt.sti, kropp)).kropp.error).toBe('KRAVET_ER_ENDRET');
+          }
+        }
+      }
+    );
+
+    it('retter totalentreprenøren datoen for et varsel kravposten ikke lenger bygger på, sendes svaret på vederlaget (GFK-U49, VS-U146 punkt 11)', async () => {
+      const v = await medVarsletVederlagskrav();
+      await teSender(v.sakId, bytterTil(v));
+      const lagt = await leggesFram(v.sakId, v.svaret);
+      await teSender(v.sakId, retter(v.brukt.varsel));
+      expect((await pakken(godkjenner, lagt.sti)).kravendring).toBeNull();
+      await sendesAvGodkjenneren(lagt);
+    });
+
+    it('viser totalentreprenøren til et varsel etter punkt 34.1.2 etter kravet, sendes ikke svaret på vederlaget, men et senere varsel alene stopper det ikke (GFK-U49, VS-U163 punkt 2, VS-U164)', async () => {
+      const v = await medVarsletVederlagskrav();
+      const lagt = await leggesFram(v.sakId, v.svaret);
+      const eposten = await medEposten(v.sakId, '34.1.2');
+      expect((await pakken(godkjenner, lagt.sti)).kravendring).toBeNull();
+      await teSender(v.sakId, { type: 'viser_til_varsel', til: [eposten] });
+      expect((await pakken(godkjenner, lagt.sti)).kravendring).toEqual({
+        spor: 'vederlag',
+        varsel: false,
+        hva: 'endret',
+      });
+    });
+
+    it('et svar for seg på varselet i et trukket krav kan sendes av godkjenneren (VS-U146 punkt 16)', async () => {
+      const { sakId } = await medAvslaget();
+      await teKrever(sakId, 100_000);
+      const { id } = utledJournal(await journalen(sakId), KJERNE).spor.vederlag.gjeldendeKrav!;
+      await teSender(sakId, { type: 'trekk', spor: 'vederlag' });
+      const lagt = await leggesFram(sakId, {
+        type: 'brev',
+        svar: [
+          {
+            spor: 'vederlag',
+            gjelder: id,
+            regelversjon: KJERNE.regler.versjon,
+            vurderinger: { varslet_i_tide: false },
+            resultat: {},
+            utdypninger: {},
+          },
+        ],
       });
       expect((await pakken(godkjenner, lagt.sti)).kravendring).toBeNull();
       await sendesAvGodkjenneren(lagt);
