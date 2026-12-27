@@ -110,6 +110,8 @@ const forholdet = (resultat: string, iTide?: boolean) => ({
   ...(iTide === undefined ? {} : { varslet_i_tide: iTide }),
 });
 
+const INGENTING_I_DOKUMENT = { varsel: false, krav: false, svar: false };
+
 describe('raden for en KOE', () => {
   it('kravet uten svar har datoen det ble sendt og dagene til datoen for rapporten (S-4 A, U-9)', async () => {
     const r = await rapportFor([
@@ -124,6 +126,7 @@ describe('raden for en KOE', () => {
       svar: null,
       enigheter: [],
       uten_svar: { sendt: [{ dato: '2026-09-20', oppgitt_av: null }], dager: 30 },
+      i_dokument: INGENTING_I_DOKUMENT,
     });
     expect(rad.forhold.uten_svar?.dager).toBe(30);
     expect(rad.frist).toEqual({
@@ -132,6 +135,7 @@ describe('raden for en KOE', () => {
       svar: null,
       enigheter: [],
       uten_svar: null,
+      i_dokument: INGENTING_I_DOKUMENT,
     });
   });
 

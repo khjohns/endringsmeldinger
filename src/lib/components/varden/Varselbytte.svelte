@@ -4,9 +4,10 @@
   avviser det den ikke godtar.
 -->
 <script lang="ts">
-  import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { sisteDatoopplysning, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
+  import Datokontroll from './Datokontroll.svelte';
   import { varselbyttet, type Byttevalg } from './kommandoer';
   import Kortbrev from './Kortbrev.svelte';
   import Melding from './Melding.svelte';
@@ -14,10 +15,11 @@
   import { VARSELBREVET, VARSELBYTTE, VARSELVALGET } from './tekster';
   import {
     paaberopelsen,
-    svaretOmDetGamle,
     varseletIBrevet,
     varsleneIByttet,
+    virkningeneAvBrevet,
   } from './varselbrevet';
+  import { datokontrollen } from './varselvalget';
 
   let {
     kjernesak,
@@ -42,19 +44,13 @@
   const kravet = $derived(paaberopelsen(u)!);
   const varslene = $derived(varsleneIByttet(u));
   const til = $derived(varslene.find((v) => v.valg.varsel === valg.varsel) ?? null);
-  const svaret = $derived(svaretOmDetGamle(u, gjelder, til));
-  const virkninger = $derived([
-    VARSELBYTTE.utfallet,
-    ...(svaret
-      ? [
-          VARSELBREVET.svaretGjelder(
-            svaret,
-            'varselet',
-            kjernesak.handlinger.includes('godta:forhold')
-          ),
-        ]
-      : []),
-  ]);
+  // Uten forklaringen, så saken ikke regnes på nytt for hvert tegn.
+  const etter = $derived(
+    til && kjernesak.forhaandsvist(varselbyttet({ ...valg, forklaring: '' }, gjelder, til))
+  );
+  const virkninger = $derived(
+    virkningeneAvBrevet(VARSELBYTTE.utfallet, etter, kjernesak.handlinger)
+  );
 </script>
 
 <Kortbrev
@@ -69,7 +65,7 @@
   ]}
   {virkninger}
   iBrevkontrollen={virkninger}
-  mangel={til ? null : varslene.length ? VARSELBYTTE.mangler : VARSELBYTTE.ingen}
+  mangel={til ? null : varslene.length ? VARSELVALGET.mangler : VARSELBYTTE.ingen}
   linjer={til ? [VARSELBYTTE.linjeNy(til.ref), VARSELBYTTE.linjeTidligere(fra)] : []}
   kommando={varselbyttet(valg, gjelder, til)}
   bind:forklaring={valg.forklaring}
@@ -96,6 +92,7 @@
       {:else}
         <Melding art="info" levende={false}>{VARSELBYTTE.ingen}</Melding>
       {/if}
+      <Datokontroll tekst={til ? datokontrollen([til.dato], sisteDatoopplysning(u)) : null} />
     </div>
   {/snippet}
 </Kortbrev>

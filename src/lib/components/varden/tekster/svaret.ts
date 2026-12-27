@@ -129,7 +129,6 @@ export const SKJEMA = haerdet({
     tidTilVarselet: 'Tid til varselet',
     ikkeOppgitt: 'Ikke oppgitt',
     oppgittI: (b: Brevref) => `oppgitt av totalentreprenøren i ${brevref(b)}`,
-    rettetI: (b: Brevref) => `rettet i ${brevref(b)}`,
     kalenderdager: (n: number) => `${n} kalenderdager`,
   },
   // Oppgjørsformen som knapperad med bare formen, og formen totalentreprenøren har tilbudt eller
@@ -209,7 +208,7 @@ export const SKJEMA = haerdet({
       `Du har svart i ${brevref(b)} at innsigelsen ikke gjelder ${post}.`,
   },
   // VS-U77 punkt 8 og 30: «i tide» står mot senere kravversjoner.
-  varseletITideFoer: (b: Brevref) => `Du har godkjent i ${brevref(b)} at varselet kom i tide.`,
+  varseletITideFoer: (b: Brevref) => `Du hadde ingen innsigelse mot varselet i ${brevref(b)}.`,
   justeringSpoersmaal: 'Justeringen av enhetsprisene (punkt 34.3.2)',
   // Spørsmålet i et punkt med egen overskrift, i svaret på varselet som står alene.
   justeringSpoersmaalKort: 'Godtar du justeringen av enhetsprisene?',
@@ -454,7 +453,7 @@ export const VIRKNING = haerdet({
   sammenfall: (kravet: 'fristforlengelse' | 'vederlagsjustering') =>
     `Svaret samsvarer med totalentreprenørens krav om ${kravet}. Partene er enige uten at totalentreprenøren må godta svaret.`,
   forbehold:
-    'Det er ikke registrert svar på påberopelsen. Det er heller ikke registrert at byggherren har frafalt pålegget. Standpunktene i svaret gjelder hvis forholdet gir rett til kravet. Enigheten om kravet får ingen virkning hvis totalentreprenøren godtar et avslag på forholdet.',
+    'Det er ikke registrert svar på påberopelsen. Det er heller ikke registrert at byggherren har frafalt pålegget. Standpunktene i svaret gjelder hvis forholdet gir rett til kravet. Kravet faller bort hvis totalentreprenøren godtar et avslag på forholdet eller en innsigelse etter punkt 32.2.',
 });
 
 export const HOVEDLINJER = haerdet({

@@ -13,6 +13,7 @@
   import { svaretPaaGjeldende, type Brevet, type Brevinnholdet, type Sideprops } from './lesing';
   import { FORHOLDET } from './tekster';
   import { lagoverskrift } from './tekster/oversiktslag';
+  import { avslagetSomErGodtatt } from './tidligeresvar';
   import { varselendringen } from './varselbrevet';
 
   let {
@@ -32,6 +33,8 @@
   const brev = (id: string | undefined) => alle.find((b) => b.id === id) ?? null;
   const paaberopelse = $derived(brev(u.spor.forhold.gjeldendeKrav?.dokument));
   const svar = $derived(brev(svaretPaaGjeldende(u, 'forhold')?.dokument));
+  // Avslaget kan være godtatt etter en ny versjon, som da står uten et svar (KA-U92).
+  const avslaget = $derived(avslagetSomErGodtatt(u));
   const endringen = $derived(varselendringen(u));
   /** Lagene i svaret, i rekkefølgen i brevet (OV-U32). */
   const lagene = $derived.by(() => {
@@ -65,7 +68,11 @@
       {/each}
     {:else}
       <p class="ikke-svart">
-        <Dokumentsier {u} spor="forhold" ikkeBesvart={FORHOLDET.ikkeBesvart} />
+        {#if avslaget}{avslaget}{:else}<Dokumentsier
+            {u}
+            spor="forhold"
+            ikkeBesvart={FORHOLDET.ikkeBesvart}
+          />{/if}
       </p>
     {/if}
     <!-- Det tidligere svaret leses mot byggherrens gjeldende svar, også når det gjelder en eldre

@@ -493,11 +493,11 @@
               <b>{REGISTRERT.merket(regs)}</b><span aria-hidden="true">{SKILLE_I_TEKST}</span
               >{REGISTRERT.typen(b)}{sendt.felles
                 ? `, ${sendt.felles}`
-                : ''}{#if vedleggene.length}{MELLOMROM}<span class="vedleggstall"
-                  ><span aria-hidden="true">·&nbsp;</span><File
-                    size={14}
-                    aria-hidden="true"
-                  />{TRAADEN.antallVedlegg(vedleggene.length)}</span
+                : ''}{#if vedleggene.length}<span aria-hidden="true">&nbsp;·</span>{MELLOMROM}<span
+                  class="vedleggstall"
+                  ><File size={14} aria-hidden="true" />{TRAADEN.antallVedlegg(
+                    vedleggene.length
+                  )}</span
                 >{/if}
             </p>
             {#if sendt.avvik}<p class="om">{sendt.avvik}</p>{/if}
@@ -505,6 +505,7 @@
               {#if r.retter}<p class="om">{REGISTRERT.retter(r.retter)}</p>{/if}
             {/each}
             {#if b.rettetAv}<p class="om">{REGISTRERT.erstattet(b.rettetAv)}</p>{/if}
+            {#if b.ikkeISaken}<p class="om">{REGISTRERT.ikkeISaken(b.ikkeISaken)}</p>{/if}
           {/if}
           <!-- Standpunktene og utdragene står i kortet «Påberopelsen og svaret» og i brevet, ikke i raden (#3107). -->
           {#if i && aapen}
@@ -981,7 +982,7 @@
   .stanset {
     padding-top: var(--spacing-2);
   }
-  /* Som `underStatus` i `Melding`, og 3 px for kanten informasjonen ikke har i tråden. */
+  /* Teksten begynner på samme sted som i meldingen over: ikonet på 18 px, og 3 px for kanten. */
   .stanset + .innhold > :global(.melding[data-art='info']:not(:has(> svg)) > .tekst) {
     padding-left: calc(21px + var(--spacing-3));
   }

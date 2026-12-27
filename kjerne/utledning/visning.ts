@@ -71,6 +71,7 @@ import {
   SPOR,
   VARSELSPOR,
   type Dokument,
+  type Dokumentpunkt,
   type Krav,
   type Kravpostvarselhjemmel,
   type Kravspor,
@@ -212,6 +213,7 @@ export type DokumentVedKravet = Pick<DokumentISaken, 'id' | 'innhold' | 'beskriv
  */
 export const BETEGNELSER = [
   'trukket',
+  'falt_bort',
   'spesifisert_krav_etterspurt',
   'venter_paa_svar',
   'paalegg_frafalt',
@@ -229,9 +231,15 @@ const sendt = (u: Utledning, spor: Spor): boolean => harInnhold(slikDenVises(u).
 export const ingenVarselEllerKrav = (u: Utledning, spor: Spor): boolean =>
   erKravspor(spor) && !sendt(u, spor);
 
+/** Kravet falt bort med innsigelsen etter punkt 32.2, og saken er åpen (VS-U146 punkt 12 og 20). */
+const faltBortIAapenSak = (u: Utledning, spor: Spor): boolean =>
+  erKravspor(spor) && !avsluttetAvTe(u) && kravetFaltMedInnsigelsen(u, spor);
+
 const FORELIGGER: Record<Betegnelse, (u: Utledning, spor: Spor) => boolean> = {
   // Et trukket forhold gir «Trukket» bare der krav eller varsel er sendt (GR-U25).
   trukket: (u, spor) => erTrukket(u, spor) && sendt(u, spor),
+  // K-19 i målbildet for kjernen. Enigheten eller svaret om kravet sier ikke lenger noe.
+  falt_bort: faltBortIAapenSak,
   // Mens saken ikke er avsluttet og ikke inngår i en endringsordre (MM-U31).
   spesifisert_krav_etterspurt: (u, spor) =>
     !avsluttetAvTe(u) && u.inngaarIEndringsordre === null && visningI(spor).kravetErEtterspurt(u),
@@ -576,12 +584,11 @@ function etiketter(u: Utledning, spor: Spor, regler: Regelsett): string[] {
   if (FORELIGGER.trukket(u, spor)) ut.push('trukket');
   if (venterPaaSvar(u, spor)) ut.push('venter_paa_svar');
   const virkning = enighetenVises(u, spor);
-  const faltBort = erKravspor(spor) && !avsluttetAvTe(u) && kravetFaltMedInnsigelsen(u, spor);
   const svaretsEtiketter = visningI(spor).svaretsEtiketter;
   if (svaretsEtiketter) ut.push(...svaretsEtiketter(u, virkning));
   else {
     if (virkning === 'betinget') ut.push('enige_betinget');
-    if (faltBort) ut.push('falt_bort');
+    if (faltBortIAapenSak(u, spor)) ut.push('falt_bort');
     else if (virkning === 'uten_virkning') ut.push('enighet_uten_virkning');
     if (s.gjeldendeKrav && s.subsidiaer.length) ut.push('subsidiaert');
   }
@@ -686,6 +693,40 @@ function dokumenteneVedKravet(u: Utledning, spor: Spor): DokumentVedKravet[] {
     .filter((d) => d.innhold.some((p) => p.spor === undefined || p.spor === spor))
     .map(({ id, innhold, beskrivelse }) => ({ id, innhold, beskrivelse }));
 }
+
+/** Sporet punktet gjelder. Det som gjelder hele saken, hører til forholdet. */
+export const sporetTilPunktet = (p: Dokumentpunkt): Spor =>
+  p.spor ?? (p.hjemmel ? VARSELSPOR[p.hjemmel] : 'forhold');
+
+/** Det dokumentene har om sporet: et varsel eller et krav fra totalentreprenøren, og et svar fra byggherren. */
+export interface IDokument {
+  varsel: boolean;
+  krav: boolean;
+  svar: boolean;
+}
+
+const INGENTING_I_DOKUMENT: IDokument = { varsel: false, krav: false, svar: false };
+
+/**
+ * OV-U150 punkt 4. Et rettet dokument teller ikke, og heller ikke et svar på et eldre krav.
+ */
+export function iDokument(u: Utledning, spor: Spor): IDokument {
+  const { krav, gjeldendeKrav } = u.spor[spor];
+  const eldre = new Set(krav.filter((k) => k.id !== gjeldendeKrav?.id).map((k) => k.dokument));
+  const punktene = gjeldendeDokumenter(u)
+    .flatMap((d) => d.innhold)
+    .filter((p) => sporetTilPunktet(p) === spor);
+  const har = (avsender: Part, art: Dokumentpunkt['art']) =>
+    punktene.some(
+      (p) =>
+        p.avsender === avsender &&
+        p.art === art &&
+        !(art === 'svar' && p.svarer_paa && eldre.has(p.svarer_paa.hendelse))
+    );
+  return { varsel: har('TE', 'varsel'), krav: har('TE', 'krav'), svar: har('BH', 'svar') };
+}
+
+export const harVarselEllerKrav = ({ varsel, krav }: IDokument): boolean => varsel || krav;
 
 /** Kilden til hver journalpost, og om dokumentet er rettet. */
 function kilder(u: Utledning): Visning['journal'] {
@@ -901,6 +942,7 @@ export interface Foreligger {
   venter_paa_svar: boolean;
   /** Byggherrens gjeldende svar står, og TE kan fortsatt godta det (`svarIkkeGodtatt`, MM-U29 (opphevet av MM-U40)). */
   svar_ikke_godtatt: boolean;
+  i_dokument: IDokument;
 }
 
 /**
@@ -972,6 +1014,7 @@ const INGENTING: Foreligger = {
   betegnelse: null,
   venter_paa_svar: false,
   svar_ikke_godtatt: false,
+  i_dokument: INGENTING_I_DOKUMENT,
 };
 
 function foreligger(u: Utledning, spor: Spor): Foreligger {
@@ -979,6 +1022,7 @@ function foreligger(u: Utledning, spor: Spor): Foreligger {
     betegnelse: betegnelse(u, spor),
     venter_paa_svar: venterPaaSvar(u, spor),
     svar_ikke_godtatt: svarIkkeGodtatt(u, spor),
+    i_dokument: iDokument(u, spor),
   };
 }
 

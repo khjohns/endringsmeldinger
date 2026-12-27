@@ -17,7 +17,7 @@ import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
 import { innsigelsenIForholdet } from '#kjerne/spor/forhold/format.ts';
 import { innsigelsenIFristen } from '#kjerne/spor/frist/format.ts';
 import { innsigelsenIVederlaget, kravposterI } from '#kjerne/spor/vederlag/format.ts';
-import { brevtraaden } from '#kjerne/utledning/visning.ts';
+import { betegnelse, brevtraaden, sakslinjen } from '#kjerne/utledning/visning.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import { kravdagene } from '#lib/components/varden/fristoversikt.ts';
 import {
@@ -26,6 +26,8 @@ import {
   oppfoelgingene,
   standpunktene,
 } from '#lib/components/varden/lesing.ts';
+import { krevd } from '#lib/components/varden/saksliste.ts';
+import TilknyttedeKrav from '#lib/components/varden/TilknyttedeKrav.svelte';
 import Trekkmerknad from '#lib/components/varden/Trekkmerknad.svelte';
 import { lageneISvaret } from '#lib/components/varden/svarlagene.ts';
 import { kravbeloepene } from '#lib/components/varden/vederlagsoversikt.ts';
@@ -39,11 +41,11 @@ const INNSIGELSEN = {
   frist: innsigelsenIFristen,
 };
 
-/** Byggherren avslår forholdet og svarer på vederlagskravet. */
-function besvart() {
+/** Byggherren svarer på forholdet med en innsigelse mot varselet, og på vederlagskravet. */
+function besvart(resultat = 'avslaatt') {
   const s = sakMedKrav();
   const paaberopelse = s.u().spor.forhold.gjeldendeKrav!;
-  const v = { resultat: 'avslaatt', grunnlag_varslet_i_tide: false };
+  const v = { resultat, grunnlag_varslet_i_tide: false };
   s.send('BH', {
     type: 'brev',
     svar: [
@@ -202,6 +204,51 @@ describe('det som er falt bort, i visningen (OV-U144)', () => {
     expect(merknaden('vederlag')).toBe(`${godtatt}, så kravet er falt bort.`);
   });
 
+  describe('etter en godtatt innsigelse etter punkt 32.2 (VS-U146 punkt 12)', () => {
+    const merknaden = (
+      s: ReturnType<typeof sakMedKrav>,
+      spor: 'forhold' | 'vederlag' | 'frist'
+    ) => {
+      cleanup();
+      render(Trekkmerknad, { u: s.u(), spor, brev: brevene(s.u()) });
+      return screen.queryByRole('note')?.textContent?.replaceAll('\u00a0', ' ') ?? null;
+    };
+    function godtattInnsigelse() {
+      const { s } = besvart('godkjent');
+      expect(merknaden(s, 'vederlag'), 'før aksepten').toBeNull();
+      s.send('TE', godta(s));
+      return {
+        s,
+        godtatt: `Innsigelsen etter punkt 32.2 er godtatt i brev ${brevene(s.u()).at(-1)!.nummer}`,
+      };
+    }
+
+    it('sier merknaden på hver side at kravene er falt bort', () => {
+      const { s, godtatt } = godtattInnsigelse();
+      expect(merknaden(s, 'forhold')).toBe(
+        `${godtatt}, så kravene om vederlagsjustering og fristforlengelse er falt bort.`
+      );
+      expect(merknaden(s, 'vederlag')).toBe(`${godtatt}, så kravet er falt bort.`);
+      expect(merknaden(s, 'frist')).toBe(`${godtatt}, så kravet er falt bort.`);
+    });
+
+    it('gjelder merknaden bare kravet som ikke er sendt på nytt', () => {
+      const { s, godtatt } = godtattInnsigelse();
+      s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(250000) });
+      expect(merknaden(s, 'vederlag')).toBeNull();
+      expect(merknaden(s, 'forhold')).toBe(
+        `${godtatt}, så kravet om fristforlengelse er falt bort.`
+      );
+    });
+
+    it('viser siden for kravet til trekket når påberopelsen trekkes etterpå', () => {
+      const { s } = godtattInnsigelse();
+      s.send('TE', { type: 'trekk', spor: 'forhold' });
+      expect(merknaden(s, 'vederlag')).toBe(merknaden(s, 'forhold'));
+      expect(merknaden(s, 'vederlag')).toMatch(/^Påberopelsen er trukket/);
+    });
+  });
+
   it('etter trekket av påberopelsen sier merknaden at saken er avsluttet, og at kravet er trukket med den (VS-U146 punkt 20)', () => {
     const s = sakMedKrav();
     s.send('TE', { type: 'trekk', spor: 'forhold' });
@@ -214,5 +261,26 @@ describe('det som er falt bort, i visningen (OV-U144)', () => {
     unmount();
     render(Trekkmerknad, { u: s.u(), spor: 'vederlag', brev: alle });
     expect(screen.getByRole('note').textContent).toBe(`${trukket}, og dermed også kravet.`);
+  });
+});
+
+describe('kravene når innsigelsen etter punkt 32.2 er godtatt (VS-U146 punkt 12, K-19 i målbildet)', () => {
+  afterEach(cleanup);
+
+  it('står som «Falt bort» ved forholdet og i sakslisten, også det som er besvart', () => {
+    const { s } = besvart('godkjent');
+    s.send('TE', godta(s));
+    const u = s.u();
+    const betegnelser = {
+      forhold: betegnelse(u, 'forhold'),
+      vederlag: betegnelse(u, 'vederlag'),
+      frist: betegnelse(u, 'frist'),
+    };
+    const { container } = render(TilknyttedeKrav, { u, betegnelser, brev: brevene(u) });
+    const merkene = [...container.querySelectorAll('.merke')].map((m) => m.textContent);
+    expect(merkene).toEqual(['Falt bort', 'Falt bort']);
+    const linja = sakslinjen(u) as Parameters<typeof krevd>[0];
+    expect(krevd(linja, 'vederlag', false)).toMatchObject({ merknad: 'falt bort', dempet: true });
+    expect(krevd(linja, 'frist', false)).toMatchObject({ merknad: 'falt bort', dempet: true });
   });
 });

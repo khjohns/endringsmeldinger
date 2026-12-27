@@ -911,7 +911,7 @@ export function nyVersjonAvPaaberopelsen(
     type: 'krav' as const,
     spor: 'forhold' as const,
     innhold,
-    ...(byggerPaaVarsler(u) ? { varsler: varslerIKommandoen(u, varsler) } : {}),
+    ...(byggerPaaVarsler(u) || varsler?.length ? { varsler: varslerIKommandoen(u, varsler) } : {}),
     ...(utdypning ? { utdypning } : {}),
     ...vedleggsfelt(vedlegg),
   };

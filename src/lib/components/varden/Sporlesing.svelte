@@ -8,7 +8,9 @@
 -->
 <script lang="ts">
   import {
+    avsluttetAvTe,
     forseringKanVelges,
+    bortfalletISporet,
     nesteKravErDetFoerste,
     slikDenVises,
   } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -110,6 +112,7 @@
     ontrekkbrev,
     onforesporselbrev,
     onpaanytt,
+    onikkeisaken,
     nySak,
     sakslenke,
   }: {
@@ -144,6 +147,8 @@
     onforesporselbrev: (k: TilBrevkontrollen) => void;
     /** Parten legger dokumentasjonen fra egen side til på nytt med valget (U-12 i BF-49). */
     onpaanytt?: (b: Brevet) => void;
+    /** Parten retter bort et dokument fra egen side som ikke hører til saken (OV-U150 punkt 2). */
+    onikkeisaken?: (b: Brevet) => void;
     /** Lenken til en annen sak i prosjektet, som en forlengelse av en frist står i (BF-45 U-5). */
     sakslenke?: (sakId: string) => string;
   } = $props();
@@ -400,19 +405,13 @@
     )
   );
   const brevMedId = $derived(new Map(alleBrev.map((b) => [b.id, b])));
-  const paaNyttVed = $derived(
-    new Map(
-      onpaanytt && u.forstaatt
-        ? brevITraaden(alleBrev, spor).flatMap((b) => {
-            // OV-U133: egen registrering som tråden viser i motpartens (OV-U132), rettes herfra.
-            const egen = kanRettes.has(b.id)
-              ? b
-              : brevMedId.get(b.ogsaaLagtTil.find((o) => kanRettes.has(o.id))?.id ?? '');
-            return egen ? [[b.id, egen] as const] : [];
-          })
-        : []
-    )
-  );
+  // OV-U133: egen registrering som tråden viser i motpartens (OV-U132), rettes herfra.
+  const egneVed = (b: Brevet): Brevet[] =>
+    onpaanytt && u.forstaatt
+      ? [b.id, ...b.ogsaaLagtTil.map((o) => o.id)].flatMap((id) =>
+          kanRettes.has(id) ? (brevMedId.get(id) ?? []) : []
+        )
+      : [];
   const vedVarslene = $derived(Object.values(varselVed).flat());
   const godtaVedBrevet = $derived(kanGodta && handlingVed !== null);
   // Kjernen sier om forseringen kan velges (`forseringKanVelges`, FO-U1, U-6 i BF-45), og
@@ -471,11 +470,15 @@
   // Det første kravet om vederlagsjustering eller fristforlengelse, uten brev å stå ved, står
   // stiplet øverst i tråden som forslag til neste brev etter varselet (oppdragsgiver 03.12 i #2610
   // og #2626). Har byggherren bedt om dagene, er svaret på forespørselen neste brev (U-9 i BF-45).
+  // Etter et krav som er trukket eller falt bort, er et nytt krav ikke neste brev, og det og
+  // varslene står nederst.
+  const faltBort = $derived(spor !== 'forhold' && bortfalletISporet(u, spor) !== null);
   const kravforslag = $derived(
     spor !== 'forhold' &&
       !foresporsel &&
       iTraaden.size > 0 &&
       nesteKravErDetFoerste(u, spor) &&
+      !faltBort &&
       plassert.some((p) => p.n === `krav:${spor}` && p.ved === null)
       ? `krav:${spor}`
       : null
@@ -547,6 +550,11 @@
     kanGodta && svaret ? aksepten(spor, svaret.id, kjernesak.regelversjon) : null
   );
   const paaberopt = $derived(svaret ? paaberopteVarsler(svaret) : []);
+  /** Det byggherren mener om varselet i svaret på forholdet (VS-U146 punkt 12). */
+  const menerOmVarselet = $derived(
+    svaret?.standpunkter.flatMap((s) => (s.art === 'rettidighet' && s.mener ? [s.mener] : []))[0] ??
+      'for_sent'
+  );
   // Virkningen av aksepten slik kjernen regner den, av svaret slik det ble sendt (KA-U10, MM-U50).
   const enighet = $derived(
     akseptkommando ? (kjernesak.forhaandsvist(akseptkommando)?.spor[spor].enighet ?? null) : null
@@ -583,6 +591,18 @@
   const virkningen = (n: string): string | null => omtalen(n)?.linje?.(n) ?? null;
 
   /**
+   * Hva aksepten av svaret på forholdet gjør med saken og kravene i den, lest av saken slik den blir
+   * (VS-U146 punkt 12 og 20).
+   */
+  function saksvirkningen(kommando: Record<string, unknown>): string[] {
+    const etter = kjernesak.forhaandsvist(kommando);
+    if (!etter) return [];
+    const medKrav = KRAVSPOR.some((s) => u.spor[s].gjeldendeKrav && !etter.spor[s].gjeldendeKrav);
+    if (avsluttetAvTe(etter)) return [STILLING.avslutterSaken(medKrav)];
+    return paaberopt.length ? [STILLING.innsigelsen(medKrav)] : [];
+  }
+
+  /**
    * Det aksepten omfatter, og beløpet og vilkåret kjernen regner ut, av svaret slik det ble sendt.
    * Sendes aksepten etter akseptfristen, står det sist (U-4 i BF-46).
    */
@@ -590,14 +610,16 @@
     if (!svarbrevet) return [];
     const oversittet = kjernesak.akseptfristenAkseptenOversitter(kommando, spor);
     return [
-      ...paaberopt.map((hjemmel) => STILLING.omfatter(hjemmel, spor)),
+      ...paaberopt.map((hjemmel) =>
+        spor === 'forhold'
+          ? STILLING.omfatterForholdet(menerOmVarselet)
+          : STILLING.omfatter(hjemmel, spor)
+      ),
       ...vederlagetIAksepten(u, enighet, saken.spor[spor].krav, svarbrevet),
       ...(enighet?.grunnlag.vilkaar === 'forhold_avklart' && !u.forholdAvklart
         ? [STILLING.vilkaar]
         : []),
-      ...(spor === 'forhold' && avslag
-        ? [STILLING.avslutterSaken(KRAVSPOR.some((s) => u.spor[s].gjeldendeKrav))]
-        : []),
+      ...(spor === 'forhold' ? saksvirkningen(kommando) : []),
       STILLING.kilde(svarbrevet),
       STILLING.heleSvaret(svarbrevet),
       ...(oversittet ? [STILLING.etterAkseptfristen(oversittet)] : []),
@@ -760,25 +782,25 @@
 <!-- Handlingen står ved brevet den svarer på (U-16 i BF-44). -->
 <!-- `ved` er brevet handlingene står ved, så svarene på varslene i det står i samme gruppe. -->
 {#snippet vedBrevet(ved: string | null = null)}
-  <div class="knapper">
-    {#if primaer}{@render primaerknapp(primaer)}{/if}
-    {#if godtaVedBrevet}
-      <Knapp onclick={() => velg(`godta:${spor}`)} aria-describedby={hindringFor(`godta:${spor}`)}
-        >{HANDLINGENE.godta(avslag)}</Knapp
-      >
-    {/if}
-    {#if ved}{@render varselknapper(ved)}{/if}
-    {#if revidere}
-      {@const r = revidere}
-      <!-- Kantstilt med linja under og i samme størrelse, som i prototypene (#2000). -->
-      <Knapp
-        variant="lenke"
-        kompakt
-        onclick={() => (bygget.includes(r) ? velg(r) : (primaerIkkeBygget = true))}
-        >{innsigelsestekst(r) ?? BREVTYPER.find((b) => b.type === 'revidere')!.tekst}</Knapp
-      >
-    {/if}
-  </div>
+  {#if primaer || godtaVedBrevet || ved || revidere}<div class="knapper">
+      {#if primaer}{@render primaerknapp(primaer)}{/if}
+      {#if godtaVedBrevet}
+        <Knapp onclick={() => velg(`godta:${spor}`)} aria-describedby={hindringFor(`godta:${spor}`)}
+          >{HANDLINGENE.godta(avslag)}</Knapp
+        >
+      {/if}
+      {#if ved}{@render varselknapper(ved)}{/if}
+      {#if revidere}
+        {@const r = revidere}
+        <!-- Kantstilt med linja under og i samme størrelse, som i prototypene (#2000). -->
+        <Knapp
+          variant="lenke"
+          kompakt
+          onclick={() => (bygget.includes(r) ? velg(r) : (primaerIkkeBygget = true))}
+          >{innsigelsestekst(r) ?? BREVTYPER.find((b) => b.type === 'revidere')!.tekst}</Knapp
+        >
+      {/if}
+    </div>{/if}
   {@render ikkeBygget()}
   {#if ved === null && utenBrev.length}{@render meny(utenBrev)}{/if}
   {#if godtaVedBrevet && hindret([`godta:${spor}`])}{@render hindringen()}{/if}
@@ -879,8 +901,9 @@
     {iRaden}
     {oeverst}
     {vedleggslevering}
-    egen={paaNyttVed.get(b.id)}
+    egne={egneVed(b)}
     {onpaanytt}
+    onikkeisaken={kanLeggeTil ? onikkeisaken : undefined}
   />
 {/snippet}
 
@@ -948,15 +971,18 @@
       }}
       ondatohandling={tilDatohandlingen}
       merknad={tomt ? tomtHode : undefined}
-      varselblokk={iBlokken.length ? varselblokk : undefined}
+      varselblokk={iBlokken.length && !faltBort ? varselblokk : undefined}
       forslag={kravforslag ? forslaget : undefined}
     />
     {#if !tomt && ((handlingVed === null && primaer) || utenBrev.length)}
       <!-- Uten et brev å stå ved står handlingen i kortet, så den aldri faller bort. -->
       <section class="kort andre" aria-label={FORHOLDET.handlinger}>
-        {#if handlingVed === null}{@render vedBrevet()}{:else}{@render meny(utenBrev)}{/if}
+        {#if handlingVed === null && (primaer || !faltBort)}{@render vedBrevet()}{:else}{@render meny(
+            utenBrev
+          )}{/if}
       </section>
     {/if}
+    {#if faltBort && iBlokken.length}{@render varselblokk()}{/if}
     {#if trekket.length || nySak}
       <div class="andre">
         {#if trekket.length}{@render meny(trekket)}{/if}

@@ -9,7 +9,7 @@ import type { Dokument, Krav, Standpunkt, Svar } from '../typer.ts';
 import { dokumenterI } from '../format/leser.ts';
 import { varseletForForholdssvaret } from '../spor/forhold/utledning.ts';
 import { standpunktId } from '../spor/forhold/format.ts';
-import { innsigelseneFoer } from './innsigelser.ts';
+import { innsigelserAaSvarePaa } from './innsigelser.ts';
 import type { Utledning } from './typer.ts';
 
 /** Dokumentet med svaret på forholdet i den tolkede formen. `foer` er saken før brevet. */
@@ -62,7 +62,8 @@ function oversatt(svar: Svar, foer: Utledning, regler: Regelsett): Svar {
 
 /**
  * VS-U146 punkt 12: et nytt svar uten innsigelsen frafaller den. Der varslingsplikten ikke gjelder,
- * sier svaret ikke noe om varselet, så frafallet leses av innsigelsen som sto før brevet.
+ * sier svaret ikke noe om varselet, så frafallet leses av innsigelsen som sto før brevet, også når varselet er
+ * byttet eller datoen rettet etter den.
  */
 const frafallerInnsigelsen = (
   standpunkter: readonly Standpunkt[],
@@ -70,7 +71,7 @@ const frafallerInnsigelsen = (
   gjelder: string
 ): boolean =>
   !standpunkter.some((p) => p.art === 'rettidighet') &&
-  innsigelseneFoer(foer, 'forhold', gjelder).length > 0;
+  innsigelserAaSvarePaa(foer, 'forhold', gjelder).length > 0;
 
 function kravetMedId(u: Utledning, id: string): Krav | null {
   for (const d of dokumenterI(u.journal)) for (const k of d.krav) if (k.id === id) return k;

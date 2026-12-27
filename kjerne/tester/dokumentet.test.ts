@@ -560,3 +560,37 @@ describe('et dokument påberopelsen viser til (OV-U150 punkt 1 og 2, VS-U146 pun
     }
   );
 });
+
+describe('et dokument kan legges til i en sak som ikke er forstått (OV-U150 punkt 1–3)', () => {
+  it('og svare på et krav i et brev i saken, men ikke på et krav som ikke står i brevet', () => {
+    const s = sak();
+    const brevet = s.send('TE', PAABEROPELSE);
+    const [krav] = brevet.data.krav as { id: string }[];
+    const svaretPaa = (element: string) =>
+      s.avvist('BH', {
+        ...dokument([
+          {
+            avsender: 'BH',
+            art: 'svar',
+            spor: 'forhold',
+            svarer_paa: {
+              hendelse: brevet.event_id,
+              element,
+              dato: brevet.tidsstempel.slice(0, 10),
+            },
+          },
+        ]),
+      });
+    expect(svaretPaa(krav!.id), 'saken er forstått').toBeNull();
+    const siste = s.journal.at(-1)!;
+    s.journal.push({
+      ...siste,
+      event_id: randomUUID(),
+      event_type: 'ukjent_hendelse',
+      versjon: siste.versjon + 1,
+    });
+    expect(s.u().forstaatt, 'forutsetning').toBe(false);
+    expect(svaretPaa(krav!.id)).toBeNull();
+    expect(svaretPaa(randomUUID())).toBe('INGEN_BREV');
+  });
+});

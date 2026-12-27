@@ -81,6 +81,7 @@ describe('klienten mot TS-serveren', () => {
     const varsel = {
       sendt: '2026-10-01',
       korrespondansetype: 'brev' as const,
+      beskrivelse: 'Brev om pålegget',
       dokumentasjon: ['v1'],
     };
     await sendNySak(

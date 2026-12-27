@@ -150,7 +150,7 @@ describe('registreringene i høyre kolonne (U-16 i BF-49)', () => {
       retter: { id: 't0', registrert: '2026-12-12T10:00:00Z', beskrivelse: 'Referat' },
     };
     const brev = referatet(rettet, BH);
-    render(Registreringene, { brev, egen: brev, onpaanytt });
+    render(Registreringene, { brev, egne: [brev], onpaanytt });
     const gruppene = [...document.querySelectorAll<HTMLElement>('[data-registrering]')];
     expect(gruppene.map((g) => g.dataset.registrering)).toEqual(['t1', 'b1']);
     expect(
@@ -163,5 +163,19 @@ describe('registreringene i høyre kolonne (U-16 i BF-49)', () => {
       })
     );
     expect(onpaanytt).toHaveBeenCalledWith(brev);
+  });
+
+  it('hver egen registrering av samme korrespondanse kan rettes (OV-U150 punkt 2)', () => {
+    const andre = { ...TE, id: 't2' };
+    const brev = { ...referatet(TE, BH), ogsaaLagtTil: [BH, andre] };
+    render(Registreringene, {
+      brev,
+      egne: [brev, { ...brev, id: 't2' }],
+      onpaanytt: vi.fn(),
+    } as never);
+    const medKnapp = [...document.querySelectorAll<HTMLElement>('[data-registrering]')]
+      .filter((g) => within(g).queryByRole('button'))
+      .map((g) => g.dataset.registrering);
+    expect(medKnapp).toEqual(['t1', 't2']);
   });
 });

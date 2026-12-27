@@ -176,7 +176,7 @@ const VARDEN = [
     // Tre kravposter, en åpen kravpost på innfelt flate og den særskilte justeringen (#3016).
     navn: 'Varden: vederlagssvaret med tre kravposter (BF-50, #3016)',
     vei: iVarden(
-      'byggherren-kan-svare-paa-vederlagskravet',
+      'byggherren-kan-svare-paa-tre-kravposter',
       async (page) => {
         await page.getByRole('button', { name: 'Svar på kravet', exact: true }).click();
         await page.getByRole('radio', { name: /^Fast sum/ }).first().check();

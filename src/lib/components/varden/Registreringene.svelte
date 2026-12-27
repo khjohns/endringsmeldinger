@@ -8,6 +8,7 @@
   import { File } from 'lucide-svelte';
   import type { Snippet } from 'svelte';
   import Dokumentpunkter from './Dokumentpunkter.svelte';
+  import Forkastutkast from './Forkastutkast.svelte';
   import Knapp from './Knapp.svelte';
   import Melding from './Melding.svelte';
   import { punkteneIRegistreringene } from './dokumentlista';
@@ -18,8 +19,9 @@
     brev,
     saksbrev = [],
     vedleggslevering = new Map(),
-    egen,
+    egne = [],
     onpaanytt,
+    onikkeisaken,
     iRaden = false,
     oeverst,
   }: {
@@ -32,8 +34,10 @@
     iRaden?: boolean;
     vedleggslevering?: ReadonlyMap<string, Leveringen>;
     /** Egen registrering parten kan rette (U-12 i BF-49, OV-U133). */
-    egen?: Brevet;
+    egne?: readonly Brevet[];
     onpaanytt?: (b: Brevet) => void;
+    /** Dokumentet hører ikke til saken (OV-U150 punkt 2). */
+    onikkeisaken?: (b: Brevet) => void;
   } = $props();
 
   const alle = $derived(registreringene(brev));
@@ -89,19 +93,36 @@
         <span class="antall">{antall}</span>{:else}{REGISTRERT.registreringene}{/if}
     </h4>
     {#each alle as r (r.id)}
+      {@const egen = egne.find((b) => b.id === r.id)}
       <div class="gruppe" data-registrering={r.id}>
         <p class="gruppehode">
           <b>{REGISTRERT.siden(r.lagtTilAv)}</b>
           <span>{REGISTRERT.lagtTilDag(r.registrert)}</span>
-          {#if egen?.id === r.id && onpaanytt}
-            <Knapp
-              variant="lenke"
-              kompakt
-              aria-label={REGISTRERT.rettNavn(egen.beskrivelse ?? '')}
-              onclick={() => onpaanytt(egen)}>{REGISTRERT.rett}</Knapp
-            >
-          {/if}
         </p>
+        {#if egen}
+          <div class="handlinger">
+            {#if onpaanytt}
+              <Knapp
+                variant="lenke"
+                kompakt
+                aria-label={REGISTRERT.rettNavn(egen.beskrivelse ?? '')}
+                onclick={() => onpaanytt(egen)}>{REGISTRERT.rett}</Knapp
+              >
+            {/if}
+            {#if onikkeisaken}
+              <Forkastutkast
+                iTeksten
+                knapp={REGISTRERT.boert.knapp}
+                navn={REGISTRERT.boert.navn(egen.beskrivelse ?? '')}
+                tittel={REGISTRERT.boert.tittel}
+                tekst={REGISTRERT.boert.tekst}
+                behold={REGISTRERT.boert.avbryt}
+                bekreft={REGISTRERT.boert.knapp}
+                onforkast={() => onikkeisaken(egen)}
+              />
+            {/if}
+          </div>
+        {/if}
         {#if r.retter}<p class="retter">{REGISTRERT.retterLang(r.retter)}</p>{/if}
         {#if r.vedlegg.length}
           <ul aria-label={REGISTRERT.vedleggeneLagtTilAv(r.lagtTilAv)}>
@@ -123,6 +144,7 @@
   </section>
 
   {#if brev.rettetAv}<p class="om erstattet">{REGISTRERT.erstattet(brev.rettetAv)}</p>{/if}
+  {#if brev.ikkeISaken}<p class="om erstattet">{REGISTRERT.ikkeISaken(brev.ikkeISaken)}</p>{/if}
   {#if stansede}
     <div class="melding">
       <Melding art="info" ikon levende={false} data-stanset>
@@ -208,6 +230,12 @@
     margin-top: var(--spacing-2);
     padding-top: var(--spacing-2);
     border-top: var(--rule);
+  }
+  .handlinger {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--spacing-4);
+    margin-bottom: var(--spacing-1);
   }
   .par {
     display: grid;

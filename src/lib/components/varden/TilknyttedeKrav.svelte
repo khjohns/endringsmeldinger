@@ -5,7 +5,7 @@
   svaret er subsidiært til forholdet (vedtaket 05.10). «Åpne» fører til kravet.
 -->
 <script lang="ts">
-  import { erTrukket, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { erTrukket, iDokument, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Betegnelse } from '#kjerne/utledning/visning.ts';
   import type { Spor } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
@@ -23,7 +23,7 @@
     type Lagraden,
     type TilknyttetKrav,
   } from './lesing';
-  import { besvartIDokument, dokumentetSier } from './dokumentlista';
+  import { dokumentetSier } from './dokumentlista';
   import {
     BETEGNELSE,
     DOKUMENTENE,
@@ -64,6 +64,7 @@
               ...tilknyttetKrav(u, spor),
               betegnelse: sier ? DOKUMENTENE.sier[sier].betegnelse : BETEGNELSE[b],
               trukket: b === 'trukket',
+              faltBort: b === 'falt_bort',
               tomt,
               siste,
             },
@@ -83,7 +84,7 @@
   // Hvorfor svaret er, eller blir, subsidiært til forholdet. Et trukket krav og et spor uten krav
   // har ikke noe vilkår.
   const vilkaaret = (k: (typeof kravene)[number]): string | null =>
-    !k.grunner.length || k.trukket || k.tomt
+    !k.grunner.length || k.trukket || k.faltBort || k.tomt
       ? null
       : k.svaret
         ? FORHOLDET.gjelderHvis(k.grunner)
@@ -242,7 +243,7 @@
                     <p class="delhode">
                       <span class="part">{FORHOLDET.byggherren}</span>
                       <span class="verdi dempet"
-                        >{besvartIDokument(u, k.spor)
+                        >{iDokument(u, k.spor).svar
                           ? DOKUMENTENE.sier.besvart.betegnelse
                           : FORHOLDET.ikkeSvart}</span
                       >

@@ -29,6 +29,7 @@ export const SAKSLISTE = haerdet({
   ikkeKrevd: 'Ikke krevd',
   varslet: 'Varslet',
   trukket: 'trukket',
+  faltBort: 'falt bort',
   utenTittel: 'Uten tittel',
   inngaarIEo: (kode: string) => `Inngår i ${kode}`,
   // Verktøylinja

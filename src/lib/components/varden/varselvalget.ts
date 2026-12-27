@@ -7,7 +7,7 @@ import type { Varselvalg } from '#kjerne/kommandoer/kommando.ts';
 import type { OppgittDatofelt } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { varsleneEtterDato, varsleneSomKanVelges } from '#lib/kjernesak/kontekst.svelte.ts';
-import { brevet } from './lesing';
+import { brevet, stedet } from './lesing';
 import { VARSELVALGET } from './tekster';
 
 /** Påberopelsen selv er varselet. */
@@ -28,10 +28,7 @@ export const varselvalgene = (u: Utledning) => [
   ...varsleneSomKanVelges(u).map((v) => ({
     verdi: v.valg.varsel,
     tekst: VARSELVALGET.navn(v),
-    forklaring: VARSELVALGET.sted(
-      brevet(u, 'dokument' in v.sted ? v.sted.dokument : v.sted.hendelse)!,
-      v
-    ),
+    forklaring: VARSELVALGET.sted(brevet(u, stedet(v.sted))!, v),
   })),
   {
     verdi: DETTE_BREVET,

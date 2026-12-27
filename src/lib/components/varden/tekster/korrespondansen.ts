@@ -9,6 +9,7 @@ import type {
   Spor,
   Varselhjemmel,
 } from '#kjerne/typer.ts';
+import { SVAR_I_DOKUMENT, VARSEL_ELLER_KRAV_I_DOKUMENT } from '#lib/kontroll/rapport.ts';
 import type { Brevet, Rettingen } from '../lesing';
 import { GRENSEN_FOR_VEDLEGG, KRAVET, SPORNAVN, VARSELNAVN, brevref, brevrefStor } from './felles';
 import type { Korrespondansehva } from './typer';
@@ -67,14 +68,13 @@ export const KORRESPONDANSEN = haerdet({
   datoHjelp: (hva: Korrespondansehva) =>
     hva === 'korrespondanse'
       ? 'Er noe bare sagt, oppgir du datoen det ble sagt.'
-      : 'Datoen avsenderen oppgir. Den settes én gang.',
+      : 'Datoen totalentreprenøren varslet.',
   dokumentet: (hva: Korrespondansehva) => KORRESPONDANSEORD[hva].dokumentet,
   dokumentetHjelp: (hva: Korrespondansehva) =>
     hva === 'korrespondanse'
       ? // OV-U153.
         `Er noe bare sagt, laster du opp et referat eller et notat. Opptil ${GRENSEN_FOR_VEDLEGG}.`
       : `Legges til i saken og ved brevet. Opptil ${GRENSEN_FOR_VEDLEGG}.`,
-  dokumentetIkkeEnnaa: 'Dokumentet kan ikke legges ved ennå.',
   beskrivelse: (hva: Korrespondansehva) => `Kort beskrivelse av ${KORRESPONDANSEORD[hva].bestemt}`,
   beskrivelseHjelp: 'Kort, med egne ord.',
   mangler: (hva: Korrespondansehva) => ({
@@ -145,8 +145,7 @@ export const LEGG_TIL = haerdet({
   fjernPunkt: 'Fjern punktet',
   fjernPunktNavn: (n: number) => `Fjern punktet: punkt ${n}`,
   /** OV-U131: dokumentet motparten har lagt til, som dette kan være. */
-  samme: (motparten: Part, hva: Korrespondansehva = 'korrespondanse') =>
-    `Har ${PARTEN[motparten]} lagt til ${hva === 'korrespondanse' ? 'dette dokumentet' : KORRESPONDANSEORD[hva].bestemt}?`,
+  samme: (motparten: Part) => `Har ${PARTEN[motparten]} lagt til dette dokumentet?`,
   sammeHjelp: (motparten: Part) =>
     `Velg det hvis ${PARTEN[motparten]} har lagt til det samme. Brevene i saken viser det da én gang med begge datoene.`,
   /** Et dokument uten beskrivelse heter det brevet heter. */
@@ -185,16 +184,16 @@ export const DOKUMENTENE = haerdet({
     ].join(', '),
   fra: (p: Part) => `fra ${PARTEN[p]}`,
   svarerPaa: (b: Brevet | null, d: string) =>
-    `svarer på ${b ? (b.nummer === null ? (b.omtale ?? brevref(b)) : brevref(b)) : `et dokument av ${dato(d)}`}`,
+    `svarer på ${b ? brevref(b) : `et dokument av ${dato(d)}`}`,
   /** Betegnelsen og linja når et dokument sier noe annet enn «ikke varslet» og «ikke besvart». */
   sier: {
     varslet: {
-      betegnelse: 'Varsel eller krav i et dokument',
+      betegnelse: VARSEL_ELLER_KRAV_I_DOKUMENT,
       linje:
         'Det finnes et dokument med et varsel eller krav fra totalentreprenøren. Det endrer ikke utfallet.',
     },
     besvart: {
-      betegnelse: 'Svar i et dokument',
+      betegnelse: SVAR_I_DOKUMENT,
       linje: 'Det finnes et dokument med et svar fra byggherren. Det endrer ikke utfallet.',
     },
   },

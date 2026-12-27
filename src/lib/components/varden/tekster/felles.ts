@@ -96,11 +96,10 @@ export const brevrefMedDatoenStor = (b: Brevref, sendt: string) => stor(brevrefM
 export const brevhode = (b: Pick<Brevet, 'merking' | 'art' | 'brevtittel'>) =>
   b.merking === null ? brevtittel(b) : `${b.merking} · ${brevtittel(b)}`;
 
-export const OPPGITT: Record<OppgittDato['hva'] | 'sendt', string> = haerdet({
+export const OPPGITT: Record<OppgittDato['hva'], string> = haerdet({
   paalegg_mottatt: 'Pålegget mottatt',
   klar_over_forholdet: 'Klar over forholdet',
   klar_over_utgiftene: 'Klar over utgiftene ved produktivitetstap',
-  sendt: 'Dokumentet sendt',
   mottatt: 'Dokumentet mottatt',
 });
 
@@ -126,6 +125,7 @@ export const oppgjoersformEtter = (hjemmel: string): Oppgjoersform | undefined =
 /** Betegnelsene i MM-U30, slik lista står i system.md. */
 export const BETEGNELSE: Record<Betegnelse, string> = haerdet({
   trukket: 'Trukket',
+  falt_bort: 'Falt bort',
   spesifisert_krav_etterspurt: 'Byggherren har bedt om spesifisert krav (punkt 33.6.2)',
   venter_paa_svar: 'Svar ikke registrert',
   paalegg_frafalt: 'Byggherren har frafalt pålegget',
@@ -147,3 +147,11 @@ export const omtalenAvKorrespondansen = (
 /** VS-U146 punkt 20: hva totalentreprenøren kan gjøre når saken er avsluttet, eller blir det. */
 export const I_EN_NY_SAK =
   'Skal forholdet tas opp igjen, må totalentreprenøren gjøre det i en ny sak.';
+
+/** Tekstene i de korte brevene fra totalentreprenøren (`Kortbrev`). */
+export const KORTBREV = {
+  forklaring: 'Forklaring',
+  kanIkkeLages: 'Brevet kan ikke lages ennå.',
+  seBrevet: 'Se brevet før sending',
+  tilbakeTil: 'utkastet',
+};

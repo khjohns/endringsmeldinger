@@ -70,7 +70,7 @@
   const sportilstand = (kode: Betegnelse | null) =>
     kode === 'ingen_varsel_eller_krav'
       ? 'tomt'
-      : kode === 'enige' || kode === 'trukket' || kode === 'paalegg_frafalt'
+      : kode === 'enige' || kode === 'trukket' || kode === 'falt_bort' || kode === 'paalegg_frafalt'
         ? 'avklart'
         : 'aapent';
 
@@ -261,11 +261,6 @@
     line-height: 1.3;
     font-variant-numeric: tabular-nums;
   }
-  .merknad {
-    margin-top: var(--spacing-3);
-    color: var(--ink-3);
-    font-size: 12px;
-  }
   /* Partene står nederst, over avsenderen, og ledig høyde står mellom sporene og partene. På en
      lav skjerm følger de sporene, og panelet ruller (#2994). */
   .parter {
@@ -448,8 +443,7 @@
     .navrad .catenda {
       order: 1;
     }
-    .omslag .sakstittel,
-    .omslag .merknad {
+    .omslag .sakstittel {
       order: 2;
       flex-basis: 100%;
     }
@@ -462,7 +456,6 @@
       font-weight: 500;
     }
     .parter,
-    .merknad,
     .st,
     .st2 {
       display: none;

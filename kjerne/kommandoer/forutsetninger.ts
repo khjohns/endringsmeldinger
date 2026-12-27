@@ -211,9 +211,12 @@ const paaberopelsenMangler = (u: Utledning, hva: string): Avvisning | null =>
     ? null
     : avvis('PAABEROPELSE_IKKE_SENDT', `Påberopelsen må være sendt før du kan ${hva}.`);
 
-/** KA-U1, HF-U8: avvisningen sier ikke at det eldre svaret er avslått eller har falt bort. */
-export const ELDRE_SVAR =
-  'Aksepten må gjelde byggherrens gjeldende svar på kravet. Et eldre svar kan ikke godtas herfra. Det er en begrensning i løsningen, og svaret er ikke avslått eller falt bort av det.';
+/**
+ * KA-U1, HF-U8: avvisningen sier ikke at det eldre svaret er avslått eller har falt bort. Avslaget på
+ * forholdet kan godtas også etter en ny versjon av påberopelsen (KA-U92).
+ */
+export const ELDRE_SVAR = (spor: Spor): string =>
+  `Aksepten må gjelde byggherrens ${spor === 'forhold' ? 'siste svar på påberopelsen' : 'gjeldende svar på kravet'}. Et eldre svar kan ikke godtas herfra. Det er en begrensning i løsningen, og svaret er ikke avslått eller falt bort av det.`;
 
 /** Det som er sporets eget i forutsetningene (#1783). */
 export interface Sporsforutsetninger {
@@ -339,7 +342,7 @@ export function forutsetninger(h: Handlingsnoekkel, part: Part, u: Utledning): A
         return avvis(
           'IKKE_GJELDENDE_SVAR',
           s.svar.length > 0
-            ? `Byggherren har ikke svart på gjeldende krav. ${ELDRE_SVAR}`
+            ? `Byggherren har ikke svart på ${h.spor === 'forhold' ? 'den gjeldende påberopelsen' : 'gjeldende krav'}. ${ELDRE_SVAR(h.spor)}`
             : `Byggherren har ikke svart på ${kravet(h.spor)}.`
         );
       // GR-U8: enigheten er alt registrert, også når byggherren har godkjent hele kravet.

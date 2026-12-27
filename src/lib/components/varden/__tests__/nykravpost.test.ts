@@ -191,7 +191,7 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     krav(0);
     await svarskjemaet(s, hjemmel);
     expect(screen.queryByRole('group', { name: 'Gjelder innsigelsen også P2?' })).toBeNull();
-    expect(document.body).not.toHaveTextContent('Du har godkjent i brev 6 at varselet kom i tide.');
+    expect(document.body).not.toHaveTextContent('Du hadde ingen innsigelse mot varselet i brev 6.');
     if (hjemmel === '34.3.3')
       expect(
         screen.getByText('Du har svart i brev 6 at innsigelsen ikke gjelder P2.')

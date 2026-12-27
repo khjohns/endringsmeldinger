@@ -4,7 +4,8 @@
   handlingen ikke kan gjøres om. Fokus går tilbake til lenken når dialogen lukkes uten forkasting.
   Knappene står som `system.md` sier, og alle skjemaene har de samme knappene (designvalget 17.11
   i #2119, oppdragsgiver 27.11 i #2493). Skjemaet for ny sak har «Avbryt» på lenken (S2 i #1414)
-  og sin egen tittel og tekst.
+  og sin egen tittel og tekst. Dokumentet som ikke hører til saken, bruker den samme dialogen med
+  sine egne knapper (OV-U150 punkt 2).
 -->
 <script lang="ts">
   import Knapp from './Knapp.svelte';
@@ -15,6 +16,10 @@
     onforkast,
     knapp = SKJEMA.forkast,
     tittel = BREVUTKAST.forkastSpoersmaal,
+    behold = SKJEMA.behold,
+    bekreft = SKJEMA.forkast,
+    iTeksten = false,
+    navn,
   }: {
     tekst: string;
     onforkast: () => void;
@@ -22,6 +27,14 @@
     knapp?: string;
     /** Spørsmålet øverst i dialogen. */
     tittel?: string;
+    /** Den trygge knappen. */
+    behold?: string;
+    /** Den røde knappen. */
+    bekreft?: string;
+    /** Lenkeknappen står på en linje i teksten, ikke nederst i et skjema. */
+    iTeksten?: boolean;
+    /** Navnet på lenkeknappen for skjermleseren, når flere har den samme teksten. */
+    navn?: string;
   } = $props();
   const uid = $props.id();
 
@@ -35,8 +48,16 @@
   }
 </script>
 
-<Knapp variant="lenke" iFlukt id={`${uid}-forkast`} onclick={() => dialog?.showModal()}
-  >{knapp}</Knapp
+<Knapp
+  variant="lenke"
+  iFlukt={!iTeksten}
+  kompakt={iTeksten}
+  id={`${uid}-forkast`}
+  aria-label={navn}
+  onclick={() => {
+    forkastet = false;
+    dialog?.showModal();
+  }}>{knapp}</Knapp
 >
 
 <dialog
@@ -51,8 +72,8 @@
   <h2 id={`${uid}-tittel`}>{tittel}</h2>
   <p id={`${uid}-tekst`}>{tekst}</p>
   <div class="knapper">
-    <Knapp onclick={() => dialog?.close()}>{SKJEMA.behold}</Knapp>
-    <Knapp variant="fare" onclick={forkast}>{SKJEMA.forkast}</Knapp>
+    <Knapp onclick={() => dialog?.close()}>{behold}</Knapp>
+    <Knapp variant="fare" onclick={forkast}>{bekreft}</Knapp>
   </div>
 </dialog>
 

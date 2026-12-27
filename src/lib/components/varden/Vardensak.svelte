@@ -62,6 +62,7 @@
   import Fristsvar from './Fristsvar.svelte';
   import { varsleneSomVelgesPaaNytt } from './innsigelser';
   import { tomtFristsvar, valgFraFristsvaret } from './fristsvar';
+  import { parteneI } from './avsendere';
   import Forholdssvar from './Forholdssvar.svelte';
   import { tomtForholdssvar, valgFraForholdssvaret } from './forholdssvar';
   import Vederlagskrav from './Vederlagskrav.svelte';
@@ -81,7 +82,7 @@
     startvalg as fristkravstart,
     type Fristkravvalg,
   } from './fristkrav';
-  import { avsenderne, tomtLagtTil, utfyltFra, type Lagttilvalg } from './korrespondansen';
+  import { leggTilISaken, tomtLagtTil, utfyltFra, type Lagttilvalg } from './korrespondansen';
   import { erTomtPaaberopelsesskjema, tomtPaaberopelsesskjema } from './nysak';
   import NySak from './NySak.svelte';
   import Korrespondanseskjema from './Korrespondanseskjema.svelte';
@@ -125,7 +126,7 @@
     type UtkastAv,
     type Utkastvalg,
   } from './utkastene';
-  import { varseletIBrevet, varsleneIByttet } from './varselbrevet';
+  import { erLukket, varseletIBrevet, varsleneIByttet } from './varselbrevet';
   import { utkastvedlegg } from './utkastvedlegg';
   import { kontraktFraProsjektet, type Kontrakt } from './kontrakt';
   import {
@@ -153,6 +154,7 @@
     NYSAK,
     FORHOLDET,
     INNLEGGET,
+    REGISTRERT,
     SAKEN,
     SAKSLISTE,
     SPORNAVN,
@@ -508,8 +510,8 @@
   }
   /** Korrespondansen slik kortene viser til den, når parten har fylt ut nok. */
   const omtalen = (v: Lagttilvalg) =>
-    avsenderne(v).length && v.korrespondanse.type && v.korrespondanse.dato
-      ? omtalenAvKorrespondansen(avsenderne(v), v.korrespondanse.type, v.korrespondanse.dato)
+    parteneI(v.punkter).length && v.korrespondanse.type && v.korrespondanse.dato
+      ? omtalenAvKorrespondansen(parteneI(v.punkter), v.korrespondanse.type, v.korrespondanse.dato)
       : null;
   function korrespondansetittelen(gjelder: string) {
     return gjelder === NY ? LEGG_TIL.tittel : LEGG_TIL.tittelPaaNytt;
@@ -1352,6 +1354,22 @@
           });
     aapneKorrespondansen(b.id, utfyltFra(d, samme ?? undefined));
   }
+  /** Dokumentet hører ikke til saken (OV-U150 punkt 2). Det har ikke noe skjema, så svaret står på siden. */
+  async function rettBort(b: Brevet) {
+    melding = null;
+    const feil = await leggTilISaken(
+      kjernesak,
+      { type: 'ikke_i_saken', retter: b.id },
+      undefined,
+      REGISTRERT.boert.feil
+    );
+    melding =
+      feil === null
+        ? { tekst: REGISTRERT.boert.kvittering, art: 'sendt' }
+        : { tekst: feil, art: 'feil' };
+    await tick();
+    if (fokusErTapt()) meldingen?.focus();
+  }
   /** Dokumentet er lagt til. */
   function lagtTilKvittering(x: Utkast) {
     const her = aapent?.id === x.id;
@@ -1599,7 +1617,7 @@
         tilbakeTil: VARSELRETTING.tilbakeTil,
         svarerPaa: varseletIBrevet(u, x.gjelder)!.paaberopelsen.brev as Brevet,
         henvisning: BREVKONTROLL.viserTil,
-        kvittering: VARSELRETTING.kvittering(x.valg.dato, avsluttetAvTe(u)),
+        kvittering: VARSELRETTING.kvittering(x.valg.dato, erLukket(u)),
         utkast: x.id,
       });
     }}
@@ -2139,6 +2157,7 @@
               melding = null;
               leggTilPaaNytt(u, b);
             }}
+            onikkeisaken={rettBort}
             onakseptbrev={(k) => {
               const svaret = brev.find((b) => b.id === saken!.spor[valgt].gjeldendeSvar?.dokument);
               tilKontroll({

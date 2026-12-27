@@ -860,7 +860,8 @@ Avgjort i designrunde 1 (#1391). Komponentene står i
   Den spør i en dialog (`Forkastutkast`) med «Behold utkastet» og en rød «Forkast utkast»
   (`Knapp` med `variant="fare"`) ved siden av hverandre, i alle skjemaene som blir et brev, også
   ny sak (oppdragsgiver 17.12 i #3075). Skjemaet for ny sak har en egen tittel og tekst i
-  dialogen og de samme knappene (designvalget 17.11 i #2119). Rødt på en knapp står bare der handlingen ikke kan gjøres om, og teksten sier det
+  dialogen og de samme knappene (designvalget 17.11 i #2119). «Hører ikke til saken» ved et
+  dokument bruker den samme dialogen med «Avbryt» (OV-U150 punkt 2, #3561). Rødt på en knapp står bare der handlingen ikke kan gjøres om, og teksten sier det
   (PR 1650, #1925, #2119).
 - **Utkastene i en sak ligger i én liste** (oppdragsgiver 24.12, #3344). Hvert utkast har sin egen ID, som skjemaet,
   kortet, vedleggene, brevkontrollen og nettleserhistorikken viser til

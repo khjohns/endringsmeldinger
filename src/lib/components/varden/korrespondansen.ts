@@ -17,7 +17,7 @@ import type { DokumentISaken } from '#kjerne/utledning/typer.ts';
 import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
 import { vedleggskart, type Kjernevedlegg } from './nysak';
 import { avsendereI } from './avsendere';
-import { dagenSendt, type Brevet } from './lesing';
+import { dagenSendt, erRettet, type Brevet } from './lesing';
 import { KORRESPONDANSEN, LEGG_TIL, type Korrespondansehva } from './tekster';
 
 export interface Korrespondansevalg {
@@ -49,10 +49,9 @@ export const KORRESPONDANSEFELTENE = [
 
 /**
  * Nøkkelen for et felt i komponenten hos kalleren. ID-en for feltet og nøkkelen for feilen bygges
- * av den, så de to stemmer (punkt 2 i #2088). `post` skiller komponenten i hver post.
+ * av den, så de to stemmer (punkt 2 i #2088).
  */
-export const korrespondansenoekkel = (navn: string, felt: Korrespondansefelt, post?: string) =>
-  post === undefined ? `${navn}-${felt}` : `${navn}-${felt}-${post}`;
+export const korrespondansenoekkel = (navn: string, felt: Korrespondansefelt) => `${navn}-${felt}`;
 
 export const tomKorrespondanse = (): Korrespondansevalg => ({
   type: null,
@@ -62,27 +61,17 @@ export const tomKorrespondanse = (): Korrespondansevalg => ({
   beskrivelse: '',
 });
 
-export const erTomKorrespondanse = (v: Korrespondansevalg) =>
-  v.type === null && v.sendemaate === null && !v.dato && !v.vedlegg.length && !v.beskrivelse.trim();
-
-/** Det parten har fylt ut, eller `null` når feltene er tomme. */
-export const skrevet = (v: Korrespondansevalg | null | undefined) =>
-  v && !erTomKorrespondanse(v) ? v : null;
-
-/**
- * Det som mangler, felt for felt, med meldingen ved feltet. `dokument: false` når dokumentet
- * ikke kan legges ved ennå (skjemaet for ny sak, #1488).
- */
+/** Det som mangler, felt for felt, med meldingen ved feltet. */
 export function korrespondansemangler(
   v: Korrespondansevalg,
-  { dokument = true, hva = 'varsel' }: { dokument?: boolean; hva?: Korrespondansehva } = {}
+  hva: Korrespondansehva = 'varsel'
 ): Partial<Record<Korrespondansefelt, string>> {
   const m = KORRESPONDANSEN.mangler(hva);
   return {
     ...(v.type === null ? { type: m.type } : {}),
     ...(v.type === 'brev' && v.sendemaate === null ? { sendemaate: m.sendemaate } : {}),
     ...(!v.dato ? { dato: m.dato } : {}),
-    ...(dokument && !v.vedlegg.length ? { dokument: m.dokument } : {}),
+    ...(!v.vedlegg.length ? { dokument: m.dokument } : {}),
     ...(!v.beskrivelse.trim() ? { beskrivelse: m.beskrivelse } : {}),
   };
 }
@@ -91,12 +80,12 @@ export function korrespondansemangler(
 export const korrespondansefeilene = (
   v: Korrespondansevalg,
   navn: string,
-  { post, ...valg }: Parameters<typeof korrespondansemangler>[1] & { post?: string } = {}
+  hva?: Korrespondansehva
 ): [string, string][] => {
-  const mangler = korrespondansemangler(v, valg);
+  const mangler = korrespondansemangler(v, hva);
   return KORRESPONDANSEFELTENE.flatMap((felt) => {
     const tekst = mangler[felt];
-    return tekst === undefined ? [] : [[korrespondansenoekkel(navn, felt, post), tekst]];
+    return tekst === undefined ? [] : [[korrespondansenoekkel(navn, felt), tekst]];
   });
 };
 
@@ -118,13 +107,6 @@ export function registreringen(v: Korrespondansevalg) {
   };
 }
 
-/** Registreringen har feltene i `korrespondansemangler`, unntatt beskrivelsen. */
-export const kanRegistreres = (r: ReturnType<typeof registreringen>): boolean =>
-  !!r.sendt &&
-  !!r.korrespondansetype &&
-  (r.korrespondansetype !== 'brev' || !!r.sendemaate) &&
-  r.dokumentasjon.length > 0;
-
 /**
  * OV-U131: dokumentene motparten har lagt til, som ikke er rettet, og der en av avsenderne har sagt
  * noe. Parten kan oppgi at ett av dem er samme korrespondanse. Kjernen avviser en annen (`sammeKorrespondansen`).
@@ -140,7 +122,7 @@ export const motpartensKorrespondanse = (
         (b) =>
           b.sendt !== null &&
           b.lagtTilAv !== part &&
-          b.rettetAv === null &&
+          !erRettet(b) &&
           avsendereI(b).some((p) => avsendere.includes(p))
       );
 
@@ -199,10 +181,6 @@ export const tomtLagtTil = (spor: Spor): Lagttilvalg => ({
   punkter: [nyttPunkt(spor)],
 });
 
-/** Partene som har sagt noe i dokumentet, totalentreprenøren først. */
-export const avsenderne = (v: Pick<Lagttilvalg, 'punkter'>): Part[] =>
-  (['TE', 'BH'] as const).filter((p) => v.punkter.some((x) => x.avsender === p));
-
 /** Skjemaet utfylt fra dokumentet `d`, som det legges til på nytt i stedet for (OV-U17). */
 export const utfyltFra = (d: DokumentISaken, samme: string | undefined): Lagttilvalg => ({
   korrespondanse: {
@@ -234,7 +212,7 @@ export const punktfeltet = (felt: Punktfelt | 'spor' | 'svarer-paa' | 'tittel', 
 
 /** Det som mangler i skjemaet, med nøkkelen for feltet og meldingen, i rekkefølgen feltene står. */
 export function lagttilmangler(v: Lagttilvalg): [string, string][] {
-  const mangler = korrespondansemangler(v.korrespondanse, { hva: 'korrespondanse' });
+  const mangler = korrespondansemangler(v.korrespondanse, 'korrespondanse');
   const flere = v.punkter.length > 1;
   const punktene = v.punkter.flatMap((p, i): [string, string][] => {
     const M = LEGG_TIL.punktMangler;
@@ -301,7 +279,7 @@ export const kanBesvares = (
     (b) =>
       b.id === valgt?.hendelse ||
       (b.id !== retter &&
-        b.rettetAv === null &&
+        !erRettet(b) &&
         b.vistI === null &&
         avsender !== null &&
         avsendereI(b).some((p) => p !== avsender))

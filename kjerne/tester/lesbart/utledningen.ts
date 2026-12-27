@@ -6,22 +6,13 @@
 import type { Lesbar } from './klasse.ts';
 
 /** Stedene som slår opp et svar etter ID-en i `Utledning.svar`. */
-const SVARET_MED_ID = [
-  'utledning/predikater.ts:vurdertVedRegistreringen',
-  'utledning/registreringen.ts:registreringenStrider',
-  'utledning/registreringen.ts:utsagnetStrider',
-  'kommandoer/nyttelast.ts:aksepten',
-];
+const SVARET_MED_ID = ['utledning/striden.ts:utsagnetStrider', 'kommandoer/nyttelast.ts:aksepten'];
 
-const LEST = 'spor/vederlag/utledning.ts:lestPaaDagen';
 const SPERREN_FOR_VARSELSVARET = 'spor/vederlag/kommando.ts:hindrerSvaretPaaVarselet';
-const VARSLER_I_ELDRE_KRAV = 'spor/vederlag/utledning.ts:varslerIEldreKrav';
-const I_KRAVVERSJONEN = 'spor/vederlag/utledning.ts:varsleneIKravversjonen';
 const FOR_KRAVPOSTEN = 'spor/vederlag/utledning.ts:varseletForKravposten';
 
 /** Når bare kravet er trukket. */
 const TRUKKET_FOR_SEG = 'utledning/bortfallet.ts:falletVedEgetTrekk';
-const SLIK_DEN_STO = 'utledning/slikdensto.ts';
 const INNSIGELSENE = 'utledning/innsigelser.ts';
 const TIDLIGERE = `${INNSIGELSENE}:tidligereInnsigelser.vist`;
 const GITT_ETTER = `${INNSIGELSENE}:gittEtter`;
@@ -31,10 +22,9 @@ const DET_SOM_ER_SAGT = `${INNSIGELSENE}:detSomErSagt`;
 const FALT_BORT = [
   'utledning/bortfallet.ts:bortfalletISporet',
   'utledning/aksepten.ts:akseptenStrider',
-  'utledning/registreringen.ts:svaretStrider',
+  'utledning/striden.ts:svaretStrider',
 ];
 const BORTFALLET = 'utledning/bortfallet.ts';
-const PAABEROPELSEN_PAA_DAGEN = 'utledning/gjeldende.ts:paaberopelsenPaaDagen';
 const SENDT_ETTER = `${BORTFALLET}:sendtEtter`;
 
 export const UTLEDNINGEN: Lesbar[] = [
@@ -50,19 +40,16 @@ export const UTLEDNINGEN: Lesbar[] = [
       TRUKKET_FOR_SEG,
     ],
   ],
-  ['Avslutning', 'utsagn', 'art sendt', [BORTFALLET, 'kommandoer/forutsetninger.ts']],
+  ['Avslutning', 'utsagn', 'art', [BORTFALLET, 'kommandoer/forutsetninger.ts']],
   // OV-U104: rekkefølgen for brevene fra løsningen samme dag er rekkefølgen i journalen.
   ['utledning/bortfallet.ts', 'relasjon', 'sendtEtter', [GITT_ETTER]],
   ['Utledning', 'relasjon', 'elementer.*', [GITT_ETTER, TIDLIGERE]],
   ['utledning/typer.ts:Element', 'relasjon', 'hendelse', [GITT_ETTER, TIDLIGERE]],
-  ['Bortfall', 'relasjon', 'fra', [BORTFALLET]],
   // Et brev kontrolleres mot det som sto da det ble skrevet.
   ['Bortfall', 'relasjon', 'versjon', ['utledning/utled.ts:utledSporene.faltFoer']],
-  // GR-U34 punkt 12: svaret følger ikke en påberopelse sendt etter at kravet falt bort (#3450).
-  ['Bortfall', 'relasjon', 'fra', ['utledning/utled.ts:utledSporene.faltBortFoer']],
   // OV-U144 punkt 3: kravene som falt bort ved det samme trekket eller den samme aksepten (#3450).
   ['Avslutning', 'relasjon', 'utsagn', ['utledning/utled.ts:utledSporene.iSammeRekke']],
-  ['Sporelement', 'relasjon', 'id dokument spor', [BORTFALLET]],
+  ['Sporelement', 'relasjon', 'id spor', [BORTFALLET]],
   ['Sporelement', 'utsagn', 'erKrav', [BORTFALLET]],
   // Et nytt krav regnes ikke av det som er falt bort: betegnelsene og fristene brukes ikke på nytt
   // (OV-U119), kategorien står (GR-U40), og bestridelsen er opphevet (EO-U59 regel 6).
@@ -72,7 +59,6 @@ export const UTLEDNINGEN: Lesbar[] = [
     'bortfalt',
     [
       BORTFALLET,
-      'utledning/gjeldende.ts:kravversjoneneKravetProevesMot',
       'utledning/bestridelsen.ts',
       'utledning/telling.ts:stillingen',
       // VS-U84: kunnskapsdatoen kan oppgis i en avsluttet sak.
@@ -80,20 +66,13 @@ export const UTLEDNINGEN: Lesbar[] = [
     ],
   ],
   // Det er ikke noe å svare på eller godta når kravet er falt bort.
-  [
-    'Utledning',
-    'relasjon',
-    'bortfall',
-    [...FALT_BORT, TRUKKET_FOR_SEG, SLIK_DEN_STO, PAABEROPELSEN_PAA_DAGEN],
-  ],
-  ['Utledning.bortfall', 'relasjon', '*', [...FALT_BORT, PAABEROPELSEN_PAA_DAGEN]],
+  ['Utledning', 'relasjon', 'bortfall', [...FALT_BORT, TRUKKET_FOR_SEG]],
+  ['Utledning.bortfall', 'relasjon', '*', [...FALT_BORT]],
   ['spor/vederlag/kommando.ts:besvarteVederlagskrav', 'relasjon', 'krav svar'],
   // VS-U137 punkt 13: varslene slik saken var da svaret ble sendt.
   ['Utledning', 'relasjon', 'varsleneVedSvaret', [INNSIGELSENE, SPERREN_FOR_VARSELSVARET]],
   ['Utledning.varsleneVedSvaret', 'relasjon', '*', [INNSIGELSENE, SPERREN_FOR_VARSELSVARET]],
   [`${DET_SOM_ER_SAGT}(varsleneVedSvaret)`, 'relasjon', '*'],
-  ['utledning/utled.ts:utledSporene(varsleneVedSvaret)', 'relasjon', '*'],
-  ['utledning/slikdensto.ts', 'relasjon', 'slikDenSto', ['utledning/innsigelser.ts']],
   // Aksepten av avslaget på forholdet, uten et sammenfall (HF-U35 punkt 9, KA-U92).
   ['Enighet', 'utsagn', 'aksept', ['spor/forhold/utledning.ts:godtattForholdssvar']],
   ['Sporutledning', 'relasjon', 'sisteSvar', [BORTFALLET]],
@@ -105,15 +84,6 @@ export const UTLEDNINGEN: Lesbar[] = [
   ],
   ['spor/forhold/utledning.ts', 'predikat', 'avslaarForholdet', [BORTFALLET]],
   [`${TRUKKET_FOR_SEG}(bortfall)`, 'relasjon', '*', [TRUKKET_FOR_SEG]],
-  [
-    BORTFALLET,
-    'relasjon',
-    'stoPaaDagen',
-    [PAABEROPELSEN_PAA_DAGEN, SLIK_DEN_STO, 'utledning/utled.ts:utledSporene.paaberopelsenSto'],
-  ],
-  [BORTFALLET, 'relasjon', 'svareneI kraveneI', [INNSIGELSENE]],
-  ['format/leser.ts', 'kontekst', 'dagenSendt', [BORTFALLET]],
-  ['utledning/dagene.ts', 'relasjon', 'datoenDetBleSendt', [BORTFALLET, SLIK_DEN_STO]],
   [
     'spor/vederlag/kommando.ts',
     'relasjon',
@@ -129,17 +99,12 @@ export const UTLEDNINGEN: Lesbar[] = [
   [
     BORTFALLET,
     'relasjon',
-    'beggeDelene alleKravene alleKraveneMedEldre harInnhold kraveneI varseletMedId varsleneI',
+    'beggeDelene alleKravene harInnhold varseletMedId varsleneI',
     [
-      SLIK_DEN_STO,
       'kommandoer/handlinger.ts',
-      'kommandoer/rettingen.ts',
       'kommandoer/skriving.ts',
       'spor/frist/kommando.ts',
       'spor/vederlag/kommando.ts',
-      'utledning/gjeldende.ts:kravversjoneneKravetProevesMot',
-      PAABEROPELSEN_PAA_DAGEN,
-      'utledning/gjeldende.ts:svaretPaaForholdetPaaDagen',
       'utledning/predikater.ts',
       'utledning/telling.ts:stillingen',
     ],
@@ -169,15 +134,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     ],
   ],
   // Utledningen (utled.ts).
-  ['Utledning', 'predikat', 'forstaatt spor opplysninger forholdAvvist preklusjonGodtatt frafalt'],
-  // § 31.3 for godkjenningen av forholdet (GR-U13, KA-U14): ja, nei eller ikke avklart,
-  // utledet av opplysningene. Leses bare av sperren mot trekk (OV-U6).
-  [
-    'Utledning',
-    'predikat',
-    'endringsordre',
-    ['spor/forhold/utledning.ts:trekkAvPaaberopelsenErSperret'],
-  ],
+  ['Utledning', 'predikat', 'forstaatt spor forholdAvvist frafalt'],
   // EO-U49 punkt 9 og 12, #2999: saken inngår i en sendt endringsordre, lest av henvisningsraden.
   // Sperren leser den, ikke merket (beslutningsdelen i EO-U49, EO-U13). Nøkkeltallene
   // teller ikke saken (MM-U38).
@@ -190,19 +147,12 @@ export const UTLEDNINGEN: Lesbar[] = [
       'utledning/predikater.ts:kanInngaaIEo',
       'utledning/predikater.ts:venterPaaSvar',
       'utledning/predikater.ts:svarIkkeGodtatt',
-      'utledning/registreringen.ts:sperret',
     ],
   ],
   // EO-U49 punkt 7: saken i begrensningen når saken har to henvisninger til en endringsordre.
   ['InngaarIEndringsordre', 'relasjon', 'sak', ['utledning/utled.ts']],
   // Hvorfor saken ikke er forstått, i meldingen når kjernen ikke forstår det den skriver.
-  [
-    'Utledning',
-    'predikat',
-    'begrensninger',
-    ['kommandoer/skriving.ts:skriv', 'utledning/utled.ts:utledKravOmEndringsordre'],
-  ],
-  ['Utledning.begrensninger', 'predikat', 'grunn hendelse', ['kommandoer/skriving.ts:skriv']],
+  ['Utledning', 'predikat', 'begrensninger', ['utledning/utled.ts:utledKravOmEndringsordre']],
   // «Avklart» etter GR-U7 brukes bare der vedtakene sier det (MM-U13): vilkåret for
   // enigheten (GR-U7) og at kravene er avgjort (KA-U11, som EO-U5 (opphevet av MM-U34) bygger på).
   [
@@ -211,24 +161,13 @@ export const UTLEDNINGEN: Lesbar[] = [
     'forholdAvklart',
     ['utledning/predikater.ts:enighetensVirkning', 'utledning/predikater.ts:kraveneErAvgjort'],
   ],
-  ['Utledning.opplysninger', 'utsagn', 'opplysning'],
   // Hvem som sa hvert element, og hva det er (KA-U20, MM-U43).
   ['Utledning', 'relasjon', 'elementer'],
   ['utledning/typer.ts:Element', 'relasjon', 'art'],
   ['utledning/kontroller.ts:kontrollerHenvisningene(elementer)', 'relasjon', '*'],
   ['spor/frist/utledning.ts:kontrollerSvaretPaaForesporselen(elementer)', 'relasjon', '*'],
   // MM-U43 punkt 6: stridene ett dokument har med journalen før det.
-  [
-    'Strid',
-    'predikat',
-    'element grunn utenforRekken',
-    ['utledning/utled.ts:utledKravOmEndringsordre'],
-  ],
-  [
-    'Sporutledning',
-    'predikat',
-    'krav kravUtenforRekken svar svarUtenforRekken gjeldendeKrav gjeldendeSvar enighet varsler',
-  ],
+  ['Sporutledning', 'predikat', 'krav svar gjeldendeKrav gjeldendeSvar enighet varsler'],
   // § 33.6.2 (VS-U17, VS-U19, VS-U27): hver forespørsel og kravet eller begrunnelsen som
   // svarte, utledet av rekkefølgen i journalen, og hvordan fristkravene står til den.
   ['Sporutledning', 'relasjon', 'foresporsler'],
@@ -237,9 +176,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   // VS-U79: svarene på varslene etter § 34.3.3 og § 34.4, utledet av utsagnene i journalen.
   ['Sporutledning', 'relasjon', 'svarPaaVarsler'],
   // OV-U109: kravet sendt før forespørselen, utledet av datoene.
-  ['ForesporselOgSvar', 'relasjon', 'foresporsel svar medKrav kravFoer'],
-  // OV-U98: dagen forespørselen ble sendt.
-  ['ForesporselOgSvar', 'utsagn', 'sendt'],
+  ['ForesporselOgSvar', 'relasjon', 'foresporsel svar medKrav'],
   ['Foresporselsrelasjon', 'relasjon', 'art gjelder'],
   ['spor/frist/frysing.ts', 'relasjon', 'svarPaaForesporsler foresporselsrelasjon erUbesvart'],
   ['spor/frist/utledning.ts', 'relasjon', 'foresporselForFristsvar foresporselenKravetSvarerPaa'],
@@ -253,10 +190,7 @@ export const UTLEDNINGEN: Lesbar[] = [
       // GR-U8, OV-U98: aksepten av et svar som ikke lenger er gjeldende, er alt godtatt.
       'utledning/aksepten.ts:akseptenStrider',
       'spor/frist/utledning.ts:fristkravErFremmet',
-      // OV-U104: om svaret med standpunktet etter § 34.4 er lagt til.
-      'utledning/innsigelser.ts:tilOgMedDagen',
       SENDT_ETTER,
-      'spor/vederlag/kommando.ts:besvarteVederlagskrav',
     ],
   ],
   // VS-U79: om svaret gjelder et varsel, og om det står alene.
@@ -314,16 +248,6 @@ export const UTLEDNINGEN: Lesbar[] = [
       'kommandoer/lag.ts:lagForSvaretBarePaaVarslene',
     ],
   ],
-  // VS-U96 punkt 33: svarene på kravene sendt til og med dagen, som sperrer svaret på varselet.
-  [
-    'utledning/innsigelser.ts',
-    'relasjon',
-    'svarenePaaKravFoer',
-    [
-      'spor/frist/kommando.ts:hindrerSvaretPaaFristvarselet',
-      'spor/vederlag/kommando.ts:besvarteVederlagskrav',
-    ],
-  ],
   // #1824: varselet etter § 34.1.2 og § 34.1.3 før brevet, som vederlagskravet viser til.
   // VS-U85: det egne utsagnet om kunnskapsdatoen viser til det første varselet etter § 34.1.3.
   [
@@ -340,153 +264,27 @@ export const UTLEDNINGEN: Lesbar[] = [
       'spor/vederlag/kommando.ts:kravetErDetFoersteVarselet',
       // VS-U96 punkt 38: varselet etter § 33.4 når kravet selv er varselet.
       'spor/frist/kommando.ts:fristvarseletIKravet',
-      'utledning/utfylling.ts',
     ],
   ],
-  // VS-U98, VS-U117: varslene som også regnes som varsel etter § 34.1.2, som
-  // datokontrollene leser fra utledningen.
-  [
-    'utledning/varslene.ts',
-    'relasjon',
-    'varsleneOgsaaEtter3412',
-    ['kommandoer/nyttelast.ts:varslerOmForholdet'],
-  ],
-  ['kommandoer/nyttelast.ts:varslerOmForholdet', 'relasjon', 'varsler krav'],
   // VS-U60, VS-U66: kravet som er det første varselet, ved siden av et eget varsel.
   [
     'utledning/varslene.ts',
     'relasjon',
     'kravSomVarsler',
     [
-      'kommandoer/nyttelast.ts:varslerOmForholdet',
-      'spor/forhold/kommando.ts:varseletEtter322',
-      'kommandoer/vedlegg.ts:kravetErVarselet',
       // OV-U135: et krav som har gitt det særskilte varselet, sperrer et nytt fra løsningen.
       'kommandoer/forutsetninger.ts:forutsetninger',
       'utledning/kontroller.ts',
     ],
   ],
   // VS-U38, OV-U102: påberopelsen som ble sendt først, som utledningen leser den.
-  [
-    'utledning/varslene.ts',
-    'relasjon',
-    'varseletFoerSvaret',
-    ['spor/forhold/kommando.ts:varseletEtter322', 'utledning/kontroller.ts'],
-  ],
-  // Punkt 19 i samlevedtaket for retting av sendt brev (MM-U59): datoen som gjelder etter en
-  // retting, for de samme kontrollene.
-  [
-    'utledning/dagene.ts',
-    'utsagn',
-    'datoenSomGjelder',
-    [
-      'spor/forhold/kommando.ts:varseletEtter322.dagen',
-      'kommandoer/nyttelast.ts:korrigeringEtterVarslene',
-      // VS-U86 punkt 9: et vederlagskrav lagt til, sendt før varselet etter § 34.1.3.
-      'spor/vederlag/kommando.ts:datoenForVarselet',
-      'utledning/utfylling.ts',
-    ],
-  ],
-  // Punkt 8 og 18 i samlevedtaket for retting av sendt brev (MM-U59) og MM-U63: TEs
-  // retting av datoen for et varsel eller et krav lagt til, og datoen som gjelder, som premiss
-  // for nye svar og for det første varselet (VS-U86). Hva som var gjeldende, leser den oppgitte
-  // datoen (punkt 18).
-  ['Utledning', 'utsagn', 'rettinger'],
-  ['Retting', 'relasjon', 'id gjelder'],
-  // D-9 i BF-50 og LV-U83: brevet med den siste rettingen, som brevteksten viser til.
-  [
-    'Retting',
-    'relasjon',
-    'dokument',
-    ['kommandoer/skriving.ts:brevtekstFor', 'utledning/utled.ts:utledSporene'],
-  ],
-  ['Retting', 'utsagn', 'dato'],
-  // OV-U98: dagen brevet med rettingen ble sendt, mot dagen et svar lagt til oppgir.
-  ['Retting', 'utsagn', 'sendt'],
-  ['utledning/rettingen.ts:sakenPaaDagen', 'relasjon', 'rettinger'],
-  // MM-U59 punkt 8, OV-U98: saken slik den var dagen brevet ble sendt. Oppslagene som avhenger av
-  // dagen, tar den, og den lages bare der dagen er kjent (#2762).
-  ['SakenPaaDagen', 'relasjon', 'dag rettinger saken'],
-  [
-    'utledning/rettingen.ts',
-    'relasjon',
-    'sakenPaaDagen',
-    [
-      'kommandoer/avvisning.ts:sakenForKommandoen',
-      'kommandoer/handlinger.ts:tilbudteLagtTil',
-      'kommandoer/skriving.ts:frysBrev',
-      // A1 i #2509: saken før handlingen på dagen et krav lagt til ble sendt.
-      'spor/vederlag/kommando.ts:varselvalgetMangler',
-      // A3 i #2509: saken på dagen et svar ble sendt, med rettingene før det.
-      'utledning/utled.ts:utledSporene.sakenForSvaret',
-      'utledning/registreringen.ts:registreringenStrider',
-    ],
-  ],
-  // Det som med vilje leser saken nå, med alle rettingene.
-  [
-    'utledning/rettingen.ts',
-    'relasjon',
-    'sakenNaa',
-    [
-      // VS-U117: datokontrollene leser varslene i saken nå.
-      'kommandoer/nyttelast.ts:kontrolleresMotPaaberopelsen',
-      'kommandoer/nyttelast.ts:varslerOmForholdet',
-      'kommandoer/handlinger.ts:tilbudte',
-      'kommandoer/skriving.ts:brevtekstFor',
-      // OV-U104: brevet fra løsningen sendes nå.
-      'spor/vederlag/kommando.ts:kravpostvarslerIBrevet',
-      // VS-U113: svaret bare på varselet sendes fra løsningen.
-      'spor/vederlag/kommando.ts:varselForKravposteneISvaret',
-      'spor/vederlag/kommando.ts:kravposteneSomVarsler',
-      // EO-U68: en kravversjon fra løsningen sendes nå.
-      'spor/vederlag/utledning.ts:kraveneEtterDatoen',
-      'spor/vederlag/kommando.ts:kravetErDetFoersteVarselet',
-      'spor/vederlag/kommando.ts:varseletForKunnskapsdatoen',
-      // MM-U70: datoen for varselet et krav viser til, etter TEs rettinger.
-      'spor/vederlag/utledning.ts:varslerSendtTilOgMed',
-      'utledning/utfylling.ts',
-      'utledning/varslene.ts',
-    ],
-  ],
-  [
-    'utledning/rettingen.ts',
-    'utsagn',
-    'datoEtterRettingene',
-    [
-      'utledning/dagene.ts:datoenSomGjelder',
-      'utledning/dagene.ts:datoenPaaDagen',
-      // MM-U63: datoen som gjaldt for et eldre krav på dagen saken leses (A1 og A2 i #2509).
-      LEST,
-      // LV-U83: datoen som gjelder for varselet i fristkravet.
-      'kommandoer/nyttelast.ts:fristvarseletVedKravet',
-    ],
-  ],
-  [
-    'utledning/rettingen.ts',
-    'relasjon',
-    'sisteRettingFor',
-    [
-      'utledning/utled.ts:utledSporene',
-      'utledning/utled.ts:utledSporene.rettingVedSvaret',
-      // MM-U70, VS-U114: datoen for varselet med rettingene før kravet.
-      'utledning/utled.ts:utledSporene.sendtFoerKravet',
-    ],
-  ],
+  ['utledning/varslene.ts', 'relasjon', 'varseletFoerSvaret', ['utledning/kontroller.ts']],
   [
     'spor/vederlag/utledning.ts',
     'relasjon',
     'varseletForKravposten',
     ['spor/vederlag/kommando.ts'],
   ],
-  ['utledning/kontroller.ts:kontrollerRettingene(elementer)', 'relasjon', '*'],
-  [
-    'utledning/typer.ts:Element',
-    'relasjon',
-    'hendelse part',
-    ['utledning/kontroller.ts:kontrollerRettingene'],
-  ],
-  // Brevet rettingen står i (`Retting.dokument`).
-  ['utledning/typer.ts:Element', 'relasjon', 'hendelse', ['utledning/utled.ts:utledSporene']],
   ['utledning/utfylling.ts:settSubsidiaer(svar)', 'relasjon', '*'],
   ['spor/forhold/utledning.ts:forholdssvaretsVirkning(svar)', 'relasjon', '*'],
   // MM-U17, MM-U50: om svaret er registrert korrespondanse, for visningen.
@@ -502,14 +300,6 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['sakstyper/register.ts', 'predikat', 'utled utledJournal'],
   ['Sakstypemodul', 'predikat', 'utled', ['sakstyper/register.ts']],
   ['Domenehendelse', 'utsagn', 'sakstype', ['sakstyper/register.ts']],
-  ['spor/forhold/utledning.ts', 'predikat', 'trekkAvPaaberopelsenErSperret'],
-  // GR-U7, GR-U34 punkt 12: enigheten om vederlag og frist får ingen virkning.
-  [
-    'spor/forhold/utledning.ts',
-    'predikat',
-    'forholdetErAvvistVedEnighet',
-    ['utledning/predikater.ts:enighetensVirkning', 'spor/frist/utledning.ts:forlengelseneISaken'],
-  ],
   ['utledning/predikater.ts', 'relasjon', 'paaberopelseFor'],
   // OV-U89 punkt 13: svaret på varselet etter § 34.1.2 der saken gjelder en endring (#2464).
   [
@@ -523,8 +313,6 @@ export const UTLEDNINGEN: Lesbar[] = [
     'predikat',
     'varselEtter3412KrevesIkke',
     [
-      // VS-U117: datokontrollen for varslene etter VS-U98.
-      'kommandoer/nyttelast.ts:kontrolleresMotPaaberopelsen',
       'spor/vederlag/kommando.ts:hindrerSvaretPaaVarselet',
       'utledning/innsigelser.ts:varseletGjelderOgsaa3412',
       'utledning/varslene.ts',
@@ -535,85 +323,8 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['utledning/utled.ts:utledSporene', 'relasjon', 'hendelse versjon'],
   ['utledning/utled.ts:utledSporene.plasser', 'relasjon', 'id versjon'],
   ['utledning/utled.ts:utledSporene.registrer', 'relasjon', 'id'],
-  // OV-U120: et krav utenfor rekken som varsel for en kravpost, og standpunktene i svarene før
-  // det eldre kravet ble lagt til.
-  ['format/leser.ts', 'rad', 'dokumenterI', [LEST]],
-  ['format/leser.ts', 'kontekst', 'dagenSendt', [LEST]],
-  ['Utledning', 'utsagn', 'journal', [LEST]],
-  [
-    'Dokument',
-    'relasjon',
-    'id',
-    [
-      LEST,
-      // GR-U34 punkt 6: korrespondansen henvisningen viser til, før henvisningen.
-      'utledning/kontroller.ts:kontrollerHenvisningeneTilSvar',
-    ],
-  ],
-  ['Krav', 'relasjon', 'dokument', [LEST, VARSLER_I_ELDRE_KRAV]],
-  [`${LEST}.kjent`, 'relasjon', 'dokument', [`${LEST}.kjent`]],
-  // OV-U120: kravene i vederlaget og datoen som gjelder for dem på dagen saken leses.
-  [
-    LEST,
-    'relasjon',
-    'krav utenfor sendt',
-    [
-      'spor/vederlag/utledning.ts:eldreKravFoer',
-      'spor/vederlag/utledning.ts:kraveneEtterDatoen',
-      'spor/vederlag/utledning.ts:varslerSendtTilOgMed',
-      'spor/vederlag/utledning.ts:etterDatoen',
-      I_KRAVVERSJONEN,
-      VARSLER_I_ELDRE_KRAV,
-      FOR_KRAVPOSTEN,
-    ],
-  ],
-  // VS-U115: kravversjonene etter datoen som gjelder, for varslene i brevet med et nytt krav.
-  [
-    'spor/vederlag/utledning.ts',
-    'relasjon',
-    'kravEtterDatoen',
-    ['spor/vederlag/kommando.ts:kravpostvarslerIBrevet'],
-  ],
   // VS-U114: varslene et krav kan vise til, sendt samme dag eller før det.
-  [
-    'spor/vederlag/utledning.ts',
-    'relasjon',
-    'varslerSendtTilOgMed',
-    ['spor/vederlag/kommando.ts:kravpostsperre', 'spor/vederlag/kommando.ts:varselvalgetMangler'],
-  ],
-  [
-    'spor/vederlag/utledning.ts:sendtFoer',
-    'relasjon',
-    'k sendt',
-    ['spor/vederlag/utledning.ts:sendtFoer'],
-  ],
-  [`${VARSLER_I_ELDRE_KRAV}(varslene)`, 'relasjon', '*', [VARSLER_I_ELDRE_KRAV]],
-  ['Kravpostvarselet', 'relasjon', 'art varsel', [VARSLER_I_ELDRE_KRAV, FOR_KRAVPOSTEN]],
-  [`${FOR_KRAVPOSTEN}(varsleneIKravversjonen(l, x))`, 'relasjon', '*', [FOR_KRAVPOSTEN]],
-  // VS-U115: kravversjonene i rekken med datoen som gjelder, og plassen i rekken for samme dag.
-  [
-    'spor/vederlag/utledning.ts:etterDatoen',
-    'relasjon',
-    'x j sendt',
-    ['spor/vederlag/utledning.ts:etterDatoen'],
-  ],
-  // A3 i #2509: kravene og rettingene før svaret.
-  [
-    'utledning/utled.ts:utledSporene.sakenForSvaret.foer',
-    'relasjon',
-    'id',
-    ['utledning/utled.ts:utledSporene.sakenForSvaret.foer'],
-  ],
-  [
-    'spor/vederlag/utledning.ts',
-    'relasjon',
-    'eldreKravFoer',
-    [
-      'spor/vederlag/kommando.ts:kravpostsperre',
-      'spor/vederlag/kommando.ts:kravpostvarslerIBrevet',
-      'spor/vederlag/kommando.ts:varselvalgetMangler',
-    ],
-  ],
+  ['Kravpostvarselet', 'relasjon', 'art varsel', [FOR_KRAVPOSTEN]],
   // VS-U87 punkt 22 og 23: om kravet ellers ville vært varselet for kravposten.
   [
     'spor/vederlag/utledning.ts',
@@ -623,12 +334,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   ],
   // VS-U137: det byggherren har sagt om et varsel, varselet og det fristen for det regnes fra.
   ['Varselet', 'relasjon', 'hjemmel', [INNSIGELSENE]],
-  [
-    'Varselet',
-    'relasjon',
-    'post varsel',
-    [INNSIGELSENE, 'utledning/utled.ts', SPERREN_FOR_VARSELSVARET],
-  ],
+  ['Varselet', 'relasjon', 'post varsel', [INNSIGELSENE, SPERREN_FOR_VARSELSVARET]],
   ['VarseletVedSvaret', 'relasjon', 'sendt', [INNSIGELSENE]],
   ['VarseletOgFristen', 'relasjon', 'fristenFra', [INNSIGELSENE]],
   ['Uttalelsen', 'relasjon', 'sier foerst mot sist', [INNSIGELSENE]],
@@ -636,10 +342,9 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['Vurderingen', 'predikat', 'utfall innsigelsen', [INNSIGELSENE]],
   ['TidligereInnsigelse', 'predikat', 'utfall', [INNSIGELSENE]],
   ['SvaretFoer', 'relasjon', 's'],
-  ['SvaretFoer', 'relasjon', 'dag lagtTil', [INNSIGELSENE]],
+  ['SvaretFoer', 'relasjon', 'dag', [INNSIGELSENE]],
   [`${INNSIGELSENE}:innsigelsen`, 'relasjon', 'gjelder hjemmel'],
-  [`${INNSIGELSENE}:lest`, 'relasjon', 'p sagt varslene gjelder vurdert'],
-  ['utledning/bortfallet.ts', 'relasjon', 'svaretGjelder', ['utledning/utled.ts']],
+  [`${INNSIGELSENE}:lest`, 'relasjon', 'sagt varslene gjelder vurdert'],
   [`${INNSIGELSENE}:standpunkteneTilVarslene(?)`, 'relasjon', 'v'],
   [
     'spor/vederlag/utledning.ts',
@@ -657,17 +362,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   ],
   // #1877: lesere i modulene utled.ts ble delt i. De leste i samme modul før delingen.
   ['utledning/aksepten.ts', 'predikat', 'kontrollerAksepter', ['utledning/utled.ts']],
-  [
-    'utledning/dagene.ts',
-    'relasjon',
-    'datoenDetBleSendt',
-    ['utledning/gjeldende.ts', 'utledning/registreringen.ts', 'utledning/utfylling.ts'],
-  ],
-  ['utledning/dagene.ts', 'relasjon', 'datoenPaaDagen', ['utledning/varslene.ts']],
-  ['utledning/dagene.ts', 'relasjon', 'kunnskapsdatoenSendtTil', ['utledning/utfylling.ts']],
-  ['utledning/gjeldende.ts', 'relasjon', 'forholdssvaretPaaDagen', ['utledning/utfylling.ts']],
   ['utledning/gjeldende.ts', 'relasjon', 'sisteSvaret', ['utledning/utfylling.ts']],
-  ['utledning/gjeldende.ts', 'predikat', 'kravversjonenGjaldt', ['utledning/registreringen.ts']],
   // KA-U92: svaret TE kan godta, og avslaget på forholdet TE har godtatt etter en ny versjon.
   [
     'Sporutledning',
@@ -686,7 +381,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'spor/forhold/utledning.ts',
     'predikat',
     'avslaarForholdet',
-    ['utledning/gjeldende.ts:svaretSomKanGodtas', 'utledning/gjeldende.ts:svaretKunneGodtas'],
+    ['utledning/gjeldende.ts:svaretSomKanGodtas'],
   ],
   [
     'utledning/aksepten.ts',
@@ -714,41 +409,21 @@ export const UTLEDNINGEN: Lesbar[] = [
     'utledning/kontroller.ts',
     'predikat',
     'kontrollerI',
-    [
-      'utledning/predikater.ts',
-      'utledning/registreringen.ts',
-      'utledning/utfylling.ts',
-      'utledning/utled.ts',
-    ],
+    ['utledning/predikater.ts', 'utledning/utfylling.ts', 'utledning/utled.ts'],
   ],
   ['utledning/kontroller.ts', 'predikat', 'kontrollerKravkjedene', ['utledning/utled.ts']],
-  ['utledning/kontroller.ts', 'predikat', 'kontrollerRettingene', ['utledning/utled.ts']],
   ['utledning/kontroller.ts', 'predikat', 'kontrollerSvarene', ['utledning/utled.ts']],
   ['utledning/kontroller.ts', 'predikat', 'kontrollerSvarkjedene', ['utledning/utled.ts']],
   ['utledning/kontroller.ts', 'predikat', 'kontrollerTrekk', ['utledning/utled.ts']],
   ['utledning/kontroller.ts', 'predikat', 'kontrollerVarslene', ['utledning/utled.ts']],
-  ['utledning/registreringen.ts', 'predikat', 'dokumentasjonIBrevet', ['utledning/utled.ts']],
-  ['utledning/registreringen.ts', 'predikat', 'ikkeVurderte', ['utledning/utled.ts']],
-  ['utledning/registreringen.ts', 'predikat', 'kanStride', ['utledning/utled.ts']],
-  ['utledning/registreringen.ts', 'predikat', 'registreringer', ['utledning/utled.ts']],
-  ['utledning/registreringen.ts', 'predikat', 'strid', ['utledning/utled.ts']],
-  ['utledning/utfylling.ts', 'predikat', 'dagene', ['utledning/utled.ts']],
-  ['utledning/utfylling.ts', 'relasjon', 'delSporene', ['utledning/utled.ts', SLIK_DEN_STO]],
-  [
-    'utledning/utfylling.ts:delSporene',
-    'relasjon',
-    'staar bortfalt',
-    ['utledning/utled.ts', SLIK_DEN_STO],
-  ],
-  ['utledning/utfylling.ts', 'predikat', 'settAnnetVarsel', ['utledning/utled.ts']],
+  ['utledning/utfylling.ts', 'relasjon', 'delSporene', ['utledning/utled.ts']],
+  ['utledning/utfylling.ts:delSporene', 'relasjon', 'staar bortfalt', ['utledning/utled.ts']],
   ['utledning/utfylling.ts', 'predikat', 'settDatoopplysningene', ['utledning/utled.ts']],
   ['utledning/utfylling.ts', 'predikat', 'settEnighetene', ['utledning/utled.ts']],
   ['utledning/utfylling.ts', 'predikat', 'settForholdssvarene', ['utledning/utled.ts']],
   ['utledning/utfylling.ts', 'predikat', 'settKunnskapsdatoene', ['utledning/utled.ts']],
   ['utledning/utfylling.ts', 'predikat', 'settSubsidiaer', ['utledning/utled.ts']],
   ['utledning/utfylling.ts', 'predikat', 'svarberegninger', ['utledning/utled.ts']],
-  ['utledning/varslene.ts', 'relasjon', 'egneVarsler', ['utledning/registreringen.ts']],
-  ['utledning/varslene.ts', 'predikat', 'sammenliknesMedVarselet', ['utledning/registreringen.ts']],
   // #2999 del 1b: utledningen av EO-saken bak registeret.
   ['utledning/endringsordre.ts', 'predikat', 'utledEndringsordre', ['sakstyper/register.ts']],
   ['utledning/utled.ts', 'predikat', 'ikkeForstaatt', ['utledning/endringsordre.ts']],
@@ -802,7 +477,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['utledning/predikater.ts', 'predikat', 'enighetensVirkning', ['utledning/telling.ts']],
   // EO-U49 punkt 69: kravene og kravpostene endringsordren tar stilling til.
   ['KrevdPost', 'predikat', 'krevd post', ['utledning/telling.ts']],
-  ['BestridtUtsagn', 'frosset', 'id saerskilt spor', ['utledning/bestridelsen.ts']],
+  ['BestridtUtsagn', 'frosset', 'id spor', ['utledning/bestridelsen.ts']],
   ['BestridtUtsagn', 'frosset', 'id spor', ['utledning/telling.ts']],
   ['Domenehendelse', 'brevtekst', 'henvisning', ['utledning/endringsordre.ts']],
   ['Domenehendelse', 'brevtekst', 'sakstype', ['utledning/telling.ts']],
@@ -812,14 +487,9 @@ export const UTLEDNINGEN: Lesbar[] = [
     'girFristforlengelse overslagene postene telles',
     ['utledning/telling.ts'],
   ],
-  [
-    'Endringsordrepost',
-    'utsagn',
-    'beloep frister id justert oppgjoersform overslag spor',
-    ['utledning/telling.ts'],
-  ],
+  ['Endringsordrepost', 'utsagn', 'beloep frister id overslag spor', ['utledning/telling.ts']],
   ['FasteBeloep', 'utsagn', 'sum utenFastBeloep', ['utledning/telling.ts']],
-  ['Henvisning', 'relasjon', 'art fraHendelse fraSak utsagn', ['utledning/endringsordre.ts']],
+  ['Henvisning', 'relasjon', 'art fraSak utsagn', ['utledning/endringsordre.ts']],
   ['Postfrist', 'utsagn', 'dager', ['utledning/telling.ts']],
   ['SakITellingen', 'predikat', 'lest sakId u', ['utledning/telling.ts']],
   [
@@ -828,7 +498,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'bestridelsen forholdAvklart inngaarIEndringsordre',
     ['utledning/bestridelsen.ts'],
   ],
-  ['Utledning', 'utsagn', 'bestridelsen inngaarIEndringsordre', ['utledning/telling.ts']],
+  ['Utledning', 'utsagn', 'inngaarIEndringsordre', ['utledning/telling.ts']],
   ['Utsagn', 'utsagn', 'endringsordre utsagn', ['utledning/utled.ts']],
   ['Vederlagsinnhold', 'utsagn', 'kravposter saerskilt', ['utledning/bestridelsen.ts']],
   ['Vederlagsinnhold.saerskilt', 'utsagn', 'produktivitet', ['utledning/bestridelsen.ts']],
@@ -841,7 +511,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   [
     'spor/vederlag/format.ts',
     'utsagn',
-    'fasteBeloepIKravet kravposterI krevdIKravposten krevdIVederlaget krevdProduktivitet produktivitetspostI',
+    'fasteBeloepIKravet krevdIVederlaget',
     ['utledning/telling.ts'],
   ],
   ['typer.ts', 'skjema', 'ENDRINGSORDRE', ['utledning/telling.ts']],
@@ -895,11 +565,11 @@ export const UTLEDNINGEN: Lesbar[] = [
   ],
   ['BestridtMedKravene', 'relasjon', 'b kravene', ['utledning/telling.ts']],
   ['Endringsordrepost', 'relasjon', 'erstatter gjelder', ['utledning/telling.ts']],
-  ['Kravet', 'relasjon', 'bestrider gjelder spor', ['utledning/telling.ts']],
+  ['Kravet', 'relasjon', 'gjelder', ['utledning/telling.ts']],
   [
     'utledning/oppgjoeret.ts',
     'predikat',
-    'beloepetSomStaar erFradrag gruppen kravetMotDetSomStaar somStaar summenAv',
+    'erFradrag gruppen kravetMotDetSomStaar somStaar summenAv',
     ['utledning/telling.ts'],
   ],
   [
@@ -937,14 +607,13 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['spor/vederlag/format.ts', 'utsagn', 'innholdIVederlaget', ['utledning/endringsordre.ts']],
   ['Vederlagsinnhold', 'utsagn', 'kravposter saerskilt', ['utledning/endringsordre.ts']],
   ['Vederlagsinnhold.saerskilt', 'utsagn', 'produktivitet', ['utledning/endringsordre.ts']],
-  ['Dagsvaret', 'frosset svar', 'avslaatt dager', ['utledning/oppgjoeret.ts']],
+  ['Dagsvaret', 'frosset svar', 'avslaatt', ['utledning/oppgjoeret.ts']],
   [
     'utledning/oppgjoeret.ts:dageneEtterSvaret(?)',
     'predikat',
     'frist',
     ['utledning/oppgjoeret.ts'],
   ],
-  ['utledning/oppgjoeret.ts:dageneEtterSvaret', 'predikat', 'dager', ['utledning/oppgjoeret.ts']],
   ['StaaendePost', 'frosset', 'id', ['utledning/telling.ts']],
   ['Differansen.kravposter', 'relasjon', 'gjelder', ['utledning/telling.ts']],
   [
@@ -952,5 +621,195 @@ export const UTLEDNINGEN: Lesbar[] = [
     'predikat',
     'e mot svaret versjonen',
     ['utledning/bestridelsen.ts'],
+  ],
+  // MM-U43 punkt 6: om brevet strider mot journalen før det.
+  ['utledning/striden.ts', 'predikat', 'kanStride strid', ['utledning/utled.ts:utledBrevene']],
+  ['utledning/kontroller.ts', 'predikat', 'kontrollerI', ['utledning/striden.ts:kravetStrider']],
+  ['Sporskontroller', 'predikat', 'kravet', ['utledning/striden.ts:kravetStrider']],
+  ['Utledning', 'relasjon', 'bortfalt', ['utledning/striden.ts:kravetStrider']],
+  ['Utledning', 'relasjon', 'inngaarIEndringsordre', ['utledning/striden.ts:sperret']],
+  [
+    'utledning/aksepten.ts',
+    'predikat',
+    'akseptenStrider',
+    ['utledning/striden.ts:utsagnetStrider'],
+  ],
+  // MM-U43: grunnene til at saken ikke er forstått. Kjernen må forstå raden den selv skriver.
+  [
+    'Utledning',
+    'predikat',
+    'begrensninger',
+    ['kommandoer/skriving.ts:kontrollerAtRadenForstaas', 'utledning/utled.ts:utledBrevene'],
+  ],
+  [
+    'Utledning.begrensninger',
+    'predikat',
+    'hendelse grunn',
+    ['kommandoer/skriving.ts:kontrollerAtRadenForstaas'],
+  ],
+  // OV-U144, VS-U146 punkt 12 og 20 og V1: det som falt bort med trekket, avslaget eller innsigelsen.
+  [
+    'utledning/bortfallet.ts',
+    'predikat',
+    'utfalletIForholdet',
+    ['kommandoer/skriving.ts:iForholdet'],
+  ],
+  [
+    'utledning/bortfallet.ts',
+    'predikat',
+    'kravetFaltMedInnsigelsen',
+    ['utledning/telling.ts:stillingen'],
+  ],
+  [
+    'utledning/bortfallet.ts:utfalletIForholdet',
+    'relasjon',
+    'art gjelder',
+    ['utledning/bortfallet.ts:utfalletIForholdet'],
+  ],
+  [
+    'utledning/bortfallet.ts',
+    'relasjon',
+    'beggeDelene',
+    ['utledning/gjeldende.ts:svaretPaaForholdet'],
+  ],
+  [
+    'spor/forhold/frysing.ts',
+    'frosset',
+    'preklusjonPaaberopt',
+    ['utledning/bortfallet.ts:akseptenIForholdet'],
+  ],
+  ['Avslutning', 'relasjon', 'art spor', ['spor/forhold/utledning.ts:varseletForForholdssvaret']],
+  // OV-U115, VS-U88: kravpostene og fristene i kravene som er falt bort. Et nytt krav kan ikke bruke ID-ene til noe annet.
+  [
+    'Utledning',
+    'relasjon',
+    'bortfalt',
+    ['spor/frist/kommando.ts:fristeneIKravetStrider', 'spor/vederlag/kommando.ts:kravpostsperre'],
+  ],
+  // LV-U85 (OV-U32): byggherrens siste svar på påberopelsen, som et svar på vederlag eller frist regnes med.
+  [
+    'utledning/gjeldende.ts',
+    'relasjon',
+    'svaretPaaForholdet',
+    ['kommandoer/skriving.ts:frysSvarene', 'kommandoer/utkastlag.ts:lageneIUtkastet'],
+  ],
+  [
+    'utledning/gjeldende.ts',
+    'relasjon',
+    'ikkeErstattet',
+    ['utledning/utfylling.ts:settForholdssvarene'],
+  ],
+  // VS-U146 punkt 12 og 13, VS-U166: innsigelsen svaret gjentar eller frafaller, lest av svarene før det.
+  [
+    'utledning/innsigelser.ts',
+    'predikat',
+    'innsigelserAaSvarePaa',
+    ['utledning/oversettelsen.ts:frafallerInnsigelsen'],
+  ],
+  [
+    'utledning/innsigelser.ts:detSomErSagt',
+    'relasjon',
+    's',
+    ['utledning/innsigelser.ts:detSomErSagt'],
+  ],
+  ['spor/forhold/format.ts', 'relasjon', 'standpunktId', ['utledning/oversettelsen.ts:oversatt']],
+  // VS-U146 punkt 11: varslene påberopelsen bygde på da hvert svar ble sendt.
+  ['utledning/utled.ts:utledSporene(svar)', 'relasjon', '*', ['utledning/utled.ts:utledSporene']],
+  // VS-U88 punkt 3: svaret på forespørselen om fristkravet, mot kravene i saken.
+  ['Saksutsagn', 'utsagn', 'alleKrav', ['spor/frist/utledning.ts']],
+  // VS-U146 (VS-U86): kunnskapsdatoen og varselet kravposten bygger på.
+  [
+    'spor/vederlag/utledning.ts',
+    'utsagn',
+    'sisteKunnskapsdato',
+    ['utledning/utfylling.ts:settKunnskapsdatoene'],
+  ],
+  [
+    'spor/vederlag/utledning.ts:varseletForKravposten(kravpostvarsleneIKravet(u, x))',
+    'relasjon',
+    '*',
+    ['spor/vederlag/utledning.ts:varseletForKravposten'],
+  ],
+  // GR-U46: svaret som ga endringsordren i saken, lest av de frosne svarene.
+  [
+    'spor/forhold/frysing.ts',
+    'frosset',
+    'godkjennerEndringen',
+    ['frosset/frysing.ts:svaretBlirEndringsordre', 'spor/forhold/tekst.ts'],
+  ],
+  [
+    'spor/forhold/frysing.ts',
+    'frosset',
+    'endringsordrenI',
+    ['spor/forhold/tekst.ts', 'spor/forhold/utledning.ts:forholdssvaretsVirkning'],
+  ],
+  // OV-U150 punkt 1: brevene i journalen og dagen hvert av dem ble sendt. Dokumentene er ikke med.
+  [
+    'Utledning',
+    'relasjon',
+    'journal',
+    [
+      'kommandoer/nyttelast.ts:detPunkteneSvarerPaa.finnes',
+      'spor/forhold/utledning.ts:brevene',
+      'spor/forhold/utledning.ts:varseletIBrevet',
+      'spor/forhold/utledning.ts:varsleneEtterDato',
+      'utledning/innsigelser.ts:detSomErSagt',
+      'utledning/innsigelser.ts:gittEtter',
+      'utledning/utled.ts:utledKravOmEndringsordre',
+    ],
+  ],
+  [
+    'format/leser.ts',
+    'utsagn',
+    'dokumenterI',
+    [
+      'kommandoer/nyttelast.ts:detPunkteneSvarerPaa.finnes',
+      'spor/forhold/utledning.ts:brevene',
+      'spor/forhold/utledning.ts:varseletIBrevet',
+      'utledning/innsigelser.ts:detSomErSagt',
+      'utledning/innsigelser.ts:gittEtter',
+    ],
+  ],
+  [
+    'format/leser.ts',
+    'kontekst',
+    'registrertDato',
+    [
+      'kommandoer/nyttelast.ts:detPunkteneSvarerPaa.finnes',
+      'spor/forhold/kommando.ts:varselEtterPaaberopelsen',
+      'spor/forhold/utledning.ts:varseletIBrevet',
+      'spor/frist/frysing.ts:svarPaaForesporsler',
+      'utledning/bortfallet.ts:avslutningeneI',
+      'utledning/dagene.ts:datoenDetBleSendt',
+      'utledning/innsigelser.ts:detSomErSagt',
+      'utledning/utled.ts:utledSporene',
+      'utledning/utled.ts:utledSporene.varsleneISvaret',
+    ],
+  ],
+  [
+    'Dokument',
+    'relasjon',
+    'id',
+    [
+      'kommandoer/nyttelast.ts:detPunkteneSvarerPaa.finnes',
+      'spor/forhold/format.ts',
+      'spor/forhold/kommando.ts:varselEtterPaaberopelsen',
+      'spor/forhold/utledning.ts:varseletEtter322',
+      'spor/forhold/utledning.ts:varseletIBrevet',
+      'utledning/innsigelser.ts:gittEtter',
+      'utledning/utled.ts:utledSporene.varsleneVedForholdssvaret',
+    ],
+  ],
+  [
+    'Krav',
+    'relasjon',
+    'dokument',
+    ['spor/forhold/kommando.ts:varsleneIByttet', 'utledning/utled.ts:utledSporene'],
+  ],
+  [
+    'utledning/dagene.ts',
+    'relasjon',
+    'datoenDetBleSendt',
+    ['spor/forhold/utledning.ts:datoenForVarselet', 'utledning/varslene.ts:varseletFoerBrevet'],
   ],
 ];

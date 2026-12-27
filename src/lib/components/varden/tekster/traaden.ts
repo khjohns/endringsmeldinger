@@ -250,6 +250,7 @@ export const TRAADEN = {
         x.id !== r.id &&
         x.nummer === null &&
         !x.rettetAv &&
+        !x.ikkeISaken &&
         x.korrespondansetype === r.korrespondansetype &&
         kortDato(sendedagen(x.sendt) ?? x.registrert) === kortDato(dag)
     );
@@ -366,6 +367,10 @@ export const REGISTRERT = haerdet({
   retterLang: (r: Rettingen) => `Retter registreringen fra ${dato(r.registrert)}`,
   erstattet: (r: Rettingen) => `Erstattet av registreringen fra ${kortDatoMedAar(r.registrert)}`,
 
+  /** Dokumentet er rettet bort av siden som la det til (OV-U150 punkt 2). */
+  ikkeISaken: (r: NonNullable<Brevet['ikkeISaken']>) =>
+    `Dokumentet hører ikke til saken, ifølge ${PARTEN[r.lagtTilAv]} ${kortDatoMedAar(r.registrert)}`,
+
   // Høyre kolonne.
   /**
    * Arkhodet: brevnummeret, og telleren, som over 1180 px bare står for skjermleseren
@@ -442,6 +447,17 @@ export const REGISTRERT = haerdet({
   sagt: 'Hva dokumentet sier',
   rett: 'Rett registreringen',
   rettNavn: (hva: string) => `Rett registreringen: ${hva}`,
+  /** Rettingen når dokumentet hører til en annen sak (OV-U150 punkt 2). */
+  boert: {
+    knapp: 'Hører ikke til saken',
+    navn: (hva: string) => `Hører ikke til saken: ${hva}`,
+    tittel: 'Hører ikke dokumentet til saken?',
+    tekst:
+      'Dokumentet blir stående, og begge parter ser at det ikke hører til saken. Du kan ikke angre. Gjelder dokumentet en annen sak, legger du det til der.',
+    avbryt: 'Avbryt',
+    kvittering: 'Dokumentet er merket. Det hører ikke til saken.',
+    feil: 'Dokumentet ble ikke merket.',
+  },
   stanset: (n: number, antall: number) =>
     `${n} av ${antall} vedlegg er lagt til her, men ikke levert til Catenda.`,
   utenTekst: 'Løsningen har ikke teksten i dokumentet. Den står i vedleggene.',
