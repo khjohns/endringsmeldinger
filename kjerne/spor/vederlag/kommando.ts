@@ -951,11 +951,12 @@ export function varsleneSomKanVelgesEtter(u: Utledning, hjemmel: Hjemmelen): Val
     ...new Map(alle.filter((v) => v.hjemmel === hjemmel).map((v) => [v.id, v])).values(),
   ];
   const stedene = new Set(brukte.map((v) => v.henvisning.element ?? v.id));
-  const erBrukt = ({ valg, sted, art, spor }: MuligVarsel): boolean => {
-    if (stedene.has(valg.varsel)) return true;
-    if (art !== 'krav' || spor !== 'vederlag' || !('hendelse' in sted)) return false;
-    return brukte.some((v) => erKravetSelv(v, sted.hendelse));
-  };
+  const kravetErVarselet = ({ sted, art, spor }: MuligVarsel): boolean =>
+    art === 'krav' &&
+    spor === 'vederlag' &&
+    'hendelse' in sted &&
+    brukte.some((v) => erKravetSelv(v, sted.hendelse));
+  const lest = mulige.flatMap((m) => valgbart(m.valg, m).map((v) => ({ m, v })));
   return [
     ...brukte.flatMap((v) => {
       const { henvisning: h } = v;
@@ -966,10 +967,11 @@ export function varsleneSomKanVelgesEtter(u: Utledning, hjemmel: Hjemmelen): Val
           ...('dokument' in h ? { varsel, dokument: h.dokument, dato: h.dato } : { varsel }),
           ...(gjelder === undefined ? {} : { gjelder }),
         },
-        mulige.find((m) => m.valg.varsel === varsel)
+        lest.find((x) => x.v.valg.varsel === varsel)?.m ??
+          mulige.find((m) => m.valg.varsel === varsel)
       );
     }),
-    ...mulige.filter((m) => !erBrukt(m)).flatMap((m) => valgbart(m.valg, m)),
+    ...lest.flatMap(({ m, v }) => (stedene.has(v.valg.varsel) || kravetErVarselet(m) ? [] : [v])),
   ].sort((a, b) => a.dato.localeCompare(b.dato));
 }
 
