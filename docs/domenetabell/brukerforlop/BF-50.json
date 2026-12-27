@@ -235,6 +235,27 @@
       "dato": "2026-10-25"
     },
     {
+      "handling": "krav",
+      "spor": "vederlag",
+      "navn": "K-v3",
+      "produktivitet": 40000,
+      "kravposter": [
+        {
+          "belop": 100000
+        },
+        {
+          "oppgjoersform": "enhetspriser",
+          "justert": true,
+          "varsel": "kravet"
+        },
+        {
+          "oppgjoersform": "regningsarbeid",
+          "varsel": "kravet"
+        }
+      ],
+      "utdypning": "Kravet i dokumentet er sendt som brev."
+    },
+    {
       "handling": "brev",
       "navn": "D11",
       "svar": [
@@ -714,8 +735,38 @@
       ]
     },
     {
+      "id": "byggherren-kan-svare-paa-tre-kravposter",
+      "part": "BH",
+      "etter": 23,
+      "beskrivelse": "TE har sendt vederlagskravet fra løsningen, med tre kravposter og en særskilt justering.",
+      "kontroller": [
+        {
+          "rolle": "mal",
+          "kilde": [
+            "OV-U150"
+          ],
+          "forventet": {
+            "handlinger.BH": {
+              "inneholder": [
+                "svare:vederlag"
+              ]
+            },
+            "gjeldende_krav.vederlag": "K-v3"
+          }
+        }
+      ],
+      "forstaaelse": [
+        {
+          "tekst": "BH åpner svaret på vederlagskravet, som er sendt som brev, og svarer på hver av de tre kravpostene.",
+          "kilde": [
+            "OV-U150"
+          ]
+        }
+      ]
+    },
+    {
       "id": "datoen-er-rettet-i-en-lukket-sak",
-      "etter": 25,
+      "etter": 26,
       "beskrivelse": "Variant E: saken er avsluttet etter OV-U144, og TE har rettet varseldatoen til 09.10.2026.",
       "kontroller": [
         {
