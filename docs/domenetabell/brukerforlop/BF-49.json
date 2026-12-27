@@ -1,7 +1,7 @@
 {
   "id": "BF-49",
   "tittel": "Partene legger til korrespondanse sendt utenfor løsningen",
-  "brukerhistorie": "En part legger til i saken et brev, en e-post, et møtereferat eller et annet dokument partene har sendt hverandre utenfor løsningen, med typen, avsenderen, datoen, dokumentet og beskrivelsen, og sier hva det er etter kontrakten: dokumentasjon, varsel, krav, svar eller aksept. Avsenderen får samme virkning som om det var sendt fra løsningen, med datoen det ble sendt. BH legger til et svar på vederlaget som ikke sier noe om varselet der BHs innsigelse står, uten at svaret får innsigelsen som eget utsagn.",
+  "brukerhistorie": "En part legger til i saken et brev, en e-post, et møtereferat eller et annet dokument partene har sendt hverandre utenfor løsningen, med typen, avsenderen, datoen, dokumentet og beskrivelsen, og sier hva det er etter kontrakten: dokumentasjon, varsel, krav, svar eller aksept. Dokumentet har datoen det ble sendt og endrer ikke utfallet. BH legger til et svar på vederlaget som ikke sier noe om varselet der BHs innsigelse står, uten at svaret får innsigelsen som eget utsagn.",
   "status": "kjørbar",
   "utgangspunkt": {
     "start": null,
@@ -393,6 +393,28 @@
             "registrert.R1": true,
             "registrert.V-v": true
           }
+        },
+        {
+          "rolle": "mal",
+          "kilde": [
+            "OV-U150",
+            "VS-U146"
+          ],
+          "prov": {
+            "handling": "brev",
+            "svar": [
+              {
+                "spor": "vederlag",
+                "gjelder": "V-v#varsel",
+                "varslet_i_tide": false,
+                "godtar_justering": true
+              }
+            ]
+          },
+          "forventet": {
+            "avvist": true,
+            "regel": "INGEN_VARSEL"
+          }
         }
       ],
       "forstaaelse": [
@@ -426,7 +448,7 @@
     {
       "id": "bh-svarer-med-innsigelsen-som-staar",
       "etter": 10,
-      "beskrivelse": "BH har i innlegget på dokumentet gjort gjeldende at varselet etter punkt 34.3.3 kom for sent. TE har sendt et nytt krav i det neste kravet, der den nye kravposten viser til varselet. BH legger til e-posten 10.10.2026 som svar (variant C).",
+      "beskrivelse": "BH har i innlegget på dokumentet gjort gjeldende at varselet etter punkt 34.3.3 kom for sent. TE har sendt et nytt krav i brev 5, der den nye kravposten viser til varselet. BH legger til e-posten 10.10.2026 som svar (variant C).",
       "kontroller": [
         {
           "rolle": "forutsetning",
@@ -435,7 +457,12 @@
           ],
           "forventet": {
             "gjeldende_krav.vederlag": "K-v2",
-            "gjeldende_svar.vederlag": null
+            "gjeldende_svar.vederlag": null,
+            "innlegg.D4": {
+              "gjelder": "V-v",
+              "laast": "Byggherren viser til totalentreprenørens e-post av 25. september 2026:",
+              "utdypning": "Varselet etter punkt 34.3.3 kom for sent."
+            }
           }
         }
       ],

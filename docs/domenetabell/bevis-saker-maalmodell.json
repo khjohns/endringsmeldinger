@@ -2023,13 +2023,25 @@
     },
     {
       "id": "F-MM-EO1",
-      "rader": ["EO-25"],
+      "rader": [
+        "EO-25"
+      ],
       "start": "godkjent_forhold",
       "forslag": "MM-U34 punkt 20: saken kan inngå i en endringsordre også uten registrert enighet, før og etter at et spor er trukket (#312)",
       "forventningsgrunnlag": "avklart_tolkning",
       "steg": [
-        { "handling": "krav", "spor": "vederlag", "belop": 100000, "navn": "K-v1" },
-        { "handling": "krav", "spor": "frist", "dager": 20, "navn": "K-f1" },
+        {
+          "handling": "krav",
+          "spor": "vederlag",
+          "belop": 100000,
+          "navn": "K-v1"
+        },
+        {
+          "handling": "krav",
+          "spor": "frist",
+          "dager": 20,
+          "navn": "K-f1"
+        },
         {
           "handling": "brev",
           "navn": "D4",
@@ -2043,13 +2055,20 @@
             }
           ]
         },
-        { "handling": "trekk", "spor": "vederlag", "navn": "D5" }
+        {
+          "handling": "trekk",
+          "spor": "vederlag",
+          "navn": "D5"
+        }
       ],
       "kontroller": [
         {
           "etter": 3,
           "rolle": "mal",
-          "kilde": ["MM-U34", "KA-U11"],
+          "kilde": [
+            "MM-U34",
+            "KA-U11"
+          ],
           "forventet": {
             "enighet.frist.virkning": "virksom",
             "kravene_avgjort": false,
@@ -2069,7 +2088,9 @@
             "OV-U5",
             "OV-U4",
             "OV-U144",
-            "OV-U150"
+            "OV-U150",
+            "VS-U146",
+            "VS-U167"
           ],
           "forventet": {
             "avvist": false,
@@ -2096,7 +2117,31 @@
               "revidere:forhold",
               "revidere:frist",
               "registrere_brev",
-              "sende_innlegg"
+              "sende_innlegg",
+              "svare:K-v1"
+            ]
+          }
+        },
+        {
+          "etter": 4,
+          "rolle": "mal",
+          "kilde": [
+            "VS-U146",
+            "VS-U167",
+            "MM-U34",
+            "KA-U11"
+          ],
+          "forventet": {
+            "avvist": false
+          },
+          "prov": {
+            "handling": "brev",
+            "svar": [
+              {
+                "spor": "vederlag",
+                "gjelder": "K-v1",
+                "varslet_i_tide": false
+              }
             ]
           }
         }
@@ -2148,30 +2193,66 @@
     },
     {
       "id": "F-MM-EO3",
-      "rader": ["EO-04"],
+      "rader": [
+        "EO-04"
+      ],
       "start": "godkjent_forhold",
       "forslag": "MM-U34 punkt 20: saken kan inngå i en endringsordre også når TE har trukket vederlag og frist. Byggherren kan fortsatt sende et nytt svar på grunnlaget (MM-U34 punkt 11 og 12, EO-U12)",
       "forventningsgrunnlag": "avklart_tolkning",
       "steg": [
-        { "handling": "krav", "spor": "vederlag", "belop": 100000, "navn": "K-v1" },
-        { "handling": "krav", "spor": "frist", "dager": 20, "navn": "K-f1" },
-        { "handling": "trekk", "spor": "vederlag", "navn": "D4" },
-        { "handling": "trekk", "spor": "frist", "navn": "D5" }
+        {
+          "handling": "krav",
+          "spor": "vederlag",
+          "belop": 100000,
+          "navn": "K-v1"
+        },
+        {
+          "handling": "krav",
+          "spor": "frist",
+          "dager": 20,
+          "navn": "K-f1"
+        },
+        {
+          "handling": "trekk",
+          "spor": "vederlag",
+          "navn": "D4"
+        },
+        {
+          "handling": "trekk",
+          "spor": "frist",
+          "navn": "D5"
+        }
       ],
       "kontroller": [
         {
           "etter": 3,
           "rolle": "mal",
-          "kilde": ["KA-U11"],
+          "kilde": [
+            "KA-U11"
+          ],
           "forventet": {
             "kravene_avgjort": false,
-            "handlinger.TE": { "inneholder": ["trekke:frist"] }
+            "handlinger.TE": {
+              "inneholder": [
+                "trekke:frist"
+              ]
+            }
           }
         },
         {
           "etter": 4,
           "rolle": "mal",
-          "kilde": ["MM-U34", "KA-U11", "OV-U7", "AV-587", "OV-U4", "OV-U144", "OV-U150"],
+          "kilde": [
+            "MM-U34",
+            "KA-U11",
+            "OV-U7",
+            "AV-587",
+            "OV-U4",
+            "OV-U144",
+            "OV-U150",
+            "VS-U146",
+            "VS-U167"
+          ],
           "forventet": {
             "avvist": false,
             "kravene_avgjort": true,
@@ -2189,15 +2270,53 @@
               "sende_varsel:34.3.3",
               "sende_varsel:34.4"
             ],
-            "handlinger.BH": ["revidere:forhold", "registrere_brev", "sende_innlegg"]
+            "handlinger.BH": [
+              "revidere:forhold",
+              "registrere_brev",
+              "sende_innlegg",
+              "svare:K-v1"
+            ]
           }
         },
         {
           "etter": 4,
           "rolle": "mal",
-          "kilde": ["MM-U34", "EO-U12", "KA-U11"],
-          "prov": { "handling": "revisjon", "spor": "forhold", "resultat": "avslaatt" },
-          "forventet": { "avvist": false }
+          "kilde": [
+            "MM-U34",
+            "EO-U12",
+            "KA-U11"
+          ],
+          "prov": {
+            "handling": "revisjon",
+            "spor": "forhold",
+            "resultat": "avslaatt"
+          },
+          "forventet": {
+            "avvist": false
+          }
+        },
+        {
+          "etter": 4,
+          "rolle": "mal",
+          "kilde": [
+            "VS-U146",
+            "VS-U167",
+            "MM-U34",
+            "KA-U11"
+          ],
+          "forventet": {
+            "avvist": false
+          },
+          "prov": {
+            "handling": "brev",
+            "svar": [
+              {
+                "spor": "vederlag",
+                "gjelder": "K-v1",
+                "varslet_i_tide": false
+              }
+            ]
+          }
         }
       ]
     },

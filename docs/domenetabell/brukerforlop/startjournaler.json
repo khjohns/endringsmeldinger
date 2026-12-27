@@ -15893,7 +15893,7 @@
           "beskrivelse": "Byggherren har svart på vederlagskravet og tatt stilling til begge varslingsspørsmålene.",
           "versjon": 7,
           "forstaaelse": [
-            "Svaret tar stilling til varslene kravet bygger på."
+            "Svaret tar stilling til begge varslene kravet viser til i det samme dokumentet."
           ],
           "neste": null
         }
@@ -16265,7 +16265,7 @@
           "sak_id": "14fac519-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 5,
-          "tidsstempel": "2026-10-01T08:05:00.000Z",
+          "tidsstempel": "2026-10-01T08:06:00.000Z",
           "aktor_id": "bh",
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
@@ -16355,11 +16355,11 @@
           }
         },
         {
-          "event_id": "14fac519-0000-4000-8000-00000000001c",
+          "event_id": "14fac519-0000-4000-8000-00000000001d",
           "sak_id": "14fac519-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 6,
-          "tidsstempel": "2026-10-01T08:06:00.000Z",
+          "tidsstempel": "2026-10-01T08:07:00.000Z",
           "aktor_id": "te",
           "aktor_rolle": "TE",
           "aktor_team_id": "team-te",
@@ -16368,18 +16368,18 @@
           "data": {
             "krav": [
               {
-                "id": "14fac519-0000-4000-8000-00000000001d",
+                "id": "14fac519-0000-4000-8000-00000000001e",
                 "spor": "vederlag",
                 "kravposter": [
                   {
-                    "id": "14fac519-0000-4000-8000-00000000001e",
+                    "id": "14fac519-0000-4000-8000-000000000020",
                     "betegnelse": "P1",
                     "beskrivelse": "Kravposten i bevis-saken",
                     "oppgjoersform": "tilbud",
                     "beloep": 150000
                   },
                   {
-                    "id": "14fac519-0000-4000-8000-00000000001f",
+                    "id": "14fac519-0000-4000-8000-000000000021",
                     "betegnelse": "P2",
                     "beskrivelse": "Den særskilte kravposten i bevis-saken",
                     "saerskilt": "produktivitet",
@@ -16399,12 +16399,23 @@
                       }
                     ]
                   }
+                ],
+                "viser_til": [
+                  {
+                    "id": "14fac519-0000-4000-8000-00000000001f",
+                    "hjemmel": "34.1.2",
+                    "henvisning": {
+                      "dokument": "14fac519-0000-4000-8000-000000000011",
+                      "element": "14fac519-0000-4000-8000-000000000013",
+                      "dato": "2026-09-30"
+                    }
+                  }
                 ]
               }
             ],
             "brevtekst": [
               {
-                "gjelder": "14fac519-0000-4000-8000-00000000001d",
+                "gjelder": "14fac519-0000-4000-8000-00000000001e",
                 "punkt": "forholdet",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -16462,7 +16473,7 @@
                 "laast": "1 Forholdet\n\nPåberopt i Brev 1 av 1. oktober 2026\n\nForholdet Svikt i byggherrens prosjektering (NS 8407 punkt 24.1)\n\nTidligere svar I brev 2 av 1. oktober 2026 svarte byggherren at byggherren har risikoen for forholdet."
               },
               {
-                "gjelder": "14fac519-0000-4000-8000-00000000001d",
+                "gjelder": "14fac519-0000-4000-8000-00000000001e",
                 "punkt": "34.1.2",
                 "overskrift": "2 Varsler",
                 "oppbygning": {
@@ -16474,16 +16485,27 @@
                       "tekst": [
                         {
                           "art": "tekst",
-                          "tekst": "Totalentreprenøren varsler krav om justering av vederlaget (punkt 34.1.2 annet ledd)."
+                          "tekst": "Totalentreprenøren varslet i "
+                        },
+                        {
+                          "art": "brevhenvisning",
+                          "tekst": "totalentreprenørens e-post av 30. september 2026",
+                          "kilde": {
+                            "dokument": "14fac519-0000-4000-8000-000000000011"
+                          }
+                        },
+                        {
+                          "art": "tekst",
+                          "tekst": " krav om justering av vederlaget (punkt 34.1.2 annet ledd)."
                         }
                       ]
                     }
                   ]
                 },
-                "laast": "2 Varsler\n\nTotalentreprenøren varsler krav om justering av vederlaget (punkt 34.1.2 annet ledd)."
+                "laast": "2 Varsler\n\nTotalentreprenøren varslet i totalentreprenørens e-post av 30. september 2026 krav om justering av vederlaget (punkt 34.1.2 annet ledd)."
               },
               {
-                "gjelder": "14fac519-0000-4000-8000-00000000001d",
+                "gjelder": "14fac519-0000-4000-8000-00000000001e",
                 "punkt": "P2:34.1.3",
                 "oppbygning": {
                   "art": "blankett",
@@ -16521,7 +16543,7 @@
                 "laast": "Totalentreprenøren varslet i totalentreprenørens e-post av 30. september 2026 særskilt krav om justering av vederlaget for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid i P2 (punkt 34.1.3 annet og tredje ledd). Varselet gjelder utgiftene «Utgiftene i bevis-saken». Totalentreprenøren oppgir å ha blitt klar over at utgiftene ville påløpe 28. september 2026."
               },
               {
-                "gjelder": "14fac519-0000-4000-8000-00000000001d",
+                "gjelder": "14fac519-0000-4000-8000-00000000001e",
                 "punkt": "vederlagsjustering",
                 "overskrift": "3 Vederlagsjustering",
                 "oppbygning": {
@@ -16749,11 +16771,11 @@
           }
         },
         {
-          "event_id": "14fac519-0000-4000-8000-00000000002e",
+          "event_id": "14fac519-0000-4000-8000-000000000030",
           "sak_id": "14fac519-0000-4000-8000-000000000001",
           "event_type": "dokument_registrert",
           "versjon": 7,
-          "tidsstempel": "2026-10-01T08:08:00.000Z",
+          "tidsstempel": "2026-10-01T08:09:00.000Z",
           "aktor_id": "bh",
           "aktor_rolle": "BH",
           "aktor_team_id": "team-bh",
@@ -16762,51 +16784,51 @@
           "data": {
             "svar": [
               {
-                "id": "14fac519-0000-4000-8000-00000000002f",
+                "id": "14fac519-0000-4000-8000-000000000031",
                 "spor": "vederlag",
-                "gjelder": "14fac519-0000-4000-8000-00000000001d",
+                "gjelder": "14fac519-0000-4000-8000-00000000001e",
                 "paaberopelse": "14fac519-0000-4000-8000-000000000006",
                 "standpunkter": [
                   {
-                    "id": "14fac519-0000-4000-8000-000000000028",
+                    "id": "14fac519-0000-4000-8000-00000000002a",
                     "art": "rettidighet",
-                    "gjelder": "14fac519-0000-4000-8000-00000000001d",
+                    "gjelder": "14fac519-0000-4000-8000-00000000001f",
                     "hjemmel": "34.1.2",
                     "i_tide": true
                   },
                   {
-                    "id": "14fac519-0000-4000-8000-000000000029",
+                    "id": "14fac519-0000-4000-8000-00000000002b",
                     "art": "oppgjoersform",
-                    "gjelder": "14fac519-0000-4000-8000-00000000001e",
+                    "gjelder": "14fac519-0000-4000-8000-000000000020",
                     "kravets_form": "tilbud",
                     "godkjenner": "tilbud"
                   },
                   {
-                    "id": "14fac519-0000-4000-8000-00000000002a",
+                    "id": "14fac519-0000-4000-8000-00000000002c",
                     "art": "beloep",
                     "beloep": 150000,
-                    "gjelder": "14fac519-0000-4000-8000-00000000001e"
+                    "gjelder": "14fac519-0000-4000-8000-000000000020"
                   },
                   {
-                    "id": "14fac519-0000-4000-8000-00000000002b",
+                    "id": "14fac519-0000-4000-8000-00000000002d",
                     "art": "rettidighet",
-                    "gjelder": "14fac519-0000-4000-8000-00000000001f",
+                    "gjelder": "14fac519-0000-4000-8000-000000000021",
                     "hjemmel": "34.1.3",
                     "i_tide": false,
                     "begrenset_beloep": 10000
                   },
                   {
-                    "id": "14fac519-0000-4000-8000-00000000002c",
+                    "id": "14fac519-0000-4000-8000-00000000002e",
                     "art": "oppgjoersform",
-                    "gjelder": "14fac519-0000-4000-8000-00000000001f",
+                    "gjelder": "14fac519-0000-4000-8000-000000000021",
                     "kravets_form": "tilbud",
                     "godkjenner": "tilbud"
                   },
                   {
-                    "id": "14fac519-0000-4000-8000-00000000002d",
+                    "id": "14fac519-0000-4000-8000-00000000002f",
                     "art": "beloep",
                     "beloep": 30000,
-                    "gjelder": "14fac519-0000-4000-8000-00000000001f"
+                    "gjelder": "14fac519-0000-4000-8000-000000000021"
                   }
                 ],
                 "regelversjon": 0,
@@ -16815,7 +16837,7 @@
             ],
             "brevtekst": [
               {
-                "gjelder": "14fac519-0000-4000-8000-00000000002f",
+                "gjelder": "14fac519-0000-4000-8000-000000000031",
                 "punkt": "forholdet",
                 "overskrift": "1 Forholdet",
                 "oppbygning": {
@@ -16849,7 +16871,7 @@
                 "laast": "1 Forholdet\n\nTidligere svar I brev 2 av 1. oktober 2026 svarte byggherren at byggherren har risikoen for forholdet."
               },
               {
-                "gjelder": "14fac519-0000-4000-8000-00000000002f",
+                "gjelder": "14fac519-0000-4000-8000-000000000031",
                 "punkt": "vederlagsjustering",
                 "overskrift": "2 Vederlagsjustering",
                 "oppbygning": {
@@ -17222,7 +17244,7 @@
                 "laast": "2 Vederlagsjustering\n\nNr.\tKravpost\tKrevd\tGodkjent\nP1\tKravposten i bevis-saken\t150 000 kr\t150 000 kr\nP2\tDen særskilte kravposten i bevis-saken Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd\t40 000 kr\tHvis innsigelsen etter punkt 34.1.3 fører frem: 10 000 kr\n\tSum med fast beløp hvis innsigelsene fører frem\t190 000 kr\t160 000 kr\n\nP1\tKravposten i bevis-saken\tSpesifisert tilbud\tKrevd 150 000 kr\n\nOppgjør Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.\n\nGodkjent beløp 150 000 kr\n\nP2\tDen særskilte kravposten i bevis-saken Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd\tSpesifisert tilbud\tKrevd 40 000 kr\n\nVarsel om nedsatt produktivitet eller forstyrrelser punkt 34.1.3 tredje ledd Byggherren gjør gjeldende at varselet om «Utgiftene i bevis-saken» i totalentreprenørens e-post av 30. september 2026 kom for sent og at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet.\n\nTotalentreprenøren oppgir å ha blitt klar over at utgiftene ville påløpe 28. september 2026. Varselet ble gitt om «Utgiftene i bevis-saken» i totalentreprenørens e-post av 30. september 2026.\n\nOppgjør Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.\n\nGodkjent beløp hvis innsigelsen etter punkt 34.1.3 fører frem 10 000 kr\n\nGodkjent beløp hvis innsigelsen etter punkt 34.1.3 ikke fører frem 30 000 kr"
               },
               {
-                "gjelder": "14fac519-0000-4000-8000-00000000002f",
+                "gjelder": "14fac519-0000-4000-8000-000000000031",
                 "punkt": "forbehold",
                 "overskrift": "3 Forbehold",
                 "oppbygning": {
@@ -17327,8 +17349,8 @@
                         "art": "brevhenvisning",
                         "tekst": "K201-KOE-017-04 av 1. oktober 2026",
                         "kilde": {
-                          "dokument": "14fac519-0000-4000-8000-00000000001c",
-                          "element": "14fac519-0000-4000-8000-00000000001d"
+                          "dokument": "14fac519-0000-4000-8000-00000000001d",
+                          "element": "14fac519-0000-4000-8000-00000000001e"
                         }
                       }
                     ]
@@ -18272,7 +18294,7 @@
     {
       "id": "BF-49",
       "tittel": "Partene legger til korrespondanse sendt utenfor løsningen",
-      "brukerhistorie": "En part legger til i saken et brev, en e-post, et møtereferat eller et annet dokument partene har sendt hverandre utenfor løsningen, med typen, avsenderen, datoen, dokumentet og beskrivelsen, og sier hva det er etter kontrakten: dokumentasjon, varsel, krav, svar eller aksept. Avsenderen får samme virkning som om det var sendt fra løsningen, med datoen det ble sendt. BH legger til et svar på vederlaget som ikke sier noe om varselet der BHs innsigelse står, uten at svaret får innsigelsen som eget utsagn.",
+      "brukerhistorie": "En part legger til i saken et brev, en e-post, et møtereferat eller et annet dokument partene har sendt hverandre utenfor løsningen, med typen, avsenderen, datoen, dokumentet og beskrivelsen, og sier hva det er etter kontrakten: dokumentasjon, varsel, krav, svar eller aksept. Dokumentet har datoen det ble sendt og endrer ikke utfallet. BH legger til et svar på vederlaget som ikke sier noe om varselet der BHs innsigelse står, uten at svaret får innsigelsen som eget utsagn.",
       "aktoerer": {
         "TE": {
           "aktor_id": "te",
@@ -18314,7 +18336,7 @@
         },
         {
           "id": "bh-svarer-med-innsigelsen-som-staar",
-          "beskrivelse": "BH har i innlegget på dokumentet gjort gjeldende at varselet etter punkt 34.3.3 kom for sent. TE har sendt et nytt krav i det neste kravet, der den nye kravposten viser til varselet. BH legger til e-posten 10.10.2026 som svar (variant C).",
+          "beskrivelse": "BH har i innlegget på dokumentet gjort gjeldende at varselet etter punkt 34.3.3 kom for sent. TE har sendt et nytt krav i brev 5, der den nye kravposten viser til varselet. BH legger til e-posten 10.10.2026 som svar (variant C).",
           "versjon": 8,
           "forstaaelse": [
             "BH ser svarskjemaet med e-posten i et kort, uten begrunnelsen og utdypningen (U-6).",

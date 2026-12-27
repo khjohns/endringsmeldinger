@@ -11,6 +11,7 @@ import { partensTekster } from '../../kjerne/format/blanketten.ts';
 import { utledJournal } from '../../kjerne/kommandoer/skriving.ts';
 import type { Avsnitt, Journalrad } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
+import { kravposterI } from '../../kjerne/spor/vederlag/format.ts';
 import { bygg } from '../../kjerne/tester/baner.ts';
 import { minnebane } from '../../kjerne/tester/bane.ts';
 import { sakskodeFra } from '../../kjerne/tester/brukerforloep.ts';
@@ -134,14 +135,25 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('forløp A–E gjennom testbasen', () => 
         varslingsplikt: true,
         godkjenner: { resultat: 'avslaatt' },
       });
-      expect(kravsvar.every((s) => typeof s.beslutningsgrunnlag === 'object')).toBe(true);
-      expect(utledJournal(etter, KJERNE).forstaatt).toBe(true);
+      const u = utledJournal(etter, KJERNE);
+      expect(u.forstaatt).toBe(true);
+      expect(kravsvar.map((s) => u.svar[s.id as string].svar.beslutningsgrunnlag)).toMatchObject([
+        {
+          regelversjon: KJERNE.regler.versjon,
+          linje: 'Byggherrens standpunkt: subsidiært godkjent med 60 000 kr.',
+        },
+        {
+          regelversjon: KJERNE.regler.versjon,
+          linje:
+            'Byggherrens standpunkt: subsidiært fremdriften er hindret av forholdet (punkt 33.1), godkjent med 20 dager for frist Sluttfristen.',
+        },
+      ]);
     }
   );
 
   it('varselet etter punkt 34.4, sendt og i et dokument, lagres og leses igjen, og kravposten viser til varselet den velger (OV-U150 punkt 1, VS-U48, VS-U52, VS-U55, VS-U87 punkt 23)', async () => {
     const bane = await basebane(o);
-    await bygg(bane, [
+    const k = await bygg(bane, [
       { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring' },
       { handling: 'varsel', spor: 'vederlag', hjemmel: '34.4', arbeid: 'Pumping', navn: 'V' },
       { handling: 'varsel', spor: 'vederlag', hjemmel: '34.4', sendt: '2026-09-10' },
@@ -158,6 +170,15 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('forløp A–E gjennom testbasen', () => 
     expect(u.dokumentene.map((d) => d.innhold)).toMatchObject([
       [{ avsender: 'TE', art: 'varsel', hjemmel: '34.4' }],
     ]);
+    const post = kravposterI(u.spor.vederlag.gjeldendeKrav!)[0];
+    expect(post.varsler).toEqual([
+      {
+        id: k.navn.id('V#varsel'),
+        hjemmel: '34.4',
+        henvisning: { hendelse: k.navn.id('V'), dato: '2026-09-20' },
+        gjelder: 'Pumping',
+      },
+    ]);
     const kravet = lest.at(-1)!.data as { brevtekst: { laast: string }[] };
     expect(kravet.brevtekst.map((a) => a.laast).join(' ')).toContain(
       'Regningsarbeid punkt\u00a034.4\tEtter regning'
@@ -165,7 +186,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('forløp A–E gjennom testbasen', () => 
     expect(kravet.brevtekst.map((a) => a.laast).join(' ')).not.toContain('Kravet er varsel');
     // VS-U87 punkt 23: kravet viser til varselet TE valgte, sendt fra løsningen.
     expect(kravet.brevtekst.map((a) => a.laast).join(' ')).toContain(
-      'at arbeidet i P1 utføres som regningsarbeid (punkt\u00a034.4). Varselet gjelder arbeidet «Pumping».'
+      'Totalentreprenøren varslet i brev 2 av 20. september 2026 at arbeidet i P1 utføres som regningsarbeid (punkt\u00a034.4). Varselet gjelder «Pumping».'
     );
   });
 
@@ -293,7 +314,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('forløp A–E gjennom testbasen', () => 
     const bane = await basebane(o);
     const k = await bygg(bane, [
       { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring' },
-      { handling: 'krav', spor: 'vederlag', belop: 120000, produktivitet: 40000 },
+      { handling: 'krav', spor: 'vederlag', belop: 120000, produktivitet: 40000, navn: 'K-v1' },
     ]);
     const plan = randomUUID();
     const journal = await bane.journal();
@@ -311,14 +332,15 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('forløp A–E gjennom testbasen', () => 
     expect(u.forstaatt).toBe(true);
     expect(u.begrensninger).toEqual([]);
     const kravet = lest.at(-1)!.data as {
-      krav: { trekker_saerskilt?: string[]; saerskilt?: unknown }[];
+      krav: { trekker?: string[]; kravposter: { id: string; saerskilt?: unknown }[] }[];
       brevtekst: { punkt?: string; laast: string }[];
       dokumentasjon: { vedlegg_id: string }[];
     };
-    expect(kravet.krav[0]!.trekker_saerskilt).toEqual(['produktivitet']);
-    expect(kravet.krav[0]!.saerskilt).toBeUndefined();
-    expect(kravet.brevtekst.find((a) => a.punkt === 'produktivitet')?.laast).toContain(
-      'Totalentreprenøren trekker kravet om særskilt justering av vederlaget'
+    expect(kravet.krav[0]!.trekker).toEqual([k.navn.id('K-v1#P2')]);
+    expect(kravet.krav[0]!.kravposter.map((p) => p.id)).toEqual([k.navn.id('K-v1#P1')]);
+    expect(kravet.krav[0]!.kravposter[0].saerskilt).toBeUndefined();
+    expect(kravet.brevtekst.find((a) => a.punkt === 'P2')?.laast).toBe(
+      'Totalentreprenøren trekker kravet i P2 Den særskilte kravposten i bevis-saken, fremsatt i brev 2 av 20. september 2026.'
     );
     expect(kravet.dokumentasjon.map((v) => v.vedlegg_id)).toEqual([plan]);
   });

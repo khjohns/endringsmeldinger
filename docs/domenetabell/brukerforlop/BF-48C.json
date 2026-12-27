@@ -54,7 +54,14 @@
         "klar_over_utgiftene": "2026-09-28"
       },
       "navn": "K-v1",
-      "belop": 150000
+      "belop": 150000,
+      "viser_til": [
+        {
+          "varsel": "V1#varsel",
+          "dokument": "V1",
+          "dato": "2026-09-30"
+        }
+      ]
     },
     {
       "handling": "brev",
@@ -142,6 +149,28 @@
             "dato_som_gjelder.V1": "2026-09-30",
             "gjeldende_krav.vederlag": null
           }
+        },
+        {
+          "rolle": "mal",
+          "kilde": [
+            "OV-U150",
+            "VS-U146"
+          ],
+          "prov": {
+            "handling": "brev",
+            "svar": [
+              {
+                "spor": "vederlag",
+                "gjelder": "V1#varsel",
+                "varslet_i_tide": true,
+                "hovedkrav_varslet_i_tide": false
+              }
+            ]
+          },
+          "forventet": {
+            "avvist": true,
+            "regel": "INGEN_VARSEL"
+          }
         }
       ],
       "forstaaelse": [
@@ -166,7 +195,12 @@
           ],
           "forventet": {
             "forstaatt": true,
-            "gjeldende_svar.vederlag": null
+            "gjeldende_svar.vederlag": null,
+            "innlegg.D-varsel": {
+              "gjelder": "V1",
+              "laast": "Byggherren viser til totalentreprenørens e-post av 30. september 2026:",
+              "utdypning": "Det særskilte varselet kom i tide, men varselet etter punkt 34.1.2 kom for sent."
+            }
           }
         }
       ],
@@ -197,6 +231,15 @@
               ]
             },
             "varselvalg.K-v1": [
+              {
+                "id": "K-v1#34.1.2",
+                "hjemmel": "34.1.2",
+                "henvisning": {
+                  "dokument": "V1",
+                  "dato": "2026-09-30",
+                  "element": "V1#varsel"
+                }
+              },
               {
                 "id": "V1#varsel",
                 "hjemmel": "34.1.3",
@@ -248,14 +291,14 @@
           "forventet": {
             "gjeldende_svar.vederlag": "S-v1",
             "standpunkt.S-v1.rettidighet.hjemmel": "34.1.2",
-            "standpunkt.S-v1.rettidighet.gjelder": "K-v1",
+            "standpunkt.S-v1.rettidighet.gjelder": "K-v1#34.1.2",
             "standpunkt.S-v1.rettidighet.iTide": true
           }
         }
       ],
       "forstaaelse": [
         {
-          "tekst": "Svaret tar stilling til varslene kravet bygger på.",
+          "tekst": "Svaret tar stilling til begge varslene kravet viser til i det samme dokumentet.",
           "kilde": [
             "VS-U164"
           ]
