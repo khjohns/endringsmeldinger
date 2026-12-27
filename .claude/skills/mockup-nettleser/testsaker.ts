@@ -12,15 +12,16 @@
  */
 
 import { createRequire } from 'node:module';
-import type { Forloep } from '../../../kjerne/tester/kjoerer.ts';
+import type { Forloep, Kjoering } from '../../../kjerne/tester/kjoerer.ts';
 import type { Handling } from '../../../kjerne/tester/klient.ts';
+import { FORLOEPENE } from './forloepene.ts';
 import { aapneFraKoen, bildene, sendBrevet } from './godkjenningside.ts';
 
 /** Siden for én part i nettleseren, med det testsakene bruker av Playwright. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Side = any;
+export type Side = any;
 
-type Nettleseren = {
+export type Nettleseren = {
   te: Side;
   bh: Side;
   godkjenner: Side;
@@ -34,6 +35,10 @@ type Nettleseren = {
   send: (handling: Handling) => Promise<void>;
   /** Legger fram svaret, lar godkjenneren sende det og åpner saken på nytt for byggherren. */
   sendSvaret: () => Promise<void>;
+  /** Et kall til serveren som parten: `POST` med `kropp`, ellers `GET`. */
+  kall: (part: 'TE' | 'BH', sti: string, kropp?: unknown) => Promise<{ status: number; kropp: unknown }>;
+  /** Kjøringen for en sak som er opprettet i nettleseren, uten navnene på brevene i den. */
+  iSaken: (sak: string) => Promise<Kjoering>;
   /** Retter datoen for overtakelsesfristen i kontrakten, som i driften. */
   rettOvertakelsesfristen: (dato: string) => Promise<void>;
 };
@@ -164,15 +169,16 @@ async function tidslinjaHar(side: Side, forventet: string[]) {
     if (!teksten.includes(f)) throw new Error(`Tidslinja mangler «${f}»: ${teksten}`);
 }
 
-/** Et svar fra byggherren sendt utenfor løsningen og lagt til som en e-post. */
-const svarLagtTil = (navn: string, sendt: string, svar: Record<string, unknown>): Handling => ({
+/** Et svar fra byggherren fra løsningen. */
+const svaret = (navn: string, svar: Record<string, unknown>): Handling => ({
   handling: 'brev',
   navn,
-  sendt,
-  korrespondansetype: 'e_post',
-  beskrivelse: 'Svar fra byggherren',
   svar: [svar],
 });
+
+/** Kalenderdagene fra `dato` til i dag, slik datoradene viser dem. */
+const kalenderdagerSiden = (dato: string): string =>
+  `${Math.round((Date.parse(dagenIOslo()) - Date.parse(dato)) / 86_400_000)} kalenderdager`;
 
 /** Referatet fra et byggemøte, lagt til i sporet for fristforlengelsen. */
 const referatLagtTil = (navn: string, sendt: string, nr: number): Handling => ({
@@ -367,6 +373,7 @@ const innsigelsenIForholdet = (
 });
 
 export const TESTSAKER: Record<string, Testsak> = {
+  ...FORLOEPENE,
   'innsigelsen-ved-paalegg': innsigelsenIForholdet(
     'Pålegg om lengre peler',
     'endring',
@@ -2917,166 +2924,6 @@ export const TESTSAKER: Record<string, Testsak> = {
       }
     },
   },
-  'eldre-krav': {
-    tittel: 'Riving og montering i akse B',
-    formaal:
-      '#2011: kravskjemaet for et vederlagskrav lagt til, sendt før det siste kravet i sporet (OV-U118, OV-U119).',
-    spor: 'vederlag',
-    steg: [
-      // Påberopelsen og det første kravet er lagt til med datoer før kravet fra løsningen.
-      {
-        handling: 'krav',
-        spor: 'forhold',
-        underkategori: 'irregulaer_endring',
-        navn: 'K-g1',
-        sendt: '2026-09-01',
-        dato: '2026-08-25',
-      },
-      {
-        handling: 'krav',
-        spor: 'vederlag',
-        navn: 'K-v1',
-        sendt: '2026-09-05',
-        kravposter: [
-          { oppgjoersform: 'tilbud', belop: 60000 },
-          { oppgjoersform: 'tilbud', belop: 10000 },
-        ],
-      },
-      // P1 står, P2 trekkes og P3 er ny.
-      {
-        handling: 'krav',
-        spor: 'vederlag',
-        navn: 'K-v2',
-        kravposter: [
-          { post: 'P1', oppgjoersform: 'tilbud', belop: 60000 },
-          { oppgjoersform: 'tilbud', belop: 40000 },
-        ],
-        trekker: ['P2'],
-      },
-    ],
-    // TE legger til et krav sendt 10.09, mellom K-v1 og K-v2. Skjemaet har P1 og P2 fra K-v1, og en
-    // ny kravpost kan oppgis som P3 (OV-U119). P2 trekkes, og kravet legges til gjennom serveren.
-    async iNettleseren({ te, saksrute, ut }) {
-      await te.goto(saksrute);
-      await te.getByRole('button', { name: 'Legg til korrespondanse' }).click({ timeout: 30_000 });
-      await te.getByRole('radio', { name: 'E-post' }).check();
-      await te.getByRole('radio', { name: 'Totalentreprenøren', exact: true }).check();
-      await te.getByLabel('Datoen det ble sendt').fill('2026-09-10');
-      await te.locator('input[type=file]').setInputFiles({
-        name: 'kravet.pdf',
-        mimeType: 'application/pdf',
-        buffer: Buffer.from('%PDF-1.4\n%%EOF\n'),
-      });
-      await te.getByText('kravet.pdf').waitFor({ timeout: 30_000 });
-      await te.getByRole('textbox', { name: /Kort beskrivelse/ }).fill('Kravet om riving.');
-      await te.getByRole('radio', { name: /^Dokumentasjon/ }).check();
-      await te.setViewportSize({ width: 390, height: 844 });
-      await te.getByRole('group', { name: /^Gjelder/ }).screenshot({ path: `${ut}/korrespondanse-gjelder-390.png` });
-      await te.setViewportSize({ width: 1440, height: 900 });
-      await te.getByRole('radio', { name: 'Krav', exact: true }).check();
-      await te.getByRole('button', { name: 'Gå videre' }).click();
-      await te.getByText(/^Kravpostene er hentet fra /).waitFor({ timeout: 10_000 });
-      const postene = te.getByRole('region', { name: /^Vederlagsjustering/ });
-      const linjer = await postene.getByRole('heading', { level: 4 }).allInnerTexts();
-      console.log(`TE  kravpostene i skjemaet: ${linjer.join(' | ')}`);
-      if (linjer.some((l: string) => l.includes('P3')))
-        throw new Error('Skjemaet for kravet sendt før K-v2 har P3 fra K-v2 (OV-U118)');
-      await te.screenshot({ path: `${ut}/eldre-krav-skjema.png`, fullPage: true });
-      await te.getByRole('button', { name: 'Endre P2' }).click();
-      await te.getByRole('button', { name: 'Trekk P2' }).click();
-      await te.getByRole('button', { name: 'Legg til kravpost' }).click();
-      const samme = te.getByRole('group', { name: /^Er dette en kravpost i et annet krav i saken\?/ });
-      await samme.getByRole('radio', { name: /^Ja, P3 · / }).check();
-      await te.getByRole('radio', { name: /^Fast sum/ }).check();
-      await te.getByRole('textbox', { name: /^Beløpet du krever/ }).fill('30000');
-      await kontrollerAxe(te, 'skjemaet med valget');
-      await samme.scrollIntoViewIfNeeded();
-      await te.screenshot({ path: `${ut}/eldre-krav-samme-kravpost.png`, fullPage: true });
-      await te.setViewportSize({ width: 390, height: 844 });
-      await samme.scrollIntoViewIfNeeded();
-      await te.screenshot({ path: `${ut}/eldre-krav-samme-kravpost-390.png`, fullPage: true });
-      await te.setViewportSize({ width: 1440, height: 900 });
-      await te.getByRole('button', { name: 'Ferdig' }).click();
-      await te.getByRole('button', { name: 'Legg til kravet' }).first().click();
-      await te.getByText('Kravet er lagt til.').waitFor({ timeout: 30_000 });
-      await te.screenshot({ path: `${ut}/eldre-krav-lagt-til.png`, fullPage: true });
-    },
-  },
-  'eldre-krav-rettet-kravversjon': {
-    tittel: 'Riving i kjelleren',
-    formaal:
-      '#2766 punkt 2: kravversjonen i rekken rettes til før det eldre kravet og blir varselet for P1 etter vilkår 4 (A2 i #2509, MM-U63). Svarskjemaet viser den rettede datoen for kravet ved spørsmålet om varselet.',
-    spor: 'vederlag',
-    steg: [
-      {
-        handling: 'krav',
-        spor: 'forhold',
-        hovedkategori: 'endring',
-        underkategori: 'irregulaer_endring',
-        navn: 'K-g1',
-        dato: '2026-09-01',
-        utdypning: 'Byggherren har pålagt riving av en vegg i kjelleren.',
-      },
-      {
-        handling: 'krav',
-        spor: 'vederlag',
-        navn: 'K-v1',
-        sendt: '2026-09-10',
-        kravposter: [{ oppgjoersform: 'regningsarbeid' }],
-      },
-      {
-        handling: 'krav',
-        spor: 'vederlag',
-        navn: 'K-v0',
-        sendt: '2026-09-06',
-        kravposter: [{ post: 'P1', oppgjoersform: 'regningsarbeid' }],
-      },
-      { handling: 'retting', gjelder: 'K-v1', dato: '2026-09-05' },
-    ],
-    async iNettleseren({ bh, saksrute, ut }) {
-      await bh.goto(saksrute);
-      await bh.getByRole('button', { name: 'Svar på kravet' }).click({ timeout: 30_000 });
-      const linjen = bh.getByText(/ 5\. september 2026/).first();
-      await linjen.waitFor({ timeout: 10_000 });
-      console.log(`BH  datoen ved varselet for P1: ${await linjen.innerText()}`);
-      await linjen.scrollIntoViewIfNeeded();
-      await bh.screenshot({ path: `${ut}/eldre-krav-rettet-kravversjon.png` });
-    },
-  },
-  'eldre-krav-varsel': {
-    tittel: 'Regningsarbeid i heissjakt',
-    formaal:
-      '#2394: et eldre vederlagskrav lagt til etter byggherrens innsigelse mot varselet for P1, som blir varselet for posten (OV-U120).',
-    spor: 'vederlag',
-    steg: [
-      {
-        handling: 'krav',
-        spor: 'forhold',
-        hovedkategori: 'endring',
-        underkategori: 'irregulaer_endring',
-        navn: 'K-g1',
-        utdypning: 'Byggherren har pålagt ny utsparing i heissjakten.',
-      },
-      {
-        handling: 'krav',
-        spor: 'vederlag',
-        navn: 'K-v1',
-        kravposter: [{ oppgjoersform: 'regningsarbeid' }],
-      },
-      {
-        handling: 'brev',
-        navn: 'D3',
-        svar: [{ spor: 'vederlag', navn: 'S-v1', kravposter: [{ post: 'P1', varslet_i_tide: false }] }],
-      },
-      {
-        handling: 'krav',
-        spor: 'vederlag',
-        navn: 'K-v0',
-        sendt: '2026-09-16',
-        kravposter: [{ post: 'P1', oppgjoersform: 'regningsarbeid' }],
-      },
-    ],
-  },
   'datoen-korrigert': {
     tittel: 'Endret trappeløsning i trapperom B',
     formaal:
@@ -3088,7 +2935,6 @@ export const TESTSAKER: Record<string, Testsak> = {
         spor: 'forhold',
         underkategori: 'irregulaer_endring',
         navn: 'K-g1',
-        sendt: '2026-09-02',
         dato: '2026-08-30',
       },
       { handling: 'korrigering', dato: '2026-08-24' },
@@ -3096,7 +2942,7 @@ export const TESTSAKER: Record<string, Testsak> = {
     async iNettleseren({ bh, saksrute, ut }) {
       await bh.goto(saksrute);
       await bh.getByRole('button', { name: 'Svar på påberopelsen' }).first().click({ timeout: 30_000 });
-      await datoradene(bh, ['24. august 2026', 'i brev 1', '9 kalenderdager']);
+      await datoradene(bh, ['24. august 2026', 'i brev 2', kalenderdagerSiden('2026-08-24')]);
       await bilderIToBredder(bh, `${ut}/datoen-korrigert`);
       await kontrollerAxe(bh, 'svaret på påberopelsen med den korrigerte datoen');
     },
@@ -3239,13 +3085,12 @@ export const TESTSAKER: Record<string, Testsak> = {
         hovedkategori: 'svikt',
         underkategori: 'grunnforhold',
         navn: 'K-g1',
-        sendt: '2026-06-26',
         dato: '2026-06-23',
       },
-      { handling: 'varsel', spor: 'frist', navn: 'V-f1', sendt: '2026-06-29' },
-      svarLagtTil('D-g1', '2026-07-06', { spor: 'forhold', navn: 'S-g1', resultat: 'godkjent' }),
-      { handling: 'krav', spor: 'frist', navn: 'K-f1', frister: [{ frist_id: 1, dager: 10 }], sendt: '2026-07-13' },
-      svarLagtTil('D-f1', '2026-07-20', {
+      { handling: 'varsel', spor: 'frist', navn: 'V-f1' },
+      svaret('D-g1', { spor: 'forhold', navn: 'S-g1', resultat: 'godkjent' }),
+      { handling: 'krav', spor: 'frist', navn: 'K-f1', frister: [{ frist_id: 1, dager: 10 }] },
+      svaret('D-f1', {
         spor: 'frist',
         navn: 'S-f1',
         varsel_i_tide: true,
@@ -3254,8 +3099,8 @@ export const TESTSAKER: Record<string, Testsak> = {
         frister: [{ dager: 4 }],
       }),
       referatLagtTil('R1', '2026-07-27', 11),
-      { handling: 'krav', spor: 'frist', navn: 'K-f2', frister: [{ frist_id: 1, dager: 14 }], sendt: '2026-08-03' },
-      svarLagtTil('D-f2', '2026-08-10', {
+      { handling: 'krav', spor: 'frist', navn: 'K-f2', frister: [{ frist_id: 1, dager: 14 }] },
+      svaret('D-f2', {
         spor: 'frist',
         navn: 'S-f2',
         varsel_i_tide: true,
@@ -3264,8 +3109,8 @@ export const TESTSAKER: Record<string, Testsak> = {
         frister: [{ dager: 6 }],
       }),
       referatLagtTil('R2', '2026-08-21', 13),
-      { handling: 'krav', spor: 'frist', navn: 'K-f3', frister: [{ frist_id: 1, dager: 18 }], sendt: '2026-08-31' },
-      svarLagtTil('D-f3', '2026-09-07', {
+      { handling: 'krav', spor: 'frist', navn: 'K-f3', frister: [{ frist_id: 1, dager: 18 }] },
+      svaret('D-f3', {
         spor: 'frist',
         navn: 'S-f3',
         varsel_i_tide: true,
@@ -3274,7 +3119,7 @@ export const TESTSAKER: Record<string, Testsak> = {
         frister: [{ dager: 8 }],
       }),
       referatLagtTil('R3', '2026-09-09', 14),
-      { handling: 'krav', spor: 'frist', navn: 'K-f4', frister: [{ frist_id: 1, dager: 20 }], sendt: '2026-09-14' },
+      { handling: 'krav', spor: 'frist', navn: 'K-f4', frister: [{ frist_id: 1, dager: 20 }] },
       { handling: 'korrigering', dato: '2026-06-22' },
     ],
     async iNettleseren({ bh, saksrute, ut }) {
