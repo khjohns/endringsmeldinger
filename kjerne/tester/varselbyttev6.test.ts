@@ -229,3 +229,59 @@ it('bevarer en uttrykkelig akseptfrist og beløpet ved bytte og datoretting', ()
   });
   expect(s.u().forstaatt).toBe(true);
 });
+
+it('retter hvilket varsel etter punkt 34.1.2 nye svar gjelder (MM-U50, VS-U146 punkt 11)', () => {
+  const s = sak();
+  s.send('TE', {
+    ...PAABEROPELSE,
+    innhold: {
+      hovedkategori: 'svikt',
+      underkategori: 'medvirkning',
+      klar_over_forholdet: '2026-09-01',
+    },
+  });
+  const varsler = ['2026-09-20', '2026-09-21'].map((dato) => {
+    const d = s.send('TE', {
+      type: 'registrert_brev',
+      innhold: [{ avsender: 'TE', art: 'varsel', spor: 'vederlag', hjemmel: '34.1.2' }],
+      sendt: dato,
+      ...SOM_BREV,
+      dokumentasjon: [randomUUID()],
+    });
+    return {
+      dokument: d.event_id,
+      dato,
+      varsel: (d.data.innhold as { varsel_id: string }[])[0]!.varsel_id,
+    };
+  });
+  s.send(
+    'TE',
+    vederlagskrav([{ beskrivelse: 'Graving', oppgjoersform: 'tilbud', beloep: 100 }], {
+      viser_til: varsler,
+    })
+  );
+  const svaret = () =>
+    vederlagssvar(
+      s,
+      { P1: { aksepterer: true, vurdering: 'godkjent' } },
+      { hovedkrav_varslet_i_tide: false }
+    );
+  const ref = () =>
+    s
+      .u()
+      .spor.vederlag.gjeldendeSvar!.standpunkter.find(
+        (p) => p.art === 'rettidighet' && p.hjemmel === '34.1.2'
+      )?.gjelder;
+  s.send('BH', { type: 'brev', svar: [svaret()] });
+  const foer = s.u().spor.vederlag.gjeldendeSvar!;
+  expect(ref()).toBe(varsler[0]!.varsel);
+  s.send('TE', { type: 'retting_av_varseldato', varsel: varsler[0]!.varsel, til: '2026-09-22' });
+  expect(ref()).toBe(varsler[0]!.varsel);
+  expect(s.u().varsleneVedSvaret[foer.id]).toContainEqual(
+    expect.objectContaining({ varsel: varsler[0]!.varsel, sendt: '2026-09-20' })
+  );
+  const ny = s.send('BH', { type: 'revisjon', erstatter: foer.id, svar: svaret() });
+  expect(ref()).toBe(varsler[1]!.varsel);
+  expect(laast(ny).join(' ')).toContain('21. september 2026');
+  expect(s.u().forstaatt).toBe(true);
+});
