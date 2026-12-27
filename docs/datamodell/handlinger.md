@@ -68,6 +68,7 @@ Sporets betegnelse (`BETEGNELSER`) og sakens (`Saksbetegnelse`) i [`visning.ts`]
 | Betegnelse | Nivå | Hvem har sagt hva | Kilde | Status |
 | --- | --- | --- | --- | --- |
 | `trukket` | spor | TE har trukket og ikke sendt noe nytt. | KA-U51, OV-U97, OV-U144 | holder |
+| `falt_bort` | spor | Kravet falt bort da TE godtok innsigelsen etter punkt 32.2, og TE har ikke sendt noe nytt. | VS-U146, OV-U97 | holder |
 | `spesifisert_krav_etterspurt` | spor | BH har spurt etter punkt 33.6.2. TE står for tur. | VS-U88, OV-U97 | holder |
 | `venter_paa_svar` | spor | TE har krevd. BH står for tur. | OV-U97 | holder |
 | `paalegg_frafalt` | spor | BH har frafalt pålegget etter punkt 32.3 c. | punkt 32.3, OV-U97 | holder |

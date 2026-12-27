@@ -557,6 +557,13 @@ kilde = ["KA-U51", "OV-U97", "OV-U144"]
 status = "holder"
 
 [[betegnelse]]
+noekkel = "falt_bort"
+nivaa = "spor"
+betydning = "Kravet falt bort da TE godtok innsigelsen etter punkt 32.2, og TE har ikke sendt noe nytt."
+kilde = ["VS-U146", "OV-U97"]
+status = "holder"
+
+[[betegnelse]]
 noekkel = "spesifisert_krav_etterspurt"
 nivaa = "spor"
 betydning = "BH har spurt etter punkt 33.6.2. TE står for tur."

@@ -10,7 +10,7 @@ import { dokumenterI } from '../format/leser.ts';
 import { kravMedVarselendringer } from '../format/varselendringer.ts';
 import { varseletForForholdssvaret } from '../spor/forhold/utledning.ts';
 import { standpunktId } from '../spor/forhold/format.ts';
-import { innsigelseneFoer, innsigelseneISporene } from './innsigelser.ts';
+import { innsigelseneISporene, innsigelserAaSvarePaa } from './innsigelser.ts';
 import { utregningenFraStandpunktene } from '../spor/vederlag/frysing.ts';
 import { lagFraForholdet } from '../spor/forhold/frysing.ts';
 import { svaretPaaForholdet } from './gjeldende.ts';
@@ -88,7 +88,8 @@ function oversettForholdet(svar: Svar, foer: Utledning, regler: Regelsett): Svar
 
 /**
  * VS-U146 punkt 12: et nytt svar uten innsigelsen frafaller den. Der varslingsplikten ikke gjelder,
- * sier svaret ikke noe om varselet, så frafallet leses av innsigelsen som sto før brevet.
+ * sier svaret ikke noe om varselet, så frafallet leses av innsigelsen som sto før brevet, også når varselet er
+ * byttet eller datoen rettet etter den.
  */
 const frafallerInnsigelsen = (
   standpunkter: readonly Standpunkt[],
@@ -96,7 +97,7 @@ const frafallerInnsigelsen = (
   gjelder: string
 ): boolean =>
   !standpunkter.some((p) => p.art === 'rettidighet') &&
-  innsigelseneFoer(foer, 'forhold', gjelder).length > 0;
+  innsigelserAaSvarePaa(foer, 'forhold', gjelder).length > 0;
 
 function kravetMedId(u: Utledning, id: string): Krav | null {
   for (const d of dokumenterI(u.journal)) for (const k of d.krav) if (k.id === id) return k;

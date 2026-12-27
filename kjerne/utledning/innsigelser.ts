@@ -351,6 +351,16 @@ export const innsigelseneFoer = (p: Utledning, spor: Spor, gjelder?: string): In
     v.vurdert?.utfall === 'staar' ? [innsigelsen(v, v.vurdert.innsigelsen)] : []
   );
 
+/** Innsigelsene et «i tide» i et nytt svar er et svar på: de som står, og de som er uavklart. */
+export const innsigelserAaSvarePaa = (
+  p: Utledning,
+  spor: Spor,
+  gjelder?: string
+): InnsigelseFoer[] =>
+  lest(p, spor, gjelder).varslene.flatMap((v) =>
+    v.vurdert ? [innsigelsen(v, v.vurdert.innsigelsen)] : []
+  );
+
 /** Byggherrens tidligere innsigelse ved varselet eller kravposten `gjelder`, som svarskjemaet viser (#3454). */
 export interface TidligereInnsigelse extends UavklartFoer {
   /** `vises`: innsigelsen gjelder ikke varselet eller kravposten (VS-U137 punkt 5 og 6). */

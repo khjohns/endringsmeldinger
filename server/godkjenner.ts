@@ -18,6 +18,7 @@ import { forhaandsvis, forhaandsvistBrev, utledJournal } from '../kjerne/kommand
 import type { Journalrad, Spor, Vedlegg } from '../kjerne/typer.ts';
 import { UgyldigBeloep } from '../kjerne/regler/beloep.ts';
 import { UgyldigVurdering } from '../kjerne/regler/feil.ts';
+import { varsleneEtterDato } from '../kjerne/spor/forhold/utledning.ts';
 import { beggeDelene, varsleneI } from '../kjerne/utledning/bortfallet.ts';
 import type { Utledning } from '../kjerne/utledning/typer.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
@@ -200,8 +201,12 @@ const endretIKortBrev = (u: Utledning, saksversjon: number): Map<Spor, 'endret' 
     u.journal
       .flatMap((h) => (h.art === 'dokument' && h.versjon > saksversjon ? h.dokument.utsagn : []))
       .flatMap((x): [Spor, 'endret' | 'ny_dato'][] => {
-        if (x.art === 'korrigering' || x.art === 'retting_av_varseldato')
-          return [['forhold', 'ny_dato']];
+        if (x.art === 'korrigering') return [['forhold', 'ny_dato']];
+        // Datoen kan også rettes for et varsel påberopelsen ikke lenger bygger på.
+        if (x.art === 'retting_av_varseldato')
+          return varsleneEtterDato(u, u.spor.forhold.gjeldendeKrav).some((v) => v.id === x.varsel)
+            ? [['forhold', 'ny_dato']]
+            : [];
         if (x.art === 'bytte_av_varsel') return [['forhold', 'endret']];
         return x.art === 'kunnskapsdato' ? [['vederlag', 'ny_dato']] : [];
       })

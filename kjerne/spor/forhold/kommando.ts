@@ -29,7 +29,7 @@ import {
   type OppgittDatofelt,
   type VarselIPaaberopelsen,
 } from '../../typer.ts';
-import { innsigelseneFoer } from '../../utledning/innsigelser.ts';
+import { innsigelserAaSvarePaa } from '../../utledning/innsigelser.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
 import type {
   Innhold,
@@ -397,7 +397,7 @@ export function lagIForholdet(utkast: Svarutkast, p: Utledning, regler: Regelset
   const frafalt =
     !varslingsplikt &&
     v.grunnlag_varslet_i_tide === undefined &&
-    innsigelseneFoer(p, 'forhold', krav.id).length > 0;
+    innsigelserAaSvarePaa(p, 'forhold', krav.id).length > 0;
   let n = 0;
   const svar = {
     spor: 'forhold' as const,
