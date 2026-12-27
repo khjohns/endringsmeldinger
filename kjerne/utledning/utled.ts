@@ -54,7 +54,7 @@ import {
 } from '../spor/forhold/utledning.ts';
 import { oversettSvarene } from './oversettelsen.ts';
 import { kontrollerAksepter } from './aksepten.ts';
-import { avslutningeneI, bortfalletVed } from './bortfallet.ts';
+import { avslutningeneI, bortfalletVed, varsleneIKravene } from './bortfallet.ts';
 import { erKravetSelv, kravposterI, vederlagsvarsleneI } from '../spor/vederlag/format.ts';
 import { varseletEtter3412 } from './varslene.ts';
 import {
@@ -266,23 +266,7 @@ function utledSporene(
     for (const v of vederlagsvarsleneI(h.dokument)) {
       const { henvisning } = v;
       varseldatoer.set(v.id, henvisning.dato);
-      if (erKravetSelv(v, h.id) && !plass.has(v.id)) {
-        plasser(v.id, h);
-        if (
-          v.hjemmel !== '34.1.2' &&
-          journal.some(
-            (h) => h.art === 'dokument' && h.dokument.svar.some((s) => s.gjelder === v.id)
-          )
-        )
-          varsler.push({
-            id: v.id,
-            art: 'varsel',
-            hjemmel: v.hjemmel,
-            dokument: h.id,
-            ...(v.gjelder ? { gjelder: v.gjelder } : {}),
-            ...('utgifter' in v && v.utgifter ? { utgifter: v.utgifter } : {}),
-          });
-      }
+      if (erKravetSelv(v, h.id) && !plass.has(v.id)) plasser(v.id, h);
       if (!elementer[v.id])
         registrer(
           v.id,
@@ -448,7 +432,7 @@ function utledSporene(
     svareneSomKontrolleres,
     alleKrav,
     spor,
-    varsler,
+    [...varsler, ...varsleneIKravene(alleKrav.values())],
     besvart,
     stod,
     bakover,

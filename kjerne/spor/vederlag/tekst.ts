@@ -15,7 +15,7 @@ import {
   type Setning,
 } from '../../frosset/blankettdeler.ts';
 import { bestemmelsen, innsigelsesnoekkel } from '../../format/blanketten.ts';
-import { kjenteVarslerISpor } from '../../format/varselendringer.ts';
+import { kjenteVarslerISpor, kravMedVarselendringer } from '../../format/varselendringer.ts';
 import { BREVTEKSTENS_ORDLYD, liste, liten, punktum, skillet, stor } from '../../frosset/ordlyd.ts';
 import { beloep, tilTall, type Oere } from '../../regler/beloep.ts';
 import { varseletForKravposten } from './utledning.ts';
@@ -911,7 +911,13 @@ function hovedvarseletsDel(sammenhengen: Svarsammenhengen): Blankettdel | null {
 function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
   const { j } = b.t;
   const element = j.element(s.gjelder);
-  const krav = element.art === 'krav' && !svaretGjelderEtVarsel(s) ? element.krav : null;
+  const krav =
+    element.art === 'krav' && !svaretGjelderEtVarsel(s)
+      ? kravMedVarselendringer(
+          element.krav,
+          b.t.j.dokumenter.filter((d) => d.id !== b.t.nytt.id)
+        )
+      : null;
   const hoved = hovedvarseletsDel({ s, krav, felles: b.forholdet, b });
   const felles = [...b.forholdet, ...(hoved?.innsigelse ? [hoved.innsigelse] : [])];
   const sammenhengen: Svarsammenhengen = { s, krav, felles, b };

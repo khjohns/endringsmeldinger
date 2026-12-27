@@ -7,6 +7,7 @@ import { beslutningsgrunnlag } from '../frosset/frysing.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import type { Dokument, Krav, Standpunkt, Svar } from '../typer.ts';
 import { dokumenterI } from '../format/leser.ts';
+import { kravMedVarselendringer } from '../format/varselendringer.ts';
 import { varseletForForholdssvaret } from '../spor/forhold/utledning.ts';
 import { standpunktId } from '../spor/forhold/format.ts';
 import { innsigelseneFoer, innsigelseneISporene } from './innsigelser.ts';
@@ -110,7 +111,8 @@ function oversattVederlag(
   forholdet: Svar | undefined,
   svarene: Svar[]
 ): Svar {
-  const krav = kravetMedId(foer, svar.gjelder);
+  const kravet = kravetMedId(foer, svar.gjelder);
+  const krav = kravet && kravMedVarselendringer(kravet, [...dokumenterI(foer.journal)]);
   const paaberopelse = svar.paaberopelse === null ? null : kravetMedId(foer, svar.paaberopelse);
   if (krav?.spor !== 'vederlag' || !paaberopelse || paaberopelse.spor !== 'forhold')
     throw new Uforstaatt('vederlagssvaret viser ikke til et krav og en påberopelse før svaret');
