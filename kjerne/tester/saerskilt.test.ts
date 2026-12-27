@@ -382,7 +382,12 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     produktivitet_godkjent_beloep: 30000,
   };
   const begrenset = { produktivitet_varslet_i_tide: false, produktivitet_begrenset_beloep: 10000 };
-  const vederlagssvar = (s: ReturnType<typeof sak>, vurderinger: Data, resultat?: Data) =>
+  const vederlagssvar = (
+    s: ReturnType<typeof sak>,
+    vurderinger: Data,
+    resultat?: Data,
+    utdypning?: string | null
+  ) =>
     svarUtenSaerskilt(
       'vederlag',
       s.krav('vederlag'),
@@ -392,7 +397,8 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
           (p) => p.saerskilt === 'produktivitet'
         )!.id
       ),
-      resultat
+      resultat,
+      utdypning
     );
   const brevet = (s: ReturnType<typeof sak>, vurderinger: Data, resultat: Data) =>
     s.send('BH', { type: 'brev', svar: [vederlagssvar(s, vurderinger, resultat)] });
