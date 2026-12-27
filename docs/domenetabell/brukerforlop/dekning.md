@@ -517,3 +517,4 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U129](../../plans/vedtak.md#vs-u129) | — | BF-05 start | — |
 | [VS-U137](../../plans/vedtak.md#vs-u137) | — | BF-49 bh-svarer-med-innsigelsen-som-staar, BF-49 bh-svarer-etter-det-eldre-kravet | — |
 | [VS-U146](../../plans/vedtak.md#vs-u146) | BF-48E saken-er-lukket, BF-48E datoen-er-oppgitt-i-en-lukket-sak, BF-50 te-har-lagt-til-varselet-og-kravet, BF-50 datoen-er-rettet-i-en-lukket-sak | BF-08 te-har-mottatt-svaret, BF-48E saken-er-lukket, BF-48E datoen-er-oppgitt-i-en-lukket-sak | BF-06, BF-10, BF-57 |
+| [VS-U167](../../plans/vedtak.md#vs-u167) | — | BF-08 bh-har-mottatt-paaberopelsen | — |

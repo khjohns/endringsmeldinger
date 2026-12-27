@@ -2833,7 +2833,7 @@ export const TESTSAKER: Record<string, Testsak> = {
     async iNettleseren({ bh, saksrute, ut }) {
       await bh.goto(saksrute);
       await bh.getByRole('button', { name: 'Svar på påberopelsen' }).first().click({ timeout: 30_000 });
-      await datoradene(bh, ['24. august 2026', 'i brev 1', kalenderdagerSiden('2026-08-24')]);
+      await datoradene(bh, ['24. august 2026', 'i brev 2', kalenderdagerSiden('2026-08-24')]);
       await bilderIToBredder(bh, `${ut}/datoen-korrigert`);
       await kontrollerAxe(bh, 'svaret på påberopelsen med den korrigerte datoen');
     },

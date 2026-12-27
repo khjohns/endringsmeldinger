@@ -261,7 +261,7 @@ export const FORLOEPENE: Record<string, Testsak> = {
       if (aksepten.svar !== forste!.id) throw new Error('Aksepten gjelder ikke det første svaret');
       // Godkjenningen er en endringsordre, så partene er alt enige om svaret.
       await f.proev('det eldre avslaget godtas ikke', 'TE', aksepten, { status: 400, feil: 'ENIGHET_I_SPORET' });
-      await f.begge('svar-2-sendt');
+      await f.begge('svar-2-sendt', 'Byggherren er enig, og svaret er en endringsordre');
       if ((await f.teksten(te)).includes('saken er avsluttet')) throw new Error('Saken er avsluttet etter det andre svaret');
 
       // Det siste avslaget kan godtas, og bare det skiller det fra aksepten over.
@@ -322,6 +322,7 @@ export const FORLOEPENE: Record<string, Testsak> = {
       await f.send('ny-sak-med-feil', 400);
       await te.unroute('**/api/kjerne/saker');
       await f.bilde(te, 'ny-sak-avvist');
+      inneholder('avvisningen', await f.teksten(te), 'pålegget ble mottatt 1. januar 2099, etter brevets dato');
       const sakene = await kall('TE', `/api/projects/${new URL(n.saksrute).pathname.split('/')[1]}/saker`);
       if (sakene.status !== 200 || !JSON.stringify(sakene.kropp).includes('Grunnlaget for forløpet'))
         throw new Error(`Sakslisten kan ikke leses: ${JSON.stringify(sakene)}`);
@@ -341,7 +342,7 @@ export const FORLOEPENE: Record<string, Testsak> = {
         await f.svar('svar-1', { varselet: 'Varselet mangler', svaret, varselbegrunnelse: 'E-posten gjelder et annet pålegg.', medBilder: true }),
         'mangler'
       );
-      await f.begge('svar-1-sendt');
+      await f.begge('svar-1-sendt', 'Byggherren gjør gjeldende at varselet etter punkt 32.2 mangler');
       await f.trykk(te, /^Godta svaret/);
       await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).waitFor(VENT);
       inneholder(
@@ -360,12 +361,12 @@ export const FORLOEPENE: Record<string, Testsak> = {
       const [forste, andre] = await f.svarene();
       if (eldre.svar !== forste!.id || f.sendt.get('kommandoer')!.kommando.svar !== andre!.id)
         throw new Error('Aksepten gjelder ikke det siste svaret');
-      await f.begge('innsigelsen-godtatt');
+      await f.begge('innsigelsen-godtatt', 'godtatt i brev 4', 'kom for sent');
       if ((await f.teksten(te)).includes('saken er avsluttet')) throw new Error('Saken er avsluttet etter at innsigelsen er godtatt');
 
       // Saken er åpen og tar imot et nytt svar.
       await f.svar('svar-3', { varselet: 'Ingen innsigelse', svaret });
-      await f.begge('svar-3-sendt');
+      await f.begge('svar-3-sendt', 'Byggherren er enig');
 
       const pdf = await levertePdfer(te, n.ut, 5);
       inneholder('brevene som PDF', pdf, 'Prosjektleder', 'Prosjektsjef', 'e-post av 15. desember 2026');
@@ -399,10 +400,10 @@ export const FORLOEPENE: Record<string, Testsak> = {
       await f.aapne(te);
       await f.trykk(te, /^Godta svaret/);
       inneholder('aksepten', await f.send('aksepten'), 'godtar også byggherrens innsigelse etter punkt 32.2.', 'Saken er fortsatt åpen.', 'faller bort');
-      await f.begge('godtatt');
+      await f.begge('godtatt', 'godtatt i brev 4');
       await f.begge('godtatt-vederlaget');
       await f.svar('svar-2', { varselet: 'Ingen innsigelse', svaret: ENIG });
-      await f.begge('godkjent-etterpaa');
+      await f.begge('godkjent-etterpaa', 'Byggherren er enig', 'Totalentreprenøren godtok det i brev 4');
       await f.begge('godkjent-etterpaa-vederlaget');
     },
   },
