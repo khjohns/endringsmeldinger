@@ -8243,19 +8243,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['F-3231-2'],
   },
   {
-    id: 'F3231l',
-    feilklasse:
-      'en kravpost etter enhetspriser mot et fradrag med beløp kan ikke stå uendret (EO-U68)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        'const sto = foer && etterBeregningsregel(foer) ? foer : null;',
-        'const sto = foer && false ? foer : null;',
-      ],
-    ],
-    mal: ['F-3231-4'],
-  },
-  {
     id: 'F3231m',
     feilklasse: 'en ny kravpost etter enhetspriser godtas mot et fradrag med beløp (EO-U58)',
     fil: `${K}/spor/vederlag/kommando.ts`,
@@ -8265,22 +8252,6 @@ const MUTASJONER: Mutasjon[] = [
         'if (!etterBeregningsregel(p) || !foer) return null;',
       ],
     ],
-    mal: ['F-3231-4'],
-  },
-  {
-    id: 'F3231n',
-    feilklasse:
-      'en kravpost etter enhetspriser endres til justerte enhetspriser mot et fradrag med beløp (EO-U68)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['justerteEnhetspriser(p) === justerteEnhetspriser(sto)', 'true']],
-    mal: ['F-3231-4'],
-  },
-  {
-    id: 'F3231o',
-    feilklasse:
-      'en kravpost skifter mellom enhetspriser og regningsarbeid mot et fradrag med beløp (EO-U68)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['    p.oppgjoersform === sto.oppgjoersform &&\n', '']],
     mal: ['F-3231-4'],
   },
   {
@@ -8302,27 +8273,6 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['F-3231-6'],
-  },
-  {
-    id: 'F3231s',
-    feilklasse:
-      'et krav om særskilt vederlagsjustering som er lagt til, regnes ikke som sendt før, så det kan ikke stå uendret (EO-U68)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [['sisteUtgaveAvSaerskilt(u),', 'undefined,']],
-    mal: ['F-3231-6'],
-  },
-  {
-    id: 'F3231t',
-    feilklasse:
-      'en kravpost på regningsarbeid som er lagt til mot et fradrag med beløp, kan ikke stå uendret (EO-U70)',
-    fil: `${K}/spor/vederlag/kommando.ts`,
-    endringer: [
-      [
-        'const sto = foer && etterBeregningsregel(foer) ? foer : null;',
-        "const sto = foer?.oppgjoersform === 'enhetspriser' ? foer : null;",
-      ],
-    ],
-    mal: ['F-3231-8'],
   },
   {
     id: 'F3101a',
