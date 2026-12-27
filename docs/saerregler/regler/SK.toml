@@ -501,6 +501,7 @@ endring = "For et varsel er det datoen kravet eller det siste korte brevet hadde
 dekning = "mangler"
 i_det_nye = "Retting av datoer: viserTil har varselet før, men brevet finnes ikke i prøven"
 tema = ["datoene og rettingen av dem"]
+dekker = ["M:F1309i"]
 
 [[regel]]
 id = "SK-44"
@@ -1676,7 +1677,7 @@ utfall = "med videre"
 endring = "Innsigelsen gjelder et av varslene kravet, kravposten eller fristen viser til, med ID-en til varselet (FM-20 og FM-44). Kravet kan selv være varselet når totalentreprenøren har valgt det, også kravversjonen svaret gjelder."
 dekning = "begge"
 i_det_nye = "kanGjoeres og henvisningene(): varselet må stå på kravposten"
-dekker = ["M:F186", "M:F204", "M:F450", "M:F2529m"]
+dekker = ["M:F186", "M:F204", "M:F2529m"]
 
 [[regel]]
 id = "SK-145"
@@ -1685,7 +1686,7 @@ sted = ["kjerne/utledning/kontroller.ts:kontrollerStandpunktet"]
 belegg = ["VS-U86 punkt 6 og 10", "VS-U70"]
 utfall = "faller"
 grunn = "VS-U146 punkt 9 og 11: Totalentreprenøren sier i kravet hvilke varsler det bygger på (DO-07)."
-dekker = ["M:F560"]
+dekker = ["M:F560", "M:F1600a"]
 
 [[regel]]
 id = "SK-146"
@@ -1825,6 +1826,7 @@ utfall = "med videre"
 endring = "De retter datoen de har oppgitt for et dokument et krav eller en påberopelse viser til, i et kort brev (VS-U146 punkt 11, DO-32 og FM-28). Rettingen av et krav som er lagt til, faller. Datoen for et brev fra løsningen kan fortsatt ikke rettes."
 dekning = "modellen"
 i_det_nye = "viserTil med brevetMaaFinnes"
+dekker = ["M:F1309g"]
 
 [[regel]]
 id = "SK-159"
@@ -1836,6 +1838,7 @@ endring = "Gjelder også når totalentreprenøren bytter varsel (DO-34)."
 dekning = "delvis"
 i_det_nye = "Bytte av varsel: Varselets dato står i kravet i prøven, men byttet finnes ikke. Modellen endrer kravet uten å ta vare på den gamle datoen"
 tema = ["svaret, varslene og innsigelsene"]
+dekker = ["M:F1309a", "M:F2515b"]
 
 [[regel]]
 id = "SK-160"
@@ -1860,7 +1863,7 @@ sted = ["kjerne/utledning/utled.ts:utledSporene"]
 belegg = ["GR-U34 punkt 14", "GR-U1"]
 utfall = "faller"
 grunn = "VS-U146 punkt 20 og OV-U151: Forholdet påberopes ikke på nytt i en avsluttet sak. For en ny versjon av påberopelsen står GR-U34 punkt 14, og den regelen hører til forholdet."
-dekker = []
+dekker = ["M:F3450a"]
 
 [[regel]]
 id = "SK-163"

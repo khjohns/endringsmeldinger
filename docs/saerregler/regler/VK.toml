@@ -486,7 +486,7 @@ belegg = ["EO-U68", "EO-U70"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 (samler EO-U68 og EO-U70): En slik kravpost kunne bare komme fra et krav lagt til, og det virker ikke."
 tema = ["bestridelse og fradrag"]
-dekker = ["M:F3231l", "M:F3231n", "M:F3231o", "M:F3231s", "M:F3231t"]
+dekker = []
 
 [[regel]]
 id = "VK-40"
@@ -1246,7 +1246,7 @@ utfall = "med videre"
 endring = "Sperren følger kravet som står, ikke svaret på det. Er kravet trukket, eller er varselet byttet så ikke noe krav bygger på det, kan varselet besvares for seg."
 dekning = "mangler"
 tema = ["svaret, varslene og innsigelsene"]
-dekker = ["M:F3411g"]
+dekker = []
 
 [[regel]]
 id = "VK-93"

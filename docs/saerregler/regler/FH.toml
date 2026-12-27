@@ -189,6 +189,7 @@ tema = ["samme dag"]
 dekker = [
   "K:kjerne/spor/forhold/kommando.ts:varselEtterPaaberopelsen:VARSEL_ETTER_KRAVET",
   "M:F3552j",
+  "M:F431",
 ]
 
 [[regel]]
@@ -413,6 +414,7 @@ dekker = [
   "M:F3524n",
   "X:kjerne/spor/forhold/format.ts:standpunkterINyttSvar",
   "M:F3552b",
+  "M:F794",
 ]
 
 [[regel]]
@@ -512,6 +514,7 @@ sted = [
 belegg = ["VS-U119"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12 og OV-U150 punkt 1: Svaret er et brev og erstatter hele det forrige. En innsigelse som ikke står i det nye svaret, er frafalt."
+dekker = ["M:F2812f", "M:F3098k"]
 
 [[regel]]
 id = "FH-43"
@@ -631,6 +634,7 @@ sted = [
 belegg = ["KA-U51 punkt 7"]
 utfall = "faller"
 grunn = "VS-U146 punkt 19: Bare en endringsordre som omfatter saken, eller at saken alt er avsluttet, sperrer trekket."
+dekker = ["M:F26b"]
 
 [[regel]]
 id = "FH-53"
@@ -1033,6 +1037,7 @@ dekker = [
   "M:F3552h",
   "M:F3552i",
   "H:utsagn:retting_av_varseldato",
+  "M:F1309e",
 ]
 
 [[regel]]
@@ -1048,6 +1053,7 @@ utfall = "med videre"
 endring = "Å rette dokumentet endrer ikke datoen på et varsel et krav alt viser til. Det skjer i et kort brev, og svaret gjelder det gamle varselet til byggherren svarer på nytt (VS-U146 punkt 11)."
 dekning = "modellen"
 i_det_nye = "viserTil og henvisningenVenter. Et dokument endrer ikke kjernen (steg)."
+dekker = ["M:F1309b"]
 
 [[regel]]
 id = "FH-86"

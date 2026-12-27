@@ -456,7 +456,7 @@ sted = [
 belegg = ["VS-U34", "OV-U5"]
 utfall = "faller"
 grunn = "Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). At ett dokument kan være varsel etter flere bestemmelser, følger nå av VS-U146 punkt 8."
-dekker = []
+dekker = ["M:F1823g"]
 
 [[regel]]
 id = "KO-42"
@@ -547,7 +547,7 @@ grunn = "Feilinnføringen gjelder et svar som er lagt til. Den delen faller med 
 dekning = "mangler"
 i_det_nye = "Svar som erstatter svar: Nytt krav er ubesvart i begge, men svaret sier ikke hva det erstatter"
 tema = ["svaret, varslene og innsigelsene"]
-dekker = ["K:kjerne/kommandoer/nyttelast.ts:revisjonen:FEIL_SVARREFERANSE"]
+dekker = ["K:kjerne/kommandoer/nyttelast.ts:revisjonen:FEIL_SVARREFERANSE", "M:F683"]
 
 [[regel]]
 id = "KO-50"
@@ -1131,6 +1131,7 @@ utfall = "med videre"
 endring = "Gjelder dokumenter et krav eller en påberopelse viser til som varsel. Datoen for et krav i et dokument rettes sammen med dokumentet (OV-U150 punkt 2)."
 dekning = "modellen"
 i_det_nye = "viserTil, og brevetMaaFinnes hindrer at datoen for et brev i saken rettes"
+dekker = ["M:F1309l"]
 
 [[regel]]
 id = "KO-102"
@@ -1278,6 +1279,7 @@ sted = ["kjerne/kommandoer/nyttelast.ts:fristvarseletVedKravet"]
 belegg = ["SK-12", "LV-U83", "VS-U34"]
 utfall = "faller"
 grunn = "VS-U146 punkt 9–11: Kravet viser til varselet og oppgir ikke datoen på nytt. At et nytt krav ikke endrer datoen, står i KO-183."
+dekker = ["M:F1309r"]
 
 [[regel]]
 id = "KO-114"
@@ -1454,6 +1456,7 @@ sted = ["kjerne/kommandoer/nyttelast.ts:fellesHindre"]
 belegg = ["OV-U123 punkt 23", "OV-U17"]
 utfall = "faller"
 grunn = "Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). Vil parten at det skal få virkning, sender de et brev som viser til dokumentet (punkt 3)."
+dekker = ["M:F807n"]
 
 [[regel]]
 id = "KO-130"

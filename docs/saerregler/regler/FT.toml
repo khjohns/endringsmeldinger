@@ -180,7 +180,7 @@ sted = [
 belegg = ["OV-U118"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Et krav i et dokument er dokumentasjon og går ikke inn i rekken av krav."
-dekker = []
+dekker = ["M:F2011g"]
 
 [[regel]]
 id = "FT-15"

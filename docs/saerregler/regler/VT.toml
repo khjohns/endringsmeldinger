@@ -624,7 +624,7 @@ utfall = "med videre"
 endring = "Kravposten kan vise til flere varsler, etter alle bestemmelsene den trenger (VS-U146 punkt 9)."
 dekning = "begge"
 i_det_nye = "Kravpost.varsler; varsler på Vederlagspost."
-dekker = ["M:F533", "M:F3411c"]
+dekker = ["M:F533"]
 
 [[regel]]
 id = "VT-52"

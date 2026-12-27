@@ -271,7 +271,7 @@ belegg = ["VS-U146 punkt 9"]
 utfall = "faller"
 grunn = "VS-U146 punkt 9: Totalentreprenøren velger varselet, og datoen avgjør ikke hvilket det er."
 tema = ["samme dag"]
-dekker = ["M:F2529c"]
+dekker = ["M:F2529c", "M:F2529b"]
 
 [[regel]]
 id = "UT-24"
@@ -280,6 +280,7 @@ sted = ["kjerne/utledning/varslene.ts:varseletFoerBrevet"]
 belegg = ["VS-U146 punkt 11"]
 utfall = "faller"
 grunn = "VS-U146 punkt 9 og 11: En rettet dato endrer ikke hvilket varsel kravet bygger på (DO-32)."
+dekker = ["M:F1309c"]
 
 [[regel]]
 id = "UT-25"
@@ -317,6 +318,7 @@ utfall = "med videre"
 endring = "Påberopelsen er varselet når den ikke viser til et eldre. Totalentreprenøren viser selv til det eldre varselet, og løsningen velger det ikke etter dato (DO-58)."
 dekning = "modellen"
 i_det_nye = "Paaberopelse.varsler: Totalentreprenøren viser selv til varselet, også dette brevet."
+dekker = ["M:F559"]
 
 [[regel]]
 id = "UT-28"
@@ -447,6 +449,7 @@ endring = "Merket kommer når totalentreprenøren har byttet varsel i et kort br
 dekning = "delvis"
 i_det_nye = "Status og visning: henvisningenVenter lar svaret stå og godtas. Merket om et annet varsel mangler."
 tema = ["rapporten, sakslisten og visningen"]
+dekker = ["M:F20", "M:F6"]
 
 [[regel]]
 id = "UT-39"
@@ -697,6 +700,7 @@ endring = "Hvert varsel etter punkt 34.1.3 har sin egen dato. Den endres bare i 
 dekning = "mangler"
 i_det_nye = "Korrigering av datoen: Prøven har klar_over_utgiftene i varselet, men ikke korrigeringen eller datoen ved svaret."
 tema = ["datoene og rettingen av dem"]
+dekker = ["M:F2012h"]
 
 [[regel]]
 id = "UT-60"
@@ -1121,6 +1125,7 @@ endring = "Det som er lagt til, er et dokument, og det er et varsel når et krav
 dekning = "mangler"
 i_det_nye = "Tidslinje og brevtråd: Tidslinja er ikke med."
 tema = ["rapporten, sakslisten og visningen"]
+dekker = ["M:F2599d"]
 
 [[regel]]
 id = "UT-95"

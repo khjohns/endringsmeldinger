@@ -511,7 +511,7 @@ utfall = "med videre"
 dekning = "delvis"
 i_det_nye = "Opplysninger om dokumentet: korrespondansetype mangler notat og annet dokument"
 tema = ["dokumenter, innlegg og vedlegg"]
-dekker = ["X:kjerne/format/leser.ts:kontrollerBrevfeltene"]
+dekker = ["X:kjerne/format/leser.ts:kontrollerBrevfeltene", "M:F444"]
 
 [[regel]]
 id = "LF-44"
@@ -810,7 +810,7 @@ endring = "Gjelder det korte brevet for bytte av varsel (FM-28)."
 dekning = "delvis"
 i_det_nye = "Bytte av varsel: korrigererForSeg gjelder bare påberopelsen. Et brev med viserTil kan også ha krav og varsler"
 tema = ["svaret, varslene og innsigelsene"]
-dekker = ["X:kjerne/format/leser.ts:kontrollerUtsagnene"]
+dekker = ["X:kjerne/format/leser.ts:kontrollerUtsagnene", "M:F1309m"]
 
 [[regel]]
 id = "LF-69"
@@ -1402,7 +1402,7 @@ utfall = "med videre"
 endring = "Følger av leddene på hver kravpost (FM-64). Innsigelser fra tidligere svar teller ikke lenger (VS-U146 punkt 12)."
 dekning = "begge"
 i_det_nye = "Tilfeller.ellers uten innsigelser. Tidligere svar teller ikke"
-dekker = ["M:F388", "M:F389", "X:kjerne/format/leser.ts:lesBeslutningsgrunnlag"]
+dekker = ["M:F389", "X:kjerne/format/leser.ts:lesBeslutningsgrunnlag"]
 
 [[regel]]
 id = "LF-115"

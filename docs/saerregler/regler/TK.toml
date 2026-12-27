@@ -833,6 +833,7 @@ utfall = "med videre"
 endring = "Brevet bruker datoen totalentreprenøren har oppgitt for varselet, til de retter den i et kort brev. At selve dokumentet rettes, endrer ikke datoen (OV-U150 punkt 2, R:BR-23)."
 dekning = "prøven"
 i_det_nye = "henvisning() bruker datoen i varselets sted"
+dekker = ["M:F2572a"]
 
 [[regel]]
 id = "TK-70"
@@ -843,6 +844,7 @@ utfall = "med videre"
 dekning = "mangler"
 i_det_nye = "Retting av datoer: Prøven har ikke rettingen"
 tema = ["datoene og rettingen av dem"]
+dekker = ["M:F1309j"]
 
 [[regel]]
 id = "TK-71"
@@ -903,6 +905,7 @@ utfall = "med videre"
 dekning = "delvis"
 i_det_nye = "Merking på dokumenter: henvisning() har typen og datoen, men ikke parten, notatet eller avsenderens merking"
 tema = ["dokumenter, innlegg og vedlegg"]
+dekker = ["M:F443", "M:F694", "M:F749"]
 
 [[regel]]
 id = "TK-76"
