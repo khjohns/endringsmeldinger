@@ -55,6 +55,17 @@ export const TIDLIGERE_SVAR = haerdet({
     holder
       ? `Partene er enige om svaret i ${brevref(svar)}. Totalentreprenøren godtok det i ${brevref(holder)}${etterFristen ? ', etter akseptfristen' : ''}.`
       : `Partene er enige om svaret i ${brevref(svar)}, fordi det samsvarte med ${forholdet ? 'påberopelsen' : 'kravet'}.`,
+  /**
+   * KA-U88 punkt 13: det som ble sagt om det eldre svaret, når avslaget på forholdet er godtatt eller
+   * kravet er falt bort. Uten å si om enigheten står.
+   */
+  sagtFoer: (svar: Brevref, holder: Brevref | null, etterFristen: boolean, forholdet: boolean) =>
+    holder
+      ? `Svaret i ${brevref(svar)} ble godtatt i ${brevref(holder)}${etterFristen ? ', etter akseptfristen' : ''}.`
+      : `Svaret i ${brevref(svar)} samsvarte med ${forholdet ? 'påberopelsen' : 'kravet'}.`,
+  /** VS-U146 punkt 20. */
+  avslagetGodtatt: (svar: Brevref, holder: Brevref) =>
+    `Avslaget i ${brevref(svar)} er godtatt i ${brevref(holder)}, og saken er avsluttet.`,
   /** HF-U29 punkt 8: det nye svaret og enigheten. `svaret` begynner setningen. */
   avviker: (svaret: string) => `${svaret} avviker fra denne enigheten.`,
   stemmer: (svaret: string) => `${svaret} stemmer med denne enigheten.`,
