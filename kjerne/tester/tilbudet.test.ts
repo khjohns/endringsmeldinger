@@ -408,3 +408,28 @@ describe('krav om tilbud (OV-U115 punkt 5a og 25)', () => {
     ]);
   });
 });
+
+it('sakslisten sier hvilke kravposter byggherren har bedt om tilbud for, til totalentreprenøren sender et nytt krav (OV-U115 punkt 5a og 25)', () => {
+  const s = medKrav(fast, regning);
+  const venter = () => sakslinjen(s.u()).vederlag.svar?.venter_paa_tilbud;
+  s.send('BH', brev(s, { P1: fullt, P2: kreverTilbud }));
+  expect(venter()).toEqual(['P2']);
+  godta(s);
+  expect(venter(), 'P2 er ikke avgjort av godtakelsen').toEqual(['P2']);
+  const [p1, p2] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
+  s.send(
+    'TE',
+    vederlagskrav([
+      { ...fast, id: p1!.id },
+      { ...fast, beskrivelse: 'Graving', id: p2!.id },
+    ])
+  );
+  expect(venter()).toBeUndefined();
+});
+
+it('sakslisten sier ikke at en trukket kravpost venter på tilbud', () => {
+  const s = medKrav(regning);
+  s.send('BH', brev(s, { P1: kreverTilbud }));
+  s.send('TE', { type: 'trekk', spor: 'vederlag' });
+  expect(sakslinjen(s.u()).vederlag.svar?.venter_paa_tilbud).toBeUndefined();
+});
