@@ -9,6 +9,8 @@ import { kravposterI } from '../spor/vederlag/format.ts';
 import type { Kravpostvarsel } from '../typer.ts';
 import { utledJournal } from '../sakstyper/register.ts';
 import { KJERNE } from '../versjon.ts';
+import { varsleneSomKanVelgesEtter } from '../spor/vederlag/kommando.ts';
+import { varseletFoerBrevet } from '../utledning/varslene.ts';
 import { SOM_BREV } from './brevet.ts';
 import { type Data, PAABEROPELSE, sak, vederlagskrav, vederlagssvar } from './brevsak.ts';
 
@@ -370,6 +372,35 @@ describe('varselet etter punkt 34.1.2 (VS-U163 punkt 2, VS-U164)', () => {
       s.send('TE', vederlagskrav([FAST]));
       expect(s.avvist('TE', vis({ varsel: id }))).toBe('SAMME_VARSEL');
       s.send('TE', vis(d()));
+      expect(s.avvist('TE', vis(d()))).toBe('SAMME_VARSEL');
+    });
+
+    it('kan vise til varselet igjen når kravet som viste til det, er trukket (VS-U163 punkt 2, VS-U164, #3603)', () => {
+      const s = paaberopt(SVIKT);
+      const d = dokument(s, '2026-09-20', { hjemmel: '34.1.2' });
+      s.send('TE', vederlagskrav([FAST], { viser_til: [d()] }));
+      s.send('TE', { type: 'trekk', spor: 'vederlag' });
+      expect(s.avvist('TE', vederlagskrav([FAST], { viser_til: [d()] }))).toBeNull();
+      s.send('TE', vederlagskrav([FAST]));
+      const nytt = s.u().spor.vederlag.gjeldendeKrav!.id;
+      expect(varseletFoerBrevet(s.u(), '34.1.2')).toBe(nytt);
+      const bruktAv = () =>
+        varsleneSomKanVelgesEtter(s.u(), '34.1.2').find((v) => v.valg.varsel === d().varsel)!
+          .bruktAv;
+      expect(bruktAv()).toEqual([]);
+      s.send('TE', vis(d()));
+      expect(varseletFoerBrevet(s.u(), '34.1.2')).toBe(d().varsel);
+      expect(bruktAv()).toEqual([nytt]);
+      expect(s.avvist('TE', vis(d()))).toBe('SAMME_VARSEL');
+      expect(utledJournal(s.journal, KJERNE).begrensninger).toEqual([]);
+    });
+
+    it('kontrollsak: viser det nye kravet selv til dokumentet etter trekket, avvises brevet (#3603)', () => {
+      const s = paaberopt(SVIKT);
+      const d = dokument(s, '2026-09-20', { hjemmel: '34.1.2' });
+      s.send('TE', vederlagskrav([FAST], { viser_til: [d()] }));
+      s.send('TE', { type: 'trekk', spor: 'vederlag' });
+      s.send('TE', vederlagskrav([FAST], { viser_til: [d()] }));
       expect(s.avvist('TE', vis(d()))).toBe('SAMME_VARSEL');
     });
   });
