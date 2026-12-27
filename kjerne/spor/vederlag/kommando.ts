@@ -22,6 +22,7 @@ import {
   type VarseletISvaret,
 } from '../../frosset/brevdeler.ts';
 import {
+  beloepetStilles,
   kontroller as kontrollerVederlaget,
   kontrollerInnsigelsenSomStaar,
   kontrollerOppgjoersformen,
@@ -516,6 +517,7 @@ export function standpunkterPaaVarselet(
 ): Data[] {
   const iTide = (v as Data).varslet_i_tide;
   const godtar = (v as Data).godtar_justering;
+  const mener = (v as Data).mener_om_varselet;
   const ut: Data[] = [];
   if (typeof iTide === 'boolean')
     ut.push({
@@ -524,6 +526,7 @@ export function standpunkterPaaVarselet(
       gjelder: varselet.id,
       hjemmel: varselet.hjemmel,
       i_tide: iTide,
+      ...(mener === undefined ? {} : { mener }),
     });
   if (typeof godtar === 'boolean')
     ut.push({
@@ -1700,9 +1703,13 @@ function besvart(
   s: Standpunkt
 ): boolean {
   const gjelder = 'gjelder' in s ? s.gjelder : undefined;
-  if (s.art === 'beloep' && utenFastBeloepIKravposten(krav, gjelder)) return true;
   const svar = gjelder === undefined ? undefined : svaret.get(gjelder);
-  if (s.art === 'beloep') return typeof svar?.vurdering === 'string';
+  // OV-U115 punkt 24: aksepterer ikke byggherren tilbudet, tar svaret ikke stilling til beløpet.
+  if (s.art === 'beloep')
+    return (
+      !beloepetStilles(utenFastBeloepIKravposten(krav, gjelder), svar?.aksepterer) ||
+      typeof svar?.vurdering === 'string'
+    );
   if (s.art === 'oppgjoersform')
     return (
       typeof svar?.aksepterer === 'boolean' &&

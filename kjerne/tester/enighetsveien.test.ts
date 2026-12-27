@@ -401,11 +401,13 @@ describe('vederlaget: totalentreprenøren krever beløpene byggherren godkjente 
   });
   /** Den særskilte vederlagsjusteringen i kravet, og byggherrens svar på den. */
   const saerskilt = (beloep: number, rest: Data = {}) => ({
-    saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep, ...rest } },
+    ...fastSum('Nedsatt produktivitet eller forstyrrelser på annet arbeid', beloep),
+    saerskilt: 'produktivitet',
+    varsler: [{ hjemmel: '34.1.3', kravet: true, ...rest }],
   });
   const paaSaerskilt = (rest: Data) => ({
-    produktivitet_varslet_i_tide: true,
-    produktivitet_aksepterer: true,
+    saerskilt_varslet_i_tide: true,
+    aksepterer: true,
     ...rest,
   });
   /** Svaret på vederlagskravet, uten tekst under «Forbehold». */
@@ -415,24 +417,39 @@ describe('vederlaget: totalentreprenøren krever beløpene byggherren godkjente 
   const veien = (s: Sak) => enighetsveien(s.u(), 'vederlag');
 
   /** GT-01 til GT-03: kravet på to kravposter, svaret, og et nytt krav på dem og en ny kravpost. */
-  function vederlagssak(svaret: (s: Sak) => Data, rest: Data = {}) {
+  function vederlagssak(svaret: (s: Sak) => Data, ekstra?: Data) {
     const s = sak();
     s.send('TE', PAABEROPELSE);
-    s.send('TE', vederlagskrav([fastSum('Peling', 300000), fastSum('Rigg', 50000)], rest));
-    s.send('BH', brev(svaret(s)));
-    const [p1, p2] = postene(s).map((p) => p.id) as [string, string];
     s.send(
       'TE',
-      vederlagskrav(
-        [
-          { id: p1, ...fastSum('Peling', 280000) },
-          { id: p2, ...fastSum('Rigg', 50000) },
-          fastSum('Spunt', 40000),
-        ],
-        rest
-      )
+      vederlagskrav([
+        fastSum('Peling', 300000),
+        fastSum('Rigg', 50000),
+        ...(ekstra ? [ekstra] : []),
+      ])
     );
-    return { s, p1, p2, p3: postene(s)[2]!.id };
+    s.send('BH', brev(svaret(s)));
+    const [p1, p2, produktivitet] = postene(s);
+    const ekstraMedId =
+      ekstra && produktivitet
+        ? [
+            {
+              ...ekstra,
+              id: produktivitet.id,
+              varsler: [{ hjemmel: '34.1.3', varsel: produktivitet.varsler![0]!.id }],
+            },
+          ]
+        : [];
+    s.send(
+      'TE',
+      vederlagskrav([
+        { id: p1!.id, ...fastSum('Peling', 280000) },
+        { id: p2!.id, ...fastSum('Rigg', 50000) },
+        ...ekstraMedId,
+        fastSum('Spunt', 40000),
+      ])
+    );
+    return { s, p1: p1!.id, p2: p2!.id, p3: postene(s).at(-1)!.id };
   }
   /** Forslaget, sendt som et krav. Skjemaet sender ikke betegnelsen (KA-U53). */
   function sendForslaget(s: Sak) {
@@ -492,7 +509,15 @@ describe('vederlaget: totalentreprenøren krever beløpene byggherren godkjente 
     s.send(
       'TE',
       vederlagskrav(
-        [{ id: p1, ...regning('Peling', { kostnadsoverslag: 250000, varsel: { art: 'kravet' } }) }],
+        [
+          {
+            id: p1,
+            ...regning('Peling', {
+              kostnadsoverslag: 250000,
+              varsler: [{ hjemmel: '34.4', kravet: true }],
+            }),
+          },
+        ],
         { trekker: [p2, p3] }
       )
     );
@@ -516,66 +541,114 @@ describe('vederlaget: totalentreprenøren krever beløpene byggherren godkjente 
 
   describe('den særskilte vederlagsjusteringen (OV-U115 punkt 19 og 21)', () => {
     const godkjentSaerskilt = paaSaerskilt({
-      produktivitet_vurdering: 'delvis',
-      produktivitet_godkjent_beloep: 60000,
+      vurdering: 'delvis',
+      godkjent_beloep: 60000,
     });
 
     it('GT-05: beløpet kreves, uten datoen fra den første versjonen (VS-U86 punkt 12)', () => {
       const s = sak();
       s.send('TE', PAABEROPELSE);
       const dato = { klar_over_utgiftene: '2026-09-28' };
-      s.send('TE', vederlagskrav([fastSum('Peling', 300000)], saerskilt(100000, dato)));
-      s.send('BH', brev(beloepene(s, { P1: avslag }, godkjentSaerskilt)));
-      const p1 = postene(s)[0]!.id;
-      s.send('TE', vederlagskrav([{ id: p1, ...fastSum('Peling', 280000) }], saerskilt(90000)));
+      s.send('TE', vederlagskrav([fastSum('Peling', 300000), saerskilt(100000, dato)]));
+      s.send('BH', brev(beloepene(s, { P1: avslag, P2: godkjentSaerskilt })));
+      const [ordinaer, saerskiltPost] = postene(s);
+      const p1 = ordinaer!.id;
+      s.send(
+        'TE',
+        vederlagskrav([
+          { id: p1, ...fastSum('Peling', 280000) },
+          {
+            ...saerskilt(90000),
+            id: saerskiltPost!.id,
+            varsler: [{ hjemmel: '34.1.3', varsel: saerskiltPost!.varsler![0]!.id }],
+          },
+        ])
+      );
       expect(veien(s)).toEqual({
         art: 'nytt_krav',
         svar: siste(s, 'vederlag'),
-        innhold: { ...saerskilt(60000), trekker: [p1] },
+        innhold: {
+          kravposter: [
+            {
+              betegnelse: 'P2',
+              id: saerskiltPost!.id,
+              ...saerskilt(60000),
+              varsler: [{ hjemmel: '34.1.3', varsel: saerskiltPost!.varsler![0]!.id }],
+            },
+          ],
+          trekker: [p1],
+        },
       });
+      expect(JSON.stringify(veien(s))).not.toContain(dato.klar_over_utgiftene);
       sendForslaget(s);
       expect(innholdIVederlaget(s.u().spor.vederlag.gjeldendeKrav!)).toMatchObject({
-        kravposter: [],
-        ...saerskilt(60000),
+        kravposter: [
+          expect.objectContaining({
+            id: saerskiltPost!.id,
+            beloep: 60000,
+            saerskilt: 'produktivitet',
+          }),
+        ],
       });
       expect(veien(s), 'kravet er alt det byggherren godkjente').toBeNull();
     });
 
     it('GT-05: er den avslått, trekkes den', () => {
-      const avslaatt = paaSaerskilt({ produktivitet_vurdering: 'avslaatt' });
+      const avslaatt = paaSaerskilt({ vurdering: 'avslaatt' });
       const { s, p2, p3 } = vederlagssak(
-        (x) => beloepene(x, { P1: godkjent(200000), P2: avslag }, avslaatt),
+        (x) => beloepene(x, { P1: godkjent(200000), P2: avslag, P3: avslaatt }),
         saerskilt(100000)
       );
       expect(veien(s)).toMatchObject({
-        innhold: { trekker: [p2, p3], trekker_saerskilt: ['produktivitet'] },
+        innhold: { trekker: [p2, postene(s).find((p) => p.saerskilt)!.id, p3] },
       });
       sendForslaget(s);
-      expect(innholdIVederlaget(s.u().spor.vederlag.gjeldendeKrav!).saerskilt).toEqual({});
+      expect(postene(s).filter((p) => p.saerskilt)).toEqual([]);
     });
 
     it('GT-05: er bare beløpet for den endret, er det en vei til enighet', () => {
       const s = sak();
       s.send('TE', PAABEROPELSE);
-      s.send('TE', vederlagskrav([fastSum('Peling', 300000)], saerskilt(100000)));
-      s.send('BH', brev(beloepene(s, { P1: godkjent(200000) }, godkjentSaerskilt)));
+      s.send('TE', vederlagskrav([fastSum('Peling', 300000), saerskilt(100000)]));
+      s.send('BH', brev(beloepene(s, { P1: godkjent(200000), P2: godkjentSaerskilt })));
       const p1 = { id: postene(s)[0]!.id, ...fastSum('Peling', 200000) };
-      s.send('TE', vederlagskrav([p1], saerskilt(90000)));
-      expect(veien(s)).toMatchObject({ art: 'nytt_krav', innhold: saerskilt(60000) });
+      const p2 = postene(s)[1]!;
+      s.send(
+        'TE',
+        vederlagskrav([
+          p1,
+          {
+            ...saerskilt(90000),
+            id: p2.id,
+            varsler: [{ hjemmel: '34.1.3', varsel: p2.varsler![0]!.id }],
+          },
+        ])
+      );
+      expect(veien(s)).toEqual({
+        art: 'nytt_krav',
+        svar: siste(s, 'vederlag'),
+        innhold: {
+          kravposter: [
+            { betegnelse: 'P1', ...p1 },
+            {
+              betegnelse: 'P2',
+              id: p2.id,
+              ...saerskilt(60000),
+              varsler: [{ hjemmel: '34.1.3', varsel: p2.varsler![0]!.id }],
+            },
+          ],
+        },
+      });
     });
 
     it('GT-07: varselet for den kom for sent, så byggherren sender et nytt svar først', () => {
       const { s } = vederlagssak(
         (x) =>
-          beloepene(
-            x,
-            { P1: godkjent(200000), P2: avslag },
-            {
-              ...godkjentSaerskilt,
-              produktivitet_varslet_i_tide: false,
-              produktivitet_begrenset_beloep: 10000,
-            }
-          ),
+          beloepene(x, {
+            P1: godkjent(200000),
+            P2: avslag,
+            P3: { ...godkjentSaerskilt, saerskilt_varslet_i_tide: false, begrenset_beloep: 10000 },
+          }),
         saerskilt(100000)
       );
       expect(veien(s)).toMatchObject({ art: 'nytt_svar', grunn: 'innsigelse' });
@@ -679,11 +752,12 @@ describe('vederlaget: totalentreprenøren krever beløpene byggherren godkjente 
   });
 
   it.each([
-    ['har ikke noe beløp', {}, 'uten_tall'],
+    ['har ikke noe beløp', { varslet_i_tide: true }, 'uten_tall'],
     [
+      // VS-U146 V8: innsigelsen etter punkt 34.4 er en merknad, og den hindrer ikke veien.
       'har ikke noe beløp, og varselet etter punkt 34.4 kom for sent',
       { varslet_i_tide: false },
-      'innsigelse',
+      'uten_tall',
     ],
   ])(
     'GT-07: kravposten på regningsarbeid %s, så byggherren sender et nytt svar først',
@@ -705,7 +779,11 @@ describe('vederlaget: totalentreprenøren krever beløpene byggherren godkjente 
         'TE',
         vederlagskrav([
           { id: p1, ...fastSum('Peling', 280000) },
-          { id: p2, ...regning('Rigg') },
+          {
+            id: p2,
+            ...regning('Rigg'),
+            varsler: [{ hjemmel: '34.4', varsel: postene(s)[1]!.varsler![0]!.id }],
+          },
         ])
       );
       expect(veien(s)).toMatchObject({ art: 'nytt_svar', grunn });

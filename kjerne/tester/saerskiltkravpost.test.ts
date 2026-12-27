@@ -49,10 +49,7 @@ describe('flere særskilte kravposter (OV-U152)', () => {
     const s = medKrav(BETONG, ARMERING);
     const forSent = { ...GODKJENT, saerskilt_varslet_i_tide: false, begrenset_beloep: 30000 };
     s.send('BH', svarer(s, { P1: forSent, P2: GODKJENT }));
-    expect(lagene(s)).toEqual([
-      [30000, 120000],
-      [80000, 80000],
-    ]);
+    expect(lagene(s)).toEqual([[30000, 120000], [80000]]);
     const { gjeldendeSvar, enighet } = s.u().spor.vederlag;
     expect(enighet).toBeNull();
     s.send('TE', {
@@ -78,10 +75,12 @@ describe('flere særskilte kravposter (OV-U152)', () => {
     ]);
   });
 
-  it('innsigelsen avvises for en kravpost som ikke er krevd særskilt, og godtas for en som er det', () => {
+  it('innsigelsen kan også gjøres mot en kravpost som ikke er krevd særskilt (VS-U167)', () => {
     const forSent = { ...GODKJENT, saerskilt_varslet_i_tide: false, begrenset_beloep: 0 };
     const vanlig = medKrav({ beskrivelse: 'Betongarbeid', ...fast(120000) });
-    expect(vanlig.avvist('BH', svarer(vanlig, { P1: forSent }))).toBe('UGYLDIG_VURDERING');
+    vanlig.send('BH', svarer(vanlig, { P1: forSent }));
+    expect(lagene(vanlig)).toEqual([[0, 120000]]);
+    expect(vanlig.u().spor.vederlag.enighet).toBeNull();
     const s = medKrav(BETONG);
     expect(s.avvist('BH', svarer(s, { P1: forSent }))).toBeNull();
   });
@@ -90,7 +89,12 @@ describe('flere særskilte kravposter (OV-U152)', () => {
 describe('oppgjørsformen for en særskilt kravpost (OV-U115 punkt 19 og 20)', () => {
   it('justerte enhetspriser godtas, med justeringen som for andre kravposter', () => {
     const s = medKrav(saerskilt('Betongarbeid', JUSTERTE), ARMERING);
-    const post = { aksepterer: true, godtar_justering: true, saerskilt_varslet_i_tide: true };
+    const post = {
+      aksepterer: true,
+      godtar_justering: true,
+      saerskilt_varslet_i_tide: true,
+      varslet_i_tide: true,
+    };
     s.send('BH', svarer(s, { P1: post, P2: GODKJENT }));
     expect(s.u().spor.vederlag.enighet).not.toBeNull();
   });

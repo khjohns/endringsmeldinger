@@ -560,7 +560,7 @@ describe('det sakslisten leser av kjernen (#1779)', () => {
       svar({
         kravposter: [
           { gjelder: 'P1', vurdering: 'delvis', godkjent_beloep: 60000, aksepterer: true },
-          { gjelder: 'P2', aksepterer: true },
+          { gjelder: 'P2', aksepterer: true, varslet_i_tide: true },
         ],
       })
     ).spor.vederlag;

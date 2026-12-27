@@ -651,20 +651,25 @@ describe('svaret bare på varselet (VS-U96 punkt 32 og 39)', () => {
     expect(forutsetningene(r)).toEqual([]);
   });
 
-  it('svaret bare på varselet i kravet sier at byggherren ikke har tatt stilling til kravet', () => {
+  it('svaret på varselet som kravet bygger på må gis i kravsvaret (VS-U146 punkt 16)', () => {
     const s = medKrav([FERDIG], true);
-    const r = sendSvar(s, {
+    const svarBare = {
       ...svar('frist', s.krav('frist'), { varslet_i_tide: false }, {}, null),
       bare_varselet: true,
+    };
+    expect(s.avvisning('BH', { type: 'brev', svar: [svarBare] })).toEqual({
+      regel: 'KRAVET_BYGGER_PAA_VARSELET',
+      melding: 'Svaret må gis i svaret på kravet, som bygger på varselet.',
     });
-    expect(erBlankett(r)).toBe(true);
-    expect(brevet(r)).toContain(
-      'Byggherren svarer bare på varselet i totalentreprenørens krav om fristforlengelse i brev 3 av 4. oktober 2026. Byggherren har ikke tatt stilling til kravet.'
+    // VS-U146 punkt 12: innsigelsen gis i svaret på kravet.
+    const rad = sendSvar(
+      s,
+      fristsvar(s, { frist_varsel_ok: false, spesifisert_krav_ok: true }, [{ dager: 4 }])
     );
-    expect(brevet(r)).toContain(
-      'Del 2 gjelder bare dersom byggherren har risikoen for forholdet (del 1).'
+    expect(erBlankett(rad)).toBe(true);
+    expect(brevet(rad)).toContain(
+      'Del 2 gjelder bare dersom byggherren har risikoen for forholdet (del 1).\n\nVarselet punkt\u00a033.4 Byggherren gjør gjeldende at varselet i brev 3 av 4. oktober 2026 kom for sent. Byggherren mener derfor at kravet om fristforlengelse er tapt.'
     );
-    expect(brevet(r)).not.toMatch(/avslår/);
   });
 });
 
