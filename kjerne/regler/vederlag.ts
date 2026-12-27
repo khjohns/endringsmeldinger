@@ -258,44 +258,53 @@ export function ubesvarteSpoersmaal(
   return stilteSpoersmaal(svar, regler).filter((x) => !x.besvart);
 }
 
-/** Standpunktene for en kravpost etter en beregningsregel som kan åpne et lag (KA-U64, KA-U68). */
-export interface Kravpostinnsigelser {
-  /** Byggherren godtar beregningsregelen (§ 34.3, § 34.4). */
-  godtarRegelen: boolean;
-  /** Innsigelsen etter § 34.3.3 første ledd (VS-U4, VS-U56). */
-  varselForSent: boolean;
-  /** Byggherren tar stilling til justeringen etter § 34.3.2. */
-  justering: boolean;
+/** Det byggherren sier om justeringen av enhetsprisene for en kravpost. */
+export interface Justeringssvar {
+  /** Totalentreprenøren krever justerte enhetspriser. */
+  justert: boolean;
+  godtar?: boolean | null;
+  kreverTilbud?: boolean;
+  oensket?: string;
+  oensketJustert?: boolean;
+  hvisKravetsForm?: boolean;
 }
 
-/** Laget hvert standpunkt for kravposten står i, `null` uten virkning, og laget for beløpet. */
-export interface LagIKravposten {
-  regelen: number | null;
-  varselet: number | null;
-  justeringen: number | null;
-  beloepet: number;
-}
+/** Byggherren avslår at enhetsprisene justeres, også når de ber om tilbud etter kontraktens enhetspriser (VS-U158). */
+export const avslaarJusteringen = (x: Justeringssvar): boolean =>
+  x.justert &&
+  (x.godtar === false ||
+    (x.kreverTilbud === true &&
+      x.oensket === 'enhetspriser' &&
+      !x.oensketJustert &&
+      !x.hvisKravetsForm));
+
+/** Vilkårene for formleddene, i rekkefølgen standpunktene står i svaret (VS-U146 punkt 15, VS-U158, VS-U160). */
+export type Formvilkaar = 'annen' | 'avslag' | 'V6' | 'V7';
 
 /**
- * Lagene standpunktene for en kravpost etter en beregningsregel står i, fra `foerste`, det første
- * laget etter § 34.1.2 (arbeidsvalg 1 punkt 4 i spørsmålsfila 09.11 for #1663): beregningsregelen
- * byggherren ikke godtar og innsigelsen etter § 34.3.3 åpner hvert sitt lag for standpunktene
- * etter dem, i rekkefølgen leseren krever, og beløpet står i laget til det siste (VS-U4,
- * VS-U56). Varselet etter § 34.4 åpner ikke et lag (KA-U64). `null` når ingen av dem åpner et
- * lag: da står standpunktene som de andre. Utregningen, virkningene og forutsetningene i
- * skjemaet leser lagene herfra (#1774).
+ * Lagene i svaret på varselet etter § 34.3.3 som står alene, fra `foerste`, i rekkefølgen i
+ * `formrekkefolgen`: `null` for innsigelsen når svaret ikke har den. En justering byggherren godtar,
+ * står etter innsigelsen, og et avslag foran den (VS-U158).
  */
-export function lagIKravposten(k: Kravpostinnsigelser, foerste: number): LagIKravposten | null {
-  if (k.godtarRegelen && !k.varselForSent) return null;
-  let lag = foerste;
-  const regelen = k.godtarRegelen ? null : lag++;
-  const varselet = k.varselForSent ? lag++ : null;
-  const justeringen = k.justering ? lag : null;
-  return { regelen, varselet, justeringen, beloepet: justeringen ?? lag - 1 };
+export function lagIKravposten(
+  k: { varselForSent: boolean; godtarJusteringen: boolean | null },
+  foerste: number
+): { varselet: number | null; justeringen: number } {
+  const ledd = formrekkefolgen(false, k.godtarJusteringen === false, false, k.varselForSent);
+  const plassen = (h: Formvilkaar) => foerste + ledd.indexOf(h);
+  return {
+    varselet: k.varselForSent ? plassen('V7') : null,
+    justeringen: k.godtarJusteringen === false ? plassen('avslag') : foerste + ledd.length,
+  };
 }
 
-/** Vilkårene for formleddene (VS-U146 punkt 15, VS-U158, VS-U160). */
-export function formrekkefolgen(annen: boolean, avslag: boolean, v6: boolean, v7: boolean) {
+/** Vilkårene som gjelder, i rekkefølgen for `Formvilkaar`. */
+export function formrekkefolgen(
+  annen: boolean,
+  avslag: boolean,
+  v6: boolean,
+  v7: boolean
+): Formvilkaar[] {
   const rekke = avslag
     ? (['annen', 'avslag', 'V6', 'V7'] as const)
     : (['V6', 'annen', 'V7'] as const);
@@ -307,18 +316,20 @@ export function formrekkefolgen(annen: boolean, avslag: boolean, v6: boolean, v7
 /** Ledd med oppgjørsform, i rekkefølgen i VS-U146 punkt 15, VS-U158 og VS-U160. */
 function formleddene(post: Kravpostsvar, hovedinnsigelse: boolean): Postlag[] {
   const r = post.beregningsregel;
-  const avslaarJusteringen =
-    post.krever_tilbud &&
-    r?.justert &&
-    post.oensket_oppgjoersform === 'enhetspriser' &&
-    !post.oensket_justert &&
-    !post.hvis_kravets_form;
-  const annen = post.aksepterer === false && !avslaarJusteringen;
+  const justeringen: Justeringssvar = {
+    justert: r?.justert === true,
+    kreverTilbud: post.krever_tilbud,
+    oensket: post.oensket_oppgjoersform,
+    oensketJustert: post.oensket_justert,
+    hvisKravetsForm: post.hvis_kravets_form,
+  };
+  const avslagetErFormen = avslaarJusteringen(justeringen);
+  const annen = post.aksepterer === false && !avslagetErFormen;
   const alternativ: Formutfall = post.oensket_oppgjoersform
     ? { form: post.oensket_oppgjoersform, ...(post.oensket_justert ? { justert: true } : {}) }
     : { form: 'avslaatt' };
   const kravets: Formutfall = r
-    ? { form: r.form, ...(r.justering === true && !avslaarJusteringen ? { justert: true } : {}) }
+    ? { form: r.form, ...(r.justering === true && !avslagetErFormen ? { justert: true } : {}) }
     : alternativ;
   const subsidiaert = annen && post.hvis_kravets_form === true;
   const v6 = begrensningPaaberopt(post);
@@ -326,11 +337,10 @@ function formleddene(post: Kravpostsvar, hovedinnsigelse: boolean): Postlag[] {
     r?.varselForSent === true &&
     (r.justert || r.justering === true || post.oensket_justert === true);
   const avslag =
-    r?.justert &&
-    (r.justering === false || avslaarJusteringen) &&
+    avslaarJusteringen({ ...justeringen, godtar: r?.justering }) &&
     (!annen || subsidiaert) &&
     (v6 || v7);
-  const ledd = formrekkefolgen(subsidiaert, Boolean(avslag), v6, v7);
+  const ledd = formrekkefolgen(subsidiaert, avslag, v6, v7);
   const gir = (vilkaar: string[]): Formutfall => {
     const form =
       annen && (!subsidiaert || vilkaar.includes('annen'))

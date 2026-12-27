@@ -67,6 +67,7 @@ type Data = Record<string, unknown>;
  * standpunkt er lest og før det kontrolleres at de påkrevde standpunktene står.
  * `innsigelserMotPosten`: standpunktene som er innsigelser som rammer bare posten, og som
  * tillater et upåvirket standpunkt ved siden av seg (OV-U33).
+ * `iRekkefolgen`: standpunktene i rekkefølgen svaret har dem, når den er en annen enn den lagrede.
  */
 export interface Svarlesing {
   gjentas: boolean;
@@ -84,6 +85,7 @@ export interface Svarlesing {
     lestMed: readonly { hjemmel: Innsigelseshjemmel }[]
   ) => void;
   innsigelserMotPosten?: (standpunkter: Standpunkt[]) => Set<string>;
+  iRekkefolgen?: (standpunkter: Standpunkt[]) => Standpunkt[];
 }
 
 /** NUL og en enslig surrogat er gyldig JSON, men JSONB i PostgreSQL avviser dem (#373). */

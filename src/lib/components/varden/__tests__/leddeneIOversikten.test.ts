@@ -117,7 +117,7 @@ describe('leddene i «Kravet og svaret»', () => {
     ).toBeTruthy();
   });
 
-  it('avslår byggherren justeringen, står avslaget før innsigelsen etter punkt 34.3.3, og et ledd uten noe nytt vises ikke (VS-U158, VS-U160)', () => {
+  it('avslår byggherren justeringen, står avslaget før innsigelsene etter punkt 34.1.3 og 34.3.3, og et ledd uten noe nytt vises ikke (VS-U158, VS-U160)', () => {
     const x = saken([produktivitet(justert('Armering')), fastSum('Spunt', 50000)], {
       P1: {
         aksepterer: true,
@@ -129,10 +129,16 @@ describe('leddene i «Kravet og svaret»', () => {
     });
     expect(
       x.k.lagene.map((l) =>
-        l.standpunkter.map(({ standpunkt: s }) => ('hjemmel' in s ? s.hjemmel : s.art)).sort()
+        l.standpunkter.map(({ standpunkt: s }) => ('hjemmel' in s ? s.hjemmel : s.art))
       )
-    ).toEqual([['34.1.3', '34.3.2'], ['34.3.3']]);
+    ).toEqual([['34.3.2', '34.1.3'], ['34.3.3']]);
     vis(x);
+    const radene = screen.getAllByText(/^(Justering|Varselet etter)/, { selector: 'dt' });
+    expect(radene.map((dt) => /34\.\d\.\d/.exec(dt.textContent!)?.[0])).toEqual([
+      '34.3.2',
+      '34.1.3',
+      '34.3.3',
+    ]);
     expect(raden(/^Varselet etter pkt\.\s34\.3\.3/)).toContain(
       'Hvis avslaget på justeringen av enhetsprisene ikke fører frem'
     );

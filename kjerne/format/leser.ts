@@ -261,7 +261,7 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
     (subsidiaertVerdi !== null && subsidiaertVerdi in utregning)
   )
     throw new Uforstaatt(`${sti}: utregningen har bare halvparten av det subsidiære standpunktet`);
-  return ut;
+  return lesing.iRekkefolgen?.(ut) ?? ut;
 }
 
 /** Standpunktene som er byggherrens påberopelser i sporet. */
