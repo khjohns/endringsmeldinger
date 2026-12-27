@@ -10,7 +10,7 @@ import { kjentVarsel } from './varselendring.ts';
 import { alleKravene, utfalletIForholdet } from '../utledning/bortfallet.ts';
 import { bestridelsen, type GodtattBestridelse, type LestEndringsordre } from './bestridelse.ts';
 import { SKRIVING_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
-import { innsigelseneISporene } from '../utledning/innsigelser.ts';
+import { harHattInnsigelseMotVarselet, innsigelseneISporene } from '../utledning/innsigelser.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
 import { avvisning } from './avvisning.ts';
 import { akseptfristeneIBrevet } from './nyttelast.ts';
@@ -1228,6 +1228,13 @@ function brevtekstFor(
         vederlag: u.spor.vederlag.gjeldendeKrav?.id ?? null,
         frist: u.spor.frist.gjeldendeKrav?.id ?? null,
       },
+      harHattInnsigelse: ny.dokument.svar.flatMap((s) =>
+        s.standpunkter.flatMap((p) =>
+          p.art === 'rettidighet' && harHattInnsigelseMotVarselet(u, s.spor, p.gjelder, p.hjemmel)
+            ? [p.id]
+            : []
+        )
+      ),
       ...(bestridt ? { bestridelsen: bestridt.omtale } : {}),
     };
     const tekst = lagBrevtekst(ny.dokument, lest, saken, kjerne.regler, utdypninger);

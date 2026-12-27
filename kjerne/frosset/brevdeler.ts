@@ -80,6 +80,11 @@ export interface Saken {
   /** ID-en til det gjeldende kravet i hvert spor før brevet, eller `null`. */
   gjeldendeKrav: Record<Kravspor, string | null>;
   /**
+   * ID-ene til standpunktene i svar på et varsel for seg, der byggherren har hatt en innsigelse mot varselet i et brev
+   * før (`harHattInnsigelseMotVarselet` i utledningen, VS-U146 punkt 16).
+   */
+  harHattInnsigelse: readonly string[];
+  /**
    * Byggherrens innsigelser mot varslene i hvert spor som står før brevet (`innsigelseneISporene` i
    * utledningen, #2750). Skrivingen gir frysingen de samme.
    */
@@ -409,7 +414,8 @@ export const gjelderAnnetVarsel = (
 /**
  * VS-U108: standpunktet om at varselet kom i tide, står ikke i brevet når byggherren ikke har
  * påberopt at det kom for sent før. Det gjelder også antall dager etter § 33.6.1 og svaret
- * bare på varselet (VS-U110). Svaret på forespørselen etter § 33.6.2 er ikke et varsel.
+ * bare på varselet (VS-U110). Er innsigelsen alt gitt opp, sier svaret bare på varselet at byggherren ikke har
+ * noen (VS-U146 punkt 12 og 16). Svaret på forespørselen etter § 33.6.2 er ikke et varsel.
  */
 export function utelates(
   p: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }>,
@@ -418,7 +424,7 @@ export function utelates(
   if (!p.iTide) return false;
   if (p.art === 'rettidighet' && !erVarselhjemmel(p.hjemmel)) return false;
   const s = t.nytt.svar.find((s) => s.standpunkter.some((q) => q.id === p.id));
-  if (s && t.j && erSvarPaaVarselet(s, t.j)) return false;
+  if (s && t.j && erSvarPaaVarselet(s, t.j)) return !t.saken.harHattInnsigelse.includes(p.id);
   return !innsigelsenFoer(p, t);
 }
 

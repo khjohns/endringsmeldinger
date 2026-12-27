@@ -436,7 +436,7 @@ describe('svaret på varslene om enhetsprisene for seg (VS-U146 punkt 16 og V7)'
     });
     expect(linjene(r).filter((l) => /^[23] .*\t/.test(l))).toEqual([
       '2 Varsel om justering av enhetsprisene\tVarsel om justering av enhetsprisene\tByggherren gjør gjeldende at varselet etter punkt 34.3.3 kom for sent. Byggherren godtar at enhetsprisene justeres hvis byggherren har risikoen og innsigelsen etter punkt 34.3.3 ikke fører frem.',
-      '3 Varsel om justering av enhetsprisene\tVarsel om justering av enhetsprisene\tByggherren bestrider at enhetsprisene skal justeres. Byggherren har ingen innsigelse mot varselet etter punkt 34.3.3.',
+      '3 Varsel om justering av enhetsprisene\tVarsel om justering av enhetsprisene\tByggherren bestrider at enhetsprisene skal justeres.',
     ]);
   });
 });
