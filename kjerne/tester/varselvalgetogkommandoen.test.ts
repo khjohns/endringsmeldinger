@@ -262,8 +262,8 @@ describe('varselet etter at et krav bygger på det (VS-U146 punkt 9 til 11 og 17
     s.send('TE', medValg('34.1.3', [oppgitt])(s));
     const eget = valgbare(s, '34.1.3').find((v) => v.bruktAv.length)!;
     expect(eget.klarOverUtgiftene).toBe('2026-09-12');
-    const medDatoen = (klar_over_utgiftene: string) =>
-      s.avvist('TE', medValg('34.1.3', [{ ...eget.valg, klar_over_utgiftene }])(s));
+    const medDatoen = (dato: string) =>
+      s.avvist('TE', medValg('34.1.3', [{ ...eget.valg, klar_over_utgiftene: dato }])(s));
     expect(medDatoen(eget.klarOverUtgiftene!)).toBeNull();
     expect(medDatoen('2026-09-13')).toBe('DATOEN_KAN_IKKE_ENDRES');
   });

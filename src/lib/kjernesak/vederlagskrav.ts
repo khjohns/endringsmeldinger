@@ -52,7 +52,7 @@ export const arbeidetI = (u: Utledning, id: string): string | undefined =>
 
 /**
  * Brevet med varselet etter § 34.1.2 eller § 34.1.3 som et nytt krav følger etter
- * (OV-U5, OV-U89, VS-U98), eller `null` når det nye kravet er varselet.
+ * (VS-U146 punkt 9, VS-U164), eller `null` når det nye kravet er varselet.
  */
 export function varseletFoerKravet(u: Utledning, hjemmel: '34.1.2' | '34.1.3'): string | null {
   const varsel = foersteVarselFoerBrevet(u, hjemmel);

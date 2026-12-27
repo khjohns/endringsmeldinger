@@ -11,7 +11,7 @@
 # flere rader, og en rad kan ha flere former.
 #
 # Feltene i en handling:
-#   id          G1–G5 er grunnsettet og U1–U12 det som er utover det. I1–I6 sendes som
+#   id          G1–G5 er grunnsettet og U1–U13 det som er utover det. I1–I6 sendes som
 #               innlegg, O1–O7 er opphevet og V2–V4 venter. O4–O7 het U6, U11, V1
 #               og U10 før OV-U150.
 #   part        TE, BH eller «TE og BH».
@@ -237,6 +237,22 @@ noekler = ["bytte_varsel:*", "rette_varseldato:*"]
 kommandoer = ["bytte_av_varsel", "retting_av_varseldato"]
 skjema = ["bytte_varsel:*", "rette_varseldato:*"]
 mangler = "Byttet og rettingen for kravene om vederlagsjustering og fristforlengelse, som ikke kan vise til et varsel i et dokument ennå (#3498)."
+
+[[handling]]
+id = "U13"
+navn = "Henvisning til et varsel etter punkt 34.1.2 for vederlagskravet"
+part = "TE"
+spor = ["vederlag"]
+kilde = ["punkt 34.1.2", "VS-U163", "VS-U164", "OV-U97"]
+finnes = "Ja. Innsigelsen etter punkt 34.1.2 gjelder det første varselet kravet bygger på (VS-U164)."
+form = "Strukturert, eget kort brev uten en ny versjon av kravet (VS-U163 punkt 2)."
+naar = "Nå. Omveien, en ny versjon av kravet, gjør kravet ubesvart."
+tilstander = "Ingen."
+status = "naa"
+noekler = ["vise_til_varsel"]
+kommandoer = ["viser_til_varsel"]
+skjema = []
+mangler = "Skjemaet i Varden (#3560)."
 
 # ---------------------------------------------------------------------------
 # Venter (OV-U99 punkt 2 og 5)

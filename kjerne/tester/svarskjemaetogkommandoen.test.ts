@@ -193,7 +193,8 @@ const TILFELLENE = [true, false].flatMap((svikt) =>
   )
 );
 
-describe.each(TILFELLENE)('svaret på kravet i kategorien %s med %s', (_, __, svikt, poster) => {
+describe.each(TILFELLENE)('svaret på kravet i kategorien %s med %s', (...tilfellet) => {
+  const [, , svikt, poster] = tilfellet;
   const s = medKravet(svikt, poster);
   const betegnelser = poster.map((_, i) => `P${i + 1}`);
   const kast = terning(3560 + poster.length + Number(svikt));
@@ -222,6 +223,19 @@ describe.each(TILFELLENE)('svaret på kravet i kategorien %s med %s', (_, __, sv
         const tarImot = verdiene(n).filter((v) => sierNoe(s, n, v) && godtas(s, med(x, n, v)));
         expect([x, n, tarImot]).toEqual([x, n, []]);
       }
+      // Feilen står et annet sted når innsigelsen ikke gjelder noen kravpost (VS-U165), og når det som står igjen,
+      // alt er beskrevet for en kravpost innsigelsen ikke gjelder (VS-U164).
+      const kanBesvares = (n: string) =>
+        verdiene(n).some(
+          (v) =>
+            v !== undefined &&
+            navnene(s, lagene(s, med(x, n, v)).ugyldig).every(
+              (u) =>
+                u === 'hovedkrav_varslet_i_tide' ||
+                (n.endsWith('.hvis_for_sent') && u.endsWith('.staar_igjen'))
+            )
+        );
+      expect([x, stilt.filter((n) => !kanBesvares(n))]).toEqual([x, []]);
       const besvart = alleFelt(betegnelser).filter((n) => sierNoe(s, n, svaretPaa(x, n)));
       expect([x, stilt]).toEqual([x, expect.arrayContaining(besvart)]);
     }
