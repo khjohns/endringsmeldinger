@@ -528,10 +528,10 @@ describe('et dokument påberopelsen viser til (OV-U150 punkt 1 og 2, VS-U146 pun
     return { utfallene, brevene };
   }
 
-  const uendret = forloepet(() => {});
+  const uendret = () => forloepet(() => {});
 
   it('gir innsigelsen mot varselet i dokumentet i hvert svar', () => {
-    expect(uendret.utfallene).toMatchObject([
+    expect(uendret().utfallene).toMatchObject([
       { varsler: ['2026-09-20'] },
       { innsigelsen: [[false, true], 'forhold'] },
       { varsler: ['2026-09-20'] },
@@ -546,7 +546,7 @@ describe('et dokument påberopelsen viser til (OV-U150 punkt 1 og 2, VS-U146 pun
     const rettet = forloepet((s, retter) => {
       if (++sendt === nr) s.send('TE', dokument([varselpunktet], '2026-09-28', { retter }), true);
     });
-    expect(rettet).toEqual(uendret);
+    expect(rettet).toEqual(uendret());
   });
 
   it.each([1, 2, 3, 4, 5])(
@@ -556,7 +556,7 @@ describe('et dokument påberopelsen viser til (OV-U150 punkt 1 og 2, VS-U146 pun
       const rettet = forloepet((s, retter) => {
         if (++sendt === nr) s.send('TE', { type: 'ikke_i_saken', retter }, true);
       });
-      expect(rettet).toEqual(uendret);
+      expect(rettet).toEqual(uendret());
     }
   );
 });

@@ -4635,7 +4635,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       [
         '    for (const svar of d.svar) {',
-        '    for (const svar of d.svar.filter((x) => x.id === saken.svarPaaPaaberopelsen)) {',
+        '    for (const svar of d.svar.filter((x) => x.id === t.saken.svarPaaPaaberopelsen)) {',
       ],
     ],
     mal: ['LV-U77: preklusjonen etter § 32.2 i svaret på en tidligere påberopelsesversjon'],
@@ -9441,7 +9441,11 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3552l',
     feilklasse: 'påberopelsen viser til et varsel som ikke står i dokumentet (VS-U146 punkt 10)',
     fil: `${K}/spor/forhold/kommando.ts`,
-    endringer: [["if (punktet?.avsender !== 'TE') return IKKE_I_DOKUMENTET;", '']],
+    endringer: [
+      ["if (punktet?.avsender !== 'TE') return IKKE_I_DOKUMENTET;", ''],
+      ['if (dokumentet!.rettetAv !== null)', 'if (dokumentet && dokumentet.rettetAv !== null)'],
+      ["punktet.hjemmel === '32.2'", "punktet?.hjemmel === '32.2'"],
+    ],
     mal: ['dokumentet totalentreprenøren oppgir, må ha varselet (VS-U146 punkt 10)'],
   },
   {
