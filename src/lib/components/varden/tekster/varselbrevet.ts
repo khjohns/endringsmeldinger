@@ -1,5 +1,5 @@
 import type { Brevref } from '../lesing';
-import { brevref, brevrefMedDatoen, brevrefMedDatoenStor } from './felles';
+import { KORTBREV, brevref, brevrefMedDatoen, brevrefMedDatoenStor } from './felles';
 import { dato, haerdet, oppramset } from './format';
 
 /** Et varsel med datoen totalentreprenøren oppgir, og brevet eller dokumentet det står i. */
@@ -18,12 +18,6 @@ const DET_GAMLE = {
 };
 export type DetGamle = keyof typeof DET_GAMLE;
 
-const fellesSkjematekster = {
-  forklaring: 'Forklaring',
-  kanIkkeLages: 'Brevet kan ikke lages ennå.',
-  seBrevet: 'Se brevet før sending',
-  tilbakeTil: 'utkastet',
-};
 const LUKKET = 'Saken står lukket.';
 
 /** Det korte brevet der totalentreprenøren bytter varselet eller retter datoen for det (VS-U146 punkt 11). */
@@ -39,12 +33,11 @@ export const VARSELBREVET = haerdet({
 });
 
 export const VARSELBYTTE = haerdet({
-  ...fellesSkjematekster,
+  ...KORTBREV,
   utfallet: 'Byttet endrer ikke utfallet, og påberopelsen sendes ikke på nytt.',
   spoersmaal: 'Hvilket varsel bygger påberopelsen på?',
   hjelp: (paaberopelsen: Varselref) =>
     `Varselet må være sendt senest samme dag som påberopelsen, ${dato(paaberopelsen.dato)}.`,
-  mangler: 'Velg varselet påberopelsen bygger på.',
   ingen:
     'Saken har ingen andre varsler som er sendt senest samme dag som påberopelsen. Står varselet i et dokument, må du legge til dokumentet i saken først.',
   forklaringHjelp: 'Forklaringen står i brevet under det nye varselet.',
@@ -57,11 +50,11 @@ export const VARSELBYTTE = haerdet({
   linjeForklaring: 'Forklaringen din står under det nye varselet',
   sendTekst: 'Send byttet til byggherren',
   kvittering: (v: Varselref) =>
-    `Byttet er sendt til byggherren. Påberopelsen bygger nå på varselet i ${varselet(v)}.`,
+    `Byttet er sendt til byggherren. Det nye varselet står i ${varselet(v)}.`,
 });
 
 export const VARSELRETTING = haerdet({
-  ...fellesSkjematekster,
+  ...KORTBREV,
   utfallet: (lukket: boolean) =>
     `${lukket ? `${LUKKET} ` : ''}Rettingen endrer ikke utfallet, og påberopelsen sendes ikke på nytt.`,
   oppgitt: 'Oppgitt dato',
@@ -97,5 +90,5 @@ export const VARSELENDRINGEN = haerdet({
     `Svaret gjelder ${DET_GAMLE[gammelt]}${lukket ? '' : ' til byggherren har svart på nytt'}.`,
   /** Leddene i datolinja ved svaret, som «oppdatert i brev 5». */
   byttetI: 'varselet byttet i ',
-  rettetI: 'varseldatoen rettet i ',
+  rettetI: 'datoen for varselet rettet i ',
 });

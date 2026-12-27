@@ -140,7 +140,6 @@ export const SKJEMA = haerdet({
     tidTilVarselet: 'Tid til varselet',
     ikkeOppgitt: 'Ikke oppgitt',
     oppgittI: (b: Brevref) => `oppgitt av totalentreprenøren i ${brevref(b)}`,
-    rettetI: (b: Brevref) => `rettet i ${brevref(b)}`,
     kalenderdager: (n: number) => `${n} kalenderdager`,
   },
   // Oppgjørsformen som knapperad med bare formen, og formen totalentreprenøren har tilbudt eller

@@ -25,6 +25,7 @@ import {
   vederlagssvar,
 } from './brevsak.ts';
 import { type Hendelse, innsigelseneEtterVedtakene } from './innsigelsesfasit.ts';
+import { forloep, IKKE } from './innsigelsesforloep.ts';
 import {
   gjeldende,
   type Hjemmel,
@@ -161,6 +162,48 @@ describe.each(HJEMLER)('innsigelsen mot varselet etter § %s', (hjemmel) => {
       expect(innsigelsene(s)).toEqual([null, brev]);
     });
   });
+});
+
+it('innsigelsen mot et nytt varsel gitt i kravet regnes fra svaret etter varselet, også samme dag (VS-U146 punkt 13, #3610)', () => {
+  const dag = '2026-10-12';
+  const hjemmel = '34.3.3';
+  const krav = (id: string, varsel: string): Hendelse => ({
+    art: 'krav',
+    spor: 'vederlag',
+    dag,
+    id,
+    poster: [{ id: 'P1', hjemmel, valg: { varsel } }],
+  });
+  const svar = (brev: string, krav: string): Hendelse => ({
+    art: 'svar',
+    dag,
+    brev,
+    krav,
+    uttalelser: [{ hjemmel, post: 'P1', varsel: null, iTide: false }],
+  });
+  const hendelser: Hendelse[] = [
+    krav('K1', 'V1'),
+    svar('B1', 'K1'),
+    { art: 'varsel', dag, id: 'V2' },
+    krav('K2', 'V2'),
+  ];
+  expect(innsigelseneEtterVedtakene(hendelser)).toEqual([
+    { hjemmel, gjelder: 'P1', brev: 'B1', maaTaStilling: true },
+  ]);
+  hendelser.push(svar('B2', 'K2'));
+  expect(innsigelseneEtterVedtakene(hendelser)).toEqual([{ hjemmel, gjelder: 'P1', brev: 'B2' }]);
+});
+
+it('byggherren må ta stilling til innsigelsen etter § 34.3.3 når kravposten igjen viser til et varsel besvart i tide før innsigelsen (VS-U146 punkt 12 og 13, #3610)', () => {
+  const f = forloep('34.3.3');
+  f.svarPaaVarselet('i tide');
+  f.krav({ P1: 'varselet' });
+  f.gir({ P1: IKKE });
+  f.krav({ P1: 'kravet' });
+  const brev = f.svar({ P1: 'for sent' });
+  f.gir({ P1: { staar: brev } });
+  f.krav({ P1: 'varselet' });
+  f.gir({ P1: { maaTaStilling: brev } });
 });
 
 it('byggherren må ta stilling til innsigelsen etter § 34.3.3 for en ny kravpost, også når P1 er blitt regningsarbeid før trekket (VS-U137 punkt 1 og 5, IV-29)', () => {
@@ -611,6 +654,9 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
       const valgteVarsler = poster.map((q, i) =>
         q.hjemmel ? (q.varsel ?? posterMedVarsler[i].varsler![0].id) : null
       );
+      for (const [i, q] of poster.entries())
+        if (q.hjemmel && !q.varsel)
+          hendelser.push({ art: 'varsel', dag: dagen(rad), id: valgteVarsler[i]! });
       hendelser.push({
         art: 'krav',
         spor: 'vederlag',

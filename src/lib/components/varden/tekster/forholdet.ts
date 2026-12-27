@@ -47,7 +47,9 @@ export const FORHOLDET = haerdet({
   /** Hvorfor svaret er subsidiært til forholdet (vedtaket 05.10), som vilkår. */
   gjelderHvis: (grunner: Subsidiaergrunn[]) =>
     `Gjelder hvis ${[
-      ...(grunner.includes('prekludert') ? ['varselet om forholdet kom i tide'] : []),
+      ...(grunner.includes('prekludert')
+        ? ['innsigelsen mot varselet etter punkt 32.2 ikke fører frem']
+        : []),
       ...(grunner.includes('avslaatt') ? ['forholdet gir grunnlag for kravet'] : []),
     ].join(' og ')}.`,
   blirSubsidiaert: (b: Brevref) =>

@@ -17,8 +17,9 @@ import {
   FORMAT,
   HENDELSESTYPER,
   HENVISNING_FRA_SAK,
+  IKKE_I_SAKEN,
   KRAV,
-  OPPLYSNING,
+  LAGT_TIL,
   SAK_OPPRETTET,
   STANDPUNKT,
   TILLATTE_STANDPUNKTER,
@@ -70,12 +71,14 @@ describe('registeret over hendelsene kjernen skriver (#320)', () => {
     expect(feltI(oppfoering('hendelse', 'navn', 'henvisning_fra_sak'))).toEqual(
       felt(HENVISNING_FRA_SAK)
     );
+    expect(feltI(oppfoering('hendelse', 'navn', 'dokument_lagt_til'))).toEqual(
+      [...new Set([...felt(LAGT_TIL), ...felt(IKKE_I_SAKEN)])].sort()
+    );
     for (const s of SPOR) {
       expect(feltI(oppfoering('krav', 'spor', s)), `krav ${s}`).toEqual(felt(KRAV[s]));
-      // Svaret på forholdet har én form i brevene og en annen når det er lagt til (FM-02, #3524).
-      const iBrevet = s === 'forhold' ? felt(NYTT_SVAR_PAA_FORHOLDET) : [];
+      // Svaret på forholdet har den nye formen i brevet (FM-02, #3524).
       expect(feltI(oppfoering('svar', 'spor', s)), `svar ${s}`).toEqual(
-        [...new Set([...felt(SVAR[s]), ...iBrevet])].sort()
+        felt(s === 'forhold' ? NYTT_SVAR_PAA_FORHOLDET : SVAR[s])
       );
       const utregning = UTREGNINGSSKJEMA[s];
       if (utregning)
@@ -91,9 +94,6 @@ describe('registeret over hendelsene kjernen skriver (#320)', () => {
       felt(BESLUTNINGSGRUNNLAG)
     );
     expect(feltI(oppfoering('del', 'navn', 'brevtekst'))).toEqual(felt(BREVTEKST.items as Skjema));
-    for (const [hva, skjema] of Object.entries(OPPLYSNING))
-      expect(feltI(oppfoering('opplysning', 'hva', hva)), hva).toEqual(felt(skjema));
-    expect(noekler('opplysning', 'hva')).toEqual(Object.keys(OPPLYSNING).sort());
   });
 
   it('har sporene hver art av standpunkter kan stå i', () => {

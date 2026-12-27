@@ -21,7 +21,12 @@ foerst = "Et dokument må kunne legges til i en sak løsningen ikke forstår."
 dekning = "delvis"
 i_det_nye = "Dokument i alle saker: Modellen og dokumentetKanLeggesTil tar imot, men vurder leser saken først og stopper når den ikke er forstått. DO-61 mangler"
 tema = ["dokumenter, innlegg og vedlegg"]
-dekker = ["M:F353"]
+dekker = [
+  "M:F353",
+  "K:kjerne/kommandoer/nyttelast.ts:detPunkteneSvarerPaa:INGEN_BREV",
+  "M:F3552n",
+  "H:hendelse:dokument_lagt_til",
+]
 
 [[regel]]
 id = "KO-03"
@@ -189,7 +194,6 @@ sted = ["kjerne/kommandoer/forutsetninger.ts:forutsetninger"]
 belegg = ["VS-U146 punkt 20"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: En aksept utenfor løsningen er dokumentasjon og endrer ikke utfallet, så et krav kan ikke stå etter den."
-dekker = ["K:kjerne/kommandoer/forutsetninger.ts:forutsetninger:FORHOLD_AVVIST", "M:F3524a"]
 
 [[regel]]
 id = "KO-17"
@@ -345,7 +349,6 @@ utfall = "faller"
 grunn = "VS-U146 punkt 9 og V6, og endringen av OV-U135: Nye utgifter kan varsles for seg."
 dekker = [
   "K:kjerne/kommandoer/forutsetninger.ts:forutsetninger:SAERSKILT_VARSEL_GITT_I_KRAVET",
-  "M:F2599a",
   "M:F2012g",
 ]
 
@@ -356,7 +359,6 @@ sted = ["kjerne/kommandoer/forutsetninger.ts:forutsetninger"]
 belegg = ["OV-U135", "VS-U16", "OV-U5"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Det legges til som et dokument. Totalentreprenøren viser til det i et krav eller et kort brev."
-dekker = ["M:F2599b"]
 
 [[regel]]
 id = "KO-33"
@@ -569,7 +571,6 @@ belegg = ["OV-U98", "OV-U104"]
 utfall = "faller"
 grunn = "Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). Brevet svarer på det siste kravet, og sier hvilket eldre krav dokumentet svarte på (punkt 3)."
 tema = ["samme dag"]
-dekker = ["M:F677"]
 
 [[regel]]
 id = "KO-52"
@@ -578,7 +579,6 @@ sted = ["kjerne/kommandoer/nyttelast.ts:kontrollerSvar"]
 belegg = ["OV-U98"]
 utfall = "faller"
 grunn = "Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1)."
-dekker = ["M:F678"]
 
 [[regel]]
 id = "KO-53"
@@ -596,7 +596,6 @@ sted = ["kjerne/kommandoer/forutsetninger.ts:forutsetninger"]
 belegg = ["OV-U103"]
 utfall = "faller"
 grunn = "Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). Se DO-02."
-dekker = ["M:F663"]
 
 [[regel]]
 id = "KO-55"
@@ -606,7 +605,6 @@ belegg = ["OV-U103", "OV-U104"]
 utfall = "faller"
 grunn = "Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). Brev ordnes etter rekkefølgen de er sendt i."
 tema = ["samme dag"]
-dekker = ["K:kjerne/kommandoer/nyttelast.ts:kontrollerSvar:ALLEREDE_SVART", "M:F679"]
 
 [[regel]]
 id = "KO-56"
@@ -954,7 +952,6 @@ sted = [
 belegg = ["OV-U98", "OV-U103"]
 utfall = "faller"
 grunn = "Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1)."
-dekker = ["M:F676"]
 
 [[regel]]
 id = "KO-85"
@@ -967,9 +964,6 @@ sted = [
 belegg = ["VS-U58", "MM-U63"]
 utfall = "faller"
 grunn = "VS-U146 punkt 17: Varselet avvises ikke, men skjemaet ber totalentreprenøren kontrollere datoene. Sammenligningen brukes til den beskjeden (DO-12 og DO-60)."
-dekker = [
-  "K:kjerne/kommandoer/nyttelast.ts:varseletFoerGrunnlagsdatoen:VARSEL_FOER_GRUNNLAGSDATOEN",
-]
 
 [[regel]]
 id = "KO-86"
@@ -984,7 +978,6 @@ endring = "Resultatet blir en beskjed i skjemaet, ikke en avvisning (DO-60)."
 dekning = "mangler"
 i_det_nye = "Meldinger og beskjeder: Ingen beskjed om varsel før datoen i påberopelsen"
 tema = ["skjemaene og hva som tilbys"]
-dekker = ["M:F520"]
 
 [[regel]]
 id = "KO-87"
@@ -996,7 +989,6 @@ endring = "Gjelder nå beskjeden i skjemaet, ikke en avvisning."
 dekning = "mangler"
 i_det_nye = "Meldinger og beskjeder: Ingen beskjed om varsel før datoen i påberopelsen"
 tema = ["samme dag", "skjemaene og hva som tilbys"]
-dekker = ["M:F517"]
 
 [[regel]]
 id = "KO-88"
@@ -1020,7 +1012,6 @@ sted = ["kjerne/kommandoer/nyttelast.ts:kontrolleresMotPaaberopelsen"]
 belegg = ["VS-U58", "VS-U98", "VS-U117", "VS-U118"]
 utfall = "faller"
 grunn = "VS-U146 punkt 8 og 17: Et varsel etter én bestemmelse regnes ikke som varsel etter en annen, og beskjeden gjelder et varsel uten å skille mellom bestemmelsene."
-dekker = ["M:F518", "M:F2764d", "M:F2764f"]
 
 [[regel]]
 id = "KO-90"
@@ -1029,7 +1020,6 @@ sted = ["kjerne/kommandoer/nyttelast.ts:kravetsNyttelast"]
 belegg = ["VS-U58"]
 utfall = "faller"
 grunn = "VS-U146 punkt 17: Skjemaet ber om kontroll i stedet."
-dekker = ["M:F519"]
 
 [[regel]]
 id = "KO-91"
@@ -1038,7 +1028,6 @@ sted = ["kjerne/kommandoer/nyttelast.ts:kravetsDato"]
 belegg = ["VS-U122"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og VS-U146 punkt 17: Kravet er et dokument, og datoen avvises ikke."
-dekker = ["K:kjerne/kommandoer/nyttelast.ts:kravetsDato:KRAV_FOER_GRUNNLAGSDATOEN", "M:F2764i"]
 
 [[regel]]
 id = "KO-92"
@@ -1050,13 +1039,6 @@ sted = [
 belegg = ["VS-U59", "VS-U60", "VS-U66", "MM-U59 punkt 10"]
 utfall = "faller"
 grunn = "VS-U146 punkt 17 og endringen av MM-U59 punkt 10 og 24: Datoen tas imot, og skjemaet ber om kontroll."
-dekker = [
-  "K:kjerne/kommandoer/nyttelast.ts:korrigeringEtterVarslene:VARSEL_FOER_GRUNNLAGSDATOEN",
-  "M:F521",
-  "M:F525",
-  "M:F552",
-  "M:F2764e",
-]
 
 [[regel]]
 id = "KO-93"
@@ -1065,7 +1047,6 @@ sted = ["kjerne/kommandoer/nyttelast.ts:varslerOmForholdet"]
 belegg = ["VS-U60", "VS-U86 punkt 6"]
 utfall = "faller"
 grunn = "Kontrollen av korrigeringen faller med VS-U146 punkt 17. At bestemmelsen bare gjelder noen forhold, står i V1."
-dekker = ["M:F526"]
 
 [[regel]]
 id = "KO-94"
@@ -1077,7 +1058,6 @@ endring = "En senere dag tas også imot. Samme dag gir ingen beskjed i skjemaet.
 dekning = "delvis"
 i_det_nye = "Meldinger og beskjeder: korrigererDatoen tar imot alle dagene. Beskjeden i skjemaet mangler"
 tema = ["samme dag", "skjemaene og hva som tilbys"]
-dekker = ["M:F522"]
 
 [[regel]]
 id = "KO-95"
@@ -1086,10 +1066,6 @@ sted = ["kjerne/kommandoer/nyttelast.ts:korrigeringEtterVarslene"]
 belegg = ["VS-U122"]
 utfall = "faller"
 grunn = "VS-U122 er samlet i OV-U150 og videreføres ikke der eller i M1–M5. VS-U146 punkt 17 sier det samme for varselet."
-dekker = [
-  "K:kjerne/kommandoer/nyttelast.ts:korrigeringEtterVarslene:KRAV_FOER_GRUNNLAGSDATOEN",
-  "M:F2764k",
-]
 
 [[regel]]
 id = "KO-96"
@@ -1105,7 +1081,6 @@ grunn = "Feil i dag: For de andre varslene tas en rettet dato etter kravet imot,
 dekning = "modellen"
 i_det_nye = "varselFoerKravet og ingenDatoErSenere. Prøven prøver bare vederlaget"
 tema = ["samme dag"]
-dekker = ["M:F1309n"]
 
 [[regel]]
 id = "KO-97"
@@ -1114,11 +1089,6 @@ sted = ["kjerne/kommandoer/nyttelast.ts:kontrollerRettingen"]
 belegg = ["VS-U38", "MM-U63", "VS-U86 punkt 6"]
 utfall = "faller"
 grunn = "Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). Datoen for et dokument rettes uten denne kontrollen. Et dokument som brukes som varsel, følger raden om at varselet ikke er senere enn kravet."
-dekker = [
-  "K:kjerne/kommandoer/nyttelast.ts:kontrollerRettingen:VARSEL_ETTER_PAABEROPELSEN",
-  "M:F1309o",
-  "M:F3285a",
-]
 
 [[regel]]
 id = "KO-98"
@@ -1127,10 +1097,6 @@ sted = ["kjerne/kommandoer/nyttelast.ts:kontrollerRettingen"]
 belegg = ["MM-U63", "VS-U122"]
 utfall = "faller"
 grunn = "VS-U146, endringen av MM-U63: En rettet dato avvises ikke fordi den er før datoen i påberopelsen, og et krav i et dokument har ingen virkning."
-dekker = [
-  "K:kjerne/kommandoer/nyttelast.ts:kontrollerRettingen:KRAV_FOER_GRUNNLAGSDATOEN",
-  "M:F1309f",
-]
 
 [[regel]]
 id = "KO-99"
@@ -1142,7 +1108,6 @@ endring = "Rettingen gjelder datoen for et dokument som brukes som varsel (VS-U1
 dekning = "mangler"
 i_det_nye = "Retting av datoer: viserTil og korrigererDatoen godtar den samme datoen som før"
 tema = ["datoene og rettingen av dem"]
-dekker = ["K:kjerne/kommandoer/nyttelast.ts:kontrollerRettingen:DATOEN_ER_UENDRET", "M:F1309d"]
 
 [[regel]]
 id = "KO-100"
@@ -1153,7 +1118,6 @@ grunn = "Teknisk regel."
 dekning = "mangler"
 i_det_nye = "Retting av datoer: Modellen har bare gyldige datoer, og prøven har ikke rettinger"
 tema = ["datoene og rettingen av dem"]
-dekker = ["K:kjerne/kommandoer/nyttelast.ts:kontrollerRettingen:DATO_KAN_IKKE_LESES"]
 
 [[regel]]
 id = "KO-101"
@@ -1219,7 +1183,6 @@ tema = ["samme dag"]
 dekker = [
   "K:kjerne/kommandoer/nyttelast.ts:oppgittDatoEtterBrevet:DATO_ETTER_BREVET",
   "M:F355",
-  "M:F298",
 ]
 
 [[regel]]
@@ -1266,7 +1229,6 @@ sted = ["kjerne/kommandoer/nyttelast.ts:kunnskapsdatoEtterBrevet"]
 belegg = ["VS-U83"]
 utfall = "faller"
 grunn = "Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). Dagen oppgis i brevet som viser til varselet, og kan ikke være senere enn det brevet (VS-U146 punkt 17)."
-dekker = ["M:F2012b"]
 
 [[regel]]
 id = "KO-110"
@@ -1281,7 +1243,6 @@ grunn = "Vedtaket sier «dag». Omregningen til norsk tid er en teknisk regel (#
 dekning = "prøven"
 i_det_nye = "kalenderdag i vurder og lesRad"
 tema = ["samme dag"]
-dekker = ["M:F257"]
 
 [[regel]]
 id = "KO-111"
@@ -1318,11 +1279,7 @@ sted = ["kjerne/kommandoer/nyttelast.ts:fristvarseletVedKravet"]
 belegg = ["SK-12", "LV-U83", "VS-U34"]
 utfall = "faller"
 grunn = "VS-U146 punkt 9–11: Kravet viser til varselet og oppgir ikke datoen på nytt. At et nytt krav ikke endrer datoen, står i KO-183."
-dekker = [
-  "K:kjerne/kommandoer/nyttelast.ts:fristvarseletVedKravet:VARSEL_REGISTRERT",
-  "M:F263",
-  "M:F1309r",
-]
+dekker = ["M:F1309r"]
 
 [[regel]]
 id = "KO-114"
@@ -1331,11 +1288,6 @@ sted = ["kjerne/kommandoer/nyttelast.ts:fristvarseletVedKravet"]
 belegg = ["VS-U34", "OV-U131"]
 utfall = "faller"
 grunn = "VS-U146 punkt 9 og 10: Kravet viser til varselet i stedet for å legge det til. Se DO-06."
-dekker = [
-  "K:kjerne/kommandoer/nyttelast.ts:fristvarseletVedKravet:VARSEL_REGISTRERT",
-  "M:F693",
-  "M:F2609b",
-]
 
 [[regel]]
 id = "KO-115"
@@ -1344,7 +1296,6 @@ sted = ["kjerne/kommandoer/nyttelast.ts:fristvarseletVedKravet"]
 belegg = ["SK-12", "VS-U15"]
 utfall = "faller"
 grunn = "VS-U146 punkt 10: Et brev brukes med datoen det ble sendt. Kravet viser bare til det."
-dekker = ["K:kjerne/kommandoer/nyttelast.ts:fristvarseletVedKravet:VARSEL_REGISTRERT"]
 
 [[regel]]
 id = "KO-116"
@@ -1353,7 +1304,6 @@ sted = ["kjerne/kommandoer/nyttelast.ts:fristvarseletVedKravet"]
 belegg = ["SK-12"]
 utfall = "faller"
 grunn = "VS-U146 punkt 9 og 10. Sammenligningen finnes ikke lenger, og den gjaldt bare gamle lagrede datoer."
-dekker = ["K:kjerne/kommandoer/nyttelast.ts:fristvarseletVedKravet:VARSEL_REGISTRERT", "M:F274"]
 
 [[regel]]
 id = "KO-117"
@@ -1364,7 +1314,6 @@ utfall = "med videre"
 endring = "Kravet viser til dokumentet i stedet for å legge det til på nytt med en henvisning (DO-54)."
 dekning = "modellen"
 i_det_nye = "Sted.dokument i kravet. Prøven kan bare vise til varsler i brev"
-dekker = ["M:F2609a"]
 
 [[regel]]
 id = "KO-118"
@@ -1446,7 +1395,11 @@ utfall = "med videre"
 dekning = "mangler"
 i_det_nye = "Retting av dokumenter: Dokumentet kan ikke rettes"
 tema = ["dokumenter, innlegg og vedlegg"]
-dekker = ["K:kjerne/kommandoer/nyttelast.ts:retting:RETTER_IKKE_EN_REGISTRERING"]
+dekker = [
+  "K:kjerne/kommandoer/nyttelast.ts:retting:RETTER_IKKE_EN_REGISTRERING",
+  "K:kjerne/kommandoer/nyttelast.ts:punkteneIRettingen:UKJENT_PUNKT",
+  "M:F3552o",
+]
 
 [[regel]]
 id = "KO-125"
@@ -1503,7 +1456,7 @@ sted = ["kjerne/kommandoer/nyttelast.ts:fellesHindre"]
 belegg = ["OV-U123 punkt 23", "OV-U17"]
 utfall = "faller"
 grunn = "Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). Vil parten at det skal få virkning, sender de et brev som viser til dokumentet (punkt 3)."
-dekker = ["M:F807e", "M:F807n"]
+dekker = ["M:F807n"]
 
 [[regel]]
 id = "KO-130"
@@ -1556,7 +1509,6 @@ sted = ["kjerne/kommandoer/nyttelast.ts:nyttelastkontroll"]
 belegg = ["OV-U123"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og 3: Et dokument har ikke noe skjema for kravet eller svaret. Feltet faller (FM-08)."
-dekker = ["K:kjerne/kommandoer/nyttelast.ts:nyttelastkontroll:FEIL_PART", "M:F807c"]
 
 [[regel]]
 id = "KO-135"
@@ -1608,7 +1560,6 @@ endring = "Gjelder dokumenter. Varselet er ikke lenger en egen registrering."
 dekning = "mangler"
 i_det_nye = "Vedlegg: Dokumentet i prøven har ingen fil"
 tema = ["dokumenter, innlegg og vedlegg"]
-dekker = ["M:F289"]
 
 [[regel]]
 id = "KO-139"
@@ -1679,7 +1630,6 @@ sted = ["kjerne/kommandoer/kommando.ts:vedleggI"]
 belegg = ["OV-U5", "LV-U14"]
 utfall = "faller"
 grunn = "VS-U146 punkt 10: Kravet viser til et dokument som alt ligger i saken. Vedleggene til dokumentet følger raden om vedleggene."
-dekker = ["M:F300"]
 
 [[regel]]
 id = "KO-145"
@@ -1688,7 +1638,6 @@ sted = ["kjerne/kommandoer/kommando.ts:formenIKravet"]
 belegg = ["VS-U51", "VS-U125"]
 utfall = "faller"
 grunn = "VS-U146 punkt 8 og 10, og at punkt 25 i VS-U96 faller uttrykkelig: Kravet viser til dokumentet, og det legges ved brevet. Se DO-16."
-dekker = ["M:F621"]
 
 [[regel]]
 id = "KO-146"
@@ -1708,7 +1657,6 @@ sted = ["kjerne/kommandoer/kommando.ts:kravetLagtTil"]
 belegg = ["OV-U80"]
 utfall = "faller"
 grunn = "Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1)."
-dekker = ["M:F648", "M:F3224g"]
 
 [[regel]]
 id = "KO-148"
@@ -1725,7 +1673,6 @@ sted = ["kjerne/kommandoer/kommando.ts:registreringensForm"]
 belegg = ["OV-U80", "VS-U38"]
 utfall = "faller"
 grunn = "OV-U150 punkt 3: Brevet viser til dokumentet det bygger på, og dokumentet legges ved. Opplysningene om det står på dokumentet."
-dekker = ["M:F807o"]
 
 [[regel]]
 id = "KO-150"
@@ -1736,7 +1683,6 @@ utfall = "med videre"
 endring = "Gjelder nå all korrespondanse. Bare den som har sagt det, kan sende det som brev."
 dekning = "begge"
 i_det_nye = "bareBrevVirker, og DOKUMENT med FEIL_PART i prøven"
-dekker = ["M:F807g"]
 
 [[regel]]
 id = "KO-151"
@@ -1753,7 +1699,6 @@ sted = ["kjerne/kommandoer/handlinger.ts:tilbudteLagtTil"]
 belegg = ["VS-U38", "INV-MM-1"]
 utfall = "faller"
 grunn = "Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). At varselet ikke kan være senere enn påberopelsen, står i egen rad."
-dekker = ["M:F807h"]
 
 [[regel]]
 id = "KO-153"
@@ -1762,7 +1707,6 @@ sted = ["kjerne/kommandoer/handlinger.ts:tilbudteLagtTil"]
 belegg = ["VS-U122", "INV-MM-1"]
 utfall = "faller"
 grunn = "Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1)."
-dekker = ["M:F2764j"]
 
 [[regel]]
 id = "KO-154"
@@ -1774,7 +1718,6 @@ sted = [
 belegg = ["OV-U98", "GR-U8", "GR-U9"]
 utfall = "faller"
 grunn = "Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1)."
-dekker = ["M:F807i", "M:F807p"]
 
 [[regel]]
 id = "KO-155"
@@ -1786,7 +1729,6 @@ sted = [
 belegg = ["OV-U98"]
 utfall = "faller"
 grunn = "Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1)."
-dekker = ["M:F807q"]
 
 [[regel]]
 id = "KO-156"
@@ -1796,7 +1738,6 @@ belegg = ["OV-U6", "OV-U124"]
 utfall = "faller"
 grunn = "OV-U150 punkt 7: En endringsordre på papir er ikke svaret på forholdet. Den legges inn i skjemaet for ny endringsordre."
 tema = ["papirordre"]
-dekker = ["K:kjerne/kommandoer/nyttelast.ts:endringsordren:UGYLDIG_VURDERING", "M:F807j"]
 
 [[regel]]
 id = "KO-157"
@@ -1806,7 +1747,6 @@ belegg = ["OV-U124"]
 utfall = "faller"
 grunn = "OV-U150 punkt 7: Endringsordren er ikke lenger et svar på påberopelsen."
 tema = ["papirordre"]
-dekker = ["K:kjerne/kommandoer/nyttelast.ts:endringsordren:FEIL_KRAVREFERANSE", "M:F807k"]
 
 [[regel]]
 id = "KO-158"
@@ -1816,7 +1756,6 @@ belegg = ["OV-U6"]
 utfall = "faller"
 grunn = "OV-U150 punkt 7."
 tema = ["papirordre"]
-dekker = ["M:F807m"]
 
 [[regel]]
 id = "KO-159"
@@ -1972,7 +1911,7 @@ sted = ["kjerne/kommandoer/handlinger.ts:veienEtterSvaret"]
 belegg = ["VS-U120"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12: En innsigelse svaret ikke har, er frafalt. Se DO-10."
-dekker = ["M:F1651v"]
+dekker = []
 
 [[regel]]
 id = "KO-172"
@@ -1992,7 +1931,6 @@ sted = ["kjerne/kommandoer/handlinger.ts:veienEtterSvaret"]
 belegg = ["VS-U120"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12: Et svar leses ikke lenger med en innsigelse fra et tidligere svar."
-dekker = ["M:F1651u"]
 
 [[regel]]
 id = "KO-174"
@@ -2092,7 +2030,6 @@ sted = ["kjerne/kommandoer/handlinger.ts:elementenesSpor"]
 belegg = ["OV-U103"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Det finnes ikke svar utenfor rekken. Se DO-02."
-dekker = ["M:F684"]
 
 [[regel]]
 id = "KO-183"
@@ -2103,7 +2040,6 @@ utfall = "med videre"
 endring = "Kravet viser til varselet og oppgir ikke datoen (KO-113). Datoen rettes i et kort brev."
 dekning = "delvis"
 tema = ["datoene og rettingen av dem"]
-dekker = ["K:kjerne/kommandoer/nyttelast.ts:fristvarseletVedKravet:VARSEL_REGISTRERT", "M:F263"]
 
 [[regel]]
 id = "KO-184"

@@ -1000,7 +1000,6 @@ belegg = ["OV-U150 punkt 1 og 2"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og 2: Et dokument endrer ikke utfallet, og en ny sak begynner med at påberopelsen sendes som brev. En påberopelse kan da ikke legges til, så sperren har ikke noe å gjelde for."
 tema = ["bestridelse og fradrag"]
-dekker = ["K:kjerne/kommandoer/bestridelse.ts:bestridelsen:BESTRIDELSE_LAGT_TIL"]
 
 [[regel]]
 id = "EB-74"
@@ -1275,7 +1274,6 @@ belegg = ["OV-U150 punkt 1"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Et krav i et dokument endrer ikke utfallet, så unntaket fra OV-U143 har ikke noe å gjelde for. Sendes kravet som brev, gjelder bekreftelsen."
 tema = ["bestridelse og fradrag"]
-dekker = ["M:F3280k"]
 
 [[regel]]
 id = "EB-94"
@@ -2006,7 +2004,6 @@ sted = ["kjerne/utledning/rapport.ts:utenSvar"]
 belegg = ["OV-U150 punkt 1"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Bare et krav sendt fra løsningen er et krav som kan være ubesvart, og det har én sendedato. Begge datoene for et dokument vises fortsatt i saken (DO-74). Kilden for regelen er opplysningen som faller etter DO-18."
-dekker = ["M:F3098e"]
 
 [[regel]]
 id = "EB-149"

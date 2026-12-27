@@ -45,8 +45,7 @@ const prov = (journal: Journalrad[], kommando: Data, part: Part) =>
   vurder(kommando, kontekst(part), journal, KJERNE, mellomlager(kommando));
 const godtatt = (journal: Journalrad[], kommando: Data, part: Part) => {
   const u = prov(journal, kommando, part);
-  if (!u.godtatt)
-    throw new Error(`Forutsetning: avvist: ${u.avvisning.regel}: ${u.avvisning.melding}`);
+  if (!u.godtatt) expect.fail(`Forutsetning: avvist: ${u.avvisning.regel}: ${u.avvisning.melding}`);
   return u.hendelser[0];
 };
 /** Regelen i avvisningen, `null` når kommandoen godtas, eller feilen når skrivingen kaster. */
