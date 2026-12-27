@@ -20,19 +20,17 @@ import {
   type Forholdstilfelle,
 } from '#kjerne/spor/forhold/tekst.ts';
 import { svaretBlirEndringsordre } from '#kjerne/frosset/frysing.ts';
-import { MENER_OM_VARSELET, type Krav, type MenerOmVarselet, type Svar } from '#kjerne/typer.ts';
+import { MENER_OM_VARSELET, type Krav, type Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { innsigelseneFoerSvaret } from '#lib/kjernesak/forholdssvar.ts';
-import { definert, svarbrevet } from './kommandoer';
+import { definert, innsigelsenI, svarbrevet } from './kommandoer';
 import { FORHOLDSSVAR } from './tekster';
 
 /** Svarene på spørsmålet om varselet etter punkt 32.2, i rekkefølgen de står i (VS-U146 punkt 12 og 14). */
 export const VARSELSVARENE = ['ingen', ...MENER_OM_VARSELET] as const;
 export type SvarOmVarselet = (typeof VARSELSVARENE)[number];
 
-/** Innsigelsen i svaret om varselet, eller `null` uten en. */
-export const innsigelsenI = (x: SvarOmVarselet | null): MenerOmVarselet | null =>
-  x === 'ingen' ? null : x;
+export { innsigelsenI };
 
 /** Det BH har valgt i skjemaet. `null` er ikke besvart; ingenting er forhåndsvalgt. */
 export interface Forholdssvarvalg {

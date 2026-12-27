@@ -1,14 +1,13 @@
-/** Radene for varsler gitt før: åpne, lukke med «Ferdig» og angre (U-8 i BF-51). */
+/** Radene for varsler gitt før: åpne, og lukke med «Ferdig» (U-8 i BF-51). */
 import { SvelteSet } from 'svelte/reactivity';
 import { fokuser, iGruppen, type Mangel } from './mangler';
 
-/** `aapne` er radene som står åpne fra start. `id` gir ID-en i skjemaet, og `mangler` det raden mangler. */
+/** `id` gir ID-en i skjemaet, og `mangler` det raden mangler. */
 export function gittFoerRader(valg: {
   id: (felt: string) => string;
   mangler: (rad: string) => Mangel[];
-  aapne: string[];
 }) {
-  const aapneRader = new SvelteSet<string>(valg.aapne);
+  const aapneRader = new SvelteSet<string>();
   /** Radene TE har prøvd å lukke mens noe manglet. */
   const proevdLukket = new SvelteSet<string>();
   const element = (felt: string) => document.getElementById(valg.id(felt));
@@ -18,12 +17,6 @@ export function gittFoerRader(valg: {
     for (const x of [...aapneRader]) if (!valg.mangler(x).length) aapneRader.delete(x);
     aapneRader.add(rad);
   }
-  async function lukketTil(rad: string, felt: string) {
-    proevdLukket.delete(rad);
-    aapneRader.delete(rad);
-    await fokuser(() => element(felt));
-  }
-
   return {
     erAapen: (rad: string) => aapneRader.has(rad),
     viserMangelen: (m: Mangel | undefined) =>
@@ -35,10 +28,13 @@ export function gittFoerRader(valg: {
     },
     async lukk(rad: string) {
       const foerste = valg.mangler(rad)[0];
-      if (!foerste) return lukketTil(rad, `endre-varsel-${rad}`);
+      if (!foerste) {
+        proevdLukket.delete(rad);
+        aapneRader.delete(rad);
+        return fokuser(() => element(`endre-varsel-${rad}`));
+      }
       proevdLukket.add(rad);
       await fokuser(() => document.getElementById(foerste.felt));
     },
-    angre: (rad: string) => lukketTil(rad, `erGittFoer-${rad}`),
   };
 }
