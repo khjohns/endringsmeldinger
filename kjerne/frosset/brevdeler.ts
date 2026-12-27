@@ -184,6 +184,7 @@ export class Journalen {
             hjemmel: v.hjemmel,
             dokument: d.id,
             ...(v.gjelder ? { gjelder: v.gjelder } : {}),
+            ...(v.utgifter ? { utgifter: v.utgifter } : {}),
           },
           dokument: d.id,
         });
@@ -213,6 +214,11 @@ export class Journalen {
     const e = this.elementer.get(id);
     if (!e) throw new KanIkkeUttrykkes(`brevet viser til ${id}, som ikke finnes i saken`);
     return e;
+  }
+
+  /** Utgiftene i varselet i et dokument parten har lagt til. */
+  utgifteneIDokumentet(dokument: string, varsel: string) {
+    return this.lagtTil.get(dokument)?.innhold.find((p) => p.varsel_id === varsel)?.utgifter;
   }
 
   /** Et tidligere brev eller et dokument slik `omtalen` gir det. Kaster når det ikke kan omtales. */

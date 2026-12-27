@@ -6,6 +6,8 @@ import {
   type VarselMedSted,
 } from '../format/varselendringer.ts';
 import { stedetForVarselet as stedet, kravposterI } from '../spor/vederlag/format.ts';
+import { utgiftstypeFoer } from '../spor/vederlag/tekst.ts';
+import { VEDERLAGET_I_BLANKETTEN as VEDERLAG } from '../spor/vederlag/ordlyd.ts';
 import { VARSELENDRINGENES_ORDLYD } from '../spor/forhold/ordlyd.ts';
 
 /** Det korte brevet om varselet (VS-U146 punkt 11). `j` er brevene før det og brevet selv. */
@@ -21,8 +23,19 @@ export function varselendringstekst(
     return k;
   };
   const omtalt = (v: VarselMedSted) => j.brevet(stedet(v), v.henvisning.dato);
-  const medArbeidet = (v: VarselMedSted) =>
-    VARSELENDRINGENES_ORDLYD.varselet(omtalt(v), 'gjelder' in v ? v.gjelder : undefined);
+  const medArbeidet = (v: VarselMedSted) => {
+    const omtale = VARSELENDRINGENES_ORDLYD.varselet(
+      omtalt(v),
+      'gjelder' in v ? v.gjelder : undefined
+    );
+    if (!('utgifter' in v) || !v.utgifter) return omtale;
+    const opprinnelig = utgiftstypeFoer(v, j);
+    return (
+      omtale +
+      (opprinnelig ? VEDERLAG.andreUtgifterIHenv(opprinnelig) : '') +
+      (opprinnelig !== v.utgifter ? VEDERLAG.gjelderUtgiftstype(v.utgifter) : '')
+    );
+  };
   if (u.art === 'bytte_av_varsel') {
     const krav = brevene
       .flatMap((d) => d.krav)

@@ -190,3 +190,87 @@ it('første innsigelse følger det valgte varselet når kravposten bygger på to
   expect(nytt).not.toContain('jf. innsigelsen i brev 5');
   expect(laast(svar(vinter!.id)).join(' ')).toContain('jf. innsigelsen i brev 6 av');
 });
+
+it('brevene skiller rigg og drift fra produktivitet, også når varselet gjelder andre utgifter', () => {
+  const s = medSak();
+  const varsel = s.send('TE', {
+    type: 'send_varsel',
+    varsler: [{ hjemmel: '34.1.3', utgifter: 'produktivitet', gjelder: 'Forstyrrelser' }],
+  });
+  const id = (varsel.data.utsagn as Data[])[0]!.id;
+  const krav = s.send(
+    'TE',
+    vederlagskrav([
+      {
+        beskrivelse: 'Forlenget byggetid',
+        saerskilt: 'rigg_og_drift',
+        beloep: 200000,
+        varsler: [{ hjemmel: '34.1.3', varsel: id }],
+      },
+      {
+        ...fast,
+        saerskilt: 'produktivitet',
+        varsler: [{ hjemmel: '34.1.3', kravet: true, gjelder: 'Redusert fremdrift' }],
+      },
+    ])
+  );
+  const kravtekst = laast(krav).join(' ');
+  expect(kravtekst).toContain(
+    'Kravpost P1 gjelder rigg og drift i forlenget byggetid. Totalentreprenøren viser til varselet om økte utgifter på grunn av nedsatt produktivitet'
+  );
+  expect(kravtekst).toContain('Varselet gjelder utgiftene «Redusert fremdrift».');
+  expect(kravtekst).toContain('Rigg og drift i forlenget byggetid');
+  expect(kravtekst).toContain('Beløp');
+  const svar = svarbrev(s, {
+    P1: { vurdering: 'godkjent', ...v6, begrenset_beloep: 40000 },
+    P2: { aksepterer: true, vurdering: 'godkjent', ...v6, begrenset_beloep: 60000 },
+  });
+  const svartekst = laast(svar).join(' ');
+  expect(svartekst).toContain('Varsel om rigg og drift');
+  expect(svartekst).toContain('varselet gjelder økte utgifter på grunn av nedsatt produktivitet');
+  expect(svartekst).toContain('Varsel om nedsatt produktivitet eller forstyrrelser');
+  expect([laast(krav), laast(svar), laast(godta(s))]).toMatchSnapshot();
+});
+
+it('det korte brevet og svaret navngir andre utgifter i et dokument', () => {
+  const s = medSak();
+  const krav = s.send('TE', vederlagskrav([{ ...fast, saerskilt: 'produktivitet' }]));
+  const fra = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.varsler![0]!.id;
+  const dokument = s.send('TE', {
+    type: 'registrert_brev',
+    innhold: [
+      {
+        avsender: 'TE',
+        art: 'varsel',
+        spor: 'vederlag',
+        hjemmel: '34.1.3',
+        utgifter: 'rigg_og_drift',
+      },
+    ],
+    sendt: '2026-10-01',
+    ...SOM_BREV,
+    dokumentasjon: [randomUUID()],
+  });
+  const varsel = (dokument.data.innhold as Data[])[0]!.varsel_id;
+  const kort = s.send('TE', {
+    type: 'bytte_av_varsel',
+    fra,
+    til: [{ dokument: dokument.event_id, varsel, dato: '2026-10-01' }],
+  });
+  expect(laast(kort).join(' ')).toContain('varselet gjelder rigg og drift i forlenget byggetid');
+  expect(laast(kort).join(' ')).toContain(
+    'kravposten gjelder økte utgifter på grunn av nedsatt produktivitet'
+  );
+  const svar = svarbrev(s, {
+    P1: {
+      aksepterer: true,
+      vurdering: 'delvis',
+      godkjent_beloep: 60000,
+      saerskilt_varslet_i_tide: true,
+    },
+  });
+  expect(laast(svar).join(' ')).toContain(
+    'Totalentreprenøren viser til varselet om rigg og drift i forlenget byggetid'
+  );
+  expect([laast(krav), laast(kort), laast(svar)]).toMatchSnapshot();
+});
