@@ -89,8 +89,8 @@ beforeEach(() => {
   api.trekkBrevet.mockImplementation(async () => behandle('trukket', { av: 'Kari Lund' }));
 });
 
-function lagSaken() {
-  const demosak = lagDemosak(finnForloep('BF-08')!, 'bh-har-mottatt-paaberopelsen', 'BH');
+function lagSaken(forloep = 'BF-08', steg = 'bh-har-mottatt-paaberopelsen') {
+  const demosak = lagDemosak(finnForloep(forloep)!, steg, 'BH');
   const kjernesak = lagKjernesak({
     sakId: demosak.sakId,
     prosjektId: 'p-1',
@@ -519,6 +519,34 @@ describe('kortet på saken', () => {
     await lagtFram();
     expect(screen.queryByRole('button', { name: /^Svar på påberopelsen/ })).toBeNull();
   });
+
+  it.each(['vederlag', 'frist'])(
+    'svaret på vederlagskravet tilbys på begge sidene bare når det ikke venter et svar i vederlaget: %s (GFK-U40)',
+    async (spor) => {
+      const saken = lagSaken('BF-04', 'bh-har-mottatt-vederlagskravet');
+      lagre({
+        kommando_id: 'venter',
+        expected_version: 1,
+        kommando: { type: 'brev', svar: [{ spor, gjelder: 'et varsel' }] },
+        godkjenner_id: OLA.id,
+        stilling: null,
+        kommentar: null,
+      });
+      await vis(saken);
+      await screen.findByRole('list', { name: 'Brevene i saken, nyeste først' });
+      await screen.findByRole('button', { name: /^Ta brevet tilbake/ });
+      const sperret = spor === 'vederlag';
+      const lenkene = () =>
+        screen.queryAllByRole('button', { name: 'Gå til siden for vederlagsjusteringen' });
+      expect(lenkene()).toHaveLength(sperret ? 0 : 1);
+      await fireEvent.click(screen.getByRole('button', { name: /^Vederlagsjustering/ }));
+      await waitFor(() =>
+        expect(screen.queryAllByRole('button', { name: 'Svar på kravet' })).toHaveLength(
+          sperret ? 0 : 1
+        )
+      );
+    }
+  );
 
   it('en som ikke er godkjenneren, kan åpne brevet mens det venter, også når kontrakten er inaktiv (GFK-U48)', async () => {
     const { demosak, kjernesak, unmount } = await lagtFram();

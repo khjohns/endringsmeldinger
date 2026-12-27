@@ -518,6 +518,7 @@
     for (const s of KRAVSPOR)
       for (const h of handlingerISporet(kjernesak.tilbudte, s)) {
         if (h.type !== 'svare' && h.type !== 'svare_paa_foresporsel') continue;
+        if (h.type === 'svare' && venterISpor.includes(s)) continue;
         const b = h.gjelder
           ? brevMedUtsagn(u, h.gjelder)?.id
           : h.type === 'svare'

@@ -197,15 +197,19 @@ it('svaret på varselet i et trukket krav faller bort med påberopelsen, og ikke
   expect(endring()).toEqual({ spor: 'vederlag', varsel: true, hva: 'falt_bort' });
 });
 
-it('et nytt krav viser til varselet i det trukne kravet (VS-U146 punkt 16)', () => {
-  const s = svikt();
-  const trukket = trekkKravet(s);
-  const endring = leggFram(s, svarPaaVarselet(trukket));
-  s.send('TE', vederlagskrav([FAST]));
-  expect(endring()).toBeNull();
-  s.send('TE', { type: 'viser_til_varsel', til: [{ varsel: trukket }] });
-  expect(endring()).toEqual({ spor: 'vederlag', varsel: true, hva: 'endret' });
-});
+it.each(['står', 'trekkes'])(
+  'et nytt krav som %s, viser til varselet i det trukne kravet (VS-U146 punkt 16)',
+  (utfall) => {
+    const s = svikt();
+    const trukket = trekkKravet(s);
+    const endring = leggFram(s, svarPaaVarselet(trukket));
+    s.send('TE', vederlagskrav([FAST]));
+    expect(endring()).toBeNull();
+    s.send('TE', { type: 'viser_til_varsel', til: [{ varsel: trukket }] });
+    if (utfall === 'trekkes') s.send('TE', { type: 'trekk', spor: 'vederlag' });
+    expect(endring()).toEqual({ spor: 'vederlag', varsel: true, hva: 'endret' });
+  }
+);
 
 it('totalentreprenøren godtar avslaget mens et nytt svar på påberopelsen venter (OV-U151, VS-U146 punkt 20)', () => {
   const s = paaberopt();

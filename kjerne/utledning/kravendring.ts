@@ -1,4 +1,4 @@
-import { type Spor } from '../typer.ts';
+import type { Spor, VarselOmVederlaget } from '../typer.ts';
 import { varsleneEtterDato } from '../spor/forhold/utledning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { alleKravene, varseletMedId } from './bortfallet.ts';
@@ -44,6 +44,12 @@ function endretIKortBrev(u: Utledning, versjon: number, svar: Besvart) {
   const grunnlag = grunnlaget(u, svar);
   const poster = new Set(grunnlag.poster);
   const varsler = new Set(grunnlag.varsler);
+  /** Et trukket krav som er varselet etter punkt 34.1.2, vises til med ID-en til kravet. */
+  const gjelderEtKrav = alleKravene(u, svar.spor).some((k) => k.id === svar.gjelder);
+  const viserTilSvaretsVarsel = (til: readonly VarselOmVederlaget[]) =>
+    til.some(
+      (v) => v.id === svar.gjelder || (gjelderEtKrav && v.henvisning.element === svar.gjelder)
+    );
   let hva: 'endret' | 'ny_dato' | null = null;
   for (const h of u.journal) {
     if (h.versjon <= versjon || h.art !== 'dokument' || h.dokument.avsender !== 'TE') continue;
@@ -63,7 +69,7 @@ function endretIKortBrev(u: Utledning, versjon: number, svar: Besvart) {
             hva = 'endret';
           break;
         case 'viser_til_varsel':
-          if (x.gjelder === svar.gjelder) hva = 'endret';
+          if (x.gjelder === svar.gjelder || viserTilSvaretsVarsel(x.til)) hva = 'endret';
           break;
       }
     }

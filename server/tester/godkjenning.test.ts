@@ -732,36 +732,43 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       expect((await (await legg(raadgiver, avslaget))()).status).toBe(201);
     });
 
-    it('sender totalentreprenøren et krav som bygger på varselet svaret gjelder for seg, går svaret tilbake, men et innlegg stopper det ikke (GFK-U49, VS-U146 punkt 16)', async () => {
-      const { sakId } = await medAvslaget();
-      await teSender(sakId, { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
-      const [varsel] = (await journalen(sakId)).at(-1)!.data.utsagn as { id: string }[];
-      const lagt = await leggesFram(sakId, {
-        type: 'brev',
-        svar: [
-          {
-            spor: 'vederlag',
-            gjelder: varsel!.id,
-            regelversjon: KJERNE.regler.versjon,
-            vurderinger: { varslet_i_tide: false },
-            resultat: {},
-            utdypninger: {},
-          },
-        ],
-      });
-      const kropp = await godkjenningen(lagt);
-      await teInnlegg(sakId);
-      expect((await pakken(godkjenner, lagt.sti)).kravendring).toBeNull();
-      await teKrever(sakId, 100_000);
-      expect((await pakken(godkjenner, lagt.sti)).kravendring).toEqual({
-        spor: 'vederlag',
-        varsel: true,
-        hva: 'endret',
-      });
-      const versjon = (await journalen(sakId)).length;
-      expect((await godkjennDet(lagt.sti, kropp)).kropp.error).toBe('KRAVET_ER_ENDRET');
-      expect(await journalen(sakId)).toHaveLength(versjon);
-    });
+    it.each(['sendes', 'stoppes'])(
+      'svaret på et varsel for seg %s etter et innlegg, eller etter et krav som bygger på varselet (GFK-U49, VS-U146 punkt 16)',
+      async (utfall) => {
+        const { sakId } = await medAvslaget();
+        await teSender(sakId, { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
+        const [varsel] = (await journalen(sakId)).at(-1)!.data.utsagn as { id: string }[];
+        const lagt = await leggesFram(sakId, {
+          type: 'brev',
+          svar: [
+            {
+              spor: 'vederlag',
+              gjelder: varsel!.id,
+              regelversjon: KJERNE.regler.versjon,
+              vurderinger: { varslet_i_tide: false },
+              resultat: {},
+              utdypninger: {},
+            },
+          ],
+        });
+        await teInnlegg(sakId);
+        expect((await pakken(godkjenner, lagt.sti)).kravendring).toBeNull();
+        const kropp = await godkjenningen(lagt, { fullmakt: { art: 'ubegrenset' } });
+        if (utfall === 'sendes') {
+          expect((await godkjennDet(lagt.sti, kropp)).status).toBe(201);
+          return;
+        }
+        await teKrever(sakId, 100_000);
+        expect((await pakken(godkjenner, lagt.sti)).kravendring).toEqual({
+          spor: 'vederlag',
+          varsel: true,
+          hva: 'endret',
+        });
+        const versjon = (await journalen(sakId)).length;
+        expect((await godkjennDet(lagt.sti, kropp)).kropp.error).toBe('KRAVET_ER_ENDRET');
+        expect(await journalen(sakId)).toHaveLength(versjon);
+      }
+    );
 
     type Varslet = Awaited<ReturnType<typeof medVarsletVederlagskrav>>;
     const bytterTil = ({ brukt, ubrukt }: Varslet) => ({
