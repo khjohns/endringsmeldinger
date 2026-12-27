@@ -517,6 +517,7 @@ export function standpunkterPaaVarselet(
 ): Data[] {
   const iTide = (v as Data).varslet_i_tide;
   const godtar = (v as Data).godtar_justering;
+  const mener = (v as Data).mener_om_varselet;
   const ut: Data[] = [];
   if (typeof iTide === 'boolean')
     ut.push({
@@ -525,6 +526,7 @@ export function standpunkterPaaVarselet(
       gjelder: varselet.id,
       hjemmel: varselet.hjemmel,
       i_tide: iTide,
+      ...(mener === undefined ? {} : { mener }),
     });
   if (typeof godtar === 'boolean')
     ut.push({

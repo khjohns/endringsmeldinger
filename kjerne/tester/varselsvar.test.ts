@@ -31,6 +31,9 @@ const sendVarsel = (hjemmel: '34.3.3' | '34.4') => ({
   varsler: [{ hjemmel, arbeid: 'Graving ved kum 4' }],
 });
 
+/** En påberopelse der punkt 34.1.2 krever varsel. */
+const SVIKT = { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER };
+
 /** Byggherrens svar i et brev, eller et nytt svar som erstatter `erstatter`. */
 const svarbrev = (svarene: Data[], erstatter?: string) =>
   erstatter ? { type: 'revisjon', erstatter, svar: svarene[0] } : { type: 'brev', svar: svarene };
@@ -489,6 +492,60 @@ describe('svaret på varselet etter et avslått forhold (VS-U4, OV-U32, LV-U107)
     ]);
     expect(s.u().spor.vederlag.svarPaaVarsler[0].beslutningsgrunnlag.linje).toBe(
       'Byggherrens standpunkt: subsidiært justeringen av enhetsprisene bestridt (punkt\u00a034.3.2), videre subsidiært varselet etter punkt\u00a034.3.3 kom for sent.'
+    );
+  });
+});
+
+describe('byggherren mener at varselet mangler, i svaret på et varsel ingen kravpost viser til (VS-U146 punkt 14 og 16)', () => {
+  const hjemlene = ['34.1.2', '34.1.3', '34.3.3', '34.4'] as const;
+  const medEtVarsel = (hjemmel: (typeof hjemlene)[number]) => {
+    const s = sak();
+    s.send('TE', { ...PAABEROPELSE, innhold: SVIKT });
+    const { data } = s.send(
+      'TE',
+      hjemmel === '34.1.2' || hjemmel === '34.1.3' ? sendFellesvarsel(hjemmel) : sendVarsel(hjemmel)
+    );
+    return { s, varsel: (data.utsagn as { id: string }[])[0]!.id };
+  };
+  const vurderingen = (hjemmel: string, mer: Data): Data => ({
+    varslet_i_tide: false,
+    ...(hjemmel === '34.3.3' ? { godtar_justering: true } : {}),
+    ...mer,
+  });
+
+  it.each(
+    hjemlene.flatMap((hjemmel) =>
+      (['mangler', 'for_sent_og_mangler'] as const).map((mener) => [hjemmel, mener] as const)
+    )
+  )('punkt %s, %s: lagres, og står i brevet og linjen', (hjemmel, mener) => {
+    const { s, varsel } = medEtVarsel(hjemmel);
+    s.send('BH', brev(varsel, vurderingen(hjemmel, { mener_om_varselet: mener })));
+    expect(s.u().forstaatt).toBe(true);
+    const [svaret] = s.u().spor.vederlag.svarPaaVarsler;
+    expect(svaret.standpunkter).toContainEqual(
+      expect.objectContaining({ art: 'rettidighet', hjemmel, iTide: false, mener })
+    );
+    const tekst = laast(s.journal.at(-1)!).join(' ');
+    // Setningen etter punkt 34.4 er den samme for alle innsigelsene, som i svaret på kravet.
+    expect(tekst).toContain(
+      hjemmel === '34.4'
+        ? 'Byggherren gjør gjeldende at totalentreprenøren ikke varslet før arbeidet ble igangsatt'
+        : mener === 'mangler'
+          ? 'Byggherren gjør gjeldende at varselet mangler'
+          : 'Byggherren gjør gjeldende at varselet mangler, og at varselet'
+    );
+    expect(svaret.beslutningsgrunnlag.linje!.replaceAll('\u00a0', ' ')).toContain(
+      mener === 'mangler' ? ' mangler' : ' mangler og uansett kom for sent'
+    );
+  });
+
+  it.each(hjemlene)('punkt %s: avvises uten innsigelsen og med en ukjent verdi', (hjemmel) => {
+    const { s, varsel } = medEtVarsel(hjemmel);
+    const svaret = (mer: Data) => brev(varsel, vurderingen(hjemmel, mer));
+    expect(s.avvist('BH', svaret({ mener_om_varselet: 'mangler' })), 'kontrollsak').toBeNull();
+    expect(s.avvist('BH', svaret({ mener_om_varselet: 'ukjent' }))).toBe('UGYLDIG_VURDERING');
+    expect(s.avvist('BH', svaret({ varslet_i_tide: true, mener_om_varselet: 'mangler' }))).toBe(
+      'UGYLDIG_VURDERING'
     );
   });
 });

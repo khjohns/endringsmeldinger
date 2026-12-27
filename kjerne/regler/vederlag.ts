@@ -903,10 +903,18 @@ export function kontrollerSvaretPaaVarselet(
   innsigelsenStaar: boolean,
   navn = 'varselet'
 ): void {
-  const ukjent = Object.keys(v).filter((f) => f !== 'varslet_i_tide' && f !== 'godtar_justering');
+  const felter = ['varslet_i_tide', 'godtar_justering', 'mener_om_varselet'];
+  const ukjent = Object.keys(v).filter((f) => !felter.includes(f));
   const feil: Record<string, string> = Object.fromEntries(
     ukjent.map((f) => [`${navn}.${f}`, 'kjernen leser ikke feltet i svaret på varselet'])
   );
+  // VS-U146 punkt 14, som i svaret på kravet.
+  if (
+    v.mener_om_varselet !== undefined &&
+    (v.varslet_i_tide !== false ||
+      !MENER_OM_VARSELET.includes(v.mener_om_varselet as MenerOmVarselet))
+  )
+    feil[`${navn}.mener_om_varselet`] = 'må angi hva innsigelsen mot varselet gjelder';
   // VS-U87 punkt 32.
   if (hjemmel === '34.1.2' || hjemmel === '34.1.3') {
     if (v.godtar_justering != null)
