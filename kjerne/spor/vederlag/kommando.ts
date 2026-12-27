@@ -45,7 +45,6 @@ import {
   innsigelsenIVederlaget,
   rammerKravposten,
   justerteEnhetspriser,
-  innholdIVederlaget,
   kravposterI,
   varselhjemmel,
   varslenePostenTrenger,
@@ -66,8 +65,13 @@ import {
 import { beloep, BroekdelAvOere, heleOere, tilTall } from '../../regler/beloep.ts';
 import type { Subsidiaergrunn } from '../../regler/forhold.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
-import { dokumenterI, registrertDato, standpunkterISvaret } from '../../format/leser.ts';
-import { brevene, muligeVarsler, type MuligVarsel } from '../forhold/utledning.ts';
+import { dokumenterI, standpunkterISvaret } from '../../format/leser.ts';
+import {
+  kildeIDokument,
+  kildeIBrev,
+  muligeVarsler,
+  type MuligVarsel,
+} from '../forhold/utledning.ts';
 import {
   avvis,
   erKravpostvarselhjemmel,
@@ -96,8 +100,8 @@ import {
   kravetByggerPaaVarselet,
   trukneKravSomVarsler,
   varsleneEtter3412,
+  varsleneForVederlagskravet,
   varsleneEtterHjemmelen,
-  varseletFoerBrevet,
   varseletForNyttSvar,
 } from '../../utledning/varslene.ts';
 import { datoenDetBleSendt } from '../../utledning/dagene.ts';
@@ -681,8 +685,7 @@ export function valgtVederlagsvarsel<H extends Hjemmelen>(
   u: Utledning,
   nyId: () => string
 ): Lest<H> | Avvisning {
-  const dokumentet =
-    'dokument' in valg ? u.dokumentene.find((d) => d.id === valg.dokument) : undefined;
+  const kilde = 'dokument' in valg ? kildeIDokument(u, valg) : null;
   const brukt = brukte.find(
     (v): v is Extract<Vederlagsvarsel, { hjemmel: H }> =>
       v.hjemmel === hjemmel &&
@@ -692,7 +695,7 @@ export function valgtVederlagsvarsel<H extends Hjemmelen>(
   if (brukt) {
     if ('dokument' in valg) {
       const { henvisning } = brukt;
-      if (!('dokument' in henvisning) || !varseletIDokumentet(brukt, dokumentet))
+      if (!('dokument' in henvisning) || !varseletIDokumentet(brukt, kilde?.dokument))
         return IKKE_I_DOKUMENTET;
       if (valg.dato !== henvisning.dato)
         return avvis(
@@ -703,9 +706,9 @@ export function valgtVederlagsvarsel<H extends Hjemmelen>(
     return brukt as unknown as Lest<H>;
   }
   if (!('dokument' in valg)) return varseletIBrevet(valg, hjemmel, brukte, u, nyId);
-  const punktet = dokumentet?.innhold.find((p) => p.varsel_id === valg.varsel);
-  if (punktet?.avsender !== 'TE') return IKKE_I_DOKUMENTET;
-  if (dokumentet!.rettetAv !== null)
+  if (!kilde) return IKKE_I_DOKUMENTET;
+  const { punkt: punktet, dokument } = kilde;
+  if (dokument.rettetAv !== null)
     return avvis('REGISTRERINGEN_ER_RETTET', 'Dokumentet er rettet. Vis til det siste.');
   const samme =
     punktet.hjemmel === hjemmel &&
@@ -735,43 +738,41 @@ function varseletIBrevet<H extends Hjemmelen>(
   nyId: () => string
 ): Lest<H> | Avvisning {
   const id = valg.varsel;
-  for (const d of brevene(u)) {
-    if (d.avsender !== 'TE') continue;
-    const sted = { hendelse: d.id, dato: registrertDato(d) };
-    const x = d.utsagn.find((v) => v.art === 'varsel' && v.id === id);
-    const gjelder = x?.art === 'varsel' ? (x.gjelder ?? x.arbeid) : undefined;
-    if (
-      x?.art === 'varsel' &&
-      x.hjemmel === hjemmel &&
-      gjelderDetSamme(valg, { gjelder, utgifter: x.utgifter }) &&
-      !bruktForNoeAnnet(valg, hjemmel, brukte)
-    )
-      return {
-        id,
+  const egetVarsel = brukte.find((v) => v.id === id);
+  const h = egetVarsel?.henvisning;
+  const kravbrev = h && 'hendelse' in h && h.element === undefined ? h.hendelse : undefined;
+  const kilde = kildeIBrev(u, id, kravbrev);
+  if (!kilde) return IKKE_ET_VARSEL;
+  const { sted, utsagn: x, krav } = kilde;
+  const gjelder = x?.art === 'varsel' ? (x.gjelder ?? x.arbeid) : undefined;
+  if (
+    x?.art === 'varsel' &&
+    x.hjemmel === hjemmel &&
+    gjelderDetSamme(valg, { gjelder, utgifter: x.utgifter }) &&
+    !bruktForNoeAnnet(valg, hjemmel, brukte)
+  )
+    return {
+      id,
+      hjemmel,
+      henvisning: sted,
+      ...(gjelder ? { gjelder } : {}),
+      ...(x.utgifter ? { utgifter: x.utgifter } : {}),
+    };
+  const element = x?.id ?? krav!.id;
+  const eget = brukte.filter(
+    (v) =>
+      v.hjemmel === hjemmel &&
+      erKravetSelv(v, sted.hendelse) &&
+      gjelderDetSamme(valg, omUtgiftene(v))
+  );
+  return krav && !kravbrev && eget.length === 1
+    ? (eget[0] as unknown as Lest<H>)
+    : {
+        id: nyId(),
         hjemmel,
-        henvisning: sted,
-        ...(gjelder ? { gjelder } : {}),
-        ...(x.utgifter ? { utgifter: x.utgifter } : {}),
+        henvisning: { ...sted, element },
+        ...(valg.gjelder ? { gjelder: valg.gjelder } : {}),
       };
-    const krav = d.krav.find(
-      (k) => k.id === id || k.varsler?.some((v) => v.id === id && erKravetSelv(v, d.id))
-    );
-    const iVederlaget = brukte.some((v) => v.id === id && erKravetSelv(v, d.id));
-    const element = x?.id ?? krav?.id ?? (iVederlaget ? d.krav[0]?.id : undefined);
-    if (element === undefined) continue;
-    const eget = brukte.filter(
-      (v) => v.hjemmel === hjemmel && erKravetSelv(v, d.id) && gjelderDetSamme(valg, omUtgiftene(v))
-    );
-    return krav && eget.length === 1
-      ? (eget[0] as unknown as Lest<H>)
-      : {
-          id: nyId(),
-          hjemmel,
-          henvisning: { ...sted, element },
-          ...(valg.gjelder ? { gjelder: valg.gjelder } : {}),
-        };
-  }
-  return IKKE_ET_VARSEL;
 }
 
 /** Er kravet selv varselet, er det det samme når det gjelder det samme etter bestemmelsen (VS-U146 punkt 8). */
@@ -896,19 +897,10 @@ const utenDetVarseletGjelder = ({ id, hjemmel, henvisning }: VarselOmVederlaget)
   henvisning,
 });
 
-/**
- * Et krav eller et kort brev som ikke er falt bort, viser til varselet `id` etter § 34.1.2, så det gjeldende kravet
- * bygger på det (VS-U163 punkt 2, VS-U164), som i `varseletEtter3412`.
- */
-const harVistTil = (u: Utledning, id: string): boolean =>
-  brevene(u).some((d) =>
-    [
-      ...d.krav.flatMap((k) =>
-        k.spor === 'vederlag' && !u.bortfall[k.id] ? (innholdIVederlaget(k).viser_til ?? []) : []
-      ),
-      ...d.utsagn.flatMap((x) => (x.art === 'viser_til_varsel' && !u.bortfall[x.id] ? x.til : [])),
-    ].some((v) => v.id === id)
-  );
+const harVistTil = (u: Utledning, id: string): boolean => {
+  const krav = u.spor.vederlag.gjeldendeKrav;
+  return !!krav && varsleneForVederlagskravet(u, krav).some((v) => v.id === id || v.varsel === id);
+};
 
 /** Varslene det korte brevet viser til, eller avvisningen (VS-U163 punkt 2, VS-U164, VS-U146 punkt 17). */
 function varsleneIHenvisningen(
@@ -922,10 +914,7 @@ function varsleneIHenvisningen(
   for (const valg of k.til) {
     const v = valgtVederlagsvarsel(valg, '34.1.2', brukteVarsler(u), u, nyId);
     if ('regel' in v) return v;
-    const staar = harVistTil(u, v.id);
-    const eget = varseletMedId(u, 'vederlag', v.id);
-    const iKravet = v.henvisning.element === krav.id && varseletFoerBrevet(u, '34.1.2') === krav.id;
-    if (staar || iKravet || (eget && !etterKravet(u, eget, krav)) || sammeVarsel(til, v))
+    if (harVistTil(u, v.henvisning.element ?? v.id) || sammeVarsel(til, v))
       return avvis('SAMME_VARSEL', 'Kravet bygger alt på dette varselet.');
     if (v.henvisning.dato > sendt)
       return avvis(
@@ -936,12 +925,6 @@ function varsleneIHenvisningen(
   }
   return til;
 }
-
-/** Varselet ble sendt etter kravet, så kravet bygger ikke på det (VS-U163 punkt 2). */
-const etterKravet = (u: Utledning, v: { dokument: string }, krav: Krav): boolean => {
-  const rekken = u.journal.map((h) => h.id);
-  return rekken.indexOf(v.dokument) > rekken.indexOf(krav.dokument);
-};
 
 export function kontrollerHenvisningen(
   k: Extract<Kommando, { type: 'viser_til_varsel' }>,
@@ -994,7 +977,9 @@ export function varsleneSomKanVelgesEtter(
   const krav = u.spor.vederlag.gjeldendeKrav;
   const uansett = new Set(
     hjemmel === '34.1.2'
-      ? varsleneEtter3412([...dokumenterI(u.journal)], (id) => !u.bortfall[id]).map((v) => v.id)
+      ? varsleneEtter3412([...dokumenterI(u.journal)], (id) => !u.bortfall[id]).flatMap((v) =>
+          v.varsel ? [v.id, v.varsel] : [v.id]
+        )
       : []
   );
   const valgbart = (
@@ -1007,6 +992,7 @@ export function varsleneSomKanVelgesEtter(
     const varsel = h.element ?? v.id;
     return [
       {
+        kilde: 'dokument' in h ? 'dokument' : 'brev',
         valg: { ...valg, varsel },
         sted: 'dokument' in h ? { dokument: h.dokument } : { hendelse: h.hendelse },
         dato: h.dato,

@@ -52,6 +52,8 @@ export function varseletFoerSvaret(
 
 /** Et varsel etter § 34.1.2 med brevet eller dokumentet det står i, og datoen det ble sendt. */
 interface VarseletEtter3412 {
+  kilde: 'brev' | 'dokument';
+  varsel?: string;
   id: string;
   dokument: string;
   dato: string;
@@ -64,32 +66,41 @@ interface VarseletEtter3412 {
  */
 export function varsleneEtter3412(
   brevene: readonly Dokument[],
-  staar: (id: string) => boolean
+  staar: (id: string) => boolean,
+  krav?: string
 ): VarseletEtter3412[] {
   const ut: VarseletEtter3412[] = [];
+  let etterKravet = false;
   for (const d of brevene) {
-    const her = { dokument: d.id, dato: registrertDato(d) };
+    const her = { kilde: 'brev' as const, dokument: d.id, dato: registrertDato(d) };
     const viserTil = (til: readonly VarselOmVederlaget[] | undefined) => {
       for (const { id, henvisning: h } of til ?? [])
-        if ('dokument' in h) ut.push({ id, dokument: h.dokument, dato: h.dato });
+        if ('dokument' in h) ut.push({ kilde: 'dokument', id, dokument: h.dokument, dato: h.dato });
         else if (h.hendelse !== d.id)
-          ut.push({ id: h.element ?? id, dokument: h.hendelse, dato: h.dato });
+          ut.push({ kilde: 'brev', id: h.element ?? id, dokument: h.hendelse, dato: h.dato });
     };
     for (const x of d.utsagn) {
       if (!staar(x.id)) continue;
-      if (x.art === 'varsel' && x.hjemmel === '34.1.2') ut.push({ id: x.id, ...her });
-      if (x.art === 'viser_til_varsel') viserTil(x.til);
+      if (!etterKravet && x.art === 'varsel' && x.hjemmel === '34.1.2')
+        ut.push({ id: x.id, ...her });
+      if (x.art === 'viser_til_varsel' && (!etterKravet || x.gjelder === krav)) viserTil(x.til);
       if (x.art === 'retting_av_varseldato')
         for (const v of ut) if (v.id === x.varsel) v.dato = x.til;
     }
     for (const k of d.krav) {
-      if (k.spor !== 'vederlag' || !staar(k.id)) continue;
+      if (etterKravet || k.spor !== 'vederlag' || !staar(k.id)) continue;
+      etterKravet = k.id === krav;
       // Varselet kravet viser til, går foran kravet selv samme dag (VS-U163 punkt 2, VS-U164).
       viserTil(innholdIVederlaget(k).viser_til);
-      ut.push({ id: k.id, ...her });
+      const eget = innholdIVederlaget(k).viser_til?.find((v) => erKravetSelv(v, d.id));
+      if (!ut.length || eget) ut.push({ id: k.id, varsel: eget?.id, ...her });
     }
   }
-  return ut;
+  return [...new Map(ut.map((v) => [v.id, v])).values()];
+}
+
+export function varsleneForVederlagskravet(u: Utledning, krav: Krav) {
+  return varsleneEtter3412([...dokumenterI(u.journal)], (id) => !u.bortfall[id], krav.id);
 }
 
 /**
@@ -168,18 +179,11 @@ export function hindrerSvarForSeg(
   const krav = u.spor[spor].gjeldendeKrav;
   if (krav) {
     const byggerPaa =
-      varsel.hjemmel === '33.4' || varsel.hjemmel === '34.1.2'
-        ? !sendtEtter(u, krav.dokument, varsel.dokument) ||
-          (spor === 'vederlag' &&
-            [...dokumenterI(u.journal)].some((d) =>
-              d.utsagn.some(
-                (x) =>
-                  x.art === 'viser_til_varsel' &&
-                  x.gjelder === krav.id &&
-                  x.til.some((v) => v.id === varsel.id)
-              )
-            ))
-        : kravposterI(krav).some((post) => post.varsler?.some((v) => v.id === varsel.id));
+      varsel.hjemmel === '33.4'
+        ? !sendtEtter(u, krav.dokument, varsel.dokument)
+        : varsel.hjemmel === '34.1.2'
+          ? varsleneForVederlagskravet(u, krav).some((v) => v.id === varsel.id)
+          : kravposterI(krav).some((post) => post.varsler?.some((v) => v.id === varsel.id));
     if (byggerPaa) return kravetByggerPaaVarselet(hva);
   }
   const forrige = beggeDelene(u, spor).some((s) =>

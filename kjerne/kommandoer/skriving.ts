@@ -1,3 +1,4 @@
+import { sisteKunnskapsdatoer } from '../spor/vederlag/utledning.ts';
 import { kjentVarsel } from './varselendring.ts';
 /**
  * Én kommando blir ett dokument i journalen, eller en avvisning: formen,
@@ -373,11 +374,10 @@ function varsletFoer(d: Dokument, u: Utledning): Saken['varsletFoer'] {
     ? varseletEtter3412([...dokumenterI(u.journal)], (id) => !u.bortfall[id])
     : undefined;
   if (v) {
-    const iDokument = u.dokumentene.some((x) => x.id === v.dokument);
     ut['34.1.2'] = {
       id: v.id,
       henvisning: {
-        ...(iDokument ? { dokument: v.dokument } : { hendelse: v.dokument }),
+        ...(v.kilde === 'dokument' ? { dokument: v.dokument } : { hendelse: v.dokument }),
         dato: v.dato,
       },
     };
@@ -1209,9 +1209,7 @@ function brevtekstFor(
       tittel: sak.tittel,
       svarPaaPaaberopelsen: u.spor.forhold.gjeldendeSvar?.id ?? null,
       datoopplysninger: u.datoopplysninger,
-      kunnskapsdatoer: Object.fromEntries(
-        u.kunnskapsdatoer.flatMap((o) => (o.blirSiste ? [[o.varsel, o]] : []))
-      ),
+      kunnskapsdatoer: Object.fromEntries(sisteKunnskapsdatoer(u.kunnskapsdatoer)),
       subsidiaer: u.preklusjonGodtatt
         ? { vederlag: [], frist: [] }
         : { vederlag: u.spor.vederlag.subsidiaer, frist: u.spor.frist.subsidiaer },

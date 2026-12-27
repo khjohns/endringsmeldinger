@@ -194,7 +194,7 @@ describe('dokumentet rettes etter at påberopelsen viser til det (OV-U150 punkt 
   it('avviser et rettet dokument ingen påberopelse viser til, og godtar det siste', () => {
     const s = sak();
     const d = leggTil(s);
-    s.send('TE', paaberop());
+    s.send('TE', paaberop(['paaberopelsen']));
     const rad = s.send('TE', {
       type: 'registrert_brev',
       innhold: [VARSEL],

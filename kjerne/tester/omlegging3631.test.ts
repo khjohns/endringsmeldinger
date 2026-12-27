@@ -1,3 +1,4 @@
+import { varsleneSomKanVelgesEtter } from '../spor/vederlag/kommando.ts';
 import { utregningIVederlaget } from '../spor/vederlag/format.ts';
 import { vi } from 'vitest';
 import * as reglene from '../regler/vederlag.ts';
@@ -872,3 +873,110 @@ for (const spor of ['frist', 'vederlag'] as const) {
     expect(proev()).toBe('UGYLDIG_VURDERING');
   });
 }
+
+it.each([true, false])(
+  'svaret skiller dokument fra brev etter punkt 34.1.2, dokument %s (OV-U150, VS-U164)',
+  (iDokument) => {
+    const { s } = brevEllerDokument(iDokument);
+    const u = s.u();
+    const id = u.spor.vederlag.sisteSvar!.id;
+    expect(u.varsleneVedSvaret[id]).toContainEqual(
+      expect.objectContaining({
+        hjemmel: '34.1.2',
+        sendt: '2026-10-01',
+        kilde: iDokument ? 'dokument' : 'brev',
+      })
+    );
+  }
+);
+
+it('svaret bevarer kunnskapsdatoen for hvert varsel også etter en retting (VS-U146 punkt 17, MM-U59)', () => {
+  const s = paaberopt();
+  const [a, b] = varsle(s, '34.1.3', 'Betong', 'Armering');
+  const oppgi = (v: { varsel: string }, dato: string) =>
+    s.send('TE', { type: 'kunnskapsdato', gjelder: v.varsel, klar_over_utgiftene: dato });
+  oppgi(a!, '2026-09-28');
+  oppgi(b!, '2026-09-29');
+  s.send(
+    'TE',
+    vederlagskrav([{ ...SAERSKILT, varsler: [a, b].map((v) => ({ hjemmel: '34.1.3', ...v })) }])
+  );
+  svarVederlag(s, {
+    P1: {
+      ...DELVIS,
+      saerskilt_varslet_i_tide: false,
+      saerskilt_mot_varslene: [a!.varsel],
+      begrenset_beloep: 40000,
+    },
+  });
+  const id = s.u().spor.vederlag.sisteSvar!.id;
+  oppgi(a!, '2026-09-30');
+  const u = s.u();
+  expect(u.forstaatt).toBe(true);
+  expect(u.varsleneVedSvaret[id].filter((v) => v.hjemmel === '34.1.3')).toEqual([
+    expect.objectContaining({ varsel: a!.varsel, kunnskapsdato: '2026-09-28' }),
+    expect.objectContaining({ varsel: b!.varsel, kunnskapsdato: '2026-09-29' }),
+  ]);
+});
+
+it('kravet bygger på det tidligere varselet, neste versjon også på det senere (VS-U163 punkt 2, VS-U164)', () => {
+  const s = svikt();
+  const send = () =>
+    (
+      s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] }).data.utsagn as {
+        id: string;
+      }[]
+    )[0]!.id;
+  const a = send();
+  s.send('TE', vederlagskrav([FAST]));
+  const b = send();
+  const brukt = (id: string) =>
+    varsleneSomKanVelgesEtter(s.u(), '34.1.2').find((v) => v.valg.varsel === id)!.bruktAv;
+  expect(brukt(b)).toEqual([]);
+  expect.soft(brukt(a)).toEqual([s.krav('vederlag')]);
+  s.send('TE', vederlagskrav([{ ...FAST, betegnelse: 'P1', beloep: 150000 }]));
+  expect(brukt(a)).toEqual([s.krav('vederlag')]);
+  expect(brukt(b)).toEqual([s.krav('vederlag')]);
+});
+
+it('svar på et eget varsel har varselets kunnskapsdato uten et krav (VS-U146 punkt 16 og 17)', () => {
+  const s = paaberopt();
+  const [a] = varsle(s, '34.1.3', 'Betong');
+  s.send('TE', { type: 'kunnskapsdato', gjelder: a!.varsel, klar_over_utgiftene: '2026-09-28' });
+  const rad = s.send('BH', {
+    type: 'brev',
+    svar: [svar('vederlag', a!.varsel, { varslet_i_tide: false }, {}, null)],
+  });
+  const id = (rad.data.svar as { id: string }[])[0]!.id;
+  expect(s.u().varsleneVedSvaret[id]).toMatchObject([
+    { varsel: a!.varsel, kunnskapsdato: '2026-09-28' },
+  ]);
+});
+
+it('byttet på P1 gjelder bare den versjonen som bygget på A da byttet ble sendt (VS-U146 punkt 9 og 11)', () => {
+  const s = paaberopt();
+  const [a, b] = varsle(s, '34.1.3', 'Betong', 'Armering');
+  const krev = (id?: string) =>
+    s.send(
+      'TE',
+      vederlagskrav([
+        { ...SAERSKILT, ...(id ? { id } : {}), varsler: [{ hjemmel: '34.1.3', ...a }] },
+      ])
+    );
+  krev();
+  const id = postene(s)[0]!.id;
+  s.send('TE', { type: 'bytte_av_varsel', fra: a!.varsel, til: [b] });
+  expect(postene(s)[0]!.varsler).toMatchObject([{ id: b!.varsel }]);
+  krev(id);
+  expect(postene(s)[0]!.id).toBe(id);
+  expect(postene(s)[0]!.varsler).toMatchObject([{ id: a!.varsel }]);
+});
+
+it('et kort brev kan ikke vise til kravet på nytt når det selv varsler (VS-U163 punkt 2, VS-U164)', () => {
+  const s = svikt();
+  const d = dokument(s, '34.1.2', '2026-10-01');
+  s.send('TE', vederlagskrav([FAST], { viser_til: [{ kravet: true }] }));
+  const vis = (valg: unknown) => s.avvist('TE', { type: 'viser_til_varsel', til: [valg] });
+  expect(vis(d)).toBeNull();
+  expect(vis({ varsel: s.krav('vederlag') })).toBe('SAMME_VARSEL');
+});

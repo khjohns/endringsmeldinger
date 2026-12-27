@@ -317,4 +317,4 @@ export function innsigelsenIForholdet(s: Standpunkt): ForutsetningIForholdet | n
     : null;
 }
 
-export { varsleneEtter, kjenteVarsler, type KjentVarsel } from '../../format/varselendringer.ts';
+export { varsleneEtter, varseloppslag, type KjentVarsel } from '../../format/varselendringer.ts';

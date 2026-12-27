@@ -1,4 +1,4 @@
-import { kjenteVarslerISpor } from '../format/varselendringer.ts';
+import { varseloppslag } from '../format/varselendringer.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { brevene } from '../spor/forhold/utledning.ts';
 /**
@@ -84,12 +84,12 @@ export function kandidater(u: Utledning): Handlingsnoekkel[] {
   for (const o of u.datoopplysninger) ut.push({ type: 'korrigere', gjelder: o.id });
   for (const { id } of varsleneEtterDato(u, u.spor.forhold.gjeldendeKrav))
     ut.push({ type: 'bytte_varsel', gjelder: id });
-  for (const id of varsleneISaken(u).keys()) ut.push({ type: 'rette_varseldato', gjelder: id });
+
   const krav = u.spor.vederlag.gjeldendeKrav;
   if (krav)
     for (const id of new Set(kravposterI(krav).flatMap((p) => (p.varsler ?? []).map((v) => v.id))))
       ut.push({ type: 'bytte_varsel', gjelder: id });
-  for (const id of kjenteVarslerISpor(brevene(u), true).keys())
+  for (const id of varseloppslag(brevene(u)).kjente.keys())
     ut.push({ type: 'rette_varseldato', gjelder: id });
   ut.push({ type: 'vise_til_varsel' });
   for (const gjelder of varsleneMedKunnskapsdato(u))

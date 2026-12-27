@@ -1,5 +1,5 @@
 import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
-import { kjenteVarslerISpor, kravMedVarselendringer } from '../format/varselendringer.ts';
+import { varseloppslag, kravMedVarselendringer } from '../format/varselendringer.ts';
 /**
  * `utledKravOmEndringsordre(journal, regler)`: predikatene kjernen regner av journalen i en
  * KOE-sak (2.6 i modellforslaget), valgt gjennom registeret i `sakstyper/register.ts`.
@@ -25,6 +25,7 @@ import { registrertDato } from '../format/leser.ts';
 import { Uforstaatt } from '../format/skjema.ts';
 import {
   kontrollerKunnskapsdatoene,
+  sisteKunnskapsdatoer,
   opplysningerOmKunnskapsdatoen,
   avvikIVederlagsvarslene,
   varseletVedKravposten,
@@ -92,7 +93,6 @@ import {
   settDatoopplysningene,
   settEnighetene,
   settForholdssvarene,
-  settKunnskapsdatoene,
   settSubsidiaer,
   svarberegninger,
 } from './utfylling.ts';
@@ -260,12 +260,12 @@ function utledSporene(
   const registrerVarselet = (v: VarselIPaaberopelsen) => {
     if ('dokument' in v.henvisning) registrer(v.id, { id: v.henvisning.dokument }, 'TE', 'varsel');
   };
-  const varseldatoer = new Map<string, string>();
+
   /** Varslene i vederlaget som ikke er et eget utsagn, har bare ID-en henvisningen gir dem. */
   const registrerVederlagsvarslene = (h: Extract<Utfallshendelse, { art: 'dokument' }>) => {
     for (const v of vederlagsvarsleneI(h.dokument)) {
       const { henvisning } = v;
-      varseldatoer.set(v.id, henvisning.dato);
+
       if (erKravetSelv(v, h.id) && !plass.has(v.id)) plasser(v.id, h);
       if (!elementer[v.id])
         registrer(
@@ -491,7 +491,7 @@ function utledSporene(
     varsler,
     kunnskapsdatoer
   );
-  settKunnskapsdatoene(svar, kunnskapsopplysninger, (id) => plass.get(id)!.versjon);
+
   settForholdssvarene(svar, spor.forhold.svar, (id) => plass.get(id)!.versjon);
   const faltBortFoer = (p: Krav, krav: string): boolean => faltFoer(p.id, krav);
   const iSammeRekke = (krav: string, annet: string) =>
@@ -516,8 +516,9 @@ function utledSporene(
     );
     const opprinnelig =
       s.spor === 'vederlag' && !svaretGjelderEtVarsel(s) ? alleKrav.get(s.gjelder) : undefined;
-    const krav = opprinnelig ? kravMedVarselendringer(opprinnelig, foer) : undefined;
-    const kjente = kjenteVarslerISpor(foer, true);
+    const oppslag = varseloppslag(foer);
+    const krav = opprinnelig ? oppslag.krav(opprinnelig) : undefined;
+    const datoer = sisteKunnskapsdatoer(kunnskapsopplysninger.filter((o) => bakover(s.id, o.id)));
     const iKravpostene: Varselet[] = krav
       ? varsleneForKravpostene(krav).flatMap((v) => {
           const mot = s.standpunkter.find(
@@ -540,19 +541,23 @@ function utledSporene(
           ? varseletVedKravposten(post, p.hjemmel)
           : { post: null, hjemmel: p.hjemmel, varsel: p.gjelder };
       });
-    return [...iKravpostene, ...varslene].map((v) => {
+    const vedSvaret = [...iKravpostene, ...varslene].map((v): VarseletVedSvaret => {
+      const h = oppslag.kjente.get(v.varsel)?.varsel.henvisning;
       const brevet = dokumenter.get(elementer[v.varsel]?.hendelse);
-      const iDokument = varsleneVedForholdssvaret(s).find(
-        (x) => x.id === v.varsel && 'dokument' in x.henvisning
-      );
-      const sendt = brevet
-        ? registrertDato(brevet)
-        : (iDokument?.henvisning.dato ??
-          kjente.get(v.varsel)?.varsel.henvisning.dato ??
-          varseldatoer.get(v.varsel) ??
-          null);
-      return { ...v, sendt };
+      return {
+        ...v,
+        kilde: h && 'dokument' in h ? 'dokument' : 'brev',
+        sendt: h?.dato ?? (brevet ? registrertDato(brevet) : null),
+        kunnskapsdato: v.hjemmel === '34.1.3' ? (datoer.get(v.varsel)?.dato ?? null) : null,
+      };
     });
+    const beregning = svar[s.id];
+    const etter3413 = new Set(vedSvaret.filter((v) => v.hjemmel === '34.1.3').map((v) => v.varsel));
+    if (beregning && etter3413.size === 1) {
+      const [id] = etter3413;
+      beregning.kunnskapsdato = datoer.get(id!)?.id ?? null;
+    }
+    return vedSvaret;
   };
   const varsleneVedSvaret = Object.fromEntries(
     [...svareneSomKontrolleres.values()].map((s) => [s.id, varsleneISvaret(s)])

@@ -211,7 +211,7 @@ describe('dokumentet totalentreprenøren oppgir, må ha varselet (VS-U146 punkt 
   it('når varselet står i et brev', () => {
     const s = sak();
     const b = leggTil(s);
-    s.send('TE', PAABEROPELSE);
+    s.send('TE', { ...PAABEROPELSE, varsler: ['paaberopelsen'] });
     const { id: varsel, henvisning } = s.u().spor.forhold.gjeldendeKrav!.varsler![0]!;
     const { dato } = henvisning;
     expect(s.avvist('TE', nyVersjon({ varsel, dokument: b.dokument, dato }))).toBe('UKJENT_VARSEL');

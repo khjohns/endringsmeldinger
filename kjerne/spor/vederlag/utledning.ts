@@ -1,4 +1,4 @@
-import { kjenteVarslerISpor } from '../../format/varselendringer.ts';
+import { varseloppslag } from '../../format/varselendringer.ts';
 /**
  * Utledningen i vederlagssporet: versjonsreglene for kravpostene, varselet hver kravpost
  * bygger på, og lesereglene i 4.2 som er vederlagets egne (`KONTROLLER_I_VEDERLAGET`, som
@@ -89,14 +89,14 @@ export const byggherrenHarBedtOmTilbud = (u: Utledning, id: string | undefined):
 
 /** Varslene kravpostene i brevene bygger på, det første stedet hvert av dem står (VS-U146 punkt 9). */
 export function kravpostvarsleneISaken(u: Pick<Utledning, 'journal'>): Kravpostvarsel[] {
-  return [...kjenteVarslerISpor(brevene(u), true).values()]
+  return [...varseloppslag(brevene(u)).kjente.values()]
     .map((x) => x.varsel)
     .filter((v): v is Kravpostvarsel => v.hjemmel !== '32.2' && v.hjemmel !== '34.1.2');
 }
 
 /** Varslene etter § 34.1.2 vederlagskravene og de korte brevene viser til (VS-U164). */
 export const varsleneOmVederlaget = (u: Pick<Utledning, 'journal'>): VarselOmVederlaget[] =>
-  [...kjenteVarslerISpor(brevene(u), true).values()]
+  [...varseloppslag(brevene(u)).kjente.values()]
     .map((x) => x.varsel)
     .filter((v): v is VarselOmVederlaget => v.hjemmel === '34.1.2');
 
@@ -353,9 +353,11 @@ export function opplysningerOmKunnskapsdatoen(
   return ut;
 }
 
-/** TEs siste opplysning om når de ble klar over utgiftene varselet etter § 34.1.3 gjelder, eller `null`. */
+export function sisteKunnskapsdatoer(opplysninger: readonly Kunnskapsopplysning[]) {
+  return new Map(opplysninger.filter((o) => o.blirSiste).map((o) => [o.varsel, o]));
+}
+
 export const sisteKunnskapsdato = (
   u: Pick<Utledning, 'kunnskapsdatoer'>,
   varsel: string
-): Kunnskapsopplysning | null =>
-  u.kunnskapsdatoer.filter((o) => o.blirSiste && o.varsel === varsel).at(-1) ?? null;
+): Kunnskapsopplysning | null => sisteKunnskapsdatoer(u.kunnskapsdatoer).get(varsel) ?? null;

@@ -285,7 +285,10 @@ describe('varselet etter at et krav bygger på det (VS-U146 punkt 9 til 11 og 17
 
     s.send('TE', krev({})(s));
     const foerste = kravet(s)!.id;
-    expect(new Map(uansett()).get(foerste), 'et tidligere krav').toBe(true);
+    expect(new Map(uansett()).get(foerste), 'kravet viser allerede til det egne varselet').toBe(
+      false
+    );
+    expect(new Map(uansett()).get(eget), 'det egne varselet').toBe(true);
     const senere = sendVarsel('34.1.2');
     s.send('TE', { type: 'viser_til_varsel', til: [iDokumentet!.valg] });
     const vistTil = valgbare(s, '34.1.2').find((v) => 'dokument' in v.sted)!;

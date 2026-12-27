@@ -66,7 +66,12 @@ import {
   type ForutsetningIForholdet,
 } from './format.ts';
 import { forholdsstandpunkter } from './frysing.ts';
-import { sisteDatoopplysning, varseletForForholdssvaret, varsleneEtterDato } from './utledning.ts';
+import {
+  muligeVarsler,
+  sisteDatoopplysning,
+  varseletForForholdssvaret,
+  varsleneEtterDato,
+} from './utledning.ts';
 
 /** Feltet og datoen i korrigeringen. Formen har nøyaktig ett av feltene. */
 export function korrigertDato(k: Extract<Kommando, { type: 'korrigering' }>): {
@@ -196,8 +201,7 @@ function oppgitteDatoerIForholdet(k: Extract<Kommando, { type: 'krav' }>): Oppgi
 }
 
 /**
- * Varslene påberopelsen i brevet `brevet` bygger på, eller avvisningen (VS-U146 punkt 9). Har saken alt en
- * påberopelse, velger totalentreprenøren mellom varselet og den nye versjonen selv.
+ * Varslene påberopelsen i brevet `brevet` bygger på, eller avvisningen (VS-U146 punkt 9). Se også #3631.
  */
 function varsleneIPaaberopelsen(
   valgene: readonly Varselvalg[] | undefined,
@@ -205,10 +209,13 @@ function varsleneIPaaberopelsen(
   brevet: { id: string; dato: string },
   nyId: () => string
 ): VarselIPaaberopelsen[] | Avvisning {
-  if (!valgene && u.spor.forhold.gjeldendeKrav)
+  if (
+    !valgene &&
+    (u.spor.forhold.gjeldendeKrav || muligeVarsler(u).some((v) => v.hjemmel === '32.2'))
+  )
     return avvis(
       'VARSELVALGET_MANGLER',
-      'Den nye versjonen av påberopelsen må si hvilket varsel etter punkt 32.2 den bygger på.'
+      'Påberopelsen må si hvilket varsel etter punkt 32.2 den bygger på.'
     );
   const varslene: VarselIPaaberopelsen[] = [];
   for (const valg of valgene ?? (['paaberopelsen'] as const)) {

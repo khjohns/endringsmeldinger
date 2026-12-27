@@ -93,7 +93,7 @@ describe('dokumentet rettes etter at påberopelsen bygger på varselet (OV-U150 
     const rettetBort = (bygger: boolean) => {
       const s = sak();
       const d = leggTil(s, [VARSEL]);
-      s.send('TE', paaberop(bygger ? [valgene(s)[0]!.valg] : undefined));
+      s.send('TE', paaberop(bygger ? [valgene(s)[0]!.valg] : ['paaberopelsen']));
       leggTil(s, [{ avsender: 'TE', art: 'annet', gjelder: 'Framdrift' }], { retter: d.id });
       return { s, dokumentet: valgene(s).filter((v) => 'dokument' in v.sted) };
     };

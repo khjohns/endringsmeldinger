@@ -153,21 +153,19 @@ const standpunktetTil = (s: Svar, v: Varselet) => {
  */
 const gittEtter = (
   u: Utledning,
-  { varsel, sendt }: Pick<VarseletVedSvaret, 'varsel' | 'sendt'>,
+  { varsel, sendt, kilde }: Pick<VarseletVedSvaret, 'varsel' | 'sendt' | 'kilde'>,
   svaret: SvaretFoer
 ): boolean => {
   if (sendt === null) return false;
   const { hendelse } = u.elementer[varsel];
-  return [...dokumenterI(u.journal)].some((d) => d.id === hendelse)
-    ? sendtEtter(u, svaret.s.dokument, hendelse)
-    : sendt > svaret.dag;
+  return kilde === 'brev' ? sendtEtter(u, svaret.s.dokument, hendelse) : sendt > svaret.dag;
 };
 
 /** Det svaret sier om varselet `v`, lest mot det byggherren hadde sagt før, eller `null`. */
 function uttalelsen(
   p: Utledning,
   svaret: SvaretIRekken,
-  v: VarseletOgFristen & Pick<VarseletVedSvaret, 'sendt'>,
+  v: VarseletOgFristen & Pick<VarseletVedSvaret, 'sendt' | 'kilde'>,
   foer: readonly Uttalelsen[],
   forSent: readonly Varselet[]
 ): Uttalelsen | null {
@@ -205,15 +203,7 @@ function besvartMedKravet(varsel: string, s: Svar, p: Utledning): boolean {
     0,
     brevene.findIndex((d) => d.id === s.dokument)
   );
-  const kravet = foerSvaret.findIndex((d) => d.krav.some((k) => k.id === s.gjelder));
-  const viserTil = foerSvaret
-    .slice(kravet)
-    .flatMap((d) => d.utsagn)
-    .some((x) => x.art === 'viser_til_varsel' && x.til.some((v) => v.id === varsel));
-  return (
-    viserTil ||
-    varsleneEtter3412(foerSvaret.slice(0, kravet + 1), () => true).some((v) => v.id === varsel)
-  );
+  return varsleneEtter3412(foerSvaret, () => true, s.gjelder).some((v) => v.id === varsel);
 }
 
 /**

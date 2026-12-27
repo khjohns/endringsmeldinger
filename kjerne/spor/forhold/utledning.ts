@@ -36,7 +36,7 @@ import type {
 import {
   datoenIPaaberopelsen,
   innholdIForholdet,
-  kjenteVarsler,
+  varseloppslag,
   type KjentVarsel,
   stedet,
   varsleneEtter,
@@ -58,18 +58,23 @@ export const KONTROLLER_I_FORHOLDET = {
   saken: () => {},
 } satisfies Sporskontroller;
 
-import { elementetMedVarselet, varseletEtter322 } from '../../utledning/varselendringer.ts';
+import { elementetMedVarselet } from '../../utledning/varselendringer.ts';
 export { avvikIVarslene } from '../../utledning/varselendringer.ts';
 
 /** Brevene i saken, i rekkefølgen i journalen. */
 export const brevene = (u: Pick<Utledning, 'journal'>): Dokument[] => [...dokumenterI(u.journal)];
 
-/** Varslene påberopelsene i saken bygger på eller har bygget på, etter ID-en (`kjenteVarsler`). */
+/** Varslene påberopelsene i saken bygger på eller har bygget på, etter ID-en. */
 export const varsleneISaken = (u: Pick<Utledning, 'journal'>): Map<string, KjentVarsel> =>
-  kjenteVarsler(brevene(u));
+  new Map(
+    [...varseloppslag(brevene(u)).kjente].filter(
+      (x): x is [string, KjentVarsel] => x[1].varsel.hjemmel === '32.2'
+    )
+  );
 
 /** Et varsel eller et krav fra totalentreprenøren i saken (`muligeVarsler`). */
 export interface MuligVarsel {
+  kilde: 'brev' | 'dokument';
   /** Valget slik kommandoen tar det. `valg.varsel` er entydig i lista. */
   valg: { varsel: string } | { varsel: string; dokument: string; dato: string };
   /** Brevet eller dokumentet varselet står i, og det kravet viser til når varselet er brukt. */
@@ -83,23 +88,44 @@ export interface MuligVarsel {
   gjelder: string | null;
 }
 
-/** Varslene og kravene i et brev. En påberopelse som selv er varselet, står som varselet. */
+function* kildeneIBrevet(d: Dokument) {
+  if (d.avsender !== 'TE') return;
+  const sted = { hendelse: d.id, dato: registrertDato(d) };
+  for (const krav of d.krav) {
+    const eget = krav.varsler?.find((v) => stedet(v) === d.id);
+    yield { sted, krav, id: eget?.id ?? krav.id, hjemmel: eget?.hjemmel ?? null };
+  }
+  for (const utsagn of d.utsagn)
+    if (utsagn.art === 'varsel') yield { sted, utsagn, id: utsagn.id, hjemmel: utsagn.hjemmel };
+}
+
+export function kildeIBrev(u: Utledning, id: string, kravbrev?: string) {
+  for (const d of dokumenterI(u.journal)) {
+    const kilder = [...kildeneIBrevet(d)];
+    const kilde = kilder.find((k) => k.id === id || k.krav?.id === id);
+    if (kilde) return kilde;
+    if (d.id === kravbrev) return kilder.find((k) => k.krav) ?? null;
+  }
+  return null;
+}
+
+export function kildeIDokument(u: Utledning, valg: { dokument: string; varsel: string }) {
+  const dokument = u.dokumentene.find((d) => d.id === valg.dokument);
+  const punkt = dokument?.innhold.find((p) => p.varsel_id === valg.varsel && p.avsender === 'TE');
+  return dokument && punkt ? { dokument, punkt } : null;
+}
+
 function varsleneIEtBrev(d: Dokument): MuligVarsel[] {
-  if (d.avsender !== 'TE') return [];
-  const felles = { sted: { hendelse: d.id }, dato: registrertDato(d), gjelder: null };
-  return [
-    ...d.krav.map((k): MuligVarsel => {
-      const eget = k.varsler?.find((v) => stedet(v) === d.id);
-      return eget
-        ? { ...felles, valg: { varsel: eget.id }, art: 'varsel', hjemmel: '32.2', spor: k.spor }
-        : { ...felles, valg: { varsel: k.id }, art: 'krav', hjemmel: null, spor: k.spor };
-    }),
-    ...d.utsagn.flatMap((u): MuligVarsel[] =>
-      u.art === 'varsel'
-        ? [{ ...felles, valg: { varsel: u.id }, art: 'varsel', hjemmel: u.hjemmel, spor: null }]
-        : []
-    ),
-  ];
+  return [...kildeneIBrevet(d)].map(({ sted, id, krav, hjemmel }) => ({
+    kilde: 'brev',
+    sted: { hendelse: sted.hendelse },
+    dato: sted.dato,
+    gjelder: null,
+    valg: { varsel: id },
+    art: hjemmel ? 'varsel' : 'krav',
+    hjemmel,
+    spor: krav?.spor ?? null,
+  }));
 }
 
 export const varsleneIDokumentet = (d: DokumentISaken): MuligVarsel[] =>
@@ -107,6 +133,7 @@ export const varsleneIDokumentet = (d: DokumentISaken): MuligVarsel[] =>
     p.avsender === 'TE' && p.varsel_id !== undefined
       ? [
           {
+            kilde: 'dokument' as const,
             valg: { dokument: d.id, varsel: p.varsel_id, dato: d.sendt },
             sted: { dokument: d.id },
             dato: d.sendt,
@@ -177,16 +204,11 @@ export function varseletIBrevet(
   u: Utledning,
   id: string
 ): (VarselIPaaberopelsen['henvisning'] & { id?: string }) | null {
-  for (const d of dokumenterI(u.journal)) {
-    if (d.avsender !== 'TE') continue;
-    const dato = registrertDato(d);
-    const eget = d.krav.find((k) => k.id === id)?.varsler?.find((v) => stedet(v) === d.id)?.id;
-    const etter322 = eget ?? (varseletEtter322(d, id) && id);
-    if (etter322 !== undefined) return { id: etter322, hendelse: d.id, dato };
-    if (d.krav.some((k) => k.id === id) || d.utsagn.some((x) => x.art === 'varsel' && x.id === id))
-      return { hendelse: d.id, dato, element: id };
-  }
-  return null;
+  const kilde = kildeIBrev(u, id);
+  if (!kilde) return null;
+  return kilde.hjemmel === '32.2'
+    ? { ...kilde.sted, id: kilde.id }
+    : { ...kilde.sted, element: id };
 }
 
 /**

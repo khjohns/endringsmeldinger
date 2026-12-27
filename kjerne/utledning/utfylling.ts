@@ -1,6 +1,6 @@
 /**
  * Det som fylles inn i sporene etter at relasjonene er lest: gjeldende krav og svar,
- * svarberegningene, datoopplysningene, kunnskapsdatoene, svarene på forholdet, enighetene og
+ * svarberegningene, datoopplysningene, svarene på forholdet, enighetene og
  * det subsidiære.
  */
 
@@ -23,7 +23,6 @@ import { kontrollerI } from './kontroller.ts';
 import type {
   Datoopplysning,
   Enighet,
-  Kunnskapsopplysning,
   LestVarsel,
   Sporutledning,
   Svarberegning,
@@ -107,19 +106,6 @@ export function settDatoopplysningene(
     if (kontrollerI(b.svar.spor).leserDatoen)
       b.datoopplysning =
         datoopplysninger.filter((o) => versjonen(o.id) < versjonen(b.svar.id)).at(-1)?.id ?? null;
-}
-
-/** U-8 i BF-48 (VS-U86 punkt 15): TEs siste opplysning om kunnskapsdatoen da svaret i vederlaget ble sendt. */
-export function settKunnskapsdatoene(
-  svar: Record<string, Svarberegning>,
-  kunnskapsdatoer: readonly Kunnskapsopplysning[],
-  versjonen: (id: string) => number
-): void {
-  for (const b of Object.values(svar))
-    if (b.svar.spor === 'vederlag')
-      b.kunnskapsdato =
-        kunnskapsdatoer.filter((o) => o.blirSiste && versjonen(o.id) < versjonen(b.svar.id)).at(-1)
-          ?.id ?? null;
 }
 
 /**

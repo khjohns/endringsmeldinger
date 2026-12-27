@@ -15,7 +15,7 @@ import {
 } from '../../frosset/blankettdeler.ts';
 import { registrertDato } from '../../format/leser.ts';
 import { bestemmelsen, innsigelsesnoekkel } from '../../format/blanketten.ts';
-import { kjenteVarslerISpor, kravMedVarselendringer } from '../../format/varselendringer.ts';
+import { varseloppslag, kravMedVarselendringer } from '../../format/varselendringer.ts';
 import { BREVTEKSTENS_ORDLYD, liste, punktum, skillet, stor } from '../../frosset/ordlyd.ts';
 import { formrekkefolgen } from '../../regler/vederlag.ts';
 import { beloep, tilTall, type Oere } from '../../regler/beloep.ts';
@@ -198,9 +198,7 @@ export const posteneIOversikten = (krav: Krav): PostenIOversikten[] =>
  */
 /** Brevet eller dokumentet varselet `id` i vederlaget står i. */
 export function stedetForVarsel(id: string, j: Journalen): string {
-  const h =
-    kjenteVarslerISpor(j.dokumenter, true).get(id)?.varsel.henvisning ??
-    j.dokumenter.flatMap(vederlagsvarsleneI).find((v) => v.id === id)?.henvisning;
+  const h = varseloppslag(j.dokumenter).kjente.get(id)?.varsel.henvisning;
   if (!h) return j.brevet(j.dokumentetTil(id));
   return 'dokument' in h ? j.brevet(h.dokument, h.dato) : j.brevet(h.hendelse);
 }
@@ -838,14 +836,7 @@ const derfor = (uansett: boolean) => BREVTEKSTENS_ORDLYD.derfor(uansett);
  */
 function varsleneMotKravet(gjelder: string, krav: Krav, b: Blankettbygger): VarselOmVederlaget[] {
   const foer = b.t.j.dokumenter.filter((d) => d.id !== b.t.nytt.id);
-  const kjente = kjenteVarslerISpor(foer, true);
-  const viserTil = [
-    ...(innholdIVederlaget(krav).viser_til ?? []),
-    ...foer
-      .flatMap((d) => d.utsagn)
-      .flatMap((x) => (x.art === 'viser_til_varsel' && x.gjelder === krav.id ? x.til : []))
-      .map((v) => (kjente.get(v.id)?.varsel ?? v) as VarselOmVederlaget),
-  ];
+  const viserTil = varseloppslag(foer).henvisninger(krav);
   if (
     !viserTil.length ||
     viserTil.some((v) => (v.henvisning.element ?? v.id) === gjelder || v.id === gjelder)
