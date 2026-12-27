@@ -302,9 +302,15 @@ describe('varselet etter at et krav bygger på det (VS-U146 punkt 9 til 11 og 17
     expect(s.avvist('BH', forSeg)).toBeNull();
     s.send('TE', krev({})(s));
     expect(s.avvist('BH', forSeg)).toBe('KRAVET_BYGGER_PAA_VARSELET');
+    s.send('TE', krev({ '34.1.2': [{ kravet: true }] })(s));
+    const selv = varsleneOmVederlaget(s.u()).find(
+      (v) => 'hendelse' in v.henvisning && v.henvisning.hendelse === kravet(s)!.dokument
+    )!;
+    expect(new Map(uansett()).get(selv.id), 'kravet er også et varsel').toBe(true);
 
     s.send('TE', { type: 'trekk', spor: 'vederlag' });
-    expect(new Map(uansett()).get(foerste), 'et trukket krav').not.toBe(true);
+    expect(new Map(uansett()).get(foerste), 'et trukket krav').toBe(false);
+    expect(new Map(uansett()).get(selv.id), 'det trukne kravet var selv et varsel').toBe(false);
     expect(
       valgbare(s, '34.3.3').some((v) => v.byggerPaaUansett),
       'feltet gjelder bare punkt 34.1.2'
