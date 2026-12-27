@@ -1,0 +1,260 @@
+/** Felles forløp for prøvene av omleggingen i #3631. Brevene sendes fra 2. oktober 2026. */
+import { randomUUID } from 'node:crypto';
+import { SOM_BREV } from './brevet.ts';
+import {
+  type Data,
+  sak,
+  PAABEROPELSE,
+  fastSum,
+  vederlagskrav,
+  vederlagssvar,
+  svar,
+  laast,
+} from './brevsak.ts';
+import { KJERNE } from '../versjon.ts';
+import type { Journalrad, Spor } from '../typer.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
+
+export type Sak = ReturnType<typeof sak>;
+export const tekst = (rad: Journalrad) => laast(rad).join('\n').replaceAll('\u00a0', ' ');
+export const FAST = fastSum('Fundament', 125000);
+export const FULLT = { aksepterer: true, vurdering: 'godkjent' };
+export const DELVIS = { aksepterer: true, vurdering: 'delvis', godkjent_beloep: 100000 };
+export const REGNING = { beskrivelse: 'Graving', oppgjoersform: 'regningsarbeid' };
+export const SAERSKILT = { ...FAST, saerskilt: 'produktivitet' };
+export const postene = (s: Sak) => kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
+export function paaberopt() {
+  const s = sak();
+  s.send('TE', PAABEROPELSE);
+  return s;
+}
+export function forhold(s: Sak, vurderinger: Data) {
+  const nytt = svar('forhold', s.krav('forhold'), vurderinger);
+  const forrige = s.u().spor.forhold.gjeldendeSvar;
+  return s.send(
+    'BH',
+    forrige
+      ? { type: 'revisjon', erstatter: forrige.id, svar: nytt }
+      : { type: 'brev', svar: [nytt] }
+  );
+}
+export function svarVederlag(s: Sak, poster: Record<string, Data>, hele: Data = {}) {
+  const nytt = vederlagssvar(s, poster, hele);
+  const forrige = s.u().spor.vederlag.gjeldendeSvar;
+  return s.send(
+    'BH',
+    forrige
+      ? { type: 'revisjon', erstatter: forrige.id, svar: nytt }
+      : { type: 'brev', svar: [nytt] }
+  );
+}
+export function godta(s: Sak, spor: Spor = 'vederlag') {
+  return s.send('TE', {
+    type: 'aksept',
+    spor,
+    svar: s.u().spor[spor].sisteSvar!.id,
+    regelversjon: KJERNE.regler.versjon,
+  });
+}
+export function dokument(s: Sak, hjemmel: string, dato: string, gjelder?: string) {
+  const rad = s.send('TE', {
+    type: 'registrert_brev',
+    innhold: [
+      {
+        avsender: 'TE',
+        art: 'varsel',
+        spor: hjemmel === '32.2' ? 'forhold' : 'vederlag',
+        hjemmel,
+        ...(gjelder && { gjelder }),
+      },
+    ],
+    sendt: dato,
+    ...SOM_BREV,
+    dokumentasjon: [randomUUID()],
+  });
+  return {
+    varsel: (rad.data.innhold as { varsel_id: string }[])[0]!.varsel_id,
+    dokument: rad.event_id,
+    dato,
+  };
+}
+export function varsle(s: Sak, hjemmel: string, ...gjelder: string[]) {
+  return (
+    s.send('TE', { type: 'send_varsel', varsler: gjelder.map((g) => ({ hjemmel, gjelder: g })) })
+      .data.utsagn as { id: string }[]
+  ).map((u) => ({ varsel: u.id }));
+}
+
+export const TILBUDSTILFELLER = [
+  { navn: 'tapt', hele: { hovedkrav_varslet_i_tide: false }, post: {}, venter: false },
+  {
+    navn: 'taket står igjen',
+    hele: { hovedkrav_varslet_i_tide: false },
+    post: { staar_igjen: 'Arbeidet med taket' },
+    venter: true,
+  },
+  {
+    navn: 'innsigelsen gjelder ikke P1',
+    hele: { hovedkrav_varslet_i_tide: false },
+    post: { hvis_for_sent: 'gjelder_ikke' },
+    venter: true,
+  },
+  { navn: 'merknad etter punkt 34.4', hele: {}, post: { varslet_i_tide: false }, venter: true },
+];
+export function tilbudsforloep(tilfelle: (typeof TILBUDSTILFELLER)[number], medFast = true) {
+  const s = paaberopt();
+  forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });
+  s.send('TE', vederlagskrav(medFast ? [REGNING, FAST] : [REGNING]));
+  const svarbrev = svarVederlag(
+    s,
+    {
+      P1: { aksepterer: false, krever_tilbud: true, varslet_i_tide: true, ...tilfelle.post },
+      ...(medFast && {
+        P2: {
+          ...DELVIS,
+          ...(tilfelle.navn === 'innsigelsen gjelder ikke P1' && { hvis_for_sent: 100000 }),
+          ...(tilfelle.hele.hovedkrav_varslet_i_tide === false &&
+            tilfelle.navn !== 'innsigelsen gjelder ikke P1' && { hvis_for_sent: 'gjelder_ikke' }),
+        },
+      }),
+    },
+    tilfelle.hele
+  );
+  return { s, svarbrev };
+}
+
+export function varselbytte(mot: 'Betong' | 'Armering') {
+  const s = paaberopt();
+  s.send(
+    'TE',
+    vederlagskrav([
+      {
+        ...SAERSKILT,
+        varsler: ['Betong', 'Armering'].map((gjelder) => ({
+          hjemmel: '34.1.3',
+          kravet: true,
+          gjelder,
+        })),
+      },
+    ])
+  );
+  const [a, b] = postene(s)[0]!.varsler!;
+  s.send(
+    'TE',
+    vederlagskrav([
+      {
+        ...SAERSKILT,
+        betegnelse: 'P1',
+        varsler: [{ hjemmel: '34.1.3', kravet: true, gjelder: 'Venting' }],
+      },
+    ])
+  );
+  const fra = postene(s)[0]!.varsler![0]!.id;
+  s.send('TE', { type: 'bytte_av_varsel', fra, til: [{ varsel: a!.id }, { varsel: b!.id }] });
+  const svarbrev = svarVederlag(s, {
+    P1: {
+      ...DELVIS,
+      saerskilt_varslet_i_tide: false,
+      begrenset_beloep: 40000,
+      saerskilt_mot_varslene: [mot === 'Betong' ? a!.id : b!.id],
+    },
+  });
+  return { s, svarbrev };
+}
+export function dokumentvarslet(rettet: boolean) {
+  const s = paaberopt();
+  const d = dokument(s, '34.1.2', '2026-10-01');
+  s.send('TE', vederlagskrav([FAST], { viser_til: [d] }));
+  if (rettet) s.send('TE', { type: 'retting_av_varseldato', varsel: d.varsel, til: '2026-10-02' });
+  const svarbrev = svarVederlag(s, { P1: DELVIS }, { hovedkrav_varslet_i_tide: false });
+  return { s, d, svarbrev };
+}
+export function etterGodtattInnsigelse() {
+  const s = paaberopt();
+  s.send('TE', vederlagskrav([FAST]));
+  forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: false });
+  godta(s, 'forhold');
+  s.send('TE', vederlagskrav([FAST]));
+  const svarbrev = svarVederlag(s, { [postene(s)[0]!.betegnelse]: DELVIS });
+  s.send('TE', { ...PAABEROPELSE, utdypning: 'Utvidet begrunnelse for pålegget.' });
+  return { s, svarbrev };
+}
+
+/** To varsler etter samme bestemmelse, med en innsigelse for hver sin kravpost. */
+export function toPoster() {
+  const s = paaberopt();
+  forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });
+  const [a, b] = varsle(s, '34.1.3', 'Betong', 'Armering');
+  s.send(
+    'TE',
+    vederlagskrav([
+      { ...SAERSKILT, varsler: [{ hjemmel: '34.1.3', ...a }] },
+      {
+        ...SAERSKILT,
+        beskrivelse: 'Armering',
+        beloep: 80000,
+        varsler: [{ hjemmel: '34.1.3', ...b }],
+      },
+    ])
+  );
+  const med = { ...DELVIS, saerskilt_varslet_i_tide: false, begrenset_beloep: 40000 };
+  const uten = { ...FULLT, saerskilt_varslet_i_tide: true };
+  const foerste = svarVederlag(s, { P1: med, P2: uten });
+  return { s, foerste, med, uten };
+}
+export function rettingEtterSvar() {
+  const s = paaberopt();
+  const d = dokument(s, '34.1.3', '2026-10-01', 'Betong');
+  s.send('TE', vederlagskrav([{ ...SAERSKILT, varsler: [{ hjemmel: '34.1.3', ...d }] }]));
+  const svarbrev = svarVederlag(s, { P1: { ...DELVIS, saerskilt_varslet_i_tide: true } });
+  s.send('TE', { type: 'retting_av_varseldato', varsel: d.varsel, til: '2026-10-02' });
+  return { s, svarbrev, d };
+}
+export function samletForholdsvarsel() {
+  const s = paaberopt();
+  const a = s.krav('forhold');
+  s.send('TE', vederlagskrav([FAST]));
+  forhold(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: true });
+  s.send('TE', { ...PAABEROPELSE, varsler: ['paaberopelsen'] });
+  const b = s.krav('forhold');
+  forhold(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: false });
+  s.send('TE', { ...PAABEROPELSE, varsler: [{ varsel: a }, { varsel: b }] });
+  const svarbrev = forhold(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: false });
+  return { s, svarbrev };
+}
+
+export function toEnhetsprisvarsler(bytt: boolean) {
+  const s = paaberopt();
+  forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });
+  const a = dokument(s, '34.3.3', '2026-10-01', 'Transport');
+  const b = dokument(s, '34.3.3', '2026-10-02', 'Bergkvalitet');
+  s.send(
+    'TE',
+    vederlagskrav([
+      {
+        beskrivelse: 'Graving',
+        oppgjoersform: 'enhetspriser',
+        justert: true,
+        enhetspris: '100 kr per enhet',
+        anslag: 150000,
+        varsler: bytt
+          ? [{ hjemmel: '34.3.3', kravet: true, gjelder: 'Graving' }]
+          : [a, b].map((v) => ({ hjemmel: '34.3.3', ...v })),
+      },
+    ])
+  );
+  const fra = postene(s)[0]!.varsler![0]!.id;
+  if (bytt) {
+    svarVederlag(s, {
+      P1: { aksepterer: false, oensket_oppgjoersform: 'regningsarbeid', varslet_i_tide: true },
+    });
+  }
+  return { s, a, b, fra };
+}
+export function uavklartOppgjoer() {
+  const { s } = toEnhetsprisvarsler(false);
+  const svarbrev = svarVederlag(s, {
+    P1: { aksepterer: true, godtar_justering: false, varslet_i_tide: false },
+  });
+  return { s, svarbrev };
+}
