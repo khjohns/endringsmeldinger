@@ -24,6 +24,8 @@
     tittel = null,
     svaret = $bindable(null),
     valgfri,
+    valgfriHjelp = SKJEMA.innsigelsenIkkeVentet(hjemmel),
+    kanVelges = VARSELSVARENE,
     innsigelsene = [],
     varslene = [],
     mot = $bindable([]),
@@ -44,6 +46,10 @@
     svaret: SvarOmVarselet | null;
     /** Kjernen venter ikke innsigelsen, og svaret kan sendes uten. */
     valgfri: boolean;
+    /** Hjelpen når svaret er valgfritt, eller `null` når spørsmålet gjelder et varsel som er gitt. */
+    valgfriHjelp?: string | null;
+    /** Svarene kjernen tar imot for varselet. */
+    kanVelges?: readonly SvarOmVarselet[];
     innsigelsene?: readonly Innsigelsesvisning[];
     /** Varslene kravposten bygger på etter bestemmelsen. */
     varslene?: readonly { id: string; tekst: string }[];
@@ -76,11 +82,7 @@
       (svaret === 'ingen' || (svaret === null && valgfri))
   );
   const hjelp = $derived(
-    [
-      valgfri ? SKJEMA.innsigelsenIkkeVentet(hjemmel) : null,
-      flere ? FORHOLDSSVAR.varselSamlet : null,
-      sagtFoer,
-    ]
+    [valgfri ? valgfriHjelp : null, flere ? FORHOLDSSVAR.varselSamlet : null, sagtFoer]
       .filter(Boolean)
       .join(' ') || undefined
   );
@@ -99,7 +101,7 @@
       {navn}
       {spoersmaal}
       {hjelp}
-      valg={VARSELSVARENE.map((verdi) => ({ verdi, tekst: svarene[verdi] }))}
+      valg={kanVelges.map((verdi) => ({ verdi, tekst: svarene[verdi] }))}
       bind:verdi={svaret}
       stablet
       {lett}

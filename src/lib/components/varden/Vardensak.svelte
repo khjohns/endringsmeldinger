@@ -36,9 +36,9 @@
   } from '#kjerne/frosset/brevtittel.ts';
   import {
     hjemmelenForVarselet,
+    kravposteneMedVarselet,
     varseletSvaretPaa,
     varsleneIBrevet,
-    varsleneIVederlagskravet,
   } from '#lib/kjernesak/vederlagskrav.ts';
   import { sakensKode } from '#kjerne/format/brevet.ts';
   import Brevkvittering from './Brevkvittering.svelte';
@@ -57,7 +57,6 @@
   import Tilbakelenke from './Tilbakelenke.svelte';
   import Vederlagssvar from './Vederlagssvar.svelte';
   import Varselsvar from './Varselsvar.svelte';
-  import Varslenesvar from './Varslenesvar.svelte';
   import Varselbrevsvar from './Varselbrevsvar.svelte';
   import Fristsvar from './Fristsvar.svelte';
   import { varsleneSomVelgesPaaNytt } from './innsigelser';
@@ -97,17 +96,18 @@
   import { oppdatertFristkrav, oppdatertVederlagskrav } from './oppdatertkrav';
   import Korrigering from './Korrigering.svelte';
   import Varselbytte from './Varselbytte.svelte';
+  import Kravvarselbytte from './Kravvarselbytte.svelte';
+  import Varselhenvisning from './Varselhenvisning.svelte';
   import Varselretting from './Varselretting.svelte';
   import Kunnskapsdato from './Kunnskapsdato.svelte';
   import Paaberopelsesversjon from './Paaberopelsesversjon.svelte';
   import {
     tomtSvar,
     tomtVarselsvar,
-    tomtVarslenesvar,
-    postenITittelen,
     valgFraSvaret,
     type Innleggsvalg,
     type Byttevalg,
+    type Henvisningsbrevvalg,
     type Korrigeringsvalg,
     type Varselbrevvalg,
     type Versjonsvalg,
@@ -126,7 +126,14 @@
     type UtkastAv,
     type Utkastvalg,
   } from './utkastene';
-  import { erLukket, varseletIBrevet, varsleneIByttet } from './varselbrevet';
+  import {
+    erLukket,
+    varselbrevtittel,
+    varseletIBrevet,
+    varsleneIByttet,
+    varsleneIHenvisningen,
+    varsleneIKravbyttet,
+  } from './varselbrevet';
   import { utkastvedlegg } from './utkastvedlegg';
   import { kontraktFraProsjektet, type Kontrakt } from './kontrakt';
   import {
@@ -161,6 +168,8 @@
     TRAADEN,
     USENDT,
     VARSELBYTTE,
+    VARSELBYTTE_I_KRAVET,
+    VARSELHENVISNING,
     VARSELRETTING,
     VARSELSVARET,
     brevref,
@@ -382,6 +391,7 @@
     kunnskapsdato: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
     varselbytte: (): Byttevalg => ({ varsel: null, forklaring: '' }),
     varselretting: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
+    varselhenvisning: (): Henvisningsbrevvalg => ({ varsler: [], forklaring: '' }),
     nyversjon: (): Versjonsvalg => ({
       tekst: '',
       vedlegg: [],
@@ -389,7 +399,6 @@
     }),
     paaberopelse: () => tomtPaaberopelsesskjema(),
     varselsvar: tomtVarselsvar,
-    varslenesvar: tomtVarslenesvar,
     varselbrevsvar: (): Varselbrevvalg => ({}),
     innlegg: (): Innleggsvalg => nyttInnlegg(),
     korrespondanse: (): Lagttilvalg => tomtLagtTil(valgt),
@@ -410,7 +419,6 @@
     vederlagssvar: 'svar',
     fristsvar: 'svar',
     varselsvar: 'svar',
-    varslenesvar: 'svar',
     varselbrevsvar: 'svar',
     vederlagskrav: 'krav',
     fristkrav: 'krav',
@@ -424,6 +432,7 @@
     'kunnskapsdato',
     'varselbytte',
     'varselretting',
+    'varselhenvisning',
   ];
 
   /** Det sist åpnede først. */
@@ -501,7 +510,7 @@
   /** Sporet svaret på varselet `gjelder` står i, eller `null` når det ikke er et slikt varsel. */
   const varselsporet = (gjelder: string) => {
     const h = u && hjemmelenForVarselet(u, gjelder);
-    return h ? VARSELSPOR[h] : u && varsleneIVederlagskravet(u, gjelder) ? 'vederlag' : null;
+    return h ? VARSELSPOR[h] : null;
   };
 
   function utkasttittel(x: Utkast) {
@@ -535,9 +544,11 @@
       case 'kunnskapsdato':
         return UTSAGNSTITTEL.kunnskapsdato;
       case 'varselbytte':
-        return UTSAGNSTITTEL.bytte_av_varsel;
+        return varselbrevtittel(u, UTSAGNSTITTEL.bytte_av_varsel, x.gjelder);
       case 'varselretting':
-        return UTSAGNSTITTEL.retting_av_varseldato;
+        return varselbrevtittel(u, UTSAGNSTITTEL.retting_av_varseldato, x.gjelder);
+      case 'varselhenvisning':
+        return UTSAGNSTITTEL.viser_til_varsel;
       case 'nyversjon':
         return FORHOLDET.oppdater;
       case 'paaberopelse':
@@ -551,12 +562,6 @@
       case 'varselbrevsvar': {
         const brevet = u && brevMedUtsagn(u, x.gjelder);
         return brevet ? VARSELSVARET.svarPaaVarsleneI(brevet) : USENDT.svarPaaVarselet;
-      }
-      case 'varslenesvar': {
-        const varslene = u && varsleneIVederlagskravet(u, x.gjelder);
-        return varslene
-          ? VARSELSVARET.tittel(postenITittelen(x.valg, varslene.poster))
-          : USENDT.svarPaaVarselet;
       }
       case 'varselsvar': {
         const h = u && hjemmelenForVarselet(u, x.gjelder);
@@ -1095,6 +1100,16 @@
       vises: (x) => kjernesak.handlinger.includes(`rette_varseldato:${x.gjelder}`),
       skjema: varselretting,
     },
+    // VS-U163 punkt 2, VS-U164: det korte brevet om varslene etter punkt 34.1.2.
+    varselhenvisning: {
+      noekler: ['vise_til_varsel'],
+      aapne: () => {
+        melding = null;
+        aapneUtkast(finn('varselhenvisning') ?? nytt('varselhenvisning'));
+      },
+      vises: () => kjernesak.handlinger.includes('vise_til_varsel'),
+      skjema: varselhenvisning,
+    },
     nyversjon: {
       noekler: ['krav:forhold'],
       // Uten påberopelse i saken er det den første, i skjemaet `paaberopelse` (#2680).
@@ -1192,19 +1207,13 @@
         const gjelder = gjelderI(n);
         // M-5 i BF-37: varslene i et brev med flere varsler besvares i ett svar.
         const foerste = (u && varsleneIBrevet(u, kjernesak.tilbudte, gjelder))?.[0]?.id;
-        // VS-U96 punkt 38: svaret bare på varslene i vederlagskravet `gjelder`.
-        const art = foerste
-          ? 'varselbrevsvar'
-          : u && varsleneIVederlagskravet(u, gjelder)
-            ? 'varslenesvar'
-            : 'varselsvar';
+        const art = foerste ? 'varselbrevsvar' : 'varselsvar';
         const det = foerste ?? gjelder;
         aapneUtkast((finn(art, det) ?? nytt(art, { gjelder: det })) as Utkast);
       },
       vises: varselsvaret,
       skjema: varselsvar,
     },
-    varslenesvar: { noekler: [], vises: varselsvaret, skjema: varslenesvar },
     varselbrevsvar: {
       noekler: [],
       // Er ett av varslene besvart imens, har varslene ikke lenger ett felles svar.
@@ -1580,22 +1589,70 @@
 {/snippet}
 
 {#snippet varselbytte(u: Utledning, x: UtkastAv<'varselbytte'>)}
-  <Varselbytte
+  {#if kravposteneMedVarselet(u, x.gjelder).length}
+    <Kravvarselbytte
+      {kjernesak}
+      {u}
+      tittel={skjematittel(x)}
+      gjelder={x.gjelder}
+      bind:valg={x.valg}
+      onforkast={() => forkast(x)}
+      onbrevkontroll={(k) => {
+        const { poster } = k.kommando as { poster: string[] };
+        const til = varsleneIKravbyttet(u, x.gjelder, poster).find(
+          (v) => v.valg.varsel === x.valg.varsel
+        )!;
+        tilKontroll({
+          ...k,
+          sendTekst: VARSELBYTTE_I_KRAVET.sendTekst,
+          tilbakeTil: VARSELBYTTE_I_KRAVET.tilbakeTil,
+          svarerPaa: brevet(u, u.spor.vederlag.gjeldendeKrav!.dokument),
+          henvisning: BREVKONTROLL.viserTil,
+          kvittering: VARSELBYTTE_I_KRAVET.kvittering(til.ref),
+          utkast: x.id,
+        });
+      }}
+    />
+  {:else}
+    <Varselbytte
+      {kjernesak}
+      {u}
+      tittel={skjematittel(x)}
+      gjelder={x.gjelder}
+      bind:valg={x.valg}
+      onforkast={() => forkast(x)}
+      onbrevkontroll={(k) => {
+        const til = varsleneIByttet(u).find((v) => v.valg.varsel === x.valg.varsel)!;
+        tilKontroll({
+          ...k,
+          sendTekst: VARSELBYTTE.sendTekst,
+          tilbakeTil: VARSELBYTTE.tilbakeTil,
+          svarerPaa: brevet(u, u.spor.forhold.gjeldendeKrav!.dokument),
+          henvisning: BREVKONTROLL.viserTil,
+          kvittering: VARSELBYTTE.kvittering(til.ref),
+          utkast: x.id,
+        });
+      }}
+    />
+  {/if}
+{/snippet}
+
+{#snippet varselhenvisning(u: Utledning, x: UtkastAv<'varselhenvisning'>)}
+  <Varselhenvisning
     {kjernesak}
     {u}
     tittel={skjematittel(x)}
-    gjelder={x.gjelder}
     bind:valg={x.valg}
     onforkast={() => forkast(x)}
     onbrevkontroll={(k) => {
-      const til = varsleneIByttet(u).find((v) => v.valg.varsel === x.valg.varsel)!;
+      const valgte = varsleneIHenvisningen(u).filter((v) => x.valg.varsler.includes(v.valg.varsel));
       tilKontroll({
         ...k,
-        sendTekst: VARSELBYTTE.sendTekst,
-        tilbakeTil: VARSELBYTTE.tilbakeTil,
-        svarerPaa: brevet(u, u.spor.forhold.gjeldendeKrav!.dokument),
+        sendTekst: VARSELHENVISNING.sendTekst,
+        tilbakeTil: VARSELHENVISNING.tilbakeTil,
+        svarerPaa: brevet(u, u.spor.vederlag.gjeldendeKrav!.dokument),
         henvisning: BREVKONTROLL.viserTil,
-        kvittering: VARSELBYTTE.kvittering(til.ref),
+        kvittering: VARSELHENVISNING.kvittering(valgte.map((v) => v.ref)),
         utkast: x.id,
       });
     }}
@@ -1733,7 +1790,6 @@
     bind:valg={x.valg}
     onforkast={() => forkast(x)}
     onbrevkontroll={(k) => tilKravkontroll(x, k)}
-    onkunnskapsdato={(gjelder) => aapneFor('kunnskapsdato', gjelder)}
   />
 {/snippet}
 
@@ -1788,21 +1844,6 @@
   {@const varslene = varsleneIBrevet(u, kjernesak.tilbudte, x.gjelder)}
   {#if varslene}
     <Varselbrevsvar
-      {kjernesak}
-      {u}
-      {varslene}
-      bind:valg={x.valg}
-      onforkast={() => forkast(x)}
-      onbrevkontroll={(k) => tilSvarkontroll(x, k)}
-      onforholdet={tilForholdet}
-    />
-  {/if}
-{/snippet}
-
-{#snippet varslenesvar(u: Utledning, x: UtkastAv<'varslenesvar'>)}
-  {@const varslene = varsleneIVederlagskravet(u, x.gjelder)}
-  {#if varslene}
-    <Varslenesvar
       {kjernesak}
       {u}
       {varslene}

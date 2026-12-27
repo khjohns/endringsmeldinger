@@ -16,8 +16,8 @@
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Datobrev from './Datobrev.svelte';
   import { kunnskapsdatoen, type Korrigeringsvalg } from './kommandoer';
-  import { brevMedElement, brevene, sisteKunnskapsdatoen } from './lesing';
-  import { KUNNSKAPSDATO, OPPGITT, dagensDato } from './tekster';
+  import { brevMedElement, brevene, kunnskapsdatovarslene, sisteKunnskapsdatoen } from './lesing';
+  import { KUNNSKAPSDATO, dagensDato, klarOverUtgiftene } from './tekster';
 
   let {
     kjernesak,
@@ -40,8 +40,9 @@
   /** Med det som er falt bort (OV-U144). Handlingene leser `u`. */
   const saken = $derived(slikDenVises(u));
 
-  const siste = $derived(sisteKunnskapsdatoen(u));
+  const siste = $derived(sisteKunnskapsdatoen(u, gjelder));
   const varselbrevet = $derived(brevMedElement(u, gjelder)!);
+  const varselet = $derived(kunnskapsdatovarslene(u).find((v) => v.id === gjelder)!);
   const svarbrevet = $derived.by(() => {
     const s = saken.spor.vederlag.gjeldendeSvar;
     return s ? (brevene(u).find((b) => b.id === s.dokument) ?? null) : null;
@@ -73,7 +74,7 @@
   rader={[
     {
       dt: KUNNSKAPSDATO.gjelder,
-      dd: KUNNSKAPSDATO.varselet(varselbrevet),
+      dd: KUNNSKAPSDATO.varselet(varselbrevet, varselet.navn),
       brev: varselbrevet,
     },
     { dt: KUNNSKAPSDATO.sisteOpplysning, dd: KUNNSKAPSDATO.opplysningen(siste) },
@@ -81,8 +82,11 @@
   virkninger={[KUNNSKAPSDATO.straks, ...(lukket ? [KUNNSKAPSDATO.lukket] : [])]}
   iBrevkontrollen={[KUNNSKAPSDATO.staar(lukket, svarbrevet)].filter((v) => v !== null)}
   dato={{ etikett: KUNNSKAPSDATO.etikett, maks: idag, feil: datofeil }}
-  linjer={(dato) => [KUNNSKAPSDATO.linjeNy(dato), KUNNSKAPSDATO.linjeTidligere(siste)]}
-  iTidslinja={OPPGITT.klar_over_utgiftene}
+  linjer={(dato) => [
+    KUNNSKAPSDATO.linjeNy(dato, varselet.utgifter),
+    KUNNSKAPSDATO.linjeTidligere(siste),
+  ]}
+  iTidslinja={klarOverUtgiftene(varselet.utgifter)}
   kommando={kunnskapsdatoen(valg, gjelder)}
   bind:valg
   {onbrevkontroll}

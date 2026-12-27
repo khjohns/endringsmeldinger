@@ -24,6 +24,8 @@ export {
   metodenavn,
   omtalenAvKorrespondansen,
   OPPGITT,
+  klarOverUtgiftene,
+  oppgittDato,
   SPORNAVN,
   VALG,
   VARSELNAVN,

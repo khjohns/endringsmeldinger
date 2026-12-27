@@ -1,7 +1,7 @@
 /**
  * Svaret på varselet etter punkt 33.4, 34.1.2 og 34.1.3 annet ledd i et utkast byggherren ikke har
- * sendt. Svaret gjelder det første varselet i saken (VS-U86 punkt 6–10), så det følger ikke med når et annet
- * varsel blir det første (#3352).
+ * sendt. Svaret gjelder varselet kravet bygger på (VS-U146 punkt 9 og 12), så det følger ikke med når
+ * kravet bygger på et annet varsel (#3352).
  */
 
 import '@testing-library/jest-dom/vitest';
@@ -10,21 +10,30 @@ import { tick } from 'svelte';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { linje, MERKING, SAK } from '#lib/kjernesak/__tests__/provejournal.ts';
-import { FRISTKRAV, sak, svar, utenFelt } from '#kjerne/tester/brevsak.ts';
+import { FRISTKRAV, sak, utenFelt } from '#kjerne/tester/brevsak.ts';
 import { idene, type Sak, SVIKT } from '#kjerne/tester/innsigelsessak.ts';
 import Vardensak from '../Vardensak.svelte';
 
 afterEach(cleanup);
 
-const POSTEN = { beskrivelse: 'Arbeidet', oppgjoersform: 'tilbud', beloep: 1000 };
-const KRAVET = {
+/** Kravet med den særskilte kravposten, som bygger på `varselet` etter punkt 34.1.3 (VS-U146 punkt 9). */
+const kravetMed = (varselet: { kravet: true } | { varsel: string }, id?: string) => ({
   type: 'krav',
   spor: 'vederlag',
   innhold: {
-    kravposter: [POSTEN],
-    saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep: 500 } },
+    kravposter: [
+      {
+        ...(id ? { id } : {}),
+        beskrivelse: 'Nedsatt produktivitet',
+        oppgjoersform: 'tilbud',
+        beloep: 500,
+        saerskilt: 'produktivitet',
+        varsler: [{ hjemmel: '34.1.3', ...varselet }],
+      },
+    ],
   },
-};
+});
+const KRAVET = kravetMed({ kravet: true });
 
 const FRISTKRAVET = utenFelt(FRISTKRAV, 'varsel');
 
@@ -52,25 +61,24 @@ async function saken(s: Sak) {
 
 describe.each([
   { hjemmel: '34.1.2', spor: 'vederlag', navnet: /^c\d+-itide$/ },
-  { hjemmel: '34.1.3', spor: 'vederlag', navnet: /-saerskilt-itide$/ },
+  { hjemmel: '34.1.3', spor: 'vederlag', navnet: /-saerskilt-P1$/ },
   { hjemmel: '33.4', spor: 'frist', navnet: /-varsel$/ },
-] as const)('utkastet når varselet etter punkt $hjemmel er byttet', ({ hjemmel, spor, navnet }) => {
+] as const)('utkastet når varselet etter punkt $hjemmel er byttet', ({ spor, navnet }) => {
   const kravet = spor === 'vederlag' ? KRAVET : FRISTKRAVET;
   const svarene = () =>
     screen.getAllByRole<HTMLInputElement>('radio').filter((x) => navnet.test(x.name));
   const valgt = () => svarene().findIndex((x) => x.checked);
 
-  /** Utkastet der byggherren har svart nei, altså at varselet kom for sent. */
-  async function utkastet(foerKravet?: (s: Sak) => void) {
+  /** Utkastet der byggherren har svart at varselet kom for sent. */
+  async function utkastet() {
     const s = sak();
     s.send('TE', SVIKT);
-    foerKravet?.(s);
     s.send('TE', kravet);
     const kjernesak = await saken(s);
     render(Vardensak, { kjernesak, spor });
     await fireEvent.click(await screen.findByRole('button', { name: /^Svar på kravet/ }));
     await fireEvent.click(svarene()[1]!);
-    expect(valgt(), 'forutsetning: byggherren har svart nei').toBe(1);
+    expect(valgt(), 'forutsetning: byggherren har svart at varselet kom for sent').toBe(1);
     return { s, kjernesak };
   }
 
@@ -84,32 +92,10 @@ describe.each([
 
   it('beholdes svaret i en ny kravversjon med det samme varselet', async () => {
     const { s, kjernesak } = await utkastet();
-    s.send(
-      'TE',
-      spor === 'frist'
-        ? kravet
-        : {
-            ...KRAVET,
-            innhold: { ...KRAVET.innhold, kravposter: [{ ...POSTEN, id: idene(s)[0]! }] },
-          }
-    );
+    const varsel = spor === 'vederlag' ? s.u().spor.vederlag.gjeldendeKrav!.id : '';
+    s.send('TE', spor === 'frist' ? kravet : kravetMed({ varsel }, idene(s)[0]!));
     await kjernesak.last();
     await tick();
     expect(valgt()).toBe(1);
   });
-
-  // Skjemaet spør ikke byggherren om innsigelsen etter punkt 34.1.3 fra før.
-  if (hjemmel === '34.1.3')
-    it('er svaret tomt når byggherren imens har gjort innsigelse mot det samme varselet', async () => {
-      const { s, kjernesak } = await utkastet((x) =>
-        x.send('TE', { type: 'send_varsel', varsler: [{ hjemmel }] })
-      );
-      const varsel = s.u().spor.vederlag.varsler['34.1.3']!.id;
-      s.send('BH', {
-        type: 'brev',
-        svar: [svar('vederlag', varsel, { varslet_i_tide: false }, {}, null)],
-      });
-      await kjernesak.last();
-      await vi.waitFor(() => expect(valgt()).toBe(-1));
-    });
 });
