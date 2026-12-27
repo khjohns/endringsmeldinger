@@ -15,7 +15,6 @@
   import { ArrowRight } from 'lucide-svelte';
   import { untrack, type Component, type Snippet } from 'svelte';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { fristerUtenDager, fristnavnUtenDager } from './fristoversikt';
   import {
     erVederlagsvarselhjemmel,
     KRAVSPOR,
@@ -593,9 +592,6 @@
     return [
       ...paaberopt.map((hjemmel) => STILLING.omfatter(hjemmel, spor)),
       ...vederlagetIAksepten(u, enighet, saken.spor[spor].krav, svarbrevet),
-      ...(svaret && fristerUtenDager(svaret).length
-        ? [STILLING.utenDager(svarbrevet, fristnavnUtenDager(svaret, saken.spor[spor].krav))]
-        : []),
       ...(enighet?.grunnlag.vilkaar === 'forhold_avklart' && !u.forholdAvklart
         ? [STILLING.vilkaar]
         : []),
@@ -835,9 +831,6 @@
   {#if handlinger.includes(FORSERING)}
     <p class="dempet">
       {virkningen(FORSERING)}
-      {#if svaret && !saken.spor.frist.subsidiaer.length && fristerUtenDager(svaret).length}
-        {FRISTEN.avslaatteDagerIkkeOppgitt}
-      {/if}
     </p>
   {/if}
   {#if handlinger.some((n) => !bygget.includes(n))}

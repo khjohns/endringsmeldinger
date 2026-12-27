@@ -148,7 +148,11 @@ export const PART: Record<string, Part> = {
 
 function vurderinger(spor: Spor, h: Record<string, unknown>, krav: Krav | null): Svarvurdering {
   if (spor === 'forhold')
-    return { resultat: h.resultat, grunnlag_varslet_i_tide: h.varslet_i_tide };
+    return {
+      resultat: h.resultat,
+      grunnlag_varslet_i_tide: h.varslet_i_tide,
+      ...(h.mener_om_varselet === undefined ? {} : { mener_om_varselet: h.mener_om_varselet }),
+    };
   if (spor === 'vederlag') {
     // `kravposter` i handlingen gir svaret per kravpost, med betegnelsen i `post` (KA-U59).
     // Ellers beskriver forløpet svaret på kravets første kravpost.

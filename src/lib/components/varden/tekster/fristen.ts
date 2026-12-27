@@ -87,9 +87,6 @@ export const FRISTEN = haerdet({
     'Du gir avkall på hele kravet om fristforlengelse, også det byggherren har godkjent.',
   /** Linja under raden for forsering etter punkt 33.8 (U-6, svar 3 A, OV-U2). */
   forseringLinje: 'Forsering sendes som egen sak.',
-  /** FO-U10 punkt 1, VS-U88 punkt 11. */
-  avslaatteDagerIkkeOppgitt:
-    'Svaret oppgir ikke hvor mange dager byggherren mener byggherren måtte forstå. Derfor er det ikke kjent hvor mange dager som er avslått.',
   /** Veiledningen under forespørselen etter punkt 33.6.2 (U-9, V-1 A). */
   foresporsel: (d: string, dagerSiden: number) =>
     `Byggherren ba om dagene ${dato(d)}, ${dagerSiden <= 0 ? 'i dag' : `for ${dagerSiden} ${dagerSiden === 1 ? 'dag' : 'dager'} siden`}. Svarer totalentreprenøren ikke uten ugrunnet opphold, tapes kravet på fristforlengelse (punkt 33.6.2 tredje ledd).`,

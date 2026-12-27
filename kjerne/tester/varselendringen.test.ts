@@ -450,4 +450,21 @@ describe('leseren forstår ikke et brev som ikke henger sammen med saken (MM-U2)
     expect(grunnene(s, () => {})).toEqual([]);
     expect(grunnene(s, endre)).toContainEqual(expect.stringContaining(grunnen));
   });
+
+  it.each<[string, () => Sak]>([
+    ['byttet', byttet],
+    ['rettingen', rettet],
+  ])('%s står to ganger i brevet, men skal være et eget brev', (_, bygg) => {
+    const s = bygg();
+    expect(
+      grunnene(s, () => {}),
+      'alene i brevet'
+    ).toEqual([]);
+    const journal = structuredClone(s.journal);
+    const utsagn = journal.at(-1)!.data.utsagn as Data[];
+    utsagn.push({ ...structuredClone(utsagn[0]!), id: randomUUID() });
+    expect(utledJournal(journal, KJERNE).begrensninger.map((b) => b.grunn)).toEqual([
+      expect.stringContaining('rettingen av datoen står ikke alene i brevet'),
+    ]);
+  });
 });
