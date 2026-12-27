@@ -78,7 +78,9 @@ describe('flere særskilte kravposter (OV-U152)', () => {
   it('innsigelsen kan også gjøres mot en kravpost som ikke er krevd særskilt (VS-U167)', () => {
     const forSent = { ...GODKJENT, saerskilt_varslet_i_tide: false, begrenset_beloep: 0 };
     const vanlig = medKrav({ beskrivelse: 'Betongarbeid', ...fast(120000) });
-    expect(vanlig.avvist('BH', svarer(vanlig, { P1: forSent }))).toBeNull();
+    vanlig.send('BH', svarer(vanlig, { P1: forSent }));
+    expect(lagene(vanlig)).toEqual([[0, 120000]]);
+    expect(vanlig.u().spor.vederlag.enighet).toBeNull();
     const s = medKrav(BETONG);
     expect(s.avvist('BH', svarer(s, { P1: forSent }))).toBeNull();
   });

@@ -16,7 +16,6 @@ import { P1, medP1 } from './klient.ts';
 import type { Avsnitt, Journalrad } from '../typer.ts';
 import { visning } from '../utledning/visning.ts';
 import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
-import type { VarselIKravet } from '../frosset/byggeklosser.ts';
 import { KJERNE } from '../versjon.ts';
 import {
   type Data,
@@ -726,14 +725,10 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     return s;
   };
   /**
-   * Svaret med vurderingene for kravpostene etter betegnelse, og utregningen fra regelen, med
-   * innsigelsene fra svarene før som står (`staar`).
+   * Svaret med vurderingene for kravpostene etter betegnelse, og utregningen fra regelen. Byggherren
+   * har ingen innsigelse mot varslene `svarene` ikke nevner.
    */
-  const svaret = (
-    s: ReturnType<typeof sakMedKrav>,
-    svarene: Record<string, Data>,
-    staar: readonly VarselIKravet[] = []
-  ) => {
+  const svaret = (s: ReturnType<typeof sakMedKrav>, svarene: Record<string, Data>) => {
     const u = s.u();
     const k = u.spor.vederlag.gjeldendeKrav!;
     const v = {
@@ -748,7 +743,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       const r = regnUtSvar(
         'vederlag',
         v,
-        { krav: k, paaberopelse: u.spor.forhold.gjeldendeKrav, staar },
+        { krav: k, paaberopelse: u.spor.forhold.gjeldendeKrav },
         KJERNE.regler
       );
       resultat = { resultat: r.resultat, godkjent_beloep: r.godkjent_beloep };

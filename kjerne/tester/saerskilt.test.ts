@@ -11,6 +11,7 @@ import { postlisten } from '../spor/vederlag/frysing.ts';
 import { kroner } from '../frosset/tekst.ts';
 import { partensTekster } from '../format/blanketten.ts';
 import { lesJournal } from '../format/leser.ts';
+import { handlinger } from '../kommandoer/handlinger.ts';
 import { P1, medP1IkkeAkseptert } from './klient.ts';
 import type { Avsnitt, Journalrad, Standpunkt } from '../typer.ts';
 import { varsleneEtterHjemmelen, varseletForNyttSvar } from '../utledning/varslene.ts';
@@ -115,7 +116,16 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
       '1 Forholdet\n\nI brev 1 av 2. oktober 2026 påberopte totalentreprenøren irregulær endring.',
       '2 Varsel om særskilt vederlagsjustering\n\nTotalentreprenøren varsler særskilt krav om justering av vederlaget for økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid etter NS 8407 punkt 34.1.3 annet og tredje ledd.',
     ]);
-    expect(varsel.data.utsagn).toEqual([{ id, art: 'varsel', hjemmel: '34.1.3' }]);
+    // VS-U146 punkt 8: varselet sier hvilke utgifter det gjelder.
+    expect(varsel.data.utsagn).toEqual([
+      {
+        id,
+        art: 'varsel',
+        hjemmel: '34.1.3',
+        gjelder: 'Nedsatt produktivitet eller forstyrrelser på annet arbeid',
+        utgifter: 'produktivitet',
+      },
+    ]);
   });
 
   it('varsler etter punkt 34.1.2 og 34.1.3 kan gis også etter vederlagskravet (VS-U146 punkt 8–9)', () => {
@@ -128,8 +138,11 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
     expect(varsleneEtterHjemmelen(s.u().spor.vederlag, '34.1.2').map((v) => v.dokument)).toContain(
       hoved.event_id
     );
-    expect(varsleneEtterHjemmelen(s.u().spor.vederlag, '34.1.3').map((v) => v.dokument)).toContain(
-      saerskilt.event_id
+    expect(varsleneEtterHjemmelen(s.u().spor.vederlag, '34.1.3').map((v) => v.dokument)).toEqual([
+      saerskilt.event_id,
+    ]);
+    expect(handlinger(s.u(), 'TE')).toEqual(
+      expect.arrayContaining(['sende_varsel:vederlag', 'sende_varsel:34.1.3'])
     );
   });
 
@@ -142,8 +155,11 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
       varsler: [{ ...sendVarsel.varsler[0], gjelder: 'Forstyrrelser på armeringsarbeid' }],
     });
     expect(kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[1]!.varsler).toEqual(foer);
-    expect(varsleneEtterHjemmelen(s.u().spor.vederlag, '34.1.3').map((v) => v.dokument)).toContain(
-      nytt.event_id
+    expect(varsleneEtterHjemmelen(s.u().spor.vederlag, '34.1.3').map((v) => v.dokument)).toEqual([
+      nytt.event_id,
+    ]);
+    expect(handlinger(s.u(), 'TE')).toEqual(
+      expect.arrayContaining(['sende_varsel:34.1.3', 'sende_varsel:34.3.3', 'sende_varsel:34.4'])
     );
   });
 
@@ -154,9 +170,10 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
       ...sendVarsel,
       varsler: [{ ...sendVarsel.varsler[0], gjelder: 'Forstyrrelser på armeringsarbeid' }],
     });
-    expect(varsleneEtterHjemmelen(s.u().spor.vederlag, '34.1.3').map((v) => v.dokument)).toEqual(
-      expect.arrayContaining([foerste.event_id, andre.event_id])
-    );
+    expect(varsleneEtterHjemmelen(s.u().spor.vederlag, '34.1.3').map((v) => v.dokument)).toEqual([
+      foerste.event_id,
+      andre.event_id,
+    ]);
     expect(varseletForNyttSvar(s.u(), '34.1.2')).toBe(s.krav('vederlag'));
   });
 
@@ -185,7 +202,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
     // er en endring, så varselet etter § 34.1.2 nevnes ikke (VS-U3, OV-U15).
     expect(tekst(rad).map((a) => [a.punkt, a.overskrift])).toEqual([
       ['forholdet', '1 Forholdet'],
-      ['34.1.3', '2 Vederlagsjustering'],
+      ['P2:34.1.3', '2 Vederlagsjustering'],
       ['vederlagsjustering', undefined],
       ['P1', undefined],
     ]);
@@ -305,7 +322,14 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
           { hjemmel: '34.3.3', kravet: true },
         ],
       };
-      expect(s.avvisning('TE', enhetspriser(justert))).toBeNull();
+      const t = sakMedKrav();
+      t.send('TE', enhetspriser(justert));
+      expect(kravposterI(t.u().spor.vederlag.gjeldendeKrav!)[1]).toMatchObject({
+        saerskilt: 'produktivitet',
+        oppgjoersform: 'enhetspriser',
+        justert: true,
+        varsler: [{ hjemmel: '34.1.3' }, { hjemmel: '34.3.3' }],
+      });
       expect(
         s.avvist(
           'TE',
@@ -896,7 +920,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       produktivitet_vurdering: 'godkjent',
       produktivitet_varslet_i_tide: true,
     };
-    // KA-U57 (d): standpunktet til oppgjørsformen gjelder en kravpost, og kravet har ingen.
+    // KA-U59: svaret gjelder kravpostene i kravet, og P1 er trukket.
     for (const kravpost of [P1({ vurdering: 'godkjent' }), P1({ aksepterer: true })])
       expect(
         s.avvist('BH', {
@@ -1221,7 +1245,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         uten_fast_beloep: [p2],
         oppgjoersformer: [{ gjelder: p2, oppgjoer: { form: 'regningsarbeid' } }],
       });
-      // Sakslisten har navnet på posten, ikke nøkkelen (OV-U73).
+      // Sakslisten har betegnelsen på kravposten, ikke ID-en (OV-U73, OV-U152).
       expect(vederlagetISakslisten(s.u()).enighet?.uten_fast_beloep).toEqual(['P2']);
       expect(heleBrevet(rad)).toContain(
         `${SAERSKILT_LINJE}\tRegningsarbeid\tEtter regning\n\nOppgjør Byggherren godtar regningsarbeid. Byggherren er enig i at det ikke foreligger anvendelige enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.`

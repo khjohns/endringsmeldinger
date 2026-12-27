@@ -1714,7 +1714,8 @@ function besvart(
   const gjelder = 'gjelder' in s ? s.gjelder : undefined;
   if (s.art === 'beloep' && utenFastBeloepIKravposten(krav, gjelder)) return true;
   const svar = gjelder === undefined ? undefined : svaret.get(gjelder);
-  if (s.art === 'beloep') return typeof svar?.vurdering === 'string';
+  // OV-U115 punkt 24: aksepterer ikke byggherren tilbudet, tar svaret ikke stilling til beløpet.
+  if (s.art === 'beloep') return svar?.aksepterer === false || typeof svar?.vurdering === 'string';
   if (s.art === 'oppgjoersform')
     return (
       typeof svar?.aksepterer === 'boolean' &&

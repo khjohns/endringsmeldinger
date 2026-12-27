@@ -614,6 +614,14 @@ describe('lagene i et vederlagssvar som ikke er ferdig utfylt (OV-U32, OV-U33, S
     );
   });
 
+  it('aksepterer ikke byggherren tilbudet, har kravposten ikke et beløp å besvare (OV-U115 punkt 24)', () => {
+    const s = saken({ resultat: 'godkjent' });
+    const beloepet = (p1: Data) =>
+      lagene(s, P1(p1)).find((x) => x.standpunkt === 'beloep')?.besvart;
+    expect(beloepet({ aksepterer: false, oensket_oppgjoersform: 'regningsarbeid' })).toBe(true);
+    expect(beloepet({ aksepterer: true }), 'kontrollsak').toBe(false);
+  });
+
   // #1925: utfyllingen skjemaet gjorde selv, står i kjernen, og testen fastholder lagene slik
   // skjemaet viste dem. Laget for oppgjørsformen står uansett svaret (OV-U33, LV-U31). Varselet
   // etter § 34.3.3 og justeringen står med regelen regnet som godtatt, og justeringen i laget
@@ -1905,9 +1913,7 @@ const foersteLagIUtregningen = (sv: Svar) => {
   const u = utregningIVederlaget(sv.utregning);
   return {
     beloep: beloep(u.godkjent_beloep),
-    uten_fast_beloep: u.poster.flatMap((p) =>
-      p.lag[0]!.beloep === undefined ? [p.gjelder ?? p.saerskilt!] : []
-    ),
+    uten_fast_beloep: u.poster.flatMap((p) => (p.lag[0]!.beloep === undefined ? [p.gjelder!] : [])),
   };
 };
 
@@ -1943,7 +1949,7 @@ const beloepeneITabellen = (brev: Journalrad, krav: Krav) => {
 const beloepeneAvUtregningen = (sv: Svar) => {
   const poster = Object.fromEntries(
     utregningIVederlaget(sv.utregning).poster.map((p): [string, number[]] => {
-      const post = p.gjelder ?? p.saerskilt!;
+      const post = p.gjelder!;
       const lagene = sv.standpunkter.flatMap((x) => {
         const medBeloep =
           (x.art === 'beloep' && x.godkjent !== undefined) ||
@@ -1963,8 +1969,8 @@ const beloepeneAvUtregningen = (sv: Svar) => {
 
 /**
  * #1774: utregningen og virkningene leser lagene for en kravpost etter en beregningsregel fra
- * `lagIKravposten`, og leseren kontrollerer at utregningen har like mange lag som det høyeste laget
- * i beslutningsgrunnlaget (OV-U32). Prøven går over én kravpost med fast sum, én med justerte
+ * `lagIKravposten`, og hver kravpost har like mange lag som det høyeste laget et standpunkt til den
+ * står i (OV-U32, VS-U165). Prøven går over én kravpost med fast sum, én med justerte
  * enhetspriser og én med regningsarbeid, posten etter § 34.1.3 annet ledd, påberopelsen etter
  * § 34.1.2 der den gjelder kategorien, og svaret på forholdet. Prøven utelater rigg og drift,
  * kravet om tilbud etter § 34.2.1 og en revisjon av svaret. Testen holder utregningen og virkningene
@@ -1974,6 +1980,18 @@ const beloepeneAvUtregningen = (sv: Svar) => {
  * koden, ikke en kilde for beløpene: de har kilden sin i testene for OV-U26, OV-U27 og OV-U73.
  */
 describe('lagene i utregningen er lagene i beslutningsgrunnlaget (OV-U32, KA-U64, KA-U72, VS-U56, #1774)', () => {
+  /** Det høyeste laget et standpunkt til kravposten står i, eller innsigelsen etter § 34.1.2, som gjelder alle. */
+  const hoeyesteLag = (sv: Svar, post: string): number =>
+    Math.max(
+      1,
+      ...sv.standpunkter.flatMap((x) => {
+        const gjelderPosten =
+          (x.art === 'rettidighet' && x.hjemmel === '34.1.2') ||
+          postenSomStandpunktetGjelder(x) === post;
+        const virkning = virkningen(sv.beslutningsgrunnlag.virkninger, x.id);
+        return gjelderPosten && typeof virkning === 'number' ? [virkning] : [];
+      })
+    );
   const sviktkravet = {
     type: 'krav',
     spor: 'forhold',
@@ -2103,17 +2121,11 @@ describe('lagene i utregningen er lagene i beslutningsgrunnlaget (OV-U32, KA-U64
               const sv = u.spor.vederlag.gjeldendeSvar!;
               expect(utfalletIEnigheten(sv), tilfellet).toEqual(foersteLagIUtregningen(sv));
               expect(beloepeneITabellen(brevet, k), tilfellet).toEqual(beloepeneAvUtregningen(sv));
-              const antall = new Set(
-                (sv.utregning.poster as { lag: unknown[] }[]).map((p) => p.lag.length)
-              );
-              const hoeyeste = Math.max(
-                1,
-                ...sv.beslutningsgrunnlag.virkninger.flatMap((x) =>
-                  typeof x.virkning === 'number' ? [x.virkning] : []
-                )
-              );
-              expect(Math.max(...antall), tilfellet).toBe(hoeyeste);
-              sett.add(hoeyeste);
+              // VS-U165: hver kravpost har sine egne lag.
+              const poster = utregningIVederlaget(sv.utregning).poster;
+              const antall = poster.map((p) => p.lag.length);
+              expect(antall, tilfellet).toEqual(poster.map((p) => hoeyesteLag(sv, p.gjelder!)));
+              sett.add(Math.max(...antall));
             }
       // VS-U158 og VS-U160: avslag på justering står foran innsigelsen, i tillegg til oppgjørsformen.
       const foerste = hovedkrav === false ? 2 : 1;
