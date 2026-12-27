@@ -141,7 +141,9 @@ const standpunktetTil = (s: Svar, v: Varselet) => {
   const standpunkt = s.standpunkter
     .filter(erStandpunktTilVarsel)
     .find((x) => x.hjemmel === v.hjemmel && x.gjelder === (v.post ?? v.varsel));
-  return standpunkt?.motVarslene?.length && !standpunkt.motVarslene.includes(v.varsel)
+  return standpunkt?.art === 'rettidighet' &&
+    standpunkt.motVarslene?.length &&
+    !standpunkt.motVarslene.includes(v.varsel)
     ? { ...standpunkt, iTide: true }
     : standpunkt;
 };

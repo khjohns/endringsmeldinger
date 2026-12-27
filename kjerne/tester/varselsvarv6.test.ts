@@ -14,6 +14,10 @@ import { regnUtSvar } from '../frosset/utregning.ts';
 import { KJERNE } from '../versjon.ts';
 import { enighetensVirkning } from '../utledning/predikater.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { akseptfristen, sakslinjen } from '../utledning/visning.ts';
+import { rapporten } from '../utledning/rapport.ts';
+import { lagForUtkastet, lagForVarselsvaret } from '../kommandoer/lag.ts';
+import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { svaretSomKanGodtas } from '../utledning/gjeldende.ts';
 
 const FAST = { beskrivelse: 'Graving', oppgjoersform: 'tilbud', beloep: 100 };
@@ -78,9 +82,31 @@ describe.each(['frist', 'vederlag'] as const)('svar for seg i %s (VS-U146 punkt 
   it('kan svare på varselet igjen etter trukket krav', () => {
     const s = opprett();
     const id = varsel(s);
-    s.send('BH', svaret(id));
+    const sjekk = (harKrav: boolean, harSvar: boolean, akseptdato: string | null) => {
+      const u = s.u();
+      expect(u.forstaatt).toBe(true);
+      const linje = sakslinjen(u)[spor];
+      expect(linje.kravet_staar).toBe(harKrav);
+      expect(linje.svar_ikke_godtatt).toBe(harSvar);
+      expect(akseptfristen(u, spor)?.dato ?? null).toBe(akseptdato);
+      const rapport = rapporten(
+        [{ sakId: s.journal[0]!.sak_id, lest: u.journal, u }],
+        '2026-10-30'
+      );
+      expect(rapport.ikke_forstaatt).toEqual([]);
+      const rad = rapport.koene[0]![spor];
+      expect(rad.stilling === 'krevd').toBe(harKrav);
+      if (rad.stilling === 'trukket') expect(rad.krav).not.toBeNull();
+    };
+    sjekk(false, false, null);
+    const utkast = (svaret(id).svar as Data[])[0] as unknown as Svarutkast;
+    expect(lagForVarselsvaret(utkast, { id, hjemmel }, s.u()).ugyldig).toEqual([]);
+    const varselbrev = s.send('BH', svaret(id));
+    expect(laast(varselbrev).join(' ')).toContain(hjemmel);
+    sjekk(false, false, null);
     const forrige = s.u().spor[spor].svarPaaVarsler[0]!;
     s.send('TE', krav);
+    sjekk(true, false, null);
     const u = s.u();
     const gjeldendeKrav = u.spor[spor].gjeldendeKrav!;
     const vurdering = medFristen({
@@ -107,12 +133,21 @@ describe.each(['frist', 'vederlag'] as const)('svar for seg i %s (VS-U146 punkt 
             { P1: { aksepterer: true, vurdering: 'delvis', godkjent_beloep: 60 } },
             { hovedkrav_varslet_i_tide: true }
           );
-    s.send('BH', { type: 'brev', svar: [fullt] });
-    expect(s.u().forstaatt).toBe(true);
+    expect(lagForUtkastet(fullt as unknown as Svarutkast, s.u(), KJERNE.regler).ugyldig).toEqual(
+      []
+    );
+    const kravsvar = s.send('BH', {
+      type: 'brev',
+      svar: [{ ...fullt, akseptfrist: '2026-10-26' }],
+    });
+    expect(laast(kravsvar).join(' ')).toContain('Akseptfrist 26. oktober 2026');
+    sjekk(true, true, '2026-10-26');
     const kanGodtas = svaretSomKanGodtas(s.u(), spor)!;
     s.send('TE', { type: 'aksept', spor, svar: kanGodtas.id, regelversjon: KJERNE.regler.versjon });
     expect(enighetensVirkning(s.u(), spor)).toBe('betinget');
+    sjekk(true, false, null);
     s.send('TE', { type: 'trekk', spor });
+    sjekk(false, false, null);
     expect(s.u().forstaatt).toBe(true);
     expect(s.u().spor[spor].gjeldendeKrav).toBeNull();
     s.send('BH', {
@@ -122,6 +157,7 @@ describe.each(['frist', 'vederlag'] as const)('svar for seg i %s (VS-U146 punkt 
     });
     expect(s.u().forstaatt).toBe(true);
     expect(s.u().spor[spor].gjeldendeSvar).toBeNull();
+    sjekk(false, false, null);
   });
 
   it('avviser andre verdier enn ja og nei med en grunn', () => {
