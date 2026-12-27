@@ -1490,6 +1490,20 @@ function avviketIVederlaget(
             observer(laast(rad).join('\n'), JSON.stringify(rader));
           }
         }
+        if (observer && kommando.type === 'aksept' && kommando.spor === 'vederlag') {
+          const utfall = (data.utsagn as Data[]).find((x) => x.art === 'aksept')?.utfall;
+          if (utfall)
+            observer(
+              laast(rad).join('\n'),
+              JSON.stringify(utfall, (felt, verdi) =>
+                felt === 'gjelder'
+                  ? undefined
+                  : felt === 'mot_varslene' && Array.isArray(verdi)
+                    ? verdi.length
+                    : verdi
+              )
+            );
+        }
         husk(varslene, b.nr, data);
         if (om && kommando.spor === 'forhold' && kommando.type === 'krav')
           varslene.brev.set(b.nr, (data.krav as Data[])[0]!.id as string);
@@ -1568,7 +1582,7 @@ export function proevVederlaget(delnummer: number) {
 
 /** Ett forløp per kombinasjon av ledd i modellen, og alle funn (V8). */
 export function proevVederlagsbrevene() {
-  it('ulike ledd i motmodellen får ulikt svarbrev', () => {
+  it('ulike ledd og godtakelser i motmodellen får ulike brev', () => {
     const funn = vederlagskjedene('funnene.jsonl');
     const kombinasjoner = new Map<string, Vederlagskjede>();
     for (const kjede of vederlagskjedene('forloepene.jsonl.gz')) {
