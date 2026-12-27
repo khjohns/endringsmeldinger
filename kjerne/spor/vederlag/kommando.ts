@@ -93,6 +93,7 @@ import type { Utledning } from '../../utledning/typer.ts';
 import {
   hindrerSvarForSeg,
   kravetByggerPaaVarselet,
+  trukneKravSomVarsler,
   varsleneEtterHjemmelen,
   varseletFoerBrevet,
   varseletForNyttSvar,
@@ -452,7 +453,7 @@ export function hindrerSvaretPaaVarselet(
   gjelder: string,
   hva: 'Svaret' | 'Revisjonen'
 ): Avvisning | null {
-  const eldre = u.bortfalt.vederlag.krav.find((k) => k.id === gjelder);
+  const eldre = trukneKravSomVarsler(u).find((k) => k.id === gjelder);
   const varselet =
     varseletMedId(u, 'vederlag', gjelder) ??
     (eldre
@@ -524,7 +525,7 @@ export function varseletSvaretGjelder(
   gjelder: string
 ): Svaretsvarsel<Vederlagsvarselhjemmel> | null {
   const v = varseletMedId(u, 'vederlag', gjelder);
-  if (!v && u.bortfalt.vederlag.krav.some((k) => k.id === gjelder))
+  if (!v && trukneKravSomVarsler(u).some((k) => k.id === gjelder))
     return { id: gjelder, hjemmel: '34.1.2' };
   return v && erVederlagsvarselhjemmel(v.hjemmel) ? { id: v.id, hjemmel: v.hjemmel } : null;
 }

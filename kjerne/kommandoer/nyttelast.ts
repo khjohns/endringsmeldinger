@@ -35,6 +35,7 @@ import { avvikIResultatet, regnUtSvar, utenforOmfanget } from '../frosset/utregn
 
 import { svaretSomKanGodtas } from '../utledning/gjeldende.ts';
 import { svarkjeden } from '../utledning/kontroller.ts';
+import { beggeDelene } from '../utledning/bortfallet.ts';
 import { gjeldendeDokumenter, harSagtNoe } from '../utledning/dokumentene.ts';
 import type { DokumentISaken, Utledning } from '../utledning/typer.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
@@ -629,13 +630,15 @@ function revisjonen(
   svarstandpunkter: Svarstandpunkter,
   utdypningKreves: boolean
 ): Avvisning | null {
-  const sporet = u.spor[k.svar.spor];
   // VS-U77 punkt 33: det nye svaret på et varsel erstatter det forrige på samme varsel.
   // VS-U96 punkt 33 og 38: svarene bare på varselet er én kjede på tvers av kravversjonene.
   const kjeden = svarkjeden({ ...k.svar, bareVarselet: k.svar.bare_varselet === true });
   const forrige = svaretsVarsel(u, k.svar)
-    ? sporet.svarPaaVarsler.filter((x) => svarkjeden(x) === kjeden).at(-1)
-    : sporet.gjeldendeSvar;
+    ? beggeDelene(u, k.svar.spor)
+        .flatMap((s) => s.svarPaaVarsler)
+        .filter((x) => svarkjeden(x) === kjeden)
+        .at(-1)
+    : u.spor[k.svar.spor].gjeldendeSvar;
   if (k.erstatter !== forrige?.id)
     return avvis('FEIL_SVARREFERANSE', 'Svaret er endret eller gjelder et tidligere krav.');
   if (!k.svar.bare_varselet && k.svar.gjelder !== forrige.gjelder)

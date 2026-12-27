@@ -13,7 +13,7 @@ import {
   type VarselOmVederlaget,
   VARSELSPOR,
 } from '../typer.ts';
-import { sendtEtter } from './bortfallet.ts';
+import { beggeDelene, sendtEtter } from './bortfallet.ts';
 import { datoenDetBleSendt } from './dagene.ts';
 import type { Enkeltvarselhjemmel, LestVarsel, Sporutledning, Utledning } from './typer.ts';
 
@@ -93,6 +93,20 @@ export function varseletEtter3412(
   return foerstSendt(ut, (v) => v.dato);
 }
 
+/**
+ * De trukne vederlagskravene som selv var varselet etter punkt 34.1.2 (VS-U146 punkt 16). Et krav er ikke det når
+ * totalentreprenøren hadde varslet før det, i et varsel eller en tidligere versjon.
+ */
+export function trukneKravSomVarsler(u: Utledning): Krav[] {
+  const brevene = [...dokumenterI(u.journal)];
+  return u.bortfalt.vederlag.krav.filter((k) => {
+    const med = (id: string) =>
+      !u.bortfall[id] || u.bortfall[id].utsagn === u.bortfall[k.id]!.utsagn;
+    const tilOgMed = brevene.slice(0, brevene.findIndex((d) => d.id === k.dokument) + 1);
+    return varseletEtter3412(tilOgMed, med)?.id === k.id;
+  });
+}
+
 /** Varselet en påberopelse etter hjemmelen gjelder i et nytt svar (#766). */
 export function varseletForNyttSvar(u: Utledning, hjemmel: Enkeltvarselhjemmel): string {
   const varsel = varseletFoerBrevet(u, hjemmel);
@@ -141,8 +155,7 @@ export function hindrerSvarForSeg(
   varsel: LestVarsel,
   hva: 'Svaret' | 'Revisjonen'
 ): Avvisning | null {
-  const sporet = u.spor[spor];
-  const krav = sporet.gjeldendeKrav;
+  const krav = u.spor[spor].gjeldendeKrav;
   if (krav) {
     const byggerPaa =
       varsel.hjemmel === '33.4' || varsel.hjemmel === '34.1.2'
@@ -159,7 +172,9 @@ export function hindrerSvarForSeg(
         : kravposterI(krav).some((post) => post.varsler?.some((v) => v.id === varsel.id));
     if (byggerPaa) return kravetByggerPaaVarselet(hva);
   }
-  const forrige = sporet.svarPaaVarsler.some((s) => s.gjelder === varsel.id);
+  const forrige = beggeDelene(u, spor).some((s) =>
+    s.svarPaaVarsler.some((x) => x.gjelder === varsel.id)
+  );
   if (hva === 'Svaret' && forrige)
     return avvis('ALLEREDE_SVART', 'Du har allerede svart på varselet. Send et nytt svar.');
   if (hva === 'Revisjonen' && !forrige)

@@ -9,6 +9,7 @@ import { brevene } from '../spor/forhold/utledning.ts';
  */
 
 import { beggeDelene, varsleneI, varslerIKrav } from '../utledning/bortfallet.ts';
+import { trukneKravSomVarsler } from '../utledning/varslene.ts';
 import {
   forutsetninger,
   noekkel,
@@ -69,8 +70,13 @@ export function kandidater(u: Utledning): Handlingsnoekkel[] {
   for (const hjemmel of ['34.1.3', '34.3.3', '34.4'] as const)
     ut.push({ type: 'sende_varsel', spor: 'vederlag', hjemmel });
   // VS-U96 punkt 32: også varselet om fristforlengelse etter § 33.4.
-  for (const v of [...varsleneI(u.spor.frist), ...varsleneI(u.spor.vederlag), ...varslerIKrav(u)])
-    if (v) for (const type of ['svare', 'revidere'] as const) ut.push({ type, gjelder: v.id });
+  for (const v of [
+    ...varsleneI(u.spor.frist),
+    ...varsleneI(u.spor.vederlag),
+    ...varslerIKrav(u),
+    ...trukneKravSomVarsler(u),
+  ])
+    for (const type of ['svare', 'revidere'] as const) ut.push({ type, gjelder: v.id });
   for (const [id, e] of Object.entries(u.elementer))
     if (e.art === 'foresporsel') ut.push({ type: 'svare_paa_foresporsel', gjelder: id });
   // Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59): korrigeringen viser til TEs
@@ -81,8 +87,8 @@ export function kandidater(u: Utledning): Handlingsnoekkel[] {
   for (const id of varsleneISaken(u).keys()) ut.push({ type: 'rette_varseldato', gjelder: id });
   const krav = u.spor.vederlag.gjeldendeKrav;
   if (krav)
-    for (const v of kravposterI(krav).flatMap((p) => p.varsler ?? []))
-      ut.push({ type: 'bytte_varsel', gjelder: v.id });
+    for (const id of new Set(kravposterI(krav).flatMap((p) => (p.varsler ?? []).map((v) => v.id))))
+      ut.push({ type: 'bytte_varsel', gjelder: id });
   for (const id of kjenteVarslerISpor(brevene(u), true).keys())
     ut.push({ type: 'rette_varseldato', gjelder: id });
   ut.push({ type: 'vise_til_varsel' });

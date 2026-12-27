@@ -4,6 +4,7 @@ import { enighetensVirkning } from '../utledning/predikater.ts';
 import { tidligereInnsigelser } from '../utledning/innsigelser.ts';
 import { lagIVederlaget } from '../spor/vederlag/kommando.ts';
 import { it, expect } from 'vitest';
+import { handlinger } from '../kommandoer/handlinger.ts';
 import { randomUUID } from 'node:crypto';
 import { sak, PAABEROPELSE, vederlagskrav, vederlagssvar, laast, svar } from './brevsak.ts';
 import { SOM_BREV } from './brevet.ts';
@@ -668,4 +669,47 @@ it('avviser et svar for seg på varselet i et dokument med en grunn (OV-U150 pun
   expect(s.avvist('BH', forSeg)).toBe('KRAVET_BYGGER_PAA_VARSELET');
   s.send('TE', { type: 'trekk', spor: 'vederlag' });
   expect(s.avvisning('BH', forSeg)).toMatchObject(iInnlegg);
+});
+
+it('svarer på nytt på varselet i det trukne kravet, og bare det første kravet er varselet (VS-U146 punkt 16)', () => {
+  const s = sak();
+  s.send('TE', PAABEROPELSE);
+  const krav = (beloep: number) =>
+    vederlagskrav([{ betegnelse: 'P1', beskrivelse: 'Graving', oppgjoersform: 'tilbud', beloep }]);
+  s.send('TE', krav(100));
+  const foerste = s.krav('vederlag');
+  s.send('TE', krav(200));
+  const andre = s.krav('vederlag');
+  s.send('TE', { type: 'trekk', spor: 'vederlag' });
+  const forSeg = (gjelder: string, iTide: boolean) =>
+    svar('vederlag', gjelder, { varslet_i_tide: iTide }, {}, null);
+  expect(s.avvist('BH', { type: 'brev', svar: [forSeg(andre, false)] })).not.toBeNull();
+  expect(handlinger(s.u(), 'BH')).toContain(`svare:${foerste}`);
+  s.send('BH', { type: 'brev', svar: [forSeg(foerste, false)] });
+  expect(s.avvist('BH', { type: 'brev', svar: [forSeg(foerste, false)] })).toBe('ALLEREDE_SVART');
+  expect(handlinger(s.u(), 'BH')).toContain(`revidere:${foerste}`);
+  s.send('BH', {
+    type: 'revisjon',
+    erstatter: s.u().bortfalt.vederlag.svarPaaVarsler.at(-1)!.id,
+    svar: forSeg(foerste, true),
+  });
+  expect(s.u().forstaatt).toBe(true);
+});
+
+it('tilbyr byttet én gang når to kravposter bygger på det samme varselet', () => {
+  const s = sak();
+  s.send('TE', PAABEROPELSE);
+  const [a] = dokumentvarsler(s, '34.4', '2026-09-20');
+  s.send(
+    'TE',
+    vederlagskrav(
+      ['Graving', 'Boring'].map((beskrivelse) => ({
+        beskrivelse,
+        oppgjoersform: 'regningsarbeid',
+        varsler: [{ hjemmel: '34.4', ...a }],
+      }))
+    )
+  );
+  const byttene = handlinger(s.u(), 'TE').filter((h) => h.startsWith('bytte_varsel'));
+  expect(byttene.filter((h) => h.endsWith(a!.varsel))).toHaveLength(1);
 });
