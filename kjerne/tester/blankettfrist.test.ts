@@ -661,13 +661,14 @@ describe('svaret bare på varselet (VS-U96 punkt 32 og 39)', () => {
       regel: 'KRAVET_BYGGER_PAA_VARSELET',
       melding: 'Svaret må gis i svaret på kravet, som bygger på varselet.',
     });
-    const t = sak();
-    t.send('TE', SVIKT);
-    const varselet = utsagnet(t.send('TE', VARSEL));
-    const rad = sendSvar(t, svar('frist', varselet, { varslet_i_tide: false }, {}, null));
+    // VS-U146 punkt 12: innsigelsen gis i svaret på kravet.
+    const rad = sendSvar(
+      s,
+      fristsvar(s, { frist_varsel_ok: false, spesifisert_krav_ok: true }, [{ dager: 4 }])
+    );
     expect(erBlankett(rad)).toBe(true);
     expect(brevet(rad)).toContain(
-      'Byggherren gjør gjeldende at varselet i brev 2 av 3. oktober 2026 kom for sent. Byggherren mener derfor at kravet om fristforlengelse er tapt.'
+      'Del 2 gjelder bare dersom byggherren har risikoen for forholdet (del 1).\n\nVarselet punkt\u00a033.4 Byggherren gjør gjeldende at varselet i brev 3 av 4. oktober 2026 kom for sent. Byggherren mener derfor at kravet om fristforlengelse er tapt.'
     );
   });
 });

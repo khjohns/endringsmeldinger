@@ -145,7 +145,7 @@ describe('krav om tilbud (OV-U115 punkt 5a og 25)', () => {
         .ugyldig
     ).toEqual([]);
     const nyttSvar = s.send('BH', brev(s, delvis));
-    expect(laast(nyttSvar).join(' ')).toContain('60');
+    expect(laast(nyttSvar).join(' ')).toContain('Godkjent beløp 60\u00a0kr');
     avklart(s, false);
     expect(sakslinjen(s.u()).vederlag.svar).toMatchObject({ beloep: 160 });
     expect(vederlagetIRapporten(s).svar?.prinsipalt).toMatchObject({ beloep: 160 });

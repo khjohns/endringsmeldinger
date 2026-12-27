@@ -100,7 +100,7 @@ describe('strukturen i byggherrens svar (#2337, LV-U78–LV-U82)', () => {
     expect(p2).not.toMatch(/varsel/i);
   });
 
-  it('LV-U78: varselet etter punkt 34.1.3 står i ruten for den særskilte justeringen, med beløpet etter begrensningen, og tabellen har begge beløpene (LV-U97 punkt 2, LV-U108)', () => {
+  it('LV-U78: varselet etter punkt 34.1.3 står i ruten for den særskilte justeringen, med begge beløpene, og tabellen har beløpet hvis innsigelsen fører frem (LV-U108, VS-U165)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     s.send(
@@ -130,21 +130,14 @@ describe('strukturen i byggherrens svar (#2337, LV-U78–LV-U82)', () => {
     });
     const vederlaget = avsnittet(rad, '2 Vederlagsjustering');
     const navnet = 'Nedsatt produktivitet eller forstyrrelser på annet arbeid';
-    const ruten = rutenFor(rad, 'P2');
-    expect(ruten).toContain(
-      'Varsel om nedsatt produktivitet eller forstyrrelser punkt 34.1.3 tredje ledd Byggherren gjør gjeldende at varselet i kravet kom for sent og at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet.'
-    );
-    expect(ruten).toContain(
-      'Oppgjør Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.'
-    );
-    expect(ruten).toContain(
-      'Godkjent beløp hvis innsigelsen etter punkt 34.1.3 fører frem 10 000 kr'
-    );
-    expect(ruten).toContain(
-      'Godkjent beløp hvis innsigelsen etter punkt 34.1.3 ikke fører frem 20 000 kr'
-    );
+    expect(rutenFor(rad, 'P2').split('\n\n').slice(1)).toEqual([
+      'Varsel om nedsatt produktivitet eller forstyrrelser punkt 34.1.3 tredje ledd Byggherren gjør gjeldende at varselet i kravet kom for sent og at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet.',
+      'Oppgjør Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.',
+      'Godkjent beløp hvis innsigelsen etter punkt 34.1.3 fører frem 10 000 kr',
+      'Godkjent beløp hvis innsigelsen etter punkt 34.1.3 ikke fører frem 20 000 kr',
+    ]);
     expect(vederlaget).toContain(
-      `P2\t${navnet} Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd\t40 000 kr\tHvis innsigelsen etter punkt 34.1.3 fører frem: 10 000 kr`
+      `P2\t${navnet} Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd\t40 000 kr\tHvis innsigelsen etter punkt 34.1.3 fører frem: 10 000 kr\n`
     );
   });
 

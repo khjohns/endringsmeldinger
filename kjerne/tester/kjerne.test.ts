@@ -256,58 +256,115 @@ describe('formatet (7.1.2, 4.4)', () => {
     endring((radMed(r, k, 'D6').data.utsagn as Data[])[0]);
   const kravet = (navn: string, endring: (u: Data) => void) => (r: Journalrad[], k: Kjoering) =>
     endring((radMed(r, k, navn).data.krav as Data[])[0]);
+  const kravposten = (k: Data) => (k.kravposter as Data[])[0];
 
-  it.each<[string, (r: Journalrad[], k: Kjoering) => void]>([
+  it.each<[string, (r: Journalrad[], k: Kjoering) => void, string]>([
     // MM-U9, KA-U10 (opphevet av MM-U50): det kjernen leser, må være lagret (DM-06).
-    ['et svar uten beslutningsgrunnlag', svarIBrevet('S-f1', (s) => delete s.beslutningsgrunnlag)],
+    [
+      'et svar uten beslutningsgrunnlag',
+      svarIBrevet('S-f1', (s) => delete s.beslutningsgrunnlag),
+      'beslutningsgrunnlag: mangler',
+    ],
     [
       'en virkning brevet ikke kan ha',
-      svarIBrevet('S-f1', (s) => (brev(s).virkninger[0].virkning = 'uavklart')),
+      svarIBrevet('S-f1', (s) => (brev(s).virkninger[0].lag = 'uavklart')),
+      'virkninger[0].lag: ',
     ],
     [
       'et fristsvar som ikke sier om hele kravet er godkjent (VS-U146 punkt 12, FM-61)',
       svarIBrevet('S-f1', (s) => delete s.godkjenner_hele_kravet),
+      'fristsvaret skal lagre om hele kravet godkjennes',
     ],
     // GR-U12: om § 32.2 gjaldt, fryses i svaret på påberopelsen og bare der.
     [
       'et vederlagssvar med varslingsplikten etter § 32.2',
       svarIBrevet('S-v2', (s) => (s.varslingsplikt = true)),
+      'varslingsplikt: ukjent felt',
     ],
-    ['en aksept uten regelversjon', aksepten((a) => delete a.regelversjon)],
-    ['en aksept med et ukjent felt', aksepten((a) => (a.enighetsgrunnlag = { utfall: 1 }))],
+    [
+      'en aksept uten regelversjon',
+      aksepten((a) => delete a.regelversjon),
+      'regelversjon: mangler',
+    ],
+    [
+      'en aksept med et ukjent felt',
+      aksepten((a) => (a.enighetsgrunnlag = { utfall: 1 })),
+      'enighetsgrunnlag: ukjent felt',
+    ],
     // 4.4: ingen null, ingen tomme verdier, ingen ukjente felt eller arter.
-    ['null i et felt', svarIBrevet('S-v2', (s) => (s.erstatter = null))],
-    ['en tom streng', kravet('K-g1', (k) => (k.tittel = ''))],
-    ['en tom liste', (r, k) => (radMed(r, k, 'D6').data.opplysninger = [])],
-    ['et ukjent felt i et svar', svarIBrevet('S-v2', (s) => (s.begrunnelse = 'Vurdert'))],
+    ['null i et felt', svarIBrevet('S-v2', (s) => (s.erstatter = null)), 'erstatter: null er ikke'],
+    [
+      'en tom streng',
+      kravet('K-v1', (k) => (kravposten(k).beskrivelse = '')),
+      '"beskrivelse":"","oppgjoersform":"tilbud","beloep":100000} passer ingen',
+    ],
+    [
+      'en tom liste',
+      kravet('K-f1', (k) => (k.frister = [])),
+      'krav[0].frister: har færre enn 1 elementer',
+    ],
+    [
+      'et ukjent felt i et svar',
+      svarIBrevet('S-v2', (s) => (s.begrunnelse = 'Vurdert')),
+      'begrunnelse: ukjent felt',
+    ],
     [
       'en ukjent art',
       svarIBrevet('S-v2', (s) => ((s.standpunkter as Data[])[0].art = 'tilbakeholdelse')),
+      'ukjent art "tilbakeholdelse"',
     ],
     [
       'et standpunkt i feil rekkefølge',
       svarIBrevet('S-f1', (s) => (s.standpunkter as Data[]).reverse()),
+      'står i feil rekkefølge i fristen',
     ],
-    ['et fristsvar uten utregning', svarIBrevet('S-f1', (s) => delete s.utregning)],
+    [
+      'et fristsvar uten utregning',
+      svarIBrevet('S-f1', (s) => delete s.utregning),
+      'utregning: mangler',
+    ],
     [
       'et vederlagssvar med gammel utregning (FM-52)',
       svarIBrevet('S-v2', (s) => (s.utregning = { resultat: 'godkjent' })),
+      'utregning: ukjent felt',
     ],
     // KA-U8: en kravversjon på 0 kr eller 0 dager finnes ikke.
-    ['et krav på 0 kr', kravet('K-v1', (k) => (k.beloep = 0))],
-    ['et krav på 0 dager', kravet('K-f1', (k) => ((k.frister as Data[])[0]!.dager = 0))],
-    ['en rad i et nyere format', (r, k) => (radMed(r, k, 'D6').format = KJERNE.leserformat + 1)],
-    ['en rad med referstoid', (r, k) => (radMed(r, k, 'D6').refererer_til_event_id = randomUUID())],
+    [
+      'et krav på 0 kr',
+      kravet('K-v1', (k) => (kravposten(k).beloep = 0)),
+      '"oppgjoersform":"tilbud","beloep":0} passer ingen',
+    ],
+    [
+      'et krav på 0 dager',
+      kravet('K-f1', (k) => ((k.frister as Data[])[0]!.dager = 0)),
+      'krav[0].frister[0]: {"navn":"Sluttfristen","dager":0',
+    ],
+    [
+      'en rad i et nyere format',
+      (r, k) => (radMed(r, k, 'D6').format = KJERNE.leserformat + 1),
+      `format ${KJERNE.leserformat + 1}`,
+    ],
+    [
+      'en rad med referstoid',
+      (r, k) => (radMed(r, k, 'D6').refererer_til_event_id = randomUUID()),
+      'formatet viser til andre hendelser i data, ikke i referstoid',
+    ],
     [
       'en ukjent hendelsestype',
       (r, k) => (radMed(r, k, 'D6').event_type = 'te_aksepterer_respons'),
+      'ukjent hendelsestype te_aksepterer_respons',
     ],
-    ['et dokument uten krav, svar eller utsagn', (r, k) => delete radMed(r, k, 'D6').data.utsagn],
-  ])('er ikke forstått: %s', async (_hva, endring) => {
+    [
+      'et dokument uten krav, svar eller utsagn',
+      (r, k) => delete radMed(r, k, 'D6').data.utsagn,
+      'brevet har verken krav, svar eller utsagn',
+    ],
+  ])('er ikke forstått: %s', async (_hva, endring, grunnen) => {
     const { k, rader } = await forloepA();
     const endret = structuredClone(rader);
     endring(endret, k);
     expect(forstaatt(endret)).toBe(false);
+    expect(grunner(endret)).toContainEqual(expect.stringContaining(grunnen));
   });
 
   it.each<[string, (s: Data) => void, RegExp]>([
@@ -425,26 +482,30 @@ describe('lesereglene for referansene (4.2)', () => {
     expect(utled(lesJournal(rader, KJERNE.leserformat), GJELDENDE_REGLER).forstaatt).toBe(false);
   });
 
-  it.each<[string, (string | Data)[], (r: Journalrad[], k: Kjoering) => void]>([
+  it.each<[string, (string | Data)[], (r: Journalrad[], k: Kjoering) => void, string]>([
     [
       'en ny kravversjon uten erstatter (KA-U2)',
       ['krav_eo', vederlagIgjen],
       (r, k) => delete element(r, k, 'K-v2', 'krav').erstatter,
+      'kravversjonene i sporet er ikke én kjede der hver erstatter den forrige',
     ],
     [
       'den første kravversjonen erstatter noe',
       ['forlop_a'],
       (r, k) => (element(r, k, 'K-v1', 'krav').erstatter = id(k, 'K-g1')),
+      'kravversjonene i sporet er ikke én kjede der hver erstatter den forrige',
     ],
     [
       'et svar på et krav i et annet spor',
       ['forlop_a'],
       (r, k) => (svaret(radMed(r, k, 'S-v1'), k, 'S-v1').gjelder = id(k, 'K-f1')),
+      'vederlagssvaret viser ikke til et krav og en påberopelse før svaret',
     ],
     [
       'en revisjon som erstatter et svar på et annet krav',
       ['forlop_a'],
       (r, k) => (svaret(radMed(r, k, 'S-v2'), k, 'S-v2').erstatter = id(k, 'S-f1')),
+      'revisjonen erstatter et svar som ikke står før den på samme krav',
     ],
     [
       'rettidigheten viser til noe annet enn kravet eller et varsel (MM-U1)',
@@ -454,6 +515,7 @@ describe('lesereglene for referansene (4.2)', () => {
           k,
           'K-v1'
         )),
+      'påberopelsen etter § 33.4 viser til',
     ],
     [
       // Kjeden S-v2 → S-v1 er hel; bare retningen er feil (F-MM-E6, F-MM-E7).
@@ -463,29 +525,33 @@ describe('lesereglene for referansene (4.2)', () => {
         svaret(radMed(r, k, 'S-v1'), k, 'S-v1').erstatter = id(k, 'S-v2');
         delete svaret(radMed(r, k, 'S-v2'), k, 'S-v2').erstatter;
       },
+      'revisjonen erstatter et svar som ikke står før den på samme krav',
     ],
     [
       'en aksept av et krav i stedet for et svar (KA-U1)',
       ['forlop_a'],
       (r, k) => (element(r, k, 'D6', 'utsagn').gjelder = id(k, 'K-v1')),
+      'aksepten viser til et svar som ikke står før den',
     ],
     [
       'et trekk av en eldre kravversjon',
       ['krav_eo', vederlagIgjen, { handling: 'trekk', spor: 'vederlag', navn: 'D5' }],
       (r, k) => (element(r, k, 'D5', 'utsagn').gjelder = id(k, 'K-v1')),
+      'trekket viser ikke til gjeldende kravversjon i sporet',
     ],
 
     [
       'beløpet viser til en kravpost som ikke står i kravet (OV-U23, KA-U57 (c))',
       ['forlop_a'],
       (r, k) => {
-        // Oppgjørsformen, beløpet og raden i utregningen viser til samme kravpost, så bare
+        // Oppgjørsformen og beløpet viser til samme kravpost, så bare
         // kontrollen mot kravet skiller saken fra kontrollsaken.
         const svar = svaret(radMed(r, k, 'S-v1'), k, 'S-v1');
         for (const p of svar.standpunkter as Data[])
           if (p.gjelder && (p.art === 'beloep' || p.art === 'oppgjoersform'))
             p.gjelder = 'finnes-ikke';
       },
+      'svaret mangler standpunktet til oppgjørsformen eller beløpet',
     ],
     [
       'beløpet for kravposten er ført som posten etter § 34.1.3 annet ledd (OV-U23)',
@@ -498,12 +564,16 @@ describe('lesereglene for referansene (4.2)', () => {
         delete p.gjelder;
         p.saerskilt = 'produktivitet';
       },
+      'saerskilt: ukjent felt',
     ],
     [
       'resultatet «tilbakeholdelse» i utregningen, som ingen regel gir (MM-U2)',
       ['forlop_a'],
       (r, k) =>
-        ((svaret(radMed(r, k, 'S-f1'), k, 'S-f1').utregning as Data).resultat = 'tilbakeholdelse'),
+        ((
+          (svaret(radMed(r, k, 'S-f1'), k, 'S-f1').utregning as Data).frister as Data[]
+        )[0].resultat = 'tilbakeholdelse'),
+      'frister[0].resultat: "tilbakeholdelse" er ikke en av',
     ],
     [
       'to standpunkter med samme ID',
@@ -515,8 +585,9 @@ describe('lesereglene for referansene (4.2)', () => {
         const virkning = (f.beslutningsgrunnlag as { virkninger: Data[] }).virkninger.at(-1)!;
         dager.id = virkning.standpunkt = beloep.id;
       },
+      'to elementer i saken har samme ID',
     ],
-  ])('er ikke forstått: %s', async (_hva, steg, endring) => {
+  ])('er ikke forstått: %s', async (_hva, steg, endring, grunnen) => {
     const bane = minnebane();
     const k = await bygg(bane, steg as Parameters<typeof bygg>[1]);
     const rader = await bane.journal();
@@ -524,6 +595,7 @@ describe('lesereglene for referansene (4.2)', () => {
     const endret = structuredClone(rader);
     endring(endret, k);
     expect(forstaatt(endret)).toBe(false);
+    expect(grunner(endret)).toContainEqual(expect.stringContaining(grunnen));
   });
 
   it('en referanse til et svar i en annen sak gir en sak som ikke er forstått, uten innholdet fra den andre saken (7.1.4)', async () => {
@@ -1023,7 +1095,7 @@ describe('byggherrens vurderinger etter § 34.1.2, § 34.2.2 og § 33.6.1 i en l
   // KA-U74: utregningen i fristen har én rad per frist, og hele kravet er godkjent når hver rad er det.
   const fristenGodkjentMedSammenfall = (s: Data) => {
     for (const r of (s.utregning as Data).frister as Data[]) r.resultat = 'godkjent';
-    (s.beslutningsgrunnlag as Data).sammenfall = true;
+    s.godkjenner_hele_kravet = true;
   };
   const standpunkt = (svar: Data, art: string) => {
     const p = (svar.standpunkter as Data[]).find((x) => x.art === art);
@@ -1065,6 +1137,7 @@ describe('byggherrens vurderinger etter § 34.1.2, § 34.2.2 og § 33.6.1 i en l
         };
       },
       'S-v1',
+      'påberopelsen etter § 34.1.2 viser til',
     ],
     [
       'tilbudet er ikke akseptert, men oppgjørsformen mangler',
@@ -1077,6 +1150,7 @@ describe('byggherrens vurderinger etter § 34.1.2, § 34.2.2 og § 33.6.1 i en l
         };
       },
       'S-v1',
+      'godkjenner: mangler',
     ],
     [
       'spesifiseringen viser til en annen kravversjon enn svaret',
@@ -1089,16 +1163,19 @@ describe('byggherrens vurderinger etter § 34.1.2, § 34.2.2 og § 33.6.1 i en l
         };
       },
       'S-f1',
+      'spesifiseringen viser ikke til kravet svaret gjelder',
     ],
     [
       'sammenfall med et tilbud byggherren ikke aksepterer (§ 34.2.2)',
       async () => ({ ...(await metodesak()), endring: godkjentMedSammenfall }),
       'S-v1',
+      'vederlagssvarets godtakelse stemmer ikke med kravet og tidligere svar',
     ],
     [
       'sammenfall med en påberopelse etter § 33.6.1',
       async () => ({ ...(await fristsak()), endring: fristenGodkjentMedSammenfall }),
       'S-f1',
+      'sammenfallet stemmer ikke med standpunktene i brevet',
     ],
     [
       'spesifiseringen er i tide, men har prinsipale dager',
@@ -1113,14 +1190,14 @@ describe('byggherrens vurderinger etter § 34.1.2, § 34.2.2 og § 33.6.1 i en l
     string,
     () => Promise<{ k: Kjoering; rader: Journalrad[]; endring: (s: Data) => void }>,
     string,
-    string?,
+    string,
   ][])('er ikke forstått: %s', async (_n, lag, navn, grunn) => {
     const { k, rader, endring } = await lag();
     expect(forstaatt(rader), 'kontrollsak: den uendrede raden er forstått').toBe(true);
     const endret = structuredClone(rader);
     endring(svaret(radMed(endret, k, navn), k, navn));
     expect(forstaatt(endret)).toBe(false);
-    if (grunn) expect(grunner(endret)).toEqual([expect.stringContaining(grunn)]);
+    expect(grunner(endret)).toEqual([expect.stringContaining(grunn)]);
   });
 });
 
@@ -1449,7 +1526,13 @@ describe('§ 34.1.2 leses av regelsettet i standpunktet og i utregningen (#490)'
           hjemmel: '34.1.2' as const,
           iTide: false,
         },
-        { id: 'b', art: 'beloep' as const, resultat: 'godkjent' as const, godkjent: 100000 },
+        {
+          id: 'b',
+          art: 'beloep' as const,
+          gjelder: kravposterI(krav)[0].id,
+          resultat: 'godkjent' as const,
+          godkjent: 100000,
+        },
       ],
       utregning,
     };

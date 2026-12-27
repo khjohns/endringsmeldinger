@@ -976,8 +976,12 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
         expect(laast(rad)[1]).toBe(
           `2 Vederlagsjustering\n\nP1\tNy fundamentering\tSpesifisert tilbud\tKrevd ${kr('125 000')}\n\n${ikkeAkseptert}`
         );
-        expect(laast(rad).join('\n\n')).not.toMatch(/Godkjent beløp/);
         expect(laast(rad)).toHaveLength(3);
+        expect(
+          laast(rad)
+            .filter((_, i) => i !== 1)
+            .join('\n\n')
+        ).not.toMatch(/godkjen/i);
       });
 
       it('med preklusjon etter § 34.1.2 står kravposten med 0 kr i det første laget og uten beløp i det andre, og det subsidiære er ikke et avslag (OV-U27, OV-U73, KA-U72)', () => {

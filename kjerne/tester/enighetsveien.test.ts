@@ -569,11 +569,12 @@ describe('vederlaget: totalentreprenøren krever beløpene byggherren godkjente 
         svar: siste(s, 'vederlag'),
         innhold: {
           kravposter: [
-            expect.objectContaining({
+            {
+              betegnelse: 'P2',
               id: saerskiltPost!.id,
-              beloep: 60000,
-              saerskilt: 'produktivitet',
-            }),
+              ...saerskilt(60000),
+              varsler: [{ hjemmel: '34.1.3', varsel: saerskiltPost!.varsler![0]!.id }],
+            },
           ],
           trekker: [p1],
         },
@@ -623,12 +624,19 @@ describe('vederlaget: totalentreprenøren krever beløpene byggherren godkjente 
           },
         ])
       );
-      expect(veien(s)).toMatchObject({
+      expect(veien(s)).toEqual({
         art: 'nytt_krav',
+        svar: siste(s, 'vederlag'),
         innhold: {
-          kravposter: expect.arrayContaining([
-            expect.objectContaining({ id: p2.id, beloep: 60000, saerskilt: 'produktivitet' }),
-          ]),
+          kravposter: [
+            { betegnelse: 'P1', ...p1 },
+            {
+              betegnelse: 'P2',
+              id: p2.id,
+              ...saerskilt(60000),
+              varsler: [{ hjemmel: '34.1.3', varsel: p2.varsler![0]!.id }],
+            },
+          ],
         },
       });
     });
@@ -746,9 +754,10 @@ describe('vederlaget: totalentreprenøren krever beløpene byggherren godkjente 
   it.each([
     ['har ikke noe beløp', { varslet_i_tide: true }, 'uten_tall'],
     [
+      // VS-U146 V8: innsigelsen etter punkt 34.4 er en merknad, og den hindrer ikke veien.
       'har ikke noe beløp, og varselet etter punkt 34.4 kom for sent',
       { varslet_i_tide: false },
-      'innsigelse',
+      'uten_tall',
     ],
   ])(
     'GT-07: kravposten på regningsarbeid %s, så byggherren sender et nytt svar først',
