@@ -76,10 +76,10 @@ describe('strukturen i byggherrens svar (#2337, LV-U78–LV-U82)', () => {
       '3 Forbehold',
     ]);
     expect(rutenFor(rad, 'P1').split('\n\n')[0]).toBe(
-      'P1\tSpunt\tJusterte enhetspriser\tEtter enhetspriser'
+      'P1\tSpunt 100 kr per enhet\tJusterte enhetspriser\tEtter enhetspriser'
     );
     expect(rutenFor(rad, 'P2').split('\n\n')[0]).toBe(
-      'P2\tMasseutskifting\tJusterte enhetspriser\tEtter enhetspriser'
+      'P2\tMasseutskifting 100 kr per enhet\tJusterte enhetspriser\tEtter enhetspriser'
     );
   });
 
@@ -90,10 +90,10 @@ describe('strukturen i byggherrens svar (#2337, LV-U78–LV-U82)', () => {
     );
     const [p1, p2] = [rutenFor(rad, 'P1'), rutenFor(rad, 'P2')];
     expect(p1).toContain(
-      '\n\nSvaret nedenfor for P1 gjelder bare dersom varselet etter punkt 34.3.3 kom i tide.\n\nJustering av enhetsprisene'
+      'Standpunktet til justeringen gjelder bare hvis innsigelsen etter punkt 34.3.3 ikke fører frem.'
     );
     expect(p2).toContain(
-      '\n\nSvaret nedenfor for P2 gjelder bare dersom oppgjør etter enhetspriser legges til grunn.\n\nJustering av enhetsprisene'
+      'Standpunktet til justeringen gjelder bare hvis avslaget på oppgjørsformen ikke fører frem.'
     );
     expect(p1).not.toContain('P2');
     // VS-U108: standpunktet om at varselet for P2 kom i tide, står ikke i brevet.

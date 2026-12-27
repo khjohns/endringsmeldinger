@@ -83,12 +83,18 @@ const spoersmaalet = () =>
 const punktene = () => tekst(screen.getByRole('region', { name: 'Punktene i brevet' }));
 /** Panelet viser standpunktet til varselet for en kravpost når resten av posten er besvart. */
 async function svarerPaaResten(hjemmel: Innsigelseshjemmel) {
+  if (hjemmel === '34.1.3') {
+    const hovedvarselet = screen.getByRole('group', { name: 'Har du en innsigelse mot varselet?' });
+    await fireEvent.click(within(hovedvarselet).getByRole('radio', { name: 'Ingen innsigelse' }));
+    await fireEvent.click(screen.getByRole('radio', { name: /^Fast sum/ }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Hele' }));
+  }
   if (!erKravpostvarselhjemmel(hjemmel)) return;
   await fireEvent.click(screen.getByRole('radio', { name: /krevd/ }));
-  if (hjemmel === '34.3.3')
-    await fireEvent.click(screen.getByRole('radio', { name: 'Godtar justeringen' }));
 }
 const GIR_OPP = 'Du gir opp innsigelsen.';
+/** Svaret på forholdet og vederlaget gjentar ikke innsigelsen av seg selv, og har fire svar (VS-U146 punkt 12 og 14). */
+const velgesPaaNytt = (hjemmel: Innsigelseshjemmel) => TILFELLENE[hjemmel].spor !== 'frist';
 
 /** Innsigelsen med ordene for bestemmelsen, og for kravposten når den ikke står. */
 const ORDENE: Record<Innsigelseshjemmel, (kravposten: boolean) => string> = {
@@ -97,20 +103,22 @@ const ORDENE: Record<Innsigelseshjemmel, (kravposten: boolean) => string> = {
   '33.6.1': () => 'kravet ble spesifisert for sent',
   '33.6.2': () => 'svaret på forespørselen om dagene kom for sent',
   '34.1.2': () => 'varselet kom for sent',
-  '34.1.3': () => 'varselet kom for sent',
+  '34.1.3': (kravposten) =>
+    `varselet kom for sent${kravposten ? ' for P1 Nedsatt produktivitet' : ''}`,
   '34.3.3': (kravposten) => `varselet kom for sent${kravposten ? ' for P1 Arbeid 1' : ''}`,
   '34.4': (kravposten) =>
     `totalentreprenøren ikke varslet før arbeidet${kravposten ? ' med P1 Arbeid 1' : ''} ble igangsatt`,
 };
 const TITTELEN: Partial<Record<Innsigelseshjemmel, string>> = {
+  '34.1.3': 'Varselet om særskilt vederlagsjustering (punkt 34.1.3). ',
   '34.3.3': 'Varselet om justering av enhetsprisene (punkt 34.3.3). ',
   '34.4': 'Varselet før regningsarbeidet settes i gang (punkt 34.4). ',
 };
 const ETTER = (hjemmel: Innsigelseshjemmel, utfall: string) => {
   const kravet = hjemmel === '33.6.1';
-  // Svaret på forholdet gjentar ikke innsigelsen av seg selv (VS-U146 punkt 12).
-  if (utfall === 'staar') return hjemmel === '32.2' ? '' : ' Svaret gjentar innsigelsen.';
-  if (utfall === 'vises' && erKravpostvarselhjemmel(hjemmel))
+  if (utfall === 'staar') return velgesPaaNytt(hjemmel) ? '' : ' Svaret gjentar innsigelsen.';
+  // Varselet etter punkt 34.1.3 hører til en kravpost (OV-U152).
+  if (utfall === 'vises' && (hjemmel === '34.1.3' || erKravpostvarselhjemmel(hjemmel)))
     return ' Innsigelsen gjelder ikke P2.';
   if (utfall === 'vises')
     return ` Innsigelsen gjelder ikke dette ${kravet ? 'kravet' : 'varselet'}.`;
@@ -136,17 +144,23 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
     ['tomt', false],
     ['fylt ut fra svaret med innsigelsen', true],
   ] as const)('skjemaet er %s', (_, fylt) => {
-    it('§ 32.2: innsigelsen som står, velges på nytt og frafalles med «Ingen innsigelse» (VS-U146 punkt 12)', async () => {
-      await svarskjemaet(TILFELLENE['32.2'].staar!(), '32.2', fylt);
-      const valgene = within(spoersmaalet()!).getAllByRole('radio');
-      expect(valgene).toHaveLength(4);
-      for (const x of valgene) expect(x).not.toBeChecked();
-      expect(punktene()).not.toContain('Du gir opp innsigelsen');
-      await fireEvent.click(screen.getByRole('radio', { name: 'Ingen innsigelse' }));
-      expect(punktene()).toContain('Du gir opp innsigelsen i brev');
-    });
+    it.each(tilfellene().filter((x) => x.utfall === 'staar' && velgesPaaNytt(x.hjemmel)))(
+      '§ $hjemmel: innsigelsen som står, velges på nytt og frafalles med «Ingen innsigelse» (VS-U146 punkt 12)',
+      async ({ hjemmel, saken }) => {
+        await svarskjemaet(saken(), hjemmel, fylt);
+        await svarerPaaResten(hjemmel);
+        const valgene = within(spoersmaalet()!).getAllByRole('radio');
+        expect(valgene).toHaveLength(4);
+        for (const x of valgene) expect(x).not.toBeChecked();
+        expect(punktene()).not.toContain('Du gir opp innsigelsen');
+        await fireEvent.click(
+          within(spoersmaalet()!).getByRole('radio', { name: 'Ingen innsigelse' })
+        );
+        expect(punktene()).toContain('Du gir opp innsigelsen i brev');
+      }
+    );
 
-    it.each(tilfellene().filter((x) => x.utfall === 'staar' && x.hjemmel !== '32.2'))(
+    it.each(tilfellene().filter((x) => x.utfall === 'staar' && !velgesPaaNytt(x.hjemmel)))(
       '§ $hjemmel: innsigelsen som står, gjentas uten et spørsmål, og kan gis opp og gjentas',
       async ({ hjemmel, saken }) => {
         const f = saken();
@@ -169,7 +183,7 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
       async ({ hjemmel, saken }) => {
         await svarskjemaet(saken(), hjemmel, fylt);
         const valgene = within(spoersmaalet()!).getAllByRole('radio');
-        expect(valgene).toHaveLength(2);
+        expect(valgene).toHaveLength(velgesPaaNytt(hjemmel) ? 4 : 2);
         for (const x of valgene) expect(x).not.toBeChecked();
       }
     );
@@ -188,10 +202,10 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
       const girOpp = utfall === 'ta_stilling' && !erKravpostvarselhjemmel(hjemmel);
       await fireEvent.click(
         within(spoersmaalet()!).getByRole('radio', {
-          name: /^(Ja|Nei, innsigelsen gjelder ikke P2)$/,
+          name: velgesPaaNytt(hjemmel) ? 'Ingen innsigelse' : 'Ja',
         })
       );
-      expect(!!screen.queryByText(GIR_OPP)).toBe(girOpp);
+      expect(!!screen.queryByText(/^Du gir opp innsigelsen\./)).toBe(girOpp);
       expect(punktene().includes('Du gir opp innsigelsen i brev')).toBe(girOpp);
     }
   );
@@ -218,7 +232,7 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
       '34.3.3',
       'P1',
       'varselet i brev 3 kom for sent for P2 Arbeid 2',
-      'varselet i brev 2 kom for sent. Svaret gjentar innsigelsen.',
+      'varselet i brev 2 kom for sent.',
     ],
     [
       '34.3.3',
@@ -230,7 +244,7 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
       '34.4',
       'P1',
       'totalentreprenøren ikke varslet før arbeidet med P2 Arbeid 2 ble igangsatt',
-      'totalentreprenøren ikke varslet før arbeidet ble igangsatt. Svaret gjentar innsigelsen.',
+      'totalentreprenøren ikke varslet før arbeidet ble igangsatt.',
     ],
     [
       '34.4',

@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
   import { bortfalletISporet } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { brevMedUtsagn, type Brevet, type Sideprops } from './lesing';
+  import type { Brevet, Sideprops } from './lesing';
   import { kroner } from '#kjerne/frosset/tekst.ts';
   import Forbeholdet from './Forbeholdet.svelte';
   import Tidligeresvar from './Tidligeresvar.svelte';
@@ -15,7 +15,7 @@
   import Maalrad, { maalestokken } from './Maalrad.svelte';
   import Standpunktliste from './Standpunktliste.svelte';
   import { utenKr, VEDERLAGET } from './tekster';
-  import { postIRaden, type KravetOgSvaret } from './vederlagsoversikt';
+  import { postIRaden, varsleneFoerArbeidet, type KravetOgSvaret } from './vederlagsoversikt';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
 
   let {
@@ -70,8 +70,8 @@
     fast
       .flatMap((p) => {
         if (p.krevd === null) return [];
-        const verdi = lag ? lag.postbeloep.get(p.kravpost?.id ?? p.post) : p.krevd;
-        return verdi == null ? [] : [VEDERLAGET.postbeloep(p.navn, kroner(verdi), p.post)];
+        const verdi = lag ? lag.postbeloep.get(p.kravpost.id) : p.krevd;
+        return verdi == null ? [] : [VEDERLAGET.postbeloep(p.navn, kroner(verdi))];
       })
       .join(' + ');
   // Byggherrens standpunkt til oppgjørsformen for en kravpost med regningsarbeid (U-13).
@@ -122,6 +122,9 @@
                   {ende}
                 />
               {/if}
+              {#each l.staarIgjen as { post, tekst } (post.post)}
+                <p class="forklaring">{VEDERLAGET.staarIgjen(post.post, tekst)}</p>
+              {/each}
             </li>
           {/each}
         </ul>
@@ -166,7 +169,7 @@
             <tr role="row" class:sum>
               <th scope="row" role="rowheader"
                 >{celler[0]}{#if post}<span class="hj"
-                    >{VEDERLAGET.oppgjoersform(post.oppgjoersform, post.kravpost === null)}</span
+                    >{VEDERLAGET.oppgjoersform(post.oppgjoersform, post.kravpost.saerskilt)}</span
                   >{#if post.innsigelser.length}<span class="hj"
                       >{VEDERLAGET.postvilkaar(post.innsigelser)}</span
                     >{/if}{/if}</th
@@ -182,9 +185,7 @@
   {/if}
 
   {#each regning as p (p.navn)}
-    {@const s = p.kravpost ? formen(p.kravpost.id) : undefined}
-    {@const varsel =
-      p.kravpost?.varsel?.art === 'gitt' ? brevMedUtsagn(u, p.kravpost.varsel.varsel) : null}
+    {@const s = formen(p.kravpost.id)}
     <dl class="fakta">
       <div>
         <dt>{VEDERLAGET.post}</dt>
@@ -199,19 +200,23 @@
               : VEDERLAGET.regning.ikkeGodkjent(k.svarbrev)}{/if}
         </dd>
       </div>
-      {#if varsel}
+      {#each varsleneFoerArbeidet(p, alle) as v (v.id)}
         <div>
           <dt>{VEDERLAGET.regning.varsel}</dt>
-          <dd>{VEDERLAGET.regning.varselet(varsel)}</dd>
+          <dd>{VEDERLAGET.regning.varselet(v.brev, v.dato)}</dd>
         </div>
-      {/if}
-      {#if p.kravpost?.kostnadsoverslag !== undefined}
+      {/each}
+      {#if p.kravpost.kostnadsoverslag !== undefined}
         <div>
           <dt>{VEDERLAGET.regning.overslag}</dt>
           <dd>{VEDERLAGET.regning.overslaget(p.kravpost.kostnadsoverslag, k.kravbrev)}</dd>
         </div>
       {/if}
     </dl>
+  {/each}
+
+  {#each k.utenLag as { standpunkt, post } (standpunkt.id)}
+    <p class="uten-lag">{VEDERLAGET.utenLag(standpunkt, k.poster.length > 1 ? post : null)}</p>
   {/each}
 
   <Tidligeresvar {u} spor="vederlag" {sporvisning} svarbrev={k.svarbrev} />
@@ -237,6 +242,11 @@
   }
   .forklaring {
     margin-top: var(--spacing-2);
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .uten-lag {
+    margin-top: var(--spacing-3);
     font-size: 14px;
     color: var(--ink-2);
   }

@@ -31,7 +31,8 @@ export const FRISTEN = haerdet({
    */
   radnavn: (innsigelser: readonly Innsigelsen[], heller: boolean, medHjemmel = false): string => {
     if (!innsigelser.length) return 'Byggherren godkjenner';
-    if (innsigelser.some((i) => i.art === 'grunn'))
+    // Uten kortform: grunnen fra forholdet, beregningsregelen og avslaget på justeringen.
+    if (innsigelser.some((i) => ['grunn', 'beregningsregel', 'justering'].includes(i.art)))
       return VEDERLAGET.lagetVilkaar(innsigelser, heller);
     const kort = innsigelser.map((i) =>
       i.art === 'varsel'

@@ -260,7 +260,15 @@ export class Blankettbygger {
     const foer = this.innsigelsen(p);
     if (!p.iTide)
       return standpunktsledd(...ORD.forSent(om, foer, foelgen, 'mener' in p ? p.mener : undefined));
-    return standpunktsledd(...(foer ? ORD.girOpp(foer, om, post) : ORD.gjoerIkkeGjeldende(om)));
+    return standpunktsledd(
+      ...(foer
+        ? p.hjemmel.startsWith('34.')
+          ? ORD.girOppMot(foer, om, post)
+          : ORD.girOpp(foer, om, post)
+        : p.hjemmel === '33.4' || p.hjemmel.startsWith('34.')
+          ? ORD.ingenInnsigelse(p.hjemmel)
+          : ORD.gjoerIkkeGjeldende(om))
+    );
   }
 
   /** «Kravet erstatter totalentreprenørens krav i brev 3 av <dato>.» (BL-24), eller ingenting. */

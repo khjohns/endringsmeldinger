@@ -72,7 +72,7 @@ describe.each(['frist', 'vederlag'] as const)('svar for seg i %s (VS-U146 punkt 
         svar: svar(spor, id, { varslet_i_tide: true }, {}, null),
       });
       expect(laast(rad).join(' ')).toContain(
-        i === 0 ? 'gir opp innsigelsen' : 'gjør ikke gjeldende'
+        i === 0 ? 'gir opp innsigelsen' : 'har ingen innsigelse mot varselet etter punkt'
       );
       expect(s.u().forstaatt).toBe(true);
       expect(s.u().spor[spor].svarPaaVarsler.at(-1)!.erstatter).toBe(forrige.id);

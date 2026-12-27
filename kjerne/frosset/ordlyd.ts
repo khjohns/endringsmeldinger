@@ -339,6 +339,7 @@ export const BREVTEKSTENS_ORDLYD = {
   aksept: {
     godtar: (svaretGjelder: string, brevet: string) =>
       `Totalentreprenøren godtar byggherrens svar på ${svaretGjelder} i ${brevet}.`,
+    forutsetterForholdet: 'Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.',
     ikkeForholdet: (godtar: string, enigI: string) =>
       `${godtar} Totalentreprenøren er enig i ${enigI}, men ikke i byggherrens standpunkt til forholdet.`,
     etterFristen: (aksept: string, frist: string) =>
@@ -581,6 +582,18 @@ export const BLANKETTENS_ORDLYD = {
     `${post === undefined ? '' : ` for ${post}`} og gjør ikke gjeldende at `,
     ...om,
     ' kom for sent.',
+  ],
+  /** Frafallet av en innsigelse mot et varsel i vederlaget (VS-U146 punkt 12). */
+  girOppMot: (foer: Blankettledd, om: Setning, post?: string): Setning => [
+    'Byggherren gir opp innsigelsen i ',
+    foer,
+    post === undefined ? ' mot ' : ` for ${post} mot `,
+    ...om,
+    '.',
+  ],
+  /** VS-U146 punkt 12 og 16. */
+  ingenInnsigelse: (hjemmel: string): Setning => [
+    `Byggherren har ingen innsigelse mot varselet etter punkt ${hjemmel}.`,
   ],
   gjoerIkkeGjeldende: (om: Setning): Setning => [
     'Byggherren gjør ikke gjeldende at ',

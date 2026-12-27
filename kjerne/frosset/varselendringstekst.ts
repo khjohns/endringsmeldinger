@@ -6,6 +6,8 @@ import {
   type VarselMedSted,
 } from '../format/varselendringer.ts';
 import { stedetForVarselet as stedet, kravposterI } from '../spor/vederlag/format.ts';
+import { utgiftstypeFoer } from '../spor/vederlag/tekst.ts';
+import { VEDERLAGET_I_BLANKETTEN as VEDERLAG } from '../spor/vederlag/ordlyd.ts';
 import { VARSELENDRINGENES_ORDLYD } from '../spor/forhold/ordlyd.ts';
 
 /** Det korte brevet om varselet (VS-U146 punkt 11). `j` er brevene før det og brevet selv. */
@@ -21,8 +23,17 @@ export function varselendringstekst(
     return k;
   };
   const omtalt = (v: VarselMedSted) => j.brevet(stedet(v), v.henvisning.dato);
-  const medArbeidet = (v: VarselMedSted) =>
-    VARSELENDRINGENES_ORDLYD.varselet(omtalt(v), 'gjelder' in v ? v.gjelder : undefined);
+  const medArbeidet = (v: VarselMedSted) => {
+    const omtale = VARSELENDRINGENES_ORDLYD.varselet(
+      omtalt(v),
+      'gjelder' in v ? v.gjelder : undefined
+    );
+    if (!('utgifter' in v) || !v.utgifter) return omtale;
+    const opprinnelig = utgiftstypeFoer(v, j);
+    return opprinnelig && opprinnelig !== v.utgifter
+      ? omtale + VEDERLAG.andreUtgifterIHenv(opprinnelig)
+      : omtale;
+  };
   if (u.art === 'bytte_av_varsel') {
     const krav = brevene
       .flatMap((d) => d.krav)
@@ -34,7 +45,10 @@ export function varselendringstekst(
       )!;
     const { dokument } = krav;
     const fra = kjent(u.fra).varsel;
-    return VARSELENDRINGENES_ORDLYD.bytte(
+    const utgifter = u.til.flatMap((v) =>
+      'utgifter' in v && v.utgifter && utgiftstypeFoer(v, j) !== v.utgifter ? [v.utgifter] : []
+    )[0];
+    const bytte = VARSELENDRINGENES_ORDLYD.bytte(
       u.til.map(medArbeidet),
       j.brevet(dokument),
       stedet(fra) === dokument ? null : medArbeidet(fra),
@@ -47,6 +61,7 @@ export function varselendringstekst(
           )
         : undefined
     );
+    return utgifter ? bytte + VEDERLAG.kravpostenGjelderUtgiftene(utgifter) : bytte;
   }
   const { varsel, oppgittI } = kjent(u.varsel);
   return VARSELENDRINGENES_ORDLYD.retting(

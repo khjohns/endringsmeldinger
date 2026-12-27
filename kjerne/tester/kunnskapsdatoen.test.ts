@@ -22,7 +22,7 @@ import type { Handling } from './klient.ts';
 import { type Data, laast, PAABEROPELSE, sak, svar, tekst } from './brevsak.ts';
 
 const PRODUKTIVITET = 'økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser';
-const VARSELET = `varselet om særskilt justering for nedsatt produktivitet eller forstyrrelser etter NS 8407 punkt\u00a034.1.3 tredje ledd`;
+const VARSELET = `varselet om særskilt vederlagsjustering etter NS 8407 punkt\u00a034.1.3 tredje ledd`;
 const OPPGIR = (dato: string) =>
   `Totalentreprenøren oppgir å ha blitt klar over at utgiftene ville påløpe ${dato}.`;
 
@@ -109,7 +109,7 @@ describe('datoen i brevet med varselet (VS-U86 punkt 12 og 13, VS-U82)', () => {
     expect(utsagn.klar_over_utgiftene).toBe('2026-09-28');
     expect(laast(rad)).toEqual([
       '1 Forholdet\n\nI brev 1 av 2. oktober 2026 påberopte totalentreprenøren irregulær endring.',
-      `2 Varsel om særskilt vederlagsjustering\n\nTotalentreprenøren varsler særskilt krav om justering av vederlaget for ${PRODUKTIVITET} på annet arbeid etter NS 8407 punkt\u00a034.1.3 annet og tredje ledd. Varselet gjelder utgiftene «${PRODUKTIVITET}». ${OPPGIR('28. september 2026')}`,
+      `2 Varsel om nedsatt produktivitet eller forstyrrelser\n\nTotalentreprenøren varsler særskilt krav om justering av vederlaget for ${PRODUKTIVITET} på annet arbeid etter NS 8407 punkt\u00a034.1.3 annet og tredje ledd. Varselet gjelder utgiftene «${PRODUKTIVITET}». ${OPPGIR('28. september 2026')}`,
     ]);
     expect(s.u().kunnskapsdatoer).toEqual([
       {
@@ -252,11 +252,11 @@ describe('det egne brevet som supplerer eller endrer datoen (VS-U86 punkt 14, MM
     // LV-U78: datoen står ved den særskilte justeringen, etter innsigelsen og foran det som bare
     // gjelder dersom varselet kom i tide. LV-U108: beløpet etter begrensningen står ett sted.
     const stedene = [
-      'Særskilt vederlagsjustering, punkt',
-      'Byggherren gjør gjeldende at det særskilte varselet kom for sent',
-      'Byggherren godkjenner etter dette: 10\u00a0000\u00a0kr',
+      'Særskilt vederlagsjustering for nedsatt produktivitet',
+      'Byggherren gjør gjeldende at varselet',
       OPPGIR('15. september 2026'),
-      'Svaret nedenfor for P1 gjelder bare dersom',
+      'Godkjent beløp hvis innsigelsen etter punkt\u00a034.1.3 fører frem 10\u00a0000\u00a0kr',
+      'Godkjent beløp hvis innsigelsen etter punkt\u00a034.1.3 ikke fører frem',
     ].map((ordene) => brevet.indexOf(ordene));
     expect(stedene).not.toContain(-1);
     expect(stedene).toEqual([...stedene].sort((a, b) => a - b));

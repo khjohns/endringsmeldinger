@@ -43,7 +43,7 @@
   const BEGRUNNELSE = 'Varselet kom for sent. Subsidiært godtas 60 000 kr.';
   const utfylt = (begrunnelse = BEGRUNNELSE): Svarvalg => ({
     ...tomtSvar(),
-    iTide: false,
+    omVarselet: 'for_sent',
     poster: { P1: { ...tomPost(), form: 'godtar', beloep: 'deler', delbeloep: '60 000' } },
     begrunnelser: { '34.1.2': begrunnelse },
   });

@@ -1,4 +1,4 @@
-UTKASTFORMAT 2
+UTKASTFORMAT 3
 
 UtkastAv<"forholdssvar">
   art: "forholdssvar"
@@ -49,33 +49,31 @@ Svarvalg
   begrunnelser: Record<string, string>
   erstatter?: string | undefined
   forbehold: string
-  iTide: false | null | true
   kravet?: string | undefined
   kravetFoer?: string | undefined
+  omVarselet: "for_sent" | "for_sent_og_mangler" | "ingen" | "mangler" | null
   poster: Record<string, Postvalg>
-  saerskilt?: Saerskiltvalg | undefined
   varselspoersmaal?: string | undefined
 
 Record<string, Postvalg>
   [ ]: Postvalg
 
 Postvalg
-  beloep: "deler" | "hele" | "ingenting" | null
-  delbeloep: string
-  form: "enhetspriser" | "godtar" | "regningsarbeid" | null
-  godtarJustering: false | null | true
-  kreverTilbud: false | true
-  varselspoersmaal?: string | undefined
-  varsletITide: false | null | true
-
-Saerskiltvalg
   begrenset: string
   beloep: "deler" | "hele" | "ingenting" | null
   delbeloep: string
-  form: "enhetspriser" | "godtar" | "regningsarbeid" | null
+  form: "enhetspriser" | "godtar" | "justerte_enhetspriser" | "regningsarbeid" | null
+  gjelderIkke: false | true
+  godtarJustering: false | null | true
+  hvisForSent: string
   kreverTilbud: false | true
+  motSaerskilteVarsler: [string]
+  motVarslene: [string]
+  omSaerskiltVarsel: "for_sent" | "for_sent_og_mangler" | "ingen" | "mangler" | null
+  omVarselet: "for_sent" | "for_sent_og_mangler" | "ingen" | "mangler" | null
+  saerskiltspoersmaal?: string | undefined
+  staarIgjen: string
   varselspoersmaal?: string | undefined
-  varsletITide: false | null | true
 
 UtkastAv<"fristsvar">
   art: "fristsvar"
@@ -126,9 +124,8 @@ Kravvalg
   nye: number
   oppdatertMed?: string | undefined
   poster: [Kravpostvalg]
-  saerskilt: Saerskiltpostvalg | null
   staar?: [string] | undefined
-  trekkerSaerskilt?: false | true | undefined
+  viserTil?: [string] | undefined
 
 Kravpostvalg
   anslag: string
@@ -136,25 +133,22 @@ Kravpostvalg
   beskrivelse: string
   betegnelse: null | string
   egen?: false | true | undefined
+  enhetspris: string
   form: "enhetspriser" | "regningsarbeid" | "tilbud" | null
   id: null | string
   justert: false | null | true
+  klarOver: string
   noekkel: string
   overslag: string
   pns: string
+  saerskilt: "produktivitet" | "rigg_og_drift" | null | undefined
   trukket: false | true
-  varsel: Varselvalg
+  varsler: Partial<Record<"34.1.3" | "34.3.3" | "34.4", string[]>>
 
-Varselvalg
-  art: "ingen" | "kravet" | "saken"
-  varsel: null | string
-
-Saerskiltpostvalg
-  anslag: string
-  beloep: string
-  form: "enhetspriser" | "regningsarbeid" | "tilbud" | null
-  klarOver?: string | undefined
-  overslag: string
+Partial<Record<"34.1.3" | "34.3.3" | "34.4", string[]>>
+  34.1.3?: [string] | undefined
+  34.3.3?: [string] | undefined
+  34.4?: [string] | undefined
 
 UtkastAv<"vederlagsvarsel">
   art: "vederlagsvarsel"
@@ -167,9 +161,9 @@ UtkastAv<"vederlagsvarsel">
 
 Varslingsvalg
   nye: number
-  rader: [Varselrad<"34.4" | "34.3.3" | "34.1.2" | "34.1.3">]
+  rader: [Varselrad<"34.1.3" | "34.3.3" | "34.4" | "34.1.2">]
 
-Varselrad<"34.4" | "34.3.3" | "34.1.2" | "34.1.3">
+Varselrad<"34.1.3" | "34.3.3" | "34.4" | "34.1.2">
   arbeid: string
   hjemmel: "34.1.2" | "34.1.3" | "34.3.3" | "34.4"
   klarOver: string

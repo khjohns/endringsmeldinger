@@ -9,6 +9,7 @@ import {
  * og teksten i sporene (`kjerne/spor/<spor>/tekst.ts`) bygger på dem.
  */
 
+import { kravMedVarselendringer } from '../format/varselendringer.ts';
 import { partensTekster } from '../format/blanketten.ts';
 import { kalenderdag } from '../format/leser.ts';
 import { forbeholdetGjelder, type Subsidiaergrunn } from '../regler/forhold.ts';
@@ -183,6 +184,7 @@ export class Journalen {
             hjemmel: v.hjemmel,
             dokument: d.id,
             ...(v.gjelder ? { gjelder: v.gjelder } : {}),
+            ...(v.utgifter ? { utgifter: v.utgifter } : {}),
           },
           dokument: d.id,
         });
@@ -212,6 +214,11 @@ export class Journalen {
     const e = this.elementer.get(id);
     if (!e) throw new KanIkkeUttrykkes(`brevet viser til ${id}, som ikke finnes i saken`);
     return e;
+  }
+
+  /** Utgiftene i varselet i et dokument parten har lagt til. */
+  utgifteneIDokumentet(dokument: string, varsel: string) {
+    return this.lagtTil.get(dokument)?.innhold.find((p) => p.varsel_id === varsel)?.utgifter;
   }
 
   /** Et tidligere brev eller et dokument slik `omtalen` gir det. Kaster når det ikke kan omtales. */
@@ -340,13 +347,40 @@ export const erSvarPaaVarselet = (
  */
 export function innsigelsenFoer(
   p: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }>,
-  { saken, nytt }: Pick<Tekst, 'saken' | 'nytt'>
+  { saken, nytt, j }: Pick<Tekst, 'saken' | 'nytt'> & Partial<Pick<Tekst, 'j'>>
 ): string | undefined {
   const svaret = nytt.svar.find((s) => s.standpunkter.some((q) => q.id === p.id));
   if (!svaret) throw new KanIkkeUttrykkes(`standpunktet ${p.id} står ikke i brevet`);
-  return [...saken.innsigelseneFoer[svaret.spor], ...saken.innsigelseneFoer.uavklart].find(
-    (x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel
-  )?.dokument;
+  const mulige = [
+    ...saken.innsigelseneFoer[svaret.spor],
+    ...saken.innsigelseneFoer.uavklart,
+  ].filter((x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel);
+  if (svaret.spor !== 'vederlag' || p.art !== 'rettidighet' || !p.motVarslene?.length || !j)
+    return mulige[0]?.dokument;
+  const staar = new Map<string, string>();
+  for (const [i, d] of j.dokumenter.entries()) {
+    if (d.id === nytt.id) break;
+    for (const s of d.svar.filter((s) => s.spor === 'vederlag')) {
+      for (const q of s.standpunkter) {
+        if (q.art !== 'rettidighet' || q.hjemmel !== p.hjemmel) continue;
+        const varslene =
+          q.motVarslene ??
+          (() => {
+            const element = j.element(s.gjelder);
+            if (element.art !== 'krav') return [q.gjelder];
+            const krav = kravMedVarselendringer(element.krav, j.dokumenter.slice(0, i));
+            return (kravposterI(krav).find((k) => k.id === q.gjelder)?.varsler ?? [])
+              .filter((v) => v.hjemmel === q.hjemmel)
+              .map((v) => v.id);
+          })();
+        for (const v of varslene) {
+          if (q.iTide) staar.delete(v);
+          else if (!staar.has(v)) staar.set(v, d.id);
+        }
+      }
+    }
+  }
+  return p.motVarslene.map((v) => staar.get(v)).find((d) => d !== undefined);
 }
 
 /**

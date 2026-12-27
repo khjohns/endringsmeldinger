@@ -10,7 +10,7 @@ import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import { medGrunnlag, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
 import { tomFrist, tomtFristsvar } from '../fristsvar';
-import { tomPost, tomtSaerskilt, tomtSvar } from '../kommandoer';
+import { tomPost, tomtSvar } from '../kommandoer';
 import { endretSidenSvaret, foelgFristkravet, foelgVederlagskravet } from '../oppdatertsvar';
 
 const u = (j: Journalrad[]) => utledJournal(j, KJERNE);
@@ -25,17 +25,23 @@ describe('svaret på vederlagskravet', () => {
     oppgjoersform: 'tilbud',
     beloep,
   });
-  const saerskilt = (beloep: number) => ({
-    saerskilt: { produktivitet: { oppgjoersform: 'tilbud', beloep } },
+  // OV-U152: kravet etter punkt 34.1.3 annet ledd er en egen kravpost.
+  const saerskilt = (beloep: number, id?: string) => ({
+    ...tilbud('Forstyrrelser', beloep, id),
+    saerskilt: 'produktivitet',
+    varsler: [{ hjemmel: '34.1.3', kravet: true }],
   });
   const foer = krav(medGrunnlag, 'vederlag', {
-    kravposter: [tilbud('Riving', 100000), tilbud('Stillas', 10000)],
-    ...saerskilt(5000),
+    kravposter: [tilbud('Riving', 100000), tilbud('Stillas', 10000), saerskilt(5000)],
   });
-  const [p1, p2] = kravposterI(gjeldende(foer, 'vederlag')).map((p) => p.id);
+  const [p1, p2, p3] = kravposterI(gjeldende(foer, 'vederlag')).map((p) => p.id);
   const naa = krav(foer, 'vederlag', {
-    kravposter: [tilbud('Riving', 987000, p1), tilbud('Stillas', 10000, p2), tilbud('Rigg', 1)],
-    ...saerskilt(6000),
+    kravposter: [
+      tilbud('Riving', 987000, p1),
+      tilbud('Stillas', 10000, p2),
+      saerskilt(6000, p3),
+      tilbud('Rigg', 1),
+    ],
   });
   const fast = (tall: number) => ({ tall, form: 'tilbud' });
   function svaret() {
@@ -44,8 +50,8 @@ describe('svaret på vederlagskravet', () => {
     v.poster = {
       P1: { ...tomPost(), form: 'godtar', beloep: 'hele' },
       P2: { ...tomPost(), form: 'godtar', beloep: 'hele' },
+      P3: { ...tomPost(), form: 'godtar', beloep: 'hele' },
     };
-    v.saerskilt = { ...tomtSaerskilt(), beloep: 'hele' };
     v.begrunnelser = { P1: 'Begrunnelsen.' };
     return v;
   }
@@ -53,7 +59,7 @@ describe('svaret på vederlagskravet', () => {
   it('«Hele» må velges på nytt for en post med nytt beløp, og resten av svaret står', () => {
     const v = svaret();
     foelgVederlagskravet(v, u(naa));
-    expect([v.poster.P1!.beloep, v.poster.P2!.beloep, v.saerskilt!.beloep]).toEqual([
+    expect([v.poster.P1!.beloep, v.poster.P2!.beloep, v.poster.P3!.beloep]).toEqual([
       null,
       'hele',
       null,
@@ -61,8 +67,8 @@ describe('svaret på vederlagskravet', () => {
     expect([v.poster.P1!.form, v.begrunnelser.P1]).toEqual(['godtar', 'Begrunnelsen.']);
     expect(endretSidenSvaret(u(naa), 'vederlag', v, gjeldende(naa, 'vederlag'))).toEqual([
       { post: 'P1', foer: fast(100000), naa: fast(987000) },
-      { post: 'P3', foer: null, naa: fast(1) },
-      { post: null, foer: fast(5000), naa: fast(6000) },
+      { post: 'P3', foer: fast(5000), naa: fast(6000) },
+      { post: 'P4', foer: null, naa: fast(1) },
     ]);
   });
 
@@ -72,8 +78,8 @@ describe('svaret på vederlagskravet', () => {
       kravposter: [
         { id: p1, beskrivelse: 'Riving', oppgjoersform: 'regningsarbeid' },
         tilbud('Stillas', 10000, p2),
+        saerskilt(5000, p3),
       ],
-      ...saerskilt(5000),
     });
     foelgVederlagskravet(v, u(annenForm));
     expect([v.poster.P1!.form, v.poster.P2!.form]).toEqual([null, 'godtar']);
@@ -90,9 +96,9 @@ describe('svaret på vederlagskravet', () => {
   it('deler av beløpet og «Ingenting» står, for beløpet er byggherrens eget', () => {
     const v = svaret();
     Object.assign(v.poster.P1!, { beloep: 'deler', delbeloep: '40 000' });
-    v.saerskilt!.beloep = 'ingenting';
+    v.poster.P3!.beloep = 'ingenting';
     foelgVederlagskravet(v, u(naa));
-    expect([v.poster.P1!.beloep, v.poster.P1!.delbeloep, v.saerskilt!.beloep]).toEqual([
+    expect([v.poster.P1!.beloep, v.poster.P1!.delbeloep, v.poster.P3!.beloep]).toEqual([
       'deler',
       '40 000',
       'ingenting',

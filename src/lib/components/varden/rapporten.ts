@@ -188,8 +188,17 @@ function beloepet(
 }
 
 function vederlagslaget(lag: NonNullable<Koerad['vederlag']['svar']>['prinsipalt']) {
-  if (lag.resultat === 'avslaatt') return { tekst: RESULTAT.avslaatt, uten: null };
-  return beloepet(lag.beloep, lag.antall_uten_fast_beloep, RESULTAT[lag.resultat]);
+  if (lag.resultat === 'avslaatt') return { tekst: RESULTAT.avslaatt, under: [] };
+  const { tekst, uten } = beloepet(lag.beloep, lag.antall_uten_fast_beloep, RESULTAT[lag.resultat]);
+  // OV-U115 punkt 5a: kravpostene uten beløp står i hver sin gruppe (`Vederlagslaget`).
+  return {
+    tekst,
+    under: [
+      uten,
+      lag.venter_paa_tilbud && T.venterPaaTilbud(lag.venter_paa_tilbud),
+      lag.avslaatt_oppgjoersform && T.avslaattOppgjoersform(lag.avslaatt_oppgjoersform),
+    ],
+  };
 }
 
 const fristlaget = ({
@@ -365,9 +374,9 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
       {
         tekst: prinsipalt.tekst,
         linjer: linjer(
-          prinsipalt.uten,
+          ...prinsipalt.under,
           subsidiaert && T.subsidiaert(subsidiaert.tekst),
-          subsidiaert?.uten
+          ...(subsidiaert?.under ?? [])
         ),
       },
     ];
@@ -379,13 +388,16 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
       const staar = e.avslaatt?.map((p) =>
         bleStaaende(p, p.beloep === null ? null : kroner(p.beloep))
       );
+      // OV-U115 punkt 5a og 25: enigheten gjelder ikke kravpostene som venter på tilbud.
+      const venter = e.venter_paa_tilbud && T.venterPaaTilbud(e.venter_paa_tilbud);
       if (staar && e.beloep === null && !uten)
-        return { tekst: AVSLAGET_GODTATT, linjer: linjer(...staar, ...omEnigheten([e])) };
+        return { tekst: AVSLAGET_GODTATT, linjer: linjer(...staar, venter, ...omEnigheten([e])) };
       return {
         tekst,
         linjer: linjer(
           e.beloep === null ? null : uten,
           ...(staar ?? []).map((s) => `${AVSLAGET_GODTATT}: ${s}`),
+          venter,
           ...omEnigheten([e])
         ),
       };

@@ -338,7 +338,7 @@ const saken = (k: KravISkjemaet, sakene: readonly KoeISkjemaet[]) => {
 export function kravnavn(k: KravISkjemaet, sakene: readonly KoeISkjemaet[]): string {
   const sak = saken(k, sakene);
   if (k.spor === 'frist') return `${sak} ${ENDRINGSORDREN.fristen}`;
-  return `${sak} ${k.saerskilt ? ENDRINGSORDREN.produktivitet : k.betegnelse}`;
+  return `${sak} ${k.betegnelse}`;
 }
 
 /** Kravet med beskrivelsen av kravposten, som i den lukkede raden: «KOE-18 P1 · Riving». */
@@ -351,9 +351,7 @@ export function kravtittel(k: KravISkjemaet, sakene: readonly KoeISkjemaet[]): s
 export function kravomtale(k: KravISkjemaet, sakene: readonly KoeISkjemaet[]): string {
   const sak = saken(k, sakene);
   if (k.spor === 'frist') return ENDRINGSORDREN.omFristkravet(sak);
-  return k.saerskilt
-    ? ENDRINGSORDREN.omProduktiviteten(sak)
-    : ENDRINGSORDREN.omKravposten(k.betegnelse ?? '', sak);
+  return ENDRINGSORDREN.omKravposten(k.betegnelse, sak);
 }
 
 const konsekvensene = (u: EoUtfylling): Konsekvenser | undefined => {

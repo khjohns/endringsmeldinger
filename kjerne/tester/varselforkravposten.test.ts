@@ -194,7 +194,7 @@ describe('en kravpost som skifter oppgjørsform', () => {
       expect(brevet).toMatch(
         til === '34.4'
           ? /Varsel før oppstart punkt\u00a034\.4 Byggherren gjør gjeldende at totalentreprenøren ikke/
-          : /punkt\u00a034\.3\.3 første ledd Byggherren gjør gjeldende at varselet kom for sent/
+          : /punkt\u00a034\.3\.3 første ledd Byggherren gjør gjeldende at varselet i kravet kom for sent/
       );
       expect(brevet).not.toMatch(/varselet i brev/);
       const forrige = s.u().spor.vederlag.gjeldendeKrav!;

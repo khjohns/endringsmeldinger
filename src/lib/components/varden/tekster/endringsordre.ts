@@ -58,10 +58,8 @@ export const ENDRINGSORDREN = haerdet({
   avslaas: 'Avslås',
   ikkeUtfylt: 'Ikke fylt ut',
   samlet: (n: number) => `Samlet for ${antallKrav(n)}`,
-  produktivitet: 'Særskilt vederlagsjustering',
   /** Kravet inne i en setning, som i avvisningen fra kjernen (`KRAV_UTEN_VALG`). */
   omKravposten: (betegnelse: string, sak: string) => `kravposten ${betegnelse} i ${sak}`,
-  omProduktiviteten: (sak: string) => `den særskilte vederlagsjusteringen i ${sak}`,
   omFristkravet: (sak: string) => `kravet om fristforlengelse i ${sak}`,
   // Den åpne posten.
   kraveneIPosten: 'Kravene posten gjelder',

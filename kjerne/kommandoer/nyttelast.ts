@@ -216,7 +216,7 @@ export function utenInnsigelseAvvisning(
   return svarene.some((x) => !x.standpunkter.some((st) => sierNoeOmVarselet(st, x, u)))
     ? avvis(
         'INGEN_INNSIGELSE',
-        'Svaret på varselet sier ikke noe ut over at varselet kom i tide. Har byggherren ingen innsigelse mot varselet, trenger byggherren ikke svare.'
+        'Svaret på varselet sier bare at byggherren ikke har noen innsigelse. Da trenger byggherren ikke svare.'
       )
     : null;
 }

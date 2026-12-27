@@ -173,7 +173,7 @@ describe('skjemaene for et brev med én dato (#3363)', () => {
   it('datoen etter punkt 34.1.3 står med navnet sitt, sammen med forholdet og varselet (U-10)', async () => {
     const journal = sendtDen(
       paaberopt('svikt'),
-      { type: 'send_varsel', varsler: [{ hjemmel: '34.1.3' }] },
+      { type: 'send_varsel', varsler: [{ hjemmel: '34.1.3', gjelder: 'Peleriggen sto stille.' }] },
       '2026-10-06'
     );
     const [rad] = utledJournal(journal, KJERNE).journal.slice(-1);

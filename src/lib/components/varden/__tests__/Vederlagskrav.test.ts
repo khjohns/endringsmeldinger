@@ -153,7 +153,7 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     ]);
   });
 
-  it('#3017: varselet etter punkt 34.1.2 som gis i brevet, har datoene som rader med virkningen, og varselet kan ikke oppgis som gitt før når saken ikke har et', async () => {
+  it('#3017: varselet etter punkt 34.1.2 som gis i brevet, har datoene som rader med virkningen, og totalentreprenøren kan vise til påberopelsen i stedet (VS-U146 punkt 9, VS-U164)', async () => {
     await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();
     const rad = screen
@@ -168,22 +168,24 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     );
     expect(within(rad).getByText('Kravet kan tapes hvis varselet kommer for sent.')).toBeTruthy();
     expect(rad).not.toHaveTextContent('etter at totalentreprenøren ble klar over');
-    expect(within(rad).queryByRole('button', { name: 'Varselet er gitt før' })).toBeNull();
+    await fireEvent.click(within(rad).getByRole('button', { name: 'Varselet er gitt før' }));
+    expect(within(rad).getByRole('checkbox', { name: /^Påberopelsen\s*Brev 1 av/ })).toBeChecked();
+    expect(within(rad).getByText('Gitt i brev 1.')).toBeTruthy();
+    expect(within(rad).queryByText('Kravet kan tapes hvis varselet kommer for sent.')).toBeNull();
   });
 
-  it('#3017: den særskilte posten med regningsarbeid sier at arbeidet skal varsles før det settes i gang, fordi skjemaet ikke har varselet etter punkt 34.4 for posten (OV-U106)', async () => {
+  it('#3017: den særskilte posten med regningsarbeid har både varselet etter punkt 34.1.3 og varselet før regningsarbeidet settes i gang (OV-U152, VS-U146 punkt 9)', async () => {
     await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();
     await fireEvent.click(knapp('Legg til særskilt vederlagsjustering'));
-    const seksjonen = within(
-      screen.getByRole('region', {
-        name: /^Særskilt vederlagsjustering pkt\.\s34\.1\.3\sannet\sledd$/,
-      })
-    );
-    await fireEvent.click(seksjonen.getByRole('radio', { name: 'Regningsarbeid' }));
-    expect(
-      seksjonen.getByText('Regningsarbeid skal varsles før arbeidet settes i gang.')
-    ).toBeTruthy();
+    await fireEvent.click(screen.getByRole('radio', { name: 'Regningsarbeid' }));
+    const varslene = screen
+      .getAllByText('Gjelder P2')
+      .map((p) => p.closest('li')!.querySelector('h4')!.textContent);
+    expect(varslene).toEqual([
+      'Varsel om særskilt vederlagsjustering',
+      'Varsel før regningsarbeidet settes i gang',
+    ]);
   });
 
   it('det første kravet begynner med én åpen kravpost, og det som mangler, står øverst og ved feltet (MM-U32, D-1)', async () => {
@@ -247,8 +249,8 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
       }),
     ]);
     expect(innhold.kravposter).toEqual([
-      expect.not.objectContaining({ varsel: expect.anything() }),
-      expect.not.objectContaining({ varsel: expect.anything() }),
+      expect.not.objectContaining({ varsler: expect.anything() }),
+      expect.objectContaining({ varsler: [expect.objectContaining({ hjemmel: '34.4' })] }),
     ]);
   });
 
@@ -328,6 +330,8 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
         .map((r) => r.closest('label')!.textContent!.trim())
     ).toEqual(['Kontraktens', 'Justerte']);
     await fireEvent.click(within(prisene).getByRole('radio', { name: 'Justerte' }));
+    // VS-U136: enhetsprisen er påkrevd når prisene er justert.
+    await skriv('Enhetsprisene i posten', 'Tetting, 1 000 kr per stk.');
     await fireEvent.click(knapp('Ferdig'));
     await fireEvent.click(knapp('Se brevet før sending'));
     const brevet = await screen.findByRole('article', { name: /Krav om vederlagsjustering/ });
@@ -419,40 +423,45 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     await fireEvent.click(knapp('Ferdig'));
 
     await fireEvent.click(knapp('Legg til særskilt vederlagsjustering'));
-    const seksjonen = within(
-      screen.getByRole('region', {
-        name: /^Særskilt vederlagsjustering pkt\.\s34\.1\.3\sannet\sledd$/,
-      })
-    );
-    // OV-U106: posten har en oppgjørsform som en kravpost, og valget står først.
-    expect(document.activeElement).toBe(seksjonen.getByRole('group', { name: 'Oppgjørsform' }));
-    await fireEvent.click(seksjonen.getByRole('button', { name: 'Ferdig' }));
-    expect(seksjonen.queryByRole('group', { name: 'Oppgjørsform' })).toBeNull();
+    // OV-U152: posten har feltene en kravpost har, og beskrivelsen står først.
+    expect(document.activeElement).toBe(felt('Beskrivelse av posten'));
+    expect(screen.getByText('Særskilt vederlagsjustering')).toBeTruthy();
+    await skriv('Beskrivelse av posten', 'Nedsatt produktivitet');
+    await fireEvent.click(knapp('Ferdig'));
+    expect(screen.queryByRole('group', { name: 'Oppgjørsform' })).toBeNull();
     // #3143: oppgjørsformen er ikke valgt, så posten har «Fyll ut».
-    expect(document.activeElement).toBe(knapp('Fyll ut særskilt vederlagsjustering'));
+    expect(document.activeElement).toBe(knapp('Fyll ut P2'));
+    const posten = within(
+      screen.getByRole('heading', { level: 4, name: /^P2 Nedsatt produktivitet/ }).closest('li')!
+    );
+    expect(posten.getByText('Særskilt vederlagsjustering')).toBeTruthy();
 
     // MM-U32: en oppgjørsform som ikke er valgt, står i oppsummeringen, og lenken åpner valget.
     await fireEvent.click(knapp('Se brevet før sending'));
     const mangler = () =>
       within(screen.getByRole('group', { name: 'Dette mangler før brevet kan lages:' }));
-    await fireEvent.click(mangler().getByRole('link', { name: /^Særskilt vederlagsjustering/ }));
-    expect(document.activeElement).toBe(seksjonen.getByRole('group', { name: 'Oppgjørsform' }));
-    await fireEvent.click(seksjonen.getByRole('radio', { name: /^Fast sum/ }));
-    await fireEvent.click(seksjonen.getByRole('button', { name: 'Ferdig' }));
+    await fireEvent.click(mangler().getByRole('link', { name: 'P2: Velg oppgjørsformen.' }));
+    expect(document.activeElement).toBe(screen.getByRole('group', { name: 'Oppgjørsform' }));
+    await fireEvent.click(screen.getByRole('radio', { name: /^Fast sum/ }));
+    await fireEvent.click(knapp('Ferdig'));
 
     // Et tomt beløp ved fast sum står i oppsummeringen, og lenken åpner feltet.
-    await fireEvent.click(mangler().getByRole('link', { name: /^Særskilt vederlagsjustering/ }));
-    expect(document.activeElement).toBe(seksjonen.getByLabelText('Beløpet du krever'));
-    await fireEvent.input(seksjonen.getByLabelText('Beløpet du krever'), {
-      target: { value: '40000' },
-    });
-    await fireEvent.click(seksjonen.getByRole('button', { name: 'Ferdig' }));
-    expect(seksjonen.getByText(/^40\s000/)).toBeTruthy();
+    await fireEvent.click(mangler().getByRole('link', { name: 'P2: Skriv beløpet.' }));
+    expect(document.activeElement).toBe(felt('Beløpet du krever'));
+    await skriv('Beløpet du krever', '40000');
+    await fireEvent.click(knapp('Ferdig'));
+    expect(posten.getByText(/^40\s000/)).toBeTruthy();
 
     await sendBrevet();
-    expect(sistSendt(demosak().journal()).saerskilt).toEqual({
-      produktivitet: { oppgjoersform: 'tilbud', beloep: 40000 },
-    });
+    expect(sistSendt(demosak().journal()).kravposter).toEqual([
+      expect.not.objectContaining({ saerskilt: expect.anything() }),
+      expect.objectContaining({
+        saerskilt: 'produktivitet',
+        oppgjoersform: 'tilbud',
+        beloep: 40000,
+        varsler: [expect.objectContaining({ hjemmel: '34.1.3' })],
+      }),
+    ]);
   });
 
   it('beløpet du krever får sifrene gruppert når feltet mister fokus, og kravet har det samme beløpet (#2708)', async () => {
@@ -470,25 +479,17 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     ]);
   });
 
-  it('panelet viser «Ikke ferdig» for den særskilte vederlagsjusteringen til den har en oppgjørsform, og ved fast sum et beløp, ikke en strek (#2701, arbeidsvalget 05.12)', async () => {
+  it('panelet viser den særskilte vederlagsjusteringen som de andre kravpostene, med en strek til den har en oppgjørsform, og ved fast sum et beløp (OV-U152)', async () => {
     await aapneSomTe('forholdet-er-godkjent');
     await aapneKravet();
     await fireEvent.click(knapp('Legg til særskilt vederlagsjustering'));
     const panelet = within(screen.getByRole('region', { name: 'Punktene i brevet' }));
-    const raden = () =>
-      panelet.getByRole('link', { name: 'Særskilt vederlagsjustering' }).closest('li')!;
-    expect(raden().textContent).toContain('Ikke ferdig');
-    const seksjonen = within(
-      screen.getByRole('region', {
-        name: /^Særskilt vederlagsjustering pkt\.\s34\.1\.3\sannet\sledd$/,
-      })
-    );
-    await fireEvent.click(seksjonen.getByRole('radio', { name: /^Fast sum/ }));
-    expect(raden().textContent).toContain('Ikke ferdig');
-    await fireEvent.input(seksjonen.getByLabelText('Beløpet du krever'), {
-      target: { value: '40000' },
-    });
-    expect(raden().textContent).not.toContain('Ikke ferdig');
+    const raden = () => panelet.getByRole('link', { name: /^P2/ }).closest('li')!;
+    expect(raden().textContent).toContain('–');
+    await fireEvent.click(screen.getByRole('radio', { name: /^Fast sum/ }));
+    expect(raden().textContent).toContain('–');
+    await skriv('Beløpet du krever', '40000');
+    expect(raden().textContent).not.toContain('–');
     expect(raden().textContent).toMatch(/40\s000/);
   });
 
@@ -501,23 +502,24 @@ describe('TE krever vederlag med kravposter i Varden (BF-14)', () => {
     await fireEvent.click(knapp('Ferdig'));
 
     await fireEvent.click(knapp('Legg til særskilt vederlagsjustering'));
-    const seksjonen = within(
-      screen.getByRole('region', {
-        name: /^Særskilt vederlagsjustering pkt\.\s34\.1\.3\sannet\sledd$/,
-      })
-    );
-    await fireEvent.click(seksjonen.getByRole('radio', { name: /^Enhetspriser/ }));
-    expect(seksjonen.queryByLabelText('Beløpet du krever')).toBeNull();
-    await fireEvent.input(seksjonen.getByLabelText(/^Anslag/), { target: { value: '30000' } });
-    await fireEvent.click(seksjonen.getByRole('button', { name: 'Ferdig' }));
-    expect(seksjonen.getByText('Anslag').parentElement).toHaveTextContent('30 000 kr');
+    await skriv('Beskrivelse av posten', 'Nedsatt produktivitet');
+    await fireEvent.click(screen.getByRole('radio', { name: /^Enhetspriser/ }));
+    await fireEvent.click(screen.getByRole('radio', { name: 'Kontraktens' }));
+    expect(screen.queryByLabelText('Beløpet du krever')).toBeNull();
+    await fireEvent.input(screen.getByLabelText(/^Anslag/), { target: { value: '30000' } });
+    await fireEvent.click(knapp('Ferdig'));
+    expect(screen.getByText('Anslag').parentElement).toHaveTextContent('30 000 kr');
     // #3017 punkt 3: panelet sier ikke at posten gjøres opp etter en beregningsregel.
     expect(screen.queryByText(/beregningsregel/)).toBeNull();
 
     await sendBrevet();
-    expect(sistSendt(demosak().journal()).saerskilt).toEqual({
-      produktivitet: { oppgjoersform: 'enhetspriser', anslag: 30000 },
+    const saerskilt = (sistSendt(demosak().journal()).kravposter as Record<string, unknown>[])[1];
+    expect(saerskilt).toMatchObject({
+      saerskilt: 'produktivitet',
+      oppgjoersform: 'enhetspriser',
+      anslag: 30000,
     });
+    expect(saerskilt).not.toHaveProperty('beloep');
   });
 
   it('brevkontrollen for kravet viser overskriftene i punktene som overskrifter (#1824, kommentaren 6833409907)', async () => {
@@ -623,40 +625,39 @@ describe('trekket av den særskilte vederlagsjusteringen (KA-U83, kravet i #1663
     await fireEvent.click(panel.getByRole('radio', { name: 'TE' }));
     await fireEvent.click(await screen.findByRole('button', { name: /^Vederlagsjustering/ }));
     await fireEvent.click(await screen.findByRole('button', { name: 'Oppdater kravet' }));
-    await screen.findByRole('heading', {
-      name: /^(?:\d+\. )?Særskilt vederlagsjustering$/,
-      level: 3,
-    });
+    await screen.findByRole('button', { name: 'Endre P2' });
     return () => demosak!;
   }
 
   it('posten fra forrige krav trekkes i kravet, og trekket kan angres før sending (KA-U83)', async () => {
     const demosak = await reviderKravetIBf44();
-    await fireEvent.click(knapp('Trekk den særskilte vederlagsjusteringen'));
-    expect(
-      screen.getByText(/^Kravet i den særskilte vederlagsjusteringen trekkes i dette brevet\./)
-    ).toBeTruthy();
-    // Panelet begynner setningen med stor forbokstav når posten er den eneste som trekkes.
-    expect(screen.getByText('Den særskilte vederlagsjusteringen trekkes.')).toBeTruthy();
-    await fireEvent.click(knapp('Angre trekket av den særskilte vederlagsjusteringen'));
-    expect(
-      screen.getByRole('heading', { name: /^(?:\d+\. )?Særskilt vederlagsjustering$/, level: 3 })
-    ).toBeTruthy();
-    await fireEvent.click(knapp('Trekk den særskilte vederlagsjusteringen'));
+    const saerskilt = (sistSendt(demosak().journal()).kravposter as { id: string }[])[1];
+    expect(saerskilt).toMatchObject({ saerskilt: 'produktivitet' });
+    const trekk = async () => {
+      await fireEvent.click(knapp('Endre P2'));
+      await fireEvent.click(knapp('Trekk P2'));
+    };
+    await trekk();
+    expect(screen.getByText(/^Kravet i P2 trekkes i dette brevet\./)).toBeTruthy();
+    expect(screen.getByText('P2 trekkes.')).toBeTruthy();
+    await fireEvent.click(knapp('Angre trekket av P2'));
+    expect(knapp('Endre P2')).toBeTruthy();
+    await trekk();
     await sendBrevet();
     const innhold = sistSendt(demosak().journal());
-    expect(innhold.trekker_saerskilt).toEqual(['produktivitet']);
-    expect(innhold.saerskilt).toBeUndefined();
+    expect(innhold.trekker).toEqual([saerskilt.id]);
+    expect(innhold.kravposter).toEqual([expect.objectContaining({ betegnelse: 'P1' })]);
   });
 
   it('#2698 punkt 6: en ny post i en ny versjon med den særskilte heter betegnelsen kjernen gir den, ikke «Ny» (KA-U53)', async () => {
     await reviderKravetIBf44();
     await fireEvent.click(knapp('Legg til kravpost'));
-    expect(screen.getByRole('heading', { name: 'P2', level: 4 })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'P3', level: 4 })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: /^Ny\b/, level: 4 })).toBeNull();
     // Også når den særskilte trekkes, får posten betegnelsen.
-    await fireEvent.click(knapp('Trekk den særskilte vederlagsjusteringen'));
-    expect(screen.getByRole('heading', { name: 'P2', level: 4 })).toBeTruthy();
+    await fireEvent.click(knapp('Endre P2'));
+    await fireEvent.click(knapp('Trekk P2'));
+    expect(screen.getByRole('heading', { name: /^P3/, level: 4 })).toBeTruthy();
   });
 });
 
@@ -667,10 +668,10 @@ describe('summen av de faste beløpene (#2698 punkt 1)', () => {
     await skriv('Beskrivelse av posten', 'Omlegging av rør');
     await fireEvent.click(screen.getByRole('radio', { name: /^Enhetspriser/ }));
     const panelet = () => within(screen.getByRole('region', { name: 'Punktene i brevet' }));
-    expect(screen.queryByText('Sum faste beløp i kravpostene')).toBeNull();
+    expect(screen.queryByText('Sum faste beløp')).toBeNull();
     expect(panelet().queryByText('Faste beløp')).toBeNull();
     await fireEvent.click(screen.getByRole('radio', { name: /^Fast sum/ }));
-    expect(screen.getByText('Sum faste beløp i kravpostene')).toBeTruthy();
+    expect(screen.getByText('Sum faste beløp')).toBeTruthy();
     expect(panelet().getByText('Faste beløp')).toBeTruthy();
   });
 });

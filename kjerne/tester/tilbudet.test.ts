@@ -101,7 +101,9 @@ describe('krav om tilbud (OV-U115 punkt 5a og 25)', () => {
     expect((aksept.data.utsagn as Data[])[0]!.utfall).toMatchObject({
       poster: [{ godtatt: { venter_paa: 'tilbud' } }, { godtatt: { beloep: 100 } }],
     });
-    expect(laast(aksept).join(' ')).toContain('P1 venter på spesifisert tilbud');
+    expect(laast(aksept).join(' ')).toContain(
+      'P1 Graving. Krevd: Regningsarbeid. Kravposten venter på spesifisert tilbud og er ikke avgjort.'
+    );
     const journal = structuredClone(s.journal);
     delete (journal.at(-1)!.data.utsagn as Data[])[0]!.utfall;
     const lest = utledJournal(journal, KJERNE);

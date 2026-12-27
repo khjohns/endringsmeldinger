@@ -1362,7 +1362,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       });
       s.send('BH', svaret(s, med(false)));
       expect(brevet(s.send('BH', revisjon(s, med(true))))).toContain(
-        'Varsel om justerte enhetspriser punkt 34.3.3 første ledd Byggherren gir opp innsigelsen i brev 5 av 6. oktober 2026 for P2 og gjør ikke gjeldende at varselet kom for sent.'
+        'Varsel om justerte enhetspriser punkt 34.3.3 første ledd Byggherren gir opp innsigelsen i brev 5 av 6. oktober 2026 for P2 mot varselet i kravet.'
       );
       // Kontrollsak: uten en innsigelse fra før står standpunktet om varselet ikke i brevet (VS-U108).
       const t = sakMed(justert);
@@ -1380,7 +1380,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       const foerste = brevet(s.send('BH', svaret(s, svarene)));
       expect(foerste, 'det første svaret viser ikke til noe').not.toContain('jf. innsigelsen');
       const paaP2 =
-        'Byggherren gjør gjeldende at varselet kom for sent, jf. innsigelsen i brev 5 av 6. oktober 2026, og at totalentreprenøren derfor bare har krav';
+        'Byggherren gjør gjeldende at varselet i kravet kom for sent, jf. innsigelsen i brev 5 av 6. oktober 2026, og at totalentreprenøren derfor bare har krav';
       const paaP3 = `${IKKE_VARSLET}, jf. innsigelsen i brev 5 av 6. oktober 2026.`;
       const andre = brevet(s.send('BH', revisjon(s, svarene)));
       expect(andre).toContain(paaP2);

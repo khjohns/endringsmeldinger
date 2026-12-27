@@ -115,7 +115,7 @@ describe('følgen står i samme setning som påberopelsen (LV-U98 punkt 1 og 2, 
         );
       },
       'Varsel om justerte enhetspriser punkt 34.3.3 første ledd',
-      `varselet kom for sent og ${FOELGEN_34_3_3}`,
+      `varselet i kravet kom for sent og ${FOELGEN_34_3_3}`,
     ],
   ] as const)(
     'etter punkt %s står følgen etter påberopelsen, med hjemmelen i ledeteksten (BL-7)',
@@ -177,7 +177,7 @@ describe('svaret på kravet sier hva standpunktene forutsetter (LV-U107, LV-U98 
       'Byggherren gjør gjeldende at varselet kom for sent og at kravet på vederlagsjustering derfor uansett er tapt.'
     );
     expect(tekst).toContain(
-      'Del 3 gjelder bare dersom byggherren har risikoen for forholdet (del 1) og innsigelsen om for sent varsel etter punkt 34.1.2 annet ledd (del 2) ikke fører frem.'
+      'Godkjent beløp hvis byggherren har risikoen og innsigelsen etter punkt 34.1.2 ikke fører frem 60 000 kr'
     );
     // LV-U107: brevet trenger ikke si hvilket lag standpunktet står i.
     expect(tekst).not.toMatch(/prinsipalt|subsidiær/i);
@@ -227,20 +227,15 @@ describe('svaret på varselet sier hva standpunktet til justeringen forutsetter 
       ruter: [
         {
           art: 'felt',
-          tekst: [
-            {
-              tekst:
-                'Svaret nedenfor gjelder bare dersom varselet etter punkt\u00a034.3.3 kom i tide.',
-            },
-          ],
-        },
-        {
-          art: 'felt',
           ledetekst: 'Justering av enhetsprisene',
           tillegg: 'punkt\u00a034.3.2',
           tekst: [
             { standpunkt: true, tekst: 'Byggherren bestrider at enhetsprisene skal justeres' },
             { tekst: '.' },
+            {
+              tekst:
+                ' Standpunktet til justeringen gjelder bare hvis innsigelsen etter punkt\u00a034.3.3 ikke fører frem.',
+            },
           ],
         },
       ],
