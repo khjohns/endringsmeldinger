@@ -121,7 +121,7 @@ function varsleneIByttet(
         poster.some((p) => p.varsler?.some((x) => x.id === v.id && x.id !== k.fra))
       )
         return SAMME_STED;
-      const sperren = varselEtterPaaberopelsen(v.henvisning.dato, krav.dokument, u);
+      const sperren = varselEtterPaaberopelsen(v.henvisning.dato, krav.dokument, u, 'kravet');
       if (sperren) return sperren;
       til.push(v);
     }
@@ -145,12 +145,17 @@ function varsleneIByttet(
 }
 
 /** VS-U146 punkt 17: varselet er ikke sendt en senere dag enn påberopelsen i `brevet`, som bygger på det. */
-function varselEtterPaaberopelsen(dato: string, brevet: string, u: Utledning): Avvisning | null {
+function varselEtterPaaberopelsen(
+  dato: string,
+  brevet: string,
+  u: Utledning,
+  hva = 'påberopelsen'
+): Avvisning | null {
   const sendt = registrertDato(brevene(u).find((d) => d.id === brevet)!);
   return dato > sendt
     ? avvis(
         'VARSEL_ETTER_KRAVET',
-        `Varselet kan ikke være sendt ${norskDato(dato)}, etter påberopelsen som bygger på det, ${norskDato(sendt)}.`
+        `Varselet kan ikke være sendt ${norskDato(dato)}, etter ${hva} som bygger på det, ${norskDato(sendt)}.`
       )
     : null;
 }
@@ -189,7 +194,12 @@ export function kontrollerRettingen(
         'DATOEN_ER_UENDRET',
         `Totalentreprenøren har alt oppgitt at varselet ble sendt ${norskDato(k.til)}. Rettingen må oppgi en annen dato.`
       )
-    : varselEtterPaaberopelsen(k.til, paaberopelsen, u);
+    : varselEtterPaaberopelsen(
+        k.til,
+        paaberopelsen,
+        u,
+        varsel.hjemmel === '32.2' ? 'påberopelsen' : 'kravet'
+      );
 }
 
 /** Utsagnet i det korte brevet, uten ID-en. Kommandoen er kontrollert. */

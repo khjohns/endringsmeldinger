@@ -33,11 +33,16 @@ export function avvikIVarslene(d: Dokument, foer: Utledning): string | null {
     }
   for (const x of d.utsagn) {
     if (x.art !== 'retting_av_varseldato') continue;
-    const henvisning = (
-      varsleneISaken(foer).get(x.varsel) ?? kjenteVarslerISpor(brevene(foer), true).get(x.varsel)
-    )?.varsel.henvisning;
-    if (!henvisning || !('dokument' in henvisning) || henvisning.dato !== x.fra)
+    const kjent =
+      varsleneISaken(foer).get(x.varsel) ?? kjenteVarslerISpor(brevene(foer), true).get(x.varsel);
+    const henvisning = kjent?.varsel.henvisning;
+    if (!kjent || !henvisning || !('dokument' in henvisning) || henvisning.dato !== x.fra)
       return `rettingen gjelder datoen ${x.fra} for varselet ${x.varsel}, som totalentreprenøren ikke har oppgitt for et dokument`;
+    if (kjent.varsel.hjemmel !== '32.2') {
+      const kravbrevet = brevene(foer).find((b) => b.id === kjent.paaberopelsen);
+      if (!kravbrevet || x.til > registrertDato(kravbrevet))
+        return `varselet ${x.varsel} er sendt etter kravet som bygger på det`;
+    }
   }
   for (const varsler of [...d.krav.map((k) => k.varsler ?? []), ...etterByttet]) {
     if (

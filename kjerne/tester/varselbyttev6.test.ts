@@ -8,6 +8,8 @@ import { sak, PAABEROPELSE, vederlagskrav, vederlagssvar, laast } from './brevsa
 import { SOM_BREV } from './brevet.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { KJERNE } from '../versjon.ts';
+import { utledJournal } from '../sakstyper/register.ts';
+import type { Data } from './brevsak.ts';
 
 it('bytter og retter varselet uten å endre det sendte svaret (VS-U146 punkt 11 og 17)', () => {
   const s = sak();
@@ -94,8 +96,13 @@ it('bytter og retter varselet uten å endre det sendte svaret (VS-U146 punkt 11 
   );
   const rett = (til: string) => ({ type: 'retting_av_varseldato', varsel: naa.id, til });
   expect(s.avvist('TE', rett('2026-12-01'))).toBe('VARSEL_ETTER_KRAVET');
-  s.send('TE', rett('2026-09-19'));
+  const rettet = s.send('TE', rett('2026-09-19'));
+  expect(laast(rettet).join(' ')).toContain('19. september 2026');
+  expect(s.avvist('TE', rett('2026-09-19'))).toBe('DATOEN_ER_UENDRET');
   expect(s.u().forstaatt).toBe(true);
+  const feilDato = structuredClone(s.journal);
+  (feilDato.at(-1)!.data.utsagn as Data[])[0]!.til = '2026-12-01';
+  expect(utledJournal(feilDato, KJERNE).forstaatt).toBe(false);
   expect(kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.varsler![0]!.henvisning.dato).toBe(
     '2026-09-19'
   );
