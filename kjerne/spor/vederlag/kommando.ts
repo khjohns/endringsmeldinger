@@ -637,9 +637,25 @@ type Lest<H extends Hjemmelen> = Pick<
 const detVarseletGjelder = (v: Vederlagsvarsel): string | undefined =>
   v.hjemmel === '34.1.2' ? undefined : v.gjelder;
 
-/** Sier totalentreprenøren at brevet eller dokumentet varslet om noe annet, er det et varsel for seg (VS-U146 punkt 8). */
-const gjelderDetSamme = (valg: { gjelder?: string }, gjelder: string | undefined): boolean =>
-  valg.gjelder === undefined || gjelder === undefined || valg.gjelder === gjelder;
+type Utgiftene = Pick<Kravpostvarsel, 'gjelder' | 'utgifter'>;
+
+const omUtgiftene = (v: Vederlagsvarsel): Utgiftene => (v.hjemmel === '34.1.2' ? {} : v);
+
+/** Viser totalentreprenøren til brevet eller dokumentet for noe annet, er det et varsel for seg (VS-U146 punkt 8, FM-18). */
+const gjelderDetSamme = (valg: Utgiftene, varslet: Utgiftene): boolean =>
+  (['gjelder', 'utgifter'] as const).every(
+    (f) => valg[f] === undefined || varslet[f] === undefined || valg[f] === varslet[f]
+  );
+
+/** Et krav bruker alt varselet `valg` viser til, for noe annet. */
+const bruktForNoeAnnet = (
+  valg: { varsel: string } & Utgiftene,
+  hjemmel: Hjemmelen,
+  brukte: readonly Vederlagsvarsel[]
+): boolean =>
+  brukte.some(
+    (v) => v.id === valg.varsel && v.hjemmel === hjemmel && !gjelderDetSamme(valg, omUtgiftene(v))
+  );
 
 /** ID-ene i en kontroll som ikke skriver noe. */
 function midlertidigeIder(): () => string {
@@ -667,7 +683,7 @@ const IKKE_I_DOKUMENTET = avvis(
  * har vist til før. Etter en annen bestemmelse enn varselet ble gitt etter, er det et varsel for seg (punkt 8).
  */
 export function valgtVederlagsvarsel<H extends Hjemmelen>(
-  valg: Tidligerevalg & { gjelder?: string },
+  valg: Tidligerevalg & Utgiftene,
   hjemmel: H,
   brukte: readonly Vederlagsvarsel[],
   u: Utledning,
@@ -679,7 +695,7 @@ export function valgtVederlagsvarsel<H extends Hjemmelen>(
     (v): v is Extract<Vederlagsvarsel, { hjemmel: H }> =>
       v.hjemmel === hjemmel &&
       (v.id === valg.varsel || v.henvisning.element === valg.varsel) &&
-      gjelderDetSamme(valg, detVarseletGjelder(v))
+      gjelderDetSamme(valg, omUtgiftene(v))
   );
   if (brukt) {
     if ('dokument' in valg) {
@@ -699,7 +715,10 @@ export function valgtVederlagsvarsel<H extends Hjemmelen>(
   if (punktet?.avsender !== 'TE') return IKKE_I_DOKUMENTET;
   if (dokumentet!.rettetAv !== null)
     return avvis('REGISTRERINGEN_ER_RETTET', 'Dokumentet er rettet. Vis til det siste.');
-  const samme = punktet.hjemmel === hjemmel && gjelderDetSamme(valg, punktet.gjelder);
+  const samme =
+    punktet.hjemmel === hjemmel &&
+    gjelderDetSamme(valg, punktet) &&
+    !bruktForNoeAnnet(valg, hjemmel, brukte);
   return {
     id: samme ? valg.varsel : nyId(),
     hjemmel,
@@ -708,7 +727,7 @@ export function valgtVederlagsvarsel<H extends Hjemmelen>(
       ...(samme ? {} : { element: valg.varsel }),
       dato: valg.dato,
     },
-    ...(hjemmel === '34.1.3' && punktet.utgifter ? { utgifter: punktet.utgifter } : {}),
+    ...(samme && punktet.utgifter ? { utgifter: punktet.utgifter } : {}),
     ...((valg.gjelder ?? (samme ? punktet.gjelder : undefined))
       ? { gjelder: valg.gjelder ?? punktet.gjelder }
       : {}),
@@ -717,7 +736,7 @@ export function valgtVederlagsvarsel<H extends Hjemmelen>(
 
 /** Varselutsagnet, kravet eller varselet et krav selv er, med ID-en `id` i et brev fra totalentreprenøren. */
 function varseletIBrevet<H extends Hjemmelen>(
-  valg: { varsel: string; gjelder?: string },
+  valg: { varsel: string } & Utgiftene,
   hjemmel: H,
   brukte: readonly Vederlagsvarsel[],
   u: Utledning,
@@ -729,7 +748,12 @@ function varseletIBrevet<H extends Hjemmelen>(
     const sted = { hendelse: d.id, dato: registrertDato(d) };
     const x = d.utsagn.find((v) => v.art === 'varsel' && v.id === id);
     const gjelder = x?.art === 'varsel' ? (x.gjelder ?? x.arbeid) : undefined;
-    if (x?.art === 'varsel' && x.hjemmel === hjemmel && gjelderDetSamme(valg, gjelder))
+    if (
+      x?.art === 'varsel' &&
+      x.hjemmel === hjemmel &&
+      gjelderDetSamme(valg, { gjelder, utgifter: x.utgifter }) &&
+      !bruktForNoeAnnet(valg, hjemmel, brukte)
+    )
       return {
         id,
         hjemmel,
@@ -744,10 +768,7 @@ function varseletIBrevet<H extends Hjemmelen>(
     const element = x?.id ?? krav?.id ?? (iVederlaget ? d.krav[0]?.id : undefined);
     if (element === undefined) continue;
     const eget = brukte.filter(
-      (v) =>
-        v.hjemmel === hjemmel &&
-        erKravetSelv(v, d.id) &&
-        gjelderDetSamme(valg, detVarseletGjelder(v))
+      (v) => v.hjemmel === hjemmel && erKravetSelv(v, d.id) && gjelderDetSamme(valg, omUtgiftene(v))
     );
     return krav && eget.length === 1
       ? (eget[0] as unknown as Lest<H>)
@@ -775,22 +796,21 @@ const sammeVarsel = (
 };
 const TO_GANGER = avvis('SAMME_VARSEL', 'Kravet viser til det samme varselet to ganger.');
 
-/** FM-18: et varsel etter punkt 34.1.3 må gjelde utgiftene kravposten omfatter. */
-export function utgifteneForVarselet(
-  v: Pick<Kravpostvarsel, 'hjemmel' | 'utgifter'>,
-  saerskilt: Kravpost['saerskilt'],
-  oppgitt?: Kravpostvarsel['utgifter']
+/** Utgiftene varselet etter punkt 34.1.3 gjelder: dem kravposten omfatter (FM-18). */
+function utgifteneForVarselet(
+  { hjemmel, utgifter: oppgitt }: Pick<Kravpostvarsel, 'hjemmel' | 'utgifter'>,
+  saerskilt: Kravpost['saerskilt']
 ): Pick<Kravpostvarsel, 'utgifter'> | Avvisning {
-  if (v.hjemmel !== '34.1.3')
+  if (hjemmel !== '34.1.3')
     return oppgitt === undefined
       ? {}
       : avvis('FEIL_VARSELTYPE', 'Bare varselet etter punkt 34.1.3 angir typen utgifter.');
-  const utgifter = v.utgifter ?? oppgitt ?? saerskilt;
-  if ((saerskilt && utgifter !== saerskilt) || (oppgitt && oppgitt !== utgifter))
+  if (saerskilt && oppgitt && oppgitt !== saerskilt)
     return avvis(
       'VARSELET_GJELDER_ANDRE_UTGIFTER',
       'Kravposten viser til et varsel om andre utgifter.'
     );
+  const utgifter = oppgitt ?? saerskilt;
   return utgifter ? { utgifter } : {};
 }
 
@@ -809,7 +829,7 @@ function varsleneIKravet(
     ...varsleneI(u.spor.vederlag).map((v) => v.hjemmel),
     ...brukte.map((v) => v.hjemmel),
   ]);
-  const lest = <H extends Hjemmelen>(valg: Vederlagsvarselvalg, hjemmel: H) =>
+  const lest = <H extends Hjemmelen>(valg: Vederlagsvarselvalg & Utgiftene, hjemmel: H) =>
     'kravet' in valg
       ? { id: nyId(), hjemmel, henvisning: { hendelse: brevet.id, dato: brevet.dato } }
       : valgtVederlagsvarsel(valg, hjemmel, brukte, u, nyId);
@@ -829,7 +849,9 @@ function varsleneIKravet(
     }
     const varslene: Kravpostvarsel[] = [];
     for (const valg of valgene) {
-      const v: Kravpostvarsel | Avvisning = lest(valg, valg.hjemmel);
+      const utgiftene = utgifteneForVarselet(valg, p.saerskilt);
+      if ('regel' in utgiftene) return utgiftene;
+      const v: Kravpostvarsel | Avvisning = lest({ ...valg, ...utgiftene }, valg.hjemmel);
       if ('regel' in v) return v;
       const dato = valg.klar_over_utgiftene;
       const foer = sisteKunnskapsdato(u, v.id)?.dato ?? datoer.get(v.id);
@@ -839,12 +861,11 @@ function varsleneIKravet(
           `Vederlagskravet kan ikke endre datoen for varselet. Totalentreprenøren har alt oppgitt ${klarOverUtgiftene(foer)}. Datoen endres i et eget brev.`
         );
       if (dato !== undefined) datoer.set(v.id, dato);
-      const utgiftene = utgifteneForVarselet(v, p.saerskilt, valg.utgifter);
-      if ('regel' in utgiftene) return utgiftene;
       const nytt: Kravpostvarsel = {
         id: v.id,
         hjemmel: v.hjemmel,
         henvisning: v.henvisning,
+        ...(v.utgifter ? { utgifter: v.utgifter } : {}),
         ...utgiftene,
         ...((v.gjelder ?? valg.gjelder) ? { gjelder: v.gjelder ?? valg.gjelder } : {}),
         ...(dato === undefined ? {} : { klar_over_utgiftene: dato }),

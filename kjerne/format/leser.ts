@@ -182,7 +182,7 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
   const lesing = SVARLESING[spor];
   let neste = 0;
   const fulltVederlagssvar =
-    spor === 'vederlag' && liste.some((v) => erObjekt(v) && v.art === 'oppgjoersform');
+    spor === 'vederlag' && liste.some((v) => erObjekt(v) && v.art === 'beloep');
   const ut = liste.map((v, i): Standpunkt => {
     const stedet = `${sti}.standpunkter[${i}]`;
     if (erObjekt(v) && v.art === 'merknad') {

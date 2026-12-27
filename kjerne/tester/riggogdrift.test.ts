@@ -11,6 +11,7 @@ import { enighetensVirkning } from '../utledning/predikater.ts';
 import { akseptfristen, sakslinjen } from '../utledning/visning.ts';
 import { lagIVederlaget } from '../spor/vederlag/kommando.ts';
 import { rapporten } from '../utledning/rapport.ts';
+import { SOM_BREV } from './brevet.ts';
 import { PAABEROPELSE, laast, sak, svar, vederlagskrav, vederlagssvar } from './brevsak.ts';
 import { beloepeneILagene, kravposterI } from '../spor/vederlag/format.ts';
 import { KJERNE } from '../versjon.ts';
@@ -303,19 +304,15 @@ it('eget varsel om rigg og drift, svar for seg, nytt krav og trekk', () => {
       { hjemmel: '34.1.3', utgifter: 'produktivitet', gjelder: 'Forstyrrelser' },
     ],
   });
-  const [a, b] = data.utsagn as { id: string }[];
+  const [a] = data.utsagn as { id: string }[];
   const krav = (varsel: string) =>
     vederlagskrav([{ ...rigg, varsler: [{ hjemmel: '34.1.3', varsel }] }]);
-  expect(s.avvist('TE', krav(b!.id))).toBe('VARSELET_GJELDER_ANDRE_UTGIFTER');
   const bareVarselet = {
     type: 'brev',
     svar: [svar('vederlag', a!.id, { varslet_i_tide: false }, {}, null)],
   };
   s.send('BH', bareVarselet);
   s.send('TE', krav(a!.id));
-  expect(s.avvist('TE', { type: 'bytte_av_varsel', fra: a!.id, til: [{ varsel: b!.id }] })).toBe(
-    'VARSELET_GJELDER_ANDRE_UTGIFTER'
-  );
   expect(s.avvist('BH', bareVarselet)).toBe('KRAVET_BYGGER_PAA_VARSELET');
   const brev = (post: Data) => ({ type: 'brev', svar: [vederlagssvar(s, { P1: post })] });
   expect(s.avvist('BH', brev({ vurdering: 'godkjent' }))).toBe('UGYLDIG_VURDERING');
@@ -370,4 +367,116 @@ it('endringsordren avviser oppgjør av rigg og drift med en grunn til steg 6', (
       melding: expect.stringContaining('rigg og drift'),
     },
   });
+});
+
+const produktivitet = {
+  beskrivelse: 'Forstyrrelser',
+  oppgjoersform: 'tilbud',
+  saerskilt: 'produktivitet',
+  beloep: 100000,
+};
+const varsleneI = (s: ReturnType<typeof sak>) =>
+  kravposterI(s.u().spor.vederlag.gjeldendeKrav!).map((p) => p.varsler as unknown as Data[]);
+
+it('svaret på rigg og drift alene kan gjelde ett av to varsler', () => {
+  const s = medSak();
+  const { data } = s.send('TE', {
+    type: 'send_varsel',
+    varsler: ['Januar', 'Februar'].map((gjelder) => ({
+      hjemmel: '34.1.3',
+      utgifter: 'rigg_og_drift',
+      gjelder,
+    })),
+  });
+  const [januar, februar] = data.utsagn as { id: string }[];
+  s.send(
+    'TE',
+    vederlagskrav([
+      {
+        ...rigg,
+        varsler: [januar!, februar!].map(({ id }) => ({ hjemmel: '34.1.3', varsel: id })),
+      },
+    ])
+  );
+  s.send('BH', {
+    type: 'brev',
+    svar: [
+      vederlagssvar(s, {
+        P1: {
+          vurdering: 'godkjent',
+          saerskilt_varslet_i_tide: false,
+          saerskilt_mot_varslene: [januar!.id],
+          begrenset_beloep: 120000,
+        },
+      }),
+    ],
+  });
+  expect(s.u().spor.vederlag.gjeldendeSvar!.standpunkter).toContainEqual(
+    expect.objectContaining({ hjemmel: '34.1.3', iTide: false, motVarslene: [januar!.id] })
+  );
+});
+
+it('varselet om andre utgifter er et varsel for seg i kravet og i byttet (VS-U146 punkt 8 og 9)', () => {
+  const s = medSak();
+  const varselbrevet = s.send('TE', {
+    type: 'send_varsel',
+    varsler: [{ hjemmel: '34.1.3', utgifter: 'produktivitet', gjelder: 'Forstyrrelser' }],
+  });
+  const [{ id: varsel }] = varselbrevet.data.utsagn as [{ id: string }];
+  const valg = { hjemmel: '34.1.3', varsel };
+  expect(
+    s.avvist('TE', vederlagskrav([{ ...rigg, varsler: [{ ...valg, utgifter: 'produktivitet' }] }]))
+  ).toBe('VARSELET_GJELDER_ANDRE_UTGIFTER');
+  s.send('TE', vederlagskrav([{ ...rigg, varsler: [{ hjemmel: '34.1.3', kravet: true }] }]));
+  const [[kravetSelv]] = varsleneI(s) as [[Data]];
+  s.send('TE', { type: 'bytte_av_varsel', fra: kravetSelv.id, til: [{ varsel }] });
+  s.send(
+    'TE',
+    vederlagskrav([
+      { ...rigg, betegnelse: 'P1', varsler: [valg] },
+      { ...produktivitet, varsler: [valg] },
+    ])
+  );
+  const [[forRigg], [forProduktivitet]] = varsleneI(s) as [[Data], [Data]];
+  expect(forProduktivitet).toMatchObject({ id: varsel, utgifter: 'produktivitet' });
+  expect(forRigg).toMatchObject({
+    utgifter: 'rigg_og_drift',
+    henvisning: { hendelse: varselbrevet.event_id, element: varsel },
+  });
+  expect(forRigg.id).not.toBe(varsel);
+});
+
+it('to kravposter viser til det samme dokumentet, og har hvert sitt varsel (VS-U146 punkt 8)', () => {
+  const s = medSak();
+  const sendt = '2026-10-01';
+  const dokumentet = s.send('TE', {
+    type: 'registrert_brev',
+    innhold: [{ avsender: 'TE', art: 'varsel', spor: 'vederlag', hjemmel: '34.1.3' }],
+    sendt,
+    ...SOM_BREV,
+    dokumentasjon: ['7f1c2d3e-0000-4000-8000-000000003594'],
+  });
+  const [{ varsel_id: varsel }] = dokumentet.data.innhold as [{ varsel_id: string }];
+  const varsler = [{ hjemmel: '34.1.3', dokument: dokumentet.event_id, varsel, dato: sendt }];
+  s.send(
+    'TE',
+    vederlagskrav([
+      { ...rigg, varsler },
+      { ...produktivitet, varsler },
+    ])
+  );
+  const [[a], [b]] = varsleneI(s) as [[Data], [Data]];
+  expect([a.utgifter, b.utgifter]).toEqual(['rigg_og_drift', 'produktivitet']);
+  expect(a.id).not.toBe(b.id);
+  s.send('BH', {
+    type: 'brev',
+    svar: [
+      vederlagssvar(s, {
+        P1: { vurdering: 'godkjent', saerskilt_varslet_i_tide: false, begrenset_beloep: 0 },
+        P2: { vurdering: 'godkjent', aksepterer: true, saerskilt_varslet_i_tide: true },
+      }),
+    ],
+  });
+  const { utregning } = s.u().spor.vederlag.gjeldendeSvar!;
+  expect([...beloepeneILagene(utregning).values()]).toEqual([[0, 200000], [100000]]);
 });
