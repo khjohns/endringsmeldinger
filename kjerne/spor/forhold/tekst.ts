@@ -45,7 +45,6 @@ import {
   DATOEN_GJELDER,
   datoenIPaaberopelsen,
   innholdIForholdet,
-  kjenteVarsler,
   paaberoptForholdskode,
   stedet,
   varsleneEtter,
@@ -73,7 +72,6 @@ import {
   FORHOLDSSVARETS_ORDLYD as svarordlyd,
   FORHOLDSSTANDPUNKTETS_ORDLYD,
   SVARET_PAA_PAABEROPELSEN,
-  VARSELENDRINGENES_ORDLYD,
   FORHOLDET_I_BLANKETTEN as BLANKETT,
   type Tidligerehandling,
 } from './ordlyd.ts';
@@ -461,35 +459,7 @@ function varsleneDaSvaretBleSendt(s: Svar, j: Journalen): readonly VarselIPaaber
   );
 }
 
-/** Det korte brevet om varselet (VS-U146 punkt 11). `j` er brevene før det og brevet selv. */
-export function varselendringstekst(
-  u: Extract<Utsagn, { art: 'bytte_av_varsel' | 'retting_av_varseldato' }>,
-  { j, nytt }: { j: Journalen; nytt: Pick<Dokument, 'id'> }
-): string {
-  const kjente = kjenteVarsler(j.dokumenter.filter((d) => d.id !== nytt.id));
-  const kjent = (id: string) => {
-    const k = kjente.get(id);
-    if (!k) throw new KanIkkeUttrykkes(`${id} er ikke et varsel påberopelsen bygger på`);
-    return k;
-  };
-  const omtalt = (v: VarselIPaaberopelsen) => j.brevet(stedet(v), v.henvisning.dato);
-  if (u.art === 'bytte_av_varsel') {
-    const { dokument } = j.krav(u.poster[0]!);
-    const fra = kjent(u.fra).varsel;
-    return VARSELENDRINGENES_ORDLYD.bytte(
-      u.til.map(omtalt),
-      j.brevet(dokument),
-      stedet(fra) === dokument ? null : omtalt(fra)
-    );
-  }
-  const { varsel, oppgittI } = kjent(u.varsel);
-  return VARSELENDRINGENES_ORDLYD.retting(
-    omtalt(varsel),
-    norskDato(u.til),
-    j.brevet(oppgittI),
-    norskDato(u.fra)
-  );
-}
+export { varselendringstekst } from '../../frosset/varselendringstekst.ts';
 
 /** Brevet varselet står i, eller dokumentet med datoen totalentreprenøren oppga i påberopelsen. */
 const varselstedet = (v: VarselIPaaberopelsen, b: Blankettbygger): Blankettledd =>
