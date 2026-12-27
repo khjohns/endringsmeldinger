@@ -20578,9 +20578,10 @@ svar = '''
 Oppdragsgiver 27.12, ordrett: «Ja til begge» ([#3631](https://github.com/khjohns/endringsmeldinger/issues/3631)).'''
 forhold = [
   { art = "endrer", vedtak = "ov-u115" },
+  { art = "endrer", vedtak = "lv-u85" },
 ]
 folge = '''
-Teksten er orkestratorens ordlyd av svaret, og oppdragsgiver har godkjent den 27.12, ordrett: «Ja» ([8115836997](https://github.com/khjohns/endringsmeldinger/issues/3622#issuecomment-8115836997)). Endrer OV-U115 punkt 8. Bygges i #3631.'''
+Teksten er orkestratorens ordlyd av svaret, og oppdragsgiver har godkjent den 27.12, ordrett: «Ja» ([8115836997](https://github.com/khjohns/endringsmeldinger/issues/3622#issuecomment-8115836997)). Endrer OV-U115 punkt 8. Endrer LV-U85: Punkt 2, 8 og 11 står uten ordet «lag», og resten om lagene faller. LV-U97 står. Forslaget er orkestratorens, og oppdragsgiver svarte 27.12, ordrett: «Ja definitivt den gamle formen.» ([8117344059](https://github.com/khjohns/endringsmeldinger/issues/3622#issuecomment-8117344059)). Bygges i #3631.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "Ja"
@@ -49808,7 +49809,7 @@ forhold = [
   { art = "endrer", vedtak = "mm-u60" },
 ]
 folge = '''
-Teksten er orkestratorens ordlyd av svaret, og oppdragsgiver har godkjent den 27.12, ordrett: «Ja» ([8115836997](https://github.com/khjohns/endringsmeldinger/issues/3622#issuecomment-8115836997)). Endrer MM-U60 punkt 3. Unntaket i punkt 11 siste setning faller. Bygges i #3631.'''
+Teksten er orkestratorens ordlyd av svaret, og oppdragsgiver har godkjent den 27.12, ordrett: «Ja» ([8115836997](https://github.com/khjohns/endringsmeldinger/issues/3622#issuecomment-8115836997)). Endrer MM-U60 punkt 3. Unntaket i punkt 11 siste setning faller. Går foran MM-U60 punkt 9, 10 og 19 for det byggherren selv har skrevet i et sendt svar. Punkt 10 gjelder fortsatt for hvordan svaret på forholdet og svaret på kravet virker sammen. Forslaget er orkestratorens, og oppdragsgiver svarte 27.12, ordrett: «Ja enig.» ([8117344059](https://github.com/khjohns/endringsmeldinger/issues/3622#issuecomment-8117344059)). Bygges i #3631.'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "Ja"
