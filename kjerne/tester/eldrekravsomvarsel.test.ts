@@ -7,7 +7,8 @@ import { describe, expect, it } from 'vitest';
 import { kravposterI, stedetForVarselet } from '../spor/vederlag/format.ts';
 import { varseletForKravposten } from '../spor/vederlag/utledning.ts';
 import type { Utledning } from '../utledning/typer.ts';
-import { type Data, PAABEROPELSE, sak, svar } from './brevsak.ts';
+import { type Data, laast, PAABEROPELSE, sak, svar } from './brevsak.ts';
+import { svaretPaaKravet } from './innsigelsessak.ts';
 
 const P1 = (oppgjoersform: string, rest: Data = {}) => ({
   betegnelse: 'P1',
@@ -85,6 +86,12 @@ describe('svaret på varselet når kravet bygger på det (VS-U146 punkt 16)', ()
     expect(v2.id).toBe(v1.id);
     expect(stedetForVarselet(v2)).toBe(kravversjonen(u, k1).dokument);
     expect(s.avvist('BH', bareVarselet(v2.id))).toBe('KRAVET_BYGGER_PAA_VARSELET');
+    const rad = s.send('BH', svaretPaaKravet(s, ['for sent']));
+    expect(laast(rad).join(' ')).toContain(
+      'Innsigelsen gjelder varselet i brev 2 av 3. oktober 2026.'
+    );
+    // LV-U49: «Deres ref.» viser også til brevet med varselet.
+    expect(rad.data.deres_ref).toEqual(['K201-KOE-017-02', 'K201-KOE-017-03']);
   });
 
   it('kontrollsak: med P1 til fast sum i K1 er K2 varselet, og et eget svar på det avvises (VS-U146 punkt 16)', () => {

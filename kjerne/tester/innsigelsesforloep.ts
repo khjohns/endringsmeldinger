@@ -58,6 +58,10 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
   let staarKravet = false;
   let nr = 10;
   const dagen = () => (bareFasiten ? `2026-10-${++nr}` : dagenTil(s));
+  /** Varselet hver kravpost i det første kravet selv var (VS-U146 punkt 8). */
+  const iFoersteKrav = new Map<string, string>();
+  const varseletIFoersteKrav = (navn: string) =>
+    iFoersteKrav.get(navn) ?? [...iFoersteKrav.values()][0];
   const varselet = (valg: Valg): Posten['valg'] =>
     valg === 'fast sum' || valg === 'uendret'
       ? undefined
@@ -107,13 +111,20 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
                   ? { hjemmel: null }
                   : valg === 'kravet'
                     ? { kravetErVarselet: true }
-                    : { varsel: valg.varsel }),
+                    : {
+                        varsel: poster[x] === 'første krav' ? varseletIFoersteKrav(x) : valg.varsel,
+                      }),
             };
           }),
           trekker
         )
       );
       idene(s).forEach((id, i) => ider.set(navn[i], id));
+      if (!versjoner.length)
+        kravposterI(gjeldende(s)).forEach((p, i) => {
+          const eget = p.varsler?.find((v) => v.hjemmel === hjemmel);
+          if (eget) iFoersteKrav.set(navn[i], eget.id);
+        });
     } else for (const x of navn) ider.set(x, ider.get(x) ?? x);
     const id = bareFasiten ? `krav ${versjoner.length + 1}` : gjeldende(s).id;
     hendelser.push({

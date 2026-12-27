@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { datoenDetBleSendt } from '../utledning/dagene.ts';
 import { varseletFoerBrevet } from '../utledning/varslene.ts';
-import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
+import { standpunkteneTilVarslene, tidligereInnsigelser } from '../utledning/innsigelser.ts';
 import {
   KLAR_OVER,
   PAABEROPELSE,
@@ -126,8 +126,47 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
       const tekst = laast(rad).join(' ');
       expect(tekst.split(`Varselet gjelder «${ARBEIDET}».`)).toHaveLength(2);
       expect(tekst).toContain(`(punkt\u00a034.4). Varselet gjelder «${ARBEIDET}».`);
-      expect(tekst).toContain('34.1.2');
+      expect(tekst).toContain(
+        'Totalentreprenøren varsler krav om justering av vederlaget (punkt\u00a034.1.2 annet ledd).'
+      );
       expect(tekst).not.toContain(OGSAA);
+    });
+  });
+
+  it('av to varsler etter punkt 34.1.2 sendt samme dag gjelder svaret det første i journalen (VS-U163 punkt 2, VS-U164)', () => {
+    const s = paaberopt();
+    const foerste = s.send('TE', sendVarsel('34.1.2'), true);
+    s.send('TE', sendVarsel('34.1.2'), true);
+    s.send('TE', VEDERLAGSKRAV);
+    expect(varseletFoerBrevet(s.u(), '34.1.2')).toBe(utsagn(foerste)[0].id);
+    expect(rettidigheten(svarPaaKravet(s, false)).gjelder).toBe(utsagn(foerste)[0].id);
+  });
+
+  /** Kravet trekkes etter innsigelsen, og sendes på nytt med det første kravet som varselet. */
+  const sendtPaaNytt = (sammeDag: boolean) => {
+    const s = paaberopt();
+    s.send('TE', VEDERLAGSKRAV, sammeDag);
+    const foerste = s.krav('vederlag');
+    svarPaaKravet(s, false, sammeDag);
+    s.send('TE', { type: 'trekk', spor: 'vederlag' }, sammeDag);
+    s.send('TE', {
+      ...VEDERLAGSKRAV,
+      innhold: tilbud(125000, { viser_til: [{ varsel: foerste }] }),
+    });
+    const utfall = tidligereInnsigelser(s.u(), 'vederlag').map((x) => x.utfall);
+    return { s, foerste, varselet: varseletFoerBrevet(s.u(), '34.1.2'), utfall };
+  };
+
+  it('innsigelsen står når kravet sendes på nytt en senere dag og viser til det første kravet (VS-U163 punkt 2, VS-U164)', () => {
+    const { foerste, varselet, utfall } = sendtPaaNytt(false);
+    expect({ varselet, utfall }).toEqual({ varselet: foerste, utfall: ['staar'] });
+  });
+
+  it('#3600, reproduksjon av feilen: samme dag regnes det nye kravet selv som varselet, og innsigelsen står ikke', () => {
+    const { s, varselet, utfall } = sendtPaaNytt(true);
+    expect({ varselet, utfall }).toEqual({
+      varselet: s.krav('vederlag'),
+      utfall: ['ta_stilling'],
     });
   });
 
@@ -333,6 +372,21 @@ describe('standpunkt etter punkt 34.1.2 i svaret på varselet (VS-U100)', () => 
       hendelse: rad.event_id,
       grunn: '$.svar[0].standpunkter: har færre enn 1 elementer',
     });
+  });
+
+  it('et lagret svar på punkt 34.4 med standpunktet til en annen bestemmelse er ikke forstått (VS-U146 punkt 8, MM-U2)', () => {
+    const s = paaberopt();
+    const gjelder = utsagn(s.send('TE', sendVarsel('34.4')))[0].id;
+    const rad = s.send('BH', svarPaa(gjelder, '34.4', undefined));
+    expect(s.u().forstaatt, 'kontrollsak').toBe(true);
+    const lagret = (rad.data.svar as Data[])[0];
+    (lagret.standpunkter as Data[])[0].hjemmel = '34.1.2';
+    expect(s.u().begrensninger).toEqual([
+      {
+        hendelse: rad.event_id,
+        grunn: 'standpunktene i svaret på varselet gjelder ikke varselet',
+      },
+    ]);
   });
 
   it('etter svaret på hele kravet avvises punkt 34.1.2 i et svar på kravpostvarselet', () => {

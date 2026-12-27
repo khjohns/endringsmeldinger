@@ -16,14 +16,14 @@ import { HJEMLER, idene, kravet, medVarsler, svaretPaaKravet } from './innsigels
 
 describe.each(HJEMLER)('ett varsel etter § %s for flere kravposter', (hjemmel) => {
   /** Kravet har P1 og P2, og innsigelsen er gjort gjeldende for P1 i svaret på kravet. */
-  const besvart = (valg?: { bareFasiten: boolean }) => {
-    const f = forloep(hjemmel, valg);
+  const besvart = () => {
+    const f = forloep(hjemmel);
     f.krav(med('P1', 'P2'));
     const brev = f.svar(hjemmel === '34.4' ? { P1: 'for sent' } : { P1: 'for sent', P2: 'i tide' });
     return { f, brev, staar: { staar: brev }, maa: { maaTaStilling: brev } };
   };
-  const trukket = (valg?: { bareFasiten: boolean }) => {
-    const x = besvart(valg);
+  const trukket = () => {
+    const x = besvart();
     x.f.trekk();
     return x;
   };
@@ -185,7 +185,7 @@ describe.each(HJEMLER)('ett varsel etter § %s for flere kravposter', (hjemmel) 
   });
 
   it('IV-60 og IV-61: kravet falt bort etter en aksept, og sendes på nytt med det samme varselet', () => {
-    const { f, staar, maa } = trukket({ bareFasiten: true });
+    const { f, staar, maa } = trukket();
     f.krav(med('P1', 'P2'));
     f.gir({ P1: staar, P2: IKKE });
     f.krav(med('P2', 'P3'));
@@ -194,7 +194,7 @@ describe.each(HJEMLER)('ett varsel etter § %s for flere kravposter', (hjemmel) 
 
   /** Kravet av 16. oktober er selv varselet for P1 og P2. */
   const kravetErVarselet = () => {
-    const f = forloep(hjemmel, { bareFasiten: true });
+    const f = forloep(hjemmel);
     f.krav({ P1: 'kravet', P2: 'kravet' });
     return f;
   };
@@ -205,6 +205,16 @@ describe.each(HJEMLER)('ett varsel etter § %s for flere kravposter', (hjemmel) 
     f.trekk();
     f.krav({ P1: 'første krav', fylling: 'første krav' });
     f.gir({ P1: { staar: brev }, fylling: { maaTaStilling: brev } });
+  });
+
+  it('IV-64 og IV-73: det samme når byggherren har svart at innsigelsen ikke gjelder P2, og P2 tas med igjen (VS-U146 punkt 12)', () => {
+    const f = kravetErVarselet();
+    const brev = f.svar({ P1: 'for sent', P2: 'i tide' });
+    f.trekk();
+    f.krav({ P1: 'første krav', P2: 'første krav' });
+    f.gir({ P1: { staar: brev }, P2: IKKE });
+    expect(f.hindrer({ P1: 'for sent' }), 'uten svar for P2').toBe('UGYLDIG_VURDERING');
+    expect(f.hindrer({ P1: 'for sent', P2: 'i tide' })).toBeNull();
   });
 
   it('IV-65: kravet av 16. oktober var selv varselet, og det nye kravet er selv varselet for P1 og fyllingen', () => {

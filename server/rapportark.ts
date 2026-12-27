@@ -7,7 +7,7 @@
 import { sakensKode } from '../kjerne/format/brevet.ts';
 import { kalenderdag } from '../kjerne/format/leser.ts';
 import { norskDato } from '../kjerne/frosset/brevdeler.ts';
-import { dager, liten, PARTEN, stor } from '../kjerne/frosset/ordlyd.ts';
+import { dager, liste as oppregning, liten, PARTEN, stor } from '../kjerne/frosset/ordlyd.ts';
 import { kroner } from '../kjerne/frosset/tekst.ts';
 import { beloep, NULL_OERE, tilTall } from '../kjerne/regler/beloep.ts';
 import type { Underkategori } from '../kjerne/regler/typer.ts';
@@ -184,7 +184,14 @@ function vederlagsraden(koe: Koerad, navngi: Navngi): Kravraden {
     enigheter: v.enigheter.map((e) => ({
       kroner: e.beloep,
       dager: null,
-      ukjent: antallUten(e.uten_fast_beloep.length),
+      ukjent:
+        liste(
+          [
+            antallUten(e.uten_fast_beloep.length),
+            // OV-U115 punkt 5a og 25: enigheten gjelder ikke kravpostene som venter på tilbud.
+            e.venter_paa_tilbud ? `${oppregning(e.venter_paa_tilbud)} venter på tilbud` : null,
+          ].filter((x) => x !== null)
+        ) || null,
     })),
     om_enigheten: [
       ...v.enigheter.flatMap((e) =>
@@ -452,12 +459,11 @@ export function rapportark(r: Rapportsvaret, prosjektnavn: string): Ark[] {
   const beskrivelsen = (p: Postraden): string =>
     p.omtale ??
     liste(
-      p.svarer_paa.map((k) => {
-        const hva = k.saerskilt ? 'Særskilt vederlagsjustering' : k.beskrivelse;
-        return [[kode(k.sak_id), k.betegnelse].filter(Boolean).join(' '), hva]
+      p.svarer_paa.map((k) =>
+        [[kode(k.sak_id), k.betegnelse].filter(Boolean).join(' '), k.beskrivelse]
           .filter(Boolean)
-          .join(': ');
-      })
+          .join(': ')
+      )
     );
   /** Tillegget, eller hvor det står når flere poster erstatter samlet (EO-U61). */
   const tilleggscellen = (p: Postraden): Celle => {

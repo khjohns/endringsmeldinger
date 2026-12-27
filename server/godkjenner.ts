@@ -19,7 +19,10 @@ import type { Journalrad, Spor, Vedlegg } from '../kjerne/typer.ts';
 import { UgyldigBeloep } from '../kjerne/regler/beloep.ts';
 import { UgyldigVurdering } from '../kjerne/regler/feil.ts';
 import { varsleneEtterDato } from '../kjerne/spor/forhold/utledning.ts';
-import { beggeDelene, varsleneI } from '../kjerne/utledning/bortfallet.ts';
+import type { VarselMedSted } from '../kjerne/format/varselendringer.ts';
+import { kravposterI } from '../kjerne/spor/vederlag/format.ts';
+import { varsleneOmVederlaget } from '../kjerne/spor/vederlag/utledning.ts';
+import { alleKravene } from '../kjerne/utledning/bortfallet.ts';
 import type { Utledning } from '../kjerne/utledning/typer.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
 import { lesJournal } from './lager.ts';
@@ -192,50 +195,79 @@ interface Kravendring {
   hva: 'endret' | 'ny_dato' | 'trukket' | 'falt_bort';
 }
 
+/** ID-ene til varslene kravet i sporet bygger på nå. Etter § 34.1.2 bygger det også på dem et tidligere krav viste til. */
+const varsleneKravetByggerPaa = (u: Utledning, spor: Spor): Set<string> => {
+  const krav = u.spor[spor].gjeldendeKrav;
+  const varslene =
+    spor === 'forhold'
+      ? varsleneEtterDato(u, krav)
+      : spor === 'vederlag' && krav
+        ? [...kravposterI(krav).flatMap((p) => p.varsler ?? []), ...varsleneOmVederlaget(u)]
+        : [];
+  return new Set(varslene.map((v) => v.id));
+};
+
 /**
- * Hva totalentreprenøren har endret i et kort brev etter `saksversjon`, uten en ny versjon av kravet, i hvert
- * spor. Svaret som venter, er skrevet til datoen og varselet som sto da (GFK-U49, VS-U146 punkt 11).
+ * Hva totalentreprenøren sist har endret i et kort brev etter `saksversjon` for svaret i `spor` på `gjelder`,
+ * uten en ny versjon av kravet, eller `null`. Svaret som venter, er skrevet til datoen og varslene som sto da
+ * (GFK-U49, VS-U146 punkt 11). Et svar på et varsel for seg er endret bare når brevet gjelder det varselet.
  */
-const endretIKortBrev = (u: Utledning, saksversjon: number): Map<Spor, 'endret' | 'ny_dato'> =>
-  new Map(
-    u.journal
-      .flatMap((h) => (h.art === 'dokument' && h.versjon > saksversjon ? h.dokument.utsagn : []))
-      .flatMap((x): [Spor, 'endret' | 'ny_dato'][] => {
-        if (x.art === 'korrigering') return [['forhold', 'ny_dato']];
-        // Datoen kan også rettes for et varsel påberopelsen ikke lenger bygger på.
-        if (x.art === 'retting_av_varseldato')
-          return varsleneEtterDato(u, u.spor.forhold.gjeldendeKrav).some((v) => v.id === x.varsel)
-            ? [['forhold', 'ny_dato']]
-            : [];
-        if (x.art === 'bytte_av_varsel') return [['forhold', 'endret']];
-        return x.art === 'kunnskapsdato' ? [['vederlag', 'ny_dato']] : [];
-      })
-  );
+function endretIKortBrev(
+  u: Utledning,
+  saksversjon: number,
+  { spor, gjelder }: Pick<Svarutkast, 'spor' | 'gjelder'>
+): 'endret' | 'ny_dato' | null {
+  const gjelderKravet = u.spor[spor].gjeldendeKrav?.id === gjelder;
+  const iKravet = gjelderKravet ? varsleneKravetByggerPaa(u, spor) : new Set<string>();
+  const nyDato = (varsel: string) =>
+    varsel === gjelder || iKravet.has(varsel) ? ('ny_dato' as const) : null;
+  const nyeVarsler = (til: readonly VarselMedSted[]) => {
+    const sporet = til.some((v) => v.hjemmel !== '32.2') ? 'vederlag' : 'forhold';
+    const roererSvaret =
+      gjelderKravet || til.some((v) => v.id === gjelder || v.henvisning.element === gjelder);
+    return sporet === spor && roererSvaret ? ('endret' as const) : null;
+  };
+  const endringene = u.journal
+    .flatMap((h) => (h.art === 'dokument' && h.versjon > saksversjon ? h.dokument.utsagn : []))
+    .flatMap((x) => {
+      switch (x.art) {
+        case 'korrigering':
+          return spor === 'forhold' ? ('ny_dato' as const) : [];
+        case 'retting_av_varseldato':
+          return nyDato(x.varsel) ?? [];
+        case 'kunnskapsdato':
+          return nyDato(x.gjelder) ?? [];
+        case 'bytte_av_varsel':
+        case 'viser_til_varsel':
+          return nyeVarsler(x.til) ?? [];
+        default:
+          return [];
+      }
+    });
+  return endringene.at(-1) ?? null;
+}
 
 /**
  * GFK-U7 og GFK-U49: det første svaret som gjelder noe som er endret, eller `null`. Et krav i et annet
- * spor teller ikke. En ny dato beholder ID-en til kravet, så den leses for seg.
+ * spor teller ikke. En ny dato beholder ID-en til kravet, så den leses for seg. Et varsel i et trukket krav
+ * kan besvares for seg (VS-U146 punkt 16), så bare det som falt bort etter `saksversjon`, stopper svaret.
  */
 function kravendringen(
   { brev, saksversjon }: Pick<LagretPakke, 'brev' | 'saksversjon'>,
   u: Utledning
 ): Kravendring | null {
-  const endret = endretIKortBrev(u, saksversjon);
   for (const { spor, gjelder } of svarene(brev.kommando)) {
     const sporet = u.spor[spor];
-    const varsel = beggeDelene(u, spor)
-      .flatMap(varsleneI)
-      .some((v) => v.id === gjelder);
+    const varsel = !alleKravene(u, spor).some((k) => k.id === gjelder);
     const bortfall = u.bortfall[gjelder];
     // Et trekk av påberopelsen tar med seg kravene i de andre sporene (KA-U51 punkt 4).
-    if (bortfall) {
+    if (bortfall && bortfall.versjon > saksversjon) {
       const trukket = bortfall.art === 'trekk' && bortfall.spor === spor;
       return { spor, varsel, hva: trukket ? 'trukket' : 'falt_bort' };
     }
-    const hva = endret.get(spor);
+    const hva = endretIKortBrev(u, saksversjon, { spor, gjelder });
     if (hva) return { spor, varsel, hva };
-    if (sporet.gjeldendeKrav?.id === gjelder) continue;
-    if (!varsel || sporet.krav.some((k) => k.id === gjelder))
+    if (sporet.gjeldendeKrav?.id !== gjelder && sporet.krav.some((k) => k.id === gjelder))
       return { spor, varsel, hva: 'endret' };
   }
   return null;
