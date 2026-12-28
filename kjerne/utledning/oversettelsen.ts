@@ -3,6 +3,7 @@
  * (#3524). Midlertidig (#3541).
  */
 
+import { sammenfallStemmer } from '../frosset/standpunkt.ts';
 import { beslutningsgrunnlag } from '../frosset/frysing.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import type { Dokument, Krav, Standpunkt, Svar } from '../typer.ts';
@@ -117,12 +118,23 @@ function oversattVederlag(
   const paaberopelse = svar.paaberopelse === null ? null : kravetMedId(foer, svar.paaberopelse);
   if (krav?.spor !== 'vederlag' || !paaberopelse || paaberopelse.spor !== 'forhold')
     throw new Uforstaatt('vederlagssvaret viser ikke til et krav og en påberopelse før svaret');
-  const brevetsRegler = { ...regler, versjon: svar.beslutningsgrunnlag.regelversjon };
+  const {
+    regelversjon,
+    svarplikt_3412: svarplikt,
+    godkjenner_hele_kravet: godkjent,
+  } = svar.beslutningsgrunnlag;
+  if (svarplikt === undefined || godkjent === undefined)
+    throw new Uforstaatt('vederlagssvaret mangler svarplikten eller godkjenningen');
+  const brevetsRegler = {
+    ...regler,
+    versjon: regelversjon,
+    gjelderVarslingspliktenForVederlag: () => svarplikt,
+  };
   const { standpunkter, utregning } = utregningenFraStandpunktene(
     svar,
     krav,
     paaberopelse,
-    brevetsRegler
+    svarplikt
   );
   const f = forholdet ?? svaretPaaForholdet(foer, paaberopelse);
   const forskyvning = f ? lagFraForholdet(f, f.beslutningsgrunnlag) : 0;
@@ -134,14 +146,15 @@ function oversattVederlag(
     forskyvning,
     krav,
     innsigelseneISporene(foer, svarene),
-    harGodtattSvarPaaKravet(foer, svar.spor, svar.gjelder)
+    harGodtattSvarPaaKravet(foer, svar.spor, svar.gjelder),
+    godkjent
   );
+  const s = { ...svar, ...innhold, beslutningsgrunnlag: beslutning };
   if (
-    svar.beslutningsgrunnlag.godkjenner_hele_kravet !== beslutning.godkjenner_hele_kravet ||
+    !sammenfallStemmer(s, krav) ||
     svar.beslutningsgrunnlag.maa_godtas_paa_nytt !== beslutning.maa_godtas_paa_nytt
   )
     throw new Uforstaatt('vederlagssvarets godtakelse stemmer ikke med kravet og tidligere svar');
-  const s = { ...svar, ...innhold, beslutningsgrunnlag: beslutning };
   delete s.uoversatt;
   return s;
 }

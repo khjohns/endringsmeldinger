@@ -250,6 +250,7 @@ export const NYTT_SVAR_I_VEDERLAGET = objekt(
     akseptfrist: KALENDERDAG,
     standpunkter: { type: 'array', minItems: 1 },
     regelversjon: { type: 'integer', minimum: 1 },
+    svarplikt_3412: { type: 'boolean' },
     godkjenner_hele_kravet: { type: 'boolean' },
     maa_godtas_paa_nytt: { const: true },
   },
@@ -260,6 +261,7 @@ export const NYTT_SVAR_I_VEDERLAGET = objekt(
     'paaberopelse',
     'standpunkter',
     'regelversjon',
+    'svarplikt_3412',
     'godkjenner_hele_kravet',
   ]
 );

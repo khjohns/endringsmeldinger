@@ -414,6 +414,7 @@ function lesNyttVederlagssvar(v: Data, dokument: string, sti: string): Svar {
       virkninger: [],
       linje: '',
       sammenfall: false,
+      svarplikt_3412: v.svarplikt_3412 as boolean,
       godkjenner_hele_kravet: v.godkjenner_hele_kravet as boolean,
       ...(v.maa_godtas_paa_nytt === true ? { maa_godtas_paa_nytt: true } : {}),
       innsigelser_lest_med: [],

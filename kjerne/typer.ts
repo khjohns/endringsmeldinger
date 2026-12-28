@@ -220,6 +220,7 @@ export type Standpunkt =
       art: 'beloep';
       resultat: Vederlagsresultat;
       godkjent?: number;
+      rekkefolge?: Vederlagsvilkaar[];
       hvisForSent?: number | 'gjelder_ikke';
       staarIgjen?: string;
       /** Byggherren mener at posten skal bli 0 kr, og avslår ikke kravet (EO-U73 ledd 2). */
@@ -678,6 +679,16 @@ export type Formutfall =
     }
   | { form: 'avslaatt' | 'tapt' | 'ikke_sagt'; staar_igjen?: string };
 
+/** VS-U158, VS-U160: «annen» gjelder oppgjørsformen, «avslag» gjelder justeringen av enhetsprisene. */
+export const VEDERLAGSVILKAAR = ['34.1.2', '34.1.3', '34.3.3', 'annen', 'avslag'] as const;
+export type Vederlagsvilkaar = (typeof VEDERLAGSVILKAAR)[number];
+
+/** VS-U165, OV-U155: vilkårene foran leddet faller bort, resten fører fram. */
+export type Vederlagsledd<T = number> = {
+  foererFram: Vederlagsvilkaar[];
+  foererIkkeFram: Vederlagsvilkaar[];
+} & ({ beloep: T; oppgjoer?: never } | { oppgjoer: Formutfall; beloep?: never });
+
 /** Ett lag i raden for en post i utregningen. Uten `beloep` når tilbudet ikke er akseptert (KA-U72). */
 export interface Utregningslag {
   lag: number;
@@ -689,6 +700,7 @@ export interface Utregningslag {
  * Raden for kravposten `gjelder` i utregningen, med ett element per lag (OV-U31, KA-U57 (e)).
  */
 export interface Utregningsrad {
+  ledd: Vederlagsledd[];
   gjelder: string;
   lag: Utregningslag[];
 }
@@ -1154,6 +1166,8 @@ export interface Beslutningsgrunnlag {
   /** Svaret godkjenner hele kravet, så partene er enige uten aksept (GR-U7, GR-U10). */
   sammenfall: boolean;
   godkjenner_hele_kravet?: boolean;
+  /** MM-U79: måtte byggherren svare på punkt 34.1.2 da vederlagssvaret ble sendt? */
+  svarplikt_3412?: boolean;
   maa_godtas_paa_nytt?: true;
   /**
    * GR-U12: appens vurdering av om § 32.2 gjaldt, etter reglene og

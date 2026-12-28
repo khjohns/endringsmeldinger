@@ -21,7 +21,10 @@ import {
   iSporet,
 } from './byggeklosser.ts';
 import { FRYSING_I_FORHOLDET } from '../spor/forhold/frysing.ts';
-import { FRYSING_I_VEDERLAGET } from '../spor/vederlag/frysing.ts';
+import {
+  FRYSING_I_VEDERLAGET,
+  standpunkteneGodkjennerVederlaget,
+} from '../spor/vederlag/frysing.ts';
 import { FRYSING_I_FRISTEN } from '../spor/frist/frysing.ts';
 import type {
   Enighetsgrunnlag,
@@ -194,6 +197,14 @@ export function sammenfallet(
  */
 export function sammenfallStemmer(svar: Svar, krav: Krav | undefined): boolean {
   const { sammenfall, virkninger } = svar.beslutningsgrunnlag;
+  if (svar.spor === 'vederlag' && svar.beslutningsgrunnlag.godkjenner_hele_kravet !== undefined) {
+    const godkjent =
+      !avvisesPrinsipalt(svar, virkninger) && standpunkteneGodkjennerVederlaget(svar, virkninger);
+    return (
+      svar.beslutningsgrunnlag.godkjenner_hele_kravet === godkjent &&
+      sammenfall === (godkjent && !svar.beslutningsgrunnlag.maa_godtas_paa_nytt)
+    );
+  }
   const godkjenner = godkjennerHeleKravet(svar, virkninger);
   if (svar.beslutningsgrunnlag.godkjenner_hele_kravet === true && !sammenfall) return godkjenner;
   if (sammenfall || !godkjenner) return sammenfall === godkjenner;

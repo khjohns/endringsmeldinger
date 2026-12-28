@@ -12,18 +12,15 @@ import {
   type Vederlagsresultat,
 } from './typer.ts';
 import { UgyldigVurdering } from './feil.ts';
-import {
-  beloepILaget,
-  denAndreRegelen,
-  justerteEnhetspriser,
-  METODER,
-} from '../spor/vederlag/format.ts';
+import { denAndreRegelen, justerteEnhetspriser, METODER } from '../spor/vederlag/format.ts';
 import {
   etterBeregningsregel,
   MENER_OM_VARSELET,
   type MenerOmVarselet,
   type Oppgjoersform,
   type Formutfall,
+  type Vederlagsvilkaar,
+  type Vederlagsledd,
   type Kravpostvarsel,
   type Vederlagsvarselhjemmel,
 } from '../typer.ts';
@@ -108,6 +105,7 @@ export interface Postlag {
 export interface Postresultat {
   post: Postsvar;
   krevd: Oere;
+  ledd: Vederlagsledd<Oere>[];
   /**
    * Ett element per lag i sporet, i rekkefølge. Det siste er det byggherren godkjenner uten
    * begrensningen etter § 34.1.3 (OV-U26). Arbeidsvalg 1 i spørsmålsfila 09.11 for #1663.
@@ -314,7 +312,10 @@ export function formrekkefolgen(
 }
 
 /** Ledd med oppgjørsform, i rekkefølgen i VS-U146 punkt 15, VS-U158 og VS-U160. */
-function formleddene(post: Kravpostsvar, hovedinnsigelse: boolean): Postlag[] {
+function formleddene(
+  post: Kravpostsvar,
+  ordne: OrdneForm
+): { vilkaar: Vederlagsvilkaar[]; utfall: Formutfall[] } {
   const r = post.beregningsregel;
   const justeringen: Justeringssvar = {
     justert: r?.justert === true,
@@ -340,7 +341,7 @@ function formleddene(post: Kravpostsvar, hovedinnsigelse: boolean): Postlag[] {
     avslaarJusteringen({ ...justeringen, godtar: r?.justering }) &&
     (!annen || subsidiaert) &&
     (v6 || v7);
-  const ledd = formrekkefolgen(subsidiaert, avslag, v6, v7);
+  const ledd = ordne(post.gjelder, subsidiaert, avslag, v6, v7);
   const gir = (vilkaar: string[]): Formutfall => {
     const form =
       annen && (!subsidiaert || vilkaar.includes('annen'))
@@ -358,56 +359,65 @@ function formleddene(post: Kravpostsvar, hovedinnsigelse: boolean): Postlag[] {
     ...ledd.map((_, i) => gir(ledd.slice(i))),
     avslag ? { form: 'ikke_sagt' as const } : gir([]),
   ];
-  if (hovedinnsigelse)
-    utfall.unshift(
-      post.staar_igjen ? { ...utfall[0]!, staar_igjen: post.staar_igjen } : { form: 'tapt' }
-    );
-  return utfall.map((oppgjoer, i) => ({
-    lag: i + 1,
-    oppgjoer,
-    beloep: oppgjoer.form === 'tapt' ? NULL_OERE : null,
-  }));
+  return { vilkaar: ledd.map(vilkaarForForm), utfall };
 }
+
+type OrdneForm = (post: string, ...valg: Parameters<typeof formrekkefolgen>) => Formvilkaar[];
+
+export const vilkaarForForm = (v: Formvilkaar): Exclude<Vederlagsvilkaar, '34.1.2'> =>
+  v === 'V6' ? '34.1.3' : v === 'V7' ? '34.3.3' : v;
 
 /** Leddet gir ikke totalentreprenøren noe for kravposten. */
 export const girIkkeOppgjoer = (o: Formutfall | undefined): boolean =>
   o?.form === 'tapt' || (o?.form === 'avslaatt' && o.staar_igjen === undefined);
 
-/** Beløpene i leddene for hver kravpost (VS-U165). */
-function postresultater(svar: Vederlagssvar, p: Preklusjon): Postresultat[] {
+/** OV-U155, VS-U164 og #3631: et tomt felt betyr tapt, et oppgitt null er et beløp. */
+function postresultater(svar: Vederlagssvar, p: Preklusjon, ordne: OrdneForm): Postresultat[] {
   return svar.poster.map((post) => {
-    const hovedinnsigelse =
-      p.hovedkrav && !(erKravpost(post) && post.hvis_for_sent === 'gjelder_ikke');
-    const foerste = hovedinnsigelse ? 2 : 1;
-    if (erKravpost(post) && !fastSum(post))
-      return { post, krevd: beloep(post.krevd)!, lag: formleddene(post, hovedinnsigelse) };
-    const antall = foerste + Number(begrensningPaaberopt(post));
     const krevd = beloep(post.krevd)!;
-    const godkjent = beregnGodkjentBeloep(post.vurdering, krevd, beloep(post.godkjent_beloep));
-    const begrenset =
-      erKravpost(post) && begrensningPaaberopt(post)
-        ? { begrenset: beloep(post.begrenset_beloep) ?? NULL_OERE }
-        : {};
-    const lag: Postlag[] = Array.from({ length: antall }, (_, i) => ({
-      lag: i + 1,
-      beloep: beloepILaget(
-        {
-          godkjent,
-          ...begrenset,
-          ...(erKravpost(post) && p.hovedkrav
-            ? {
-                hvisForSent:
-                  post.hvis_for_sent === 'gjelder_ikke'
-                    ? ('gjelder_ikke' as const)
-                    : (beloep(post.hvis_for_sent) ?? NULL_OERE),
-              }
-            : {}),
-        },
-        foerste,
-        i + 1
-      ),
-    }));
-    return { post, krevd, lag };
+    const vilkaar: Vederlagsvilkaar[] = [];
+    const utfall: (Oere | Formutfall)[] = [];
+    const utenFastSum = erKravpost(post) && !fastSum(post);
+    if (utenFastSum) {
+      const form = formleddene(post, ordne);
+      vilkaar.push(...form.vilkaar);
+      utfall.push(...form.utfall);
+    } else {
+      if (erKravpost(post) && begrensningPaaberopt(post)) {
+        vilkaar.push('34.1.3');
+        utfall.push(beloep(post.begrenset_beloep) ?? NULL_OERE);
+      }
+      utfall.push(beregnGodkjentBeloep(post.vurdering, krevd, beloep(post.godkjent_beloep)));
+    }
+    if (p.hovedkrav) {
+      const tall = erKravpost(post) ? post.hvis_for_sent : undefined;
+      if (tall !== 'gjelder_ikke') {
+        vilkaar.unshift('34.1.2');
+        const foerste = utfall[0]!;
+        utfall.unshift(
+          erKravpost(post) && post.staar_igjen && typeof foerste !== 'bigint'
+            ? { ...foerste, staar_igjen: post.staar_igjen }
+            : (beloep(tall) ?? { form: 'tapt' })
+        );
+      }
+    }
+    const ledd = utfall.map(
+      (verdi, i): Vederlagsledd<Oere> => ({
+        foererFram: vilkaar.slice(i),
+        foererIkkeFram: vilkaar.slice(0, i),
+        ...(typeof verdi === 'bigint' ? { beloep: verdi } : { oppgjoer: verdi }),
+      })
+    );
+    return {
+      post,
+      krevd,
+      ledd,
+      lag: ledd.map(({ beloep, oppgjoer }, i) => ({
+        lag: i + 1,
+        beloep: beloep ?? (oppgjoer?.form === 'tapt' ? NULL_OERE : null),
+        ...(utenFastSum ? { oppgjoer } : {}),
+      })),
+    };
   });
 }
 
@@ -595,18 +605,59 @@ export function kontroller(svar: Vederlagssvar, regler: Varslingsplikt): void {
 }
 
 /** Regn ut svaret av postene. Kaster `UgyldigVurdering` når svaret ikke er helt (B-13). */
-export function beregnVederlag(svar: Vederlagssvar, regler: Varslingsplikt): Vederlagsberegning {
+export function beregnVederlag(
+  svar: Vederlagssvar,
+  regler: Varslingsplikt,
+  rekkefolge = formrekkefolgen
+): Vederlagsberegning {
+  return utledVederlag(svar, regler, (_, ...valg) => rekkefolge(...valg));
+}
+
+/** MM-U79: kontroller brevets vilkår mot standpunktene, uten å stille nye spørsmål til et sendt svar. */
+export function lesVederlag(
+  svar: Vederlagssvar,
+  rekkefolger: ReadonlyMap<string, Vederlagsvilkaar[]>,
+  svarplikt: boolean
+): Vederlagsberegning {
+  const ordne: OrdneForm = (post, annen, avslag, v6, v7) => {
+    const gjelder: Record<Formvilkaar, boolean> = { annen, avslag, V6: v6, V7: v7 };
+    const vilkaar = (Object.keys(gjelder) as Formvilkaar[]).filter((v) => gjelder[v]);
+    const plass = (v: Formvilkaar) => rekkefolger.get(post)!.indexOf(vilkaarForForm(v));
+    return vilkaar.sort((a, b) => plass(a) - plass(b));
+  };
+  const resultat = utledVederlag(
+    svar,
+    { gjelderVarslingspliktenForVederlag: () => svarplikt },
+    ordne
+  );
+  for (const { post, ledd } of resultat.poster) {
+    const navn = postnoekkel(post);
+    const lagret = rekkefolger.get(navn)!;
+    const vilkaar = ledd[0]!.foererFram;
+    if (lagret.length !== vilkaar.length || lagret.some((v, i) => v !== vilkaar[i]))
+      throw new UgyldigVurdering({
+        [navn + '.rekkefolge']: 'stemmer ikke med vilkårene for kravposten',
+      });
+  }
+  return resultat;
+}
+
+function utledVederlag(
+  svar: Vederlagssvar,
+  regler: Varslingsplikt,
+  ordne: OrdneForm
+): Vederlagsberegning {
   kontroller(svar, regler);
   const p = beregnPreklusjon(svar);
-  const alle = postresultater(svar, p);
+  const alle = postresultater(svar, p, ordne);
   const krevd = sum(alle.map((r) => r.krevd));
   // OV-U31, OV-U73: det første og det siste laget; en post uten fast beløp regnes ikke med.
-  const iLaget = (i: number) => alle.map((r) => r.lag.at(i)!.beloep);
+  const iLaget = (i: number) => alle.map((r) => r.ledd.at(i)!.beloep);
   const [foerste, siste] = [iLaget(0), iLaget(-1)];
   const harOppgjoer = (i: number) =>
     alle.some((r) => {
-      const lag = r.lag.at(i)!;
-      return lag.beloep === null && !girIkkeOppgjoer(lag.oppgjoer);
+      const ledd = r.ledd.at(i)!;
+      return ledd.oppgjoer !== undefined && !girIkkeOppgjoer(ledd.oppgjoer);
     });
   const totalGodkjent = sum(foerste.map((b) => b ?? NULL_OERE));
   // HF-U5: ikke «godkjent» når byggherren ikke aksepterer oppgjørsformen, bestrider justeringen
@@ -627,7 +678,7 @@ export function beregnVederlag(svar: Vederlagssvar, regler: Varslingsplikt): Ved
             (p.hovedkrav && !(erKravpost(post) && post.hvis_for_sent === 'gjelder_ikke')))
         )
     );
-  const visSubsidiaert = alle.some((r) => r.lag.length > 1);
+  const visSubsidiaert = alle.some((r) => r.ledd.length > 1);
   const uten = sum(siste.map((b) => b ?? NULL_OERE));
   return {
     beregnings_resultat: resultatAvBeloep(

@@ -8,6 +8,7 @@ import { beloep, UgyldigBeloep, type Oere } from '../../regler/beloep.ts';
 import {
   avslaarJusteringen,
   formrekkefolgen,
+  vilkaarForForm,
   girIkkeOppgjoer,
   type Formvilkaar,
 } from '../../regler/vederlag.ts';
@@ -40,6 +41,8 @@ import {
   type Svar,
   type VarselOmVederlaget,
   type Vederlagsutregning,
+  type Vederlagsvilkaar,
+  VEDERLAGSVILKAAR,
 } from '../../typer.ts';
 
 /**
@@ -247,6 +250,11 @@ export const STANDPUNKT_I_VEDERLAGET: Record<'beloep' | 'oppgjoersform' | 'juste
     {
       ...artfelt('beloep'),
       beloep: { type: 'number', minimum: 0 },
+      rekkefolge: {
+        type: 'array',
+        minItems: 1,
+        items: { enum: [...VEDERLAGSVILKAAR] },
+      },
       blir_null: { const: true },
       staar_igjen: { type: 'string', minLength: 1 },
       hvis_for_sent: { anyOf: [{ type: 'number', minimum: 0 }, { const: 'gjelder_ikke' }] },
@@ -456,28 +464,6 @@ export function fasteBeloepISvaret(svar: Pick<Svar, 'standpunkter'>): FasteBeloe
   };
 }
 
-/**
- * OV-U27, VS-U5, OV-U22, KA-U72: beløpet en post har i laget `lag`, når `foerste` er det første
- * laget etter påberopelsen etter § 34.1.2: 0 kr i laget for påberopelsen, beløpet etter
- * begrensningen etter § 34.1.3 i laget etter den, og ellers det byggherren godkjenner for posten.
- * `begrenset` står bare når begrensningen rammer posten, og et beløp er `null` når posten ikke
- * har et fast beløp (OV-U106). Utregningen regner lagene med den (`postresultater`), og enigheten
- * leser det første laget (`prinsipaltIVederlaget`).
- */
-export function beloepILaget(
-  post: { godkjent: Oere | null; begrenset?: Oere | null; hvisForSent?: Oere | 'gjelder_ikke' },
-  foerste: number,
-  lag: number
-): Oere | null {
-  if (lag < foerste)
-    return post.hvisForSent === 'gjelder_ikke'
-      ? post.begrenset !== undefined
-        ? post.begrenset
-        : post.godkjent
-      : (post.hvisForSent ?? 0n);
-  return lag === foerste && post.begrenset !== undefined ? post.begrenset : post.godkjent;
-}
-
 /** Utregningen i et svar på vederlaget. */
 export const utregningIVederlaget = (utregning: Record<string, unknown>): Vederlagsutregning =>
   utregning as unknown as Vederlagsutregning;
@@ -618,6 +604,9 @@ function standpunktIVederlaget(
       return {
         id,
         art,
+        rekkefolge:
+          (e.rekkefolge as Vederlagsvilkaar[] | undefined) ??
+          vederlag.poster?.find((p) => p.gjelder === e.gjelder)?.ledd[0]?.foererFram,
         resultat: vederlag.subsidiaert_resultat ?? vederlag.resultat ?? 'delvis_godkjent',
         ...('beloep' in e ? { godkjent: e.beloep as number } : {}),
         ...(e.blir_null ? { blirNull: true } : {}),
@@ -859,19 +848,26 @@ function formvilkaaret(s: Standpunkt): Formvilkaar | null {
  * i `kontrollerVederlagsstandpunktene`, som bare er en annen når byggherren avslår justeringen (VS-U158, VS-U160).
  */
 function iRekkefolgen(standpunkter: Standpunkt[]): Standpunkt[] {
-  const rekke = formrekkefolgen(true, true, true, true);
-  const plassen = (s: Standpunkt) => {
-    const vilkaaret = formvilkaaret(s);
-    return vilkaaret === null ? rekke.length : rekke.indexOf(vilkaaret);
-  };
   const postene = new Map<string | null, Standpunkt[]>();
   for (const s of standpunkter) {
     const post = erHovedvarselet(s) || !('gjelder' in s) ? null : s.gjelder;
     postene.set(post, [...(postene.get(post) ?? []), s]);
   }
-  return [...postene.values()].flatMap((sine) =>
-    avslaarJusteringenISvaret(sine) ? [...sine].sort((a, b) => plassen(a) - plassen(b)) : sine
-  );
+  return [...postene.values()].flatMap((sine) => {
+    if (!avslaarJusteringenISvaret(sine)) return sine;
+    // MM-U79: mangler rekkefølgen på beløpet, har posten ingen vilkår.
+    const bel = sine.find((s) => s.art === 'beloep');
+    const rekke = bel
+      ? (bel.rekkefolge ?? [])
+      : formrekkefolgen(true, true, true, true).map(vilkaarForForm);
+    const plassen = (s: Standpunkt) => {
+      const v = formvilkaaret(s);
+      if (v === null) return rekke.length + 1;
+      const i = rekke.indexOf(vilkaarForForm(v));
+      return i < 0 && v !== 'annen' ? rekke.length : i;
+    };
+    return [...sine].sort((a, b) => plassen(a) - plassen(b));
+  });
 }
 
 /** Det som er vederlagets eget i lesingen av svaret (`SVARLESING` i `format/leser.ts`). */

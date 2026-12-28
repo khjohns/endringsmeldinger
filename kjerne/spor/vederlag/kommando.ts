@@ -50,6 +50,7 @@ import {
   varselhjemmel,
   varslenePostenTrenger,
   vederlagsinnhold,
+  utregningIVederlaget,
   type Vederlagsvarsel,
 } from './format.ts';
 import { erKalenderdato, feilI, lagredeVarselIder, objekt } from '../../format/skjema.ts';
@@ -1213,17 +1214,27 @@ export const SKRIVING_I_VEDERLAGET = {
   svaret: (svar) => {
     const standpunkter = svar.standpunkter as Data[];
     if (!standpunkter.some((s) => s.art === 'beloep')) return svar;
-    const innhold = { ...svar };
+    const { poster } = utregningIVederlaget(svar.utregning as Data);
+    const innhold: Data = {
+      ...svar,
+      standpunkter: standpunkter.map((s) => {
+        if (s.art !== 'beloep') return s;
+        const rekkefolge = poster?.find((p) => p.gjelder === s.gjelder)?.ledd[0]!.foererFram;
+        return rekkefolge?.length ? { ...s, rekkefolge } : s;
+      }),
+    };
     delete innhold.utregning;
     delete innhold.beslutningsgrunnlag;
     const {
       regelversjon,
+      svarplikt_3412: svarplikt,
       godkjenner_hele_kravet: godkjennerHeleKravet,
       maa_godtas_paa_nytt: maaGodtas,
     } = svar.beslutningsgrunnlag as Data;
     return {
       ...innhold,
       regelversjon,
+      svarplikt_3412: svarplikt,
       godkjenner_hele_kravet: godkjennerHeleKravet,
       ...(maaGodtas ? { maa_godtas_paa_nytt: maaGodtas } : {}),
     };

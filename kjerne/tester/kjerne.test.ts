@@ -1509,6 +1509,10 @@ describe('§ 34.1.2 leses av regelsettet i standpunktet og i utregningen (#490)'
       poster: [
         {
           gjelder: kravposterI(krav)[0].id,
+          ledd: [
+            { foererFram: ['34.1.2'], foererIkkeFram: [], oppgjoer: { form: 'tapt' } },
+            { foererFram: [], foererIkkeFram: ['34.1.2'], beloep: 100000 },
+          ],
           lag: [
             { lag: 1, beloep: 0 },
             { lag: 2, beloep: 100000 },

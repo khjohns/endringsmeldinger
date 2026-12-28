@@ -616,8 +616,14 @@ it('endret rekkefølge for avslag og innsigelse endrer ikke det sendte svaret (M
     const nytt = uavklartOppgjoer().s.u().spor.vederlag.gjeldendeSvar!;
     const rekkefoelge = (v: typeof foer) => utregningIVederlaget(v.utregning).poster[0]!.lag;
     expect(rekkefoelge(nytt)).not.toEqual(rekkefoelge(foer));
+    const vilkaar = (v: typeof foer) =>
+      utregningIVederlaget(v.utregning).poster[0]!.ledd[0]!.foererFram;
+    expect(vilkaar(foer)).toEqual(['avslag', '34.3.3']);
+    expect(vilkaar(nytt)).toEqual(['34.3.3', 'avslag']);
+    endret.mockClear();
     const etter = utledJournal(journal, KJERNE);
     expect(etter.forstaatt).toBe(true);
+    expect(endret).not.toHaveBeenCalled();
     expect.soft(etter.spor.vederlag.gjeldendeSvar).toEqual(foer);
     const lest = etter.journal.at(-1);
     expect(lest?.art === 'dokument' && lest.dokument.brevtekst).toEqual(svarbrev.data.brevtekst);

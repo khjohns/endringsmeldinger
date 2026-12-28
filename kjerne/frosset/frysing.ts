@@ -16,7 +16,12 @@ import {
   INGEN_INNSIGELSER,
   type InnsigelseneISporene,
 } from './standpunkt.ts';
-import { gjelderVarslingsplikten, type Svarinnhold, type Svarvurdering } from './byggeklosser.ts';
+import {
+  gjelderVarslingsplikten,
+  hjemmelenGjelder,
+  type Svarinnhold,
+  type Svarvurdering,
+} from './byggeklosser.ts';
 import { beslutningslinje } from './linje.ts';
 import type { Beslutningsgrunnlag, Krav, Spor } from '../typer.ts';
 import { forholdsstandpunkter, godkjennerEndringen } from '../spor/forhold/frysing.ts';
@@ -40,11 +45,15 @@ export function beslutningsgrunnlag(
   forskyvning: number,
   kravet?: Krav | null,
   foer: InnsigelseneISporene = INGEN_INNSIGELSER,
-  harGodtatt = false
+  harGodtatt = false,
+  godkjentVedSending?: boolean
 ): Beslutningsgrunnlag {
   const staar = innsigelserSvaretLesesMed(svar, kravet, foer[svar.spor]);
   const v = virkninger(svar, paaberopelse, regler, forskyvning, staar);
-  const godkjenner = sammenfallet(svar, v, staar) && !tierOmUavklart(svar, kravet, foer.uavklart);
+  // MM-U79: sammenfallStemmer kontrollerer den lagrede godkjenningen mot standpunktene.
+  const godkjenner =
+    godkjentVedSending ??
+    (sammenfallet(svar, v, staar) && !tierOmUavklart(svar, kravet, foer.uavklart));
   return {
     regelversjon: regler.versjon,
     virkninger: v,
@@ -55,6 +64,9 @@ export function beslutningsgrunnlag(
           godkjenner_hele_kravet: godkjenner,
           ...(godkjenner && harGodtatt ? { maa_godtas_paa_nytt: true as const } : {}),
         }
+      : {}),
+    ...(svar.standpunkter.some((p) => p.art === 'beloep')
+      ? { svarplikt_3412: hjemmelenGjelder('34.1.2', paaberopelse, regler) }
       : {}),
     innsigelser_lest_med: staar,
     ...(svar.spor === 'forhold'
