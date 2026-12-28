@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { tilstandenIVederlaget } from '../spor/vederlag/utledning.ts';
 import { enighetensVirkning, kraveneErAvgjort } from '../utledning/predikater.ts';
-import { sakslinjen } from '../utledning/visning.ts';
+import { betegnelse, enighetene, sakslinjen } from '../utledning/visning.ts';
 import { telling } from '../utledning/telling.ts';
 import { KJERNE } from '../versjon.ts';
 import {
@@ -353,4 +353,43 @@ it('gjeldende krav telles én gang, også etter aksept, uten trukne og bortfalte
   expect(linjen(s).svar?.venter_paa_tilbud).toBeUndefined();
   expect(linjen(s).enighet?.virkning).toBe('uten_virkning');
   expect(linjen(s).kravet_staar).toBe(false);
+});
+
+it.each([false, true])(
+  'godtatt avslag etter svar på to poster, vederlaget godtatt: %s (MM-U30, MM-U78, OV-U144)',
+  (godtatt) => {
+    const s = paaberopt();
+    forhold(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: true });
+    s.send('TE', vederlagskrav([FAST, spunt]));
+    svarVederlag(s, { P1: DELVIS, P2: FULLT });
+    if (godtatt) godta(s);
+    const svarId = s.u().spor.vederlag.gjeldendeSvar!.id;
+    const navn = godtatt ? 'enige' : 'byggherren_har_svart';
+    expect(betegnelse(s.u(), 'vederlag')).toBe(navn);
+    expect(enighetensVirkning(s.u(), 'vederlag')).toBe(godtatt ? 'betinget' : null);
+
+    godta(s, 'forhold');
+    const u = s.u();
+    expect(tilstander(s)).toEqual(['bortfalt', 'bortfalt']);
+    expect(enighetensVirkning(u, 'vederlag')).toBeNull();
+    expect(linjen(s)).toMatchObject({ betegnelse: 'falt_bort', kravet_staar: false });
+    expect(enighetene(u, 'vederlag')).toMatchObject(
+      godtatt ? [{ svar: { id: svarId }, virkning: 'uten_virkning' }] : []
+    );
+    expect(betegnelse(u, 'vederlag')).toBe(navn);
+  }
+);
+
+it('nytt krav med samme post etter trekk arver ikke enigheten (OV-U144 punkt 3, KA-U75)', () => {
+  const s = svarMedForhold('avslaatt', true).s;
+  const [post] = postene(s);
+  godta(s);
+  expect(betegnelse(s.u(), 'vederlag')).toBe('enige');
+  s.send('TE', { type: 'trekk', spor: 'vederlag' });
+  expect(betegnelse(s.u(), 'vederlag')).toBe('trukket');
+  expect(enighetensVirkning(s.u(), 'vederlag')).toBeNull();
+  s.send('TE', vederlagskrav([{ ...FAST, id: post!.id }]));
+  expect(tilstander(s)).toEqual(['ubesvart']);
+  expect(betegnelse(s.u(), 'vederlag')).toBe('venter_paa_svar');
+  expect(enighetene(s.u(), 'vederlag')).toEqual([]);
 });
