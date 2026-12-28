@@ -15,6 +15,7 @@
   import { fokuser } from './mangler';
   import { FORHOLDSSVAR, SKJEMA } from './tekster';
   import TidligereInnsigelse from './TidligereInnsigelse.svelte';
+  import Knapperad from './Knapperad.svelte';
   import Valg from './Valg.svelte';
 
   let {
@@ -31,6 +32,7 @@
     mot = $bindable([]),
     aapen = false,
     sagtFoer = null,
+    kompakt = false,
     lett = false,
     feil = null,
     overskrift,
@@ -59,6 +61,7 @@
     aapen?: boolean;
     /** Byggherrens svar på varselet i et tidligere brev, når de ikke hadde en innsigelse. */
     sagtFoer?: string | null;
+    kompakt?: boolean;
     lett?: boolean;
     feil?: string | null;
     /** Id-en til overskriften, som skiller like lenker for skjermleseren (#3338). */
@@ -97,20 +100,39 @@
   <div class="varselet" class:lett>
     {@render foran?.()}
     <TidligereInnsigelse id={`${navn}-foer`} {innsigelsene} {tittel} />
-    <Valg
-      {navn}
-      {spoersmaal}
-      {hjelp}
-      valg={kanVelges.map((verdi) => ({ verdi, tekst: svarene[verdi] }))}
-      bind:verdi={svaret}
-      stablet
-      {lett}
-      {valgfri}
-      beskrevetAv={[innsigelsene.length ? `${navn}-foer` : undefined, beskrevetAv]
-        .filter(Boolean)
-        .join(' ') || undefined}
-      {feil}
-    />
+    {#if kompakt}
+      <Knapperad
+        {navn}
+        {spoersmaal}
+        {hjelp}
+        {valgfri}
+        {feil}
+        beskrevetAv={[innsigelsene.length ? `${navn}-foer` : undefined, beskrevetAv]
+          .filter(Boolean)
+          .join(' ') || undefined}
+        valg={kanVelges.map((verdi) => ({
+          verdi,
+          tekst: SKJEMA.korteVarselsvar[verdi],
+          lest: svarene[verdi],
+        }))}
+        bind:verdi={svaret}
+      />
+    {:else}
+      <Valg
+        {navn}
+        {spoersmaal}
+        {hjelp}
+        valg={kanVelges.map((verdi) => ({ verdi, tekst: svarene[verdi] }))}
+        bind:verdi={svaret}
+        stablet
+        {lett}
+        {valgfri}
+        beskrevetAv={[innsigelsene.length ? `${navn}-foer` : undefined, beskrevetAv]
+          .filter(Boolean)
+          .join(' ') || undefined}
+        {feil}
+      />
+    {/if}
     <!-- Den levende regionen står fra start, så teksten leses opp når den kommer. -->
     <div aria-live="polite">
       {#if frafalles}<p class="dempet">{FORHOLDSSVAR.innsigelsenFrafalles}</p>{/if}

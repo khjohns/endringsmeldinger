@@ -135,7 +135,11 @@ function stedeneIBlanketten(a: Avsnitt, { ruter }: Blankett): PunktMedBegrunnels
     return [
       ...iRaden.flatMap((r, i) => {
         const hjemmel = r.art === 'felt' && hjemmelenI(r.tillegg);
-        return hjemmel && iRaden.slice(i).some((x) => x.art === 'tallrad' && x.vilkaar)
+        // BL-20 og #3631: I svar på vederlagskrav står vilkåret over posten.
+        const egenPost =
+          hjemmel === '34.1.3' && ruter.some((x) => x.art === 'post' && x.rad === rad);
+        return hjemmel &&
+          iRaden.slice(i).some((x) => x.art === 'tallrad' && (egenPost || x.vilkaar))
           ? [
               {
                 punkt: innsigelsesnoekkel(rad.noekkel, hjemmel),

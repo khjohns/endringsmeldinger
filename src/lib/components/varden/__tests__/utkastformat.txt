@@ -1,4 +1,4 @@
-UTKASTFORMAT 4
+UTKASTFORMAT 5
 
 UtkastAv<"forholdssvar">
   art: "forholdssvar"
@@ -62,7 +62,7 @@ Postvalg
   begrenset: string
   beloep: "deler" | "hele" | "ingenting" | null
   delbeloep: string
-  form: "enhetspriser" | "godtar" | "justerte_enhetspriser" | "regningsarbeid" | null
+  form: "avslaar" | "enhetspriser" | "godtar" | "justerte_enhetspriser" | "regningsarbeid" | null
   gjelderIkke: false | true
   godtarJustering: false | null | true
   hvisForSent: string

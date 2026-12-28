@@ -85,6 +85,26 @@ describe('svaret på vederlagskravet', () => {
     expect([v.poster.P1!.form, v.poster.P2!.form]).toEqual([null, 'godtar']);
   });
 
+  it('et rent avslag på regningsarbeid følger ikke med når posten blir fast sum (#3465, OV-U115 punkt 24)', () => {
+    const regning = krav(foer, 'vederlag', {
+      kravposter: [
+        { id: p1, beskrivelse: 'Riving', oppgjoersform: 'regningsarbeid' },
+        tilbud('Stillas', 10000, p2),
+        saerskilt(5000, p3),
+      ],
+    });
+    const v = svaret();
+    foelgVederlagskravet(v, u(regning));
+    v.poster.P1!.form = 'avslaar';
+    foelgVederlagskravet(v, u(regning));
+    expect(v.poster.P1!.form).toBe('avslaar');
+    const fastSum = krav(regning, 'vederlag', {
+      kravposter: [tilbud('Riving', 100000, p1), tilbud('Stillas', 10000, p2), saerskilt(5000, p3)],
+    });
+    foelgVederlagskravet(v, u(fastSum));
+    expect(v.poster.P1!.form).toBeNull();
+  });
+
   it('et valg byggherren har tatt etter endringen, står når saken lastes på nytt', () => {
     const v = svaret();
     foelgVederlagskravet(v, u(naa));

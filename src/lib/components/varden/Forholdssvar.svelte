@@ -89,7 +89,7 @@
     foelgVarselspoersmaalet(
       valg,
       innsigelsespoersmaalet(
-        varslene.map((v) => v.id).join(' ') || varseletFoerBrevet(u, '32.2'),
+        varslene.map((v) => v.id + ' ' + v.dato).join(' ') || varseletFoerBrevet(u, '32.2'),
         motVarselet
       ),
       { omVarselet: null }

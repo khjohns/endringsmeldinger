@@ -158,10 +158,12 @@ export const muligeVarsler = (u: Utledning): MuligVarsel[] => [
   ...brevene(u).flatMap(varsleneIEtBrev),
 ];
 
-/** Det som er endret i varslene påberopelsen bygger på, fra `foer` til `naa` (VS-U146 punkt 11). */
+type DatertVarsel = { id: string; henvisning: { dato: string | null } };
+
+/** Endringer i varslene påberopelsen eller kravet bygger på (VS-U146 punkt 11). */
 export function varselendringene(
-  foer: readonly VarselIPaaberopelsen[],
-  naa: readonly VarselIPaaberopelsen[]
+  foer: readonly DatertVarsel[],
+  naa: readonly DatertVarsel[]
 ): Varselendring[] {
   const datoene = new Map(naa.map((v) => [v.id, v.henvisning.dato]));
   const byttet = foer.length !== naa.length || foer.some((v) => !datoene.has(v.id));

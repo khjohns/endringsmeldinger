@@ -628,6 +628,8 @@ export const innsigelserAaSvarePaa = (
 
 /** Byggherrens tidligere innsigelse ved varselet eller kravposten `gjelder`, som svarskjemaet viser (#3454). */
 export interface TidligereInnsigelse extends UavklartFoer {
+  /** Det siste standpunktet til nettopp dette varselet, adskilt fra første innsigelse (VS-U146 punkt 13–14). */
+  sist?: { dokument: string; sendt: string; mener: Innsigelseskilde['ment'] };
   /** `vises`: innsigelsen gjelder ikke varselet eller kravposten (VS-U137 punkt 5 og 6). */
   utfall: Vurderingen['utfall'] | 'vises';
   /** Det «i tide» i svaret gjør med innsigelsen (VS-U137 punkt 12), eller `null` når det ikke endrer den. */
@@ -672,12 +674,20 @@ function innsigelseneFraFoer(
       !iBruk.some((y) => sammeInnsigelse(x, y)) &&
       sagt.findIndex((y) => erInnsigelse(y) && sammeInnsigelse(x, y)) === i
   );
+  const sisteStandpunkt = (gjort: Uttalelsen): TidligereInnsigelse['sist'] => {
+    const { s, dag } = gjort.sist;
+    const x = standpunktetTil(s, gjort);
+    return s.spor !== 'frist' && x?.art === 'rettidighet' && !x.iTide
+      ? { dokument: s.dokument, sendt: dag, mener: x.mener ?? 'for_sent' }
+      : undefined;
+  };
   const vist = (
     v: Varselet & { gjelder: string },
     gjort: Uttalelsen,
     utfall: TidligereInnsigelse['utfall']
   ): TidligereInnsigelse => ({
     ...innsigelsen(v, gjort),
+    sist: sisteStandpunkt(gjort),
     utfall,
     // Som `erGittOpp`.
     iTideBetyr:

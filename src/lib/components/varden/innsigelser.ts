@@ -9,6 +9,7 @@ import {
   type Spor,
   type Standpunkt,
 } from '#kjerne/typer.ts';
+import { endredeVarselstandpunkter } from '#kjerne/utledning/visning.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
   innsigelsenSomHindrer,
@@ -81,7 +82,7 @@ export function oppgivelsen(
   if (s.art !== 'rettidighet') return null;
   const gjelder = erKravpostvarselhjemmel(s.hjemmel) ? s.gjelder : undefined;
   const x = innsigelsenSomGisOpp(s.iTide, innsigelseneVed(innsigelsene, s.hjemmel, gjelder));
-  return x && oppgivelsestekst(s.hjemmel, x.brev, true);
+  return x && oppgivelsestekst(s.hjemmel, x.sist?.brev ?? x.brev, true, undefined, x.sist?.mener);
 }
 
 /**
@@ -96,7 +97,12 @@ export function varselsvalget(
   const ved = innsigelseneVed(innsigelsene, hjemmel);
   const iTide = medInnsigelsen(valgt, ved);
   const x = innsigelsenSomGisOpp(iTide, ved);
-  return { innsigelsene: ved, iTide, oppgivelse: x && oppgivelsestekst(hjemmel, x.brev, true) };
+  return {
+    innsigelsene: ved,
+    iTide,
+    oppgivelse:
+      x && oppgivelsestekst(hjemmel, x.sist?.brev ?? x.brev, true, undefined, x.sist?.mener),
+  };
 }
 
 /**
@@ -107,6 +113,9 @@ export function varselsvalget(
 export const varsleneSomVelgesPaaNytt = (u: Utledning, spor: Spor, dokument: string): Set<string> =>
   new Set([
     ...(spor === 'vederlag' ? innsigelsenGjelderIkke(u, dokument).keys() : []),
+    ...endredeVarselstandpunkter(u, spor, dokument).map(({ hjemmel, post }) =>
+      post === null ? hjemmel : hjemmel === '34.1.3' ? `34.1.3:${post}` : post
+    ),
     ...tidligereInnsigelser(u, spor)
       .filter((x) => x.utfall !== 'vises')
       .map((x) => (erKravpostvarselhjemmel(x.hjemmel) ? x.gjelder : x.hjemmel)),

@@ -71,7 +71,8 @@ import {
 } from './predikater.ts';
 import { gjeldendeDokumenter } from './dokumentene.ts';
 import type { DokumentISaken, Enighet, Utledning } from './typer.ts';
-import { varseletFoerBrevet } from './varslene.ts';
+import { varseletFoerBrevet, varselIdEtter3412, varsleneForVederlagskravet } from './varslene.ts';
+import { varselendringene } from '../spor/forhold/utledning.ts';
 import {
   SPOR,
   VARSELSPOR,
@@ -300,6 +301,39 @@ export const vederlagssvaretIBrevet = (u: Utledning, dokument: string): Svar | u
  * `svaretGjelder`, eller det gjeldende kravet.
  */
 export { tidligereInnsigelser as innsigelseneVedVarslene } from './innsigelser.ts';
+
+/**
+ * Standpunktene som gjelder andre varsler eller datoer enn da svaret ble sendt (VS-U146 punkt 11–12).
+ * Ett standpunkt gjelder alle varslene etter samme bestemmelse på posten.
+ */
+export function endredeVarselstandpunkter(u: Utledning, spor: Spor, dokument: string) {
+  const svar = u.spor[spor].svar.find((s) => s.dokument === dokument);
+  if (!svar || spor === 'frist') return [];
+  if (spor === 'forhold')
+    return u.svar[svar.id]?.varselendringer.length
+      ? [{ hjemmel: '32.2' as const, post: null }]
+      : [];
+  const krav = u.spor.vederlag.gjeldendeKrav;
+  if (!krav) return [];
+  const poster = kravposterI(krav);
+  const vedSvaret = u.varsleneVedSvaret[svar.id] ?? [];
+  return svar.standpunkter.flatMap((x) => {
+    if (x.art !== 'rettidighet' || !x.iTide) return [];
+    const hjemmel = x.hjemmel;
+    const post = hjemmel === '34.1.2' ? null : x.gjelder;
+    const foer = vedSvaret
+      .filter((v) => v.hjemmel === hjemmel && v.post === post && v.varsel !== post)
+      .map((v) => ({ id: v.varselId ?? v.varsel, henvisning: { dato: v.sendt } }));
+    const naa =
+      hjemmel === '34.1.2'
+        ? varsleneForVederlagskravet(u, krav).map((v) => ({
+            id: varselIdEtter3412(v),
+            henvisning: { dato: v.dato },
+          }))
+        : (poster.find((p) => p.id === post)?.varsler?.filter((v) => v.hjemmel === hjemmel) ?? []);
+    return varselendringene(foer, naa).length ? [{ hjemmel, post }] : [];
+  });
+}
 
 /**
  * Kravpostene byggherrens svar i brevet `dokument` sier at innsigelsen for en annen kravpost ikke gjelder

@@ -50,8 +50,14 @@ const NEVNER_VARSELET: ReadonlySet<Innsigelseshjemmel> = new Set([
  */
 export const innsigelsesordene = (
   hjemmel: Innsigelseshjemmel,
-  { post, henvisning = false }: { post?: string; henvisning?: boolean } = {}
+  {
+    post,
+    henvisning = false,
+    mener = 'for_sent',
+  }: { post?: string; henvisning?: boolean; mener?: MenerOmVarselet } = {}
 ) => {
+  if (mener !== 'for_sent')
+    return `varselet${henvisning ? ` etter punkt ${hjemmel}` : ''}${post ? ` for ${post}` : ''} ${FEILET_VED_VARSELET[mener]}`;
   switch (hjemmel) {
     case '34.4':
       return `${IKKE_VARSLET.foer}${post ? ` med ${post}` : ''} ${IKKE_VARSLET.etter}${henvisning ? ' (punkt 34.4)' : ''}`;
@@ -113,6 +119,12 @@ export const SKJEMA = haerdet({
   },
   // Oppgjørsformen som knapperad med bare formen, og formen totalentreprenøren har tilbudt eller
   // krevd merket i knappen (#3016).
+  korteVarselsvar: {
+    ingen: 'Ingen innsigelse',
+    for_sent: 'Kom for sent',
+    mangler: 'Mangler',
+    for_sent_og_mangler: 'Begge',
+  },
   formSpoersmaalKort: 'Oppgjørsform',
   formKnapp: (m: Formen) => FORMKNAPP[m],
   krevd: 'krevd',
@@ -144,10 +156,13 @@ export const SKJEMA = haerdet({
     const kravposter = x.utfall === 'staar' ? '' : oppramset(x.kravposter);
     const varselet = `varselet${medVarselet && x.mot ? ` i ${brevref(x.mot)}` : ''} ${FEILET_VED_VARSELET[x.sist?.mener ?? 'for_sent']}`;
     if (!kravposter) {
-      const ordene = NEVNER_VARSELET.has(x.hjemmel) ? varselet : innsigelsesordene(x.hjemmel);
+      const ordene =
+        NEVNER_VARSELET.has(x.hjemmel) || (x.sist?.mener && x.sist?.mener !== 'for_sent')
+          ? varselet
+          : innsigelsesordene(x.hjemmel);
       return { foer: `${du} ${ordene}.`, kravposter, etter: '' };
     }
-    return x.hjemmel === '34.4'
+    return x.hjemmel === '34.4' && (!x.sist?.mener || x.sist?.mener === 'for_sent')
       ? { foer: `${du} ${IKKE_VARSLET.foer} med`, kravposter, etter: ` ${IKKE_VARSLET.etter}.` }
       : { foer: `${du} ${varselet} for`, kravposter, etter: '.' };
   },
@@ -234,8 +249,10 @@ export const SKJEMA = haerdet({
   // VS-U146 punkt 15: varslene innsigelsen gjelder, når kravposten bygger på flere.
   motVarslene: 'Hvilke varsler gjelder innsigelsen?',
   motVarsleneHjelp: 'Innsigelsen gjelder alle varslene hvis du ikke velger noen.',
-  varseletGjelder: (gjelder: string | undefined, sted: Brevref) =>
-    gjelder ? `${stor(gjelder)} (${brevref(sted)})` : `Varselet i ${brevref(sted)}`,
+  varseletGjelder: (gjelder: string | undefined, sted: Brevref, sendt: string) =>
+    gjelder
+      ? `${stor(gjelder)} (${brevref(sted)}, ${dato(sendt)})`
+      : `Varselet i ${brevref(sted)}, ${dato(sendt)}`,
   // VS-U164 og VS-U165: det som gjelder for kravposten hvis innsigelsen fører frem.
   gjelderIkkePosten: 'Innsigelsen etter punkt 34.1.2 gjelder ikke kravposten',
   hvisForSentEtikett: 'Beløpet du godkjenner hvis innsigelsen etter punkt 34.1.2 fører frem',
@@ -266,6 +283,8 @@ export const SKJEMA = haerdet({
     }${
       begrenset === undefined ? '' : `. Godkjenner ${kroner(begrenset)} hvis innsigelsen fører frem`
     }`,
+  venterPaaTilbud: (post: string) => `${post} venter på tilbud og er ikke avgjort.`,
+  tapIPosten: (post: string) => `Kravet i ${post} er tapt hvis innsigelsen fører frem.`,
   linjeHvisForSent: (
     x: { beloep: number } | { staarIgjen: string } | 'gjelder_ikke' | 'tapt',
     post: string | null

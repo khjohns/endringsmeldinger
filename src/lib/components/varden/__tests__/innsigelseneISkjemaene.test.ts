@@ -199,7 +199,11 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
     async ({ hjemmel, utfall, saken }) => {
       await svarskjemaet(saken(), hjemmel);
       await svarerPaaResten(hjemmel);
-      const girOpp = utfall === 'ta_stilling' && !erKravpostvarselhjemmel(hjemmel);
+      // VS-U146 punkt 11–13: Etter trekket er det nye kravet et annet varsel etter punkt 34.1.2.
+      const girOpp =
+        utfall === 'ta_stilling' && hjemmel !== '34.1.2' && !erKravpostvarselhjemmel(hjemmel);
+      if (hjemmel === '34.1.2' && utfall === 'ta_stilling')
+        expect(tekst(innsigelsene()[0]!)).toContain('Innsigelsen gjaldt et annet varsel.');
       await fireEvent.click(
         within(spoersmaalet()!).getByRole('radio', {
           name: velgesPaaNytt(hjemmel) ? 'Ingen innsigelse' : 'Ja',

@@ -7,15 +7,16 @@
   avviser det den ikke godtar.
 -->
 <script lang="ts">
-  import { kravposterI, stedetForVarselet } from '#kjerne/spor/vederlag/format.ts';
+  import { varsleneForVederlagskravet } from '#kjerne/utledning/varslene.ts';
+  import {
+    kravposterI,
+    stedetForVarselet,
+    svarenePaaKravpostene,
+  } from '#kjerne/spor/vederlag/format.ts';
   import { innsigelsesnoekkel } from '#kjerne/innganger/blankett.ts';
   import { svarpunktet, svarpunkteneIVederlaget } from '#kjerne/spor/vederlag/tekst.ts';
   import { FORHOLDET, kroner, medHardeMellomrom } from '#kjerne/frosset/tekst.ts';
-  import {
-    svaretPaaForholdet,
-    varseletFoerBrevet,
-    type Kjernesakkontekst,
-  } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { svaretPaaForholdet, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import { grupperKroner, lesKroner } from '#lib/utils/belop.ts';
   import type { Forutsetning, Vederlagsspoersmaal } from '#kjerne/spor/vederlag/kommando.ts';
   import { varseletFoer } from '#lib/kjernesak/vederlagskrav.ts';
@@ -25,7 +26,6 @@
   import Datorader, { type Datorad } from './Datorader.svelte';
   import Forholdsgrunn from './Forholdsgrunn.svelte';
   import Gjelderhvis from './Gjelderhvis.svelte';
-  import Subsidiaersetning from './Subsidiaersetning.svelte';
   import Knapp from './Knapp.svelte';
   import Endretkrav from './Endretkrav.svelte';
   import { endretSidenSvaret } from './oppdatertsvar';
@@ -78,8 +78,6 @@
     medHenvisningen,
     temanavn,
     manglene,
-    erInnsigelsen,
-    rammerSvarUnder,
     stilt,
     ubesvart,
     ugyldig,
@@ -162,6 +160,7 @@
         : SKJEMA.godkjennAlleFormerBlandet
   );
 
+  let aapneUnntak = $state<string[]>([]);
   let valgtPost = $state<string | null>(null);
   let postliste = $state<Postliste<Kravpost> | null>(null);
   /** Innsigelsene byggherren har hatt mot varslene etter `hjemmel`, for hele kravet eller kravposten. */
@@ -170,7 +169,7 @@
   const spoersmaaletOm = (p: Kravpost, hjemmel: Kravpostvarsel['hjemmel'] | null) =>
     `${hjemmel} ${innsigelsespoersmaalet(
       varsleneEtter(p, hjemmel)
-        .map((v) => v.id)
+        .map((v) => v.id + ' ' + v.henvisning.dato)
         .join(' '),
       tidligere(hjemmel, p)
     )}`;
@@ -191,7 +190,12 @@
     }
     foelgVarselspoersmaalet(
       valg,
-      innsigelsespoersmaalet(varseletFoerBrevet(u, '34.1.2'), tidligere('34.1.2')),
+      innsigelsespoersmaalet(
+        varsleneForVederlagskravet(u, krav)
+          .map((v) => v.id + ' ' + v.dato)
+          .join(' '),
+        tidligere('34.1.2')
+      ),
       { omVarselet: null }
     );
   });
@@ -227,7 +231,6 @@
     return poster.find((p) => sporsmaalene.some((s) => s.gjelder === p.id))?.betegnelse;
   });
   type IPosten = { f: Forutsetning; post?: Kravpost };
-  type Lagstandpunkt = NonNullable<typeof lagene>['standpunkter'][number];
   const forutsetningene = (
     p: Kravpost,
     art: 'beloep' | 'oppgjoersform' | 'rettidighet',
@@ -243,14 +246,6 @@
   const grunnene = $derived(
     poster[0] ? forutsetningene(poster[0], 'beloep').filter(({ f }) => 'grunn' in f) : []
   );
-  const innsigelsenRammer = (innsigelse: '34.1.2' | '34.1.3' | '34.3.3', p?: Kravpost) =>
-    rammerSvarUnder(lagene, erInnsigelsen(innsigelse), (s) => !p || s.gjelder === p.id);
-  const formenRammer = (p: Kravpost) =>
-    rammerSvarUnder(
-      lagene,
-      (f) => 'oppgjoersform' in f || 'justering' in f,
-      (s: Lagstandpunkt) => s.gjelder === p.id
-    );
   const grunnlagsbrev = $derived.by(() => {
     const g = svaretPaaForholdet(u);
     return g ? brevet(u, g.dokument) : null;
@@ -273,7 +268,9 @@
     p?: Kravpost
   ): string | null => {
     const x = innsigelsenSomGisOpp(true, tidligere(hjemmel, p));
-    return x && oppgivelsestekst(hjemmel, x.brev, true, p && navnet(p));
+    return (
+      x && oppgivelsestekst(hjemmel, x.sist?.brev ?? x.brev, true, p && navnet(p), x.sist?.mener)
+    );
   };
   const standpunktteksten = (s: Standpunkt): string => {
     const post = postenFor(s);
@@ -291,19 +288,20 @@
     return standpunkttekst(s, true, krevd, post && navnet(post));
   };
   /** Det svaret sier om kravposten hvis innsigelsen etter § 34.1.2 fører frem (VS-U164, VS-U165). */
-  const hvisForSent = (s: Extract<Standpunkt, { art: 'beloep' }>, post: Kravpost): string =>
-    SKJEMA.linjeHvisForSent(
-      s.hvisForSent === 'gjelder_ikke'
+  const postutfall = $derived(nyttSvar ? svarenePaaKravpostene(nyttSvar) : []);
+  const hvisForSent = (x: (typeof postutfall)[number], post: Kravpost): string => {
+    const foerste = x.ledd[0]!;
+    return SKJEMA.linjeHvisForSent(
+      !foerste.foererFram.includes('34.1.2')
         ? 'gjelder_ikke'
-        : s.staarIgjen !== undefined
-          ? { staarIgjen: s.staarIgjen }
-          : s.hvisForSent !== undefined
-            ? { beloep: s.hvisForSent }
-            : harBeloep(postvalget(valg, post.betegnelse), post)
-              ? { beloep: 0 }
-              : 'tapt',
+        : x.tapt
+          ? 'tapt'
+          : foerste.oppgjoer?.staar_igjen !== undefined
+            ? { staarIgjen: foerste.oppgjoer.staar_igjen }
+            : { beloep: foerste.beloep! },
       navnet(post) ?? null
     );
+  };
   const linjer = $derived(
     nyeStandpunkter.flatMap((l) => {
       const { lag, vilkaar, heller } = l;
@@ -317,9 +315,9 @@
       if (s.art !== 'rettidighet' || s.hjemmel !== '34.1.2' || s.iTide) return [linjen];
       return [
         linjen,
-        ...(nyttSvar?.standpunkter ?? []).flatMap((b) => {
-          const post = b.art === 'beloep' ? postenFor(b) : undefined;
-          return b.art === 'beloep' && post
+        ...postutfall.flatMap((b) => {
+          const post = poster.find((p) => p.id === b.gjelder);
+          return post
             ? [{ punkt, tekst: hvisForSent(b, post), lag: null, vilkaar: undefined, heller: false }]
             : [];
         }),
@@ -333,7 +331,8 @@
       nyeStandpunkter,
       p,
       VEDERLAGET.lagetVilkaar,
-      varseletFoer(u, p)?.iTide === false,
+      innsigelsenSomHindrer(tidligere(hjemmelenVedFormen(p), p))?.sist?.mener ??
+        varseletFoer(u, p)?.iTide === false,
       gjelderIkke(p)
     );
     if (fra.length) return fra;
@@ -364,11 +363,13 @@
     const form =
       v.form === 'godtar'
         ? SKJEMA.godkjenner(krevd)
-        : v.form !== null
-          ? SKJEMA.menerForm(v.form)
-          : tilbud && krevd !== 'tilbud'
-            ? SKJEMA.godkjennerIkkeRegel(krevd)
-            : null;
+        : v.form === 'avslaar' && krevd !== 'tilbud'
+          ? SKJEMA.godkjennerIkkeRegel(krevd)
+          : v.form !== null && v.form !== 'avslaar'
+            ? SKJEMA.menerForm(v.form)
+            : tilbud && krevd !== 'tilbud'
+              ? SKJEMA.godkjennerIkkeRegel(krevd)
+              : null;
     return form && tilbud ? `${form}, ${SKJEMA.kreverTilbudKort}` : form;
   };
   // Beløpet fra feltet med sifrene gruppert, som i feltet (#2708).
@@ -567,6 +568,11 @@
 
   const virkninger = $derived([
     BREVSTEG.enigheten,
+    ...postutfall.flatMap((x) => {
+      const post = poster.find((p) => p.id === x.gjelder)!;
+      if (x.tapt) return [SKJEMA.tapIPosten(post.betegnelse)];
+      return x.venter ? [SKJEMA.venterPaaTilbud(post.betegnelse)] : [];
+    }),
     ...(nyttSvar?.beslutningsgrunnlag.sammenfall
       ? [VIRKNING.sammenfall('vederlagsjustering')]
       : []),
@@ -594,6 +600,7 @@
           ? { merke: kroner(krevdI(p)), lest: SKJEMA.tilbudtLest(krevdI(p)) }
           : { merke: SKJEMA.krevd, lest: SKJEMA.krevdLest(krevd) }),
       },
+      ...(etterRegel(p) ? [{ verdi: 'avslaar' as const, tekst: FORHOLDSSVAR.avslaar }] : []),
       ...FORMENE.filter((f) => f !== krevd).map((f) => ({ verdi: f, tekst: SKJEMA.formKnapp(f) })),
     ];
   };
@@ -602,7 +609,7 @@
   const varselvalgene = (p: Kravpost, hjemmel: Kravpostvarsel['hjemmel']) =>
     varsleneEtter(p, hjemmel).map((v) => ({
       id: v.id,
-      tekst: SKJEMA.varseletGjelder(v.gjelder, varselbrevet(v)),
+      tekst: SKJEMA.varseletGjelder(v.gjelder, varselbrevet(v), v.henvisning.dato),
     }));
   /** Datoene for varslene, og når totalentreprenøren ble klar over utgiftene (VS-U146 punkt 17). */
   const datoene = (p: Kravpost, hjemmel: Kravpostvarsel['hjemmel']): Datorad[] =>
@@ -704,40 +711,54 @@
   {#snippet spoersmaal(feil, begrunnelse)}
     <!-- Det byggherren godkjenner for kravposten hvis innsigelsen etter punkt 34.1.2 fører frem. -->
     {#snippet hvisForSentfeltet(p: Kravpost, v: Postvalg)}
-      <div class="felt">
-        <label class="avkrysning">
-          <input
-            type="checkbox"
-            id={`${uid}-gjelderikke-${p.betegnelse}`}
-            bind:checked={v.gjelderIkke}
-          />
-          <span>{SKJEMA.gjelderIkkePosten}</span>
-        </label>
-        {#if v.gjelderIkke}
-          <!-- Kravposten har ikke noe tall for innsigelsen (VS-U165). -->
-        {:else if harBeloep(v, p)}
-          <Linjefelt
-            id={`${uid}-hvisforsent-${p.betegnelse}`}
-            etikett={SKJEMA.hvisForSentEtikett}
-            hjelp={SKJEMA.hvisForSentHjelp(!!innsigelsenI(v.omSaerskiltVarsel))}
-            enhet="kr"
-            bredde="tall"
-            inputmode="decimal"
-            valgfri
-            bind:verdi={v.hvisForSent}
-            feil={feil(`${uid}-hvisforsent-${p.betegnelse}`)}
-          />
-        {:else}
-          <Tekstomraade
-            id={`${uid}-hvisforsent-${p.betegnelse}`}
-            etikett={SKJEMA.staarIgjenEtikett}
-            hjelp={SKJEMA.staarIgjenHjelp}
-            rader={2}
-            valgfri
-            bind:verdi={v.staarIgjen}
-          />
-        {/if}
-      </div>
+      {#if v.gjelderIkke || (harBeloep(v, p) ? v.hvisForSent : v.staarIgjen) || aapneUnntak.includes(p.id)}
+        <div class="felt">
+          <label class="avkrysning">
+            <input
+              type="checkbox"
+              id={`${uid}-gjelderikke-${p.betegnelse}`}
+              bind:checked={v.gjelderIkke}
+            />
+            <span>{SKJEMA.gjelderIkkePosten}</span>
+          </label>
+          {#if v.gjelderIkke}
+            <!-- Kravposten har ikke noe tall for innsigelsen (VS-U165). -->
+          {:else if harBeloep(v, p)}
+            <Linjefelt
+              id={`${uid}-hvisforsent-${p.betegnelse}`}
+              etikett={SKJEMA.hvisForSentEtikett}
+              hjelp={SKJEMA.hvisForSentHjelp(!!innsigelsenI(v.omSaerskiltVarsel))}
+              enhet="kr"
+              bredde="tall"
+              inputmode="decimal"
+              valgfri
+              bind:verdi={v.hvisForSent}
+              feil={feil(`${uid}-hvisforsent-${p.betegnelse}`)}
+            />
+          {:else}
+            <Tekstomraade
+              id={`${uid}-hvisforsent-${p.betegnelse}`}
+              etikett={SKJEMA.staarIgjenEtikett}
+              hjelp={SKJEMA.staarIgjenHjelp}
+              rader={2}
+              valgfri
+              bind:verdi={v.staarIgjen}
+            />
+          {/if}
+        </div>
+      {:else}
+        <div class="unntak">
+          <span>{SKJEMA.linjeHvisForSent('tapt', null)}.</span>
+          <Knapp
+            variant="lenke"
+            iFlukt
+            onclick={async () => {
+              aapneUnntak = [...aapneUnntak, p.id];
+              await fokuser(() => document.getElementById(`${uid}-hvisforsent-${p.betegnelse}`));
+            }}>{SKJEMA.endre}</Knapp
+          >
+        </div>
+      {/if}
     {/snippet}
 
     <!-- Innsigelsen etter punkt 34.1.3 for kravposten, med beløpet når den fører frem (VS-U5, VS-U165). -->
@@ -747,6 +768,7 @@
       {@const rader = datoene(p, '34.1.3')}
       {@const flereVarsler = varsleneEtter(p, '34.1.3').length > 1}
       <Varselspoersmaal
+        kompakt
         navn={id}
         hjemmel="34.1.3"
         spoersmaal={SKJEMA.innsigelsenMot('34.1.3', flereVarsler)}
@@ -773,7 +795,12 @@
               <Datorader {rader} />
             </div>
           {/if}
-          <Gjelderhvis id={`${id}-forutsetninger`} liste={forutsatt} punkt={forutsetning} />
+          <Gjelderhvis
+            tekst={SKJEMA.gjelderHvis}
+            id={`${id}-forutsetninger`}
+            liste={forutsatt}
+            punkt={forutsetning}
+          />
         {/snippet}
         {#if innsigelsenI(v.omSaerskiltVarsel)}
           {#if harBeloep(v, p)}
@@ -791,7 +818,6 @@
             <p class="dempet">{SKJEMA.paaloepteUtgifter}</p>
           {/if}
           {@render begrunnelse(innsigelsesnoekkel(p.betegnelse, '34.1.3'))}
-          <Subsidiaersetning vis={innsigelsenRammer('34.1.3', p)} gjelder={navnet(p)} />
         {/if}
       </Varselspoersmaal>
     {/snippet}
@@ -800,7 +826,12 @@
     {#snippet formvalget(p: Kravpost, v: Postvalg)}
       {@const id = `${uid}-form-${p.betegnelse}`}
       {@const forutsatt = forutsetningene(p, 'oppgjoersform')}
-      <Gjelderhvis id={`${id}-forutsetninger`} liste={forutsatt} punkt={forutsetning} />
+      <Gjelderhvis
+        tekst={SKJEMA.gjelderHvis}
+        id={`${id}-forutsetninger`}
+        liste={forutsatt}
+        punkt={forutsetning}
+      />
       <Knapperad
         navn={id}
         spoersmaal={SKJEMA.formSpoersmaalKort}
@@ -824,10 +855,6 @@
           </label>
         {/if}
       </Knapperad>
-      <Subsidiaersetning
-        vis={v.form !== null && v.form !== 'godtar' && formenRammer(p)}
-        gjelder={navnet(p)}
-      />
     {/snippet}
 
     <!-- Innsigelsen etter punkt 34.3.3 eller 34.4, og justeringen hvis enhetspriser likevel gjelder (VS-U160). -->
@@ -836,6 +863,7 @@
       {@const forutsatt = forutsetningene(p, 'rettidighet', hjemmel)}
       {@const varslene = varselvalgene(p, hjemmel)}
       <Varselspoersmaal
+        kompakt
         navn={id}
         {hjemmel}
         spoersmaal={SKJEMA.innsigelsenMot(hjemmel, varslene.length > 1)}
@@ -852,18 +880,22 @@
         beskrevetAv={forutsatt.length ? `${id}-forutsetninger` : undefined}
       >
         {#snippet foran()}
-          <Gjelderhvis id={`${id}-forutsetninger`} liste={forutsatt} punkt={forutsetning} />
+          <Gjelderhvis
+            tekst={SKJEMA.gjelderHvis}
+            id={`${id}-forutsetninger`}
+            liste={forutsatt}
+            punkt={forutsetning}
+          />
         {/snippet}
         {#if hjemmel === '34.3.3' && innsigelsenI(v.omVarselet)}
           <p class="dempet">{SKJEMA.beskrivJusteringen}</p>
-          <Subsidiaersetning vis={innsigelsenRammer('34.3.3', p)} gjelder={navnet(p)} />
         {/if}
       </Varselspoersmaal>
       {#if kanSiOmJusteringen(v, p)}
         <Knapperad
           navn={`${uid}-justering-${p.betegnelse}`}
           spoersmaal={SKJEMA.hvisJustertSpoersmaal}
-          valgfri={valgfri(lagene, 'hvis_kravets_form', p.id) && !innsigelsenI(v.omVarselet)}
+          valgfri={valgfri(lagene, 'hvis_kravets_form', p.id)}
           valg={[
             { verdi: true, tekst: SKJEMA.ja },
             { verdi: false, tekst: SKJEMA.nei },
@@ -881,6 +913,7 @@
       {@const somFormen = JSON.stringify(forutsatt) === JSON.stringify(formen)}
       {#if !somFormen}
         <Gjelderhvis
+          tekst={SKJEMA.gjelderHvis}
           id={`${uid}-beloep-${p.betegnelse}-forutsetninger`}
           liste={forutsatt}
           punkt={forutsetning}
@@ -916,6 +949,7 @@
 
     {#snippet varseletIKravet()}
       <Varselspoersmaal
+        kompakt
         navn={`${uid}-itide`}
         hjemmel="34.1.2"
         spoersmaal={FORHOLDSSVAR.varselSpoersmaal(false)}
@@ -929,9 +963,13 @@
       >
         {#snippet foran()}
           <Varseldatoer {u} spor="vederlag" krav={krav.id} />
-          <Gjelderhvis id={`${uid}-itide-forutsetninger`} liste={grunnene} punkt={forutsetning} />
+          <Gjelderhvis
+            tekst={SKJEMA.gjelderHvis}
+            id={`${uid}-itide-forutsetninger`}
+            liste={grunnene}
+            punkt={forutsetning}
+          />
         {/snippet}
-        <Subsidiaersetning vis={!!innsigelsen && innsigelsenRammer('34.1.2')} />
         {@render begrunnelse('34.1.2')}
       </Varselspoersmaal>
     {/snippet}
@@ -1019,6 +1057,13 @@
 </Svarskjema>
 
 <style>
+  .unntak {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-2);
+    flex-wrap: wrap;
+  }
+
   .dempet {
     color: var(--ink-3);
     font-size: 14px;

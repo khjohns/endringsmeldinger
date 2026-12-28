@@ -119,12 +119,7 @@ const omVarselet = (post: string) =>
 const omSaerskiltVarsel = (post: string) =>
   document.querySelector<HTMLElement>(`fieldset[id$="-saerskilt-${post}"]`)!;
 /** Svarene på spørsmålet om varselet (VS-U146 punkt 14). */
-const FIRE_SVAR = [
-  'Ingen innsigelse',
-  'Varselet kom for sent',
-  'Varselet mangler',
-  'Varselet mangler, og kom uansett for sent',
-];
+const FIRE_SVAR = ['Ingen innsigelse', 'Kom for sent', 'Mangler', 'Begge'];
 const svarene = (gruppe: HTMLElement) =>
   within(gruppe)
     .getAllByRole('radio')
@@ -307,7 +302,7 @@ describe('vilkåret i punktene ved skjemaet (#2182, svar B 19.11)', () => {
       ['Står i brevet'],
       ['Du gjør gjeldende at varselet etter punkt 34.1.2 kom for sent'],
       // VS-U164: beløpet hvis innsigelsen fører frem, er 0 når byggherren ikke skriver noe annet.
-      ['Du godkjenner 0 kr hvis innsigelsen fører frem'],
+      ['Kravet er tapt hvis innsigelsen fører frem'],
       [vilkaaret, 'Du godkjenner fast sum totalentreprenøren tilbyr'],
       // LV-U78: oppgjørsformen og beløpet står i samme punkt og lag, under ett vilkår.
       ['Vederlagsjustering: du godkjenner 250 000 kr av 250 000 kr'],
@@ -411,6 +406,23 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U146
     expect(tidligere()).toBeUndefined();
     await radio('Ingen innsigelse');
     expect(screen.queryByText(/^Du gir opp innsigelsen/)).toBeNull();
+  });
+
+  it('en tidligere innsigelse om manglende varsel omtales riktig også når den gis opp (VS-U146 punkt 14)', async () => {
+    await svarskjemaet(
+      etterInnsigelsen(justert, {
+        aksepterer: true,
+        varslet_i_tide: false,
+        mener_om_varselet: 'mangler',
+        godtar_justering: true,
+      })
+    );
+    await radio('Ingen innsigelse');
+    await radio(/^Justerte enhetspriser, krevd/);
+    expect.soft(tidligere()).toContain('at varselet mangler.');
+    expect(punktene().replaceAll('\u00a0', ' ')).toContain(
+      'Du gir opp innsigelsen i brev 3 om at varselet etter punkt 34.3.3 mangler'
+    );
   });
 
   it('etter punkt 34.3.3 står innsigelsen over spørsmålet, og «Ingen innsigelse» gir den opp (VS-U146 punkt 12)', async () => {

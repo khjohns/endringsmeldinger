@@ -205,28 +205,35 @@
     ...(forholdet.length
       ? [{ punkt: FORHOLDET, navn: SKJEMA.forholdspunktet, linjer: forholdet }]
       : []),
-    ...varslene.flatMap((v) => [
-      {
-        punkt: v.id,
-        navn: navnet(v),
-        anker: `${uid}-${v.id}-sp`,
-        linjer: iPunktet(
-          v.id,
-          varselvalget(valg, v.id).omVarselet === 'ingen'
-            ? SKJEMA.ingenInnsigelse
-            : SKJEMA.ikkeBesvart
-        ),
-      },
-      ...(v.hjemmel === '34.3.3'
-        ? [
-            {
-              punkt: `${v.id}-justering`,
-              navn: navnet(v, VARSELSVARET.justeringen),
-              linjer: iPunktet(`${v.id}-justering`, SKJEMA.ikkeBesvart),
-            },
-          ]
-        : []),
-    ]),
+    ...varslene.flatMap((v) => {
+      const punkter = [
+        {
+          punkt: v.id,
+          navn: navnet(v),
+          anker: `${uid}-${v.id}-sp`,
+          linjer: iPunktet(
+            v.id,
+            varselvalget(valg, v.id).omVarselet === 'ingen'
+              ? SKJEMA.ingenInnsigelse
+              : SKJEMA.ikkeBesvart
+          ),
+        },
+        ...(v.hjemmel === '34.3.3'
+          ? [
+              {
+                punkt: `${v.id}-justering`,
+                navn: navnet(v, VARSELSVARET.justeringen),
+                linjer: iPunktet(`${v.id}-justering`, SKJEMA.ikkeBesvart),
+              },
+            ]
+          : []),
+      ];
+      // VS-U160: les rekkefølgen fra det forhåndsviste svaret.
+      return linjer.find((l) => punkter.some((p) => p.punkt === l.punkt))?.punkt ===
+        `${v.id}-justering`
+        ? punkter.reverse()
+        : punkter;
+    }),
   ]);
   /** Punktene i brevet svaret på varselet `v` har en begrunnelse i, som kjernen skriver dem. */
   const punkteneFor = (v: VarseletAlene): string[] => [

@@ -13,9 +13,11 @@
     id,
     liste,
     punkt,
+    tekst = SKJEMA.subsidiaert,
   }: {
     /** Spørsmålet viser til lista med `aria-describedby`, også når den er lukket. */
     id: string;
+    tekst?: string;
     liste: F[];
     punkt: Snippet<[F]>;
   } = $props();
@@ -32,8 +34,7 @@
       aria-expanded={aapen}
       aria-controls={id}
       onclick={() => (aapen = !aapen)}
-      >{SKJEMA.subsidiaert}<span class="pil" aria-hidden="true"><ChevronRight size={14} /></span
-      ></button
+      >{tekst}<span class="pil" aria-hidden="true"><ChevronRight size={14} /></span></button
     >
     <div class="forutsetninger" {id} hidden={!aapen}>
       <p>{SKJEMA.gjelderHvis}</p>
