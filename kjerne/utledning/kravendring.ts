@@ -1,8 +1,7 @@
 import type { Spor } from '../typer.ts';
-import { varsleneEtterDato } from '../spor/forhold/utledning.ts';
+import { sisteDatoopplysning, varsleneEtterDato } from '../spor/forhold/utledning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { alleKravene, varseletMedId } from './bortfallet.ts';
-import { varselEtter3412KrevesIkke } from './gjeldende.ts';
 import { avsluttetAvTe } from './predikater.ts';
 import type { Utledning } from './typer.ts';
 import { byggerPaaVarselet, trukneKravSomVarsler, varsleneForVederlagskravet } from './varslene.ts';
@@ -14,7 +13,11 @@ export interface Kravendring {
   hva: 'endret' | 'ny_dato' | 'trukket' | 'falt_bort';
 }
 
-type Besvart = { spor: Spor; gjelder: string };
+type Besvart = {
+  spor: Spor;
+  gjelder: string;
+  vurderinger: { hovedkrav_varslet_i_tide?: unknown; frist_varsel_ok?: unknown };
+};
 
 /** ID-ene til kravpostene og varslene svaret bygger på. Et brev brukt etter to bestemmelser er to varsler (VS-U146 punkt 8). */
 function grunnlaget(u: Utledning, { spor, gjelder }: Besvart) {
@@ -51,11 +54,24 @@ function varseletForSeg(u: Utledning, { spor, gjelder }: Besvart) {
   );
 }
 
-/** Varselet etter punkt 33.4 og 34.1.2 vurderes mot når totalentreprenøren ble klar over forholdet (#3631). */
-function vurderesMotKlarOver(u: Utledning, svar: Besvart, hjemmel?: string): boolean {
-  if (u.spor[svar.spor].gjeldendeKrav?.id === svar.gjelder)
-    return svar.spor === 'frist' || (svar.spor === 'vederlag' && !varselEtter3412KrevesIkke(u));
-  return hjemmel === '33.4' || hjemmel === '34.1.2';
+/** Det uttrykkelige valget ved framleggingen, før et eventuelt automatisk frafall (#3631). */
+function vurderesMotKlarOver(svar: Besvart, hjemmel?: string): boolean {
+  if (hjemmel) return hjemmel === '33.4' || hjemmel === '34.1.2';
+  if (svar.spor === 'frist') return typeof svar.vurderinger.frist_varsel_ok === 'boolean';
+  return svar.spor === 'vederlag' && typeof svar.vurderinger.hovedkrav_varslet_i_tide === 'boolean';
+}
+
+/** Også et bytte til mottaksdato kan fjerne kunnskapsdatoen (MM-U59 punkt 10, #3631). */
+function endrerKunnskapsdatoen(u: Utledning, dokument: string): boolean {
+  const i = u.datoopplysninger.findIndex((d) => d.dokument === dokument);
+  if (i < 0) return false;
+  return (
+    u.datoopplysninger[i]!.felt === 'klar_over_forholdet' ||
+    sisteDatoopplysning(
+      { datoopplysninger: u.datoopplysninger.slice(0, i) },
+      'klar_over_forholdet'
+    ) !== null
+  );
 }
 
 /** Et krav som har vist til varselet etter framleggingen, stopper svaret selv om kravet senere trekkes (#3631). */
@@ -64,10 +80,11 @@ function endretIBrev(u: Utledning, versjon: number, svar: Besvart, erKrav: boole
   const grunnlag = grunnlaget(u, svar);
   const poster = new Set(grunnlag.poster);
   const varsler = new Set(grunnlag.varsler);
-  const klarOverTeller = vurderesMotKlarOver(u, svar, varsel?.hjemmel);
+  const klarOverTeller = vurderesMotKlarOver(svar, varsel?.hjemmel);
   let hva: 'endret' | 'ny_dato' | null = null;
   for (const h of u.journal) {
     if (h.versjon <= versjon || h.art !== 'dokument' || h.dokument.avsender !== 'TE') continue;
+    if (klarOverTeller && endrerKunnskapsdatoen(u, h.dokument.id)) hva = 'ny_dato';
     // Les kravet slik det ble sendt, før eventuelle bytter.
     if (
       varsel &&
@@ -77,8 +94,7 @@ function endretIBrev(u: Utledning, versjon: number, svar: Besvart, erKrav: boole
     for (const x of h.dokument.utsagn) {
       switch (x.art) {
         case 'korrigering':
-          if (svar.spor === 'forhold' || (x.felt === 'klar_over_forholdet' && klarOverTeller))
-            hva = 'ny_dato';
+          if (svar.spor === 'forhold') hva = 'ny_dato';
           break;
         case 'retting_av_varseldato':
           if (varsler.has(x.varsel)) hva = 'ny_dato';

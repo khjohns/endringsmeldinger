@@ -383,9 +383,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
     /** Byggherrens svar på vederlagskravet på 100 000 kr, som godkjenner 60 000 kr, lagt fram. */
     async function medVederlagssvaret({
       bareVederlaget = false,
+      iTide,
       forholdet,
     }: {
       bareVederlaget?: boolean;
+      iTide?: true | null;
       /** Utfallet i et eget svar på forholdet, som er godkjent og sendt før vederlagssvaret. */
       forholdet?: string;
     } = {}) {
@@ -404,6 +406,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
             gjelder: krav.id,
             regelversjon: KJERNE.regler.versjon,
             vurderinger: {
+              ...(iTide !== undefined && { hovedkrav_varslet_i_tide: iTide }),
               kravposter: [
                 {
                   gjelder: kravposterI(krav)[0]!.id,
@@ -426,6 +429,38 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       });
       return { ...lagt, avslag: avslag! };
     }
+
+    it.each([true, null, undefined] as const)(
+      'ny kunnskapsdato med svar %s om punkt 34.1.2 ved endring (#3631)',
+      async (iTide) => {
+        const lagt = await medVederlagssvaret({ bareVederlaget: true, iTide });
+        const { sakId, sti } = lagt;
+        const gammel = await godkjenningen(lagt, { fullmakt: { art: 'beloep', beloep: 60000 } });
+        const u = utledJournal(await journalen(sakId), KJERNE);
+        await teSender(sakId, {
+          type: 'korrigering',
+          gjelder: u.spor.forhold.gjeldendeKrav!.id,
+          klar_over_forholdet: '2026-01-05',
+        });
+        const naa = await pakken(godkjenner, sti);
+        if (iTide === true) {
+          expect(naa.kravendring).toEqual({ spor: 'vederlag', varsel: false, hva: 'ny_dato' });
+          for (const kropp of [gammel, await godkjenningen(lagt, { fullmakt: gammel.fullmakt })]) {
+            expect(await godkjennDet(sti, kropp)).toMatchObject({
+              status: 409,
+              kropp: { error: 'KRAVET_ER_ENDRET' },
+            });
+          }
+          expect(await journalen(sakId)).toHaveLength(4);
+          expect((await send(o.bh, sti + '/trekk', {})).status).toBe(200);
+        } else {
+          expect(naa.kravendring).toBeNull();
+          await sendesAvGodkjenneren(lagt);
+          const sendt = utledJournal(await journalen(sakId), KJERNE).spor.vederlag.gjeldendeSvar!;
+          expect(sendt.standpunkter.some((x) => x.art === 'rettidighet')).toBe(false);
+        }
+      }
+    );
 
     it('et innlegg stopper ikke svaret. Brevet har fått et nytt nummer, og godkjenneren godkjenner det med det (GFK-U7, GFK-U40)', async () => {
       const lagt = await leggFram();

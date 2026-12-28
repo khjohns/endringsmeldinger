@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { kravendringen } from '../utledning/kravendring.ts';
 import type { Spor } from '../typer.ts';
-import { FRISTKRAV, INNLEGGET, svar, TREKKET, vederlagskrav, vederlagssvar } from './brevsak.ts';
+import {
+  FRIST_FULLT,
+  sak,
+  PAABEROPELSE,
+  FRISTKRAV,
+  INNLEGGET,
+  svar,
+  TREKKET,
+  vederlagskrav,
+  vederlagssvar,
+} from './brevsak.ts';
 import {
   DELVIS,
   dokument,
@@ -61,12 +71,12 @@ it('en henvisning i vederlagskravet endrer ikke varselet etter punkt 33.4 (GFK-U
   expect(s.avvist('BH', { type: 'brev', svar: [vederlag] })).toBeNull();
   const versjon = s.journal.length;
   s.send('TE', { type: 'viser_til_varsel', til: [{ varsel: id }] });
-  expect(kravendringen(s.u(), versjon, [{ spor: 'vederlag', gjelder: vederlag.gjelder }])).toEqual({
+  expect(kravendringen(s.u(), versjon, [{ ...vederlag, spor: 'vederlag' }])).toEqual({
     spor: 'vederlag',
     varsel: false,
     hva: 'endret',
   });
-  expect(kravendringen(s.u(), versjon, [{ spor: 'frist', gjelder: id }])).toBeNull();
+  expect(kravendringen(s.u(), versjon, [{ ...frist, spor: 'frist' }])).toBeNull();
 });
 
 const svarPaaVarselet = (varsel: string, spor: Spor = 'vederlag') =>
@@ -75,7 +85,7 @@ const svarPaaVarselet = (varsel: string, spor: Spor = 'vederlag') =>
 function leggFram(s: Sak, utkast: ReturnType<typeof svar>) {
   expect(s.avvist('BH', { type: 'brev', svar: [utkast] })).toBeNull();
   const versjon = s.journal.length;
-  return () => kravendringen(s.u(), versjon, [utkast as { spor: Spor; gjelder: string }]);
+  return () => kravendringen(s.u(), versjon, [{ ...utkast, spor: utkast.spor as Spor }]);
 }
 const svarPaaKravet = (s: Sak) =>
   vederlagssvar(s, { P1: DELVIS }, { hovedkrav_varslet_i_tide: true });
@@ -290,25 +300,27 @@ describe('totalentreprenøren retter når de ble klar over forholdet, og retter 
     const s = svikt();
     s.send('TE', vederlagskrav([FAST]));
     s.send('TE', FRISTKRAV);
-    const versjon = s.journal.length;
-    const endring = (spor: Spor) =>
-      kravendringen(s.u(), versjon, [{ spor, gjelder: s.krav(spor) }]);
-    expect(endring('vederlag')).toBeNull();
+    const vederlag = leggFram(s, svarPaaKravet(s));
+    const frist = leggFram(s, svar('frist', s.krav('frist'), ...FRIST_FULLT));
+    expect(vederlag()).toBeNull();
     rett(s, 'klar_over_forholdet', '2026-08-01', '2026-10-01');
-    expect(endring('vederlag')).toEqual(nyDato('vederlag', false));
-    expect(endring('frist')).toEqual(nyDato('frist', false));
+    expect(vederlag()).toEqual(nyDato('vederlag', false));
+    expect(frist()).toEqual(nyDato('frist', false));
   });
   it('datoen pålegget ble mottatt, stopper bare svaret på forholdet', () => {
     const s = paaberopt();
     s.send('TE', vederlagskrav([FAST]));
     s.send('TE', FRISTKRAV);
-    const versjon = s.journal.length;
-    const endring = (spor: Spor) =>
-      kravendringen(s.u(), versjon, [{ spor, gjelder: s.krav(spor) }]);
+    const vederlag = leggFram(s, svarPaaKravet(s));
+    const frist = leggFram(s, svar('frist', s.krav('frist'), ...FRIST_FULLT));
+    const paaForholdet = leggFram(
+      s,
+      svar('forhold', s.krav('forhold'), { resultat: 'godkjent', grunnlag_varslet_i_tide: true })
+    );
     rett(s, 'paalegg_mottatt', '2026-09-20');
-    expect(endring('forhold')).toEqual(nyDato('forhold', false));
-    expect(endring('vederlag')).toBeNull();
-    expect(endring('frist')).toBeNull();
+    expect(paaForholdet()).toEqual(nyDato('forhold', false));
+    expect(vederlag()).toBeNull();
+    expect(frist()).toBeNull();
   });
 });
 
@@ -322,8 +334,7 @@ it('totalentreprenøren godtar avslaget mens et nytt svar på påberopelsen vent
   const { id: erstatter } = (avslag.data.svar as { id: string }[])[0]!;
   expect(s.avvist('BH', { type: 'revisjon', erstatter, svar: nytt })).toBeNull();
   const versjon = s.journal.length;
-  const endring = () =>
-    kravendringen(s.u(), versjon, [{ spor: 'forhold', gjelder: s.krav('forhold') }]);
+  const endring = () => kravendringen(s.u(), versjon, [{ ...nytt, spor: 'forhold' }]);
   expect(endring()).toBeNull();
   godta(s, 'forhold');
   expect(s.avvist('BH', { type: 'revisjon', erstatter, svar: nytt })).toBe('SAK_AVSLUTTET');
@@ -375,3 +386,122 @@ it.each(['trukket', 'erstattet'])(
     );
   }
 );
+
+describe('datoen for varslingen ved irregulær endring (MM-U59 punkt 10, #3631)', () => {
+  const klar = { klar_over_forholdet: '2026-10-01' };
+  const mottatt = { paalegg_mottatt: '2026-08-01' };
+  function endring(dato: Record<string, string> = klar) {
+    const s = sak();
+    s.send('TE', {
+      ...PAABEROPELSE,
+      innhold: {
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        ...dato,
+      },
+    });
+    return s;
+  }
+  function rett(s: Sak, dato: Record<string, string>) {
+    s.send('TE', { type: 'korrigering', gjelder: s.u().datoopplysninger.at(-1)!.id, ...dato });
+  }
+  const krev = (s: Sak) => s.send('TE', vederlagskrav([{ ...FAST, beloep: 100000 }]));
+  const delvis = { ...DELVIS, godkjent_beloep: 60000 };
+  function utkast(s: Sak, valg: string) {
+    const innsigelse = ['for_sent', 'mangler', 'for_sent_og_mangler'].includes(valg);
+    return vederlagssvar(
+      s,
+      { P1: { ...delvis, ...(innsigelse && { hvis_for_sent: 0 }) } },
+      innsigelse
+        ? { hovedkrav_varslet_i_tide: false, mener_om_varselet: valg }
+        : valg === 'ubesvart'
+          ? {}
+          : { hovedkrav_varslet_i_tide: valg === 'ingen' ? true : null }
+    );
+  }
+  for (const [spor, hjemmel] of [
+    ['frist', '33.4'],
+    ['vederlag', '34.1.2'],
+  ] as const) {
+    for (const varsel of [true, false]) {
+      it.each([
+        ['retter kunnskapsdatoen', klar, { klar_over_forholdet: '2026-08-01' }, true],
+        ['fjerner kunnskapsdatoen', klar, mottatt, true],
+        ['legger til kunnskapsdatoen', mottatt, klar, true],
+        ['retter bare mottaksdatoen', mottatt, { paalegg_mottatt: '2026-08-02' }, false],
+      ] as const)(
+        hjemmel +
+          (varsel ? ' eget varsel' : ' krav') +
+          ' når totalentreprenøren %s og retter tilbake',
+        (_, fra, til, stopp) => {
+          const s = endring(fra);
+          const rad = s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel }] });
+          const id = (rad.data.utsagn as { id: string }[])[0]!.id;
+          if (!varsel) {
+            if (spor === 'frist') s.send('TE', FRISTKRAV);
+            else krev(s);
+          }
+          const les = leggFram(
+            s,
+            varsel
+              ? svarPaaVarselet(id, spor)
+              : spor === 'frist'
+                ? svar(spor, s.krav(spor), ...FRIST_FULLT)
+                : utkast(s, 'for_sent')
+          );
+          expect(les()).toBeNull();
+          for (const dato of [til, fra]) {
+            rett(s, dato);
+            expect(les()).toEqual(stopp ? { spor, varsel, hva: 'ny_dato' } : null);
+          }
+        }
+      );
+    }
+  }
+  for (const [navn, start] of [
+    ['svikt', svikt],
+    ['endring', endring],
+  ] as const) {
+    it.each(['for_sent', 'mangler', 'for_sent_og_mangler', 'ingen', 'ubesvart', 'null'])(
+      navn + ' med 100 000 kr krevd og 60 000 kr vurdert, valg %s (VS-U167)',
+      (valg) => {
+        const s = start();
+        krev(s);
+        const brev = utkast(s, valg);
+        if (navn === 'svikt' && (valg === 'ubesvart' || valg === 'null')) {
+          expect(s.avvist('BH', { type: 'brev', svar: [brev] })).toBe('UGYLDIG_VURDERING');
+          return;
+        }
+        const les = leggFram(s, brev);
+        rett(s, { klar_over_forholdet: '2026-08-01' });
+        expect(les()).toEqual(
+          valg === 'ubesvart' || valg === 'null'
+            ? null
+            : { spor: 'vederlag', varsel: false, hva: 'ny_dato' }
+        );
+      }
+    );
+  }
+
+  it.each(['ubesvart', 'null', 'ingen'])(
+    'revisjon etter innsigelse, valg %s (#3631, VS-U146 punkt 12)',
+    (valg) => {
+      const s = endring();
+      krev(s);
+      s.send('BH', { type: 'brev', svar: [utkast(s, 'mangler')] });
+      const erstatter = s.u().spor.vederlag.gjeldendeSvar!.id;
+      const nytt = utkast(s, valg);
+      const revisjon = { type: 'revisjon', erstatter, svar: nytt };
+      expect(s.avvist('BH', revisjon)).toBeNull();
+      const versjon = s.journal.length;
+      rett(s, mottatt);
+      expect(kravendringen(s.u(), versjon, [{ ...nytt, spor: 'vederlag' }])).toEqual(
+        valg === 'ingen' ? { spor: 'vederlag', varsel: false, hva: 'ny_dato' } : null
+      );
+      s.send('BH', revisjon);
+      expect(s.u().spor.vederlag.gjeldendeSvar!.standpunkter).toContainEqual(
+        expect.objectContaining({ art: 'rettidighet', hjemmel: '34.1.2', iTide: true })
+      );
+    }
+  );
+});
