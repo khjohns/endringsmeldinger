@@ -753,6 +753,7 @@ export function kontrollerVarseletForKravposten(
     if (
       iTide !== false ||
       !Array.isArray(verdi) ||
+      (verdi.length === 0 && post.varsler?.some((v) => v.hjemmel === hjemmel)) ||
       new Set(verdi).size !== verdi.length ||
       verdi.some((id) => !post.varsler?.some((v) => v.id === id && v.hjemmel === hjemmel))
     )

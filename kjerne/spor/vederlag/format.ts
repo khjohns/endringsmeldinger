@@ -15,6 +15,7 @@ import {
   artfelt,
   ID,
   KALENDERDAG,
+  MOT_VARSLENE,
   liste,
   objekt,
   TEKST,
@@ -28,6 +29,7 @@ import {
   KRAVPOSTVARSLER,
   MENER_OM_VARSELET,
   type Dokument,
+  type Hjemmel,
   type Beregningsregel,
   type Krav,
   type Kravpost,
@@ -228,7 +230,8 @@ export const MERKNAD_I_VEDERLAGET = objekt(
     ...artfelt('merknad'),
     gjelder: ID,
     mener: { enum: [...MENER_OM_VARSELET] },
-    mot_varslene: { type: 'array', items: ID, minItems: 1 },
+    mot_varslene: MOT_VARSLENE,
+    utpekt: { const: true },
   },
   ['id', 'art', 'gjelder']
 );
@@ -369,6 +372,10 @@ export const varselhjemmel = (
   p: Pick<Kravpost, 'oppgjoersform' | 'justert'>
 ): Kravpostvarselhjemmel | null =>
   p.oppgjoersform === 'regningsarbeid' ? '34.4' : justerteEnhetspriser(p) ? '34.3.3' : null;
+
+/** Varslene etter `hjemmel` kravposten bygger på. */
+export const varsleneMedHjemmel = (p: Kravpost, hjemmel: Hjemmel): string[] =>
+  (p.varsler ?? []).flatMap((v) => (v.hjemmel === hjemmel ? [v.id] : []));
 
 /** Bestemmelsene kravposten trenger et varsel etter (VS-U146 punkt 9). */
 export const varslenePostenTrenger = (

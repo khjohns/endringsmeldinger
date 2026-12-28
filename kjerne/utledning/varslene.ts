@@ -24,7 +24,7 @@ export const kravSomVarsler = (
 ): Krav | undefined => s.krav.find((k) => foer(k.id));
 
 /** Det som ble sendt først. Med samme dato gjelder det første i lista. */
-function foerstSendt<K>(elementer: readonly K[], sendt: (k: K) => string): K | undefined {
+export function foerstSendt<K>(elementer: readonly K[], sendt: (k: K) => string): K | undefined {
   let foerst: K | undefined;
   for (const k of elementer) if (foerst === undefined || sendt(k) < sendt(foerst)) foerst = k;
   return foerst;
@@ -58,6 +58,10 @@ interface VarseletEtter3412 {
   dokument: string;
   dato: string;
 }
+
+/** Et brev kan ha et eget varsel-ID for bestemmelsen. I et dokument er id allerede varselets ID (VS-U146 punkt 8). */
+export const varselIdEtter3412 = (v: VarseletEtter3412): string =>
+  v.kilde === 'dokument' ? v.id : (v.varsel ?? v.id);
 
 /**
  * Varslene etter § 34.1.2 et vederlagskrav etter `brevene` bygger på uten å vise til dem: varslene og kravene som er

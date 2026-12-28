@@ -15,7 +15,17 @@
  * (#320), og en vakttest holder det likt med det som eksporteres her.
  */
 
-import { artfelt, DATO, ID, KALENDERDAG, liste, objekt, TEKST, type Skjema } from './skjema.ts';
+import {
+  artfelt,
+  DATO,
+  ID,
+  KALENDERDAG,
+  liste,
+  MOT_VARSLENE,
+  objekt,
+  TEKST,
+  type Skjema,
+} from './skjema.ts';
 import {
   FORHOLDSINNHOLD,
   STANDPUNKT_I_FORHOLDET,
@@ -149,7 +159,8 @@ export const STANDPUNKT: Record<Standpunktsart, Skjema> = {
       // VS-U5, OV-U22: beløpet byggherren godkjenner for posten etter begrensningen etter § 34.1.3.
       begrenset_beloep: { type: 'number', minimum: 0 },
       mener: { enum: [...MENER_OM_VARSELET] },
-      mot_varslene: { type: 'array', items: ID, minItems: 1 },
+      mot_varslene: MOT_VARSLENE,
+      utpekt: { const: true },
     },
     ['id', 'art', 'gjelder', 'hjemmel', 'i_tide']
   ),

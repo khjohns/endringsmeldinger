@@ -59,7 +59,7 @@ function medEndret(
 }
 /** Journalen der byggherren mener noe annet med innsigelsen i det siste svaret. */
 const medMeningen = (journal: readonly Journalrad[], mener: MenerOmVarselet) =>
-  medEndret(journal, 'svar', (s) => (s.innsigelser = [{ hjemmel: '32.2', mener }]));
+  medEndret(journal, 'svar', (s) => ((s.innsigelser as Data[])[0]!.mener = mener));
 
 /** Det gjeldende svaret på forholdet. Mangler det, feiler testen med en assertion. */
 const svaretPaaForholdet = (u: Utledning) => {
@@ -80,7 +80,6 @@ describe('kjernen skriver det nye formatet i brevene (VS-U146 punkt 9 og 12)', (
       'avslaatt',
       false,
       {
-        innsigelser: [{ hjemmel: '32.2', mener: 'for_sent' }],
         godkjenner: { resultat: 'avslaatt' },
       },
     ],
@@ -95,6 +94,17 @@ describe('kjernen skriver det nye formatet i brevene (VS-U146 punkt 9 og 12)', (
       gjelder: s.krav('forhold'),
       regelversjon: KJERNE.regler.versjon,
       varslingsplikt: true,
+      ...(!iTide
+        ? {
+            innsigelser: [
+              {
+                hjemmel: '32.2',
+                mener: 'for_sent',
+                mot_varslene: [(kravI(journal[1]!).varsler as Data[])[0]!.id],
+              },
+            ],
+          }
+        : {}),
       ...ventet,
     });
   });
@@ -224,22 +234,37 @@ describe('innsigelsen gjelder varslene påberopelsen bygger på (VS-U146 punkt 9
     });
     return s.journal;
   };
+  // MM-U79: når prøven lager et annet krav, må også svaret vise til de samme varslene.
+  const medVarsleneISvaret = (journal: Journalrad[]) => {
+    const krav = (journal.filter((r) => r.data.krav).at(-1)!.data.krav as Data[])[0]!;
+    return medEndret(journal, 'svar', (s) => {
+      (s.innsigelser as Data[])[0]!.mot_varslene = (krav.varsler as Data[]).map((v) => v.id);
+    });
+  };
   const varseletSelv = (rad: Journalrad): Data => ({
     id: 'varselet-i-ny-versjon',
     hjemmel: '32.2',
     henvisning: { hendelse: rad.event_id, dato: '2026-10-04' },
   });
 
-  it.each<[string, (k: Data, rad: Journalrad) => void, string]>([
-    ['bare varselet i den første versjonen', () => {}, '2026-10-02'],
-    ['bare den nye versjonen selv', (k, rad) => (k.varsler = [varseletSelv(rad)]), '2026-10-04'],
+  it.each<[string, (k: Data, rad: Journalrad) => void, string, boolean]>([
+    ['bare varselet i den første versjonen', () => {}, '2026-10-02', true],
+    [
+      'bare den nye versjonen selv',
+      (k, rad) => (k.varsler = [varseletSelv(rad)]),
+      '2026-10-04',
+      false,
+    ],
     [
       'begge, og da det som ble sendt først',
       (k, rad) => (k.varsler = [varseletSelv(rad), (k.varsler as Data[])[0]]),
       '2026-10-02',
+      false,
     ],
-  ])('den nye versjonen viser til %s', (_navn, endre, sendt) => {
-    const u = utledJournal(medEndret(toVersjoner(), 'krav', endre), KJERNE);
+  ])('den nye versjonen viser til %s', (_navn, endre, sendt, uendret) => {
+    const journal = medEndret(toVersjoner(), 'krav', endre);
+    expect(utledJournal(journal, KJERNE).forstaatt).toBe(uendret);
+    const u = utledJournal(medVarsleneISvaret(journal), KJERNE);
     expect(u.begrensninger).toEqual([]);
     expect(u.varsleneVedSvaret[svaretPaaForholdet(u).id]).toMatchObject([
       { hjemmel: '32.2', sendt },
@@ -255,7 +280,8 @@ describe('innsigelsen gjelder varslene påberopelsen bygger på (VS-U146 punkt 9
       ];
       rad.tidsstempel = '2026-10-02T12:00:00.000Z';
     });
-    const u = utledJournal(journal, KJERNE);
+    expect(utledJournal(journal, KJERNE).forstaatt).toBe(false);
+    const u = utledJournal(medVarsleneISvaret(journal), KJERNE);
     expect(u.begrensninger).toEqual([]);
     const [rettidigheten] = svaretPaaForholdet(u).standpunkter;
     expect(rettidigheten).toMatchObject({ gjelder: u.spor.forhold.krav[0]!.id });
@@ -332,7 +358,7 @@ describe('en ugyldig form avvises, og den samme formen uten feilen leses', () =>
       'med to innsigelser',
       medInnsigelsen,
       'svar',
-      (s) => (s.innsigelser = [innsigelsen, innsigelsen]),
+      (s) => (s.innsigelser = [...(s.innsigelser as Data[]), ...(s.innsigelser as Data[])]),
       /én innsigelse/,
     ],
     [

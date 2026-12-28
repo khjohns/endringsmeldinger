@@ -46,12 +46,13 @@ import {
   rammerKravposten,
   justerteEnhetspriser,
   kravposterI,
+  varsleneMedHjemmel,
   varselhjemmel,
   varslenePostenTrenger,
   vederlagsinnhold,
   type Vederlagsvarsel,
 } from './format.ts';
-import { erKalenderdato, feilI, objekt } from '../../format/skjema.ts';
+import { erKalenderdato, feilI, lagredeVarselIder, objekt } from '../../format/skjema.ts';
 import { brukteBetegnelser, motForrigeVersjon, nesteBetegnelse } from '../poster/utledning.ts';
 import {
   kravposteneStrider,
@@ -102,7 +103,8 @@ import {
   varsleneEtter3412,
   varsleneForVederlagskravet,
   varsleneEtterHjemmelen,
-  varseletForNyttSvar,
+  foerstSendt,
+  varselIdEtter3412,
 } from '../../utledning/varslene.ts';
 import { datoenDetBleSendt } from '../../utledning/dagene.ts';
 import { varseletIDokumentet } from '../../utledning/dokumentene.ts';
@@ -140,16 +142,20 @@ export const STANDPUNKTER_I_VEDERLAGET: Sporsstandpunkter = (v, krav, p, nyId) =
   const hovedkravet =
     v.hovedkrav_varslet_i_tide ??
     (varselEtter3412KrevesIkke(p) && frafalt.some((x) => x.hjemmel === '34.1.2') ? true : null);
-  // VS-U20, OV-U5, HF-U1: varselet før svaret, som i fristen.
-  if (typeof hovedkravet === 'boolean')
+  // VS-U164: én innsigelse mot alle varslene kravet bygger på. Lagene bruker fortsatt det første.
+  if (typeof hovedkravet === 'boolean') {
+    const varsler = varsleneForVederlagskravet(p, krav);
+    const foerst = foerstSendt(varsler, (v) => v.dato);
+    if (!foerst) throw new Error('Vederlagskravet mangler varsel etter punkt 34.1.2.');
     ut.push({
       id: nyId(),
       art: 'rettidighet',
-      gjelder: varseletForNyttSvar(p, '34.1.2'),
+      gjelder: foerst.id,
       hjemmel: HJEMMEL.vederlag,
       i_tide: hovedkravet,
-      ...(v.mener_om_varselet === undefined ? {} : { mener: v.mener_om_varselet }),
+      ...innsigelse(hovedkravet, v.mener_om_varselet, varsler.map(varselIdEtter3412)),
     });
+  }
   // OV-U26, OV-U28, KA-U57, OV-U152: standpunktene for hver kravpost for seg, med beløpet sist.
   for (const post of vederlagsposter(v, krav)) {
     ut.push(...kravpoststandpunkter(post.gjelder, medFrafallet(post, krav, frafalt), krav, nyId));
@@ -194,9 +200,16 @@ function medFrafallet(
   };
 }
 
-/** Varslene innsigelsen gjelder. En tom liste sier at varselet mangler, og står i `mener`. */
-const motVarslene = (varsler: unknown): Data =>
-  Array.isArray(varsler) && varsler.length ? { mot_varslene: varsler } : {};
+/** MM-U79, VS-U146 punkt 14–15. Uten avgrensning gjelder innsigelsen alle varslene. */
+function innsigelse(iTide: boolean, mener: unknown, varsler?: string[], utpekt?: unknown): Data {
+  if (iTide) return {};
+  if (Array.isArray(utpekt) && utpekt.length)
+    return { mener: mener ?? 'for_sent', mot_varslene: utpekt, utpekt: true };
+  return {
+    mener: mener ?? 'for_sent',
+    ...(varsler === undefined ? {} : { mot_varslene: lagredeVarselIder(varsler) }),
+  };
+}
 
 /**
  * Standpunktene for én kravpost foran beløpet: varselet etter § 34.1.3 med beløpet etter
@@ -218,10 +231,12 @@ function kravpoststandpunkter(
       gjelder,
       hjemmel: '34.1.3',
       i_tide: svar.saerskilt_varslet_i_tide,
-      ...(svar.saerskilt_mener_om_varselet === undefined
-        ? {}
-        : { mener: svar.saerskilt_mener_om_varselet }),
-      ...motVarslene(svar.saerskilt_mot_varslene),
+      ...innsigelse(
+        svar.saerskilt_varslet_i_tide,
+        svar.saerskilt_mener_om_varselet,
+        varsleneMedHjemmel(kravpost, '34.1.3'),
+        svar.saerskilt_mot_varslene
+      ),
       // OV-U106: uten fast sum er begrensningen uten beløp.
       ...(svar.saerskilt_varslet_i_tide || svar.begrenset_beloep == null
         ? {}
@@ -235,8 +250,12 @@ function kravpoststandpunkter(
       id: nyId(),
       art: 'merknad',
       gjelder,
-      ...(svar.varslet_i_tide ? {} : { mener: svar.mener_om_varselet ?? 'for_sent' }),
-      ...motVarslene(svar.mot_varslene),
+      ...innsigelse(
+        svar.varslet_i_tide,
+        svar.mener_om_varselet,
+        varsleneMedHjemmel(kravpost, hjemmel),
+        svar.mot_varslene
+      ),
     });
   else if (hjemmel && typeof svar.varslet_i_tide === 'boolean')
     ut.push({
@@ -245,8 +264,12 @@ function kravpoststandpunkter(
       gjelder,
       hjemmel,
       i_tide: svar.varslet_i_tide,
-      ...(svar.mener_om_varselet === undefined ? {} : { mener: svar.mener_om_varselet }),
-      ...motVarslene(svar.mot_varslene),
+      ...innsigelse(
+        svar.varslet_i_tide,
+        svar.mener_om_varselet,
+        varsleneMedHjemmel(kravpost, hjemmel),
+        svar.mot_varslene
+      ),
     });
   if (typeof svar.godtar_justering === 'boolean')
     ut.push({
@@ -531,7 +554,7 @@ export function standpunkterPaaVarselet(
       gjelder: varselet.id,
       hjemmel: varselet.hjemmel,
       i_tide: iTide,
-      ...(mener === undefined ? {} : { mener }),
+      ...innsigelse(iTide, mener),
     });
   if (typeof godtar === 'boolean')
     ut.push({
@@ -1285,10 +1308,6 @@ const VALGFRIE_SVAR = [
   { felt: 'hvis_for_sent', verdi: () => 'gjelder_ikke' },
   { felt: 'staar_igjen', verdi: () => 'Det som står igjen' },
 ] as const;
-
-/** Varslene etter `hjemmel` kravposten bygger på. */
-const varsleneMedHjemmel = (p: Kravpost, hjemmel: Kravpostvarsel['hjemmel']): string[] =>
-  (p.varsler ?? []).flatMap((v) => (v.hjemmel === hjemmel ? [v.id] : []));
 
 /** Kravet og svaret med bare én kravpost, så et svar på den kan prøves alene. */
 interface PostenAlene {

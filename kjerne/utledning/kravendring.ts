@@ -4,7 +4,12 @@ import { kravposterI } from '../spor/vederlag/format.ts';
 import { alleKravene, varseletMedId } from './bortfallet.ts';
 import { avsluttetAvTe } from './predikater.ts';
 import type { Utledning } from './typer.ts';
-import { byggerPaaVarselet, trukneKravSomVarsler, varsleneForVederlagskravet } from './varslene.ts';
+import {
+  byggerPaaVarselet,
+  trukneKravSomVarsler,
+  varselIdEtter3412,
+  varsleneForVederlagskravet,
+} from './varslene.ts';
 
 export interface Kravendring {
   spor: Spor;
@@ -33,9 +38,7 @@ function grunnlaget(u: Utledning, { spor, gjelder }: Besvart) {
         poster: poster.map((p) => p.id),
         varsler: [
           ...poster.flatMap((p) => (p.varsler ?? []).map((v) => v.id)),
-          ...varsleneForVederlagskravet(u, krav).map((v) =>
-            v.kilde === 'dokument' ? v.id : (v.varsel ?? v.id)
-          ),
+          ...varsleneForVederlagskravet(u, krav).map(varselIdEtter3412),
         ],
       };
     }

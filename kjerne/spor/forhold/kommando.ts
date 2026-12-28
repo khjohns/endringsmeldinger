@@ -362,7 +362,12 @@ export const STANDPUNKTER_I_FORHOLDET: Sporsstandpunkter = (v, krav, p, nyId) =>
   const varselet = varseletForForholdssvaret(p, krav);
   if (varselet === undefined)
     throw new Error('Et svar på forholdet trenger en påberopelse eller et varsel etter § 32.2.');
-  return forholdsstandpunkter(v, varselet, nyId);
+  return forholdsstandpunkter(
+    v,
+    varselet,
+    nyId,
+    varsleneEtterDato(p, krav).map((v) => v.id)
+  );
 };
 
 /** Skrivingen av påberopelsen og svaret på den (`SKRIVING`). Innholdet lagres som det er. */

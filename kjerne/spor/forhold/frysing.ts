@@ -19,6 +19,7 @@ import {
   type Svarvurdering,
 } from '../../frosset/byggeklosser.ts';
 import { kategori } from './format.ts';
+import { lagredeVarselIder } from '../../format/skjema.ts';
 import type { Beslutningsgrunnlag, Krav, Svar } from '../../typer.ts';
 
 type Data = Record<string, unknown>;
@@ -30,7 +31,8 @@ type Data = Record<string, unknown>;
 export function forholdsstandpunkter(
   v: Svarvurdering,
   varselet: string,
-  nyId: () => string
+  nyId: () => string,
+  varsler?: string[]
 ): Data[] {
   const ut: Data[] = [];
   if (typeof v.grunnlag_varslet_i_tide === 'boolean')
@@ -40,7 +42,12 @@ export function forholdsstandpunkter(
       gjelder: varselet,
       hjemmel: HJEMMEL.forhold,
       i_tide: v.grunnlag_varslet_i_tide,
-      ...(v.grunnlag_varslet_i_tide ? {} : { mener: v.mener_om_varselet ?? 'for_sent' }),
+      ...(v.grunnlag_varslet_i_tide
+        ? {}
+        : {
+            mener: v.mener_om_varselet ?? 'for_sent',
+            ...(varsler && { mot_varslene: lagredeVarselIder(varsler) }),
+          }),
     });
   ut.push({ id: nyId(), art: 'forhold', resultat: v.resultat });
   return ut;

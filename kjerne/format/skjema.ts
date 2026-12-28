@@ -23,6 +23,12 @@ export const DATO: Skjema = { type: 'string', minLength: 10 };
 export const KALENDERDAG: Skjema = { type: 'string', pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' };
 export const liste = (items: Skjema): Skjema => ({ type: 'array', minItems: 1, items });
 
+// VS-U167: et samlet svar uten varsel er uttrykkelig skilt fra en manglende kobling.
+export const MOT_VARSLENE: Skjema = { anyOf: [liste(ID), { const: 'uten_varsel' }] };
+export const lagredeVarselIder = (ider: string[]) => (ider.length ? ider : 'uten_varsel');
+export const lesVarselIder = (verdi: unknown): string[] =>
+  verdi === 'uten_varsel' ? [] : (verdi as string[]);
+
 export const objekt = (properties: Skjema, required: string[], anyOf?: Skjema[]): Skjema => ({
   type: 'object',
   properties,

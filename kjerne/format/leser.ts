@@ -58,6 +58,7 @@ import {
 import { avvikIBlankettdelen, avvikMellomDelene, SAMMENDRAGET } from './blanketten.ts';
 import {
   erKalenderdato,
+  lesVarselIder,
   erObjekt,
   feilI,
   Uforstaatt,
@@ -168,6 +169,17 @@ const SVARLESING: Record<Spor, Svarlesing> = {
   frist: LESING_I_FRISTEN,
 };
 
+/** Utpekte varsler omtales særskilt i godtakelsen, også når posten bare har ett (FM-77). */
+function varsleneIInnsigelsen(e: Data, sti: string) {
+  const mot = 'mot_varslene' in e ? lesVarselIder(e.mot_varslene) : undefined;
+  if (e.utpekt) {
+    if (!mot?.length || e.hjemmel === '34.1.2' || e.hjemmel === '32.2')
+      throw new Uforstaatt(`${sti}: bare en kravpost kan ha utpekte varsler`);
+    return { motVarslene: mot };
+  }
+  return mot ? { alleVarslene: mot } : {};
+}
+
 /**
  * Standpunktene i et lagret svar, med beløp og dager fra utregningen. Arten og
  * rekkefølgen må være de sporet tillater (`TILLATTE_STANDPUNKTER`). Kaster
@@ -189,6 +201,8 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
       if (!fulltVederlagssvar)
         throw new Uforstaatt(`${stedet}: merknaden gjelder bare et fullt vederlagssvar`);
       kontroller(v, MERKNAD_I_VEDERLAGET, stedet);
+      if ('mener' in v !== 'mot_varslene' in v)
+        throw new Uforstaatt(`${stedet}: merknaden må angi både varslene og hva byggherren mener`);
       return {
         id: v.id as string,
         art: 'rettidighet',
@@ -196,7 +210,7 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
         gjelder: v.gjelder as string,
         iTide: !('mener' in v),
         ...('mener' in v ? { mener: v.mener as MenerOmVarselet } : {}),
-        ...('mot_varslene' in v ? { motVarslene: v.mot_varslene as string[] } : {}),
+        ...varsleneIInnsigelsen(v, stedet),
       };
     }
     const e = element(v, STANDPUNKT, 'art', stedet);
@@ -229,7 +243,11 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
           throw new Uforstaatt(
             `${sti}: hva byggherren mener om varselet, står bare i en innsigelse etter § 32.2 eller i vederlaget`
           );
-        if ('mot_varslene' in e && !fulltVederlagssvar)
+        if (spor === 'vederlag' && (e.i_tide === false) !== 'mener' in e)
+          throw new Uforstaatt(`${stedet}: innsigelsen må si hva byggherren mener om varselet`);
+        if (fulltVederlagssvar && (e.i_tide === false) !== 'mot_varslene' in e)
+          throw new Uforstaatt(`${stedet}: bare en innsigelse skal angi varslene den gjelder`);
+        if ('mot_varslene' in e && !fulltVederlagssvar && spor !== 'forhold')
           throw new Uforstaatt(
             `${sti}: varslene innsigelsen gjelder, står bare i et svar på vederlagskravet`
           );
@@ -240,7 +258,7 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
           hjemmel: e.hjemmel as Hjemmel,
           iTide: e.i_tide as boolean,
           ...('mener' in e ? { mener: e.mener as MenerOmVarselet } : {}),
-          ...('mot_varslene' in e ? { motVarslene: e.mot_varslene as string[] } : {}),
+          ...varsleneIInnsigelsen(e, stedet),
           ...('begrenset_beloep' in e ? { begrenset: e.begrenset_beloep as number } : {}),
         };
       default:

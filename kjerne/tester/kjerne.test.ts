@@ -2557,6 +2557,8 @@ describe('leseren av svaret på det særskilte kravet (OV-U27, OV-U31, MM-U2)', 
     gjelder: 'særskilt',
     hjemmel: '34.1.3',
     i_tide: false,
+    mener: 'for_sent',
+    mot_varslene: ['varsel'],
     begrenset_beloep: 10000,
   };
   const justering = { id: 'j', art: 'beloep', beloep: 100000, gjelder: 'kravpost' };

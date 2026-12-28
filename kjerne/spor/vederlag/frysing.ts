@@ -41,6 +41,7 @@ import {
   avslaarJusteringenISvaret,
   krevdIKravposten,
   kravposterI,
+  varsleneMedHjemmel,
   justerteEnhetspriser,
   postenSomStandpunktetGjelder,
   svaretGjelderEtVarsel,
@@ -704,6 +705,14 @@ export function utregningenFraStandpunktene(
   const hoved = svar.standpunkter.find((s) => s.art === 'rettidighet' && s.hjemmel === '34.1.2');
   const kravposter = kravposterI(krav).map((post) => {
     const standpunkter = svar.standpunkter.filter((s) => 'gjelder' in s && s.gjelder === post.id);
+    // Regelen kontrollerer medlemskap og duplikater. Et samlet svar må i tillegg dekke alle.
+    for (const p of standpunkter)
+      if (
+        p.art === 'rettidighet' &&
+        p.alleVarslene &&
+        p.alleVarslene.length !== varsleneMedHjemmel(post, p.hjemmel).length
+      )
+        throw new Uforstaatt('innsigelsen gjelder ikke alle varslene for kravposten');
     const form = standpunkter.find((s) => s.art === 'oppgjoersform');
     const bel = standpunkter.find((s) => s.art === 'beloep');
     const saerskilt = standpunkter.find((s) => s.art === 'rettidighet' && s.hjemmel === '34.1.3');
@@ -745,7 +754,9 @@ export function utregningenFraStandpunktene(
       ...(saerskilt?.art === 'rettidighet'
         ? {
             saerskilt_varslet_i_tide: saerskilt.iTide,
-            ...(saerskilt.motVarslene && { saerskilt_mot_varslene: saerskilt.motVarslene }),
+            ...(!saerskilt.iTide && {
+              saerskilt_mot_varslene: saerskilt.motVarslene ?? saerskilt.alleVarslene,
+            }),
             ...(saerskilt.begrenset === undefined ? {} : { begrenset_beloep: saerskilt.begrenset }),
             ...(saerskilt.mener === undefined
               ? {}
@@ -755,7 +766,7 @@ export function utregningenFraStandpunktene(
       ...(varsel?.art === 'rettidighet'
         ? {
             varslet_i_tide: varsel.iTide,
-            ...(varsel.motVarslene && { mot_varslene: varsel.motVarslene }),
+            ...(!varsel.iTide && { mot_varslene: varsel.motVarslene ?? varsel.alleVarslene }),
             ...(varsel.mener === undefined ? {} : { mener_om_varselet: varsel.mener }),
           }
         : {}),

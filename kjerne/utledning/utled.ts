@@ -57,7 +57,7 @@ import { oversettSvarene } from './oversettelsen.ts';
 import { kontrollerAksepter } from './aksepten.ts';
 import { avslutningeneI, bortfalletVed, varsleneIKravene } from './bortfallet.ts';
 import { erKravetSelv, kravposterI, vederlagsvarsleneI } from '../spor/vederlag/format.ts';
-import { varseletEtter3412 } from './varslene.ts';
+import { varsleneEtter3412 } from './varslene.ts';
 import {
   kontrollerHenvisningene,
   kontrollerHenvisningeneTilSvar,
@@ -298,7 +298,7 @@ function utledSporene(
       // Leses av `varsleneEtter`, og prøves av `avvikIVarslene`.
       case 'retting_av_varseldato':
         return;
-      // Leses av `varseletEtter3412`, og prøves av `avvikIVederlagsvarslene`.
+      // Leses av `varsleneEtter3412`, og prøves av `avvikIVederlagsvarslene`.
       case 'viser_til_varsel':
         return;
       case 'henvisning_til_svar':
@@ -438,7 +438,7 @@ function utledSporene(
     bakover,
     (v) => registrertDato(dokumenter.get(v.dokument)!),
     varsleneVedForholdssvaret,
-    (s) => varseletEtter3412(brevene, (id) => stod(s.id, id))?.id,
+    (s) => varsleneEtter3412(brevene, (id) => stod(s.id, id), s.gjelder),
     ugyldig
   );
   kontrollerSvarkjedene(spor, (id) => falt.get(id)?.utsagn, ugyldig);
