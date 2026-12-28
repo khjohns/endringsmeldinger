@@ -15,6 +15,7 @@ import {
   artfelt,
   ID,
   KALENDERDAG,
+  FOERST_GITT,
   MOT_VARSLENE,
   liste,
   objekt,
@@ -233,6 +234,7 @@ export const MERKNAD_I_VEDERLAGET = objekt(
     gjelder: ID,
     mener: { enum: [...MENER_OM_VARSELET] },
     mot_varslene: MOT_VARSLENE,
+    foerst_gitt: FOERST_GITT,
     utpekt: { const: true },
   },
   ['id', 'art', 'gjelder']

@@ -199,6 +199,7 @@ export type Standpunkt =
       mener?: MenerOmVarselet;
       /** Byggherren pekte selv ut varslene for kravposten (VS-U146 punkt 15). */
       motVarslene?: string[];
+      foerstGitt?: FoerstGitt[];
       /** Ved samlet svar fryses alle varslene. Tom liste bare når posten ikke har noe slikt varsel (VS-U167). */
       alleVarslene?: string[];
     }
@@ -294,6 +295,19 @@ export const erStandpunktTilVarsel = (
   p: Standpunkt
 ): p is Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }> =>
   p.art === 'rettidighet' || p.art === 'spesifisering';
+
+/** VS-U146 punkt 13. Ett sted per varsel, også når standpunktet er samlet. */
+export interface FoerstGitt {
+  post?: string;
+  varsel?: string;
+  hendelse: string;
+  element: string;
+  dato: string;
+}
+
+export type OppgittInnsigelse = Omit<FoerstGitt, 'dato'> & {
+  hjemmel: string;
+};
 
 export type Standpunktsart = Standpunkt['art'];
 

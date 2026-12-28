@@ -8,6 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { KATEGORIER } from '../format/koder.ts';
 import type { Journalrad, MenerOmVarselet } from '../typer.ts';
+import { tidligereInnsigelser } from '../utledning/innsigelser.ts';
 import { datoeneVedVarselet } from '../utledning/varselsdatoene.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
@@ -145,19 +146,32 @@ describe('innsigelsen gjentas etter en ny versjon av påberopelsen (VS-U146 punk
     return s;
   };
 
-  it('den nye versjonen er selv varselet: begge svarene viser til det første', () => {
+  // #3462 JA C punkt 3. Første svar om B omtaler A separat. Gjentakelsen viser til B.
+  const gjenta = (s: Sak, brev: number, dato: string) => {
+    expect(s.u().spor.forhold.gjeldendeSvar).toBeNull();
+    expect(gjoerInnsigelse(s)).toContain(`brev 3 av 4. oktober 2026 kom for sent, ${foerst}`);
+    const b = s.journal.at(-1)!.event_id;
+    expect(gjoerInnsigelse(s)).toContain(
+      `brev 3 av 4. oktober 2026 kom for sent, jf. innsigelsen i brev ${brev} av ${Number(dato.slice(-2))}. oktober 2026.`
+    );
+    expect(varseletISvaret(s)).toMatchObject({ foerstGitt: [{ hendelse: b, dato }] });
+    expect(tidligereInnsigelser(s.u(), 'forhold')).toMatchObject([
+      { utfall: 'vises', dag: '2026-10-03', dokument: s.journal[2]!.event_id },
+      { utfall: 'staar', dag: dato, dokument: b },
+    ]);
+  };
+
+  it('den nye versjonen er selv varselet og innsigelsen får egen dato', () => {
     const s = medInnsigelse();
     s.send('TE', nyVersjon('paaberopelsen'));
-    expect(gjoerInnsigelse(s)).toContain(`brev 3 av 4. oktober 2026 kom for sent, ${foerst}`);
-    expect(gjoerInnsigelse(s)).toContain(`brev 3 av 4. oktober 2026 kom for sent, ${foerst}`);
+    gjenta(s, 4, '2026-10-05');
   });
 
   it('den nye versjonen bygger på et varsel sendt etter innsigelsen', () => {
     const s = medInnsigelse();
     s.send('TE', KRAVET.frist);
     s.send('TE', nyVersjon({ varsel: s.krav('frist') }));
-    expect(gjoerInnsigelse(s)).toContain(`brev 3 av 4. oktober 2026 kom for sent, ${foerst}`);
-    expect(gjoerInnsigelse(s)).toContain(`brev 3 av 4. oktober 2026 kom for sent, ${foerst}`);
+    gjenta(s, 5, '2026-10-06');
   });
 
   it('er innsigelsen gitt opp i mellomtiden, regnes bare den som er gjort etterpå', () => {

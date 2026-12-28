@@ -73,7 +73,7 @@ function datoenForVarselet(v: VarselIPaaberopelsen, foer: Utledning): string | u
  */
 export function elementetMedVarselet(
   v: VarselIPaaberopelsen,
-  foer: Utledning
+  foer: Pick<Utledning, 'journal'>
 ): Pick<Krav, 'id' | 'dokument'> | undefined {
   const { henvisning } = v;
   if ('dokument' in henvisning) return undefined;

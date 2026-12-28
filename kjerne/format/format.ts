@@ -21,6 +21,7 @@ import {
   ID,
   KALENDERDAG,
   liste,
+  FOERST_GITT,
   MOT_VARSLENE,
   objekt,
   TEKST,
@@ -160,6 +161,7 @@ export const STANDPUNKT: Record<Standpunktsart, Skjema> = {
       begrenset_beloep: { type: 'number', minimum: 0 },
       mener: { enum: [...MENER_OM_VARSELET] },
       mot_varslene: MOT_VARSLENE,
+      foerst_gitt: FOERST_GITT,
       utpekt: { const: true },
     },
     ['id', 'art', 'gjelder', 'hjemmel', 'i_tide']

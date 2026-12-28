@@ -16,6 +16,7 @@ import {
 import {
   artfelt,
   DATO,
+  FOERST_GITT,
   MOT_VARSLENE,
   lesVarselIder,
   ID,
@@ -30,6 +31,7 @@ import type {
   Beslutningsgrunnlag,
   Dokument,
   Krav,
+  FoerstGitt,
   MenerOmVarselet,
   OppgittDatofelt,
   Standpunkt,
@@ -180,6 +182,7 @@ export const NYTT_SVAR_PAA_FORHOLDET: Skjema = objekt(
           hjemmel: { const: '32.2' },
           mener: { enum: [...MENER_OM_VARSELET] },
           mot_varslene: MOT_VARSLENE,
+          foerst_gitt: FOERST_GITT,
         },
         ['hjemmel', 'mener', 'mot_varslene']
       ),
@@ -206,7 +209,12 @@ export function nyttSvarPaaForholdet(svar: Record<string, unknown>): Record<stri
     ...(varselet?.i_tide === false
       ? {
           innsigelser: [
-            { hjemmel: '32.2', mener: varselet.mener, mot_varslene: varselet.mot_varslene },
+            {
+              hjemmel: '32.2',
+              mener: varselet.mener,
+              mot_varslene: varselet.mot_varslene,
+              foerst_gitt: varselet.foerst_gitt,
+            },
           ],
         }
       : {}),
@@ -225,6 +233,7 @@ export function standpunkterINyttSvar(svar: Record<string, unknown>, sti: string
   const innsigelser = (svar.innsigelser ?? []) as {
     mener: MenerOmVarselet;
     mot_varslene: unknown;
+    foerst_gitt: FoerstGitt[];
   }[];
   const { resultat } = svar.godkjenner as { resultat: 'godkjent' | 'avslaatt' | 'frafalt' };
   const [innsigelsen] = innsigelser;
@@ -243,7 +252,11 @@ export function standpunkterINyttSvar(svar: Record<string, unknown>, sti: string
             hjemmel: '32.2' as const,
             iTide: !innsigelsen,
             ...(innsigelsen
-              ? { mener: innsigelsen.mener, alleVarslene: lesVarselIder(innsigelsen.mot_varslene) }
+              ? {
+                  foerstGitt: innsigelsen.foerst_gitt,
+                  mener: innsigelsen.mener,
+                  alleVarslene: lesVarselIder(innsigelsen.mot_varslene),
+                }
               : {}),
           },
         ]

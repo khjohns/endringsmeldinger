@@ -32,6 +32,8 @@ export interface Varselet {
   varsel: string;
 }
 export interface VarseletVedSvaret extends Varselet {
+  /** Varsel-ID når varsel viser til kravet eller påberopelsen som varselet står i. */
+  varselId?: string;
   kilde: 'brev' | 'dokument';
   kunnskapsdato: string | null;
   /** Dagen varselet ble sendt, etter rettingene før svaret. */

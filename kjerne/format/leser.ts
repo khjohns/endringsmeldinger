@@ -70,7 +70,7 @@ import {
   type Skjema,
   type Svarlesing,
 } from './skjema.ts';
-import { type Dokumentpunkt, type LagtTil, erKravspor } from '../typer.ts';
+import { type FoerstGitt, type Dokumentpunkt, type LagtTil, erKravspor } from '../typer.ts';
 import type {
   Avsnitt,
   Beslutningsgrunnlag,
@@ -216,6 +216,7 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
         iTide: !('mener' in v),
         ...('mener' in v ? { mener: v.mener as MenerOmVarselet } : {}),
         ...varsleneIInnsigelsen(v, stedet),
+        ...('foerst_gitt' in v ? { foerstGitt: v.foerst_gitt as FoerstGitt[] } : {}),
       };
     }
     const e = element(v, STANDPUNKT, 'art', stedet);
@@ -235,6 +236,8 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
     const id = e.id as string;
     switch (art) {
       case 'rettidighet':
+        if ('foerst_gitt' in e && (spor === 'frist' || e.i_tide))
+          throw new Uforstaatt(`${stedet}: henvisningen gjelder ingen innsigelse`);
         if (e.hjemmel !== HJEMMEL[spor] && !lesing.rettidighet.includes(e.hjemmel as string))
           throw new Uforstaatt(`${sti}: rettidighet etter § ${String(e.hjemmel)} i ${spor}`);
         // VS-U5: beløpet etter begrensningen står bare når varselet etter § 34.1.3 kom for sent. Svaret
@@ -264,6 +267,7 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
           iTide: e.i_tide as boolean,
           ...('mener' in e ? { mener: e.mener as MenerOmVarselet } : {}),
           ...varsleneIInnsigelsen(e, stedet),
+          ...('foerst_gitt' in e ? { foerstGitt: e.foerst_gitt as FoerstGitt[] } : {}),
           ...('begrenset_beloep' in e ? { begrenset: e.begrenset_beloep as number } : {}),
         };
       default:

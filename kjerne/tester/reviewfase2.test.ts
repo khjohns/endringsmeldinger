@@ -516,23 +516,38 @@ describe('innsigelsen etter et bytte av varsel (VS-U146 punkt 12 og 13)', () => 
       { aksepterer: true, vurdering: 'godkjent', begrenset_beloep: 0 },
       'saerskilt_varslet_i_tide',
     ],
-  ])('sier hvilket varsel den først gjaldt: %#', (post, hjemmel, vurdering, felt) => {
-    const s = paaberopt();
-    const hva = hjemmel === '34.4' ? 'arbeid' : 'gjelder';
-    const [a] = varsle(s, { hjemmel, [hva]: 'Venting' });
-    const d = dokument(s, '2026-09-20', hjemmel, 'Rigging');
-    s.send('TE', vederlagskrav([{ ...post, varsler: [{ hjemmel, varsel: a }] }]));
-    expect(svar(s, { P1: { ...vurdering, [felt]: false } })).not.toContain('gjaldt varselet');
-    s.send('TE', { type: 'bytte_av_varsel', fra: a, til: [d] });
-    expect(svar(s, { P1: { ...vurdering, [felt]: false } })).toMatch(
-      /Innsigelsen i brev 4 [^\n]* gjaldt varselet om «Venting» i brev 2 /
-    );
-    const frafalt = svar(s, { P1: { ...vurdering, begrenset_beloep: undefined, [felt]: true } });
-    expect(frafalt).toMatch(/innsigelsen i brev 4 [^\n]*varselet om «Venting» i brev 2 /i);
-    expect(frafalt).not.toMatch(
-      /gir opp innsigelsen i brev 4 [^.]*\. [a-z]+ 2026 mot varselet om «Rigging»/
-    );
-  });
+  ])(
+    'bytte fra Venting til Rigging og frafall bare for Rigging (#3462 JA C punkt 3): %#',
+    (post, hjemmel, vurdering, felt) => {
+      const s = paaberopt();
+      const hva = hjemmel === '34.4' ? 'arbeid' : 'gjelder';
+      const [a] = varsle(s, { hjemmel, [hva]: 'Venting' });
+      const d = dokument(s, '2026-09-20', hjemmel, 'Rigging');
+      s.send('TE', vederlagskrav([{ ...post, varsler: [{ hjemmel, varsel: a }] }]));
+      expect(svar(s, { P1: { ...vurdering, [felt]: false } })).not.toContain('gjaldt varselet');
+      s.send('TE', { type: 'bytte_av_varsel', fra: a, til: [d] });
+      expect(svar(s, { P1: { ...vurdering, [felt]: false } })).toMatch(
+        /Innsigelsen i brev 4 [^\n]* gjaldt varselet om «Venting» i brev 2 /
+      );
+      const b = s.journal.at(-1)!.event_id;
+      const innsigelsen = () =>
+        s
+          .u()
+          .spor.vederlag.gjeldendeSvar!.standpunkter.find(
+            (x) => x.art === 'rettidighet' && x.hjemmel === hjemmel
+          );
+      expect(innsigelsen()).toMatchObject({
+        foerstGitt: [{ varsel: d.varsel, hendelse: b, dato: '2026-10-08' }],
+      });
+      const frafalt = svar(s, { P1: { ...vurdering, begrenset_beloep: undefined, [felt]: true } });
+      expect(frafalt).toContain('gir opp innsigelsen i brev 6 av 8. oktober 2026 mot varselet');
+      expect(frafalt).not.toContain('gir opp innsigelsen i brev 4');
+      expect(innsigelsen()).toMatchObject({ iTide: true });
+      s.send('TE', { type: 'bytte_av_varsel', fra: d.varsel, til: [{ varsel: a }] });
+      svar(s, { P1: { ...vurdering, [felt]: false } });
+      expect(innsigelsen()).toMatchObject({ foerstGitt: [{ varsel: a, dato: '2026-10-06' }] });
+    }
+  );
 });
 
 it.each([true, false])(

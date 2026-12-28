@@ -57,7 +57,9 @@ import { oversettSvarene } from './oversettelsen.ts';
 import { kontrollerAksepter } from './aksepten.ts';
 import { avslutningeneI, bortfalletVed, varsleneIKravene } from './bortfallet.ts';
 import { erKravetSelv, kravposterI, vederlagsvarsleneI } from '../spor/vederlag/format.ts';
-import { varsleneEtter3412 } from './varslene.ts';
+import { elementetMedVarselet } from './varselendringer.ts';
+import { avvikIFoersteInnsigelse } from './innsigelser.ts';
+import { varselIdEtter3412, varsleneEtter3412 } from './varslene.ts';
 import {
   kontrollerHenvisningene,
   kontrollerHenvisningeneTilSvar,
@@ -181,6 +183,7 @@ export function utledKravOmEndringsordre(lest: Domenehendelse[], regler: Regelse
     dokumentene,
     sammeKorrespondanse: samme,
   };
+  if (u.forstaatt) feil.push(...avvikIFoersteInnsigelse({ ...u, ...felles }));
   return feil.length
     ? { ...ikkeForstaatt(felles.journal, regler, [...u.begrensninger, ...feil]), ...felles }
     : { ...u, ...felles };
@@ -426,6 +429,7 @@ function utledSporene(
     );
   };
 
+  const etter3412Ved = (s: Svar) => varsleneEtter3412(brevene, (id) => stod(s.id, id), s.gjelder);
   kontrollerKravkjedene(spor, faltFoer, ugyldig);
   for (const n of SPOR) kontrollerI(n).kravene(spor[n].krav, varsler, stod, ugyldig);
   kontrollerSvarene(
@@ -438,7 +442,7 @@ function utledSporene(
     bakover,
     (v) => registrertDato(dokumenter.get(v.dokument)!),
     varsleneVedForholdssvaret,
-    (s) => varsleneEtter3412(brevene, (id) => stod(s.id, id), s.gjelder),
+    etter3412Ved,
     ugyldig
   );
   kontrollerSvarkjedene(spor, (id) => falt.get(id)?.utsagn, ugyldig);
@@ -521,7 +525,18 @@ function utledSporene(
     const datoer = sisteKunnskapsdatoer(kunnskapsopplysninger.filter((o) => bakover(s.id, o.id)));
     const iKravpostene = krav ? varsleneForKravpostene(krav) : [];
     const poster = krav ? kravposterI(krav) : [];
-    const alleForPosten = (v: Varselet): Varselet[] => {
+    const alleForPosten = (v: Varselet): (Varselet & { varselId?: string })[] => {
+      if (v.hjemmel === '32.2') {
+        const alle = varsleneVedForholdssvaret(s);
+        if (alle.length)
+          return alle.map((x) => ({
+            ...v,
+            varsel: elementetMedVarselet(x, { journal })?.id ?? x.id,
+            varselId: x.id,
+          }));
+      }
+      if (v.hjemmel === '34.1.2' && krav)
+        return etter3412Ved(s).map((x) => ({ ...v, varsel: x.id, varselId: varselIdEtter3412(x) }));
       const post = poster.find((p) => p.id === v.post);
       const alle = post?.varsler?.filter((x) => x.hjemmel === v.hjemmel);
       return alle?.length ? alle.map((x) => ({ ...v, varsel: x.id })) : [v];
@@ -538,7 +553,7 @@ function utledSporene(
     const vedSvaret = [...iKravpostene, ...varslene]
       .flatMap(alleForPosten)
       .map((v): VarseletVedSvaret => {
-        const h = oppslag.kjente.get(v.varsel)?.varsel.henvisning;
+        const h = oppslag.kjente.get(v.varselId ?? v.varsel)?.varsel.henvisning;
         const brevet = dokumenter.get(elementer[v.varsel]?.hendelse);
         return {
           ...v,

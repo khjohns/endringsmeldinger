@@ -386,15 +386,24 @@ describe('standpunkt etter punkt 34.1.2 i svaret på varselet (VS-U100)', () => 
     const rad = s.send('BH', svarPaa(gjelder, '34.4', undefined));
     expect(s.u().forstaatt).toBe(true);
     const lagret = (rad.data.svar as Data[])[0];
+    expect(lagret).not.toHaveProperty('beslutningsgrunnlag');
+    expect(lagret).toMatchObject({
+      gjelder,
+      standpunkter: [{ art: 'rettidighet', hjemmel: '34.4', gjelder, i_tide: false }],
+    });
+    expect(s.u().spor.vederlag.svarPaaVarsler).toMatchObject([
+      {
+        id: lagret.id,
+        gjelder,
+        standpunkter: [{ art: 'rettidighet', hjemmel: '34.4', gjelder, iTide: false }],
+      },
+    ]);
     lagret.standpunkter = [];
-    const grunnlag = lagret.beslutningsgrunnlag as Data;
-    grunnlag.virkninger = [];
-    delete grunnlag.uten_virkning;
     const u = s.u();
     expect(u.forstaatt).toBe(false);
     expect(u.begrensninger).toContainEqual({
       hendelse: rad.event_id,
-      grunn: '$.svar[0].standpunkter: har færre enn 1 elementer',
+      grunn: '$.svar[0]: har ingen standpunkter',
     });
   });
 

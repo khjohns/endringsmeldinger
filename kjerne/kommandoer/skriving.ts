@@ -11,7 +11,11 @@ import { kjentVarsel } from './varselendring.ts';
 import { alleKravene, utfalletIForholdet } from '../utledning/bortfallet.ts';
 import { bestridelsen, type GodtattBestridelse, type LestEndringsordre } from './bestridelse.ts';
 import { SKRIVING_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
-import { harHattInnsigelseMotVarselet, innsigelseneISporene } from '../utledning/innsigelser.ts';
+import {
+  frysInnsigelsene,
+  harHattInnsigelseMotVarselet,
+  innsigelseneISporene,
+} from '../utledning/innsigelser.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
 import { avvisning } from './avvisning.ts';
 import { akseptfristeneIBrevet } from './nyttelast.ts';
@@ -331,9 +335,33 @@ function frosneSvar(
 }
 
 /** De frosne svarene slik brevet lagrer dem (FM-02). */
-function lagreSvarene(data: Data): void {
-  if (!Array.isArray(data.svar)) return;
+function lagreSvarene(
+  data: Data,
+  u: Utledning,
+  hendelse: string,
+  dato: string,
+  utkast: Svarutkast[] = []
+): boolean {
+  if (!Array.isArray(data.svar)) return true;
+  for (const [i, s] of (data.svar as Data[]).entries()) {
+    const spor = s.spor as Spor;
+    const punkter = standpunkterISvaret(spor, s);
+    if (
+      !frysInnsigelsene(
+        u,
+        spor,
+        punkter,
+        { hendelse, dato, element: s.id as string },
+        utkast[i]?.foerst_gitt
+      )
+    )
+      return false;
+    for (const p of punkter)
+      if (p.art === 'rettidighet' && p.foerstGitt)
+        (s.standpunkter as Data[]).find((x) => x.id === p.id)!.foerst_gitt = p.foerstGitt;
+  }
   data.svar = (data.svar as Data[]).map((s) => iSporet(SKRIVING, s.spor as Spor).svaret?.(s) ?? s);
+  return true;
 }
 
 /** Det som er sporets eget i skrivingen (#1783). */
@@ -842,7 +870,23 @@ function skriv(
   // sammenfallet (GR-U7) bare finnes i det frosne svaret.
   const frist = Array.isArray(data.svar) ? akseptfristeneIBrevet(data.svar, brevetsDato) : null;
   if (frist) return { godtatt: false, feil: 'REGELBRUDD', avvisning: frist };
-  lagreSvarene(data);
+  if (
+    !lagreSvarene(
+      data,
+      u,
+      eventId,
+      brevetsDato,
+      k.type === 'brev' || k.type === 'revisjon' ? [k.svar].flat() : []
+    )
+  )
+    return {
+      godtatt: false,
+      feil: 'REGELBRUDD',
+      avvisning: avvis(
+        'UGYLDIG_INNSIGELSESHENVISNING',
+        'Henvisningen viser ikke hvor innsigelsen først ble gitt.'
+      ),
+    };
   const rad = raden(data);
   let brevet: ReturnType<typeof brevtekstFor>;
   try {
@@ -1306,5 +1350,5 @@ export function frysBrev(rad: Journalrad, foer: Journalrad[], kjerne: Kjerne): v
     innsigelseneISporene(u, (rad.data.svar ?? []) as Svar[]),
     kjerne
   );
-  lagreSvarene(rad.data);
+  lagreSvarene(rad.data, u, rad.event_id, registrertDato({ registrert: rad.tidsstempel }));
 }

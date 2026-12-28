@@ -569,8 +569,7 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
         );
         for (const id of new Set([...kjernen.keys(), ...vedtakene.keys()])) {
           const [k, v] = [kjernen.get(id), vedtakene.get(id)];
-          const likt = k?.brev === v?.brev || (k && v?.uklarDato);
-          if (likt && !!k?.maaTaStilling === !!v?.maaTaStilling) continue;
+          if (k?.brev === v?.brev && !!k?.maaTaStilling === !!v?.maaTaStilling) continue;
           const utfall = utfallet(k, v);
           const klasse = `§ ${hjemmel}: ${utfall}` as const;
           if (avvikIForloepet.has(klasse)) continue;
