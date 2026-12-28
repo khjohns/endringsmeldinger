@@ -46,7 +46,7 @@ import {
   vurderingeneISvaretPaaFristvarselet,
 } from '../spor/frist/kommando.ts';
 import { godkjennerDagerIEtLag } from '../spor/frist/format.ts';
-import { godkjennerBeloepIEtLag } from '../spor/vederlag/format.ts';
+import { godkjennerBeloepIEtLedd } from '../spor/vederlag/format.ts';
 import { ugyldigAkseptfrist, utenAkseptfrist } from '../regler/akseptfrist.ts';
 import {
   avvis,
@@ -344,9 +344,12 @@ const UTEN_AKSEPTFRIST = {
   hele_kravet: 'Svaret godkjenner hele kravet og kan ikke ha en akseptfrist.',
 } as const;
 
-/** Svaret godkjenner beløp eller dager i et av lagene, lest gjennom formatfila for sporet. */
-const GODKJENNER_I_ET_LAG: Record<Kravspor, (utregning: Record<string, unknown>) => boolean> = {
-  vederlag: godkjennerBeloepIEtLag,
+/** Svaret godkjenner beløp eller dager i minst ett ledd eller lag, lest gjennom formatfila for sporet. */
+const GODKJENNER_BELOEP_ELLER_DAGER: Record<
+  Kravspor,
+  (utregning: Record<string, unknown>) => boolean
+> = {
+  vederlag: godkjennerBeloepIEtLedd,
   frist: godkjennerDagerIEtLag,
 };
 
@@ -379,7 +382,7 @@ export function akseptfristeneIBrevet(
       spor,
       godkjennerNoe:
         erKravspor(spor) &&
-        GODKJENNER_I_ET_LAG[spor]((s.utregning ?? {}) as Record<string, unknown>),
+        GODKJENNER_BELOEP_ELLER_DAGER[spor]((s.utregning ?? {}) as Record<string, unknown>),
       sammenfall:
         (s.beslutningsgrunnlag as { godkjenner_hele_kravet?: boolean; sammenfall: boolean })
           .godkjenner_hele_kravet ?? (s.beslutningsgrunnlag as { sammenfall: boolean }).sammenfall,

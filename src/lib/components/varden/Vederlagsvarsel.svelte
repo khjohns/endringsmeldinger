@@ -90,7 +90,7 @@
       tittel: `${i + 1}. ${navnet(r)}`,
       // Det som står under navnet, er en setning, så den står under tittelen som i svarene.
       status: [],
-      linjer: [{ tekst: underlinjen(r) ?? '', lag: null }],
+      linjer: [{ tekst: underlinjen(r) ?? '' }],
     }))
   );
   // En rad i panelet åpner raden og flytter fokus dit, som «Endre» (#2944).

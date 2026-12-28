@@ -48,13 +48,6 @@ import {
   SAMME_STED,
   midlertidigeIder,
 } from '../../kommandoer/varselendring.ts';
-export {
-  byttet,
-  rettingen,
-  kontrollerByttet,
-  kontrollerRettingen,
-  varselendringen,
-} from '../../kommandoer/varselendring.ts';
 import {
   DATOEN_GJELDER,
   datoenIPaaberopelsen,
@@ -72,6 +65,13 @@ import {
   varseletForForholdssvaret,
   varsleneEtterDato,
 } from './utledning.ts';
+export {
+  byttet,
+  rettingen,
+  kontrollerByttet,
+  kontrollerRettingen,
+  varselendringen,
+} from '../../kommandoer/varselendring.ts';
 
 /** Feltet og datoen i korrigeringen. Formen har nøyaktig ett av feltene. */
 export function korrigertDato(k: Extract<Kommando, { type: 'korrigering' }>): {
@@ -428,7 +428,7 @@ export function lagIForholdet(utkast: Svarutkast, p: Utledning, regler: Regelset
       ),
     }),
   };
-  const virket = virkninger(svar, krav, regler, 0, []);
+  const virket = virkninger(svar, krav, regler, 0);
   const flereLag = virket.some((x) => (laget(x.virkning) ?? 0) > 1);
   const forutsetninger = forutsetningene(
     svar.standpunkter,

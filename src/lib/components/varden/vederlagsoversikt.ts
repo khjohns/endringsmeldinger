@@ -30,10 +30,14 @@ import { alleKravene, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { varsleneForVederlagskravet } from '#kjerne/utledning/varslene.ts';
 import { omOppgjoersformen, svaretPaaGjeldende, type Brevet } from './lesing';
-import { medForbehold, varselbrevVedSvaret, type Svarlaget, type Innsigelsen } from './svarlagene';
+import {
+  medForbehold,
+  varselbrevVedSvaret,
+  type Standpunktliste,
+  type Innsigelsen,
+} from './svarlagene';
 
 type Tilstand = ReturnType<typeof tilstandenIVederlaget>[number];
-export type Standpunktliste = Pick<Svarlaget, 'standpunkter' | 'grunner'>;
 export interface Posten extends Pick<Tilstand, 'tilstand' | 'besvart'> {
   post: string;
   navn: string;
@@ -190,7 +194,7 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
   if (g) {
     const b = brev(g.dokument);
     if (b)
-      liste.grunner = grunnerFraForholdet(g, g.beslutningsgrunnlag).map((grunn) => ({
+      liste.grunner = grunnerFraForholdet(g).map((grunn) => ({
         grunn,
         brev: b,
       }));

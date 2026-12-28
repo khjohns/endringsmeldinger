@@ -246,14 +246,26 @@ describe('en virkning i et registrert svar gjelder et standpunkt i svaret (OV-U4
  * fradraget, blir denne testen rød, og sperren må dekke det i samme endring.
  */
 describe('formatet har ingen negative beløp ennå (KA-U22, KA-U9)', () => {
-  it('et krav og en utregning med negativt beløp avvises', () => {
+  it('negative beløp avvises i kravet og i standpunktet i det sendte brevet', async () => {
     const { properties, required } = KRAVINNHOLD.vederlag;
     const post = { id: 'p1', betegnelse: 'P1', beskrivelse: 'P1', oppgjoersform: 'tilbud' };
     expect(
       feilI({ kravposter: [{ ...post, beloep: -100000 }] }, objekt(properties, required))
     ).not.toEqual([]);
-    expect(
-      feilI({ resultat: 'godkjent', godkjent_beloep: -100000 }, UTREGNINGSSKJEMA.vederlag!)
-    ).not.toEqual([]);
+    expect(UTREGNINGSSKJEMA.vederlag).toBeNull();
+    const bane = minnebane();
+    const k = await bygg(bane, avslag);
+    const journal = await bane.journal();
+    expect(forstaatt(journal)).toBe(true);
+    const negativt = endre(journal, k, 'S-v1', (e) => {
+      const bel = (e.standpunkter as Data[]).find((x) => x.art === 'beloep')!;
+      expect(bel.beloep).toBe(60000);
+      bel.beloep = -100000;
+    });
+    expect(forstaatt(negativt)).toBe(false);
+    const medUtregning = endre(journal, k, 'S-v1', (e) => {
+      e.utregning = { resultat: 'godkjent', godkjent_beloep: -100000 };
+    });
+    expect(forstaatt(medUtregning)).toBe(false);
   });
 });

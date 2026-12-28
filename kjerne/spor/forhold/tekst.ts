@@ -31,13 +31,7 @@ import {
   forholdetErUbesvart,
   svaretPaaForholdet,
 } from '../../frosset/brevdeler.ts';
-import {
-  gjelderVarslingsplikten,
-  laget,
-  standpunktet,
-  virkningen,
-} from '../../frosset/byggeklosser.ts';
-import type { Sporslinje } from '../../frosset/linje.ts';
+import { gjelderVarslingsplikten, standpunktet } from '../../frosset/byggeklosser.ts';
 
 import {
   DATOEN_GJELDER,
@@ -69,7 +63,6 @@ import {
   FORHOLDENES_NAVN,
   FORHOLDSSVARETS_ORDLYD as svarordlyd,
   FORHOLDSSTANDPUNKTETS_ORDLYD,
-  SVARET_PAA_PAABEROPELSEN,
   FORHOLDET_I_BLANKETTEN as BLANKETT,
 } from './ordlyd.ts';
 
@@ -283,15 +276,6 @@ export function forholdstilfellet(r: Forholdsresultat, f: Forholdsordene): Forho
   return f.risiko ? 'har_risikoen' : 'enig_31_3';
 }
 
-export const LINJEN_I_FORHOLDET = {
-  grunner: () => ({}),
-  egneLedd: () => [],
-  ledd: (svar, v) => {
-    const g = standpunktet(svar, 'forhold')!;
-    return [{ tekst: SVARET_PAA_PAABEROPELSEN[g.resultat], virkning: virkningen(v, g.id) }];
-  },
-} satisfies Sporslinje;
-
 // ---------- Blanketten (#3161) ----------
 
 /**
@@ -417,10 +401,7 @@ const frafalletFoer = (s: Svar, j: Journalen): Svar | null =>
     .at(-1) ?? null;
 
 /** Standpunktet til forholdet i `s`, med tilfellet ordene velges etter. */
-function standpunktetTilForholdet(
-  s: Svar,
-  j: Journalen
-): { id: string; tilfellet: Forholdstilfelle } {
+function standpunktetTilForholdet(s: Svar, j: Journalen): { tilfellet: Forholdstilfelle } {
   const forhold = standpunktet(s, 'forhold');
   if (!forhold) throw new KanIkkeUttrykkes('svaret på forholdet har ikke noe standpunkt');
   const ordene = forholdsordene(
@@ -428,7 +409,7 @@ function standpunktetTilForholdet(
     j.krav(s.gjelder),
     endringsordrenFoer(s, j) !== null
   );
-  return { id: forhold.id, tilfellet: forholdstilfellet(forhold.resultat, ordene) };
+  return { tilfellet: forholdstilfellet(forhold.resultat, ordene) };
 }
 
 type Rettidighet = Extract<Standpunkt, { art: 'rettidighet' }>;
@@ -562,12 +543,9 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
   const { j, nytt } = b.t;
   const besvart = kravsporeneBesvartI(nytt.svar, j);
   const kravsporene = KRAVSPOR.filter((spor) => besvart.includes(spor));
-  const { id, tilfellet } = standpunktetTilForholdet(s, j);
+  const { tilfellet } = standpunktetTilForholdet(s, j);
   const omVarselet = omVarseletISvaret(s, b);
-  const forutsetterVarselet =
-    (laget(virkningen(s.beslutningsgrunnlag.virkninger, id)) ?? 1) > 1
-      ? detByggherrenMener(s)
-      : null;
+  const forutsetterVarselet = detByggherrenMener(s);
   // GR-U46: svarer byggherren nå noe annet, sier brevet også at byggherren ga endringsordren.
   const endringsordren = tilfellet === 'endringsordren_staar' ? null : endringsordrenFoer(s, j);
   const frafallet = AVSLAG.has(tilfellet) ? frafalletFoer(s, j) : null;
@@ -702,7 +680,7 @@ function tidligereSvaret(g: Svar, b: Blankettbygger): Setning[] {
   const j = b.t.j;
   const handling = medPaalegget(standpunktetTilForholdet(g, j).tilfellet, g, j);
   const mener = detByggherrenMener(g);
-  const innsigelse = mener && grunnerFraForholdet(g, g.beslutningsgrunnlag).includes('prekludert');
+  const innsigelse = mener && grunnerFraForholdet(g).includes('prekludert');
   return [
     ...(innsigelse ? [BLANKETT.svarteTidligere(kilden, mener)] : []),
     BLANKETT.svarteTidligere(kilden, handling, handling === 'frafall' && !!innsigelse),
@@ -804,7 +782,7 @@ export function forholdetFraByggherren(
   if (!g) return null;
   const tidligere = etterHverandre(tidligereSvaret(g, b));
   const kravene = kravsporeneBesvartI(svarene, j);
-  if (!kravene.length || !grunnerFraForholdet(g, g.beslutningsgrunnlag).includes('avslaatt'))
+  if (!kravene.length || !grunnerFraForholdet(g).includes('avslaatt'))
     return { ...del, ruter: [felt(tidligere, BLANKETT.tidligereSvar)] };
   const omKravene = kravene.map((spor) => BLANKETT.kravetOm[spor]);
   // Følgen av avslaget for fristen følger eksempel 11, og for vederlaget eksempel 3 (LV-U98 punkt 3).
@@ -825,7 +803,7 @@ export function forholdetFraByggherren(
  */
 export function forutsetningeneFraForholdet(g: Svar, del: Delnavn, j: Journalen): Forutsetning[] {
   const det = avslaget(g, j);
-  return grunnerFraForholdet(g, g.beslutningsgrunnlag).map((grunn) => ({
+  return grunnerFraForholdet(g).map((grunn) => ({
     del,
     ...(grunn === 'prekludert'
       ? BLANKETT.forutsetterInnsigelsen(detByggherrenMener(g) ?? 'for_sent')
@@ -842,7 +820,7 @@ export function forutsetningenEtterSvaret(
   neste: Delnavn[],
   b: Blankettbygger
 ): Blankettrute[] {
-  const grunner = grunnerFraForholdet(g, g.beslutningsgrunnlag);
+  const grunner = grunnerFraForholdet(g);
   if (!grunner.length || !neste.length) return [];
   const [foer, etter] = BLANKETT.avslagetFoererIkkeFrem(
     grunner.includes('prekludert') ? (detByggherrenMener(g) ?? 'for_sent') : null,

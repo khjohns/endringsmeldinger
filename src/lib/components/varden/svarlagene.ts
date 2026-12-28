@@ -1,6 +1,6 @@
 /** Lagene i svaret på forholdet og fristen (OV-U32, OV-U33, KA-U78). */
 import { grunnerFraForholdet } from '#kjerne/spor/forhold/frysing.ts';
-import { etikett, plassene } from '#kjerne/frosset/byggeklosser.ts';
+import { virkningeneISvaret, etikett, plassene } from '#kjerne/frosset/byggeklosser.ts';
 import { FORHOLDET } from '#kjerne/frosset/tekst.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type { ForutsetningIForholdet } from '#kjerne/spor/forhold/format.ts';
@@ -28,7 +28,14 @@ export interface InnsigelsenILaget {
   innsigelse: Innsigelsen;
 }
 
-export interface Svarlaget {
+export interface Standpunktliste {
+  /** Grunnene fra svaret på forholdet (OV-U33), med brevet de står i. */
+  grunner: { grunn: Subsidiaergrunn; brev: Brevet }[];
+  /** Standpunktene, med brevet en påberopelse gjelder. */
+  standpunkter: { standpunkt: Standpunkt; brev: Brevref | null; vilkaar?: Vilkaaret }[];
+}
+
+export interface Svarlaget extends Standpunktliste {
   lag: number;
   /** «prinsipalt», «subsidiært» eller «videre subsidiært», og `null` når svaret har ett lag. */
   etikett: string | null;
@@ -40,10 +47,6 @@ export interface Svarlaget {
   innsigelsene: InnsigelsenILaget[];
   /** Et lag foran har vilkår, så vilkåret i laget sier «heller ikke» (LV-U4 punkt 4, #2280). */
   heller: boolean;
-  /** Grunnene fra svaret på forholdet i laget (OV-U33), med brevet de står i. */
-  grunner: { grunn: Subsidiaergrunn; brev: Brevet }[];
-  /** Standpunktene i laget, med brevet en påberopelse gjelder. */
-  standpunkter: { standpunkt: Standpunkt; brev: Brevref | null; vilkaar?: Vilkaaret }[];
 }
 
 export type InnsigelsenISporet = (
@@ -122,9 +125,9 @@ export function lageneISvaret(
       : beregning?.forholdssvaret
         ? u.svar[beregning.forholdssvaret].svar
         : null;
-  const grunner = g ? grunnerFraForholdet(g, g.beslutningsgrunnlag) : [];
+  const grunner = g ? grunnerFraForholdet(g) : [];
   const grunnbrev = g ? brev(g.dokument) : null;
-  const plass = plassene(svar, svar.beslutningsgrunnlag.virkninger, grunner.length);
+  const plass = plassene(svar, grunner.length);
   const antall = Math.max(
     grunner.length + sporlag,
     ...svar.standpunkter.map((x) => plass.standpunkt(x.id).lag ?? 0)
@@ -172,7 +175,7 @@ export function lageneISvaret(
  * i laget når forholdet står foran sporet (LV-U85 punkt 11).
  */
 export const utenLag = (svar: Svar, utenom: Standpunktsart): Standpunkt[] => {
-  const virkning = new Map(svar.beslutningsgrunnlag.virkninger.map((v) => [v.standpunkt, v]));
+  const virkning = new Map(virkningeneISvaret(svar).map((v) => [v.standpunkt, v]));
   return svar.standpunkter.filter(
     (s) => s.art !== utenom && virkning.get(s.id)?.virkning === 'uten_virkning'
   );

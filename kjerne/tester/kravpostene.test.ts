@@ -9,7 +9,11 @@ import { describe, expect, it } from 'vitest';
 import { partensTekster } from '../format/blanketten.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
-import { kravposterI } from '../spor/vederlag/format.ts';
+import {
+  standpunkteneMedVilkaar,
+  svarenePaaKravpostene,
+  kravposterI,
+} from '../spor/vederlag/format.ts';
 import { punkteneMedBegrunnelse } from '../frosset/tekst.ts';
 import { handlinger } from '../kommandoer/handlinger.ts';
 import { P1, medP1 } from './klient.ts';
@@ -559,7 +563,7 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
     expect(tekst).not.toContain('avkall');
   });
 
-  it('svaret på to kravposter med fast sum navngir kravposten i brevet og linjen, og utfallet sier hvilken kravpost som ikke har fast beløp (KA-U57 (c) og (d), KA-U72, OV-U73, svar 6 A)', () => {
+  it('svaret på to kravposter med fast sum navngir kravposten i brevet, og utfallet sier hvilken kravpost som ikke har fast beløp (KA-U57 (c) og (d), KA-U72, OV-U73, svar 6 A)', () => {
     const s = sakMedKrav();
     s.send(
       'TE',
@@ -615,8 +619,9 @@ describe('kravpostene i vederlagskravet (OV-U115 punkt 19–22, KA-U53, KA-U56, 
       { punkt: 'P2', foerstIPunktet: 'P2 Pumping' },
     ]);
     const b = s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag;
-    expect(b.linje).toBe(
-      'Byggherrens standpunkt: godkjent med 100\u00a0000\u00a0kr for P1, tilbudet for P2 ikke akseptert (punkt\u00a034.2.2).'
+    expect(b).not.toHaveProperty('linje');
+    expect(svarenePaaKravpostene(s.u().spor.vederlag.gjeldendeSvar!).map((p) => p.godtatt)).toEqual(
+      [{ beloep: 100000 }, { form: 'regningsarbeid' }]
     );
     // OV-U73: P2 har ikke fast beløp og regnes ikke med.
     const utregning = s.u().spor.vederlag.gjeldendeSvar!.utregning;
@@ -754,17 +759,11 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     return { type: 'brev', svar: [svar('vederlag', k.id, v, resultat)] };
   };
   const gjeldende = (s: ReturnType<typeof sakMedKrav>) => s.u().spor.vederlag.gjeldendeSvar!;
-  /** Laget hvert standpunkt står i, etter arten og hjemmelen. */
-  const lagene = (s: ReturnType<typeof sakMedKrav>) => {
-    const sv = gjeldende(s);
-    const virkning = new Map(
-      sv.beslutningsgrunnlag.virkninger.map((v) => [v.standpunkt, v.virkning])
-    );
-    return sv.standpunkter.map((p) => [
-      p.art === 'rettidighet' ? `${p.art} ${p.hjemmel}` : p.art,
-      virkning.get(p.id),
+  const vilkaarene = (s: ReturnType<typeof sakMedKrav>) =>
+    standpunkteneMedVilkaar(gjeldende(s)).map(({ x, foran }) => [
+      x.art === 'rettidighet' ? x.art + ' ' + x.hjemmel : x.art,
+      foran.map((i) => i.vilkaar),
     ]);
-  };
 
   it('byggherren som godtar beregningsregelen, tar ikke stilling til et beløp, og svaret faller sammen med kravet (OV-U115 punkt 5, HF-U28)', () => {
     const s = sakMed(regning);
@@ -855,7 +854,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     ).toContain('P1.krever_tilbud: gjelder bare en kravpost etter en beregningsregel');
   });
 
-  it('innsigelsen etter punkt 34.3.3 åpner et lag for justeringen, og avviser ikke hele kravet (VS-U4, KA-U64, arbeidsvalg 1 punkt 4)', () => {
+  it('innsigelsen etter punkt 34.3.3 gir et eget vilkår for justeringen, og avviser ikke hele kravet (VS-U4, KA-U64, arbeidsvalg 1 punkt 4)', () => {
     const s = sakMed(justert);
     expect(
       s.avvisning('BH', svaret(s, { P2: { aksepterer: true } }))?.melding,
@@ -865,11 +864,11 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       'BH',
       svaret(s, { P2: { aksepterer: true, varslet_i_tide: false, godtar_justering: true } })
     );
-    expect(lagene(s)).toEqual([
-      ['oppgjoersform', 'upaavirket'],
-      ['rettidighet 34.3.3', 1],
-      ['justering', 2],
-      ['beloep', 2],
+    expect(vilkaarene(s)).toEqual([
+      ['oppgjoersform', []],
+      ['rettidighet 34.3.3', []],
+      ['justering', ['34.3.3']],
+      ['beloep', ['34.3.3']],
     ]);
     expect(gjeldende(s).utregning.poster).toEqual([
       {
@@ -917,11 +916,11 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
         },
       })
     );
-    expect(lagene(s)).toEqual([
-      ['oppgjoersform', 1],
-      ['justering', 2],
-      ['rettidighet 34.3.3', 3],
-      ['beloep', 4],
+    expect(vilkaarene(s)).toEqual([
+      ['oppgjoersform', []],
+      ['justering', ['annen']],
+      ['rettidighet 34.3.3', ['annen', 'avslag']],
+      ['beloep', ['annen', 'avslag', '34.3.3']],
     ]);
     expect(gjeldende(s).utregning.poster).toEqual([
       {
@@ -952,18 +951,20 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     ]);
     // Ordlyden i linjen er design; at hvert standpunkt står i linjen med TEs oppgjørsform som
     // hjemmel, er KA-U54 og KA-U68.
-    expect(gjeldende(s).beslutningsgrunnlag.linje).toBe(
-      'Byggherrens standpunkt: prinsipalt beregningsregelen ikke godtatt (punkt\u00a034.3), subsidiært justeringen av enhetsprisene bestridt (punkt\u00a034.3.2), videre subsidiært varselet etter punkt\u00a034.3.3 kom for sent.'
-    );
+    expect(
+      svarenePaaKravpostene(gjeldende(s)).map((p) =>
+        p.ledd.map((l) => l.beloep ?? l.oppgjoer?.form)
+      )
+    ).toEqual([['regningsarbeid', 'enhetspriser', 'enhetspriser', 'ikke_sagt']]);
   });
 
-  it('standpunktet til varselet etter punkt 34.4 får ingen virkning og åpner ikke et lag, og hindrer ikke sammenfall (VS-U146 V8)', () => {
+  it('standpunktet til varselet etter punkt 34.4 gir verken tap eller hinder for sammenfall (VS-U146 V8)', () => {
     const s = sakMed(regning);
     const rad = s.send('BH', svaret(s, { P2: { aksepterer: true, varslet_i_tide: false } }));
-    expect(lagene(s)).toEqual([
-      ['oppgjoersform', 1],
-      ['rettidighet 34.4', 'uten_virkning'],
-      ['beloep', 1],
+    expect(vilkaarene(s)).toEqual([
+      ['oppgjoersform', []],
+      ['rettidighet 34.4', []],
+      ['beloep', []],
     ]);
     expect(gjeldende(s).beslutningsgrunnlag.sammenfall).toBe(true);
     // OV-U32, LV-U107, LV-U109: standpunktet står uten følge, og ingen standpunkter forutsetter at
@@ -1106,20 +1107,22 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       { art: 'justering', gjelder: p2!.id, godtar: false },
       { art: 'beloep', gjelder: p2!.id, rekkefolge: ['annen'] },
     ]);
-    expect(lagene(s)).toEqual([
-      ['oppgjoersform', 'upaavirket'],
-      ['beloep', 'upaavirket'],
-      ['oppgjoersform', 1],
-      ['rettidighet 34.3.3', 'uten_virkning'],
-      ['justering', 2],
-      ['beloep', 2],
+    expect(vilkaarene(s)).toEqual([
+      ['oppgjoersform', []],
+      ['beloep', []],
+      ['oppgjoersform', []],
+      ['rettidighet 34.3.3', []],
+      ['justering', ['annen']],
+      ['beloep', ['annen']],
     ]);
-    expect(gjeldende(s).beslutningsgrunnlag.linje).toBe(
-      'Byggherrens standpunkt: godkjent med 125\u00a0000\u00a0kr for P1, prinsipalt beregningsregelen for P2 ikke godtatt (punkt\u00a034.3), subsidiært justeringen av enhetsprisene for P2 bestridt (punkt\u00a034.3.2).'
-    );
+    expect(
+      svarenePaaKravpostene(gjeldende(s)).map((p) =>
+        p.ledd.map((l) => l.beloep ?? l.oppgjoer?.form)
+      )
+    ).toEqual([[125000], ['regningsarbeid', 'enhetspriser']]);
   });
 
-  it('linjen nevner innsigelsen etter punkt 34.3.3 ved kravposten og i laget den står i (KA-U64, VS-U56, OV-U32)', () => {
+  it('innsigelsen etter punkt 34.3.3 gjelder justeringen i riktig kravpost (KA-U64, VS-U56, OV-U32)', () => {
     const s = sakMedP1(justert, { ...justert, beskrivelse: 'Avstivning' });
     s.send(
       'BH',
@@ -1135,65 +1138,79 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
         },
       })
     );
-    expect(lagene(s)).toEqual([
-      ['oppgjoersform', 'upaavirket'],
-      ['beloep', 'upaavirket'],
-      ['oppgjoersform', 'upaavirket'],
-      ['rettidighet 34.3.3', 1],
-      ['justering', 2],
-      ['beloep', 2],
-      ['oppgjoersform', 1],
-      ['rettidighet 34.3.3', 2],
-      ['justering', 3],
-      ['beloep', 3],
+    expect(vilkaarene(s)).toEqual([
+      ['oppgjoersform', []],
+      ['beloep', []],
+      ['oppgjoersform', []],
+      ['rettidighet 34.3.3', []],
+      ['justering', ['34.3.3']],
+      ['beloep', ['34.3.3']],
+      ['oppgjoersform', []],
+      ['rettidighet 34.3.3', ['annen']],
+      ['justering', ['annen', '34.3.3']],
+      ['beloep', ['annen', '34.3.3']],
     ]);
-    expect(gjeldende(s).beslutningsgrunnlag.linje).toBe(
-      'Byggherrens standpunkt: godkjent med 125\u00a0000\u00a0kr for P1, prinsipalt varselet etter punkt\u00a034.3.3 for P2 kom for sent, beregningsregelen for P3 ikke godtatt (punkt\u00a034.3), subsidiært varselet etter punkt\u00a034.3.3 for P3 kom for sent.'
-    );
+    expect(
+      svarenePaaKravpostene(gjeldende(s)).map((p) =>
+        p.ledd.map((l) => l.beloep ?? l.oppgjoer?.form)
+      )
+    ).toEqual([
+      [125000],
+      ['enhetspriser', 'enhetspriser'],
+      ['regningsarbeid', 'enhetspriser', 'enhetspriser'],
+    ]);
   });
 
   it.each([
-    ['regningsarbeid', () => sakMed(regning), {}, 'beregningsregelen godtatt (punkt 34.4)'],
+    ['regningsarbeid', () => sakMed(regning), {}, [{ form: 'regningsarbeid' }], []],
     [
       'regningsarbeid med innsigelsen etter punkt 34.4 (KA-U64)',
       () => sakMed(regning),
       { varslet_i_tide: false },
-      'beregningsregelen godtatt (punkt 34.4), varselet etter punkt 34.4 kom for sent',
+      [{ form: 'regningsarbeid' }],
+      ['34.4'],
     ],
     [
       'enhetspriser',
       () => sakMed({ beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser' }),
       {},
-      'beregningsregelen godtatt (punkt 34.3)',
+      [{ form: 'enhetspriser' }],
+      [],
     ],
     [
       'justerte enhetspriser',
       () => sakMed(justert),
       { varslet_i_tide: true, godtar_justering: true },
-      'beregningsregelen godtatt (punkt 34.3), justeringen av enhetsprisene godtatt (punkt 34.3.2)',
+      [{ form: 'enhetspriser', justert: true }],
+      [],
     ],
     [
       'regningsarbeid ved siden av en kravpost med fast beløp',
       () => sakMedP1(regning),
       {},
-      'godkjent med 125 000 kr for P1, beregningsregelen for P2 godtatt (punkt 34.4)',
+      [{ beloep: 125000 }, { form: 'regningsarbeid' }],
+      [],
     ],
   ])(
-    'linjen sier hva byggherren har godtatt for en kravpost uten beløp: %s (OV-U115 punkt 5, #3426)',
-    (_, saken, p2, forventet) => {
+    'svaret sier hva byggherren har godtatt for en kravpost uten beløp: %s (OV-U115 punkt 5, #3426)',
+    (_, saken, p2, forventet, innsigelser) => {
       const s = saken();
       const svarene = {
         P1: { aksepterer: true, vurdering: 'godkjent' },
         P2: { aksepterer: true, ...p2 },
       };
       s.send('BH', svaret(s, svarene));
-      expect(gjeldende(s).beslutningsgrunnlag.linje.replaceAll('\u00a0', ' ')).toBe(
-        `Byggherrens standpunkt: ${forventet}.`
-      );
+      const poster = svarenePaaKravpostene(gjeldende(s));
+      expect(poster.map((p) => p.godtatt)).toEqual(forventet);
+      expect(
+        gjeldende(s)
+          .standpunkter.filter((p) => p.art === 'rettidighet' && !p.iTide)
+          .map((p) => 'hjemmel' in p && p.hjemmel)
+      ).toEqual(innsigelser);
     }
   );
 
-  it('et tilbud byggherren ikke aksepterer, rammer bare sin egen kravpost, i det første laget og uten et eget lag, og de andre er upåvirket (arbeidsvalget 10.11 i #1760, KA-U72, OV-U33)', () => {
+  it('et tilbud byggherren ikke aksepterer, gjelder bare sin egen kravpost (arbeidsvalget 10.11 i #1760, KA-U72, OV-U33)', () => {
     const s = sakMedP1({ beskrivelse: 'Rør', oppgjoersform: 'tilbud', beloep: 25000 });
     s.send(
       'BH',
@@ -1202,11 +1219,11 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
         P2: { aksepterer: true, vurdering: 'godkjent' },
       })
     );
-    expect(lagene(s)).toEqual([
-      ['oppgjoersform', 1],
-      ['beloep', 1],
-      ['oppgjoersform', 'upaavirket'],
-      ['beloep', 'upaavirket'],
+    expect(vilkaarene(s)).toEqual([
+      ['oppgjoersform', []],
+      ['beloep', []],
+      ['oppgjoersform', []],
+      ['beloep', []],
     ]);
     expect(s.u().forstaatt, JSON.stringify(s.u().begrensninger)).toBe(true);
   });
@@ -1268,11 +1285,11 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       let lest = 0;
       for (const svar of u.spor.vederlag.svar) {
         const b = svar.beslutningsgrunnlag;
-        const virkninger = b.virkninger;
+        expect(b).not.toHaveProperty('virkninger');
         Object.defineProperty(b, 'virkninger', {
           get() {
             lest++;
-            return virkninger;
+            throw new Error('Senkningen leste gamle lag');
           },
         });
       }

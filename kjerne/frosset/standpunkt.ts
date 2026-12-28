@@ -14,11 +14,10 @@
 
 import type { Regelsett } from '../regler/regelsett.ts';
 import {
+  virkningeneISvaret,
+  iSporet,
   type Svarinnhold,
   type Svarsfrysing,
-  type VarselIKravet,
-  innsigelserSomTies,
-  iSporet,
 } from './byggeklosser.ts';
 import { FRYSING_I_FORHOLDET } from '../spor/forhold/frysing.ts';
 import {
@@ -35,7 +34,6 @@ import type {
   Spor,
   Standpunktsvirkning,
   Svar,
-  Utfall,
 } from '../typer.ts';
 
 /**
@@ -43,23 +41,18 @@ import type {
  * skrives. `påberopelse` er kravet et svar på påberopelsen gjelder. Laget er et nummer fra 1.
  * Hver grunn med virkning åpner et nytt lag for standpunktene etter den (OV-U32), også
  * påberopelsene av rettidighet i fristen (KA-U85). `forskyvning` er lagene
- * svaret på forholdet opptar foran sporet (`lagFraForholdet`). `staar` er innsigelsene fra
- * svarene før som svaret leses med (`innsigelserSvaretLesesMed`, VS-U81).
+ * svaret på forholdet opptar foran sporet (`lagFraForholdet`).
  */
 export function virkninger(
   svar: Svarinnhold,
   paaberopelse: Krav | null | undefined,
   regler: Regelsett,
-  forskyvning: number,
-  staar: readonly VarselIKravet[]
+  forskyvning: number
 ): Standpunktsvirkning[] {
-  return frysingI(svar.spor).virkninger(svar, paaberopelse, regler, forskyvning, staar);
+  if (svar.spor === 'vederlag') throw new Error('Vederlaget har ikke lag');
+  return iSporet(FRYSING, svar.spor).virkninger(svar, paaberopelse, regler, forskyvning);
 }
 
-/**
- * Byggherrens siste standpunkt til et varsel i svarene på vederlaget: varselet for en kravpost, eller
- * varselet etter § 34.1.2 eller § 34.1.3 (`gjelder` er varselet).
- */
 export interface StandpunktTilVarselet {
   gjelder: string;
   hjemmel: Innsigelseshjemmel;
@@ -112,133 +105,64 @@ export const INGEN_INNSIGELSER: InnsigelseneISporene = {
 };
 
 /**
- * Et standpunkt i første lag avviser kravet uavhengig av beløpet eller dagene: en preklusjon
- * eller «ingen hindring». En begrensning etter § 33.6.1 eller § 34.1.3 avviser aldri hele kravet
- * (VS-U88 punkt 1, VS-U5).
+ * Preklusjon og manglende hindring i første lag avviser kravet. En begrensning
+ * etter § 33.6.1 avviser aldri hele kravet (VS-U88 punkt 1).
  */
-function avvisesPrinsipalt(
-  svar: Svarinnhold,
-  v: Standpunktsvirkning[],
-  staar: readonly VarselIKravet[] = []
-): boolean {
-  // I vederlaget følger utfallet av leddene for hver kravpost (OV-U155).
-  if (svar.spor === 'vederlag') return false;
-  // VS-U104: et svar bare på varselet kan leses med innsigelsen etter § 34.1.2 mot det.
-  if (staar.some((x) => avviserHeleKravet(x.hjemmel))) return true;
+function avvisesPrinsipalt(svar: Svarinnhold, v: Standpunktsvirkning[]): boolean {
   return v.some((p) => {
     if (p.virkning !== 1) return false;
     const s = svar.standpunkter.find((x) => x.id === p.standpunkt);
-    // Innsigelsene etter § 34.3.3 og § 34.4 rammer bare kravposten (KA-U64, VS-U56).
-    return (
-      (s?.art === 'hindring' && !s.oppfylt) ||
-      (s?.art === 'rettidighet' && !s.iTide && avviserHeleKravet(s.hjemmel))
-    );
+    return (s?.art === 'hindring' && !s.oppfylt) || (s?.art === 'rettidighet' && !s.iTide);
   });
 }
 
-const avviserHeleKravet = (hjemmel: Innsigelseshjemmel): boolean =>
-  hjemmel === '34.1.2' || (hjemmel !== '33.6.1' && !hjemmel.startsWith('34'));
-
-/** Det svaret gir i sporet når standpunktene har denne virkningen. */
-function utfall(
-  svar: Svarinnhold,
-  v: Standpunktsvirkning[],
-  staar: readonly VarselIKravet[]
-): Utfall {
-  return frysingI(svar.spor).utfall(svar, v, avvisesPrinsipalt(svar, v, staar));
-}
-
-/**
- * Svaret godkjenner hele kravet i sporet, så standpunktene faller sammen
- * (GR-U7). For forholdet er det en godkjenning uten påberopt preklusjon
- * (GR-U10).
- */
-export function godkjennerHeleKravet(svar: Svarinnhold, v: Standpunktsvirkning[]): boolean {
-  if (avvisesPrinsipalt(svar, v)) return false;
-  return frysingI(svar.spor).godkjennerHeleKravet(svar, v);
-}
-
-/** Frysingen i sporet (`iSporet`). */
-const frysingI = (spor: Spor): Svarsfrysing => iSporet(FRYSING, spor);
-
-/** Frysingen i hvert spor. */
-const FRYSING: Record<Spor, Svarsfrysing> = {
+const FRYSING: Record<Exclude<Spor, 'vederlag'>, Svarsfrysing> = {
   forhold: FRYSING_I_FORHOLDET,
-  vederlag: FRYSING_I_VEDERLAGET,
   frist: FRYSING_I_FRISTEN,
 };
 
-/**
- * VS-U80, VS-U81: varslene svaret ikke sier noe om, der byggherrens innsigelse fra svarene før
- * (`foer`) står. Svaret leses med dem, og virkningen fryses med svaret. `krav` er kravet svaret
- * gjelder, og mangler for et svar på et varsel som står alene.  */
-export function innsigelserSvaretLesesMed(
-  svar: Svarinnhold,
-  krav: Krav | null | undefined,
-  foer: readonly InnsigelseFoer[]
-): VarselIKravet[] {
-  return innsigelserSomTies(frysingI(svar.spor).tausOmVarselet?.(svar, krav) ?? [], foer);
+export function godkjennerHeleKravet(svar: Svarinnhold, v: Standpunktsvirkning[]): boolean {
+  return (
+    svar.spor !== 'vederlag' &&
+    !avvisesPrinsipalt(svar, v) &&
+    FRYSING[svar.spor].godkjennerHeleKravet(svar, v)
+  );
 }
 
-/**
- * VS-U137 punkt 8: svaret sier ikke noe om varselet for en kravpost byggherren må ta stilling til
- * (`uavklart`), så den er fortsatt ikke avklart.
- */
-export function tierOmUavklart(
-  svar: Svarinnhold,
-  krav: Krav | null | undefined,
-  uavklart: readonly InnsigelseFoer[]
-): boolean {
-  return innsigelserSvaretLesesMed(svar, krav, uavklart).length > 0;
-}
-
-/**
- * Sammenfallet i svaret, også med innsigelsene fra svarene før som svaret leses med (`staar`,
- * VS-U77 punkt 9 og 12, OV-U115 punkt 25, VS-U81).
- */
-export function sammenfallet(
-  svar: Svarinnhold,
-  v: Standpunktsvirkning[],
-  staar: readonly VarselIKravet[]
-): boolean {
-  return godkjennerHeleKravet(svar, v) && staar.length === 0;
-}
-
-/**
- * MM-U43 punkt 8: sammenfallet i beslutningsgrunnlaget stemmer med standpunktene og
- * virkningene i samme brev. Leses av det frosne brevet, ikke av dagens regler, og ikke av
- * svarene før: et svar uten sammenfall som godkjenner hele kravet, godtas når det ikke sier
- * noe om et varsel i `krav` (#2316).
- */
-export function sammenfallStemmer(svar: Svar, krav: Krav | undefined): boolean {
-  const { sammenfall, virkninger } = svar.beslutningsgrunnlag;
-  if (svar.spor === 'vederlag' && svar.beslutningsgrunnlag.godkjenner_hele_kravet !== undefined) {
+/** MM-U79: godkjenningen kontrolleres mot standpunktene i brevet. */
+export function sammenfallStemmer(svar: Svar): boolean {
+  const { sammenfall } = svar.beslutningsgrunnlag;
+  if (svar.spor === 'vederlag') {
+    if (svar.beslutningsgrunnlag.godkjenner_hele_kravet === undefined) return !sammenfall;
     const godkjent = standpunkteneGodkjennerVederlaget(svar);
     return (
       svar.beslutningsgrunnlag.godkjenner_hele_kravet === godkjent &&
       sammenfall === (godkjent && !svar.beslutningsgrunnlag.maa_godtas_paa_nytt)
     );
   }
+  const { virkninger } = svar.beslutningsgrunnlag;
+  if (!virkninger) return false;
   const godkjenner = godkjennerHeleKravet(svar, virkninger);
   if (svar.beslutningsgrunnlag.godkjenner_hele_kravet === true && !sammenfall) return godkjenner;
-  if (sammenfall || !godkjenner) return sammenfall === godkjenner;
-  const lestMed = svar.beslutningsgrunnlag.innsigelser_lest_med.length;
-  const taus =
-    krav === undefined ? 0 : (frysingI(svar.spor).tausOmVarselet?.(svar, krav) ?? []).length;
-  return lestMed + taus > 0;
+  return sammenfall === godkjenner;
 }
 
-/** Enigheten om svaret slik brevet uttrykte det (MM-U9; KA-U10, MM-U3 og MM-U11, opphevet av MM-U50). */
 export function enighetsgrunnlag(svar: Svar, kilde: Enighetsgrunnlag['kilde']): Enighetsgrunnlag {
-  const { regelversjon, virkninger } = svar.beslutningsgrunnlag;
+  const { regelversjon } = svar.beslutningsgrunnlag;
+  const innhold = { spor: svar.spor, svar: svar.id, kilde, regelversjon };
+  if (svar.spor === 'vederlag')
+    return {
+      ...innhold,
+      utfall: FRYSING_I_VEDERLAGET.utfall(svar),
+      vilkaar: FRYSING_I_VEDERLAGET.vilkaar,
+    };
+  const virkninger = virkningeneISvaret(svar);
+  const frysing = FRYSING[svar.spor];
   return {
-    spor: svar.spor,
-    svar: svar.id,
-    kilde,
-    regelversjon,
+    ...innhold,
     virkninger,
-    utfall: utfall(svar, virkninger, svar.beslutningsgrunnlag.innsigelser_lest_med),
-    vilkaar: frysingI(svar.spor).vilkaar,
+    utfall: frysing.utfall(svar, virkninger, avvisesPrinsipalt(svar, virkninger)),
+    vilkaar: frysing.vilkaar,
   };
 }
 

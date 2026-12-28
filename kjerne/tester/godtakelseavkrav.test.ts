@@ -18,7 +18,7 @@ import { tilbudte } from '../kommandoer/handlinger.ts';
 import { sakslinjen, visning } from '../utledning/visning.ts';
 import { rapporten } from '../utledning/rapport.ts';
 import { vederlagsutkastet } from '../spor/vederlag/kommando.ts';
-import { kravposterI } from '../spor/vederlag/format.ts';
+import { standpunkteneMedVilkaar, kravposterI } from '../spor/vederlag/format.ts';
 import type { Kravspor } from '../typer.ts';
 
 const fast = { beskrivelse: 'Arbeid', oppgjoersform: 'tilbud', beloep: 100 };
@@ -298,8 +298,10 @@ it('innsigelsen gjelder bare én av to poster, og bortfaller ved nytt svar (VS-U
   expect(laast(rad).join(' ')).toContain('Armering');
   const g = s.u().spor.vederlag.gjeldendeSvar!;
   expect(
-    g.beslutningsgrunnlag.virkninger.filter((p) => p.art === 'beloep').map((p) => p.virkning)
-  ).toEqual(['upaavirket', 2]);
+    standpunkteneMedVilkaar(g)
+      .filter((p) => p.x.art === 'beloep')
+      .map((p) => p.foran.map((i) => i.vilkaar))
+  ).toEqual([[], ['34.1.2']]);
   const aksept = s.send('TE', godta(s, 'vederlag'));
   expect((aksept.data.utsagn as Data[])[0]!.utfall).toMatchObject({
     poster: [

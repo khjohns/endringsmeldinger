@@ -254,9 +254,9 @@ describe('vilkåret når innsigelsen gjelder én kravpost', () => {
       P1: { ...FULLT, saerskilt_varslet_i_tide: false, begrenset_beloep: 10000 },
       P2: FULLT,
     });
-    expect(tilknyttetKrav(u, 'vederlag').svaret!.lagene).toEqual([
-      { tall: 60000, vilkaar: [], heller: false, etikett: null },
-    ]);
+    const svar = tilknyttetKrav(u, 'vederlag').svaret!;
+    expect(svar).not.toHaveProperty('lagene');
+    expect(svar).toMatchObject({ godkjent: 60000, vilkaar: [] });
     expect(kravetOgSvaret(u, brevene(u))!.poster[0]!.unntak[0]!.replace(/\s/g, ' ')).toContain(
       '40 000 kr hvis varselet etter punkt 34.1.3 kom i tide'
     );

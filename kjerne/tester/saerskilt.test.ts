@@ -4,11 +4,13 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { kravposterI } from '../spor/vederlag/format.ts';
+import {
+  standpunkteneMedVilkaar,
+  svarenePaaKravpostene,
+  kravposterI,
+} from '../spor/vederlag/format.ts';
 import { kravpostvarsleneISaken, varseletForKravposten } from '../spor/vederlag/utledning.ts';
-import { begrensningene } from '../spor/vederlag/frysing.ts';
 import { tilbudsforloep, TILBUDSTILFELLER } from './omleggingsforloep.ts';
-import { kroner } from '../frosset/tekst.ts';
 import { partensTekster } from '../format/blanketten.ts';
 import { lesJournal } from '../format/leser.ts';
 import { handlinger } from '../kommandoer/handlinger.ts';
@@ -441,10 +443,15 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
   const brevet = (s: ReturnType<typeof sak>, vurderinger: Data, resultat: Data) =>
     s.send('BH', { type: 'brev', svar: [vederlagssvar(s, vurderinger, resultat)] });
   const lagret = (rad: Journalrad) => (rad.data.svar as Data[])[0];
-  const virkningene = (s: ReturnType<typeof sak>) =>
-    s
-      .u()
-      .spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.virkninger.map((v) => [v.art, v.virkning]);
+  const vilkaarene = (s: ReturnType<typeof sak>) =>
+    standpunkteneMedVilkaar(s.u().spor.vederlag.gjeldendeSvar!).map(({ x, foran }) => [
+      x.art,
+      foran.map((i) => i.vilkaar),
+    ]);
+  const utfallene = (s: ReturnType<typeof sak>) =>
+    svarenePaaKravpostene(s.u().spor.vederlag.gjeldendeSvar!).map((p) =>
+      p.ledd.map((l) => l.beloep ?? l.oppgjoer?.form)
+    );
 
   it('svaret på forholdet ved svikt i et tidligere brev står med ordene det hadde: byggherren har ikke risikoen (LV-U41, MM-U50)', () => {
     const s = sakMedPost(tilbud(150000, { saerskilt: post }), true);
@@ -565,12 +572,12 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       { ...postene, ...begrenset },
       { resultat: 'delvis_godkjent', godkjent_beloep: 110000 }
     );
-    expect(virkningene(s)).toEqual([
-      ['oppgjoersform', 'upaavirket'],
-      ['beloep', 'upaavirket'],
-      ['rettidighet', 1],
-      ['oppgjoersform', 2],
-      ['beloep', 2],
+    expect(vilkaarene(s)).toEqual([
+      ['oppgjoersform', []],
+      ['beloep', []],
+      ['rettidighet', []],
+      ['oppgjoersform', ['34.1.3']],
+      ['beloep', ['34.1.3']],
     ]);
     expect(lesJournal([rad], KJERNE.leserformat)[0]?.art).toBe('dokument');
     expect(tabellen(tekst(rad))?.rader.map((r) => r.noekkel)).toEqual(['P1', 'P2']);
@@ -600,9 +607,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     // MM-U57 og OV-U73: les oppbygningen skrivingen fryser sammen med teksten. Svaret 16.11 i #1997:
     // hver rad i tabellen har nøkkelen til posten, i rekkefølgen i kravet.
     // AK 4 i #1199: en upåvirket post er ingen grunn og får ingen etikett i linjen.
-    expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(
-      `Byggherrens standpunkt: godkjent med ${kroner(100000)} for P1, prinsipalt begrenset etter punkt\u00a034.1.3 til ${kroner(10000)} for P2, subsidiært godkjent med ${kroner(30000)} for P2.`
-    );
+    expect(utfallene(s)).toEqual([[100000], [10000, 30000]]);
   });
 
   it.each([
@@ -706,12 +711,12 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       resultat: 'delvis_godkjent',
       godkjent_beloep: 10000,
     });
-    expect(virkningene(s)).toEqual([
-      ['oppgjoersform', 1],
-      ['beloep', 1],
-      ['rettidighet', 1],
-      ['oppgjoersform', 2],
-      ['beloep', 2],
+    expect(vilkaarene(s)).toEqual([
+      ['oppgjoersform', []],
+      ['beloep', []],
+      ['rettidighet', []],
+      ['oppgjoersform', ['34.1.3']],
+      ['beloep', ['34.1.3']],
     ]);
     // OV-U117: standpunktene til den særskilte posten forutsetter bare innsigelsen som rammer den,
     // ikke noe om tilbudet for P1 (LV-U107). OV-U137, OV-U138: P1 har det krevde beløpet og
@@ -737,9 +742,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       forbeholdet(3),
     ]);
     expect(laast(rad).join(' ')).not.toContain('justeringen ellers');
-    expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(
-      `Byggherrens standpunkt: prinsipalt tilbudet for P1 ikke akseptert (punkt\u00a034.2.2), begrenset etter punkt\u00a034.1.3 til ${kroner(10000)} for P2, subsidiært godkjent med ${kroner(30000)} for P2.`
-    );
+    expect(utfallene(s)).toEqual([['regningsarbeid'], [10000, 30000]]);
   });
 
   // MM-U79: Bruk den lagrede revisjonen uten å fryse standpunktene en gang til.
@@ -775,7 +778,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
 
   // KA-U72: tilbudet som ikke er akseptert, gir ikke et lag, så svaret har ett lag, og leseren
   // forstår brevet kjernen skriver.
-  it('tilbudet ikke akseptert og posten etter § 34.1.3 annet ledd i tide: svaret har ett lag, den særskilte posten er upåvirket, og brevet leses (KA-U72, OV-U33, #1760)', () => {
+  it('tilbudet ikke akseptert og posten etter § 34.1.3 annet ledd i tide: den særskilte posten står uten vilkår, og brevet leses (KA-U72, OV-U33, #1760)', () => {
     const s = sakMedPost();
     const rad = brevet(
       s,
@@ -783,16 +786,14 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       { resultat: 'delvis_godkjent', godkjent_beloep: 30000 }
     );
     // Tilbudet rammer bare P1 (arbeidsvalget 10.11 i #1760, OV-U33).
-    expect(virkningene(s)).toEqual([
-      ['oppgjoersform', 1],
-      ['beloep', 1],
-      ['rettidighet', 'uten_virkning'],
-      ['oppgjoersform', 'upaavirket'],
-      ['beloep', 'upaavirket'],
+    expect(vilkaarene(s)).toEqual([
+      ['oppgjoersform', []],
+      ['beloep', []],
+      ['rettidighet', []],
+      ['oppgjoersform', []],
+      ['beloep', []],
     ]);
-    expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(
-      `Byggherrens standpunkt: tilbudet for P1 ikke akseptert (punkt\u00a034.2.2), godkjent med ${kroner(30000)} for P2.`
-    );
+    expect(utfallene(s)).toEqual([['regningsarbeid'], [30000]]);
     // LV-U107: ingen innsigelse rammer den særskilte posten, så den står uten forutsetning. OV-U137:
     // «Krevd» og summen gjengir kravet for P1, som ikke regnes med i det godkjente (LV-U97 punkt 4).
     expect(delene(rad)).toEqual([
@@ -848,13 +849,13 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         },
       ],
     });
-    expect(virkningene(s)).toEqual([
-      ['rettidighet', 1],
-      ['oppgjoersform', 2],
-      ['beloep', 2],
-      ['rettidighet', 2],
-      ['oppgjoersform', 3],
-      ['beloep', 3],
+    expect(vilkaarene(s)).toEqual([
+      ['rettidighet', []],
+      ['oppgjoersform', ['34.1.2']],
+      ['beloep', ['34.1.2']],
+      ['rettidighet', ['34.1.2']],
+      ['oppgjoersform', ['34.1.2', '34.1.3']],
+      ['beloep', ['34.1.2', '34.1.3']],
     ]);
     // #3631: Tabellen viser beløpene hvis innsigelsen etter punkt 34.1.2 ikke fører frem.
     expect(delene(rad)).toEqual([
@@ -884,24 +885,23 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       forbeholdet(5),
     ]);
     // OV-U32: standpunktene i samme lag står under én etikett, også i linjen.
-    expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(
-      `Byggherrens standpunkt: prinsipalt varselet etter punkt\u00a034.1.2 kom for sent, subsidiært godkjent med ${kroner(100000)} for P1, begrenset etter punkt\u00a034.1.3 til ${kroner(10000)} for P2, videre subsidiært godkjent med ${kroner(30000)} for P2.`
-    );
+    expect(utfallene(s)).toEqual([
+      ['tapt', 100000],
+      ['tapt', 10000, 30000],
+    ]);
   });
 
-  it('uten påberopelse har svaret ett lag, og linjen har ingen etikett for postene (OV-U33)', () => {
+  it('uten innsigelse har hver post ett beløp (OV-U155)', () => {
     const s = sakMedPost();
     brevet(
       s,
       { ...postene, produktivitet_varslet_i_tide: true },
       { resultat: 'delvis_godkjent', godkjent_beloep: 130000 }
     );
-    expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(
-      `Byggherrens standpunkt: godkjent med ${kroner(100000)} for P1, godkjent med ${kroner(30000)} for P2.`
-    );
+    expect(utfallene(s)).toEqual([[100000], [30000]]);
   });
 
-  it('med avslått forhold er justeringen ellers i sporets første lag og ikke upåvirket (OV-U33)', () => {
+  it('avslått forhold er et felles vilkår for justeringen (OV-U33)', () => {
     const s = sakMedPost();
     s.send('BH', {
       type: 'brev',
@@ -920,17 +920,15 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         ),
       ],
     });
-    expect(virkningene(s)).toEqual([
-      ['oppgjoersform', 1],
-      ['beloep', 1],
-      ['rettidighet', 1],
-      ['oppgjoersform', 2],
-      ['beloep', 2],
+    expect(vilkaarene(s)).toEqual([
+      ['oppgjoersform', []],
+      ['beloep', []],
+      ['rettidighet', []],
+      ['oppgjoersform', ['34.1.3']],
+      ['beloep', ['34.1.3']],
     ]);
-    // OV-U32, OV-U33: lagene flyttes ett ned, og laget med justeringen og begrensningen har én etikett.
-    expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(
-      `Byggherrens standpunkt: subsidiært godkjent med ${kroner(100000)} for P1, begrenset etter punkt\u00a034.1.3 til ${kroner(10000)} for P2, videre subsidiært godkjent med ${kroner(30000)} for P2.`
-    );
+    expect(s.u().spor.vederlag.subsidiaer).toEqual(['avslaatt']);
+    expect(utfallene(s)).toEqual([[100000], [10000, 30000]]);
   });
 
   it('et krav med bare posten besvares uten justeringen ellers, og en vurdering av den avvises (OV-U23)', () => {
@@ -1042,7 +1040,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     ).toBeNull();
   });
 
-  it('en begrensning i et lag gir ikke sammenfall, også når posten er godkjent fullt etter den (HF-U7, VS-U5)', () => {
+  it('en begrensning i et ledd gir ikke sammenfall, også når posten er godkjent fullt etter den (HF-U7, VS-U5)', () => {
     const s = sakMedPost();
     brevet(
       s,
@@ -1155,7 +1153,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       expect(s.u().spor.vederlag.enighet?.grunnlag.utfall).toEqual({ beloep: 110000 });
     });
 
-    it('en påberopelse uten virkning står som byggherrens utsagn uten lag og begrenser ikke posten i beslutningslinjen (VS-U5)', () => {
+    it('innsigelsen begrenser bare posten den gjelder (VS-U165, OV-U155)', () => {
       const s = sakMedPost();
       brevet(
         s,
@@ -1164,14 +1162,10 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       );
       const svar = s.u().spor.vederlag.gjeldendeSvar!;
       const r = svar.standpunkter.find((x) => x.art === 'rettidighet' && x.hjemmel === '34.1.3')!;
-      const v = svar.beslutningsgrunnlag.virkninger;
-      expect([...begrensningene(svar, v).values()]).toEqual([r]);
-      expect([
-        ...begrensningene(
-          svar,
-          v.map((p) => (p.standpunkt === r.id ? { ...p, virkning: 'uten_virkning' } : p))
-        ).values(),
-      ]).toEqual([]);
+      const poster = svarenePaaKravpostene(svar);
+      expect(poster.map((p) => p.innsigelser)).toEqual([[], [r]]);
+      expect(poster.map((p) => p.ledd[0]!.foererFram)).toEqual([[], ['34.1.3']]);
+      expect(svar.beslutningsgrunnlag).not.toHaveProperty('virkninger');
       expect(r).toMatchObject({ iTide: false, begrenset: 10000 });
     });
 
@@ -1321,13 +1315,13 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         resultat: 'delvis_godkjent',
         godkjent_beloep: 100000,
       });
-      expect(virkningene(s)).toEqual([
-        ['oppgjoersform', 'upaavirket'],
-        ['beloep', 'upaavirket'],
-        ['rettidighet', 1],
-        ['oppgjoersform', 'upaavirket'],
-        ['rettidighet', 'uten_virkning'],
-        ['beloep', 2],
+      expect(vilkaarene(s)).toEqual([
+        ['oppgjoersform', []],
+        ['beloep', []],
+        ['rettidighet', []],
+        ['oppgjoersform', []],
+        ['rettidighet', []],
+        ['beloep', []],
       ]);
       expect(s.u().spor.vederlag.gjeldendeSvar!.utregning.poster).toContainEqual({
         gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[1]!.id,
@@ -1361,9 +1355,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         )
       );
       // Begrensningen uten beløp står i linjen som innsigelsen (MM-U9).
-      expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(
-        `Byggherrens standpunkt: godkjent med ${kroner(100000)} for P1, varselet etter punkt\u00a034.1.3 for P2 kom for sent.`
-      );
+      expect(utfallene(s)).toEqual([[100000], ['regningsarbeid', 'regningsarbeid']]);
     });
 
     it('regningsarbeid for posten ikke godtatt og varselet for sent: oppgjørsformen gjelder med og uten begrensningen (VS-U146 punkt 15, VS-U165)', () => {
@@ -1379,11 +1371,11 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         },
         { resultat: 'delvis_godkjent', godkjent_beloep: 100000 }
       );
-      expect(virkningene(s).slice(2)).toEqual([
-        ['rettidighet', 1],
-        ['oppgjoersform', 1],
-        ['rettidighet', 'uten_virkning'],
-        ['beloep', 2],
+      expect(vilkaarene(s).slice(2)).toEqual([
+        ['rettidighet', []],
+        ['oppgjoersform', []],
+        ['rettidighet', []],
+        ['beloep', []],
       ]);
       expect(s.u().spor.vederlag.gjeldendeSvar!.utregning.poster).toContainEqual({
         gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[1]!.id,
@@ -1419,10 +1411,10 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         'oppgjørsformen byggherren mener, er påkrevd uten aksept'
       ).toContain('P2.oensket_oppgjoersform: mangler når tilbudet ikke aksepteres');
       brevet(s, svaret, { resultat: 'delvis_godkjent', godkjent_beloep: 100000 });
-      expect(virkningene(s).slice(2)).toEqual([
-        ['rettidighet', 1],
-        ['oppgjoersform', 1],
-        ['beloep', 2],
+      expect(vilkaarene(s).slice(2)).toEqual([
+        ['rettidighet', []],
+        ['oppgjoersform', []],
+        ['beloep', []],
       ]);
       expect(s.u().spor.vederlag.gjeldendeSvar!.utregning.poster).toContainEqual({
         gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[1]!.id,

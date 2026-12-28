@@ -33,11 +33,12 @@ export function tommeVerdier(v: unknown, sti = '$'): string[] {
 /** EO-U49 punkt 5 og 23: en endringsordre uten KOE-sak, og en post som ikke svarer på et krav. */
 const LISTEN_KAN_VAERE_TOM: Record<string, string> = { endringsordre: 'omfatter', post: 'gjelder' };
 
-/** KA-U64, VS-U79: ingen av standpunktene i svaret har et lag, så alle står i `uten_virkning`. */
+/** Et svar bare på fristvarselet kan ha alle standpunktene uten virkning (VS-U96). */
 function utenLag(data: Data, sti: string): boolean {
   const [, nr] = /^\$\.svar\[(\d+)\]\.beslutningsgrunnlag\.virkninger$/.exec(sti) ?? [];
   if (nr === undefined) return false;
   const svaret = (data.svar as Data[])[Number(nr)]!;
+  if (svaret.spor !== 'frist') return false;
   const { virkninger, uten_virkning: uten } = svaret.beslutningsgrunnlag as Data;
   return (
     Array.isArray(virkninger) &&

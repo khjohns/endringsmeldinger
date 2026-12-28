@@ -1602,7 +1602,7 @@ describe('senkningen i et nytt svar (HF-U29 punkt 8)', () => {
     s.send('BH', revisjon(s, vederlag(s, 80000)));
     expect(senkning(s, 'vederlag')).toEqual({
       tidligereSvar: tidligere,
-      senket: [{ gjelder: p1I(s), lag: 1, foer: 100000, naa: 80000 }],
+      senket: [{ gjelder: p1I(s), foererFram: [], foererIkkeFram: [], foer: 100000, naa: 80000 }],
       justeringIkkeGodtatt: [],
       bestemmelse: null,
     });
@@ -1662,7 +1662,7 @@ describe('senkningen i et nytt svar (HF-U29 punkt 8)', () => {
       )
     );
     expect(senkning(s, 'vederlag')?.senket).toEqual([
-      { gjelder: p1I(s), lag: 1, foer: 100000, naa: null },
+      { gjelder: p1I(s), foererFram: [], foererIkkeFram: [], foer: 100000, naa: null },
     ]);
   });
 

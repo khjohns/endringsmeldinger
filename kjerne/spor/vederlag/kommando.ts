@@ -35,7 +35,7 @@ import {
 import type { Svarvurdering } from '../../frosset/byggeklosser.ts';
 import type { InnsigelseFoer } from '../../frosset/standpunkt.ts';
 import {
-  beloepeneILagene,
+  beloepeneILeddene,
   standpunkteneMedVilkaar,
   type Standpunktsvilkaar,
   erInnsigelseIVederlaget,
@@ -1601,9 +1601,7 @@ function standpunkteneIUtkastet(
   });
   const medIBrevet = iBrevet({ spor: 'vederlag', standpunkter }, p, krav.id);
   const g = svaretPaaForholdet(p);
-  const grunner = g
-    ? grunnerFraForholdet(g, g.beslutningsgrunnlag).map((grunn) => ({ grunn }))
-    : [];
+  const grunner = g ? grunnerFraForholdet(g).map((grunn) => ({ grunn })) : [];
   const svarene = new Map(
     kravpostvurderinger(original, krav).map(({ post, svar }) => [post.id, svar])
   );
@@ -1689,7 +1687,7 @@ const godkjentVederlagskrav: Sporsenighetsvei['kravet'] = (godkjent, besvart, kr
 
 /** KA-U92: `Sporsenighetsvei` i vederlaget. */
 export const ENIGHETSVEI_I_VEDERLAGET: Sporsenighetsvei = {
-  tallene: beloepeneILagene,
+  tallene: beloepeneILeddene,
   innsigelse: erInnsigelseIVederlaget,
   kravet: godkjentVederlagskrav,
 };

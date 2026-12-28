@@ -1,6 +1,5 @@
 /**
- * Frysingen av svaret på forholdet: standpunktene i svaret, lagene de opptar foran vederlag og
- * frist, om svaret avklarer forholdet eller blir en endringsordre, og kontrollen av byggherrens
+ * Frysingen av svaret på forholdet: standpunktene i svaret, grunnene som gjelder for kravene, om svaret avklarer forholdet eller blir en endringsordre, og kontrollen av byggherrens
  * vurderinger (B-13). `frosset/standpunkt.ts` slår opp her gjennom `FRYSING`, og
  * `frosset/utregning.ts` gjennom `UTREGNING` (#1783).
  */
@@ -53,35 +52,25 @@ export function forholdsstandpunkter(
   return ut;
 }
 
-/** Virkningene i brevet om forholdet. */
-export type Forholdsbrevet = Pick<Beslutningsgrunnlag, 'virkninger'>;
-
-/** MM-U13: preklusjonen etter § 32.2 står i det første laget. */
-const preklusjonenStaarPrinsipalt = (b: Forholdsbrevet): boolean =>
-  b.virkninger.some((p) => p.art === 'rettidighet' && p.virkning === 1);
-
 /**
  * Hvorfor svarene på vederlag og frist er subsidiære til svaret på påberopelsen, etter
  * standpunktene i brevet om forholdet (vedtaket 05.10, MM-U9). Utledningen og
  * brevteksten (A2) leser det samme.
  */
-export function grunnerFraForholdet(svar: Svarinnhold, b: Forholdsbrevet): Subsidiaergrunn[] {
+export function grunnerFraForholdet(svar: Svarinnhold): Subsidiaergrunn[] {
   const ut: Subsidiaergrunn[] = [];
-  if (preklusjonenStaarPrinsipalt(b)) ut.push('prekludert');
+  if (preklusjonPaaberopt(svar)) ut.push('prekludert');
   if (standpunktet(svar, 'forhold')?.resultat === 'avslaatt') ut.push('avslaatt');
   return ut;
 }
 
 /**
  * GR-U7: byggherren har godkjent forholdet uten virksom preklusjon etter § 32.2,
- * eller frafalt pålegget. Leses av standpunktene og virkningen i brevet om
- * forholdet, ikke av et utfall.
+ * eller frafalt pålegget. Leses av standpunktene i brevet om forholdet.
  */
-export function forholdetErAvklart(svar: Svarinnhold, b: Forholdsbrevet): boolean {
+export function forholdetErAvklart(svar: Svarinnhold): boolean {
   const resultat = standpunktet(svar, 'forhold')?.resultat;
-  return (
-    !preklusjonPaaberopt(svar, b) && (resultat === 'godkjent' || resultat === 'paalegg_frafalt')
-  );
+  return !preklusjonPaaberopt(svar) && (resultat === 'godkjent' || resultat === 'paalegg_frafalt');
 }
 
 /**
@@ -89,18 +78,14 @@ export function forholdetErAvklart(svar: Svarinnhold, b: Forholdsbrevet): boolea
  * forholdet.
  * Rettidigheten i forholdet er alltid etter § 32.2 (`HJEMMEL`).
  */
-export function preklusjonPaaberopt(svar: Svarinnhold, b: Forholdsbrevet): boolean {
-  return svar.spor === 'forhold' && preklusjonenStaarPrinsipalt(b);
-}
+export const preklusjonPaaberopt: (svar: Svarinnhold, grunnlag?: Beslutningsgrunnlag) => boolean = (
+  svar
+) => {
+  return svar.spor === 'forhold' && standpunktet(svar, 'rettidighet')?.iTide === false;
+};
 
-/**
- * OV-U32, OV-U33: lagene standpunktene i svaret på forholdet opptar foran vederlag og
- * frist i brevet, ett for preklusjonen etter § 32.2 og ett for avslaget. Et frafall
- * flytter ikke lagene (GR-U7). Linjen leser det herfra; brevteksten skriver ett ledd for
- * hver av de samme grunnene (`grunnerFraForholdet`).
- */
-export const lagFraForholdet = (g: Svarinnhold | undefined, b: Forholdsbrevet): number =>
-  g ? grunnerFraForholdet(g, b).length : 0;
+/** Bare fristen bruker antallet grunner til å plassere lagene sine (#3629). */
+export const lagFraForholdet = (g: Svarinnhold): number => grunnerFraForholdet(g).length;
 
 /**
  * Et svar på forholdet i et brev sendt i appen er en endringsordre etter § 32.3

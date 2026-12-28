@@ -1,3 +1,4 @@
+import { standpunkteneMedVilkaar } from '../spor/vederlag/format.ts';
 import { expect, it, vi } from 'vitest';
 import * as reglene from '../regler/vederlag.ts';
 import { utledJournal } from '../sakstyper/register.ts';
@@ -98,7 +99,14 @@ it('et sendt svar på varselet om justering beholder rekkefølgen og virkningen 
   try {
     const nytt = besvart('34.3.3').s.u().spor.vederlag.svarPaaVarsler[0]!;
     expect(nytt.standpunkter.map((p) => p.art)).toEqual(['rettidighet', 'justering']);
-    expect(nytt.beslutningsgrunnlag.virkninger.map((v) => v.virkning)).toEqual([1, 2]);
+    expect(standpunkteneMedVilkaar(nytt).map((p) => p.foran.map((i) => i.vilkaar))).toEqual([
+      [],
+      ['34.3.3'],
+    ]);
+    expect(standpunkteneMedVilkaar(foer).map((p) => p.foran.map((i) => i.vilkaar))).toEqual([
+      [],
+      ['avslag'],
+    ]);
     endret.mockClear();
     const lest = utledJournal(JSON.parse(JSON.stringify(s.journal)), KJERNE);
     expect(lest.forstaatt).toBe(true);

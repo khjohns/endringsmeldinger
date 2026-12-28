@@ -68,7 +68,7 @@ export function forholdetIRapporten(u: Utledning): ForholdetIRapporten {
   const { svar } = forholdetISakslisten(u);
   const g = svaretSomGjelder(u);
   if (!svar || !g) return { svar: null };
-  const subsidiaert = preklusjonPaaberopt(g, g.beslutningsgrunnlag);
+  const subsidiaert = preklusjonPaaberopt(g);
   const mener = g.standpunkter.find((p) => p.art === 'rettidighet')?.mener;
   return {
     svar: {

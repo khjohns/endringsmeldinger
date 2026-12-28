@@ -188,6 +188,7 @@ describe('innsigelsen etter punkt 32.2 (VS-U146 punkt 12 og 14)', () => {
     const [rettidigheten] = svaretPaaForholdet(u).standpunkter;
     expect(rettidigheten).toMatchObject({ art: 'rettidighet', iTide: true });
     expect(rettidigheten).not.toHaveProperty('mener');
+    expect(svaretPaaForholdet(u).beslutningsgrunnlag).not.toHaveProperty('linje');
     expect(u.forholdAvklart).toBe(true);
   });
 

@@ -1,12 +1,6 @@
-/** Vederlagets ordlyd i brev og i linjen for byggherrens standpunkt. */
+/** Vederlagets ordlyd i brev. */
 
-import {
-  FEILET_VED_VARSELET,
-  liste,
-  medBeskrivelsen,
-  SENT_I_LINJEN,
-  SOM_FOER,
-} from '../../frosset/ordlyd.ts';
+import { FEILET_VED_VARSELET, liste, medBeskrivelsen } from '../../frosset/ordlyd.ts';
 import type { Setning } from '../../frosset/blankettdeler.ts';
 import type {
   Blankettledd,
@@ -77,35 +71,6 @@ export const VEDERLAGSSVARETS_ORDLYD = {
   avslaattICellen: 'Avslått',
   /** KA-U69: byggherren krever et spesifisert tilbud for posten. */
   tilbudKrevesICellen: 'Tilbud kreves',
-};
-
-// ---------- Linjen for byggherrens standpunkt (MM-U9) ----------
-
-const forKravpost = (post: string | null | undefined) => (post ? ` for ${post}` : '');
-
-export const VEDERLAGSLINJENS_ORDLYD = {
-  begrenset: (beloep: string, post?: string) =>
-    `begrenset etter punkt 34.1.3 til ${beloep}${forKravpost(post)}`,
-  kreverTilbud: (post?: string) => `krever spesifisert tilbud${forKravpost(post)}`,
-  tilbudetIkkeAkseptert: (post?: string) =>
-    `tilbudet${forKravpost(post)} ikke akseptert (punkt 34.2.2)`,
-  beregningsregelenIkkeGodtatt: (hjemmel: string, post?: string) =>
-    `beregningsregelen${forKravpost(post)} ikke godtatt (punkt ${hjemmel})`,
-  beregningsregelenGodtatt: (hjemmel: string, post?: string) =>
-    `beregningsregelen${forKravpost(post)} godtatt (punkt ${hjemmel})`,
-  forSent: (hjemmel: Hjemmel, post?: string, mener: MenerOmVarselet = 'for_sent') =>
-    `${SENT_I_LINJEN[hjemmel]}${forKravpost(post)} ${FEILET_VED_VARSELET[mener]}`,
-  forSentFoer: (hjemmel: Hjemmel, post?: string) =>
-    `${SENT_I_LINJEN[hjemmel]}${forKravpost(post)} kom for sent${SOM_FOER}`,
-  iTide: (hjemmel: Hjemmel) => `ingen innsigelse mot varselet etter punkt ${hjemmel}`,
-  gittOpp: (hjemmel: Hjemmel) => `innsigelsen mot ${SENT_I_LINJEN[hjemmel]} gitt opp`,
-  /** VS-U137 punkt 12. */
-  gjelderIkke: (hjemmel: Hjemmel) =>
-    `innsigelsen mot ${SENT_I_LINJEN[hjemmel]} gjelder ikke kravposten`,
-  justering: (godtar: boolean, post?: string) =>
-    `justeringen av enhetsprisene${forKravpost(post)} ${godtar ? 'godtatt' : 'bestridt'} (punkt 34.3.2)`,
-  avslaatt: (post?: string) => `avslått${forKravpost(post)}`,
-  godkjent: (beloep: string, post?: string) => `godkjent med ${beloep}${forKravpost(post)}`,
 };
 
 // ---------- Blanketten (#3162) ----------

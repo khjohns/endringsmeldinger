@@ -1,5 +1,3 @@
-import { sisteKunnskapsdatoer } from '../spor/vederlag/utledning.ts';
-import { kjentVarsel } from './varselendring.ts';
 /**
  * Én kommando blir ett dokument i journalen, eller en avvisning: formen,
  * utledningen av journalen, forutsetningene, nyttelastkontrollen og til sist
@@ -8,6 +6,8 @@ import { kjentVarsel } from './varselendring.ts';
  * ID, og relasjonene står som `gjelder` og `erstatter` (4.2).
  */
 
+import { sisteKunnskapsdatoer } from '../spor/vederlag/utledning.ts';
+import { kjentVarsel } from './varselendring.ts';
 import { alleKravene, utfalletIForholdet } from '../utledning/bortfallet.ts';
 import { bestridelsen, type GodtattBestridelse, type LestEndringsordre } from './bestridelse.ts';
 import { SKRIVING_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
@@ -34,7 +34,7 @@ import { korrigertDato, SKRIVING_I_FORHOLDET, varselendringen } from '../spor/fo
 import { SKRIVING_I_FRISTEN } from '../spor/frist/kommando.ts';
 import { foresporselenKravetSvarerPaa } from '../spor/frist/utledning.ts';
 import type { Registrertfrist } from '../spor/frist/format.ts';
-import { frys } from '../frosset/frysing.ts';
+import { frys, frysVederlag } from '../frosset/frysing.ts';
 import { INGEN_INNSIGELSER, type InnsigelseneISporene } from '../frosset/standpunkt.ts';
 import { standpunkter, type Svaretsvarsel } from './standpunkter.ts';
 import {
@@ -205,11 +205,8 @@ type Data = Record<string, unknown>;
  * seg (OV-U32). Standpunktene uten virkning står for seg, fordi det er appens
  * vurdering og ikke noe byggherren har sagt (HF-U2).
  */
-function lagret({
-  virkninger,
-  innsigelser_lest_med: lestMed,
-  ...resten
-}: Beslutningsgrunnlag): Data {
+function lagret({ virkninger, ...resten }: Beslutningsgrunnlag): Data {
+  if (!virkninger) throw new Skrivefeil('Fristsvaret mangler virkninger');
   const med = (virkning: 'upaavirket' | 'uten_virkning') =>
     virkninger.filter((v) => v.virkning === virkning).map((v) => v.standpunkt);
   const [upaavirket, uten] = [med('upaavirket'), med('uten_virkning')];
@@ -220,7 +217,6 @@ function lagret({
     ),
     ...(upaavirket.length ? { upaavirket } : {}),
     ...(uten.length ? { uten_virkning: uten } : {}),
-    ...(lestMed.length ? { innsigelser_lest_med: lestMed } : {}),
   };
 }
 
@@ -262,58 +258,39 @@ function svar(
   return e;
 }
 
-/**
- * Fryser brevet i hvert svar i dokumentet (MM-U9, MM-U11 (opphevet av MM-U50)). Lagene i vederlag og frist
- * flyttes ned med lagene svaret på forholdet opptar foran dem: svaret i samme dokument,
- * ellers svaret på påberopelsen svaret viser til (`svaretPaaForholdet`),
- * som i brevteksten (OV-U32, OV-U33, svaret i #1199, K7 i #2090). `kravet` gir kravet
- * svaret gjelder, og `foer` byggherrens innsigelser mot varslene i hvert spor som står før brevet
- * (`innsigelseneFoer`, `sammenfallet`).
- */
+/** Bare fristen forskyves med lagene fra forholdet (#3629). */
 function frysSvarene(
   svarene: Data[],
   p: Utledning,
   paaberopelse: (s: Data) => Krav | null | undefined,
   kravet: (s: Data) => Krav | undefined,
-  foer: InnsigelseneISporene,
   kjerne: Kjerne
 ): void {
   const g = svarene.find((s) => s.spor === 'forhold');
   let iBrevet: number | null = null;
   if (g) {
-    const frosset = frys(g, paaberopelse(g), kjerne.regler, 0, kravet(g), foer);
-    g.beslutningsgrunnlag = lagret(frosset);
+    const frosset = frys(g, paaberopelse(g), kjerne.regler, 0, kravet(g));
+    g.beslutningsgrunnlag = frosset;
     const innhold = { spor: 'forhold' as const, standpunkter: standpunkterISvaret('forhold', g) };
-    iBrevet = lagFraForholdet({ ...innhold, utregning: {} }, frosset);
+    if (svarene.some((s) => s.spor === 'frist'))
+      iBrevet = lagFraForholdet({ ...innhold, utregning: {} });
   }
   for (const s of svarene) {
     if (s === g) continue;
+    const harGodtatt = harGodtattSvarPaaKravet(p, s.spor as Spor, s.gjelder as string);
+    if (s.spor === 'vederlag') {
+      s.beslutningsgrunnlag = frysVederlag(s, paaberopelse(s), kjerne.regler, harGodtatt);
+      continue;
+    }
     const f = iBrevet === null ? svaretPaaForholdet(p, paaberopelse(s)) : null;
-    const forskyvning = iBrevet ?? (f ? lagFraForholdet(f, f.beslutningsgrunnlag) : 0);
+    const forskyvning = iBrevet ?? (f ? lagFraForholdet(f) : 0);
     s.beslutningsgrunnlag = lagret(
-      frys(
-        s,
-        paaberopelse(s),
-        kjerne.regler,
-        forskyvning,
-        kravet(s),
-        foer,
-        harGodtattSvarPaaKravet(p, s.spor as Spor, s.gjelder as string)
-      )
+      frys(s, paaberopelse(s), kjerne.regler, forskyvning, kravet(s), harGodtatt)
     );
   }
 }
 
-/**
- * Svarene i et brev eller en revisjon, med brevet frosset i hvert. `foer` er innsigelsene før
- * brevet, som brevteksten får de samme av.
- */
-function frosneSvar(
-  svarene: Data[],
-  p: Utledning,
-  kjerne: Kjerne,
-  foer: InnsigelseneISporene
-): Data[] {
+function frosneSvar(svarene: Data[], p: Utledning, kjerne: Kjerne): Data[] {
   const u = p;
   frysSvarene(
     svarene,
@@ -328,7 +305,6 @@ function frosneSvar(
         u
       ),
     (s) => alleKravene(u, s.spor as Spor).find((k) => k.id === s.gjelder),
-    foer,
     kjerne
   );
   return svarene;
@@ -509,7 +485,6 @@ function dokument(
   utdypninger: Utdypninger,
   bygde: Bygde,
   bundne: Vedlegg[],
-  innsigelser: InnsigelseneISporene,
   brevet: { id: string; dato: string }
 ): Data {
   const nyId = kontekst.nyId;
@@ -546,19 +521,13 @@ function dokument(
         svar: frosneSvar(
           k.svar.map((s) => svar(s, nyId, utdypninger, bygde)),
           u,
-          kjerne,
-          innsigelser
+          kjerne
         ),
         ...henvisningTilSvaret(k, u, nyId),
       };
     case 'revisjon':
       return {
-        svar: frosneSvar(
-          [svar(k.svar, nyId, utdypninger, bygde, k.erstatter)],
-          u,
-          kjerne,
-          innsigelser
-        ),
+        svar: frosneSvar([svar(k.svar, nyId, utdypninger, bygde, k.erstatter)], u, kjerne),
         ...henvisningTilSvaret(k, u, nyId),
       };
     case 'aksept':
@@ -846,7 +815,7 @@ function skriv(
       : INGEN_INNSIGELSER;
   let data: Data;
   try {
-    data = dokument(k, u, kjerne, kontekst, utdypninger, bygde, bundne, innsigelser, {
+    data = dokument(k, u, kjerne, kontekst, utdypninger, bygde, bundne, {
       id: eventId,
       dato: brevetsDato,
     });
@@ -1347,7 +1316,6 @@ export function frysBrev(rad: Journalrad, foer: Journalrad[], kjerne: Kjerne): v
     (s) =>
       paaberopelse.find((k) => k.id === (erKravspor(s.spor as Spor) ? s.paaberopelse : s.gjelder)),
     (s) => kravene.find((k) => k.id === s.gjelder),
-    innsigelseneISporene(u, (rad.data.svar ?? []) as Svar[]),
     kjerne
   );
   lagreSvarene(rad.data, u, rad.event_id, registrertDato({ registrert: rad.tidsstempel }));

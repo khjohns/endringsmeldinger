@@ -11,11 +11,9 @@ import { dokumenterI } from '../format/leser.ts';
 import { kravMedVarselendringer } from '../format/varselendringer.ts';
 import { varseletForForholdssvaret } from '../spor/forhold/utledning.ts';
 import { standpunktId } from '../spor/forhold/format.ts';
-import { innsigelseneISporene, innsigelserAaSvarePaa } from './innsigelser.ts';
+import { innsigelserAaSvarePaa } from './innsigelser.ts';
 import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
 import { utregningenFraStandpunktene } from '../spor/vederlag/frysing.ts';
-import { lagFraForholdet } from '../spor/forhold/frysing.ts';
-import { svaretPaaForholdet } from './gjeldende.ts';
 import { harGodtattSvarPaaKravet } from './aksepten.ts';
 import { Uforstaatt } from '../format/skjema.ts';
 import type { Utledning } from './typer.ts';
@@ -33,12 +31,11 @@ export function oversettSvarene(d: Dokument, foer: Utledning, regler: Regelsett)
   const svar = d.svar.map((s) =>
     s.uoversatt && s.spor === 'forhold' ? oversettForholdet(s, foer, regler) : s
   );
-  const forholdet = svar.find((s) => s.spor === 'forhold');
   return {
     ...d,
     svar: svar.map((s) =>
       s.uoversatt && s.spor === 'vederlag'
-        ? oversattVederlag(s, foer, regler, forholdet, svar)
+        ? oversattVederlag(s, foer)
         : s.spor === 'frist'
           ? oversattFrist(s, foer)
           : s
@@ -107,67 +104,37 @@ function kravetMedId(u: Utledning, id: string): Krav | null {
 }
 
 /** Regn ut vederlagssvaret av standpunktene og kravet det gjelder (VS-U165). */
-function oversattVederlag(
-  svar: Svar,
-  foer: Utledning,
-  regler: Regelsett,
-  forholdet: Svar | undefined,
-  svarene: Svar[]
-): Svar {
+function oversattVederlag(svar: Svar, foer: Utledning): Svar {
   const paaberopelse = svar.paaberopelse === null ? null : kravetMedId(foer, svar.paaberopelse);
-  const f = forholdet ?? svaretPaaForholdet(foer, paaberopelse);
-  const forskyvning = f ? lagFraForholdet(f, f.beslutningsgrunnlag) : 0;
   if (svaretGjelderEtVarsel(svar)) {
     const s = { ...svar };
     delete s.uoversatt;
-    s.beslutningsgrunnlag = beslutningsgrunnlag(
-      s,
-      paaberopelse,
-      { ...regler, versjon: svar.beslutningsgrunnlag.regelversjon },
-      forskyvning,
-      null,
-      innsigelseneISporene(foer, svarene)
-    );
     return s;
   }
   const kravet = kravetMedId(foer, svar.gjelder);
   const krav = kravet && kravMedVarselendringer(kravet, [...dokumenterI(foer.journal)]);
   if (krav?.spor !== 'vederlag' || !paaberopelse || paaberopelse.spor !== 'forhold')
     throw new Uforstaatt('vederlagssvaret viser ikke til et krav og en påberopelse før svaret');
-  const {
-    regelversjon,
-    svarplikt_3412: svarplikt,
-    godkjenner_hele_kravet: godkjent,
-  } = svar.beslutningsgrunnlag;
+  const { svarplikt_3412: svarplikt, godkjenner_hele_kravet: godkjent } = svar.beslutningsgrunnlag;
   if (svarplikt === undefined || godkjent === undefined)
     throw new Uforstaatt('vederlagssvaret mangler svarplikten eller godkjenningen');
-  const brevetsRegler = {
-    ...regler,
-    versjon: regelversjon,
-    gjelderVarslingspliktenForVederlag: () => svarplikt,
-  };
   const { standpunkter, utregning } = utregningenFraStandpunktene(
     svar,
     krav,
     paaberopelse,
     svarplikt
   );
-  const innhold = { spor: svar.spor, standpunkter, utregning };
-  const beslutning = beslutningsgrunnlag(
-    innhold,
-    paaberopelse,
-    brevetsRegler,
-    forskyvning,
-    krav,
-    innsigelseneISporene(foer, svarene),
-    harGodtattSvarPaaKravet(foer, svar.spor, svar.gjelder),
-    godkjent
-  );
-  const s = { ...svar, ...innhold, beslutningsgrunnlag: beslutning };
-  if (
-    !sammenfallStemmer(s, krav) ||
-    svar.beslutningsgrunnlag.maa_godtas_paa_nytt !== beslutning.maa_godtas_paa_nytt
-  )
+  const maaGodtas = godkjent && harGodtattSvarPaaKravet(foer, svar.spor, svar.gjelder);
+  const s = {
+    ...svar,
+    standpunkter,
+    utregning,
+    beslutningsgrunnlag: {
+      ...svar.beslutningsgrunnlag,
+      sammenfall: godkjent && !maaGodtas,
+    },
+  };
+  if (!sammenfallStemmer(s) || Boolean(svar.beslutningsgrunnlag.maa_godtas_paa_nytt) !== maaGodtas)
     throw new Uforstaatt('vederlagssvarets godtakelse stemmer ikke med kravet og tidligere svar');
   delete s.uoversatt;
   return s;

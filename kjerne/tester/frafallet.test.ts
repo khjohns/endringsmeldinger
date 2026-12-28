@@ -4,7 +4,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { standpunktet } from '../frosset/byggeklosser.ts';
+import { virkningeneISvaret, standpunktet } from '../frosset/byggeklosser.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { frafaller } from '../spor/forhold/utledning.ts';
 import { KJERNE } from '../versjon.ts';
@@ -73,7 +73,7 @@ function gjeldendeEr(
   expect(standpunktet(g!, 'forhold')?.resultat).toBe(v.resultat);
   const rettidighet = standpunktet(g!, 'rettidighet');
   expect(rettidighet?.iTide).toBe(v.grunnlag_varslet_i_tide);
-  const virkning = g!.beslutningsgrunnlag.virkninger.find((p) => p.standpunkt === rettidighet?.id);
+  const virkning = virkningeneISvaret(g!).find((p) => p.standpunkt === rettidighet?.id);
   if (!v.grunnlag_varslet_i_tide) expect(virkning?.virkning, 'prinsipalt').toBe(1);
 }
 

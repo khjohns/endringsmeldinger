@@ -72,18 +72,48 @@ describe('vilkårene ved hver kravpost (OV-U155, LV-U107, VS-U165)', () => {
       expect(p2!.saerskilt).toBe('produktivitet');
       const hoved = { art: 'varsel', hjemmel: '34.1.2', mener: 'for_sent' };
       const saerskilt = { art: 'varsel', hjemmel: '34.1.3', mener: 'for_sent' };
+      const linjer = standpunktene(s, u);
+      for (const linje of linjer) expect(linje).not.toHaveProperty('lag');
       expect(
-        standpunktene(s, u).flatMap((l) => {
+        linjer.flatMap((l) => {
           if (!('standpunkt' in l)) return [];
           const x = l.standpunkt;
           if (x.art === 'rettidighet' && x.hjemmel === '34.1.3')
-            return [[x.gjelder, x.begrenset, l.vilkaar, l.lag]];
-          return x.art === 'beloep' ? [[x.gjelder, x.godkjent, l.vilkaar, l.lag, l.heller]] : [];
+            return [[x.art, x.gjelder, x.begrenset, l.vilkaar]];
+          return x.art === 'beloep' ? [[x.art, x.gjelder, x.godkjent, l.vilkaar, l.heller]] : [];
         })
       ).toEqual([
-        [p1!.id, 1000, hele ? [hoved] : undefined, null, hele ? false : undefined],
-        [p2!.id, 100, hele ? [hoved] : undefined, null],
-        [p2!.id, 500, [saerskilt], null, hele],
+        ['beloep', p1!.id, 1000, hele ? [hoved] : undefined, hele ? false : undefined],
+        ['rettidighet', p2!.id, 100, hele ? [hoved] : undefined],
+        ['beloep', p2!.id, 500, [saerskilt], hele],
+      ]);
+      const foran = hele ? ['34.1.2'] : [];
+      expect(s.utregning.poster).toEqual([
+        {
+          gjelder: p1!.id,
+          ledd: [
+            ...(hele
+              ? [{ foererFram: ['34.1.2'], foererIkkeFram: [], oppgjoer: { form: 'tapt' } }]
+              : []),
+            { foererFram: [], foererIkkeFram: foran, beloep: 1000 },
+          ],
+        },
+        {
+          gjelder: p2!.id,
+          ledd: [
+            ...(hele
+              ? [
+                  {
+                    foererFram: ['34.1.2', '34.1.3'],
+                    foererIkkeFram: [],
+                    oppgjoer: { form: 'tapt' },
+                  },
+                ]
+              : []),
+            { foererFram: ['34.1.3'], foererIkkeFram: foran, beloep: 100 },
+            { foererFram: [], foererIkkeFram: [...foran, '34.1.3'], beloep: 500 },
+          ],
+        },
       ]);
     }
   );

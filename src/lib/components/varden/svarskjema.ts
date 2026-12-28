@@ -131,7 +131,7 @@ export interface BegrunnelseISkjemaet extends Begrunnelsespunkt {
 /** En linje i et punkt i panelet, med laget og vilkåret når svaret har flere lag. */
 export interface Skjemalinje {
   tekst: string;
-  lag: string | null;
+  lag?: string | null;
   vilkaar?: Innsigelsen[];
   heller?: boolean;
 }

@@ -263,22 +263,6 @@ export const avslaarJusteringen = (x: Justeringssvar): boolean =>
 /** Vilkårene for formleddene, i rekkefølgen standpunktene står i svaret (VS-U146 punkt 15, VS-U158, VS-U160). */
 export type Formvilkaar = 'annen' | 'avslag' | 'V6' | 'V7';
 
-/**
- * Lagene i svaret på varselet etter § 34.3.3 som står alene, fra `foerste`, i rekkefølgen
- * i det sendte svaret (MM-U79): `null` for innsigelsen når svaret ikke har den. En justering byggherren godtar,
- * står etter innsigelsen, og et avslag foran den (VS-U158).
- */
-export function lagIKravposten(
-  k: { varselForSent: boolean; godtarJusteringen: boolean | null; justeringFoerst: boolean },
-  foerste: number
-): { varselet: number | null; justeringen: number } {
-  const avslagFoerst = k.godtarJusteringen === false && k.justeringFoerst;
-  return {
-    varselet: k.varselForSent ? foerste + Number(avslagFoerst) : null,
-    justeringen: foerste + Number(k.varselForSent && !avslagFoerst),
-  };
-}
-
 /** Vilkårene som gjelder, i rekkefølgen for `Formvilkaar`. */
 export function formrekkefolgen(
   annen: boolean,
@@ -629,7 +613,7 @@ function utledVederlag(
   const p = beregnPreklusjon(svar);
   const alle = postresultater(svar, p, ordne);
   const krevd = sum(alle.map((r) => r.krevd));
-  // OV-U31, OV-U73: det første og det siste laget; en post uten fast beløp regnes ikke med.
+  // OV-U31, OV-U73: det første og det siste leddet; en post uten fast beløp regnes ikke med.
   const iLaget = (i: number) => alle.map((r) => r.ledd.at(i)!.beloep);
   const [foerste, siste] = [iLaget(0), iLaget(-1)];
   const harOppgjoer = (i: number) =>
@@ -645,7 +629,7 @@ function utledVederlag(
     const r = regelen(post);
     return ikkeAkseptert(post) || (r !== undefined && (r.varselForSent || r.justering === false));
   });
-  // Med en innsigelse etter § 34.1.2 eller § 34.1.3 er 0 kr for posten i det første laget et avslag.
+  // Med en innsigelse etter § 34.1.2 eller § 34.1.3 er 0 kr for posten i det første leddet et avslag.
   const skalBliNull = (iFoersteLag: boolean) =>
     svar.poster.some(
       (post) =>

@@ -1158,15 +1158,13 @@ export interface Standpunktsvirkning {
 }
 
 /**
- * Utledningen frosset da brevet ble sendt (2.2, MM-U9, MM-U11 (opphevet av MM-U50)): virkningen hvert
- * standpunkt hadde, og om svaret godkjenner hele kravet. Det er også innholdet
- * i en enighet om svaret (KA-U10 (opphevet av MM-U50)). Utfallet og vilkåret lagres ikke, men
- * utledes av standpunktene.
+ * Det som gjelder ved sending (MM-U9, MM-U79). Fristen har beslutningslinje
+ * og virkninger. Forholdet gir lag til fristen. Vederlaget leses av standpunktene.
  */
 export interface Beslutningsgrunnlag {
   regelversjon: number;
-  virkninger: Standpunktsvirkning[];
-  linje: string;
+  virkninger?: Standpunktsvirkning[];
+  linje?: string;
   /** Svaret godkjenner hele kravet, så partene er enige uten aksept (GR-U7, GR-U10). */
   sammenfall: boolean;
   godkjenner_hele_kravet?: boolean;
@@ -1179,12 +1177,6 @@ export interface Beslutningsgrunnlag {
    * Bare i et svar på forholdet.
    */
   varslingsplikt?: boolean;
-  /**
-   * MM-U69: byggherrens innsigelser fra svarene før som svaret ble lest med, fordi svaret ikke sier
-   * noe om varselet (VS-U81). Tom når
-   * svaret ikke ble lest med noen.
-   */
-  innsigelser_lest_med: { gjelder: string; hjemmel: Innsigelseshjemmel }[];
 }
 
 export interface Utfall {
@@ -1207,7 +1199,7 @@ export interface Enighetsgrunnlag {
   svar: string;
   kilde: 'aksept' | 'sammenfall';
   regelversjon: number;
-  virkninger: Standpunktsvirkning[];
+  virkninger?: Standpunktsvirkning[];
   utfall: Utfall;
   /** Vilkåret for at enigheten får virkning: forholdet er avklart (GR-U7). Ingen for forholdet. */
   vilkaar: 'forhold_avklart' | null;

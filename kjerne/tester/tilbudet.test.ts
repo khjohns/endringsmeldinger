@@ -10,7 +10,11 @@ import {
 } from './brevsak.ts';
 import { utledJournal } from '../sakstyper/register.ts';
 import { KJERNE } from '../versjon.ts';
-import { kravposterI, utregningIVederlaget } from '../spor/vederlag/format.ts';
+import {
+  svarenePaaKravpostene,
+  kravposterI,
+  utregningIVederlaget,
+} from '../spor/vederlag/format.ts';
 import { enighetensVirkning, kraveneErAvgjort } from '../utledning/predikater.ts';
 import { sakslinjen, visning } from '../utledning/visning.ts';
 import { rapporten } from '../utledning/rapport.ts';
@@ -92,7 +96,7 @@ describe('krav om tilbud (OV-U115 punkt 5a og 25)', () => {
     const rad = s.send('BH', brev(s, vurderinger));
     expect(laast(rad).join(' ')).toContain('spesifisert tilbud');
     expect(gjeldende(s).beslutningsgrunnlag.sammenfall).toBe(false);
-    expect(gjeldende(s).beslutningsgrunnlag.linje).toContain('krever spesifisert tilbud for P1');
+    expect(svarenePaaKravpostene(gjeldende(s)).map((p) => p.venter)).toEqual([true, false]);
     avklart(s, false);
     expect(sakslinjen(s.u()).vederlag.enighet).toBeNull();
     expect(vederlagetIRapporten(s).enigheter).toEqual([]);

@@ -94,7 +94,7 @@
     {/if}
     {#if k.svarbrev}
       {#if k.liste.grunner.length}<p>{VEDERLAGET.betinget}</p>{/if}
-      <Standpunktliste lag={k.liste} nivaa="h3" poster={k.poster} leder />
+      <Standpunktliste liste={k.liste} nivaa="h3" poster={k.poster} leder />
       {#if k.godkjent !== null}
         <Maalrad
           navn={k.vilkaar.length

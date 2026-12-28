@@ -7,6 +7,7 @@
  * gjeldende frist og dagene (G-4). Modulen avgjør ingenting selv.
  */
 
+import { virkningeneISvaret } from '#kjerne/frosset/byggeklosser.ts';
 import { sakensKode } from '#kjerne/format/brevet.ts';
 import { forlengetFrist } from '#kjerne/regler/hverdager.ts';
 import {
@@ -146,7 +147,7 @@ export function kravetOgSvaretIFristen(
       .filter((t) => t.noekkel === frist)
       .flatMap((t) => t.tekst.trim() || [])
       .join('\n\n') || null;
-  const virkning = new Map(svar.beslutningsgrunnlag.virkninger.map((v) => [v.standpunkt, v]));
+  const virkning = new Map(virkningeneISvaret(svar).map((v) => [v.standpunkt, v]));
   const grunnlag = lagene.filter((l) => l.iSporet < 1).length;
   const avslaget = (frist: string): Fristen['avslag'] => {
     const d = svar.standpunkter.find(

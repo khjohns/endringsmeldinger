@@ -79,7 +79,7 @@ describe('svaret på fristen', () => {
       svar: [fristsvaret(s, { ...utenVarselet, frist_varsel_ok: false })],
     });
     const g = s.u().spor.frist.gjeldendeSvar!;
-    expect(g.beslutningsgrunnlag.innsigelser_lest_med).toEqual([]);
+    expect(g.beslutningsgrunnlag).not.toHaveProperty('innsigelser_lest_med');
     expect(lagene(s)).toEqual([[0, 20]]);
   });
 
@@ -144,8 +144,8 @@ describe('svaret på forholdet', () => {
     const u = s.u();
     const g = u.spor.forhold.gjeldendeSvar!;
     expect(u.forholdAvklart).toBe(false);
-    expect(preklusjonPaaberopt(g, g.beslutningsgrunnlag)).toBe(true);
-    expect(grunnerFraForholdet(g, g.beslutningsgrunnlag)).toEqual(['prekludert']);
+    expect(preklusjonPaaberopt(g)).toBe(true);
+    expect(grunnerFraForholdet(g)).toEqual(['prekludert']);
   });
 
   it.each(['paalegg_frafalt', 'godkjent'])(
@@ -201,7 +201,9 @@ describe('svaret på vederlaget når byggherren har en innsigelse mot det særsk
         begrenset_beloep: 10000,
       })
     );
-    expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.innsigelser_lest_med).toEqual([]);
+    expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag).not.toHaveProperty(
+      'innsigelser_lest_med'
+    );
     expect(beloepene(s)).toEqual({ kravposten: [125000], produktivitet: [10000, 20000] });
   });
 

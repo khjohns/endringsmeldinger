@@ -1,10 +1,10 @@
-import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
 /**
  * Lesereglene som går på tvers av radene: kravkjedene, svarene, standpunktene, henvisningene,
  * trekkene og varslene. Det som er sporets eget, slås opp gjennom `KONTROLLER`
  * (#1783). Bryter en rad dem, er saken ikke forstått (MM-U2).
  */
 
+import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
 import { KONTROLLER_I_VEDERLAGET } from '../spor/vederlag/utledning.ts';
 import { KONTROLLER_I_FRISTEN } from '../spor/frist/utledning.ts';
 import { sammenfallStemmer } from '../frosset/standpunkt.ts';
@@ -140,7 +140,7 @@ export function kontrollerSvarene(
     )
       ugyldig(s.id, 'svaret viser ikke til en grunnlagsversjon før det');
     // MM-U43 punkt 8: sammenfallet er appens vurdering av samme brev og må stemme med standpunktene.
-    if (!sammenfallStemmer(s, alleKrav.get(s.gjelder)))
+    if (!sammenfallStemmer(s))
       ugyldig(
         s.id,
         'sammenfallet stemmer ikke med standpunktene i brevet (GR-U10, MM-U18 (opphevet av MM-U43))'

@@ -214,21 +214,48 @@ it.each([false, true])(
       ...(godtar ? ['rettidighet', 'justering'] : ['justering', 'rettidighet']),
       'beloep',
     ]);
-    expect(
-      standpunktene(svar, u).flatMap((l) =>
-        'standpunkt' in l ? [[l.standpunkt.art, l.lag, l.vilkaar]] : []
-      )
-    ).toEqual([
-      ['oppgjoersform', null, undefined],
+    const linjer = standpunktene(svar, u);
+    for (const linje of linjer) expect(linje).not.toHaveProperty('lag');
+    expect(linjer.map((l) => ['standpunkt' in l && l.standpunkt.art, l.vilkaar])).toEqual([
+      ['oppgjoersform', undefined],
       ...(godtar
         ? [
-            ['rettidighet', null, undefined],
-            ['justering', null, [{ art: 'varsel', hjemmel: '34.3.3', gjelder, mener: 'for_sent' }]],
+            ['rettidighet', undefined],
+            ['justering', [{ art: 'varsel', hjemmel: '34.3.3', gjelder, mener: 'for_sent' }]],
           ]
         : [
-            ['justering', null, undefined],
-            ['rettidighet', null, [{ art: 'justering', gjelder }]],
+            ['justering', undefined],
+            ['rettidighet', [{ art: 'justering', gjelder }]],
           ]),
+    ]);
+    expect(svar.utregning.godkjent_beloep).toBe(0);
+    const begrenset = { form: 'enhetspriser', justert: true, begrenset_av: ['34.3.3'] };
+    expect(svar.utregning.poster).toEqual([
+      {
+        gjelder,
+        ledd: godtar
+          ? [
+              { foererFram: ['34.3.3'], foererIkkeFram: [], oppgjoer: begrenset },
+              {
+                foererFram: [],
+                foererIkkeFram: ['34.3.3'],
+                oppgjoer: { form: 'enhetspriser', justert: true },
+              },
+            ]
+          : [
+              {
+                foererFram: ['avslag', '34.3.3'],
+                foererIkkeFram: [],
+                oppgjoer: { form: 'enhetspriser' },
+              },
+              { foererFram: ['34.3.3'], foererIkkeFram: ['avslag'], oppgjoer: begrenset },
+              {
+                foererFram: [],
+                foererIkkeFram: ['avslag', '34.3.3'],
+                oppgjoer: { form: 'ikke_sagt' },
+              },
+            ],
+      },
     ]);
   }
 );

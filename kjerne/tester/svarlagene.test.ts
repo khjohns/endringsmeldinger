@@ -4,6 +4,7 @@
  * Saken i minnet er `sak()` i `brevsak.ts`.
  */
 
+import { virkningeneISvaret } from '../frosset/byggeklosser.ts';
 import { describe, expect, it } from 'vitest';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
@@ -12,15 +13,10 @@ import {
   stiltIKravposten,
   ubesvartIKravposten,
 } from '../regler/vederlag.ts';
-import {
-  kravposterI,
-  postenSomStandpunktetGjelder,
-  utregningIVederlaget,
-} from '../spor/vederlag/format.ts';
+import { kravposterI, utregningIVederlaget } from '../spor/vederlag/format.ts';
 import { innholdIFristen, utregningIFristen } from '../spor/frist/format.ts';
 import { prinsipaltAvslaatteDager } from '../spor/frist/utledning.ts';
 import { enighetsgrunnlag } from '../frosset/standpunkt.ts';
-import { virkningen } from '../frosset/byggeklosser.ts';
 import { beloep } from '../regler/beloep.ts';
 import { vederlagsutkastet } from '../spor/vederlag/kommando.ts';
 import { lagForUtkastet } from '../kommandoer/lag.ts';
@@ -224,7 +220,7 @@ describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, 
       svar: [svar('frist', s.krav('frist'), v, { resultat: 'godkjent', godkjent_dager: 20 })],
     });
     const sendt = s.u().spor.frist.gjeldendeSvar!;
-    expect(sendt.beslutningsgrunnlag.virkninger.find((x) => x.art === 'dager')?.virkning).toBe(1);
+    expect(virkningeneISvaret(sendt).find((x) => x.art === 'dager')?.virkning).toBe(1);
   });
 
   it('avslått forhold står foran sporet: dagene står subsidiært med avslaget foran (OV-U32, S1-A)', () => {
@@ -1968,29 +1964,10 @@ const beloepeneAvUtregningen = (sv: Svar) => {
 };
 
 /**
- * #1774: Hver kravpost har like mange ledd som det høyeste laget et standpunkt til den
- * står i (OV-U32, VS-U165). Prøven går over én kravpost med fast sum, én med justerte
- * enhetspriser og én med regningsarbeid, posten etter § 34.1.3 annet ledd, påberopelsen etter
- * § 34.1.2 der den gjelder kategorien, og svaret på forholdet. Prøven utelater rigg og drift,
- * kravet om tilbud etter § 34.2.1 og en revisjon av svaret. Testen holder utregningen og virkningene
- * like. Laget for hvert standpunkt har kilden sin i testene for VS-U4, KA-U64 og KA-U72 over.
- * Den holder også det enigheten fryser (`prinsipaltIVederlaget`) og beløpene i tabellen i brevet
- * like med utregningen for samme svar (#2764). Det er en sammenligning av to veier i
- * koden, ikke en kilde for beløpene: de har kilden sin i testene for OV-U26, OV-U27 og OV-U73.
+ * MM-U79, VS-U165 og #2764. For hver kravpost skal leddene følge rekkefølgen i
+ * beløpsstandpunktet. Enigheten og tabellen i brevet skal gjengi samme beløp.
  */
-describe('antall ledd per kravpost svarer til høyeste lag i beslutningsgrunnlaget (OV-U32, KA-U64, KA-U72, VS-U56, #1774)', () => {
-  /** Det høyeste laget et standpunkt til kravposten står i, eller innsigelsen etter § 34.1.2, som gjelder alle. */
-  const hoeyesteLag = (sv: Svar, post: string): number =>
-    Math.max(
-      1,
-      ...sv.standpunkter.flatMap((x) => {
-        const gjelderPosten =
-          (x.art === 'rettidighet' && x.hjemmel === '34.1.2') ||
-          postenSomStandpunktetGjelder(x) === post;
-        const virkning = virkningen(sv.beslutningsgrunnlag.virkninger, x.id);
-        return gjelderPosten && typeof virkning === 'number' ? [virkning] : [];
-      })
-    );
+describe('leddene følger rekkefølgen byggherren sendte for hver kravpost (MM-U79, VS-U165)', () => {
   const sviktkravet = {
     type: 'krav',
     spor: 'forhold',
@@ -2033,7 +2010,7 @@ describe('antall ledd per kravpost svarer til høyeste lag i beslutningsgrunnlag
   );
 
   it.each(tilfellene)(
-    'svaret er forstått, antallet lag i utregningen er det høyeste laget i virkningene, og enigheten og tabellen har beløpene i utregningen (#2764): %o',
+    'svaret er forstått, leddene følger vilkårene i brevet, og enigheten og tabellen har beløpene i utregningen (#2764): %o',
     ({ svikt, forholdet, hovedkrav }) => {
       const sett = new Set<number>();
       for (const p1 of ja)
@@ -2123,14 +2100,29 @@ describe('antall ledd per kravpost svarer til høyeste lag i beslutningsgrunnlag
               // VS-U165: hver kravpost har sine egne ledd.
               const poster = utregningIVederlaget(sv.utregning).poster;
               const antall = poster.map((p) => p.ledd.length);
-              expect(antall, tilfellet).toEqual(poster.map((p) => hoeyesteLag(sv, p.gjelder!)));
+              for (const post of poster) {
+                const bel = sv.standpunkter.find(
+                  (p) => p.art === 'beloep' && p.gjelder === post.gjelder
+                );
+                if (bel?.art !== 'beloep') expect.fail(tilfellet);
+                const rekke = bel.rekkefolge!;
+                expect(
+                  post.ledd.map((l) => [l.foererIkkeFram, l.foererFram]),
+                  tilfellet
+                ).toEqual(
+                  Array.from({ length: rekke.length + 1 }, (_, i) => [
+                    rekke.slice(0, i),
+                    rekke.slice(i),
+                  ])
+                );
+              }
               sett.add(Math.max(...antall));
             }
       // VS-U158 og VS-U160: avslag på justering står foran innsigelsen, i tillegg til oppgjørsformen.
       const foerste = hovedkrav === false ? 2 : 1;
       expect(
         [...sett].sort((a, b) => a - b),
-        'prøven når hvert lag'
+        'prøven når hvert antall ledd'
       ).toEqual([foerste, foerste + 1, foerste + 2, foerste + 3]);
     }
   );

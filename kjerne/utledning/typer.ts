@@ -47,7 +47,7 @@ export type Varselendring = 'varselet_byttet' | 'varseldatoen_rettet';
 export interface Svarberegning {
   svar: Svar;
   /** Virkningen standpunktene hadde slik brevet uttrykte dem (MM-U9). */
-  virkninger: Standpunktsvirkning[];
+  virkninger?: Standpunktsvirkning[];
   /**
    * Designdelen i samlevedtaket for retting av sendt brev (MM-U59): TEs opplysning om datoen
    * etter VS-U26 som var TEs siste da svaret på grunnlaget ble gitt (`Datoopplysning.id`).
@@ -298,7 +298,7 @@ export interface Utledning {
   sammeKorrespondanse: SammeKorrespondanse[];
   /**
    * OV-U89 punkt 13, OV-U15: påberopelsesversjonene der saken gjelder en endring, så § 34.1.2 ikke
-   * krever varsel (`hjemmelenGjelder`). Leses gjennom `varselEtter3412KrevesIkke`.
+   * krever varsel (`svarplikt3412`). Leses gjennom `varselEtter3412KrevesIkke`.
    */
   paaberopelserUtenVarsel3412: string[];
 }

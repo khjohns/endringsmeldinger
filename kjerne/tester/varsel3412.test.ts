@@ -257,9 +257,17 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
     expect(u.spor.vederlag.gjeldendeSvar?.standpunkter).toContainEqual(
       expect.objectContaining({ art: 'rettidighet', gjelder: krav, iTide: false })
     );
-    expect(u.svar[lagret.id as string].virkninger).toEqual(
-      u.spor.vederlag.gjeldendeSvar?.beslutningsgrunnlag.virkninger
-    );
+    const lest = u.svar[lagret.id as string];
+    expect(lest).not.toHaveProperty('virkninger');
+    expect(lest.svar.utregning.poster).toEqual(u.spor.vederlag.gjeldendeSvar!.utregning.poster);
+    expect(lest.svar.utregning.poster).toMatchObject([
+      {
+        ledd: [
+          { foererFram: ['34.1.2'], oppgjoer: { form: 'tapt' } },
+          { foererIkkeFram: ['34.1.2'], beloep: 100000 },
+        ],
+      },
+    ]);
   });
 
   it.each(HJEMLER)(

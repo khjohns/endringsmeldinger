@@ -1,6 +1,6 @@
 import { kroner } from '#kjerne/frosset/tekst.ts';
 import type { MenerOmVarselet, Standpunkt } from '#kjerne/typer.ts';
-import type { Svarlaget } from '../svarlagene';
+import type { Standpunktliste, Svarlaget } from '../svarlagene';
 import type { Posten } from '../vederlagsoversikt';
 import { FRISTEN } from './fristen';
 import { VEDERLAGET } from './vederlaget';
@@ -15,9 +15,11 @@ interface Standpunktrad {
   vilkaar?: string;
 }
 
+export const BYGGHERRENS_STANDPUNKT = 'Byggherrens standpunkt';
+
 /** Kortformen i BF-44 U-2 og BF-45 U-3, med brevets ord for en grunn fra forholdet. */
 export function lagoverskrift({ vilkaar, heller }: Pick<Svarlaget, 'vilkaar' | 'heller'>): string {
-  if (!vilkaar.length) return 'Byggherrens standpunkt';
+  if (!vilkaar.length) return BYGGHERRENS_STANDPUNKT;
   return FRISTEN.radnavn(vilkaar, heller, true);
 }
 
@@ -53,7 +55,7 @@ const OENSKET = { enhetspriser: 'Enhetspriser', regningsarbeid: 'Regningsarbeid'
 
 const standpunktrad = haerdet(
   (
-    { standpunkt: s, brev }: Svarlaget['standpunkter'][number],
+    { standpunkt: s, brev }: Standpunktliste['standpunkter'][number],
     poster: readonly Posten[]
   ): Standpunktrad | null => {
     const post = poster.find((p) => 'gjelder' in s && p.kravpost.id === s.gjelder);
@@ -142,16 +144,16 @@ const standpunktrad = haerdet(
 );
 
 export function standpunktlisten(
-  lag: Pick<Svarlaget, 'standpunkter' | 'grunner'>,
+  liste: Standpunktliste,
   poster: readonly Posten[]
 ): Standpunktrad[] {
   return [
-    ...lag.grunner.map(({ grunn, brev }) => ({
+    ...liste.grunner.map(({ grunn, brev }) => ({
       tema: `Forholdet, ${brevref(brev)}`,
       standpunkt: grunn === 'avslaatt' ? 'Avslått' : 'Innsigelse mot varselet',
       merknad: grunn === 'prekludert' ? grunntekst(grunn, false, brev) : undefined,
     })),
-    ...lag.standpunkter.flatMap((s) => {
+    ...liste.standpunkter.flatMap((s) => {
       const rad = standpunktrad(s, poster);
       if (!rad) return [];
       return [

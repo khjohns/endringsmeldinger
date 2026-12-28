@@ -863,7 +863,7 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
       return s ? (s as Record<string, unknown>)[hale[2]] : null;
     }
     case 'virkning':
-      return svar().virkninger.find((p) => p.art === hale[1])?.virkning ?? null;
+      return svar().virkninger?.find((p) => p.art === hale[1])?.virkning ?? null;
     case 'annet_varsel':
       return fjernet(sti);
     case 'beslutningsgrunnlag':
@@ -880,7 +880,7 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
         return e.grunnlag.utfall.frister?.[0]?.dager ?? null;
       if (felt === 'utfall') return e.grunnlag.utfall[hale[2] as 'beloep'] ?? null;
       if (felt === 'virkning' && hale.length === 3)
-        return e.grunnlag.virkninger.find((p) => p.art === hale[2])?.virkning ?? null;
+        return e.grunnlag.virkninger?.find((p) => p.art === hale[2])?.virkning ?? null;
       if (felt === 'svar' || felt === 'kilde' || felt === 'regelversjon') return e.grunnlag[felt];
       if (felt === 'virkning') return enighetenVises(u, hale[0] as 'forhold');
       return e[felt as 'holder'];

@@ -2,8 +2,7 @@
  * Vilkårene i et sendt svar (MM-U79, OV-U155). Grunnene fra svaret på forholdet
  * står foran sporet når brevet hadde dem foran seg, og et svar på forholdet revidert etter
  * brevet endrer ikke det brevet sa (vedtaket 05.10: at svaret er subsidiært til forholdet, er
- * en relasjon som vises for seg, `subsidiaer`). Forventningen i hver sak er linja i det frosne
- * brevet, `beslutningsgrunnlag.linje`, som brevteksten skriver.
+ * en relasjon som vises for seg, `subsidiaer`).
  */
 
 import { describe, expect, it } from 'vitest';
@@ -72,30 +71,30 @@ async function linjene(steg: Handling[]) {
   const u = await utledning(steg);
   const svar = u.spor.vederlag.svar[0];
   return {
-    linje: svar.beslutningsgrunnlag.linje,
+    beloep: svar.standpunkter.filter((p) => p.art === 'beloep').map((p) => p.godkjent),
     subsidiaer: u.spor.vederlag.subsidiaer,
     linjer: standpunktene(svar, u).map((l) => [
       'grunn' in l ? l.grunn : l.standpunkt.art,
-      l.lag,
+      Object.hasOwn(l, 'lag'),
       l.vilkaar?.map((i) => (i.art === 'grunn' ? i.grunn : i.art)) ?? [],
     ]),
   };
 }
 
 const MED_AVSLAGET = [
-  ['avslaatt', null, []],
-  ['oppgjoersform', null, ['avslaatt']],
-  ['beloep', null, ['avslaatt']],
+  ['avslaatt', false, []],
+  ['oppgjoersform', false, ['avslaatt']],
+  ['beloep', false, ['avslaatt']],
 ];
 const UTEN_LAG = [
-  ['oppgjoersform', null, []],
-  ['beloep', null, []],
+  ['oppgjoersform', false, []],
+  ['beloep', false, []],
 ];
 
 describe('vilkårene i svaret følger brevet (MM-U79, OV-U155)', () => {
   it('forholdet avslått i samme brev: godkjenningen forutsetter at avslaget ikke fører frem', async () => {
     const l = await linjene([PAABEROPELSE, VEDERLAG, brevet(forholdet('avslaatt'), vederlaget)]);
-    expect(l.linje).toBe(`Byggherrens standpunkt: subsidiært godkjent med ${kroner(60000)}.`);
+    expect(l.beloep).toEqual([60000]);
     expect(l.linjer).toEqual(MED_AVSLAGET);
   });
 
@@ -106,7 +105,7 @@ describe('vilkårene i svaret følger brevet (MM-U79, OV-U155)', () => {
       brevet(forholdet('godkjent'), vederlaget),
       revisjon('avslaatt'),
     ]);
-    expect(l.linje).toBe(`Byggherrens standpunkt: godkjent med ${kroner(60000)}.`);
+    expect(l.beloep).toEqual([60000]);
     expect(l.linjer).toEqual(UTEN_LAG);
     // Relasjonen til det reviderte svaret vises for seg (vedtaket 05.10).
     expect(l.subsidiaer).toEqual(['avslaatt']);
@@ -119,7 +118,7 @@ describe('vilkårene i svaret følger brevet (MM-U79, OV-U155)', () => {
       brevet(forholdet('avslaatt'), vederlaget),
       revisjon('godkjent'),
     ]);
-    expect(l.linje).toBe(`Byggherrens standpunkt: subsidiært godkjent med ${kroner(60000)}.`);
+    expect(l.beloep).toEqual([60000]);
     expect(l.linjer).toEqual(MED_AVSLAGET);
   });
 
@@ -132,7 +131,7 @@ describe('vilkårene i svaret følger brevet (MM-U79, OV-U155)', () => {
       brevet(forholdet('avslaatt')),
       { handling: 'brev', navn: 'D4', svar: [vederlaget] },
     ]);
-    expect(l.linje).toBe(`Byggherrens standpunkt: subsidiært godkjent med ${kroner(60000)}.`);
+    expect(l.beloep).toEqual([60000]);
     expect(l.linjer).toEqual(MED_AVSLAGET);
   });
 
@@ -143,7 +142,7 @@ describe('vilkårene i svaret følger brevet (MM-U79, OV-U155)', () => {
       brevet(forholdet('avslaatt'), vederlaget),
       { ...PAABEROPELSE, navn: 'K-g2' },
     ]);
-    expect(l.linje).toBe(`Byggherrens standpunkt: subsidiært godkjent med ${kroner(60000)}.`);
+    expect(l.beloep).toEqual([60000]);
     expect(l.linjer).toEqual(MED_AVSLAGET);
   });
 });
@@ -378,10 +377,9 @@ describe('vilkåret i leselinjen for én kravpost (#2280, LV-U4 punkt 4)', () =>
     gjelder,
   });
 
-  it('det første vilkåret for posten sier ikke «heller ikke», selv om laget kommer etter to lag', () => {
+  it('det første vilkåret for posten sier ikke «heller ikke», selv når andre poster har vilkår før det', () => {
     const linjer: Standpunktet[] = [
       {
-        lag: 'videre subsidiært',
         vilkaar: [varselet('P1')],
         heller: true,
         standpunkt: justering('P1'),
@@ -396,13 +394,11 @@ describe('vilkåret i leselinjen for én kravpost (#2280, LV-U4 punkt 4)', () =>
   it('kontrollsak: et senere vilkår for samme post sier «heller ikke»', () => {
     const linjer: Standpunktet[] = [
       {
-        lag: 'subsidiært',
         vilkaar: [{ art: 'varsel', hjemmel: '34.1.2' }],
         heller: false,
         standpunkt: { ...justering('P1'), id: 'a' },
       },
       {
-        lag: 'videre subsidiært',
         vilkaar: [varselet('P1')],
         heller: true,
         standpunkt: justering('P1'),
@@ -419,7 +415,6 @@ describe('vilkåret i leselinjen for én kravpost (#2280, LV-U4 punkt 4)', () =>
   it('kontrollsak: innsigelsen mot varselet for samme kravpost er vilkår for posten', () => {
     const linjer: Standpunktet[] = [
       {
-        lag: 'subsidiært',
         vilkaar: [varselet('P1')],
         heller: false,
         standpunkt: justering('P1'),
@@ -434,7 +429,6 @@ describe('vilkåret i leselinjen for én kravpost (#2280, LV-U4 punkt 4)', () =>
   it('kontrollsak: innsigelsen mot beregningsregelen for samme kravpost er vilkår for posten', () => {
     const linjer: Standpunktet[] = [
       {
-        lag: 'subsidiært',
         vilkaar: [{ art: 'beregningsregel', gjelder: 'P1' }],
         heller: false,
         standpunkt: justering('P1'),
@@ -472,7 +466,8 @@ describe('«Tilknyttede krav» og postene uten fast beløp (#1752 punkt 2, oppdr
       ),
     ]);
     const svaret = tilknyttetKrav(u, 'vederlag').svaret!;
-    expect(svaret.lagene).toEqual([{ vilkaar: [], heller: false, etikett: null, tall: 100000 }]);
+    expect(svaret).not.toHaveProperty('lagene');
+    expect(svaret).toMatchObject({ godkjent: 100000, vilkaar: [] });
     expect(svaret.utenFast).toBe(1);
   });
 
@@ -486,7 +481,8 @@ describe('«Tilknyttede krav» og postene uten fast beløp (#1752 punkt 2, oppdr
       ),
     ]);
     const svaret = tilknyttetKrav(u, 'vederlag').svaret!;
-    expect(svaret.lagene).toEqual([{ vilkaar: [], heller: false, etikett: null, tall: 130000 }]);
+    expect(svaret).not.toHaveProperty('lagene');
+    expect(svaret).toMatchObject({ godkjent: 130000, vilkaar: [] });
     expect(svaret.utenFast).toBe(0);
   });
 
@@ -497,7 +493,8 @@ describe('«Tilknyttede krav» og postene uten fast beløp (#1752 punkt 2, oppdr
       svaretPaaPostene(ikkeAkseptert('P1')),
     ]);
     const svaret = tilknyttetKrav(u, 'vederlag').svaret!;
-    expect(svaret.lagene).toEqual([]);
+    expect(svaret).not.toHaveProperty('lagene');
+    expect(svaret.godkjent).toBeNull();
     expect(svaret.utenFast).toBe(1);
   });
 

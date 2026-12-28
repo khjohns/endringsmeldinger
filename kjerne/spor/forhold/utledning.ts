@@ -5,7 +5,7 @@
  */
 
 import { dokumenterI, registrertDato } from '../../format/leser.ts';
-import { prinsipalt, standpunktet } from '../../frosset/byggeklosser.ts';
+import { standpunktet } from '../../frosset/byggeklosser.ts';
 import { enighetenOm } from '../../utledning/aksepten.ts';
 import { gjeldendeDokumenter } from '../../utledning/dokumentene.ts';
 import { varseletFoerBrevet } from '../../utledning/varslene.ts';
@@ -293,8 +293,7 @@ export function sisteDatoopplysning(
  * frafallet prinsipalt (#562).
  */
 export const frafaller = (s: Svar): boolean =>
-  prinsipalt(s.beslutningsgrunnlag.virkninger)?.art === 'forhold' &&
-  standpunktet(s, 'forhold')?.resultat === 'paalegg_frafalt';
+  !preklusjonPaaberopt(s) && standpunktet(s, 'forhold')?.resultat === 'paalegg_frafalt';
 
 /** HF-U35 punkt 9, HF-U37: svaret avslår forholdet, også subsidiært til en påberopt preklusjon. */
 export const avslaarForholdet = (s: Svar): boolean =>
@@ -338,15 +337,12 @@ export function forholdssvaretsVirkning(
   return {
     // Utledet av standpunktene i brevet om forholdet, som også er innholdet i en
     // enighet om det (KA-U10, MM-U11, MM-U50).
-    forholdAvklart:
-      venterEtterFrafall ||
-      (gBrev !== null && forholdetErAvklart(gBrev.svar, gBrev.svar.beslutningsgrunnlag)),
+    forholdAvklart: venterEtterFrafall || (gBrev !== null && forholdetErAvklart(gBrev.svar)),
     // HF-U35 punkt 9, KA-U92: TE har godtatt byggherrens siste svar, og det avslår forholdet.
     forholdAvvist: godtatt !== null && avslaarForholdet(godtatt),
     // HF-U35 punkt 10 (svar 6 B), MM-U13: TE har godtatt et svar som prinsipalt påberoper
     // preklusjon etter § 32.2.
-    preklusjonGodtatt:
-      godtatt !== null && preklusjonPaaberopt(godtatt, godtatt.beslutningsgrunnlag),
+    preklusjonGodtatt: godtatt !== null && preklusjonPaaberopt(godtatt),
     // GR-U12: om § 32.2 gjaldt, er frosset i brevet. Dagens regelsett vurderer det
     // ikke på nytt (MM-U9), og det avhenger ikke av om brevet sier noe om varslingen.
     // § 31.3: et brev sendt i appen oppfyller den, fordi appen lager brevet (#310).

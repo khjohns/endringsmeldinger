@@ -9,6 +9,8 @@
  * er endret etter enigheten (MM-U3 (opphevet av MM-U50)).
  */
 
+import { lagFraForholdet } from '../spor/forhold/frysing.ts';
+import type { Vederlagsledd } from '../typer.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
 import { etterAkseptfristen } from '../regler/akseptfrist.ts';
 import { dokumenterI, registrertDato, sakstittelen } from '../format/leser.ts';
@@ -16,12 +18,13 @@ import { ulikeVirkninger, virkninger } from '../frosset/standpunkt.ts';
 import { innsigelserBrevetKanSvarePaa, type TidligereInnsigelse } from './innsigelser.ts';
 import {
   kravposterI,
+  svarenePaaKravpostene,
   venterPaaTilbud,
   erKravetSelv,
   stedetForVarselet,
   vederlagsvarsleneI,
 } from '../spor/vederlag/format.ts';
-import { iSporet } from '../frosset/byggeklosser.ts';
+import { virkningeneISvaret, iSporet } from '../frosset/byggeklosser.ts';
 import { innholdIForholdet } from '../spor/forhold/format.ts';
 import {
   forholdetISakslisten,
@@ -29,7 +32,6 @@ import {
   type ForholdetISakslisten,
 } from '../spor/forhold/visning.ts';
 import {
-  forskyvningIBrevet,
   vederlagetISakslisten,
   VISNING_I_VEDERLAGET,
   type VederlagetISakslisten,
@@ -161,19 +163,12 @@ export interface Visning {
   merknader: string[];
 }
 
-/**
- * En kravpost eller en frist der byggherren har godkjent mindre enn i svaret
- * som er erstattet, i det første laget (prinsipalt) eller i det siste (subsidiært): hver post og
- * frist for seg (HF-U31), og prinsipalt og subsidiært hver for seg (HF-U32).
- */
-export interface Senket {
+/** HF-U31, HF-U32 og OV-U155: senkningen gjelder leddets vilkår eller fristens lag. */
+export type Senket = {
   gjelder: string;
-  /** Laget i sporet, fra 1 (prinsipalt). Lagene regnes uten forholdet (OV-U32). */
-  lag: number;
-  /** `null` når svaret ikke tar stilling til et beløp i laget (KA-U72, OV-U73). */
   foer: number | null;
   naa: number | null;
-}
+} & ({ lag: number } | Pick<Vederlagsledd, 'foererFram' | 'foererIkkeFram'>);
 
 /**
  * HF-U29 punkt 8: det nye svaret senker beløp eller dager byggherren har godkjent. Visningen viser
@@ -564,22 +559,23 @@ const STATUS_FOR: Record<Saksbetegnelse, Statuskode> = {
 };
 
 /**
- * Brevet vurdert med dagens regler gir et standpunkt en annen virkning (MM-U9), med lagene forholdet
- * opptok foran sporet da det ble sendt (`forskyvningIBrevet`) og innsigelsene svaret ble lest med
- * (MM-U69): de er ikke en regel.
+ * Lagene svaret på forholdet opptok foran sporet da brevet med `svar` ble sendt
+ * (`Svarberegning.forholdssvaret`, OV-U32). 0 for forholdet selv.
  */
+export function forskyvningIBrevet(svar: Svar, u: Utledning): number {
+  const id = u.svar[svar.id].forholdssvaret;
+  if (id === null) return 0;
+  const kilde = u.svar[id].svar;
+  return lagFraForholdet(kilde);
+}
+
+/** Bare forholdet og fristen har lag som visningen kan sammenlikne (MM-U79). */
 function regelenErEndret(u: Utledning, spor: Spor, regler: Regelsett): boolean {
   const g = slikDenVises(u).spor[spor].gjeldendeSvar;
-  if (!g) return false;
+  if (!g || spor === 'vederlag') return false;
   return ulikeVirkninger(
-    u.svar[g.id].virkninger,
-    virkninger(
-      g,
-      paaberopelseFor(g, u),
-      regler,
-      forskyvningIBrevet(g, u),
-      g.beslutningsgrunnlag.innsigelser_lest_med
-    )
+    virkningeneISvaret(g),
+    virkninger(g, paaberopelseFor(g, u), regler, forskyvningIBrevet(g, u))
   );
 }
 
@@ -669,10 +665,10 @@ export interface Sporsvisning {
 /** Det som er sporets eget i senkningen etter HF-U29 punkt 8. */
 export interface Sporssenkning {
   /**
-   * Det byggherren godkjente for hver post eller frist i svaret, per lag fra det første. `null` der
-   * svaret ikke tar stilling til et beløp i laget (KA-U72).
+   * Det byggherren godkjente for hver post eller frist i svaret, i brevets rekkefølge. `null` der
+   * svaret ikke tar stilling til et beløp i leddet (KA-U72).
    */
-  godkjentILagene(svar: Svar): ReadonlyMap<string, readonly (number | null)[]>;
+  godkjenteTall(svar: Svar): ReadonlyMap<string, readonly (number | null)[]>;
   /**
    * Kravpostene der `tidligere` godtar justeringen etter § 34.3.2 prinsipalt, og `ny` ikke gjør
    * det, eller bare subsidiært (HF-U32, HF-U33).
@@ -684,9 +680,9 @@ export interface Sporssenkning {
 
 /**
  * HF-U29 punkt 8 for det gjeldende svaret i sporet, med HF-U30–HF-U33:
- * hver post og frist sammenliknes med svaret det nye svaret erstatter på samme kravversjon, lag
- * for lag når svarene har like mange lag, og ellers det første og det siste laget i hvert. Et lag
- * uten et fast beløp regnes som 0 i sammenlikningen. `null` når ingenting er senket.
+ * Sammenlikn leddene i hver kravpost og lagene i fristen med forrige svar på samme
+ * kravversjon. Ved ulikt antall sammenliknes første og siste. Manglende beløp regnes
+ * som 0. Resultatet er `null` når ingenting er senket.
  */
 export function senkningen(u: Utledning, spor: Spor): Senkning | null {
   const sporet = visningI(spor).senkning;
@@ -695,19 +691,25 @@ export function senkningen(u: Utledning, spor: Spor): Senkning | null {
   const tidligere = slikDenVises(u).spor[spor].svar.find((x) => x.id === ny.erstatter);
   const krav = slikDenVises(u).spor[spor].krav.find((k) => k.id === ny.gjelder);
   if (!tidligere || !krav || tidligere.gjelder !== ny.gjelder) return null;
-  const [foer, naa] = [sporet.godkjentILagene(tidligere), sporet.godkjentILagene(ny)];
+  const [foer, naa] = [sporet.godkjenteTall(tidligere), sporet.godkjenteTall(ny)];
   const senket: Senket[] = [];
-  for (const [gjelder, lagene] of foer) {
+  const poster =
+    spor === 'vederlag' ? new Map(svarenePaaKravpostene(ny).map((p) => [p.gjelder, p.ledd])) : null;
+  for (const [gjelder, gamle] of foer) {
     const nye = naa.get(gjelder) ?? [];
     const sammenliknet: [number, number | null, number | null][] =
-      lagene.length === nye.length
-        ? lagene.map((a, i) => [i + 1, a, nye[i] ?? null])
-        : [[1, lagene[0] ?? null, nye[0] ?? null]];
-    // Med ulikt antall lag sammenliknes det siste laget i hvert, med laget i det nye svaret.
-    if (lagene.length !== nye.length && Math.max(lagene.length, nye.length) > 1)
-      sammenliknet.push([Math.max(nye.length, 1), lagene.at(-1) ?? null, nye.at(-1) ?? null]);
-    for (const [lag, foer, naa] of sammenliknet)
-      if ((naa ?? 0) < (foer ?? 0)) senket.push({ gjelder, lag, foer, naa });
+      gamle.length === nye.length
+        ? gamle.map((a, i) => [i, a, nye[i] ?? null])
+        : [[0, gamle[0] ?? null, nye[0] ?? null]];
+    if (gamle.length !== nye.length && Math.max(gamle.length, nye.length) > 1)
+      sammenliknet.push([Math.max(nye.length - 1, 0), gamle.at(-1) ?? null, nye.at(-1) ?? null]);
+    for (const [plass, foer, naa] of sammenliknet)
+      if ((naa ?? 0) < (foer ?? 0)) {
+        if (poster) {
+          const { foererFram, foererIkkeFram } = poster.get(gjelder)![plass]!;
+          senket.push({ gjelder, foererFram, foererIkkeFram, foer, naa });
+        } else senket.push({ gjelder, lag: plass + 1, foer, naa });
+      }
   }
   const justeringIkkeGodtatt = sporet.justeringIkkeGodtatt?.(ny, tidligere) ?? [];
   if (!senket.length && !justeringIkkeGodtatt.length) return null;

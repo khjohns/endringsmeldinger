@@ -4,6 +4,7 @@ import { KJERNE } from '../versjon.ts';
 import { avvikFraFormatet } from './formatprove.ts';
 import { utledJournal } from '../sakstyper/register.ts';
 import {
+  standpunkteneMedVilkaar,
   kravposterI,
   utregningIVederlaget,
   vederlagskravetErAvslaatt,
@@ -188,7 +189,7 @@ describe('oppgjørsformene (VS-U146 punkt 15)', () => {
     expect(s.avvist('BH', svar({ varslet_i_tide: true }))).toBeNull();
   });
 
-  it('bare én kravpost rammes av innsigelsen i virkningene, brevet, linjen og utkastet', () => {
+  it('bare én kravpost rammes av innsigelsen i vilkårene, brevet og utkastet', () => {
     const s = medKrav(justert, fast);
     const kommando = brev(s, {
       P1: { aksepterer: true, varslet_i_tide: false, godtar_justering: true },
@@ -204,11 +205,10 @@ describe('oppgjørsformene (VS-U146 punkt 15)', () => {
     const { standpunkter, beslutningsgrunnlag } = gjeldende(s);
     const innsigelse = standpunkter.find((x) => x.art === 'rettidighet' && x.hjemmel === '34.3.3')!;
     expect(innsigelse).toMatchObject({ gjelder: p1!.id });
-    expect(
-      beslutningsgrunnlag.virkninger.find((x) => x.standpunkt === innsigelse.id)?.virkning
-    ).toBe(1);
-    expect(JSON.stringify(beslutningsgrunnlag.linje)).toContain('P1');
-    expect(JSON.stringify(beslutningsgrunnlag.linje)).toContain('P2');
+    expect(ledd(s).map((l) => l.map((x) => x.foererFram))).toEqual([[['34.3.3'], []], [[]]]);
+    expect(beslutningsgrunnlag).not.toHaveProperty('linje');
+    expect(teksten).toContain('P1');
+    expect(teksten).toContain('P2');
   });
 });
 
@@ -278,19 +278,15 @@ const spunt = { beskrivelse: 'Spunt', oppgjoersform: 'enhetspriser' };
 const REGNING = { aksepterer: false, oensket_oppgjoersform: 'regningsarbeid' };
 const teksten = (s: Sak, kommando: Data) =>
   s.vis('BH', kommando)!.join(' ').replace(/\s+/g, ' ').replaceAll('\u00a0', ' ');
-const lagene = (s: Sak) => {
-  const { standpunkter, beslutningsgrunnlag } = gjeldende(s);
-  return Object.fromEntries(
-    beslutningsgrunnlag.virkninger.map((v) => {
-      const p = standpunkter.find((x) => x.id === v.standpunkt)!;
-      return ['hjemmel' in p ? p.hjemmel : p.art, v.virkning];
-    })
-  );
-};
+const vilkaar = (s: Sak) =>
+  standpunkteneMedVilkaar(gjeldende(s)).map(({ x, foran }) => [
+    'hjemmel' in x ? x.hjemmel : x.art,
+    foran.map((i) => i.vilkaar),
+  ]);
 const UANSETT = 'Svaret nedenfor for P1 gjelder bare dersom varselet etter punkt 34.1.3 kom i tide';
 
 describe('innsigelsen etter punkt 34.1.3 uten fast beløp (VS-U153, VS-U160)', () => {
-  it('V33: gjelder også for regningsarbeidet i virkningene, linjen, utkastet og brevet', () => {
+  it('V33: gjelder også for regningsarbeidet i vilkårene, utkastet og brevet', () => {
     const s = medKrav(justert);
     const kommando = brev(s, {
       P1: {
@@ -312,13 +308,23 @@ describe('innsigelsen etter punkt 34.1.3 uten fast beløp (VS-U153, VS-U160)', (
     expect(t).not.toContain('varselet etter punkt 34.1.3 kom i tide');
     s.send('BH', kommando);
     expect(ledd(s)[0]![0]!.oppgjoer).toEqual({ form: 'regningsarbeid', begrenset_av: ['34.1.3'] });
-    expect(lagene(s)).toEqual({ '34.1.3': 1, '34.3': 1, '34.3.2': 2, '34.3.3': 3, beloep: 5 });
-    expect(gjeldende(s).beslutningsgrunnlag.linje?.replaceAll('\u00a0', ' ')).toBe(
-      'Byggherrens standpunkt: prinsipalt beregningsregelen ikke godtatt (punkt 34.3), varselet etter punkt 34.1.3 kom for sent, subsidiært justeringen av enhetsprisene bestridt (punkt 34.3.2), videre subsidiært varselet etter punkt 34.3.3 kom for sent.'
-    );
+    expect(ledd(s)[0]!.map((l) => l.foererIkkeFram)).toEqual([
+      [],
+      ['annen'],
+      ['annen', 'avslag'],
+      ['annen', 'avslag', '34.1.3'],
+      ['annen', 'avslag', '34.1.3', '34.3.3'],
+    ]);
+    expect(vilkaar(s)).toEqual([
+      ['34.3', []],
+      ['34.3.2', ['annen']],
+      ['34.1.3', []],
+      ['34.3.3', ['annen', 'avslag']],
+      ['beloep', ['annen', 'avslag', '34.3.3']],
+    ]);
   });
 
-  it('V30: avslaget på justeringen står foran innsigelsen etter punkt 34.1.3 i brevet, linjen og standpunktene, og prisene justeres ikke når svaret godtas', () => {
+  it('V30: avslaget på justeringen står foran innsigelsen etter punkt 34.1.3 i brevet og standpunktene, og prisene justeres ikke når svaret godtas', () => {
     const s = medKrav(justert);
     const kommando = brev(s, {
       P1: {
@@ -341,10 +347,14 @@ describe('innsigelsen etter punkt 34.1.3 uten fast beløp (VS-U153, VS-U160)', (
       '34.3.3',
       'beloep',
     ]);
-    expect(lagene(s)).toMatchObject({ '34.3.2': 1, '34.1.3': 1 });
-    expect(gjeldende(s).beslutningsgrunnlag.linje?.replaceAll('\u00a0', ' ')).toBe(
-      'Byggherrens standpunkt: justeringen av enhetsprisene bestridt (punkt 34.3.2), varselet etter punkt 34.1.3 kom for sent.'
-    );
+    expect(ledd(s)[0]!.map((l) => l.foererFram)).toEqual([['avslag', '34.1.3'], ['34.1.3'], []]);
+    expect(vilkaar(s)).toEqual([
+      ['34.3', []],
+      ['34.3.2', []],
+      ['34.1.3', []],
+      ['34.3.3', []],
+      ['beloep', ['avslag']],
+    ]);
     s.send('TE', {
       type: 'aksept',
       spor: 'vederlag',
@@ -366,13 +376,14 @@ describe('innsigelsen etter punkt 34.1.3 uten fast beløp (VS-U153, VS-U160)', (
     });
     expect(teksten(s, kommando)).not.toContain(UANSETT);
     s.send('BH', kommando);
-    expect(lagene(s)).toEqual({
-      '34.1.3': 1,
-      '34.3': 'upaavirket',
-      '34.3.3': 1,
-      '34.3.2': 3,
-      beloep: 3,
-    });
+    expect(ledd(s)[0]!.map((l) => l.foererFram)).toEqual([['34.1.3', '34.3.3'], ['34.3.3'], []]);
+    expect(vilkaar(s)).toEqual([
+      ['34.1.3', []],
+      ['34.3', []],
+      ['34.3.3', []],
+      ['34.3.2', ['34.3.3']],
+      ['beloep', ['34.3.3']],
+    ]);
   });
 
   it('RS-22: godtar regningsarbeidet uten vilkår, og et fast beløp med vilkår', () => {

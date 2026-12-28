@@ -102,12 +102,29 @@ describe('det som er falt bort, i visningen (OV-U144)', () => {
     'svaret på et krav som er falt bort, viser de samme standpunktene, $navn',
     ({ sendes }) => {
       const { s, svarene } = besvart();
-      const lest = () =>
-        svarene.flatMap((x) => [
+      const lest = () => {
+        const u = s.u();
+        const v = u.svar[svarene.find((x) => x.spor === 'vederlag')!.id]!.svar;
+        const linjer = standpunktene(v, u);
+        for (const linje of linjer) expect(linje).not.toHaveProperty('lag');
+        expect(
+          linjer.map((l) => [
+            'grunn' in l ? l.grunn : l.standpunkt.art,
+            l.vilkaar?.map((i) => (i.art === 'grunn' ? i.grunn : i)),
+          ])
+        ).toEqual([
+          ['prekludert', undefined],
+          ['avslaatt', ['prekludert']],
+          ['oppgjoersform', ['avslaatt']],
+          ['beloep', ['avslaatt']],
+        ]);
+        expect(v.utregning.poster).toMatchObject([
+          { ledd: [{ foererFram: [], foererIkkeFram: [], beloep: 100000 }] },
+        ]);
+        return svarene.flatMap((x) => [
           ...standpunktene(x, s.u()).map((y) => ('standpunkt' in y ? y.standpunkt.id : y.grunn)),
           ...(x.spor === 'vederlag'
-            ? standpunktene(x, s.u()).map((l) => [
-                l.lag,
+            ? linjer.map((l) => [
                 'grunn' in l
                   ? l.brev.nummer
                   : l.standpunkt.art === 'rettidighet'
@@ -122,6 +139,7 @@ describe('det som er falt bort, i visningen (OV-U144)', () => {
                 ...l.innsigelsene.map((y) => y.innsigelse.art),
               ])),
         ]);
+      };
       const foer = lest();
       for (const kommando of sendes(s)) {
         s.send('TE', kommando);

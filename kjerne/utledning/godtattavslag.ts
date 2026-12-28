@@ -7,7 +7,7 @@
 import { betegnelsen, dagsvarene, innholdIFristen } from '../spor/frist/format.ts';
 import { fristnoekkel } from '../spor/frist/utledning.ts';
 import {
-  beloepeneILagene,
+  beloepeneILeddene,
   krevdIVederlaget,
   vederlagskravetErAvslaatt,
   venterPaaTilbud,
@@ -63,9 +63,9 @@ export function vederlagetIEnigheten(u: Utledning, enighet: Enighet): Vederlagse
   );
   const avslaatte = new Set(avslaatt.flatMap((x) => x.krav));
   const resten = kravene.filter((k) => !avslaatte.has(k));
-  const lagene = beloepeneILagene(svar.utregning);
+  const beloepene = beloepeneILeddene(svar.utregning);
   const harBeloep = resten.some(
-    (k) => !venterPaaTilbud(svar, k.gjelder) && (lagene.get(k.gjelder)?.[0] ?? null) !== null
+    (k) => !venterPaaTilbud(svar, k.gjelder) && (beloepene.get(k.gjelder)?.[0] ?? null) !== null
   );
   return {
     beloep: harBeloep ? (enighet.grunnlag.utfall.beloep ?? null) : null,

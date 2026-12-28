@@ -6,9 +6,9 @@
  */
 import { etikett } from '#kjerne/frosset/byggeklosser.ts';
 import { betegnelsen, dageneILagene, innholdIFristen } from '#kjerne/spor/frist/format.ts';
-import { beloepeneILagene } from '#kjerne/spor/vederlag/format.ts';
+import { VEDERLAGET_I_BLANKETTEN } from '#kjerne/spor/vederlag/ordlyd.ts';
 import { posteneIOversikten } from '#kjerne/spor/vederlag/tekst.ts';
-import type { Krav, Spor, Svar } from '#kjerne/typer.ts';
+import type { Krav, Spor } from '#kjerne/typer.ts';
 import {
   bortfalletISporet,
   enighetenOm,
@@ -29,15 +29,6 @@ function navnene(spor: Spor, krav: Krav): Map<string, string> {
   return navn.length > 1 ? new Map(navn) : new Map();
 }
 
-/** Antall lag i sporet i svaret, for den posten eller fristen som har flest. */
-const lageneI = (spor: Spor, svar: Svar) =>
-  Math.max(
-    0,
-    ...[
-      ...(spor === 'frist' ? dageneILagene(svar.utregning) : beloepeneILagene(svar.utregning)),
-    ].map(([, l]) => l.length)
-  );
-
 /**
  * Senkningen i byggherrens gjeldende svar i `u`, som linjer. `svaret` begynner setningene: «Svaret»
  * før sendingen, og brevet med svaret etter. Laget er det i brevet med det nye svaret, med lagene
@@ -54,8 +45,10 @@ export function senkningslinjer(
   const krav = slikDenVises(u).spor[spor].krav.find((k) => k.id === ny?.gjelder);
   if (!s || !ny || !tidligere || !krav) return [];
   const navn = navnene(spor, krav);
-  const forskyvning = forskyvningIBrevet(ny, u);
-  const ordnet = forskyvning > 0 || lageneI(spor, ny) > 1;
+  const forskyvning = spor === 'frist' ? forskyvningIBrevet(ny, u) : 0;
+  const ordnet =
+    spor === 'frist' &&
+    (forskyvning > 0 || [...dageneILagene(ny.utregning).values()].some((d) => d.length > 1));
   return [
     ...s.senket.map((x) =>
       TIDLIGERE_SVAR.senket(
@@ -63,7 +56,10 @@ export function senkningslinjer(
         svaret,
         {
           navn: navn.get(x.gjelder) ?? null,
-          lag: ordnet ? etikett(x.lag + forskyvning) : null,
+          ...(ordnet && 'lag' in x ? { lag: etikett(x.lag + forskyvning) } : {}),
+          ...('foererFram' in x
+            ? { vilkaar: VEDERLAGET_I_BLANKETTEN.vilkaaret(x.foererIkkeFram, x.foererFram) }
+            : {}),
           foer: x.foer ?? 0,
           naa: x.naa,
         },

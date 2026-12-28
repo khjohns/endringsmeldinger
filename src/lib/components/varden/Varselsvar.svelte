@@ -152,7 +152,7 @@
         return {
           punkt: FORHOLDET,
           tekst: grunntekst(l.grunn, true, l.brev),
-          lag: l.lag,
+          ...('lag' in l ? { lag: l.lag } : {}),
           vilkaar: l.vilkaar,
           heller: l.heller,
         };
@@ -160,7 +160,7 @@
       return {
         punkt: s.art === 'rettidighet' ? s.hjemmel : 'justering',
         tekst: oppgivelsen(s, innsigelsene) ?? standpunkttekst(s, true),
-        lag: l.lag,
+        ...('lag' in l ? { lag: l.lag } : {}),
         vilkaar: l.vilkaar,
         heller: l.heller,
       };
@@ -176,7 +176,7 @@
       navn,
       anker: `${uid}-sp-${punkt === 'justering' ? 'justeringen' : 'varselet'}`,
       besvart: iPunktet.length > 0,
-      linjer: iPunktet.length ? iPunktet : [{ tekst: foerSvaret, lag: null }],
+      linjer: iPunktet.length ? iPunktet : [{ tekst: foerSvaret }],
     };
   };
   const egnePunkter = $derived(

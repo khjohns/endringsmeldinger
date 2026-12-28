@@ -4,6 +4,7 @@
  * det subsidiære.
  */
 
+import { virkningeneISvaret } from '../frosset/byggeklosser.ts';
 import { enighetsgrunnlag } from '../frosset/standpunkt.ts';
 import type { ForesporselOgSvar } from '../spor/frist/frysing.ts';
 import {
@@ -83,7 +84,7 @@ export function svarberegninger(alleSvar: Map<string, Svar>): Record<string, Sva
   for (const s of alleSvar.values()) {
     svar[s.id] = {
       svar: s,
-      virkninger: s.beslutningsgrunnlag.virkninger,
+      ...(s.spor !== 'vederlag' && { virkninger: virkningeneISvaret(s) }),
       datoopplysning: null,
       varselendringer: [],
       kunnskapsdato: null,
@@ -185,8 +186,6 @@ export function settSubsidiaer(
     const rekken = krav ? forholdet.krav.filter((p) => !faltBortFoer(p, krav.id)) : [];
     const fra = svaret ? rekken.findIndex((p) => p.id === svaret.paaberopelse) : -1;
     const kilde = sisteSvaret(rekken.slice(fra), forholdet.svar);
-    spor[n].subsidiaer = kilde
-      ? grunnerFraForholdet(svar[kilde.id].svar, svar[kilde.id].svar.beslutningsgrunnlag)
-      : [];
+    spor[n].subsidiaer = kilde ? grunnerFraForholdet(svar[kilde.id].svar) : [];
   }
 }

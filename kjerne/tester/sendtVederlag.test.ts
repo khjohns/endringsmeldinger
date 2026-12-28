@@ -295,21 +295,51 @@ it('en lagret utregning med postlag avvises (MM-U79, OV-U155)', () => {
   expect(s.u().forstaatt).toBe(false);
 });
 
-it.each(['virkninger', 'linje', 'lag'])(
-  'et sendt vederlagssvar avviser feltet %s (OV-U155, MM-U79)',
+it.each([
+  'virkninger',
+  'linje',
+  'lag',
+  'upaavirket',
+  'uten_virkning',
+  'innsigelser_lest_med',
+  'beslutningsgrunnlag',
+])('et sendt vederlagssvar avviser feltet %s (OV-U155, MM-U79)', (felt) => {
+  const s = medToPoster();
+  const rad = svarVederlag(s, poster(30000), hoved);
+  const [svar] = rad.data.svar as Data[];
+  expect(s.u().forstaatt).toBe(true);
+  const standpunkter = svar!.standpunkter as Data[];
+  const id = standpunkter[0]!.id;
+  const virkninger = standpunkter.map((p) => ({ standpunkt: p.id, lag: 1 }));
+  const linje = 'Byggherrens standpunkt: avslått.';
+  const gamleFelt: Data = {
+    virkninger,
+    linje,
+    lag: 1,
+    upaavirket: [id],
+    uten_virkning: [id],
+    innsigelser_lest_med: [{ gjelder: svar!.gjelder, hjemmel: '34.1.2' }],
+    beslutningsgrunnlag: { regelversjon: svar!.regelversjon, virkninger, linje, sammenfall: false },
+  };
+  expect(svar).not.toHaveProperty(felt);
+  svar![felt] = gamleFelt[felt];
+  expect(s.u().forstaatt).toBe(false);
+  delete svar![felt];
+  expect(s.u().forstaatt).toBe(true);
+});
+
+it.each(['virkninger', 'linje', 'upaavirket', 'uten_virkning', 'innsigelser_lest_med'])(
+  'gjenlesing av to innsigelser lager ikke %s (MM-U79, OV-U155)',
   (felt) => {
     const s = medToPoster();
-    const rad = svarVederlag(s, poster(30000), hoved);
-    const [svar] = rad.data.svar as Data[];
-    expect(s.u().forstaatt).toBe(true);
-    svar![felt] =
-      felt === 'linje'
-        ? 'Byggherrens standpunkt: avslått.'
-        : felt === 'lag'
-          ? 1
-          : [{ standpunkt: (svar!.standpunkter as Data[])[0]!.id, lag: 1 }];
-    expect(s.u().forstaatt).toBe(false);
-    delete svar![felt];
-    expect(s.u().forstaatt).toBe(true);
+    svarVederlag(s, poster(30000), hoved);
+    const u = utledJournal(structuredClone(s.journal), KJERNE);
+    expect(u.forstaatt).toBe(true);
+    const svar = u.spor.vederlag.gjeldendeSvar!;
+    expect(utregningIVederlaget(svar.utregning).poster[0]!.ledd.map((l) => l.beloep)).toEqual([
+      30000, 40000, 100000,
+    ]);
+    expect(svar.beslutningsgrunnlag).not.toHaveProperty(felt);
+    expect(u.svar[svar.id]).not.toHaveProperty(felt);
   }
 );

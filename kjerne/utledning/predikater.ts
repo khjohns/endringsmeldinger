@@ -2,7 +2,9 @@
  * Predikatene kommandoene, handlingene og visningen leser av utledningen.
  */
 
+import { virkningeneISvaret } from '../frosset/byggeklosser.ts';
 import { type Krav, type Kravspor, KRAVSPOR, type Spor, type Svar, erKravspor } from '../typer.ts';
+import { standpunkteneMedVilkaar } from '../spor/vederlag/format.ts';
 import { tilstandenIVederlaget } from '../spor/vederlag/utledning.ts';
 import { enighetenOm } from './aksepten.ts';
 import {
@@ -141,24 +143,21 @@ export function lageneISvaret<T>(
     : { prinsipalt: foerste, subsidiaert: siste };
 }
 
-/**
- * MM-U9: standpunktet i sporets gjeldende svar er subsidiært, fordi svaret på
- * forholdet avviser ansvaret (`subsidiaer`), eller fordi brevet selv ga standpunktet
- * et lag etter det første (OV-U32). Virkningen leses slik brevet sa den. Er forholdet
- * avvist, er også et standpunkt ingen påberopelse i sporet rammer, betinget av ansvaret
- * (OV-U33).
- */
+/** Forholdet kan gjøre hele svaret subsidiært. Ellers gjelder vilkårene i vederlaget
+ * (OV-U155) eller lagene i fristen (OV-U32). */
 export function standpunktetErSubsidiaert(
   u: Utledning,
   spor: Kravspor,
   standpunkt: string
 ): boolean {
-  const s = u.spor[spor];
-  return (
-    s.subsidiaer.length > 0 ||
-    (s.gjeldendeSvar !== null &&
-      s.gjeldendeSvar.beslutningsgrunnlag.virkninger.some(
-        (v) => v.standpunkt === standpunkt && typeof v.virkning === 'number' && v.virkning > 1
-      ))
+  const { subsidiaer, gjeldendeSvar } = u.spor[spor];
+  if (subsidiaer.length) return true;
+  if (!gjeldendeSvar) return false;
+  if (spor === 'vederlag')
+    return standpunkteneMedVilkaar(gjeldendeSvar).some(
+      ({ x, foran }) => x.id === standpunkt && foran.length > 0
+    );
+  return virkningeneISvaret(gjeldendeSvar).some(
+    (v) => v.standpunkt === standpunkt && typeof v.virkning === 'number' && v.virkning > 1
   );
 }

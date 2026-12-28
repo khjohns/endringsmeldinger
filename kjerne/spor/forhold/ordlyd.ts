@@ -6,7 +6,7 @@ import {
   kravenesOmtale,
   skillet,
 } from '../../frosset/ordlyd.ts';
-import type { Blankettledd, Kravspor, MenerOmVarselet, Standpunkt } from '../../typer.ts';
+import type { Blankettledd, Kravspor, MenerOmVarselet } from '../../typer.ts';
 import type { Forholdsgruppe, Forholdstilfelle } from './tekst.ts';
 
 /**
@@ -75,16 +75,6 @@ export const FORHOLDSSTANDPUNKTETS_ORDLYD = {
 >;
 
 export { VARSELENDRINGENES_ORDLYD } from '../../frosset/ordlyd.ts';
-
-/** Svaret på forholdet med ordene i brevet (#628). */
-export const SVARET_PAA_PAABEROPELSEN: Record<
-  Extract<Standpunkt, { art: 'forhold' }>['resultat'],
-  string
-> = {
-  godkjent: 'godkjent',
-  avslaatt: 'avslått',
-  paalegg_frafalt: 'pålegget frafalt (punkt 32.3 første ledd c)',
-};
 
 /** Innsigelsen etter punkt 32.2 der brevet viser til den (VS-U146 punkt 14). */
 const INNSIGELSEN: Record<MenerOmVarselet, string> = {

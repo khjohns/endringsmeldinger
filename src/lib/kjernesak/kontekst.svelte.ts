@@ -76,7 +76,7 @@ export {
 } from '#kjerne/spor/forhold/utledning.ts';
 export { varsleneSomKanVelges } from '#kjerne/utledning/visning.ts';
 /** Lagene svaret på forholdet opptar foran sporet i brevet med et svar (OV-U32). */
-export { forskyvningIBrevet } from '#kjerne/spor/vederlag/visning.ts';
+export { forskyvningIBrevet } from '#kjerne/utledning/visning.ts';
 /** Brevenes del i hvert spor i brevtråden, med tilstanden og relasjonene, for Varden (#2560). */
 export { brevtraaden, type Brevtilstand, type BrevetISporet } from '#kjerne/utledning/visning.ts';
 /** Om et dokument har et varsel, et krav eller et svar i sporet, for saksruta, rapporten og sakslisten (OV-U150 punkt 4). */

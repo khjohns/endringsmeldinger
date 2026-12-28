@@ -1,8 +1,10 @@
+import { standpunktetErSubsidiaert } from '../utledning/predikater.ts';
+import { senkningen } from '../utledning/visning.ts';
 import { describe, expect, it } from 'vitest';
 import { type Data, PAABEROPELSE, sak, vederlagskrav, vederlagssvar } from './brevsak.ts';
 import { utledJournal } from '../sakstyper/register.ts';
 import { KJERNE } from '../versjon.ts';
-import { beloepeneILagene, kravposterI } from '../spor/vederlag/format.ts';
+import { beloepeneILeddene, kravposterI, svarenePaaKravpostene } from '../spor/vederlag/format.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { vederlagsutkastet } from '../spor/vederlag/kommando.ts';
 
@@ -60,7 +62,7 @@ describe('innsigelser mot vederlagskravet (VS-U146, VS-U167)', () => {
     );
     s.send('BH', svar(s, { ...innsigelse, begrenset_beloep: 40000 }));
     const gjeldende = s.u().spor.vederlag.gjeldendeSvar!;
-    expect([...beloepeneILagene(gjeldende.utregning).values()]).toEqual([[40000, 100000]]);
+    expect([...beloepeneILeddene(gjeldende.utregning).values()]).toEqual([[40000, 100000]]);
   });
 });
 
@@ -74,7 +76,7 @@ describe('beløp i leddene (VS-U165)', () => {
     );
     s.send('BH', svar(s, { ...post, hvis_for_sent: 40000 }, hele));
     const gjeldende = s.u().spor.vederlag.gjeldendeSvar!;
-    expect([...beloepeneILagene(gjeldende.utregning).values()]).toEqual([[40000, 60000, 100000]]);
+    expect([...beloepeneILeddene(gjeldende.utregning).values()]).toEqual([[40000, 60000, 100000]]);
     s.send('TE', {
       type: 'aksept',
       spor: 'vederlag',
@@ -86,7 +88,7 @@ describe('beløp i leddene (VS-U165)', () => {
   it('tar imot innsigelsen etter punkt 34.1.2 også ved endring', () => {
     const s = medKrav(false);
     s.send('BH', svar(s, { hvis_for_sent: 40000 }, { hovedkrav_varslet_i_tide: false }));
-    expect([...beloepeneILagene(s.u().spor.vederlag.gjeldendeSvar!.utregning).values()]).toEqual([
+    expect([...beloepeneILeddene(s.u().spor.vederlag.gjeldendeSvar!.utregning).values()]).toEqual([
       [40000, 100000],
     ]);
   });
@@ -117,7 +119,7 @@ it('en innsigelse etter punkt 34.1.2 gjelder minst én kravpost', () => {
   });
   expect(s.avvist('BH', svar({ hvis_for_sent: 'gjelder_ikke' }))).toBe('UGYLDIG_VURDERING');
   s.send('BH', svar({}));
-  expect([...beloepeneILagene(s.u().spor.vederlag.gjeldendeSvar!.utregning).values()]).toEqual([
+  expect([...beloepeneILeddene(s.u().spor.vederlag.gjeldendeSvar!.utregning).values()]).toEqual([
     [120000],
     [0, 80000],
   ]);
@@ -175,7 +177,7 @@ it.each([true, false])('LD-2, med unntak for betongen %s', (unntak) => {
     ],
   });
   const gjeldende = s.u().spor.vederlag.gjeldendeSvar!;
-  const [betong, armering] = [...beloepeneILagene(gjeldende.utregning).values()];
+  const [betong, armering] = [...beloepeneILeddene(gjeldende.utregning).values()];
   expect(betong).toEqual(unntak ? [40000, 120000] : [0, 40000, 120000]);
   expect(armering).toEqual([0, 80000]);
   expect([
@@ -212,7 +214,9 @@ it('et nytt fullt svar leses uten innsigelsen i det forrige (VS-U146 punkt 12)',
   s.send('BH', { type: 'brev', svar: [svar({ varslet_i_tide: false })] });
   const gjeldende = s.u().spor.vederlag.gjeldendeSvar!;
   s.send('BH', { type: 'revisjon', erstatter: gjeldende.id, svar: svar({ varslet_i_tide: true }) });
-  expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.innsigelser_lest_med).toEqual([]);
+  expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag).not.toHaveProperty(
+    'innsigelser_lest_med'
+  );
 });
 
 it('lagrer standpunktene, og regner ut leddene når journalen leses', () => {
@@ -259,17 +263,10 @@ const brev = (s: ReturnType<typeof sak>, poster: Record<string, Data>, hele: Dat
 };
 const gjeldendeSvar = (s: ReturnType<typeof sak>) => s.u().spor.vederlag.gjeldendeSvar!;
 const leddene = (s: ReturnType<typeof sak>) => [
-  ...beloepeneILagene(gjeldendeSvar(s).utregning).values(),
+  ...beloepeneILeddene(gjeldendeSvar(s).utregning).values(),
 ];
-/** Leddet beløpet for hver kravpost står i. */
-const beloepsleddet = (s: ReturnType<typeof sak>) => {
-  const { beslutningsgrunnlag, standpunkter } = gjeldendeSvar(s);
-  return standpunkter.flatMap((p) =>
-    p.art === 'beloep'
-      ? [beslutningsgrunnlag.virkninger.find((v) => v.standpunkt === p.id)!.virkning]
-      : []
-  );
-};
+const vilkaarene = (s: ReturnType<typeof sak>) =>
+  svarenePaaKravpostene(gjeldendeSvar(s)).map((p) => p.ledd.at(-1)!.foererIkkeFram);
 
 describe('innsigelsen mot varselet for kravposten (VS-U146 punkt 12 og 14)', () => {
   it.each([
@@ -380,7 +377,13 @@ describe('kravposter med ulikt antall ledd (VS-U165)', () => {
     const s = saken();
     s.send('BH', brev(s, poster(10000), FOR_SENT));
     expect(leddene(s)).toEqual([[10000, 60000, 100000], [80000], [0, null, null, null]]);
-    expect(beloepsleddet(s)).toEqual([3, 'upaavirket', 4]);
+    expect(vilkaarene(s)).toEqual([['34.1.2', '34.1.3'], [], ['34.1.2', '34.1.3', '34.3.3']]);
+    const u = s.u();
+    expect(
+      gjeldendeSvar(s)
+        .standpunkter.filter((p) => p.art === 'beloep')
+        .map((p) => standpunktetErSubsidiaert(u, 'vederlag', p.id))
+    ).toEqual([true, false, true]);
   });
 
   it('en unntatt kravpost med en egen innsigelse begynner i det første leddet', () => {
@@ -389,7 +392,7 @@ describe('kravposter med ulikt antall ledd (VS-U165)', () => {
     const unntatt = { ...alle, P3: { ...alle.P3, hvis_for_sent: 'gjelder_ikke' } };
     s.send('BH', brev(s, unntatt, FOR_SENT));
     expect(leddene(s)[2]).toEqual([null, null, null]);
-    expect(beloepsleddet(s)).toEqual([3, 'upaavirket', 3]);
+    expect(vilkaarene(s)).toEqual([['34.1.2', '34.1.3'], [], ['34.1.3', '34.3.3']]);
   });
 
   it('utkastet viser det samme leddet som brevet for en unntatt kravpost', () => {
@@ -413,6 +416,16 @@ describe('kravposter med ulikt antall ledd (VS-U165)', () => {
     s.send('BH', brev(s, poster(20000), FOR_SENT));
     expect(leddene(s)).toEqual([[20000, 60000, 100000], [80000], [0, null, null, null]]);
     expect(gjeldendeSvar(s).utregning.godkjent_beloep).toBe(100000);
+    s.send('BH', brev(s, poster(10000), FOR_SENT));
+    expect(senkningen(s.u(), 'vederlag')?.senket).toEqual([
+      {
+        gjelder: svarenePaaKravpostene(gjeldendeSvar(s))[0]!.gjelder,
+        foererFram: ['34.1.2', '34.1.3'],
+        foererIkkeFram: [],
+        foer: 20000,
+        naa: 10000,
+      },
+    ]);
   });
 });
 
@@ -450,7 +463,7 @@ it.each(['med', 'uten'])(
       brev(s, { P1: { aksepterer: true, vurdering: 'delvis', godkjent_beloep: 40000 } })
     );
     const { utregning, beslutningsgrunnlag } = gjeldendeSvar(s);
-    const { regelversjon, linje, sammenfall, virkninger } = beslutningsgrunnlag;
+    const { regelversjon, sammenfall } = beslutningsgrunnlag;
     const journal = structuredClone(s.journal);
     expect(utledJournal(journal, KJERNE).forstaatt).toBe(true);
     const lagret = (journal.at(-1)!.data.svar as Data[])[0]!;
@@ -458,9 +471,9 @@ it.each(['med', 'uten'])(
     lagret.utregning = beloep === 'med' ? utregning : {};
     lagret.beslutningsgrunnlag = {
       regelversjon,
-      linje,
+      linje: 'Byggherrens standpunkt: godkjent med 40 000 kr.',
       sammenfall,
-      virkninger: virkninger.map((v) => ({ standpunkt: v.standpunkt, lag: v.virkning })),
+      virkninger: (lagret.standpunkter as Data[]).map((p) => ({ standpunkt: p.id, lag: 1 })),
     };
     expect(utledJournal(journal, KJERNE).forstaatt).toBe(false);
   }

@@ -18,7 +18,7 @@ import type {
   Sporsvisning,
 } from '../../utledning/visning.ts';
 import {
-  beloepeneILagene,
+  beloepeneILeddene,
   fasteBeloepIKravet,
   harKrevdTilbud,
   kravposterI,
@@ -37,7 +37,6 @@ import {
   type Svar,
   type Vederlagsledd,
 } from '../../typer.ts';
-import { lagFraForholdet } from '../forhold/frysing.ts';
 
 /** MM-U79 og OV-U155. Postene og standpunktene følger rekkefølgen i det sendte brevet. */
 export type Vederlagssvaret = {
@@ -48,17 +47,6 @@ export type Vederlagssvaret = {
   poster: ReturnType<typeof svarenePaaKravpostene>;
   standpunkter: ReturnType<typeof standpunkteneMedVilkaar>;
 } & ({ varsel: string } | { kravversjon: string; eldreKravversjon: boolean });
-
-/**
- * Lagene svaret på forholdet opptok foran sporet da brevet med `svar` ble sendt
- * (`Svarberegning.forholdssvaret`, OV-U32). 0 for forholdet selv.
- */
-export function forskyvningIBrevet(svar: Svar, u: Utledning): number {
-  const id = u.svar[svar.id].forholdssvaret;
-  if (id === null) return 0;
-  const kilde = u.svar[id].svar;
-  return lagFraForholdet(kilde, kilde.beslutningsgrunnlag);
-}
 
 export function vederlagssvaret(u: Utledning, svar: Svar): Vederlagssvaret {
   if (svar.spor !== 'vederlag') throw new Error(`${svar.id} er ikke et svar på vederlaget`);
@@ -90,7 +78,7 @@ function godtatteJusteringer(svar: Svar) {
 
 /** HF-U29 punkt 8 i vederlaget, med HF-U31, HF-U32 og HF-U33. */
 const SENKNING_I_VEDERLAGET: Sporssenkning = {
-  godkjentILagene: (svar) => beloepeneILagene(svar.utregning),
+  godkjenteTall: (svar) => beloepeneILeddene(svar.utregning),
   justeringIkkeGodtatt: (ny, tidligere) => {
     const naa = godtatteJusteringer(ny);
     return [...godtatteJusteringer(tidligere)].flatMap(([gjelder, foer]) => {
@@ -140,7 +128,7 @@ export interface VederlagetISakslisten {
       })
     | null;
   /**
-   * `uten_fast_beloep` er betegnelsene på kravpostene uten fast beløp i det første laget, som
+   * `uten_fast_beloep` er betegnelsene på kravpostene uten fast beløp i det første leddet, som
    * `beloep` ikke regner med (OV-U73, svar 6 A i #1663).
    */
   enighet: (BeloepeneIEnigheten & { virkning: Enighetsvirkning }) | null;

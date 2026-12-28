@@ -297,9 +297,6 @@ export const STANDPUNKT_I_VEDERLAGET: Record<'beloep' | 'oppgjoersform' | 'juste
   ),
 };
 
-/** Serverens utregning i svaret på vederlaget, etter B-13. */
-export const UTREGNINGSSKJEMA_I_VEDERLAGET: Skjema = objekt({}, []);
-
 /** Vederlagskravet, etter `KRAVINNHOLD.vederlag`: kravpostene og trekket. */
 export interface Vederlagsinnhold {
   kravposter: readonly Kravpost[];
@@ -529,7 +526,7 @@ export const vederlagskravetErAvslaatt = (
  * Beløpet byggherren godkjente for hver post i svaret, ett per ledd fra det første. `null` der
  * posten ikke har et fast beløp. Tap gir 0 kr (VS-U164).
  */
-export const beloepeneILagene = (
+export const beloepeneILeddene = (
   utregning: Record<string, unknown>
 ): Map<string, (number | null)[]> =>
   new Map(
@@ -540,8 +537,8 @@ export const beloepeneILagene = (
   );
 
 /** Svaret godkjenner et beløp for en post i et av leddene (HF-U23 punkt 1). */
-export const godkjennerBeloepIEtLag = (utregning: Record<string, unknown>): boolean =>
-  [...beloepeneILagene(utregning).values()].some((lagene) => lagene.some((b) => (b ?? 0) > 0));
+export const godkjennerBeloepIEtLedd = (utregning: Record<string, unknown>): boolean =>
+  [...beloepeneILeddene(utregning).values()].some((tall) => tall.some((b) => (b ?? 0) > 0));
 
 /**
  * Kravposten et standpunkt i svaret på kravet gjelder, eller det `gjelder` ellers viser til, eller
@@ -936,13 +933,6 @@ export const LESING_I_VEDERLAGET = {
   subsidiaertVerdi: 'subsidiaert_godkjent_beloep',
   kontrollerStandpunktene: kontrollerVederlagsstandpunktene,
   iRekkefolgen,
-  // OV-U32, OV-U33: en beregningsregel byggherren ikke godtar og et tilbud byggherren ikke
-  // aksepterer, er innsigelser som rammer bare posten (arbeidsvalg 1 punkt 2 i spørsmålsfila
-  // 09.11 for #1663, #1760).
-  innsigelserMotPosten: (standpunkter: Standpunkt[]) =>
-    new Set(
-      standpunkter.flatMap((s) => (s.art === 'oppgjoersform' && !s.aksepterer ? [s.id] : []))
-    ),
 } satisfies Svarlesing;
 
 /** Byggherren har krevd tilbud for kravposten (OV-U115 punkt 5a), også når den er tapt. */

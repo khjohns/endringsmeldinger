@@ -303,21 +303,19 @@
   };
   const linjer = $derived(
     nyeStandpunkter.flatMap((l) => {
-      const { lag, vilkaar, heller } = l;
+      const { vilkaar, heller } = l;
       if ('grunn' in l)
-        return [
-          { punkt: FORHOLDET, tekst: grunntekst(l.grunn, true, l.brev), lag, vilkaar, heller },
-        ];
+        return [{ punkt: FORHOLDET, tekst: grunntekst(l.grunn, true, l.brev), vilkaar, heller }];
       const s = l.standpunkt;
       const punkt = svarpunktet(s, krav) ?? (s.art === 'rettidighet' ? s.hjemmel : undefined);
-      const linjen = { punkt, tekst: standpunktteksten(s), lag, vilkaar, heller };
+      const linjen = { punkt, tekst: standpunktteksten(s), vilkaar, heller };
       if (s.art !== 'rettidighet' || s.hjemmel !== '34.1.2' || s.iTide) return [linjen];
       return [
         linjen,
         ...postutfall.flatMap((b) => {
           const post = poster.find((p) => p.id === b.gjelder);
           return post
-            ? [{ punkt, tekst: hvisForSent(b, post), lag: null, vilkaar: undefined, heller: false }]
+            ? [{ punkt, tekst: hvisForSent(b, post), vilkaar: undefined, heller: false }]
             : [];
         }),
       ];
@@ -476,9 +474,7 @@
             linjer: nyttSvar
               ? linjer.filter((l) => l.punkt === FORHOLDET)
               : grunnene.flatMap(({ f }) =>
-                  'grunn' in f
-                    ? [{ tekst: grunntekst(f.grunn, true, grunnlagsbrev), lag: null }]
-                    : []
+                  'grunn' in f ? [{ tekst: grunntekst(f.grunn, true, grunnlagsbrev) }] : []
                 ),
           },
         ]
@@ -494,7 +490,7 @@
         const post = poster.find((q) => q.betegnelse === p.punkt);
         const status: Skjemalinje[] = (
           post ? leselinje(post).map((l) => l.tekst) : varsellinje ? [varsellinje] : []
-        ).map((tekst) => ({ tekst, lag: null }));
+        ).map((tekst) => ({ tekst }));
         return {
           ...p,
           aktiv: foerstePunkt === p.punkt,
@@ -503,7 +499,7 @@
             ? fraBrevet
             : status.length
               ? status
-              : [{ tekst: SKJEMA.ikkeBesvart, lag: null }],
+              : [{ tekst: SKJEMA.ikkeBesvart }],
         };
       }),
   ]);

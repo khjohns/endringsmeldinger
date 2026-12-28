@@ -13,7 +13,7 @@ import { vederlagsutkastet } from '../spor/vederlag/kommando.ts';
 import { rapporten } from '../utledning/rapport.ts';
 import { SOM_BREV } from './brevet.ts';
 import { PAABEROPELSE, laast, sak, svar, vederlagskrav, vederlagssvar } from './brevsak.ts';
-import { beloepeneILagene, kravposterI } from '../spor/vederlag/format.ts';
+import { beloepeneILeddene, kravposterI } from '../spor/vederlag/format.ts';
 import { KJERNE } from '../versjon.ts';
 
 const rigg = {
@@ -79,7 +79,7 @@ it('rigg og drift alene har beløp og kan godtas med innsigelser', () => {
   expect(akseptfristen(s.u(), 'vederlag')?.dato).toBe('2026-10-26');
   expect(laast(svarbrevet).join(' ')).toContain('Akseptfrist 26. oktober 2026');
   const gjeldende = s.u().spor.vederlag.gjeldendeSvar!;
-  expect([...beloepeneILagene(gjeldende.utregning).values()]).toEqual([[40000, 120000, 200000]]);
+  expect([...beloepeneILeddene(gjeldende.utregning).values()]).toEqual([[40000, 120000, 200000]]);
   s.send('TE', {
     type: 'aksept',
     spor: 'vederlag',
@@ -473,5 +473,5 @@ it('to kravposter viser til det samme dokumentet, og har hvert sitt varsel (VS-U
     ],
   });
   const { utregning } = s.u().spor.vederlag.gjeldendeSvar!;
-  expect([...beloepeneILagene(utregning).values()]).toEqual([[0, 200000], [100000]]);
+  expect([...beloepeneILeddene(utregning).values()]).toEqual([[0, 200000], [100000]]);
 });

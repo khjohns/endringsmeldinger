@@ -294,34 +294,14 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
 /** Standpunktene som er byggherrens påberopelser i sporet. */
 const PAABEROPELSER = new Set<Standpunktsart>(['rettidighet', 'hindring', 'spesifisering']);
 
-/**
- * MM-U69: innsigelsene svaret ble lest med. Feltet står ikke når det ikke ble lest med noen, så et
- * svar lagret før feltet leses som lest uten innsigelser (MM-U2). Hver innsigelse gjelder et varsel
- * i vederlaget (VS-U81).
- */
-function innsigelserLestMed(
-  spor: Spor,
-  b: Data,
-  sti: string
-): Beslutningsgrunnlag['innsigelser_lest_med'] {
-  const lest = (b.innsigelser_lest_med ?? []) as Beslutningsgrunnlag['innsigelser_lest_med'];
-  const [fremmed] = spor === 'vederlag' ? [] : lest;
-  if (fremmed)
-    throw new Uforstaatt(
-      `${sti}: innsigelsen etter ${fremmed.hjemmel} svaret ble lest med, hører ikke til sporet ${spor} (MM-U69)`
-    );
-  return lest;
-}
-
 function lesBeslutningsgrunnlag(
-  spor: Spor,
   v: unknown,
   standpunkter: Standpunkt[],
   sti: string
-): Beslutningsgrunnlag {
+): Beslutningsgrunnlag & { virkninger: Standpunktsvirkning[] } {
   kontroller(v, BESLUTNINGSGRUNNLAG, sti);
   const b = v as Data;
-  if ((spor === 'forhold') !== 'varslingsplikt' in b)
+  if ('varslingsplikt' in b)
     throw new Uforstaatt(
       `${sti}: varslingsplikten hører til svaret på grunnlaget og bare der (GR-U12)`
     );
@@ -347,33 +327,23 @@ function lesBeslutningsgrunnlag(
   virkninger.sort((x, y) => rekkefoelge.get(x.standpunkt)! - rekkefoelge.get(y.standpunkt)!);
   if (sett.size !== art.size)
     throw new Uforstaatt(`${sti}: beslutningsgrunnlaget har ikke én virkning per standpunkt`);
-  // OV-U32, OV-U33: upåvirket gjelder vederlag og frist, og bare ved siden av en påberopelse
-  // i sporet eller en innsigelse som rammer bare posten.
-  const motPosten = SVARLESING[spor].innsigelserMotPosten?.(standpunkter) ?? new Set();
   // En oppfylt hindring i et lag (LV-U85 punkt 11) er ikke en påberopelse.
   const oppfyltHindring = new Set(
     standpunkter.flatMap((s) => (s.art === 'hindring' && s.oppfylt ? [s.id] : []))
   );
   const paaberoper = (p: Standpunktsvirkning) =>
     typeof p.virkning === 'number' &&
-    ((PAABEROPELSER.has(p.art) && !oppfyltHindring.has(p.standpunkt)) ||
-      motPosten.has(p.standpunkt));
-  // VS-U81: en innsigelse fra et svar før som svaret leses med, er også en påberopelse.
-  const lestMed = innsigelserLestMed(spor, b, sti);
-  if (
-    virkninger.some((p) => p.virkning === 'upaavirket') &&
-    (!erKravspor(spor) || (!virkninger.some(paaberoper) && lestMed.length === 0))
-  )
+    PAABEROPELSER.has(p.art) &&
+    !oppfyltHindring.has(p.standpunkt);
+  if (virkninger.some((p) => p.virkning === 'upaavirket') && !virkninger.some(paaberoper))
     throw new Uforstaatt(
-      `${sti}: et standpunkt er upåvirket uten en påberopelse i vederlag eller frist (OV-U33)`
+      `${sti}: et standpunkt er upåvirket uten en påberopelse i fristen (OV-U33)`
     );
   return {
     regelversjon: b.regelversjon as number,
     virkninger,
     linje: b.linje as string,
     sammenfall: b.sammenfall as boolean,
-    ...(spor === 'forhold' ? { varslingsplikt: b.varslingsplikt as boolean } : {}),
-    innsigelser_lest_med: lestMed,
   };
 }
 
@@ -393,11 +363,8 @@ function lesNyttSvar(v: Data, dokument: string, sti: string): Svar {
     utregning: {},
     beslutningsgrunnlag: {
       regelversjon: v.regelversjon as number,
-      virkninger: [],
-      linje: '',
       sammenfall: false,
       varslingsplikt: v.varslingsplikt === true,
-      innsigelser_lest_med: [],
     },
     uoversatt: true,
   };
@@ -422,8 +389,6 @@ function lesNyttVederlagssvar(v: Data, dokument: string, sti: string): Svar {
     utregning: {},
     beslutningsgrunnlag: {
       regelversjon: v.regelversjon as number,
-      virkninger: [],
-      linje: '',
       sammenfall: false,
       ...(!varsel
         ? {
@@ -432,7 +397,6 @@ function lesNyttVederlagssvar(v: Data, dokument: string, sti: string): Svar {
             ...(v.maa_godtas_paa_nytt === true ? { maa_godtas_paa_nytt: true as const } : {}),
           }
         : {}),
-      innsigelser_lest_med: [],
     },
     uoversatt: true,
   };
@@ -458,7 +422,6 @@ function lesSvar(v: unknown, dokument: string, sti: string): Svar {
   )
     throw new Uforstaatt(`${sti}: sammenfall mangler`);
   const beslutningsgrunnlag = lesBeslutningsgrunnlag(
-    spor,
     e.beslutningsgrunnlag,
     standpunkter,
     `${sti}.beslutningsgrunnlag`
@@ -472,8 +435,7 @@ function lesSvar(v: unknown, dokument: string, sti: string): Svar {
     standpunkter,
     e.utregning as Data,
     beslutningsgrunnlag.virkninger,
-    sti,
-    beslutningsgrunnlag.innsigelser_lest_med
+    sti
   );
   return {
     id: e.id as string,

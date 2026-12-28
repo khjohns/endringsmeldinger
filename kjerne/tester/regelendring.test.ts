@@ -1,3 +1,4 @@
+import { virkningeneISvaret } from '../frosset/byggeklosser.ts';
 import { describe, expect, it } from 'vitest';
 import type { Journalrad } from '../typer.ts';
 import { utledJournal } from '../kommandoer/skriving.ts';
@@ -62,8 +63,12 @@ describe('et fristsvar der dagens regler gir en annen virkning enn brevet (MM-U9
     const lest = (journal: Journalrad[]) => {
       const u = utledJournal(journal, KJERNE);
       expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
+      const beregning = u.svar[svarId]!;
+      expect(beregning.virkninger).toEqual(virkningeneISvaret(beregning.svar));
       return {
-        virkninger: Object.fromEntries(u.svar[svarId]!.virkninger.map((p) => [p.art, p.virkning])),
+        virkninger: Object.fromEntries(
+          virkningeneISvaret(beregning.svar).map((p) => [p.art, p.virkning])
+        ),
         etiketter: visning(u, KJERNE.regler).spor.frist.etiketter,
       };
     };

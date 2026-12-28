@@ -174,7 +174,7 @@
         return {
           punkt: FORHOLDET,
           tekst: grunntekst(l.grunn, true, l.brev),
-          lag: l.lag,
+          ...('lag' in l ? { lag: l.lag } : {}),
           vilkaar: l.vilkaar,
           heller: l.heller,
         };
@@ -182,7 +182,7 @@
       return {
         punkt: s.art === 'justering' ? `${v.id}-justering` : v.id,
         tekst: oppgivelsen(s, innsigelseneFor(v)) ?? standpunkttekst(s, true),
-        lag: l.lag,
+        ...('lag' in l ? { lag: l.lag } : {}),
         vilkaar: l.vilkaar,
         heller: l.heller,
       };
@@ -200,7 +200,7 @@
   ]);
   const iPunktet = (punkt: string, foerSvaret: string) => {
     const l = linjer.filter((x) => x.punkt === punkt);
-    return l.length ? l : [{ tekst: foerSvaret, lag: null }];
+    return l.length ? l : [{ tekst: foerSvaret }];
   };
   const skjemapunkter = $derived<Skjemapunkt[]>([
     ...(forholdet.length

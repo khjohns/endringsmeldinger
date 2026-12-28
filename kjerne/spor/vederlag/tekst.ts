@@ -1,8 +1,4 @@
-/**
- * Vederlagets brevpunkter, standpunkter og ledd i linjen for byggherrens standpunkt.
- * Ordlyden for sporet ligger i `ordlyd.ts`. `frosset/brevtekst.ts` slår
- * opp her gjennom `BREVTEKST` og `I_SPORENE`, og `frosset/linje.ts` gjennom `LINJE` (#1783).
- */
+/** Vederlagets brevpunkter, standpunkter og ledd (MM-U79). */
 
 import {
   felt,
@@ -36,16 +32,8 @@ import {
   type Journalen,
   type PostenISvaret,
 } from '../../frosset/brevdeler.ts';
-import {
-  hjemmelenGjelder,
-  laget,
-  virkningen,
-  type Svarinnhold,
-  type VarselIKravet,
-} from '../../frosset/byggeklosser.ts';
+import { svarplikt3412 } from '../../frosset/byggeklosser.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
-import type { Linjeledd, Sporslinje } from '../../frosset/linje.ts';
-import type { InnsigelseFoer } from '../../frosset/standpunkt.ts';
 
 import {
   endringsteksten,
@@ -56,7 +44,6 @@ import {
 import { bestridtAvKravet, gruppen, posteneBlir, somStaar } from '../../utledning/oppgjoeret.ts';
 import { FORHOLDET, kroner } from '../../frosset/tekst.ts';
 import { VARSELPUNKTET } from '../../format/brevet.ts';
-import { begrensningene } from './frysing.ts';
 import {
   standpunkteneMedVilkaar,
   menerUtenJustering,
@@ -74,7 +61,6 @@ import {
 } from './format.ts';
 import {
   VEDERLAGSKRAVETS_ORDLYD as kravordlyd,
-  VEDERLAGSLINJENS_ORDLYD as linjeordlyd,
   VEDERLAGSSVARETS_ORDLYD as svarordlyd,
   VEDERLAGET_I_BLANKETTEN as BLANKETT,
   type Leddvilkaar,
@@ -97,10 +83,8 @@ import type {
   Hjemmel,
   Oppgjoersform,
   Standpunkt,
-  Standpunktsvirkning,
   Svar,
   Utsagn,
-  Virkning,
   GodtattOppgjoer,
   Kravsutfall,
   Vederlagsledd,
@@ -127,7 +111,7 @@ export function svarpunkteneIVederlaget(
   paaberopelse: Krav | null,
   regler: Regelsett
 ): Tema[] {
-  const hjemmel = hjemmelenGjelder('34.1.2', paaberopelse, regler) ? '34.1.2' : '34.1.1';
+  const hjemmel = svarplikt3412(paaberopelse, regler) ? '34.1.2' : '34.1.1';
   return [
     { punkt: FORHOLDET, overskrift: svarordlyd.forholdet },
     { punkt: '34.1.2', overskrift: svarordlyd.varselet },
@@ -220,171 +204,6 @@ export const BREVTEKSTEN_I_VEDERLAGET = {
   trukket: kravetsBeloep,
   varseletISvaret: svarordlyd.varseletISvaret,
 } satisfies Kravsporsbrevtekst;
-
-// ---------- Linjen for byggherrens standpunkt (MM-U9) ----------
-
-/** Leddene for svaret på vederlaget i linjen. */
-function leddIVederlaget(
-  svar: Svarinnhold,
-  v: Standpunktsvirkning[],
-  kravet: Krav | null | undefined,
-  forKravposten: ReadonlySet<string>,
-  staar: readonly VarselIKravet[],
-  uavklart: readonly InnsigelseFoer[]
-): Linjeledd[] {
-  const virkning = (id: string) => virkningen(v, id);
-  if (svaretGjelderEtVarsel(svar)) {
-    // VS-U81: innsigelsen etter § 34.3.3 fra et svar før, som svaret ikke sier noe om.
-    const forSentFoer = (gjelder: string | undefined) =>
-      staar.some((x) => x.hjemmel === '34.3.3' && x.gjelder === gjelder);
-    const ledd = leddISvaretPaaVarselet(svar, virkning, forSentFoer, uavklart);
-    if (staar.some((x) => x.hjemmel === '34.1.2'))
-      ledd.unshift({ tekst: linjeordlyd.forSentFoer('34.1.2'), virkning: 1 });
-    return ledd;
-  }
-  const sine: Linjeledd[] = [];
-  const begrensede = begrensningene(svar, v);
-  // OV-U26: hver post for seg, med begrensningen etter § 34.1.3 som eget ledd foran posten.
-  const poster = svar.standpunkter.filter(
-    (s): s is Extract<Standpunkt, { art: 'beloep' }> => s.art === 'beloep'
-  );
-  const kravposter = kravet ? kravposterI(kravet) : [];
-  const betegnelse = (gjelder: string | undefined) =>
-    kravposter.length > 1 ? kravposter.find((k) => k.id === gjelder)?.betegnelse : undefined;
-  /** Leddene for standpunktet når byggherren er uenig med totalentreprenøren i kravposten. */
-  const innsigelsesledd = (
-    s: Standpunkt,
-    begrenset: Rettidighet | undefined,
-    post: string | undefined
-  ): Linjeledd[] => {
-    const plass = { virkning: virkning(s.id) };
-    if (s === begrenset)
-      return [
-        {
-          tekst:
-            begrenset.begrenset === undefined
-              ? linjeordlyd.forSent('34.1.3', post, begrenset.mener)
-              : linjeordlyd.begrenset(kroner(begrenset.begrenset), post),
-          ...plass,
-        },
-      ];
-    // KA-U57 (d), KA-U60, KA-U54: standpunktet til oppgjørsformen gjelder posten og står i
-    // sitt lag, med TEs oppgjørsform som hjemmel (OV-U106). KA-U68: justeringen som er bestridt, likeså.
-    if (s.art === 'oppgjoersform')
-      return [
-        ...(s.aksepterer
-          ? []
-          : [
-              {
-                tekst:
-                  s.hjemmel === '34.2.2'
-                    ? linjeordlyd.tilbudetIkkeAkseptert(post)
-                    : linjeordlyd.beregningsregelenIkkeGodtatt(s.hjemmel, post),
-                ...plass,
-              },
-            ]),
-        ...(s.kreverTilbud ? [{ tekst: linjeordlyd.kreverTilbud(post), ...plass }] : []),
-      ];
-    if (s.art === 'justering')
-      return s.godtar ? [] : [{ tekst: linjeordlyd.justering(false, post), ...plass }];
-    if (s.art === 'rettidighet' && forKravposten.has(s.id) && laget(plass.virkning))
-      return [{ tekst: linjeordlyd.forSent(s.hjemmel, post, s.mener), ...plass }];
-    return [];
-  };
-  poster.forEach((b) => {
-    const foer = sine.length;
-    const post = betegnelse(b.gjelder);
-    const begrenset = begrensede.get(b.gjelder);
-    // Leddene står i rekkefølgen standpunktene har i svaret (`iRekkefolgen` i `format.ts`).
-    const iPosten = svar.standpunkter.filter((s) => 'gjelder' in s && s.gjelder === b.gjelder);
-    for (const s of iPosten) sine.push(...innsigelsesledd(s, begrenset, post));
-    const form = iPosten.find((s) => s.art === 'oppgjoersform');
-    const justeringen = iPosten.find((s) => s.art === 'justering');
-    // En kravpost uten beløp (KA-U72) har ikke et ledd for beløpet. Er byggherren ikke uenig i noe
-    // ved den, sier linjen hva som er godtatt.
-    if (b.godkjent === undefined) {
-      if (sine.length > foer) return;
-      if (form?.art === 'oppgjoersform')
-        sine.push({
-          tekst: linjeordlyd.beregningsregelenGodtatt(form.hjemmel, post),
-          virkning: virkning(b.id),
-        });
-      if (justeringen?.art === 'justering')
-        sine.push({ tekst: linjeordlyd.justering(true, post), virkning: virkning(b.id) });
-      // Innsigelsen etter § 34.4 har ingen virkning for beløpet, men er ikke gitt opp (KA-U64).
-      const forSent = svar.standpunkter.some(
-        (s) =>
-          s.art === 'rettidighet' && s.hjemmel === '34.4' && !s.iTide && s.gjelder === b.gjelder
-      );
-      if (forSent)
-        sine.push({ tekst: linjeordlyd.forSent('34.4', post), virkning: virkning(b.id) });
-      return;
-    }
-    const tekst =
-      beloep(b.godkjent) === 0n
-        ? linjeordlyd.avslaatt(post)
-        : linjeordlyd.godkjent(kroner(b.godkjent), post);
-    sine.push({ tekst, virkning: virkning(b.id) });
-  });
-  return sine;
-}
-
-/**
- * Linjen for svaret på et varsel etter § 34.3.3 eller § 34.4 som står alene (VS-U79): standpunktet
- * til varselet og til justeringen. Etter § 34.4 er «i tide» oppgivelsen av innsigelsen (VS-U77
- * punkt 31). Er innsigelsen gjort gjeldende for en annen kravpost (`uavklart`), er «i tide» at den ikke
- * gjelder denne (VS-U137 punkt 12).
- */
-function leddISvaretPaaVarselet(
-  svar: Svarinnhold,
-  virkning: (id: string) => Virkning,
-  forSentFoer: (gjelder: string | undefined) => boolean,
-  uavklart: readonly InnsigelseFoer[]
-): Linjeledd[] {
-  // VS-U96 punkt 38: svaret bare på varselet i kravet har standpunktene for hver kravpost, så
-  // innsigelsen som står, leses for justeringen til hver post.
-  /** Laget for innsigelsen etter § 34.3.3: foran justeringen byggherren godtar, og etter avslaget (VS-U158). */
-  const innsigelsenVed = (justeringen: Extract<Standpunkt, { art: 'justering' }>): Virkning => {
-    const v = virkning(justeringen.id);
-    return typeof v === 'number' ? v + (justeringen.godtar ? -1 : 1) : v;
-  };
-  return svar.standpunkter.flatMap((s): Linjeledd[] => {
-    if (s.art === 'justering') {
-      const staar =
-        !svar.standpunkter.some(
-          (x) => x.art === 'rettidighet' && x.hjemmel === '34.3.3' && x.gjelder === s.gjelder
-        ) && forSentFoer(s.gjelder);
-      const justeringen = {
-        tekst: linjeordlyd.justering(s.godtar),
-        virkning: virkning(s.id),
-      };
-      if (!staar) return [justeringen];
-      const innsigelsen = {
-        tekst: linjeordlyd.forSentFoer('34.3.3'),
-        virkning: innsigelsenVed(s),
-      };
-      return s.godtar ? [innsigelsen, justeringen] : [justeringen, innsigelsen];
-    }
-    if (s.art !== 'rettidighet') return [];
-    if (s.hjemmel === '34.1.2' && !s.iTide && typeof virkning(s.id) === 'number') return [];
-    const tekst = !s.iTide
-      ? linjeordlyd.forSent(s.hjemmel, undefined, s.mener)
-      : erKravpostvarselhjemmel(s.hjemmel) && gjelderAnnenKravpost(s, uavklart)
-        ? linjeordlyd.gjelderIkke(s.hjemmel)
-        : s.hjemmel === '34.4'
-          ? linjeordlyd.gittOpp(s.hjemmel)
-          : linjeordlyd.iTide(s.hjemmel);
-    return [{ tekst, virkning: virkning(s.id) }];
-  });
-}
-
-/** Linjen i vederlagssporet. */
-export const LINJEN_I_VEDERLAGET = {
-  grunner: () => ({}),
-  // Begrensningen etter § 34.1.3 er ingen preklusjon, men et eget ledd (VS-U5).
-  egneLedd: (svar, v) => [...begrensningene(svar, v).values()].map((s) => s.id),
-  ledd: leddIVederlaget,
-} satisfies Sporslinje;
 
 // ---------- Blanketten (#3162) ----------
 
@@ -537,7 +356,7 @@ export function utgiftstypeFoer(v: Kravpostvarsel, j: Journalen): Kravpost['saer
 function varselleddeneIKravet(k: Krav, b: Blankettbygger): { punkt: string; tekst: Setning }[] {
   const { saken } = b.t;
   const varsler: { punkt: string; tekst: Setning; naa: boolean }[] = [];
-  const trengs = hjemmelenGjelder('34.1.2', saken.paaberopelse, b.regler);
+  const trengs = svarplikt3412(saken.paaberopelse, b.regler);
   const viserTil = innholdIVederlaget(k).viser_til ?? [];
   // Trengs ikke varselet, viser brevet bare til dem totalentreprenøren selv har valgt (VS-U164).
   if (trengs || viserTil.length) {

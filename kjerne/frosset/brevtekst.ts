@@ -263,7 +263,7 @@ function innsigelseneIForesporselen(t: Tekst): Fastholdelse[] {
     });
 
   const g = svaretPaaForholdet(t);
-  if (g && grunnerFraForholdet(g, g.beslutningsgrunnlag).includes('avslaatt')) {
+  if (g && grunnerFraForholdet(g).includes('avslaatt')) {
     ut.push({
       standpunkt: g.id,
       avslaget: avslaget(g, j),

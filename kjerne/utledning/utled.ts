@@ -1,5 +1,3 @@
-import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
-import { varseloppslag, kravMedVarselendringer } from '../format/varselendringer.ts';
 /**
  * `utledKravOmEndringsordre(journal, regler)`: predikatene kjernen regner av journalen i en
  * KOE-sak (2.6 i modellforslaget), valgt gjennom registeret i `sakstyper/register.ts`.
@@ -20,6 +18,7 @@ import { varseloppslag, kravMedVarselendringer } from '../format/varselendringer
  * ukjent, er saken ikke forstått, og ingenting utledes (MM-U2, 2.7 regel 1).
  */
 
+import { varseloppslag, kravMedVarselendringer } from '../format/varselendringer.ts';
 import { iEndringsordren } from '../format/brevet.ts';
 import { registrertDato } from '../format/leser.ts';
 import { Uforstaatt } from '../format/skjema.ts';
@@ -32,7 +31,7 @@ import {
   varsleneForKravpostene,
 } from '../spor/vederlag/utledning.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
-import { hjemmelenGjelder } from '../frosset/byggeklosser.ts';
+import { svarplikt3412 } from '../frosset/byggeklosser.ts';
 import { svarPaaForesporsler } from '../spor/frist/frysing.ts';
 import {
   type Utfallshendelse,
@@ -56,7 +55,12 @@ import {
 import { oversettSvarene } from './oversettelsen.ts';
 import { kontrollerAksepter } from './aksepten.ts';
 import { avslutningeneI, bortfalletVed, varsleneIKravene } from './bortfallet.ts';
-import { erKravetSelv, kravposterI, vederlagsvarsleneI } from '../spor/vederlag/format.ts';
+import {
+  svaretGjelderEtVarsel,
+  erKravetSelv,
+  kravposterI,
+  vederlagsvarsleneI,
+} from '../spor/vederlag/format.ts';
 import { elementetMedVarselet } from './varselendringer.ts';
 import { avvikIFoersteInnsigelse } from './innsigelser.ts';
 import { varselIdEtter3412, varsleneEtter3412 } from './varslene.ts';
@@ -588,7 +592,7 @@ function utledSporene(
     inngaarIEndringsordre,
     bestridelsen,
     paaberopelserUtenVarsel3412: spor.forhold.krav
-      .filter((k) => !hjemmelenGjelder('34.1.2', k, regler))
+      .filter((k) => !svarplikt3412(k, regler))
       .map((k) => k.id),
   };
 }

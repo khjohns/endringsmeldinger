@@ -5,13 +5,7 @@
  * JSON skiller ikke 5 fra 5.0 i JavaScript, så `integer` godtar 5.0.
  */
 
-import type {
-  Avvisning,
-  Hjemmel,
-  Innsigelseshjemmel,
-  Standpunkt,
-  Standpunktsvirkning,
-} from '../typer.ts';
+import type { Avvisning, Hjemmel, Standpunkt, Standpunktsvirkning } from '../typer.ts';
 import { SETTBARE_TEGN } from './tegnsett.ts';
 
 export type Skjema = Record<string, unknown>;
@@ -79,8 +73,6 @@ type Data = Record<string, unknown>;
  * `standpunkt`: et standpunkt av en art bare sporet har, eller `null` for en annen art.
  * `kontrollerHjemlene`: hjemlene i rettidigheten, i rekkefølgen svaret har dem, etter at hvert
  * standpunkt er lest og før det kontrolleres at de påkrevde standpunktene står.
- * `innsigelserMotPosten`: standpunktene som er innsigelser som rammer bare posten, og som
- * tillater et upåvirket standpunkt ved siden av seg (OV-U33).
  * `iRekkefolgen`: standpunktene i rekkefølgen svaret har dem, når den er en annen enn den lagrede.
  */
 export interface Svarlesing {
@@ -94,11 +86,8 @@ export interface Svarlesing {
     ut: Standpunkt[],
     utregning: Data,
     virkninger: Standpunktsvirkning[],
-    sti: string,
-    /** Innsigelsene svaret ble lest med (MM-U69, VS-U119). */
-    lestMed: readonly { hjemmel: Innsigelseshjemmel }[]
+    sti: string
   ) => void;
-  innsigelserMotPosten?: (standpunkter: Standpunkt[]) => Set<string>;
   iRekkefolgen?: (standpunkter: Standpunkt[]) => Standpunkt[];
 }
 

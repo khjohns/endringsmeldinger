@@ -7,6 +7,7 @@
  * Saken i minnet er `sak()` i `brevsak.ts`.
  */
 
+import { svarenePaaKravpostene } from '../spor/vederlag/format.ts';
 import { bortfalletISporet } from '../utledning/bortfallet.ts';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
@@ -248,7 +249,9 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     ]);
     const b = s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag;
     expect(b.sammenfall).toBe(false);
-    expect(b.linje).toBe('Byggherrens standpunkt: tilbudet ikke akseptert (punkt\u00a034.2.2).');
+    expect(svarenePaaKravpostene(s.u().spor.vederlag.gjeldendeSvar!).map((p) => p.godtatt)).toEqual(
+      [{ form: 'enhetspriser' }]
+    );
   });
 
   it('§ 33.6.1 «nei»: dagene byggherren måtte forstå at TE hadde krav på, står prinsipalt, og de vurderte dagene subsidiært (VS-U4)', () => {
