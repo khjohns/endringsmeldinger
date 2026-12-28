@@ -1106,10 +1106,10 @@ grunn = "OV-U150 punkt 1 og VS-U146 «Endret innhold» om MM-U43: svar uten virk
 id = "TK-91"
 regel = "Godtakelsen sier hvilket svar totalentreprenøren godtar, og hvilket brev det står i."
 sted = ["kjerne/frosset/brevtekst.ts:utsagnstekst"]
-belegg = ["LV-U84 punkt 17", "VS-U146 punkt 12"]
+belegg = ["LV-U84 punkt 17", "VS-U146 punkt 12", "LV-U124"]
 tester = ["kjerne/tester/akseptfristen.test.ts", "kjerne/tester/svaret.test.ts"]
 utfall = "med videre"
-endring = "Brevet sier for hver kravpost og frist hva som godtas, hva som var krevd, og hvilken innsigelse som godtas. For forholdet sier det hvilke krav som faller bort, og om saken er avsluttet (R:BR-61, KA-U92)."
+endring = "Brevet sier for hver kravpost og frist hva som godtas, hva som var krevd, og hvilken innsigelse som godtas. For forholdet sier det hvilke krav som faller bort, og om saken er avsluttet (R:BR-61, KA-U92). Er kravet tapt uten at byggherren har oppgitt noe tall, gjelder LV-U124."
 dekning = "delvis"
 i_det_nye = "Brevtekst som mangler: godtakelsen og fristgodtakelsen. Innsigelsen mangler for fristen, og godtakelsen av avslaget på forholdet mangler"
 tema = ["brevet"]
@@ -1155,9 +1155,9 @@ sted = [
   "kjerne/frosset/brevtekst.ts:utsagnstekst",
   "kjerne/frosset/ordlyd.ts:BREVTEKSTENS_ORDLYD",
 ]
-belegg = ["LV-U84 punkt 10", "KA-U51 punkt 1–3", "HF-U35"]
+belegg = ["LV-U84 punkt 10", "KA-U51 punkt 1–3", "HF-U35", "LV-U123"]
 utfall = "med videre"
-endring = "Trekkes påberopelsen, sier brevet også at kravene faller bort og saken er avsluttet (VS-U146 punkt 20, R:BR-61)."
+endring = "Trekkes påberopelsen, sier brevet også at saken er avsluttet, og hvilket krav som faller bort (VS-U146 punkt 20, LV-U123)."
 dekning = "mangler"
 i_det_nye = "Trekk: Modellen har virkningen, men brevet mangler"
 tema = ["trekk"]

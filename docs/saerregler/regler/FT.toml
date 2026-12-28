@@ -741,9 +741,9 @@ sted = [
   "kjerne/spor/frist/format.ts:dagerILaget",
   "kjerne/spor/frist/format.ts:kontrollerUtregningenIFristen",
 ]
-belegg = ["VS-U88 punkt 16", "NS 8407 punkt 33.4", "MM-U2", "VS-U163"]
+belegg = ["VS-U88 punkt 16", "NS 8407 punkt 33.4", "MM-U2", "VS-U163", "VS-U169"]
 utfall = "med videre"
-endring = "Dagene er 0 når byggherren ikke skriver noe annet, for innsigelsen kan gjelde bare noen av dagene (VS-U163 punkt 3 og 5). Hvert tall forutsetter at også alle de neste standpunktene fører fram."
+endring = "Dagene er 0 når byggherren ikke skriver noe annet, for innsigelsen kan gjelde bare noen av dagene (VS-U163 punkt 3 og 5). Hvert tall forutsetter at også alle de neste standpunktene fører fram. Innsigelsene etter punkt 33.4 og 33.6.2 har ett felles tall per frist (VS-U169)."
 dekning = "delvis"
 i_det_nye = "Journalen og leseren: tapGirNull og delerStaar. Prøven og leseren godtar dager når varselet etter 33.4 kom for sent."
 tema = ["journalen og formatet"]
@@ -1571,9 +1571,9 @@ sted = [
   "kjerne/spor/frist/tekst.ts:fristraden",
   "kjerne/spor/frist/tekst.ts:fristsvarene",
 ]
-belegg = ["LV-U108", "VS-U88 punkt 1", "VS-U163"]
+belegg = ["LV-U108", "VS-U88 punkt 1", "VS-U163", "VS-U169"]
 utfall = "med videre"
-endring = "Brevet viser hvert tall byggherren oppgir, også etter punkt 33.4 og 33.6.2 (VS-U146 om LV-U108 og VS-U163 punkt 3 og 5)."
+endring = "Brevet viser hvert tall byggherren oppgir, også etter punkt 33.4 og 33.6.2 (VS-U146 om LV-U108 og VS-U163 punkt 3 og 5). Punkt 33.4 og 33.6.2 har ett felles tall per frist (VS-U169)."
 dekning = "prøven"
 i_det_nye = "fristsvaret viser hvert tall og delene."
 dekker = ["M:F3163d", "M:F3163f", "M:F3163i"]

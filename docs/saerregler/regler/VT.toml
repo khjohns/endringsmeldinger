@@ -1334,8 +1334,9 @@ sted = [
   "kjerne/spor/vederlag/tekst.ts:varselruten",
   "kjerne/spor/vederlag/tekst.ts:svartabellen",
 ]
-belegg = ["LV-U108", "VS-U146 punkt 15", "OV-U89 punkt 8"]
+belegg = ["LV-U108", "VS-U146 punkt 15", "OV-U89 punkt 8", "LV-U122"]
 utfall = "med videre"
+endring = "Oversikten viser ett beløp per kravpost og viser med stjerne til det andre beløpet ved kravposten (LV-U122)."
 dekning = "prøven"
 i_det_nye = "svardelen: ett beløp for hvert ledd, og summen av det første."
 dekker = ["M:F2337g"]

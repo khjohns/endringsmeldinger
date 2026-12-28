@@ -21185,6 +21185,53 @@ tekst = '''
 Godtar totalentreprenøren innsigelsen etter punkt 32.2, er saken avsluttet, også når byggherren ellers er enig i forholdet eller frafaller pålegget. Kravene i saken faller bort. Vil totalentreprenøren ta forholdet opp igjen, starter de en ny sak.'''
 forkastet = true
 
+[[gruppe.vedtak]]
+id = "VS-U169"
+dato = 2026-12-27
+hvem = "oppdragsgiver"
+kilde = ["#3631"]
+klasse = "vedtak"
+designdel = '''
+Skjemaet viser feltet bare når byggherren velger «Endre».'''
+sporsmal = '''
+Ordlyden til godkjenning i [8117555631](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8117555631): «Tallet når kravet er tapt.» Bakgrunnen står i [8117230091](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8117230091). Spørsmålet «Skal ett felles felt bak «Endre» gjelde også for fristen?» og svaret «1. ja» står i [8117287109](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8117287109).'''
+valgt = "Godkjenner"
+svar = '''
+Oppdragsgiver 27.12, ordrett: «Godkjenner.» ([8117555631](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8117555631)).'''
+forhold = [
+  { art = "endrer", vedtak = "vs-u165" },
+]
+folge = '''
+[Tabellen](../vedtaksregister/varslene-2026-12-25/tabeller.md#formelen) viser tilfellene. Vedtaksteksten gjelder ved motstrid.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Godkjenner"
+tekst = '''
+**Tallet når kravet er tapt.** Innsigelser som gjør at hele kravet er tapt hvis de fører fram, har ett felles tall for hver kravpost eller frist. Det gjelder punkt 34.1.2 i vederlaget og punkt 33.4 og 33.6.2 i fristen. Tallet er 0 når byggherren ikke skriver noe. Skjemaet viser feltet bare når byggherren velger «Endre». Innsigelser som bare begrenser kravet, har fortsatt hvert sitt tall. Tallet gjelder bare innsigelser mot varslene. Byggherren skriver ikke noe eget tall for forholdet. Er forholdet ikke besvart, avslått eller varslet for sent, gjelder alle tallene bare hvis forholdet gir grunnlag for kravet, og brevet sier det én gang.'''
+
+[[gruppe.vedtak]]
+id = "VS-U170"
+dato = 2026-12-27
+hvem = "oppdragsgiver"
+kilde = ["#3631"]
+klasse = "vedtak"
+sporsmal = '''
+Spørsmål fra reviewet i [8117888298](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8117888298), ordrett: «1. Et dokument med varsel etter punkt 32.2 ligger alt i saken. Må den første påberopelsen si om den bygger på det eller selv er varselet?»'''
+valgt = "Ja"
+svar = '''
+Oppdragsgiver 27.12, ordrett: «Ja enig i anbefalingene» ([8117888298](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8117888298)).'''
+forhold = [
+  { art = "utvider", vedtak = "vs-u146" },
+]
+folge = '''
+Utvider VS-U146 punkt 9.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Ja"
+anbefalt = true
+tekst = '''
+Et dokument med varsel etter punkt 32.2 ligger alt i saken. Må den første påberopelsen si om den bygger på det eller selv er varselet? Ja. Ellers kan innsigelsen gjelde feil dato uten at noen har valgt det. For kravene gjelder det alt (VS-U146 punkt 9)'''
+
 [[gruppe]]
 tittel = "Endringsordre og forsering"
 etter = '''
@@ -40148,6 +40195,105 @@ navn = "ja"
 tekst = '''
 Retter totalentreprenøren datoen for et varsel svaret bygger på, går svaret tilbake til saksbehandleren, som når kravet er endret.'''
 
+[[gruppe.vedtak]]
+id = "GFK-U51"
+dato = 2026-12-27
+hvem = "oppdragsgiver"
+kilde = ["#3631"]
+klasse = "vedtak"
+sporsmal = '''
+Spørsmål fra reviewet i [8131639419](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8131639419), ordrett: «1. Skal rettet dato for når totalentreprenøren ble klar over forholdet, også stoppe et ventende svar på vederlaget eller fristen?»'''
+valgt = "Ja"
+svar = '''
+Oppdragsgiver 27.12, ordrett: «Ja, nei, enig. Alle tre spørsmål som du anbefaler.» ([8131639419](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8131639419)).'''
+forhold = [
+  { art = "presiserer", vedtak = "gfk-u50" },
+]
+folge = '''
+Gjelder svar på varselet etter punkt 34.1.2 og 33.4, og på krav som bygger på dem. Datoen pålegget ble mottatt, stopper bare svaret på forholdet. Presiserer GFK-U50. Svar 1 står ved lag etter [8145555815](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8145555815).'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Ja"
+anbefalt = true
+tekst = '''
+Skal rettet dato for når totalentreprenøren ble klar over forholdet, også stoppe et ventende svar på vederlaget eller fristen? Ja, når varselet vurderes mot den datoen. Svaret går tilbake til saksbehandleren'''
+
+[[gruppe.vedtak]]
+id = "GFK-U52"
+dato = 2026-12-27
+hvem = "oppdragsgiver"
+kilde = ["#3631"]
+klasse = "vedtak"
+sporsmal = '''
+Spørsmål fra reviewet i [8131639419](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8131639419), ordrett: «3. Hva skal skje med et ventende vederlagssvar som viser til byggherrens svar utenfor løsningen, når forholdet besvares i løsningen?»'''
+valgt = "enig"
+svar = '''
+Oppdragsgiver 27.12, ordrett: «Ja, nei, enig. Alle tre spørsmål som du anbefaler.» ([8131639419](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8131639419)).'''
+forhold = [
+  { art = "snevrer inn", vedtak = "gfk-u49" },
+]
+folge = '''
+Svar 3 står ved lag etter [8145555815](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8145555815).'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "enig"
+anbefalt = true
+tekst = '''
+Hva skal skje med et ventende vederlagssvar som viser til byggherrens svar utenfor løsningen, når forholdet besvares i løsningen? Svaret stoppes som i dag, og saksbehandleren tar bort henvisningen'''
+
+[[gruppe.vedtak]]
+id = "GFK-U53"
+dato = 2026-12-28
+hvem = "oppdragsgiver"
+kilde = ["#3631"]
+klasse = "vedtak"
+sporsmal = '''
+Spørsmålet i [8145555815](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8145555815), ordrett: «Mitt spørsmål til deg er derfor bare om du godkjenner de seks punktene i det foreslåtte vedtaket. Da mener jeg vi kan gå videre til retting uten enda en arkitekturutredning.»'''
+valgt = "Vi gjør det slik"
+svar = '''
+Oppdragsgiver 28.12, ordrett: «Vi gjør det slik.» ([8145555815](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8145555815)).'''
+forhold = [
+  { art = "presiserer", vedtak = "gfk-u49" },
+  { art = "presiserer", vedtak = "gfk-u50" },
+  { art = "bygger på", vedtak = "gfk-u51" },
+]
+folge = '''
+Varig stopp (alternativ A) erstatter svar 2 i [den tidligere avklaringen](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8131639419). Svar 1 og 3 gjelder fortsatt. Begynner et krav å bygge på et varsel mens svaret på varselet venter, stopper framleggingen selv om kravet senere trekkes. Heller ikke bytte tilbake, retting tilbake eller gjenbruk av en trukket kravpost åpner framleggingen igjen. VS-U146 punkt 12 gjelder fortsatt for nye svar.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Vi gjør det slik"
+tekst = '''
+1. Endrer totalentreprenøren grunnlaget for et svar som venter på godkjenning, må saksbehandleren vurdere svaret og legge det fram på nytt.
+2. Grunnlaget omfatter kravet svaret gjelder, varslene det bygger på og datoopplysningene som inngår i vurderingen av varslingen. En relevant datoopplysning kan også legges til, fjernes eller erstattes med en annen type datoopplysning.
+3. Har byggherren tatt stilling til varslingen, gjelder regelen både når byggherren har gjort en innsigelse gjeldende og når byggherren uttrykkelig har valgt «Ingen innsigelse». Det gjelder også når varsling etter den aktuelle bestemmelsen i utgangspunktet ikke kreves.
+4. Godtar totalentreprenøren et tidligere svar mens en revisjon av det samme svaret venter på godkjenning, må revisjonen legges fram på nytt, uavhengig av beløpet eller antallet dager.
+5. En endring som krever ny framlegging, får denne virkningen selv om den senere gjøres om eller kravet trekkes. Saksbehandleren beholder utkastet og får vite hvorfor svaret må vurderes på nytt.
+6. Handlinger som ikke berører grunnlaget for svaret, stopper ikke godkjenningen. Byggherrens egne brev behandles fortsatt etter GFK-U49.'''
+
+[[gruppe.vedtak]]
+id = "GFK-U54"
+dato = 2026-12-28
+hvem = "oppdragsgiver"
+kilde = ["#3631"]
+klasse = "vedtak"
+sporsmal = '''
+Fullmakt etter godtatt innsigelse etter punkt 32.2 (alternativ B, steg 5). Temaet er gjengitt som i [8145555815](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8145555815). Spørsmålet er ikke gjengitt ordrett der.'''
+valgt = "B"
+svar = '''
+Alternativ B, meldt i [8145555815](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8145555815) under «Til vedtaksføringen». Oppdragsgivers egne ord er ikke gjengitt der.'''
+forhold = [
+  { art = "presiserer", vedtak = "gfk-u29" },
+  { art = "bygger på", vedtak = "gfk-u41" },
+  { art = "bygger på", vedtak = "vs-u168" },
+]
+folge = '''
+Presiserer GFK-U29 punkt 2. Se [GFK-U34](#gfk-u34) punkt 1 og E2 om «hele kjeden».'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Fullmakt etter godtatt innsigelse etter punkt 32.2. Er saken fortsatt åpen, er verdien av et krav som falt bort med innsigelsen, ukjent til nytt krav er sendt. Godkjenner byggherren forholdet i mellomtiden, kreves hele fullmaktskjeden. Dette gjelder både vederlaget og fristen.'''
+
 [[gruppe]]
 tittel = "Kontrakt, API og saksopprettelse"
 etter = '''
@@ -50682,6 +50828,81 @@ navn = "Merkingen og ID-en"
 tekst = '''
 Merkingen og ID-en.'''
 forkastet = true
+
+[[gruppe.vedtak]]
+id = "LV-U122"
+dato = 2026-12-27
+hvem = "oppdragsgiver"
+kilde = ["#3631"]
+klasse = "vedtak"
+designdel = '''
+Plasseringen av vilkåret og beløpene og henvisningen med stjerne.'''
+sporsmal = '''
+Ordlyden til godkjenning i [8117555631](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8117555631): «Formen på svarbrevet.» Bakgrunnen står i [8117230091](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8117230091).'''
+valgt = "Godkjenner"
+svar = '''
+Oppdragsgiver 27.12, ordrett: «Godkjenner.» ([8117555631](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8117555631)).'''
+forhold = [
+  { art = "endrer", vedtak = "lv-u97" },
+  { art = "bygger på", vedtak = "ov-u155" },
+]
+folge = '''
+Endrer LV-U97 punkt 2.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Godkjenner"
+tekst = '''
+**Formen på svarbrevet.** Brevet sier én gang hvilke deler som bare gjelder hvis innsigelsen ikke fører frem. Oversikten viser ett beløp for hver kravpost, med vilkåret i overskriften, og summen. Har byggherren oppgitt et annet beløp for en kravpost, står det ved kravposten, og oversikten viser til det med stjerne. Brevet skriver ikke 0 kr der byggherren ikke har oppgitt noe beløp.'''
+
+[[gruppe.vedtak]]
+id = "LV-U123"
+dato = 2026-12-27
+hvem = "oppdragsgiver"
+kilde = ["#3631"]
+klasse = "vedtak"
+sporsmal = '''
+Spørsmål fra reviewet i [8117888298](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8117888298), ordrett: «2. Skal brevet som trekker påberopelsen, si at saken er avsluttet, og hvilket krav som faller bort?»'''
+valgt = "Ja"
+svar = '''
+Oppdragsgiver 27.12, ordrett: «Ja enig i anbefalingene» ([8117888298](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8117888298)).'''
+forhold = [
+  { art = "utvider", vedtak = "lv-u84" },
+  { art = "bygger på", vedtak = "ov-u151" },
+]
+folge = '''
+Utvider LV-U84 punkt 10.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Ja"
+anbefalt = true
+tekst = '''
+Skal brevet som trekker påberopelsen, si at saken er avsluttet, og hvilket krav som faller bort? Ja, som når avslaget godtas'''
+
+[[gruppe.vedtak]]
+id = "LV-U124"
+dato = 2026-12-27
+hvem = "oppdragsgiver"
+kilde = ["#3631"]
+klasse = "vedtak"
+designdel = '''
+Den konkrete ordlyden i godtakelsesbrevet.'''
+sporsmal = '''
+Spørsmål fra reviewet i [8117888298](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8117888298), ordrett: «3. Skal godtakelsesbrevet si «Kravet er tapt» i stedet for «Godtatt: 0 kr» når kravet er tapt og byggherren ikke har oppgitt noe tall?»'''
+valgt = "Ja"
+svar = '''
+Oppdragsgiver 27.12, ordrett: «Ja enig i anbefalingene» ([8117888298](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8117888298)).'''
+forhold = [
+  { art = "presiserer", vedtak = "lv-u84" },
+  { art = "utvider", vedtak = "lv-u108" },
+]
+folge = '''
+Presiserer LV-U84 punkt 17. Med et oppgitt tall står tallet.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Ja"
+anbefalt = true
+tekst = '''
+Skal godtakelsesbrevet si «Kravet er tapt» i stedet for «Godtatt: 0 kr» når kravet er tapt og byggherren ikke har oppgitt noe tall? Ja, som i svarbrevet'''
 
 [[gruppe.vedtak]]
 id = "GR-U46"
