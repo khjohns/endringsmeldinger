@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   forhold,
   svarMedForhold,
+  uavklartOppgjoer,
   varselbytte,
   svarVederlag,
   svikt,
@@ -346,8 +347,12 @@ it.each(['Falt bort', 'Trukket'])(
       .celle(v.grupper[0]!.rader[0]!, 'krevdVederlag', 'alle')
       .flatMap((x) => [x.tekst, ...x.linjer.map((l) => l.tekst)])
       .join(' ');
-    for (const flate of [side, [celle.tekst, celle.merknad].join(' '), rapport]) {
-      expect.soft(flate).toMatch(new RegExp(stilling, 'i'));
+    for (const [navn, flate] of Object.entries({
+      side,
+      saksliste: [celle.tekst, celle.merknad].join(' '),
+      rapport,
+    })) {
+      expect.soft(flate, navn).toMatch(new RegExp(stilling, 'i'));
       expect.soft(flate).not.toMatch(/ikke sendt/i);
     }
   }
@@ -369,6 +374,35 @@ function lagRapport(s: Sak) {
     )
   );
 }
+it('rapporten skiller uavklart oppgjørsform fra godkjent (VS-U158)', () => {
+  const { s } = uavklartOppgjoer();
+  expect(rapporttekst(s)).toContain('Oppgjørsformen for P1 er uavklart');
+  expect(rapporttekst(s)).not.toMatch(/godkjent|uten beløp/i);
+});
+
+it.each(TILBUDSTILFELLER)('rapporten skiller tap fra venting når $navn (OV-U154)', (tilfelle) => {
+  const { s } = tilbudsforloep(tilfelle);
+  const svar = rapporttekst(s);
+  expect(svar).toContain('100 000 kr');
+  if (tilfelle.navn === 'taket står igjen') expect(svar).toContain('Arbeidet med taket');
+  if (!tilfelle.venter) {
+    expect(svar).not.toContain('Oppgjørsformen for P1 er avslått');
+    expect(svar).toMatch(/tilbud for P1 hvis innsigelsen etter punkt 34\.1\.2 ikke fører frem/);
+  }
+  expect(svar.includes('Kravet i P1 er tapt')).toBe(!tilfelle.venter);
+  expect(svar.match(/P1 venter på tilbud/g) ?? []).toHaveLength(tilfelle.venter ? 1 : 0);
+});
+
+it('rapporten viser alle beløp med vilkår per post (VS-U165)', () => {
+  const { s } = flereInnsigelser();
+  const svar = rapporttekst(s);
+  expect(svar).toMatch(/P1.*0 kr.*34\.1\.2/);
+  expect(svar).toMatch(/P1.*40 000 kr.*34\.1\.3/);
+  expect(svar).toMatch(/P1.*100 000 kr/);
+  expect(svar).toContain('P2 80 000 kr');
+  expect(svar).not.toMatch(/tapt/i);
+});
+
 function rapporttekst(s: Sak) {
   const v = lagRapport(s);
   return v
@@ -389,6 +423,8 @@ for (const resultat of ['godkjent', 'ubesvart', 'avslaatt', 'for_sent']) {
       .toContain('125 000');
     const side = visOversikt(s);
     const svar = rapporttekst(s);
+    if (resultat === 'ubesvart' && iTide)
+      expect(svar).toBe('100 000 kr Svaret gjelder bare dersom forholdet gir grunnlag for kravet.');
     for (const visning of [side, svar]) {
       expect.soft(visning).toContain('100 000 kr');
       expect

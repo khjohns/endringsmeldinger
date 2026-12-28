@@ -8,10 +8,10 @@ import { enighetenVises, slikDenVises } from '../../utledning/slikdenvises.ts';
 import { postlisten, type Paaberopt, type Vederlagspost } from './frysing.ts';
 import { posteneUtenFastBeloep } from './tekst.ts';
 import { beloep, NULL_OERE, type Oere, tilTall } from '../../regler/beloep.ts';
-import { girIkkeOppgjoer } from '../../regler/vederlag.ts';
+import { besvarteKravposter } from './utledning.ts';
 import type { Vederlagsresultat } from '../../regler/typer.ts';
 import { varselEtter3412KrevesIkke } from '../../utledning/gjeldende.ts';
-import { lageneISvaret, standpunktetErSubsidiaert } from '../../utledning/predikater.ts';
+import { standpunktetErSubsidiaert } from '../../utledning/predikater.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import type {
   EnighetIRapporten,
@@ -23,6 +23,7 @@ import {
   beloepeneILagene,
   fasteBeloepIKravet,
   fasteBeloepISvaret,
+  harKrevdTilbud,
   kravposterI,
   utregningIVederlaget,
   venterPaaTilbud,
@@ -32,9 +33,9 @@ import {
   etterBeregningsregel,
   type Beregningsregel,
   type Formutfall,
-  type Krav,
   type Part,
   type Svar,
+  type Vederlagsledd,
 } from '../../typer.ts';
 import { lagFraForholdet } from '../forhold/frysing.ts';
 
@@ -241,9 +242,8 @@ export function vederlagetISakslisten(u: Utledning): VederlagetISakslisten {
 }
 
 /**
- * Det byggherren godkjenner i ett lag i svaret på vederlaget. `antall_uten_fast_beloep` er kravpostene med en godkjent
- * oppgjørsform uten beløp. De to andre gruppene er betegnelsene på kravposter som heller ikke har et beløp i laget,
- * og hver kravpost står i bare én av dem.
+ * Summen i rapporten og regnearket. Bare godkjente oppgjørsformer uten beløp teller i
+ * `antall_uten_fast_beloep`. Et tapt krav om fast sum bidrar med null i summen (VS-U164).
  */
 export interface Vederlagslaget extends Beloepene {
   resultat: Vederlagsresultat;
@@ -251,17 +251,22 @@ export interface Vederlagslaget extends Beloepene {
   venter_paa_tilbud?: string[];
   /** Byggherren avslår oppgjørsformen, uten å mene en annen eller kreve tilbud. */
   avslaatt_oppgjoersform?: string[];
+  avslaatt_justering?: string[];
+  uavklart_oppgjoersform?: string[];
+  /** Tilbud kreves bare hvis innsigelsen om tap ikke fører frem (#3560, svar 8 A). */
+  betinget_tilbud?: string[];
+  tapt?: string[];
 }
 
 /** Kravet, svaret og enighetene om vederlaget i rapporten (#3098, U-6 og U-7 i BF-53). */
 export interface VederlagetIRapporten {
   /** `uten_fast_beloep` er oppgjørsformen for hver kravpost uten fast beløp, i kravets rekkefølge. */
   krav: (Beloepene & { uten_fast_beloep: Beregningsregel[] }) | null;
-  /**
-   * Det byggherren godkjenner prinsipalt, og om ingen påberopelse fører fram. Avviser byggherren
-   * forholdet, er det prinsipale at vederlaget avslås. `subsidiaert` er `null` når svaret ikke har
-   * et subsidiært standpunkt.
-   */
+  /** GR-U34 og GR-U48. Forbeholdet gjelder hele svaret. */
+  svar_betinget?: 'ubesvart' | 'avvist';
+  /** VS-U165. Summene alene viser ikke hva hvert vilkår betyr for den enkelte posten. */
+  svarposter?: { post: string; ledd: Vederlagsledd[]; venter: boolean; betinget_tilbud: boolean }[];
+  /** Summene med og uten innsigelsene, etter leddene i hver kravpost. */
   svar: { prinsipalt: Vederlagslaget; subsidiaert: Vederlagslaget | null } | null;
   /**
    * De registrerte enighetene, om det gjeldende svaret først. `virkning` er `null` for en enighet om
@@ -270,42 +275,80 @@ export interface VederlagetIRapporten {
   enigheter: (BeloepeneIEnigheten & { virkning: Enighetsvirkning | null })[];
 }
 
-/** Kravpostene i ett lag i svaret: summen av de faste beløpene, og de som ikke har et (`Vederlagslaget`). */
-function kravposteneILaget(svar: Svar, krav: Krav, lag: 0 | -1): Omit<Vederlagslaget, 'resultat'> {
+function oppsummerKravpostene(
+  poster: (ReturnType<typeof besvarteKravposter>[number] & { betingetTilbud: boolean })[],
+  ledd: 0 | -1,
+  resultat: Vederlagsresultat
+): Vederlagslaget {
   const faste: Oere[] = [];
   const venter: string[] = [];
   const avslaatt: string[] = [];
+  const tilbud: string[] = [];
+  const justering: string[] = [];
+  const uavklart: string[] = [];
+  const tapt: string[] = [];
   let uten = 0;
-  for (const p of utregningIVederlaget(svar.utregning).poster) {
-    const iLaget = p.lag.at(lag);
-    const post = kravposterI(krav).find((x) => x.id === p.gjelder)!;
-    if (iLaget?.beloep != null) faste.push(beloep(iLaget.beloep)!);
-    else if (venterPaaTilbud(svar, post.id)) venter.push(post.betegnelse);
-    else if (girIkkeOppgjoer(iLaget?.oppgjoer)) avslaatt.push(post.betegnelse);
+  for (const { post, svar, betingetTilbud } of poster) {
+    const { betegnelse } = post;
+    const valgt = svar.ledd.at(ledd)!;
+    if (svar.venter) venter.push(betegnelse);
+    else if (svar.tapt && ledd === 0) {
+      tapt.push(betegnelse);
+      if ('beloep' in svar.godtatt) faste.push(NULL_OERE);
+    } else if (betingetTilbud) tilbud.push(betegnelse);
+    else if (valgt.beloep !== undefined) faste.push(beloep(valgt.beloep)!);
+    else if (valgt.foererFram.includes('avslag')) justering.push(betegnelse);
+    else if (valgt.oppgjoer.form === 'ikke_sagt') uavklart.push(betegnelse);
+    else if (valgt.oppgjoer.form === 'avslaatt') avslaatt.push(betegnelse);
     else uten++;
   }
   return {
+    resultat,
     ...beloepene({
       sum: faste.length ? faste.reduce((a, b) => a + b, NULL_OERE) : null,
       utenFastBeloep: uten,
     }),
     ...(venter.length ? { venter_paa_tilbud: venter } : {}),
     ...(avslaatt.length ? { avslaatt_oppgjoersform: avslaatt } : {}),
+    ...(tilbud.length ? { betinget_tilbud: tilbud } : {}),
+    ...(justering.length ? { avslaatt_justering: justering } : {}),
+    ...(uavklart.length ? { uavklart_oppgjoersform: uavklart } : {}),
+    ...(tapt.length ? { tapt } : {}),
   };
 }
 
-function vederlagssvaretIRapporten(u: Utledning): VederlagetIRapporten['svar'] {
-  const { gjeldendeSvar: svar, krav: kravene } = slikDenVises(u).spor.vederlag;
-  const krav = kravene.find((k) => k.id === svar?.gjelder);
-  if (!krav || !svar?.standpunkter.some((s) => s.art === 'beloep')) return null;
-  const { resultat, subsidiaert_resultat: iSisteLag } = utregningIVederlaget(svar.utregning);
-  return lageneISvaret<Vederlagslaget>(
-    u,
-    'vederlag',
-    { resultat, ...kravposteneILaget(svar, krav, 0) },
-    iSisteLag ? { resultat: iSisteLag, ...kravposteneILaget(svar, krav, -1) } : null,
-    { resultat: 'avslaatt', beloep: 0, antall_uten_fast_beloep: 0 }
-  );
+function vederlagssvaretIRapporten(
+  u: Utledning
+): Pick<VederlagetIRapporten, 'svar' | 'svar_betinget' | 'svarposter'> {
+  const svar = u.spor.vederlag.gjeldendeSvar;
+  if (!svar) return { svar: null };
+  const poster = besvarteKravposter(u, svar).map((p) => ({
+    ...p,
+    betingetTilbud: p.svar.tapt && harKrevdTilbud(svar, p.post.id),
+  }));
+  const { resultat, subsidiaert_resultat: sisteResultat } = utregningIVederlaget(svar.utregning);
+  const foerste = oppsummerKravpostene(poster, 0, resultat);
+  const siste = sisteResultat ? oppsummerKravpostene(poster, -1, sisteResultat) : null;
+  const svarposter = poster.map(({ post, svar, betingetTilbud }) => ({
+    post: post.betegnelse,
+    ledd: svar.ledd,
+    venter: svar.venter,
+    betinget_tilbud: betingetTilbud,
+  }));
+  if (u.forholdAvklart) return { svarposter, svar: { prinsipalt: foerste, subsidiaert: siste } };
+  const besvart = u.spor.forhold.gjeldendeSvar !== null;
+  return {
+    svarposter,
+    svar_betinget: besvart ? 'avvist' : 'ubesvart',
+    svar: {
+      prinsipalt: {
+        resultat: besvart ? 'avslaatt' : resultat,
+        beloep: besvart && foerste.beloep !== null ? 0 : null,
+        antall_uten_fast_beloep: 0,
+      },
+      subsidiaert: siste ?? foerste,
+    },
+  };
 }
 
 export function vederlagetIRapporten(
@@ -321,7 +364,7 @@ export function vederlagetIRapporten(
         etterBeregningsregel(p) ? [p.oppgjoersform] : []
       ),
     },
-    svar: vederlagssvaretIRapporten(u),
+    ...vederlagssvaretIRapporten(u),
     enigheter: enigheter.flatMap(
       ({ enighet, kravet, virkning }) => enighetenIVederlaget(u, enighet, [kravet], virkning) ?? []
     ),

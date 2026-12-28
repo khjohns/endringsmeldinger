@@ -18,6 +18,8 @@ import { harVarselEllerKrav } from '#lib/kjernesak/kontekst.svelte.ts';
 import { kroner, sakensKode } from '#lib/kjernesak/endringsordre.ts';
 import {
   AVSLAGET_GODTATT,
+  posteneMedVilkaar,
+  FORBEHOLD_OM_FORHOLDET,
   bestridtOmVederlaget,
   forholdssvaret,
   omEnigheten,
@@ -187,18 +189,21 @@ function beloepet(
   };
 }
 
-function vederlagslaget(lag: NonNullable<Koerad['vederlag']['svar']>['prinsipalt']) {
-  if (lag.resultat === 'avslaatt') return { tekst: RESULTAT.avslaatt, under: [] };
+function vederlagslaget(
+  lag: NonNullable<Koerad['vederlag']['svar']>['prinsipalt'],
+  avvist: boolean
+) {
   const { tekst, uten } = beloepet(lag.beloep, lag.antall_uten_fast_beloep, RESULTAT[lag.resultat]);
-  // OV-U115 punkt 5a: kravpostene uten beløp står i hver sin gruppe (`Vederlagslaget`).
-  return {
-    tekst,
-    under: [
-      uten,
-      lag.venter_paa_tilbud && T.venterPaaTilbud(lag.venter_paa_tilbud),
-      lag.avslaatt_oppgjoersform && T.avslaattOppgjoersform(lag.avslaatt_oppgjoersform),
-    ],
-  };
+  const detaljer = [
+    uten,
+    lag.venter_paa_tilbud && T.venterPaaTilbud(lag.venter_paa_tilbud),
+    lag.avslaatt_oppgjoersform && T.avslaattOppgjoersform(lag.avslaatt_oppgjoersform),
+  ].filter((s): s is string => !!s);
+  if (lag.beloep === null && !lag.antall_uten_fast_beloep && detaljer.length) return detaljer;
+  const hovedtekst = lag.resultat === 'avslaatt' ? RESULTAT.avslaatt : tekst;
+  return avvist && lag.beloep !== null
+    ? [RESULTAT.avslaatt, T.subsidiaert(hovedtekst), ...detaljer]
+    : [hovedtekst, ...detaljer];
 }
 
 const fristlaget = ({
@@ -325,6 +330,11 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
   function stillingen(koe: Koerad, spor: 'vederlag' | 'frist', valg: Visningsvalg): Linje[] {
     const { stilling } = koe[spor];
     if (stilling === 'trukket') return [merke(T.trukket)];
+    if (
+      spor === 'vederlag' &&
+      (stilling === 'avslaget_paa_forholdet_godtatt' || stilling === 'paaberopelsen_trukket')
+    )
+      return [merke(T.faltBort)];
     if (stilling === 'falt_bort') return [merke(T.faltBort)];
     if (stilling !== 'bestrider') return [];
     return [
@@ -368,18 +378,16 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
     const { svar, uten_svar } = vederlag;
     if (uten_svar) return [utenSvarverdi(vederlag, uten_svar)];
     if (!svar) return [];
-    const prinsipalt = vederlagslaget(svar.prinsipalt);
-    const subsidiaert = svar.subsidiaert && vederlagslaget(svar.subsidiaert);
-    return [
-      {
-        tekst: prinsipalt.tekst,
-        linjer: linjer(
-          ...prinsipalt.under,
-          subsidiaert && T.subsidiaert(subsidiaert.tekst),
-          ...(subsidiaert?.under ?? [])
-        ),
-      },
-    ];
+    const betinget = vederlag.svar_betinget;
+    const medVilkaar = posteneMedVilkaar(vederlag);
+    const innhold = medVilkaar
+      ? medVilkaar.map((l) => l.tekst)
+      : vederlagslaget(
+          betinget && svar.subsidiaert ? svar.subsidiaert : svar.prinsipalt,
+          betinget === 'avvist'
+        );
+    if (betinget) innhold.push(FORBEHOLD_OM_FORHOLDET);
+    return [{ tekst: innhold[0]!, linjer: linjer(...innhold.slice(1)) }];
   }
 
   const enighetVederlag = ({ vederlag }: Koerad): Verdi[] =>

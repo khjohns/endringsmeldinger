@@ -144,7 +144,13 @@ describe('rapportsiden (BF-53)', () => {
   });
 
   it('det subsidiære standpunktet står under det prinsipale, og fristene står hver for seg (U-6, U-7)', () => {
-    expect(cellen('KOE-8', 'svarVederlag')).toEqual([['Avslått', 'Subsidiært 860 000 kr']]);
+    expect(cellen('KOE-8', 'svarVederlag')).toEqual([
+      [
+        'Avslått',
+        'Subsidiært 860 000 kr',
+        'Svaret gjelder bare dersom forholdet gir grunnlag for kravet.',
+      ],
+    ]);
     expect(cellen('KOE-8', 'svarFrist')).toEqual([['Avslått', 'Subsidiært 6 dager']]);
     expect(cellen('KOE-4', 'krevdFrist').map(([dager]) => dager)).toEqual(['15 dager', '5 dager']);
   });

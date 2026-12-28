@@ -5,7 +5,10 @@
  */
 
 import type { Hovedkategori } from '../../../kjerne/regler/typer.ts';
-import type { Sakskode, StaaendePost } from '../../../kjerne/typer.ts';
+import { kroner } from '../../../kjerne/frosset/tekst.ts';
+import { VEDERLAGET_I_BLANKETTEN as BLANKETT } from '../../../kjerne/spor/vederlag/ordlyd.ts';
+import { oppgjoerstekst } from '../../../kjerne/spor/vederlag/tekst.ts';
+import type { Sakskode, StaaendePost, Vederlagsledd } from '../../../kjerne/typer.ts';
 import type {
   Koerad,
   Rapporten,
@@ -42,6 +45,59 @@ export const SVAR_I_DOKUMENT = 'Svar i et dokument';
 export const VARSEL_ELLER_KRAV_I_DOKUMENT = 'Varsel eller krav i et dokument';
 export const utenSvarteksten = ({ i_dokument }: { i_dokument: IDokument }): string =>
   i_dokument.svar ? SVAR_I_DOKUMENT : SVAR_IKKE_REGISTRERT;
+
+export const FORBEHOLD_OM_FORHOLDET =
+  'Svaret gjelder bare dersom forholdet gir grunnlag for kravet.';
+
+type Svarpost = NonNullable<Koerad['vederlag']['svarposter']>[number];
+
+function postensOppgjoer({ post, betinget_tilbud }: Svarpost, ledd: Vederlagsledd): string {
+  if (ledd.beloep !== undefined) return `${post} ${kroner(ledd.beloep)}`;
+  switch (ledd.oppgjoer.form) {
+    case 'tapt':
+      return `Kravet i ${post} er tapt`;
+    case 'ikke_sagt':
+      return `Oppgjørsformen for ${post} er uavklart`;
+    case 'avslaatt':
+      return betinget_tilbud
+        ? `Byggherren krever tilbud for ${post}`
+        : `Oppgjørsformen for ${post} er avslått`;
+    default:
+      return `${post} ${oppgjoerstekst(ledd.oppgjoer)}`;
+  }
+}
+
+interface Svarlinje {
+  tekst: string;
+  subsidiaert: boolean;
+  venter?: true;
+}
+
+/** VS-U165 og #3631. Behold også like beløp med ulike vilkår. I Excel har ventingen egen kolonne. */
+export function posteneMedVilkaar({
+  svarposter,
+  svar_betinget,
+}: Koerad['vederlag']): Svarlinje[] | null {
+  if (!svarposter?.some((p) => p.ledd.length > 1)) return null;
+  return svarposter.flatMap((p): Svarlinje[] => {
+    if (p.venter) {
+      const rest = p.ledd[0]!.oppgjoer?.staar_igjen;
+      const subsidiaert = !!svar_betinget;
+      return [
+        { tekst: `${p.post} venter på tilbud`, subsidiaert, venter: true },
+        ...(rest ? [{ tekst: `${p.post} – ${BLANKETT.staarIgjen(rest)}`, subsidiaert }] : []),
+      ];
+    }
+    return p.ledd.map((del) => {
+      const vilkaar = BLANKETT.vilkaaret(del.foererIkkeFram, del.foererFram);
+      const tekst = postensOppgjoer(p, del);
+      return {
+        tekst: vilkaar ? `${tekst} hvis ${vilkaar}` : tekst,
+        subsidiaert: !!svar_betinget || del.foererIkkeFram.length > 0,
+      };
+    });
+  });
+}
 
 export const KAN_IKKE_REGNES = 'Kan ikke regnes';
 

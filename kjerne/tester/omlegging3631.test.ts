@@ -74,6 +74,8 @@ describe('Tilbud og tap (OV-U154, OV-U115 punkt 5a og 25, VS-U164)', () => {
         },
       },
     ]);
+    expect(v.svar?.prinsipalt.venter_paa_tilbud).toEqual(tilfelle.venter ? ['P1'] : undefined);
+    expect(v.svar?.prinsipalt.antall_uten_fast_beloep).toBe(0);
     expect(v.enigheter[0]).toMatchObject({ beloep: 100000 });
     expect(v.enigheter[0]?.venter_paa_tilbud).toEqual(tilfelle.venter ? ['P1'] : undefined);
     expect(sakslinjen(u).vederlag.enighet).toMatchObject({ beloep: 100000 });
@@ -347,6 +349,9 @@ for (const resultat of ['godkjent', 'ubesvart', 'avslaatt', 'for_sent']) {
       const rapport = rapporten([{ sakId: s.journal[0]!.sak_id, lest: u.journal, u }], '2026-10-31')
         .koene[0]!.vederlag;
       const aksept = tekst(godta(s));
+      expect
+        .soft(rapport.svar?.subsidiaert?.beloep ?? null)
+        .toBe(betinget || !iTide ? 100000 : null);
       expect.soft(sakslinjen(u).vederlag.svar?.subsidiaert).toBe(betinget || !iTide);
       expect.soft(rapport.svar?.prinsipalt.beloep === 100000).toBe(!betinget && iTide);
       for (const tekst of [brev, aksept])
