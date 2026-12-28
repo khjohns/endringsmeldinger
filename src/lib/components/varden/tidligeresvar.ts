@@ -6,7 +6,7 @@
  */
 import { etikett } from '#kjerne/frosset/byggeklosser.ts';
 import { betegnelsen, dageneILagene, innholdIFristen } from '#kjerne/spor/frist/format.ts';
-import { VEDERLAGET_I_BLANKETTEN } from '#kjerne/spor/vederlag/ordlyd.ts';
+import { VEDERLAGET_I_BLANKETTEN } from '#kjerne/innganger/blankett.ts';
 import { posteneIOversikten } from '#kjerne/spor/vederlag/tekst.ts';
 import type { Krav, Spor } from '#kjerne/typer.ts';
 import {

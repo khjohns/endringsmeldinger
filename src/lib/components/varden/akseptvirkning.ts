@@ -1,10 +1,9 @@
 /** Det totalentreprenøren blir enig i om vederlaget, lest av enigheten kjernen gir før aksepten sendes. */
 
-import { innsigelseneIGodtakelsen, oppgjoerstekst } from '#kjerne/spor/vederlag/tekst.ts';
-import { tilstandenIVederlaget } from '#kjerne/spor/vederlag/utledning.ts';
+import { innsigelseneIGodtakelsen, oppgjoerstekst } from '#kjerne/innganger/blankett.ts';
 import type { Krav } from '#kjerne/typer.ts';
 import type { Enighet, Utledning } from '#kjerne/utledning/typer.ts';
-import { vederlagetIEnigheten } from '#lib/kjernesak/kontekst.svelte.ts';
+import { tilstandenIVederlaget, vederlagetIEnigheten } from '#lib/kjernesak/kontekst.svelte.ts';
 import { kravposterUtenFastBeloep, type Brevet } from './lesing';
 import { SKJEMA, STILLING } from './tekster';
 

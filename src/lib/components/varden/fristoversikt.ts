@@ -7,7 +7,6 @@
  * gjeldende frist og dagene (G-4). Modulen avgjør ingenting selv.
  */
 
-import { virkningeneISvaret } from '#kjerne/frosset/byggeklosser.ts';
 import { sakensKode } from '#kjerne/format/brevet.ts';
 import { forlengetFrist } from '#kjerne/regler/hverdager.ts';
 import {
@@ -19,7 +18,7 @@ import {
   utregningIFristen,
 } from '#kjerne/spor/frist/format.ts';
 import type { Krav, Standpunkt } from '#kjerne/typer.ts';
-import { alleKravene, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
+import { alleKravene, slikDenVises, virkningeneISvaret } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Fristdato } from '#lib/kjernesak/brevtekst.ts';
 import { partstekstene } from './blanketten';

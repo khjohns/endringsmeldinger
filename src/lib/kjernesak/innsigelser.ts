@@ -9,6 +9,8 @@ import { innsigelseneVedVarslene } from '#kjerne/utledning/visning.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { betegnelsenPaa, navnetIBrevet } from './vederlagskrav.ts';
 
+export { endredeVarselstandpunkter } from '#kjerne/utledning/visning.ts';
+
 /** Det innsigelsen gjaldt: bare varselet, kravposten med et annet varsel, eller en annen kravpost. */
 export type InnsigelsenGjaldt = 'varselet' | 'annet_varsel' | 'annen_kravpost';
 

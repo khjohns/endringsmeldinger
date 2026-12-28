@@ -76,7 +76,11 @@ export {
 } from '#kjerne/spor/forhold/utledning.ts';
 export { varsleneSomKanVelges } from '#kjerne/utledning/visning.ts';
 /** Lagene svaret på forholdet opptar foran sporet i brevet med et svar (OV-U32). */
-export { forskyvningIBrevet } from '#kjerne/utledning/visning.ts';
+export {
+  forskyvningIBrevet,
+  grunnerFraForholdet,
+  virkningeneISvaret,
+} from '#kjerne/utledning/visning.ts';
 /** Brevenes del i hvert spor i brevtråden, med tilstanden og relasjonene, for Varden (#2560). */
 export { brevtraaden, type Brevtilstand, type BrevetISporet } from '#kjerne/utledning/visning.ts';
 /** Om et dokument har et varsel, et krav eller et svar i sporet, for saksruta, rapporten og sakslisten (OV-U150 punkt 4). */
@@ -98,7 +102,7 @@ export {
 } from '#kjerne/utledning/visning.ts';
 
 /** Beløpet i enigheten, og postene som står når kravet mot dem er avslått, for akseptskjemaet (EO-U73 ledd 1). */
-export { vederlagetIEnigheten } from '#kjerne/utledning/visning.ts';
+export { tilstandenIVederlaget, vederlagetIEnigheten } from '#kjerne/utledning/visning.ts';
 
 /** Om TE kan anse byggherrens avslag som pålegg om forsering, for Varden (FO-U1, #2120). */
 export { forseringKanVelges } from '#kjerne/utledning/visning.ts';
@@ -109,6 +113,7 @@ export {
   varsleneISporet,
   type VarselISporet,
   // Varslene om vederlagsjustering, også de gitt med kravet, for tidslinja (G-1 i BF-52).
+  varsleneForVederlagskravet,
   varsleneIVederlaget,
   type VarseletErGitt,
   type VarseletIVederlaget,

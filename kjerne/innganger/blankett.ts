@@ -11,3 +11,6 @@ export {
   type Tallet,
 } from '../format/blanketten.ts';
 export { laastMedOppbygning } from '../format/brevet.ts';
+export { kroner } from '../frosset/tekst.ts';
+export { VEDERLAGET_I_BLANKETTEN } from '../spor/vederlag/ordlyd.ts';
+export { innsigelseneIGodtakelsen, oppgjoerstekst } from '../spor/vederlag/tekst.ts';

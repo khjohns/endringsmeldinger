@@ -9,9 +9,9 @@ import {
   type Spor,
   type Standpunkt,
 } from '#kjerne/typer.ts';
-import { endredeVarselstandpunkter } from '#kjerne/utledning/visning.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
+  endredeVarselstandpunkter,
   innsigelsenSomHindrer,
   tidligereInnsigelser,
   type TidligereInnsigelse,

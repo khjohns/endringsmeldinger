@@ -5,9 +5,11 @@
  */
 
 import type { Hovedkategori } from '../../../kjerne/regler/typer.ts';
-import { kroner } from '../../../kjerne/frosset/tekst.ts';
-import { VEDERLAGET_I_BLANKETTEN as BLANKETT } from '../../../kjerne/spor/vederlag/ordlyd.ts';
-import { oppgjoerstekst } from '../../../kjerne/spor/vederlag/tekst.ts';
+import {
+  kroner,
+  oppgjoerstekst,
+  VEDERLAGET_I_BLANKETTEN as BLANKETT,
+} from '../../../kjerne/innganger/blankett.ts';
 import type { Sakskode, StaaendePost, Vederlagsledd } from '../../../kjerne/typer.ts';
 import type {
   Koerad,

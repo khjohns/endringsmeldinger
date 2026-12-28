@@ -17,8 +17,6 @@ import {
   postenISvaret,
   staarIOppgjoersformen,
 } from '#kjerne/spor/vederlag/tekst.ts';
-import { tilstandenIVederlaget } from '#kjerne/spor/vederlag/utledning.ts';
-import { grunnerFraForholdet } from '#kjerne/spor/forhold/frysing.ts';
 import type {
   Blankettcelle,
   Kravpost,
@@ -26,9 +24,14 @@ import type {
   Standpunkt,
   Vederlagsvarselhjemmel,
 } from '#kjerne/typer.ts';
-import { alleKravene, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
+import {
+  alleKravene,
+  grunnerFraForholdet,
+  slikDenVises,
+  tilstandenIVederlaget,
+  varsleneForVederlagskravet,
+} from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import { varsleneForVederlagskravet } from '#kjerne/utledning/varslene.ts';
 import { omOppgjoersformen, svaretPaaGjeldende, type Brevet } from './lesing';
 import {
   medForbehold,

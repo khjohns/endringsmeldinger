@@ -7,7 +7,6 @@
   avviser det den ikke godtar.
 -->
 <script lang="ts">
-  import { varsleneForVederlagskravet } from '#kjerne/utledning/varslene.ts';
   import {
     kravposterI,
     stedetForVarselet,
@@ -16,7 +15,11 @@
   import { innsigelsesnoekkel } from '#kjerne/innganger/blankett.ts';
   import { svarpunktet, svarpunkteneIVederlaget } from '#kjerne/spor/vederlag/tekst.ts';
   import { FORHOLDET, kroner, medHardeMellomrom } from '#kjerne/frosset/tekst.ts';
-  import { svaretPaaForholdet, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+  import {
+    svaretPaaForholdet,
+    varsleneForVederlagskravet,
+    type Kjernesakkontekst,
+  } from '#lib/kjernesak/kontekst.svelte.ts';
   import { grupperKroner, lesKroner } from '#lib/utils/belop.ts';
   import type { Forutsetning, Vederlagsspoersmaal } from '#kjerne/spor/vederlag/kommando.ts';
   import { varseletFoer } from '#lib/kjernesak/vederlagskrav.ts';
