@@ -11,7 +11,6 @@ import { beloep, NULL_OERE, type Oere, tilTall } from '../../regler/beloep.ts';
 import { besvarteKravposter } from './utledning.ts';
 import type { Vederlagsresultat } from '../../regler/typer.ts';
 import { varselEtter3412KrevesIkke } from '../../utledning/gjeldende.ts';
-import { standpunktetErSubsidiaert } from '../../utledning/predikater.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import type {
   EnighetIRapporten,
@@ -22,7 +21,6 @@ import type {
 import {
   beloepeneILagene,
   fasteBeloepIKravet,
-  fasteBeloepISvaret,
   harKrevdTilbud,
   kravposterI,
   utregningIVederlaget,
@@ -135,7 +133,8 @@ export interface Beloepene {
 /** Kravet, svaret og enigheten om vederlaget i sakslisten (#1022). */
 export interface VederlagetISakslisten {
   krav: Beloepene | null;
-  /** Beløpet er det byggherren godkjenner om ingen påberopelse fører fram (OV-U31). */
+  /** Beløpet er det byggherren godkjenner om ingen påberopelse fører fram (OV-U31).
+   * Antallet gjelder godkjente oppgjørsformer uten fast beløp. Ventende poster står for seg. */
   svar:
     | (Beloepene & {
         resultat: Vederlagsresultat;
@@ -174,25 +173,21 @@ const beloepene = (b: FasteBeloep): Beloepene => ({
   antall_uten_fast_beloep: b.utenFastBeloep,
 });
 
-/**
- * Byggherrens gjeldende svar på vederlaget, med resultatet i det første standpunktet til et
- * beløp. Subsidiært når et av standpunktene til beløpene er det (`standpunktetErSubsidiaert`).
+/** OV-U31 og GR-U34. Vis hele svaret uten innsigelsene, også når bare én post har vilkår.
+ * Et tidligere svar kan fortsatt vises etter bortfall, men ingen av postene venter da på tilbud.
  */
 function vederlagssvaretISakslisten(u: Utledning): VederlagetISakslisten['svar'] {
-  const saken = slikDenVises(u);
-  const svar = saken.spor.vederlag.gjeldendeSvar;
-  const poster = (svar?.standpunkter ?? []).filter((p) => p.art === 'beloep');
-  if (!svar || !poster.length) return null;
-  const { gjeldendeKrav, gjeldendeSvar } = u.spor.vederlag;
-  const venter =
-    gjeldendeKrav && gjeldendeSvar?.gjelder === gjeldendeKrav.id
-      ? kravposterI(gjeldendeKrav).filter((p) => venterPaaTilbud(gjeldendeSvar, p.id))
-      : [];
+  const svar = slikDenVises(u).spor.vederlag.gjeldendeSvar;
+  if (!svar) return null;
+  const { foerste, siste } = svarsummer(u, svar);
+  const samlet = siste ?? foerste;
+  const venter = svar.gjelder === u.spor.vederlag.gjeldendeKrav?.id && samlet.venter_paa_tilbud;
   return {
-    ...(venter.length ? { venter_paa_tilbud: venter.map((p) => p.betegnelse) } : {}),
-    resultat: poster[0]!.resultat,
-    ...beloepene(fasteBeloepISvaret(svar)),
-    subsidiaert: poster.some((p) => standpunktetErSubsidiaert(saken, 'vederlag', p.id)),
+    ...(venter && { venter_paa_tilbud: venter }),
+    resultat: samlet.resultat,
+    beloep: samlet.beloep,
+    antall_uten_fast_beloep: samlet.antall_uten_fast_beloep,
+    subsidiaert: !u.forholdAvklart || siste !== null,
   };
 }
 
@@ -317,11 +312,7 @@ function oppsummerKravpostene(
   };
 }
 
-function vederlagssvaretIRapporten(
-  u: Utledning
-): Pick<VederlagetIRapporten, 'svar' | 'svar_betinget' | 'svarposter'> {
-  const svar = u.spor.vederlag.gjeldendeSvar;
-  if (!svar) return { svar: null };
+function svarsummer(u: Utledning, svar: Svar) {
   const poster = besvarteKravposter(u, svar).map((p) => ({
     ...p,
     betingetTilbud: p.svar.tapt && harKrevdTilbud(svar, p.post.id),
@@ -329,6 +320,15 @@ function vederlagssvaretIRapporten(
   const { resultat, subsidiaert_resultat: sisteResultat } = utregningIVederlaget(svar.utregning);
   const foerste = oppsummerKravpostene(poster, 0, resultat);
   const siste = sisteResultat ? oppsummerKravpostene(poster, -1, sisteResultat) : null;
+  return { poster, foerste, siste };
+}
+
+function vederlagssvaretIRapporten(
+  u: Utledning
+): Pick<VederlagetIRapporten, 'svar' | 'svar_betinget' | 'svarposter'> {
+  const svar = u.spor.vederlag.gjeldendeSvar;
+  if (!svar) return { svar: null };
+  const { poster, foerste, siste } = svarsummer(u, svar);
   const svarposter = poster.map(({ post, svar, betingetTilbud }) => ({
     post: post.betegnelse,
     ledd: svar.ledd,
@@ -342,7 +342,7 @@ function vederlagssvaretIRapporten(
     svar_betinget: besvart ? 'avvist' : 'ubesvart',
     svar: {
       prinsipalt: {
-        resultat: besvart ? 'avslaatt' : resultat,
+        resultat: besvart ? 'avslaatt' : foerste.resultat,
         beloep: besvart && foerste.beloep !== null ? 0 : null,
         antall_uten_fast_beloep: 0,
       },

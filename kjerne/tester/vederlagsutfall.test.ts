@@ -1,8 +1,17 @@
 import { expect, it } from 'vitest';
 import { tilstandenIVederlaget } from '../spor/vederlag/utledning.ts';
 import { enighetensVirkning, kraveneErAvgjort } from '../utledning/predikater.ts';
+import { sakslinjen } from '../utledning/visning.ts';
+import { telling } from '../utledning/telling.ts';
 import { KJERNE } from '../versjon.ts';
-import { FRIST_FULLT, FRISTKRAV, svar, vederlagskrav } from './brevsak.ts';
+import {
+  FRIST_FULLT,
+  FRISTKRAV,
+  TREKKET,
+  inngaarIEndringsordre,
+  svar,
+  vederlagskrav,
+} from './brevsak.ts';
 import {
   DELVIS,
   FAST,
@@ -16,6 +25,9 @@ import {
   paaberopt,
   postene,
   svikt,
+  svarMedForhold,
+  flereInnsigelser,
+  uavklartOppgjoer,
   svarVederlag,
   tilbudsforloep,
   varselbytte,
@@ -241,4 +253,104 @@ it('merknad etter 34.4 alene hindrer ikke sammenfall (VS-U146 punkt 12 og V8)', 
   expect(tilstander(s)).toEqual(['avgjort']);
   expect(s.u().spor.vederlag.enighet!.grunnlag.kilde).toBe('sammenfall');
   expect(tilstandenIVederlaget(s.u())[0]!.svar!.godtatt).toEqual({ form: 'regningsarbeid' });
+});
+
+const linjen = (s: Sak) => sakslinjen(s.u()).vederlag;
+
+it('et svar uten avklart forhold er subsidiært til forholdet godkjennes (GR-U34, GR-U43)', () => {
+  const { s } = svarMedForhold('ubesvart', true);
+  expect.soft(linjen(s).svar).toMatchObject({ beloep: 100000, subsidiaert: true });
+  godta(s);
+  expect(linjen(s).enighet).toMatchObject({ virkning: 'betinget', beloep: 100000 });
+  expect.soft(linjen(s).svar?.subsidiaert).toBe(true);
+  forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });
+  expect(linjen(s).svar).toMatchObject({ beloep: 100000, subsidiaert: false });
+  expect(linjen(s).enighet).toMatchObject({ virkning: 'virksom', beloep: 100000 });
+});
+
+it('sakslisten skiller summen uten innsigelser fra godtakelsen og det krevde (OV-U31, VS-U165, MM-U45)', () => {
+  const { s } = flereInnsigelser();
+  godta(s);
+  expect(linjen(s)).toMatchObject({
+    krav: { beloep: 205000 },
+    svar: { beloep: 180000, subsidiaert: true },
+    enighet: { beloep: 80000, virkning: 'betinget' },
+  });
+  forhold(s, { resultat: 'godkjent' });
+  expect(linjen(s).svar?.subsidiaert).toBe(true);
+  expect(linjen(s).enighet).toMatchObject({ beloep: 80000, virkning: 'virksom' });
+});
+
+it('bare godkjent oppgjørsform uten beløp telles i svaret, atskilt fra venting og uavklart form (OV-U115, VS-U158)', () => {
+  const s = paaberopt();
+  forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });
+  s.send('TE', vederlagskrav([FAST, REGNING, { ...REGNING, beskrivelse: 'Transport' }, spunt]));
+  svarVederlag(s, {
+    P1: DELVIS,
+    P2: { aksepterer: true, varslet_i_tide: true },
+    P3: { aksepterer: false, krever_tilbud: true, varslet_i_tide: true },
+    P4: FULLT,
+  });
+  godta(s);
+  expect(linjen(s).krav).toEqual({ beloep: 205000, antall_uten_fast_beloep: 2 });
+  expect(linjen(s).enighet).toMatchObject({
+    virkning: 'virksom',
+    beloep: 180000,
+    uten_fast_beloep: ['P2'],
+    venter_paa_tilbud: ['P3'],
+  });
+  expect.soft(linjen(s).svar).toMatchObject({
+    beloep: 180000,
+    antall_uten_fast_beloep: 1,
+    venter_paa_tilbud: ['P3'],
+    subsidiaert: false,
+  });
+  const ukjent = uavklartOppgjoer().s;
+  expect(linjen(ukjent).svar).toMatchObject({
+    beloep: null,
+    antall_uten_fast_beloep: 0,
+    subsidiaert: true,
+  });
+});
+
+it('gjeldende krav telles én gang, også etter aksept, uten trukne og bortfalte krav (MM-U45 punkt 2, 6 og 8)', () => {
+  const { s } = tilbudsforloep(TILBUDSTILFELLER[3]!);
+  godta(s);
+  const uten = paaberopt();
+  uten.send('TE', vederlagskrav([REGNING]));
+  const trukket = paaberopt();
+  trukket.send('TE', vederlagskrav([spunt, REGNING]));
+  trukket.send('TE', { type: 'trekk', spor: 'vederlag' });
+  const falt = svarMedForhold('avslaatt', true).s;
+  godta(falt, 'forhold');
+  const omfattet = paaberopt();
+  omfattet.send('TE', vederlagskrav([FAST, REGNING]));
+  inngaarIEndringsordre(omfattet);
+  expect(linjen(omfattet).kravet_staar).toBe(false);
+  const summer = () =>
+    telling(
+      [s, uten, trukket, falt, omfattet].map((sak, i) => {
+        const u = sak.u();
+        expect(u.forstaatt).toBe(true);
+        return { sakId: String(i), lest: u.journal, u };
+      })
+    );
+  expect(summer()).toMatchObject({
+    summenAvKravene: 12_500_000n,
+    kravMedBeloep: 1,
+    kravUtenBeloep: 1,
+    kravposterUtenBeloep: 2,
+  });
+  expect(linjen(s).svar?.venter_paa_tilbud).toEqual(['P1']);
+  s.send('TE', TREKKET);
+  expect(summer()).toMatchObject({
+    summenAvKravene: 0n,
+    kravMedBeloep: 0,
+    kravUtenBeloep: 1,
+    kravposterUtenBeloep: 1,
+  });
+  expect(linjen(s).betegnelse).toBe('falt_bort');
+  expect(linjen(s).svar?.venter_paa_tilbud).toBeUndefined();
+  expect(linjen(s).enighet?.virkning).toBe('uten_virkning');
+  expect(linjen(s).kravet_staar).toBe(false);
 });

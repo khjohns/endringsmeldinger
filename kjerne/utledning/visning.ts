@@ -1076,7 +1076,11 @@ const INGENTING: Foreligger = {
 
 function foreligger(u: Utledning, spor: Spor): Foreligger {
   return {
-    betegnelse: betegnelse(u, spor),
+    // MM-U78: Kravet faller bort med forholdet, også når saken er avsluttet.
+    betegnelse:
+      spor === 'vederlag' && bortfalletISporet(u, spor)?.spor === 'forhold'
+        ? 'falt_bort'
+        : betegnelse(u, spor),
     venter_paa_svar: venterPaaSvar(u, spor),
     svar_ikke_godtatt: svarIkkeGodtatt(u, spor),
     i_dokument: iDokument(u, spor),
