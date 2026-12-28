@@ -961,14 +961,11 @@ const VARSLENE_I_VARDEN: readonly Varselhjemmel[] = ['33.4', '34.1.2', '34.1.3',
 
 /**
  * Handlingene kjernen tilbyr i sporet, med sporet kjernen gir hver av dem. Saken som helhet
- * (`registrere_brev`) hører ikke til et spor. Henvisningen til et varsel etter § 34.1.2 har ikke noe spor fra
- * kjernen, og gjelder vederlagskravet (U13 i handlingsregisteret).
+ * (`registrere_brev`) hører ikke til et spor.
  */
 export function handlingerISporet(tilbudt: TilbudtHandling[], spor: Spor): TilbudtHandling[] {
   return tilbudt.filter(
-    (h) =>
-      (h.type === 'vise_til_varsel' ? 'vederlag' : h.spor) === spor &&
-      (h.hjemmel === null || VARSLENE_I_VARDEN.includes(h.hjemmel))
+    (h) => h.spor === spor && (h.hjemmel === null || VARSLENE_I_VARDEN.includes(h.hjemmel))
   );
 }
 

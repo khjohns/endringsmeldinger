@@ -15,6 +15,8 @@ import { utled } from '../sakstyper/register.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import { handlinger, tilbudte, type TilbudtHandling } from '../kommandoer/handlinger.ts';
+import { vederlagskrav } from './brevsak.ts';
+import { dokument, FAST, svikt } from './omleggingsforloep.ts';
 
 const STARTJOURNALER = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -67,17 +69,49 @@ describe('sporet og hjemmelen i de tilbudte handlingene (#1703)', () => {
     for (const { noekler, h } of alle) expect(noekler).toContain(h.noekkel);
   });
 
-  it('hver handling unntatt registreringen av et brev hører til et spor, og innlegget viser til brevet (OV-U16, G-7 i BF-03)', () => {
+  it('bare registrering av brev og innlegg kan mangle spor, og varselhenvisningen hører til vederlaget (OV-U16, G-7 i BF-03, U13)', () => {
     // G-7 i BF-03: innlegget hører til sporet til brevet det viser til, som står i kommandoen.
-    const utenSpor = alle
-      .filter(
-        ({ h }) => h.spor === null && h.type !== 'registrere_brev' && h.type !== 'sende_innlegg'
+    const feilSpor = alle
+      .filter(({ h }) =>
+        h.type === 'vise_til_varsel'
+          ? h.spor !== 'vederlag'
+          : h.spor === null && h.type !== 'registrere_brev' && h.type !== 'sende_innlegg'
       )
-      .map(({ forloep, part, h }) => `${forloep} ${part} ${h.noekkel}`);
-    expect(utenSpor).toEqual([]);
+      .map(({ forloep, part, h }) => `${forloep} ${part} ${h.noekkel} (${h.spor})`);
+    expect(feilSpor).toEqual([]);
     expect(alle.filter(({ h }) => h.type === 'registrere_brev').every(({ h }) => !h.spor)).toBe(
       true
     );
+  });
+
+  it('bare totalentreprenøren kan vise til et varsel etter punkt 34.1.2 når kravet står (U13, VS-U163 punkt 2, VS-U164)', () => {
+    const s = svikt();
+    const valg = dokument(s, '34.1.2', '2026-09-20');
+    const brev = { type: 'viser_til_varsel', til: [valg] };
+    const henvisninger = (part: Part) =>
+      tilbudte(s.u(), part).filter((h) => h.type === 'vise_til_varsel');
+    expect(henvisninger('TE')).toEqual([]);
+    expect(s.avvist('TE', brev)).toBe('INGEN_KRAV');
+    s.send('TE', vederlagskrav([FAST]));
+    const krav = s.krav('vederlag');
+    expect(henvisninger('BH')).toEqual([]);
+    expect(s.avvist('BH', brev)).toBe('FEIL_PART');
+    expect(henvisninger('TE')).toMatchObject([{ noekkel: 'vise_til_varsel', spor: 'vederlag' }]);
+    const rad = s.send('TE', brev);
+    expect(rad.data.utsagn).toMatchObject([
+      {
+        art: 'viser_til_varsel',
+        gjelder: krav,
+        til: [
+          {
+            id: valg.varsel,
+            hjemmel: '34.1.2',
+            henvisning: { dokument: valg.dokument, dato: valg.dato },
+          },
+        ],
+      },
+    ]);
+    expect(s.krav('vederlag')).toBe(krav);
   });
 
   it('et varsel får hjemmelen og sporet etter OV-U5, OV-U25, VS-U48 og VS-U52', () => {

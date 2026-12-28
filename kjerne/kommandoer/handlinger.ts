@@ -136,7 +136,11 @@ function handling(h: Handlingsnoekkel, sporTil: Map<string, Spor>): TilbudtHandl
       hjemmel: null,
       gjelder: h.gjelder,
     };
-  if (!('spor' in h)) return { noekkel: n, type: h.type, spor: null, hjemmel: null, gjelder: null };
+  if (!('spor' in h)) {
+    // U13, VS-U164
+    const spor = h.type === 'vise_til_varsel' ? 'vederlag' : null;
+    return { noekkel: n, type: h.type, spor, hjemmel: null, gjelder: null };
+  }
   const hjemmel =
     'hjemmel' in h ? h.hjemmel : h.type === 'sende_varsel' ? VARSEL_I_SPORET[h.spor] : null;
   return { noekkel: n, type: h.type, spor: h.spor, hjemmel, gjelder: null };
