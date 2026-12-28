@@ -109,19 +109,19 @@
   };
   const nyeStandpunkter = $derived(nyttSvarI(utkast));
   // Hva som stilles, er påkrevd og avvises, lest av kjernen med de samme kontrollene som
-  // sendingen (#2821). Uten lag ennå: spørsmålet står, og ingenting er påkrevd eller ugyldig.
-  const lagenePaaVarselet = $derived(
-    kjernesak.lagPaaVarsel(
+  // sendingen (#2821). Før kjernen har svart: spørsmålet står, og ingenting er påkrevd eller ugyldig.
+  const spoersmaalene = $derived(
+    kjernesak.varselskjema(
       Array.isArray(utkast.svar) ? (utkast.svar[0] as never) : (utkast.svar as never),
       varselet
     ) ?? null
   );
-  const varselStilt = $derived(stilt(lagenePaaVarselet, 'varslet_i_tide'));
-  const justeringStilt = $derived(stilt(lagenePaaVarselet, 'godtar_justering'));
-  const varselUbesvart = $derived(ubesvart(lagenePaaVarselet, 'varslet_i_tide'));
-  const justeringUbesvart = $derived(ubesvart(lagenePaaVarselet, 'godtar_justering'));
-  const varselValgfri = $derived(valgfri(lagenePaaVarselet, 'varslet_i_tide'));
-  const justeringValgfri = $derived(valgfri(lagenePaaVarselet, 'godtar_justering'));
+  const varselStilt = $derived(stilt(spoersmaalene, 'varslet_i_tide'));
+  const justeringStilt = $derived(stilt(spoersmaalene, 'godtar_justering'));
+  const varselUbesvart = $derived(ubesvart(spoersmaalene, 'varslet_i_tide'));
+  const justeringUbesvart = $derived(ubesvart(spoersmaalene, 'godtar_justering'));
+  const varselValgfri = $derived(valgfri(spoersmaalene, 'varslet_i_tide'));
+  const justeringValgfri = $derived(valgfri(spoersmaalene, 'godtar_justering'));
   // OV-U32, VS-U4: det varselet og justeringen gjelder hvis, lest av kjernen, også før de er
   // besvart (`utfyltVarselsvalg`).
   const utfylt = $derived(
@@ -205,7 +205,7 @@
               post: null,
               tekst: varselUbesvart
                 ? SKJEMA.manglerInnsigelsen(hjemmel)
-                : utenInnsigelse(lagenePaaVarselet, valg)
+                : utenInnsigelse(spoersmaalene, valg)
                   ? VARSELSVARET.utenInnsigelse
                   : null,
             },

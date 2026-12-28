@@ -544,6 +544,15 @@ export function svaretFraVurderingene(
   };
 }
 
+export function posteneMedLedd(poster: Vederlagsberegning['poster']) {
+  return poster.map(({ post, ledd }) => ({
+    gjelder: postnoekkel(post),
+    ledd: ledd.map(
+      (l): Vederlagsledd => (l.beloep === undefined ? l : { ...l, beloep: tilTall(l.beloep) })
+    ),
+  }));
+}
+
 /** Utregningen av vederlaget av postene i kravet (§ 34). */
 function regnUtVederlag(
   v: Svarvurdering,
@@ -579,12 +588,7 @@ function regnUtVederlag(
   const ut: Record<string, unknown> = {
     resultat: r.beregnings_resultat,
     godkjent_beloep: tilTall(r.total_godkjent_beloep),
-    poster: r.poster.map(({ post, ledd }) => ({
-      gjelder: postnoekkel(post),
-      ledd: ledd.map(
-        (l): Vederlagsledd => (l.beloep === undefined ? l : { ...l, beloep: tilTall(l.beloep) })
-      ),
-    })),
+    poster: posteneMedLedd(r.poster),
   };
   // VS-U3, B-13: ved preklusjon etter § 34.1.2 og ved begrensningen etter § 34.1.3 (VS-U5)
   // står det vurderte beløpet subsidiært.

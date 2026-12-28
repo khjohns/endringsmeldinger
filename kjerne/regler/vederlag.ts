@@ -355,7 +355,11 @@ export const girIkkeOppgjoer = (o: Formutfall | undefined): boolean =>
   o?.form === 'tapt' || (o?.form === 'avslaatt' && o.staar_igjen === undefined);
 
 /** OV-U155, VS-U164 og #3631: et tomt felt betyr tapt, et oppgitt null er et beløp. */
-function postresultater(svar: Vederlagssvar, p: Preklusjon, ordne: OrdneForm): Postresultat[] {
+export function postresultater(
+  svar: Vederlagssvar,
+  p = beregnPreklusjon(svar),
+  ordne: OrdneForm = (_, ...valg) => formrekkefolgen(...valg)
+): Postresultat[] {
   return svar.poster.map((post) => {
     const krevd = beloep(post.krevd)!;
     const vilkaar: Vederlagsvilkaar[] = [];

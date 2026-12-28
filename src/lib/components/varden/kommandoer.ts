@@ -517,7 +517,7 @@ export const tomtVarselsvar = (): Varselsvalg => ({
 
 /**
  * Valgene med et ubesvart varsel som innsigelse og en ubesvart justering som godtatt, som i
- * utfyllingen for kravposten (`lagIVederlaget`), så kjernen leser det varselet og justeringen
+ * utfyllingen for kravposten (`vederlagsutkastet`), så kjernen leser det varselet og justeringen
  * gjelder hvis før de er besvart (OV-U32, VS-U4). Standpunktet etter § 34.4 har ikke noe lag
  * (KA-U64), så valgene står.
  */

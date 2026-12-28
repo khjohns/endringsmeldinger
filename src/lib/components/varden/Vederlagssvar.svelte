@@ -220,14 +220,13 @@
   // Revisjonen av det gjeldende svaret når kravversjonen har et (HF-U29).
   const utkast = $derived(somNyttSvar(brevutkast, valg.erstatter));
   const etter = $derived(kjernesak.forhaandsvist(utkast));
-  // OV-U33: lagene står også før spørsmålene er besvart (`lagIVederlaget`).
-  const lagene = $derived(kjernesak.lagForUtkastet(brevutkast.svar[0], 'vederlag'));
+  const skjemaet = $derived(kjernesak.vederlagsutkastet(brevutkast.svar[0]));
   const innsigelsen = $derived(innsigelsenI(valg.omVarselet));
   // VS-U167: der løsningen ikke venter varselet, kan byggherren likevel legge til innsigelsen.
-  const varseletVentes = $derived(!valgfri(lagene, 'hovedkrav_varslet_i_tide'));
+  const varseletVentes = $derived(!valgfri(skjemaet, 'hovedkrav_varslet_i_tide'));
   const foerstePunkt = $derived.by(() => {
-    const sporsmaalene = lagene?.ubesvart ?? [];
-    if (ubesvart(lagene, 'hovedkrav_varslet_i_tide')) return '34.1.2';
+    const sporsmaalene = skjemaet?.ubesvart ?? [];
+    if (ubesvart(skjemaet, 'hovedkrav_varslet_i_tide')) return '34.1.2';
     return poster.find((p) => sporsmaalene.some((s) => s.gjelder === p.id))?.betegnelse;
   });
   type IPosten = { f: Forutsetning; post?: Kravpost };
@@ -237,7 +236,7 @@
     hjemmel?: string | null
   ): IPosten[] =>
     (
-      lagene?.standpunkter.find(
+      skjemaet?.standpunkter.find(
         (x) => x.art === art && x.gjelder === p.id && (!hjemmel || x.hjemmel === hjemmel)
       )?.forutsetninger ?? []
     ).map((f) => ({ f, post: p }));
@@ -396,8 +395,8 @@
   ): string | null => {
     const lest = lesKroner(tekst);
     if ('feil' in lest) return lest.feil;
-    if (ugyldig(lagene, spoersmaal, gjelder)) return utenfor;
-    return ubesvart(lagene, spoersmaal, gjelder) ? mangler : null;
+    if (ugyldig(skjemaet, spoersmaal, gjelder)) return utenfor;
+    return ubesvart(skjemaet, spoersmaal, gjelder) ? mangler : null;
   };
   const delbeloepFeil = (p: Kravpost): string | null => {
     const v = postvalget(valg, p.betegnelse);
@@ -428,8 +427,10 @@
     const lest = lesKroner(v.hvisForSent);
     if ('feil' in lest) return lest.feil;
     const nesteMangler =
-      ubesvart(lagene, 'vurdering', p.id) || !!delbeloepFeil(p) || !!begrensetFeil(p);
-    return !nesteMangler && ugyldig(lagene, 'hvis_for_sent', p.id) ? SKJEMA.hvisForSentOver : null;
+      ubesvart(skjemaet, 'vurdering', p.id) || !!delbeloepFeil(p) || !!begrensetFeil(p);
+    return !nesteMangler && ugyldig(skjemaet, 'hvis_for_sent', p.id)
+      ? SKJEMA.hvisForSentOver
+      : null;
   };
   // Punktene i brevet skjemaet har spørsmål for: varselet etter § 34.1.2 og ett per kravpost
   // (LV-U78).
@@ -443,10 +444,10 @@
   );
   const begrunnelserISkjemaet = $derived(
     begrunnelserForTemaene(svartemaene, (punkt) => {
-      if (!lagene || utenforBrevet(lagene, punkt)) return false;
+      if (!skjemaet || utenforBrevet(skjemaet, punkt)) return false;
       if (punkt === '34.1.2') return valg.omVarselet !== null;
       const post = poster.find((p) => p.betegnelse === punkt);
-      return !!post && lagene.standpunkter.some((s) => s.gjelder === post.id && s.besvart);
+      return !!post && skjemaet.standpunkter.some((s) => s.gjelder === post.id && s.besvart);
     })
   );
   // Innsigelsen etter § 34.1.3 har sin egen begrunnelse når kravposten har et beløp (BL-20).
@@ -511,9 +512,9 @@
       {
         felt: 'itide',
         post: null,
-        tekst: ubesvart(lagene, 'hovedkrav_varslet_i_tide')
+        tekst: ubesvart(skjemaet, 'hovedkrav_varslet_i_tide')
           ? FORHOLDSSVAR.manglerVarsel
-          : ugyldig(lagene, 'hovedkrav_varslet_i_tide')
+          : ugyldig(skjemaet, 'hovedkrav_varslet_i_tide')
             ? SKJEMA.innsigelsenMaaGjelde
             : null,
       },
@@ -524,7 +525,7 @@
           [
             'saerskilt',
             naar(
-              ubesvart(lagene, 'saerskilt_varslet_i_tide', p.id),
+              ubesvart(skjemaet, 'saerskilt_varslet_i_tide', p.id),
               SKJEMA.manglerInnsigelsen('34.1.3')
             ),
           ],
@@ -532,23 +533,23 @@
           [
             'form',
             naar(
-              ubesvart(lagene, 'aksepterer', p.id) ||
-                ubesvart(lagene, 'oensket_oppgjoersform', p.id),
+              ubesvart(skjemaet, 'aksepterer', p.id) ||
+                ubesvart(skjemaet, 'oensket_oppgjoersform', p.id),
               SKJEMA.manglerForm
             ),
           ],
           [
             'varsel',
             naar(
-              ubesvart(lagene, 'varslet_i_tide', p.id),
+              ubesvart(skjemaet, 'varslet_i_tide', p.id),
               SKJEMA.manglerInnsigelsen(hjemmelenVedFormen(p) ?? '')
             ),
           ],
           [
             'justering',
-            naar(ubesvart(lagene, 'hvis_kravets_form', p.id), SKJEMA.manglerHvisJustert),
+            naar(ubesvart(skjemaet, 'hvis_kravets_form', p.id), SKJEMA.manglerHvisJustert),
           ],
-          ['beloep', naar(ubesvart(lagene, 'vurdering', p.id), SKJEMA.manglerBeloep)],
+          ['beloep', naar(ubesvart(skjemaet, 'vurdering', p.id), SKJEMA.manglerBeloep)],
           ['delbeloep', delbeloepFeil(p)],
         ];
         return felt.map(([navn, tekst]) => ({
@@ -683,7 +684,7 @@
 <Svarskjema
   forbeholdFoldet
   {onforholdet}
-  lagfeil={lagene === null}
+  lagfeil={skjemaet === null}
   {kjernesak}
   {u}
   spor="vederlag"
@@ -768,7 +769,7 @@
         spoersmaal={SKJEMA.innsigelsenMot('34.1.3', flereVarsler)}
         tittel={SKJEMA.varselSaerskilt}
         bind:svaret={v.omSaerskiltVarsel}
-        valgfri={valgfri(lagene, 'saerskilt_varslet_i_tide', p.id)}
+        valgfri={valgfri(skjemaet, 'saerskilt_varslet_i_tide', p.id)}
         innsigelsene={tidligere('34.1.3', p)}
         varslene={varselvalgene(p, '34.1.3')}
         bind:mot={v.motSaerskilteVarsler}
@@ -863,7 +864,7 @@
         spoersmaal={SKJEMA.innsigelsenMot(hjemmel, varslene.length > 1)}
         tittel={hjemmel === '34.4' ? SKJEMA.varselRegning : SKJEMA.varselJustering}
         bind:svaret={v.omVarselet}
-        valgfri={valgfri(lagene, 'varslet_i_tide', p.id)}
+        valgfri={valgfri(skjemaet, 'varslet_i_tide', p.id)}
         innsigelsene={tidligere(hjemmel, p)}
         {varslene}
         bind:mot={v.motVarslene}
@@ -889,7 +890,7 @@
         <Knapperad
           navn={`${uid}-justering-${p.betegnelse}`}
           spoersmaal={SKJEMA.hvisJustertSpoersmaal}
-          valgfri={valgfri(lagene, 'hvis_kravets_form', p.id)}
+          valgfri={valgfri(skjemaet, 'hvis_kravets_form', p.id)}
           valg={[
             { verdi: true, tekst: SKJEMA.ja },
             { verdi: false, tekst: SKJEMA.nei },
@@ -993,7 +994,7 @@
         {@render saerskiltinnsigelsen(p, v)}
         {#if p.oppgjoersform}{@render formvalget(p, v)}{/if}
         {#if hjemmel}{@render varseletVedFormen(p, v, hjemmel)}{/if}
-        {#if stilt(lagene, 'vurdering', p.id)}{@render beloepsvalgene(p, v)}{/if}
+        {#if stilt(skjemaet, 'vurdering', p.id)}{@render beloepsvalgene(p, v)}{/if}
       {/if}
       {@render begrunnelse(p.betegnelse)}
     {/snippet}

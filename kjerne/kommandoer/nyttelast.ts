@@ -206,7 +206,7 @@ function kontrollerSvaretPaaVarselet(
 
 /**
  * VS-U110: avvisningen når ingen av standpunktene i svarene på varselet sier noe om varselet.
- * Felles for sendingen (`medSvarPaaVarsler`) og utkastflaten (`lagForVarselsvaret`), så
+ * Felles for sendingen (`medSvarPaaVarsler`) og utkastflaten (`spoersmaalIVarselsvaret`), så
  * predikatet, terskelen og teksten har ett hjem (#2821).
  */
 export function utenInnsigelseAvvisning(

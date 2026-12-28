@@ -1,9 +1,5 @@
-/**
- * Lagene i svarutkastet gir forutsetningene for spørsmålene i skjemaet (#1400, #1778).
- * For forholdet står bestillingen i M-2 i BF-08, og for fristen i M-8 i BF-20.
- */
+/** Lag for forholdet og fristen, og kontrollene for et svar på et frittstående varsel. */
 
-import { iSporet } from '../frosset/byggeklosser.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import { lagIForholdet, type LagIForholdet } from '../spor/forhold/kommando.ts';
 import {
@@ -15,34 +11,16 @@ import {
 import {
   feilIVurderingenePaaVarselet,
   standpunkterPaaVarselet,
-  type LagIVederlaget,
-  lagIVederlaget,
 } from '../spor/vederlag/kommando.ts';
-import type { Utkastlag } from '../spor/poster/kommando.ts';
+import type { SpoersmaalISvaret } from '../spor/poster/kommando.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { standpunkterISvaret } from '../format/leser.ts';
 import { utenInnsigelseAvvisning } from './nyttelast.ts';
-import type { Spor, SvarbarVarselhjemmel, Vederlagsvarselhjemmel } from '../typer.ts';
+import type { SvarbarVarselhjemmel, Vederlagsvarselhjemmel } from '../typer.ts';
 import type { Svarutkast } from './kommando.ts';
 import type { Svaretsvarsel } from './standpunkter.ts';
 
-/**
- * Lagene i et svarutkast i ett spor, med sporets egen type for lagene (`Utkastlag`).
- */
-export type Sporslag<L> = (utkast: Svarutkast, p: Utledning, regler: Regelsett) => L;
-
-const LAG: Record<Spor, Sporslag<LagIForholdet | LagIVederlaget | LagIFristen>> = {
-  forhold: lagIForholdet,
-  vederlag: lagIVederlaget,
-  frist: lagIFristen,
-};
-
-/** Lagene i svarutkastet, med sporets type. */
-export function lagForUtkastet(
-  utkast: Svarutkast & { spor: 'vederlag' },
-  p: Utledning,
-  regler: Regelsett
-): LagIVederlaget;
+/** Forholdet og fristen bruker fortsatt lag i svarutkastet. */
 export function lagForUtkastet(
   utkast: Svarutkast & { spor: 'frist' },
   p: Utledning,
@@ -57,21 +35,22 @@ export function lagForUtkastet(
   utkast: Svarutkast,
   p: Utledning,
   regler: Regelsett
-): LagIForholdet | LagIVederlaget | LagIFristen;
+): LagIForholdet | LagIFristen;
 export function lagForUtkastet(
   utkast: Svarutkast,
   p: Utledning,
   regler: Regelsett
-): LagIForholdet | LagIVederlaget | LagIFristen {
-  const lag = iSporet(LAG, utkast.spor);
-  return lag(utkast, p, regler);
+): LagIForholdet | LagIFristen {
+  if (utkast.spor === 'frist') return lagIFristen(utkast, p, regler);
+  if (utkast.spor === 'forhold') return lagIForholdet(utkast, p, regler);
+  throw new Error('Vederlagsutkastet har ikke lag');
 }
 
 /** Spørsmålene i svaret på et varsel som står alene. */
-export type Varselspoersmaal = 'varslet_i_tide' | 'godtar_justering' | 'hovedkrav_varslet_i_tide';
+export type Varselspoersmaal = 'varslet_i_tide' | 'godtar_justering';
 
-/** Lagene i svaret på et varsel som står alene: ingen forutsetninger og ingen standpunkter. */
-export type LagPaaVarselet = Utkastlag<never, Varselspoersmaal> & {
+/** Kontrollene for et svar på et varsel som står alene. */
+export type Varselskjema = SpoersmaalISvaret<Varselspoersmaal> & {
   /** Sendingen ville avvist svaret etter VS-U110 (`utenInnsigelseAvvisning`). */
   utenInnsigelse: boolean;
 };
@@ -86,8 +65,13 @@ function stiltePaaVarselet(varselet: Svaretsvarsel): Varselspoersmaal[] {
   return ut;
 }
 
+/** Grunnen kontrollen førte for spørsmålet, eller `undefined` når feltet står uten feil. */
+function grunnFor(feilene: Record<string, string>, spoersmaal: Varselspoersmaal) {
+  return feilene[`varselet.${spoersmaal}`];
+}
+
 /**
- * Spørsmålene i svaret på varselet `varselet` som står alene (`Utkastlag`-formen, #2821): det
+ * Spørsmålene i svaret på varselet `varselet` som står alene (#2821): det
  * regelen stiller, det den krever besvart, og det kontrollen ved sending avviser, lest av de
  * samme kontrollene som sendingen. `INGEN_INNSIGELSE` (VS-U110) står i `ugyldig` ved
  * `varslet_i_tide` med regelkoden `INGEN_INNSIGELSE` og samme predikat som sendingen
@@ -95,16 +79,11 @@ function stiltePaaVarselet(varselet: Svaretsvarsel): Varselspoersmaal[] {
  * `ugyldig`; et spørsmål som er stilt, men ikke ville vært ubesvart med et tomt svar, står i
  * `valgfri`.
  */
-/** Grunnen kontrollen førte for spørsmålet, eller `undefined` når feltet står uten feil. */
-function grunnFor(feilene: Record<string, string>, spoersmaal: Varselspoersmaal) {
-  return feilene[`varselet.${spoersmaal}`];
-}
-
-export function lagForVarselsvaret(
+export function spoersmaalIVarselsvaret(
   utkast: Svarutkast,
   varselet: { id: string; hjemmel: SvarbarVarselhjemmel },
   p: Utledning
-): LagPaaVarselet {
+): Varselskjema {
   const hjemmel = varselet.hjemmel;
   const stilt: Varselspoersmaal[] = stiltePaaVarselet(varselet);
   const feil: Record<string, string> =
@@ -141,11 +120,11 @@ export function lagForVarselsvaret(
   const erUbesvart = (spoersmaal: Varselspoersmaal): boolean =>
     grunnFor(feil, spoersmaal)?.startsWith('mangler') ?? false;
 
-  const ubesvart: LagPaaVarselet['ubesvart'] = stilt
+  const ubesvart: Varselskjema['ubesvart'] = stilt
     .filter(erUbesvart)
     .map((spoersmaal) => ({ spoersmaal }));
 
-  const ugyldig: LagPaaVarselet['ugyldig'] = Object.entries(feil)
+  const ugyldig: Varselskjema['ugyldig'] = Object.entries(feil)
     .filter(([, grunn]) => !grunn.startsWith('mangler'))
     .map(([felt]) => ({ spoersmaal: felt.replace(/^varselet\./, '') as Varselspoersmaal }));
   if (utenInnsigelse && !ugyldig.some((x) => x.spoersmaal === 'varslet_i_tide'))
@@ -162,7 +141,7 @@ export function lagForVarselsvaret(
           { id: varselet.id, hjemmel: hjemmel as Vederlagsvarselhjemmel },
           p
         );
-  const valgfri: LagPaaVarselet['valgfri'] = stilt
+  const valgfri: Varselskjema['valgfri'] = stilt
     .filter((spoersmaal) => {
       const grunn = grunnFor(tommeFeil, spoersmaal);
       return grunn === undefined || !grunn.startsWith('mangler');
@@ -174,26 +153,6 @@ export function lagForVarselsvaret(
     ubesvart,
     ugyldig,
     valgfri,
-    standpunkter: [],
     utenInnsigelse: utenInnsigelse !== null,
   };
-}
-
-/**
- * Lagene i svaret bare på varslene i vederlagskravet (VS-U96 punkt 38): spørsmålene til
- * hovedvarselet uten `gjelder`, og til varselet i hver kravpost med posten i `gjelder`.
- */
-export type LagPaaVarsleneIKravet = Utkastlag<never, Varselspoersmaal> & {
-  /** Svaret har ikke standpunktet til varselet for noen kravpost. */
-  utenPost: boolean;
-};
-
-/** VS-U146 punkt 16. Klienten får ikke lenger et lag for den utgåtte handlingen. */
-export function lagForSvaretBarePaaVarslene(
-  utkast: Svarutkast,
-  p: Utledning
-): LagPaaVarsleneIKravet | null {
-  void utkast;
-  void p;
-  return null;
 }

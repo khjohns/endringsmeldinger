@@ -12,7 +12,7 @@ import {
   sak,
   vederlagskrav,
 } from '#kjerne/tester/brevsak.ts';
-import { lagIVederlaget } from '#kjerne/spor/vederlag/kommando.ts';
+import { vederlagsutkastet } from '#kjerne/spor/vederlag/kommando.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import { MENER_OM_VARSELET } from '#kjerne/typer.ts';
 import {
@@ -44,8 +44,8 @@ function medKravet(poster: Record<string, unknown>[]) {
 }
 type Sak = ReturnType<typeof medKravet>;
 const kommandoen = (s: Sak, v: Svarvalg) => vederlagssvaret(v, s.u(), KJERNE.regler)!;
-const lagene = (s: Sak, v: Svarvalg) =>
-  lagIVederlaget(kommandoen(s, v).svar[0]!, s.u(), KJERNE.regler);
+const skjemaet = (s: Sak, v: Svarvalg) =>
+  vederlagsutkastet(kommandoen(s, v).svar[0]!, s.u(), KJERNE.regler);
 const vurderingene = (s: Sak, v: Svarvalg) =>
   kommandoen(s, v).svar[0]!.vurderinger as Record<string, unknown> & {
     kravposter: Record<string, unknown>[];
@@ -113,7 +113,7 @@ describe('valgene i skjemaet og kommandoen', () => {
         const v = tilfeldig(trekk, ['P1', 'P2']);
         // Skjemaet har ikke et valg for å mene formen totalentreprenøren krever.
         if (v.poster.P1!.form === krevd) v.poster.P1!.form = 'godtar';
-        const l = lagene(s, v);
+        const l = skjemaet(s, v);
         const avvist = s.avvist('BH', kommandoen(s, v));
         expect([v, avvist]).toEqual([
           v,

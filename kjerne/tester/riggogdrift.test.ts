@@ -9,7 +9,7 @@ import type { Svarutkast } from '../kommandoer/kommando.ts';
 import type { Data } from './brevsak.ts';
 import { enighetensVirkning } from '../utledning/predikater.ts';
 import { akseptfristen, sakslinjen } from '../utledning/visning.ts';
-import { lagIVederlaget } from '../spor/vederlag/kommando.ts';
+import { vederlagsutkastet } from '../spor/vederlag/kommando.ts';
 import { rapporten } from '../utledning/rapport.ts';
 import { SOM_BREV } from './brevet.ts';
 import { PAABEROPELSE, laast, sak, svar, vederlagskrav, vederlagssvar } from './brevsak.ts';
@@ -68,7 +68,7 @@ it('rigg og drift alene har beløp og kan godtas med innsigelser', () => {
     },
     { hovedkrav_varslet_i_tide: false }
   );
-  const lag = lagIVederlaget(utkast as Svarutkast, s.u(), KJERNE.regler);
+  const lag = vederlagsutkastet(utkast as Svarutkast, s.u(), KJERNE.regler);
   expect(lag.ugyldig).toEqual([]);
   expect(lag.ubesvart).toEqual([]);
   expect(lag.standpunkter.some((p) => p.art === 'oppgjoersform')).toBe(false);

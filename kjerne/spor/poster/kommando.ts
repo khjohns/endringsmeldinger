@@ -1,20 +1,12 @@
-/**
- * Lagene i et svarutkast byggherren ennå fyller ut (#1400, #1778): laget hvert standpunkt står
- * i, og det i et foregående lag som rammer det, så skjemaet kan vise dem før sending (OV-U32,
- * OV-U33). Hva som kan ramme et standpunkt (`F`), er sporets eget.
- */
+/** Spørsmål, vilkår og kontroller i svarskjemaene. Bare forholdet og fristen har lag. */
 
 import type { Hjemmel, Standpunktsart, Virkning } from '../../typer.ts';
 
 /** Et spørsmål i utkastet: feltet i vurderingene, og posten eller fristen det gjelder. */
 export type SpoersmaalIUtkastet<S extends string> = { spoersmaal: S; gjelder?: string };
 
-/**
- * Lagene i utkastet. `F` er det som kan ramme et standpunkt i sporet, `S` spørsmålene i sporet
- * regelen krever svar på, og `P` feltene sporet selv har i standpunktet, som en særskilt post i
- * vederlaget.
- */
-export interface Utkastlag<F, S extends string, P extends object = object> {
+/** Spørsmålene og kontrollene før sending, også for ufullstendige svar. */
+export interface SpoersmaalISvaret<S extends string> {
   /**
    * Spørsmålene regelen stiller i utkastet, besvart eller ikke, i rekkefølgen den stiller dem
    * (#2156, #2279). `ubesvart` er de av dem som er ubesvart og påkrevd. Et spørsmål som ikke
@@ -44,27 +36,34 @@ export interface Utkastlag<F, S extends string, P extends object = object> {
    * innsigelse mot et varsel som ikke er ventet (VS-U167). Uten verdi i fristen.
    */
   valgfri?: SpoersmaalIUtkastet<S>[];
+}
+
+/** Standpunktene og vilkårene som vises mens svarene fylles ut. */
+export interface Svarskjema<
+  F,
+  S extends string,
+  P extends object = object,
+> extends SpoersmaalISvaret<S> {
   standpunkter: (P & {
     art: Standpunktsart;
     hjemmel?: Hjemmel;
     /** Posten standpunktet gjelder (KA-U57 (c) og (d)). */
     gjelder?: string;
-    /**
-     * Spørsmålet standpunktet svarer på, er besvart. Er det `false`, står standpunktet i laget en
-     * utfylling av spørsmålet gir, og laget kan endre seg når det besvares. Om svaret er påkrevd,
-     * står i `ubesvart`.
-     */
+    /** Spørsmålet er besvart i utkastet. */
     besvart: boolean;
-    /** Laget etter lagene fra forholdet, `upaavirket` eller `uten_virkning`. */
-    virkning: Virkning;
     /**
      * `false` når standpunktet om rettidighet ikke står i brevet etter VS-U108 (`iBrevet`). Andre
      * standpunkter er alltid `true`, også et brevteksten utelater av andre grunner (KA-U72).
      */
     iBrevet: boolean;
-    /** `null` når standpunktet ikke står i et lag, eller hele svaret har ett lag (OV-U33). */
-    etikett: string | null;
     /** Grunnene fra forholdet i brevets rekkefølge, så innsigelsene i sporet (S2-A i #1400). */
     forutsetninger: F[];
   })[];
 }
+
+/** Forholdet og fristen viser også plasseringen i brevet. */
+export type Utkastlag<F, S extends string, P extends object = object> = Svarskjema<
+  F,
+  S,
+  P & { virkning: Virkning; etikett: string | null }
+>;

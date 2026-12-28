@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { lagForUtkastet } from '../kommandoer/lag.ts';
+import { vederlagsutkastet } from '../spor/vederlag/kommando.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { grunnerFraForholdet, preklusjonPaaberopt } from '../spor/forhold/frysing.ts';
@@ -238,7 +238,7 @@ describe('svaret på vederlaget når byggherren har en innsigelse mot det særsk
       varslene: Data,
       kravposten: Data = { aksepterer: true, vurdering: 'godkjent' }
     ) =>
-      lagForUtkastet(
+      vederlagsutkastet(
         vederlagssvaret(s, varslene, kravposten).svar[0] as Svarutkast & { spor: 'vederlag' },
         s.u(),
         KJERNE.regler
@@ -276,7 +276,8 @@ describe('svaret på vederlaget når byggherren har en innsigelse mot det særsk
         vurdering: 'godkjent',
       });
       expect(lagene.find((l) => l.art === 'justering')).toMatchObject({
-        virkning: 2,
+        besvart: true,
+        iBrevet: true,
         forutsetninger: [{ innsigelse: '34.3.3' }],
       });
       expect(forutsetningene(lagene, true, s)).toEqual([{ innsigelse: '34.1.3' }]);

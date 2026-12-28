@@ -802,13 +802,7 @@ export const utenFastBeloep = (ut: readonly Standpunkt[]): Set<string> =>
     )
   );
 
-/**
- * En innsigelse i vederlagssvaret, som et senere lag gjelder hvis den ikke fører frem (LV-U34,
- * OV-U32): et varsel byggherren påberoper kom for sent, unntatt etter § 34.4, en beregningsregel byggherren ikke godtar
- * og en justering av enhetsprisene byggherren ikke godtar. Brevteksten leser den, og visningen
- * skal lese den (#2242). Om innsigelsen har virkning og et lag, for eksempel etter § 34.1.2 når
- * varslingsplikten ikke gjelder, står i virkningene (`vederlagsvirkninger`), ikke her.
- */
+/** En innsigelse mot et varsel, oppgjørsformen eller justeringen (VS-U146, VS-U158). */
 export function erInnsigelseIVederlaget(s: Standpunkt): boolean {
   return (
     // KA-U64: standpunktet til varselet etter § 34.4 har ingen virkning.
@@ -816,37 +810,6 @@ export function erInnsigelseIVederlaget(s: Standpunkt): boolean {
     (s.art === 'oppgjoersform' && !s.aksepterer) ||
     (s.art === 'justering' && !s.godtar)
   );
-}
-
-/**
- * En innsigelse i vederlaget som kan ramme et senere lag (OV-U32). Varslene etter § 34.1.3 og § 34.3.3 og
- * beregningsregelen gjelder kravposten `gjelder` (OV-U117).
- */
-export type InnsigelseIVederlaget =
-  | { innsigelse: '34.1.2' }
-  | { innsigelse: '34.1.3' | '34.3.3'; gjelder: string }
-  | { oppgjoersform: string }
-  | { justering: string };
-
-/** Forutsetningen for senere spørsmål i et ufullstendig svarutkast (OV-U33). */
-export function innsigelsenIVederlaget(s: Standpunkt): InnsigelseIVederlaget | null {
-  if (!erInnsigelseIVederlaget(s)) return null;
-  if (s.art === 'oppgjoersform') return { oppgjoersform: s.gjelder };
-  if (s.art === 'justering') return { justering: s.gjelder };
-  if (s.art !== 'rettidighet') return null;
-  if (s.hjemmel === '34.1.2') return { innsigelse: s.hjemmel };
-  if (s.hjemmel === '34.1.3' && s.begrenset === undefined) return null;
-  if (s.hjemmel === '34.1.3' || s.hjemmel === '34.3.3')
-    return { innsigelse: s.hjemmel, gjelder: s.gjelder };
-  return null;
-}
-
-/**
- * Om innsigelsen `i` rammer standpunktene til kravposten `post` (OV-U22, VS-U5, OV-U117). */
-export function rammerKravposten(i: InnsigelseIVederlaget, post: string): boolean {
-  if ('oppgjoersform' in i) return i.oppgjoersform === post;
-  if ('justering' in i) return i.justering === post;
-  return i.innsigelse === '34.1.2' || i.gjelder === post;
 }
 
 /**

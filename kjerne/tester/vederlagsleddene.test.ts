@@ -4,7 +4,7 @@ import { utledJournal } from '../sakstyper/register.ts';
 import { KJERNE } from '../versjon.ts';
 import { beloepeneILagene, kravposterI } from '../spor/vederlag/format.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
-import { lagIVederlaget } from '../spor/vederlag/kommando.ts';
+import { vederlagsutkastet } from '../spor/vederlag/kommando.ts';
 
 const medKrav = (saerskilt: boolean, svikt = false) => {
   const s = sak();
@@ -395,11 +395,15 @@ describe('kravposter med ulikt antall ledd (VS-U165)', () => {
   it('utkastet viser det samme leddet som brevet for en unntatt kravpost', () => {
     const s = saken();
     const [svaret] = brev(s, poster(10000), FOR_SENT).svar as Data[];
-    const lag = lagIVederlaget(svaret as never, s.u(), KJERNE.regler).standpunkter;
-    expect(lag.flatMap((l) => (l.art === 'beloep' ? [l.virkning] : []))).toEqual([
-      3,
-      'upaavirket',
-      4,
+    const lag = vederlagsutkastet(svaret as never, s.u(), KJERNE.regler).standpunkter;
+    expect(lag.filter((l) => l.art === 'beloep').map((l) => l.forutsetninger)).toEqual([
+      [{ innsigelse: '34.1.2' }, { innsigelse: '34.1.3' }],
+      [],
+      [{ innsigelse: '34.1.2' }, { innsigelse: '34.3.3' }],
+    ]);
+    expect(lag.find((l) => l.art === 'justering')?.forutsetninger).toEqual([
+      { innsigelse: '34.1.2' },
+      { innsigelse: '34.3.3' },
     ]);
   });
 
@@ -432,7 +436,7 @@ it('et nytt svar gjentar innsigelsen etter punkt 34.1.3 mot en vanlig kravpost (
 it('spør om beløpet når innsigelsen etter punkt 34.1.3 gjelder en vanlig kravpost', () => {
   const s = medKravposter(fast('Betong', 100000));
   const svaret = brev(s, { P1: { ...godkjent, saerskilt_varslet_i_tide: false } });
-  const { ubesvart } = lagIVederlaget((svaret.svar as Data[])[0] as never, s.u(), KJERNE.regler);
+  const { ubesvart } = vederlagsutkastet((svaret.svar as Data[])[0] as never, s.u(), KJERNE.regler);
   expect(ubesvart.map((x) => x.spoersmaal)).toEqual(['begrenset_beloep']);
   expect(s.avvist('BH', svaret)).toBe('UGYLDIG_VURDERING');
 });

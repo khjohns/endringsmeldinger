@@ -8,7 +8,7 @@ import {
   utregningIVederlaget,
   vederlagskravetErAvslaatt,
 } from '../spor/vederlag/format.ts';
-import { lagIVederlaget } from '../spor/vederlag/kommando.ts';
+import { vederlagsutkastet } from '../spor/vederlag/kommando.ts';
 
 const regning = { beskrivelse: 'Rigging', oppgjoersform: 'regningsarbeid' };
 const justert = {
@@ -196,10 +196,8 @@ describe('oppgjørsformene (VS-U146 punkt 15)', () => {
     });
     const [p1, p2] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
     const [utkast] = kommando.svar as Data[];
-    const lag = lagIVederlaget(utkast as never, s.u(), KJERNE.regler).standpunkter;
-    expect(lag.find((l) => l.art === 'beloep' && l.gjelder === p2!.id)?.virkning).toBe(
-      'upaavirket'
-    );
+    const lag = vederlagsutkastet(utkast as never, s.u(), KJERNE.regler).standpunkter;
+    expect(lag.find((l) => l.art === 'beloep' && l.gjelder === p2!.id)?.forutsetninger).toEqual([]);
     const teksten = s.vis('BH', kommando)!.join(' ');
     expect(teksten).toContain('juster');
     s.send('BH', kommando);
@@ -303,10 +301,10 @@ describe('innsigelsen etter punkt 34.1.3 uten fast beløp (VS-U153, VS-U160)', (
         godtar_justering: false,
       },
     });
-    const utkast = lagIVederlaget((kommando.svar as Data[])[0] as never, s.u(), KJERNE.regler);
+    const utkast = vederlagsutkastet((kommando.svar as Data[])[0] as never, s.u(), KJERNE.regler);
     expect(
       utkast.standpunkter.find((l) => l.art === 'rettidighet' && l.hjemmel === '34.1.3')
-    ).toMatchObject({ virkning: 1, forutsetninger: [] });
+    ).toMatchObject({ besvart: true, iBrevet: true, forutsetninger: [] });
     const t = teksten(s, kommando);
     expect(t).toContain(
       'at varselet kom for sent og at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet.'

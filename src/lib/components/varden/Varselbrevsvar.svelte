@@ -85,15 +85,15 @@
 
   const besvart = (v: VarseletAlene) => harStandpunkt(varselvalget(valg, v.id), v);
   // Hva som stilles, er påkrevd og valgfritt i svaret på hvert varsel, lest av kjernen med de
-  // samme kontrollene som sendingen (#2840, som `Varselsvar`). Et varsel uten standpunkt har
-  // ikke noe lag, og spørsmålene til det er valgfri.
-  const lagene = $derived(
+  // samme kontrollene som sendingen (#2840, som `Varselsvar`). Spørsmålene er valgfrie
+  // for et varsel uten standpunkt.
+  const spoersmaalene = $derived(
     new Map(
       varslene.filter(besvart).map((v) => {
         const k = varselsvaret(utenTekster(varselvalget(valg, v.id)), v, kjernesak.regler);
         return [
           v.id,
-          kjernesak.lagPaaVarsel((Array.isArray(k.svar) ? k.svar[0] : k.svar) as never, v) ?? null,
+          kjernesak.varselskjema((Array.isArray(k.svar) ? k.svar[0] : k.svar) as never, v) ?? null,
         ];
       })
     )
@@ -101,7 +101,8 @@
   /** Varslene svaret sier noe om. Uten en innsigelse, nå eller før, sier brevet ikke noe om varselet (VS-U146 punkt 16). */
   const sendes = $derived(
     varslene.filter(
-      (v) => besvart(v) && !utenInnsigelse(lagene.get(v.id) ?? null, varselvalget(valg, v.id))
+      (v) =>
+        besvart(v) && !utenInnsigelse(spoersmaalene.get(v.id) ?? null, varselvalget(valg, v.id))
     )
   );
   const utkast = $derived(varselbrevsvaret(utenTekstene(valg), sendes, kjernesak.regler));
@@ -157,7 +158,7 @@
         )?.vilkaar ?? []);
 
   const valgfriI = (v: VarseletAlene, spoersmaal: Parameters<typeof valgfri>[1]) =>
-    !besvart(v) || valgfri(lagene.get(v.id) ?? null, spoersmaal);
+    !besvart(v) || valgfri(spoersmaalene.get(v.id) ?? null, spoersmaal);
   // I panelet uten nummeret fra totalentreprenørens brev, som ikke er nummeret i svaret (system.md).
   const navnet = (v: VarseletAlene, navn = VARSELSVARET.punktet(v.hjemmel)) =>
     `${navn}${v.arbeid ? `: ${v.arbeid}` : ''}`;
@@ -261,18 +262,20 @@
         tekst: sendes.length ? null : VARSELSVARET.manglerVarsel,
       },
       ...varslene.flatMap((v) => {
-        const lag = lagene.get(v.id) ?? null;
-        if (!lag) return [];
+        const kontroll = spoersmaalene.get(v.id) ?? null;
+        if (!kontroll) return [];
         return [
           {
             felt: `${v.id}-varsel`,
             post: null,
-            tekst: ubesvart(lag, 'varslet_i_tide') ? SKJEMA.manglerInnsigelsen(v.hjemmel) : null,
+            tekst: ubesvart(kontroll, 'varslet_i_tide')
+              ? SKJEMA.manglerInnsigelsen(v.hjemmel)
+              : null,
           },
           {
             felt: `${v.id}-justering`,
             post: null,
-            tekst: ubesvart(lag, 'godtar_justering') ? SKJEMA.manglerJustering : null,
+            tekst: ubesvart(kontroll, 'godtar_justering') ? SKJEMA.manglerJustering : null,
           },
         ];
       }),

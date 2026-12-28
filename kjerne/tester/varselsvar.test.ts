@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { elementenesSpor, handlinger } from '../kommandoer/handlinger.ts';
-import { lagForVarselsvaret } from '../kommandoer/lag.ts';
+import { spoersmaalIVarselsvaret } from '../kommandoer/lag.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
@@ -994,7 +994,7 @@ describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)
 
   it('et tomt svar på varselet etter punkt 34.3.3 krever justeringen og ikke rettidigheten (VS-U77 punkt 30, VS-U87 punkt 32)', () => {
     const { s, varsel } = medVarsel('34.3.3');
-    const lag = lagForVarselsvaret(
+    const lag = spoersmaalIVarselsvaret(
       utkast('vederlag', varsel, {}),
       { id: varsel, hjemmel: '34.3.3' },
       s.u()
@@ -1004,8 +1004,9 @@ describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)
     expect(felt(lag.ugyldig)).toEqual([]);
     // Kontrollsak: med justeringen besvart godtas svaret, også uten standpunktet til varselet.
     const besvart = utkast('vederlag', varsel, { godtar_justering: true });
+    expect(lag).not.toHaveProperty('standpunkter');
     expect(
-      felt(lagForVarselsvaret(besvart, { id: varsel, hjemmel: '34.3.3' }, s.u()).ubesvart)
+      felt(spoersmaalIVarselsvaret(besvart, { id: varsel, hjemmel: '34.3.3' }, s.u()).ubesvart)
     ).toEqual([]);
     expect(s.avvisning('BH', brev(varsel, { godtar_justering: true }))).toBeNull();
   });
@@ -1018,7 +1019,7 @@ describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)
     });
     s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
     const varsel = s.u().spor.vederlag.varsler['34.1.2']!.id;
-    const lag = lagForVarselsvaret(
+    const lag = spoersmaalIVarselsvaret(
       utkast('vederlag', varsel, {}),
       { id: varsel, hjemmel: '34.1.2' },
       s.u()
@@ -1035,7 +1036,7 @@ describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)
     });
     s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
     const varsel = s.u().spor.vederlag.varsler['34.1.2']!.id;
-    const lag = lagForVarselsvaret(
+    const lag = spoersmaalIVarselsvaret(
       utkast('vederlag', varsel, { godtar_justering: true }),
       { id: varsel, hjemmel: '34.1.2' },
       s.u()
@@ -1052,7 +1053,7 @@ describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)
     });
     s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
     const varsel = s.u().spor.vederlag.varsler['34.1.2']!.id;
-    const lag = lagForVarselsvaret(
+    const lag = spoersmaalIVarselsvaret(
       utkast('vederlag', varsel, { varslet_i_tide: 'ja' }),
       { id: varsel, hjemmel: '34.1.2' },
       s.u()
@@ -1093,7 +1094,11 @@ describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)
     ];
     for (const { s, varsel, hjemmel, spor } of saker) {
       for (const v of valg) {
-        const lag = lagForVarselsvaret(utkast(spor, varsel, v), { id: varsel, hjemmel }, s.u());
+        const lag = spoersmaalIVarselsvaret(
+          utkast(spor, varsel, v),
+          { id: varsel, hjemmel },
+          s.u()
+        );
         const avvist = s.avvisning('BH', brev(varsel, v));
         const projeksjon = [...felt(lag.ubesvart), ...felt(lag.ugyldig)];
         expect(lag.utenInnsigelse, `${hjemmel} ${JSON.stringify(v)} VS-U110`).toBe(

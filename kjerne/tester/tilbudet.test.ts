@@ -14,7 +14,7 @@ import { kravposterI, utregningIVederlaget } from '../spor/vederlag/format.ts';
 import { enighetensVirkning, kraveneErAvgjort } from '../utledning/predikater.ts';
 import { sakslinjen, visning } from '../utledning/visning.ts';
 import { rapporten } from '../utledning/rapport.ts';
-import { lagIVederlaget } from '../spor/vederlag/kommando.ts';
+import { vederlagsutkastet } from '../spor/vederlag/kommando.ts';
 import { minnebane } from './bane.ts';
 import { sakskodeFra } from './brukerforloep.ts';
 import { kjoer } from './kjoerer.ts';
@@ -80,8 +80,8 @@ describe('krav om tilbud (OV-U115 punkt 5a og 25)', () => {
     const s = medKrav(regning, fast);
     const vurderinger = { P1: kreverTilbud, P2: fullt };
     const utkast = vederlagssvar(s, vurderinger);
-    const lag = lagIVederlaget(
-      utkast as Parameters<typeof lagIVederlaget>[0],
+    const lag = vederlagsutkastet(
+      utkast as Parameters<typeof vederlagsutkastet>[0],
       s.u(),
       KJERNE.regler
     );
@@ -141,7 +141,7 @@ describe('krav om tilbud (OV-U115 punkt 5a og 25)', () => {
     };
     const nyttUtkast = vederlagssvar(s, delvis);
     expect(
-      lagIVederlaget(nyttUtkast as Parameters<typeof lagIVederlaget>[0], s.u(), KJERNE.regler)
+      vederlagsutkastet(nyttUtkast as Parameters<typeof vederlagsutkastet>[0], s.u(), KJERNE.regler)
         .ugyldig
     ).toEqual([]);
     const nyttSvar = s.send('BH', brev(s, delvis));

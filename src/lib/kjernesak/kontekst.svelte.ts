@@ -38,12 +38,16 @@ import {
 } from '#lib/api/kjerne.ts';
 import { utledJournal, type Vedleggsoppslag } from '#kjerne/kommandoer/skriving.ts';
 import { tilbudte } from '#kjerne/kommandoer/handlinger.ts';
-import { lagForUtkastet, lagForVarselsvaret, type LagPaaVarselet } from '#kjerne/kommandoer/lag.ts';
+import {
+  lagForUtkastet,
+  spoersmaalIVarselsvaret,
+  type Varselskjema,
+} from '#kjerne/kommandoer/lag.ts';
 import { kunnskapsdatoEtterBrevet as kunnskapsdatoEtterBrevetIKjernen } from '#kjerne/kommandoer/nyttelast.ts';
 import type { Kommando, Svarutkast } from '#kjerne/kommandoer/kommando.ts';
 import type { LagIForholdet } from '#kjerne/spor/forhold/kommando.ts';
 import type { LagIFristen } from '#kjerne/spor/frist/kommando.ts';
-import type { LagIVederlaget } from '#kjerne/spor/vederlag/kommando.ts';
+import { vederlagsutkastet } from '#kjerne/spor/vederlag/kommando.ts';
 import { visning } from '#kjerne/utledning/visning.ts';
 import { KJERNE, type Kjerne } from '#kjerne/versjon.ts';
 import type { Part, Spor, SvarbarVarselhjemmel } from '#kjerne/typer.ts';
@@ -459,9 +463,8 @@ export function lagKjernesak(valg: Kjernesakvalg) {
    * `spor` gir typen for lagene, og et utkast i et annet spor kaster.
    */
   function lagene(utkast: Svarutkast, spor: 'forhold'): LagIForholdet | null;
-  function lagene(utkast: Svarutkast, spor: 'vederlag'): LagIVederlaget | null;
   function lagene(utkast: Svarutkast, spor: 'frist'): LagIFristen | null;
-  function lagene(utkast: Svarutkast, spor: 'forhold' | 'vederlag' | 'frist') {
+  function lagene(utkast: Svarutkast, spor: 'forhold' | 'frist') {
     if (!utledning) return null;
     if (utkast.spor !== spor) throw new Error(`Utkastet gjelder ${utkast.spor}, ikke ${spor}`);
     try {
@@ -476,13 +479,13 @@ export function lagKjernesak(valg: Kjernesakvalg) {
    * Spørsmålene i svaret på et varsel som står alene, lest av kjernen med de samme kontrollene
    * som sendingen (#2821). `null` før saken er lastet og ved en programfeil i kjernen.
    */
-  function lagPaaVarselet(
+  function varselskjema(
     utkast: Svarutkast,
     varselet: { id: string; hjemmel: SvarbarVarselhjemmel }
-  ): LagPaaVarselet | null {
+  ): Varselskjema | null {
     if (!utledning) return null;
     try {
-      return lagForVarselsvaret(utkast, varselet, utledning);
+      return spoersmaalIVarselsvaret(utkast, varselet, utledning);
     } catch (e) {
       console.error(e);
       return null;
@@ -737,8 +740,17 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     get forbehold() {
       return utledning ? grunnlagetForSvaret(utledning).forbehold : false;
     },
+    vederlagsutkastet(utkast: Svarutkast) {
+      if (!utledning) return null;
+      try {
+        return vederlagsutkastet(utkast, utledning, kjerne.regler);
+      } catch (e) {
+        console.error(e);
+        return null;
+      }
+    },
     lagForUtkastet: lagene,
-    lagPaaVarsel: lagPaaVarselet,
+    varselskjema,
     kunnskapsdatoEtterBrevet,
     get lasteutfall() {
       return lasteutfall;
