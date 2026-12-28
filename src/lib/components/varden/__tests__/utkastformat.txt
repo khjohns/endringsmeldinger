@@ -1,4 +1,4 @@
-UTKASTFORMAT 5
+UTKASTFORMAT 6
 
 UtkastAv<"forholdssvar">
   art: "forholdssvar"
@@ -237,7 +237,7 @@ UtkastAv<"varselbytte">
 Byttevalg
   forklaring: string
   poster?: [string] | undefined
-  varsel: null | string
+  varsler: [string]
 
 UtkastAv<"varselretting">
   art: "varselretting"

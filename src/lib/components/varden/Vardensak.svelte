@@ -132,7 +132,6 @@
     varseletIBrevet,
     varsleneIByttet,
     varsleneIHenvisningen,
-    varsleneIKravbyttet,
   } from './varselbrevet';
   import { utkastvedlegg } from './utkastvedlegg';
   import { kontraktFraProsjektet, type Kontrakt } from './kontrakt';
@@ -389,7 +388,7 @@
     fristkrav: (): Fristkravvalg | null => null,
     korrigering: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
     kunnskapsdato: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
-    varselbytte: (): Byttevalg => ({ varsel: null, forklaring: '' }),
+    varselbytte: (): Byttevalg => ({ varsler: [], forklaring: '' }),
     varselretting: (): Korrigeringsvalg => ({ dato: '', forklaring: '' }),
     varselhenvisning: (): Henvisningsbrevvalg => ({ varsler: [], forklaring: '' }),
     nyversjon: (): Versjonsvalg => ({
@@ -1598,17 +1597,12 @@
       bind:valg={x.valg}
       onforkast={() => forkast(x)}
       onbrevkontroll={(k) => {
-        const { poster } = k.kommando as { poster: string[] };
-        const til = varsleneIKravbyttet(u, x.gjelder, poster).find(
-          (v) => v.valg.varsel === x.valg.varsel
-        )!;
         tilKontroll({
           ...k,
           sendTekst: VARSELBYTTE_I_KRAVET.sendTekst,
           tilbakeTil: VARSELBYTTE_I_KRAVET.tilbakeTil,
           svarerPaa: brevet(u, u.spor.vederlag.gjeldendeKrav!.dokument),
           henvisning: BREVKONTROLL.viserTil,
-          kvittering: VARSELBYTTE_I_KRAVET.kvittering(til.ref),
           utkast: x.id,
         });
       }}
@@ -1622,7 +1616,7 @@
       bind:valg={x.valg}
       onforkast={() => forkast(x)}
       onbrevkontroll={(k) => {
-        const til = varsleneIByttet(u).find((v) => v.valg.varsel === x.valg.varsel)!;
+        const til = varsleneIByttet(u).find((v) => v.valg.varsel === x.valg.varsler[0])!;
         tilKontroll({
           ...k,
           sendTekst: VARSELBYTTE.sendTekst,

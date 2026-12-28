@@ -155,7 +155,7 @@ it('begge tidligere varsler kan velges i samme korte brev (VS-U146 punkt 9–12)
     u: kjernesak.utledning!,
     tittel: 'Bytt varsel',
     gjelder: fra,
-    valg: reaktiv({ varsel: null, forklaring: '' }),
+    valg: reaktiv({ varsler: [], forklaring: '' }),
     onbrevkontroll: () => {},
     onforkast: () => {},
   });

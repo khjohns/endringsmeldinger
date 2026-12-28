@@ -688,21 +688,21 @@ export function kunnskapsdatoen(v: Korrigeringsvalg, gjelder: string) {
 
 /** Det TE har valgt og skrevet i skjemaet for byttet av varselet (VS-U146 punkt 11). */
 export interface Byttevalg {
-  /** `valg.varsel` for varselet i lista fra kjernen, eller `null` før TE har valgt. */
-  varsel: string | null;
+  /** ID-ene til de valgte varslene i lista fra kjernen. */
+  varsler: string[];
   /** Kravpostene byttet gjelder. Uten et valg er det alle som bygger på varselet. */
   poster?: string[];
   forklaring: string;
 }
 
 /**
- * Byttet av varselet `fra` til det valgte varselet (VS-U146 punkt 11). Uten et valg er lista tom. `poster` er
+ * Byttet av varselet `fra` til de valgte varslene (VS-U146 punkt 11). Uten et valg er lista tom. `poster` er
  * kravpostene, når byttet gjelder vederlagskravet.
  */
 export function varselbyttet(
   v: Byttevalg,
   fra: string,
-  til: { valg: Tidligerevalg } | null,
+  til: readonly { valg: Tidligerevalg }[],
   poster?: readonly string[]
 ) {
   const utdypning = v.forklaring.trim();
@@ -710,7 +710,7 @@ export function varselbyttet(
     type: 'bytte_av_varsel' as const,
     fra,
     ...(poster ? { poster: [...poster] } : {}),
-    til: til ? [til.valg] : [],
+    til: til.map((v) => v.valg),
     ...(utdypning ? { utdypning } : {}),
   };
 }

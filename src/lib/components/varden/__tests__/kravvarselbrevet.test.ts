@@ -4,17 +4,20 @@
  * seg (VS-U146 punkt 14 og 16).
  */
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { opprettet, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
+import { toEnhetsprisvarsler, postene } from '#kjerne/tester/omleggingsforloep.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
 import { varsleneSomKanVelgesEtter } from '#lib/kjernesak/vederlagskrav.ts';
 import { ikkeSendtSomBrev } from '../dokumentlista';
 import { brevene, brevITraaden, kunnskapsdatovarslene } from '../lesing';
 import { leselinjene, SKJEMA, standpunkttekst, TIDSLINJE, TRAADEN, VARSELBREVET } from '../tekster';
-import { medEposten, tekst, visSaken } from './dokumentsak';
+import Kravvarselbytte from '../Kravvarselbytte.svelte';
+import { reaktiv } from './reaktiv.svelte.ts';
+import { medEposten, saken, tekst, visSaken } from './dokumentsak';
 
 afterEach(cleanup);
 
@@ -101,12 +104,112 @@ async function sendt(s: { tilServeren: Record<string, unknown>[] }, knapp: strin
 }
 
 describe('varslene vederlagskravet bygger på', () => {
+  it('gjenåpner begge valgene og kvitterer for begge varslene', async () => {
+    const { s, a, b, fra } = toEnhetsprisvarsler(true);
+    const { kjernesak } = await saken(s.journal, 'TE');
+    let kvittering = '';
+    const aapne = (valg: { varsler: string[]; forklaring: string }) =>
+      render(Kravvarselbytte, {
+        kjernesak,
+        u: kjernesak.utledning!,
+        gjelder: fra,
+        tittel: 'Bytt varsel',
+        valg,
+        onbrevkontroll: (k) => {
+          kvittering = k.kvittering;
+        },
+        onforkast: () => {},
+      });
+    const valg = reaktiv({ varsler: [] as string[], forklaring: '' });
+    const skjema = aapne(valg);
+    expect(screen.queryAllByRole('checkbox', { checked: true })).toHaveLength(0);
+    await klikk('checkbox', /Transport/);
+    await klikk('checkbox', /Bergkvalitet/);
+    expect(valg.varsler).toEqual([a.varsel, b.varsel]);
+    const lagret = JSON.stringify(valg);
+    await skjema.unmount();
+    aapne(reaktiv(JSON.parse(lagret)));
+    expect(screen.getAllByRole('checkbox', { checked: true })).toHaveLength(2);
+    await klikk('button', 'Se brevet før sending');
+    await waitFor(() =>
+      expect(kvittering.replaceAll('\u00a0', ' ')).toMatch(
+        /De nye varslene står i .*1\. oktober 2026.*2\. oktober 2026/
+      )
+    );
+  });
+
+  it('krever nytt valg når bare ett av de lagrede varslene kan velges', async () => {
+    const { s, a, b, fra } = toEnhetsprisvarsler(true);
+    const valg = reaktiv({ varsler: [a.varsel, b.varsel], forklaring: '' });
+    const bytte = { type: 'bytte_av_varsel', fra, til: [a, b] };
+    expect(s.avvist('TE', bytte)).toBeNull();
+    s.send('TE', { ...bytte, til: [{ varsel: fra }, b] });
+    expect(s.avvist('TE', bytte)).toBe('SAMME_VARSEL');
+    const { kjernesak } = await saken(s.journal, 'TE');
+    let sendtTilKontroll = false;
+    render(Kravvarselbytte, {
+      kjernesak,
+      u: kjernesak.utledning!,
+      gjelder: fra,
+      tittel: 'Bytt varsel',
+      valg,
+      onbrevkontroll: () => {
+        sendtTilKontroll = true;
+      },
+      onforkast: () => {},
+    });
+    await klikk('button', 'Se brevet før sending');
+    await klikk('button', 'Velg varslene på nytt');
+    expect(sendtTilKontroll).toBe(false);
+    expect(valg.varsler).toEqual([]);
+    await klikk('checkbox', /Transport/);
+    await klikk('button', 'Se brevet før sending');
+    await waitFor(() => expect(sendtTilKontroll).toBe(true));
+  });
+
+  it.each([1, 2])(
+    'sender ett kort brev etter punkt 34.3.3 med %i av de to varslene',
+    async (antall) => {
+      const { s, a, b, fra } = toEnhetsprisvarsler(true);
+      const poster = [postene(s)[0]!.id];
+      const bytte = { type: 'bytte_av_varsel', fra, poster };
+      expect(s.avvist('TE', { ...bytte, til: [a, b] })).toBeNull();
+      expect(s.avvist('TE', { ...bytte, til: [a, a] })).toBe('SAMME_VARSEL');
+      const vist = await visSaken(s.journal, 'TE', 'vederlag');
+      await klikk('button', /^Bytt varselet etter punkt\s34\.3\.3 for\sP1/);
+      await klikk('checkbox', /Bergkvalitet/);
+      await klikk('checkbox', /Transport/);
+      if (antall === 1) await klikk('checkbox', /Bergkvalitet/);
+      const til = antall === 1 ? [a] : [a, b];
+      const k = await sendt(vist, 'Send byttet til byggherren');
+      expect(k).toMatchObject({ ...bytte, brevhode: expect.any(Object) });
+      expect(k.til).toEqual(til);
+      s.send('TE', k);
+      expect(postene(s)[0]!.varsler!.map((v) => v.id)).toEqual(til.map((v) => v.varsel));
+    }
+  );
+
+  it('sender dokumentets varsel-ID og rettede dato når det velges på nytt', async () => {
+    const { s, a, b, fra } = toEnhetsprisvarsler(true);
+    const dato = '2026-10-03';
+    s.send('TE', { type: 'bytte_av_varsel', fra, til: [a] });
+    s.send('TE', { type: 'retting_av_varseldato', varsel: a.varsel, til: dato });
+    s.send('TE', { type: 'bytte_av_varsel', fra: a.varsel, til: [b] });
+    const vist = await visSaken(s.journal, 'TE', 'vederlag');
+    await klikk('button', /^Bytt varselet etter punkt\s34\.3\.3 for\sP1/);
+    await klikk('checkbox', /Transport/);
+    const k = await sendt(vist, 'Send byttet til byggherren');
+    expect(k).toMatchObject({ fra: b.varsel, til: [{ ...a, dato }] });
+    s.send('TE', k);
+    expect(postene(s)[0]!.varsler![0]).toMatchObject({ id: a.varsel, henvisning: { dato } });
+  });
+
   it('totalentreprenøren bytter varselet en kravpost bygger på', async () => {
     const j = medEposten(krevd(svikt), 'TE', EPOST('34.4'));
     const s = await visSaken(j, 'TE', 'vederlag');
     await klikk('button', /^Bytt varselet etter punkt\s34\.4 for\sP1/);
     expect(tekst(document.body)).toContain('kravet sendes ikke på nytt');
-    await klikk('radio', /e-post av 5\. oktober 2026/);
+    await klikk('checkbox', /e-post av 5\. oktober 2026/);
     const k = await sendt(s, 'Send byttet til byggherren');
     expect(k).toMatchObject({ type: 'bytte_av_varsel', fra: varselet(j).id });
     expect(varselet(skrevet(j, 'TE', k)).henvisning).toHaveProperty('dokument');
@@ -143,7 +246,7 @@ describe('varslene vederlagskravet bygger på', () => {
     await klikk('button', 'Se brevet før sending');
     expect((await screen.findAllByText('Velg minst én kravpost.')).length).toBeGreaterThan(0);
     await klikk('checkbox', 'P2 Spunt');
-    await klikk('radio', /e-post av 5\. oktober 2026/);
+    await klikk('checkbox', /e-post av 5\. oktober 2026/);
     const k = await sendt(s, 'Send byttet til byggherren');
     const [p1, p2] = kravposterI(kravet(j));
     expect(k).toMatchObject({ type: 'bytte_av_varsel', poster: [p2!.id] });

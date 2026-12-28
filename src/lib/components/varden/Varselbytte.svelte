@@ -43,10 +43,10 @@
   const fra = $derived(varseletIBrevet(u, gjelder)!.varselet);
   const kravet = $derived(paaberopelsen(u)!);
   const varslene = $derived(varsleneIByttet(u));
-  const til = $derived(varslene.find((v) => v.valg.varsel === valg.varsel) ?? null);
+  const til = $derived(varslene.find((v) => v.valg.varsel === valg.varsler[0]) ?? null);
   // Uten forklaringen, så saken ikke regnes på nytt for hvert tegn.
   const etter = $derived(
-    til && kjernesak.forhaandsvist(varselbyttet({ ...valg, forklaring: '' }, gjelder, til))
+    til && kjernesak.forhaandsvist(varselbyttet({ ...valg, forklaring: '' }, gjelder, [til]))
   );
   const virkninger = $derived(
     virkningeneAvBrevet(VARSELBYTTE.utfallet, etter, kjernesak.handlinger)
@@ -67,7 +67,7 @@
   iBrevkontrollen={virkninger}
   mangel={til ? null : varslene.length ? VARSELVALGET.mangler : VARSELBYTTE.ingen}
   linjer={til ? [VARSELBYTTE.linjeNy(til.ref), VARSELBYTTE.linjeTidligere(fra)] : []}
-  kommando={varselbyttet(valg, gjelder, til)}
+  kommando={varselbyttet(valg, gjelder, til ? [til] : [])}
   bind:forklaring={valg.forklaring}
   {onbrevkontroll}
   {onforkast}
@@ -86,7 +86,7 @@
             forklaring: VARSELVALGET.sted(v.ref.brev, v).join(' · '),
           }))}
           stablet
-          bind:verdi={valg.varsel}
+          bind:verdi={() => valg.varsler[0] ?? null, (id) => (valg.varsler = id ? [id] : [])}
           {feil}
         />
       {:else}

@@ -72,11 +72,18 @@ export const VARSELBYTTE_I_KRAVET = haerdet({
   ...VARSELBYTTE,
   utfallet: 'Byttet endrer ikke utfallet, og kravet sendes ikke på nytt.',
   poster: 'Hvilke kravposter gjelder byttet?',
+  forklaringHjelp: 'Forklaringen står i brevet under byttet.',
+  panelTom: 'Velg ett eller flere varsler, så står byttet her.',
+  linjeForklaring: 'Forklaringen din står under byttet',
+  kvittering: (varsler: Varselref[]) =>
+    `Byttet er sendt til byggherren. ${varsler.length > 1 ? 'De nye varslene' : 'Det nye varselet'} står i ${oppramset(varsler.map(varselet))}.`,
+  endret: 'Ett eller flere av varslene du valgte, kan ikke lenger brukes for disse kravpostene.',
+  velgPaaNytt: 'Velg varslene på nytt',
   manglerPost: 'Velg minst én kravpost.',
-  spoersmaal: (poster: string[]) => `Hvilket varsel bygger ${oppramset(poster)} på?`,
+  spoersmaal: (poster: string[]) => `Hvilke varsler bygger ${oppramset(poster)} på?`,
   hjelp: (kravet: Varselref) =>
     `Varselet må være sendt senest samme dag som kravet, ${dato(kravet.dato)}.`,
-  mangler: (poster: string[]) => `Velg varselet ${oppramset(poster)} bygger på.`,
+  mangler: (poster: string[]) => `Velg minst ett varsel ${oppramset(poster)} bygger på.`,
   ingen: (poster: string[]) =>
     `Saken har ingen andre varsler ${oppramset(poster)} kan bygge på, som er sendt senest samme dag som kravet. Står varselet i et dokument, må du legge til dokumentet i saken først.`,
 });
