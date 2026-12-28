@@ -140,7 +140,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('forløp A–E gjennom testbasen', () => 
       expect(kravsvar.map((s) => u.svar[s.id as string].svar.beslutningsgrunnlag)).toMatchObject([
         {
           regelversjon: KJERNE.regler.versjon,
-          linje: 'Byggherrens standpunkt: subsidiært godkjent med 60 000 kr.',
+          godkjenner_hele_kravet: false,
         },
         {
           regelversjon: KJERNE.regler.versjon,
@@ -148,6 +148,16 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('forløp A–E gjennom testbasen', () => 
             'Byggherrens standpunkt: subsidiært fremdriften er hindret av forholdet (punkt 33.1), godkjent med 20 dager for frist Sluttfristen.',
         },
       ]);
+      // MM-U79, OV-U155 og VS-U146 punkt 15.
+      const vederlag = u.svar[kravsvar[0].id as string];
+      const [post] = kravposterI(u.spor.vederlag.gjeldendeKrav!);
+      expect(vederlag.svar.utregning).toMatchObject({
+        poster: [
+          { gjelder: post.id, ledd: [{ foererFram: [], foererIkkeFram: [], beloep: 60000 }] },
+        ],
+      });
+      expect(vederlag.forholdssvaret).toBe(forhold.id);
+      expect(u.spor.vederlag.subsidiaer).toEqual(['avslaatt']);
     }
   );
 
