@@ -16,7 +16,7 @@
 
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { KanIkkeUttrykkes, norskDato } from '../frosset/brevdeler.ts';
+import { KanIkkeUttrykkes, norskDato, type Saken } from '../frosset/brevdeler.ts';
 import { KATEGORIER, type Underkategori } from '../format/koder.ts';
 import { gjengi, gjengirTro, lagBrevtekst } from '../frosset/brevtekst.ts';
 import { partensTekster } from '../format/blanketten.ts';
@@ -862,19 +862,17 @@ describe('vedleggene står i teksten (A4)', () => {
     merking: null,
     deresRef: [],
   });
-  const saken = {
-    sakskode: { kode: 'koe' as const, loepenummer: 17 },
+  const saken: Saken = {
+    sakskode: { kode: 'koe', loepenummer: 17 },
     tittel: TITTEL,
     svarPaaPaaberopelsen: null,
     datoopplysninger: [],
-    sisteKunnskapsdato: null,
+    kunnskapsdatoer: {},
     subsidiaer: { vederlag: [], frist: [] },
     avklartVedFrafall: false,
     gjeldendeKrav: { vederlag: null, frist: null },
     harHattInnsigelse: [],
     innsigelseneFoer: { kilder: [], forhold: [], vederlag: [], frist: [], uavklart: [] },
-    varselOgsaaEtter3412: undefined,
-    kravpostvarsler: {},
     varseletISvaret: {},
     varsletFoer: {},
     paaberopelse: null,

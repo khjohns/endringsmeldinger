@@ -326,10 +326,10 @@ describe('verdien av et vederlagskrav med særskilte kravposter', () => {
   );
 
   it('godtar byggherren regningsarbeid for den særskilte kravposten, er verdien ukjent, og 0 når kravposten venter på tilbud (GFK-U36)', () => {
-    const { beloep: _, ...uten } = PRODUKTIVITET;
+    const { beskrivelse, saerskilt } = PRODUKTIVITET;
     const u = utledning([
       KRAV_PAABEROPELSE,
-      medPoster(P1, { ...uten, oppgjoersform: 'regningsarbeid' }),
+      medPoster(P1, { beskrivelse, saerskilt, oppgjoersform: 'regningsarbeid' }),
     ]);
     const v = (svaret: Record<string, unknown>) =>
       brevverdi(

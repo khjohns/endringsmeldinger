@@ -176,6 +176,8 @@ describe('innsigelsen i vederlagssvaret (#2242)', () => {
     art: 'oppgjoersform',
     gjelder: 'P1',
     hjemmel: '34.3',
+    kravetsForm: 'enhetspriser',
+    godkjenner: aksepterer ? 'enhetspriser' : 'oppgjoersform_avslaatt',
     aksepterer,
   });
   const justering = (godtar: boolean): Standpunkt => ({
