@@ -82,15 +82,16 @@ describe('resultatet Varden sender, regnes av kjernen (#1301, B-13)', () => {
   });
 
   it('godkjent hele beløpet gir kjernens resultat for vurderingene', () => {
-    const kommando = svar(medKrav(150_000), { beloep: 'hele' });
-    expect(kommando.svar[0].resultat).toEqual({
+    const journal = medKrav(150_000);
+    const krav = utledJournal(journal, KJERNE).spor.vederlag.gjeldendeKrav!;
+    const kommando = svar(journal, { beloep: 'hele' });
+    expect(kommando.svar[0].resultat).toStrictEqual({
       resultat: 'godkjent',
       godkjent_beloep: 150_000,
-      // OV-U31, KA-U57 (e): beløpet for posten i hvert lag; svaret har ett lag.
+      // OV-U155: posten har ett ubetinget ledd.
       poster: [
         {
-          gjelder: expect.any(String),
-          lag: [{ lag: 1, beloep: 150_000 }],
+          gjelder: kravposterI(krav)[0]!.id,
           ledd: [{ beloep: 150_000, foererFram: [], foererIkkeFram: [] }],
         },
       ],

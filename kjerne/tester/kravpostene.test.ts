@@ -1100,12 +1100,18 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
         ],
       },
     ]);
+    // VS-U158 og MM-U79: varselet kom i tide. Bare beregningsregelen er et vilkår.
+    expect(gjeldende(s).standpunkter.slice(3)).toMatchObject([
+      { art: 'rettidighet', hjemmel: '34.3.3', gjelder: p2!.id, iTide: true },
+      { art: 'justering', gjelder: p2!.id, godtar: false },
+      { art: 'beloep', gjelder: p2!.id, rekkefolge: ['annen'] },
+    ]);
     expect(lagene(s)).toEqual([
       ['oppgjoersform', 'upaavirket'],
       ['beloep', 'upaavirket'],
       ['oppgjoersform', 1],
-      ['justering', 2],
       ['rettidighet 34.3.3', 'uten_virkning'],
+      ['justering', 2],
       ['beloep', 2],
     ]);
     expect(gjeldende(s).beslutningsgrunnlag.linje).toBe(

@@ -262,6 +262,37 @@ describe('vilkåret når innsigelsen gjelder én kravpost', () => {
     );
   });
 
+  it.each([true, false])(
+    'avslaget i oppgjørsformen er vilkår for innsigelsen etter punkt 34.3.3, varsel i tide %s (VS-U158, RS-60)',
+    (iTide) => {
+      const { k, u } = saken([justert('Graving')], {
+        P1: {
+          aksepterer: false,
+          krever_tilbud: true,
+          oensket_oppgjoersform: 'enhetspriser',
+          varslet_i_tide: iTide,
+        },
+      });
+      const post = k.poster[0]!;
+      expect(post.besvart?.svar.venter).toBe(true);
+      expect(post.besvart?.svar.ledd[0]!.foererFram).toEqual(iTide ? [] : ['avslag', '34.3.3']);
+      const vilkaar = iTide ? undefined : [{ art: 'justering', gjelder: post.kravpost.id }];
+      const linjer = standpunktene(u.spor.vederlag.gjeldendeSvar!, u);
+      expect(
+        linjer.flatMap((l) =>
+          'standpunkt' in l && l.standpunkt.art === 'rettidighet'
+            ? [[l.standpunkt.iTide, l.vilkaar]]
+            : []
+        )
+      ).toEqual([[iTide, vilkaar]]);
+      expect(
+        k.liste.standpunkter
+          .filter((l) => l.standpunkt.art === 'rettidighet')
+          .map((l) => l.vilkaar?.vilkaar)
+      ).toEqual([vilkaar]);
+    }
+  );
+
   it('avslaget på justeringen er vilkåret for neste ledd (VS-U158)', () => {
     const { k } = saken([justert('Graving')], {
       P1: { aksepterer: true, godtar_justering: false, varslet_i_tide: false },

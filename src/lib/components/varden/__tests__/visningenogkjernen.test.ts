@@ -9,9 +9,8 @@ import { minnebane } from '#kjerne/tester/bane.ts';
 import { kjoer, type Forloep } from '#kjerne/tester/kjoerer.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
 import { kroner } from '#kjerne/frosset/tekst.ts';
-import { innsigelsenIVederlaget, kravposterI } from '#kjerne/spor/vederlag/format.ts';
-import { brevene } from '../lesing';
-import { lageneISvaret } from '../svarlagene';
+import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
+import { brevene, standpunktene } from '../lesing';
 import { kravetOgSvaret } from '../vederlagsoversikt';
 
 async function utledning(steg: Handling[]) {
@@ -63,52 +62,58 @@ const svaret = (hele: boolean): Handling => ({
   ],
 });
 
-describe('#2763 5: vilkåret og «heller ikke» i lagene i svaret (LV-U79, LV-U4 punkt 4)', () => {
-  it('kjernen setter innsigelsen mot hele kravet foran innsigelsen som bare rammer en post, så det antatte tilfellet ikke kan nås (OV-U27, OV-U33)', async () => {
-    const u = await utledning([...MED_SAERSKILT, svaret(true)]);
-    const s = u.spor.vederlag.gjeldendeSvar!;
-    const lagene = lageneISvaret(u, s, brevene(u), 3, null, innsigelsenIVederlaget);
-    expect(lagene.map((l) => l.innsigelsene.map((x) => x.innsigelse))).toEqual([
-      [{ art: 'varsel', hjemmel: '34.1.2', mener: 'for_sent' }],
-      [{ art: 'varsel', hjemmel: '34.1.3', mener: 'for_sent' }],
-      [],
-    ]);
-    // Brevet: lagslinjen nevner innsigelsene i det nærmeste laget foran som rammer standpunktet,
-    // med «heller ikke» fra tredje lag (`lagslinje` i `kjerne/frosset/brevtekst.ts`).
-    // Innsigelsen rammer bare den særskilte kravposten, så vilkåret står ved standpunktet (OV-U152).
-    expect(lagene[2]!.vilkaar).toEqual([]);
-    expect(lagene[2]!.standpunkter.map((x) => x.vilkaar)).toContainEqual({
-      vilkaar: [{ art: 'varsel', hjemmel: '34.1.3', mener: 'for_sent' }],
-      heller: true,
-    });
-  });
+describe('vilkårene ved hver kravpost (OV-U155, LV-U107, VS-U165)', () => {
+  it.each([true, false])(
+    'bare den særskilte posten har vilkåret etter punkt 34.1.3, med hovedinnsigelse %s',
+    async (hele) => {
+      const u = await utledning([...MED_SAERSKILT, svaret(hele)]);
+      const s = u.spor.vederlag.gjeldendeSvar!;
+      const [p1, p2] = kravposterI(u.spor.vederlag.gjeldendeKrav!);
+      expect(p2!.saerskilt).toBe('produktivitet');
+      const hoved = { art: 'varsel', hjemmel: '34.1.2', mener: 'for_sent' };
+      const saerskilt = { art: 'varsel', hjemmel: '34.1.3', mener: 'for_sent' };
+      expect(
+        standpunktene(s, u).flatMap((l) => {
+          if (!('standpunkt' in l)) return [];
+          const x = l.standpunkt;
+          if (x.art === 'rettidighet' && x.hjemmel === '34.1.3')
+            return [[x.gjelder, x.begrenset, l.vilkaar, l.lag]];
+          return x.art === 'beloep' ? [[x.gjelder, x.godkjent, l.vilkaar, l.lag, l.heller]] : [];
+        })
+      ).toEqual([
+        [p1!.id, 1000, hele ? [hoved] : undefined, null, hele ? false : undefined],
+        [p2!.id, 100, hele ? [hoved] : undefined, null],
+        [p2!.id, 500, [saerskilt], null, hele],
+      ]);
+    }
+  );
 
-  it('kontrollsak: uten innsigelsen etter § 34.1.2 har svaret to lag, og det andre sier ikke «heller ikke»', async () => {
+  it('innsigelsen rammer den særskilte posten, ikke den andre kravposten (OV-U152, VS-U165)', async () => {
     const u = await utledning([...MED_SAERSKILT, svaret(false)]);
-    const s = u.spor.vederlag.gjeldendeSvar!;
-    const lagene = lageneISvaret(u, s, brevene(u), 2, null, innsigelsenIVederlaget);
-    expect(lagene).toHaveLength(2);
-    expect(lagene[1]!.vilkaar).toEqual([]);
-    expect(lagene[1]!.standpunkter.map((x) => x.vilkaar)).toContainEqual({
-      vilkaar: [{ art: 'varsel', hjemmel: '34.1.3', mener: 'for_sent' }],
-      heller: false,
-    });
-  });
-});
-
-describe('innsigelsen etter § 34.1.3 gjelder bare den særskilte posten (OV-U22, OV-U117, LV-U85 punkt 8)', () => {
-  it('innsigelsen rammer den særskilte posten, ikke kravposten', async () => {
-    const u = await utledning([...MED_SAERSKILT, svaret(false)]);
-    const s = u.spor.vederlag.gjeldendeSvar!;
-    const [foerste] = lageneISvaret(u, s, brevene(u), 2, null, innsigelsenIVederlaget);
-    const [i] = foerste!.innsigelsene;
-    expect(i!.innsigelse).toEqual({ art: 'varsel', hjemmel: '34.1.3', mener: 'for_sent' });
     const [p1, p2] = kravposterI(u.spor.vederlag.gjeldendeKrav!);
-    expect(p2!.saerskilt).toBe('produktivitet');
-    expect([i!.rammer(p2!.id), i!.rammer(p1!.id)]).toEqual([true, false]);
+    const svar = u.spor.vederlag.gjeldendeSvar!;
+    expect(
+      standpunktene(svar, u).flatMap((l) => {
+        if (!('standpunkt' in l) || l.standpunkt.art !== 'oppgjoersform') return [];
+        return [[l.standpunkt.gjelder, l.vilkaar]];
+      })
+    ).toEqual([
+      [p1!.id, undefined],
+      [p2!.id, [{ art: 'varsel', hjemmel: '34.1.3', mener: 'for_sent' }]],
+    ]);
+    expect(svar.utregning.poster).toEqual([
+      { gjelder: p1!.id, ledd: [{ foererFram: [], foererIkkeFram: [], beloep: 1000 }] },
+      {
+        gjelder: p2!.id,
+        ledd: [
+          { foererFram: ['34.1.3'], foererIkkeFram: [], beloep: 100 },
+          { foererFram: [], foererIkkeFram: ['34.1.3'], beloep: 500 },
+        ],
+      },
+    ]);
   });
 
-  it('i et lag med en kravpost er innsigelsen vilkår bare for den særskilte posten, ikke for hele laget (LV-U85 punkt 2)', async () => {
+  it('justeringen og beløpet har hvert sitt varsel som vilkår (LV-U107)', async () => {
     const u = await utledning([
       ...MED_SAERSKILT.slice(0, 2),
       {
@@ -141,25 +146,21 @@ describe('innsigelsen etter § 34.1.3 gjelder bare den særskilte posten (OV-U22
       },
     ]);
     const s = u.spor.vederlag.gjeldendeSvar!;
-    const andre = lageneISvaret(u, s, brevene(u), 2, null, innsigelsenIVederlaget)[1]!;
+    const [p1, p2] = kravposterI(u.spor.vederlag.gjeldendeKrav!);
     expect(
-      andre.standpunkter.map((x) => x.standpunkt.art),
-      'forutsetning: justeringen for kravposten og den særskilte posten står i det andre laget'
-    ).toEqual(expect.arrayContaining(['justering', 'beloep']));
-    expect(andre.vilkaar).not.toContainEqual({
-      art: 'varsel',
-      hjemmel: '34.1.3',
-      mener: 'for_sent',
-    });
-    const post = kravposterI(u.spor.vederlag.gjeldendeKrav!).find((p) => p.saerskilt)!;
-    const saerskilt = andre.standpunkter.find(
-      (x) => x.standpunkt.art === 'beloep' && x.standpunkt.gjelder === post.id
-    );
-    expect(saerskilt?.vilkaar?.vilkaar).toContainEqual({
-      art: 'varsel',
-      hjemmel: '34.1.3',
-      mener: 'for_sent',
-    });
+      standpunktene(s, u).flatMap((l) => {
+        if (!('standpunkt' in l)) return [];
+        const x = l.standpunkt;
+        return x.art === 'justering' || x.art === 'beloep' ? [[x.gjelder, x.art, l.vilkaar]] : [];
+      })
+    ).toEqual([
+      [
+        p1!.id,
+        'justering',
+        [{ art: 'varsel', hjemmel: '34.3.3', gjelder: p1!.id, mener: 'for_sent' }],
+      ],
+      [p2!.id, 'beloep', [{ art: 'varsel', hjemmel: '34.1.3', mener: 'for_sent' }]],
+    ]);
   });
 });
 

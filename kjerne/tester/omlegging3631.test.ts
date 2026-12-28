@@ -1,7 +1,7 @@
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { kildeIBrev } from '../spor/forhold/utledning.ts';
 import { varsleneSomKanVelgesEtter } from '../spor/vederlag/kommando.ts';
-import { utregningIVederlaget } from '../spor/vederlag/format.ts';
+import { standpunkteneMedVilkaar, utregningIVederlaget } from '../spor/vederlag/format.ts';
 import { vi } from 'vitest';
 import * as reglene from '../regler/vederlag.ts';
 import { utledJournal } from '../sakstyper/register.ts';
@@ -633,9 +633,23 @@ it('endret rekkefølge for avslag og innsigelse endrer ikke det sendte svaret (M
     ]);
     expect(ledd(nytt)[0]!.foererFram).toEqual(['34.3.3', 'avslag']);
     expect(ledd(nytt)[1]!.foererIkkeFram).toEqual(['34.3.3']);
+    const punkter = (v: typeof foer) =>
+      standpunkteneMedVilkaar(v).flatMap(({ x, foran }) =>
+        x.art === 'rettidighet' || x.art === 'justering'
+          ? [[x.art, foran.map((i) => i.vilkaar)]]
+          : []
+      );
+    expect(punkter(nytt)).toEqual([
+      ['rettidighet', []],
+      ['justering', ['34.3.3']],
+    ]);
     endret.mockClear();
     const etter = utledJournal(journal, KJERNE);
     expect(etter.forstaatt).toBe(true);
+    expect(punkter(etter.spor.vederlag.gjeldendeSvar!)).toEqual([
+      ['justering', []],
+      ['rettidighet', ['avslag']],
+    ]);
     expect(endret).not.toHaveBeenCalled();
     expect.soft(etter.spor.vederlag.gjeldendeSvar).toEqual(foer);
     const lest = etter.journal.at(-1);

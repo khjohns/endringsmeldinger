@@ -251,7 +251,7 @@
     return g ? brevet(u, g.dokument) : null;
   });
   const nyttSvar = $derived(nyttSvarIUtkastet(u, etter, 'vederlag'));
-  // Standpunktene i svaret slik kjernen forhåndsviser det, med laget brevet gir dem.
+  // Standpunktene i svaret slik kjernen forhåndsviser det, med vilkårene i brevet.
   const nyeStandpunkter = $derived(nyttSvar ? standpunktene(nyttSvar, etter!) : []);
   const postenFor = (s: Standpunkt) =>
     'gjelder' in s && s.gjelder !== undefined ? poster.find((p) => p.id === s.gjelder) : undefined;
@@ -380,14 +380,8 @@
       : beloep === 'deler'
         ? `${SKJEMA.deler}: ${somKroner(delbeloep)} kr`
         : SKJEMA[beloep];
-  // Beløp i mer enn ett lag er alternativer, ikke tillegg (Varden, skjerm B).
   const alternativer = $derived(
-    !!innsigelsen ||
-      new Set(
-        nyeStandpunkter
-          .filter((s) => s.lag && 'standpunkt' in s && s.standpunkt.art === 'beloep')
-          .map((s) => s.lag)
-      ).size > 1
+    !!innsigelsen || postutfall.some((p) => p.ledd.filter((l) => l.beloep !== undefined).length > 1)
   );
   // Det som mangler, med skjemaets ord: det kjernen sier er påkrevd og ubesvart (#2025), og et
   // beløp som er skrevet, men ikke kan godtas.

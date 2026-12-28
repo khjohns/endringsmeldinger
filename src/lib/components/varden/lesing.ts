@@ -1,13 +1,14 @@
 import { innsigelsenIFristen } from '#kjerne/spor/frist/format.ts';
 import {
-  innsigelsenIVederlaget,
+  standpunkteneMedVilkaar,
+  erInnsigelseIVederlaget,
   stedetForVarselet,
   vederlagsvarsleneI,
 } from '#kjerne/spor/vederlag/format.ts';
-import { postenISvaret, posteneUtenFastBeloep } from '#kjerne/spor/vederlag/tekst.ts';
+import { posteneUtenFastBeloep } from '#kjerne/spor/vederlag/tekst.ts';
 import { lageneISvaret, vilkaaretFor, type Innsigelsen, type Vilkaaret } from './svarlagene';
 import { kravetOgSvaretIFristen } from './fristoversikt';
-import { kravetOgSvaret } from './vederlagsoversikt';
+import { kravetOgSvaret, innsigelsenFor } from './vederlagsoversikt';
 
 /**
  * Det Varden viser av saken, lest av kjernens utledning (#1331): brevene med sporene de
@@ -832,26 +833,41 @@ export type Standpunktet = {
   heller?: boolean;
 } & ({ grunn: Subsidiaergrunn; brev: Brevref } | { standpunkt: Standpunkt });
 
-/**
- * Standpunktene med dem som har et lag, i lagets rekkefølge for hver kravpost, som i brevet
- * (`standpunktsrutene` i kjernen): avslaget på justeringen står foran innsigelsen etter punkt 34.3.3
- * (VS-U158, VS-U160). De andre beholder plassen.
- */
-function iLagrekkefoelgen(svar: Svar, laget: (s: Standpunkt) => number | null): Standpunkt[] {
-  if (svar.spor !== 'vederlag') return [...svar.standpunkter];
-  const etterLag = new Map<string | undefined, Standpunkt[]>();
-  for (const s of svar.standpunkter)
-    if (laget(s) !== null)
-      etterLag.set(postenISvaret(s), [...(etterLag.get(postenISvaret(s)) ?? []), s]);
-  for (const x of etterLag.values()) x.sort((a, b) => laget(a)! - laget(b)!);
-  return svar.standpunkter.map((s) =>
-    laget(s) === null ? s : etterLag.get(postenISvaret(s))!.shift()!
-  );
+// LV-U107: leselinjen viser det nærmeste vilkåret én gang for sammenhengende standpunkter.
+function vederlagslinjene(
+  svar: Svar,
+  grunner: Subsidiaergrunn[],
+  brev: Brevet | null
+): Standpunktet[] {
+  const grunnene = grunner.map((grunn) => [{ art: 'grunn' as const, grunn, brev: brev! }]);
+  const vilkaar = new Map<string, Innsigelsen[]>();
+  const linjer: Standpunktet[] = grunner.map((grunn, i) => ({
+    grunn,
+    brev: ref(brev!),
+    lag: null,
+    ...(i ? { vilkaar: grunnene[i - 1], heller: i > 1 } : {}),
+  }));
+  for (const { x, foran } of standpunkteneMedVilkaar(svar)) {
+    if (x.art === 'beloep' && x.godkjent === undefined) continue;
+    const siste = foran.at(-1);
+    const linje: Standpunktet = { standpunkt: x, lag: null };
+    if (siste) {
+      const id = siste.standpunkt.id;
+      if (!vilkaar.has(id)) vilkaar.set(id, [innsigelsenFor(siste)]);
+      linje.vilkaar = vilkaar.get(id);
+      linje.heller = grunner.length + foran.length > 1;
+    } else if (grunner.length && (x.art !== 'rettidighet' || erInnsigelseIVederlaget(x))) {
+      linje.vilkaar = grunnene.at(-1);
+      linje.heller = grunner.length > 1;
+    }
+    linjer.push(linje);
+  }
+  return linjer;
 }
 
 /**
- * Linjene i svaret `svar` i brevets rekkefølge, med laget brevet ga dem (OV-U32). Grunnene
- * fra svaret på forholdet brevet hadde foran seg står først, ett lag hver (OV-U33,
+ * Linjene i brevets rekkefølge med vilkårene i svaret (LV-U107). Grunnene
+ * fra svaret på forholdet brevet hadde foran seg står først (OV-U33,
  * `Svarberegning.forholdssvaret`). Et svar på forholdet revidert etter brevet endrer ikke det
  * brevet sa. `u` er saken med svaret, for et utkast forhåndsvisningen. Et svar på et varsel som
  * står alene (VS-U79), har ingen beregning i `u.svar`, og kalleren gir svaret på forholdet det
@@ -871,26 +887,24 @@ export function standpunktene(
       : null
     : (forholdssvaret ?? null);
   const grunner = g ? grunnerFraForholdet(g, g.beslutningsgrunnlag) : [];
+  if (svar.spor === 'vederlag')
+    return vederlagslinjene(svar, grunner, g ? brevet(u, g.dokument)! : null);
   const plass = plassene(svar, svar.beslutningsgrunnlag.virkninger, grunner.length);
-  const lagene =
-    svar.spor === 'vederlag'
-      ? lageneISvaret(u, svar, brevene(u), 0, 'beloep', innsigelsenIVederlaget, g)
-      : lageneISvaret(
-          u,
-          svar,
-          brevene(u),
-          0,
-          'dager',
-          svar.spor === 'frist' ? innsigelsenIFristen : innsigelsenIForholdet,
-          g
-        );
+  const lagene = lageneISvaret(
+    u,
+    svar,
+    brevene(u),
+    0,
+    'dager',
+    svar.spor === 'frist' ? innsigelsenIFristen : innsigelsenIForholdet,
+    g
+  );
   // Samme vilkår i samme lag er samme liste, også for to poster, så en visning kan skrive det
   // én gang (#2182).
   const vilkaarene = new Map<string, Vilkaaret>();
-  const vilkaarFor = (lag: number | null, s?: Standpunkt) => {
+  const vilkaarFor = (lag: number | null) => {
     if (lag === null) return {};
-    const post = s && svar.spor === 'vederlag' ? postenISvaret(s) : undefined;
-    const v = vilkaaretFor(lagene, lag, post);
+    const v = vilkaaretFor(lagene, lag);
     if (!v) return {};
     const noekkel = JSON.stringify([
       lag,
@@ -907,13 +921,10 @@ export function standpunktene(
       lag: plass.grunn(i).etikett,
       ...vilkaarFor(plass.grunn(i).lag),
     })),
-    // KA-U72: standpunktet til beløpet uten beløp, når tilbudet ikke er akseptert, vises ikke.
-    ...iLagrekkefoelgen(svar, (s) => plass.standpunkt(s.id).lag)
-      .filter((s) => !(s.art === 'beloep' && s.godkjent === undefined))
-      .map((s) => {
-        const p = plass.standpunkt(s.id);
-        return { standpunkt: s, lag: p.etikett, ...vilkaarFor(p.lag, s) };
-      }),
+    ...svar.standpunkter.map((s) => {
+      const p = plass.standpunkt(s.id);
+      return { standpunkt: s, lag: p.etikett, ...vilkaarFor(p.lag) };
+    }),
   ];
 }
 

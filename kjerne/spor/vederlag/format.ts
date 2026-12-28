@@ -828,14 +828,7 @@ export type InnsigelseIVederlaget =
   | { oppgjoersform: string }
   | { justering: string };
 
-/**
- * Det standpunktet `s` i et tidligere lag kan ramme et senere lag i vederlaget med (OV-U32), etter
- * sporets predikat (`erInnsigelseIVederlaget`). Skjemaet (`lagIVederlaget` i `kommando.ts`) og brevet
- * (`svarlagene.ts` i visningen) leser det samme. Justeringen rammer ikke noe senere lag: den står i
- * samme lag som beløpet for kravposten, unntatt når byggherren avslår den og også har en innsigelse etter
- * § 34.1.3 eller § 34.3.3 (VS-U160). Uten fast beløp begrenser innsigelsen etter § 34.1.3 hvert ledd, og
- * rammer ikke noe senere.
- */
+/** Forutsetningen for senere spørsmål i et ufullstendig svarutkast (OV-U33). */
 export function innsigelsenIVederlaget(s: Standpunkt): InnsigelseIVederlaget | null {
   if (!erInnsigelseIVederlaget(s)) return null;
   if (s.art === 'oppgjoersform') return { oppgjoersform: s.gjelder };
@@ -867,6 +860,71 @@ export function avslaarJusteringenISvaret(iPosten: readonly Standpunkt[]): boole
     ...form,
     justert: form ? form.kravetsForm === 'justerte_enhetspriser' : justeringen !== undefined,
     godtar: justeringen?.godtar,
+  });
+}
+
+/** Totalentreprenøren krever justerte enhetspriser, og byggherren mener at enhetsprisene gjelder uten justering. */
+export const menerUtenJustering = (x: Extract<Standpunkt, { art: 'oppgjoersform' }>): boolean =>
+  !x.aksepterer && x.kravetsForm === 'justerte_enhetspriser' && x.oensket === 'enhetspriser';
+
+export type Standpunktsvilkaar = {
+  vilkaar: Vederlagsvilkaar;
+  standpunkt: Extract<Standpunkt, { art: 'rettidighet' | 'oppgjoersform' | 'justering' }>;
+};
+
+/**
+ * MM-U79, OV-U155, LV-U107. Les vilkårene foran standpunktet fra postens ledd.
+ * Et eget svar på et varsel har ingen utregning. Der står standpunktene i brevets rekkefølge.
+ */
+export function standpunkteneMedVilkaar(svar: Pick<Svar, 'standpunkter' | 'utregning'>) {
+  const poster = new Map(svarenePaaKravpostene(svar).map((p) => [p.gjelder, p.ledd]));
+  const hoved = svar.standpunkter.find(erHovedvarselet);
+  const egne = new Map<string, Standpunktsvilkaar[]>();
+  return svar.standpunkter.map((x) => {
+    const gjelder = postenSomStandpunktetGjelder(x);
+    const foran: Standpunktsvilkaar[] = [];
+    if (!gjelder || erHovedvarselet(x)) return { x, foran };
+    const tidligere = egne.get(gjelder) ?? [];
+    const ledd = poster.get(gjelder);
+    const form = formvilkaaret(x);
+    const eget = form && vilkaarForForm(form);
+    const innsigelse = eget && erInnsigelseIVederlaget(x);
+    if (
+      innsigelse &&
+      (x.art === 'rettidighet' || x.art === 'oppgjoersform' || x.art === 'justering')
+    ) {
+      // VS-U158: oppgjørsformen kan være selve avslaget på justeringen.
+      const vilkaar = x.art === 'oppgjoersform' && menerUtenJustering(x) ? 'avslag' : eget;
+      egne.set(gjelder, [...tidligere, { vilkaar, standpunkt: x }]);
+    }
+    if (x.art === 'rettidighet' && (!innsigelse || x.hjemmel === '34.4')) return { x, foran };
+    if (!ledd) {
+      if (x.art === 'justering' || eget === '34.3.3')
+        foran.push(...tidligere.filter((i) => i.vilkaar === 'avslag' || i.vilkaar === '34.3.3'));
+      return { x, foran };
+    }
+    const foerste = ledd[0]!;
+    if (hoved?.art === 'rettidighet' && foerste.foererFram.includes('34.1.2'))
+      foran.push({ vilkaar: '34.1.2', standpunkt: hoved });
+    // VS-U153 og VS-U160: uten fast sum gjelder begrensningen etter 34.1.3
+    // uavhengig av beregningsregelen og justeringen.
+    const fast = ledd.at(-1)!.beloep !== undefined;
+    if (!fast && (x.art === 'oppgjoersform' || eget === '34.1.3')) return { x, foran };
+    const egetLedd = innsigelse && ledd.find((l) => l.foererFram[0] === eget);
+    // Også uten eget ledd gjelder 34.3.3 bare hvis enhetspriser legges til grunn.
+    if (eget === '34.3.3' && !egetLedd) {
+      foran.push(...tidligere.filter((i) => i.vilkaar === 'annen' || i.vilkaar === 'avslag'));
+      return { x, foran };
+    }
+    const rad = egetLedd || ledd.at(-1)!;
+    for (const v of rad.foererIkkeFram) {
+      if (v === '34.1.2' || (!fast && v === '34.1.3')) continue;
+      const i = tidligere.find((i) =>
+        v === 'annen' ? i.standpunkt.art === 'oppgjoersform' : i.vilkaar === v
+      );
+      if (i) foran.push(i);
+    }
+    return { x, foran };
   });
 }
 

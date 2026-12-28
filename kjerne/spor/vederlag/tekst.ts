@@ -58,7 +58,8 @@ import { FORHOLDET, kroner } from '../../frosset/tekst.ts';
 import { VARSELPUNKTET } from '../../format/brevet.ts';
 import { begrensningene } from './frysing.ts';
 import {
-  innsigelsenIVederlaget,
+  standpunkteneMedVilkaar,
+  menerUtenJustering,
   krevdIKravposten,
   krevdIVederlaget,
   svarenePaaKravpostene,
@@ -70,7 +71,6 @@ import {
   postenSomStandpunktetGjelder,
   kravposterI,
   svaretGjelderEtVarsel,
-  avslaarJusteringenISvaret,
 } from './format.ts';
 import {
   VEDERLAGSKRAVETS_ORDLYD as kravordlyd,
@@ -803,9 +803,6 @@ function varseletsDel(u: Utsagn, b: Blankettbygger): Blankettdel[] | null {
 
 // ---------- Svaret i blanketten ----------
 
-/** En innsigelse som bare rammer posten, med laget den står i. */
-type Postinnsigelse = { vilkaar: Leddvilkaar; lag: number };
-
 /** Det svaret sier om én post: leddene, og rutene med standpunktene. */
 interface Postsvaret {
   p: PostenIOversikten;
@@ -819,6 +816,7 @@ interface Postsvaret {
 
 /** Det standpunktene i svaret leses med: svaret, kravet og forutsetningene som gjelder alle postene. */
 interface Svarsammenhengen {
+  standpunkter: ReturnType<typeof standpunkteneMedVilkaar>;
   s: Svar;
   krav: Krav | null;
   felles: readonly Forutsetning[];
@@ -1039,24 +1037,19 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
         )
       : null;
   const felles = b.forholdet;
-  const sammenhengen: Svarsammenhengen = { s, krav, felles, b };
+  const sammenhengen: Svarsammenhengen = {
+    s,
+    krav,
+    felles,
+    b,
+    standpunkter: standpunkteneMedVilkaar(s),
+  };
   const utfall = krav ? svarenePaaKravpostene(s) : [];
   const hoved = hovedvarseletsDel(sammenhengen, utfall);
   const foerst = hoved ? [hoved] : [];
   if (!krav) return svaretPaaVarseletsDeler(foerst, sammenhengen);
   const poster = posteneIOversikten(krav);
   return [...foerst, ...vederlagsdelene(poster, krav, !!hoved?.innsigelse, sammenhengen, utfall)];
-}
-
-/** Et standpunkt til oppgjørsformen eller justeringen for posten går foran innsigelsen (VS-U158, VS-U160). */
-function erSubsidiaer(x: Rettidighet, s: Svar): boolean {
-  if (x.hjemmel === '34.4') return false;
-  const iPosten = s.standpunkter.filter((y) => postenSomStandpunktetGjelder(y) === x.gjelder);
-  const form = iPosten.find((y) => y.art === 'oppgjoersform');
-  return (
-    avslaarJusteringenISvaret(iPosten) ||
-    (x.hjemmel === '34.3.3' && form?.aksepterer === false && form.hvisKravetsForm === true)
-  );
 }
 
 function vederlagsdelene(
@@ -1082,7 +1075,17 @@ function vederlagsdelene(
         )
       );
       const foerste = svarene[0];
-      if (!foerste || svarene.some((x) => !x || erSubsidiaer(x, s))) continue;
+      if (
+        !foerste ||
+        svarene.some(
+          (x) =>
+            !x ||
+            sammenhengen.standpunkter
+              .find((p) => p.x === x)
+              ?.foran.some((i) => i.vilkaar !== '34.1.2')
+        )
+      )
+        continue;
       const varslene = (x: Rettidighet) =>
         (kravposterI(krav).find((p) => p.id === x.gjelder)?.varsler ?? [])
           .filter((v) => v.hjemmel === hjemmel && (!x.motVarslene || x.motVarslene.includes(v.id)))
@@ -1384,27 +1387,14 @@ function postsvaret(
   };
 }
 
-/** Standpunktene med vilkårene som gjelder bare denne posten (LV-U107). */
-export function standpunkteneMedVilkaar(s: Svar, standpunkter: readonly Standpunkt[]) {
-  const lagetFor = (x: Standpunkt) => laget(virkningen(s.beslutningsgrunnlag.virkninger, x.id));
-  const foran: Postinnsigelse[] = [];
-  return standpunkter.map((x) => {
-    const lag = lagetFor(x);
-    // Avslaget står alt i standpunktet til oppgjørsformen.
-    if (
-      x.art === 'beloep' ||
-      (x.art === 'justering' &&
-        !x.godtar &&
-        standpunkter.some((y) => y.art === 'oppgjoersform' && menerUtenJustering(y)))
+export function staarIOppgjoersformen(x: Standpunkt, standpunkter: readonly Standpunkt[]) {
+  return (
+    x.art === 'justering' &&
+    !x.godtar &&
+    standpunkter.some(
+      (y) => y.art === 'oppgjoersform' && y.gjelder === x.gjelder && menerUtenJustering(y)
     )
-      return { x, egne: [], utelatt: true } as const;
-    // Innsigelsen etter punkt 34.3.3 uten eget ledd (arbeidsvalg 6 i #3560) gjelder fortsatt bare enhetspriser.
-    const utenLedd = x.art === 'rettidighet' && x.hjemmel === '34.3.3' && !x.iTide && lag === null;
-    const egne = foran.filter((i) => utenLedd || (lag !== null && lag > i.lag));
-    const vilkaar = vilkaaretFra(x);
-    if (vilkaar && lag !== null) foran.push({ vilkaar, lag });
-    return { x, egne, utelatt: false } as const;
-  });
+  );
 }
 
 function standpunktsrutene(
@@ -1416,19 +1406,22 @@ function standpunktsrutene(
   const { s, felles, b } = sammenhengen;
   // Innsigelsen har sin egen begrunnelse når posten også har et tall under den (P4 i eksempel 2).
   const medTall = standpunkter.some((x) => x.art === 'beloep' && x.godkjent !== undefined);
-  return standpunkteneMedVilkaar(s, standpunkter).map(({ x, egne, utelatt }) => {
-    if (utelatt) return { x, ruter: [] };
-    const rutene = sammenhengen.fellesVarsler?.has(x.id)
-      ? []
-      : standpunktsruten(x, navn, felles.length + egne.length > 0, sammenhengen);
-    const ruter = [...rutene];
-    const forutsetter = forutsetningeneFor(x, egne);
-    if (forutsetter && ruter[0]?.art === 'felt')
-      ruter[0] = { ...ruter[0], tekst: [...ruter[0].tekst, ...ledd(forutsetter)] };
-    if (medTall && rutene.length && x.art === 'rettidighet' && x.hjemmel === '34.1.3')
-      ruter.push(...b.begrunnelse(s.id, innsigelsesnoekkel(noekkel, x.hjemmel)));
-    return { x, ruter };
-  });
+  return sammenhengen.standpunkter
+    .filter(({ x }) => standpunkter.includes(x))
+    .map(({ x, foran }) => {
+      if (x.art === 'beloep' || staarIOppgjoersformen(x, standpunkter)) return { x, ruter: [] };
+      const egne = foran.map((i) => i.vilkaar).filter((v) => v !== '34.1.2');
+      const rutene = sammenhengen.fellesVarsler?.has(x.id)
+        ? []
+        : standpunktsruten(x, navn, felles.length + egne.length > 0, sammenhengen);
+      const ruter = [...rutene];
+      const forutsetter = forutsetningeneFor(x, egne);
+      if (forutsetter && ruter[0]?.art === 'felt')
+        ruter[0] = { ...ruter[0], tekst: [...ruter[0].tekst, ...ledd(forutsetter)] };
+      if (medTall && rutene.length && x.art === 'rettidighet' && x.hjemmel === '34.1.3')
+        ruter.push(...b.begrunnelse(s.id, innsigelsesnoekkel(noekkel, x.hjemmel)));
+      return { x, ruter };
+    });
 }
 
 /** Rutene for alle standpunktene til posten, med partens begrunnelse sist. */
@@ -1441,35 +1434,18 @@ const rutenePaaPosten = (
   ...sammenhengen.b.begrunnelse(sammenhengen.s.id, p.post),
 ];
 
-/** Vilkåret for standpunktene etter en innsigelse som bare rammer posten (OV-U117), eller `null`. */
-function vilkaaretFra(x: Standpunkt): Leddvilkaar | null {
-  if (innsigelsenIVederlaget(x) === null) return null;
-  if (x.art === 'justering') return 'avslag';
-  if (x.art === 'oppgjoersform') {
-    if (menerUtenJustering(x)) return 'avslag';
-    return regelenI(x) && !x.oensketJustert ? 'annen' : null;
-  }
-  return x.art === 'rettidighet' && (x.hjemmel === '34.1.3' || x.hjemmel === '34.3.3')
-    ? x.hjemmel
-    : null;
-}
-
 /**
  * Forutsetningene for standpunktet til justeringen av enhetsprisene og varselet om den (LV-U107).
  * Innsigelsen etter punkt 34.1.3 gjelder uavhengig av dem (VS-U146 punkt 15).
  */
-function forutsetningeneFor(x: Standpunkt, foran: readonly Postinnsigelse[]): string | null {
-  const vilkaarene = foran.map((i) => i.vilkaar).filter((v) => v !== '34.1.3');
+function forutsetningeneFor(x: Standpunkt, foran: readonly Leddvilkaar[]): string | null {
+  const vilkaarene = foran.filter((v) => v !== '34.1.3');
   if (!vilkaarene.length) return null;
   if (x.art === 'justering') return BLANKETT.forutsetter.justeringen(vilkaarene);
   return x.art === 'rettidighet' && x.hjemmel === '34.3.3' && !x.iTide
     ? BLANKETT.forutsetter.varselet(vilkaarene)
     : null;
 }
-
-/** Totalentreprenøren krever justerte enhetspriser, og byggherren mener at enhetsprisene gjelder uten justering. */
-const menerUtenJustering = (x: Oppgjoeret): boolean =>
-  !x.aksepterer && x.kravetsForm === 'justerte_enhetspriser' && x.oensket === 'enhetspriser';
 
 /** Beregningsregelen totalentreprenøren krever, eller `null` for et tilbud. */
 const regelenI = (x: Oppgjoeret): Beregningsregel | null =>

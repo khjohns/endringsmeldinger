@@ -1,6 +1,6 @@
 /**
- * Lagene i vederlagssvaret klassifiserer innsigelsene med vederlagets predikat i kjernen, ikke med
- * fristens (#2242, kravet fra reviewet av #2249 22.11). Fristens predikat er byttet ut med et som
+ * Vilkårene i vederlagssvaret følger leddene i svaret, uavhengig av predikatet for
+ * fristen (#2242, kravet fra reviewet av #2249 22.11). Fristens predikat er byttet ut med et som
  * aldri gir en innsigelse, så prøven blir rød hvis vederlaget leser det igjen. Vilkåret etter en
  * innsigelse mot beregningsregelen står ved posten, ikke på laget (svar A 24.11 i #2242).
  */
@@ -42,7 +42,7 @@ const BF44 = JSON.parse(readFileSync('docs/domenetabell/brukerforlop/BF-44.json'
   steg: Handling[];
 };
 
-describe('Lagene i vederlagssvaret (#2242)', () => {
+describe('Vilkårene i vederlagssvaret (#2242)', () => {
   it('vilkårene ved kravpostene følger vederlagssvaret også når fristens predikat ikke gir noen innsigelse (OV-U155, LV-U107)', async () => {
     const forloep: Forloep = {
       id: 'svarlagene',
@@ -63,7 +63,7 @@ describe('Lagene i vederlagssvaret (#2242)', () => {
       [[], ['34.1.2']],
       [[], ['34.1.2'], ['34.1.2', '34.1.3']],
     ]);
-    // Punktene ved svarskjemaet leser lagene gjennom `standpunktene`.
+    // Punktene ved svarskjemaet leser vilkårene gjennom `standpunktene`.
     const svar = Object.values(u.svar).find((b) => b.svar.spor === 'vederlag')!.svar;
     expect(
       standpunktene(svar, u).flatMap((l) => ('vilkaar' in l && l.vilkaar ? [l.vilkaar] : []))
@@ -197,3 +197,38 @@ describe('Leselinjen for en lukket kravpost med en innsigelse mot beregningsrege
     );
   });
 });
+
+it.each([false, true])(
+  'standpunktene følger det sendte svaret uten lag når justeringen godtas eller avslås (OV-U155, MM-U79, VS-U158), godtar %s',
+  async (godtar) => {
+    const { u } = await medBeregningsregel({
+      aksepterer: true,
+      varslet_i_tide: false,
+      mener_om_varselet: 'for_sent',
+      godtar_justering: godtar,
+    });
+    const svar = u.spor.vederlag.gjeldendeSvar!;
+    const gjelder = kravposterI(u.spor.vederlag.gjeldendeKrav!)[0]!.id;
+    expect(svar.standpunkter.map((s) => s.art)).toEqual([
+      'oppgjoersform',
+      ...(godtar ? ['rettidighet', 'justering'] : ['justering', 'rettidighet']),
+      'beloep',
+    ]);
+    expect(
+      standpunktene(svar, u).flatMap((l) =>
+        'standpunkt' in l ? [[l.standpunkt.art, l.lag, l.vilkaar]] : []
+      )
+    ).toEqual([
+      ['oppgjoersform', null, undefined],
+      ...(godtar
+        ? [
+            ['rettidighet', null, undefined],
+            ['justering', null, [{ art: 'varsel', hjemmel: '34.3.3', gjelder, mener: 'for_sent' }]],
+          ]
+        : [
+            ['justering', null, undefined],
+            ['rettidighet', null, [{ art: 'justering', gjelder }]],
+          ]),
+    ]);
+  }
+);

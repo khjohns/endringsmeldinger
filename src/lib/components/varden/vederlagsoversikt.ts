@@ -4,6 +4,8 @@
 import { medMellomrom, tekstenILeddene } from '#kjerne/innganger/blankett.ts';
 import { beloep, tilTall, type Oere } from '#kjerne/regler/beloep.ts';
 import {
+  standpunkteneMedVilkaar,
+  type Standpunktsvilkaar,
   erKravetSelv,
   kravposterI,
   krevdSamlet,
@@ -13,7 +15,7 @@ import {
   hovedleddet,
   posteneIOversikten,
   postenISvaret,
-  standpunkteneMedVilkaar,
+  staarIOppgjoersformen,
 } from '#kjerne/spor/vederlag/tekst.ts';
 import { tilstandenIVederlaget } from '#kjerne/spor/vederlag/utledning.ts';
 import { grunnerFraForholdet } from '#kjerne/spor/forhold/frysing.ts';
@@ -106,6 +108,17 @@ function oversiktenI({ avsnitt }: Brevet): Pick<KravetOgSvaret, 'tabell' | 'post
 /** Henvisningene til NS 8407 i parentes, som kortet utelater (oppdragsgiver 03.12, #2584). */
 const UTEN_HENVISNING = / \((?:NS[\s\u00a0]8407[\s\u00a0])?punkt[\s\u00a0][^)]*\)/g;
 
+export function innsigelsenFor({ vilkaar, standpunkt }: Standpunktsvilkaar): Innsigelsen {
+  if (vilkaar === 'avslag') return { art: 'justering', gjelder: standpunkt.gjelder };
+  if (vilkaar === 'annen') return { art: 'beregningsregel', gjelder: standpunkt.gjelder };
+  return {
+    art: 'varsel',
+    hjemmel: vilkaar,
+    ...(vilkaar === '34.3.3' ? { gjelder: standpunkt.gjelder } : {}),
+    mener: standpunkt.art === 'rettidighet' ? standpunkt.mener : undefined,
+  };
+}
+
 /**
  * Kravet som gjelder i vederlaget og byggherrens svar på det, eller `null` uten krav. `alle` er
  * brevene i saken (`brevene(u)`).
@@ -189,12 +202,14 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
         standpunkt.art === 'rettidighet' ? varselbrevVedSvaret(u, svar, standpunkt, alle) : null,
       vilkaar: vilkaar.length ? { vilkaar, heller: false } : undefined,
     });
-  for (const x of svar.standpunkter) if (postenISvaret(x) === undefined) leggTil(x);
+  const punkter = standpunkteneMedVilkaar(svar);
+  for (const { x } of punkter) if (postenISvaret(x) === undefined) leggTil(x);
   for (const post of poster) {
-    const egne = svar.standpunkter.filter((x) => postenISvaret(x) === post.kravpost.id);
-    for (const { x, egne: foran, utelatt } of standpunkteneMedVilkaar(svar, egne)) {
-      if (utelatt) {
-        if (x.art === 'beloep' && post.besvart?.beloepsresultat) leggTil(x);
+    for (const { x, foran } of punkter) {
+      if (postenISvaret(x) !== post.kravpost.id || staarIOppgjoersformen(x, svar.standpunkter))
+        continue;
+      if (x.art === 'beloep') {
+        if (post.besvart?.beloepsresultat) leggTil(x);
         continue;
       }
       if (x.art === 'rettidighet' && x.hjemmel === '34.4') {
@@ -206,21 +221,10 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
           .flatMap((a) => omOppgjoersformen(a, post.post))
           .join(' ')
           .replace(UTEN_HENVISNING, '');
-      const vilkaar = foran.flatMap(({ vilkaar: v }): Innsigelsen[] => {
-        if (v === 'avslag') return [{ art: 'justering', gjelder: post.kravpost.id }];
-        if (v === '34.3.3') {
-          const varsel = egne.find((s) => s.art === 'rettidighet' && s.hjemmel === v);
-          return [
-            {
-              art: 'varsel',
-              hjemmel: v,
-              gjelder: post.kravpost.id,
-              mener: varsel?.art === 'rettidighet' ? varsel.mener : undefined,
-            },
-          ];
-        }
-        return [];
-      });
+      // Hovedvarselet og beregningsregelen står allerede i oversikten.
+      const vilkaar = foran
+        .filter((i) => i.vilkaar === 'avslag' || i.vilkaar === '34.3.3')
+        .map(innsigelsenFor);
       leggTil(x, vilkaar);
     }
   }
