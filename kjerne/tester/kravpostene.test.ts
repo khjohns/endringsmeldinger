@@ -14,7 +14,7 @@ import { punkteneMedBegrunnelse } from '../frosset/tekst.ts';
 import { handlinger } from '../kommandoer/handlinger.ts';
 import { P1, medP1 } from './klient.ts';
 import type { Avsnitt, Journalrad } from '../typer.ts';
-import { visning } from '../utledning/visning.ts';
+import { senkningen, visning } from '../utledning/visning.ts';
 import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
 import {
@@ -1248,6 +1248,38 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       bestemmelse: '34.3.3',
     });
   });
+
+  it.each([true, false])(
+    'justeringen får vilkår bare for posten med ny innsigelse, P3 varslet i tide: %s (HF-U33, MM-U79)',
+    (iTide) => {
+      const s = sakMed(justert, { ...justert, beskrivelse: 'Boring' });
+      const godtar = { aksepterer: true, godtar_justering: true };
+      s.send('BH', svaret(s, { P2: godtar, P3: godtar }));
+      const tidligereSvar = gjeldende(s).id;
+      const ny = svaret(s, { P2: godtar, P3: { ...godtar, varslet_i_tide: iTide } });
+      s.send('BH', { type: 'revisjon', erstatter: tidligereSvar, svar: (ny.svar as Data[])[0] });
+      const u = s.u();
+      const p3 = kravposterI(u.spor.vederlag.gjeldendeKrav!).find((p) => p.betegnelse === 'P3')!;
+      const ventet = iTide
+        ? null
+        : { tidligereSvar, senket: [], justeringIkkeGodtatt: [p3.id], bestemmelse: '34.3.3' };
+      expect(senkningen(u, 'vederlag')).toEqual(ventet);
+      // Kontrollparet bruker de samme gyldige brevene. Senkningen skal bare lese de frosne svarene.
+      let lest = 0;
+      for (const svar of u.spor.vederlag.svar) {
+        const b = svar.beslutningsgrunnlag;
+        const virkninger = b.virkninger;
+        Object.defineProperty(b, 'virkninger', {
+          get() {
+            lest++;
+            return virkninger;
+          },
+        });
+      }
+      expect(senkningen(u, 'vederlag')).toEqual(ventet);
+      expect(lest).toBe(0);
+    }
+  );
 
   it('godtar byggherren justeringen av enhetsprisene bare subsidiært i et nytt svar, er det en senkning (HF-U32, HF-U33)', () => {
     const s = sakMed(justert);

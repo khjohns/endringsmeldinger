@@ -1,4 +1,5 @@
 import { expect, it, vi } from 'vitest';
+import { vederlagssvaret } from '../spor/vederlag/visning.ts';
 import { FRYSING_I_VEDERLAGET } from '../spor/vederlag/frysing.ts';
 import * as reglene from '../regler/vederlag.ts';
 import { KJERNE } from '../versjon.ts';
@@ -225,6 +226,31 @@ it('en endret regel for hel godkjenning endrer ikke avgjørelsen i brevet (MM-U7
   }
 });
 
+it('visningen beholder avslaget foran 34.3.3 når reglene bytter rekkefølge (VS-U158, MM-U79)', () => {
+  const { s } = uavklartOppgjoer();
+  const opprinnelig = reglene.formrekkefolgen;
+  const endret = vi
+    .spyOn(reglene, 'formrekkefolgen')
+    .mockImplementation((...valg) => opprinnelig(...valg).reverse());
+  try {
+    const u = utledJournal(structuredClone(s.journal), KJERNE);
+    const vist = vederlagssvaret(u, u.spor.vederlag.gjeldendeSvar!);
+    expect(vist.poster[0]!.ledd.map((l) => l.foererIkkeFram)).toEqual([
+      [],
+      ['avslag'],
+      ['avslag', '34.3.3'],
+    ]);
+    expect(
+      vist.standpunkter
+        .find(({ x }) => x.art === 'rettidighet' && x.hjemmel === '34.3.3')
+        ?.foran.map((i) => i.vilkaar)
+    ).toEqual(['avslag']);
+    expect(endret).not.toHaveBeenCalled();
+  } finally {
+    endret.mockRestore();
+  }
+});
+
 it('avslag uten innsigelse mot varselet beholder rekkefølgen i brevet (MM-U79)', () => {
   const { s } = toEnhetsprisvarsler(false);
   svarVederlag(s, { P1: { aksepterer: true, godtar_justering: false, varslet_i_tide: true } });
@@ -268,3 +294,22 @@ it('en lagret utregning med postlag avvises (MM-U79, OV-U155)', () => {
   };
   expect(s.u().forstaatt).toBe(false);
 });
+
+it.each(['virkninger', 'linje', 'lag'])(
+  'et sendt vederlagssvar avviser feltet %s (OV-U155, MM-U79)',
+  (felt) => {
+    const s = medToPoster();
+    const rad = svarVederlag(s, poster(30000), hoved);
+    const [svar] = rad.data.svar as Data[];
+    expect(s.u().forstaatt).toBe(true);
+    svar![felt] =
+      felt === 'linje'
+        ? 'Byggherrens standpunkt: avslått.'
+        : felt === 'lag'
+          ? 1
+          : [{ standpunkt: (svar!.standpunkter as Data[])[0]!.id, lag: 1 }];
+    expect(s.u().forstaatt).toBe(false);
+    delete svar![felt];
+    expect(s.u().forstaatt).toBe(true);
+  }
+);

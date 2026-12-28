@@ -30,8 +30,6 @@ import {
   avvisUkjenteFelt,
   hjemmelenGjelder,
   laget,
-  plassene,
-  type Plass,
   type Svarinnhold,
   type Svarsfrysing,
   type Svarsutregning,
@@ -282,77 +280,6 @@ export function begrensningene(svar: Svarinnhold, v: Standpunktsvirkning[]) {
     )
       ut.set(s.gjelder, s);
   return ut;
-}
-
-/**
- * OV-U26, OV-U28: en post i byggherrens svar på vederlaget. `godkjent` er beløpet uten
- * begrensningen etter § 34.1.3. `begrensning` står bare når begrensningen har virkning i
- * brevet (VS-U5, OV-U22), med beløpet etter den og laget den står i.
- */
-export interface Vederlagspost extends Plass {
-  standpunkt: string;
-  /** Kravposten beløpet gjelder (KA-U57 (c)). */
-  gjelder: string;
-  /** Uten beløp når tilbudet for kravposten ikke er akseptert (KA-U72). */
-  godkjent?: number;
-  /** Uten beløp når byggherren ikke godkjenner fast sum for posten (OV-U106). */
-  begrensning: (Plass & { standpunkt: string; beloep?: number }) | null;
-}
-
-/**
- * MM-U23, HF-U2: byggherrens påberopelse av at et varsel kom for sent, som byggherren sa den.
- * `begrenset` er beløpet byggherren oppga etter § 34.1.3. Laget er `null` når påberopelsen er
- * uten virkning; den gir da ingen post et annet beløp.
- */
-export interface Paaberopt extends Plass {
-  standpunkt: string;
-  hjemmel: Hjemmel;
-  begrenset?: number;
-}
-
-/**
- * Postene og påberopelsene i svaret på vederlaget, med lagene brevet ga dem (MM-U23, OV-U28,
- * valg 4 i #1047, `plassene`). Ingen total per lag.
- */
-export function postlisten(
-  svar: Svarinnhold,
-  v: Standpunktsvirkning[],
-  forskyvning: number
-): { poster: Vederlagspost[]; paaberopt: Paaberopt[] } {
-  const plass = plassene(svar, v, forskyvning).standpunkt;
-  const begrensede = begrensningene(svar, v);
-  const poster = svar.standpunkter.flatMap((s): Vederlagspost[] => {
-    if (s.art !== 'beloep') return [];
-    const begrenset = begrensede.get(s.gjelder);
-    return [
-      {
-        standpunkt: s.id,
-        gjelder: s.gjelder,
-        ...(s.godkjent !== undefined ? { godkjent: s.godkjent } : {}),
-        ...plass(s.id),
-        begrensning: begrenset
-          ? {
-              standpunkt: begrenset.id,
-              ...(begrenset.begrenset !== undefined ? { beloep: begrenset.begrenset } : {}),
-              ...plass(begrenset.id),
-            }
-          : null,
-      },
-    ];
-  });
-  const paaberopt = svar.standpunkter.flatMap((s): Paaberopt[] =>
-    s.art !== 'rettidighet' || s.iTide
-      ? []
-      : [
-          {
-            standpunkt: s.id,
-            hjemmel: s.hjemmel,
-            ...(s.begrenset !== undefined ? { begrenset: s.begrenset } : {}),
-            ...plass(s.id),
-          },
-        ]
-  );
-  return { poster, paaberopt };
 }
 
 /** Utfallet av de første leddene for kravpostene (VS-U165). */

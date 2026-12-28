@@ -6,13 +6,14 @@
 import { describe, expect, it } from 'vitest';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { kravpostvarsleneISaken, varseletForKravposten } from '../spor/vederlag/utledning.ts';
-import { postlisten } from '../spor/vederlag/frysing.ts';
+import { begrensningene } from '../spor/vederlag/frysing.ts';
+import { tilbudsforloep, TILBUDSTILFELLER } from './omleggingsforloep.ts';
 import { kroner } from '../frosset/tekst.ts';
 import { partensTekster } from '../format/blanketten.ts';
 import { lesJournal } from '../format/leser.ts';
 import { handlinger } from '../kommandoer/handlinger.ts';
 import { P1, medP1IkkeAkseptert } from './klient.ts';
-import type { Avsnitt, Journalrad, Standpunkt } from '../typer.ts';
+import type { Avsnitt, Journalrad } from '../typer.ts';
 import { varsleneEtterHjemmelen, varseletForNyttSvar } from '../utledning/varslene.ts';
 import { vederlagetISakslisten, vederlagssvaret } from '../spor/vederlag/visning.ts';
 import { KJERNE } from '../versjon.ts';
@@ -1094,14 +1095,14 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     expect(s.avvist('BH', revisjon({ produktivitet_begrenset_beloep: 20000 }, 120000))).toBeNull();
   });
 
-  describe('postlisten visningen leser (svarene i #1047 24.10, MM-U23, OV-U28)', () => {
+  describe('postene i det sendte svaret (MM-U79, OV-U155)', () => {
     const svaret = (s: ReturnType<typeof sak>) => {
       const u = s.u();
       return vederlagssvaret(u, u.spor.vederlag.svar.at(-1)!);
     };
     const iTide = { ...postene, produktivitet_varslet_i_tide: true };
 
-    it('hver post for seg med beløpet og laget brevet ga den, og begrensningen bare på posten den rammer (OV-U28, VS-U5)', () => {
+    it('hver post har brevets ledd, og bare P2 har begrensningen (MM-U79, OV-U155)', () => {
       const s = sakMedPost();
       brevet(
         s,
@@ -1109,40 +1110,37 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         { resultat: 'delvis_godkjent', godkjent_beloep: 110000 }
       );
       const v = svaret(s);
-      // Som brevteksten over: justeringen ellers uten etikett, begrensningen prinsipalt og
-      // posten subsidiært. Ingen total per lag (MM-U23).
-      expect(v.poster).toEqual([
-        {
-          standpunkt: expect.any(String),
-          gjelder: expect.any(String),
-          godkjent: 100000,
-          lag: null,
-          etikett: null,
-          begrensning: null,
-        },
-        {
-          standpunkt: expect.any(String),
-          gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[1]!.id,
-          godkjent: 30000,
-          lag: 2,
-          etikett: 'subsidiært',
-          begrensning: {
-            standpunkt: v.paaberopt[0].standpunkt,
-            beloep: 10000,
-            lag: 1,
-            etikett: 'prinsipalt',
-          },
-        },
+      const [p1, p2] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
+      expect(v.poster.map((p) => [p.gjelder, p.ledd])).toEqual([
+        [p1!.id, [{ foererFram: [], foererIkkeFram: [], beloep: 100000 }]],
+        [
+          p2!.id,
+          [
+            { foererFram: ['34.1.3'], foererIkkeFram: [], beloep: 10000 },
+            { foererFram: [], foererIkkeFram: ['34.1.3'], beloep: 30000 },
+          ],
+        ],
       ]);
-      expect(v.paaberopt).toEqual([
-        {
-          standpunkt: expect.any(String),
-          hjemmel: '34.1.3',
-          begrenset: 10000,
-          lag: 1,
-          etikett: 'prinsipalt',
-        },
+      const innsigelse = v.poster[1]!.innsigelser[0]!;
+      expect(innsigelse).toMatchObject({
+        id: expect.any(String),
+        gjelder: p2!.id,
+        hjemmel: '34.1.3',
+        begrenset: 10000,
+      });
+      expect(
+        v.standpunkter
+          .filter(({ x }) => x.art === 'beloep')
+          .map(({ x, foran }) => [x.id, foran.map((i) => i.standpunkt.id)])
+      ).toEqual([
+        [expect.any(String), []],
+        [expect.any(String), [innsigelse.id]],
       ]);
+      expect(v).not.toHaveProperty('paaberopt');
+      for (const post of v.poster) {
+        expect(post).not.toHaveProperty('lag');
+        expect(post).not.toHaveProperty('etikett');
+      }
       expect(v).toMatchObject({
         part: 'BH',
         eldreKravversjon: false,
@@ -1157,46 +1155,43 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       expect(s.u().spor.vederlag.enighet?.grunnlag.utfall).toEqual({ beloep: 110000 });
     });
 
-    it('en påberopelse uten virkning står som byggherrens utsagn uten lag, og gir ingen post et annet beløp (presiseringen 24.10, HF-U2)', () => {
-      // Kommandoene avviser en påberopelse som ikke gjelder kravet, men et registrert svar kan
-      // ha den (MM-U17, MM-U50). Postlisten leser virkningene brevet frøs.
-      const standpunkter: Standpunkt[] = [
-        {
-          id: 'r',
-          art: 'rettidighet',
-          gjelder: 'p2',
-          hjemmel: '34.1.3',
-          iTide: false,
-          begrenset: 10000,
-        },
-        { id: 'b1', art: 'beloep', gjelder: 'p1', resultat: 'delvis_godkjent', godkjent: 100000 },
-        {
-          id: 'b2',
-          art: 'beloep',
-          resultat: 'delvis_godkjent',
-          godkjent: 30000,
-          gjelder: 'p2',
-        },
-      ];
-      const { poster, paaberopt } = postlisten(
-        { spor: 'vederlag', standpunkter, utregning: {} },
-        [
-          { standpunkt: 'r', art: 'rettidighet', virkning: 'uten_virkning' },
-          { standpunkt: 'b1', art: 'beloep', virkning: 1 },
-          { standpunkt: 'b2', art: 'beloep', virkning: 1 },
-        ],
-        0
+    it('en påberopelse uten virkning står som byggherrens utsagn uten lag og begrenser ikke posten i beslutningslinjen (VS-U5)', () => {
+      const s = sakMedPost();
+      brevet(
+        s,
+        { ...postene, ...begrenset },
+        { resultat: 'delvis_godkjent', godkjent_beloep: 110000 }
       );
-      expect(paaberopt).toEqual([
-        { standpunkt: 'r', hjemmel: '34.1.3', begrenset: 10000, lag: null, etikett: null },
-      ]);
-      expect(poster.map((p) => [p.godkjent, p.lag, p.etikett, p.begrensning])).toEqual([
-        [100000, 1, null, null],
-        [30000, 1, null, null],
+      const svar = s.u().spor.vederlag.gjeldendeSvar!;
+      const r = svar.standpunkter.find((x) => x.art === 'rettidighet' && x.hjemmel === '34.1.3')!;
+      const v = svar.beslutningsgrunnlag.virkninger;
+      expect([...begrensningene(svar, v).values()]).toEqual([r]);
+      expect([
+        ...begrensningene(
+          svar,
+          v.map((p) => (p.standpunkt === r.id ? { ...p, virkning: 'uten_virkning' } : p))
+        ).values(),
+      ]).toEqual([]);
+      expect(r).toMatchObject({ iTide: false, begrenset: 10000 });
+    });
+
+    it('merknaden etter punkt 34.4 står som byggherrens utsagn uten å begrense noen post (KA-U64, MM-U79)', () => {
+      const { s } = tilbudsforloep(
+        TILBUDSTILFELLER.find((t) => t.navn === 'merknad etter punkt 34.4')!
+      );
+      const v = svaret(s);
+      expect(v.standpunkter).toContainEqual({
+        x: expect.objectContaining({ art: 'rettidighet', hjemmel: '34.4', iTide: false }),
+        foran: [],
+      });
+      expect(v.poster.map((p) => p.innsigelser)).toEqual([[], []]);
+      expect(v.poster.map((p) => p.godtatt)).toEqual([
+        { venter_paa: 'tilbud' },
+        { beloep: 100000 },
       ]);
     });
 
-    it('lagene fra svaret på forholdet står foran postene, som i brevet (OV-U32)', () => {
+    it('avslag på forholdet endrer ikke postenes ledd (GR-U34, OV-U155)', () => {
       const s = sakMedPost();
       s.send('BH', {
         type: 'brev',
@@ -1208,9 +1203,9 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         ],
       });
       brevet(s, iTide, { resultat: 'delvis_godkjent', godkjent_beloep: 130000 });
-      expect(svaret(s).poster.map((p) => [p.lag, p.etikett])).toEqual([
-        [2, 'subsidiært'],
-        [2, 'subsidiært'],
+      expect(svaret(s).poster.map((p) => p.ledd)).toEqual([
+        [{ foererFram: [], foererIkkeFram: [], beloep: 100000 }],
+        [{ foererFram: [], foererIkkeFram: [], beloep: 30000 }],
       ]);
     });
 
@@ -1230,9 +1225,10 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         }),
       });
       const v = svaret(s);
+      if (!('kravversjon' in v)) throw new Error('Svaret gjelder kravet');
       expect(v.eldreKravversjon).toBe(true);
       expect(v.kravversjon).not.toBe(s.u().spor.vederlag.gjeldendeKrav!.id);
-      expect(v.poster.map((p) => p.godkjent)).toEqual([100000, 30000]);
+      expect(v.poster.map((p) => p.ledd.at(-1)!.beloep)).toEqual([100000, 30000]);
     });
   });
 

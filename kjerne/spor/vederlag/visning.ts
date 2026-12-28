@@ -5,7 +5,6 @@
 
 import { vederlagetIEnigheten, type PostMedBeloep } from '../../utledning/godtattavslag.ts';
 import { enighetenVises, slikDenVises } from '../../utledning/slikdenvises.ts';
-import { postlisten, type Paaberopt, type Vederlagspost } from './frysing.ts';
 import { posteneUtenFastBeloep } from './tekst.ts';
 import { beloep, NULL_OERE, type Oere, tilTall } from '../../regler/beloep.ts';
 import { besvarteKravposter } from './utledning.ts';
@@ -23,6 +22,9 @@ import {
   fasteBeloepIKravet,
   harKrevdTilbud,
   kravposterI,
+  standpunkteneMedVilkaar,
+  svarenePaaKravpostene,
+  svaretGjelderEtVarsel,
   utregningIVederlaget,
   venterPaaTilbud,
   type FasteBeloep,
@@ -37,21 +39,15 @@ import {
 } from '../../typer.ts';
 import { lagFraForholdet } from '../forhold/frysing.ts';
 
-/**
- * Byggherrens svar på vederlaget slik visningen viser det (svarene i #1047 24.10): postene
- * og påberopelsene med lagene brevet ga dem (`postlisten`), brevet og parten. `eldreKravversjon` skiller svaret på
- * en eldre kravversjon fra kravet som venter på svar (MM-U24, MM-U9).
- */
-export interface Vederlagssvaret {
+/** MM-U79 og OV-U155. Postene og standpunktene følger rekkefølgen i det sendte brevet. */
+export type Vederlagssvaret = {
   svar: string;
   dokument: string;
   hendelse: string;
   part: Part;
-  kravversjon: string;
-  eldreKravversjon: boolean;
-  poster: Vederlagspost[];
-  paaberopt: Paaberopt[];
-}
+  poster: ReturnType<typeof svarenePaaKravpostene>;
+  standpunkter: ReturnType<typeof standpunkteneMedVilkaar>;
+} & ({ varsel: string } | { kravversjon: string; eldreKravversjon: boolean });
 
 /**
  * Lagene svaret på forholdet opptok foran sporet da brevet med `svar` ble sendt
@@ -72,38 +68,35 @@ export function vederlagssvaret(u: Utledning, svar: Svar): Vederlagssvaret {
     dokument: svar.dokument,
     hendelse: element.hendelse,
     part: element.part,
-    kravversjon: svar.gjelder,
-    eldreKravversjon: svar.gjelder !== slikDenVises(u).spor.vederlag.gjeldendeKrav?.id,
-    ...postlisten(svar, svar.beslutningsgrunnlag.virkninger, forskyvningIBrevet(svar, u)),
+    ...(svaretGjelderEtVarsel(svar)
+      ? { varsel: svar.gjelder }
+      : {
+          kravversjon: svar.gjelder,
+          eldreKravversjon: svar.gjelder !== slikDenVises(u).spor.vederlag.gjeldendeKrav?.id,
+        }),
+    poster: svarenePaaKravpostene(svar),
+    standpunkter: standpunkteneMedVilkaar(svar),
   };
 }
 
-/**
- * Laget der svaret godtar justeringen etter § 34.3.2 for hver kravpost, fra 1. En justering ingen
- * innsigelse rammer, står i det første (OV-U32).
- */
-function justeringenGodtattI(svar: Svar): Map<string, number> {
-  const virkning = new Map(
-    svar.beslutningsgrunnlag.virkninger.map((v) => [v.standpunkt, v.virkning])
-  );
+/** HF-U32 og HF-U33. Bare vilkårene for justeringen i samme kravpost teller. */
+function godtatteJusteringer(svar: Svar) {
   return new Map(
-    svar.standpunkter.flatMap((s) => {
-      const v = virkning.get(s.id);
-      if (s.art !== 'justering' || !s.godtar || v === undefined || v === 'uten_virkning') return [];
-      return [[s.gjelder, v === 'upaavirket' ? 1 : v] as const];
-    })
+    standpunkteneMedVilkaar(svar).flatMap(({ x, foran }) =>
+      x.art === 'justering' && x.godtar ? [[x.gjelder, foran] as const] : []
+    )
   );
 }
 
 /** HF-U29 punkt 8 i vederlaget, med HF-U31, HF-U32 og HF-U33. */
 const SENKNING_I_VEDERLAGET: Sporssenkning = {
   godkjentILagene: (svar) => beloepeneILagene(svar.utregning),
-  // HF-U32, HF-U33: justeringen er ikke lenger godtatt, eller godtatt bare i et senere lag.
   justeringIkkeGodtatt: (ny, tidligere) => {
-    const naa = justeringenGodtattI(ny);
-    return [...justeringenGodtattI(tidligere)].flatMap(([gjelder, lag]) =>
-      (naa.get(gjelder) ?? Infinity) > lag ? [gjelder] : []
-    );
+    const naa = godtatteJusteringer(ny);
+    return [...godtatteJusteringer(tidligere)].flatMap(([gjelder, foer]) => {
+      const vilkaar = naa.get(gjelder);
+      return !vilkaar || vilkaar.length > foer.length ? [gjelder] : [];
+    });
   },
   // Punkt 34.3.3 annet ledd gjelder en kravpost med enhetspriser.
   bestemmelse: (gjelder, krav) =>

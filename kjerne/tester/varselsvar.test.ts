@@ -11,6 +11,7 @@ import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
 import { blankettrammeI } from '../format/leser.ts';
+import { vederlagssvaret } from '../spor/vederlag/visning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { KJERNE } from '../versjon.ts';
 import { erSvarPaaVarselet, Journalen } from '../frosset/brevdeler.ts';
@@ -154,6 +155,15 @@ describe('svaret på varselet etter punkt 34.3.3 som står alene (VS-U77 punkt 3
     ]);
     expect(s.u().spor.vederlag.svar, 'svaret på varselet er ikke et svar på et krav').toEqual([]);
     expect(svaret.beslutningsgrunnlag.sammenfall).toBe(false);
+    const vist = vederlagssvaret(s.u(), svaret);
+    expect(vist).toHaveProperty('varsel', varsel);
+    expect(vist).not.toHaveProperty('kravversjon');
+    expect(vist).not.toHaveProperty('eldreKravversjon');
+    expect(vist.poster).toEqual([]);
+    expect(vist.standpunkter.map(({ x, foran }) => [x.art, foran.map((i) => i.vilkaar)])).toEqual([
+      ['justering', []],
+      ['rettidighet', ['avslag']],
+    ]);
     // VS-U158: avslaget på justeringen prinsipalt og innsigelsen subsidiært.
     expect(svaret.beslutningsgrunnlag.virkninger.map((v) => v.virkning)).toEqual([1, 2]);
     expect(svaret.beslutningsgrunnlag.linje).toBe(
