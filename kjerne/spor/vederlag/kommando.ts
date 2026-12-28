@@ -29,6 +29,7 @@ import {
   kontrollerSvaretPaaVarselet,
   kontrollerVarseletForKravposten,
   kontrollerVarseletForVederlag,
+  formrekkefolgen,
   stilteSpoersmaal,
   stiltIKravposten,
   ubesvartIKravposten,
@@ -565,6 +566,13 @@ export function standpunkterPaaVarselet(
       hjemmel: '34.3.2',
       godtar,
     });
+  // MM-U79: listen selv bevarer rekkefølgen på avslaget og innsigelsen.
+  if (
+    ut.length === 2 &&
+    godtar === false &&
+    formrekkefolgen(false, true, false, true)[0] === 'avslag'
+  )
+    ut.reverse();
   return ut;
 }
 
@@ -1212,25 +1220,22 @@ function varselForKravposteneISvaret(s: Svar, u: Utledning): Record<string, Vars
 export const SKRIVING_I_VEDERLAGET = {
   kravinnhold: (innhold, u, { nyId }, brevet) => medKravposter(innhold, u, nyId, brevet),
   svaret: (svar) => {
-    const standpunkter = svar.standpunkter as Data[];
-    if (!standpunkter.some((s) => s.art === 'beloep')) return svar;
-    const { poster } = utregningIVederlaget(svar.utregning as Data);
-    const innhold: Data = {
-      ...svar,
-      standpunkter: standpunkter.map((s) => {
-        if (s.art !== 'beloep') return s;
-        const rekkefolge = poster?.find((p) => p.gjelder === s.gjelder)?.ledd[0]!.foererFram;
-        return rekkefolge?.length ? { ...s, rekkefolge } : s;
-      }),
-    };
-    delete innhold.utregning;
-    delete innhold.beslutningsgrunnlag;
+    const { beslutningsgrunnlag, utregning, ...innhold } = svar;
+    const standpunkter = innhold.standpunkter as Data[];
+    const { regelversjon } = beslutningsgrunnlag as Data;
+    if (!standpunkter.some((s) => s.art === 'beloep')) return { ...innhold, regelversjon };
+
+    const { poster } = utregningIVederlaget(utregning as Data);
+    innhold.standpunkter = standpunkter.map((s) => {
+      if (s.art !== 'beloep') return s;
+      const rekkefolge = poster?.find((p) => p.gjelder === s.gjelder)?.ledd[0]!.foererFram;
+      return rekkefolge?.length ? { ...s, rekkefolge } : s;
+    });
     const {
-      regelversjon,
       svarplikt_3412: svarplikt,
       godkjenner_hele_kravet: godkjennerHeleKravet,
       maa_godtas_paa_nytt: maaGodtas,
-    } = svar.beslutningsgrunnlag as Data;
+    } = beslutningsgrunnlag as Data;
     return {
       ...innhold,
       regelversjon,

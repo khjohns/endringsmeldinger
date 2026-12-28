@@ -12,6 +12,7 @@ import { kravMedVarselendringer } from '../format/varselendringer.ts';
 import { varseletForForholdssvaret } from '../spor/forhold/utledning.ts';
 import { standpunktId } from '../spor/forhold/format.ts';
 import { innsigelseneISporene, innsigelserAaSvarePaa } from './innsigelser.ts';
+import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
 import { utregningenFraStandpunktene } from '../spor/vederlag/frysing.ts';
 import { lagFraForholdet } from '../spor/forhold/frysing.ts';
 import { svaretPaaForholdet } from './gjeldende.ts';
@@ -113,9 +114,24 @@ function oversattVederlag(
   forholdet: Svar | undefined,
   svarene: Svar[]
 ): Svar {
+  const paaberopelse = svar.paaberopelse === null ? null : kravetMedId(foer, svar.paaberopelse);
+  const f = forholdet ?? svaretPaaForholdet(foer, paaberopelse);
+  const forskyvning = f ? lagFraForholdet(f, f.beslutningsgrunnlag) : 0;
+  if (svaretGjelderEtVarsel(svar)) {
+    const s = { ...svar };
+    delete s.uoversatt;
+    s.beslutningsgrunnlag = beslutningsgrunnlag(
+      s,
+      paaberopelse,
+      { ...regler, versjon: svar.beslutningsgrunnlag.regelversjon },
+      forskyvning,
+      null,
+      innsigelseneISporene(foer, svarene)
+    );
+    return s;
+  }
   const kravet = kravetMedId(foer, svar.gjelder);
   const krav = kravet && kravMedVarselendringer(kravet, [...dokumenterI(foer.journal)]);
-  const paaberopelse = svar.paaberopelse === null ? null : kravetMedId(foer, svar.paaberopelse);
   if (krav?.spor !== 'vederlag' || !paaberopelse || paaberopelse.spor !== 'forhold')
     throw new Uforstaatt('vederlagssvaret viser ikke til et krav og en påberopelse før svaret');
   const {
@@ -136,8 +152,6 @@ function oversattVederlag(
     paaberopelse,
     svarplikt
   );
-  const f = forholdet ?? svaretPaaForholdet(foer, paaberopelse);
-  const forskyvning = f ? lagFraForholdet(f, f.beslutningsgrunnlag) : 0;
   const innhold = { spor: svar.spor, standpunkter, utregning };
   const beslutning = beslutningsgrunnlag(
     innhold,

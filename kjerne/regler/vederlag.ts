@@ -280,19 +280,18 @@ export const avslaarJusteringen = (x: Justeringssvar): boolean =>
 export type Formvilkaar = 'annen' | 'avslag' | 'V6' | 'V7';
 
 /**
- * Lagene i svaret på varselet etter § 34.3.3 som står alene, fra `foerste`, i rekkefølgen i
- * `formrekkefolgen`: `null` for innsigelsen når svaret ikke har den. En justering byggherren godtar,
+ * Lagene i svaret på varselet etter § 34.3.3 som står alene, fra `foerste`, i rekkefølgen
+ * i det sendte svaret (MM-U79): `null` for innsigelsen når svaret ikke har den. En justering byggherren godtar,
  * står etter innsigelsen, og et avslag foran den (VS-U158).
  */
 export function lagIKravposten(
-  k: { varselForSent: boolean; godtarJusteringen: boolean | null },
+  k: { varselForSent: boolean; godtarJusteringen: boolean | null; justeringFoerst: boolean },
   foerste: number
 ): { varselet: number | null; justeringen: number } {
-  const ledd = formrekkefolgen(false, k.godtarJusteringen === false, false, k.varselForSent);
-  const plassen = (h: Formvilkaar) => foerste + ledd.indexOf(h);
+  const avslagFoerst = k.godtarJusteringen === false && k.justeringFoerst;
   return {
-    varselet: k.varselForSent ? plassen('V7') : null,
-    justeringen: k.godtarJusteringen === false ? plassen('avslag') : foerste + ledd.length,
+    varselet: k.varselForSent ? foerste + Number(avslagFoerst) : null,
+    justeringen: foerste + Number(k.varselForSent && !avslagFoerst),
   };
 }
 

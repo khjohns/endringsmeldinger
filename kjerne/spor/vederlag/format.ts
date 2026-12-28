@@ -7,7 +7,6 @@
 import { beloep, UgyldigBeloep, type Oere } from '../../regler/beloep.ts';
 import {
   avslaarJusteringen,
-  formrekkefolgen,
   vilkaarForForm,
   girIkkeOppgjoer,
   type Formvilkaar,
@@ -656,7 +655,7 @@ function kontrollerVederlagsstandpunktene(
 
 /**
  * VS-U79, VS-U87 punkt 30–32: i svaret på et varsel som står alene står
- * rettidigheten og justeringen, i den rekkefølgen og hver høyst én gang for hvert varsel. Svaret har
+ * rettidigheten og justeringen i brevets rekkefølge, hver høyst én gang for hvert varsel. Svaret har
  * ingen utregning.
  */
 function kontrollerSvaretPaaVarselet(
@@ -679,13 +678,17 @@ function kontrollerSvaretPaaVarselet(
     grupper.some(
       (g) =>
         g.gjelder === undefined ||
-        !['rettidighet', 'justering', 'rettidighet justering'].includes(g.arter.join(' '))
+        !['rettidighet', 'justering', 'rettidighet justering', 'justering rettidighet'].includes(
+          g.arter.join(' ')
+        )
     ) ||
     new Set(grupper.map((g) => g.gjelder)).size !== grupper.length
   )
     throw new Uforstaatt(
-      `${sti}: standpunktene i svaret på varselet står ikke i rekkefølgen varselet og justeringen for hvert varsel`
+      `${sti}: standpunktene i svaret på varselet må stå samlet og høyst én gang hver`
     );
+  if (ut[0]?.art === 'justering' && ut[0].godtar && ut[1]?.art === 'rettidighet')
+    throw new Uforstaatt(`${sti}: en godtatt justering kan ikke stå foran varselet`);
   if (Object.keys(utregning).length)
     throw new Uforstaatt(`${sti}: svaret på et varsel har en utregning`);
   // VS-U87 punkt 32: svaret på varselet har ikke beløpet etter begrensningen (VS-U5).
@@ -875,9 +878,8 @@ function iRekkefolgen(standpunkter: Standpunkt[]): Standpunkt[] {
     if (!avslaarJusteringenISvaret(sine)) return sine;
     // MM-U79: mangler rekkefølgen på beløpet, har posten ingen vilkår.
     const bel = sine.find((s) => s.art === 'beloep');
-    const rekke = bel
-      ? (bel.rekkefolge ?? [])
-      : formrekkefolgen(true, true, true, true).map(vilkaarForForm);
+    if (!bel) return sine; // Et eget varselsvar står allerede i brevets rekkefølge.
+    const rekke = bel.rekkefolge ?? [];
     const plassen = (s: Standpunkt) => {
       const v = formvilkaaret(s);
       if (v === null) return rekke.length + 1;

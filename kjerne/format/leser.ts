@@ -32,6 +32,7 @@ import {
   TILLATTE_STANDPUNKTER,
   SVAR,
   NYTT_SVAR_I_VEDERLAGET,
+  SVAR_PAA_VEDERLAGSVARSEL,
   UTSAGN,
 } from './format.ts';
 import {
@@ -41,7 +42,11 @@ import {
   standpunkterINyttSvar,
 } from '../spor/forhold/format.ts';
 import { LESING_I_FRISTEN } from '../spor/frist/format.ts';
-import { LESING_I_VEDERLAGET, MERKNAD_I_VEDERLAGET } from '../spor/vederlag/format.ts';
+import {
+  LESING_I_VEDERLAGET,
+  MERKNAD_I_VEDERLAGET,
+  svaretGjelderEtVarsel,
+} from '../spor/vederlag/format.ts';
 import {
   avvikIMerkingen,
   avvikITittelen,
@@ -395,7 +400,9 @@ function lesNyttSvar(v: Data, dokument: string, sti: string): Svar {
 }
 
 function lesNyttVederlagssvar(v: Data, dokument: string, sti: string): Svar {
-  kontroller(v, NYTT_SVAR_I_VEDERLAGET, sti);
+  const standpunkter = standpunkterISvaret('vederlag', { standpunkter: v.standpunkter }, sti);
+  const varsel = svaretGjelderEtVarsel({ standpunkter });
+  kontroller(v, varsel ? SVAR_PAA_VEDERLAGSVARSEL : NYTT_SVAR_I_VEDERLAGET, sti);
   if (v.akseptfrist !== undefined && !erKalenderdato(v.akseptfrist as string))
     throw new Uforstaatt(`${sti}.akseptfrist: finnes ikke i kalenderen`);
   return {
@@ -407,16 +414,20 @@ function lesNyttVederlagssvar(v: Data, dokument: string, sti: string): Svar {
     erstatter: (v.erstatter as string | undefined) ?? null,
     paaberopelse: v.paaberopelse as string,
     akseptfrist: (v.akseptfrist as string | undefined) ?? null,
-    standpunkter: standpunkterISvaret('vederlag', v, sti),
+    standpunkter,
     utregning: {},
     beslutningsgrunnlag: {
       regelversjon: v.regelversjon as number,
       virkninger: [],
       linje: '',
       sammenfall: false,
-      svarplikt_3412: v.svarplikt_3412 as boolean,
-      godkjenner_hele_kravet: v.godkjenner_hele_kravet as boolean,
-      ...(v.maa_godtas_paa_nytt === true ? { maa_godtas_paa_nytt: true } : {}),
+      ...(!varsel
+        ? {
+            svarplikt_3412: v.svarplikt_3412 as boolean,
+            godkjenner_hele_kravet: v.godkjenner_hele_kravet as boolean,
+            ...(v.maa_godtas_paa_nytt === true ? { maa_godtas_paa_nytt: true as const } : {}),
+          }
+        : {}),
       innsigelser_lest_med: [],
     },
     uoversatt: true,
@@ -425,20 +436,13 @@ function lesNyttVederlagssvar(v: Data, dokument: string, sti: string): Svar {
 
 function lesSvar(v: unknown, dokument: string, sti: string): Svar {
   if (erObjekt(v) && v.spor === 'forhold') return lesNyttSvar(v, dokument, sti);
-  if (erObjekt(v) && v.spor === 'vederlag' && 'regelversjon' in v)
-    return lesNyttVederlagssvar(v, dokument, sti);
-  if (erObjekt(v) && v.spor === 'vederlag' && 'bare_varselet' in v)
-    throw new Uforstaatt(
-      `${sti}: svaret må gjelde kravet eller et varsel for seg (VS-U146 punkt 16)`
-    );
+  if (erObjekt(v) && v.spor === 'vederlag') return lesNyttVederlagssvar(v, dokument, sti);
   const e = element(v, SVAR, 'spor', sti);
   // HF-U23 punkt 2: akseptfristen er en dag som finnes.
   if (e.akseptfrist !== undefined && !erKalenderdato(e.akseptfrist as string))
     throw new Uforstaatt(`${sti}.akseptfrist: finnes ikke i kalenderen`);
   const spor = e.spor as Spor;
   const standpunkter = standpunkterISvaret(spor, e, sti);
-  if (spor === 'vederlag' && standpunkter.some((s) => s.art === 'beloep'))
-    throw new Uforstaatt(`${sti}: svaret på vederlagskravet lagres uten utregningen (VS-U165)`);
   const grunnlag = e.beslutningsgrunnlag as Data;
   if (spor === 'frist' && !e.bare_varselet && standpunkter.some((s) => s.art === 'dager')) {
     if ('sammenfall' in grunnlag || typeof e.godkjenner_hele_kravet !== 'boolean')

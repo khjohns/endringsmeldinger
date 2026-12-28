@@ -240,30 +240,35 @@ export const SVAR: Record<Spor, Skjema> = Object.fromEntries(
   })
 ) as Record<Spor, Skjema>;
 
-/** VS-U165: svaret lagrer standpunktene og regelversjonen. */
+/** VS-U146 punkt 16 og MM-U79: et eget varselsvar har bare standpunktene og brevets identitet og regelversjon. */
+const vederlagssvar = {
+  ...sporfelt('vederlag'),
+  gjelder: ID,
+  erstatter: ID,
+  paaberopelse: ID,
+  standpunkter: { type: 'array', minItems: 1 },
+  regelversjon: { type: 'integer', minimum: 1 },
+} as const;
+const paakrevdIVederlagssvaret = [
+  'id',
+  'spor',
+  'gjelder',
+  'paaberopelse',
+  'standpunkter',
+  'regelversjon',
+];
+export const SVAR_PAA_VEDERLAGSVARSEL = objekt(vederlagssvar, paakrevdIVederlagssvaret);
+
+/** VS-U165: svaret på kravet lagrer også plikten og godkjenningen. */
 export const NYTT_SVAR_I_VEDERLAGET = objekt(
   {
-    ...sporfelt('vederlag'),
-    gjelder: ID,
-    erstatter: ID,
-    paaberopelse: ID,
+    ...vederlagssvar,
     akseptfrist: KALENDERDAG,
-    standpunkter: { type: 'array', minItems: 1 },
-    regelversjon: { type: 'integer', minimum: 1 },
     svarplikt_3412: { type: 'boolean' },
     godkjenner_hele_kravet: { type: 'boolean' },
     maa_godtas_paa_nytt: { const: true },
   },
-  [
-    'id',
-    'spor',
-    'gjelder',
-    'paaberopelse',
-    'standpunkter',
-    'regelversjon',
-    'svarplikt_3412',
-    'godkjenner_hele_kravet',
-  ]
+  [...paakrevdIVederlagssvaret, 'svarplikt_3412', 'godkjenner_hele_kravet']
 );
 
 /** Feltene i en post om vederlaget, i utsagnet og i kommandoen (EO-U43, GFK-U37, GFK-U38, punkt 24). */

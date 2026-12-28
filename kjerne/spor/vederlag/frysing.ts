@@ -189,6 +189,7 @@ function virkningerISvaretPaaVarselet(
     const justeringen = standpunktene.find((s) => s.art === 'justering');
     const lag = lagIKravposten(
       {
+        justeringFoerst: standpunktene[0]?.art === 'justering',
         varselForSent: varselet
           ? varselet.art === 'rettidighet' && varselet.hjemmel === '34.3.3' && !varselet.iTide
           : justeringen?.art === 'justering' && forSentFoer.has(justeringen.gjelder),
