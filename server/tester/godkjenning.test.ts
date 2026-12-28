@@ -16,6 +16,7 @@ import type { Journalrad, Vedlegg } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { catendaId } from '../autorisasjon.ts';
 import { transaksjon, type Foresp, type Kontekst } from '../datalag.ts';
+import * as pakker from '../godkjenning.ts';
 import { lagPakke, lesPakke, registrerHandling, UgyldigPakke } from '../godkjenning.ts';
 import { utstedelse } from '../../kjerne/kommandoer/endringsordre.ts';
 import { ENDRINGSORDRE } from '../../kjerne/typer.ts';
@@ -681,6 +682,157 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       expect(lagt.svar.status, JSON.stringify(lagt.svar.kropp)).toBe(201);
       return lagt;
     };
+    // GFK-U40 og GFK-U48. Hold den virkelige skrivetransaksjonen åpen etter begge
+    // innsettingene. Fra HTTP tar vi journallåsen først. Kallet rett til prosedyren
+    // prøver om den også beskytter sporet uten hjelp fra journalen.
+    it.each([
+      ['delvis', false],
+      ['delvis', true],
+      ['samme', false],
+      ['samme', true],
+      ['ulike', false],
+      ['revisjon', false],
+      ['revisjon', true],
+      ['prosedyre', false],
+      ['prosedyre', true],
+    ] as const)(
+      'åpen framlegging, %s, rull tilbake første: %s (GFK-U40)',
+      async (tilfelle, tilbake) => {
+        const { sakId, svaret, avslaget } = await medVarsletVederlagskrav();
+        const revisjon = tilfelle === 'revisjon';
+        if (revisjon) await sendesAvGodkjenneren(await leggesFram(sakId, svaret));
+        const foer = await journalen(sakId);
+        const a = revisjon
+          ? {
+              type: 'revisjon',
+              erstatter: utledJournal(foer, KJERNE).spor.vederlag.gjeldendeSvar!.id,
+              svar: svaret.svar[0]!,
+            }
+          : svaret;
+        const b =
+          tilfelle === 'delvis'
+            ? { type: 'brev', svar: [...avslaget.svar, ...svaret.svar] }
+            : tilfelle === 'ulike'
+              ? avslaget
+              : a;
+        const kropp = async (bruker: Testbruker, kommando: Record<string, unknown>) => ({
+          expected_version: foer.length,
+          kommando_id: randomUUID(),
+          kommando: { ...kommando, ...(await sett(bruker, sakId, kommando)) },
+          godkjenner_id: godkjenner.id,
+          stilling: 'Prosjektleder',
+        });
+        const en = await kropp(o.bh, a);
+        const to = await kropp(raadgiver, b);
+        const { pool } = o.datalag.base;
+        const direkte = tilfelle === 'prosedyre';
+        const lagre = pakker.lagPakke;
+        function barriere<T>() {
+          let resolve!: (verdi: T) => void;
+          const promise = new Promise<T>((klar) => {
+            resolve = klar;
+          });
+          return { resolve, promise };
+        }
+        const klar = barriere<{ sesjon: number; pakke: pakker.NyPakke }>();
+        const slipp = barriere<void>();
+        const vakt = vi.spyOn(pakker, 'lagPakke').mockImplementationOnce(async (f, pakke) => {
+          await lagre(f, pakke);
+          const rad = await f().query<{ id: number }>('SELECT @@SPID AS id');
+          klar.resolve({ sesjon: rad.recordset[0]!.id, pakke });
+          await slipp.promise;
+          if (tilbake) throw new UgyldigPakke('Styrt tilbakerulling etter innsetting');
+        });
+        const foerste = send(o.bh, lista(sakId), en);
+        let andre: Promise<number | string>;
+        let ventet = false;
+        try {
+          const { sesjon, pakke } = await Promise.race([
+            klar.promise,
+            foerste.then((r) => {
+              throw new Error(JSON.stringify(r.kropp));
+            }),
+          ]);
+          andre = direkte
+            ? transaksjon(o.datalag.kjoeretid.pool, kontekst(o.bh), async (f) => {
+                await lagre(f, { ...pakke, pakkeId: to.kommando_id });
+                return 'lagret';
+              }).catch((feil: unknown) => {
+                if (feil instanceof pakker.PakkeAvsluttet) return feil.message;
+                throw feil;
+              })
+            : send(raadgiver, lista(sakId), to).then((r) =>
+                r.status === 409 ? String(r.kropp.error) : r.status
+              );
+          // Ulike spor kan enten vente på journalen eller bli ferdige med en gang.
+          let ferdig = false;
+          const avslutt = () => {
+            ferdig = true;
+          };
+          void andre.then(avslutt, avslutt);
+          await vi.waitFor(
+            async () => {
+              if (ferdig) return;
+              const ventende = await pool
+                .request()
+                .input('foerste', sesjon)
+                .query(
+                  `SELECT r.session_id, r.blocking_session_id, r.wait_type, i.name AS indeks
+               FROM sys.dm_exec_requests r
+               JOIN sys.dm_tran_locks l ON l.request_session_id=r.session_id AND l.request_status IN ('WAIT','CONVERT')
+               JOIN sys.partitions p ON p.hobt_id=l.resource_associated_entity_id
+               JOIN sys.indexes i ON i.object_id=p.object_id AND i.index_id=p.index_id
+               WHERE r.database_id=DB_ID() AND l.resource_database_id=DB_ID()
+                 AND r.blocking_session_id=@foerste AND r.wait_type LIKE 'LCK[_]M[_]%'`
+                );
+
+              expect(ventende.recordset).toMatchObject([
+                {
+                  blocking_session_id: sesjon,
+                  indeks: direkte ? 'godkjenningspakke_sak_id' : 'hendelse_sak_versjon',
+                },
+              ]);
+              ventet = true;
+            },
+            { timeout: 5000, interval: 30 }
+          );
+        } finally {
+          slipp.resolve();
+          vakt.mockRestore();
+          expect((await foerste).status).toBe(tilbake ? 400 : 201);
+        }
+        const begge = tilfelle === 'ulike';
+        const forventet = direkte
+          ? tilbake
+            ? 'lagret'
+            : 'Byggherren har alt et svar til godkjenning i samme spor'
+          : tilbake || begge
+            ? 201
+            : 'SVAR_VENTER_ALT';
+        expect.soft(await andre).toBe(forventet);
+        const lagret = await iTransaksjon(pool, kontekst(o.bh), (r) =>
+          r()
+            .input('sak', sakId)
+            .query(
+              `SELECT LOWER(CONVERT(varchar(36),p.pakke_id)) AS id, s.spor
+         FROM koe.godkjenningspakke p CROSS APPLY koe_sikkerhet.aapen_pakke(p.pakke_id) a
+         CROSS APPLY OPENJSON(p.brev,'$.kommando.svar') WITH (spor nvarchar(20)) s
+         WHERE p.sak_id=@sak ORDER BY s.spor`
+            )
+        );
+        expect
+          .soft(lagret.recordset)
+          .toEqual([
+            ...(begge || (tilbake && tilfelle === 'delvis')
+              ? [{ id: to.kommando_id, spor: 'forhold' }]
+              : []),
+            { id: tilbake ? to.kommando_id : en.kommando_id, spor: 'vederlag' },
+          ]);
+        expect(await journalen(sakId)).toEqual(foer);
+        if (!begge) expect(ventet).toBe(true);
+      }
+    );
+
     it.each([false, true])(
       'to team legger fram svar samtidig, med overlapp i vederlaget: %s (GFK-U40, GFK-U48)',
       async (overlapp) => {
