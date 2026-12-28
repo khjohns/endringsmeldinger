@@ -6,6 +6,7 @@ import {
   sak,
   PAABEROPELSE,
   fastSum,
+  justert,
   vederlagskrav,
   vederlagssvar,
   svar,
@@ -338,4 +339,34 @@ export function svarMedForhold(resultat: string, iTide: boolean) {
   s.send('TE', vederlagskrav([FAST]));
   const svarbrev = svarVederlag(s, { P1: DELVIS }, { hovedkrav_varslet_i_tide: iTide });
   return { s, svarbrev };
+}
+
+/** VS-U164 og VS-U165. Samme vilkår og ordlyd på rapportsiden og i Excel. */
+export function betongMedToInnsigelser(medRest: boolean) {
+  const s = svikt();
+  forhold(s, { resultat: 'godkjent' });
+  s.send('TE', vederlagskrav([justert('Betong')]));
+  svarVederlag(
+    s,
+    {
+      P1: {
+        aksepterer: true,
+        varslet_i_tide: false,
+        godtar_justering: true,
+        ...(medRest ? { staar_igjen: 'Betongen i akse A.' } : {}),
+      },
+    },
+    { hovedkrav_varslet_i_tide: false }
+  );
+  const begrenset =
+    'P1 Justerte enhetspriser, begrenset til justeringen byggherren måtte forstå (punkt 34.3.3)';
+  const begge = 'innsigelsene etter punkt 34.1.2 og 34.3.3 fører frem';
+  const hoved = medRest
+    ? `Hvis ${begge}: ${begrenset}. Følgende står igjen: Betongen i akse A.`
+    : `Kravet i P1 er tapt hvis ${begge}`;
+  const resten = [
+    `${begrenset} hvis innsigelsen etter punkt 34.1.2 ikke fører frem, men innsigelsen etter punkt 34.3.3 gjør det`,
+    'P1 Justerte enhetspriser hvis ingen av innsigelsene etter punkt 34.1.2 og 34.3.3 fører frem',
+  ];
+  return { s, hoved, resten };
 }

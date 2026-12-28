@@ -7,6 +7,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { vederlagskrav } from '../../kjerne/tester/brevsak.ts';
 import {
+  betongMedToInnsigelser,
   svarMedForhold,
   tilbudsforloep,
   TILBUDSTILFELLER,
@@ -745,6 +746,17 @@ describe('vederlagssvaret i Krav (#3098, #3099 og #3631)', () => {
   };
   const svartekst = (rad: Record<string, LestCelle>) =>
     [rad['Byggherrens svar'], rad['Subsidiært svar']].join(' ').replaceAll('\u00a0', ' ');
+
+  it.each([false, true])(
+    'Excel viser vilkårene for justerte enhetspriser, med resttekst %s (VS-U164, VS-U165)',
+    (medRest) => {
+      const { s, hoved, resten } = betongMedToInnsigelser(medRest);
+      expect(s.u().forstaatt).toBe(true);
+      const rad = raden(s);
+      expect(rad['Byggherrens svar']).toBe(hoved);
+      expect(rad['Subsidiært svar']).toBe(resten.join('\n'));
+    }
+  );
 
   it.each(['godkjent', 'ubesvart', 'avslaatt', 'for_sent'])(
     'beløpet når forholdet er %s (GR-U34, GR-U43)',

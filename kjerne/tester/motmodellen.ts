@@ -1170,12 +1170,19 @@ function vederlagsutfallet(
   const navn = new Map([...ider].map(([n, id]) => [id, n]));
   const { gjeldendeKrav: krav, gjeldendeSvar: svar, enighet } = u.spor.vederlag;
   const poster = krav ? kravposterI(krav) : [];
-  const lagene =
+  const leddene =
     svar && 'poster' in svar.utregning
       ? new Map(
-          utregningIVederlaget(svar.utregning).poster.map((p) => [
+          svarenePaaKravpostene(svar).map((p) => [
             p.gjelder,
-            p.lag.map((l) => (l.oppgjoer ? formutfallet(l.oppgjoer) : (l.beloep ?? null))),
+            // Modellen sammenligner oppgjøret ved tap. Selve leddet prøves i proevKravpostene.
+            p.ledd.map((l) =>
+              l.oppgjoer?.form === 'tapt'
+                ? verdien(p.godtatt)
+                : l.oppgjoer
+                  ? formutfallet(l.oppgjoer)
+                  : l.beloep
+            ),
           ])
         )
       : null;
@@ -1184,15 +1191,15 @@ function vederlagsutfallet(
         .filter((p) => !svar || !venterPaaTilbud(svar, p.id))
         .map((p) => ({
           navn: navn.get(p.id)!,
-          oppgjoer: lagene?.get(p.id)?.[0] ?? formen(p),
+          oppgjoer: leddene?.get(p.id)?.[0] ?? formen(p),
         }))
     : null;
   const godtatt = Boolean(enighet?.aksept);
   return {
     krav: krav && poster.map((p) => ({ navn: navn.get(p.id)!, oppgjoer: formen(p) })),
-    svar: lagene
+    svar: leddene
       ? poster.map((p) => {
-          const tallene: unknown[] = lagene.get(p.id)!.slice();
+          const tallene: unknown[] = leddene.get(p.id)!.slice();
           return {
             berOmTilbud: !!svar && harKrevdTilbud(svar, p.id),
             ellers: tallene.pop(),
@@ -1605,7 +1612,7 @@ function avviketIVederlaget(
         ) {
           const svaret = s.u().spor.vederlag.gjeldendeSvar;
           if (svaret && 'poster' in svaret.utregning) {
-            const rader = utregningIVederlaget(svaret.utregning).poster.map((p) => p.lag);
+            const rader = utregningIVederlaget(svaret.utregning).poster.map((p) => p.ledd);
             observer(laast(rad).join('\n'), JSON.stringify(rader));
           }
         }

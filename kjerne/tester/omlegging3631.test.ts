@@ -619,25 +619,20 @@ it('endret rekkefølge for avslag og innsigelse endrer ikke det sendte svaret (M
   const endret = vi
     .spyOn(reglene, 'formrekkefolgen')
     .mockImplementation((...valg) => opprinnelig(...valg).reverse());
-  const beregn = reglene.beregnVederlag;
-  const nyRegel = vi.spyOn(reglene, 'beregnVederlag').mockImplementation((...args) => {
-    const r = beregn(...args);
-    for (const { lag } of r.poster)
-      if (lag.length === 3) {
-        const [a, b] = lag;
-        lag[0] = { ...b!, lag: 1 };
-        lag[1] = { ...a!, lag: 2 };
-      }
-    return r;
-  });
   try {
     const nytt = uavklartOppgjoer().s.u().spor.vederlag.gjeldendeSvar!;
-    const rekkefoelge = (v: typeof foer) => utregningIVederlaget(v.utregning).poster[0]!.lag;
-    expect(rekkefoelge(nytt)).not.toEqual(rekkefoelge(foer));
-    const vilkaar = (v: typeof foer) =>
-      utregningIVederlaget(v.utregning).poster[0]!.ledd[0]!.foererFram;
-    expect(vilkaar(foer)).toEqual(['avslag', '34.3.3']);
-    expect(vilkaar(nytt)).toEqual(['34.3.3', 'avslag']);
+    const ledd = (v: typeof foer) => utregningIVederlaget(v.utregning).poster[0]!.ledd;
+    expect(ledd(foer)).toEqual([
+      { foererFram: ['avslag', '34.3.3'], foererIkkeFram: [], oppgjoer: { form: 'enhetspriser' } },
+      {
+        foererFram: ['34.3.3'],
+        foererIkkeFram: ['avslag'],
+        oppgjoer: { form: 'enhetspriser', justert: true, begrenset_av: ['34.3.3'] },
+      },
+      { foererFram: [], foererIkkeFram: ['avslag', '34.3.3'], oppgjoer: { form: 'ikke_sagt' } },
+    ]);
+    expect(ledd(nytt)[0]!.foererFram).toEqual(['34.3.3', 'avslag']);
+    expect(ledd(nytt)[1]!.foererIkkeFram).toEqual(['34.3.3']);
     endret.mockClear();
     const etter = utledJournal(journal, KJERNE);
     expect(etter.forstaatt).toBe(true);
@@ -647,7 +642,6 @@ it('endret rekkefølge for avslag og innsigelse endrer ikke det sendte svaret (M
     expect(lest?.art === 'dokument' && lest.dokument.brevtekst).toEqual(svarbrev.data.brevtekst);
     expect.soft(etter.spor.vederlag.gjeldendeSvar?.utregning).toEqual(foer.utregning);
   } finally {
-    nyRegel.mockRestore();
     endret.mockRestore();
   }
 });

@@ -51,6 +51,8 @@ it.each([undefined, 0, 30000])(
     expect(Object.hasOwn(p1, 'hvis_for_sent')).toBe(tall !== undefined);
     expect(p1.hvis_for_sent).toBe(tall);
     const [a, b] = lest(s);
+    expect(a).not.toHaveProperty('lag');
+    expect(b).not.toHaveProperty('lag');
     expect(a!.ledd).toEqual([
       {
         foererFram: ['34.1.2', '34.1.3'],
@@ -252,5 +254,17 @@ it('svarplikten må stå i brevet og krever standpunkt når den gjelder (MM-U79)
     expect(s.u().forstaatt).toBe(false);
   }
   delete lagret!.svarplikt_3412;
+  expect(s.u().forstaatt).toBe(false);
+});
+
+it('en lagret utregning med postlag avvises (MM-U79, OV-U155)', () => {
+  const s = medToPoster();
+  const rad = svarVederlag(s, poster(30000), hoved);
+  const [svar] = rad.data.svar as Data[];
+  expect(s.u().forstaatt).toBe(true);
+  expect(svar).not.toHaveProperty('utregning');
+  svar!.utregning = {
+    poster: [{ gjelder: lest(s)[0]!.gjelder, lag: [{ lag: 1, beloep: 30000 }] }],
+  };
   expect(s.u().forstaatt).toBe(false);
 });

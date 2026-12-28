@@ -91,27 +91,11 @@ export interface Vederlagssvar {
 /** Feltene i en feil: `<post>.<felt>`, der posten er `gjelder` eller `saerskilt`. */
 export const postnoekkel = (p: Postsvar): string => ('gjelder' in p ? p.gjelder : p.saerskilt);
 
-/**
- * Det byggherren godkjenner for posten i ett lag i sporet, fra 1 (OV-U32). `beloep` er `null` når
- * posten ikke har et fast beløp i laget, fordi byggherren ikke aksepterer tilbudet (KA-U72).
- */
-export interface Postlag {
-  lag: number;
-  beloep: Oere | null;
-  oppgjoer?: Formutfall;
-}
-
 /** Det byggherren godkjenner for én post, i øre. */
 export interface Postresultat {
   post: Postsvar;
   krevd: Oere;
   ledd: Vederlagsledd<Oere>[];
-  /**
-   * Ett element per lag i sporet, i rekkefølge. Det siste er det byggherren godkjenner uten
-   * begrensningen etter § 34.1.3 (OV-U26). Arbeidsvalg 1 i spørsmålsfila 09.11 for #1663.
-   * Uten beløp for en kravpost der tilbudet ikke er akseptert (KA-U72).
-   */
-  lag: Postlag[];
 }
 
 export interface Vederlagsberegning {
@@ -407,16 +391,7 @@ function postresultater(svar: Vederlagssvar, p: Preklusjon, ordne: OrdneForm): P
         ...(typeof verdi === 'bigint' ? { beloep: verdi } : { oppgjoer: verdi }),
       })
     );
-    return {
-      post,
-      krevd,
-      ledd,
-      lag: ledd.map(({ beloep, oppgjoer }, i) => ({
-        lag: i + 1,
-        beloep: beloep ?? (oppgjoer?.form === 'tapt' ? NULL_OERE : null),
-        ...(utenFastSum ? { oppgjoer } : {}),
-      })),
-    };
+    return { post, krevd, ledd };
   });
 }
 
@@ -432,8 +407,8 @@ export function erBeloepetGodkjentFullt(krevd: Oere, godkjent: Oere): boolean {
 
 /**
  * B-13, HF-U5: «godkjent» bare når hele beløpet er godkjent og tilbudet akseptert (§ 34.2.2).
- * Et lag der en kravpost ikke har et fast beløp, avslår ikke kravet, også når summen er 0
- * (OV-U73, KA-U72), og heller ikke et lag der byggherren mener at posten skal bli 0 kr.
+ * Et ledd der en kravpost ikke har et fast beløp, avslår ikke kravet, også når summen er 0
+ * (OV-U73, KA-U72), og heller ikke et ledd der byggherren mener at posten skal bli 0 kr.
  */
 export function resultatAvBeloep(
   krevd: Oere,

@@ -249,18 +249,30 @@ describe('det egne brevet som supplerer eller endrer datoen (VS-U86 punkt 14, MM
     // det kom for sent.
     const brevet = laast(s.journal.at(-1)!).join('\n');
     expect(brevet).toContain(OPPGIR('15. september 2026'));
-    // LV-U78: datoen står ved den særskilte justeringen, etter innsigelsen og foran det som bare
-    // gjelder dersom varselet kom i tide. LV-U108: beløpet etter begrensningen står ett sted.
+    expect(brevet).not.toMatch(/(?:20|28)\. september 2026/);
+    const post = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!;
+    const varsel = post.varsler![0]!.id;
+    expect((tilbake.data.utsagn as Data[])[0]!.gjelder).toBe(varsel);
+    const journal = structuredClone(s.journal);
+    const svar = (journal.at(-1)!.data.svar as Data[])[0]!;
+    const innsigelse = (svar.standpunkter as Data[]).find((p) => p.hjemmel === '34.1.3')!;
+    expect(innsigelse).toMatchObject({ gjelder: post.id, mot_varslene: [varsel] });
+    expect(utledJournal(journal, KJERNE).forstaatt).toBe(true);
+    innsigelse.mot_varslene = [(tilbake.data.utsagn as Data[])[0]!.id];
+    expect(utledJournal(journal, KJERNE).forstaatt).toBe(false);
+    // LV-U78 og #3631: Datoen står etter innsigelsen og før beløpet ved posten.
+    // Oversikten viser samme beløp med en stjerne som viser til unntaket.
     const stedene = [
       'Særskilt vederlagsjustering for nedsatt produktivitet',
       'Byggherren gjør gjeldende at varselet',
       OPPGIR('15. september 2026'),
-      'Godkjent beløp hvis innsigelsen etter punkt\u00a034.1.3 fører frem 10\u00a0000\u00a0kr',
-      'Godkjent beløp hvis innsigelsen etter punkt\u00a034.1.3 ikke fører frem',
+      'Godkjent beløp 10\u00a0000\u00a0kr',
+      '* 40\u00a0000\u00a0kr hvis varselet etter punkt\u00a034.1.3 kom i tide.',
     ].map((ordene) => brevet.indexOf(ordene));
     expect(stedene).not.toContain(-1);
     expect(stedene).toEqual([...stedene].sort((a, b) => a - b));
-    expect(brevet.split('10\u00a0000\u00a0kr')).toHaveLength(2);
+    expect(brevet).toContain('10\u00a0000\u00a0kr*');
+    expect(brevet.split('10\u00a0000\u00a0kr')).toHaveLength(3);
     expect(s.u().svar[svaret.id].kunnskapsdato).toBe((tilbake.data.utsagn as Data[])[0].id);
     expect(s.u().kunnskapsdatoer.map((o) => [o.dato, o.blirSiste])).toEqual([
       ['2026-09-20', true],

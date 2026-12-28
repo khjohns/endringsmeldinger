@@ -1908,12 +1908,14 @@ const utfalletIEnigheten = (sv: Svar) => {
   return { beloep: beloep(b), uten_fast_beloep: uten };
 };
 
-/** Det samme lest av utregningen i svaret: summen og postene uten beløp i det første laget. */
-const foersteLagIUtregningen = (sv: Svar) => {
+/** Det samme lest av utregningen i svaret: summen og postene uten beløp i det første leddet. */
+const foersteLeddIUtregningen = (sv: Svar) => {
   const u = utregningIVederlaget(sv.utregning);
   return {
     beloep: beloep(u.godkjent_beloep),
-    uten_fast_beloep: u.poster.flatMap((p) => (p.lag[0]!.beloep === undefined ? [p.gjelder!] : [])),
+    uten_fast_beloep: u.poster.flatMap((p) =>
+      p.ledd[0]!.oppgjoer && p.ledd[0]!.oppgjoer.form !== 'tapt' ? [p.gjelder!] : []
+    ),
   };
 };
 
@@ -1961,8 +1963,7 @@ const beloepeneAvUtregningen = (sv: Svar) => {
 };
 
 /**
- * #1774: utregningen og virkningene leser lagene for en kravpost etter en beregningsregel fra
- * `lagIKravposten`, og hver kravpost har like mange lag som det høyeste laget et standpunkt til den
+ * #1774: Hver kravpost har like mange ledd som det høyeste laget et standpunkt til den
  * står i (OV-U32, VS-U165). Prøven går over én kravpost med fast sum, én med justerte
  * enhetspriser og én med regningsarbeid, posten etter § 34.1.3 annet ledd, påberopelsen etter
  * § 34.1.2 der den gjelder kategorien, og svaret på forholdet. Prøven utelater rigg og drift,
@@ -1972,7 +1973,7 @@ const beloepeneAvUtregningen = (sv: Svar) => {
  * like med utregningen for samme svar (#2764). Det er en sammenligning av to veier i
  * koden, ikke en kilde for beløpene: de har kilden sin i testene for OV-U26, OV-U27 og OV-U73.
  */
-describe('lagene i utregningen er lagene i beslutningsgrunnlaget (OV-U32, KA-U64, KA-U72, VS-U56, #1774)', () => {
+describe('antall ledd per kravpost svarer til høyeste lag i beslutningsgrunnlaget (OV-U32, KA-U64, KA-U72, VS-U56, #1774)', () => {
   /** Det høyeste laget et standpunkt til kravposten står i, eller innsigelsen etter § 34.1.2, som gjelder alle. */
   const hoeyesteLag = (sv: Svar, post: string): number =>
     Math.max(
@@ -2112,11 +2113,11 @@ describe('lagene i utregningen er lagene i beslutningsgrunnlaget (OV-U32, KA-U64
               const u = s.u();
               expect(u.forstaatt, tilfellet).toBe(true);
               const sv = u.spor.vederlag.gjeldendeSvar!;
-              expect(utfalletIEnigheten(sv), tilfellet).toEqual(foersteLagIUtregningen(sv));
+              expect(utfalletIEnigheten(sv), tilfellet).toEqual(foersteLeddIUtregningen(sv));
               expect(beloepeneIBrevet(brevet, k), tilfellet).toEqual(beloepeneAvUtregningen(sv));
-              // VS-U165: hver kravpost har sine egne lag.
+              // VS-U165: hver kravpost har sine egne ledd.
               const poster = utregningIVederlaget(sv.utregning).poster;
-              const antall = poster.map((p) => p.lag.length);
+              const antall = poster.map((p) => p.ledd.length);
               expect(antall, tilfellet).toEqual(poster.map((p) => hoeyesteLag(sv, p.gjelder!)));
               sett.add(Math.max(...antall));
             }

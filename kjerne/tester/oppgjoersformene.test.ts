@@ -32,7 +32,7 @@ function brev(s: Sak, poster: Record<string, Data>, hele: Data = {}) {
   return foer ? { type: 'revisjon', erstatter: foer.id, svar } : { type: 'brev', svar: [svar] };
 }
 const gjeldende = (s: Sak) => s.u().spor.vederlag.gjeldendeSvar!;
-const ledd = (s: Sak) => utregningIVederlaget(gjeldende(s).utregning).poster.map((p) => p.lag);
+const ledd = (s: Sak) => utregningIVederlaget(gjeldende(s).utregning).poster.map((p) => p.ledd);
 
 describe('oppgjørsformene (VS-U146 punkt 15)', () => {
   it.each([
@@ -70,12 +70,24 @@ describe('oppgjørsformene (VS-U146 punkt 15)', () => {
     );
     expect(ledd(s)).toEqual([
       [
-        { lag: 1, oppgjoer: { form: 'regningsarbeid', begrenset_av: ['34.1.3'] } },
-        { lag: 2, oppgjoer: { form: 'regningsarbeid' } },
+        {
+          foererFram: ['34.1.3'],
+          foererIkkeFram: [],
+          oppgjoer: { form: 'regningsarbeid', begrenset_av: ['34.1.3'] },
+        },
+        { foererFram: [], foererIkkeFram: ['34.1.3'], oppgjoer: { form: 'regningsarbeid' } },
       ],
       [
-        { lag: 1, oppgjoer: { form: 'enhetspriser', justert: true, begrenset_av: ['34.3.3'] } },
-        { lag: 2, oppgjoer: { form: 'enhetspriser', justert: true } },
+        {
+          foererFram: ['34.3.3'],
+          foererIkkeFram: [],
+          oppgjoer: { form: 'enhetspriser', justert: true, begrenset_av: ['34.3.3'] },
+        },
+        {
+          foererFram: [],
+          foererIkkeFram: ['34.3.3'],
+          oppgjoer: { form: 'enhetspriser', justert: true },
+        },
       ],
     ]);
   });
@@ -113,7 +125,9 @@ describe('oppgjørsformene (VS-U146 punkt 15)', () => {
       brev(s, { P1: { aksepterer: true, varslet_i_tide: false, mener_om_varselet: 'mangler' } })
     );
     expect(gjeldende(s).beslutningsgrunnlag.sammenfall).toBe(true);
-    expect(ledd(s)[0]).toEqual([{ lag: 1, oppgjoer: { form: 'regningsarbeid' } }]);
+    expect(ledd(s)[0]).toEqual([
+      { foererFram: [], foererIkkeFram: [], oppgjoer: { form: 'regningsarbeid' } },
+    ]);
     const lagret = (rad.data.svar as Data[])[0]!;
     expect(lagret).not.toHaveProperty('utregning');
     expect(lagret).not.toHaveProperty('beslutningsgrunnlag');
@@ -229,7 +243,8 @@ it('VS-U164 lar byggherren beskrive med ord hva som står igjen', () => {
   expect(s.vis('BH', kommando)!.join(' ')).toContain('Arbeidet etter 1. oktober');
   s.send('BH', kommando);
   expect(ledd(s)[0]?.[0]).toEqual({
-    lag: 1,
+    foererFram: ['34.1.2'],
+    foererIkkeFram: [],
     oppgjoer: { form: 'regningsarbeid', staar_igjen: 'Arbeidet etter 1. oktober' },
   });
 });
@@ -374,9 +389,14 @@ describe('innsigelsen etter punkt 34.1.3 uten fast beløp (VS-U153, VS-U160)', (
     );
     expect(t).not.toContain(UANSETT);
     expect(t).toContain(
-      'P1 Rigging Etter regning Hvis innsigelsen etter punkt 34.1.3 fører frem: Regningsarbeid, uten utgiftene som alt var påløpt (punkt 34.1.3)'
+      'P1 Rigging Etter regning Regningsarbeid* P2 Betong 100 000 kr 40 000 kr* * Se unntaket ved kravposten.'
     );
-    expect(t).toContain('Hvis innsigelsen etter punkt 34.1.3 ikke fører frem:');
+    expect(t).toContain(
+      'Godkjent Regningsarbeid, uten utgiftene som alt var påløpt (punkt 34.1.3) * Regningsarbeid hvis varselet etter punkt 34.1.3 kom i tide.'
+    );
+    expect(t).toContain(
+      'Godkjent beløp 40 000 kr * 100 000 kr hvis varselet etter punkt 34.1.3 kom i tide.'
+    );
   });
 });
 
@@ -470,7 +490,9 @@ it('et nytt svar uten innsigelsen etter punkt 34.1.2 frafaller den når saken gj
   s.send('BH', svar({ hovedkrav_varslet_i_tide: false }));
   expect(teksten(s, svar({}))).toContain('Byggherren gir opp innsigelsen');
   s.send('BH', svar({}));
-  expect(ledd(s)).toEqual([[{ lag: 1, oppgjoer: { form: 'regningsarbeid' } }]]);
+  expect(ledd(s)).toEqual([
+    [{ foererFram: [], foererIkkeFram: [], oppgjoer: { form: 'regningsarbeid' } }],
+  ]);
   expect(teksten(s, svar({}))).not.toContain('gir opp');
 });
 
@@ -527,13 +549,19 @@ it('forutsetter ikke innsigelsen etter punkt 34.1.2 for en kravpost byggherren s
     { P1: innsigelsene, P2: { ...innsigelsene, hvis_for_sent: 'gjelder_ikke' } },
     { hovedkrav_varslet_i_tide: false }
   );
-  const [p1, p2] = s
-    .vis('BH', kommando)!
-    .find((a) => a.includes('De enkelte kravpostene'))!
-    .split('P2\tGraving');
-  expect(p1).toContain('34.1.2');
-  expect(p2).toContain('34.3.3');
-  expect(p2).not.toContain('34.1.2');
+  const deler = s.vis('BH', kommando)!.map((del) => del.replaceAll('\u00a0', ' '));
+  expect(deler.join('\n')).toContain(
+    'Del 3 og 4 gjelder bare dersom innsigelsen etter punkt 34.1.2 (del 2) ikke fører frem, med unntakene som står ved kravpostene.'
+  );
+  const [p1, p2] = deler.find((a) => a.includes('De enkelte kravpostene'))!.split('P2\tGraving');
+  const unntak = '* Innsigelsen etter punkt 34.1.2 gjelder ikke denne kravposten.';
+  expect(p1).not.toContain('34.1.2');
+  expect(p2).toContain(unntak);
+  expect(p2!.replace(unntak, '')).not.toContain('34.1.2');
+  for (const post of [p1, p2])
+    expect(post).toContain(
+      '* Justerte enhetspriser hvis ingen av innsigelsene etter punkt 34.1.3 og 34.3.3 fører frem.'
+    );
 });
 
 it('kravet er ikke avslått når noe står igjen (VS-U164)', () => {

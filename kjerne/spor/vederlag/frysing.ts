@@ -652,18 +652,11 @@ function regnUtVederlag(
   const ut: Record<string, unknown> = {
     resultat: r.beregnings_resultat,
     godkjent_beloep: tilTall(r.total_godkjent_beloep),
-    // OV-U31, KA-U57 (e): beløpet for hver post i hvert lag, uten beløp når posten ikke har et
-    // fast beløp i laget (KA-U72). Totalene over er summen av det første og det siste laget.
-    poster: r.poster.map(({ post, ledd, lag }) => ({
+    poster: r.poster.map(({ post, ledd }) => ({
       gjelder: postnoekkel(post),
       ledd: ledd.map(
         (l): Vederlagsledd => (l.beloep === undefined ? l : { ...l, beloep: tilTall(l.beloep) })
       ),
-      lag: lag.map((l) => ({
-        lag: l.lag,
-        ...(l.beloep === null ? {} : { beloep: tilTall(l.beloep) }),
-        ...(l.oppgjoer === undefined ? {} : { oppgjoer: l.oppgjoer }),
-      })),
     })),
   };
   // VS-U3, B-13: ved preklusjon etter § 34.1.2 og ved begrensningen etter § 34.1.3 (VS-U5)

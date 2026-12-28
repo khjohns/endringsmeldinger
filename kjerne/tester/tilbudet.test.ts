@@ -193,12 +193,14 @@ describe('krav om tilbud (OV-U115 punkt 5a og 25)', () => {
     };
     const rad = s.send('BH', brev(s, { P1: vurdering }));
     expect(laast(rad).join(' ')).toContain('spesifisert tilbud');
-    expect(
-      utregningIVederlaget(gjeldende(s).utregning).poster[0]!.lag.map((l) => l.oppgjoer)
-    ).toEqual([
-      { form: 'enhetspriser' },
-      { form: 'enhetspriser', justert: true, begrenset_av: ['34.3.3'] },
-      { form: 'ikke_sagt' },
+    expect(utregningIVederlaget(gjeldende(s).utregning).poster[0]!.ledd).toEqual([
+      { foererFram: ['avslag', '34.3.3'], foererIkkeFram: [], oppgjoer: { form: 'enhetspriser' } },
+      {
+        foererFram: ['34.3.3'],
+        foererIkkeFram: ['avslag'],
+        oppgjoer: { form: 'enhetspriser', justert: true, begrenset_av: ['34.3.3'] },
+      },
+      { foererFram: [], foererIkkeFram: ['avslag', '34.3.3'], oppgjoer: { form: 'ikke_sagt' } },
     ]);
     const aksept = godta(s);
     const utfall = (aksept.data.utsagn as Data[])[0]!.utfall;
@@ -227,12 +229,18 @@ describe('krav om tilbud (OV-U115 punkt 5a og 25)', () => {
     };
     const rad = s.send('BH', brev(s, { P1: vurdering }));
     expect(laast(rad).join(' ')).toContain('spesifisert tilbud');
-    expect(
-      utregningIVederlaget(gjeldende(s).utregning).poster[0]!.lag.map((l) => l.oppgjoer)
-    ).toEqual([
-      { form: 'regningsarbeid' },
-      { form: 'enhetspriser', justert: true, begrenset_av: ['34.3.3'] },
-      { form: 'enhetspriser', justert: true },
+    expect(utregningIVederlaget(gjeldende(s).utregning).poster[0]!.ledd).toEqual([
+      { foererFram: ['annen', '34.3.3'], foererIkkeFram: [], oppgjoer: { form: 'regningsarbeid' } },
+      {
+        foererFram: ['34.3.3'],
+        foererIkkeFram: ['annen'],
+        oppgjoer: { form: 'enhetspriser', justert: true, begrenset_av: ['34.3.3'] },
+      },
+      {
+        foererFram: [],
+        foererIkkeFram: ['annen', '34.3.3'],
+        oppgjoer: { form: 'enhetspriser', justert: true },
+      },
     ]);
     const aksept = godta(s);
     const utfall = (aksept.data.utsagn as Data[])[0]!.utfall;

@@ -8,6 +8,7 @@ import { sakslinjen } from '#kjerne/utledning/visning.ts';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   forhold,
+  betongMedToInnsigelser,
   svarMedForhold,
   uavklartOppgjoer,
   varselbytte,
@@ -392,6 +393,15 @@ it.each(TILBUDSTILFELLER)('rapporten skiller tap fra venting når $navn (OV-U154
   expect(svar.includes('Kravet i P1 er tapt')).toBe(!tilfelle.venter);
   expect(svar.match(/P1 venter på tilbud/g) ?? []).toHaveLength(tilfelle.venter ? 1 : 0);
 });
+
+it.each([false, true])(
+  'rapporten viser vilkårene for justerte enhetspriser, med resttekst %s (VS-U164, VS-U165)',
+  (medRest) => {
+    const { s, hoved, resten } = betongMedToInnsigelser(medRest);
+    expect(s.u().forstaatt).toBe(true);
+    expect(rapporttekst(s)).toBe([hoved, ...resten].join(' '));
+  }
+);
 
 it('rapporten viser alle beløp med vilkår per post (VS-U165)', () => {
   const { s } = flereInnsigelser();

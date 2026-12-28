@@ -92,7 +92,7 @@ export function posteneMedVilkaar({
       const vilkaar = BLANKETT.vilkaaret(del.foererIkkeFram, del.foererFram);
       const tekst = postensOppgjoer(p, del);
       return {
-        tekst: vilkaar ? `${tekst} hvis ${vilkaar}` : tekst,
+        tekst: BLANKETT.medVilkaar(tekst, vilkaar, del),
         subsidiaert: !!svar_betinget || del.foererIkkeFram.length > 0,
       };
     });

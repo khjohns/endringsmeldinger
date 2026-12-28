@@ -1513,10 +1513,6 @@ describe('§ 34.1.2 leses av regelsettet i standpunktet og i utregningen (#490)'
             { foererFram: ['34.1.2'], foererIkkeFram: [], oppgjoer: { form: 'tapt' } },
             { foererFram: [], foererIkkeFram: ['34.1.2'], beloep: 100000 },
           ],
-          lag: [
-            { lag: 1, beloep: 0 },
-            { lag: 2, beloep: 100000 },
-          ],
         },
       ],
     });
@@ -2243,7 +2239,12 @@ describe('forskyvningen fra forholdet i linjen (OV-U32, OV-U33, #1199)', () => {
       const spor = navn === 'S-v1' ? u.spor.vederlag : u.spor.frist;
       return spor.svar.find((s) => s.id === k.navn.id(navn))!.beslutningsgrunnlag.linje;
     };
-    return { linje, brevtekst: JSON.stringify(radMed(rader, k, 'D4').data) };
+    return {
+      linje,
+      brevtekst: (radMed(rader, k, 'D4').data.brevtekst as { laast: string }[])
+        .map((del) => del.laast)
+        .join('\n\n'),
+    };
   }
   const kr = (n: number) => `${n.toLocaleString('nb-NO').replace(/\s/g, '\u00a0')}\u00a0kr`;
 
@@ -2256,8 +2257,11 @@ describe('forskyvningen fra forholdet i linjen (OV-U32, OV-U33, #1199)', () => {
     const { linje, brevtekst } = await linjene({ resultat: 'avslaatt' });
     expect(linje('S-v1')).toBe(`Byggherrens standpunkt: subsidiært godkjent med ${kr(60000)}.`);
     // LV-U107, LV-U108: brevet sier forutsetningen for beløpet, og ikke laget.
-    expect(brevtekst).toContain('gjelder bare dersom');
-    expect(brevtekst).toContain('Godkjent beløp hvis');
+    expect(brevtekst).toContain('Del 2 og 3 gjelder bare dersom avslaget i del 1 ikke fører frem.');
+    expect(brevtekst).toContain(
+      `Nr.\tKravpost\tKrevd\tGodkjent på vilkår\nP1\tKravposten i bevis-saken\t${kr(100000)}\t${kr(60000)}`
+    );
+    expect(brevtekst).toContain(`Godkjent beløp ${kr(60000)}`);
     expect(brevtekst).not.toContain('Godkjent subsidiært');
     expect(brevtekst).not.toContain('Byggherren godkjenner 60');
   });
@@ -2444,10 +2448,20 @@ describe('regelsettet for det særskilte kravet (VS-U5, OV-U27)', () => {
   it('begrensningen etter § 34.1.3 setter posten til beløpet etter begrensningen, ikke kravet til 0 (VS-U5)', () => {
     const r = beregnVederlag(svar, GJELDENDE_REGLER);
     expect([r.total_godkjent_beloep, r.subsidiaer_godkjent_beloep]).toEqual([16000000n, 18000000n]);
-    // Arbeidsvalg 1.1 og 1.3: begrensningen rammer bare posten; kravposten står likt i begge lag.
-    expect(r.poster.map((p) => p.lag.map((l) => l.beloep))).toEqual([
-      [15000000n],
-      [1000000n, 3000000n],
+    expect(r.poster).toEqual([
+      {
+        post: kravpost,
+        krevd: 15000000n,
+        ledd: [{ foererFram: [], foererIkkeFram: [], beloep: 15000000n }],
+      },
+      {
+        post: produktivitet,
+        krevd: 4000000n,
+        ledd: [
+          { foererFram: ['34.1.3'], foererIkkeFram: [], beloep: 1000000n },
+          { foererFram: [], foererIkkeFram: ['34.1.3'], beloep: 3000000n },
+        ],
+      },
     ]);
   });
 
@@ -2504,7 +2518,7 @@ describe('rigg og drift: vurderingen må stemme med beløpet (#1301, KA-U9)', ()
   });
 
   it('kontrollsaker: «godkjent» uten beløp og med det krevde, «avslått» med 0', () => {
-    const godkjent = (r: Vederlagsberegning) => r.poster[0].lag.at(-1)!.beloep;
+    const godkjent = (r: Vederlagsberegning) => r.poster[0].ledd.at(-1)!.beloep;
     expect(godkjent(rigg('godkjent'))).toBe(2000000n);
     expect(godkjent(rigg('godkjent', 20000))).toBe(2000000n);
     expect(godkjent(rigg('avslaatt', 0))).toBe(0n);

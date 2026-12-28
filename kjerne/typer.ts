@@ -703,23 +703,13 @@ export type Vederlagsledd<T = number> = {
   foererIkkeFram: Vederlagsvilkaar[];
 } & ({ beloep: T; oppgjoer?: never } | { oppgjoer: Formutfall; beloep?: never });
 
-/** Ett lag i raden for en post i utregningen. Uten `beloep` når tilbudet ikke er akseptert (KA-U72). */
-export interface Utregningslag {
-  lag: number;
-  beloep?: number;
-  oppgjoer?: Formutfall;
-}
-
-/**
- * Raden for kravposten `gjelder` i utregningen, med ett element per lag (OV-U31, KA-U57 (e)).
- */
+/** Det byggherren godkjenner for kravposten under hvert vilkår (OV-U155). */
 export interface Utregningsrad {
   ledd: Vederlagsledd[];
   gjelder: string;
-  lag: Utregningslag[];
 }
 
-/** Utregningen i et svar på vederlaget, etter `UTREGNINGSSKJEMA.vederlag` i `format/format.ts`. */
+/** Utregningen som kjernen utleder av svaret på vederlaget (MM-U79). */
 export interface Vederlagsutregning {
   resultat: Vederlagsresultat;
   godkjent_beloep: number;

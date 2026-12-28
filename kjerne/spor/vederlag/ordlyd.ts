@@ -18,6 +18,7 @@ import type {
   Kravpostvarsel,
   MenerOmVarselet,
   Vederlagsvilkaar,
+  Vederlagsledd,
   Kravpost,
 } from '../../typer.ts';
 
@@ -525,7 +526,11 @@ export const VEDERLAGET_I_BLANKETTEN = {
   paaVilkaarene: 'På vilkårene i del ',
   seKravposten: 'Se unntaket ved kravposten.',
   unntatt: '* Innsigelsen etter punkt 34.1.2 gjelder ikke denne kravposten.',
-  unntak: (verdi: string, hvis: string | null) => `* ${verdi}${hvis ? ' hvis ' + hvis : ''}.`,
+  // Det byggherren skriver om hva som står igjen, kan slutte med en hel setning.
+  medVilkaar: (verdi: string, hvis: string | null, ledd: Vederlagsledd, slutt: '.' | '' = '') =>
+    ledd.oppgjoer?.staar_igjen !== undefined && hvis
+      ? `Hvis ${hvis}: ${verdi}`
+      : `${verdi}${hvis ? ' hvis ' + hvis : ''}${slutt}`,
   sum: 'Sum med fast beløp',
   /** Fotnoten til kolonnen når flere innsigelser må falle bort (BL-3, BL-27). */
   hvisInnsigelsene: 'Hvis innsigelsene i del ',

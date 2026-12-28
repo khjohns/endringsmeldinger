@@ -1325,7 +1325,7 @@ function postsvaret(
       (saerskilt?.mener ?? 'for_sent') === 'for_sent'
         ? BLANKETT.iTide
         : BLANKETT.vilkaaret(foran, l.foererFram);
-    unntak.push(felt(ledd(BLANKETT.unntak(oppgjoer(l), hvis))));
+    unntak.push(felt(ledd(`* ${BLANKETT.medVilkaar(oppgjoer(l), hvis, l, '.')}`)));
   }
   const andreVarsler = (p.kravpost.varsler ?? []).flatMap((v) => {
     const opprinnelig = utgiftstypeFoer(v, sammenhengen.b.t.j);

@@ -779,7 +779,10 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       aksepterer: true,
     });
     expect(sv.utregning.poster).toEqual([
-      { gjelder: expect.any(String), lag: [{ lag: 1, oppgjoer: { form: 'regningsarbeid' } }] },
+      {
+        gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id,
+        ledd: [{ foererFram: [], foererIkkeFram: [], oppgjoer: { form: 'regningsarbeid' } }],
+      },
     ]);
     expect(sv.beslutningsgrunnlag.sammenfall, 'D-17: enig i beregningsregelen').toBe(true);
     expect(brevet(rad)).toContain(
@@ -821,7 +824,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     expect(gjeldende(s).standpunkter.find((p) => p.art === 'oppgjoersform')).toEqual({
       id: expect.any(String),
       art: 'oppgjoersform',
-      gjelder: expect.any(String),
+      gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id,
       hjemmel: '34.4',
       aksepterer: false,
       kreverTilbud: true,
@@ -870,10 +873,18 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     ]);
     expect(gjeldende(s).utregning.poster).toEqual([
       {
-        gjelder: expect.any(String),
-        lag: [
-          { lag: 1, oppgjoer: { form: 'enhetspriser', justert: true, begrenset_av: ['34.3.3'] } },
-          { lag: 2, oppgjoer: { form: 'enhetspriser', justert: true } },
+        gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id,
+        ledd: [
+          {
+            foererFram: ['34.3.3'],
+            foererIkkeFram: [],
+            oppgjoer: { form: 'enhetspriser', justert: true, begrenset_av: ['34.3.3'] },
+          },
+          {
+            foererFram: [],
+            foererIkkeFram: ['34.3.3'],
+            oppgjoer: { form: 'enhetspriser', justert: true },
+          },
         ],
       },
     ]);
@@ -887,8 +898,8 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
       [
         'Varsel om justerte enhetspriser punkt 34.3.3 første ledd Byggherren gjør gjeldende at varselet i kravet kom for sent og at totalentreprenøren derfor bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til.',
         'Justering av enhetsprisene punkt 34.3.2 Byggherren godtar at enhetsprisene justeres. Godkjenningen omfatter ikke priser, mengder eller beløp. Standpunktet til justeringen gjelder bare hvis innsigelsen etter punkt 34.3.3 ikke fører frem.',
-        'Godkjent Hvis innsigelsen etter punkt 34.3.3 fører frem: Justerte enhetspriser, begrenset til justeringen byggherren måtte forstå (punkt 34.3.3)',
-        'Godkjent Hvis innsigelsen etter punkt 34.3.3 ikke fører frem: Justerte enhetspriser',
+        'Godkjent Justerte enhetspriser, begrenset til justeringen byggherren måtte forstå (punkt 34.3.3)',
+        '* Justerte enhetspriser hvis innsigelsen etter punkt 34.3.3 ikke fører frem.',
       ].join('\n\n')
     );
   });
@@ -914,12 +925,28 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     ]);
     expect(gjeldende(s).utregning.poster).toEqual([
       {
-        gjelder: expect.any(String),
-        lag: [
-          { lag: 1, oppgjoer: { form: 'regningsarbeid' } },
-          { lag: 2, oppgjoer: { form: 'enhetspriser' } },
-          { lag: 3, oppgjoer: { form: 'enhetspriser', justert: true, begrenset_av: ['34.3.3'] } },
-          { lag: 4, oppgjoer: { form: 'ikke_sagt' } },
+        gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id,
+        ledd: [
+          {
+            foererFram: ['annen', 'avslag', '34.3.3'],
+            foererIkkeFram: [],
+            oppgjoer: { form: 'regningsarbeid' },
+          },
+          {
+            foererFram: ['avslag', '34.3.3'],
+            foererIkkeFram: ['annen'],
+            oppgjoer: { form: 'enhetspriser' },
+          },
+          {
+            foererFram: ['34.3.3'],
+            foererIkkeFram: ['annen', 'avslag'],
+            oppgjoer: { form: 'enhetspriser', justert: true, begrenset_av: ['34.3.3'] },
+          },
+          {
+            foererFram: [],
+            foererIkkeFram: ['annen', 'avslag', '34.3.3'],
+            oppgjoer: { form: 'ikke_sagt' },
+          },
         ],
       },
     ]);
@@ -1062,6 +1089,17 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
         },
       })
     );
+    const [p1, p2] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
+    expect(gjeldende(s).utregning.poster).toEqual([
+      { gjelder: p1!.id, ledd: [{ foererFram: [], foererIkkeFram: [], beloep: 125000 }] },
+      {
+        gjelder: p2!.id,
+        ledd: [
+          { foererFram: ['annen'], foererIkkeFram: [], oppgjoer: { form: 'regningsarbeid' } },
+          { foererFram: [], foererIkkeFram: ['annen'], oppgjoer: { form: 'enhetspriser' } },
+        ],
+      },
+    ]);
     expect(lagene(s)).toEqual([
       ['oppgjoersform', 'upaavirket'],
       ['beloep', 'upaavirket'],

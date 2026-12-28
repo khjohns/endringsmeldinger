@@ -526,8 +526,8 @@ export const vederlagskravetErAvslaatt = (
 ): boolean => svarenePaaKravpostene(svar, posten).some((p) => p.avslaatt);
 
 /**
- * Beløpet byggherren godkjente for hver post i svaret, ett per lag fra det første. `null` der
- * posten ikke har et fast beløp i laget (KA-U72).
+ * Beløpet byggherren godkjente for hver post i svaret, ett per ledd fra det første. `null` der
+ * posten ikke har et fast beløp. Tap gir 0 kr (VS-U164).
  */
 export const beloepeneILagene = (
   utregning: Record<string, unknown>
@@ -539,7 +539,7 @@ export const beloepeneILagene = (
     ])
   );
 
-/** Svaret godkjenner et beløp for en post i et av lagene (HF-U23 punkt 1). */
+/** Svaret godkjenner et beløp for en post i et av leddene (HF-U23 punkt 1). */
 export const godkjennerBeloepIEtLag = (utregning: Record<string, unknown>): boolean =>
   [...beloepeneILagene(utregning).values()].some((lagene) => lagene.some((b) => (b ?? 0) > 0));
 
