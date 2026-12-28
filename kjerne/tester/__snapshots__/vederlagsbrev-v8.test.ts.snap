@@ -62,8 +62,8 @@ Byggherrens forbehold",
   ],
   [
     "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026. Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.
-P1 Betong. Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd. Krevd: Spesifisert tilbud, 120 000 kr. Godtatt: 40 000 kr. Totalentreprenøren godtar innsigelsen etter punkt 34.1.3.
-P2 Armering. Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd. Krevd: Spesifisert tilbud, 80 000 kr. Godtatt: 0 kr. Totalentreprenøren godtar innsigelsen etter punkt 34.1.2.",
+P1 Betong. Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd. Krevd: Spesifisert tilbud, 120 000 kr. Godtatt: 40 000 kr. Totalentreprenøren godtar innsigelsen etter punkt 34.1.3 om at varselet kom for sent. Innsigelsen gjelder varselet i brev K201-KOE-017-02 av 3. oktober 2026.
+P2 Armering. Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd. Krevd: Spesifisert tilbud, 80 000 kr. Kravet er tapt. Totalentreprenøren godtar innsigelsen etter punkt 34.1.2 om at varselet kom for sent. Innsigelsen gjelder varselet i brev K201-KOE-017-02 av 3. oktober 2026.",
   ],
 ]
 `;
@@ -128,8 +128,8 @@ Byggherrens forbehold",
   ],
   [
     "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026. Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.
-P1 Betong. Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd. Krevd: Spesifisert tilbud, 120 000 kr. Godtatt: 0 kr. Totalentreprenøren godtar innsigelsene etter punkt 34.1.2 og 34.1.3.
-P2 Armering. Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd. Krevd: Spesifisert tilbud, 80 000 kr. Godtatt: 0 kr. Totalentreprenøren godtar innsigelsen etter punkt 34.1.2.",
+P1 Betong. Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd. Krevd: Spesifisert tilbud, 120 000 kr. Kravet er tapt. Totalentreprenøren godtar innsigelsen etter punkt 34.1.2 om at varselet kom for sent. Innsigelsen gjelder varselet i brev K201-KOE-017-02 av 3. oktober 2026. Totalentreprenøren godtar innsigelsen etter punkt 34.1.3 om at varselet kom for sent. Innsigelsen gjelder varselet i brev K201-KOE-017-02 av 3. oktober 2026.
+P2 Armering. Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd. Krevd: Spesifisert tilbud, 80 000 kr. Kravet er tapt. Totalentreprenøren godtar innsigelsen etter punkt 34.1.2 om at varselet kom for sent. Innsigelsen gjelder varselet i brev K201-KOE-017-02 av 3. oktober 2026.",
   ],
 ]
 `;
@@ -186,7 +186,7 @@ Byggherrens forbehold",
   ],
   [
     "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026. Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.
-P1 Graving. Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd. Krevd: Justerte enhetspriser, 100 kr per tonn. Godtatt: Justerte enhetspriser, uten utgiftene som alt var påløpt (punkt 34.1.3) og begrenset til justeringen byggherren måtte forstå (punkt 34.3.3). Totalentreprenøren godtar innsigelsene etter punkt 34.1.3 og 34.3.3.",
+P1 Graving. Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd. Krevd: Justerte enhetspriser, 100 kr per tonn. Godtatt: Justerte enhetspriser, uten utgiftene som alt var påløpt (punkt 34.1.3) og begrenset til justeringen byggherren måtte forstå (punkt 34.3.3). Totalentreprenøren godtar innsigelsen etter punkt 34.1.3 om at varselet kom for sent. Innsigelsen gjelder varselet i brev K201-KOE-017-02 av 3. oktober 2026. Totalentreprenøren godtar innsigelsen etter punkt 34.3.3 om at varselet kom for sent. Innsigelsen gjelder varselet i brev K201-KOE-017-02 av 3. oktober 2026.",
   ],
 ]
 `;
@@ -248,7 +248,7 @@ Byggherrens forbehold",
   ],
   [
     "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026. Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.
-P1 Graving. Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd. Krevd: Justerte enhetspriser, 100 kr per tonn. Godtatt: Kravet er tapt. Totalentreprenøren godtar innsigelsene etter punkt 34.1.2, 34.1.3 og 34.3.3.",
+P1 Graving. Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd. Krevd: Justerte enhetspriser, 100 kr per tonn. Kravet er tapt. Totalentreprenøren godtar innsigelsen etter punkt 34.1.2 om at varselet kom for sent. Innsigelsen gjelder varselet i brev K201-KOE-017-02 av 3. oktober 2026. Totalentreprenøren godtar innsigelsen etter punkt 34.1.3 om at varselet kom for sent. Innsigelsen gjelder varselet i brev K201-KOE-017-02 av 3. oktober 2026. Totalentreprenøren godtar innsigelsen etter punkt 34.3.3 om at varselet kom for sent. Innsigelsen gjelder varselet i brev K201-KOE-017-02 av 3. oktober 2026.",
   ],
 ]
 `;
@@ -302,7 +302,7 @@ Byggherrens forbehold",
   ],
   [
     "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-05 av 6. oktober 2026. Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.
-P1 Graving. Krevd: Justerte enhetspriser, 100 kr per tonn. Godtatt: Justerte enhetspriser, begrenset til justeringen byggherren måtte forstå (punkt 34.3.3). Totalentreprenøren godtar innsigelsen etter punkt 34.3.3 mot varselet om «Sommerarbeid» i brev K201-KOE-017-02 av 3. oktober 2026.",
+P1 Graving. Krevd: Justerte enhetspriser, 100 kr per tonn. Godtatt: Justerte enhetspriser, begrenset til justeringen byggherren måtte forstå (punkt 34.3.3). Totalentreprenøren godtar innsigelsen etter punkt 34.3.3 om at varselet kom for sent. Innsigelsen gjelder varselet om «Sommerarbeid» i brev K201-KOE-017-02 av 3. oktober 2026.",
   ],
 ]
 `;
@@ -352,7 +352,7 @@ Byggherrens forbehold",
   ],
   [
     "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026. Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.
-P1 Rigging. Krevd: Regningsarbeid. Godtatt: Regningsarbeid, uten utgiftene som alt var påløpt (punkt 34.1.3). Totalentreprenøren godtar innsigelsen etter punkt 34.1.3.",
+P1 Rigging. Krevd: Regningsarbeid. Godtatt: Regningsarbeid, uten utgiftene som alt var påløpt (punkt 34.1.3). Totalentreprenøren godtar innsigelsen etter punkt 34.1.3 om at varselet kom for sent.",
   ],
 ]
 `;
@@ -404,7 +404,7 @@ Byggherrens forbehold",
   ],
   [
     "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026. Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.
-P1 Graving. Krevd: Justerte enhetspriser, 100 kr per tonn. Godtatt: Justerte enhetspriser, begrenset til justeringen byggherren måtte forstå (punkt 34.3.3). Totalentreprenøren godtar innsigelsen etter punkt 34.3.3.",
+P1 Graving. Krevd: Justerte enhetspriser, 100 kr per tonn. Godtatt: Justerte enhetspriser, begrenset til justeringen byggherren måtte forstå (punkt 34.3.3). Totalentreprenøren godtar innsigelsen etter punkt 34.3.3 om at varselet kom for sent. Innsigelsen gjelder varselet i brev K201-KOE-017-02 av 3. oktober 2026.",
   ],
 ]
 `;
@@ -451,7 +451,7 @@ Byggherrens forbehold",
   ],
   [
     "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026. Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.
-P1 Graving. Krevd: Kontraktens enhetspriser. Godtatt: Kontraktens enhetspriser, uten utgiftene som alt var påløpt (punkt 34.1.3). Totalentreprenøren godtar innsigelsen etter punkt 34.1.3.",
+P1 Graving. Krevd: Kontraktens enhetspriser. Godtatt: Kontraktens enhetspriser, uten utgiftene som alt var påløpt (punkt 34.1.3). Totalentreprenøren godtar innsigelsen etter punkt 34.1.3 om at varselet kom for sent.",
   ],
 ]
 `;
@@ -505,7 +505,7 @@ Byggherrens forbehold",
   ],
   [
     "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026. Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.
-P1 Graving. Krevd: Justerte enhetspriser, 100 kr per tonn. Godtatt: Regningsarbeid. Totalentreprenøren godtar innsigelsen etter punkt 34.3.3.",
+P1 Graving. Krevd: Justerte enhetspriser, 100 kr per tonn. Godtatt: Regningsarbeid. Totalentreprenøren godtar innsigelsen etter punkt 34.3.3 om at varselet kom for sent. Innsigelsen gjelder varselet i brev K201-KOE-017-02 av 3. oktober 2026.",
   ],
 ]
 `;
@@ -559,7 +559,7 @@ Byggherrens forbehold",
   ],
   [
     "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026. Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.
-P1 Graving. Krevd: Justerte enhetspriser, 100 kr per tonn. Godtatt: Kontraktens enhetspriser. Totalentreprenøren godtar innsigelsen etter punkt 34.3.3.",
+P1 Graving. Krevd: Justerte enhetspriser, 100 kr per tonn. Godtatt: Kontraktens enhetspriser. Totalentreprenøren godtar innsigelsen etter punkt 34.3.3 om at varselet kom for sent. Innsigelsen gjelder varselet i brev K201-KOE-017-02 av 3. oktober 2026.",
   ],
 ]
 `;
@@ -623,7 +623,7 @@ Byggherrens forbehold",
   ],
   [
     "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026. Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.
-P1 Graving. Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd. Krevd: Justerte enhetspriser, 100 kr per tonn. Godtatt: Kravet er tapt. Totalentreprenøren godtar innsigelsene etter punkt 34.1.2, 34.1.3 og 34.3.3.",
+P1 Graving. Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd. Krevd: Justerte enhetspriser, 100 kr per tonn. Kravet er tapt. Totalentreprenøren godtar innsigelsen etter punkt 34.1.2 om at varselet kom for sent. Innsigelsen gjelder varselet i brev K201-KOE-017-02 av 3. oktober 2026. Totalentreprenøren godtar innsigelsen etter punkt 34.1.3 om at varselet kom for sent. Innsigelsen gjelder varselet i brev K201-KOE-017-02 av 3. oktober 2026. Totalentreprenøren godtar innsigelsen etter punkt 34.3.3 om at varselet kom for sent. Innsigelsen gjelder varselet i brev K201-KOE-017-02 av 3. oktober 2026.",
   ],
 ]
 `;
@@ -677,7 +677,7 @@ Byggherrens forbehold",
   ],
   [
     "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026. Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.
-P1 Graving. Krevd: Justerte enhetspriser, 100 kr per tonn. Kravposten venter på spesifisert tilbud og er ikke avgjort. Totalentreprenøren godtar innsigelsen etter punkt 34.3.3.",
+P1 Graving. Krevd: Justerte enhetspriser, 100 kr per tonn. Kravposten venter på spesifisert tilbud og er ikke avgjort. Totalentreprenøren godtar innsigelsen etter punkt 34.3.3 om at varselet kom for sent. Innsigelsen gjelder varselet i brev K201-KOE-017-02 av 3. oktober 2026.",
   ],
 ]
 `;
@@ -791,7 +791,7 @@ Byggherrens forbehold",
   ],
   [
     "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-03 av 4. oktober 2026. Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.
-P1 Betong. Krevd: Spesifisert tilbud, 120 000 kr. Godtatt: 0 kr. Totalentreprenøren godtar innsigelsen etter punkt 34.1.2.",
+P1 Betong. Krevd: Spesifisert tilbud, 120 000 kr. Kravet er tapt. Totalentreprenøren godtar innsigelsen etter punkt 34.1.2 om at varselet kom for sent. Innsigelsen gjelder varselet i brev K201-KOE-017-02 av 3. oktober 2026.",
   ],
 ]
 `;
@@ -852,8 +852,8 @@ Byggherrens forbehold",
   ],
   [
     "Totalentreprenøren godtar byggherrens svar på kravet om justering av vederlaget i brev K201-KOE-017-04 av 5. oktober 2026. Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.
-P1 Forlenget byggetid. Rigg og drift i forlenget byggetid. Krevd: 200 000 kr. Godtatt: 40 000 kr. Totalentreprenøren godtar innsigelsen etter punkt 34.1.3.
-P2 Betong. Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd. Krevd: Spesifisert tilbud, 120 000 kr. Godtatt: 60 000 kr. Totalentreprenøren godtar innsigelsen etter punkt 34.1.3.",
+P1 Forlenget byggetid. Rigg og drift i forlenget byggetid. Krevd: 200 000 kr. Godtatt: 40 000 kr. Totalentreprenøren godtar innsigelsen etter punkt 34.1.3 om at varselet kom for sent. Innsigelsen gjelder varselet i brev K201-KOE-017-02 av 3. oktober 2026.
+P2 Betong. Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd. Krevd: Spesifisert tilbud, 120 000 kr. Godtatt: 60 000 kr. Totalentreprenøren godtar innsigelsen etter punkt 34.1.3 om at varselet kom for sent. Innsigelsen gjelder varselet om «Redusert fremdrift» i brev K201-KOE-017-03 av 4. oktober 2026.",
   ],
 ]
 `;
