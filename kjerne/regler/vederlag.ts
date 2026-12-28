@@ -777,6 +777,7 @@ export function kontrollerVarseletForKravposten(
     mener_om_varselet?: unknown;
     mot_varslene?: unknown;
     saerskilt_mot_varslene?: unknown;
+    saerskilt_mener_om_varselet?: unknown;
     saerskilt_varslet_i_tide?: unknown;
   },
   post: { oppgjoersform?: Oppgjoersform; justert?: boolean; varsler?: readonly Kravpostvarsel[] }
@@ -791,20 +792,31 @@ export function kontrollerVarseletForKravposten(
       !MENER_OM_VARSELET.includes(p.mener_om_varselet as MenerOmVarselet))
   )
     feil[`${navn}.mener_om_varselet`] = 'må angi hva innsigelsen mot varselet gjelder';
-  for (const [felt, hjemmel, verdi, iTide] of [
+  for (const [felt, hjemmel, verdi, iTide, mener] of [
     [
       'mot_varslene',
       post.oppgjoersform === 'regningsarbeid' ? '34.4' : '34.3.3',
       p.mot_varslene,
       p.varslet_i_tide,
+      p.mener_om_varselet,
     ],
-    ['saerskilt_mot_varslene', '34.1.3', p.saerskilt_mot_varslene, p.saerskilt_varslet_i_tide],
+    [
+      'saerskilt_mot_varslene',
+      '34.1.3',
+      p.saerskilt_mot_varslene,
+      p.saerskilt_varslet_i_tide,
+      p.saerskilt_mener_om_varselet,
+    ],
   ] as const) {
     if (verdi === undefined) continue;
     if (
       iTide !== false ||
       !Array.isArray(verdi) ||
-      (verdi.length === 0 && post.varsler?.some((v) => v.hjemmel === hjemmel)) ||
+      // VS-U146 punkt 14–15 og VS-U167: «Mangler» uten utpeking gjelder alle
+      // varslene etter bestemmelsen. Kommandoen lagrer ID-ene fra kravposten.
+      (verdi.length === 0 &&
+        mener !== 'mangler' &&
+        post.varsler?.some((v) => v.hjemmel === hjemmel)) ||
       new Set(verdi).size !== verdi.length ||
       verdi.some((id) => !post.varsler?.some((v) => v.id === id && v.hjemmel === hjemmel))
     )

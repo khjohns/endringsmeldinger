@@ -3,7 +3,15 @@ import { expect, it } from 'vitest';
 import { utledJournal } from '../kommandoer/skriving.ts';
 import { avvikFraFormatet } from './formatprove.ts';
 import { KJERNE } from '../versjon.ts';
-import { type Data, PAABEROPELSE, sak, svar, vederlagskrav } from './brevsak.ts';
+import {
+  type Data,
+  justert,
+  PAABEROPELSE,
+  sak,
+  svar,
+  vederlagskrav,
+  vederlagssvar,
+} from './brevsak.ts';
 import {
   DELVIS,
   FAST,
@@ -231,4 +239,117 @@ it('et eget varsel kan ikke erstattes med et annet etter samme bestemmelse i sta
   expect(s.u().begrensninger).toContainEqual(
     expect.objectContaining({ grunn: expect.stringContaining('gjelder ikke varselet') })
   );
+});
+
+// VS-U146 punkt 14–15 og VS-U167. «Mangler» er byggherrens standpunkt,
+// selv når kravet viser til et eller flere varsler.
+it.each([
+  ['34.1.3', SAERSKILT, { ...DELVIS, begrenset_beloep: 40000 }],
+  ['34.1.3', SAERSKILT, { aksepterer: false, oensket_oppgjoersform: 'regningsarbeid' }],
+  [
+    '34.1.3',
+    { ...REGNING, saerskilt: 'produktivitet' },
+    { aksepterer: true, varslet_i_tide: true },
+  ],
+  ['34.3.3', justert('Graving'), { aksepterer: true, godtar_justering: false }],
+  ['34.4', REGNING, { aksepterer: false, oensket_oppgjoersform: 'enhetspriser' }],
+  ['34.4', REGNING, { aksepterer: false, krever_tilbud: true }],
+  [
+    '34.3.3',
+    justert('Graving'),
+    {
+      aksepterer: false,
+      oensket_oppgjoersform: 'regningsarbeid',
+      hvis_kravets_form: true,
+      godtar_justering: true,
+    },
+  ],
+] as const)('Mangler uten utpeking etter %s for %j med svar %j', (hjemmel, post, vurdering) => {
+  const s = paaberopt();
+  const [annet] = varsle(s, hjemmel, 'Et annet arbeid');
+  s.send(
+    'TE',
+    vederlagskrav([{ ...post, varsler: [{ hjemmel, kravet: true, gjelder: 'Graving' }] }])
+  );
+  const varsler = postene(s)[0]!.varsler!;
+  const mot = varsler.filter((v) => v.hjemmel === hjemmel).map((v) => v.id);
+  expect(mot).toHaveLength(1);
+  const prefiks = hjemmel === '34.1.3' ? 'saerskilt_' : '';
+  const felt = prefiks + 'mot_varslene';
+  const p = {
+    ...vurdering,
+    [prefiks + 'varslet_i_tide']: false,
+    [prefiks + 'mener_om_varselet']: 'mangler',
+  };
+  const proev = (ider: unknown, mener = 'mangler') =>
+    s.avvisning('BH', {
+      type: 'brev',
+      svar: [
+        vederlagssvar(s, { P1: { ...p, [felt]: ider, [prefiks + 'mener_om_varselet']: mener } }),
+      ],
+    });
+  expect(proev(mot)).toBeNull();
+  for (const feil of [
+    [annet!.varsel],
+    [...mot, ...mot],
+    [...mot, 'ukjent'],
+    ...varsler.filter((v) => v.hjemmel !== hjemmel).map((v) => [v.id]),
+  ]) {
+    expect(proev(feil)).toMatchObject({
+      regel: 'UGYLDIG_VURDERING',
+      melding: expect.stringContaining('P1.' + felt),
+    });
+  }
+  expect(proev([], 'for_sent')).toMatchObject({
+    regel: 'UGYLDIG_VURDERING',
+    melding: expect.stringContaining('P1.' + felt),
+  });
+  expect(proev([])).toBeNull();
+  svarVederlag(s, { P1: { ...p, [felt]: [] } });
+  kontroller(s, hjemmel, 'mangler', mot);
+  const lagretSvar = lagret(s.journal, hjemmel);
+  expect(lagretSvar).not.toHaveProperty('utpekt');
+  lagretSvar.mot_varslene = [annet!.varsel];
+  expect(s.u().forstaatt).toBe(false);
+});
+
+it('tomt valg med Mangler gjelder begge varslene etter 34.3.3, også ved omgjøring (VS-U146 punkt 14–15)', () => {
+  const { s, a, b } = toEnhetsprisvarsler(false);
+  const p = {
+    aksepterer: true,
+    godtar_justering: true,
+    varslet_i_tide: false,
+    mener_om_varselet: 'mangler',
+  };
+  svarVederlag(s, { P1: { ...p, mot_varslene: [a.varsel] } });
+  kontroller(s, '34.3.3', 'mangler', [a.varsel], true);
+  svarVederlag(s, { P1: { ...p, mot_varslene: [] } });
+  kontroller(s, '34.3.3', 'mangler', [a.varsel, b.varsel]);
+});
+
+it('Mangler etter 34.1.3 og utpekt varsel etter 34.4 på samme kravpost holdes adskilt (VS-U146 punkt 14–15)', () => {
+  const s = paaberopt();
+  s.send('TE', vederlagskrav([{ ...REGNING, saerskilt: 'produktivitet' }]));
+  const varsler = postene(s)[0]!.varsler!;
+  const a = varsler.find((v) => v.hjemmel === '34.1.3')!.id;
+  const b = varsler.find((v) => v.hjemmel === '34.4')!.id;
+  const p = {
+    aksepterer: true,
+    varslet_i_tide: false,
+    mot_varslene: [b],
+    saerskilt_varslet_i_tide: false,
+    saerskilt_mener_om_varselet: 'mangler',
+    saerskilt_mot_varslene: [],
+  };
+  svarVederlag(s, { P1: p });
+  kontroller(s, '34.1.3', 'mangler', [a]);
+  kontroller(s, '34.4', 'for_sent', [b], true);
+  for (const [hjemmel, feil] of [
+    ['34.1.3', b],
+    ['34.4', a],
+  ] as const) {
+    const journal = structuredClone(s.journal);
+    lagret(journal, hjemmel).mot_varslene = [feil];
+    expect(utledJournal(journal, KJERNE).forstaatt).toBe(false);
+  }
 });
