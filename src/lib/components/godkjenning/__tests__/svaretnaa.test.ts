@@ -95,6 +95,10 @@ describe('delene som er endret i brevet', () => {
 
 it.each<[Kravendring, string]>([
   [
+    { spor: 'vederlag', varsel: false, hva: 'godtatt_svar' },
+    'Totalentreprenøren har godtatt det tidligere svaret på kravet om vederlagsjustering etter at Kari Lund la fram brevet.',
+  ],
+  [
     { spor: 'vederlag', varsel: true, hva: 'endret' },
     'Totalentreprenøren har brukt varselet i et krav om vederlagsjustering etter at Kari Lund la fram brevet.',
   ],

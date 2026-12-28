@@ -717,6 +717,74 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       expect(lagt.svar.status, JSON.stringify(lagt.svar.kropp)).toBe(201);
       return lagt;
     };
+    it('godtakelse av 60 000 kr stopper revisjonen til 80 000 kr fram til ny framlegging (#3631, VS-U146 punkt 12)', async () => {
+      const foerste = await medVederlagssvaret({ bareVederlaget: true });
+      const { sakId } = foerste;
+      await sendesAvGodkjenneren(foerste);
+      const u = utledJournal(await journalen(sakId), KJERNE);
+      const krav = u.spor.vederlag.gjeldendeKrav!;
+      const erstatter = u.spor.vederlag.gjeldendeSvar!.id;
+      const revisjon = {
+        type: 'revisjon',
+        erstatter,
+        svar: {
+          spor: 'vederlag',
+          gjelder: krav.id,
+          regelversjon: KJERNE.regler.versjon,
+          vurderinger: {
+            kravposter: [
+              {
+                gjelder: kravposterI(krav)[0]!.id,
+                vurdering: 'delvis',
+                godkjent_beloep: 80000,
+                aksepterer: true,
+              },
+            ],
+          },
+          resultat: { resultat: 'delvis_godkjent', godkjent_beloep: 80000 },
+          utdypninger: {},
+        },
+      };
+      const lagt = await leggesFram(sakId, revisjon);
+      const { sti } = lagt;
+      const fullmakt = { art: 'beloep', beloep: 80000 };
+      const gammel = await godkjenningen(lagt, { fullmakt });
+      expect((await pakken(godkjenner, sti)).kravendring).toBeNull();
+      await teSender(sakId, {
+        type: 'aksept',
+        spor: 'vederlag',
+        svar: erstatter,
+        regelversjon: KJERNE.regler.versjon,
+      });
+      const foer = await journalen(sakId);
+      expect((await pakken(godkjenner, sti)).kravendring).toEqual({
+        spor: 'vederlag',
+        varsel: false,
+        hva: 'godtatt_svar',
+      });
+      for (const kropp of [gammel, await godkjenningen(lagt, { fullmakt })]) {
+        expect(await godkjennDet(sti, kropp)).toMatchObject({
+          status: 409,
+          kropp: { error: 'KRAVET_ER_ENDRET' },
+        });
+      }
+      expect(
+        (
+          await send(godkjenner, sti + '/returner', {
+            grunn: 'endres',
+            kommentar: 'Vurder godtakelsen.',
+          })
+        ).status
+      ).toBe(200);
+      expect(await journalen(sakId)).toEqual(foer);
+      const { kommando } = await pakken(o.bh, sti);
+      expect(kommando).toEqual(revisjon);
+      const ny = await leggesFram(sakId, kommando as typeof revisjon);
+      expect((await pakken(godkjenner, ny.sti)).kravendring).toBeNull();
+      await sendesAvGodkjenneren(ny);
+      expect(await journalen(sakId)).toHaveLength(foer.length + 1);
+    });
+
     // GFK-U40 og GFK-U48. Hold den virkelige skrivetransaksjonen åpen etter begge
     // innsettingene. Fra HTTP tar vi journallåsen først. Kallet rett til prosedyren
     // prøver om den også beskytter sporet uten hjelp fra journalen.

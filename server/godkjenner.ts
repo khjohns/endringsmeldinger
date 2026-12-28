@@ -197,8 +197,17 @@ function svaretNaa(
   { regler }: Kjerne
 ): Naa {
   if (!u.forstaatt) return { verdi: null, kravendring: null };
-  const svar = svarene(pakke.brev.kommando);
-  const kravendring = kravendringen(u, pakke.saksversjon, svar);
+  const { kommando } = pakke.brev;
+  const svar = svarene(kommando);
+  const erstatter =
+    kommando.type === 'revisjon' && typeof kommando.erstatter === 'string'
+      ? kommando.erstatter
+      : undefined;
+  const kravendring = kravendringen(
+    u,
+    pakke.saksversjon,
+    svar.map(({ spor, gjelder, vurderinger }) => ({ spor, gjelder, vurderinger, erstatter }))
+  );
   if (kravendring) return { verdi: null, kravendring };
   try {
     return {

@@ -10,12 +10,13 @@ export interface Kravendring {
   spor: Spor;
   /** Svaret gjelder et varsel og ikke et krav eller påberopelsen. */
   varsel: boolean;
-  hva: 'endret' | 'ny_dato' | 'trukket' | 'falt_bort';
+  hva: 'endret' | 'ny_dato' | 'trukket' | 'falt_bort' | 'godtatt_svar';
 }
 
 type Besvart = {
   spor: Spor;
   gjelder: string;
+  erstatter?: string;
   vurderinger: { hovedkrav_varslet_i_tide?: unknown; frist_varsel_ok?: unknown };
 };
 
@@ -93,6 +94,9 @@ function endretIBrev(u: Utledning, versjon: number, svar: Besvart, erKrav: boole
       return 'endret';
     for (const x of h.dokument.utsagn) {
       switch (x.art) {
+        case 'aksept':
+          if (x.gjelder === svar.erstatter) return 'godtatt_svar';
+          break;
         case 'korrigering':
           if (svar.spor === 'forhold') hva = 'ny_dato';
           break;

@@ -505,3 +505,70 @@ describe('datoen for varslingen ved irregulær endring (MM-U59 punkt 10, #3631)'
     }
   );
 });
+
+describe('godtakelse mens en revisjon venter (#3631, VS-U146 punkt 12)', () => {
+  function leggFramRevisjon(s: Sak, spor: Spor, nytt: ReturnType<typeof svar>) {
+    const erstatter = s.u().spor[spor].gjeldendeSvar!.id;
+    const revisjon = { type: 'revisjon', erstatter, svar: nytt };
+    expect(s.avvist('BH', revisjon)).toBeNull();
+    const versjon = s.journal.length;
+    const les = () => kravendringen(s.u(), versjon, [{ ...nytt, spor, erstatter }]);
+    expect(les()).toBeNull();
+    return les;
+  }
+
+  it.each([80000, 40000, 60000])(
+    '60 000 av 100 000 kr er godtatt før ny framlegging av %i kr',
+    (beloep) => {
+      const s = paaberopt();
+      s.send('TE', vederlagskrav([{ ...FAST, beloep: 100000 }]));
+      const vurdering = (kr: number) => ({ P1: { ...DELVIS, godkjent_beloep: kr } });
+      s.send('BH', { type: 'brev', svar: [vederlagssvar(s, vurdering(60000))] });
+      const nytt = vederlagssvar(s, vurdering(beloep), {}, 'Mengdene er kontrollert.');
+      const les = leggFramRevisjon(s, 'vederlag', nytt);
+      godta(s);
+      expect(les()).toEqual({ spor: 'vederlag', varsel: false, hva: 'godtatt_svar' });
+      leggFramRevisjon(s, 'vederlag', nytt);
+    }
+  );
+
+  it('godtakelsen av ti dager stanser bare revisjonen av fristsvaret', () => {
+    const s = paaberopt();
+    s.send('TE', FRISTKRAV);
+    s.send('TE', vederlagskrav([FAST]));
+    const dager = (antall: number) =>
+      svar(
+        'frist',
+        s.krav('frist'),
+        { ...FRIST_FULLT[0], dager: antall },
+        { resultat: 'delvis_godkjent', godkjent_dager: antall }
+      );
+    const beloep = vederlagssvar(s, { P1: DELVIS });
+    s.send('BH', { type: 'brev', svar: [beloep, dager(10)] });
+    const frist = leggFramRevisjon(s, 'frist', dager(15));
+    const vederlag = leggFramRevisjon(
+      s,
+      'vederlag',
+      vederlagssvar(s, { P1: { ...DELVIS, godkjent_beloep: 80000 } })
+    );
+    godta(s, 'frist');
+    expect(vederlag()).toBeNull();
+    expect(frist()).toEqual({ spor: 'frist', varsel: false, hva: 'godtatt_svar' });
+    leggFramRevisjon(s, 'frist', dager(15));
+  });
+
+  it('godtatt innsigelse etter punkt 32.2 stopper revisjonen i en åpen sak (VS-U168)', () => {
+    const s = paaberopt();
+    s.send('TE', vederlagskrav([FAST]));
+    forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: false });
+    const nytt = svar('forhold', s.krav('forhold'), {
+      resultat: 'godkjent',
+      grunnlag_varslet_i_tide: true,
+    });
+    const les = leggFramRevisjon(s, 'forhold', nytt);
+    godta(s, 'forhold');
+    expect(s.u().spor.vederlag.gjeldendeKrav).toBeNull();
+    expect(les()).toEqual({ spor: 'forhold', varsel: false, hva: 'godtatt_svar' });
+    leggFramRevisjon(s, 'forhold', nytt);
+  });
+});
