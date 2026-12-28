@@ -413,10 +413,10 @@ it('rapporten viser alle beløp med vilkår per post (VS-U165)', () => {
   expect(svar).not.toMatch(/tapt/i);
 });
 
-function rapporttekst(s: Sak) {
+function rapporttekst(s: Sak, kolonne: 'svarVederlag' | 'enighetVederlag' = 'svarVederlag') {
   const v = lagRapport(s);
   return v
-    .celle(v.grupper[0]!.rader[0]!, 'svarVederlag', 'alle')
+    .celle(v.grupper[0]!.rader[0]!, kolonne, 'alle')
     .flatMap((x) => [x.tekst, ...x.linjer.map((l) => l.tekst)])
     .join(' ')
     .replaceAll('\u00a0', ' ');
@@ -463,13 +463,23 @@ for (const resultat of ['godkjent', 'ubesvart', 'avslaatt', 'for_sent']) {
     }
   });
 }
-it('rapporten viser ikke 100 000 kr uten forbehold etter godtatt avslag på forholdet (OV-U155)', () => {
+it('rapporten viser ingen venting på tilbud etter trekk av påberopelsen (OV-U115 punkt 25, VS-U146 punkt 20)', () => {
+  const { s } = tilbudsforloep(TILBUDSTILFELLER[3]!);
+  godta(s);
+  s.send('TE', { type: 'trekk', spor: 'forhold' });
+  expect(rapporttekst(s)).toContain('100 000 kr');
+  expect(rapporttekst(s)).not.toMatch(/venter på tilbud|Oppgjørsformen for P1 er avslått/);
+  expect(rapporttekst(s, 'enighetVederlag')).toBe('100 000 kr Uten virkning');
+});
+
+it('rapporten bevarer det betingede svaret etter godtatt avslag (GR-U34 punkt 12, BF-53 U-6)', () => {
   const { s } = svarMedForhold('avslaatt', true);
   godta(s);
   godta(s, 'forhold');
-  const svar = rapporttekst(s);
-  if (svar.includes('100 000 kr'))
-    expect(svar).toMatch(/falt bort|bortfalt|dersom|hvis|forutsatt|subsidiært/i);
+  expect(rapporttekst(s, 'enighetVederlag')).toBe('100 000 kr Uten virkning');
+  expect(rapporttekst(s)).toBe(
+    'Avslått Subsidiært 100 000 kr Svaret gjelder bare dersom forholdet gir grunnlag for kravet.'
+  );
   expect(sakslinjen(s.u()).vederlag.kravet_staar).toBe(false);
 });
 

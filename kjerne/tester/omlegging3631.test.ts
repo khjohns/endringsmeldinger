@@ -132,19 +132,93 @@ it('godtakelse etter ny påberopelse erklærer ikke uenighet om den godtatte inn
   expect(brev).toContain('Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.');
   expect(brev).not.toMatch(/(?:uenig|men ikke)[^\n]*forholdet/i);
 });
-it('rapporten viser ikke 100 000 kr som ubetinget godkjent etter godtatt avslag (OV-U155, VS-U146 punkt 20)', () => {
+
+function prosjektrapport(s: ReturnType<typeof sak>) {
+  const u = s.u();
+  return rapporten([{ sakId: s.journal[0]!.sak_id, lest: u.journal, u }], '2026-10-31');
+}
+
+it('rapporten bevarer det betingede svaret etter godtatt avslag (GR-U34 punkt 12, VS-U146 punkt 20, MM-U45 punkt 8, BF-53 U-6)', () => {
   const s = paaberopt();
   s.send('TE', vederlagskrav([FAST]));
   forhold(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: true });
   svarVederlag(s, { P1: DELVIS });
   godta(s);
   godta(s, 'forhold');
-  const u = s.u();
-  const v = rapporten([{ sakId: s.journal[0]!.sak_id, lest: u.journal, u }], '2026-10-31').koene[0]!
-    .vederlag;
+  const r = prosjektrapport(s);
+  const v = r.koene[0]!.vederlag;
   expect(v.stilling).toBe('avslaget_paa_forholdet_godtatt');
-  expect(v.svar).not.toMatchObject({ prinsipalt: { beloep: 100000 } });
+  expect(v.krav?.beloep).toBe(125000);
+  expect(v.enigheter).toMatchObject([{ beloep: 100000, virkning: 'uten_virkning' }]);
+  expect(r.hele_prosjektet.krevd).toMatchObject({ sum: 0, krav: 0 });
+  expect(v.svar).toMatchObject({
+    prinsipalt: { resultat: 'avslaatt', beloep: 0 },
+    subsidiaert: { beloep: 100000 },
+  });
+  expect(v.svar_betinget).toBe('avvist');
 });
+
+it('rapporten viser avslaget som er godtatt etter en ny påberopelse (KA-U92, GR-U34 punkt 12)', () => {
+  const { s } = svarMedForhold('avslaatt', true);
+  s.send('TE', { ...PAABEROPELSE, utdypning: 'Utvidet begrunnelse for pålegget.' });
+  godta(s, 'forhold');
+  const v = prosjektrapport(s).koene[0]!.vederlag;
+  expect(v.stilling).toBe('avslaget_paa_forholdet_godtatt');
+  expect(v.svar_betinget).toBe('avvist');
+  expect(v.svar?.subsidiaert?.beloep).toBe(100000);
+});
+
+it.each(['trekk', 'godtatt innsigelse etter punkt 32.2'])(
+  'rapporten viser det tidligere svaret fram til nytt krav etter %s (VS-U146 punkt 12, OV-U144 punkt 3, MM-U45 punkt 8, BF-53 U-6)',
+  (grunn) => {
+    const { s } = svarMedForhold(grunn === 'trekk' ? 'avslaatt' : 'for_sent', true);
+    if (grunn === 'trekk') s.send('TE', { type: 'trekk', spor: 'vederlag' });
+    else godta(s, 'forhold');
+    const r = prosjektrapport(s);
+    expect(r.hele_prosjektet.krevd.sum).toBe(0);
+    expect(r.koene[0]!.vederlag).toMatchObject({
+      stilling: grunn === 'trekk' ? 'trukket' : 'falt_bort',
+      svar_betinget: 'avvist',
+      svar: { subsidiaert: { beloep: 100000 } },
+    });
+    s.send('TE', vederlagskrav([{ ...FAST, beloep: 90000 }]));
+    const nytt = prosjektrapport(s);
+    expect(nytt.koene[0]!.vederlag.svar).toBeNull();
+    expect(nytt.hele_prosjektet.krevd).toMatchObject({ sum: 90000, krav: 1 });
+  }
+);
+
+it.each(['godtatt innsigelse', 'eget trekk'])(
+  'senere godkjenning av forholdet endrer ikke svaret etter %s (GR-U34 punkt 12, VS-U168, KA-U51)',
+  (grunn) => {
+    const { s } = svarMedForhold('for_sent', true);
+    if (grunn === 'eget trekk') s.send('TE', { type: 'trekk', spor: 'vederlag' });
+    else godta(s, 'forhold');
+    const foer = prosjektrapport(s).koene[0]!.vederlag;
+    expect(foer.svar_betinget).toBe('avvist');
+    expect(foer.svar?.subsidiaert?.beloep).toBe(100000);
+    forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });
+    expect(s.u().forholdAvklart).toBe(true);
+    const etter = prosjektrapport(s).koene[0]!.vederlag;
+    expect(etter.svar).toEqual(foer.svar);
+    expect(etter.svar_betinget).toBe('avvist');
+    expect(sakslinjen(s.u()).vederlag.svar).toMatchObject({ beloep: 100000, subsidiaert: true });
+  }
+);
+
+it('etter trekk av påberopelsen venter ikke P1 på tilbud i rapporten (OV-U115 punkt 25, VS-U146 punkt 20)', () => {
+  const { s } = tilbudsforloep(TILBUDSTILFELLER[3]!);
+  godta(s);
+  expect(prosjektrapport(s).koene[0]!.vederlag.svar?.prinsipalt.venter_paa_tilbud).toEqual(['P1']);
+  s.send('TE', TREKKET);
+  const v = prosjektrapport(s).koene[0]!.vederlag;
+  expect(v.stilling).toBe('paaberopelsen_trukket');
+  expect.soft(v.svarposter?.find((p) => p.post === 'P1')?.venter).toBe(false);
+  expect.soft(v.svar?.prinsipalt.venter_paa_tilbud).toBeUndefined();
+  expect.soft(v.svar?.subsidiaert?.venter_paa_tilbud).toBeUndefined();
+  expect(v.enigheter[0]?.venter_paa_tilbud).toBeUndefined();
+});
+
 it('trekk etter endringsordre avslutter saken og identifiserer kravet som faller bort (VS-U146 punkt 19 og 20, #3631)', () => {
   const s = paaberopt();
   forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });

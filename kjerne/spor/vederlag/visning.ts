@@ -4,10 +4,12 @@
  */
 
 import { vederlagetIEnigheten, type PostMedBeloep } from '../../utledning/godtattavslag.ts';
-import { enighetenVises, slikDenVises } from '../../utledning/slikdenvises.ts';
+import { bortfalletISporet } from '../../utledning/bortfallet.ts';
+import { enighetenVises, sakenFoerBrevet, slikDenVises } from '../../utledning/slikdenvises.ts';
 import { posteneUtenFastBeloep } from './tekst.ts';
 import { beloep, NULL_OERE, type Oere, tilTall } from '../../regler/beloep.ts';
 import { besvarteKravposter } from './utledning.ts';
+import { svaretSomGjelder } from '../forhold/visning.ts';
 import type { Vederlagsresultat } from '../../regler/typer.ts';
 import { varselEtter3412KrevesIkke } from '../../utledning/gjeldende.ts';
 import type { Utledning } from '../../utledning/typer.ts';
@@ -154,21 +156,32 @@ const beloepene = (b: FasteBeloep): Beloepene => ({
   antall_uten_fast_beloep: b.utenFastBeloep,
 });
 
+// Etter eget trekk eller godtatt innsigelse kan forholdet få nye svar (VS-U168, GR-U34 punkt 12).
+export function forholdVedVederlaget(u: Utledning): Utledning {
+  const fall = bortfalletISporet(u, 'vederlag');
+  return fall?.spor === 'vederlag' || fall?.art === 'godtatt_innsigelse'
+    ? sakenFoerBrevet(u, fall.dokument)!
+    : u;
+}
+
 /** OV-U31 og GR-U34. Vis hele svaret uten innsigelsene, også når bare én post har vilkår.
  * Et tidligere svar kan fortsatt vises etter bortfall, men ingen av postene venter da på tilbud.
  */
-function vederlagssvaretISakslisten(u: Utledning): VederlagetISakslisten['svar'] {
+function vederlagssvaretISakslisten(
+  u: Utledning,
+  forhold: Utledning
+): VederlagetISakslisten['svar'] {
   const svar = slikDenVises(u).spor.vederlag.gjeldendeSvar;
   if (!svar) return null;
   const { foerste, siste } = svarsummer(u, svar);
   const samlet = siste ?? foerste;
-  const venter = svar.gjelder === u.spor.vederlag.gjeldendeKrav?.id && samlet.venter_paa_tilbud;
+  const venter = samlet.venter_paa_tilbud;
   return {
     ...(venter && { venter_paa_tilbud: venter }),
     resultat: samlet.resultat,
     beloep: samlet.beloep,
     antall_uten_fast_beloep: samlet.antall_uten_fast_beloep,
-    subsidiaert: !u.forholdAvklart || siste !== null,
+    subsidiaert: !forhold.forholdAvklart || siste !== null,
   };
 }
 
@@ -194,7 +207,9 @@ function enighetenIVederlaget(
         : erGjeldende
           ? enighetenVises(u, 'vederlag', avgjorte)
           : null,
-    ...(venter.length ? { venter_paa_tilbud: venter.map((p) => p.betegnelse) } : {}),
+    ...(venter.length && !u.bortfall[svar.gjelder]
+      ? { venter_paa_tilbud: venter.map((p) => p.betegnelse) }
+      : {}),
     beloep: beloepet,
     uten_fast_beloep: posteneUtenFastBeloep(uten, krav),
     ...(oppgjoersformer && {
@@ -207,12 +222,15 @@ function enighetenIVederlaget(
   };
 }
 
-export function vederlagetISakslisten(u: Utledning): VederlagetISakslisten {
+export function vederlagetISakslisten(
+  u: Utledning,
+  forhold = forholdVedVederlaget(u)
+): VederlagetISakslisten {
   const s = slikDenVises(u).spor.vederlag;
   const enighet = s.enighet && enighetenIVederlaget(u, s.enighet, s.krav);
   return {
     krav: s.gjeldendeKrav ? beloepene(fasteBeloepIKravet(s.gjeldendeKrav)) : null,
-    svar: vederlagssvaretISakslisten(u),
+    svar: vederlagssvaretISakslisten(u, forhold),
     enighet: enighet?.virkning ? { ...enighet, virkning: enighet.virkning } : null,
   };
 }
@@ -252,7 +270,10 @@ export interface VederlagetIRapporten {
 }
 
 function oppsummerKravpostene(
-  poster: (ReturnType<typeof besvarteKravposter>[number] & { betingetTilbud: boolean })[],
+  poster: (ReturnType<typeof besvarteKravposter>[number] & {
+    betingetTilbud: boolean;
+    venterNaa: boolean;
+  })[],
   ledd: 0 | -1,
   resultat: Vederlagsresultat
 ): Vederlagslaget {
@@ -264,11 +285,12 @@ function oppsummerKravpostene(
   const uavklart: string[] = [];
   const tapt: string[] = [];
   let uten = 0;
-  for (const { post, svar, betingetTilbud } of poster) {
+  for (const { post, svar, betingetTilbud, venterNaa } of poster) {
     const { betegnelse } = post;
     const valgt = svar.ledd.at(ledd)!;
-    if (svar.venter) venter.push(betegnelse);
-    else if (svar.tapt && ledd === 0) {
+    if (svar.venter) {
+      if (venterNaa) venter.push(betegnelse);
+    } else if (svar.tapt && ledd === 0) {
       tapt.push(betegnelse);
       if ('beloep' in svar.godtatt) faste.push(NULL_OERE);
     } else if (betingetTilbud) tilbud.push(betegnelse);
@@ -296,6 +318,7 @@ function oppsummerKravpostene(
 function svarsummer(u: Utledning, svar: Svar) {
   const poster = besvarteKravposter(u, svar).map((p) => ({
     ...p,
+    venterNaa: p.svar.venter && svar.gjelder === u.spor.vederlag.gjeldendeKrav?.id,
     betingetTilbud: p.svar.tapt && harKrevdTilbud(svar, p.post.id),
   }));
   const { resultat, subsidiaert_resultat: sisteResultat } = utregningIVederlaget(svar.utregning);
@@ -305,19 +328,21 @@ function svarsummer(u: Utledning, svar: Svar) {
 }
 
 function vederlagssvaretIRapporten(
-  u: Utledning
+  u: Utledning,
+  forhold: Utledning
 ): Pick<VederlagetIRapporten, 'svar' | 'svar_betinget' | 'svarposter'> {
-  const svar = u.spor.vederlag.gjeldendeSvar;
+  const svar = slikDenVises(u).spor.vederlag.gjeldendeSvar;
   if (!svar) return { svar: null };
   const { poster, foerste, siste } = svarsummer(u, svar);
-  const svarposter = poster.map(({ post, svar, betingetTilbud }) => ({
+  const svarposter = poster.map(({ post, svar, betingetTilbud, venterNaa }) => ({
     post: post.betegnelse,
     ledd: svar.ledd,
-    venter: svar.venter,
+    venter: venterNaa,
     betinget_tilbud: betingetTilbud,
   }));
-  if (u.forholdAvklart) return { svarposter, svar: { prinsipalt: foerste, subsidiaert: siste } };
-  const besvart = u.spor.forhold.gjeldendeSvar !== null;
+  if (forhold.forholdAvklart)
+    return { svarposter, svar: { prinsipalt: foerste, subsidiaert: siste } };
+  const besvart = svaretSomGjelder(forhold) !== null;
   return {
     svarposter,
     svar_betinget: besvart ? 'avvist' : 'ubesvart',
@@ -334,7 +359,8 @@ function vederlagssvaretIRapporten(
 
 export function vederlagetIRapporten(
   u: Utledning,
-  enigheter: readonly EnighetIRapporten[]
+  enigheter: readonly EnighetIRapporten[],
+  forhold: Utledning
 ): VederlagetIRapporten {
   const s = slikDenVises(u).spor.vederlag;
   const krav = s.gjeldendeKrav;
@@ -345,7 +371,7 @@ export function vederlagetIRapporten(
         etterBeregningsregel(p) ? [p.oppgjoersform] : []
       ),
     },
-    ...vederlagssvaretIRapporten(u),
+    ...vederlagssvaretIRapporten(u, forhold),
     enigheter: enigheter.flatMap(
       ({ enighet, kravet, virkning }) => enighetenIVederlaget(u, enighet, [kravet], virkning) ?? []
     ),

@@ -37,7 +37,7 @@ export const VISNING_I_FORHOLDET = {
 } satisfies Sporsvisning;
 
 /** Byggherrens gjeldende svar på forholdet, eller avslaget som er godtatt etter en ny versjon (KA-U92). */
-const svaretSomGjelder = (u: Utledning): Svar | null =>
+export const svaretSomGjelder = (u: Utledning): Svar | null =>
   slikDenVises(u).spor.forhold.gjeldendeSvar ??
   (u.forholdAvvist ? slikDenVises(u).spor.forhold.sisteSvar : null);
 

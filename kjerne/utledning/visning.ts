@@ -42,7 +42,6 @@ import {
   type FristenISakslisten,
 } from '../spor/frist/visning.ts';
 import { prinsipaltAvslaatteDager } from '../spor/frist/utledning.ts';
-import { utled } from '../sakstyper/register.ts';
 import {
   alleKravene,
   beggeDelene,
@@ -56,7 +55,13 @@ import {
   varsleneI,
 } from './bortfallet.ts';
 import { datoenDetBleSendt } from './dagene.ts';
-import { enighetenVises, nesteIRekken, slikDenVises, visesSomBortfalt } from './slikdenvises.ts';
+import {
+  enighetenVises,
+  nesteIRekken,
+  sakenFoerBrevet,
+  slikDenVises,
+  visesSomBortfalt,
+} from './slikdenvises.ts';
 export { vederlagetIEnigheten } from './godtattavslag.ts';
 export { enighetenOm } from './aksepten.ts';
 export { FEILET_VED_VARSELET } from '../frosset/ordlyd.ts';
@@ -100,6 +105,7 @@ export {
   bortfalletISporet,
   falletVedEgetTrekk,
   nesteIRekken,
+  sakenFoerBrevet,
   slikDenVises,
   varseletMedId,
 };
@@ -272,16 +278,6 @@ export function avsluttetAvTeFoer(
 ): boolean {
   const foer = sakenFoerBrevet(u, dokumentId, regler);
   return foer !== null && avsluttetAvTe(foer);
-}
-
-/** Saken slik den var da brevet ble laget (MM-U50), eller `null` når dokumentet ikke er i saken. */
-export function sakenFoerBrevet(
-  u: Utledning,
-  dokumentId: string,
-  regler: Regelsett = GJELDENDE_REGLER
-): Utledning | null {
-  const plass = u.journal.findIndex((h) => h.art === 'dokument' && h.dokument.id === dokumentId);
-  return plass === -1 ? null : utled(u.journal.slice(0, plass), regler);
 }
 
 /** Byggherrens svar i vederlaget i brevet `dokument`, også når det er falt bort. */
@@ -1104,7 +1100,10 @@ function sisteBrev(u: Utledning): Sakslinje['siste_brev'] {
  * Linja for saken uten feltene fra lagringen. En sak kjernen ikke forstår (MM-U2), har bare
  * betegnelsen og ingen krav, svar eller enighet, som visningen av saken.
  */
-export function sakslinjen(u: Utledning): Omit<Sakslinje, LagretISakslinjen> {
+export function sakslinjen(
+  u: Utledning,
+  forholdVedVederlaget?: Utledning
+): Omit<Sakslinje, LagretISakslinjen> {
   const felles = {
     sakstittel: sakstittelen(u.journal),
     forstaatt: u.forstaatt,
@@ -1140,7 +1139,7 @@ export function sakslinjen(u: Utledning): Omit<Sakslinje, LagretISakslinjen> {
     vederlag: {
       ...foreligger(u, 'vederlag'),
       ...staaende(u, 'vederlag'),
-      ...vederlagetISakslisten(u),
+      ...vederlagetISakslisten(u, forholdVedVederlaget),
     },
     frist: { ...foreligger(u, 'frist'), ...staaende(u, 'frist'), ...fristenISakslisten(u) },
   };

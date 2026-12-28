@@ -8,6 +8,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { vederlagskrav } from '../../kjerne/tester/brevsak.ts';
 import {
   betongMedToInnsigelser,
+  godta,
   svarMedForhold,
   tilbudsforloep,
   TILBUDSTILFELLER,
@@ -746,6 +747,22 @@ describe('vederlagssvaret i Krav (#3098, #3099 og #3631)', () => {
   };
   const svartekst = (rad: Record<string, LestCelle>) =>
     [rad['Byggherrens svar'], rad['Subsidiært svar']].join(' ').replaceAll('\u00a0', ' ');
+
+  it('Excel bevarer det betingede svaret etter godtatt avslag (GR-U34 punkt 12, MM-U45 punkt 8, BF-53 U-6)', () => {
+    const { s } = svarMedForhold('avslaatt', true);
+    godta(s);
+    godta(s, 'forhold');
+    const rad = raden(s);
+    expect(rad['Krevd (kr eks. mva.)']).toBe(125000);
+    expect(rad['Med i summene']).toBe('Nei, avslaget på forholdet er godtatt');
+    expect(rad['Registrert enighet (kr eks. mva.)']).toBe(100000);
+    expect(rad['Om enigheten']).toBe('Uten virkning');
+    expect(rad[subsidiaert]).toBe(100000);
+    expect(rad[godkjent]).toBe(0);
+    expect(rad['Byggherrens svar']).toBe(
+      'Avslått\nSvaret gjelder bare dersom forholdet gir grunnlag for kravet.'
+    );
+  });
 
   it.each([false, true])(
     'Excel viser vilkårene for justerte enhetspriser, med resttekst %s (VS-U164, VS-U165)',

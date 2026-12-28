@@ -4,6 +4,8 @@
  * utledningen selv.
  */
 
+import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
+import { utled } from '../sakstyper/register.ts';
 import { erKravspor, type Krav, type Spor, SPOR } from '../typer.ts';
 import {
   harInnhold,
@@ -13,6 +15,16 @@ import {
 } from './bortfallet.ts';
 import { enighetensVirkning } from './predikater.ts';
 import type { Sporutledning, Utledning } from './typer.ts';
+
+/** Saken slik den var da brevet ble laget (MM-U50), eller `null` når dokumentet ikke er i saken. */
+export function sakenFoerBrevet(
+  u: Utledning,
+  dokumentId: string,
+  regler: Regelsett = GJELDENDE_REGLER
+): Utledning | null {
+  const plass = u.journal.findIndex((h) => h.art === 'dokument' && h.dokument.id === dokumentId);
+  return plass === -1 ? null : utled(u.journal.slice(0, plass), regler);
+}
 
 const VIST = new WeakMap<Utledning, Utledning>();
 
