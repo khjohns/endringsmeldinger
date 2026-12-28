@@ -34,7 +34,7 @@ import type { Utledning } from '../utledning/typer.ts';
 import { kanInngaaIEo } from '../utledning/predikater.ts';
 import { forlengelseneISaken } from '../spor/frist/utledning.ts';
 import { forseringKanVelges, visning } from '../utledning/visning.ts';
-import { vederlagsvarsleneI } from '../spor/vederlag/format.ts';
+import { svarenePaaKravpostene, vederlagsvarsleneI } from '../spor/vederlag/format.ts';
 import type { Bane } from './bane.ts';
 import { testklokke, tilfeldigeIder, type Klokke, type NyId } from './testmiljoe.ts';
 import {
@@ -862,6 +862,18 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
         return s.maatteForstaa?.[0]?.dager ?? null;
       return s ? (s as Record<string, unknown>)[hale[2]] : null;
     }
+    case 'vederlagsoppgjoer':
+      // MM-U79 og OV-U155: behold brevets rekkefølge og vilkår for hver kravpost.
+      return svarenePaaKravpostene(svaretSomSendt()).map(
+        ({ gjelder, innsigelser, godtatt, ledd }) => ({
+          gjelder,
+          innsigelser: innsigelser.map((p) =>
+            p.art === 'rettidighet' ? { hjemmel: p.hjemmel, gjelder: p.gjelder, mener: p.mener } : p
+          ),
+          godtatt,
+          ledd,
+        })
+      );
     case 'virkning':
       return svar().virkninger?.find((p) => p.art === hale[1])?.virkning ?? null;
     case 'annet_varsel':
