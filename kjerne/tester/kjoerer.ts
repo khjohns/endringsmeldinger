@@ -10,6 +10,7 @@ import { bortfalletISporet, paaberopelsenErTrukket } from '../utledning/bortfall
 import { AssertionError } from 'node:assert';
 import bevis from '../../docs/domenetabell/bevis-saker-maalmodell.json' with { type: 'json' };
 import { handlinger } from '../kommandoer/handlinger.ts';
+import { gjelderVarslingsplikten } from '../frosset/byggeklosser.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
 import { KJERNE, type Kjerne } from '../versjon.ts';
 import { dokumenterI, lesJournal, registrertDato } from '../format/leser.ts';
@@ -153,6 +154,7 @@ export class Kjoering {
   /** Radene kjernen har skrevet gjennom en kommando, til kontrollen av formatet. */
   readonly skrevet: string[] = [];
   private readonly klokke: Klokke;
+  private readonly velgPaaberopelsenVedVarslingsplikt: boolean;
 
   /** Sakene i kjøringen etter koden, med forløpets egen sak først (#3057). */
   readonly saker = new Map<string, Bane>();
@@ -166,13 +168,15 @@ export class Kjoering {
     {
       nyId = tilfeldigeIder,
       klokke = testklokke('2026-09-20T08:00:00.000Z'),
-    }: { nyId?: NyId; klokke?: Klokke } = {}
+      velgPaaberopelsenVedVarslingsplikt = false,
+    }: { nyId?: NyId; klokke?: Klokke; velgPaaberopelsenVedVarslingsplikt?: boolean } = {}
   ) {
     this.aktiv = bane;
     this.leggTilSak(bane);
     this.kjerne = kjerne;
     this.navn = new Navn(nyId);
     this.klokke = klokke;
+    this.velgPaaberopelsenVedVarslingsplikt = velgPaaberopelsenVedVarslingsplikt;
   }
 
   get bane(): Bane {
@@ -432,6 +436,15 @@ export class Kjoering {
       typeof h.klientregler === 'string' ? REGELSETT[h.klientregler] : this.kjerne.regler;
     const klient = utledJournal(journal, medRegler(klientregler, this.kjerne));
     const k = kommandoFor(h, klient, klientregler, this.navn);
+    if (
+      this.velgPaaberopelsenVedVarslingsplikt &&
+      k.type === 'krav' &&
+      k.spor === 'forhold' &&
+      !klient.spor.forhold.gjeldendeKrav &&
+      k.varsler === undefined &&
+      gjelderVarslingsplikten(k, klientregler)
+    )
+      k.varsler = ['paaberopelsen'];
     // VS-U146 punkt 10: vis til et dokument som allerede er lagt til i forløpet.
     if (k.type === 'krav' && k.spor === 'vederlag' && Array.isArray(h.viser_til)) {
       k.innhold.viser_til = (
