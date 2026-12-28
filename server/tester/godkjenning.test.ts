@@ -770,6 +770,75 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       }
     );
 
+    it('etter bytte, trekk og gjenbruk av P1 må svaret på varselet legges fram på nytt (#3631)', async () => {
+      const { sakId } = await medAvslaget();
+      await teSender(sakId, {
+        type: 'send_varsel',
+        varsler: ['Betong', 'Armering'].map((gjelder) => ({ hjemmel: '34.1.3', gjelder })),
+      });
+      const [a, b] = (await journalen(sakId)).at(-1)!.data.utsagn as [
+        { id: string },
+        { id: string },
+      ];
+      const krev = (id?: string) =>
+        teSender(sakId, {
+          type: 'krav',
+          spor: 'vederlag',
+          innhold: {
+            kravposter: [
+              {
+                ...(id && { id }),
+                beskrivelse: 'Fundament',
+                oppgjoersform: 'tilbud',
+                beloep: 125_000,
+                saerskilt: 'produktivitet',
+                varsler: [{ hjemmel: '34.1.3', varsel: a.id }],
+              },
+            ],
+          },
+          utdypning: 'Arbeidet er utvidet.',
+        });
+      await krev();
+      const id = kravposterI(
+        utledJournal(await journalen(sakId), KJERNE).spor.vederlag.gjeldendeKrav!
+      )[0]!.id;
+      const brev = {
+        type: 'brev',
+        svar: [
+          {
+            spor: 'vederlag',
+            gjelder: b.id,
+            regelversjon: KJERNE.regler.versjon,
+            vurderinger: { varslet_i_tide: false },
+            resultat: {},
+            utdypninger: {},
+          },
+        ],
+      };
+      const lagt = await leggesFram(sakId, brev);
+      const endring = async () => (await pakken(godkjenner, lagt.sti)).kravendring;
+      expect(await endring()).toBeNull();
+      await teSender(sakId, { type: 'bytte_av_varsel', fra: a.id, til: [{ varsel: b.id }] });
+      const stopp = { spor: 'vederlag', varsel: true, hva: 'endret' };
+      expect(await endring()).toEqual(stopp);
+      await teSender(sakId, { type: 'trekk', spor: 'vederlag' });
+      expect(await endring()).toEqual(stopp);
+      await krev(id);
+      expect(await endring()).toEqual(stopp);
+      const versjon = (await journalen(sakId)).length;
+      const kropp = await godkjenningen(lagt, { fullmakt: { art: 'ubegrenset' } });
+      expect(await godkjennDet(lagt.sti, kropp)).toMatchObject({
+        status: 409,
+        kropp: { error: 'KRAVET_ER_ENDRET' },
+      });
+      expect(await journalen(sakId)).toHaveLength(versjon);
+      expect((await send(o.bh, `${lagt.sti}/trekk`, {})).status).toBe(200);
+      const nytt = await leggesFram(sakId, brev);
+      expect((await pakken(godkjenner, nytt.sti)).kravendring).toBeNull();
+      await sendesAvGodkjenneren(nytt);
+      expect(await journalen(sakId)).toHaveLength(versjon + 1);
+    });
+
     it('retter totalentreprenøren når de ble klar over svikten, går svaret på varselet etter punkt 34.1.2 tilbake (NS 8407 punkt 34.1.2, #3631)', async () => {
       const sakId = await opprettKjernesak(o);
       await teSender(sakId, {

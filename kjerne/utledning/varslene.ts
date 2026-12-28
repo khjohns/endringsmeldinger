@@ -110,8 +110,13 @@ export function varsleneEtter3412(
   return [...new Map(ut.map((v) => [v.id, v])).values()];
 }
 
+/** For et trukket krav leses grunnlaget slik det sto rett før trekket. */
+function medIKravet(u: Utledning, krav: Krav) {
+  return (id: string) => !u.bortfall[id] || u.bortfall[id].utsagn === u.bortfall[krav.id]?.utsagn;
+}
+
 export function varsleneForVederlagskravet(u: Utledning, krav: Krav) {
-  return varsleneEtter3412([...dokumenterI(u.journal)], (id) => !u.bortfall[id], krav.id);
+  return varsleneEtter3412([...dokumenterI(u.journal)], medIKravet(u, krav), krav.id);
 }
 
 /**
@@ -132,8 +137,7 @@ export function trukneKravSomVarsler(u: Utledning): Krav[] {
   const brevene = [...dokumenterI(u.journal)];
   return u.bortfalt.vederlag.krav.filter((k) => {
     if (innholdIVederlaget(k).viser_til?.some((v) => erKravetSelv(v, k.dokument))) return true;
-    const med = (id: string) =>
-      !u.bortfall[id] || u.bortfall[id].utsagn === u.bortfall[k.id]!.utsagn;
+    const med = medIKravet(u, k);
     const tilOgMed = brevene.slice(0, brevene.findIndex((d) => d.id === k.dokument) + 1);
     return varseletEtter3412(tilOgMed, med)?.id === k.id;
   });

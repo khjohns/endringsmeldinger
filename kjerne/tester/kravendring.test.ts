@@ -158,6 +158,9 @@ it.each([
     expect(endring()).toBeNull();
     s.send('TE', krav);
     expect(endring()).toEqual({ spor, varsel: true, hva: 'endret' });
+    s.send('TE', { type: 'trekk', spor });
+    expect(endring()).toEqual({ spor, varsel: true, hva: 'endret' });
+    expect(leggFram(s, svarPaaVarselet(id, spor))()).toBeNull();
   }
 );
 
@@ -202,14 +205,16 @@ it.each(['står', 'trekkes'])(
   (utfall) => {
     const s = svikt();
     const trukket = trekkKravet(s);
-    const endring = leggFram(s, svarPaaVarselet(trukket));
+    const foerKravet = leggFram(s, svarPaaVarselet(trukket));
     s.send('TE', vederlagskrav([FAST]));
+    expect(foerKravet()).toBeNull();
+    const endring = leggFram(s, svarPaaVarselet(trukket));
     expect(endring()).toBeNull();
     s.send('TE', { type: 'viser_til_varsel', til: [{ varsel: trukket }] });
     if (utfall === 'trekkes') s.send('TE', { type: 'trekk', spor: 'vederlag' });
-    expect(endring()).toEqual(
-      utfall === 'trekkes' ? null : { spor: 'vederlag', varsel: true, hva: 'endret' }
-    );
+    expect(endring()).toEqual({ spor: 'vederlag', varsel: true, hva: 'endret' });
+    expect(foerKravet()).toEqual({ spor: 'vederlag', varsel: true, hva: 'endret' });
+    if (utfall === 'trekkes') expect(leggFram(s, svarPaaVarselet(trukket))()).toBeNull();
   }
 );
 
@@ -227,8 +232,32 @@ it.each(['bygger på varselet', 'byttes til varselet'])(
     else krev(b);
     expect(endring()).toEqual({ spor: 'vederlag', varsel: true, hva: 'endret' });
     s.send('TE', { type: 'trekk', spor: 'vederlag' });
-    expect(endring()).toBeNull();
-    expect(s.avvist('BH', { type: 'brev', svar: [svarPaaVarselet(b!.varsel)] })).toBeNull();
+    expect(endring()).toEqual({ spor: 'vederlag', varsel: true, hva: 'endret' });
+    expect(leggFram(s, svarPaaVarselet(b!.varsel))()).toBeNull();
+  }
+);
+
+it.each(['ny post', 'samme post'])(
+  'etter bytte, trekk og nytt krav med %s må svaret på B legges fram på nytt (#3631)',
+  (valg) => {
+    const s = paaberopt();
+    const [a, b, c] = varsle(s, '34.1.3', 'Betong', 'Armering', 'Forskaling');
+    const krev = (id?: string) =>
+      s.send(
+        'TE',
+        vederlagskrav([{ ...SAERSKILT, ...(id && { id }), varsler: [{ hjemmel: '34.1.3', ...a }] }])
+      );
+    krev();
+    const id = postene(s)[0]!.id;
+    const paaB = svarPaaVarselet(b!.varsel);
+    const opprinnelig = leggFram(s, paaB);
+    const uberoert = leggFram(s, svarPaaVarselet(c!.varsel));
+    s.send('TE', { type: 'bytte_av_varsel', fra: a!.varsel, til: [b] });
+    s.send('TE', { type: 'trekk', spor: 'vederlag' });
+    krev(valg === 'samme post' ? id : undefined);
+    expect(opprinnelig()).toEqual({ spor: 'vederlag', varsel: true, hva: 'endret' });
+    expect(uberoert()).toBeNull();
+    expect(leggFram(s, paaB)()).toBeNull();
   }
 );
 

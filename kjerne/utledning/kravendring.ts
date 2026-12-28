@@ -52,26 +52,28 @@ function varseletForSeg(u: Utledning, { spor, gjelder }: Besvart) {
 }
 
 /** Varselet etter punkt 33.4 og 34.1.2 vurderes mot når totalentreprenøren ble klar over forholdet (#3631). */
-function vurderesMotKlarOver(u: Utledning, svar: Besvart): boolean {
+function vurderesMotKlarOver(u: Utledning, svar: Besvart, hjemmel?: string): boolean {
   if (u.spor[svar.spor].gjeldendeKrav?.id === svar.gjelder)
     return svar.spor === 'frist' || (svar.spor === 'vederlag' && !varselEtter3412KrevesIkke(u));
-  const hjemmel = varseletForSeg(u, svar)?.hjemmel;
   return hjemmel === '33.4' || hjemmel === '34.1.2';
 }
 
-/** Det totalentreprenøren sist har endret i et kort brev etter `versjon`, også når endringen er gjort om. */
-function endretIKortBrev(u: Utledning, versjon: number, svar: Besvart) {
+/** Et krav som har vist til varselet etter framleggingen, stopper svaret selv om kravet senere trekkes (#3631). */
+function endretIBrev(u: Utledning, versjon: number, svar: Besvart, erKrav: boolean) {
+  const varsel = erKrav ? undefined : varseletForSeg(u, svar);
   const grunnlag = grunnlaget(u, svar);
   const poster = new Set(grunnlag.poster);
   const varsler = new Set(grunnlag.varsler);
-  // Et bytte i et krav som siden er trukket, teller ikke (#3631).
-  const staaende = new Set(
-    svar.spor === 'vederlag' ? u.spor.vederlag.krav.flatMap(kravposterI).map((p) => p.id) : []
-  );
-  const klarOverTeller = vurderesMotKlarOver(u, svar);
+  const klarOverTeller = vurderesMotKlarOver(u, svar, varsel?.hjemmel);
   let hva: 'endret' | 'ny_dato' | null = null;
   for (const h of u.journal) {
     if (h.versjon <= versjon || h.art !== 'dokument' || h.dokument.avsender !== 'TE') continue;
+    // Les kravet slik det ble sendt, før eventuelle bytter.
+    if (
+      varsel &&
+      h.dokument.krav.some((k) => k.spor === svar.spor && byggerPaaVarselet(u, k, varsel))
+    )
+      return 'endret';
     for (const x of h.dokument.utsagn) {
       switch (x.art) {
         case 'korrigering':
@@ -85,35 +87,20 @@ function endretIKortBrev(u: Utledning, versjon: number, svar: Besvart) {
           if (varsler.has(x.gjelder)) hva = 'ny_dato';
           break;
         case 'bytte_av_varsel':
-          if (
-            x.poster.some((id) => poster.has(id)) ||
-            (x.til.some((v) => v.id === svar.gjelder) && x.poster.some((id) => staaende.has(id)))
-          )
+          if (x.poster.some((id) => poster.has(id)) || x.til.some((v) => v.id === svar.gjelder))
             hva = 'endret';
           break;
         case 'viser_til_varsel':
           if (x.gjelder === svar.gjelder) hva = 'endret';
+          if (varsel?.hjemmel === '34.1.2') {
+            const krav = alleKravene(u, 'vederlag').find((k) => k.id === x.gjelder);
+            if (krav && byggerPaaVarselet(u, krav, varsel)) return 'endret';
+          }
           break;
       }
     }
   }
   return hva;
-}
-
-/** Om et krav sendt etter `versjon`, eller det gjeldende, bygger på varselet svaret gjelder for seg (VS-U146 punkt 16). */
-function etKravByggerPaaVarselet(u: Utledning, versjon: number, { spor, gjelder }: Besvart) {
-  if (spor === 'forhold') return false;
-  const varsel = varseletForSeg(u, { spor, gjelder });
-  if (!varsel) return false;
-  const nye = new Set(
-    u.journal.flatMap((h) => (h.art === 'dokument' && h.versjon > versjon ? [h.dokument.id] : []))
-  );
-  // Bare det gjeldende kravet har varslene slik de er etter byttene (VS-U146 punkt 11).
-  const { krav, gjeldendeKrav } = u.spor[spor];
-  return [
-    ...krav.filter((k) => nye.has(k.dokument)),
-    ...(gjeldendeKrav ? [gjeldendeKrav] : []),
-  ].some((k) => byggerPaaVarselet(u, k, varsel));
 }
 
 /** Første berørte svar siden framleggingen, også når en retting er gjort om (GFK-U49, GFK-U50). */
@@ -134,9 +121,8 @@ export function kravendringen(
     }
     if (avsluttetAvTe(u)) return { spor, varsel, hva: 'falt_bort' };
     const erstattet = erKrav && u.spor[spor].gjeldendeKrav?.id !== gjelder;
-    if (erstattet || (!erKrav && etKravByggerPaaVarselet(u, versjon, svar)))
-      return { spor, varsel, hva: 'endret' };
-    const hva = endretIKortBrev(u, versjon, svar);
+    if (erstattet) return { spor, varsel, hva: 'endret' };
+    const hva = endretIBrev(u, versjon, svar, erKrav);
     if (hva) return { spor, varsel, hva };
   }
   return null;

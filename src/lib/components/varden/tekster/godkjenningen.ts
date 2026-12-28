@@ -182,6 +182,8 @@ export const GODKJENNINGEN = haerdet({
     const varselet = `varselet om ${KRAVET[spor]}`;
     const hvilket = varsel ? varselet : kravet;
     const etter = `etter at ${navn} la fram brevet.`;
+    if (varsel && hva === 'endret')
+      return `Totalentreprenøren har brukt varselet i et krav om ${KRAVET[spor]} ${etter}`;
     if (hva === 'falt_bort')
       return `${hvilket[0]!.toUpperCase()}${hvilket.slice(1)} er falt bort ${etter}`;
     return hva === 'ny_dato'
