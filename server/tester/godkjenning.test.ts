@@ -813,7 +813,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
         const lagret = await iTransaksjon(pool, kontekst(o.bh), (r) =>
           r()
             .input('sak', sakId)
-            .query(
+            .query<{ id: string; spor: string }>(
               `SELECT LOWER(CONVERT(varchar(36),p.pakke_id)) AS id, s.spor
          FROM koe.godkjenningspakke p CROSS APPLY koe_sikkerhet.aapen_pakke(p.pakke_id) a
          CROSS APPLY OPENJSON(p.brev,'$.kommando.svar') WITH (spor nvarchar(20)) s
@@ -830,6 +830,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
           ]);
         expect(await journalen(sakId)).toEqual(foer);
         if (!begge) expect(ventet).toBe(true);
+
+        // De neste prøvene leser hele køen i prosjektet. Ta tilbake brevene fra dette forsøket.
+        for (const id of new Set(lagret.recordset.map((rad) => rad.id))) {
+          expect((await send(o.bh, `${lista(sakId)}/${id}/trekk`, {})).status).toBe(200);
+        }
       }
     );
 
