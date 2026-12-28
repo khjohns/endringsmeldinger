@@ -1,3 +1,4 @@
+import { varsleneForVederlagskravet } from '../utledning/varslene.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { kildeIBrev } from '../spor/forhold/utledning.ts';
 import { varsleneSomKanVelgesEtter } from '../spor/vederlag/kommando.ts';
@@ -167,6 +168,68 @@ it('ulike nye varsler etter punkt 34.4 gir forskjellige kravbrev (VS-U146 punkt 
   expect(brev('Pigging')).toContain('Varselet gjelder «Pigging».');
   expect(brev('Graving')).not.toBe(brev('Pigging'));
 });
+describe('Varsel i kravbrevet etter punkt 34.1.2 (VS-U164, VS-U163 punkt 2, VS-U146 punkt 8–9)', () => {
+  const varsel = { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] };
+  const nytt = { viser_til: [{ kravet: true }] };
+  const tidligere =
+    'Totalentreprenøren varslet i brev 2 av 3. oktober 2026 krav om justering av vederlaget (punkt 34.1.2 annet ledd).';
+  const ogsaa =
+    'Totalentreprenøren varsler krav om justering av vederlaget (punkt 34.1.2 annet ledd).';
+  const alene =
+    'Totalentreprenøren varsler krav om justering av vederlaget etter NS 8407 punkt 34.1.2.';
+
+  it.each([false, true])('kravet viser til sendt varsel og gir nytt varsel %s', (girNytt) => {
+    const s = svikt();
+    s.send('TE', varsel);
+    const brev = tekst(s.send('TE', vederlagskrav([FAST], girNytt ? nytt : {})));
+    const u = s.u();
+    const kilder = varsleneForVederlagskravet(u, u.spor.vederlag.gjeldendeKrav!);
+    expect(kilder.map((v) => v.dato)).toEqual(
+      girNytt ? ['2026-10-03', '2026-10-04'] : ['2026-10-03']
+    );
+    expect(brev).toContain(tidligere);
+    expect(brev.includes(ogsaa)).toBe(girNytt);
+    expect(brev).not.toContain(alene);
+  });
+
+  it('kravet varsler også når to brev allerede har varslet', () => {
+    const s = svikt();
+    s.send('TE', varsel);
+    s.send('TE', varsel);
+    const brev = tekst(s.send('TE', vederlagskrav([FAST], nytt)));
+    expect(brev).toContain(tidligere);
+    expect(brev).toContain(
+      'Totalentreprenøren varslet i brev 3 av 4. oktober 2026 krav om justering av vederlaget (punkt 34.1.2 annet ledd).'
+    );
+    expect(brev).toContain(ogsaa);
+  });
+
+  it('kravet viser til både sendt brev og valgt dokument når det også varsler', () => {
+    const s = svikt();
+    s.send('TE', varsel);
+    const d = dokument(s, '34.1.2', '2026-10-01');
+    const brev = tekst(s.send('TE', vederlagskrav([FAST], { viser_til: [d, { kravet: true }] })));
+    expect(brev).toContain(tidligere);
+    expect(brev).toContain(
+      'Totalentreprenøren varslet i totalentreprenørens brev av 1. oktober 2026 krav om justering av vederlaget (punkt 34.1.2 annet ledd).'
+    );
+    expect(brev).toContain(ogsaa);
+  });
+
+  it('kravet varsler av seg selv ved svikt uten tidligere varsel', () => {
+    expect(tekst(svikt().send('TE', vederlagskrav([FAST])))).toContain(alene);
+  });
+
+  it.each([false, true])('ved endring er varselet frivillig, valgt %s', (valgt) => {
+    const s = paaberopt();
+    s.send('TE', varsel);
+    const brev = tekst(s.send('TE', vederlagskrav([FAST], valgt ? nytt : {})));
+    expect(brev).not.toContain(tidligere);
+    expect(brev.includes(alene)).toBe(valgt);
+    expect(brev).not.toContain(ogsaa);
+  });
+});
+
 it('kravet selv som nytt varsel etter punkt 34.1.2 kommer fram (VS-U164, VS-U146 punkt 8 og 9)', () => {
   const s = svikt();
   const tidligere = dokument(s, '34.1.2', '2026-10-01');

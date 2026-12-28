@@ -70,11 +70,8 @@ export interface Saken {
    * (`varselForKravposteneISvaret`).
    */
   varseletISvaret: Record<string, VarseletISvaret>;
-  /**
-   * Varselet etter § 33.4 og § 34.1.2 saken har før brevet, som et eget varsel eller et
-   * tidligere krav (`varseletFoerBrevet` i utledningen). Uten det er kravet i brevet varselet.
-   */
-  varsletFoer: { '33.4'?: string; '34.1.2'?: Pick<VarselOmVederlaget, 'id' | 'henvisning'> };
+  /** Tidligere varsel etter § 33.4 og alle varsler til og med kravet etter § 34.1.2 (VS-U164). */
+  varsletFoer: { '33.4'?: string; '34.1.2'?: Pick<VarselOmVederlaget, 'id' | 'henvisning'>[] };
   /** Påberopelsen vederlagskravet bygger på: i brevet, ellers gjeldende versjon før det. */
   paaberopelse: Krav | null;
   /** ID-en til det gjeldende kravet i hvert spor før brevet, eller `null`. */

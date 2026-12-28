@@ -357,27 +357,17 @@ function varselleddeneIKravet(k: Krav, b: Blankettbygger): { punkt: string; teks
   const { saken } = b.t;
   const varsler: { punkt: string; tekst: Setning; naa: boolean }[] = [];
   const trengs = svarplikt3412(saken.paaberopelse, b.regler);
-  const viserTil = innholdIVederlaget(k).viser_til ?? [];
   // Trengs ikke varselet, viser brevet bare til dem totalentreprenøren selv har valgt (VS-U164).
-  if (trengs || viserTil.length) {
-    const foer: Pick<VarselOmVederlaget, 'id' | 'henvisning'>[] = viserTil.filter(
-      (v) => !erKravetSelv(v, k.dokument)
-    );
-    const tidligste = saken.varsletFoer['34.1.2'];
-    if (trengs && tidligste && !foer.some((v) => (v.henvisning.element ?? v.id) === tidligste.id))
-      foer.unshift(tidligste);
-    for (const v of foer)
-      varsler.push({
-        punkt: '34.1.2',
-        naa: false,
-        tekst: omVarseletFoer(
-          { id: v.id, henvisning: v.henvisning },
-          (brevet, til) => BLANKETT.varslet('34.1.2', brevet, til),
-          b
-        ),
-      });
-    if (!foer.length || foer.length < viserTil.length)
-      varsler.push({ punkt: '34.1.2', naa: true, tekst: [BLANKETT.varsler('34.1.2')] });
+  const viserTil = trengs ? saken.varsletFoer['34.1.2'] : innholdIVederlaget(k).viser_til;
+  for (const v of viserTil ?? []) {
+    const naa = erKravetSelv(v, k.dokument);
+    varsler.push({
+      punkt: '34.1.2',
+      naa,
+      tekst: naa
+        ? [BLANKETT.varsler('34.1.2')]
+        : omVarseletFoer(v, (brevet, til) => BLANKETT.varslet('34.1.2', brevet, til), b),
+    });
   }
   for (const p of kravposterI(k))
     for (const v of p.varsler ?? []) {

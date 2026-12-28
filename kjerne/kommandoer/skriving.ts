@@ -88,7 +88,7 @@ import { svaretPaaForholdet } from '../utledning/gjeldende.ts';
 import { paaberopelseFor } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { oversettSvarene } from '../utledning/oversettelsen.ts';
-import { varseletEtter3412, varseletFoerBrevet } from '../utledning/varslene.ts';
+import { varsleneEtter3412, varseletFoerBrevet } from '../utledning/varslene.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import type { Kjerne } from '../versjon.ts';
 import {
@@ -368,23 +368,21 @@ export interface Sporsskriving {
   varseletISvaret?(s: Svar, u: Utledning): Record<string, VarseletISvaret>;
 }
 
-/** Varslene saken har før brevet, etter bestemmelsene for sporene brevet har krav i. */
+/** Varslene som skal med i kravbrevet (VS-U164). */
 function varsletFoer(d: Dokument, u: Utledning): Saken['varsletFoer'] {
   const ut: Saken['varsletFoer'] = {};
   const har = (spor: Spor) => d.krav.some((k) => k.spor === spor);
   const etter334 = har('frist') ? varseletFoerBrevet(u, '33.4') : undefined;
   if (etter334 !== undefined) ut['33.4'] = etter334;
-  const v = har('vederlag')
-    ? varseletEtter3412([...dokumenterI(u.journal)], (id) => !u.bortfall[id])
-    : undefined;
-  if (v) {
-    ut['34.1.2'] = {
+  if (har('vederlag')) {
+    const varsler = varsleneEtter3412([...dokumenterI(u.journal), d], (id) => !u.bortfall[id]);
+    ut['34.1.2'] = varsler.map((v) => ({
       id: v.id,
       henvisning: {
         ...(v.kilde === 'dokument' ? { dokument: v.dokument } : { hendelse: v.dokument }),
         dato: v.dato,
       },
-    };
+    }));
   }
   return ut;
 }
