@@ -32,7 +32,7 @@ describe('varselet i et dokument kan rettes og byttes (VS-U146 punkt 11)', () =>
   });
 
   it('kvitteringen sier hvor det nye varselet står, og ikke at påberopelsen bare bygger på det', () => {
-    const teksten = VARSELBYTTE.kvittering({ brev, dato: '2026-10-05' });
+    const teksten = VARSELBYTTE.kvittering([{ brev, dato: '2026-10-05' }]);
     expect(teksten).toMatch(/Det nye varselet står i /);
     expect(teksten).not.toMatch(/bygger nå på/);
   });

@@ -130,7 +130,6 @@
     erLukket,
     varselbrevtittel,
     varseletIBrevet,
-    varsleneIByttet,
     varsleneIHenvisningen,
   } from './varselbrevet';
   import { utkastvedlegg } from './utkastvedlegg';
@@ -1616,14 +1615,12 @@
       bind:valg={x.valg}
       onforkast={() => forkast(x)}
       onbrevkontroll={(k) => {
-        const til = varsleneIByttet(u).find((v) => v.valg.varsel === x.valg.varsler[0])!;
         tilKontroll({
           ...k,
           sendTekst: VARSELBYTTE.sendTekst,
           tilbakeTil: VARSELBYTTE.tilbakeTil,
           svarerPaa: brevet(u, u.spor.forhold.gjeldendeKrav!.dokument),
           henvisning: BREVKONTROLL.viserTil,
-          kvittering: VARSELBYTTE.kvittering(til.ref),
           utkast: x.id,
         });
       }}

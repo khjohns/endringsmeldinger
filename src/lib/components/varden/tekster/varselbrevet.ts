@@ -49,22 +49,23 @@ export const VARSELBREVET = haerdet({
 export const VARSELBYTTE = haerdet({
   ...KORTBREV,
   utfallet: 'Byttet endrer ikke utfallet, og påberopelsen sendes ikke på nytt.',
-  spoersmaal: 'Hvilket varsel bygger påberopelsen på?',
   hjelp: (paaberopelsen: Varselref) =>
     `Varselet må være sendt senest samme dag som påberopelsen, ${dato(paaberopelsen.dato)}.`,
   ingen:
     'Saken har ingen andre varsler som er sendt senest samme dag som påberopelsen. Står varselet i et dokument, må du legge til dokumentet i saken først.',
-  forklaringHjelp: 'Forklaringen står i brevet under det nye varselet.',
+  forklaringHjelp: 'Forklaringen står i brevet under byttet.',
   forkastTekst:
     'Valget og forklaringen du har skrevet i utkastet, slettes. Det kan ikke gjøres om.',
+  endret: 'Ett eller flere av varslene du valgte, kan ikke lenger brukes for påberopelsen.',
+  velgPaaNytt: 'Velg varslene på nytt',
   panel: 'Hovedlinjene i byttet',
-  panelTom: 'Velg det nye varselet, så står byttet her.',
+  panelTom: 'Velg ett eller flere varsler, så står byttet her.',
   linjeNy: (v: Varselref) => `Nytt varsel: ${varselet(v)}`,
   linjeTidligere: (v: Varselref) => `Tidligere varsel: ${varselet(v)}`,
-  linjeForklaring: 'Forklaringen din står under det nye varselet',
+  linjeForklaring: 'Forklaringen din står under byttet',
   sendTekst: 'Send byttet til byggherren',
-  kvittering: (v: Varselref) =>
-    `Byttet er sendt til byggherren. Det nye varselet står i ${varselet(v)}.`,
+  kvittering: (varsler: Varselref[]) =>
+    `Byttet er sendt til byggherren. ${varsler.length > 1 ? 'De nye varslene' : 'Det nye varselet'} står i ${oppramset(varsler.map(varselet))}.`,
 });
 
 /** Byttet av et varsel kravposter i vederlagskravet bygger på. */
@@ -72,13 +73,7 @@ export const VARSELBYTTE_I_KRAVET = haerdet({
   ...VARSELBYTTE,
   utfallet: 'Byttet endrer ikke utfallet, og kravet sendes ikke på nytt.',
   poster: 'Hvilke kravposter gjelder byttet?',
-  forklaringHjelp: 'Forklaringen står i brevet under byttet.',
-  panelTom: 'Velg ett eller flere varsler, så står byttet her.',
-  linjeForklaring: 'Forklaringen din står under byttet',
-  kvittering: (varsler: Varselref[]) =>
-    `Byttet er sendt til byggherren. ${varsler.length > 1 ? 'De nye varslene' : 'Det nye varselet'} står i ${oppramset(varsler.map(varselet))}.`,
   endret: 'Ett eller flere av varslene du valgte, kan ikke lenger brukes for disse kravpostene.',
-  velgPaaNytt: 'Velg varslene på nytt',
   manglerPost: 'Velg minst én kravpost.',
   spoersmaal: (poster: string[]) => `Hvilke varsler bygger ${oppramset(poster)} på?`,
   hjelp: (kravet: Varselref) =>
@@ -148,7 +143,9 @@ export const VARSELRETTING_I_KRAVET = haerdet({
 /** Merket ved svaret når varselet er byttet eller datoen rettet etter det (VS-U146 punkt 11). */
 export const VARSELENDRINGEN = haerdet({
   byttet: (fra: Varselref[], til: Varselref[]) =>
-    `Etter svaret har totalentreprenøren byttet varselet fra ${oppramset(fra.map(varselet))} til ${oppramset(til.map(varselet))}.`,
+    fra.length
+      ? `Etter svaret har totalentreprenøren byttet varselet fra ${oppramset(fra.map(varselet))} til ${oppramset(til.map(varselet))}.`
+      : `Etter svaret har totalentreprenøren også vist til ${oppramset(til.map(varselet))} som varsel.`,
   rettet: (fra: string, til: string) =>
     `Etter svaret har totalentreprenøren rettet datoen for varselet fra ${dato(fra)} til ${dato(til)}.`,
   gjelder: (gammelt: DetGamle, lukket: boolean) =>

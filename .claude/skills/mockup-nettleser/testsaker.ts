@@ -5122,7 +5122,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await te.getByRole('button', { name: /^Bytt varselet påberopelsen bygger på/ }).click(vent);
       await skjemaet(
         'byttet',
-        () => te.getByRole('radio', { name: /e-post av 18\.\s+september/ }).check(),
+        () => te.getByRole('checkbox', { name: /e-post av 18\.\s+september/ }).check(),
         'Send byttet til byggherren'
       );
       await merket('byttet', ['byttet varselet fra brev 1', 'e-post av 18. september 2026']);
