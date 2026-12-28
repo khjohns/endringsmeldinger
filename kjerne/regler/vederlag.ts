@@ -436,7 +436,7 @@ export function erBeloepetGodkjentFullt(krevd: Oere, godkjent: Oere): boolean {
  * Et lag der en kravpost ikke har et fast beløp, avslår ikke kravet, også når summen er 0
  * (OV-U73, KA-U72), og heller ikke et lag der byggherren mener at posten skal bli 0 kr.
  */
-function resultatAvBeloep(
+export function resultatAvBeloep(
   krevd: Oere,
   godkjent: Oere,
   metodeendring: boolean,

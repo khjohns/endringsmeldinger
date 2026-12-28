@@ -1,4 +1,6 @@
-import { varseloppslag } from '../../format/varselendringer.ts';
+import { beloep } from '../../regler/beloep.ts';
+import { resultatAvBeloep } from '../../regler/vederlag.ts';
+import { kravMedVarselendringer, varseloppslag } from '../../format/varselendringer.ts';
 /**
  * Utledningen i vederlagssporet: versjonsreglene for kravpostene, varselet hver kravpost
  * bygger på, og lesereglene i 4.2 som er vederlagets egne (`KONTROLLER_I_VEDERLAGET`, som
@@ -18,6 +20,7 @@ import {
   vederlagsvarsleneI,
   type Vederlagsvarsel,
   harKrevdTilbud,
+  svarenePaaKravpostene,
 } from './format.ts';
 import type {
   Bakover,
@@ -29,6 +32,7 @@ import type {
   Utledning,
   Utsagn,
 } from '../../utledning/typer.ts';
+import { alleKravene, falletVedEgetTrekk } from '../../utledning/bortfallet.ts';
 import { registrertDato } from '../../format/leser.ts';
 import { brevene } from '../forhold/utledning.ts';
 import { posteneStrider, type Versjonsinndata } from '../poster/utledning.ts';
@@ -69,16 +73,84 @@ export const kravposteneStrider = (
         andre.map(kravposterI)
       );
 
-/** Kravposten `id` i den siste versjonen i `tidligere` den står i (KA-U75). */
-const sistI = (tidligere: readonly Pick<Krav, 'innhold'>[], id: string) =>
-  [...tidligere]
-    .reverse()
-    .map((k) => kravposterI(k).find((q) => q.id === id))
-    .find((q) => q !== undefined);
+/** Siste utgave av hver post, også postene som senere ble trukket (KA-U75). */
+function sisteUtgaver(krav: readonly Krav[]) {
+  const poster = new Map<string, Kravpost>();
+  for (const k of [...krav].reverse()) {
+    for (const post of kravposterI(k)) if (!poster.has(post.id)) poster.set(post.id, post);
+  }
+  return poster;
+}
 
 /** Kravposten `id` i den siste kravversjonen med den, også når den er trukket (KA-U75, OV-U119). */
 export const sisteUtgaveAvKravposten = (u: Utledning, id: string): Kravpost | undefined =>
-  sistI(u.spor.vederlag.krav, id);
+  sisteUtgaver(u.spor.vederlag.krav).get(id);
+
+/** MM-U79 og VS-U146 punkt 11. Bruk varslene da byggherren svarte.
+ * Beløpsresultatet gjelder bare et oppgitt beløp, aldri tap eller en beregningsregel.
+ */
+export function besvarteKravposter(u: Utledning, svar: Svar) {
+  const krav = alleKravene(u, 'vederlag').find((k) => k.id === svar.gjelder)!;
+  const brev = brevene(u);
+  const da = kravMedVarselendringer(
+    krav,
+    brev.slice(
+      0,
+      brev.findIndex((d) => d.id === svar.dokument)
+    )
+  );
+  const rader = new Map(svarenePaaKravpostene(svar).map((r) => [r.gjelder, r]));
+  return kravposterI(da).map((post) => {
+    const rad = rader.get(post.id)!;
+    const tall = rad.ledd[0]!.beloep;
+    const beloepsresultat =
+      tall === undefined
+        ? null
+        : resultatAvBeloep(beloep(post.beloep)!, beloep(tall)!, false, !rad.avslaatt);
+    return { krav: krav.id, post, svar: rad, beloepsresultat };
+  });
+}
+
+type Kravposttilstand =
+  | 'trukket'
+  | 'bortfalt'
+  | 'ubesvart'
+  | 'besvart'
+  | 'venter_paa_tilbud'
+  | 'betinget'
+  | 'avgjort';
+
+/** OV-U144, KA-U75 og VS-U146 punkt 12. En ny versjon kan bruke samme post
+ * uten at det forrige svaret gjelder den. Et nytt krav etter bortfall starter en ny rekke.
+ */
+export function tilstandenIVederlaget(u: Utledning) {
+  const spor = u.spor.vederlag.gjeldendeKrav ? u.spor.vederlag : u.bortfalt.vederlag;
+  const { gjeldendeKrav, sisteSvar, enighet } = spor;
+  if (!gjeldendeKrav) return [];
+  const fall = u.bortfall[gjeldendeKrav.id];
+  const rekke = spor.krav.filter((k) => u.bortfall[k.id]?.utsagn === fall?.utsagn);
+  const besvarte =
+    sisteSvar && rekke.some((k) => k.id === sisteSvar.gjelder)
+      ? besvarteKravposter(u, sisteSvar)
+      : [];
+  const poster = sisteUtgaver([...rekke.slice(0, -1), gjeldendeKrav]);
+  const naa = new Set(kravposterI(gjeldendeKrav).map((p) => p.id));
+  const trukket = falletVedEgetTrekk(u, 'vederlag', gjeldendeKrav.id);
+  return [...poster.values()].map((post) => {
+    const besvart = besvarte.find((p) => p.post.id === post.id) ?? null;
+    const svar = !fall && spor.gjeldendeSvar && besvart ? besvart.svar : null;
+    const tilstand = (): Kravposttilstand => {
+      if (!naa.has(post.id) || trukket) return 'trukket';
+      if (fall) return 'bortfalt';
+      if (!svar) return 'ubesvart';
+      if (!enighet) return 'besvart';
+      if (svar.venter) return 'venter_paa_tilbud';
+      if (enighet.grunnlag.vilkaar !== null && !u.forholdAvklart) return 'betinget';
+      return 'avgjort';
+    };
+    return { post, svar, besvart, tilstand: tilstand() };
+  });
+}
 
 /**
  * EO-U65, EO-U69: byggherren har i et svar bedt om tilbud for kravposten `id` (OV-U115 punkt 5a),

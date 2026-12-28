@@ -468,31 +468,49 @@ export function fasteBeloepISvaret(svar: Pick<Svar, 'standpunkter'>): FasteBeloe
 export const utregningIVederlaget = (utregning: Record<string, unknown>): Vederlagsutregning =>
   utregning as unknown as Vederlagsutregning;
 
-/**
- * Svaret avslår prinsipalt hele kravposten `post`, også når varselet kom for
- * sent (EO-U73 ledd 1).
+/** OV-U155, MM-U79 og OV-U154. Les leddene i den rekkefølgen brevet ga dem.
+ * Bare tap av hele posten går foran et krav om tilbud (#3560, svar 8A).
  */
-export function vederlagskravetErAvslaatt(
+export function svarenePaaKravpostene(
+  svar: Pick<Svar, 'standpunkter' | 'utregning'>,
+  post?: string
+) {
+  const poster = 'poster' in svar.utregning ? utregningIVederlaget(svar.utregning).poster : [];
+  const aktuelle = post === undefined ? poster : poster.filter((p) => p.gjelder === post);
+  return aktuelle.map(({ gjelder, ledd }) => {
+    const foerste = ledd[0]!;
+    const tapt = foerste.oppgjoer?.form === 'tapt';
+    const venter = !tapt && harKrevdTilbud(svar, gjelder);
+    const innsigelser = svar.standpunkter.filter(
+      (s) =>
+        s.art === 'rettidighet' &&
+        erInnsigelseIVederlaget(s) &&
+        (s.hjemmel === '34.1.2' ? foerste.foererFram.includes('34.1.2') : s.gjelder === gjelder)
+    );
+    // EO-U73: at posten skal bli null er ikke et avslag.
+    const blirNull = svar.standpunkter.some(
+      (s) => s.art === 'beloep' && s.gjelder === gjelder && s.blirNull
+    );
+    const avslaatt =
+      !venter &&
+      (girIkkeOppgjoer(foerste.oppgjoer) ||
+        (foerste.beloep === 0 && (!blirNull || foerste.foererFram.length > 0)));
+    // VS-U164 og #3631: tap gir 0 kr i oppgjøret for en fast sum.
+    // Første ledd skiller fortsatt tap fra et uttrykkelig beløp på 0 kr.
+    const godtatt = venter
+      ? { venter_paa: 'tilbud' as const }
+      : tapt && ledd.at(-1)?.beloep !== undefined
+        ? { beloep: 0 }
+        : (foerste.oppgjoer ?? { beloep: foerste.beloep });
+    return { gjelder, ledd, innsigelser, tapt, venter, avslaatt, godtatt };
+  });
+}
+
+/** EO-U73 ledd 1. */
+export const vederlagskravetErAvslaatt = (
   svar: Pick<Svar, 'standpunkter' | 'utregning'>,
   posten: string
-): boolean {
-  if (!('poster' in svar.utregning)) return false;
-  const foerste = utregningIVederlaget(svar.utregning).poster.find((p) => p.gjelder === posten)
-    ?.lag[0];
-  if (girIkkeOppgjoer(foerste?.oppgjoer)) return true;
-  if (foerste?.beloep !== 0) return false;
-  const beloepet = svar.standpunkter.find((s) => s.art === 'beloep' && s.gjelder === posten);
-  const forSent = svar.standpunkter.some(
-    (s) =>
-      s.art === 'rettidighet' &&
-      !s.iTide &&
-      ((s.hjemmel === '34.1.3' && s.gjelder === posten) ||
-        (s.hjemmel === '34.1.2' &&
-          beloepet?.art === 'beloep' &&
-          beloepet.hvisForSent !== 'gjelder_ikke'))
-  );
-  return forSent || !(beloepet?.art === 'beloep' && beloepet.blirNull);
-}
+): boolean => svarenePaaKravpostene(svar, posten).some((p) => p.avslaatt);
 
 /**
  * Beløpet byggherren godkjente for hver post i svaret, ett per lag fra det første. `null` der
@@ -504,7 +522,7 @@ export const beloepeneILagene = (
   new Map(
     utregningIVederlaget(utregning).poster.map((p) => [
       p.gjelder,
-      p.lag.map((l) => l.beloep ?? null),
+      p.ledd.map((l) => l.beloep ?? (l.oppgjoer?.form === 'tapt' ? 0 : null)),
     ])
   );
 
@@ -904,12 +922,5 @@ export function venterPaaTilbud(
   svar: Pick<Svar, 'standpunkter' | 'utregning'>,
   gjelder?: string
 ): boolean {
-  const poster = 'poster' in svar.utregning ? utregningIVederlaget(svar.utregning).poster : [];
-  return svar.standpunkter.some(
-    (s) =>
-      s.art === 'oppgjoersform' &&
-      s.kreverTilbud === true &&
-      (gjelder === undefined || s.gjelder === gjelder) &&
-      poster.find((p) => p.gjelder === s.gjelder)?.lag[0]?.oppgjoer?.form !== 'tapt'
-  );
+  return svarenePaaKravpostene(svar, gjelder).some((p) => p.venter);
 }

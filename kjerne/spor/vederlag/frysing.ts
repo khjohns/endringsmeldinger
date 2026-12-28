@@ -49,7 +49,8 @@ import {
   svaretGjelderEtVarsel,
   utenFastBeloep,
   utregningIVederlaget,
-  venterPaaTilbud,
+  svarenePaaKravpostene,
+  erInnsigelseIVederlaget,
 } from './format.ts';
 import { etterBeregningsregel } from '../../typer.ts';
 import type {
@@ -357,16 +358,12 @@ function prinsipaltIVederlaget(svar: Svarinnhold): Utfall {
   let beloepet = 0n;
   const uten: string[] = [];
   const oppgjoersformer: NonNullable<Utfall['oppgjoersformer']> = [];
-  if ('poster' in svar.utregning) {
-    for (const post of utregningIVederlaget(svar.utregning).poster) {
-      if (venterPaaTilbud(svar, post.gjelder)) continue;
-      const foerste = post.lag[0]!;
-      if (foerste.oppgjoer)
-        oppgjoersformer.push({ gjelder: post.gjelder, oppgjoer: foerste.oppgjoer });
-      if (girIkkeOppgjoer(foerste.oppgjoer)) continue;
-      const bel = beloep(foerste.beloep);
-      if (bel === null) uten.push(post.gjelder);
-      else beloepet += bel;
+  for (const { gjelder, godtatt } of svarenePaaKravpostene(svar)) {
+    if ('venter_paa' in godtatt) continue;
+    if ('beloep' in godtatt) beloepet += beloep(godtatt.beloep)!;
+    else {
+      oppgjoersformer.push({ gjelder, oppgjoer: godtatt });
+      if (!girIkkeOppgjoer(godtatt)) uten.push(gjelder);
     }
   }
   return {
@@ -376,40 +373,15 @@ function prinsipaltIVederlaget(svar: Svarinnhold): Utfall {
   };
 }
 
-/**
- * Byggherren aksepterer ikke tilbudet eller godtar ikke beregningsregelen for minst én kravpost
- * (§ 34.2.2, KA-U57 (d), KA-U71).
+/** VS-U146 punkt 12. Bare merknaden etter punkt 34.4 tillater sammenfall
+ * når byggherren har en innsigelse. En eventuell tidligere godtakelse prøves for seg.
  */
-export const tilbudetIkkeAkseptert = (svar: Svarinnhold): boolean =>
-  svar.standpunkter.some((s) => s.art === 'oppgjoersform' && !s.aksepterer);
-
-/**
- * Svaret godkjenner hele kravet i vederlaget, når ingen påberopelse i første lag avviser det
- * (`godkjennerHeleKravet` i `frosset/standpunkt.ts`).
- */
-export function standpunkteneGodkjennerVederlaget(
-  svar: Svarinnhold,
-  v: Standpunktsvirkning[]
-): boolean {
-  // VS-U79: svaret på et varsel gjelder ikke et krav.
-  if (svaretGjelderEtVarsel(svar)) return false;
-  // Arbeidsvalget i #479: et tilbud byggherren ikke aksepterer (§ 34.2.2) gir aldri
-  // sammenfall. Leses av standpunktene.
-  if (tilbudetIkkeAkseptert(svar)) return false;
-  // HF-U28, D-17 i BF-14: en innsigelse etter § 34.3.3 eller § 34.4 eller en bestridt justering
-  // gir ikke sammenfall (arbeidsvalg 2 i spørsmålsfila 09.11 for #1663).
-  if (
-    svar.standpunkter.some(
-      (s) =>
-        (s.art === 'rettidighet' && s.hjemmel === '34.3.3' && !s.iTide) ||
-        (s.art === 'justering' && !s.godtar)
-    )
-  )
-    return false;
-  // HF-U7: en begrensning etter § 34.1.3 i et lag er en påberopelse med subsidiært standpunkt
-  // og gir ikke sammenfall, også når beløpet etter den er likt det krevde (VS-U5).
-  if (begrensningene(svar, v).size) return false;
-  return utregningIVederlaget(svar.utregning).resultat === 'godkjent';
+export function standpunkteneGodkjennerVederlaget(svar: Svarinnhold): boolean {
+  return (
+    !svaretGjelderEtVarsel(svar) &&
+    !svar.standpunkter.some(erInnsigelseIVederlaget) &&
+    utregningIVederlaget(svar.utregning).resultat === 'godkjent'
+  );
 }
 
 /**
@@ -440,7 +412,6 @@ function tausOmVarselet(svar: Svarinnhold, krav: Krav | null | undefined): Taust
 
 export const FRYSING_I_VEDERLAGET = {
   virkninger: vederlagsvirkninger,
-  // Påberopelsen etter § 34.1.2 er den eneste som avviser hele vederlagskravet (`avvisesPrinsipalt`).
   utfall: prinsipaltIVederlaget,
   godkjennerHeleKravet: standpunkteneGodkjennerVederlaget,
   tausOmVarselet,

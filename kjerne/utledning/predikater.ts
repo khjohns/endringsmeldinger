@@ -3,7 +3,7 @@
  */
 
 import { type Krav, type Kravspor, KRAVSPOR, type Spor, type Svar, erKravspor } from '../typer.ts';
-import { venterPaaTilbud } from '../spor/vederlag/format.ts';
+import { tilstandenIVederlaget } from '../spor/vederlag/utledning.ts';
 import { enighetenOm } from './aksepten.ts';
 import {
   alleKravene,
@@ -26,14 +26,17 @@ export function enighetensVirkning(
   spor: Spor,
   poster?: readonly string[]
 ): 'betinget' | 'virksom' | null {
-  const { enighet: e, gjeldendeSvar: svar } = u.spor[spor];
+  const { enighet: e } = u.spor[spor];
   if (!e) return null;
-  if (
-    spor === 'vederlag' &&
-    svar &&
-    (poster ? poster.some((id) => venterPaaTilbud(svar, id)) : venterPaaTilbud(svar))
-  )
+  if (spor === 'vederlag') {
+    const aktuelle = tilstandenIVederlaget(u).filter((p) =>
+      poster ? poster.includes(p.post.id) : p.tilstand !== 'trukket'
+    );
+    if (!aktuelle.length || (poster && aktuelle.length !== new Set(poster).size)) return null;
+    if (aktuelle.every((p) => p.tilstand === 'avgjort')) return 'virksom';
+    if (aktuelle.every((p) => p.tilstand === 'betinget')) return 'betinget';
     return null;
+  }
   return e.grunnlag.vilkaar === null || u.forholdAvklart ? 'virksom' : 'betinget';
 }
 

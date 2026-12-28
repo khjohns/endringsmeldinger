@@ -108,6 +108,8 @@ function avvisesPrinsipalt(
   v: Standpunktsvirkning[],
   staar: readonly VarselIKravet[] = []
 ): boolean {
+  // I vederlaget følger utfallet av leddene for hver kravpost (OV-U155).
+  if (svar.spor === 'vederlag') return false;
   // VS-U104: et svar bare på varselet kan leses med innsigelsen etter § 34.1.2 mot det.
   if (staar.some((x) => avviserHeleKravet(x.hjemmel))) return true;
   return v.some((p) => {
@@ -198,8 +200,7 @@ export function sammenfallet(
 export function sammenfallStemmer(svar: Svar, krav: Krav | undefined): boolean {
   const { sammenfall, virkninger } = svar.beslutningsgrunnlag;
   if (svar.spor === 'vederlag' && svar.beslutningsgrunnlag.godkjenner_hele_kravet !== undefined) {
-    const godkjent =
-      !avvisesPrinsipalt(svar, virkninger) && standpunkteneGodkjennerVederlaget(svar, virkninger);
+    const godkjent = standpunkteneGodkjennerVederlaget(svar);
     return (
       svar.beslutningsgrunnlag.godkjenner_hele_kravet === godkjent &&
       sammenfall === (godkjent && !svar.beslutningsgrunnlag.maa_godtas_paa_nytt)
