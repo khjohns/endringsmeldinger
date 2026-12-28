@@ -628,6 +628,10 @@ function regnUtVederlag(
   for (const { post, svar } of kravpostvurderinger(v, krav)) {
     kontrollerOppgjoersformen(post.betegnelse, svar, post);
     kontrollerVarseletForKravposten(post.betegnelse, svar, post);
+    if (svar.blir_null != null && typeof svar.blir_null !== 'boolean')
+      throw new UgyldigVurdering({
+        [`${post.betegnelse}.blir_null`]: 'er verken true eller false',
+      });
   }
   const { svar, felt } = svaretFraVurderingene(v, krav, hovedkategori);
   let r: Vederlagsberegning;
