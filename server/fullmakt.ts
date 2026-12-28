@@ -5,6 +5,7 @@
  * fristtabellen (`server/kontraktsfrister.ts`).
  */
 import { bortfalletISporet } from '../kjerne/utledning/bortfallet.ts';
+import { faltBortIAapenSak } from '../kjerne/utledning/visning.ts';
 import { regnUtSvar } from '../kjerne/frosset/utregning.ts';
 import { innholdIFristen } from '../kjerne/spor/frist/format.ts';
 import { foresporselForFristsvar } from '../kjerne/spor/frist/utledning.ts';
@@ -19,18 +20,12 @@ import {
   type UtledetSak,
 } from './forlengelser.ts';
 import { datoenEtterForlengelsene, type SakensForlengelse } from '../kjerne/spor/frist/visning.ts';
-import {
-  fasteBeloepIKravet,
-  krevdSamlet,
-  utregningIVederlaget,
-} from '../kjerne/spor/vederlag/format.ts';
+import { fasteBeloepIKravet, krevdSamlet } from '../kjerne/spor/vederlag/format.ts';
 import type { Svarutkast } from '../kjerne/kommandoer/kommando.ts';
-import type { Svarvurdering } from '../kjerne/frosset/byggeklosser.ts';
-import { kravpostvurderinger } from '../kjerne/spor/vederlag/frysing.ts';
+import { utfallIVederlagsutkastet } from '../kjerne/spor/vederlag/frysing.ts';
 import { beloep, tilTall } from '../kjerne/regler/beloep.ts';
 import type { Regelsett } from '../kjerne/regler/regelsett.ts';
-import { girIkkeOppgjoer } from '../kjerne/regler/vederlag.ts';
-import { type Kravspor, KRAVSPOR, type Fristrad, type Krav } from '../kjerne/typer.ts';
+import { type Kravspor, KRAVSPOR, type Fristrad } from '../kjerne/typer.ts';
 import type { Utledning } from '../kjerne/utledning/typer.ts';
 
 /**
@@ -173,9 +168,8 @@ function fristverdi(
  * frist som ikke er registrert, ikke er dagmulktbelagt, mangler sats eller dato, kan ikke
  * verdsettes (GFK-U3, GFK-U20, KA-U79). Null dager har verdien 0 for enhver frist.
  *
- * En kravpost etter en beregningsregel har ikke noe beløp. Godtar byggherren regelen, også bare
- * subsidiært, eller mener byggherren selv at den gjelder, er verdien ukjent, også når kravet ikke
- * besvares (GFK-U29 punkt 2, GFK-U36).
+ * Uten anslag er verdien ukjent når byggherren godtar eller selv mener en beregningsregel
+ * i første ledd. Krav om tilbud og bare subsidiær godtakelse er unntatt (GFK-U36).
  *
  * Svarene må være kontrollert av kjernen først. Kaster det kjernens utregning
  * kaster (`regnUtSvar`): `UgyldigVurdering` og `UgyldigBeloep`, og `Error` for et krevd
@@ -230,8 +224,9 @@ export function fullmaktsverdi(
       regler
     );
     if (s.spor === 'vederlag') {
-      const ukjent = harOppgjoerUtenBeloep(krav, s.vurderinger, r) ? 'uten_fast_beloep' : null;
-      const godkjent = r.godkjent_beloep as number;
+      const utfall = utfallIVederlagsutkastet(r, s.vurderinger, krav);
+      const ukjent = utfall.uten_fast_beloep?.length ? 'uten_fast_beloep' : null;
+      const godkjent = utfall.beloep;
       const subsidiaer = (r.subsidiaert_godkjent_beloep ?? godkjent) as number;
       tell(del, [godkjent, subsidiaer], [ukjent, ukjent]);
       continue;
@@ -284,34 +279,14 @@ export function fullmaktsverdi(
 const ikkeVerdsatt = (linjer: readonly Fristverdi[]): UkjentVerdi | null =>
   linjer.some((l) => l.verdi === null) ? 'dager_ikke_verdsatt' : null;
 
-/**
- * Om svaret i ett av standpunktene gir en kravpost et oppgjør uten beløp. En kravpost som venter på
- * tilbud, har ingen verdi ennå (GFK-U36, OV-U115 punkt 5a).
- */
-function harOppgjoerUtenBeloep(
-  krav: Krav,
-  v: Svarvurdering,
-  utregning: Record<string, unknown>
-): boolean {
-  const venter = new Set(
-    kravpostvurderinger(v, krav).flatMap(({ post, svar }) =>
-      svar.krever_tilbud === true ? [post.id] : []
-    )
-  );
-  return utregningIVederlaget(utregning).poster.some(
-    ({ gjelder, lag }) =>
-      !venter.has(gjelder) &&
-      lag.some(({ oppgjoer }) => oppgjoer !== undefined && !girIkkeOppgjoer(oppgjoer))
-  );
-}
-
 /** Verdien av kravet brevet ikke svarer på: det kjente beløpet, grunnen når verdien er ukjent, og linjene. */
 function kravverdi(
   u: Utledning,
   spor: Kravspor,
   verdsett: (fristId: number | undefined, dager: number, linjer: Fristverdi[]) => number
 ): [number, UkjentVerdi | null, Fristverdi[]] {
-  // OV-U144: et krav som er falt bort, har verdien 0.
+  // #3631 (8145555815): Etter godtatt innsigelse etter punkt 32.2 venter vi på nytt krav i sporet.
+  if (faltBortIAapenSak(u, spor)) return [0, 'krav_ikke_sendt', []];
   if (bortfalletISporet(u, spor)) return [0, null, []];
   const krav = u.spor[spor].gjeldendeKrav;
   if (!krav) return [0, 'krav_ikke_sendt', []];

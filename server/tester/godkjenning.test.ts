@@ -319,6 +319,16 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       verdi: { beloep: number | null };
     };
   const godkjennDet = (sti: string, kropp: unknown) => send(godkjenner, `${sti}/godkjenn`, kropp);
+  const leggesFram = async (sakId: string, kommando: Record<string, unknown>) => {
+    const lagt = await leggFramSvaret(server.url, o, sakId, {
+      versjon: (await journalen(sakId)).length,
+      kommando: { ...kommando, ...(await sett(o.bh, sakId, kommando)) },
+      godkjenner,
+      tillegg: { stilling: 'Prosjektleder' },
+    });
+    expect(lagt.svar.status, JSON.stringify(lagt.svar.kropp)).toBe(201);
+    return lagt;
+  };
   /** Godkjenneren sender svaret med fullmakten verdien krever. */
   async function sendesAvGodkjenneren(lagt: { sakId: string; sti: string }) {
     const { beloep } = (await pakken(godkjenner, lagt.sti)).verdi;
@@ -707,16 +717,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       };
       return { sakId, avslaget: kommando, svaret, brukt, ubrukt, kravet: p2!.varsler![0]!.id };
     }
-    const leggesFram = async (sakId: string, kommando: Record<string, unknown>) => {
-      const lagt = await leggFramSvaret(server.url, o, sakId, {
-        versjon: (await journalen(sakId)).length,
-        kommando: { ...kommando, ...(await sett(o.bh, sakId, kommando)) },
-        godkjenner,
-        tillegg: { stilling: 'Prosjektleder' },
-      });
-      expect(lagt.svar.status, JSON.stringify(lagt.svar.kropp)).toBe(201);
-      return lagt;
-    };
     it('godtakelse av 60 000 kr stopper revisjonen til 80 000 kr fram til ny framlegging (#3631, VS-U146 punkt 12)', async () => {
       const foerste = await medVederlagssvaret({ bareVederlaget: true });
       const { sakId } = foerste;
@@ -2237,6 +2237,87 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       });
       fristene = [{ fristId: 1, nummer: null, navn: 'Sluttfrist' }];
     });
+
+    it.each([
+      ['ingen', null, null],
+      ['bare vederlagskravet', 125_000, null],
+      ['bare fristkravet', null, 17 * SATS],
+      ['begge', 125_000, 17 * SATS],
+    ] as const)(
+      'fullmakten når %s er sendt på nytt etter godtatt innsigelse etter punkt 32.2 (#3631, 8145555815)',
+      async (_, vederlag, frist) => {
+        const { sakId, kommando } = await medAvslaget();
+        const krevFrist = () =>
+          teSender(
+            sakId,
+            {
+              type: 'krav',
+              spor: 'frist',
+              innhold: { frister: [{ frist_id: 1, dager: 20 }] },
+              utdypning: 'Gravingen tar 20 dager til.',
+            },
+            fristene
+          );
+        await teKrever(sakId, 125_000);
+        await krevFrist();
+        const svar = (iTide: boolean) => ({
+          ...kommando.svar[0]!,
+          vurderinger: { resultat: 'godkjent', grunnlag_varslet_i_tide: iTide },
+          utdypninger: iTide
+            ? {}
+            : { [FORHOLDSPUNKTET]: 'Varselet kom først etter at arbeidet var ferdig.' },
+        });
+        const foerste = await leggesFram(sakId, { type: 'brev', svar: [svar(false)] });
+        await sendesAvGodkjenneren(foerste);
+        const erstatter = utledJournal(await journalen(sakId), KJERNE).spor.forhold.gjeldendeSvar!
+          .id;
+        await teSender(sakId, {
+          type: 'aksept',
+          spor: 'forhold',
+          svar: erstatter,
+          regelversjon: KJERNE.regler.versjon,
+        });
+        if (vederlag !== null) await teKrever(sakId, vederlag);
+        if (frist !== null) await krevFrist();
+
+        const lagt = await leggesFram(sakId, { type: 'revisjon', erstatter, svar: svar(true) });
+        const foer = await journalen(sakId);
+        const kropp = await godkjenningen(lagt);
+        const gulv = (vederlag ?? 0) + (frist ?? 0);
+        const beloep = vederlag === null || frist === null ? null : gulv;
+        const avvis = async (fullmakt: pakker.Fullmakt) => {
+          expect(await godkjennDet(lagt.sti, { ...kropp, fullmakt })).toMatchObject({
+            status: 409,
+            kropp: { error: 'FULLMAKTEN_ER_ENDRET' },
+          });
+        };
+        if (beloep === null) {
+          await avvis({ art: 'beloep', beloep: gulv });
+          if (gulv > 0) await avvis({ art: 'beloep', beloep: 0 });
+          await avvis({ art: 'beloep', beloep: 1_000_000 });
+        } else {
+          await avvis({ art: 'ubegrenset' });
+          await avvis({ art: 'beloep', beloep: beloep - 0.01 });
+          await avvis({ art: 'beloep', beloep: beloep + 0.01 });
+        }
+        expect(await journalen(sakId)).toHaveLength(foer.length);
+        expect(await pakken(godkjenner, lagt.sti)).toMatchObject({
+          beloep_lagt_fram: beloep,
+          verdi: {
+            beloep,
+            gulv,
+            deler: [
+              { spor: 'vederlag', kilde: 'kravet', beloep: vederlag },
+              { spor: 'frist', kilde: 'kravet', beloep: frist },
+            ],
+          },
+        });
+        const fullmakt = beloep === null ? { art: 'ubegrenset' } : { art: 'beloep', beloep };
+        const sendt = await godkjennDet(lagt.sti, { ...kropp, fullmakt });
+        expect(sendt.status, JSON.stringify(sendt.kropp)).toBe(201);
+        expect(await journalen(sakId)).toHaveLength(foer.length + 1);
+      }
+    );
 
     /** Et svar til godkjenning som gir én kalenderdag. Søndagen har ingen dagmulkt, og mandagen har. */
     async function enDag() {

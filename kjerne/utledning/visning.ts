@@ -238,7 +238,7 @@ export const ingenVarselEllerKrav = (u: Utledning, spor: Spor): boolean =>
   erKravspor(spor) && !sendt(u, spor);
 
 /** Kravet falt bort med innsigelsen etter punkt 32.2, og saken er åpen (VS-U146 punkt 12 og 20). */
-const faltBortIAapenSak = (u: Utledning, spor: Spor): boolean =>
+export const faltBortIAapenSak = (u: Utledning, spor: Spor): boolean =>
   erKravspor(spor) && !avsluttetAvTe(u) && kravetFaltMedInnsigelsen(u, spor);
 
 const FORELIGGER: Record<Betegnelse, (u: Utledning, spor: Spor) => boolean> = {

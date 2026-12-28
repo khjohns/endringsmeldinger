@@ -449,8 +449,7 @@ describe('verdien av regningsarbeid og enhetspriser', () => {
     expect(v(svaret(false, { krever_tilbud: true }))).toMatchObject({ beloep: 0 });
   });
 
-  // GFK-U29 punkt 2 og presiseringen 24.09: det største av standpunktene gjelder, og det ene er ukjent.
-  it('godtar byggherren justerte enhetspriser bare subsidiært, er verdien ukjent, og 0 når kravposten venter på tilbud', () => {
+  it('bare subsidiære enhetspriser og krav om tilbud gir begge 0 kr (GFK-U36)', () => {
     const u = utledning([
       KRAV_PAABEROPELSE,
       medPoster({
@@ -484,7 +483,7 @@ describe('verdien av regningsarbeid og enhetspriser', () => {
         medSats(SATS),
         regler
       ).beloep;
-    expect(v({ hvis_kravets_form: true, godtar_justering: true })).toBeNull();
+    expect(v({ hvis_kravets_form: true, godtar_justering: true })).toBe(0);
     expect(v({}), 'kontroll: bare avslått').toBe(0);
     expect(v({ krever_tilbud: true })).toBe(0);
   });

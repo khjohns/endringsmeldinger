@@ -472,16 +472,35 @@ export const utregningIVederlaget = (utregning: Record<string, unknown>): Vederl
 /** OV-U155, MM-U79 og OV-U154. Les leddene i den rekkefølgen brevet ga dem.
  * Bare tap av hele posten går foran et krav om tilbud (#3560, svar 8A).
  */
-export function svarenePaaKravpostene(
-  svar: Pick<Svar, 'standpunkter' | 'utregning'>,
+export function oppgjoeretIKravpostene(
+  utregning: Record<string, unknown>,
+  kreverTilbud: (gjelder: string) => boolean,
   post?: string
 ) {
-  const poster = 'poster' in svar.utregning ? utregningIVederlaget(svar.utregning).poster : [];
+  const poster = 'poster' in utregning ? utregningIVederlaget(utregning).poster : [];
   const aktuelle = post === undefined ? poster : poster.filter((p) => p.gjelder === post);
   return aktuelle.map(({ gjelder, ledd }) => {
     const foerste = ledd[0]!;
     const tapt = foerste.oppgjoer?.form === 'tapt';
-    const venter = !tapt && harKrevdTilbud(svar, gjelder);
+    const venter = !tapt && kreverTilbud(gjelder);
+    // VS-U164 og #3631: tap gir 0 kr i oppgjøret for en fast sum.
+    // Første ledd skiller fortsatt tap fra et uttrykkelig beløp på 0 kr.
+    const godtatt = venter
+      ? { venter_paa: 'tilbud' as const }
+      : tapt && ledd.at(-1)?.beloep !== undefined
+        ? { beloep: 0 }
+        : (foerste.oppgjoer ?? { beloep: foerste.beloep });
+    return { gjelder, ledd, tapt, venter, godtatt };
+  });
+}
+
+export function svarenePaaKravpostene(
+  svar: Pick<Svar, 'standpunkter' | 'utregning'>,
+  post?: string
+) {
+  const oppgjoer = oppgjoeretIKravpostene(svar.utregning, (id) => harKrevdTilbud(svar, id), post);
+  return oppgjoer.map(({ gjelder, ledd, tapt, venter, godtatt }) => {
+    const foerste = ledd[0]!;
     const innsigelser = svar.standpunkter.filter(
       (s) =>
         s.art === 'rettidighet' &&
@@ -496,13 +515,6 @@ export function svarenePaaKravpostene(
       !venter &&
       (girIkkeOppgjoer(foerste.oppgjoer) ||
         (foerste.beloep === 0 && (!blirNull || foerste.foererFram.length > 0)));
-    // VS-U164 og #3631: tap gir 0 kr i oppgjøret for en fast sum.
-    // Første ledd skiller fortsatt tap fra et uttrykkelig beløp på 0 kr.
-    const godtatt = venter
-      ? { venter_paa: 'tilbud' as const }
-      : tapt && ledd.at(-1)?.beloep !== undefined
-        ? { beloep: 0 }
-        : (foerste.oppgjoer ?? { beloep: foerste.beloep });
     return { gjelder, ledd, innsigelser, tapt, venter, avslaatt, godtatt };
   });
 }

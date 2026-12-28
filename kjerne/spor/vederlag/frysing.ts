@@ -49,7 +49,8 @@ import {
   svaretGjelderEtVarsel,
   utenFastBeloep,
   utregningIVederlaget,
-  svarenePaaKravpostene,
+  oppgjoeretIKravpostene,
+  harKrevdTilbud,
   erInnsigelseIVederlaget,
 } from './format.ts';
 import { etterBeregningsregel } from '../../typer.ts';
@@ -355,11 +356,14 @@ export function postlisten(
 }
 
 /** Utfallet av de første leddene for kravpostene (VS-U165). */
-function prinsipaltIVederlaget(svar: Svarinnhold): Utfall {
+function prinsipaltIVederlaget(
+  utregning: Record<string, unknown>,
+  kreverTilbud: (gjelder: string) => boolean
+): Utfall & { beloep: number } {
   let beloepet = 0n;
   const uten: string[] = [];
   const oppgjoersformer: NonNullable<Utfall['oppgjoersformer']> = [];
-  for (const { gjelder, godtatt } of svarenePaaKravpostene(svar)) {
+  for (const { gjelder, godtatt } of oppgjoeretIKravpostene(utregning, kreverTilbud)) {
     if ('venter_paa' in godtatt) continue;
     if ('beloep' in godtatt) beloepet += beloep(godtatt.beloep)!;
     else {
@@ -413,7 +417,7 @@ function tausOmVarselet(svar: Svarinnhold, krav: Krav | null | undefined): Taust
 
 export const FRYSING_I_VEDERLAGET = {
   virkninger: vederlagsvirkninger,
-  utfall: prinsipaltIVederlaget,
+  utfall: (svar) => prinsipaltIVederlaget(svar.utregning, (id) => harKrevdTilbud(svar, id)),
   godkjennerHeleKravet: standpunkteneGodkjennerVederlaget,
   tausOmVarselet,
   vilkaar: 'forhold_avklart',
@@ -531,6 +535,20 @@ export function kravpostvurderinger(
     );
   }
   return poster.map((post) => ({ post, svar: svarene.get(post.id) ?? {} }));
+}
+
+/** I et utkast står kravet om tilbud i vurderingen. Resten følger av utregningen som i brevet. */
+export function utfallIVederlagsutkastet(
+  utregning: Record<string, unknown>,
+  vurderinger: Svarvurdering,
+  krav: Krav
+) {
+  const tilbud = new Set(
+    kravpostvurderinger(vurderinger, krav).flatMap(({ post, svar }) =>
+      svar.krever_tilbud === true ? [post.id] : []
+    )
+  );
+  return prinsipaltIVederlaget(utregning, (id) => tilbud.has(id));
 }
 
 /**
