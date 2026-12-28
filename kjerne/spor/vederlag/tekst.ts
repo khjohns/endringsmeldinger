@@ -32,6 +32,7 @@ import {
   type Tema,
   type Kravsporsbrevtekst,
   type StandpunktIArt,
+  norskDato,
   type Journalen,
   type PostenISvaret,
 } from '../../frosset/brevdeler.ts';
@@ -1202,42 +1203,45 @@ export function oppgjoerstekst(oppgjoer: GodtattOppgjoer | { venter_paa: 'tilbud
   ].join('. ');
 }
 
-/** Innsigelsene totalentreprenøren godtar, samlet når de gjelder alle varslene for posten. */
-function godtatteInnsigelser(
-  innsigelser: readonly { hjemmel: string; mot_varslene?: readonly string[] }[],
-  varsler: readonly Kravpostvarsel[],
-  j: Journalen
-): string[] {
-  const samlet = innsigelser.filter((i) => !i.mot_varslene?.length).map((i) => i.hjemmel);
-  return [
-    ...(samlet.length ? [BLANKETT.godtarInnsigelsene(samlet)] : []),
-    ...innsigelser.flatMap((i) =>
-      i.mot_varslene?.length
-        ? [
-            BLANKETT.godtarInnsigelsenMot(
-              i.hjemmel,
-              i.mot_varslene.map((id) => {
-                const gjelder = varsler.find((v) => v.id === id)?.gjelder;
-                return { ...(gjelder ? { gjelder } : {}), sted: stedetForVarsel(id, j) };
-              })
-            ),
-          ]
-        : []
-    ),
-  ];
-}
-
 /** «beløpet» når hver kravpost har et godtatt beløp, og ellers «oppgjøret». */
 export const enigIOppgjoeret = (utfall: Extract<Kravsutfall, { poster: unknown }>): string =>
   utfall.poster.every((p) => 'beloep' in p.godtatt) ? svarordlyd.enigI : svarordlyd.enigIOppgjoeret;
 
+/** VS-U146 punkt 13–15. Merknaden etter punkt 34.4 er med uten å gi tap (OV-U154). */
+export function innsigelseneIGodtakelsen(svar: Svar, rad: Postsvar, post: Kravpost) {
+  const merknader = svar.standpunkter.filter(
+    (x) => x.art === 'rettidighet' && x.hjemmel === '34.4' && x.gjelder === post.id && x.mener
+  );
+  return [...rad.innsigelser, ...merknader].flatMap((x) => {
+    if (x.art !== 'rettidighet' || !x.mener) return [];
+    const kilder = (x.foerstGitt ?? [])
+      .filter((v) => !v.post || v.post === post.id)
+      .map((v) => ({
+        ...v,
+        gjelder: post.varsler?.find((k) => k.id === v.varsel)?.gjelder,
+      }));
+    return [{ hjemmel: x.hjemmel, mener: x.mener, kilder }];
+  });
+}
+
 export function godtakelsenIVederlaget(
-  krav: Krav,
+  svar: Svar,
   utfall: Extract<Kravsutfall, { poster: unknown }>,
   j: Journalen
 ): string[] {
+  // VS-U146 punkt 11–15. Varslene følger kravversjonen da byggherren svarte.
+  const krav = kravMedVarselendringer(
+    j.krav(svar.gjelder),
+    j.dokumenter.slice(
+      0,
+      j.dokumenter.findIndex((d) => d.id === svar.dokument)
+    )
+  );
+  const rader = svarenePaaKravpostene(svar);
   return utfall.poster.map((p) => {
     const post = kravposterI(krav).find((k) => k.id === p.gjelder)!;
+    const rad = rader.find((r) => r.gjelder === p.gjelder)!;
+    const staarIgjen = rad.ledd[0]!.oppgjoer?.staar_igjen;
     return [
       post.betegnelse +
         ' ' +
@@ -1248,10 +1252,23 @@ export function godtakelsenIVederlaget(
         oppgjoerstekst(p.krevd),
         post.enhetspris
       ),
-      'venter_paa' in p.godtatt
-        ? oppgjoerstekst(p.godtatt)
-        : BLANKETT.godtattIGodtakelsen(oppgjoerstekst(p.godtatt)),
-      ...godtatteInnsigelser(p.innsigelser ?? [], post.varsler ?? [], j),
+      rad.tapt
+        ? BLANKETT.oppgjoeret.tapt
+        : rad.venter
+          ? oppgjoerstekst(p.godtatt)
+          : BLANKETT.godtattIGodtakelsen(oppgjoerstekst(p.godtatt)),
+      ...(rad.venter && staarIgjen ? [BLANKETT.staarIgjen(staarIgjen)] : []),
+      ...innsigelseneIGodtakelsen(svar, rad, post).map(({ hjemmel, mener, kilder }) => {
+        return BREVTEKSTENS_ORDLYD.aksept.innsigelsen(
+          hjemmel,
+          mener,
+          kilder.map((v) => ({
+            gjelder: v.gjelder,
+            sted: v.varsel ? stedetForVarsel(v.varsel, j) : undefined,
+            dato: v.hendelse !== svar.dokument ? norskDato(v.dato) : undefined,
+          }))
+        );
+      }),
     ]
       .map((tekst) => punktum(tekst))
       .join(' ');

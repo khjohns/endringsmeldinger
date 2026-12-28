@@ -344,7 +344,37 @@ export const BREVTEKSTENS_ORDLYD = {
       `${godtar} Totalentreprenøren er enig i ${enigI}, men ikke i byggherrens standpunkt til forholdet.`,
     etterFristen: (aksept: string, frist: string) =>
       `${aksept} Aksepten er sendt etter akseptfristen ${frist} i byggherrens svar.`,
-    innsigelsen: 'Totalentreprenøren godtar også byggherrens innsigelse etter punkt 32.2.',
+    innsigelsen: (
+      hjemmel: Hjemmel,
+      mener: MenerOmVarselet,
+      kilder: { gjelder?: string; sted?: string; dato?: string }[]
+    ) => {
+      const hva =
+        hjemmel === '34.4'
+          ? 'merknaden'
+          : hjemmel === '32.2'
+            ? 'også byggherrens innsigelse'
+            : 'innsigelsen';
+      const feil =
+        hjemmel === '34.4' && mener === 'for_sent'
+          ? 'totalentreprenøren ikke varslet før arbeidet ble igangsatt'
+          : `varselet ${FEILET_VED_VARSELET[mener]}`;
+      return (
+        `Totalentreprenøren godtar ${hva} etter punkt ${hjemmel} om at ${feil}.` +
+        kilder
+          .map(({ gjelder, sted, dato }) => {
+            const navn = hjemmel === '34.4' ? 'Merknaden' : 'Innsigelsen';
+            const varsel = sted
+              ? ` ${navn} gjelder varselet${gjelder ? ` om «${gjelder}»` : ''} i ${sted}.`
+              : '';
+            return (
+              varsel +
+              (dato ? ` Byggherren gjorde først ${navn.toLowerCase()} gjeldende ${dato}.` : '')
+            );
+          })
+          .join('')
+      );
+    },
     kravet: (kravetOm: string, brevet: string) => `kravet om ${kravetOm} i ${brevet}`,
     fallerBort: (kravene: string[]) => `${stor(liste(kravene))} faller bort.`,
     avsluttet: 'Saken er avsluttet.',

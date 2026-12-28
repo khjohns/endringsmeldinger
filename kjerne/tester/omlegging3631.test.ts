@@ -80,8 +80,10 @@ describe('Tilbud og tap (OV-U154, OV-U115 punkt 5a og 25, VS-U164)', () => {
     expect(sakslinjen(u).vederlag.enighet?.venter_paa_tilbud).toEqual(
       tilfelle.venter ? ['P1'] : undefined
     );
-    if (tilfelle.navn === 'taket står igjen')
+    if (tilfelle.navn === 'taket står igjen') {
       expect(tekst(svarbrev)).toContain('Arbeidet med taket');
+      expect(tekst(aksept)).toMatch(/P1[^\n]*Arbeidet med taket/);
+    }
   });
 });
 it('godtakelsen identifiserer hvilket av to varsler innsigelsen gjelder etter byttet (VS-U146 punkt 8, 11, 12 og 15)', () => {
@@ -174,6 +176,14 @@ it('kravet selv som nytt varsel etter punkt 34.1.2 kommer fram (VS-U164, VS-U146
   expect(nytt?.join(' ').replaceAll('\u00a0', ' ')).toContain(
     'Totalentreprenøren varsler krav om justering av vederlaget etter NS 8407 punkt 34.1.2.'
   );
+});
+
+it('godtakelsen knytter første innsigelse til rett kravpost og varsel (VS-U146 punkt 13)', () => {
+  const { s, med, uten } = toPoster();
+  svarVederlag(s, { P1: med, P2: uten });
+  const brev = tekst(godta(s));
+  expect(brev).toMatch(/P1[^\n]*Betong[^\n]*6\. oktober 2026/);
+  expect(brev).not.toMatch(/P2[^\n]*innsigelsen/);
 });
 
 it('gjentatt innsigelse for P1 beholder første dato, frafall endrer bare P1 (VS-U146 punkt 12 og 13, VS-U165)', () => {
@@ -277,14 +287,14 @@ it('beløpet for P1 forutsetter begge innsigelsene, mens P2 er uberørt (VS-U165
   expect(sakslinjen(s.u()).vederlag.enighet).toMatchObject({ beloep: 80000 });
 });
 
-it.each([undefined, 30000])('tapt krav på 125 000 kr, oppgitt beløp %s (#3631)', (beloep) => {
+it.each([undefined, 0, 30000])('tapt krav på 125 000 kr, oppgitt beløp %s (#3631)', (beloep) => {
   const s = svikt();
   forhold(s, { resultat: 'godkjent' });
   s.send('TE', vederlagskrav([FAST]));
   const brev = tekst(
     svarVederlag(
       s,
-      { P1: { ...DELVIS, ...(beloep && { hvis_for_sent: beloep }) } },
+      { P1: { ...DELVIS, ...(beloep !== undefined && { hvis_for_sent: beloep }) } },
       { hovedkrav_varslet_i_tide: false }
     )
   );
@@ -292,7 +302,10 @@ it.each([undefined, 30000])('tapt krav på 125 000 kr, oppgitt beløp %s (#3631)
   expect(sakslinjen(s.u()).vederlag.enighet?.beloep).toBe(beloep ?? 0);
   expect.soft(brev.match(/Del[^\n]*34\.1\.2[^\n]*ikke fører frem/g) ?? []).toHaveLength(1);
   expect.soft(brev).toMatch(/P1[^\n]*100 000 kr/);
-  if (beloep) {
+  if (beloep === 0) {
+    expect(aksept).toContain('Godtatt: 0 kr');
+    expect(aksept).not.toContain('Kravet er tapt');
+  } else if (beloep) {
     expect.soft(brev).toMatch(/P1[^\n]*100 000 kr\s*\*/);
     expect.soft(brev).toContain('30 000 kr');
     expect(aksept).toContain('30 000 kr');

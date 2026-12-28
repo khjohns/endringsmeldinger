@@ -502,7 +502,7 @@ describe('brevet når svaret på forholdet godtas (VS-U146 punkt 12 og 20)', () 
     [
       'innsigelsen',
       INNSIGELSE,
-      ' Totalentreprenøren godtar også byggherrens innsigelse etter punkt 32.2.',
+      ' Totalentreprenøren godtar også byggherrens innsigelse etter punkt 32.2 om at varselet kom for sent. Innsigelsen gjelder varselet i brev K201-KOE-017-01 av 2. oktober 2026.',
       'Saken er fortsatt åpen.',
     ],
     ['avslaget', AVSLAG, '', 'Saken er avsluttet.'],
@@ -520,6 +520,8 @@ describe('brevet når svaret på forholdet godtas (VS-U146 punkt 12 og 20)', () 
     s.send(...svaret(s, 'forhold', INNSIGELSE));
     const brevet = teksten(s.send(...godta(s, 'forhold')));
     expect(brevet).not.toContain('faller bort');
-    expect(brevet).toMatch(/etter punkt 32\.2\. Saken er fortsatt åpen\.$/);
+    expect(brevet).toMatch(
+      /etter punkt 32\.2 om at varselet kom for sent\. Innsigelsen gjelder varselet i brev K201-KOE-017-01 av 2\. oktober 2026\. Saken er fortsatt åpen\.$/
+    );
   });
 });

@@ -252,10 +252,14 @@ export const FORHOLDET_I_BLANKETTEN = {
     ` påberopte totalentreprenøren ${navn.toLowerCase()}.`,
   ],
   /** Det byggherren sa om forholdet i et tidligere brev, i preteritum med kilden (BL-19, MM-U50). */
-  svarteTidligere: (brevet: Blankettledd, handling: Tidligerehandling): Setning => [
+  svarteTidligere: (
+    brevet: Blankettledd,
+    handling: Tidligerehandling,
+    betinget = false
+  ): Setning => [
     'I ',
     brevet,
-    ` ${TIDLIGEREHANDLINGENE[handling]}.`,
+    ` ${TIDLIGEREHANDLINGENE[handling]}${betinget ? ' dersom innsigelsen ikke fører frem' : ''}.`,
   ],
   avslaar: (kravene: readonly string[]) => `Byggherren avslår ${kravenesOmtale(kravene)}.`,
   avslaarDerfor: (kravene: readonly string[]) =>

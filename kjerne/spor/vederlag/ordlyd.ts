@@ -385,15 +385,6 @@ export const VEDERLAGET_I_BLANKETTEN = {
   krevdIGodtakelsen: (tilbud: boolean, oppgjoeret: string, enhetspris?: string) =>
     `Krevd: ${tilbud ? 'Spesifisert tilbud, ' : ''}${oppgjoeret}${enhetspris ? `, ${enhetspris}` : ''}`,
   godtattIGodtakelsen: (oppgjoeret: string) => `Godtatt: ${oppgjoeret}`,
-  godtarInnsigelsene: (hjemlene: readonly string[]) =>
-    `Totalentreprenøren godtar ${innsigelsene(hjemlene)}.`,
-  godtarInnsigelsenMot: (
-    hjemmel: string,
-    varslene: readonly { gjelder?: string; sted: string }[]
-  ) =>
-    `Totalentreprenøren godtar ${innsigelsene([hjemmel])} mot ${liste(
-      varslene.map((v) => `varselet${v.gjelder ? ` om «${v.gjelder}»` : ''} i ${v.sted}`)
-    )}.`,
   innsigelsenGjelderAlle: 'Innsigelsen gjelder alle kravpostene.',
   aksepterIkke: 'Byggherren aksepterer ikke tilbudet.',
 

@@ -71,7 +71,6 @@ import {
   FORHOLDSSTANDPUNKTETS_ORDLYD,
   SVARET_PAA_PAABEROPELSEN,
   FORHOLDET_I_BLANKETTEN as BLANKETT,
-  type Tidligerehandling,
 } from './ordlyd.ts';
 
 export interface Forholdet {
@@ -434,7 +433,7 @@ function standpunktetTilForholdet(
 
 type Rettidighet = Extract<Standpunkt, { art: 'rettidighet' }>;
 
-const innsigelsenI = (s: Svar): Rettidighet | null => {
+export const innsigelsenI = (s: Svar): Rettidighet | null => {
   const p = standpunktet(s, 'rettidighet');
   return p && !p.iTide ? p : null;
 };
@@ -696,26 +695,19 @@ function sammendraget(
   };
 }
 
-/** Handlingene i byggherrens svar `g` på forholdet, i rekkefølgen i svaret. */
-function handlingeneI(g: Svar, j: Journalen): Tidligerehandling[] {
+/** BL-19, BL-20 og GR-U34 punkt 12. Vilkåret følger frafallet når brevet gjengir svaret. */
+function tidligereSvaret(g: Svar, b: Blankettbygger): Setning[] {
+  const kilden = b.brevetMed(g.id);
+  if (!kilden) return [];
+  const j = b.t.j;
+  const handling = medPaalegget(standpunktetTilForholdet(g, j).tilfellet, g, j);
   const mener = detByggherrenMener(g);
+  const innsigelse = mener && grunnerFraForholdet(g, g.beslutningsgrunnlag).includes('prekludert');
   return [
-    ...(mener && grunnerFraForholdet(g, g.beslutningsgrunnlag).includes('prekludert')
-      ? [mener]
-      : []),
-    medPaalegget(standpunktetTilForholdet(g, j).tilfellet, g, j),
+    ...(innsigelse ? [BLANKETT.svarteTidligere(kilden, mener)] : []),
+    BLANKETT.svarteTidligere(kilden, handling, handling === 'frafall' && !!innsigelse),
   ];
 }
-
-/**
- * Setningene om det byggherren svarte i et tidligere brev, med kilden (BL-19, BL-20).
- * Finnes ikke kilden, står setningen ikke i brevet.
- */
-const tidligereSvaret = (g: Svar, b: Blankettbygger): Setning[] =>
-  handlingeneI(g, b.t.j).flatMap((h) => {
-    const kilden = b.brevetMed(g.id);
-    return kilden ? [BLANKETT.svarteTidligere(kilden, h)] : [];
-  });
 
 /** Sporene der svarene tar stilling til kravet, og ikke bare til varselet (VS-U96 punkt 39). */
 const kravsporeneBesvartI = (svarene: readonly Svar[], j: Journalen): Kravspor[] =>

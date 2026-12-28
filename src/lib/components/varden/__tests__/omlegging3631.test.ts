@@ -9,6 +9,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   forhold,
   svarMedForhold,
+  varselbytte,
+  svarVederlag,
   svikt,
   FAST,
   DELVIS,
@@ -60,6 +62,7 @@ describe('Samme tilbudsforløp som kjernen (OV-U115 punkt 5a og 25, OV-U154)', (
       .replaceAll('\u00a0', ' ');
     expect(linjene).toContain('100 000 kr');
     expect(linjene.includes('P1 venter på tilbud')).toBe(tilfelle.venter);
+    expect(linjene.includes('Arbeidet med taket')).toBe(tilfelle.navn === 'taket står igjen');
   });
   it.each(TILBUDSTILFELLER)('$navn: svar og enighet i rapporten', (tilfelle) => {
     const { s } = tilbudsforloep(tilfelle);
@@ -187,6 +190,58 @@ it('avkrysningsvalget for dokumentvarselet har rettet dato (VS-U146 punkt 10, 11
   expect(transport).toBeDefined();
   expect(transport.parentElement?.textContent).toMatch(/3\. okt/);
 });
+
+it.each(['Betong', 'Armering'] as const)(
+  'Når du sender knytter innsigelsen til varselet om %s etter byttet (VS-U146)',
+  (mot) => {
+    const { s } = varselbytte(mot);
+    const u = s.u();
+    godta(s);
+    const v = s.u().spor.vederlag;
+    const brev = brevene(u).find((b) => b.id === v.gjeldendeSvar!.dokument)!;
+    const tekst = vederlagetIAksepten(u, v.enighet, v.krav, brev).join(' ');
+    expect(tekst).toContain(mot);
+    expect(tekst).not.toContain(mot === 'Betong' ? 'Armering' : 'Betong');
+  }
+);
+
+it('Når du sender viser avslag på regningsarbeid uten å oppgi et beløp (VS-U146 punkt 15)', () => {
+  const s = paaberopt();
+  s.send('TE', vederlagskrav([REGNING]));
+  svarVederlag(s, { P1: { aksepterer: false, varslet_i_tide: true } });
+  const u = s.u();
+  godta(s);
+  const v = s.u().spor.vederlag;
+  const brev = brevene(u).find((b) => b.id === v.gjeldendeSvar!.dokument)!;
+  const tekst = vederlagetIAksepten(u, v.enighet, v.krav, brev).join(' ');
+  expect(tekst).toMatch(/P1.*avslått/);
+  expect(tekst).not.toMatch(/0\s*kr|tapt/);
+});
+
+it.each([undefined, 0, 30000])(
+  'Når du sender skiller tap fra et oppgitt beløp på %s kr (#3631)',
+  (tall) => {
+    const s = svikt();
+    s.send('TE', vederlagskrav([FAST]));
+    svarVederlag(
+      s,
+      { P1: { ...DELVIS, ...(tall === undefined ? {} : { hvis_for_sent: tall }) } },
+      { hovedkrav_varslet_i_tide: false }
+    );
+    const foer = s.u();
+    godta(s);
+    const v = s.u().spor.vederlag;
+    const brev = brevene(foer).find((b) => b.id === v.gjeldendeSvar!.dokument)!;
+    const tekst = vederlagetIAksepten(foer, v.enighet, v.krav, brev)
+      .join(' ')
+      .replaceAll('\u00a0', ' ');
+    expect(tekst).toContain(
+      tall === undefined ? 'Kravet i P1 er tapt' : tall === 0 ? '0 kr' : '30 000 kr'
+    );
+    expect(tekst.includes('tapt')).toBe(tall === undefined);
+    if (tall === undefined) expect(tekst).not.toContain('0 kr');
+  }
+);
 
 it('Når du sender sier at eneste kravpost venter på tilbud (OV-U115 punkt 5a og 25, OV-U154)', () => {
   const { s } = tilbudsforloep(TILBUDSTILFELLER[3]!, false);
@@ -352,6 +407,9 @@ for (const resultat of ['godkjent', 'ubesvart', 'avslaatt', 'for_sent']) {
     const aksept = vederlagetIAksepten(u, v.enighet, v.krav, brev)
       .join(' ')
       .replaceAll('\u00a0', ' ');
+    expect
+      .soft(aksept.match(/forholdet gir grunnlag for kravet/gi) ?? [])
+      .toHaveLength(betinget ? 1 : 0);
     if (iTide) expect(aksept).toContain('100 000 kr');
     else {
       expect.soft(aksept).toMatch(/tapt/i);
