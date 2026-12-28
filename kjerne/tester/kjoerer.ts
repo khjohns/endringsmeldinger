@@ -33,6 +33,7 @@ import { maaGodkjennes } from '../kommandoer/godkjenning.ts';
 import { kraveneErAvgjort } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { kanInngaaIEo } from '../utledning/predikater.ts';
+import { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
 import { forlengelseneISaken } from '../spor/frist/utledning.ts';
 import { forseringKanVelges, visning } from '../utledning/visning.ts';
 import { svarenePaaKravpostene, vederlagsvarsleneI } from '../spor/vederlag/format.ts';
@@ -50,7 +51,7 @@ import {
   type Handling,
 } from './klient.ts';
 import type { Kommando } from '../kommandoer/kommando.ts';
-import { type Dokumentpunkt, type Journalrad, type Relasjonsart, type Sakskode } from '../typer.ts';
+import type { Dokumentpunkt, Journalrad, Relasjonsart, Sakskode, Svar } from '../typer.ts';
 import { utstedelse, type LestKoeSak } from '../kommandoer/endringsordre.ts';
 import { kraveneISaken } from '../kommandoer/poster.ts';
 import { henvisningsrad } from '../kommandoer/henvisning.ts';
@@ -838,6 +839,18 @@ const fjernet = (sti: string): never => {
 /** Et dokument med et krav eller et svar står ikke i rekken (OV-U150 punkt 1), så ingen er utenfor den. */
 const UTENFOR_REKKEN: string[] = [];
 
+// MM-U79 og OV-U155: behold brevets rekkefølge og vilkår for hver kravpost.
+function vederlagsoppgjoer(svar: Svar) {
+  return svarenePaaKravpostene(svar).map(({ gjelder, innsigelser, godtatt, ledd }) => ({
+    gjelder,
+    innsigelser: innsigelser.map((p) =>
+      p.art === 'rettidighet' ? { hjemmel: p.hjemmel, gjelder: p.gjelder, mener: p.mener } : p
+    ),
+    godtatt,
+    ledd,
+  }));
+}
+
 export function les(sti: string, u: Utledning, k: Kjoering): unknown {
   const [hode, ...hale] = sti.split('.');
   const id = (navn: string) => k.navn.id(navn);
@@ -875,18 +888,10 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
         return s.maatteForstaa?.[0]?.dager ?? null;
       return s ? (s as Record<string, unknown>)[hale[2]] : null;
     }
+    case 'grunner_fra_forholdet':
+      return grunnerFraForholdet(svaretSomSendt());
     case 'vederlagsoppgjoer':
-      // MM-U79 og OV-U155: behold brevets rekkefølge og vilkår for hver kravpost.
-      return svarenePaaKravpostene(svaretSomSendt()).map(
-        ({ gjelder, innsigelser, godtatt, ledd }) => ({
-          gjelder,
-          innsigelser: innsigelser.map((p) =>
-            p.art === 'rettidighet' ? { hjemmel: p.hjemmel, gjelder: p.gjelder, mener: p.mener } : p
-          ),
-          godtatt,
-          ledd,
-        })
-      );
+      return vederlagsoppgjoer(svaretSomSendt());
     case 'virkning':
       return svar().virkninger?.find((p) => p.art === hale[1])?.virkning ?? null;
     case 'annet_varsel':
@@ -900,6 +905,12 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
       const e = slikDenVises(u).spor[hale[0] as 'forhold'].enighet;
       if (hale.length === 1 || e === null) return e === null ? null : 'finnes';
       const felt = hale[1];
+      // MM-U50 punkt 13 og 14: følg svaret som ble godtatt, også etter en revisjon.
+      if (hale[0] === 'vederlag' && felt === 'oppgjoer') {
+        const godtatt = u.svar[e.grunnlag.svar]?.svar;
+        if (!godtatt) throw new Forutsetning(`${sti}: svaret i enigheten finnes ikke`);
+        return vederlagsoppgjoer(godtatt);
+      }
       // KA-U74: dagene står per frist, og bevis-sakene har én frist.
       if (felt === 'utfall' && hale[2] === 'dager')
         return e.grunnlag.utfall.frister?.[0]?.dager ?? null;
