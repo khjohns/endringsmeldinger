@@ -1,7 +1,5 @@
 import { kroner } from '#kjerne/frosset/tekst.ts';
 import type { MenerOmVarselet, Standpunkt } from '#kjerne/typer.ts';
-import { beloep } from '#kjerne/regler/beloep.ts';
-import { erBeloepetGodkjentFullt } from '#kjerne/regler/vederlag.ts';
 import type { Svarlaget } from '../svarlagene';
 import type { Posten } from '../vederlagsoversikt';
 import { FRISTEN } from './fristen';
@@ -38,7 +36,7 @@ function bareNoenAvVarslene(
   s: Extract<Standpunkt, { art: 'rettidighet' }>,
   post: Posten | undefined
 ): string | undefined {
-  const varslene = (post?.kravpost.varsler ?? []).filter((v) => v.hjemmel === s.hjemmel);
+  const varslene = (post?.besvart?.post.varsler ?? []).filter((v) => v.hjemmel === s.hjemmel);
   const mot = varslene.filter((v) => s.motVarslene?.includes(v.id));
   if (!s.motVarslene || mot.length === varslene.length) return undefined;
   return `Innsigelsen gjelder bare ${oppramset(
@@ -48,13 +46,6 @@ function bareNoenAvVarslene(
         : `varselet om «${v.gjelder}»`
     )
   )}`;
-}
-
-/** Resultatet for posten, ikke for svaret samlet, som i brevet (kjerne/spor/vederlag/tekst.ts). */
-function delvisGodkjent(krevd: number | null, godkjent: Parameters<typeof beloep>[0]): boolean {
-  const k = krevd === null ? null : beloep(krevd);
-  const g = beloep(godkjent);
-  return k !== null && g !== null && g > 0n && !erBeloepetGodkjentFullt(k, g);
 }
 
 /** Oppgjørsformen byggherren mener, når TEs oppgjørsform ikke godtas (oppdragsgiver 03.12, #2584). */
@@ -90,6 +81,7 @@ const standpunktrad = haerdet(
         };
       }
       case 'oppgjoersform':
+        if (post?.oppgjoersform === 'regningsarbeid' && s.aksepterer) return null;
         return {
           tema: `Oppgjørsform${forPosten}`,
           standpunkt: s.aksepterer
@@ -113,13 +105,14 @@ const standpunktrad = haerdet(
           standpunkt: s.godtar ? 'Godtatt' : 'Bestridt',
         };
       case 'beloep': {
-        if (!post || s.godkjent === undefined) return null;
+        if (!post || post.godkjent === null || post.godkjent !== s.godkjent) return null;
         return {
           tema: post.navn,
           standpunkt: kroner(s.godkjent),
-          merknad: delvisGodkjent(post.krevd, s.godkjent)
-            ? `Delvis godkjent av ${kroner(post.krevd!)}`
-            : undefined,
+          merknad:
+            post.besvart?.beloepsresultat === 'delvis_godkjent'
+              ? `Delvis godkjent av ${kroner(post.krevd!)}`
+              : undefined,
         };
       }
       case 'hindring':
@@ -148,7 +141,10 @@ const standpunktrad = haerdet(
   }
 );
 
-export function standpunktlisten(lag: Svarlaget, poster: readonly Posten[]): Standpunktrad[] {
+export function standpunktlisten(
+  lag: Pick<Svarlaget, 'standpunkter' | 'grunner'>,
+  poster: readonly Posten[]
+): Standpunktrad[] {
   return [
     ...lag.grunner.map(({ grunn, brev }) => ({
       tema: `Forholdet, ${brevref(brev)}`,

@@ -5,13 +5,7 @@ import {
   vederlagsvarsleneI,
 } from '#kjerne/spor/vederlag/format.ts';
 import { postenISvaret, posteneUtenFastBeloep } from '#kjerne/spor/vederlag/tekst.ts';
-import {
-  lageneISvaret,
-  vilkaaretFor,
-  type Innsigelsen,
-  type Svarlaget,
-  type Vilkaaret,
-} from './svarlagene';
+import { lageneISvaret, vilkaaretFor, type Innsigelsen, type Vilkaaret } from './svarlagene';
 import { kravetOgSvaretIFristen } from './fristoversikt';
 import { kravetOgSvaret } from './vederlagsoversikt';
 
@@ -23,6 +17,7 @@ import { kravetOgSvaret } from './vederlagsoversikt';
  */
 
 import { omtalen, omtalenAvDokumentet } from '#kjerne/frosset/brevdeler.ts';
+import { oppramset } from './tekster/format';
 import { svaretGjelder } from '#kjerne/frosset/brevtittel.ts';
 import {
   datoenIPaaberopelsen,
@@ -407,7 +402,14 @@ function lesBrevene(u: Utledning): Brevet[] {
         vedlegg: d.dokumentasjon.map(({ vedlegg_id, filnavn }) => ({ vedlegg_id, filnavn })),
         varselhjemler: d.utsagn.flatMap((x) => (x.art === 'varsel' ? [x.hjemmel] : [])),
         svarPaaVarselet: Object.fromEntries(
-          d.svar.filter((s) => varselsvar.has(s.id)).map((s) => [s.spor, svaretGjelder(s).del])
+          SPOR.flatMap((spor) => {
+            const navn = new Set(
+              d.svar
+                .filter((s) => s.spor === spor && varselsvar.has(s.id))
+                .map((s) => svaretGjelder(s).del)
+            );
+            return navn.size ? [[spor, oppramset([...navn])]] : [];
+          })
         ),
         ...UTEN_DOKUMENT,
       },
@@ -1275,19 +1277,6 @@ const lagraden = (l: Lagraden): Lagraden => ({
   tall: l.tall,
 });
 
-/**
- * Vilkåret for beløpet i et lag i vederlaget. Rammer innsigelsen bare noen av kravpostene, står vilkåret
- * ved standpunktene (LV-U85 punkt 8), men summen har postene med og forutsetter det samme.
- */
-function vilkaaretForSummen(l: Svarlaget): Vilkaaret {
-  if (l.vilkaar.length) return l;
-  const egne = l.standpunkter.flatMap((x) => (x.vilkaar ? [x.vilkaar] : []));
-  return {
-    vilkaar: [...new Set(egne.flatMap((v) => v.vilkaar))],
-    heller: egne.some((v) => v.heller),
-  };
-}
-
 export function tilknyttetKrav(u: Utledning, spor: 'vederlag' | 'frist'): TilknyttetKrav {
   const alle = brevene(u);
   const s = slikDenVises(u).spor[spor];
@@ -1313,14 +1302,11 @@ export function tilknyttetKrav(u: Utledning, spor: 'vederlag' | 'frist'): Tilkny
       svaret:
         k?.svarbrev && svar
           ? {
-              // Uten et beløp for noen post har svaret ikke et tall i laget (KA-U72).
-              lagene: svar.standpunkter.some((x) => x.art === 'beloep' && x.godkjent !== undefined)
-                ? k.lagene.flatMap((l) =>
-                    l.beloep === null
-                      ? []
-                      : [lagraden({ ...l, ...vilkaaretForSummen(l), tall: l.beloep })]
-                  )
-                : [],
+              // Den samme summen og det samme vilkåret som i «Kravet og svaret» (#3631).
+              lagene:
+                k.godkjent === null
+                  ? []
+                  : [{ tall: k.godkjent, vilkaar: k.vilkaar, heller: false, etikett: null }],
               forAlle: [],
               utenFast: utenFastBeloep(svar.standpunkter).size,
               brev: ref(k.svarbrev),

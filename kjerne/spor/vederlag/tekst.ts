@@ -985,7 +985,7 @@ function hovedvarseletsDel(sammenhengen: Svarsammenhengen, utfall: Postsvar[]): 
     (x): x is Rettidighet => x.art === 'rettidighet' && x.hjemmel === '34.1.2'
   );
   if (!p) return null;
-  const unntatt = utfall.some((x) => !x.ledd[0]!.foererFram.includes('34.1.2'));
+  const unntatt = utfall.some((x) => !harTapsledd(x));
   const noeStaar = unntatt || utfall.some((x) => !x.tapt && x.ledd[0]!.beloep !== 0);
   const medUnntak = utfall.some((x) => !x.tapt);
   const kravet = p.iTide ? null : b.kravetSvaretIkkeGjelder(s);
@@ -1275,7 +1275,18 @@ export function godtakelsenIVederlaget(
   });
 }
 
+function harTapsledd(svar: Postsvar) {
+  return svar.ledd[0]!.foererFram.includes('34.1.2');
+}
+
 /** MM-U79 og #3631. Oversikten viser det første leddet som ikke forutsetter tap. */
+export function hovedleddet(svar: Postsvar, medInnsigelse: boolean) {
+  const vedTap = harTapsledd(svar);
+  const hoved = svar.ledd[vedTap ? 1 : 0]!;
+  const unntak = svar.ledd.filter((l) => l !== hoved && l.oppgjoer?.form !== 'tapt');
+  return { unntatt: medInnsigelse && !vedTap, hoved, unntak };
+}
+
 function postsvaret(
   p: PostenIOversikten,
   sammenhengen: Svarsammenhengen,
@@ -1286,9 +1297,7 @@ function postsvaret(
   const standpunkter = s.standpunkter.filter(
     (x) => postenSomStandpunktetGjelder(x) === postenId(p)
   );
-  const vedTap = svar.ledd[0]!.foererFram.includes('34.1.2');
-  const unntatt = medInnsigelse && !vedTap;
-  const hoved = svar.ledd[vedTap ? 1 : 0]!;
+  const { unntatt, hoved, unntak: andreLedd } = hovedleddet(svar, medInnsigelse);
   const kreverTilbud = standpunkter.some((x) => x.art === 'oppgjoersform' && x.kreverTilbud);
   const oppgjoer = (l: Vederlagsledd) => {
     if (!l.oppgjoer) return kroner(l.beloep);
@@ -1307,8 +1316,7 @@ function postsvaret(
     (x): x is Rettidighet => x.art === 'rettidighet' && x.hjemmel === '34.1.3'
   );
   const unntak: Blankettradrute[] = unntatt ? [felt(ledd(BLANKETT.unntatt))] : [];
-  for (const l of svar.ledd) {
-    if (l === hoved || l.oppgjoer?.form === 'tapt') continue;
+  for (const l of andreLedd) {
     const foran = l.foererIkkeFram.filter((v) => v !== '34.1.2');
     const hvis =
       foran.length === 1 &&
@@ -1376,7 +1384,29 @@ function postsvaret(
   };
 }
 
-/** Standpunktene med forutsetningene og begrunnelsen for hver innsigelse. */
+/** Standpunktene med vilkårene som gjelder bare denne posten (LV-U107). */
+export function standpunkteneMedVilkaar(s: Svar, standpunkter: readonly Standpunkt[]) {
+  const lagetFor = (x: Standpunkt) => laget(virkningen(s.beslutningsgrunnlag.virkninger, x.id));
+  const foran: Postinnsigelse[] = [];
+  return standpunkter.map((x) => {
+    const lag = lagetFor(x);
+    // Avslaget står alt i standpunktet til oppgjørsformen.
+    if (
+      x.art === 'beloep' ||
+      (x.art === 'justering' &&
+        !x.godtar &&
+        standpunkter.some((y) => y.art === 'oppgjoersform' && menerUtenJustering(y)))
+    )
+      return { x, egne: [], utelatt: true } as const;
+    // Innsigelsen etter punkt 34.3.3 uten eget ledd (arbeidsvalg 6 i #3560) gjelder fortsatt bare enhetspriser.
+    const utenLedd = x.art === 'rettidighet' && x.hjemmel === '34.3.3' && !x.iTide && lag === null;
+    const egne = foran.filter((i) => utenLedd || (lag !== null && lag > i.lag));
+    const vilkaar = vilkaaretFra(x);
+    if (vilkaar && lag !== null) foran.push({ vilkaar, lag });
+    return { x, egne, utelatt: false } as const;
+  });
+}
+
 function standpunktsrutene(
   standpunkter: readonly Standpunkt[],
   navn: string | null,
@@ -1384,23 +1414,10 @@ function standpunktsrutene(
   sammenhengen: Svarsammenhengen
 ): { x: Standpunkt; ruter: Blankettradrute[] }[] {
   const { s, felles, b } = sammenhengen;
-  const lagetFor = (x: Standpunkt) => laget(virkningen(s.beslutningsgrunnlag.virkninger, x.id));
-  const foran: Postinnsigelse[] = [];
   // Innsigelsen har sin egen begrunnelse når posten også har et tall under den (P4 i eksempel 2).
   const medTall = standpunkter.some((x) => x.art === 'beloep' && x.godkjent !== undefined);
-  return standpunkter.map((x) => {
-    const lag = lagetFor(x);
-    // Avslaget står alt i standpunktet til oppgjørsformen.
-    if (
-      x.art === 'justering' &&
-      !x.godtar &&
-      standpunkter.some((y) => y.art === 'oppgjoersform' && menerUtenJustering(y))
-    )
-      return { x, ruter: [] };
-    // Innsigelsen etter punkt 34.3.3 uten eget ledd (arbeidsvalg 6 i #3560) gjelder fortsatt bare enhetspriser.
-    const utenLedd = x.art === 'rettidighet' && x.hjemmel === '34.3.3' && !x.iTide && lag === null;
-    const egne = foran.filter((i) => utenLedd || (lag !== null && lag > i.lag));
-    if (x.art === 'beloep') return { x, ruter: [] };
+  return standpunkteneMedVilkaar(s, standpunkter).map(({ x, egne, utelatt }) => {
+    if (utelatt) return { x, ruter: [] };
     const rutene = sammenhengen.fellesVarsler?.has(x.id)
       ? []
       : standpunktsruten(x, navn, felles.length + egne.length > 0, sammenhengen);
@@ -1410,8 +1427,6 @@ function standpunktsrutene(
       ruter[0] = { ...ruter[0], tekst: [...ruter[0].tekst, ...ledd(forutsetter)] };
     if (medTall && rutene.length && x.art === 'rettidighet' && x.hjemmel === '34.1.3')
       ruter.push(...b.begrunnelse(s.id, innsigelsesnoekkel(noekkel, x.hjemmel)));
-    const vilkaar = vilkaaretFra(x);
-    if (vilkaar && lag !== null) foran.push({ vilkaar, lag });
     return { x, ruter };
   });
 }

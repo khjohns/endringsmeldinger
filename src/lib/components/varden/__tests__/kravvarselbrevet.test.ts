@@ -11,7 +11,12 @@ import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { toEnhetsprisvarsler, postene } from '#kjerne/tester/omleggingsforloep.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
-import { varsleneSomKanVelgesEtter } from '#lib/kjernesak/vederlagskrav.ts';
+import {
+  svaretGjelderVarselet,
+  svaretGjelderEtAnnetVarsel,
+  varsleneSomKanVelgesEtter,
+} from '#lib/kjernesak/vederlagskrav.ts';
+import { kravetOgSvaret } from '../vederlagsoversikt';
 import { ikkeSendtSomBrev } from '../dokumentlista';
 import { brevene, brevITraaden, kunnskapsdatovarslene } from '../lesing';
 import { leselinjene, SKJEMA, standpunkttekst, TIDSLINJE, TRAADEN, VARSELBREVET } from '../tekster';
@@ -485,6 +490,37 @@ describe('byggherrens svar på et varsel for seg', () => {
     }
   );
 
+  it.each([false, true])(
+    'tidslinjen viser alle varslene i vederlagssvaret, to varsler %s (#3628 nr. 16)',
+    (to) => {
+      const j = skrevet(svikt, 'TE', {
+        type: 'send_varsel',
+        varsler: [GRAVING, ...(to ? [varselEtter('34.3.3')] : [])],
+      });
+      const varsler = utledJournal(j, KJERNE).journal.flatMap((d) =>
+        d.art === 'dokument' ? d.dokument.utsagn.filter((x) => x.art === 'varsel') : []
+      );
+      expect(varsler).toHaveLength(to ? 2 : 1);
+      const besvart = skrevet(j, 'BH', {
+        type: 'brev',
+        svar: varsler.map((v) => ({
+          spor: 'vederlag',
+          gjelder: v.id,
+          regelversjon: KJERNE.regler.versjon,
+          vurderinger: {
+            varslet_i_tide: false,
+            ...(v.art === 'varsel' && v.hjemmel === '34.3.3' ? { godtar_justering: true } : {}),
+          },
+          resultat: {},
+        })),
+      });
+      const brevet = brevene(utledJournal(besvart, KJERNE)).at(-1)!;
+      expect(TIDSLINJE.hva(brevet)).toBe(
+        'Svar på varselet om regningsarbeid' +
+          (to ? ' og varselet om justering av enhetsprisene' : '')
+      );
+    }
+  );
   it('brevtråden og tidslinja nevner begge varslene når brevet svarer på ett i vederlaget og ett i fristen (#2481)', () => {
     const j = varslet(varslet(svikt, GRAVING), { hjemmel: '33.4' });
     const id = (hjemmel: string) =>
@@ -523,6 +559,21 @@ describe('det korte brevet i visningen (VS-U146 punkt 11)', () => {
     const u = utledJournal(j, KJERNE);
     return ikkeSendtSomBrev(u, brevene(u), 'vederlag');
   };
+
+  it('kravoppsummeringen viser varselet da byggherren svarte (#3628 nr. 12)', () => {
+    for (const j of [foer, byttet]) {
+      const u = utledJournal(besvart(j), KJERNE);
+      const k = kravetOgSvaret(u, brevene(u))!;
+      const svar = u.spor.vederlag.gjeldendeSvar!;
+      expect(svaretGjelderVarselet(u, svar, varselet(foer).id)).toBe(j === foer);
+      expect(svaretGjelderVarselet(u, svar, varselet(byttet).id)).toBe(j === byttet);
+      expect(
+        svaretGjelderEtAnnetVarsel(u, svar, varselet(byttet).id, [k.poster[0]!.kravpost.id])
+      ).toBe(j === foer);
+      expect(k.poster[0]!.kravpost.varsler![0]!.id).toBe(varselet(j).id);
+      expect(k.poster[0]!.besvart?.post.varsler![0]!.id).toBe(varselet(j).id);
+    }
+  });
 
   it('byttet og rettingen av datoen står i brevtråden for vederlaget', () => {
     const rettet = skrevet(byttet, 'TE', {

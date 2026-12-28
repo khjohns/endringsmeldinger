@@ -14,7 +14,6 @@ import type { InnsigelseIFristen } from '#kjerne/spor/frist/format.ts';
 import {
   kravposterI,
   rammerKravposten,
-  stedetForVarselet,
   type InnsigelseIVederlaget,
 } from '#kjerne/spor/vederlag/format.ts';
 import type { PostenISvaret } from '#kjerne/frosset/brevdeler.ts';
@@ -22,7 +21,8 @@ import { postenISvaret } from '#kjerne/spor/vederlag/tekst.ts';
 import type { Avsnitt, MenerOmVarselet, Standpunkt, Standpunktsart, Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { alleKravene } from '#lib/kjernesak/kontekst.svelte.ts';
-import type { Brevet, Brevref } from './lesing';
+import { kjentVederlagsvarsel } from '#lib/kjernesak/vederlagskrav.ts';
+import { brevetMedDatoen, type Brevet, type Brevref } from './lesing';
 
 /**
  * En innsigelse et senere lag bygger på. `gjelder` er kravposten et varsel etter § 34.3.3 eller
@@ -138,6 +138,28 @@ export function vilkaaretFor(
   return null;
 }
 
+/** Varslene slik de sto da byggherren svarte, også etter et bytte (VS-U146 punkt 11–13). */
+export function varselbrevVedSvaret(
+  u: Utledning,
+  svar: Svar,
+  x: Extract<Standpunkt, { art: 'rettidighet' }>,
+  alle: Brevet[]
+) {
+  if (x.mener === 'mangler') return null;
+  const treff = (u.varsleneVedSvaret[svar.id] ?? []).filter(
+    (v) =>
+      v.hjemmel === x.hjemmel &&
+      (v.post === null || v.post === x.gjelder) &&
+      (!x.motVarslene || x.motVarslene.includes(v.varselId ?? v.varsel))
+  );
+  if (treff.length !== 1) return null;
+  const v = treff[0]!;
+  const sted =
+    kjentVederlagsvarsel(u, v.varselId ?? v.varsel)?.sted ?? u.elementer[v.varsel]?.hendelse;
+  const b = alle.find((b) => b.id === sted);
+  return b && v.sendt ? brevetMedDatoen(b, v.sendt) : (b ?? null);
+}
+
 /**
  * Lagene i svaret: grunnene fra svaret på forholdet først, og så lagene i sporet (OV-U73, HF-U34).
  * `sporlag` er antallet lag i utregningen for sporet, og `utenom` standpunktet med beløpet eller
@@ -172,15 +194,10 @@ export function lageneISvaret(
   const kravene = alleKravene(u, svar.spor);
   const krav = kravene.find((k) => k.id === svar.gjelder);
   const kravposter = svar.spor === 'vederlag' && krav ? kravposterI(krav) : [];
-  // Påberopelsen gjelder et krav eller et varsel i sporet, eller en kravpost som bygger på ett varsel
-  // etter bestemmelsen (VS-U146 punkt 9); brevet er det kravet eller varselet står i.
-  const paaberopt = ({ gjelder, hjemmel, mener }: Extract<Standpunkt, { art: 'rettidighet' }>) => {
+  const paaberopt = (x: Extract<Standpunkt, { art: 'rettidighet' }>) => {
+    if (svar.spor === 'vederlag') return varselbrevVedSvaret(u, svar, x, alle);
+    const { gjelder, mener } = x;
     if (mener === 'mangler') return null;
-    const post = kravposter.find((p) => p.id === gjelder);
-    if (post) {
-      const varslene = (post.varsler ?? []).filter((v) => v.hjemmel === hjemmel);
-      return varslene.length === 1 ? brev(stedetForVarselet(varslene[0]!)) : null;
-    }
     const k = kravene.find((x) => x.id === gjelder);
     if (k) return brev(k.dokument);
     const h = u.journal.find(

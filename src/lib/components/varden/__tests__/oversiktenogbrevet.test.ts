@@ -1,5 +1,5 @@
 /**
- * Beløpet per post i hvert lag i vederlagsoversikten mot beløpene i det frosne
+ * Beløpet ved hver post i vederlagsoversikten mot beløpet i det frosne
  * svarbrevet (#2823): MM-U50, OV-U31, VS-U165, OV-U115 og oppdragsgiver 03.12 i #2584.
  */
 
@@ -15,7 +15,7 @@ import { testklokke } from '#kjerne/tester/testmiljoe.ts';
 import { brevene } from '#lib/components/varden/lesing.ts';
 import { kravetOgSvaret, type KravetOgSvaret } from '#lib/components/varden/vederlagsoversikt.ts';
 
-/** Stegene i startjournalen for BF-44: tre lag. */
+/** Stegene i startjournalen for BF-44: to innsigelser. */
 const BF44 = JSON.parse(readFileSync('docs/domenetabell/brukerforlop/BF-44.json', 'utf8')) as {
   steg: Handling[];
 };
@@ -34,12 +34,10 @@ async function oversikten(steg: Handling[]): Promise<KravetOgSvaret> {
   return kravetOgSvaret(u, brevene(u))!;
 }
 
-/** En celle uten beløp: oppgjørsformen, eller at posten ikke er med i laget. */
+/** Oppgjørsformen i stedet for et beløp. */
 const UTEN_BELOEP = 'uten beløp';
 
-const utenGjentakelser = (x: readonly string[]) => x.filter((v, i) => v !== x[i - 1]);
-
-/** Beløpene for kravposten i hvert ledd, i rekkefølgen brevet har dem ved kravposten (VS-U165). */
+/** Beløpslinjen ved posten, uavhengig av tabellcellene (#3631). */
 const iBrevet = (k: KravetOgSvaret, post: string): string[] =>
   k.svarbrev!.avsnitt!.flatMap(({ oppbygning: o }) =>
     o?.art !== 'blankett'
@@ -49,23 +47,15 @@ const iBrevet = (k: KravetOgSvaret, post: string): string[] =>
           .flatMap((r) => {
             if (r.art === 'tallrad') return [tekstenILeddene(r.verdi)];
             if (r.art !== 'felt' || r.ledetekst !== 'Godkjent') return [];
-            return [/Kravet er tapt$/.test(tekstenILeddene(r.tekst)) ? kroner(0) : UTEN_BELOEP];
+            return [UTEN_BELOEP];
           })
   );
-
-/** Beløpene for kravposten i hvert ledd i oversikten. */
-const iOversikten = (k: KravetOgSvaret, post: string): string[] => {
-  const { id } = k.poster.find((p) => p.post === post)!.kravpost;
-  return k.lagene.map((l) => {
-    const beloepet = l.postbeloep.get(id);
-    return beloepet === undefined ? UTEN_BELOEP : kroner(beloepet);
-  });
-};
 
 describe('Beløpet per post i oversikten er beløpet i brevet (#2823, MM-U50, OV-U31)', () => {
   it.each([
     {
-      tilfelle: 'en post med 0 kr, uten lag',
+      verdier: [0, 50000],
+      tilfelle: 'uttrykkelig avslag på P1, uten innsigelse',
       steg: [
         PAABEROPELSE,
         krav([{ belop: 100_000 }, { belop: 50_000 }]),
@@ -79,11 +69,13 @@ describe('Beløpet per post i oversikten er beløpet i brevet (#2823, MM-U50, OV
       ],
     },
     {
-      tilfelle: 'tre lag (BF-44)',
+      verdier: [100000, 10000],
+      tilfelle: 'innsigelse mot hele kravet og unntak ved P2 (BF-44)',
       steg: BF44.steg,
     },
     {
-      tilfelle: '0 kr i lag 1 og en post etter enhetspriser i lag 2',
+      verdier: [100000, null],
+      tilfelle: 'tap og en post etter enhetspriser',
       steg: [
         PAABEROPELSE,
         krav([{ belop: 100_000 }, { oppgjoersform: 'enhetspriser' }]),
@@ -97,7 +89,8 @@ describe('Beløpet per post i oversikten er beløpet i brevet (#2823, MM-U50, OV
       ],
     },
     {
-      tilfelle: '0 kr i lag 1 og et tilbud byggherren ikke aksepterer i lag 2',
+      verdier: [100000, null],
+      tilfelle: 'tap og et tilbud byggherren ikke aksepterer',
       steg: [
         PAABEROPELSE,
         krav([{ belop: 100_000 }, { belop: 50_000 }]),
@@ -110,16 +103,20 @@ describe('Beløpet per post i oversikten er beløpet i brevet (#2823, MM-U50, OV
         }),
       ],
     },
-  ])('$tilfelle', async ({ steg }) => {
+  ])('$tilfelle', async ({ steg, verdier }) => {
     const k = await oversikten(steg);
-    expect(k.postradene.length).toBeGreaterThan(1);
-    for (const post of k.postradene) {
-      const brevet = iBrevet(k, post);
-      expect(brevet, `forutsetning: ${post} har beløp i brevet`).not.toEqual([]);
-      expect(utenGjentakelser(iOversikten(k, post))).toEqual(utenGjentakelser(brevet));
+    expect(k.postradene).toEqual(['P1', 'P2']);
+    expect(k.poster.map((p) => p.godkjent)).toEqual(verdier);
+    for (const [i, post] of k.postradene.entries()) {
+      const tall = verdier[i];
+      expect(iBrevet(k, post)).toEqual([tall == null ? UTEN_BELOEP : kroner(tall)]);
+      if (tall != null)
+        expect(k.tabell![i + 1]!.at(-1)).toBe(
+          kroner(tall) + (k.poster[i]!.unntak.length ? '*' : '')
+        );
     }
-    // Summen i tabellen er det som er godkjent hvis innsigelsene fører frem.
-    const sum = k.tabell!.at(k.postradene.length + 1);
-    if (sum) expect(sum.at(-1)).toBe(kroner(k.lagene[0]!.beloep!));
+    const sum = verdier[0]! + (verdier[1] ?? 0);
+    expect(k.godkjent).toBe(sum);
+    expect(k.tabell!.at(3)?.at(-1)).toBe(k.poster[1]!.krevd === null ? undefined : kroner(sum));
   });
 });

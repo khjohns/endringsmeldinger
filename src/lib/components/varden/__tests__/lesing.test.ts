@@ -729,13 +729,11 @@ describe('Standpunktet til varselet etter punkt 34.4 (VS-U63, #2278)', () => {
       VEDERLAGET.lagetVilkaar
     );
 
-  it('«i tide» er at byggherren gir opp innsigelsen, slik brevet sier', () => {
+  it('«i tide» uten tidligere innsigelse er ingen innsigelse (VS-U146 punkt 12)', () => {
     expect(standpunkttekst(varselet(true), false, undefined, 'P1')).toBe(
-      'Byggherren gir opp innsigelsen om at totalentreprenøren ikke varslet før arbeidet med P1 ble igangsatt (punkt 34.4)'
+      'Byggherren har ingen innsigelse mot varselet etter punkt 34.4 for P1'
     );
-    expect(linjene(varselet(true))).toEqual([
-      'Gir opp innsigelsen om at totalentreprenøren ikke varslet før arbeidet ble igangsatt (punkt 34.4)',
-    ]);
+    expect(linjene(varselet(true))).toEqual(['Ingen innsigelse mot varselet etter punkt 34.4']);
   });
 
   it('kontrollsak: innsigelsen er at totalentreprenøren ikke varslet før arbeidet ble igangsatt (LV-U109)', () => {
@@ -807,15 +805,7 @@ describe('vilkåret for et standpunkt om én kravpost (OV-U117, LV-U79, #2337)',
       )?.vilkaar,
       p1Id: p1!.id,
       p2Id: p2!.id,
-      lagene: kravetOgSvaret(u, brevene(u))!.lagene.map((l) => l.vilkaar),
-      // Vilkåret ved hvert standpunkt om justeringen i kortet, etter posten.
-      justeringene: kravetOgSvaret(u, brevene(u))!.lagene.flatMap((l) =>
-        l.standpunkter.flatMap((x) =>
-          x.standpunkt.art === 'justering'
-            ? [[x.standpunkt.gjelder === p1!.id ? 'P1' : 'P2', x.vilkaar?.vilkaar ?? []]]
-            : []
-        )
-      ),
+      kort: kravetOgSvaret(u, brevene(u))!,
     };
   }
 
@@ -826,19 +816,29 @@ describe('vilkåret for et standpunkt om én kravpost (OV-U117, LV-U79, #2337)',
 
   it('kontrollsak: vilkåret for justeringen for P1 er innsigelsen mot varselet for P1, ikke beregningsregelen for P2', async () => {
     const { p1, p1Id } = await vilkaarene();
-    expect(p1).toEqual([{ art: 'varsel', hjemmel: '34.3.3', gjelder: p1Id }]);
+    expect(p1).toEqual([{ art: 'varsel', hjemmel: '34.3.3', gjelder: p1Id, mener: 'for_sent' }]);
   });
 
-  it('vilkåret for hele laget i «Kravet og svaret» har ikke innsigelsen mot varselet for P1, som bare rammer én av postene', async () => {
-    const { lagene } = await vilkaarene();
-    expect(lagene.flat()).toEqual([]);
+  it('vilkåret for P1 står ikke i overskriften for begge postene (OV-U155)', async () => {
+    const { kort } = await vilkaarene();
+    expect(kort.vilkaar).toEqual([]);
+    expect(kort.tabell![0]!.at(-1)).not.toContain('34.3.3');
   });
 
-  it('i kortet står justeringen for P1 med innsigelsen mot varselet for P1, og justeringen for P2 uten den (OV-U117, LV-U79)', async () => {
-    const { justeringene, p1Id } = await vilkaarene();
-    expect(justeringene).toEqual([
-      ['P1', [{ art: 'varsel', hjemmel: '34.3.3', gjelder: p1Id }]],
-      ['P2', []],
+  it('kortet skiller innsigelsen mot varselet for P1 fra beregningsregelen for P2 (OV-U117, LV-U107)', async () => {
+    const { kort } = await vilkaarene();
+    const [p1, p2] = kort.poster.map((p) => p.kravpost.id);
+    expect(
+      kort.liste.standpunkter.flatMap(({ standpunkt, vilkaar }) =>
+        standpunkt.art === 'justering' ? [[standpunkt.gjelder, vilkaar?.vilkaar ?? []]] : []
+      )
+    ).toEqual([
+      [p1, [{ art: 'varsel', hjemmel: '34.3.3', gjelder: p1, mener: 'for_sent' }]],
+      [p2, []],
+    ]);
+    expect(kort.poster.map((p) => [p.post, p.besvart?.svar.ledd[0]!.foererFram])).toEqual([
+      ['P1', ['34.3.3']],
+      ['P2', ['annen']],
     ]);
   });
 
@@ -881,7 +881,9 @@ describe('vilkåret for et standpunkt om én kravpost (OV-U117, LV-U79, #2337)',
       (l) => 'standpunkt' in l && l.standpunkt.art === 'beloep' && l.vilkaar
     );
     expect(beloepene).toHaveLength(2);
-    expect(beloepene[0]!.vilkaar).toEqual([{ art: 'varsel', hjemmel: '34.1.2' }]);
+    expect(beloepene[0]!.vilkaar).toEqual([
+      { art: 'varsel', hjemmel: '34.1.2', mener: 'for_sent' },
+    ]);
     expect(beloepene[1]!.vilkaar).toBe(beloepene[0]!.vilkaar);
   });
 });

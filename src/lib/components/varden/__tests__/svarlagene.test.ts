@@ -43,7 +43,7 @@ const BF44 = JSON.parse(readFileSync('docs/domenetabell/brukerforlop/BF-44.json'
 };
 
 describe('Lagene i vederlagssvaret (#2242)', () => {
-  it('vilkåret for lagene etter innsigelsene om varselet kommer fra vederlagets predikat, også når fristens predikat ikke gir noen innsigelse (OV-U32, LV-U34)', async () => {
+  it('vilkårene ved kravpostene følger vederlagssvaret også når fristens predikat ikke gir noen innsigelse (OV-U155, LV-U107)', async () => {
     const forloep: Forloep = {
       id: 'svarlagene',
       rader: [],
@@ -58,19 +58,16 @@ describe('Lagene i vederlagssvaret (#2242)', () => {
     ).utledning();
     // Byttes etter kjøringen, så bare lesingen i visningen rammes, ikke kjernen.
     vi.mocked(innsigelsenIFristen).mockReturnValue(null);
-    const { lagene } = kravetOgSvaret(u, brevene(u))!;
-    // Innsigelsen etter punkt 34.1.3 gjelder bare den særskilte kravposten, så vilkåret står ved
-    // standpunktene til den og ikke på laget (OV-U152, OV-U117).
-    expect(lagene.map((l) => l.vilkaar)).toEqual([[], [{ art: 'varsel', hjemmel: '34.1.2' }], []]);
-    expect(lagene[2]!.standpunkter.map((x) => x.vilkaar?.vilkaar)).toEqual([
-      [{ art: 'varsel', hjemmel: '34.1.3' }],
-      [{ art: 'varsel', hjemmel: '34.1.3' }],
+    const { poster } = kravetOgSvaret(u, brevene(u))!;
+    expect(poster.map((p) => p.besvart?.svar.ledd.map((l) => l.foererIkkeFram))).toEqual([
+      [[], ['34.1.2']],
+      [[], ['34.1.2'], ['34.1.2', '34.1.3']],
     ]);
     // Punktene ved svarskjemaet leser lagene gjennom `standpunktene`.
     const svar = Object.values(u.svar).find((b) => b.svar.spor === 'vederlag')!.svar;
     expect(
       standpunktene(svar, u).flatMap((l) => ('vilkaar' in l && l.vilkaar ? [l.vilkaar] : []))
-    ).toContainEqual([{ art: 'varsel', hjemmel: '34.1.2' }]);
+    ).toContainEqual([{ art: 'varsel', hjemmel: '34.1.2', mener: 'for_sent' }]);
   });
 });
 
@@ -127,7 +124,7 @@ async function medBeregningsregel(vurdering: Record<string, unknown>) {
 }
 
 describe('Vilkåret ved posten etter en innsigelse mot beregningsregelen (svar A 24.11 i #2242)', () => {
-  it('standpunktet til justeringen står i laget etter regelen, så posten i tabellen «Per post» har vilkåret, og laget i kortet har det ikke (OV-U32, lagIKravposten)', async () => {
+  it('vilkåret for justeringen står ved posten i «Per post» (OV-U117, LV-U107)', async () => {
     const { u, k } = await medBeregningsregel({
       aksepterer: false,
       oensket_oppgjoersform: 'regningsarbeid',
@@ -136,7 +133,7 @@ describe('Vilkåret ved posten etter en innsigelse mot beregningsregelen (svar A
       godtar_justering: false,
     });
     expect(k.poster.map((p) => p.innsigelser)).toEqual([['beregningsregel']]);
-    expect(k.lagene.map((l) => l.vilkaar)).toEqual([[], []]);
+    expect(k.poster[0]!.besvart?.svar.ledd.map((l) => l.foererIkkeFram)).toEqual([[], ['annen']]);
     render(KravetOgSvaret, { k, u, alle: brevene(u) });
     const tabell = screen.getByRole('table', { name: 'Per post' });
     expect(
@@ -144,13 +141,13 @@ describe('Vilkåret ved posten etter en innsigelse mot beregningsregelen (svar A
     ).toBeTruthy();
   });
 
-  it('uten et standpunkt til posten i et senere lag har posten ikke vilkåret (kontrollsak)', async () => {
+  it('uten et senere standpunkt til posten har posten ikke vilkåret (kontrollsak)', async () => {
     const { k } = await medBeregningsregel({
       aksepterer: false,
       oensket_oppgjoersform: 'regningsarbeid',
       varslet_i_tide: true,
     });
-    expect(k.lagene).toHaveLength(1);
+    expect(k.poster[0]!.besvart?.svar.ledd).toHaveLength(1);
     expect(k.poster.map((p) => p.innsigelser)).toEqual([[]]);
   });
 });
@@ -180,12 +177,11 @@ describe('Leselinjen for en lukket kravpost med en innsigelse mot beregningsrege
       // Avslaget på justeringen går foran innsigelsen etter punkt 34.3.3 (VS-U158, VS-U160).
       'Hvis heller ikke avslaget på justeringen av enhetsprisene fører frem'
     );
-    // Laget i kortet har ikke vilkåret; det står ved posten (svar A 24.11 i #2242). Det første
-    // vilkåret på laget sier derfor ikke «heller ikke» (LV-U4 punkt 4, #2280).
-    expect(k.lagene.map((l) => [l.vilkaar.map((i) => i.art), l.heller])).toEqual([
-      [[], false],
-      [[], false],
-      [['justering'], false],
+    expect(k.poster[0]!.besvart?.svar.ledd.map((l) => l.foererIkkeFram)).toEqual([
+      [],
+      ['annen'],
+      ['annen', 'avslag'],
+      ['annen', 'avslag', '34.3.3'],
     ]);
   });
 

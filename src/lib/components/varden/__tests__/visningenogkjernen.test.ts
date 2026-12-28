@@ -69,8 +69,8 @@ describe('#2763 5: vilkåret og «heller ikke» i lagene i svaret (LV-U79, LV-U4
     const s = u.spor.vederlag.gjeldendeSvar!;
     const lagene = lageneISvaret(u, s, brevene(u), 3, null, innsigelsenIVederlaget);
     expect(lagene.map((l) => l.innsigelsene.map((x) => x.innsigelse))).toEqual([
-      [{ art: 'varsel', hjemmel: '34.1.2' }],
-      [{ art: 'varsel', hjemmel: '34.1.3' }],
+      [{ art: 'varsel', hjemmel: '34.1.2', mener: 'for_sent' }],
+      [{ art: 'varsel', hjemmel: '34.1.3', mener: 'for_sent' }],
       [],
     ]);
     // Brevet: lagslinjen nevner innsigelsene i det nærmeste laget foran som rammer standpunktet,
@@ -78,7 +78,7 @@ describe('#2763 5: vilkåret og «heller ikke» i lagene i svaret (LV-U79, LV-U4
     // Innsigelsen rammer bare den særskilte kravposten, så vilkåret står ved standpunktet (OV-U152).
     expect(lagene[2]!.vilkaar).toEqual([]);
     expect(lagene[2]!.standpunkter.map((x) => x.vilkaar)).toContainEqual({
-      vilkaar: [{ art: 'varsel', hjemmel: '34.1.3' }],
+      vilkaar: [{ art: 'varsel', hjemmel: '34.1.3', mener: 'for_sent' }],
       heller: true,
     });
   });
@@ -90,7 +90,7 @@ describe('#2763 5: vilkåret og «heller ikke» i lagene i svaret (LV-U79, LV-U4
     expect(lagene).toHaveLength(2);
     expect(lagene[1]!.vilkaar).toEqual([]);
     expect(lagene[1]!.standpunkter.map((x) => x.vilkaar)).toContainEqual({
-      vilkaar: [{ art: 'varsel', hjemmel: '34.1.3' }],
+      vilkaar: [{ art: 'varsel', hjemmel: '34.1.3', mener: 'for_sent' }],
       heller: false,
     });
   });
@@ -102,7 +102,7 @@ describe('innsigelsen etter § 34.1.3 gjelder bare den særskilte posten (OV-U22
     const s = u.spor.vederlag.gjeldendeSvar!;
     const [foerste] = lageneISvaret(u, s, brevene(u), 2, null, innsigelsenIVederlaget);
     const [i] = foerste!.innsigelsene;
-    expect(i!.innsigelse).toEqual({ art: 'varsel', hjemmel: '34.1.3' });
+    expect(i!.innsigelse).toEqual({ art: 'varsel', hjemmel: '34.1.3', mener: 'for_sent' });
     const [p1, p2] = kravposterI(u.spor.vederlag.gjeldendeKrav!);
     expect(p2!.saerskilt).toBe('produktivitet');
     expect([i!.rammer(p2!.id), i!.rammer(p1!.id)]).toEqual([true, false]);
@@ -146,38 +146,40 @@ describe('innsigelsen etter § 34.1.3 gjelder bare den særskilte posten (OV-U22
       andre.standpunkter.map((x) => x.standpunkt.art),
       'forutsetning: justeringen for kravposten og den særskilte posten står i det andre laget'
     ).toEqual(expect.arrayContaining(['justering', 'beloep']));
-    expect(andre.vilkaar).not.toContainEqual({ art: 'varsel', hjemmel: '34.1.3' });
+    expect(andre.vilkaar).not.toContainEqual({
+      art: 'varsel',
+      hjemmel: '34.1.3',
+      mener: 'for_sent',
+    });
     const post = kravposterI(u.spor.vederlag.gjeldendeKrav!).find((p) => p.saerskilt)!;
     const saerskilt = andre.standpunkter.find(
       (x) => x.standpunkt.art === 'beloep' && x.standpunkt.gjelder === post.id
     );
-    expect(saerskilt?.vilkaar?.vilkaar).toContainEqual({ art: 'varsel', hjemmel: '34.1.3' });
+    expect(saerskilt?.vilkaar?.vilkaar).toContainEqual({
+      art: 'varsel',
+      hjemmel: '34.1.3',
+      mener: 'for_sent',
+    });
   });
 });
 
-describe('#2763 8: summen per lag i kortet «Kravet og svaret» (OV-U73)', () => {
+describe('#2763 8: summen i kortet «Kravet og svaret» (OV-U73)', () => {
   it.each([true, false])(
-    'summen i det første laget er summen i tabellen i det frosne brevet, og beløpene for den særskilte kravposten står ved den (VS-U165, innsigelsen etter § 34.1.2: %s)',
+    'summen er summen i tabellen i det frosne brevet, og beløpene for den særskilte kravposten står ved den (VS-U165, innsigelsen etter § 34.1.2: %s)',
     async (hele) => {
       const u = await utledning([...MED_SAERSKILT, svaret(hele)]);
       const ko = kravetOgSvaret(u, brevene(u))!;
       const sum = ko.tabell!.at(-1)!;
-      expect(sum[0]).toBe('Sum med fast beløp hvis innsigelsene fører frem');
-      expect(kroner(ko.lagene[0]!.beloep!)).toBe(sum.at(-1));
-      const [foerste, andre, ...resten] = ko.lagene.filter(
-        (l) => l.beloep !== null && l.beloep > 0
-      );
-      expect(resten).toEqual([]);
-      // Laget der heller ikke innsigelsen etter § 34.1.3 fører frem, skiller seg i den særskilte posten.
-      const post = ko.poster.find((p) => p.kravpost.saerskilt)!.kravpost.id;
-      const utenSaerskilt = (l: typeof foerste) => l!.beloep! - l!.postbeloep.get(post)!;
-      expect(utenSaerskilt(andre)).toBe(utenSaerskilt(foerste));
-      const laast = ko.svarbrev!.avsnitt!.map((a) => a.laast).join('\n');
-      expect(
-        /^Godkjent beløp hvis (?:ingen av innsigelsene etter punkt\s34\.1\.2 og 34\.1\.3 fører|innsigelsen etter punkt\s34\.1\.3 ikke fører) frem (.+?\skr)$/mu.exec(
-          laast
-        )?.[1]
-      ).toBe(kroner(andre!.postbeloep.get(post)!));
+      expect(sum[0]).toBe('Sum med fast beløp');
+      expect(ko.godkjent).toBe(1100);
+      expect(sum.at(-1)).toBe(kroner(1100));
+      expect(ko.poster.map((p) => p.godkjent)).toEqual([1000, 100]);
+      expect(ko.poster.map((p) => p.besvart?.svar.tapt)).toEqual([hele, hele]);
+      expect(ko.poster.map((p) => p.unntak.map((t) => t.replace(/\s/g, ' ')))).toEqual([
+        [],
+        ['* 500 kr hvis varselet etter punkt 34.1.3 kom i tide.'],
+      ]);
+      expect(ko.svarbrev!.avsnitt!.map((a) => a.laast).join(' ')).toContain(kroner(500));
     }
   );
 });

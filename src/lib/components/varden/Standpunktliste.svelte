@@ -12,7 +12,8 @@
     poster = [],
     leder = false,
   }: {
-    lag: Svarlaget;
+    lag: Pick<Svarlaget, 'standpunkter' | 'grunner'> &
+      Partial<Pick<Svarlaget, 'vilkaar' | 'heller'>>;
     nivaa: 'h3' | 'h4';
     poster?: readonly Posten[];
     /** Det første laget står i fullt blekk, lagene under er dempet (skissen standpunktlisten.html). */
@@ -22,7 +23,9 @@
   const rader = $derived(standpunktlisten(lag, poster));
 </script>
 
-<svelte:element this={nivaa} class="vilkaar">{lagoverskrift(lag)}</svelte:element>
+<svelte:element this={nivaa} class="vilkaar"
+  >{lagoverskrift({ vilkaar: lag.vilkaar ?? [], heller: lag.heller ?? false })}</svelte:element
+>
 {#if rader.length}
   <dl class:leder>
     {#each rader as rad, i (i)}

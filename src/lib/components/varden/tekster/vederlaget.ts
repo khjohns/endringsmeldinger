@@ -34,6 +34,20 @@ const SAERSKILT: Record<NonNullable<Kravpost['saerskilt']>, string> = {
 export const VEDERLAGET = haerdet({
   tittel: 'Vederlagsjustering',
   kortet: 'Kravet og svaret',
+  stilling: {
+    avgjort: 'Avklart',
+    trukket: 'Trukket',
+    bortfalt: 'Falt bort',
+    venter_paa_tilbud: 'Venter på tilbud',
+    betinget: 'Betinget enighet',
+    ubesvart: '',
+    besvart: '',
+  },
+  betinget: 'Svaret gjelder bare dersom forholdet gir grunnlag for kravet.',
+  tapt: 'Kravet er tapt hvis innsigelsen fører frem.',
+
+  godkjentPaaVilkaar: (vilkaar: string) => 'Byggherren godkjenner ' + vilkaar.toLowerCase(),
+
   /** Brevene kortet leser kravet og svaret av (U-2). */
   kilde: (krav: Brevref, svar: Brevref | null) =>
     svar ? `Kravet i ${brevref(krav)} og svaret i ${brevref(svar)}` : `Kravet i ${brevref(krav)}`,

@@ -2,7 +2,7 @@
  * Siden for vederlaget etter BF-44 (#1906). Sakene kjøres gjennom kjernen i minnet med
  * testklienten, så utledningen og brevene er kjernens. Forventningene har kildene i bestillingen
  * BF-44 (U-2–U-4, U-11–U-14, D-1–D-3) og vedtakene de viser til: MM-U50 og OV-U73 for tallene som
- * i brevet, OV-U32 og LV-U4 punkt 4 for lagene, GR-U34 for forbeholdet og HF-U23 for akseptfristen.
+ * i brevet, OV-U155 og #3631 for postene, GR-U34 for forbeholdet og HF-U23 for akseptfristen.
  */
 
 import { readFileSync } from 'node:fs';
@@ -37,7 +37,7 @@ const kravetOgSvaretI = (u: Utledning) => kravetOgSvaret(u, brevene(u));
 
 afterEach(cleanup);
 
-/** Stegene i startjournalen for BF-44 (G-14): svaret med tre lag, to poster og forbeholdet. */
+/** Stegene i startjournalen for BF-44 (G-14): svaret med to innsigelser, to poster og forbeholdet. */
 const BF44 = JSON.parse(readFileSync('docs/domenetabell/brukerforlop/BF-44.json', 'utf8')) as {
   steg: Handling[];
 };
@@ -94,10 +94,33 @@ const medTabellen =
   });
 
 describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
+  it('BF-48 brev 4 har bare innsigelsen etter punkt 34.1.3 for P2 (VS-U146, #3631)', async () => {
+    const { steg } = JSON.parse(
+      readFileSync('docs/domenetabell/brukerforlop/BF-48.json', 'utf8')
+    ) as { steg: Handling[] };
+    const { u } = await vis(steg.slice(0, 4));
+    const k = kravetOgSvaretI(u)!;
+    expect(k.krevd).toBe(190000);
+    expect(k.poster.map((p) => p.godkjent)).toEqual([150000, 10000]);
+    expect(k.poster.map((p) => p.unntak.map((t) => t.replace(/\s/g, ' ')))).toEqual([
+      [],
+      ['* 30 000 kr hvis varselet etter punkt 34.1.3 kom i tide.'],
+    ]);
+    const kort = screen.getByRole('region', { name: 'Kravet og svaret' });
+    expect(
+      within(kort).getByText(/^Varselet etter pkt\. 34\.1\.2/).nextElementSibling
+    ).toHaveTextContent('Ingen innsigelse');
+    expect(
+      within(kort).getByText(/^Varselet etter pkt\. 34\.1\.3 for P2/).nextElementSibling
+    ).toHaveTextContent('For sent');
+    expect(kort).not.toHaveTextContent('Innsigelsen gjelder ikke');
+    expect(k.poster.map((p) => p.utenHovedinnsigelsen)).toEqual([false, false]);
+  });
+
   it('vederlagsoversikten leser kolonnene fra den frosne tabellen (MM-U57, OV-U73)', async () => {
     const u = await utledning(BF44.steg);
     const kontroll = kravetOgSvaretI(u)!;
-    expect(kontroll.tabell!.at(-1)![0]).toBe('Sum med fast beløp hvis innsigelsene fører frem');
+    expect(kontroll.tabell!.at(-1)![0]).toBe('Sum med fast beløp');
     const brev = brevene(u).map(
       medTabellen((t) => ({
         ...t,
@@ -122,40 +145,27 @@ describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
     expect(kravetOgSvaret(u, brev)).toMatchObject({ tabell: null, postradene: [] });
   });
 
-  it('svaret med tre lag: 0 kr prinsipalt, 110 000 kr subsidiært og 130 000 kr videre subsidiært, og brevet har det første i tabellen og alle ved kravposten (D-1, D-2, OV-U31, VS-U165)', async () => {
+  it('tabellen viser ett beløp per post og vilkåret ved summen (#3631, OV-U155)', async () => {
     const k = kravetOgSvaretI(await utledning(BF44.steg))!;
     expect(k.krevd).toBe(190000);
-    expect(k.lagene.map((l) => [l.etikett, l.beloep])).toEqual([
-      ['prinsipalt', 0],
-      ['subsidiært', 110000],
-      ['videre subsidiært', 130000],
-    ]);
-    // Tabellen i brevet har det byggherren godkjenner hvis innsigelsene fører frem, med vilkåret i cellen
-    // (LV-U107, VS-U165).
-    expect(k.tabell?.[0]).toEqual(['Kravpost', 'Krevd', 'Godkjent']);
+    expect(k.godkjent).toBe(110000);
+    expect(k.tabell?.[0]).toEqual(['Kravpost', 'Krevd', 'Hvis innsigelsen ikke fører frem']);
     expect(k.tabell?.at(-1)?.map((c) => c.replaceAll('\u00a0', ' '))).toEqual([
-      'Sum med fast beløp hvis innsigelsene fører frem',
+      'Sum med fast beløp',
       '190 000 kr',
-      '0 kr',
+      '110 000 kr',
     ]);
-    expect(k.svarbrev!.avsnitt!.map((a) => a.laast.replaceAll('\u00a0', ' ')).join('\n')).toContain(
-      'Godkjent beløp hvis ingen av innsigelsene etter punkt 34.1.2 og 34.1.3 fører frem 30 000 kr'
-    );
     expect(k.forbehold).toBe(true);
   });
 
-  it('hvert lag etter det første gjelder hvis innsigelsene i laget foran ikke fører frem (U-2, OV-U32)', async () => {
+  it('bare P2 har et annet beløp hvis også innsigelsen etter punkt 34.1.3 faller bort (LV-U107, #3631)', async () => {
     const k = kravetOgSvaretI(await utledning(BF44.steg))!;
-    expect(k.lagene.map((l) => l.vilkaar)).toEqual([
+    expect(k.poster.map((p) => p.godkjent)).toEqual([100000, 10000]);
+    expect(k.poster.map((p) => p.unntak.map((t) => t.replaceAll('\u00a0', ' ')))).toEqual([
       [],
-      [{ art: 'varsel', hjemmel: '34.1.2' }],
-      // Innsigelsen etter punkt 34.1.3 rammer bare den særskilte kravposten (LV-U85 punkt 8, OV-U152).
-      [],
+      ['* 30 000 kr hvis varselet etter punkt 34.1.3 kom i tide.'],
     ]);
-    expect(k.lagene[2]!.standpunkter.map((x) => x.vilkaar)).toContainEqual({
-      vilkaar: [{ art: 'varsel', hjemmel: '34.1.3' }],
-      heller: true,
-    });
+    expect(k.poster.map((p) => p.besvart?.svar.tapt)).toEqual([true, true]);
   });
 
   it('postene i kravet heter som i tabellen i brevet, med oppgjørsformen (U-4)', async () => {
@@ -223,24 +233,19 @@ describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
     expect(k.forbehold).toBe(false);
   });
 
-  it('avslaget av forholdet er det første laget, uten beløp, og beløpene står subsidiært (HF-U34, OV-U33)', async () => {
+  it('avslaget på forholdet gjelder hele svaret, uten eget beløp (#3631)', async () => {
     const { u } = await vis([PAABEROPELSE, FORHOLDSSVAR, ...BF44.steg.slice(1, 4)]);
     const k = kravetOgSvaretI(u)!;
-    expect(k.lagene.map((l) => [l.etikett, l.beloep])).toEqual([
-      ['prinsipalt', null],
-      ['subsidiært', 0],
-      ['videre subsidiært', 110000],
-      ['videre subsidiært', 130000],
-    ]);
-    expect(k.lagene[1]!.vilkaar.map((v) => v.art)).toEqual(['grunn']);
+    expect(k.godkjent).toBe(110000);
+    expect(k.poster.map((p) => p.godkjent)).toEqual([100000, 10000]);
     const kort = within(screen.getByRole('region', { name: 'Kravet og svaret' }));
     expect(kort.getByText('Forholdet, brev 2').nextElementSibling).toHaveTextContent('Avslått');
   });
 
-  it('før byggherren har svart, står kravet uten lag (U-4)', async () => {
+  it('før byggherren har svart, står postene ubesvart (U-4)', async () => {
     const k = kravetOgSvaretI(await utledning(BF44.steg.slice(0, 3)))!;
     expect(k.svarbrev).toBeNull();
-    expect(k.lagene).toEqual([]);
+    expect(k.poster.map((p) => p.tilstand)).toEqual(['ubesvart', 'ubesvart']);
     expect(k.krevd).toBe(190000);
   });
 
@@ -456,58 +461,47 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     const hode = kort.getByRole('heading', { name: 'Kravet og svaret' }).parentElement!;
     expect(within(hode).getByText('Kravet i brev 3 og svaret i brev 4 · eks. mva.')).toBeVisible();
     expect(kort.queryByText(/Svaret er .* lavere enn kravet/)).toBeNull();
-    const lagene = within(kort.getByRole('list', { name: 'Byggherren godkjenner' })).getAllByRole(
-      'listitem'
-    );
-    expect(lagene.map((l) => within(l).getByRole('heading', { level: 3 }).textContent)).toEqual([
-      'Byggherrens standpunkt',
-      'Hvis varselet etter punkt\u00a034.1.2 kom i tide',
-      // Vilkåret etter punkt 34.1.3 gjelder bare den særskilte kravposten (LV-U85 punkt 8, OV-U152).
-      'Byggherrens standpunkt',
-    ]);
-    const [foerste, andre, tredje] = lagene.map((l) => l.querySelector('dl')!);
-    expect(within(foerste!).getByText('Varselet etter pkt. 34.1.2, brev 2').tagName).toBe('DT');
-    expect(within(foerste!).getByText('For sent').closest('dd')).toBeTruthy();
+    expect(kort.getByRole('heading', { level: 3, name: 'Byggherrens standpunkt' })).toBeVisible();
+    const liste = within(region.querySelector('dl')!);
+    expect(liste.getByText('Varselet etter pkt. 34.1.2, brev 2').tagName).toBe('DT');
     expect(
-      within(andre!).getByText('Oppgjørsform for P1 Kravposten i bevis-saken').nextElementSibling
+      liste.getByText('Varselet etter pkt. 34.1.2, brev 2').nextElementSibling
+    ).toHaveTextContent('For sent');
+    expect(
+      liste.getByText('Oppgjørsform for P1 Kravposten i bevis-saken').nextElementSibling
     ).toHaveTextContent('Godkjent');
-    const saerskilt = within(andre!).getByText(
+    const saerskilt = liste.getByText(
       'Varselet etter pkt. 34.1.3 for P2 Den særskilte kravposten i bevis-saken, brev 3'
     );
     expect(saerskilt.nextElementSibling).toHaveTextContent('For sent');
     expect(saerskilt.nextElementSibling?.nextElementSibling).toHaveTextContent(
       'Begrenset til 10 000 kr'
     );
-    const iDetSiste = within(tredje!).getByText(
-      'P2 Den særskilte kravposten i bevis-saken'
-    ).nextElementSibling;
-    expect(iDetSiste).toHaveTextContent('30 000 kr');
-    expect(iDetSiste).toHaveTextContent(
-      'Hvis heller ikke innsigelsen om at varselet etter punkt 34.1.3 kom for sent fører frem'
-    );
+    expect(
+      kort.getByText('* 30 000 kr hvis varselet etter punkt 34.1.3 kom i tide.')
+    ).toBeVisible();
     expect(region.querySelector('dl svg')).toBeNull();
     expect(
-      lagene.map((l) => l.querySelector('.poster')?.textContent?.replaceAll('\u00a0', ' '))
+      [...region.querySelectorAll('.poster')].map((l) => l.textContent.replaceAll('\u00a0', ' '))
     ).toEqual([
-      'P1 Kravposten i bevis-saken 0 kr + P2 Den særskilte kravposten i bevis-saken 0 kr',
+      'P1 Kravposten i bevis-saken 150 000 kr + P2 Den særskilte kravposten i bevis-saken 40 000 kr',
       'P1 Kravposten i bevis-saken 100 000 kr + P2 Den særskilte kravposten i bevis-saken 10 000 kr',
-      'P1 Kravposten i bevis-saken 100 000 kr + P2 Den særskilte kravposten i bevis-saken 30 000 kr',
     ]);
-    for (const [i, verdi] of ['0 kr', '110 000 kr', '130 000 kr'].entries()) {
-      const beloep = within(lagene[i]!).getByText(verdi);
-      expect(beloep).toBeVisible();
-      expect(beloep.closest('[aria-hidden="true"]')).toBeNull();
+    expect(kort.queryByText('0 kr')).toBeNull();
+    const sum = kort.getAllByText('110 000 kr');
+    expect(sum).toHaveLength(2);
+    for (const verdi of sum) {
+      expect(verdi).toBeVisible();
+      expect(verdi.closest('[aria-hidden="true"]')).toBeNull();
     }
     const maal = [...region.querySelectorAll('.maal, .trinn')];
     expect(maal.length).toBeGreaterThan(0);
     expect(maal.every((m) => m.getAttribute('aria-hidden') === 'true')).toBe(true);
-    // Det første laget med standpunkt leder, og lagene under er dempet (#2180 R1-1, U-2). Kravet
-    // står først.
     expect(
       [...screen.getByRole('region', { name: 'Kravet og svaret' }).querySelectorAll('.lagrad')].map(
         (r) => r.classList.contains('dempet')
       )
-    ).toEqual([false, false, true, true]);
+    ).toEqual([false, false]);
     // Skalaen slutter på trinnet over kravet på 190 000 kr, som i fristen (#2180 R2-3).
     expect(
       kort
@@ -522,12 +516,11 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
           [...r.querySelectorAll('td')].map((c) => c.textContent?.replaceAll('\u00a0', ' '))
         )
     ).toEqual([
-      // U-14: tabellen som i brevet. Beløpene i de andre leddene står i lista over.
-      ['150 000', 'Hvis innsigelsen etter punkt 34.1.2 fører frem: 0 kr'],
-      ['40 000', 'Hvis innsigelsen etter punkt 34.1.2 fører frem: 0 kr'],
+      ['150 000 kr', '100 000 kr'],
+      ['40 000 kr', '10 000 kr*'],
     ]);
-    expect(within(tabell).getAllByRole('row').at(-1)?.textContent).toBe(
-      'Sum med fast beløp hvis innsigelsene fører frem190 0000'
+    expect(within(tabell).getAllByRole('row').at(-1)?.textContent?.replaceAll(' ', ' ')).toBe(
+      'Sum med fast beløp190 000 kr110 000 kr'
     );
     expect(kort.getAllByText(/gis under forutsetning av at forholdet gir grunnlag/)).toHaveLength(
       1
@@ -684,7 +677,7 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     expect(kravet).toContain('P3 Den særskilte kravposten i bevis-saken 40 000 kr');
   });
 
-  it('en post etter enhetspriser har ikke beløp under laget, heller ikke 0 kr (KA-U72, OV-U115 punkt 5)', async () => {
+  it('en post etter enhetspriser har ikke beløp i svaret, heller ikke 0 kr (KA-U72, OV-U115 punkt 5)', async () => {
     await vis([
       PAABEROPELSE,
       {
@@ -740,7 +733,7 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     );
   });
 
-  it('et tilbud byggherren ikke aksepterer, står med oppgjørsformen og ikke 0 kr i laget etter påberopelsen etter punkt 34.1.2 (#2823, #2584, MM-U50)', async () => {
+  it('et tilbud byggherren ikke aksepterer, står med oppgjørsformen og ikke 0 kr etter innsigelsen etter punkt 34.1.2 (#2823, #2584, MM-U50)', async () => {
     await vis([
       PAABEROPELSE,
       { handling: 'krav', spor: 'vederlag', kravposter: [{ belop: 150_000 }] },
@@ -755,13 +748,10 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
         ],
       } as Handling,
     ]);
-    const lagene = within(screen.getByRole('region', { name: 'Kravet og svaret' }))
-      .getAllByRole('listitem')
-      .filter((li) => li.parentElement?.classList.contains('lagene'));
-    expect(lagene).toHaveLength(2);
-    // Brevet har «Regningsarbeid» ved posten, ikke 0 kr (OV-U115).
-    expect(lagene[1]!.textContent).not.toMatch(/(^|\s)0\u00a0kr/);
-    expect(lagene[1]!.querySelector('.forklaring')?.textContent).toBe(
+    const kort = within(screen.getByRole('region', { name: 'Kravet og svaret' }));
+    expect(kort.getByText('For sent')).toBeVisible();
+    expect(kort.queryByText('0 kr')).toBeNull();
+    expect(kort.getByText(/^Byggherren aksepterer ikke/).textContent).toBe(
       'Byggherren aksepterer ikke tilbudet og mener at P1 skal gjøres opp som regningsarbeid.'
     );
   });
