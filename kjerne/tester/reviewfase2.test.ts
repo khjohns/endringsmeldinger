@@ -339,7 +339,7 @@ describe('leddene og varslene i brevet', () => {
   const fullt = { aksepterer: true, vurdering: 'godkjent' };
 
   it.each([0, 300])(
-    'siste ledd nevner alle innsigelsene foran når de to første er %i kr (VS-U165)',
+    'felles vilkår og unntak når de to første beløpene er %i kr (VS-U165, #3631)',
     (tall) => {
       const s = paaberopt();
       s.send('TE', vederlagskrav([FAST]));
@@ -354,8 +354,13 @@ describe('leddene og varslene i brevet', () => {
           },
         },
         { hovedkrav_varslet_i_tide: false }
+      ).replaceAll('\u00a0', ' ');
+      expect(brev).toMatch(/Del [^\n]*34\.1\.2[^\n]*ikke fører frem/);
+      expect(brev).toContain(`Godkjent beløp ${tall} kr`);
+      expect(brev).toContain(
+        `* ${tall} kr hvis innsigelsene etter punkt 34.1.2 og 34.1.3 fører frem`
       );
-      expect(brev).toMatch(/ingen av innsigelsene [^\n]*34.1.2 og 34.1.3 fører frem 50/);
+      expect(brev).toMatch(/\* 50 000 kr hvis varselet etter punkt 34\.1\.3 kom i tide/);
     }
   );
 

@@ -1926,7 +1926,7 @@ const beloepeneIBrevet = (brev: Journalrad, krav: Krav) => {
     a.laast.replaceAll('\u00a0', ' ').split('\n\n').filter(Boolean)
   );
   const beloepet = (x: string) => {
-    const treff = /(?:^|[^\d.])(\d{1,3}(?: \d{3})*) kr$/.exec(x);
+    const treff = /(?:^|[^\d.])(\d{1,3}(?: \d{3})*) kr(?:\*| hvis .*)?$/.exec(x);
     return treff ? [Number(treff[1]!.replaceAll(' ', ''))] : [];
   };
   const rader = avsnittene
@@ -1940,7 +1940,7 @@ const beloepeneIBrevet = (brev: Journalrad, krav: Krav) => {
     const slutt = resten.findIndex((x) => /^(P\d+\t|\d+ )/.test(x));
     const ledd = resten
       .slice(0, slutt < 0 ? undefined : slutt)
-      .filter((x) => x.startsWith('Godkjent beløp'))
+      .filter((x) => x.startsWith('Godkjent beløp') || x.startsWith('* '))
       .flatMap(beloepet);
     const iTabellen = beloepet(rader.find((r) => r[0] === p.betegnelse)!.at(-1)!);
     return [p.id, { iTabellen, ledd }];
@@ -1948,10 +1948,10 @@ const beloepeneIBrevet = (brev: Journalrad, krav: Krav) => {
   return { poster: Object.fromEntries(poster), sum };
 };
 
-/** De samme beløpene i utregningen (VS-U165): alle leddene, og det første i tabellen og summen. */
+/** De samme beløpene i utregningen (VS-U165): oppgitte tall, uten tap i tabellen og summen (#3631). */
 const beloepeneAvUtregningen = (sv: Svar) => {
   const poster = utregningIVederlaget(sv.utregning).poster.map((p) => {
-    const ledd = p.lag.flatMap((l) => (l.beloep === undefined || l.oppgjoer ? [] : [l.beloep]));
+    const ledd = p.ledd.flatMap((l) => (l.beloep === undefined ? [] : [l.beloep]));
     return [p.gjelder!, { iTabellen: ledd.slice(0, 1), ledd }] as const;
   });
   return {

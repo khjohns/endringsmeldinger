@@ -17,6 +17,7 @@ import type {
   Vederlagsvarselhjemmel,
   Kravpostvarsel,
   MenerOmVarselet,
+  Vederlagsvilkaar,
   Kravpost,
 } from '../../typer.ts';
 
@@ -139,7 +140,7 @@ const OMFATTER_IKKE = {
 };
 
 /** Det et ledd i svaret forutsetter (VS-U165, VS-U158, VS-U160). */
-export type Leddvilkaar = '34.1.2' | '34.1.3' | '34.3.3' | 'annen' | 'avslag';
+export type Leddvilkaar = Vederlagsvilkaar;
 
 const AVSLAGET: Record<'annen' | 'avslag', string> = {
   annen: 'avslaget på oppgjørsformen',
@@ -394,7 +395,6 @@ export const VEDERLAGET_I_BLANKETTEN = {
       varslene.map((v) => `varselet${v.gjelder ? ` om «${v.gjelder}»` : ''} i ${v.sted}`)
     )}.`,
   innsigelsenGjelderAlle: 'Innsigelsen gjelder alle kravpostene.',
-  innsigelsenGjelderIkkePostene: (postene: string) => `Innsigelsen gjelder ikke ${postene}.`,
   aksepterIkke: 'Byggherren aksepterer ikke tilbudet.',
 
   oppgjoer: 'Oppgjør',
@@ -439,6 +439,28 @@ export const VEDERLAGET_I_BLANKETTEN = {
     }`,
   ],
   varselFoerOppstart: 'Varsel før oppstart',
+  frafall: (foer: Blankettledd, om: Setning, mente: MenerOmVarselet, post?: string): Setning => [
+    'Byggherren gir opp innsigelsen i ',
+    foer,
+    post ? ` for ${post} mot ` : ' mot ',
+    ...om,
+    '.',
+    ...(mente === 'for_sent'
+      ? []
+      : [
+          mente === 'mangler'
+            ? ' Byggherren gjør ikke lenger gjeldende at varselet mangler.'
+            : ' Byggherren gjør ikke lenger gjeldende at varselet mangler eller kom for sent.',
+        ]),
+  ],
+  foerstGitt: (om: Setning, foer: Blankettledd, post?: string): Setning => [
+    ' Innsigelsen mot ',
+    ...om,
+    ...(post ? [` for ${post}`] : []),
+    ' ble først gjort gjeldende i ',
+    foer,
+    '.',
+  ],
   /**
    * LV-U109: standpunktet etter punkt 34.4 står uten følge. `varselet` står i et annet brev enn
    * kravet (BL-14), og `mente` er det innsigelsen i `foer` gikk ut på (VS-U146 punkt 13).
@@ -499,9 +521,21 @@ export const VEDERLAGET_I_BLANKETTEN = {
   godkjentBeloep: 'Godkjent beløp',
 
   godkjent: 'Godkjent',
-  subsidiaert: 'Subsidiært',
+  begrenses: 'at vederlagsjusteringen derfor begrenses',
+  grunnlag: 'forholdet gir grunnlag for kravet',
+  hovedforutsetningen: (medUnntak: boolean) => ({
+    foer: 'innsigelsen etter punkt 34.1.2',
+    etter: ' ikke fører frem' + (medUnntak ? ', med unntakene som står ved kravpostene' : ''),
+    hvis: 'innsigelsen etter punkt 34.1.2 ikke fører frem',
+  }),
+  iTide: 'varselet etter punkt 34.1.3 kom i tide',
+  utenTap: 'Hvis innsigelsen ikke fører frem',
+  medForbehold: 'Godkjent på vilkår',
+  paaVilkaarene: 'På vilkårene i del ',
+  seKravposten: 'Se unntaket ved kravposten.',
+  unntatt: '* Innsigelsen etter punkt 34.1.2 gjelder ikke denne kravposten.',
+  unntak: (verdi: string, hvis: string | null) => `* ${verdi}${hvis ? ' hvis ' + hvis : ''}.`,
   sum: 'Sum med fast beløp',
-  sumHvis: 'Sum med fast beløp hvis innsigelsene fører frem',
   /** Fotnoten til kolonnen når flere innsigelser må falle bort (BL-3, BL-27). */
   hvisInnsigelsene: 'Hvis innsigelsene i del ',
   ikkeFrem: ' ikke fører frem.',

@@ -51,17 +51,20 @@ import {
   utenFelt,
 } from './brevsak.ts';
 
-/**
- * Ruten for P1 i svaret på vederlaget: kravlinjen med det krevde (OV-U137), og standpunktene under
- * (BL-1, BL-22). LV-U108: det godkjente beløpet står ett sted, med vilkåret det gjelder under.
- */
-const ruteneForP1 = (...rutene: string[]) =>
-  [`P1\tNy fundamentering\tSpesifisert tilbud\tKrevd ${kr('125 000')}`, ...rutene].join('\n\n');
-/** LV-U31 og LV-U32: byggherren godkjenner oppgjør som fast sum med `beloep`. */
+/** #3631 og LV-U97. Oversikten viser også én post. */
+const ruteneForP1 = (godkjent: string, overskrift: string, ...rutene: string[]) =>
+  [
+    `Nr.\tKravpost\tKrevd\t${overskrift}\nP1\tNy fundamentering\t${kr('125 000')}\t${godkjent}`,
+    `P1\tNy fundamentering\tSpesifisert tilbud\tKrevd ${kr('125 000')}`,
+    ...rutene,
+  ].join('\n\n');
 const FAST_SUM =
   'Oppgjør Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.';
-const fastSumFor = (beloep: string, vilkaar = '') =>
-  ruteneForP1(FAST_SUM, `Godkjent beløp ${vilkaar}${kr(beloep)}`);
+const fastSumFor = (beloep: string, overskrift = 'Godkjent') =>
+  ruteneForP1(kr(beloep), overskrift, FAST_SUM, `Godkjent beløp ${kr(beloep)}`);
+const UTEN_TAP = 'Hvis innsigelsen ikke fører frem';
+const VILKAAR =
+  'Del 3 gjelder bare dersom innsigelsen etter punkt\u00a034.1.2 (del 2) ikke fører frem.';
 /** GR-U34 og GR-U45: forbeholdet om forholdet som ikke er besvart, først i brevet. */
 const FORHOLDET_UBESVART =
   '1 Forholdet\n\nByggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.';
@@ -120,14 +123,10 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
   it('§ 34.1.2 «nei»: byggherren gjør gjeldende at varselet kom for sent, og beløpet gjelder bare hvis innsigelsen ikke fører frem (VS-U3, B-13, LV-U107, LV-U108)', () => {
     // LV-U98 punkt 1: følgen står i setningen. V2 i brevform C: varselet står i kravet, så brevet
     // nevnes ikke. LV-U107: delen med beløpet sier hvilken innsigelse som ikke må føre frem, og
-    // vilkåret står ved beløpet. LV-U108: det står ikke noe beløp der følgen er at kravet er tapt.
+    // vilkåret står foran beløpet. LV-U108: det står ikke noe beløp der følgen er at kravet er tapt.
     expect(vederlagssvar(false)).toEqual([
       VARSELET_34_1_2_FOR_SENT,
-      `3 Vederlagsjustering\n\n${ruteneForP1(
-        FAST_SUM,
-        `Godkjent beløp hvis innsigelsen etter punkt\u00a034.1.2 fører frem ${kr('0')}`,
-        `Godkjent beløp hvis innsigelsen etter punkt\u00a034.1.2 ikke fører frem ${kr('100 000')}`
-      )}`,
+      `3 Vederlagsjustering\n\n${VILKAAR}\n\n${fastSumFor('100 000', UTEN_TAP)}`,
       `4 Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
     ]);
   });
@@ -152,8 +151,10 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     // OV-U138: oppgjørsformen byggherren mener, står der det godkjente beløpet ellers står.
     expect(laast(rad).slice(2)).toEqual([
       VARSELET_34_1_2_FOR_SENT,
-      `3 Vederlagsjustering\n\n${ruteneForP1(
-        'Oppgjør Byggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd) og mener at P1 skal gjøres opp som regningsarbeid (punkt\u00a034.4).\n\nGodkjent Hvis innsigelsen etter punkt\u00a034.1.2 fører frem: Kravet er tapt\n\nGodkjent Hvis innsigelsen etter punkt\u00a034.1.2 ikke fører frem: Regningsarbeid'
+      `3 Vederlagsjustering\n\n${VILKAAR}\n\n${ruteneForP1(
+        'Regningsarbeid',
+        UTEN_TAP,
+        'Oppgjør Byggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd) og mener at P1 skal gjøres opp som regningsarbeid (punkt\u00a034.4).\n\nGodkjent Regningsarbeid'
       )}`,
       `4 Forbehold\n\n${FORBEHOLD_FOR.vederlag}`,
     ]);
@@ -239,6 +240,8 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
       // OV-U137 og OV-U138: «Krevd» gjengir kravet, og oppgjørsformen byggherren mener, står der
       // det godkjente beløpet ellers står.
       `2 Vederlagsjustering\n\n${ruteneForP1(
+        'Kontraktens enhetspriser',
+        'Godkjent',
         'Oppgjør Byggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd) og mener at kontraktens enhetspriser er anvendelige for P1 (punkt\u00a034.3.1).\n\nGodkjent Kontraktens enhetspriser'
       )}`,
       '3 Forbehold\n\nByggherrens forbehold',
@@ -618,7 +621,7 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     ]);
   });
 
-  it('LV-U97, LV-U108: beløpet i et delvis godkjent vederlag står én gang, i ruten for kravposten sammen med det krevde', () => {
+  it('LV-U97, LV-U108: oversikten og beløpslinjen viser det delvis godkjente vederlaget (#3631)', () => {
     const s = sakMedKrav();
     const rad = s.send('BH', {
       type: 'brev',
@@ -772,10 +775,8 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
     svar('vederlag', s.krav('vederlag'), VEDERLAG_DELVIS[0], VEDERLAG_DELVIS[1]);
   const forhold = (s: ReturnType<typeof sak>, resultat: string, iTide: boolean) =>
     svar('forhold', s.krav('forhold'), { resultat, grunnlag_varslet_i_tide: iTide });
-  // LV-U107: delen sier hvilken innsigelse som ikke må føre frem (`forutsetningen`), og ett vilkår
-  // står også ved beløpet. Med flere vilkår sier bare forutsetningen det (BL-3).
-  const delvis = (forutsetningen: string, vilkaar?: string) =>
-    ['2 Vederlagsjustering', forutsetningen, fastSumFor('100 000', vilkaar)]
+  const delvis = (forutsetningen = '') =>
+    ['2 Vederlagsjustering', forutsetningen, fastSumFor('100 000', 'Godkjent på vilkår')]
       .filter(Boolean)
       .join('\n\n');
   /** Raden for delen med vederlaget i sammendraget, der svaret har vilkårene sine (BL-11). */
@@ -804,7 +805,7 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
         // LV-U98 punkt 3: avslaget sier at det også gjelder kravet om vederlagsjustering. Varselet i
         // tide står ikke (VS-U108).
         `1 Forholdet\n\nByggherrens svar ${avslaget} og derfor også kravet om vederlagsjustering.\n\nByggherrens begrunnelse\n\nDel 2 gjelder bare dersom avslaget i del 1 ikke fører frem.`,
-        delvis('', `hvis ${endringen} `),
+        delvis(),
       ],
     ],
     [
@@ -819,7 +820,7 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
         prekludert,
         // LV-U98 punkt 3 gjelder avslaget, så godkjenningen nevner ikke vederlagskravet.
         `Svaret på forholdet gjelder bare dersom ${innsigelsen32} ikke fører frem.\n\nByggherrens svar Byggherren er enig i at ${endringen}.\n\nByggherrens begrunnelse\n\nDel 2 gjelder bare dersom ${innsigelsen32} i del 1 ikke fører frem.`,
-        delvis('', `hvis ${kommetITide} `),
+        delvis(),
       ],
     ],
     [
@@ -833,7 +834,7 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
         ),
         prekludert,
         `Svaret på forholdet gjelder bare dersom ${innsigelsen32} ikke fører frem.\n\nByggherrens svar ${avslaget} og derfor også kravet om vederlagsjustering.\n\nByggherrens begrunnelse\n\nDel 2 gjelder bare dersom ${innsigelsen32} og avslaget i del 1 ikke fører frem.`,
-        delvis(''),
+        delvis(),
       ],
     ],
   ])('forholdet %s', (_n, resultat, iTide, forventet) => {
@@ -849,7 +850,7 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
       true,
       [
         '1 Forholdet\n\nByggherrens svar Byggherren avslår kravet om vederlagsjustering. I brev 4 av 5. oktober 2026 avslo byggherren kravet på endringsordre. Byggherren mener derfor at det ikke er grunnlag for kravet.',
-        delvis(`Del 2 gjelder bare dersom ${endringen} (del 1).`, `hvis ${endringen} `),
+        delvis('Del 2 gjelder bare dersom forholdet gir grunnlag for kravet (del 1).'),
       ],
     ],
     [
@@ -858,10 +859,7 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
       false,
       [
         `1 Forholdet\n\nTidligere svar I brev 4 av 5. oktober 2026 gjorde byggherren gjeldende at totalentreprenørens varsel etter punkt\u00a032.2 kom for sent. I brev 4 av 5. oktober 2026 svarte byggherren at ${endringen}.`,
-        delvis(
-          `Del 2 gjelder bare dersom ${innsigelsen32} (del 1) ikke fører frem.`,
-          `hvis ${kommetITide} `
-        ),
+        delvis('Del 2 gjelder bare dersom forholdet gir grunnlag for kravet (del 1).'),
       ],
     ],
     [
@@ -870,9 +868,7 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
       false,
       [
         '1 Forholdet\n\nByggherrens svar Byggherren avslår kravet om vederlagsjustering. I brev 4 av 5. oktober 2026 gjorde byggherren gjeldende at totalentreprenørens varsel etter punkt\u00a032.2 kom for sent. I brev 4 av 5. oktober 2026 avslo byggherren kravet på endringsordre. Byggherren mener derfor at det ikke er grunnlag for kravet.',
-        delvis(
-          `Del 2 gjelder bare dersom ${innsigelsen32} (del 1) ikke fører frem og ${endringen} (del 1).`
-        ),
+        delvis('Del 2 gjelder bare dersom forholdet gir grunnlag for kravet (del 1).'),
       ],
     ],
   ])('forholdet %s', (_n, resultat, iTide, forventet) => {

@@ -7,6 +7,7 @@
 import { dokumenterI, registrertDato } from '../format/leser.ts';
 import type {
   InnsigelseFoer,
+  Innsigelseskilde,
   InnsigelseneISporene,
   StandpunktTilVarselet,
   UavklartFoer,
@@ -68,6 +69,7 @@ interface VarseletOgFristen extends Varselet {
 /** Det siste byggherren har sagt om et varsel, for kravposten når varselet er for en. */
 interface Uttalelsen extends VarseletOgFristen {
   gitt?: FoerstGitt;
+  ment?: Innsigelseskilde['ment'];
   frafalt?: SvaretIRekken;
   /** `uavklart`: innsigelsen er gjort mot varselet etter at byggherren sa at den ikke gjaldt kravposten. */
   sier: 'for_sent' | 'i_tide' | 'gjelder_ikke' | 'uavklart';
@@ -242,7 +244,7 @@ function uttalelsen(
         (x.post ?? null) === v.post &&
         (x.varsel === (v.varselId ?? v.varsel) || x.varsel === undefined)
     );
-    const tidligere = foer.find(
+    const kilder = foer.filter(
       (x) =>
         x.gitt &&
         x.gitt.hendelse === kilde?.hendelse &&
@@ -250,9 +252,12 @@ function uttalelsen(
         x.gitt.element === kilde.element &&
         x.gitt.varsel === kilde.varsel
     );
+    const tidligere = kilder.find((x) => x.post === v.post) ?? kilder[0];
+    const mener = standpunktet.mener ?? 'for_sent';
     return {
       ...her,
       sier: 'for_sent',
+      ment: tidligere?.ment && tidligere.ment !== mener ? 'for_sent_og_mangler' : mener,
       gitt: kilde,
       foerst: tidligere?.foerst ?? svaret,
     };
@@ -832,6 +837,19 @@ export function innsigelserUtenKravpost(u: Utledning): InnsigelseUtenKravpost[] 
 }
 
 /** Innsigelsene før brevet i hvert spor, som skrivingen gir frysingen og brevteksten. */
+function kildeneTilBrevet(u: Utledning, spor: Spor): Innsigelseskilde[] {
+  if (spor === 'frist') return [];
+  return detSomErSagt(u, spor).flatMap((x) => {
+    if (!erInnsigelse(x) || !x.gitt) return [];
+    const p = standpunktetTil(x.foerst.s, x);
+    if (p?.art !== 'rettidighet') return [];
+    const foerst = p.mener ?? 'for_sent';
+    return [
+      { hjemmel: x.hjemmel, gitt: x.gitt, foerst, ment: x.ment ?? foerst, svar: x.foerst.s.id },
+    ];
+  });
+}
+
 export const innsigelseneISporene = (
   p: Utledning,
   svarene: readonly Pick<Svar, 'spor' | 'gjelder'>[]
@@ -839,6 +857,7 @@ export const innsigelseneISporene = (
   const gjelder = (spor: Spor) => svarene.find((s) => s.spor === spor)?.gjelder;
   const iSporet = (spor: Spor) => innsigelseneFoer(p, spor, gjelder(spor));
   return {
+    kilder: [...new Set(svarene.map((s) => s.spor))].flatMap((spor) => kildeneTilBrevet(p, spor)),
     forhold: iSporet('forhold'),
     vederlag: iSporet('vederlag'),
     frist: iSporet('frist'),

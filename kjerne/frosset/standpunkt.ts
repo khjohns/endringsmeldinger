@@ -28,6 +28,8 @@ import {
 import { FRYSING_I_FRISTEN } from '../spor/frist/frysing.ts';
 import type {
   Enighetsgrunnlag,
+  FoerstGitt,
+  MenerOmVarselet,
   Innsigelseshjemmel,
   Krav,
   Spor,
@@ -82,11 +84,21 @@ export interface UavklartFoer extends InnsigelseFoer {
   annetVarsel: string | null;
 }
 
+/** VS-U146 punkt 12–14. Første kilde og det som er gjort gjeldende siden siste frafall. */
+export interface Innsigelseskilde {
+  hjemmel: Innsigelseshjemmel;
+  gitt: FoerstGitt;
+  foerst: MenerOmVarselet;
+  ment: MenerOmVarselet;
+  svar: string;
+}
+
 /**
  * Innsigelsene som står før brevet i hvert spor (`innsigelseneFoer`), og `uavklart`: innsigelsene byggherren
  * tar stilling til om også gjelder en annen kravpost eller et annet varsel (`innsigelserBrevetKanSvarePaa`).
  */
 export interface InnsigelseneISporene extends Readonly<Record<Spor, readonly InnsigelseFoer[]>> {
+  readonly kilder: readonly Innsigelseskilde[];
   readonly uavklart: readonly UavklartFoer[];
 }
 
@@ -95,6 +107,7 @@ export const INGEN_INNSIGELSER: InnsigelseneISporene = {
   forhold: [],
   vederlag: [],
   frist: [],
+  kilder: [],
   uavklart: [],
 };
 

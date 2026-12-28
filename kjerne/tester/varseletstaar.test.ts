@@ -138,7 +138,7 @@ it('varselet er borte når påberopelsen selv er trukket (VS-U146 punkt 10 og 20
 
 describe('innsigelsen gjentas etter en ny versjon av påberopelsen (VS-U146 punkt 13)', () => {
   const foerst =
-    'jf. innsigelsen i brev 2 av 3. oktober 2026 om at varselet i brev 1 av 2. oktober 2026 kom for sent.';
+    'Byggherren gjorde først gjeldende i brev 2 av 3. oktober 2026 at varselet i brev 1 av 2. oktober 2026 kom for sent.';
   const medInnsigelse = () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
@@ -149,9 +149,13 @@ describe('innsigelsen gjentas etter en ny versjon av påberopelsen (VS-U146 punk
   // #3462 JA C punkt 3. Første svar om B omtaler A separat. Gjentakelsen viser til B.
   const gjenta = (s: Sak, brev: number, dato: string) => {
     expect(s.u().spor.forhold.gjeldendeSvar).toBeNull();
-    expect(gjoerInnsigelse(s)).toContain(`brev 3 av 4. oktober 2026 kom for sent, ${foerst}`);
+    const nytt = gjoerInnsigelse(s);
+    expect(nytt).toContain('brev 3 av 4. oktober 2026 kom for sent.');
+    expect(nytt).toContain(foerst);
     const b = s.journal.at(-1)!.event_id;
-    expect(gjoerInnsigelse(s)).toContain(
+    const gjentatt = gjoerInnsigelse(s);
+    expect(gjentatt).toContain(foerst);
+    expect(gjentatt).toContain(
       `brev 3 av 4. oktober 2026 kom for sent, jf. innsigelsen i brev ${brev} av ${Number(dato.slice(-2))}. oktober 2026.`
     );
     expect(varseletISvaret(s)).toMatchObject({ foerstGitt: [{ hendelse: b, dato }] });
@@ -310,8 +314,12 @@ describe('valget av varsel når forholdet ikke krever et (VS-U146 punkt 9)', () 
     s.send('TE', paaberop());
     gjoerInnsigelse(s);
     s.send('TE', paaberop(leggTil(s)));
-    expect(gjoerInnsigelse(s)).toContain(
-      'varselet i totalentreprenørens brev av 20. september 2026 kom for sent, jf. innsigelsen i brev 2 av 3. oktober 2026 om at varselet etter punkt 32.2 kom for sent.'
+    const nytt = gjoerInnsigelse(s);
+    expect(nytt).toContain(
+      'varselet i totalentreprenørens brev av 20. september 2026 kom for sent.'
+    );
+    expect(nytt).toContain(
+      'Byggherren gjorde først gjeldende i brev 2 av 3. oktober 2026 at varselet etter punkt 32.2 kom for sent.'
     );
   });
 

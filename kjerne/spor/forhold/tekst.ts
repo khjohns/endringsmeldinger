@@ -12,7 +12,6 @@ import {
   standpunktsledd,
   type Blankettbygger,
   type Blankettdel,
-  type Brevhenvisning,
   type Delnavn,
   type Forutsetning,
   type Setning,
@@ -31,7 +30,6 @@ import {
   erSvarPaaVarselet,
   forholdetErUbesvart,
   svaretPaaForholdet,
-  utelates,
 } from '../../frosset/brevdeler.ts';
 import {
   gjelderVarslingsplikten,
@@ -475,61 +473,71 @@ const varselstedet = (v: VarselIPaaberopelsen, b: Blankettbygger): Blankettledd 
     ? b.brevet(stedet(v), undefined, { sendt: v.henvisning.dato })
     : b.brevet(stedet(v), v.henvisning.element);
 
-/** Alt byggherren har ment i innsigelsen etter punkt 32.2 fra og med brevet `foerste` og til det nye. */
-function mentSiden(foerste: string, { j, nytt }: Blankettbygger['t']): MenerOmVarselet {
-  const fra = j.dokumenter.findIndex((d) => d.id === foerste);
-  const ment = new Set(
-    j.dokumenter
-      .slice(fra)
-      .filter((d) => d.id !== nytt.id)
-      .flatMap((d) =>
-        d.svar.flatMap((s) => (s.spor === 'forhold' ? detByggherrenMener(s) : null) ?? [])
-      )
-  );
-  const [bare, flere] = ment;
-  return bare && !flere ? bare : 'for_sent_og_mangler';
-}
-
-/**
- * Setningen om varselet etter punkt 32.2 i svaret: innsigelsen, eller at byggherren gir den opp. `null`
- * uten noen av delene (VS-U146 punkt 16).
- */
-function omVarseletISvaret(s: Svar, b: Blankettbygger): Blankettledd[] | null {
+/** VS-U166: ett standpunkt, men første kilde og frafall gjelder hvert varsel for seg. */
+function omVarseletISvaret(s: Svar, b: Blankettbygger): Blankettledd[][] {
   const p = standpunktet(s, 'rettidighet');
-  if (!p || utelates(p, b.t)) return null;
-  const om = varselet(p, s, b);
-  const brevet = b.innsigelsen(p);
+  if (!p) return [];
+  const varsler = varsleneDaSvaretBleSendt(s, b.t.j);
+  const tidligere = b.kilder(p);
+  const om = (id: string | undefined) => {
+    const v = varsler.find((x) => x.id === id);
+    return v ? BLANKETT.omVarselet([varselstedet(v, b)]) : varselet(p, s, b);
+  };
   const mener = detByggherrenMener(s);
   if (mener === null)
-    return brevet
-      ? standpunktsledd(
-          ...BLANKETT.girOppInnsigelsen(mentSiden(brevet.kilde.dokument, b.t), om, brevet)
+    return tidligere
+      .filter(({ gitt }) =>
+        varsler.length
+          ? varsler.some((v) => v.id === gitt.varsel)
+          : !gitt.varsel || gitt.varsel === p.gjelder
+      )
+      .map(({ gitt, ment }) =>
+        standpunktsledd(
+          ...BLANKETT.girOppInnsigelsen(
+            ment,
+            om(gitt.varsel),
+            b.foerstGitt(gitt),
+            varsler.length > 1
+          )
         )
-      : null;
-  return standpunktsledd(
-    ...BLANKETT.innsigelsen(mener, om, brevet && innsigelsenFoerst(brevet, s, b))
-  );
-}
+      );
 
-/** Innsigelsen i `s` slik den var i brevet den først ble gjort i: hva den gikk ut på, og varselet når det var et annet. */
-function innsigelsenFoerst(brevet: Brevhenvisning, s: Svar, b: Blankettbygger) {
-  const { j } = b.t;
-  const foerst = j
-    .dokumentMed(brevet.kilde.dokument)!
-    .svar.find((x) => x.spor === 'forhold' && detByggherrenMener(x) !== null);
-  const da = foerst && innsigelsenI(foerst);
-  if (!foerst || !da)
-    return { brevet, mente: detByggherrenMener(s) ?? 'for_sent', annetVarsel: null };
-  const varslene = (x: Svar) =>
-    varsleneDaSvaretBleSendt(x, j)
-      .map((v) => v.id)
-      .sort()
-      .join();
-  return {
-    brevet,
-    mente: da.mener ?? 'for_sent',
-    annetVarsel: varslene(foerst) === varslene(s) ? null : { om: varselet(da, foerst, b) },
-  };
+  const foer = (p.foerstGitt ?? []).filter((x) => x.hendelse !== b.t.nytt.id);
+  const felles = varsler.length <= 1 ? foer[0] : undefined;
+  const foerste = felles && tidligere.find((x) => x.gitt.varsel === felles.varsel);
+  const ruter = [
+    standpunktsledd(
+      ...BLANKETT.innsigelsen(
+        mener,
+        varselet(p, s, b),
+        felles ? { brevet: b.foerstGitt(felles), mente: foerste?.foerst ?? mener } : null
+      )
+    ),
+  ];
+  if (!felles)
+    for (const sted of foer) {
+      const da = tidligere.find((x) => x.gitt.varsel === sted.varsel);
+      ruter.push(
+        ledd(
+          ...BLANKETT.tidligereInnsigelse(om(sted.varsel), b.foerstGitt(sted), da?.foerst ?? mener)
+        )
+      );
+    }
+  for (const x of tidligere) {
+    if (varsler.some((v) => v.id === x.gitt.varsel) || !varsler.length) continue;
+    const svar = b.t.j.dokumentMed(x.svar)?.svar.find((y) => y.id === x.svar);
+    const v = svar && varsleneDaSvaretBleSendt(svar, b.t.j).find((v) => v.id === x.gitt.varsel);
+    ruter.push(
+      ledd(
+        ...BLANKETT.tidligereInnsigelse(
+          v ? BLANKETT.omVarselet([varselstedet(v, b)]) : null,
+          b.foerstGitt(x.gitt),
+          x.foerst
+        )
+      )
+    );
+  }
+  return ruter;
 }
 
 /** Innsigelsen i `svaret` som en forespørsel etter punkt 33.6.2 fastholder (LV-U76). */
@@ -565,13 +573,15 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
   const endringsordren = tilfellet === 'endringsordren_staar' ? null : endringsordrenFoer(s, j);
   const frafallet = AVSLAG.has(tilfellet) ? frafalletFoer(s, j) : null;
   const deler: Omit<Blankettdel, 'overskrift'>[] = [
-    ...(omVarselet
+    ...(omVarselet.length
       ? [
           {
             gjelder: s.id,
             punkt: '32.2',
             ruter: [
-              felt(omVarselet, BLANKETT.varselet, bestemmelsen('32.2')),
+              ...omVarselet.map((l, i) =>
+                i ? felt(l) : felt(l, BLANKETT.varselet, bestemmelsen('32.2'))
+              ),
               ...b.begrunnelse(s.id, '32.2'),
             ],
           },
@@ -602,7 +612,7 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
           : []),
         felt(
           standpunktsledd(...standpunktssetningen(tilfellet, s, b, kravsporene)),
-          omVarselet || endringsordren || frafallet || nytt.svar.length > 1
+          omVarselet.length || endringsordren || frafallet || nytt.svar.length > 1
             ? BLANKETT.svaret
             : undefined
         ),

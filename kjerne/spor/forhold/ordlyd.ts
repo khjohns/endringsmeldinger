@@ -167,8 +167,7 @@ export const FORHOLDET_I_BLANKETTEN = {
     ...brevene.flatMap((brevet, i): Setning => [skillet(i, brevene.length), brevet]),
   ],
   /**
-   * `foer` er brevet innsigelsen først ble gjort i, med det den da gikk ut på, og `annetVarsel` når den
-   * da ikke gjaldt det samme varselet (VS-U146 punkt 13). `om` er `null` uten et varsel å vise til.
+   * `foer` er brevet innsigelsen først ble gjort i, med det den da gikk ut på, jf. VS-U146 punkt 13. `om` er `null` uten et varsel å vise til.
    */
   innsigelsen: (
     mener: MenerOmVarselet,
@@ -176,27 +175,35 @@ export const FORHOLDET_I_BLANKETTEN = {
     foer: {
       brevet: Blankettledd;
       mente: MenerOmVarselet;
-      annetVarsel: { om: Setning | null } | null;
     } | null
   ): Setning => [
     'Byggherren gjør gjeldende at ',
     ...feiletVedVarselet(mener, om),
     ...(foer === null ? [] : [', jf. innsigelsen i ', foer.brevet]),
-    ...(foer?.annetVarsel
-      ? [' om at ', ...feiletVedVarselet(foer.mente, foer.annetVarsel.om)]
-      : foer && foer.mente !== mener
-        ? [` om at varselet ${FEILET_VED_VARSELET[foer.mente]}`]
-        : []),
+    ...(foer && foer.mente !== mener ? [` om at varselet ${FEILET_VED_VARSELET[foer.mente]}`] : []),
     '.',
+  ],
+  tidligereInnsigelse: (
+    om: Setning | null,
+    kilde: Blankettledd,
+    mente: MenerOmVarselet
+  ): Setning => [
+    'Byggherren gjorde først gjeldende i ',
+    kilde,
+    ' at ',
+    ...(om ?? ['varselet etter punkt 32.2']),
+    ` ${FEILET_VED_VARSELET[mente]}.`,
   ],
   /** `mente` er alt byggherren har ment i innsigelsen de gir opp. */
   girOppInnsigelsen: (
     mente: MenerOmVarselet,
     om: Setning | null,
-    brevet: Blankettledd
+    brevet: Blankettledd,
+    flere: boolean
   ): Setning => [
     'Byggherren gir opp innsigelsen i ',
     brevet,
+    ...(flere && om && mente !== 'for_sent' ? [' mot ', ...om] : []),
     ' og gjør ikke gjeldende at ',
     ...(mente === 'for_sent_og_mangler'
       ? ['varselet etter punkt 32.2 mangler eller kom for sent']

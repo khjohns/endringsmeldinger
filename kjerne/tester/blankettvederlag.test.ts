@@ -203,8 +203,8 @@ describe('svaret med kolonnene «Krevd» og «Godkjent» (eksempel 2, OV-U137, O
       'P1\tOmprosjektering\t180 000 kr\t140 000 kr',
       'P2\tPumping\tEtter regning\tRegningsarbeid',
       'P3\tEkstra armering\t60 000 kr\tKontraktens enhetspriser',
-      'P4\tNedsatt produktivitet eller forstyrrelser på annet arbeid Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd\t75 000 kr\tHvis innsigelsen etter punkt 34.1.3 fører frem: 0 kr',
-      '\tSum med fast beløp hvis innsigelsene fører frem\t315 000 kr\t140 000 kr',
+      'P4\tNedsatt produktivitet eller forstyrrelser på annet arbeid\t75 000 kr\t0 kr*',
+      '\tSum med fast beløp\t315 000 kr\t140 000 kr',
     ]);
   });
 
@@ -254,8 +254,8 @@ describe('svaret med kolonnene «Krevd» og «Godkjent» (eksempel 2, OV-U137, O
       'Oppgjør Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.',
       'Byggherrens begrunnelse',
       'Bare to av dagene skyldes omleggingen.',
-      'Godkjent beløp hvis innsigelsen etter punkt 34.1.3 fører frem 0 kr',
-      'Godkjent beløp hvis innsigelsen etter punkt 34.1.3 ikke fører frem 30 000 kr',
+      'Godkjent beløp 0 kr',
+      '* 30 000 kr hvis varselet etter punkt 34.1.3 kom i tide.',
     ]);
   });
 });
@@ -274,33 +274,39 @@ describe('innsigelsene mot hele kravet (eksempel 3 og 5, LV-U107)', () => {
 
   it('innsigelsen står i en egen del, og delene etter har forutsetningen med delnumrene', () => {
     const r = samlet();
+    expect(
+      linjene(r)
+        .join('\n')
+        .match(/34\.1\.2[^\n]*?ikke fører frem/g)
+    ).toHaveLength(1);
     expect(delen(r, 'Innsigelser mot hele kravet')).toEqual([
       'Varselet punkt 34.1.2 annet ledd Byggherren gjør gjeldende at varselet kom for sent og at kravet på vederlagsjustering derfor uansett er tapt.',
     ]);
-    expect(delen(r, 'Vederlagsjustering').slice(0, 4)).toEqual([
-      'Nr.\tKravpost\tKrevd\tGodkjent hvis byggherren har risikoen',
-      'P1\tOmprosjektering\t180 000 kr\tHvis innsigelsen etter punkt 34.1.2 fører frem: 0 kr',
-      'P2\tEkstra armering\t60 000 kr\tHvis innsigelsen etter punkt 34.1.2 fører frem: Kravet er tapt',
-      '\tSum med fast beløp hvis innsigelsene fører frem\t240 000 kr\t0 kr',
+    expect(delen(r, 'Vederlagsjustering').slice(0, 5)).toEqual([
+      'Del 3 og 4 gjelder bare dersom innsigelsen etter punkt 34.1.2 (del 2) ikke fører frem.',
+      'Nr.\tKravpost\tKrevd\tHvis innsigelsen ikke fører frem',
+      'P1\tOmprosjektering\t180 000 kr\t140 000 kr',
+      'P2\tEkstra armering\t60 000 kr\tKontraktens enhetspriser',
+      '\tSum med fast beløp\t240 000 kr\t140 000 kr',
     ]);
   });
 
   it('sammendraget har kravet og svaret med vilkårene, og oppgjøret for tilbudet som ikke er akseptert (BL-19, #3162)', () => {
     expect(linjene(samlet())).toContain(
-      '3 Vederlagsjustering\t240 000 kr\tHvis byggherren har risikoen: P1: Hvis innsigelsen etter punkt 34.1.2 fører frem: 0 kr. Hvis innsigelsen etter punkt 34.1.2 ikke fører frem: 140 000 kr. P2: Hvis innsigelsen etter punkt 34.1.2 fører frem: Kravet er tapt. Hvis innsigelsen etter punkt 34.1.2 ikke fører frem: Kontraktens enhetspriser'
+      '3 Vederlagsjustering\t240 000 kr\tPå vilkårene i del 3: P1: 140 000 kr. P2: Kontraktens enhetspriser'
     );
   });
 
   it.each([
     [
       '180 000 kr og oppgjør etter regning for P2',
-      'Hvis byggherren har risikoen: P1: Hvis innsigelsen etter punkt 34.1.2 fører frem: 0 kr. Hvis innsigelsen etter punkt 34.1.2 ikke fører frem: 140 000 kr. P2: Hvis innsigelsen etter punkt 34.1.2 fører frem: Kravet er tapt. Hvis innsigelsen etter punkt 34.1.2 ikke fører frem: Tilbud kreves',
+      'På vilkårene i del 3: P1: 140 000 kr. P2: Tilbud kreves',
       [FAST_P1, REGNING],
       { P1: DELVIS, P2: KREVER_TILBUD },
     ],
     [
       'Oppgjør etter regning for P1',
-      'Hvis byggherren har risikoen: Hvis innsigelsen etter punkt 34.1.2 fører frem: Kravet er tapt. Hvis innsigelsen etter punkt 34.1.2 ikke fører frem: Tilbud kreves',
+      'På vilkårene i del 3: Tilbud kreves',
       [REGNING],
       { P1: KREVER_TILBUD },
     ],
@@ -318,9 +324,7 @@ describe('innsigelsene mot hele kravet (eksempel 3 og 5, LV-U107)', () => {
       expect(linjene(r).find((l) => l.startsWith('3 Vederlagsjustering'))).toBe(
         `3 Vederlagsjustering\t${krevd}\t${svaret}`
       );
-      expect(delen(r, 'Vederlagsjustering')).toContain(
-        'Godkjent hvis byggherren har risikoen Hvis innsigelsen etter punkt 34.1.2 ikke fører frem: Tilbud kreves'
-      );
+      expect(delen(r, 'Vederlagsjustering')).toContain('Godkjent Tilbud kreves');
     }
   );
 
@@ -372,15 +376,11 @@ describe('innsigelsene mot hele kravet (eksempel 3 og 5, LV-U107)', () => {
     );
   });
 
-  it('én innsigelse gir vilkåret i raden og ved beløpet, uten fotnote', () => {
+  it('én innsigelse gir vilkåret foran tabellen, uten fotnote (#3631)', () => {
     const { s } = medKravet([FAST_P1, FAST_P2]);
     const r = svarer(s, { P1: DELVIS, P2: ENHETSPRISER }, { hovedkrav_varslet_i_tide: false });
-    expect(delen(r, 'Vederlagsjustering')).toContain(
-      'P1\tOmprosjektering\t180 000 kr\tHvis innsigelsen etter punkt 34.1.2 fører frem: 0 kr'
-    );
-    expect(delen(r, 'De enkelte kravpostene')).toContain(
-      'Godkjent beløp hvis innsigelsen etter punkt 34.1.2 ikke fører frem 140 000 kr'
-    );
+    expect(delen(r, 'Vederlagsjustering')).toContain('P1\tOmprosjektering\t180 000 kr\t140 000 kr');
+    expect(delen(r, 'De enkelte kravpostene')).toContain('Godkjent beløp 140 000 kr');
     expect(linjene(r).filter((l) => l.startsWith('*'))).toEqual([]);
   });
 
@@ -451,6 +451,8 @@ describe('varselet om regningsarbeid (eksempel 6 A, LV-U109)', () => {
 
   it('innsigelsen har ingen følge, og oppgjørsformen har ingen forutsetning', () => {
     expect(regningen()).toEqual([
+      'Nr.\tKravpost\tKrevd\tGodkjent',
+      'P1\tPumping\tEtter regning\tRegningsarbeid',
       'P1\tPumping\tRegningsarbeid\tEtter regning',
       'Oppgjør Byggherren godtar regningsarbeid. Byggherren er enig i at det ikke foreligger anvendelige enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.',
       innsigelsen,

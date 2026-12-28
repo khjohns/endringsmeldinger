@@ -15,6 +15,7 @@ import {
   type Blankettrute,
   erKravspor,
   type Krav,
+  type FoerstGitt,
   type MenerOmVarselet,
   type Svar,
   type Utsagn,
@@ -85,6 +86,8 @@ export interface Blankettdel extends Delnavn {
   ruter: Blankettrute[];
   /** Avsnittet er en innsigelse mot hele kravet: det som må være riktig for delene etter den. */
   innsigelse?: Forutsetning;
+  /** Felles vilkår for beløpene når forholdet er omstridt (#3631). */
+  vilkaarForBeloep?: string;
   /** Ingen innsigelse rammer standpunktet, så delen står ikke under noen forutsetning (LV-U107). */
   ubetinget?: true;
   /**
@@ -231,11 +234,32 @@ export class Blankettbygger {
     );
   }
 
+  /** Kilden kan også være et innlegg eller et dokument uten brevnummer (VS-U146 punkt 13). */
+  foerstGitt(sted: FoerstGitt): Brevhenvisning {
+    const svar = this.t.j.dokumentMed(sted.hendelse)?.svar.find((s) => s.id === sted.element);
+    const punkt = svar?.standpunkter.find(
+      (p) =>
+        p.art === 'rettidighet' &&
+        p.foerstGitt?.some(
+          (x) => x.hendelse === sted.hendelse && x.varsel === sted.varsel && x.post === sted.post
+        )
+    );
+    return this.brevet(sted.hendelse, punkt?.id ?? sted.element, { sendt: sted.dato });
+  }
+
+  kilder(p: Rettidighet) {
+    return this.t.saken.innsigelseneFoer.kilder.filter((x) => x.hjemmel === p.hjemmel);
+  }
+
   /**
    * Brevet byggherren først gjorde gjeldende innsigelsen `p` gjentar eller gir opp, eller `null`.
    * Kilden er innsigelsen når brevet har én mot det samme varselet, ellers bare brevet.
    */
   innsigelsen(p: Innsigelse): Brevhenvisning | null {
+    if (p.art === 'rettidighet' && p.foerstGitt) {
+      const sted = p.foerstGitt.find((x) => x.hendelse !== this.t.nytt.id);
+      return sted ? this.foerstGitt(sted) : null;
+    }
     const dokument = innsigelsenFoer(p, this.t);
     if (!dokument) return null;
     const kilden = this.innsigelseneI(dokument, p);
@@ -255,6 +279,16 @@ export class Blankettbygger {
   /** Det innsigelsen `p` gikk ut på i `brevet` den først ble gjort i, eller `undefined` når den er lik eller uavklart. */
   mente(p: Rettidighet, brevet: Brevhenvisning | null): MenerOmVarselet | undefined {
     if (!brevet) return undefined;
+    const kilden = this.kilder(p).find(
+      (x) =>
+        x.gitt.hendelse === brevet.kilde.dokument &&
+        (x.gitt.post === p.gjelder || !x.gitt.post || p.hjemmel === '34.1.2') &&
+        (!p.foerstGitt ||
+          p.foerstGitt.some((v) => v.varsel === x.gitt.varsel && v.hendelse === x.gitt.hendelse)) &&
+        (!p.motVarslene || (x.gitt.varsel && p.motVarslene.includes(x.gitt.varsel)))
+    );
+    if (kilden) return kilden.foerst;
+    if (!this.t.j.dokumentMed(brevet.kilde.dokument)) return undefined;
     const ment = new Set(
       this.innsigelseneI(brevet.kilde.dokument, p).map((q) =>
         'mener' in q ? (q.mener ?? 'for_sent') : 'for_sent'

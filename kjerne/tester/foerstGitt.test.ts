@@ -31,6 +31,7 @@ import {
   svarVederlag,
   svikt,
   toEnhetsprisvarsler,
+  tekst,
   varsle,
 } from './omleggingsforloep.ts';
 
@@ -136,8 +137,10 @@ it.each(['innlegg', 'dokument'])(
     s.send('BH', { type: 'revisjon', erstatter: s.u().spor.forhold.gjeldendeSvar!.id, svar: nytt });
     const forventet = { ...henvisning, dato: art === 'innlegg' ? '2026-10-03' : '2026-10-01' };
     kontroller(s, [forventet]);
-    forhold(s, med);
+    const gjentatt = forhold(s, med);
     kontroller(s, [forventet]);
+    expect(tekst(gjentatt)).toContain(art === 'innlegg' ? '3. oktober 2026' : '1. oktober 2026');
+    expect(JSON.stringify(gjentatt.data.brevtekst)).toContain(element as string);
     forhold(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: true });
     expect(
       s.avvist('BH', {
@@ -226,7 +229,13 @@ it('34.1.2 samlet har egen historikk per kravpost etter delvis frafall (VS-U165)
   const med = { hovedkrav_varslet_i_tide: false };
   const begge = { P1: DELVIS, P2: DELVIS };
   const foer = svarVederlag(s, begge, med);
-  svarVederlag(s, { ...begge, P2: { ...DELVIS, hvis_for_sent: 'gjelder_ikke' } }, med);
+  const delvis = svarVederlag(
+    s,
+    { ...begge, P2: { ...DELVIS, hvis_for_sent: 'gjelder_ikke' } },
+    med
+  );
+  expect(tekst(delvis)).toMatch(/gir opp[^\n]*P2/);
+  expect(tekst(delvis)).not.toMatch(/gir opp[^\n]*P1/);
   const siste = svarVederlag(s, begge, med);
   kontroller(s, [
     { post: a!.id, hendelse: foer.event_id },
@@ -374,8 +383,10 @@ it.each([false, true])(
     const nytt = med(b!.varsel);
     const forventet = { varsel: b!.varsel, hendelse: nytt.event_id, dato: '2026-10-10' };
     kontroller(s, [forventet]);
-    med(b!.varsel);
+    const gjentatt = tekst(med(b!.varsel));
     kontroller(s, [forventet]);
+    expect(gjentatt).toMatch(/Armering[^\n]*10\. oktober 2026/);
+    expect(gjentatt).toMatch(/6\. oktober 2026[^\n]*Betong|Betong[^\n]*6\. oktober 2026/);
     expect(
       tidligereInnsigelser(s.u(), 'vederlag').map((x) => [x.utfall, x.dokument, x.dag])
     ).toEqual([
@@ -454,7 +465,14 @@ it.each(['innlegg', 'dokument'])(
     const foer = { ...motA, dato: art === 'innlegg' ? '2026-10-07' : '2026-10-04' };
     kontroller(s, [foer]);
     const begge = svarVederlag(s, { P1: med });
-    svarVederlag(s, { P1: med });
+    const gjentatt = svarVederlag(s, { P1: med });
+    expect(tekst(gjentatt)).toMatch(/Bergkvalitet[^\n]*9\. oktober 2026/);
+    expect(
+      tekst(gjentatt)
+        .split('\n')
+        .find((l) => l.includes('Innsigelsen mot') && l.includes('Transport'))
+    ).toContain(art === 'innlegg' ? '7. oktober 2026' : '4. oktober 2026');
+    expect(JSON.stringify(gjentatt.data.brevtekst)).toContain(element as string);
     kontroller(s, [foer, { post, varsel: b.varsel, hendelse: begge.event_id, dato: '2026-10-09' }]);
   }
 );
@@ -474,7 +492,9 @@ it('34.1.2 med to krav som selv er varsler skiller A og B (#3462 JA C punkt 3)',
     { utfall: 'ta_stilling', dokument: a.event_id, iTideBetyr: 'gjelder_ikke' },
   ]);
   const b = med('P2');
-  med('P2');
+  const igjen = tekst(med('P2'));
+  expect(igjen).toMatch(/Innsigelsen i brev 3 [^\n]*gjaldt varselet i brev 2 /);
+  expect(igjen).toContain('jf. innsigelsen i brev 6 ');
   kontroller(s, [{ hendelse: b.event_id }]);
   expect(historikk()).toMatchObject([
     { utfall: 'vises', dokument: a.event_id },

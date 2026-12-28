@@ -59,7 +59,7 @@ const SAKEN: Saken = {
   sisteKunnskapsdato: null,
   subsidiaer: { vederlag: [], frist: [] },
   avklartVedFrafall: false,
-  innsigelseneFoer: { forhold: [], vederlag: [], frist: [], uavklart: [] },
+  innsigelseneFoer: { kilder: [], forhold: [], vederlag: [], frist: [], uavklart: [] },
   varselOgsaaEtter3412: undefined,
   kravpostvarsler: {},
   varseletISvaret: {},
