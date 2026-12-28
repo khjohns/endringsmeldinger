@@ -61,7 +61,10 @@ describe('siden for et krav som er falt bort uten svar', () => {
     async (spor, krav, navnet) => {
       await vis([PAABEROPELSE, krav, ...FRAFALLET], spor);
       const kortet = screen.getByRole('heading', { name: 'Kravet og svaret' }).closest('section')!;
-      expect(kortet).toHaveTextContent('Kravet er falt bort.');
+      // #3631: Vederlaget viser hva som har skjedd med hver kravpost.
+      expect(kortet).toHaveTextContent(
+        spor === 'vederlag' ? 'P1 · Falt bort' : 'Kravet er falt bort.'
+      );
       expect(teksten()).not.toContain('Byggherren har ikke svart på dette kravet.');
       expect(kortet).not.toHaveTextContent('Totalentreprenøren krever');
 
@@ -75,7 +78,8 @@ describe('siden for et krav som er falt bort uten svar', () => {
   it('et trukket krav sier at det er trukket (OV-U144 punkt 3)', async () => {
     await vis([PAABEROPELSE, VEDERLAG, { handling: 'trekk', spor: 'vederlag' }], 'vederlag');
     const kortet = screen.getByRole('heading', { name: 'Kravet og svaret' }).closest('section')!;
-    expect(kortet).toHaveTextContent('Kravet er trukket.');
+    expect(kortet).toHaveTextContent('P1 · Trukket');
+    expect(kortet).not.toHaveTextContent('P1 · Falt bort');
     expect(teksten()).not.toContain('Byggherren har ikke svart på dette kravet.');
   });
 
