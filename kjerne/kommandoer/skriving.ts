@@ -35,7 +35,7 @@ import { SKRIVING_I_FRISTEN } from '../spor/frist/kommando.ts';
 import { foresporselenKravetSvarerPaa } from '../spor/frist/utledning.ts';
 import type { Registrertfrist } from '../spor/frist/format.ts';
 import { frys, frysVederlag } from '../frosset/frysing.ts';
-import { INGEN_INNSIGELSER, type InnsigelseneISporene } from '../frosset/standpunkt.ts';
+import { INGEN_INNSIGELSER } from '../frosset/standpunkt.ts';
 import { standpunkter, type Svaretsvarsel } from './standpunkter.ts';
 import {
   forbeholdetBestrider,
@@ -823,11 +823,6 @@ function skriv(
     return { godtatt: true, hendelser: [rad] };
   }
   const utdypninger: Utdypninger = new Map();
-  // #2750: innsamlingen regnes én gang, og frysingen og brevteksten får den samme (VS-U81).
-  const innsigelser =
-    k.type === 'brev' || k.type === 'revisjon'
-      ? innsigelseneISporene(u, [k.svar].flat())
-      : INGEN_INNSIGELSER;
   let data: Data;
   try {
     data = dokument(k, u, kjerne, kontekst, utdypninger, bygde, bundne, {
@@ -880,7 +875,6 @@ function skriv(
       u,
       kjerne,
       utdypninger,
-      innsigelser,
       { sakskode: kontekst.sakskode, bestridelsen: bestridt ?? undefined },
       k.type === 'innlegg' ? k.tittel.trim() : null
     );
@@ -1210,7 +1204,6 @@ function brevtekstFor(
   u: Utledning,
   kjerne: Kjerne,
   utdypninger: Utdypninger,
-  innsigelser: InnsigelseneISporene,
   {
     sakskode,
     bestridelsen: bestridt,
@@ -1242,7 +1235,11 @@ function brevtekstFor(
         ? { vederlag: [], frist: [] }
         : { vederlag: u.spor.vederlag.subsidiaer, frist: u.spor.frist.subsidiaer },
       avklartVedFrafall: u.frafalt,
-      innsigelseneFoer: innsigelser,
+      // #2750 og VS-U81: frysingen og brevteksten bruker samme innsigelser,
+      // knyttet til de ferdige standpunktene som i utkastet.
+      innsigelseneFoer: ny.dokument.svar.length
+        ? innsigelseneISporene(u, ny.dokument.svar)
+        : INGEN_INNSIGELSER,
       varseletISvaret: Object.fromEntries(
         ny.dokument.svar.flatMap((s) =>
           Object.entries(iSporet(SKRIVING, s.spor).varseletISvaret?.(s, u) ?? {})

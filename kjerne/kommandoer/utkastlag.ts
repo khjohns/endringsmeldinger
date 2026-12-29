@@ -57,7 +57,9 @@ export function iBrevet(
 ): boolean[] {
   const innsigelser = innsigelseneISporene(
     p,
-    svaretGjelder === undefined ? [] : [{ spor: svar.spor, gjelder: svaretGjelder }]
+    svaretGjelder === undefined
+      ? []
+      : [{ spor: svar.spor, gjelder: svaretGjelder, standpunkter: svar.standpunkter }]
   );
   return svar.standpunkter.map(
     (s) =>

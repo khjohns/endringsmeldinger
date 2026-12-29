@@ -783,3 +783,113 @@ it.each([
     });
   }
 );
+
+it.each([
+  ['for_sent', 'A så B'],
+  ['for_sent', 'B så A'],
+  ['for_sent', 'bare B'],
+  ['for_sent_og_mangler', 'A så B'],
+  ['for_sent_og_mangler', 'B så A'],
+  ['for_sent_og_mangler', 'bare B'],
+  ['mangler', 'A så B'],
+  ['mangler', 'B så A'],
+  ['mangler', 'bare B'],
+] as const)(
+  '34.1.2 samlet innsigelse etter trekk, %s, frafall på %s (VS-U146 nr. 12 og 16, VS-U164, VS-U167)',
+  (mener, rekke) => {
+    const s = svikt();
+    const a = rekke === 'bare B' ? undefined : varsleEtter3412(s);
+    s.send('TE', vederlagskrav([FAST], { viser_til: [{ kravet: true }] }));
+    const b = s.krav('vederlag');
+    const foer = svarVederlag(
+      s,
+      { P1: DELVIS },
+      { hovedkrav_varslet_i_tide: false, mener_om_varselet: mener }
+    );
+    const innsigelsen = a ? 'brev 4 av 5. oktober 2026' : 'brev 3 av 4. oktober 2026';
+    const bBrev = a ? 'brev 3 av 4. oktober 2026' : 'brev 2 av 3. oktober 2026';
+    const varsler = a ? [a, b] : [b];
+    const rekkefolge = rekke === 'B så A' ? [...varsler].reverse() : varsler;
+    s.send('TE', { type: 'trekk', spor: 'vederlag' });
+    const staar = new Set(varsler);
+    const kontrollerHistorikk = () => {
+      const u = utledJournal(structuredClone(s.journal), KJERNE);
+      expect(u.begrensninger).toEqual([]);
+      for (const id of varsler) {
+        expect(innsigelseneFoer(u, 'vederlag', id)).toEqual(
+          staar.has(id) ? [{ gjelder: id, hjemmel: '34.1.2', dokument: foer.event_id }] : []
+        );
+      }
+    };
+    kontrollerHistorikk();
+    for (const id of rekkefolge) {
+      const eget = {
+        type: 'brev',
+        svar: [svar('vederlag', id, { varslet_i_tide: true }, {}, null)],
+      };
+      expect.soft(harHattInnsigelseMotVarselet(s.u(), 'vederlag', id, '34.1.2')).toBe(true);
+      expect(s.avvist('BH', eget)).toBeNull();
+      const vist = tekst(s.visRad('BH', eget)!);
+      const brev = tekst(s.send('BH', eget));
+      expect(brev).toBe(vist);
+      const varselbrev = id === b ? bBrev : 'brev 2 av 3. oktober 2026';
+      expect(brev).toContain(
+        `Byggherren svarer på varselet om vederlagsjustering i ${varselbrev}.`
+      );
+      expect.soft(brev).toContain(`Byggherren gir opp innsigelsen i ${innsigelsen} mot varselet.`);
+      if (mener !== 'for_sent')
+        expect(brev).toContain(
+          mener === 'mangler'
+            ? 'Byggherren gjør ikke lenger gjeldende at varselet mangler.'
+            : 'Byggherren gjør ikke lenger gjeldende at varselet mangler eller kom for sent.'
+        );
+      staar.delete(id);
+      kontrollerHistorikk();
+      expect(tekst(s.journal.at(-1)!)).toBe(vist);
+    }
+  }
+);
+
+it('34.1.2 eget frafall viser til den første innsigelsen på varselet (VS-U146 nr. 12 og 16)', () => {
+  const s = svikt();
+  const a = varsleEtter3412(s);
+  const eget = (iTide: boolean) => svar('vederlag', a, { varslet_i_tide: iTide }, {}, null);
+  const foer = s.send('BH', { type: 'brev', svar: [eget(false)] });
+  const rad = s.send('BH', { type: 'revisjon', erstatter: svaret(foer).id, svar: eget(true) });
+  expect(tekst(rad)).toContain(
+    'Byggherren gir opp innsigelsen i brev 3 av 4. oktober 2026 mot varselet.'
+  );
+  expect(innsigelseneFoer(s.u(), 'vederlag', a)).toEqual([]);
+});
+
+it('34.1.2 ett frafall på B for to poster, mens en gjentakelse beholder første dato (VS-U146 nr. 12–13 og 16, VS-U164)', () => {
+  const s = svikt();
+  varsleEtter3412(s);
+  s.send(
+    'TE',
+    vederlagskrav([FAST, { ...FAST, beskrivelse: 'Spunt' }], { viser_til: [{ kravet: true }] })
+  );
+  const b = s.krav('vederlag');
+  svarVederlag(
+    s,
+    { P1: DELVIS, P2: DELVIS },
+    { hovedkrav_varslet_i_tide: false, mener_om_varselet: 'mangler' }
+  );
+  s.send('TE', { type: 'trekk', spor: 'vederlag' });
+  const eget = (iTide: boolean) =>
+    svar(
+      'vederlag',
+      b,
+      { varslet_i_tide: iTide, ...(!iTide && { mener_om_varselet: 'mangler' }) },
+      {},
+      null
+    );
+  const gjentatt = s.send('BH', { type: 'brev', svar: [eget(false)] });
+  expect(tekst(gjentatt)).not.toContain('gir opp');
+  expect(tekst(gjentatt)).toContain('jf. innsigelsen i brev 4 av 5. oktober 2026');
+  const rad = s.send('BH', { type: 'revisjon', erstatter: svaret(gjentatt).id, svar: eget(true) });
+  expect(tekst(rad)).toContain(
+    'Byggherren gir opp innsigelsen i brev 4 av 5. oktober 2026 mot varselet.'
+  );
+  expect(tekst(rad).match(/Byggherren gir opp innsigelsen/g)).toHaveLength(1);
+});

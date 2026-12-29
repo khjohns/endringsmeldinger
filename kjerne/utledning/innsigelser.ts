@@ -621,8 +621,8 @@ const innsigelsen = (
   { foerst }: Uttalelsen
 ): InnsigelseFoer => ({ gjelder, hjemmel, dokument: foerst.s.dokument });
 
-/** VS-U146 punkt 14–16 og VS-U167. Ved «Mangler» uten utpeking viser
- * alleVarslene hva kravet bygger på. Byggherren har ikke pekt ut disse varslene. */
+/** VS-U164, VS-U167. Svaret etter 34.1.2 er samlet. Ved «Mangler» på en enkeltpost
+ * viser alleVarslene hva posten bygger på, ikke hva byggherren har pekt ut. */
 export function harHattInnsigelseMotVarselet(
   u: Utledning,
   spor: Spor,
@@ -641,7 +641,7 @@ export function harHattInnsigelseMotVarselet(
             st.hjemmel === hjemmel &&
             (st.gjelder === varsel ||
               st.motVarslene?.includes(id) ||
-              (st.mener !== 'mangler' && st.alleVarslene?.includes(id)))
+              ((hjemmel === '34.1.2' || st.mener !== 'mangler') && st.alleVarslene?.includes(id)))
         )
     )
   );
@@ -884,27 +884,49 @@ export function innsigelserUtenKravpost(u: Utledning): InnsigelseUtenKravpost[] 
 }
 
 /** Innsigelsene før brevet i hvert spor, som skrivingen gir frysingen og brevteksten. */
-function kildeneTilBrevet(u: Utledning, spor: Spor): Innsigelseskilde[] {
+function kildeneTilBrevet(
+  u: Utledning,
+  spor: Spor,
+  frafallPaaVarsler: ReadonlySet<string>
+): Innsigelseskilde[] {
   if (spor === 'frist') return [];
+  const brukt: FoerstGitt[] = [];
   return detSomErSagt(u, spor).flatMap((x) => {
     if (!erInnsigelse(x) || !x.gitt) return [];
     const p = standpunktetTil(x.foerst.s, x);
     if (p?.art !== 'rettidighet') return [];
     const foerst = p.mener ?? 'for_sent';
-    return [
-      { hjemmel: x.hjemmel, gitt: x.gitt, foerst, ment: x.ment ?? foerst, svar: x.foerst.s.id },
-    ];
+    let gitt = x.gitt;
+    // VS-U146 nr. 12 og 16. Et eget frafall gjelder varselet i svaret på tvers av postene.
+    if (x.hjemmel === '34.1.2' && frafallPaaVarsler.has(x.varsel)) {
+      const { hendelse, element, dato } = gitt;
+      gitt = { varsel: x.varsel, hendelse, element, dato };
+      if (brukt.some((sted) => sammeSted(sted, gitt))) return [];
+      brukt.push(gitt);
+    }
+    return [{ hjemmel: x.hjemmel, gitt, foerst, ment: x.ment ?? foerst, svar: x.foerst.s.id }];
   });
 }
 
 export const innsigelseneISporene = (
   p: Utledning,
-  svarene: readonly Pick<Svar, 'spor' | 'gjelder'>[]
+  svarene: readonly Pick<Svar, 'spor' | 'gjelder' | 'standpunkter'>[]
 ): InnsigelseneISporene => {
+  const frafallPaaVarsler = new Set(
+    svarene.flatMap((s) =>
+      s.spor === 'vederlag' &&
+      svaretGjelderEtVarsel(s) &&
+      s.standpunkter.some((x) => x.art === 'rettidighet' && x.hjemmel === '34.1.2' && x.iTide)
+        ? [s.gjelder]
+        : []
+    )
+  );
   const gjelder = (spor: Spor) => svarene.find((s) => s.spor === spor)?.gjelder;
   const iSporet = (spor: Spor) => innsigelseneFoer(p, spor, gjelder(spor));
   return {
-    kilder: [...new Set(svarene.map((s) => s.spor))].flatMap((spor) => kildeneTilBrevet(p, spor)),
+    kilder: [...new Set(svarene.map((s) => s.spor))].flatMap((spor) =>
+      kildeneTilBrevet(p, spor, frafallPaaVarsler)
+    ),
     forhold: iSporet('forhold'),
     vederlag: iSporet('vederlag'),
     frist: iSporet('frist'),
