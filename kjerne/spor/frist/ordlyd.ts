@@ -154,6 +154,8 @@ export const FRISTEN_I_BLANKETTEN = {
   ],
   /** Følgen etter punkt 33.4 og 33.6.2 (BL-7, eksempel 11). */
   unntak: (navn: string) => ` Innsigelsen gjelder ikke fristen «${navn}».`,
+  delvis: (frister: string[], punkter: string[], hvis: string) =>
+    ` For ${frister.length === 1 ? 'fristen' : 'fristene'} ${opplistet(frister.map((f) => `«${f}»`))} gjelder ${punkter.length === 1 ? 'standpunktet' : 'standpunktene'} under ${opplistet(punkter.map((p) => `«${p}»`))} bare dersom ${hvis}.`,
   taptForFristen: (navn: string) => ` Byggherren mener at kravet er tapt for fristen «${navn}».`,
   vedTap: (navn: string, hjemler: string[], antall: Blankettledd): Setning => [
     ' Byggherren godkjenner ',

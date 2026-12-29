@@ -372,7 +372,7 @@ function kontrollerStandpunkteneIFristen(ut: Standpunkt[], _utregning: Data, sti
 }
 
 /** VS-U163 punkt 3 og 5. Unntaket gjelder bare den nevnte innsigelsen. */
-export function gjelderFristen(p: Standpunkt, unntak: readonly Fristinnsigelse[] = []): boolean {
+function gjelderFristen(p: Standpunkt, unntak: readonly Fristinnsigelse[] = []): boolean {
   const i = innsigelsenIFristen(p)?.innsigelse;
   return i !== undefined && (i === 'hindring' || !unntak.includes(i));
 }
@@ -388,12 +388,15 @@ export function vilkaarForFriststandpunkt(
   utenVirkning: readonly string[] = []
 ): Standpunkt[] | null {
   if (utenVirkning.includes(punkt.id)) return null;
+  // LV-U107. Et felles standpunkt kan bare være betinget for frister innsigelsen rammer.
+  const frister = punkt.art === 'dager' ? [punkt] : standpunkter.filter((p) => p.art === 'dager');
   const foran = standpunkter
-    .slice(0, standpunkter.indexOf(punkt))
+    .slice(
+      0,
+      standpunkter.findIndex((p) => p === punkt || p.art === 'dager')
+    )
     .filter(
-      (p) =>
-        !utenVirkning.includes(p.id) &&
-        gjelderFristen(p, punkt.art === 'dager' ? punkt.gjelderIkke : undefined)
+      (p) => !utenVirkning.includes(p.id) && frister.some((d) => gjelderFristen(p, d.gjelderIkke))
     );
   if (
     punkt.art === 'dager' ||

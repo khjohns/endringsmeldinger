@@ -63,13 +63,12 @@ import {
   dagtallene,
   fristinnhold,
   innholdIFristen,
-  gjelderFristen,
   innsigelsenIFristen,
   vilkaarForFriststandpunkt,
   type InnsigelseIFristen,
 } from './format.ts';
 import {
-  innsigelseneForFristen,
+  kontrollerUnntak,
   kontrollerDagtall,
   vilkaarForDagtall,
   virksomInnsigelse,
@@ -588,8 +587,10 @@ export function fristskjema(utkast: Svarutkast, p: Utledning): Fristskjema {
   const utenDager = new Set(
     fristene.filter((f) => typeof f.dager !== 'number').map((f) => f.gjelder)
   );
+  const dagvilkaar = new Map<string, Standpunkt[]>();
   const forutsetninger = svar.standpunkter.map((punkt): Forutsetning[] => {
     const vilkaar = vilkaarForFriststandpunkt(svar.standpunkter, punkt, grunner.length > 0);
+    if (punkt.art === 'dager') dagvilkaar.set(punkt.gjelder, vilkaar!);
     return vilkaar
       ? [
           ...grunner.map((grunn) => ({ grunn })),
@@ -610,18 +611,14 @@ export function fristskjema(utkast: Svarutkast, p: Utledning): Fristskjema {
   for (const f of fristene) {
     // Dagene kontrolleres som manglende etter punkt 33.5 (`kontroller` i regelsettet).
     still({ spoersmaal: 'dager', gjelder: f.gjelder }, !mangler(f.dager));
-    const d = svar.standpunkter.find((p) => p.art === 'dager' && p.gjelder === f.gjelder);
-    const gjelder = (p: Standpunkt) => d?.art === 'dager' && gjelderFristen(p, d.gjelderIkke);
-    const { tap, hindret } = vilkaarForDagtall(svar.standpunkter.filter(gjelder));
+    const vilkaar = dagvilkaar.get(f.gjelder)!;
+    const { tap, hindret } = vilkaarForDagtall(vilkaar);
     if (tap && hindret) {
       const felt = { spoersmaal: 'hvis_tapt' as const, gjelder: f.gjelder };
       still(felt, true);
       valgfri.push(felt);
     }
-    if (
-      spesifiseringenForSent &&
-      svar.standpunkter.some((p) => p.art === 'spesifisering' && gjelder(p))
-    )
+    if (spesifiseringenForSent && vilkaar.some((p) => p.art === 'spesifisering'))
       still(
         { spoersmaal: 'dager_maatte_forstaa', gjelder: f.gjelder },
         !maatteForstaaUbesvart({ ...f, spesifisert_krav_ok: false })
@@ -631,7 +628,7 @@ export function fristskjema(utkast: Svarutkast, p: Utledning): Fristskjema {
     stilt,
     ubesvart: ubesvarte,
     ugyldig: utenom(
-      ugyldigIFristen(utkast.vurderinger, fristene, krav, u, svar.standpunkter),
+      ugyldigIFristen(utkast.vurderinger, fristene, krav, u, svar.standpunkter, dagvilkaar),
       ubesvarte
     ),
     valgfri,
@@ -657,7 +654,8 @@ function ugyldigIFristen(
   fristene: ReturnType<typeof fristvurderinger>,
   krav: Krav,
   u: Utledning,
-  standpunkter: Standpunkt[]
+  standpunkter: Standpunkt[],
+  dagvilkaar: ReadonlyMap<string, Standpunkt[]>
 ): Fristskjema['ugyldig'] {
   const krevd = innholdIFristen(krav).frister;
   const foresporsel = foresporselForFristsvar(u, v.foresporsler, krav);
@@ -670,20 +668,21 @@ function ugyldigIFristen(
     // annet spørsmål er ubesvart. Sendingen kjører den først når hele fristen er godtatt.
     const dagfeil = feil.godkjent_dager
       ? {}
-      : avvisteFelt(() =>
+      : avvisteFelt(() => {
+          kontrollerUnntak(standpunkter, f.gjelder_ikke);
           kontrollerDagtall(
-            innsigelseneForFristen(standpunkter, f.gjelder_ikke).filter(
+            dagvilkaar.get(f.gjelder)!.filter(
               // En stående innsigelse kan vises før BH svarer, men skal ikke kreve et skjult tall.
               (p) => p.art !== 'spesifisering' || !feil.spesifisert_krav_ok
             ),
             f.dager as number,
             feil.spesifisert_krav_ok ? undefined : f.dager_maatte_forstaa,
             f.hvis_tapt
-          )
-        );
+          );
+        });
     return [
       ...Object.keys(feil).flatMap((felt): Fristskjema['ugyldig'] =>
-        felt === 'godkjent_dager'
+        felt === 'godkjent_dager' || felt === 'blir_null'
           ? [{ spoersmaal: 'dager' as const, gjelder: f.gjelder }]
           : felt === 'mener_om_varselet'
             ? [{ spoersmaal: 'frist_varsel_ok' as const }]

@@ -91,6 +91,8 @@ export const FORESPORSELEN = haerdet({
   sendt: (b: Brevref, sendt: string, registrert: string, levert?: string | null) =>
     `${brevrefStor(b)}. Sendt ${dato(sendt)} ${kl(registrert)}.` +
     (levert ? ` Levert til Catenda ${dato(levert)} ${kl(levert)}.` : ''),
+  rettelse: (d: string) => `Byggherren viser til den rettede versjonen datert ${dato(d)}.`,
+  svarPaa: (d: string) => `Totalentreprenøren svarte på versjonen datert ${dato(d)}.`,
   utenDager: (d: string) => `Totalentreprenøren svarte uten dager ${dato(d)}.`,
   medDager: (svar: boolean, antall: number, frist: string | undefined, d: string) =>
     `Totalentreprenøren ${svar ? 'svarte på forespørselen og krevde' : 'krevde'} ${dager(antall)}${frist ? ' for ' + frist : ''} ${dato(d)}.`,

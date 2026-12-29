@@ -25,7 +25,7 @@ import {
   type Utregningsgrunnlag,
 } from '../../frosset/byggeklosser.ts';
 import {
-  gjelderFristen,
+  vilkaarForFriststandpunkt,
   erInnsigelseIFristen,
   innholdIFristen,
   svaretGjelderFristvarselet,
@@ -160,19 +160,17 @@ export const vurderingenAvFristen = (v: Svarvurdering, f: Dagvurdering): Fristvu
 });
 
 /** VS-U163 punkt 3 og 5. Brukes også i et uferdig utkast. */
-export function innsigelseneForFristen(
-  grunner: readonly Standpunkt[],
-  unntak: unknown
-): Standpunkt[] {
-  if (unntak === undefined) return grunner.filter((p) => gjelderFristen(p));
+export function kontrollerUnntak(standpunkter: readonly Standpunkt[], unntak: unknown): void {
+  if (unntak === undefined) return;
   if (
     !Array.isArray(unntak) ||
     !unntak.length ||
     new Set(unntak).size !== unntak.length ||
-    unntak.some((h) => !grunner.some((p) => gjelderFristen(p) && 'hjemmel' in p && p.hjemmel === h))
+    unntak.some(
+      (h) => !standpunkter.some((p) => erInnsigelseIFristen(p) && 'hjemmel' in p && p.hjemmel === h)
+    )
   )
     throw new UgyldigVurdering({ gjelder_ikke: 'må vise til ulike innsigelser i svaret' });
-  return grunner.filter((p) => gjelderFristen(p, unntak));
 }
 
 export function vilkaarForDagtall(innsigelser: readonly Standpunkt[]) {
@@ -319,22 +317,23 @@ export function dageneFraStandpunktene(
     utenVirkning.some((id) => !paaberopt.some((p) => p.id === id))
   )
     throw new Uforstaatt('uten_virkning må vise til ulike innsigelser i fristsvaret');
-  const grunner = paaberopt.filter((p) => !utenVirkning.includes(p.id));
   return {
     frister: dagene.map((d, i) => {
       const krevd = frister[i]!.dager;
       if (d.vurdert > krevd || (d.blirNull && d.vurdert !== 0))
         throw new Uforstaatt('dagene i standpunktet strider mot kravet eller blir_null');
       // MM-U60. Bevar standpunkt og tall også når den fryste virkningen er «uten virkning».
-      const aktuelle = innsigelseneForFristen(paaberopt, d.gjelderIkke);
-      const innsigelser = aktuelle.filter((p) => grunner.includes(p));
-      const utenVirkning = (art: Standpunkt['art']) =>
-        aktuelle.some((p) => p.art === art) && !innsigelser.some((p) => p.art === art);
+      kontrollerUnntak(paaberopt, d.gjelderIkke);
+      const innsigelser = vilkaarForFriststandpunkt(standpunkter, d, false, utenVirkning)!;
+      const faltBort = (art: Standpunkt['art']) =>
+        utenVirkning.length > 0 &&
+        !innsigelser.some((p) => p.art === art) &&
+        vilkaarForFriststandpunkt(standpunkter, d, false)!.some((p) => p.art === art);
       const { tap, begrenset, hindret } = kontrollerDagtall(
         innsigelser,
         d.vurdert,
-        utenVirkning('spesifisering') ? undefined : d.dagerMaatteForstaa,
-        utenVirkning('rettidighet') ? undefined : d.hvisTapt
+        faltBort('spesifisering') ? undefined : d.dagerMaatteForstaa,
+        faltBort('rettidighet') ? undefined : d.hvisTapt
       );
       const alternativer: Fristrad['alternativer'] = [];
       if (tap) alternativer.push({ ved: 'tap', dager: d.hvisTapt ?? 0 });

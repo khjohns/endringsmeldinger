@@ -2,7 +2,14 @@
 import '@testing-library/jest-dom/vitest';
 import { afterEach, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
-import { FRIST_FULLT, FRISTKRAV, svar } from '#kjerne/tester/brevsak.ts';
+import {
+  FRIST_FULLT,
+  FRISTKRAV,
+  INNLEGGET,
+  PAABEROPELSE,
+  sak,
+  svar,
+} from '#kjerne/tester/brevsak.ts';
 import {
   type Sak,
   dokument,
@@ -14,7 +21,8 @@ import type { TilBrevkontrollen } from '../Brevkontroll.svelte';
 import { valgFraFristsvaret } from '../fristsvar';
 import Fristsvar from '../Fristsvar.svelte';
 import { varsleneSomVelgesPaaNytt } from '../innsigelser';
-import { tekst, visSaken } from './dokumentsak';
+import { foresporselsvalg } from '#lib/kjernesak/fristsvar.ts';
+import { eposten, tekst, visSaken } from './dokumentsak';
 import { saken } from './skjemasak';
 import { reaktiv } from './reaktiv.svelte';
 
@@ -184,5 +192,64 @@ it.each([true, false])(
     const ja = varsel.getByRole('radio', { name: 'Ja' });
     if (rettet) expect(ja).not.toBeChecked();
     else expect(ja).toBeChecked();
+  }
+);
+
+it.each(['TE', 'BH'] as const)(
+  '%s ser hva TE svarte på og hvilken rettelse BH viser til på samme punkt',
+  async (part) => {
+    const s = sak(undefined, undefined, undefined, undefined, [], 18);
+    s.send('TE', PAABEROPELSE);
+    const punkt = { art: 'foresporsel', spor: 'frist', avsender: 'BH' } as const;
+    s.send('BH', eposten([punkt], { dokumentasjon: [crypto.randomUUID()] }));
+    const e = foresporselsvalg(s.u())[0]!.valg;
+    const krav = s.send('TE', {
+      ...FRISTKRAV,
+      innhold: { frister: [{ navn: 'Overtakelse', dager: 14 }], svarer_paa: [e] },
+    });
+    s.send('TE', { ...INNLEGGET, gjelder: krav.event_id });
+    s.send(
+      'BH',
+      eposten([{ ...punkt, id: e.element }], {
+        retter: e.hendelse,
+        sendt: '2026-10-22',
+        beskrivelse: 'Pelingen i nord',
+        dokumentasjon: [crypto.randomUUID()],
+      })
+    );
+    const ny = foresporselsvalg(s.u(), 'BH')[0]!.valg;
+    s.send('BH', {
+      type: 'brev',
+      svar: [
+        svar(
+          'frist',
+          s.krav('frist'),
+          {
+            ...FRIST_FULLT[0],
+            dager: 14,
+            foresporsler: [ny],
+            foresporsel_svar_ok: false,
+          },
+          { resultat: 'avslaatt', godkjent_dager: 0 }
+        ),
+      ],
+    });
+    const { kjernesak } = await visSaken(s.journal, part, 'frist');
+    expect(kjernesak.visning!.spor.frist.foresporsler).toHaveLength(1);
+    const linjer = screen.getAllByText(/Byggherren viser til den rettede versjonen/);
+    for (const linje of linjer) {
+      expect(linje).toBeVisible();
+      const rad = tekst(linje.closest('li'));
+      expect(rad).toMatch(/e-post av 5\. oktober 2026.*E-posten om pelingen/);
+      expect(rad).toContain(
+        'svarte på forespørselen og krevde 14 dager for Overtakelse 20. oktober 2026'
+      );
+      expect(rad).toMatch(/rettede versjonen datert 22\. oktober 2026.*Pelingen i nord/);
+    }
+    if (part === 'TE') {
+      await fireEvent.click(screen.getByRole('button', { name: 'Godta svaret' }));
+      const kontroll = tekst(screen.getByRole('region', { name: 'Sending' }));
+      expect(kontroll).toMatch(/5\. oktober 2026.*14 dager.*20\. oktober 2026.*22\. oktober 2026/);
+    }
   }
 );

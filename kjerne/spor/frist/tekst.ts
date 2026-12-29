@@ -335,8 +335,8 @@ interface Vilkaarsdel extends Delnavn {
   tekst: Blankettledd[];
   ledetekst: string;
   tillegg: string;
-  innsigelse?: Forutsetning;
-  ubetinget: boolean;
+  innsigelse?: Forutsetning & { id: string };
+  foran: Standpunkt[] | null;
 }
 
 /** Forutsetningen for delene etter innsigelsen i `del` (BL-27, LV-U107). */
@@ -426,7 +426,8 @@ export function godtakelsenIFristen(
 function omRettidigheten(
   s: Svar,
   p: StandpunktIArt['rettidighet'],
-  b: Blankettbygger
+  b: Blankettbygger,
+  foran: Vilkaarsdel['foran']
 ): Vilkaarsdel[] {
   const { j } = b.t;
   const erVarselet = p.hjemmel === '33.4';
@@ -464,38 +465,38 @@ function omRettidigheten(
       ...(p.iTide
         ? {}
         : {
-            innsigelse: forutsetningen(
-              del,
-              p.mener === 'mangler'
-                ? erVarselet
-                  ? 'manglendeVarsel'
-                  : 'manglendeSvar'
-                : erVarselet
-                  ? '33.4'
-                  : '33.6.2'
-            ),
+            innsigelse: {
+              id: p.id,
+              ...forutsetningen(
+                del,
+                p.mener === 'mangler'
+                  ? erVarselet
+                    ? 'manglendeVarsel'
+                    : 'manglendeSvar'
+                  : erVarselet
+                    ? '33.4'
+                    : '33.6.2'
+              ),
+            },
           }),
-      ubetinget: erUbetinget(s, p, b),
+      foran,
     },
   ];
 }
 
-/** Ingen innsigelse i svaret rammer standpunktet (OV-U32, LV-U107). */
-const erUbetinget = (s: Svar, p: Standpunkt, b: Blankettbygger): boolean =>
-  vilkaarForFriststandpunkt(
-    s.standpunkter,
-    p,
-    b.forholdet.length > 0,
-    s.beslutningsgrunnlag.uten_virkning
-  ) === null;
-
 /** Standpunktene som gjelder hele kravet, i rekkefølgen i svaret (VS-U88 punkt 16). */
 function vilkaarene(s: Svar, b: Blankettbygger): Vilkaarsdel[] {
   return s.standpunkter.flatMap((p): Vilkaarsdel[] => {
-    const ubetinget = erUbetinget(s, p, b);
+    if (p.art === 'dager') return [];
+    const foran = vilkaarForFriststandpunkt(
+      s.standpunkter,
+      p,
+      b.forholdet.length > 0,
+      s.beslutningsgrunnlag.uten_virkning
+    );
     switch (p.art) {
       case 'rettidighet':
-        return omRettidigheten(s, p, b);
+        return omRettidigheten(s, p, b, foran);
       case 'ikke_svar':
         return [
           {
@@ -512,7 +513,7 @@ function vilkaarene(s: Svar, b: Blankettbygger): Vilkaarsdel[] {
                   ]
                 : []
             ),
-            ubetinget,
+            foran,
           },
         ];
       case 'hindring': {
@@ -527,14 +528,16 @@ function vilkaarene(s: Svar, b: Blankettbygger): Vilkaarsdel[] {
             tekst: p.oppfylt
               ? standpunktsledd(BLANKETT.medHindring)
               : [...standpunktsledd(BLANKETT.utenHindring), ...ledd(BLANKETT.avslaarKravet)],
-            ...(p.oppfylt ? {} : { innsigelse: forutsetningen(del, 'hindring') }),
-            ubetinget,
+            ...(p.oppfylt ? {} : { innsigelse: { id: p.id, ...forutsetningen(del, 'hindring') } }),
+            foran,
           },
         ];
       }
       case 'spesifisering': {
         if (utelates(p, b.t)) return [];
         const foer = b.innsigelsen(p);
+        const rader = utregningIFristen(s.utregning).frister ?? [];
+        const unntatt = rader.filter((r) => !r.innsigelser.some((x) => x.id === p.id));
         return [
           {
             gjelder: s.id,
@@ -548,16 +551,14 @@ function vilkaarene(s: Svar, b: Blankettbygger): Vilkaarsdel[] {
                 : standpunktsledd(BLANKETT.ingenInnsigelseMotDagene)
               : [
                   ...standpunktsledd(...BLANKETT.dageneForSent(foer)),
-                  ...ledd(BLANKETT.maatteForstaa),
-                  ...s.standpunkter.flatMap((d) =>
-                    d.art === 'dager' && d.gjelderIkke?.includes('33.6.1')
-                      ? ledd(
-                          BLANKETT.unntak(betegnelsen(fristenI(b.t.j.krav(s.gjelder), d.gjelder)))
-                        )
-                      : []
+                  ...(!rader.length || unntatt.length < rader.length
+                    ? ledd(BLANKETT.maatteForstaa)
+                    : []),
+                  ...unntatt.flatMap((r) =>
+                    ledd(BLANKETT.unntak(betegnelsen(fristenI(b.t.j.krav(s.gjelder), r.gjelder))))
                   ),
                 ],
-            ubetinget,
+            foran,
           },
         ];
       }
@@ -574,23 +575,28 @@ interface Fristsvar {
   krevd: number;
   maatteForstaa: number | null;
   godkjent: number;
+  vilkaar: Forutsetning[];
 }
 
 /** Tallene hvis tapsinnsigelsene ikke fører frem. Tapstallet står ved innsigelsen. */
-function fristsvarene(s: Svar, krav: Krav): Fristsvar[] {
-  return s.standpunkter.flatMap((p) => {
-    if (p.art !== 'dager') return [];
-    const f = fristenI(krav, p.gjelder);
-    return [
-      {
+function fristsvarene(s: Svar, krav: Krav, deler: Vilkaarsdel[]): Fristsvar[] {
+  const rader = utregningIFristen(s.utregning).frister;
+  return s.standpunkter
+    .filter((p) => p.art === 'dager')
+    .map((p, i) => {
+      const { innsigelser } = rader[i]!;
+      const f = fristenI(krav, p.gjelder);
+      return {
         id: f.id,
         navn: betegnelsen(f),
         krevd: f.dager,
         maatteForstaa: p.dagerMaatteForstaa ?? null,
         godkjent: p.vurdert,
-      },
-    ];
-  });
+        vilkaar: deler.flatMap(({ innsigelse }) =>
+          innsigelse && innsigelser.some((x) => x.id === innsigelse.id) ? [innsigelse] : []
+        ),
+      };
+    });
 }
 
 /** Vilkårene i en fotnote, med delen hvert av dem står i (BL-27). */
@@ -688,14 +694,14 @@ function fristtabellen(
   };
 }
 
-/** Raden når svaret gjelder én frist, med tallene og vilkårene for dem (eksempel 5, BL-22). */
+/** Én frist eller ulike vilkår per frist, med vilkårene ved hvert tall (eksempel 5, BL-22). */
 function fristraden(
   s: Svar,
   f: Fristsvar,
-  vilkaar: readonly Forutsetning[],
   spesifiseringen: Forutsetning,
   b: Blankettbygger
 ): Extract<Blankettdel['ruter'][number], { art: 'post' }> {
+  const { vilkaar } = f;
   const tallrad = (antall: number, under: readonly Forutsetning[]): Blankettradrute => ({
     art: 'tallrad',
     ledetekst: BLANKETT.godkjentForlengelse,
@@ -757,7 +763,7 @@ const utenOverskrift = (s: Svar, v: Vilkaarsdel, b: Blankettbygger): Blankettdel
   punkt: v.punkt,
   ruter: [felt(v.tekst, v.ledetekst, v.tillegg), ...b.begrunnelse(s.id, v.punkt)],
   ...(v.innsigelse ? { innsigelse: v.innsigelse } : {}),
-  ...(v.ubetinget ? { ubetinget: true as const } : {}),
+  ...(v.foran === null ? { ubetinget: true as const } : {}),
 });
 
 const delen = (s: Svar, v: Vilkaarsdel, b: Blankettbygger): Blankettdel => ({
@@ -800,6 +806,31 @@ function svaretPaaVarselet(s: Svar, b: Blankettbygger): Blankettdel[] {
   return medForutsetningeneForan(deler, b).map((d) => ({ ...d, ruter: [...bare, ...d.ruter] }));
 }
 
+function medUnntak(deler: Vilkaarsdel[], frister: Fristsvar[]): Vilkaarsdel[] {
+  // LV-U107. Bare en innsigelse som rammer alle fristene kan stå over hele deler av brevet.
+  return deler.map((v): Vilkaarsdel => {
+    const { innsigelse, ...del } = v;
+    if (!innsigelse) return v;
+    const rammet = frister.filter((f) => f.vilkaar.includes(innsigelse));
+    if (rammet.length === frister.length) return v;
+    const punkter = deler.filter((d) => d.foran?.some((p) => p.id === innsigelse.id));
+    if (!punkter.length || !rammet.length) return del;
+    return {
+      ...del,
+      tekst: [
+        ...del.tekst,
+        ...ledd(
+          BLANKETT.delvis(
+            rammet.map((f) => f.navn),
+            punkter.map((d) => d.ledetekst),
+            innsigelse.hvis
+          )
+        ),
+      ],
+    };
+  });
+}
+
 /**
  * Svaret på fristkravet i blankettform (eksempel 4, 5 og 11): standpunktene ingen innsigelse rammer,
  * innsigelsene mot hele kravet, vilkårene og dagene. Med én frist står vilkårene sammen med dagene
@@ -808,12 +839,13 @@ function svaretPaaVarselet(s: Svar, b: Blankettbygger): Blankettdel[] {
 function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
   const { j } = b.t;
   if (erSvarPaaVarselet(s, j)) return svaretPaaVarselet(s, b);
-  const frister = fristsvarene(s, j.krav(s.gjelder));
-  const standpunktene = vilkaarene(s, b);
+  const deler = vilkaarene(s, b);
+  const frister = fristsvarene(s, j.krav(s.gjelder), deler);
+  const standpunktene = medUnntak(deler, frister);
   // VS-U169. Vilkåret fra forholdet står samlet ved svaret på forholdet.
   const vilkaar = standpunktene.flatMap((v) => v.innsigelse ?? []);
   const erFoerst = (v: Vilkaarsdel) =>
-    (b.forholdet.length > 0 || vilkaar.length > 0) && v.ubetinget;
+    (b.forholdet.length > 0 || vilkaar.length > 0) && v.foran === null;
   const foerst = standpunktene.filter(erFoerst).map((v) => delen(s, v, b));
   const resten = standpunktene.filter((v) => !erFoerst(v));
   const iVilkaarene = (v: Vilkaarsdel) =>
@@ -855,19 +887,23 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
     { gjelder: s.id, punkt: 'spesifisering' },
     'spesifisering'
   );
+  const ulikeVilkaar = frister.some(
+    (f) => f.vilkaar.length !== vilkaar.length || (forSent && f.maatteForstaa === null)
+  );
   const dagsdelen: Blankettdel = {
     gjelder: s.id,
     punkt: eneste?.id ?? 'frister',
     ...(sammen ? {} : fristdelen),
-    ruter: eneste
-      ? [fristraden(s, eneste, vilkaar, spesifiseringen, b)]
-      : [
-          fristtabellen(frister, vilkaar, spesifiseringen, b),
-          ...b.begrunnelser(
-            s.id,
-            frister.map((f) => ({ noekkel: f.id, navn: f.navn }))
-          ),
-        ],
+    ruter:
+      eneste || ulikeVilkaar
+        ? frister.map((f) => fristraden(s, f, spesifiseringen, b))
+        : [
+            fristtabellen(frister, vilkaar, spesifiseringen, b),
+            ...b.begrunnelser(
+              s.id,
+              frister.map((f) => ({ noekkel: f.id, navn: f.navn }))
+            ),
+          ],
   };
   dagsdelen.ruter.push(...dageneISvaret(s, j.krav(s.gjelder), j).map((x) => felt(ledd(x))));
   return [...foerst, ...medForutsetningeneForan(innledende, b, []), ...vilkaarsdelene, dagsdelen];

@@ -16,6 +16,8 @@ export interface ForesporselOgSvar {
   kravVedSending?: string;
   svar: string | null;
   svardato: string | null;
+  /** BH viser til en rettelse datert etter svaret fra TE. */
+  byggherrenViserTil?: Foresporselshenvisning;
   medKrav: boolean;
   /** Dokumentet har bare dato. Partene har ikke oppgitt rekkefølgen samme dag. */
   kravMedUkjentRekkefoelge?: ForesporselOgSvar['etterfoelgendeKrav'];
@@ -24,6 +26,16 @@ export interface ForesporselOgSvar {
 
 const erForesporsel = (p: LagtTil['innhold'][number]) =>
   p.art === 'foresporsel' && p.spor === 'frist' && p.avsender === 'BH';
+
+/** Samme punkt kan ha ulik tekst i de to dokumentversjonene. */
+export function foresporselIDokumentet(u: Utledning, hendelse: string, element: string) {
+  const d = u.dokumentene.find((d) => d.id === hendelse);
+  if (!d) return undefined;
+  return {
+    korrespondansetype: d.korrespondansetype,
+    gjelder: d.innhold.find((p) => p.id === element)?.gjelder ?? d.beskrivelse,
+  };
+}
 
 /** Til valg i et nytt brev. En registrert forespørsel får først virkning gjennom brevet. */
 export function foresporselsvalg(
@@ -45,9 +57,10 @@ export function foresporselsvalg(
   >();
   for (const f of alle) {
     if (f.kilde === 'dokument' && part !== 'BH') continue;
+    const valg = henvisningTilForesporselen(f);
     kilder.set(f.foresporsel, {
-      valg: henvisningTilForesporselen(f),
-      gjelder: f.gjelder,
+      valg,
+      gjelder: f.gjelder ?? foresporselIDokumentet(u, valg.hendelse, valg.element)?.gjelder,
       kilde: f.kilde,
       svar: f.svar,
     });
@@ -106,7 +119,7 @@ export function feilIValget(u: Utledning, valg: unknown, vurdering = false) {
     const h = u.journal.find((h) => h.id === id);
     if (h?.art === 'dokument') return h.dokument;
     const brukt = u.spor.frist.foresporsler.some(
-      (f) => f.foresporsel === element && f.hendelse === id
+      (f) => f.foresporsel === element && henvisningTilForesporselen(f).hendelse === id
     );
     return u.dokumentene.find(
       (d) => d.id === id && kanViseTilForesporselen(d.rettetAv !== null, vurdering, brukt)
@@ -120,9 +133,11 @@ export function svarPaaForesporsler(brev: Iterable<Dokument>): ForesporselOgSvar
   const krav: ForesporselOgSvar['etterfoelgendeKrav'] = [];
   const leggTil = (h: Foresporselshenvisning, kilde: ForesporselOgSvar['kilde']) => {
     const tidligere = alle.get(h.element);
-    // En retting med samme punkt får betydning når en part viser til den i et nytt brev.
-    if (tidligere && tidligere.kilde === 'dokument' && tidligere.hendelse !== h.hendelse)
-      Object.assign(tidligere, { hendelse: h.hendelse, sendt: h.dato });
+    // Behold det TE svarte på til vi har lest BHs siste henvisning til samme punkt.
+    if (tidligere?.kilde === 'dokument' && tidligere.hendelse !== h.hendelse) {
+      if (tidligere.svar) tidligere.byggherrenViserTil = h;
+      else Object.assign(tidligere, { hendelse: h.hendelse, sendt: h.dato });
+    }
     if (!tidligere)
       alle.set(h.element, {
         hendelse: h.hendelse,
@@ -163,6 +178,12 @@ export function svarPaaForesporsler(brev: Iterable<Dokument>): ForesporselOgSvar
   }
   for (const f of alle.values()) {
     if (f.kilde !== 'dokument') continue;
+    const valgt = f.byggherrenViserTil;
+    if (valgt && f.svardato && valgt.dato <= f.svardato) {
+      f.hendelse = valgt.hendelse;
+      f.sendt = valgt.dato;
+      delete f.byggherrenViserTil;
+    }
     f.etterfoelgendeKrav = krav.filter(
       (k) => k.dato > f.sendt || (k.dato === f.sendt && k.id === f.svar)
     );
@@ -172,11 +193,8 @@ export function svarPaaForesporsler(brev: Iterable<Dokument>): ForesporselOgSvar
   return [...alle.values()];
 }
 
-export const henvisningTilForesporselen = (f: ForesporselOgSvar): Foresporselshenvisning => ({
-  hendelse: f.hendelse,
-  element: f.foresporsel,
-  dato: f.sendt,
-});
+export const henvisningTilForesporselen = (f: ForesporselOgSvar): Foresporselshenvisning =>
+  f.byggherrenViserTil ?? { hendelse: f.hendelse, element: f.foresporsel, dato: f.sendt };
 
 export function foresporsleneISvaret(s: Pick<Svar, 'standpunkter'>) {
   for (const p of s.standpunkter)

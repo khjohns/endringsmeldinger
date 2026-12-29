@@ -5,6 +5,7 @@
 
 import { sakensKode } from '../../format/brevet.ts';
 import { forlengetFrist } from '../../regler/hverdager.ts';
+import { foresporselIDokumentet } from '../../utledning/foresporsler.ts';
 import { somStaar } from '../../utledning/oppgjoeret.ts';
 import {
   betingelsenVedVisning,
@@ -55,9 +56,9 @@ export function foresporsleneIVisningen(
   // MM-U31, #1141. Brevet og leveringen står også når det ikke lenger ventes svar.
   return beggeDelene(u, 'frist')
     .flatMap((s) => s.foresporsler)
-    .map((f) => {
+    .map(({ byggherrenViserTil: valgt, ...f }) => {
       const dokument =
-        f.kilde === 'dokument' ? u.dokumentene.find((d) => d.id === f.hendelse) : undefined;
+        f.kilde === 'dokument' ? foresporselIDokumentet(u, f.hendelse, f.foresporsel) : undefined;
       const tidspunkt =
         f.kilde === 'sendt_herfra' && kvitteringer.find((k) => k.event_id === f.hendelse)?.levert;
       const levert = tidspunkt && kalenderdag(tidspunkt);
@@ -66,14 +67,13 @@ export function foresporsleneIVisningen(
       return {
         ...f,
         venterPaaDagene: venterPaaDagene(u, f),
-        ...(dokument
-          ? {
-              korrespondansetype: dokument.korrespondansetype,
-              gjelder:
-                dokument.innhold.find((p) => p.id === f.foresporsel)?.gjelder ??
-                dokument.beskrivelse,
-            }
-          : {}),
+        ...dokument,
+        ...(valgt && {
+          byggherrenViserTil: {
+            ...valgt,
+            ...foresporselIDokumentet(u, valgt.hendelse, valgt.element),
+          },
+        }),
         ...(levert ? { levert } : {}),
         opplysninger: [
           ...(dokument ? [OM_FORESPORSELEN.brev] : []),

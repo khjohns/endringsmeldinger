@@ -4,6 +4,8 @@ import type { Visning } from '#kjerne/utledning/visning.ts';
 import { innholdIFristen, betegnelsen } from '#kjerne/innganger/endringsordre.ts';
 import {
   foresporselenISvaret,
+  foresporsleneISvaret,
+  henvisningTilForesporselen,
   foresporselsvalg,
   feilIValget,
   OM_FORESPORSELEN,
@@ -82,6 +84,8 @@ export function opplysninger(
     ...(b ? [kilde(b, f.sendt, f.levert && levering?.get(f.hendelse)?.levert)] : []),
     ...(f.gjelder ? [f.gjelder] : []),
     ...kravlinjer(u, f),
+    ...(f.byggherrenViserTil ? [FORESPORSELEN.rettelse(f.byggherrenViserTil.dato)] : []),
+    ...(f.byggherrenViserTil?.gjelder ? [f.byggherrenViserTil.gjelder] : []),
     ...f.opplysninger.map(haerdet),
     ...(f.kilde === 'dokument' ? [FORESPORSELEN.dokument] : []),
   ];
@@ -92,12 +96,17 @@ export function valgliste(u: Utledning, sak: Kjernesakkontekst, kilder: Kilder) 
   const levering = leveringene(sak.sak?.leveringsoppdrag ?? []);
   const synlige = sak.visning?.spor.frist.foresporsler ?? [];
   return kilder.map(({ valg, gjelder }) => {
-    const f = synlige.find((f) => f.hendelse === valg.hendelse && f.foresporsel === valg.element);
+    const f = synlige.find((f) => f.foresporsel === valg.element);
+    const annetSvargrunnlag = f?.svar && f.hendelse !== valg.hendelse;
     const b = alle.find((b) => b.id === valg.hendelse)!;
     return {
       verdi: valg.element,
       tekst: kilde(b, valg.dato, f?.levert && levering.get(valg.hendelse)?.levert),
-      forklaring: [...(gjelder ? [gjelder] : []), ...(f ? kravlinjer(u, f) : [])],
+      forklaring: [
+        ...(gjelder ? [gjelder] : []),
+        ...(annetSvargrunnlag ? [FORESPORSELEN.svarPaa(f.sendt)] : []),
+        ...(f && (f.svar || f.hendelse === valg.hendelse) ? kravlinjer(u, f) : []),
+      ],
     };
   });
 }
@@ -119,12 +128,11 @@ export function vedSvaret(
   alle: Brevet[],
   levering?: ReadonlyMap<string, Leveringen>
 ) {
-  const henvisninger = svar.standpunkter.flatMap((p) =>
-    'foresporsler' in p ? (p.foresporsler ?? []) : []
-  );
-  const valgte = synlige.filter((f) =>
-    henvisninger.some((h) => h.element === f.foresporsel && h.hendelse === f.hendelse)
-  );
+  const henvisninger = foresporsleneISvaret(svar) ?? [];
+  const valgte = synlige.filter((f) => {
+    const valgt = henvisningTilForesporselen(f);
+    return henvisninger.some((h) => h.element === valgt.element && h.hendelse === valgt.hendelse);
+  });
   if (!valgte.length) return [];
   return [
     ...new Set([
