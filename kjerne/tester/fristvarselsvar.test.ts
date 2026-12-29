@@ -193,6 +193,191 @@ function svarPaaKravet(s: ReturnType<typeof sak>, iTide: boolean) {
 
 const brevet = (s: ReturnType<typeof sak>) => laast(s.journal.at(-1)!).join('\n\n');
 
+describe('svar på hvert fristvarsel for seg (VS-U146 nr. 12, 14 og 16, VS-U163 nr. 2)', () => {
+  it.each(['mangler', 'for_sent_og_mangler'] as const)(
+    'innsigelsen «%s» gjelder bare varselet og kan gis opp i neste brev',
+    (mener) => {
+      const { s, varsel } = medVarselet();
+      const kommando = paaVarselet(varsel, { varslet_i_tide: false, mener_om_varselet: mener });
+      const utkast = kommando.svar[0] as unknown as Svarutkast;
+      expect
+        .soft(spoersmaalIVarselsvaret(utkast, { id: varsel, hjemmel: '33.4' }, s.u()))
+        .toMatchObject({
+          ugyldig: [],
+          ubesvart: [],
+        });
+      expect(s.avvisning('BH', kommando)).toBeNull();
+      const sendt = s.send('BH', kommando);
+      const foer = structuredClone(sendt.data);
+      const u = s.u();
+      expect(u.forstaatt).toBe(true);
+      const [svaret] = u.spor.frist.svarPaaVarsler;
+      expect(svaret.standpunkter).toEqual([
+        expect.objectContaining({
+          art: 'rettidighet',
+          gjelder: varsel,
+          hjemmel: '33.4',
+          iTide: false,
+          mener,
+        }),
+      ]);
+      expect(svaret.beslutningsgrunnlag.sammenfall).toBe(false);
+      expect(u.spor.frist.gjeldendeSvar).toBeNull();
+      expect(handlinger(u, 'TE')).not.toContain('godta:frist');
+      const tekst = brevet(s);
+      expect(tekst).toContain('33.4');
+      expect(tekst).toContain('varselet mangler');
+      expect(tekst.includes('kom for sent')).toBe(mener === 'for_sent_og_mangler');
+      expect(tekst).toContain(DET_ER_TAPT);
+      s.send('BH', {
+        type: 'revisjon',
+        erstatter: svaret.id,
+        svar: svar('frist', varsel, { varslet_i_tide: true }, {}, null),
+      });
+      expect(brevet(s)).toContain('gir opp innsigelsen');
+      expect(brevet(s)).toContain('mangler');
+      expect(brevet(s).includes('kom for sent')).toBe(mener === 'for_sent_og_mangler');
+      expect(sendt.data).toEqual(foer);
+      expect(s.u().forstaatt).toBe(true);
+    }
+  );
+
+  it.each([
+    { varslet_i_tide: true, mener_om_varselet: 'mangler' },
+    { varslet_i_tide: false, mener_om_varselet: 'ukjent' },
+  ])('avviser $mener_om_varselet med varslet_i_tide=$varslet_i_tide av riktig grunn', (v) => {
+    const { s, varsel } = medVarselet();
+    const foer = structuredClone(s.journal);
+    const avvisning = s.avvisning('BH', paaVarselet(varsel, v));
+    expect(avvisning).toMatchObject({
+      regel: 'UGYLDIG_VURDERING',
+      melding: expect.stringContaining('mener_om_varselet'),
+    });
+    expect.soft(avvisning?.melding).not.toContain('kjernen leser ikke feltet');
+    expect(s.journal).toEqual(foer);
+    const gyldig = { varslet_i_tide: false, mener_om_varselet: 'mangler' };
+    expect(s.avvisning('BH', paaVarselet(varsel, gyldig))).toBeNull();
+  });
+
+  it('brev og dokument kan ikke besvares likt før, under og etter et krav (OV-U150 nr. 6)', () => {
+    const { s, varsel } = medVarselet();
+    const d = dokument(s, '33.4', '2026-09-29');
+    const medBrev = paaVarselet(varsel, { varslet_i_tide: false });
+    const medDokument = paaVarselet(d.varsel, { varslet_i_tide: false });
+    expect(s.avvist('BH', medBrev)).toBeNull();
+    expect(s.avvist('BH', medDokument)).toBe('INGEN_VARSEL');
+    s.send('TE', { ...FRISTKRAV, innhold: { ...FRISTKRAV.innhold, viser_til: [d] } });
+    expect(s.avvist('BH', medBrev)).toBe('KRAVET_BYGGER_PAA_VARSELET');
+    expect.soft(s.avvist('BH', medDokument)).toBe('KRAVET_BYGGER_PAA_VARSELET');
+    s.send('TE', { type: 'trekk', spor: 'frist' });
+    expect(s.avvist('BH', medDokument)).toBe('INGEN_VARSEL');
+    expect(handlinger(s.u(), 'BH')).not.toContain(`svare:${d.varsel}`);
+    s.send('BH', medBrev);
+    expect(s.u().spor.frist.svarPaaVarsler).toMatchObject([{ gjelder: varsel }]);
+  });
+
+  it.each([false, true])(
+    'varselet i selve kravet kan besvares etter trekk, også med et tidligere brev (%s)',
+    (tidligere) => {
+      const s = tidligere ? medVarselet().s : paaberopt();
+      s.send(
+        'TE',
+        tidligere
+          ? { ...FRISTKRAV, innhold: { ...FRISTKRAV.innhold, viser_til: [{ kravet: true }] } }
+          : FRISTKRAV
+      );
+      const krav = s.krav('frist');
+      const eget = paaVarselet(krav, { varslet_i_tide: false });
+      expect(handlinger(s.u(), 'BH')).not.toContain(`svare:${krav}`);
+      s.send('TE', { type: 'trekk', spor: 'frist' });
+      expect.soft(handlinger(s.u(), 'BH')).toContain(`svare:${krav}`);
+      expect(s.avvisning('BH', eget)).toBeNull();
+      s.send('BH', eget);
+      const u = s.u();
+      expect(u.forstaatt).toBe(true);
+      expect(u.spor.frist.gjeldendeKrav).toBeNull();
+      expect(u.spor.frist.gjeldendeSvar).toBeNull();
+      expect(u.spor.frist.svarPaaVarsler).toMatchObject([{ gjelder: krav }]);
+      expect(handlinger(u, 'BH')).toContain(`revidere:${krav}`);
+      expect(brevet(s)).toContain(tidligere ? brev3 : brev2);
+    }
+  );
+
+  it('et svar på ett av to frie varsler kan bare erstatte svaret på det samme varselet', () => {
+    const { s, varsel: a } = medVarselet();
+    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
+    const b = s.u().spor.frist.varsler['33.4']!.id;
+    for (const id of [a, b]) s.send('BH', paaVarselet(id, { varslet_i_tide: false }));
+    const [svarA, svarB] = s.u().spor.frist.svarPaaVarsler;
+    const frafall = (erstatter: string) => ({
+      type: 'revisjon',
+      erstatter,
+      svar: svar('frist', b, { varslet_i_tide: true }, {}, null),
+    });
+    expect(s.avvist('BH', frafall(svarA.id))).toBe('FEIL_SVARREFERANSE');
+    s.send('BH', frafall(svarB.id));
+    expect(s.u().spor.frist.svarPaaVarsler).toMatchObject([
+      { gjelder: a, erstatter: null },
+      { gjelder: b, erstatter: null },
+      { gjelder: b, erstatter: svarB.id },
+    ]);
+    expect(s.u().forstaatt).toBe(true);
+  });
+
+  it.each(['før', 'etter'])(
+    'TE godtar 10 av 20 dager %s et senere fritt varsel og svaret på det (MM-U60 nr. 1)',
+    (naar) => {
+      const { s, varsel } = medVarselet();
+      s.send('TE', FRISTKRAV);
+      const krav = s.krav('frist');
+      const rad = s.send('BH', {
+        type: 'brev',
+        svar: [
+          svar(
+            'frist',
+            krav,
+            { ...FRIST_FULLT[0], dager: 10 },
+            { resultat: 'delvis_godkjent', godkjent_dager: 10 }
+          ),
+        ],
+      });
+      const opprinnelig = structuredClone(rad.data);
+      const foer = s.u().spor.frist.gjeldendeSvar!;
+      const godtaSvar = (id: string) => ({
+        type: 'aksept',
+        spor: 'frist',
+        svar: id,
+        regelversjon: KJERNE.regler.versjon,
+      });
+      if (naar === 'før') s.send('TE', godtaSvar(foer.id));
+      const aksept = s.u().spor.frist.enighet;
+      s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
+      const fritt = s.u().spor.frist.varsler['33.4']!.id;
+      expect(s.avvist('BH', paaVarselet(varsel, { varslet_i_tide: false }))).toBe(
+        'KRAVET_BYGGER_PAA_VARSELET'
+      );
+      s.send('BH', paaVarselet(fritt, { varslet_i_tide: false }));
+      const u = s.u();
+      expect(u.forstaatt).toBe(true);
+      expect(u.spor.frist.gjeldendeSvar).toEqual(foer);
+      expect(u.spor.frist.enighet).toEqual(aksept);
+      expect(u.spor.frist.svarPaaVarsler).toMatchObject([{ gjelder: fritt, erstatter: null }]);
+      if (naar === 'etter') {
+        expect(s.avvist('TE', godtaSvar(u.spor.frist.svarPaaVarsler[0]!.id))).toBe(
+          'IKKE_GJELDENDE_SVAR'
+        );
+        s.send('TE', godtaSvar(foer.id));
+      }
+      expect(s.u().spor.frist.enighet?.grunnlag).toMatchObject({
+        svar: foer.id,
+        kilde: 'aksept',
+        utfall: { frister: [{ dager: 10 }] },
+      });
+      expect(rad.data).toEqual(opprinnelig);
+    }
+  );
+});
+
 describe('svaret på varselet etter punkt 33.4 som står alene (VS-U96 punkt 32 og 33)', () => {
   it('byggherren får tilbud om å svare på varselet, ikke om å erstatte et svar som ikke finnes', () => {
     const { s, varsel } = medVarselet();

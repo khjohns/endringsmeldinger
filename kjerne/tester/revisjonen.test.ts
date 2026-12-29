@@ -1135,6 +1135,13 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
       });
     });
 
+    // Kravet i sakMedKrav er selv det eneste varselet etter punkt 33.4 (VS-U163 punkt 2).
+    const forSentEtter334 = (v: Data) => {
+      const punkt = (v.standpunkter as Data[]).find((x) => x.hjemmel === '33.4')!;
+      punkt.i_tide = false;
+      punkt.mot_varslene = [punkt.gjelder];
+    };
+
     it.each([
       ['varselet etter § 33.4', 'rettidighet'],
       ['spesifiseringen etter § 33.6.1', 'spesifisering'],
@@ -1148,7 +1155,8 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
             kopi(s, (v) => {
               const p = (v.standpunkter as Data[]).find((x) => x.art === art);
               expect(p?.i_tide, `forutsetning: byggherren sa at ${art} var i tide`).toBe(true);
-              p!.i_tide = false;
+              if (art === 'rettidighet') forSentEtter334(v);
+              else p!.i_tide = false;
               const forstaa = art === 'spesifisering' ? 10 : 0;
               if (art === 'spesifisering') {
                 const frist = (v.standpunkter as Data[]).find((x) => x.art === 'dager')!.gjelder;
@@ -1176,7 +1184,7 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
 
     it('en rad med andre dager i et lag enn standpunktet i laget gir fristen, er ikke forstått (KA-U78, OV-U32)', () => {
       const forSent = (dagerILag1: number) => (v: Data) => {
-        (v.standpunkter as Data[]).find((x) => x.art === 'rettidighet')!.i_tide = false;
+        forSentEtter334(v);
         const r = ((v.utregning as Data).frister as Data[])[0]!;
         Object.assign(r, {
           resultat: 'avslaatt',
@@ -1232,8 +1240,7 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
           const sak = sakMedKrav();
           brev(sak, 'frist', dager);
           const svaret = kopi(sak, (v) => {
-            if (hvordan === 'subsidiært')
-              (v.standpunkter as Data[]).find((x) => x.art === 'rettidighet')!.i_tide = false;
+            if (hvordan === 'subsidiært') forSentEtter334(v);
             const r = ((v.utregning as Data).frister as Data[])[0]!;
             expect(r.godkjent_dager, 'forutsetning: svaret godkjenner dager').toBeGreaterThan(0);
             endre(r, resultat === 'avslaatt' ? resultat : (r.resultat as string));

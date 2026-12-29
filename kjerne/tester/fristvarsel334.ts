@@ -19,7 +19,7 @@ interface Tilfelle {
   valg: 'ingen' | 'e-post' | 'begge' | 'ukjent';
   nytt: boolean;
   toBrev?: boolean;
-  senere?: boolean;
+  senere?: 20 | 21;
   etterAvvisning?: boolean;
   feil?: 'dokument' | 'duplikat' | 'dato';
 }
@@ -30,7 +30,8 @@ export const FRISTVARSLER: Tilfelle[] = [
   { navn: 'henvisning og nytt varsel i kravet', valg: 'begge', nytt: true },
   { navn: 'begge tidligere varselsbrev', valg: 'ingen', nytt: false, toBrev: true },
   { navn: 'begge varselsbrev sammen med e-posten', valg: 'e-post', nytt: false, toBrev: true },
-  { navn: 'senere fritt varsel', valg: 'ingen', nytt: true, senere: true },
+  { navn: 'senere fritt varsel', valg: 'ingen', nytt: true, senere: 21 },
+  { navn: 'fritt varsel senere samme dag som kravet', valg: 'e-post', nytt: false, senere: 20 },
   { navn: 'kjent varsel i ukjent dokument', valg: 'ukjent', nytt: false, feil: 'dokument' },
   { navn: 'samme dokumentpunkt to ganger', valg: 'ukjent', nytt: false, feil: 'duplikat' },
   { navn: 'oppgitt varseldato etter kravet', valg: 'ukjent', nytt: false, feil: 'dato' },
@@ -108,9 +109,9 @@ export async function proevFristvarselet(
   );
   if (!bane.kommando) expect(sendt.tidsstempel).toMatch(/^2026-09-20T/);
   if (senere) {
-    klokke.flytt?.(new Date('2026-09-21T08:00:00Z'));
+    klokke.flytt?.(new Date(`2026-09-${senere}T10:00:00Z`));
     const fritt = await send({ ...VARSEL, navn: 'C' });
-    if (!bane.kommando) expect(fritt.tidsstempel).toMatch(/^2026-09-21T/);
+    if (!bane.kommando) expect(fritt.tidsstempel.startsWith(`2026-09-${senere}T10:`)).toBe(true);
   }
   // MM-U60 nr. 1. Gjenles hele brevet, også etter et nytt varsel.
   const lest = (await bane.journal()).find((r) => r.event_id === sendt.event_id)!;
