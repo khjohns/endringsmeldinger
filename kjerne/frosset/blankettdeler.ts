@@ -260,7 +260,7 @@ export class Blankettbygger {
       const sted = p.foerstGitt.find((x) => x.hendelse !== this.t.nytt.id);
       return sted ? this.foerstGitt(sted) : null;
     }
-    const dokument = innsigelsenFoer(p, this.t);
+    const dokument = innsigelsenFoer(p, this.t)?.dokument;
     if (!dokument) return null;
     const kilden = this.innsigelseneI(dokument, p);
     return this.brevet(dokument, kilden.length === 1 ? kilden[0]!.id : undefined);
@@ -314,7 +314,10 @@ export class Blankettbygger {
     if (!p.iTide)
       return standpunktsledd(...ORD.forSent(om, foer, foelgen, p.mener, this.mente(p, foer)));
     if (foer && p.hjemmel === '33.4')
-      return standpunktsledd(...ORD.girOpp(foer, om, post, this.mente(p, foer)));
+      return standpunktsledd(
+        ...ORD.girOpp(foer, om, post, this.mente(p, foer)),
+        ...(innsigelsenFoer(p, this.t)?.endretGrunn ? [' ', ...ORD.ingenInnsigelse(p.hjemmel)] : [])
+      );
     return standpunktsledd(
       ...(foer
         ? p.hjemmel.startsWith('34.')

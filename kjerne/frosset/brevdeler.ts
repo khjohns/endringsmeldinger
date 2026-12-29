@@ -368,14 +368,14 @@ export const erSvarPaaVarselet = (
 export function innsigelsenFoer(
   p: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }>,
   { saken, nytt }: Pick<Tekst, 'saken' | 'nytt'>
-): string | undefined {
+): InnsigelseFoer | undefined {
   const svaret = nytt.svar.find((s) => s.standpunkter.some((q) => q.id === p.id));
   if (!svaret) throw new KanIkkeUttrykkes(`standpunktet ${p.id} står ikke i brevet`);
   const mulige = [
     ...saken.innsigelseneFoer[svaret.spor],
     ...saken.innsigelseneFoer.uavklart,
   ].filter((x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel);
-  return mulige[0]?.dokument;
+  return mulige[0];
 }
 
 /**

@@ -625,6 +625,14 @@ function lest(p: Utledning, spor: Spor, gjelder?: string) {
       v,
       vurdert: vurderingen(sagt, medFristen(v), !!alene),
     }));
+    // VS-U146 punkt 13. Ved et samlet svar teller første innsigelse som fortsatt står,
+    // uansett hvilken rekkefølge totalentreprenøren varslet i.
+    if (foerste.hjemmel === '33.4')
+      vurdert.sort(
+        (a, b) =>
+          (a.vurdert?.innsigelsen.foerst.nr ?? Infinity) -
+          (b.vurdert?.innsigelsen.foerst.nr ?? Infinity)
+      );
     const valgt =
       vurdert.find((x) => x.vurdert?.utfall === 'staar') ??
       vurdert.find((x) => x.vurdert) ??
@@ -638,11 +646,26 @@ function lest(p: Utledning, spor: Spor, gjelder?: string) {
   return { sagt, varslene };
 }
 
+/** Frafallet skal også omfatte grunnen som står etter en revisjon. */
+function endretGrunn(x: Uttalelsen) {
+  if (x.hjemmel !== '33.4' || x.foerst === x.sist) return false;
+  const grunn = ({ s }: SvaretIRekken) => {
+    const p = standpunktetTil(s, x);
+    return p?.art === 'rettidighet' ? (p.mener ?? 'for_sent') : undefined;
+  };
+  return grunn(x.foerst) !== grunn(x.sist);
+}
+
 /** Innsigelsen med brevet den først ble gjort gjeldende i. */
 const innsigelsen = (
   { gjelder, hjemmel }: { gjelder: string; hjemmel: Innsigelseshjemmel },
-  { foerst }: Uttalelsen
-): InnsigelseFoer => ({ gjelder, hjemmel, dokument: foerst.s.dokument });
+  x: Uttalelsen
+): InnsigelseFoer => ({
+  gjelder,
+  hjemmel,
+  dokument: x.foerst.s.dokument,
+  ...(endretGrunn(x) ? { endretGrunn: true } : {}),
+});
 
 /** VS-U164, VS-U167. Svaret etter 34.1.2 er samlet. Ved «Mangler» på en enkeltpost
  * viser alleVarslene hva posten bygger på, ikke hva byggherren har pekt ut. */
@@ -688,7 +711,7 @@ export const innsigelserAaSvarePaa = (
 
 /** Byggherrens tidligere innsigelse ved varselet eller kravposten `gjelder`, som svarskjemaet viser (#3454). */
 export interface TidligereInnsigelse extends UavklartFoer {
-  /** Brevet og grunnen som skal omtales. For 33.4 viser brevet til første innsigelse (VS-U146 punkt 13). */
+  /** Brevet og grunnen som skal omtales. Ved endret grunn vises den gjeldende. Brevet viser til første innsigelse (VS-U146 punkt 13). */
   omtale?: { dokument: string; sendt: string; mener: Innsigelseskilde['ment'] };
   /** `vises`: innsigelsen gjelder ikke varselet eller kravposten (VS-U137 punkt 5 og 6). */
   utfall: Vurderingen['utfall'] | 'vises';
@@ -735,7 +758,7 @@ function innsigelseneFraFoer(
       sagt.findIndex((y) => erInnsigelse(y) && sammeInnsigelse(x, y)) === i
   );
   const omtaltStandpunkt = (gjort: Uttalelsen): TidligereInnsigelse['omtale'] => {
-    const { s, dag } = gjort.hjemmel === '33.4' ? gjort.foerst : gjort.sist;
+    const { s, dag } = gjort.hjemmel === '33.4' && !endretGrunn(gjort) ? gjort.foerst : gjort.sist;
     const x = standpunktetTil(s, gjort);
     return (s.spor !== 'frist' || svaretGjelderFristvarselet(s)) &&
       x?.art === 'rettidighet' &&

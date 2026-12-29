@@ -24,7 +24,11 @@ import {
   svar,
   type Data,
 } from './brevsak.ts';
-import { standpunkteneTilVarslene, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
+import {
+  standpunkteneTilVarslene,
+  tidligereInnsigelser,
+  uavklarteInnsigelser,
+} from '../utledning/innsigelser.ts';
 import { innsigelsenMotFristvarselet } from './innsigelsestilfeller.ts';
 
 describe('varslene i hver kravversjon (VS-U163 punkt 2 og 3, MM-U50)', () => {
@@ -254,6 +258,109 @@ describe('svar på hvert fristvarsel for seg (VS-U146 nr. 12, 14 og 16, VS-U163 
       expect(s.u().forstaatt).toBe(true);
     }
   );
+
+  it.each([
+    { fra: 'for_sent', til: 'mangler', sist: 'varselet mangler' },
+    { fra: 'mangler', til: 'for_sent', sist: 'kom for sent' },
+    { fra: 'for_sent', til: 'for_sent_og_mangler', sist: 'varselet mangler' },
+  ])(
+    'frafallet gjelder siste standpunkt etter endringen fra $fra til $til (VS-U146 nr. 12–14)',
+    ({ fra, til, sist }) => {
+      const { s, varsel } = medVarselet();
+      const foerst = s.send(
+        'BH',
+        paaVarselet(varsel, { varslet_i_tide: false, mener_om_varselet: fra })
+      );
+      const revider = (v: Data) =>
+        s.send('BH', {
+          type: 'revisjon',
+          erstatter: s.u().spor.frist.svarPaaVarsler.at(-1)!.id,
+          svar: svar('frist', varsel, v, {}, null),
+        });
+      revider({ varslet_i_tide: false, mener_om_varselet: til });
+      expect(brevet(s)).toContain(sist);
+      expect(tidligereInnsigelser(s.u(), 'frist', varsel)).toMatchObject([
+        { dokument: foerst.event_id, utfall: 'staar' },
+      ]);
+      const foer = structuredClone(s.journal);
+      revider({ varslet_i_tide: true });
+      expect(s.journal.slice(0, -1)).toEqual(foer);
+      expect(tidligereInnsigelser(s.u(), 'frist', varsel)).toEqual([]);
+      const frafallet = brevet(s)
+        .split('\n')
+        .find((l) => l.includes('gir opp'))!;
+      expect(frafallet).toContain(brev3);
+      // Arbeidsvalg. Et uttrykkelig samlet frafall trenger ikke ramse opp grunnene.
+      if (!/hele innsigelsen|ingen innsigelse|gir opp innsigelsen i brev 4/.test(brevet(s)))
+        expect(brevet(s)).toContain(sist);
+    }
+  );
+
+  it.each([
+    { mot: 'første', iTide: false },
+    { mot: 'andre', iTide: false },
+    { mot: 'første', iTide: true },
+    { mot: 'andre', iTide: true },
+  ])(
+    'innsigelsen mot det $mot varselet beholder første dato ved revisjon (i tide: $iTide)',
+    ({ mot, iTide }) => {
+      const { s, varsel } = medVarselet();
+      s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
+      const andre = s.u().spor.frist.varsler['33.4']!.id;
+      const foerst = s.send(
+        'BH',
+        paaVarselet(mot === 'første' ? varsel : andre, { varslet_i_tide: false })
+      );
+      const brev4 = 'brev 4 av 5. oktober 2026';
+      s.send('TE', FRISTKRAVET);
+      const k = s.krav('frist');
+      expect(
+        varsleneForFristkravet(s.u(), s.u().spor.frist.gjeldendeKrav!).map((x) => x.id)
+      ).toEqual([varsel, andre]);
+      s.send('BH', svarPaaKravet(s, false));
+      expect(brevet(s)).toContain(`jf. innsigelsen i ${brev4}`);
+      expect
+        .soft(tidligereInnsigelser(s.u(), 'frist', k))
+        .toMatchObject([
+          { hjemmel: '33.4', utfall: 'staar', dokument: foerst.event_id, dag: '2026-10-05' },
+        ]);
+      const foer = structuredClone(s.journal);
+      s.send('BH', {
+        type: 'revisjon',
+        erstatter: s.u().spor.frist.gjeldendeSvar!.id,
+        svar: svarPaaKravet(s, iTide).svar[0],
+      });
+      expect(s.journal.slice(0, -1)).toEqual(foer);
+      expect(s.u().forstaatt).toBe(true);
+      expect(brevet(s)).toContain(
+        iTide ? `gir opp innsigelsen i ${brev4}` : `jf. innsigelsen i ${brev4}`
+      );
+    }
+  );
+
+  it('etter frafall på det andre varselet begynner en ny innsigelse med kravsvaret (VS-U146 nr. 13)', () => {
+    const { s } = medVarselet();
+    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
+    const andre = s.u().spor.frist.varsler['33.4']!.id;
+    s.send('BH', paaVarselet(andre, { varslet_i_tide: false }));
+    s.send('BH', {
+      type: 'revisjon',
+      erstatter: s.u().spor.frist.svarPaaVarsler[0]!.id,
+      svar: svar('frist', andre, { varslet_i_tide: true }, {}, null),
+    });
+    s.send('TE', FRISTKRAVET);
+    const nytt = s.send('BH', svarPaaKravet(s, false));
+    expect(brevet(s)).not.toContain('jf. innsigelsen');
+    expect(tidligereInnsigelser(s.u(), 'frist', s.krav('frist'))).toMatchObject([
+      { dokument: nytt.event_id, dag: '2026-10-08' },
+    ]);
+    s.send('BH', {
+      type: 'revisjon',
+      erstatter: s.u().spor.frist.gjeldendeSvar!.id,
+      svar: svarPaaKravet(s, true).svar[0],
+    });
+    expect(brevet(s)).toContain('gir opp innsigelsen i brev 7 av 8. oktober 2026');
+  });
 
   it('to svar i fristen i ett brev må gjelde to frie varsler (VS-U146 nr. 16, #2451)', () => {
     const { s } = medVarselet();

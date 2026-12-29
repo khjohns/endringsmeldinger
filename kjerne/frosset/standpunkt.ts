@@ -66,6 +66,8 @@ export interface StandpunktTilVarselet {
  * med brevet den først ble gjort gjeldende i (`innsigelseneFoer` i utledningen, #2750).
  */
 export interface InnsigelseFoer {
+  /** Grunnen til innsigelsen etter 33.4 er endret siden første brev. */
+  endretGrunn?: true;
   gjelder: string;
   hjemmel: Innsigelseshjemmel;
   dokument: string;
