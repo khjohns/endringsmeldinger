@@ -70,6 +70,11 @@ export interface OmtaltFrist {
   medNummer: boolean;
 }
 
+const hvisTap = (hjemler: string[]) =>
+  hjemler.length > 1
+    ? 'hvis én eller begge innsigelsene etter punkt 33.4 og 33.6.2 fører frem'
+    : `hvis innsigelsen etter punkt ${hjemler[0]} fører frem`;
+
 /**
  * Fristen i blankettform (eksempel 4, 5, 8 B og 10–12 i `docs/design/prototyper/brevblankett.html`).
  * En setning med en henvisning til et brev er delt i leddene, med henvisningen som `Blankettledd`.
@@ -154,17 +159,13 @@ export const FRISTEN_I_BLANKETTEN = {
   ],
   /** Følgen etter punkt 33.4 og 33.6.2 (BL-7, eksempel 11). */
   unntak: (navn: string) => ` Innsigelsen gjelder ikke fristen «${navn}».`,
-  delvis: (frister: string[], punkter: string[], hvis: string) =>
-    ` For ${frister.length === 1 ? 'fristen' : 'fristene'} ${opplistet(frister.map((f) => `«${f}»`))} gjelder ${punkter.length === 1 ? 'standpunktet' : 'standpunktene'} under ${opplistet(punkter.map((p) => `«${p}»`))} bare dersom ${hvis}.`,
+  delvis: (frist: string, punkter: string[], hvis: string) =>
+    ` For fristen «${frist}» gjelder ${punkter.length === 1 ? 'standpunktet' : 'standpunktene'} under ${opplistet(punkter.map((p) => `«${p}»`))} bare dersom ${hvis}.`,
   taptForFristen: (navn: string) => ` Byggherren mener at kravet er tapt for fristen «${navn}».`,
   vedTap: (navn: string, hjemler: string[], antall: Blankettledd): Setning => [
     ' Byggherren godkjenner ',
     antall,
-    ` for fristen «${navn}» hvis ${
-      hjemler.length > 1
-        ? 'én eller begge innsigelsene etter punkt 33.4 og 33.6.2 fører frem'
-        : `innsigelsen etter punkt ${hjemler[0]} fører frem`
-    }.`,
+    ` for fristen «${navn}» ${hvisTap(hjemler)}.`,
   ],
   tapt: 'Kravet er tapt',
   kravetErTapt: ` Byggherren mener derfor at kravet om ${KRAVET_OM_FRIST} er tapt.`,
@@ -210,8 +211,7 @@ export const FRISTEN_I_BLANKETTEN = {
       del,
       `). Antallet dager for ${andre === 1 ? 'den andre fristen' : 'de andre fristene'} er da det samme.`,
     ] satisfies Setning,
-  oevrigeISammendraget: 'Hvis innsigelsen etter punkt 33.6.1 ikke fører frem: ',
-  oevrigeITilleggISammendraget: 'Hvis heller ikke innsigelsen etter punkt 33.6.1 fører frem: ',
+  hvisTap,
   varseletISammendraget: 'Varselet om fristforlengelse',
 
   /** Det som må være riktig for at de neste delene skal gjelde (BL-3, BL-27, LV-U107). */

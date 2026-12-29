@@ -51,9 +51,19 @@ export const utenSvarteksten = ({ i_dokument }: { i_dokument: IDokument }): stri
 export const FORBEHOLD_OM_FORHOLDET =
   'Svaret gjelder bare dersom forholdet gir grunnlag for kravet.';
 
-const postliste = new Intl.ListFormat('nb-NO');
+const oppramsing = new Intl.ListFormat('nb-NO');
+
+/** VS-U169. Ta med dagtallene som ikke får plass i de to svarkolonnene. */
+export function dagerMedVilkaar(
+  dagtall: readonly number[] | undefined,
+  betingelse: Koerad['frist']['svar_betinget'] | undefined
+): string | null {
+  if (!dagtall || (!betingelse && dagtall.length <= 2)) return null;
+  return `Svaret oppgir ${oppramsing.format(dagtall.map(String))} dager under ulike vilkår.`;
+}
+
 export const avslaattOppgjoersform = (poster: string[]) =>
-  `${poster.length === 1 ? 'Oppgjørsformen' : 'Oppgjørsformene'} for ${postliste.format(poster)} er avslått`;
+  `${poster.length === 1 ? 'Oppgjørsformen' : 'Oppgjørsformene'} for ${oppramsing.format(poster)} er avslått`;
 
 type Svarpost = NonNullable<Koerad['vederlag']['svarposter']>[number];
 

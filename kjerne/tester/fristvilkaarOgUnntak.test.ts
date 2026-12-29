@@ -249,3 +249,148 @@ it('EO-U73 ledd 2. Uttrykkelig nullstilling av 20 dager kan ikke kombineres med 
     avvisning: { regel: 'UGYLDIG_VURDERING', melding: expect.stringMatching(/blir_null.*0 dager/) },
   });
 });
+
+// LV-U107. Standpunktet for Fasade kan bare avhenge av 33.4 der de to
+// innsigelsene faktisk rammer samme frist. I kontrollparet gjelder begge Overtakelse.
+it.each([
+  ['33.6.2', false],
+  ['33.6.2', true],
+  ['33.6.1', false],
+  ['33.6.1', true],
+] as const)(
+  'LV-U107. 33.4 gjelder bare Overtakelse. %s gjelder Fasade og også Overtakelse = %s',
+  (hjemmel, overlapper) => {
+    const { s, a, b, brev, skjema } = toFrister();
+    const v3 = hjemmel === '33.6.1';
+    const v = {
+      frist_varsel_ok: false,
+      ...(v3 ? { spesifisert_krav_ok: false } : { foresporsel_svar_ok: false }),
+      frister: [
+        {
+          dager: 14,
+          hvis_tapt: 4,
+          ...(!overlapper && { gjelder_ikke: [hjemmel] }),
+          ...(overlapper && v3 && { dager_maatte_forstaa: 7 }),
+        },
+        {
+          dager: 5,
+          gjelder_ikke: ['33.4'],
+          ...(v3 ? { dager_maatte_forstaa: 2 } : { hvis_tapt: 2 }),
+        },
+      ],
+    };
+    const utkast = skjema(v);
+    expect(utkast).toMatchObject({ ugyldig: [], ubesvart: [] });
+    const annet = utkast.standpunkter.find((p) =>
+      v3 ? p.art === 'spesifisering' : p.hjemmel === hjemmel
+    )!;
+    const felles = { innsigelse: '33.4' };
+    const nytt = { innsigelse: hjemmel };
+    expect(utkast.standpunkter.find((p) => p.gjelder === a)?.forutsetninger).toEqual(
+      overlapper ? [felles, nytt] : [felles]
+    );
+    expect(utkast.standpunkter.find((p) => p.gjelder === b)?.forutsetninger).toEqual([nytt]);
+    const rad = s.send(
+      'BH',
+      brev(
+        v,
+        { resultat: 'delvis_godkjent', godkjent_dager: 4 },
+        { resultat: 'delvis_godkjent', godkjent_dager: 2 }
+      )
+    );
+    const lest = s.u().spor.frist.gjeldendeSvar!;
+    expect(lest.utregning.frister).toMatchObject([
+      { gjelder: a, godkjent_dager: 4 },
+      { gjelder: b, godkjent_dager: 2 },
+    ]);
+    const innhold = tekst(rad);
+    expect(innhold).toContain('Innsigelsen gjelder ikke fristen «Fasade».');
+    expect(innhold.includes('Innsigelsen gjelder ikke fristen «Overtakelse».')).toBe(!overlapper);
+    expect.soft(annet.forutsetninger).toEqual(overlapper ? [felles] : []);
+    const punkt = v3 ? '«Kravet om antall dager»' : '«Svaret»';
+    const vilkaar =
+      innhold.match(
+        /For fristen «Overtakelse» gjelder [^.]*?bare dersom innsigelsen etter punkt 33\.4 ikke fører frem\./g
+      ) ?? [];
+    expect(
+      vilkaar.some((linje) => linje.includes(punkt)),
+      innhold
+    ).toBe(overlapper);
+  }
+);
+
+// BL-11 og LV-U108. Art og vilkår skal stemme med resten av det samlede brevet.
+// Arbeidsvalg: også ved et unntak vises begge tall for Overtakelse i sammendraget.
+it.each([false, true])(
+  'Samlet svar. 7 eller 14 dager for Overtakelse etter 33.6.1, Fasade unntatt = %s',
+  (unntatt) => {
+    const s = svikt();
+    s.send('TE', {
+      ...FRISTKRAV,
+      innhold: {
+        frister: [
+          { navn: 'Overtakelse', dager: 14 },
+          { navn: 'Fasade', dager: 5 },
+        ],
+      },
+      utdypning: 'Forsinkelsen er to uker for overtakelsen og fem dager for fasaden.',
+    });
+    const [a, b] = innholdIFristen(s.u().spor.frist.gjeldendeKrav!).frister.map((f) => f.id);
+    const svarPaaFristen = svar(
+      'frist',
+      s.krav('frist'),
+      {
+        frist_varsel_ok: true,
+        vilkar_oppfylt: true,
+        spesifisert_krav_ok: false,
+        frister: [
+          { dager: 14, dager_maatte_forstaa: 7 },
+          { dager: 5, ...(unntatt ? { gjelder_ikke: ['33.6.1'] } : { dager_maatte_forstaa: 2 }) },
+        ],
+      },
+      {
+        frister: [
+          { gjelder: a, resultat: 'delvis_godkjent', godkjent_dager: 7 },
+          { gjelder: b, ...(unntatt ? fem : { resultat: 'delvis_godkjent', godkjent_dager: 2 }) },
+        ],
+      }
+    );
+    const rad = s.send('BH', {
+      type: 'brev',
+      svar: [
+        svar('forhold', s.krav('forhold'), { resultat: 'godkjent' }, {}, null),
+        svarPaaFristen,
+      ],
+    });
+    const lest = s.u().spor.frist.gjeldendeSvar!;
+    expect(lest.utregning.frister).toMatchObject([
+      {
+        gjelder: a,
+        alternativer: [
+          { ved: 'begrensning', dager: 7 },
+          { ved: 'ellers', dager: 14 },
+        ],
+      },
+      {
+        gjelder: b,
+        alternativer: unntatt
+          ? [{ ved: 'ellers', dager: 5 }]
+          : [
+              { ved: 'begrensning', dager: 2 },
+              { ved: 'ellers', dager: 5 },
+            ],
+      },
+    ]);
+    const [oversikt, resten] = tekst(rad).split('1 Forholdet\n');
+    expect(resten).toContain('33.6.1');
+    expect(resten).toContain('7 dager');
+    const svarcelle = oversikt!
+      .split('\n')
+      .find((l) => l.includes('Fristforlengelse\t'))!
+      .split('\t')[2]!;
+    expect(svarcelle).toContain('Overtakelse 7 dager');
+    expect(svarcelle).toContain(unntatt ? 'Fasade 5 dager' : 'Fasade 2 dager');
+    expect.soft(svarcelle).toContain('33.6.1');
+    expect(svarcelle).toContain('14 dager');
+  }
+);

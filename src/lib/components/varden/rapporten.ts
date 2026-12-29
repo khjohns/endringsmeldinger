@@ -20,6 +20,7 @@ import { kroner, sakensKode } from '#lib/kjernesak/endringsordre.ts';
 import {
   AVSLAGET_GODTATT,
   posteneMedVilkaar,
+  dagerMedVilkaar,
   FORBEHOLD_OM_FORHOLDET,
   bestridtOmVederlaget,
   forholdssvaret,
@@ -434,14 +435,15 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
     const { svar, uten_svar, svar_betinget } = koe.frist;
     if (uten_svar) return [utenSvarverdi(koe.frist, uten_svar)];
     if (!svar) return [];
-    return svar.frister.map(({ betegnelse, prinsipalt, subsidiaert }, i) => {
+    return svar.frister.map(({ betegnelse, prinsipalt, subsidiaert, dagtall }, i) => {
       const hoved = prinsipalt.dager === null ? subsidiaert : prinsipalt;
       return {
         tekst: hoved ? fristresultat(hoved) : '',
         linjer: linjer(
           medNavn(koe) && betegnelse,
           prinsipalt.dager !== null && subsidiaert && T.subsidiaert(fristresultat(subsidiaert)),
-          svar_betinget && i === svar.frister.length - 1 && FORBEHOLD_OM_FORHOLDET
+          svar_betinget && i === svar.frister.length - 1 && FORBEHOLD_OM_FORHOLDET,
+          dagerMedVilkaar(dagtall, svar_betinget)
         ),
       };
     });

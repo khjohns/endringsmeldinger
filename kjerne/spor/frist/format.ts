@@ -377,35 +377,43 @@ function gjelderFristen(p: Standpunkt, unntak: readonly Fristinnsigelse[] = []):
   return i !== undefined && (i === 'hindring' || !unntak.includes(i));
 }
 
-/**
- * Grunnene som må falle før standpunktet får virkning. Et ubetinget utsagn
- * står for seg i brevet (KA-U84, VS-U95, LV-U107).
- */
+/** LV-U107. En innsigelse betinger bare standpunktet der begge gjelder samme frist. */
+export function vilkaarMedFrister(
+  standpunkter: readonly Standpunkt[],
+  punkt: Standpunkt,
+  avvist: boolean,
+  utenVirkning: readonly string[] = []
+) {
+  if (utenVirkning.includes(punkt.id)) return null;
+  const innsigelse = erInnsigelseIFristen(punkt);
+  const frister = punkt.art === 'dager' ? [punkt] : standpunkter.filter((p) => p.art === 'dager');
+  const aktuelle = innsigelse
+    ? frister.filter((d) => gjelderFristen(punkt, d.gjelderIkke))
+    : frister;
+  if (frister.length && !aktuelle.length) return null;
+  const foran = [];
+  for (const p of standpunkter) {
+    if (p === punkt || p.art === 'dager') break;
+    if (utenVirkning.includes(p.id)) continue;
+    const felles = aktuelle.filter((d) => gjelderFristen(p, d.gjelderIkke));
+    if (felles.length) foran.push({ punkt: p, frister: felles.map((d) => d.gjelder) });
+  }
+  return punkt.art === 'dager' ||
+    innsigelse ||
+    (punkt.art === 'hindring' && avvist) ||
+    foran.some((v) => v.punkt.art === 'rettidighet')
+    ? foran
+    : null;
+}
+
+/** Grunnene som må falle før standpunktet får virkning (KA-U84, VS-U95). */
 export function vilkaarForFriststandpunkt(
   standpunkter: readonly Standpunkt[],
   punkt: Standpunkt,
   avvist: boolean,
   utenVirkning: readonly string[] = []
 ): Standpunkt[] | null {
-  if (utenVirkning.includes(punkt.id)) return null;
-  // LV-U107. Et felles standpunkt kan bare være betinget for frister innsigelsen rammer.
-  const frister = punkt.art === 'dager' ? [punkt] : standpunkter.filter((p) => p.art === 'dager');
-  const foran = standpunkter
-    .slice(
-      0,
-      standpunkter.findIndex((p) => p === punkt || p.art === 'dager')
-    )
-    .filter(
-      (p) => !utenVirkning.includes(p.id) && frister.some((d) => gjelderFristen(p, d.gjelderIkke))
-    );
-  if (
-    punkt.art === 'dager' ||
-    erInnsigelseIFristen(punkt) ||
-    (punkt.art === 'hindring' && avvist) ||
-    foran.some((p) => p.art === 'rettidighet')
-  )
-    return foran;
-  return null;
+  return vilkaarMedFrister(standpunkter, punkt, avvist, utenVirkning)?.map((v) => v.punkt) ?? null;
 }
 
 /** VS-U24: ett standpunkt for hver bestemmelse, § 33.4 før § 33.6.2. */

@@ -646,8 +646,7 @@ export function fristskjema(utkast: Svarutkast, p: Utledning): Fristskjema {
 /**
  * Svarene i utkastet kontrollene av fristen avviser når svaret sendes (#2156), for hver frist
  * med de krevde dagene: spørsmålene om hele kravet og dagene (`kontroller` i regelsettet, punkt
- * 33.5 og 33.6.2), og dagene byggherren måtte forstå (`kontrollerSpesifiseringen`,
- * VS-U4) når dagene og spesifiseringen er godtatt. Også de ubesvarte, som kalleren tar ut.
+ * 33.5 og 33.6.2), unntakene og dagtallene. Kalleren tar ut ubesvarte spørsmål.
  */
 function ugyldigIFristen(
   v: Svarutkast['vurderinger'],
@@ -664,22 +663,23 @@ function ugyldigIFristen(
     const feil = avvisteFelt(() =>
       kontrollerFristen(vurderingenAvFristen(v, f), fristkravet(krevd[i]!.dager, foresporsel))
     );
-    // Kontrollen leser dagene og spesifiseringen og kjører når de er godtatt, også når et
-    // annet spørsmål er ubesvart. Sendingen kjører den først når hele fristen er godtatt.
-    const dagfeil = feil.godkjent_dager
-      ? {}
-      : avvisteFelt(() => {
-          kontrollerUnntak(standpunkter, f.gjelder_ikke);
-          kontrollerDagtall(
-            dagvilkaar.get(f.gjelder)!.filter(
-              // En stående innsigelse kan vises før BH svarer, men skal ikke kreve et skjult tall.
-              (p) => p.art !== 'spesifisering' || !feil.spesifisert_krav_ok
-            ),
-            f.dager as number,
-            feil.spesifisert_krav_ok ? undefined : f.dager_maatte_forstaa,
-            f.hvis_tapt
-          );
-        });
+    // VS-U146 nr. 15. Før dagene er oppgitt er de krevde dagene øvre grense.
+    // En ubesvart spesifisering skal ikke kreve et skjult tall.
+    const begrensning = feil.spesifisert_krav_ok ? undefined : f.dager_maatte_forstaa;
+    const dagfeil = {
+      ...avvisteFelt(() => kontrollerUnntak(standpunkter, f.gjelder_ikke)),
+      ...avvisteFelt(() => {
+        if (feil.godkjent_dager && !mangler(f.dager)) return;
+        kontrollerDagtall(
+          dagvilkaar
+            .get(f.gjelder)!
+            .filter((p) => p.art !== 'spesifisering' || !mangler(begrensning)),
+          (f.dager ?? krevd[i]!.dager) as number,
+          begrensning,
+          f.hvis_tapt
+        );
+      }),
+    };
     return [
       ...Object.keys(feil).flatMap((felt): Fristskjema['ugyldig'] =>
         felt === 'godkjent_dager' || felt === 'blir_null'

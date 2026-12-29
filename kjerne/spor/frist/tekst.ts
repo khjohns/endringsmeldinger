@@ -27,7 +27,7 @@ import { bestemmelsen } from '../../format/blanketten.ts';
 import {
   betegnelsen,
   dagsvarene,
-  vilkaarForFriststandpunkt,
+  vilkaarMedFrister,
   fristnoekkel,
   hindringenEtter,
   innholdIFristen,
@@ -161,12 +161,8 @@ const dagene = (antall: number): Blankettledd => ({
 
 /** Raden for fristene i kravet i sammendraget (BL-25), uten sum (KA-U74). */
 const fristeneISammendraget = (
-  frister: readonly { navn: string; dager: number }[],
-  medNavn = true
-): Blankettledd[] =>
-  frister.flatMap((f, i) =>
-    ledd(i === 0 ? '' : ', ', medNavn ? `${f.navn} ` : '', dagene(f.dager))
-  );
+  frister: readonly { navn: string; dager: number }[]
+): Blankettledd[] => frister.flatMap((f, i) => ledd(i ? ', ' : '', `${f.navn} `, dagene(f.dager)));
 
 /** VS-U163 punkt 2. Det korte brevet gjelder én kravversjon. */
 export function fristhenvisningstekst(gjelder: string, til: VarselOmFristen[], j: Journalen) {
@@ -336,7 +332,7 @@ interface Vilkaarsdel extends Delnavn {
   ledetekst: string;
   tillegg: string;
   innsigelse?: Forutsetning & { id: string };
-  foran: Standpunkt[] | null;
+  foran: ReturnType<typeof vilkaarMedFrister>;
 }
 
 /** Forutsetningen for delene etter innsigelsen i `del` (BL-27, LV-U107). */
@@ -374,9 +370,8 @@ function omForesporslene(
 
 /** VS-U169. Den første tapsgrunnen som gjelder fristen, angir det felles tallet. */
 function foelgenAvTap(s: Svar, p: Standpunkt, krav: Krav): Blankettledd[] {
-  const dagstandpunkter = s.standpunkter.filter((d) => d.art === 'dager');
   const rader = utregningIFristen(s.utregning).frister;
-  if (dagstandpunkter.every((d) => d.hvisTapt === undefined && !d.gjelderIkke?.length))
+  if (rader.every((r) => r.taptUtenTall && r.innsigelser.some((x) => x.id === p.id)))
     return ledd(BLANKETT.kravetErTapt);
   return rader.flatMap((r) => {
     const navn = betegnelsen(fristenI(krav, r.gjelder));
@@ -488,7 +483,7 @@ function omRettidigheten(
 function vilkaarene(s: Svar, b: Blankettbygger): Vilkaarsdel[] {
   return s.standpunkter.flatMap((p): Vilkaarsdel[] => {
     if (p.art === 'dager') return [];
-    const foran = vilkaarForFriststandpunkt(
+    const foran = vilkaarMedFrister(
       s.standpunkter,
       p,
       b.forholdet.length > 0,
@@ -573,30 +568,36 @@ interface Fristsvar {
   id: string;
   navn: string;
   krevd: number;
+  tap: { dager: number | null; hvis: string } | null;
   maatteForstaa: number | null;
   godkjent: number;
   vilkaar: Forutsetning[];
 }
 
-/** Tallene hvis tapsinnsigelsene ikke fører frem. Tapstallet står ved innsigelsen. */
+/** Brevet bruker de samme alternativene som utregningen, i kravets rekkefølge. */
 function fristsvarene(s: Svar, krav: Krav, deler: Vilkaarsdel[]): Fristsvar[] {
-  const rader = utregningIFristen(s.utregning).frister;
-  return s.standpunkter
-    .filter((p) => p.art === 'dager')
-    .map((p, i) => {
-      const { innsigelser } = rader[i]!;
-      const f = fristenI(krav, p.gjelder);
-      return {
-        id: f.id,
-        navn: betegnelsen(f),
-        krevd: f.dager,
-        maatteForstaa: p.dagerMaatteForstaa ?? null,
-        godkjent: p.vurdert,
-        vilkaar: deler.flatMap(({ innsigelse }) =>
-          innsigelse && innsigelser.some((x) => x.id === innsigelse.id) ? [innsigelse] : []
-        ),
-      };
-    });
+  return utregningIFristen(s.utregning).frister.map((r) => {
+    const f = fristenI(krav, r.gjelder);
+    const tap = r.alternativer.find((a) => a.ved === 'tap');
+    return {
+      id: f.id,
+      navn: betegnelsen(f),
+      krevd: f.dager,
+      tap: tap
+        ? {
+            dager: r.taptUtenTall ? null : tap.dager,
+            hvis: BLANKETT.hvisTap(
+              r.innsigelser.filter((x) => x.art === 'rettidighet').map((x) => x.hjemmel)
+            ),
+          }
+        : null,
+      maatteForstaa: r.alternativer.find((a) => a.ved === 'begrensning')?.dager ?? null,
+      godkjent: r.alternativer.find((a) => a.ved === 'ellers')!.dager,
+      vilkaar: deler.flatMap(({ innsigelse }) =>
+        innsigelse && r.innsigelser.some((x) => x.id === innsigelse.id) ? [innsigelse] : []
+      ),
+    };
+  });
 }
 
 /** Vilkårene i en fotnote, med delen hvert av dem står i (BL-27). */
@@ -694,6 +695,17 @@ function fristtabellen(
   };
 }
 
+/** Tallene etter et eventuelt tap, med vilkårene ved hvert tall (LV-U108). */
+function tallMedVilkaar(f: Fristsvar, spesifiseringen: Forutsetning) {
+  const { maatteForstaa, godkjent, vilkaar } = f;
+  return maatteForstaa === null
+    ? [{ antall: godkjent, vilkaar }]
+    : [
+        { antall: maatteForstaa, vilkaar },
+        { antall: godkjent, vilkaar: [...vilkaar, spesifiseringen] },
+      ];
+}
+
 /** Én frist eller ulike vilkår per frist, med vilkårene ved hvert tall (eksempel 5, BL-22). */
 function fristraden(
   s: Svar,
@@ -701,7 +713,6 @@ function fristraden(
   spesifiseringen: Forutsetning,
   b: Blankettbygger
 ): Extract<Blankettdel['ruter'][number], { art: 'post' }> {
-  const { vilkaar } = f;
   const tallrad = (antall: number, under: readonly Forutsetning[]): Blankettradrute => ({
     art: 'tallrad',
     ledetekst: BLANKETT.godkjentForlengelse,
@@ -718,8 +729,9 @@ function fristraden(
         { ledetekst: BLANKETT.kolonnene.krevd, tekst: [dagene(f.krevd)] },
       ],
       ruter: [
-        ...(f.maatteForstaa === null ? [] : [tallrad(f.maatteForstaa, vilkaar)]),
-        tallrad(f.godkjent, f.maatteForstaa === null ? vilkaar : [...vilkaar, spesifiseringen]),
+        ...tallMedVilkaar(f, spesifiseringen).map(({ antall, vilkaar }) =>
+          tallrad(antall, vilkaar)
+        ),
         ...b.begrunnelse(s.id, f.id),
       ],
     },
@@ -729,26 +741,22 @@ function fristraden(
 /** Raden for fristen i sammendraget (BL-11), med begge tallene og vilkårene (LV-U108). */
 function svaretISammendraget(
   frister: readonly Fristsvar[],
-  vilkaar: readonly Forutsetning[],
+  spesifiseringen: Forutsetning,
   b: Blankettbygger
 ): Blankettledd[] {
-  const medNavn = frister.length > 1;
-  const tallene = (dagerFor: (f: Fristsvar) => number) =>
-    fristeneISammendraget(
-      frister.map((f) => ({ navn: f.navn, dager: dagerFor(f) })),
-      medNavn
+  return frister.flatMap((f, i) => {
+    const { tap } = f;
+    const tall = tallMedVilkaar(f, spesifiseringen).flatMap(({ antall, vilkaar }, j) =>
+      ledd(j ? ', ' : '', dagene(antall), vilkaar.length ? ` ${b.hvis(vilkaar)}` : '')
     );
-  const forSent = frister.some((f) => f.maatteForstaa !== null);
-  return ledd(
-    ...tallene((f) => f.maatteForstaa ?? f.godkjent),
-    vilkaar.length ? ` ${b.hvis(vilkaar)}` : '',
-    ...(forSent
-      ? [
-          `. ${vilkaar.length ? BLANKETT.oevrigeITilleggISammendraget : BLANKETT.oevrigeISammendraget}`,
-          ...tallene((f) => f.godkjent),
-        ]
-      : [])
-  );
+    return ledd(
+      i ? '. ' : '',
+      frister.length > 1 ? `${f.navn} ` : '',
+      ...(tap && tap.dager !== null ? [dagene(tap.dager), ` ${tap.hvis}, `] : []),
+      ...tall,
+      ...(tap?.dager === null ? [`. ${BLANKETT.tapt} ${tap.hvis}`] : [])
+    );
+  });
 }
 
 /** Hva svaret prinsipalt gjør dagene i den bestridte posten til (EO-U73). Tomt når dagene er ukjent. */
@@ -786,7 +794,7 @@ function medForutsetningeneForan(
   return deler.map((d, i) => {
     const foran = deler.slice(0, i).flatMap((x) => x.innsigelse ?? []);
     const vilkaar = [...fraForholdet, ...foran];
-    if (i > siste || !vilkaar.length || (!alene && !foran.length)) return d;
+    if (d.ubetinget || i > siste || !vilkaar.length || (!alene && !foran.length)) return d;
     return { ...d, ruter: [b.forutsetning([d], vilkaar), ...d.ruter] };
   });
 }
@@ -812,22 +820,20 @@ function medUnntak(deler: Vilkaarsdel[], frister: Fristsvar[]): Vilkaarsdel[] {
     const { innsigelse, ...del } = v;
     if (!innsigelse) return v;
     const rammet = frister.filter((f) => f.vilkaar.includes(innsigelse));
-    if (rammet.length === frister.length) return v;
-    const punkter = deler.filter((d) => d.foran?.some((p) => p.id === innsigelse.id));
-    if (!punkter.length || !rammet.length) return del;
-    return {
-      ...del,
-      tekst: [
-        ...del.tekst,
-        ...ledd(
-          BLANKETT.delvis(
-            rammet.map((f) => f.navn),
-            punkter.map((d) => d.ledetekst),
-            innsigelse.hvis
-          )
-        ),
-      ],
-    };
+    const punkter = deler.flatMap((d) => {
+      const vilkaar = d.foran?.find((x) => x.punkt.id === innsigelse.id);
+      return vilkaar ? [{ navn: d.ledetekst, frister: vilkaar.frister }] : [];
+    });
+    if (
+      rammet.length === frister.length &&
+      punkter.every((p) => p.frister.length === frister.length)
+    )
+      return v;
+    const tekst = rammet.flatMap((f) => {
+      const navn = punkter.filter((p) => p.frister.includes(f.id)).map((p) => p.navn);
+      return navn.length ? ledd(BLANKETT.delvis(f.navn, navn, innsigelse.hvis)) : [];
+    });
+    return { ...del, tekst: [...del.tekst, ...tekst] };
   });
 }
 
@@ -855,19 +861,11 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
   const forSent = frister.some((f) => f.maatteForstaa !== null);
   const eneste = frister.length === 1 ? frister[0] : undefined;
   const iBrevet = resten.filter(iVilkaarene);
-  const dagtall = s.standpunkter.some(
-    (p) => p.art === 'dager' && (p.hvisTapt !== undefined || p.gjelderIkke)
-  )
-    ? ledd(
-        ...utregningIFristen(s.utregning).frister.flatMap((r, i) => {
-          return ledd(
-            i ? ', ' : '',
-            frister.length > 1 ? `${frister[i]!.navn} ` : '',
-            r.taptUtenTall ? BLANKETT.tapt : dagene(r.godkjent_dager)
-          );
-        })
-      )
-    : svaretISammendraget(frister, vilkaar, b);
+  const spesifiseringen = forutsetningen(
+    { gjelder: s.id, punkt: 'spesifisering' },
+    'spesifisering'
+  );
+  const dagtall = svaretISammendraget(frister, spesifiseringen, b);
   const sammendrag = {
     krav: fristeneISammendraget(frister.map((f) => ({ navn: f.navn, dager: f.krevd }))),
     svar: b.forholdet.length
@@ -883,10 +881,6 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
     if (sammen) return { ...d, ...fristdelen };
     return { ...d, overskrift: iBrevet.length > 1 ? BLANKETT.vilkaar : v.overskrift };
   });
-  const spesifiseringen = forutsetningen(
-    { gjelder: s.id, punkt: 'spesifisering' },
-    'spesifisering'
-  );
   const ulikeVilkaar = frister.some(
     (f) => f.vilkaar.length !== vilkaar.length || (forSent && f.maatteForstaa === null)
   );

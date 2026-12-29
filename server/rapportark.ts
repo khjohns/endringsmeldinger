@@ -28,6 +28,7 @@ import {
   avslaattOppgjoersform,
   FORBEHOLD_OM_FORHOLDET,
   posteneMedVilkaar,
+  dagerMedVilkaar,
   bestridtOmVederlaget,
   forholdssvaret,
   GRUPPENES_NAVN,
@@ -179,9 +180,7 @@ function fristlaget(
     resultat: [
       resultat && RESULTAT[resultat],
       betingelse && FORBEHOLD_OM_FORHOLDET,
-      dagtall &&
-        (betingelse || dagtall.length > 2) &&
-        `Svaret oppgir ${oppregning(dagtall.map(String))} dager under ulike vilkår.`,
+      dagerMedVilkaar(dagtall, betingelse),
     ]
       .filter(Boolean)
       .join('\n'),
