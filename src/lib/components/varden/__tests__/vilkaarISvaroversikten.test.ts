@@ -103,7 +103,7 @@ for (const resultat of ['godkjent', 'ubesvart', 'avslaatt']) {
   it.each([true, false])(
     'F3 – forholdet er ' +
       resultat +
-      ', tilbud kreves %s (GR-U34 punkt 9–13, VS-U169, OV-U115 punkt 5a)',
+      ', tilbud kreves %s (GR-U34 punkt 9–13, #3631, OV-U115 punkt 5a)',
     (tilbud) => {
       const s = svikt();
       if (resultat !== 'ubesvart') forhold(s, { resultat });
@@ -132,7 +132,7 @@ for (const resultat of ['godkjent', 'ubesvart', 'avslaatt']) {
   );
 }
 it.each([true, false])(
-  'F2 og F3 – unntatt enhetsprispost %s ved avvist forhold (VS-U158, VS-U164, VS-U169)',
+  'F2 og F3 – unntatt enhetsprispost %s ved avvist forhold (VS-U158, VS-U164, #3631)',
   (unntatt) => {
     const s = svikt();
     forhold(s, { resultat: 'avslaatt' });
@@ -196,7 +196,7 @@ it.each(['godkjent', 'avslaatt'])(
 );
 
 it.each([true, false])(
-  'uten fast sum skilles ubetinget regningsarbeid fra arbeid som kan gå tapt (%s, VS-U169)',
+  'uten fast sum skilles ubetinget regningsarbeid fra arbeid som kan gå tapt (%s, #3631)',
   (unntatt) => {
     const s = svikt();
     forhold(s, { resultat: 'godkjent' });

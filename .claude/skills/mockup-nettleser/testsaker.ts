@@ -4620,7 +4620,7 @@ export const TESTSAKER: Record<string, Testsak> = {
   'innsigelsen-saerskilt-varsel': {
     tittel: 'Tegningene for fundamentet i akse D',
     formaal:
-      '#3454: byggherren gir opp innsigelsen etter punkt 34.1.2 i et nytt svar på det særskilte varselet, og panelet sier det med brevet innsigelsen sto i (VS-U100, VS-U137 punkt 12).',
+      '#3454: byggherren gir opp innsigelsen etter punkt 34.1.3 i et nytt svar på det særskilte varselet, og panelet sier det med brevet innsigelsen sto i (VS-U146 punkt 8 og 12).',
     spor: 'vederlag',
     steg: [
       {
@@ -4640,9 +4640,8 @@ export const TESTSAKER: Record<string, Testsak> = {
             spor: 'vederlag',
             navn: 'S-v1',
             gjelder: 'V-1#varsel',
-            hovedkrav_varslet_i_tide: false,
-            varslet_i_tide: true,
-            utdypning: 'Endringen var kjent fra 1. september.',
+            varslet_i_tide: false,
+            utdypning: 'Dere visste fra 1. september at utgiftene ville påløpe.',
           },
         ],
       },
@@ -4651,9 +4650,8 @@ export const TESTSAKER: Record<string, Testsak> = {
       const vent = { timeout: 30_000 };
       await bh.goto(saksrute);
       await bh.getByRole('main').getByRole('button', { name: /svar på varselet/i }).first().click(vent);
-      await bh.getByRole('button', { name: 'Gi opp innsigelsen' }).click(vent);
-      await bh.getByRole('radio', { name: 'Nei, påløpte utgifter er tapt' }).check();
-      await bh.getByRole('region', { name: 'Punktene i brevet' }).getByText(/Du gir opp innsigelsen i brev/).waitFor(vent);
+      await bh.getByRole('radio', { name: 'Ingen innsigelse', exact: true }).check(vent);
+      await bh.getByRole('region', { name: 'Punktene i brevet' }).getByText(/Du gir opp innsigelsen i brev \d+ om at varselet etter punkt 34\.1\.3 kom for sent/).waitFor(vent);
       await bilderIToBredder(bh, `${ut}/saerskilt-varsel-gitt-opp`);
       await kontrollerAxe(bh, 'oppgivelsen i svaret på det særskilte varselet');
     },

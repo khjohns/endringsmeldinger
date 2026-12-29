@@ -54,7 +54,7 @@ const fane = (page, bred, smal) =>
   page.getByRole('button', { name: page.viewportSize().width < 768 ? smal : bred }).first();
 const bhSvarer = async (page) => {
   await page.getByRole('button', { name: 'Svar på kravet', exact: true }).click();
-  await page.getByRole('radio', { name: 'Nei, kravet er tapt', exact: true }).check();
+  await page.getByRole('radio', { name: 'Varselet kom for sent', exact: true }).check();
   await page.getByRole('radio', { name: /^Fast sum/ }).check();
   await page.getByRole('radio', { name: 'Deler', exact: true }).check();
   await page.getByRole('textbox', { name: 'Beløpet du godkjenner' }).fill('60000');
@@ -164,10 +164,14 @@ const VARDEN = [
       'bh-har-mottatt-kravet',
       async (page) => {
         await page.getByRole('button', { name: 'Svar på kravet', exact: true }).click();
-        await page.getByRole('radio', { name: 'Ja', exact: true }).first().check();
+        await page.getByRole('radio', { name: 'Ingen innsigelse', exact: true }).check();
         await page.getByRole('radio', { name: /^Fast sum/ }).first().check();
         await page.getByRole('radio', { name: 'Deler', exact: true }).first().check();
-        await page.getByRole('radio', { name: 'Nei, påløpte utgifter er tapt', exact: true }).check();
+        await page.getByRole('button', { name: 'Svar på P2', exact: true }).click();
+        await page
+          .locator('fieldset[id$="-saerskilt-P2"]')
+          .getByRole('radio', { name: 'Varselet kom for sent', exact: true })
+          .check();
       },
       'BF-48'
     ),

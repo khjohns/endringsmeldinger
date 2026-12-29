@@ -266,7 +266,7 @@ describe('det som mangler, er det kjernen sier er påkrevd og ubesvart (#2025)',
     }
   );
 
-  it('P2 får fokus på «Endre» etter «Ferdig» og på avkrysningen når unntaket er åpent (#2862, VS-U169)', async () => {
+  it('P2 får fokus på «Endre» etter «Ferdig» og på avkrysningen når unntaket er åpent (#2862, #3631)', async () => {
     await svarskjemaet(toKravposter());
     await radio('Varselet kom for sent');
     await godkjennHele();

@@ -68,7 +68,7 @@ it('uten justeringsavslag følger standpunktene sendt rekkefølge også når reg
   expect(les(nytt.s)).toEqual(['annen', '34.1.3']);
 });
 
-it('fast sum beholder beløpet for hver innsigelse ved regelendring (MM-U79, VS-U165, VS-U169)', () => {
+it('fast sum beholder beløpet for hver innsigelse ved regelendring (MM-U79, VS-U165, #3631)', () => {
   const s = svikt();
   s.send('TE', vederlagskrav([SAERSKILT]));
   const poster = {

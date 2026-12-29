@@ -49,6 +49,7 @@ import {
   lagOppsett,
   opprettKjernesak,
   type Oppsett,
+  PAABEROPELSE,
   rydd,
   sendKommando,
   somJobbkjoerer,
@@ -1502,6 +1503,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)'
     expect(catenda.nyeReferanser).toBe(0);
   });
 
+  // Etter det registrerte varselet i sakUtenKode velger TE å varsle i selve påberopelsen (#3631).
+  const sendPaaberopelse = (sakId: string) =>
+    sendKommando(server.url, o, sakId, {
+      versjon: 2,
+      kommando: { ...PAABEROPELSE, varsler: ['paaberopelsen'] },
+    });
+
   it('S8: leveres brevet som ga saken koden, før det registrerte brevet fra før koden, havner begge i mappen med koden (#3027)', async () => {
     const { sakId, vedleggId } = await sakUtenKode(727);
     // Det registrerte brevet venter, som etter et forsøk som feilet.
@@ -1510,7 +1518,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)'
         WHERE sak_id = @sak AND jobbtype = N'levering'`,
       { sak: sakId }
     );
-    const svar = await sendKommando(server.url, o, sakId, { versjon: 2 });
+    const svar = await sendPaaberopelse(sakId);
     expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
     const kode = await sakensKode(sakId);
     expect(await kjoer()).toBe(true);
@@ -1525,7 +1533,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)'
 
   it('S9: en levering i saken hentes ikke mens en annen levering i saken har lease, så to kjørere ikke velger hver sin mappe (#3027)', async () => {
     const { sakId } = await sakUtenKode(728);
-    const svar = await sendKommando(server.url, o, sakId, { versjon: 2 });
+    const svar = await sendPaaberopelse(sakId);
     expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
     // Den første kjøreren har leasen på den ene leveringen.
     await hentLease();
@@ -1548,7 +1556,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('leveringen av brevet til Catenda (#371)'
       'Topic 726',
     ]);
 
-    const svar = await sendKommando(server.url, o, sakId, { versjon: 2 });
+    const svar = await sendPaaberopelse(sakId);
     expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
     expect(await sakensKode(sakId), 'brevet fra løsningen ga saken koden').toMatch(/^KOE-\d{3}$/);
     expect(await kjoer()).toBe(true);

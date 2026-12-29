@@ -65,7 +65,7 @@ it.each([
   ['ubesvart', ['Godkjent', '1 kravpost uten beløp', forbehold]],
   ['avslaatt', ['Avslått', 'Subsidiært godkjent', '1 kravpost uten beløp', forbehold]],
 ] as const)(
-  'A3 – rapporten skiller %s forhold fra svaret på regningsarbeidet (GR-U34, VS-U169, BF-53 U-6)',
+  'A3 – rapporten skiller %s forhold fra svaret på regningsarbeidet (GR-U34, #3631, BF-53 U-6)',
   (resultat, linjer) => {
     const s = svikt();
     if (resultat !== 'ubesvart') forhold(s, { resultat });
