@@ -41,8 +41,8 @@ export interface Fristkravvalg extends Kravgrunnlag {
    * `null` før TE har valgt (#3338).
    */
   bokstav: 'a' | 'b' | null;
-  /** Bare endringene fra forrige krav. En dato velger varselet, null velger det bort. */
-  dokumentvarsler?: Record<string, string | null>;
+  /** Bare endringene fra forrige krav. «true» følger dokumentdatoen, en skrevet dato står fast og «null» velger bort varselet. */
+  dokumentvarsler?: Record<string, string | true | null>;
   nyttVarsel?: boolean;
   /** Veiledning i utkastet, uten virkning for brevet (VS-U163 punkt 1). */
   sammeAarsak?: boolean | null;

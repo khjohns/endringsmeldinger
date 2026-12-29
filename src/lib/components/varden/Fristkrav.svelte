@@ -205,7 +205,7 @@
     dokumenter.flatMap(({ valg, valgt, fastDato }) => {
       const endret = v.dokumentvarsler?.[valg.varsel];
       if (endret === null || (endret === undefined && !valgt)) return [];
-      return [{ ...valg, dato: fastDato ? valg.dato : (endret ?? valg.dato) }];
+      return [{ ...valg, dato: fastDato || typeof endret !== 'string' ? valg.dato : endret }];
     })
   );
   const harKilde = $derived(sendte.length > 0 || valgte.length > 0);
@@ -227,8 +227,7 @@
       v.nyttVarsel = paa;
       return;
     }
-    const { valg } = dokumenter.find((d) => d.valg.varsel === verdi)!;
-    v.dokumentvarsler = { ...v.dokumentvarsler, [verdi]: paa ? valg.dato : null };
+    v.dokumentvarsler = { ...v.dokumentvarsler, [verdi]: paa ? true : null };
     if (!harKilde) v.nyttVarsel = false;
   }
   const tidligere = $derived(

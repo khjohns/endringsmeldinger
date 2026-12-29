@@ -1,4 +1,4 @@
-UTKASTFORMAT 6
+UTKASTFORMAT 7
 
 UtkastAv<"forholdssvar">
   art: "forholdssvar"
@@ -184,7 +184,7 @@ Fristkravvalg
   begrunnelse: string
   bokstav: "a" | "b" | null
   bygger: null | string
-  dokumentvarsler?: Record<string, string | null> | undefined
+  dokumentvarsler?: Record<string, string | true | null> | undefined
   forbehold: string
   frister: [Fristpostvalg]
   grunnB: string
@@ -196,8 +196,8 @@ Fristkravvalg
   sammeAarsakIKravet?: false | null | true | undefined
   staar?: [string] | undefined
 
-Record<string, string | null>
-  [ ]: null | string
+Record<string, string | true | null>
+  [ ]: null | string | true
 
 Fristpostvalg
   dager: string
