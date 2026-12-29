@@ -64,10 +64,13 @@ function postensOppgjoer({ post, betinget_tilbud }: Svarpost, ledd: Vederlagsled
       return `Kravet i ${post} er tapt`;
     case 'ikke_sagt':
       return `Oppgjørsformen for ${post} er uavklart`;
-    case 'avslaatt':
-      return betinget_tilbud
+    case 'avslaatt': {
+      const avslag = betinget_tilbud
         ? `Byggherren krever tilbud for ${post}`
         : avslaattOppgjoersform([post]);
+      const rest = ledd.oppgjoer.staar_igjen;
+      return rest === undefined ? avslag : `${avslag}. ${BLANKETT.staarIgjen(rest)}`;
+    }
     default:
       return `${post} ${oppgjoerstekst(ledd.oppgjoer)}`;
   }

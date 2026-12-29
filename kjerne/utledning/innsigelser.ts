@@ -265,6 +265,7 @@ function uttalelsen(
       sier: 'for_sent',
       ment: tidligere?.ment && tidligere.ment !== mener ? 'for_sent_og_mangler' : mener,
       gitt: kilde,
+      frafalt: sist?.frafalt,
       foerst: tidligere?.foerst ?? svaret,
     };
   }
@@ -392,6 +393,13 @@ function oppgittSted(
 const posteneEtter3412 = (punkter: readonly Standpunkt[]) =>
   punkter.filter((p) => p.art === 'beloep');
 
+// VS-U146 punkt 16. Et eget svar på varselet i et trukket krav viser til kravets ID.
+function varselIdForStandpunkt(u: Utledning, hjemmel: Innsigelseshjemmel, gjelder: string): string {
+  if (hjemmel !== '34.1.2') return gjelder;
+  const krav = alleKravene(u, 'vederlag').find((k) => k.id === gjelder);
+  return krav ? varselIdIKravet(krav) : gjelder;
+}
+
 /** Samme oppslag ved skriving og kontroll av det sendte svaret (MM-U79). */
 function foersteSteder(
   u: Utledning,
@@ -403,11 +411,7 @@ function foersteSteder(
   oppgitt?: Set<OppgittInnsigelse>
 ): FoerstGitt[] | null {
   const varsler = p.motVarslene ?? p.alleVarslene;
-  const trukket =
-    !varsler &&
-    p.hjemmel === '34.1.2' &&
-    alleKravene(u, 'vederlag').find((k) => k.id === p.gjelder);
-  const mot = varsler ?? [trukket ? varselIdIKravet(trukket) : p.gjelder];
+  const mot = varsler ?? [varselIdForStandpunkt(u, p.hjemmel, p.gjelder)];
   const poster = p.hjemmel === '34.1.2' ? posteneEtter3412(punkter) : [];
   const gjelder = poster.length
     ? poster.filter((x) => x.hvisForSent !== 'gjelder_ikke').map((x) => x.gjelder)
@@ -419,7 +423,9 @@ function foersteSteder(
         (x) =>
           x.hjemmel === p.hjemmel &&
           ((x.varselId ?? x.varsel) === (varsel ?? post) ||
-            (varsel === undefined && x.gitt && !x.gitt.varsel && post === x.post))
+            (varsel === undefined &&
+              post === x.post &&
+              (p.hjemmel === '32.2' ? x.varselId === undefined : x.gitt && !x.gitt.varsel)))
       );
       const her = samme.find((x) => x.post === post);
       // #3462 JA C punkt 3. Hvert varsel har sin egen første dato.
@@ -623,6 +629,7 @@ export function harHattInnsigelseMotVarselet(
   varsel: string,
   hjemmel: Innsigelseshjemmel
 ): boolean {
+  const id = varselIdForStandpunkt(u, hjemmel, varsel);
   return [...dokumenterI(u.journal)].some((d) =>
     d.svar.some(
       (s) =>
@@ -633,8 +640,8 @@ export function harHattInnsigelseMotVarselet(
             !st.iTide &&
             st.hjemmel === hjemmel &&
             (st.gjelder === varsel ||
-              st.motVarslene?.includes(varsel) ||
-              (st.mener !== 'mangler' && st.alleVarslene?.includes(varsel)))
+              st.motVarslene?.includes(id) ||
+              (st.mener !== 'mangler' && st.alleVarslene?.includes(id)))
         )
     )
   );

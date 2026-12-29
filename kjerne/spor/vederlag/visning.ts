@@ -335,7 +335,8 @@ function oppsummerKravpostene(
       if ('beloep' in svar.godtatt) faste.push(NULL_OERE);
     } else if (betingetTilbud) tilbud.push(betegnelse);
     else if (valgt.beloep !== undefined) faste.push(beloep(valgt.beloep)!);
-    else if (valgt.foererFram.includes('avslag')) justering.push(betegnelse);
+    else if (valgt.oppgjoer.form === 'enhetspriser' && valgt.foererFram.includes('avslag'))
+      justering.push(betegnelse);
     else if (valgt.oppgjoer.form === 'ikke_sagt') uavklart.push(betegnelse);
     else if (valgt.oppgjoer.form === 'avslaatt') avslaatt.push(betegnelse);
     else uten++;

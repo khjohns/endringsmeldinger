@@ -5,7 +5,7 @@
  */
 
 import { beforeAll, describe, expect, it } from 'vitest';
-import { vederlagskrav } from '../../kjerne/tester/brevsak.ts';
+import { justert, vederlagskrav } from '../../kjerne/tester/brevsak.ts';
 import {
   betongMedToInnsigelser,
   godta,
@@ -748,6 +748,62 @@ describe('vederlagssvaret i Krav (#3098, #3099 og #3631)', () => {
   };
   const svartekst = (rad: Record<string, LestCelle>) =>
     [rad['Byggherrens svar'], rad['Subsidiært svar']].join(' ').replaceAll('\u00a0', ' ');
+
+  it.each([
+    [false, true, '1 post uten beløp'],
+    [false, false, '1 post uten beløp'],
+    [true, false, 'Enhetspriser for P1'],
+  ] as const)(
+    'Excel følger første ledd, enhetspriser %s, godtatt justering %s (VS-U158, VS-U160 V33)',
+    (aksepterer, godtar_justering, ukjent) => {
+      const s = paaberopt();
+      forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });
+      s.send('TE', vederlagskrav([justert('Betong')]));
+      svarVederlag(s, {
+        P1: {
+          aksepterer,
+          godtar_justering,
+          varslet_i_tide: false,
+          saerskilt_varslet_i_tide: false,
+          ...(!aksepterer && { oensket_oppgjoersform: 'regningsarbeid', hvis_kravets_form: true }),
+        },
+      });
+      expect(s.u().forstaatt).toBe(true);
+      const rad = raden(s);
+      expect(rad['Byggherrens svar']).toContain(
+        aksepterer
+          ? 'P1 Kontraktens enhetspriser'
+          : 'P1 Regningsarbeid, uten utgiftene som alt var påløpt (punkt 34.1.3)'
+      );
+      expect(rad['Ukjent i svaret']).toBe(ukjent);
+    }
+  );
+
+  describe.each(['regningsarbeid', 'enhetspriser'])('Excel med %s (VS-U164)', (oppgjoersform) => {
+    it.each([
+      [true, true],
+      [false, true],
+      [false, false],
+      [true, false],
+    ])('godtatt oppgjørsform %s, rest %s', (aksepterer, rest) => {
+      const s = svikt();
+      forhold(s, { resultat: 'godkjent' });
+      s.send('TE', vederlagskrav([{ beskrivelse: 'Grunnarbeid', oppgjoersform }]));
+      svarVederlag(
+        s,
+        { P1: { aksepterer, varslet_i_tide: true, ...(rest && { staar_igjen: 'Graving' }) } },
+        { hovedkrav_varslet_i_tide: false }
+      );
+      expect(s.u().forstaatt).toBe(true);
+      const rad = raden(s);
+      expect(rad['Byggherrens svar']).toContain(
+        rest ? 'Følgende står igjen: Graving' : 'Kravet i P1 er tapt'
+      );
+      expect(rad['Subsidiært svar']).not.toContain('Graving');
+      expect(rad['Subsidiært svar']).toContain('34.1.2 ikke fører frem');
+      if (!aksepterer) expect(rad['Subsidiært svar']).toContain('Oppgjørsformen for P1 er avslått');
+    });
+  });
 
   it.each([false, true])(
     'Excel viser P1 og svaret på oppgjørsformen for P2, godtatt %s (#3631)',

@@ -403,6 +403,24 @@ it.each([false, true])(
   }
 );
 
+it.each([true, false])(
+  'rapporten viser resten når oppgjørsformen er godtatt %s (VS-U164)',
+  (aksepterer) => {
+    const s = svikt();
+    forhold(s, { resultat: 'godkjent' });
+    s.send('TE', vederlagskrav([REGNING]));
+    svarVederlag(
+      s,
+      { P1: { aksepterer, varslet_i_tide: true, staar_igjen: 'Graving' } },
+      { hovedkrav_varslet_i_tide: false }
+    );
+    const tekst = rapporttekst(s);
+    expect(tekst).toContain('Hvis innsigelsen etter punkt 34.1.2 fører frem:');
+    expect(tekst.match(/Følgende står igjen: Graving/g)).toHaveLength(1);
+    expect(tekst.includes('Oppgjørsformen for P1 er avslått')).toBe(!aksepterer);
+  }
+);
+
 it('rapporten viser alle beløp med vilkår per post (VS-U165)', () => {
   const { s } = flereInnsigelser();
   const svar = rapporttekst(s);

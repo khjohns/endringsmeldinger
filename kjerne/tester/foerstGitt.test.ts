@@ -2,7 +2,11 @@
 import { randomUUID } from 'node:crypto';
 import { expect, it } from 'vitest';
 import { utledJournal } from '../kommandoer/skriving.ts';
-import { harHattInnsigelseMotVarselet, tidligereInnsigelser } from '../utledning/innsigelser.ts';
+import {
+  harHattInnsigelseMotVarselet,
+  innsigelseneFoer,
+  tidligereInnsigelser,
+} from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
 import type { Journalrad } from '../typer.ts';
 import {
@@ -558,5 +562,224 @@ it.each(['like', 'ulik dato', 'ulikt omfang'])(
       expect.soft(tekst(brev)).toContain('5. oktober 2026');
     } else expect.soft(tekst(brev)).toContain('Innsigelsen gjelder bare varselet om «Betong»');
     expect(tekst(brev).includes('Innsigelsen gjelder alle kravpostene.')).toBe(variant === 'like');
+  }
+);
+
+it.each(['sending', 'gjenlesing', 'gjentakelse', 'dokument'])(
+  '32.2 uten varsel avviser kilden fra før frafall ved %s (#3634, VS-U146 nr. 13, VS-U167)',
+  (steg) => {
+    const s = svikt();
+    const innlegg = () => {
+      const rad = s.send('BH', {
+        ...INNLEGGET,
+        gjelder: s.journal.at(-1)!.event_id,
+        utdypning: 'Varselet mangler.',
+      });
+      return { hendelse: rad.event_id, element: (rad.data.utsagn as Data[])[0]!.id };
+    };
+    const tidligereDokument = () => {
+      const rad = s.send('BH', {
+        type: 'registrert_brev',
+        innhold: [{ avsender: 'BH', art: 'svar', spor: 'forhold' }],
+        sendt: '2026-10-03',
+        ...SOM_BREV,
+        dokumentasjon: [randomUUID()],
+      });
+      return { hendelse: rad.event_id, element: (rad.data.innhold as Data[])[0]!.id };
+    };
+    const gammel = steg === 'dokument' ? tidligereDokument() : innlegg();
+    const med = {
+      resultat: 'avslaatt',
+      grunnlag_varslet_i_tide: false,
+      mener_om_varselet: 'mangler',
+    };
+    const medKilde = (kilde: Data) => ({
+      ...svar('forhold', s.krav('forhold'), med),
+      foerst_gitt: [{ hjemmel: '32.2', ...kilde }],
+    });
+    const foer = s.send('BH', { type: 'brev', svar: [medKilde(gammel)] });
+    kontroller(s, [{ ...gammel, dato: '2026-10-03' }]);
+    forhold(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: true });
+    const ny = innlegg();
+    const igjen = (kilde: Data) => ({
+      type: 'revisjon',
+      erstatter: s.u().spor.forhold.gjeldendeSvar!.id,
+      svar: medKilde(kilde),
+    });
+    expect(s.avvist('BH', igjen(ny))).toBeNull();
+    if (steg === 'gjentakelse') {
+      s.send('BH', igjen(ny));
+      kontroller(s, [{ ...ny, dato: '2026-10-06' }]);
+    }
+    if (steg !== 'gjenlesing') {
+      expect(s.avvist('BH', igjen(gammel))).toBe('UGYLDIG_INNSIGELSESHENVISNING');
+      return;
+    }
+    const siste = s.send('BH', igjen(ny));
+    kontroller(s, [{ ...ny, dato: '2026-10-06' }]);
+    const feil = structuredClone(s.journal);
+    punkter(feil.at(-1)!)[0]!.foerst_gitt = punkter(foer)[0]!.foerst_gitt;
+    expect(utledJournal(feil, KJERNE).begrensninger).toContainEqual({
+      hendelse: siste.event_id,
+      grunn: 'Feil henvisning til første innsigelse etter punkt 32.2.',
+    });
+  }
+);
+
+function varsleEtter3412(s: Sak) {
+  const rad = s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
+  return (rad.data.utsagn as { id: string }[])[0]!.id;
+}
+
+it.each([false, true])(
+  '34.1.2 frafall på B etter trekk, tidligere varsel A %s (#3634, VS-U146 nr. 12 og 16, VS-U164)',
+  (medA) => {
+    const s = svikt();
+    const a = medA ? varsleEtter3412(s) : undefined;
+    s.send('TE', vederlagskrav([FAST], { viser_til: [{ kravet: true }] }));
+    const b = s.krav('vederlag');
+    const eget = { type: 'brev', svar: [svar('vederlag', b, { varslet_i_tide: true }, {}, null)] };
+    const foer = svarVederlag(s, { P1: DELVIS }, { hovedkrav_varslet_i_tide: false });
+    const [henvisning] = s.u().spor.vederlag.gjeldendeKrav!.innhold.viser_til as Data[];
+    expect(henvisning!.id).not.toBe(b);
+    kontroller(s, [
+      ...(a ? [{ varsel: a, hendelse: foer.event_id }] : []),
+      { varsel: henvisning!.id, hendelse: foer.event_id },
+    ]);
+    s.send('TE', { type: 'trekk', spor: 'vederlag' });
+    expect(innsigelseneFoer(s.u(), 'vederlag', b)).toMatchObject([
+      { gjelder: b, dokument: foer.event_id },
+    ]);
+    expect(s.avvist('BH', eget)).toBeNull();
+    s.send('BH', eget);
+    const u = utledJournal(structuredClone(s.journal), KJERNE);
+    expect(u.begrensninger).toEqual([]);
+    expect(innsigelseneFoer(u, 'vederlag', b)).toEqual([]);
+    if (a)
+      expect(innsigelseneFoer(u, 'vederlag', a)).toMatchObject([
+        { gjelder: a, dokument: foer.event_id },
+      ]);
+    s.send('TE', vederlagskrav([FAST], { viser_til: [{ varsel: b }] }));
+    const etter = svarVederlag(s, { P2: DELVIS }, { hovedkrav_varslet_i_tide: false });
+    kontroller(s, [
+      ...(a ? [{ varsel: a, hendelse: foer.event_id }] : []),
+      { varsel: henvisning!.id, hendelse: etter.event_id },
+    ]);
+  }
+);
+
+it('34.1.2 innsigelse bare mot A gir ikke grunnlag for frafall mot B etter trekk (#3634, VS-U146 nr. 16)', () => {
+  const s = svikt();
+  const a = varsleEtter3412(s);
+  const eget = (id: string, iTide: boolean) => ({
+    type: 'brev',
+    svar: [svar('vederlag', id, { varslet_i_tide: iTide }, {}, null)],
+  });
+  s.send('BH', eget(a, false));
+  s.send('TE', vederlagskrav([FAST], { viser_til: [{ kravet: true }] }));
+  const b = s.krav('vederlag');
+  s.send('TE', { type: 'trekk', spor: 'vederlag' });
+  expect(s.avvist('BH', eget(b, false))).toBeNull();
+  expect(s.avvist('BH', eget(b, true))).toBe('INGEN_INNSIGELSE');
+});
+
+it.each([
+  ['34.1.2', 'innlegg', false],
+  ['34.1.2', 'innlegg', true],
+  ['34.1.2', 'dokument', false],
+  ['34.1.2', 'dokument', true],
+  ['34.1.3', 'innlegg', false],
+  ['34.1.3', 'innlegg', true],
+  ['34.1.3', 'dokument', false],
+  ['34.1.3', 'dokument', true],
+] as const)(
+  '%s avviser eldre %s etter ny innsigelse, ny kilde tilgjengelig %s (VS-U146 nr. 13)',
+  (hjemmel, art, nyKilde) => {
+    const s = sak(undefined, undefined, undefined, undefined, [], 1);
+    const samlet = hjemmel === '34.1.2';
+    if (samlet) svikt(s, true);
+    else s.send('TE', PAABEROPELSE, true);
+    const [a, b] = samlet
+      ? [{ varsel: varsleEtter3412(s) }]
+      : varsle(s, hjemmel, 'Betong', 'Armering');
+    s.send(
+      'TE',
+      samlet
+        ? vederlagskrav([FAST, { ...FAST, beskrivelse: 'Spunt' }], { viser_til: [a] })
+        : vederlagskrav([{ ...SAERSKILT, varsler: [a, b].map((v) => ({ hjemmel, ...v })) }])
+    );
+    const [p1, p2] = postene(s);
+    const her = { post: p1!.id, varsel: a!.varsel };
+    const annen = samlet
+      ? { post: p2!.id, varsel: a!.varsel }
+      : { post: p1!.id, varsel: b!.varsel };
+    const kilde = (sendt: string) => {
+      const rad =
+        art === 'innlegg'
+          ? s.send('BH', {
+              ...INNLEGGET,
+              gjelder: s.journal.at(-1)!.event_id,
+              utdypning: 'Varslingen kom for sent.',
+            })
+          : s.send('BH', {
+              type: 'registrert_brev',
+              innhold: [{ avsender: 'BH', art: 'svar', spor: 'vederlag' }],
+              sendt,
+              ...SOM_BREV,
+              dokumentasjon: [randomUUID()],
+            });
+      return {
+        hendelse: rad.event_id,
+        element: ((rad.data.utsagn ?? rad.data.innhold) as Data[])[0]!.id,
+      };
+    };
+    const med = { ...DELVIS, saerskilt_varslet_i_tide: false, begrenset_beloep: 40000 };
+    const vurder = (frafall = false) =>
+      samlet
+        ? vederlagssvar(
+            s,
+            { P1: frafall ? { ...DELVIS, hvis_for_sent: 'gjelder_ikke' } : DELVIS, P2: DELVIS },
+            { hovedkrav_varslet_i_tide: false }
+          )
+        : vederlagssvar(s, { P1: frafall ? { ...med, saerskilt_mot_varslene: [b!.varsel] } : med });
+    const gammel = kilde('2026-10-03');
+    const foer = s.send('BH', {
+      type: 'brev',
+      svar: [
+        { ...vurder(), foerst_gitt: [her, annen].map((mot) => ({ hjemmel, ...mot, ...gammel })) },
+      ],
+    });
+    const beholdt = { ...annen, ...gammel, dato: '2026-10-03' };
+    kontroller(s, [{ ...her, ...gammel, dato: '2026-10-03' }, beholdt]);
+    const revisjon = (nytt: Data) => ({
+      type: 'revisjon',
+      erstatter: s.u().spor.vederlag.gjeldendeSvar!.id,
+      svar: nytt,
+    });
+    s.send('BH', revisjon(vurder(true)));
+    kontroller(s, [beholdt]);
+    const visTil = (sted: Data) =>
+      revisjon({ ...vurder(), foerst_gitt: [{ hjemmel, ...her, ...sted }] });
+    expect(s.avvist('BH', visTil(gammel))).toBe('UGYLDIG_INNSIGELSESHENVISNING');
+    if (nyKilde) {
+      const ny = kilde('2026-10-06');
+      const fornyet = s.send('BH', revisjon(vurder()));
+      kontroller(s, [{ ...her, hendelse: fornyet.event_id, dato: '2026-10-07' }, beholdt]);
+      expect.soft(s.avvist('BH', visTil(gammel))).toBe('UGYLDIG_INNSIGELSESHENVISNING');
+      s.send('BH', visTil(ny));
+      kontroller(s, [{ ...her, ...ny, dato: '2026-10-06' }, beholdt]);
+      return;
+    }
+    const igjen = s.send('BH', revisjon(vurder()));
+    kontroller(s, [{ ...her, hendelse: igjen.event_id, dato: '2026-10-06' }, beholdt]);
+    expect.soft(s.avvist('BH', visTil(gammel))).toBe('UGYLDIG_INNSIGELSESHENVISNING');
+    const siste = s.send('BH', revisjon(vurder()));
+    kontroller(s, [{ ...her, hendelse: igjen.event_id, dato: '2026-10-06' }, beholdt]);
+    const feil = structuredClone(s.journal);
+    punkter(feil.at(-1)!)[0]!.foerst_gitt = punkter(foer)[0]!.foerst_gitt;
+    expect(utledJournal(feil, KJERNE).begrensninger).toContainEqual({
+      hendelse: siste.event_id,
+      grunn: `Feil henvisning til første innsigelse etter punkt ${hjemmel}.`,
+    });
   }
 );
