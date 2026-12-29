@@ -4,12 +4,18 @@
  * (#1783). Bryter en rad dem, er saken ikke forstått (MM-U2).
  */
 
+import { fristvarseletsHjemmel } from '../spor/frist/format.ts';
 import { erVarselsvar } from '../format/leser.ts';
 import { KONTROLLER_I_VEDERLAGET } from '../spor/vederlag/utledning.ts';
 import { KONTROLLER_I_FRISTEN } from '../spor/frist/utledning.ts';
 import { sammenfallStemmer } from '../frosset/standpunkt.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
-import { standpunktTilForesporslene, type ForesporselOgSvar } from './foresporsler.ts';
+import {
+  besvartISammeUtsagn,
+  foresporsleneISvaret,
+  standpunktTilForesporslene,
+  type ForesporselOgSvar,
+} from './foresporsler.ts';
 import {
   type Dokument,
   erKravpostvarselhjemmel,
@@ -17,6 +23,7 @@ import {
   erVarselhjemmel,
   type Krav,
   type Spor,
+  type SvarbarVarselhjemmel,
   SPOR,
   type Standpunkt,
   type Svar,
@@ -49,11 +56,18 @@ import {
 } from './varslene.ts';
 
 /**
- * Kjeden et svar står i: kravversjonen eller varselet det gjelder, og for svarene bare på varselet i
- * et spor én kjede på tvers av kravversjonene, fordi varselet er det samme (VS-U96 punkt 33 og 38).
+ * VS-U146 punkt 8 og 16. Hvert fristvarsel har sin egen kjede også når flere varsler står i
+ * samme krav. For bare_varselet i vederlaget går kjeden på tvers av kravversjonene.
  */
-export const svarkjeden = (s: Pick<Svar, 'spor' | 'gjelder' | 'bareVarselet'>): string =>
-  s.bareVarselet ? `bare_varselet ${s.spor}` : s.gjelder;
+export function svarkjeden(
+  s: Pick<Svar, 'spor' | 'gjelder' | 'bareVarselet'> & Partial<Pick<Svar, 'standpunkter'>>,
+  hjemmel?: SvarbarVarselhjemmel
+): string {
+  if (s.bareVarselet) return `bare_varselet ${s.spor}`;
+  const h = hjemmel ?? (s.standpunkter && fristvarseletsHjemmel({ standpunkter: s.standpunkter }));
+  // Et utkast på 33.4 kan fortsatt identifiseres med utsagns-ID alene.
+  return s.spor === 'frist' && h && h !== '33.4' ? `${s.gjelder} ${h}` : s.gjelder;
+}
 
 /** Dagen brevet med varselet eller kravet ble sendt. */
 type Sendedagen = (v: Pick<Krav, 'id' | 'dokument'>) => string;
@@ -116,6 +130,8 @@ export function kontrollerSvarene(
 ): void {
   for (const s of alleSvar.values()) {
     const krav = alleKrav.get(s.gjelder);
+    const hjemmel = s.spor === 'frist' && fristvarseletsHjemmel(s);
+    const etter336 = hjemmel === '33.6.1' || hjemmel === '33.6.2';
     const iKravet: LestVarsel | undefined =
       krav && erVarselsvar(s)
         ? s.spor === 'frist'
@@ -125,12 +141,33 @@ export function kontrollerSvarene(
     const varselet = s.bareVarselet
       ? undefined
       : (varsler.find((v) => v.id === s.gjelder) ?? iKravet);
-    if (varselet) kontrollerSvarPaaVarselet(s, varselet, iKravet ? medBortfalt : bakover, ugyldig);
+    if (etter336) {
+      const p = s.standpunkter[0]!;
+      const riktigUtsagn =
+        hjemmel === '33.6.1'
+          ? krav?.spor === 'frist'
+          : besvartISammeUtsagn(besvart, foresporsleneISvaret(s) ?? [], s.gjelder);
+      if (
+        !riktigUtsagn ||
+        s.bareVarselet ||
+        s.akseptfrist !== null ||
+        !medBortfalt(s.id, s.gjelder) ||
+        !('gjelder' in p) ||
+        p.gjelder !== s.gjelder
+      )
+        ugyldig(s.id, 'svaret gjelder ikke varselet etter punkt ' + hjemmel);
+    } else if (varselet)
+      kontrollerSvarPaaVarselet(s, varselet, iKravet ? medBortfalt : bakover, ugyldig);
     else if (krav?.spor !== s.spor || !bakover(s.id, s.gjelder))
       ugyldig(s.id, 'svaret viser til et krav som ikke står før det i sporet');
     if (s.erstatter !== null) {
       const forrige = alleSvar.get(s.erstatter);
-      if (!forrige || svarkjeden(forrige) !== svarkjeden(s) || !bakover(s.id, s.erstatter))
+      if (
+        !forrige ||
+        (s.spor === 'frist' && erVarselsvar(forrige) !== erVarselsvar(s)) ||
+        svarkjeden(forrige) !== svarkjeden(s) ||
+        !bakover(s.id, s.erstatter)
+      )
         ugyldig(s.id, 'revisjonen erstatter et svar som ikke står før den på samme krav');
     }
     // #342, HF-U1: et svar på vederlag eller frist viser til påberopelsesversjonen det ble regnet mot.
@@ -147,7 +184,7 @@ export function kontrollerSvarene(
         'sammenfallet stemmer ikke med standpunktene i brevet (GR-U10, MM-U18 (opphevet av MM-U43))'
       );
     for (const p of s.standpunkter) {
-      if (!varselet)
+      if (etter336 || !varselet)
         kontrollerStandpunktet(
           s,
           p,
@@ -163,7 +200,7 @@ export function kontrollerSvarene(
           ugyldig
         );
     }
-    if (varselet) continue;
+    if (varselet || etter336) continue;
     if (krav?.spor !== s.spor) continue;
     // VS-U96 punkt 38 og 39: svaret bare på varselet har bare standpunktene til varselet.
     if (s.bareVarselet) kontrollerI(s.spor).svaretBarePaaVarselet(s, krav, ugyldig);

@@ -7,6 +7,7 @@
  * skrives.
  */
 
+import { hjemmelForFristutkast } from '../utledning/varslene.ts';
 import { FORESPORSLER } from '../spor/frist/format.ts';
 import type { Foresporselshenvisning } from '../typer.ts';
 import type { Bestrider } from './bestridelse.ts';
@@ -732,7 +733,13 @@ const svareneIBrevet: Formkontroll = (kommando, type) => {
   const iSammeSpor = svar.filter((s) => svar.filter((x) => x.spor === s.spor).length > 1);
   if (iSammeSpor.some((s) => s.bare_varselet))
     feil.push('$.svar: et svar bare på varselet i et krav står ikke ved et annet svar i sporet');
-  else if (new Set(iSammeSpor.map((s) => s.gjelder)).size !== iSammeSpor.length)
+  else if (
+    new Set(
+      iSammeSpor.map((s) =>
+        s.spor === 'frist' ? s.gjelder + ':' + hjemmelForFristutkast(s.vurderinger) : s.gjelder
+      )
+    ).size !== iSammeSpor.length
+  )
     feil.push('$.svar: to svar i samme spor gjelder det samme');
   return feil;
 };

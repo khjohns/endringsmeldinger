@@ -219,28 +219,7 @@ export function standpunkterIFristen(
         : {}),
     });
   }
-  // VS-U17, VS-U29: svaret på forespørselen etter § 33.6.2, som kravet eller begrunnelsen.
-  if (typeof v.foresporsel_svar_ok === 'boolean' && foresporsel)
-    ut.push({
-      id: nyId(),
-      art: 'rettidighet',
-      gjelder: foresporsel.gjelder,
-      hjemmel: '33.6.2',
-      i_tide: v.foresporsel_svar_ok,
-      foresporsler: foresporsel.foresporsler,
-      ...(v.foresporsel_svar_ok === false && v.mener_om_svaret !== undefined
-        ? { mener: v.mener_om_svaret }
-        : {}),
-    });
-  // VS-U95: i stedet for rettidigheten, uten virkning.
-  if (v.begrunnelse_ikke_svar === true && foresporsel?.art === 'begrunnelse')
-    ut.push({
-      id: nyId(),
-      art: 'ikke_svar',
-      foresporsler: foresporsel.foresporsler,
-      gjelder: foresporsel.gjelder,
-      hjemmel: '33.6.2',
-    });
+  ut.push(...standpunktTilSvaret(v, foresporsel, nyId));
   if (typeof v.vilkar_oppfylt === 'boolean')
     ut.push({ id: nyId(), art: 'hindring', oppfylt: v.vilkar_oppfylt });
   const frister = fristvurderinger(v, krav);
@@ -263,6 +242,37 @@ export function standpunkterIFristen(
       ...(f.gjelder_ikke !== undefined ? { gjelder_ikke: f.gjelder_ikke } : {}),
       ...(f.dager_maatte_forstaa != null ? { dager_maatte_forstaa: f.dager_maatte_forstaa } : {}),
       ...(f.blir_null === true ? { blir_null: true } : {}),
+    });
+  return ut;
+}
+
+export function standpunktTilSvaret(
+  v: Svarvurdering,
+  foresporsel: Foresporselsrelasjon | null,
+  nyId: () => string
+) {
+  const ut: Record<string, unknown>[] = [];
+  // VS-U17, VS-U29: svaret på forespørselen etter § 33.6.2, som kravet eller begrunnelsen.
+  if (typeof v.foresporsel_svar_ok === 'boolean' && foresporsel)
+    ut.push({
+      id: nyId(),
+      art: 'rettidighet',
+      gjelder: foresporsel.gjelder,
+      hjemmel: '33.6.2',
+      i_tide: v.foresporsel_svar_ok,
+      foresporsler: foresporsel.foresporsler,
+      ...(v.foresporsel_svar_ok === false && v.mener_om_svaret !== undefined
+        ? { mener: v.mener_om_svaret }
+        : {}),
+    });
+  // VS-U95: i stedet for rettidigheten, uten virkning.
+  if (v.begrunnelse_ikke_svar === true && foresporsel?.art === 'begrunnelse')
+    ut.push({
+      id: nyId(),
+      art: 'ikke_svar',
+      foresporsler: foresporsel.foresporsler,
+      gjelder: foresporsel.gjelder,
+      hjemmel: '33.6.2',
     });
   return ut;
 }

@@ -178,6 +178,20 @@ export function svareneTil(
   );
 }
 
+/** VS-U146 V4. Et eget svar kan bare gjelde forespørsler besvart i samme utsagn. */
+export function foresporslerTilSvaret(u: Utledning, svar: string) {
+  return u.spor.frist.foresporsler.filter((f) => f.svar === svar);
+}
+
+export function besvartISammeUtsagn(
+  alle: readonly ForesporselOgSvar[],
+  valg: Foresporselshenvisning[],
+  id: string
+) {
+  const svar = svareneTil(alle, valg);
+  return svar.size === 1 && svar.has(id);
+}
+
 export interface Foresporselsrelasjon {
   art: 'svar' | 'begrunnelse' | 'foresporsel';
   gjelder: string;

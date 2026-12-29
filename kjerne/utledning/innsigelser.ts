@@ -4,7 +4,7 @@
  * varselet og det fristen regnes fra (`FRISTEN_REGNES_FRA`).
  */
 
-import { foresporsleneISvaret, vedFristkravet } from './foresporsler.ts';
+import { foresporsleneISvaret, vedFristkravet, foresporslerTilSvaret } from './foresporsler.ts';
 import { dokumenterI, registrertDato } from '../format/leser.ts';
 import type {
   InnsigelseFoer,
@@ -41,6 +41,7 @@ import {
   varselIdIKravet,
   varseletFoerBrevet,
   varseletForSeg,
+  varslerEtter336,
   varsleneForVederlagskravet,
 } from './varslene.ts';
 
@@ -112,7 +113,10 @@ const sammeFrist = (a: VarseletOgFristen, b: VarseletOgFristen): boolean =>
 
 /** VS-U163 punkt 2 og VS-U146 punkt 16. Et eget svar gjelder bare sitt varsel. */
 const gjelderOgsaa = (x: Uttalelsen, v: VarseletOgFristen, forSeg: boolean): boolean =>
-  sammeFrist(x, v) && (v.hjemmel !== '33.4' || (!forSeg && !svaretGjelderFristvarselet(x.sist.s)));
+  sammeFrist(x, v) &&
+  (v.hjemmel === '33.6.1'
+    ? !forSeg
+    : v.hjemmel !== '33.4' || (!forSeg && !svaretGjelderFristvarselet(x.sist.s)));
 
 /** Det byggherren har sagt om varselet `v`, med den samme fristen. */
 function sagtOm(sagt: readonly Uttalelsen[], v: VarseletOgFristen): Uttalelsen | undefined {
@@ -347,7 +351,20 @@ function detSomErSagt(
     const foer = sagt
       // VS-U146 nr. 12. Et nytt svar på kravet erstatter også tidligere innsigelser
       // mot forespørsler som ikke er med videre. Et eget varselsvar gjør ikke det.
-      .filter((x) => x.hjemmel !== '33.6.2' || svaretGjelderFristvarselet(svaret.s))
+      .filter(
+        (x) =>
+          x.hjemmel !== '33.6.2' ||
+          (svaretGjelderFristvarselet(svaret.s) &&
+            !(
+              svaret.s.erstatter &&
+              varsleneVedSvaret[svaret.s.erstatter]?.some(
+                (v) => v.hjemmel === '33.6.2' && v.varsel === x.varsel
+              )
+            ) &&
+            !svaret.s.standpunkter.some(
+              (p) => p.art === 'ikke_svar' && p.foresporsler.some((h) => h.element === x.varsel)
+            ))
+      )
       .filter((x) => !nye.some((ny) => erstatter(ny, x)))
       .map((x): Uttalelsen => {
         const frafalt = nye.some((ny) => erGittOpp(x, ny));
@@ -623,7 +640,18 @@ function lest(p: Utledning, spor: Spor, gjelder?: string, valgte?: Foresporselsh
   const krav = kravetSvaretGjelder(p, spor, gjelder);
   const alene =
     gjelder === undefined || gjelder === krav?.id ? undefined : varseletForSeg(p, spor, gjelder);
-  const iSvaret = varsleneSvaretGjelder(p, spor, krav, alene, valgte);
+  const egne =
+    spor === 'frist' && gjelder && gjelder !== krav?.id
+      ? varslerEtter336(p).filter((v) => v.id === gjelder)
+      : [];
+  const iSvaret = egne.length && !alene ? [] : varsleneSvaretGjelder(p, spor, krav, alene, valgte);
+  for (const { id, hjemmel } of egne) {
+    if (hjemmel === '33.6.1') iSvaret.push({ post: null, hjemmel, varsel: id });
+    if (hjemmel === '33.6.2')
+      for (const f of foresporslerTilSvaret(p, id))
+        if (!valgte || valgte.some((h) => h.element === f.foresporsel))
+          iSvaret.push({ post: null, hjemmel, varsel: f.foresporsel });
+  }
   const vurder = ({ andre, ...foerste }: Samlet, trengs: boolean) => {
     // En innsigelse mot et av de andre varslene står også ved et samlet svar.
     const flere = (andre ?? deAndreVarslene(foerste, krav)).map((varsel) => ({
@@ -632,7 +660,7 @@ function lest(p: Utledning, spor: Spor, gjelder?: string, valgte?: Foresporselsh
     }));
     const vurdert = [foerste, ...flere].map((v) => ({
       v,
-      vurdert: vurderingen(sagt, medFristen(v), !!alene),
+      vurdert: vurderingen(sagt, medFristen(v), !!alene || egne.length > 0),
     }));
     // VS-U146 punkt 13. Ved et samlet svar teller første innsigelse som fortsatt står,
     // uansett hvilken rekkefølge totalentreprenøren varslet i.
@@ -689,17 +717,34 @@ export function harHattInnsigelseMotVarselet(
     d.svar.some(
       (s) =>
         s.spor === spor &&
-        s.standpunkter.some(
-          (st) =>
-            st.art === 'rettidighet' &&
-            !st.iTide &&
-            st.hjemmel === hjemmel &&
-            (st.gjelder === varsel ||
-              st.motVarslene?.includes(id) ||
-              ((hjemmel === '34.1.2' || st.mener !== 'mangler') && st.alleVarslene?.includes(id)))
-        )
+        s.standpunkter.some((st) => {
+          if (st.art === 'ikke_svar')
+            return hjemmel === st.hjemmel && st.foresporsler.some((h) => h.element === varsel);
+          if (!erStandpunktTilVarsel(st) || st.iTide || st.hjemmel !== hjemmel) return false;
+          if (st.art === 'spesifisering') return st.gjelder === varsel;
+          if (st.hjemmel === '33.6.2') return st.foresporsler?.some((h) => h.element === varsel);
+          return (
+            st.gjelder === varsel ||
+            st.motVarslene?.includes(id) ||
+            ((hjemmel === '34.1.2' || st.mener !== 'mangler') && st.alleVarslene?.includes(id))
+          );
+        })
     )
   );
+}
+
+/** Ved 33.6.2 gjelder innsigelsen den valgte forespørselen, selv når flere ble besvart i samme brev. */
+export function harHattInnsigelse(
+  u: Utledning,
+  spor: Spor,
+  st: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }>
+): boolean {
+  if (st.art === 'rettidighet' && st.hjemmel === '33.6.2')
+    return (
+      !!st.foresporsler?.length &&
+      st.foresporsler.every((h) => harHattInnsigelseMotVarselet(u, spor, h.element, st.hjemmel))
+    );
+  return harHattInnsigelseMotVarselet(u, spor, st.gjelder, st.hjemmel);
 }
 
 /** Byggherrens innsigelser som står før brevet. */

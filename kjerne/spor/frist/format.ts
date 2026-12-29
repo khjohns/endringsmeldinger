@@ -79,15 +79,18 @@ export const TILLATTE_STANDPUNKTER_I_FRISTEN: { art: Standpunktsart; paakrevd: b
   { art: 'dager', paakrevd: false },
 ];
 
-/**
- * VS-U96 punkt 32: svaret gjelder varselet etter § 33.4 som står alene, ikke en kravversjon. Det har
- * bare standpunktet til varselet. Utledningen kontrollerer at `gjelder` er varselet
- * (`kontrollerSvarPaaVarselet` i `utledning/kontroller.ts`).
- */
+/** VS-U146 punkt 8 og 16. Hjemmelen skiller varsler med samme utsagns-ID. */
+export function fristvarseletsHjemmel({ standpunkter }: Pick<Svar, 'standpunkter'>) {
+  if (standpunkter.length !== 1) return null;
+  const p = standpunkter[0]!;
+  if (p.art === 'spesifisering' || p.art === 'ikke_svar') return p.hjemmel;
+  return p.art === 'rettidighet' && (p.hjemmel === '33.4' || p.hjemmel === '33.6.2')
+    ? p.hjemmel
+    : null;
+}
+
 export const svaretGjelderFristvarselet = (svar: Pick<Svar, 'standpunkter'>): boolean =>
-  svar.standpunkter.length === 1 &&
-  svar.standpunkter[0]!.art === 'rettidighet' &&
-  svar.standpunkter[0]!.hjemmel === '33.4';
+  fristvarseletsHjemmel(svar) !== null;
 
 const DAGER: Skjema = { type: 'integer', minimum: 1 };
 

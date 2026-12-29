@@ -22,7 +22,10 @@ import {
   alleKravene,
 } from '#kjerne/utledning/visning.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import { varseletFoerBrevet as foersteVarselFoerBrevet } from '#kjerne/utledning/varslene.ts';
+import {
+  fristvarseletSvaretGjelder,
+  varseletFoerBrevet as foersteVarselFoerBrevet,
+} from '#kjerne/utledning/varslene.ts';
 import {
   innsigelserUtenKravpost as innsigelseneUtenKravpost,
   type InnsigelseUtenKravpost,
@@ -30,7 +33,7 @@ import {
   uavklarteInnsigelser,
 } from '#kjerne/utledning/innsigelser.ts';
 import { varseletSvaretGjelder } from '#kjerne/spor/vederlag/kommando.ts';
-import { fristvarseletIKravet, fristvarseletSvaretGjelder } from '#kjerne/spor/frist/kommando.ts';
+import { fristvarseletIKravet } from '#kjerne/spor/frist/kommando.ts';
 import { punktnavnForFristvarsel } from '#kjerne/innganger/varselvalget.ts';
 import { kjentVarsel } from '#kjerne/kommandoer/varselendring.ts';
 import { svarkjeden } from '#kjerne/utledning/kontroller.ts';

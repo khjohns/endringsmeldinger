@@ -63,6 +63,9 @@ export const FRISTLINJENS_ORDLYD = {
   spesifisertITide: 'ingen innsigelse om at kravet ble spesifisert for sent (punkt 33.6.1)',
   spesifisertForSentMedDager: (fristene: string[]) =>
     `godkjent med ${opplistet(fristene)} (punkt 33.6.1)`,
+  spesifisertForSent: 'kravet ble spesifisert for sent (punkt 33.6.1)',
+  ikkeSvar: 'begrunnelsen er ikke et svar på forespørselen (punkt 33.6.2)',
+  svarITide: 'ingen innsigelse mot svaret på forespørselen etter punkt 33.6.2',
   spesifisertForSentUtenDager: 'avslått (punkt 33.6.1)',
   varseletKomITide: `ingen innsigelse mot varselet etter punkt 33.4`,
   godkjent: (navn: string, antall: number) => `godkjent med ${dager(antall)} for frist ${navn}`,
@@ -188,6 +191,8 @@ export const FRISTEN_I_BLANKETTEN = {
   avslaarKravet: ` Byggherren avslår derfor kravet om ${KRAVET_OM_FRIST}.`,
   girOppInnsigelsen: (foer: Blankettledd): Setning =>
     BLANKETTENS_ORDLYD.girOpp(foer, ['kravet om antall dager']),
+  ingenInnsigelseMotDagene:
+    'Byggherren har ingen innsigelse mot når kravet om antall dager ble spesifisert.',
   dageneForSent: (foer: Blankettledd | null): Setning =>
     BLANKETTENS_ORDLYD.forSent(['kravet om antall dager'], foer),
   maatteForstaa:

@@ -434,6 +434,18 @@ describe('datoen for varslingen ved irregulær endring (MM-U59 punkt 10, #3631)'
   function rett(s: Sak, dato: Record<string, string>) {
     s.send('TE', { type: 'korrigering', gjelder: s.u().datoopplysninger.at(-1)!.id, ...dato });
   }
+  it('GFK-U53. Samme brev etter trekk, men bare 33.4 vurderes mot kunnskapsdatoen', () => {
+    const s = endring();
+    s.send('TE', FRISTKRAV);
+    const id = s.krav('frist');
+    s.send('TE', { type: 'trekk', spor: 'frist' });
+    const varsling = leggFram(s, svar('frist', id, { varslet_i_tide: false }, {}, null));
+    const spesifisering = leggFram(s, svar('frist', id, { spesifisert_krav_ok: false }, {}, null));
+    rett(s, { klar_over_forholdet: '2026-08-01' });
+    expect(varsling()).toEqual({ spor: 'frist', varsel: true, hva: 'ny_dato' });
+    expect(spesifisering()).toBeNull();
+  });
+
   const krev = (s: Sak) => s.send('TE', vederlagskrav([{ ...FAST, beloep: 100000 }]));
   const delvis = { ...DELVIS, godkjent_beloep: 60000 };
   function utkast(s: Sak, valg: string) {

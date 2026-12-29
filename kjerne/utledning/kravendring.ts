@@ -1,3 +1,4 @@
+import type { Svarvurdering } from '../frosset/byggeklosser.ts';
 import type { Spor } from '../typer.ts';
 import { sisteDatoopplysning, varsleneEtterDato } from '../spor/forhold/utledning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
@@ -6,6 +7,7 @@ import { avsluttetAvTe } from './predikater.ts';
 import type { Utledning } from './typer.ts';
 import {
   byggerPaaVarselet,
+  fristvarseletSvaretGjelder,
   varseletForSeg,
   varselIdEtter3412,
   varsleneForFristkravet,
@@ -23,7 +25,7 @@ type Besvart = {
   spor: Spor;
   gjelder: string;
   erstatter?: string;
-  vurderinger: { hovedkrav_varslet_i_tide?: unknown; frist_varsel_ok?: unknown };
+  vurderinger: Svarvurdering;
 };
 
 /** ID-ene til kravpostene og varslene svaret bygger på. Et brev brukt etter to bestemmelser er to varsler (VS-U146 punkt 8). */
@@ -70,7 +72,11 @@ function endrerKunnskapsdatoen(u: Utledning, dokument: string): boolean {
 
 /** Et krav som har vist til varselet etter framleggingen, stopper svaret selv om kravet senere trekkes (#3631). */
 function endretIBrev(u: Utledning, versjon: number, svar: Besvart, erKrav: boolean) {
-  const varsel = erKrav ? undefined : varseletForSeg(u, svar.spor, svar.gjelder);
+  const varsel = erKrav
+    ? undefined
+    : svar.spor === 'frist'
+      ? fristvarseletSvaretGjelder(u, svar.gjelder, svar.vurderinger)
+      : varseletForSeg(u, svar.spor, svar.gjelder);
   const grunnlag = grunnlaget(u, svar);
   const poster = new Set(grunnlag.poster);
   const varsler = new Set(grunnlag.varsler);

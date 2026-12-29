@@ -10,10 +10,10 @@
  */
 
 import { forutsetninger, type Handlingsnoekkel } from './forutsetninger.ts';
-import { VARSELSPOR, type Spor } from '../typer.ts';
+import { VARSELSPOR, erFristvarselhjemmel } from '../typer.ts';
 import { svaretsVarsel } from './standpunkter.ts';
 import { staarIEtDokument } from '../spor/vederlag/kommando.ts';
-import type { Kommando } from './kommando.ts';
+import type { Kommando, Svarutkast } from './kommando.ts';
 import { nyttelastkontroll, oppgittDatoEtterBrevet, type Svarstandpunkter } from './nyttelast.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import type { Utledning } from '../utledning/typer.ts';
@@ -23,21 +23,21 @@ import type { Avvisning, Part } from '../typer.ts';
 export function handlingsnoekler(k: Kommando, u: Utledning): Handlingsnoekkel[] {
   // VS-U79, VS-U96 punkt 32 og 38: et svar på et varsel som står alene, eller bare på varselet i
   // kravet, gjelder varselet.
-  const paaVarselet = (s: { spor: Spor; gjelder: string; bare_varselet?: true }) =>
-    s.bare_varselet === true || svaretsVarsel(u, s) !== null || staarIEtDokument(u, s.gjelder);
+  const svaret = (type: 'svare' | 'revidere', s: Svarutkast): Handlingsnoekkel => {
+    const v = svaretsVarsel(u, s);
+    if (v && erFristvarselhjemmel(v.hjemmel))
+      return { type, gjelder: s.gjelder, hjemmel: v.hjemmel };
+    return s.bare_varselet || v || staarIEtDokument(u, s.gjelder)
+      ? { type, gjelder: s.gjelder }
+      : { type, spor: s.spor };
+  };
   switch (k.type) {
     case 'krav':
       return [{ type: 'krav', spor: k.spor }];
     case 'brev':
-      return k.svar.map((s) =>
-        paaVarselet(s) ? { type: 'svare', gjelder: s.gjelder } : { type: 'svare', spor: s.spor }
-      );
+      return k.svar.map((s) => svaret('svare', s));
     case 'revisjon':
-      return [
-        paaVarselet(k.svar)
-          ? { type: 'revidere', gjelder: k.svar.gjelder }
-          : { type: 'revidere', spor: k.svar.spor },
-      ];
+      return [svaret('revidere', k.svar)];
     case 'aksept':
       return [{ type: 'godta', spor: k.spor }];
     case 'trekk':

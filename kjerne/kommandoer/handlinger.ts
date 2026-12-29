@@ -9,7 +9,7 @@ import { varseloppslag } from '../format/varselendringer.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { brevene } from '../spor/forhold/utledning.ts';
 import { beggeDelene, varsleneI, varslerIKrav } from '../utledning/bortfallet.ts';
-import { trukneKravSomVarsler } from '../utledning/varslene.ts';
+import { trukneKravSomVarsler, varslerEtter336 } from '../utledning/varslene.ts';
 import {
   forutsetninger,
   noekkel,
@@ -26,6 +26,7 @@ import { FORBEHOLDET } from '../format/brevet.ts';
 import { dokumenterI } from '../format/leser.ts';
 import { kravsperren } from './nyttelast.ts';
 import {
+  erFristvarselhjemmel,
   KRAVSPOR,
   SPOR,
   type Krav,
@@ -35,6 +36,7 @@ import {
   type Standpunkt,
   type Svar,
   type Varselhjemmel,
+  type Fristvarselhjemmel,
 } from '../typer.ts';
 
 /**
@@ -47,15 +49,15 @@ export interface TilbudtHandling {
   type: Handlingsnoekkel['type'];
   spor: Spor | null;
   /** Varselet handlingen gjelder: hjemmelen i nøkkelen, ellers varselet i sporet (OV-U5). */
-  hjemmel: Varselhjemmel | null;
+  hjemmel: Varselhjemmel | Fristvarselhjemmel | null;
   /** Elementet handlingen viser til. */
   gjelder: string | null;
 }
 
 /**
  * Handlingene som kan gjelde saken: hver handling i hvert spor, et svar per varsel i vederlaget
- * og på varselet etter § 33.4 (VS-U79, VS-U96 punkt 30–32), svaret bare på varselet i gjeldende
- * vederlags- og fristkrav (punkt 38), og innlegget. «Ingen krav» tilbys ikke (OV-U7).
+ * og fristen (VS-U146 punkt 16), svaret bare på varselet i gjeldende vederlagskrav
+ * og innlegget. «Ingen krav» tilbys ikke (OV-U7).
  */
 export function kandidater(u: Utledning): Handlingsnoekkel[] {
   const ut: Handlingsnoekkel[] = [];
@@ -70,14 +72,20 @@ export function kandidater(u: Utledning): Handlingsnoekkel[] {
   for (const spor of KRAVSPOR) ut.push({ type: 'sende_varsel', spor });
   for (const hjemmel of ['34.1.3', '34.3.3', '34.4'] as const)
     ut.push({ type: 'sende_varsel', spor: 'vederlag', hjemmel });
-  // VS-U96 punkt 32: også varselet om fristforlengelse etter § 33.4.
+  // Ett trukket krav kan være varsel etter både 33.4, 33.6.1 og 33.6.2.
   for (const v of [
     ...varsleneI(u.spor.frist),
     ...varsleneI(u.spor.vederlag),
     ...varslerIKrav(u),
     ...KRAVSPOR.flatMap((spor) => trukneKravSomVarsler(u, spor)),
+    ...varslerEtter336(u),
   ])
-    for (const type of ['svare', 'revidere'] as const) ut.push({ type, gjelder: v.id });
+    for (const type of ['svare', 'revidere'] as const)
+      ut.push({
+        type,
+        gjelder: v.id,
+        ...(erFristvarselhjemmel(v.hjemmel) ? { hjemmel: v.hjemmel } : {}),
+      });
   for (const { valg } of foresporselsvalg(u))
     ut.push({ type: 'svare_paa_foresporsel', gjelder: valg.element });
   // Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59): korrigeringen viser til TEs
@@ -136,7 +144,7 @@ function handling(h: Handlingsnoekkel, sporTil: Map<string, Spor>): TilbudtHandl
       noekkel: n,
       type: h.type,
       spor: sporTil.get(h.gjelder) ?? null,
-      hjemmel: null,
+      hjemmel: 'hjemmel' in h ? (h.hjemmel ?? null) : null,
       gjelder: h.gjelder,
     };
   if (!('spor' in h)) {
@@ -158,7 +166,7 @@ export function tilbudte(u: Utledning, part: Part): TilbudtHandling[] {
 }
 
 export function handlinger(u: Utledning, part: Part): string[] {
-  return tilbudte(u, part).map((h) => h.noekkel);
+  return [...new Set(tilbudte(u, part).map((h) => h.noekkel))];
 }
 
 /**

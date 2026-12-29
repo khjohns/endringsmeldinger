@@ -2,7 +2,8 @@
  * Varslene hver kravversjon bygger på, og varselet standpunktet peker på (VS-U86, VS-U163, VS-U164).
  */
 
-import { innholdIFristen } from '../spor/frist/format.ts';
+import type { Svarvurdering } from '../frosset/byggeklosser.ts';
+import { fristvarseletsHjemmel, innholdIFristen } from '../spor/frist/format.ts';
 import { varseloppslag } from '../format/varselendringer.ts';
 import { dokumenterI, registrertDato } from '../format/leser.ts';
 import { erKravetSelv, innholdIVederlaget, kravposterI } from '../spor/vederlag/format.ts';
@@ -10,6 +11,7 @@ import {
   avvis,
   type Avvisning,
   type Kravspor,
+  type Fristvarselhjemmel,
   type Spor,
   type Dokument,
   type Krav,
@@ -202,11 +204,57 @@ export function trukneKravSomVarsler(u: Utledning, spor: Kravspor): LestVarsel[]
     .map(({ id, dokument }) => ({ id, art: 'varsel', hjemmel: '34.1.2', dokument }));
 }
 
+export type Fristvarsel = { id: string; hjemmel: Fristvarselhjemmel };
+type VarselEtter336 = { id: string; hjemmel: Exclude<Fristvarselhjemmel, '33.4'> };
+
+/** VS-U146 V3 og V4. Flere forespørsler kan ha samme svar. */
+export function varslerEtter336(u: Utledning): VarselEtter336[] {
+  const trukket = new Set(
+    u.bortfalt.frist.krav.filter((k) => u.bortfall[k.id]?.spor === 'frist').map((k) => k.id)
+  );
+  const svar = new Set(
+    u.spor.frist.foresporsler.flatMap((f) =>
+      f.svar && (!f.medKrav || trukket.has(f.svar)) ? [f.svar] : []
+    )
+  );
+  return [
+    ...[...trukket].map((id) => ({ id, hjemmel: '33.6.1' as const })),
+    ...[...svar].map((id) => ({ id, hjemmel: '33.6.2' as const })),
+  ];
+}
+
 /** VS-U146 punkt 16: varselet et eget svar gjelder, også når det står i et trukket krav. */
 export function varseletForSeg(u: Utledning, spor: Spor, id: string): LestVarsel | undefined {
   return (
     varseletMedId(u, spor, id) ??
     (spor === 'forhold' ? undefined : trukneKravSomVarsler(u, spor).find((v) => v.id === id))
+  );
+}
+
+export function hjemmelForFristutkast(v: Svarvurdering): Fristvarselhjemmel {
+  if (
+    'foresporsler' in v ||
+    'foresporsel_svar_ok' in v ||
+    'begrunnelse_ikke_svar' in v ||
+    'mener_om_svaret' in v
+  )
+    return '33.6.2';
+  return 'spesifisert_krav_ok' in v ? '33.6.1' : '33.4';
+}
+
+/** VS-U146 punkt 16. Et svar på et krav som står, gjelder fortsatt kravet. */
+export function fristvarseletSvaretGjelder(
+  u: Utledning,
+  gjelder: string,
+  vurderinger?: Svarvurdering
+): Fristvarsel | null {
+  const hjemmel =
+    vurderinger && Object.keys(vurderinger).length ? hjemmelForFristutkast(vurderinger) : undefined;
+  const v = varseletForSeg(u, 'frist', gjelder);
+  if ((!hjemmel || hjemmel === '33.4') && v?.hjemmel === '33.4')
+    return { id: gjelder, hjemmel: '33.4' };
+  return (
+    varslerEtter336(u).find((x) => x.id === gjelder && (!hjemmel || x.hjemmel === hjemmel)) ?? null
   );
 }
 
@@ -251,25 +299,30 @@ export const kravetByggerPaaVarselet = (hva: 'Svaret' | 'Revisjonen'): Avvisning
 export const byggerPaaVarselet = (
   u: Utledning,
   krav: Krav,
-  varsel: Pick<LestVarsel, 'id' | 'hjemmel' | 'dokument'>
+  varsel: Pick<LestVarsel, 'id' | 'hjemmel' | 'dokument'> | Fristvarsel
 ): boolean =>
-  varsel.hjemmel === '33.4'
-    ? varsleneForFristkravet(u, krav).some((v) => v.id === varsel.id)
-    : varsel.hjemmel === '34.1.2'
-      ? varsleneForVederlagskravet(u, krav).some((v) => v.id === varsel.id)
-      : kravposterI(krav).some((post) => post.varsler?.some((v) => v.id === varsel.id));
+  varsel.hjemmel === '33.6.1' || varsel.hjemmel === '33.6.2'
+    ? krav.spor === 'frist'
+    : varsel.hjemmel === '33.4'
+      ? varsleneForFristkravet(u, krav).some((v) => v.id === varsel.id)
+      : varsel.hjemmel === '34.1.2'
+        ? varsleneForVederlagskravet(u, krav).some((v) => v.id === varsel.id)
+        : kravposterI(krav).some((post) => post.varsler?.some((v) => v.id === varsel.id));
 
 /** VS-U146 punkt 16: varselet besvares i svaret på kravet som bygger på det. */
 export function hindrerSvarForSeg(
   u: Utledning,
   spor: Kravspor,
-  varsel: LestVarsel,
+  varsel: LestVarsel | VarselEtter336,
   hva: 'Svaret' | 'Revisjonen'
 ): Avvisning | null {
   const krav = u.spor[spor].gjeldendeKrav;
   if (krav && byggerPaaVarselet(u, krav, varsel)) return kravetByggerPaaVarselet(hva);
   const forrige = beggeDelene(u, spor).some((s) =>
-    s.svarPaaVarsler.some((x) => x.gjelder === varsel.id)
+    s.svarPaaVarsler.some(
+      (x) =>
+        x.gjelder === varsel.id && (spor !== 'frist' || fristvarseletsHjemmel(x) === varsel.hjemmel)
+    )
   );
   if (hva === 'Svaret' && forrige)
     return avvis('ALLEREDE_SVART', 'Du har allerede svart på varselet. Send et nytt svar.');

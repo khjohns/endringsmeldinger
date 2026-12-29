@@ -191,11 +191,13 @@ export const LINJEN_I_FRISTEN = {
         kravet,
         maatte.map((m) => m.frist)
       );
-    const maatteForstaa = medDager.length
-      ? FRISTLINJENS_ORDLYD.spesifisertForSentMedDager(
-          medDager.map((m) => maatteForstaaForFristen(krav(), m.frist, m.dager))
-        )
-      : FRISTLINJENS_ORDLYD.spesifisertForSentUtenDager;
+    const maatteForstaa = svaretGjelderFristvarselet(svar)
+      ? FRISTLINJENS_ORDLYD.spesifisertForSent
+      : medDager.length
+        ? FRISTLINJENS_ORDLYD.spesifisertForSentMedDager(
+            medDager.map((m) => maatteForstaaForFristen(krav(), m.frist, m.dager))
+          )
+        : FRISTLINJENS_ORDLYD.spesifisertForSentUtenDager;
     return {
       // KA-U81: som brevteksten nevner linjen begge vilkårene.
       hindring: hindring?.oppfylt
@@ -207,13 +209,21 @@ export const LINJEN_I_FRISTEN = {
   },
   // Hvert ledd for dagene nevner fristen, også når kravet har én frist (#1943).
   ledd: (svar, v, kravet) => {
-    // VS-U96 punkt 32: «i tide» i svaret på varselet etter § 33.4 er et standpunkt uten lag.
+    // Eget varselsvar uten innsigelse eller med «ikke et svar» har ingen dagvirkning.
     if (svaretGjelderFristvarselet(svar))
-      return svar.standpunkter.flatMap((p) =>
-        p.art === 'rettidighet' && p.iTide
-          ? [{ tekst: FRISTLINJENS_ORDLYD.varseletKomITide, virkning: virkningen(v, p.id) }]
-          : []
-      );
+      return svar.standpunkter.flatMap((p) => {
+        const tekst =
+          p.art === 'ikke_svar'
+            ? FRISTLINJENS_ORDLYD.ikkeSvar
+            : p.art === 'spesifisering' && p.iTide
+              ? FRISTLINJENS_ORDLYD.spesifisertITide
+              : p.art === 'rettidighet' && p.iTide
+                ? p.hjemmel === '33.6.2'
+                  ? FRISTLINJENS_ORDLYD.svarITide
+                  : FRISTLINJENS_ORDLYD.varseletKomITide
+                : null;
+        return tekst ? [{ tekst, virkning: virkningen(v, p.id) }] : [];
+      });
     const dagene = svar.standpunkter.filter((d) => d.art === 'dager');
     if (!dagene.length) return [];
     const krav = kravetMedFristene(
@@ -440,13 +450,17 @@ const forutsetningen = (
 
 /** VS-U146 nr. 13. Et felles standpunkt kan gjenta en tidligere innsigelse for bare
  * noen av forespørslene. Vis til det første brevet for hver av dem. */
-function omForesporslene(p: StandpunktIArt['rettidighet'], b: Blankettbygger): Blankettledd[] {
+function omForesporslene(
+  p: StandpunktIArt['rettidighet'],
+  b: Blankettbygger,
+  forSeg: boolean
+): Blankettledd[] {
   const grupper = new Map<string | undefined | null, Foresporselshenvisning[]>();
   for (const h of p.foresporsler!) {
     const foer = innsigelsenFoer({ ...p, foresporsler: [h] }, b.t)?.dokument;
     // Ikke bekreft et svar når TE ikke uttrykkelig har knyttet brevet til forespørselen.
     const gruppeId =
-      p.iTide && !foer && svareneTil(b.t.j.foresporsler, [h]).has(null) ? null : foer;
+      p.iTide && !foer && (forSeg || svareneTil(b.t.j.foresporsler, [h]).has(null)) ? null : foer;
     const gruppe = grupper.get(gruppeId) ?? [];
     gruppe.push(h);
     grupper.set(gruppeId, gruppe);
@@ -532,7 +546,7 @@ function omRettidigheten(
           til?.map((v) => brevetMedFristvarselet(v, b)) ?? [b.brevetMed(p.gjelder)]
         )
       )
-    : omForesporslene(p, b);
+    : omForesporslene(p, b, svaretGjelderFristvarselet(s));
   if (!standpunktet?.length) return [];
   const del = { gjelder: s.id, punkt: p.hjemmel };
   const kravet = b.kravetSvaretIkkeGjelder(s);
@@ -626,20 +640,21 @@ function vilkaarene(s: Svar, b: Blankettbygger): Vilkaarsdel[] {
             overskrift: BLANKETT.kravetOmDager,
             ledetekst: BLANKETT.kravetOmDager,
             tillegg: bestemmelsen(p.hjemmel),
-            tekst:
-              p.iTide && foer
+            tekst: p.iTide
+              ? foer
                 ? standpunktsledd(...BLANKETT.girOppInnsigelsen(foer))
-                : [
-                    ...standpunktsledd(...BLANKETT.dageneForSent(foer)),
-                    ...ledd(BLANKETT.maatteForstaa),
-                    ...s.standpunkter.flatMap((d) =>
-                      d.art === 'dager' && d.gjelderIkke?.includes('33.6.1')
-                        ? ledd(
-                            BLANKETT.unntak(betegnelsen(fristenI(b.t.j.krav(s.gjelder), d.gjelder)))
-                          )
-                        : []
-                    ),
-                  ],
+                : standpunktsledd(BLANKETT.ingenInnsigelseMotDagene)
+              : [
+                  ...standpunktsledd(...BLANKETT.dageneForSent(foer)),
+                  ...ledd(BLANKETT.maatteForstaa),
+                  ...s.standpunkter.flatMap((d) =>
+                    d.art === 'dager' && d.gjelderIkke?.includes('33.6.1')
+                      ? ledd(
+                          BLANKETT.unntak(betegnelsen(fristenI(b.t.j.krav(s.gjelder), d.gjelder)))
+                        )
+                      : []
+                  ),
+                ],
             ubetinget,
           },
         ];
@@ -870,7 +885,10 @@ function svaretPaaVarselet(s: Svar, b: Blankettbygger): Blankettdel[] {
   const deler = vilkaarene(s, b).map(
     (v): Blankettdel => ({
       ...delen(s, v, b),
-      sammendrag: { krav: ledd(BLANKETT.varseletISammendraget), svar: v.tekst },
+      sammendrag: {
+        krav: ledd(v.punkt === '33.4' ? BLANKETT.varseletISammendraget : v.overskrift),
+        svar: v.tekst,
+      },
     })
   );
   return medForutsetningeneForan(deler, b).map((d) => ({ ...d, ruter: [...bare, ...d.ruter] }));

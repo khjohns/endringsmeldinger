@@ -1,7 +1,7 @@
 /** Byggherrens svar på krav om fristforlengelse, NS 8407 § 33. Port av `regler/frist.py`. */
 
 import { mangler, type Fristresultat, type Fristvarseltype } from './typer.ts';
-import { MENER_OM_VARSELET } from '../typer.ts';
+import { MENER_OM_VARSELET, type Fristvarselhjemmel } from '../typer.ts';
 import { UgyldigVurdering } from './feil.ts';
 
 export interface Fristkrav {
@@ -110,17 +110,7 @@ export function kontroller(v: Fristvurdering, krav: Fristkrav): void {
   for (const felt of spoersmaalene)
     if (!mangler(v[felt]) && typeof v[felt] !== 'boolean')
       feil[felt] = 'er verken true eller false';
-  // VS-U88 punkt 8, VS-U95: ett standpunkt etter § 33.6.2, og bare om begrunnelsen.
-  if (!mangler(v.begrunnelse_ikke_svar)) {
-    if (typeof v.begrunnelse_ikke_svar !== 'boolean')
-      feil.begrunnelse_ikke_svar = 'er verken true eller false';
-    else if (!krav.har_begrunnelse_etter_b)
-      feil.begrunnelse_ikke_svar =
-        'standpunktet gjelder ikke en begrunnelse etter punkt 33.6.2 annet ledd b';
-    else if (ikkeSvar && !mangler(v.foresporsel_svar_ok))
-      feil.begrunnelse_ikke_svar =
-        'byggherren gjør gjeldende at begrunnelsen ikke er et svar, og tar da ikke stilling til om den kom for sent';
-  }
+  Object.assign(feil, feilISvaretPaaForesporselen(v, !!krav.har_begrunnelse_etter_b));
   // VS-U88 punkt 8 og 9: standpunktet etter § 33.6.2 gjelder svaret eller begrunnelsen.
   if (
     !krav.viser_til_foresporsel &&
@@ -130,12 +120,6 @@ export function kontroller(v: Fristvurdering, krav: Fristkrav): void {
   )
     feil.foresporsel_svar_ok =
       'kravet svarer ikke på en forespørsel etter punkt 33.6.2, og totalentreprenøren har ikke begrunnet etter annet ledd b';
-  if (
-    v.mener_om_svaret !== undefined &&
-    (v.foresporsel_svar_ok !== false || !MENER_OM_VARSELET.some((m) => m === v.mener_om_svaret))
-  )
-    feil.mener_om_svaret =
-      'krever en innsigelse (foresporsel_svar_ok må være false) og hva den gjelder';
   if (
     v.mener_om_varselet !== undefined &&
     (v.frist_varsel_ok !== false || !MENER_OM_VARSELET.some((m) => m === v.mener_om_varselet))
@@ -152,12 +136,57 @@ export function kontroller(v: Fristvurdering, krav: Fristkrav): void {
   if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
 }
 
+function feilISvaretPaaForesporselen(v: Fristvurdering, begrunnelse: boolean) {
+  const feil: Record<string, string> = {};
+  const ikkeSvar = v.begrunnelse_ikke_svar === true;
+  // VS-U88 punkt 8, VS-U95: ett standpunkt etter § 33.6.2, og bare om begrunnelsen.
+  if (!mangler(v.begrunnelse_ikke_svar)) {
+    if (typeof v.begrunnelse_ikke_svar !== 'boolean')
+      feil.begrunnelse_ikke_svar = 'er verken true eller false';
+    else if (!begrunnelse)
+      feil.begrunnelse_ikke_svar =
+        'standpunktet gjelder ikke en begrunnelse etter punkt 33.6.2 annet ledd b';
+    else if (ikkeSvar && !mangler(v.foresporsel_svar_ok))
+      feil.begrunnelse_ikke_svar =
+        'byggherren gjør gjeldende at begrunnelsen ikke er et svar, og tar da ikke stilling til om den kom for sent';
+  }
+  if (
+    v.mener_om_svaret !== undefined &&
+    (v.foresporsel_svar_ok !== false || !MENER_OM_VARSELET.some((m) => m === v.mener_om_svaret))
+  )
+    feil.mener_om_svaret =
+      'krever en innsigelse (foresporsel_svar_ok må være false) og hva den gjelder';
+  return feil;
+}
+
 /** VS-U146 punkt 14 og 16. Feilene står på `varselet.<felt>`. */
-export function kontrollerSvaretPaaFristvarselet(v: Record<string, unknown>): void {
-  const ukjent = Object.keys(v).filter((f) => f !== 'varslet_i_tide' && f !== 'mener_om_varselet');
+export function kontrollerSvaretPaaFristvarselet(
+  v: Record<string, unknown>,
+  hjemmel: Fristvarselhjemmel = '33.4',
+  begrunnelse = false
+): void {
+  const tillatt =
+    hjemmel === '33.4'
+      ? ['varslet_i_tide', 'mener_om_varselet']
+      : hjemmel === '33.6.1'
+        ? ['spesifisert_krav_ok']
+        : ['foresporsler', 'foresporsel_svar_ok', 'begrunnelse_ikke_svar', 'mener_om_svaret'];
+  const ukjent = Object.keys(v).filter((f) => !tillatt.includes(f));
   const feil: Record<string, string> = Object.fromEntries(
     ukjent.map((f) => [`varselet.${f}`, 'kjernen leser ikke feltet i svaret på varselet'])
   );
+  if (hjemmel === '33.6.2') {
+    for (const [felt, grunn] of Object.entries(feilISvaretPaaForesporselen(v, begrunnelse)))
+      feil['varselet.' + felt] = grunn;
+  }
+  if (hjemmel !== '33.4') {
+    const felt = hjemmel === '33.6.1' ? 'spesifisert_krav_ok' : 'foresporsel_svar_ok';
+    if (!(hjemmel === '33.6.2' && v.begrunnelse_ikke_svar === true) && typeof v[felt] !== 'boolean')
+      feil['varselet.' + felt] =
+        v[felt] == null ? 'mangler (punkt ' + hjemmel + ')' : 'er verken true eller false';
+    if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
+    return;
+  }
   if (typeof v.varslet_i_tide !== 'boolean')
     feil['varselet.varslet_i_tide'] =
       v.varslet_i_tide == null

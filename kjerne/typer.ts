@@ -155,13 +155,15 @@ export const erKravpostvarselhjemmel = (
 export type Vederlagsvarselhjemmel = '34.1.2' | '34.1.3' | Kravpostvarselhjemmel;
 export const erVederlagsvarselhjemmel = (hjemmel: Hjemmel): hjemmel is Vederlagsvarselhjemmel =>
   hjemmel === '34.1.2' || hjemmel === '34.1.3' || erKravpostvarselhjemmel(hjemmel);
-/**
- * Varslene byggherren kan svare på når de står alene: varslene i vederlaget og varselet om
- * fristforlengelse etter § 33.4 (VS-U96 punkt 30–34).
- */
-export type SvarbarVarselhjemmel = '33.4' | Vederlagsvarselhjemmel;
-export const erSvarbarVarselhjemmel = (hjemmel: Hjemmel): hjemmel is SvarbarVarselhjemmel =>
-  hjemmel === '33.4' || erVederlagsvarselhjemmel(hjemmel);
+/** VS-U146 punkt 8 og 16. Ett kravbrev kan varsle etter flere bestemmelser. */
+export type Fristvarselhjemmel = '33.4' | '33.6.1' | '33.6.2';
+export type SvarbarVarselhjemmel = Fristvarselhjemmel | Vederlagsvarselhjemmel;
+export const erFristvarselhjemmel = (h: Innsigelseshjemmel): h is Fristvarselhjemmel =>
+  h === '33.4' || h === '33.6.1' || h === '33.6.2';
+export const erSvarbarVarselhjemmel = (
+  hjemmel: Innsigelseshjemmel
+): hjemmel is SvarbarVarselhjemmel =>
+  erFristvarselhjemmel(hjemmel) || erVederlagsvarselhjemmel(hjemmel);
 /** Varslene TE kan sende fra løsningen. Fra løsningen er påberopelsen varselet etter § 32.2 (GR-U31). */
 export type Kravvarselhjemmel = Exclude<Varselhjemmel, '32.2'>;
 export const VARSELSPOR = {

@@ -1,7 +1,8 @@
 /** Stridene et brev har med journalen før det (MM-U43 punkt 6). */
 
 import { erVarselsvar } from '../format/leser.ts';
-import { varseletForSeg } from './varslene.ts';
+import { fristvarseletsHjemmel } from '../spor/frist/format.ts';
+import { varseletForSeg, varslerEtter336 } from './varslene.ts';
 import type { Dokument, Krav, Svar, Utsagn as Utsagnet } from '../typer.ts';
 import { akseptenStrider } from './aksepten.ts';
 import { kontrollerI } from './kontroller.ts';
@@ -58,10 +59,17 @@ function svaretStrider(s: Svar, u: Utledning): string | null {
   if (l) return `et svar etter at ${l}`;
   if (erVarselsvar(s)) {
     const falt = u.bortfall[s.gjelder];
-    if (s.spor === 'frist' && !s.bareVarselet)
+    if (s.spor === 'frist' && !s.bareVarselet) {
+      const hjemmel = fristvarseletsHjemmel(s);
+      if (hjemmel === '33.6.1' || hjemmel === '33.6.2')
+        return !u.spor.frist.gjeldendeKrav &&
+          varslerEtter336(u).some((v) => v.id === s.gjelder && v.hjemmel === hjemmel)
+          ? null
+          : 'et eget svar uten et fritt varsel etter punkt ' + hjemmel;
       return varseletForSeg(u, 'frist', s.gjelder)?.hjemmel === '33.4'
         ? null
         : 'et svar uten et eget varsel etter punkt 33.4';
+    }
     if (s.spor === 'vederlag' && (falt?.art !== 'trekk' || falt.spor === 'vederlag')) return null;
   }
   return u.bortfall[s.gjelder] ? 'et svar på et krav etter at det er falt bort (OV-U144)' : null;

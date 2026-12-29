@@ -41,7 +41,7 @@ import { gjeldendeDokumenter, harSagtNoe } from '../utledning/dokumentene.ts';
 import type { DokumentISaken, Utledning } from '../utledning/typer.ts';
 import { feilIValget } from '../utledning/foresporsler.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
-import { harHattInnsigelseMotVarselet } from '../utledning/innsigelser.ts';
+import { harHattInnsigelse } from '../utledning/innsigelser.ts';
 import {
   kontrollerFristhenvisningen,
   NYTTELAST_I_FRISTEN,
@@ -52,6 +52,8 @@ import { godkjennerBeloepIEtLedd } from '../spor/vederlag/format.ts';
 import { ugyldigAkseptfrist, utenAkseptfrist } from '../regler/akseptfrist.ts';
 import {
   avvis,
+  erFristvarselhjemmel,
+  erStandpunktTilVarsel,
   type Avvisning,
   type HenvisningTilHendelse,
   type Krav,
@@ -202,11 +204,12 @@ function kontrollerSvaretPaaVarselet(
   svarstandpunkter: Svarstandpunkter,
   paaberopelse: Krav
 ): Avvisning | null {
-  const feil =
-    varselet.hjemmel === '33.4'
-      ? vurderingeneISvaretPaaFristvarselet(s)
-      : vurderingeneISvaretPaaVarselet(s, varselet, u);
+  const feil = erFristvarselhjemmel(varselet.hjemmel)
+    ? vurderingeneISvaretPaaFristvarselet(s, { id: varselet.id, hjemmel: varselet.hjemmel }, u)
+    : vurderingeneISvaretPaaVarselet(s, { id: varselet.id, hjemmel: varselet.hjemmel }, u);
   if (feil) return feil;
+  if (s.spor === 'frist' && Object.keys(s.resultat).length)
+    return avvis('ANNET_RESULTAT', 'Svaret på varselet kan ikke angi dager.');
   svarstandpunkter(s, {}, varselet, paaberopelse);
   const avvik = avvikIResultatet(s.spor, s.resultat, {});
   return avvik.length
@@ -261,10 +264,10 @@ export function sierNoeOmVarselet(
   { spor }: { spor: Spor; gjelder: string },
   u: Utledning
 ): boolean {
-  if (st.art === 'justering') return true;
-  if (st.art !== 'rettidighet') return false;
+  if (st.art === 'justering' || st.art === 'ikke_svar') return true;
+  if (!erStandpunktTilVarsel(st)) return false;
   if (!st.iTide) return true;
-  return harHattInnsigelseMotVarselet(u, spor, st.gjelder, st.hjemmel);
+  return harHattInnsigelse(u, spor, st);
 }
 
 /**
@@ -654,8 +657,12 @@ function revisjonen(
 ): Avvisning | null {
   // VS-U77 punkt 33: det nye svaret på et varsel erstatter det forrige på samme varsel.
   // VS-U96 punkt 33 og 38: svarene bare på varselet er én kjede på tvers av kravversjonene.
-  const kjeden = svarkjeden({ ...k.svar, bareVarselet: k.svar.bare_varselet === true });
-  const forrige = svaretsVarsel(u, k.svar)
+  const varsel = svaretsVarsel(u, k.svar);
+  const kjeden = svarkjeden(
+    { ...k.svar, bareVarselet: k.svar.bare_varselet === true },
+    varsel?.hjemmel
+  );
+  const forrige = varsel
     ? beggeDelene(u, k.svar.spor)
         .flatMap((s) => s.svarPaaVarsler)
         .filter((x) => svarkjeden(x) === kjeden)

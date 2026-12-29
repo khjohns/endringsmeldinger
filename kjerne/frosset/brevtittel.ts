@@ -27,7 +27,7 @@ import {
   VARSLENE_I_VEDERLAGSKRAVET,
 } from './ordlyd.ts';
 import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
-import { svaretGjelderFristvarselet } from '../spor/frist/format.ts';
+import { fristvarseletsHjemmel } from '../spor/frist/format.ts';
 import { harUtsagnstittel, sakensKode } from '../format/brevet.ts';
 import { paaberopelsenAv } from '../spor/forhold/ordlyd.ts';
 import { paaberopelsenAvForholdet, paaberoptForhold } from '../spor/forhold/tekst.ts';
@@ -55,11 +55,13 @@ export const SVARTITTEL_PAA_VARSELET = {
   '34.3.3': svartittel('34.3.3'),
   '34.4': svartittel('34.4'),
   '33.4': svartittel('33.4'),
+  '33.6.1': svartittel('33.6.1'),
+  '33.6.2': svartittel('33.6.2'),
 } as const;
 
 export const svaretGjelder = (s: Pick<Svar, 'spor' | 'standpunkter' | 'bareVarselet'>) =>
-  s.spor === 'frist' && svaretGjelderFristvarselet(s)
-    ? SVARET_GJELDER['33.4']
+  s.spor === 'frist'
+    ? SVARET_GJELDER[fristvarseletsHjemmel(s) ?? 'frist']
     : s.bareVarselet &&
         new Set(
           s.standpunkter.flatMap((p) =>

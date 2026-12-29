@@ -13,10 +13,11 @@ import {
   standpunkterPaaVarselet,
 } from '../spor/vederlag/kommando.ts';
 import type { SpoersmaalISvaret } from '../spor/poster/kommando.ts';
+import { foresporslerTilSvaret } from '../utledning/foresporsler.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { standpunkterISvaret } from '../format/leser.ts';
 import { utenInnsigelseAvvisning } from './nyttelast.ts';
-import type { SvarbarVarselhjemmel, Vederlagsvarselhjemmel } from '../typer.ts';
+import { erFristvarselhjemmel, type SvarbarVarselhjemmel } from '../typer.ts';
 import type { Svarutkast } from './kommando.ts';
 import type { Svaretsvarsel } from './standpunkter.ts';
 
@@ -47,7 +48,15 @@ export function lagForUtkastet(
 }
 
 /** Spørsmålene i svaret på et varsel som står alene. */
-export type Varselspoersmaal = 'varslet_i_tide' | 'mener_om_varselet' | 'godtar_justering';
+export type Varselspoersmaal =
+  | 'foresporsler'
+  | 'foresporsel_svar_ok'
+  | 'begrunnelse_ikke_svar'
+  | 'mener_om_svaret'
+  | 'spesifisert_krav_ok'
+  | 'varslet_i_tide'
+  | 'mener_om_varselet'
+  | 'godtar_justering';
 
 /** Kontrollene for et svar på et varsel som står alene. */
 export type Varselskjema = SpoersmaalISvaret<Varselspoersmaal> & {
@@ -59,7 +68,18 @@ export type Varselskjema = SpoersmaalISvaret<Varselspoersmaal> & {
  * De stilte spørsmålene i svaret på `varselet`, i rekkefølgen brevet setter dem: rettidigheten
  * for alle hjemlene, og justeringen bare etter § 34.3.3.
  */
-function stiltePaaVarselet(varselet: Svaretsvarsel, utkast: Svarutkast): Varselspoersmaal[] {
+function stiltePaaVarselet(
+  varselet: Svaretsvarsel,
+  utkast: Svarutkast,
+  begrunnelse: boolean
+): Varselspoersmaal[] {
+  if (varselet.hjemmel === '33.6.1') return ['spesifisert_krav_ok'];
+  if (varselet.hjemmel === '33.6.2') {
+    const felt: Varselspoersmaal[] = ['foresporsler', 'foresporsel_svar_ok'];
+    if (begrunnelse) felt.push('begrunnelse_ikke_svar');
+    if (utkast.vurderinger.foresporsel_svar_ok === false) felt.push('mener_om_svaret');
+    return felt;
+  }
   const ut: Varselspoersmaal[] = ['varslet_i_tide'];
   if (varselet.hjemmel === '33.4' && utkast.vurderinger.varslet_i_tide === false)
     ut.push('mener_om_varselet');
@@ -87,31 +107,28 @@ export function spoersmaalIVarselsvaret(
   p: Utledning
 ): Varselskjema {
   const hjemmel = varselet.hjemmel;
-  const stilt = stiltePaaVarselet(varselet, utkast);
-  const feil: Record<string, string> =
-    hjemmel === '33.4'
-      ? feilIVurderingenePaaFristvarselet(utkast)
-      : feilIVurderingenePaaVarselet(
-          utkast,
-          { id: varselet.id, hjemmel: hjemmel as Vederlagsvarselhjemmel },
-          p
-        );
+  const stilt = stiltePaaVarselet(
+    varselet,
+    utkast,
+    hjemmel === '33.6.2' && foresporslerTilSvaret(p, varselet.id).some((f) => !f.medKrav)
+  );
+  const feilVed = (s: Svarutkast) =>
+    erFristvarselhjemmel(hjemmel)
+      ? feilIVurderingenePaaFristvarselet(s, { id: varselet.id, hjemmel }, p)
+      : feilIVurderingenePaaVarselet(s, { id: varselet.id, hjemmel }, p);
+  const feil = feilVed(utkast);
 
   // VS-U110: `utenInnsigelseAvvisning` i `nyttelast.ts`.
   let n = 0;
   const nyId = () => `utkast-${n++}`;
-  const raa =
-    hjemmel === '33.4'
-      ? standpunkterPaaFristvarselet(utkast.vurderinger, { id: varselet.id, hjemmel: '33.4' }, nyId)
-      : standpunkterPaaVarselet(
-          utkast.vurderinger,
-          { id: varselet.id, hjemmel: hjemmel as Vederlagsvarselhjemmel },
-          nyId
-        );
-  const lagrede =
-    raa.length && !Object.keys(feil).length
-      ? standpunkterISvaret(utkast.spor, { standpunkter: raa, utregning: {} })
-      : [];
+  const raa = Object.keys(feil).length
+    ? []
+    : erFristvarselhjemmel(hjemmel)
+      ? standpunkterPaaFristvarselet(utkast.vurderinger, { id: varselet.id, hjemmel }, nyId, p)
+      : standpunkterPaaVarselet(utkast.vurderinger, { id: varselet.id, hjemmel }, nyId);
+  const lagrede = raa.length
+    ? standpunkterISvaret(utkast.spor, { standpunkter: raa, utregning: {} })
+    : [];
   const utenInnsigelse =
     lagrede.length > 0
       ? utenInnsigelseAvvisning(
@@ -130,20 +147,19 @@ export function spoersmaalIVarselsvaret(
   const ugyldig: Varselskjema['ugyldig'] = Object.entries(feil)
     .filter(([, grunn]) => !grunn.startsWith('mangler'))
     .map(([felt]) => ({ spoersmaal: felt.replace(/^varselet\./, '') as Varselspoersmaal }));
-  if (utenInnsigelse && !ugyldig.some((x) => x.spoersmaal === 'varslet_i_tide'))
-    ugyldig.push({ spoersmaal: 'varslet_i_tide' });
+  const felt =
+    hjemmel === '33.6.1'
+      ? 'spesifisert_krav_ok'
+      : hjemmel === '33.6.2'
+        ? 'foresporsel_svar_ok'
+        : 'varslet_i_tide';
+  if (utenInnsigelse && !ugyldig.some((x) => x.spoersmaal === felt))
+    ugyldig.push({ spoersmaal: felt });
 
   // Valgfri: stilt, men ikke ubesvart med et tomt svar (VS-U57). Leses av det samme
   // kontrolloppsettet på et tomt utkast, så visningen ikke avgjør det per hjemmel.
   const tomt: Svarutkast = { ...utkast, vurderinger: {} };
-  const tommeFeil =
-    hjemmel === '33.4'
-      ? feilIVurderingenePaaFristvarselet(tomt)
-      : feilIVurderingenePaaVarselet(
-          tomt,
-          { id: varselet.id, hjemmel: hjemmel as Vederlagsvarselhjemmel },
-          p
-        );
+  const tommeFeil = feilVed(tomt);
   const valgfri: Varselskjema['valgfri'] = stilt
     .filter((spoersmaal) => {
       const grunn = grunnFor(tommeFeil, spoersmaal);

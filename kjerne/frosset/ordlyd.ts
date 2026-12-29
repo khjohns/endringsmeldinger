@@ -223,6 +223,8 @@ export const SVARET_GJELDER: Record<Spor | SvarbarVarselhjemmel, DetSvaretGjelde
     tittel: 'varsel før regningsarbeidet settes i gang',
     del: 'varselet om regningsarbeid',
   },
+  '33.6.1': { tittel: 'spesifiseringen av fristkravet', del: 'spesifiseringen av fristkravet' },
+  '33.6.2': { tittel: 'totalentreprenørens svar på forespørselen', del: 'svaret på forespørselen' },
   '33.4': { tittel: 'varsel om fristforlengelse', del: 'varselet om fristforlengelse' },
 };
 

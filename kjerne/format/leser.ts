@@ -249,7 +249,7 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
           throw new Uforstaatt(`${sti}: rettidighet etter § ${String(e.hjemmel)} i ${spor}`);
         if (e.hjemmel === '33.6.2' && !('foresporsler' in e))
           throw new Uforstaatt(`${sti}: standpunktet mangler forespørslene`);
-        if ('foresporsler' in e && !(fulltFristsvar && e.hjemmel === '33.6.2'))
+        if ('foresporsler' in e && !(spor === 'frist' && e.hjemmel === '33.6.2'))
           throw new Uforstaatt(`${sti}: forespørslene gjelder bare punkt 33.6.2`);
         // VS-U5: beløpet etter begrensningen står bare når varselet etter § 34.1.3 kom for sent. Svaret
         // på kravet har det da (`kontrollerSvaretPaaKravet` i vederlaget), og svaret på varselet som
@@ -263,7 +263,7 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
           (e.i_tide !== false ||
             !(
               e.hjemmel === '32.2' ||
-              (fulltFristsvar && e.hjemmel === '33.6.2') ||
+              (spor === 'frist' && e.hjemmel === '33.6.2') ||
               spor === 'vederlag' ||
               e.hjemmel === '33.4'
             ))

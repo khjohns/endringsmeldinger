@@ -26,6 +26,7 @@ import {
 import type {
   Avvisning,
   Kravvarselhjemmel,
+  Fristvarselhjemmel,
   Kravspor,
   Part,
   Spor,
@@ -62,7 +63,7 @@ export type Handlingsnoekkel =
    * VS-U79: byggherrens svar på et varsel som står alene (VS-U96 punkt 30–32), eller bare på
    * varselet i kravversjonen `gjelder` når kravet selv er varselet (punkt 38).
    */
-  | { type: 'svare' | 'revidere'; gjelder: string }
+  | { type: 'svare' | 'revidere'; gjelder: string; hjemmel?: Fristvarselhjemmel }
   | {
       type:
         | 'korrigere'
@@ -122,7 +123,7 @@ function henvisning(h: Extract<Handlingsnoekkel, { gjelder: string }>, u: Utledn
       const sperren = sperret(u);
       if (sperren) return sperren;
       const hva = h.type === 'svare' ? 'Svaret' : 'Revisjonen';
-      const frist = hindrerSvaretPaaFristvarselet(u, h.gjelder, hva);
+      const frist = hindrerSvaretPaaFristvarselet(u, h.gjelder, hva, h.hjemmel);
       return frist === undefined ? hindrerSvaretPaaVarselet(u, h.gjelder, hva) : frist;
     }
     case 'svare_paa_foresporsel': {

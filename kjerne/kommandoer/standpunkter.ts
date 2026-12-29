@@ -4,6 +4,7 @@
  * `STANDPUNKTER` (#1783).
  */
 
+import { fristvarseletSvaretGjelder } from '../utledning/varslene.ts';
 import { iSporet, type Svarvurdering } from '../frosset/byggeklosser.ts';
 import {
   STANDPUNKTER_I_VEDERLAGET,
@@ -14,11 +15,10 @@ import type { Svarutkast } from './kommando.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import {
   fristvarseletIKravet,
-  fristvarseletSvaretGjelder,
   STANDPUNKTER_I_FRISTEN,
   standpunkterPaaFristvarselet,
 } from '../spor/frist/kommando.ts';
-import { utenGren } from '../typer.ts';
+import { erFristvarselhjemmel, utenGren } from '../typer.ts';
 import type { Krav, Spor, SvarbarVarselhjemmel } from '../typer.ts';
 import { STANDPUNKTER_I_FORHOLDET } from '../spor/forhold/kommando.ts';
 
@@ -39,13 +39,13 @@ export type Svaretsvarsel<H extends SvarbarVarselhjemmel = SvarbarVarselhjemmel>
 
 /**
  * Varselet et svar med `gjelder` i sporet `spor` gjelder, eller `null` når svaret gjelder et krav:
- * et varsel i vederlaget som står alene (VS-U79), varselet etter § 33.4 i fristen (VS-U96 punkt
- * 32), eller med `bare_varselet` varselet i kravversjonen når kravet selv er varselet (punkt 38).
+ * et varsel i vederlaget eller fristen som står alene (VS-U146 punkt 16), eller med
+ * `bare_varselet` varselet i kravversjonen når kravet selv er varselet.
  * Uten et slikt varsel er et svar med `bare_varselet` ikke et svar på et varsel.
  */
 export function svaretsVarsel(
   p: Utledning,
-  { spor, gjelder, bare_varselet: bare }: { spor: Spor; gjelder: string; bare_varselet?: true }
+  { spor, gjelder, bare_varselet: bare, vurderinger }: Svarutkast
 ): Svaretsvarsel | null {
   const u = p;
   switch (spor) {
@@ -54,7 +54,9 @@ export function svaretsVarsel(
     case 'vederlag':
       return bare ? null : varseletSvaretGjelder(u, gjelder);
     case 'frist':
-      return bare ? fristvarseletIKravet(p, gjelder) : fristvarseletSvaretGjelder(u, gjelder);
+      return bare
+        ? fristvarseletIKravet(p, gjelder)
+        : fristvarseletSvaretGjelder(u, gjelder, vurderinger);
     default:
       return utenGren(spor);
   }
@@ -71,9 +73,9 @@ export function standpunkter(
   nyId: () => string
 ): Data[] {
   if ('hjemmel' in maal)
-    return maal.hjemmel === '33.4'
-      ? standpunkterPaaFristvarselet(s.vurderinger, maal, nyId)
-      : standpunkterPaaVarselet(s.vurderinger, maal, nyId);
+    return erFristvarselhjemmel(maal.hjemmel)
+      ? standpunkterPaaFristvarselet(s.vurderinger, { id: maal.id, hjemmel: maal.hjemmel }, nyId, p)
+      : standpunkterPaaVarselet(s.vurderinger, { id: maal.id, hjemmel: maal.hjemmel }, nyId);
   return iSporet(STANDPUNKTER, s.spor)(s.vurderinger, maal, p, nyId);
 }
 

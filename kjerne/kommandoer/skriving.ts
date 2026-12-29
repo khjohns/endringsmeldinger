@@ -13,7 +13,7 @@ import { bestridelsen, type GodtattBestridelse, type LestEndringsordre } from '.
 import { SKRIVING_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
 import {
   frysInnsigelsene,
-  harHattInnsigelseMotVarselet,
+  harHattInnsigelse,
   innsigelseneISporene,
 } from '../utledning/innsigelser.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
@@ -1259,7 +1259,7 @@ function brevtekstFor(
       },
       harHattInnsigelse: ny.dokument.svar.flatMap((s) =>
         s.standpunkter.flatMap((p) =>
-          p.art === 'rettidighet' && harHattInnsigelseMotVarselet(u, s.spor, p.gjelder, p.hjemmel)
+          (p.art === 'rettidighet' || p.art === 'spesifisering') && harHattInnsigelse(u, s.spor, p)
             ? [p.id]
             : []
         )

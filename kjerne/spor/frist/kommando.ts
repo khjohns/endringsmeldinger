@@ -15,11 +15,19 @@ import {
   kravetByggerPaaVarselet,
   hindrerSvarForSeg,
   varseletForSeg,
+  varslerEtter336,
+  type Fristvarsel,
   sendteFristvarsler,
   varsleneForFristkravet,
   foersteFristvarsel,
 } from '../../utledning/varslene.ts';
-import { feilIValget, foresporselsvalg } from '../../utledning/foresporsler.ts';
+import {
+  besvartISammeUtsagn,
+  feilIValget,
+  foresporselsvalg,
+  foresporslerTilSvaret,
+  standpunktTilForesporslene,
+} from '../../utledning/foresporsler.ts';
 import { alleKravene } from '../../utledning/bortfallet.ts';
 import { innsigelseneFoer } from '../../utledning/innsigelser.ts';
 import { brevene, varsleneIDokumentet } from '../forhold/utledning.ts';
@@ -33,6 +41,8 @@ import {
   MENER_OM_VARSELET,
   FRISTINNSIGELSER,
   type Avvisning,
+  type Fristvarselhjemmel,
+  type Foresporselshenvisning,
   type Krav,
   type Standpunkt,
   type VarselOmFristen,
@@ -69,6 +79,7 @@ import {
   fristkravet,
   fristvurderinger,
   standpunkterIFristen,
+  standpunktTilSvaret,
   vurderingenAvFristen,
 } from './frysing.ts';
 import {
@@ -359,15 +370,6 @@ export const STANDPUNKTER_I_FRISTEN: Sporsstandpunkter = (v, krav, p, nyId) =>
     nyId
   );
 
-/** VS-U146 punkt 16. Et svar på et krav som står, gjelder fortsatt kravet. */
-export function fristvarseletSvaretGjelder(
-  u: Utledning,
-  gjelder: string
-): Svaretsvarsel<'33.4'> | null {
-  const v = varseletForSeg(u, 'frist', gjelder);
-  return v?.hjemmel === '33.4' ? { id: v.id, hjemmel: '33.4' } : null;
-}
-
 /**
  * VS-U96 punkt 38: varselet etter § 33.4 et svar bare på varselet i kravversjonen `gjelder` gjelder,
  * når kravet selv er varselet (VS-U163 punkt 2), ellers `null`.
@@ -381,38 +383,85 @@ export function fristvarseletIKravet(p: Utledning, gjelder: string): Svaretsvars
 export function hindrerSvaretPaaFristvarselet(
   u: Utledning,
   gjelder: string,
-  hva: 'Svaret' | 'Revisjonen'
+  hva: 'Svaret' | 'Revisjonen',
+  hjemmel?: Fristvarselhjemmel
 ): Avvisning | null | undefined {
+  if (hjemmel !== '33.4') {
+    const v = varslerEtter336(u).find(
+      (x) => x.id === gjelder && (!hjemmel || x.hjemmel === hjemmel)
+    );
+    if (v) return hindrerSvarForSeg(u, 'frist', v, hva);
+    if (hjemmel)
+      return avvis('INGEN_VARSEL', 'Brevet har ikke et varsel etter punkt ' + hjemmel + '.');
+  }
   const varsel = varseletForSeg(u, 'frist', gjelder);
   if (varsel?.hjemmel === '33.4') return hindrerSvarForSeg(u, 'frist', varsel, hva);
   const krav = u.spor.frist.gjeldendeKrav;
   const dokument = u.elementer[gjelder]?.hendelse;
-  if (krav && dokument && byggerPaaVarselet(u, krav, { id: gjelder, hjemmel: '33.4', dokument }))
+  if (krav && dokument && byggerPaaVarselet(u, krav, { id: gjelder, hjemmel: '33.4' }))
     return kravetByggerPaaVarselet(hva);
   return undefined;
 }
 
-/**
- * VS-U96 punkt 32: feltfeilene i vurderingen i svaret på varselet etter § 33.4
- * (`kontrollerSvaretPaaFristvarselet`), felles for sendingen og utkastflaten (#2821).
- */
-export function feilIVurderingenePaaFristvarselet(s: Svarutkast): Record<string, string> {
-  return avvisteFelt(() =>
-    kontrollerSvaretPaaFristvarselet(s.vurderinger as Record<string, unknown>)
+/** Samme kontroll ved utfylling og sending. */
+export function feilIVurderingenePaaFristvarselet(
+  s: Svarutkast,
+  v: Fristvarsel,
+  u: Utledning
+): Record<string, string> {
+  const svar = foresporslerTilSvaret(u, v.id);
+  const feil = avvisteFelt(() =>
+    kontrollerSvaretPaaFristvarselet(
+      s.vurderinger as Record<string, unknown>,
+      v.hjemmel,
+      svar.some((f) => !f.medKrav)
+    )
   );
+  if (v.hjemmel === '33.6.2') {
+    const valg = s.vurderinger.foresporsler;
+    const grunn = feilIValget(u, valg, true);
+    if (valg === undefined) feil['varselet.foresporsler'] = 'mangler (punkt 33.6.2)';
+    else if (grunn) feil['varselet.foresporsler'] = grunn;
+    else if (!besvartISammeUtsagn(svar, valg as Foresporselshenvisning[], v.id))
+      feil['varselet.foresporsler'] = 'forespørselen er ikke besvart i brevet det vises til';
+  }
+  return feil;
 }
 
-/** VS-U96 punkt 32: vurderingen i svaret på varselet etter § 33.4 (`kontrollerSvaretPaaFristvarselet`). */
-export function vurderingeneISvaretPaaFristvarselet(s: Svarutkast): Avvisning | null {
-  return avvisteVurderinger(feilIVurderingenePaaFristvarselet(s));
+export function vurderingeneISvaretPaaFristvarselet(
+  s: Svarutkast,
+  v: Fristvarsel,
+  u: Utledning
+): Avvisning | null {
+  return avvisteVurderinger(feilIVurderingenePaaFristvarselet(s, v, u));
 }
 
-/** VS-U96 punkt 32: standpunktet i svaret på varselet etter § 33.4 som står alene. */
 export function standpunkterPaaFristvarselet(
   v: Svarvurdering,
-  varselet: Svaretsvarsel<'33.4'>,
-  nyId: () => string
+  varselet: Fristvarsel,
+  nyId: () => string,
+  u: Utledning
 ): Record<string, unknown>[] {
+  if (varselet.hjemmel === '33.6.2')
+    return standpunktTilSvaret(
+      v,
+      standpunktTilForesporslene(
+        v.foresporsler as Foresporselshenvisning[],
+        u.spor.frist.foresporsler,
+        varselet.id
+      ),
+      nyId
+    );
+  if (varselet.hjemmel === '33.6.1')
+    return [
+      {
+        id: nyId(),
+        art: 'spesifisering',
+        gjelder: varselet.id,
+        hjemmel: varselet.hjemmel,
+        i_tide: v.spesifisert_krav_ok,
+      },
+    ];
   const { varslet_i_tide: iTide, mener_om_varselet: mener } = v;
   if (typeof iTide !== 'boolean') return [];
   return [
