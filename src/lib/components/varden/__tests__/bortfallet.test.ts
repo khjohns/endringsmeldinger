@@ -14,8 +14,6 @@ import {
   VEDERLAG_DELVIS,
 } from '#kjerne/tester/brevsak.ts';
 import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
-import { innsigelsenIForholdet } from '#kjerne/spor/forhold/format.ts';
-import { innsigelsenIFristen } from '#kjerne/spor/frist/format.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { betegnelse, brevtraaden, sakslinjen } from '#kjerne/utledning/visning.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
@@ -29,16 +27,11 @@ import {
 import { krevd } from '#lib/components/varden/saksliste.ts';
 import TilknyttedeKrav from '#lib/components/varden/TilknyttedeKrav.svelte';
 import Trekkmerknad from '#lib/components/varden/Trekkmerknad.svelte';
-import { lageneISvaret, varselbrevVedSvaret } from '#lib/components/varden/svarlagene.ts';
+import { varselbrevVedSvaret } from '#lib/components/varden/svarvilkaar.ts';
 import { kravbeloepene } from '#lib/components/varden/vederlagsoversikt.ts';
 import { varsellinjeneISaken } from '#lib/components/varden/varsellinjene.ts';
 
 const I_EN_NY_SAK = 'Skal forholdet tas opp igjen, må totalentreprenøren gjøre det i en ny sak.';
-
-const INNSIGELSEN = {
-  forhold: innsigelsenIForholdet,
-  frist: innsigelsenIFristen,
-};
 
 /** Byggherren svarer på forholdet med en innsigelse mot varselet, og på vederlagskravet. */
 function besvart(resultat = 'avslaatt') {
@@ -123,21 +116,18 @@ describe('det som er falt bort, i visningen (OV-U144)', () => {
         ]);
         return svarene.flatMap((x) => [
           ...standpunktene(x, s.u()).map((y) => ('standpunkt' in y ? y.standpunkt.id : y.grunn)),
-          ...(x.spor === 'vederlag'
-            ? linjer.map((l) => [
-                'grunn' in l
-                  ? l.brev.nummer
-                  : l.standpunkt.art === 'rettidighet'
-                    ? varselbrevVedSvaret(s.u(), x, l.standpunkt, brevene(s.u()))?.nummer
-                    : null,
-                l.vilkaar?.map((i) => (i.art === 'grunn' ? [i.grunn, i.brev.nummer] : i)),
-                'standpunkt' in l ? l.standpunkt : l.grunn,
-              ])
-            : lageneISvaret(s.u(), x, brevene(s.u()), 0, null, INNSIGELSEN[x.spor]).flatMap((l) => [
-                l.etikett,
-                ...l.standpunkter.map((y) => y.brev?.nummer ?? null),
-                ...l.innsigelsene.map((y) => y.innsigelse.art),
-              ])),
+          ...standpunktene(x, u).map((l) => {
+            expect(l).not.toHaveProperty('lag');
+            return [
+              'grunn' in l
+                ? l.brev.nummer
+                : l.standpunkt.art === 'rettidighet'
+                  ? varselbrevVedSvaret(u, x, l.standpunkt, brevene(u))?.nummer
+                  : null,
+              l.vilkaar?.map((i) => (i.art === 'grunn' ? [i.grunn, i.brev.nummer] : i)),
+              'standpunkt' in l ? l.standpunkt : l.grunn,
+            ];
+          }),
         ]);
       };
       const foer = lest();

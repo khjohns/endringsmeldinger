@@ -364,23 +364,16 @@ describe('et frafall fra appen kan følges av et avslag (MM-U34 punkt 7, GR-U17,
           spor: 'forhold',
           gjelder: u.spor.forhold.gjeldendeKrav!.id,
           ...(u.spor.forhold.gjeldendeSvar ? { erstatter: u.spor.forhold.gjeldendeSvar.id } : {}),
-          standpunkter: [
-            // VS-U86 punkt 6: rettidigheten gjelder det første grunnlagskravet.
-            {
-              id: randomUUID(),
-              art: 'rettidighet',
-              gjelder: u.spor.forhold.krav[0]!.id,
-              hjemmel: '32.2',
-              i_tide: iTide,
-              ...(iTide
-                ? {}
-                : {
-                    mener: 'for_sent',
-                    mot_varslene: u.spor.forhold.gjeldendeKrav!.varsler!.map((v) => v.id),
-                  }),
-            },
-            { id: randomUUID(), art: 'forhold', resultat },
-          ],
+          godkjenner: { resultat: resultat === 'paalegg_frafalt' ? 'frafalt' : resultat },
+          ...(!iTide && {
+            innsigelser: [
+              {
+                hjemmel: '32.2',
+                mener: 'for_sent',
+                mot_varslene: u.spor.forhold.gjeldendeKrav!.varsler!.map((v) => v.id),
+              },
+            ],
+          }),
         },
       ],
       ...(sendt
@@ -596,16 +589,7 @@ describe('et frafall fra appen kan følges av et avslag (MM-U34 punkt 7, GR-U17,
           spor: 'forhold',
           gjelder: foerste,
           erstatter: frafallet,
-          standpunkter: [
-            {
-              id: randomUUID(),
-              art: 'rettidighet',
-              gjelder: foerste,
-              hjemmel: '32.2',
-              i_tide: true,
-            },
-            { id: randomUUID(), art: 'forhold', resultat: 'avslaatt' },
-          ],
+          godkjenner: { resultat: 'avslaatt' },
         },
       ],
     });
@@ -1579,7 +1563,7 @@ describe('senkningen i et nytt svar (HF-U29 punkt 8)', () => {
     s.send('BH', { type: 'brev', svar: [frist(s, 15)] });
     s.send('BH', revisjon(s, frist(s, 10)));
     expect(senkning(s, 'frist')).toMatchObject({
-      senket: [{ lag: 1, foer: 15, naa: 10 }],
+      senket: [{ ved: 'ellers', foer: 15, naa: 10 }],
       bestemmelse: '33.7',
     });
   });
@@ -1591,18 +1575,18 @@ describe('senkningen i et nytt svar (HF-U29 punkt 8)', () => {
     expect(senkning(s, 'frist')?.senket).toEqual([
       {
         gjelder: innholdIFristen(s.u().spor.frist.gjeldendeKrav!).frister[0]!.id,
-        lag: 1,
+        ved: 'tap',
         foer: 15,
         naa: 0,
       },
     ]);
   });
 
-  it('i svar med like mange lag sammenliknes hvert lag, også det subsidiære (HF-U32)', () => {
+  it('ved samme tapsgrunn sammenliknes også dagene hvis innsigelsen faller (HF-U32)', () => {
     const s = sakMedKrav();
     s.send('BH', { type: 'brev', svar: [frist(s, 15, false)] });
     s.send('BH', revisjon(s, frist(s, 10, false)));
-    expect(senkning(s, 'frist')?.senket).toMatchObject([{ lag: 2, foer: 15, naa: 10 }]);
+    expect(senkning(s, 'frist')?.senket).toMatchObject([{ ved: 'ellers', foer: 15, naa: 10 }]);
   });
 
   it('et tilbud som ikke lenger er akseptert, er senket, og svaret tar ikke stilling til beløpet (HF-U29 punkt 8, KA-U72, OV-U73)', () => {

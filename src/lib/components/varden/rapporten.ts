@@ -205,7 +205,7 @@ function vederlagslaget(
   return [avvist ? T.subsidiaert(hovedtekst) : hovedtekst, ...detaljer];
 }
 
-const fristlaget = ({ resultat, dager }: Fristlaget) =>
+const fristresultat = ({ resultat, dager }: Fristlaget & { dager: number }) =>
   resultat === 'avslaatt' ? RESULTAT.avslaatt : T.dager(dager);
 
 /** Valgene som avgjør hvilke rader som står, og rekkefølgen. */
@@ -437,10 +437,10 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
     return svar.frister.map(({ betegnelse, prinsipalt, subsidiaert }, i) => {
       const hoved = prinsipalt.dager === null ? subsidiaert : prinsipalt;
       return {
-        tekst: hoved ? fristlaget(hoved) : '',
+        tekst: hoved ? fristresultat(hoved) : '',
         linjer: linjer(
           medNavn(koe) && betegnelse,
-          prinsipalt.dager !== null && subsidiaert && T.subsidiaert(fristlaget(subsidiaert)),
+          prinsipalt.dager !== null && subsidiaert && T.subsidiaert(fristresultat(subsidiaert)),
           svar_betinget && i === svar.frister.length - 1 && FORBEHOLD_OM_FORHOLDET
         ),
       };

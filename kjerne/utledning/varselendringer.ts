@@ -12,7 +12,7 @@ import {
 } from '../typer.ts';
 import type { Utledning } from './typer.ts';
 import { brevene } from '../spor/forhold/utledning.ts';
-import { stedet, varselkilden } from '../spor/forhold/format.ts';
+import { elementetMedVarselet, varselkilden } from '../spor/forhold/format.ts';
 import {
   type VarselMedSted,
   varselEtterKravet,
@@ -151,33 +151,6 @@ export function avvikIVarslene(d: Dokument, foer: Utledning): string | null {
 
 /** Datoen varselet i et tidligere brev har, eller `undefined` når varselet ikke står der. */
 function datoenForVarselet(v: VarselIPaaberopelsen, foer: Utledning): string | undefined {
-  const varselet = elementetMedVarselet(v, foer);
+  const varselet = elementetMedVarselet(v, dokumenterI(foer.journal));
   return varselet && datoenDetBleSendt(foer, varselet);
 }
-
-/**
- * Varselutsagnet, eller påberopelsen som selv er varselet, i et tidligere brev fra totalentreprenøren.
- * Med `element` er det et varsel etter en annen bestemmelse, eller et krav.
- */
-export function elementetMedVarselet(
-  v: VarselIPaaberopelsen,
-  foer: Pick<Utledning, 'journal'>
-): Pick<Krav, 'id' | 'dokument'> | undefined {
-  const { henvisning } = v;
-  if ('dokument' in henvisning) return undefined;
-  for (const d of dokumenterI(foer.journal)) {
-    if (d.id !== henvisning.hendelse) continue;
-    const { element } = henvisning;
-    const varselet =
-      element !== undefined
-        ? [...d.utsagn.filter((u) => u.art === 'varsel'), ...d.krav].find((x) => x.id === element)
-        : varseletEtter322(d, v.id);
-    return varselet && { id: varselet.id, dokument: d.id };
-  }
-  return undefined;
-}
-
-/** Varselet etter § 32.2 med ID-en i brevet: et utsagn, eller påberopelsen som selv er varselet. */
-export const varseletEtter322 = (d: Dokument, id: string): { id: string } | undefined =>
-  d.utsagn.find((u) => u.art === 'varsel' && u.hjemmel === '32.2' && u.id === id) ??
-  d.krav.find((k) => k.varsler?.some((x) => x.id === id && stedet(x) === d.id));

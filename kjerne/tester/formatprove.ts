@@ -33,20 +33,6 @@ export function tommeVerdier(v: unknown, sti = '$'): string[] {
 /** EO-U49 punkt 5 og 23: en endringsordre uten KOE-sak, og en post som ikke svarer på et krav. */
 const LISTEN_KAN_VAERE_TOM: Record<string, string> = { endringsordre: 'omfatter', post: 'gjelder' };
 
-/** Et svar bare på fristvarselet kan ha alle standpunktene uten virkning (VS-U96). */
-function utenLag(data: Data, sti: string): boolean {
-  const [, nr] = /^\$\.svar\[(\d+)\]\.beslutningsgrunnlag\.virkninger$/.exec(sti) ?? [];
-  if (nr === undefined) return false;
-  const svaret = (data.svar as Data[])[Number(nr)]!;
-  if (svaret.spor !== 'frist') return false;
-  const { virkninger, uten_virkning: uten } = svaret.beslutningsgrunnlag as Data;
-  return (
-    Array.isArray(virkninger) &&
-    Array.isArray(uten) &&
-    uten.length === (svaret.standpunkter as Data[]).length
-  );
-}
-
 function tomListeErSvaret(data: Data, sti: string): boolean {
   const [, nr, felt] = /^\$\.utsagn\[(\d+)\]\.(\w+)$/.exec(sti) ?? [];
   if (nr === undefined) return false;
@@ -62,9 +48,7 @@ const CELLE_UTEN_LEDD =
 export function avvikFraFormatet(rad: Journalrad): string[] {
   const { brevhode, rammetekst, blankettramme, ...data } = rad.data;
   const avvik = tommeVerdier(data)
-    .filter(
-      (sti) => !tomListeErSvaret(data, sti) && !utenLag(data, sti) && !CELLE_UTEN_LEDD.test(sti)
-    )
+    .filter((sti) => !tomListeErSvaret(data, sti) && !CELLE_UTEN_LEDD.test(sti))
     .map((sti) => `${rad.event_type} ${sti}: tom eller null`);
   if ((rad.format ?? 0) >= FORMAT_MED_BREVHODE && data.brevtekst !== undefined)
     avvik.push(...feilI(brevhode, BREVHODE, '$.brevhode'));
@@ -81,10 +65,9 @@ export function avvikFraFormatet(rad: Journalrad): string[] {
     avvik.push(...feilI(rammetekst, RAMMETEKST, '$.rammetekst'));
   else if (rammetekst !== undefined)
     avvik.push('ordene rundt brevteksten står uten et brev fra løsningen i format 3');
-  // #3426: linjen sier hva byggherren har svart.
-  for (const s of (data.svar ?? []) as { beslutningsgrunnlag?: { linje?: string } }[])
-    if (/: *\.$/.test(s.beslutningsgrunnlag?.linje ?? ''))
-      avvik.push('linjen for byggherrens standpunkt er tom');
+  for (const svar of (data.svar ?? []) as Data[])
+    for (const felt of ['beslutningsgrunnlag', 'virkninger', 'linje', 'utregning'])
+      if (felt in svar) avvik.push(`Svaret har utgått felt: ${felt}`);
   if (rad.format !== FORMAT) avvik.push(`${rad.event_type}: format ${String(rad.format)}`);
   if (rad.refererer_til_event_id !== null) avvik.push(`${rad.event_type}: referstoid er satt`);
   return avvik;

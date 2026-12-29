@@ -132,21 +132,8 @@ export const medBeskrivelsen = (hjemmel: Hjemmel, beskrivelse: string | undefine
       ? ` («${beskrivelse}»)`
       : ` for arbeidet «${beskrivelse}»`;
 
-/**
- * Etiketten for laget, med ordene i LV-U4 punkt 4: «videre subsidiært» for hvert lag fra det
- * tredje. Lik etikett betyr ikke samme lag (OV-U32).
- */
-export const etikett = (lag: number): string =>
-  lag === 1 ? 'prinsipalt' : lag === 2 ? 'subsidiært' : 'videre subsidiært';
-
 export const VARSELET_ETTER_33_4 = 'varselet etter punkt 33.4';
 export const KRAVET_ETTER_33_6_1 = 'kravet om antall dager etter punkt 33.6.1';
-
-/** Det byggherren gjør gjeldende kom for sent, i kortform av `VARSELET` i brevteksten (LV-U4 punkt 5). */
-export const SENT_I_LINJEN = {
-  '33.4': VARSELET_ETTER_33_4,
-  '33.6.2': 'svaret på forespørselen etter punkt 33.6.2',
-};
 
 /** Det byggherren mener er galt med varselet, etter «varselet etter punkt 32.2» (VS-U146 punkt 14). */
 export const FEILET_VED_VARSELET: Record<MenerOmVarselet, string> = {
@@ -179,15 +166,6 @@ export const KUNNSKAPSDATOEN = {
   leddsetning: (dato: string) => `å ha blitt klar over at utgiftene ville påløpe ${dato}`,
   /** Som TEs opplysning, ved varselet og i svaret. */
   oppgitt: (leddsetning: string) => `Totalentreprenøren oppgir ${leddsetning}.`,
-};
-
-// ---------- Linjen for byggherrens standpunkt (`linje.ts`) ----------
-
-export const LINJENS_ORDLYD = {
-  sent: (hjemmel: keyof typeof SENT_I_LINJEN, mener: MenerOmVarselet = 'for_sent') =>
-    `${SENT_I_LINJEN[hjemmel]} ${FEILET_VED_VARSELET[mener]}`,
-  etikettert: (lag: number, tekst: string) => `${etikett(lag)} ${tekst}`,
-  linje: (ledd: string[]) => `Byggherrens standpunkt: ${ledd.join(', ')}.`,
 };
 
 // ---------- Titlene (`brevtittel.ts`) ----------

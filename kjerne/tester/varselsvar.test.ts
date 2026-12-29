@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { elementenesSpor, handlinger } from '../kommandoer/handlinger.ts';
-import { spoersmaalIVarselsvaret } from '../kommandoer/lag.ts';
+import { spoersmaalIVarselsvaret } from '../kommandoer/svarskjema.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';

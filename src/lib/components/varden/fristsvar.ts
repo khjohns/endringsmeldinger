@@ -12,7 +12,7 @@ import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
 import {
   begrunnelsenKanAvvisesSomSvar,
   foresporselenISvaret,
-  lagIFristen,
+  fristskjema,
 } from '#lib/kjernesak/fristsvar.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { definert, standpunktet, svarbrevet } from './kommandoer';
@@ -197,10 +197,9 @@ function vurderingene(
     )
   )
     return vurderinger;
-  const felt = lagIFristen(
+  const felt = fristskjema(
     { spor: 'frist', gjelder: krav.id, vurderinger, resultat: {}, regelversjon: regler.versjon },
-    u,
-    regler
+    u
   );
   return {
     ...vurderinger,
@@ -301,7 +300,7 @@ const dagevalget = (vurdert: number | undefined, krevd: number): Dagevalg | null
  * En seksjon med plass i brevet står på en av plassene til seksjonene som har det, i brevets
  * rekkefølge. En seksjon uten beholder plassen sin i skjemaets rekkefølge (#2359). Har ingen
  * seksjon plass, fordi brevet ikke kan lages mens byggherren skriver, står seksjonene som sist
- * (`forrige`), så de ikke bytter plass uten at et valg har endret lagene (arbeidsvalg 2 i #2507).
+ * (`forrige`), så de ikke bytter plass uten at et valg har endret vilkårene (arbeidsvalg 2 i #2507).
  */
 export function iBrevetsRekkefoelge<T extends string>(
   punkter: readonly T[],

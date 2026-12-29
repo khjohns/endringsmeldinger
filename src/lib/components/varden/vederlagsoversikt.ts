@@ -31,13 +31,8 @@ import {
   varsleneForVederlagskravet,
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import { omOppgjoersformen, svaretPaaGjeldende, type Brevet } from './lesing';
-import {
-  medForbehold,
-  varselbrevVedSvaret,
-  type Standpunktliste,
-  type Innsigelsen,
-} from './svarlagene';
+import { medForbehold, omOppgjoersformen, svaretPaaGjeldende, type Brevet } from './lesing';
+import { varselbrevVedSvaret, type Standpunktliste, type Innsigelsen } from './svarvilkaar';
 
 type Tilstand = ReturnType<typeof tilstandenIVederlaget>[number];
 export interface Posten extends Pick<Tilstand, 'tilstand' | 'besvart'> {

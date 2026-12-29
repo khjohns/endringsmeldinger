@@ -166,7 +166,7 @@
     {#each svar.standpunkter as p (p.id)}
       {#if p.art === 'spesifisering' || p.art === 'ikke_svar' || (p.art === 'rettidighet' && p.hjemmel === '33.6.2')}
         <Melding art="info" levende={false}>
-          <p>{FRISTEN.utenLag(p)}</p>
+          <p>{FRISTEN.standpunkt(p)}</p>
           {#if p.art === 'ikke_svar'}<p>{FRISTSVAR.utenVirkning}</p>{/if}
         </Melding>
       {/if}

@@ -4,6 +4,9 @@
  * `KONTROLLER`, #1783).
  */
 
+import { dageneFraStandpunktene } from './frysing.ts';
+import { Uforstaatt } from '../../format/skjema.ts';
+import { UgyldigVurdering } from '../../regler/feil.ts';
 import { forlengetFrist } from '../../regler/hverdager.ts';
 import type { Sporskontroller, Utledning } from '../../utledning/typer.ts';
 import type { Krav, Endringsordrepost } from '../../typer.ts';
@@ -27,13 +30,23 @@ import { trekketStrider, utelattUtenTrekk } from '../poster/utledning.ts';
 export const KONTROLLER_I_FRISTEN = {
   kravet: (k, tidligere, andre) => fristeneStrider(innholdIFristen(k), tidligere, true, andre),
   kravene: () => {},
-  // MM-U2, KA-U74: én vurdering av dagene for hver frist i kravet svaret gjelder, i kravets rekkefølge.
-  svaret: (s, krav, ugyldig) => {
-    const iSvaret = s.standpunkter.flatMap((p) => (p.art === 'dager' ? [p.gjelder] : []));
-    const iKravet = innholdIFristen(krav).frister.map((f) => f.id);
-    if (iSvaret.join() !== iKravet.join())
-      ugyldig(s.id, 'dagene i svaret er ikke de samme fristene som i kravet');
+  utledSvar(s, krav) {
+    if (!krav) return s;
+    try {
+      return {
+        ...s,
+        utregning: dageneFraStandpunktene(
+          s.standpunkter,
+          krav,
+          s.beslutningsgrunnlag.uten_virkning
+        ),
+      };
+    } catch (feil) {
+      if (feil instanceof UgyldigVurdering) throw new Uforstaatt(feil.message);
+      throw feil;
+    }
   },
+  svaret: () => {},
   // VS-U96 punkt 38: bare standpunktet til varselet etter § 33.4, og varselet prøver
   // `kontrollerStandpunktet` i `utledning/kontroller.ts`.
   svaretBarePaaVarselet: (s, _, ugyldig) => {
@@ -97,11 +110,11 @@ export function forserbareDager(u: Utledning): { gjelder: string; dager: number 
  * Dagene i én sak for en frist i fristtabellen (GFK-U26), med grunnlaget for dem:
  * - `avtalt`: dagene i en enighet om byggherrens gjeldende svar, også en betinget enighet (GR-U39)
  *   og en enighet ved sammenfall (GR-U7, GR-U38);
- * - `godkjent`: dagene i første lag i byggherrens gjeldende svar, uten enighet;
- * - `subsidiaert_til_forholdet`: dagene i første lag når forholdet er ubesvart eller avvist
+ * - `godkjent`: dagene byggherren prinsipalt godkjenner, uten enighet;
+ * - `subsidiaert_til_forholdet`: de samme dagene når forholdet er ubesvart eller avvist
  *   (GR-U34, GFK-U29 punkt 8);
- * - `subsidiaert_i_fristen`: dagene i siste lag når første lag gir ingen dager, fordi byggherren
- *   prinsipalt avslår dagene i fristen (U-15 i BF-20).
+ * - `subsidiaert_i_fristen`: dagene hvis innsigelsene faller, når byggherren
+ *   prinsipalt avslår kravet (U-15 i BF-20).
  * Bare `avtalt` og `godkjent` forlenger fristen for fullmakten (GFK-U26, GFK-U27).
  */
 export interface Forlengelse {

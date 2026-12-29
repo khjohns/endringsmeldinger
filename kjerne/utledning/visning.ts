@@ -9,12 +9,11 @@
  * er endret etter enigheten (MM-U3 (opphevet av MM-U50)).
  */
 
-import { lagFraForholdet } from '../spor/forhold/frysing.ts';
-import type { Vederlagsledd } from '../typer.ts';
+import { utregningIFristen } from '../spor/frist/format.ts';
+import type { Vederlagsledd, Fristrad } from '../typer.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
 import { etterAkseptfristen } from '../regler/akseptfrist.ts';
 import { dokumenterI, registrertDato, sakstittelen } from '../format/leser.ts';
-import { ulikeVirkninger, virkninger } from '../frosset/standpunkt.ts';
 import { innsigelserBrevetKanSvarePaa, type TidligereInnsigelse } from './innsigelser.ts';
 import {
   kravposterI,
@@ -23,7 +22,7 @@ import {
   stedetForVarselet,
   vederlagsvarsleneI,
 } from '../spor/vederlag/format.ts';
-import { virkningeneISvaret, iSporet } from '../frosset/byggeklosser.ts';
+import { iSporet } from '../frosset/byggeklosser.ts';
 import { innholdIForholdet } from '../spor/forhold/format.ts';
 import {
   forholdetISakslisten,
@@ -71,7 +70,6 @@ import { varselEtter3412KrevesIkke } from './gjeldende.ts';
 import {
   enighetensVirkning,
   harVarsel,
-  paaberopelseFor,
   kraveneErAvgjort,
   avsluttetAvTe,
   svarIkkeGodtatt,
@@ -119,7 +117,7 @@ export { forserbareDager };
 export { betingelsenVedVisning } from './slikdenvises.ts';
 export { datoVedFristkrav } from '../spor/frist/visning.ts';
 export { tilstandenIVederlaget } from '../spor/vederlag/utledning.ts';
-export { varsleneForVederlagskravet, virkningeneISvaret };
+export { varsleneForVederlagskravet };
 
 export type Statuskode =
   | 'kan_ikke_utledes'
@@ -180,12 +178,15 @@ export interface Visning {
   merknader: string[];
 }
 
-/** HF-U31, HF-U32 og OV-U155: senkningen gjelder leddets vilkår eller fristens lag. */
+/** HF-U31, HF-U32 og OV-U155: senkningen gjelder leddets vilkår eller vilkåret for dagene. */
 export type Senket = {
   gjelder: string;
   foer: number | null;
   naa: number | null;
-} & ({ lag: number } | Pick<Vederlagsledd, 'foererFram' | 'foererIkkeFram'>);
+} & (
+  | { ved: Fristrad['alternativer'][number]['ved'] }
+  | Pick<Vederlagsledd, 'foererFram' | 'foererIkkeFram'>
+);
 
 /**
  * HF-U29 punkt 8: det nye svaret senker beløp eller dager byggherren har godkjent. Visningen viser
@@ -557,27 +558,6 @@ const STATUS_FOR: Record<Saksbetegnelse, Statuskode> = {
   kravene_avgjort: 'alle_krav_avgjort',
 };
 
-/**
- * Lagene svaret på forholdet opptok foran sporet da brevet med `svar` ble sendt
- * (`Svarberegning.forholdssvaret`, OV-U32). 0 for forholdet selv.
- */
-export function forskyvningIBrevet(svar: Svar, u: Utledning): number {
-  const id = u.svar[svar.id].forholdssvaret;
-  if (id === null) return 0;
-  const kilde = u.svar[id].svar;
-  return lagFraForholdet(kilde);
-}
-
-/** Bare forholdet og fristen har lag som visningen kan sammenlikne (MM-U79). */
-function regelenErEndret(u: Utledning, spor: Spor, regler: Regelsett): boolean {
-  const g = slikDenVises(u).spor[spor].gjeldendeSvar;
-  if (!g || spor === 'vederlag') return false;
-  return ulikeVirkninger(
-    virkningeneISvaret(g),
-    virkninger(g, paaberopelseFor(g, u), regler, forskyvningIBrevet(g, u))
-  );
-}
-
 function dokumentet(u: Utledning, id: string): Dokument | undefined {
   for (const d of dokumenterI(u.journal)) if (d.id === id) return d;
   return undefined;
@@ -637,7 +617,8 @@ function etiketter(u: Utledning, spor: Spor, regler: Regelsett): string[] {
     if (s.gjeldendeKrav && s.subsidiaer.length) ut.push('subsidiaert');
   }
   if (akseptertEtterFristen(u, s.enighet)) ut.push('aksept_etter_akseptfristen');
-  if (regelenErEndret(u, spor, regler))
+  // VS-U167. Dagens regler lar alle innsigelsene i fristsvaret virke.
+  if (s.gjeldendeSvar?.beslutningsgrunnlag.uten_virkning?.length)
     ut.push(s.enighet ? 'regel_endret_etter_enighet' : 'regel_endret_etter_brevet');
   const varsel = visningI(spor).varseletikett(u, regler);
   if (varsel) ut.push(varsel);
@@ -679,7 +660,7 @@ export interface Sporssenkning {
 
 /**
  * HF-U29 punkt 8 for det gjeldende svaret i sporet, med HF-U30–HF-U33:
- * Sammenlikn leddene i hver kravpost og lagene i fristen med forrige svar på samme
+ * Sammenlikn leddene i hver kravpost og alternativene i fristen med forrige svar på samme
  * kravversjon. Ved ulikt antall sammenliknes første og siste. Manglende beløp regnes
  * som 0. Resultatet er `null` når ingenting er senket.
  */
@@ -694,6 +675,7 @@ export function senkningen(u: Utledning, spor: Spor): Senkning | null {
   const senket: Senket[] = [];
   const poster =
     spor === 'vederlag' ? new Map(svarenePaaKravpostene(ny).map((p) => [p.gjelder, p.ledd])) : null;
+  const frister = spor === 'frist' ? utregningIFristen(ny.utregning).frister : [];
   for (const [gjelder, gamle] of foer) {
     const nye = naa.get(gjelder) ?? [];
     const sammenliknet: [number, number | null, number | null][] =
@@ -707,7 +689,10 @@ export function senkningen(u: Utledning, spor: Spor): Senkning | null {
         if (poster) {
           const { foererFram, foererIkkeFram } = poster.get(gjelder)![plass]!;
           senket.push({ gjelder, foererFram, foererIkkeFram, foer, naa });
-        } else senket.push({ gjelder, lag: plass + 1, foer, naa });
+        } else {
+          const { ved } = frister.find((f) => f.gjelder === gjelder)!.alternativer[plass]!;
+          senket.push({ gjelder, ved, foer, naa });
+        }
       }
   }
   const justeringIkkeGodtatt = sporet.justeringIkkeGodtatt?.(ny, tidligere) ?? [];

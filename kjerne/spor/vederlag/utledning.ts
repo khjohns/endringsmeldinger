@@ -1,3 +1,6 @@
+import { utregningenFraStandpunktene } from './frysing.ts';
+import { Uforstaatt } from '../../format/skjema.ts';
+import { kravMedVarselendringer } from '../../format/varselendringer.ts';
 import { erFristvarsler } from '../../typer.ts';
 import { beloep } from '../../regler/beloep.ts';
 import { resultatAvBeloep } from '../../regler/vederlag.ts';
@@ -346,6 +349,14 @@ function kravpoststandpunktetStrider(
 
 /** Kontrollene i vederlaget, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`. */
 export const KONTROLLER_I_VEDERLAGET = {
+  utledSvar(s, krav, foer) {
+    const paaberopelse = alleKravene(foer, 'forhold').find((k) => k.id === s.paaberopelse);
+    const svarplikt = s.beslutningsgrunnlag.svarplikt_3412;
+    if (!krav || !paaberopelse || svarplikt === undefined)
+      throw new Uforstaatt('vederlagssvaret viser ikke til et krav og en påberopelse før svaret');
+    const grunnlag = kravMedVarselendringer(krav, brevene(foer));
+    return { ...s, ...utregningenFraStandpunktene(s, grunnlag, paaberopelse, svarplikt) };
+  },
   kravet: (k, tidligere, andre) =>
     kravposteneStrider(innholdIVederlaget(k), tidligere, true, andre),
   kravene: () => {},

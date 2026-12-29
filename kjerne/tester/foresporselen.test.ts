@@ -1,3 +1,4 @@
+import { standpunktetErSubsidiaert } from '../utledning/predikater.ts';
 /**
  * Forespørselen og svaret etter § 33.6.2 i brevene.
  * Saken i minnet er `sak()` i `brevsak.ts`.
@@ -247,11 +248,15 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       },
       { resultat: 'avslaatt', godkjent_dager: 0 }
     );
-    const b = (rad.data.svar as Data[])[0].beslutningsgrunnlag as Data;
-    expect(b.linje).toBe(
-      'Byggherrens standpunkt: prinsipalt varselet etter punkt\u00a033.4 kom for sent, subsidiært svaret på forespørselen etter punkt\u00a033.6.2 kom for sent, videre subsidiært fremdriften er hindret av forholdet (punkt\u00a033.1), ingen innsigelse om at kravet ble spesifisert for sent (punkt\u00a033.6.1), godkjent med 20 dager for frist Sluttfristen.'
-    );
-    expect((b.virkninger as Data[]).map((v) => v.lag)).toEqual([1, 2, 3, 3, 3]);
+    expect(s.u().spor.frist.gjeldendeSvar!.utregning.frister).toMatchObject([
+      {
+        innsigelser: [{ hjemmel: '33.4' }, { hjemmel: '33.6.2' }],
+        alternativer: [
+          { ved: 'tap', dager: 0 },
+          { ved: 'ellers', dager: 20 },
+        ],
+      },
+    ]);
     expect(
       laast(rad)
         .join('\n\n')
@@ -262,7 +267,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     ]);
   });
 
-  it('VG-A-01: beslutningslinja sier at svaret på forespørselen etter § 33.6.2 kom for sent, ikke «prekludert» (HF-U11, MM-U23)', () => {
+  it('VG-A-01: brevet sier at svaret på forespørselen etter § 33.6.2 kom for sent, ikke «prekludert» (HF-U11, MM-U23)', () => {
     const { s } = medForesporsel();
     s.send('TE', somSvar(s, FRISTKRAV));
     const rad = fristsvar(
@@ -274,9 +279,8 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       },
       { resultat: 'avslaatt', godkjent_dager: 0 }
     );
-    expect(((rad.data.svar as Data[])[0].beslutningsgrunnlag as Data).linje).toBe(
-      'Byggherrens standpunkt: prinsipalt svaret på forespørselen etter punkt\u00a033.6.2 kom for sent, subsidiært fremdriften er hindret av forholdet (punkt\u00a033.1), ingen innsigelse om at kravet ble spesifisert for sent (punkt\u00a033.6.1), godkjent med 20 dager for frist Sluttfristen.'
-    );
+    expect(laast(rad).join(' ')).toMatch(/33.6.2.*kom for sent/);
+    expect(laast(rad).join(' ')).not.toContain('prekludert');
   });
 
   it('KA-U86: etter innsigelsen etter § 33.6.2 alene er også en bekreftet hindring subsidiær', () => {
@@ -291,13 +295,13 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
           ? { resultat: 'godkjent', godkjent_dager: 20 }
           : { resultat: 'avslaatt', godkjent_dager: 0 }
       );
-      const b = (rad.data.svar as Data[])[0].beslutningsgrunnlag as Data;
-      return (b.virkninger as Data[]).map((v) => v.lag);
+      const sendt = s.u().spor.frist.gjeldendeSvar!;
+      expect(sendt.dokument).toBe(rad.event_id);
+      const hindring = sendt.standpunkter.find((p) => p.art === 'hindring')!;
+      return standpunktetErSubsidiaert(s.u(), 'frist', hindring.id);
     };
-    // Innsigelsen etter § 33.6.2, hindringen, spesifiseringen og dagene.
-    expect(lagene(false)).toEqual([1, 2, 2, 2]);
-    // Kontrollsak: svaret på forespørselen kom i tide, og hindringen står uten vilkår.
-    expect(lagene(true)).toEqual([1]);
+    expect(lagene(false)).toBe(true);
+    expect(lagene(true)).toBe(false);
   });
 
   it('et svar som gjør gjeldende at svaret på forespørselen etter § 33.6.2 kom for sent, godtas uten begrunnelse (KA-U46 punkt 1, VS-U17)', () => {
@@ -323,7 +327,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     ).toBeNull();
   });
 
-  it('VG-A-01: en beslutningslinje frosset før #1302 leses med den gamle ordlyden (MM-U9)', () => {
+  it('VG-A-01: den frosne brevteksten leses med samme ordlyd (MM-U9)', () => {
     const { s } = medForesporsel();
     s.send('TE', somSvar(s, FRISTKRAV));
     const rad = fristsvar(
@@ -335,15 +339,15 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       },
       { resultat: 'avslaatt', godkjent_dager: 0 }
     );
-    // Linja slik kjernen frøs den før #1302. Kjernen regner den ikke ut på nytt.
-    const gammel =
-      'Byggherrens standpunkt: prinsipalt prekludert (§ 33.4), subsidiært godkjent med 20 dager.';
-    ((rad.data.svar as Data[])[0].beslutningsgrunnlag as Data).linje = gammel;
-    const lest = lesJournal(s.journal, KJERNE.leserformat).find((h) => h.id === rad.event_id)!;
-    expect(lest.art === 'dokument' && lest.dokument.svar![0].beslutningsgrunnlag.linje).toBe(
-      gammel
-    );
-    expect(s.u().spor.frist.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(gammel);
+    const gammel = structuredClone(rad.data.brevtekst);
+    expect(gammel).toBeDefined();
+    expect(s.u().spor.frist.gjeldendeSvar!.utregning.frister).toMatchObject([
+      { godkjent_dager: 0 },
+    ]);
+    expect(lesJournal(s.journal, KJERNE.leserformat).at(-1)).toMatchObject({
+      art: 'dokument',
+      dokument: { brevtekst: gammel },
+    });
   });
 
   it('kravet som svarer på forespørselen, sier det (LV-U18 setning 3), og byggherren kan påberope punkt 33.6.1 (VS-U154)', () => {
@@ -548,16 +552,14 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
         standpunkter.filter((x) => x.hjemmel === '33.6.2'),
         'ett standpunkt etter § 33.6.2 (VS-U88 punkt 8)'
       ).toHaveLength(1);
-      const grunnlag = svaret.beslutningsgrunnlag as Data;
-      expect(grunnlag.uten_virkning).toContain(p.id);
-      expect(grunnlag.virkninger, 'ingen lag fra standpunktet').toHaveLength(1);
       expect(svaret).not.toHaveProperty('utregning');
       expect(s.u().spor.frist.gjeldendeSvar!.utregning).toEqual({
         frister: [
           expect.objectContaining({
             resultat: 'godkjent',
             godkjent_dager: 20,
-            lag: [{ lag: 1, dager: 20 }],
+            innsigelser: [],
+            alternativer: [{ ved: 'ellers', dager: 20 }],
           }),
         ],
       });
@@ -580,10 +582,9 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       );
       const svaret = (rad.data.svar as Data[])[0];
       const r = (svaret.standpunkter as Data[]).find((x) => x.hjemmel === '33.6.2')!;
-      expect((svaret.beslutningsgrunnlag as Data).virkninger).toContainEqual({
-        standpunkt: r.id,
-        lag: 1,
-      });
+      expect(s.u().spor.frist.gjeldendeSvar!.utregning.frister).toMatchObject([
+        { innsigelser: [{ id: r.id }] },
+      ]);
       expect(svaret).not.toHaveProperty('utregning');
       expect(
         (s.u().spor.frist.gjeldendeSvar!.utregning as { frister: Data[] }).frister[0].resultat
@@ -615,10 +616,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
         const svaret = (rad.data.svar as Data[])[0];
         const p = (svaret.standpunkter as Data[]).find((x) => x.hjemmel === '33.6.2');
         expect(p, 'svaret har standpunktet etter § 33.6.2').toBeDefined();
-        expect((svaret.beslutningsgrunnlag as Data).virkninger).toContainEqual({
-          standpunkt: p!.id,
-          lag: 2,
-        });
+        expect(standpunktetErSubsidiaert(s.u(), 'frist', p!.id as string)).toBe(true);
         const punktene = laast(rad);
         expect(punktene[1]).toMatch(/^2 Varsel om fristforlengelse\n\nVarselet /);
         expect(punktene[2]).toBe(

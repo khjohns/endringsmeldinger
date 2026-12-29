@@ -264,7 +264,7 @@ export function gaarTilGodkjenning(
 
 /**
  * Saken utledet med raden kommandoen ville gitt, uten å lagre den, eller `null` når kjernen
- * avviser kommandoen. Skjemaet leser lagene i svaret herfra, som brevet gjør (#1261).
+ * avviser kommandoen. Skjemaet leser vilkårene i svaret herfra, som brevet gjør (#1261).
  * `vedlegg` er vedleggene kommandoen viser til, som i `brevFor`.
  */
 export function utledetMed(

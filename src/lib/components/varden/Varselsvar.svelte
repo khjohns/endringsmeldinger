@@ -46,7 +46,7 @@
     type Varselsvalg,
   } from './kommandoer';
   import { brevMedUtsagn, brevene, brevet, standpunktene } from './lesing';
-  import type { Innsigelsen } from './svarlagene';
+  import type { Innsigelsen } from './svarvilkaar';
   import {
     manglene,
     medHenvisningen,
@@ -166,7 +166,7 @@
         )
       : nyeStandpunkter
   );
-  // KA-U64: standpunktet etter § 34.4 har ikke noe lag.
+  // KA-U64: standpunktet etter § 34.4 står uten vilkår.
   const gjelderHvis = (art: 'rettidighet' | 'justering' | 'spesifisering'): Innsigelsen[] =>
     hjemmel === '34.4'
       ? []
@@ -183,12 +183,11 @@
 
   const linjer = $derived(
     nyeStandpunkter.map((l) => {
-      // OV-U32: lagene svaret på forholdet opptar, står foran, i punktet «Forholdet».
+      // OV-U32: grunnene fra svaret på forholdet står foran, i punktet «Forholdet».
       if ('grunn' in l)
         return {
           punkt: FORHOLDET,
           tekst: grunntekst(l.grunn, true, l.brev),
-          ...('lag' in l ? { lag: l.lag } : {}),
           vilkaar: l.vilkaar,
           heller: l.heller,
         };
@@ -196,7 +195,6 @@
       return {
         punkt: s.art === 'justering' ? 'justering' : varselpunkt,
         tekst: oppgivelsen(s, innsigelsene) ?? standpunkttekst(s, true),
-        ...('lag' in l ? { lag: l.lag } : {}),
         vilkaar: l.vilkaar,
         heller: l.heller,
       };

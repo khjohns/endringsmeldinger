@@ -14,7 +14,7 @@ import {
   type Forholdstilfelle,
 } from '#kjerne/spor/forhold/tekst.ts';
 import type { Brevref, Brevinnholdet, Standpunktet } from '../lesing';
-import type { Innsigelsen } from '../svarlagene';
+import type { Innsigelsen } from '../svarvilkaar';
 import { FEILET_VED_VARSELET, innsigelsesordene, SKJEMA } from './svaret';
 import { brevref, formnavn, metodenavn, oppgjoersformEtter } from './felles';
 import { punkt, haerdet } from './format';
@@ -95,8 +95,8 @@ function leselinjeneIPosten(
   innsigelsenStaar: boolean | MenerOmVarselet = false,
   gjelderIkke: string | null = null
 ): Leselinje[] {
-  // Vilkåret står én gang for standpunktene i samme lag (#2182), med innsigelsene som rammer
-  // kravposten (`vilkaaretFor`). Bare et vilkår etter et annet for posten sier «heller ikke»
+  // Vilkåret står én gang for standpunkter med samme vilkår (#2182), med innsigelsene som rammer
+  // kravposten (`standpunkteneMedVilkaar`). Bare et vilkår etter et annet for posten sier «heller ikke»
   // (#2280).
   let forrige: Innsigelsen[] | undefined;
   let vist = false;
@@ -124,7 +124,7 @@ function leselinjeneIPosten(
  * standpunktet gjelder, når kravet har flere (KA-U57). `etterLeddsetning` gir verbet før
  * subjektet, for en setning som begynner med en leddsetning: «…, legger byggherren til grunn …».
  * Det gjelder standpunktene som begynner med parten. Beløpet og dagene begynner med posten
- * («Fristforlengelse: …») og har eget lag, så de står aldri etter en leddsetning (`FRISTEN.utenLag`).
+ * («Fristforlengelse: …») og står aldri etter en leddsetning (`FRISTEN.standpunkt`).
  */
 function standpunkttekstMedVanligeMellomrom(
   s: Standpunkt,
@@ -272,28 +272,17 @@ export function iSvaretPaaForholdet(
 
 export const utsagnet = ([verb, resten]: Utsagnet) => `${verb} ${resten}`;
 
-/** Utsagnet i en rad med laget først, som «subsidiært er byggherren enig …», uten punktum. */
-const medLaget = (lag: string | null, u: Utsagnet) =>
-  lag ? `${lag} ${u[0]} byggherren ${u[1]}` : `byggherren ${utsagnet(u)}`;
-
-/** Radene i svaret som statuslinjen og roten i «Tilknyttede krav» sier (oppdragsgiver 15.11 i #2038: «B»). */
-function radeneSomSies(rader: Brevinnholdet['standpunkter']): Brevinnholdet['standpunkter'] {
-  const begge = rader.some(
-    (r) => r.lag || (r.standpunkt.art === 'rettidighet' && !r.standpunkt.iTide)
-  );
-  return begge ? rader : rader.filter((r) => r.standpunkt.art === 'forhold');
-}
-
-/**
- * Hver rad som en setning uten punktum. Den første står uten «prinsipalt», fordi resten sier
- * laget sitt.
- */
+/** Radene i statuslinjen og roten i «Tilknyttede krav» (#2038). */
 export const setningene = (rader: Brevinnholdet['standpunkter']): string[] =>
-  radeneSomSies(rader).map((r, i) => {
-    const u = iSvaretPaaForholdet(r.standpunkt, null, r.ordene);
-    if (!u) return standpunkttekst(r.standpunkt, false);
-    return medLaget(i === 0 && r.lag === 'prinsipalt' ? null : r.lag, u);
-  });
+  rader
+    .filter(({ standpunkt: s }) => s.art !== 'rettidighet' || !s.iTide)
+    .map((r) => {
+      const u = iSvaretPaaForholdet(r.standpunkt, null, r.ordene);
+      if (!u) return standpunkttekst(r.standpunkt, false);
+      return r.vilkaar?.length
+        ? `subsidiært ${u[0]} byggherren ${u[1]}`
+        : `byggherren ${utsagnet(u)}`;
+    });
 
 export const leselinjeneMedVilkaar = haerdet(leselinjeneIPosten);
 export const leselinjene = (...x: Parameters<typeof leselinjeneMedVilkaar>): string[] =>

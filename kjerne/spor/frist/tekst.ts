@@ -1,9 +1,3 @@
-/**
- * Sammensetningen av krav, svar og linjen for byggherrens standpunkt i fristsporet.
- * `frosset/brevtekst.ts` slår opp her gjennom `BREVTEKST` og `I_SPORENE`, og
- * `frosset/linje.ts` gjennom `LINJE` (#1783).
- */
-
 import {
   erSvarPaaVarselet,
   innsigelsenFoer,
@@ -25,17 +19,15 @@ import {
   ledd,
   standpunktsledd,
 } from '../../frosset/blankettdeler.ts';
-import { virkningeneISvaret, standpunktet, virkningen } from '../../frosset/byggeklosser.ts';
-import type { Sporslinje } from '../../frosset/linje.ts';
 import { endringsteksten, staarSomFoer } from '../../frosset/oppgjoerstekst.ts';
 import { dageneBlir, dageneEtterSvaret } from '../../utledning/oppgjoeret.ts';
 import { svareneTil } from '../../utledning/foresporsler.ts';
 import { FORHOLDET } from '../../frosset/tekst.ts';
 import { bestemmelsen } from '../../format/blanketten.ts';
-import { Uforstaatt } from '../../format/skjema.ts';
 import {
   betegnelsen,
   dagsvarene,
+  vilkaarForFriststandpunkt,
   fristnoekkel,
   hindringenEtter,
   innholdIFristen,
@@ -58,7 +50,6 @@ import {
   FRISTEN_I_BLANKETTEN as BLANKETT,
   fristMedDager,
   FRISTKRAVETS_ORDLYD,
-  FRISTLINJENS_ORDLYD,
   FRISTSVARETS_ORDLYD,
   type OmtaltFrist,
 } from './ordlyd.ts';
@@ -70,10 +61,6 @@ function fristenI(krav: Krav, gjelder: string): FristIKravet {
   if (!f) throw new KanIkkeUttrykkes(`kravet har ikke fristen ${gjelder}`);
   return f;
 }
-
-/** Dagene byggherren måtte forstå for én frist, med fristens betegnelse (VS-U4). */
-const maatteForstaaForFristen = (krav: Krav, frist: string, antall: number): string =>
-  fristMedDager(betegnelsen(fristenI(krav, frist)), antall);
 
 /** Fristene og dagene i kravet, som brevet omtaler kravet med i trekket (KA-U22). */
 const fristeneMedDager = (krav: Krav): string =>
@@ -163,97 +150,6 @@ export const BREVTEKSTEN_I_FRISTEN = {
   enigI: FRISTSVARETS_ORDLYD.enigI,
   trukket: fristeneMedDager,
 } satisfies Kravsporsbrevtekst;
-
-/**
- * Kravet svaret gjelder, med fristene `frister`. Et fristsvar uten kjent krav, eller med en frist
- * kravet ikke har, kan ikke leses (MM-U2).
- */
-function kravetMedFristene(kravet: Krav | null | undefined, frister: string[]): Krav {
-  if (!kravet) throw new Uforstaatt('fristsvaret gjelder et krav som ikke er kjent');
-  const ider = new Set(innholdIFristen(kravet).frister.map((f) => f.id));
-  const ukjent = frister.find((f) => !ider.has(f));
-  if (ukjent !== undefined) throw new Uforstaatt(`kravet har ikke fristen ${ukjent}`);
-  return kravet;
-}
-
-export const LINJEN_I_FRISTEN = {
-  grunner: (svar, paaberopelse, kravet) => {
-    const hindring = standpunktet(svar, 'hindring');
-    const spesifisert = standpunktet(svar, 'spesifisering');
-    const maatte = svar.standpunkter.flatMap((p) =>
-      p.art === 'dager' && p.dagerMaatteForstaa !== undefined
-        ? [{ frist: p.gjelder, dager: p.dagerMaatteForstaa }]
-        : []
-    );
-    const medDager = maatte.flatMap(({ frist, dager: n }) => (n ? [{ frist, dager: n }] : []));
-    const krav = () =>
-      kravetMedFristene(
-        kravet,
-        maatte.map((m) => m.frist)
-      );
-    const maatteForstaa = svaretGjelderFristvarselet(svar)
-      ? FRISTLINJENS_ORDLYD.spesifisertForSent
-      : medDager.length
-        ? FRISTLINJENS_ORDLYD.spesifisertForSentMedDager(
-            medDager.map((m) => maatteForstaaForFristen(krav(), m.frist, m.dager))
-          )
-        : FRISTLINJENS_ORDLYD.spesifisertForSentUtenDager;
-    return {
-      // KA-U81: som brevteksten nevner linjen begge vilkårene.
-      hindring: hindring?.oppfylt
-        ? FRISTLINJENS_ORDLYD.medHindring(hindringenEtter(paaberopelse))
-        : FRISTLINJENS_ORDLYD.utenHindring(hindringenEtter(paaberopelse)),
-      // Bare fristene med dager, med fristens betegnelse som i brevteksten (#1931).
-      spesifisering: spesifisert?.iTide ? FRISTLINJENS_ORDLYD.spesifisertITide : maatteForstaa,
-    };
-  },
-  // Hvert ledd for dagene nevner fristen, også når kravet har én frist (#1943).
-  ledd: (svar, v, kravet) => {
-    // Eget varselsvar uten innsigelse eller med «ikke et svar» har ingen dagvirkning.
-    if (svaretGjelderFristvarselet(svar))
-      return svar.standpunkter.flatMap((p) => {
-        const tekst =
-          p.art === 'ikke_svar'
-            ? FRISTLINJENS_ORDLYD.ikkeSvar
-            : p.art === 'spesifisering' && p.iTide
-              ? FRISTLINJENS_ORDLYD.spesifisertITide
-              : p.art === 'rettidighet' && p.iTide
-                ? p.hjemmel === '33.6.2'
-                  ? FRISTLINJENS_ORDLYD.svarITide
-                  : FRISTLINJENS_ORDLYD.varseletKomITide
-                : null;
-        return tekst ? [{ tekst, virkning: virkningen(v, p.id) }] : [];
-      });
-    const dagene = svar.standpunkter.filter((d) => d.art === 'dager');
-    if (!dagene.length) return [];
-    const krav = kravetMedFristene(
-      kravet,
-      dagene.map((d) => d.gjelder)
-    );
-    return dagene.flatMap((d, i) => {
-      const rad = utregningIFristen(svar.utregning).frister[i]!;
-      const frist = betegnelsen(fristenI(krav, d.gjelder));
-      const tap = d.hvisTapt !== undefined && rad.innsigelser.find((p) => p.art === 'rettidighet');
-      return [
-        ...(tap
-          ? [
-              {
-                tekst: FRISTLINJENS_ORDLYD.godkjent(frist, rad.godkjent_dager),
-                virkning: virkningen(v, tap.id),
-              },
-            ]
-          : []),
-        {
-          tekst:
-            (rad.subsidiaert_resultat ?? rad.resultat) === 'avslaatt'
-              ? FRISTLINJENS_ORDLYD.avslaatt(frist)
-              : FRISTLINJENS_ORDLYD.godkjent(frist, d.vurdert),
-          virkning: virkningen(v, d.id),
-        },
-      ];
-    });
-  },
-} satisfies Sporslinje;
 
 // ---------- Blanketten (#3163) ----------
 
@@ -578,19 +474,24 @@ function omRettidigheten(
                   : '33.6.2'
             ),
           }),
-      ubetinget: erUbetinget(s, p),
+      ubetinget: erUbetinget(s, p, b),
     },
   ];
 }
 
 /** Ingen innsigelse i svaret rammer standpunktet (OV-U32, LV-U107). */
-const erUbetinget = (s: Svar, p: Standpunkt): boolean =>
-  virkningen(virkningeneISvaret(s), p.id) === 'uten_virkning';
+const erUbetinget = (s: Svar, p: Standpunkt, b: Blankettbygger): boolean =>
+  vilkaarForFriststandpunkt(
+    s.standpunkter,
+    p,
+    b.forholdet.length > 0,
+    s.beslutningsgrunnlag.uten_virkning
+  ) === null;
 
 /** Standpunktene som gjelder hele kravet, i rekkefølgen i svaret (VS-U88 punkt 16). */
 function vilkaarene(s: Svar, b: Blankettbygger): Vilkaarsdel[] {
   return s.standpunkter.flatMap((p): Vilkaarsdel[] => {
-    const ubetinget = erUbetinget(s, p);
+    const ubetinget = erUbetinget(s, p, b);
     switch (p.art) {
       case 'rettidighet':
         return omRettidigheten(s, p, b);

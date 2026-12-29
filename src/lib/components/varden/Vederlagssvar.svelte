@@ -684,7 +684,7 @@
 <Svarskjema
   forbeholdFoldet
   {onforholdet}
-  lagfeil={skjemaet === null}
+  skjemafeil={skjemaet === null}
   {kjernesak}
   {u}
   spor="vederlag"

@@ -281,7 +281,7 @@ describe('svaret på varselet etter punkt 34.3.3 som står alene (VS-U146 V7, VS
 });
 
 describe('svaret på varselet etter et avslag av forholdet (OV-U32, VS-U4)', () => {
-  it('panelet har punktet «Forholdet» foran, og lagene etter det, som brevet', async () => {
+  it('panelet har punktet «Forholdet» foran vilkårene, som brevet', async () => {
     const g = utledJournal(medGrunnlag, KJERNE).spor.forhold.gjeldendeKrav!.id;
     const avslaatt = skrevet(medGrunnlag, 'BH', {
       type: 'brev',
@@ -1189,9 +1189,12 @@ describe('svaret på varselet om fristforlengelse etter punkt 33.4 som står ale
       expect(brevteksten(nytt[0]!)).not.toMatch(/tapt|tapes|godkjenner/);
       const lest = utledJournal(skrevet(medInnsigelse, 'BH', nytt[0]!.kommando), KJERNE);
       expect(lest.spor.frist.gjeldendeSvar).toBeNull();
-      expect(lest.spor.frist.svarPaaVarsler.at(-1)?.beslutningsgrunnlag.virkninger).toMatchObject([
-        { virkning: 'uten_virkning' },
-      ]);
+      const merknaden = lest.spor.frist.svarPaaVarsler.at(-1)!;
+      expect(merknaden.standpunkter).toMatchObject([{ art: 'ikke_svar' }]);
+      expect(merknaden.utregning).toEqual({});
+      expect(merknaden.akseptfrist).toBeNull();
+      expect(merknaden.beslutningsgrunnlag.sammenfall).toBe(false);
+      expect(merknaden.beslutningsgrunnlag).not.toHaveProperty('godkjenner_hele_kravet');
     });
 
     it('BF-50: totalentreprenøren ser merknaden i svarbrevet uten dagtall, tap eller svarfrist på et krav (VS-U95, VS-U146 punkt 16)', async () => {

@@ -4,6 +4,7 @@
  * (`KONTROLLER_I_FORHOLDET`, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`, #1783).
  */
 
+import { innsigelserAaSvarePaa } from '../../utledning/innsigelser.ts';
 import { dokumenterI, registrertDato } from '../../format/leser.ts';
 import { standpunktet } from '../../frosset/byggeklosser.ts';
 import { enighetenOm } from '../../utledning/aksepten.ts';
@@ -34,17 +35,33 @@ import type {
   Varselsted,
 } from '../../typer.ts';
 import {
+  rettidighetEtter322,
   datoenIPaaberopelsen,
   innholdIForholdet,
   varseloppslag,
   type KjentVarsel,
   stedet,
-  varsleneEtter,
+  ordnedeVarsler,
+  varselkilder,
 } from './format.ts';
 import { endringsordrenI, forholdetErAvklart, preklusjonPaaberopt } from './frysing.ts';
 
 /** Kontrollene i forholdet, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`. */
 export const KONTROLLER_I_FORHOLDET = {
+  utledSvar(s, krav, foer) {
+    const gjelder = varseletForForholdssvaret(foer, krav) ?? s.gjelder;
+    const omVarselet = standpunktet(s, 'rettidighet');
+    if (omVarselet) {
+      if (omVarselet.gjelder === gjelder) return s;
+      // Et enkeltbrev kan være lest uten journalen foran (blant annet ved sending).
+      return {
+        ...s,
+        standpunkter: s.standpunkter.map((p) => (p === omVarselet ? { ...p, gjelder } : p)),
+      };
+    }
+    if (!frafallerInnsigelsen(foer, s.gjelder)) return s;
+    return { ...s, standpunkter: [rettidighetEtter322(s.id, gjelder), ...s.standpunkter] };
+  },
   kravet: () => null,
   kravene: () => {},
   svaret: () => {},
@@ -58,7 +75,6 @@ export const KONTROLLER_I_FORHOLDET = {
   saken: () => {},
 } satisfies Sporskontroller;
 
-import { elementetMedVarselet } from '../../utledning/varselendringer.ts';
 export { avvikIVarslene } from '../../utledning/varselendringer.ts';
 
 /** Brevene i saken, i rekkefølgen i journalen. */
@@ -178,20 +194,11 @@ export function varselendringene(
   ];
 }
 
-/**
- * Varslene påberopelsen `krav` bygger på, det som ble sendt først, først. Samme dag avgjør rekkefølgen i
- * journalen (OV-U104). Et bytte og en rettet dato er med (VS-U146 punkt 11). Et dokument har ingen plass i den når utfallet utledes, så det står foran brevene.
- */
 export function varsleneEtterDato(
   u: Utledning,
   krav: Pick<Krav, 'id' | 'varsler'> | null | undefined
 ): VarselIPaaberopelsen[] {
-  const rekken = u.journal.map((h) => h.id);
-  const plassen = (v: VarselIPaaberopelsen) =>
-    'dokument' in v.henvisning ? -1 : rekken.indexOf(v.henvisning.hendelse);
-  return [...varsleneEtter(krav ?? {}, brevene(u))].sort(
-    (a, b) => a.henvisning.dato.localeCompare(b.henvisning.dato) || plassen(a) - plassen(b)
-  );
+  return ordnedeVarsler(brevene(u), krav);
 }
 
 /**
@@ -204,15 +211,18 @@ export function varsleneForForholdssvaret(
   u: Utledning,
   krav: Pick<Krav, 'id' | 'varsler'> | null | undefined
 ): string[] {
-  const varslene = varsleneEtterDato(u, krav)
-    .map((v) => elementetMedVarselet(v, u)?.id ?? v.id)
-    .filter((id) => u.bortfall[id]?.art !== 'trekk' || u.bortfall[id].spor !== 'forhold');
+  const varslene = varselkilder(brevene(u), krav).filter(
+    (id) => u.bortfall[id]?.art !== 'trekk' || u.bortfall[id].spor !== 'forhold'
+  );
   if (varslene.length) return varslene;
   const foerste = varseletFoerBrevet(u, '32.2');
   return foerste ? [foerste] : [];
 }
 
-/** Den tolkede formen har plass til det første varselet. */
+/* VS-U146 punkt 12. Et nytt svar uten innsigelsen frafaller den også etter retting av varselet. */
+export const frafallerInnsigelsen = (u: Utledning, gjelder: string) =>
+  innsigelserAaSvarePaa(u, 'forhold', gjelder).length > 0;
+
 export function varseletForForholdssvaret(
   u: Utledning,
   krav: Pick<Krav, 'id' | 'varsler'> | null | undefined
@@ -300,10 +310,7 @@ export function sisteDatoopplysning(
 }
 
 /**
- * GR-U3, GR-U9: svaret frafaller pålegget etter § 32.3 c, og frafallet er svarets
- * prinsipale standpunkt. Kommandoene avviser et frafall sammen med en påberopelse
- * etter § 32.2 som har virkning (#235), så et svar fra appen som frafaller, har alltid
- * frafallet prinsipalt (#562).
+ * GR-U3, GR-U9 og VS-U167. Bare et prinsipalt frafall etter § 32.3 c avklarer forholdet.
  */
 export const frafaller = (s: Svar): boolean =>
   !preklusjonPaaberopt(s) && standpunktet(s, 'forhold')?.resultat === 'paalegg_frafalt';

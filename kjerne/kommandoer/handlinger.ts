@@ -183,7 +183,7 @@ type Nyttsvargrunn = 'innsigelse' | 'uten_tall' | 'blir_null' | 'forbehold' | 's
 
 /** Det som er sporets eget i veien til enighet (`veienEtterSvaret`). */
 export interface Sporsenighetsvei {
-  /** Beløpet eller dagene byggherren godkjente for hver post, ett tall per ledd eller lag. */
+  /** Beløpet eller dagene byggherren godkjente for hver post, ett tall per ledd eller alternativ. */
   tallene: (utregning: Record<string, unknown>) => ReadonlyMap<string, readonly (number | null)[]>;
   /** Byggherren har en innsigelse, for eksempel at varselet kom for sent. */
   innsigelse: (s: Standpunkt, svar: Svar) => boolean;

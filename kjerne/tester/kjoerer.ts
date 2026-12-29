@@ -34,6 +34,7 @@ import { kraveneErAvgjort } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { kanInngaaIEo } from '../utledning/predikater.ts';
 import { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
+import { utregningIFristen, vilkaarForFriststandpunkt } from '../spor/frist/format.ts';
 import { forlengelseneISaken } from '../spor/frist/utledning.ts';
 import { forseringKanVelges, visning } from '../utledning/visning.ts';
 import { svarenePaaKravpostene, vederlagsvarsleneI } from '../spor/vederlag/format.ts';
@@ -890,8 +891,31 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
       return grunnerFraForholdet(svaretSomSendt());
     case 'vederlagsoppgjoer':
       return vederlagsoppgjoer(svaretSomSendt());
-    case 'virkning':
-      return svar().virkninger?.find((p) => p.art === hale[1])?.virkning ?? null;
+    // LV-U107, OV-U32. Null er et eget utsagn, [] et standpunkt uten forutgående
+    // innsigelser i fristen. Bruk bare svaret på forholdet som gjaldt da brevet ble sendt.
+    case 'fristvilkaar': {
+      const { svar: s, forholdssvaret } = svar();
+      const forhold = forholdssvaret && u.svar[forholdssvaret]!.svar;
+      const avvist = !!forhold && grunnerFraForholdet(forhold).length > 0;
+      return s.standpunkter
+        .filter((p) => p.art === hale[1])
+        .map((p) => {
+          const foran = vilkaarForFriststandpunkt(
+            s.standpunkter,
+            p,
+            avvist,
+            s.beslutningsgrunnlag.uten_virkning
+          );
+          return foran?.map((x) => ('hjemmel' in x ? x.hjemmel : x.art)) ?? null;
+        });
+    }
+    // VS-U163 punkt 6. Faktiske vilkår og dager for hver frist i kravets rekkefølge.
+    case 'fristutfall':
+      return utregningIFristen(svaretSomSendt().utregning).frister.map((f) => ({
+        innsigelser: f.innsigelser.map((x) => ('hjemmel' in x ? x.hjemmel : x.art)),
+        alternativer: f.alternativer,
+        godkjent: f.godkjent_dager,
+      }));
     case 'annet_varsel':
       return fjernet(sti);
     case 'beslutningsgrunnlag':
@@ -913,10 +937,8 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
       if (felt === 'utfall' && hale[2] === 'dager')
         return e.grunnlag.utfall.frister?.[0]?.dager ?? null;
       if (felt === 'utfall') return e.grunnlag.utfall[hale[2] as 'beloep'] ?? null;
-      if (felt === 'virkning' && hale.length === 3)
-        return e.grunnlag.virkninger?.find((p) => p.art === hale[2])?.virkning ?? null;
       if (felt === 'svar' || felt === 'kilde' || felt === 'regelversjon') return e.grunnlag[felt];
-      if (felt === 'virkning') return enighetenVises(u, hale[0] as 'forhold');
+      if (felt === 'virkning' && hale.length === 2) return enighetenVises(u, hale[0] as 'forhold');
       return e[felt as 'holder'];
     }
     // OV-U110: svarene med en registrert enighet som ikke er det gjeldende svaret.

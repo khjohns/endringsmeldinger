@@ -5,7 +5,7 @@
   forhåndsvalgt (U-14), unntatt innsigelsen mot varselet som står (VS-U96 punkt 34). Varselet,
   forespørselen, hindringen og spesifiseringen besvares én gang for hele kravet, og dagene for
   hver frist (KA-U74, KA-U80). Kommandoen bygges i `fristsvar.ts`, og
-  kjernen regner resultatet og lagene, lager brevet og avviser det den ikke godtar. Et svar lagt
+  kjernen regner resultatet og vilkårene, lager brevet og avviser det den ikke godtar. Et svar lagt
   til (OV-U80, OV-U98) gjelder kravversjonen og påberopelsen på dagen det ble sendt (D-7 i BF-49).
 -->
 <script lang="ts">
@@ -294,41 +294,41 @@
   // Revisjonen av det gjeldende svaret når skjemaet er et nytt svar (HF-U29, G-8 i BF-46).
   const utkast = $derived(somNyttSvar(brevutkast, valg.erstatter));
   const etter = $derived(kjernesak.forhaandsvist(utkast));
-  // OV-U33: lagene står også før spørsmålene er besvart (`lagIFristen`).
-  const lagene = $derived(kjernesak.lagForUtkastet(brevutkast.svar[0], 'frist'));
-  const foersteSporsmaal = $derived(lagene?.ubesvart[0]?.spoersmaal);
+  // OV-U33: vilkårene står også før spørsmålene er besvart (`fristskjema`).
+  const skjemaet = $derived(kjernesak.skjemaForUtkastet(brevutkast.svar[0], 'frist'));
+  const foersteSporsmaal = $derived(skjemaet?.ubesvart[0]?.spoersmaal);
   const foerstePunkt = $derived(
-    lagene?.ubesvart[0]?.gjelder ?? fristpunktForSpoersmaal(foersteSporsmaal)
+    skjemaet?.ubesvart[0]?.gjelder ?? fristpunktForSpoersmaal(foersteSporsmaal)
   );
   const temaene = $derived(svarpunkteneIFristen(krav));
   const begrunnelserISkjemaet = $derived(
     begrunnelserForTemaene(
       temaene.filter((tema) => tema.punkt !== FORHOLDET),
       (punkt) => {
-        if (!lagene || utenforBrevet(lagene, punkt)) return false;
+        if (!skjemaet || utenforBrevet(skjemaet, punkt)) return false;
         const spoersmaal = fristspoersmaalForPunkt(punkt);
         if (spoersmaal)
           return (
-            stilt(lagene, spoersmaal) &&
-            !ubesvart(lagene, spoersmaal) &&
-            !ugyldig(lagene, spoersmaal)
+            stilt(skjemaet, spoersmaal) &&
+            !ubesvart(skjemaet, spoersmaal) &&
+            !ugyldig(skjemaet, spoersmaal)
           );
         return (
-          stilt(lagene, 'dager', punkt) &&
-          !lagene.ubesvart.some((p) => p.gjelder === punkt) &&
-          !lagene.ugyldig.some((p) => p.gjelder === punkt)
+          stilt(skjemaet, 'dager', punkt) &&
+          !skjemaet.ubesvart.some((p) => p.gjelder === punkt) &&
+          !skjemaet.ugyldig.some((p) => p.gjelder === punkt)
         );
       }
     )
   );
-  type Lagene = NonNullable<typeof lagene>['standpunkter'][number];
-  const forutsetninger = (passer: (x: Lagene) => boolean): Forutsetning[] =>
-    lagene?.standpunkter.find(passer)?.forutsetninger ?? [];
+  type Skjemastandpunkt = NonNullable<typeof skjemaet>['standpunkter'][number];
+  const forutsetninger = (passer: (x: Skjemastandpunkt) => boolean): Forutsetning[] =>
+    skjemaet?.standpunkter.find(passer)?.forutsetninger ?? [];
   const forDagene = (id: string) => forutsetninger((x) => x.art === 'dager' && x.gjelder === id);
   const grunnene = $derived(frister[0] ? forDagene(frister[0].id).filter((f) => 'grunn' in f) : []);
   // Spørsmålet står bare når kjernen stiller det (`stilt`), og et svar som står fra før, sendes
   // ikke (#2158).
-  const spesifiseringen = $derived(stilt(lagene, 'spesifisert_krav_ok'));
+  const spesifiseringen = $derived(stilt(skjemaet, 'spesifisert_krav_ok'));
   $effect.pre(() => {
     if (!spesifiseringen) valg.spesifisertITide = null;
   });
@@ -360,23 +360,23 @@
     const flyttet = s.felt.getBoundingClientRect().top - s.topp;
     if (flyttet) window.scrollBy(0, flyttet);
   };
-  const hindringslagene = $derived(forutsetninger((x) => x.art === 'hindring'));
-  const spesifiseringslagene = $derived(forutsetninger((x) => x.art === 'spesifisering'));
-  const foresporselslagene = $derived(
+  const forHindringen = $derived(forutsetninger((x) => x.art === 'hindring'));
+  const forSpesifiseringen = $derived(forutsetninger((x) => x.art === 'spesifisering'));
+  const forForesporselen = $derived(
     forutsetninger(
       (x) => x.art === 'ikke_svar' || (x.art === 'rettidighet' && x.hjemmel === '33.6.2')
     )
   );
   const svareneUnderErSubsidiaere = (
     innsigelse: Exclude<Forutsetning, { grunn: unknown }>['innsigelse']
-  ) => rammerSvarUnder(lagene, erInnsigelsen(innsigelse));
+  ) => rammerSvarUnder(skjemaet, erInnsigelsen(innsigelse));
   const grunnlagsbrev = $derived.by(() => {
     const g = svaretPaaForholdet(u);
     return g ? brevet(u, g.dokument) : null;
   });
   const nyttSvar = $derived(nyttSvarIUtkastet(u, etter, 'frist'));
   const fristen = (id: string) => frister.find((f) => f.id === id);
-  // Standpunktene i svaret slik kjernen forhåndsviser det, med laget brevet gir dem.
+  // Standpunktene i svaret slik kjernen forhåndsviser det, med vilkårene i brevet.
   const nyeStandpunkter = $derived(nyttSvar ? standpunktene(nyttSvar, etter!) : []);
   const oppgittI = (s: Standpunkt) =>
     s.art === 'spesifisering'
@@ -386,17 +386,17 @@
         : null;
   const rader = $derived(nyttSvar ? utregningIFristen(nyttSvar.utregning).frister : []);
   const raden = (id: string) => rader.find((r) => r.gjelder === id);
-  const vedTap = (id: string) => valgfri(lagene, 'hvis_tapt', id);
-  const begrenset = (id: string) => !!lagene && stilt(lagene, 'dager_maatte_forstaa', id);
+  const vedTap = (id: string) => valgfri(skjemaet, 'hvis_tapt', id);
+  const begrenset = (id: string) => !!skjemaet && stilt(skjemaet, 'dager_maatte_forstaa', id);
   const aapneTall = new SvelteSet<string>();
   const begrensningene = $derived(
-    nyeStandpunkter.flatMap((l) => {
-      if (!('standpunkt' in l) || l.standpunkt.art !== 'dager') return [];
-      const { gjelder, dagerMaatteForstaa } = l.standpunkt;
-      return dagerMaatteForstaa === undefined
-        ? []
-        : [FRISTSVAR.maatteForstaaIFristen(dagerMaatteForstaa, fristen(gjelder)?.navn ?? gjelder)];
-    })
+    rader.flatMap((rad) =>
+      rad.alternativer.flatMap((a) =>
+        a.ved === 'begrensning'
+          ? [FRISTSVAR.maatteForstaaIFristen(a.dager, fristen(rad.gjelder)?.navn ?? rad.gjelder)]
+          : []
+      )
+    )
   );
   const tapspunktene = (id: string) =>
     raden(id)?.innsigelser.flatMap((s) => (s.art === 'rettidighet' ? [s.hjemmel] : [])) ?? [];
@@ -406,12 +406,11 @@
     const tap = v.hvisTapt?.trim();
     const maatte = v.maatteForstaa.trim();
     return [
-      ...(rad && tapspunktene(id).length
-        ? [FRISTSVAR.vedTap(rad.godkjent_dager, tapspunktene(id))]
-        : []),
-      ...(rad?.innsigelser.some((s) => s.art === 'hindring')
-        ? [FRISTSVAR.utenHindringLinje(rad.godkjent_dager)]
-        : []),
+      ...(rad?.alternativer.flatMap((a) => {
+        if (a.ved === 'tap') return [FRISTSVAR.vedTap(a.dager, tapspunktene(id))];
+        if (a.ved === 'manglende_hindring') return [FRISTSVAR.utenHindringLinje(a.dager)];
+        return [];
+      }) ?? []),
       ...unntaksvalg.filter((x) => v.gjelderIkke?.includes(x.verdi)).map((x) => x.tekst),
       ...(!vedTap(id) && tap ? [FRISTSVAR.ikkeMed(tap, true)] : []),
       ...(!begrenset(id) && maatte ? [FRISTSVAR.ikkeMed(maatte, false)] : []),
@@ -445,7 +444,6 @@
                   ? FRISTSVAR.maatteForstaaPerFrist(begrensningene)
                   : '') +
                 (f ? FRISTSVAR.tillegg(tilleggsopplysninger(f.id)) : '')),
-        lag: l.lag,
         vilkaar: f ? l.vilkaar?.filter((x) => x.art === 'grunn') : l.vilkaar,
         heller: l.heller,
       };
@@ -456,18 +454,16 @@
   const leselinje = (f: Fristpost): Leselinje[] => {
     const ekstra = tilleggsopplysninger(f.id).map((tekst) => ({ tekst }));
     const rad = raden(f.id);
-    const standpunkt = nyttSvar?.standpunkter.find((s) => s.art === 'dager' && s.gjelder === f.id);
-    if (standpunkt?.art === 'dager' && rad) {
-      const { vurdert, dagerMaatteForstaa } = standpunkt;
-      const tekst = FRISTSVAR.leselinjeDager(vurdert, f.dager);
+    if (rad)
       return [
         ...ekstra,
-        ...(dagerMaatteForstaa === undefined
-          ? []
-          : [{ tekst: FRISTSVAR.maatteForstaaLinje(dagerMaatteForstaa) }]),
-        { tekst: rad.innsigelser.length ? FRISTSVAR.ellers(tekst) : tekst },
+        ...rad.alternativer.flatMap((a) => {
+          if (a.ved === 'begrensning') return [{ tekst: FRISTSVAR.maatteForstaaLinje(a.dager) }];
+          if (a.ved !== 'ellers') return [];
+          const tekst = FRISTSVAR.leselinjeDager(a.dager, f.dager);
+          return [{ tekst: rad.innsigelser.length ? FRISTSVAR.ellers(tekst) : tekst }];
+        }),
       ];
-    }
     const d = visteDager(f);
     if (d === undefined) return [];
     const v = fristvalget(valg, f.id);
@@ -528,9 +524,7 @@
             linjer: nyttSvar
               ? linjer.filter((l) => l.punkt === FORHOLDET)
               : grunnene.flatMap((f) =>
-                  'grunn' in f
-                    ? [{ tekst: grunntekst(f.grunn, true, grunnlagsbrev), lag: null }]
-                    : []
+                  'grunn' in f ? [{ tekst: grunntekst(f.grunn, true, grunnlagsbrev) }] : []
                 ),
           },
         ]
@@ -538,7 +532,7 @@
     ...begrunnelserISkjemaet
       .filter((p) => {
         const felt = fristspoersmaalForPunkt(p.punkt);
-        return !felt || stilt(lagene, felt);
+        return !felt || stilt(skjemaet, felt);
       })
       .map((p) => {
         const fraBrevet = linjer.filter((l) => l.punkt === p.punkt);
@@ -557,7 +551,6 @@
             ? fraBrevet
             : (status.length ? status : [SKJEMA.ikkeBesvart]).map((tekst) => ({
                 tekst,
-                lag: null,
               })),
         };
       }),
@@ -567,10 +560,10 @@
   const deldagerFeil = (f: Fristpost): string | null => {
     const v = valg.frister[f.id];
     if (v?.dager !== 'deler') return null;
-    if (ubesvart(lagene, 'dager', f.id)) return FRISTSVAR.manglerDeldager;
+    if (ubesvart(skjemaet, 'dager', f.id)) return FRISTSVAR.manglerDeldager;
     // «0,0» og «20,0» er tall kjernen godtar, men ikke et helt antall dager under «Delvis».
     if (heleDager(v.deldager) === undefined) return FRISTSVAR.ugyldigeDeldager;
-    return ugyldig(lagene, 'dager', f.id) ? FRISTSVAR.deldagerUtenfor(f.dager) : null;
+    return ugyldig(skjemaet, 'dager', f.id) ? FRISTSVAR.deldagerUtenfor(f.dager) : null;
   };
   /** Dagene byggherren godkjenner, når det er et helt antall dager panelet kan vise. */
   const visteDager = (f: Fristpost) => {
@@ -582,7 +575,7 @@
     return godkjent !== undefined && godkjent <= f.dager ? godkjent : undefined;
   };
 
-  // Kjernen avgjør om tallet er ubesvart eller ikke kan godtas (`ugyldig` i lagene, #2156). Før
+  // Kjernen avgjør om tallet er ubesvart eller ikke kan godtas (`ugyldig` i skjemaet, #2156). Før
   // byggherren har oppgitt dagene, prøver kjernen ikke tallet, og kravet er grensen.
   const avvistMotKravet = (f: Fristpost) => {
     try {
@@ -599,10 +592,10 @@
   };
   const maatteForstaaFeil = (f: Fristpost): string | null => {
     if (!begrenset(f.id)) return null;
-    if (ubesvart(lagene, 'dager_maatte_forstaa', f.id)) return FRISTSVAR.manglerMaatteForstaa;
+    if (ubesvart(skjemaet, 'dager_maatte_forstaa', f.id)) return FRISTSVAR.manglerMaatteForstaa;
     const grense = grenseForMaatteForstaa(f);
     const avvist =
-      grense === undefined ? avvistMotKravet(f) : ugyldig(lagene, 'dager_maatte_forstaa', f.id);
+      grense === undefined ? avvistMotKravet(f) : ugyldig(skjemaet, 'dager_maatte_forstaa', f.id);
     return avvist ? FRISTSVAR.maatteForstaaHoeyst(grense ?? f.dager) : null;
   };
   const tapId = (f: Fristpost) => `${uid}-tap-${f.id}`;
@@ -610,7 +603,7 @@
     const tall = valg.frister[f.id]?.hvisTapt?.trim();
     if (!vedTap(f.id) || !tall) return null;
     if (heleDager(tall) === undefined) return FRISTSVAR.ugyldigTap;
-    return ugyldig(lagene, 'hvis_tapt', f.id) ? FRISTSVAR.forMangeVedTap : null;
+    return ugyldig(skjemaet, 'hvis_tapt', f.id) ? FRISTSVAR.forMangeVedTap : null;
   };
   const maatteForstaaId = (f: Fristpost) => `${uid}-maatte-${f.id}`;
   const deldagerId = (f: Fristpost) => `${uid}-deldager-${f.id}`;
@@ -644,7 +637,7 @@
       {
         felt: 'varsel',
         post: null,
-        tekst: ubesvart(lagene, 'frist_varsel_ok') ? SKJEMA.manglerUtenOpphold : null,
+        tekst: ubesvart(skjemaet, 'frist_varsel_ok') ? SKJEMA.manglerUtenOpphold : null,
       },
       {
         felt: 'foresporsler',
@@ -658,17 +651,17 @@
       {
         felt: 'foresporsel',
         post: null,
-        tekst: ubesvart(lagene, 'foresporsel_svar_ok') ? FRISTSVAR.manglerForesporsel : null,
+        tekst: ubesvart(skjemaet, 'foresporsel_svar_ok') ? FRISTSVAR.manglerForesporsel : null,
       },
       {
         felt: 'hindret',
         post: null,
-        tekst: ubesvart(lagene, 'vilkar_oppfylt') ? FRISTSVAR.manglerHindring : null,
+        tekst: ubesvart(skjemaet, 'vilkar_oppfylt') ? FRISTSVAR.manglerHindring : null,
       },
       {
         felt: 'spesifisert',
         post: null,
-        tekst: ubesvart(lagene, 'spesifisert_krav_ok') ? FRISTSVAR.manglerSpesifisering : null,
+        tekst: ubesvart(skjemaet, 'spesifisert_krav_ok') ? FRISTSVAR.manglerSpesifisering : null,
       },
       ...frister.flatMap((f) => {
         const i = (tekst: string | null) =>
@@ -681,7 +674,7 @@
             post: f.id,
             // Ved «Noen» står mangelen ved feltet for dagene som godkjennes (`deldagerFeil`).
             tekst: i(
-              ubesvart(lagene, 'dager', f.id) && valg.frister[f.id]?.dager !== 'deler'
+              ubesvart(skjemaet, 'dager', f.id) && valg.frister[f.id]?.dager !== 'deler'
                 ? FRISTSVAR.manglerDager
                 : null
             ),
@@ -723,7 +716,7 @@
 <Svarskjema
   forbeholdFoldet
   {onforholdet}
-  lagfeil={lagene === null}
+  skjemafeil={skjemaet === null}
   {kjernesak}
   {u}
   spor="frist"
@@ -772,7 +765,7 @@
           {@const id = tapId(f)}
           {@const tFeil = feil(id) ?? (fristerMedFeltfeil.has(f.id) ? tapFeil(f) : null)}
           {@const tall = heleDager(v.hvisTapt ?? '')}
-          {@const rad = raden(f.id)}
+          {@const tap = raden(f.id)?.alternativer.find((a) => a.ved === 'tap')}
           {#if aapneTall.has(f.id) || tFeil}
             <Linjefelt
               {id}
@@ -789,7 +782,7 @@
               <span {id}
                 >{tall === undefined && v.hvisTapt?.trim()
                   ? FRISTSVAR.uleseligTap(v.hvisTapt)
-                  : FRISTSVAR.vedTap(rad?.godkjent_dager ?? tall ?? 0, tapspunktene(f.id))}</span
+                  : FRISTSVAR.vedTap(tap?.dager ?? tall ?? 0, tapspunktene(f.id))}</span
               >
               <Knapp
                 variant="lenke"
@@ -801,9 +794,6 @@
                 }}>{SKJEMA.endre}</Knapp
               >
             </p>
-          {/if}
-          {#if tall !== undefined && rad && rad.godkjent_dager !== tall}
-            <p class="dempet">{FRISTSVAR.utenHindring(tall, rad.godkjent_dager)}</p>
           {/if}
         {:else if v.hvisTapt?.trim()}
           <p class="dempet">{FRISTSVAR.ikkeMed(v.hvisTapt.trim(), true)}</p>
@@ -954,10 +944,10 @@
           {/each}
           <Gjelderhvis
             id={`${uid}-foresporsel-forutsetninger`}
-            liste={foresporselslagene}
+            liste={forForesporselen}
             punkt={forutsetning}
           />
-          {@const foresporselBeskrevetAv = foresporselslagene.length
+          {@const foresporselBeskrevetAv = forForesporselen.length
             ? `${uid}-foresporsel-forutsetninger`
             : undefined}
           <TidligereInnsigelse
@@ -1033,13 +1023,13 @@
         <p class="dempet" id={`${uid}-hindret-hjelp`}>{FRISTSVAR.hindringHjelp}</p>
         <Gjelderhvis
           id={`${uid}-hindret-forutsetninger`}
-          liste={hindringslagene}
+          liste={forHindringen}
           punkt={forutsetning}
         />
         <Knapperad
           navn={`${uid}-hindret`}
           spoersmaal={FRISTSVAR.hindringSpoersmaal}
-          beskrevetAv={hindringslagene.length
+          beskrevetAv={forHindringen.length
             ? `${uid}-hindret-forutsetninger ${uid}-hindret-hjelp`
             : `${uid}-hindret-hjelp`}
           valg={svarOmHindringen}
@@ -1061,13 +1051,13 @@
         >
           <Gjelderhvis
             id={`${uid}-spesifisert-forutsetninger`}
-            liste={spesifiseringslagene}
+            liste={forSpesifiseringen}
             punkt={forutsetning}
           />
           <Kortsvar
             navn={`${uid}-spesifisert`}
             spoersmaal={FRISTSVAR.spesifiseringSpoersmaal}
-            beskrevetAv={spesifiseringslagene.length
+            beskrevetAv={forSpesifiseringen.length
               ? `${uid}-spesifisert-forutsetninger`
               : undefined}
             valg={svarOmSpesifiseringen}

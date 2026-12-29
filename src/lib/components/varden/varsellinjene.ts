@@ -162,11 +162,11 @@ export const varsellinjeneIVederlaget = (u: Utledning, alle: readonly Brevet[]) 
 export function varsellinjeneIFristen(u: Utledning, alle: readonly Brevet[]): Varsellinje[] {
   const saken = slikDenVises(u);
   const krav = saken.spor.frist.gjeldendeKrav;
-  const iDokumenter = krav
-    ? varsleneForFristkravet(saken, krav).filter((v) => 'dokument' in v.henvisning)
-    : [];
+  const varsler = new Map(sendteFristvarsler(saken).map((v) => [v.id, v]));
+  // OV-U144. Kravet som vises etter bortfall har også sine egne varsler.
+  if (krav) for (const v of varsleneForFristkravet(saken, krav)) varsler.set(v.id, v);
   return linjene(
-    [...sendteFristvarsler(saken), ...iDokumenter].map(
+    [...varsler.values()].map(
       ({ id, hjemmel, henvisning: h }): Varselet =>
         'dokument' in h
           ? {

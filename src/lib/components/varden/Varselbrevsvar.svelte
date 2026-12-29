@@ -32,7 +32,7 @@
     type Varselsvalg,
   } from './kommandoer';
   import { brevMedUtsagn, standpunktene } from './lesing';
-  import type { Innsigelsen } from './svarlagene';
+  import type { Innsigelsen } from './svarvilkaar';
   import {
     manglene,
     medHenvisningen,
@@ -123,7 +123,7 @@
   const nyeStandpunkter = $derived(nyeSvar(utkast));
   // OV-U32, VS-U4: det varselet og justeringen gjelder hvis, lest av kjernen også før de er besvart.
   // Som i `Varselsvar` regnes et ubesvart varsel som innsigelse og en ubesvart justering som
-  // godtatt. Standpunktet etter § 34.4 har ikke noe lag (KA-U64).
+  // godtatt. Standpunktet etter § 34.4 står uten vilkår (KA-U64).
   const erUtfylt = (v: VarseletAlene) => {
     const x = varselvalget(valg, v.id);
     return (
@@ -167,12 +167,11 @@
   /** Linjene i svaret på varselet `v`, med punktet i panelet: varselet eller justeringen. */
   const linjerFor = (v: VarseletAlene) =>
     (nyeStandpunkter.get(v.id) ?? []).map((l) => {
-      // OV-U32: lagene svaret på forholdet opptar, står foran, i punktet «Forholdet».
+      // OV-U32: grunnene fra svaret på forholdet står foran, i punktet «Forholdet».
       if ('grunn' in l)
         return {
           punkt: FORHOLDET,
           tekst: grunntekst(l.grunn, true, l.brev),
-          ...('lag' in l ? { lag: l.lag } : {}),
           vilkaar: l.vilkaar,
           heller: l.heller,
         };
@@ -180,7 +179,6 @@
       return {
         punkt: s.art === 'justering' ? `${v.id}-justering` : v.id,
         tekst: oppgivelsen(s, innsigelseneFor(v)) ?? standpunkttekst(s, true),
-        ...('lag' in l ? { lag: l.lag } : {}),
         vilkaar: l.vilkaar,
         heller: l.heller,
       };

@@ -52,7 +52,8 @@ import {
   kontrollerKorrigeringene,
   opplysningerOmDatoen,
 } from '../spor/forhold/utledning.ts';
-import { oversettSvarene } from './oversettelsen.ts';
+import { harGodtattSvarPaaKravet } from './aksepten.ts';
+import { alleKravene } from './bortfallet.ts';
 import { kontrollerAksepter } from './aksepten.ts';
 import { avslutningeneI, bortfalletVed, varsleneIKravene } from './bortfallet.ts';
 import {
@@ -61,7 +62,6 @@ import {
   kravposterI,
   vederlagsvarsleneI,
 } from '../spor/vederlag/format.ts';
-import { elementetMedVarselet } from './varselendringer.ts';
 import { avvikIFoersteInnsigelse } from './innsigelser.ts';
 import { varselIdIKravet, varselIdEtter3412, varsleneEtter3412 } from './varslene.ts';
 import {
@@ -74,7 +74,7 @@ import {
   kontrollerTrekk,
   kontrollerVarslene,
 } from './kontroller.ts';
-import { stedet, varsleneEtter } from '../spor/forhold/format.ts';
+import { elementetMedVarselet, stedet, varsleneEtter } from '../spor/forhold/format.ts';
 import { avvikIHenvisningene, dokumenteneI } from './dokumentene.ts';
 import { kanStride, strid } from './striden.ts';
 import type {
@@ -167,10 +167,10 @@ export function utledKravOmEndringsordre(lest: Domenehendelse[], regler: Regelse
   const { dokumentene, samme, feil: iDokumentene } = dokumenteneI(lest);
   const feil = [...iDokumentene, ...avvikIHenvisningene(lest)];
   const { journal: brevene, ...u } = utledBrevene(lest.filter(endrerUtfallet), regler);
-  const oversatt = new Map(brevene.map((h) => [h.id, h]));
+  const utledet = new Map(brevene.map((h) => [h.id, h]));
   const felles = {
     versjon: lest.at(-1)?.versjon ?? 0,
-    journal: lest.map((h) => oversatt.get(h.id) ?? h),
+    journal: lest.map((h) => utledet.get(h.id) ?? h),
     dokumentene,
     sammeKorrespondanse: samme,
   };
@@ -196,7 +196,23 @@ export function utledBrevene(lest: readonly Utfallshendelse[], regler: Regelsett
     let dokument = h.dokument;
     if (!avvik) {
       try {
-        dokument = oversettSvarene(h.dokument, foer, regler);
+        const svar = h.dokument.svar.map((s) => {
+          if (gjelderBareVarselet(s, foer.elementer[s.gjelder]?.art === 'varsel')) return s;
+          const krav = alleKravene(foer, s.spor).find((k) => k.id === s.gjelder);
+          const b = s.beslutningsgrunnlag;
+          if (
+            b.godkjenner_hele_kravet !== undefined &&
+            !!b.maa_godtas_paa_nytt !==
+              (b.godkjenner_hele_kravet && harGodtattSvarPaaKravet(foer, s.spor, s.gjelder))
+          )
+            throw new Uforstaatt(
+              s.spor === 'frist'
+                ? 'fristsvarets godtakelse stemmer ikke med tidligere svar (VS-U146 punkt 12)'
+                : 'vederlagssvarets godtakelse stemmer ikke med kravet og tidligere svar'
+            );
+          return kontrollerI(s.spor).utledSvar(s, krav, foer);
+        });
+        dokument = { ...h.dokument, svar };
       } catch (feil) {
         if (!(feil instanceof Uforstaatt)) throw feil;
         return ikkeForstaatt(journal, regler, [
@@ -528,7 +544,7 @@ function utledSporene(
         if (alle.length)
           return alle.map((x) => ({
             ...v,
-            varsel: elementetMedVarselet(x, { journal })?.id ?? x.id,
+            varsel: elementetMedVarselet(x, brevene)?.id ?? x.id,
             varselId: x.id,
           }));
       }

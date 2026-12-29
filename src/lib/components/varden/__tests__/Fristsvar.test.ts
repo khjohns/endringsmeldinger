@@ -113,7 +113,7 @@ const nyttSvar = (journal: Journalrad[]) =>
 async function svarskjemaet(
   journal: Journalrad[],
   valg: Fristsvarvalg = reaktiv(tomtFristsvar()),
-  lagfeil = false
+  skjemafeil = false
 ) {
   const kjernesak = lagKjernesak({
     sakId: SAK,
@@ -136,7 +136,7 @@ async function svarskjemaet(
     }),
   });
   await kjernesak.last();
-  if (lagfeil) vi.spyOn(kjernesak, 'lagForUtkastet').mockReturnValue(null);
+  if (skjemafeil) vi.spyOn(kjernesak, 'skjemaForUtkastet').mockReturnValue(null);
   const sendt: TilBrevkontrollen[] = [];
   render(Fristsvar, {
     kjernesak,
@@ -176,7 +176,7 @@ async function svarPaaHeleKravet(spesifisert: 'Ja' | 'Nei, dagene begrenses') {
 afterEach(cleanup);
 
 describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
-  it('viser feil ved beregning av lagene før byggherren ber om brevet (#2234)', async () => {
+  it('viser feil ved beregning av skjemaet før byggherren ber om brevet (#2234)', async () => {
     await svarskjemaet(medFristkrav, undefined, true);
     expect(screen.getByRole('alert')).toHaveTextContent(
       'Vi kunne ikke beregne vilkårene for svaret'
@@ -212,7 +212,7 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
   const titlene = () =>
     [...document.querySelectorAll('h3[id*="-sp-"]')].map((h) => h.textContent?.trim() ?? '');
 
-  it('seksjonene står i brevets rekkefølge, uten brevets nummer, når innsigelsen mot antall dager gis opp og står uten lag foran hindringen (LV-U89, svar A i #2719)', async () => {
+  it('seksjonene står i brevets rekkefølge, uten brevets nummer, når innsigelsen mot antall dager gis opp og står uten vilkår foran hindringen (LV-U89, svar A i #2719)', async () => {
     await svarskjemaet(medInnsigelsenMotDagene, nyttSvar(medInnsigelsenMotDagene));
     expect(titlene().slice(0, 3), 'før brevet: skjemaets rekkefølge uten nummer').toEqual([
       expect.stringMatching(/^Varselet/),
@@ -249,7 +249,7 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
     );
   });
 
-  it('kontrollsak: med hindringen uten lag står seksjonene i skjemaets rekkefølge (LV-U89)', async () => {
+  it('kontrollsak: med hindringen uten vilkår står seksjonene i skjemaets rekkefølge (LV-U89)', async () => {
     await svarskjemaet(medFristkrav);
     await velg(VARSELET, 'Ja');
     await velg(SPESIFISERINGEN, 'Ja');
@@ -545,7 +545,7 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
     expect(screen.queryByText('Svarene under er subsidiære.')).toBeNull();
   });
 
-  // Lagene før alle spørsmålene er besvart (OV-U33): et ubesvart spørsmål regnes som at
+  // Skjemastandpunkt før alle spørsmålene er besvart (OV-U33): et ubesvart spørsmål regnes som at
   // innsigelsen ikke er gjort gjeldende (S1-A i #1411), og kjernen fyller det ut (#1925).
   const gjelderHvisForDagene = () =>
     [...document.querySelectorAll('[id*="-dager-"][id$="-forutsetninger"] li')].map((li) =>
@@ -565,7 +565,7 @@ describe('byggherrens svar på fristkravet i Varden (G-4 i BF-20)', () => {
     ]);
   });
 
-  it('kravet spesifisert for sent uten dagene byggherren måtte forstå gir dagene laget etter spesifiseringen (D-5, OV-U33)', async () => {
+  it('kravet spesifisert for sent uten dagene byggherren måtte forstå gir dagene vilkåret om spesifiseringen (D-5, OV-U33)', async () => {
     await svarskjemaet(medFristkrav);
     await velg(SPESIFISERINGEN, 'Nei, dagene begrenses');
     expect(screen.getAllByRole('textbox', { name: /måtte forstå/i })[0]).toHaveValue('');

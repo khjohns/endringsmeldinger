@@ -12,7 +12,7 @@ export { datoVedFristkrav } from '#kjerne/utledning/visning.ts';
 export {
   fristpunktForSpoersmaal,
   fristspoersmaalForPunkt,
-  lagIFristen,
+  fristskjema,
 } from '#kjerne/spor/frist/kommando.ts';
 export { foresporselForFristsvar as foresporselenISvaret } from '#kjerne/spor/frist/utledning.ts';
 

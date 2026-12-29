@@ -4,8 +4,9 @@
  * modulene i `format/` slår opp her.
  */
 
+import { varsleneEtter } from '../../format/varselendringer.ts';
 import { foersteUnderkategori } from '../../regler/forhold.ts';
-import { FORHOLDSRESULTATER } from '../../regler/typer.ts';
+import type { Forholdsresultat } from '../../regler/typer.ts';
 import {
   HOVEDKATEGORIER,
   KATEGORIER,
@@ -14,7 +15,6 @@ import {
   type Underkategori,
 } from '../../format/koder.ts';
 import {
-  artfelt,
   DATO,
   FOERST_GITT,
   MOT_VARSLENE,
@@ -24,27 +24,18 @@ import {
   tekst,
   TEKST,
   type Skjema,
-  type Svarlesing,
   Uforstaatt,
 } from '../../format/skjema.ts';
 import type {
-  Beslutningsgrunnlag,
   Dokument,
   Krav,
   FoerstGitt,
   MenerOmVarselet,
   OppgittDatofelt,
   Standpunkt,
-  Standpunktsart,
   VarselIPaaberopelsen,
 } from '../../typer.ts';
 import { MENER_OM_VARSELET } from '../../typer.ts';
-
-/** Standpunktene i svaret på påberopelsen, etter `TILLATTE_STANDPUNKTER`. */
-export const TILLATTE_STANDPUNKTER_I_FORHOLDET: { art: Standpunktsart; paakrevd: boolean }[] = [
-  { art: 'rettidighet', paakrevd: false },
-  { art: 'forhold', paakrevd: true },
-];
 
 /**
  * Datoene påberopelsen kan ha i hver hovedkategori (VS-U146 punkt 17 og V1, VS-U26). Den har én av
@@ -147,15 +138,6 @@ export const FORHOLDSINNHOLD: { properties: Skjema; required: string[]; anyOf?: 
   anyOf: KATEGORIPAR,
 };
 
-/** Skjemaet for standpunktet til forholdet, etter `STANDPUNKT`. */
-export const STANDPUNKT_I_FORHOLDET: Record<'forhold', Skjema> = {
-  forhold: objekt({ ...artfelt('forhold'), resultat: { enum: [...FORHOLDSRESULTATER] } }, [
-    'id',
-    'art',
-    'resultat',
-  ]),
-};
-
 export { VARSLER_I_PAABEROPELSEN, VARSELENDRINGENE } from '../../format/varselendringer.ts';
 
 /** Brevet eller dokumentet varselet står i. */
@@ -167,8 +149,58 @@ export const varselkilden = ({ id, henvisning: h }: VarselIPaaberopelsen): strin
   'dokument' in h ? (h.element ?? id) : h.hendelse;
 
 /**
- * Svaret på forholdet i det nye formatet (#3524). Uten `innsigelser` har byggherren ingen
- * innsigelse mot varselet, for kommandoen krever at de svarer på det (VS-U146 punkt 12).
+ * Varslene påberopelsen `krav` bygger på, det som ble sendt først, først. Samme dag avgjør rekkefølgen i
+ * journalen (OV-U104). Et bytte og en rettet dato er med (VS-U146 punkt 11). Et dokument har ingen plass i den når utfallet utledes, så det står foran brevene.
+ */
+export function ordnedeVarsler(
+  brev: readonly Dokument[],
+  krav: Pick<Krav, 'id' | 'varsler'> | null | undefined
+): VarselIPaaberopelsen[] {
+  const rekken = brev.map((h) => h.id);
+  const plassen = (v: VarselIPaaberopelsen) =>
+    'dokument' in v.henvisning ? -1 : rekken.indexOf(v.henvisning.hendelse);
+  return [...varsleneEtter(krav ?? {}, brev)].sort(
+    (a, b) => a.henvisning.dato.localeCompare(b.henvisning.dato) || plassen(a) - plassen(b)
+  );
+}
+
+/** Elementet i hvert brev, eller varsel-ID-en når varselet står i et dokument. */
+export function varselkilder(
+  brev: readonly Dokument[],
+  krav: Pick<Krav, 'id' | 'varsler'> | null | undefined
+): string[] {
+  return ordnedeVarsler(brev, krav).map((v) => elementetMedVarselet(v, brev)?.id ?? v.id);
+}
+
+/**
+ * Varselutsagnet, eller påberopelsen som selv er varselet, i et tidligere brev fra totalentreprenøren.
+ * Med `element` er det et varsel etter en annen bestemmelse, eller et krav.
+ */
+export function elementetMedVarselet(
+  v: VarselIPaaberopelsen,
+  brev: Iterable<Dokument>
+): Pick<Krav, 'id' | 'dokument'> | undefined {
+  const { henvisning } = v;
+  if ('dokument' in henvisning) return undefined;
+  for (const d of brev) {
+    if (d.id !== henvisning.hendelse) continue;
+    const { element } = henvisning;
+    const varselet =
+      element !== undefined
+        ? [...d.utsagn.filter((u) => u.art === 'varsel'), ...d.krav].find((x) => x.id === element)
+        : varseletEtter322(d, v.id);
+    return varselet && { id: varselet.id, dokument: d.id };
+  }
+  return undefined;
+}
+
+/** Varselet etter § 32.2 med ID-en i brevet: et utsagn, eller påberopelsen som selv er varselet. */
+const varseletEtter322 = (d: Dokument, id: string): { id: string } | undefined =>
+  d.utsagn.find((u) => u.art === 'varsel' && u.hjemmel === '32.2' && u.id === id) ??
+  d.krav.find((k) => k.varsler?.some((x) => x.id === id && stedet(x) === d.id));
+
+/**
+ * FM-60. Varslingsplikten ved sending og innsigelsen etter punkt 32.2 er uavhengige (VS-U167).
  */
 export const NYTT_SVAR_PAA_FORHOLDET: Skjema = objekt(
   {
@@ -176,7 +208,7 @@ export const NYTT_SVAR_PAA_FORHOLDET: Skjema = objekt(
     spor: { const: 'forhold' },
     gjelder: ID,
     erstatter: ID,
-    regelversjon: { type: 'integer' },
+    regelversjon: { type: 'integer', minimum: 1 },
     varslingsplikt: { const: true },
     innsigelser: {
       type: 'array',
@@ -196,80 +228,57 @@ export const NYTT_SVAR_PAA_FORHOLDET: Skjema = objekt(
   ['id', 'spor', 'gjelder', 'regelversjon', 'godkjenner']
 );
 
-/** Svaret på forholdet slik brevet lagrer det, av svaret med standpunktene og det frosne grunnlaget. */
-export function nyttSvarPaaForholdet(svar: Record<string, unknown>): Record<string, unknown> {
-  const standpunkter = svar.standpunkter as Record<string, unknown>[];
-  const om = (art: Standpunktsart) => standpunkter.find((s) => s.art === art);
-  const { regelversjon, varslingsplikt } = svar.beslutningsgrunnlag as Beslutningsgrunnlag;
-  const resultat = om('forhold')!.resultat;
-  const varselet = om('rettidighet');
+/** FM-60. Ett samlet svar og høyst én innsigelse mot alle varslene. */
+export interface SvarPaaForholdet {
+  godkjenner: { resultat: 'godkjent' | 'avslaatt' | 'frafalt' };
+  innsigelser?: {
+    hjemmel: '32.2';
+    mener: MenerOmVarselet;
+    mot_varslene: string[] | 'uten_varsel';
+    foerst_gitt?: FoerstGitt[];
+  }[];
+}
+
+export const godkjennerForholdet = (resultat: unknown, innsigelse: boolean) =>
+  resultat === 'godkjent' && !innsigelse;
+
+/** Samme identitet i brevet og i senere henvisninger (#3168). */
+export function rettidighetEtter322(
+  svar: string,
+  gjelder: string,
+  innsigelse?: NonNullable<SvarPaaForholdet['innsigelser']>[number]
+): Standpunkt {
   return {
-    id: svar.id,
-    spor: 'forhold',
-    gjelder: svar.gjelder,
-    ...(svar.erstatter === undefined ? {} : { erstatter: svar.erstatter }),
-    regelversjon,
-    ...(varslingsplikt ? { varslingsplikt: true } : {}),
-    ...(varselet?.i_tide === false
-      ? {
-          innsigelser: [
-            {
-              hjemmel: '32.2',
-              mener: varselet.mener,
-              mot_varslene: varselet.mot_varslene,
-              foerst_gitt: varselet.foerst_gitt,
-            },
-          ],
-        }
-      : {}),
-    godkjenner: { resultat: resultat === 'paalegg_frafalt' ? 'frafalt' : resultat },
+    id: `${svar}/rettidighet`,
+    art: 'rettidighet',
+    gjelder,
+    hjemmel: '32.2',
+    iTide: !innsigelse,
+    ...(innsigelse && {
+      mener: innsigelse.mener,
+      alleVarslene: lesVarselIder(innsigelse.mot_varslene),
+      ...(innsigelse.foerst_gitt && { foerstGitt: innsigelse.foerst_gitt }),
+    }),
   };
 }
 
-/** ID-en til standpunktet i svaret på forholdet, som et senere brev viser til (#3168). */
-export const standpunktId = (svar: string, art: 'rettidighet' | 'forhold') => `${svar}/${art}`;
-
-/**
- * Standpunktene i den tolkede formen, regnet av svaret i det nye formatet. Innsigelsen gjelder alle varslene.
- * Det første for lagene settes av saken før brevet (`oversettForholdet`).
- */
-export function standpunkterINyttSvar(svar: Record<string, unknown>, sti: string): Standpunkt[] {
-  const innsigelser = (svar.innsigelser ?? []) as {
-    mener: MenerOmVarselet;
-    mot_varslene: unknown;
-    foerst_gitt: FoerstGitt[];
-  }[];
-  const { resultat } = svar.godkjenner as { resultat: 'godkjent' | 'avslaatt' | 'frafalt' };
-  const [innsigelsen] = innsigelser;
+export function standpunktenePaaForholdet(
+  svar: SvarPaaForholdet,
+  id: string,
+  varsel: string,
+  omVarselet: boolean,
+  sti: string
+): Standpunkt[] {
+  const { godkjenner, innsigelser = [] } = svar;
   if (innsigelser.length > 1)
     throw new Uforstaatt(
       `${sti}: byggherren har én innsigelse etter punkt 32.2 for alle varslene (VS-U146)`
     );
-  const id = svar.id as string;
+  const resultat: Forholdsresultat =
+    godkjenner.resultat === 'frafalt' ? 'paalegg_frafalt' : godkjenner.resultat;
   return [
-    ...(svar.varslingsplikt === true || innsigelsen
-      ? [
-          {
-            id: standpunktId(id, 'rettidighet'),
-            art: 'rettidighet' as const,
-            gjelder: svar.gjelder as string,
-            hjemmel: '32.2' as const,
-            iTide: !innsigelsen,
-            ...(innsigelsen
-              ? {
-                  foerstGitt: innsigelsen.foerst_gitt,
-                  mener: innsigelsen.mener,
-                  alleVarslene: lesVarselIder(innsigelsen.mot_varslene),
-                }
-              : {}),
-          },
-        ]
-      : []),
-    {
-      id: standpunktId(id, 'forhold'),
-      art: 'forhold',
-      resultat: resultat === 'frafalt' ? 'paalegg_frafalt' : resultat,
-    },
+    ...(innsigelser.length || omVarselet ? [rettidighetEtter322(id, varsel, innsigelser[0])] : []),
+    { id: `${id}/forhold`, art: 'forhold', resultat },
   ];
 }
 
@@ -317,29 +326,8 @@ export function kategori(krav: Pick<Krav, 'innhold'> | null | undefined) {
   return { hovedkategori, underkategori };
 }
 
-function standpunktIForholdet(e: Record<string, unknown>): Standpunkt | null {
-  return e.art === 'forhold'
-    ? { id: e.id as string, art: 'forhold', resultat: e.resultat as never }
-    : null;
-}
-
-/** Lesingen av svaret på påberopelsen (`SVARLESING` i `format/leser.ts`). */
-export const LESING_I_FORHOLDET = {
-  gjentas: false,
-  rettidighet: [],
-  subsidiaertVerdi: null,
-  standpunkt: standpunktIForholdet,
-} satisfies Svarlesing;
-
-/** Innsigelsen som åpner laget for forholdet, med varselet den gjelder (OV-U32, VS-U86). */
 export type ForutsetningIForholdet = { innsigelse: '32.2'; gjelder: string };
 
-/**
- * Det standpunktet `s` i et tidligere lag rammer et senere lag i forholdet med (OV-U32): varselet
- * etter § 32.2 som byggherren gjør gjeldende at kom for sent, som i brevet (`erInnsigelse` i
- * `brevtekst.ts`). Skjemaet (`lagIForholdet` i `kommando.ts`) og visningen leser det samme. Om
- * innsigelsen har virkning og et lag, står i virkningene.
- */
 export function innsigelsenIForholdet(s: Standpunkt): ForutsetningIForholdet | null {
   return s.art === 'rettidighet' && s.hjemmel === '32.2' && !s.iTide
     ? { innsigelse: s.hjemmel, gjelder: s.gjelder }

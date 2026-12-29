@@ -1,7 +1,7 @@
 <!--
   Kortet «Påberopelsen og svaret» under tråden på siden for forholdet (#3107, skissen
   `paaberopelsen-og-svaret.html`): byggherrens standpunkter i svaret på den gjeldende påberopelsen,
-  med lagene brevet ga dem (OV-U32), og det tidligere svaret nederst, som i «Kravet og svaret».
+  med vilkårene i brevet (OV-U32), og det tidligere svaret nederst, som i «Kravet og svaret».
   Begrunnelsen og beskrivelsen står bare i brevet. Uten påberopelse vises ingenting.
 -->
 <script lang="ts">
@@ -12,7 +12,7 @@
   import Varselendring from './Varselendring.svelte';
   import { svaretPaaGjeldende, type Brevet, type Brevinnholdet, type Sideprops } from './lesing';
   import { FORHOLDET } from './tekster';
-  import { lagoverskrift } from './tekster/oversiktslag';
+  import { standpunktoverskrift } from './tekster/standpunktliste';
   import { avslagetSomErGodtatt } from './tidligeresvar';
   import { varselendringen } from './varselbrevet';
 
@@ -36,12 +36,12 @@
   // Avslaget kan være godtatt etter en ny versjon, som da står uten et svar (KA-U92).
   const avslaget = $derived(avslagetSomErGodtatt(u));
   const endringen = $derived(varselendringen(u));
-  /** Lagene i svaret, i rekkefølgen i brevet (OV-U32). */
-  const lagene = $derived.by(() => {
+  /** Standpunkter med samme vilkår, i rekkefølgen i brevet (OV-U32). */
+  const grupper = $derived.by(() => {
     const ut: Brevinnholdet['standpunkter'][] = [];
     for (const l of (svar && innhold.get(svar.id)?.standpunkter) || []) {
       const forrige = ut.at(-1)?.[0];
-      if (forrige?.lag === l.lag && forrige.vilkaar === l.vilkaar) ut.at(-1)!.push(l);
+      if (forrige && forrige.vilkaar === l.vilkaar) ut.at(-1)!.push(l);
       else ut.push([l]);
     }
     return ut;
@@ -54,10 +54,13 @@
       {#if endringen?.svaret === svar.id}
         <div class="endret"><Varselendring {endringen} /></div>
       {/if}
-      {#each lagene as linjer, i (i)}
-        <section class="lag" class:dempet={linjer[0]!.lag !== lagene[0]![0]!.lag}>
+      {#each grupper as linjer, i (i)}
+        <section class="gruppe" class:dempet={!!linjer[0]!.vilkaar?.length}>
           <h3>
-            {lagoverskrift({ vilkaar: linjer[0]!.vilkaar ?? [], heller: !!linjer[0]!.heller })}
+            {standpunktoverskrift({
+              vilkaar: linjer[0]!.vilkaar ?? [],
+              heller: !!linjer[0]!.heller,
+            })}
           </h3>
           <ul>
             {#each linjer as l (l.standpunkt.id)}
@@ -90,7 +93,7 @@
   .endret {
     margin-bottom: var(--spacing-4);
   }
-  .lag + .lag {
+  .gruppe + .gruppe {
     margin-top: var(--spacing-5);
   }
   /* Som laget i «Kravet og svaret» (`Standpunktliste`). */

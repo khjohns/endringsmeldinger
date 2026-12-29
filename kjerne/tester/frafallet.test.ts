@@ -4,7 +4,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { virkningeneISvaret, standpunktet } from '../frosset/byggeklosser.ts';
+import { standpunktet } from '../frosset/byggeklosser.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { frafaller } from '../spor/forhold/utledning.ts';
 import { KJERNE } from '../versjon.ts';
@@ -73,8 +73,10 @@ function gjeldendeEr(
   expect(standpunktet(g!, 'forhold')?.resultat).toBe(v.resultat);
   const rettidighet = standpunktet(g!, 'rettidighet');
   expect(rettidighet?.iTide).toBe(v.grunnlag_varslet_i_tide);
-  const virkning = virkningeneISvaret(g!).find((p) => p.standpunkt === rettidighet?.id);
-  if (!v.grunnlag_varslet_i_tide) expect(virkning?.virkning, 'prinsipalt').toBe(1);
+  if (!v.grunnlag_varslet_i_tide) {
+    expect(g!.beslutningsgrunnlag.sammenfall).toBe(false);
+    expect(s.u().spor.frist.subsidiaer[0]).toBe('prekludert');
+  }
 }
 
 describe('byggherrens nye svar på en ny versjon av forholdet etter frafallet (GR-U41 punkt 4, HF-U29 punkt 4)', () => {

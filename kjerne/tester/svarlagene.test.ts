@@ -4,7 +4,6 @@
  * Saken i minnet er `sak()` i `brevsak.ts`.
  */
 
-import { virkningeneISvaret } from '../frosset/byggeklosser.ts';
 import { describe, expect, it } from 'vitest';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
@@ -19,7 +18,7 @@ import { prinsipaltAvslaatteDager } from '../spor/frist/utledning.ts';
 import { enighetsgrunnlag } from '../frosset/standpunkt.ts';
 import { beloep } from '../regler/beloep.ts';
 import { vederlagsutkastet } from '../spor/vederlag/kommando.ts';
-import { lagForUtkastet } from '../kommandoer/lag.ts';
+import { skjemaForUtkastet } from '../kommandoer/svarskjema.ts';
 import { P1, medKravpostIder, medP1 } from './klient.ts';
 import type { Journalrad, Krav, Svar } from '../typer.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
@@ -79,7 +78,7 @@ describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, 
     return s;
   };
   const lagene = (s: ReturnType<typeof sak>, vurderinger: Data) =>
-    lagForUtkastet(
+    skjemaForUtkastet(
       svar('frist', s.krav('frist'), vurderinger) as Svarutkast & { spor: 'frist' },
       s.u(),
       KJERNE.regler
@@ -100,31 +99,23 @@ describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, 
         standpunkt: 'rettidighet 33.4',
         iBrevet: false,
         besvart: false,
-        virkning: 'uten_virkning',
-        etikett: null,
         forutsetninger: [],
       },
       {
         standpunkt: 'hindring',
         besvart: false,
-        virkning: 'uten_virkning',
-        etikett: null,
         forutsetninger: [],
       },
       {
         standpunkt: 'spesifisering',
         iBrevet: false,
         besvart: false,
-        virkning: 'uten_virkning',
-        etikett: null,
         forutsetninger: [],
       },
       {
         standpunkt: 'dager',
         gjelder: 'fristen',
         besvart: false,
-        virkning: 1,
-        etikett: null,
         forutsetninger: [],
       },
     ]);
@@ -143,7 +134,6 @@ describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, 
       const vilkaar = fristVarselOk ? [] : [{ innsigelse: '33.4' }];
       expect(punkter.find((p) => p.standpunkt === 'hindring')).toMatchObject({
         besvart: true,
-        virkning: fristVarselOk ? 'uten_virkning' : 2,
         forutsetninger: vilkaar,
       });
       expect(punkter.find((p) => p.standpunkt === 'dager')?.forutsetninger).toEqual(vilkaar);
@@ -158,21 +148,11 @@ describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, 
       spesifisert_krav_ok: false,
       frister: [{ dager: 10, dager_maatte_forstaa: 5 }],
     });
-    expect(lag.map((l) => [l.standpunkt, l.virkning, l.etikett, l.forutsetninger])).toEqual([
-      ['rettidighet 33.4', 1, 'prinsipalt', []],
-      ['hindring', 2, 'subsidiært', [{ innsigelse: '33.4' }]],
-      [
-        'spesifisering',
-        3,
-        'videre subsidiært',
-        [{ innsigelse: '33.4' }, { innsigelse: 'hindring' }],
-      ],
-      [
-        'dager',
-        4,
-        'videre subsidiært',
-        [{ innsigelse: '33.4' }, { innsigelse: 'hindring' }, { innsigelse: '33.6.1' }],
-      ],
+    expect(lag.map((l) => [l.standpunkt, l.forutsetninger])).toEqual([
+      ['rettidighet 33.4', []],
+      ['hindring', [{ innsigelse: '33.4' }]],
+      ['spesifisering', [{ innsigelse: '33.4' }, { innsigelse: 'hindring' }]],
+      ['dager', [{ innsigelse: '33.4' }, { innsigelse: 'hindring' }, { innsigelse: '33.6.1' }]],
     ]);
     expect(lag.at(-1)!.besvart).toBe(true);
   });
@@ -185,11 +165,11 @@ describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, 
       spesifisert_krav_ok: true,
       frister: [{ dager: 20 }],
     });
-    expect(lag.map((l) => [l.standpunkt, l.virkning, l.etikett, l.forutsetninger])).toEqual([
-      ['rettidighet 33.4', 'uten_virkning', null, []],
-      ['hindring', 'uten_virkning', null, []],
-      ['spesifisering', 'uten_virkning', null, []],
-      ['dager', 1, null, []],
+    expect(lag.map((l) => [l.standpunkt, l.forutsetninger])).toEqual([
+      ['rettidighet 33.4', []],
+      ['hindring', []],
+      ['spesifisering', []],
+      ['dager', []],
     ]);
   });
 
@@ -213,7 +193,6 @@ describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, 
     };
     expect(lagene(s, v).at(-1)).toMatchObject({
       standpunkt: 'dager',
-      virkning: 2,
       forutsetninger: [{ grunn: 'avslaatt' }],
     });
     s.send('BH', {
@@ -221,7 +200,8 @@ describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, 
       svar: [svar('frist', s.krav('frist'), v, { resultat: 'godkjent', godkjent_dager: 20 })],
     });
     const sendt = s.u().spor.frist.gjeldendeSvar!;
-    expect(virkningeneISvaret(sendt).find((x) => x.art === 'dager')?.virkning).toBe(1);
+    expect(sendt.utregning.frister).toMatchObject([{ godkjent_dager: 20, innsigelser: [] }]);
+    expect(s.u().spor.frist.subsidiaer).toEqual(['avslaatt']);
   });
 
   it('avslått forhold står foran sporet: dagene står subsidiært med avslaget foran (OV-U32, S1-A)', () => {
@@ -231,31 +211,23 @@ describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, 
         standpunkt: 'rettidighet 33.4',
         iBrevet: false,
         besvart: false,
-        virkning: 'uten_virkning',
-        etikett: null,
         forutsetninger: [],
       },
       {
         standpunkt: 'hindring',
         besvart: true,
-        virkning: 2,
-        etikett: 'subsidiært',
         forutsetninger: [{ grunn: 'avslaatt' }],
       },
       {
         standpunkt: 'spesifisering',
         iBrevet: false,
         besvart: false,
-        virkning: 'uten_virkning',
-        etikett: null,
         forutsetninger: [],
       },
       {
         standpunkt: 'dager',
         gjelder: 'fristen',
         besvart: false,
-        virkning: 3,
-        etikett: 'videre subsidiært',
         forutsetninger: [{ grunn: 'avslaatt' }, { innsigelse: 'hindring' }],
       },
     ]);
@@ -278,11 +250,11 @@ describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, 
         spesifisert_krav_ok: true,
         frister: [{ dager: 20 }],
       });
-      expect(lag.map((l) => [l.standpunkt, l.virkning, l.etikett, l.forutsetninger])).toEqual([
-        ['rettidighet 33.4', 'uten_virkning', null, []],
-        ['hindring', 2, 'subsidiært', forutsetninger],
-        ['spesifisering', 'uten_virkning', null, []],
-        ['dager', 2, 'subsidiært', forutsetninger],
+      expect(lag.map((l) => [l.standpunkt, l.forutsetninger])).toEqual([
+        ['rettidighet 33.4', []],
+        ['hindring', forutsetninger],
+        ['spesifisering', []],
+        ['dager', forutsetninger],
       ]);
     }
   );
@@ -298,11 +270,11 @@ describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, 
       const s = saken({ resultat: 'godkjent' });
       const v = { spesifisert_krav_ok: false, frister: [frist] };
       expect(() => lagene(s, v)).not.toThrow();
-      expect(lagene(s, v).map((l) => [l.standpunkt, l.besvart, l.virkning])).toEqual([
-        ['rettidighet 33.4', false, 'uten_virkning'],
-        ['hindring', false, 'uten_virkning'],
-        ['spesifisering', true, 1],
-        ['dager', false, 2],
+      expect(lagene(s, v).map((l) => [l.standpunkt, l.besvart, l.forutsetninger])).toEqual([
+        ['rettidighet 33.4', false, []],
+        ['hindring', false, []],
+        ['spesifisering', true, []],
+        ['dager', false, [{ innsigelse: '33.6.1' }]],
       ]);
     }
   );
@@ -360,7 +332,7 @@ describe('forutsetningene i forholdssvaret (#2181, OV-U32, OV-U33, GR-U11)', () 
     return s;
   };
   const lagene = (s: ReturnType<typeof sak>, vurderinger: Data) =>
-    lagForUtkastet(
+    skjemaForUtkastet(
       svar('forhold', s.krav('forhold'), vurderinger) as Svarutkast & { spor: 'forhold' },
       s.u(),
       KJERNE.regler
@@ -387,8 +359,6 @@ describe('forutsetningene i forholdssvaret (#2181, OV-U32, OV-U33, GR-U11)', () 
     expect(lag.standpunkter.find((x) => x.art === 'rettidighet')).not.toHaveProperty('gjelder');
     expect(lag.standpunkter.find((x) => x.art === 'forhold')).toMatchObject({
       besvart: false,
-      virkning: 2,
-      etikett: 'subsidiært',
       forutsetninger: [{ innsigelse: '32.2', gjelder: s.krav('forhold') }],
     });
   });
@@ -408,8 +378,6 @@ describe('forutsetningene i forholdssvaret (#2181, OV-U32, OV-U33, GR-U11)', () 
       });
       expect(lag.standpunkter.find((x) => x.art === 'forhold')).toMatchObject({
         besvart: true,
-        virkning: 1,
-        etikett: null,
         forutsetninger: [],
       });
     }
@@ -435,8 +403,8 @@ describe('forutsetningene i forholdssvaret (#2181, OV-U32, OV-U33, GR-U11)', () 
     expect(
       lagene(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: false }).standpunkter.find(
         (x) => x.art === 'forhold'
-      )?.virkning
-    ).toBe(2);
+      )?.forutsetninger
+    ).toEqual([{ innsigelse: '32.2', gjelder: s.krav('forhold') }]);
   });
 
   it('skiller ubesvarte spørsmål fra svar kontrollen ikke godtar', () => {
@@ -1058,7 +1026,7 @@ describe('vilkårene i et vederlagssvar som ikke er ferdig utfylt (OV-U155, OV-U
 
 /**
  * #2025 punkt 3: kjernen sier hvilke spørsmål regelen krever svar på i et svarutkast, og som er
- * ubesvart (`ubesvart` i `Utkastlag`). Forventningene har kilden i bestemmelsen kontrollen viser
+ * ubesvart (`ubesvart` i `Svarskjema`). Forventningene har kilden i bestemmelsen kontrollen viser
  * til, og hvert tilfelle prøves mot avvisningen når utkastet sendes: kjernen avviser feltet med
  * «mangler». Prøven utelater rigg og drift og en revisjon av svaret.
  */
@@ -1124,9 +1092,9 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
           )
         : []),
     ]);
-    let lag: ReturnType<typeof lagForUtkastet | typeof vederlagsutkastet>;
+    let lag: ReturnType<typeof skjemaForUtkastet | typeof vederlagsutkastet>;
     try {
-      lag = (spor === 'vederlag' ? vederlagsutkastet : lagForUtkastet)(
+      lag = (spor === 'vederlag' ? vederlagsutkastet : skjemaForUtkastet)(
         utkastet(s, spor, vurderinger) as Svarutkast,
         s.u(),
         KJERNE.regler
@@ -1214,15 +1182,14 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
       ubesvart(s, 'frist', { ...v, begrunnelse_ikke_svar: undefined }),
       'kontrollsak: uten standpunktet er spørsmålet ubesvart'
     ).toEqual(['foresporsel_svar_ok']);
-    const lag = lagForUtkastet(utkastet(s, 'frist', v) as Svarutkast, s.u(), KJERNE.regler);
+    const lag = skjemaForUtkastet(utkastet(s, 'frist', v) as Svarutkast, s.u(), KJERNE.regler);
     expect(lag.standpunkter.find((x) => x.art === 'ikke_svar')).toMatchObject({
       besvart: true,
-      virkning: 'uten_virkning',
     });
     // VS-U88 punkt 8: med begge svarene gir lagene en ugyldig rad, ikke en feil.
     const begge = { ...v, foresporsel_svar_ok: false };
     expect(() =>
-      lagForUtkastet(utkastet(s, 'frist', begge) as Svarutkast, s.u(), KJERNE.regler)
+      skjemaForUtkastet(utkastet(s, 'frist', begge) as Svarutkast, s.u(), KJERNE.regler)
     ).not.toThrow();
     expect(ugyldig(s, 'frist', begge)).toEqual(['foresporsel_svar_ok']);
   });

@@ -2,7 +2,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, it } from 'vitest';
 import { handlinger, tilbudte } from '../kommandoer/handlinger.ts';
-import { spoersmaalIVarselsvaret } from '../kommandoer/lag.ts';
+import { spoersmaalIVarselsvaret } from '../kommandoer/svarskjema.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { utledJournal } from '../kommandoer/skriving.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
@@ -75,7 +75,9 @@ it('tre varsler i samme trukne krav har egne handlinger, svar, revisjoner og fra
   const lest = les(s);
   expect(lest.begrensninger).toEqual([]);
   const [v, k, b] = lest.spor.frist.svarPaaVarsler;
-  expect(k.beslutningsgrunnlag.linje).not.toContain('avslått');
+  expect(k.utregning).toEqual({});
+  expect(k.beslutningsgrunnlag.sammenfall).toBe(false);
+  expect(tekst(rad)).not.toContain('avslått');
   expect(tekst(rad)).toContain('33.6.1');
   expect(tilbud()).toEqual([
     ['revidere', '33.4'],
@@ -135,9 +137,11 @@ it('to forespørsler i samme begrunnelse, én i e-post, kan besvares samlet og s
   expect(rad.data.dokumentasjon).toEqual(d.data.dokumentasjon);
   const merknad = s.send('BH', brev(annet, { foresporsler: [b], begrunnelse_ikke_svar: true }));
   expect(tekst(merknad)).not.toContain('er tapt');
-  expect(les(s).spor.frist.svarPaaVarsler[1].beslutningsgrunnlag.virkninger).toMatchObject([
-    { virkning: 'uten_virkning' },
-  ]);
+  expect(les(s).spor.frist.svarPaaVarsler[1]).toMatchObject({
+    standpunkter: [{ art: 'ikke_svar' }],
+    utregning: {},
+    beslutningsgrunnlag: { sammenfall: false },
+  });
   expect(handlinger(s.u(), 'TE')).not.toContain('godta:frist');
   const foer = structuredClone(s.journal);
   s.send('TE', FRISTKRAV);

@@ -179,13 +179,24 @@
             "OV-U32",
             "KA-U78",
             "KA-U84",
-            "VS-U20"
+            "VS-U20",
+            "VS-U163",
+            "VS-U146",
+            "KA-U74"
           ],
           "forventet": {
             "standpunkt.S-f1.rettidighet.hjemmel": "33.4",
             "standpunkt.S-f1.rettidighet.iTide": false,
-            "virkning.S-f1.rettidighet": 1,
-            "virkning.S-f1.hindring": 2
+            "standpunkt.S-f1.rettidighet.gjelder": "V-f1#varsel",
+            "standpunkt.S-f1.hindring.oppfylt": true,
+            "fristvilkaar.S-f1.rettidighet": [[]],
+            "fristvilkaar.S-f1.hindring": [["33.4"]],
+            "fristvilkaar.S-f1.dager": [["33.4", "33.6.1"], ["33.4", "33.6.1"], ["33.4", "33.6.1"]],
+            "fristutfall.S-f1": [
+              {"innsigelser": ["33.4", "33.6.1"], "alternativer": [{"ved": "tap", "dager": 0}, {"ved": "begrensning", "dager": 0}, {"ved": "ellers", "dager": 0}], "godkjent": 0},
+              {"innsigelser": ["33.4", "33.6.1"], "alternativer": [{"ved": "tap", "dager": 0}, {"ved": "begrensning", "dager": 8}, {"ved": "ellers", "dager": 14}], "godkjent": 0},
+              {"innsigelser": ["33.4", "33.6.1"], "alternativer": [{"ved": "tap", "dager": 0}, {"ved": "begrensning", "dager": 8}, {"ved": "ellers", "dager": 14}], "godkjent": 0}
+            ]
           }
         },
         {
@@ -399,6 +410,11 @@
       "dato": "2026-12-23",
       "forhold": "OV-U145, #1627",
       "hva": "Kommentarene i Catenda skal vises på siden. Bygges i #1627."
+    },
+    {
+      "dato": "2026-12-29",
+      "forhold": "#3541, #3629, VS-U163 punkt 6",
+      "hva": "Kontrollen av brev 4 følger varselet fra brev 2 og prøver vilkårene og dagene for hver av de tre fristene. Lagnumrene er tatt ut."
     }
   ],
   "prototype": {

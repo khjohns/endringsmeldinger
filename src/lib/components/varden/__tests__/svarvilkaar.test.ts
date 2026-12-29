@@ -2,7 +2,7 @@
  * Vilkårene i vederlagssvaret følger leddene i svaret, uavhengig av predikatet for
  * fristen (#2242, kravet fra reviewet av #2249 22.11). Fristens predikat er byttet ut med et som
  * aldri gir en innsigelse, så prøven blir rød hvis vederlaget leser det igjen. Vilkåret etter en
- * innsigelse mot beregningsregelen står ved posten, ikke på laget (svar A 24.11 i #2242).
+ * innsigelse mot beregningsregelen står ved posten den gjelder (svar A 24.11 i #2242).
  */
 
 import { readFileSync } from 'node:fs';
@@ -45,7 +45,7 @@ const BF44 = JSON.parse(readFileSync('docs/domenetabell/brukerforlop/BF-44.json'
 describe('Vilkårene i vederlagssvaret (#2242)', () => {
   it('vilkårene ved kravpostene følger vederlagssvaret også når fristens predikat ikke gir noen innsigelse (OV-U155, LV-U107)', async () => {
     const forloep: Forloep = {
-      id: 'svarlagene',
+      id: 'svarvilkaar',
       rader: [],
       start: null,
       steg: BF44.steg,

@@ -31,7 +31,7 @@ import type {
 } from '../../typer.ts';
 import { kategori } from '../forhold/format.ts';
 
-/** En innsigelse som gir et eget lag i fristsvaret (KA-U78, KA-U84, KA-U86). */
+/** En innsigelse i fristsvaret (KA-U78, KA-U84, KA-U86). */
 export function erInnsigelseIFristen(s: Standpunkt): boolean {
   return (
     (s.art === 'hindring' && !s.oppfylt) ||
@@ -39,14 +39,9 @@ export function erInnsigelseIFristen(s: Standpunkt): boolean {
   );
 }
 
-/** En innsigelse i fristen som rammer et senere lag (KA-U78, KA-U81). */
+/** En innsigelse i fristen som gir et vilkår (KA-U78, KA-U81). */
 export type InnsigelseIFristen = { innsigelse: '33.4' | '33.6.2' | '33.6.1' | 'hindring' };
 
-/**
- * Det standpunktet `s` i et tidligere lag rammer et senere lag i fristen med (OV-U32), etter
- * sporets predikat (`erInnsigelseIFristen`). Unntakene står på fristen (VS-U163),
- * så skjemaet (`lagIFristen` i `kommando.ts`) og brevet (`svarlagene.ts` i visningen) leser det samme.
- */
 export function innsigelsenIFristen(s: Standpunkt): InnsigelseIFristen | null {
   if (!erInnsigelseIFristen(s)) return null;
   if (s.art === 'rettidighet')
@@ -268,21 +263,18 @@ export const betegnelsen = (f: { nummer?: string | null; navn: string }): string
 export const utregningIFristen = (utregning: Record<string, unknown>): Fristutregning =>
   utregning as unknown as Fristutregning;
 
-/**
- * #3541. Rekkefølgen per frist brukes av senkningen i utledning/visning.ts, enighetsveien
- * i kommandoer/handlinger.ts og akseptfristen i kommandoer/nyttelast.ts. Plassene kan
- * avvike fra lagnumrene i brevets beslutningsgrunnlag ved felles tap og unntak.
- */
-export const dageneILagene = (utregning: Record<string, unknown>): Map<string, number[]> =>
-  new Map(utregningIFristen(utregning).frister.map((f) => [f.gjelder, f.lag.map((l) => l.dager)]));
+export const dagtallene = (utregning: Record<string, unknown>): Map<string, number[]> =>
+  new Map(
+    utregningIFristen(utregning).frister.map((f) => [f.gjelder, f.alternativer.map((l) => l.dager)])
+  );
 
 /**
- * Svaret godkjenner dager for en frist i et av lagene (HF-U23 punkt 1). Svaret på varselet etter
+ * Svaret godkjenner dager for en frist i minst ett alternativ (HF-U23 punkt 1). Svaret på varselet etter
  * § 33.4 har ingen utregning og godkjenner ingen dager (VS-U96 punkt 32).
  */
-export const godkjennerDagerIEtLag = (utregning: Record<string, unknown>): boolean =>
+export const godkjennerDager = (utregning: Record<string, unknown>): boolean =>
   'frister' in utregning &&
-  [...dageneILagene(utregning).values()].some((lagene) => lagene.some((d) => d > 0));
+  [...dagtallene(utregning).values()].some((tall) => tall.some((d) => d > 0));
 
 /**
  * Det svaret prinsipalt sier om en frist i kravet. `avslaatt` er at kravet om fristen er avslått,
@@ -383,6 +375,34 @@ function kontrollerStandpunkteneIFristen(ut: Standpunkt[], _utregning: Data, sti
 export function gjelderFristen(p: Standpunkt, unntak: readonly Fristinnsigelse[] = []): boolean {
   const i = innsigelsenIFristen(p)?.innsigelse;
   return i !== undefined && (i === 'hindring' || !unntak.includes(i));
+}
+
+/**
+ * Grunnene som må falle før standpunktet får virkning. Et ubetinget utsagn
+ * står for seg i brevet (KA-U84, VS-U95, LV-U107).
+ */
+export function vilkaarForFriststandpunkt(
+  standpunkter: readonly Standpunkt[],
+  punkt: Standpunkt,
+  avvist: boolean,
+  utenVirkning: readonly string[] = []
+): Standpunkt[] | null {
+  if (utenVirkning.includes(punkt.id)) return null;
+  const foran = standpunkter
+    .slice(0, standpunkter.indexOf(punkt))
+    .filter(
+      (p) =>
+        !utenVirkning.includes(p.id) &&
+        gjelderFristen(p, punkt.art === 'dager' ? punkt.gjelderIkke : undefined)
+    );
+  if (
+    punkt.art === 'dager' ||
+    erInnsigelseIFristen(punkt) ||
+    (punkt.art === 'hindring' && avvist) ||
+    foran.some((p) => p.art === 'rettidighet')
+  )
+    return foran;
+  return null;
 }
 
 /** VS-U24: ett standpunkt for hver bestemmelse, § 33.4 før § 33.6.2. */

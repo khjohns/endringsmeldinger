@@ -15,7 +15,6 @@
     nesteKravErDetFoerste,
     slikDenVises,
   } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { dager } from '#lib/kjernesak/endringsordre.ts';
   import { ArrowRight } from 'lucide-svelte';
   import { untrack, type Component, type Snippet } from 'svelte';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -570,7 +569,7 @@
       }
     return ved;
   });
-  let ikkeByggetVed = $state<string | null>(null);
+  let valgtVedBrevet = $state<string | null>(null);
   const handlingerVed = $derived([
     ...new Set([
       ...(handlingVed === null ? [] : [handlingVed]),
@@ -949,7 +948,8 @@
         aria-expanded={n === FORSERING ? viserForsering : undefined}
         aria-describedby={hindringFor(n)}
         data-handling={n}
-        onclick={() => (bygget.includes(n) ? velg(n) : (ikkeByggetVed = n))}>{knappetekst(n)}</Knapp
+        onclick={() => (bygget.includes(n) ? velg(n) : (valgtVedBrevet = n))}
+        >{knappetekst(n)}</Knapp
       >
     {/each}
   </div>
@@ -960,7 +960,7 @@
     <div class="dempet" role="status">
       {#if viserForsering}
         {#each forsering as f (f.id)}
-          <p>{FRISTEN.fristnavn(f)}: {dager(f.dager)}</p>
+          <p>{FRISTEN.forseringsdager(f, f.dager)}</p>
         {/each}
       {/if}
     </div>
@@ -968,7 +968,9 @@
   {#if handlinger.some((n) => !bygget.includes(n))}
     <!-- Den levende regionen står fra start, så teksten leses opp når den kommer (#1636). -->
     <p class="dempet" role="status">
-      {ikkeByggetVed && handlinger.includes(ikkeByggetVed) ? HANDLINGENE.ikkeBygget : ''}
+      {#if valgtVedBrevet && handlinger.includes(valgtVedBrevet)}
+        {HANDLINGENE.ikkeBygget}
+      {/if}
     </p>
   {/if}
   {@render foresporselsskjema(handlinger)}

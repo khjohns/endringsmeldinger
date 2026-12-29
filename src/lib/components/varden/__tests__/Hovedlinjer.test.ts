@@ -1,13 +1,12 @@
 /**
  * Beløpene i hovedlinjene står med mono, som i prototypen (`vederlagssvar.html`, `.num`;
- * #1465, A4). Teksten ellers er uendret. Vilkåret står foran laget i klarspråk, uten lagnavnet fra
- * brevet (#2182, svar B 19.11).
+ * #1465, A4). Teksten ellers er uendret. Vilkåret står foran standpunktene i klarspråk (#2182, svar B 19.11).
  */
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/svelte';
 import Hovedlinjer from '#lib/components/varden/Hovedlinjer.svelte';
-import type { Innsigelsen } from '#lib/components/varden/svarlagene.ts';
+import type { Innsigelsen } from '#lib/components/varden/svarvilkaar.ts';
 
 afterEach(cleanup);
 

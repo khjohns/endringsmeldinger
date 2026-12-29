@@ -5,7 +5,7 @@
  */
 
 import { fristvarseletSvaretGjelder } from '../utledning/varslene.ts';
-import { iSporet, type Svarvurdering } from '../frosset/byggeklosser.ts';
+import type { Svarvurdering } from '../frosset/byggeklosser.ts';
 import {
   STANDPUNKTER_I_VEDERLAGET,
   standpunkterPaaVarselet,
@@ -19,8 +19,7 @@ import {
   standpunkterPaaFristvarselet,
 } from '../spor/frist/kommando.ts';
 import { erFristvarselhjemmel, utenGren } from '../typer.ts';
-import type { Krav, Spor, SvarbarVarselhjemmel } from '../typer.ts';
-import { STANDPUNKTER_I_FORHOLDET } from '../spor/forhold/kommando.ts';
+import type { Krav, Kravspor, SvarbarVarselhjemmel } from '../typer.ts';
 
 type Data = Record<string, unknown>;
 
@@ -67,7 +66,7 @@ export function svaretsVarsel(
  * gjort, utelates (KA-U4). `maal` er kravversjonen eller varselet svaret gjelder.
  */
 export function standpunkter(
-  s: Svarutkast,
+  s: { spor: Kravspor; vurderinger: Svarvurdering },
   maal: Krav | Svaretsvarsel,
   p: Utledning,
   nyId: () => string
@@ -76,12 +75,11 @@ export function standpunkter(
     return erFristvarselhjemmel(maal.hjemmel)
       ? standpunkterPaaFristvarselet(s.vurderinger, { id: maal.id, hjemmel: maal.hjemmel }, nyId, p)
       : standpunkterPaaVarselet(s.vurderinger, { id: maal.id, hjemmel: maal.hjemmel }, nyId);
-  return iSporet(STANDPUNKTER, s.spor)(s.vurderinger, maal, p, nyId);
+  return STANDPUNKTER[s.spor](s.vurderinger, maal, p, nyId);
 }
 
 /** Standpunktene i hvert spor. */
-const STANDPUNKTER: Record<Spor, Sporsstandpunkter> = {
-  forhold: STANDPUNKTER_I_FORHOLDET,
+const STANDPUNKTER: Record<Kravspor, Sporsstandpunkter> = {
   vederlag: STANDPUNKTER_I_VEDERLAGET,
   frist: STANDPUNKTER_I_FRISTEN,
 };

@@ -12,7 +12,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { lagForUtkastet } from '../kommandoer/lag.ts';
+import { skjemaForUtkastet } from '../kommandoer/svarskjema.ts';
 import type { Innsigelseshjemmel } from '../typer.ts';
 import {
   innsigelseneFoer,
@@ -739,7 +739,7 @@ describe('innsigelsen ved hvert varsel i svarskjemaet, for alle bestemmelsene (#
         vurderinger: { frister: [{}] },
         resultat: {},
       };
-      const { standpunkter } = lagForUtkastet(utkast, s.u(), KJERNE.regler);
+      const { standpunkter } = skjemaForUtkastet(utkast, s.u(), KJERNE.regler);
       expect(standpunkter.find((x) => x.art === 'dager')!.forutsetninger).toEqual([
         { innsigelse: hjemmel },
       ]);

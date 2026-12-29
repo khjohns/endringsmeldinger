@@ -1,8 +1,4 @@
-/**
- * Det brevteksten deler med linjen for byggherrens standpunkt og visningen: beløpet avrundet som
- * reglene runder, ordningen av leddene etter laget og punktene i brevet. Linjen står i
- * `frosset/linje.ts`, og ordene i `frosset/ordlyd.ts`.
- */
+/** Avrunding og punkter i brevet som brevteksten og visningen deler. */
 
 import { ENDRINGSORDRENS_ORD, kronerAvOere, LEDETEKSTEN_FOR_BEGRUNNELSEN } from './ordlyd.ts';
 import { beloep } from '../regler/beloep.ts';
@@ -21,22 +17,6 @@ export { dager, KORRESPONDANSETYPEN, medHardeMellomrom } from './ordlyd.ts';
 /** Kroner med ordene i brevet (`kronerAvOere`), avrundet til hele øre som reglene runder (`beloep`). */
 export const kroner = (n: number): string => kronerAvOere(beloep(n)!);
 
-/**
- * Leddene ordnet etter laget, så standpunktene i samme lag står under én etikett (OV-U32). Et
- * ledd uten lag står med sporets første lag, `foerste`, og aldri under en senere etikett
- * (OV-U33; spørsmål 8 i spørsmålsfila for #1663, 09.11). Ellers beholdes rekkefølgen.
- */
-export function iLagene<T>(ledd: T[], plass: (l: T) => number | null, foerste: number): T[] {
-  return ledd
-    .map((l) => ({ l, k: plass(l) ?? foerste }))
-    .sort((a, b) => a.k - b.k)
-    .map(({ l }) => l);
-}
-
-/**
- * Punktet med forholdet i svaret på vederlaget og fristen: det første laget når forholdet er
- * avslått eller varselet etter punkt 32.2 er påberopt for sent (OV-U32, LV-U34).
- */
 export const FORHOLDET = 'forholdet';
 
 /** Partens utdypning under et punkt, med ledeteksten over den (V4 og V11 i brevform C). */

@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { KATEGORIER, type Hovedkategori, type Underkategori } from '../format/koder.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
-import { lagIForholdet } from '../spor/forhold/kommando.ts';
+import { forholdsskjema } from '../spor/forhold/kommando.ts';
 import { MENER_OM_VARSELET, type MenerOmVarselet, type Part } from '../typer.ts';
 import { avsluttetAvTe } from '../utledning/predikater.ts';
 import { KJERNE } from '../versjon.ts';
@@ -122,7 +122,7 @@ describe('svaret på om forholdet ble varslet i tide (VS-U146 punkt 12)', () => 
   ])('stilles i skjemaet for %s', (kategori, ubesvart, valgfri) => {
     const s = paaberopt(kategori);
     const utkast = omForholdet(s, { resultat: 'godkjent' }) as Svarutkast;
-    const lag = lagIForholdet(utkast, s.u(), KJERNE.regler);
+    const lag = forholdsskjema(utkast, s.u(), KJERNE.regler);
     expect(lag.stilt).toContainEqual({ spoersmaal: 'grunnlag_varslet_i_tide' });
     expect(lag).toMatchObject({ ubesvart, valgfri });
   });

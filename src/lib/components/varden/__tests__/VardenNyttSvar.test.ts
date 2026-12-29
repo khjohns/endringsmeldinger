@@ -108,7 +108,7 @@ describe('byggherrens nye svar på forholdet (#2014)', () => {
 
 describe('det tidligere svaret ved byggherrens nye svar (S-1 og S-2 i #2014)', () => {
   /**
-   * BF-46: BH godkjente 14 dager for fristen «2 Overtakelse» videre subsidiært, og TE godtok svaret
+   * BF-46: BH godkjente 14 dager for fristen «2 Overtakelse» hvis ingen innsigelse fører frem. TE godtok svaret
    * etter akseptfristen. BH åpner et nytt svar og godkjenner `dager` for den fristen.
    */
   async function nyttFristsvar(dager: string) {
@@ -127,7 +127,7 @@ describe('det tidligere svaret ved byggherrens nye svar (S-1 og S-2 i #2014)', (
   it('færre dager enn i svaret totalentreprenøren godtok: brevkontrollen viser det tidligere svaret, punkt 33.7 annet ledd og at svaret avviker fra denne enigheten (HF-U29 punkt 8, HF-U31, OV-U110)', async () => {
     const { tekst } = await nyttFristsvar('10');
     expect(tekst).toMatch(
-      /Svaret godkjenner videre subsidiært 10 dager for 2 Overtakelse, mot 14 dager i brev \d+\./
+      /Svaret godkjenner 10 dager for 2 Overtakelse hvis ingen av innsigelsene fører frem, mot 14 dager i brev \d+\./
     );
     expect(tekst).toContain('Innsigelser som kommer for sent, kan tapes (punkt 33.7 annet ledd).');
     expect(tekst).toMatch(
@@ -152,7 +152,7 @@ describe('det tidligere svaret ved byggherrens nye svar (S-1 og S-2 i #2014)', (
     const merknad = await screen.findByRole('region', { name: 'Det tidligere svaret' });
     const tekst = merknad.textContent!.replace(/\u00a0/g, ' ');
     expect(tekst).toMatch(
-      /Brev \d+ godkjenner videre subsidiært 10 dager for 2 Overtakelse, mot 14 dager i brev \d+\./
+      /Brev \d+ godkjenner 10 dager for 2 Overtakelse hvis ingen av innsigelsene fører frem, mot 14 dager i brev \d+\./
     );
     expect(tekst).toMatch(/Brev \d+ avviker fra denne enigheten\./);
 

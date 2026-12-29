@@ -13,7 +13,6 @@
 import {
   IKKE_I_SAKEN,
   LAGT_TIL,
-  BESLUTNINGSGRUNNLAG,
   BREVHODE,
   BREVTEKST,
   HJEMMEL,
@@ -37,9 +36,11 @@ import {
 } from './format.ts';
 import {
   innholdIForholdet,
-  LESING_I_FORHOLDET,
+  godkjennerForholdet,
+  varselkilder,
+  type SvarPaaForholdet,
   NYTT_SVAR_PAA_FORHOLDET,
-  standpunkterINyttSvar,
+  standpunktenePaaForholdet,
 } from '../spor/forhold/format.ts';
 import { LESING_I_FRISTEN, svaretGjelderFristvarselet } from '../spor/frist/format.ts';
 import {
@@ -73,7 +74,6 @@ import {
 import { type FoerstGitt, type Dokumentpunkt, type LagtTil, erKravspor } from '../typer.ts';
 import type {
   Avsnitt,
-  Beslutningsgrunnlag,
   Brevhode,
   Rammetekst,
   Blankettramme,
@@ -84,6 +84,7 @@ import type {
   Foresporselshenvisning,
   Journalrad,
   Krav,
+  Kravspor,
   Utsagn,
   Part,
   Relasjonsart,
@@ -91,13 +92,11 @@ import type {
   Spor,
   Standpunkt,
   Standpunktsart,
-  Standpunktsvirkning,
   Svar,
   Utsagnsart,
   Varselhjemmel,
   VarselIPaaberopelsen,
   Vedlegg,
-  Virkning,
   Korrespondansetype,
   Sendemaate,
   Tittelopplysninger,
@@ -169,8 +168,7 @@ function element(
   return verdi;
 }
 
-const SVARLESING: Record<Spor, Svarlesing> = {
-  forhold: LESING_I_FORHOLDET,
+const SVARLESING: Record<Kravspor, Svarlesing> = {
   vederlag: LESING_I_VEDERLAGET,
   frist: LESING_I_FRISTEN,
 };
@@ -208,7 +206,7 @@ function varsleneIInnsigelsen(e: Data, sti: string) {
  * rekkefølgen må være de sporet tillater (`TILLATTE_STANDPUNKTER`). Kaster
  * `Uforstaatt`. Skrivingen bruker den samme funksjonen når brevet fryses.
  */
-export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Standpunkt[] {
+export function standpunkterISvaret(spor: Kravspor, svar: Data, sti = '$.svar'): Standpunkt[] {
   const liste = svar.standpunkter;
   if (!Array.isArray(liste) || !liste.length)
     throw new Uforstaatt(`${sti}: har ingen standpunkter`);
@@ -254,7 +252,7 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
     if (egen) return egen;
     const id = e.id as string;
     switch (art) {
-      case 'rettidighet':
+      case 'rettidighet': {
         if ('foerst_gitt' in e && (spor === 'frist' || e.i_tide))
           throw new Uforstaatt(`${stedet}: henvisningen gjelder ingen innsigelse`);
         if (e.hjemmel !== HJEMMEL[spor] && !lesing.rettidighet.includes(e.hjemmel as string))
@@ -274,7 +272,6 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
           'mener' in e &&
           (e.i_tide !== false ||
             !(
-              e.hjemmel === '32.2' ||
               (spor === 'frist' && e.hjemmel === '33.6.2') ||
               spor === 'vederlag' ||
               e.hjemmel === '33.4'
@@ -283,15 +280,14 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
           throw new Uforstaatt(`${sti}: standpunktet kan ikke si hva byggherren mener om varselet`);
         if (spor === 'vederlag' && (e.i_tide === false) !== 'mener' in e)
           throw new Uforstaatt(`${stedet}: innsigelsen må si hva byggherren mener om varselet`);
-        if (fulltVederlagssvar && (e.i_tide === false) !== 'mot_varslene' in e)
-          throw new Uforstaatt(`${stedet}: bare en innsigelse skal angi varslene den gjelder`);
-        if (
-          'mot_varslene' in e &&
-          !fulltVederlagssvar &&
-          spor !== 'forhold' &&
-          !(fulltFristsvar && e.hjemmel === '33.4' && e.i_tide === false)
-        )
-          throw new Uforstaatt(`${sti}: standpunktet kan ikke angi varslene innsigelsen gjelder`);
+        const skalAngiVarslene =
+          e.i_tide === false && (fulltVederlagssvar || (fulltFristsvar && e.hjemmel === '33.4'));
+        if (skalAngiVarslene !== 'mot_varslene' in e)
+          throw new Uforstaatt(
+            skalAngiVarslene
+              ? `${stedet}.mot_varslene: mangler`
+              : `${stedet}: standpunktet kan ikke angi varslene innsigelsen gjelder`
+          );
         return {
           id,
           art,
@@ -306,6 +302,7 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
           ...('foerst_gitt' in e ? { foerstGitt: e.foerst_gitt as FoerstGitt[] } : {}),
           ...('begrenset_beloep' in e ? { begrenset: e.begrenset_beloep as number } : {}),
         };
+      }
       default:
         throw new Uforstaatt(`${sti}: standpunktet ${art} hører ikke til ${spor}`);
     }
@@ -327,75 +324,25 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
   return lesing.iRekkefolgen?.(ut) ?? ut;
 }
 
-/** Standpunktene som er byggherrens påberopelser i sporet. */
-const PAABEROPELSER = new Set<Standpunktsart>(['rettidighet', 'hindring', 'spesifisering']);
-
-function lesBeslutningsgrunnlag(
-  v: unknown,
-  standpunkter: Standpunkt[],
-  sti: string
-): Beslutningsgrunnlag & { virkninger: Standpunktsvirkning[] } {
-  kontroller(v, BESLUTNINGSGRUNNLAG, sti);
-  const b = v as Data;
-  if ('varslingsplikt' in b)
-    throw new Uforstaatt(
-      `${sti}: varslingsplikten hører til svaret på grunnlaget og bare der (GR-U12)`
-    );
-  const art = new Map<string, Standpunktsart>(standpunkter.map((s) => [s.id, s.art]));
-  const sett = new Set<string>();
-  // Laget og upåvirket er slik brevet ordner standpunktene (OV-U32); uten virkning er
-  // appens vurdering og står for seg (HF-U2).
-  const innslag = [
-    ...(b.virkninger as Data[]).map((p) => [p.standpunkt, p.lag] as const),
-    ...((b.upaavirket ?? []) as string[]).map((id) => [id, 'upaavirket'] as const),
-    ...((b.uten_virkning ?? []) as string[]).map((id) => [id, 'uten_virkning'] as const),
-  ];
-  const virkninger = innslag.map(([standpunkt, virkning]): Standpunktsvirkning => {
-    const id = standpunkt as string;
-    if (!art.has(id) || sett.has(id))
-      throw new Uforstaatt(
-        `${sti}: virkningen gjelder et standpunkt svaret ikke har, eller står to ganger`
-      );
-    sett.add(id);
-    return { standpunkt: id, art: art.get(id)!, virkning: virkning as Virkning };
-  });
-  const rekkefoelge = new Map(standpunkter.map((s, i) => [s.id, i]));
-  virkninger.sort((x, y) => rekkefoelge.get(x.standpunkt)! - rekkefoelge.get(y.standpunkt)!);
-  if (sett.size !== art.size)
-    throw new Uforstaatt(`${sti}: beslutningsgrunnlaget har ikke én virkning per standpunkt`);
-  // OV-U100. Unntak står i dagsstandpunktet. De kan ikke angis som en annen lagplassering.
-  for (const p of virkninger) {
-    if (p.art !== 'dager') continue;
-    if (p.virkning === 'upaavirket')
-      throw new Uforstaatt(
-        `${sti}: svaret har dagene upåvirket, men hver påberopelse i fristen rammer dem`
-      );
-    if (typeof p.virkning !== 'number')
-      throw new Uforstaatt(`${sti}: standpunktet om dagene mangler virkning`);
-  }
-  // En oppfylt hindring i et lag (LV-U85 punkt 11) er ikke en påberopelse.
-  const oppfyltHindring = new Set(
-    standpunkter.flatMap((s) => (s.art === 'hindring' && s.oppfylt ? [s.id] : []))
-  );
-  const paaberoper = (p: Standpunktsvirkning) =>
-    typeof p.virkning === 'number' &&
-    PAABEROPELSER.has(p.art) &&
-    !oppfyltHindring.has(p.standpunkt);
-  if (virkninger.some((p) => p.virkning === 'upaavirket') && !virkninger.some(paaberoper))
-    throw new Uforstaatt(
-      `${sti}: et standpunkt er upåvirket uten en påberopelse i fristen (OV-U33)`
-    );
-  return {
-    regelversjon: b.regelversjon as number,
-    virkninger,
-    linje: b.linje as string,
-    sammenfall: b.sammenfall as boolean,
-  };
-}
-
-/** Svaret på forholdet i det nye formatet (#3524). Utledningen gjør det ferdig (`Svar.uoversatt`). */
-function lesNyttSvar(v: Data, dokument: string, sti: string): Svar {
+export function lesForholdssvar(
+  v: Data,
+  dokument: string,
+  sti: string,
+  brev: readonly Dokument[]
+): Svar {
   kontroller(v, NYTT_SVAR_PAA_FORHOLDET, sti);
+  const svar = v as unknown as SvarPaaForholdet;
+  const [innsigelse] = svar.innsigelser ?? [];
+  const krav = brev.flatMap((d) => d.krav).find((k) => k.id === v.gjelder);
+  const [foerste] = krav ? varselkilder(brev, krav) : [];
+  const varsel = foerste ?? (innsigelse && lesVarselIder(innsigelse.mot_varslene)[0]);
+  const standpunkter = standpunktenePaaForholdet(
+    svar,
+    v.id as string,
+    varsel ?? (v.gjelder as string),
+    v.varslingsplikt === true,
+    sti
+  );
   return {
     id: v.id as string,
     spor: 'forhold',
@@ -405,79 +352,44 @@ function lesNyttSvar(v: Data, dokument: string, sti: string): Svar {
     erstatter: (v.erstatter as string | undefined) ?? null,
     paaberopelse: null,
     akseptfrist: null,
-    standpunkter: standpunkterINyttSvar(v, sti),
+    standpunkter,
     utregning: {},
     beslutningsgrunnlag: {
       regelversjon: v.regelversjon as number,
-      sammenfall: false,
+      sammenfall: godkjennerForholdet(svar.godkjenner.resultat, !!innsigelse),
       varslingsplikt: v.varslingsplikt === true,
     },
-    uoversatt: true,
   };
 }
 
-function lesNyttVederlagssvar(v: Data, dokument: string, sti: string): Svar {
-  const standpunkter = standpunkterISvaret('vederlag', { standpunkter: v.standpunkter }, sti);
-  const varsel = svaretGjelderEtVarsel({ standpunkter });
-  kontroller(v, varsel ? SVAR_PAA_VEDERLAGSVARSEL : NYTT_SVAR_I_VEDERLAGET, sti);
-  if (v.akseptfrist !== undefined && !erKalenderdato(v.akseptfrist as string))
-    throw new Uforstaatt(`${sti}.akseptfrist: finnes ikke i kalenderen`);
-  return {
-    id: v.id as string,
-    spor: 'vederlag',
-    dokument,
-    gjelder: v.gjelder as string,
-    bareVarselet: false,
-    erstatter: (v.erstatter as string | undefined) ?? null,
-    paaberopelse: v.paaberopelse as string,
-    akseptfrist: (v.akseptfrist as string | undefined) ?? null,
-    standpunkter,
-    utregning: {},
-    beslutningsgrunnlag: {
-      regelversjon: v.regelversjon as number,
-      sammenfall: false,
-      ...(!varsel
-        ? {
-            svarplikt_3412: v.svarplikt_3412 as boolean,
-            godkjenner_hele_kravet: v.godkjenner_hele_kravet as boolean,
-            ...(v.maa_godtas_paa_nytt === true ? { maa_godtas_paa_nytt: true as const } : {}),
-          }
-        : {}),
-    },
-    uoversatt: true,
-  };
-}
-
-function lesSvar(v: unknown, dokument: string, sti: string): Svar {
-  if (erObjekt(v) && v.spor === 'forhold') return lesNyttSvar(v, dokument, sti);
-  if (erObjekt(v) && v.spor === 'vederlag') return lesNyttVederlagssvar(v, dokument, sti);
-  const e = element(v, SVAR, 'spor', sti);
-  // HF-U23 punkt 2: akseptfristen er en dag som finnes.
+function lesSvar(v: unknown, dokument: string, sti: string, brev: readonly Dokument[]): Svar {
+  if (erObjekt(v) && v.spor === 'forhold') return lesForholdssvar(v, dokument, sti, brev);
+  const vederlag = erObjekt(v) && v.spor === 'vederlag';
+  const varselskjema =
+    vederlag &&
+    !('svarplikt_3412' in v || 'godkjenner_hele_kravet' in v) &&
+    !(
+      Array.isArray(v.standpunkter) && v.standpunkter.some((p) => erObjekt(p) && p.art === 'beloep')
+    );
+  if (varselskjema) kontroller(v, SVAR_PAA_VEDERLAGSVARSEL, sti);
+  const e = varselskjema ? v : element(v, SVAR, 'spor', sti);
+  const spor = e.spor as Kravspor;
+  const standpunkter = standpunkterISvaret(spor, e, sti);
+  const varsel = erVarselsvar({ spor, standpunkter });
+  if (vederlag && varsel !== varselskjema)
+    kontroller(e, varsel ? SVAR_PAA_VEDERLAGSVARSEL : NYTT_SVAR_I_VEDERLAGET, sti);
   if (e.akseptfrist !== undefined && !erKalenderdato(e.akseptfrist as string))
     throw new Uforstaatt(`${sti}.akseptfrist: finnes ikke i kalenderen`);
-  const spor = e.spor as Spor;
-  const standpunkter = standpunkterISvaret(spor, e, sti);
-  const grunnlag = e.beslutningsgrunnlag as Data;
-  if (spor === 'frist' && standpunkter.some((s) => s.art === 'dager')) {
-    if (e.bare_varselet) throw new Uforstaatt(`${sti}: svaret bare på varselet kan ikke ha dager`);
-    if ('sammenfall' in grunnlag || typeof e.godkjenner_hele_kravet !== 'boolean')
-      throw new Uforstaatt(`${sti}: fristsvaret skal lagre om hele kravet godkjennes`);
-  } else if (
-    typeof grunnlag.sammenfall !== 'boolean' ||
-    'godkjenner_hele_kravet' in e ||
-    'maa_godtas_paa_nytt' in e
-  )
-    throw new Uforstaatt(`${sti}: sammenfall mangler`);
-  const beslutningsgrunnlag = lesBeslutningsgrunnlag(
-    e.beslutningsgrunnlag,
-    standpunkter,
-    `${sti}.beslutningsgrunnlag`
-  );
-  if (spor === 'frist' && typeof e.godkjenner_hele_kravet === 'boolean') {
-    beslutningsgrunnlag.godkjenner_hele_kravet = e.godkjenner_hele_kravet;
-    if (e.maa_godtas_paa_nytt === true) beslutningsgrunnlag.maa_godtas_paa_nytt = true;
-    beslutningsgrunnlag.sammenfall = false;
-  }
+  if (varsel) {
+    if (
+      'godkjenner_hele_kravet' in e ||
+      'maa_godtas_paa_nytt' in e ||
+      'uten_virkning' in e ||
+      'akseptfrist' in e
+    )
+      throw new Uforstaatt(`${sti}: svaret på varselet kan ikke avgjøre kravet`);
+  } else if (spor === 'frist' && (e.bare_varselet || typeof e.godkjenner_hele_kravet !== 'boolean'))
+    throw new Uforstaatt(`${sti}: fristsvaret skal lagre om hele kravet godkjennes`);
   return {
     id: e.id as string,
     spor,
@@ -485,11 +397,18 @@ function lesSvar(v: unknown, dokument: string, sti: string): Svar {
     gjelder: e.gjelder as string,
     bareVarselet: e.bare_varselet === true,
     erstatter: (e.erstatter as string | undefined) ?? null,
-    paaberopelse: (e.paaberopelse as string | undefined) ?? null,
+    paaberopelse: e.paaberopelse as string,
     akseptfrist: (e.akseptfrist as string | undefined) ?? null,
     standpunkter,
     utregning: {},
-    beslutningsgrunnlag,
+    beslutningsgrunnlag: {
+      regelversjon: e.regelversjon as number,
+      sammenfall: e.godkjenner_hele_kravet === true && !e.maa_godtas_paa_nytt,
+      ...(!varsel && { godkjenner_hele_kravet: e.godkjenner_hele_kravet as boolean }),
+      ...(e.maa_godtas_paa_nytt === true && { maa_godtas_paa_nytt: true as const }),
+      ...(e.uten_virkning !== undefined && { uten_virkning: e.uten_virkning as string[] }),
+      ...(vederlag && !varsel && { svarplikt_3412: e.svarplikt_3412 as boolean }),
+    },
   };
 }
 
@@ -616,12 +535,12 @@ type Dokumentdata = {
   deres_ref?: string[];
 };
 
-function lesDokument(h: Journalrad): Dokument {
+function lesDokument(h: Journalrad, brev: readonly Dokument[]): Dokument {
   kontroller(h.data, DOKUMENT, '$');
   const data = h.data as Dokumentdata;
   kontrollerTittelopplysningene(h, data);
   kontrollerInnholdet(data);
-  const dokument = lesInnholdet(h, data);
+  const dokument = lesInnholdet(h, data, brev);
   kontrollerUtsagnene(dokument);
   kontrollerBrevfeltene(h, data, dokument);
   if (data.brevtekst) kontrollerBrevteksten(h, data.brevtekst, dokument);
@@ -647,7 +566,7 @@ function kreverPart(lagtTilAv: Part, part: Part | null, hva: string): void {
     throw new Uforstaatt(`${hva} er skrevet av ${lagtTilAv}, ikke ${part}`);
 }
 
-function lesInnholdet(h: Journalrad, data: Dokumentdata): Dokument {
+function lesInnholdet(h: Journalrad, data: Dokumentdata, brev: readonly Dokument[]): Dokument {
   const id = h.event_id;
   const avsender: Part = h.aktor_rolle;
   if (data.krav) kreverPart(avsender, 'TE', 'et krav');
@@ -658,7 +577,7 @@ function lesInnholdet(h: Journalrad, data: Dokumentdata): Dokument {
     registrert: h.tidsstempel,
     dokumentasjon: data.dokumentasjon ?? [],
     krav: (data.krav ?? []).map((v, i) => lesKravet(v, `$.krav[${i}]`, id)),
-    svar: (data.svar ?? []).map((v, i) => lesSvar(v, id, `$.svar[${i}]`)),
+    svar: (data.svar ?? []).map((v, i) => lesSvar(v, id, `$.svar[${i}]`, brev)),
     brevtekst: data.brevtekst ?? null,
     brevtittel: data.brevtittel ?? null,
     brevhode: data.brevhode ?? null,
@@ -1032,6 +951,7 @@ export function sakstittelen(lest: readonly Domenehendelse[]): string | null {
 
 /** Journalen i kjernens form. En rad leseren ikke forstår, blir `ukjent`, ikke hoppet over. */
 export function lesJournal(journal: Journalrad[], format: number): Domenehendelse[] {
+  const brev: Dokument[] = [];
   return journal.map((h): Domenehendelse => {
     const felles = { id: h.event_id, versjon: h.versjon, type: h.event_type };
     const ukjent = (grunn: string): Domenehendelse => ({ ...felles, art: 'ukjent', grunn });
@@ -1050,8 +970,11 @@ export function lesJournal(journal: Journalrad[], format: number): Domenehendels
           sakstype: h.data.sakstype as Sakstype,
         };
       }
-      if (h.event_type === 'dokument_registrert')
-        return { ...felles, art: 'dokument', dokument: lesDokument(h) };
+      if (h.event_type === 'dokument_registrert') {
+        const dokument = lesDokument(h, brev);
+        brev.push(dokument);
+        return { ...felles, art: 'dokument', dokument };
+      }
       if (h.event_type === 'dokument_lagt_til') {
         if (h.data.ikke_i_saken === undefined)
           return { ...felles, art: 'lagt_til', lagtTil: lesLagtTil(h) };

@@ -13,7 +13,12 @@
   import { untrack } from 'svelte';
   import { Plus } from 'lucide-svelte';
   import { dager } from '#kjerne/frosset/tekst.ts';
-  import { betegnelsen, hindringenEtter, innholdIFristen } from '#kjerne/spor/frist/format.ts';
+  import {
+    betegnelsen,
+    dagtallene,
+    hindringenEtter,
+    innholdIFristen,
+  } from '#kjerne/spor/frist/format.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import { datoVedFristkrav } from '#lib/kjernesak/fristsvar.ts';
   import {
@@ -57,12 +62,7 @@
     type Fristpostvalg,
   } from './fristkrav';
   import { fjernetFraUtkastet, oppdatertFristkrav } from './oppdatertkrav';
-  import {
-    gjeldendeFrist,
-    kravetOgSvaretIFristen,
-    sakensNavn,
-    type GjeldendeFrist,
-  } from './fristoversikt';
+  import { gjeldendeFrist, sakensNavn, type GjeldendeFrist } from './fristoversikt';
   import { heleDager } from './fristsvar';
   import { brevene, brevetMedDatoen, forholdetISaken, fristtabellen, stedet } from './lesing';
   import {
@@ -134,18 +134,17 @@
     utgangspunkt !== null &&
     innholdIFristen(utgangspunkt).frister.some((f) => f.id === p.id && f.frist_id !== undefined);
   const alleBrev = $derived(brevene(u));
-  // En frist i den nye versjonen har dagene byggherren godkjente i svaret, i et lag for fristen
-  // eller for hele kravet. Gir varselet i brevkontrollen (KA-U90, U-20 i BF-14).
+  // KA-U90, U-20 i BF-14. Sammenlikn bare med dagene for den samme fristen.
   const sammeDager = $derived.by(() => {
-    const k = svaret ? kravetOgSvaretIFristen(u, alleBrev) : null;
-    if (!k) return false;
-    const felles = k.felles.flatMap((l) => (l.dager ? [l.dager] : []));
+    const svar = u.spor.frist.gjeldendeSvar;
+    if (!svaret || !svar || !utgangspunkt || svar.gjelder !== utgangspunkt.id) return false;
+    const tall = dagtallene(svar.utregning);
+    const frister = innholdIFristen(utgangspunkt).frister;
     return v.frister.some((p) => {
       if (p.trukket || typeof p.frist !== 'number') return false;
       const n = heleDager(p.dager);
-      const frist = k.frister.find((f) => f.fristId === p.frist);
-      const godkjent = [...felles, ...(frist?.lagene.map((l) => l.dager) ?? [])];
-      return !!n && godkjent.includes(n);
+      const frist = frister.find((f) => f.frist_id === p.frist);
+      return !!n && !!frist && tall.get(frist.id)?.includes(n);
     });
   });
   const brevMed = (dokument: string | null | undefined) =>
@@ -320,7 +319,7 @@
             punkt: svarer ? 'bokstav' : 'svarer',
             navn: svarer ? FRISTKRAV.kanBeregne : FRISTKRAV.svarer,
             aktiv: true,
-            linjer: [{ tekst: SKJEMA.ikkeBesvart, lag: null }],
+            linjer: [{ tekst: SKJEMA.ikkeBesvart }],
           },
         ]
       : []),
@@ -344,9 +343,9 @@
             navn: FRISTKRAV.varselTittel,
             aktiv: ventendePunkt === '33.4',
             linjer: [
-              ...tidligere.map(({ brev }) => ({ tekst: KRAVSKJEMA.gittI(brev), lag: null })),
+              ...tidligere.map(({ brev }) => ({ tekst: KRAVSKJEMA.gittI(brev) })),
               ...(varsel || varslerIKravet
-                ? [{ tekst: varsel ? FRISTKRAV.dette.varsel : KRAVSKJEMA.gisIBrevet, lag: null }]
+                ? [{ tekst: varsel ? FRISTKRAV.dette.varsel : KRAVSKJEMA.gisIBrevet }]
                 : []),
             ],
           },
@@ -358,7 +357,7 @@
             punkt: 'grunn-b',
             navn: FRISTKRAV.grunnBTittel,
             aktiv: ventendePunkt === 'grunn-b',
-            linjer: [{ tekst: v.grunnB.trim() ? SKJEMA.skrevet : SKJEMA.ikkeSkrevet, lag: null }],
+            linjer: [{ tekst: v.grunnB.trim() ? SKJEMA.skrevet : SKJEMA.ikkeSkrevet }],
           },
         ]
       : []),
@@ -368,9 +367,7 @@
             punkt: 'begrunnelse',
             navn: FRISTKRAV.begrunnelseTittel,
             aktiv: ventendePunkt === 'begrunnelse',
-            linjer: [
-              { tekst: v.begrunnelse.trim() ? SKJEMA.skrevet : SKJEMA.ikkeSkrevet, lag: null },
-            ],
+            linjer: [{ tekst: v.begrunnelse.trim() ? SKJEMA.skrevet : SKJEMA.ikkeSkrevet }],
           },
         ]
       : []),
@@ -380,9 +377,7 @@
             punkt: 'forbehold',
             navn: KRAVSKJEMA.forbeholdPunkt,
             aktiv: false,
-            linjer: [
-              { tekst: v.forbehold.trim() ? SKJEMA.skrevet : SKJEMA.ikkeSkrevet, lag: null },
-            ],
+            linjer: [{ tekst: v.forbehold.trim() ? SKJEMA.skrevet : SKJEMA.ikkeSkrevet }],
           },
         ]
       : []),

@@ -5,17 +5,14 @@
  */
 
 import { paaberopelsenErTrukket } from '../../utledning/bortfallet.ts';
-import { etikett, FEILET_VED_VARSELET } from '../../frosset/ordlyd.ts';
-import { standpunkterISvaret } from '../../format/leser.ts';
-import { virkninger } from '../../frosset/standpunkt.ts';
-
-import { laget } from '../../frosset/byggeklosser.ts';
+import { FEILET_VED_VARSELET } from '../../frosset/ordlyd.ts';
+import type { Forholdsresultat } from '../../regler/typer.ts';
 import { kontrollerForholdet } from '../../regler/svarkontroll.ts';
 import { mangler } from '../../regler/typer.ts';
-import { avvisteFelt, forutsetningene, iBrevet } from '../../kommandoer/utkastlag.ts';
-import type { Utkastlag } from '../poster/kommando.ts';
+import { avvisteFelt, iBrevet } from '../../kommandoer/svarutkast.ts';
+import type { Svarskjema } from '../poster/kommando.ts';
 import { KRAVINNHOLD } from '../../format/format.ts';
-import { erKalenderdato, feilI, objekt, tekst } from '../../format/skjema.ts';
+import { lagredeVarselIder, erKalenderdato, feilI, objekt, tekst } from '../../format/skjema.ts';
 import { norskDato } from '../../frosset/brevdeler.ts';
 import { gjelderVarslingsplikten } from '../../frosset/byggeklosser.ts';
 import { BEGRUNNELSESPUNKTENE, begrunnelseskravet } from '../../regler/forhold.ts';
@@ -29,7 +26,7 @@ import {
   type OppgittDatofelt,
   type VarselIPaaberopelsen,
 } from '../../typer.ts';
-import { innsigelserAaSvarePaa } from '../../utledning/innsigelser.ts';
+import { frafallerInnsigelsen } from './utledning.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
 import type {
   Innhold,
@@ -40,7 +37,6 @@ import type {
 } from '../../kommandoer/kommando.ts';
 import type { OppgittDato, Sporsnyttelast } from '../../kommandoer/nyttelast.ts';
 import type { Sporsforutsetninger } from '../../kommandoer/forutsetninger.ts';
-import type { Sporsstandpunkter } from '../../kommandoer/standpunkter.ts';
 import type { Sporsskriving } from '../../kommandoer/skriving.ts';
 import {
   valgtVarsel,
@@ -55,10 +51,10 @@ import {
   innholdIForholdet,
   innsigelsenIForholdet,
   kategori,
-  nyttSvarPaaForholdet,
+  type SvarPaaForholdet,
+  standpunktenePaaForholdet,
   type ForutsetningIForholdet,
 } from './format.ts';
-import { forholdsstandpunkter } from './frysing.ts';
 import {
   maaVelgeVarsel,
   sisteDatoopplysning,
@@ -351,21 +347,26 @@ export const FORUTSETNINGER_I_FORHOLDET = {
   foresporsel: null,
 } satisfies Sporsforutsetninger;
 
-/**
- * Standpunktene i svaret på forholdet (`standpunkter`). Standpunktet om rettidigheten gjelder
- * varselet påberopelsen bygger på (`varseletForForholdssvaret`), ikke versjonen svaret gjelder.
- */
-export const STANDPUNKTER_I_FORHOLDET: Sporsstandpunkter = (v, krav, p, nyId) => {
-  const varselet = varseletForForholdssvaret(p, krav);
-  if (varselet === undefined)
-    throw new Error('Et svar på forholdet trenger en påberopelse eller et varsel etter § 32.2.');
-  return forholdsstandpunkter(
-    v,
-    varselet,
-    nyId,
-    varsleneEtterDato(p, krav).map((v) => v.id)
-  );
-};
+/** FM-60 og VS-U166. Skriv valgene direkte i svaret på påberopelsen. */
+export function svarPaaForholdet(
+  v: Svarutkast['vurderinger'],
+  krav: Krav,
+  u: Utledning
+): SvarPaaForholdet {
+  const resultat = v.resultat as Forholdsresultat;
+  const godkjenner = { resultat: resultat === 'paalegg_frafalt' ? ('frafalt' as const) : resultat };
+  if (v.grunnlag_varslet_i_tide !== false) return { godkjenner };
+  return {
+    godkjenner,
+    innsigelser: [
+      {
+        hjemmel: '32.2',
+        mener: (v.mener_om_varselet as MenerOmVarselet | undefined) ?? 'for_sent',
+        mot_varslene: lagredeVarselIder(varsleneEtterDato(u, krav).map((v) => v.id)),
+      },
+    ],
+  };
+}
 
 /** Skrivingen av påberopelsen og svaret på den (`SKRIVING`). Innholdet lagres som det er. */
 export const SKRIVING_I_FORHOLDET = {
@@ -376,14 +377,17 @@ export const SKRIVING_I_FORHOLDET = {
     if ('regel' in varsler) throw new Error(varsler.melding);
     return { varsler };
   },
-  svaret: nyttSvarPaaForholdet,
 } satisfies Sporsskriving;
 
 type Forholdsfelt = 'grunnlag_varslet_i_tide' | 'mener_om_varselet' | 'resultat';
-export type LagIForholdet = Utkastlag<ForutsetningIForholdet, Forholdsfelt>;
+export type Forholdsskjema = Svarskjema<ForutsetningIForholdet, Forholdsfelt>;
 
-/** Lagene i svarutkastet regnes av de samme standpunktene og virkningene som brevet (#2181). */
-export function lagIForholdet(utkast: Svarutkast, p: Utledning, regler: Regelsett): LagIForholdet {
+/** Skjemaet bruker de samme standpunktene som brevet (#2181). */
+export function forholdsskjema(
+  utkast: Svarutkast,
+  p: Utledning,
+  regler: Regelsett
+): Forholdsskjema {
   const u = p;
   const krav = paaberopelseFor(utkast, u);
   if (!krav) throw new Error('Påberopelsen svarutkastet gjelder, finnes ikke.');
@@ -402,37 +406,28 @@ export function lagIForholdet(utkast: Svarutkast, p: Utledning, regler: Regelset
     const spoersmaal = [...feltene, 'mener_om_varselet' as const].find((f) => f === felt);
     return spoersmaal && !erUbesvart(spoersmaal) ? [{ spoersmaal }] : [];
   });
-  // Som når brevet leses (`frafallerInnsigelsen` i `utledning/oversettelsen.ts`).
   const frafalt =
-    !varslingsplikt &&
-    v.grunnlag_varslet_i_tide === undefined &&
-    innsigelserAaSvarePaa(p, 'forhold', krav.id).length > 0;
-  let n = 0;
+    !varslingsplikt && v.grunnlag_varslet_i_tide === undefined && frafallerInnsigelsen(p, krav.id);
+  const valg = svarPaaForholdet(
+    {
+      ...v,
+      ...(feil.resultat ? { resultat: 'avslaatt' } : {}),
+      ...(feil.mener_om_varselet ? { mener_om_varselet: 'for_sent' } : {}),
+    },
+    krav,
+    u
+  );
   const svar = {
     spor: 'forhold' as const,
-    utregning: {},
-    standpunkter: standpunkterISvaret('forhold', {
-      standpunkter: STANDPUNKTER_I_FORHOLDET(
-        {
-          ...v,
-          ...(feil.resultat ? { resultat: 'avslaatt' } : {}),
-          ...(feil.mener_om_varselet ? { mener_om_varselet: 'for_sent' } : {}),
-          ...(frafalt ? { grunnlag_varslet_i_tide: true } : {}),
-        },
-        krav,
-        p,
-        () => `utkast-${n++}`
-      ),
-    }),
+    standpunkter: standpunktenePaaForholdet(
+      valg,
+      'utkast',
+      varseletForForholdssvaret(u, krav) ?? krav.id,
+      typeof v.grunnlag_varslet_i_tide === 'boolean' || frafalt,
+      'utkast'
+    ),
   };
-  const virket = virkninger(svar, krav, regler, 0);
-  const flereLag = virket.some((x) => (laget(x.virkning) ?? 0) > 1);
-  const forutsetninger = forutsetningene(
-    svar.standpunkter,
-    virket.map((x) => laget(x.virkning)),
-    [],
-    innsigelsenIForholdet
-  );
+  const innsigelse = svar.standpunkter.flatMap((p) => innsigelsenIForholdet(p) ?? []);
   const iSvaret = iBrevet(svar, p);
   return {
     stilt: feltene.map((spoersmaal) => ({ spoersmaal })),
@@ -440,16 +435,12 @@ export function lagIForholdet(utkast: Svarutkast, p: Utledning, regler: Regelset
     ugyldig,
     valgfri: feltene.filter((felt) => !paakrevd(felt)).map((spoersmaal) => ({ spoersmaal })),
     standpunkter: svar.standpunkter.map((s, i) => {
-      const virkning = virket[i]!.virkning;
-      const lag = laget(virkning);
       return {
         art: s.art,
         ...(s.art === 'rettidighet' ? { hjemmel: s.hjemmel } : {}),
         besvart: !mangler(v[s.art === 'forhold' ? 'resultat' : 'grunnlag_varslet_i_tide']),
-        virkning,
         iBrevet: iSvaret[i]!,
-        etikett: flereLag && lag !== null ? etikett(lag) : null,
-        forutsetninger: forutsetninger[i]!,
+        forutsetninger: s.art === 'forhold' ? innsigelse : [],
       };
     }),
   };

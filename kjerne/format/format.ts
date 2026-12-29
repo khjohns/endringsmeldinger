@@ -30,10 +30,8 @@ import {
 import {
   NYTT_SVAR_PAA_FORHOLDET,
   FORHOLDSINNHOLD,
-  STANDPUNKT_I_FORHOLDET,
   VARSELENDRINGENE,
   VARSLER_I_PAABEROPELSEN,
-  TILLATTE_STANDPUNKTER_I_FORHOLDET,
 } from '../spor/forhold/format.ts';
 import {
   fristinnhold,
@@ -54,6 +52,7 @@ import {
   SPOR,
   type Hjemmel,
   type Spor,
+  type Kravspor,
   type Standpunktsart,
   type Utsagnsart,
   DOKUMENTTYPER,
@@ -96,15 +95,13 @@ export const HJEMMEL: Record<Spor, Hjemmel> = {
 };
 
 /**
- * Standpunktene et svar i sporet kan ha, i rekkefølgen brevet setter dem.
- * Rekkefølgen avgjør hva som er prinsipalt og subsidiært (vedtaket 05.10 om
- * avslag sammen med § 32.2). Arten i sporet uten `?` må finnes.
+ * Standpunktene i kravsporene, i rekkefølgen brevet setter dem.
  */
-export const TILLATTE_STANDPUNKTER: Record<Spor, { art: Standpunktsart; paakrevd: boolean }[]> = {
-  forhold: TILLATTE_STANDPUNKTER_I_FORHOLDET,
-  vederlag: TILLATTE_STANDPUNKTER_I_VEDERLAGET,
-  frist: TILLATTE_STANDPUNKTER_I_FRISTEN,
-};
+export const TILLATTE_STANDPUNKTER: Record<Kravspor, { art: Standpunktsart; paakrevd: boolean }[]> =
+  {
+    vederlag: TILLATTE_STANDPUNKTER_I_VEDERLAGET,
+    frist: TILLATTE_STANDPUNKTER_I_FRISTEN,
+  };
 
 /**
  * Innholdet i en kravversjon per spor, uten `id`, `spor` og `erstatter`.
@@ -147,12 +144,12 @@ export const KRAV: Record<Spor, Skjema> = Object.fromEntries(
   ])
 ) as Record<Spor, Skjema>;
 
-export const STANDPUNKT: Record<Standpunktsart, Skjema> = {
+export const STANDPUNKT: Record<Exclude<Standpunktsart, 'forhold'>, Skjema> = {
   rettidighet: objekt(
     {
       ...artfelt('rettidighet'),
       gjelder: ID,
-      hjemmel: { enum: ['32.2', '33.4', '33.6.2', '34.1.2', '34.1.3', '34.3.3', '34.4'] },
+      hjemmel: { enum: ['33.4', '33.6.2', '34.1.2', '34.1.3', '34.3.3', '34.4'] },
       foresporsler: FORESPORSLER,
       i_tide: { type: 'boolean' },
       // VS-U5, OV-U22: beløpet byggherren godkjenner for posten etter begrensningen etter § 34.1.3.
@@ -164,7 +161,6 @@ export const STANDPUNKT: Record<Standpunktsart, Skjema> = {
     },
     ['id', 'art', 'gjelder', 'hjemmel', 'i_tide']
   ),
-  ...STANDPUNKT_I_FORHOLDET,
   ...STANDPUNKT_I_VEDERLAGET,
   ...STANDPUNKT_I_FRISTEN,
 };
@@ -175,25 +171,6 @@ export const UTREGNINGSSKJEMA: Record<Spor, Skjema | null> = {
   vederlag: null,
   frist: null,
 };
-
-export const BESLUTNINGSGRUNNLAG: Skjema = objekt(
-  {
-    regelversjon: { type: 'integer' },
-    virkninger: {
-      type: 'array',
-      items: objekt({ standpunkt: ID, lag: { type: 'integer', minimum: 1 } }, [
-        'standpunkt',
-        'lag',
-      ]),
-    },
-    upaavirket: liste(ID),
-    uten_virkning: liste(ID),
-    linje: TEKST,
-    sammenfall: { type: 'boolean' },
-    varslingsplikt: { type: 'boolean' },
-  },
-  ['regelversjon', 'virkninger', 'linje']
-);
 
 export const FRISTSVAR = objekt(
   {
@@ -206,9 +183,10 @@ export const FRISTSVAR = objekt(
     godkjenner_hele_kravet: { type: 'boolean' },
     maa_godtas_paa_nytt: { const: true },
     standpunkter: { type: 'array', minItems: 1 },
-    beslutningsgrunnlag: BESLUTNINGSGRUNNLAG,
+    regelversjon: { type: 'integer', minimum: 1 },
+    uten_virkning: liste(ID),
   },
-  ['id', 'spor', 'gjelder', 'standpunkter', 'beslutningsgrunnlag', 'paaberopelse']
+  ['id', 'spor', 'gjelder', 'standpunkter', 'regelversjon', 'paaberopelse']
 );
 
 /** VS-U146 punkt 16 og MM-U79: et eget varselsvar har bare standpunktene og brevets identitet og regelversjon. */
@@ -385,7 +363,7 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
   varsel: objekt(
     {
       ...artfelt('varsel'),
-      hjemmel: { enum: ['32.2', '33.4', '34.1.2', '34.1.3', '34.3.3', '34.4'] },
+      hjemmel: { enum: ['33.4', '34.1.2', '34.1.3', '34.3.3', '34.4'] },
       klar_over_utgiftene: KALENDERDAG,
       arbeid: { type: 'string', minLength: 1 },
       gjelder: { type: 'string', minLength: 1 },
@@ -552,7 +530,7 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
   ),
 };
 
-export const STANDPUNKTSARTER = Object.keys(STANDPUNKT) as Standpunktsart[];
+export const STANDPUNKTSARTER = Object.keys(STANDPUNKT) as (keyof typeof STANDPUNKT)[];
 export const UTSAGNSARTER = Object.keys(UTSAGN) as Utsagnsart[];
 
 const AVSNITTSDEL: Skjema = {

@@ -18,7 +18,6 @@ import {
 } from '../../regler/svarkontroll.ts';
 import {
   avvisUkjenteFelt,
-  virkningerIForholdetOgFristen,
   type Svarinnhold,
   type Svarsfrysing,
   type Svarsutregning,
@@ -36,7 +35,7 @@ import { HJEMMEL } from '../../format/format.ts';
 import { standpunkterISvaret } from '../../format/leser.ts';
 import { Uforstaatt, ukjenteFelt } from '../../format/skjema.ts';
 import type { Foresporselsrelasjon } from '../../utledning/foresporsler.ts';
-import type { Krav, Standpunkt, Standpunktsvirkning, Fristrad, Utfall } from '../../typer.ts';
+import type { Krav, Standpunkt, Fristrad, Utfall } from '../../typer.ts';
 
 /** Enighet og godtakelse gjelder det samme tallet som i svaret. */
 function utfallIFristen(svar: Svarinnhold): Utfall {
@@ -50,15 +49,16 @@ function utfallIFristen(svar: Svarinnhold): Utfall {
 function fristenGodkjent(svar: Svarinnhold): boolean {
   // Etter en uforstått rad kan en senere kravversjon mangle i journalen.
   if (svaretGjelderFristvarselet(svar) || !('frister' in svar.utregning)) return false;
-  // VS-U146 nr. 12. Selv en innsigelse som ikke avkorter noen av fristene, må godtas.
+  // VS-U146 nr. 12 og MM-U9. Et unntak for alle fristene er fortsatt en innsigelse.
+  // En innsigelse som var uten virkning da brevet ble sendt, teller derimot ikke.
+  const utenVirkning = svar.beslutningsgrunnlag?.uten_virkning ?? [];
   return (
-    !svar.standpunkter.some(erInnsigelseIFristen) &&
+    !svar.standpunkter.some((p) => erInnsigelseIFristen(p) && !utenVirkning.includes(p.id)) &&
     utregningIFristen(svar.utregning).frister.every((r) => r.resultat === 'godkjent')
   );
 }
 
 export const FRYSING_I_FRISTEN = {
-  virkninger: virkningerIForholdetOgFristen,
   utfall: utfallIFristen,
   godkjennerHeleKravet: fristenGodkjent,
   vilkaar: 'forhold_avklart',
@@ -127,7 +127,7 @@ export function fristvurderinger(v: Svarvurdering, krav: Krav): Dagvurdering[] {
 
 /**
  * Kravet slik regelsettet leser det for én frist med `krevd` dager, ut fra forespørselen etter
- * § 33.6.2 svaret gjelder. Lagene i et svarutkast leser spørsmålene av det samme (#1925).
+ * § 33.6.2 svaret gjelder. Svarskjemaet leser spørsmålene av det samme (#1925).
  */
 export const fristkravet = (
   krevd: number,
@@ -193,8 +193,7 @@ export function kontrollerDagtall(
 /**
  * Standpunktene i svaret på fristkravet av vurderingene, i formatet de lagres i. `varsel` gir
  * varselet etter § 33.4 svaret påberoper, og `foresporsel` er forespørselen etter § 33.6.2 svaret
- * gjelder. Kommandoen lagrer dem (`STANDPUNKTER_I_FRISTEN`), og utregningen og lagene i et
- * svarutkast leser lagene av dem (#2242).
+ * gjelder. Utregningen og skjemaet bygger på de samme standpunktene (#2242).
  */
 export function standpunkterIFristen(
   v: Svarvurdering,
@@ -298,26 +297,20 @@ function lest<T>(les: () => T): T {
 export function dageneFraStandpunktene(
   standpunkter: readonly Standpunkt[],
   krav: Krav,
-  vedSending?: readonly Standpunktsvirkning[]
+  utenVirkning: readonly string[] = []
 ): { frister: Fristrad[] } {
   const frister = innholdIFristen(krav).frister;
   const dagene = standpunkter.filter((p) => p.art === 'dager');
   if (dagene.length !== frister.length || dagene.some((d, i) => d.gjelder !== frister[i]!.id))
     throw new Uforstaatt('dagene i svaret er ikke de samme fristene som i kravet');
   // MM-U9. En innsigelse som var uten virkning i brevet, gir heller ikke tap ved gjenlesing.
-  const virkninger = vedSending && new Map(vedSending.map((v) => [v.standpunkt, v.virkning]));
   const paaberopt = standpunkter.filter(erInnsigelseIFristen);
-  const grunner = virkninger
-    ? paaberopt.filter((p) => typeof virkninger.get(p.id) === 'number')
-    : paaberopt;
   if (
-    virkninger &&
-    (grunner.some((p, i) => virkninger.get(p.id) !== i + 1) ||
-      dagene.some((p) => virkninger.get(p.id) !== grunner.length + 1))
+    new Set(utenVirkning).size !== utenVirkning.length ||
+    utenVirkning.some((id) => !paaberopt.some((p) => p.id === id))
   )
-    throw new Uforstaatt(
-      'rekkefølgen i beslutningsgrunnlaget stemmer ikke med innsigelsene i fristsvaret'
-    );
+    throw new Uforstaatt('uten_virkning må vise til ulike innsigelser i fristsvaret');
+  const grunner = paaberopt.filter((p) => !utenVirkning.includes(p.id));
   return {
     frister: dagene.map((d, i) => {
       const krevd = frister[i]!.dager;
@@ -334,26 +327,30 @@ export function dageneFraStandpunktene(
         utenVirkning('spesifisering') ? undefined : d.dagerMaatteForstaa,
         utenVirkning('rettidighet') ? undefined : d.hvisTapt
       );
-      const tall = [
-        ...(tap ? [d.hvisTapt ?? 0] : []),
-        ...(!hindret ? [0] : []),
-        ...(begrenset === null ? [] : [begrenset]),
-        d.vurdert,
-      ];
-      const godkjent = tall[0]!;
+      const alternativer: Fristrad['alternativer'] = [];
+      if (tap) alternativer.push({ ved: 'tap', dager: d.hvisTapt ?? 0 });
+      if (!hindret) alternativer.push({ ved: 'manglende_hindring', dager: 0 });
+      if (begrenset !== null) alternativer.push({ ved: 'begrensning', dager: begrenset });
+      alternativer.push({ ved: 'ellers', dager: d.vurdert });
+      const godkjent = alternativer[0]!.dager;
       return {
         gjelder: d.gjelder,
         innsigelser,
         ...(tap && d.hvisTapt === undefined ? { taptUtenTall: true as const } : {}),
-        resultat: resultatAvDager(hindret, krevd, godkjent, d.blirNull && tall.length === 1),
+        resultat: resultatAvDager(
+          hindret,
+          krevd,
+          godkjent,
+          d.blirNull && alternativer.length === 1
+        ),
         godkjent_dager: godkjent,
-        ...(tall.length > 1
+        ...(alternativer.length > 1
           ? {
               subsidiaert_resultat: resultatAvDager(true, krevd, d.vurdert, d.blirNull),
               subsidiaert_godkjent_dager: d.vurdert,
             }
           : {}),
-        lag: tall.map((dager, n) => ({ lag: n + 1, dager })),
+        alternativer,
       };
     }),
   };

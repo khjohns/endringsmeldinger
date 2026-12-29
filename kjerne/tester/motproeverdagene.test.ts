@@ -1,6 +1,6 @@
 /** #3629. VS-U146 nr. 12 og 15, VS-U163 nr. 6, VS-U165, VS-U169, MM-U60 nr. 1–5. */
 import { expect, it } from 'vitest';
-import { lagIFristen } from '../spor/frist/kommando.ts';
+import { fristskjema } from '../spor/frist/kommando.ts';
 import { utledJournal } from '../sakstyper/register.ts';
 import { KJERNE } from '../versjon.ts';
 import { type Data, FRISTKRAV, svar } from './brevsak.ts';
@@ -38,7 +38,7 @@ function krav(godkjent = true) {
   return { s, id, brev };
 }
 
-type Lagret = { standpunkter: (Data & { id: string })[]; beslutningsgrunnlag: Data };
+type Lagret = { standpunkter: (Data & { id: string })[] };
 
 it('RS-29 og RS-40. Fire ved tap kan ikke stå foran null ved manglende hindring', () => {
   const { s, brev } = krav();
@@ -85,7 +85,7 @@ it.each([undefined, true])(
   'utkast med 20 dager ved tap og ellers 14, spesifisering i tide = %s',
   (spesifisertKravOk) => {
     const { s, id } = krav();
-    const lag = lagIFristen(
+    const lag = fristskjema(
       {
         spor: 'frist',
         gjelder: s.krav('frist'),
@@ -98,8 +98,7 @@ it.each([undefined, true])(
           frister: [{ dager: 14, hvis_tapt: 20 }],
         },
       },
-      s.u(),
-      KJERNE.regler
+      s.u()
     );
     expect(lag.ugyldig).toContainEqual({ spoersmaal: 'hvis_tapt', gjelder: id });
   }
@@ -139,15 +138,54 @@ it.each([false, true])(
     // også med den tidligere regelen. Godkjenningen av hele kravet er derfor uendret.
     const kopi = structuredClone(s.journal);
     const [lagret] = kopi.at(-1)!.data.svar as Lagret[];
-    const [varsel, ...resten] = lagret!.standpunkter;
+    const [varsel] = lagret!.standpunkter;
     expect(varsel).toMatchObject({ hjemmel: '33.4', i_tide: false });
-    Object.assign(lagret!.beslutningsgrunnlag, {
+    Object.assign(lagret!, {
       regelversjon: KJERNE.regler.versjon - 1,
-      virkninger: resten.map(({ id }) => ({ standpunkt: id, lag: 1 })),
       uten_virkning: [varsel!.id],
     });
     const u = utledJournal(kopi, KJERNE);
     expect(u.begrensninger).toEqual([]);
     expect(u.spor.frist.gjeldendeSvar?.utregning.frister).toMatchObject([{ godkjent_dager: 10 }]);
+  }
+);
+
+it('MM-U9. En innsigelse uten virkning hindrer ikke sammenfall for alle 14 dager', () => {
+  const { s, brev, id } = krav();
+  s.send('BH', brev({ hvis_tapt: 4 }, fire));
+  expect(s.u().spor.frist.enighet).toBeNull();
+  const kopi = structuredClone(s.journal);
+  const [lagret] = kopi.at(-1)!.data.svar as Lagret[];
+  const varsel = lagret!.standpunkter.find((p) => p.hjemmel === '33.4')!;
+  Object.assign(lagret!, {
+    regelversjon: KJERNE.regler.versjon - 1,
+    uten_virkning: [varsel.id],
+    godkjenner_hele_kravet: true,
+  });
+  const u = utledJournal(kopi, KJERNE);
+  expect(u.begrensninger).toEqual([]);
+  expect(u.spor.frist.enighet?.grunnlag).toMatchObject({
+    regelversjon: KJERNE.regler.versjon - 1,
+    utfall: { frister: [{ gjelder: id, dager: 14 }] },
+  });
+  delete (lagret as Data).uten_virkning;
+  expect(utledJournal(kopi, KJERNE).forstaatt).toBe(false);
+});
+
+it.each(['gjelder_ikke', 'hvis_tapt', 'mot_varslene'])(
+  '33.4 i svaret på kravet. Feil i %s gir en uforstått journal',
+  (felt) => {
+    const { s, brev } = krav();
+    s.send('BH', brev({ hvis_tapt: 4 }, fire));
+    const kopi = structuredClone(s.journal);
+    expect(utledJournal(kopi, KJERNE).begrensninger).toEqual([]);
+    const [lagret] = kopi.at(-1)!.data.svar as Lagret[];
+    const dager = lagret!.standpunkter.find((p) => p.art === 'dager')!;
+    if (felt === 'mot_varslene')
+      delete lagret!.standpunkter.find((p) => p.hjemmel === '33.4')!.mot_varslene;
+    else dager[felt] = felt === 'gjelder_ikke' ? ['33.6.2'] : 15;
+    const u = utledJournal(kopi, KJERNE);
+    expect(u.forstaatt).toBe(false);
+    expect(u.begrensninger.map((b) => b.grunn).join(' ')).toContain(felt);
   }
 );

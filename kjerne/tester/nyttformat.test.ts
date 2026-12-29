@@ -4,13 +4,15 @@
  * `docs/vedlegg/maalbilde-kjernen-2026-12/formatet.md` (FM-24, FM-44, FM-45 og FM-60).
  */
 
+import { dokument, flereInnsigelser, forhold } from './omleggingsforloep.ts';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { utledJournal } from '../sakstyper/register.ts';
+import { lesJournal } from '../format/leser.ts';
+import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import type { Journalrad, MenerOmVarselet } from '../typer.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { avsluttetAvTe } from '../utledning/predikater.ts';
-import { STANDPUNKTER_I_FORHOLDET } from '../spor/forhold/kommando.ts';
 import { KJERNE } from '../versjon.ts';
 import { type Data, gjeldendeKrav, PAABEROPELSE, sak, svar } from './brevsak.ts';
 
@@ -141,28 +143,26 @@ describe('kjernen skriver det nye formatet i brevene (VS-U146 punkt 9 og 12)', (
     expect(kravI(neste!).varsler).toEqual([varselet]);
   });
 
-  it('kommandoen gir innsigelsen varselet påberopelsen viser til, ikke det første i saken', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    s.send('TE', PAABEROPELSE);
-    const [, , rad] = s.journal;
-    const vist = (varsler?: Data[]) => {
-      if (varsler) kravI(rad!).varsler = varsler;
-      const u = s.u();
-      const krav = u.spor.forhold.gjeldendeKrav!;
-      const [rettidigheten] = STANDPUNKTER_I_FORHOLDET(
-        { resultat: 'avslaatt', grunnlag_varslet_i_tide: false },
-        krav,
-        u,
-        randomUUID
-      );
-      return rettidigheten!.gjelder;
-    };
-    const [foerste, neste] = s.u().spor.forhold.krav;
-    expect(vist()).toBe(foerste!.id);
-    const henvisning = { hendelse: rad!.event_id, dato: '2026-10-03' };
-    expect(vist([{ id: randomUUID(), hjemmel: '32.2', henvisning }])).toBe(neste!.id);
-  });
+  it.each([true, false])(
+    'innsigelsen gjelder varselet valgt i neste versjon, nytt varsel = %s',
+    (nytt) => {
+      const s = sak();
+      s.send('TE', PAABEROPELSE);
+      const foerste = s.krav('forhold');
+      s.send('TE', { ...PAABEROPELSE, varsler: nytt ? ['paaberopelsen'] : [{ varsel: foerste }] });
+      forhold(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: false });
+      const u = utledJournal(structuredClone(s.journal), KJERNE);
+      expect(u.begrensninger).toEqual([]);
+      expect(svaretPaaForholdet(u).standpunkter[0]).toMatchObject({
+        art: 'rettidighet',
+        gjelder: nytt ? s.krav('forhold') : foerste,
+      });
+      const lest = lesJournal(s.journal, KJERNE.leserformat).at(-1)!;
+      expect(lest).toMatchObject({
+        dokument: { svar: [{ standpunkter: svaretPaaForholdet(u).standpunkter }] },
+      });
+    }
+  );
 });
 
 describe('innsigelsen etter punkt 32.2 (VS-U146 punkt 12 og 14)', () => {
@@ -478,8 +478,99 @@ describe('en ugyldig form avvises, og den samme formen uten feilen leses', () =>
         },
       ];
     });
+    const { s } = besvart('avslaatt');
+    dokument(s, '33.4', '2026-10-01');
+    const lagtTil = structuredClone(s.journal);
+    expect(grunnene(lagtTil)).toEqual([]);
+    const punkt = (lagtTil.at(-1)!.data.innhold as Data[])[0]!;
+    Object.assign(punkt, {
+      art: 'svar',
+      avsender: 'BH',
+      spor: 'forhold',
+      ...(iDenTidligereFormen.at(-1)!.data.svar as Data[])[0],
+    });
+    delete punkt.hjemmel;
+    delete punkt.varsel_id;
+    expect(grunnene(lagtTil).join(' ')).toMatch(/standpunkter|beslutningsgrunnlag/);
     expect(grunnene(iDenTidligereFormen)).toEqual([
       expect.stringMatching(/svar\[0\].*standpunkter/),
     ]);
+  });
+});
+
+describe('første kilde og sammenfall ved gjenlesing (#3541)', () => {
+  it('et eget varsel i et dokument følger innsigelsen gjennom revisjonen', () => {
+    const s = sak();
+    const v = dokument(s, '32.2', '2026-09-20');
+    s.send('TE', { ...PAABEROPELSE, varsler: [v] });
+    const k = s.krav('forhold');
+    expect(k).not.toBe(v.varsel);
+    const innsigelse = { resultat: 'godkjent', grunnlag_varslet_i_tide: false };
+    const foerste = forhold(s, innsigelse);
+    const sendt = structuredClone(foerste);
+    forhold(s, { ...innsigelse, mener_om_varselet: 'mangler' });
+    const kopi = structuredClone(s.journal);
+    const u = utledJournal(kopi, KJERNE);
+    expect(u.begrensninger).toEqual([]);
+    expect(innsigelseneFoer(u, 'forhold', k)).toMatchObject([
+      { gjelder: v.varsel, dokument: foerste.event_id },
+    ]);
+    const gjeldende = svaretPaaForholdet(u);
+    expect(gjeldende.standpunkter[0]).toMatchObject({
+      id: gjeldende.id + '/rettidighet',
+      gjelder: v.varsel,
+      foerstGitt: [{ varsel: v.varsel, hendelse: foerste.event_id }],
+    });
+    expect(s.journal.find((r) => r.event_id === foerste.event_id)).toEqual(sendt);
+    const lest = lesJournal(kopi, KJERNE.leserformat).at(-1)!;
+    expect(lest).toMatchObject({
+      dokument: {
+        svar: [{ gjelder: k, standpunkter: [{ gjelder: v.varsel }, { art: 'forhold' }] }],
+      },
+    });
+    forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });
+    expect(lesJournal(s.journal, KJERNE.leserformat).at(-1)).toMatchObject({
+      dokument: {
+        svar: [{ standpunkter: [{ gjelder: v.varsel, iTide: true }, { art: 'forhold' }] }],
+      },
+    });
+  });
+
+  it.each([true, false])('godkjenning, varslingsplikt ved sending = %s', (plikt) => {
+    const { journal } = besvart('godkjent', plikt ? true : null, plikt ? PAABEROPELSE : SVIKT);
+    const regler = { ...KJERNE.regler, gjelderVarslingsplikten: () => !plikt };
+    const u = utledJournal(journal, { ...KJERNE, regler });
+    expect(u.begrensninger).toEqual([]);
+    const s = svaretPaaForholdet(u);
+    expect(u.endringsordre).toBe(plikt ? s.id : null);
+    expect(s.beslutningsgrunnlag).toMatchObject({ sammenfall: true, varslingsplikt: plikt });
+    expect(lesJournal(journal, KJERNE.leserformat).at(-1)).toMatchObject({
+      dokument: { svar: [{ beslutningsgrunnlag: s.beslutningsgrunnlag }] },
+    });
+  });
+
+  it('VS-U167. Innsigelse uten varslingsplikt er lovlig og faller ved nytt svar', () => {
+    const { s, journal } = besvart('godkjent', false, SVIKT);
+    const u = utledJournal(journal, KJERNE);
+    expect(u.begrensninger).toEqual([]);
+    expect(svaretPaaForholdet(u).beslutningsgrunnlag).toMatchObject({
+      sammenfall: false,
+      varslingsplikt: false,
+    });
+    expect(u.forholdAvklart).toBe(false);
+    forhold(s, { resultat: 'godkjent' });
+    const etter = utledJournal(structuredClone(s.journal), KJERNE);
+    expect(etter).toMatchObject({ forholdAvklart: true, endringsordre: null });
+    expect(innsigelseneFoer(etter, 'forhold')).toEqual([]);
+  });
+
+  it('et ufullstendig vederlagssvar avvises etter sitt eget skjema først', () => {
+    const { s } = flereInnsigelser();
+    expect(s.u().begrensninger).toEqual([]);
+    const kopi = medEndret(s.journal, 'svar', (v) => {
+      delete v.svarplikt_3412;
+      v.standpunkter = [{ art: 'beloep' }];
+    });
+    expect(grunnene(kopi).join(' ')).toContain('svarplikt_3412');
   });
 });

@@ -19,7 +19,7 @@ import {
   type GjeldendeFristdato,
 } from './brevtekst';
 import type { Registrertfrist } from '#kjerne/spor/frist/format.ts';
-import { fristUtenSaken } from '#kjerne/spor/frist/visning.ts';
+import { datoenEtterForlengelsene } from '#kjerne/spor/frist/visning.ts';
 import { somJournal } from './journal';
 import { akseptEtterFristen, lagSaksbilde } from './saksbilde';
 import { kanVaereLagret, sendForsoek, usikkertUtfall } from './forsoek';
@@ -39,14 +39,14 @@ import {
 import { utledJournal, type Vedleggsoppslag } from '#kjerne/kommandoer/skriving.ts';
 import { tilbudte } from '#kjerne/kommandoer/handlinger.ts';
 import {
-  lagForUtkastet,
+  skjemaForUtkastet,
   spoersmaalIVarselsvaret,
   type Varselskjema,
-} from '#kjerne/kommandoer/lag.ts';
+} from '#kjerne/innganger/blankett.ts';
 import { kunnskapsdatoEtterBrevet as kunnskapsdatoEtterBrevetIKjernen } from '#kjerne/kommandoer/nyttelast.ts';
 import type { Kommando, Svarutkast } from '#kjerne/kommandoer/kommando.ts';
-import type { LagIForholdet } from '#kjerne/spor/forhold/kommando.ts';
-import type { LagIFristen } from '#kjerne/spor/frist/kommando.ts';
+import type { Forholdsskjema } from '#kjerne/spor/forhold/kommando.ts';
+import type { Fristskjema } from '#kjerne/spor/frist/kommando.ts';
 import { vederlagsutkastet } from '#kjerne/spor/vederlag/kommando.ts';
 import { visning } from '#kjerne/utledning/visning.ts';
 import { KJERNE, type Kjerne } from '#kjerne/versjon.ts';
@@ -75,12 +75,7 @@ export {
   varsleneISaken,
 } from '#kjerne/spor/forhold/utledning.ts';
 export { varsleneSomKanVelges } from '#kjerne/utledning/visning.ts';
-/** Lagene svaret på forholdet opptar foran sporet i brevet med et svar (OV-U32). */
-export {
-  forskyvningIBrevet,
-  grunnerFraForholdet,
-  virkningeneISvaret,
-} from '#kjerne/utledning/visning.ts';
+export { grunnerFraForholdet, betingelsenVedVisning } from '#kjerne/utledning/visning.ts';
 /** Brevenes del i hvert spor i brevtråden, med tilstanden og relasjonene, for Varden (#2560). */
 export { brevtraaden, type Brevtilstand, type BrevetISporet } from '#kjerne/utledning/visning.ts';
 /** Om et dokument har et varsel, et krav eller et svar i sporet, for saksruta, rapporten og sakslisten (OV-U150 punkt 4). */
@@ -470,17 +465,17 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     gaarTilGodkjenning(kommando, sakId, part, sak.merking, journal, kjerne, vedlegg);
 
   /**
-   * Lagene i et svar BH ennå fyller ut, regnet av kjernen (#1400,
+   * Spørsmålene og vilkårene i et svar BH ennå fyller ut, regnet av kjernen (#1400,
    * M-2 i BF-08 for forholdet og M-8 i BF-20 for fristen).
-   * `spor` gir typen for lagene, og et utkast i et annet spor kaster.
+   * `spor` gir typen for skjemaet, og et utkast i et annet spor kaster.
    */
-  function lagene(utkast: Svarutkast, spor: 'forhold'): LagIForholdet | null;
-  function lagene(utkast: Svarutkast, spor: 'frist'): LagIFristen | null;
-  function lagene(utkast: Svarutkast, spor: 'forhold' | 'frist') {
+  function svarskjema(utkast: Svarutkast, spor: 'forhold'): Forholdsskjema | null;
+  function svarskjema(utkast: Svarutkast, spor: 'frist'): Fristskjema | null;
+  function svarskjema(utkast: Svarutkast, spor: 'forhold' | 'frist') {
     if (!utledning) return null;
     if (utkast.spor !== spor) throw new Error(`Utkastet gjelder ${utkast.spor}, ikke ${spor}`);
     try {
-      return lagForUtkastet(utkast, utledning, kjerne.regler);
+      return skjemaForUtkastet(utkast, utledning, kjerne.regler);
     } catch (e) {
       console.error(e);
       return null;
@@ -697,14 +692,15 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     },
     /**
      * Datoen og dagmulkten for fristene i tabellen, med gjeldende frist uten dagene i denne saken
-     * regnet av kjernen (`fristUtenSaken`, KA-U77, HF-U5, MM-U2). Tom når merkingen ikke
+     * regnet av kjernen (`datoenEtterForlengelsene`, KA-U77, HF-U5, MM-U2). Tom når merkingen ikke
      * har dem.
      */
     get fristdatoer(): readonly GjeldendeFristdato[] {
       const ikkeForstaatt = sak?.merking?.sakerIkkeForstaatt ?? [];
       return (sak?.merking?.fristdatoer ?? []).map((d) => ({
         ...d,
-        ...fristUtenSaken(
+        forlengelserIAndreSaker: (d.forlengelser ?? []).filter((f) => f.sakId !== sakId),
+        gjeldende: datoenEtterForlengelsene(
           d.dato,
           d.fristId,
           (d.forlengelser ?? []).map((f) => ({ ...f, fristId: d.fristId })),
@@ -759,7 +755,7 @@ export function lagKjernesak(valg: Kjernesakvalg) {
         return null;
       }
     },
-    lagForUtkastet: lagene,
+    skjemaForUtkastet: svarskjema,
     varselskjema,
     kunnskapsdatoEtterBrevet,
     get lasteutfall() {

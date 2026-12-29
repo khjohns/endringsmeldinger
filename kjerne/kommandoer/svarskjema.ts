@@ -1,12 +1,10 @@
-/** Lag for forholdet og fristen, og kontrollene for et svar på et frittstående varsel. */
-
 import type { Regelsett } from '../regler/regelsett.ts';
-import { lagIForholdet, type LagIForholdet } from '../spor/forhold/kommando.ts';
+import { forholdsskjema, type Forholdsskjema } from '../spor/forhold/kommando.ts';
 import {
   feilIVurderingenePaaFristvarselet,
   standpunkterPaaFristvarselet,
-  type LagIFristen,
-  lagIFristen,
+  type Fristskjema,
+  fristskjema,
 } from '../spor/frist/kommando.ts';
 import {
   feilIVurderingenePaaVarselet,
@@ -21,30 +19,14 @@ import { erFristvarselhjemmel, type SvarbarVarselhjemmel } from '../typer.ts';
 import type { Svarutkast } from './kommando.ts';
 import type { Svaretsvarsel } from './standpunkter.ts';
 
-/** Forholdet og fristen bruker fortsatt lag i svarutkastet. */
-export function lagForUtkastet(
-  utkast: Svarutkast & { spor: 'frist' },
-  p: Utledning,
-  regler: Regelsett
-): LagIFristen;
-export function lagForUtkastet(
-  utkast: Svarutkast & { spor: 'forhold' },
-  p: Utledning,
-  regler: Regelsett
-): LagIForholdet;
-export function lagForUtkastet(
+export function skjemaForUtkastet(
   utkast: Svarutkast,
-  p: Utledning,
+  u: Utledning,
   regler: Regelsett
-): LagIForholdet | LagIFristen;
-export function lagForUtkastet(
-  utkast: Svarutkast,
-  p: Utledning,
-  regler: Regelsett
-): LagIForholdet | LagIFristen {
-  if (utkast.spor === 'frist') return lagIFristen(utkast, p, regler);
-  if (utkast.spor === 'forhold') return lagIForholdet(utkast, p, regler);
-  throw new Error('Vederlagsutkastet har ikke lag');
+): Forholdsskjema | Fristskjema {
+  if (utkast.spor === 'frist') return fristskjema(utkast, u);
+  if (utkast.spor === 'forhold') return forholdsskjema(utkast, u, regler);
+  throw new Error('Bruk vederlagsutkastet for vederlaget');
 }
 
 /** Spørsmålene i svaret på et varsel som står alene. */
@@ -127,7 +109,10 @@ export function spoersmaalIVarselsvaret(
       ? standpunkterPaaFristvarselet(utkast.vurderinger, { id: varselet.id, hjemmel }, nyId, p)
       : standpunkterPaaVarselet(utkast.vurderinger, { id: varselet.id, hjemmel }, nyId);
   const lagrede = raa.length
-    ? standpunkterISvaret(utkast.spor, { standpunkter: raa, utregning: {} })
+    ? standpunkterISvaret(erFristvarselhjemmel(hjemmel) ? 'frist' : 'vederlag', {
+        standpunkter: raa,
+        utregning: {},
+      })
     : [];
   const utenInnsigelse =
     lagrede.length > 0

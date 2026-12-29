@@ -1,6 +1,6 @@
-/** Spørsmål, vilkår og kontroller i svarskjemaene. Bare forholdet og fristen har lag. */
+/** Spørsmål, vilkår og kontroller i svarskjemaene. */
 
-import type { Hjemmel, Standpunktsart, Virkning } from '../../typer.ts';
+import type { Hjemmel, Standpunktsart } from '../../typer.ts';
 
 /** Et spørsmål i utkastet: feltet i vurderingene, og posten eller fristen det gjelder. */
 export type SpoersmaalIUtkastet<S extends string> = { spoersmaal: S; gjelder?: string };
@@ -60,10 +60,3 @@ export interface Svarskjema<
     forutsetninger: F[];
   })[];
 }
-
-/** Forholdet og fristen viser også plasseringen i brevet. */
-export type Utkastlag<F, S extends string, P extends object = object> = Svarskjema<
-  F,
-  S,
-  P & { virkning: Virkning; etikett: string | null }
->;

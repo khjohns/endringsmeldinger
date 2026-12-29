@@ -14,7 +14,7 @@ import { beloep, NULL_OERE, type Oere, tilTall } from '../../regler/beloep.ts';
 import { beloepsresultatet, besvarteKravposter, type tilstandenIVederlaget } from './utledning.ts';
 import type { Vederlagsresultat } from '../../regler/typer.ts';
 import { varselEtter3412KrevesIkke, type Svarbetingelse } from '../../utledning/gjeldende.ts';
-import { lageneISvaret } from '../../utledning/predikater.ts';
+import { prinsipaltOgSubsidiaert } from '../../utledning/predikater.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import type {
   EnighetIRapporten,
@@ -410,7 +410,7 @@ function vederlagssvaretIRapporten(
   return {
     svarposter,
     ...(betingelse && { svar_betinget: betingelse }),
-    svar: lageneISvaret<Vederlagslaget>(betingelse, foerste, siste, (grunn) => ({
+    svar: prinsipaltOgSubsidiaert<Vederlagslaget>(betingelse, foerste, siste, (grunn) => ({
       resultat: grunn === 'avvist' ? 'avslaatt' : foerste.resultat,
       beloep: grunn === 'avvist' && foerste.beloep !== null ? 0 : null,
       antall_uten_fast_beloep: 0,

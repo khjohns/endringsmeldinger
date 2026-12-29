@@ -17,7 +17,6 @@ import type {
   OppgittDatofelt,
   Part,
   Spor,
-  Standpunktsvirkning,
   Svar,
   Utsagn as Utsagnet,
   Varselhjemmel,
@@ -46,8 +45,6 @@ export type Varselendring = 'varselet_byttet' | 'varseldatoen_rettet';
 
 export interface Svarberegning {
   svar: Svar;
-  /** Virkningen standpunktene hadde slik brevet uttrykte dem (MM-U9). */
-  virkninger?: Standpunktsvirkning[];
   /**
    * Designdelen i samlevedtaket for retting av sendt brev (MM-U59): TEs opplysning om datoen
    * etter VS-U26 som var TEs siste da svaret på grunnlaget ble gitt (`Datoopplysning.id`).
@@ -319,6 +316,8 @@ export type FaltFoer = (fra: string, til: string) => boolean;
  * leseregel gir en begrensning med `ugyldig`, eller `null` for kravversjonen.
  */
 export interface Sporskontroller {
+  /** Regn ut svaret fra standpunktene og saken før brevet. */
+  utledSvar(svar: Svar, krav: Krav | undefined, foer: Utledning): Svar;
   /**
    * Hvorfor kravversjonen `k` strider mot de tidligere versjonene i sporet, etter «som». `andre` er
    * de andre kravversjonene i sporet (`kravversjoneneKravetProevesMot`).

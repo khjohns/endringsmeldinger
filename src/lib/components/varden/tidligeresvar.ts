@@ -2,23 +2,17 @@
  * Linjene om det tidligere svaret når byggherren har sendt, eller skal sende, et nytt svar på
  * kravet: senkningen etter HF-U29 punkt 8 og HF-U33, og enighetene om eldre svar etter OV-U110
  * (S-1 og S-2 i #2014). Kjernen gir dataene (`Visning.spor[spor].senkning` og
- * `.enigheterOmEldreSvar`). Modulen setter navn på postene, fristene og lagene og avgjør ingenting.
+ * `.enigheterOmEldreSvar`). Modulen setter navn på postene, fristene og vilkårene og avgjør ingenting.
  */
-import { etikett } from '#kjerne/frosset/byggeklosser.ts';
-import { betegnelsen, dageneILagene, innholdIFristen } from '#kjerne/spor/frist/format.ts';
+import { betegnelsen, utregningIFristen, innholdIFristen } from '#kjerne/spor/frist/format.ts';
 import { VEDERLAGET_I_BLANKETTEN } from '#kjerne/innganger/blankett.ts';
 import { posteneIOversikten } from '#kjerne/spor/vederlag/tekst.ts';
 import type { Krav, Spor } from '#kjerne/typer.ts';
-import {
-  bortfalletISporet,
-  enighetenOm,
-  forskyvningIBrevet,
-  slikDenVises,
-} from '#lib/kjernesak/kontekst.svelte.ts';
+import { bortfalletISporet, enighetenOm, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { EnighetOmEldreSvar, Senkning } from '#kjerne/utledning/visning.ts';
 import { brevet, brevMedElement, type Brevet } from './lesing';
-import { TIDLIGERE_SVAR } from './tekster';
+import { FRISTEN, TIDLIGERE_SVAR } from './tekster';
 
 /** Navnet på hver post eller frist i kravet, når kravet har flere enn én. */
 function navnene(spor: Spor, krav: Krav): Map<string, string> {
@@ -31,8 +25,7 @@ function navnene(spor: Spor, krav: Krav): Map<string, string> {
 
 /**
  * Senkningen i byggherrens gjeldende svar i `u`, som linjer. `svaret` begynner setningene: «Svaret»
- * før sendingen, og brevet med svaret etter. Laget er det i brevet med det nye svaret, med lagene
- * svaret på forholdet opptar foran sporet (`forskyvningIBrevet`, OV-U32).
+ * før sendingen, og brevet med svaret etter.
  */
 export function senkningslinjer(
   u: Utledning,
@@ -45,10 +38,12 @@ export function senkningslinjer(
   const krav = slikDenVises(u).spor[spor].krav.find((k) => k.id === ny?.gjelder);
   if (!s || !ny || !tidligere || !krav) return [];
   const navn = navnene(spor, krav);
-  const forskyvning = spor === 'frist' ? forskyvningIBrevet(ny, u) : 0;
-  const ordnet =
-    spor === 'frist' &&
-    (forskyvning > 0 || [...dageneILagene(ny.utregning).values()].some((d) => d.length > 1));
+  const frister = spor === 'frist' ? utregningIFristen(ny.utregning).frister : [];
+  const vilkaar = (x: Senkning['senket'][number]) => {
+    if ('foererFram' in x) return VEDERLAGET_I_BLANKETTEN.vilkaaret(x.foererIkkeFram, x.foererFram);
+    const rad = frister.find((f) => f.gjelder === x.gjelder);
+    return rad?.innsigelser.length ? FRISTEN.alternativ(x.ved, rad.innsigelser) : null;
+  };
   return [
     ...s.senket.map((x) =>
       TIDLIGERE_SVAR.senket(
@@ -56,10 +51,7 @@ export function senkningslinjer(
         svaret,
         {
           navn: navn.get(x.gjelder) ?? null,
-          ...(ordnet && 'lag' in x ? { lag: etikett(x.lag + forskyvning) } : {}),
-          ...('foererFram' in x
-            ? { vilkaar: VEDERLAGET_I_BLANKETTEN.vilkaaret(x.foererIkkeFram, x.foererFram) }
-            : {}),
+          vilkaar: vilkaar(x),
           foer: x.foer ?? 0,
           naa: x.naa,
         },

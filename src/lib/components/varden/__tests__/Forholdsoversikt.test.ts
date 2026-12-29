@@ -226,7 +226,7 @@ describe('Siden for forholdet', () => {
     );
   });
 
-  it('kortet «Påberopelsen og svaret» viser lagene slik brevet ga dem, prinsipalt varselet og subsidiært avslaget, og verken kortet eller raden har begrunnelsen (OV-U32, MM-U13, #3107)', async () => {
+  it('kortet «Påberopelsen og svaret» viser innsigelsen mot varselet og vilkåret for avslaget, og verken kortet eller raden har begrunnelsen (OV-U32, MM-U13, #3107)', async () => {
     const forSent: Handling = {
       ...AVSLAG,
       svar: [{ ...(AVSLAG as unknown as { svar: object[] }).svar[0], varslet_i_tide: false }],
@@ -235,9 +235,9 @@ describe('Siden for forholdet', () => {
     const kortet = screen.getByRole('region', { name: 'Påberopelsen og svaret' });
     expect(kortet).toHaveTextContent('Påberopelsen i brev 1 og svaret i brev 2');
     expect(
-      [...kortet.querySelectorAll('section')].map((lag) => [
-        lag.querySelector('h3')?.textContent?.replace(/\s+/g, ' ').trim(),
-        ...[...lag.querySelectorAll('li')].map((li) => li.textContent?.replace(/\s+/g, ' ').trim()),
+      [...kortet.querySelectorAll('section')].map((del) => [
+        del.querySelector('h3')?.textContent?.replace(/\s+/g, ' ').trim(),
+        ...[...del.querySelectorAll('li')].map((li) => li.textContent?.replace(/\s+/g, ' ').trim()),
       ])
     ).toEqual([
       [
@@ -298,7 +298,7 @@ describe('Siden for forholdet', () => {
     }
   );
 
-  it('svaret i ett lag står uten etiketter for lagene, med brevets ord for avslaget ved irregulær endring (OV-U32, GR-U32)', async () => {
+  it('svaret uten vilkår står uten etiketter, med brevets ord for avslaget ved irregulær endring (OV-U32, GR-U32)', async () => {
     await vis([PAABEROPELSE, AVSLAG], (u) => ({ vist: u.spor.forhold.gjeldendeSvar!.dokument }));
     expect(screen.queryByRole('list', { name: 'Standpunktene i svaret' })).toBeNull();
     expect(
@@ -468,7 +468,7 @@ describe('Siden for forholdet', () => {
     );
   });
 
-  it('byggherrens svar på kravet står med beløpet og brevet, og vilkåret når forholdet er avslått, uten etiketten for laget (OV-U33, vedtaket 05.10, D1 A 24.11 i #2248)', async () => {
+  it('byggherrens svar på kravet står med beløpet og brevet, og vilkåret når forholdet er avslått, uten nummerering (OV-U33, vedtaket 05.10, D1 A 24.11 i #2248)', async () => {
     await vis([
       PAABEROPELSE,
       VEDERLAG,
@@ -913,7 +913,7 @@ describe('tråden med alle brevene i saken (/code-review i #1908)', () => {
   });
 });
 
-describe('«Tilknyttede krav» med lagene i svaret (D1 A 24.11 i #2248)', () => {
+describe('«Tilknyttede krav» med vilkårene i svaret (D1 A 24.11 i #2248)', () => {
   async function forholdet(forloep: string, punkt: string) {
     const demosak = lagDemosak(finnForloep(forloep)!, punkt, 'TE');
     const kjernesak = lagKjernesak({
@@ -934,15 +934,13 @@ describe('«Tilknyttede krav» med lagene i svaret (D1 A 24.11 i #2248)', () => 
         .textContent!.replace(/\s+/g, ' ');
   }
 
-  it('fristen står med det første laget for alle fristene og de andre lagene per frist med vilkåret i kortform, som på siden for fristen (BF-45 U-4, #2240)', async () => {
+  it('hver frist står med dagene og vilkårene, som på siden for fristen (BF-45 U-4, #2240)', async () => {
     const kravet = await forholdet('BF-45', 'te-har-mottatt-svaret');
     const tekst = kravet('Fristforlengelse');
-    // Byggherren avslår prinsipalt for alle fristene etter innsigelsen om varselet etter punkt 33.4,
-    // og godkjenner subsidiært og videre subsidiært dager per frist (startjournalen i BF-45).
-    expect(tekst).toContain('Byggherren brev 4 For alle fristene 0 dager');
-    expect(tekst).toContain(
-      'Frist 2 Overtakelse Hvis varselet kom i tide 8 dager' +
-        'Hvis også kravet ble spesifisert i tide 14 dager'
+    expect(tekst).toContain('Byggherren brev 4');
+    expect(tekst.match(/Hvis innsigelsen etter punkt 33\.4 fører frem 0 dager/g)).toHaveLength(3);
+    expect(tekst).toMatch(
+      /Frist 2 Overtakelse\s*Hvis innsigelsen etter punkt 33\.4 fører frem 0 dager\s*Hvis kravet begrenses etter punkt 33\.6\.1 8 dager\s*Hvis ingen av innsigelsene fører frem 14 dager/
     );
     expect(tekst).not.toMatch(/subsidiært/);
   });

@@ -1,7 +1,7 @@
 /** Tekstene om varselet etter punkt 32.2 holder for alle svarene byggherren kan gi (VS-U146 punkt 11 og 14). */
 import { describe, expect, it } from 'vitest';
 import { FORHOLDET, KORRESPONDANSEN, VARSELBYTTE } from '../tekster';
-import { standpunktlisten } from '../tekster/oversiktslag';
+import { standpunktlisten } from '../tekster/standpunktliste';
 import type { Brevref } from '../lesing';
 
 const brev = { nummer: 3, registrert: '2026-10-12T10:00:00Z' } as unknown as Brevref;

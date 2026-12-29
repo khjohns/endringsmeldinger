@@ -17,7 +17,7 @@ import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { akseptfristen, sakslinjen } from '../utledning/visning.ts';
 import { rapporten } from '../utledning/rapport.ts';
 import { vederlagsutkastet } from '../spor/vederlag/kommando.ts';
-import { lagForUtkastet, spoersmaalIVarselsvaret } from '../kommandoer/lag.ts';
+import { skjemaForUtkastet, spoersmaalIVarselsvaret } from '../kommandoer/svarskjema.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { svaretSomKanGodtas } from '../utledning/gjeldende.ts';
 
@@ -135,7 +135,7 @@ describe.each(['frist', 'vederlag'] as const)('svar for seg i %s (VS-U146 punkt 
             { hovedkrav_varslet_i_tide: true }
           );
     expect(
-      (spor === 'frist' ? lagForUtkastet : vederlagsutkastet)(
+      (spor === 'frist' ? skjemaForUtkastet : vederlagsutkastet)(
         fullt as unknown as Svarutkast,
         s.u(),
         KJERNE.regler

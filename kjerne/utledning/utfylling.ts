@@ -4,7 +4,6 @@
  * det subsidiære.
  */
 
-import { virkningeneISvaret } from '../frosset/byggeklosser.ts';
 import { enighetsgrunnlag } from '../frosset/standpunkt.ts';
 import type { ForesporselOgSvar } from './foresporsler.ts';
 import {
@@ -85,7 +84,6 @@ export function svarberegninger(alleSvar: Map<string, Svar>): Record<string, Sva
   for (const s of alleSvar.values()) {
     svar[s.id] = {
       svar: s,
-      ...(s.spor !== 'vederlag' && { virkninger: virkningeneISvaret(s) }),
       datoopplysning: null,
       varselendringer: [],
       kunnskapsdato: null,

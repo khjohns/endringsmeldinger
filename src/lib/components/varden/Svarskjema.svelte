@@ -76,7 +76,7 @@
     mangler,
     postliste,
     stopp = null,
-    lagfeil = false,
+    skjemafeil = false,
     begrunnelseKreves = null,
     begrunnelserISkjemaet = [],
     begrunnelserUtenTema = [],
@@ -116,7 +116,7 @@
     postliste?: Postvelger | null;
     /** Det som hindrer at svaret kan gis nå; skjemaet viser da bare meldingen. */
     stopp?: string | null;
-    lagfeil?: boolean;
+    skjemafeil?: boolean;
     /**
      * Punktene der minst én må ha en begrunnelse før brevet vises, og hvorfor, eller `null` når
      * begrunnelsen er valgfri (D-7 i BF-08).
@@ -253,7 +253,7 @@
                   {
                     punkt: FORHOLDET,
                     navn: SKJEMA.forholdspunktet,
-                    linjer: [{ tekst: SKJEMA.staarIBrevet, lag: null }],
+                    linjer: [{ tekst: SKJEMA.staarIBrevet }],
                   },
                 ]
               : []),
@@ -263,7 +263,6 @@
               linjer: [
                 {
                   tekst: tekster.forbehold.trim() ? SKJEMA.skrevet : forbeholdUtenTekst,
-                  lag: null,
                 },
               ],
             },
@@ -483,9 +482,9 @@
     <Skjematidslinje {u} {spor} regler={kjernesak.regler} utfylt={svaretsDato} frister={fristene} />
   {/snippet}
 
-  {#if lagfeil}
+  {#if skjemafeil}
     <div class="melding">
-      <Melding art="feil" tekst={SKJEMA.lagfeil}>
+      <Melding art="feil" tekst={SKJEMA.skjemafeil}>
         {#snippet handling()}<Oppdatersiden {kjernesak} fokus={`${uid}-tittel`} />{/snippet}
       </Melding>
     </div>

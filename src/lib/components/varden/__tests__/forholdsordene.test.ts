@@ -69,18 +69,17 @@ describe('ordene for standpunktet til forholdet (GR-U32, LV-U41)', () => {
     expect(FORHOLDET.standpunkt({ id: 's', art: 'forhold', resultat }, null, f)).toBe(setning);
   });
 
-  it('med en innsigelse om varselet sier roten i «Tilknyttede krav» begge lagene, med ordene i tråden (#2040)', () => {
+  it('med en innsigelse om varselet sier roten i «Tilknyttede krav» begge standpunktene, med ordene i tråden (#2040)', () => {
     const ordene = ord({ varslingsplikt: true });
     const linjer: Brevinnholdet['standpunkter'] = [
       {
         standpunkt: { id: 'v', art: 'rettidighet', gjelder: 'k', hjemmel: '32.2', iTide: false },
-        lag: 'prinsipalt',
         brev: null,
         ordene,
       },
       {
         standpunkt: { id: 's', art: 'forhold', resultat: 'godkjent' },
-        lag: 'subsidiært',
+        vilkaar: [{ art: 'varsel', hjemmel: '32.2' }],
         brev: null,
         ordene,
       },

@@ -51,6 +51,21 @@ function medToFrister() {
   return { s, a, b, utkast, brev };
 }
 
+it('FM-02 og MM-U60. Svaret lagrer standpunktene og regelversjonen uten en egen beslutningslinje', () => {
+  const { s, brev } = medToFrister();
+  const rad = s.send('BH', brev());
+  const [sendt] = rad.data.svar as Data[];
+  expect(sendt).toMatchObject({
+    regelversjon: KJERNE.regler.versjon,
+    godkjenner_hele_kravet: false,
+  });
+  expect(sendt).not.toHaveProperty('beslutningsgrunnlag');
+  expect(sendt).not.toHaveProperty('utregning');
+  const kopi = structuredClone(s.journal);
+  (kopi.at(-1)!.data.svar as Data[])[0]!.beslutningsgrunnlag = { linje: '4 dager', virkninger: [] };
+  expect(utledJournal(kopi, KJERNE).forstaatt).toBe(false);
+});
+
 it('revisjonen senker bare tapstallet for overtakelsen og endrer ikke det første brevet (HF-U32)', () => {
   const { s, a, b, utkast, brev } = medToFrister();
   const foerste = s.send('BH', brev());
@@ -66,8 +81,17 @@ it('revisjonen senker bare tapstallet for overtakelsen og endrer ikke det først
     { godkjent_dager: 4 },
     { godkjent_dager: 5 },
   ]);
-  expect(u.svar[erstatter]!.svar.beslutningsgrunnlag.linje).toMatch(/4\s+dager/);
-  expect(senkningen(u, 'frist')?.senket).toEqual([{ gjelder: a, lag: 1, foer: 4, naa: 3 }]);
+  expect(u.svar[erstatter]!.svar.utregning.frister).toMatchObject([
+    {
+      alternativer: [
+        { ved: 'tap', dager: 4 },
+        { ved: 'begrensning', dager: 8 },
+        { ved: 'ellers', dager: 14 },
+      ],
+    },
+    { alternativer: [{ ved: 'ellers', dager: 5 }] },
+  ]);
+  expect(senkningen(u, 'frist')?.senket).toEqual([{ gjelder: a, ved: 'tap', foer: 4, naa: 3 }]);
   expect(fristenISakslisten(u).svar?.frister).toMatchObject([{ dager: 3 }, { dager: 5 }]);
   expect(tekst(godta(s, 'frist'))).toContain('3 dager');
   expect(s.u().spor.frist.enighet?.grunnlag.utfall.frister).toEqual([

@@ -85,8 +85,7 @@ import {
   type VarselOmVederlaget,
   type Vederlagsvarselhjemmel,
 } from '../../typer.ts';
-import { grunnerFraForholdet } from '../forhold/frysing.ts';
-import { svaretPaaForholdet, varselEtter3412KrevesIkke } from '../../utledning/gjeldende.ts';
+import { varselEtter3412KrevesIkke } from '../../utledning/gjeldende.ts';
 import {
   beloepetSomStaar,
   erFradrag,
@@ -126,7 +125,7 @@ import {
   kravetUtkastetGjelder,
   iBrevet,
   utenom,
-} from '../../kommandoer/utkastlag.ts';
+} from '../../kommandoer/svarutkast.ts';
 import type { Sporsforutsetninger } from '../../kommandoer/forutsetninger.ts';
 import type { Sporsenighetsvei } from '../../kommandoer/handlinger.ts';
 import type { Sporsstandpunkter, Svaretsvarsel } from '../../kommandoer/standpunkter.ts';
@@ -1210,30 +1209,15 @@ function varselForKravposteneISvaret(s: Svar, u: Utledning): Record<string, Vars
 
 export const SKRIVING_I_VEDERLAGET = {
   kravinnhold: (innhold, u, { nyId }, brevet) => medKravposter(innhold, u, nyId, brevet),
-  svaret: (svar) => {
-    const { beslutningsgrunnlag, utregning, ...innhold } = svar;
-    const standpunkter = innhold.standpunkter as Data[];
-    const { regelversjon } = beslutningsgrunnlag as Data;
-    if (!standpunkter.some((s) => s.art === 'beloep')) return { ...innhold, regelversjon };
-
-    const { poster } = utregningIVederlaget(utregning as Data);
-    innhold.standpunkter = standpunkter.map((s) => {
-      if (s.art !== 'beloep') return s;
+  foerLagring(svar) {
+    const standpunkter = svar.standpunkter as Data[];
+    if (!standpunkter.some((s) => s.art === 'beloep')) return;
+    const { poster } = utregningIVederlaget(svar.utregning as Data);
+    for (const s of standpunkter) {
+      if (s.art !== 'beloep') continue;
       const rekkefolge = poster?.find((p) => p.gjelder === s.gjelder)?.ledd[0]!.foererFram;
-      return rekkefolge?.length ? { ...s, rekkefolge } : s;
-    });
-    const {
-      svarplikt_3412: svarplikt,
-      godkjenner_hele_kravet: godkjennerHeleKravet,
-      maa_godtas_paa_nytt: maaGodtas,
-    } = beslutningsgrunnlag as Data;
-    return {
-      ...innhold,
-      regelversjon,
-      svarplikt_3412: svarplikt,
-      godkjenner_hele_kravet: godkjennerHeleKravet,
-      ...(maaGodtas ? { maa_godtas_paa_nytt: maaGodtas } : {}),
-    };
+      if (rekkefolge?.length) s.rekkefolge = rekkefolge;
+    }
   },
   varseletISvaret: varselForKravposteneISvaret,
 } satisfies Sporsskriving;
@@ -1596,8 +1580,7 @@ function standpunkteneIUtkastet(
     utregning,
   });
   const medIBrevet = iBrevet({ spor: 'vederlag', standpunkter }, p, krav.id);
-  const g = svaretPaaForholdet(p);
-  const grunner = g ? grunnerFraForholdet(g).map((grunn) => ({ grunn })) : [];
+  const grunner = p.spor.vederlag.subsidiaer.map((grunn) => ({ grunn }));
   const svarene = new Map(
     kravpostvurderinger(original, krav).map(({ post, svar }) => [post.id, svar])
   );

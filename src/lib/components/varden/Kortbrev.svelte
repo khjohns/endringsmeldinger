@@ -205,7 +205,7 @@
         <Hovedlinjer
           tittel={tekster.panel}
           tom={tekster.panelTom}
-          linjer={hovedlinjer.map((tekst) => ({ tekst, lag: null }))}
+          linjer={hovedlinjer.map((tekst) => ({ tekst }))}
           alternativer={false}
         />
       </Panelramme>

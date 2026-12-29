@@ -1,47 +1,11 @@
-/**
- * Lagene i svarutkastet slik brevet regner dem, felles for sporene med lag i utkastet (#1400,
- * #1778, M-8 i BF-20). Står for seg selv så `kommandoer/lag.ts` kan slå opp i sporene uten at
- * sporene importerer den tilbake.
- */
-
 import { rettidighetenStaarIBrevet } from '../frosset/brevtekst.ts';
-import { etikett } from '../frosset/ordlyd.ts';
-import { laget, type Svarinnhold } from '../frosset/byggeklosser.ts';
-import { virkninger } from '../frosset/standpunkt.ts';
-
+import type { Svarinnhold } from '../frosset/byggeklosser.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
-import type { Regelsett } from '../regler/regelsett.ts';
-import { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
 import { innsigelseneISporene } from '../utledning/innsigelser.ts';
 import type { SpoersmaalIUtkastet } from '../spor/poster/kommando.ts';
 import type { Svarutkast } from './kommando.ts';
-import { avvis, type Avvisning, type Krav, type Standpunkt, type Virkning } from '../typer.ts';
-import { svaretPaaForholdet } from '../utledning/gjeldende.ts';
+import { avvis, type Avvisning, type Krav } from '../typer.ts';
 import type { Utledning } from '../utledning/typer.ts';
-
-/**
- * Lagene i svarutkastet i et spor, regnet som brevet regner dem (OV-U32, OV-U33, S1-A i #1400).
- * Grunnene fra svaret på forholdet står foran sporet, og `virkning`, `lag` og `etikett` for hvert
- * standpunkt er flyttet ned med dem.
- */
-export function lageneIUtkastet(svar: Svarinnhold, krav: Krav, p: Utledning, regler: Regelsett) {
-  const g = svaretPaaForholdet(p);
-  const grunner = g ? grunnerFraForholdet(g) : [];
-  const paaberopelse = p.spor.forhold.gjeldendeKrav;
-  const virket = virkninger(svar, paaberopelse, regler, grunner.length);
-  const virkning = virket.map(
-    ({ virkning: vi }): Virkning => (typeof vi === 'number' ? vi + grunner.length : vi)
-  );
-  const lag = virkning.map((vi) => laget(vi));
-  const flereLag = lag.some((l) => l !== null && l > 1);
-  return {
-    grunner,
-    virkning,
-    lag,
-    etikett: lag.map((l) => (l !== null && flereLag ? etikett(l) : null)),
-    iBrevet: iBrevet(svar, p, krav.id),
-  };
-}
 
 /**
  * For hvert standpunkt i svarutkastet: `false` når det er et standpunkt om at varselet eller kravet
@@ -76,33 +40,8 @@ export function kravetUtkastetGjelder(u: Utledning, utkast: Pick<Svarutkast, 'sp
 }
 
 /**
- * Forutsetningene for hvert standpunkt i skjemaets form (OV-U32): grunnene fra forholdet, og det
- * hvert standpunkt i et tidligere lag rammer standpunktet med, etter sporets `rammer`. Brevet har
- * bare laget rett foran (`svarlagene.ts` i visningen). Et standpunkt uten lag har ingen.
- */
-export function forutsetningene<F>(
-  standpunkter: readonly Standpunkt[],
-  lag: readonly (number | null)[],
-  grunner: readonly F[],
-  rammer: (s: Standpunkt, t: Standpunkt) => F | null
-): F[][] {
-  return standpunkter.map((t, i) => {
-    const l = lag[i]!;
-    if (l === null) return [];
-    return [
-      ...grunner,
-      ...standpunkter.flatMap((s, j) => {
-        const lj = lag[j]!;
-        const f = lj !== null && lj < l ? rammer(s, t) : null;
-        return f === null ? [] : [f];
-      }),
-    ];
-  });
-}
-
-/**
  * Feltene kontrollen `kontroller` avviser med `UgyldigVurdering`, med grunnen, eller ingen når
- * den godtar svaret. Lagene i et svarutkast leser `ugyldig` av de samme kontrollene som svaret
+ * den godtar svaret. Utkastet leser `ugyldig` av de samme kontrollene som svaret
  * når det sendes (#2156).
  */
 export function avvisteFelt(kontroller: () => unknown): Record<string, string> {

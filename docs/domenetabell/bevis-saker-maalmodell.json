@@ -123,13 +123,17 @@
         {
           "etter": 4,
           "rolle": "mal",
-          "kilde": ["V-B13-GRUNNLAG-AVSLATT", "GR-U7"],
+          "kilde": ["V-B13-GRUNNLAG-AVSLATT", "GR-U7", "VS-U146"],
           "forventet": {
-            "virkning.S-g1.forhold": 1,
-            "virkning.S-g1.rettidighet": "uten_virkning",
             "subsidiaer_aarsaker.vederlag": ["avslaatt"],
             "subsidiaer_aarsaker.frist": ["avslaatt"],
-            "forhold_avklart": false
+            "forhold_avklart": false,
+            "svar.S-g1.gjelder": "K-g1",
+            "grunner_fra_forholdet.S-g1": ["avslaatt"],
+            "standpunkt.S-g1.rettidighet.hjemmel": "32.2",
+            "standpunkt.S-g1.rettidighet.gjelder": "K-g1",
+            "standpunkt.S-g1.rettidighet.iTide": true,
+            "standpunkt.S-g1.forhold.resultat": "avslaatt"
           }
         },
         {
@@ -636,11 +640,15 @@
           "forventet": {
             "avvist": false,
             "gjeldende_svar.forhold": "S-g1",
-            "virkning.S-g1.rettidighet": 1,
-            "virkning.S-g1.forhold": 2,
             "forhold_avklart": false,
             "enighet.forhold": null,
-            "subsidiaer_aarsaker.vederlag": ["prekludert"]
+            "subsidiaer_aarsaker.vederlag": ["prekludert"],
+            "svar.S-g1.gjelder": "K-g1",
+            "grunner_fra_forholdet.S-g1": ["prekludert"],
+            "standpunkt.S-g1.rettidighet.hjemmel": "32.2",
+            "standpunkt.S-g1.rettidighet.gjelder": "K-g1",
+            "standpunkt.S-g1.rettidighet.iTide": false,
+            "standpunkt.S-g1.forhold.resultat": "paalegg_frafalt"
           }
         }
       ],
@@ -714,8 +722,6 @@
           "rolle": "mal",
           "kilde": ["V-32-2-AVSLAG", "V-B13-GRUNNLAG-AVSLATT", "MM-U79", "VS-U146", "LV-U107"],
           "forventet": {
-            "virkning.S-g1.rettidighet": 1,
-            "virkning.S-g1.forhold": 2,
             "grunner_fra_forholdet.S-g1": ["prekludert", "avslaatt"],
             "standpunkt.S-g1.rettidighet.hjemmel": "32.2",
             "standpunkt.S-g1.rettidighet.gjelder": "K-g1",
@@ -724,20 +730,27 @@
             "standpunkt.S-g1.forhold.resultat": "avslaatt",
             "beslutningsgrunnlag.S-g1.regelversjon": "n",
             "subsidiaer_aarsaker.vederlag": ["prekludert", "avslaatt"],
-            "handlinger.TE": { "inneholder": ["godta:forhold"] }
+            "handlinger.TE": {"inneholder": ["godta:forhold"]},
+            "svar.S-g1.gjelder": "K-g1"
           }
         },
         {
           "etter": 2,
           "rolle": "mal",
-          "kilde": ["V-SK01", "MM-U3", "MM-U50", "KA-U1", "KA-U10"],
+          "kilde": ["V-SK01", "MM-U3", "MM-U50", "KA-U1", "KA-U10", "VS-U146"],
           "forventet": {
-            "enighet.forhold.virkning.rettidighet": 1,
-            "enighet.forhold.virkning.forhold": 2,
             "enighet.forhold.regelversjon": "n",
             "enighet.forhold.holder": "D4",
             "forhold_avvist": true,
-            "visning.status": "avsluttet_avslaatt"
+            "visning.status": "avsluttet_avslaatt",
+            "enighet.forhold.svar": "S-g1",
+            "enighet.forhold.kilde": "aksept",
+            "svar.S-g1.gjelder": "K-g1",
+            "grunner_fra_forholdet.S-g1": ["prekludert", "avslaatt"],
+            "standpunkt.S-g1.rettidighet.hjemmel": "32.2",
+            "standpunkt.S-g1.rettidighet.gjelder": "K-g1",
+            "standpunkt.S-g1.rettidighet.iTide": false,
+            "standpunkt.S-g1.forhold.resultat": "avslaatt"
           }
         }
       ],
@@ -1064,13 +1077,19 @@
         {
           "etter": 4,
           "rolle": "mal",
-          "kilde": ["MM-U3", "MM-U50", "KA-U1", "KA-U10"],
+          "kilde": ["MM-U3", "MM-U50", "KA-U1", "KA-U10", "VS-U146"],
           "forventet": {
             "avvist": false,
             "enighet.forhold.svar": "S-g2",
             "enighet.forhold.regelversjon": "n+1",
             "forhold_avvist": true,
-            "enighet.forhold.virkning.forhold": 1
+            "enighet.forhold.kilde": "aksept",
+            "svar.S-g2.gjelder": "K-g1",
+            "grunner_fra_forholdet.S-g2": ["avslaatt"],
+            "standpunkt.S-g2.rettidighet.hjemmel": "32.2",
+            "standpunkt.S-g2.rettidighet.gjelder": "K-g1",
+            "standpunkt.S-g2.rettidighet.iTide": true,
+            "standpunkt.S-g2.forhold.resultat": "avslaatt"
           }
         }
       ]
@@ -1094,8 +1113,15 @@
         {
           "etter": 2,
           "rolle": "mal",
-          "kilde": ["V-32-2-AVSLAG"],
-          "forventet": { "virkning.S-g1.rettidighet": 1 }
+          "kilde": ["V-32-2-AVSLAG", "VS-U146"],
+          "forventet": {
+            "svar.S-g1.gjelder": "K-g1",
+            "grunner_fra_forholdet.S-g1": ["prekludert", "avslaatt"],
+            "standpunkt.S-g1.rettidighet.hjemmel": "32.2",
+            "standpunkt.S-g1.rettidighet.gjelder": "K-g1",
+            "standpunkt.S-g1.rettidighet.iTide": false,
+            "standpunkt.S-g1.forhold.resultat": "avslaatt"
+          }
         },
         {
           "etter": 3,
@@ -1106,13 +1132,19 @@
         {
           "etter": 4,
           "rolle": "mal",
-          "kilde": ["KA-U10", "MM-U50", "MM-U9", "MM-U3", "KA-U1"],
+          "kilde": ["KA-U10", "MM-U50", "MM-U9", "MM-U3", "KA-U1", "VS-U146"],
           "forventet": {
             "avvist": false,
             "enighet.forhold.svar": "S-g1",
             "enighet.forhold.regelversjon": "n",
-            "enighet.forhold.virkning.rettidighet": 1,
-            "forhold_avvist": true
+            "forhold_avvist": true,
+            "enighet.forhold.kilde": "aksept",
+            "svar.S-g1.gjelder": "K-g1",
+            "grunner_fra_forholdet.S-g1": ["prekludert", "avslaatt"],
+            "standpunkt.S-g1.rettidighet.hjemmel": "32.2",
+            "standpunkt.S-g1.rettidighet.gjelder": "K-g1",
+            "standpunkt.S-g1.rettidighet.iTide": false,
+            "standpunkt.S-g1.forhold.resultat": "avslaatt"
           }
         }
       ],
@@ -1161,12 +1193,13 @@
         {
           "etter": 2,
           "rolle": "mal",
-          "kilde": ["V-B13-PREKLUSJON", "MM-U1"],
+          "kilde": ["V-B13-PREKLUSJON", "MM-U1", "VS-U146", "VS-U163"],
           "forventet": {
-            "virkning.S-f1.rettidighet": 1,
-            "virkning.S-f1.dager": 2,
             "standpunkt.S-f1.rettidighet.gjelder": "K-f1",
-            "handlinger.TE": { "inneholder": ["godta:frist"] }
+            "handlinger.TE": {"inneholder": ["godta:frist"]},
+            "svar.S-f1.gjelder": "K-f1",
+            "standpunkt.S-f1.rettidighet.iTide": false,
+            "fristutfall.S-f1": [{"innsigelser": ["33.4"], "alternativer": [{"ved": "tap", "dager": 0}, {"ved": "ellers", "dager": 20}], "godkjent": 0}]
           }
         },
         {
@@ -1179,16 +1212,18 @@
         {
           "etter": 3,
           "rolle": "mal",
-          "kilde": ["OV-U150", "MM-U1"],
+          "kilde": ["OV-U150", "MM-U1", "VS-U146", "VS-U163"],
           "forventet": {
             "avvist": false,
             "nye_hendelser": 1,
             "varsel.frist": null,
             "gjeldende_krav.frist": "K-f1",
             "gjeldende_svar.frist": "S-f1",
-            "virkning.S-f1.rettidighet": 1,
             "standpunkt.S-f1.rettidighet.gjelder": "K-f1",
-            "handlinger.BH": { "inneholder": ["revidere:frist"] }
+            "handlinger.BH": {"inneholder": ["revidere:frist"]},
+            "svar.S-f1.gjelder": "K-f1",
+            "standpunkt.S-f1.rettidighet.iTide": false,
+            "fristutfall.S-f1": [{"innsigelser": ["33.4"], "alternativer": [{"ved": "tap", "dager": 0}, {"ved": "ellers", "dager": 20}], "godkjent": 0}]
           }
         },
         {
@@ -1269,22 +1304,35 @@
         {
           "etter": 3,
           "rolle": "forutsetning",
-          "kilde": ["KA-U1", "KA-U10", "MM-U50"],
-          "forventet": { "enighet.frist.utfall.dager": 0, "enighet.frist.virkning.rettidighet": 1 }
+          "kilde": ["KA-U1", "KA-U10", "MM-U50", "VS-U146", "VS-U163"],
+          "forventet": {
+            "enighet.frist.utfall.dager": 0,
+            "enighet.frist.svar": "S-f1",
+            "enighet.frist.kilde": "aksept",
+            "enighet.frist.virkning": "virksom",
+            "svar.S-f1.gjelder": "K-f1",
+            "standpunkt.S-f1.rettidighet.gjelder": "K-f1",
+            "standpunkt.S-f1.rettidighet.iTide": false,
+            "fristutfall.S-f1": [{"innsigelser": ["33.4"], "alternativer": [{"ved": "tap", "dager": 0}, {"ved": "ellers", "dager": 20}], "godkjent": 0}]
+          }
         },
         {
           "etter": 4,
           "rolle": "mal",
-          "kilde": ["MM-U1", "KA-U1", "MM-U3", "MM-U50", "MM-U8", "KA-U10", "MM-U34", "OV-U150"],
+          "kilde": ["MM-U1", "KA-U1", "MM-U3", "MM-U50", "MM-U8", "KA-U10", "MM-U34", "OV-U150", "VS-U146", "VS-U163"],
           "forventet": {
             "avvist": false,
             "varsel.frist": null,
             "enighet.frist.svar": "S-f1",
             "enighet.frist.holder": "D4",
             "enighet.frist.utfall.dager": 0,
-            "enighet.frist.virkning.rettidighet": 1,
-            "virkning.S-f1.rettidighet": 1,
-            "handlinger.BH": { "inneholder": ["revidere:frist"] }
+            "handlinger.BH": {"inneholder": ["revidere:frist"]},
+            "enighet.frist.kilde": "aksept",
+            "enighet.frist.virkning": "virksom",
+            "svar.S-f1.gjelder": "K-f1",
+            "standpunkt.S-f1.rettidighet.gjelder": "K-f1",
+            "standpunkt.S-f1.rettidighet.iTide": false,
+            "fristutfall.S-f1": [{"innsigelser": ["33.4"], "alternativer": [{"ved": "tap", "dager": 0}, {"ved": "ellers", "dager": 20}], "godkjent": 0}]
           }
         }
       ],
@@ -1637,24 +1685,26 @@
           "kilde": ["MM-U9", "GR-U7", "MM-U3", "MM-U50", "KA-U11", "MM-U34", "VS-U167", "VS-U146"],
           "forventet": {
             "nye_hendelser": 0,
-            "virkning.S-g1.rettidighet": 1,
             "forhold_avklart": false,
             "forhold_avvist": false,
             "subsidiaer_aarsaker.vederlag": ["prekludert"],
             "subsidiaer_aarsaker.frist": ["prekludert"],
-            "visning.etiketter.forhold": { "mangler": ["regel_endret_etter_brevet"] },
-            "visning.etiketter.vederlag": {
-              "inneholder": ["enige_betinget", "subsidiaert", "varsel_kreves_ikke"],
-              "mangler": ["regel_endret_etter_enighet"]
-            },
+            "visning.etiketter.forhold": {"mangler": ["regel_endret_etter_brevet"]},
+            "visning.etiketter.vederlag": {"inneholder": ["enige_betinget", "subsidiaert", "varsel_kreves_ikke"], "mangler": ["regel_endret_etter_enighet"]},
             "enighet.vederlag.virkning": "betinget",
             "enighet.frist.virkning": "betinget",
             "kravene_avgjort": false,
             "kan_inngaa_i_eo": true,
-            "handlinger.BH": { "inneholder": ["revidere:forhold"] },
-            "handlinger.TE": { "inneholder": ["godta:forhold"] },
+            "handlinger.BH": {"inneholder": ["revidere:forhold"]},
+            "handlinger.TE": {"inneholder": ["godta:forhold"]},
             "enighet.vederlag.regelversjon": "n",
-            "enighet.vederlag.utfall.beloep": 0
+            "enighet.vederlag.utfall.beloep": 0,
+            "svar.S-g1.gjelder": "K-g1",
+            "grunner_fra_forholdet.S-g1": ["prekludert"],
+            "standpunkt.S-g1.rettidighet.hjemmel": "32.2",
+            "standpunkt.S-g1.rettidighet.gjelder": "K-g1",
+            "standpunkt.S-g1.rettidighet.iTide": false,
+            "standpunkt.S-g1.forhold.resultat": "godkjent"
           }
         },
         {
@@ -4049,10 +4099,12 @@
         {
           "etter": 3,
           "rolle": "mal",
-          "kilde": ["VS-U15", "MM-U1", "V-B13-PREKLUSJON"],
+          "kilde": ["VS-U15", "MM-U1", "V-B13-PREKLUSJON", "VS-U146", "VS-U163"],
           "forventet": {
             "standpunkt.S-f1.rettidighet.gjelder": "D-v#varsel",
-            "virkning.S-f1.rettidighet": 1
+            "svar.S-f1.gjelder": "K-f1",
+            "standpunkt.S-f1.rettidighet.iTide": false,
+            "fristutfall.S-f1": [{"innsigelser": ["33.4"], "alternativer": [{"ved": "tap", "dager": 0}, {"ved": "ellers", "dager": 20}], "godkjent": 0}]
           }
         }
       ]
@@ -4910,21 +4962,17 @@
         {
           "etter": 1,
           "rolle": "mal",
-          "kilde": [
-            "NS-32.2-1",
-            "V-B13-GRUNNLAG-AVSLATT"
-          ],
+          "kilde": ["NS-32.2-1", "V-B13-GRUNNLAG-AVSLATT", "VS-U146"],
           "forventet": {
             "gjeldende_svar.forhold": "S-g1",
-            "virkning.S-g1.rettidighet": 1,
-            "subsidiaer_aarsaker.vederlag": [
-              "prekludert",
-              "avslaatt"
-            ],
-            "subsidiaer_aarsaker.frist": [
-              "prekludert",
-              "avslaatt"
-            ]
+            "subsidiaer_aarsaker.vederlag": ["prekludert", "avslaatt"],
+            "subsidiaer_aarsaker.frist": ["prekludert", "avslaatt"],
+            "svar.S-g1.gjelder": "K-g1",
+            "grunner_fra_forholdet.S-g1": ["prekludert", "avslaatt"],
+            "standpunkt.S-g1.rettidighet.hjemmel": "32.2",
+            "standpunkt.S-g1.rettidighet.gjelder": "K-g1",
+            "standpunkt.S-g1.rettidighet.iTide": false,
+            "standpunkt.S-g1.forhold.resultat": "avslaatt"
           }
         },
         {
@@ -5805,16 +5853,16 @@
         {
           "etter": 4,
           "rolle": "mal",
-          "kilde": [
-            "NS-32.2-1",
-            "V-B13-GRUNNLAG-AVSLATT"
-          ],
+          "kilde": ["NS-32.2-1", "V-B13-GRUNNLAG-AVSLATT", "VS-U146"],
           "forventet": {
-            "virkning.S-g1.rettidighet": 1,
-            "subsidiaer_aarsaker.vederlag": [
-              "prekludert"
-            ],
-            "forhold_avklart": false
+            "subsidiaer_aarsaker.vederlag": ["prekludert"],
+            "forhold_avklart": false,
+            "svar.S-g1.gjelder": "K-g1",
+            "grunner_fra_forholdet.S-g1": ["prekludert"],
+            "standpunkt.S-g1.rettidighet.hjemmel": "32.2",
+            "standpunkt.S-g1.rettidighet.gjelder": "K-g1",
+            "standpunkt.S-g1.rettidighet.iTide": false,
+            "standpunkt.S-g1.forhold.resultat": "godkjent"
           }
         },
         {
@@ -7361,16 +7409,12 @@
         {
           "etter": 2,
           "rolle": "mal",
-          "kilde": [
-            "KA-U4",
-            "HF-U1",
-            "VS-U4"
-          ],
+          "kilde": ["KA-U4", "HF-U1", "VS-U4", "VS-U146", "VS-U163"],
           "forventet": {
             "avvist": false,
             "standpunkt.S-f1.spesifisering.hjemmel": "33.6.1",
             "standpunkt.S-f1.spesifisering.iTide": false,
-            "standpunkt.S-f1.spesifisering.dager": 5,
+            "standpunkt.S-f1.dager.dagerMaatteForstaa": 5,
             "standpunkt.S-f1.spesifisering.gjelder": "K-f1",
             "standpunkt.S-f1.dager.vurdert": 15
           }
@@ -7378,31 +7422,29 @@
         {
           "etter": 2,
           "rolle": "mal",
-          "kilde": [
-            "VS-U4",
-            "VS-U3",
-            "AV-479"
-          ],
+          "kilde": ["VS-U4", "VS-U3", "AV-479", "VS-U146", "VS-U163"],
           "forventet": {
-            "virkning.S-f1.rettidighet": "uten_virkning",
-            "virkning.S-f1.hindring": "uten_virkning",
-            "virkning.S-f1.spesifisering": 1,
-            "virkning.S-f1.dager": 2,
-            "beslutningsgrunnlag.S-f1.sammenfall": false
+            "beslutningsgrunnlag.S-f1.sammenfall": false,
+            "svar.S-f1.gjelder": "K-f1",
+            "fristvilkaar.S-f1.rettidighet": [null],
+            "fristvilkaar.S-f1.hindring": [null],
+            "fristvilkaar.S-f1.spesifisering": [[]],
+            "fristvilkaar.S-f1.dager": [["33.6.1"]],
+            "fristutfall.S-f1": [{"innsigelser": ["33.6.1"], "alternativer": [{"ved": "begrensning", "dager": 5}, {"ved": "ellers", "dager": 15}], "godkjent": 5}]
           }
         },
         {
           "etter": 3,
           "rolle": "mal",
-          "kilde": [
-            "VS-U4",
-            "AV-479",
-            "NS-33.6.1"
-          ],
+          "kilde": ["VS-U4", "AV-479", "NS-33.6.1", "VS-U146", "VS-U163"],
           "forventet": {
             "avvist": false,
             "enighet.frist.utfall.dager": 5,
-            "enighet.frist.virkning.spesifisering": 1
+            "enighet.frist.svar": "S-f1",
+            "enighet.frist.kilde": "aksept",
+            "enighet.frist.virkning": "virksom",
+            "svar.S-f1.gjelder": "K-f1",
+            "fristutfall.S-f1": [{"innsigelser": ["33.6.1"], "alternativer": [{"ved": "begrensning", "dager": 5}, {"ved": "ellers", "dager": 15}], "godkjent": 5}]
           }
         }
       ],
@@ -7445,20 +7487,19 @@
         {
           "etter": 2,
           "rolle": "mal",
-          "kilde": [
-            "AV-479",
-            "VS-U22",
-            "VS-U4",
-            "OV-U32"
-          ],
+          "kilde": ["AV-479", "VS-U22", "VS-U4", "OV-U32", "VS-U146", "VS-U163"],
           "forventet": {
             "avvist": false,
-            "virkning.S-f1.rettidighet": 1,
-            "virkning.S-f1.hindring": 2,
-            "virkning.S-f1.spesifisering": 3,
-            "virkning.S-f1.dager": 4,
-            "standpunkt.S-f1.spesifisering.dager": 5,
-            "standpunkt.S-f1.dager.vurdert": 15
+            "standpunkt.S-f1.dager.dagerMaatteForstaa": 5,
+            "standpunkt.S-f1.dager.vurdert": 15,
+            "svar.S-f1.gjelder": "K-f1",
+            "fristvilkaar.S-f1.rettidighet": [[]],
+            "fristvilkaar.S-f1.hindring": [["33.4"]],
+            "fristvilkaar.S-f1.spesifisering": [["33.4", "hindring"]],
+            "fristvilkaar.S-f1.dager": [["33.4", "hindring", "33.6.1"]],
+            "standpunkt.S-f1.rettidighet.gjelder": "K-f1",
+            "standpunkt.S-f1.rettidighet.iTide": false,
+            "fristutfall.S-f1": [{"innsigelser": ["33.4", "hindring", "33.6.1"], "alternativer": [{"ved": "tap", "dager": 0}, {"ved": "manglende_hindring", "dager": 0}, {"ved": "begrensning", "dager": 5}, {"ved": "ellers", "dager": 15}], "godkjent": 0}]
           }
         },
         {
@@ -7508,19 +7549,19 @@
         {
           "etter": 1,
           "rolle": "mal",
-          "kilde": [
-            "LV-U85",
-            "OV-U42"
-          ],
+          "kilde": ["LV-U85", "OV-U42", "VS-U146", "VS-U163"],
           "forventet": {
             "avvist": false,
-            "subsidiaer_aarsaker.frist": [
-              "avslaatt"
-            ],
-            "virkning.S-f1.rettidighet": "uten_virkning",
-            "virkning.S-f1.hindring": 1,
-            "virkning.S-f1.spesifisering": "uten_virkning",
-            "virkning.S-f1.dager": 1
+            "subsidiaer_aarsaker.frist": ["avslaatt"],
+            "svar.S-f1.gjelder": "K-f1",
+            "standpunkt.S-f1.hindring.oppfylt": true,
+            "standpunkt.S-f1.rettidighet.iTide": true,
+            "standpunkt.S-f1.spesifisering.iTide": true,
+            "fristvilkaar.S-f1.rettidighet": [null],
+            "fristvilkaar.S-f1.hindring": [[]],
+            "fristvilkaar.S-f1.spesifisering": [null],
+            "fristvilkaar.S-f1.dager": [[]],
+            "fristutfall.S-f1": [{"innsigelser": [], "alternativer": [{"ved": "ellers", "dager": 20}], "godkjent": 20}]
           }
         }
       ],
@@ -7558,19 +7599,19 @@
         {
           "etter": 1,
           "rolle": "mal",
-          "kilde": [
-            "LV-U85",
-            "OV-U42"
-          ],
+          "kilde": ["LV-U85", "OV-U42", "VS-U146", "VS-U163"],
           "forventet": {
             "avvist": false,
-            "subsidiaer_aarsaker.frist": [
-              "prekludert"
-            ],
-            "virkning.S-f1.rettidighet": "uten_virkning",
-            "virkning.S-f1.hindring": 1,
-            "virkning.S-f1.spesifisering": "uten_virkning",
-            "virkning.S-f1.dager": 1
+            "subsidiaer_aarsaker.frist": ["prekludert"],
+            "svar.S-f1.gjelder": "K-f1",
+            "standpunkt.S-f1.hindring.oppfylt": true,
+            "standpunkt.S-f1.rettidighet.iTide": true,
+            "standpunkt.S-f1.spesifisering.iTide": true,
+            "fristvilkaar.S-f1.rettidighet": [null],
+            "fristvilkaar.S-f1.hindring": [[]],
+            "fristvilkaar.S-f1.spesifisering": [null],
+            "fristvilkaar.S-f1.dager": [[]],
+            "fristutfall.S-f1": [{"innsigelser": [], "alternativer": [{"ved": "ellers", "dager": 20}], "godkjent": 20}]
           }
         }
       ],
@@ -7636,15 +7677,14 @@
         {
           "etter": 2,
           "rolle": "mal",
-          "kilde": [
-            "KA-U4",
-            "HF-U1"
-          ],
+          "kilde": ["KA-U4", "HF-U1", "VS-U146", "VS-U163"],
           "forventet": {
             "avvist": false,
             "standpunkt.S-f1.spesifisering.iTide": true,
-            "virkning.S-f1.spesifisering": "uten_virkning",
-            "virkning.S-f1.dager": 1
+            "svar.S-f1.gjelder": "K-f1",
+            "fristvilkaar.S-f1.spesifisering": [null],
+            "fristvilkaar.S-f1.dager": [[]],
+            "fristutfall.S-f1": [{"innsigelser": [], "alternativer": [{"ved": "ellers", "dager": 15}], "godkjent": 15}]
           }
         },
         {
@@ -7859,16 +7899,13 @@
         {
           "etter": 2,
           "rolle": "mal",
-          "kilde": [
-            "GR-U7",
-            "GR-U10",
-            "MM-U43"
-          ],
+          "kilde": ["GR-U7", "GR-U10", "MM-U43", "VS-U146", "VS-U163"],
           "forventet": {
             "avvist": false,
-            "virkning.S-f1.spesifisering": 1,
             "beslutningsgrunnlag.S-f1.sammenfall": false,
-            "enighet.frist": null
+            "enighet.frist": null,
+            "svar.S-f1.gjelder": "K-f1",
+            "fristutfall.S-f1": [{"innsigelser": ["33.6.1"], "alternativer": [{"ved": "begrensning", "dager": 20}, {"ved": "ellers", "dager": 20}], "godkjent": 20}]
           }
         },
         {
@@ -7918,15 +7955,14 @@
         {
           "etter": 2,
           "rolle": "mal",
-          "kilde": [
-            "GR-U7",
-            "GR-U10",
-            "MM-U43"
-          ],
+          "kilde": ["GR-U7", "GR-U10", "MM-U43", "VS-U146", "VS-U163"],
           "forventet": {
             "avvist": false,
-            "virkning.S-f1.rettidighet": 1,
-            "beslutningsgrunnlag.S-f1.sammenfall": false
+            "beslutningsgrunnlag.S-f1.sammenfall": false,
+            "svar.S-f1.gjelder": "K-f1",
+            "standpunkt.S-f1.rettidighet.gjelder": "K-f1",
+            "standpunkt.S-f1.rettidighet.iTide": false,
+            "fristutfall.S-f1": [{"innsigelser": ["33.4"], "alternativer": [{"ved": "tap", "dager": 0}, {"ved": "ellers", "dager": 20}], "godkjent": 0}]
           }
         }
       ],
@@ -10453,32 +10489,38 @@
         {
           "etter": 3,
           "rolle": "mal",
-          "kilde": ["HF-U35", "HF-U37", "VS-U9"],
+          "kilde": ["HF-U35", "HF-U37", "VS-U9", "VS-U146"],
           "forventet": {
             "avvist": false,
             "forhold_avvist": true,
-            "virkning.S-g1.rettidighet": 1,
-            "datoopplysninger": ["K-g1:2026-09-15"]
+            "datoopplysninger": ["K-g1:2026-09-15"],
+            "svar.S-g1.gjelder": "K-g1",
+            "grunner_fra_forholdet.S-g1": ["prekludert", "avslaatt"],
+            "standpunkt.S-g1.rettidighet.hjemmel": "32.2",
+            "standpunkt.S-g1.rettidighet.gjelder": "K-g1",
+            "standpunkt.S-g1.rettidighet.iTide": false,
+            "standpunkt.S-g1.forhold.resultat": "avslaatt"
           }
         },
         {
           "etter": 4,
           "rolle": "mal",
-          "kilde": ["MM-U51", "MM-U41", "MM-U52", "MM-U55", "MM-U59", "VS-U9"],
+          "kilde": ["MM-U51", "MM-U41", "MM-U52", "MM-U55", "MM-U59", "VS-U9", "VS-U146"],
           "forventet": {
             "avvist": false,
             "forhold_avvist": true,
             "gjeldende_svar.forhold": "S-g1",
             "svar.S-g1.dokument": "D2",
             "standpunkt.S-g1.rettidighet.iTide": false,
-            "virkning.S-g1.rettidighet": 1,
             "enighet.forhold.svar": "S-g1",
             "datoopplysninger": ["K-g1:2026-09-15", "D4#korrigering:2026-09-20"],
             "datoopplysning.S-g1": "K-g1",
-            "handlinger.TE": {
-              "inneholder": ["korrigere:D4#korrigering"],
-              "mangler": ["korrigere:K-g1"]
-            }
+            "handlinger.TE": {"inneholder": ["korrigere:D4#korrigering"], "mangler": ["korrigere:K-g1"]},
+            "svar.S-g1.gjelder": "K-g1",
+            "grunner_fra_forholdet.S-g1": ["prekludert", "avslaatt"],
+            "standpunkt.S-g1.rettidighet.hjemmel": "32.2",
+            "standpunkt.S-g1.rettidighet.gjelder": "K-g1",
+            "standpunkt.S-g1.forhold.resultat": "avslaatt"
           }
         },
         {
@@ -12542,7 +12584,7 @@
     {"id": "F-3222-1", "forslag": "OV-U150 punkt 1 og FO-U10 punkt 1: svaret i et dokument sier at kravet om antall dager kom for sent. Kravet er fortsatt ubesvart, så totalentreprenøren kan ikke velge forsering (#3222)", "rader": ["KA-18d"], "start": "godkjent_forhold", "forventningsgrunnlag": "avklart_tolkning", "steg": [{"handling": "krav", "spor": "frist", "frister": [{"frist_id": 1, "dager": 6}], "navn": "K-f1"}, {"handling": "brev", "sendt": "2026-09-20", "navn": "D3", "svar": [{"spor": "frist", "navn": "S-f1", "varsel_i_tide": true, "spesifisering_i_tide": false, "hindring": true, "dager": 6}]}], "kontroller": [{"etter": 2, "rolle": "mal", "kilde": ["OV-U150", "FO-U10"], "forventet": {"avvist": false, "forstaatt": true, "gjeldende_svar.frist": null, "enighet.frist": null, "handlinger.BH": {"inneholder": ["svare:frist"]}, "kan_velge_forsering": false}}]},
     {"id": "F-3222-1-kontroll", "forslag": "OV-U150 punkt 1: byggherren godkjenner alle dagene i et dokument. Kravet er fortsatt ubesvart, og fristen flyttes ikke. Det samme svaret i et brev står i F-3222-4", "rader": ["KA-18d"], "start": "godkjent_forhold", "forventningsgrunnlag": "avklart_tolkning", "steg": [{"handling": "krav", "spor": "frist", "frister": [{"frist_id": 1, "dager": 6}], "navn": "K-f1"}, {"handling": "brev", "sendt": "2026-09-20", "navn": "D3", "svar": [{"spor": "frist", "navn": "S-f1", "varsel_i_tide": true, "spesifisering_i_tide": true, "hindring": true, "dager": 6}]}], "kontroller": [{"etter": 2, "rolle": "mal", "kilde": ["OV-U150"], "forventet": {"avvist": false, "gjeldende_svar.frist": null, "enighet.frist": null, "forlengelser": [], "handlinger.BH": {"inneholder": ["svare:frist"]}}}]},
     {"id": "F-3222-2", "forslag": "OV-U150 punkt 1: totalentreprenøren kan ikke godta et svar som bare står i et dokument. Det samme svaret i et brev, med dagene byggherren måtte forstå, står i F-3222-5", "rader": ["KA-18d"], "start": "godkjent_forhold", "forventningsgrunnlag": "avklart_tolkning", "steg": [{"handling": "krav", "spor": "frist", "frister": [{"frist_id": 1, "dager": 6}], "navn": "K-f1"}, {"handling": "brev", "sendt": "2026-09-20", "navn": "D3", "svar": [{"spor": "frist", "navn": "S-f1", "varsel_i_tide": true, "spesifisering_i_tide": false, "hindring": true, "dager": 6}]}, {"handling": "aksept", "spor": "frist", "navn": "D4"}], "kontroller": [{"etter": 2, "rolle": "mal", "kilde": ["OV-U150"], "forventet": {"enighet.frist": null, "handlinger.TE": {"mangler": ["godta:frist"]}}}, {"etter": 3, "rolle": "mal", "kilde": ["OV-U150"], "forventet": {"avvist": true, "enighet.frist": null, "forlengelser": [], "nye_hendelser": 0}}]},
-    {"id": "F-3222-3", "forslag": "VS-U88, FO-U10 punkt 1 og OV-U150 punkt 1: byggherren sier i et brev at kravet om antall dager kom for sent, og totalentreprenøren kan velge forsering. Et senere svar i et dokument endrer det ikke (#3222)", "rader": ["KA-18d"], "start": "godkjent_forhold", "forventningsgrunnlag": "avklart_tolkning", "steg": [{"handling": "krav", "spor": "frist", "frister": [{"frist_id": 1, "dager": 6}], "navn": "K-f1"}, {"handling": "brev", "navn": "D3", "svar": [{"spor": "frist", "navn": "S-f1", "varsel_i_tide": true, "spesifisering_i_tide": false, "hindring": true, "dager": 6, "maatte_forstaa": 3}]}, {"handling": "revisjon", "sendt": "2026-09-20", "spor": "frist", "navn": "S-f2", "varsel_i_tide": true, "hindring": true, "dager": 6}], "kontroller": [{"etter": 2, "rolle": "mal", "kilde": ["VS-U88", "FO-U10"], "forventet": {"standpunkt.S-f1.spesifisering.dager": 3, "enighet.frist": null, "kan_velge_forsering": true}}, {"etter": 3, "rolle": "mal", "kilde": ["OV-U150", "FO-U10"], "forventet": {"avvist": false, "forstaatt": true, "gjeldende_svar.frist": "S-f1", "standpunkt.S-f1.spesifisering.dager": 3, "enighet.frist": null, "virkning.S-f1.spesifisering": 1, "virkning.S-f1.dager": 2, "kan_velge_forsering": true}}]},
+    {"id": "F-3222-3", "forslag": "VS-U88, FO-U10 punkt 1 og OV-U150 punkt 1: byggherren sier i et brev at kravet om antall dager kom for sent, og totalentreprenøren kan velge forsering. Et senere svar i et dokument endrer det ikke (#3222)", "rader": ["KA-18d"], "start": "godkjent_forhold", "forventningsgrunnlag": "avklart_tolkning", "steg": [{"handling": "krav", "spor": "frist", "frister": [{"frist_id": 1, "dager": 6}], "navn": "K-f1"}, {"handling": "brev", "navn": "D3", "svar": [{"spor": "frist", "navn": "S-f1", "varsel_i_tide": true, "spesifisering_i_tide": false, "hindring": true, "dager": 6, "maatte_forstaa": 3}]}, {"handling": "revisjon", "sendt": "2026-09-20", "spor": "frist", "navn": "S-f2", "varsel_i_tide": true, "hindring": true, "dager": 6}], "kontroller": [{"etter": 2, "rolle": "mal", "kilde": ["VS-U88", "FO-U10", "VS-U146", "VS-U163"], "forventet": {"standpunkt.S-f1.dager.dagerMaatteForstaa": 3, "enighet.frist": null, "kan_velge_forsering": true}}, {"etter": 3, "rolle": "mal", "kilde": ["OV-U150", "FO-U10", "VS-U146", "VS-U163"], "forventet": {"avvist": false, "forstaatt": true, "gjeldende_svar.frist": "S-f1", "standpunkt.S-f1.dager.dagerMaatteForstaa": 3, "enighet.frist": null, "kan_velge_forsering": true, "svar.S-f1.gjelder": "K-f1", "fristutfall.S-f1": [{"innsigelser": ["33.6.1"], "alternativer": [{"ved": "begrensning", "dager": 3}, {"ved": "ellers", "dager": 6}], "godkjent": 3}]}}]},
     {"id": "F-3222-4", "forslag": "F-3222-1-kontroll med et brev: byggherren godkjenner alle dagene uten innsigelse, og totalentreprenøren kan ikke velge forsering (#3222)", "rader": ["KA-18d"], "start": "godkjent_forhold", "forventningsgrunnlag": "avklart_tolkning", "steg": [{"handling": "krav", "spor": "frist", "frister": [{"frist_id": 1, "dager": 6}], "navn": "K-f1"}, {"handling": "brev", "navn": "D3", "svar": [{"spor": "frist", "navn": "S-f1", "varsel_i_tide": true, "hindring": true, "dager": 6, "spesifisering_i_tide": true}]}], "kontroller": [{"etter": 2, "rolle": "mal", "kilde": ["FO-U10", "GR-U38"], "forventet": {"avvist": false, "enighet.frist": "finnes", "enighet.frist.utfall.dager": 6, "kan_velge_forsering": false}}]},
     {"id": "F-3222-5", "forslag": "F-3222-2 med et brev: byggherren oppgir dagene de måtte forstå, og totalentreprenøren godtar hele svaret. Enigheten gjelder de dagene, og totalentreprenøren kan ikke velge forsering (#3222)", "rader": ["KA-18d"], "start": "godkjent_forhold", "forventningsgrunnlag": "avklart_tolkning", "steg": [{"handling": "krav", "spor": "frist", "frister": [{"frist_id": 1, "dager": 6}], "navn": "K-f1"}, {"handling": "brev", "navn": "D3", "svar": [{"spor": "frist", "navn": "S-f1", "varsel_i_tide": true, "hindring": true, "dager": 6, "spesifisering_i_tide": false, "maatte_forstaa": 3}]}, {"handling": "aksept", "spor": "frist", "navn": "D4"}], "kontroller": [{"etter": 2, "rolle": "mal", "kilde": ["GR-U38"], "forventet": {"enighet.frist": null, "handlinger.TE": {"inneholder": ["godta:frist"]}}}, {"etter": 3, "rolle": "mal", "kilde": ["VS-U146", "VS-U88", "FO-U10"], "forventet": {"avvist": false, "enighet.frist.svar": "S-f1", "enighet.frist.utfall.dager": 3, "kan_velge_forsering": false}}]},
     {"id": "F-3231-1", "forslag": "Et fast beløp mot et fradrag uten beløp (#3231)", "rader": ["EO-30"], "start": null, "forventningsgrunnlag": "avklart_tolkning", "saker": [{"kode": "KOE-2", "tittel": "Saken KOE-2"}, {"kode": "EO-1", "tittel": "Saken EO-1"}], "steg": [{"handling": "krav", "sak": "KOE-17", "spor": "forhold", "navn": "K1-g", "underkategori": "irregulaer_endring"}, {"handling": "krav", "sak": "KOE-17", "spor": "vederlag", "navn": "K1-v", "kravposter": [{"belop": 500000}]}, {"handling": "utstede_endringsordre", "sak": "EO-1", "sakstittel": "Endringsordren EO-1", "omfatter": ["KOE-17"], "beskrivelse": "Endringen byggherren pålegger.", "poster": [{"spor": "vederlag", "gjelder": ["K1-v#P1"], "oppgjoersform": "tilbud", "navn": "V1", "beloep": 500000}, {"spor": "vederlag", "gjelder": [], "oppgjoersform": "enhetspriser", "navn": "F1", "fradrag": true, "omtale": "Arbeidet i F1."}]}, {"handling": "krav", "sak": "KOE-2", "spor": "forhold", "navn": "K2-g", "underkategori": "endringsordre", "bestrider": {"sak": "EO-1", "utsagn": ["F1"]}}], "kontroller": [{"etter": 4, "rolle": "mal", "kilde": ["EO-U58"], "prov": {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "navn": "K2-v", "kravposter": [{"belop": 40000}]}, "forventet": {"avvist": true, "regel": "KRAV_MOT_FRADRAGET_MED_BELOEP"}}, {"etter": 4, "rolle": "mal", "kilde": ["EO-U58"], "prov": {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "navn": "K2-v", "kravposter": [{"oppgjoersform": "enhetspriser"}, {"belop": 40000}]}, "forventet": {"avvist": true, "regel": "KRAV_MOT_FRADRAGET_MED_BELOEP"}}, {"etter": 4, "rolle": "mal", "kilde": ["EO-U58"], "prov": {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "navn": "K2-v", "kravposter": [{"oppgjoersform": "enhetspriser"}]}, "forventet": {"avvist": false}}, {"etter": 4, "rolle": "mal", "kilde": ["EO-U58"], "prov": {"handling": "krav", "sak": "KOE-2", "spor": "vederlag", "navn": "K2-v", "kravposter": [{"oppgjoersform": "regningsarbeid"}]}, "forventet": {"avvist": false}}]},

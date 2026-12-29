@@ -19,7 +19,7 @@ import {
   type Standpunktet,
 } from '#lib/components/varden/lesing.ts';
 import { vederlagetIAksepten } from '#lib/components/varden/akseptvirkning.ts';
-import type { Innsigelsen } from '#lib/components/varden/svarlagene.ts';
+import type { Innsigelsen } from '#lib/components/varden/svarvilkaar.ts';
 import {
   FRISTEN,
   VEDERLAGET,
@@ -33,7 +33,7 @@ import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { kravetOgSvaret } from '#lib/components/varden/vederlagsoversikt.ts';
 
 async function utledning(steg: Handling[], saker: ReturnType<typeof minnebane>[] = []) {
-  const forloep: Forloep = { id: 'lagene', rader: [], start: null, steg, kontroller: [] };
+  const forloep: Forloep = { id: 'vilkaarene', rader: [], start: null, steg, kontroller: [] };
   const k = await kjoer(forloep, minnebane({ sakstittel: 'Fasaden' }), { saker });
   return k.utledning();
 }
@@ -86,7 +86,7 @@ const MED_AVSLAGET = [
   ['oppgjoersform', false, ['avslaatt']],
   ['beloep', false, ['avslaatt']],
 ];
-const UTEN_LAG = [
+const UTEN_VILKAAR = [
   ['oppgjoersform', false, []],
   ['beloep', false, []],
 ];
@@ -98,7 +98,7 @@ describe('vilkårene i svaret følger brevet (MM-U79, OV-U155)', () => {
     expect(l.linjer).toEqual(MED_AVSLAGET);
   });
 
-  it('forholdet godkjent i brevet og senere revidert til avslått: brevet hadde ingen lag', async () => {
+  it('forholdet godkjent i brevet og senere revidert til avslått: brevet hadde ingen vilkår', async () => {
     const l = await linjene([
       PAABEROPELSE,
       VEDERLAG,
@@ -106,7 +106,7 @@ describe('vilkårene i svaret følger brevet (MM-U79, OV-U155)', () => {
       revisjon('avslaatt'),
     ]);
     expect(l.beloep).toEqual([60000]);
-    expect(l.linjer).toEqual(UTEN_LAG);
+    expect(l.linjer).toEqual(UTEN_VILKAAR);
     // Relasjonen til det reviderte svaret vises for seg (vedtaket 05.10).
     expect(l.subsidiaer).toEqual(['avslaatt']);
   });
@@ -340,7 +340,7 @@ describe('leselinjene i den lukkede kravposten (prototype v3, `leselinje`; KA-U5
 });
 
 describe('vilkåret i den lukkede kravposten (#2182, svar 4B)', () => {
-  it('står én gang over standpunktene i samme lag', async () => {
+  it('står én gang over standpunkter med samme vilkår', async () => {
     const u = await utledning([
       PAABEROPELSE,
       { handling: 'krav', spor: 'vederlag', navn: 'K-v1', kravposter: [{ belop: 100000 }] },
@@ -583,19 +583,18 @@ describe('fristene i «Tilknyttede krav» (KA-U74, punkt 3 i 2b-2 i #1745)', () 
     const u = await utledning([PAABEROPELSE, TO_FRISTER]);
     const k = tilknyttetKrav(u, 'frist');
     expect(k.krevd!.tall).toBeNull();
-    expect(k.frister.map((f) => [f.nummer, f.navn, f.krevd, f.lagene])).toEqual([
-      ['5', 'Mekanisk ferdigstillelse', 25, []],
-      [null, 'Sluttfristen', 10, []],
+    expect(k.frister.map((f) => [f.nummer, f.navn, f.krevd, f.dager])).toEqual([
+      ['5', 'Mekanisk ferdigstillelse', 25, null],
+      [null, 'Sluttfristen', 10, null],
     ]);
   });
 
   it('med to frister står byggherrens dager per frist, og dagene legges ikke sammen', async () => {
     const u = await utledning([PAABEROPELSE, TO_FRISTER, fristsvar(10)]);
     const k = tilknyttetKrav(u, 'frist');
-    expect(k.svaret!.lagene).toEqual([]);
-    const ett = [{ vilkaar: [], heller: false, etikett: null, tall: 10 }];
-    expect(k.svaret!.forAlle).toEqual([]);
-    expect(k.frister.map((f) => f.lagene)).toEqual([ett, ett]);
+    expect(k.svaret!.dager).toBeNull();
+    const ett = { innsigelser: [], alternativer: [{ ved: 'ellers', dager: 10 }] };
+    expect(k.frister.map((f) => f.dager)).toEqual([ett, ett]);
   });
 
   it('etter en ny versjon med én frist står de krevde dagene for den, og svaret på den forrige versjonen gir ingen dager (KA-U74)', async () => {
@@ -625,7 +624,10 @@ describe('fristene i «Tilknyttede krav» (KA-U74, punkt 3 i 2b-2 i #1745)', () 
     ]);
     const k = tilknyttetKrav(u, 'frist');
     expect(k.krevd!.tall).toBe(25);
-    expect(k.svaret!.lagene).toEqual([{ vilkaar: [], heller: false, etikett: null, tall: 10 }]);
+    expect(k.svaret!.dager).toEqual({
+      innsigelser: [],
+      alternativer: [{ ved: 'ellers', dager: 10 }],
+    });
     expect(k.frister).toEqual([]);
   });
 });
@@ -662,9 +664,9 @@ describe('Brevene lest én gang per utledning (#2000)', () => {
 });
 
 describe('Standpunktet etter en leddsetning (#2000)', () => {
-  it('et standpunkt uten lag vises uten et vilkår fra visningen (BF-45 U-3, OV-U42)', () => {
+  it('et ubetinget standpunkt vises uten et vilkår fra visningen (BF-45 U-3, OV-U42)', () => {
     const hindring: Standpunkt = { id: 'h', art: 'hindring', oppfylt: false };
-    expect(FRISTEN.utenLag(hindring)).toBe(
+    expect(FRISTEN.standpunkt(hindring)).toBe(
       'Byggherren legger ikke til grunn at fremdriften er hindret, eller at en hindring skyldes forholdet.'
     );
     expect(standpunkttekst(hindring, false)).toBe(
@@ -848,7 +850,7 @@ describe('vilkåret for et standpunkt om én kravpost (OV-U117, LV-U79, #2337)',
     expect(p2).toEqual([{ art: 'beregningsregel', gjelder: p2Id }]);
   });
 
-  it('samme vilkår for to kravposter i samme lag er samme liste, så det står én gang (#2182)', async () => {
+  it('samme vilkår for to kravposter er samme liste, så det står én gang (#2182)', async () => {
     const u = await utledning([
       {
         handling: 'krav',

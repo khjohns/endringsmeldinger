@@ -15,12 +15,12 @@ import type { Fristresultat } from '../../regler/typer.ts';
 import { fristavslagene, type PostMedDager } from '../../utledning/godtattavslag.ts';
 import type { Svarbetingelse } from '../../utledning/gjeldende.ts';
 import { beggeDelene } from '../../utledning/bortfallet.ts';
-import { avsluttetAvTe, lageneISvaret } from '../../utledning/predikater.ts';
+import { avsluttetAvTe, prinsipaltOgSubsidiaert } from '../../utledning/predikater.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import type { EnighetIRapporten, Enighetsvirkning, Sporsvisning } from '../../utledning/visning.ts';
 import {
   betegnelsen,
-  dageneILagene,
+  dagtallene,
   innholdIFristen,
   utregningIFristen,
   type FristIKravet,
@@ -96,7 +96,7 @@ export const VISNING_I_FRISTEN = {
       : null,
   // HF-U29 punkt 8, HF-U31 og HF-U32: dagene for hver frist, og punkt 33.7 annet ledd.
   senkning: {
-    godkjenteTall: (svar) => dageneILagene(svar.utregning),
+    godkjenteTall: (svar) => dagtallene(svar.utregning),
     bestemmelse: () => '33.7',
   },
 } satisfies Sporsvisning;
@@ -248,7 +248,7 @@ export function fristenISakslisten(u: Utledning): FristenISakslisten {
   };
 }
 
-/** Dagene byggherren godkjenner for en frist i ett lag i svaret. */
+/** Resultat og dager per frist i rapporten, prinsipalt eller subsidiært. */
 export interface Fristlaget {
   resultat: Fristresultat;
   dager: number;
@@ -285,7 +285,7 @@ function fristsvaretIRapporten(
 ): FristenIRapporten['svar'] {
   const svar = slikDenVises(u).spor.frist.gjeldendeSvar;
   if (!svar || !('frister' in svar.utregning)) return null;
-  const dagtall = dageneILagene(svar.utregning);
+  const dagtall = dagtallene(svar.utregning);
   return {
     frister: utregningIFristen(svar.utregning).frister.map((f) => {
       const foerste = { resultat: f.resultat, dager: f.godkjent_dager };
@@ -297,8 +297,14 @@ function fristsvaretIRapporten(
         id: f.gjelder,
         betegnelse: betegnelseFor(sist, f.gjelder),
         ...(siste && { dagtall: dagtall.get(f.gjelder)! }),
-        ...lageneISvaret<Fristlaget, PrinsipaltFristlag>(betingelse, foerste, siste, (grunn) =>
-          grunn === 'avvist' ? { resultat: 'avslaatt', dager: 0 } : { resultat: null, dager: null }
+        ...prinsipaltOgSubsidiaert<Fristlaget, PrinsipaltFristlag>(
+          betingelse,
+          foerste,
+          siste,
+          (grunn) =>
+            grunn === 'avvist'
+              ? { resultat: 'avslaatt', dager: 0 }
+              : { resultat: null, dager: null }
         ),
       };
     }),

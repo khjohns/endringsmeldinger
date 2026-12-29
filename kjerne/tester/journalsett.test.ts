@@ -38,8 +38,7 @@ describe('de faste journalene (#1058)', () => {
 });
 
 describe('en endret regel gjør ikke en gammel sak uforståelig (MM-U60 punkt 1 og 2, #3434)', () => {
-  const svarene = (u: ReturnType<typeof utledJournal>) =>
-    Object.values(u.svar).map((s) => [s.svar.id, s.virkninger]);
+  const svarene = (u: ReturnType<typeof utledJournal>) => Object.values(u.svar).map((s) => s.svar);
 
   it.each<[string, Omit<Partial<Regelsett>, 'versjon'>]>([
     ['punkt 32.2 krever aldri varsel', { gjelderVarslingsplikten: () => false }],

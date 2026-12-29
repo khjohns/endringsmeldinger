@@ -150,13 +150,13 @@
       kjernesak.regler
     )!
   );
-  const lagene = $derived(kjernesak.lagForUtkastet(utkast.svar[0]!, 'forhold'));
+  const skjemaet = $derived(kjernesak.skjemaForUtkastet(utkast.svar[0]!, 'forhold'));
   // Byggherrens nye svar på det gjeldende svaret (HF-U29, T-2–T-4 i BF-08).
   const somSendt = (k: { type: 'brev'; svar: Svarutkast[] }) => somNyttSvar(k, valg.erstatter);
   const tilBrevet = $derived(somSendt(utkast));
-  const foersteSporsmaal = $derived(lagene?.ubesvart[0]?.spoersmaal);
+  const foersteSporsmaal = $derived(skjemaet?.ubesvart[0]?.spoersmaal);
   // Kjernen stiller spørsmålet om varselet i alle kategoriene, og sier når svaret er valgfritt (#2279).
-  const varseletStilt = $derived(stilt(lagene, 'grunnlag_varslet_i_tide'));
+  const varseletStilt = $derived(stilt(skjemaet, 'grunnlag_varslet_i_tide'));
   // VS-U146 punkt 12: et svar uten innsigelsen frafaller den, også der svaret om varselet er valgfritt.
   const frafalles = $derived.by(() => {
     const x = innsigelsenSomHindrer(motVarselet);
@@ -166,17 +166,17 @@
   const begrunnelserISkjemaet = $derived(
     begrunnelserForTemaene(svarpunkteneIForholdet(), (punkt) =>
       punkt === '32.2'
-        ? !utenforBrevet(lagene, punkt) &&
-          !!lagene?.standpunkter.some(
+        ? !utenforBrevet(skjemaet, punkt) &&
+          !!skjemaet?.standpunkter.some(
             (s) => s.art === 'rettidighet' && s.hjemmel === punkt && s.besvart
           ) &&
-          !ugyldig(lagene, 'grunnlag_varslet_i_tide')
-        : !!lagene?.standpunkter.some((s) => s.art === 'forhold' && s.besvart) &&
-          !ugyldig(lagene, 'resultat')
+          !ugyldig(skjemaet, 'grunnlag_varslet_i_tide')
+        : !!skjemaet?.standpunkter.some((s) => s.art === 'forhold' && s.besvart) &&
+          !ugyldig(skjemaet, 'resultat')
     )
   );
   const forutsetninger = $derived(
-    lagene?.standpunkter.find((s) => s.art === 'forhold')?.forutsetninger ?? []
+    skjemaet?.standpunkter.find((s) => s.art === 'forhold')?.forutsetninger ?? []
   );
   const etter = $derived(kjernesak.forhaandsvist(tilBrevet));
   const nyttSvar = $derived(nyttSvarIUtkastet(u, etter, 'forhold'));
@@ -201,7 +201,6 @@
                 tekst: s.iTide
                   ? (frafallslinjen ?? FORHOLDSSVAR.linjeIngenInnsigelse)
                   : FORHOLDSSVAR.linjeInnsigelse(s.mener ?? 'for_sent'),
-                lag: l.lag,
                 vilkaar: l.vilkaar,
                 heller: l.heller,
               },
@@ -211,7 +210,6 @@
               {
                 punkt: 'forhold',
                 tekst: FORHOLDSLINJEN[tilfelletMed(s.resultat as Forholdsresultat, omVarselet)],
-                lag: l.lag,
                 vilkaar: l.vilkaar,
                 heller: l.heller,
               },
@@ -238,9 +236,7 @@
           ...(varsel ? { navn: FORHOLDSSVAR.varselTittel } : {}),
           aktiv: foersteSporsmaal === (varsel ? 'grunnlag_varslet_i_tide' : 'resultat'),
           anker: `${uid}-sp-${varsel ? 'varsel' : 'forhold'}`,
-          linjer: fraBrevet.length
-            ? fraBrevet
-            : [{ tekst: tekst ?? SKJEMA.ikkeBesvart, lag: null }],
+          linjer: fraBrevet.length ? fraBrevet : [{ tekst: tekst ?? SKJEMA.ikkeBesvart }],
         };
       })
   );
@@ -257,7 +253,7 @@
       innsigelsenNaa &&
       brevet &&
       standpunktet(brevet.svar, 'forhold')?.resultat !== 'avslaatt' &&
-      preklusjonPaaberopt(brevet.svar, brevet.svar.beslutningsgrunnlag)
+      preklusjonPaaberopt(brevet.svar)
     )
       return [
         ...(valg.resultat === 'paalegg_frafalt' ? [FORHOLDSSVAR.virkningSubsidiaertFrafall] : []),
@@ -289,7 +285,7 @@
 
 <Svarskjema
   forbeholdFoldet
-  lagfeil={lagene === null}
+  skjemafeil={skjemaet === null}
   {kjernesak}
   {u}
   spor="forhold"

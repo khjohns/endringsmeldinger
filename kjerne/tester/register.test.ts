@@ -11,7 +11,6 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
-  BESLUTNINGSGRUNNLAG,
   BREVTEKST,
   DOKUMENT,
   FORMAT,
@@ -90,15 +89,15 @@ describe('registeret over hendelsene kjernen skriver (#320)', () => {
       expect(feltI(oppfoering('standpunkt', 'art', a)), a).toEqual(felt(STANDPUNKT[a]));
     for (const a of UTSAGNSARTER)
       expect(feltI(oppfoering('utsagn', 'art', a)), a).toEqual(felt(UTSAGN[a]));
-    expect(feltI(oppfoering('del', 'navn', 'beslutningsgrunnlag'))).toEqual(
-      felt(BESLUTNINGSGRUNNLAG)
-    );
+    expect(noekler('del', 'navn')).not.toContain('beslutningsgrunnlag');
     expect(feltI(oppfoering('del', 'navn', 'brevtekst'))).toEqual(felt(BREVTEKST.items as Skjema));
   });
 
   it('har sporene hver art av standpunkter kan stå i', () => {
     for (const a of STANDPUNKTSARTER) {
-      const spor = SPOR.filter((s) => TILLATTE_STANDPUNKTER[s].some((t) => t.art === a));
+      const spor = SPOR.filter(
+        (s) => s !== 'forhold' && TILLATTE_STANDPUNKTER[s].some((t) => t.art === a)
+      );
       expect([...(oppfoering('standpunkt', 'art', a).spor as string[])].sort(), a).toEqual(
         [...spor].sort()
       );

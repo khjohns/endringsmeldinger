@@ -2,7 +2,7 @@ import { liste } from '#kjerne/frosset/brevdeler.ts';
 import { kroner } from '#kjerne/frosset/tekst.ts';
 import type { Kravpost, Oppgjoersform, Standpunkt } from '#kjerne/typer.ts';
 import type { Brevref } from '../lesing';
-import type { Innsigelsen } from '../svarlagene';
+import type { Innsigelsen } from '../svarvilkaar';
 import type { Posten } from '../vederlagsoversikt';
 import { SKJEMA, innsigelsenOmVarselet, FEILET_VED_VARSELET } from './svaret';
 import { brevref, brevrefStor } from './felles';
@@ -61,7 +61,7 @@ export const VEDERLAGET = haerdet({
     varsler.length
       ? `${kroner(beloep)}, med varsel etter ${punkt(...varsler)}.`
       : `${kroner(beloep)}.`,
-  /** Innsigelsen et senere lag gjelder hvis ikke fører frem (U-2), med brevets ord. */
+  /** Innsigelsen som ikke må føre frem (U-2), med brevets ord. */
   innsigelsen: (i: Innsigelsen) =>
     i.art === 'grunn'
       ? SKJEMA.grunnen(i.grunn, i.brev)
@@ -76,7 +76,7 @@ export const VEDERLAGET = haerdet({
             : i.art === 'spesifisering'
               ? 'innsigelsen om at kravet ble spesifisert for sent'
               : 'innsigelsen om hindringen',
-  /** Vilkåret ved beløpet i et lag: «Hvis innsigelsen … ikke fører frem» (U-2, LV-U4 punkt 4). */
+  /** Vilkåret ved beløpet: «Hvis innsigelsen … ikke fører frem» (U-2, LV-U4 punkt 4). */
   vilkaar: (innsigelser: string[], heller: boolean) =>
     heller
       ? `Hvis heller ikke ${liste(innsigelser)} fører frem`
@@ -96,7 +96,7 @@ export const VEDERLAGET = haerdet({
   /** Det byggherren skriver at står igjen når varselet etter punkt 34.1.2 kom for sent (VS-U164). */
   staarIgjen: (post: string, tekst: string) =>
     `Dette står igjen for ${post} hvis innsigelsen fører frem: ${tekst}`,
-  /** Innsigelsen uten lag, med kravposten når kravet har flere. */
+  /** Innsigelsen, med kravposten når kravet har flere. */
   utenLag: (s: Standpunkt, post: Pick<Posten, 'post'> | null) =>
     `${standpunkttekst(s, false, undefined, post?.post)}.`,
   perPost: 'Per post',

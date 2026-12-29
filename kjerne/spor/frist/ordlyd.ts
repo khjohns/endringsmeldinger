@@ -56,22 +56,6 @@ export const FRISTSVARETS_ORDLYD = {
   godtattBegrensning: 'Totalentreprenøren godtar begrensningen etter punkt 33.6.1.',
 };
 
-export const FRISTLINJENS_ORDLYD = {
-  medHindring: (hjemmel: string) => `fremdriften er hindret av forholdet (punkt ${hjemmel})`,
-  utenHindring: (hjemmel: string) =>
-    `avslått: fremdriften er ikke hindret, eller hindringen skyldes ikke forholdet (punkt ${hjemmel})`,
-  spesifisertITide: 'ingen innsigelse om at kravet ble spesifisert for sent (punkt 33.6.1)',
-  spesifisertForSentMedDager: (fristene: string[]) =>
-    `godkjent med ${opplistet(fristene)} (punkt 33.6.1)`,
-  spesifisertForSent: 'kravet ble spesifisert for sent (punkt 33.6.1)',
-  ikkeSvar: 'begrunnelsen er ikke et svar på forespørselen (punkt 33.6.2)',
-  svarITide: 'ingen innsigelse mot svaret på forespørselen etter punkt 33.6.2',
-  spesifisertForSentUtenDager: 'avslått (punkt 33.6.1)',
-  varseletKomITide: `ingen innsigelse mot varselet etter punkt 33.4`,
-  godkjent: (navn: string, antall: number) => `godkjent med ${dager(antall)} for frist ${navn}`,
-  avslaatt: (navn: string) => `avslått for frist ${navn}`,
-};
-
 const foresporsleneI = (brev: readonly Blankettledd[]): Setning => [
   brev.length > 1 ? 'forespørslene i ' : 'forespørselen i ',
   ...brev.flatMap((b, i): Setning => [skillet(i, brev.length), b]),

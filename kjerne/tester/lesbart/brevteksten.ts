@@ -523,7 +523,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'subsidiaer',
     [
       'kommandoer/skriving.ts:brevtekstFor',
-      'utledning/predikater.ts:lageneISvaret',
+      'utledning/predikater.ts:prinsipaltOgSubsidiaert',
       'utledning/predikater.ts:standpunktetErSubsidiaert',
     ],
   ],

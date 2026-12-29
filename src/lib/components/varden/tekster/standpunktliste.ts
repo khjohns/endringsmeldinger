@@ -1,8 +1,7 @@
-import { kroner } from '#kjerne/frosset/tekst.ts';
+import { kroner } from '#kjerne/innganger/blankett.ts';
 import type { MenerOmVarselet, Standpunkt } from '#kjerne/typer.ts';
-import type { Standpunktliste, Svarlaget } from '../svarlagene';
+import type { Standpunktliste, Vilkaaret } from '../svarvilkaar';
 import type { Posten } from '../vederlagsoversikt';
-import { FRISTEN } from './fristen';
 import { VEDERLAGET } from './vederlaget';
 import { brevref } from './felles';
 import { dato, haerdet, hjemmelsmerke, medSkille, oppramset, punkt } from './format';
@@ -18,9 +17,10 @@ interface Standpunktrad {
 export const BYGGHERRENS_STANDPUNKT = 'Byggherrens standpunkt';
 
 /** Kortformen i BF-44 U-2 og BF-45 U-3, med brevets ord for en grunn fra forholdet. */
-export function lagoverskrift({ vilkaar, heller }: Pick<Svarlaget, 'vilkaar' | 'heller'>): string {
+export function standpunktoverskrift({ vilkaar, heller }: Vilkaaret): string {
   if (!vilkaar.length) return BYGGHERRENS_STANDPUNKT;
-  return FRISTEN.radnavn(vilkaar, heller, true);
+  if (vilkaar.length === 1 && !heller) return VEDERLAGET.vilkaarVedSummen(vilkaar);
+  return VEDERLAGET.lagetVilkaar(vilkaar, heller);
 }
 
 /** Det byggherren mener om varselet, i kortform (VS-U146 punkt 12 og 14). */
@@ -70,7 +70,6 @@ const standpunktrad = haerdet(
             : `Varselet etter ${hjemmel}${forPosten}`;
         return {
           tema: brev ? `${tema}, ${brevref(brev)}` : tema,
-          // Punkt 34.4 har ikke noe lag og kommer ikke hit.
           standpunkt: s.iTide ? 'Ingen innsigelse' : OM_VARSELET[s.mener ?? 'for_sent'],
           merknad:
             medSkille(

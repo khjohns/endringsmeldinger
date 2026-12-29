@@ -1,8 +1,8 @@
 <!--
   «Subsidiært» over et spørsmål i svaret, som dempet tekst (#3024). Ordet åpner det i et
-  foregående lag som rammer standpunktet, én forutsetning per linje i brevets rekkefølge
-  (#1391, #1400). Skjemaet skiller ikke lagene. Hva en forutsetning er, og hvordan den skrives,
-  er sporets eget (`Utkastlag<F>`, #1778).
+  tidligere svar som rammer standpunktet, én forutsetning per linje i brevets rekkefølge
+  (#1391, #1400). Hva en forutsetning er, og hvordan den skrives,
+  er sporets eget (`Svarskjema<F>`, #1778).
 -->
 <script lang="ts" generics="F">
   import type { Snippet } from 'svelte';

@@ -1,10 +1,3 @@
-/**
- * Byggeklossene svaret i hvert spor fryses med: lagene og plassene i brevet, hvilke
- * påberopelser som kan ha virkning, og vurderingene i kommandoen. De felles modulene og
- * sporene bruker dem (#1783).
- */
-
-import { etikett } from './ordlyd.ts';
 import { ukjenteFelt } from '../format/skjema.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
@@ -14,16 +7,15 @@ import {
   type Krav,
   type Spor,
   type Standpunkt,
-  type Standpunktsvirkning,
   type Svar,
   type Utfall,
-  type Virkning,
 } from '../typer.ts';
 import type { Foresporselsrelasjon } from '../utledning/foresporsler.ts';
 import { kategori } from '../spor/forhold/format.ts';
 
 /** Det i et svar virkningene regnes av: sporet, standpunktene og serverens utregning. */
-export type Svarinnhold = Pick<Svar, 'spor' | 'standpunkter' | 'utregning'>;
+export type Svarinnhold = Pick<Svar, 'spor' | 'standpunkter' | 'utregning'> &
+  Partial<Pick<Svar, 'beslutningsgrunnlag'>>;
 
 /** Varslingsplikten i § 32.2 gjelder kategorien i påberopelsen (GR-U11). */
 export function gjelderVarslingsplikten(
@@ -39,53 +31,9 @@ export function svarplikt3412(paaberopelse: Krav | null | undefined, regler: Reg
   return regler.gjelderVarslingspliktenForVederlag(kategori(paaberopelse).hovedkategori);
 }
 
-/* Bare forholdet og fristen har lag. Les alltid virkningene fra samme svar (OV-U155). */
-export function virkningeneISvaret(svar: Svar): Standpunktsvirkning[] {
-  if (svar.spor === 'vederlag') throw new Error('Vederlaget har ikke lag');
-  const { virkninger } = svar.beslutningsgrunnlag;
-  if (!virkninger) throw new Error('Svaret mangler virkninger');
-  return virkninger;
-}
-
-/** Laget i brevet og etiketten for det, eller `null` for et standpunkt uten lag (OV-U32). */
-export interface Plass {
-  lag: number | null;
-  etikett: string | null;
-}
-
-/**
- * Plassen hvert standpunkt i svaret har i brevet, og plassen til hver grunn fra svaret på
- * forholdet som står foran sporet (OV-U32, OV-U33). `forskyvning` er lagene de grunnene opptar
- * (`forskyvningIBrevet`), og 0 for forholdet selv. Etiketten følger brevteksten: bare når
- * svaret har mer enn ett lag. `grunn(i)` er den i-te grunnen, fra 0.
- */
-export function plassene(
-  svar: Svar,
-  forskyvning: number
-): { standpunkt: (id: string) => Plass; grunn: (i: number) => Plass } {
-  const v = virkningeneISvaret(svar);
-  const lagI = (id: string) => {
-    const virkning = v.find((p) => p.standpunkt === id)?.virkning;
-    const lag = virkning === undefined ? null : laget(virkning);
-    return lag === null ? null : lag + forskyvning;
-  };
-  const ordnet = forskyvning > 1 || svar.standpunkter.some((s) => (lagI(s.id) ?? 0) > 1);
-  const plass = (lag: number | null): Plass => ({
-    lag,
-    etikett: ordnet && lag !== null ? etikett(lag) : null,
-  });
-  return { standpunkt: (id) => plass(lagI(id)), grunn: (i) => plass(i + 1) };
-}
-
 export function standpunktet<A extends Standpunkt['art']>(svar: Svarinnhold, art: A) {
   return svar.standpunkter.find((s): s is Extract<Standpunkt, { art: A }> => s.art === art);
 }
-
-/** Laget standpunktet står i, eller `null` når det er upåvirket eller uten virkning (OV-U32). */
-export const laget = (virkning: Virkning): number | null =>
-  typeof virkning === 'number' ? virkning : null;
-
-export { etikett };
 
 export interface Svarvurdering {
   resultat?: unknown;
@@ -130,18 +78,8 @@ export function avvisUkjenteFelt(
 
 /** Frysingen i ett spor, som `frosset/standpunkt.ts` slår opp gjennom `FRYSING` (#1783). */
 export interface Svarsfrysing {
-  virkninger(
-    svar: Svarinnhold,
-    paaberopelse: Krav | null | undefined,
-    regler: Regelsett,
-    forskyvning: number
-  ): Standpunktsvirkning[];
-  /**
-   * Det svaret gir i sporet. `prekludert` er at et standpunkt i første lag avviser kravet.
-   */
-  utfall(svar: Svarinnhold, v: Standpunktsvirkning[], prekludert: boolean): Utfall;
-  /** Svaret godkjenner hele kravet, når ikke et standpunkt i første lag avviser det. */
-  godkjennerHeleKravet(svar: Svarinnhold, v: Standpunktsvirkning[]): boolean;
+  utfall(svar: Svarinnhold): Utfall;
+  godkjennerHeleKravet(svar: Svarinnhold): boolean;
   /** Vilkåret for enigheten om svaret (GR-U7, `enighetsgrunnlag`). */
   vilkaar: Enighetsgrunnlag['vilkaar'];
 }
@@ -174,56 +112,4 @@ export function iSporet<T extends Partial<Record<Spor, unknown>>, S extends Spor
   spor: S
 ): T[S] {
   return Object.hasOwn(tabell, spor) ? tabell[spor] : utenGren(spor as never);
-}
-
-/** Virkningen av standpunktet `id`, som svaret har en virkning for. */
-export const virkningen = (v: Standpunktsvirkning[], id: string): Virkning =>
-  v.find((p) => p.standpunkt === id)!.virkning;
-
-/**
- * Lagene i forholdet og fristen: hver grunn med virkning åpner et nytt lag (`virkninger`).
- * `forskyvning` er lagene svaret på forholdet opptar foran sporet (`lagFraForholdet`), og 0 for
- * forholdet selv.
- */
-export function virkningerIForholdetOgFristen(
-  svar: Svarinnhold,
-  _paaberopelse: Krav | null | undefined,
-  _regler: Regelsett,
-  forskyvning: number
-): Standpunktsvirkning[] {
-  const ut: Standpunktsvirkning[] = [];
-  let lag = 1;
-  let etterInnsigelseOmTap = false;
-  const iLaget = () => lag;
-  for (const s of svar.standpunkter) {
-    if (s.art === 'rettidighet') {
-      if (s.hjemmel !== '32.2' && s.hjemmel !== '33.4' && s.hjemmel !== '33.6.2')
-        throw new Error('Varselet hører ikke til forholdet eller fristen');
-      const virker = !s.iTide;
-      const virkning = virker || etterInnsigelseOmTap ? iLaget() : 'uten_virkning';
-      if (virker) lag++;
-      // KA-U84, KA-U86: de øvrige standpunktene til fristkravet følger etter § 33.4 og § 33.6.2.
-      if (virker && (s.hjemmel === '33.4' || s.hjemmel === '33.6.2')) etterInnsigelseOmTap = true;
-      ut.push({ standpunkt: s.id, art: s.art, virkning });
-    } else if (s.art === 'ikke_svar') {
-      // VS-U95: standpunktet åpner ikke et lag. KA-U84, VS-U88 punkt 16: etter § 33.4 står det i laget.
-      const virkning = etterInnsigelseOmTap ? iLaget() : 'uten_virkning';
-      ut.push({ standpunkt: s.id, art: s.art, virkning });
-    } else if (s.art === 'spesifisering') {
-      // VS-U4: for sent spesifisert gir prinsipalt det byggherren mener at byggherren måtte forstå at TE hadde krav på.
-      const virkning = s.iTide && !etterInnsigelseOmTap ? 'uten_virkning' : iLaget();
-      if (!s.iTide) lag++;
-      ut.push({ standpunkt: s.id, art: s.art, virkning });
-    } else if (s.art === 'hindring') {
-      // Vedtaket 05.10 (#211): uten fremdriftshindring står dagene som et videre subsidiært standpunkt.
-      // LV-U85 punkt 11.
-      const virkning =
-        s.oppfylt && !etterInnsigelseOmTap && forskyvning === 0 ? 'uten_virkning' : iLaget();
-      if (!s.oppfylt) lag++;
-      ut.push({ standpunkt: s.id, art: s.art, virkning });
-    } else if (s.art === 'forhold' || s.art === 'dager') {
-      ut.push({ standpunkt: s.id, art: s.art, virkning: iLaget() });
-    } else throw new Error('Standpunktet hører ikke til forholdet eller fristen');
-  }
-  return ut;
 }

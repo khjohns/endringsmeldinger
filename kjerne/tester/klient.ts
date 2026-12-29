@@ -17,6 +17,7 @@ import {
   type Svarutkast,
 } from '../kommandoer/kommando.ts';
 import type { Vedleggsoppslag } from '../kommandoer/skriving.ts';
+import { svarPaaForholdet } from '../spor/forhold/kommando.ts';
 import { standpunkter as standpunkterIUtkastet } from '../kommandoer/standpunkter.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
@@ -957,39 +958,21 @@ export function radFor(
           : { frister: [{ id: 'f1', navn: FRISTEN, dager: 20 }] },
     };
     const v = vurderinger(spor, s, krav);
-    // #1984: standpunktene som kjernen lager dem når brevet skrives.
-    const standpunkter = standpunkterIUtkastet(
-      { spor, vurderinger: v } as Svarutkast,
-      krav,
-      slikDenVises(u),
-      () => navn.nyId()
-    );
     const svar: Record<string, unknown> = {
       id: navn.ta(s.navn),
       spor,
       gjelder,
       ...(typeof s.erstatter === 'string' ? { erstatter: navn.reserver(s.erstatter) } : {}),
-      // #342: påberopelsesversjonen svaret er regnet mot; bevis-saken kan oppgi en annen.
-      ...(spor === 'forhold'
-        ? {}
-        : {
-            paaberopelse:
-              typeof s.paaberopelse === 'string'
-                ? ref(s.paaberopelse)
-                : (alleKravene(u, 'forhold').at(-1)?.id ??
-                  (() => {
-                    throw new Error('Bevis-saken mangler en påberopelse for svaret');
-                  })()),
-          }),
-      standpunkter,
     };
-    if (spor !== 'forhold')
-      svar.utregning = regnUtSvar(
-        spor,
-        v,
-        { krav, paaberopelse: alleKravene(u, 'forhold').at(-1) ?? null },
-        GJELDENDE_REGLER
-      );
+    if (spor === 'forhold') return { ...svar, ...svarPaaForholdet(v, krav, u) };
+    // #342: bevis-saken kan oppgi en annen påberopelsesversjon.
+    const paaberopelse = alleKravene(u, 'forhold').at(-1) ?? null;
+    svar.paaberopelse = typeof s.paaberopelse === 'string' ? ref(s.paaberopelse) : paaberopelse?.id;
+    if (!svar.paaberopelse) throw new Error('Bevis-saken mangler en påberopelse for svaret');
+    svar.standpunkter = standpunkterIUtkastet({ spor, vurderinger: v }, krav, slikDenVises(u), () =>
+      navn.nyId()
+    );
+    svar.utregning = regnUtSvar(spor, v, { krav, paaberopelse }, GJELDENDE_REGLER);
     return svar;
   };
   // En kravversjon fra TE, for eksempel registrert korrespondanse (MM-U43).

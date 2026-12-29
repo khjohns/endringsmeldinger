@@ -7,7 +7,7 @@ import { FORHOLDET } from '#kjerne/frosset/tekst.ts';
 import type { Avsnitt, Blankettrute, Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Brevet } from '../lesing';
-import { medForbehold } from '../svarlagene';
+import { medForbehold } from '../lesing';
 
 const avsnitt = (punkt: string, ruter?: Blankettrute[]): Avsnitt => ({
   gjelder: 'svar',

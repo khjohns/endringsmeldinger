@@ -47,7 +47,7 @@ import {
   NYTTELAST_I_FRISTEN,
   vurderingeneISvaretPaaFristvarselet,
 } from '../spor/frist/kommando.ts';
-import { godkjennerDagerIEtLag } from '../spor/frist/format.ts';
+import { godkjennerDager } from '../spor/frist/format.ts';
 import { godkjennerBeloepIEtLedd } from '../spor/vederlag/format.ts';
 import { ugyldigAkseptfrist, utenAkseptfrist } from '../regler/akseptfrist.ts';
 import {
@@ -181,7 +181,7 @@ function kontrollerSvar(
   if (sperre) return sperre;
   // #520: et felt som ikke gjelder kategorien, avvises av utregningen før dette. Skrivingen
   // registrerer standpunktene og utregningen for brevet her (#814).
-  svarstandpunkter(s, server, krav, paaberopelse);
+  if (erKravspor(s.spor)) svarstandpunkter(s, server, krav, paaberopelse);
   const avvik = avvikIResultatet(s.spor, s.resultat, server);
   if (avvik.length)
     return avvis(
@@ -257,7 +257,7 @@ function medSvarPaaVarsler(svarstandpunkter: Svarstandpunkter) {
  * VS-U110: standpunktet i svaret på varselet som gjør at svaret kan sendes. Det er en påberopelse av
  * at varselet kom for sent, en oppgivelse av en påberopelse fra før, eller standpunktet til
  * justeringen etter § 34.3.3. «I tide» uten påberopelse før står ikke i brevet (VS-U108).
- * Eksportert for utkastflaten (`lag.ts`): den leser VS-U110-avvisningen før brevet lages.
+ * Eksportert for utkastflaten (`svarskjema.ts`): den leser VS-U110-avvisningen før brevet lages.
  */
 export function sierNoeOmVarselet(
   st: Standpunkt,
@@ -360,13 +360,13 @@ const UTEN_AKSEPTFRIST = {
   hele_kravet: 'Svaret godkjenner hele kravet og kan ikke ha en akseptfrist.',
 } as const;
 
-/** Svaret godkjenner beløp eller dager i minst ett ledd eller lag, lest gjennom formatfila for sporet. */
+/** Svaret godkjenner beløp eller dager i minst ett alternativ, lest gjennom formatfila for sporet. */
 const GODKJENNER_BELOEP_ELLER_DAGER: Record<
   Kravspor,
   (utregning: Record<string, unknown>) => boolean
 > = {
   vederlag: godkjennerBeloepIEtLedd,
-  frist: godkjennerDagerIEtLag,
+  frist: godkjennerDager,
 };
 
 /** Det som hindrer akseptfristen etter HF-U23 punkt 2, som meldingen sier det. */
@@ -399,9 +399,7 @@ export function akseptfristeneIBrevet(
       godkjennerNoe:
         erKravspor(spor) &&
         GODKJENNER_BELOEP_ELLER_DAGER[spor]((s.utregning ?? {}) as Record<string, unknown>),
-      sammenfall:
-        (s.beslutningsgrunnlag as { godkjenner_hele_kravet?: boolean; sammenfall: boolean })
-          .godkjenner_hele_kravet ?? (s.beslutningsgrunnlag as { sammenfall: boolean }).sammenfall,
+      sammenfall: s.godkjenner_hele_kravet === true,
     });
     if (uten) return avvis('AKSEPTFRIST_IKKE_TILLATT', UTEN_AKSEPTFRIST[uten]);
     const ugyldig = ugyldigAkseptfrist(frist, brevetsDato);

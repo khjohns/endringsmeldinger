@@ -180,10 +180,8 @@ export const erVarselhjemmel = (hjemmel: Hjemmel | Varselhjemmel): hjemmel is Va
 /**
  * Byggherrens standpunkter i ett svar. Standpunktene gjelder kravet svaret
  * gjelder, unntatt rettidigheten, som `gjelder` et varsel, kravversjonen
- * varselet er utledet av (MM-U1), eller kravposten varselet er for. Resultatet i `beloep` og `dager`, og dagene i fristen, leses
- * fra serverens utregning i svaret. I vederlaget bærer standpunktet `beloep` beløpet for posten og
- * rettidigheten etter § 34.1.3 beløpet etter begrensningen; leseren kontrollerer beløpet for
- * posten mot det siste laget i raden i utregningen, og summen mot totalene (OV-U31, KA-U57 (e)).
+ * varselet er utledet av (MM-U1), eller kravposten varselet er for. Standpunktene bærer tallene
+ * byggherren oppga. Utfallet regnes av disse og kravversjonen svaret gjelder.
  */
 export type Standpunkt =
   /**
@@ -688,11 +686,6 @@ export interface Svar {
   utregning: Record<string, unknown>;
   /** Brevet slik det ble sendt. Virkningen leses herfra (MM-U9). */
   beslutningsgrunnlag: Beslutningsgrunnlag;
-  /**
-   * Svaret er lest i det nye formatet, og varselet og beslutningsgrunnlaget er ikke regnet ut ennå.
-   * Utledningen gjør det (`oversettSvarene`), så ingen regel leser feltet.
-   */
-  uoversatt?: true;
 }
 
 /** Oppgjøret i et ledd uten fast sum (VS-U158, VS-U160, VS-U164). */
@@ -747,17 +740,7 @@ export interface Fristrad {
   godkjent_dager: number;
   subsidiaert_resultat?: Fristresultat;
   subsidiaert_godkjent_dager?: number;
-  /**
-   * Dagene i rekkefølge for denne fristen. De to tapsgrunnene deler ett tall. Det første er
-   * `godkjent_dager`, og det siste er det subsidiære når svaret har mer enn ett lag.
-   */
-  lag: Fristlag[];
-}
-
-/** Ett lag i raden for en frist i utregningen: dagene fristen får når standpunktet i laget gjelder. */
-export interface Fristlag {
-  lag: number;
-  dager: number;
+  alternativer: { ved: 'tap' | 'manglende_hindring' | 'begrensning' | 'ellers'; dager: number }[];
 }
 
 /**
@@ -1160,29 +1143,11 @@ export type Domenehendelse =
 /** Hendelsene utfallet utledes av. Et dokument er ikke med (OV-U150 punkt 1). */
 export type Utfallshendelse = Exclude<Domenehendelse, { art: 'lagt_til' | 'ikke_i_saken' }>;
 
-/**
- * Virkningen et standpunkt har i brevet: laget det står i, fra 1 og uten øvre grense,
- * eller upåvirket når ingen av byggherrens innsigelser rammer det (OV-U32). Lagene
- * regnes uten forholdet. Uten virkning er appens vurdering og ikke noe byggherren har
- * sagt (HF-U2).
- */
-export type Virkning = number | 'upaavirket' | 'uten_virkning';
-
-/** Virkningen ett standpunkt i et svar har etter regelsettet brevet ble regnet med. */
-export interface Standpunktsvirkning {
-  standpunkt: string;
-  art: Standpunktsart;
-  virkning: Virkning;
-}
-
-/**
- * Det som gjelder ved sending (MM-U9, MM-U79). Fristen har beslutningslinje
- * og virkninger. Forholdet gir lag til fristen. Vederlaget leses av standpunktene.
- */
+/* MM-U60, MM-U79. */
 export interface Beslutningsgrunnlag {
   regelversjon: number;
-  virkninger?: Standpunktsvirkning[];
-  linje?: string;
+  /** Innsigelser i fristsvaret som ikke påvirket dagene da brevet ble sendt. */
+  uten_virkning?: string[];
   /** Svaret godkjenner hele kravet, så partene er enige uten aksept (GR-U7, GR-U10). */
   sammenfall: boolean;
   godkjenner_hele_kravet?: boolean;
@@ -1199,7 +1164,7 @@ export interface Beslutningsgrunnlag {
 
 export interface Utfall {
   beloep?: number;
-  /** Kravpostene uten fast beløp i det første laget, som `beloep` ikke regner med (OV-U73). */
+  /** Kravpostene uten fast beløp i første ledd, som `beloep` ikke regner med (OV-U73). */
   uten_fast_beloep?: string[];
   /** Oppgjøret i det første leddet for postene uten fast sum (VS-U164). */
   oppgjoersformer?: { gjelder: string; oppgjoer: Formutfall }[];
@@ -1217,7 +1182,6 @@ export interface Enighetsgrunnlag {
   svar: string;
   kilde: 'aksept' | 'sammenfall';
   regelversjon: number;
-  virkninger?: Standpunktsvirkning[];
   utfall: Utfall;
   /** Vilkåret for at enigheten får virkning: forholdet er avklart (GR-U7). Ingen for forholdet. */
   vilkaar: 'forhold_avklart' | null;

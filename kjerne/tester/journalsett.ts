@@ -17,7 +17,6 @@
  * `omstarter.json`. Etter første ekte sak avviser vakten det.
  */
 
-import { virkningeneISvaret } from '../frosset/byggeklosser.ts';
 import { bortfalletISporet } from '../utledning/bortfallet.ts';
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -217,10 +216,7 @@ export function lesningen(u: Utledning): Record<string, unknown> {
         Object.fromEntries(
           Object.entries(u.svar)
             .filter(([, s]) => s.svar.spor !== 'vederlag')
-            .map(([id, s]) => [
-              id,
-              virkningeneISvaret(s.svar).map((v) => `${v.art}: ${v.virkning}`),
-            ])
+            .map(([id, s]) => [id, s.svar])
         )
       ),
       forhold_avklart: u.forholdAvklart,

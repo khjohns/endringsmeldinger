@@ -1,16 +1,22 @@
 <!--
   Kravene om vederlagsjustering og fristforlengelse i saken (#1449, kriterium 3), som treet i
   prototypen `grunnlagsoversikt.html`: forholdet med svaret øverst, og under det hvert krav med
-  betegnelsen i MM-U30, det TE krevde og det byggherren svarte, med laget og brevet, og hvorfor
+  betegnelsen i MM-U30, det TE krevde og det byggherren svarte, med vilkåret og brevet, og hvorfor
   svaret er subsidiært til forholdet (vedtaket 05.10). «Åpne» fører til kravet.
 -->
 <script lang="ts">
-  import { erTrukket, iDokument, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
+  import {
+    betingelsenVedVisning,
+    erTrukket,
+    iDokument,
+    slikDenVises,
+  } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Betegnelse } from '#kjerne/utledning/visning.ts';
   import type { Spor } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import { dager, kroner } from '#kjerne/frosset/tekst.ts';
   import { ChevronRight } from 'lucide-svelte';
+  import type { Dagene } from './fristoversikt';
   import Fold from './Fold.svelte';
   import Knapp from './Knapp.svelte';
   import {
@@ -20,7 +26,6 @@
     brevinnholdene,
     tilknyttetKrav,
     type Brevet,
-    type Lagraden,
     type TilknyttetKrav,
   } from './lesing';
   import { dokumentetSier } from './dokumentlista';
@@ -87,22 +92,18 @@
   function vilkaaret(k: (typeof kravene)[number]): string | null {
     if (k.trukket || k.tomt) return null;
     if (k.faltBort && (k.spor !== 'frist' || !k.svaret)) return null;
-    if (!k.grunner.length) return k.svaret && !u.forholdAvklart ? VEDERLAGET.betinget : null;
+    if (k.svaret) {
+      const betingelse = betingelsenVedVisning(u, k.spor);
+      if (!betingelse) return null;
+      if (betingelse === 'ubesvart' || !k.grunner.length) return VEDERLAGET.betinget;
+    }
+    if (!k.grunner.length) return null;
     return k.svaret
       ? FORHOLDET.gjelderHvis(k.grunner)
       : forholdssvaret && FORHOLDET.blirSubsidiaert(forholdssvaret.brev);
   }
   const tall = (spor: Spor, n: number | null) =>
     n === null ? FRISTEN.ikkeOppgitt : spor === 'frist' ? dager(n) : kroner(n);
-  /**
-   * Et lag etter det første heter etter vilkåret i kortform, som på siden for kravet (D1 A). Uten
-   * et vilkår i sporet står etiketten for laget, så raden ikke leses som et annet svar.
-   */
-  const lagnavn = (l: Lagraden): string =>
-    l.vilkaar.length
-      ? FRISTEN.radnavn(l.vilkaar, l.heller)
-      : (l.etikett ?? FRISTEN.radnavn([], false));
-
   interface Rad {
     navn: string;
     verdi: string | null;
@@ -111,8 +112,7 @@
     dempet?: boolean;
   }
   /**
-   * Radene under «Byggherren»: det første laget på linja med overskriften, og de andre lagene med
-   * vilkåret. Med flere frister står lagene for alle fristene først, og så hver frist (KA-U74).
+   * Dagene under «Byggherren» står per frist (KA-U74).
    */
   function svarradene(k: TilknyttetKrav): { hode: string | null; rader: Rad[] } {
     if (k.spor === 'vederlag') {
@@ -129,42 +129,26 @@
         });
       return { hode: vilkaar.length ? null : verdi, rader };
     }
-    const s = k.svaret!;
-    const rad = (l: Lagraden, under = true): Rad => ({
-      navn: lagnavn(l),
-      verdi: tall(k.spor, l.tall),
-      under,
-    });
-    if (!k.frister.length) {
-      const [foerste, ...resten] = s.lagene;
-      const hode = foerste && !foerste.vilkaar.length ? foerste : null;
-      return {
-        hode: hode && tall(k.spor, hode.tall),
-        rader: (hode ? resten : s.lagene).map((l) => rad(l)),
-      };
-    }
-    const gruppe = (tittel: string, lagene: Lagraden[]): Rad[] => {
-      // En frist som bare har lagene for alle fristene, står ikke for seg (KA-U74).
-      if (!lagene.length && s.forAlle.length) return [];
-      const [foerste, ...resten] = lagene;
-      if (foerste && !foerste.vilkaar.length)
-        return [
-          { navn: tittel, verdi: tall(k.spor, foerste.tall), under: false },
-          ...resten.map((l) => rad(l)),
-        ];
-      return [
-        lagene.length
-          ? { navn: tittel, verdi: null, under: false }
-          : { navn: tittel, verdi: FORHOLDET.ikkeISvaret, under: false, dempet: true },
-        ...lagene.map((l) => rad(l)),
-      ];
-    };
+    const rader = (d: Dagene) =>
+      d.alternativer.map((a) => ({
+        navn: FRISTEN.alternativ(a.ved, d.innsigelser),
+        verdi: dager(a.dager),
+        under: true,
+      }));
+    const svar = k.svaret!.dager;
+    if (svar)
+      return svar.alternativer.length === 1
+        ? { hode: dager(svar.alternativer[0]!.dager), rader: [] }
+        : { hode: null, rader: rader(svar) };
     return {
       hode: null,
-      rader: [
-        ...(s.forAlle.length ? gruppe(FRISTEN.forAlle, s.forAlle) : []),
-        ...k.frister.flatMap((f) => gruppe(FRISTEN.fristnavn(f), f.lagene)),
-      ],
+      rader: k.frister.flatMap((f): Rad[] => {
+        const navn = FRISTEN.fristnavn(f);
+        if (!f.dager) return [{ navn, verdi: FORHOLDET.ikkeISvaret, under: false, dempet: true }];
+        return f.dager.alternativer.length === 1
+          ? [{ navn, verdi: dager(f.dager.alternativer[0]!.dager), under: false }]
+          : [{ navn, verdi: null, under: false }, ...rader(f.dager)];
+      }),
     };
   }
 </script>

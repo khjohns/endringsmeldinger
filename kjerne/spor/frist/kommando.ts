@@ -7,7 +7,6 @@
 import { standpunkterISvaret } from '../../format/leser.ts';
 import { feilI, objekt } from '../../format/skjema.ts';
 import type { Subsidiaergrunn } from '../../regler/forhold.ts';
-import type { Regelsett } from '../../regler/regelsett.ts';
 import type { DokumentISaken, Utledning } from '../../utledning/typer.ts';
 import {
   byggerPaaVarselet,
@@ -61,12 +60,13 @@ import type { Kontekst, Sporsskriving } from '../../kommandoer/skriving.ts';
 import { foresporselForFristsvar, fristeneISporet, stridenIFristene } from './utledning.ts';
 import {
   fristnoekkel,
-  dageneILagene,
+  dagtallene,
   utregningIFristen,
   fristinnhold,
   innholdIFristen,
   gjelderFristen,
   innsigelsenIFristen,
+  vilkaarForFriststandpunkt,
   type InnsigelseIFristen,
 } from './format.ts';
 import {
@@ -87,16 +87,15 @@ import {
 import { mangler } from '../../regler/typer.ts';
 import type { Svarvurdering } from '../../frosset/byggeklosser.ts';
 import { maatteForstaaUbesvart } from '../../regler/svarkontroll.ts';
-import type { Utkastlag } from '../poster/kommando.ts';
+import type { Svarskjema } from '../poster/kommando.ts';
 import { motForrigeVersjon } from '../poster/utledning.ts';
 import {
   avvisteFelt,
   avvisteVurderinger,
-  forutsetningene,
   kravetUtkastetGjelder,
-  lageneIUtkastet,
+  iBrevet,
   utenom,
-} from '../../kommandoer/utkastlag.ts';
+} from '../../kommandoer/svarutkast.ts';
 
 /** Formen på kravet i fristen (`KRAVFORM`). */
 export const KRAVFORM_I_FRISTEN = {
@@ -473,7 +472,7 @@ export function standpunkterPaaFristvarselet(
 }
 
 /**
- * Det i et foregående lag som rammer standpunktet (OV-U32): en grunn fra forholdet, en innsigelse
+ * Vilkårene for standpunktet (OV-U32): en grunn fra forholdet, en innsigelse
  * etter § 33.4, § 33.6.2 eller § 33.6.1, eller at fremdriften ikke ble hindret (KA-U78, KA-U81).
  */
 export type Forutsetning = { grunn: Subsidiaergrunn } | InnsigelseIFristen;
@@ -487,12 +486,12 @@ type FeltIFristen =
   | 'gjelder_ikke';
 
 /**
- * Lagene i et svarutkast på fristen, med spørsmålene om hele kravet og dagene for hver frist
+ * Skjemaet for et svarutkast på fristen, med spørsmålene om hele kravet og dagene for hver frist
  * (`gjelder`). Tapstallet er valgfritt og felles for begge tapsgrunnene. Spørsmålene som stilles, er
  * spørsmålene om hele kravet (`paakrevdeSpoersmaal`), og for hver frist dagene og, når
  * spesifiseringen kom for sent, dagene byggherren måtte forstå.
  */
-export type LagIFristen = Utkastlag<Forutsetning, FeltIFristen>;
+export type Fristskjema = Svarskjema<Forutsetning, FeltIFristen>;
 
 /** Spørsmålet i svaret hvert standpunkt om hele kravet svarer på. */
 const SPOERSMAALET: Readonly<Partial<Record<string, Fristspoersmaal>>> = {
@@ -531,7 +530,7 @@ function utfylt(v: Svarutkast['vurderinger'], p: Utledning, krav: Krav) {
   const stilte = paakrevdeSpoersmaal(kravet).map(([felt]) => felt);
   const manglende = stilte.filter((felt) => mangler(v[felt]));
   // VS-U95: standpunktet om at begrunnelsen ikke er et svar, besvarer spørsmålet etter § 33.6.2.
-  // Står begge, gjelder svaret på spørsmålet i lagene, og kontrollen avviser standpunktet
+  // Står begge, gjelder svaret på spørsmålet i utkastet, og kontrollen avviser standpunktet
   // (`ugyldigIFristen`).
   const ikkeSvar = v.begrunnelse_ikke_svar === true && relasjon?.art === 'begrunnelse';
   const ubesvart = new Set(
@@ -561,20 +560,12 @@ function utfylt(v: Svarutkast['vurderinger'], p: Utledning, krav: Krav) {
   return { v: utfylt, ubesvart, stilte };
 }
 
-/** Dagene er ikke oppgitt, eller kjernen avviser dem (`ugyldigIFristen`). De påvirker ikke lagene. */
+/** Dagene er ikke oppgitt, eller kjernen avviser dem (`ugyldigIFristen`). De påvirker ikke vilkårene. */
 const utenGyldigeDager = (d: unknown): boolean =>
   !(typeof d === 'number' && Number.isInteger(d) && d >= 0);
 
-/**
- * Lagene i et svarutkast på fristen, også før alle spørsmålene er besvart (M-8 i BF-20). Et
- * ubesvart spørsmål om varselet, forespørselen, hindringen eller spesifiseringen regnes som at
- * innsigelsen ikke er gjort gjeldende, så laget kan endre seg når det besvares (S1-A), og
- * standpunktet står med `besvart: false` (#1925). Unntaket er § 33.4 og § 33.6.1 når
- * byggherrens innsigelse står før svaret: da gjentar svaret den (VS-U96 punkt 9 og 34). Lagene fra forholdet leses som i vederlaget
- * (`lageneIUtkastet`). Dagene påvirker ikke plasseringen (#1796). Kaster `UgyldigVurdering` når vurderingene av
- * fristene ikke er én per frist i kravet.
- */
-export function lagIFristen(utkast: Svarutkast, p: Utledning, regler: Regelsett): LagIFristen {
+/* Ubesvarte spørsmål skal ikke gi innsigelser i utkastet. */
+export function fristskjema(utkast: Svarutkast, p: Utledning): Fristskjema {
   const u = p;
   const krav = kravetUtkastetGjelder(p, utkast);
   const { v, ubesvart, stilte } = utfylt(utkast.vurderinger, p, krav);
@@ -585,22 +576,25 @@ export function lagIFristen(utkast: Svarutkast, p: Utledning, regler: Regelsett)
     standpunkter: standpunkterISvaret('frist', { standpunkter: lagret }),
     utregning: {},
   };
-  const { grunner, virkning, lag, etikett, iBrevet } = lageneIUtkastet(svar, krav, p, regler);
+  const medIBrevet = iBrevet(svar, p, krav.id);
+  const grunner = p.spor.frist.subsidiaer;
   const fristene = fristvurderinger(utkast.vurderinger, krav);
   const utenDager = new Set(
     fristene.filter((f) => typeof f.dager !== 'number').map((f) => f.gjelder)
   );
-  const forutsetninger = forutsetningene<Forutsetning>(
-    svar.standpunkter,
-    lag,
-    grunner.map((grunn) => ({ grunn })),
-    (p, t) =>
-      t.art === 'dager' && !gjelderFristen(p, t.gjelderIkke) ? null : innsigelsenIFristen(p)
-  );
-  const valgfri: LagIFristen['stilt'] = [];
-  const stilt: LagIFristen['stilt'] = [];
-  const ubesvarte: LagIFristen['ubesvart'] = [];
-  const still = (spoersmaal: LagIFristen['stilt'][number], besvart: boolean) => {
+  const forutsetninger = svar.standpunkter.map((punkt): Forutsetning[] => {
+    const vilkaar = vilkaarForFriststandpunkt(svar.standpunkter, punkt, grunner.length > 0);
+    return vilkaar
+      ? [
+          ...grunner.map((grunn) => ({ grunn })),
+          ...vilkaar.flatMap((p) => innsigelsenIFristen(p) ?? []),
+        ]
+      : [];
+  });
+  const valgfri: Fristskjema['stilt'] = [];
+  const stilt: Fristskjema['stilt'] = [];
+  const ubesvarte: Fristskjema['ubesvart'] = [];
+  const still = (spoersmaal: Fristskjema['stilt'][number], besvart: boolean) => {
     stilt.push(spoersmaal);
     if (!besvart) ubesvarte.push(spoersmaal);
   };
@@ -639,9 +633,7 @@ export function lagIFristen(utkast: Svarutkast, p: Utledning, regler: Regelsett)
       ...(s.art === 'rettidighet' ? { hjemmel: s.hjemmel } : {}),
       ...(s.art === 'dager' ? { gjelder: s.gjelder } : {}),
       besvart: s.art === 'dager' ? !utenDager.has(s.gjelder) : !ubesvart.has(spoersmaaletFor(s)!),
-      virkning: virkning[i]!,
-      iBrevet: iBrevet[i]!,
-      etikett: etikett[i]!,
+      iBrevet: medIBrevet[i]!,
       forutsetninger: forutsetninger[i]!,
     })),
   };
@@ -659,11 +651,11 @@ function ugyldigIFristen(
   krav: Krav,
   u: Utledning,
   standpunkter: Standpunkt[]
-): LagIFristen['ugyldig'] {
+): Fristskjema['ugyldig'] {
   const krevd = innholdIFristen(krav).frister;
   const foresporsel = foresporselForFristsvar(u, v.foresporsler, krav);
   const hele = new Set<string | undefined>(Object.values(SPOERSMAALET));
-  return fristene.flatMap((f, i): LagIFristen['ugyldig'] => {
+  return fristene.flatMap((f, i): Fristskjema['ugyldig'] => {
     const feil = avvisteFelt(() =>
       kontrollerFristen(vurderingenAvFristen(v, f), fristkravet(krevd[i]!.dager, foresporsel))
     );
@@ -680,7 +672,7 @@ function ugyldigIFristen(
           )
         );
     return [
-      ...Object.keys(feil).flatMap((felt): LagIFristen['ugyldig'] =>
+      ...Object.keys(feil).flatMap((felt): Fristskjema['ugyldig'] =>
         felt === 'godkjent_dager'
           ? [{ spoersmaal: 'dager' as const, gjelder: f.gjelder }]
           : felt === 'mener_om_varselet'
@@ -772,23 +764,6 @@ export const SKRIVING_I_FRISTEN = {
     viser_til: fristvarsleneSomLagres(innhold, u, kontekst.nyId, brevet),
     ...(innhold.svarer_paa ? { svarer_paa: innhold.svarer_paa } : {}),
   }),
-  svaret: (svar) => {
-    const {
-      godkjenner_hele_kravet: godkjennerHeleKravet,
-      maa_godtas_paa_nytt: maaGodtas,
-      ...grunnlag
-    } = svar.beslutningsgrunnlag as Record<string, unknown>;
-    // #3541. Grunnlaget fryser fortsatt virkningen fra forholdet og brevets linje.
-    delete svar.utregning;
-    if (godkjennerHeleKravet === undefined) return svar;
-    delete grunnlag.sammenfall;
-    return {
-      ...svar,
-      godkjenner_hele_kravet: godkjennerHeleKravet,
-      ...(maaGodtas ? { maa_godtas_paa_nytt: maaGodtas } : {}),
-      beslutningsgrunnlag: grunnlag,
-    };
-  },
   kontekstsperre: fristIkkeRegistrert,
 } satisfies Sporsskriving;
 
@@ -808,7 +783,7 @@ const godkjentFristkrav: Sporsenighetsvei['kravet'] = (godkjent, besvart, krav) 
 
 /** KA-U92: `Sporsenighetsvei` i fristen. */
 export const ENIGHETSVEI_I_FRISTEN: Sporsenighetsvei = {
-  tallene: dageneILagene,
+  tallene: dagtallene,
   innsigelse: (p, svar) =>
     utregningIFristen(svar.utregning).frister.some((r) => r.innsigelser.some((i) => i.id === p.id)),
   kravet: godkjentFristkrav,

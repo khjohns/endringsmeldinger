@@ -2,9 +2,8 @@
  * Predikatene kommandoene, handlingene og visningen leser av utledningen.
  */
 
-import { virkningeneISvaret } from '../frosset/byggeklosser.ts';
 import { type Krav, type Kravspor, KRAVSPOR, type Spor, type Svar, erKravspor } from '../typer.ts';
-import { utregningIFristen } from '../spor/frist/format.ts';
+import { vilkaarForFriststandpunkt } from '../spor/frist/format.ts';
 import { standpunkteneMedVilkaar } from '../spor/vederlag/format.ts';
 import { tilstandenIVederlaget } from '../spor/vederlag/utledning.ts';
 import { enighetenOm } from './aksepten.ts';
@@ -133,7 +132,7 @@ export function svarIkkeGodtatt(u: Utledning, spor: Spor): boolean {
 /** OV-U33, VS-U169. Ved forbehold om forholdet er alle tall i sporet betingede.
  * Et prinsipalt avslag gir null, et ubesvart forhold gir ikke noe prinsipalt tall.
  */
-export function lageneISvaret<T, P = T>(
+export function prinsipaltOgSubsidiaert<T, P = T>(
   betingelse: Svarbetingelse | undefined,
   foerste: T,
   siste: T | null,
@@ -145,7 +144,7 @@ export function lageneISvaret<T, P = T>(
 }
 
 /** Forholdet kan gjøre hele svaret subsidiært. Ellers gjelder vilkårene i vederlaget
- * (OV-U155) eller lagene i fristen (OV-U32). */
+ * (OV-U155) eller vilkårene for dagene (OV-U32). */
 export function standpunktetErSubsidiaert(
   u: Utledning,
   spor: Kravspor,
@@ -161,18 +160,13 @@ export function standpunktetErSubsidiaert(
       ({ x, foran }) =>
         x.id === standpunkt && (foran.length > 0 || (x.art === 'beloep' && !!betingelse))
     );
-  // Unntak fra en innsigelse står på den enkelte fristen (VS-U163 punkt 3).
-  if (gjeldendeSvar.spor === 'frist' && 'frister' in gjeldendeSvar.utregning) {
-    const d = gjeldendeSvar.standpunkter.find((p) => p.id === standpunkt);
-    if (d?.art === 'dager')
-      return (
-        !!betingelse ||
-        utregningIFristen(gjeldendeSvar.utregning).frister.some(
-          (r) => r.gjelder === d.gjelder && r.innsigelser.length > 0
-        )
-      );
-  }
-  return virkningeneISvaret(gjeldendeSvar).some(
-    (v) => v.standpunkt === standpunkt && typeof v.virkning === 'number' && v.virkning > 1
-  );
+  const punkt = gjeldendeSvar.standpunkter.find((p) => p.id === standpunkt);
+  if (!punkt) return false;
+  if (punkt.art === 'dager' && betingelse) return true;
+  return !!vilkaarForFriststandpunkt(
+    gjeldendeSvar.standpunkter,
+    punkt,
+    false,
+    gjeldendeSvar.beslutningsgrunnlag.uten_virkning
+  )?.length;
 }
