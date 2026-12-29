@@ -15,6 +15,8 @@ import { innsigelserAaSvarePaa } from './innsigelser.ts';
 import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
 import { utregningenFraStandpunktene } from '../spor/vederlag/frysing.ts';
 import { harGodtattSvarPaaKravet } from './aksepten.ts';
+import { dageneFraStandpunktene } from '../spor/frist/frysing.ts';
+import { UgyldigVurdering } from '../regler/feil.ts';
 import { Uforstaatt } from '../format/skjema.ts';
 import type { Utledning } from './typer.ts';
 
@@ -150,8 +152,20 @@ function oversattFrist(svar: Svar, foer: Utledning): Svar {
     throw new Uforstaatt(
       'fristsvarets godtakelse stemmer ikke med tidligere svar (VS-U146 punkt 12)'
     );
-  return {
-    ...svar,
-    beslutningsgrunnlag: { ...grunnlag, sammenfall: grunnlag.godkjenner_hele_kravet && !maaGodtas },
-  };
+  const krav = kravetMedId(foer, svar.gjelder);
+  // kontrollerSvarene prøver henvisningene og angir hvilket standpunkt som strider.
+  if (krav?.spor !== 'frist') return svar;
+  try {
+    return {
+      ...svar,
+      utregning: dageneFraStandpunktene(svar.standpunkter, krav, grunnlag.virkninger),
+      beslutningsgrunnlag: {
+        ...grunnlag,
+        sammenfall: grunnlag.godkjenner_hele_kravet && !maaGodtas,
+      },
+    };
+  } catch (feil) {
+    if (feil instanceof UgyldigVurdering) throw new Uforstaatt(feil.message);
+    throw feil;
+  }
 }

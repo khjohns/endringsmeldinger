@@ -38,6 +38,7 @@ import {
   dagsvarene,
   hindringenEtter,
   innholdIFristen,
+  utregningIFristen,
   svaretGjelderFristvarselet,
   type FristIKravet,
 } from './format.ts';
@@ -47,6 +48,7 @@ import type {
   Foresporselshenvisning,
   Blankettradrute,
   Krav,
+  Kravsutfall,
   Standpunkt,
   Svar,
   Utsagn,
@@ -60,7 +62,7 @@ import {
   FRISTSVARETS_ORDLYD,
   type OmtaltFrist,
 } from './ordlyd.ts';
-import { dager, skillet, stor } from '../../frosset/ordlyd.ts';
+import { BREVTEKSTENS_ORDLYD, dager, skillet, stor } from '../../frosset/ordlyd.ts';
 
 /** Fristen `gjelder` i kravet (KA-U74). */
 function fristenI(krav: Krav, gjelder: string): FristIKravet {
@@ -178,7 +180,11 @@ export const LINJEN_I_FRISTEN = {
   grunner: (svar, paaberopelse, kravet) => {
     const hindring = standpunktet(svar, 'hindring');
     const spesifisert = standpunktet(svar, 'spesifisering');
-    const maatte = spesifisert?.maatteForstaa ?? [];
+    const maatte = svar.standpunkter.flatMap((p) =>
+      p.art === 'dager' && p.dagerMaatteForstaa !== undefined
+        ? [{ frist: p.gjelder, dager: p.dagerMaatteForstaa }]
+        : []
+    );
     const medDager = maatte.flatMap(({ frist, dager: n }) => (n ? [{ frist, dager: n }] : []));
     const krav = () =>
       kravetMedFristene(
@@ -214,15 +220,27 @@ export const LINJEN_I_FRISTEN = {
       kravet,
       dagene.map((d) => d.gjelder)
     );
-    return dagene.map((d) => {
+    return dagene.flatMap((d, i) => {
+      const rad = utregningIFristen(svar.utregning).frister[i]!;
       const frist = betegnelsen(fristenI(krav, d.gjelder));
-      return {
-        tekst:
-          d.resultat === 'avslaatt'
-            ? FRISTLINJENS_ORDLYD.avslaatt(frist)
-            : FRISTLINJENS_ORDLYD.godkjent(frist, d.vurdert),
-        virkning: virkningen(v, d.id),
-      };
+      const tap = d.hvisTapt !== undefined && rad.innsigelser.find((p) => p.art === 'rettidighet');
+      return [
+        ...(tap
+          ? [
+              {
+                tekst: FRISTLINJENS_ORDLYD.godkjent(frist, rad.godkjent_dager),
+                virkning: virkningen(v, tap.id),
+              },
+            ]
+          : []),
+        {
+          tekst:
+            (rad.subsidiaert_resultat ?? rad.resultat) === 'avslaatt'
+              ? FRISTLINJENS_ORDLYD.avslaatt(frist)
+              : FRISTLINJENS_ORDLYD.godkjent(frist, d.vurdert),
+          virkning: virkningen(v, d.id),
+        },
+      ];
     });
   },
 } satisfies Sporslinje;
@@ -443,6 +461,56 @@ function omForesporslene(p: StandpunktIArt['rettidighet'], b: Blankettbygger): B
   });
 }
 
+/** VS-U169. Den første tapsgrunnen som gjelder fristen, angir det felles tallet. */
+function foelgenAvTap(s: Svar, p: Standpunkt, krav: Krav): Blankettledd[] {
+  const dagstandpunkter = s.standpunkter.filter((d) => d.art === 'dager');
+  const rader = utregningIFristen(s.utregning).frister;
+  if (dagstandpunkter.every((d) => d.hvisTapt === undefined && !d.gjelderIkke?.length))
+    return ledd(BLANKETT.kravetErTapt);
+  return rader.flatMap((r) => {
+    const navn = betegnelsen(fristenI(krav, r.gjelder));
+    const tap = r.innsigelser.filter((x) => x.art === 'rettidighet');
+    if (!tap.some((x) => x.id === p.id)) return ledd(BLANKETT.unntak(navn));
+    if (tap[0]!.id !== p.id) return [];
+    if (r.taptUtenTall) return ledd(BLANKETT.taptForFristen(navn));
+    return ledd(
+      ...BLANKETT.vedTap(
+        navn,
+        tap.map((x) => x.hjemmel),
+        dagene(r.godkjent_dager)
+      )
+    );
+  });
+}
+
+/** LV-U124. Brevet gjengir utfallet som godtas og bare innsigelsene for den enkelte fristen. */
+export function godtakelsenIFristen(
+  svar: Svar,
+  utfall: Extract<Kravsutfall, { poster: unknown }>,
+  j: Journalen
+): string[] {
+  const krav = j.kravVedSvaret(svar);
+  const rader = utregningIFristen(svar.utregning).frister;
+  return utfall.poster.map((post, i) => {
+    const navn = betegnelsen(fristenI(krav, post.gjelder));
+    const { innsigelser, taptUtenTall } = rader[i]!;
+    if (!('dager' in post.godtatt) || post.godtatt.dager === undefined)
+      throw new KanIkkeUttrykkes('godtakelsen mangler dagene for fristen');
+    return [
+      taptUtenTall
+        ? FRISTSVARETS_ORDLYD.tapt(navn)
+        : FRISTSVARETS_ORDLYD.godtatt(navn, post.godtatt.dager),
+      ...innsigelser.map((x) => {
+        if (x.art === 'rettidighet')
+          return BREVTEKSTENS_ORDLYD.aksept.innsigelsen(x.hjemmel, x.mener ?? 'for_sent', []);
+        return x.art === 'hindring'
+          ? FRISTSVARETS_ORDLYD.godtattHindring
+          : FRISTSVARETS_ORDLYD.godtattBegrensning;
+      }),
+    ].join(' ');
+  });
+}
+
 /** Standpunktet til varselet etter punkt 33.4 eller svaret på forespørselen etter punkt 33.6.2. */
 function omRettidigheten(
   s: Svar,
@@ -468,20 +536,32 @@ function omRettidigheten(
   if (!standpunktet?.length) return [];
   const del = { gjelder: s.id, punkt: p.hjemmel };
   const kravet = b.kravetSvaretIkkeGjelder(s);
-  const foelgen = kravet ? BLANKETT.varseletGirIkkeKrav(kravet) : [BLANKETT.kravetErTapt];
+  const foelgen = p.iTide
+    ? []
+    : kravet
+      ? ledd(...BLANKETT.varseletGirIkkeKrav(kravet))
+      : svaretGjelderFristvarselet(s)
+        ? ledd(BLANKETT.kravetErTapt)
+        : foelgenAvTap(s, p, j.kravVedSvaret(s));
   return [
     {
       ...del,
       overskrift: erVarselet ? BLANKETT.varsel : BLANKETT.svaretPaaForesporselen,
       ledetekst: erVarselet ? BLANKETT.varselet : BLANKETT.svaret,
       tillegg: bestemmelsen(p.hjemmel),
-      tekst: [...standpunktet, ...(p.iTide ? [] : ledd(...foelgen))],
+      tekst: [...standpunktet, ...foelgen],
       ...(p.iTide
         ? {}
         : {
             innsigelse: forutsetningen(
               del,
-              erVarselet ? '33.4' : p.mener && p.mener !== 'for_sent' ? 'manglendeSvar' : '33.6.2'
+              p.mener === 'mangler'
+                ? erVarselet
+                  ? 'manglendeVarsel'
+                  : 'manglendeSvar'
+                : erVarselet
+                  ? '33.4'
+                  : '33.6.2'
             ),
           }),
       ubetinget: erUbetinget(s, p),
@@ -552,6 +632,13 @@ function vilkaarene(s: Svar, b: Blankettbygger): Vilkaarsdel[] {
                 : [
                     ...standpunktsledd(...BLANKETT.dageneForSent(foer)),
                     ...ledd(BLANKETT.maatteForstaa),
+                    ...s.standpunkter.flatMap((d) =>
+                      d.art === 'dager' && d.gjelderIkke?.includes('33.6.1')
+                        ? ledd(
+                            BLANKETT.unntak(betegnelsen(fristenI(b.t.j.krav(s.gjelder), d.gjelder)))
+                          )
+                        : []
+                    ),
                   ],
             ubetinget,
           },
@@ -572,9 +659,8 @@ interface Fristsvar {
   godkjent: number;
 }
 
-/** Tallene byggherren selv har oppgitt for hver frist. Følgen av et tap er ikke et tall (LV-U108). */
+/** Tallene hvis tapsinnsigelsene ikke fører frem. Tapstallet står ved innsigelsen. */
 function fristsvarene(s: Svar, krav: Krav): Fristsvar[] {
-  const forSent = standpunktet(s, 'spesifisering')?.maatteForstaa;
   return s.standpunkter.flatMap((p) => {
     if (p.art !== 'dager') return [];
     const f = fristenI(krav, p.gjelder);
@@ -583,7 +669,7 @@ function fristsvarene(s: Svar, krav: Krav): Fristsvar[] {
         id: f.id,
         navn: betegnelsen(f),
         krevd: f.dager,
-        maatteForstaa: forSent?.find((m) => m.frist === f.id)?.dager ?? null,
+        maatteForstaa: p.dagerMaatteForstaa ?? null,
         godkjent: p.vurdert,
       },
     ];
@@ -608,7 +694,7 @@ function fristtabellen(
   b: Blankettbygger
 ): Extract<Blankettdel['ruter'][number], { art: 'tabell' }> {
   const forSent = frister.some((f) => f.maatteForstaa !== null);
-  const ulike = frister.filter((f) => f.maatteForstaa !== f.godkjent);
+  const ulike = frister.filter((f) => f.maatteForstaa !== null && f.maatteForstaa !== f.godkjent);
   const iFotnoten = forSent && ulike.length === 1 ? ulike[0]! : null;
   const medNote = forSent || vilkaar.length > 1;
   const foerste = vilkaar.length
@@ -813,7 +899,20 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
   const iBrevet = resten.filter(iVilkaarene);
   const sammendrag = {
     krav: fristeneISammendraget(frister.map((f) => ({ navn: f.navn, dager: f.krevd }))),
-    svar: svaretISammendraget(frister, vilkaar, b),
+    svar: s.standpunkter.some(
+      (p) => p.art === 'dager' && (p.hvisTapt !== undefined || p.gjelderIkke)
+    )
+      ? ledd(
+          ...utregningIFristen(s.utregning).frister.flatMap((r, i) => {
+            return ledd(
+              i ? ', ' : '',
+              frister.length > 1 ? `${frister[i]!.navn} ` : '',
+              r.taptUtenTall ? BLANKETT.tapt : dagene(r.godkjent_dager)
+            );
+          }),
+          b.forholdet.length ? ` ${b.hvis(b.forholdet)}` : ''
+        )
+      : svaretISammendraget(frister, vilkaar, b),
   };
   // Overskriften «Fristforlengelse» og raden i sammendraget står på den første delen under den.
   const sammen = !!eneste && !forSent && iBrevet.length > 0;

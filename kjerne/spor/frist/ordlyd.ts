@@ -50,6 +50,10 @@ export const FRISTSVARETS_ORDLYD = {
   spesifiseringen: 'Spesifiseringen av kravet (punkt 33.6.1)',
   dagene: (navn: string) => `Dagene for frist ${navn}`,
   enigI: 'antallet dager',
+  godtatt: (navn: string, antall: number) => `${navn}. Totalentreprenøren godtar ${dager(antall)}.`,
+  tapt: (navn: string) => `${navn}. Kravet er tapt.`,
+  godtattHindring: 'Totalentreprenøren godtar at forholdet ikke har hindret fremdriften.',
+  godtattBegrensning: 'Totalentreprenøren godtar begrensningen etter punkt 33.6.1.',
 };
 
 export const FRISTLINJENS_ORDLYD = {
@@ -152,6 +156,18 @@ export const FRISTEN_I_BLANKETTEN = {
     ...foresporsleneI(brev),
   ],
   /** Følgen etter punkt 33.4 og 33.6.2 (BL-7, eksempel 11). */
+  unntak: (navn: string) => ` Innsigelsen gjelder ikke fristen «${navn}».`,
+  taptForFristen: (navn: string) => ` Byggherren mener at kravet er tapt for fristen «${navn}».`,
+  vedTap: (navn: string, hjemler: string[], antall: Blankettledd): Setning => [
+    ' Byggherren godkjenner ',
+    antall,
+    ` for fristen «${navn}» hvis ${
+      hjemler.length > 1
+        ? 'én eller begge innsigelsene etter punkt 33.4 og 33.6.2 fører frem'
+        : `innsigelsen etter punkt ${hjemler[0]} fører frem`
+    }.`,
+  ],
+  tapt: 'Kravet er tapt',
   kravetErTapt: ` Byggherren mener derfor at kravet om ${KRAVET_OM_FRIST} er tapt.`,
   /** Følgen etter punkt 33.4 når saken har et krav svaret ikke gjelder (VS-U163 punkt 2). */
   varseletGirIkkeKrav: (kravet: Blankettledd): Setning => [
@@ -201,6 +217,11 @@ export const FRISTEN_I_BLANKETTEN = {
   forutsetninger: {
     '33.4': {
       foer: 'innsigelsen om for sent varsel etter punkt 33.4',
+      etter: ' ikke fører frem',
+      hvis: 'innsigelsen etter punkt 33.4 ikke fører frem',
+    },
+    manglendeVarsel: {
+      foer: 'innsigelsen om manglende varsel etter punkt 33.4',
       etter: ' ikke fører frem',
       hvis: 'innsigelsen etter punkt 33.4 ikke fører frem',
     },

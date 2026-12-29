@@ -40,7 +40,6 @@ import {
   FORESPORSLER,
   STANDPUNKT_I_FRISTEN,
   TILLATTE_STANDPUNKTER_I_FRISTEN,
-  UTREGNINGSSKJEMA_I_FRISTEN,
 } from '../spor/frist/format.ts';
 import {
   STANDPUNKT_I_VEDERLAGET,
@@ -170,11 +169,11 @@ export const STANDPUNKT: Record<Standpunktsart, Skjema> = {
   ...STANDPUNKT_I_FRISTEN,
 };
 
-/** Bare fristsvaret lagrer serverens utregning. */
+/** Svarene lagrer bare standpunktene, uten utregningen. */
 export const UTREGNINGSSKJEMA: Record<Spor, Skjema | null> = {
   forhold: null,
   vederlag: null,
-  frist: UTREGNINGSSKJEMA_I_FRISTEN,
+  frist: null,
 };
 
 export const BESLUTNINGSGRUNNLAG: Skjema = objekt(
@@ -207,10 +206,9 @@ export const FRISTSVAR = objekt(
     godkjenner_hele_kravet: { type: 'boolean' },
     maa_godtas_paa_nytt: { const: true },
     standpunkter: { type: 'array', minItems: 1 },
-    utregning: UTREGNINGSSKJEMA_I_FRISTEN,
     beslutningsgrunnlag: BESLUTNINGSGRUNNLAG,
   },
-  ['id', 'spor', 'gjelder', 'standpunkter', 'beslutningsgrunnlag', 'utregning', 'paaberopelse']
+  ['id', 'spor', 'gjelder', 'standpunkter', 'beslutningsgrunnlag', 'paaberopelse']
 );
 
 /** VS-U146 punkt 16 og MM-U79: et eget varselsvar har bare standpunktene og brevets identitet og regelversjon. */

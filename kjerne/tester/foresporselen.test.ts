@@ -415,7 +415,8 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     expect(laast(rad).join('\n\n')).toContain(
       '2 Svaret på forespørselen\n\nSvaret punkt\u00a033.6.2 Byggherren gjør gjeldende at totalentreprenørens svar på forespørselen i brev 2 av 3. oktober 2026 kom for sent. Byggherren mener derfor at kravet om fristforlengelse er tapt.'
     );
-    expect((rad.data.svar as Data[])[0].utregning).toMatchObject({
+    expect((rad.data.svar as Data[])[0]).not.toHaveProperty('utregning');
+    expect(s.u().spor.frist.gjeldendeSvar!.utregning).toMatchObject({
       frister: [{ resultat: 'avslaatt' }],
     });
   });
@@ -550,7 +551,8 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       const grunnlag = svaret.beslutningsgrunnlag as Data;
       expect(grunnlag.uten_virkning).toContain(p.id);
       expect(grunnlag.virkninger, 'ingen lag fra standpunktet').toHaveLength(1);
-      expect(svaret.utregning).toEqual({
+      expect(svaret).not.toHaveProperty('utregning');
+      expect(s.u().spor.frist.gjeldendeSvar!.utregning).toEqual({
         frister: [
           expect.objectContaining({
             resultat: 'godkjent',
@@ -582,7 +584,10 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
         standpunkt: r.id,
         lag: 1,
       });
-      expect((svaret.utregning as { frister: Data[] }).frister[0].resultat).toBe('avslaatt');
+      expect(svaret).not.toHaveProperty('utregning');
+      expect(
+        (s.u().spor.frist.gjeldendeSvar!.utregning as { frister: Data[] }).frister[0].resultat
+      ).toBe('avslaatt');
     });
 
     const forutsetterVarselet =
@@ -758,7 +763,10 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       expect(s.u().begrensninger).toEqual([]);
       const [lest] = nytt.data.svar as Data[];
       expect(lest.standpunkter).toContainEqual(expect.objectContaining({ art: 'ikke_svar' }));
-      expect(lest.utregning).toMatchObject({ frister: [{ godkjent_dager: 25 }] });
+      expect(lest).not.toHaveProperty('utregning');
+      expect(s.u().spor.frist.gjeldendeSvar!.utregning).toMatchObject({
+        frister: [{ godkjent_dager: 25 }],
+      });
     });
 
     it('VS-U88 punkt 9, LV-U4 punkt 5: svaret på en senere kravversjon gjentar påberopelsen etter § 33.6.2 og § 33.4 med brevet den står i, eller gir den opp', () => {

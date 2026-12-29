@@ -257,7 +257,7 @@ function svar(
     ...(s.akseptfrist !== undefined ? { akseptfrist: s.akseptfrist } : {}),
     standpunkter: bygd.standpunkter,
   };
-  // B-13: serverens utregning lagres, ikke klientens. Svaret på påberopelsen har ingen.
+  // B-13. Serverens utregning brukes ved frysing og kontroll av akseptfristen før lagring.
   if (erKravspor(s.spor)) e.utregning = bygd.utregning;
   return e;
 }

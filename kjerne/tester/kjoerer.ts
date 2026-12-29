@@ -884,9 +884,6 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
       return svaretSomSendt()[hale[1] as 'gjelder' | 'erstatter' | 'dokument' | 'akseptfrist'];
     case 'standpunkt': {
       const s = svaretSomSendt().standpunkter.find((x) => x.art === hale[1]);
-      // KA-U74: dagene byggherren måtte forstå, står per frist, og bevis-sakene har én frist.
-      if (s?.art === 'spesifisering' && hale[2] === 'dager')
-        return s.maatteForstaa?.[0]?.dager ?? null;
       return s ? (s as Record<string, unknown>)[hale[2]] : null;
     }
     case 'grunner_fra_forholdet':

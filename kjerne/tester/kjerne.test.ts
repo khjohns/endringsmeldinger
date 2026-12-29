@@ -4,6 +4,7 @@
  * uavklart. Hver avvisning har en kontrollsak som bare skiller seg i det ene.
  */
 
+import { dageneFraStandpunktene } from '../spor/frist/frysing.ts';
 import { plassene } from '../frosset/byggeklosser.ts';
 import { AssertionError } from 'node:assert';
 import { randomUUID } from 'node:crypto';
@@ -324,9 +325,12 @@ describe('formatet (7.1.2, 4.4)', () => {
       'står i feil rekkefølge i fristen',
     ],
     [
-      'et fristsvar uten utregning',
-      svarIBrevet('S-f1', (s) => delete s.utregning),
-      'utregning: mangler',
+      'et fristsvar uten dager i standpunktet (FM-50)',
+      svarIBrevet(
+        'S-f1',
+        (s) => delete (s.standpunkter as Data[]).find((p) => p.art === 'dager')!.dager
+      ),
+      'dager: mangler',
     ],
     [
       'et vederlagssvar med gammel utregning (FM-52)',
@@ -572,13 +576,13 @@ describe('lesereglene for referansene (4.2)', () => {
       'saerskilt: ukjent felt',
     ],
     [
-      'resultatet «tilbakeholdelse» i utregningen, som ingen regel gir (MM-U2)',
+      'resultatet «tilbakeholdelse» i en lagret utregning er ikke tillatt (FM-50, MM-U2)',
       ['forlop_a'],
       (r, k) =>
-        ((
-          (svaret(radMed(r, k, 'S-f1'), k, 'S-f1').utregning as Data).frister as Data[]
-        )[0].resultat = 'tilbakeholdelse'),
-      'frister[0].resultat: "tilbakeholdelse" er ikke en av',
+        (svaret(radMed(r, k, 'S-f1'), k, 'S-f1').utregning = {
+          frister: [{ resultat: 'tilbakeholdelse' }],
+        }),
+      'utregning: ukjent felt',
     ],
     [
       'to standpunkter med samme ID',
@@ -1097,9 +1101,11 @@ describe('byggherrens vurderinger etter § 34.1.2, § 34.2.2 og § 33.6.1 i en l
   const godkjentMedSammenfall = (s: Data) => {
     s.godkjenner_hele_kravet = true;
   };
-  // KA-U74: utregningen i fristen har én rad per frist, og hele kravet er godkjent når hver rad er det.
+  // FM-50. Alle dagene er gitt, men det står fremdeles en innsigelse etter punkt 33.6.1.
   const fristenGodkjentMedSammenfall = (s: Data) => {
-    for (const r of (s.utregning as Data).frister as Data[]) r.resultat = 'godkjent';
+    const d = standpunkt(s, 'dager');
+    d.dager = 20;
+    d.dager_maatte_forstaa = 20;
     s.godkjenner_hele_kravet = true;
   };
   const standpunkt = (svar: Data, art: string) => {
@@ -1117,6 +1123,7 @@ describe('byggherrens vurderinger etter § 34.1.2, § 34.2.2 og § 33.6.1 i en l
       frister: [
         {
           gjelder: fristId,
+          innsigelser: [s.svar.standpunkter.find((p) => p.art === 'spesifisering')],
           resultat: 'delvis_godkjent',
           godkjent_dager: 5,
           subsidiaert_resultat: 'delvis_godkjent',
@@ -1189,7 +1196,7 @@ describe('byggherrens vurderinger etter § 34.1.2, § 34.2.2 og § 33.6.1 i en l
         return { k, rader, endring: (s: Data) => (standpunkt(s, 'spesifisering').i_tide = true) };
       },
       'S-f1',
-      'dagene i standpunktet etter § 33.6.1 stemmer ikke med rettidigheten',
+      'rekkefølgen i beslutningsgrunnlaget stemmer ikke med innsigelsene i fristsvaret',
     ],
   ] as [
     string,
@@ -2331,21 +2338,33 @@ describe('upåvirket hos leserne (OV-U33)', () => {
       art: standpunkt === 's' ? 'spesifisering' : 'dager',
       virkning,
     }) as Standpunktsvirkning;
-  const fristsvar = (spesifisering: Standpunktsvirkning['virkning'], sammenfall: boolean) =>
-    ({
+  const fristsvar = (spesifisering: Standpunktsvirkning['virkning'], sammenfall: boolean) => {
+    const krav: Krav = {
+      id: 'k',
       spor: 'frist',
-      standpunkter: [
-        {
-          id: 's',
-          art: 'spesifisering',
-          iTide: false,
-          maatteForstaa: [{ frist: 'f1', dager: 20 }],
-        },
-        { id: 'd', art: 'dager', gjelder: 'f1', resultat: 'godkjent', vurdert: 20 },
-      ],
-      utregning: { frister: [{ gjelder: 'f1', resultat: 'godkjent', godkjent_dager: 20 }] },
-      beslutningsgrunnlag: { virkninger: [v('s', spesifisering), v('d', 1)], sammenfall },
-    }) as unknown as Svar;
+      dokument: 'brev',
+      erstatter: null,
+      innhold: { frister: [{ id: 'f1', dager: 20 }] },
+    };
+    const virker = typeof spesifisering === 'number';
+    const virkninger = [v('s', spesifisering), v('d', virker ? 2 : 1)];
+    const standpunkter: Svar['standpunkter'] = [
+      { id: 's', art: 'spesifisering', hjemmel: '33.6.1', gjelder: 'k', iTide: false },
+      {
+        id: 'd',
+        art: 'dager',
+        gjelder: 'f1',
+        vurdert: 20,
+        ...(virker ? { dagerMaatteForstaa: 20 } : {}),
+      },
+    ];
+    return {
+      spor: 'frist',
+      standpunkter,
+      utregning: dageneFraStandpunktene(standpunkter, krav, virkninger),
+      beslutningsgrunnlag: { virkninger, sammenfall },
+    } as unknown as Svar;
+  };
 
   it('en upåvirket spesifisering hindrer ikke sammenfall, men en i et lag gjør det', () => {
     expect(sammenfallStemmer(fristsvar('upaavirket', true))).toBe(true);

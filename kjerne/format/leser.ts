@@ -192,7 +192,7 @@ function varsleneIInnsigelsen(e: Data, sti: string) {
 }
 
 /**
- * Standpunktene i et lagret svar, med beløp og dager fra utregningen. Arten og
+ * Standpunktene i et lagret svar, med partens egne tall. Arten og
  * rekkefølgen må være de sporet tillater (`TILLATTE_STANDPUNKTER`). Kaster
  * `Uforstaatt`. Skrivingen bruker den samme funksjonen når brevet fryses.
  */
@@ -265,7 +265,7 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
               e.hjemmel === '32.2' ||
               (fulltFristsvar && e.hjemmel === '33.6.2') ||
               spor === 'vederlag' ||
-              (e.hjemmel === '33.4' && !fulltFristsvar)
+              e.hjemmel === '33.4'
             ))
         )
           throw new Uforstaatt(`${sti}: standpunktet kan ikke si hva byggherren mener om varselet`);
@@ -351,6 +351,16 @@ function lesBeslutningsgrunnlag(
   virkninger.sort((x, y) => rekkefoelge.get(x.standpunkt)! - rekkefoelge.get(y.standpunkt)!);
   if (sett.size !== art.size)
     throw new Uforstaatt(`${sti}: beslutningsgrunnlaget har ikke én virkning per standpunkt`);
+  // OV-U100. Unntak står i dagsstandpunktet. De kan ikke angis som en annen lagplassering.
+  for (const p of virkninger) {
+    if (p.art !== 'dager') continue;
+    if (p.virkning === 'upaavirket')
+      throw new Uforstaatt(
+        `${sti}: svaret har dagene upåvirket, men hver påberopelse i fristen rammer dem`
+      );
+    if (typeof p.virkning !== 'number')
+      throw new Uforstaatt(`${sti}: standpunktet om dagene mangler virkning`);
+  }
   // En oppfylt hindring i et lag (LV-U85 punkt 11) er ikke en påberopelse.
   const oppfyltHindring = new Set(
     standpunkter.flatMap((s) => (s.art === 'hindring' && s.oppfylt ? [s.id] : []))
@@ -436,7 +446,8 @@ function lesSvar(v: unknown, dokument: string, sti: string): Svar {
   const spor = e.spor as Spor;
   const standpunkter = standpunkterISvaret(spor, e, sti);
   const grunnlag = e.beslutningsgrunnlag as Data;
-  if (spor === 'frist' && !e.bare_varselet && standpunkter.some((s) => s.art === 'dager')) {
+  if (spor === 'frist' && standpunkter.some((s) => s.art === 'dager')) {
+    if (e.bare_varselet) throw new Uforstaatt(`${sti}: svaret bare på varselet kan ikke ha dager`);
     if ('sammenfall' in grunnlag || typeof e.godkjenner_hele_kravet !== 'boolean')
       throw new Uforstaatt(`${sti}: fristsvaret skal lagre om hele kravet godkjennes`);
   } else if (
@@ -455,12 +466,6 @@ function lesSvar(v: unknown, dokument: string, sti: string): Svar {
     if (e.maa_godtas_paa_nytt === true) beslutningsgrunnlag.maa_godtas_paa_nytt = true;
     beslutningsgrunnlag.sammenfall = false;
   }
-  SVARLESING[spor].kontrollerUtregningen?.(
-    standpunkter,
-    e.utregning as Data,
-    beslutningsgrunnlag.virkninger,
-    sti
-  );
   return {
     id: e.id as string,
     spor,
@@ -471,7 +476,7 @@ function lesSvar(v: unknown, dokument: string, sti: string): Svar {
     paaberopelse: (e.paaberopelse as string | undefined) ?? null,
     akseptfrist: (e.akseptfrist as string | undefined) ?? null,
     standpunkter,
-    utregning: (e.utregning as Data | undefined) ?? {},
+    utregning: {},
     beslutningsgrunnlag,
   };
 }

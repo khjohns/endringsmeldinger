@@ -683,7 +683,7 @@ describe('svaret på varselet etter punkt 33.4 som står alene (VS-U96 punkt 32 
     expect(s.avvist('BH', medFrist)).toBe('AKSEPTFRIST_IKKE_TILLATT');
   });
 
-  it('et lagret svar på kravet uten utregning er ikke forstått (MM-U2); bare svaret på varselet har ingen utregning', () => {
+  it('et svar på kravet uten dagene i standpunktet er ikke forstått, og varselet kan stå alene (FM-50, MM-U2)', () => {
     const rettidighet = {
       id: 'r',
       art: 'rettidighet',
@@ -692,11 +692,11 @@ describe('svaret på varselet etter punkt 33.4 som står alene (VS-U96 punkt 32 
       i_tide: false,
     };
     const dager = { id: 'd', art: 'dager', gjelder: 'f' };
-    expect(() =>
-      standpunkterISvaret('frist', { standpunkter: [rettidighet, dager], utregning: {} })
-    ).toThrow(Uforstaatt);
+    expect(() => standpunkterISvaret('frist', { standpunkter: [rettidighet, dager] })).toThrow(
+      Uforstaatt
+    );
     expect(
-      standpunkterISvaret('frist', { standpunkter: [rettidighet], utregning: {} }),
+      standpunkterISvaret('frist', { standpunkter: [rettidighet] }),
       'kontrollsak: svaret på varselet'
     ).toHaveLength(1);
   });

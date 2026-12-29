@@ -9,7 +9,7 @@ import { somStaar } from '../../utledning/oppgjoeret.ts';
 import { enighetenVises, slikDenVises } from '../../utledning/slikdenvises.ts';
 import type { Fristresultat } from '../../regler/typer.ts';
 import { fristavslagene, type PostMedDager } from '../../utledning/godtattavslag.ts';
-import { lageneISvaret, standpunktetErSubsidiaert } from '../../utledning/predikater.ts';
+import { lageneISvaret } from '../../utledning/predikater.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import type { EnighetIRapporten, Enighetsvirkning, Sporsvisning } from '../../utledning/visning.ts';
 import {
@@ -116,8 +116,8 @@ export interface FristenISakslisten {
   krav: { frister: Fristdager[] } | null;
   /**
    * `resultat` gjelder hele svaret, `antall_godkjent` er fristene som har fått alle dagene
-   * (`resultatForSvaret`), og `subsidiaert` sier at et av standpunktene om dagene er subsidiært,
-   * som i vederlaget. Ingen regel leser dem.
+   * (`resultatForSvaret`), og `subsidiaert` sier om dagene forutsetter at forholdet gir grunnlag
+   * for kravet. Ingen regel leser disse feltene.
    */
   svar: {
     resultat: Fristresultat;
@@ -149,7 +149,7 @@ function resultatForSvaret(resultater: readonly Fristresultat[]): Fristresultat 
 
 /**
  * Byggherrens gjeldende svar på fristen: dagene og resultatet for hver frist, og om
- * standpunktet er subsidiært (`standpunktetErSubsidiaert`, MM-U28 (opphevet av MM-U37)), med resultatet for hele
+ * svaret er subsidiært til forholdet, med resultatet for hele
  * svaret og hvor mange frister som har fått alle dagene.
  */
 function fristsvaretISakslisten(
@@ -157,18 +157,14 @@ function fristsvaretISakslisten(
   sist: ReadonlyMap<string, FristIKravet>
 ): FristenISakslisten['svar'] {
   const saken = slikDenVises(u);
-  const frister = (saken.spor.frist.gjeldendeSvar?.standpunkter ?? []).flatMap((st) =>
-    st.art === 'dager'
-      ? [
-          {
-            betegnelse: betegnelseFor(sist, st.gjelder),
-            resultat: st.resultat,
-            dager: st.vurdert,
-            subsidiaert: standpunktetErSubsidiaert(saken, 'frist', st.id),
-          },
-        ]
-      : []
-  );
+  const svar = saken.spor.frist.gjeldendeSvar;
+  if (!svar || !('frister' in svar.utregning)) return null;
+  const frister = utregningIFristen(svar.utregning).frister.map((rad) => ({
+    betegnelse: betegnelseFor(sist, rad.gjelder),
+    resultat: rad.resultat,
+    dager: rad.godkjent_dager,
+    subsidiaert: saken.spor.frist.subsidiaer.length > 0,
+  }));
   if (!frister.length) return null;
   const resultater = frister.map((f) => f.resultat);
   return {

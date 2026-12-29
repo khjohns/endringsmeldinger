@@ -17,7 +17,6 @@ regelendringen(minnet);
 describe('et fristsvar der dagens regler gir en annen virkning enn brevet (MM-U9)', () => {
   type Frosset = {
     standpunkter: { id: string }[];
-    utregning: { frister: { gjelder: string }[] };
     beslutningsgrunnlag: Record<string, unknown>;
   };
 
@@ -35,7 +34,7 @@ describe('et fristsvar der dagens regler gir en annen virkning enn brevet (MM-U9
             varsel_i_tide: false,
             spesifisering_i_tide: true,
             hindring: true,
-            godkjent_dager: 10,
+            dager: 10,
           },
         ],
       },
@@ -44,12 +43,7 @@ describe('et fristsvar der dagens regler gir en annen virkning enn brevet (MM-U9
     const medEldreRegel: Journalrad[] = structuredClone(slikDetErSendt);
     const svar = (medEldreRegel.at(-1)!.data as unknown as { svar: Frosset[] }).svar[0]!;
     const [varselet, ...resten] = svar.standpunkter.map((s) => s.id);
-    svar.utregning.frister = svar.utregning.frister.map(({ gjelder }) => ({
-      gjelder,
-      resultat: 'delvis_godkjent',
-      godkjent_dager: 10,
-      lag: [{ lag: 1, dager: 10 }],
-    }));
+    expect(svar).not.toHaveProperty('utregning');
     Object.assign(svar.beslutningsgrunnlag, {
       regelversjon: KJERNE.regler.versjon - 1,
       virkninger: resten.map((standpunkt) => ({ standpunkt, lag: 1 })),
@@ -66,6 +60,7 @@ describe('et fristsvar der dagens regler gir en annen virkning enn brevet (MM-U9
       const beregning = u.svar[svarId]!;
       expect(beregning.virkninger).toEqual(virkningeneISvaret(beregning.svar));
       return {
+        frister: beregning.svar.utregning.frister,
         virkninger: Object.fromEntries(
           virkningeneISvaret(beregning.svar).map((p) => [p.art, p.virkning])
         ),
@@ -73,10 +68,12 @@ describe('et fristsvar der dagens regler gir en annen virkning enn brevet (MM-U9
       };
     };
     const eldre = lest(medEldreRegel);
+    expect(eldre.frister).toMatchObject([{ godkjent_dager: 10, innsigelser: [] }]);
     expect(eldre.virkninger).toMatchObject({ rettidighet: 'uten_virkning', dager: 1 });
     expect(eldre.etiketter).toContain('regel_endret_etter_brevet');
     // Kontrollsak: brevet frosset med dagens regler har ingen merknad.
     const naa = lest(slikDetErSendt);
+    expect(naa.frister).toMatchObject([{ godkjent_dager: 0, subsidiaert_godkjent_dager: 10 }]);
     expect(naa.virkninger).toMatchObject({ rettidighet: 1, dager: 2 });
     expect(naa.etiketter).not.toContain('regel_endret_etter_brevet');
   });

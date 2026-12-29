@@ -81,7 +81,11 @@ import {
   henvisningstekst,
   stedetForVarsel,
 } from '../spor/vederlag/tekst.ts';
-import { BREVTEKSTEN_I_FRISTEN, fristhenvisningstekst } from '../spor/frist/tekst.ts';
+import {
+  BREVTEKSTEN_I_FRISTEN,
+  fristhenvisningstekst,
+  godtakelsenIFristen,
+} from '../spor/frist/tekst.ts';
 import {
   erFristvarsler,
   erVarselhjemmel,
@@ -385,12 +389,19 @@ function utsagnstekst(u: Utsagn, t: Tekst): string {
       const medFristen = etterAkseptfristen(svar.akseptfrist, registrertDato(nytt))
         ? ORD.aksept.etterFristen(aksept, norskDato(svar.akseptfrist!))
         : aksept;
-      if (u.utfall && 'poster' in u.utfall && svar.spor === 'vederlag') {
+      if (
+        u.utfall &&
+        'poster' in u.utfall &&
+        (svar.spor === 'vederlag' ||
+          (svar.spor === 'frist' && u.utfall.poster.some((p) => p.innsigelser?.length)))
+      ) {
         // GR-U7 og VS-U168. Vilkåret står også etter avslag og innsigelse mot varselet.
         const betinget = u.utfall.betinget;
         return [
           betinget ? `${medFristen} ${ORD.aksept.forutsetterForholdet}` : medFristen,
-          ...godtakelsenIVederlaget(svar, u.utfall, j),
+          ...(svar.spor === 'frist'
+            ? godtakelsenIFristen(svar, u.utfall, j)
+            : godtakelsenIVederlaget(svar, u.utfall, j)),
         ].join('\n');
       }
       return u.utfall && ('forholdet' in u.utfall || 'saken' in u.utfall)

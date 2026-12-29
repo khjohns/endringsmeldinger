@@ -126,7 +126,7 @@ const FRYSING: Record<Exclude<Spor, 'vederlag'>, Svarsfrysing> = {
 export function godkjennerHeleKravet(svar: Svarinnhold, v: Standpunktsvirkning[]): boolean {
   return (
     svar.spor !== 'vederlag' &&
-    !avvisesPrinsipalt(svar, v) &&
+    (svar.spor === 'frist' || !avvisesPrinsipalt(svar, v)) &&
     FRYSING[svar.spor].godkjennerHeleKravet(svar, v)
   );
 }

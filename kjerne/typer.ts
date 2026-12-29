@@ -266,32 +266,23 @@ export type Standpunkt =
   | { id: string; art: 'justering'; gjelder: string; hjemmel: '34.3.2'; godtar: boolean }
   /** § 33.1: om byggherren godtar at fremdriften hindres som følge av forholdet saken gjelder. */
   | { id: string; art: 'hindring'; oppfylt: boolean }
-  /**
-   * § 33.6.1, VS-U4: om TE spesifiserte kravet i tide, én gang for hele kravet (M-7 i BF-20). Ved
-   * «nei» er `maatteForstaa` dagene byggherren mener at byggherren måtte forstå at TE hadde krav
-   * på, for hver frist i kravet (D-5), og de står prinsipalt.
-   */
-  | {
-      id: string;
-      art: 'spesifisering';
-      gjelder: string;
-      hjemmel: '33.6.1';
-      iTide: boolean;
-      maatteForstaa?: { frist: string; dager: number }[];
-    }
-  /**
-   * Dagene for fristen `gjelder` i kravet (KA-U74). `vurdert` er dagene byggherren har vurdert,
-   * også når de står subsidiært.
-   */
+  /** Punkt 33.6.1 gjelder kravversjonen. Dagene står på hver frist. */
+  | { id: string; art: 'spesifisering'; gjelder: string; hjemmel: '33.6.1'; iTide: boolean }
+  /** VS-U163 og VS-U169. Ett tall ved tap, ett ved begrensning og ett ellers. */
   | {
       id: string;
       art: 'dager';
       gjelder: string;
-      resultat: Fristresultat;
       vurdert: number;
+      hvisTapt?: number;
+      dagerMaatteForstaa?: number;
+      gjelderIkke?: Fristinnsigelse[];
       /** Byggherren mener at fristen skal bli 0 dager, og avslår ikke kravet (EO-U73 ledd 2). */
       blirNull?: true;
     };
+
+export const FRISTINNSIGELSER = ['33.4', '33.6.2', '33.6.1'] as const;
+export type Fristinnsigelse = (typeof FRISTINNSIGELSER)[number];
 
 /** Varselet kom for sent, det mangler, eller byggherren mener begge deler. */
 export const MENER_OM_VARSELET = ['for_sent', 'mangler', 'for_sent_og_mangler'] as const;
@@ -689,7 +680,7 @@ export interface Svar {
   akseptfrist: string | null;
   standpunkter: Standpunkt[];
   /**
-   * Serverens utregning etter B-13, slik den er lagret. Leses gjennom formatfila for sporet
+   * Serverens utregning etter B-13, utledet fra standpunktene og kravet. Leses gjennom formatfila for sporet
    * med typen for sporet: `Vederlagsutregning` eller `Fristutregning`.
    */
   utregning: Record<string, unknown>;
@@ -737,7 +728,7 @@ export interface Vederlagsutregning {
   poster: Utregningsrad[];
 }
 
-/** Utregningen i et svar på fristen, etter `UTREGNINGSSKJEMA_I_FRISTEN` i `spor/frist/format.ts`. */
+/** Utledet av standpunktene og kravversjonen. Lagres ikke i svaret. */
 export interface Fristutregning {
   /** Én rad per frist i kravet, i kravets rekkefølge (KA-U74). Dagene legges ikke sammen. */
   frister: Fristrad[];
@@ -745,13 +736,17 @@ export interface Fristutregning {
 
 /** Utregningen for én frist (`gjelder`) i svaret på fristen. */
 export interface Fristrad {
+  /** LV-U124. Tap uten et oppgitt tall omtales som tapt i begge brevene. */
+  taptUtenTall?: true;
+  /** Bare innsigelsene som gjelder denne fristen, i brevets rekkefølge. */
+  innsigelser: Standpunkt[];
   gjelder: string;
   resultat: Fristresultat;
   godkjent_dager: number;
   subsidiaert_resultat?: Fristresultat;
   subsidiaert_godkjent_dager?: number;
   /**
-   * Dagene for fristen i hvert lag i sporet (KA-U78, OV-U32). Det første laget er
+   * Dagene i rekkefølge for denne fristen. De to tapsgrunnene deler ett tall. Det første er
    * `godkjent_dager`, og det siste er det subsidiære når svaret har mer enn ett lag.
    */
   lag: Fristlag[];

@@ -178,7 +178,7 @@ export interface Sporsenighetsvei {
   /** Beløpet eller dagene byggherren godkjente for hver post, ett tall per ledd eller lag. */
   tallene: (utregning: Record<string, unknown>) => ReadonlyMap<string, readonly (number | null)[]>;
   /** Byggherren har en innsigelse, for eksempel at varselet kom for sent. */
-  innsigelse: (s: Standpunkt) => boolean;
+  innsigelse: (s: Standpunkt, svar: Svar) => boolean;
   /**
    * Innholdet i det nye kravet, eller `null` når det gjeldende kravet alt er det byggherren
    * godkjente. `godkjent` er postene med et tall over 0, `besvart` kravversjonen svaret gjelder, og
@@ -210,7 +210,7 @@ function veienEtterSvaret(
     return nyttSvar('blir_null');
   const godkjenteTall = [...tallene(svar.utregning)];
   if (godkjenteTall.every(([, tall]) => tall.every((n) => n === 0))) return { art: 'trekk' };
-  if (svar.standpunkter.some(innsigelse)) return nyttSvar('innsigelse');
+  if (svar.standpunkter.some((p) => innsigelse(p, svar))) return nyttSvar('innsigelse');
   const godkjent = new Map<string, number>();
   for (const [id, [prinsipalt]] of godkjenteTall) {
     if (prinsipalt === null) return nyttSvar('uten_tall');

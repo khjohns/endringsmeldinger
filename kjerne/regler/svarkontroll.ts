@@ -73,3 +73,29 @@ export function kontrollerSpesifiseringen(v: {
     throw feil('er flere enn dagene byggherren godkjenner om kravet kom i tide');
   return d;
 }
+
+export function kontrollerAntallVedTap(tall: unknown): asserts tall is number | undefined {
+  if (tall !== undefined && (typeof tall !== 'number' || !Number.isInteger(tall) || tall < 0))
+    throw new UgyldigVurdering({ hvis_tapt: 'må være et helt antall dager, minst 0' });
+}
+
+/** VS-U169. Ved tap gjelder ett tall, også når begge innsigelsene fører frem. */
+export function kontrollerTapstallet(
+  tall: unknown,
+  tap: boolean,
+  begrenset: number | null,
+  ellers: number,
+  hindret: boolean
+): void {
+  if (tall === undefined) return;
+  const feil = (grunn: string) => new UgyldigVurdering({ hvis_tapt: grunn });
+  if (!tap) throw feil('gjelder bare ved tap etter punkt 33.4 eller 33.6.2');
+  kontrollerAntallVedTap(tall);
+  if (!hindret && tall > 0) throw feil('må være 0 når fremdriften ikke er hindret');
+  if (tall > (begrenset ?? ellers))
+    throw feil(
+      begrenset === null
+        ? 'er flere enn dagene byggherren ellers godkjenner'
+        : 'er flere enn dagene byggherren måtte forstå etter punkt 33.6.1'
+    );
+}

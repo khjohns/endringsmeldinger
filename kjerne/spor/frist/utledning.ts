@@ -137,8 +137,8 @@ export function forlengelseneISaken(
   for (const r of utregningIFristen(s.gjeldendeSvar.utregning).frister) {
     const id = fristId(r.gjelder);
     if (id === undefined) continue;
-    const foerste = r.lag[0]!.dager;
-    const siste = r.lag.at(-1)!.dager;
+    const foerste = r.godkjent_dager;
+    const siste = r.subsidiaert_godkjent_dager ?? foerste;
     if (foerste > 0)
       (tilForholdet ? ikkeTattMed : tattMed).push({
         fristId: id,

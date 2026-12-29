@@ -16,6 +16,7 @@ import {
   type Svarinnhold,
   type Svarvurdering,
 } from './byggeklosser.ts';
+import { dageneFraStandpunktene } from '../spor/frist/frysing.ts';
 import { beslutningslinje } from './linje.ts';
 import type { Beslutningsgrunnlag, Krav, Spor } from '../typer.ts';
 import { forholdsstandpunkter, godkjennerEndringen } from '../spor/forhold/frysing.ts';
@@ -92,11 +93,13 @@ export function frys(
   harGodtatt = false
 ) {
   const spor = svar.spor as Spor;
-  const innhold = {
-    spor,
-    standpunkter: standpunkterISvaret(spor, svar),
-    utregning: (svar.utregning ?? {}) as Data,
-  };
+  const standpunkter = standpunkterISvaret(spor, svar);
+  // Beslutningslinjen må vise til brevets egne standpunkter, også under forhåndsvisning.
+  const utregning =
+    spor === 'frist' && kravet && standpunkter.some((p) => p.art === 'dager')
+      ? dageneFraStandpunktene(standpunkter, kravet)
+      : ((svar.utregning ?? {}) as Data);
+  const innhold = { spor, standpunkter, utregning };
   return beslutningsgrunnlag(innhold, paaberopelse, regler, forskyvning, kravet, harGodtatt);
 }
 

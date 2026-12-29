@@ -21,6 +21,7 @@ export interface Fristvurdering {
   spesifisert_krav_ok?: boolean | null;
   foresporsel_svar_ok?: boolean | null;
   mener_om_svaret?: unknown;
+  mener_om_varselet?: unknown;
   /**
    * VS-U95: byggherren gjør gjeldende at begrunnelsen etter § 33.6.2 annet ledd b ikke er et svar
    * etter annet ledd. Med `true` står det i stedet for `foresporsel_svar_ok`.
@@ -135,6 +136,11 @@ export function kontroller(v: Fristvurdering, krav: Fristkrav): void {
   )
     feil.mener_om_svaret =
       'krever en innsigelse (foresporsel_svar_ok må være false) og hva den gjelder';
+  if (
+    v.mener_om_varselet !== undefined &&
+    (v.frist_varsel_ok !== false || !MENER_OM_VARSELET.some((m) => m === v.mener_om_varselet))
+  )
+    feil.mener_om_varselet = 'krever en innsigelse etter punkt 33.4 og hva den gjelder';
   const dager = v.godkjent_dager;
   if (mangler(dager)) feil.godkjent_dager = 'mangler (punkt 33.5)';
   else if (!erHeltall(dager)) feil.godkjent_dager = 'er ikke et helt antall dager';

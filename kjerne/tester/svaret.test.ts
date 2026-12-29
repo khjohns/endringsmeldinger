@@ -359,7 +359,8 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     const svar = {
       spor: 'frist',
       standpunkter: [
-        { id: 's', art: 'spesifisering', iTide: false, maatteForstaa: [{ frist: 'a', dager: 5 }] },
+        { id: 's', art: 'spesifisering', iTide: false },
+        { id: 'd', art: 'dager', gjelder: 'a', vurdert: 7, dagerMaatteForstaa: 5 },
       ],
       utregning: {},
     } as unknown as Parameters<typeof LINJEN_I_FRISTEN.grunner>[0];
@@ -370,7 +371,7 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     const a = innholdIFristen(kravet).frister[0]!.id;
     const kontroll = {
       ...svar,
-      standpunkter: [{ ...svar.standpunkter[0]!, maatteForstaa: [{ frist: a, dager: 5 }] }],
+      standpunkter: [svar.standpunkter[0]!, { ...svar.standpunkter[1]!, gjelder: a }],
     } as typeof svar;
     expect(LINJEN_I_FRISTEN.grunner(kontroll, null, kravet).spesifisering).toBe(
       'godkjent med 5 dager for frist Sluttfristen (punkt 33.6.1)'
@@ -384,10 +385,10 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
     const svar = {
       spor: 'frist',
       standpunkter: [
-        { id: 'd1', art: 'dager', gjelder: a, resultat: 'avslaatt', vurdert: 0 },
-        { id: 'd2', art: 'dager', gjelder: a, resultat: 'delvis_godkjent', vurdert: 7 },
+        { id: 'd1', art: 'dager', gjelder: a, vurdert: 0 },
+        { id: 'd2', art: 'dager', gjelder: a, vurdert: 7 },
       ],
-      utregning: {},
+      utregning: { frister: [{ resultat: 'avslaatt' }, { resultat: 'delvis_godkjent' }] },
     } as unknown as Parameters<typeof LINJEN_I_FRISTEN.ledd>[0];
     const v = [
       { standpunkt: 'd1', art: 'dager', virkning: 0 },

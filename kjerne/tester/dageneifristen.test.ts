@@ -56,36 +56,40 @@ describe('dagene byggherren måtte forstå (punkt 33.6.1)', () => {
 
   const grunnene = (journal: Journalrad[]) =>
     utledJournal(journal, KJERNE).begrensninger.map((b) => b.grunn);
-  /** Raden for fristen i utregningen, og dagene byggherren måtte forstå. */
+  /** FM-50. Begge tallene hører til den samme fristen. */
   const delene = (journal: Journalrad[]) => {
     const [lagret] = journal.at(-1)!.data.svar as Data[];
-    const standpunktet = (lagret!.standpunkter as Data[]).find((x) => x.art === 'spesifisering')!;
+    const standpunkter = lagret!.standpunkter as Data[];
     return {
-      dagene: (standpunktet.maatte_forstaa as Data[])[0]!,
-      rad: ((lagret!.utregning as Data).frister as Data[])[0]!,
+      dagene: standpunkter.find((x) => x.art === 'dager')!,
+      spesifisering: standpunkter.find((x) => x.art === 'spesifisering')!,
+      lagret,
     };
   };
 
   it.each<[string, (d: ReturnType<typeof delene>) => void, RegExp]>([
-    ['dagene byggherren måtte forstå', ({ dagene }) => delete dagene.dager, /dager: mangler/],
-    ['dagene i et lag', ({ rad }) => delete (rad.lag as Data[])[0]!.dager, /dager: mangler/],
     [
-      'dagene og resultatet i det første laget',
-      ({ rad }) => {
-        delete rad.resultat;
-        delete rad.godkjent_dager;
+      'dagene byggherren måtte forstå',
+      ({ dagene }) => delete dagene.dager_maatte_forstaa,
+      /dager_maatte_forstaa: mangler/,
+    ],
+    ['dagene ellers', ({ dagene }) => delete dagene.dager, /dager: mangler/],
+    [
+      'begge dagtallene',
+      ({ dagene }) => {
+        delete dagene.dager_maatte_forstaa;
+        delete dagene.dager;
       },
-      /(resultat|godkjent_dager): mangler/,
+      /dager: mangler/,
     ],
     [
-      'noe tall for fristen',
-      ({ dagene, rad }) => {
-        delete dagene.dager;
-        delete (rad.lag as Data[])[0]!.dager;
-        delete rad.resultat;
-        delete rad.godkjent_dager;
+      'standpunktet om spesifiseringen',
+      ({ lagret }) => {
+        lagret!.standpunkter = (lagret!.standpunkter as Data[]).filter(
+          (p) => p.art !== 'spesifisering'
+        );
       },
-      /mangler/,
+      /mangler standpunktet spesifisering/,
     ],
   ])('leseren forstår ikke svaret uten %s, og forstår det med (MM-U2)', (_, endre, grunn) => {
     const s = medKravet();
@@ -95,4 +99,19 @@ describe('dagene byggherren måtte forstå (punkt 33.6.1)', () => {
     endre(delene(journal));
     expect(grunnene(journal)).toEqual([expect.stringMatching(grunn)]);
   });
+
+  it.each(['spesifisering', 'utregning'] as const)(
+    'avviser en ekstra kopi av dagene i %s (FM-50)',
+    (hvor) => {
+      const s = medKravet();
+      s.send('BH', svaret(s, { dager_maatte_forstaa: 5 }, 5));
+      const journal = structuredClone(s.journal);
+      expect(grunnene(journal)).toEqual([]);
+      const { lagret, spesifisering, dagene } = delene(journal);
+      if (hvor === 'spesifisering')
+        spesifisering.maatte_forstaa = [{ frist: dagene.gjelder, dager: 5 }];
+      else lagret!.utregning = { frister: [{ gjelder: dagene.gjelder, godkjent_dager: 5 }] };
+      expect(grunnene(journal)).toEqual([expect.stringContaining('ukjent felt')]);
+    }
+  );
 });

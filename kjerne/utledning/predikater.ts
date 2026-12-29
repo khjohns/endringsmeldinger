@@ -4,6 +4,7 @@
 
 import { virkningeneISvaret } from '../frosset/byggeklosser.ts';
 import { type Krav, type Kravspor, KRAVSPOR, type Spor, type Svar, erKravspor } from '../typer.ts';
+import { utregningIFristen } from '../spor/frist/format.ts';
 import { standpunkteneMedVilkaar } from '../spor/vederlag/format.ts';
 import { tilstandenIVederlaget } from '../spor/vederlag/utledning.ts';
 import { enighetenOm } from './aksepten.ts';
@@ -157,6 +158,14 @@ export function standpunktetErSubsidiaert(
     return standpunkteneMedVilkaar(gjeldendeSvar).some(
       ({ x, foran }) => x.id === standpunkt && foran.length > 0
     );
+  // Unntak fra en innsigelse står på den enkelte fristen (VS-U163 punkt 3).
+  if (gjeldendeSvar.spor === 'frist' && 'frister' in gjeldendeSvar.utregning) {
+    const d = gjeldendeSvar.standpunkter.find((p) => p.id === standpunkt);
+    if (d?.art === 'dager')
+      return utregningIFristen(gjeldendeSvar.utregning).frister.some(
+        (r) => r.gjelder === d.gjelder && r.innsigelser.length > 0
+      );
+  }
   return virkningeneISvaret(gjeldendeSvar).some(
     (v) => v.standpunkt === standpunkt && typeof v.virkning === 'number' && v.virkning > 1
   );

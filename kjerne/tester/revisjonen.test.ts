@@ -1157,23 +1157,9 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
               expect(p?.i_tide, `forutsetning: byggherren sa at ${art} var i tide`).toBe(true);
               if (art === 'rettidighet') forSentEtter334(v);
               else p!.i_tide = false;
-              const forstaa = art === 'spesifisering' ? 10 : 0;
-              if (art === 'spesifisering') {
-                const frist = (v.standpunkter as Data[]).find((x) => x.art === 'dager')!.gjelder;
-                p!.maatte_forstaa = [{ frist, dager: forstaa }];
-              }
-              // KA-U78: påberopelsen står i første lag, og de vurderte dagene i det andre.
-              const r = ((v.utregning as Data).frister as Data[])[0]!;
-              Object.assign(r, {
-                resultat: forstaa ? 'delvis_godkjent' : 'avslaatt',
-                godkjent_dager: forstaa,
-                subsidiaert_resultat: r.resultat,
-                subsidiaert_godkjent_dager: r.godkjent_dager,
-                lag: [
-                  { lag: 1, dager: forstaa },
-                  { lag: 2, dager: r.godkjent_dager },
-                ],
-              });
+              if (art === 'spesifisering')
+                (v.standpunkter as Data[]).find((x) => x.art === 'dager')!.dager_maatte_forstaa =
+                  10;
             }),
           ],
         });
@@ -1182,75 +1168,41 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
       }
     );
 
-    it('en rad med andre dager i et lag enn standpunktet i laget gir fristen, er ikke forstått (KA-U78, OV-U32)', () => {
-      const forSent = (dagerILag1: number) => (v: Data) => {
-        forSentEtter334(v);
-        const r = ((v.utregning as Data).frister as Data[])[0]!;
-        Object.assign(r, {
-          resultat: 'avslaatt',
-          godkjent_dager: dagerILag1,
-          subsidiaert_resultat: r.resultat,
-          subsidiaert_godkjent_dager: r.godkjent_dager,
-          lag: [
-            { lag: 1, dager: dagerILag1 },
-            { lag: 2, dager: r.godkjent_dager },
-          ],
-        });
-      };
-      const grunner = (dagerILag1: number) => {
-        const sak = sakMedKrav();
-        brev(sak, 'frist', dager);
-        sak.rad('BH', { svar: [kopi(sak, forSent(dagerILag1))] });
-        return sak.u().begrensninger.map((b) => b.grunn);
-      };
-      expect(grunner(0), 'kontrollsak').toEqual([]);
-      expect(grunner(3)).toEqual([
-        expect.stringContaining('rad 1 har ikke dagene standpunktet i lag 1 gir fristen'),
+    it('en revisjon kan ikke lagre andre dager i et lag enn standpunktet gir (FM-50)', () => {
+      const s = sakMedKrav();
+      brev(s, 'frist', dager);
+      const rad = s.rad('BH', { svar: [kopi(s, forSentEtter334)] });
+      expect(s.u().begrensninger).toEqual([]);
+      expect(s.u().spor.frist.gjeldendeSvar!.utregning.frister).toMatchObject([
+        { resultat: 'avslaatt', godkjent_dager: 0, subsidiaert_godkjent_dager: 10 },
+      ]);
+      const [v] = rad.data.svar as Data[];
+      v.utregning = { frister: [{ lag: [{ lag: 1, dager: 3 }] }] };
+      expect(s.u().begrensninger.map((b) => b.grunn)).toEqual([
+        expect.stringContaining('utregning: ukjent felt'),
       ]);
     });
 
-    // Kilde: arbeidsvalget 15.11 i #1905 punkt 1.
-    it.each([
-      [
-        'prinsipalt',
-        (r: Data, resultat: string) => {
-          r.resultat = resultat;
-        },
-      ],
-      [
-        'subsidiært',
-        (r: Data, resultat: string) => {
-          // § 33.4 er påberopt i første lag, så dagene står i det andre.
-          Object.assign(r, {
-            resultat: 'avslaatt',
-            godkjent_dager: 0,
-            subsidiaert_resultat: resultat,
-            subsidiaert_godkjent_dager: r.godkjent_dager,
-            lag: [
-              { lag: 1, dager: 0 },
-              { lag: 2, dager: r.godkjent_dager },
-            ],
-          });
-        },
-      ],
-    ])(
-      'en rad som avslår fristen %s, men godkjenner dager, er ikke forstått (#1905)',
-      (hvordan, endre) => {
-        const grunner = (resultat: string) => {
-          const sak = sakMedKrav();
-          brev(sak, 'frist', dager);
-          const svaret = kopi(sak, (v) => {
-            if (hvordan === 'subsidiært') forSentEtter334(v);
-            const r = ((v.utregning as Data).frister as Data[])[0]!;
-            expect(r.godkjent_dager, 'forutsetning: svaret godkjenner dager').toBeGreaterThan(0);
-            endre(r, resultat === 'avslaatt' ? resultat : (r.resultat as string));
-          });
-          sak.rad('BH', { svar: [svaret] });
-          return sak.u().begrensninger.map((b) => b.grunn);
-        };
-        expect(grunner('som utregnet'), 'kontrollsak').toEqual([]);
-        expect(grunner('avslaatt')).toEqual([
-          expect.stringContaining(`avslår fristen ${hvordan}, men godkjenner dager`),
+    it.each(['prinsipalt', 'subsidiært'])(
+      'en rad som avslår fristen %s, men godkjenner dager, er ikke forstått (#1905, FM-50)',
+      (hvordan) => {
+        const s = sakMedKrav();
+        brev(s, 'frist', dager);
+        const rad = s.rad('BH', {
+          svar: [
+            kopi(s, (v) => {
+              if (hvordan === 'subsidiært') forSentEtter334(v);
+            }),
+          ],
+        });
+        expect(s.u().begrensninger).toEqual([]);
+        const [v] = rad.data.svar as Data[];
+        const d = (v.standpunkter as Data[]).find((p) => p.art === 'dager')!;
+        expect(d.dager).toBe(10);
+        const felt = hvordan === 'subsidiært' ? 'subsidiaert_resultat' : 'resultat';
+        d[felt] = 'avslaatt';
+        expect(s.u().begrensninger.map((b) => b.grunn)).toEqual([
+          expect.stringContaining(`${felt}: ukjent felt`),
         ]);
       }
     );
