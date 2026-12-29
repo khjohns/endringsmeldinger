@@ -23,6 +23,8 @@ export const FRISTKRAV = haerdet({
   kravetErVarselet: 'Gis i dette brevet.',
   varselvalg: 'Hvilke varsler vil du ta med i kravet?',
   nyttVarsel: 'Gi et nytt varsel i dette brevet',
+  sammeAarsak: 'Er årsaken til at fremdriften hindres den samme som i et tidligere varsel?',
+  nySak: 'Vi foreslår at du oppretter en ny sak. Du kan også varsle i denne saken.',
   varseldato: 'Datoen varselet ble sendt',
   // U-6: varselet gitt før, utenfor løsningen (OV-U5, VS-U16).
   gittFoer: 'Varselet er gitt før',
@@ -91,6 +93,8 @@ export const FRISTKRAV = haerdet({
   dagerMangler: 'Ikke oppgitt',
   /** Etter forlengelsene i andre saker ved gjeldende frist (U-2, D-9, prototypen). */
   iTillegg: 'Den nye datoen forutsetter at dagene kommer i tillegg til den avtalte forlengelsen.',
+  erstatter: (n: number) => `Dagene du krever, erstatter ${dager(n)} som allerede er med i datoen.`,
+  endretTil: (foer: number, naa: number) => `krevd endret fra ${dager(foer)} til ${dager(naa)}`,
   /** Forlengelsene i andre saker under navnet i raden (U-2, prototypen): «forlenget 10 dager i sak KOE-2». */
   forlengetI: (f: { dager: number; sak: string }[]) =>
     `forlenget ${liste(f.map((x) => `${dager(x.dager)} i sak ${x.sak}`))}`,

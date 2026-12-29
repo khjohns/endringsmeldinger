@@ -15,6 +15,7 @@
   import { dager } from '#kjerne/frosset/tekst.ts';
   import { betegnelsen, hindringenEtter, innholdIFristen } from '#kjerne/spor/frist/format.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
+  import { datoVedFristkrav } from '#kjerne/utledning/visning.ts';
   import {
     foerstSendt,
     fristvarslerIDokumenter,
@@ -58,7 +59,6 @@
   import {
     gjeldendeFrist,
     kravetOgSvaretIFristen,
-    nyFrist,
     sakensNavn,
     type GjeldendeFrist,
   } from './fristoversikt';
@@ -210,6 +210,10 @@
   );
   const harKilde = $derived(sendte.length > 0 || valgte.length > 0);
   const varslerIKravet = $derived(medDagene && varslerSelv(harKilde, !!v.nyttVarsel));
+  const spoerOmAarsak = $derived(
+    varsel ? sendte.length > 0 || dokumenter.some((d) => d.valgt) : harKilde && varslerIKravet
+  );
+  const aarsaksvalg = $derived(varsel ? 'sammeAarsak' : 'sammeAarsakIKravet');
   const varselvalg = $derived([
     ...dokumenter.map(({ valg, gjelder }) => ({
       verdi: valg.varsel,
@@ -581,9 +585,14 @@
       const n = p ? heleDager(p.dager) : undefined;
       const g = gjeldendeFor(f.fristId);
       const naa = datoenNaa(g) ?? d.dato;
-      const ny = n ? nyFrist(g, n) : null;
+      const krav = n ? datoVedFristkrav(d, u.bestridelsen, n) : null;
+      const ny = krav?.nyDato;
       const kilde = [
-        n ? FRISTKRAV.krevd(dager(n), ny ? naa : null) : null,
+        n && krav?.erstatter
+          ? FRISTKRAV.endretTil(krav.erstatter, n)
+          : n
+            ? FRISTKRAV.krevd(dager(n), ny ? naa : null)
+            : null,
         n && !ny ? FRISTKRAV.nyDatoUkjent : null,
         d.dagmulktbelagt ? FRISTKRAV.dagmulkt : null,
       ];
@@ -667,7 +676,8 @@
   {@const fFeil = feil(`frist-${p.noekkel}`)}
   {@const d = datoFor(p)}
   {@const g = gjeldendeFor(typeof p.frist === 'number' ? p.frist : null)}
-  {@const nyDato = nyFrist(g, heleDager(p.dager) ?? 0)}
+  {@const krav = d && datoVedFristkrav(d, u.bestridelsen, heleDager(p.dager))}
+  {@const nyDato = krav?.nyDato}
   {@const deler = delene(p)}
   {@const aapnet = aapen === p.noekkel && !p.trukket}
   {@const velges = !fastFrist(p) && tabell.length > 0}
@@ -706,7 +716,7 @@
           {g}
           registrert={p.frist !== 'annen' || kjernesak.kontraktsfrister === null}
           {sakslenke}
-          tillegg={FRISTKRAV.iTillegg}
+          tillegg={krav?.erstatter ? FRISTKRAV.erstatter(krav.erstatter) : FRISTKRAV.iTillegg}
           id={`${sid}-gjeldende`}
         />
       {/if}
@@ -959,6 +969,22 @@
       {/if}
       {#if medDagene && !harKilde}
         <p class="status">{FRISTKRAV.kravetErVarselet}</p>
+      {/if}
+      {#if spoerOmAarsak}
+        <Valg
+          navn={id('samme-aarsak')}
+          spoersmaal={FRISTKRAV.sammeAarsak}
+          valg={[
+            { verdi: true, tekst: SKJEMA.ja },
+            { verdi: false, tekst: SKJEMA.nei },
+          ]}
+          bind:verdi={() => v[aarsaksvalg] ?? null, (svar) => (v[aarsaksvalg] = svar)}
+          valgfri
+          lett
+        />
+        {#if v[aarsaksvalg] === false}
+          <p class="status">{FRISTKRAV.nySak}</p>
+        {/if}
       {/if}
       {@render datoene()}
       {#if varsel || varslerIKravet}

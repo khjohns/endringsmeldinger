@@ -184,13 +184,20 @@ Fristkravvalg
   begrunnelse: string
   bokstav: "a" | "b" | null
   bygger: null | string
+  dokumentvarsler?: Record<string, string | null> | undefined
   forbehold: string
   frister: [Fristpostvalg]
   grunnB: string
   hva: "krav" | "varsel"
   iBrevet?: [Fristpostvalg] | undefined
+  nyttVarsel?: false | true | undefined
   oppdatertMed?: string | undefined
+  sammeAarsak?: false | null | true | undefined
+  sammeAarsakIKravet?: false | null | true | undefined
   staar?: [string] | undefined
+
+Record<string, string | null>
+  [ ]: null | string
 
 Fristpostvalg
   dager: string

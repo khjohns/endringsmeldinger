@@ -1167,3 +1167,46 @@ describe('forbeholdet i fristkravet er foldet sammen, som i vederlagskravet (kom
     );
   });
 });
+
+describe('Årsaken til et nytt varsel i fristkravet (VS-U163 punkt 1 og 2)', () => {
+  const samme = /er årsaken.*den samme/i;
+
+  it('spør bare ved et uttrykkelig nytt varsel og beholder svaret i utkastet', async () => {
+    let utkast: Fristkravvalg;
+    await kravskjemaet(medFristvarsel, [], [], FRISTTABELLEN, 'krav', (u) => {
+      utkast = reaktiv(startvalg(u));
+      return utkast;
+    });
+    const nytt = screen.getByLabelText(/gi et nytt varsel/i);
+    expect(screen.queryByRole('group', { name: samme })).not.toBeInTheDocument();
+    await fireEvent.click(nytt);
+    const gruppe = screen.getByRole('group', { name: samme });
+    await fireEvent.click(within(gruppe).getByRole('radio', { name: 'Nei' }));
+    expect(screen.getByText(/ny sak/i)).toBeVisible();
+    await fireEvent.click(nytt);
+    expect(screen.queryByText(/ny sak/i)).not.toBeInTheDocument();
+    await fireEvent.click(nytt);
+    cleanup();
+
+    const sendt = await kravskjemaet(medFristvarsel, [], [], FRISTTABELLEN, 'krav', () =>
+      JSON.parse(JSON.stringify(utkast))
+    );
+    const igjen = screen.getByRole('group', { name: samme });
+    expect(within(igjen).getByRole('radio', { name: 'Nei' })).toBeChecked();
+    expect(screen.getByText(/ny sak/i)).toBeVisible();
+    await fireEvent.click(screen.getByRole('radio', { name: 'Overtakelse' }));
+    await skriv(screen.getByLabelText('Antall dager du krever'), '14');
+    await skriv(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Pelingen tar 14 dager.');
+    await seBrevet();
+    expect(sendt[0]?.kommando).toMatchObject({
+      type: 'krav',
+      spor: 'frist',
+      innhold: { viser_til: [{ kravet: true }] },
+    });
+  });
+
+  it('spør ikke når kravet er det første varselet', async () => {
+    await kravskjemaet(medGrunnlag);
+    expect(screen.queryByRole('group', { name: samme })).not.toBeInTheDocument();
+  });
+});

@@ -3,6 +3,9 @@
  * `utledning/visning.ts` slår opp i sporet gjennom `VISNING` (#1783).
  */
 
+import { sakensKode } from '../../format/brevet.ts';
+import { forlengetFrist } from '../../regler/hverdager.ts';
+import { somStaar } from '../../utledning/oppgjoeret.ts';
 import { enighetenVises, slikDenVises } from '../../utledning/slikdenvises.ts';
 import type { Fristresultat } from '../../regler/typer.ts';
 import { fristavslagene, type PostMedDager } from '../../utledning/godtattavslag.ts';
@@ -349,6 +352,49 @@ export const datoenEtterForlengelsene = (
         fristId,
         forlengelser.filter((f) => f.sakId !== utenom)
       );
+
+/** FT-97, EO-U73 ledd 2. Hver post kan erstatte én linje som er med i datoen for fristen. */
+export function datoVedFristkrav(
+  frist: {
+    fristId: number;
+    dato: string;
+    gjeldende: string | null;
+    forlengelserIAndreSaker: readonly { sakId: string; sakskode: Sakskode | null; dager: number }[];
+  },
+  bestridelsen: Utledning['bestridelsen'],
+  krevd: number | undefined
+) {
+  if (frist.gjeldende === null) return null;
+  const tillegg = [...frist.forlengelserIAndreSaker];
+  let erstatter = 0;
+  if (bestridelsen) {
+    for (const post of somStaar(bestridelsen.utsagn)) {
+      if (post.spor !== 'frist') continue;
+      // Bak et avslag kan posten stå i en tidligere endringsordre (EO-U73 ledd 1).
+      const direkte = bestridelsen.utsagn.some((x) => x.id === post.id);
+      for (const f of post.frister) {
+        if (f.frist_id !== frist.fristId) continue;
+        const i = tillegg.findIndex(
+          (t) =>
+            t.dager === f.dager &&
+            (direkte
+              ? t.sakId === bestridelsen.endringsordre
+              : t.sakskode !== null && sakensKode(t.sakskode) === post.endringsordre)
+        );
+        if (i < 0) continue;
+        tillegg.splice(i, 1);
+        erstatter += f.dager;
+      }
+    }
+  }
+  const fra = erstatter
+    ? forlengetFrist(
+        frist.dato,
+        tillegg.reduce((sum, t) => sum + t.dager, 0)
+      )
+    : frist.gjeldende;
+  return { erstatter, nyDato: krevd ? forlengetFrist(fra, krevd) : null };
+}
 
 /**
  * Fristtabellen med forlengelsene i sakene (KA-U77): datoen regnes med dagene partene er enige

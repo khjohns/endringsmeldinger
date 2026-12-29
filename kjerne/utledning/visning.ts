@@ -113,6 +113,7 @@ export { datoeneVedVarselet, utsagnetMedDatoen, type DatertUtsagn } from './vars
 export { varsleneSomKanVelges, type ValgbartVarsel } from '../spor/forhold/visning.ts';
 export { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
 export { oversiktenISvaret } from '../spor/vederlag/visning.ts';
+export { datoVedFristkrav } from '../spor/frist/visning.ts';
 export { tilstandenIVederlaget } from '../spor/vederlag/utledning.ts';
 export { varsleneForVederlagskravet, virkningeneISvaret };
 

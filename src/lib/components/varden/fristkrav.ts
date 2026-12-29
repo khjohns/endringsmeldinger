@@ -44,6 +44,9 @@ export interface Fristkravvalg extends Kravgrunnlag {
   /** Bare endringene fra forrige krav. En dato velger varselet, null velger det bort. */
   dokumentvarsler?: Record<string, string | null>;
   nyttVarsel?: boolean;
+  /** Veiledning i utkastet, uten virkning for brevet (VS-U163 punkt 1). */
+  sammeAarsak?: boolean | null;
+  sammeAarsakIKravet?: boolean | null;
   frister: Fristpostvalg[];
   /** Fristene slik de sto i brevet TE sist åpnet eller sendte. Sendes ikke. */
   iBrevet?: Fristpostvalg[];
@@ -118,7 +121,7 @@ const utfyllingen = (v: Fristkravvalg) =>
 
 /** Utkastet til kravet når varselet alene er sendt eller forkastet (#3223). */
 export const kravetEtterVarselet = (v: Fristkravvalg, u: Utledning): Fristkravvalg | null =>
-  utfyllingen(v) === utfyllingen(startvalg(u)) ? null : { ...v, hva: 'krav' };
+  utfyllingen(v) === utfyllingen(startvalg(u)) ? null : { ...v, hva: 'krav', sammeAarsak: null };
 
 /** Fristene som står i kravet, uten dem TE trekker. */
 export const fristene = (v: Fristkravvalg) => v.frister.filter((p) => !p.trukket);
