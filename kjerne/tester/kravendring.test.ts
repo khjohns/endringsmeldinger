@@ -613,3 +613,70 @@ describe('godtakelse mens en revisjon venter (#3631, VS-U146 punkt 12)', () => {
     leggFramRevisjon(s, 'forhold', nytt);
   });
 });
+
+it.each([
+  { innsigelse: true, valgt: true },
+  { innsigelse: true, valgt: false },
+  { innsigelse: false, valgt: true },
+  { innsigelse: false, valgt: false },
+])(
+  '33.6.2 – ny begrunnelse mens fristsvaret venter, valgt forespørsel $valgt, innsigelse $innsigelse (VS-U163, GFK-U53)',
+  ({ innsigelse, valgt }) => {
+    const s = paaberopt();
+    const spoer = (gjelder: string) => {
+      const rad = s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2', gjelder });
+      const [punkt] = rad.data.utsagn as { id: string }[];
+      return { hendelse: rad.event_id, element: punkt!.id, dato: rad.tidsstempel.slice(0, 10) };
+    };
+    const a = spoer('Når kan tegningene til fasaden leveres?');
+    const b = spoer('Når kan tegningene til taket leveres?');
+    s.send('TE', {
+      ...FRISTKRAV,
+      innhold: { frister: [{ navn: 'Sluttfristen', dager: 14 }] },
+      utdypning: 'Pelingen tar to uker lenger.',
+    });
+    const krav = s.krav('frist');
+    const utkast = svar(
+      'frist',
+      krav,
+      {
+        ...FRIST_FULLT[0],
+        dager: 14,
+        foresporsler: [a],
+        foresporsel_svar_ok: !innsigelse,
+        ...(innsigelse && { mener_om_svaret: 'mangler' }),
+      },
+      innsigelse
+        ? { resultat: 'avslaatt', godkjent_dager: 0 }
+        : { resultat: 'godkjent', godkjent_dager: 14 }
+    );
+    const endring = leggFram(s, utkast);
+    expect(endring()).toBeNull();
+    const foer = structuredClone(s.journal);
+    const rad = s.send('TE', {
+      type: 'foresporselssvar',
+      svarer_paa: [valgt ? a : b],
+      utdypning: 'Vi vet ennå ikke når tegningene kommer.',
+    });
+    const id = (rad.data.utsagn as { id: string }[])[0]!.id;
+    expect(s.u().forstaatt).toBe(true);
+    expect(s.krav('frist')).toBe(krav);
+    expect(s.u().spor.frist.foresporsler).toMatchObject([
+      { foresporsel: a.element, svar: valgt ? id : null },
+      { foresporsel: b.element, svar: valgt ? null : id },
+    ]);
+    expect.soft(endring()).toEqual(valgt ? { spor: 'frist', varsel: false, hva: 'endret' } : null);
+    expect(s.journal.slice(0, foer.length)).toEqual(foer);
+    // En ny framlegging på dagens grunnlag gjelder nå begrunnelsen hvis TE svarte på A.
+    expect(leggFram(s, utkast)()).toBeNull();
+    s.send('BH', { type: 'brev', svar: [utkast] });
+    expect(s.u().spor.frist.gjeldendeSvar!.standpunkter).toContainEqual(
+      expect.objectContaining({
+        art: 'rettidighet',
+        hjemmel: '33.6.2',
+        gjelder: valgt ? id : a.element,
+        iTide: !innsigelse,
+      })
+    );
+  }
+);

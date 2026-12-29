@@ -1249,6 +1249,91 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       }
     );
 
+    it.each([true, false])(
+      '33.6.2 – begrunnelse mens fristsvaret venter, TE svarer på valgt forespørsel %s (VS-U163, GFK-U53)',
+      async (valgt) => {
+        const sakId = await opprettKjernesak(o);
+        const les = async () => utledJournal(await journalen(sakId), KJERNE).spor.frist;
+        await teSender(sakId, PAABEROPELSE);
+        const spoer = async (gjelder: string) => {
+          const brev = { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2', gjelder };
+          const sendt = await direkte(o.bh, sakId, (await journalen(sakId)).length, {
+            ...brev,
+            ...(await sett(o.bh, sakId, brev)),
+          });
+          expect(sendt.status, JSON.stringify(sendt.kropp)).toBe(201);
+          const f = (await les()).foresporsler.at(-1)!;
+          expect(f.hendelse).toBe(sendt.kropp.event_id);
+          return { hendelse: f.hendelse, element: f.foresporsel, dato: f.sendt };
+        };
+        const a = await spoer('Forsinkede tegninger til fasaden.');
+        const b = await spoer('Forsinkede tegninger til taket.');
+        await teSender(sakId, {
+          type: 'krav',
+          spor: 'frist',
+          innhold: { frister: [{ navn: 'Sluttfristen', dager: 14 }] },
+          utdypning: 'Pelingen tar to uker lenger.',
+        });
+        const krav = (await les()).gjeldendeKrav!;
+        const gjelder = innholdIFristen(krav).frister[0]!.id;
+        const svaret = {
+          type: 'brev',
+          svar: [
+            {
+              spor: 'frist',
+              gjelder: krav.id,
+              regelversjon: KJERNE.regler.versjon,
+              vurderinger: {
+                frist_varsel_ok: true,
+                spesifisert_krav_ok: true,
+                vilkar_oppfylt: true,
+                frister: [{ dager: 14 }],
+                foresporsler: [a],
+                foresporsel_svar_ok: false,
+                mener_om_svaret: 'mangler',
+              },
+              resultat: { frister: [{ gjelder, resultat: 'avslaatt', godkjent_dager: 0 }] },
+              utdypning: 'Kravet om pelingen svarer ikke på forespørselen om fasaden.',
+            },
+          ],
+        };
+        const lagt = await leggesFram(sakId, svaret);
+        expect((await pakken(godkjenner, lagt.sti)).kravendring).toBeNull();
+        await teSender(sakId, {
+          type: 'foresporselssvar',
+          svarer_paa: [valgt ? a : b],
+          utdypning: 'Vi vet ennå ikke når tegningene kommer.',
+        });
+        const foer = await journalen(sakId);
+        const id = (foer.at(-1)!.data.utsagn as { id: string }[])[0]!.id;
+        expect((await les()).foresporsler).toMatchObject([
+          { foresporsel: a.element, svar: valgt ? id : null },
+          { foresporsel: b.element, svar: valgt ? null : id },
+        ]);
+        const naa = await pakken(godkjenner, lagt.sti);
+        expect
+          .soft(naa.kravendring)
+          .toEqual(valgt ? { spor: 'frist', varsel: false, hva: 'endret' } : null);
+        // Nytt brevnummer og riktig fullmakt. Bare endringen av svargrunnlaget skal stanse sendingen.
+        const kropp = await godkjenningskroppen(server.url, o, godkjenner, lagt, {
+          stilling: 'Seksjonsleder',
+          fristene,
+        });
+        const sendt = await godkjennDet(lagt.sti, kropp);
+        if (valgt) {
+          expect(sendt).toMatchObject({ status: 409, kropp: { error: 'KRAVET_ER_ENDRET' } });
+          expect(await journalen(sakId)).toEqual(foer);
+          expect((await pakken(o.bh, lagt.sti)).kommando).toEqual(svaret);
+        } else {
+          expect(sendt.status, JSON.stringify(sendt.kropp)).toBe(201);
+          expect((await journalen(sakId)).at(-1)!.event_id).toBe(sendt.kropp.event_id);
+          expect((await les()).gjeldendeSvar!.standpunkter).toContainEqual(
+            expect.objectContaining({ hjemmel: '33.6.2', gjelder: a.element, iTide: false })
+          );
+        }
+      }
+    );
+
     it.each([10, 15])(
       '33.4 – godtakelse av 10 dager stanser ventende revisjon til %i dager (GFK-U53 nr. 4)',
       async (antall) => {

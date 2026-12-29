@@ -3,6 +3,7 @@ import type { Spor } from '../typer.ts';
 import { sisteDatoopplysning, varsleneEtterDato } from '../spor/forhold/utledning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { alleKravene } from './bortfallet.ts';
+import { foresporselsrelasjon } from './foresporsler.ts';
 import { avsluttetAvTe } from './predikater.ts';
 import type { Utledning } from './typer.ts';
 import {
@@ -80,6 +81,12 @@ function endretIBrev(u: Utledning, versjon: number, svar: Besvart, erKrav: boole
   const grunnlag = grunnlaget(u, svar);
   const poster = new Set(grunnlag.poster);
   const varsler = new Set(grunnlag.varsler);
+  // GFK-U53. Når TE svarer på en av de vurderte forespørslene, kan
+  // standpunktet etter 33.6.2 få et annet grunnlag selv om kravet står.
+  const foresporsler =
+    erKrav && svar.spor === 'frist'
+      ? foresporselsrelasjon(u, svar.vurderinger.foresporsler)?.foresporsler
+      : undefined;
   const klarOverTeller = vurderesMotKlarOver(svar, varsel?.hjemmel);
   let hva: 'endret' | 'ny_dato' | null = null;
   for (const h of u.journal) {
@@ -95,6 +102,10 @@ function endretIBrev(u: Utledning, versjon: number, svar: Besvart, erKrav: boole
       switch (x.art) {
         case 'aksept':
           if (x.gjelder === svar.erstatter) return 'godtatt_svar';
+          break;
+        case 'foresporselssvar':
+          if (foresporsler?.some((f) => x.svarer_paa.some((h) => h.element === f.element)))
+            return 'endret';
           break;
         case 'korrigering':
           if (svar.spor === 'forhold') hva = 'ny_dato';
