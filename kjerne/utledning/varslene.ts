@@ -290,8 +290,10 @@ export function varseletFoerBrevet(u: Utledning, hjemmel: Enkeltvarselhjemmel): 
   if (hjemmel === '34.1.2')
     return varseletEtter3412([...dokumenterI(u.journal)], (id) => !u.bortfall[id])?.id;
   const s = u.spor[VARSELSPOR[hjemmel]];
-  if (hjemmel === '33.4' && s.gjeldendeKrav)
-    return foersteFristvarsel(varsleneForFristkravet(u, s.gjeldendeKrav))?.id;
+  if (hjemmel === '33.4')
+    return foersteFristvarsel(
+      s.gjeldendeKrav ? varsleneForFristkravet(u, s.gjeldendeKrav) : sendteFristvarsler(u)
+    )?.id;
   return varseletFoerSvaret(
     varsleneEtterHjemmelen(s, hjemmel),
     kravSomVarsler(s, () => true),
