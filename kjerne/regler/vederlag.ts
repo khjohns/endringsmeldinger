@@ -278,6 +278,16 @@ export function formrekkefolgen(
   );
 }
 
+/** G7 a og VS-U158. Når begge svarene er kontraktens enhetspriser uten
+ * justering, er standpunktet til oppgjørsformen selve avslaget på justeringen.
+ */
+const sammeAvslag = (post: Kravpostsvar) =>
+  post.beregningsregel?.justert === true &&
+  post.oensket_oppgjoersform === 'enhetspriser' &&
+  !post.oensket_justert &&
+  post.hvis_kravets_form === true &&
+  post.beregningsregel.justering === false;
+
 /** Ledd med oppgjørsform, i rekkefølgen i VS-U146 punkt 15, VS-U158 og VS-U160. */
 function formleddene(
   post: Kravpostsvar,
@@ -291,7 +301,7 @@ function formleddene(
     oensketJustert: post.oensket_justert,
     hvisKravetsForm: post.hvis_kravets_form,
   };
-  const avslagetErFormen = avslaarJusteringen(justeringen);
+  const avslagetErFormen = avslaarJusteringen(justeringen) || sammeAvslag(post);
   const annen = post.aksepterer === false && !avslagetErFormen;
   const alternativ: Formutfall = post.oensket_oppgjoersform
     ? { form: post.oensket_oppgjoersform, ...(post.oensket_justert ? { justert: true } : {}) }
@@ -308,7 +318,7 @@ function formleddene(
     avslaarJusteringen({ ...justeringen, godtar: r?.justering }) &&
     (!annen || subsidiaert) &&
     (v6 || v7);
-  const ledd = ordne(post.gjelder, subsidiaert, avslag, v6, v7);
+  const ledd = ordne(post, subsidiaert, avslag, v6, v7);
   const gir = (vilkaar: string[]): Formutfall => {
     const form =
       annen && (!subsidiaert || vilkaar.includes('annen'))
@@ -329,7 +339,7 @@ function formleddene(
   return { vilkaar: ledd.map(vilkaarForForm), utfall };
 }
 
-type OrdneForm = (post: string, ...valg: Parameters<typeof formrekkefolgen>) => Formvilkaar[];
+type OrdneForm = (post: Kravpostsvar, ...valg: Parameters<typeof formrekkefolgen>) => Formvilkaar[];
 
 export const vilkaarForForm = (v: Formvilkaar): Exclude<Vederlagsvilkaar, '34.1.2'> =>
   v === 'V6' ? '34.1.3' : v === 'V7' ? '34.3.3' : v;
@@ -582,9 +592,16 @@ export function lesVederlag(
   svarplikt: boolean
 ): Vederlagsberegning {
   const ordne: OrdneForm = (post, annen, avslag, v6, v7) => {
-    const gjelder: Record<Formvilkaar, boolean> = { annen, avslag, V6: v6, V7: v7 };
+    const lagret = rekkefolger.get(post.gjelder)!;
+    // MM-U79: et sendt svar kan ha ført samme avslag både under formen og justeringen.
+    const gjelder: Record<Formvilkaar, boolean> = {
+      annen: annen || (sammeAvslag(post) && lagret.includes('annen')),
+      avslag,
+      V6: v6,
+      V7: v7,
+    };
     const vilkaar = (Object.keys(gjelder) as Formvilkaar[]).filter((v) => gjelder[v]);
-    const plass = (v: Formvilkaar) => rekkefolger.get(post)!.indexOf(vilkaarForForm(v));
+    const plass = (v: Formvilkaar) => lagret.indexOf(vilkaarForForm(v));
     return vilkaar.sort((a, b) => plass(a) - plass(b));
   };
   const resultat = utledVederlag(

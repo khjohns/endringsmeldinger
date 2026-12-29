@@ -1,11 +1,5 @@
 import { artfelt, ID, KALENDERDAG, objekt, type Skjema } from './skjema.ts';
-import type {
-  Dokument,
-  Krav,
-  Kravpostvarsel,
-  VarselIPaaberopelsen,
-  VarselOmVederlaget,
-} from '../typer.ts';
+import type { Dokument, Krav, Kravpostvarsel, Svar, VarselIPaaberopelsen } from '../typer.ts';
 
 import {
   KRAVPOSTVARSEL,
@@ -40,7 +34,6 @@ export interface KjentVarsel<V extends VarselMedSted = VarselIPaaberopelsen> {
 export function varseloppslag(brevene: Brevene) {
   const kjente = new Map<string, KjentVarsel<VarselMedSted>>();
   const bytter = new Map<string, { brev: string; fra: string; til: VarselMedSted[] }[]>();
-  const tillegg = new Map<string, VarselOmVederlaget[]>();
   const kravene = new Map<string, string>();
   const bygger = (varsel: VarselMedSted, oppgittI: string, paaberopelsen: string) => {
     if (!kjente.has(varsel.id)) kjente.set(varsel.id, { varsel, oppgittI, paaberopelsen });
@@ -67,7 +60,6 @@ export function varseloppslag(brevene: Brevene) {
       }
       if (u.art === 'viser_til_varsel') {
         for (const v of u.til) bygger(v, d.id, kravene.get(u.gjelder) ?? d.id);
-        tillegg.set(u.gjelder, [...(tillegg.get(u.gjelder) ?? []), ...u.til]);
       }
       const kjent = u.art === 'retting_av_varseldato' && kjente.get(u.varsel);
       if (kjent)
@@ -87,11 +79,6 @@ export function varseloppslag(brevene: Brevene) {
       return kjent ? medDatoen(v, kjent.varsel.henvisning.dato) : v;
     });
   }
-  function henvisninger(k: Krav) {
-    return forPost({
-      varsler: [...(innholdIVederlaget(k).viser_til ?? []), ...(tillegg.get(k.id) ?? [])],
-    });
-  }
   function krav(k: Krav): Krav {
     if (k.spor !== 'vederlag') return k;
     const viserTil = innholdIVederlaget(k).viser_til;
@@ -106,7 +93,13 @@ export function varseloppslag(brevene: Brevene) {
       },
     };
   }
-  return { kjente, forPost, henvisninger, krav };
+  return { kjente, forPost, krav };
+}
+
+// VS-U146 nr. 11 og MM-U79. Et senere bytte får ikke flytte et allerede sendt svar.
+export function varseloppslagVedSvaret(brevene: Brevene, svar: Pick<Svar, 'dokument'>) {
+  const nr = brevene.findIndex((d) => d.id === svar.dokument);
+  return varseloppslag(nr < 0 ? brevene : brevene.slice(0, nr));
 }
 
 export function kravMedVarselendringer(k: Krav, brevene: Brevene): Krav {

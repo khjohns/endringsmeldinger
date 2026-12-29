@@ -83,6 +83,13 @@ export const VEDERLAGET = haerdet({
       : `Hvis ${liste(innsigelser)} ikke fører frem`,
   lagetVilkaar: (innsigelser: readonly Innsigelsen[], heller = false): string =>
     VEDERLAGET.vilkaar(innsigelser.map(VEDERLAGET.innsigelsen), heller),
+  /** Kortformen i «Tilknyttede krav» gjelder bare innsigelsen om et sent varsel. */
+  vilkaarVedSummen: (vilkaar: readonly Innsigelsen[]): string => {
+    const [i] = vilkaar;
+    return i?.art === 'varsel' && (!i.mener || i.mener === 'for_sent')
+      ? `Hvis varselet etter ${punkt(i.hjemmel)} kom i tide`
+      : VEDERLAGET.lagetVilkaar(vilkaar);
+  },
   eksMva: 'eks. mva.',
   /** Beløpet ved navnet på posten i linja under summen (BF-44 U-2). */
   postbeloep: (navn: string, verdi: string) => `${navn} ${verdi}`,

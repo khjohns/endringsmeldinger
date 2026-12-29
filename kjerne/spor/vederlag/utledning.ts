@@ -1,6 +1,6 @@
 import { beloep } from '../../regler/beloep.ts';
 import { resultatAvBeloep } from '../../regler/vederlag.ts';
-import { kravMedVarselendringer, varseloppslag } from '../../format/varselendringer.ts';
+import { varseloppslagVedSvaret, varseloppslag } from '../../format/varselendringer.ts';
 /**
  * Utledningen i vederlagssporet: versjonsreglene for kravpostene, varselet hver kravpost
  * bygger på, og lesereglene i 4.2 som er vederlagets egne (`KONTROLLER_I_VEDERLAGET`, som
@@ -21,6 +21,7 @@ import {
   type Vederlagsvarsel,
   harKrevdTilbud,
   svarenePaaKravpostene,
+  beloepetErAvslaatt,
 } from './format.ts';
 import type {
   Bakover,
@@ -46,6 +47,7 @@ import {
   type Domenehendelse,
   type Standpunkt,
   type Svar,
+  type Vederlagsledd,
   type VarselOmVederlaget,
 } from '../../typer.ts';
 
@@ -86,27 +88,26 @@ function sisteUtgaver(krav: readonly Krav[]) {
 export const sisteUtgaveAvKravposten = (u: Utledning, id: string): Kravpost | undefined =>
   sisteUtgaver(u.spor.vederlag.krav).get(id);
 
-/** MM-U79 og VS-U146 punkt 11. Bruk varslene da byggherren svarte.
- * Beløpsresultatet gjelder bare et oppgitt beløp, aldri tap eller en beregningsregel.
- */
+/** Beløpsresultatet gjelder bare et oppgitt beløp i det valgte leddet, aldri tap eller en beregningsregel. */
+export function beloepsresultatet(svar: Svar, post: Kravpost, ledd: Vederlagsledd) {
+  return ledd.beloep === undefined
+    ? null
+    : resultatAvBeloep(
+        beloep(post.beloep)!,
+        beloep(ledd.beloep)!,
+        false,
+        !beloepetErAvslaatt(svar, post.id, ledd)
+      );
+}
+
+/** MM-U79 og VS-U146 punkt 11. Bruk varslene da byggherren svarte. */
 export function besvarteKravposter(u: Utledning, svar: Svar) {
   const krav = alleKravene(u, 'vederlag').find((k) => k.id === svar.gjelder)!;
-  const brev = brevene(u);
-  const da = kravMedVarselendringer(
-    krav,
-    brev.slice(
-      0,
-      brev.findIndex((d) => d.id === svar.dokument)
-    )
-  );
+  const da = varseloppslagVedSvaret(brevene(u), svar).krav(krav);
   const rader = new Map(svarenePaaKravpostene(svar).map((r) => [r.gjelder, r]));
   return kravposterI(da).map((post) => {
     const rad = rader.get(post.id)!;
-    const tall = rad.ledd[0]!.beloep;
-    const beloepsresultat =
-      tall === undefined
-        ? null
-        : resultatAvBeloep(beloep(post.beloep)!, beloep(tall)!, false, !rad.avslaatt);
+    const beloepsresultat = beloepsresultatet(svar, post, rad.ledd[0]!);
     return { krav: krav.id, post, svar: rad, beloepsresultat };
   });
 }

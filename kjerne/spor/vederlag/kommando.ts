@@ -97,7 +97,8 @@ import type { Utledning } from '../../utledning/typer.ts';
 import {
   hindrerSvarForSeg,
   kravetByggerPaaVarselet,
-  trukneKravSomVarsler,
+  egetVarselEtter3412,
+  varseletForSeg,
   varsleneEtter3412,
   varsleneForVederlagskravet,
   varsleneEtterHjemmelen,
@@ -455,17 +456,7 @@ export function hindrerSvaretPaaVarselet(
   gjelder: string,
   hva: 'Svaret' | 'Revisjonen'
 ): Avvisning | null {
-  const eldre = trukneKravSomVarsler(u).find((k) => k.id === gjelder);
-  const varselet =
-    varseletMedId(u, 'vederlag', gjelder) ??
-    (eldre
-      ? {
-          id: gjelder,
-          art: 'varsel' as const,
-          hjemmel: '34.1.2' as const,
-          dokument: eldre.dokument,
-        }
-      : undefined);
+  const varselet = varseletForSeg(u, 'vederlag', gjelder);
   if (!varselet && staarIEtDokument(u, gjelder)) return varseletIDokument(u, gjelder, hva);
   if (!varselet || !erVederlagsvarselhjemmel(varselet.hjemmel))
     return avvis('INGEN_VARSEL', `${hva} må gjelde et varsel fra totalentreprenøren.`);
@@ -525,9 +516,7 @@ export function varseletSvaretGjelder(
   u: Utledning,
   gjelder: string
 ): Svaretsvarsel<Vederlagsvarselhjemmel> | null {
-  const v = varseletMedId(u, 'vederlag', gjelder);
-  if (!v && trukneKravSomVarsler(u).some((k) => k.id === gjelder))
-    return { id: gjelder, hjemmel: '34.1.2' };
+  const v = varseletForSeg(u, 'vederlag', gjelder);
   return v && erVederlagsvarselhjemmel(v.hjemmel) ? { id: v.id, hjemmel: v.hjemmel } : null;
 }
 
@@ -785,6 +774,12 @@ function varseletIBrevet<H extends Hjemmelen>(
       ...(gjelder ? { gjelder } : {}),
       ...(x.utgifter ? { utgifter: x.utgifter } : {}),
     };
+  // VS-U164: en senere henvisning til samme vederlagskrav gir ikke varselet ny ID.
+  if (hjemmel === '34.1.2' && krav?.spor === 'vederlag') {
+    const eget = egetVarselEtter3412(krav);
+    if (eget) return eget as Lest<H>;
+    return { id: krav.id, hjemmel, henvisning: { ...sted, element: krav.id } };
+  }
   const element = x?.id ?? krav!.id;
   const eget = brukte.filter(
     (v) =>
@@ -1067,7 +1062,8 @@ export function varsleneSomKanVelgesEtter(
 
 /** Kravpostene i `krav` som bygger på varselet `id`, eller kravet når det viser til varselet etter § 34.1.2. */
 const byggerPaa = (u: Utledning, krav: Krav, id: string): string[] => [
-  ...(harVistTil(u, id) ? [krav.id] : []),
+  // Et krav som selv er varselet uten å ha sagt det, har ingen henvisning til seg selv.
+  ...(krav.id !== id && harVistTil(u, id) ? [krav.id] : []),
   ...kravposterI(krav).flatMap((p) => (p.varsler?.some((v) => v.id === id) ? [p.id] : [])),
 ];
 

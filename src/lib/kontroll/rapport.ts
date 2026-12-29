@@ -51,6 +51,10 @@ export const utenSvarteksten = ({ i_dokument }: { i_dokument: IDokument }): stri
 export const FORBEHOLD_OM_FORHOLDET =
   'Svaret gjelder bare dersom forholdet gir grunnlag for kravet.';
 
+const postliste = new Intl.ListFormat('nb-NO');
+export const avslaattOppgjoersform = (poster: string[]) =>
+  `${poster.length === 1 ? 'Oppgjørsformen' : 'Oppgjørsformene'} for ${postliste.format(poster)} er avslått`;
+
 type Svarpost = NonNullable<Koerad['vederlag']['svarposter']>[number];
 
 function postensOppgjoer({ post, betinget_tilbud }: Svarpost, ledd: Vederlagsledd): string {
@@ -63,7 +67,7 @@ function postensOppgjoer({ post, betinget_tilbud }: Svarpost, ledd: Vederlagsled
     case 'avslaatt':
       return betinget_tilbud
         ? `Byggherren krever tilbud for ${post}`
-        : `Oppgjørsformen for ${post} er avslått`;
+        : avslaattOppgjoersform([post]);
     default:
       return `${post} ${oppgjoerstekst(ledd.oppgjoer)}`;
   }

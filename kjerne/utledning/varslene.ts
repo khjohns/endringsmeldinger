@@ -8,12 +8,13 @@ import {
   avvis,
   type Avvisning,
   type Kravspor,
+  type Spor,
   type Dokument,
   type Krav,
   type VarselOmVederlaget,
   VARSELSPOR,
 } from '../typer.ts';
-import { beggeDelene, sendtEtter } from './bortfallet.ts';
+import { beggeDelene, sendtEtter, varseletMedId } from './bortfallet.ts';
 import { datoenDetBleSendt } from './dagene.ts';
 import type { Enkeltvarselhjemmel, LestVarsel, Sporutledning, Utledning } from './typer.ts';
 
@@ -59,6 +60,13 @@ interface VarseletEtter3412 {
   dato: string;
 }
 
+/** VS-U164: den uttrykkelige henvisningen når vederlagskravet selv varsler. */
+export const egetVarselEtter3412 = (krav: Krav) =>
+  innholdIVederlaget(krav).viser_til?.find((v) => erKravetSelv(v, krav.dokument));
+
+/** Ved et eget svar på et trukket krav peker standpunktet på kravet. Første innsigelse følger varsel-ID-en. */
+export const varselIdIKravet = (krav: Krav): string => egetVarselEtter3412(krav)?.id ?? krav.id;
+
 /** Et brev kan ha et eget varsel-ID for bestemmelsen. I et dokument er id allerede varselets ID (VS-U146 punkt 8). */
 export const varselIdEtter3412 = (v: VarseletEtter3412): string =>
   v.kilde === 'dokument' ? v.id : (v.varsel ?? v.id);
@@ -102,7 +110,7 @@ export function varsleneEtter3412(
     }
     for (const k of d.krav) {
       if (etterKravet || k.spor !== 'vederlag') continue;
-      const eget = innholdIVederlaget(k).viser_til?.find((v) => erKravetSelv(v, d.id));
+      const eget = egetVarselEtter3412(k);
       if (eget) egne.set(eget.id, k.id);
       if (!staar(k.id)) continue;
       etterKravet = k.id === krav;
@@ -140,11 +148,19 @@ export const varseletEtter3412 = (
 export function trukneKravSomVarsler(u: Utledning): Krav[] {
   const brevene = [...dokumenterI(u.journal)];
   return u.bortfalt.vederlag.krav.filter((k) => {
-    if (innholdIVederlaget(k).viser_til?.some((v) => erKravetSelv(v, k.dokument))) return true;
+    if (egetVarselEtter3412(k)) return true;
     const med = medIKravet(u, k);
     const tilOgMed = brevene.slice(0, brevene.findIndex((d) => d.id === k.dokument) + 1);
     return varseletEtter3412(tilOgMed, med)?.id === k.id;
   });
+}
+
+/** VS-U146 punkt 16: varselet et eget svar gjelder, også når det står i et trukket vederlagskrav. */
+export function varseletForSeg(u: Utledning, spor: Spor, id: string): LestVarsel | undefined {
+  const v = varseletMedId(u, spor, id);
+  if (v || spor !== 'vederlag') return v;
+  const krav = trukneKravSomVarsler(u).find((k) => k.id === id);
+  return krav && { id, art: 'varsel', hjemmel: '34.1.2', dokument: krav.dokument };
 }
 
 /** Varselet en påberopelse etter hjemmelen gjelder i et nytt svar (#766). */

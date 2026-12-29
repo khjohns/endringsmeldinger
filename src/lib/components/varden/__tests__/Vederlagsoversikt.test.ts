@@ -11,6 +11,19 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/sve
 import { minnebane } from '#kjerne/tester/bane.ts';
 import { kjoer, type Forloep } from '#kjerne/tester/kjoerer.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
+import { vederlagskrav } from '#kjerne/tester/brevsak.ts';
+import {
+  DELVIS,
+  FAST,
+  FULLT,
+  REGNING,
+  forhold,
+  svarVederlag,
+  svikt,
+} from '#kjerne/tester/omleggingsforloep.ts';
+import { betegnelse } from '#kjerne/utledning/visning.ts';
+import KravetOgSvaret from '../KravetOgSvaret.svelte';
+import TilknyttedeKrav from '../TilknyttedeKrav.svelte';
 import { START } from '#kjerne/tester/brukerforloep.ts';
 import { testklokke } from '#kjerne/tester/testmiljoe.ts';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
@@ -92,6 +105,91 @@ const medTabellen =
           : a
       ) ?? null,
   });
+
+describe('Hovedleddet etter punkt 34.1.2 (OV-U155, VS-U164, #3631)', () => {
+  function kortene(u: Utledning) {
+    const alle = brevene(u);
+    const k = kravetOgSvaretI(u)!;
+    const kort = render(KravetOgSvaret, { k, u, alle }).container;
+    const tilknyttet = render(TilknyttedeKrav, {
+      u,
+      brev: alle,
+      betegnelser: {
+        forhold: betegnelse(u, 'forhold'),
+        vederlag: betegnelse(u, 'vederlag'),
+        frist: betegnelse(u, 'frist'),
+      },
+    }).container;
+    return { k, kort, tilknyttet };
+  }
+
+  it.each([
+    { tap: 20000, ellers: FULLT, beloep: '125 000 kr', delvis: false },
+    { tap: 0, ellers: DELVIS, beloep: '100 000 kr', delvis: true },
+    { tap: undefined, ellers: DELVIS, beloep: '100 000 kr', delvis: true },
+  ])(
+    'viser beløp og vurdering for samme ledd når byggherren oppgir $tap ved tap',
+    ({ tap, ellers, beloep, delvis }) => {
+      const s = svikt();
+      forhold(s, { resultat: 'godkjent' });
+      s.send('TE', vederlagskrav([FAST]));
+      svarVederlag(
+        s,
+        { P1: { ...ellers, ...(tap === undefined ? {} : { hvis_for_sent: tap }) } },
+        { hovedkrav_varslet_i_tide: false }
+      );
+      const { kort, tilknyttet } = kortene(s.u());
+      expect(tilknyttet).toHaveTextContent('Hvis varselet etter punkt 34.1.2 kom i tide ' + beloep);
+      const rad = within(kort).getByText('P1 Fundament', { selector: 'dt' }).closest('div');
+      expect(rad).toHaveTextContent(beloep);
+      if (delvis) expect(rad).toHaveTextContent('Delvis godkjent av 125 000 kr');
+      else expect(rad).not.toHaveTextContent('Delvis godkjent');
+    }
+  );
+
+  it('viser en ubetinget sum når bare posten uten beløp kan gå tapt', () => {
+    const s = svikt();
+    forhold(s, { resultat: 'godkjent' });
+    s.send('TE', vederlagskrav([REGNING, FAST]));
+    svarVederlag(
+      s,
+      {
+        P1: { aksepterer: true, varslet_i_tide: true },
+        P2: { ...DELVIS, hvis_for_sent: 'gjelder_ikke' },
+      },
+      { hovedkrav_varslet_i_tide: false }
+    );
+    const { k, kort, tilknyttet } = kortene(s.u());
+    expect(k.godkjent).toBe(100000);
+    expect(k.vilkaar).toEqual([]);
+    expect(kort).toHaveTextContent('Innsigelsen gjelder ikke P2');
+    expect(kort).not.toHaveTextContent(/Hvis innsigelsen om at varselet etter punkt 34.1.2/i);
+    expect(tilknyttet).toHaveTextContent('100 000 kr');
+    expect(tilknyttet).not.toHaveTextContent('Hvis varselet etter punkt 34.1.2 kom i tide');
+  });
+
+  it.each([
+    ['mangler', 'mangler'],
+    ['for_sent_og_mangler', 'mangler og uansett kom for sent'],
+  ])('viser «%s» ved summen når ett av to beløp er betinget', (mener, ordlyd) => {
+    const s = svikt();
+    forhold(s, { resultat: 'godkjent' });
+    s.send('TE', vederlagskrav([FAST, { ...FAST, beskrivelse: 'Vegg' }]));
+    svarVederlag(
+      s,
+      { P1: FULLT, P2: { ...DELVIS, hvis_for_sent: 'gjelder_ikke' } },
+      { hovedkrav_varslet_i_tide: false, mener_om_varselet: mener }
+    );
+    const { k, kort, tilknyttet } = kortene(s.u());
+    expect(k.godkjent).toBe(225000);
+    for (const visning of [kort, tilknyttet]) {
+      expect(visning).toHaveTextContent('225 000 kr');
+      expect(visning).toHaveTextContent(
+        'innsigelsen om at varselet etter punkt 34.1.2 ' + ordlyd + ' ikke fører frem'
+      );
+    }
+  });
+});
 
 describe('Kravet og svaret, lest av kjernen (BF-44)', () => {
   it('BF-48 brev 4 har bare innsigelsen etter punkt 34.1.3 for P2 (VS-U146, #3631)', async () => {
@@ -473,6 +571,11 @@ describe('Siden for vederlaget (BF-44, oppsett B)', () => {
     const saerskilt = liste.getByText(
       'Varselet etter pkt. 34.1.3 for P2 Den særskilte kravposten i bevis-saken, brev 3'
     );
+    // Begrensningen etter 34.1.3 er en del av hovedleddet (VS-U165).
+    const rad = liste
+      .getByText('P2 Den særskilte kravposten i bevis-saken', { selector: 'dt' })
+      .closest('div');
+    expect(rad).toHaveTextContent('10 000 kr Delvis godkjent av 40 000 kr');
     expect(saerskilt.nextElementSibling).toHaveTextContent('For sent');
     expect(saerskilt.nextElementSibling?.nextElementSibling).toHaveTextContent(
       'Begrenset til 10 000 kr'

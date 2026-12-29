@@ -409,6 +409,70 @@ describe('innsigelsen etter punkt 34.1.3 uten fast beløp (VS-U153, VS-U160)', (
   });
 });
 
+it.each([false, true])(
+  'ett avslag på justeringen når byggherren vil bruke kontraktens enhetspriser, varslet i tide: %s (G7 a, VS-U158)',
+  (iTide) => {
+    const s = medKrav(justert);
+    const posten = {
+      aksepterer: false,
+      oensket_oppgjoersform: 'enhetspriser',
+      hvis_kravets_form: true,
+      godtar_justering: false,
+      varslet_i_tide: iTide,
+    };
+    const svar = { ...vederlagssvar(s, { P1: posten }), spor: 'vederlag' as const };
+    const kommando = { type: 'brev', svar: [svar] };
+    const utkast = vederlagsutkastet(svar, s.u(), KJERNE.regler);
+    const t = teksten(s, kommando);
+    s.send('BH', kommando);
+    expect(ledd(s)[0]!.map((l) => l.foererFram)).toEqual(
+      iTide ? [[]] : [['avslag', '34.3.3'], ['34.3.3'], []]
+    );
+    expect(t).not.toContain('* Kontraktens enhetspriser hvis avslaget på oppgjørsformen');
+    if (!iTide) {
+      const id = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id;
+      expect(
+        utkast.standpunkter.find((x) => x.art === 'rettidighet' && x.hjemmel === '34.3.3')
+          ?.forutsetninger
+      ).toEqual([{ oppgjoersform: id }]);
+      expect(t).toContain(
+        'Innsigelsen har bare betydning hvis avslaget på justeringen av enhetsprisene ikke fører frem.'
+      );
+    }
+    const kontroll = medKrav(justert);
+    kontroll.send(
+      'BH',
+      brev(kontroll, { P1: { aksepterer: true, godtar_justering: false, varslet_i_tide: iTide } })
+    );
+    expect(ledd(s)).toEqual(ledd(kontroll));
+  }
+);
+
+it('leser også et sendt svar med samme avslag ført to ganger (MM-U79, G7 a)', () => {
+  const s = medKrav(justert);
+  const rad = s.send(
+    'BH',
+    brev(s, {
+      P1: {
+        aksepterer: false,
+        oensket_oppgjoersform: 'enhetspriser',
+        hvis_kravets_form: true,
+        godtar_justering: false,
+        varslet_i_tide: false,
+      },
+    })
+  );
+  const [svar] = rad.data.svar as { standpunkter: Data[] }[];
+  const bel = svar!.standpunkter.find((p) => p.art === 'beloep')!;
+  expect(bel.rekkefolge).toEqual(['avslag', '34.3.3']);
+  bel.rekkefolge = ['annen', 'avslag', '34.3.3'];
+  expect(s.u().forstaatt).toBe(true);
+  expect(ledd(s)[0]![0]!.oppgjoer).toEqual({ form: 'enhetspriser' });
+  expect(vilkaar(s)).toContainEqual(['34.3.3', ['avslag']]);
+  bel.rekkefolge = ['annen', '34.3.3'];
+  expect(s.u().forstaatt).toBe(false);
+});
+
 it('avviser enhetspriser uten justering når det ikke er sagt hva som gjelder hvis prisene justeres (G7 a)', () => {
   const s = medKrav(justert);
   const svar = (v: Data) =>

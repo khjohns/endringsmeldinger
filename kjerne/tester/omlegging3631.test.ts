@@ -1322,3 +1322,59 @@ it('oppslag i steg 2 beholder begge frivillige varsler ved innsigelse (VS-U167)'
     { varsel: b!.varsel },
   ]);
 });
+
+describe('svarbrev med to tidligere innsigelser etter punkt 34.1.2 (VS-U146 punkt 13, VS-U164)', () => {
+  it.each([
+    [true, true],
+    [true, false],
+    [false, true],
+    [false, false],
+  ])('uttrykkelig henvisning %s, frafall %s', (henviser, frafall) => {
+    const s = svikt();
+    const tidligere = [1, 2].map(() => {
+      const rad = s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
+      const id = (rad.data.utsagn as { id: string }[])[0]!.id;
+      s.send('BH', {
+        type: 'brev',
+        svar: [svar('vederlag', id, { varslet_i_tide: false }, {}, null)],
+      });
+      return { varsel: id };
+    });
+    s.send('TE', vederlagskrav([FAST], henviser ? { viser_til: tidligere } : {}));
+    const brev = tekst(svarVederlag(s, { P1: DELVIS }, { hovedkrav_varslet_i_tide: frafall }));
+    for (const [varsel, innsigelse] of [
+      [3, 4],
+      [5, 6],
+    ] as const) {
+      expect.soft(brev).toContain(varsel + '. oktober 2026');
+      expect.soft(brev).toContain(innsigelse + '. oktober 2026');
+    }
+    expect(brev.includes('gir opp')).toBe(frafall);
+  });
+});
+it.each([false, true])('kontroll rettet dokumentdato %s', (rett) => {
+  const s = svikt();
+  const v = dokument(s, '34.1.2', '2026-10-01');
+  s.send('TE', vederlagskrav([FAST], { viser_til: [v] }));
+  const sb = svarVederlag(s, { P1: DELVIS }, { hovedkrav_varslet_i_tide: false });
+  const sendt = tekst(sb);
+  if (rett) s.send('TE', { type: 'retting_av_varseldato', varsel: v.varsel, til: '2026-09-29' });
+  const nytt = tekst(godta(s));
+  expect(tekst(sb)).toBe(sendt);
+  expect(sendt).toContain('1. oktober 2026');
+  expect(nytt).toContain(rett ? '29. september 2026' : '1. oktober 2026');
+});
+
+describe('første innsigelse mot to varsler etter punkt 34.1.2 (VS-U146 punkt 12, VS-U164)', () => {
+  it.each([true, false])('uttrykkelig henvisning %s', (henviser) => {
+    const s = svikt();
+    const tidligere = [1, 2].map(() => {
+      const rad = s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
+      return { varsel: (rad.data.utsagn as { id: string }[])[0]!.id };
+    });
+    s.send('TE', vederlagskrav([FAST], henviser ? { viser_til: tidligere } : {}));
+    const brev = tekst(svarVederlag(s, { P1: DELVIS }, { hovedkrav_varslet_i_tide: false }));
+    expect(brev).toContain('3. oktober 2026');
+    expect(brev).toContain('4. oktober 2026');
+  });
+});

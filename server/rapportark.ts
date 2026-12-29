@@ -25,6 +25,7 @@ import type {
 import { harVarselEllerKrav, type IDokument } from '../kjerne/utledning/visning.ts';
 import {
   AVSLAGET_GODTATT,
+  avslaattOppgjoersform,
   FORBEHOLD_OM_FORHOLDET,
   posteneMedVilkaar,
   bestridtOmVederlaget,
@@ -137,6 +138,16 @@ function svarcelleneIVederlaget(v: Koerad['vederlag']): Pick<Kravraden, 'svar' |
       if (v.svar_betinget === 'avvist') forklaring.push(RESULTAT.avslaatt);
       forklaring.push(FORBEHOLD_OM_FORHOLDET);
     }
+    if (!forklaring.length) {
+      forklaring.push(
+        lag.venter_paa_tilbud && lag.beloep === null && !lag.antall_uten_fast_beloep
+          ? 'Tilbud kreves'
+          : RESULTAT[lag.resultat]
+      );
+    }
+    // Når svaret er delt etter vilkår, er avslaget allerede med på linjen for posten.
+    if (!linjer && lag.avslaatt_oppgjoersform)
+      forklaring.push(avslaattOppgjoersform(lag.avslaatt_oppgjoersform));
     const ukjent = [
       ukjentBeloep(lag.antall_uten_fast_beloep, lag.venter_paa_tilbud),
       lag.avslaatt_justering && `Enhetspriser for ${oppregning(lag.avslaatt_justering)}`,
@@ -145,11 +156,7 @@ function svarcelleneIVederlaget(v: Koerad['vederlag']): Pick<Kravraden, 'svar' |
       lag.betinget_tilbud && `Tilbud for ${oppregning(lag.betinget_tilbud)}`,
     ].filter((s): s is string => !!s);
     return {
-      resultat: forklaring.length
-        ? forklaring.join('\n')
-        : lag.venter_paa_tilbud && lag.beloep === null && !lag.antall_uten_fast_beloep
-          ? 'Tilbud kreves'
-          : RESULTAT[lag.resultat],
+      resultat: forklaring.join('\n'),
       kroner: lag.beloep,
       dager: null,
       ukjent: liste(ukjent) || null,

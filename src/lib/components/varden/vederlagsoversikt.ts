@@ -2,9 +2,8 @@
  * på hver post. Tabellen og unntakene står slik de ble sendt (MM-U79, #3631).
  */
 import { medMellomrom, tekstenILeddene } from '#kjerne/innganger/blankett.ts';
-import { beloep, tilTall, type Oere } from '#kjerne/regler/beloep.ts';
+import { tilTall, type Oere } from '#kjerne/regler/beloep.ts';
 import {
-  standpunkteneMedVilkaar,
   type Standpunktsvilkaar,
   erKravetSelv,
   kravposterI,
@@ -12,7 +11,6 @@ import {
   stedetForVarselet,
 } from '#kjerne/spor/vederlag/format.ts';
 import {
-  hovedleddet,
   posteneIOversikten,
   postenISvaret,
   staarIOppgjoersformen,
@@ -27,6 +25,7 @@ import type {
 import {
   alleKravene,
   grunnerFraForholdet,
+  oversiktenISvaret,
   slikDenVises,
   tilstandenIVederlaget,
   varsleneForVederlagskravet,
@@ -47,6 +46,7 @@ export interface Posten extends Pick<Tilstand, 'tilstand' | 'besvart'> {
   oppgjoersform?: Oppgjoersform;
   krevd: number | null;
   godkjent: number | null;
+  beloepsresultat: NonNullable<Tilstand['besvart']>['beloepsresultat'];
   kravpost: Kravpost;
   innsigelser: 'beregningsregel'[];
   utenHovedinnsigelsen: boolean;
@@ -144,16 +144,10 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
   const liste: Standpunktliste = { grunner: [], standpunkter: [] };
   const merknader: KravetOgSvaret['merknader'] = [];
   const oversikten = svarbrev && oversiktenI(svarbrev);
-  const vilkaar =
-    svar?.standpunkter.flatMap((x): Innsigelsen[] =>
-      x.art === 'rettidighet' && x.hjemmel === '34.1.2' && !x.iTide
-        ? [{ art: 'varsel', hjemmel: x.hjemmel, mener: x.mener }]
-        : []
-    ) ?? [];
+  const utfall = svar && oversiktenISvaret(svar, tilstander);
   const poster = posteneIOversikten(krav).map((p): Posten => {
     const { tilstand, besvart } = tilstander.find((t) => t.post.id === p.kravpost.id)!;
-    const rad = svar && besvart?.krav === krav.id ? besvart.svar : null;
-    const linje = rad && hovedleddet(rad, vilkaar.length > 0);
+    const linje = utfall?.poster.find((x) => x.gjelder === p.kravpost.id);
     const staarIgjen = linje?.unntak[0]?.oppgjoer?.staar_igjen;
     return {
       post: p.post,
@@ -165,7 +159,8 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
       tilstand,
       staarIgjen,
       godkjent: linje?.hoved.beloep ?? null,
-      innsigelser: rad?.ledd[0]?.foererFram.includes('annen') ? ['beregningsregel'] : [],
+      beloepsresultat: linje?.beloepsresultat ?? null,
+      innsigelser: linje?.hoved.foererFram.includes('annen') ? ['beregningsregel'] : [],
       utenHovedinnsigelsen: linje?.unntatt ?? false,
       // Det som står igjen, har egen tekst i kortet (VS-U164).
       unntak: unntakene(svarbrev, p.post).filter(
@@ -173,15 +168,14 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
       ),
     };
   });
-  const tall = poster.flatMap((p) => (p.godkjent === null ? [] : [beloep(p.godkjent)!]));
   const ut: KravetOgSvaret = {
     kravbrev,
     svarbrev,
     krevd: samlet > 0n ? tilTall(samlet) : null,
-    godkjent: tall.length ? tilTall(tall.reduce((a, b) => a + b, 0n)) : null,
+    godkjent: utfall?.godkjent ?? null,
     poster,
     liste,
-    vilkaar,
+    vilkaar: utfall?.vilkaar.map(innsigelsenFor) ?? [],
     merknader,
     trukket: tilstander
       .filter((t) => t.tilstand === 'trukket' && !poster.some((p) => p.kravpost.id === t.post.id))
@@ -190,7 +184,7 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
     postradene: oversikten?.postradene ?? [],
     forbehold: !!svar && !!svarbrev && medForbehold(u, svar, svarbrev),
   };
-  if (!svar || !svarbrev) return ut;
+  if (!svar || !svarbrev || !utfall) return ut;
 
   const grunnlag = u.svar[svar.id]?.forholdssvaret;
   const g = grunnlag && u.svar[grunnlag]?.svar;
@@ -209,14 +203,14 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
         standpunkt.art === 'rettidighet' ? varselbrevVedSvaret(u, svar, standpunkt, alle) : null,
       vilkaar: vilkaar.length ? { vilkaar, heller: false } : undefined,
     });
-  const punkter = standpunkteneMedVilkaar(svar);
+  const punkter = utfall.standpunkter;
   for (const { x } of punkter) if (postenISvaret(x) === undefined) leggTil(x);
   for (const post of poster) {
     for (const { x, foran } of punkter) {
       if (postenISvaret(x) !== post.kravpost.id || staarIOppgjoersformen(x, svar.standpunkter))
         continue;
       if (x.art === 'beloep') {
-        if (post.besvart?.beloepsresultat) leggTil(x);
+        if (post.beloepsresultat) leggTil(x);
         continue;
       }
       if (x.art === 'rettidighet' && x.hjemmel === '34.4') {

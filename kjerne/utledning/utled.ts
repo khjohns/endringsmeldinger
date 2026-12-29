@@ -18,7 +18,7 @@
  * ukjent, er saken ikke forstått, og ingenting utledes (MM-U2, 2.7 regel 1).
  */
 
-import { varseloppslag, kravMedVarselendringer } from '../format/varselendringer.ts';
+import { varseloppslagVedSvaret, kravMedVarselendringer } from '../format/varselendringer.ts';
 import { iEndringsordren } from '../format/brevet.ts';
 import { registrertDato } from '../format/leser.ts';
 import { Uforstaatt } from '../format/skjema.ts';
@@ -63,7 +63,7 @@ import {
 } from '../spor/vederlag/format.ts';
 import { elementetMedVarselet } from './varselendringer.ts';
 import { avvikIFoersteInnsigelse } from './innsigelser.ts';
-import { varselIdEtter3412, varsleneEtter3412 } from './varslene.ts';
+import { varselIdIKravet, varselIdEtter3412, varsleneEtter3412 } from './varslene.ts';
 import {
   kontrollerHenvisningene,
   kontrollerHenvisningeneTilSvar,
@@ -518,13 +518,9 @@ function utledSporene(
   if (staar.vederlag.gjeldendeKrav)
     staar.vederlag.gjeldendeKrav = kravMedVarselendringer(staar.vederlag.gjeldendeKrav, brevene);
   const varsleneISvaret = (s: Svar): VarseletVedSvaret[] => {
-    const foer = brevene.slice(
-      0,
-      brevene.findIndex((d) => d.id === s.dokument)
-    );
     const opprinnelig =
       s.spor === 'vederlag' && !svaretGjelderEtVarsel(s) ? alleKrav.get(s.gjelder) : undefined;
-    const oppslag = varseloppslag(foer);
+    const oppslag = varseloppslagVedSvaret(brevene, s);
     const krav = opprinnelig ? oppslag.krav(opprinnelig) : undefined;
     const datoer = sisteKunnskapsdatoer(kunnskapsopplysninger.filter((o) => bakover(s.id, o.id)));
     const iKravpostene = krav ? varsleneForKravpostene(krav) : [];
@@ -541,6 +537,10 @@ function utledSporene(
       }
       if (v.hjemmel === '34.1.2' && krav)
         return etter3412Ved(s).map((x) => ({ ...v, varsel: x.id, varselId: varselIdEtter3412(x) }));
+      if (v.hjemmel === '34.1.2') {
+        const trukket = alleKrav.get(v.varsel);
+        if (trukket) return [{ ...v, varselId: varselIdIKravet(trukket) }];
+      }
       const post = poster.find((p) => p.id === v.post);
       const alle = post?.varsler?.filter((x) => x.hjemmel === v.hjemmel);
       return alle?.length ? alle.map((x) => ({ ...v, varsel: x.id })) : [v];

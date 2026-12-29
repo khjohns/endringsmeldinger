@@ -648,7 +648,7 @@
   /** Det første feltet i kravposten. */
   const foersteFeltet = (p: Kravpost) => {
     const felt = innsigelsen
-      ? 'gjelderikke'
+      ? 'unntak'
       : p.saerskilt
         ? 'saerskilt'
         : p.oppgjoersform
@@ -705,14 +705,11 @@
   {#snippet spoersmaal(feil, begrunnelse)}
     <!-- Det byggherren godkjenner for kravposten hvis innsigelsen etter punkt 34.1.2 fører frem. -->
     {#snippet hvisForSentfeltet(p: Kravpost, v: Postvalg)}
+      {@const id = foersteFeltet(p)}
       {#if v.gjelderIkke || (harBeloep(v, p) ? v.hvisForSent : v.staarIgjen) || aapneUnntak.includes(p.id)}
         <div class="felt">
           <label class="avkrysning">
-            <input
-              type="checkbox"
-              id={`${uid}-gjelderikke-${p.betegnelse}`}
-              bind:checked={v.gjelderIkke}
-            />
+            <input type="checkbox" {id} bind:checked={v.gjelderIkke} />
             <span>{SKJEMA.gjelderIkkePosten}</span>
           </label>
           {#if v.gjelderIkke}
@@ -744,6 +741,7 @@
         <div class="unntak">
           <span>{SKJEMA.linjeHvisForSent('tapt', null)}.</span>
           <Knapp
+            {id}
             variant="lenke"
             iFlukt
             onclick={async () => {

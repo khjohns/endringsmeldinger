@@ -107,12 +107,12 @@ const standpunktrad = haerdet(
           standpunkt: s.godtar ? 'Godtatt' : 'Bestridt',
         };
       case 'beloep': {
-        if (!post || post.godkjent === null || post.godkjent !== s.godkjent) return null;
+        if (!post || post.godkjent === null) return null;
         return {
           tema: post.navn,
-          standpunkt: kroner(s.godkjent),
+          standpunkt: kroner(post.godkjent),
           merknad:
-            post.besvart?.beloepsresultat === 'delvis_godkjent'
+            post.beloepsresultat === 'delvis_godkjent'
               ? `Delvis godkjent av ${kroner(post.krevd!)}`
               : undefined,
         };

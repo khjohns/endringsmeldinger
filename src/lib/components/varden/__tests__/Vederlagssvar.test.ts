@@ -239,8 +239,8 @@ describe('det som mangler, er det kjernen sier er påkrevd og ubesvart (#2025)',
     expect(felt.value).toBe('12345678901234567');
   });
 
-  it('«Ferdig» på en besvart kravpost åpner neste ubesvarte kravpost (#2862)', async () => {
-    const journal = skrevet(svikt.slice(0, -1), 'TE', {
+  const toKravposter = () =>
+    skrevet(svikt.slice(0, -1), 'TE', {
       type: 'krav',
       spor: 'vederlag',
       innhold: {
@@ -251,28 +251,45 @@ describe('det som mangler, er det kjernen sier er påkrevd og ubesvart (#2025)',
       },
       utdypning: 'Tilbud om pumping og peling.',
     });
-    await svarskjemaet(journal);
-    await radio(/^Fast sum/);
-    await radio('Hele');
+
+  it.each(['ubesvart', 'Ingen innsigelse'])(
+    '«Ferdig» på en besvart kravpost åpner neste ubesvarte kravpost med varselet %s (#2862)',
+    async (varsel) => {
+      await svarskjemaet(toKravposter());
+      if (varsel !== 'ubesvart') await radio(varsel);
+      await godkjennHele();
+      await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+      const formen = screen.getByRole('group', { name: /oppgjørsform/i });
+      expect(formen.closest('li')?.textContent).toMatch(/P2\s+Peling/);
+      expect(formen).toBeVisible();
+      expect(formen).toHaveFocus();
+    }
+  );
+
+  it('P2 får fokus på «Endre» etter «Ferdig» og på avkrysningen når unntaket er åpent (#2862, VS-U169)', async () => {
+    await svarskjemaet(toKravposter());
+    await radio('Varselet kom for sent');
+    await godkjennHele();
+    const ferdig = screen.getByRole('button', { name: 'Ferdig' });
+    ferdig.focus();
+    await fireEvent.click(ferdig);
+    const p2 = screen.getByRole('group', { name: /oppgjørsform/i }).closest('li')!;
+    expect(p2.textContent).toMatch(/P2\s+Peling/);
+    const endre = within(p2).getByRole('button', { name: 'Endre' });
+    expect(endre).toBeVisible();
+    expect(endre).toHaveFocus();
+
+    await fireEvent.click(endre);
+    expect(screen.getByLabelText(/^Beløpet du godkjenner hvis innsigelsen/)).toHaveFocus();
     await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
-    const formen = screen.getAllByRole('group', { name: /oppgjørsform/i }).at(-1)!;
-    expect(formen.closest('li')?.textContent).toMatch(/P2\s+Peling/);
-    expect(document.activeElement).toBe(formen);
+    await fireEvent.click(screen.getByRole('button', { name: 'Svar på P2' }));
+    const unntak = screen.getByRole('checkbox', { name: /gjelder ikke kravposten/ });
+    expect(unntak).toBeVisible();
+    expect(unntak).toHaveFocus();
   });
 
   it('lenken til en lukket kravpost åpner den og fokuserer valggruppen (#2183)', async () => {
-    const journal = skrevet(svikt.slice(0, -1), 'TE', {
-      type: 'krav',
-      spor: 'vederlag',
-      innhold: {
-        kravposter: [
-          { beskrivelse: 'Pumping', oppgjoersform: 'tilbud', beloep: 250000 },
-          { beskrivelse: 'Peling', oppgjoersform: 'tilbud', beloep: 100000 },
-        ],
-      },
-      utdypning: 'Tilbud om pumping og peling.',
-    });
-    await svarskjemaet(journal);
+    await svarskjemaet(toKravposter());
     await seBrevet();
     const lenke = screen.getByRole('link', { name: /^P2: Velg oppgjørsformen/ });
     const id = lenke.getAttribute('href')!.slice(1);

@@ -88,7 +88,12 @@ import { svaretPaaForholdet } from '../utledning/gjeldende.ts';
 import { paaberopelseFor } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { oversettSvarene } from '../utledning/oversettelsen.ts';
-import { varsleneEtter3412, varseletFoerBrevet } from '../utledning/varslene.ts';
+import {
+  varselIdEtter3412,
+  varsleneEtter3412,
+  varsleneForVederlagskravet,
+  varseletFoerBrevet,
+} from '../utledning/varslene.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import type { Kjerne } from '../versjon.ts';
 import {
@@ -374,16 +379,28 @@ function varsletFoer(d: Dokument, u: Utledning): Saken['varsletFoer'] {
   const har = (spor: Spor) => d.krav.some((k) => k.spor === spor);
   const etter334 = har('frist') ? varseletFoerBrevet(u, '33.4') : undefined;
   if (etter334 !== undefined) ut['33.4'] = etter334;
-  if (har('vederlag')) {
-    const varsler = varsleneEtter3412([...dokumenterI(u.journal), d], (id) => !u.bortfall[id]);
+  // Svaret gjelder akkurat denne kravversjonen, også etter et kort brev (VS-U163–164).
+  const svar = d.svar.find((s) => s.spor === 'vederlag' && !svaretGjelderEtVarsel(s));
+  const krav = svar && alleKravene(u, 'vederlag').find((k) => k.id === svar.gjelder);
+  const varsler = krav
+    ? varsleneForVederlagskravet(u, krav)
+    : har('vederlag')
+      ? varsleneEtter3412([...dokumenterI(u.journal), d], (id) => !u.bortfall[id])
+      : undefined;
+  if (varsler)
     ut['34.1.2'] = varsler.map((v) => ({
-      id: v.id,
+      id: varselIdEtter3412(v),
+      hjemmel: '34.1.2',
       henvisning: {
-        ...(v.kilde === 'dokument' ? { dokument: v.dokument } : { hendelse: v.dokument }),
+        ...(v.kilde === 'dokument'
+          ? { dokument: v.dokument, element: v.varsel }
+          : {
+              hendelse: v.dokument,
+              element: v.dokument === (krav?.dokument ?? d.id) ? undefined : v.id,
+            }),
         dato: v.dato,
       },
     }));
-  }
   return ut;
 }
 
@@ -1231,7 +1248,7 @@ function brevtekstFor(
           Object.entries(iSporet(SKRIVING, s.spor).varseletISvaret?.(s, u) ?? {})
         )
       ),
-      // Varslene for sporene brevet har krav i, som kravteksten viser til.
+      // Varslene kravet eller svaret bygger på.
       varsletFoer: varsletFoer(ny.dokument, u),
       paaberopelse:
         ny.dokument.krav.find((k) => k.spor === 'forhold') ?? u.spor.forhold.gjeldendeKrav,

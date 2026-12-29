@@ -40,6 +40,8 @@ import {
   type Standpunktsart,
   type Svar,
   type VarselOmVederlaget,
+  type Utregningsrad,
+  type Vederlagsledd,
   type Vederlagsutregning,
   type Vederlagsvilkaar,
   VEDERLAGSVILKAAR,
@@ -491,6 +493,31 @@ export function oppgjoeretIKravpostene(
   });
 }
 
+export function harTapsledd(svar: Utregningsrad) {
+  return svar.ledd[0]!.foererFram.includes('34.1.2');
+}
+
+/** MM-U79 og #3631. Oversikten viser det første leddet som ikke forutsetter tap. */
+export function hovedleddet(svar: Utregningsrad, medInnsigelse: boolean) {
+  const vedTap = harTapsledd(svar);
+  const hoved = svar.ledd[vedTap ? 1 : 0]!;
+  const unntak = svar.ledd.filter((l) => l !== hoved && l.oppgjoer?.form !== 'tapt');
+  return { unntatt: medInnsigelse && !vedTap, hoved, unntak };
+}
+
+/** EO-U73: et uttrykkelig standpunkt om at posten skal bli null er ikke et avslag. */
+export function beloepetErAvslaatt(
+  svar: Pick<Svar, 'standpunkter'>,
+  gjelder: string,
+  ledd: Vederlagsledd
+) {
+  return (
+    ledd.beloep === 0 &&
+    (ledd.foererFram.length > 0 ||
+      !svar.standpunkter.some((s) => s.art === 'beloep' && s.gjelder === gjelder && s.blirNull))
+  );
+}
+
 export function svarenePaaKravpostene(
   svar: Pick<Svar, 'standpunkter' | 'utregning'>,
   post?: string
@@ -504,14 +531,8 @@ export function svarenePaaKravpostene(
         erInnsigelseIVederlaget(s) &&
         (s.hjemmel === '34.1.2' ? foerste.foererFram.includes('34.1.2') : s.gjelder === gjelder)
     );
-    // EO-U73: at posten skal bli null er ikke et avslag.
-    const blirNull = svar.standpunkter.some(
-      (s) => s.art === 'beloep' && s.gjelder === gjelder && s.blirNull
-    );
     const avslaatt =
-      !venter &&
-      (girIkkeOppgjoer(foerste.oppgjoer) ||
-        (foerste.beloep === 0 && (!blirNull || foerste.foererFram.length > 0)));
+      !venter && (girIkkeOppgjoer(foerste.oppgjoer) || beloepetErAvslaatt(svar, gjelder, foerste));
     return { gjelder, ledd, innsigelser, tapt, venter, avslaatt, godtatt };
   });
 }
@@ -836,8 +857,11 @@ export type Standpunktsvilkaar = {
  * MM-U79, OV-U155, LV-U107. Les vilkårene foran standpunktet fra postens ledd.
  * Et eget svar på et varsel har ingen utregning. Der står standpunktene i brevets rekkefølge.
  */
-export function standpunkteneMedVilkaar(svar: Pick<Svar, 'standpunkter' | 'utregning'>) {
-  const poster = new Map(svarenePaaKravpostene(svar).map((p) => [p.gjelder, p.ledd]));
+export function standpunkteneMedVilkaar(
+  svar: Pick<Svar, 'standpunkter' | 'utregning'>,
+  rader: Utregningsrad[] = svarenePaaKravpostene(svar)
+) {
+  const poster = new Map(rader.map((p) => [p.gjelder, p.ledd]));
   const hoved = svar.standpunkter.find(erHovedvarselet);
   const egne = new Map<string, Standpunktsvilkaar[]>();
   return svar.standpunkter.map((x) => {
@@ -882,7 +906,7 @@ export function standpunkteneMedVilkaar(svar: Pick<Svar, 'standpunkter' | 'utreg
       const i = tidligere.find((i) =>
         v === 'annen' ? i.standpunkt.art === 'oppgjoersform' : i.vilkaar === v
       );
-      if (i) foran.push(i);
+      if (i && !foran.includes(i)) foran.push(i);
     }
     return { x, foran };
   });

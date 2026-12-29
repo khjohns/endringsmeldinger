@@ -8,7 +8,7 @@ import { bortfalletISporet } from '../../utledning/bortfallet.ts';
 import { enighetenVises, sakenFoerBrevet, slikDenVises } from '../../utledning/slikdenvises.ts';
 import { posteneUtenFastBeloep } from './tekst.ts';
 import { beloep, NULL_OERE, type Oere, tilTall } from '../../regler/beloep.ts';
-import { besvarteKravposter } from './utledning.ts';
+import { beloepsresultatet, besvarteKravposter, type tilstandenIVederlaget } from './utledning.ts';
 import { svaretSomGjelder } from '../forhold/visning.ts';
 import type { Vederlagsresultat } from '../../regler/typer.ts';
 import { varselEtter3412KrevesIkke } from '../../utledning/gjeldende.ts';
@@ -23,6 +23,8 @@ import {
   beloepeneILeddene,
   fasteBeloepIKravet,
   harKrevdTilbud,
+  hovedleddet,
+  type Standpunktsvilkaar,
   kravposterI,
   standpunkteneMedVilkaar,
   svarenePaaKravpostene,
@@ -39,6 +41,44 @@ import {
   type Svar,
   type Vederlagsledd,
 } from '../../typer.ts';
+
+/** OV-U155 og #3631. Oversikten viser hovedleddet i brevet. Vilkåret ved summen
+ * gjelder bare hvis det er et vilkår for minst ett av beløpene vi legger sammen.
+ */
+export function oversiktenISvaret(
+  svar: Svar,
+  tilstander: ReturnType<typeof tilstandenIVederlaget>
+) {
+  const besvarte = tilstander.flatMap(({ besvart }) =>
+    besvart?.krav === svar.gjelder ? [besvart] : []
+  );
+  const innsigelse = svar.standpunkter.find(
+    (x) => x.art === 'rettidighet' && x.hjemmel === '34.1.2' && !x.iTide
+  );
+  const poster = besvarte.map(({ post, svar: rad, beloepsresultat }) => {
+    const linje = hovedleddet(rad, !!innsigelse);
+    return {
+      gjelder: post.id,
+      ...linje,
+      beloepsresultat:
+        linje.hoved === rad.ledd[0] ? beloepsresultat : beloepsresultatet(svar, post, linje.hoved),
+    };
+  });
+  const faste = poster.filter((p) => p.hoved.beloep !== undefined);
+  const sum = faste.reduce((a, p) => a + beloep(p.hoved.beloep)!, NULL_OERE);
+  const vilkaar: Standpunktsvilkaar[] = [];
+  if (innsigelse?.art === 'rettidighet' && faste.some((p) => !p.unntatt))
+    vilkaar.push({ vilkaar: '34.1.2', standpunkt: innsigelse });
+  return {
+    poster,
+    godkjent: faste.length ? tilTall(sum) : null,
+    vilkaar,
+    standpunkter: standpunkteneMedVilkaar(
+      svar,
+      besvarte.map((p) => p.svar)
+    ),
+  };
+}
 
 /** MM-U79 og OV-U155. Postene og standpunktene følger rekkefølgen i det sendte brevet. */
 export type Vederlagssvaret = {

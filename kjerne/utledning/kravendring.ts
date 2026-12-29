@@ -1,12 +1,12 @@
 import type { Spor } from '../typer.ts';
 import { sisteDatoopplysning, varsleneEtterDato } from '../spor/forhold/utledning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
-import { alleKravene, varseletMedId } from './bortfallet.ts';
+import { alleKravene } from './bortfallet.ts';
 import { avsluttetAvTe } from './predikater.ts';
 import type { Utledning } from './typer.ts';
 import {
   byggerPaaVarselet,
-  trukneKravSomVarsler,
+  varseletForSeg,
   varselIdEtter3412,
   varsleneForVederlagskravet,
 } from './varslene.ts';
@@ -47,17 +47,6 @@ function grunnlaget(u: Utledning, { spor, gjelder }: Besvart) {
   }
 }
 
-/** Varselet svaret gjelder for seg, også når det er et trukket krav. */
-function varseletForSeg(u: Utledning, { spor, gjelder }: Besvart) {
-  const trukket = trukneKravSomVarsler(u).find((k) => k.id === gjelder);
-  return (
-    varseletMedId(u, spor, gjelder) ??
-    (spor === 'vederlag' && trukket
-      ? { id: gjelder, hjemmel: '34.1.2' as const, dokument: trukket.dokument }
-      : undefined)
-  );
-}
-
 /** Det uttrykkelige valget ved framleggingen, før et eventuelt automatisk frafall (#3631). */
 function vurderesMotKlarOver(svar: Besvart, hjemmel?: string): boolean {
   if (hjemmel) return hjemmel === '33.4' || hjemmel === '34.1.2';
@@ -80,7 +69,7 @@ function endrerKunnskapsdatoen(u: Utledning, dokument: string): boolean {
 
 /** Et krav som har vist til varselet etter framleggingen, stopper svaret selv om kravet senere trekkes (#3631). */
 function endretIBrev(u: Utledning, versjon: number, svar: Besvart, erKrav: boolean) {
-  const varsel = erKrav ? undefined : varseletForSeg(u, svar);
+  const varsel = erKrav ? undefined : varseletForSeg(u, svar.spor, svar.gjelder);
   const grunnlag = grunnlaget(u, svar);
   const poster = new Set(grunnlag.poster);
   const varsler = new Set(grunnlag.varsler);

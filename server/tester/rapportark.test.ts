@@ -15,6 +15,7 @@ import {
   uavklartOppgjoer,
   svikt,
   FAST,
+  FULLT,
   SAERSKILT,
   REGNING,
   paaberopt,
@@ -747,6 +748,75 @@ describe('vederlagssvaret i Krav (#3098, #3099 og #3631)', () => {
   };
   const svartekst = (rad: Record<string, LestCelle>) =>
     [rad['Byggherrens svar'], rad['Subsidiært svar']].join(' ').replaceAll('\u00a0', ' ');
+
+  it.each([false, true])(
+    'Excel viser P1 og svaret på oppgjørsformen for P2, godtatt %s (#3631)',
+    (aksepterer) => {
+      const s = svikt();
+      forhold(s, { resultat: 'godkjent' });
+      s.send('TE', vederlagskrav([{ ...FAST, beloep: 100000 }, REGNING]));
+      svarVederlag(
+        s,
+        { P1: FULLT, P2: { aksepterer, varslet_i_tide: true } },
+        { hovedkrav_varslet_i_tide: true }
+      );
+      const rad = raden(s);
+      expect(rad[godkjent]).toBe(100000);
+      expect(rad['Byggherrens svar']).toBe(
+        aksepterer ? 'Godkjent' : 'Delvis godkjent\nOppgjørsformen for P2 er avslått'
+      );
+      expect(rad['Ukjent i svaret']).toBe(aksepterer ? '1 post uten beløp' : null);
+    }
+  );
+
+  it('Excel bevarer avslag, venting og poster uten beløp ved ubesvart forhold (#3631)', () => {
+    const s = svikt();
+    s.send(
+      'TE',
+      vederlagskrav([
+        FAST,
+        REGNING,
+        { ...REGNING, beskrivelse: 'Peling' },
+        { ...REGNING, beskrivelse: 'Pumping' },
+        { ...REGNING, beskrivelse: 'Spunt' },
+      ])
+    );
+    svarVederlag(
+      s,
+      {
+        P1: FULLT,
+        P2: { aksepterer: false, varslet_i_tide: true },
+        P3: { aksepterer: false, krever_tilbud: true, varslet_i_tide: true },
+        P4: { aksepterer: true, varslet_i_tide: true },
+        P5: { aksepterer: false, varslet_i_tide: true },
+      },
+      { hovedkrav_varslet_i_tide: true }
+    );
+    const rad = raden(s);
+    expect(rad[godkjent]).toBeNull();
+    expect(rad[subsidiaert]).toBe(125000);
+    expect(rad['Byggherrens svar']).not.toContain('P2');
+    expect(rad['Subsidiært svar']).toBe('Delvis godkjent\nOppgjørsformene for P2 og P5 er avslått');
+    expect(rad['Ukjent i det subsidiære svaret']).toBe('1 post uten beløp; P3 venter på tilbud');
+  });
+
+  it('Excel navngir avslaget én gang når en annen post har flere vilkår (#3631)', () => {
+    const s = svikt();
+    forhold(s, { resultat: 'godkjent' });
+    s.send('TE', vederlagskrav([FAST, REGNING]));
+    svarVederlag(
+      s,
+      {
+        P1: FULLT,
+        P2: { aksepterer: false, varslet_i_tide: true, hvis_for_sent: 'gjelder_ikke' },
+      },
+      { hovedkrav_varslet_i_tide: false }
+    );
+    const rad = raden(s);
+    expect(rad['Byggherrens svar']).toContain('Oppgjørsformen for P2 er avslått');
+    expect(svartekst(rad).match(/P2/g)).toHaveLength(1);
+    expect(rad[subsidiaert]).toBe(125000);
+  });
 
   it('Excel bevarer det betingede svaret etter godtatt avslag (GR-U34 punkt 12, MM-U45 punkt 8, BF-53 U-6)', () => {
     const { s } = svarMedForhold('avslaatt', true);

@@ -13,7 +13,7 @@ import type {
   UavklartFoer,
 } from '../frosset/standpunkt.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
-import { varseletForForholdssvaret } from '../spor/forhold/utledning.ts';
+import { varsleneForForholdssvaret } from '../spor/forhold/utledning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { varseletVedKravposten, varsleneForKravpostene } from '../spor/vederlag/utledning.ts';
 import { svaretGjelderEtVarsel, varslenePostenTrenger } from '../spor/vederlag/format.ts';
@@ -30,9 +30,15 @@ import {
   SPOR,
   type Svar,
 } from '../typer.ts';
-import { sendtEtter, varseletMedId } from './bortfallet.ts';
+import { alleKravene, sendtEtter } from './bortfallet.ts';
 import type { Utledning, Varselet, VarseletVedSvaret } from './typer.ts';
-import { varseletFoerBrevet } from './varslene.ts';
+import {
+  foerstSendt,
+  varselIdIKravet,
+  varseletFoerBrevet,
+  varseletForSeg,
+  varsleneForVederlagskravet,
+} from './varslene.ts';
 
 /** Et svar innsigelsene leses av, med dagen det ble sendt. */
 interface SvaretFoer {
@@ -362,6 +368,9 @@ function oppgittSted(
   if (!h || h.versjon >= versjon(brevet.hendelse)) return null;
   let dato: string;
   if (h.art === 'lagt_til') {
+    // OV-U150 punkt 2 og MM-U79: en senere retting endrer ikke det sendte svaret.
+    const rettetAv = u.dokumentene.find((d) => d.id === hendelse)?.rettetAv;
+    if (rettetAv && versjon(rettetAv) < versjon(brevet.hendelse)) return null;
     const punkt = h.lagtTil.innhold.find((x) => x.id === element);
     if (punkt?.avsender !== 'BH' || (punkt.spor && punkt.spor !== spor)) return null;
     dato = h.lagtTil.sendt;
@@ -394,7 +403,11 @@ function foersteSteder(
   oppgitt?: Set<OppgittInnsigelse>
 ): FoerstGitt[] | null {
   const varsler = p.motVarslene ?? p.alleVarslene;
-  const mot = varsler ?? [p.gjelder];
+  const trukket =
+    !varsler &&
+    p.hjemmel === '34.1.2' &&
+    alleKravene(u, 'vederlag').find((k) => k.id === p.gjelder);
+  const mot = varsler ?? [trukket ? varselIdIKravet(trukket) : p.gjelder];
   const poster = p.hjemmel === '34.1.2' ? posteneEtter3412(punkter) : [];
   const gjelder = poster.length
     ? poster.filter((x) => x.hvisForSent !== 'gjelder_ikke').map((x) => x.gjelder)
@@ -504,32 +517,45 @@ function kravetSvaretGjelder(p: Utledning, spor: Spor, gjelder?: string): Krav |
     : (krav.find((k) => k.id === gjelder) ?? gjeldendeKrav);
 }
 
-/**
- * Varslene et nytt svar i sporet tar stilling til. `gjelder` er kravversjonen, eller varselet, svaret
- * gjelder, og ellers den gjeldende versjonen.
- */
-function varsleneSvaretGjelder(p: Utledning, spor: Spor, gjelder?: string): Varselet[] {
-  const krav = kravetSvaretGjelder(p, spor, gjelder);
-  const varselet = (hjemmel: Innsigelseshjemmel, varsel: string | undefined): Varselet[] =>
-    varsel === undefined ? [] : [{ post: null, hjemmel, varsel }];
-  const alene = gjelder === undefined ? undefined : varseletMedId(p, spor, gjelder);
-  const foerste = (hjemmel: '33.4' | '34.1.2'): Varselet[] =>
-    varselet(hjemmel, alene?.hjemmel === hjemmel ? alene.id : varseletFoerBrevet(p, hjemmel));
+/** Ett standpunkt kan gjelde flere varsler etter samme bestemmelse (VS-U164, VS-U166). */
+type Samlet = Varselet & { andre?: string[] };
+
+function varsleneSvaretGjelder(
+  p: Utledning,
+  spor: Spor,
+  krav: Krav | null,
+  gjelder?: string
+): Samlet[] {
+  const varselet = (hjemmel: Innsigelseshjemmel, varsel?: string, andre?: string[]): Samlet[] =>
+    varsel === undefined ? [] : [{ post: null, hjemmel, varsel, andre }];
+  const alene =
+    gjelder === undefined || gjelder === krav?.id ? undefined : varseletForSeg(p, spor, gjelder);
+
   switch (spor) {
-    case 'forhold':
-      return varselet('32.2', varseletForForholdssvaret(p, krav));
+    case 'forhold': {
+      const [foerste, ...andre] = varsleneForForholdssvaret(p, krav);
+      return varselet('32.2', foerste, andre);
+    }
     case 'frist':
       return [
-        ...foerste('33.4'),
+        ...varselet('33.4', alene?.hjemmel === '33.4' ? alene.id : varseletFoerBrevet(p, '33.4')),
         ...varselet('33.6.2', foresporselForFristsvar(p)?.gjelder ?? undefined),
         ...varselet('33.6.1', krav?.id),
       ];
-    case 'vederlag':
+    case 'vederlag': {
+      if (alene) return varselet(alene.hjemmel, alene.id);
+      if (!krav) return varselet('34.1.2', varseletFoerBrevet(p, '34.1.2'));
+      const alle = varsleneForVederlagskravet(p, krav);
+      const foerste = foerstSendt(alle, (v) => v.dato);
       return [
-        ...foerste('34.1.2'),
-        ...(alene && alene.hjemmel !== '34.1.2' ? varselet(alene.hjemmel, alene.id) : []),
-        ...(krav && !alene ? varsleneForKravpostene(krav) : []),
+        ...varselet(
+          '34.1.2',
+          foerste?.id,
+          alle.filter((v) => v !== foerste).map((v) => v.id)
+        ),
+        ...varsleneForKravpostene(krav),
       ];
+    }
   }
 }
 
@@ -548,21 +574,25 @@ const varsleneUtenBehov = (sagt: readonly Uttalelsen[], krav: Krav | null): Vars
       );
 
 /** De andre varslene etter samme bestemmelse kravposten i `v` bygger på. */
-const deAndreVarslene = (v: Varselet, krav: Krav | null): Varselet[] =>
+const deAndreVarslene = (v: Varselet, krav: Krav | null): string[] =>
   v.post === null || krav?.spor !== 'vederlag'
     ? []
     : (kravposterI(krav).find((p) => p.id === v.post)?.varsler ?? [])
         .filter((x) => x.hjemmel === v.hjemmel && x.id !== v.varsel)
-        .map((x) => ({ ...v, varsel: x.id }));
+        .map((x) => x.id);
 
 /** Det som er sagt i sporet, og vurderingen av hvert varsel et nytt svar tar stilling til. */
 function lest(p: Utledning, spor: Spor, gjelder?: string) {
   const sagt = detSomErSagt(p, spor);
-  const iSvaret = varsleneSvaretGjelder(p, spor, gjelder);
   const krav = kravetSvaretGjelder(p, spor, gjelder);
-  const vurder = (foerste: Varselet, trengs: boolean) => {
-    // Bygger kravposten på flere varsler, kan innsigelsen gjelde et annet enn det første (VS-U146 punkt 15).
-    const vurdert = [foerste, ...deAndreVarslene(foerste, krav)].map((v) => ({
+  const iSvaret = varsleneSvaretGjelder(p, spor, krav, gjelder);
+  const vurder = ({ andre, ...foerste }: Samlet, trengs: boolean) => {
+    // En innsigelse mot et av de andre varslene står også ved et samlet svar.
+    const flere = (andre ?? deAndreVarslene(foerste, krav)).map((varsel) => ({
+      ...foerste,
+      varsel,
+    }));
+    const vurdert = [foerste, ...flere].map((v) => ({
       v,
       vurdert: vurderingen(sagt, medFristen(v)),
     }));

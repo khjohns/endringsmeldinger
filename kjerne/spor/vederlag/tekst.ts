@@ -9,9 +9,7 @@ import {
   type Forutsetning,
   type Setning,
 } from '../../frosset/blankettdeler.ts';
-import { registrertDato } from '../../format/leser.ts';
 import { bestemmelsen, innsigelsesnoekkel } from '../../format/blanketten.ts';
-import { varseloppslag, kravMedVarselendringer } from '../../format/varselendringer.ts';
 import { BREVTEKSTENS_ORDLYD, liste, punktum, skillet, stor } from '../../frosset/ordlyd.ts';
 import { beloep, tilTall, type Oere } from '../../regler/beloep.ts';
 import {
@@ -50,6 +48,8 @@ import {
   krevdIKravposten,
   krevdIVederlaget,
   svarenePaaKravpostene,
+  hovedleddet,
+  harTapsledd,
   erKravetSelv,
   innholdIVederlaget,
   vederlagsvarsleneI,
@@ -65,11 +65,7 @@ import {
   VEDERLAGET_I_BLANKETTEN as BLANKETT,
   type Leddvilkaar,
 } from './ordlyd.ts';
-import {
-  erKravpostvarselhjemmel,
-  erVederlagsvarselhjemmel,
-  type VarselOmVederlaget,
-} from '../../typer.ts';
+import { erKravpostvarselhjemmel, erVederlagsvarselhjemmel } from '../../typer.ts';
 import type {
   BestridtUtsagn,
   Beregningsregel,
@@ -180,7 +176,7 @@ export const posteneIOversikten = (krav: Krav): PostenIOversikten[] =>
  */
 /** Brevet eller dokumentet varselet `id` i vederlaget står i. */
 export function stedetForVarsel(id: string, j: Journalen): string {
-  const h = varseloppslag(j.dokumenter).kjente.get(id)?.varsel.henvisning;
+  const h = j.varselsted(id);
   if (!h) return j.brevet(j.dokumentetTil(id));
   return 'dokument' in h ? j.brevet(h.dokument, h.dato) : j.brevet(h.hendelse);
 }
@@ -635,46 +631,29 @@ interface Svarsammenhengen {
 
 const derfor = (uansett: boolean) => BREVTEKSTENS_ORDLYD.derfor(uansett);
 
-/**
- * Varslene etter punkt 34.1.2 totalentreprenøren viser til for kravet, i kravet eller i et kort brev, med datoene som
- * gjelder nå. Er det innsigelsen lagres mot, `gjelder`, et annet, står det først (VS-U163 punkt 2, VS-U164).
- */
-function varsleneMotKravet(gjelder: string, krav: Krav, b: Blankettbygger): VarselOmVederlaget[] {
-  const foer = b.t.j.dokumenter.filter((d) => d.id !== b.t.nytt.id);
-  const oppslag = varseloppslag(foer);
-  const viserTil = oppslag.henvisninger(krav);
-  if (
-    !viserTil.length ||
-    viserTil.some((v) => (v.henvisning.element ?? v.id) === gjelder || v.id === gjelder)
-  )
-    return viserTil;
-  const kjent = oppslag.kjente.get(gjelder)?.varsel;
-  if (kjent?.hjemmel === '34.1.2') return [kjent, ...viserTil];
-  const dokument = b.t.j.dokumentMed(gjelder);
-  return dokument && dokument.id !== krav.dokument
-    ? [
-        {
-          id: gjelder,
-          hjemmel: '34.1.2',
-          henvisning: { hendelse: dokument.id, element: gjelder, dato: registrertDato(dokument) },
-        },
-        ...viserTil,
-      ]
-    : viserTil;
+function varsleneForStandpunktet(
+  p: Rettidighet,
+  { krav, b }: Svarsammenhengen
+): readonly Vederlagsvarsel[] {
+  if (!krav) return [];
+  if (p.hjemmel === '34.1.2') return b.t.saken.varsletFoer['34.1.2'] ?? [];
+  return (
+    kravposterI(krav)
+      .find((k) => k.id === p.gjelder)
+      ?.varsler?.filter((v) => v.hjemmel === p.hjemmel) ?? []
+  );
 }
 
 /**
  * Det rettidigheten gjelder, med brevet eller dokumentet når varselet står et annet sted enn i kravet.
  */
-function omVarselet(p: Rettidighet, varselet: string, { krav, b }: Svarsammenhengen): Setning {
+function omVarselet(p: Rettidighet, varselet: string, sammenhengen: Svarsammenhengen): Setning {
+  const { krav, b } = sammenhengen;
   if (!krav) return [varselet];
-  const varslene =
-    p.hjemmel === '34.1.2'
-      ? varsleneMotKravet(p.gjelder, krav, b)
-      : (kravposterI(krav).find((k) => k.id === p.gjelder)?.varsler ?? []).filter(
-          (v) => v.hjemmel === p.hjemmel
-        );
+  const varslene = varsleneForStandpunktet(p, sammenhengen);
   const valgte = varslene.filter((v) => !p.motVarslene || p.motVarslene.includes(v.id));
+  // Når selve kravet er eneste varsel uten egen henvisning, sier brevet bare «varselet» (LV-U107).
+  if (valgte.length === 1 && valgte[0]!.id === krav.id && varslene.length === 1) return [varselet];
   const steder: Setning[] = valgte.map((v) => {
     if (erKravetSelv(v, krav.dokument))
       return ['gjelder' in v && v.gjelder ? `om «${v.gjelder}» i kravet` : 'i kravet'];
@@ -690,13 +669,6 @@ function omVarselet(p: Rettidighet, varselet: string, { krav, b }: Svarsammenhen
         : []),
     ];
   });
-  if (!steder.length && p.hjemmel === '34.1.2') {
-    const omtale = b.t.saken.varseletISvaret[p.gjelder];
-    if (omtale?.sendt)
-      return [varselet, ' i ', b.brevet(omtale.krav, undefined, { sendt: omtale.sendt })];
-    const dokument = b.t.j.dokumentMed(p.gjelder);
-    if (dokument && dokument.id !== krav.dokument) return [varselet, ' i ', b.brevetMed(p.gjelder)];
-  }
   return [varselet, ...steder.flatMap((sted, i) => [i ? skillet(i, steder.length) : ' ', ...sted])];
 }
 
@@ -705,13 +677,7 @@ function innsigelseshistorikk(x: Rettidighet, sammenhengen: Svarsammenhengen, na
   const { krav, b } = sammenhengen;
   const hoved = x.hjemmel === '34.1.2';
   const poster = krav ? kravposterI(krav) : [];
-  const varsler = !krav
-    ? []
-    : hoved
-      ? varsleneMotKravet(x.gjelder, krav, b)
-      : (poster.find((p) => p.id === x.gjelder)?.varsler ?? []).filter(
-          (v) => v.hjemmel === x.hjemmel
-        );
+  const varsler = varsleneForStandpunktet(x, sammenhengen);
   const gjelder = (id?: string) =>
     id === undefined ||
     id === x.gjelder ||
@@ -739,9 +705,25 @@ function innsigelseshistorikk(x: Rettidighet, sammenhengen: Svarsammenhengen, na
   const datoer = ulike
     ? tidligere
         .filter((v) => gjelder(v.varsel))
-        .flatMap((v) =>
-          ledd(...BLANKETT.foerstGitt(om(v.varsel), b.foerstGitt(v), postnavn(v.post)))
-        )
+        .flatMap((v) => {
+          const foer = b.foerstGitt(v);
+          const post = postnavn(v.post);
+          // VS-U146 nr. 13: Etter en ny henvisning må en tidligere innsigelse
+          // mot selve kravet vise til brevet som varslet, ikke bare «i kravet».
+          if (
+            hoved &&
+            krav &&
+            varsler.some((x) => x.id === v.varsel && erKravetSelv(x, krav.dokument))
+          )
+            return ledd(
+              ...BLANKETT.innsigelsenGjaldt(foer, [
+                'varselet i ',
+                b.brevetMed(krav.id),
+                ...(post ? [` for ${post}`] : []),
+              ])
+            );
+          return ledd(...BLANKETT.foerstGitt(om(v.varsel), foer, post));
+        })
     : [];
   const frafall: Blankettledd[][] = [];
   const andre: Blankettledd[] = [];
@@ -750,18 +732,23 @@ function innsigelseshistorikk(x: Rettidighet, sammenhengen: Svarsammenhengen, na
       if (!krav || !gitt.varsel || (!gitt.post && !hoved)) continue;
       const da = b.t.j.dokumentMed(svar)?.svar.find((s) => s.id === svar);
       if (!da) continue;
-      const nr = b.t.j.dokumenter.findIndex((d) => d.id === da.dokument);
       const element = b.t.j.element(da.gjelder);
       if (element.art !== 'krav') continue;
-      const foer = kravMedVarselendringer(element.krav, b.t.j.dokumenter.slice(0, nr));
-      const varsel =
-        hoved && gitt.varsel === da.gjelder
-          ? ['varselet i ', b.brevetMed(da.gjelder)]
-          : omVarselet(
-              { ...x, gjelder: hoved ? da.gjelder : gitt.post!, motVarslene: [gitt.varsel] },
-              'varselet',
-              { ...sammenhengen, krav: { ...foer, dokument: krav.dokument } }
-            );
+      // Her gjelder innsigelsen en tidligere kilde som ikke er med i dagens krav.
+      const sted = b.t.j.varselsted(gitt.varsel, da);
+      const varsel = hoved
+        ? [
+            'varselet i ',
+            !sted
+              ? b.brevetMed(gitt.varsel)
+              : 'dokument' in sted
+                ? b.brevet(sted.dokument, undefined, { sendt: sted.dato })
+                : b.brevet(sted.hendelse, sted.element),
+          ]
+        : omVarselet({ ...x, gjelder: gitt.post!, motVarslene: [gitt.varsel] }, 'varselet', {
+            ...sammenhengen,
+            krav: { ...b.t.j.kravVedSvaret(da), dokument: krav.dokument },
+          });
       andre.push(...ledd(...BLANKETT.innsigelsenGjaldt(b.foerstGitt(gitt), varsel)));
       continue;
     }
@@ -838,13 +825,7 @@ function hovedvarseletsDel(sammenhengen: Svarsammenhengen, utfall: Postsvar[]): 
 function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
   const { j } = b.t;
   const element = j.element(s.gjelder);
-  const krav =
-    element.art === 'krav' && !svaretGjelderEtVarsel(s)
-      ? kravMedVarselendringer(
-          element.krav,
-          b.t.j.dokumenter.filter((d) => d.id !== b.t.nytt.id)
-        )
-      : null;
+  const krav = element.art === 'krav' && !svaretGjelderEtVarsel(s) ? j.kravVedSvaret(s) : null;
   const felles = b.forholdet;
   const sammenhengen: Svarsammenhengen = {
     s,
@@ -895,39 +876,29 @@ function vederlagsdelene(
         )
       )
         continue;
-      const varslene = (x: Rettidighet) =>
-        (kravposterI(krav).find((p) => p.id === x.gjelder)?.varsler ?? [])
-          .filter((v) => v.hjemmel === hjemmel && (!x.motVarslene || x.motVarslene.includes(v.id)))
+      // BR-16. Del bare en ferdig rute når både kildene og hele teksten er like.
+      // To poster kan gjelde samme varsel, men ha ulik første dato eller avgrensning.
+      const kilder = (x: Rettidighet) =>
+        varsleneForStandpunktet(x, sammenhengen)
+          .filter((v) => !x.motVarslene || x.motVarslene.includes(v.id))
           .map((v) => v.id)
           .sort();
-      // To poster i samme brev kan ha ulik innsigelse mot samme varsel.
-      const historikk = (x: Rettidighet) =>
-        b
-          .kilder(x)
-          .filter((k) => k.gitt.post === x.gjelder)
-          .map(({ gitt, foerst, ment }) => [
-            gitt.varsel,
-            gitt.hendelse,
-            gitt.element,
-            foerst,
-            ment,
-          ]);
-      const mot = varslene(foerste);
+      const mot = kilder(foerste);
+      if (!mot.length) continue;
+      const ruter = varselruten(foerste, null, false, sammenhengen);
       if (
-        !mot.length ||
-        svarene.some(
-          (x) =>
-            x!.mener !== foerste.mener ||
-            JSON.stringify(varslene(x!)) !== JSON.stringify(mot) ||
-            JSON.stringify(historikk(x!)) !== JSON.stringify(historikk(foerste)) ||
-            b.innsigelsen(x!)?.kilde.dokument !== b.innsigelsen(foerste)?.kilde.dokument
-        )
+        svarene
+          .slice(1)
+          .some(
+            (x) =>
+              !x ||
+              x.mener !== foerste.mener ||
+              JSON.stringify(kilder(x)) !== JSON.stringify(mot) ||
+              JSON.stringify(varselruten(x, null, false, sammenhengen)) !== JSON.stringify(ruter)
+          )
       )
         continue;
-      fellesRuter.push(
-        ...varselruten(foerste, null, false, sammenhengen),
-        felt(ledd(BLANKETT.innsigelsenGjelderAlle))
-      );
+      fellesRuter.push(...ruter, felt(ledd(BLANKETT.innsigelsenGjelderAlle)));
       for (const [i, x] of svarene.entries()) {
         fellesVarsler.add(x!.id);
         fellesRuter.push(...b.begrunnelse(s.id, innsigelsesnoekkel(poster[i]!.post, hjemmel)));
@@ -1042,13 +1013,7 @@ export function godtakelsenIVederlaget(
   j: Journalen
 ): string[] {
   // VS-U146 punkt 11–15. Varslene følger kravversjonen da byggherren svarte.
-  const krav = kravMedVarselendringer(
-    j.krav(svar.gjelder),
-    j.dokumenter.slice(
-      0,
-      j.dokumenter.findIndex((d) => d.id === svar.dokument)
-    )
-  );
+  const krav = j.kravVedSvaret(svar);
   const rader = svarenePaaKravpostene(svar);
   return utfall.poster.map((p) => {
     const post = kravposterI(krav).find((k) => k.id === p.gjelder)!;
@@ -1085,18 +1050,6 @@ export function godtakelsenIVederlaget(
       .map((tekst) => punktum(tekst))
       .join(' ');
   });
-}
-
-function harTapsledd(svar: Postsvar) {
-  return svar.ledd[0]!.foererFram.includes('34.1.2');
-}
-
-/** MM-U79 og #3631. Oversikten viser det første leddet som ikke forutsetter tap. */
-export function hovedleddet(svar: Postsvar, medInnsigelse: boolean) {
-  const vedTap = harTapsledd(svar);
-  const hoved = svar.ledd[vedTap ? 1 : 0]!;
-  const unntak = svar.ledd.filter((l) => l !== hoved && l.oppgjoer?.form !== 'tapt');
-  return { unntatt: medInnsigelse && !vedTap, hoved, unntak };
 }
 
 function postsvaret(

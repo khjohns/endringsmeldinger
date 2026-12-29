@@ -10,6 +10,7 @@ import {
  */
 
 import { partensTekster } from '../format/blanketten.ts';
+import { varseloppslag, varseloppslagVedSvaret } from '../format/varselendringer.ts';
 import { kalenderdag } from '../format/leser.ts';
 import { forbeholdetGjelder, type Subsidiaergrunn } from '../regler/forhold.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
@@ -71,7 +72,7 @@ export interface Saken {
    */
   varseletISvaret: Record<string, VarseletISvaret>;
   /** Tidligere varsel etter § 33.4 og alle varsler til og med kravet etter § 34.1.2 (VS-U164). */
-  varsletFoer: { '33.4'?: string; '34.1.2'?: Pick<VarselOmVederlaget, 'id' | 'henvisning'>[] };
+  varsletFoer: { '33.4'?: string; '34.1.2'?: VarselOmVederlaget[] };
   /** Påberopelsen vederlagskravet bygger på: i brevet, ellers gjeldende versjon før det. */
   paaberopelse: Krav | null;
   /** ID-en til det gjeldende kravet i hvert spor før brevet, eller `null`. */
@@ -163,6 +164,7 @@ export class Journalen {
   /** Dokumentet hvert element står i. */
   private readonly iDokument = new Map<string, Dokument>();
   readonly dokumenter: Dokument[] = [];
+  private readonly varslene = new Map<string | undefined, ReturnType<typeof varseloppslag>>();
   private readonly lagtTil = new Map<string, LagtTil>();
 
   constructor(foer: Domenehendelse[], nytt: Dokument) {
@@ -171,6 +173,26 @@ export class Journalen {
       if (h.art === 'lagt_til') this.lagtTil.set(h.id, h.lagtTil);
     }
     this.legg(nytt, 0);
+  }
+
+  // VS-U146 nr. 11 og 13. Ett oppslag per brev, med historikken slik den sto da.
+  private oppslag(svar?: Svar) {
+    const id = svar?.dokument;
+    const kjent = this.varslene.get(id);
+    if (kjent) return kjent;
+    const nytt = svar
+      ? varseloppslagVedSvaret(this.dokumenter, svar)
+      : varseloppslag(this.dokumenter);
+    this.varslene.set(id, nytt);
+    return nytt;
+  }
+
+  kravVedSvaret(svar: Svar): Krav {
+    return this.oppslag(svar).krav(this.krav(svar.gjelder));
+  }
+
+  varselsted(id: string, svar?: Svar) {
+    return this.oppslag(svar).kjente.get(id)?.varsel.henvisning;
   }
 
   private legg(d: Dokument, versjon: number) {

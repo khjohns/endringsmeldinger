@@ -501,3 +501,62 @@ it('34.1.2 med to krav som selv er varsler skiller A og B (#3462 JA C punkt 3)',
     { utfall: 'staar', dokument: b.event_id },
   ]);
 });
+
+it.each(['like', 'ulik dato', 'ulikt omfang'])(
+  '34.1.3 samlet tekst krever samme kilder og avgrensning per post (%s, VS-U146 nr. 13 og 15)',
+  (variant) => {
+    const s = paaberopt();
+    const [a, b] = varsle(s, '34.1.3', 'Betong', 'Armering');
+    const varsler = [a, b].map((v) => ({ hjemmel: '34.1.3', ...v }));
+    const bareBetong = variant === 'ulikt omfang';
+    s.send(
+      'TE',
+      vederlagskrav([
+        { ...SAERSKILT, varsler: bareBetong ? varsler.slice(0, 1) : varsler },
+        { ...SAERSKILT, beskrivelse: 'Armering', varsler },
+      ])
+    );
+    const dokumentMedSvar = (sendt: string) =>
+      s.send('BH', {
+        type: 'registrert_brev',
+        innhold: [{ avsender: 'BH', art: 'svar', spor: 'vederlag' }],
+        sendt,
+        ...SOM_BREV,
+        dokumentasjon: [randomUUID()],
+      });
+    const d1 = dokumentMedSvar('2026-10-04');
+    const d2 = dokumentMedSvar('2026-10-05');
+    const [p1, p2] = postene(s);
+    const med = { ...DELVIS, saerskilt_varslet_i_tide: false, begrenset_beloep: 40000 };
+    const nytt = vederlagssvar(s, {
+      P1: med,
+      P2: bareBetong ? { ...med, saerskilt_mot_varslene: [a!.varsel] } : med,
+    });
+    const kilde = (post: string, varsel: string, d: Journalrad) => ({
+      post,
+      varsel,
+      hjemmel: '34.1.3',
+      hendelse: d.event_id,
+      element: (d.data.innhold as Data[])[0]!.id,
+    });
+    const foerstGitt = [
+      kilde(p1!.id, a!.varsel, d1),
+      kilde(p2!.id, a!.varsel, d1),
+      kilde(p2!.id, b!.varsel, d2),
+    ];
+    if (variant === 'like') foerstGitt.push(kilde(p1!.id, b!.varsel, d2));
+    const brev = s.send('BH', {
+      type: 'brev',
+      svar: [bareBetong ? nytt : { ...nytt, foerst_gitt: foerstGitt }],
+    });
+    if (!bareBetong) {
+      kontroller(
+        s,
+        [{ dato: '2026-10-04' }, { dato: variant === 'like' ? '2026-10-05' : '2026-10-07' }],
+        [{ dato: '2026-10-04' }, { dato: '2026-10-05' }]
+      );
+      expect.soft(tekst(brev)).toContain('5. oktober 2026');
+    } else expect.soft(tekst(brev)).toContain('Innsigelsen gjelder bare varselet om «Betong»');
+    expect(tekst(brev).includes('Innsigelsen gjelder alle kravpostene.')).toBe(variant === 'like');
+  }
+);

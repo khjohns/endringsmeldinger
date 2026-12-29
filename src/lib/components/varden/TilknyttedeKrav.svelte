@@ -28,6 +28,7 @@
     BETEGNELSE,
     DOKUMENTENE,
     FORHOLDET,
+    VEDERLAGET,
     FRISTEN,
     SPORNAVN,
     brevref,
@@ -119,7 +120,7 @@
       return vilkaar.length
         ? {
             hode: null,
-            rader: [{ navn: FRISTEN.radnavn(vilkaar, false, true), verdi, under: true }],
+            rader: [{ navn: VEDERLAGET.vilkaarVedSummen(vilkaar), verdi, under: true }],
           }
         : { hode: verdi, rader: [] };
     }

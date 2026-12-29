@@ -191,20 +191,29 @@ export function varsleneEtterDato(
 }
 
 /**
- * Varselet etter § 32.2 et nytt svar på påberopelsen `krav` gjelder: det av varslene påberopelsen
- * bygger på som ble sendt først (VS-U146 punkt 9 og 12), for den tolkede formen har plass til ett.
+ * Varslene etter § 32.2 et nytt svar på påberopelsen `krav` gjelder (VS-U146 punkt 9 og 12, VS-U166).
  * Står varselet i et dokument, er det ID-en i påberopelsen: dokumentet leses ikke her. Sier påberopelsen det ikke,
  * er det det første i saken. Bare et trekk av påberopelsen tar bort varselet, ikke bortfallet av kravet det står i
  * (VS-U146 punkt 10).
  */
+export function varsleneForForholdssvaret(
+  u: Utledning,
+  krav: Pick<Krav, 'id' | 'varsler'> | null | undefined
+): string[] {
+  const varslene = varsleneEtterDato(u, krav)
+    .map((v) => elementetMedVarselet(v, u)?.id ?? v.id)
+    .filter((id) => u.bortfall[id]?.art !== 'trekk' || u.bortfall[id].spor !== 'forhold');
+  if (varslene.length) return varslene;
+  const foerste = varseletFoerBrevet(u, '32.2');
+  return foerste ? [foerste] : [];
+}
+
+/** Den tolkede formen har plass til det første varselet. */
 export function varseletForForholdssvaret(
   u: Utledning,
   krav: Pick<Krav, 'id' | 'varsler'> | null | undefined
 ): string | undefined {
-  const varslene = varsleneEtterDato(u, krav)
-    .map((v) => elementetMedVarselet(v, u)?.id ?? v.id)
-    .filter((id) => u.bortfall[id]?.art !== 'trekk' || u.bortfall[id].spor !== 'forhold');
-  return varslene[0] ?? varseletFoerBrevet(u, '32.2');
+  return varsleneForForholdssvaret(u, krav)[0];
 }
 
 /** Det totalentreprenøren viser til i et brev i saken, eller `null` når det ikke er et varsel eller et krav. */
