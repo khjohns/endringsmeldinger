@@ -65,10 +65,13 @@ export function godkjennerEndringen(b: Beslutningsgrunnlag): boolean {
 export const endringsordrenI = (svarene: readonly Svar[]): Svar | null =>
   svarene.find((s) => godkjennerEndringen(s.beslutningsgrunnlag)) ?? null;
 
+export function standpunkteneGodkjennerForholdet(svar: Svarinnhold): boolean {
+  return godkjennerForholdet(standpunktet(svar, 'forhold')?.resultat, preklusjonPaaberopt(svar));
+}
+
 export const FRYSING_I_FORHOLDET = {
   utfall: () => ({}),
-  godkjennerHeleKravet: (svar) =>
-    godkjennerForholdet(standpunktet(svar, 'forhold')?.resultat, preklusjonPaaberopt(svar)),
+  godkjennerHeleKravet: standpunkteneGodkjennerForholdet,
   vilkaar: null,
 } satisfies Svarsfrysing;
 

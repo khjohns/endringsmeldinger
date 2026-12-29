@@ -59,9 +59,9 @@ describe('svaret på fristen', () => {
     dager_maatte_forstaa: 3,
     dager: 20,
   };
-  const lagene = (s: Sak) =>
+  const dagtallene = (s: Sak) =>
     (s.u().spor.frist.gjeldendeSvar!.utregning.frister as Data[]).map((r) =>
-      (r.lag as Data[]).map((l) => l.dager ?? null)
+      (r.alternativer as Data[]).map((l) => l.dager ?? null)
     );
 
   it('avvises når det ikke sier noe om varselet etter punkt 33.4, og godtas når det gjentar innsigelsen', () => {
@@ -80,13 +80,13 @@ describe('svaret på fristen', () => {
     });
     const g = s.u().spor.frist.gjeldendeSvar!;
     expect(g.beslutningsgrunnlag).not.toHaveProperty('innsigelser_lest_med');
-    expect(lagene(s)).toEqual([[0, 20]]);
+    expect(dagtallene(s)).toEqual([[0, 20]]);
   });
 
   it('gir opp innsigelsen etter punkt 33.6.1 når det nye svaret sier at kravet kom i tide, og brevet sier det', () => {
     const { s } = fristsak(false);
     s.send('BH', { type: 'brev', svar: [fristsvaret(s, medInnsigelsen)] });
-    expect(lagene(s)).toEqual([[3, 20]]);
+    expect(dagtallene(s)).toEqual([[3, 20]]);
     const rad = s.send('BH', {
       type: 'revisjon',
       erstatter: s.u().spor.frist.gjeldendeSvar!.id,
@@ -98,7 +98,7 @@ describe('svaret på fristen', () => {
       }),
     });
     expect(JSON.stringify(rad.data)).toMatch(/gir opp innsigelsen|gjør ikke lenger gjeldende/);
-    expect(lagene(s)).toEqual([[20]]);
+    expect(dagtallene(s)).toEqual([[20]]);
   });
 
   it('må ta stilling til innsigelsen etter punkt 33.6.1 på nytt når kravet kommer i en ny versjon, fordi den er et nytt varsel om dagene', () => {

@@ -19,12 +19,7 @@ import { utledJournal } from '../kommandoer/skriving.ts';
 import { P1, medP1, medP1IkkeAkseptert } from './klient.ts';
 import type { Part } from '../typer.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
-import {
-  enighetensVirkning,
-  kraveneErAvgjort,
-  standpunktetErSubsidiaert,
-  venterPaaSvar,
-} from '../utledning/predikater.ts';
+import { enighetensVirkning, kraveneErAvgjort, venterPaaSvar } from '../utledning/predikater.ts';
 import { kanInngaaIEo } from '../utledning/predikater.ts';
 import { visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
@@ -461,11 +456,20 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
         ),
       ],
     });
-    expect(s.u().spor.frist.gjeldendeSvar!.utregning.frister).toMatchObject([
+    const sendt = s.u().spor.frist.gjeldendeSvar!;
+    const dagene = sendt.standpunkter.find((p) => p.art === 'dager')!;
+    expect(sendt.utregning.frister).toMatchObject([
       {
-        alternativer: expect.arrayContaining([
-          expect.objectContaining({ ved: 'manglende_hindring' }),
-        ]),
+        gjelder: dagene.gjelder,
+        innsigelser: [
+          { art: 'rettidighet', hjemmel: '33.4' },
+          { art: 'hindring', oppfylt: false },
+        ],
+        alternativer: [
+          { ved: 'tap', dager: 0 },
+          { ved: 'manglende_hindring', dager: 0 },
+          { ved: 'ellers', dager: 10 },
+        ],
       },
     ]);
     expect(laast(rad)).toEqual([
@@ -477,8 +481,6 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
       )}`,
       `5 Forbehold\n\n${FORBEHOLD_BH}`,
     ]);
-    const dagene = s.u().spor.frist.gjeldendeSvar!.standpunkter.find((p) => p.art === 'dager')!;
-    expect(standpunktetErSubsidiaert(s.u(), 'frist', dagene.id), 'OV-U32').toBe(true);
   });
 
   it('KA-U84: bekreftet hindring får vilkåret fra varselet uten å åpne et eget lag for dagene', () => {

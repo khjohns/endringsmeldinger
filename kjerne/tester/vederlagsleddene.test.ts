@@ -1,6 +1,6 @@
-import { standpunktetErSubsidiaert } from '../utledning/predikater.ts';
+import { vederlagssvaret } from '../spor/vederlag/visning.ts';
 import { forhold } from './omleggingsforloep.ts';
-import { senkningen } from '../utledning/visning.ts';
+import { sakslinjen, senkningen } from '../utledning/visning.ts';
 import { describe, expect, it } from 'vitest';
 import { type Data, PAABEROPELSE, sak, vederlagskrav, vederlagssvar } from './brevsak.ts';
 import { utledJournal } from '../sakstyper/register.ts';
@@ -379,15 +379,19 @@ describe('kravposter med ulikt antall ledd (VS-U165)', () => {
     s.send('BH', brev(s, poster(10000), FOR_SENT));
     expect(leddene(s)).toEqual([[10000, 60000, 100000], [80000], [0, null, null, null]]);
     expect(vilkaarene(s)).toEqual([['34.1.2', '34.1.3'], [], ['34.1.2', '34.1.3', '34.3.3']]);
-    const betingede = () => {
+    const foranBeloepene = () => {
       const u = s.u();
-      return gjeldendeSvar(s)
-        .standpunkter.filter((p) => p.art === 'beloep')
-        .map((p) => standpunktetErSubsidiaert(u, 'vederlag', p.id));
+      return vederlagssvaret(u, u.spor.vederlag.gjeldendeSvar!)
+        .standpunkter.filter(({ x }) => x.art === 'beloep')
+        .map(({ foran }) => foran.map((p) => p.vilkaar));
     };
-    expect(betingede(), 'ubesvart forhold (VS-U169)').toEqual([true, true, true]);
+    // Også den unntatte posten på 80 000 kr forutsetter at forholdet gir rett (VS-U169).
+    expect(sakslinjen(s.u()).vederlag.svar_betinget).toBe('ubesvart');
+    const forventet = [['34.1.2', '34.1.3'], [], ['34.1.2', '34.3.3']];
+    expect(foranBeloepene()).toEqual(forventet);
     forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });
-    expect(betingede()).toEqual([true, false, true]);
+    expect(sakslinjen(s.u()).vederlag.svar_betinget).toBeUndefined();
+    expect(foranBeloepene()).toEqual(forventet);
   });
 
   it('en unntatt kravpost med en egen innsigelse begynner i det første leddet', () => {

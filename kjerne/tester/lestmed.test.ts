@@ -43,9 +43,8 @@ describe('merknaden om endrede regler (MM-U69, #2751)', () => {
 });
 
 describe('innsigelsene et svar ble lest med (MM-U69)', () => {
-  /** Beslutningsgrunnlaget i det siste svaret i journalen. */
-  const grunnlaget = (journal: Journalrad[]) =>
-    (journal.at(-1)!.data.svar as Data[])[0]!.beslutningsgrunnlag as Data;
+  /** Det siste svaret i journalen. */
+  const sisteSvar = (journal: Journalrad[]) => (journal.at(-1)!.data.svar as Data[])[0]!;
 
   it('lagres ikke i et nytt svar, og saken er forstått', () => {
     const { s, varsler } = medVarsler('34.3.3');
@@ -66,7 +65,7 @@ describe('innsigelsene et svar ble lest med (MM-U69)', () => {
     const { s } = forSent('33.4');
     const journal = structuredClone(s.journal);
     expect(utledJournal(journal, KJERNE).forstaatt, 'kontrollsak').toBe(true);
-    grunnlaget(journal).innsigelser_lest_med = [{ gjelder: s.krav('frist'), hjemmel: '34.3.3' }];
+    sisteSvar(journal).innsigelser_lest_med = [{ gjelder: s.krav('frist'), hjemmel: '34.3.3' }];
     expect(utledJournal(journal, KJERNE).begrensninger.map((b) => b.grunn)).toEqual([
       expect.stringContaining('innsigelser_lest_med'),
     ]);

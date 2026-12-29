@@ -71,7 +71,8 @@ export function egetFristvarsel(krav: Krav): LestVarsel | undefined {
 /** VS-U163 punkt 2. Et tidligere krav teller bare når det selv varslet. */
 export function sendteFristvarsler(u: Utledning): VarselOmFristen[] {
   const ut: VarselOmFristen[] = [];
-  const med = (id: string) => !u.bortfall[id];
+  // OV-U148 nr. 46. Trekk av dagene lar varselet i kravbrevet stå.
+  const med = (id: string) => !u.bortfall[id] || trukketFristkrav(u, id);
   for (const d of dokumenterI(u.journal)) {
     const leggTil = (id: string) =>
       ut.push({ id, hjemmel: '33.4', henvisning: { hendelse: d.id, dato: registrertDato(d) } });
@@ -187,11 +188,13 @@ export const varseletEtter3412 = (
   staar: (id: string) => boolean
 ): VarseletEtter3412 | undefined => foerstSendt(varsleneEtter3412(brevene, staar), (v) => v.dato);
 
+const trukketFristkrav = (u: Utledning, id: string) => u.bortfall[id]?.spor === 'frist';
+
 /** VS-U146 punkt 16, VS-U163 punkt 2 og VS-U164. Varslene i krav som er trukket. */
 export function trukneKravSomVarsler(u: Utledning, spor: Kravspor): LestVarsel[] {
   if (spor === 'frist')
     return u.bortfalt.frist.krav.flatMap((k) =>
-      u.bortfall[k.id]?.spor === 'frist' ? (egetFristvarsel(k) ?? []) : []
+      trukketFristkrav(u, k.id) ? (egetFristvarsel(k) ?? []) : []
     );
   const brevene = [...dokumenterI(u.journal)];
   return u.bortfalt.vederlag.krav
@@ -210,7 +213,7 @@ type VarselEtter336 = { id: string; hjemmel: Exclude<Fristvarselhjemmel, '33.4'>
 /** VS-U146 V3 og V4. Flere forespørsler kan ha samme svar. */
 export function varslerEtter336(u: Utledning): VarselEtter336[] {
   const trukket = new Set(
-    u.bortfalt.frist.krav.filter((k) => u.bortfall[k.id]?.spor === 'frist').map((k) => k.id)
+    u.bortfalt.frist.krav.filter((k) => trukketFristkrav(u, k.id)).map((k) => k.id)
   );
   const svar = new Set(
     u.spor.frist.foresporsler.flatMap((f) =>

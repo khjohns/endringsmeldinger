@@ -1,7 +1,10 @@
 import type { Svarsfrysing } from './byggeklosser.ts';
-import { FRYSING_I_FORHOLDET } from '../spor/forhold/frysing.ts';
-import { FRYSING_I_VEDERLAGET } from '../spor/vederlag/frysing.ts';
-import { FRYSING_I_FRISTEN } from '../spor/frist/frysing.ts';
+import { FRYSING_I_FORHOLDET, standpunkteneGodkjennerForholdet } from '../spor/forhold/frysing.ts';
+import {
+  FRYSING_I_VEDERLAGET,
+  standpunkteneGodkjennerVederlaget,
+} from '../spor/vederlag/frysing.ts';
+import { FRYSING_I_FRISTEN, standpunkteneGodkjennerFristen } from '../spor/frist/frysing.ts';
 import type {
   Enighetsgrunnlag,
   FoerstGitt,
@@ -73,7 +76,13 @@ export const FRYSING: Record<Spor, Svarsfrysing> = {
 /** MM-U79. Godkjenningen kontrolleres mot standpunktene i brevet. */
 export function sammenfallStemmer(svar: Svar): boolean {
   const b = svar.beslutningsgrunnlag;
-  const godkjent = FRYSING[svar.spor].godkjennerHeleKravet(svar);
+  // Les standpunktene som ble lagret, uten å kalle dagens regel for nye svar.
+  const godkjent =
+    svar.spor === 'frist'
+      ? standpunkteneGodkjennerFristen(svar)
+      : svar.spor === 'vederlag'
+        ? standpunkteneGodkjennerVederlaget(svar)
+        : standpunkteneGodkjennerForholdet(svar);
   return (
     (b.godkjenner_hele_kravet === undefined || b.godkjenner_hele_kravet === godkjent) &&
     b.sammenfall === (godkjent && !b.maa_godtas_paa_nytt)

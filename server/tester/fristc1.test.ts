@@ -12,10 +12,7 @@ import {
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { forlengelseneISaken, forserbareDager } from '../../kjerne/spor/frist/utledning.ts';
 import { rapporten } from '../../kjerne/utledning/rapport.ts';
-import {
-  enighetensVirkning,
-  standpunktetErSubsidiaert,
-} from '../../kjerne/utledning/predikater.ts';
+import { enighetensVirkning } from '../../kjerne/utledning/predikater.ts';
 import { sakslinjen } from '../../kjerne/utledning/visning.ts';
 import { fullmaktsverdi } from '../fullmakt.ts';
 
@@ -224,7 +221,8 @@ it.each([7, 14])(
     expect(betinget.rapport.svar_betinget).toBe('ubesvart');
     const u = s.u();
     const dagene = u.spor.frist.gjeldendeSvar!.standpunkter.find((p) => p.art === 'dager')!;
-    expect(standpunktetErSubsidiaert(u, 'frist', dagene.id)).toBe(true);
+    expect(dagene).toMatchObject({ vurdert: dager });
+    expect(betinget.rapport.svar!.frister[0]!.id).toBe(dagene.gjelder);
     expect(forserbareDager(u).map((f) => f.dager)).toEqual(dager === 14 ? [] : [7]);
     expect.soft(betinget.forlengelser).toEqual(
       dager === 14
@@ -239,7 +237,8 @@ it.each([7, 14])(
     const etter = fristen(s);
     expect(etter.liste.svar_betinget).toBeUndefined();
     expect(etter.rapport.svar_betinget).toBeUndefined();
-    expect(standpunktetErSubsidiaert(s.u(), 'frist', dagene.id)).toBe(false);
+    expect(etter.rapport.svar!.frister[0]!.id).toBe(dagene.gjelder);
+    expect(s.u().spor.frist.gjeldendeSvar!.standpunkter).toContainEqual(dagene);
     expect(etter.virkning).toBe(dager === 14 ? 'virksom' : null);
     expect(etter.liste.svar).toMatchObject({
       subsidiaert: false,

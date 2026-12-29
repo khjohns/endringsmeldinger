@@ -201,6 +201,9 @@ function varsleneIInnsigelsen(e: Data, sti: string) {
   return mot ? { alleVarslene: mot } : {};
 }
 
+const harBeloep = (liste: unknown) =>
+  Array.isArray(liste) && liste.some((v) => erObjekt(v) && v.art === 'beloep');
+
 /**
  * Standpunktene i et lagret svar, med partens egne tall. Arten og
  * rekkefølgen må være de sporet tillater (`TILLATTE_STANDPUNKTER`). Kaster
@@ -215,8 +218,7 @@ export function standpunkterISvaret(spor: Kravspor, svar: Data, sti = '$.svar'):
   const lesing = SVARLESING[spor];
   let neste = 0;
   const fulltFristsvar = spor === 'frist' && liste.some((v) => erObjekt(v) && v.art === 'dager');
-  const fulltVederlagssvar =
-    spor === 'vederlag' && liste.some((v) => erObjekt(v) && v.art === 'beloep');
+  const fulltVederlagssvar = spor === 'vederlag' && harBeloep(liste);
   const ut = liste.map((v, i): Standpunkt => {
     const stedet = `${sti}.standpunkter[${i}]`;
     if (erObjekt(v) && v.art === 'merknad') {
@@ -365,18 +367,13 @@ export function lesForholdssvar(
 function lesSvar(v: unknown, dokument: string, sti: string, brev: readonly Dokument[]): Svar {
   if (erObjekt(v) && v.spor === 'forhold') return lesForholdssvar(v, dokument, sti, brev);
   const vederlag = erObjekt(v) && v.spor === 'vederlag';
-  const varselskjema =
-    vederlag &&
-    !('svarplikt_3412' in v || 'godkjenner_hele_kravet' in v) &&
-    !(
-      Array.isArray(v.standpunkter) && v.standpunkter.some((p) => erObjekt(p) && p.art === 'beloep')
-    );
-  if (varselskjema) kontroller(v, SVAR_PAA_VEDERLAGSVARSEL, sti);
-  const e = varselskjema ? v : element(v, SVAR, 'spor', sti);
+  // Et standpunkt til beløpet krever også plikten og godkjenningen (VS-U165).
+  const muligVarselsvar = vederlag && !harBeloep(v.standpunkter);
+  const e = muligVarselsvar ? v : element(v, SVAR, 'spor', sti);
   const spor = e.spor as Kravspor;
   const standpunkter = standpunkterISvaret(spor, e, sti);
   const varsel = erVarselsvar({ spor, standpunkter });
-  if (vederlag && varsel !== varselskjema)
+  if (muligVarselsvar)
     kontroller(e, varsel ? SVAR_PAA_VEDERLAGSVARSEL : NYTT_SVAR_I_VEDERLAGET, sti);
   if (e.akseptfrist !== undefined && !erKalenderdato(e.akseptfrist as string))
     throw new Uforstaatt(`${sti}.akseptfrist: finnes ikke i kalenderen`);

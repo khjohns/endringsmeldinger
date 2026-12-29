@@ -410,7 +410,7 @@ describe('forholdet, vederlaget og fristen i samme svar (BL-11, LV-U107)', () =>
       '2 Vederlagsjustering\t180 000 kr\t140 000 kr hvis pålegget innebærer en endring'
     );
     expect(linjer).toContain(
-      '3 Fristforlengelse\tSluttfristen 20 dager\t20 dager hvis pålegget innebærer en endring'
+      '3 Fristforlengelse\tSluttfristen 20 dager\tPå vilkårene i del 1: 20 dager'
     );
     expect(linjer).toContain('Del 2 og 3 gjelder bare dersom avslaget i del 1 ikke fører frem.');
   });

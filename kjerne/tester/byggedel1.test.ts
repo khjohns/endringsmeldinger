@@ -188,7 +188,7 @@ describe('sammenfallet må stemme med standpunktene i brevet (MM-U43 punkt 8, #3
     expect(forstaatt(journal)).toBe(true);
     expect(forstaatt(med)).toBe(false);
     expect(grunner(med)).toEqual([
-      'vederlagssvarets godtakelse stemmer ikke med kravet og tidligere svar',
+      'sammenfallet stemmer ikke med standpunktene i brevet (GR-U10, MM-U18 (opphevet av MM-U43))',
     ]);
   });
 });
@@ -216,8 +216,7 @@ describe('formen på merkingen og utsagnene som viser til et annet element', () 
   });
 });
 
-describe('en virkning i et registrert svar gjelder et standpunkt i svaret (OV-U4)', () => {
-  // VS-U165: bare fristsvaret lagrer virkningene.
+describe('uten_virkning i et registrert svar gjelder en innsigelse i svaret (OV-U4)', () => {
   async function medFristsvaret() {
     const bane = minnebane();
     const k = await bygg(bane, ['forlop_a']);
@@ -226,16 +225,15 @@ describe('en virkning i et registrert svar gjelder et standpunkt i svaret (OV-U4
   it.each<[string, (k: Kjoering) => string]>([
     ['et krav', (k) => k.navn.id('K-f1')],
     ['en ID som ikke finnes', () => randomUUID()],
-  ])('en virkning for %s er ikke forstått', async (_navn, id) => {
+  ])('uten_virkning for %s er ikke forstått', async (_navn, id) => {
     const { k, journal } = await medFristsvaret();
     const med = endre(journal, k, 'S-f1', (e) => {
-      const b = e.beslutningsgrunnlag as { virkninger: Data[] };
-      b.virkninger.unshift({ standpunkt: id(k), lag: 1 });
+      e.uten_virkning = [id(k)];
     });
     expect(forstaatt(journal), 'kontrollsak').toBe(true);
     expect(forstaatt(med)).toBe(false);
     expect(grunner(med)).toContainEqual(
-      expect.stringContaining('virkningen gjelder et standpunkt svaret ikke har')
+      expect.stringContaining('uten_virkning må vise til ulike innsigelser i fristsvaret')
     );
   });
 });

@@ -46,21 +46,24 @@ function utfallIFristen(svar: Svarinnhold): Utfall {
   };
 }
 
-function fristenGodkjent(svar: Svarinnhold): boolean {
+export function virksomInnsigelse(p: Standpunkt, svar: Svarinnhold): boolean {
+  return erInnsigelseIFristen(p) && !svar.beslutningsgrunnlag?.uten_virkning?.includes(p.id);
+}
+
+export function standpunkteneGodkjennerFristen(svar: Svarinnhold): boolean {
   // Etter en uforstått rad kan en senere kravversjon mangle i journalen.
   if (svaretGjelderFristvarselet(svar) || !('frister' in svar.utregning)) return false;
   // VS-U146 nr. 12 og MM-U9. Et unntak for alle fristene er fortsatt en innsigelse.
   // En innsigelse som var uten virkning da brevet ble sendt, teller derimot ikke.
-  const utenVirkning = svar.beslutningsgrunnlag?.uten_virkning ?? [];
   return (
-    !svar.standpunkter.some((p) => erInnsigelseIFristen(p) && !utenVirkning.includes(p.id)) &&
+    !svar.standpunkter.some((p) => virksomInnsigelse(p, svar)) &&
     utregningIFristen(svar.utregning).frister.every((r) => r.resultat === 'godkjent')
   );
 }
 
 export const FRYSING_I_FRISTEN = {
   utfall: utfallIFristen,
-  godkjennerHeleKravet: fristenGodkjent,
+  godkjennerHeleKravet: standpunkteneGodkjennerFristen,
   vilkaar: 'forhold_avklart',
 } satisfies Svarsfrysing;
 
@@ -172,6 +175,13 @@ export function innsigelseneForFristen(
   return grunner.filter((p) => gjelderFristen(p, unntak));
 }
 
+export function vilkaarForDagtall(innsigelser: readonly Standpunkt[]) {
+  return {
+    tap: innsigelser.some((p) => p.art === 'rettidighet'),
+    hindret: !innsigelser.some((p) => p.art === 'hindring'),
+  };
+}
+
 /** De samme grensene ved utfylling, sending og gjenlesing. */
 export function kontrollerDagtall(
   innsigelser: readonly Standpunkt[],
@@ -184,8 +194,7 @@ export function kontrollerDagtall(
     dager_maatte_forstaa: vedBegrensning,
     dager,
   });
-  const tap = innsigelser.some((p) => p.art === 'rettidighet');
-  const hindret = !innsigelser.some((p) => p.art === 'hindring');
+  const { tap, hindret } = vilkaarForDagtall(innsigelser);
   kontrollerTapstallet(vedTap, tap, begrenset, dager, hindret);
   return { tap, begrenset, hindret };
 }

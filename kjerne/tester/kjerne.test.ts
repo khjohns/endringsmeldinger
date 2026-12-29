@@ -17,8 +17,7 @@ import { handlinger } from '../kommandoer/handlinger.ts';
 import { formfeil, vedleggI, type Kommando } from '../kommandoer/kommando.ts';
 import { lesJournal, standpunkterISvaret } from '../format/leser.ts';
 import { utled } from '../sakstyper/register.ts';
-import { standpunktetErSubsidiaert } from '../utledning/predikater.ts';
-import type { Utledning } from '../utledning/typer.ts';
+import { rapporten } from '../utledning/rapport.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
 import {
   beregnVederlag,
@@ -40,7 +39,8 @@ import { bygg } from './baner.ts';
 import { avvikFraFormatet } from './formatprove.ts';
 import { innholdssummen, mellomlager, type Handling } from './klient.ts';
 import { Forutsetning, les, type Kjoering } from './kjoerer.ts';
-import { sak, PAABEROPELSE } from './brevsak.ts';
+import { sak, PAABEROPELSE, FRIST_FULLT, FRISTKRAV, svar } from './brevsak.ts';
+import { forhold, paaberopt } from './omleggingsforloep.ts';
 import { SOM_BREV, varselpunktet } from './brevet.ts';
 
 type Data = Record<string, unknown>;
@@ -1146,7 +1146,7 @@ describe('byggherrens vurderinger etter § 34.1.2, § 34.2.2 og § 33.6.1 i en l
       'sammenfall med et tilbud byggherren ikke aksepterer (§ 34.2.2)',
       async () => ({ ...(await metodesak()), endring: godkjentMedSammenfall }),
       'S-v1',
-      'vederlagssvarets godtakelse stemmer ikke med kravet og tidligere svar',
+      'sammenfallet stemmer ikke med standpunktene i brevet (GR-U10, MM-U18 (opphevet av MM-U43))',
     ],
     [
       'sammenfall med en påberopelse etter § 33.6.1',
@@ -1161,7 +1161,7 @@ describe('byggherrens vurderinger etter § 34.1.2, § 34.2.2 og § 33.6.1 i en l
         return { k, rader, endring: (s: Data) => (standpunkt(s, 'spesifisering').i_tide = true) };
       },
       'S-f1',
-      'rekkefølgen i beslutningsgrunnlaget stemmer ikke med innsigelsene i fristsvaret',
+      'dager_maatte_forstaa: gjelder bare når kravet er spesifisert for sent (punkt 33.6.1)',
     ],
   ] as [
     string,
@@ -2269,22 +2269,30 @@ describe('standpunkt med og uten innsigelse (VS-U146 punkt 12, VS-U169)', () => 
   });
 
   it.each([
-    [true, true, false],
-    [true, false, true],
-    [false, true, true],
-  ])(
-    'forholdet avklart %s, spesifisert i tide %s gir betingede dager %s',
-    (avklart, iTide, betinget) => {
-      const u = {
-        forholdAvklart: avklart,
-        spor: {
-          frist: {
-            subsidiaer: avklart ? [] : ['avslaatt'],
-            gjeldendeSvar: fristsvar(iTide),
-          },
-        },
-      } as unknown as Utledning;
-      expect(standpunktetErSubsidiaert(u, 'frist', 'd')).toBe(betinget);
+    ['godkjent', true, 20, null],
+    ['godkjent', false, 20, { dager: 20 }],
+    ['avslaatt', true, 0, { dager: 20 }],
+  ] as const)(
+    'forholdet %s, spesifisert i tide %s gir %i dager prinsipalt og %j subsidiært',
+    (resultat, iTide, dager, subsidiaert) => {
+      const s = paaberopt();
+      s.send('TE', FRISTKRAV);
+      forhold(s, { resultat, grunnlag_varslet_i_tide: true });
+      const vurdering = iTide
+        ? FRIST_FULLT[0]
+        : { ...FRIST_FULLT[0], spesifisert_krav_ok: false, dager_maatte_forstaa: 20 };
+      s.send('BH', {
+        type: 'brev',
+        svar: [svar('frist', s.krav('frist'), vurdering, FRIST_FULLT[1])],
+      });
+      const u = s.u();
+      const rapport = rapporten(
+        [{ sakId: s.journal[0]!.sak_id, lest: u.journal, u }],
+        '2026-10-31'
+      );
+      expect(rapport.koene[0]!.frist.svar!.frister).toMatchObject([
+        { prinsipalt: { dager }, subsidiaert },
+      ]);
     }
   );
 });

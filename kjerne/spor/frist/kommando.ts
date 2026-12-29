@@ -61,7 +61,6 @@ import { foresporselForFristsvar, fristeneISporet, stridenIFristene } from './ut
 import {
   fristnoekkel,
   dagtallene,
-  utregningIFristen,
   fristinnhold,
   innholdIFristen,
   gjelderFristen,
@@ -72,6 +71,8 @@ import {
 import {
   innsigelseneForFristen,
   kontrollerDagtall,
+  vilkaarForDagtall,
+  virksomInnsigelse,
   fristkravet,
   fristvurderinger,
   standpunkterIFristen,
@@ -557,6 +558,11 @@ function utfylt(v: Svarutkast['vurderinger'], p: Utledning, krav: Krav) {
   }));
   if (utfylt.frist_varsel_ok !== false || !MENER_OM_VARSELET.some((m) => m === v.mener_om_varselet))
     delete utfylt.mener_om_varselet;
+  if (
+    utfylt.foresporsel_svar_ok !== false ||
+    !MENER_OM_VARSELET.some((m) => m === v.mener_om_svaret)
+  )
+    delete utfylt.mener_om_svaret;
   return { v: utfylt, ubesvart, stilte };
 }
 
@@ -606,7 +612,8 @@ export function fristskjema(utkast: Svarutkast, p: Utledning): Fristskjema {
     still({ spoersmaal: 'dager', gjelder: f.gjelder }, !mangler(f.dager));
     const d = svar.standpunkter.find((p) => p.art === 'dager' && p.gjelder === f.gjelder);
     const gjelder = (p: Standpunkt) => d?.art === 'dager' && gjelderFristen(p, d.gjelderIkke);
-    if (svar.standpunkter.some((p) => p.art === 'rettidighet' && gjelder(p))) {
+    const { tap, hindret } = vilkaarForDagtall(svar.standpunkter.filter(gjelder));
+    if (tap && hindret) {
       const felt = { spoersmaal: 'hvis_tapt' as const, gjelder: f.gjelder };
       still(felt, true);
       valgfri.push(felt);
@@ -665,7 +672,10 @@ function ugyldigIFristen(
       ? {}
       : avvisteFelt(() =>
           kontrollerDagtall(
-            innsigelseneForFristen(standpunkter, f.gjelder_ikke),
+            innsigelseneForFristen(standpunkter, f.gjelder_ikke).filter(
+              // En stående innsigelse kan vises før BH svarer, men skal ikke kreve et skjult tall.
+              (p) => p.art !== 'spesifisering' || !feil.spesifisert_krav_ok
+            ),
             f.dager as number,
             feil.spesifisert_krav_ok ? undefined : f.dager_maatte_forstaa,
             f.hvis_tapt
@@ -784,7 +794,6 @@ const godkjentFristkrav: Sporsenighetsvei['kravet'] = (godkjent, besvart, krav) 
 /** KA-U92: `Sporsenighetsvei` i fristen. */
 export const ENIGHETSVEI_I_FRISTEN: Sporsenighetsvei = {
   tallene: dagtallene,
-  innsigelse: (p, svar) =>
-    utregningIFristen(svar.utregning).frister.some((r) => r.innsigelser.some((i) => i.id === p.id)),
+  innsigelse: virksomInnsigelse,
   kravet: godkjentFristkrav,
 };

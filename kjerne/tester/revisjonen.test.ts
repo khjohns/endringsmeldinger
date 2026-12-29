@@ -16,12 +16,11 @@ import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import {
   enighetensVirkning,
   kraveneErAvgjort,
-  standpunktetErSubsidiaert,
   svarIkkeGodtatt,
   venterPaaSvar,
 } from '../utledning/predikater.ts';
 import { kanInngaaIEo } from '../utledning/predikater.ts';
-import { visning } from '../utledning/visning.ts';
+import { sakslinjen, visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
 import {
@@ -1244,8 +1243,10 @@ describe('det som foreligger i et lukket spor og etter et frafall (#1050, #1067)
       type: 'brev',
       svar: [utregnet(s, 'forhold', avslag), utregnet(s, 'vederlag', VEDERLAG_DELVIS[0])],
     });
-    const st = s.u().spor.vederlag.gjeldendeSvar!.standpunkter.find((p) => p.art === 'beloep')!;
-    expect(standpunktetErSubsidiaert(s.u(), 'vederlag', st.id), 'MM-U9, OV-U32').toBe(true);
+    expect(sakslinjen(s.u()).vederlag, 'MM-U9, OV-U32').toMatchObject({
+      svar_betinget: 'avvist',
+      svar: { subsidiaert: true, beloep: 100000 },
+    });
     expect(svarIkkeGodtatt(s.u(), 'vederlag'), 'kontroll: før aksepten').toBe(true);
     godtar(s, 'forhold');
     expect(svarIkkeGodtatt(s.u(), 'vederlag')).toBe(false);

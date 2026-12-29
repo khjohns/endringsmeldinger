@@ -1147,7 +1147,7 @@ tema = ["rapporten, sakslisten og visningen"]
 [[regel]]
 id = "FH-94"
 regel = "Et svar på vederlaget eller fristen er subsidiært når byggherren har avslått forholdet eller har innsigelsen etter punkt 32.2, eller når tallet bare gjelder hvis en innsigelse ikke fører fram. Det leses slik brevet sa det."
-sted = ["kjerne/utledning/predikater.ts:standpunktetErSubsidiaert"]
+sted = ["kjerne/utledning/gjeldende.ts:betingelsenFraForholdet", "kjerne/spor/frist/format.ts:vilkaarForFriststandpunkt", "kjerne/spor/vederlag/format.ts:standpunkteneMedVilkaar"]
 belegg = ["LV-U85", "GR-U34 punkt 12", "MM-U60"]
 utfall = "med videre"
 dekning = "mangler"

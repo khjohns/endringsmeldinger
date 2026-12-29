@@ -236,22 +236,22 @@ status = "naa"
 noekler = ["bytte_varsel:*", "rette_varseldato:*"]
 kommandoer = ["bytte_av_varsel", "retting_av_varseldato"]
 skjema = ["bytte_varsel:*", "rette_varseldato:*"]
-mangler = "Byttet og rettingen for kravet om fristforlengelse, som ikke kan vise til et varsel i et dokument ennå (#3498)."
+mangler = "Ingenting."
 
 [[handling]]
 id = "U13"
-navn = "Henvisning til et varsel etter punkt 34.1.2 for vederlagskravet"
+navn = "Henvisning til et varsel etter punkt 34.1.2 eller 33.4"
 part = "TE"
-spor = ["vederlag"]
-kilde = ["punkt 34.1.2", "VS-U163", "VS-U164", "OV-U97"]
-finnes = "Ja. Innsigelsen etter punkt 34.1.2 gjelder det første varselet kravet bygger på (VS-U164)."
+spor = ["vederlag", "frist"]
+kilde = ["punkt 34.1.2", "punkt 33.4", "VS-U163", "VS-U164", "OV-U97"]
+finnes = "Ja. Innsigelsen gjelder det første varselet i vederlaget og varslene samlet i fristen."
 form = "Strukturert, eget kort brev uten en ny versjon av kravet (VS-U163 punkt 2)."
 naar = "Nå. Omveien, en ny versjon av kravet, gjør kravet ubesvart."
 tilstander = "Ingen."
 status = "naa"
-noekler = ["vise_til_varsel"]
+noekler = ["vise_til_varsel", "vise_til_varsel:frist"]
 kommandoer = ["viser_til_varsel"]
-skjema = ["vise_til_varsel"]
+skjema = ["vise_til_varsel", "vise_til_varsel:frist"]
 mangler = "Ingenting."
 
 # ---------------------------------------------------------------------------

@@ -3,8 +3,6 @@
  */
 
 import { type Krav, type Kravspor, KRAVSPOR, type Spor, type Svar, erKravspor } from '../typer.ts';
-import { vilkaarForFriststandpunkt } from '../spor/frist/format.ts';
-import { standpunkteneMedVilkaar } from '../spor/vederlag/format.ts';
 import { tilstandenIVederlaget } from '../spor/vederlag/utledning.ts';
 import { enighetenOm } from './aksepten.ts';
 import {
@@ -141,32 +139,4 @@ export function prinsipaltOgSubsidiaert<T, P = T>(
   return betingelse
     ? { prinsipalt: vedForbehold(betingelse), subsidiaert: siste ?? foerste }
     : { prinsipalt: foerste, subsidiaert: siste };
-}
-
-/** Forholdet kan gjøre hele svaret subsidiært. Ellers gjelder vilkårene i vederlaget
- * (OV-U155) eller vilkårene for dagene (OV-U32). */
-export function standpunktetErSubsidiaert(
-  u: Utledning,
-  spor: Kravspor,
-  standpunkt: string
-): boolean {
-  const { gjeldendeSvar } = u.spor[spor];
-  const betingelse = betingelsenFraForholdet(u, spor);
-  if (betingelse === 'avvist') return true;
-  if (!gjeldendeSvar) return false;
-  // VS-U169. Også tall som er unntatt fra en innsigelse forutsetter at forholdet gir rett.
-  if (spor === 'vederlag')
-    return standpunkteneMedVilkaar(gjeldendeSvar).some(
-      ({ x, foran }) =>
-        x.id === standpunkt && (foran.length > 0 || (x.art === 'beloep' && !!betingelse))
-    );
-  const punkt = gjeldendeSvar.standpunkter.find((p) => p.id === standpunkt);
-  if (!punkt) return false;
-  if (punkt.art === 'dager' && betingelse) return true;
-  return !!vilkaarForFriststandpunkt(
-    gjeldendeSvar.standpunkter,
-    punkt,
-    false,
-    gjeldendeSvar.beslutningsgrunnlag.uten_virkning
-  )?.length;
 }

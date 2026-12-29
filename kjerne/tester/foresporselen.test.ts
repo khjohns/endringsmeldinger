@@ -1,4 +1,3 @@
-import { standpunktetErSubsidiaert } from '../utledning/predikater.ts';
 /**
  * Forespørselen og svaret etter § 33.6.2 i brevene.
  * Saken i minnet er `sak()` i `brevsak.ts`.
@@ -9,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { lesJournal, standpunkterISvaret } from '../format/leser.ts';
 import type { Journalrad } from '../typer.ts';
 import { partensTekster } from '../format/blanketten.ts';
+import { vilkaarForFriststandpunkt } from '../spor/frist/format.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { begrunnelsenKanAvvisesSomSvar, foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
@@ -285,7 +285,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
 
   it('KA-U86: etter innsigelsen etter § 33.6.2 alene er også en bekreftet hindring subsidiær', () => {
     const vurdering = { ...FRIST_FULLT[0], frist_varsel_ok: true };
-    const lagene = (iTide: boolean) => {
+    const foranHindringen = (iTide: boolean) => {
       const { s } = medForesporsel();
       s.send('TE', somSvar(s, FRISTKRAV));
       const rad = fristsvar(
@@ -298,10 +298,18 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       const sendt = s.u().spor.frist.gjeldendeSvar!;
       expect(sendt.dokument).toBe(rad.event_id);
       const hindring = sendt.standpunkter.find((p) => p.art === 'hindring')!;
-      return standpunktetErSubsidiaert(s.u(), 'frist', hindring.id);
+      expect(hindring.oppfylt).toBe(true);
+      return vilkaarForFriststandpunkt(
+        sendt.standpunkter,
+        hindring,
+        false,
+        sendt.beslutningsgrunnlag.uten_virkning
+      );
     };
-    expect(lagene(false)).toBe(true);
-    expect(lagene(true)).toBe(false);
+    expect(foranHindringen(false)).toMatchObject([
+      { art: 'rettidighet', hjemmel: '33.6.2', iTide: false },
+    ]);
+    expect(foranHindringen(true)).toBeNull();
   });
 
   it('et svar som gjør gjeldende at svaret på forespørselen etter § 33.6.2 kom for sent, godtas uten begrunnelse (KA-U46 punkt 1, VS-U17)', () => {
@@ -616,7 +624,16 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
         const svaret = (rad.data.svar as Data[])[0];
         const p = (svaret.standpunkter as Data[]).find((x) => x.hjemmel === '33.6.2');
         expect(p, 'svaret har standpunktet etter § 33.6.2').toBeDefined();
-        expect(standpunktetErSubsidiaert(s.u(), 'frist', p!.id as string)).toBe(true);
+        const lest = s.u().spor.frist.gjeldendeSvar!;
+        const punkt = lest.standpunkter.find((x) => x.id === p!.id)!;
+        expect(
+          vilkaarForFriststandpunkt(
+            lest.standpunkter,
+            punkt,
+            false,
+            lest.beslutningsgrunnlag.uten_virkning
+          )
+        ).toMatchObject([{ art: 'rettidighet', hjemmel: '33.4', iTide: false }]);
         const punktene = laast(rad);
         expect(punktene[1]).toMatch(/^2 Varsel om fristforlengelse\n\nVarselet /);
         expect(punktene[2]).toBe(

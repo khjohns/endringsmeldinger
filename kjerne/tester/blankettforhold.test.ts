@@ -419,9 +419,9 @@ describe('forholdet i brevene om vederlaget og fristen', () => {
     s.send('TE', FRISTKRAV);
     const r = s.send('BH', { type: 'brev', svar: [paaFristen(s, false)] });
     expect(brevet(r)).toContain(
-      'I brev 2 av 3. oktober 2026 bestred byggherren å ha risikoen for forholdet. Byggherren avslår derfor kravet om fristforlengelse.\n\n2 Varsel om fristforlengelse'
+      'I brev 2 av 3. oktober 2026 bestred byggherren å ha risikoen for forholdet. Byggherren avslår derfor kravet om fristforlengelse.\n\nDel 2 og 3 gjelder bare dersom byggherren har risikoen for forholdet (del 1).\n\n2 Varsel om fristforlengelse'
     );
-    expect(forutsetningene(r)).toEqual([[3]]);
+    expect(forutsetningene(r)).toEqual([[2, 3], [3]]);
   });
 
   it('en tidligere godkjenning gir ingen forutsetning (eksempel 1)', () => {
