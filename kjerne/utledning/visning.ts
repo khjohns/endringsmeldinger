@@ -259,8 +259,7 @@ const FORELIGGER: Record<Betegnelse, (u: Utledning, spor: Spor) => boolean> = {
   // K-19 i målbildet for kjernen. Enigheten eller svaret om kravet sier ikke lenger noe.
   falt_bort: faltBortIAapenSak,
   // Mens saken ikke er avsluttet og ikke inngår i en endringsordre (MM-U31).
-  spesifisert_krav_etterspurt: (u, spor) =>
-    !avsluttetAvTe(u) && u.inngaarIEndringsordre === null && visningI(spor).kravetErEtterspurt(u),
+  spesifisert_krav_etterspurt: (u, spor) => visningI(spor).kravetErEtterspurt(u),
   venter_paa_svar: venterPaaSvar,
   paalegg_frafalt: (u, spor) => visningI(spor).paaleggFrafalt(u),
   // KA-U92: avslaget på forholdet kan være godtatt etter en ny versjon av påberopelsen.
