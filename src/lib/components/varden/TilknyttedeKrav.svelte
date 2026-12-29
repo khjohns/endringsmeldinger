@@ -85,9 +85,9 @@
   // Hvorfor svaret er, eller blir, subsidiært til forholdet. Et trukket krav og et spor uten krav
   // har ikke noe vilkår.
   function vilkaaret(k: (typeof kravene)[number]): string | null {
-    if (k.trukket || k.faltBort || k.tomt) return null;
-    if (!k.grunner.length)
-      return k.spor === 'vederlag' && k.svaret && !u.forholdAvklart ? VEDERLAGET.betinget : null;
+    if (k.trukket || k.tomt) return null;
+    if (k.faltBort && (k.spor !== 'frist' || !k.svaret)) return null;
+    if (!k.grunner.length) return k.svaret && !u.forholdAvklart ? VEDERLAGET.betinget : null;
     return k.svaret
       ? FORHOLDET.gjelderHvis(k.grunner)
       : forholdssvaret && FORHOLDET.blirSubsidiaert(forholdssvaret.brev);

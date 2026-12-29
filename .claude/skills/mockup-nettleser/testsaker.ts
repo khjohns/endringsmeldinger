@@ -490,6 +490,183 @@ export const TESTSAKER: Record<string, Testsak> = {
       }
     },
   },
+  'frist-etter-godtatt-innsigelse': {
+    tittel: 'Borede peler ved østfløyen',
+    formaal:
+      '#3629 C1. De 14 betingede dagene faller bort når innsigelsen etter punkt 32.2 godtas. En senere godkjenning av forholdet gir dem ikke virkning igjen (VS-U169, GFK-U54).',
+    spor: 'frist',
+    // Brevene dateres av serveren. 10.–13. oktober 2026 prøves i server/tester/fristc1.test.ts.
+    steg: [{
+      handling: 'krav',
+      spor: 'forhold',
+      underkategori: 'irregulaer_endring',
+      navn: 'K-g1',
+      utdypning: 'Byggherren påla borede peler ved østfløyen.',
+    }],
+    async iNettleseren({ te, bh, godkjenner, saksrute, ut, kall, send, leggFram }) {
+      const vent = { timeout: 30_000 };
+      const { origin, pathname } = new URL(saksrute);
+      const sti = `/api/kjerne/saker/${pathname.split('/').at(-1)}`;
+      const siden = (spor: string) => `${origin}${pathname}?spor=${spor}`;
+      const bredder = [{ width: 1440, height: 900 }, { width: 390, height: 844 }];
+      const bilde = async (side: Side, navn: string) => {
+        const { width } = side.viewportSize();
+        const bredde = await side.evaluate(() => document.documentElement.scrollWidth);
+        if (bredde > width) throw new Error(`${navn} ruller vannrett på ${width} px, målt ${bredde} px`);
+        await side.screenshot({ path: `${ut}/c1-${navn}-${width}.png`, fullPage: true });
+      };
+      const tekst = async (felt: Side): Promise<string> =>
+        (await felt.innerText(vent)).replace(/\s+/g, ' ').trim();
+      const les = async (side: Side, ...krav: RegExp[]) => {
+        const brev = side.getByTestId('laast-tekst').filter({ visible: true, hasText: krav[0] });
+        const lest = await tekst(brev);
+        for (const del of krav)
+          if (!del.test(lest)) throw new Error(`C1 mangler ${del} i «${lest}»`);
+        return lest;
+      };
+      const journal = async () => {
+        const { status, kropp } = await kall('TE', sti);
+        if (status !== 200) throw new Error(`C1 lesing av journal ga ${status}`);
+        return (kropp as { journal: { event_id: string; data: unknown }[] }).journal;
+      };
+      const pakke = async (id: string) => {
+        const { status, kropp } = await kall('BH', `${sti}/godkjenninger`);
+        if (status !== 200) throw new Error(`C1 lesing av godkjenninger ga ${status}`);
+        const pakker = (kropp as { godkjenninger: import('../../../src/lib/api/godkjenning.ts').Sakspakke[] }).godkjenninger;
+        const p = pakker.find((p) => p.handling?.event_id === id);
+        if (p?.handling?.handling !== 'godkjent') throw new Error('C1 mangler godkjenning av brevet');
+        return { verdi: p.verdi, fullmakt: p.handling.fullmakt };
+      };
+      const sendFraTe = async () => {
+        await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check(vent);
+        const svar = te.waitForResponse((r: Side) =>
+          r.request().method() === 'POST' && r.url().endsWith(`${sti}/kommandoer`));
+        await te.getByRole('button', { name: 'Send til byggherren', exact: true }).click(vent);
+        if ((await svar).status() !== 201) throw new Error(`C1 sending ga ${(await svar).status()}`);
+        await te.getByRole('button', { name: 'Tilbake til saken' }).waitFor(vent);
+      };
+
+      await te.goto(siden('frist'));
+      await te.getByRole('button', { name: 'Send krav om fristforlengelse' }).click(vent);
+      await te.getByRole('radio', { name: /Overtakelse/ }).check(vent);
+      await te.getByLabel('Antall dager du krever').fill('14');
+      await te.getByRole('button', { name: 'Ferdig', exact: true }).click();
+      await te.getByRole('textbox', { name: 'Begrunnelse' }).fill('Boringen forsinker overtakelsen med to uker.');
+      await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await les(te, /Boringen forsinker/, /Overtakelse/, /14 dager/, /33\.4/);
+      await bilde(te, 'krav');
+      await sendFraTe();
+      const kravbrev = (await journal()).at(-1)!;
+
+      // Skjemaene for forhold og frist skriver hvert sitt brev. C1 krever begge svar i brev 3.
+      // Saksruta legger det samlede brevet fram, og godkjenneren åpner og sender det i nettleseren.
+      await send({
+        handling: 'brev', navn: 'D3',
+        svar: [
+          { spor: 'forhold', navn: 'S-g1', resultat: 'paalegg_frafalt', varslet_i_tide: false,
+            utdypning: 'Vi mener at pålegget ble varslet for sent.' },
+          { spor: 'frist', navn: 'S-f1', varsel_i_tide: true, spesifisering_i_tide: true,
+            hindring: true, dager: 14 },
+        ],
+      });
+      const svarbrev = (await journal()).at(-1)!;
+      const foer = await pakke(svarbrev.event_id);
+      // Saksruta har overtakelse 16. august 2027 og 1 000 kr per hverdag, med to søndager i perioden.
+      const [rad] = foer.verdi.frister;
+      if (foer.verdi.frister.length !== 1 || rad?.fristId !== 1 || rad.dager !== 14 ||
+          rad.hverdager !== 12 || rad.sats !== 1000 || rad.verdi !== 12000 ||
+          foer.verdi.beloep !== 12000 || foer.fullmakt?.art !== 'beloep' || foer.fullmakt.beloep !== 12000)
+        throw new Error(`C1 feil fullmakt for 14 dager: ${JSON.stringify(foer)}`);
+
+      const lestFoer = new Map<number, string>();
+      const begge = async (steg: 'betinget' | 'godtatt' | 'revidert') => {
+        for (const [part, side] of [['te', te], ['bh', bh]] as const) {
+          for (const bredde of bredder) {
+            await side.setViewportSize(bredde);
+            if (steg === 'revidert') {
+              await side.goto(siden('forhold'));
+              await side.getByText(/Byggherren er enig/).first().waitFor(vent);
+              await side.getByText(/Totalentreprenøren godtok det i brev 4/).first().waitFor(vent);
+              await bilde(side, `revidert-forhold-${part}`);
+            }
+            await side.goto(siden('frist'));
+            const kort = side.getByRole('region', { name: 'Kravet og svaret', exact: true });
+            const oversikt = await tekst(kort);
+            if (!/Overtakelse/.test(oversikt) || !/14 dager/.test(oversikt) ||
+                !/hvis|dersom|betinget|subsidiært/i.test(oversikt))
+              throw new Error(`C1 ${steg}, ${part}: mangler de betingede dagene i oversikten: ${oversikt}`);
+            const datoer = side.getByRole('region', { name: 'Varsler og datoer', exact: true });
+            if (steg === 'betinget') await datoer.waitFor(vent);
+            else {
+              // Et bortfalt krav vises historisk. Dets varsler er ikke lenger aktive.
+              await datoer.waitFor({ ...vent, state: 'hidden' });
+              await side.getByRole('note').filter({ hasText: /32\.2.*godtatt i brev 4.*falt bort/i }).first().waitFor(vent);
+              if (await side.getByRole('button', { name: /^(Godta svaret|Velg forsering)/ }).count())
+                throw new Error(`C1 ${steg}: ${part} kan fortsatt bruke det bortfalte kravet`);
+            }
+            await bilde(side, `${steg}-oversikt-${part}`);
+            for (const [nr, brev, tegn] of [
+              [2, kravbrev, [/Boringen forsinker/, /14 dager/, /Overtakelse/]],
+              [3, svarbrev, [/frafaller pålegget/i, /32\.2.*kom for sent/i, /14 dager/]],
+            ] as const) {
+              const valg = side.locator(`[data-brev-id="${brev.event_id}"]`);
+              await valg.waitFor(vent);
+              if ((await valg.getAttribute('aria-current')) !== 'true')
+                await valg.getByRole('heading', { level: 4 }).getByRole('button').click(vent);
+              const lest = await les(side, ...tegn);
+              if (nr === 3) {
+                const vilkaar = /hvis varselet etter punkt 32\.2 kom i tide|del 2 gjelder bare dersom innsigelsen|forholdet gir grunnlag for kravet/gi;
+                if (lest.match(vilkaar)?.length !== 1) throw new Error(`C1 ventet ett vilkår i brev 3: ${lest}`);
+              }
+              if (!lestFoer.has(nr)) lestFoer.set(nr, lest);
+              erLagtFram(`C1 ${steg} brev ${nr} ${part}`, lest, lestFoer.get(nr)!);
+              if (steg !== 'godtatt') await bilde(side, `${steg}-brev-${nr}-${part}`);
+            }
+          }
+          await side.setViewportSize(bredder[0]);
+        }
+      };
+      await begge('betinget');
+      await te.goto(siden('forhold'));
+      await te.getByRole('button', { name: /^Godta svaret/ }).first().click(vent);
+      await les(te, /godtar/i, /godtar.*innsigelse etter punkt 32\.2/i, /kravet om fristforlengelse.*faller bort/i, /saken er fortsatt åpen/i);
+      await bilde(te, 'godta-innsigelsen');
+      await sendFraTe();
+      await begge('godtatt');
+      const godtatt = await journal();
+      for (const brev of [kravbrev, svarbrev]) {
+        if (JSON.stringify(godtatt.find(r => r.event_id === brev.event_id)) !== JSON.stringify(brev))
+          throw new Error('C1 godtakelsen har endret et tidligere brev');
+      }
+
+      await bh.goto(siden('forhold'));
+      await bh.getByRole('button', { name: /^Send nytt svar/ }).first().click(vent);
+      await bh.getByRole('radio', { name: 'Ingen innsigelse', exact: true }).check(vent);
+      await bh.getByRole('radio', { name: /^Enig/ }).check(vent);
+      await tidslinjaHar(bh, ['Svar på forholdet og kravet om fristforlengelse', 'Godtar svaret på forholdet', 'Svaret sendes']);
+      await bilderIToBredder(bh, `${ut}/c1-tidslinje`);
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click(vent);
+      await tilFramleggingen(bh);
+      const revisjon = await les(bh, /gir opp innsigelsen/i);
+      if (/14 dager/.test(revisjon)) throw new Error('C1 revisjonen gjenoppliver de 14 dagene');
+      await bh.getByText('Ubegrenset fullmakt', { exact: true }).first().waitFor(vent);
+      await bilderIToBredder(bh, `${ut}/c1-framlegging`);
+      await leggFram();
+      await aapneFraKoen(godkjenner, origin);
+      await godkjenner.getByRole('checkbox', { name: /Jeg har ubegrenset fullmakt/ }).waitFor(vent);
+      await bilderIToBredder(godkjenner, `${ut}/c1-fullmakt`);
+      await sendBrevet(godkjenner);
+      const etter = await journal();
+      if (etter.length !== godtatt.length + 1 || JSON.stringify(etter.slice(0, -1)) !== JSON.stringify(godtatt))
+        throw new Error('C1 revisjonen har endret journalen for de tidligere brevene');
+      const { verdi, fullmakt } = await pakke(etter.at(-1)!.event_id);
+      const frist = verdi.deler.find(d => d.spor === 'frist');
+      if (verdi.beloep !== null || verdi.frister.length || frist?.kilde !== 'kravet' ||
+          frist.ukjent !== 'krav_ikke_sendt' || frist.beloep !== null || fullmakt?.art !== 'ubegrenset')
+        throw new Error(`C1 feil fullmakt etter godtakelsen: ${JSON.stringify({ verdi, fullmakt })}`);
+      await begge('revidert');
+    },
+  },
   'fristvarsel-i-epost': {
     tittel: 'Peling i akse D',
     formaal:

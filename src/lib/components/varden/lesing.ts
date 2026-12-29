@@ -60,7 +60,7 @@ import type {
   Varselhjemmel,
   Vedlegg,
 } from '#kjerne/typer.ts';
-import { SPOR, VARSELSPOR } from '#kjerne/typer.ts';
+import { SPOR, VARSELSPOR, erSvarbarVarselhjemmel } from '#kjerne/typer.ts';
 import {
   elementenesSpor,
   type Kjernesakkontekst,
@@ -962,16 +962,13 @@ export function forholdetISaken(u: Utledning): { navn: string; gruppe: string } 
   return f && g ? { navn: f.navn, gruppe: g.navn } : null;
 }
 
-/** Varslene Varden har skjema for: i fristen, og i vederlaget «Bare varsle» (BF-37). */
-const VARSLENE_I_VARDEN: readonly Varselhjemmel[] = ['33.4', '34.1.2', '34.1.3', '34.3.3', '34.4'];
-
 /**
  * Handlingene kjernen tilbyr i sporet, med sporet kjernen gir hver av dem. Saken som helhet
  * (`registrere_brev`) hører ikke til et spor.
  */
 export function handlingerISporet(tilbudt: TilbudtHandling[], spor: Spor): TilbudtHandling[] {
   return tilbudt.filter(
-    (h) => h.spor === spor && (h.hjemmel === null || VARSLENE_I_VARDEN.includes(h.hjemmel))
+    (h) => h.spor === spor && (h.hjemmel === null || erSvarbarVarselhjemmel(h.hjemmel))
   );
 }
 

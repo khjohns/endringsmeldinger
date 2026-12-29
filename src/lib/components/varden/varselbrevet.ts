@@ -10,7 +10,7 @@ import type {
   Svar,
   VarselIPaaberopelsen,
   Kravspor,
-  SvarbarVarselhjemmel,
+  Kravvarselhjemmel,
 } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
@@ -60,7 +60,7 @@ export function varseletIBrevet(
 ): {
   varselet: Varselref;
   paaberopelsen: Varselref;
-  hjemmel: SvarbarVarselhjemmel | null;
+  hjemmel: Kravvarselhjemmel | null;
   gjelder: string | null;
 } | null {
   const iKravet = kjentKravvarsel(u, id);

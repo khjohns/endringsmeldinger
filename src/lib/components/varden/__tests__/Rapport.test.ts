@@ -151,7 +151,13 @@ describe('rapportsiden (BF-53)', () => {
         'Svaret gjelder bare dersom forholdet gir grunnlag for kravet.',
       ],
     ]);
-    expect(cellen('KOE-8', 'svarFrist')).toEqual([['Avslått', 'Subsidiært 6 dager']]);
+    expect(cellen('KOE-8', 'svarFrist')).toEqual([
+      [
+        'Avslått',
+        'Subsidiært 6 dager',
+        'Svaret gjelder bare dersom forholdet gir grunnlag for kravet.',
+      ],
+    ]);
     expect(cellen('KOE-4', 'krevdFrist').map(([dager]) => dager)).toEqual(['15 dager', '5 dager']);
   });
 

@@ -19,7 +19,7 @@ import {
   type GjeldendeFristdato,
 } from './brevtekst';
 import type { Registrertfrist } from '#kjerne/spor/frist/format.ts';
-import { datoenEtterForlengelsene } from '#kjerne/spor/frist/visning.ts';
+import { fristUtenSaken } from '#kjerne/spor/frist/visning.ts';
 import { somJournal } from './journal';
 import { akseptEtterFristen, lagSaksbilde } from './saksbilde';
 import { kanVaereLagret, sendForsoek, usikkertUtfall } from './forsoek';
@@ -108,8 +108,9 @@ export {
   vederlagetIEnigheten,
 } from '#kjerne/utledning/visning.ts';
 
-/** Om TE kan anse byggherrens avslag som pålegg om forsering, for Varden (FO-U1, #2120). */
-export { forseringKanVelges } from '#kjerne/utledning/visning.ts';
+/** Dagene totalentreprenøren kan forsere for, og fristene i kravet (FO-U10–12). */
+export { forserbareDager } from '#kjerne/utledning/visning.ts';
+export { innholdIFristen } from '#kjerne/innganger/endringsordre.ts';
 
 /** Varslene i sporet og om TEs neste krav er det første, for skjemaet for kravet (U-3 i BF-51). */
 export {
@@ -696,25 +697,21 @@ export function lagKjernesak(valg: Kjernesakvalg) {
     },
     /**
      * Datoen og dagmulkten for fristene i tabellen, med gjeldende frist uten dagene i denne saken
-     * regnet av kjernen (`datoenEtterForlengelsene`, KA-U77, HF-U5, MM-U2). Tom når merkingen ikke
+     * regnet av kjernen (`fristUtenSaken`, KA-U77, HF-U5, MM-U2). Tom når merkingen ikke
      * har dem.
      */
     get fristdatoer(): readonly GjeldendeFristdato[] {
       const ikkeForstaatt = sak?.merking?.sakerIkkeForstaatt ?? [];
-      return (sak?.merking?.fristdatoer ?? []).map((d) => {
-        const andre = (d.forlengelser ?? []).filter((f) => f.sakId !== sakId);
-        return {
-          ...d,
-          gjeldende: datoenEtterForlengelsene(
-            d.dato,
-            d.fristId,
-            andre.map((f) => ({ ...f, fristId: d.fristId })),
-            ikkeForstaatt,
-            sakId
-          ),
-          forlengelserIAndreSaker: andre,
-        };
-      });
+      return (sak?.merking?.fristdatoer ?? []).map((d) => ({
+        ...d,
+        ...fristUtenSaken(
+          d.dato,
+          d.fristId,
+          (d.forlengelser ?? []).map((f) => ({ ...f, fristId: d.fristId })),
+          ikkeForstaatt,
+          sakId
+        ),
+      }));
     },
     get versjon() {
       return utledning?.versjon ?? null;

@@ -36,7 +36,7 @@
     type Brevet,
     type Sideprops,
   } from './lesing';
-  import { FRISTEN, dagensDato, kalenderdager } from './tekster';
+  import { FRISTEN, FRISTSVAR, dagensDato, kalenderdager } from './tekster';
   import { kravdagene, kravetOgSvaretIFristen } from './fristoversikt';
 
   let {
@@ -68,6 +68,7 @@
   const traad = $derived(brevITraaden(alle, 'frist'));
   const k = $derived(kravetOgSvaretIFristen(u, alle));
   const dagene = $derived(kravdagene(u));
+  const varselsvar = $derived(Map.groupBy(saken.spor.frist.svarPaaVarsler, (s) => s.dokument));
   const kravsvar = $derived(
     beggeDelene(u, 'frist').flatMap((s) => s.svar.filter((x) => !x.bareVarselet))
   );
@@ -160,6 +161,16 @@
           )}
         </p>{/if}
     </Melding>
+  {/each}
+  {#each varselsvar.get(b.id) ?? [] as svar (svar.id)}
+    {#each svar.standpunkter as p (p.id)}
+      {#if p.art === 'spesifisering' || p.art === 'ikke_svar' || (p.art === 'rettidighet' && p.hjemmel === '33.6.2')}
+        <Melding art="info" levende={false}>
+          <p>{FRISTEN.utenLag(p)}</p>
+          {#if p.art === 'ikke_svar'}<p>{FRISTSVAR.utenVirkning}</p>{/if}
+        </Melding>
+      {/if}
+    {/each}
   {/each}
   {#if part === 'TE' && b.art === 'svar'}
     {@const svar = kravsvar.find((s) => s.dokument === b.id)}

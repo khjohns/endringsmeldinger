@@ -8,9 +8,8 @@
   import { lagBrevtittel } from '#kjerne/frosset/brevtittel.ts';
   import { FORHOLDET } from '#kjerne/frosset/tekst.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
-  import { iKjedenTil, type VarseletAlene } from '#lib/kjernesak/vederlagskrav.ts';
+  import { iKjedenTil, svarsporet, type VarseletAlene } from '#lib/kjernesak/vederlagskrav.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
-  import { VARSELSPOR } from '#kjerne/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Forholdsgrunn from './Forholdsgrunn.svelte';
   import Gjelderhvis from './Gjelderhvis.svelte';
@@ -75,7 +74,7 @@
   } = $props();
   const uid = $props.id();
 
-  const spor = $derived(VARSELSPOR[varslene[0]!.hjemmel]);
+  const spor = $derived(svarsporet(varslene[0]!.hjemmel));
   const varselbrevet = $derived(brevMedUtsagn(u, varslene[0]!.id));
   const oppdater = (id: string, endring: Partial<Varselsvalg>) =>
     (valg = { ...valg, [id]: { ...varselvalget(valg, id), ...endring } });
@@ -163,7 +162,7 @@
     `${navn}${v.arbeid ? `: ${v.arbeid}` : ''}`;
 
   const innsigelseneFor = (v: VarseletAlene) =>
-    innsigelseneISkjemaet(u, VARSELSPOR[v.hjemmel], v.id);
+    innsigelseneISkjemaet(u, svarsporet(v.hjemmel), v.id);
 
   /** Linjene i svaret på varselet `v`, med punktet i panelet: varselet eller justeringen. */
   const linjerFor = (v: VarseletAlene) =>

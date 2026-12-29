@@ -39,7 +39,7 @@ export interface Utkastvalg {
   varselhenvisning: Henvisningsbrevvalg;
   nyversjon: Versjonsvalg;
   paaberopelse: Paaberopelsesskjema;
-  varselsvar: Varselsvalg;
+  varselsvar: Varselsvalg & { hjemmel?: '33.6.1' | '33.6.2' };
   varselbrevsvar: Varselbrevvalg;
   innlegg: Innleggsvalg;
   korrespondanse: Lagttilvalg;

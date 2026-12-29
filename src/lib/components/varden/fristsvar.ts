@@ -5,14 +5,25 @@
  */
 
 import type { Postene, Svargrunnlag } from './oppdatertsvar';
-import type { Svarvurdering } from '#kjerne/frosset/byggeklosser.ts';
+import { stilt } from './svarskjema';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
 import type { Svarutkast } from '#kjerne/kommandoer/kommando.ts';
-import { innholdIFristen, type FristIKravet } from '#kjerne/spor/frist/format.ts';
-import { begrunnelsenKanAvvisesSomSvar, foresporselenISvaret } from '#lib/kjernesak/fristsvar.ts';
+import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
+import {
+  begrunnelsenKanAvvisesSomSvar,
+  foresporselenISvaret,
+  lagIFristen,
+} from '#lib/kjernesak/fristsvar.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { definert, standpunktet, svarbrevet } from './kommandoer';
-import type { Krav, Svar, Foresporselshenvisning, MenerOmVarselet } from '#kjerne/typer.ts';
+import {
+  FRISTINNSIGELSER,
+  type Fristinnsigelse,
+  type Krav,
+  type Svar,
+  type Foresporselshenvisning,
+  type MenerOmVarselet,
+} from '#kjerne/typer.ts';
 import { HJEMMEL } from '#kjerne/format/format.ts';
 
 export type Dagevalg = 'alle' | 'deler' | 'avslaatt';
@@ -24,6 +35,8 @@ export interface Fristvalg {
   deldager: string;
   /** Dagene BH måtte forstå at TE hadde krav på, når kravet ble spesifisert for sent (D-5). */
   maatteForstaa: string;
+  hvisTapt?: string;
+  gjelderIkke?: Fristinnsigelse[];
 }
 
 /**
@@ -33,6 +46,7 @@ export interface Fristvalg {
 export interface Fristsvarvalg extends Svargrunnlag {
   /** Varselet etter punkt 33.4. */
   varselITide: boolean | null;
+  menerOmVarselet?: MenerOmVarselet;
   /** Varselet og spørsmålet `varselITide` svarer på (`foelgVarselspoersmaalet`). */
   varselspoersmaal?: string;
   /** Som `varselspoersmaal`, for `foresporselITide` og for `spesifisertITide`. */
@@ -130,31 +144,78 @@ export function velgDagene(f: Fristvalg, d: Dagevalg | null, krevd: number): voi
   f.dager = d;
 }
 
+/** Avkrysningene følger innsigelsene byggherren har valgt i dette svaret. */
+export function valgteInnsigelser(
+  v: Pick<Fristsvarvalg, 'varselITide' | 'foresporselITide' | 'spesifisertITide'>
+) {
+  const svar = {
+    '33.4': v.varselITide,
+    '33.6.2': v.foresporselITide,
+    '33.6.1': v.spesifisertITide,
+  };
+  return FRISTINNSIGELSER.filter((h) => svar[h] === false);
+}
+
 /** Én vurdering per frist i kravet, i kravets rekkefølge (`fristvurderinger` i kjernen). */
 function vurderingene(
   v: Fristsvarvalg,
-  frister: readonly FristIKravet[],
+  krav: Krav,
+  u: Utledning,
+  regler: Regelsett,
   medForesporsel: boolean,
   ikkeSvar: boolean
-): Svarvurdering {
-  return definert({
+) {
+  const frister = innholdIFristen(krav).frister;
+  const foresporselITide = medForesporsel && !ikkeSvar ? v.foresporselITide : null;
+  const valgte = valgteInnsigelser({
+    varselITide: v.varselITide,
+    foresporselITide,
+    spesifisertITide: v.spesifisertITide,
+  });
+  const vurderinger = definert({
+    mener_om_varselet: v.varselITide === false ? v.menerOmVarselet : undefined,
     frist_varsel_ok: v.varselITide ?? undefined,
     foresporsler: v.foresporsler?.length ? v.foresporsler : undefined,
-    mener_om_svaret:
-      medForesporsel && !ikkeSvar && v.foresporselITide === false ? v.menerOmSvaret : undefined,
-    foresporsel_svar_ok:
-      medForesporsel && !ikkeSvar ? (v.foresporselITide ?? undefined) : undefined,
+    mener_om_svaret: foresporselITide === false ? v.menerOmSvaret : undefined,
+    foresporsel_svar_ok: foresporselITide ?? undefined,
     begrunnelse_ikke_svar: ikkeSvar || undefined,
     vilkar_oppfylt: v.hindret ?? undefined,
     spesifisert_krav_ok: v.spesifisertITide ?? undefined,
     frister: frister.map((f) => {
       const valgt = fristvalget(v, f.id);
+      const unntak = valgte.filter((h) => valgt.gjelderIkke?.includes(h));
       return definert({
+        gjelder_ikke: unntak.length ? unntak : undefined,
         dager: godkjenteDager(valgt, f.dager),
-        dager_maatte_forstaa: v.spesifisertITide === false ? dageneMaatteForstaa(valgt) : undefined,
       });
     }),
   });
+  // VS-U169. Behold teksten i utkastet, men send bare tall for feltene kjernen stiller.
+  if (
+    !frister.some(
+      ({ id }) => v.frister[id]?.hvisTapt?.trim() || v.frister[id]?.maatteForstaa.trim()
+    )
+  )
+    return vurderinger;
+  const felt = lagIFristen(
+    { spor: 'frist', gjelder: krav.id, vurderinger, resultat: {}, regelversjon: regler.versjon },
+    u,
+    regler
+  );
+  return {
+    ...vurderinger,
+    frister: frister.map(({ id }, i) => {
+      const valgt = fristvalget(v, id);
+      const tap = valgt.hvisTapt?.trim();
+      return definert({
+        ...vurderinger.frister[i],
+        hvis_tapt: tap && stilt(felt, 'hvis_tapt', id) ? (heleDager(tap) ?? NaN) : undefined,
+        dager_maatte_forstaa: stilt(felt, 'dager_maatte_forstaa', id)
+          ? dageneMaatteForstaa(valgt)
+          : undefined,
+      });
+    }),
+  };
 }
 
 /**
@@ -176,7 +237,7 @@ export function fristsvaret(
   return svarbrevet(
     'frist',
     krav,
-    vurderingene(v, innholdIFristen(krav).frister, foresporsel !== null, ikkeSvar),
+    vurderingene(v, krav, u, regler, foresporsel !== null, ikkeSvar),
     { paaberopelse: u.spor.forhold.gjeldendeKrav, foresporsel },
     v,
     regler,
@@ -204,19 +265,23 @@ export function valgFraFristsvaret(
   const spesifisering = standpunktet(svar, 'spesifisering');
   const frister: Record<string, Fristvalg> = {};
   for (const f of innholdIFristen(krav).frister) {
-    const vurdert = standpunktet(svar, 'dager', (s) => s.gjelder === f.id)?.vurdert;
-    const maatte = spesifisering?.maatteForstaa?.find((m) => m.frist === f.id)?.dager;
+    const standpunkt = standpunktet(svar, 'dager', (s) => s.gjelder === f.id);
+    const vurdert = standpunkt?.vurdert;
+    const maatte = standpunkt?.dagerMaatteForstaa;
     const dager = dagevalget(vurdert, f.dager);
     frister[f.id] = {
       dager,
       deldager: dager === 'deler' ? String(vurdert) : '',
       maatteForstaa: maatte === undefined ? '' : String(maatte),
+      hvisTapt: standpunkt?.hvisTapt?.toString(),
+      gjelderIkke: standpunkt?.gjelderIkke?.slice(),
     };
   }
   return {
     ...tomtFristsvar(),
     erstatter: svar.id,
     varselITide: iTide(HJEMMEL.frist),
+    menerOmVarselet: standpunktet(svar, 'rettidighet', (s) => s.hjemmel === HJEMMEL.frist)?.mener,
     foresporselITide: iTide('33.6.2'),
     foresporsler: foresporsel?.foresporsler ?? begrunnelse?.foresporsler,
     menerOmSvaret: foresporsel?.mener,

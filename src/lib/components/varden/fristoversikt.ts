@@ -148,9 +148,9 @@ export function kravetOgSvaretIFristen(
   const virkning = new Map(virkningeneISvaret(svar).map((v) => [v.standpunkt, v]));
   const grunnlag = lagene.filter((l) => l.iSporet < 1).length;
   const avslaget = (frist: string): Fristen['avslag'] => {
-    const d = svar.standpunkter.find(
-      (x) => x.art === 'dager' && x.gjelder === frist && x.resultat === 'avslaatt'
-    );
+    const rad = rader.get(frist);
+    if ((rad?.subsidiaert_resultat ?? rad?.resultat) !== 'avslaatt') return null;
+    const d = svar.standpunkter.find((x) => x.art === 'dager' && x.gjelder === frist);
     if (!d) return null;
     const v = virkning.get(d.id)?.virkning;
     // Et avslag uten eget lag gjelder i alle lagene, og står uten etikett.

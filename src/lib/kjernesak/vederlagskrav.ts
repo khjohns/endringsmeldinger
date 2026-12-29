@@ -12,6 +12,8 @@ import {
   type Svar,
   type SvarbarVarselhjemmel,
   erSvarbarVarselhjemmel,
+  erFristvarselhjemmel,
+  type Kravvarselhjemmel,
   VARSELSPOR,
 } from '#kjerne/typer.ts';
 import {
@@ -39,6 +41,7 @@ import { kjentVarsel } from '#kjerne/kommandoer/varselendring.ts';
 import { svarkjeden } from '#kjerne/utledning/kontroller.ts';
 import type { StandpunktTilVarselet } from '#kjerne/frosset/standpunkt.ts';
 import type { TilbudtHandling } from '#kjerne/kommandoer/handlinger.ts';
+import { beggeDelene } from './kontekst.svelte.ts';
 
 /** Varslene kravskjemaet og det korte brevet etter punkt 34.1.2 kan velge, og om valget kreves (#3560). */
 export {
@@ -55,7 +58,7 @@ export { vederlagsvarsleneI } from '#kjerne/spor/vederlag/format.ts';
 
 /** Et varsel et krav i saken bygger på eller har bygget på, for de korte brevene om det (VS-U146 punkt 11). */
 export interface KjentKravvarsel {
-  hjemmel: SvarbarVarselhjemmel;
+  hjemmel: Kravvarselhjemmel;
   /** Dokumentet eller brevet varselet står i. */
   sted: string;
   /** Datoen totalentreprenøren sist oppga. */
@@ -316,7 +319,7 @@ export function varseletFoerBrevet(
 
 /**
  * Varselet et svar som står alene gjelder: i vederlaget (VS-U79, VS-U87 punkt 30–32) eller
- * varselet om fristforlengelse etter § 33.4 i fristen (VS-U96 punkt 32).
+ * i fristen (VS-U146 punkt 16).
  */
 export interface VarseletAlene {
   id: string;
@@ -334,26 +337,50 @@ export interface VarseletAlene {
   kravversjon: string | null;
 }
 
-type Kjedesvar = Pick<Svar, 'spor' | 'gjelder' | 'bareVarselet'>;
+export const svarsporet = (hjemmel: SvarbarVarselhjemmel) =>
+  erFristvarselhjemmel(hjemmel) ? 'frist' : VARSELSPOR[hjemmel];
 
-/** Om svaret `s` er i samme kjede som `nytt`, som kjernen leser den (`svarkjeden`, VS-U96 punkt 33). */
-const iKjeden = (nytt: Kjedesvar) => (s: Kjedesvar) => svarkjeden(s) === svarkjeden(nytt);
+/** Flere tilbud kan ha samme handlingsnøkkel. Bruk kjernens svarkjede også i skjemaene. */
+export function skjemahandling(h: TilbudtHandling): TilbudtHandling {
+  if (
+    !(h.type === 'svare' || h.type === 'revidere') ||
+    !h.gjelder ||
+    !h.hjemmel ||
+    !erFristvarselhjemmel(h.hjemmel)
+  )
+    return h;
+  const kjede = svarkjeden({ spor: 'frist', gjelder: h.gjelder, bareVarselet: false }, h.hjemmel);
+  return { ...h, noekkel: `${h.type}:${kjede}` };
+}
 
-/**
- * Om svaret `s` er i kjeden av svar et nytt svar på varselet hører til (VS-U96 punkt 33 og 38).
- */
-export const iKjedenTil = (varselet: Pick<VarseletAlene, 'id' | 'hjemmel' | 'kravversjon'>) =>
-  iKjeden({
-    spor: VARSELSPOR[varselet.hjemmel],
-    gjelder: varselet.kravversjon ?? varselet.id,
-    bareVarselet: varselet.kravversjon !== null,
-  });
+export function iKjedenTil(varselet: Pick<VarseletAlene, 'id' | 'hjemmel' | 'kravversjon'>) {
+  const kjede = svarkjeden(
+    {
+      spor: svarsporet(varselet.hjemmel),
+      gjelder: varselet.kravversjon ?? varselet.id,
+      bareVarselet: varselet.kravversjon !== null,
+    },
+    varselet.hjemmel
+  );
+  return (s: Svar) => svarkjeden(s) === kjede;
+}
+
+// Tilbudet angir hvilket av varslene i det samme kravet svaret gjelder.
+function fristvarselet(u: Utledning, gjelder: string, hjemmel?: TilbudtHandling['hjemmel']) {
+  return hjemmel && erFristvarselhjemmel(hjemmel)
+    ? { id: gjelder, hjemmel }
+    : fristvarseletSvaretGjelder(u, gjelder);
+}
 
 /** Bestemmelsen for varselet `gjelder`, når byggherren kan svare på det alene, ellers `null`. */
-export const hjemmelenForVarselet = (u: Utledning, gjelder: string) =>
+export const hjemmelenForVarselet = (
+  u: Utledning,
+  gjelder: string,
+  hjemmel?: TilbudtHandling['hjemmel']
+) =>
   (
     varseletSvaretGjelder(u, gjelder) ??
-    fristvarseletSvaretGjelder(u, gjelder) ??
+    fristvarselet(u, gjelder, hjemmel) ??
     fristvarseletIKravet(u, gjelder)
   )?.hjemmel ?? null;
 
@@ -361,9 +388,13 @@ export const hjemmelenForVarselet = (u: Utledning, gjelder: string) =>
  * Varselet `gjelder` byggherren kan svare på alene, eller `null` (`varseletSvaretGjelder` og
  * `fristvarseletSvaretGjelder`).
  */
-export function varseletSvaretPaa(u: Utledning, gjelder: string): VarseletAlene | null {
+export function varseletSvaretPaa(
+  u: Utledning,
+  gjelder: string,
+  hjemmel?: TilbudtHandling['hjemmel']
+): VarseletAlene | null {
   const v = varseletSvaretGjelder(u, gjelder);
-  if (!v) return fristvarseletSvaretPaa(u, gjelder);
+  if (!v) return fristvarseletSvaretPaa(u, gjelder, hjemmel);
   return {
     ...v,
     foer:
@@ -396,35 +427,33 @@ export function varsleneIBrevet(
   if (rad?.art !== 'dokument') return null;
   // Byggherrens første svar på et varsel som står alene (VS-U96 punkt 32 og 33).
   const foersteSvar = rad.dokument.utsagn.flatMap((x, i) => {
-    const v = svarbare.has(x.id) ? varseletSvaretPaa(u, x.id) : null;
+    const v = x.art === 'varsel' && svarbare.has(x.id) ? varseletSvaretPaa(u, x.id) : null;
     return v && v.kravversjon === null && v.forrigeSvar === null ? [{ ...v, nr: i + 1 }] : [];
   });
   const det = foersteSvar.find((v) => v.id === gjelder);
   const varslene = det
-    ? foersteSvar.filter((v) => VARSELSPOR[v.hjemmel] === VARSELSPOR[det.hjemmel])
+    ? foersteSvar.filter((v) => svarsporet(v.hjemmel) === svarsporet(det.hjemmel))
     : [];
   return varslene.length > 1 ? varslene : null;
 }
 
-/**
- * Varselet etter § 33.4 i fristen, med byggherrens standpunkt til det før et nytt svar, som kjernen
- * leser det (`standpunkteneTilVarslene`, VS-U96 punkt 33 og 34, OV-U123): varselet som står
- * alene (punkt 32), eller varselet i kravversjonen `gjelder` når kravet selv er varselet (punkt 38).
- * `forrigeSvar` er det siste svaret i kjeden, som revisjonen erstatter (`kontrollerSvarkjedene`).
- */
-function fristvarseletSvaretPaa(u: Utledning, gjelder: string): VarseletAlene | null {
-  const alene = fristvarseletSvaretGjelder(u, gjelder);
-  const p = u;
-  const v = alene ?? fristvarseletIKravet(p, gjelder);
+/** Et trukket krav kan ha flere egne svarkjeder (VS-U146 punkt 16). */
+function fristvarseletSvaretPaa(
+  u: Utledning,
+  gjelder: string,
+  hjemmel?: TilbudtHandling['hjemmel']
+): VarseletAlene | null {
+  const alene = fristvarselet(u, gjelder, hjemmel);
+  const v = alene ?? fristvarseletIKravet(u, gjelder);
   if (!v) return null;
-  const forrige = u.spor.frist.svarPaaVarsler
-    .filter(iKjeden({ spor: 'frist', gjelder, bareVarselet: !alene }))
-    .at(-1);
+  const varselet = { ...v, kravversjon: alene ? null : gjelder };
+  const forrige = beggeDelene(u, 'frist')
+    .flatMap((s) => s.svarPaaVarsler)
+    .findLast(iKjedenTil(varselet));
   return {
-    ...v,
-    foer: standpunkteneTilVarslene(p, 'frist', v.id).find((x) => x.hjemmel === '33.4') ?? null,
+    ...varselet,
+    foer: standpunkteneTilVarslene(u, 'frist', v.id).find((x) => x.hjemmel === v.hjemmel) ?? null,
     forrigeSvar: forrige?.id ?? null,
     arbeid: undefined,
-    kravversjon: alene ? null : gjelder,
   };
 }

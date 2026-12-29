@@ -13,6 +13,7 @@ import type {
   UtenSvar,
   Vederlagspostrad,
 } from '#kjerne/utledning/rapport.ts';
+import type { Fristlaget } from '#kjerne/spor/frist/visning.ts';
 import type { Part, Spor } from '#kjerne/typer.ts';
 import { harVarselEllerKrav } from '#lib/kjernesak/kontekst.svelte.ts';
 import { kroner, sakensKode } from '#lib/kjernesak/endringsordre.ts';
@@ -204,10 +205,7 @@ function vederlagslaget(
   return [avvist ? T.subsidiaert(hovedtekst) : hovedtekst, ...detaljer];
 }
 
-const fristlaget = ({
-  resultat,
-  dager,
-}: NonNullable<Koerad['frist']['svar']>['frister'][number]['prinsipalt']) =>
+const fristlaget = ({ resultat, dager }: Fristlaget) =>
   resultat === 'avslaatt' ? RESULTAT.avslaatt : T.dager(dager);
 
 /** Valgene som avgjør hvilke rader som står, og rekkefølgen. */
@@ -433,15 +431,20 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
   }
 
   function svarFrist(koe: Koerad): Verdi[] {
-    const { svar, uten_svar } = koe.frist;
+    const { svar, uten_svar, svar_betinget } = koe.frist;
     if (uten_svar) return [utenSvarverdi(koe.frist, uten_svar)];
-    return (svar?.frister ?? []).map((f) => ({
-      tekst: fristlaget(f.prinsipalt),
-      linjer: linjer(
-        medNavn(koe) && f.betegnelse,
-        f.subsidiaert && T.subsidiaert(fristlaget(f.subsidiaert))
-      ),
-    }));
+    if (!svar) return [];
+    return svar.frister.map(({ betegnelse, prinsipalt, subsidiaert }, i) => {
+      const hoved = prinsipalt.dager === null ? subsidiaert : prinsipalt;
+      return {
+        tekst: hoved ? fristlaget(hoved) : '',
+        linjer: linjer(
+          medNavn(koe) && betegnelse,
+          prinsipalt.dager !== null && subsidiaert && T.subsidiaert(fristlaget(subsidiaert)),
+          svar_betinget && i === svar.frister.length - 1 && FORBEHOLD_OM_FORHOLDET
+        ),
+      };
+    });
   }
 
   const enighetFrist = (koe: Koerad): Verdi[] =>

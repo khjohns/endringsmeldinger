@@ -351,6 +351,8 @@ export const SKJEMA = haerdet({
 /** Varselet byggherren kan svare på alene, med navnet i skjemaene for svaret på det. */
 export const VARSELNAVNET = {
   '33.4': 'varselet om fristforlengelse',
+  '33.6.1': 'spesifiseringen av fristkravet',
+  '33.6.2': 'totalentreprenørens svar på forespørselen',
   '34.1.2': 'varselet om vederlagsjustering',
   '34.1.3': 'varselet om særskilt vederlagsjustering',
   '34.3.3': 'varselet om justering av enhetsprisene',
@@ -388,7 +390,7 @@ export const VARSELSVARET = haerdet({
   manglerVarsel: 'Gjør gjeldende minst én innsigelse, eller ta stilling til justeringen.',
   /** Ledeteksten kjernen gir forbeholdet når brevet har flere svar (LV-U81). */
   forbeholdFor: (h: SvarbarVarselhjemmel, arbeid?: string) =>
-    `Forbehold for svaret på ${VARSELNAVNET[h]}${medBeskrivelsen(h, arbeid || undefined)}`,
+    `Forbehold for svaret på ${VARSELNAVNET[h]}${h === '33.6.1' ? '' : medBeskrivelsen(h, arbeid || undefined)}`,
 });
 
 /**
@@ -398,9 +400,31 @@ export const VARSELSVARET = haerdet({
  */
 export const FRISTSVAR = haerdet({
   endreInnsigelsen: 'Endre innsigelsen',
+  hvaGjelder: 'Hva gjelder innsigelsen mot varselet?',
+  svarBegge: 'Mangler og kom uansett for sent',
+  unntak: 'Unntak for denne fristen',
+  gjelderIkke: (h: string) => `Innsigelsen etter punkt ${h} gjelder ikke denne fristen`,
+  tillegg: (linjer: string[]) => (linjer.length ? `. ${linjer.join('. ')}` : ''),
+  vedTap: (n: number, punkter: string[] = []) =>
+    `${dager(n)} ved tap${punkter.length ? ` etter punkt ${opplistet(punkter)}` : ''}`,
+  uleseligTap: (tall: string) => `«${tall}» er ikke et helt antall dager ved tap.`,
+  ellers: (tekst: string) => `Ellers: ${tekst}`,
+  vedTapEtikett: 'Dager du godkjenner hvis kravet er tapt',
+  vedTapHjelp:
+    'La feltet stå tomt for 0 dager. Det samme tallet gjelder hvis én eller begge innsigelsene fører frem.',
+  ugyldigTap: 'Skriv et helt antall dager fra 0 og oppover.',
+  forMangeVedTap:
+    'Du kan ikke godkjenne flere dager ved tap enn du godkjenner ellers eller etter begrensningen.',
+  ikkeMed: (tall: string, vedTap: boolean) =>
+    `${tall} ${tall === '1' ? 'dag' : 'dager'} ${vedTap ? 'ved tap' : 'etter punkt 33.6.1'} er ikke med i brevet. Tallet står i utkastet.`,
+  utenHindring: (n: number, vist: number) =>
+    `Du har skrevet ${dager(n)} ved tap. Brevet viser ${dager(vist)} fordi du mener at fremdriften ikke er hindret.`,
+  utenHindringLinje: (n: number) => `${dager(n)} uten hindring`,
   foresporselSpoersmaal: 'Kom svaret på forespørselen om dagene i tide?',
   foresporselITide: 'Svarte i tide',
   svarMangler: 'Svaret mangler',
+  svarManglerOgForSent: 'Svaret mangler, og kom uansett for sent',
+  utenVirkning: 'Standpunktet har ingen virkning for kravet.',
   foresporselForSent: 'Svarte for sent',
   // VS-U95: i stedet for spørsmålet om svaret kom i tide, og spørsmålet dekker alle tre valgene.
   begrunnelseSpoersmaal: 'Hvordan svarte totalentreprenøren på forespørselen om dagene?',

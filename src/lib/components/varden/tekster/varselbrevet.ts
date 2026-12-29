@@ -1,7 +1,7 @@
 import type { Brevref } from '../lesing';
 import { KORTBREV, VARSELNAVN, brevref, brevrefMedDatoen, brevrefMedDatoenStor } from './felles';
 import { dato, haerdet, oppramset } from './format';
-import type { SvarbarVarselhjemmel, Vederlagsvarselhjemmel } from '#kjerne/typer.ts';
+import type { Kravvarselhjemmel, Vederlagsvarselhjemmel } from '#kjerne/typer.ts';
 
 /** Et varsel med datoen totalentreprenøren oppgir, og brevet eller dokumentet det står i. */
 export interface Varselref {
@@ -29,10 +29,10 @@ export const VARSELBREVET = haerdet({
   /** Under handlingen i «Det du kan gjøre nå». */
   gjelder: (v: Varselref) => `Gjelder varselet i ${varselet(v)}.`,
   /** Som `gjelder`, for et varsel kravet bygger på. */
-  gjelderEtter: (hjemmel: SvarbarVarselhjemmel, v: Varselref) =>
+  gjelderEtter: (hjemmel: Kravvarselhjemmel, v: Varselref) =>
     `Gjelder varselet etter punkt ${hjemmel} i ${varselet(v)}.`,
   /** Handlingen for et varsel i kravet. Kravet kan bygge på flere, også i samme dokument. */
-  rettDatoen: (hjemmel: SvarbarVarselhjemmel, gjelder: string | null, v: Varselref) =>
+  rettDatoen: (hjemmel: Kravvarselhjemmel, gjelder: string | null, v: Varselref) =>
     `Rett datoen for varselet etter punkt ${hjemmel}${hjemmel === '33.4' ? ` i ${varselet(v)}` : gjelder ? ` om «${gjelder}»` : ''}`,
   /** En kravpost kan bygge på varsler etter flere bestemmelser. */
   bytt: (hjemmel: Vederlagsvarselhjemmel, poster: string[]) =>
@@ -40,7 +40,7 @@ export const VARSELBREVET = haerdet({
   paaberopelsen: 'Påberopelsen',
   kravet: 'Kravet',
   varselet: 'Varselet',
-  navnet: (hjemmel: SvarbarVarselhjemmel, gjelder: string | null) =>
+  navnet: (hjemmel: Kravvarselhjemmel, gjelder: string | null) =>
     `${VARSELNAVN[hjemmel]} (punkt ${hjemmel})${gjelder ? `: ${gjelder}` : ''}`,
   staarI: 'Varselet står i',
   brevet: (v: Varselref) => brevrefMedDatoenStor(v.brev, v.dato),

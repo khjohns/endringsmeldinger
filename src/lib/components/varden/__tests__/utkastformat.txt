@@ -97,6 +97,7 @@ Fristsvarvalg
   kravet?: string | undefined
   kravetFoer?: string | undefined
   menerOmSvaret?: "for_sent" | "for_sent_og_mangler" | "mangler" | undefined
+  menerOmVarselet?: "for_sent" | "for_sent_og_mangler" | "mangler" | undefined
   spesifiseringsspoersmaal?: string | undefined
   spesifisertITide: false | null | true
   varselITide: false | null | true
@@ -113,6 +114,8 @@ Record<string, Fristvalg>
 Fristvalg
   dager: "alle" | "avslaatt" | "deler" | null
   deldager: string
+  gjelderIkke?: ["33.4" | "33.6.1" | "33.6.2"] | undefined
+  hvisTapt?: string | undefined
   maatteForstaa: string
 
 UtkastAv<"vederlagskrav">
@@ -343,12 +346,15 @@ UtkastAv<"varselsvar">
   id: string
   sendes?: [Sending] | undefined
   spor: "forhold" | "frist" | "vederlag"
-  valg: Varselsvalg
+  valg: Varselsvalg & { hjemmel?: "33.6.2" | "33.6.1" | undefined; }
 
-Varselsvalg
+Varselsvalg & { hjemmel?: "33.6.2" | "33.6.1" | undefined; }
   begrunnelser: Record<string, string>
   forbehold: string
+  foresporsler?: [Foresporselshenvisning] | undefined
   godtarJustering: false | null | true
+  hjemmel?: "33.6.1" | "33.6.2" | undefined
+  omSvaret?: "for_sent" | "for_sent_og_mangler" | "ikke_svar" | "ingen" | "mangler" | null | undefined
   omVarselet: "for_sent" | "for_sent_og_mangler" | "ingen" | "mangler" | null
 
 UtkastAv<"varselbrevsvar">
@@ -362,6 +368,14 @@ UtkastAv<"varselbrevsvar">
 
 Varselbrevvalg
   [ ]: Varselsvalg
+
+Varselsvalg
+  begrunnelser: Record<string, string>
+  forbehold: string
+  foresporsler?: [Foresporselshenvisning] | undefined
+  godtarJustering: false | null | true
+  omSvaret?: "for_sent" | "for_sent_og_mangler" | "ikke_svar" | "ingen" | "mangler" | null | undefined
+  omVarselet: "for_sent" | "for_sent_og_mangler" | "ingen" | "mangler" | null
 
 UtkastAv<"innlegg">
   art: "innlegg"

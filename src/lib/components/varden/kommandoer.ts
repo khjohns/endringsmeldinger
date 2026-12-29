@@ -18,7 +18,7 @@ import type { Kommando, Svarutkast, Tidligerevalg } from '#kjerne/kommandoer/kom
 import { vedleggsfelt, type Kjernevedlegg, type Opplastingsstatus } from './nysak';
 import {
   erKravpostvarselhjemmel,
-  VARSELSPOR,
+  type Foresporselshenvisning,
   type Krav,
   type Kravpost,
   type Kravpostvarsel,
@@ -41,7 +41,7 @@ import { kroner } from '#kjerne/frosset/tekst.ts';
 import { KRAVSKJEMA, SKJEMA } from './tekster';
 import { byggerPaaVarsler, varslerIKommandoen } from './varselvalget';
 import { justerteEnhetspriser, kravposterI } from '#kjerne/spor/vederlag/format.ts';
-import { varselhjemmelFor, type VarseletAlene } from '#lib/kjernesak/vederlagskrav.ts';
+import { svarsporet, varselhjemmelFor, type VarseletAlene } from '#lib/kjernesak/vederlagskrav.ts';
 
 export type Beloepsvalg = 'hele' | 'deler' | 'ingenting';
 
@@ -501,6 +501,9 @@ export function vederlagssvaret(
 
 /** Det byggherren har valgt i svaret på et varsel for seg (VS-U146 punkt 16). */
 export interface Varselsvalg {
+  /** Standpunktet etter punkt 33.6 og forespørslene det gjelder etter punkt 33.6.2. */
+  omSvaret?: SvarOmVarselet | 'ikke_svar' | null;
+  foresporsler?: Foresporselshenvisning[];
   /** Har byggherren en innsigelse mot varselet (VS-U146 punkt 12 og 14)? */
   omVarselet: SvarOmVarselet | null;
   /** Bare for varselet etter § 34.3.3. */
@@ -528,6 +531,7 @@ export const utfyltVarselsvalg = (v: Varselsvalg, hjemmel: SvarbarVarselhjemmel)
     : {
         ...v,
         omVarselet: v.omVarselet ?? 'for_sent',
+        omSvaret: v.omSvaret ?? 'for_sent',
         godtarJustering: v.godtarJustering ?? true,
       };
 
@@ -555,24 +559,35 @@ function svaretPaaVarselet(
   punktene: readonly string[]
 ): Svarutkast {
   return {
-    spor: VARSELSPOR[varselet.hjemmel],
+    spor: svarsporet(varselet.hjemmel),
     gjelder: varselet.kravversjon ?? varselet.id,
     // VS-U96 punkt 38: svaret bare på varselet i kravversjonen.
     ...(varselet.kravversjon ? { bare_varselet: true as const } : {}),
     regelversjon: regler.versjon,
-    // Vurderingene i svaret på varselet står ikke i `Svarvurdering` (`standpunkterPaaVarselet` og
-    // `standpunkterPaaFristvarselet`).
-    vurderinger: definert({
-      varslet_i_tide: v.omVarselet === null ? undefined : v.omVarselet === 'ingen',
-      // `for_sent` er det kjernen leser når feltet mangler.
-      mener_om_varselet:
-        v.omVarselet === 'for_sent' ? undefined : (innsigelsenI(v.omVarselet) ?? undefined),
-      godtar_justering:
-        varselet.hjemmel === '34.3.3' ? (v.godtarJustering ?? undefined) : undefined,
-    }) as Svarvurdering,
+    vurderinger: varselvurderingen(v, varselet.hjemmel),
     resultat: {},
     ...utdypningene(v, punktene),
   };
+}
+
+function varselvurderingen(v: Varselsvalg, hjemmel: SvarbarVarselhjemmel): Svarvurdering {
+  const svar = v.omSvaret;
+  if (hjemmel === '33.6.1')
+    return definert({ spesifisert_krav_ok: svar == null ? undefined : svar === 'ingen' });
+  if (hjemmel === '33.6.2')
+    return definert({
+      foresporsler: v.foresporsler?.length ? v.foresporsler : undefined,
+      foresporsel_svar_ok: svar == null || svar === 'ikke_svar' ? undefined : svar === 'ingen',
+      begrunnelse_ikke_svar: svar === 'ikke_svar' || undefined,
+      mener_om_svaret: svar === 'mangler' || svar === 'for_sent_og_mangler' ? svar : undefined,
+    });
+  return definert({
+    varslet_i_tide: v.omVarselet === null ? undefined : v.omVarselet === 'ingen',
+    // `for_sent` er det kjernen leser når feltet mangler.
+    mener_om_varselet:
+      v.omVarselet === 'for_sent' ? undefined : (innsigelsenI(v.omVarselet) ?? undefined),
+    godtar_justering: hjemmel === '34.3.3' ? (v.godtarJustering ?? undefined) : undefined,
+  });
 }
 
 /** Det BH har valgt i svaret på varslene i et brev, per varsel (M-5 og U-8 i BF-37, #2451). */

@@ -1,7 +1,13 @@
 import { PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
 import { dager, kroner } from '#kjerne/frosset/tekst.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
-import type { Innsigelseshjemmel, Kravpost, MenerOmVarselet, Standpunkt } from '#kjerne/typer.ts';
+import type {
+  Fristrad,
+  Innsigelseshjemmel,
+  Kravpost,
+  MenerOmVarselet,
+  Standpunkt,
+} from '#kjerne/typer.ts';
 import {
   forholdstilfellet,
   type Forholdsordene,
@@ -125,7 +131,8 @@ function standpunkttekstMedVanligeMellomrom(
   du: boolean,
   krevd?: number,
   post?: string,
-  etterLeddsetning = false
+  etterLeddsetning = false,
+  frist?: Fristrad
 ): string {
   const forPosten = post ? ` for ${post}` : '';
   const hvemLiten = du ? 'du' : PARTEN.BH;
@@ -211,10 +218,12 @@ function standpunkttekstMedVanligeMellomrom(
         : sier('gjør', `gjeldende at kravet ble spesifisert for sent${henvisningen(du, '33.6.1')}`);
     case 'dager': {
       const hva = `Fristforlengelse${forPosten}`;
-      if (s.resultat === 'avslaatt') return `${hva}: ${hvemLiten} avslår dagene`;
+      const ellers = frist?.innsigelser.length ? ' ellers' : '';
+      if ((frist?.subsidiaert_resultat ?? frist?.resultat) === 'avslaatt')
+        return `${hva}: ${hvemLiten} avslår${ellers} dagene`;
       if (s.vurdert === krevd && s.vurdert > 0)
-        return `${hva}: ${hvemLiten} godkjenner ${s.vurdert === 1 ? dager(1) : `alle ${s.vurdert} dagene`}`;
-      return `${hva}: ${hvemLiten} godkjenner ${dager(s.vurdert)}${krevd !== undefined ? ` av ${dager(krevd)}` : ''}`;
+        return `${hva}: ${hvemLiten} godkjenner${ellers} ${s.vurdert === 1 ? dager(1) : `alle ${s.vurdert} dagene`}`;
+      return `${hva}: ${hvemLiten} godkjenner${ellers} ${dager(s.vurdert)}${krevd !== undefined ? ` av ${dager(krevd)}` : ''}`;
     }
     default:
       return `${hvem} tar stilling til ${(s satisfies never as Standpunkt).art}`;

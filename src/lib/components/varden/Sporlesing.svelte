@@ -9,11 +9,13 @@
 <script lang="ts">
   import {
     avsluttetAvTe,
-    forseringKanVelges,
+    forserbareDager,
+    innholdIFristen,
     bortfalletISporet,
     nesteKravErDetFoerste,
     slikDenVises,
   } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { dager } from '#lib/kjernesak/endringsordre.ts';
   import { ArrowRight } from 'lucide-svelte';
   import { untrack, type Component, type Snippet } from 'svelte';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -27,6 +29,8 @@
   import type { TilbudtHandling } from '#kjerne/kommandoer/handlinger.ts';
   import {
     hjemmelenForVarselet,
+    skjemahandling,
+    varseletSvaretPaa,
     varsleneIBrevet,
     kjentKravvarsel,
     kravposteneMedVarselet,
@@ -173,11 +177,13 @@
     new Map(foresporselsvalg(u).map(({ valg }) => [valg.element, valg.hendelse]))
   );
   const tilbudte = $derived(
-    kjernesak.tilbudte.map((h) =>
-      h.type === 'svare_paa_foresporsel' && h.gjelder && foresporselsbrev.has(h.gjelder)
-        ? { ...h, spor: 'frist' as const }
-        : h
-    )
+    kjernesak.tilbudte
+      .map(skjemahandling)
+      .map((h) =>
+        h.type === 'svare_paa_foresporsel' && h.gjelder && foresporselsbrev.has(h.gjelder)
+          ? { ...h, spor: 'frist' as const }
+          : h
+      )
   );
   const iSporet = $derived(
     handlingerISporet(
@@ -241,7 +247,7 @@
   // Svaret på et varsel som står alene, står ved varselet (G-9 i BF-14, VS-U79).
   const varselhjemmel = (h: TilbudtHandling | undefined) =>
     h?.gjelder && (h.type === 'svare' || h.type === 'revidere')
-      ? hjemmelenForVarselet(u, h.gjelder)
+      ? hjemmelenForVarselet(u, h.gjelder, h.hjemmel)
       : null;
   // M-5 i BF-37: varslene i et brev med flere varsler besvares i ett svar, med handlingen for det
   // første varselet i brevet (`varsleneIBrevet`). De andre står ikke for seg.
@@ -280,6 +286,7 @@
     iSporet.flatMap((h) =>
       h.type === 'sende_varsel' &&
       h.hjemmel !== null &&
+      h.hjemmel !== '33.6.1' &&
       (h.hjemmel === '33.4' || erVederlagsvarselhjemmel(h.hjemmel))
         ? [{ noekkel: h.noekkel, hjemmel: h.hjemmel }]
         : []
@@ -289,6 +296,7 @@
   const kanTrekke = $derived(noekler.includes(`trekke:${spor}`));
   const beOmDagene = $derived(iSporet.find((h) => h.type === 'sende_foresporsel')?.noekkel ?? null);
   const bygget = $derived([
+    FORSERING,
     ...(kanGodta ? [`godta:${spor}`] : []),
     ...(kanTrekke ? [`trekke:${spor}`] : []),
     ...(beOmDagene ? [beOmDagene] : []),
@@ -459,17 +467,24 @@
       : [];
   const vedVarslene = $derived(Object.values(varselVed).flat());
   const godtaVedBrevet = $derived(kanGodta && handlingVed !== null);
-  // Kjernen sier om forseringen kan velges (`forseringKanVelges`, FO-U1, U-6 i BF-45), og
-  // `kanGodta` om serveren lar totalentreprenøren svare på svaret. Den står ved svaret.
-  const forsering = $derived(
-    spor === 'frist' && part === 'TE' && kanGodta && forseringKanVelges(u)
-  );
+  // FO-U11: Totalentreprenøren kan ha godtatt dagene alene.
+  const forsering = $derived.by(() => {
+    const krav = u.spor.frist.gjeldendeKrav;
+    if (spor !== 'frist' || part !== 'TE' || !kjernesak.kontraktAktiv || !krav) return [];
+    const antall = new Map(forserbareDager(u).map((f) => [f.gjelder, f.dager]));
+    return innholdIFristen(krav).frister.flatMap(({ id, nummer, navn }) => {
+      const n = antall.get(id);
+      return n === undefined ? [] : [{ id, nummer: nummer ?? null, navn, dager: n }];
+    });
+  });
+  let forseringVed = $state<string | null>(null);
+  const viserForsering = $derived(forseringVed === svaret?.id);
   const resten = $derived([
     ...menyvalg.filter(
       (n) =>
         !(godtaVedBrevet && n === `godta:${spor}`) && n !== revidere && !vedVarslene.includes(n)
     ),
-    ...(forsering ? [FORSERING] : []),
+    ...(forsering.length ? [FORSERING] : []),
   ]);
   const utsagnsbrevet = (id: string | null | undefined) =>
     id ? (foresporselsbrev.get(id) ?? brevMedUtsagn(u, id)?.id ?? null) : null;
@@ -480,8 +495,8 @@
     // Byggherrens nye svar på et varsel står ved byggherrens forrige svar på det, som «Send nytt
     // svar» i sporet (U-16 i BF-44, VS-U96 punkt 33).
     if (h?.type === 'revidere' && h.gjelder) {
-      const forrige = u.spor[spor].svarPaaVarsler.findLast((x) => x.gjelder === h.gjelder);
-      if (forrige) return utsagnsbrevet(forrige.id);
+      const forrige = varseletSvaretPaa(u, h.gjelder, h.hjemmel)?.forrigeSvar;
+      if (forrige) return utsagnsbrevet(forrige);
     }
     if (h?.gjelder) return utsagnsbrevet(h.gjelder);
     switch (h?.type) {
@@ -604,10 +619,10 @@
   /** Teksten for et varsel med hjemmelen, og ellers teksten i `OMTALE`. */
   function innsigelsestekst(n: string): string | null {
     const h = handlingen(n);
-    if (h?.hjemmel) return varselet(h.type, h.hjemmel);
     if (brevsvarene.some((x) => x.noekkel === n && x.aapner)) return VARSELSVARET.svarPaaFlere;
     const v = varselhjemmel(h);
     if (v) return h!.type === 'svare' ? VARSELSVARET.svar(v) : VARSELSVARET.nyttSvar(v);
+    if (h?.hjemmel) return varselet(h.type, h.hjemmel);
     return omtalen(n)?.tekst?.(n) ?? null;
   }
 
@@ -751,6 +766,10 @@
   }
 
   function velg(n: string) {
+    if (n === FORSERING) {
+      forseringVed = viserForsering ? null : (svaret?.id ?? null);
+      return;
+    }
     flyt.kontroller(null);
     if (n === `godta:${spor}`) seAksepten();
     else if (n === `trekke:${spor}`) seTrekket();
@@ -927,6 +946,7 @@
       <Knapp
         variant={type === 'godta' ? 'sekundaer' : 'lenke'}
         kompakt={type !== 'godta'}
+        aria-expanded={n === FORSERING ? viserForsering : undefined}
         aria-describedby={hindringFor(n)}
         data-handling={n}
         onclick={() => (bygget.includes(n) ? velg(n) : (ikkeByggetVed = n))}>{knappetekst(n)}</Knapp
@@ -937,6 +957,13 @@
     <p class="dempet">
       {virkningen(FORSERING)}
     </p>
+    <div class="dempet" role="status">
+      {#if viserForsering}
+        {#each forsering as f (f.id)}
+          <p>{FRISTEN.fristnavn(f)}: {dager(f.dager)}</p>
+        {/each}
+      {/if}
+    </div>
   {/if}
   {#if handlinger.some((n) => !bygget.includes(n))}
     <!-- Den levende regionen står fra start, så teksten leses opp når den kommer (#1636). -->

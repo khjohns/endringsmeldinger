@@ -2,13 +2,27 @@ import type { Foresporselshenvisning, Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Visning } from '#kjerne/utledning/visning.ts';
 import { innholdIFristen, betegnelsen } from '#kjerne/innganger/endringsordre.ts';
-import { foresporselsvalg, feilIValget, OM_FORESPORSELEN } from '#lib/kjernesak/fristsvar.ts';
+import {
+  foresporselenISvaret,
+  foresporselsvalg,
+  feilIValget,
+  OM_FORESPORSELEN,
+} from '#lib/kjernesak/fristsvar.ts';
 import { alleKravene, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
 import { brevene, leveringene, type Brevet, type Leveringen } from './lesing';
 import { haerdet, omtalenAvKorrespondansen, FORESPORSELEN } from './tekster';
 
 type Foresporsel = NonNullable<Visning['spor']['frist']['foresporsler']>[number];
 export type Kilder = ReturnType<typeof foresporselsvalg>;
+
+/** VS-U154. Begrunnelsen kan stå i et tidligere brev enn det trukne kravet. */
+export function vedSpesifiseringen(u: Utledning, gjelder: string): Kilder {
+  const krav = alleKravene(u, 'frist').find((k) => k.id === gjelder);
+  const valgte = krav && foresporselenISvaret(u, undefined, krav)?.foresporsler;
+  return foresporselsvalg(u).filter(({ valg }) =>
+    valgte?.some((h) => h.element === valg.element && h.hendelse === valg.hendelse)
+  );
+}
 
 export function ugyldigValg(u: Utledning, kilder: Kilder, valgte?: Foresporselshenvisning[]) {
   return (

@@ -16,7 +16,6 @@
   import {
     ENDRINGSORDRE,
     erKravspor,
-    VARSELSPOR,
     type Krav,
     type Part,
     type Spor,
@@ -38,6 +37,7 @@
   } from '#kjerne/frosset/brevtittel.ts';
   import {
     hjemmelenForVarselet,
+    skjemahandling,
     kravposteneMedVarselet,
     varseletSvaretPaa,
     varsleneIBrevet,
@@ -457,10 +457,7 @@
   }
   const aapent = $derived(arbeid.art === 'utkast' ? (utkastet(arbeid.id) ?? null) : null);
   let usendtFlate = $state<HTMLElement | null>(null);
-  /** Kjernen tilbyr svaret på varselet `gjelder` eller et nytt svar på det (VS-U77 punkt 33). */
-  const kanSvarePaaVarselet = (gjelder: string) =>
-    kjernesak.handlinger.includes(`svare:${gjelder}`) ||
-    kjernesak.handlinger.includes(`revidere:${gjelder}`);
+  const tilbud = $derived(kjernesak.tilbudte.map(skjemahandling));
   /** Kjernen tilbyr et varsel i vederlaget. */
   const kanVarsleIVederlaget = $derived(tilbudteHjemler(kjernesak.handlinger).length > 0);
   /** Et utkast som ikke kan sendes lenger, står til parten forkaster det, når noe er valgt i det. */
@@ -500,12 +497,6 @@
     untrack(() => kjernesak),
     () => [utkastene, u?.journal]
   );
-
-  /** Sporet svaret på varselet `gjelder` står i, eller `null` når det ikke er et slikt varsel. */
-  const varselsporet = (gjelder: string) => {
-    const h = u && hjemmelenForVarselet(u, gjelder);
-    return h ? VARSELSPOR[h] : null;
-  };
 
   function utkasttittel(x: Utkast) {
     const omtale = x.art === 'korrespondanse' ? omtalen(x.valg) : null;
@@ -558,7 +549,7 @@
         return brevet ? VARSELSVARET.svarPaaVarsleneI(brevet) : USENDT.svarPaaVarselet;
       }
       case 'varselsvar': {
-        const h = u && hjemmelenForVarselet(u, x.gjelder);
+        const h = x.valg.hjemmel ?? (u && hjemmelenForVarselet(u, x.gjelder));
         return h ? SVARTITTEL_PAA_VARSELET[h] : USENDT.svarPaaVarselet;
       }
     }
@@ -1064,9 +1055,15 @@
     aapneUtkast((finn(art, gjelder) ?? nytt(art, { gjelder })) as Utkast);
   }
   /** Elementet handlingen `n` gjelder. */
-  const gjelderI = (n: string) => kjernesak.tilbudte.find((h) => h.noekkel === n)!.gjelder!;
-  const varselsvaret = (x: { spor: Spor; gjelder: string }) =>
-    x.spor === varselsporet(x.gjelder) && kanSvarePaaVarselet(x.gjelder);
+  const gjelderI = (n: string) => tilbud.find((h) => h.noekkel === n)!.gjelder!;
+  type Varselutkast = UtkastAv<'varselsvar'> | UtkastAv<'varselbrevsvar'>;
+  const sammeVarsel = (x: Varselutkast, h: (typeof tilbud)[number]) =>
+    h.spor === x.spor &&
+    h.gjelder === x.gjelder &&
+    h.hjemmel ===
+      ((x.art === 'varselsvar' && x.valg.hjemmel) || (x.spor === 'frist' ? '33.4' : null));
+  const varselsvaret = (x: Varselutkast) =>
+    tilbud.some((h) => (h.type === 'svare' || h.type === 'revidere') && sammeVarsel(x, h));
   /**
    * Skjemaene i arbeidsflaten, med arten utkastet har. Varden åpner dem fra «Det du kan gjøre nå»,
    * med hele nøkkelen fra kjernen. Bare en nøkkel her blir en knapp som åpner noe; resten sier at
@@ -1201,12 +1198,26 @@
       // svar på det, i sporet varselet står i.
       noekler: ['svare:*', 'revidere:*'],
       aapne: (n) => {
-        const gjelder = gjelderI(n);
+        const handling = tilbud.find((h) => h.noekkel === n)!;
+        const gjelder = handling.gjelder!;
         // M-5 i BF-37: varslene i et brev med flere varsler besvares i ett svar.
         const foerste = (u && varsleneIBrevet(u, kjernesak.tilbudte, gjelder))?.[0]?.id;
-        const art = foerste ? 'varselbrevsvar' : 'varselsvar';
-        const det = foerste ?? gjelder;
-        aapneUtkast((finn(art, det) ?? nytt(art, { gjelder: det })) as Utkast);
+        if (foerste) {
+          aapneUtkast(
+            finn('varselbrevsvar', foerste) ?? nytt('varselbrevsvar', { gjelder: foerste })
+          );
+          return;
+        }
+        const utkast = utkastene.find((x) => x.art === 'varselsvar' && sammeVarsel(x, handling));
+        const { hjemmel } = handling;
+        const valg = tomtVarselsvar();
+        aapneUtkast(
+          utkast ??
+            nytt('varselsvar', {
+              gjelder,
+              valg: hjemmel === '33.6.1' || hjemmel === '33.6.2' ? { ...valg, hjemmel } : valg,
+            })
+        );
       },
       vises: varselsvaret,
       skjema: varselsvar,
@@ -1446,9 +1457,7 @@
   const noeklene = (s: Skjema<Skjemaart>) =>
     s.noekler.flatMap((n) =>
       n.endsWith(':*')
-        ? kjernesak.tilbudte
-            .filter((h) => h.gjelder !== null && `${h.type}:*` === n)
-            .map((h) => h.noekkel)
+        ? tilbud.filter((h) => h.gjelder !== null && `${h.type}:*` === n).map((h) => h.noekkel)
         : [n]
     );
   const skjemanoeklene = $derived([...skjemalista.flatMap(noeklene), ...foresporselssvar]);
@@ -1853,7 +1862,7 @@
 {/snippet}
 
 {#snippet varselsvar(u: Utledning, x: UtkastAv<'varselsvar'>)}
-  {@const varselet = varseletSvaretPaa(u, x.gjelder)}
+  {@const varselet = varseletSvaretPaa(u, x.gjelder, x.valg.hjemmel)}
   {#if varselet}
     <Varselsvar
       {kjernesak}
