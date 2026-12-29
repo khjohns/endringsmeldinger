@@ -1470,15 +1470,21 @@
     !!u &&
     datoopplysningene(u).some((o) => o.id === gjelder);
 
+  function innleggOm(gjelder: string) {
+    melding = null;
+    const paabegynt = utkastene.find((x) => x.art === 'innlegg' && x.valg.gjelder === gjelder);
+    aapneUtkast(paabegynt ?? nytt('innlegg', { valg: nyttInnlegg(gjelder) }));
+  }
+
   /**
    * Et nytt innlegg viser til motpartens siste brev på siden, ellers i saken (U-2 i BF-03). Parten
    * kan velge et annet brev i skjemaet.
    */
-  function nyttInnlegg(): Innleggsvalg {
+  function nyttInnlegg(gjelder?: string): Innleggsvalg {
     const motpart = kjernesak.part === 'TE' ? 'BH' : 'TE';
     const fraMotparten = (liste: Brevet[]) => liste.findLast((b) => b.avsender === motpart);
     const b = fraMotparten(brevITraaden(brev, valgt)) ?? fraMotparten(brev) ?? brev.at(-1);
-    return { gjelder: b?.id ?? '', tittel: '', tekst: '', vedlegg: [] };
+    return { gjelder: gjelder ?? b?.id ?? '', tittel: '', tekst: '', vedlegg: [] };
   }
 
   /** Teksten står slik den sist ble sendt (S-3 B i BF-10), og vedleggene følger ikke med (U-8). */
@@ -2174,6 +2180,7 @@
             {sakslenke}
             onkorriger={(gjelder) => aapneFor('korrigering', gjelder)}
             onkunnskapsdato={(gjelder) => aapneFor('kunnskapsdato', gjelder)}
+            oninnlegg={innleggOm}
             skjemaene={skjemanoeklene}
             utkast={harUtkast(valgt) ? utkastkortene : undefined}
             godkjenning={kortene.length || godkjenning?.feilet ? godkjenningskortene : undefined}

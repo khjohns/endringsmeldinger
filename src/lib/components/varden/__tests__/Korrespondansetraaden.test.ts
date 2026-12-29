@@ -55,6 +55,48 @@ const vis = async (journal: Journalrad[], part: Part, spor: Spor = 'vederlag') =
 const lista = () => screen.queryByRole('region', { name: DOKUMENTENE.tittel });
 const punktene = () => [...lista()!.querySelectorAll('.punkter > li')].map(tekst);
 
+describe('svar på krav om fristforlengelse i dokumenter (VS-U97 E6, OV-U150 punkt 6, VS-U146 punkt 18)', () => {
+  const punkt = { ...KRAVET, spor: 'frist' } as const;
+  const medKrav = medEposten(medGrunnlag, 'TE', [punkt]);
+  const id = medKrav.at(-1)!.event_id;
+  const medSvar = medEposten(
+    medKrav,
+    'BH',
+    [{ ...SVARET, spor: 'frist', svarer_paa: { hendelse: id, dato: '2026-10-05' } }],
+    { sendt: '2026-10-09', beskrivelse: 'Svar om pelingen' }
+  );
+
+  it('byggherren kan svare på dokumentet i et innlegg selv om det ligger et nyere brev øverst', async () => {
+    await vis(medSvar, 'BH', 'frist');
+    const rad = raden(TITTEL)[0]!;
+    expect(tekst(rad)).toContain('punkt 33.7');
+    expect(tekst(raden('Svar om pelingen')[0])).not.toContain('punkt 5');
+    await fireEvent.click(within(rad).getByRole('button', { name: /innlegg/i }));
+    expect(screen.getByRole('combobox', { name: 'Brevet innlegget viser til' })).toHaveValue(id);
+  });
+
+  it('totalentreprenøren ser begge oppgitte datoer for svaret, datoen for kravet og snarveien til svaret', async () => {
+    const svar = medSvar.at(-1)!.event_id;
+    const begge = medEposten(
+      medSvar,
+      'TE',
+      [{ ...SVARET, spor: 'frist', svarer_paa: { hendelse: id, dato: '2026-10-05' } }],
+      { sendt: '2026-10-10', beskrivelse: 'Svar om pelingen', samme_korrespondanse: svar }
+    );
+    await vis(begge, 'TE', 'frist');
+    const rad = raden('Svar om pelingen')[0]!;
+    const veiledning = tekst(rad.querySelector('.melding'));
+    expect(veiledning).toContain('5. oktober 2026');
+    expect(veiledning).toMatch(/9\. oktober 2026 .*?ifølge byggherren/);
+    expect(veiledning).toMatch(/10\. oktober 2026 .*?ifølge totalentreprenøren/);
+    expect(veiledning).toContain('punkt 5');
+    await fireEvent.click(within(rad).getByRole('button', { name: /innlegg/i }));
+    expect(screen.getByRole('combobox', { name: 'Brevet innlegget viser til' })).toHaveValue(
+      rad.dataset.brevId
+    );
+  });
+});
+
 describe('dokumentet i tråden', () => {
   it('raden og høyre kolonne viser begge partene når begge har sagt noe (OV-U150 punkt 2)', async () => {
     await vis(

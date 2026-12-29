@@ -999,6 +999,8 @@ export const fristtabellen = (
 /** Det sidene for forholdet, vederlaget og fristen får fra `Sporlesing` (oppsett B, #1997). */
 export interface Sideprops {
   u: Utledning;
+  part?: Part;
+  oninnlegg?: (brev: string) => void;
   regler?: Regelsett;
   /** Senkningen og enighetene om eldre svar i sporet (`Visning.spor`, S-1 og S-2 i #2014). */
   sporvisning?: Pick<Visning['spor'][Spor], 'senkning' | 'enigheterOmEldreSvar'> | null;

@@ -8,22 +8,31 @@
   angitt (U-9).
 -->
 <script lang="ts">
-  import { akseptfristen, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
+  import {
+    akseptfristen,
+    beggeDelene,
+    slikDenVises,
+    sporetTilPunktet,
+  } from '#lib/kjernesak/kontekst.svelte.ts';
   import Brevtraad from './Brevtraad.svelte';
   import Datolinjer from './Datolinjer.svelte';
   import Kravkort from './Kravkort.svelte';
   import Sporside from './Sporside.svelte';
   import Trekkmerknad from './Trekkmerknad.svelte';
-  import { traaddelene } from './dokumentlista';
+  import { punkteneIRegistreringene, traaddelene } from './dokumentlista';
   import IkkeSendtSomBrev from './IkkeSendtSomBrev.svelte';
   import VarslerOgDatoer from './VarslerOgDatoer.svelte';
   import KravetOgSvaretIFristen from './KravetOgSvaretIFristen.svelte';
+  import Knapp from './Knapp.svelte';
   import Melding from './Melding.svelte';
   import {
     brevITraaden,
+    brevMedElement,
     brevMedUtsagn,
     brevene,
+    erRettet,
     oppfoelgingene,
+    registreringene,
     type Brevet,
     type Sideprops,
   } from './lesing';
@@ -33,6 +42,8 @@
 
   let {
     u,
+    part,
+    oninnlegg,
     sporvisning = null,
     fristtabell = { datoer: [] },
     vist = null,
@@ -58,6 +69,41 @@
   const traad = $derived(brevITraaden(alle, 'frist'));
   const k = $derived(kravetOgSvaretIFristen(u, alle));
   const dagene = $derived(kravdagene(u));
+  const kravsvar = $derived(
+    beggeDelene(u, 'frist').flatMap((s) => s.svar.filter((x) => !x.bareVarselet))
+  );
+
+  function punktene(b: Brevet) {
+    return b.art === 'registrert' && !erRettet(b)
+      ? punkteneIRegistreringene([b, ...b.ogsaaLagtTil]).filter(
+          (p) => sporetTilPunktet(p) === 'frist'
+        )
+      : [];
+  }
+
+  const harKrav = (b: Brevet) =>
+    dagene.has(b.id) || punktene(b).some((p) => p.art === 'krav' && p.avsender === 'TE');
+
+  // En henvisning i et dokument er valgfri. Uten den viser vi bare datoen for svaret.
+  function kravVedSvaret(b: Brevet): Brevet[] | null {
+    if (b.art === 'svar') {
+      const svar = kravsvar.find((s) => s.dokument === b.id);
+      const krav = svar && brevMedElement(u, svar.gjelder);
+      return krav ? [krav] : null;
+    }
+    const svar = punktene(b).filter((p) => p.art === 'svar' && p.avsender === 'BH');
+    if (!svar.length) return null;
+    const krav = traad.filter(
+      (k) =>
+        svar.some(
+          (p) =>
+            p.svarer_paa?.hendelse === k.id ||
+            k.ogsaaLagtTil.some((r) => r.id === p.svarer_paa?.hendelse)
+        ) && harKrav(k)
+    );
+    return krav.length || svar.some((p) => !p.svarer_paa) ? krav : null;
+  }
+
   const akseptfrist = $derived(akseptfristen(u, 'frist'));
   const varsel = $derived(saken.spor.frist.varsler['33.4'] ?? null);
   // Forespørselen etter punkt 33.6.2 som ikke er besvart, med brevet den står i (U-9, D-10, OV-U109).
@@ -81,6 +127,30 @@
   {/if}
 {/snippet}
 
+<!-- VS-U97 E6: Datoen for utsagnet, også når partene oppgir ulike datoer. -->
+{#snippet datoene(b: Brevet, hva: 'krav' | 'svar')}
+  {#if b.art === 'registrert'}
+    {#each registreringene(b) as r (r.id)}
+      {#if r.sendt}<p>{FRISTEN.utsagn(hva, r.sendt, r.lagtTilAv)}</p>{/if}
+    {/each}
+  {:else}
+    <p>{FRISTEN.utsagn(hva, b.registrert)}</p>
+  {/if}
+{/snippet}
+
+{#snippet vedSvaret(b: Brevet, krav: Brevet[])}
+  <Melding art="info" levende={false}>
+    {#each krav as k (k.id)}{@render datoene(k, 'krav')}{/each}
+    {@render datoene(b, 'svar')}
+    <p>{FRISTEN.sentSvar}</p>
+    {#if oninnlegg}
+      <Knapp variant="lenke" kompakt onclick={() => oninnlegg?.(b.id)}
+        >{FRISTEN.innleggOmSvaret}</Knapp
+      >
+    {/if}
+  </Melding>
+{/snippet}
+
 <!-- Datoen under brevet med varselet, veiledningen under forespørselen og akseptfristen over
      handlingene ved byggherrens svar (U-8, U-9, U-11, HF-U23 punkt 4). -->
 {#snippet nederst(b: Brevet)}
@@ -92,6 +162,21 @@
         kalenderdager(b.sendt ?? b.registrert, dagensDato())
       )}
     </Melding>
+  {/if}
+  {#if harKrav(b)}
+    <Melding art="info" levende={false}>
+      {@render datoene(b, 'krav')}
+      <p>{FRISTEN.svarfrist}</p>
+      {#if b.art === 'registrert' && part === 'BH' && oninnlegg}
+        <Knapp variant="lenke" kompakt onclick={() => oninnlegg?.(b.id)}
+          >{FRISTEN.innleggOmKravet}</Knapp
+        >
+      {/if}
+    </Melding>
+  {/if}
+  {#if part === 'TE'}
+    {@const krav = kravVedSvaret(b)}
+    {#if krav}{@render vedSvaret(b, krav)}{/if}
   {/if}
   <Datolinjer {b} {akseptfrist} />
 {/snippet}

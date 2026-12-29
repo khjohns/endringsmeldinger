@@ -103,6 +103,7 @@
     spor,
     skjemaene,
     onvelg,
+    oninnlegg,
     onspor,
     utkast,
     godkjenning,
@@ -125,6 +126,7 @@
     skjemaene: string[];
     /** Brukeren valgte en brevtype i menyen, som `svare:vederlag`. */
     onvelg: (noekkel: string) => void;
+    oninnlegg?: (brev: string) => void;
     /** Brukeren valgte et annet spor på siden for forholdet. */
     onspor?: (spor: Spor) => void;
     /** Utkastene som kan fortsettes fra oversikten. */
@@ -189,6 +191,9 @@
   let lest = $state<string | null>(null);
   // Pilene over arket går gjennom alle oppføringene i tråden som vises (U-16 i BF-49).
   const lesbare = $derived(brevITraaden(alleBrev, spor));
+  const kanSendeInnlegg = $derived(
+    kjernesak.handlinger.includes('sende_innlegg') && skjemaene.includes('sende_innlegg')
+  );
   const visesId = $derived.by(() => {
     if (lest !== null || smal) return lest;
     const medTekst = lesbare.filter((b) => b.avsnitt !== null);
@@ -918,10 +923,7 @@
 <!-- Lenkene i hodet til tråden (unntaket 26.11 i #1377). Innlegget viser til et brev i tråden,
      så lenken står når tråden har brev (U-2 i BF-03). -->
 {#snippet traadlenkene()}
-  {@const innlegg =
-    kjernesak.handlinger.includes('sende_innlegg') &&
-    skjemaene.includes('sende_innlegg') &&
-    brevITraaden(alleBrev, spor).length > 0}
+  {@const innlegg = kanSendeInnlegg && lesbare.length > 0}
   {@const korrespondanse = kanLeggeTil}
   {#if innlegg || korrespondanse}
     <span class="traadlenker">
@@ -952,6 +954,8 @@
     {/if}
     <Side
       {u}
+      {part}
+      oninnlegg={kanSendeInnlegg ? oninnlegg : undefined}
       regler={kjernesak.regler}
       sporvisning={kjernesak.visning?.spor[spor] ?? null}
       {betegnelser}
