@@ -15,6 +15,7 @@ export { varsleneByttetKanVelge } from '../kommandoer/varselendring.ts';
 export {
   fristvarslerHenvisningenKanVelge,
   fristvarslerIDokumenter,
+  punktnavnForFristvarsel,
   varslerSelv,
 } from '../spor/frist/kommando.ts';
 export { foerstSendt, sendteFristvarsler } from '../utledning/varslene.ts';

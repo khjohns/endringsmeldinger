@@ -35,6 +35,7 @@ function avvikIFristvarslene(d: Dokument, foer: Utledning): string | null {
             (kjent.hjemmel !== '33.4' ||
               !('dokument' in kjent.henvisning) ||
               kjent.henvisning.dokument !== h.dokument ||
+              kjent.henvisning.element !== h.element ||
               kjent.henvisning.dato !== h.dato))
         )
           return 'fristkravet endrer et kjent varsel';

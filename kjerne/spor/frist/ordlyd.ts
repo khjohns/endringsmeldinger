@@ -16,7 +16,12 @@ const fristen = (navn: string, medNummer: boolean) => (medNummer ? `frist ${navn
 const gammelFrist = (navn: string, medNummer: boolean) =>
   medNummer ? fristen(navn, true) : navn.charAt(0).toLowerCase() + navn.slice(1);
 
+export const fristpunktnavn = (nummer: number | null) =>
+  nummer === null ? null : `punkt ${nummer}`;
+
 export const FRISTKRAVETS_ORDLYD = {
+  punktIDokument: (navn: string | null, dokument: string) =>
+    navn ? `${navn} i ${dokument}` : dokument,
   byggerOgsaaPaa: (kravet: string, varslene: string[]) =>
     `Kravet om fristforlengelse i ${kravet} bygger også på ${varslene.length === 1 ? 'varselet' : 'varslene'} etter NS 8407 punkt 33.4 i ${opplistet(varslene)}.`,
   svarPaaForesporsel: (brev: string) =>

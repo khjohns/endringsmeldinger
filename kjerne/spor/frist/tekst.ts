@@ -256,12 +256,12 @@ const fristeneISammendraget = (
 export function fristhenvisningstekst(gjelder: string, til: VarselOmFristen[], j: Journalen) {
   return FRISTKRAVETS_ORDLYD.byggerOgsaaPaa(
     j.brevet(j.dokumentetTil(gjelder)),
-    til.map(({ henvisning: h }) => j.brevet('dokument' in h ? h.dokument : h.hendelse, h.dato))
+    til.map((v) => j.fristvarselIDokument(v).tekst)
   );
 }
 
-function brevetMedFristvarselet({ id, henvisning: h }: VarselOmFristen, b: Blankettbygger) {
-  return 'dokument' in h ? b.brevet(h.dokument, undefined, { sendt: h.dato }) : b.brevetMed(id);
+function brevetMedFristvarselet(v: VarselOmFristen, b: Blankettbygger) {
+  return 'dokument' in v.henvisning ? b.t.j.fristvarselIDokument(v) : b.brevetMed(v.id);
 }
 
 /** Alle tidligere varsler etter punkt 33.4 i kravversjonen (VS-U163 punkt 2). */

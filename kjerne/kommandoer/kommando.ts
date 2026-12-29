@@ -679,6 +679,12 @@ const formenIKravet: Formkontroll = (kommando, type) => {
   const { varsler } = kommando as Pick<Extract<Kommando, { type: 'krav' }>, 'varsler'>;
   if (varsler && k.spor !== 'forhold')
     feil.push('$.varsler: bare påberopelsen av forholdet viser til varslene her');
+  if (!feil.length && k.spor === 'frist') {
+    const { viser_til: til } = k.innhold as {
+      viser_til?: (Fristdokumentvalg | { kravet: true })[];
+    };
+    return datofeilIVarslene('innhold.viser_til', til ?? []);
+  }
   return [...feil, ...datofeilIVarslene('varsler', varsler ?? [])];
 };
 

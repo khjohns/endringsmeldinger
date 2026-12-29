@@ -976,6 +976,9 @@ function lesLagtTil(h: Journalrad): LagtTil {
     throw new Uforstaatt('sendemåten står i et dokument som ikke er et brev (OV-U79)');
   if (data.innhold.some((p) => (p.art === 'varsel') !== (p.varsel_id !== undefined)))
     throw new Uforstaatt('et varsel i et dokument har en varsel-ID, og bare et varsel har den');
+  const varsler = data.innhold.flatMap((p) => p.varsel_id ?? []);
+  if (new Set(varsler).size !== varsler.length)
+    throw new Uforstaatt('to punkter i dokumentet har samme varsel-ID');
   if (new Set(data.innhold.map((p) => p.id)).size !== data.innhold.length)
     throw new Uforstaatt('to punkter i dokumentet har samme ID');
   return {

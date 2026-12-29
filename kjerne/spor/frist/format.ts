@@ -16,8 +16,9 @@ import {
   type Skjema,
   type Svarlesing,
 } from '../../format/skjema.ts';
+import { VARSELSPOR } from '../../typer.ts';
 import type {
-  Dokumentpunkt,
+  LagtTil,
   VarselOmFristen,
   Fristrad,
   Fristutregning,
@@ -119,12 +120,21 @@ function fristIKravet(lagret: boolean): Skjema {
   };
 }
 
-// VS-U163 punkt 2 og OV-U150 punkt 2. Det er avsenderen av punktet som teller.
-export const erFristvarselpunkt = (p: Dokumentpunkt): boolean =>
-  p.art === 'varsel' &&
-  p.avsender === 'TE' &&
-  p.hjemmel === '33.4' &&
-  (p.spor === undefined || p.spor === 'frist');
+/** VS-U146 nr. 8–9. TE kan velge et varsel gitt etter en annen bestemmelse.
+ * Nummeret er plassen i hele dokumentet, også når noen punkter ikke er valgbare. */
+export function fristvarselpunkt(d: LagtTil, varsel: string) {
+  const i = d.innhold.findIndex((p) => p.varsel_id === varsel);
+  const p = d.innhold[i];
+  if (
+    !p ||
+    p.art !== 'varsel' ||
+    p.avsender !== 'TE' ||
+    !p.hjemmel ||
+    (p.spor !== undefined && p.spor !== VARSELSPOR[p.hjemmel])
+  )
+    return null;
+  return { id: p.id, hjemmel: p.hjemmel, nummer: d.innhold.length > 1 ? i + 1 : null };
+}
 
 const DOKUMENT = { dokument: ID, dato: KALENDERDAG };
 export const FRISTDOKUMENTVALG = objekt({ varsel: ID, ...DOKUMENT }, [
@@ -135,7 +145,7 @@ export const FRISTDOKUMENTVALG = objekt({ varsel: ID, ...DOKUMENT }, [
 const FRISTVARSELVALG = {
   anyOf: [objekt({ kravet: { const: true } }, ['kravet']), FRISTDOKUMENTVALG],
 };
-const I_DOKUMENT = objekt(DOKUMENT, ['dokument', 'dato']);
+const I_DOKUMENT = objekt({ ...DOKUMENT, element: ID }, ['dokument', 'dato']);
 export const FRISTVARSEL_I_DOKUMENT = objekt(
   { id: ID, hjemmel: { const: '33.4' }, henvisning: I_DOKUMENT },
   ['id', 'hjemmel', 'henvisning']

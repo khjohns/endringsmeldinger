@@ -62,7 +62,7 @@ export function varselendringstekst(
   }
   const { varsel, oppgittI } = kjent(u.varsel);
   return VARSELENDRINGENES_ORDLYD.retting(
-    omtalt(varsel),
+    varsel.hjemmel === '33.4' ? j.fristvarselIDokument(varsel).tekst : omtalt(varsel),
     norskDato(u.til),
     j.brevet(oppgittI),
     norskDato(u.fra),

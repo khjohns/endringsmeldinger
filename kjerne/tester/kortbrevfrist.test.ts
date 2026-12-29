@@ -185,15 +185,18 @@ describe('grunnlaget før og etter kortbrevet (VS-U163 nr. 2, MM-U60 nr. 1 og 2)
     expect(handlinger(s.u(), 'BH')).not.toContain(handling);
     expect(handlinger(s.u(), 'TE')).toEqual(expect.arrayContaining([handling, 'vise_til_varsel']));
     expect(fristvarslerHenvisningenKanVelge(s.u())).toMatchObject(
-      valg
-        .slice(0, 2)
-        .map((v) => ({ valg: v, fastDato: false, senest: kravbrev.tidsstempel.slice(0, 10) }))
+      [valg[0], valg[1], vederlag].map((v) => ({
+        valg: v,
+        fastDato: false,
+        senest: kravbrev.tidsstempel.slice(0, 10),
+      }))
     );
-    expect(s.avvist('TE', visTil(vederlag))).toBe('UKJENT_VARSEL');
+    expect(s.avvist('TE', visTil(vederlag))).toBeNull();
+    expect(s.avvist('TE', visTil({ ...vederlag, varsel: randomUUID() }))).toBe('UKJENT_VARSEL');
     expect(s.avvist('TE', visTil(valg[2]))).toBe('UKJENT_VARSEL');
     const kort = s.send('TE', visTil(valg[0], valg[1]));
     expect(kort.data.dokumentasjon).toEqual(d.data.dokumentasjon);
-    expect(fristvarslerHenvisningenKanVelge(s.u())).toEqual([]);
+    expect(fristvarslerHenvisningenKanVelge(s.u()).map((x) => x.valg)).toEqual([vederlag]);
     expect(tilbudte(s.u(), 'TE')).toContainEqual(
       expect.objectContaining({
         type: 'rette_varseldato',

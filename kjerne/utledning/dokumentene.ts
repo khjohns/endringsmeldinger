@@ -4,7 +4,7 @@
  */
 
 import { vedleggsnoekkel } from '../format/vedlegg.ts';
-import { erFristvarselpunkt, innholdIFristen } from '../spor/frist/format.ts';
+import { fristvarselpunkt, innholdIFristen } from '../spor/frist/format.ts';
 import { avvikIKildene } from '../format/blanketten.ts';
 import type { VarselMedSted } from '../format/varselendringer.ts';
 import {
@@ -32,28 +32,32 @@ export const harSagtNoe = (d: Pick<LagtTil, 'innhold'>, part: Part): boolean =>
  * Dokumentet har varselet kravet viser til, fra totalentreprenøren (VS-U146 punkt 10). Datoen sammenlignes
  * ikke: den er totalentreprenørens egen, og den står når dokumentet rettes (OV-U150 punkt 2).
  */
-export const varseletIDokumentet = (
+export function varseletIDokumentet(
   { id, henvisning, hjemmel }: VarselMedSted,
   d: Dokument | LagtTil | undefined
-): boolean =>
-  d !== undefined &&
-  'innhold' in d &&
-  d.innhold.some(
-    (p) =>
-      p.varsel_id === (henvisning.element ?? id) &&
-      (hjemmel === '33.4' ? erFristvarselpunkt(p) : p.avsender === 'TE')
-  );
+): boolean {
+  if (!d || !('innhold' in d)) return false;
+  const kilde = henvisning.element ?? id;
+  if (hjemmel !== '33.4')
+    return d.innhold.some((p) => p.varsel_id === kilde && p.avsender === 'TE');
+  const punkt = fristvarselpunkt(d, kilde);
+  if (!punkt) return false;
+  return punkt.hjemmel === '33.4' ? henvisning.element === undefined : id !== kilde;
+}
 
-// OV-U150 punkt 3. Det korte brevet binder filene fra dokumentene det viser til.
-function sammeVedlegg(kilder: Vedlegg[], bundne: Vedlegg[]) {
-  const filer = new Map(kilder.map((v) => [vedleggsnoekkel(v.vedlegg_id), v]));
-  for (const v of bundne) {
-    const id = vedleggsnoekkel(v.vedlegg_id);
-    const fil = filer.get(id);
-    if (!fil || fil.filnavn !== v.filnavn || fil.innhold_sha256 !== v.innhold_sha256) return false;
-    filer.delete(id);
+/** OV-U150 nr. 3. Samme fil bindes én gang. Bare kravbrevet kan ha egne vedlegg i tillegg. */
+export const fristvedlegg = (filer: Vedlegg[]) =>
+  new Map(filer.map((v) => [vedleggsnoekkel(v.vedlegg_id), v]));
+
+function riktigeVedlegg(kilder: Vedlegg[], bundne: Vedlegg[], kort: boolean) {
+  const kreves = fristvedlegg(kilder);
+  const vedlagt = fristvedlegg(bundne);
+  if (vedlagt.size !== bundne.length || (kort && kreves.size !== vedlagt.size)) return false;
+  for (const [id, fil] of kreves) {
+    const v = vedlagt.get(id);
+    if (!v || fil.filnavn !== v.filnavn || fil.innhold_sha256 !== v.innhold_sha256) return false;
   }
-  return !filer.size;
+  return true;
 }
 
 /**
@@ -66,12 +70,14 @@ export function avvikIHenvisningene(
 ): Utledning['begrensninger'] {
   const foer = new Map<string, Dokument | LagtTil>();
   const rettet = new Set<string>();
-  const brukteFristvarsler = new Set<string>();
+  const brukteFristvarsler = new Map<string, string>();
+  const dokumentpunkter = new Set<string>();
   const feil: Utledning['begrensninger'] = [];
   for (const h of journal) {
     if (h.art === 'ikke_i_saken') rettet.add(h.retter);
     if (h.art === 'lagt_til') {
       foer.set(h.id, h.lagtTil);
+      for (const p of h.lagtTil.innhold) if (p.varsel_id) dokumentpunkter.add(p.varsel_id);
       if (h.lagtTil.retter) rettet.add(h.lagtTil.retter);
     }
     if (h.art !== 'dokument') continue;
@@ -80,17 +86,7 @@ export function avvikIHenvisningene(
     const tillegg = h.dokument.utsagn.flatMap((x) =>
       x.art === 'viser_til_varsel' && erFristvarsler(x.til) ? x.til : []
     );
-    if (tillegg.length) {
-      const filer = tillegg.flatMap(({ henvisning: h }) => {
-        const kilde = 'dokument' in h && foer.get(h.dokument);
-        return kilde && 'innhold' in kilde ? kilde.dokumentasjon : [];
-      });
-      if (!sammeVedlegg(filer, h.dokument.dokumentasjon))
-        feil.push({
-          hendelse: h.id,
-          grunn: 'vedleggene til fristvarselet stemmer ikke med dokumentene',
-        });
-    }
+    const filer: Vedlegg[] = [];
     const bytter = h.dokument.utsagn.flatMap((x) => (x.art === 'bytte_av_varsel' ? x.til : []));
     for (const v of [
       ...h.dokument.krav.flatMap((k) => k.varsler ?? []),
@@ -100,20 +96,34 @@ export function avvikIHenvisningene(
       ...vederlagsvarsleneI(h.dokument),
     ]) {
       if (!('dokument' in v.henvisning)) continue;
+      const dokument = foer.get(v.henvisning.dokument);
       if (v.hjemmel === '33.4') {
-        if (rettet.has(v.henvisning.dokument) && !brukteFristvarsler.has(v.id))
+        const punkt = v.henvisning.element ?? v.id;
+        const kjent = brukteFristvarsler.get(punkt);
+        if ((kjent && kjent !== v.id) || (v.henvisning.element && dokumentpunkter.has(v.id)))
+          feil.push({ hendelse: h.id, grunn: 'fristvarselet har feil ID for dokumentpunktet' });
+        if (rettet.has(v.henvisning.dokument) && !kjent)
           feil.push({
             hendelse: h.id,
             grunn: 'fristvarselet viser for første gang til et rettet dokument',
           });
-        brukteFristvarsler.add(v.id);
+        brukteFristvarsler.set(punkt, v.id);
+        if (dokument && 'innhold' in dokument) filer.push(...dokument.dokumentasjon);
       }
-      if (!varseletIDokumentet(v, foer.get(v.henvisning.dokument)))
+      if (!varseletIDokumentet(v, dokument))
         feil.push({
           hendelse: h.id,
           grunn: `${v.hjemmel === '32.2' ? 'påberopelsen' : v.hjemmel === '33.4' ? 'fristkravet' : 'vederlagskravet'} viser til varselet ${v.id}, som ikke står i et dokument før den`,
         });
     }
+    if (
+      (tillegg.length || filer.length) &&
+      !riktigeVedlegg(filer, h.dokument.dokumentasjon, tillegg.length > 0)
+    )
+      feil.push({
+        hendelse: h.id,
+        grunn: 'vedleggene til fristvarselet stemmer ikke med dokumentene',
+      });
     for (const x of h.dokument.utsagn) {
       if (x.art === 'innlegg' && !foer.has(x.gjelder))
         feil.push({ hendelse: h.id, grunn: 'innlegg viser ikke til noe den kan gjelde før den' });

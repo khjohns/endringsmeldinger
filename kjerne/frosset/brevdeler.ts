@@ -5,6 +5,8 @@ import { vederlagsvarsleneI, erKravetSelv } from '../spor/vederlag/format.ts';
  * og teksten i sporene (`kjerne/spor/<spor>/tekst.ts`) bygger på dem.
  */
 
+import { fristvarselpunkt } from '../spor/frist/format.ts';
+import { fristpunktnavn, FRISTKRAVETS_ORDLYD } from '../spor/frist/ordlyd.ts';
 import { partensTekster } from '../format/blanketten.ts';
 import { varseloppslag, varseloppslagVedSvaret } from '../format/varselendringer.ts';
 import { erVarselsvar, kalenderdag } from '../format/leser.ts';
@@ -21,6 +23,7 @@ import type {
   LagtTil,
   Kravpost,
   VarselOmVederlaget,
+  VarselOmFristen,
   Kravspor,
   Hjemmel,
   Sakskode,
@@ -30,7 +33,7 @@ import type {
   Utsagn,
 } from '../typer.ts';
 import type { OppgittDato } from '../spor/forhold/format.ts';
-import type { Sporsblankett } from './blankettdeler.ts';
+import type { Brevhenvisning, Sporsblankett } from './blankettdeler.ts';
 import type { InnsigelseFoer, InnsigelseneISporene, UavklartFoer } from './standpunkt.ts';
 
 /** Kravposten og varselet svaret gjelder. `krav` er kravet eller varselet det står i, eller dokumentet når `sendt` er oppgitt. */
@@ -241,6 +244,21 @@ export class Journalen {
   /** Utgiftene i varselet i et dokument parten har lagt til. */
   utgifteneIDokumentet(dokument: string, varsel: string) {
     return this.lagtTil.get(dokument)?.innhold.find((p) => p.varsel_id === varsel)?.utgifter;
+  }
+
+  /** Samme punkt i krav, svar, kortbrev og retting. Blanketten lenker til punktets egen ID. */
+  fristvarselIDokument({ id, henvisning: h }: VarselOmFristen): Brevhenvisning {
+    const d = 'dokument' in h && this.lagtTil.get(h.dokument);
+    const punkt = d && fristvarselpunkt(d, h.element ?? id);
+    if (!d || !punkt) throw new KanIkkeUttrykkes(`Ukjent fristvarsel i dokument: ${id}`);
+    return {
+      art: 'brevhenvisning',
+      tekst: FRISTKRAVETS_ORDLYD.punktIDokument(
+        fristpunktnavn(punkt.nummer),
+        this.brevet(d.id, h.dato)
+      ),
+      kilde: { dokument: d.id, element: punkt.id },
+    };
   }
 
   /** Et tidligere brev eller et dokument slik `omtalen` gir det. Kaster når det ikke kan omtales. */

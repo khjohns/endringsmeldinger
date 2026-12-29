@@ -8,7 +8,7 @@ import { standpunkterISvaret } from '../../format/leser.ts';
 import { feilI, objekt } from '../../format/skjema.ts';
 import type { Subsidiaergrunn } from '../../regler/forhold.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
-import type { Utledning } from '../../utledning/typer.ts';
+import type { DokumentISaken, Utledning } from '../../utledning/typer.ts';
 import {
   byggerPaaVarselet,
   egetFristvarsel,
@@ -21,11 +21,12 @@ import {
 } from '../../utledning/varslene.ts';
 import { alleKravene, beggeDelene } from '../../utledning/bortfallet.ts';
 import { innsigelseneFoer } from '../../utledning/innsigelser.ts';
-import { kildeIDokument, varsleneIDokumentet } from '../forhold/utledning.ts';
+import { brevene, varsleneIDokumentet } from '../forhold/utledning.ts';
 import { datoenDetBleSendt } from '../../utledning/dagene.ts';
-import { kjentVarsel } from '../../kommandoer/varselendring.ts';
-import { varselEtterKravet } from '../../format/varselendringer.ts';
-import { vedleggsnoekkel } from '../../format/vedlegg.ts';
+import { varseloppslag, varselEtterKravet } from '../../format/varselendringer.ts';
+import { fristpunktnavn } from './ordlyd.ts';
+import { kjentVarsel, midlertidigeIder } from '../../kommandoer/varselendring.ts';
+import { fristvedlegg } from '../../utledning/dokumentene.ts';
 import {
   avvis,
   type Avvisning,
@@ -55,7 +56,7 @@ import {
 } from './utledning.ts';
 import {
   dageneILagene,
-  erFristvarselpunkt,
+  fristvarselpunkt,
   erInnsigelseIFristen,
   fristinnhold,
   innholdIFristen,
@@ -135,38 +136,64 @@ const valgene = (innhold: Record<string, unknown>) =>
 export const varslerSelv = (harAnnenKilde: boolean, nyttVarsel: boolean) =>
   !harAnnenKilde || nyttVarsel;
 
+/** VS-U146 nr. 8–11. Bare et brev kan ha knyttet et punkt til et 33.4-varsel. */
+function fristpunkter(u: Utledning, krav?: Krav | null) {
+  const oppslag = varseloppslag(brevene(u));
+  const brukte = new Map<string, VarselOmFristen>();
+  for (const { varsel: v } of oppslag.kjente.values())
+    if (v.hjemmel === '33.4' && 'dokument' in v.henvisning)
+      brukte.set(v.henvisning.element ?? v.id, v);
+  const valgte = new Set<string | null>(
+    krav ? oppslag.forFristkravet(krav).map((v) => v.henvisning.element ?? v.id) : []
+  );
+  return { brukte, valgte };
+}
+
 /** OV-U150 punkt 2. Et brukt varsel beholder dokumentet og den sist oppgitte datoen. */
-function fristvarselIDokument(u: Utledning, v: Fristdokumentvalg) {
-  const kilde = kildeIDokument(u, v);
-  const kjent = kjentVarsel(u, v.varsel)?.varsel;
+function fristvarselIDokument(
+  d: DokumentISaken | undefined,
+  varsel: string,
+  kjent?: VarselOmFristen
+) {
+  const punkt = d && fristvarselpunkt(d, varsel);
   if (
-    !kilde ||
-    !erFristvarselpunkt(kilde.punkt) ||
-    (kjent &&
-      (kjent.hjemmel !== '33.4' ||
-        !('dokument' in kjent.henvisning) ||
-        kjent.henvisning.dokument !== v.dokument))
+    !d ||
+    !punkt ||
+    (kjent && (!('dokument' in kjent.henvisning) || kjent.henvisning.dokument !== d.id))
   )
     return avvis('UKJENT_VARSEL', 'Dokumentet mangler det valgte varselet om fristforlengelse.');
-  if (!kjent && kilde.dokument.rettetAv !== null)
+  if (!kjent && d.rettetAv !== null)
     return avvis('REGISTRERINGEN_ER_RETTET', 'Dokumentet er rettet. Vis til det siste.');
-  return { dato: kjent?.henvisning.dato, dokumentasjon: kilde.dokument.dokumentasjon };
+  return { punkt, kjent, dato: kjent?.henvisning.dato, dokumentasjon: d.dokumentasjon };
+}
+
+/** Linjer og retting bruker varselets ID. Valglista bruker kildens varsel_id. */
+export function punktnavnForFristvarsel(u: Utledning, id: string): string | null {
+  const v = kjentVarsel(u, id)?.varsel;
+  if (v?.hjemmel !== '33.4' || !('dokument' in v.henvisning)) return null;
+  const { dokument, element } = v.henvisning;
+  const d = u.dokumentene.find((x) => x.id === dokument);
+  const punkt = d && fristvarselpunkt(d, element ?? id);
+  return punkt ? fristpunktnavn(punkt.nummer) : null;
 }
 
 /** Valgbare dokumentpunkter med datoen som gjelder, også ved revisjon. */
 export function fristvarslerIDokumenter(u: Utledning) {
   const krav = u.spor.frist.gjeldendeKrav;
-  const forrige = krav ? varsleneForFristkravet(u, krav) : [];
+  const { brukte, valgte } = fristpunkter(u, krav);
   return u.dokumentene.flatMap((d) =>
     varsleneIDokumentet(d).flatMap(({ valg, gjelder }) => {
       if (!('dokument' in valg)) return [];
-      const kilde = fristvarselIDokument(u, valg);
+      const kilde = fristvarselIDokument(d, valg.varsel, brukte.get(valg.varsel));
       if ('regel' in kilde) return [];
       return [
         {
           valg: { ...valg, dato: kilde.dato ?? valg.dato },
           gjelder: gjelder ?? d.beskrivelse,
-          valgt: forrige.some((v) => v.id === valg.varsel),
+          punktnavn: fristpunktnavn(kilde.punkt.nummer),
+          hjemmel: kilde.punkt.hjemmel,
+          varselId: kilde.kjent?.id ?? null,
+          valgt: valgte.has(valg.varsel),
           fastDato: kilde.dato !== undefined,
         },
       ];
@@ -193,21 +220,21 @@ export function fristvarslerHenvisningenKanVelge(u: Utledning) {
 function valgteFristvarsler(
   valg: Fristvarselvalg[],
   u: Utledning,
+  nyId: () => string,
   krav?: Krav
 ): { til: VarselOmFristen[]; vedlegg: Vedlegg[] } | Avvisning {
-  const valgt = new Set<string | null>(
-    krav ? varsleneForFristkravet(u, krav).map((v) => v.id) : []
-  );
+  const { brukte, valgte } = fristpunkter(u, krav);
   const sendt = krav && datoenDetBleSendt(u, krav);
   const til: VarselOmFristen[] = [];
   const vedlegg: Vedlegg[] = [];
   for (const v of valg) {
     const id = 'kravet' in v ? null : v.varsel;
-    if (valgt.has(id))
+    if (valgte.has(id))
       return avvis('SAMME_VARSEL', 'Fristkravet viser til samme varsel to ganger.');
-    valgt.add(id);
+    valgte.add(id);
     if ('kravet' in v) continue;
-    const kilde = fristvarselIDokument(u, v);
+    const dokument = u.dokumentene.find((d) => d.id === v.dokument);
+    const kilde = fristvarselIDokument(dokument, v.varsel, brukte.get(v.varsel));
     if ('regel' in kilde) return kilde;
     if (kilde.dato && kilde.dato !== v.dato)
       return avvis('VARSELDATOEN_KAN_IKKE_ENDRES', 'Rett datoen for varselet i et eget brev.');
@@ -216,39 +243,52 @@ function valgteFristvarsler(
         'VARSEL_ETTER_KRAVET',
         'Varselet kan ikke være sendt etter fristkravet som bygger på det.'
       );
-    til.push({ id: v.varsel, hjemmel: '33.4', henvisning: { dokument: v.dokument, dato: v.dato } });
+    const egen = kilde.punkt.hjemmel === '33.4';
+    til.push({
+      id: kilde.kjent?.id ?? (egen ? v.varsel : nyId()),
+      hjemmel: '33.4',
+      henvisning: { dokument: v.dokument, dato: v.dato, ...(egen ? {} : { element: v.varsel }) },
+    });
     vedlegg.push(...kilde.dokumentasjon);
   }
   return { til, vedlegg };
 }
 
 function varselsperre(valg: Fristvarselvalg[], u: Utledning, krav?: Krav): Avvisning | null {
-  const resultat = valgteFristvarsler(valg, u, krav);
+  const resultat = valgteFristvarsler(valg, u, midlertidigeIder(), krav);
   return 'regel' in resultat ? resultat : null;
 }
 
 /** OV-U150 punkt 3. Bind hver fil én gang, også når dokumentet har flere varselpunkter. */
-function bindFristvarsler(valg: Fristvarselvalg[], u: Utledning, bundne: Vedlegg[], krav?: Krav) {
-  const resultat = valgteFristvarsler(valg, u, krav);
+function bindFristvarsler(
+  valg: Fristvarselvalg[],
+  u: Utledning,
+  bundne: Vedlegg[],
+  nyId: () => string,
+  krav?: Krav
+) {
+  const resultat = valgteFristvarsler(valg, u, nyId, krav);
   if ('regel' in resultat) throw new Error(resultat.melding);
-  const vedlagt = new Set(bundne.map((v) => vedleggsnoekkel(v.vedlegg_id)));
-  for (const fil of resultat.vedlegg) {
-    const noekkel = vedleggsnoekkel(fil.vedlegg_id);
-    if (!vedlagt.has(noekkel)) bundne.push({ ...fil });
-    vedlagt.add(noekkel);
-  }
+  // Når samme fil også ble valgt manuelt, behold opplysningene fra kildedokumentet.
+  const vedlagt = fristvedlegg([...bundne, ...resultat.vedlegg]);
+  bundne.splice(0, bundne.length, ...Array.from(vedlagt.values(), (fil) => ({ ...fil })));
   return resultat.til;
 }
 
 export const kontrollerFristhenvisningen = (til: Fristdokumentvalg[], u: Utledning) =>
   varselsperre(til, u, u.spor.frist.gjeldendeKrav!);
 
-export function fristhenvisningen(valg: Fristdokumentvalg[], u: Utledning, bundne: Vedlegg[]) {
+export function fristhenvisningen(
+  valg: Fristdokumentvalg[],
+  u: Utledning,
+  bundne: Vedlegg[],
+  nyId: () => string
+) {
   const krav = u.spor.frist.gjeldendeKrav!;
   return {
     art: 'viser_til_varsel',
     gjelder: krav.id,
-    til: bindFristvarsler(valg, u, bundne, krav),
+    til: bindFristvarsler(valg, u, bundne, nyId, krav),
   };
 }
 
@@ -256,10 +296,11 @@ export function fristhenvisningen(valg: Fristdokumentvalg[], u: Utledning, bundn
 function fristvarsleneSomLagres(
   innhold: Record<string, unknown>,
   u: Utledning,
+  nyId: () => string,
   brev: { id: string; dato: string; krav: string; bundne: Vedlegg[] }
 ): VarselOmFristen[] {
   const valg = valgene(innhold);
-  const varsler = [...sendteFristvarsler(u), ...bindFristvarsler(valg, u, brev.bundne)];
+  const varsler = [...sendteFristvarsler(u), ...bindFristvarsler(valg, u, brev.bundne, nyId)];
   if (
     varslerSelv(
       varsler.length > 0,
@@ -682,7 +723,7 @@ function fristIkkeRegistrert(
 export const SKRIVING_I_FRISTEN = {
   kravinnhold: (innhold, u, kontekst, brevet) => ({
     ...fristeneSomLagres(innhold, u, kontekst),
-    viser_til: fristvarsleneSomLagres(innhold, u, brevet),
+    viser_til: fristvarsleneSomLagres(innhold, u, kontekst.nyId, brevet),
   }),
   svaret: (svar) => {
     const {

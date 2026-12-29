@@ -600,7 +600,7 @@ function dokument(
       const id = nyId();
       if (k.utdypning !== undefined) utdypninger.set(id, { utdypning: k.utdypning });
       if (k.spor === 'frist') {
-        const utsagn = fristhenvisningen(k.til, u, bundne);
+        const utsagn = fristhenvisningen(k.til, u, bundne, nyId);
         return { utsagn: [{ id, ...utsagn }], dokumentasjon: bundne };
       }
       return { utsagn: [{ id, ...henvisningen(k, u, nyId) }] };
