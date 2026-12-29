@@ -216,6 +216,10 @@ const gittEtter = (
     : sendt > svaret.dag;
 };
 
+/** VS-U146 nr. 13–14. Den første datoen består når byggherren legger til en grunn. */
+const samletGrunn = (foer: Innsigelseskilde['ment'] | undefined, naa: Innsigelseskilde['ment']) =>
+  foer && foer !== naa ? 'for_sent_og_mangler' : naa;
+
 /** Det svaret sier om varselet `v`, lest mot det byggherren hadde sagt før, eller `null`. */
 function uttalelsen(
   p: Utledning,
@@ -263,7 +267,7 @@ function uttalelsen(
     return {
       ...her,
       sier: 'for_sent',
-      ment: tidligere?.ment && tidligere.ment !== mener ? 'for_sent_og_mangler' : mener,
+      ment: samletGrunn(tidligere?.ment, mener),
       gitt: kilde,
       frafalt: sist?.frafalt,
       foerst: tidligere?.foerst ?? svaret,
@@ -890,22 +894,28 @@ function kildeneTilBrevet(
   frafallPaaVarsler: ReadonlySet<string>
 ): Innsigelseskilde[] {
   if (spor === 'frist') return [];
-  const brukt: FoerstGitt[] = [];
-  return detSomErSagt(u, spor).flatMap((x) => {
-    if (!erInnsigelse(x) || !x.gitt) return [];
+  const kilder: Innsigelseskilde[] = [];
+  for (const x of detSomErSagt(u, spor)) {
+    if (!erInnsigelse(x) || !x.gitt) continue;
     const p = standpunktetTil(x.foerst.s, x);
-    if (p?.art !== 'rettidighet') return [];
+    if (p?.art !== 'rettidighet') continue;
     const foerst = p.mener ?? 'for_sent';
+    const ment = x.ment ?? foerst;
     let gitt = x.gitt;
-    // VS-U146 nr. 12 og 16. Et eget frafall gjelder varselet i svaret på tvers av postene.
+    // VS-U146 nr. 12 og 16. Et eget frafall gjelder varselet på tvers av postene.
+    // Samme kilde omtales én gang med alle grunnene som fortsatt står.
     if (x.hjemmel === '34.1.2' && frafallPaaVarsler.has(x.varsel)) {
       const { hendelse, element, dato } = gitt;
       gitt = { varsel: x.varsel, hendelse, element, dato };
-      if (brukt.some((sted) => sammeSted(sted, gitt))) return [];
-      brukt.push(gitt);
+      const tidligere = kilder.find((k) => k.hjemmel === x.hjemmel && sammeSted(k.gitt, gitt));
+      if (tidligere) {
+        tidligere.ment = samletGrunn(tidligere.ment, ment);
+        continue;
+      }
     }
-    return [{ hjemmel: x.hjemmel, gitt, foerst, ment: x.ment ?? foerst, svar: x.foerst.s.id }];
-  });
+    kilder.push({ hjemmel: x.hjemmel, gitt, foerst, ment, svar: x.foerst.s.id });
+  }
+  return kilder;
 }
 
 export const innsigelseneISporene = (
