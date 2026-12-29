@@ -15,6 +15,7 @@
   } from '#lib/kjernesak/kontekst.svelte.ts';
   import {
     ENDRINGSORDRE,
+    erKravspor,
     VARSELSPOR,
     type Krav,
     type Part,
@@ -32,6 +33,7 @@
     SVARTITTEL,
     SVARTITTEL_PAA_VARSELET,
     UTSAGNSTITTEL,
+    henvisningstittel,
     korrigeringstittel,
   } from '#kjerne/frosset/brevtittel.ts';
   import {
@@ -126,12 +128,7 @@
     type UtkastAv,
     type Utkastvalg,
   } from './utkastene';
-  import {
-    erLukket,
-    varselbrevtittel,
-    varseletIBrevet,
-    varsleneIHenvisningen,
-  } from './varselbrevet';
+  import { erLukket, varselbrevtittel, varseletIBrevet } from './varselbrevet';
   import { utkastvedlegg } from './utkastvedlegg';
   import { kontraktFraProsjektet, type Kontrakt } from './kontrakt';
   import {
@@ -430,7 +427,6 @@
     'kunnskapsdato',
     'varselbytte',
     'varselretting',
-    'varselhenvisning',
   ];
 
   /** Det sist åpnede først. */
@@ -546,7 +542,7 @@
       case 'varselretting':
         return varselbrevtittel(u, UTSAGNSTITTEL.retting_av_varseldato, x.gjelder);
       case 'varselhenvisning':
-        return UTSAGNSTITTEL.viser_til_varsel;
+        return henvisningstittel(x.spor === 'frist' ? '33.4' : '34.1.2');
       case 'nyversjon':
         return FORHOLDET.oppdater;
       case 'paaberopelse':
@@ -1098,14 +1094,15 @@
       vises: (x) => kjernesak.handlinger.includes(`rette_varseldato:${x.gjelder}`),
       skjema: varselretting,
     },
-    // VS-U163 punkt 2, VS-U164: det korte brevet om varslene etter punkt 34.1.2.
+    // VS-U163 punkt 2, VS-U164: ett utkast per kravspor.
     varselhenvisning: {
-      noekler: ['vise_til_varsel'],
+      noekler: ['vise_til_varsel', 'vise_til_varsel:frist'],
       aapne: () => {
         melding = null;
         aapneUtkast(finn('varselhenvisning') ?? nytt('varselhenvisning'));
       },
-      vises: () => kjernesak.handlinger.includes('vise_til_varsel'),
+      vises: (x) =>
+        kjernesak.tilbudte.some((h) => h.type === 'vise_til_varsel' && h.spor === x.spor),
       skjema: varselhenvisning,
     },
     nyversjon: {
@@ -1629,25 +1626,26 @@
 {/snippet}
 
 {#snippet varselhenvisning(u: Utledning, x: UtkastAv<'varselhenvisning'>)}
-  <Varselhenvisning
-    {kjernesak}
-    {u}
-    tittel={skjematittel(x)}
-    bind:valg={x.valg}
-    onforkast={() => forkast(x)}
-    onbrevkontroll={(k) => {
-      const valgte = varsleneIHenvisningen(u).filter((v) => x.valg.varsler.includes(v.valg.varsel));
-      tilKontroll({
-        ...k,
-        sendTekst: VARSELHENVISNING.sendTekst,
-        tilbakeTil: VARSELHENVISNING.tilbakeTil,
-        svarerPaa: brevet(u, u.spor.vederlag.gjeldendeKrav!.dokument),
-        henvisning: BREVKONTROLL.viserTil,
-        kvittering: VARSELHENVISNING.kvittering(valgte.map((v) => v.ref)),
-        utkast: x.id,
-      });
-    }}
-  />
+  {#if erKravspor(x.spor)}
+    <Varselhenvisning
+      {kjernesak}
+      {u}
+      spor={x.spor}
+      tittel={skjematittel(x)}
+      bind:valg={x.valg}
+      onforkast={() => forkast(x)}
+      onbrevkontroll={(k) => {
+        tilKontroll({
+          ...k,
+          sendTekst: VARSELHENVISNING.sendTekst,
+          tilbakeTil: VARSELHENVISNING.tilbakeTil,
+          svarerPaa: brevet(u, u.spor[x.spor].gjeldendeKrav!.dokument),
+          henvisning: BREVKONTROLL.viserTil,
+          utkast: x.id,
+        });
+      }}
+    />
+  {/if}
 {/snippet}
 
 {#snippet varselretting(u: Utledning, x: UtkastAv<'varselretting'>)}

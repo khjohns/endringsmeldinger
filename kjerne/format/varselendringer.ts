@@ -194,3 +194,6 @@ export const VARSELENDRINGENE: Record<
     ['id', 'art', 'varsel', 'fra', 'til']
   ),
 };
+
+/** VS-U146 punkt 17. Samme dag som kravet er tillatt. */
+export const varselEtterKravet = (dato: string, kravdato: string) => dato > kravdato;

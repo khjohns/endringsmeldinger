@@ -8,7 +8,7 @@ import type { InnsigelseIFristen } from '#kjerne/spor/frist/format.ts';
 import type { Avsnitt, MenerOmVarselet, Standpunkt, Standpunktsart, Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { alleKravene } from '#lib/kjernesak/kontekst.svelte.ts';
-import { kjentVederlagsvarsel } from '#lib/kjernesak/vederlagskrav.ts';
+import { kjentKravvarsel } from '#lib/kjernesak/vederlagskrav.ts';
 import { brevetMedDatoen, type Brevet, type Brevref } from './lesing';
 
 /**
@@ -96,8 +96,7 @@ export function varselbrevVedSvaret(
   );
   if (treff.length !== 1) return null;
   const v = treff[0]!;
-  const sted =
-    kjentVederlagsvarsel(u, v.varselId ?? v.varsel)?.sted ?? u.elementer[v.varsel]?.hendelse;
+  const sted = kjentKravvarsel(u, v.varselId ?? v.varsel)?.sted ?? u.elementer[v.varsel]?.hendelse;
   const b = alle.find((b) => b.id === sted);
   return b && v.sendt ? brevetMedDatoen(b, v.sendt) : (b ?? null);
 }
@@ -135,6 +134,7 @@ export function lageneISvaret(
   // Svaret står også når kravet er falt bort (OV-U144).
   const kravene = alleKravene(u, svar.spor);
   const paaberopt = (x: Extract<Standpunkt, { art: 'rettidighet' }>) => {
+    if (x.hjemmel === '33.4') return varselbrevVedSvaret(u, svar, x, alle);
     const { gjelder, mener } = x;
     if (mener === 'mangler') return null;
     const k = kravene.find((x) => x.id === gjelder);

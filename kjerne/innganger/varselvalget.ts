@@ -18,3 +18,4 @@ export {
   varslerSelv,
 } from '../spor/frist/kommando.ts';
 export { foerstSendt, sendteFristvarsler } from '../utledning/varslene.ts';
+export { varselEtterKravet } from '../format/varselendringer.ts';

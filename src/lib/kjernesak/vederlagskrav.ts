@@ -11,8 +11,7 @@ import {
   type Kravpostvarselhjemmel,
   type Svar,
   type SvarbarVarselhjemmel,
-  type Vederlagsvarselhjemmel,
-  erVederlagsvarselhjemmel,
+  erSvarbarVarselhjemmel,
   VARSELSPOR,
 } from '#kjerne/typer.ts';
 import {
@@ -50,9 +49,9 @@ export {
 export { varseletForKravposten } from '#kjerne/spor/vederlag/utledning.ts';
 export { vederlagsvarsleneI } from '#kjerne/spor/vederlag/format.ts';
 
-/** Et varsel et vederlagskrav i saken bygger på eller har bygget på, for de korte brevene om det (VS-U146 punkt 11). */
-export interface KjentVederlagsvarsel {
-  hjemmel: Vederlagsvarselhjemmel;
+/** Et varsel et krav i saken bygger på eller har bygget på, for de korte brevene om det (VS-U146 punkt 11). */
+export interface KjentKravvarsel {
+  hjemmel: SvarbarVarselhjemmel;
   /** Dokumentet eller brevet varselet står i. */
   sted: string;
   /** Datoen totalentreprenøren sist oppga. */
@@ -63,16 +62,19 @@ export interface KjentVederlagsvarsel {
   kravbrevet: string;
 }
 
-export function kjentVederlagsvarsel(u: Utledning, id: string): KjentVederlagsvarsel | null {
+export function kjentKravvarsel(u: Utledning, id: string): KjentKravvarsel | null {
   const kjent = kjentVarsel(u, id);
   if (!kjent) return null;
   const { varsel, paaberopelsen } = kjent;
-  if (!erVederlagsvarselhjemmel(varsel.hjemmel)) return null;
+  if (!erSvarbarVarselhjemmel(varsel.hjemmel)) return null;
   return {
     hjemmel: varsel.hjemmel,
     sted: stedetForVarselet(varsel),
     dato: varsel.henvisning.dato,
-    gjelder: ('gjelder' in varsel && varsel.gjelder) || arbeidetI(u, id) || null,
+    gjelder:
+      varsel.hjemmel === '33.4'
+        ? null
+        : ('gjelder' in varsel && varsel.gjelder) || arbeidetI(u, id) || null,
     kravbrevet: paaberopelsen,
   };
 }
@@ -86,8 +88,7 @@ const medVarselet = (krav: Krav, id: string) =>
   kravposterI(krav).filter((p) => p.varsler?.some((v) => v.id === id));
 
 /**
- * Kravposten i svaret bygget på varselet `id` da svaret ble sendt, så svaret gjelder den gamle datoen når den
- * rettes (VS-U146 punkt 11). Et varsel etter § 34.1.2 gjelder hele kravet.
+ * Svaret gjaldt varselet `id` da det ble sendt (VS-U146 punkt 11).
  */
 export function svaretGjelderVarselet(u: Utledning, svar: Svar, id: string): boolean {
   return u.varsleneVedSvaret[svar.id]?.some((v) => v.varsel === id || v.varselId === id) ?? false;
@@ -289,8 +290,7 @@ export function detVarseletGjelder(
     .find((x) => x.length);
   return {
     poster: (poster ?? []).map((p) => p.betegnelse),
-    gjelder:
-      kjentVederlagsvarsel(u, id)?.gjelder ?? varseletMedId(u, 'vederlag', id)?.gjelder ?? null,
+    gjelder: kjentKravvarsel(u, id)?.gjelder ?? varseletMedId(u, 'vederlag', id)?.gjelder ?? null,
   };
 }
 

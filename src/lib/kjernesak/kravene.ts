@@ -16,6 +16,7 @@ export const kraveneMedTrukne = (u: Utledning): Krav[] =>
 
 export {
   foerstSendt,
+  fristvarslerHenvisningenKanVelge,
   fristvarslerIDokumenter,
   sendteFristvarsler,
   varslerSelv,

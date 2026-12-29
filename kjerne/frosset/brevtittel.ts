@@ -217,8 +217,7 @@ function tittelen(
         ? UTSAGNSTITTEL.trekk
         : UTSAGNSTITTEL.trekkAvForholdet;
     }
-    if (x.art === 'viser_til_varsel')
-      return UTSAGNSTITTEL[x.art].replace('34.1.2', x.til[0]!.hjemmel);
+    if (x.art === 'viser_til_varsel') return henvisningstittel(x.til[0]!.hjemmel);
     if (x.art === 'bytte_av_varsel') return UTSAGNSTITTEL[x.art].replace('32.2', x.til[0]!.hjemmel);
     if (x.art === 'retting_av_varseldato')
       return UTSAGNSTITTEL[x.art].replace('32.2', oppslag?.varselhjemmel?.(x.varsel) ?? '32.2');
@@ -227,3 +226,7 @@ function tittelen(
   }
   return null;
 }
+
+/** Skjemaet og brevet har samme tittel. */
+export const henvisningstittel = (hjemmel: '33.4' | '34.1.2') =>
+  UTSAGNSTITTEL.viser_til_varsel.replace('34.1.2', hjemmel);

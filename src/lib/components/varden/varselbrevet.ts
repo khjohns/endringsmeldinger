@@ -8,7 +8,8 @@ import type {
   Dokument,
   Svar,
   VarselIPaaberopelsen,
-  Vederlagsvarselhjemmel,
+  Kravspor,
+  SvarbarVarselhjemmel,
 } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
@@ -18,8 +19,10 @@ import {
   varsleneISaken,
   varsleneSomKanVelges,
 } from '#lib/kjernesak/kontekst.svelte.ts';
+import { fristvarslerHenvisningenKanVelge } from '#lib/kjernesak/kravene.ts';
+import type { Henvisningsbrevvalg } from './kommandoer';
 import {
-  kjentVederlagsvarsel,
+  kjentKravvarsel,
   svaretGjelderEtAnnetVarsel,
   svaretGjelderVarselet,
   varsleneByttetKanVelge,
@@ -37,7 +40,7 @@ const refTil = (u: Utledning, v: VarselIPaaberopelsen): Varselref =>
   varselref(u, stedet(v.henvisning), v.henvisning.dato);
 
 /**
- * Varselet `id` i handlingen, med datoen totalentreprenøren sist oppga, og påberopelsen eller vederlagskravet som
+ * Varselet `id` i handlingen, med datoen totalentreprenøren sist oppga, og påberopelsen eller kravet som
  * bygger på det. `hjemmel` er `null` for varselet etter punkt 32.2.
  */
 export function varseletIBrevet(
@@ -46,10 +49,10 @@ export function varseletIBrevet(
 ): {
   varselet: Varselref;
   paaberopelsen: Varselref;
-  hjemmel: Vederlagsvarselhjemmel | null;
+  hjemmel: SvarbarVarselhjemmel | null;
   gjelder: string | null;
 } | null {
-  const iKravet = kjentVederlagsvarsel(u, id);
+  const iKravet = kjentKravvarsel(u, id);
   if (iKravet) {
     const kravet = brevet(u, iKravet.kravbrevet)!;
     return {
@@ -70,10 +73,10 @@ export function varseletIBrevet(
   };
 }
 
-/** Den gjeldende påberopelsen, eller det gjeldende vederlagskravet, som byttet gjelder. */
+/** Den gjeldende påberopelsen, eller kravet det korte brevet gjelder. */
 export function paaberopelsen(
   u: Utledning,
-  spor: 'forhold' | 'vederlag' = 'forhold'
+  spor: 'forhold' | Kravspor = 'forhold'
 ): Varselref | null {
   const b = brevet(u, u.spor[spor].gjeldendeKrav?.dokument ?? '');
   return b && { brev: b, dato: dagenSendt(b) };
@@ -103,15 +106,39 @@ const medRef = (u: Utledning, varslene: readonly ValgbartIVederlaget[]) =>
 export const varsleneIKravbyttet = (u: Utledning, fra: string, poster: string[]) =>
   poster.length ? medRef(u, varsleneByttetKanVelge(u, fra, poster)) : [];
 
-/** Varslene det korte brevet etter punkt 34.1.2 kan vise til, med brevet eller dokumentet de står i. */
-export const varsleneIHenvisningen = (u: Utledning) => medRef(u, varsleneHenvisningenKanVelge(u));
+/** Valgene fra kjernen og de avkryssede varslene med datoene TE vil oppgi i brevet. */
+export function varsleneIHenvisningen(u: Utledning, spor: Kravspor, utkast: Henvisningsbrevvalg) {
+  const valgt = (v: { valg: { varsel: string } }) => utkast.varsler.includes(v.valg.varsel);
+  if (spor === 'frist') {
+    const varslene = fristvarslerHenvisningenKanVelge(u).map((v) => ({
+      ...v,
+      dato: v.valg.dato,
+      ref: varselref(u, v.valg.dokument, v.valg.dato),
+      art: 'varsel' as const,
+      hjemmel: '33.4' as const,
+      spor,
+    }));
+    const valgte = varslene.filter(valgt).map((v) => {
+      const dato = v.fastDato ? v.dato : (utkast.datoer?.[v.valg.varsel] ?? v.dato);
+      return {
+        ...v,
+        dato,
+        valg: { ...v.valg, dato },
+        ref: dato ? varselref(u, v.valg.dokument, dato) : v.ref,
+      };
+    });
+    return { spor, varslene, valgte };
+  }
+  const varslene = medRef(u, varsleneHenvisningenKanVelge(u));
+  return { spor, varslene, valgte: varslene.filter(valgt) };
+}
 
 /**
  * Tittelen kjernen gir det korte brevet, med bestemmelsen for varselet `id` i stedet for punkt 32.2 i `tittel`
  * (`UTSAGNSTITTEL`).
  */
 export const varselbrevtittel = (u: Utledning | null, tittel: string, id: string) =>
-  tittel.replace('32.2', (u && kjentVederlagsvarsel(u, id)?.hjemmel) ?? '32.2');
+  tittel.replace('32.2', (u && kjentKravvarsel(u, id)?.hjemmel) ?? '32.2');
 
 const paaberopelsenISvaret = (u: Utledning, svar: Svar) =>
   alleKravene(u, 'forhold').find((k) => k.id === svar.gjelder);
@@ -124,9 +151,9 @@ const varsleneVedSvaret = (u: Utledning, svar: Svar) =>
   );
 const plassenTil = (u: Utledning, svar: Svar) => u.journal.findIndex((h) => h.id === svar.dokument);
 
-/** Brevet med svaret på vederlagskravet som gjelder den gamle datoen når datoen for varselet `id` rettes. */
-export function svaretMedDatoen(u: Utledning, id: string): Brevref | null {
-  const { gjeldendeSvar } = u.spor.vederlag;
+/** Brevet med svaret på kravet som gjelder den gamle datoen når datoen for varselet `id` rettes. */
+export function svaretMedDatoen(u: Utledning, spor: Kravspor, id: string): Brevref | null {
+  const { gjeldendeSvar } = u.spor[spor];
   return gjeldendeSvar && svaretGjelderVarselet(u, gjeldendeSvar, id)
     ? brevet(u, gjeldendeSvar.dokument)
     : null;

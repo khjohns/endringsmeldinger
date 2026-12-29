@@ -5,6 +5,7 @@
  * avviser kommandoen med sin egen melding før brevet vises.
  */
 
+import type { varsleneIHenvisningen } from './varselbrevet';
 import type { Postene, Svargrunnlag } from './oppdatertsvar';
 import type { SvarOmVarselet } from './forholdssvar';
 import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
@@ -13,7 +14,7 @@ import { UgyldigBeloep } from '#kjerne/regler/beloep.ts';
 import { UgyldigVurdering } from '#kjerne/regler/feil.ts';
 import { beloepetStilles, stiltIKravposten } from '#kjerne/regler/vederlag.ts';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
-import type { Svarutkast, Tidligerevalg } from '#kjerne/kommandoer/kommando.ts';
+import type { Kommando, Svarutkast, Tidligerevalg } from '#kjerne/kommandoer/kommando.ts';
 import { vedleggsfelt, type Kjernevedlegg, type Opplastingsstatus } from './nysak';
 import {
   erKravpostvarselhjemmel,
@@ -715,22 +716,25 @@ export function varselbyttet(
   };
 }
 
-/** Det TE har valgt og skrevet i brevet som viser til varslene etter § 34.1.2 (VS-U163 punkt 2, VS-U164). */
+/** Det TE har valgt og skrevet i henvisningen (VS-U163 punkt 2, VS-U164). */
 export interface Henvisningsbrevvalg {
   /** `valg.varsel` for varslene i lista fra kjernen. */
   varsler: string[];
+  /** Datoer TE har endret for varslene etter punkt 33.4. */
+  datoer?: Record<string, string>;
   forklaring: string;
 }
 
-/** Det korte brevet som viser til `varslene` etter § 34.1.2 (VS-U163 punkt 2, VS-U164). */
 export function varselhenvisningen(
   v: Henvisningsbrevvalg,
-  varslene: readonly { valg: Tidligerevalg }[]
-) {
+  { spor, valgte }: ReturnType<typeof varsleneIHenvisningen>
+): Extract<Kommando, { type: 'viser_til_varsel' }> {
   const utdypning = v.forklaring.trim();
   return {
-    type: 'viser_til_varsel' as const,
-    til: varslene.map((x) => x.valg),
+    type: 'viser_til_varsel',
+    ...(spor === 'frist'
+      ? { spor, til: valgte.map((x) => x.valg) }
+      : { til: valgte.map((x) => x.valg) }),
     ...(utdypning ? { utdypning } : {}),
   };
 }

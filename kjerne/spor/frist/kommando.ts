@@ -24,6 +24,7 @@ import { innsigelseneFoer } from '../../utledning/innsigelser.ts';
 import { kildeIDokument, varsleneIDokumentet } from '../forhold/utledning.ts';
 import { datoenDetBleSendt } from '../../utledning/dagene.ts';
 import { kjentVarsel } from '../../kommandoer/varselendring.ts';
+import { varselEtterKravet } from '../../format/varselendringer.ts';
 import { vedleggsnoekkel } from '../../format/vedlegg.ts';
 import {
   avvis,
@@ -182,7 +183,9 @@ export function fristvarslerHenvisningenKanVelge(u: Utledning) {
   if (!krav) return [];
   const senest = datoenDetBleSendt(u, krav);
   return fristvarslerIDokumenter(u).flatMap(({ valgt, ...kilde }) =>
-    valgt || (kilde.fastDato && kilde.valg.dato > senest) ? [] : [{ ...kilde, senest }]
+    valgt || (kilde.fastDato && varselEtterKravet(kilde.valg.dato, senest))
+      ? []
+      : [{ ...kilde, senest }]
   );
 }
 
@@ -208,7 +211,7 @@ function valgteFristvarsler(
     if ('regel' in kilde) return kilde;
     if (kilde.dato && kilde.dato !== v.dato)
       return avvis('VARSELDATOEN_KAN_IKKE_ENDRES', 'Rett datoen for varselet i et eget brev.');
-    if (sendt && v.dato > sendt)
+    if (sendt && varselEtterKravet(v.dato, sendt))
       return avvis(
         'VARSEL_ETTER_KRAVET',
         'Varselet kan ikke være sendt etter fristkravet som bygger på det.'

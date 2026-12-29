@@ -1,4 +1,4 @@
-import { varseloppslag, type VarselMedSted } from '../format/varselendringer.ts';
+import { varselEtterKravet, varseloppslag, type VarselMedSted } from '../format/varselendringer.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import {
   brukteVarsler,
@@ -167,7 +167,7 @@ function varselEtterPaaberopelsen(
   hva = 'påberopelsen'
 ): Avvisning | null {
   const sendt = registrertDato(brevene(u).find((d) => d.id === brevet)!);
-  return dato > sendt
+  return varselEtterKravet(dato, sendt)
     ? avvis(
         'VARSEL_ETTER_KRAVET',
         `Varselet kan ikke være sendt ${norskDato(dato)}, etter ${hva} som bygger på det, ${norskDato(sendt)}.`

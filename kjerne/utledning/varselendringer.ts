@@ -13,7 +13,7 @@ import {
 import type { Utledning } from './typer.ts';
 import { brevene } from '../spor/forhold/utledning.ts';
 import { stedet } from '../spor/forhold/format.ts';
-import { varsleneEtter, varseloppslag } from '../format/varselendringer.ts';
+import { varselEtterKravet, varsleneEtter, varseloppslag } from '../format/varselendringer.ts';
 
 /** VS-U163 punkt 2: kravversjonen må vise til alle sendte varsler og beholde de oppgitte datoene. */
 function avvikIFristvarslene(d: Dokument, foer: Utledning): string | null {
@@ -24,7 +24,7 @@ function avvikIFristvarslene(d: Dokument, foer: Utledning): string | null {
     const sett = new Set(kort ? oppslag.forFristkravet(k).map((v) => v.id) : []);
     for (const { id, henvisning: h } of til) {
       if (!erKalenderdato(h.dato)) return 'varselet mangler en gyldig dato';
-      if (h.dato > kravdato) return 'varselet er datert etter fristkravet';
+      if (varselEtterKravet(h.dato, kravdato)) return 'varselet er datert etter fristkravet';
       if (sett.has(id)) return 'fristkravet viser til samme varsel to ganger';
       sett.add(id);
       if ('dokument' in h) {
@@ -103,7 +103,7 @@ export function avvikIVarslene(d: Dokument, foer: Utledning): string | null {
       return 'rettingen oppgir ikke en ny gyldig varseldato';
     if (kjent.varsel.hjemmel !== '32.2') {
       const kravbrevet = brevene(foer).find((b) => b.id === kjent.paaberopelsen);
-      if (!kravbrevet || x.til > registrertDato(kravbrevet))
+      if (!kravbrevet || varselEtterKravet(x.til, registrertDato(kravbrevet)))
         return `varselet ${x.varsel} er sendt etter kravet som bygger på det`;
     }
   }

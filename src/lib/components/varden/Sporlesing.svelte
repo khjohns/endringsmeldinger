@@ -28,7 +28,7 @@
   import {
     hjemmelenForVarselet,
     varsleneIBrevet,
-    kjentVederlagsvarsel,
+    kjentKravvarsel,
     kravposteneMedVarselet,
   } from '#lib/kjernesak/vederlagskrav.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
@@ -68,6 +68,7 @@
   import {
     BREVTYPER,
     VARSELBREVET,
+    VARSELHENVISNING,
     FRISTEN,
     HANDLINGENE,
     FORESPORSELEN,
@@ -372,8 +373,8 @@
       tekst: (n) => {
         const varselet = handlingen(n)!.gjelder!;
         const poster = kravposteneMedVarselet(u, varselet);
-        const hjemmel = kjentVederlagsvarsel(u, varselet)?.hjemmel;
-        return poster.length && hjemmel
+        const hjemmel = kjentKravvarsel(u, varselet)?.hjemmel;
+        return poster.length && hjemmel && erVederlagsvarselhjemmel(hjemmel)
           ? VARSELBREVET.bytt(
               hjemmel,
               poster.map((p) => p.betegnelse)
@@ -381,6 +382,9 @@
           : null;
       },
       linje: gjelderVarselet,
+    },
+    vise_til_varsel: {
+      tekst: () => (spor === 'frist' ? VARSELHENVISNING.visTilFrist : null),
     },
     rette_varseldato: {
       tekst: (n) => {

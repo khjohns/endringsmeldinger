@@ -1,11 +1,11 @@
 <!--
   TE retter datoen for et varsel i et dokument, i et kort brev (VS-U146 punkt 11). Rammen er
-  `Datobrev`, som for korrigeringen av datoen i påberopelsen. Varselet gjelder påberopelsen eller
-  vederlagskravet. Kjernen lager brevet og avviser det
-  den ikke godtar.
+  `Datobrev`, som for korrigeringen av datoen i påberopelsen. Kjernen lager brevet og avviser det den ikke godtar.
 -->
 <script lang="ts">
+  import { varselEtterKravet } from '#kjerne/innganger/varselvalget.ts';
   import { sisteDatoopplysning, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { VARSELSPOR } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Datobrev from './Datobrev.svelte';
@@ -35,7 +35,7 @@
   } = $props();
 
   const det = $derived(varseletIBrevet(u, gjelder)!);
-  const spor = $derived(det.hjemmel ? 'vederlag' : 'forhold');
+  const spor = $derived(VARSELSPOR[det.hjemmel ?? '32.2']);
   const T = $derived(det.hjemmel ? VARSELRETTING_I_KRAVET : VARSELRETTING);
   const lukket = $derived(erLukket(u));
   const kanGodtas = $derived(kjernesak.handlinger.includes(`godta:${spor}`));
@@ -45,8 +45,9 @@
       ? null
       : kjernesak.forhaandsvist(varselrettingen({ ...valg, forklaring: '' }, gjelder))
   );
-  // Kjernen merker ikke svaret på vederlagskravet når datoen er rettet (`varselendringer`).
-  const svaretPaaKravet = $derived(det.hjemmel && !lukket ? svaretMedDatoen(u, gjelder) : null);
+  const svaretPaaKravet = $derived(
+    spor !== 'forhold' && !lukket ? svaretMedDatoen(u, spor, gjelder) : null
+  );
   const virkninger = $derived([
     ...virkningeneAvBrevet(T.utfallet(lukket), etter, kjernesak.handlinger),
     ...(svaretPaaKravet ? [VARSELBREVET.svaretGjelder(svaretPaaKravet, 'datoen', kanGodtas)] : []),
@@ -59,7 +60,7 @@
       ? T.skrivDatoen
       : valg.dato === det.varselet.dato
         ? T.uendret(valg.dato)
-        : valg.dato > det.paaberopelsen.dato
+        : varselEtterKravet(valg.dato, det.paaberopelsen.dato)
           ? T.etterPaaberopelsen(det.paaberopelsen)
           : null
   );
