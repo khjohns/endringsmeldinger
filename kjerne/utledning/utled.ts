@@ -506,8 +506,12 @@ function utledSporene(
       (id) => plass.get(id)!.hendelse,
       (id) => plass.get(id)!.versjon
     );
-    settSubsidiaer(sporene, spor.forhold, svar, faltFoer, iSammeRekke);
   }
+  const virkning = forholdssvaretsVirkning(staar, spor.forhold.svar, svar);
+  // VS-U168. Bare nye krav etter godtatt 32.2 er uten det gamle avslaget.
+  // GR-U34 nr. 14. En ny påberopelse alene endrer ikke et subsidiært svar.
+  if (!virkning.preklusjonGodtatt) settSubsidiaer(staar, spor.forhold, svar, faltFoer, iSammeRekke);
+  settSubsidiaer(bortfalt, spor.forhold, svar, faltFoer, iSammeRekke);
   if (staar.vederlag.gjeldendeKrav)
     staar.vederlag.gjeldendeKrav = kravMedVarselendringer(staar.vederlag.gjeldendeKrav, brevene);
   const varsleneISvaret = (s: Svar): VarseletVedSvaret[] => {
@@ -598,7 +602,7 @@ function utledSporene(
     spor: staar,
     bortfalt,
     bortfall: Object.fromEntries(falt),
-    ...forholdssvaretsVirkning(staar, spor.forhold.svar, svar),
+    ...virkning,
     inngaarIEndringsordre,
     bestridelsen,
     paaberopelserUtenVarsel3412: spor.forhold.krav

@@ -13,7 +13,7 @@ export type Svarbetingelse = 'ubesvart' | 'avvist';
 /** GR-U34 punkt 8–14, VS-U168. Et ubesvart forhold er ikke et avslag. */
 export function betingelsenFraForholdet(u: Utledning, spor: Kravspor): Svarbetingelse | undefined {
   if (u.forholdAvklart) return undefined;
-  return svaretPaaForholdet(u) && u.spor[spor].subsidiaer.length ? 'avvist' : 'ubesvart';
+  return u.spor[spor].subsidiaer.length ? 'avvist' : 'ubesvart';
 }
 
 /** Svarene på kravet som ikke er erstattet. Flere enn ett er en tvetydig relasjon. */
