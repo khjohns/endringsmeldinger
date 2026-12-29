@@ -80,14 +80,22 @@ it.each(['begrunnelse', 'trukket krav'])(
   }
 );
 
-it.each([false, true])(
-  'Bare innsigelsen som gjentas i revisjonen står. Mellomliggende kravsvar = %s',
-  (mellom) => {
+it.each([
+  { tidligere: 'begge', mellom: false },
+  { tidligere: 'begge', mellom: true },
+  { tidligere: 'bare A', mellom: true },
+  { tidligere: 'ingen', mellom: true },
+])(
+  'Bare gjentatt innsigelse står. Eget svar før = $tidligere, mellomliggende kravsvar = $mellom',
+  ({ tidligere, mellom }) => {
     const s = paaberopt();
     const a = spoer(s, 'Tegningene.');
     const b = spoer(s, 'Pelingen.');
     const gjelder = begrunn(s, a, b);
-    const erstatter = id(s.send('BH', brev(eget(gjelder, mot(a, b)))), 'svar');
+    const erstatter =
+      tidligere === 'ingen'
+        ? null
+        : id(s.send('BH', brev(eget(gjelder, tidligere === 'begge' ? mot(a, b) : mot(a)))), 'svar');
     if (mellom) {
       s.send('TE', FRISTKRAV);
       s.send('BH', brev(kravsvar(s, a, b)));
@@ -98,14 +106,19 @@ it.each([false, true])(
         .map((x) => x.gjelder)
         .sort();
     expect(staar()).toEqual([a.element, b.element].sort());
-    s.send('BH', { type: 'revisjon', erstatter, svar: eget(gjelder, mot(a)) });
+    s.send(
+      'BH',
+      erstatter
+        ? { type: 'revisjon', erstatter, svar: eget(gjelder, mot(a)) }
+        : brev(eget(gjelder, mot(a)))
+    );
     expect(les(s).begrensninger).toEqual([]);
     expect.soft(staar()).toEqual([a.element]);
     // VS-U146 nr. 13. Ny innsigelse mot B skal ikke få datoen fra den frafalte.
     s.send('TE', FRISTKRAV);
     const igjen = tekst(s.send('BH', brev(kravsvar(s, b))));
     expect(igjen).toContain('brev 3 av 4. oktober 2026');
-    expect(igjen).not.toContain('innsigelsen i brev 5 av 6. oktober 2026');
+    expect(igjen).not.toMatch(/innsigelsen i brev (5|6|7) av/);
   }
 );
 
@@ -153,6 +166,9 @@ it.each(['33.6.1', '33.6.2'])(
       .soft(s.avvisning('BH', brev(eget(gjelder, {}))))
       .toMatchObject({ regel: 'UGYLDIG_VURDERING', melding: expect.stringContaining(hjemmel) });
     expect(s.journal).toEqual(foer);
+    expect
+      .soft(s.avvist('BH', brev(eget(gjelder, { frister: [{ dager: 2 }] }))))
+      .toBe('UGYLDIG_VURDERING');
     expect(s.avvisning('BH', brev(eget(gjelder, v)))).toBeNull();
     s.send('TE', FRISTKRAV);
     const medKrav = structuredClone(s.journal);

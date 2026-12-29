@@ -231,7 +231,7 @@ export function varseletForSeg(u: Utledning, spor: Spor, id: string): LestVarsel
   );
 }
 
-export function hjemmelForFristutkast(v: Svarvurdering): Fristvarselhjemmel {
+export function hjemmelForFristutkast(v: Svarvurdering): Fristvarselhjemmel | undefined {
   if (
     'foresporsler' in v ||
     'foresporsel_svar_ok' in v ||
@@ -239,7 +239,9 @@ export function hjemmelForFristutkast(v: Svarvurdering): Fristvarselhjemmel {
     'mener_om_svaret' in v
   )
     return '33.6.2';
-  return 'spesifisert_krav_ok' in v ? '33.6.1' : '33.4';
+  if ('spesifisert_krav_ok' in v) return '33.6.1';
+  if ('varslet_i_tide' in v || 'mener_om_varselet' in v) return '33.4';
+  return undefined;
 }
 
 /** VS-U146 punkt 16. Et svar på et krav som står, gjelder fortsatt kravet. */
@@ -248,8 +250,7 @@ export function fristvarseletSvaretGjelder(
   gjelder: string,
   vurderinger?: Svarvurdering
 ): Fristvarsel | null {
-  const hjemmel =
-    vurderinger && Object.keys(vurderinger).length ? hjemmelForFristutkast(vurderinger) : undefined;
+  const hjemmel = vurderinger && hjemmelForFristutkast(vurderinger);
   const v = varseletForSeg(u, 'frist', gjelder);
   if ((!hjemmel || hjemmel === '33.4') && v?.hjemmel === '33.4')
     return { id: gjelder, hjemmel: '33.4' };

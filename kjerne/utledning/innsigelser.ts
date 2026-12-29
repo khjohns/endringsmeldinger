@@ -13,7 +13,7 @@ import type {
   StandpunktTilVarselet,
   UavklartFoer,
 } from '../frosset/standpunkt.ts';
-import { svaretGjelderFristvarselet } from '../spor/frist/format.ts';
+import { fristvarseletsHjemmel, svaretGjelderFristvarselet } from '../spor/frist/format.ts';
 import { varsleneForForholdssvaret } from '../spor/forhold/utledning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { varseletVedKravposten, varsleneForKravpostene } from '../spor/vederlag/utledning.ts';
@@ -348,22 +348,15 @@ function detSomErSagt(
     );
     const forSent = varslene.filter((v) => standpunktetTil(svaret.s, v)?.iTide === false);
     const nye = varslene.flatMap((v) => uttalelsen(p, svaret, v, sagt, forSent) ?? []);
+    // VS-U146 nr. 12 og 16. Et kravsvar erstatter alt. Et eget svar erstatter
+    // standpunktet til hele det samme utsagnet, også etter et mellomliggende kravsvar.
+    const hjemmel = fristvarseletsHjemmel(svaret.s);
+    const erstattede = hjemmel === '33.6.2' ? foresporslerTilSvaret(p, svaret.s.gjelder) : [];
     const foer = sagt
-      // VS-U146 nr. 12. Et nytt svar på kravet erstatter også tidligere innsigelser
-      // mot forespørsler som ikke er med videre. Et eget varselsvar gjør ikke det.
       .filter(
         (x) =>
           x.hjemmel !== '33.6.2' ||
-          (svaretGjelderFristvarselet(svaret.s) &&
-            !(
-              svaret.s.erstatter &&
-              varsleneVedSvaret[svaret.s.erstatter]?.some(
-                (v) => v.hjemmel === '33.6.2' && v.varsel === x.varsel
-              )
-            ) &&
-            !svaret.s.standpunkter.some(
-              (p) => p.art === 'ikke_svar' && p.foresporsler.some((h) => h.element === x.varsel)
-            ))
+          (hjemmel !== null && !erstattede.some((f) => f.foresporsel === x.varsel))
       )
       .filter((x) => !nye.some((ny) => erstatter(ny, x)))
       .map((x): Uttalelsen => {
