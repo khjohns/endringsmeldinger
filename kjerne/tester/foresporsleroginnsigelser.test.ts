@@ -276,3 +276,23 @@ it('BH kan fortsatt vurdere den besvarte forespørselen i et utgått dokument. T
   const rad = s.send('BH', brev(s, [f], sent));
   expect(punkt(rad)).toMatchObject({ gjelder: b, foresporsler: [f] });
 });
+
+it('rettet dato gir ikke TE et nytt svar på samme forespørsel (KA-U1)', () => {
+  const s = paaberopt();
+  const d1 = epost(s, '2026-10-01');
+  const svar = begrunn(s, d1);
+  const d2 = epost(s, '2026-10-05', d1);
+  const foer = structuredClone(s.journal);
+  const krav = (f: F) => ({
+    type: 'krav',
+    spor: 'frist',
+    innhold: { frister: [{ navn: 'Sluttfristen', dager: 20 }], svarer_paa: [f] },
+    utdypning: 'Pelingen ble forsinket.',
+  });
+  expect(s.avvist('TE', krav(d2))).toBe('FORESPORSEL_BESVART');
+  expect(s.journal).toEqual(foer);
+  expect(s.u().spor.frist.foresporsler).toMatchObject([{ hendelse: d1.hendelse, svar }]);
+  expect(s.u().spor.frist.foresporsler[0]).not.toHaveProperty('byggherrenViserTil');
+  s.send('TE', krav(spoer(s, 'Hvor lenge er arbeidet på fasaden forsinket?')));
+  expect(s.u().begrensninger).toEqual([]);
+});

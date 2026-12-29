@@ -29,6 +29,7 @@ import {
 } from './brevsak.ts';
 import { dagenTil, forloep, med, somNyttSvar, type Utfall } from './innsigelsesforloep.ts';
 import { type Hjemmel, type Sak, SVIKT } from './innsigelsessak.ts';
+import { dokument, paaberopt } from './omleggingsforloep.ts';
 
 const FRISTKRAVET = utenFelt(FRISTKRAV, 'varsel');
 export const fristkrav = (dager: number): Data => ({
@@ -269,7 +270,7 @@ const forKravpostene = (hjemmel: Hjemmel) => ({
   ta_stilling: () => forKravposten(hjemmel, med('P2')),
   vises: () => forKravposten(hjemmel, { P2: 'annet varsel' }),
 });
-const etterKravet = (hjemmel: '33.4' | '34.1.2' | '34.1.3') => ({
+const etterKravet = (hjemmel: '34.1.2' | '34.1.3') => ({
   spor: FELLES[hjemmel].spor,
   staar: () => {
     const f = forSent(hjemmel);
@@ -292,7 +293,22 @@ export const TILFELLENE: Record<
     spor: 'forhold',
     staar: () => etter(forSent('32.2'), ['TE', FELLES['32.2'].nyVersjon]),
   },
-  '33.4': etterKravet('33.4'),
+  '33.4': {
+    spor: 'frist',
+    staar: () => etter(forSent('33.4'), ['TE', FELLES['33.4'].nyVersjon]),
+    ta_stilling: () => {
+      // VS-U163 nr. 2. Et dokument må velges på nytt. Et sendt varselsbrev ville fulgt med.
+      const s = paaberopt();
+      const varsel = dokument(s, '33.4', '2026-09-02');
+      s.send('TE', { ...FRISTKRAV, innhold: { ...FRISTKRAV.innhold, viser_til: [varsel] } });
+      const brev = svarer(s, 'frist', fristen({ frist_varsel_ok: false }));
+      return etter(
+        { s, dokument: brev, dag: dagenTil(s) },
+        ['TE', trekk('frist')],
+        ['TE', FRISTKRAV]
+      );
+    },
+  },
   '33.6.1': {
     spor: 'frist',
     staar: motDagene,

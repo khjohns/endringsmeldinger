@@ -73,9 +73,11 @@ describe('tilfeldige forløp i alle sporene', () => {
     const hendelser: Hendelse[] = [];
     const leggTil = (h: UtenDag<Hendelse>) =>
       hendelser.push({ ...h, dag: dagen(s.journal.at(-1)!) } as Hendelse);
-    /** Den første påberopelsen, og varselet etter § 33.4: et eget brev eller det første fristkravet. */
     let paaberopelsen: string | null = null;
-    let varselet: string | null = null;
+    /** Eget brev som kan få et svar for seg i forløpet. Kravbrevet kan også varsle. */
+    let egetVarsel: string | null = null;
+    const varsler: string[] = [];
+    const om334 = (varsel: string) => ({ hjemmel: '33.4' as const, varsel, gjelder: varsel });
     let vedKravet: string | undefined;
     let valgtAvBH: string | undefined;
     /** Det første svaret på forespørselen, som er varselet etter § 33.6.2 (VS-U137 punkt 2). */
@@ -92,6 +94,14 @@ describe('tilfeldige forløp i alle sporene', () => {
       expect(u.forstaatt, logg.join('\n')).toBe(true);
       const p = u;
       const iFasiten = innsigelseneEtterVedtakene(hendelser);
+      // VS-U163 nr. 2–3 og VS-U146 nr. 13. Alle varslene er med. For det samlede svaret
+      // teller første brev med en innsigelse som fortsatt står mot et av dem.
+      const plass = (brev: string) =>
+        hendelser.findIndex((h) => h.art === 'svar' && h.brev === brev);
+      const motVarslene = iFasiten
+        .filter((i) => i.hjemmel === '33.4')
+        .sort((a, b) => plass(a.brev) - plass(b.brev));
+      const samlet = motVarslene.find((i) => !i.maaTaStilling) ?? motVarslene[0];
       for (const spor of ['forhold', 'frist'] as const) {
         const krav = u.spor[spor].gjeldendeKrav?.id;
         if (!krav) continue;
@@ -102,6 +112,7 @@ describe('tilfeldige forløp i alle sporene', () => {
           .map((i) => `${i.hjemmel} ${i.art}, ${i.dokument}`)
           .sort();
         const fasit = iFasiten
+          .filter((i) => i.hjemmel !== '33.4' || i === samlet)
           .filter((i) => (i.hjemmel === '32.2') === (spor === 'forhold'))
           .map((i) => `${i.hjemmel} ${i.maaTaStilling ? 'må ta stilling' : 'står'}, ${i.brev}`)
           .sort();
@@ -187,9 +198,9 @@ describe('tilfeldige forløp i alle sporene', () => {
             })
           : null;
         if (!brev) return null;
-        // Et nytt krav kan ennå ikke vise til varselet før aksepten (#3347), og er selv et nytt varsel.
         for (const spor of ['frist', 'vederlag'] as const) leggTil({ art: 'trekk', spor });
-        paaberopelsen = varselet = null;
+        paaberopelsen = egetVarsel = null;
+        varsler.length = 0;
         valgtAvBH = undefined;
         return brev;
       },
@@ -198,18 +209,20 @@ describe('tilfeldige forløp i alle sporene', () => {
         const brev = send('TE', 'trekk av påberopelsen', { type: 'trekk', spor: 'forhold' });
         if (!brev) return null;
         leggTil({ art: 'trekk av påberopelsen' });
-        paaberopelsen = varselet = null;
+        paaberopelsen = egetVarsel = null;
+        varsler.length = 0;
         return brev;
       },
       () => {
-        if (s.u().spor.frist.krav.length || varselet) return null;
+        if (s.u().spor.frist.krav.length || egetVarsel) return null;
         const brev = send('TE', 'varsel om fristforlengelse', {
           type: 'send_varsel',
           varsler: [{ hjemmel: '33.4' }],
         });
         if (!brev) return null;
-        varselet = s.u().spor.frist.varsler['33.4']!.id;
-        leggTil({ art: 'varsel', id: varselet });
+        egetVarsel = (s.journal.at(-1)!.data.utsagn as { id: string }[])[0]!.id;
+        varsler.push(egetVarsel);
+        leggTil({ art: 'varsel', id: egetVarsel });
         return brev;
       },
       () => {
@@ -230,7 +243,7 @@ describe('tilfeldige forløp i alle sporene', () => {
         });
         if (!brev) return null;
         const { id } = s.u().spor.frist.gjeldendeKrav!;
-        varselet ??= id;
+        if (!varsler.length) varsler.push(id);
         // VS-U163 nr. 4–5. Et nytt svar b endrer ikke hvilken forespørsel BH har valgt.
         const svarene = foresporsler.filter((f) => f.svar);
         vedKravet =
@@ -243,7 +256,7 @@ describe('tilfeldige forløp i alle sporene', () => {
           id,
           poster: [],
           felles: [
-            { hjemmel: '33.4', varsel: varselet },
+            ...varsler.map(om334),
             ...(vedKravet ? [om3362(vedKravet)] : []),
             { hjemmel: '33.6.1' as const, varsel: id },
           ],
@@ -251,11 +264,10 @@ describe('tilfeldige forløp i alle sporene', () => {
         return brev;
       },
       () => {
-        const kravene = s.u().spor.frist.krav.map((k) => k.id);
         const brev = send('TE', 'trekk av fristkravet', { type: 'trekk', spor: 'frist' });
         if (!brev) return null;
+        // OV-U148 nr. 46. Varselet står også når det sto i det trukne kravet.
         leggTil({ art: 'trekk', spor: 'frist' });
-        if (varselet && kravene.includes(varselet)) varselet = null;
         return brev;
       },
       () =>
@@ -277,18 +289,17 @@ describe('tilfeldige forløp i alle sporene', () => {
       },
       () => {
         const krav = s.u().spor.frist.gjeldendeKrav;
-        const alene = varselet !== null && !krav;
-        if (!alene) return null;
+        if (!egetVarsel || krav) return null;
         const iTide = n(2) === 0;
         const brev = send('BH', 'svar på varselet', {
           type: 'brev',
           svar: [
             {
-              ...svar('frist', varselet!, { varslet_i_tide: iTide }, {}, null),
+              ...svar('frist', egetVarsel, { varslet_i_tide: iTide }, {}, null),
             },
           ],
         });
-        if (brev) svarer(brev, null, [{ hjemmel: '33.4', varsel: varselet, iTide }]);
+        if (brev) svarer(brev, null, [{ ...om334(egetVarsel), iTide }]);
         return brev;
       },
       () => {
@@ -335,7 +346,7 @@ describe('tilfeldige forløp i alle sporene', () => {
         if (!brev) return null;
         valgtAvBH = besvart?.foresporsel;
         svarer(brev, krav.id, [
-          { hjemmel: '33.4', varsel: varselet, iTide: i334 },
+          ...varsler.map((id) => ({ ...om334(id), iTide: i334 })),
           ...(besvart ? [{ ...om3362(besvart.foresporsel), iTide: i3362 }] : []),
           { hjemmel: '33.6.1' as const, varsel: krav.id, iTide: i3361 },
         ]);

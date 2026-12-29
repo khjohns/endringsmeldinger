@@ -23,6 +23,7 @@ import {
 import { KJERNE } from '../versjon.ts';
 import {
   type Data,
+  FRISTKRAV,
   laast,
   PAABEROPELSE,
   sak,
@@ -252,15 +253,40 @@ describe('regelen (IM-01 til IM-09)', () => {
 });
 
 describe('hva fristen regnes fra (IM-10 til IM-15)', () => {
-  it.each(['33.4', '34.1.2'] as const)(
-    'IM-10, IM-11 og IM-49 (lesning 5): kravet trekkes, og det nye er selv varselet etter § %s. Byggherren må ta stilling',
-    (hjemmel) => {
-      const f = forSent(hjemmel);
-      f.s.send('TE', trekk(FELLES[hjemmel].spor));
-      f.s.send('TE', FELLES[hjemmel].krav);
-      expect(f.gir()).toEqual({ maaTaStilling: f.dokument });
+  it.each([false, true])(
+    'IM-10: innsigelsen mot varselet i første krav står etter trekk, også nytt varsel = %s (OV-U148 nr. 46, VS-U163 nr. 2)',
+    (nytt) => {
+      const f = forSent('33.4');
+      const foerste = f.s.krav('frist');
+      f.s.send('TE', trekk('frist'));
+      f.s.send(
+        'TE',
+        nytt
+          ? { ...FRISTKRAV, innhold: { ...FRISTKRAV.innhold, viser_til: [{ kravet: true }] } }
+          : FRISTKRAV
+      );
+      expect(f.s.u().spor.frist.gjeldendeKrav!.innhold.viser_til).toMatchObject([
+        { id: foerste },
+        ...(nytt ? [{ id: f.s.krav('frist') }] : []),
+      ]);
+      expect(f.gir()).toEqual({ staar: f.dokument });
     }
   );
+
+  it('IM-10: etter trekk viser ikke det nye kravet til dokumentet igjen. Byggherren må ta stilling til det nye varselet etter § 33.4', () => {
+    const { s, dokument } = TILFELLENE['33.4'].ta_stilling!();
+    expect(s.u().spor.frist.gjeldendeKrav!.innhold.viser_til).toMatchObject([
+      { id: s.krav('frist') },
+    ]);
+    expect(utfallet(s, 'frist', '33.4')).toEqual({ maaTaStilling: dokument });
+  });
+
+  it('IM-10, IM-11 og IM-49 (lesning 5): kravet trekkes, og det nye er selv varselet etter § 34.1.2. Byggherren må ta stilling', () => {
+    const f = forSent('34.1.2');
+    f.s.send('TE', trekk('vederlag'));
+    f.s.send('TE', FELLES['34.1.2'].krav);
+    expect(f.gir()).toEqual({ maaTaStilling: f.dokument });
+  });
 
   it('IM-10 og IM-49: en ny særskilt kravpost som selv er et nytt varsel har ingen stående innsigelse (VS-U146 punkt 8, 9 og 13)', () => {
     const f = forSent('34.1.3');

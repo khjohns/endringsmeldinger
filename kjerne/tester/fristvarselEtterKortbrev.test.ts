@@ -136,3 +136,15 @@ it.each([false, true])(
     });
   }
 );
+
+it('datoen for selve kravbrevet kan ikke rettes etter trekk, heller ikke når TE varsler på nytt', () => {
+  const { s, id } = medTreVarsler();
+  s.send('TE', { type: 'trekk', spor: 'frist' });
+  s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
+  const foer = structuredClone(s.journal);
+  expect(s.avvist('TE', { type: 'retting_av_varseldato', varsel: id, til: '2026-10-02' })).toBe(
+    'VARSELDATOEN_KAN_IKKE_ENDRES'
+  );
+  expect(s.journal).toEqual(foer);
+  expect(datoeneVedVarselet(les(s), '33.4').varselet?.dato).toBe('2026-10-04');
+});
