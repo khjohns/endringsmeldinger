@@ -287,10 +287,8 @@ export function varsleneIKravene(
   u: Utledning,
   alle: Brevet[]
 ): Map<string, Vederlagsvarselhjemmel[]> {
-  const saken = slikDenVises(u);
-
   return new Map(
-    saken.spor.vederlag.krav.flatMap((k) => {
+    alleKravene(u, 'vederlag').flatMap((k) => {
       const brev = alle.find((b) => b.id === k.dokument);
       if (!brev) return [];
       const selv = (v: Parameters<typeof erKravetSelv>[0]) => erKravetSelv(v, k.dokument);

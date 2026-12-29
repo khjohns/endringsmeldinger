@@ -251,7 +251,7 @@
                       {#if s.hode || antall}<span class="verdi">
                           {#if s.hode}<span class="num">{s.hode}</span
                             >{#if antall}{@render utenFast(antall)}{/if}
-                          {:else if k.spor === 'vederlag' && k.svaret.godkjent !== null}{FORHOLDET.utenFastBeloep(
+                          {:else if k.spor === 'vederlag' && (k.svaret.godkjent !== null || k.svaret.betingetAntall)}{FORHOLDET.utenFastBeloep(
                               antall
                             )}
                           {:else}{FORHOLDET.ingenFastBeloep}{/if}</span

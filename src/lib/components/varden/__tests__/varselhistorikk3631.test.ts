@@ -88,6 +88,10 @@ it('viser begge krav som varslet hver for seg etter trekk (BF-52 U-3, VS-U163 pu
   const foerste = ['34.1.2', 'kravet', a.event_id, '2026-10-03'];
   expect(linjer(s)).toEqual([foerste]);
   const b = s.send('TE', vederlagskrav([FAST]));
+  const u = s.u();
+  const merker = varsleneIKravene(u, brevene(u));
+  expect(merker.get(b.event_id)).toEqual(['34.1.2']);
+  expect(merker.get(a.event_id)).toEqual(['34.1.2']);
   expect(linjer(s)).toEqual([foerste, ['34.1.2', 'kravet', b.event_id, '2026-10-05']]);
 });
 

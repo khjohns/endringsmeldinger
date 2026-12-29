@@ -194,3 +194,28 @@ it.each(['godkjent', 'avslaatt'])(
     );
   }
 );
+
+it.each([true, false])(
+  'uten fast sum skilles ubetinget regningsarbeid fra arbeid som kan gå tapt (%s, VS-U169)',
+  (unntatt) => {
+    const s = svikt();
+    forhold(s, { resultat: 'godkjent' });
+    s.send('TE', vederlagskrav([REGNING, { ...REGNING, beskrivelse: 'Peling' }]));
+    const godtatt = { aksepterer: true, varslet_i_tide: true };
+    svarVederlag(
+      s,
+      {
+        P1: { ...godtatt, ...(unntatt && { hvis_for_sent: 'gjelder_ikke' }) },
+        P2: godtatt,
+      },
+      { hovedkrav_varslet_i_tide: false }
+    );
+    const { byggherren } = flatene(s);
+    if (unntatt) {
+      expect(byggherren.querySelector('.delhode')).toHaveTextContent('1 post uten fast beløp');
+      expect(byggherren).toHaveTextContent(/34\.1\.2.*ikke fører frem 1 post uten fast beløp/);
+    } else {
+      expect(byggherren).toHaveTextContent(/34\.1\.2.*ikke fører frem 2 poster uten fast beløp/);
+    }
+  }
+);
