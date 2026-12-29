@@ -14,8 +14,8 @@ export const kraveneMedTrukne = (u: Utledning): Krav[] =>
     ({ id }) => !u.bortfall[id] || falletVedEgetTrekk(u, 'vederlag', id)
   );
 
-export { foerstSendt } from '#kjerne/utledning/varslene.ts';
 export {
+  foerstSendt,
   fristvarslerIDokumenter,
   sendteFristvarsler,
   varslerSelv,

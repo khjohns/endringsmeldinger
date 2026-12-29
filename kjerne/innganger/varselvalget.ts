@@ -17,4 +17,4 @@ export {
   fristvarslerIDokumenter,
   varslerSelv,
 } from '../spor/frist/kommando.ts';
-export { sendteFristvarsler } from '../utledning/varslene.ts';
+export { foerstSendt, sendteFristvarsler } from '../utledning/varslene.ts';
