@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
+import { datoVedFristkrav } from '#kjerne/utledning/visning.ts';
 import { minnebane } from '#kjerne/tester/bane.ts';
 import { kjoer, type Forloep } from '#kjerne/tester/kjoerer.ts';
 import type { Handling } from '#kjerne/tester/klient.ts';
@@ -30,11 +31,7 @@ import {
   medFristvarsel,
   skrevet,
 } from '#lib/kjernesak/__tests__/provejournal.ts';
-import {
-  gjeldendeFrist,
-  kravetOgSvaretIFristen,
-  nyFrist,
-} from '#lib/components/varden/fristoversikt.ts';
+import { gjeldendeFrist, kravetOgSvaretIFristen } from '#lib/components/varden/fristoversikt.ts';
 import { brevene, type Fristtabellen } from '#lib/components/varden/lesing.ts';
 import { FRISTEN, HANDLINGENE } from '#lib/components/varden/tekster/index.ts';
 
@@ -240,15 +237,15 @@ describe('Gjeldende frist og ny frist (U-5, D-9, KA-U77)', () => {
       iKontrakten: '2027-08-16',
       forlengelser: [{ sakId: 'annen', sakskode: { kode: 'koe', loepenummer: 9 }, dager: 10 }],
     });
-    expect(nyFrist(g, 20)).toBe('2027-09-15');
-    expect(nyFrist(g, 0)).toBeNull();
+    expect(datoVedFristkrav(TABELLEN.datoer[0]!, null, 20)?.nyDato).toBe('2027-09-15');
+    expect(datoVedFristkrav(TABELLEN.datoer[0]!, null, 0)?.nyDato).toBeNull();
   });
 
   it('gjeldende frist er ukjent når kjernen ikke kan regne datoen, fordi en annen sak den ikke forstår, kan ha forlenget fristen (MM-U2)', () => {
     const datoer = TABELLEN.datoer.map((d) => ({ ...d, gjeldende: null }));
     const ukjent = gjeldendeFrist(2, { ...TABELLEN, datoer });
     expect(ukjent).toEqual({ art: 'ukjent', iKontrakten: '2027-06-01' });
-    expect(nyFrist(ukjent, 20)).toBeNull();
+    expect(datoVedFristkrav(datoer[1]!, null, 20)).toBeNull();
   });
 
   it('en frist som ikke er registrert, har ingen gjeldende frist (KA-U79)', () => {

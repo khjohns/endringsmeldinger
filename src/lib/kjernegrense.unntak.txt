@@ -58,7 +58,6 @@ src/lib/components/varden/forholdssvar.ts → kjerne/spor/forhold/tekst.ts
 src/lib/components/varden/fristkrav.ts → kjerne/spor/frist/format.ts
 src/lib/components/varden/fristoversikt.ts → kjerne/format/brevet.ts
 src/lib/components/varden/fristoversikt.ts → kjerne/frosset/tekst.ts
-src/lib/components/varden/fristoversikt.ts → kjerne/regler/hverdager.ts
 src/lib/components/varden/fristoversikt.ts → kjerne/spor/frist/format.ts
 src/lib/components/varden/fristsvar.ts → kjerne/format/format.ts
 src/lib/components/varden/fristsvar.ts → kjerne/spor/frist/format.ts

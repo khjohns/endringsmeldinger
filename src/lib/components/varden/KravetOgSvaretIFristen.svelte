@@ -3,11 +3,12 @@
   gjelder hele kravet én gang under «For alle fristene», og under «Per frist» vilkåret for hvert lag
   én gang (D2 b i #2180) og én blokk per frist med gjeldende frist og en målestokk i dager, med kravet åpent og
   hvert lag fylt. Alle fristene har samme skala. Dagene og standpunktene er de byggherren sendte i
-  brevet (MM-U50), og den nye fristen er regnet fra gjeldende frist (G-4).
+  brevet (MM-U50). Kjernen regner den nye fristen for hver rad (G-4, FT-97).
 -->
 <script lang="ts">
   import { dager } from '#kjerne/frosset/tekst.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
+  import { datoVedFristkrav } from '#kjerne/utledning/visning.ts';
   import Forbeholdet from './Forbeholdet.svelte';
   import Tidligeresvar from './Tidligeresvar.svelte';
   import Gjeldendefrist from './Gjeldendefrist.svelte';
@@ -17,12 +18,7 @@
   import Standpunktliste from './Standpunktliste.svelte';
   import type { Brevet, Fristtabellen, Sideprops } from './lesing';
   import { FRISTEN, VEDERLAGET } from './tekster';
-  import {
-    gjeldendeFrist,
-    nyFrist,
-    stoerstAntall,
-    type KravetOgSvaretIFristen,
-  } from './fristoversikt';
+  import { gjeldendeFrist, stoerstAntall, type KravetOgSvaretIFristen } from './fristoversikt';
 
   let {
     k,
@@ -84,19 +80,25 @@
 
     {#each k.frister as f (f.id)}
       {@const g = gjeldendeFrist(f.fristId, fristtabell)}
-      {@const nyKrav = nyFrist(g, f.krevd)}
+      {@const d = fristtabell.datoer.find((d) => d.fristId === f.fristId)}
+      {@const krav = d && datoVedFristkrav(d, u.bestridelsen, f.krevd)}
       <section class="frist" aria-labelledby={`${uid}-${f.id}`}>
         <h4 id={`${uid}-${f.id}`}>
           {#if f.nummer}<span class="nr">{FRISTEN.frist(f.nummer)}</span>{/if}
           {f.navn}
         </h4>
-        <Gjeldendefrist {g} registrert={f.fristId !== null} sakslenke={fristtabell.sakslenke} />
+        <Gjeldendefrist
+          {g}
+          registrert={f.fristId !== null}
+          sakslenke={fristtabell.sakslenke}
+          tillegg={krav?.erstatter ? FRISTEN.erstatter(krav.erstatter) : null}
+        />
         <ul class="rader" aria-label={f.navn}>
           <li>
             <Maalrad
               navn={FRISTEN.krevd}
               verdi={dager(f.krevd)}
-              etter={nyKrav ? FRISTEN.nyFrist(nyKrav) : null}
+              etter={krav?.nyDato ? FRISTEN.nyFrist(krav.nyDato) : null}
               andel={andel(f.krevd)}
               aapen={k.kravbrev.avsender === 'TE'}
               kompakt
@@ -105,7 +107,7 @@
             />
           </li>
           {#each f.lagene as l, i (l.lag)}
-            {@const ny = nyFrist(g, l.dager)}
+            {@const ny = d && datoVedFristkrav(d, u.bestridelsen, l.dager)?.nyDato}
             <li>
               <Maalrad
                 navn={FRISTEN.radnavn(l.vilkaar, l.heller)}

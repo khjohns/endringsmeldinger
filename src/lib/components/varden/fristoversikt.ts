@@ -3,12 +3,11 @@
  * kjernens utledning og av svaret slik det ble sendt (MM-U50, D-1): kravet med dagene for hver frist,
  * lagene som gjelder hele kravet, lagene som er ulike per frist med dagene for hver frist, avslaget
  * av dagene for en frist med begrunnelsen i brevets ord og forbeholdet etter GR-U34 (D-11). Gjeldende
- * frist regnes av fristtabellen og forlengelsene i andre saker (D-9, KA-U77), og en ny frist av
- * gjeldende frist og dagene (G-4). Modulen avgjør ingenting selv.
+ * frist og nye datoer leses av fristtabellen med kjernen (D-9, KA-U77, FT-97).
  */
 
 import { sakensKode } from '#kjerne/format/brevet.ts';
-import { forlengetFrist } from '#kjerne/regler/hverdager.ts';
+import { datoVedFristkrav } from '#kjerne/utledning/visning.ts';
 import {
   betegnelsen,
   erInnsigelseIFristen,
@@ -209,10 +208,6 @@ export function gjeldendeFrist(fristId: number | null, { datoer }: Fristtabellen
   };
 }
 
-/** Ny frist ved dagene, regnet fra gjeldende frist (G-4, U-5), eller `null` uten dager eller dato. */
-export const nyFrist = (gjeldende: GjeldendeFrist, dager: number): string | null =>
-  gjeldende?.art === 'kjent' && dager > 0 ? forlengetFrist(gjeldende.dato, dager) : null;
-
 /** Det største antallet dager i kravet og lagene, som skalaen er felles for (U-2). */
 export const stoerstAntall = (k: KravetOgSvaretIFristen): number =>
   Math.max(0, ...k.frister.flatMap((f) => [f.krevd, ...f.lagene.map((l) => l.dager)]));
@@ -237,17 +232,22 @@ export function kravdagene(
  * U-14: fristene i kravet i byggherrens skjema, med fristen som gjelder som dato og det som er krevd
  * under. En frist som ikke er registrert, eller der fristen som gjelder er ukjent, står ikke.
  */
-export const fristlinjeneIKravet = (krav: Krav, tabell: Fristtabellen): Fristlinje[] =>
+export const fristlinjeneIKravet = (
+  krav: Krav,
+  tabell: Fristtabellen,
+  bestridelsen: Utledning['bestridelsen']
+): Fristlinje[] =>
   innholdIFristen(krav).frister.flatMap((f) => {
-    const gjeldende = f.frist_id === undefined ? null : gjeldendeFrist(f.frist_id, tabell);
-    const ny = nyFrist(gjeldende, f.dager);
-    return gjeldende?.art === 'kjent' && ny
+    const d = tabell.datoer.find((d) => d.fristId === f.frist_id);
+    if (!d?.gjeldende) return [];
+    const ny = datoVedFristkrav(d, bestridelsen, f.dager);
+    return ny?.nyDato
       ? [
           {
             noekkel: f.id,
-            naar: gjeldende.dato,
+            naar: d.gjeldende,
             hva: betegnelsen(f),
-            kilde: TIDSLINJE.krevdForlenget(f.dager, ny),
+            kilde: TIDSLINJE.krevdForlenget(f.dager, ny.nyDato, ny.erstatter),
             krevd: false,
           },
         ]

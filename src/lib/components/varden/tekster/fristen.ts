@@ -59,6 +59,7 @@ export const FRISTEN = haerdet({
   kravdagene: (frister: { nummer: string | null; navn: string; dager: number }[]) =>
     frister.map((f) => `${f.nummer ? `Frist ${f.nummer}` : f.navn}: ${dager(f.dager)}.`).join(' '),
   kalenderdager: 'Dagene er kalenderdager. Ny frist er regnet fra fristen slik den er før kravet.',
+  erstatter: (n: number) => `De nye datoene er regnet uten ${dager(n)} som er bestridt.`,
   /** Gjeldende frist uten forlengelser i andre saker (U-5). */
   somIKontrakten: (d: string) => `Fristen er ${dato(d)} etter kontrakten.`,
   /** Gjeldende frist med forlengelsene i andre saker, før lenkene til sakene (U-5). */

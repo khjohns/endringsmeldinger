@@ -6,6 +6,7 @@ import { FORHOLDET } from './forholdet';
 import { KRAVET, SAKSDELEN, brevref, brevrefStor, brevtittel } from './felles';
 import { dato, haerdet, liten, oppramset } from './format';
 import { KRAVSKJEMA } from './kravskjema';
+import { FRISTKRAV } from './fristkrav';
 
 export const TIDSLINJE = haerdet({
   tittel: 'Tidslinje',
@@ -53,7 +54,10 @@ export const TIDSLINJE = haerdet({
   visAlle: (n: number) => `Vis alle ${n}`,
   visFaerre: 'Vis færre',
   /** U-14: det som er krevd, under fristen som gjelder. */
-  krevdForlenget: (n: number, ny: string) => `krevd forlenget ${dager(n)}, til ${dato(ny)}`,
+  krevdForlenget: (n: number, ny: string, erstatter: number) =>
+    erstatter
+      ? `${FRISTKRAV.endretTil(erstatter, n)} · ny frist ${dato(ny)}`
+      : `krevd forlenget ${dager(n)}, til ${dato(ny)}`,
   /** Brevet parten skriver. */
   varseletSendes: 'Varselet sendes',
   svaretSendes: 'Svaret sendes',
