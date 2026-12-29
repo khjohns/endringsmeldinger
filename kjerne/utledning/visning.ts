@@ -20,7 +20,6 @@ import {
   kravposterI,
   svarenePaaKravpostene,
   venterPaaTilbud,
-  erKravetSelv,
   stedetForVarselet,
   vederlagsvarsleneI,
 } from '../spor/vederlag/format.ts';
@@ -78,7 +77,8 @@ import {
 } from './predikater.ts';
 import { gjeldendeDokumenter } from './dokumentene.ts';
 import type { DokumentISaken, Enighet, Utledning } from './typer.ts';
-import { varseletFoerBrevet, varselIdEtter3412, varsleneForVederlagskravet } from './varslene.ts';
+import { varseloppslag } from '../format/varselendringer.ts';
+import { varselIdEtter3412, varsleneForVederlagskravet } from './varslene.ts';
 import { varselendringene } from '../spor/forhold/utledning.ts';
 import {
   SPOR,
@@ -433,34 +433,22 @@ export interface VarseletIVederlaget {
   kravpost?: string;
 }
 
-/**
- * Varslene om vederlagsjustering i saken, i rekkefølgen de ble sendt:
- * - varslene i sporet (`varsleneISporet`), med arbeidet i varselet eller i kravposten som viser
- *   til det (VS-U87 punkt 23 og 27);
- * - kravet som er varselet etter § 34.1.2 og § 34.1.3 (`varseletFoerBrevet`, OV-U5, OV-U24), etter
- *   § 34.1.2 bare der varsel kreves (OV-U15), og varselet etter § 34.1.3, § 34.3.3 eller § 34.4
- *   som er det første etter § 34.1.2 (VS-U98, #2628) også under § 34.1.2;
- * - kravversjonen som er varselet for en kravpost etter § 34.3.3 eller § 34.4, lest av
- *   `kravpostvarsleneIKravet` (VS-U48, VS-U87 punkt 22 og 23).
- */
+/** BF-52 U-3: hvert gitt varsel én gang, med den sist oppgitte datoen (VS-U146 punkt 8–11). */
 export function varsleneIVederlaget(saken: Utledning): VarseletIVederlaget[] {
   const u = slikDenVises(saken);
-  const s = u.spor.vederlag;
-  const krav = new Map(s.krav.map((k) => [k.id, k]));
-  const iKravet = (k: Krav) => ({
-    id: k.id,
-    dokument: k.dokument,
-    gitt: 'kravet' as const,
-    sendt: datoenDetBleSendt(u, k),
-  });
+  const { krav } = u.spor.vederlag;
+  const brevene = [...dokumenterI(u.journal)];
+  const oppslag = varseloppslag(brevene);
+  const poster = krav.flatMap((k) =>
+    kravposterI(k).map((p) => ({ post: p, varsler: oppslag.historikkForPost(p, k.dokument) }))
+  );
   const egne = varsleneISporet(saken, 'vederlag').flatMap((v): VarseletIVederlaget[] => {
     if (!iVederlaget(v.hjemmel)) return [];
     const varselet = varseletMedId(saken, 'vederlag', v.id);
     const arbeid =
       varselet?.arbeid ||
       varselet?.gjelder ||
-      [...krav.values()].flatMap(kravposterI).find((p) => p.varsler?.some((x) => x.id === v.id))
-        ?.beskrivelse;
+      poster.find((p) => p.varsler.some((x) => x.id === v.id))?.post.beskrivelse;
     return [
       {
         id: v.id,
@@ -472,36 +460,43 @@ export function varsleneIVederlaget(saken: Utledning): VarseletIVederlaget[] {
       },
     ];
   });
-  const foerst = varselEtter3412KrevesIkke(u) ? undefined : varseletFoerBrevet(u, '34.1.2');
-  const etter3412 = krav.get(foerst ?? '');
-  const sporetsVarsler: VarseletIVederlaget[] = etter3412
-    ? [{ ...iKravet(etter3412), hjemmel: '34.1.2' }]
-    : [];
-  const sett = new Set<string>();
-  const varsleneIKravet = (k: Krav): VarseletIVederlaget[] =>
-    kravposterI(k).flatMap((p) =>
-      (p.varsler ?? []).flatMap((v): VarseletIVederlaget[] => {
-        const iDokument = 'dokument' in v.henvisning;
-        if (sett.has(v.id) || !(iDokument || erKravetSelv(v, k.dokument))) return [];
-        sett.add(v.id);
-        return [
-          {
-            id: v.id,
-            hjemmel: v.hjemmel,
-            dokument: stedetForVarselet(v),
-            gitt: iDokument ? 'dokument' : 'kravet',
-            sendt: v.henvisning.dato,
-            arbeid: v.gjelder ?? p.beskrivelse,
-            kravpost: p.id,
-          },
-        ];
-      })
-    );
-  const plass = new Map([...dokumenterI(u.journal)].map((d, i) => [d.id, i]));
+  const sett = new Set(egne.map((v) => v.id));
+  const kravbrev = new Set(krav.map((k) => k.dokument));
+  const siste = krav.at(-1);
+  const varsler = [...egne];
+  for (const v of siste ? varsleneForVederlagskravet(u, siste) : []) {
+    const iKrav = kravbrev.has(v.dokument);
+    if (iKrav && varselEtter3412KrevesIkke(u)) continue;
+    const id = iKrav ? v.id : varselIdEtter3412(v);
+    if (sett.has(id)) continue;
+    sett.add(id);
+    varsler.push({
+      id,
+      hjemmel: '34.1.2',
+      dokument: v.dokument,
+      gitt: v.kilde === 'dokument' ? 'dokument' : iKrav ? 'kravet' : 'sendt',
+      sendt: v.dato,
+    });
+  }
+  for (const { post, varsler: henvisninger } of poster) {
+    for (const v of henvisninger) {
+      if (sett.has(v.id)) continue;
+      sett.add(v.id);
+      const dokument = stedetForVarselet(v);
+      varsler.push({
+        id: v.id,
+        hjemmel: v.hjemmel,
+        dokument,
+        gitt: 'dokument' in v.henvisning ? 'dokument' : kravbrev.has(dokument) ? 'kravet' : 'sendt',
+        sendt: v.henvisning.dato,
+        arbeid: v.gjelder ?? post.beskrivelse,
+        kravpost: post.id,
+      });
+    }
+  }
+  const plass = new Map(brevene.map((d, i) => [d.id, i]));
   const iJournalen = (v: VarseletIVederlaget) => plass.get(v.dokument) ?? -1;
-  return [...egne, ...sporetsVarsler, ...s.krav.flatMap(varsleneIKravet)].sort(
-    (a, b) => a.sendt.localeCompare(b.sendt) || iJournalen(a) - iJournalen(b)
-  );
+  return varsler.sort((a, b) => a.sendt.localeCompare(b.sendt) || iJournalen(a) - iJournalen(b));
 }
 
 const iVederlaget = (h: Varselhjemmel): h is VarseletIVederlaget['hjemmel'] =>

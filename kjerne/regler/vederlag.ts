@@ -348,11 +348,17 @@ export const vilkaarForForm = (v: Formvilkaar): Exclude<Vederlagsvilkaar, '34.1.
 export const girIkkeOppgjoer = (o: Formutfall | undefined): boolean =>
   o?.form === 'tapt' || (o?.form === 'avslaatt' && o.staar_igjen === undefined);
 
+/** VS-U146 punkt 15: når begge innsigelsene gjelder en fast sum i et nytt svar. */
+export const foerstVedFastSum = (): '34.1.2' | '34.1.3' => '34.1.2';
+
+type OrdneFastSum = (post: Postsvar) => ReturnType<typeof foerstVedFastSum>;
+
 /** OV-U155, VS-U164 og #3631: et tomt felt betyr tapt, et oppgitt null er et beløp. */
 export function postresultater(
   svar: Vederlagssvar,
   p = beregnPreklusjon(svar),
-  ordne: OrdneForm = (_, ...valg) => formrekkefolgen(...valg)
+  ordne: OrdneForm = (_, ...valg) => formrekkefolgen(...valg),
+  foerst: OrdneFastSum = foerstVedFastSum
 ): Postresultat[] {
   return svar.poster.map((post) => {
     const krevd = beloep(post.krevd)!;
@@ -373,9 +379,12 @@ export function postresultater(
     if (p.hovedkrav) {
       const tall = erKravpost(post) ? post.hvis_for_sent : undefined;
       if (tall !== 'gjelder_ikke') {
-        vilkaar.unshift('34.1.2');
+        const plass = !utenFastSum && vilkaar.length && foerst(post) === '34.1.3' ? 1 : 0;
+        vilkaar.splice(plass, 0, '34.1.2');
         const foerste = utfall[0]!;
-        utfall.unshift(
+        utfall.splice(
+          plass,
+          0,
           erKravpost(post) && post.staar_igjen && typeof foerste !== 'bigint'
             ? { ...foerste, staar_igjen: post.staar_igjen }
             : (beloep(tall) ?? { form: 'tapt' })
@@ -580,9 +589,10 @@ export function kontroller(svar: Vederlagssvar, regler: Varslingsplikt): void {
 export function beregnVederlag(
   svar: Vederlagssvar,
   regler: Varslingsplikt,
-  rekkefolge = formrekkefolgen
+  rekkefolge = formrekkefolgen,
+  foerst: OrdneFastSum = foerstVedFastSum
 ): Vederlagsberegning {
-  return utledVederlag(svar, regler, (_, ...valg) => rekkefolge(...valg));
+  return utledVederlag(svar, regler, (_, ...valg) => rekkefolge(...valg), foerst);
 }
 
 /** MM-U79: kontroller brevets vilkår mot standpunktene, uten å stille nye spørsmål til et sendt svar. */
@@ -591,6 +601,10 @@ export function lesVederlag(
   rekkefolger: ReadonlyMap<string, Vederlagsvilkaar[]>,
   svarplikt: boolean
 ): Vederlagsberegning {
+  const ugyldigRekke = (navn: string) =>
+    new UgyldigVurdering({
+      [navn + '.rekkefolge']: 'stemmer ikke med vilkårene for kravposten',
+    });
   const ordne: OrdneForm = (post, annen, avslag, v6, v7) => {
     const lagret = rekkefolger.get(post.gjelder)!;
     // MM-U79: et sendt svar kan ha ført samme avslag både under formen og justeringen.
@@ -607,16 +621,21 @@ export function lesVederlag(
   const resultat = utledVederlag(
     svar,
     { gjelderVarslingspliktenForVederlag: () => svarplikt },
-    ordne
+    ordne,
+    (post) => {
+      const navn = postnoekkel(post);
+      const foerste = rekkefolger.get(navn)?.[0];
+      // MM-U79: Bare denne rekkefølgen er sendt med begge vilkår for fast sum.
+      if (foerste !== '34.1.2') throw ugyldigRekke(navn);
+      return foerste;
+    }
   );
   for (const { post, ledd } of resultat.poster) {
     const navn = postnoekkel(post);
     const lagret = rekkefolger.get(navn)!;
     const vilkaar = ledd[0]!.foererFram;
     if (lagret.length !== vilkaar.length || lagret.some((v, i) => v !== vilkaar[i]))
-      throw new UgyldigVurdering({
-        [navn + '.rekkefolge']: 'stemmer ikke med vilkårene for kravposten',
-      });
+      throw ugyldigRekke(navn);
   }
   return resultat;
 }
@@ -624,11 +643,12 @@ export function lesVederlag(
 function utledVederlag(
   svar: Vederlagssvar,
   regler: Varslingsplikt,
-  ordne: OrdneForm
+  ordne: OrdneForm,
+  foerst: OrdneFastSum
 ): Vederlagsberegning {
   kontroller(svar, regler);
   const p = beregnPreklusjon(svar);
-  const alle = postresultater(svar, p, ordne);
+  const alle = postresultater(svar, p, ordne, foerst);
   const krevd = sum(alle.map((r) => r.krevd));
   // OV-U31, OV-U73: det første og det siste leddet; en post uten fast beløp regnes ikke med.
   const iLaget = (i: number) => alle.map((r) => r.ledd.at(i)!.beloep);

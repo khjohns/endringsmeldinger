@@ -10,6 +10,7 @@ import {
   kontrollerVarseletForKravposten,
   kontrollerVarseletForVederlag,
   formrekkefolgen,
+  foerstVedFastSum,
   lesVederlag,
   girIkkeOppgjoer,
   postnoekkel,
@@ -365,7 +366,9 @@ export const SAMMENLIKNES_I_VEDERLAGET = ['resultat', 'godkjent_beloep'];
 
 export const UTREGNING_I_VEDERLAGET = {
   regnUt: (v, { krav, paaberopelse }, regler) =>
-    regnUtVederlag(v, krav, paaberopelse, (svar) => beregnVederlag(svar, regler, formrekkefolgen)),
+    regnUtVederlag(v, krav, paaberopelse, (svar) =>
+      beregnVederlag(svar, regler, formrekkefolgen, foerstVedFastSum)
+    ),
   utenforOmfanget,
 } satisfies Svarsutregning;
 

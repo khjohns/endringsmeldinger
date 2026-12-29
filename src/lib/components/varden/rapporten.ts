@@ -201,7 +201,7 @@ function vederlagslaget(
   ].filter((s): s is string => !!s);
   if (lag.beloep === null && !lag.antall_uten_fast_beloep && detaljer.length) return detaljer;
   const hovedtekst = lag.resultat === 'avslaatt' ? RESULTAT.avslaatt : tekst;
-  return avvist && lag.beloep !== null
+  return avvist
     ? [RESULTAT.avslaatt, T.subsidiaert(hovedtekst), ...detaljer]
     : [hovedtekst, ...detaljer];
 }

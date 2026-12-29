@@ -55,8 +55,11 @@ export function oversiktenISvaret(
   const innsigelse = svar.standpunkter.find(
     (x) => x.art === 'rettidighet' && x.hjemmel === '34.1.2' && !x.iTide
   );
-  const poster = besvarte.map(({ post, svar: rad, beloepsresultat }) => {
-    const linje = hovedleddet(rad, !!innsigelse);
+  const medHovedledd = posterISvaret(besvarte, svar).map((p) => ({
+    ...p,
+    linje: hovedleddet(p.svar, !!innsigelse),
+  }));
+  const poster = medHovedledd.map(({ post, svar: rad, beloepsresultat, linje }) => {
     return {
       gjelder: post.id,
       ...linje,
@@ -64,15 +67,20 @@ export function oversiktenISvaret(
         linje.hoved === rad.ledd[0] ? beloepsresultat : beloepsresultatet(svar, post, linje.hoved),
     };
   });
-  const faste = poster.filter((p) => p.hoved.beloep !== undefined);
-  const sum = faste.reduce((a, p) => a + beloep(p.hoved.beloep)!, NULL_OERE);
-  const vilkaar: Standpunktsvilkaar[] = [];
-  if (innsigelse?.art === 'rettidighet' && faste.some((p) => !p.unntatt))
-    vilkaar.push({ vilkaar: '34.1.2', standpunkt: innsigelse });
+  const { lag, betingetBeloep, betingetAntall } = oppsummerKravpostene(
+    medHovedledd,
+    (p) => p.linje.hoved
+  );
+  const forbehold: Standpunktsvilkaar[] =
+    innsigelse?.art === 'rettidighet' ? [{ vilkaar: '34.1.2', standpunkt: innsigelse }] : [];
   return {
     poster,
-    godkjent: faste.length ? tilTall(sum) : null,
-    vilkaar,
+    godkjent: lag.beloep,
+    vilkaar: betingetBeloep ? forbehold : [],
+    utenFast: lag.antall_uten_fast_beloep,
+    ubetingetAntall: lag.antall_uten_fast_beloep - betingetAntall,
+    betingetAntall,
+    vilkaarForAntallet: betingetAntall ? forbehold : [],
     standpunkter: standpunkteneMedVilkaar(
       svar,
       besvarte.map((p) => p.svar)
@@ -161,6 +169,7 @@ export interface VederlagetISakslisten {
   svar:
     | (Beloepene & {
         resultat: Vederlagsresultat;
+        /** Gjelder summen når det finnes beløp, ellers svaret på oppgjørsformen. */
         subsidiaert: boolean;
         /**
          * Betegnelsene på kravpostene i kravet som gjelder, der byggherren har bedt om tilbud
@@ -213,7 +222,7 @@ function vederlagssvaretISakslisten(
 ): VederlagetISakslisten['svar'] {
   const svar = slikDenVises(u).spor.vederlag.gjeldendeSvar;
   if (!svar) return null;
-  const { foerste, siste } = svarsummer(u, svar);
+  const { foerste, siste, betingetBeloep } = svarsummer(u, svar);
   const samlet = siste ?? foerste;
   const venter = samlet.venter_paa_tilbud;
   return {
@@ -221,7 +230,8 @@ function vederlagssvaretISakslisten(
     resultat: samlet.resultat,
     beloep: samlet.beloep,
     antall_uten_fast_beloep: samlet.antall_uten_fast_beloep,
-    subsidiaert: !forhold.forholdAvklart || siste !== null,
+    subsidiaert:
+      !forhold.forholdAvklart || (samlet.beloep === null ? siste !== null : betingetBeloep),
   };
 }
 
@@ -309,14 +319,24 @@ export interface VederlagetIRapporten {
   enigheter: (BeloepeneIEnigheten & { virkning: Enighetsvirkning | null })[];
 }
 
-function oppsummerKravpostene(
-  poster: (ReturnType<typeof besvarteKravposter>[number] & {
-    betingetTilbud: boolean;
-    venterNaa: boolean;
-  })[],
-  ledd: 0 | -1,
-  resultat: Vederlagsresultat
-): Vederlagslaget {
+function posterISvaret(
+  besvarte: ReturnType<typeof besvarteKravposter>,
+  svar: Svar,
+  gjeldende?: string
+) {
+  return besvarte.map((p) => ({
+    ...p,
+    venterNaa: p.svar.venter && svar.gjelder === gjeldende,
+    betingetTilbud: p.svar.tapt && harKrevdTilbud(svar, p.post.id),
+  }));
+}
+
+function oppsummerKravpostene<T extends ReturnType<typeof posterISvaret>[number]>(
+  poster: T[],
+  velg: (post: T) => Vederlagsledd
+) {
+  let betingetBeloep = false;
+  let betingetAntall = 0;
   const faste: Oere[] = [];
   const venter: string[] = [];
   const avslaatt: string[] = [];
@@ -325,24 +345,29 @@ function oppsummerKravpostene(
   const uavklart: string[] = [];
   const tapt: string[] = [];
   let uten = 0;
-  for (const { post, svar, betingetTilbud, venterNaa } of poster) {
+  for (const p of poster) {
+    const { post, svar, betingetTilbud, venterNaa } = p;
     const { betegnelse } = post;
-    const valgt = svar.ledd.at(ledd)!;
+    const valgt = velg(p);
     if (svar.venter) {
       if (venterNaa) venter.push(betegnelse);
-    } else if (svar.tapt && ledd === 0) {
+    } else if (valgt.oppgjoer?.form === 'tapt') {
       tapt.push(betegnelse);
       if ('beloep' in svar.godtatt) faste.push(NULL_OERE);
     } else if (betingetTilbud) tilbud.push(betegnelse);
-    else if (valgt.beloep !== undefined) faste.push(beloep(valgt.beloep)!);
-    else if (valgt.oppgjoer.form === 'enhetspriser' && valgt.foererFram.includes('avslag'))
+    else if (valgt.beloep !== undefined) {
+      faste.push(beloep(valgt.beloep)!);
+      if (valgt.foererIkkeFram.length) betingetBeloep = true;
+    } else if (valgt.oppgjoer.form === 'enhetspriser' && valgt.foererFram.includes('avslag'))
       justering.push(betegnelse);
     else if (valgt.oppgjoer.form === 'ikke_sagt') uavklart.push(betegnelse);
     else if (valgt.oppgjoer.form === 'avslaatt') avslaatt.push(betegnelse);
-    else uten++;
+    else {
+      uten++;
+      if (valgt.foererIkkeFram.includes('34.1.2')) betingetAntall++;
+    }
   }
-  return {
-    resultat,
+  const lag = {
     ...beloepene({
       sum: faste.length ? faste.reduce((a, b) => a + b, NULL_OERE) : null,
       utenFastBeloep: uten,
@@ -354,18 +379,24 @@ function oppsummerKravpostene(
     ...(uavklart.length ? { uavklart_oppgjoersform: uavklart } : {}),
     ...(tapt.length ? { tapt } : {}),
   };
+  return { lag, betingetBeloep, betingetAntall };
 }
 
 function svarsummer(u: Utledning, svar: Svar) {
-  const poster = besvarteKravposter(u, svar).map((p) => ({
-    ...p,
-    venterNaa: p.svar.venter && svar.gjelder === u.spor.vederlag.gjeldendeKrav?.id,
-    betingetTilbud: p.svar.tapt && harKrevdTilbud(svar, p.post.id),
-  }));
+  const poster = posterISvaret(
+    besvarteKravposter(u, svar),
+    svar,
+    u.spor.vederlag.gjeldendeKrav?.id
+  );
   const { resultat, subsidiaert_resultat: sisteResultat } = utregningIVederlaget(svar.utregning);
-  const foerste = oppsummerKravpostene(poster, 0, resultat);
-  const siste = sisteResultat ? oppsummerKravpostene(poster, -1, sisteResultat) : null;
-  return { poster, foerste, siste };
+  const foerste = oppsummerKravpostene(poster, (p) => p.svar.ledd[0]!);
+  const siste = sisteResultat && oppsummerKravpostene(poster, (p) => p.svar.ledd.at(-1)!);
+  return {
+    poster,
+    foerste: { resultat, ...foerste.lag },
+    siste: siste && sisteResultat ? { resultat: sisteResultat, ...siste.lag } : null,
+    betingetBeloep: siste?.betingetBeloep ?? false,
+  };
 }
 
 function vederlagssvaretIRapporten(

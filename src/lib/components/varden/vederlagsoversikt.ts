@@ -59,6 +59,10 @@ export interface KravetOgSvaret {
   svarbrev: Brevet | null;
   krevd: number | null;
   godkjent: number | null;
+  utenFast: number;
+  ubetingetAntall: number;
+  betingetAntall: number;
+  vilkaarForAntallet: Innsigelsen[];
   poster: Posten[];
   trukket: Kravpost[];
   liste: Standpunktliste;
@@ -173,6 +177,10 @@ export function kravetOgSvaret(u: Utledning, alle: Brevet[]): KravetOgSvaret | n
     svarbrev,
     krevd: samlet > 0n ? tilTall(samlet) : null,
     godkjent: utfall?.godkjent ?? null,
+    utenFast: utfall?.utenFast ?? 0,
+    ubetingetAntall: utfall?.ubetingetAntall ?? 0,
+    betingetAntall: utfall?.betingetAntall ?? 0,
+    vilkaarForAntallet: utfall?.vilkaarForAntallet.map(innsigelsenFor) ?? [],
     poster,
     liste,
     vilkaar: utfall?.vilkaar.map(innsigelsenFor) ?? [],

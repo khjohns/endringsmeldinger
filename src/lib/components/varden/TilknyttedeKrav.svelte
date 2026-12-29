@@ -114,15 +114,18 @@
    */
   function svarradene(k: TilknyttetKrav): { hode: string | null; rader: Rad[] } {
     if (k.spor === 'vederlag') {
-      const { godkjent, vilkaar } = k.svaret!;
-      if (godkjent === null) return { hode: null, rader: [] };
-      const verdi = kroner(godkjent);
-      return vilkaar.length
-        ? {
-            hode: null,
-            rader: [{ navn: VEDERLAGET.vilkaarVedSummen(vilkaar), verdi, under: true }],
-          }
-        : { hode: verdi, rader: [] };
+      const { godkjent, vilkaar, betingetAntall, vilkaarForAntallet } = k.svaret!;
+      const rader: Rad[] = [];
+      const verdi = godkjent === null ? null : kroner(godkjent);
+      if (vilkaar.length)
+        rader.push({ navn: VEDERLAGET.vilkaarVedSummen(vilkaar), verdi, under: true });
+      if (betingetAntall)
+        rader.push({
+          navn: VEDERLAGET.lagetVilkaar(vilkaarForAntallet),
+          verdi: FORHOLDET.utenFastBeloep(betingetAntall),
+          under: true,
+        });
+      return { hode: vilkaar.length ? null : verdi, rader };
     }
     const s = k.svaret!;
     const rad = (l: Lagraden, under = true): Rad => ({
@@ -239,15 +242,17 @@
               {#if !k.tomt}<div class="del">
                   {#if k.svaret}
                     {@const s = svarradene(k)}
+                    {@const antall = k.spor === 'vederlag' ? k.svaret.ubetingetAntall : 0}
                     <p class="delhode">
                       <span class="part">{FORHOLDET.byggherren}</span>
                       <span class="brev">{brevref(k.svaret.brev)}</span>
-                      {#if s.hode || (k.spor === 'vederlag' && k.svaret.godkjent === null && k.svaret.utenFast)}<span
-                          class="verdi"
-                          >{#if s.hode}<span class="num">{s.hode}</span
-                            >{#if k.svaret.utenFast}{@render utenFast(
-                                k.svaret.utenFast
-                              )}{/if}{:else}{FORHOLDET.ingenFastBeloep}{/if}</span
+                      {#if s.hode || antall}<span class="verdi">
+                          {#if s.hode}<span class="num">{s.hode}</span
+                            >{#if antall}{@render utenFast(antall)}{/if}
+                          {:else if k.spor === 'vederlag' && k.svaret.godkjent !== null}{FORHOLDET.utenFastBeloep(
+                              antall
+                            )}
+                          {:else}{FORHOLDET.ingenFastBeloep}{/if}</span
                         >{/if}
                     </p>
                     {@render radene(s.rader)}

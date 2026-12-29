@@ -2,7 +2,7 @@ import { innsigelsenIFristen } from '#kjerne/spor/frist/format.ts';
 import { posteneUtenFastBeloep } from '#kjerne/spor/vederlag/tekst.ts';
 import { lageneISvaret, vilkaaretFor, type Innsigelsen, type Vilkaaret } from './svarlagene';
 import { kravetOgSvaretIFristen } from './fristoversikt';
-import { kravetOgSvaret, innsigelsenFor } from './vederlagsoversikt';
+import { kravetOgSvaret, innsigelsenFor, type KravetOgSvaret } from './vederlagsoversikt';
 
 /**
  * Det Varden viser av saken, lest av kjernens utledning (#1331): brevene med sporene de
@@ -35,7 +35,6 @@ import {
   stedetForVarselet,
   vederlagsvarsleneI,
   fasteBeloepIKravet,
-  utenFastBeloep,
 } from '#kjerne/spor/vederlag/format.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type { TilbudtHandling } from '#kjerne/kommandoer/handlinger.ts';
@@ -1234,12 +1233,17 @@ interface Tilknyttet {
 
 type TilknyttetVederlag = Tilknyttet & {
   spor: 'vederlag';
-  svaret: {
-    godkjent: number | null;
-    vilkaar: Innsigelsen[];
-    utenFast: number;
-    brev: Brevref;
-  } | null;
+  svaret:
+    | (Pick<
+        KravetOgSvaret,
+        | 'godkjent'
+        | 'vilkaar'
+        | 'utenFast'
+        | 'ubetingetAntall'
+        | 'betingetAntall'
+        | 'vilkaarForAntallet'
+      > & { brev: Brevref })
+    | null;
 };
 type TilknyttetFrist = Tilknyttet & {
   spor: 'frist';
@@ -1307,7 +1311,10 @@ export function tilknyttetKrav(u: Utledning, spor: 'vederlag' | 'frist'): Tilkny
           ? {
               godkjent: k.godkjent,
               vilkaar: k.vilkaar,
-              utenFast: utenFastBeloep(svar.standpunkter).size,
+              utenFast: k.utenFast,
+              ubetingetAntall: k.ubetingetAntall,
+              betingetAntall: k.betingetAntall,
+              vilkaarForAntallet: k.vilkaarForAntallet,
               brev: ref(k.svarbrev),
             }
           : null,

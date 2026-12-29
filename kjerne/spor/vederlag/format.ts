@@ -921,8 +921,7 @@ function formvilkaaret(s: Standpunkt): Formvilkaar | null {
 }
 
 /**
- * Standpunktene i rekkefølgen svaret har dem (`formrekkefolgen`). De lagres i den faste rekkefølgen
- * i `kontrollerVederlagsstandpunktene`, som bare er en annen når byggherren avslår justeringen (VS-U158, VS-U160).
+ * MM-U79: Les vilkårene i sendt rekkefølge etter kontrollen av den faste lagringsrekkefølgen.
  */
 function iRekkefolgen(standpunkter: Standpunkt[]): Standpunkt[] {
   const postene = new Map<string | null, Standpunkt[]>();
@@ -931,11 +930,21 @@ function iRekkefolgen(standpunkter: Standpunkt[]): Standpunkt[] {
     postene.set(post, [...(postene.get(post) ?? []), s]);
   }
   return [...postene.values()].flatMap((sine) => {
-    if (!avslaarJusteringenISvaret(sine)) return sine;
     // MM-U79: mangler rekkefølgen på beløpet, har posten ingen vilkår.
     const bel = sine.find((s) => s.art === 'beloep');
     if (!bel) return sine; // Et eget varselsvar står allerede i brevets rekkefølge.
     const rekke = bel.rekkefolge ?? [];
+    if (!avslaarJusteringenISvaret(sine)) {
+      // Standpunkter uten eget vilkår beholder plassen sin.
+      const ordnet = [...new Set(rekke)].flatMap((v) =>
+        sine.filter((s) => {
+          const form = formvilkaaret(s);
+          return form !== null && vilkaarForForm(form) === v;
+        })
+      );
+      let i = 0;
+      return sine.map((s) => (ordnet.includes(s) ? ordnet[i++]! : s));
+    }
     const plassen = (s: Standpunkt) => {
       const v = formvilkaaret(s);
       if (v === null) return rekke.length + 1;

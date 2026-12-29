@@ -1,5 +1,12 @@
 import { artfelt, ID, KALENDERDAG, objekt, type Skjema } from './skjema.ts';
-import type { Dokument, Krav, Kravpostvarsel, Svar, VarselIPaaberopelsen } from '../typer.ts';
+import type {
+  Dokument,
+  Krav,
+  Kravpost,
+  Kravpostvarsel,
+  Svar,
+  VarselIPaaberopelsen,
+} from '../typer.ts';
 
 import {
   KRAVPOSTVARSEL,
@@ -93,7 +100,15 @@ export function varseloppslag(brevene: Brevene) {
       },
     };
   }
-  return { kjente, forPost, krav };
+  /** BF-52 U-3: også varslene som siden ble byttet ut for denne kravversjonen. */
+  function historikkForPost(post: Kravpost, kravbrev: string): Kravpostvarsel[] {
+    const nye = (bytter.get(post.id) ?? [])
+      .filter(({ brev }) => brev === kravbrev)
+      .flatMap(({ til }) => til)
+      .filter((v): v is Kravpostvarsel => v.hjemmel !== '32.2' && v.hjemmel !== '34.1.2');
+    return forPost({ varsler: [...(post.varsler ?? []), ...nye] });
+  }
+  return { kjente, forPost, krav, historikkForPost };
 }
 
 // VS-U146 nr. 11 og MM-U79. Et senere bytte får ikke flytte et allerede sendt svar.
