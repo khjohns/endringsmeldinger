@@ -18,10 +18,10 @@
  * ukjent, er saken ikke forstått, og ingenting utledes (MM-U2, 2.7 regel 1).
  */
 
-import { innholdIFristen } from '../spor/frist/format.ts';
+import { innholdIFristen, svaretGjelderFristvarselet } from '../spor/frist/format.ts';
 import { varseloppslagVedSvaret, kravMedVarselendringer } from '../format/varselendringer.ts';
 import { iEndringsordren } from '../format/brevet.ts';
-import { registrertDato } from '../format/leser.ts';
+import { erVarselsvar, registrertDato } from '../format/leser.ts';
 import { Uforstaatt } from '../format/skjema.ts';
 import {
   kontrollerKunnskapsdatoene,
@@ -103,19 +103,6 @@ import {
   settSubsidiaer,
   svarberegninger,
 } from './utfylling.ts';
-
-/**
- * Svaret gjelder et varsel, ikke en kravversjon (VS-U79), eller bare varselet i kravversjonen
- * (VS-U96 punkt 38 og 39). At varselet kan besvares alene, kontrollerer `kontrollerSvarPaaVarselet`
- * og `Sporskontroller.svaretBarePaaVarselet`. Tekstlaget leser det samme (`frosset/brevdeler.ts`).
- */
-const erSvarPaaVarselet = (
-  s: Pick<Svar, 'gjelder' | 'bareVarselet' | 'spor' | 'standpunkter'>,
-  elementer: Record<string, Element>
-) =>
-  s.bareVarselet ||
-  elementer[s.gjelder]?.art === 'varsel' ||
-  (s.spor === 'vederlag' && svaretGjelderEtVarsel(s));
 
 const tomtSpor = (): Sporutledning => ({
   krav: [],
@@ -350,7 +337,8 @@ function utledSporene(
         plasser(p.id, h);
         registrer(p.id, h, d.avsender, 'standpunkt');
       }
-      (erSvarPaaVarselet(s, elementer) ? spor[s.spor].svarPaaVarsler : spor[s.spor].svar).push(s);
+      const varsel = s.bareVarselet || elementer[s.gjelder]?.art === 'varsel' || erVarselsvar(s);
+      (varsel ? spor[s.spor].svarPaaVarsler : spor[s.spor].svar).push(s);
     }
     for (const u of d.utsagn) {
       // EO-U49 punkt 1: endringsordren utstedes i en EO-sak, og en KOE-sak med den er ikke forstått
@@ -543,7 +531,7 @@ function utledSporene(
             varselId: x.id,
           }));
       }
-      if (v.hjemmel === '33.4' && !s.bareVarselet) {
+      if (v.hjemmel === '33.4' && !svaretGjelderFristvarselet(s)) {
         const alle = etter334Ved(s, oppslag);
         if (alle) return alle.map((x) => ({ ...v, varsel: x.id }));
       }

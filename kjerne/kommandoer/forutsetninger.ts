@@ -16,12 +16,7 @@ import { bortfalletISporet, paaberopelsenErTrukket } from '../utledning/bortfall
 import { avsluttetAvTe } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import type { ForesporselOgSvar } from '../spor/frist/frysing.ts';
-import {
-  FORUTSETNINGER_I_FRISTEN,
-  fristvarseletIKravet,
-  fristvarseletSvaretGjelder,
-  hindrerSvaretPaaFristvarselet,
-} from '../spor/frist/kommando.ts';
+import { FORUTSETNINGER_I_FRISTEN, hindrerSvaretPaaFristvarselet } from '../spor/frist/kommando.ts';
 import { avvis, ENDRINGSORDRE, SPOR, erKravspor } from '../typer.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
 import {
@@ -124,13 +119,11 @@ function henvisning(h: Extract<Handlingsnoekkel, { gjelder: string }>, u: Utledn
   switch (h.type) {
     case 'svare':
     case 'revidere': {
-      // VS-U96 punkt 32 og 38: varselet etter § 33.4 i fristen, også når kravet selv er varselet,
-      // varselet i et vederlagskrav som selv er varselet, ellers et varsel i vederlaget.
-      const hindrer =
-        fristvarseletSvaretGjelder(u, h.gjelder) || fristvarseletIKravet(u, h.gjelder)
-          ? hindrerSvaretPaaFristvarselet
-          : hindrerSvaretPaaVarselet;
-      return sperret(u) ?? hindrer(u, h.gjelder, h.type === 'svare' ? 'Svaret' : 'Revisjonen');
+      const sperren = sperret(u);
+      if (sperren) return sperren;
+      const hva = h.type === 'svare' ? 'Svaret' : 'Revisjonen';
+      const frist = hindrerSvaretPaaFristvarselet(u, h.gjelder, hva);
+      return frist === undefined ? hindrerSvaretPaaVarselet(u, h.gjelder, hva) : frist;
     }
     case 'svare_paa_foresporsel': {
       const sperren = sperret(u);

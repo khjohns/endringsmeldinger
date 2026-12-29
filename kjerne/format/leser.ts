@@ -41,7 +41,7 @@ import {
   NYTT_SVAR_PAA_FORHOLDET,
   standpunkterINyttSvar,
 } from '../spor/forhold/format.ts';
-import { LESING_I_FRISTEN } from '../spor/frist/format.ts';
+import { LESING_I_FRISTEN, svaretGjelderFristvarselet } from '../spor/frist/format.ts';
 import {
   LESING_I_VEDERLAGET,
   MERKNAD_I_VEDERLAGET,
@@ -174,6 +174,11 @@ const SVARLESING: Record<Spor, Svarlesing> = {
   frist: LESING_I_FRISTEN,
 };
 
+/** VS-U146 punkt 16. Standpunktene skiller varselet fra kravet når de har samme ID. */
+export const erVarselsvar = (s: Pick<Svar, 'spor' | 'standpunkter'>): boolean =>
+  (s.spor === 'frist' && svaretGjelderFristvarselet(s)) ||
+  (s.spor === 'vederlag' && svaretGjelderEtVarsel(s));
+
 /** Utpekte varsler omtales særskilt i godtakelsen, også når posten bare har ett (FM-77). */
 function varsleneIInnsigelsen(e: Data, sti: string) {
   const mot = 'mot_varslene' in e ? lesVarselIder(e.mot_varslene) : undefined;
@@ -248,10 +253,16 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
           throw new Uforstaatt(
             `${sti}: beløpet etter begrensningen står bare når varselet etter § 34.1.3 kom for sent`
           );
-        if ('mener' in e && !((e.hjemmel === '32.2' || spor === 'vederlag') && e.i_tide === false))
-          throw new Uforstaatt(
-            `${sti}: hva byggherren mener om varselet, står bare i en innsigelse etter § 32.2 eller i vederlaget`
-          );
+        if (
+          'mener' in e &&
+          (e.i_tide !== false ||
+            !(
+              e.hjemmel === '32.2' ||
+              spor === 'vederlag' ||
+              (e.hjemmel === '33.4' && !fulltFristsvar)
+            ))
+        )
+          throw new Uforstaatt(`${sti}: standpunktet kan ikke si hva byggherren mener om varselet`);
         if (spor === 'vederlag' && (e.i_tide === false) !== 'mener' in e)
           throw new Uforstaatt(`${stedet}: innsigelsen må si hva byggherren mener om varselet`);
         if (fulltVederlagssvar && (e.i_tide === false) !== 'mot_varslene' in e)

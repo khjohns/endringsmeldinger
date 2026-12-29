@@ -74,7 +74,7 @@ export function kandidater(u: Utledning): Handlingsnoekkel[] {
     ...varsleneI(u.spor.frist),
     ...varsleneI(u.spor.vederlag),
     ...varslerIKrav(u),
-    ...trukneKravSomVarsler(u),
+    ...KRAVSPOR.flatMap((spor) => trukneKravSomVarsler(u, spor)),
   ])
     for (const type of ['svare', 'revidere'] as const) ut.push({ type, gjelder: v.id });
   for (const [id, e] of Object.entries(u.elementer))

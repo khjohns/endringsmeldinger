@@ -10,12 +10,16 @@ import type { Subsidiaergrunn } from '../../regler/forhold.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import {
+  byggerPaaVarselet,
+  egetFristvarsel,
+  kravetByggerPaaVarselet,
   hindrerSvarForSeg,
+  varseletForSeg,
   sendteFristvarsler,
   varsleneForFristkravet,
   foersteFristvarsel,
 } from '../../utledning/varslene.ts';
-import { alleKravene, beggeDelene, varseletMedId } from '../../utledning/bortfallet.ts';
+import { alleKravene, beggeDelene } from '../../utledning/bortfallet.ts';
 import { innsigelseneFoer } from '../../utledning/innsigelser.ts';
 import { kildeIDokument } from '../forhold/utledning.ts';
 import { kjentVarsel } from '../../kommandoer/varselendring.ts';
@@ -234,15 +238,12 @@ export const STANDPUNKTER_I_FRISTEN: Sporsstandpunkter = (v, krav, p, nyId) =>
     nyId
   );
 
-/**
- * VS-U96 punkt 32: varselet etter § 33.4 i et eget brev et svar med `gjelder` gjelder, eller
- * `null`. Et svar på et krav som selv er varselet, gjelder kravet (VS-U96 punkt 38).
- */
+/** VS-U146 punkt 16. Et svar på et krav som står, gjelder fortsatt kravet. */
 export function fristvarseletSvaretGjelder(
   u: Utledning,
   gjelder: string
 ): Svaretsvarsel<'33.4'> | null {
-  const v = varseletMedId(u, 'frist', gjelder);
+  const v = varseletForSeg(u, 'frist', gjelder);
   return v?.hjemmel === '33.4' ? { id: v.id, hjemmel: '33.4' } : null;
 }
 
@@ -252,30 +253,22 @@ export function fristvarseletSvaretGjelder(
  */
 export function fristvarseletIKravet(p: Utledning, gjelder: string): Svaretsvarsel<'33.4'> | null {
   const krav = p.spor.frist.krav.find((k) => k.id === gjelder);
-  return krav && varsleneForFristkravet(p, krav).some((v) => v.id === krav.id)
-    ? { id: krav.id, hjemmel: '33.4' }
-    : null;
+  return krav && egetFristvarsel(krav) ? { id: krav.id, hjemmel: '33.4' } : null;
 }
 
-/**
- * VS-U96 punkt 32 og 33: det som hindrer byggherrens svar på varselet `gjelder` etter § 33.4, eller
- * et nytt svar som erstatter det forrige (`hva`).
- */
+/** VS-U146 punkt 16 og OV-U150 punkt 6. `undefined` når henvisningen ikke gjelder fristen. */
 export function hindrerSvaretPaaFristvarselet(
-  p: Utledning,
+  u: Utledning,
   gjelder: string,
   hva: 'Svaret' | 'Revisjonen'
-): Avvisning | null {
-  const eget = fristvarseletIKravet(p, gjelder);
-  const krav = eget && p.spor.frist.krav.find((k) => k.id === eget.id);
-  const varselet =
-    varseletMedId(p, 'frist', gjelder) ??
-    (krav
-      ? { id: krav.id, dokument: krav.dokument, art: 'varsel' as const, hjemmel: '33.4' as const }
-      : undefined);
-  if (!varselet || varselet.hjemmel !== '33.4')
-    return avvis('INGEN_VARSEL', `${hva} må gjelde et varsel etter punkt 33.4.`);
-  return hindrerSvarForSeg(p, 'frist', varselet, hva);
+): Avvisning | null | undefined {
+  const varsel = varseletForSeg(u, 'frist', gjelder);
+  if (varsel?.hjemmel === '33.4') return hindrerSvarForSeg(u, 'frist', varsel, hva);
+  const krav = u.spor.frist.gjeldendeKrav;
+  const dokument = u.elementer[gjelder]?.hendelse;
+  if (krav && dokument && byggerPaaVarselet(u, krav, { id: gjelder, hjemmel: '33.4', dokument }))
+    return kravetByggerPaaVarselet(hva);
+  return undefined;
 }
 
 /**
@@ -299,10 +292,18 @@ export function standpunkterPaaFristvarselet(
   varselet: Svaretsvarsel<'33.4'>,
   nyId: () => string
 ): Record<string, unknown>[] {
-  const iTide = (v as Record<string, unknown>).varslet_i_tide;
-  return typeof iTide === 'boolean'
-    ? [{ id: nyId(), art: 'rettidighet', gjelder: varselet.id, hjemmel: '33.4', i_tide: iTide }]
-    : [];
+  const { varslet_i_tide: iTide, mener_om_varselet: mener } = v;
+  if (typeof iTide !== 'boolean') return [];
+  return [
+    {
+      id: nyId(),
+      art: 'rettidighet',
+      gjelder: varselet.id,
+      hjemmel: varselet.hjemmel,
+      i_tide: iTide,
+      ...(mener === undefined ? {} : { mener }),
+    },
+  ];
 }
 
 /**

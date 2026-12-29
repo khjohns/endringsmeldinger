@@ -22,6 +22,7 @@ import { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
 import { ikkeErstattet, sisteSvaret } from './gjeldende.ts';
 import { kontrollerI } from './kontroller.ts';
 import type {
+  Avslutning,
   Datoopplysning,
   Enighet,
   LestVarsel,
@@ -36,7 +37,7 @@ import type {
  */
 export function delSporene(
   sporene: Record<Spor, Sporutledning>,
-  falt: ReadonlyMap<string, unknown>,
+  falt: ReadonlyMap<string, Avslutning>,
   varsler: readonly LestVarsel[],
   foresporsler: readonly ForesporselOgSvar[]
 ): { staar: Record<Spor, Sporutledning>; bortfalt: Record<Spor, Sporutledning> } {

@@ -670,7 +670,7 @@ const detRettidighetenGjelder = (p: Standpunkt, saken: Saken): Henvisning[] =>
  */
 function sisteSvarPaa(krav: string, j: Journalen): string[] {
   const svar = j.dokumenter.flatMap((d) =>
-    d.svar.filter((s) => s.gjelder === krav && !s.bareVarselet)
+    d.svar.filter((s) => s.gjelder === krav && !erSvarPaaVarselet(s, j))
   );
   const erstattet = new Set(svar.map((s) => s.erstatter));
   return svar.filter((s) => !erstattet.has(s.id)).map((s) => s.id);

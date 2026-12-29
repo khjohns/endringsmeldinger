@@ -54,8 +54,18 @@ export function varseletFoerSvaret(
   return sendt(krav) < sendt(eget) ? krav.id : eget.id;
 }
 
-/** VS-U163 punkt 2. Et tidligere krav teller bare når det selv varslet.
- */
+/** VS-U163 punkt 2. Bare kravbrevet selv kan gi varselet med kravets ID. */
+export function egetFristvarsel(krav: Krav): LestVarsel | undefined {
+  if (krav.spor !== 'frist') return undefined;
+  const eget = innholdIFristen(krav).viser_til.some(
+    (v) => v.id === krav.id && 'hendelse' in v.henvisning && v.henvisning.hendelse === krav.dokument
+  );
+  return eget
+    ? { id: krav.id, art: 'varsel', hjemmel: '33.4', dokument: krav.dokument }
+    : undefined;
+}
+
+/** VS-U163 punkt 2. Et tidligere krav teller bare når det selv varslet. */
 export function sendteFristvarsler(u: Utledning): VarselOmFristen[] {
   const ut: VarselOmFristen[] = [];
   const med = (id: string) => !u.bortfall[id];
@@ -64,11 +74,7 @@ export function sendteFristvarsler(u: Utledning): VarselOmFristen[] {
       ut.push({ id, hjemmel: '33.4', henvisning: { hendelse: d.id, dato: registrertDato(d) } });
     for (const x of d.utsagn)
       if (x.art === 'varsel' && x.hjemmel === '33.4' && med(x.id)) leggTil(x.id);
-    for (const k of d.krav) {
-      if (k.spor !== 'frist' || !med(k.id)) continue;
-      const til = innholdIFristen(k).viser_til;
-      if (til.some((v) => v.id === k.id)) leggTil(k.id);
-    }
+    for (const k of d.krav) if (med(k.id) && egetFristvarsel(k)) leggTil(k.id);
   }
   return ut;
 }
@@ -173,26 +179,29 @@ export const varseletEtter3412 = (
   staar: (id: string) => boolean
 ): VarseletEtter3412 | undefined => foerstSendt(varsleneEtter3412(brevene, staar), (v) => v.dato);
 
-/**
- * De trukne vederlagskravene som selv var varselet etter punkt 34.1.2: det første, når totalentreprenøren ikke hadde
- * varslet før det, og et krav de sa var et varsel (VS-U146 punkt 16, VS-U163 punkt 2, VS-U164).
- */
-export function trukneKravSomVarsler(u: Utledning): Krav[] {
+/** VS-U146 punkt 16, VS-U163 punkt 2 og VS-U164. Varslene i krav som er trukket. */
+export function trukneKravSomVarsler(u: Utledning, spor: Kravspor): LestVarsel[] {
+  if (spor === 'frist')
+    return u.bortfalt.frist.krav.flatMap((k) =>
+      u.bortfall[k.id]?.spor === 'frist' ? (egetFristvarsel(k) ?? []) : []
+    );
   const brevene = [...dokumenterI(u.journal)];
-  return u.bortfalt.vederlag.krav.filter((k) => {
-    if (egetVarselEtter3412(k)) return true;
-    const med = medIKravet(u, k);
-    const tilOgMed = brevene.slice(0, brevene.findIndex((d) => d.id === k.dokument) + 1);
-    return varseletEtter3412(tilOgMed, med)?.id === k.id;
-  });
+  return u.bortfalt.vederlag.krav
+    .filter((k) => {
+      if (egetVarselEtter3412(k)) return true;
+      const med = medIKravet(u, k);
+      const tilOgMed = brevene.slice(0, brevene.findIndex((d) => d.id === k.dokument) + 1);
+      return varseletEtter3412(tilOgMed, med)?.id === k.id;
+    })
+    .map(({ id, dokument }) => ({ id, art: 'varsel', hjemmel: '34.1.2', dokument }));
 }
 
-/** VS-U146 punkt 16: varselet et eget svar gjelder, også når det står i et trukket vederlagskrav. */
+/** VS-U146 punkt 16: varselet et eget svar gjelder, også når det står i et trukket krav. */
 export function varseletForSeg(u: Utledning, spor: Spor, id: string): LestVarsel | undefined {
-  const v = varseletMedId(u, spor, id);
-  if (v || spor !== 'vederlag') return v;
-  const krav = trukneKravSomVarsler(u).find((k) => k.id === id);
-  return krav && { id, art: 'varsel', hjemmel: '34.1.2', dokument: krav.dokument };
+  return (
+    varseletMedId(u, spor, id) ??
+    (spor === 'forhold' ? undefined : trukneKravSomVarsler(u, spor).find((v) => v.id === id))
+  );
 }
 
 /** Varselet en påberopelse etter hjemmelen gjelder i et nytt svar (#766). */

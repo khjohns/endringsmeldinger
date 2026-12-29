@@ -1,6 +1,7 @@
-import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
 /** Stridene et brev har med journalen før det (MM-U43 punkt 6). */
 
+import { erVarselsvar } from '../format/leser.ts';
+import { varseletForSeg } from './varslene.ts';
 import type { Dokument, Krav, Svar, Utsagn as Utsagnet } from '../typer.ts';
 import { akseptenStrider } from './aksepten.ts';
 import { kontrollerI } from './kontroller.ts';
@@ -55,14 +56,14 @@ function kravetStrider(k: Krav, u: Utledning): string | null {
 function svaretStrider(s: Svar, u: Utledning): string | null {
   const l = sperret(u);
   if (l) return `et svar etter at ${l}`;
-  if (s.spor === 'vederlag' && svaretGjelderEtVarsel(s) && u.bortfall[s.gjelder]?.art !== 'trekk')
-    return null;
-  if (
-    s.spor === 'vederlag' &&
-    svaretGjelderEtVarsel(s) &&
-    u.bortfall[s.gjelder]?.spor === 'vederlag'
-  )
-    return null;
+  if (erVarselsvar(s)) {
+    const falt = u.bortfall[s.gjelder];
+    if (s.spor === 'frist' && !s.bareVarselet)
+      return varseletForSeg(u, 'frist', s.gjelder)?.hjemmel === '33.4'
+        ? null
+        : 'et svar uten et eget varsel etter punkt 33.4';
+    if (s.spor === 'vederlag' && (falt?.art !== 'trekk' || falt.spor === 'vederlag')) return null;
+  }
   return u.bortfall[s.gjelder] ? 'et svar på et krav etter at det er falt bort (OV-U144)' : null;
 }
 

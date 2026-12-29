@@ -1,6 +1,7 @@
 /** Byggherrens svar på krav om fristforlengelse, NS 8407 § 33. Port av `regler/frist.py`. */
 
 import { mangler, type Fristresultat, type Fristvarseltype } from './typer.ts';
+import { MENER_OM_VARSELET } from '../typer.ts';
 import { UgyldigVurdering } from './feil.ts';
 
 export interface Fristkrav {
@@ -147,18 +148,23 @@ export function kontroller(v: Fristvurdering, krav: Fristkrav): void {
   if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
 }
 
-/**
- * VS-U96 punkt 32: vurderingen i byggherrens svar på varselet etter § 33.4 har bare
- * `varslet_i_tide`, sann eller usann. Feilene står på `varselet.<felt>`.
- */
+/** VS-U146 punkt 14 og 16. Feilene står på `varselet.<felt>`. */
 export function kontrollerSvaretPaaFristvarselet(v: Record<string, unknown>): void {
-  const ukjent = Object.keys(v).filter((f) => f !== 'varslet_i_tide');
+  const ukjent = Object.keys(v).filter((f) => f !== 'varslet_i_tide' && f !== 'mener_om_varselet');
   if (ukjent.length)
     throw new UgyldigVurdering(
       Object.fromEntries(
         ukjent.map((f) => [`varselet.${f}`, 'kjernen leser ikke feltet i svaret på varselet'])
       )
     );
+  const mener = v.mener_om_varselet;
+  if (
+    mener !== undefined &&
+    (v.varslet_i_tide !== false || !MENER_OM_VARSELET.some((m) => m === mener))
+  )
+    throw new UgyldigVurdering({
+      'varselet.mener_om_varselet': 'må angi hva innsigelsen mot varselet gjelder',
+    });
   if (typeof v.varslet_i_tide !== 'boolean')
     throw new UgyldigVurdering({
       'varselet.varslet_i_tide':

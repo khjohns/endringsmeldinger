@@ -90,7 +90,8 @@ export { etikett };
 export interface Svarvurdering {
   resultat?: unknown;
   grunnlag_varslet_i_tide?: unknown;
-  /** Hva innsigelsen etter § 32.2 går ut på (`MenerOmVarselet`), og «for sent» uten feltet. */
+  varslet_i_tide?: unknown;
+  /** Hva innsigelsen går ut på (`MenerOmVarselet`), og «for sent» uten feltet. */
   mener_om_varselet?: unknown;
   hovedkrav_varslet_i_tide?: unknown;
   /** Svaret på hver kravpost, som en liste med `Kravpostvurdering` (KA-U57 (c) og (d), KA-U59). */

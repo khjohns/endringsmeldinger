@@ -903,7 +903,7 @@ export function brevtraaden(u: Utledning): Map<string, BrevetISporet[]> {
   const sporene = [u.bortfalt, u.spor].flatMap((x) => SPOR.map((n) => [n, x[n]] as const));
   for (const [spor, s] of sporene) {
     const falt = s === u.bortfalt[spor];
-    const kravdokument = new Map(s.krav.map((k) => [k.id, k.dokument]));
+    const kravdokument = new Map(alleKravene(u, spor).map((k) => [k.id, k.dokument]));
     const varsler = varsleneI(s);
     const varseldokument = new Map(varsler.map((v) => [v.id, v.dokument]));
     for (const v of varsler) {
@@ -927,11 +927,12 @@ export function brevtraaden(u: Utledning): Map<string, BrevetISporet[]> {
         d.sammenfall = svaret.beslutningsgrunnlag.sammenfall;
       }
     });
-    for (const x of [...s.svar, ...s.svarPaaVarsler]) {
+    const svarene = [...s.svar, ...s.svarPaaVarsler];
+    for (const x of svarene) {
       const d = delen(x.dokument, spor, 'svar');
       d.svarPaa = kravdokument.get(x.gjelder) ?? varseldokument.get(x.gjelder) ?? null;
       d.sammenfall = !x.bareVarselet && x.beslutningsgrunnlag.sammenfall;
-      const erstattet = s.svar.find((y) => y.erstatter === x.id);
+      const erstattet = svarene.find((y) => y.erstatter === x.id);
       if (erstattet && erstattet.dokument !== x.dokument) d.oppdatertI = erstattet.dokument;
     }
     if (!aapen || falt) continue;

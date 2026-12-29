@@ -1,8 +1,4 @@
-import {
-  vederlagsvarsleneI,
-  erKravetSelv,
-  svaretGjelderEtVarsel,
-} from '../spor/vederlag/format.ts';
+import { vederlagsvarsleneI, erKravetSelv } from '../spor/vederlag/format.ts';
 /**
  * Byggeklossene i brevteksten (#1783): journalen teksten slår opp i, saken før brevet, datoen
  * og beløpet med ordene i brevet og setningene teksten i flere spor deler. `frosset/brevtekst.ts`
@@ -11,7 +7,7 @@ import {
 
 import { partensTekster } from '../format/blanketten.ts';
 import { varseloppslag, varseloppslagVedSvaret } from '../format/varselendringer.ts';
-import { kalenderdag } from '../format/leser.ts';
+import { erVarselsvar, kalenderdag } from '../format/leser.ts';
 import { forbeholdetGjelder, type Subsidiaergrunn } from '../regler/forhold.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { kroner } from './tekst.ts';
@@ -347,7 +343,7 @@ export type PostenISvaret = string | undefined;
 
 /**
  * Elementet er et varsel som står alene (VS-U79), slik utledningen leser det
- * (`erSvarPaaVarselet` i `utledning/utled.ts`). Et svar på et annet utsagn gjør saken ikke forstått.
+ * (`lesBrevet` i `utledning/utled.ts`). Et svar på et annet utsagn gjør saken ikke forstått.
  */
 export function erVarselet(id: string, j: Journalen): boolean {
   const e = j.element(id);
@@ -361,9 +357,7 @@ export const erSvarPaaVarselet = (
 ): boolean =>
   s.bareVarselet ||
   erVarselet(s.gjelder, j) ||
-  (s.spor === 'vederlag' &&
-    !!s.standpunkter &&
-    svaretGjelderEtVarsel({ standpunkter: s.standpunkter }));
+  (!!s.spor && !!s.standpunkter && erVarselsvar({ spor: s.spor, standpunkter: s.standpunkter }));
 
 /**
  * Brevet med byggherrens innsigelse mot varselet standpunktet `p` i det nye brevet gjelder, fra et

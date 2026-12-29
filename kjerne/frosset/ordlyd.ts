@@ -594,12 +594,20 @@ export const BLANKETTENS_ORDLYD = {
     `${foelgen === undefined ? '' : `${foer === null ? '' : ','} og ${foelgen}`}.`,
   ],
   /** `post` er kravposten innsigelsen gis opp for, når den kan gjelde flere (VS-U137 punkt 12). */
-  girOpp: (foer: Blankettledd, om: Setning, post?: string): Setning => [
+  girOpp: (
+    foer: Blankettledd,
+    om: Setning,
+    post?: string,
+    mente: MenerOmVarselet = 'for_sent'
+  ): Setning => [
     'Byggherren gir opp innsigelsen i ',
     foer,
     `${post === undefined ? '' : ` for ${post}`} og gjør ikke gjeldende at `,
-    ...om,
-    ' kom for sent.',
+    ...(mente === 'mangler'
+      ? ['varselet mangler.']
+      : mente === 'for_sent_og_mangler'
+        ? ['varselet mangler, eller at ', ...om, ' kom for sent.']
+        : [...om, ' kom for sent.']),
   ],
   /** Frafallet av en innsigelse mot et varsel i vederlaget (VS-U146 punkt 12). */
   girOppMot: (foer: Blankettledd, om: Setning, post?: string): Setning => [

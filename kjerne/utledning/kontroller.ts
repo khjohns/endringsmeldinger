@@ -4,7 +4,7 @@
  * (#1783). Bryter en rad dem, er saken ikke forstått (MM-U2).
  */
 
-import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
+import { erVarselsvar } from '../format/leser.ts';
 import { KONTROLLER_I_VEDERLAGET } from '../spor/vederlag/utledning.ts';
 import { KONTROLLER_I_FRISTEN } from '../spor/frist/utledning.ts';
 import { sammenfallStemmer } from '../frosset/standpunkt.ts';
@@ -40,6 +40,7 @@ import type {
 } from './typer.ts';
 import { stedet } from '../spor/forhold/format.ts';
 import {
+  egetFristvarsel,
   foerstSendt,
   foersteFristvarsel,
   kravSomVarsler,
@@ -115,22 +116,18 @@ export function kontrollerSvarene(
   ugyldig: Ugyldig
 ): void {
   for (const s of alleSvar.values()) {
-    const kravSomVarsler =
-      s.spor === 'vederlag' && svaretGjelderEtVarsel(s) && alleKrav.get(s.gjelder);
+    const krav = alleKrav.get(s.gjelder);
+    const iKravet: LestVarsel | undefined =
+      krav && erVarselsvar(s)
+        ? s.spor === 'frist'
+          ? egetFristvarsel(krav)
+          : { id: krav.id, art: 'varsel', hjemmel: '34.1.2', dokument: krav.dokument }
+        : undefined;
     const varselet = s.bareVarselet
       ? undefined
-      : (varsler.find((v) => v.id === s.gjelder) ??
-        (kravSomVarsler
-          ? {
-              id: kravSomVarsler.id,
-              art: 'varsel' as const,
-              hjemmel: '34.1.2' as const,
-              dokument: kravSomVarsler.dokument,
-            }
-          : undefined));
-    if (varselet)
-      kontrollerSvarPaaVarselet(s, varselet, kravSomVarsler ? medBortfalt : bakover, ugyldig);
-    else if (alleKrav.get(s.gjelder)?.spor !== s.spor || !bakover(s.id, s.gjelder))
+      : (varsler.find((v) => v.id === s.gjelder) ?? iKravet);
+    if (varselet) kontrollerSvarPaaVarselet(s, varselet, iKravet ? medBortfalt : bakover, ugyldig);
+    else if (krav?.spor !== s.spor || !bakover(s.id, s.gjelder))
       ugyldig(s.id, 'svaret viser til et krav som ikke står før det i sporet');
     if (s.erstatter !== null) {
       const forrige = alleSvar.get(s.erstatter);
@@ -168,7 +165,6 @@ export function kontrollerSvarene(
         );
     }
     if (varselet) continue;
-    const krav = alleKrav.get(s.gjelder);
     if (krav?.spor !== s.spor) continue;
     // VS-U96 punkt 38 og 39: svaret bare på varselet har bare standpunktene til varselet.
     if (s.bareVarselet) kontrollerI(s.spor).svaretBarePaaVarselet(s, krav, ugyldig);

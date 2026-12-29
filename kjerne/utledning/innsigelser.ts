@@ -12,6 +12,7 @@ import type {
   StandpunktTilVarselet,
   UavklartFoer,
 } from '../frosset/standpunkt.ts';
+import { svaretGjelderFristvarselet } from '../spor/frist/format.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import { varsleneForForholdssvaret } from '../spor/forhold/utledning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
@@ -31,7 +32,7 @@ import {
   type Svar,
 } from '../typer.ts';
 import { alleKravene, sendtEtter } from './bortfallet.ts';
-import type { Utledning, Varselet, VarseletVedSvaret } from './typer.ts';
+import type { LestVarsel, Utledning, Varselet, VarseletVedSvaret } from './typer.ts';
 import {
   foerstSendt,
   foersteFristvarsel,
@@ -148,7 +149,11 @@ const gjelderHverKravpost = (v: Varselet): boolean =>
  * gjelder. Ellers må byggherren ta stilling når enten varselet eller det fristen regnes fra, er det samme
  * som i en innsigelse. `null` er at ingen innsigelse gjelder varselet.
  */
-function vurderingen(sagt: readonly Uttalelsen[], v: VarseletOgFristen): Vurderingen | null {
+function vurderingen(
+  sagt: readonly Uttalelsen[],
+  v: VarseletOgFristen,
+  forSeg: boolean
+): Vurderingen | null {
   const omVarselet = sagtOm(sagt, v);
   switch (omVarselet?.sier) {
     case 'for_sent':
@@ -160,6 +165,7 @@ function vurderingen(sagt: readonly Uttalelsen[], v: VarseletOgFristen): Vurderi
       // Punkt 4: innsigelsen for en kravpost kan være gjort etter det byggherren sa om varselet.
       if (!gjelderHverKravpost(v)) return null;
   }
+  if (forSeg && v.hjemmel === '33.4') return null;
   const mulige = sagt
     .filter((x) => x.sier === 'for_sent' && (sammeVarsel(x, v) || sammeFrist(x, v)))
     .sort((a, b) => a.foerst.nr - b.foerst.nr);
@@ -185,7 +191,7 @@ const standpunktetTil = (s: Svar, v: Varselet) => {
         x.hjemmel === v.hjemmel &&
         (x.gjelder === (v.post ?? v.varsel) ||
           x.hjemmel === '32.2' ||
-          (x.hjemmel === '33.4' && !s.bareVarselet) ||
+          (x.hjemmel === '33.4' && !svaretGjelderFristvarselet(s)) ||
           (x.hjemmel === '34.1.2' && !svaretGjelderEtVarsel(s)))
     );
   if (
@@ -232,7 +238,7 @@ function uttalelsen(
   forSent: readonly Varselet[]
 ): Uttalelsen | null {
   const standpunktet = standpunktetTil(svaret.s, v);
-  const vurdert = vurderingen(foer, v);
+  const vurdert = vurderingen(foer, v, svaretGjelderFristvarselet(svaret.s));
   const her = { ...v, foerst: svaret, mot: v.varsel, sist: svaret };
   if (!standpunktet) {
     return !vurdert && !sagtOm(foer, v) && avgrensetTilAndre(v, forSent)
@@ -293,7 +299,8 @@ function erGittOpp(x: Uttalelsen, ny: Uttalelsen): boolean {
     ny.sier === 'i_tide' &&
     ny.post === null &&
     erInnsigelse(x) &&
-    (sammeVarsel(ny, x) || (ny.sist.s.spor === 'frist' && sammeFrist(ny, x)))
+    (sammeVarsel(ny, x) ||
+      (ny.sist.s.spor === 'frist' && !svaretGjelderFristvarselet(ny.sist.s) && sammeFrist(ny, x)))
   );
 }
 
@@ -537,25 +544,23 @@ function varsleneSvaretGjelder(
   p: Utledning,
   spor: Spor,
   krav: Krav | null,
-  gjelder?: string
+  alene: LestVarsel | undefined
 ): Samlet[] {
   const varselet = (hjemmel: Innsigelseshjemmel, varsel?: string, andre?: string[]): Samlet[] =>
     varsel === undefined ? [] : [{ post: null, hjemmel, varsel, andre }];
-  const alene =
-    gjelder === undefined || gjelder === krav?.id ? undefined : varseletForSeg(p, spor, gjelder);
-
+  if (alene && spor !== 'forhold') return varselet(alene.hjemmel, alene.id);
   switch (spor) {
     case 'forhold': {
       const [foerste, ...andre] = varsleneForForholdssvaret(p, krav);
       return varselet('32.2', foerste, andre);
     }
     case 'frist': {
-      const alle = krav && !alene ? varsleneForFristkravet(p, krav) : [];
+      const alle = krav ? varsleneForFristkravet(p, krav) : [];
       const foerste = foersteFristvarsel(alle);
       return [
         ...varselet(
           '33.4',
-          alene?.id ?? foerste?.id ?? varseletFoerBrevet(p, '33.4'),
+          foerste?.id ?? varseletFoerBrevet(p, '33.4'),
           alle.filter((v) => v !== foerste).map((v) => v.id)
         ),
         ...varselet('33.6.2', foresporselForFristsvar(p)?.gjelder ?? undefined),
@@ -563,7 +568,6 @@ function varsleneSvaretGjelder(
       ];
     }
     case 'vederlag': {
-      if (alene) return varselet(alene.hjemmel, alene.id);
       if (!krav) return varselet('34.1.2', varseletFoerBrevet(p, '34.1.2'));
       const alle = varsleneForVederlagskravet(p, krav);
       const foerste = foerstSendt(alle, (v) => v.dato);
@@ -605,7 +609,9 @@ const deAndreVarslene = (v: Varselet, krav: Krav | null): string[] =>
 function lest(p: Utledning, spor: Spor, gjelder?: string) {
   const sagt = detSomErSagt(p, spor);
   const krav = kravetSvaretGjelder(p, spor, gjelder);
-  const iSvaret = varsleneSvaretGjelder(p, spor, krav, gjelder);
+  const alene =
+    gjelder === undefined || gjelder === krav?.id ? undefined : varseletForSeg(p, spor, gjelder);
+  const iSvaret = varsleneSvaretGjelder(p, spor, krav, alene);
   const vurder = ({ andre, ...foerste }: Samlet, trengs: boolean) => {
     // En innsigelse mot et av de andre varslene står også ved et samlet svar.
     const flere = (andre ?? deAndreVarslene(foerste, krav)).map((varsel) => ({
@@ -614,7 +620,7 @@ function lest(p: Utledning, spor: Spor, gjelder?: string) {
     }));
     const vurdert = [foerste, ...flere].map((v) => ({
       v,
-      vurdert: vurderingen(sagt, medFristen(v)),
+      vurdert: vurderingen(sagt, medFristen(v), !!alene),
     }));
     const valgt =
       vurdert.find((x) => x.vurdert?.utfall === 'staar') ??
@@ -728,7 +734,9 @@ function innsigelseneFraFoer(
   const sisteStandpunkt = (gjort: Uttalelsen): TidligereInnsigelse['sist'] => {
     const { s, dag } = gjort.sist;
     const x = standpunktetTil(s, gjort);
-    return s.spor !== 'frist' && x?.art === 'rettidighet' && !x.iTide
+    return (s.spor !== 'frist' || svaretGjelderFristvarselet(s)) &&
+      x?.art === 'rettidighet' &&
+      !x.iTide
       ? { dokument: s.dokument, sendt: dag, mener: x.mener ?? 'for_sent' }
       : undefined;
   };
@@ -943,13 +951,16 @@ export const innsigelseneISporene = (
   );
   const gjelder = (spor: Spor) => svarene.find((s) => s.spor === spor)?.gjelder;
   const iSporet = (spor: Spor) => innsigelseneFoer(p, spor, gjelder(spor));
+  const fristsvar = svarene.filter((s) => s.spor === 'frist');
   return {
     kilder: [...new Set(svarene.map((s) => s.spor))].flatMap((spor) =>
       kildeneTilBrevet(p, spor, frafallPaaVarsler)
     ),
     forhold: iSporet('forhold'),
     vederlag: iSporet('vederlag'),
-    frist: iSporet('frist'),
+    frist: fristsvar.length
+      ? fristsvar.flatMap((s) => innsigelseneFoer(p, 'frist', s.gjelder))
+      : iSporet('frist'),
     uavklart: SPOR.flatMap((spor) => innsigelserBrevetKanSvarePaa(p, spor, gjelder(spor))),
   };
 };

@@ -47,7 +47,7 @@ export function lagForUtkastet(
 }
 
 /** Spørsmålene i svaret på et varsel som står alene. */
-export type Varselspoersmaal = 'varslet_i_tide' | 'godtar_justering';
+export type Varselspoersmaal = 'varslet_i_tide' | 'mener_om_varselet' | 'godtar_justering';
 
 /** Kontrollene for et svar på et varsel som står alene. */
 export type Varselskjema = SpoersmaalISvaret<Varselspoersmaal> & {
@@ -59,8 +59,10 @@ export type Varselskjema = SpoersmaalISvaret<Varselspoersmaal> & {
  * De stilte spørsmålene i svaret på `varselet`, i rekkefølgen brevet setter dem: rettidigheten
  * for alle hjemlene, og justeringen bare etter § 34.3.3.
  */
-function stiltePaaVarselet(varselet: Svaretsvarsel): Varselspoersmaal[] {
+function stiltePaaVarselet(varselet: Svaretsvarsel, utkast: Svarutkast): Varselspoersmaal[] {
   const ut: Varselspoersmaal[] = ['varslet_i_tide'];
+  if (varselet.hjemmel === '33.4' && utkast.vurderinger.varslet_i_tide === false)
+    ut.push('mener_om_varselet');
   if (varselet.hjemmel === '34.3.3') ut.push('godtar_justering');
   return ut;
 }
@@ -85,7 +87,7 @@ export function spoersmaalIVarselsvaret(
   p: Utledning
 ): Varselskjema {
   const hjemmel = varselet.hjemmel;
-  const stilt: Varselspoersmaal[] = stiltePaaVarselet(varselet);
+  const stilt = stiltePaaVarselet(varselet, utkast);
   const feil: Record<string, string> =
     hjemmel === '33.4'
       ? feilIVurderingenePaaFristvarselet(utkast)
@@ -106,11 +108,12 @@ export function spoersmaalIVarselsvaret(
           { id: varselet.id, hjemmel: hjemmel as Vederlagsvarselhjemmel },
           nyId
         );
-  const lagrede = raa.length
-    ? standpunkterISvaret(utkast.spor, { standpunkter: raa, utregning: {} })
-    : [];
+  const lagrede =
+    raa.length && !Object.keys(feil).length
+      ? standpunkterISvaret(utkast.spor, { standpunkter: raa, utregning: {} })
+      : [];
   const utenInnsigelse =
-    lagrede.length > 0 && !Object.keys(feil).length
+    lagrede.length > 0
       ? utenInnsigelseAvvisning(
           [{ spor: utkast.spor, gjelder: varselet.id, standpunkter: lagrede }],
           p

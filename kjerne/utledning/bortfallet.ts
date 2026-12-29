@@ -221,7 +221,7 @@ export const harInnhold = (s: Sporutledning): boolean =>
  */
 export function del(
   s: Sporutledning,
-  falt: ReadonlyMap<string, unknown>
+  falt: ReadonlyMap<string, Avslutning>
 ): { staar: Sporutledning; bortfalt: Sporutledning } {
   const velg = (med: boolean): Sporutledning => {
     const ja = (id: string) => falt.has(id) === med;
@@ -229,7 +229,9 @@ export function del(
       ...s,
       krav: s.krav.filter((k) => ja(k.id)),
       svar: s.svar.filter((x) => ja(x.gjelder)),
-      svarPaaVarsler: s.svarPaaVarsler.filter((x) => ja(x.gjelder)),
+      svarPaaVarsler: s.svarPaaVarsler.filter((x) =>
+        x.spor === 'frist' && falt.get(x.gjelder)?.spor === 'frist' ? !med : ja(x.gjelder)
+      ),
       varsler: {},
       kravpostvarsler: [],
       tidligereVarsler: [],
