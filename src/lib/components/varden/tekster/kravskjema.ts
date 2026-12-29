@@ -1,3 +1,4 @@
+import { hjemmelForUtgiftene } from '#kjerne/innganger/blankett.ts';
 import { opplistet, stor } from '#kjerne/frosset/brevdeler.ts';
 import { VEDERLAGSVARSLENES_NAVN } from '#kjerne/frosset/brevtittel.ts';
 import { kroner } from '#kjerne/frosset/tekst.ts';
@@ -100,13 +101,13 @@ export const KRAVSKJEMA = haerdet({
   saerskilt: {
     produktivitet: {
       navn: 'Særskilt vederlagsjustering',
-      hjemmel: ['34.1.3 annet ledd'],
+      hjemmel: [hjemmelForUtgiftene('produktivitet')],
       hjelp: 'Økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid.',
       leggTil: 'Legg til særskilt vederlagsjustering',
     },
     rigg_og_drift: {
       navn: 'Rigg og drift i forlenget byggetid',
-      hjemmel: ['34.1.3 første ledd'],
+      hjemmel: [hjemmelForUtgiftene('rigg_og_drift')],
       hjelp:
         'Kompensasjonen for rigg og drift i uendret byggetid gjelder kontrakten samlet og kreves utenfor saken.',
       leggTil: 'Legg til rigg og drift i forlenget byggetid',

@@ -19,6 +19,12 @@ import type {
 const KRAVET_OM = 'justering av vederlaget';
 const RIGG = 'rigg og drift i forlenget byggetid';
 
+/** Kravet står i første eller annet ledd. Varslingsplikten står i tredje ledd. */
+export function hjemmelForUtgiftene(utgifter: Kravpost['saerskilt'], medVarsel = false) {
+  const ledd = utgifter === 'rigg_og_drift' ? 'første' : 'annet';
+  return `34.1.3 ${ledd}${medVarsel ? ' og tredje' : ''} ledd`;
+}
+
 /** Det særskilte kravet etter § 34.1.3 annet ledd, med ordene i bestemmelsen. */
 export const PRODUKTIVITET =
   'økte utgifter på grunn av nedsatt produktivitet eller forstyrrelser på annet arbeid';
@@ -88,7 +94,7 @@ const varseletForPosten = (
   utgifter?: Kravpost['saerskilt']
 ) =>
   hjemmel === '34.1.3'
-    ? `særskilt krav om justering av vederlaget for ${utgifter === 'rigg_og_drift' ? RIGG : PRODUKTIVITET} i ${post} (punkt 34.1.3 annet og tredje ledd)`
+    ? `særskilt krav om justering av vederlaget for ${utgifter === 'rigg_og_drift' ? RIGG : PRODUKTIVITET} i ${post} (punkt ${hjemmelForUtgiftene(utgifter, true)})`
     : hjemmel === '34.4'
       ? `at arbeidet i ${post} utføres som regningsarbeid (punkt 34.4)`
       : `krav om justering av enhetsprisene for ${post} (punkt 34.3.3 første ledd)`;
@@ -208,7 +214,7 @@ export const VEDERLAGET_I_BLANKETTEN = {
     utgifter?: Kravpost['saerskilt']
   ) =>
     ({
-      '34.1.3': `Totalentreprenøren varsler særskilt krav om justering av vederlaget for ${utgifter === 'rigg_og_drift' ? RIGG : PRODUKTIVITET} etter NS 8407 punkt 34.1.3 annet og tredje ledd.`,
+      '34.1.3': `Totalentreprenøren varsler særskilt krav om justering av vederlaget for ${utgifter === 'rigg_og_drift' ? RIGG : PRODUKTIVITET} etter NS 8407 punkt ${hjemmelForUtgiftene(utgifter, true)}.`,
       '34.3.3': `Totalentreprenøren varsler krav om justering av enhetsprisene${medBeskrivelsen('34.3.3', arbeid)} etter NS 8407 punkt 34.3.3 første ledd.`,
       '34.4':
         arbeid === undefined
@@ -223,7 +229,7 @@ export const VEDERLAGET_I_BLANKETTEN = {
     enhetspriser: ['Enhetspriser', 'punkt 34.3.1'],
     justert: ['Justerte enhetspriser', 'punkt 34.3.2'],
     regningsarbeid: ['Regningsarbeid', 'punkt 34.4'],
-    rigg_og_drift: ['Beløp', 'punkt 34.1.3 annet ledd'],
+    rigg_og_drift: ['Beløp', `punkt ${hjemmelForUtgiftene('rigg_og_drift')}`],
   } satisfies Record<
     Oppgjoersform | 'justert' | 'rigg_og_drift',
     readonly [string, string | undefined]
@@ -235,8 +241,7 @@ export const VEDERLAGET_I_BLANKETTEN = {
   } satisfies Record<Beregningsregelen, string>,
   saerskiltTillegg: {
     rigg_og_drift: 'Rigg og drift i forlenget byggetid',
-    produktivitet:
-      'Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd',
+    produktivitet: `Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt ${hjemmelForUtgiftene('produktivitet')}`,
   },
   viserTilAndreUtgifter: (
     post: string,
