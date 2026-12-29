@@ -11,8 +11,13 @@ import {
   varsleneEtterDato,
   type DatertUtsagn,
 } from '#lib/kjernesak/kontekst.svelte.ts';
+import {
+  kravetMedId,
+  punktnavnForFristvarsel,
+  varsleneForFristkravet,
+} from '#lib/kjernesak/kravene.ts';
 import type { Datorad } from './Datorader.svelte';
-import { brevet, stedet, type Brevet } from './lesing';
+import { brevet, brevetMedDatoen, stedet, type Brevet } from './lesing';
 import { SKJEMA, brevref, dato, kalenderdager } from './tekster';
 
 /** Et varsel eller et krav med datoen, og brevet eller dokumentet det står i. */
@@ -48,6 +53,23 @@ export function varselsdatoene(
     varselet: varselet?.id === krav ? null : medBrev(u, varselet),
     kravet: medBrev(u, kravet),
   };
+}
+
+/** Alle varslene i fristkravet, også henvisninger og rettede datoer fra senere brev. */
+export function varsleneIFristkravet(u: Utledning, id: string): DatertMedBrev[] {
+  const krav = kravetMedId(u, 'frist', id);
+  if (!krav) return [];
+  return varsleneForFristkravet(u, krav).map(({ id, henvisning }) => {
+    const b = brevet(u, stedet(henvisning))!;
+    return {
+      id,
+      dato: henvisning.dato,
+      brev:
+        'dokument' in henvisning
+          ? brevetMedDatoen(b, henvisning.dato, punktnavnForFristvarsel(u, id))
+          : b,
+    };
+  });
 }
 
 /** Varslene etter punkt 32.2 påberopelsen bygger på, i rekkefølgen de ble gitt (VS-U166). */
@@ -89,7 +111,7 @@ export function datoradene(
       : []),
     ...(varslene.length > 1
       ? varslene.flatMap((v) => datoraden(R.varslet, v))
-      : datoraden(R.varslet, varselet)),
+      : datoraden(R.varslet, varselet && (varslene[0] ?? varselet))),
     ...(varslene.length > 1 && varslene.some((v) => v.brev.id === kravet?.brev.id)
       ? []
       : datoraden(varselet ? navn.kravet : navn.kravetSomVarsel, kravet)),

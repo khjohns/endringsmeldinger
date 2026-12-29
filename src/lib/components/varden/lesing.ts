@@ -1,3 +1,4 @@
+import { OMTALEN } from '#kjerne/innganger/blankett.ts';
 import { innsigelsenIFristen } from '#kjerne/spor/frist/format.ts';
 import { posteneUtenFastBeloep } from '#kjerne/spor/vederlag/tekst.ts';
 import { lageneISvaret, vilkaaretFor, type Innsigelsen, type Vilkaaret } from './svarlagene';
@@ -12,7 +13,7 @@ import { kravetOgSvaret, innsigelsenFor, type KravetOgSvaret } from './vederlags
  */
 
 import { omtalen, omtalenAvDokumentet } from '#kjerne/frosset/brevdeler.ts';
-import { oppramset } from './tekster/format';
+import { haerdet, oppramset } from './tekster/format';
 import { svaretGjelder } from '#kjerne/frosset/brevtittel.ts';
 import {
   datoenIPaaberopelsen,
@@ -570,15 +571,22 @@ export const stedet = (h: { dokument: string } | { hendelse: string }): string =
 export const brevet = (u: Utledning, id: string) => brevene(u).find((b) => b.id === id) ?? null;
 
 /** Brevet eller dokumentet `b`. Et dokument omtales med `sendt`, datoen totalentreprenøren sist oppga for varselet i det. */
-export const brevetMedDatoen = (b: Brevet, sendt: string): Brevet =>
+export const brevetMedDatoen = (
+  b: Brevet,
+  sendt: string,
+  punktnavn: string | null = null
+): Brevet =>
   b.korrespondansetype
     ? {
         ...b,
-        omtale: omtalenAvDokumentet({
-          innhold: [...b.punkter],
-          korrespondansetype: b.korrespondansetype,
-          sendt,
-        }),
+        omtale: OMTALEN.punktIDokument(
+          haerdet(punktnavn),
+          omtalenAvDokumentet({
+            innhold: [...b.punkter],
+            korrespondansetype: b.korrespondansetype,
+            sendt,
+          })
+        ),
       }
     : b;
 
@@ -1003,7 +1011,10 @@ export interface Sideprops {
   oninnlegg?: (brev: string) => void;
   regler?: Regelsett;
   /** Senkningen og enighetene om eldre svar i sporet (`Visning.spor`, S-1 og S-2 i #2014). */
-  sporvisning?: Pick<Visning['spor'][Spor], 'senkning' | 'enigheterOmEldreSvar'> | null;
+  sporvisning?: Pick<
+    Visning['spor'][Spor],
+    'senkning' | 'enigheterOmEldreSvar' | 'foresporsler'
+  > | null;
   /** Lenkene i hodet til tråden: «Send innlegg» og «Legg til dokument» (BF-03, OV-U150 punkt 2). */
   traadlenkene?: Snippet;
   /**

@@ -466,7 +466,11 @@
         {#if synligeFeil.length}
           <Manglene
             tittel={NYSAK.mangler}
-            mangler={synligeFeil.map((f) => ({ felt: id(f), tekst: feil[f], post: null }))}
+            mangler={synligeFeil.map((f) => ({
+              felt: id(f),
+              tekst: f === 'varsler' ? VARSELVALGET.tittel : feil[f],
+              post: null,
+            }))}
             bind:element={oppsummering}
           />
         {/if}

@@ -4,6 +4,7 @@
  * (`varselendringer`).
  */
 
+import { punktnavnIDokument } from '#kjerne/innganger/varselvalget.ts';
 import type {
   Dokument,
   Svar,
@@ -32,12 +33,22 @@ import {
 import { brevet, brevetMedDatoen, dagenSendt, dokumentene, stedet, type Brevref } from './lesing';
 import { VARSELBREVET, type DetGamle, type Varselref } from './tekster';
 
-const varselref = (u: Utledning, id: string, dato: string): Varselref => ({
+const varselref = (
+  u: Utledning,
+  id: string,
+  dato: string,
+  punktnavn?: string | null
+): Varselref => ({
   dato,
-  brev: brevetMedDatoen(brevet(u, id)!, dato),
+  brev: brevetMedDatoen(brevet(u, id)!, dato, punktnavn),
 });
-const refTil = (u: Utledning, v: VarselIPaaberopelsen): Varselref =>
-  varselref(u, stedet(v.henvisning), v.henvisning.dato);
+const refTil = (u: Utledning, { id, henvisning: h }: VarselIPaaberopelsen): Varselref =>
+  varselref(
+    u,
+    stedet(h),
+    h.dato,
+    'dokument' in h ? punktnavnIDokument(u, h.dokument, h.element ?? id) : null
+  );
 
 /**
  * Varselet `id` i handlingen, med datoen totalentreprenøren sist oppga, og påberopelsen eller kravet som
@@ -56,7 +67,7 @@ export function varseletIBrevet(
   if (iKravet) {
     const kravet = brevet(u, iKravet.kravbrevet)!;
     return {
-      varselet: varselref(u, iKravet.sted, iKravet.dato),
+      varselet: varselref(u, iKravet.sted, iKravet.dato, iKravet.punktnavn),
       paaberopelsen: { brev: kravet, dato: dagenSendt(kravet) },
       hjemmel: iKravet.hjemmel,
       gjelder: iKravet.gjelder,
@@ -113,9 +124,8 @@ export function varsleneIHenvisningen(u: Utledning, spor: Kravspor, utkast: Henv
     const varslene = fristvarslerHenvisningenKanVelge(u).map((v) => ({
       ...v,
       dato: v.valg.dato,
-      ref: varselref(u, v.valg.dokument, v.valg.dato),
+      ref: varselref(u, v.valg.dokument, v.valg.dato, v.punktnavn),
       art: 'varsel' as const,
-      hjemmel: '33.4' as const,
       spor,
     }));
     const valgte = varslene.filter(valgt).map((v) => {
@@ -124,7 +134,7 @@ export function varsleneIHenvisningen(u: Utledning, spor: Kravspor, utkast: Henv
         ...v,
         dato,
         valg: { ...v.valg, dato },
-        ref: dato ? varselref(u, v.valg.dokument, dato) : v.ref,
+        ref: dato ? varselref(u, v.valg.dokument, dato, v.punktnavn) : v.ref,
       };
     });
     return { spor, varslene, valgte };

@@ -38,6 +38,10 @@
   import Registreringene from './Registreringene.svelte';
   import Brevtyper from './Brevtyper.svelte';
   import Forholdsoversikt from './Forholdsoversikt.svelte';
+  import Tekstomraade from './Tekstomraade.svelte';
+  import { vedSvaret as omForesporslene } from './foresporsler';
+  import { foresporselsvalg, FRISTEN_I_BLANKETTEN } from '#lib/kjernesak/fristsvar.ts';
+  import { haerdet } from './tekster';
   import Fristoversikt from './Fristoversikt.svelte';
   import Knapp from './Knapp.svelte';
   import Melding from './Melding.svelte';
@@ -163,9 +167,21 @@
   const part = $derived(kjernesak.part as Part);
   const alleBrev = $derived(brevene(u));
   const sporbrev = $derived(alleBrev.filter((b) => b.spor.includes(spor)));
+  // Et dokument kan velges før noen har vist til det i et brev. Da har handlingen
+  // ennå ikke noe spor i utledningen. Finn raden via samme kilde som skjemaet.
+  const foresporselsbrev = $derived(
+    new Map(foresporselsvalg(u).map(({ valg }) => [valg.element, valg.hendelse]))
+  );
+  const tilbudte = $derived(
+    kjernesak.tilbudte.map((h) =>
+      h.type === 'svare_paa_foresporsel' && h.gjelder && foresporselsbrev.has(h.gjelder)
+        ? { ...h, spor: 'frist' as const }
+        : h
+    )
+  );
   const iSporet = $derived(
     handlingerISporet(
-      kjernesak.tilbudte.filter(
+      tilbudte.filter(
         (h) => !(venterISpor.includes(spor) && ['svare', 'revidere'].includes(h.type))
       ),
       spor
@@ -220,7 +236,8 @@
     });
   });
   // Svaret på byggherrens forespørsel etter punkt 33.6.2 står ved forespørselen (U-6 i BF-45).
-  const foresporsel = $derived(iSporet.find((h) => h.type === 'svare_paa_foresporsel') ?? null);
+  const foresporsler = $derived(iSporet.filter((h) => h.type === 'svare_paa_foresporsel'));
+  const foresporsel = $derived(foresporsler.length === 1 && !kanGodta ? foresporsler[0] : null);
   // Svaret på et varsel som står alene, står ved varselet (G-9 i BF-14, VS-U79).
   const varselhjemmel = (h: TilbudtHandling | undefined) =>
     h?.gjelder && (h.type === 'svare' || h.type === 'revidere')
@@ -268,8 +285,7 @@
         : []
     )
   );
-  // Aksepten, trekket og forespørselen har ingen felt og åpnes her, og resten av skjemaene hos
-  // kalleren (#1663, #2013, U-2 i BF-47).
+  // Aksepten, trekket og forespørselen åpnes her.
   const kanTrekke = $derived(noekler.includes(`trekke:${spor}`));
   const beOmDagene = $derived(iSporet.find((h) => h.type === 'sende_foresporsel')?.noekkel ?? null);
   const bygget = $derived([
@@ -394,13 +410,15 @@
     rette_varseldato: {
       tekst: (n) => {
         const det = varseletIBrevet(u, handlingen(n)!.gjelder!);
-        return det?.hjemmel ? VARSELBREVET.rettDatoen(det.hjemmel, det.gjelder) : null;
+        return det?.hjemmel
+          ? VARSELBREVET.rettDatoen(det.hjemmel, det.gjelder, det.varselet)
+          : null;
       },
       linje: gjelderVarselet,
     },
     svare_paa_foresporsel: {
       tekst: () => FRISTEN.svarPaaForesporsel,
-      ved: () => (foresporsel ? (brevMedUtsagn(u, foresporsel.gjelder!)?.id ?? null) : null),
+      ved: () => (foresporsel ? utsagnsbrevet(foresporsel.gjelder) : null),
     },
     forsering: { linje: () => FRISTEN.forseringLinje },
   };
@@ -454,7 +472,7 @@
     ...(forsering ? [FORSERING] : []),
   ]);
   const utsagnsbrevet = (id: string | null | undefined) =>
-    id ? (brevMedUtsagn(u, id)?.id ?? null) : null;
+    id ? (foresporselsbrev.get(id) ?? brevMedUtsagn(u, id)?.id ?? null) : null;
   /** Brevet handlingen gjelder, eller `null` når den ikke har et brev å stå ved. */
   function gjelderBrevet(n: string): string | null {
     if (n === FORSERING) return vedSvaret();
@@ -473,9 +491,9 @@
       case 'godta':
       case 'revidere':
         return vedSvaret();
-      // Forespørselen gjelder varselet etter punkt 33.4 (U-1 i BF-47).
+
       case 'sende_foresporsel':
-        return utsagnsbrevet(u.spor.frist.varsler['33.4']?.id);
+        return kravbrevet() ?? utsagnsbrevet(u.spor.frist.varsler['33.4']?.id);
       default:
         return null;
     }
@@ -502,7 +520,7 @@
   const faltBort = $derived(spor !== 'forhold' && bortfalletISporet(u, spor) !== null);
   const kravforslag = $derived(
     spor !== 'forhold' &&
-      !foresporsel &&
+      !foresporsler.length &&
       iTraaden.size > 0 &&
       nesteKravErDetFoerste(u, spor) &&
       !faltBort &&
@@ -525,11 +543,11 @@
     const ved: Record<string, Kravspor[]> = {};
     if (spor !== 'forhold' || !onspor) return ved;
     for (const s of KRAVSPOR)
-      for (const h of handlingerISporet(kjernesak.tilbudte, s)) {
+      for (const h of handlingerISporet(tilbudte, s)) {
         if (h.type !== 'svare' && h.type !== 'svare_paa_foresporsel') continue;
         if (h.type === 'svare' && venterISpor.includes(s)) continue;
         const b = h.gjelder
-          ? brevMedUtsagn(u, h.gjelder)?.id
+          ? utsagnsbrevet(h.gjelder)
           : h.type === 'svare'
             ? u.spor[s].gjeldendeKrav?.dokument
             : null;
@@ -623,6 +641,15 @@
     if (!svarbrevet) return [];
     const oversittet = kjernesak.akseptfristenAkseptenOversitter(kommando, spor);
     return [
+      ...(spor === 'frist' && svaret
+        ? omForesporslene(
+            u,
+            svaret,
+            kjernesak.visning?.spor.frist.foresporsler ?? [],
+            alleBrev,
+            levering
+          )
+        : []),
       ...paaberopt.map(({ hjemmel, mener }) =>
         spor === 'forhold'
           ? STILLING.omfatterForholdet(mener)
@@ -703,13 +730,22 @@
     );
   }
 
+  let skriver = $state(false);
+  let gjelder = $state('');
+  let gjelderFelt = $state<HTMLTextAreaElement | null>(null);
+  let forsoekt = $state(false);
   function seForesporselen(n: string) {
-    const kommando = foresporselen();
+    forsoekt = true;
+    if (!gjelder.trim()) {
+      gjelderFelt?.focus();
+      return;
+    }
+    const kommando = foresporselen(gjelder);
     tilBrevet(n, kommando, FORESPORSELEN.kanIkkeLages, (brevet) =>
       onforesporselbrev({
         kommando,
         ...brevet,
-        virkninger: [FORESPORSELEN.svar, FORESPORSELEN.bareEn],
+        virkninger: [FORESPORSELEN.svar, haerdet(FRISTEN_I_BLANKETTEN.foerKravet)],
       })
     );
   }
@@ -718,8 +754,10 @@
     flyt.kontroller(null);
     if (n === `godta:${spor}`) seAksepten();
     else if (n === `trekke:${spor}`) seTrekket();
-    else if (n === beOmDagene) seForesporselen(n);
-    else onvelg(n);
+    else if (n === beOmDagene) {
+      skriver = true;
+      void fokuser(() => gjelderFelt);
+    } else onvelg(n);
   }
 
   function seAksepten() {
@@ -746,6 +784,37 @@
   }
 </script>
 
+{#snippet foresporselsskjema(handlinger: string[])}
+  {#if skriver && beOmDagene && handlinger.includes(beOmDagene)}
+    {@const handling = beOmDagene}
+    <div class="foresporsel">
+      <Tekstomraade
+        id={`${uid}-gjelder`}
+        etikett={FORESPORSELEN.gjelder}
+        hjelp={haerdet(FRISTEN_I_BLANKETTEN.foerKravet)}
+        paakrevd
+        bind:felt={gjelderFelt}
+        bind:verdi={gjelder}
+        feil={forsoekt && !gjelder.trim() ? FORESPORSELEN.mangler : null}
+      />
+      <div class="knapper">
+        <Knapp onclick={() => seForesporselen(handling)} aria-describedby={hindringFor(handling)}
+          >{FORESPORSELEN.visBrev}</Knapp
+        >
+        <Knapp
+          variant="lenke"
+          onclick={() => {
+            skriver = false;
+            gjelder = '';
+            forsoekt = false;
+            flyt.kontroller(null);
+          }}>{FORESPORSELEN.avbryt}</Knapp
+        >
+      </div>
+    </div>
+  {/if}
+{/snippet}
+
 {#snippet meny(handlinger: string[])}
   <Brevtyper
     {handlinger}
@@ -755,6 +824,7 @@
     beskrevetAv={hindringFor}
     onvelg={velg}
   />
+  {@render foresporselsskjema(handlinger)}
   {#if hindret(handlinger)}{@render hindringen()}{/if}
 {/snippet}
 
@@ -796,7 +866,7 @@
 <!-- `ved` er brevet handlingene står ved, så svarene på varslene i det står i samme gruppe. -->
 {#snippet vedBrevet(ved: string | null = null)}
   {#if primaer || godtaVedBrevet || ved || revidere}<div class="knapper">
-      {#if primaer}{@render primaerknapp(primaer)}{/if}
+      {#if primaer && (ved || !handlingVed)}{@render primaerknapp(primaer)}{/if}
       {#if godtaVedBrevet}
         <Knapp onclick={() => velg(`godta:${spor}`)} aria-describedby={hindringFor(`godta:${spor}`)}
           >{HANDLINGENE.godta(avslag)}</Knapp
@@ -828,7 +898,7 @@
   {#if spor !== 'forhold'}<Tomtspor
       {u}
       {spor}
-      handlinger={primaer || utenBrev.length ? vedBrevet : undefined}
+      handlinger={(primaer && !handlingVed) || utenBrev.length ? vedBrevet : undefined}
     />{/if}
 {/snippet}
 
@@ -874,6 +944,7 @@
       {ikkeByggetVed && handlinger.includes(ikkeByggetVed) ? HANDLINGENE.ikkeBygget : ''}
     </p>
   {/if}
+  {@render foresporselsskjema(handlinger)}
   {#if hindret(handlinger)}{@render hindringen()}{/if}
 {/snippet}
 
@@ -1019,6 +1090,11 @@
 </Arbeidsflate>
 
 <style>
+  .foresporsel {
+    display: grid;
+    gap: var(--spacing-3);
+    margin-top: var(--spacing-3);
+  }
   .knapper {
     display: flex;
     flex-wrap: wrap;

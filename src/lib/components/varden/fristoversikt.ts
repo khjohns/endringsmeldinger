@@ -7,7 +7,7 @@
  */
 
 import { sakensKode } from '#kjerne/format/brevet.ts';
-import { datoVedFristkrav } from '#kjerne/utledning/visning.ts';
+import { datoVedFristkrav } from '#lib/kjernesak/fristsvar.ts';
 import {
   betegnelsen,
   erInnsigelseIFristen,

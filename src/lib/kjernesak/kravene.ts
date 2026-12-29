@@ -14,8 +14,10 @@ export const kraveneMedTrukne = (u: Utledning): Krav[] =>
     ({ id }) => !u.bortfall[id] || falletVedEgetTrekk(u, 'vederlag', id)
   );
 
+export { varsleneForFristkravet } from './kontekst.svelte.ts';
 export {
   foerstSendt,
+  punktnavnForFristvarsel,
   fristvarslerHenvisningenKanVelge,
   fristvarslerIDokumenter,
   sendteFristvarsler,

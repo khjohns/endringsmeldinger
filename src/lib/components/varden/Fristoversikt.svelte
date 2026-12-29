@@ -14,6 +14,7 @@
     slikDenVises,
     sporetTilPunktet,
   } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { opplysninger, vedSvaret as omForesporslene } from './foresporsler';
   import Brevtraad from './Brevtraad.svelte';
   import Datolinjer from './Datolinjer.svelte';
   import Kravkort from './Kravkort.svelte';
@@ -28,7 +29,6 @@
   import {
     brevITraaden,
     brevMedElement,
-    brevMedUtsagn,
     brevene,
     erRettet,
     oppfoelgingene,
@@ -38,7 +38,6 @@
   } from './lesing';
   import { FRISTEN, dagensDato, kalenderdager } from './tekster';
   import { kravdagene, kravetOgSvaretIFristen } from './fristoversikt';
-  import { erUbesvart } from '#kjerne/spor/frist/frysing.ts';
 
   let {
     u,
@@ -104,13 +103,9 @@
     return krav.length || svar.some((p) => !p.svarer_paa) ? krav : null;
   }
 
+  const foresporsler = $derived(sporvisning?.foresporsler ?? []);
   const akseptfrist = $derived(akseptfristen(u, 'frist'));
   const varsel = $derived(saken.spor.frist.varsler['33.4'] ?? null);
-  // Forespørselen etter punkt 33.6.2 som ikke er besvart, med brevet den står i (U-9, D-10, OV-U109).
-  const foresporsel = $derived.by(() => {
-    const f = saken.spor.frist.foresporsler.findLast(erUbesvart);
-    return f ? brevMedUtsagn(u, f.foresporsel) : null;
-  });
   const varselbrev = $derived(varsel ? (alle.find((b) => b.id === varsel.dokument) ?? null) : null);
   $effect(() => {
     onoeverst?.(oeverst);
@@ -154,14 +149,24 @@
 <!-- Datoen under brevet med varselet, veiledningen under forespørselen og akseptfristen over
      handlingene ved byggherrens svar (U-8, U-9, U-11, HF-U23 punkt 4). -->
 {#snippet nederst(b: Brevet)}
-  {#if foresporsel?.id === b.id}
+  {#each foresporsler.filter((f) => f.hendelse === b.id || b.ogsaaLagtTil.some((r) => r.id === f.hendelse)) as f (f.foresporsel)}
     <Melding art="info" levende={false}>
-      <!-- #2485: regnet fra datoen brevet ble sendt; datoen det ble lagt til står i raden. -->
-      {FRISTEN.foresporsel(
-        b.sendt ?? b.registrert,
-        kalenderdager(b.sendt ?? b.registrert, dagensDato())
-      )}
+      {#each opplysninger(u, f, alle, levering) as linje, i (i)}<p>{linje}</p>{/each}
+      {#if f.venterPaaDagene}<p>
+          <!-- #2485: regnet fra datoen brevet ble sendt; datoen det ble lagt til står i raden. -->
+          {FRISTEN.foresporsel(
+            b.sendt ?? b.registrert,
+            kalenderdager(b.sendt ?? b.registrert, dagensDato())
+          )}
+        </p>{/if}
     </Melding>
+  {/each}
+  {#if part === 'TE' && b.art === 'svar'}
+    {@const svar = kravsvar.find((s) => s.dokument === b.id)}
+    {@const linjer = svar ? omForesporslene(u, svar, foresporsler, alle, levering) : []}
+    {#if linjer.length}<Melding art="info" levende={false}>
+        {#each linjer as linje (linje)}<p>{linje}</p>{/each}
+      </Melding>{/if}
   {/if}
   {#if harKrav(b)}
     <Melding art="info" levende={false}>
@@ -193,6 +198,7 @@
     {traadlenkene}
     spor="frist"
     {levering}
+    medLeveringstid={foresporsler.map((f) => f.hendelse)}
     brevMedAkseptfrist={akseptfrist?.brev}
     {vedleggslevering}
     deler={traaddelene(u)}

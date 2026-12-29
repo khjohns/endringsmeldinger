@@ -31,6 +31,7 @@ import {
 } from '#kjerne/utledning/innsigelser.ts';
 import { varseletSvaretGjelder } from '#kjerne/spor/vederlag/kommando.ts';
 import { fristvarseletIKravet, fristvarseletSvaretGjelder } from '#kjerne/spor/frist/kommando.ts';
+import { punktnavnForFristvarsel } from '#kjerne/innganger/varselvalget.ts';
 import { kjentVarsel } from '#kjerne/kommandoer/varselendring.ts';
 import { svarkjeden } from '#kjerne/utledning/kontroller.ts';
 import type { StandpunktTilVarselet } from '#kjerne/frosset/standpunkt.ts';
@@ -58,6 +59,7 @@ export interface KjentKravvarsel {
   dato: string;
   /** Det varselet gjelder, med totalentreprenørens egne ord. */
   gjelder: string | null;
+  punktnavn: string | null;
   /** Brevet med det første kravet som bygger på varselet. */
   kravbrevet: string;
 }
@@ -75,6 +77,7 @@ export function kjentKravvarsel(u: Utledning, id: string): KjentKravvarsel | nul
       varsel.hjemmel === '33.4'
         ? null
         : ('gjelder' in varsel && varsel.gjelder) || arbeidetI(u, id) || null,
+    punktnavn: varsel.hjemmel === '33.4' ? punktnavnForFristvarsel(u, id) : null,
     kravbrevet: paaberopelsen,
   };
 }

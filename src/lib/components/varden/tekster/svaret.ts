@@ -56,6 +56,8 @@ export const innsigelsesordene = (
     mener = 'for_sent',
   }: { post?: string; henvisning?: boolean; mener?: MenerOmVarselet } = {}
 ) => {
+  if (hjemmel === '33.6.2')
+    return `svaret på forespørselen om dagene${henvisning ? ' etter punkt 33.6.2' : ''} ${FEILET_VED_VARSELET[mener]}`;
   if (mener !== 'for_sent')
     return `varselet${henvisning ? ` etter punkt ${hjemmel}` : ''}${post ? ` for ${post}` : ''} ${FEILET_VED_VARSELET[mener]}`;
   switch (hjemmel) {
@@ -63,8 +65,6 @@ export const innsigelsesordene = (
       return `${IKKE_VARSLET.foer}${post ? ` med ${post}` : ''} ${IKKE_VARSLET.etter}${henvisning ? ' (punkt 34.4)' : ''}`;
     case '33.6.1':
       return 'kravet ble spesifisert for sent';
-    case '33.6.2':
-      return `svaret på forespørselen om dagene${henvisning ? ' etter punkt 33.6.2' : ''} kom for sent`;
     default:
       return `varselet${henvisning ? ` etter punkt ${hjemmel}` : ''}${post ? ` for ${post}` : ''} kom for sent`;
   }
@@ -157,9 +157,10 @@ export const SKJEMA = haerdet({
     const varselet = `varselet${medVarselet && x.mot ? ` i ${brevref(x.mot)}` : ''} ${FEILET_VED_VARSELET[x.omtale?.mener ?? 'for_sent']}`;
     if (!kravposter) {
       const ordene =
-        NEVNER_VARSELET.has(x.hjemmel) || (x.omtale?.mener && x.omtale?.mener !== 'for_sent')
+        NEVNER_VARSELET.has(x.hjemmel) ||
+        (x.hjemmel !== '33.6.2' && x.omtale?.mener && x.omtale?.mener !== 'for_sent')
           ? varselet
-          : innsigelsesordene(x.hjemmel);
+          : innsigelsesordene(x.hjemmel, { mener: x.omtale?.mener });
       return { foer: `${du} ${ordene}.`, kravposter, etter: '' };
     }
     return x.hjemmel === '34.4' && (!x.omtale?.mener || x.omtale?.mener === 'for_sent')
@@ -396,14 +397,18 @@ export const VARSELSVARET = haerdet({
  * står i `SKJEMA`.
  */
 export const FRISTSVAR = haerdet({
+  endreInnsigelsen: 'Endre innsigelsen',
   foresporselSpoersmaal: 'Kom svaret på forespørselen om dagene i tide?',
   foresporselITide: 'Svarte i tide',
+  svarMangler: 'Svaret mangler',
   foresporselForSent: 'Svarte for sent',
   // VS-U95: i stedet for spørsmålet om svaret kom i tide, og spørsmålet dekker alle tre valgene.
   begrunnelseSpoersmaal: 'Hvordan svarte totalentreprenøren på forespørselen om dagene?',
   begrunnelseIkkeSvar: 'Begrunnelsen er ikke et svar',
-  begrunnelseIkkeSvarForklaring: (b: Brevref | null) =>
-    `Totalentreprenørens begrunnelse${b ? ` i ${brevref(b)}` : ''} er ikke et svar på forespørselen etter punkt 33.6.2 annet ledd.`,
+  begrunnelseIkkeSvarForklaring: (brev: Brevref[]) =>
+    brev.length > 1
+      ? `Totalentreprenørens begrunnelser i ${opplistet(brev.map((b) => brevref(b)))} er ikke svar på forespørslene etter punkt 33.6.2 annet ledd.`
+      : `Totalentreprenørens begrunnelse${brev[0] ? ` i ${brevref(brev[0])}` : ''} er ikke et svar på forespørselen etter punkt 33.6.2 annet ledd.`,
   // VS-U88, designdelen: «hindret av forholdet» nevner hindringen og årsaken (#3018).
   hindringTittel: 'Hindringen',
   hindringSpoersmaal: 'Er fremdriften hindret av forholdet?',
@@ -437,8 +442,8 @@ export const FRISTSVAR = haerdet({
   noen: 'Noen',
   ingen: 'Ingen',
   deldagerEtikett: 'Godkjente dager',
-  innsigelsenForesporsel:
-    'innsigelsen om at svaret på forespørselen etter punkt 33.6.2 kom for sent',
+  innsigelsenForesporsel: (mener: MenerOmVarselet = 'for_sent') =>
+    `innsigelsen om at svaret på forespørselen etter punkt 33.6.2 ${FEILET_VED_VARSELET[mener]}`,
   standpunktetHindring: 'standpunktet ditt om at fremdriften ikke er hindret av forholdet',
   innsigelsenSpesifisering: 'innsigelsen om at kravet ble spesifisert for sent',
   manglerForesporsel: 'Velg om svaret på forespørselen kom i tide.',

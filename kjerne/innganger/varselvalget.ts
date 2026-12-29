@@ -22,3 +22,7 @@ export { foerstSendt, sendteFristvarsler } from '../utledning/varslene.ts';
 export { punktnavnIDokument } from '../utledning/dokumentene.ts';
 export { varselEtterKravet } from '../format/varselendringer.ts';
 export { maaVelgeVarsel } from '../spor/forhold/utledning.ts';
+
+/** NS 8407 punkt 33.6.2. Forespørslene partene kan vise til, og svarene på dem. */
+export { foresporselsvalg, feilIValget, svareneTil } from '../utledning/foresporsler.ts';
+export { OM_FORESPORSELEN } from '../spor/frist/ordlyd.ts';

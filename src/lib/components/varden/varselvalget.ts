@@ -3,6 +3,7 @@
  * (punkt 17). Kjernen sier hvilke varsler som kan velges (`varsleneSomKanVelges`).
  */
 
+import { maaVelgeVarsel, punktnavnIDokument } from '#kjerne/innganger/varselvalget.ts';
 import type { Varselvalg } from '#kjerne/kommandoer/kommando.ts';
 import type { OppgittDatofelt } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
@@ -28,7 +29,11 @@ export const varselvalgene = (u: Utledning) => [
   ...varsleneSomKanVelges(u).map((v) => ({
     verdi: v.valg.varsel,
     tekst: VARSELVALGET.navn(v),
-    forklaring: VARSELVALGET.sted(brevet(u, stedet(v.sted))!, v),
+    forklaring: VARSELVALGET.sted(
+      brevet(u, stedet(v.sted))!,
+      v,
+      'dokument' in v.sted ? punktnavnIDokument(u, v.sted.dokument, v.valg.varsel) : null
+    ),
   })),
   {
     verdi: DETTE_BREVET,
@@ -38,15 +43,15 @@ export const varselvalgene = (u: Utledning) => [
 ];
 
 /**
- * Varslene som er krysset av. Før totalentreprenøren har valgt, er det de påberopelsen bygger på, eller
- * brevet selv når det er den første.
+ * Tidligere valg står. Ved første påberopelse med et dokument etter punkt 32.2
+ * må totalentreprenøren selv velge, også for å bruke brevet selv (VS-U170).
  */
 export function valgteVarsler(u: Utledning, valgt: readonly string[] | undefined): string[] {
   const alle = varsleneSomKanVelges(u);
   if (valgt)
     return valgt.filter((x) => x === DETTE_BREVET || alle.some((v) => v.valg.varsel === x));
   const brukt = alle.filter((v) => v.brukt).map((v) => v.valg.varsel);
-  return brukt.length || u.spor.forhold.gjeldendeKrav ? brukt : [DETTE_BREVET];
+  return maaVelgeVarsel(u) ? brukt : [DETTE_BREVET];
 }
 
 /** Varslene som er krysset av, slik kommandoen tar dem. */

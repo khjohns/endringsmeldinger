@@ -4,7 +4,13 @@
 -->
 <script lang="ts">
   import type { Utledning } from '#kjerne/utledning/typer.ts';
-  import { datertMedBrev, datoraden, datoradene, varselsdatoene } from './varselsdatoene';
+  import {
+    datertMedBrev,
+    datoraden,
+    datoradene,
+    varsleneIFristkravet,
+    varselsdatoene,
+  } from './varselsdatoene';
   import Datorader, { type Datorad } from './Datorader.svelte';
   import { SKJEMA } from './tekster';
 
@@ -40,12 +46,16 @@
     if (!krav)
       return [...foerst, ...datoraden(R.varslet, gjelder ? datertMedBrev(u, gjelder) : null)];
     const frist = spor === 'frist';
-    return datoradene(varselsdatoene(u, frist ? '33.4' : '34.1.2', krav), {
-      klarOver: R.klarOverForholdet,
-      kravet: R.kravetSendt,
-      kravetSomVarsel: frist ? R.kravetSendt : R.varslet,
-      tidTilKravet: frist ? R.tidTilKravet : R.tidBrukt,
-    });
+    return datoradene(
+      varselsdatoene(u, frist ? '33.4' : '34.1.2', krav),
+      {
+        klarOver: R.klarOverForholdet,
+        kravet: R.kravetSendt,
+        kravetSomVarsel: frist ? R.kravetSendt : R.varslet,
+        tidTilKravet: frist ? R.tidTilKravet : R.tidBrukt,
+      },
+      frist ? varsleneIFristkravet(u, krav) : []
+    );
   });
 </script>
 

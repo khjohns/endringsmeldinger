@@ -8,7 +8,7 @@
 <script lang="ts">
   import { dager } from '#kjerne/frosset/tekst.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
-  import { datoVedFristkrav } from '#kjerne/utledning/visning.ts';
+  import { datoVedFristkrav } from '#lib/kjernesak/fristsvar.ts';
   import Forbeholdet from './Forbeholdet.svelte';
   import Tidligeresvar from './Tidligeresvar.svelte';
   import Gjeldendefrist from './Gjeldendefrist.svelte';

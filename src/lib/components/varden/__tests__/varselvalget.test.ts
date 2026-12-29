@@ -296,8 +296,11 @@ it('den første påberopelsen i en sak med et varsel i et dokument kan bygge på
   await velgForhold(/^Irregulær endring/);
   await skriv('Beskrivelse av pålegget', 'Byggherren påla en annen fundamentering.');
   await skriv('Når mottok totalentreprenøren pålegget?', '2026-09-15');
+  expect(avkrysset().map(([, valgt]) => valgt)).toEqual([false, false]);
+  await klikk('checkbox', /Dette brevet/);
   expect(avkrysset().map(([, valgt]) => valgt)).toEqual([false, true]);
   await klikk('checkbox', /e-post/);
+  expect(avkrysset().map(([, valgt]) => valgt)).toEqual([true, true]);
   await klikk('checkbox', /Dette brevet/);
   await seBrevet();
   await waitFor(() => expect(onbrevkontroll).toHaveBeenCalled());

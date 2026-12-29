@@ -37,6 +37,8 @@ export const FRISTKRAV = haerdet({
     `Byggherren ber deg angi og begrunne antall dager (${brevref(b)}, sendt ${dato(sendt)}, ${dagerSiden <= 0 ? 'i dag' : `for ${dagerSiden} ${dagerSiden === 1 ? 'dag' : 'dager'} siden`}${lagtTil ? `, lagt til ${dato(lagtTil)}` : ''}). Svarer du ikke uten ugrunnet opphold, tapes kravet på fristforlengelse (punkt 33.6.2 tredje ledd).`,
   // #3082: «Ja» angir og begrunner dagene (annet ledd a), «Nei, ikke ennå» begrunner hvorfor
   // de ikke kan beregnes (annet ledd b).
+  svarer: 'Svarer du på en forespørsel om antall dager?',
+  manglerSvar: 'Velg om brevet svarer på en forespørsel.',
   kanBeregne: 'Kan du beregne dagene nå?',
   manglerKanBeregne: 'Svar på om du kan beregne dagene nå.',
   bokstavValg: [

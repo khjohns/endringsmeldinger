@@ -9,6 +9,7 @@ import type { Component } from 'svelte';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { linje, MERKING, SAK } from '#lib/kjernesak/__tests__/provejournal.ts';
+import { henvisningTilForesporselen } from '#kjerne/utledning/foresporsler.ts';
 import { dokumenterI } from '#kjerne/format/leser.ts';
 import { PAABEROPELSE, sak } from '#kjerne/tester/brevsak.ts';
 import { dagenTil, forloep } from '#kjerne/tester/innsigelsesforloep.ts';
@@ -302,7 +303,7 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
     s.send('BH', FORESPORSELEN);
     s.send('TE', {
       type: 'foresporselssvar',
-      gjelder: s.u().spor.frist.foresporsler[0]!.foresporsel,
+      svarer_paa: [henvisningTilForesporselen(s.u().spor.frist.foresporsler[0]!)],
       utdypning: 'Omfanget er ikke kjent ennå.',
     });
     s.send('TE', FELLES['33.6.2'].krav);

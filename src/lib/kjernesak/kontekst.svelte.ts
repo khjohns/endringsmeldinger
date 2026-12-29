@@ -57,7 +57,7 @@ export { elementenesSpor } from '#kjerne/kommandoer/handlinger.ts';
 // GR-U34 punkt 6: dokumentene byggherren kan vise til i henvisningen (`svaretutenfor.ts`).
 export { korrespondansenFraByggherren } from '#kjerne/kommandoer/nyttelast.ts';
 export { datoenDetBleSendt } from '#kjerne/utledning/dagene.ts';
-export { varseletFoerBrevet } from '#kjerne/utledning/varslene.ts';
+export { varseletFoerBrevet, varsleneForFristkravet } from '#kjerne/utledning/varslene.ts';
 /** G-10 i BF-52: datoene ved varselet, som skjemaene i Varden viser. */
 export {
   datoeneVedVarselet,
@@ -294,7 +294,9 @@ export function lagKjernesak(valg: Kjernesakvalg) {
 
   const journal = $derived(sak ? somJournal(sakId, sak.journal) : []);
   const utledning = $derived(sak ? utledJournal(journal, kjerne) : null);
-  const vist = $derived(utledning ? visning(utledning, kjerne.regler) : null);
+  const vist = $derived(
+    utledning ? visning(utledning, kjerne.regler, sak?.leveringsoppdrag) : null
+  );
   const kontraktAktiv = $derived(sak?.kontrakt_aktiv ?? true);
   // Serveren og basen avviser de andre handlingene i en inaktiv kontrakt (DL-U17 punkt 10).
   const tilbudt = $derived(
@@ -538,7 +540,9 @@ export function lagKjernesak(valg: Kjernesakvalg) {
   /** Saken og visningen med raden kommandoen ville gitt, eller `null` som `forhaandsvist`. */
   function forhaandsvisning(kommando: Record<string, unknown>) {
     const utledning = forhaandsvist(kommando);
-    return utledning ? { utledning, visning: visning(utledning, kjerne.regler) } : null;
+    return utledning
+      ? { utledning, visning: visning(utledning, kjerne.regler, sak?.leveringsoppdrag) }
+      : null;
   }
 
   /**

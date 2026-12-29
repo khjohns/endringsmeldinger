@@ -132,7 +132,15 @@ const medForesporsel = skrevet(medFristvarsel, 'BH', {
   type: 'foresporsel',
   spor: 'frist',
   hjemmel: '33.6.2',
+  gjelder: 'Forsinket peling.',
 });
+
+const radMedForesporsel = medForesporsel.at(-1)!;
+const henvisning = {
+  hendelse: radMedForesporsel.event_id,
+  element: (radMedForesporsel.data.utsagn as { id: string }[])[0].id,
+  dato: '2026-10-16',
+};
 
 /** Datoradene ved varselet, med teksten i hver rad (#3019). */
 const datorader = () =>
@@ -744,6 +752,18 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
 
   it('byggherrens forespørsel etter punkt 33.6.2 vises, og bokstav b sender begrunnelsen som svar på den (U-11, VS-U17)', async () => {
     const sendt = await kravskjemaet(medForesporsel);
+    const svar = within(screen.getByRole('group', { name: /Svarer du på en forespørsel/ }));
+    expect(svar.queryByRole('radio', { checked: true })).toBeNull();
+    await seBrevet();
+    expect(sendt).toHaveLength(0);
+    expect(svar.getByText('Velg om brevet svarer på en forespørsel.')).toBeVisible();
+    await fireEvent.click(svar.getByRole('radio', { name: 'Ja' }));
+    const kilde = screen.getByRole('checkbox', { name: /Forsinket peling/ });
+    expect(kilde).not.toBeChecked();
+    await seBrevet();
+    expect(sendt).toHaveLength(0);
+    expect(screen.getByRole('link', { name: /Velg forespørselen/ })).toBeVisible();
+    await fireEvent.click(kilde);
     expect(
       screen.getByText(/^Byggherren ber deg angi og begrunne antall dager/)
     ).toBeInTheDocument();
@@ -794,7 +814,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     expect(sendt).toHaveLength(1);
     expect(sendt[0]!.kommando).toEqual({
       type: 'foresporselssvar',
-      gjelder: expect.any(String),
+      svarer_paa: [henvisning],
       utdypning: 'Omfanget av omprosjekteringen er ikke kjent.',
     });
     expect(sendt[0]!.virkninger).toEqual([
@@ -806,6 +826,7 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
     await kravskjemaet(medForesporsel, [], [], FRISTTABELLEN, 'krav', (u) => ({
       ...startvalg(u),
       bokstav: 'b',
+      svarerPaa: [henvisning],
     }));
     const beregne = screen.getByRole('group', { name: /^Kan du beregne dagene nå\?/ });
     expect(within(beregne).getByRole('radio', { name: 'Nei, ikke ennå' })).toBeChecked();

@@ -15,14 +15,15 @@
   import { dager } from '#kjerne/frosset/tekst.ts';
   import { betegnelsen, hindringenEtter, innholdIFristen } from '#kjerne/spor/frist/format.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
-  import { datoVedFristkrav } from '#kjerne/utledning/visning.ts';
+  import { datoVedFristkrav } from '#lib/kjernesak/fristsvar.ts';
   import {
     foerstSendt,
     fristvarslerIDokumenter,
     sendteFristvarsler,
     varslerSelv,
   } from '#lib/kjernesak/kravene.ts';
-  import { fristeneIKravetStrider } from '#lib/kjernesak/fristsvar.ts';
+  import { endreValg, ugyldigValg, valgliste } from './foresporsler';
+  import { foresporselsvalg, fristeneIKravetStrider } from '#lib/kjernesak/fristsvar.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Brevskjema from './Brevskjema.svelte';
@@ -63,18 +64,13 @@
     type GjeldendeFrist,
   } from './fristoversikt';
   import { heleDager } from './fristsvar';
-  import {
-    brevMedUtsagn,
-    brevene,
-    brevetMedDatoen,
-    forholdetISaken,
-    fristtabellen,
-    stedet,
-  } from './lesing';
+  import { brevene, brevetMedDatoen, forholdetISaken, fristtabellen, stedet } from './lesing';
   import {
     HODET,
     FRISTKRAV,
+    FORESPORSELEN,
     HOVEDLINJER,
+    VARSELNAVN,
     SKJEMA,
     brevrefStor,
     dagensDato,
@@ -170,13 +166,23 @@
       kjernesak.handlinger.includes('krav:frist') &&
       kjernesak.handlinger.includes('sende_varsel:frist')
   );
-  // U-11: forespørselen etter punkt 33.6.2 TE kan svare på, og brevet den står i.
-  const foresporsel = $derived(
-    v.hva === 'varsel'
-      ? null
-      : (kjernesak.tilbudte.find((h) => h.type === 'svare_paa_foresporsel')?.gjelder ?? null)
+  const kilder = $derived(foresporselsvalg(u).filter((f) => !f.svar));
+  const endret = $derived(
+    (!kilder.length && (!!v.svarerPaa || v.bokstav !== null)) ||
+      ugyldigValg(u, kilder, v.svarerPaa ?? undefined)
   );
-  const foresporselsbrev = $derived(foresporsel ? brevMedUtsagn(u, foresporsel) : null);
+  const foresporsel = $derived(endret ? 'endret' : kilder.length ? 'velg' : null);
+  const svarer = $derived(endret || v.svarerPaa === undefined ? null : v.svarerPaa !== null);
+  const foresporselsbrev = $derived(
+    v.hva !== 'varsel' && svarer && v.svarerPaa?.length === 1
+      ? brevMed(v.svarerPaa[0].hendelse)
+      : null
+  );
+  function svarPaaForesporsel(ja: boolean | null) {
+    v.svarerPaa = ja ? [] : ja === false ? null : undefined;
+    v.bokstav = null;
+    flyt.nullstillForsoeket();
+  }
   /**
    * Varselet alene, svaret etter punkt 33.6.2 annet ledd b, eller kravet med dagene. Før TE har
    * svart på om dagene kan beregnes, er skjemaet `ubesvart` og viser bare spørsmålet (#3338).
@@ -184,9 +190,9 @@
   const modus = $derived(
     v.hva === 'varsel'
       ? 'varsel'
-      : !foresporselsbrev || v.bokstav === 'a'
+      : !foresporsel || svarer === false || (svarer && v.bokstav === 'a')
         ? 'krav'
-        : v.bokstav === 'b'
+        : svarer && v.bokstav === 'b'
           ? 'svar'
           : 'ubesvart'
   );
@@ -202,12 +208,15 @@
   );
   const dokumenter = $derived(fristvarslerIDokumenter(u));
   const valgte = $derived(
-    dokumenter.flatMap(({ valg, valgt, fastDato }) => {
+    dokumenter.flatMap(({ valg, valgt, fastDato, punktnavn, varselId }) => {
       const endret = v.dokumentvarsler?.[valg.varsel];
       if (endret === null || (endret === undefined && !valgt)) return [];
-      return [{ ...valg, dato: fastDato || typeof endret !== 'string' ? valg.dato : endret }];
+      const dato = fastDato || typeof endret !== 'string' ? valg.dato : endret;
+      const brev = brevetMedDatoen(brevMed(valg.dokument)!, dato || valg.dato, punktnavn);
+      return [{ valg: { ...valg, dato }, fastDato, brev, varselId }];
     })
   );
+  const dokumentvalg = $derived(valgte.map((d) => d.valg));
   const harKilde = $derived(sendte.length > 0 || valgte.length > 0);
   const varslerIKravet = $derived(medDagene && varslerSelv(harKilde, !!v.nyttVarsel));
   const spoerOmAarsak = $derived(
@@ -215,10 +224,13 @@
   );
   const aarsaksvalg = $derived(varsel ? 'sammeAarsak' : 'sammeAarsakIKravet');
   const varselvalg = $derived([
-    ...dokumenter.map(({ valg, gjelder }) => ({
+    ...dokumenter.map(({ valg, gjelder, punktnavn, hjemmel }) => ({
       verdi: valg.varsel,
-      tekst: brevrefStor(brevetMedDatoen(brevMed(valg.dokument)!, valg.dato)),
-      forklaring: gjelder ?? undefined,
+      tekst: brevrefStor(brevetMedDatoen(brevMed(valg.dokument)!, valg.dato, punktnavn)),
+      forklaring: [
+        ...(hjemmel === '33.4' ? [] : [VARSELNAVN[hjemmel]]),
+        ...(gjelder ? [gjelder] : []),
+      ],
     })),
     ...(harKilde ? [{ verdi: 'kravet', tekst: FRISTKRAV.nyttVarsel }] : []),
   ]);
@@ -234,10 +246,10 @@
     medDagene
       ? [
           ...sendte,
-          ...valgte.map(({ varsel, dokument, dato }) => ({
-            id: varsel,
+          ...valgte.map(({ valg: { varsel, dato }, brev, varselId }) => ({
+            id: varselId ?? varsel,
             dato,
-            brev: brevetMedDatoen(brevMed(dokument)!, dato || brevMed(dokument)!.sendt!),
+            brev,
           })),
         ]
       : !varsel && varselsdatoer.varselet
@@ -262,14 +274,14 @@
   }
 
   // #2763 4b: kjernens avvisning av fristene mot de tidligere kravversjonene, med fristen den gjelder.
-  const kommando = $derived(fristkravet(v, foresporsel, valgte));
+  const kommando = $derived(fristkravet(v, dokumentvalg));
   const strid = $derived.by(() => {
     const k = kommando;
     return k.type === 'krav' && k.innhold
       ? fristeneIKravetStrider(k as { innhold: Record<string, unknown> }, u)
       : null;
   });
-  const mangler = $derived(manglerIFristkravet(v, uid, navnet, foresporsel, strid, valgte));
+  const mangler = $derived(manglerIFristkravet(v, uid, navnet, foresporsel, strid, dokumentvalg));
   const foersteMangel = $derived(mangler[0]);
   /**
    * En lukket frist uten frist, navn eller dager har «Fyll ut» i stedet for «Endre» (#3143). En
@@ -305,8 +317,8 @@
     ...(modus === 'ubesvart'
       ? [
           {
-            punkt: 'bokstav',
-            navn: FRISTKRAV.kanBeregne,
+            punkt: svarer ? 'bokstav' : 'svarer',
+            navn: svarer ? FRISTKRAV.kanBeregne : FRISTKRAV.svarer,
             aktiv: true,
             linjer: [{ tekst: SKJEMA.ikkeBesvart, lag: null }],
           },
@@ -378,7 +390,13 @@
   // Panelet er det samme som i vederlagskravet (#2696). Et punkt lenker til overskriften i skjemaet,
   // og en frist til raden (#2944).
   const anker = (punkt: string) =>
-    id(punkt === '33.4' ? 'sp-varsel' : punkt === 'bokstav' ? punkt : `sp-${punkt}`);
+    id(
+      punkt === '33.4'
+        ? 'sp-varsel'
+        : punkt === 'bokstav' || punkt === 'svarer'
+          ? punkt
+          : `sp-${punkt}`
+    );
   const panelet = $derived(
     skjemapunkter.map((p) => ({
       id: anker(p.punkt),
@@ -816,12 +834,12 @@
   spor={['frist']}
   oppfolging={foresporselsbrev
     ? { linje: HODET.svar(foresporselsbrev), brev: foresporselsbrev }
-    : forrige
+    : forrige && medDagene
       ? { linje: HODET.erstatter(forrige), brev: forrige }
       : paaberopelsen
         ? { linje: HODET.forholdet(forholdet?.navn ?? null, paaberopelsen), brev: paaberopelsen }
         : null}
-  oppdatertMed={varsel
+  oppdatertMed={!medDagene
     ? null
     : brevMed(u.spor.frist.krav.find((k) => k.id === v.oppdatertMed)?.dokument)}
   staarEndret={(v.staar ?? []).flatMap((x) => {
@@ -866,30 +884,64 @@
     <Varselveien spor="frist" ontil={ontilSporet} />
   {/if}
 
-  {#if foresporsel && foresporselsbrev}
+  {#if !varsel && foresporsel}
     <Spoersmaal>
-      <p class="status">
-        {FRISTKRAV.foresporsel(
-          foresporselsbrev,
-          foresporselsbrev.sendt ?? foresporselsbrev.registrert,
-          kalenderdager(foresporselsbrev.sendt ?? foresporselsbrev.registrert, iDag),
-          foresporselsbrev.sendt ? foresporselsbrev.registrert : null
-        )}
-      </p>
-      <Knapperad
-        navn={id('bokstav')}
-        spoersmaal={FRISTKRAV.kanBeregne}
-        hjemmel={['33.6.2 annet ledd']}
-        valg={FRISTKRAV.bokstavValg}
-        bind:verdi={
-          () => v.bokstav,
-          (x) => {
-            if (v.bokstav === null) flyt.nullstillForsoeket();
-            v.bokstav = x;
+      {#if !kilder.length}
+        <p>{FORESPORSELEN.endret}</p>
+        <Knapp id={id('svarer')} variant="lenke" onclick={() => svarPaaForesporsel(false)}
+          >{FORESPORSELEN.fjernValget}</Knapp
+        >
+      {:else}
+        <Knapperad
+          navn={id('svarer')}
+          spoersmaal={FRISTKRAV.svarer}
+          valg={[
+            { verdi: true, tekst: SKJEMA.ja },
+            { verdi: false, tekst: SKJEMA.nei },
+          ]}
+          bind:verdi={() => svarer, svarPaaForesporsel}
+          feil={endret ? FORESPORSELEN.endret : feil('svarer')}
+        />
+      {/if}
+      {#if svarer}
+        <Avkrysninger
+          id={id('foresporsler')}
+          spoersmaal={FORESPORSELEN.velg}
+          valg={valgliste(u, kjernesak, kilder)}
+          stablet
+          erValgt={(id) => !!v.svarerPaa?.some((h) => h.element === id)}
+          onendre={(id, paa) => (v.svarerPaa = endreValg(kilder, v.svarerPaa ?? [], id, paa))}
+          feil={feil('foresporsler')}
+        />
+        {#if foresporselsbrev}
+          <p class="status">
+            {FRISTKRAV.foresporsel(
+              foresporselsbrev,
+              foresporselsbrev.sendt ?? foresporselsbrev.registrert,
+              kalenderdager(foresporselsbrev.sendt ?? foresporselsbrev.registrert, iDag),
+              foresporselsbrev.sendt ? foresporselsbrev.registrert : null
+            )}
+          </p>
+        {:else}<p class="status">{FORESPORSELEN.tredje}</p>{/if}
+        {#if kilder.some((k) => k.kilde === 'dokument' && v.svarerPaa?.some((h) => h.element === k.valg.element))}
+          <p class="status">{FORESPORSELEN.dokument}</p>
+        {/if}
+        <p class="status">{FORESPORSELEN.senere}</p>
+        <Knapperad
+          navn={id('bokstav')}
+          spoersmaal={FRISTKRAV.kanBeregne}
+          hjemmel={['33.6.2 annet ledd']}
+          valg={FRISTKRAV.bokstavValg}
+          bind:verdi={
+            () => v.bokstav,
+            (x) => {
+              if (v.bokstav === null) flyt.nullstillForsoeket();
+              v.bokstav = x;
+            }
           }
-        }
-        feil={feil('bokstav')}
-      />
+          feil={feil('bokstav')}
+        />
+      {/if}
     </Spoersmaal>
   {/if}
 
@@ -946,15 +998,16 @@
           spoersmaal={FRISTKRAV.varselvalg}
           valg={varselvalg}
           stablet
-          erValgt={(x) => (x === 'kravet' ? !!v.nyttVarsel : valgte.some((d) => d.varsel === x))}
+          erValgt={(x) =>
+            x === 'kravet' ? !!v.nyttVarsel : dokumentvalg.some((d) => d.varsel === x)}
           onendre={velgVarsel}
         />
-        {#each valgte as d (d.varsel)}
-          {#if !dokumenter.find((x) => x.valg.varsel === d.varsel)!.fastDato}
+        {#each valgte as { valg: d, brev, fastDato } (d.varsel)}
+          {#if !fastDato}
             <Datofelt
               id={id(`varseldato-${d.varsel}`)}
               etikett={FRISTKRAV.varseldato}
-              hjelp={brevrefStor(brevMed(d.dokument)!)}
+              hjelp={brevrefStor(brev)}
               maks={iDag}
               paakrevd
               feil={feil(`varseldato-${d.varsel}`)}

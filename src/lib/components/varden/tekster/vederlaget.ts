@@ -4,7 +4,7 @@ import type { Kravpost, Oppgjoersform, Standpunkt } from '#kjerne/typer.ts';
 import type { Brevref } from '../lesing';
 import type { Innsigelsen } from '../svarlagene';
 import type { Posten } from '../vederlagsoversikt';
-import { SKJEMA, innsigelsenOmVarselet } from './svaret';
+import { SKJEMA, innsigelsenOmVarselet, FEILET_VED_VARSELET } from './svaret';
 import { brevref, brevrefStor } from './felles';
 import { standpunkttekst } from './standpunkt';
 import { dato, medSkille, punkt, haerdet } from './format';
@@ -67,7 +67,7 @@ export const VEDERLAGET = haerdet({
       ? SKJEMA.grunnen(i.grunn, i.brev)
       : i.art === 'varsel'
         ? i.hjemmel === '33.6.2'
-          ? 'innsigelsen om at svaret på forespørselen kom for sent'
+          ? `innsigelsen om at svaret på forespørselen ${FEILET_VED_VARSELET[i.mener ?? 'for_sent']}`
           : innsigelsenOmVarselet(i.hjemmel, i.mener)
         : i.art === 'beregningsregel'
           ? MOT_BEREGNINGSREGELEN

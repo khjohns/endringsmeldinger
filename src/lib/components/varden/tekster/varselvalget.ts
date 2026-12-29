@@ -31,8 +31,12 @@ export const VARSELVALGET = haerdet({
       : v.hjemmel
         ? VARSELNAVN[v.hjemmel]
         : 'Varsel',
-  sted: (b: Brevref, v: Pick<ValgbartVarsel, 'dato' | 'gjelder'>): string[] => [
-    brevrefMedDatoenStor(b, v.dato),
+  sted: (
+    b: Brevref,
+    v: Pick<ValgbartVarsel, 'dato' | 'gjelder'>,
+    punkt: string | null = null
+  ): string[] => [
+    brevrefMedDatoenStor(b, v.dato) + (punkt ? `, ${punkt}` : ''),
     ...(v.gjelder ? [v.gjelder] : []),
   ],
   detteBrevet: 'Dette brevet',

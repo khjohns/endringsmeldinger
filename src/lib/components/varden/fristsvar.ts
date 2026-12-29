@@ -12,7 +12,7 @@ import { innholdIFristen, type FristIKravet } from '#kjerne/spor/frist/format.ts
 import { begrunnelsenKanAvvisesSomSvar, foresporselenISvaret } from '#lib/kjernesak/fristsvar.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { definert, standpunktet, svarbrevet } from './kommandoer';
-import type { Krav, Svar } from '#kjerne/typer.ts';
+import type { Krav, Svar, Foresporselshenvisning, MenerOmVarselet } from '#kjerne/typer.ts';
 import { HJEMMEL } from '#kjerne/format/format.ts';
 
 export type Dagevalg = 'alle' | 'deler' | 'avslaatt';
@@ -40,6 +40,8 @@ export interface Fristsvarvalg extends Svargrunnlag {
   spesifiseringsspoersmaal?: string;
   /** Svaret på forespørselen etter punkt 33.6.2, når svaret har et standpunkt til det. */
   foresporselITide: boolean | null;
+  foresporsler?: Foresporselshenvisning[];
+  menerOmSvaret?: MenerOmVarselet;
   /**
    * VS-U95: begrunnelsen etter punkt 33.6.2 annet ledd b er ikke et svar etter annet ledd. Står i
    * stedet for `foresporselITide` (`begrunnelsenKanAvvisesSomSvar`).
@@ -137,6 +139,9 @@ function vurderingene(
 ): Svarvurdering {
   return definert({
     frist_varsel_ok: v.varselITide ?? undefined,
+    foresporsler: v.foresporsler?.length ? v.foresporsler : undefined,
+    mener_om_svaret:
+      medForesporsel && !ikkeSvar && v.foresporselITide === false ? v.menerOmSvaret : undefined,
     foresporsel_svar_ok:
       medForesporsel && !ikkeSvar ? (v.foresporselITide ?? undefined) : undefined,
     begrunnelse_ikke_svar: ikkeSvar || undefined,
@@ -165,8 +170,9 @@ export function fristsvaret(
 ): { type: 'brev'; svar: Svarutkast[] } | null {
   const krav = u.spor.frist.gjeldendeKrav;
   if (!krav) return null;
-  const foresporsel = foresporselenISvaret(u);
-  const ikkeSvar = v.begrunnelseIkkeSvar && begrunnelsenKanAvvisesSomSvar(u, krav);
+  const valg = v.foresporsler?.length ? v.foresporsler : undefined;
+  const foresporsel = foresporselenISvaret(u, valg);
+  const ikkeSvar = v.begrunnelseIkkeSvar && begrunnelsenKanAvvisesSomSvar(u, krav, valg);
   return svarbrevet(
     'frist',
     krav,
@@ -193,6 +199,8 @@ export function valgFraFristsvaret(
     velgesPaaNytt.has(hjemmel)
       ? null
       : (standpunktet(svar, 'rettidighet', (s) => s.hjemmel === hjemmel)?.iTide ?? null);
+  const foresporsel = standpunktet(svar, 'rettidighet', (p) => p.hjemmel === '33.6.2');
+  const begrunnelse = standpunktet(svar, 'ikke_svar');
   const spesifisering = standpunktet(svar, 'spesifisering');
   const frister: Record<string, Fristvalg> = {};
   for (const f of innholdIFristen(krav).frister) {
@@ -210,7 +218,9 @@ export function valgFraFristsvaret(
     erstatter: svar.id,
     varselITide: iTide(HJEMMEL.frist),
     foresporselITide: iTide('33.6.2'),
-    begrunnelseIkkeSvar: standpunktet(svar, 'ikke_svar') !== undefined,
+    foresporsler: foresporsel?.foresporsler ?? begrunnelse?.foresporsler,
+    menerOmSvaret: foresporsel?.mener,
+    begrunnelseIkkeSvar: begrunnelse !== undefined,
     hindret: standpunktet(svar, 'hindring')?.oppfylt ?? null,
     spesifisertITide: velgesPaaNytt.has('33.6.1') ? null : (spesifisering?.iTide ?? null),
     frister,

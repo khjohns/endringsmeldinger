@@ -711,7 +711,9 @@
   ) {
     const s = x.spor;
     const brevetMed = (y: Krav | Svar | null | undefined) =>
-      x.art === 'vederlagsvarsel' ? undefined : brev.find((b) => b.id === y?.dokument);
+      x.art === 'vederlagsvarsel' || k.kommando.type === 'foresporselssvar'
+        ? undefined
+        : brev.find((b) => b.id === y?.dokument);
     // Et nytt krav etter et trekk er ikke en ny versjon av det som er falt bort (OV-U144 punkt 3).
     const kravet = brevetMed(u?.spor[s].gjeldendeKrav);
     const svaret = brevetMed(u?.spor[s].gjeldendeSvar);

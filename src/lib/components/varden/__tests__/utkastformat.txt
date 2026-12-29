@@ -91,14 +91,21 @@ Fristsvarvalg
   forbehold: string
   foresporselITide: false | null | true
   foresporselspoersmaal?: string | undefined
+  foresporsler?: [Foresporselshenvisning] | undefined
   frister: Record<string, Fristvalg>
   hindret: false | null | true
   kravet?: string | undefined
   kravetFoer?: string | undefined
+  menerOmSvaret?: "for_sent" | "for_sent_og_mangler" | "mangler" | undefined
   spesifiseringsspoersmaal?: string | undefined
   spesifisertITide: false | null | true
   varselITide: false | null | true
   varselspoersmaal?: string | undefined
+
+Foresporselshenvisning
+  dato: string
+  element: string
+  hendelse: string
 
 Record<string, Fristvalg>
   [ ]: Fristvalg
@@ -195,6 +202,7 @@ Fristkravvalg
   sammeAarsak?: false | null | true | undefined
   sammeAarsakIKravet?: false | null | true | undefined
   staar?: [string] | undefined
+  svarerPaa?: [Foresporselshenvisning] | null | undefined
 
 Record<string, string | true | null>
   [ ]: null | string | true

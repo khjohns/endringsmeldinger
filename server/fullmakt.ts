@@ -6,9 +6,8 @@
  */
 import { bortfalletISporet } from '../kjerne/utledning/bortfallet.ts';
 import { faltBortIAapenSak } from '../kjerne/utledning/visning.ts';
-import { regnUtSvar } from '../kjerne/frosset/utregning.ts';
+import { utregningForSvarutkast } from '../kjerne/kommandoer/nyttelast.ts';
 import { innholdIFristen } from '../kjerne/spor/frist/format.ts';
-import { foresporselForFristsvar } from '../kjerne/spor/frist/utledning.ts';
 import { hverdagerIForlengelsen } from '../kjerne/regler/hverdager.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
 import type { Foresp } from './datalag.ts';
@@ -213,16 +212,7 @@ export function fullmaktsverdi(
       tell(del, [0, 0], ['bare_varselet', 'bare_varselet']);
       continue;
     }
-    const r = regnUtSvar(
-      s.spor,
-      s.vurderinger,
-      {
-        krav,
-        paaberopelse: u.spor.forhold.gjeldendeKrav,
-        foresporsel: foresporselForFristsvar(u),
-      },
-      regler
-    );
+    const r = utregningForSvarutkast(s, krav, u, regler);
     if (s.spor === 'vederlag') {
       const utfall = utfallIVederlagsutkastet(r, s.vurderinger, krav);
       const ukjent = utfall.uten_fast_beloep?.length ? 'uten_fast_beloep' : null;

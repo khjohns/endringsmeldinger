@@ -9,12 +9,9 @@ import { GJELDENDE_REGLER, type Regelsett } from '#kjerne/regler/regelsett.ts';
 import type { Kravspor, Spor, Varselhjemmel } from '#kjerne/typer.ts';
 import {
   akseptfristen,
-  datoenDetBleSendt,
   slikDenVises,
   type VarseletErGitt,
-  varseletFoerBrevet,
   varsleneEtterDato,
-  varsleneISporet,
   varsleneIVederlaget,
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import {
@@ -23,7 +20,12 @@ import {
   type Aarsaken,
 } from '#lib/kjernesak/vederlagskrav.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import { oppgitteDatoer, type Brevet, type OppgittDato } from './lesing';
+import {
+  sendteFristvarsler,
+  varsleneForFristkravet,
+  punktnavnForFristvarsel,
+} from '#lib/kjernesak/kravene.ts';
+import { brevetMedDatoen, oppgitteDatoer, type Brevet, type OppgittDato } from './lesing';
 import { VARSLENE, oppramset, postenEllerVarselet } from './tekster';
 
 /** Varselet etter punkt 32.2 kan også stå i et dokument (VS-U146 punkt 10). */
@@ -47,6 +49,7 @@ type Varselet = Omit<Varsellinje, 'brev' | 'noekkel' | 'naar' | 'arbeid'> & {
   sendt: string;
   arbeid?: string | null;
   kravpost?: string;
+  punktnavn?: string | null;
 };
 
 /** Et varsel uten et brev i `alle` står ikke. */
@@ -63,7 +66,10 @@ function linjene(varslene: readonly Varselet[], alle: readonly Brevet[]): Varsel
             hjemmel: v.hjemmel,
             gitt: v.gitt,
             arbeid: v.arbeid ?? null,
-            brev: b,
+            brev:
+              v.hjemmel === '33.4' && v.gitt === 'dokument'
+                ? brevetMedDatoen(b, v.sendt, v.punktnavn)
+                : b,
           },
         ]
       : [];
@@ -152,27 +158,35 @@ export function innsigelseslinjene(u: Utledning, alle: readonly Brevet[]): Innsi
 export const varsellinjeneIVederlaget = (u: Utledning, alle: readonly Brevet[]) =>
   linjene(varsleneIVederlaget(u), alle);
 
-/**
- * U-8: varselet om fristforlengelse, sendt i et eget brev eller gitt med kravet. Kravet står bare når
- * det er varselet etter punkt 33.4 (`varseletFoerBrevet`, VS-U20).
- */
+/** VS-U163 nr. 2. Tidslinjen har også varslene sendt etter det siste kravet. */
 export function varsellinjeneIFristen(u: Utledning, alle: readonly Brevet[]): Varsellinje[] {
   const saken = slikDenVises(u);
-  const egne = varsleneISporet(u, 'frist').map((v): Varselet => ({ ...v, gitt: 'sendt' }));
-  const foerste = varseletFoerBrevet(saken, '33.4');
-  const k = saken.spor.frist.krav.find((x) => x.id === foerste);
-  const iKravet: Varselet[] = k
-    ? [
-        {
-          id: k.id,
-          dokument: k.dokument,
-          hjemmel: '33.4',
-          gitt: 'kravet',
-          sendt: datoenDetBleSendt(u, k),
-        },
-      ]
+  const krav = saken.spor.frist.gjeldendeKrav;
+  const iDokumenter = krav
+    ? varsleneForFristkravet(saken, krav).filter((v) => 'dokument' in v.henvisning)
     : [];
-  return linjene([...egne, ...iKravet], alle);
+  return linjene(
+    [...sendteFristvarsler(saken), ...iDokumenter].map(
+      ({ id, hjemmel, henvisning: h }): Varselet =>
+        'dokument' in h
+          ? {
+              id,
+              hjemmel,
+              dokument: h.dokument,
+              sendt: h.dato,
+              gitt: 'dokument',
+              punktnavn: punktnavnForFristvarsel(saken, id),
+            }
+          : {
+              id,
+              hjemmel,
+              dokument: h.hendelse,
+              sendt: h.dato,
+              gitt: saken.elementer[id].art === 'krav' ? 'kravet' : 'sendt',
+            }
+    ),
+    alle
+  );
 }
 
 /**

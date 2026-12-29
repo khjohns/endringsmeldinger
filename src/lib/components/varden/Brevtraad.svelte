@@ -53,6 +53,7 @@
     handling,
     brevet,
     nederst,
+    medLeveringstid = [],
     levering = new Map(),
     vedleggslevering = new Map(),
     traadlenkene,
@@ -72,6 +73,8 @@
     paaberopelse?: string;
     /** Brevet med akseptfristen, der raden sier når brevet ble levert (`akseptfristen`). */
     brevMedAkseptfrist?: string | null;
+    /** Rader der tidspunktet allerede står i opplysningene om forespørselen. */
+    medLeveringstid?: readonly string[];
     /** Brevet som følger opp et eldre krav, etter brevet med det eldre (`oppfoelgingene`). */
     fulgtOpp?: Map<string, Brevref>;
     /** Det som er endret i varselet etter byggherrens siste svar på forholdet (VS-U146 punkt 11). */
@@ -345,10 +348,11 @@
          det under (LV-U94). Leveringen står ved svaret med akseptfristen (G-5 og U-11 i BF-44,
          HF-U23 punkt 4). -->
     {@const levert = levering.get(b.id)}
-    {@const leveringen =
-      levert?.levert === null && !levert.stanset
+    {@const leveringen = medLeveringstid.includes(b.id)
+      ? null
+      : levert?.levert === null && !levert.stanset
         ? TRAADEN.levering(b.registrert, null)
-        : aapen && levert?.levert && brevMedAkseptfrist === b.id
+        : levert?.levert && (spor === 'frist' || (aapen && brevMedAkseptfrist === b.id))
           ? TRAADEN.levering(b.registrert, levert.levert)
           : null}
     {@const delene = deler.get(b.id) ?? []}

@@ -32,8 +32,8 @@ export const VARSELBREVET = haerdet({
   gjelderEtter: (hjemmel: SvarbarVarselhjemmel, v: Varselref) =>
     `Gjelder varselet etter punkt ${hjemmel} i ${varselet(v)}.`,
   /** Handlingen for et varsel i kravet. Kravet kan bygge på flere, også i samme dokument. */
-  rettDatoen: (hjemmel: SvarbarVarselhjemmel, gjelder: string | null) =>
-    `Rett datoen for varselet etter punkt ${hjemmel}${gjelder ? ` om «${gjelder}»` : ''}`,
+  rettDatoen: (hjemmel: SvarbarVarselhjemmel, gjelder: string | null, v: Varselref) =>
+    `Rett datoen for varselet etter punkt ${hjemmel}${hjemmel === '33.4' ? ` i ${varselet(v)}` : gjelder ? ` om «${gjelder}»` : ''}`,
   /** En kravpost kan bygge på varsler etter flere bestemmelser. */
   bytt: (hjemmel: Vederlagsvarselhjemmel, poster: string[]) =>
     `Bytt varselet etter punkt ${hjemmel} for ${oppramset(poster)}`,

@@ -45,10 +45,16 @@ const BF45 = JSON.parse(readFileSync('docs/domenetabell/brukerforlop/BF-45.json'
   steg: Handling[];
 };
 
-async function utledning(steg: Handling[]) {
+async function spill(steg: Handling[]) {
   const forloep: Forloep = { id: 'fristsiden', rader: [], start: null, steg, kontroller: [] };
   const valg = { klokke: testklokke(START) };
-  return (await kjoer(forloep, minnebane({ sakstittel: 'Pelingen' }), { valg })).utledning();
+  const bane = minnebane({ sakstittel: 'Pelingen' });
+  const resultat = await kjoer(forloep, bane, { valg });
+  return { resultat, bane };
+}
+
+async function utledning(steg: Handling[]) {
+  return (await spill(steg)).resultat.utledning();
 }
 
 /** Fristtabellen med datoene, en forlengelse i en annen sak og en i saken selv (KA-U77). */
@@ -400,7 +406,13 @@ describe('Siden for fristforlengelsen', () => {
 
 /** Saken i demoruta fra kontrollpunktet, som parten. */
 async function demosaken(punkt: string, part: Part) {
-  const demosak = lagDemosak(finnForloep('BF-45')!, punkt, part);
+  // Den genererte BF-45 mangler viser_til etter endringen i 33.4. Kjør de samme stegene i kjernen.
+  const { bane } = await spill(BF45.steg);
+  const demosak = lagDemosak(
+    { ...finnForloep('BF-45')!, journal: await bane.journal() },
+    punkt,
+    part
+  );
   const kjernesak = lagKjernesak({
     sakId: demosak.sakId,
     prosjektId: 'demo',
@@ -409,6 +421,9 @@ async function demosaken(punkt: string, part: Part) {
     send: demosak.send,
   });
   await kjernesak.last();
+  expect(kjernesak.feil).toBeNull();
+  expect(kjernesak.utledning?.forstaatt).toBe(true);
+  expect(kjernesak.utledning?.spor.frist.gjeldendeSvar).toBeTruthy();
   render(Vardensak, { kjernesak, spor: 'frist' });
   await screen.findByRole('list', { name: 'Brevene, nyeste først' });
 }
@@ -465,6 +480,7 @@ describe('Byggherrens forespørsel etter punkt 33.6.2 (U-6, U-9, D-10)', () => {
     type: 'foresporsel',
     spor: 'frist',
     hjemmel: '33.6.2',
+    gjelder: 'Forsinket peling.',
   });
 
   async function forespoerselen(part: Part, journal = medForesporsel) {

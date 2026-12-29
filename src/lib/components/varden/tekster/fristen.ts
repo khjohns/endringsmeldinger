@@ -37,7 +37,9 @@ export const FRISTEN = haerdet({
     const kort = innsigelser.map((i) =>
       i.art === 'varsel'
         ? i.hjemmel === '33.6.2'
-          ? 'svaret på forespørselen kom i tide'
+          ? i.mener === 'mangler'
+            ? 'innsigelsen om manglende svar ikke fører frem'
+            : 'svaret på forespørselen kom i tide'
           : medHjemmel
             ? `varselet etter ${punkt(i.hjemmel)} kom i tide`
             : 'varselet kom i tide'

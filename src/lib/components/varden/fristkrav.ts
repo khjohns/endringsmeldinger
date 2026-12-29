@@ -12,9 +12,9 @@ import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { fristeneIKravetStrider, fristnoekkel } from '#lib/kjernesak/fristsvar.ts';
 import { heleDager } from './fristsvar';
 import { definert } from './kommandoer';
-import { dagensDato, FRISTKRAV, KORRIGERING, VARSELRETTING } from './tekster';
+import { dagensDato, FORESPORSELEN, FRISTKRAV, KORRIGERING, VARSELRETTING } from './tekster';
 import type { Mangel } from './mangler';
-import type { Krav } from '#kjerne/typer.ts';
+import type { Krav, Foresporselshenvisning } from '#kjerne/typer.ts';
 import type { Kravgrunnlag, Utkastpost } from './oppdatertkrav';
 
 /** Én frist i kravet, som TE har fylt den ut. */
@@ -41,6 +41,8 @@ export interface Fristkravvalg extends Kravgrunnlag {
    * `null` før TE har valgt (#3338).
    */
   bokstav: 'a' | 'b' | null;
+  /** Ubesvart før valget, null for nei og en liste for ja. */
+  svarerPaa?: Foresporselshenvisning[] | null;
   /** Bare endringene fra forrige krav. «true» følger dokumentdatoen, en skrevet dato står fast og «null» velger bort varselet. */
   dokumentvarsler?: Record<string, string | true | null>;
   nyttVarsel?: boolean;
@@ -114,6 +116,7 @@ const utfyllingen = (v: Fristkravvalg) =>
     v.dokumentvarsler,
     v.nyttVarsel,
     v.bokstav,
+    v.svarerPaa === undefined ? 'ubesvart' : v.svarerPaa,
     v.begrunnelse,
     v.grunnB,
     v.forbehold,
@@ -142,12 +145,11 @@ const fristen = (p: Fristpostvalg): Record<string, unknown> =>
  */
 export function fristkravet(
   v: Fristkravvalg,
-  foresporsel: string | null = null,
   dokumenter: readonly Dokumentvarsel[] = []
 ): Record<string, unknown> {
   if (v.hva === 'varsel') return { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] };
-  if (foresporsel && v.bokstav === 'b')
-    return { type: 'foresporselssvar', gjelder: foresporsel, utdypning: v.grunnB };
+  if (v.svarerPaa && v.bokstav === 'b')
+    return { type: 'foresporselssvar', svarer_paa: v.svarerPaa, utdypning: v.grunnB };
   const viserTil = v.nyttVarsel ? [...dokumenter, { kravet: true }] : dokumenter;
   const trekker = v.frister.filter((p) => p.trukket && p.id).map((p) => p.id!);
   return definert({
@@ -155,6 +157,7 @@ export function fristkravet(
     spor: 'frist',
     innhold: definert({
       frister: fristene(v).map(fristen),
+      svarer_paa: v.svarerPaa?.length && v.bokstav === 'a' ? v.svarerPaa : undefined,
       viser_til: viserTil.length ? viserTil : undefined,
       trekker: trekker.length ? trekker : undefined,
     }),
@@ -171,7 +174,7 @@ export function manglerIFristkravet(
   v: Fristkravvalg,
   prefiks: string,
   navnet: (p: Fristpostvalg) => string,
-  foresporsel: string | null = null,
+  foresporsel: 'velg' | 'endret' | null = null,
   strid: ReturnType<typeof fristeneIKravetStrider> = null,
   dokumenter: readonly Dokumentvarsel[] = []
 ): Mangel[] {
@@ -184,11 +187,16 @@ export function manglerIFristkravet(
       post: post ?? null,
     });
   if (v.hva === 'varsel') return ut;
-  if (foresporsel && v.bokstav === null) {
+  if (foresporsel === 'endret' || (foresporsel && v.svarerPaa === undefined)) {
+    legg('svarer', foresporsel === 'endret' ? FORESPORSELEN.endret : FRISTKRAV.manglerSvar);
+    return ut;
+  }
+  if (v.svarerPaa && !v.svarerPaa.length) legg('foresporsler', FORESPORSELEN.manglerValg);
+  if (v.svarerPaa && v.bokstav === null) {
     legg('bokstav', FRISTKRAV.manglerKanBeregne);
     return ut;
   }
-  if (foresporsel && v.bokstav === 'b') {
+  if (v.svarerPaa && v.bokstav === 'b') {
     if (!v.grunnB.trim()) legg('grunn-b', FRISTKRAV.manglerGrunnB);
     return ut;
   }

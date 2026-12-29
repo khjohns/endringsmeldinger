@@ -152,3 +152,59 @@ describe('BF-20. Varslene i et lagret utkast på 20 dager', () => {
     expect(krav.viser_til.map((v) => v.id)).toEqual([varsel]);
   });
 });
+
+it('A3. TE velger punkt 2 etter 34.1.2 og beholder kilden i utkast, retting og revisjon', async () => {
+  const p = { ...punkt, hjemmel: '34.1.2', spor: 'vederlag' } as const;
+  const journal = medEposten(medGrunnlag, 'BH', [p, p]);
+  const { u, valg } = await aapne(journal);
+  const d = u.dokumentene[0]!;
+  const kilde = d.innhold[1]!.varsel_id!;
+  const foerste = () => screen.getByRole('checkbox', { name: /punkt\s1 i .*e-post/i });
+  const andre = () => screen.getByRole('checkbox', { name: /punkt\s2 i .*e-post/i });
+  expect(foerste()).not.toBeChecked();
+  expect(andre()).not.toBeChecked();
+  expect(andre()).toHaveAccessibleName(/Varsel om vederlagsjustering/);
+  await skriv(screen.getByLabelText('Navnet i kontrakten'), 'Sluttfristen');
+  await skriv(screen.getByLabelText('Antall dager du krever'), '20');
+  await skriv(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Pelingen tar 20 dager.');
+  await fireEvent.click(andre());
+  expect(screen.getByLabelText(dato)).toHaveAccessibleDescription(/punkt\s2 i/i);
+  await skriv(screen.getByLabelText(dato), '2026-10-04');
+  lager().lagre([{ id: 'krav', art: 'fristkrav', spor: 'frist', gjelder: '', valg }]);
+  cleanup();
+  const [lest] = lager().les();
+  if (!lest?.forstaatt || !lest.utkast.valg) expect.fail('Utkastet kunne ikke leses');
+  expect(lest.utkast.valg.dokumentvarsler).toEqual({ [kilde]: '2026-10-04' });
+  const lastet = await aapne(journal, lest.utkast.valg);
+  expect(foerste()).not.toBeChecked();
+  expect(andre()).toBeChecked();
+  expect(screen.getByLabelText(dato)).toHaveValue('2026-10-04');
+  expect(screen.getByText(/Gitt i punkt\s2 i .*4\. oktober/)).toBeVisible();
+  const { kommando, tekst } = await lastet.seBrevet();
+  expect(tekst).toContain('punkt 2 i totalentreprenørens e-post av 4. oktober 2026');
+  expect(tekst).not.toContain('punkt 1 i ');
+  const sendt = skrevet(journal, 'TE', kommando);
+  const [krav] = sendt.at(-1)!.data.krav as { viser_til: { id: string }[] }[];
+  const id = krav!.viser_til[0]!.id;
+  expect(id).not.toBe(kilde);
+  const rettet = skrevet(sendt, 'TE', {
+    type: 'retting_av_varseldato',
+    varsel: id,
+    til: '2026-10-03',
+  });
+  cleanup();
+  const neste = await aapne(rettet);
+  expect(foerste()).not.toBeChecked();
+  expect(andre()).toBeChecked();
+  expect(andre()).toHaveAccessibleName(/3\. oktober 2026/);
+  expect(screen.queryByLabelText(dato)).toBeNull();
+  await skriv(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Fortsatt 20 dager.');
+  const revisjon = await neste.seBrevet();
+  expect(revisjon.kommando).toMatchObject({
+    innhold: { viser_til: [{ dokument: d.id, varsel: kilde, dato: '2026-10-03' }] },
+  });
+  expect(revisjon.krav.viser_til).toEqual([
+    { id, hjemmel: '33.4', henvisning: { dokument: d.id, element: kilde, dato: '2026-10-03' } },
+  ]);
+  expect(revisjon.tekst).toContain('punkt 2 i totalentreprenørens e-post av 3. oktober 2026');
+});

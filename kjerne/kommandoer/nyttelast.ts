@@ -108,6 +108,22 @@ const NYTTELAST: Record<Spor, Sporsnyttelast> = {
 /** Nyttelastkontrollen i sporet (`iSporet`). */
 const nyttelastI = (spor: Spor): Sporsnyttelast => iSporet(NYTTELAST, spor);
 
+/** Kommandoen og fullmakten skal bygge på de samme valgene i svaret (C5).
+ * Også byggherren kan vise til en forespørsel som ikke står i fristkravet. */
+export function utregningForSvarutkast(s: Svarutkast, krav: Krav, u: Utledning, regler: Regelsett) {
+  return regnUtSvar(
+    s.spor,
+    s.vurderinger,
+    {
+      krav,
+      paaberopelse: erKravspor(s.spor) ? u.spor.forhold.gjeldendeKrav : null,
+      foresporsel:
+        s.spor === 'frist' ? foresporselForFristsvar(u, s.vurderinger.foresporsler, krav) : null,
+    },
+    regler
+  );
+}
+
 /**
  * MM-U34 punkt 4, 6 og 7: også en revisjon som senker det byggherren har godkjent, en
  * påberopelse etter et «i tide» og et avslag etter et frafall godtas. Løsningen avgjør
@@ -152,17 +168,7 @@ function kontrollerSvar(
     return avvis('VURDERING_UTENFOR_KJERNEN', `Kjernen kan ikke lagre vurderingen: ${utenfor}.`);
   let server: Record<string, unknown>;
   try {
-    server = regnUtSvar(
-      s.spor,
-      s.vurderinger,
-      {
-        krav,
-        paaberopelse,
-        foresporsel:
-          s.spor === 'frist' ? foresporselForFristsvar(u, s.vurderinger.foresporsler, krav) : null,
-      },
-      regler
-    );
+    server = utregningForSvarutkast(s, krav, u, regler);
   } catch (feil) {
     // #550: et beløp som ikke er et tall, er en ugyldig vurdering, ikke en feil på serveren.
     if (feil instanceof UgyldigVurdering || feil instanceof UgyldigBeloep)

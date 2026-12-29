@@ -14,3 +14,5 @@ export { laastMedOppbygning } from '../format/brevet.ts';
 export { kroner } from '../frosset/tekst.ts';
 export { VEDERLAGET_I_BLANKETTEN } from '../spor/vederlag/ordlyd.ts';
 export { innsigelseneIGodtakelsen, oppgjoerstekst } from '../spor/vederlag/tekst.ts';
+export { OMTALEN } from '../frosset/ordlyd.ts';
+export { FRISTEN_I_BLANKETTEN } from '../spor/frist/ordlyd.ts';

@@ -1,8 +1,8 @@
-import { kroner } from '#kjerne/frosset/tekst.ts';
+import { kroner, dager } from '#kjerne/frosset/tekst.ts';
 import type { Brevref } from '../lesing';
-import { I_EN_NY_SAK, brevref } from './felles';
+import { I_EN_NY_SAK, brevref, brevrefStor } from './felles';
 import { FEILET_VED_VARSELET, innsigelsesordene } from './svaret';
-import { dato, punkt, haerdet } from './format';
+import { dato, kl, punkt, haerdet } from './format';
 import type { MenerOmVarselet, Spor } from '#kjerne/typer.ts';
 
 /**
@@ -88,7 +88,26 @@ export const FORESPORSELEN = haerdet({
   /** Når kjernen ikke kan lage forespørselen og ikke sier hvorfor. */
   kanIkkeLages: 'Forespørselen kan ikke lages nå.',
   svar: 'Totalentreprenøren skal svare uten ugrunnet opphold, med antall dager og begrunnelsen for dem, eller begrunne hvorfor grunnlaget for å beregne kravet ikke foreligger (punkt 33.6.2 annet ledd).',
-  bareEn: 'Du kan ikke sende en ny forespørsel herfra etter denne.',
+  sendt: (b: Brevref, sendt: string, registrert: string, levert?: string | null) =>
+    `${brevrefStor(b)}. Sendt ${dato(sendt)} ${kl(registrert)}.` +
+    (levert ? ` Levert til Catenda ${dato(levert)} ${kl(levert)}.` : ''),
+  utenDager: (d: string) => `Totalentreprenøren svarte uten dager ${dato(d)}.`,
+  medDager: (svar: boolean, antall: number, frist: string | undefined, d: string) =>
+    `Totalentreprenøren ${svar ? 'svarte på forespørselen og krevde' : 'krevde'} ${dager(antall)}${frist ? ' for ' + frist : ''} ${dato(d)}.`,
+  gjelder: 'Hva gjelder forespørselen?',
+  mangler: 'Skriv hva forespørselen gjelder.',
+  velg: 'Hvilke forespørsler gjelder svaret?',
+  manglerValg: 'Velg forespørselen eller forespørslene svaret gjelder.',
+  fjernValget: 'Fjern det gamle valget',
+  endret: 'En valgt forespørsel er endret eller kan ikke lenger velges. Velg på nytt.',
+  mottak:
+    'Partene vurderer når totalentreprenøren mottok forespørselen og om innsigelsen fører frem.',
+  senere: 'Skriv i begrunnelsen hvis totalentreprenøren mottok forespørselen senere.',
+  tredje:
+    'Totalentreprenøren må svare uten ugrunnet opphold etter mottak. Kravet tapes hvis totalentreprenøren verken angir og begrunner antall dager eller begrunner hvorfor dagene ikke kan beregnes (punkt 33.6.2 tredje ledd).',
+  dokument: 'Partene vurderer om dokumentet oppfyller kravet til brev.',
+  visBrev: 'Se brevet før sending',
+  avbryt: 'Avbryt',
 });
 
 export const STILLING = haerdet({

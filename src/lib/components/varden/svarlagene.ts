@@ -96,9 +96,10 @@ export function varselbrevVedSvaret(
   );
   if (treff.length !== 1) return null;
   const v = treff[0]!;
-  const sted = kjentKravvarsel(u, v.varselId ?? v.varsel)?.sted ?? u.elementer[v.varsel]?.hendelse;
+  const kjent = kjentKravvarsel(u, v.varselId ?? v.varsel);
+  const sted = kjent?.sted ?? u.elementer[v.varsel]?.hendelse;
   const b = alle.find((b) => b.id === sted);
-  return b && v.sendt ? brevetMedDatoen(b, v.sendt) : (b ?? null);
+  return b && v.sendt ? brevetMedDatoen(b, v.sendt, kjent?.punktnavn) : (b ?? null);
 }
 
 /**

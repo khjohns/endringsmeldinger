@@ -17,8 +17,9 @@
   import { betegnelsen, hindringenEtter, innholdIFristen } from '#kjerne/spor/frist/format.ts';
   import { svarpunkteneIFristen, svarpunktetIFristen } from '#kjerne/spor/frist/tekst.ts';
   import {
-    begrunnelsenKanAvvisesSomSvar,
+    svareneTil,
     foresporselenISvaret,
+    foresporselsvalg,
     fristpunktForSpoersmaal,
     fristspoersmaalForPunkt,
   } from '#lib/kjernesak/fristsvar.ts';
@@ -51,6 +52,9 @@
   import Spoersmaal from './Spoersmaal.svelte';
   import Svarskjema from './Svarskjema.svelte';
   import Linjefelt from './Linjefelt.svelte';
+  import { endreValg, ugyldigValg, valgliste, veiledning } from './foresporsler';
+  import { FORESPORSELEN } from './tekster';
+  import Avkrysninger from './Avkrysninger.svelte';
   import Valg from './Valg.svelte';
   import Varseldatoer from './Varseldatoer.svelte';
   import {
@@ -126,27 +130,39 @@
     )
   );
   const flere = $derived(frister.length > 1);
-  // VS-U17, VS-U29: svaret tar stilling til forespørselen når kjernen leser en.
-  const foresporselen = $derived(foresporselenISvaret(u) !== null);
-  // VS-U95: bare i svaret på det første kravet etter begrunnelsen etter § 33.6.2 annet ledd b.
-  const ikkeSvarKanVelges = $derived(begrunnelsenKanAvvisesSomSvar(u, krav));
-  const begrunnelsesbrevet = $derived.by(() => {
-    const f = foresporselenISvaret(u);
-    return ikkeSvarKanVelges && f ? brevMedUtsagn(u, f.gjelder) : null;
-  });
+  const kilder = $derived(foresporselsvalg(u));
+  const endretValg = $derived(ugyldigValg(u, kilder, valg.foresporsler));
+  const valgte = $derived(endretValg ? [] : (valg.foresporsler ?? []));
+  const relasjon = $derived(foresporselenISvaret(u, valgte.length ? valgte : undefined));
+  const ikkeSvarKanVelges = $derived(relasjon?.art === 'begrunnelse');
+  const begrunnelsesbrevene = $derived(
+    relasjon?.art === 'begrunnelse'
+      ? [...svareneTil(u.spor.frist.foresporsler, relasjon.foresporsler)].flatMap((id) => {
+          const b = id && brevMedUtsagn(u, id);
+          return b ? [b] : [];
+        })
+      : []
+  );
   $effect.pre(() => {
     if (!ikkeSvarKanVelges) valg.begrunnelseIkkeSvar = false;
   });
-  type Foresporselsvalg = boolean | 'ikke_svar';
+  type Foresporselsvalg = boolean | 'ikke_svar' | 'mangler';
   const foresporselsvalget = (): Foresporselsvalg | null =>
-    valg.begrunnelseIkkeSvar ? 'ikke_svar' : foresporselITide;
+    valg.begrunnelseIkkeSvar
+      ? 'ikke_svar'
+      : foresporselITide === false && menerOmSvaret === 'mangler'
+        ? 'mangler'
+        : foresporselITide;
   function velgForesporselen(v: Foresporselsvalg | null) {
     valg.begrunnelseIkkeSvar = v === 'ikke_svar';
-    valg.foresporselITide = v === 'ikke_svar' ? null : v;
+    valg.menerOmSvaret = v === 'mangler' ? 'mangler' : v === false ? 'for_sent' : undefined;
+    valg.foresporselITide = v === 'ikke_svar' ? null : v === 'mangler' ? false : v;
   }
+  let endreInnsigelsen = $state(false);
   const foresporselsvarene = [
     { verdi: true, tekst: FRISTSVAR.foresporselITide },
     { verdi: false, tekst: FRISTSVAR.foresporselForSent },
+    { verdi: 'mangler' as const, tekst: FRISTSVAR.svarMangler },
   ];
   // Vilkåret i spørsmålet og virkningen i nei-svaret (#3018).
   const svarOmHindringen = [
@@ -162,7 +178,13 @@
     { verdi: 'deler' as const, tekst: FRISTSVAR.noen },
     { verdi: 'avslaatt' as const, tekst: FRISTSVAR.ingen },
   ];
-  const innsigelsene = $derived(innsigelseneISkjemaet(u, 'frist'));
+  // En innsigelse mot én forespørsel skal ikke fylle ut svaret på en annen.
+  const tidligere = $derived(innsigelseneISkjemaet(u, 'frist'));
+  const innsigelsene = $derived(
+    tidligere.filter(
+      (i) => i.hjemmel !== '33.6.2' || !valgte.length || valgte.some((h) => h.element === i.gjelder)
+    )
+  );
   $effect.pre(() => {
     foelgVarselspoersmaalet(
       valg,
@@ -172,10 +194,10 @@
     foelgVarselspoersmaalet(
       valg,
       innsigelsespoersmaalet(
-        foresporselenISvaret(u)?.gjelder ?? undefined,
+        JSON.stringify([krav.id, relasjon?.gjelder, valgte]),
         innsigelseneVed(innsigelsene, '33.6.2')
       ),
-      { foresporselITide: null },
+      { foresporselITide: null, begrunnelseIkkeSvar: false, menerOmSvaret: undefined },
       'foresporselspoersmaal'
     );
     foelgVarselspoersmaalet(
@@ -193,11 +215,19 @@
   });
   const varselITide = $derived(varslene['33.4'].iTide);
   const foresporselITide = $derived(valg.begrunnelseIkkeSvar ? null : varslene['33.6.2'].iTide);
+  const tidligereMening = $derived(
+    varslene['33.6.2'].innsigelsene.find((i) => i.utfall === 'staar')?.omtale?.mener
+  );
+  const menerOmSvaret = $derived(
+    valg.menerOmSvaret ?? (valg.foresporselITide === null ? tidligereMening : undefined)
+  );
   const spesifisertITide = $derived(varslene['33.6.1'].iTide);
   /** Det svaret gjør med innsigelsen etter § 33.6.2 der spørsmålet også har svaret «Ikke et svar». */
   const svaretPaaInnsigelsen = $derived.by(() => {
     if (!gjentarInnsigelsen(varslene['33.6.2'].innsigelsene)) return undefined;
     if (foresporselITide === null) return '';
+    if (!foresporselITide && (menerOmSvaret ?? 'for_sent') !== (tidligereMening ?? 'for_sent'))
+      return '';
     return foresporselITide ? SKJEMA.girOppInnsigelsen : SKJEMA.gjentarInnsigelsen;
   });
   const hindringPunkt = $derived(hindringenEtter(u.spor.forhold.gjeldendeKrav));
@@ -224,6 +254,8 @@
       {
         varselITide,
         foresporselITide,
+        foresporsler: valgte,
+        menerOmSvaret,
         begrunnelseIkkeSvar: valg.begrunnelseIkkeSvar,
         hindret: valg.hindret,
         spesifisertITide,
@@ -401,7 +433,13 @@
           ? [FRISTSVAR.begrunnelseIkkeSvar]
           : foresporselITide === null
             ? []
-            : [foresporselITide ? FRISTSVAR.foresporselITide : FRISTSVAR.foresporselForSent];
+            : [
+                foresporselITide
+                  ? FRISTSVAR.foresporselITide
+                  : menerOmSvaret === 'mangler'
+                    ? FRISTSVAR.svarMangler
+                    : FRISTSVAR.foresporselForSent,
+              ];
       case 'hindring':
         return valg.hindret === null
           ? []
@@ -533,6 +571,15 @@
         tekst: ubesvart(lagene, 'frist_varsel_ok') ? SKJEMA.manglerUtenOpphold : null,
       },
       {
+        felt: 'foresporsler',
+        post: null,
+        tekst: endretValg
+          ? FORESPORSELEN.endret
+          : !valgte.length && (relasjon || foresporselITide !== null || valg.begrunnelseIkkeSvar)
+            ? FORESPORSELEN.manglerValg
+            : null,
+      },
+      {
         felt: 'foresporsel',
         post: null,
         tekst: ubesvart(lagene, 'foresporsel_svar_ok') ? FRISTSVAR.manglerForesporsel : null,
@@ -586,7 +633,7 @@
   {:else if f.innsigelse === '33.4'}
     <a href={`#${uid}-varsel`}>{innsigelsenOmVarselet('33.4')}</a>
   {:else if f.innsigelse === '33.6.2'}
-    <a href={`#${uid}-foresporsel`}>{FRISTSVAR.innsigelsenForesporsel}</a>
+    <a href={`#${uid}-foresporsel`}>{FRISTSVAR.innsigelsenForesporsel(menerOmSvaret)}</a>
   {:else if f.innsigelse === 'hindring'}
     <a href={`#${uid}-hindret`}>{FRISTSVAR.standpunktetHindring}</a>
   {:else if spesifiseringen}
@@ -607,7 +654,14 @@
   medTekstene={(punktene) =>
     somNyttSvar(
       fristsvaret(
-        { ...valg, varselITide, foresporselITide, spesifisertITide },
+        {
+          ...valg,
+          foresporsler: valgte,
+          varselITide,
+          foresporselITide,
+          menerOmSvaret,
+          spesifisertITide,
+        },
         u,
         kjernesak.regler,
         punktene
@@ -730,7 +784,7 @@
       </Spoersmaal>
     {/snippet}
     {#snippet foresporselsseksjonen()}
-      {#if foresporselen}
+      {#if kilder.length || endretValg}
         {@const h = tittelFor('33.6.2')}
         <Spoersmaal
           id={`${uid}-sp-foresporsel`}
@@ -738,6 +792,25 @@
           tittel={h.tittel}
           hjemmel={h.hjemmel}
         >
+          <Avkrysninger
+            id={`${uid}-foresporsler`}
+            spoersmaal={FORESPORSELEN.velg}
+            valg={valgliste(u, kjernesak, kilder)}
+            stablet
+            erValgt={(id) => valgte.some((h) => h.element === id)}
+            onendre={(id, paa) => (valg.foresporsler = endreValg(kilder, valgte, id, paa))}
+            feil={endretValg ? FORESPORSELEN.endret : feil(`${uid}-foresporsler`)}
+          />
+          {#if endretValg}<Knapp
+              variant="lenke"
+              onclick={() => {
+                valg.foresporsler = [];
+                velgForesporselen(null);
+              }}>{FORESPORSELEN.fjernValget}</Knapp
+            >{/if}
+          {#each veiledning(kilder.some((k) => k.kilde === 'dokument')) as linje (linje)}
+            <p class="dempet">{linje}</p>
+          {/each}
           <Gjelderhvis
             id={`${uid}-foresporsel-forutsetninger`}
             liste={foresporselslagene}
@@ -746,45 +819,59 @@
           {@const foresporselBeskrevetAv = foresporselslagene.length
             ? `${uid}-foresporsel-forutsetninger`
             : undefined}
-          <!-- Med «Ikke et svar» er det fire svar, og ett er langt, så de står under hverandre. -->
+          <TidligereInnsigelse
+            id={`${uid}-foresporsel-standpunkt`}
+            innsigelsene={varslene['33.6.2'].innsigelsene}
+            svaret={svaretPaaInnsigelsen}
+          />
+          {@const beskrivelse =
+            [
+              varslene['33.6.2'].innsigelsene.length ? `${uid}-foresporsel-standpunkt` : undefined,
+              foresporselBeskrevetAv,
+            ]
+              .filter(Boolean)
+              .join(' ') || undefined}
           {#if ikkeSvarKanVelges}
-            <TidligereInnsigelse
-              id={`${uid}-foresporsel-standpunkt`}
-              innsigelsene={varslene['33.6.2'].innsigelsene}
-              svaret={svaretPaaInnsigelsen}
-            />
             <Valg
               navn={`${uid}-foresporsel`}
               spoersmaal={FRISTSVAR.begrunnelseSpoersmaal}
-              beskrevetAv={[
-                varslene['33.6.2'].innsigelsene.length
-                  ? `${uid}-foresporsel-standpunkt`
-                  : undefined,
-                foresporselBeskrevetAv,
-              ]
-                .filter(Boolean)
-                .join(' ') || undefined}
+              beskrevetAv={beskrivelse}
               valg={[
                 ...foresporselsvarene,
                 {
                   verdi: 'ikke_svar' as const,
                   tekst: FRISTSVAR.begrunnelseIkkeSvar,
-                  forklaring: FRISTSVAR.begrunnelseIkkeSvarForklaring(begrunnelsesbrevet),
+                  forklaring: FRISTSVAR.begrunnelseIkkeSvarForklaring(begrunnelsesbrevene),
                 },
               ]}
               bind:verdi={foresporselsvalget, velgForesporselen}
               feil={feil(`${uid}-foresporsel`)}
               stablet
             />
+          {:else if gjentarInnsigelsen(varslene['33.6.2'].innsigelsene) && !endreInnsigelsen}
+            <div id={`${uid}-foresporsel`}>
+              <Knapp
+                variant="lenke"
+                aria-describedby={beskrivelse}
+                onclick={() => {
+                  valg.foresporselITide = foresporselITide ? null : true;
+                }}
+              >
+                {foresporselITide ? SKJEMA.gjentaInnsigelsenKnapp : SKJEMA.girOppInnsigelsenKnapp}
+              </Knapp>
+              <Knapp
+                variant="lenke"
+                aria-describedby={beskrivelse}
+                onclick={() => (endreInnsigelsen = true)}>{FRISTSVAR.endreInnsigelsen}</Knapp
+              >
+            </div>
           {:else}
-            <Kortsvar
+            <Knapperad
               navn={`${uid}-foresporsel`}
               spoersmaal={FRISTSVAR.foresporselSpoersmaal}
-              beskrevetAv={foresporselBeskrevetAv}
+              beskrevetAv={beskrivelse}
               valg={foresporselsvarene}
-              bind:verdi={valg.foresporselITide}
-              innsigelsene={varslene['33.6.2'].innsigelsene}
-              overskrift={`${uid}-sp-foresporsel`}
+              bind:verdi={foresporselsvalget, velgForesporselen}
               feil={feil(`${uid}-foresporsel`)}
             />
           {/if}

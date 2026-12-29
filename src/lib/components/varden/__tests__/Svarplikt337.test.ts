@@ -36,6 +36,7 @@ function begrunnelsen() {
     'BH',
     {
       type: 'foresporsel',
+      gjelder: 'Hvor mange dager tar pelingen?',
       spor: 'frist',
       hjemmel: '33.6.2',
     },
@@ -47,7 +48,13 @@ function begrunnelsen() {
     f,
     {
       type: 'foresporselssvar',
-      gjelder: fristen(f).foresporsler[0]!.foresporsel,
+      svarer_paa: [
+        {
+          hendelse: f.at(-1)!.event_id,
+          element: fristen(f).foresporsler[0]!.foresporsel,
+          dato: '2026-10-17',
+        },
+      ],
       utdypning: 'Vi venter på tegningene og vet ennå ikke hvor lang tid pelingen vil ta.',
     },
     '2026-10-18'

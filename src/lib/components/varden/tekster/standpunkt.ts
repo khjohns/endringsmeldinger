@@ -139,7 +139,10 @@ function standpunkttekstMedVanligeMellomrom(
       if (s.hjemmel === '33.6.2')
         return s.iTide
           ? sier('har', `ingen innsigelse mot svaret på forespørselen etter punkt 33.6.2`)
-          : sier('gjør', `gjeldende at svaret på forespørselen etter punkt 33.6.2 kom for sent`);
+          : sier(
+              'gjør',
+              `gjeldende at svaret på forespørselen etter punkt 33.6.2 ${FEILET_VED_VARSELET[s.mener ?? 'for_sent']}`
+            );
       return s.iTide
         ? sier('har', `ingen innsigelse mot varselet etter ${punkt(s.hjemmel)}${forPosten}`)
         : sier(
