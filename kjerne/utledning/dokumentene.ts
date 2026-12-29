@@ -3,8 +3,10 @@
  * (OV-U150 punkt 2, OV-U17, OV-U18, OV-U130 til OV-U134). Utfallet leser dem ikke.
  */
 
+import { innholdIFristen } from '../spor/frist/format.ts';
 import { avvikIKildene } from '../format/blanketten.ts';
-import type { Dokument, Domenehendelse, LagtTil, Part, VarselIPaaberopelsen } from '../typer.ts';
+import type { VarselMedSted } from '../format/varselendringer.ts';
+import type { Dokument, Domenehendelse, LagtTil, Part } from '../typer.ts';
 import { vederlagsvarsleneI } from '../spor/vederlag/format.ts';
 import type { DokumentISaken, SammeKorrespondanse, Utledning } from './typer.ts';
 
@@ -19,16 +21,21 @@ export const harSagtNoe = (d: Pick<LagtTil, 'innhold'>, part: Part): boolean =>
   d.innhold.some((p) => p.avsender === part);
 
 /**
- * Dokumentet har varselet påberopelsen eller vederlagskravet viser til, fra totalentreprenøren (VS-U146 punkt 10). Datoen sammenlignes
+ * Dokumentet har varselet kravet viser til, fra totalentreprenøren (VS-U146 punkt 10). Datoen sammenlignes
  * ikke: den er totalentreprenørens egen, og den står når dokumentet rettes (OV-U150 punkt 2).
  */
 export const varseletIDokumentet = (
-  { id, henvisning }: Pick<VarselIPaaberopelsen, 'id' | 'henvisning'>,
+  { id, henvisning, hjemmel }: VarselMedSted,
   d: Dokument | LagtTil | undefined
 ): boolean =>
   d !== undefined &&
   'innhold' in d &&
-  d.innhold.some((p) => p.avsender === 'TE' && p.varsel_id === (henvisning.element ?? id));
+  d.innhold.some(
+    (p) =>
+      p.avsender === 'TE' &&
+      p.varsel_id === (henvisning.element ?? id) &&
+      (hjemmel !== '33.4' || p.hjemmel === hjemmel)
+  );
 
 /**
  * Varslene om forholdet i påberopelsene, innleggene og henvisningene i brevene, også i blanketten (#3168), som kan gjelde et dokument, og ikke gjelder noe som finnes før
@@ -48,13 +55,14 @@ export function avvikIHenvisningene(
     const bytter = h.dokument.utsagn.flatMap((x) => (x.art === 'bytte_av_varsel' ? x.til : []));
     for (const v of [
       ...h.dokument.krav.flatMap((k) => k.varsler ?? []),
+      ...h.dokument.krav.flatMap((k) => (k.spor === 'frist' ? innholdIFristen(k).viser_til : [])),
       ...bytter,
       ...vederlagsvarsleneI(h.dokument),
     ])
       if ('dokument' in v.henvisning && !varseletIDokumentet(v, foer.get(v.henvisning.dokument)))
         feil.push({
           hendelse: h.id,
-          grunn: `${v.hjemmel === '32.2' ? 'påberopelsen' : 'vederlagskravet'} viser til varselet ${v.id}, som ikke står i et dokument før den`,
+          grunn: `${v.hjemmel === '32.2' ? 'påberopelsen' : v.hjemmel === '33.4' ? 'fristkravet' : 'vederlagskravet'} viser til varselet ${v.id}, som ikke står i et dokument før den`,
         });
     for (const x of h.dokument.utsagn) {
       if (x.art === 'innlegg' && !foer.has(x.gjelder))

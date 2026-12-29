@@ -92,7 +92,6 @@ import {
   varselIdEtter3412,
   varsleneEtter3412,
   varsleneForVederlagskravet,
-  varseletFoerBrevet,
 } from '../utledning/varslene.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import type { Kjerne } from '../versjon.ts';
@@ -352,7 +351,7 @@ export interface Sporsskriving {
     innhold: Data,
     u: Utledning,
     kontekst: Pick<Kontekst, 'nyId' | 'kontraktsfrister'>,
-    brevet: { id: string; dato: string }
+    brevet: { id: string; dato: string; krav: string; bundne: Vedlegg[] }
   ): Data;
   /** Varslene kravet i brevet `brevet` bygger på, når kravet lagrer dem (VS-U146 punkt 9). */
   varsler?(
@@ -377,8 +376,6 @@ export interface Sporsskriving {
 function varsletFoer(d: Dokument, u: Utledning): Saken['varsletFoer'] {
   const ut: Saken['varsletFoer'] = {};
   const har = (spor: Spor) => d.krav.some((k) => k.spor === spor);
-  const etter334 = har('frist') ? varseletFoerBrevet(u, '33.4') : undefined;
-  if (etter334 !== undefined) ut['33.4'] = etter334;
   // Svaret gjelder akkurat denne kravversjonen, også etter et kort brev (VS-U163–164).
   const svar = d.svar.find((s) => s.spor === 'vederlag' && !svaretGjelderEtVarsel(s));
   const krav = svar && alleKravene(u, 'vederlag').find((k) => k.id === svar.gjelder);
@@ -523,7 +520,11 @@ function dokument(
             spor: k.spor,
             ...(forrige ? { erstatter: forrige.id } : {}),
             ...(foresporsel ? { gjelder: foresporsel.foresporsel } : {}),
-            ...iSporet(SKRIVING, k.spor).kravinnhold(k.innhold, u, kontekst, brevet),
+            ...iSporet(SKRIVING, k.spor).kravinnhold(k.innhold, u, kontekst, {
+              ...brevet,
+              krav: id,
+              bundne,
+            }),
             ...iSporet(SKRIVING, k.spor).varsler?.(k, u, brevet, nyId, kjerne.regler),
           },
         ],

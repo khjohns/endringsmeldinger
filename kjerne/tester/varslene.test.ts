@@ -619,7 +619,12 @@ describe('varselet etter § 33.4 sendt fra appen (VS-U15)', () => {
           spor: 'frist',
           dokument: 'brevet',
           erstatter: null,
-          innhold: { frister: [{ id: 'f1', navn: 'Sluttfristen', dager: 20 }] },
+          innhold: {
+            viser_til: [
+              { id: 'k', hjemmel: '33.4', henvisning: { hendelse: 'brevet', dato: '2026-10-05' } },
+            ],
+            frister: [{ id: 'f1', navn: 'Sluttfristen', dager: 20 }],
+          },
         },
       ],
       svar: [],

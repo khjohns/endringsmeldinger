@@ -167,20 +167,23 @@ export const dagerMaatteForstaa = (v: Svarvurdering, f: Dagvurdering): number | 
 export function standpunkterIFristen(
   v: Svarvurdering,
   krav: Krav,
-  varsel: () => string,
+  varsel: () => { gjelder: string; alle: string[] },
   foresporsel: Foresporselsrelasjon | null,
   nyId: () => string
 ): Record<string, unknown>[] {
   const ut: Record<string, unknown>[] = [];
-  // VS-U20, OV-U5, HF-U1: varselet før svaret.
-  if (typeof v.frist_varsel_ok === 'boolean')
+  // VS-U163 punkt 2 og 3: ett standpunkt til alle varslene i kravversjonen.
+  if (typeof v.frist_varsel_ok === 'boolean') {
+    const { gjelder, alle } = varsel();
     ut.push({
       id: nyId(),
       art: 'rettidighet',
-      gjelder: varsel(),
+      gjelder,
+      ...(v.frist_varsel_ok ? {} : { mot_varslene: alle }),
       hjemmel: HJEMMEL.frist,
       i_tide: v.frist_varsel_ok,
     });
+  }
   // VS-U17, VS-U29: svaret på forespørselen etter § 33.6.2, som kravet eller begrunnelsen.
   if (typeof v.foresporsel_svar_ok === 'boolean' && foresporsel)
     ut.push({
@@ -289,7 +292,7 @@ function regnUtFrist(
   const lagret = standpunkterIFristen(
     v,
     krav,
-    () => krav.id,
+    () => ({ gjelder: krav.id, alle: [krav.id] }),
     foresporsel,
     () => `utregning-${n++}`
   );

@@ -859,21 +859,12 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
   });
 
   it('HF-U1: en lest rad med et fristkrav uten henvisning til den ubesvarte forespørselen gjør saken ikke forstått', () => {
-    const krav = (gjelder?: string) => ({
-      krav: [
-        {
-          id: randomUUID(),
-          spor: 'frist',
-          frister: [{ id: 'f1', navn: 'Sluttfristen', dager: 20 }],
-          ...(gjelder ? { gjelder } : {}),
-        },
-      ],
-    });
-    const { s: kontroll, f } = medForesporsel();
-    kontroll.rad('TE', krav(f));
-    expect(kontroll.u().forstaatt, 'kontrollsak: kravet viser til forespørselen').toBe(true);
-    const { s } = medForesporsel();
-    s.rad('TE', krav());
+    const { s, f } = medForesporsel();
+    const rad = s.send('TE', FRISTKRAV);
+    const [krav] = rad.data.krav as Data[];
+    expect(krav.gjelder).toBe(f);
+    expect(s.u().forstaatt, 'kontrollsak: kravet viser til forespørselen').toBe(true);
+    delete krav.gjelder;
     expect(s.u().forstaatt).toBe(false);
     expect(s.u().begrensninger.map((b) => b.grunn)).toContain(
       'fristkravet viser ikke til forespørselen etter punkt 33.6.2 det svarer på'
@@ -881,23 +872,18 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
   });
 
   it('HF-U1: en lest rad med et fristkrav som viser til noe annet enn en ubesvart forespørsel, gjør saken ikke forstått', () => {
-    const krav = (gjelder: string) => ({
-      krav: [
-        {
-          id: randomUUID(),
-          spor: 'frist',
-          frister: [{ id: 'f1', navn: 'Sluttfristen', dager: 20 }],
-          gjelder,
-        },
-      ],
-    });
     const { s: annet } = medForesporsel();
-    annet.rad('TE', krav(annet.krav('forhold')));
+    const krav = (s: ReturnType<typeof sak>) => {
+      const rad = s.send('TE', FRISTKRAV);
+      expect(s.u().forstaatt).toBe(true);
+      return (rad.data.krav as Data[])[0]!;
+    };
+    krav(annet).gjelder = annet.krav('forhold');
     expect(annet.u().begrensninger.map((b) => b.grunn)).toContain(
       'fristkravet viser ikke til en forespørsel etter punkt 33.6.2 før kravet'
     );
     const { s: besvart, f } = medBegrunnelse();
-    besvart.rad('TE', krav(f));
+    krav(besvart).gjelder = f;
     expect(besvart.u().begrensninger.map((b) => b.grunn)).toContain(
       'fristkravet viser til en forespørsel etter punkt 33.6.2 som alt er besvart'
     );

@@ -34,6 +34,8 @@ import { alleKravene, sendtEtter } from './bortfallet.ts';
 import type { Utledning, Varselet, VarseletVedSvaret } from './typer.ts';
 import {
   foerstSendt,
+  foersteFristvarsel,
+  varsleneForFristkravet,
   varselIdIKravet,
   varseletFoerBrevet,
   varseletForSeg,
@@ -183,6 +185,7 @@ const standpunktetTil = (s: Svar, v: Varselet) => {
         x.hjemmel === v.hjemmel &&
         (x.gjelder === (v.post ?? v.varsel) ||
           x.hjemmel === '32.2' ||
+          (x.hjemmel === '33.4' && !s.bareVarselet) ||
           (x.hjemmel === '34.1.2' && !svaretGjelderEtVarsel(s)))
     );
   if (
@@ -546,12 +549,19 @@ function varsleneSvaretGjelder(
       const [foerste, ...andre] = varsleneForForholdssvaret(p, krav);
       return varselet('32.2', foerste, andre);
     }
-    case 'frist':
+    case 'frist': {
+      const alle = krav && !alene ? varsleneForFristkravet(p, krav) : [];
+      const foerste = foersteFristvarsel(alle);
       return [
-        ...varselet('33.4', alene?.hjemmel === '33.4' ? alene.id : varseletFoerBrevet(p, '33.4')),
+        ...varselet(
+          '33.4',
+          alene?.id ?? foerste?.id ?? varseletFoerBrevet(p, '33.4'),
+          alle.filter((v) => v !== foerste).map((v) => v.id)
+        ),
         ...varselet('33.6.2', foresporselForFristsvar(p)?.gjelder ?? undefined),
         ...varselet('33.6.1', krav?.id),
       ];
+    }
     case 'vederlag': {
       if (alene) return varselet(alene.hjemmel, alene.id);
       if (!krav) return varselet('34.1.2', varseletFoerBrevet(p, '34.1.2'));

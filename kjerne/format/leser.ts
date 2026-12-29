@@ -178,7 +178,7 @@ const SVARLESING: Record<Spor, Svarlesing> = {
 function varsleneIInnsigelsen(e: Data, sti: string) {
   const mot = 'mot_varslene' in e ? lesVarselIder(e.mot_varslene) : undefined;
   if (e.utpekt) {
-    if (!mot?.length || e.hjemmel === '34.1.2' || e.hjemmel === '32.2')
+    if (!mot?.length || e.hjemmel === '33.4' || e.hjemmel === '34.1.2' || e.hjemmel === '32.2')
       throw new Uforstaatt(`${sti}: bare en kravpost kan ha utpekte varsler`);
     return { motVarslene: mot };
   }
@@ -198,6 +198,7 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
   const utregning = (svar.utregning ?? {}) as Data;
   const lesing = SVARLESING[spor];
   let neste = 0;
+  const fulltFristsvar = spor === 'frist' && liste.some((v) => erObjekt(v) && v.art === 'dager');
   const fulltVederlagssvar =
     spor === 'vederlag' && liste.some((v) => erObjekt(v) && v.art === 'beloep');
   const ut = liste.map((v, i): Standpunkt => {
@@ -255,10 +256,13 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
           throw new Uforstaatt(`${stedet}: innsigelsen må si hva byggherren mener om varselet`);
         if (fulltVederlagssvar && (e.i_tide === false) !== 'mot_varslene' in e)
           throw new Uforstaatt(`${stedet}: bare en innsigelse skal angi varslene den gjelder`);
-        if ('mot_varslene' in e && !fulltVederlagssvar && spor !== 'forhold')
-          throw new Uforstaatt(
-            `${sti}: varslene innsigelsen gjelder, står bare i et svar på vederlagskravet`
-          );
+        if (
+          'mot_varslene' in e &&
+          !fulltVederlagssvar &&
+          spor !== 'forhold' &&
+          !(fulltFristsvar && e.hjemmel === '33.4' && e.i_tide === false)
+        )
+          throw new Uforstaatt(`${sti}: standpunktet kan ikke angi varslene innsigelsen gjelder`);
         return {
           id,
           art,

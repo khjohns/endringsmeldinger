@@ -596,6 +596,12 @@ export class Kjoering {
       foran.push(...lagtTil.hendelser);
     }
     if (foran.length) {
+      // varsel_sendt i kravet er et uttrykkelig valg av dokumentet som nettopp ble lagt til.
+      if (h.spor === 'frist' && typeof h.varsel_sendt === 'string') {
+        const dokument = `${h.navn}#varselbrevet`;
+        this.navngiDokumentet(dokument, foran[0]!);
+        h = { ...h, viser_til: [{ dokument, varsel: `${dokument}#varsel`, dato: h.varsel_sendt }] };
+      }
       vurdert = await this.vurder(h);
       utfall = vurdert.utfall;
       versjon = (await this.bane.journal()).at(-1)!.versjon;

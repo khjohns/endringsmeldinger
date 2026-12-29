@@ -164,7 +164,10 @@ export const byggherrenHarBedtOmTilbud = (u: Utledning, id: string | undefined):
 export function kravpostvarsleneISaken(u: Pick<Utledning, 'journal'>): Kravpostvarsel[] {
   return [...varseloppslag(brevene(u)).kjente.values()]
     .map((x) => x.varsel)
-    .filter((v): v is Kravpostvarsel => v.hjemmel !== '32.2' && v.hjemmel !== '34.1.2');
+    .filter(
+      (v): v is Kravpostvarsel =>
+        v.hjemmel !== '32.2' && v.hjemmel !== '33.4' && v.hjemmel !== '34.1.2'
+    );
 }
 
 /** Varslene etter § 34.1.2 vederlagskravene og de korte brevene viser til (VS-U164). */

@@ -12,9 +12,138 @@ import { lagForUtkastet, spoersmaalIVarselsvaret } from '../kommandoer/lag.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { standpunkterISvaret } from '../format/leser.ts';
 import { Uforstaatt } from '../format/skjema.ts';
-import { FRISTKRAV, laast, medFristen, PAABEROPELSE, sak, svar, type Data } from './brevsak.ts';
+import { varsleneForFristkravet } from '../utledning/varslene.ts';
+import { dokument, godta, paaberopt } from './omleggingsforloep.ts';
+import {
+  FRIST_FULLT,
+  FRISTKRAV,
+  laast,
+  medFristen,
+  PAABEROPELSE,
+  sak,
+  svar,
+  type Data,
+} from './brevsak.ts';
 import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
 import { innsigelsenMotFristvarselet } from './innsigelsestilfeller.ts';
+
+describe('varslene i hver kravversjon (VS-U163 punkt 2 og 3, MM-U50)', () => {
+  it('tidligere brev, valgt dokument og kravet selv står samlet også etter et senere fritt varsel', () => {
+    const s = paaberopt();
+    const epost = dokument(s, '33.4', '2026-09-29');
+    const varsle = () => {
+      const rad = s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
+      return {
+        id: (rad.data.utsagn as { id: string }[])[0]!.id,
+        hjemmel: '33.4',
+        henvisning: { hendelse: rad.event_id, dato: rad.tidsstempel.slice(0, 10) },
+      };
+    };
+    const a = varsle();
+    const b = varsle();
+    const rad = s.send('TE', {
+      ...FRISTKRAV,
+      innhold: { ...FRISTKRAV.innhold, viser_til: [epost, { kravet: true }] },
+    });
+    const krav = s.u().spor.frist.gjeldendeKrav!;
+    const kilder = [
+      a,
+      b,
+      {
+        id: epost.varsel,
+        hjemmel: '33.4',
+        henvisning: { dokument: epost.dokument, dato: epost.dato },
+      },
+      {
+        id: krav.id,
+        hjemmel: '33.4',
+        henvisning: { hendelse: rad.event_id, dato: rad.tidsstempel.slice(0, 10) },
+      },
+    ];
+    expect(varsleneForFristkravet(s.u(), krav)).toEqual(kilder);
+    const svart = s.send('BH', {
+      type: 'brev',
+      svar: [
+        svar(
+          'frist',
+          krav.id,
+          { ...FRIST_FULLT[0], dager: 10 },
+          { resultat: 'delvis_godkjent', godkjent_dager: 10 }
+        ),
+      ],
+    });
+    const foer = s.u();
+    const svaret = foer.spor.frist.gjeldendeSvar!;
+    const vedSvaret = foer.varsleneVedSvaret[svaret.id].filter((v) => v.hjemmel === '33.4');
+    expect(vedSvaret.map((v) => v.varsel)).toEqual(kilder.map((v) => v.id));
+    expect(vedSvaret.find((v) => v.varsel === epost.varsel)).toMatchObject({
+      kilde: 'dokument',
+      sendt: epost.dato,
+    });
+    const brev = structuredClone([rad.data, svart.data]);
+    const c = varsle();
+    expect(handlinger(s.u(), 'BH')).toContain('svare:' + c.id);
+    expect(varsleneForFristkravet(s.u(), krav)).toEqual(kilder);
+    s.send('TE', { type: 'retting_av_varseldato', varsel: epost.varsel, til: '2026-09-28' });
+    const etter = s.u();
+    expect(etter.forstaatt).toBe(true);
+    expect(
+      varsleneForFristkravet(etter, krav).find((v) => v.id === epost.varsel)?.henvisning.dato
+    ).toBe('2026-09-28');
+    expect(etter.varsleneVedSvaret[svaret.id]).toEqual(foer.varsleneVedSvaret[svaret.id]);
+    expect(etter.svar[svaret.id]).toEqual(foer.svar[svaret.id]);
+    expect([rad.data, svart.data]).toEqual(brev);
+    godta(s, 'frist');
+    expect(s.u().forstaatt).toBe(true);
+  });
+
+  it('neste versjon tar med det frie varselet og det tidligere selvvarselet', () => {
+    const s = paaberopt();
+    s.send('TE', FRISTKRAV);
+    const foer = s.u().spor.frist.gjeldendeKrav!;
+    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
+    const nytt = s.u().spor.frist.varsler['33.4']!;
+    s.send('TE', { ...FRISTKRAV, innhold: { frister: [{ navn: 'Sluttfristen', dager: 21 }] } });
+    const u = s.u();
+    expect(varsleneForFristkravet(u, foer).map((v) => v.id)).toEqual([foer.id]);
+    expect(varsleneForFristkravet(u, u.spor.frist.gjeldendeKrav!).map((v) => v.id)).toEqual([
+      foer.id,
+      nytt.id,
+    ]);
+  });
+
+  it('en innsigelse kan ikke utelate det andre varselet ved gjenlesing', () => {
+    const s = paaberopt();
+    const epost = dokument(s, '33.4', '2026-09-29');
+    s.send('TE', {
+      ...FRISTKRAV,
+      innhold: { ...FRISTKRAV.innhold, viser_til: [epost, { kravet: true }] },
+    });
+    const krav = s.krav('frist');
+    const rad = s.send('BH', {
+      type: 'brev',
+      svar: [
+        svar(
+          'frist',
+          krav,
+          { ...FRIST_FULLT[0], frist_varsel_ok: false },
+          { resultat: 'avslaatt', godkjent_dager: 0 }
+        ),
+      ],
+    });
+    const punkt = (rad.data.svar as { standpunkter: Data[] }[])[0]!.standpunkter.find(
+      (p) => p.hjemmel === '33.4'
+    )!;
+    expect(punkt).toMatchObject({ gjelder: epost.varsel, mot_varslene: [epost.varsel, krav] });
+    const tekst = laast(rad).join(' ').replaceAll('\u00a0', ' ');
+    expect(tekst).toContain('varslene i ');
+    expect(tekst).toContain('29. september 2026');
+    expect(tekst).toContain('brev 2 av 4. oktober 2026');
+    expect(s.u().forstaatt).toBe(true);
+    punkt.mot_varslene = [epost.varsel];
+    expect(s.u().forstaatt).toBe(false);
+  });
+});
 
 const brev2 = 'brev 2 av 3. oktober 2026';
 const brev3 = 'brev 3 av 4. oktober 2026';

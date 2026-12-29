@@ -7,6 +7,7 @@
 import { FRISTRESULTATER, type Fristresultat } from '../../regler/typer.ts';
 import {
   artfelt,
+  KALENDERDAG,
   ID,
   liste,
   objekt,
@@ -16,6 +17,7 @@ import {
   type Svarlesing,
 } from '../../format/skjema.ts';
 import type {
+  VarselOmFristen,
   Fristrad,
   Fristutregning,
   Hjemmel,
@@ -116,6 +118,27 @@ function fristIKravet(lagret: boolean): Skjema {
   };
 }
 
+const DOKUMENT = { dokument: ID, dato: KALENDERDAG };
+const FRISTVARSELVALG = {
+  anyOf: [
+    objekt({ kravet: { const: true } }, ['kravet']),
+    objekt({ varsel: ID, ...DOKUMENT }, ['varsel', 'dokument', 'dato']),
+  ],
+};
+const VARSEL_OM_FRISTEN = objekt(
+  {
+    id: ID,
+    hjemmel: { const: '33.4' },
+    henvisning: {
+      anyOf: [
+        objekt(DOKUMENT, ['dokument', 'dato']),
+        objekt({ hendelse: ID, dato: KALENDERDAG }, ['hendelse', 'dato']),
+      ],
+    },
+  },
+  ['id', 'hjemmel', 'henvisning']
+);
+
 /**
  * Innholdet i fristkravet, lagret eller i kommandoen, etter `KRAVINNHOLD`. `trekker` er fristene
  * fra forrige versjon TE trekker (KA-U76).
@@ -126,8 +149,12 @@ export function fristinnhold(lagret: boolean): {
   anyOf?: Skjema[];
 } {
   return {
-    properties: { frister: liste(fristIKravet(lagret)), trekker: liste(ID) },
-    required: ['frister'],
+    properties: {
+      frister: liste(fristIKravet(lagret)),
+      trekker: liste(ID),
+      viser_til: liste(lagret ? VARSEL_OM_FRISTEN : FRISTVARSELVALG),
+    },
+    required: lagret ? ['frister', 'viser_til'] : ['frister'],
   };
 }
 
@@ -227,12 +254,14 @@ export interface FristIKravet {
 
 /** Fristkravet, etter `KRAVINNHOLD.frist`. */
 export interface Fristinnhold {
+  viser_til: readonly VarselOmFristen[];
   frister: FristIKravet[];
   trekker: string[];
 }
 
 /** Fristkravet i kravet. */
 export const innholdIFristen = (krav: Pick<Krav, 'innhold'>): Fristinnhold => ({
+  viser_til: krav.innhold.viser_til as Fristinnhold['viser_til'],
   frister: krav.innhold.frister as FristIKravet[],
   trekker: (krav.innhold.trekker as string[] | undefined) ?? [],
 });

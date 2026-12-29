@@ -41,7 +41,15 @@ import {
 } from './format.ts';
 import { svarPaaForesporsler } from './frysing.ts';
 import { fristnoekkel } from './utledning.ts';
-import type { Blankettledd, Blankettradrute, Krav, Standpunkt, Svar, Utsagn } from '../../typer.ts';
+import type {
+  Blankettledd,
+  Blankettradrute,
+  Krav,
+  Standpunkt,
+  Svar,
+  Utsagn,
+  VarselOmFristen,
+} from '../../typer.ts';
 import {
   FRISTEN_I_BLANKETTEN as BLANKETT,
   fristMedDager,
@@ -244,26 +252,33 @@ const fristeneISammendraget = (
     ledd(i === 0 ? '' : ', ', medNavn ? `${f.navn} ` : '', dagene(f.dager))
   );
 
-/** Varselet etter punkt 33.4 i et tidligere brev (eksempel 4), eller ingen del når kravet varsler. */
+function brevetMedFristvarselet({ id, henvisning: h }: VarselOmFristen, b: Blankettbygger) {
+  return 'dokument' in h ? b.brevet(h.dokument, undefined, { sendt: h.dato }) : b.brevetMed(id);
+}
+
+/** Alle tidligere varsler etter punkt 33.4 i kravversjonen (VS-U163 punkt 2). */
 function varselsdelen(k: Krav, b: Blankettbygger): Blankettdel[] {
-  const foer = b.t.saken.varsletFoer['33.4'];
-  if (foer === undefined) return [];
+  const tidligere = innholdIFristen(k).viser_til.filter((v) => v.id !== k.id);
+  if (!tidligere.length) return [];
   return [
     {
       gjelder: k.id,
       punkt: '33.4',
       overskrift: BLANKETT.varsel,
-      ruter: [felt(ledd(...BLANKETT.varslet(b.brevetMed(foer), varseletErVedlagt(foer, b.t))))],
+      ruter: tidligere.map((v) => {
+        const vedlagt = 'dokument' in v.henvisning || varseletErVedlagt(v.id, b.t);
+        return felt(ledd(...BLANKETT.varslet(brevetMedFristvarselet(v, b), vedlagt)));
+      }),
     },
   ];
 }
 
 /** Fristkravet i blankettform (eksempel 4, 10 og 12 A). */
 function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
-  const { frister } = innholdIFristen(k);
+  const { frister, viser_til: til } = innholdIFristen(k);
   const { erstattet, trukket } = fristendringene(k, b.t.j);
   const varselet = varselsdelen(k, b);
-  const varsler = varselet.length ? [] : ledd(`${BLANKETT.varsler} `);
+  const varsler = til.some((v) => v.id === k.id) ? ledd(`${BLANKETT.varsler} `) : [];
   const krever = k.gjelder
     ? [...standpunktsledd(BLANKETT.kreverSomSvar), ...ledd(` ${BLANKETT.svarPaaForesporselen}`)]
     : standpunktsledd(varselet.length ? BLANKETT.kreverFoelgende : BLANKETT.krever);
@@ -397,8 +412,12 @@ function omRettidigheten(
   const erVarselet = p.hjemmel === '33.4';
   if (!erVarselet && p.hjemmel !== '33.6.2')
     throw new KanIkkeUttrykkes(`fristsvaret har et standpunkt etter punkt ${p.hjemmel}`);
+  const til =
+    erVarselet && !svaretGjelderFristvarselet(s)
+      ? innholdIFristen(j.kravVedSvaret(s)).viser_til
+      : undefined;
   const om = erVarselet
-    ? BLANKETT.omVarselet(b.brevetMed(p.gjelder))
+    ? BLANKETT.omVarselet(til?.map((v) => brevetMedFristvarselet(v, b)) ?? [b.brevetMed(p.gjelder)])
     : BLANKETT.omSvaret(b.brevetMed(foresporselenTil(p.gjelder, j)));
   const standpunktet = b.rettidigheten(p, om);
   if (!standpunktet) return [];

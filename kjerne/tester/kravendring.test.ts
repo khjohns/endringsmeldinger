@@ -96,6 +96,35 @@ const trekkKravet = (s: Sak) => {
   return krav;
 };
 
+it.each([true, false])(
+  '33.4 – bare retting av et varsel i kravgrunnlaget stopper svaret etter tilbakeføring (i tide: %s, GFK-U53)',
+  (iTide) => {
+    const s = paaberopt();
+    const valgt = dokument(s, '33.4', '2026-10-01');
+    const annet = dokument(s, '34.1.2', '2026-10-01');
+    s.send('TE', vederlagskrav([FAST], { viser_til: [annet] }));
+    s.send('TE', { ...FRISTKRAV, innhold: { ...FRISTKRAV.innhold, viser_til: [valgt] } });
+    const endring = leggFram(
+      s,
+      svar(
+        'frist',
+        s.krav('frist'),
+        { ...FRIST_FULLT[0], frist_varsel_ok: iTide },
+        iTide ? FRIST_FULLT[1] : { resultat: 'avslaatt', godkjent_dager: 0 }
+      )
+    );
+    const rettOgSettTilbake = (varsel: string) => {
+      for (const til of ['2026-09-30', '2026-10-01'])
+        s.send('TE', { type: 'retting_av_varseldato', varsel, til });
+      expect(s.u().forstaatt).toBe(true);
+    };
+    rettOgSettTilbake(annet.varsel);
+    expect(endring()).toBeNull();
+    rettOgSettTilbake(valgt.varsel);
+    expect(endring()).toEqual({ spor: 'frist', varsel: false, hva: 'ny_dato' });
+  }
+);
+
 it.each(['32.2', '34.1.2'])(
   'samme e-post er to varsler, og datoen etter punkt %s rettes frem og tilbake (VS-U146 punkt 8 og 11, GFK-U50)',
   (hjemmel) => {

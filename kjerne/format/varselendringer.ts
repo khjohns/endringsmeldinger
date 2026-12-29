@@ -6,6 +6,7 @@ import type {
   Kravpostvarsel,
   Svar,
   VarselIPaaberopelsen,
+  VarselOmFristen,
 } from '../typer.ts';
 
 import {
@@ -14,7 +15,8 @@ import {
   innholdIVederlaget,
   type Vederlagsvarsel,
 } from '../spor/vederlag/format.ts';
-export type VarselMedSted = VarselIPaaberopelsen | Vederlagsvarsel;
+import { innholdIFristen } from '../spor/frist/format.ts';
+export type VarselMedSted = VarselIPaaberopelsen | Vederlagsvarsel | VarselOmFristen;
 type Brevene = readonly Pick<Dokument, 'id' | 'krav' | 'utsagn'>[];
 
 export function varsleneEtter(
@@ -48,7 +50,9 @@ export function varseloppslag(brevene: Brevene) {
   for (const d of brevene) {
     for (const k of d.krav) {
       kravene.set(k.id, d.id);
-      if (k.spor === 'vederlag') {
+      if (k.spor === 'frist') {
+        for (const v of innholdIFristen(k).viser_til) bygger(v, d.id, d.id);
+      } else if (k.spor === 'vederlag') {
         for (const p of kravposterI(k)) {
           kravene.set(p.id, d.id);
           for (const v of p.varsler ?? []) bygger(v, d.id, d.id);
@@ -86,7 +90,15 @@ export function varseloppslag(brevene: Brevene) {
       return kjent ? medDatoen(v, kjent.varsel.henvisning.dato) : v;
     });
   }
+  function forFristkravet(k: Krav) {
+    const til = innholdIFristen(k).viser_til;
+    return forPost({ varsler: til });
+  }
   function krav(k: Krav): Krav {
+    if (k.spor === 'frist') {
+      const til = forFristkravet(k);
+      return { ...k, innhold: { ...k.innhold, viser_til: til } };
+    }
     if (k.spor !== 'vederlag') return k;
     const viserTil = innholdIVederlaget(k).viser_til;
     return {
@@ -105,10 +117,13 @@ export function varseloppslag(brevene: Brevene) {
     const nye = (bytter.get(post.id) ?? [])
       .filter(({ brev }) => brev === kravbrev)
       .flatMap(({ til }) => til)
-      .filter((v): v is Kravpostvarsel => v.hjemmel !== '32.2' && v.hjemmel !== '34.1.2');
+      .filter(
+        (v): v is Kravpostvarsel =>
+          v.hjemmel !== '32.2' && v.hjemmel !== '33.4' && v.hjemmel !== '34.1.2'
+      );
     return forPost({ varsler: [...(post.varsler ?? []), ...nye] });
   }
-  return { kjente, forPost, krav, historikkForPost };
+  return { kjente, forPost, forFristkravet, krav, historikkForPost };
 }
 
 // VS-U146 nr. 11 og MM-U79. Et senere bytte får ikke flytte et allerede sendt svar.

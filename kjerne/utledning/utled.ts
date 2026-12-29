@@ -18,6 +18,7 @@
  * ukjent, er saken ikke forstått, og ingenting utledes (MM-U2, 2.7 regel 1).
  */
 
+import { innholdIFristen } from '../spor/frist/format.ts';
 import { varseloppslagVedSvaret, kravMedVarselendringer } from '../format/varselendringer.ts';
 import { iEndringsordren } from '../format/brevet.ts';
 import { registrertDato } from '../format/leser.ts';
@@ -263,8 +264,8 @@ function utledSporene(
   const registrer = (id: string, h: { id: string }, part: Part, art: Element['art']) =>
     (elementer[id] = { hendelse: h.id, part, art });
 
-  /** Et varsel i et dokument er kjent av påberopelsen eller byttet alene (OV-U150 punkt 1). */
-  const registrerVarselet = (v: VarselIPaaberopelsen) => {
+  /** Et varsel i et dokument er kjent gjennom henvisningen i brevet (OV-U150 punkt 1). */
+  const registrerVarselet = (v: Pick<VarselIPaaberopelsen, 'id' | 'henvisning'>) => {
     if ('dokument' in v.henvisning) registrer(v.id, { id: v.henvisning.dokument }, 'TE', 'varsel');
   };
 
@@ -339,6 +340,7 @@ function utledSporene(
         if (stedet(v) === h.id) plasser(v.id, h);
         registrerVarselet(v);
       }
+      if (k.spor === 'frist') for (const v of innholdIFristen(k).viser_til) registrerVarselet(v);
       spor[k.spor].krav.push(k);
     }
     for (const s of d.svar) {
@@ -433,6 +435,11 @@ function utledSporene(
     );
   };
 
+  const etter334Ved = (s: Svar, oppslag = varseloppslagVedSvaret(brevene, s)) => {
+    const krav = s.spor === 'frist' && alleKrav.get(s.gjelder);
+    if (!krav) return undefined;
+    return oppslag.forFristkravet(krav);
+  };
   const etter3412Ved = (s: Svar) => varsleneEtter3412(brevene, (id) => stod(s.id, id), s.gjelder);
   kontrollerKravkjedene(spor, faltFoer, ugyldig);
   for (const n of SPOR) kontrollerI(n).kravene(spor[n].krav, varsler, stod, ugyldig);
@@ -446,6 +453,7 @@ function utledSporene(
     bakover,
     (v) => registrertDato(dokumenter.get(v.dokument)!),
     varsleneVedForholdssvaret,
+    etter334Ved,
     etter3412Ved,
     ugyldig
   );
@@ -534,6 +542,10 @@ function utledSporene(
             varsel: elementetMedVarselet(x, { journal })?.id ?? x.id,
             varselId: x.id,
           }));
+      }
+      if (v.hjemmel === '33.4' && !s.bareVarselet) {
+        const alle = etter334Ved(s, oppslag);
+        if (alle) return alle.map((x) => ({ ...v, varsel: x.id }));
       }
       if (v.hjemmel === '34.1.2' && krav)
         return etter3412Ved(s).map((x) => ({ ...v, varsel: x.id, varselId: varselIdEtter3412(x) }));

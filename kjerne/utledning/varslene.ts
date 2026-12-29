@@ -1,7 +1,9 @@
 /**
- * Det første varselet etter hver hjemmel, og kravene som regnes som varsel (VS-U86, VS-U164).
+ * Varslene hver kravversjon bygger på, og varselet standpunktet peker på (VS-U86, VS-U163, VS-U164).
  */
 
+import { innholdIFristen } from '../spor/frist/format.ts';
+import { varseloppslag } from '../format/varselendringer.ts';
 import { dokumenterI, registrertDato } from '../format/leser.ts';
 import { erKravetSelv, innholdIVederlaget, kravposterI } from '../spor/vederlag/format.ts';
 import {
@@ -12,13 +14,14 @@ import {
   type Dokument,
   type Krav,
   type VarselOmVederlaget,
+  type VarselOmFristen,
   VARSELSPOR,
 } from '../typer.ts';
-import { beggeDelene, sendtEtter, varseletMedId } from './bortfallet.ts';
+import { beggeDelene, varseletMedId } from './bortfallet.ts';
 import { datoenDetBleSendt } from './dagene.ts';
 import type { Enkeltvarselhjemmel, LestVarsel, Sporutledning, Utledning } from './typer.ts';
 
-/** OV-U5: den første kravversjonen i sporet av dem som står før svaret (`foer`). Den varsler etter § 32.2 og § 33.4. */
+/** OV-U5: den første kravversjonen i sporet av dem som står før svaret (`foer`). Gjelder § 32.2. */
 export const kravSomVarsler = (
   s: Pick<Sporutledning, 'krav'>,
   foer: (krav: string) => boolean
@@ -50,6 +53,35 @@ export function varseletFoerSvaret(
   if (!eget || !krav) return eget?.id ?? krav?.id;
   return sendt(krav) < sendt(eget) ? krav.id : eget.id;
 }
+
+/** VS-U163 punkt 2. Et tidligere krav teller bare når det selv varslet.
+ */
+export function sendteFristvarsler(u: Utledning): VarselOmFristen[] {
+  const ut: VarselOmFristen[] = [];
+  const med = (id: string) => !u.bortfall[id];
+  for (const d of dokumenterI(u.journal)) {
+    const leggTil = (id: string) =>
+      ut.push({ id, hjemmel: '33.4', henvisning: { hendelse: d.id, dato: registrertDato(d) } });
+    for (const x of d.utsagn)
+      if (x.art === 'varsel' && x.hjemmel === '33.4' && med(x.id)) leggTil(x.id);
+    for (const k of d.krav) {
+      if (k.spor !== 'frist' || !med(k.id)) continue;
+      const til = innholdIFristen(k).viser_til;
+      if (til.some((v) => v.id === k.id)) leggTil(k.id);
+    }
+  }
+  return ut;
+}
+
+/** Med datoene slik de står nå. Selve kravbrevet beholder datoene ved sending. */
+export function varsleneForFristkravet(u: Utledning, krav: Krav): readonly VarselOmFristen[] {
+  if (krav.spor !== 'frist') return [];
+  return varseloppslag([...dokumenterI(u.journal)]).forFristkravet(krav);
+}
+
+/** Standpunktet peker på det første varselet, også når innsigelsen gjelder flere. */
+export const foersteFristvarsel = (alle: readonly VarselOmFristen[]) =>
+  foerstSendt(alle, (v) => v.henvisning.dato);
 
 /** Et varsel etter § 34.1.2 med brevet eller dokumentet det står i, og datoen det ble sendt. */
 interface VarseletEtter3412 {
@@ -188,13 +220,10 @@ export function varseletFoerBrevet(u: Utledning, hjemmel: Enkeltvarselhjemmel): 
   if (hjemmel === '34.1.2')
     return varseletEtter3412([...dokumenterI(u.journal)], (id) => !u.bortfall[id])?.id;
   const s = u.spor[VARSELSPOR[hjemmel]];
+  if (hjemmel === '33.4' && s.gjeldendeKrav)
+    return foersteFristvarsel(varsleneForFristkravet(u, s.gjeldendeKrav))?.id;
   return varseletFoerSvaret(
-    varsleneEtterHjemmelen(s, hjemmel).filter(
-      (v) =>
-        hjemmel !== '33.4' ||
-        !s.gjeldendeKrav ||
-        !sendtEtter(u, s.gjeldendeKrav.dokument, v.dokument)
-    ),
+    varsleneEtterHjemmelen(s, hjemmel),
     kravSomVarsler(s, () => true),
     () => true,
     (v) => datoenDetBleSendt(u, v)
@@ -210,7 +239,7 @@ export const byggerPaaVarselet = (
   varsel: Pick<LestVarsel, 'id' | 'hjemmel' | 'dokument'>
 ): boolean =>
   varsel.hjemmel === '33.4'
-    ? !sendtEtter(u, krav.dokument, varsel.dokument)
+    ? varsleneForFristkravet(u, krav).some((v) => v.id === varsel.id)
     : varsel.hjemmel === '34.1.2'
       ? varsleneForVederlagskravet(u, krav).some((v) => v.id === varsel.id)
       : kravposterI(krav).some((post) => post.varsler?.some((v) => v.id === varsel.id));

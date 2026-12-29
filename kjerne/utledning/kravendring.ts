@@ -8,6 +8,7 @@ import {
   byggerPaaVarselet,
   varseletForSeg,
   varselIdEtter3412,
+  varsleneForFristkravet,
   varsleneForVederlagskravet,
 } from './varslene.ts';
 
@@ -43,7 +44,7 @@ function grunnlaget(u: Utledning, { spor, gjelder }: Besvart) {
       };
     }
     case 'frist':
-      return { poster: [], varsler: [] };
+      return { poster: [], varsler: varsleneForFristkravet(u, krav).map((v) => v.id) };
   }
 }
 

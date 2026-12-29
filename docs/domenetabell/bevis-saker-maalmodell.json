@@ -2946,36 +2946,29 @@
       "forventningsgrunnlag": "avklart_tolkning",
       "steg": [
         {
-          "handling": "varsel",
-          "spor": "frist",
-          "sendt": "2026-09-02",
-          "korrespondansetype": "e_post",
-          "navn": "D1"
-        },
-        {
           "handling": "krav",
           "spor": "frist",
           "dager": 20,
-          "viser_til": [{ "varsel": "D1#varsel", "dokument": "D1", "dato": "2026-09-02" }],
+          "varsel_sendt": "2026-09-02",
           "navn": "K-f1"
         }
       ],
       "kontroller": [
         {
-          "etter": 2,
+          "etter": 1,
           "rolle": "mal",
           "kilde": ["OV-U150", "VS-U146", "VS-U163"],
           "forventet": {
-            "dato_som_gjelder.D1": "2026-09-02",
+            "dato_som_gjelder.K-f1#varselbrevet": "2026-09-02",
             "varsel.frist": null,
             "varselvalg.K-f1": [
               {
-                "id": "D1#varsel",
+                "id": "K-f1#varselbrevet#varsel",
                 "hjemmel": "33.4",
-                "henvisning": { "dokument": "D1", "dato": "2026-09-02" }
+                "henvisning": { "dokument": "K-f1#varselbrevet", "dato": "2026-09-02" }
               }
             ],
-            "registrert.D1": true,
+            "registrert.K-f1#varselbrevet": true,
             "registrert.K-f1": false
           }
         }

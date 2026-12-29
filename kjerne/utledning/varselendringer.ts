@@ -1,3 +1,5 @@
+import { innholdIFristen } from '../spor/frist/format.ts';
+import { sendteFristvarsler } from './varslene.ts';
 import { dokumenterI, registrertDato } from '../format/leser.ts';
 import { datoenDetBleSendt } from './dagene.ts';
 import type { Dokument, Krav, VarselIPaaberopelsen } from '../typer.ts';
@@ -6,12 +8,54 @@ import { brevene } from '../spor/forhold/utledning.ts';
 import { stedet } from '../spor/forhold/format.ts';
 import { varsleneEtter, varseloppslag } from '../format/varselendringer.ts';
 
+/** VS-U163 punkt 2: kravversjonen må vise til alle sendte varsler og beholde de oppgitte datoene. */
+function avvikIFristvarslene(d: Dokument, foer: Utledning): string | null {
+  for (const k of d.krav) {
+    if (k.spor !== 'frist') continue;
+    const til = innholdIFristen(k).viser_til;
+    const sendt = new Map(sendteFristvarsler(foer).map((v) => [v.id, v.henvisning]));
+    const { kjente } = varseloppslag(brevene(foer));
+    const sett = new Set<string>();
+    for (const { id, henvisning: h } of til) {
+      if (h.dato > registrertDato(d)) return 'varselet er datert etter fristkravet';
+      if (sett.has(id)) return 'fristkravet viser til samme varsel to ganger';
+      sett.add(id);
+      if ('dokument' in h) {
+        const kjent = kjente.get(id)?.varsel;
+        if (
+          id === k.id ||
+          (kjent &&
+            (kjent.hjemmel !== '33.4' ||
+              !('dokument' in kjent.henvisning) ||
+              kjent.henvisning.dokument !== h.dokument ||
+              kjent.henvisning.dato !== h.dato))
+        )
+          return 'fristkravet endrer et kjent varsel';
+      } else {
+        const kilde = id === k.id ? { hendelse: d.id, dato: registrertDato(d) } : sendt.get(id);
+        if (
+          !kilde ||
+          !('hendelse' in kilde) ||
+          kilde.hendelse !== h.hendelse ||
+          kilde.dato !== h.dato
+        )
+          return 'fristkravet viser til feil brev eller dato for varselet';
+        sendt.delete(id);
+      }
+    }
+    if (sendt.size) return 'fristkravet mangler et sendt varsel etter punkt 33.4';
+  }
+  return null;
+}
+
 /**
  * Hvorfor varslene påberopelsen viser til, ikke kan leses, eller `null`: varselet er brevet selv,
  * eller et varsel eller et krav i et tidligere brev fra løsningen, med datoen det hadde (VS-U146,
  * #3524). `foer` er saken før brevet. Et varsel i et dokument prøves av `avvikIHenvisningene`.
  */
 export function avvikIVarslene(d: Dokument, foer: Utledning): string | null {
+  const avvik = avvikIFristvarslene(d, foer);
+  if (avvik) return avvik;
   const bytter = d.utsagn.filter((x) => x.art === 'bytte_av_varsel');
   const kravene = new Map(
     brevene(foer)

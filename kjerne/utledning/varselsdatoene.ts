@@ -15,7 +15,12 @@ import type { OppgittDatofelt } from '../typer.ts';
 import { datoenDetBleSendt } from './dagene.ts';
 import { varselEtter3412KrevesIkke } from './gjeldende.ts';
 import type { Datoopplysning, Enkeltvarselhjemmel, Utledning } from './typer.ts';
-import { varseletEtter3412, varseletFoerBrevet } from './varslene.ts';
+import {
+  foersteFristvarsel,
+  varsleneForFristkravet,
+  varseletEtter3412,
+  varseletFoerBrevet,
+} from './varslene.ts';
 
 /** Et varsel eller et krav med datoen det ble sendt. */
 export interface DatertUtsagn {
@@ -44,10 +49,22 @@ export function utsagnetMedDatoen(u: Utledning, id: string): DatertUtsagn | null
 }
 
 /**
- * Det første varselet etter hjemmelen. Etter § 34.1.2 kan det stå i et dokument (VS-U164). OV-U15: krever
+ * Det første varselet kan stå i et dokument (VS-U163, VS-U164). OV-U15: krever
  * ikke § 34.1.2 varsel, er et krav ikke varselet, bare et eget varsel.
  */
-function varselet(u: Utledning, hjemmel: Enkeltvarselhjemmel): DatertUtsagn | null {
+function varselet(u: Utledning, hjemmel: Enkeltvarselhjemmel, krav?: string): DatertUtsagn | null {
+  const fristkrav =
+    krav === undefined ? u.spor.frist.gjeldendeKrav : u.spor.frist.krav.find((k) => k.id === krav);
+  if (hjemmel === '33.4' && fristkrav) {
+    const v = foersteFristvarsel(varsleneForFristkravet(u, fristkrav));
+    return v
+      ? {
+          id: v.id,
+          dokument: 'dokument' in v.henvisning ? v.henvisning.dokument : v.henvisning.hendelse,
+          dato: v.henvisning.dato,
+        }
+      : null;
+  }
   if (hjemmel !== '34.1.2') {
     const id = varseletFoerBrevet(u, hjemmel);
     return id === undefined ? null : utsagnetMedDatoen(u, id);
@@ -85,7 +102,7 @@ export function datoeneVedVarselet(
 ): DatoeneVedVarselet {
   return {
     klarOver: felt && sisteDatoopplysning(u, felt),
-    varselet: hjemmel === '32.2' ? varseletEtter322(u) : varselet(u, hjemmel),
+    varselet: hjemmel === '32.2' ? varseletEtter322(u) : varselet(u, hjemmel, krav),
     kravet: krav === undefined ? null : utsagnetMedDatoen(u, krav),
   };
 }

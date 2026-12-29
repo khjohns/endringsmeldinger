@@ -68,7 +68,7 @@ export function dokument(s: Sak, hjemmel: string, dato: string, gjelder?: string
       {
         avsender: 'TE',
         art: 'varsel',
-        spor: hjemmel === '32.2' ? 'forhold' : 'vederlag',
+        spor: hjemmel === '32.2' ? 'forhold' : hjemmel === '33.4' ? 'frist' : 'vederlag',
         hjemmel,
         ...(gjelder && { gjelder }),
       },

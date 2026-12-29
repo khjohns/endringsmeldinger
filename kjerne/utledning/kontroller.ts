@@ -21,6 +21,7 @@ import {
   type Standpunkt,
   type Svar,
   type VarselIPaaberopelsen,
+  type VarselOmFristen,
   type Varselhjemmel,
   VARSELSPOR,
   erKravspor,
@@ -40,6 +41,7 @@ import type {
 import { stedet } from '../spor/forhold/format.ts';
 import {
   foerstSendt,
+  foersteFristvarsel,
   kravSomVarsler,
   varseletFoerSvaret,
   varselIdEtter3412,
@@ -92,6 +94,8 @@ export function kontrollerKravkjedene(
 /** Varslene påberopelsen svaret gjelder, bygget på da svaret ble sendt. Andre svar har ingen. */
 export type VarsleneVedSvaret = (s: Svar) => readonly VarselIPaaberopelsen[];
 
+type VarsleneEtter334VedSvaret = (s: Svar) => readonly VarselOmFristen[] | undefined;
+
 /** Varslene etter § 34.1.2 kravet bygget på da svaret ble sendt. */
 export type VarsleneEtter3412VedSvaret = (s: Svar) => ReturnType<typeof varsleneEtter3412>;
 
@@ -106,6 +110,7 @@ export function kontrollerSvarene(
   medBortfalt: Bakover,
   sendt: Sendedagen,
   varsleneVed: VarsleneVedSvaret,
+  etter334Ved: VarsleneEtter334VedSvaret,
   etter3412Ved: VarsleneEtter3412VedSvaret,
   ugyldig: Ugyldig
 ): void {
@@ -157,6 +162,7 @@ export function kontrollerSvarene(
           medBortfalt,
           sendt,
           varsleneVed,
+          etter334Ved,
           etter3412Ved,
           ugyldig
         );
@@ -244,6 +250,7 @@ function kontrollerStandpunktet(
   medBortfalt: Bakover,
   sendt: Sendedagen,
   varsleneVed: VarsleneVedSvaret,
+  etter334Ved: VarsleneEtter334VedSvaret,
   etter3412Ved: VarsleneEtter3412VedSvaret,
   ugyldig: Ugyldig
 ): void {
@@ -299,6 +306,22 @@ function kontrollerStandpunktet(
       );
   };
   if (p.hjemmel === '32.2') samlet(varsleneVed(s).map((v) => v.id));
+  if (p.hjemmel === '33.4') {
+    const alle = etter334Ved(s);
+    if (!alle) {
+      const eget = varsler.find(
+        (v) => v.hjemmel === '33.4' && v.id === s.gjelder && bakover(s.id, v.id)
+      );
+      if (!eget || p.gjelder !== eget.id) avvik(eget?.id);
+    } else if (s.bareVarselet) {
+      if (p.gjelder !== s.gjelder || !alle.some((v) => v.id === s.gjelder)) avvik(s.gjelder);
+    } else {
+      samlet(alle.map((v) => v.id));
+      const foerste = foersteFristvarsel(alle)?.id;
+      if (p.gjelder !== foerste) avvik(foerste);
+    }
+    return;
+  }
   if (p.hjemmel === '34.1.2') {
     const alle = etter3412Ved(s);
     samlet(alle.map(varselIdEtter3412));
@@ -310,18 +333,7 @@ function kontrollerStandpunktet(
     const n = VARSELSPOR[p.hjemmel];
     const varslene = varsler.filter((v) => v.hjemmel === p.hjemmel);
     const foer = (v: string) => bakover(s.id, v);
-    if (
-      p.hjemmel === '33.4' &&
-      s.gjelder === p.gjelder &&
-      varslene.some((v) => v.id === p.gjelder && foer(v.id))
-    )
-      return;
-    const gjelderKrav = spor[n].krav.find((k) => k.id === s.gjelder);
-    const vedKravet =
-      p.hjemmel === '33.4' && gjelderKrav
-        ? varslene.filter((v) => bakover(gjelderKrav.id, v.id))
-        : varslene;
-    const tidligste = varseletFoerSvaret(vedKravet, kravSomVarsler(spor[n], foer), foer, sendt);
+    const tidligste = varseletFoerSvaret(varslene, kravSomVarsler(spor[n], foer), foer, sendt);
     const egetGjelder = p.gjelder === varslene.find((v) => foer(v.id))?.id;
     const iPaaberopelsen = viserPaaberopelsenTil(p.gjelder, varsleneVed(s), spor.forhold);
     if (p.gjelder !== tidligste && !egetGjelder && !iPaaberopelsen) avvik(tidligste);

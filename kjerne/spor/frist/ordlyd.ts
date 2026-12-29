@@ -1,6 +1,6 @@
 /** Fristens ordlyd i brev og i linjen for byggherrens standpunkt. */
 
-import { BLANKETTENS_ORDLYD, dager, opplistet, stor } from '../../frosset/ordlyd.ts';
+import { BLANKETTENS_ORDLYD, dager, opplistet, skillet, stor } from '../../frosset/ordlyd.ts';
 import type { Setning } from '../../frosset/blankettdeler.ts';
 import type { Blankettledd } from '../../typer.ts';
 
@@ -116,7 +116,10 @@ export const FRISTEN_I_BLANKETTEN = {
     '. Byggherren har ikke tatt stilling til kravet.',
   ],
   varselet: 'Varselet',
-  omVarselet: (brevet: Blankettledd): Setning => ['varselet i ', brevet],
+  omVarselet: (brevene: readonly Blankettledd[]): Setning => [
+    brevene.length > 1 ? 'varslene i ' : 'varselet i ',
+    ...brevene.flatMap((brevet, i): Setning => [skillet(i, brevene.length), brevet]),
+  ],
   svaret: 'Svaret',
   omSvaret: (foresporselen: Blankettledd): Setning => [
     'totalentreprenørens svar på forespørselen i ',

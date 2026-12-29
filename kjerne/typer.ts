@@ -599,6 +599,13 @@ export interface Kravpostvarsel {
   klar_over_utgiftene?: string;
 }
 
+/** VS-U163 punkt 2: et varsel fristkravet bygger på, slik det sto ved sending. */
+export interface VarselOmFristen {
+  id: string;
+  hjemmel: '33.4';
+  henvisning: VarselIPaaberopelsen['henvisning'];
+}
+
 /** Et varsel etter § 34.1.2 vederlagskravet viser til (VS-U164). */
 export interface VarselOmVederlaget {
   id: string;
