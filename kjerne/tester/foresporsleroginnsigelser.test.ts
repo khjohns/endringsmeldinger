@@ -5,6 +5,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, it } from 'vitest';
 import type { Foresporselshenvisning as F, Journalrad } from '../typer.ts';
+import { foresporselsvalg } from '../utledning/foresporsler.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { foresporsleneIVisningen } from '../spor/frist/visning.ts';
 import { FRIST_FULLT, svar, type Data } from './brevsak.ts';
@@ -167,6 +168,9 @@ it.each(['rettidighet', 'ikke_svar'])(
     const b = begrunn(s, d1);
     const d2 = epost(s, '2026-10-02', d1);
     expect(d2.element).toBe(d1.element);
+    expect(foresporselsvalg(s.u(), 'BH')).toMatchObject([{ valg: d2, svar: b }]);
+    expect(foresporselsvalg(s.u(), 'BH', [d1])).toMatchObject([{ valg: d1, svar: b }]);
+    expect(foresporselsvalg(s.u())).toMatchObject([{ valg: d2, svar: b }]);
     krev(s);
     const vis = () => foresporsleneIVisningen(s.u(), []);
     expect(vis()).toMatchObject([{ hendelse: d1.hendelse, sendt: d1.dato, svar: b }]);
@@ -260,3 +264,15 @@ it.each([false, true])(
     );
   }
 );
+
+it('BH kan fortsatt vurdere den besvarte forespørselen i et utgått dokument. TE kan ikke bruke den på nytt', () => {
+  const s = paaberopt();
+  const f = epost(s, '2026-10-01');
+  const b = begrunn(s, f);
+  s.send('BH', { type: 'ikke_i_saken', retter: f.hendelse });
+  expect(foresporselsvalg(s.u())).toEqual([]);
+  expect(foresporselsvalg(s.u(), 'BH')).toMatchObject([{ valg: f, kilde: 'dokument', svar: b }]);
+  krev(s);
+  const rad = s.send('BH', brev(s, [f], sent));
+  expect(punkt(rad)).toMatchObject({ gjelder: b, foresporsler: [f] });
+});

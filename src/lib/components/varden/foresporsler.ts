@@ -19,15 +19,20 @@ export type Kilder = ReturnType<typeof foresporselsvalg>;
 export function vedSpesifiseringen(u: Utledning, gjelder: string): Kilder {
   const krav = alleKravene(u, 'frist').find((k) => k.id === gjelder);
   const valgte = krav && foresporselenISvaret(u, undefined, krav)?.foresporsler;
-  return foresporselsvalg(u).filter(({ valg }) =>
+  return foresporselsvalg(u, 'BH', valgte).filter(({ valg }) =>
     valgte?.some((h) => h.element === valg.element && h.hendelse === valg.hendelse)
   );
 }
 
-export function ugyldigValg(u: Utledning, kilder: Kilder, valgte?: Foresporselshenvisning[]) {
+export function ugyldigValg(
+  u: Utledning,
+  kilder: Kilder,
+  valgte?: Foresporselshenvisning[],
+  vurdering = false
+) {
   return (
     !!valgte?.length &&
-    (!!feilIValget(u, valgte) ||
+    (!!feilIValget(u, valgte, vurdering) ||
       valgte.some((h) => !kilder.some((k) => k.valg.element === h.element)))
   );
 }

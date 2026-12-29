@@ -137,8 +137,8 @@
     )
   );
   const flere = $derived(frister.length > 1);
-  const kilder = $derived(foresporselsvalg(u));
-  const endretValg = $derived(ugyldigValg(u, kilder, valg.foresporsler));
+  const kilder = $derived(foresporselsvalg(u, 'BH', valg.foresporsler));
+  const endretValg = $derived(ugyldigValg(u, kilder, valg.foresporsler, true));
   const valgte = $derived(endretValg ? [] : (valg.foresporsler ?? []));
   const relasjon = $derived(foresporselenISvaret(u, valgte.length ? valgte : undefined));
   const ikkeSvarKanVelges = $derived(relasjon?.art === 'begrunnelse');

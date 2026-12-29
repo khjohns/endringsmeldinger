@@ -2,7 +2,7 @@
 import { gjeldendeDokumenter } from './dokumentene.ts';
 import { registrertDato } from '../format/leser.ts';
 import { feilI } from '../format/skjema.ts';
-import type { Dokument, Foresporselshenvisning, Krav, LagtTil, Svar } from '../typer.ts';
+import type { Dokument, Foresporselshenvisning, Krav, LagtTil, Part, Svar } from '../typer.ts';
 import type { Utledning } from './typer.ts';
 import { FORESPORSLER, innholdIFristen } from '../spor/frist/format.ts';
 
@@ -24,26 +24,46 @@ const erForesporsel = (p: LagtTil['innhold'][number]) =>
   p.art === 'foresporsel' && p.spor === 'frist' && p.avsender === 'BH';
 
 /** Til valg i et nytt brev. En registrert forespørsel får først virkning gjennom brevet. */
-export function foresporselsvalg(u: Utledning) {
+export function foresporselsvalg(
+  u: Utledning,
+  part: Part = 'TE',
+  valgte: Foresporselshenvisning[] = []
+) {
   const alle = u.spor.frist.foresporsler;
-  return [
-    ...alle
-      .filter((f) => f.kilde === 'sendt_herfra')
-      .map((f) => ({
-        valg: henvisningTilForesporselen(f),
-        gjelder: f.gjelder,
-        kilde: f.kilde,
-        svar: f.svar,
-      })),
-    ...gjeldendeDokumenter(u).flatMap((d) =>
-      d.innhold.filter(erForesporsel).map((p) => ({
+  // Ett valg per punkt. BH kan vurdere den allerede brukte kilden selv om den
+  // er rettet. Et nytt valg bruker den gjeldende datoen, uten å bytte ut et valgt brev.
+  const kilder = new Map<
+    string,
+    {
+      valg: Foresporselshenvisning;
+      gjelder: string | undefined;
+      kilde: ForesporselOgSvar['kilde'];
+      svar: string | null;
+    }
+  >();
+  for (const f of alle) {
+    if (f.kilde === 'dokument' && part !== 'BH') continue;
+    kilder.set(f.foresporsel, {
+      valg: henvisningTilForesporselen(f),
+      gjelder: f.gjelder,
+      kilde: f.kilde,
+      svar: f.svar,
+    });
+  }
+  for (const d of gjeldendeDokumenter(u)) {
+    for (const p of d.innhold.filter(erForesporsel)) {
+      const behold = kilder.get(p.id);
+      if (behold && valgte.some((h) => h.element === p.id && h.hendelse === behold.valg.hendelse))
+        continue;
+      kilder.set(p.id, {
         valg: { hendelse: d.id, element: p.id, dato: d.sendt },
         gjelder: p.gjelder ?? d.beskrivelse,
-        kilde: 'dokument' as const,
+        kilde: 'dokument',
         svar: alle.find((f) => f.foresporsel === p.id)?.svar ?? null,
-      }))
-    ),
-  ];
+      });
+    }
+  }
+  return [...kilder.values()];
 }
 
 export function feilIForesporslene(

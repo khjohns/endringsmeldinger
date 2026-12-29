@@ -106,7 +106,8 @@
   const etter336 = $derived(hjemmel === '33.6.1' || hjemmel === '33.6.2');
   const kilder = $derived.by(() => {
     if (hjemmel === '33.6.1') return vedSpesifiseringen(u, varselet.id);
-    if (hjemmel === '33.6.2') return foresporselsvalg(u).filter((f) => f.svar === varselet.id);
+    if (hjemmel === '33.6.2')
+      return foresporselsvalg(u, 'BH', valg.foresporsler).filter((f) => f.svar === varselet.id);
     return [];
   });
   const valgte = $derived(valg.foresporsler ?? (kilder.length === 1 ? [kilder[0]!.valg] : []));
