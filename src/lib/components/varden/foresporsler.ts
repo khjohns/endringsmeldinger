@@ -1,6 +1,6 @@
 import type { Foresporselshenvisning, Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import { foresporslerVedSvaret, type Visning } from '#kjerne/utledning/visning.ts';
+import type { Visning } from '#kjerne/utledning/visning.ts';
 import { innholdIFristen, betegnelsen } from '#kjerne/innganger/endringsordre.ts';
 import {
   foresporselenISvaret,
@@ -8,7 +8,11 @@ import {
   feilIValget,
   OM_FORESPORSELEN,
 } from '#lib/kjernesak/fristsvar.ts';
-import { alleKravene, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+import {
+  alleKravene,
+  foresporslerVedSvaret,
+  type Kjernesakkontekst,
+} from '#lib/kjernesak/kontekst.svelte.ts';
 import { brevene, leveringene, type Brevet, type Leveringen } from './lesing';
 import { haerdet, omtalenAvKorrespondansen, FORESPORSELEN } from './tekster';
 

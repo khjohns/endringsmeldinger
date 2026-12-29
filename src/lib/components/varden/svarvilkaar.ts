@@ -1,6 +1,6 @@
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type { Kravspor, MenerOmVarselet, Standpunkt, Svar } from '#kjerne/typer.ts';
-import { forholdetVedVisning } from '#kjerne/utledning/visning.ts';
+import { forholdetVedVisning } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { kjentKravvarsel } from '#lib/kjernesak/vederlagskrav.ts';
 import { brevMedElement, brevetMedDatoen, type Brevet, type Brevref } from './lesing';
