@@ -16,11 +16,10 @@ import {
 } from '../typer.ts';
 import { del } from './bortfallet.ts';
 import { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
-import { ikkeErstattet, sisteSvaret } from './gjeldende.ts';
+import { sisteSvaret } from './gjeldende.ts';
 import { kontrollerI } from './kontroller.ts';
 import type {
   Avslutning,
-  Bakover,
   Datoopplysning,
   Enighet,
   FaltFoer,
@@ -114,18 +113,13 @@ type GrunnlagVed = (svar: Svar | null, foer: string) => Svar | null;
 export function settForholdssvarene(
   svar: Record<string, Svarberegning>,
   forhold: readonly Svar[],
-  bakover: Bakover,
-  grunnlagVed: GrunnlagVed
+  forholdssvarFoer: (paaberopelse: string, foer: string) => Svar | null
 ): void {
   for (const b of Object.values(svar)) {
     const s = b.svar;
     if (s.paaberopelse === null) continue;
     const iBrevet = forhold.find((g) => g.dokument === s.dokument);
-    const [tidligere] = ikkeErstattet(
-      forhold.filter((g) => bakover(s.id, g.id)),
-      s.paaberopelse
-    );
-    b.forholdssvaret = iBrevet?.id ?? grunnlagVed(tidligere ?? null, s.id)?.id ?? null;
+    b.forholdssvaret = iBrevet?.id ?? forholdssvarFoer(s.paaberopelse, s.id)?.id ?? null;
   }
 }
 

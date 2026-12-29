@@ -34,7 +34,7 @@ import type { Regelsett } from '../regler/regelsett.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
 import { avvikIResultatet, regnUtSvar, utenforOmfanget } from '../frosset/utregning.ts';
 
-import { svaretSomKanGodtas } from '../utledning/gjeldende.ts';
+import { svaretPaaForholdet, svaretSomKanGodtas } from '../utledning/gjeldende.ts';
 import { svarkjeden } from '../utledning/kontroller.ts';
 import { beggeDelene } from '../utledning/bortfallet.ts';
 import { gjeldendeDokumenter, harSagtNoe, korrespondansefeil } from '../utledning/dokumentene.ts';
@@ -501,6 +501,11 @@ function detPunkteneSvarerPaa(
 export const korrespondansenFraByggherren = (u: Utledning): DokumentISaken[] =>
   gjeldendeDokumenter(u).filter((d) => harSagtNoe(d, 'BH'));
 
+/** GR-U34 og VS-U168. Skjemaet og kommandoen bruker grunnlaget for det nye brevet. */
+export function kanViseTilSvarUtenfor(u: Utledning, svar: readonly { spor: Spor }[]): boolean {
+  return forbeholdetGjelder(svar, svaretPaaForholdet(u) !== null, u.frafalt);
+}
+
 /**
  * GR-U34 punkt 1 og 6, OV-U45, GR-U43: et brev fra løsningen som svarer på vederlag eller frist
  * mens forholdet er ubesvart, kan vise til byggherrens svar på påberopelsen utenfor løsningen, og
@@ -513,7 +518,7 @@ function svaretUtenforLoesningen(
 ): Avvisning | null {
   const svaret = k.svart_utenfor_loesningen;
   if (svaret === undefined) return null;
-  if (!forbeholdetGjelder([k.svar].flat(), u.spor.forhold.gjeldendeSvar !== null, u.frafalt))
+  if (!kanViseTilSvarUtenfor(u, [k.svar].flat()))
     return avvis(
       'INGEN_SPOERSMAAL_OM_SVAR_UTENFOR_LOESNINGEN',
       'Forholdet er besvart eller avklart, eller brevet svarer på forholdet, så brevet viser ikke til et svar utenfor løsningen.'

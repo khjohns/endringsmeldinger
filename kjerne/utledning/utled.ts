@@ -76,7 +76,7 @@ import {
 } from './kontroller.ts';
 import { elementetMedVarselet, stedet, varsleneEtter } from '../spor/forhold/format.ts';
 import { avvikIHenvisningene, dokumenteneI } from './dokumentene.ts';
-import { grunnlagFraForholdet } from './gjeldende.ts';
+import { grunnlagFraForholdet, ikkeErstattet } from './gjeldende.ts';
 import { kanStride, strid } from './striden.ts';
 import type {
   Bakover,
@@ -425,6 +425,11 @@ function utledSporene(
   );
   // VS-U17, VS-U19: hver forespørsel og det som svarte på den.
   const besvart = svarPaaForesporsler(dokumenter.values());
+  for (const f of besvart) {
+    if (f.kilde !== 'sendt_herfra') continue;
+    const krav = spor.frist.krav.filter((k) => stod(f.foresporsel, k.id)).at(-1);
+    if (krav) f.kravVedSending = krav.id;
+  }
 
   const brevene = [...dokumenter.values()];
   const varsleneVedForholdssvaret = (s: Svar): readonly VarselIPaaberopelsen[] => {
@@ -465,11 +470,23 @@ function utledSporene(
   kontrollerAksepter(aksepter, alleSvar, bakover, ugyldig);
   kontrollerTrekk(trekk, alleKrav, spor, stod, ugyldig);
   kontrollerHenvisningene(henvisninger, besvart, ugyldig);
+  const grunnlagVed = (kilde: Svar | null, foer: string) =>
+    grunnlagFraForholdet(kilde, (id) =>
+      aksepter.some((a) => a.gjelder === id && bakover(foer, a.id))
+    );
+  // GR-U34 og VS-U168. En henvisning leses mot samme grunnlag som svaret i brevet.
+  const forholdssvarFoer = (paaberopelse: string, foer: string) => {
+    const [svar] = ikkeErstattet(
+      spor.forhold.svar.filter((s) => bakover(foer, s.id)),
+      paaberopelse
+    );
+    return grunnlagVed(svar ?? null, foer);
+  };
   kontrollerHenvisningeneTilSvar(
     henvisningerTilSvar,
     alleKrav,
     dokumenter,
-    spor.forhold.svar,
+    forholdssvarFoer,
     bakover,
     ugyldig
   );
@@ -511,11 +528,7 @@ function utledSporene(
     kunnskapsdatoer
   );
 
-  const grunnlagVed = (kilde: Svar | null, foer: string) =>
-    grunnlagFraForholdet(kilde, (id) =>
-      aksepter.some((a) => a.gjelder === id && bakover(foer, a.id))
-    );
-  settForholdssvarene(svar, spor.forhold.svar, bakover, grunnlagVed);
+  settForholdssvarene(svar, spor.forhold.svar, forholdssvarFoer);
   const iSammeRekke = (krav: string, annet: string) =>
     falt.get(krav)?.utsagn === falt.get(annet)?.utsagn;
   // OV-U144: det som står, og det som er falt bort, hver for seg.

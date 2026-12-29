@@ -105,10 +105,15 @@ export const FRISTEN_I_BLANKETTEN = {
     '.',
   ],
 
-  alleredeKrevd: (navn: string, antall: number) =>
-    `Totalentreprenøren har allerede krevd ${dager(antall)} for frist ${navn}.`,
-  foerKravet:
-    'Etter NS 8407 punkt 33.6.2 kan byggherren be om antall dager så lenge totalentreprenøren ikke har fremmet krav etter punkt 33.6.1.',
+  alleredeKrevd: (frister: readonly { navn: string; dager: number }[]) =>
+    frister.length
+      ? [
+          ...frister.map(
+            (f) => `Totalentreprenøren har allerede krevd ${dager(f.dager)} for frist ${f.navn}.`
+          ),
+          'Etter NS 8407 punkt 33.6.2 kan byggherren be om antall dager så lenge totalentreprenøren ikke har fremmet krav etter punkt 33.6.1.',
+        ]
+      : [],
   iDokument: (d: Blankettledd): Setning => ['Forespørselen står i ', d, '.'],
   foresporselen: 'Forespørselen',
   /** Forespørselen etter punkt 33.6.2 med begge svarmåtene, fristen og følgen (BL-26, LV-U84). */

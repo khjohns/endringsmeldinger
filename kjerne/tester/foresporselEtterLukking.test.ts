@@ -33,6 +33,23 @@ function fristen(s: Sak, brev?: string) {
     .spor.frist;
 }
 
+it('VS-U163 nr. 4: forespørselen viser dagene som var krevd da brevet ble sendt', () => {
+  const s = paaberopt();
+  s.send('TE', FRISTKRAV);
+  const { tilbud } = beOmDagene(s);
+  expect(fristen(s).betegnelse).toBe('venter_paa_svar');
+  expect(fristen(s).foresporsler).toMatchObject([{ svar: null, venterPaaDagene: false }]);
+  expect(tilbudte(s.u(), 'TE')).toContainEqual(tilbud);
+  s.send('TE', { ...FRISTKRAV, innhold: { frister: [{ navn: 'Sluttfristen', dager: 21 }] } });
+  const [f] = fristen(s).foresporsler!;
+  expect(f.svar).toBeNull();
+  expect(f.etterfoelgendeKrav).toMatchObject([{ frister: [{ dager: 21 }] }]);
+  expect(f.opplysninger).toEqual([
+    expect.stringContaining('allerede krevd 20 dager'),
+    expect.stringContaining('så lenge totalentreprenøren ikke har fremmet krav'),
+  ]);
+});
+
 it.each([
   { avslutning: 'trukket påberopelse', varsel: false, betegnelse: null },
   { avslutning: 'godtatt avslag', varsel: false, betegnelse: null },

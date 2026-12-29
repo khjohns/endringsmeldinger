@@ -1,12 +1,14 @@
 /**
  * Informasjonsflaten og henvisningen til svaret utenfor løsningen i svaret på vederlag eller frist
  * (GR-U34 punkt 1 og 6, GR-U43, GR-U44, U-9 og D-10 i BF-08): når skjemaet viser flaten, verdien i
- * kommandoen og det som mangler. Kjernen avgjør når brevet får forbeholdet (`forbeholdetGjelder`)
+ * kommandoen og det som mangler. Kjernen avgjør når brevet får forbeholdet (`kanViseTilSvarUtenfor`)
  * og hvilke dokumenter som kan velges (`korrespondansenFraByggherren`).
  */
 
-import { korrespondansenFraByggherren } from '#lib/kjernesak/kontekst.svelte.ts';
-import { forbeholdetGjelder } from '#kjerne/regler/forhold.ts';
+import {
+  kanViseTilSvarUtenfor,
+  korrespondansenFraByggherren,
+} from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Dokumentet, Dokumenttype, Spor } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { brevene, type Brevet } from './lesing';
@@ -43,7 +45,7 @@ function svareneI(kommando: Record<string, unknown>): { spor: Spor }[] {
 
 /** Brevet fra løsningen får forbeholdet uten henvisning, og skjemaet viser flaten (GR-U34 punkt 1). */
 export const flatenVisesFor = (u: Utledning, kommando: Record<string, unknown>): boolean =>
-  forbeholdetGjelder(svareneI(kommando), u.spor.forhold.gjeldendeSvar !== null, u.frafalt);
+  kanViseTilSvarUtenfor(u, svareneI(kommando));
 
 /** Brevene med korrespondansen fra byggherren som kan velges, i brevtrådens rekkefølge. */
 export function dokumentene(u: Utledning): Brevet[] {

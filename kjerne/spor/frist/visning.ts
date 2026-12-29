@@ -14,7 +14,7 @@ import {
 import type { Fristresultat } from '../../regler/typer.ts';
 import { fristavslagene, type PostMedDager } from '../../utledning/godtattavslag.ts';
 import type { Svarbetingelse } from '../../utledning/gjeldende.ts';
-import { beggeDelene } from '../../utledning/bortfallet.ts';
+import { alleKravene, beggeDelene } from '../../utledning/bortfallet.ts';
 import { avsluttetAvTe, prinsipaltOgSubsidiaert } from '../../utledning/predikater.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import type { EnighetIRapporten, Enighetsvirkning, Sporsvisning } from '../../utledning/visning.ts';
@@ -32,7 +32,7 @@ import {
   type Forlengelse,
 } from './utledning.ts';
 import type { Krav, Sakskode } from '../../typer.ts';
-import { OM_FORESPORSELEN } from './ordlyd.ts';
+import { FRISTEN_I_BLANKETTEN, OM_FORESPORSELEN } from './ordlyd.ts';
 import { kalenderdag } from '../../format/leser.ts';
 
 /** VS-U161. Bare hovedbrevets kvittering fra prosjekthotellet. */
@@ -44,6 +44,7 @@ const venterPaaDagene = (u: Utledning, f: Utledning['spor']['frist']['foresporsl
   u.inngaarIEndringsordre === null &&
   !u.bortfall[f.foresporsel] &&
   f.kilde === 'sendt_herfra' &&
+  !f.kravVedSending &&
   !f.svar &&
   !f.etterfoelgendeKrav.length;
 
@@ -60,6 +61,8 @@ export function foresporsleneIVisningen(
       const tidspunkt =
         f.kilde === 'sendt_herfra' && kvitteringer.find((k) => k.event_id === f.hendelse)?.levert;
       const levert = tidspunkt && kalenderdag(tidspunkt);
+      const krav =
+        f.kravVedSending && alleKravene(u, 'frist').find((k) => k.id === f.kravVedSending);
       return {
         ...f,
         venterPaaDagene: venterPaaDagene(u, f),
@@ -75,7 +78,12 @@ export function foresporsleneIVisningen(
         opplysninger: [
           ...(dokument ? [OM_FORESPORSELEN.brev] : []),
           ...(f.kravMedUkjentRekkefoelge ? [OM_FORESPORSELEN.sammeDag] : []),
-          ...(f.medKrav || (!f.svar && f.etterfoelgendeKrav.length)
+          ...(krav
+            ? FRISTEN_I_BLANKETTEN.alleredeKrevd(
+                innholdIFristen(krav).frister.map((f) => ({ navn: betegnelsen(f), dager: f.dager }))
+              )
+            : []),
+          ...(f.medKrav || (!krav && !f.svar && f.etterfoelgendeKrav.length)
             ? [OM_FORESPORSELEN.medDager]
             : f.svar
               ? [OM_FORESPORSELEN.utenDager]

@@ -456,7 +456,7 @@ export function kontrollerHenvisningeneTilSvar(
   tilSvar: readonly Utsagn<'henvisning_til_svar'>[],
   krav: ReadonlyMap<string, Krav>,
   brevene: ReadonlyMap<string, Dokument>,
-  forholdssvar: readonly Svar[],
+  forholdssvarFoer: (paaberopelse: string, foer: string) => Svar | null,
   bakover: Bakover,
   ugyldig: Ugyldig
 ): void {
@@ -468,7 +468,7 @@ export function kontrollerHenvisningeneTilSvar(
       brevet?.svar.some((s) => erKravspor(s.spor) && s.paaberopelse !== x.gjelder)
     )
       ugyldig(x.id, 'henvisningen viser ikke til påberopelsen svaret i brevet regnes mot');
-    else if (forholdssvar.some((s) => s.gjelder === x.gjelder && bakover(x.id, s.id)))
+    else if (forholdssvarFoer(x.gjelder, x.id))
       ugyldig(x.id, 'henvisningen står i et brev etter at påberopelsen er besvart');
   }
 }

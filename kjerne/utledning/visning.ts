@@ -78,7 +78,12 @@ import {
 import { gjeldendeDokumenter } from './dokumentene.ts';
 import type { DokumentISaken, Enighet, Utledning } from './typer.ts';
 import { varseloppslag } from '../format/varselendringer.ts';
-import { egetVarselEtter3412, varselIdEtter3412, varsleneForVederlagskravet } from './varslene.ts';
+import {
+  egetVarselEtter3412,
+  varselIdEtter3412,
+  varsleneForFristkravet,
+  varsleneForVederlagskravet,
+} from './varslene.ts';
 import { varselendringene } from '../spor/forhold/utledning.ts';
 import {
   SPOR,
@@ -309,29 +314,33 @@ export { tidligereInnsigelser as innsigelseneVedVarslene } from './innsigelser.t
  */
 export function endredeVarselstandpunkter(u: Utledning, spor: Spor, dokument: string) {
   const svar = u.spor[spor].svar.find((s) => s.dokument === dokument);
-  if (!svar || spor === 'frist') return [];
+  if (!svar) return [];
   if (spor === 'forhold')
     return u.svar[svar.id]?.varselendringer.length
       ? [{ hjemmel: '32.2' as const, post: null }]
       : [];
-  const krav = u.spor.vederlag.gjeldendeKrav;
+  const krav = u.spor[spor].gjeldendeKrav;
   if (!krav) return [];
-  const poster = kravposterI(krav);
+  const poster = spor === 'vederlag' ? kravposterI(krav) : [];
   const vedSvaret = u.varsleneVedSvaret[svar.id] ?? [];
   return svar.standpunkter.flatMap((x) => {
     if (x.art !== 'rettidighet' || !x.iTide) return [];
     const hjemmel = x.hjemmel;
-    const post = hjemmel === '34.1.2' ? null : x.gjelder;
+    if (spor === 'frist' && hjemmel !== '33.4') return [];
+    const post = hjemmel === '34.1.2' || hjemmel === '33.4' ? null : x.gjelder;
     const foer = vedSvaret
       .filter((v) => v.hjemmel === hjemmel && v.post === post && v.varsel !== post)
       .map((v) => ({ id: v.varselId ?? v.varsel, henvisning: { dato: v.sendt } }));
     const naa =
-      hjemmel === '34.1.2'
-        ? varsleneForVederlagskravet(u, krav).map((v) => ({
-            id: varselIdEtter3412(v),
-            henvisning: { dato: v.dato },
-          }))
-        : (poster.find((p) => p.id === post)?.varsler?.filter((v) => v.hjemmel === hjemmel) ?? []);
+      hjemmel === '33.4'
+        ? varsleneForFristkravet(u, krav)
+        : hjemmel === '34.1.2'
+          ? varsleneForVederlagskravet(u, krav).map((v) => ({
+              id: varselIdEtter3412(v),
+              henvisning: { dato: v.dato },
+            }))
+          : (poster.find((p) => p.id === post)?.varsler?.filter((v) => v.hjemmel === hjemmel) ??
+            []);
     return varselendringene(foer, naa).length ? [{ hjemmel, post }] : [];
   });
 }

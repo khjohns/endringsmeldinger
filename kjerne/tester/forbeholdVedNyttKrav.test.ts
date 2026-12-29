@@ -53,3 +53,37 @@ it.each([true, false])(
     kontroller([]);
   }
 );
+
+it.each([false, true])(
+  'henvisning til BHs svar utenfor løsningen etter 32.2, godtatt = %s (VS-U168, GR-U34)',
+  (godtatt) => {
+    const s = paaberopt();
+    forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: false });
+    if (godtatt) godta(s, 'forhold');
+    s.send('TE', FRISTKRAV);
+    const brev = {
+      type: 'brev',
+      svar: [svar('frist', s.krav('frist'), ...FRIST_FULLT)],
+      svart_utenfor_loesningen: {
+        dokumenttype: 'e_post',
+        dato: '2026-10-04',
+        identifikasjon: 'Svar fra prosjektleder',
+      },
+    };
+    const foer = structuredClone(s.journal);
+    if (!godtatt) {
+      expect(s.avvist('BH', brev)).toBe('INGEN_SPOERSMAAL_OM_SVAR_UTENFOR_LOESNINGEN');
+      expect(s.journal).toEqual(foer);
+      return;
+    }
+    expect(s.avvisning('BH', brev)).toBeNull();
+    const rad = s.send('BH', brev);
+    expect(rad.data.utsagn).toMatchObject([
+      { art: 'henvisning_til_svar', ...brev.svart_utenfor_loesningen },
+    ]);
+    expect(tekst(rad)).toContain('vises det til byggherrens e-post av 4. oktober 2026.');
+    expect(tekst(rad)).toContain('forholdet gir grunnlag for kravet');
+    expect(s.u().begrensninger).toEqual([]);
+    expect(betingelsenFraForholdet(s.u(), 'frist')).toBe('ubesvart');
+  }
+);

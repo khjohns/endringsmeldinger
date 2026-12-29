@@ -12,6 +12,8 @@ export interface ForesporselOgSvar {
   foresporsel: string;
   kilde: 'sendt_herfra' | 'dokument';
   sendt: string;
+  /** Kravet som stod da byggherren sendte forespørselen herfra (VS-U163 nr. 4). */
+  kravVedSending?: string;
   svar: string | null;
   svardato: string | null;
   medKrav: boolean;

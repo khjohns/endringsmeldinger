@@ -69,12 +69,16 @@ describe('sporet og hjemmelen i de tilbudte handlingene (#1703)', () => {
     for (const { noekler, h } of alle) expect(noekler).toContain(h.noekkel);
   });
 
-  it('bare registrering av brev og innlegg kan mangle spor, og varselhenvisningen hører til vederlaget (OV-U16, G-7 i BF-03, U13)', () => {
+  it('bare registrering av brev og innlegg kan mangle spor, og varselhenvisningen hører til riktig kravspor (OV-U16, G-7 i BF-03, U13, VS-U163)', () => {
     // G-7 i BF-03: innlegget hører til sporet til brevet det viser til, som står i kommandoen.
     const feilSpor = alle
-      .filter(({ h }) =>
+      .filter(({ h, part }) =>
         h.type === 'vise_til_varsel'
-          ? h.spor !== 'vederlag'
+          ? part !== 'TE' ||
+            !(
+              (h.noekkel === 'vise_til_varsel' && h.spor === 'vederlag') ||
+              (h.noekkel === 'vise_til_varsel:frist' && h.spor === 'frist')
+            )
           : h.spor === null && h.type !== 'registrere_brev' && h.type !== 'sende_innlegg'
       )
       .map(({ forloep, part, h }) => `${forloep} ${part} ${h.noekkel} (${h.spor})`);

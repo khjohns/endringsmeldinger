@@ -300,8 +300,9 @@ function utsagnetsDel(u: Utsagn, b: Blankettbygger): Blankettdel[] | null {
         ruter: [
           felt(standpunktsledd(ber)),
           felt(ledd(u.gjelder)),
-          ...frister.map((f) => felt(ledd(BLANKETT.alleredeKrevd(betegnelsen(f), f.dager)))),
-          ...(frister.length ? [felt(ledd(BLANKETT.foerKravet))] : []),
+          ...BLANKETT.alleredeKrevd(
+            frister.map((f) => ({ navn: betegnelsen(f), dager: f.dager }))
+          ).map((t) => felt(ledd(t))),
           felt(ledd(utenGrunnlag)),
           felt(ledd(fristOgFoelge)),
           ...b.heleBegrunnelsen(u.id, 'foresporselen'),

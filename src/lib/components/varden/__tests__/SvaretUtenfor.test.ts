@@ -10,6 +10,8 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/sve
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
+import { forhold, godta, paaberopt } from '#kjerne/tester/omleggingsforloep.ts';
+import { FRISTKRAV } from '#kjerne/tester/brevsak.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import {
   MERKING,
@@ -320,8 +322,21 @@ describe('flaten i svaret på fristkravet (GR-U43, GR-U44, U-9 i BF-08)', () => 
     utdypning: 'Pelingen tar fire uker lenger.',
   });
 
-  async function fristskjemaet(onforholdet?: () => void) {
-    const kjernesak = kjernesaken(medFristkrav);
+  it.each([false, true])(
+    'VS-U168. Henvisning ved nytt krav når 32.2 er godtatt = %s',
+    async (godtatt) => {
+      const s = paaberopt();
+      forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: false });
+      if (godtatt) godta(s, 'forhold');
+      s.send('TE', FRISTKRAV);
+      await fristskjemaet(undefined, s.journal);
+      expect(screen.getByRole('group', { name: /Ble det varslet/ })).toBeVisible();
+      expect(!!screen.queryByRole('button', { name: 'Vis til et tidligere svar' })).toBe(godtatt);
+    }
+  );
+
+  async function fristskjemaet(onforholdet?: () => void, journal = medFristkrav) {
+    const kjernesak = kjernesaken(journal);
     await kjernesak.last();
     const sendt: TilBrevkontrollen[] = [];
     render(Fristsvar, {
