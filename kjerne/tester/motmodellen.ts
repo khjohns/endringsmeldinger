@@ -1425,6 +1425,8 @@ function avvikForFristvarselet(brevene: Brev[]): unknown {
         type: 'krav',
         spor: 'frist',
         innhold: {
+          // Brevvarslene følger med automatisk. Send også TEs uttrykkelige valg (VS-U163 nr. 2).
+          ...(krav.selvVarsel ? { viser_til: [{ kravet: true }] } : {}),
           frister: krav.krever.map((p) => {
             const navn = grunnen(p.navn);
             const f = forrige.find((f) => f.navn === navn);

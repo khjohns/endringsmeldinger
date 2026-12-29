@@ -88,6 +88,35 @@ it('33.6.1. En ubesvart spesifisering gjør ikke et tall som ikke er etterspurt,
   expect(skjema({ spesifisert_krav_ok: true })).toMatchObject({ ubesvart: [], ugyldig: [] });
 });
 
+it('Ved revisjon med begge innsigelser kan BH ikke sende uten å svare på 33.6.1', () => {
+  const { s, id, skjema, brev } = fristkrav();
+  const valg = (tall: number) => ({
+    frist_varsel_ok: false,
+    spesifisert_krav_ok: false,
+    frister: [{ dager: 14, dager_maatte_forstaa: 8, hvis_tapt: tall }],
+  });
+  s.send('BH', brev(valg(4), 'delvis_godkjent', 4));
+  const foer = structuredClone(s.journal);
+  const revisjon = (v: Data, dager: number) => ({
+    type: 'revisjon',
+    erstatter: s.u().spor.frist.gjeldendeSvar!.id,
+    svar: brev(v, 'delvis_godkjent', dager).svar[0],
+  });
+  const aapent = { ...valg(9), spesifisert_krav_ok: undefined };
+  expect(skjema(aapent).ubesvart).toEqual([{ spoersmaal: 'spesifisert_krav_ok' }]);
+  expect(s.avvisning('BH', revisjon(aapent, 9))).toMatchObject({
+    regel: 'UGYLDIG_VURDERING',
+    melding: expect.stringContaining('spesifisert_krav_ok'),
+  });
+  expect(skjema(valg(9)).ugyldig).toEqual([{ spoersmaal: 'hvis_tapt', gjelder: id }]);
+  expect(s.avvisning('BH', revisjon(valg(9), 9))).toMatchObject({
+    regel: 'UGYLDIG_VURDERING',
+    melding: expect.stringContaining('hvis_tapt'),
+  });
+  expect(s.journal).toEqual(foer);
+  s.send('BH', revisjon(valg(8), 8));
+});
+
 it.each([undefined, 'for_sent', 'mangler', 'for_sent_og_mangler'])(
   'VS-U163 nr. 5. Svaret på forespørselen kan bestrides med valget %s',
   (mener) => {
