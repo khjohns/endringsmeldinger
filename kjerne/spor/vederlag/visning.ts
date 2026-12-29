@@ -4,14 +4,17 @@
  */
 
 import { vederlagetIEnigheten, type PostMedBeloep } from '../../utledning/godtattavslag.ts';
-import { bortfalletISporet } from '../../utledning/bortfallet.ts';
-import { enighetenVises, sakenFoerBrevet, slikDenVises } from '../../utledning/slikdenvises.ts';
+import {
+  betingelsenVedVisning,
+  enighetenVises,
+  slikDenVises,
+} from '../../utledning/slikdenvises.ts';
 import { posteneUtenFastBeloep } from './tekst.ts';
 import { beloep, NULL_OERE, type Oere, tilTall } from '../../regler/beloep.ts';
 import { beloepsresultatet, besvarteKravposter, type tilstandenIVederlaget } from './utledning.ts';
-import { svaretSomGjelder } from '../forhold/visning.ts';
 import type { Vederlagsresultat } from '../../regler/typer.ts';
-import { varselEtter3412KrevesIkke } from '../../utledning/gjeldende.ts';
+import { varselEtter3412KrevesIkke, type Svarbetingelse } from '../../utledning/gjeldende.ts';
+import { lageneISvaret } from '../../utledning/predikater.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import type {
   EnighetIRapporten,
@@ -163,6 +166,7 @@ export interface Beloepene {
 
 /** Kravet, svaret og enigheten om vederlaget i sakslisten (#1022). */
 export interface VederlagetISakslisten {
+  svar_betinget?: Svarbetingelse;
   krav: Beloepene | null;
   /** Beløpet er det byggherren godkjenner om ingen påberopelse fører fram (OV-U31).
    * Antallet gjelder godkjente oppgjørsformer uten fast beløp. Ventende poster står for seg. */
@@ -205,20 +209,12 @@ const beloepene = (b: FasteBeloep): Beloepene => ({
   antall_uten_fast_beloep: b.utenFastBeloep,
 });
 
-// Etter eget trekk eller godtatt innsigelse kan forholdet få nye svar (VS-U168, GR-U34 punkt 12).
-export function forholdVedVederlaget(u: Utledning): Utledning {
-  const fall = bortfalletISporet(u, 'vederlag');
-  return fall?.spor === 'vederlag' || fall?.art === 'godtatt_innsigelse'
-    ? sakenFoerBrevet(u, fall.dokument)!
-    : u;
-}
-
 /** OV-U31 og GR-U34. Vis hele svaret uten innsigelsene, også når bare én post har vilkår.
  * Et tidligere svar kan fortsatt vises etter bortfall, men ingen av postene venter da på tilbud.
  */
 function vederlagssvaretISakslisten(
   u: Utledning,
-  forhold: Utledning
+  betingelse: Svarbetingelse | undefined
 ): VederlagetISakslisten['svar'] {
   const svar = slikDenVises(u).spor.vederlag.gjeldendeSvar;
   if (!svar) return null;
@@ -230,8 +226,7 @@ function vederlagssvaretISakslisten(
     resultat: samlet.resultat,
     beloep: samlet.beloep,
     antall_uten_fast_beloep: samlet.antall_uten_fast_beloep,
-    subsidiaert:
-      !forhold.forholdAvklart || (samlet.beloep === null ? siste !== null : betingetBeloep),
+    subsidiaert: !!betingelse || (samlet.beloep === null ? siste !== null : betingetBeloep),
   };
 }
 
@@ -272,15 +267,14 @@ function enighetenIVederlaget(
   };
 }
 
-export function vederlagetISakslisten(
-  u: Utledning,
-  forhold = forholdVedVederlaget(u)
-): VederlagetISakslisten {
+export function vederlagetISakslisten(u: Utledning): VederlagetISakslisten {
+  const betingelse = betingelsenVedVisning(u, 'vederlag');
   const s = slikDenVises(u).spor.vederlag;
   const enighet = s.enighet && enighetenIVederlaget(u, s.enighet, s.krav);
   return {
     krav: s.gjeldendeKrav ? beloepene(fasteBeloepIKravet(s.gjeldendeKrav)) : null,
-    svar: vederlagssvaretISakslisten(u, forhold),
+    ...(betingelse && { svar_betinget: betingelse }),
+    svar: vederlagssvaretISakslisten(u, betingelse),
     enighet: enighet?.virkning ? { ...enighet, virkning: enighet.virkning } : null,
   };
 }
@@ -307,7 +301,7 @@ export interface VederlagetIRapporten {
   /** `uten_fast_beloep` er oppgjørsformen for hver kravpost uten fast beløp, i kravets rekkefølge. */
   krav: (Beloepene & { uten_fast_beloep: Beregningsregel[] }) | null;
   /** GR-U34 og GR-U48. Forbeholdet gjelder hele svaret. */
-  svar_betinget?: 'ubesvart' | 'avvist';
+  svar_betinget?: Svarbetingelse;
   /** VS-U165. Summene alene viser ikke hva hvert vilkår betyr for den enkelte posten. */
   svarposter?: { post: string; ledd: Vederlagsledd[]; venter: boolean; betinget_tilbud: boolean }[];
   /** Summene med og uten innsigelsene, etter leddene i hver kravpost. */
@@ -402,7 +396,7 @@ function svarsummer(u: Utledning, svar: Svar) {
 
 function vederlagssvaretIRapporten(
   u: Utledning,
-  forhold: Utledning
+  betingelse: Svarbetingelse | undefined
 ): Pick<VederlagetIRapporten, 'svar' | 'svar_betinget' | 'svarposter'> {
   const svar = slikDenVises(u).spor.vederlag.gjeldendeSvar;
   if (!svar) return { svar: null };
@@ -413,27 +407,21 @@ function vederlagssvaretIRapporten(
     venter: venterNaa,
     betinget_tilbud: betingetTilbud,
   }));
-  if (forhold.forholdAvklart)
-    return { svarposter, svar: { prinsipalt: foerste, subsidiaert: siste } };
-  const besvart = svaretSomGjelder(forhold) !== null;
   return {
     svarposter,
-    svar_betinget: besvart ? 'avvist' : 'ubesvart',
-    svar: {
-      prinsipalt: {
-        resultat: besvart ? 'avslaatt' : foerste.resultat,
-        beloep: besvart && foerste.beloep !== null ? 0 : null,
-        antall_uten_fast_beloep: 0,
-      },
-      subsidiaert: siste ?? foerste,
-    },
+    ...(betingelse && { svar_betinget: betingelse }),
+    svar: lageneISvaret<Vederlagslaget>(betingelse, foerste, siste, (grunn) => ({
+      resultat: grunn === 'avvist' ? 'avslaatt' : foerste.resultat,
+      beloep: grunn === 'avvist' && foerste.beloep !== null ? 0 : null,
+      antall_uten_fast_beloep: 0,
+    })),
   };
 }
 
 export function vederlagetIRapporten(
   u: Utledning,
   enigheter: readonly EnighetIRapporten[],
-  forhold: Utledning
+  betingelse: Svarbetingelse | undefined
 ): VederlagetIRapporten {
   const s = slikDenVises(u).spor.vederlag;
   const krav = s.gjeldendeKrav;
@@ -444,7 +432,7 @@ export function vederlagetIRapporten(
         etterBeregningsregel(p) ? [p.oppgjoersform] : []
       ),
     },
-    ...vederlagssvaretIRapporten(u, forhold),
+    ...vederlagssvaretIRapporten(u, betingelse),
     enigheter: enigheter.flatMap(
       ({ enighet, kravet, virkning }) => enighetenIVederlaget(u, enighet, [kravet], virkning) ?? []
     ),

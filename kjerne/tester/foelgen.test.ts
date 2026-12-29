@@ -266,7 +266,7 @@ describe('svaret på varselet sier hva standpunktet til justeringen forutsetter 
 });
 
 describe('svaret på fristen etter forholdet i samme brev', () => {
-  it('etter preklusjon og avslag i samme brev står dagene med begge forutsetningene (OV-U32, LV-U107)', () => {
+  it('begge forutsetningene for dagene står samlet ved avslaget (VS-U169, LV-U122)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     s.send('TE', FRISTKRAV);
@@ -281,8 +281,9 @@ describe('svaret på fristen etter forholdet i samme brev', () => {
       ],
     });
     expect(brevet(rad)).toContain(
-      'Godkjent fristforlengelse hvis varselet etter punkt 32.2 kom i tide og pålegget innebærer en endring 20 dager'
+      'Del 2 gjelder bare dersom innsigelsen om for sent varsel etter punkt 32.2 og avslaget i del 1 ikke fører frem.'
     );
+    expect(brevet(rad)).toContain('Godkjent fristforlengelse 20 dager');
   });
 });
 

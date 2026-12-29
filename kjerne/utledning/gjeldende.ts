@@ -4,9 +4,17 @@
  */
 
 import { beggeDelene } from './bortfallet.ts';
-import type { Krav, Spor, Svar } from '../typer.ts';
+import type { Krav, Kravspor, Spor, Svar } from '../typer.ts';
 import { avslaarForholdet } from '../spor/forhold/utledning.ts';
 import type { Utledning } from './typer.ts';
+
+export type Svarbetingelse = 'ubesvart' | 'avvist';
+
+/** GR-U34 punkt 8–14, VS-U168. Et ubesvart forhold er ikke et avslag. */
+export function betingelsenFraForholdet(u: Utledning, spor: Kravspor): Svarbetingelse | undefined {
+  if (u.forholdAvklart) return undefined;
+  return svaretPaaForholdet(u) && u.spor[spor].subsidiaer.length ? 'avvist' : 'ubesvart';
+}
 
 /** Svarene på kravet som ikke er erstattet. Flere enn ett er en tvetydig relasjon. */
 export function ikkeErstattet(svar: Svar[], kravId: string): Svar[] {
@@ -37,12 +45,13 @@ export function varselEtter3412KrevesIkke(u: Utledning): boolean {
 /**
  * OV-U32: byggherrens siste svar på påberopelsen, som et svar på vederlag eller frist regnes med, også når
  * påberopelsen er falt bort. Uten `paaberopelse` er det den gjeldende.
+ * VS-U168. Etter godtatt innsigelse etter 32.2 behandles nye krav som ved uavklart forhold.
  */
 export const svaretPaaForholdet = (
   u: Utledning,
   paaberopelse: Pick<Krav, 'id'> | null | undefined = u.spor.forhold.gjeldendeKrav
 ): Svar | null =>
-  paaberopelse
+  paaberopelse && !(u.preklusjonGodtatt && paaberopelse.id === u.spor.forhold.gjeldendeKrav?.id)
     ? (ikkeErstattet(
         beggeDelene(u, 'forhold').flatMap((s) => s.svar),
         paaberopelse.id

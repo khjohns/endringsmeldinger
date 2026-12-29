@@ -570,21 +570,18 @@ describe('svaret (LV-U4 punkt 4 og 5, GR-U14)', () => {
         ),
       ],
     });
-    // A2: fristen er subsidiær fordi forholdet er prekludert i samme brev, og forutsetningen nevner
-    // innsigelsen i svaret på forholdet (LV-U107). LV-U81: forbeholdet sist.
-    const forholdet =
-      'innsigelsen om for sent varsel etter punkt\u00a032.2 (del 1) ikke fører frem';
+    // VS-U169 og LV-U122. Vilkåret fra forholdet gjelder alle tre delene.
     const [sammendraget, ...delene] = laast(rad);
     expect(sammendraget).toContain(
-      '4 Fristforlengelse\tSluttfristen 20 dager\t10 dager hvis varselet etter punkt\u00a032.2 kom i tide, innsigelsen etter punkt\u00a033.4 ikke fører frem og forholdet har hindret fremdriften'
+      '4 Fristforlengelse\tSluttfristen 20 dager\tPå vilkårene i del 1: 10 dager hvis innsigelsen etter punkt\u00a033.4 ikke fører frem og forholdet har hindret fremdriften'
     );
     expect(delene).toEqual([
       '1 Forholdet\n\nVarselet punkt\u00a032.2 Byggherren gjør gjeldende at varselet i brev 1 av 2. oktober 2026 kom for sent.',
       'Svaret på forholdet gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a032.2 ikke fører frem.\n\nByggherrens svar Byggherren er enig i at pålegget innebærer en endring.\n\nByggherrens begrunnelse\n\nDel 2, 3 og 4 gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a032.2 i del 1 ikke fører frem.',
       VARSELET_FOR_SENT,
-      `3 Vilkår for fristforlengelse\n\nDel 3 gjelder bare dersom ${forholdet} og ${INNSIGELSEN_33_4}.\n\n${IKKE_HINDRET}`,
-      `4 Fristforlengelse\n\nDel 4 gjelder bare dersom ${forholdet}, ${INNSIGELSEN_33_4} og forholdet har hindret fremdriften (del 3).\n\n${fristen(
-        'Godkjent fristforlengelse hvis varselet etter punkt\u00a032.2 kom i tide, innsigelsen etter punkt\u00a033.4 ikke fører frem og forholdet har hindret fremdriften 10 dager'
+      `3 Vilkår for fristforlengelse\n\nDel 3 gjelder bare dersom ${INNSIGELSEN_33_4}.\n\n${IKKE_HINDRET}`,
+      `4 Fristforlengelse\n\nDel 4 gjelder bare dersom ${INNSIGELSEN_33_4} og forholdet har hindret fremdriften (del 3).\n\n${fristen(
+        'Godkjent fristforlengelse hvis innsigelsen etter punkt\u00a033.4 ikke fører frem og forholdet har hindret fremdriften 10 dager'
       )}`,
       '5 Forbehold\n\nForbehold for svaret på kravet om fristforlengelse:',
     ]);
@@ -896,7 +893,7 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
     expect(punktene).toEqual([
       '1 Forholdet\n\nTidligere svar I brev 4 av 5. oktober 2026 gjorde byggherren gjeldende at totalentreprenørens varsel etter punkt\u00a032.2 kom for sent. I brev 4 av 5. oktober 2026 svarte byggherren at pålegget innebærer en endring.',
       `2 Fristforlengelse\n\nDel 2 gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a032.2 (del 1) ikke fører frem.\n\n${HINDRET_I_BLANKETTEN}`,
-      fristen('Godkjent fristforlengelse hvis varselet etter punkt\u00a032.2 kom i tide 20 dager'),
+      fristen('Godkjent fristforlengelse 20 dager'),
       `3 Forbehold\n\n${FORBEHOLD_BH}`,
     ]);
   });

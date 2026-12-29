@@ -161,7 +161,13 @@ function svarene(b: Blankettbygger, blankettene: Blankettene): Blankettdel[] | n
   }
   const neste = iSporene.flatMap(({ s, deler }) => (erKravspor(s.spor) ? deler : []));
   const betingede = neste.filter((d) => !d.ubetinget);
-  const felles = iBrevet !== undefined || paaKrav.length > 1;
+  const felles =
+    iBrevet !== undefined ||
+    paaKrav.length > 1 ||
+    iSporene.some(
+      ({ s, deler }) =>
+        s.spor === 'frist' && 'frister' in s.utregning && deler.some((d) => d.innsigelse)
+    );
   const forholdet = iBrevet ? null : forholdetFraByggherren(paaKrav, neste, b);
   const foran = forholdet
     ? medSist(
@@ -205,9 +211,7 @@ const medForrigeSvar = (
 /**
  * BL-4, BL-27, LV-U107: etter innsigelsene mot hele kravet står det hvilke forutsetninger de neste
  * delene i svaret har, med innsigelsene i rekkefølgen. Er forutsetningen fra svaret på forholdet
- * `felles` for flere svar, står den alene ved forholdet, og gjentas ikke ved beløpene (#3631).
- * Ellers gjentas den sammen med en
- * innsigelse i sporet.
+ * `felles`, står den alene ved forholdet (VS-U169).
  */
 function medForutsetningen(
   deler: readonly Blankettdel[],
@@ -216,16 +220,15 @@ function medForutsetningen(
 ): readonly Blankettdel[] {
   const innsigelser = deler.flatMap((d) => d.innsigelse ?? []);
   const grunnlag = deler.find((d) => d.vilkaarForBeloep)?.vilkaarForBeloep;
-  const fraForholdet =
-    grunnlag && b.forholdet.length
-      ? felles
-        ? []
-        : [{ del: b.forholdet[0]!.del, foer: grunnlag, hvis: grunnlag }]
+  const fraForholdet = felles
+    ? []
+    : grunnlag && b.forholdet.length
+      ? [{ del: b.forholdet[0]!.del, foer: grunnlag, hvis: grunnlag }]
       : b.forholdet;
   const vilkaarene = [...fraForholdet, ...innsigelser];
   const siste = deler.map((d) => d.innsigelse !== undefined).lastIndexOf(true);
   const neste = deler.filter((d, i) => i > siste && !d.ubetinget);
-  if (!neste.length || !vilkaarene.length || (felles && !innsigelser.length)) return deler;
+  if (!neste.length || !vilkaarene.length) return deler;
   const forutsetningen = b.forutsetning(neste, vilkaarene);
   return deler.map((d) => (d === neste[0] ? { ...d, ruter: [forutsetningen, ...d.ruter] } : d));
 }

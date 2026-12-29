@@ -237,13 +237,14 @@ describe('forlengelsene i saken (GFK-U26)', () => {
     ]);
   });
 
-  it('godkjent: svaret er gitt før forholdet er besvart', async () => {
-    expect(await forlengelsene([PAABEROPELSE, FRISTKRAVET, brevet(fristen({ dager: 3 }))])).toEqual(
-      [
-        { fristId: 1, dager: 3, grunnlag: 'godkjent' },
-        { fristId: 2, dager: 3, grunnlag: 'godkjent' },
-      ]
-    );
+  it('ubesvart forhold: en delvis godkjenning uten enighet forlenger ikke fristen (VS-U169, GFK-U29 punkt 8)', async () => {
+    expect(await lesingen([PAABEROPELSE, FRISTKRAVET, brevet(fristen({ dager: 3 }))])).toEqual({
+      tattMed: [],
+      ikkeTattMed: [
+        { fristId: 1, dager: 3, grunnlag: 'subsidiaert_til_forholdet' },
+        { fristId: 2, dager: 3, grunnlag: 'subsidiaert_til_forholdet' },
+      ],
+    });
   });
 });
 

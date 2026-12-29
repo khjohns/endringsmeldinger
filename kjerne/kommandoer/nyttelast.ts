@@ -37,7 +37,7 @@ import { avvikIResultatet, regnUtSvar, utenforOmfanget } from '../frosset/utregn
 import { svaretSomKanGodtas } from '../utledning/gjeldende.ts';
 import { svarkjeden } from '../utledning/kontroller.ts';
 import { beggeDelene } from '../utledning/bortfallet.ts';
-import { gjeldendeDokumenter, harSagtNoe } from '../utledning/dokumentene.ts';
+import { gjeldendeDokumenter, harSagtNoe, korrespondansefeil } from '../utledning/dokumentene.ts';
 import type { DokumentISaken, Utledning } from '../utledning/typer.ts';
 import { feilIValget } from '../utledning/foresporsler.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
@@ -444,24 +444,18 @@ function sammeKorrespondansen(
 ): Avvisning | null {
   if (k.samme_korrespondanse === undefined) return null;
   const d = u.dokumentene.find((x) => x.id === k.samme_korrespondanse);
-  if (!d)
-    return avvis(
-      'INGEN_KORRESPONDANSE',
-      'Henvisningen må gjelde et dokument motparten har lagt til i saken.'
-    );
-  if (d.lagtTilAv === part)
-    return avvis(
-      'FEIL_PART',
-      `Dokumentet er lagt til av ${PARTEN[part]}. Er det feil, legges det til på nytt med henvisning til det som skal rettes.`
-    );
-  if (d.rettetAv !== null)
-    return avvis('REGISTRERINGEN_ER_RETTET', 'Dokumentet er rettet. Vis til det siste.');
-  return k.innhold.some((p) => harSagtNoe(d, p.avsender))
-    ? null
-    : avvis(
-        'ULIK_AVSENDER',
-        'Det motparten har lagt til, er sagt av en annen part, så det kan ikke være samme korrespondanse.'
-      );
+  const feil = korrespondansefeil(part, k, d);
+  if (!feil) return null;
+  return avvis(
+    feil,
+    {
+      INGEN_KORRESPONDANSE: 'Henvisningen må gjelde et dokument motparten har lagt til i saken.',
+      FEIL_PART: `Dokumentet er lagt til av ${PARTEN[part]}. Er det feil, legges det til på nytt med henvisning til det som skal rettes.`,
+      REGISTRERINGEN_ER_RETTET: 'Dokumentet er rettet. Vis til det siste.',
+      ULIK_AVSENDER:
+        'Det motparten har lagt til, er sagt av en annen part, så det kan ikke være samme korrespondanse.',
+    }[feil]
+  );
 }
 
 /** ID-en til et punkt i en retting er til et punkt i dokumentet som rettes, så punktet beholder ID-en. */

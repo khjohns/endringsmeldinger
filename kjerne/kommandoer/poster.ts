@@ -7,7 +7,8 @@
 import { omtalenAvPosten } from '../frosset/oppgjoerstekst.ts';
 import { heleOere, UgyldigBeloep, type Oere } from '../regler/beloep.ts';
 import { fristerIkkeRegistrert, registrertFrist } from '../spor/frist/kommando.ts';
-import { fristnoekkel, type enighetenOmDagene } from '../spor/frist/utledning.ts';
+import { fristnoekkel } from '../spor/frist/format.ts';
+import type { enighetenOmDagene } from '../spor/frist/utledning.ts';
 import { tilleggeneIEndringsordren } from '../utledning/telling.ts';
 import { kraveneSomStaar } from '../utledning/bestridelsen.ts';
 import {

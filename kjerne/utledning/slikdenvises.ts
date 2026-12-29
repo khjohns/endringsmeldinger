@@ -6,13 +6,15 @@
 
 import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
 import { utled } from '../sakstyper/register.ts';
-import { erKravspor, type Krav, type Spor, SPOR } from '../typer.ts';
+import { erKravspor, type Krav, type Kravspor, type Spor, SPOR } from '../typer.ts';
 import {
+  bortfalletISporet,
   harInnhold,
   kravetErTrukketForSeg,
   kravetFaltMedInnsigelsen,
   paaberopelsenErTrukket,
 } from './bortfallet.ts';
+import { betingelsenFraForholdet } from './gjeldende.ts';
 import { enighetensVirkning } from './predikater.ts';
 import type { Sporutledning, Utledning } from './typer.ts';
 
@@ -24,6 +26,13 @@ export function sakenFoerBrevet(
 ): Utledning | null {
   const plass = u.journal.findIndex((h) => h.art === 'dokument' && h.dokument.id === dokumentId);
   return plass === -1 ? null : utled(u.journal.slice(0, plass), regler);
+}
+
+// GR-U34 punkt 12. Et senere svar på forholdet gjelder ikke krav som har falt bort.
+export function betingelsenVedVisning(u: Utledning, spor: Kravspor) {
+  if (!slikDenVises(u).spor[spor].gjeldendeSvar) return undefined;
+  const fall = bortfalletISporet(u, spor);
+  return betingelsenFraForholdet(fall ? sakenFoerBrevet(u, fall.dokument)! : u, spor);
 }
 
 const VIST = new WeakMap<Utledning, Utledning>();

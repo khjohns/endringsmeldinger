@@ -120,8 +120,9 @@ it.each(['tap', 'unntak', 'uten innsigelse'])(
       svar: [svar('forhold', s.krav('forhold'), { resultat: 'avslaatt' }, {}, null), ...begge.svar],
     });
     const oversikt = tekst(rad).split('1 Forholdet\n')[0]!;
-    expect(oversikt).toContain(variant === 'tap' ? '\t4 dager' : '\t14 dager');
-    expect(oversikt).toMatch(/dager (hvis|dersom)/);
+    const dager = variant === 'tap' ? 4 : 14;
+    expect(oversikt).toContain('1 Forholdet');
+    expect(oversikt).toContain(`Overtakelse 14 dager\tPå vilkårene i del 1: ${dager} dager`);
   }
 );
 

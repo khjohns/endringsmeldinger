@@ -12,7 +12,7 @@ import { kroner } from '../kjerne/frosset/tekst.ts';
 import { beloep, NULL_OERE, tilTall } from '../kjerne/regler/beloep.ts';
 import type { Underkategori } from '../kjerne/regler/typer.ts';
 import { FORHOLDENES_NAVN } from '../kjerne/spor/forhold/ordlyd.ts';
-import type { Fristlaget } from '../kjerne/spor/frist/visning.ts';
+import type { PrinsipaltFristlag } from '../kjerne/spor/frist/visning.ts';
 import type { Vederlagslaget } from '../kjerne/spor/vederlag/visning.ts';
 import type { Oppgjoersform } from '../kjerne/typer.ts';
 import type {
@@ -168,11 +168,23 @@ function svarcelleneIVederlaget(v: Koerad['vederlag']): Pick<Kravraden, 'svar' |
   };
 }
 
-function fristlaget(lag: Fristlaget | null | undefined): Svarcellene {
+function fristlaget(
+  lag: PrinsipaltFristlag | null | undefined,
+  betingelse?: Koerad['frist']['svar_betinget'],
+  dagtall?: number[]
+): Svarcellene {
   if (!lag) return INTET_SVAR;
   const { resultat, dager } = lag;
   return {
-    resultat: RESULTAT[resultat],
+    resultat: [
+      resultat && RESULTAT[resultat],
+      betingelse && FORBEHOLD_OM_FORHOLDET,
+      dagtall &&
+        (betingelse || dagtall.length > 2) &&
+        `Svaret oppgir ${oppregning(dagtall.map(String))} dager under ulike vilkår.`,
+    ]
+      .filter(Boolean)
+      .join('\n'),
     kroner: null,
     dager,
     ukjent: null,
@@ -278,7 +290,7 @@ function fristradene(koe: Koerad): Kravraden[] {
         dager: krevde.get(id)?.dager ?? null,
         ukjent: !f.krav && f.stilling !== 'ikke_krevd' ? 'Varslet uten antall dager' : null,
       },
-      svar: fristlaget(svar.get(id)?.prinsipalt),
+      svar: fristlaget(svar.get(id)?.prinsipalt, f.svar_betinget, svar.get(id)?.dagtall),
       subsidiaert: fristlaget(svar.get(id)?.subsidiaert),
       enigheter: enige.map(({ dager }) => ({ kroner: null, dager, ukjent: null })),
       om_enigheten: [

@@ -1,6 +1,7 @@
 import type { GodtattInnsigelse, Kravspor, Kravsutfall, Standpunkt } from '../typer.ts';
 import { innholdIFristen, utregningIFristen } from '../spor/frist/format.ts';
 import { besvarteKravposter } from '../spor/vederlag/utledning.ts';
+import { betingelsenFraForholdet } from './gjeldende.ts';
 import type { Utledning } from './typer.ts';
 
 function innsigelsen(p: Standpunkt): GodtattInnsigelse {
@@ -20,7 +21,7 @@ export function utfalletIKravsporet(
   if (handling.art === 'trekk') return { kravet: 'trukket' };
   const svar = u.svar[handling.gjelder]!.svar;
   const krav = u.spor[spor].gjeldendeKrav!;
-  const betinget = u.forholdAvklart ? {} : { betinget: true as const };
+  const betinget = betingelsenFraForholdet(u, spor) ? { betinget: true as const } : {};
   if (spor === 'frist') {
     const rader = utregningIFristen(svar.utregning).frister;
     return {

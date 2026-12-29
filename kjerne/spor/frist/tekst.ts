@@ -36,13 +36,13 @@ import { Uforstaatt } from '../../format/skjema.ts';
 import {
   betegnelsen,
   dagsvarene,
+  fristnoekkel,
   hindringenEtter,
   innholdIFristen,
   utregningIFristen,
   svaretGjelderFristvarselet,
   type FristIKravet,
 } from './format.ts';
-import { fristnoekkel } from './utledning.ts';
 import type {
   Blankettledd,
   Foresporselshenvisning,
@@ -868,12 +868,16 @@ const delen = (s: Svar, v: Vilkaarsdel, b: Blankettbygger): Blankettdel => ({
  * føre frem (LV-U107). For delene etter den står forutsetningen i `frosset/blankett.ts`. Svarer brevet
  * på mer enn fristen, står forutsetningen fra forholdet samlet der.
  */
-function medForutsetningeneForan(deler: readonly Blankettdel[], b: Blankettbygger): Blankettdel[] {
+function medForutsetningeneForan(
+  deler: readonly Blankettdel[],
+  b: Blankettbygger,
+  fraForholdet: readonly Forutsetning[] = b.forholdet
+): Blankettdel[] {
   const siste = deler.map((d) => d.innsigelse !== undefined).lastIndexOf(true);
   const alene = b.t.nytt.svar.length === 1;
   return deler.map((d, i) => {
     const foran = deler.slice(0, i).flatMap((x) => x.innsigelse ?? []);
-    const vilkaar = [...b.forholdet, ...foran];
+    const vilkaar = [...fraForholdet, ...foran];
     if (i > siste || !vilkaar.length || (!alene && !foran.length)) return d;
     return { ...d, ruter: [b.forutsetning([d], vilkaar), ...d.ruter] };
   });
@@ -904,8 +908,10 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
   if (erSvarPaaVarselet(s, j)) return svaretPaaVarselet(s, b);
   const frister = fristsvarene(s, j.krav(s.gjelder));
   const standpunktene = vilkaarene(s, b);
-  const vilkaar = [...b.forholdet, ...standpunktene.flatMap((v) => v.innsigelse ?? [])];
-  const erFoerst = (v: Vilkaarsdel) => vilkaar.length > 0 && v.ubetinget;
+  // VS-U169. Vilkåret fra forholdet står samlet ved svaret på forholdet.
+  const vilkaar = standpunktene.flatMap((v) => v.innsigelse ?? []);
+  const erFoerst = (v: Vilkaarsdel) =>
+    (b.forholdet.length > 0 || vilkaar.length > 0) && v.ubetinget;
   const foerst = standpunktene.filter(erFoerst).map((v) => delen(s, v, b));
   const resten = standpunktene.filter((v) => !erFoerst(v));
   const iVilkaarene = (v: Vilkaarsdel) =>
@@ -915,22 +921,24 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
   const forSent = frister.some((f) => f.maatteForstaa !== null);
   const eneste = frister.length === 1 ? frister[0] : undefined;
   const iBrevet = resten.filter(iVilkaarene);
+  const dagtall = s.standpunkter.some(
+    (p) => p.art === 'dager' && (p.hvisTapt !== undefined || p.gjelderIkke)
+  )
+    ? ledd(
+        ...utregningIFristen(s.utregning).frister.flatMap((r, i) => {
+          return ledd(
+            i ? ', ' : '',
+            frister.length > 1 ? `${frister[i]!.navn} ` : '',
+            r.taptUtenTall ? BLANKETT.tapt : dagene(r.godkjent_dager)
+          );
+        })
+      )
+    : svaretISammendraget(frister, vilkaar, b);
   const sammendrag = {
     krav: fristeneISammendraget(frister.map((f) => ({ navn: f.navn, dager: f.krevd }))),
-    svar: s.standpunkter.some(
-      (p) => p.art === 'dager' && (p.hvisTapt !== undefined || p.gjelderIkke)
-    )
-      ? ledd(
-          ...utregningIFristen(s.utregning).frister.flatMap((r, i) => {
-            return ledd(
-              i ? ', ' : '',
-              frister.length > 1 ? `${frister[i]!.navn} ` : '',
-              r.taptUtenTall ? BLANKETT.tapt : dagene(r.godkjent_dager)
-            );
-          }),
-          b.forholdet.length ? ` ${b.hvis(b.forholdet)}` : ''
-        )
-      : svaretISammendraget(frister, vilkaar, b),
+    svar: b.forholdet.length
+      ? ledd(BLANKETT.paaVilkaarene, b.delen(b.forholdet[0]!.del), ': ', ...dagtall)
+      : dagtall,
   };
   // Overskriften «Fristforlengelse» og raden i sammendraget står på den første delen under den.
   const sammen = !!eneste && !forSent && iBrevet.length > 0;
@@ -960,5 +968,5 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
         ],
   };
   dagsdelen.ruter.push(...dageneISvaret(s, j.krav(s.gjelder), j).map((x) => felt(ledd(x))));
-  return [...foerst, ...medForutsetningeneForan(innledende, b), ...vilkaarsdelene, dagsdelen];
+  return [...foerst, ...medForutsetningeneForan(innledende, b, []), ...vilkaarsdelene, dagsdelen];
 }

@@ -9,7 +9,6 @@ import { enighetsgrunnlag } from '../frosset/standpunkt.ts';
 import type { ForesporselOgSvar } from './foresporsler.ts';
 import {
   erKravpostvarselhjemmel,
-  type Krav,
   KRAVSPOR,
   type Spor,
   SPOR,
@@ -25,6 +24,7 @@ import type {
   Avslutning,
   Datoopplysning,
   Enighet,
+  FaltFoer,
   LestVarsel,
   Sporutledning,
   Svarberegning,
@@ -171,22 +171,23 @@ export function settEnighetene(
  *
  * `forholdet` er hele rekken, både det som står, og det som er falt bort. Det leses av
  * `paaberopelse` og rekken, ikke av rekkefølgen i journalen. `faltBortFoer` sier at kravet var falt
- * bort da påberopelsen ble sendt, så den gjelder ikke kravet. `iSammeRekke` sier at to krav står,
+ * bort da påberopelsen eller svaret ble sendt. `iSammeRekke` sier at to krav står,
  * eller falt bort ved det samme: svaret på et krav i en tidligere rekke gjelder ikke det nye.
  */
 export function settSubsidiaer(
   spor: Record<Spor, Sporutledning>,
   forholdet: Sporutledning,
   svar: Record<string, Svarberegning>,
-  faltBortFoer: (paaberopelse: Krav, krav: string) => boolean,
+  faltBortFoer: FaltFoer,
   iSammeRekke: (krav: string, annet: string) => boolean
 ): void {
   for (const n of KRAVSPOR) {
     const { sisteSvar, gjeldendeKrav: krav } = spor[n];
     const svaret = sisteSvar && krav && iSammeRekke(sisteSvar.gjelder, krav.id) ? sisteSvar : null;
-    const rekken = krav ? forholdet.krav.filter((p) => !faltBortFoer(p, krav.id)) : [];
+    const rekken = krav ? forholdet.krav.filter((p) => !faltBortFoer(p.id, krav.id)) : [];
     const fra = svaret ? rekken.findIndex((p) => p.id === svaret.paaberopelse) : -1;
-    const kilde = sisteSvaret(rekken.slice(fra), forholdet.svar);
+    const foerBortfall = forholdet.svar.filter((s) => krav && !faltBortFoer(s.id, krav.id));
+    const kilde = sisteSvaret(rekken.slice(fra), foerBortfall);
     spor[n].subsidiaer = kilde ? grunnerFraForholdet(svar[kilde.id].svar) : [];
   }
 }

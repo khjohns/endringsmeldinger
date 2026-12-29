@@ -14,7 +14,7 @@ import {
   paaberopelsenErTrukket,
   varsleneI,
 } from './bortfallet.ts';
-import { svaretSomKanGodtas } from './gjeldende.ts';
+import { betingelsenFraForholdet, svaretSomKanGodtas, type Svarbetingelse } from './gjeldende.ts';
 import { kontrollerI } from './kontroller.ts';
 import type { Utledning } from './typer.ts';
 
@@ -40,7 +40,9 @@ export function enighetensVirkning(
     if (aktuelle.every((p) => p.tilstand === 'betinget')) return 'betinget';
     return null;
   }
-  return e.grunnlag.vilkaar === null || u.forholdAvklart ? 'virksom' : 'betinget';
+  return spor === 'frist' && e.grunnlag.vilkaar !== null && betingelsenFraForholdet(u, spor)
+    ? 'betinget'
+    : 'virksom';
 }
 
 /**
@@ -128,19 +130,17 @@ export function svarIkkeGodtatt(u: Utledning, spor: Spor): boolean {
   );
 }
 
-/**
- * Det prinsipale og det subsidiære laget i svaret på sporet. Er forholdet avvist, er det prinsipale
- * at kravet avslås, og standpunktet i sporet er subsidiært (OV-U33).
+/** OV-U33, VS-U169. Ved forbehold om forholdet er alle tall i sporet betingede.
+ * Et prinsipalt avslag gir null, et ubesvart forhold gir ikke noe prinsipalt tall.
  */
-export function lageneISvaret<T>(
-  u: Utledning,
-  spor: Kravspor,
+export function lageneISvaret<T, P = T>(
+  betingelse: Svarbetingelse | undefined,
   foerste: T,
   siste: T | null,
-  avslaatt: T
-): { prinsipalt: T; subsidiaert: T | null } {
-  return u.spor[spor].subsidiaer.length
-    ? { prinsipalt: avslaatt, subsidiaert: siste ?? foerste }
+  vedForbehold: (grunn: Svarbetingelse) => P
+): { prinsipalt: T | P; subsidiaert: T | null } {
+  return betingelse
+    ? { prinsipalt: vedForbehold(betingelse), subsidiaert: siste ?? foerste }
     : { prinsipalt: foerste, subsidiaert: siste };
 }
 
@@ -151,19 +151,25 @@ export function standpunktetErSubsidiaert(
   spor: Kravspor,
   standpunkt: string
 ): boolean {
-  const { subsidiaer, gjeldendeSvar } = u.spor[spor];
-  if (subsidiaer.length) return true;
+  const { gjeldendeSvar } = u.spor[spor];
+  const betingelse = betingelsenFraForholdet(u, spor);
+  if (betingelse === 'avvist') return true;
   if (!gjeldendeSvar) return false;
+  // VS-U169. Også tall som er unntatt fra en innsigelse forutsetter at forholdet gir rett.
   if (spor === 'vederlag')
     return standpunkteneMedVilkaar(gjeldendeSvar).some(
-      ({ x, foran }) => x.id === standpunkt && foran.length > 0
+      ({ x, foran }) =>
+        x.id === standpunkt && (foran.length > 0 || (x.art === 'beloep' && !!betingelse))
     );
   // Unntak fra en innsigelse står på den enkelte fristen (VS-U163 punkt 3).
   if (gjeldendeSvar.spor === 'frist' && 'frister' in gjeldendeSvar.utregning) {
     const d = gjeldendeSvar.standpunkter.find((p) => p.id === standpunkt);
     if (d?.art === 'dager')
-      return utregningIFristen(gjeldendeSvar.utregning).frister.some(
-        (r) => r.gjelder === d.gjelder && r.innsigelser.length > 0
+      return (
+        !!betingelse ||
+        utregningIFristen(gjeldendeSvar.utregning).frister.some(
+          (r) => r.gjelder === d.gjelder && r.innsigelser.length > 0
+        )
       );
   }
   return virkningeneISvaret(gjeldendeSvar).some(

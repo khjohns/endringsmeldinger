@@ -11,6 +11,7 @@ import { forhaandsvis, forhaandsvistBrev, utledJournal } from '../../kjerne/komm
 import { FORHOLDSPUNKTET } from '../../kjerne/spor/forhold/tekst.ts';
 import { innholdIFristen, type Registrertfrist } from '../../kjerne/spor/frist/format.ts';
 import { kravposterI } from '../../kjerne/spor/vederlag/format.ts';
+import { enighetensVirkning } from '../../kjerne/utledning/predikater.ts';
 import type { ForhaandsvistBrev } from '../../kjerne/kommandoer/kommando.ts';
 import type { Journalrad, Vedlegg } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
@@ -2483,6 +2484,131 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
         const sendt = await godkjennDet(lagt.sti, { ...kropp, fullmakt });
         expect(sendt.status, JSON.stringify(sendt.kropp)).toBe(201);
         expect(await journalen(sakId)).toHaveLength(foer.length + 1);
+      }
+    );
+
+    // C1 i #3629, del D i #818. Brevene får basens tidspunkt. Fra lørdag 3. juli 2027 er
+    // 12 av 14 og 6 av 7 kalenderdager hverdager. Søndagene 4. og 11. juli teller ikke.
+    it.each([false, true])(
+      'C1 – 14 betingede dager faller bort med innsigelsen etter 32.2. Nytt fristkrav mens revisjonen venter: %s (GFK-U54, GFK-U43)',
+      async (nyttKrav) => {
+        const { sakId, kommando } = await medAvslaget();
+        const krev = (dager: number) =>
+          teSender(
+            sakId,
+            {
+              type: 'krav',
+              spor: 'frist',
+              innhold: { frister: [{ frist_id: 1, dager }] },
+              utdypning: `Fundamenteringen tar ${dager} dager til.`,
+            },
+            fristene
+          );
+        await krev(14);
+        const krav = utledJournal(await journalen(sakId), KJERNE).spor.frist.gjeldendeKrav!;
+        const gjelder = innholdIFristen(krav).frister[0]!.id;
+        const forhold = kommando.svar[0]!;
+        const foerste = await leggesFram(sakId, {
+          type: 'brev',
+          svar: [
+            {
+              ...forhold,
+              vurderinger: { resultat: 'paalegg_frafalt', grunnlag_varslet_i_tide: false },
+              utdypninger: {
+                [FORHOLDSPUNKTET]: 'Varselet kom for sent. Vi frafaller subsidiært pålegget.',
+              },
+            },
+            {
+              spor: 'frist',
+              gjelder: krav.id,
+              regelversjon: KJERNE.regler.versjon,
+              vurderinger: {
+                frist_varsel_ok: true,
+                spesifisert_krav_ok: true,
+                vilkar_oppfylt: true,
+                frister: [{ dager: 14 }],
+              },
+              resultat: { frister: [{ gjelder, resultat: 'godkjent', godkjent_dager: 14 }] },
+            },
+          ],
+        });
+        const verdiFoer = 12 * SATS;
+        expect((await pakken(godkjenner, foerste.sti)).verdi).toMatchObject({
+          beloep: verdiFoer,
+          frister: [{ fristId: 1, dager: 14, hverdager: 12, verdi: verdiFoer }],
+        });
+        await sendesAvGodkjenneren(foerste);
+        const betinget = utledJournal(await journalen(sakId), KJERNE);
+        expect(enighetensVirkning(betinget, 'frist')).toBe('betinget');
+        expect(betinget.spor.frist.enighet?.grunnlag.utfall.frister).toMatchObject([{ dager: 14 }]);
+        const erstatter = betinget.spor.forhold.gjeldendeSvar!.id;
+        await teSender(sakId, {
+          type: 'aksept',
+          spor: 'forhold',
+          svar: erstatter,
+          regelversjon: KJERNE.regler.versjon,
+        });
+        // Bare fristkravet skal gjøre fullmakten ukjent.
+        await teKrever(sakId, 125_000);
+        const lagt = await leggesFram(sakId, {
+          type: 'revisjon',
+          erstatter,
+          svar: {
+            ...forhold,
+            vurderinger: { resultat: 'godkjent', grunnlag_varslet_i_tide: true },
+            utdypninger: {},
+          },
+        });
+        expect(await pakken(godkjenner, lagt.sti)).toMatchObject({
+          beloep_lagt_fram: null,
+          kravendring: null,
+          verdi: {
+            beloep: null,
+            gulv: 125_000,
+            frister: [],
+            deler: [
+              { spor: 'vederlag', kilde: 'kravet', beloep: 125_000, ukjent: null },
+              { spor: 'frist', kilde: 'kravet', beloep: null, ukjent: 'krav_ikke_sendt' },
+            ],
+          },
+        });
+        if (nyttKrav) {
+          await krev(7);
+          expect(await pakken(godkjenner, lagt.sti)).toMatchObject({
+            venter_paa_deg: true,
+            kravendring: null,
+            beloep_lagt_fram: null,
+            verdi: {
+              beloep: 143_000,
+              frister: [{ fristId: 1, dager: 7, hverdager: 6, verdi: 18_000 }],
+            },
+          });
+        }
+        const foer = await journalen(sakId);
+        const kropp = await godkjenningen(lagt);
+        const ubegrenset = { art: 'ubegrenset' };
+        const medNyttKrav = { art: 'beloep', beloep: 143_000 };
+        // Bare bekreftelsen endres mellom avvisning og gyldig forsøk.
+        expect(
+          await godkjennDet(lagt.sti, {
+            ...kropp,
+            fullmakt: nyttKrav ? ubegrenset : { art: 'beloep', beloep: 125_000 + verdiFoer },
+          })
+        ).toMatchObject({ status: 409, kropp: { error: 'FULLMAKTEN_ER_ENDRET' } });
+        expect(await journalen(sakId)).toEqual(foer);
+        const fullmakt = nyttKrav ? medNyttKrav : ubegrenset;
+        const sendt = await godkjennDet(lagt.sti, { ...kropp, fullmakt });
+        expect(sendt).toMatchObject({ status: 201, kropp: { fullmakt } });
+        const etter = await journalen(sakId);
+        expect(etter.slice(0, -1)).toEqual(foer);
+        expect(etter.at(-1)!.event_id).toBe(sendt.kropp.event_id);
+        const u = utledJournal(etter, KJERNE);
+        expect(u.forholdAvklart).toBe(true);
+        expect(u.spor.frist.enighet).toBeNull();
+        const staar = u.spor.frist.gjeldendeKrav;
+        if (nyttKrav)
+          expect(innholdIFristen(staar!).frister).toMatchObject([{ frist_id: 1, dager: 7 }]);
+        else expect(staar).toBeNull();
       }
     );
 

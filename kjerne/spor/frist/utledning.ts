@@ -8,7 +8,16 @@ import { forlengetFrist } from '../../regler/hverdager.ts';
 import type { Sporskontroller, Utledning } from '../../utledning/typer.ts';
 import type { Krav, Endringsordrepost } from '../../typer.ts';
 import { foresporselsrelasjon } from '../../utledning/foresporsler.ts';
-import { betegnelsen, innholdIFristen, utregningIFristen, type FristIKravet } from './format.ts';
+import { betingelsenFraForholdet } from '../../utledning/gjeldende.ts';
+import { dageneSomStaar } from '../../utledning/oppgjoeret.ts';
+import {
+  betegnelsen,
+  fristnoekkel,
+  innholdIFristen,
+  utregningIFristen,
+  type FristIKravet,
+  type Fristinndata,
+} from './format.ts';
 import { trekketStrider, utelattUtenTrekk } from '../poster/utledning.ts';
 
 /**
@@ -58,19 +67,30 @@ export const begrunnelsenKanAvvisesSomSvar = (
   valg?: unknown
 ): boolean => foresporselForFristsvar(u, valg, krav)?.art === 'begrunnelse';
 
-/**
- * FO-U1: byggherren har prinsipalt avslått dager for en frist i svaret på kravet som gjelder, også
- * gjennom forholdet: svaret er subsidiært til et avslag av forholdet, eller det første laget i
- * fristen gir færre dager enn kravet (U-6 og D-12 i BF-45). Valget står i `forseringKanVelges`.
- */
-export function prinsipaltAvslaatteDager(u: Utledning): boolean {
-  const { gjeldendeKrav: krav, gjeldendeSvar: svar, subsidiaer } = u.spor.frist;
-  if (!krav || svar?.gjelder !== krav.id) return false;
-  if (subsidiaer.length) return true;
-  const krevd = new Map(innholdIFristen(krav).frister.map((f) => [f.id, f.dager]));
-  return utregningIFristen(svar.utregning).frister.some(
-    (r) => r.godkjent_dager < (krevd.get(r.gjelder) ?? 0)
-  );
+/** FO-U10–12, EO-U73. Godtakelse av dagtallet avgrenser kravet, også ved avslag på forholdet. */
+function avslaatteDager(u: Utledning, dagtalletGodtatt: boolean) {
+  const { gjeldendeKrav: krav, gjeldendeSvar: svar } = u.spor.frist;
+  if (!krav || svar?.gjelder !== krav.id || !('frister' in svar.utregning)) return [];
+  const avvist = betingelsenFraForholdet(u, 'frist') === 'avvist';
+  const staar = dageneSomStaar(u.bestridelsen?.utsagn ?? []);
+  const rader = utregningIFristen(svar.utregning).frister;
+  return innholdIFristen(krav).frister.flatMap((frist, i) => {
+    const { gjelder, godkjent_dager: godkjent } = rader[i]!;
+    const krevd = dagtalletGodtatt ? godkjent : frist.dager;
+    const gitt = staar.get(fristnoekkel(frist)) ?? 0;
+    const dager = krevd - Math.max(gitt, avvist ? 0 : godkjent);
+    return dager > 0 ? [{ gjelder, dager }] : [];
+  });
+}
+
+/** Selve avslaget, uavhengig av om totalentreprenøren senere har godtatt dagtallet. */
+export const prinsipaltAvslaatteDager = (u: Utledning): boolean =>
+  avslaatteDager(u, false).length > 0;
+
+/** Kalenderdager per frist i gjeldende krav, også for grunnlaget for 30 %-grensen (FO-U12). */
+export function forserbareDager(u: Utledning): { gjelder: string; dager: number }[] {
+  if (!u.forstaatt || u.inngaarIEndringsordre) return [];
+  return avslaatteDager(u, !!u.spor.frist.enighet?.aksept);
 }
 
 /**
@@ -78,8 +98,8 @@ export function prinsipaltAvslaatteDager(u: Utledning): boolean {
  * - `avtalt`: dagene i en enighet om byggherrens gjeldende svar, også en betinget enighet (GR-U39)
  *   og en enighet ved sammenfall (GR-U7, GR-U38);
  * - `godkjent`: dagene i første lag i byggherrens gjeldende svar, uten enighet;
- * - `subsidiaert_til_forholdet`: dagene i første lag når svaret er subsidiært til et avslag av
- *   forholdet, også et avslag sendt etter fristsvaret (GFK-U28);
+ * - `subsidiaert_til_forholdet`: dagene i første lag når forholdet er ubesvart eller avvist
+ *   (GR-U34, GFK-U29 punkt 8);
  * - `subsidiaert_i_fristen`: dagene i siste lag når første lag gir ingen dager, fordi byggherren
  *   prinsipalt avslår dagene i fristen (U-15 i BF-20).
  * Bare `avtalt` og `godkjent` forlenger fristen for fullmakten (GFK-U26, GFK-U27).
@@ -133,7 +153,7 @@ export function forlengelseneISaken(
     }
     return { tattMed, ikkeTattMed };
   }
-  const tilForholdet = s.subsidiaer.length > 0;
+  const tilForholdet = betingelsenFraForholdet(u, 'frist') !== undefined;
   for (const r of utregningIFristen(s.gjeldendeSvar.utregning).frister) {
     const id = fristId(r.gjelder);
     if (id === undefined) continue;
@@ -226,26 +246,22 @@ export function forlengelseneISakene(saker: readonly { sakId: string; u: Utledni
   return { tattMed, ikkeTattMed };
 }
 
+export const datoMedTillegg = (dato: string, tillegg: readonly { dager: number }[]) =>
+  forlengetFrist(
+    dato,
+    tillegg.reduce((sum, f) => sum + f.dager, 0)
+  );
+
 /** Fristen `dato` etter dagene i `forlengelser` som gjelder fristen `fristId` (GFK-U19). */
 export const fristenEtterForlengelsene = <F extends Pick<Forlengelse, 'fristId' | 'dager'>>(
   dato: string,
   fristId: number,
   forlengelser: readonly F[]
 ): string =>
-  forlengetFrist(
+  datoMedTillegg(
     dato,
-    forlengelser.filter((f) => f.fristId === fristId).reduce((sum, f) => sum + f.dager, 0)
+    forlengelser.filter((f) => f.fristId === fristId)
   );
-
-/** En frist i en ny kravversjon, lagret eller i kommandoen, der feltene ikke er kontrollert. */
-type Fristinndata = { id?: unknown; frist_id?: unknown; nummer?: unknown; navn?: unknown };
-
-/**
- * Samme frist i kontrakten: den samme fristen i fristtabellen, eller samme nummer og navn for en
- * frist som ikke er registrert. Løsningen skiller ikke en skrivefeil fra en annen frist (KA-U79).
- */
-export const fristnoekkel = (p: Fristinndata): string =>
-  p.frist_id !== undefined ? `registrert ${p.frist_id}` : `angitt ${p.nummer ?? ''}\u0000${p.navn}`;
 
 const omtalen = (p: Fristinndata): string =>
   typeof p.navn === 'string'

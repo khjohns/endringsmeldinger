@@ -21,7 +21,7 @@
 import { innholdIFristen, svaretGjelderFristvarselet } from '../spor/frist/format.ts';
 import { varseloppslagVedSvaret, kravMedVarselendringer } from '../format/varselendringer.ts';
 import { iEndringsordren } from '../format/brevet.ts';
-import { erVarselsvar, registrertDato } from '../format/leser.ts';
+import { gjelderBareVarselet, registrertDato } from '../format/leser.ts';
 import { Uforstaatt } from '../format/skjema.ts';
 import {
   kontrollerKunnskapsdatoene,
@@ -38,7 +38,6 @@ import {
   type Utfallshendelse,
   type Domenehendelse,
   erStandpunktTilVarsel,
-  type Krav,
   type Part,
   type Spor,
   SPOR,
@@ -337,7 +336,7 @@ function utledSporene(
         plasser(p.id, h);
         registrer(p.id, h, d.avsender, 'standpunkt');
       }
-      const varsel = s.bareVarselet || elementer[s.gjelder]?.art === 'varsel' || erVarselsvar(s);
+      const varsel = gjelderBareVarselet(s, elementer[s.gjelder]?.art === 'varsel');
       (varsel ? spor[s.spor].svarPaaVarsler : spor[s.spor].svar).push(s);
     }
     for (const u of d.utsagn) {
@@ -496,7 +495,6 @@ function utledSporene(
   );
 
   settForholdssvarene(svar, spor.forhold.svar, (id) => plass.get(id)!.versjon);
-  const faltBortFoer = (p: Krav, krav: string): boolean => faltFoer(p.id, krav);
   const iSammeRekke = (krav: string, annet: string) =>
     falt.get(krav)?.utsagn === falt.get(annet)?.utsagn;
   // OV-U144: det som står, og det som er falt bort, hver for seg.
@@ -508,7 +506,7 @@ function utledSporene(
       (id) => plass.get(id)!.hendelse,
       (id) => plass.get(id)!.versjon
     );
-    settSubsidiaer(sporene, spor.forhold, svar, faltBortFoer, iSammeRekke);
+    settSubsidiaer(sporene, spor.forhold, svar, faltFoer, iSammeRekke);
   }
   if (staar.vederlag.gjeldendeKrav)
     staar.vederlag.gjeldendeKrav = kravMedVarselendringer(staar.vederlag.gjeldendeKrav, brevene);

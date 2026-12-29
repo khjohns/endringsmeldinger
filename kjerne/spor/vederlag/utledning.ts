@@ -34,6 +34,7 @@ import type {
   Utledning,
   Utsagn,
 } from '../../utledning/typer.ts';
+import { betingelsenFraForholdet } from '../../utledning/gjeldende.ts';
 import { alleKravene, falletVedEgetTrekk } from '../../utledning/bortfallet.ts';
 import { registrertDato } from '../../format/leser.ts';
 import { brevene } from '../forhold/utledning.ts';
@@ -147,7 +148,8 @@ export function tilstandenIVederlaget(u: Utledning) {
       if (!svar) return 'ubesvart';
       if (!enighet) return 'besvart';
       if (svar.venter) return 'venter_paa_tilbud';
-      if (enighet.grunnlag.vilkaar !== null && !u.forholdAvklart) return 'betinget';
+      if (enighet.grunnlag.vilkaar !== null && betingelsenFraForholdet(u, 'vederlag'))
+        return 'betinget';
       return 'avgjort';
     };
     return { post, svar, besvart, tilstand: tilstand() };

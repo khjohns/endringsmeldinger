@@ -6,9 +6,14 @@
 import { sakensKode } from '../../format/brevet.ts';
 import { forlengetFrist } from '../../regler/hverdager.ts';
 import { somStaar } from '../../utledning/oppgjoeret.ts';
-import { enighetenVises, slikDenVises } from '../../utledning/slikdenvises.ts';
+import {
+  betingelsenVedVisning,
+  enighetenVises,
+  slikDenVises,
+} from '../../utledning/slikdenvises.ts';
 import type { Fristresultat } from '../../regler/typer.ts';
 import { fristavslagene, type PostMedDager } from '../../utledning/godtattavslag.ts';
+import type { Svarbetingelse } from '../../utledning/gjeldende.ts';
 import { lageneISvaret } from '../../utledning/predikater.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import type { EnighetIRapporten, Enighetsvirkning, Sporsvisning } from '../../utledning/visning.ts';
@@ -19,7 +24,12 @@ import {
   utregningIFristen,
   type FristIKravet,
 } from './format.ts';
-import { fristenEtterForlengelsene, fristeneISporet, type Forlengelse } from './utledning.ts';
+import {
+  datoMedTillegg,
+  fristenEtterForlengelsene,
+  fristeneISporet,
+  type Forlengelse,
+} from './utledning.ts';
 import type { Krav, Sakskode } from '../../typer.ts';
 import { OM_FORESPORSELEN } from './ordlyd.ts';
 import { kalenderdag } from '../../format/leser.ts';
@@ -113,6 +123,7 @@ interface FristIRapportensEnighet extends FristIEnigheten, MedId {
 
 /** Kravet, svaret og enigheten om fristen i sakslisten (#1022). Dagene står per frist og legges ikke sammen (KA-U74). */
 export interface FristenISakslisten {
+  svar_betinget?: Svarbetingelse;
   krav: { frister: Fristdager[] } | null;
   /**
    * `resultat` gjelder hele svaret, `antall_godkjent` er fristene som har fått alle dagene
@@ -154,7 +165,8 @@ function resultatForSvaret(resultater: readonly Fristresultat[]): Fristresultat 
  */
 function fristsvaretISakslisten(
   u: Utledning,
-  sist: ReadonlyMap<string, FristIKravet>
+  sist: ReadonlyMap<string, FristIKravet>,
+  betingelse: Svarbetingelse | undefined
 ): FristenISakslisten['svar'] {
   const saken = slikDenVises(u);
   const svar = saken.spor.frist.gjeldendeSvar;
@@ -163,14 +175,14 @@ function fristsvaretISakslisten(
     betegnelse: betegnelseFor(sist, rad.gjelder),
     resultat: rad.resultat,
     dager: rad.godkjent_dager,
-    subsidiaert: saken.spor.frist.subsidiaer.length > 0,
+    subsidiaert: !!betingelse,
   }));
   if (!frister.length) return null;
   const resultater = frister.map((f) => f.resultat);
   return {
     resultat: resultatForSvaret(resultater),
     antall_godkjent: resultater.filter((r) => r === 'godkjent').length,
-    subsidiaert: frister.some((f) => f.subsidiaert),
+    subsidiaert: !!betingelse,
     frister,
   };
 }
@@ -208,9 +220,11 @@ export function fristenISakslisten(u: Utledning): FristenISakslisten {
   const { sist } = fristeneISporet(s.krav, []);
   const krav = s.gjeldendeKrav;
   const virkning = enighetenVises(u, 'frist');
+  const betingelse = betingelsenVedVisning(u, 'frist');
   return {
     krav: krav && { frister: fristeneIKravet(krav).map(utenId) },
-    svar: fristsvaretISakslisten(u, sist),
+    ...(betingelse && { svar_betinget: betingelse }),
+    svar: fristsvaretISakslisten(u, sist, betingelse),
     enighet:
       s.enighet && virkning
         ? {
@@ -230,6 +244,8 @@ export interface Fristlaget {
   dager: number;
 }
 
+export type PrinsipaltFristlag = Fristlaget | { resultat: null; dager: null };
+
 /**
  * Kravet, svaret og enighetene om fristen i rapporten (#3098, U-6 og U-7 i BF-53). Dagene står per
  * frist og legges ikke sammen (KA-U74). Det prinsipale, det subsidiære og `virkning` er som i
@@ -237,11 +253,15 @@ export interface Fristlaget {
  * så listene kobles på `id`.
  */
 export interface FristenIRapporten {
+  svar_betinget?: Svarbetingelse;
   krav: { frister: (Fristdager & MedId)[] } | null;
   svar: {
     frister: (MedId & {
       betegnelse: string;
-      prinsipalt: Fristlaget;
+      /** VS-U169. Ved egne innsigelser i fristen gjelder vilkåret fra forholdet alle dagtallene. */
+      dagtall?: number[];
+      /** Ubesvart forhold gir verken prinsipalt avslag eller et ubetinget dagtall. */
+      prinsipalt: PrinsipaltFristlag;
       subsidiaert: Fristlaget | null;
     })[];
   } | null;
@@ -250,36 +270,42 @@ export interface FristenIRapporten {
 
 function fristsvaretIRapporten(
   u: Utledning,
-  sist: ReadonlyMap<string, FristIKravet>
+  sist: ReadonlyMap<string, FristIKravet>,
+  betingelse: Svarbetingelse | undefined
 ): FristenIRapporten['svar'] {
   const svar = slikDenVises(u).spor.frist.gjeldendeSvar;
-  if (!svar?.standpunkter.some((s) => s.art === 'dager')) return null;
+  if (!svar || !('frister' in svar.utregning)) return null;
+  const dagtall = dageneILagene(svar.utregning);
   return {
-    frister: utregningIFristen(svar.utregning).frister.map((f) => ({
-      id: f.gjelder,
-      betegnelse: betegnelseFor(sist, f.gjelder),
-      ...lageneISvaret<Fristlaget>(
-        u,
-        'frist',
-        { resultat: f.resultat, dager: f.godkjent_dager },
+    frister: utregningIFristen(svar.utregning).frister.map((f) => {
+      const foerste = { resultat: f.resultat, dager: f.godkjent_dager };
+      const siste =
         f.subsidiaert_resultat && f.subsidiaert_godkjent_dager !== undefined
           ? { resultat: f.subsidiaert_resultat, dager: f.subsidiaert_godkjent_dager }
-          : null,
-        { resultat: 'avslaatt', dager: 0 }
-      ),
-    })),
+          : null;
+      return {
+        id: f.gjelder,
+        betegnelse: betegnelseFor(sist, f.gjelder),
+        ...(siste && { dagtall: dagtall.get(f.gjelder)! }),
+        ...lageneISvaret<Fristlaget, PrinsipaltFristlag>(betingelse, foerste, siste, (grunn) =>
+          grunn === 'avvist' ? { resultat: 'avslaatt', dager: 0 } : { resultat: null, dager: null }
+        ),
+      };
+    }),
   };
 }
 
 export function fristenIRapporten(
   u: Utledning,
-  enigheter: readonly EnighetIRapporten[]
+  enigheter: readonly EnighetIRapporten[],
+  betingelse: Svarbetingelse | undefined
 ): FristenIRapporten {
   const { krav: alle, gjeldendeKrav: krav } = slikDenVises(u).spor.frist;
   const { sist } = fristeneISporet(alle, []);
   return {
     krav: krav && { frister: fristeneIKravet(krav) },
-    svar: fristsvaretIRapporten(u, sist),
+    ...(betingelse && { svar_betinget: betingelse }),
+    svar: fristsvaretIRapporten(u, sist, betingelse),
     enigheter: enigheter.map(({ enighet, virkning, kravet }) => ({
       virkning,
       frister: fristeneIEnigheten(u, enighet, fristeneISporet([kravet], []).sist).map((f) => ({
@@ -371,6 +397,23 @@ export interface FristIKontrakten {
   dagmulktbelagt: boolean;
 }
 
+/** KA-U77 og HF-U5. Listen og datoen må bygge på de samme sakene. */
+export function fristUtenSaken<T extends { sakId: string; dager: number; fristId: number }>(
+  dato: string,
+  fristId: number,
+  forlengelser: readonly T[],
+  ikkeForstaatt: readonly string[],
+  utenom?: string
+) {
+  const andre = forlengelser.filter((f) => f.sakId !== utenom);
+  return {
+    gjeldende: ikkeForstaatt.some((s) => s !== utenom)
+      ? null
+      : fristenEtterForlengelsene(dato, fristId, andre),
+    forlengelserIAndreSaker: andre,
+  };
+}
+
 /**
  * Fristen `dato` etter dagene i `forlengelser` for fristen `fristId`, uten dagene i saken
  * `utenom` (GFK-U19, KA-U77, HF-U5), eller `null` når en annen sak kjernen ikke forstår, kan ha
@@ -382,14 +425,7 @@ export const datoenEtterForlengelsene = (
   forlengelser: readonly Pick<SakensForlengelse, 'fristId' | 'dager' | 'sakId'>[],
   ikkeForstaatt: readonly string[],
   utenom?: string
-): string | null =>
-  ikkeForstaatt.some((s) => s !== utenom)
-    ? null
-    : fristenEtterForlengelsene(
-        dato,
-        fristId,
-        forlengelser.filter((f) => f.sakId !== utenom)
-      );
+): string | null => fristUtenSaken(dato, fristId, forlengelser, ikkeForstaatt, utenom).gjeldende;
 
 /** FT-97, EO-U73 ledd 2. Hver post kan erstatte én linje som er med i datoen for fristen. */
 export function datoVedFristkrav(
@@ -425,12 +461,7 @@ export function datoVedFristkrav(
       }
     }
   }
-  const fra = erstatter
-    ? forlengetFrist(
-        frist.dato,
-        tillegg.reduce((sum, t) => sum + t.dager, 0)
-      )
-    : frist.gjeldende;
+  const fra = erstatter ? datoMedTillegg(frist.dato, tillegg) : frist.gjeldende;
   return { erstatter, nyDato: krevd ? forlengetFrist(fra, krevd) : null };
 }
 

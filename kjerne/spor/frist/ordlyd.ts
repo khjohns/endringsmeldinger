@@ -91,6 +91,7 @@ export const FRISTEN_I_BLANKETTEN = {
   overskrift: 'Fristforlengelse',
   varsel: 'Varsel om fristforlengelse',
   vilkaar: 'Vilkår for fristforlengelse',
+  paaVilkaarene: 'På vilkårene i del ',
   svaretPaaForesporselen: 'Svaret på forespørselen',
   kravetOmDager: 'Kravet om antall dager',
   kolonnene: { frist: 'Frist', krevd: 'Krevd' },

@@ -595,6 +595,78 @@ describe('Excel-fila for rapporten (#3099)', () => {
     ]);
   });
 
+  it.each([{ dager: 7 }, { dager: 14 }, { dager: 14, begrenset: 8 }])(
+    'viser betingede dager %j uten å påstå avslag når forholdet er ubesvart (#3496)',
+    async ({ dager, begrenset }) => {
+      const r = await rapportFor([
+        ...kravet('KOE-17', [{ belop: 500_000 }], 14),
+        {
+          handling: 'brev',
+          sak: 'KOE-17',
+          svar: [
+            {
+              navn: 'S1',
+              spor: 'frist',
+              varsel_i_tide: true,
+              spesifisering_i_tide: begrenset === undefined,
+              maatte_forstaa: begrenset,
+              hindring: true,
+              dager,
+            },
+          ],
+        },
+      ]);
+      const rad = medOverskrift(lesArkene(rapportfila(r, 'P')).Krav!).find(
+        (x) => x.Krav === 'Fristforlengelse'
+      );
+      expect(rad).toMatchObject({
+        'Byggherrens svar':
+          'Svaret gjelder bare dersom forholdet gir grunnlag for kravet.' +
+          (begrenset ? '\nSvaret oppgir 8 og 14 dager under ulike vilkår.' : ''),
+        'Godkjent (dager)': null,
+        'Subsidiært godkjent (dager)': dager,
+      });
+    }
+  );
+
+  it.each(['avslag', '32.2'])(
+    'viser prinsipalt avslag og ett vilkår for de 14 dagene ved %s (GR-U34 punkt 11, VS-U169)',
+    async (grunn) => {
+      const r = await rapportFor([
+        ...kravet('KOE-17', [{ belop: 500_000 }], 14),
+        {
+          handling: 'brev',
+          sak: 'KOE-17',
+          svar: [
+            {
+              navn: 'S1',
+              spor: 'forhold',
+              resultat: grunn === 'avslag' ? 'avslaatt' : 'godkjent',
+              varslet_i_tide: grunn !== '32.2',
+            },
+            {
+              navn: 'S2',
+              spor: 'frist',
+              varsel_i_tide: true,
+              spesifisering_i_tide: true,
+              hindring: true,
+              dager: 14,
+            },
+          ],
+        },
+      ]);
+      const rad = medOverskrift(lesArkene(rapportfila(r, 'P')).Krav!).find(
+        (x) => x.Krav === 'Fristforlengelse'
+      )!;
+      expect(rad['Byggherrens svar']).toContain('Avslått');
+      expect(rad['Godkjent (dager)']).toBe(0);
+      expect(rad['Subsidiært godkjent (dager)']).toBe(14);
+      const tekst = [rad['Byggherrens svar'], rad['Subsidiært svar']].join(' ');
+      expect(tekst).not.toMatch(/ubesvart|ikke svart/i);
+      expect(tekst.match(/forholdet gir grunnlag for kravet/g)).toHaveLength(1);
+    }
+  );
+
   it('kravene som falt bort da innsigelsen etter punkt 32.2 ble godtatt, står som falt bort (VS-U146 punkt 12)', async () => {
     const steg: Handling[] = [
       ...kravet('KOE-17', [{ belop: 180_000 }], 10),

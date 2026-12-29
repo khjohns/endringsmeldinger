@@ -379,33 +379,33 @@ describe('innsigelsene i rekkefølge (BL-27, LV-U107)', () => {
       [
         '1 Forholdet',
         'Byggherrens svar I brev 2 av 3. oktober 2026 bestred byggherren å ha risikoen for forholdet. Byggherren avslår derfor kravet om fristforlengelse.',
+        'Del 2, 3 og 4 gjelder bare dersom byggherren har risikoen for forholdet (del 1).',
         '2 Varsel om fristforlengelse',
-        'Del 2 gjelder bare dersom byggherren har risikoen for forholdet (del 1).',
         'Varselet punkt\u00a033.4 Byggherren gjør gjeldende at varselet i brev 3 av 4. oktober 2026 kom for sent. Byggherren mener derfor at kravet om fristforlengelse er tapt.',
         'Byggherrens begrunnelse',
         'Totalentreprenøren ventet til 21. september.',
         '3 Vilkår for fristforlengelse',
-        'Del 3 og 4 gjelder bare dersom byggherren har risikoen for forholdet (del 1) og innsigelsen om for sent varsel etter punkt\u00a033.4 (del 2) ikke fører frem.',
+        'Del 3 og 4 gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a033.4 (del 2) ikke fører frem.',
         'Årsakssammenheng punkt\u00a033.1 Byggherren legger til grunn at forholdet har hindret fremdriften.',
         `Kravet om antall dager punkt\u00a033.6.1 ${MAATTE_FORSTAA}`,
         '4 Fristforlengelse',
         'Frist\tKrevd\tSubsidiært*\tSubsidiært**\nFerdigstillelse\t10 dager\t3 dager\t6 dager\nD2 Tett bygg\t6 dager\t0 dager\t6 dager',
-        '* Hvis byggherren har risikoen (del 1) og innsigelsen etter punkt\u00a033.4 ikke fører frem (del 2), med begrensningen i punkt\u00a033.6.1.',
+        '* Hvis innsigelsen etter punkt\u00a033.4 ikke fører frem (del 2), med begrensningen i punkt\u00a033.6.1.',
         '** Hvis i tillegg innsigelsen etter punkt\u00a033.6.1 ikke fører frem (del 3).',
       ].join('\n\n')
     );
   });
 
-  it('et avslag fra forholdet alene står i overskriften på kolonnen (BL-3)', () => {
+  it('vilkåret fra forholdet står én gang for begge fristene (VS-U169)', () => {
     const s = medKrav([FERDIG, TETT], true);
     const r = sendSvar(
       s,
       fristsvar(s, { spesifisert_krav_ok: true }, [{ dager: 6 }, { dager: 6 }])
     );
-    expect(tabellen(r)!.kolonner[2]).toEqual({
-      overskrift: 'Hvis byggherren har risikoen',
-      vilkaar: 'overskriften',
-    });
+    expect(brevet(r)).toContain(
+      'Del 2 og 3 gjelder bare dersom byggherren har risikoen for forholdet (del 1).'
+    );
+    expect(tabellen(r)!.kolonner[2]).toEqual({ overskrift: 'Godkjent' });
     expect(overskriftene(r)).toEqual([
       '1 Forholdet',
       '2 Vilkår for fristforlengelse',
@@ -470,7 +470,7 @@ describe('innsigelsene i rekkefølge (BL-27, LV-U107)', () => {
 });
 
 describe('byggherrens svar for én frist (eksempel 5, BL-22)', () => {
-  it('ruten har kravet, svaret og begrunnelsen, og sammendraget har tallet med vilkåret', () => {
+  it('sammendraget viser til vilkåret for dagene i del 1 (VS-U169)', () => {
     const s = medKrav([FERDIG]);
     const r = sendSvar(
       s,
@@ -481,12 +481,12 @@ describe('byggherrens svar for én frist (eksempel 5, BL-22)', () => {
     );
     expect(tabellen(r)).toBeUndefined();
     expect(brevet(r)).toContain(
-      '2 Fristforlengelse\tFerdigstillelse 10 dager\t4 dager hvis byggherren har risikoen'
+      '2 Fristforlengelse\tFerdigstillelse 10 dager\tPå vilkårene i del 1: 4 dager'
     );
     expect(brevet(r)).toContain(
       [
         'Ferdigstillelse\tKrevd 10 dager',
-        'Godkjent fristforlengelse hvis byggherren har risikoen 4 dager',
+        'Godkjent fristforlengelse 4 dager',
         'Byggherrens begrunnelse',
         'Kritisk linje.',
       ].join('\n\n')
@@ -678,7 +678,7 @@ describe('svaret bare på varselet (VS-U96 punkt 32 og 39)', () => {
     );
     expect(erBlankett(rad)).toBe(true);
     expect(brevet(rad)).toContain(
-      'Del 2 gjelder bare dersom byggherren har risikoen for forholdet (del 1).\n\nVarselet punkt\u00a033.4 Byggherren gjør gjeldende at varselet i brev 3 av 4. oktober 2026 kom for sent. Byggherren mener derfor at kravet om fristforlengelse er tapt.'
+      'Del 2 og 3 gjelder bare dersom byggherren har risikoen for forholdet (del 1).\n\n2 Varsel om fristforlengelse\n\nVarselet punkt\u00a033.4 Byggherren gjør gjeldende at varselet i brev 3 av 4. oktober 2026 kom for sent. Byggherren mener derfor at kravet om fristforlengelse er tapt.'
     );
   });
 });

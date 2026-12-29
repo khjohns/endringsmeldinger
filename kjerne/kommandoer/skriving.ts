@@ -1229,13 +1229,14 @@ function brevtekstFor(
   const sak = lest.find((h) => h.art === 'sak');
   if (sak?.art !== 'sak') throw new Skrivefeil('Saken har ingen tittel å sette i brevteksten.');
   try {
+    const omForholdet = svaretPaaForholdet(u);
     const saken: Saken = {
       sakskode,
       tittel: sak.tittel,
-      svarPaaPaaberopelsen: u.spor.forhold.gjeldendeSvar?.id ?? null,
+      svarPaaPaaberopelsen: omForholdet?.id ?? null,
       datoopplysninger: u.datoopplysninger,
       kunnskapsdatoer: Object.fromEntries(sisteKunnskapsdatoer(u.kunnskapsdatoer)),
-      subsidiaer: u.preklusjonGodtatt
+      subsidiaer: !omForholdet
         ? { vederlag: [], frist: [] }
         : { vederlag: u.spor.vederlag.subsidiaer, frist: u.spor.frist.subsidiaer },
       avklartVedFrafall: u.frafalt,

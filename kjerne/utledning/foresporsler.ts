@@ -1,4 +1,5 @@
 /** NS 8407 punkt 33.6.2, VS-U163 nr. 4–5. */
+import { gjeldendeDokumenter } from './dokumentene.ts';
 import { registrertDato } from '../format/leser.ts';
 import { feilI } from '../format/skjema.ts';
 import type { Dokument, Foresporselshenvisning, Krav, LagtTil, Svar } from '../typer.ts';
@@ -34,16 +35,14 @@ export function foresporselsvalg(u: Utledning) {
         kilde: f.kilde,
         svar: f.svar,
       })),
-    ...u.dokumentene
-      .filter((d) => !d.rettetAv)
-      .flatMap((d) =>
-        d.innhold.filter(erForesporsel).map((p) => ({
-          valg: { hendelse: d.id, element: p.id, dato: d.sendt },
-          gjelder: p.gjelder ?? d.beskrivelse,
-          kilde: 'dokument' as const,
-          svar: alle.find((f) => f.foresporsel === p.id)?.svar ?? null,
-        }))
-      ),
+    ...gjeldendeDokumenter(u).flatMap((d) =>
+      d.innhold.filter(erForesporsel).map((p) => ({
+        valg: { hendelse: d.id, element: p.id, dato: d.sendt },
+        gjelder: p.gjelder ?? d.beskrivelse,
+        kilde: 'dokument' as const,
+        svar: alle.find((f) => f.foresporsel === p.id)?.svar ?? null,
+      }))
+    ),
   ];
 }
 

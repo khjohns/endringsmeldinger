@@ -4,8 +4,7 @@
  * `godtattAvslaatt` i `bestridelsen.ts`.
  */
 
-import { betegnelsen, dagsvarene, innholdIFristen } from '../spor/frist/format.ts';
-import { fristnoekkel } from '../spor/frist/utledning.ts';
+import { betegnelsen, dagsvarene, fristnoekkel, innholdIFristen } from '../spor/frist/format.ts';
 import {
   beloepeneILeddene,
   krevdIVederlaget,

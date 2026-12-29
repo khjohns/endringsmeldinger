@@ -42,7 +42,7 @@ import {
   foresporsleneIVisningen,
   type Leveringskvittering,
 } from '../spor/frist/visning.ts';
-import { prinsipaltAvslaatteDager } from '../spor/frist/utledning.ts';
+import { forserbareDager } from '../spor/frist/utledning.ts';
 import {
   alleKravene,
   beggeDelene,
@@ -115,6 +115,8 @@ export { datoeneVedVarselet, utsagnetMedDatoen, type DatertUtsagn } from './vars
 export { varsleneSomKanVelges, type ValgbartVarsel } from '../spor/forhold/visning.ts';
 export { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
 export { oversiktenISvaret } from '../spor/vederlag/visning.ts';
+export { forserbareDager };
+export { betingelsenVedVisning } from './slikdenvises.ts';
 export { datoVedFristkrav } from '../spor/frist/visning.ts';
 export { tilstandenIVederlaget } from '../spor/vederlag/utledning.ts';
 export { varsleneForVederlagskravet, virkningeneISvaret };
@@ -522,12 +524,7 @@ export function akseptfristen(u: Utledning, spor: Kravspor): { brev: string; dat
     : null;
 }
 
-/**
- * FO-U1: TE kan anse byggherrens avslag som pålegg om forsering når byggherren prinsipalt har
- * avslått dager (`prinsipaltAvslaatteDager`), og TE ikke har godtatt svaret (`svarIkkeGodtatt`).
- */
-export const forseringKanVelges = (u: Utledning): boolean =>
-  svarIkkeGodtatt(u, 'frist') && prinsipaltAvslaatteDager(u);
+export const forseringKanVelges = (u: Utledning): boolean => forserbareDager(u).length > 0;
 
 /** MM-U30: sporets betegnelse, eller `null` når ingen av dem foreligger. */
 export function betegnelse(u: Utledning, spor: Spor): Betegnelse | null {
@@ -1115,10 +1112,7 @@ function sisteBrev(u: Utledning): Sakslinje['siste_brev'] {
  * Linja for saken uten feltene fra lagringen. En sak kjernen ikke forstår (MM-U2), har bare
  * betegnelsen og ingen krav, svar eller enighet, som visningen av saken.
  */
-export function sakslinjen(
-  u: Utledning,
-  forholdVedVederlaget?: Utledning
-): Omit<Sakslinje, LagretISakslinjen> {
+export function sakslinjen(u: Utledning): Omit<Sakslinje, LagretISakslinjen> {
   const felles = {
     sakstittel: sakstittelen(u.journal),
     forstaatt: u.forstaatt,
@@ -1154,7 +1148,7 @@ export function sakslinjen(
     vederlag: {
       ...foreligger(u, 'vederlag'),
       ...staaende(u, 'vederlag'),
-      ...vederlagetISakslisten(u, forholdVedVederlaget),
+      ...vederlagetISakslisten(u),
     },
     frist: { ...foreligger(u, 'frist'), ...staaende(u, 'frist'), ...fristenISakslisten(u) },
   };

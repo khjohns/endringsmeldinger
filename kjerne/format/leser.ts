@@ -180,6 +180,18 @@ export const erVarselsvar = (s: Pick<Svar, 'spor' | 'standpunkter'>): boolean =>
   (s.spor === 'frist' && svaretGjelderFristvarselet(s)) ||
   (s.spor === 'vederlag' && svaretGjelderEtVarsel(s));
 
+/** Samme skille ved lesing av saken og i brevet, også etter trekk. */
+export function gjelderBareVarselet(
+  s: Pick<Svar, 'bareVarselet'> & Partial<Pick<Svar, 'spor' | 'standpunkter'>>,
+  egetVarsel: boolean
+): boolean {
+  return (
+    s.bareVarselet ||
+    egetVarsel ||
+    (!!s.spor && !!s.standpunkter && erVarselsvar({ spor: s.spor, standpunkter: s.standpunkter }))
+  );
+}
+
 /** Utpekte varsler omtales særskilt i godtakelsen, også når posten bare har ett (FM-77). */
 function varsleneIInnsigelsen(e: Data, sti: string) {
   const mot = 'mot_varslene' in e ? lesVarselIder(e.mot_varslene) : undefined;

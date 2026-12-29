@@ -5,8 +5,7 @@
  */
 
 import { beloep, type Oere } from '../regler/beloep.ts';
-import type { Dagsvaret } from '../spor/frist/format.ts';
-import { fristnoekkel } from '../spor/frist/utledning.ts';
+import { fristnoekkel, type Dagsvaret } from '../spor/frist/format.ts';
 import type { BeloepIPosten } from '../spor/vederlag/format.ts';
 import type {
   Bestridelsesgruppe,
@@ -165,6 +164,15 @@ export function avslaattOmFristen(
   });
 }
 
+export function dageneSomStaar(bestridt: readonly BestridtUtsagn[]): ReadonlyMap<string, number> {
+  const dager = new Map<string, number>();
+  for (const f of fristeneI(somStaar(bestridt))) {
+    const noekkel = fristnoekkel(f);
+    dager.set(noekkel, (dager.get(noekkel) ?? 0) + f.dager);
+  }
+  return dager;
+}
+
 /** Postene som står når svaret avslår kravet mot dem, og det svaret gjør dagene i de andre til. */
 export function dageneEtterSvaret(
   svarene: readonly Dagsvaret[],
@@ -172,9 +180,7 @@ export function dageneEtterSvaret(
 ): { staar: StaaendePost[]; endringer: Oppgjoersendring[] } {
   const avslaatt = avslaattOmFristen(svarene, bestridt);
   const resten = bestridtAvKravet(bestridt, { spor: 'frist' }).filter((b) => !avslaatt.includes(b));
-  const foer = new Map<string, number>();
-  for (const f of fristeneI(somStaar(resten)))
-    foer.set(fristnoekkel(f), (foer.get(fristnoekkel(f)) ?? 0) + f.dager);
+  const foer = dageneSomStaar(resten);
   const blir = svarene.flatMap(({ avslaatt: avslag, dager, ...frist }) => {
     const dagene = avslag ? foer.get(fristnoekkel(frist)) : dager;
     return dagene === undefined ? [] : [{ ...frist, dager: dagene }];

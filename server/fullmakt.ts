@@ -7,7 +7,7 @@
 import { bortfalletISporet } from '../kjerne/utledning/bortfallet.ts';
 import { faltBortIAapenSak } from '../kjerne/utledning/visning.ts';
 import { utregningForSvarutkast } from '../kjerne/kommandoer/nyttelast.ts';
-import { innholdIFristen } from '../kjerne/spor/frist/format.ts';
+import { innholdIFristen, utregningIFristen } from '../kjerne/spor/frist/format.ts';
 import { hverdagerIForlengelsen } from '../kjerne/regler/hverdager.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
 import type { Foresp } from './datalag.ts';
@@ -24,7 +24,7 @@ import type { Svarutkast } from '../kjerne/kommandoer/kommando.ts';
 import { utfallIVederlagsutkastet } from '../kjerne/spor/vederlag/frysing.ts';
 import { beloep, tilTall } from '../kjerne/regler/beloep.ts';
 import type { Regelsett } from '../kjerne/regler/regelsett.ts';
-import { type Kravspor, KRAVSPOR, type Fristrad } from '../kjerne/typer.ts';
+import { type Kravspor, KRAVSPOR } from '../kjerne/typer.ts';
 import type { Utledning } from '../kjerne/utledning/typer.ts';
 
 /**
@@ -224,7 +224,7 @@ export function fullmaktsverdi(
     const fristId = new Map(innholdIFristen(krav).frister.map((f) => [f.id, f.frist_id]));
     const [fraHoved, fraSub] = [hovedlinjer.length, subsidiaerlinjer.length];
     let [h, sub] = [0, 0];
-    for (const rad of (r.frister ?? []) as Fristrad[]) {
+    for (const rad of utregningIFristen(r).frister) {
       const id = fristId.get(rad.gjelder);
       if (rad.godkjent_dager === undefined)
         throw new Error('Et svar fra løsningen oppgir dagene for fristen i det første laget');
@@ -275,7 +275,7 @@ function kravverdi(
   spor: Kravspor,
   verdsett: (fristId: number | undefined, dager: number, linjer: Fristverdi[]) => number
 ): [number, UkjentVerdi | null, Fristverdi[]] {
-  // #3631 (8145555815): Etter godtatt innsigelse etter punkt 32.2 venter vi på nytt krav i sporet.
+  // GFK-U54
   if (faltBortIAapenSak(u, spor)) return [0, 'krav_ikke_sendt', []];
   if (bortfalletISporet(u, spor)) return [0, null, []];
   const krav = u.spor[spor].gjeldendeKrav;

@@ -2,7 +2,9 @@
 import { expect, it } from 'vitest';
 import { utledJournal } from '../sakstyper/register.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
+import { forserbareDager } from '../spor/frist/utledning.ts';
 import { fristenISakslisten } from '../spor/frist/visning.ts';
+import { rapporten } from '../utledning/rapport.ts';
 import { senkningen } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
 import { type Data, FRISTKRAV, svar } from './brevsak.ts';
@@ -139,5 +141,33 @@ it('RS-40: uten hindring avvises fire ved tap, mens null ikke gir noen forlengel
   expect(s.u().spor.frist.enighet?.grunnlag.utfall.frister).toEqual([
     { gjelder: a, dager: 0 },
     { gjelder: b, dager: 0 },
+  ]);
+});
+
+it('forsering følger tapstallet og unntaket hver for seg, også etter godtakelse (FO-U10–12)', () => {
+  const { s, a, b, brev } = medToFrister();
+  s.send('BH', brev());
+  expect(forserbareDager(s.u())).toEqual([{ gjelder: a, dager: 10 }]);
+  forhold(s, { resultat: 'avslaatt' });
+  expect(forserbareDager(s.u())).toEqual([
+    { gjelder: a, dager: 14 },
+    { gjelder: b, dager: 5 },
+  ]);
+  const u = s.u();
+  const rapport = rapporten([{ sakId: s.journal[0]!.sak_id, lest: u.journal, u }], '2026-10-31');
+  expect(rapport.koene[0]!.frist).toMatchObject({
+    svar_betinget: 'avvist',
+    svar: {
+      frister: [
+        { id: a, prinsipalt: { dager: 0 }, dagtall: [4, 8, 14], subsidiaert: { dager: 14 } },
+        { id: b, prinsipalt: { dager: 0 }, subsidiaert: { dager: 5 } },
+      ],
+    },
+  });
+  expect(fristenISakslisten(u).svar?.frister).toMatchObject([{ dager: 4 }, { dager: 5 }]);
+  godta(s, 'frist');
+  expect(forserbareDager(s.u())).toEqual([
+    { gjelder: a, dager: 4 },
+    { gjelder: b, dager: 5 },
   ]);
 });

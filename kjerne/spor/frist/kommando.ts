@@ -58,13 +58,9 @@ import type { Sporsenighetsvei } from '../../kommandoer/handlinger.ts';
 import type { Sporsforutsetninger } from '../../kommandoer/forutsetninger.ts';
 import type { Sporsstandpunkter, Svaretsvarsel } from '../../kommandoer/standpunkter.ts';
 import type { Kontekst, Sporsskriving } from '../../kommandoer/skriving.ts';
+import { foresporselForFristsvar, fristeneISporet, stridenIFristene } from './utledning.ts';
 import {
-  foresporselForFristsvar,
-  fristeneISporet,
-  stridenIFristene,
   fristnoekkel,
-} from './utledning.ts';
-import {
   dageneILagene,
   utregningIFristen,
   fristinnhold,

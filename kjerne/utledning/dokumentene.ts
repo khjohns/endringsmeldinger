@@ -208,7 +208,7 @@ export function avvikIHenvisningene(
   return feil;
 }
 
-const fellesAvsender = (a: DokumentISaken, b: DokumentISaken): boolean =>
+const fellesAvsender = (a: MedAvsender, b: DokumentISaken): boolean =>
   a.innhold.some((p) => harSagtNoe(b, p.avsender));
 
 /**
@@ -252,17 +252,36 @@ export function dokumenteneI(journal: readonly Domenehendelse[]): {
   return { dokumentene, samme: sammeKorrespondanse(dokumentene, ugyldige), feil };
 }
 
+type MedAvsender = { innhold: readonly { avsender: Part }[] };
+
+/** OV-U130 og OV-U131. Samme kontroll før sending og ved gjenlesing. */
+export function korrespondansefeil(
+  part: Part,
+  ny: MedAvsender,
+  motpartens: DokumentISaken | undefined
+) {
+  if (!motpartens) return 'INGEN_KORRESPONDANSE';
+  if (motpartens.lagtTilAv === part) return 'FEIL_PART';
+  if (motpartens.rettetAv !== null) return 'REGISTRERINGEN_ER_RETTET';
+  if (!fellesAvsender(ny, motpartens)) return 'ULIK_AVSENDER';
+  return null;
+}
+
 function sammeKorrespondanseFeil(
   d: DokumentISaken,
   motpartens: DokumentISaken | undefined
 ): string | null {
-  if (!motpartens || motpartens.rettetAv !== null)
-    return 'samme korrespondanse viser ikke til et gjeldende dokument i saken (OV-U131)';
-  if (motpartens.lagtTilAv === d.lagtTilAv)
-    return 'samme korrespondanse viser til et dokument fra samme side (OV-U130)';
-  if (!fellesAvsender(motpartens, d))
-    return 'samme korrespondanse viser til et dokument med en annen avsender (OV-U131)';
-  return null;
+  switch (korrespondansefeil(d.lagtTilAv, d, motpartens)) {
+    case 'INGEN_KORRESPONDANSE':
+    case 'REGISTRERINGEN_ER_RETTET':
+      return 'samme korrespondanse viser ikke til et gjeldende dokument i saken (OV-U131)';
+    case 'FEIL_PART':
+      return 'samme korrespondanse viser til et dokument fra samme side (OV-U130)';
+    case 'ULIK_AVSENDER':
+      return 'samme korrespondanse viser til et dokument med en annen avsender (OV-U131)';
+    case null:
+      return null;
+  }
 }
 
 /**

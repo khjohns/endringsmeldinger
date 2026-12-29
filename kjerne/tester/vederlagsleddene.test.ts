@@ -1,4 +1,5 @@
 import { standpunktetErSubsidiaert } from '../utledning/predikater.ts';
+import { forhold } from './omleggingsforloep.ts';
 import { senkningen } from '../utledning/visning.ts';
 import { describe, expect, it } from 'vitest';
 import { type Data, PAABEROPELSE, sak, vederlagskrav, vederlagssvar } from './brevsak.ts';
@@ -378,12 +379,15 @@ describe('kravposter med ulikt antall ledd (VS-U165)', () => {
     s.send('BH', brev(s, poster(10000), FOR_SENT));
     expect(leddene(s)).toEqual([[10000, 60000, 100000], [80000], [0, null, null, null]]);
     expect(vilkaarene(s)).toEqual([['34.1.2', '34.1.3'], [], ['34.1.2', '34.1.3', '34.3.3']]);
-    const u = s.u();
-    expect(
-      gjeldendeSvar(s)
+    const betingede = () => {
+      const u = s.u();
+      return gjeldendeSvar(s)
         .standpunkter.filter((p) => p.art === 'beloep')
-        .map((p) => standpunktetErSubsidiaert(u, 'vederlag', p.id))
-    ).toEqual([true, false, true]);
+        .map((p) => standpunktetErSubsidiaert(u, 'vederlag', p.id));
+    };
+    expect(betingede(), 'ubesvart forhold (VS-U169)').toEqual([true, true, true]);
+    forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });
+    expect(betingede()).toEqual([true, false, true]);
   });
 
   it('en unntatt kravpost med en egen innsigelse begynner i det første leddet', () => {

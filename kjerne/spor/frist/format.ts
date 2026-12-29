@@ -234,6 +234,16 @@ export interface FristIKravet {
   dager: number;
 }
 
+/** En frist i en ny kravversjon, lagret eller i kommandoen, der feltene ikke er kontrollert. */
+export type Fristinndata = { id?: unknown; frist_id?: unknown; nummer?: unknown; navn?: unknown };
+
+/**
+ * Samme frist i kontrakten: den samme fristen i fristtabellen, eller samme nummer og navn for en
+ * frist som ikke er registrert. Løsningen skiller ikke en skrivefeil fra en annen frist (KA-U79).
+ */
+export const fristnoekkel = (p: Fristinndata): string =>
+  p.frist_id !== undefined ? `registrert ${p.frist_id}` : `angitt ${p.nummer ?? ''}\u0000${p.navn}`;
+
 /** Fristkravet, etter `KRAVINNHOLD.frist`. */
 export interface Fristinnhold {
   svarer_paa: Foresporselshenvisning[];

@@ -8,7 +8,7 @@ import { vederlagsvarsleneI, erKravetSelv } from '../spor/vederlag/format.ts';
 
 import { partensTekster } from '../format/blanketten.ts';
 import { varselpunkt, varseloppslag, varseloppslagVedSvaret } from '../format/varselendringer.ts';
-import { erVarselsvar, kalenderdag } from '../format/leser.ts';
+import { gjelderBareVarselet, kalenderdag } from '../format/leser.ts';
 import { forbeholdetGjelder, type Subsidiaergrunn } from '../regler/forhold.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { kroner } from './tekst.ts';
@@ -381,10 +381,7 @@ export function erVarselet(id: string, j: Journalen): boolean {
 export const erSvarPaaVarselet = (
   s: Pick<Svar, 'gjelder' | 'bareVarselet'> & Partial<Pick<Svar, 'spor' | 'standpunkter'>>,
   j: Journalen
-): boolean =>
-  s.bareVarselet ||
-  erVarselet(s.gjelder, j) ||
-  (!!s.spor && !!s.standpunkter && erVarselsvar({ spor: s.spor, standpunkter: s.standpunkter }));
+): boolean => gjelderBareVarselet(s, erVarselet(s.gjelder, j));
 
 /**
  * Brevet med byggherrens innsigelse mot varselet standpunktet `p` i det nye brevet gjelder, fra et
