@@ -51,7 +51,9 @@ export function valgtVarsel(
   if (
     brukt &&
     'dokument' in valg &&
-    (varselkilden(brukt) !== valg.varsel || !varseletIDokumentet(brukt, dokument))
+    (!('dokument' in brukt.henvisning) ||
+      brukt.henvisning.dokument !== valg.dokument ||
+      !varseletIDokumentet(brukt, dokument))
   )
     return IKKE_I_DOKUMENTET;
   if (brukt)

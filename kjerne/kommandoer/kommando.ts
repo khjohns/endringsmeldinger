@@ -140,7 +140,8 @@ export interface SvaretUtenforLoesningen {
 /**
  * Et varsel påberopelsen bygger på: påberopelsen selv, et varsel eller et krav i et brev i saken, eller et
  * varsel i et dokument. `varsel` er ID-en til varselet eller kravet, og i et dokument `varsel_id` på
- * punktet. `dato` er datoen totalentreprenøren oppgir for varselet i dokumentet.
+ * punktet. En ny versjon kan også bruke ID-en til det samme varselet i påberopelsen.
+ * `dato` er datoen totalentreprenøren oppgir for varselet i dokumentet.
  */
 export type Varselvalg =
   | 'paaberopelsen'

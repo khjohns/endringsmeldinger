@@ -233,15 +233,29 @@ it('et punkt etter en annen bestemmelse beholder egen ID, kilde og rettet dato',
   }
 });
 
-it('en dokumenthenvisning krever kildens varsel-ID og riktig spor', () => {
+it('en ny versjon kan vise til samme varsel, men ikke bytte dokument eller spor', () => {
   const { s, paaberop, valg } = grunnlag();
   s.send('TE', paaberop(1));
   const id = s.u().spor.forhold.gjeldendeKrav!.varsler![0]!.id;
-  expect
-    .soft(s.avvist('TE', { ...PAABEROPELSE, varsler: [{ ...valg(1), varsel: id }] }))
-    .toBe('UKJENT_VARSEL');
+  const kilde = valg(1);
+  const ny = (dokument: string) => ({
+    ...PAABEROPELSE,
+    varsler: [{ ...kilde, dokument, varsel: id }],
+  });
+  const foer = structuredClone(s.journal);
+  expect(s.avvist('TE', ny(randomUUID()))).toBe('UKJENT_VARSEL');
+  expect(s.journal).toEqual(foer);
+  s.send('TE', ny(kilde.dokument));
+  expect(s.u().spor.forhold.gjeldendeKrav!.varsler).toEqual([
+    {
+      id,
+      hjemmel: '32.2',
+      henvisning: { dokument: kilde.dokument, element: kilde.varsel, dato: kilde.dato },
+    },
+  ]);
   const journal = structuredClone(s.journal);
-  (journal.at(-2)!.data.innhold as Dokumentpunkt[])[1]!.spor = 'forhold';
+  (journal.find((r) => r.event_id === kilde.dokument)!.data.innhold as Dokumentpunkt[])[1]!.spor =
+    'forhold';
   expect(utledJournal(journal, KJERNE).forstaatt).toBe(false);
 });
 
