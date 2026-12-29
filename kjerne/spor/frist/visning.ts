@@ -5,7 +5,12 @@
 
 import { sakensKode } from '../../format/brevet.ts';
 import { forlengetFrist } from '../../regler/hverdager.ts';
-import { foresporselIDokumentet } from '../../utledning/foresporsler.ts';
+import {
+  foresporselIDokumentet,
+  foresporsleneISvaret,
+  svarPaaForesporsler,
+  type ForesporselOgSvar,
+} from '../../utledning/foresporsler.ts';
 import { somStaar } from '../../utledning/oppgjoeret.ts';
 import {
   betingelsenVedVisning,
@@ -32,9 +37,9 @@ import {
   fristeneISporet,
   type Forlengelse,
 } from './utledning.ts';
-import type { Krav, Sakskode } from '../../typer.ts';
+import type { Krav, Sakskode, Svar } from '../../typer.ts';
 import { FRISTEN_I_BLANKETTEN, OM_FORESPORSELEN } from './ordlyd.ts';
-import { kalenderdag } from '../../format/leser.ts';
+import { kalenderdag, dokumenterI } from '../../format/leser.ts';
 
 /** VS-U161. Bare hovedbrevets kvittering fra prosjekthotellet. */
 export type Leveringskvittering = { event_id: string; levert: string | null };
@@ -56,41 +61,67 @@ export function foresporsleneIVisningen(
   // MM-U31, #1141. Brevet og leveringen står også når det ikke lenger ventes svar.
   return beggeDelene(u, 'frist')
     .flatMap((s) => s.foresporsler)
-    .map(({ byggherrenViserTil: valgt, ...f }) => {
-      const dokument =
-        f.kilde === 'dokument' ? foresporselIDokumentet(u, f.hendelse, f.foresporsel) : undefined;
+    .map((f) => {
       const tidspunkt =
         f.kilde === 'sendt_herfra' && kvitteringer.find((k) => k.event_id === f.hendelse)?.levert;
-      const levert = tidspunkt && kalenderdag(tidspunkt);
-      const krav =
-        f.kravVedSending && alleKravene(u, 'frist').find((k) => k.id === f.kravVedSending);
-      return {
-        ...f,
-        venterPaaDagene: venterPaaDagene(u, f),
-        ...dokument,
-        ...(valgt && {
-          byggherrenViserTil: {
-            ...valgt,
-            ...foresporselIDokumentet(u, valgt.hendelse, valgt.element),
-          },
-        }),
-        ...(levert ? { levert } : {}),
-        opplysninger: [
-          ...(dokument ? [OM_FORESPORSELEN.brev] : []),
-          ...(f.kravMedUkjentRekkefoelge ? [OM_FORESPORSELEN.sammeDag] : []),
-          ...(krav
-            ? FRISTEN_I_BLANKETTEN.alleredeKrevd(
-                innholdIFristen(krav).frister.map((f) => ({ navn: betegnelsen(f), dager: f.dager }))
-              )
-            : []),
-          ...(f.medKrav || (!krav && !f.svar && f.etterfoelgendeKrav.length)
-            ? [OM_FORESPORSELEN.medDager]
-            : f.svar
-              ? [OM_FORESPORSELEN.utenDager]
-              : []),
-        ],
-      };
+      const levert = tidspunkt ? kalenderdag(tidspunkt) : undefined;
+      return visForesporsel(u, f, levert);
     });
+}
+
+/** MM-U9. Hver rad i tråden følger henvisningene til og med sitt eget svar. */
+export function foresporslerVedSvaret(
+  u: Utledning,
+  svar: Svar,
+  synlige: ReturnType<typeof foresporsleneIVisningen>
+) {
+  const valg = foresporsleneISvaret(svar);
+  if (!valg?.length) return [];
+  const plass = u.journal.findIndex((h) => h.id === svar.dokument);
+  const vedSvaret = svarPaaForesporsler(dokumenterI(u.journal.slice(0, plass + 1)));
+  return vedSvaret
+    .filter((f) => valg.some((h) => h.element === f.foresporsel))
+    .map((f) => {
+      const sendt = synlige.find((x) => x.foresporsel === f.foresporsel);
+      // Kravet ved utsendelse og leveringskvitteringen hører til den opprinnelige forespørselen.
+      return visForesporsel(u, { ...f, kravVedSending: sendt?.kravVedSending }, sendt?.levert);
+    });
+}
+
+function visForesporsel(
+  u: Utledning,
+  { byggherrenViserTil: valgt, ...f }: ForesporselOgSvar,
+  levert?: string | null
+) {
+  const dokument =
+    f.kilde === 'dokument' ? foresporselIDokumentet(u, f.hendelse, f.foresporsel) : undefined;
+  const krav = f.kravVedSending && alleKravene(u, 'frist').find((k) => k.id === f.kravVedSending);
+  return {
+    ...f,
+    venterPaaDagene: venterPaaDagene(u, f),
+    ...dokument,
+    ...(valgt && {
+      byggherrenViserTil: {
+        ...valgt,
+        ...foresporselIDokumentet(u, valgt.hendelse, valgt.element),
+      },
+    }),
+    ...(levert ? { levert } : {}),
+    opplysninger: [
+      ...(dokument ? [OM_FORESPORSELEN.brev] : []),
+      ...(f.kravMedUkjentRekkefoelge ? [OM_FORESPORSELEN.sammeDag] : []),
+      ...(krav
+        ? FRISTEN_I_BLANKETTEN.alleredeKrevd(
+            innholdIFristen(krav).frister.map((f) => ({ navn: betegnelsen(f), dager: f.dager }))
+          )
+        : []),
+      ...(f.medKrav || (!krav && !f.svar && f.etterfoelgendeKrav.length)
+        ? [OM_FORESPORSELEN.medDager]
+        : f.svar
+          ? [OM_FORESPORSELEN.utenDager]
+          : []),
+    ],
+  };
 }
 
 export const VISNING_I_FRISTEN = {

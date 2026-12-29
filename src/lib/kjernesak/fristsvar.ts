@@ -3,13 +3,7 @@
  */
 
 export { begrunnelsenKanAvvisesSomSvar } from '#kjerne/spor/frist/utledning.ts';
-export {
-  foresporselsvalg,
-  feilIValget,
-  svareneTil,
-  foresporsleneISvaret,
-  henvisningTilForesporselen,
-} from '#kjerne/innganger/varselvalget.ts';
+export { foresporselsvalg, feilIValget, svareneTil } from '#kjerne/innganger/varselvalget.ts';
 export { OM_FORESPORSELEN } from '#kjerne/innganger/varselvalget.ts';
 export { FRISTEN_I_BLANKETTEN } from '#kjerne/innganger/blankett.ts';
 export { datoVedFristkrav } from '#kjerne/utledning/visning.ts';

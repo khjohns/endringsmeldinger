@@ -1,11 +1,9 @@
 import type { Foresporselshenvisning, Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import type { Visning } from '#kjerne/utledning/visning.ts';
+import { foresporslerVedSvaret, type Visning } from '#kjerne/utledning/visning.ts';
 import { innholdIFristen, betegnelsen } from '#kjerne/innganger/endringsordre.ts';
 import {
   foresporselenISvaret,
-  foresporsleneISvaret,
-  henvisningTilForesporselen,
   foresporselsvalg,
   feilIValget,
   OM_FORESPORSELEN,
@@ -128,11 +126,7 @@ export function vedSvaret(
   alle: Brevet[],
   levering?: ReadonlyMap<string, Leveringen>
 ) {
-  const henvisninger = foresporsleneISvaret(svar) ?? [];
-  const valgte = synlige.filter((f) => {
-    const valgt = henvisningTilForesporselen(f);
-    return henvisninger.some((h) => h.element === valgt.element && h.hendelse === valgt.hendelse);
-  });
+  const valgte = foresporslerVedSvaret(u, svar, synlige);
   if (!valgte.length) return [];
   return [
     ...new Set([

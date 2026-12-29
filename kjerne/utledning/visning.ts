@@ -117,6 +117,7 @@ export {
 export { datoeneVedVarselet, utsagnetMedDatoen, type DatertUtsagn } from './varselsdatoene.ts';
 export { varsleneSomKanVelges, type ValgbartVarsel } from '../spor/forhold/visning.ts';
 export { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
+export { foresporslerVedSvaret } from '../spor/frist/visning.ts';
 export { svaretPaaForholdet } from './gjeldende.ts';
 export { oversiktenISvaret } from '../spor/vederlag/visning.ts';
 export { forserbareDager };
