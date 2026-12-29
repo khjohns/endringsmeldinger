@@ -12,6 +12,7 @@ import {
   type Svar,
   type SvarbarVarselhjemmel,
   type Vederlagsvarselhjemmel,
+  erVederlagsvarselhjemmel,
   VARSELSPOR,
 } from '#kjerne/typer.ts';
 import {
@@ -64,8 +65,9 @@ export interface KjentVederlagsvarsel {
 
 export function kjentVederlagsvarsel(u: Utledning, id: string): KjentVederlagsvarsel | null {
   const kjent = kjentVarsel(u, id);
-  if (!kjent || kjent.varsel.hjemmel === '32.2') return null;
+  if (!kjent) return null;
   const { varsel, paaberopelsen } = kjent;
+  if (!erVederlagsvarselhjemmel(varsel.hjemmel)) return null;
   return {
     hjemmel: varsel.hjemmel,
     sted: stedetForVarselet(varsel),

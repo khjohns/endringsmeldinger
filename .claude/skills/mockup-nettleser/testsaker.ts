@@ -374,6 +374,88 @@ const innsigelsenIForholdet = (
 
 export const TESTSAKER: Record<string, Testsak> = {
   ...FORLOEPENE,
+  'fristvarsel-i-epost': {
+    tittel: 'Peling i akse D',
+    formaal:
+      '#3629, BF-20: krav om 20 dager med varsel etter punkt 33.4 i en e-post, fra valget til begge parters lesing (VS-U163 punkt 2, OV-U150 punkt 1 og 3).',
+    spor: 'frist',
+    steg: [
+      { handling: 'krav', spor: 'forhold', underkategori: 'endringsordre', navn: 'K-g1' },
+      { handling: 'varsel', spor: 'frist', sendt: '2026-09-02', korrespondansetype: 'e_post', navn: 'E' },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut }) {
+      const vent = { timeout: 30_000 };
+      const eposten = /e-post.*2\. september 2026/i;
+      const bredder = [{ width: 1440, height: 900 }, { width: 390, height: 844 }];
+      const bilde = async (side: Side, navn: string) => {
+        const { width } = side.viewportSize();
+        const bredde = await side.evaluate(() => document.documentElement.scrollWidth);
+        if (bredde > width) throw new Error(`${navn} ruller vannrett på ${width} px, målt ${bredde} px`);
+        await side.screenshot({ path: `${ut}/fristvarsel-${navn}-${width}.png`, fullPage: true });
+      };
+      const les = async (side: Side, navn: string) => {
+        const ark = side.getByTestId('laast-tekst').filter({ visible: true, hasText: /20\s+dager/ });
+        await ark.waitFor(vent);
+        const tekst = (await ark.innerText()).replace(/\s+/g, ' ').trim();
+        for (const innhold of [eposten, /33\.4/, /Overtakelse/, /20 dager/, /Pelingen forsinker overtakelsen\./]) {
+          if (!innhold.test(tekst)) throw new Error(`${navn} mangler ${innhold} i «${tekst}»`);
+        }
+        if (/varsler krav om fristforlengelse/i.test(tekst))
+          throw new Error(`${navn} varsler på nytt uten at totalentreprenøren valgte det`);
+        await bilde(side, navn);
+        return tekst;
+      };
+
+      await te.goto(saksrute);
+      await te.getByRole('button', { name: 'Send krav om fristforlengelse' }).click(vent);
+      await te.getByRole('radio', { name: /Overtakelse/ }).check(vent);
+      await te.getByLabel('Antall dager du krever').fill('20');
+      await te.getByRole('button', { name: 'Ferdig', exact: true }).click();
+      await te.getByRole('textbox', { name: 'Begrunnelse' }).fill('Pelingen forsinker overtakelsen.');
+      const valg = te.getByLabel(eposten);
+      await valg.check(vent);
+      const dato = te.getByLabel('Datoen varselet ble sendt');
+      if ((await dato.inputValue(vent)) !== '2026-09-02')
+        throw new Error('Skjemaet viser feil dato for varselet i e-posten');
+      for (const bredde of bredder) {
+        await te.setViewportSize(bredde);
+        await valg.scrollIntoViewIfNeeded();
+        if (!(await valg.isChecked())) throw new Error('Skjemaet mistet valget av e-posten');
+        await bilde(te, 'skjema');
+      }
+      await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      const kontrollert = te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' });
+      await kontrollert.waitFor(vent);
+      const foer = await les(te, 'forhaandsvisning');
+      await te.setViewportSize(bredder[0]);
+      erLagtFram('Forhåndsvisningen på stor skjerm', await les(te, 'forhaandsvisning'), foer);
+      await kontrollert.check();
+      const lagret = te.waitForResponse(
+        (r: Side) => r.request().method() === 'POST' && r.url().endsWith('/kommandoer')
+      );
+      await te.getByRole('button', { name: 'Send til byggherren', exact: true }).click();
+      const svar = await lagret;
+      if (svar.status() !== 201) throw new Error(`Sending av fristkravet ga ${svar.status()}: ${await svar.text()}`);
+      await te.getByRole('button', { name: 'Tilbake til saken' }).waitFor(vent);
+      for (const bredde of bredder) {
+        await te.setViewportSize(bredde);
+        erLagtFram('Kvitteringen', await les(te, 'kvittering'), foer);
+      }
+      for (const [part, side] of [['te', te], ['bh', bh]] as const) {
+        for (const bredde of bredder) {
+          await side.setViewportSize(bredde);
+          await side.goto(saksrute);
+          // På smal skjerm åpnes brevet i selve raden.
+          if (bredde.width === 390) {
+            const rad = side.getByRole('button', { name: /^(Les|Lukk) brevet: brev 2,/i });
+            await rad.waitFor(vent);
+            if ((await rad.getAttribute('aria-expanded')) !== 'true') await rad.click(vent);
+          }
+          erLagtFram(part, await les(side, part), foer);
+        }
+      }
+    },
+  },
   'innsigelsen-ved-paalegg': innsigelsenIForholdet(
     'Pålegg om lengre peler',
     'endring',

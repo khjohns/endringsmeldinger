@@ -21,6 +21,9 @@ export const FRISTKRAV = haerdet({
   // 1. Varselet.
   varselTittel: 'Varselet om fristforlengelse',
   kravetErVarselet: 'Gis i dette brevet.',
+  varselvalg: 'Hvilke varsler vil du ta med i kravet?',
+  nyttVarsel: 'Gi et nytt varsel i dette brevet',
+  varseldato: 'Datoen varselet ble sendt',
   // U-6: varselet gitt før, utenfor løsningen (OV-U5, VS-U16).
   gittFoer: 'Varselet er gitt før',
   /** Kilden i raden for datoen TE ble klar over forholdet. */

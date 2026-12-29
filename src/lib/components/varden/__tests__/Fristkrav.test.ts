@@ -297,6 +297,55 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       expect(tekst.includes('varsler krav om fristforlengelse')).toBe(nytt);
     });
 
+    it('en ny versjon viser e-posten med rettet dato til TE velger den bort (#3629)', async () => {
+      const journal = medDokument();
+      const dokument = journal.at(-1)!;
+      const [{ varsel_id: varsel }] = dokument.data.innhold as { varsel_id: string }[];
+      const vis = await krevTjueDager(journal);
+      await fireEvent.click(screen.getByLabelText(/e-post.*2\. september 2026/i));
+      await skriv(screen.getByLabelText('Datoen varselet ble sendt'), '2026-09-03');
+      const { kommando, tekst } = await vis();
+      expect(tekst).toMatch(/e-post.*3\. september 2026/i);
+      const krav = skrevet(journal, 'TE', kommando, new Map(), FRISTTABELLEN, '2026-09-20');
+      const rettet = sendtDen(
+        krav,
+        { type: 'retting_av_varseldato', varsel, til: '2026-09-04' },
+        '2026-09-21'
+      );
+      cleanup();
+      vi.setSystemTime(new Date('2026-09-22T08:00:00Z'));
+      const sendt = await kravskjemaet(rettet);
+      const epost = screen.getByLabelText(/e-post.*4\. september 2026/i);
+      expect(epost).toBeChecked();
+      await skriv(
+        screen.getByRole('textbox', { name: 'Begrunnelse' }),
+        'Pelingen tar fortsatt 20 dager.'
+      );
+      await seBrevet();
+      expect(sendt[0]!.kommando).toMatchObject({
+        innhold: { viser_til: [{ varsel, dokument: dokument.event_id, dato: '2026-09-04' }] },
+      });
+      await fireEvent.click(epost);
+      await seBrevet();
+      expect(sendt[1]!.kommando).not.toHaveProperty('innhold.viser_til');
+      expect(
+        sendt[1]!.avsnitt.some((a) => a.laast.includes('varsler krav om fristforlengelse'))
+      ).toBe(true);
+    });
+
+    it('viser begge sendte brev i skjemaet og lar TE varsle på nytt (#3629)', async () => {
+      const journal = varslet(varslet(medDokument(), '33.4', '2026-09-18'), '33.4', '2026-09-19');
+      const vis = await krevTjueDager(journal);
+      expect(datorader()).toEqual([
+        'Varslet 18. september 2026 brev 2',
+        'Varslet 19. september 2026 brev 3',
+      ]);
+      await fireEvent.click(screen.getByLabelText(/nytt varsel/i));
+      const { kommando, tekst } = await vis();
+      expect(kommando).toMatchObject({ innhold: { viser_til: [{ kravet: true }] } });
+      expect(tekst).toContain('varsler krav om fristforlengelse');
+    });
+
     it('kravet viser automatisk til begge varselsbrevene med hver sin dato', async () => {
       const journal = varslet(varslet(medDokument(), '33.4', '2026-09-18'), '33.4', '2026-09-19');
       const vis = await krevTjueDager(journal);

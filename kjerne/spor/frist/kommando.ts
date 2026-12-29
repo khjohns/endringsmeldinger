@@ -21,7 +21,7 @@ import {
 } from '../../utledning/varslene.ts';
 import { alleKravene, beggeDelene } from '../../utledning/bortfallet.ts';
 import { innsigelseneFoer } from '../../utledning/innsigelser.ts';
-import { kildeIDokument } from '../forhold/utledning.ts';
+import { kildeIDokument, varsleneIDokumentet } from '../forhold/utledning.ts';
 import { kjentVarsel } from '../../kommandoer/varselendring.ts';
 import { vedleggsnoekkel } from '../../kommandoer/vedlegg.ts';
 import {
@@ -123,6 +123,50 @@ type Fristvarselvalg = { kravet: true } | Extract<Tidligerevalg, { dokument: str
 const valgene = (innhold: Record<string, unknown>) =>
   (innhold.viser_til ?? []) as Fristvarselvalg[];
 
+type Dokumentvalg = Exclude<Fristvarselvalg, { kravet: true }>;
+
+/** VS-U163 punkt 2. Skjemaet og det sendte brevet bruker samme regel. */
+export const varslerSelv = (harAnnenKilde: boolean, nyttVarsel: boolean) =>
+  !harAnnenKilde || nyttVarsel;
+
+/** OV-U150 punkt 2. Et brukt varsel beholder dokumentet og den sist oppgitte datoen. */
+function fristvarselIDokument(u: Utledning, v: Dokumentvalg) {
+  const kilde = kildeIDokument(u, v);
+  const kjent = kjentVarsel(u, v.varsel)?.varsel;
+  if (
+    kilde?.punkt.hjemmel !== '33.4' ||
+    (kjent &&
+      (kjent.hjemmel !== '33.4' ||
+        !('dokument' in kjent.henvisning) ||
+        kjent.henvisning.dokument !== v.dokument))
+  )
+    return avvis('UKJENT_VARSEL', 'Dokumentet mangler det valgte varselet om fristforlengelse.');
+  if (!kjent && kilde.dokument.rettetAv !== null)
+    return avvis('REGISTRERINGEN_ER_RETTET', 'Dokumentet er rettet. Vis til det siste.');
+  return { dato: kjent?.henvisning.dato };
+}
+
+/** Valgbare dokumentpunkter med datoen som gjelder, også ved revisjon. */
+export function fristvarslerIDokumenter(u: Utledning) {
+  const krav = u.spor.frist.gjeldendeKrav;
+  const forrige = krav ? varsleneForFristkravet(u, krav) : [];
+  return u.dokumentene.flatMap((d) =>
+    varsleneIDokumentet(d).flatMap(({ valg, gjelder }) => {
+      if (!('dokument' in valg)) return [];
+      const kilde = fristvarselIDokument(u, valg);
+      if ('regel' in kilde) return [];
+      return [
+        {
+          valg: { ...valg, dato: kilde.dato ?? valg.dato },
+          gjelder: gjelder ?? d.beskrivelse,
+          valgt: forrige.some((v) => v.id === valg.varsel),
+          fastDato: kilde.dato !== undefined,
+        },
+      ];
+    })
+  );
+}
+
 /** VS-U163 punkt 2: bare det valgte varselpunktet i dokumentet er en kilde. */
 function varselsperre(innhold: Record<string, unknown>, u: Utledning): Avvisning | null {
   const valgt = new Set<string | null>();
@@ -132,14 +176,10 @@ function varselsperre(innhold: Record<string, unknown>, u: Utledning): Avvisning
       return avvis('SAMME_VARSEL', 'Fristkravet viser til samme varsel to ganger.');
     valgt.add(id);
     if ('kravet' in v) continue;
-    const kilde = kildeIDokument(u, v);
-    if (kilde?.punkt.hjemmel !== '33.4')
-      return avvis('UKJENT_VARSEL', 'Dokumentet mangler det valgte varselet om fristforlengelse.');
-    const kjent = kjentVarsel(u, v.varsel);
-    if (kjent && kjent.varsel.henvisning.dato !== v.dato)
+    const kilde = fristvarselIDokument(u, v);
+    if ('regel' in kilde) return kilde;
+    if (kilde.dato && kilde.dato !== v.dato)
       return avvis('VARSELDATOEN_KAN_IKKE_ENDRES', 'Rett datoen for varselet i et eget brev.');
-    if (!kjent && kilde.dokument.rettetAv !== null)
-      return avvis('REGISTRERINGEN_ER_RETTET', 'Dokumentet er rettet. Vis til det siste.');
   }
   return null;
 }
@@ -163,7 +203,12 @@ function fristvarsleneSomLagres(
       vedlagt.add(noekkel);
     }
   }
-  if (!varsler.length || valg.some((v) => 'kravet' in v))
+  if (
+    varslerSelv(
+      varsler.length > 0,
+      valg.some((v) => 'kravet' in v)
+    )
+  )
     varsler.push({
       id: brev.krav,
       hjemmel: '33.4',

@@ -13,3 +13,10 @@ export const kraveneMedTrukne = (u: Utledning): Krav[] =>
   alleKravene(u, 'vederlag').filter(
     ({ id }) => !u.bortfall[id] || falletVedEgetTrekk(u, 'vederlag', id)
   );
+
+export { foerstSendt } from '#kjerne/utledning/varslene.ts';
+export {
+  fristvarslerIDokumenter,
+  sendteFristvarsler,
+  varslerSelv,
+} from '#kjerne/innganger/varselvalget.ts';

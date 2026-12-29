@@ -6,12 +6,13 @@
  * forespørsel etter punkt 33.6.2 (U-11, VS-U17).
  */
 
+import type { Tidligerevalg } from '#kjerne/kommandoer/kommando.ts';
 import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { fristeneIKravetStrider, fristnoekkel } from '#lib/kjernesak/fristsvar.ts';
 import { heleDager } from './fristsvar';
 import { definert } from './kommandoer';
-import { FRISTKRAV } from './tekster';
+import { dagensDato, FRISTKRAV, KORRIGERING, VARSELRETTING } from './tekster';
 import type { Mangel } from './mangler';
 import type { Krav } from '#kjerne/typer.ts';
 import type { Kravgrunnlag, Utkastpost } from './oppdatertkrav';
@@ -30,6 +31,8 @@ export interface Fristpostvalg extends Utkastpost {
   trukket: boolean;
 }
 
+type Dokumentvarsel = Extract<Tidligerevalg, { dokument: string }>;
+
 export interface Fristkravvalg extends Kravgrunnlag {
   /** Kravet med dagene, eller bare varselet etter punkt 33.4 (U-13). */
   hva: 'krav' | 'varsel';
@@ -38,6 +41,9 @@ export interface Fristkravvalg extends Kravgrunnlag {
    * `null` før TE har valgt (#3338).
    */
   bokstav: 'a' | 'b' | null;
+  /** Bare endringene fra forrige krav. En dato velger varselet, null velger det bort. */
+  dokumentvarsler?: Record<string, string | null>;
+  nyttVarsel?: boolean;
   frister: Fristpostvalg[];
   /** Fristene slik de sto i brevet TE sist åpnet eller sendte. Sendes ikke. */
   iBrevet?: Fristpostvalg[];
@@ -102,6 +108,8 @@ export const valgtFrist = (p: Fristpostvalg) => ({
 const utfyllingen = (v: Fristkravvalg) =>
   JSON.stringify([
     v.frister.map((p) => [p.id, valgtFrist(p), p.dager, p.trukket]),
+    v.dokumentvarsler,
+    v.nyttVarsel,
     v.bokstav,
     v.begrunnelse,
     v.grunnB,
@@ -126,23 +134,25 @@ const fristen = (p: Fristpostvalg): Record<string, unknown> =>
   });
 
 /**
- * Kommandoen TE sender: varselet etter punkt 33.4 (VS-U15), begrunnelsen etter punkt 33.6.2 annet ledd b (VS-U17), eller kravet. Kravet er
- * varselet når saken ikke har et, og et krav mens forespørselen er
- * ubesvart, svarer på den (`kommandoer/skriving.ts`). Kjernen avviser det den ikke godtar.
+ * Kommandoen TE sender: varselet etter punkt 33.4 (VS-U15), begrunnelsen etter punkt 33.6.2 annet ledd b (VS-U17), eller kravet. Kjernen tar
+ * med sendte varsler og lar kravet selv varsle uten annen kilde (VS-U163 punkt 2).
  */
 export function fristkravet(
   v: Fristkravvalg,
-  foresporsel: string | null = null
+  foresporsel: string | null = null,
+  dokumenter: readonly Dokumentvarsel[] = []
 ): Record<string, unknown> {
   if (v.hva === 'varsel') return { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] };
   if (foresporsel && v.bokstav === 'b')
     return { type: 'foresporselssvar', gjelder: foresporsel, utdypning: v.grunnB };
+  const viserTil = v.nyttVarsel ? [...dokumenter, { kravet: true }] : dokumenter;
   const trekker = v.frister.filter((p) => p.trukket && p.id).map((p) => p.id!);
   return definert({
     type: 'krav',
     spor: 'frist',
     innhold: definert({
       frister: fristene(v).map(fristen),
+      viser_til: viserTil.length ? viserTil : undefined,
       trekker: trekker.length ? trekker : undefined,
     }),
     utdypning: v.begrunnelse,
@@ -159,7 +169,8 @@ export function manglerIFristkravet(
   prefiks: string,
   navnet: (p: Fristpostvalg) => string,
   foresporsel: string | null = null,
-  strid: ReturnType<typeof fristeneIKravetStrider> = null
+  strid: ReturnType<typeof fristeneIKravetStrider> = null,
+  dokumenter: readonly Dokumentvarsel[] = []
 ): Mangel[] {
   const ut: Mangel[] = [];
   const legg = (felt: string, tekst: string, ved?: string, post?: string) =>
@@ -209,6 +220,10 @@ export function manglerIFristkravet(
   // skjemaet ikke alt har markert en frist.
   if (strid?.toGanger === null && !ut.length)
     legg('legg-til', FRISTKRAV.fristeneStrider(strid.grunn));
+  for (const { varsel, dato } of dokumenter) {
+    if (!dato) legg(`varseldato-${varsel}`, VARSELRETTING.skrivDatoen);
+    else if (dato > dagensDato()) legg(`varseldato-${varsel}`, KORRIGERING.etterIdag);
+  }
   if (!v.begrunnelse.trim()) legg('begrunnelse', FRISTKRAV.manglerBegrunnelse);
   return ut;
 }

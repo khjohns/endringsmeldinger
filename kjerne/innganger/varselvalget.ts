@@ -1,5 +1,5 @@
 /**
- * Inngangen fra visningen til kjernen for varslene totalentreprenøren kan velge i vederlagskravet og de korte
+ * Inngangen fra visningen til kjernen for varslene totalentreprenøren kan velge i kravene og de korte
  * brevene (VS-U146 punkt 9 til 11 og 17, #3560). Funksjonene leser de samme kontrollene som kommandoene.
  */
 
@@ -12,3 +12,5 @@ export {
   varsleneSomKanVelgesEtter,
 } from '../spor/vederlag/kommando.ts';
 export { varsleneByttetKanVelge } from '../kommandoer/varselendring.ts';
+export { fristvarslerIDokumenter, varslerSelv } from '../spor/frist/kommando.ts';
+export { sendteFristvarsler } from '../utledning/varslene.ts';
