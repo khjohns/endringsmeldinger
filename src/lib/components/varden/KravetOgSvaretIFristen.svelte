@@ -5,6 +5,7 @@
   import { dager } from '#kjerne/frosset/tekst.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import { datoVedFristkrav } from '#lib/kjernesak/fristsvar.ts';
+  import { forholdetIKortet } from './svarvilkaar';
   import Forbeholdet from './Forbeholdet.svelte';
   import Tidligeresvar from './Tidligeresvar.svelte';
   import Gjeldendefrist from './Gjeldendefrist.svelte';
@@ -35,6 +36,7 @@
     sporvisning?: Sideprops['sporvisning'];
   } = $props();
   const uid = $props.id();
+  const forhold = $derived(forholdetIKortet(u, 'frist', alle));
 
   const svart = $derived(k.svarbrev !== null);
   const stoerst = $derived(stoerstAntall(k));
@@ -53,7 +55,11 @@
 
   <section class="del" aria-labelledby={svart ? `${uid}-per` : undefined}>
     {#if svart}<h3 id={`${uid}-per`}>{FRISTEN.perFrist}</h3>{/if}
-    {#if k.betingelse && !k.forbehold}<p class="dempet">{VEDERLAGET.betinget}</p>{/if}
+    {#if k.forbehold && forhold.vilkaar.length}
+      <p class="dempet">{VEDERLAGET.senereVilkaar(forhold.vilkaar)}</p>
+    {:else if forhold.betingelse && !k.forbehold}
+      <p class="dempet">{VEDERLAGET.betinget}</p>
+    {/if}
     <p class="dempet">{FRISTEN.kalenderdager}</p>
 
     {#each k.frister as f (f.id)}
@@ -118,7 +124,7 @@
   <Tidligeresvar {u} spor="frist" {sporvisning} svarbrev={k.svarbrev} />
 
   {#if k.forbehold && k.svarbrev}
-    <Forbeholdet svarbrev={k.svarbrev} {u} {alle} {onforholdet} />
+    <Forbeholdet svarbrev={k.svarbrev} forholdssvar={forhold.brev} {onforholdet} />
   {/if}
 </Kravkort>
 

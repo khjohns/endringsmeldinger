@@ -182,6 +182,7 @@ export function settSubsidiaer(
     const fra = svaret ? rekken.findIndex((p) => p.id === svaret.paaberopelse) : -1;
     const foerBortfall = forholdet.svar.filter((s) => !faltBortFoer(s.id, krav.id));
     const kilde = grunnlagVed(sisteSvaret(rekken.slice(fra), foerBortfall), krav.id);
+    if (kilde) spor[n].forholdsbrev = kilde.dokument;
     spor[n].subsidiaer = kilde ? grunnerFraForholdet(kilde) : [];
   }
 }

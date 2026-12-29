@@ -96,6 +96,16 @@ export const GODKJENNINGEN = haerdet({
     'Byggherren avslår kravene, men brevet sier også hva byggherren godkjenner hvis avslaget ikke fører frem. Beløpet er regnet av det.',
   subsidiaert:
     'Brevet sier også hva byggherren godkjenner hvis avslaget ikke fører frem. Beløpet er regnet av det.',
+  ubesvartForhold:
+    'Forholdet er uavklart. Fullmakten regnes av det byggherren godkjenner hvis forholdet gir grunnlag for kravet.',
+  avslaattForhold:
+    'Fullmakten regnes av det byggherren godkjenner hvis avslaget på forholdet ikke fører frem.',
+  innsigelseMotForholdet:
+    'Fullmakten regnes av det byggherren godkjenner hvis innsigelsen mot varselet etter punkt 32.2 ikke fører frem.',
+  innsigelseOgAvslag:
+    'Fullmakten regnes av det byggherren godkjenner hvis verken innsigelsen etter punkt 32.2 eller avslaget på forholdet fører frem.',
+  ubesvarteMedInnsigelse:
+    'Byggherren er enig i forholdet hvis innsigelsen mot varselet etter punkt 32.2 ikke fører frem. Derfor teller også kravene brevet ikke svarer på, med i fullmakten.',
   ubesvarteTeller:
     'I dette brevet tar byggherren på seg risikoen for forholdet. Kravene brevet ikke svarer på, teller derfor med slik totalentreprenøren har sendt dem.',
 

@@ -3,11 +3,7 @@ import { sakensKode } from '#kjerne/format/brevet.ts';
 import { datoVedFristkrav } from '#lib/kjernesak/fristsvar.ts';
 import { betegnelsen, innholdIFristen, utregningIFristen } from '#kjerne/spor/frist/format.ts';
 import type { Fristinnsigelse, Fristrad, Krav } from '#kjerne/typer.ts';
-import {
-  alleKravene,
-  slikDenVises,
-  betingelsenVedVisning,
-} from '#lib/kjernesak/kontekst.svelte.ts';
+import { alleKravene, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Fristdato } from '#lib/kjernesak/brevtekst.ts';
 import { partstekstene } from './blanketten';
@@ -42,7 +38,6 @@ export interface KravetOgSvaretIFristen {
   frister: Fristen[];
   felles: Standpunktliste;
   forbehold: boolean;
-  betingelse: ReturnType<typeof betingelsenVedVisning>;
 }
 
 /**
@@ -112,7 +107,6 @@ export function kravetOgSvaretIFristen(
       };
     }),
     forbehold: !!svar && !!svarbrev && medForbehold(u, svar, svarbrev),
-    betingelse: svar ? betingelsenVedVisning(u, 'frist') : undefined,
   };
 }
 

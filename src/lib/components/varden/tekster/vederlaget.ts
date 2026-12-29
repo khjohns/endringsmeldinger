@@ -9,6 +9,9 @@ import { brevref, brevrefStor } from './felles';
 import { standpunkttekst } from './standpunkt';
 import { dato, medSkille, punkt, haerdet } from './format';
 
+// Behold store bokstaver i omtalen av brevet.
+const midtISetning = (vilkaar: string) => vilkaar.replace(/^Hvis /, 'hvis ');
+
 const MOT_BEREGNINGSREGELEN = 'innsigelsen mot beregningsregelen';
 
 /** Hva hver oppgjørsform heter i en tabellcelle, med «pkt.» der hjemmelen står (OV-U75). */
@@ -44,9 +47,11 @@ export const VEDERLAGET = haerdet({
     besvart: '',
   },
   betinget: 'Svaret gjelder bare dersom forholdet gir grunnlag for kravet.',
+  senereVilkaar: (vilkaar: Innsigelsen[]): string =>
+    `Svaret gjelder bare ${midtISetning(VEDERLAGET.lagetVilkaar(vilkaar))}.`,
   tapt: 'Kravet er tapt hvis innsigelsen fører frem.',
 
-  godkjentPaaVilkaar: (vilkaar: string) => 'Byggherren godkjenner ' + vilkaar.toLowerCase(),
+  godkjentPaaVilkaar: (vilkaar: string) => 'Byggherren godkjenner ' + midtISetning(vilkaar),
 
   /** Brevene kortet leser kravet og svaret av (U-2). */
   kilde: (krav: Brevref, svar: Brevref | null) =>

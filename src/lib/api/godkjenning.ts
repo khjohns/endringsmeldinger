@@ -2,6 +2,7 @@
 
 import { ApiError, apiFetch, prosjekthode } from './client';
 import type { ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
+import type { Forholdsvilkaar } from '#kjerne/kommandoer/nyttelast.ts';
 import type { Kravspor, Sakskode, Underskriver } from '#kjerne/typer.ts';
 import type { Kravendring } from '#kjerne/utledning/kravendring.ts';
 export type { Kravendring };
@@ -34,6 +35,7 @@ export type Fullmakt = { art: 'ubegrenset' } | { art: 'beloep'; beloep: number }
 export interface Verdi {
   beloep: number | null;
   lag: 'prinsipalt' | 'subsidiaert';
+  forhold?: Forholdsvilkaar;
   frister: {
     fristId: number | null;
     dager: number;

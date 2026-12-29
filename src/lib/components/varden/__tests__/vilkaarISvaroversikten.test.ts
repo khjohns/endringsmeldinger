@@ -184,6 +184,9 @@ it.each(['godkjent', 'avslaatt'])(
     const { kort, oversikt, linjer } = flatene(s);
     expect(tekst(s.journal.find((r) => r.event_id === brev.event_id)!)).toBe(sendt);
     expect(oversikt).toHaveTextContent(/gis under forutsetning.*senere svart på forholdet/);
+    expect(oversikt.textContent?.includes('avslaget av forholdet i brev 4')).toBe(
+      resultat === 'avslaatt'
+    );
     expect(kort.textContent?.includes('forholdet gir grunnlag for kravet')).toBe(
       resultat === 'avslaatt'
     );

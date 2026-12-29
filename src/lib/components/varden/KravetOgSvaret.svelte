@@ -8,6 +8,7 @@
   import { bortfalletISporet } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { Brevet, Sideprops } from './lesing';
   import { kroner } from '#kjerne/frosset/tekst.ts';
+  import { forholdetIKortet } from './svarvilkaar';
   import Forbeholdet from './Forbeholdet.svelte';
   import Tidligeresvar from './Tidligeresvar.svelte';
   import Dokumentsier from './Dokumentsier.svelte';
@@ -35,6 +36,7 @@
     sporvisning?: Sideprops['sporvisning'];
   } = $props();
   const uid = $props.id();
+  const forhold = $derived(forholdetIKortet(u, 'vederlag', alle));
   const faltBort = $derived(bortfalletISporet(u, 'vederlag') !== null);
 
   const regning = $derived(k.poster.filter((p) => p.oppgjoersform === 'regningsarbeid'));
@@ -93,7 +95,11 @@
       />
     {/if}
     {#if k.svarbrev}
-      {#if k.liste.grunner.length}<p>{VEDERLAGET.betinget}</p>{/if}
+      {#if k.forbehold && forhold.vilkaar.length}
+        <p>{VEDERLAGET.senereVilkaar(forhold.vilkaar)}</p>
+      {:else if k.liste.grunner.length}
+        <p>{VEDERLAGET.betinget}</p>
+      {/if}
       <Standpunktliste liste={k.liste} nivaa="h3" poster={k.poster} leder />
       {#if k.godkjent !== null}
         <Maalrad
@@ -219,7 +225,7 @@
   <Tidligeresvar {u} spor="vederlag" {sporvisning} svarbrev={k.svarbrev} />
 
   {#if k.forbehold && k.svarbrev}
-    <Forbeholdet svarbrev={k.svarbrev} {u} {alle} {onforholdet} />
+    <Forbeholdet svarbrev={k.svarbrev} forholdssvar={forhold.brev} {onforholdet} />
   {/if}
 </Kravkort>
 

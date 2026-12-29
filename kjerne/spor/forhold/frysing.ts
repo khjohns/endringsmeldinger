@@ -14,17 +14,19 @@ import {
   type Svarvurdering,
 } from '../../frosset/byggeklosser.ts';
 import { kategori } from './format.ts';
-import type { Beslutningsgrunnlag, Krav, Svar } from '../../typer.ts';
+import type { Beslutningsgrunnlag, Krav, Svar, SvarPaaForholdet } from '../../typer.ts';
+
+type Svarvalg = Svar | ({ spor: 'forhold' } & SvarPaaForholdet);
 
 /** MM-U13, VS-U167. Innsigelsen i svaret gjelder uavhengig av varslingsplikten. */
-export const preklusjonPaaberopt = (s: Svar): boolean =>
+export const preklusjonPaaberopt = (s: Svarvalg): boolean =>
   s.spor === 'forhold' && !!s.innsigelser?.length;
 
-export const avslaarForholdet = (s: Svar): boolean =>
+export const avslaarForholdet = (s: Svarvalg): boolean =>
   s.spor === 'forhold' && s.godkjenner.resultat === 'avslaatt';
 
 /** OV-U32. Grunnene i brevet om forholdet, i brevets rekkefølge. */
-export function grunnerFraForholdet(svar: Svar): Subsidiaergrunn[] {
+export function grunnerFraForholdet(svar: Svarvalg): Subsidiaergrunn[] {
   const ut: Subsidiaergrunn[] = [];
   if (preklusjonPaaberopt(svar)) ut.push('prekludert');
   if (avslaarForholdet(svar)) ut.push('avslaatt');

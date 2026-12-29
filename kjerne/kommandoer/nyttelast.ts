@@ -16,7 +16,7 @@ import {
 import { svaretsVarsel, type Svaretsvarsel } from './standpunkter.ts';
 import { UgyldigBeloep } from '../regler/beloep.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
-import { forbeholdetGjelder } from '../regler/forhold.ts';
+import { forbeholdetGjelder, type Subsidiaergrunn } from '../regler/forhold.ts';
 import { ELDRE_SVAR } from './forutsetninger.ts';
 import { klarOverUtgiftene, norskDato } from '../frosset/brevdeler.ts';
 import { harElementet } from '../format/blanketten.ts';
@@ -29,7 +29,10 @@ import {
   kontrollerKorrigering,
   kontrollerRettingen,
   NYTTELAST_I_FORHOLDET,
+  svarPaaForholdet,
 } from '../spor/forhold/kommando.ts';
+import { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
+import { kravetUtkastetGjelder } from './svarutkast.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
 import { avvikIResultatet, regnUtSvar, utenforOmfanget } from '../frosset/utregning.ts';
@@ -109,6 +112,29 @@ const NYTTELAST: Record<Spor, Sporsnyttelast> = {
 
 /** Nyttelastkontrollen i sporet (`iSporet`). */
 const nyttelastI = (spor: Spor): Sporsnyttelast => iSporet(NYTTELAST, spor);
+
+export type Forholdsvilkaar = { art: 'ubesvart' } | { art: 'avvist'; grunner: Subsidiaergrunn[] };
+
+/** GR-U34 punkt 11 og 14, VS-U169, GFK-U41. Et nytt brev leses mot gjeldende påberopelse. */
+export function forholdetISvarbrevet(
+  svar: readonly Svarutkast[],
+  u: Utledning
+): { ubesvarteTeller: boolean; vilkaar?: Forholdsvilkaar } {
+  if (kanViseTilSvarUtenfor(u, svar))
+    return { ubesvarteTeller: false, vilkaar: { art: 'ubesvart' } };
+  const nytt = svar.find((s) => s.spor === 'forhold');
+  const grunnlag = nytt
+    ? {
+        spor: 'forhold' as const,
+        ...svarPaaForholdet(nytt.vurderinger, kravetUtkastetGjelder(u, nytt), u),
+      }
+    : svaretPaaForholdet(u);
+  const grunner = grunnlag ? grunnerFraForholdet(grunnlag) : [];
+  return {
+    ubesvarteTeller: nytt?.vurderinger.resultat === 'godkjent',
+    vilkaar: grunner.length ? { art: 'avvist', grunner } : undefined,
+  };
+}
 
 /** Kommandoen og fullmakten skal bygge på de samme valgene i svaret (C5).
  * Også byggherren kan vise til en forespørsel som ikke står i fristkravet. */

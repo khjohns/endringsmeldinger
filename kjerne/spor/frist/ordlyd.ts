@@ -4,6 +4,9 @@ import { BLANKETTENS_ORDLYD, dager, opplistet, skillet, stor } from '../../fross
 import type { Setning } from '../../frosset/blankettdeler.ts';
 import type { Blankettledd } from '../../typer.ts';
 
+const foerKravet =
+  'Etter NS 8407 punkt 33.6.2 kan byggherren be om antall dager så lenge totalentreprenøren ikke har fremmet krav etter punkt 33.6.1.';
+
 export const OM_FORESPORSELEN = {
   sammeDag: 'Forespørselen og kravet er datert samme dag. Det er ukjent hva som kom først.',
   brev: 'NS 8407 punkt 33.6.2 krever at byggherren sender forespørselen per brev.',
@@ -105,13 +108,14 @@ export const FRISTEN_I_BLANKETTEN = {
     '.',
   ],
 
+  foerKravet,
   alleredeKrevd: (frister: readonly { navn: string; dager: number }[]) =>
     frister.length
       ? [
           ...frister.map(
             (f) => `Totalentreprenøren har allerede krevd ${dager(f.dager)} for frist ${f.navn}.`
           ),
-          'Etter NS 8407 punkt 33.6.2 kan byggherren be om antall dager så lenge totalentreprenøren ikke har fremmet krav etter punkt 33.6.1.',
+          foerKravet,
         ]
       : [],
   iDokument: (d: Blankettledd): Setning => ['Forespørselen står i ', d, '.'],

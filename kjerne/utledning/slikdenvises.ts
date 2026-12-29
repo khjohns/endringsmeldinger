@@ -29,11 +29,16 @@ export function sakenFoerBrevet(
 }
 
 // GR-U34 punkt 12. Et senere svar på forholdet gjelder ikke krav som har falt bort.
-export function betingelsenVedVisning(u: Utledning, spor: Kravspor) {
+export function forholdetVedVisning(u: Utledning, spor: Kravspor) {
   if (!slikDenVises(u).spor[spor].gjeldendeSvar) return undefined;
   const fall = bortfalletISporet(u, spor);
-  return betingelsenFraForholdet(fall ? sakenFoerBrevet(u, fall.dokument)! : u, spor);
+  const sak = fall ? sakenFoerBrevet(u, fall.dokument)! : u;
+  const { forholdsbrev, subsidiaer } = sak.spor[spor];
+  return { betingelse: betingelsenFraForholdet(sak, spor), forholdsbrev, grunner: subsidiaer };
 }
+
+export const betingelsenVedVisning = (u: Utledning, spor: Kravspor) =>
+  forholdetVedVisning(u, spor)?.betingelse;
 
 const VIST = new WeakMap<Utledning, Utledning>();
 

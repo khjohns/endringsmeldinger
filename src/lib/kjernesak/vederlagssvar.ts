@@ -2,8 +2,7 @@
  * Det brevet setter foran BHs svar på vederlaget, lest av saken før svaret (#1047 C2 del 2).
  */
 
-import { svaretPaaForholdet } from '#kjerne/utledning/gjeldende.ts';
-import { grunnerFraForholdet } from '#kjerne/spor/forhold/frysing.ts';
+import { grunnerFraForholdet, svaretPaaForholdet } from '#kjerne/utledning/visning.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 

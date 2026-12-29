@@ -45,6 +45,23 @@ function hvorforUkjent({ spor, kilde, ukjent }: Verdi['deler'][number]): string[
   }
 }
 
+function grunnlagetForVerdien(verdi: Verdi, resultat: unknown): string[] {
+  const { forhold, deler, lag } = verdi;
+  const medKrav = deler.some((d) => d.kilde === 'kravet');
+  if (forhold?.art === 'avvist') {
+    if (medKrav) return [T.ubesvarteMedInnsigelse];
+    if (forhold.grunner.length > 1) return [T.innsigelseOgAvslag];
+    return [forhold.grunner.includes('prekludert') ? T.innsigelseMotForholdet : T.avslaattForhold];
+  }
+  return [
+    ...(forhold?.art === 'ubesvart' ? [T.ubesvartForhold] : []),
+    ...(lag === 'subsidiaert'
+      ? [resultat === 'avslaatt' ? T.avslaattMedSubsidiaert : T.subsidiaert]
+      : []),
+    ...(medKrav ? [T.ubesvarteTeller] : []),
+  ];
+}
+
 /**
  * `fristnavn` gir navnet på fristen i fristtabellen, når brevet har flere. `leser` er den som ser
  * visningen: godkjenneren, eller saksbehandleren før brevet legges fram (U-15).
@@ -57,11 +74,16 @@ export function fullmaktsvisning(
 ): Fullmaktsvisning {
   const O = T.fullmaktsoverskrift[leser];
   const resultat = forholdet(kommando);
+  const grunnlag = grunnlagetForVerdien(verdi, resultat);
   if (verdi.beloep === null)
     return {
       overskrift: O.maaHa,
       stort: T.ubegrensetFullmakt,
-      forklaringer: [...new Set(verdi.deler.flatMap(hvorforUkjent)), T.derforUbegrenset],
+      forklaringer: [
+        ...(verdi.forhold ? grunnlag : []),
+        ...new Set(verdi.deler.flatMap(hvorforUkjent)),
+        T.derforUbegrenset,
+      ],
       linjer: [],
       bekreftelse: T.bekreftUbegrenset,
       fullmakt: { art: 'ubegrenset' },
@@ -75,7 +97,10 @@ export function fullmaktsvisning(
     return {
       overskrift: avslag ? O.tilAvslaget : O.tilBrevet,
       stort: null,
-      forklaringer: [medDager ? T.dagerUtenDagmulkt(beloep) : T.ingenVerdi(beloep)],
+      forklaringer: [
+        ...(medDager && verdi.forhold ? grunnlag : []),
+        medDager ? T.dagerUtenDagmulkt(beloep) : T.ingenVerdi(beloep),
+      ],
       linjer: [],
       bekreftelse: avslag ? T.bekreftAvslaget : T.bekreftBrevet,
       fullmakt,
@@ -90,7 +115,7 @@ export function fullmaktsvisning(
           under:
             d.kilde === 'kravet'
               ? T.beloepetTotalentreprenoerenKrever
-              : verdi.lag === 'subsidiaert'
+              : verdi.lag === 'subsidiaert' && verdi.forhold?.art !== 'avvist'
                 ? T.beloepetSubsidiaert
                 : T.beloepetByggherrenGodkjenner,
           beloep: kroner(d.beloep ?? 0),
@@ -105,12 +130,6 @@ export function fullmaktsvisning(
       beloep: kroner(f.verdi ?? 0),
     }));
   });
-  const grunnlag = [
-    ...(verdi.lag === 'subsidiaert'
-      ? [resultat === 'avslaatt' ? T.avslaattMedSubsidiaert : T.subsidiaert]
-      : []),
-    ...(verdi.deler.some((d) => d.kilde === 'kravet') ? [T.ubesvarteTeller] : []),
-  ];
   const enkel = linjer.length === 1 && verdi.deler[0]?.spor === 'vederlag';
   return {
     overskrift: O.maaHaFullmaktTil,

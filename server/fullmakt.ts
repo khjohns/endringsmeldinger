@@ -6,7 +6,11 @@
  */
 import { bortfalletISporet } from '../kjerne/utledning/bortfallet.ts';
 import { faltBortIAapenSak } from '../kjerne/utledning/visning.ts';
-import { utregningForSvarutkast } from '../kjerne/kommandoer/nyttelast.ts';
+import {
+  forholdetISvarbrevet,
+  type Forholdsvilkaar,
+  utregningForSvarutkast,
+} from '../kjerne/kommandoer/nyttelast.ts';
 import { innholdIFristen, utregningIFristen } from '../kjerne/spor/frist/format.ts';
 import { hverdagerIForlengelsen } from '../kjerne/regler/hverdager.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
@@ -101,6 +105,8 @@ export interface Fristverdi {
  */
 export interface Fullmaktsverdi extends Brevverdi {
   lag: 'prinsipalt' | 'subsidiaert';
+  /** Felles vilkår for tallene i begge lag (VS-U169). */
+  forhold?: Forholdsvilkaar;
   frister: Fristverdi[];
   deler: Verdidel[];
 }
@@ -238,8 +244,8 @@ export function fullmaktsverdi(
     );
   }
 
-  const forhold = svar.find((s) => s.spor === 'forhold');
-  if (forhold?.vurderinger.resultat === 'godkjent') {
+  const { ubesvarteTeller, vilkaar } = forholdetISvarbrevet(svar, u);
+  if (ubesvarteTeller) {
     const besvart = new Set(svar.map((s) => s.spor));
     for (const spor of KRAVSPOR) {
       if (besvart.has(spor)) continue;
@@ -255,14 +261,14 @@ export function fullmaktsverdi(
     l.some((d) => d.ukjent !== null)
   );
   const subsidiaerGjelder = hUkjent === subUkjent ? sub > h : subUkjent;
-  const lag: Fullmaktsverdi['lag'] = subsidiaerGjelder ? 'subsidiaert' : 'prinsipalt';
   const verdi = Math.max(h, sub);
   return {
     beloep: hUkjent || subUkjent ? null : verdi,
     gulv: verdi,
-    lag,
-    frister: lag === 'prinsipalt' ? hovedlinjer : subsidiaerlinjer,
-    deler: lag === 'prinsipalt' ? hoveddeler : subsidiaerdeler,
+    lag: subsidiaerGjelder ? 'subsidiaert' : 'prinsipalt',
+    forhold: vilkaar,
+    frister: subsidiaerGjelder ? subsidiaerlinjer : hovedlinjer,
+    deler: subsidiaerGjelder ? subsidiaerdeler : hoveddeler,
   };
 }
 

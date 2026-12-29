@@ -1,5 +1,6 @@
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
-import type { MenerOmVarselet, Standpunkt, Svar } from '#kjerne/typer.ts';
+import type { Kravspor, MenerOmVarselet, Standpunkt, Svar } from '#kjerne/typer.ts';
+import { forholdetVedVisning } from '#kjerne/utledning/visning.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { kjentKravvarsel } from '#lib/kjernesak/vederlagskrav.ts';
 import { brevMedElement, brevetMedDatoen, type Brevet, type Brevref } from './lesing';
@@ -27,6 +28,17 @@ export interface Standpunktliste {
 export interface Vilkaaret {
   vilkaar: Innsigelsen[];
   heller: boolean;
+}
+
+/** GR-U34 punkt 12–14. Det senere svaret på forholdet står ved tallene, uten å endre brevet. */
+export function forholdetIKortet(u: Utledning, spor: Kravspor, alle: Brevet[]) {
+  const forhold = forholdetVedVisning(u, spor);
+  const brev = alle.find((b) => b.id === forhold?.forholdsbrev) ?? null;
+  const vilkaar: Innsigelsen[] =
+    brev && forhold?.betingelse === 'avvist'
+      ? forhold.grunner.map((grunn) => ({ art: 'grunn', grunn, brev }))
+      : [];
+  return { brev, vilkaar, betingelse: forhold?.betingelse };
 }
 
 /** Varslene slik de sto da byggherren svarte, også etter et bytte (VS-U146 punkt 11–13). */

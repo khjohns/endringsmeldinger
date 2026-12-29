@@ -170,6 +170,8 @@ export interface Sporutledning {
   foresporsler: ForesporselOgSvar[];
   /** Hvorfor hele svaret i sporet er subsidiært til forholdet; tomt for forholdet. */
   subsidiaer: Subsidiaergrunn[];
+  /** Brevet med svaret på forholdet som kravsporet nå leses mot (GR-U34 punkt 12–14). */
+  forholdsbrev?: string;
 }
 
 /** Hvem som sa et element, i hvilken hendelse, og hva elementet er (4.2). */

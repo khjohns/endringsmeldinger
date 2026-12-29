@@ -673,6 +673,7 @@ describe('linjene i verdien for fullmakten (U-10 i BF-45)', () => {
       beloep: null,
       gulv: 17 * SATS,
       lag: 'prinsipalt',
+      forhold: { art: 'ubesvart' },
       deler: [{ spor: 'frist', kilde: 'svaret', beloep: null, ukjent: 'dager_ikke_verdsatt' }],
       frister: [
         { fristId: 1, dager: 20, hverdager: 17, sats: SATS, verdi: 17 * SATS, ikkeVerdsatt: null },
@@ -733,6 +734,7 @@ describe('linjene i verdien for fullmakten (U-10 i BF-45)', () => {
       beloep: 13 * SATS,
       gulv: 13 * SATS,
       lag: 'subsidiaert',
+      forhold: { art: 'ubesvart' },
       deler: [{ spor: 'frist', kilde: 'svaret', beloep: 13 * SATS, ukjent: null }],
       frister: [
         { fristId: 1, dager: 15, hverdager: 13, sats: SATS, verdi: 13 * SATS, ikkeVerdsatt: null },
@@ -755,6 +757,7 @@ describe('linjene i verdien for fullmakten (U-10 i BF-45)', () => {
       beloep: null,
       gulv: 0,
       lag: 'subsidiaert',
+      forhold: { art: 'ubesvart' },
       deler: [{ spor: 'frist', kilde: 'svaret', beloep: null, ukjent: 'dager_ikke_verdsatt' }],
       frister: [
         {
