@@ -2942,26 +2942,40 @@
       "id": "F-MM-D-kravvarsel",
       "rader": ["KA-19"],
       "start": "godkjent_forhold",
-      "forslag": "VS-U34 og MM-U1: varselet TE legger til i et fristkrav sendt i appen, står som et eget registrert brev før kravet (C1 i #2056). Datoen gjelder varselet, ikke kravet, og kravet er ikke registrert korrespondanse",
+      "forslag": "TE viser i kravet om 20 dager til varselet etter punkt 33.4 i dokumentet fra 2. september. Dokumentet er ikke et eget varselsbrev.",
       "forventningsgrunnlag": "avklart_tolkning",
       "steg": [
+        {
+          "handling": "varsel",
+          "spor": "frist",
+          "sendt": "2026-09-02",
+          "korrespondansetype": "e_post",
+          "navn": "D1"
+        },
         {
           "handling": "krav",
           "spor": "frist",
           "dager": 20,
-          "varsel_sendt": "2026-09-02",
+          "viser_til": [{ "varsel": "D1#varsel", "dokument": "D1", "dato": "2026-09-02" }],
           "navn": "K-f1"
         }
       ],
       "kontroller": [
         {
-          "etter": 1,
+          "etter": 2,
           "rolle": "mal",
-          "kilde": ["VS-U34", "MM-U1"],
+          "kilde": ["OV-U150", "VS-U146", "VS-U163"],
           "forventet": {
-            "dato_som_gjelder.K-f1#varselbrevet": "2026-09-02",
-            "varsel.frist": "K-f1#varselbrevet",
-            "registrert.K-f1#varselbrevet": true,
+            "dato_som_gjelder.D1": "2026-09-02",
+            "varsel.frist": null,
+            "varselvalg.K-f1": [
+              {
+                "id": "D1#varsel",
+                "hjemmel": "33.4",
+                "henvisning": { "dokument": "D1", "dato": "2026-09-02" }
+              }
+            ],
+            "registrert.D1": true,
             "registrert.K-f1": false
           }
         }

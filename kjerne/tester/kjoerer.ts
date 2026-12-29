@@ -446,16 +446,6 @@ export class Kjoering {
       gjelderVarslingsplikten(k, klientregler)
     )
       k.varsler = ['paaberopelsen'];
-    // VS-U146 punkt 10: vis til et dokument som allerede er lagt til i forløpet.
-    if (k.type === 'krav' && k.spor === 'vederlag' && Array.isArray(h.viser_til)) {
-      k.innhold.viser_til = (
-        h.viser_til as { varsel: string; dokument: string; dato: string }[]
-      ).map(({ varsel, dokument, dato }) => ({
-        varsel: this.navn.id(varsel),
-        dokument: this.navn.id(dokument),
-        dato,
-      }));
-    }
     const endringsordren = await this.endringsordren(h);
     // #3175: utsagnene påberopelsen bestrider, med etikettene, i EO-saken med koden i `sak`.
     if (endringsordren)
@@ -725,7 +715,12 @@ export class Kjoering {
       };
       if (typeof h.navn === 'string') {
         for (const v of viserTil)
-          if (v.henvisning.element && viserTil.length === 1 && this.navn.navngi(v.id) === v.id)
+          if (
+            h.spor === 'vederlag' &&
+            v.henvisning.element &&
+            viserTil.length === 1 &&
+            this.navn.navngi(v.id) === v.id
+          )
             this.navn.sett(`${h.navn}#34.1.2`, v.id);
         for (const p of kravposter) {
           if (p.saerskilt && kravposter.filter((q) => q.saerskilt).length === 1)
@@ -985,6 +980,8 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
       return { gjelder: innlegg.gjelder, laast: avsnitt?.laast, utdypning: avsnitt?.utdypning };
     }
     case 'varselvalg': {
+      const fristkrav = u.spor.frist.krav.find((x) => x.id === id(hale[0]));
+      if (fristkrav) return fristkrav.innhold.viser_til ?? [];
       const krav = u.spor.vederlag.krav.find((x) => x.id === id(hale[0]));
       if (!krav) throw new Forutsetning(`${sti}: kravet finnes ikke`);
       const varsler = vederlagsvarsleneI({ krav: [krav], utsagn: [] });

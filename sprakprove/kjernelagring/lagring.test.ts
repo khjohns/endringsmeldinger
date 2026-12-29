@@ -5,6 +5,7 @@
  * designnotatet for #273 mot basen. Krever `KOE_SQLSERVER_TILKOBLING`.
  */
 
+import { FRISTVARSLER, proevFristvarselet } from '../../kjerne/tester/fristvarsel334.ts';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { partensTekster } from '../../kjerne/format/blanketten.ts';
@@ -43,6 +44,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('forløp A–E gjennom testbasen', () => 
 
   // Et forløp med flere saker kjøres bare i minnet (#3057, #3175).
   const enSak = MAALMODELL.forlop.filter((f) => !f.saker?.length);
+  it.each(FRISTVARSLER)('33.4 – $navn', async (tilfelle) => {
+    await proevFristvarselet(await basebane(o, '2026-09-17T07:00:00Z'), tilfelle);
+  });
+
   it.each(enSak.map((f) => [f.id, f] as const))('%s', async (_id, forloep) => {
     const bane = await basebane(o);
     const k = await kjoer(forloep, bane, {

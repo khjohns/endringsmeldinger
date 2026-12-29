@@ -686,12 +686,27 @@ export function kommandoFor(h: Handling, u: Utledning, regler: Regelsett, navn: 
       return {
         type: 'krav',
         spor,
-        innhold:
-          spor === 'vederlag'
+        innhold: {
+          ...(spor === 'vederlag'
             ? INNHOLD.vederlag(h, u, undefined, navn)
             : spor === 'forhold'
               ? INNHOLD.forhold(h)
-              : INNHOLD.frist(h, u),
+              : INNHOLD.frist(h, u)),
+          // VS-U146 punkt 10: vis til et dokument som allerede er lagt til i forløpet.
+          ...(spor !== 'forhold' && Array.isArray(h.viser_til)
+            ? {
+                viser_til: h.viser_til.map((v) =>
+                  v.kravet
+                    ? v
+                    : {
+                        varsel: navn.id(v.varsel),
+                        dokument: navn.id(v.dokument),
+                        dato: v.dato,
+                      }
+                ),
+              }
+            : {}),
+        },
         ...(h.bekrefter_lavere_krav ? { bekrefter_lavere_krav: true } : {}),
         ...(spor === 'vederlag' ? {} : utdypning(h)),
         ...(spor === 'forhold' ? varsleneSomFoer(u) : {}),

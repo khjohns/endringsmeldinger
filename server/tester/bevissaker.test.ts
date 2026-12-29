@@ -23,6 +23,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { lesSaken } from '../lager.ts';
 import { vedleggI, type Kommando } from '../../kjerne/kommandoer/kommando.ts';
+import { FRISTVARSLER, proevFristvarselet } from '../../kjerne/tester/fristvarsel334.ts';
 import { minnebane, type Bane } from '../../kjerne/tester/bane.ts';
 import { FRISTTABELLEN, kjoer, MAALMODELL, type Forloep } from '../../kjerne/tester/kjoerer.ts';
 import { partFor } from '../../kjerne/tester/klient.ts';
@@ -335,6 +336,25 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bevis-sakene i målmodellen over HTTP (#
       },
     };
   }
+
+  it.each(FRISTVARSLER)('33.4 – $navn', FORLOEPSGRENSE, async (tilfelle) => {
+    const bane = await serverbane();
+    const brev = await proevFristvarselet(bane, tilfelle, async (kommando, versjon) => {
+      const svar = await send(bane.sakId, kommando, 'TE', versjon);
+      expect(svar.status, JSON.stringify(svar.kropp)).toBe(400);
+      expect.soft(svar.kropp.rule).toBe('UKJENT_VARSEL');
+    });
+    if (!brev) return;
+    for (const bruker of [o.te, o.bh]) {
+      const lest = await kall(server.url, `/api/kjerne/saker/${bane.sakId}`, {
+        bruker,
+        prosjektId: o.prosjekt.id,
+      });
+      expect(lest.status).toBe(200);
+      const rad = (lest.kropp.journal as Journalrad[]).find((r) => r.event_id === brev.event_id);
+      expect(rad?.data).toEqual(brev.data);
+    }
+  });
 
   const utenfor = new Set(Object.values(BARE_I_MINNET).flatMap((g) => g.forloep));
   // Et forløp med flere saker kjøres bare i minnet (#3057, #3175).
