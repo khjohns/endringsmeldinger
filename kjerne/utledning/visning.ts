@@ -78,7 +78,7 @@ import {
 import { gjeldendeDokumenter } from './dokumentene.ts';
 import type { DokumentISaken, Enighet, Utledning } from './typer.ts';
 import { varseloppslag } from '../format/varselendringer.ts';
-import { varselIdEtter3412, varsleneForVederlagskravet } from './varslene.ts';
+import { egetVarselEtter3412, varselIdEtter3412, varsleneForVederlagskravet } from './varslene.ts';
 import { varselendringene } from '../spor/forhold/utledning.ts';
 import {
   SPOR,
@@ -436,7 +436,7 @@ export interface VarseletIVederlaget {
 /** BF-52 U-3: hvert gitt varsel én gang, med den sist oppgitte datoen (VS-U146 punkt 8–11). */
 export function varsleneIVederlaget(saken: Utledning): VarseletIVederlaget[] {
   const u = slikDenVises(saken);
-  const { krav } = u.spor.vederlag;
+  const krav = alleKravene(saken, 'vederlag');
   const brevene = [...dokumenterI(u.journal)];
   const oppslag = varseloppslag(brevene);
   const poster = krav.flatMap((k) =>
@@ -461,12 +461,15 @@ export function varsleneIVederlaget(saken: Utledning): VarseletIVederlaget[] {
     ];
   });
   const sett = new Set(egne.map((v) => v.id));
-  const kravbrev = new Set(krav.map((k) => k.dokument));
-  const siste = krav.at(-1);
+  const kravbrev = new Map(krav.map((k) => [k.dokument, k]));
+  // Siste krav i hver rekke har med henvisningene fram til neste trekk eller bortfall.
+  const etter3412 = krav.flatMap((k, i) =>
+    nesteIRekken(saken, krav, i) ? [] : varsleneForVederlagskravet(saken, k)
+  );
   const varsler = [...egne];
-  for (const v of siste ? varsleneForVederlagskravet(u, siste) : []) {
-    const iKrav = kravbrev.has(v.dokument);
-    if (iKrav && varselEtter3412KrevesIkke(u)) continue;
+  for (const v of etter3412) {
+    const iKrav = kravbrev.get(v.dokument);
+    if (iKrav && varselEtter3412KrevesIkke(u) && !egetVarselEtter3412(iKrav)) continue;
     const id = iKrav ? v.id : varselIdEtter3412(v);
     if (sett.has(id)) continue;
     sett.add(id);

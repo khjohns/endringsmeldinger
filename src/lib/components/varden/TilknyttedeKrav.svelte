@@ -84,12 +84,14 @@
   );
   // Hvorfor svaret er, eller blir, subsidiært til forholdet. Et trukket krav og et spor uten krav
   // har ikke noe vilkår.
-  const vilkaaret = (k: (typeof kravene)[number]): string | null =>
-    !k.grunner.length || k.trukket || k.faltBort || k.tomt
-      ? null
-      : k.svaret
-        ? FORHOLDET.gjelderHvis(k.grunner)
-        : forholdssvaret && FORHOLDET.blirSubsidiaert(forholdssvaret.brev);
+  function vilkaaret(k: (typeof kravene)[number]): string | null {
+    if (k.trukket || k.faltBort || k.tomt) return null;
+    if (!k.grunner.length)
+      return k.spor === 'vederlag' && k.svaret && !u.forholdAvklart ? VEDERLAGET.betinget : null;
+    return k.svaret
+      ? FORHOLDET.gjelderHvis(k.grunner)
+      : forholdssvaret && FORHOLDET.blirSubsidiaert(forholdssvaret.brev);
+  }
   const tall = (spor: Spor, n: number | null) =>
     n === null ? FRISTEN.ikkeOppgitt : spor === 'frist' ? dager(n) : kroner(n);
   /**

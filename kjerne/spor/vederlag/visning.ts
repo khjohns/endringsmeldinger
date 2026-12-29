@@ -67,7 +67,7 @@ export function oversiktenISvaret(
         linje.hoved === rad.ledd[0] ? beloepsresultat : beloepsresultatet(svar, post, linje.hoved),
     };
   });
-  const { lag, betingetBeloep, betingetAntall } = oppsummerKravpostene(
+  const { lag, betingetBeloep, betingetAntall, utenFast } = oppsummerKravpostene(
     medHovedledd,
     (p) => p.linje.hoved
   );
@@ -77,8 +77,8 @@ export function oversiktenISvaret(
     poster,
     godkjent: lag.beloep,
     vilkaar: betingetBeloep ? forbehold : [],
-    utenFast: lag.antall_uten_fast_beloep,
-    ubetingetAntall: lag.antall_uten_fast_beloep - betingetAntall,
+    utenFast,
+    ubetingetAntall: utenFast - betingetAntall,
     betingetAntall,
     vilkaarForAntallet: betingetAntall ? forbehold : [],
     standpunkter: standpunkteneMedVilkaar(
@@ -358,12 +358,13 @@ function oppsummerKravpostene<T extends ReturnType<typeof posterISvaret>[number]
     else if (valgt.beloep !== undefined) {
       faste.push(beloep(valgt.beloep)!);
       if (valgt.foererIkkeFram.length) betingetBeloep = true;
-    } else if (valgt.oppgjoer.form === 'enhetspriser' && valgt.foererFram.includes('avslag'))
-      justering.push(betegnelse);
-    else if (valgt.oppgjoer.form === 'ikke_sagt') uavklart.push(betegnelse);
+    } else if (valgt.oppgjoer.form === 'ikke_sagt') uavklart.push(betegnelse);
     else if (valgt.oppgjoer.form === 'avslaatt') avslaatt.push(betegnelse);
     else {
-      uten++;
+      // Excel viser kontraktens enhetspriser særskilt. I kortet inngår de i antallet (VS-U158).
+      if (valgt.oppgjoer.form === 'enhetspriser' && valgt.foererFram.includes('avslag'))
+        justering.push(betegnelse);
+      else uten++;
       if (valgt.foererIkkeFram.includes('34.1.2')) betingetAntall++;
     }
   }
@@ -379,7 +380,7 @@ function oppsummerKravpostene<T extends ReturnType<typeof posterISvaret>[number]
     ...(uavklart.length ? { uavklart_oppgjoersform: uavklart } : {}),
     ...(tapt.length ? { tapt } : {}),
   };
-  return { lag, betingetBeloep, betingetAntall };
+  return { lag, betingetBeloep, betingetAntall, utenFast: uten + justering.length };
 }
 
 function svarsummer(u: Utledning, svar: Svar) {

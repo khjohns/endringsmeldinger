@@ -201,9 +201,7 @@ function vederlagslaget(
   ].filter((s): s is string => !!s);
   if (lag.beloep === null && !lag.antall_uten_fast_beloep && detaljer.length) return detaljer;
   const hovedtekst = lag.resultat === 'avslaatt' ? RESULTAT.avslaatt : tekst;
-  return avvist
-    ? [RESULTAT.avslaatt, T.subsidiaert(hovedtekst), ...detaljer]
-    : [hovedtekst, ...detaljer];
+  return [avvist ? T.subsidiaert(hovedtekst) : hovedtekst, ...detaljer];
 }
 
 const fristlaget = ({
@@ -386,6 +384,7 @@ export function rapportvisning(r: Rapportsvaret, valg: Radvalg = STANDARDVALG): 
           betinget && svar.subsidiaert ? svar.subsidiaert : svar.prinsipalt,
           betinget === 'avvist'
         );
+    if (betinget === 'avvist') innhold.unshift(RESULTAT.avslaatt);
     if (betinget) innhold.push(FORBEHOLD_OM_FORHOLDET);
     return [{ tekst: innhold[0]!, linjer: linjer(...innhold.slice(1)) }];
   }
