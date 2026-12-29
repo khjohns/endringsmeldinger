@@ -3,6 +3,7 @@
 import { ApiError, apiFetch, prosjekthode } from './client';
 import type { ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
 import type { Forholdsvilkaar } from '#kjerne/kommandoer/nyttelast.ts';
+import type { InnsigelseIFristen } from '#kjerne/spor/frist/format.ts';
 import type { Kravspor, Sakskode, Underskriver } from '#kjerne/typer.ts';
 import type { Kravendring } from '#kjerne/utledning/kravendring.ts';
 export type { Kravendring };
@@ -34,11 +35,11 @@ export type Fullmakt = { art: 'ubegrenset' } | { art: 'beloep'; beloep: number }
 /** Verdien fra `fullmaktsverdi` på serveren. `beloep` er `null` når den er ukjent. */
 export interface Verdi {
   beloep: number | null;
-  lag: 'prinsipalt' | 'subsidiaert';
   forhold?: Forholdsvilkaar;
   frister: {
     fristId: number | null;
     dager: number;
+    innsigelser?: InnsigelseIFristen['innsigelse'][];
     hverdager: number | null;
     sats: number | null;
     verdi: number | null;
@@ -46,6 +47,7 @@ export interface Verdi {
   deler: {
     spor: Kravspor;
     kilde: 'svaret' | 'kravet';
+    subsidiaert?: true;
     beloep: number | null;
     ukjent: 'krav_ikke_sendt' | 'uten_fast_beloep' | 'dager_ikke_verdsatt' | 'bare_varselet' | null;
   }[];

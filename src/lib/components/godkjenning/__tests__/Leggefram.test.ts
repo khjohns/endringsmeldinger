@@ -40,7 +40,7 @@ const lagre = (k: Framlegging) => {
     godkjenner: [OLA, NINA].find((g) => g.id === k.godkjenner_id)!.navn,
     lagt_fram: new Date(Date.now() + pakker.length).toISOString(),
     kommentar: k.kommentar,
-    verdi: { beloep: 0, lag: 'prinsipalt', frister: [], deler: [] },
+    verdi: { beloep: 0, frister: [], deler: [] },
     beloep_lagt_fram: 0,
     handling: null,
     venter_paa_deg: false,
@@ -81,7 +81,7 @@ beforeEach(() => {
   for (const f of Object.values(api)) f.mockReset();
   api.hentSakspakkene.mockImplementation(async () => ({ godkjenninger: [...pakker] }));
   api.hentFramleggingsgrunnlaget.mockResolvedValue({
-    verdi: { beloep: 0, lag: 'prinsipalt', frister: [], deler: [] },
+    verdi: { beloep: 0, frister: [], deler: [] },
     godkjennere: [OLA, NINA],
     stilling: 'Prosjektleder',
   });
@@ -212,7 +212,7 @@ describe('framleggingen', () => {
 
   it('når ingen kan velges, sier siden hvorfor og hvem som kan legge til en person (U-25)', async () => {
     api.hentFramleggingsgrunnlaget.mockResolvedValue({
-      verdi: { beloep: 0, lag: 'prinsipalt', frister: [], deler: [] },
+      verdi: { beloep: 0, frister: [], deler: [] },
       godkjennere: [],
       stilling: null,
     });

@@ -672,7 +672,6 @@ describe('linjene i verdien for fullmakten (U-10 i BF-45)', () => {
     expect(v).toEqual({
       beloep: null,
       gulv: 17 * SATS,
-      lag: 'prinsipalt',
       forhold: { art: 'ubesvart' },
       deler: [{ spor: 'frist', kilde: 'svaret', beloep: null, ukjent: 'dager_ikke_verdsatt' }],
       frister: [
@@ -733,11 +732,18 @@ describe('linjene i verdien for fullmakten (U-10 i BF-45)', () => {
     expect(v).toEqual({
       beloep: 13 * SATS,
       gulv: 13 * SATS,
-      lag: 'subsidiaert',
       forhold: { art: 'ubesvart' },
       deler: [{ spor: 'frist', kilde: 'svaret', beloep: 13 * SATS, ukjent: null }],
       frister: [
-        { fristId: 1, dager: 15, hverdager: 13, sats: SATS, verdi: 13 * SATS, ikkeVerdsatt: null },
+        {
+          fristId: 1,
+          dager: 15,
+          innsigelser: ['33.6.1'],
+          hverdager: 13,
+          sats: SATS,
+          verdi: 13 * SATS,
+          ikkeVerdsatt: null,
+        },
       ],
     });
   });
@@ -756,13 +762,13 @@ describe('linjene i verdien for fullmakten (U-10 i BF-45)', () => {
     expect(v).toEqual({
       beloep: null,
       gulv: 0,
-      lag: 'subsidiaert',
       forhold: { art: 'ubesvart' },
       deler: [{ spor: 'frist', kilde: 'svaret', beloep: null, ukjent: 'dager_ikke_verdsatt' }],
       frister: [
         {
           fristId: null,
           dager: 15,
+          innsigelser: ['33.6.1'],
           hverdager: null,
           sats: null,
           verdi: null,
@@ -784,7 +790,6 @@ describe('linjene i verdien for fullmakten (U-10 i BF-45)', () => {
     expect(v).toEqual({
       beloep: null,
       gulv: 17 * SATS,
-      lag: 'prinsipalt',
       deler: [
         { spor: 'vederlag', kilde: 'kravet', beloep: null, ukjent: 'krav_ikke_sendt' },
         { spor: 'frist', kilde: 'kravet', beloep: 17 * SATS, ukjent: null },

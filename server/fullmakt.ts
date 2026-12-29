@@ -11,7 +11,12 @@ import {
   type Forholdsvilkaar,
   utregningForSvarutkast,
 } from '../kjerne/kommandoer/nyttelast.ts';
-import { innholdIFristen, utregningIFristen } from '../kjerne/spor/frist/format.ts';
+import {
+  innholdIFristen,
+  innsigelsenIFristen,
+  type InnsigelseIFristen,
+  utregningIFristen,
+} from '../kjerne/spor/frist/format.ts';
 import { hverdagerIForlengelsen } from '../kjerne/regler/hverdager.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
 import type { Foresp } from './datalag.ts';
@@ -88,6 +93,8 @@ export interface Fristverdi {
   fristId: number | null;
   /** Kalenderdagene. */
   dager: number;
+  /** Innsigelsene mot fristkravet som ikke må føre frem for at dagtallet skal gjelde. */
+  innsigelser?: InnsigelseIFristen['innsigelse'][];
   /** Hverdagene i forlengelsen (GFK-U24), eller `null` når dagene ikke kan verdsettes. */
   hverdager: number | null;
   /** Kroner per dag, eller `null` når dagene ikke kan verdsettes. */
@@ -99,12 +106,9 @@ export interface Fristverdi {
 
 /**
  * Verdien av brevet med linjene den er regnet av: dagene for hver frist i laget som gir verdien,
- * i rekkefølgen i brevet. `lag` er standpunktet som gir den største verdien (presiseringen 24.09).
- * Har bare ett av standpunktene dager som ikke kan verdsettes, er `lag` det, fordi verdien der kan
- * være den største (GFK-U4).
+ * i rekkefølgen i brevet. Vilkårene for dagene og vederlaget står på hver sin linje.
  */
 export interface Fullmaktsverdi extends Brevverdi {
-  lag: 'prinsipalt' | 'subsidiaert';
   /** Felles vilkår for tallene i begge lag (VS-U169). */
   forhold?: Forholdsvilkaar;
   frister: Fristverdi[];
@@ -125,6 +129,8 @@ export type UkjentVerdi =
 export interface Verdidel {
   spor: Kravspor;
   kilde: 'svaret' | 'kravet';
+  /** Vederlaget har et eget subsidiært beløp. For fristene står vilkårene ved dagene. */
+  subsidiaert?: true;
   /** Kroner, eller `null` når verdien er ukjent. */
   beloep: number | null;
   ukjent: UkjentVerdi | null;
@@ -199,13 +205,24 @@ export function fullmaktsverdi(
     hoved += h;
     subsidiaert += s;
     hoveddeler.push({ ...del, beloep: hUkjent ? null : oere(h), ukjent: hUkjent });
-    subsidiaerdeler.push({ ...del, beloep: sUkjent ? null : oere(s), ukjent: sUkjent });
+    subsidiaerdeler.push({
+      ...del,
+      ...(del.spor === 'vederlag' && s !== h ? { subsidiaert: true } : {}),
+      beloep: sUkjent ? null : oere(s),
+      ukjent: sUkjent,
+    });
   };
   const hovedlinjer: Fristverdi[] = [];
   const subsidiaerlinjer: Fristverdi[] = [];
   /** Verdien i kroner, med linjen i `linjer`. */
-  const verdsett = (fristId: number | undefined, dager: number, linjer: Fristverdi[]): number => {
+  const verdsett = (
+    fristId: number | undefined,
+    dager: number,
+    linjer: Fristverdi[],
+    innsigelser?: Fristverdi['innsigelser']
+  ): number => {
     const v = fristverdi(frister, fristId, dager);
+    if (innsigelser?.length) v.innsigelser = innsigelser;
     linjer.push(v);
     return v.verdi ?? 0;
   };
@@ -235,7 +252,15 @@ export function fullmaktsverdi(
       if (rad.godkjent_dager === undefined)
         throw new Error('Et svar fra løsningen oppgir dagene for fristen i det første laget');
       h += verdsett(id, rad.godkjent_dager, hovedlinjer);
-      sub += verdsett(id, rad.subsidiaert_godkjent_dager ?? rad.godkjent_dager, subsidiaerlinjer);
+      const dager = rad.subsidiaert_godkjent_dager ?? rad.godkjent_dager;
+      sub += verdsett(
+        id,
+        dager,
+        subsidiaerlinjer,
+        dager === rad.godkjent_dager
+          ? undefined
+          : rad.innsigelser.flatMap((p) => innsigelsenIFristen(p)?.innsigelse ?? [])
+      );
     }
     tell(
       del,
@@ -260,12 +285,12 @@ export function fullmaktsverdi(
   const [hUkjent, subUkjent] = [hoveddeler, subsidiaerdeler].map((l) =>
     l.some((d) => d.ukjent !== null)
   );
-  const subsidiaerGjelder = hUkjent === subUkjent ? sub > h : subUkjent;
+  // Ved lik verdi tar vi med alle kalenderdagene, også en søndag uten dagmulkt.
+  const subsidiaerGjelder = hUkjent === subUkjent ? sub >= h : subUkjent;
   const verdi = Math.max(h, sub);
   return {
     beloep: hUkjent || subUkjent ? null : verdi,
     gulv: verdi,
-    lag: subsidiaerGjelder ? 'subsidiaert' : 'prinsipalt',
     forhold: vilkaar,
     frister: subsidiaerGjelder ? subsidiaerlinjer : hovedlinjer,
     deler: subsidiaerGjelder ? subsidiaerdeler : hoveddeler,

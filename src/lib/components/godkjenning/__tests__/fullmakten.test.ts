@@ -5,7 +5,6 @@ import { fullmaktsvisning } from '../fullmakten.ts';
 
 const verdi = (v: Partial<Verdi>): Verdi => ({
   beloep: 0,
-  lag: 'prinsipalt',
   frister: [],
   deler: [],
   ...v,
@@ -98,7 +97,7 @@ describe('fullmakten godkjenneren må ha', () => {
 
   it('det subsidiære beløpet i et avslag har forklaringen fra skissen', () => {
     const v = fullmaktsvisning(
-      verdi({ beloep: 140000, lag: 'subsidiaert', deler: [vederlag({ beloep: 140000 })] }),
+      verdi({ beloep: 140000, deler: [vederlag({ beloep: 140000, subsidiaert: true })] }),
       svar('avslaatt')
     );
     expect(v.forklaringer[0]).toContain('hvis avslaget ikke fører frem');

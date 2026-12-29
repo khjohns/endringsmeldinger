@@ -45,21 +45,15 @@ function hvorforUkjent({ spor, kilde, ukjent }: Verdi['deler'][number]): string[
   }
 }
 
-function grunnlagetForVerdien(verdi: Verdi, resultat: unknown): string[] {
-  const { forhold, deler, lag } = verdi;
+function omForholdet({ forhold, deler }: Verdi): string[] {
   const medKrav = deler.some((d) => d.kilde === 'kravet');
   if (forhold?.art === 'avvist') {
     if (medKrav) return [T.ubesvarteMedInnsigelse];
     if (forhold.grunner.length > 1) return [T.innsigelseOgAvslag];
     return [forhold.grunner.includes('prekludert') ? T.innsigelseMotForholdet : T.avslaattForhold];
   }
-  return [
-    ...(forhold?.art === 'ubesvart' ? [T.ubesvartForhold] : []),
-    ...(lag === 'subsidiaert'
-      ? [resultat === 'avslaatt' ? T.avslaattMedSubsidiaert : T.subsidiaert]
-      : []),
-    ...(medKrav ? [T.ubesvarteTeller] : []),
-  ];
+  if (forhold?.art === 'ubesvart') return [T.ubesvartForhold];
+  return medKrav ? [T.ubesvarteTeller] : [];
 }
 
 /**
@@ -73,14 +67,18 @@ export function fullmaktsvisning(
   leser: 'godkjenneren' | 'saksbehandleren' = 'godkjenneren'
 ): Fullmaktsvisning {
   const O = T.fullmaktsoverskrift[leser];
-  const resultat = forholdet(kommando);
-  const grunnlag = grunnlagetForVerdien(verdi, resultat);
+  const grunnlag = omForholdet(verdi);
+  if (verdi.deler.some((d) => d.subsidiaert)) grunnlag.push(T.subsidiaertVederlag);
+  for (const f of verdi.frister) {
+    if (f.innsigelser)
+      grunnlag.push(T.subsidiaereDager(dager(f.dager), f.innsigelser, fristnavn(f.fristId)));
+  }
   if (verdi.beloep === null)
     return {
       overskrift: O.maaHa,
       stort: T.ubegrensetFullmakt,
       forklaringer: [
-        ...(verdi.forhold ? grunnlag : []),
+        ...grunnlag,
         ...new Set(verdi.deler.flatMap(hvorforUkjent)),
         T.derforUbegrenset,
       ],
@@ -93,12 +91,13 @@ export function fullmaktsvisning(
   if (verdi.beloep === 0) {
     // Dager uten hverdager gir ingen dagmulkt, men brevet godkjenner dem likevel (GFK-U24).
     const medDager = verdi.frister.some((f) => f.dager > 0);
+    const resultat = forholdet(kommando);
     const avslag = !medDager && (resultat === undefined || resultat === 'avslaatt');
     return {
       overskrift: avslag ? O.tilAvslaget : O.tilBrevet,
       stort: null,
       forklaringer: [
-        ...(medDager && verdi.forhold ? grunnlag : []),
+        ...(medDager ? grunnlag : []),
         medDager ? T.dagerUtenDagmulkt(beloep) : T.ingenVerdi(beloep),
       ],
       linjer: [],
@@ -115,7 +114,7 @@ export function fullmaktsvisning(
           under:
             d.kilde === 'kravet'
               ? T.beloepetTotalentreprenoerenKrever
-              : verdi.lag === 'subsidiaert' && verdi.forhold?.art !== 'avvist'
+              : d.subsidiaert
                 ? T.beloepetSubsidiaert
                 : T.beloepetByggherrenGodkjenner,
           beloep: kroner(d.beloep ?? 0),

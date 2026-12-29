@@ -1,5 +1,6 @@
 import { brevrefStor, KRAVET } from './felles';
-import { dato, haerdet, kl } from './format';
+import { dato, haerdet, kl, oppramset } from './format';
+import type { InnsigelseIFristen } from '#kjerne/spor/frist/format.ts';
 import type { Brevref } from '../lesing';
 import type { Kravendring } from '#kjerne/utledning/kravendring.ts';
 import type { Kravspor, Part } from '#kjerne/typer.ts';
@@ -92,10 +93,20 @@ export const GODKJENNINGEN = haerdet({
   dagmulkten: (dager: string, hverdager: number, sats: string) =>
     `${dager} gir ${hverdager} ${hverdager === 1 ? 'hverdag' : 'hverdager'} × ${sats} i dagmulkt`,
   sum: 'Sum',
-  avslaattMedSubsidiaert:
-    'Byggherren avslår kravene, men brevet sier også hva byggherren godkjenner hvis avslaget ikke fører frem. Beløpet er regnet av det.',
-  subsidiaert:
-    'Brevet sier også hva byggherren godkjenner hvis avslaget ikke fører frem. Beløpet er regnet av det.',
+  subsidiaertVederlag:
+    'For vederlaget teller beløpet byggherren godkjenner hvis avslaget ikke fører frem.',
+  subsidiaereDager: (
+    dager: string,
+    innsigelser: InnsigelseIFristen['innsigelse'][],
+    frist: string | null
+  ) => {
+    const grunner = innsigelser.map((i) =>
+      i === 'hindring'
+        ? 'innsigelsen om at fremdriften ikke er hindret'
+        : `innsigelsen etter punkt ${i}`
+    );
+    return `Byggherren godkjenner ${dager}${frist ? ` for «${frist}»` : ''} hvis ${oppramset(grunner)} ikke fører frem.`;
+  },
   ubesvartForhold:
     'Forholdet er uavklart. Fullmakten regnes av det byggherren godkjenner hvis forholdet gir grunnlag for kravet.',
   avslaattForhold:

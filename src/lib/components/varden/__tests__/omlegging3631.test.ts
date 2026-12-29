@@ -556,7 +556,6 @@ it('saksbehandleren og godkjenneren ser at forbeholdet faller bort når forholde
       kommentar: null,
       verdi: {
         beloep: 60000,
-        lag: 'prinsipalt',
         frister: [],
         deler: [{ spor: 'vederlag', kilde: 'svaret', beloep: 60000, ukjent: null }],
       },
