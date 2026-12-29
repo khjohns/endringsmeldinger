@@ -28,6 +28,7 @@ export const FRISTVARSLER: Tilfelle[] = [
   { navn: 'uten henvisning varsler kravet selv', valg: 'ingen', nytt: true },
   { navn: 'henvisning og nytt varsel i kravet', valg: 'begge', nytt: true },
   { navn: 'begge tidligere varselsbrev', valg: 'ingen', nytt: false, toBrev: true },
+  { navn: 'begge varselsbrev sammen med e-posten', valg: 'e-post', nytt: false, toBrev: true },
   { navn: 'senere fritt varsel', valg: 'ingen', nytt: true, senere: true },
   { navn: 'ukjent varsel i riktig dokument', valg: 'ukjent', nytt: false },
   {
@@ -78,9 +79,9 @@ export async function proevFristvarselet(
     // Kjøreren sender ikke avviste kommandoer til serveren.
     const kommando = kommandoFor(feil, await k.utledning(), k.kjerne.regler, k.navn);
     const ut = await k.send(feil);
+    expect(ut?.godtatt).toBe(false);
     if (sendUkjent) await sendUkjent(kommando, foer.at(-1)!.versjon);
     expect(await bane.journal()).toEqual(foer);
-    expect(ut?.godtatt).toBe(false);
     expect.soft(ut).toMatchObject({ avvisning: { regel: 'UKJENT_VARSEL' } });
     if (valg === 'ukjent') return;
   }
@@ -117,28 +118,26 @@ export async function proevFristvarselet(
   expect(brev.includes('e-post')).toBe(viserTil);
   expect(lest.data.dokumentasjon ?? []).toEqual(viserTil ? epost.data.dokumentasjon : []);
   expect(vedlagt(lest) ?? []).toEqual(viserTil ? [`1 ${fil.filnavn}`] : []);
-  if (viserTil) {
-    expect(krav.innhold.viser_til).toHaveLength(nytt ? 2 : 1);
-    if (nytt) {
-      const dato = bane.kommando
-        ? new Date(lest.tidsstempel).toLocaleDateString('sv-SE', { timeZone: 'Europe/Oslo' })
-        : '2026-09-20';
-      expect(krav.innhold.viser_til).toContainEqual(
-        expect.objectContaining({
-          id: krav.id,
-          hjemmel: '33.4',
-          henvisning: { hendelse: lest.event_id, dato },
-        })
-      );
-    }
-    expect(krav.innhold.viser_til).toContainEqual(
-      expect.objectContaining({
-        id: punkt,
-        hjemmel: '33.4',
-        henvisning: { dokument: epost.event_id, dato: DATO },
-      })
-    );
-  }
+  const journal = await bane.journal();
+  const brevsted = (hendelse: string, dag: number) => {
+    const rad = journal.find((r) => r.event_id === hendelse)!;
+    const dato = bane.kommando
+      ? new Date(rad.tidsstempel).toLocaleDateString('sv-SE', { timeZone: 'Europe/Oslo' })
+      : `2026-09-${dag}`;
+    return { hendelse, dato };
+  };
+  const forventet = [
+    ...(toBrev
+      ? [
+          { id: k.navn.id('A#varsel'), henvisning: brevsted(k.navn.id('A'), 18) },
+          { id: k.navn.id('B#varsel'), henvisning: brevsted(k.navn.id('B'), 19) },
+        ]
+      : []),
+    ...(viserTil ? [{ id: punkt, henvisning: { dokument: epost.event_id, dato: DATO } }] : []),
+    ...(nytt ? [{ id: krav.id, henvisning: brevsted(lest.event_id, 20) }] : []),
+  ].map((v) => ({ ...v, hjemmel: '33.4' }));
+  expect(krav.innhold.viser_til).toHaveLength(forventet.length);
+  expect(krav.innhold.viser_til).toEqual(expect.arrayContaining(forventet));
   if (!toBrev && valg !== 'begge')
     expect(varseletForNyttSvar(u, '33.4')).toBe(viserTil ? punkt : krav.id);
   for (const navn of toBrev ? ['A', 'B'] : senere ? ['C'] : []) {
@@ -152,7 +151,7 @@ export async function proevFristvarselet(
       ['A', 2, 18],
       ['B', 3, 19],
     ] as const) {
-      const rad = (await bane.journal()).find((r) => r.event_id === k.navn.id(navn))!;
+      const rad = journal.find((r) => r.event_id === k.navn.id(navn))!;
       const dato = bane.kommando
         ? new Date(rad.tidsstempel).toLocaleDateString('nb-NO', {
             timeZone: 'Europe/Oslo',
