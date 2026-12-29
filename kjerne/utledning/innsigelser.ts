@@ -109,6 +109,10 @@ const sammeVarsel = (a: Varselet, b: Varselet): boolean =>
 const sammeFrist = (a: VarseletOgFristen, b: VarseletOgFristen): boolean =>
   a.hjemmel === b.hjemmel && a.fristenFra === b.fristenFra;
 
+/** VS-U163 punkt 2 og VS-U146 punkt 16. Et eget svar gjelder bare sitt varsel. */
+const gjelderOgsaa = (x: Uttalelsen, v: VarseletOgFristen, forSeg: boolean): boolean =>
+  sammeFrist(x, v) && (v.hjemmel !== '33.4' || (!forSeg && !svaretGjelderFristvarselet(x.sist.s)));
+
 /** Det byggherren har sagt om varselet `v`, med den samme fristen. */
 function sagtOm(sagt: readonly Uttalelsen[], v: VarseletOgFristen): Uttalelsen | undefined {
   // VS-U164 og VS-U165. Det samlede standpunktet leses av postene i det siste svaret.
@@ -165,9 +169,8 @@ function vurderingen(
       // Punkt 4: innsigelsen for en kravpost kan være gjort etter det byggherren sa om varselet.
       if (!gjelderHverKravpost(v)) return null;
   }
-  if (forSeg && v.hjemmel === '33.4') return null;
   const mulige = sagt
-    .filter((x) => x.sier === 'for_sent' && (sammeVarsel(x, v) || sammeFrist(x, v)))
+    .filter((x) => x.sier === 'for_sent' && (sammeVarsel(x, v) || gjelderOgsaa(x, v, forSeg)))
     .sort((a, b) => a.foerst.nr - b.foerst.nr);
   // #3462 JA C punkt 3. Se etter det samme varselet før et annet med samme frist.
   const innsigelsen = mulige.find((x) => sammeVarsel(x, v)) ?? mulige[0];
@@ -300,7 +303,7 @@ function erGittOpp(x: Uttalelsen, ny: Uttalelsen): boolean {
     ny.post === null &&
     erInnsigelse(x) &&
     (sammeVarsel(ny, x) ||
-      (ny.sist.s.spor === 'frist' && !svaretGjelderFristvarselet(ny.sist.s) && sammeFrist(ny, x)))
+      (ny.sist.s.spor === 'frist' && gjelderOgsaa(x, ny, svaretGjelderFristvarselet(ny.sist.s))))
   );
 }
 
@@ -685,8 +688,8 @@ export const innsigelserAaSvarePaa = (
 
 /** Byggherrens tidligere innsigelse ved varselet eller kravposten `gjelder`, som svarskjemaet viser (#3454). */
 export interface TidligereInnsigelse extends UavklartFoer {
-  /** Det siste standpunktet til nettopp dette varselet, adskilt fra første innsigelse (VS-U146 punkt 13–14). */
-  sist?: { dokument: string; sendt: string; mener: Innsigelseskilde['ment'] };
+  /** Brevet og grunnen som skal omtales. For 33.4 viser brevet til første innsigelse (VS-U146 punkt 13). */
+  omtale?: { dokument: string; sendt: string; mener: Innsigelseskilde['ment'] };
   /** `vises`: innsigelsen gjelder ikke varselet eller kravposten (VS-U137 punkt 5 og 6). */
   utfall: Vurderingen['utfall'] | 'vises';
   /** Det «i tide» i svaret gjør med innsigelsen (VS-U137 punkt 12), eller `null` når det ikke endrer den. */
@@ -731,8 +734,8 @@ function innsigelseneFraFoer(
       !iBruk.some((y) => sammeInnsigelse(x, y)) &&
       sagt.findIndex((y) => erInnsigelse(y) && sammeInnsigelse(x, y)) === i
   );
-  const sisteStandpunkt = (gjort: Uttalelsen): TidligereInnsigelse['sist'] => {
-    const { s, dag } = gjort.sist;
+  const omtaltStandpunkt = (gjort: Uttalelsen): TidligereInnsigelse['omtale'] => {
+    const { s, dag } = gjort.hjemmel === '33.4' ? gjort.foerst : gjort.sist;
     const x = standpunktetTil(s, gjort);
     return (s.spor !== 'frist' || svaretGjelderFristvarselet(s)) &&
       x?.art === 'rettidighet' &&
@@ -746,7 +749,7 @@ function innsigelseneFraFoer(
     utfall: TidligereInnsigelse['utfall']
   ): TidligereInnsigelse => ({
     ...innsigelsen(v, gjort),
-    sist: sisteStandpunkt(gjort),
+    omtale: omtaltStandpunkt(gjort),
     utfall,
     // Som `erGittOpp`.
     iTideBetyr:

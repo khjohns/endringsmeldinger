@@ -11,7 +11,7 @@ import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { varseletSvaretPaa } from '#lib/kjernesak/vederlagskrav.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
-import type { Journalrad } from '#kjerne/typer.ts';
+import type { Journalrad, Part } from '#kjerne/typer.ts';
 import {
   MERKING,
   SAK,
@@ -25,6 +25,7 @@ import type { TilBrevkontrollen } from '#lib/components/varden/Brevkontroll.svel
 import Varselsvar from '#lib/components/varden/Varselsvar.svelte';
 import Vardensak from '#lib/components/varden/Vardensak.svelte';
 import Vederlagssvar from '#lib/components/varden/Vederlagssvar.svelte';
+import { merkInnlogget, utkastlager } from '../lagredeutkast';
 import { brevene } from '#lib/components/varden/lesing.ts';
 import { TIDSLINJE, TRAADEN } from '#lib/components/varden/tekster/index.ts';
 import { minnebane } from '#kjerne/tester/bane.ts';
@@ -949,6 +950,167 @@ describe('svaret på varselet om fristforlengelse etter punkt 33.4 som står ale
     });
     return sendt;
   }
+
+  const varseletIBrev2 = 'varselet i brev 2 av 16. oktober 2026';
+  const tapt = 'Byggherren mener derfor at kravet om fristforlengelse er tapt.';
+  const innsigelser = [
+    {
+      mener: 'mangler',
+      valg: 'Varselet mangler',
+      innsigelse: 'varselet mangler.',
+      frafall: 'varselet mangler.',
+    },
+    {
+      mener: 'for_sent_og_mangler',
+      valg: 'Varselet mangler, og kom uansett for sent',
+      innsigelse: `varselet mangler, og at ${varseletIBrev2} uansett kom for sent.`,
+      frafall: `varselet mangler, eller at ${varseletIBrev2} kom for sent.`,
+    },
+  ] as const;
+
+  it.each(innsigelser)(
+    'BF-50: «$valg» gjelder bare det frie varselet i brev 2 (VS-U146 punkt 14 og 16)',
+    async ({ mener, valg, innsigelse }) => {
+      const journal = medFristvarsel();
+      const sendt = await fristskjemaet(journal);
+      await radio(valg);
+      await seBrevet();
+      expect(sendt).toHaveLength(1);
+      expect(svaret(sendt[0]!)).toMatchObject({
+        type: 'brev',
+        svar: [
+          {
+            spor: 'frist',
+            gjelder: fristvarselI(journal),
+            vurderinger: { varslet_i_tide: false, mener_om_varselet: mener },
+            resultat: {},
+          },
+        ],
+      });
+      const tekst = brevteksten(sendt[0]!).replace(/\s+/g, ' ');
+      expect(tekst).toContain('Byggherren gjør gjeldende at ' + innsigelse);
+      expect(tekst).toContain(tapt);
+    }
+  );
+
+  it.each(innsigelser)(
+    'BF-50: det nye svaret gir opp hele innsigelsen «$valg» fra brev 3 (VS-U146 punkt 12, 14 og 16)',
+    async ({ mener, frafall }) => {
+      const journal = medFristvarsel();
+      const gjelder = fristvarselI(journal);
+      const besvart = skrevet(journal, 'BH', {
+        type: 'brev',
+        svar: [
+          {
+            spor: 'frist',
+            gjelder,
+            regelversjon: KJERNE.regler.versjon,
+            vurderinger: { varslet_i_tide: false, mener_om_varselet: mener },
+            resultat: {},
+          },
+        ],
+      });
+      const forrige = utledJournal(besvart, KJERNE).spor.frist.svarPaaVarsler[0]!;
+      const sendt = await fristskjemaet(besvart);
+      const foer = screen.getByText(/^Du har gjort gjeldende i brev 3 /);
+      expect.soft(foer).toHaveTextContent('varselet mangler');
+      expect.soft(foer.textContent!.includes('for sent')).toBe(mener === 'for_sent_og_mangler');
+      await radio('Ingen innsigelse');
+      await seBrevet();
+      expect(svaret(sendt[0]!)).toMatchObject({
+        type: 'revisjon',
+        erstatter: forrige.id,
+        svar: { spor: 'frist', gjelder, vurderinger: { varslet_i_tide: true } },
+      });
+      const tekst = brevteksten(sendt[0]!).replace(/\s+/g, ' ');
+      expect(tekst).toContain(
+        'Byggherren gir opp innsigelsen i brev 3 av 16. oktober 2026 og gjør ikke gjeldende at ' +
+          frafall
+      );
+      expect(tekst).not.toContain(tapt);
+    }
+  );
+
+  const krever20 = (journal: Journalrad[]) =>
+    skrevet(journal, 'TE', {
+      type: 'krav',
+      spor: 'frist',
+      innhold: { frister: [{ navn: 'Overtakelse', dager: 20 }] },
+      utdypning: 'Pelingen forsinker overtakelsen.',
+    });
+  const svarPaaVarselet = 'Svar på varselet om fristforlengelse';
+  async function visFristen(journal: Journalrad[]) {
+    cleanup();
+    const kjernesak = kjernesakFor(journal);
+    await kjernesak.last();
+    render(Vardensak, {
+      kjernesak,
+      spor: 'frist',
+      utkastlager: (part: Part) => utkastlager('bh', 'p-1', SAK, part),
+    });
+    await screen.findByRole('heading', { level: 1 });
+  }
+
+  it.each([
+    { grunnlag: 'eget varselsbrev', journal: medFristvarsel() },
+    { grunnlag: 'kravet selv', journal: medGrunnlag },
+  ])(
+    'BF-50: $grunnlag kan først besvares for seg når kravet på 20 dager er trukket (VS-U146 punkt 16, VS-U163 punkt 2)',
+    async ({ journal }) => {
+      const krav = krever20(journal);
+      await visFristen(krav);
+      expect(screen.getByRole('button', { name: 'Svar på kravet' })).toBeVisible();
+      expect(screen.queryByRole('button', { name: svarPaaVarselet })).toBeNull();
+      await visFristen(skrevet(krav, 'TE', { type: 'trekk', spor: 'frist' }));
+      expect(screen.queryByRole('button', { name: 'Svar på kravet' })).toBeNull();
+      await fireEvent.click(screen.getByRole('button', { name: svarPaaVarselet }));
+      await radio('Varselet kom for sent');
+      await seBrevet();
+      const brev = await screen.findByTestId('laast-tekst');
+      expect(brev).toHaveTextContent(
+        `Byggherren gjør gjeldende at ${varseletIBrev2} kom for sent.`
+      );
+      expect(brev).toHaveTextContent(tapt);
+    }
+  );
+
+  it.each([
+    { valg: 'Varselet kom for sent', tekst: 'varselet i brev 3 av 16. oktober 2026 kom for sent.' },
+    {
+      valg: 'Varselet mangler, og kom uansett for sent',
+      tekst: 'varselet mangler, og at varselet i brev 3 av 16. oktober 2026 uansett kom for sent.',
+    },
+  ])(
+    'BF-50: svaret på et senere fritt varsel beholder «$valg» i utkastet etter ny lasting (VS-U163 punkt 2, VS-U146 punkt 14 og 16, #3465)',
+    async ({ valg, tekst }) => {
+      const journal = skrevet(krever20(medGrunnlag), 'TE', {
+        type: 'send_varsel',
+        varsler: [{ hjemmel: '33.4' }],
+      });
+      merkInnlogget('bh');
+      try {
+        await visFristen(journal);
+        await fireEvent.click(screen.getByRole('button', { name: svarPaaVarselet }));
+        await radio(valg);
+        await visFristen(journal);
+        await fireEvent.click(await screen.findByRole('button', { name: 'Fortsett utkastet' }));
+        expect(screen.getByRole('radio', { name: valg })).toBeChecked();
+        await seBrevet();
+        const brev = await screen.findByTestId('laast-tekst');
+        expect(brev).toHaveTextContent('Byggherren gjør gjeldende at ' + tekst);
+        expect(brev).toHaveTextContent(
+          'Byggherren mener derfor at totalentreprenøren har tapt retten til å kreve fristforlengelse på grunnlag av varselet.'
+        );
+        expect(brev).toHaveTextContent(
+          'Svaret gjelder ikke kravet om fristforlengelse i brev 2 av 16. oktober 2026.'
+        );
+        expect(brev).not.toHaveTextContent(tapt);
+      } finally {
+        cleanup();
+        localStorage.clear();
+      }
+    }
+  );
 
   it('svaret må si om byggherren har en innsigelse, og er et svar i fristen på varselet uten resultat (VS-U146 punkt 12 og 16)', async () => {
     const journal = medFristvarsel();

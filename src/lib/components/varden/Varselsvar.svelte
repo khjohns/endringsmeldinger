@@ -47,7 +47,6 @@
     stilt,
     ubesvart,
     valgfri,
-    svareneForSeg,
     utenInnsigelse,
     varseletRammer,
   } from './svarskjema';
@@ -375,7 +374,6 @@
         navn={`${uid}-varsel`}
         hjemmel={varselet.hjemmel}
         spoersmaal={FORHOLDSSVAR.varselSpoersmaal(false)}
-        kanVelges={svareneForSeg(varselet.hjemmel)}
         bind:svaret={valg.omVarselet}
         valgfri={varselValgfri}
         valgfriHjelp={null}

@@ -151,25 +151,21 @@ export function kontroller(v: Fristvurdering, krav: Fristkrav): void {
 /** VS-U146 punkt 14 og 16. Feilene står på `varselet.<felt>`. */
 export function kontrollerSvaretPaaFristvarselet(v: Record<string, unknown>): void {
   const ukjent = Object.keys(v).filter((f) => f !== 'varslet_i_tide' && f !== 'mener_om_varselet');
-  if (ukjent.length)
-    throw new UgyldigVurdering(
-      Object.fromEntries(
-        ukjent.map((f) => [`varselet.${f}`, 'kjernen leser ikke feltet i svaret på varselet'])
-      )
-    );
-  const mener = v.mener_om_varselet;
-  if (
-    mener !== undefined &&
-    (v.varslet_i_tide !== false || !MENER_OM_VARSELET.some((m) => m === mener))
-  )
-    throw new UgyldigVurdering({
-      'varselet.mener_om_varselet': 'må angi hva innsigelsen mot varselet gjelder',
-    });
+  const feil: Record<string, string> = Object.fromEntries(
+    ukjent.map((f) => [`varselet.${f}`, 'kjernen leser ikke feltet i svaret på varselet'])
+  );
   if (typeof v.varslet_i_tide !== 'boolean')
-    throw new UgyldigVurdering({
-      'varselet.varslet_i_tide':
-        v.varslet_i_tide == null
-          ? 'mangler: svaret på varselet etter punkt 33.4 har bare standpunktet til varselet'
-          : 'er verken true eller false',
-    });
+    feil['varselet.varslet_i_tide'] =
+      v.varslet_i_tide == null
+        ? 'mangler: svaret på varselet etter punkt 33.4 har bare standpunktet til varselet'
+        : 'er verken true eller false';
+  const mener = v.mener_om_varselet;
+  if (mener !== undefined) {
+    if (v.varslet_i_tide !== false)
+      feil['varselet.mener_om_varselet'] =
+        'gjelder bare når byggherren har en innsigelse etter punkt 33.4';
+    else if (!MENER_OM_VARSELET.some((m) => m === mener))
+      feil['varselet.mener_om_varselet'] = 'er ikke en gyldig innsigelse etter punkt 33.4';
+  }
+  if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
 }

@@ -151,18 +151,18 @@ export const SKJEMA = haerdet({
    * når innsigelser mot varsler i ulike brev står sammen.
    */
   tidligereInnsigelse: (x: Innsigelsesvisning, medVarselet: boolean) => {
-    const { brev, sendt } = x.sist ?? x;
+    const { brev, sendt } = x.omtale ?? x;
     const du = `Du har gjort gjeldende i ${brevrefMedDatoen(brev, sendt)} at`;
     const kravposter = x.utfall === 'staar' ? '' : oppramset(x.kravposter);
-    const varselet = `varselet${medVarselet && x.mot ? ` i ${brevref(x.mot)}` : ''} ${FEILET_VED_VARSELET[x.sist?.mener ?? 'for_sent']}`;
+    const varselet = `varselet${medVarselet && x.mot ? ` i ${brevref(x.mot)}` : ''} ${FEILET_VED_VARSELET[x.omtale?.mener ?? 'for_sent']}`;
     if (!kravposter) {
       const ordene =
-        NEVNER_VARSELET.has(x.hjemmel) || (x.sist?.mener && x.sist?.mener !== 'for_sent')
+        NEVNER_VARSELET.has(x.hjemmel) || (x.omtale?.mener && x.omtale?.mener !== 'for_sent')
           ? varselet
           : innsigelsesordene(x.hjemmel);
       return { foer: `${du} ${ordene}.`, kravposter, etter: '' };
     }
-    return x.hjemmel === '34.4' && (!x.sist?.mener || x.sist?.mener === 'for_sent')
+    return x.hjemmel === '34.4' && (!x.omtale?.mener || x.omtale?.mener === 'for_sent')
       ? { foer: `${du} ${IKKE_VARSLET.foer} med`, kravposter, etter: ` ${IKKE_VARSLET.etter}.` }
       : { foer: `${du} ${varselet} for`, kravposter, etter: '.' };
   },

@@ -32,7 +32,7 @@ export interface TidligereInnsigelse {
   sendt: string;
   /** Navnet på kravpostene den er gjort gjeldende for. */
   kravposter: string[];
-  sist?: InnsigelsenIKjernen['sist'];
+  omtale?: InnsigelsenIKjernen['omtale'];
 }
 
 /** Innsigelsene for et svar på kravet eller varselet `svaretGjelder`, eller det gjeldende kravet. */
@@ -45,7 +45,7 @@ export const tidligereInnsigelser = (
     ({
       gjelder,
       hjemmel,
-      sist,
+      omtale,
       utfall,
       iTideBetyr,
       dokument,
@@ -57,7 +57,7 @@ export const tidligereInnsigelser = (
       gjelder,
       kravpost: betegnelsenPaa(u, gjelder),
       hjemmel,
-      sist,
+      omtale,
       utfall,
       iTideBetyr,
       annetVarsel,

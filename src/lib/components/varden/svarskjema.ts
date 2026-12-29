@@ -1,5 +1,4 @@
 import type { Varselskjema } from '#kjerne/kommandoer/lag.ts';
-import { VARSELSVARENE, type SvarOmVarselet } from './forholdssvar';
 import type { Varselsvalg } from './kommandoer';
 import type { Innsigelsen } from './svarlagene';
 
@@ -251,7 +250,3 @@ export const kravbrevetI = (u: Utledning, spor: Spor): Brevet =>
  */
 export const utenInnsigelse = (svar: Varselskjema | null, v: Varselsvalg): boolean =>
   !!svar && v.omVarselet === 'ingen' && (svar.utenInnsigelse || ugyldig(svar, 'varslet_i_tide'));
-
-/** Svarene om varselet i et svar på det for seg. Kjernen tar bare imot to for varselet etter punkt 33.4 ennå (#3560). */
-export const svareneForSeg = (hjemmel: string): readonly SvarOmVarselet[] =>
-  hjemmel === '33.4' ? ['ingen', 'for_sent'] : VARSELSVARENE;

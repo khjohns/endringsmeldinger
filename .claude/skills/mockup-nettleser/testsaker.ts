@@ -3753,47 +3753,8 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.screenshot({ path: `${ut}/svar-tier-saerskilt-lagt-til-bh.png`, fullPage: true });
     },
   },
-  'varselsvar-33-4': {
-    tittel: 'Endret trappeløsning i trapperom B',
-    formaal:
-      '#2456: byggherrens svar på varselet om fristforlengelse etter punkt 33.4 som står alene (VS-U96 punkt 32), sendt gjennom serveren, og et nytt svar som erstatter det.',
-    spor: 'frist',
-    steg: [
-      {
-        handling: 'krav',
-        spor: 'forhold',
-        hovedkategori: 'endring',
-        underkategori: 'irregulaer_endring',
-        navn: 'K-g1',
-        utdypning: 'Byggherren har pålagt endret trappeløsning i trapperom B.',
-      },
-      { handling: 'varsel', spor: 'frist', navn: 'V-f1' },
-    ],
-    async iNettleseren({ bh, saksrute, ut, sendSvaret }) {
-      await bh.goto(saksrute);
-      await bh.getByRole('button', { name: 'Svar på varselet om fristforlengelse' }).click({ timeout: 30_000 });
-      await bh.getByRole('heading', { name: /^Svar på varsel om fristforlengelse/ }).waitFor();
-      await bh.screenshot({ path: `${ut}/varselsvar-334-tomt.png`, fullPage: true });
-      await bh.getByRole('radio', { name: /^Nei(, (kravet er tapt|påløpte utgifter er tapt|justeringen begrenses))?$/ }).first().check();
-      await bh.screenshot({ path: `${ut}/varselsvar-334.png`, fullPage: true });
-      await bh.setViewportSize({ width: 390, height: 844 });
-      await bh.screenshot({ path: `${ut}/varselsvar-334-390.png`, fullPage: true });
-      await bh.setViewportSize({ width: 1440, height: 900 });
-      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
-      await tilFramleggingen(bh);
-      await bh.screenshot({ path: `${ut}/varselsvar-334-brev.png`, fullPage: true });
-      await sendSvaret();
-      // Fristen etter sendingen, med svaret i tråden og handlingen for et nytt svar.
-      const nytt = bh.getByRole('button', { name: 'Nytt svar på varselet om fristforlengelse' });
-      await nytt.waitFor({ timeout: 30_000 });
-      await bh.screenshot({ path: `${ut}/varselsvar-334-sendt.png`, fullPage: true });
-      // VS-U96 punkt 33 og 34: et nytt svar gjentar innsigelsen til byggherren gir den opp.
-      await nytt.click();
-      await bh.getByText('Svaret gjentar innsigelsen.').waitFor();
-      await bh.screenshot({ path: `${ut}/varselsvar-334-nytt.png`, fullPage: true });
-      await kontrollerAxe(bh, 'det nye svaret med innsigelsen');
-    },
-  },
+  'varselsvar-33-4': svarPaaFristvarselet(false),
+  'varselsvar-33-4-mangler': svarPaaFristvarselet(true),
   'bare-varselet-i-kravet': {
     tittel: 'Pumping og graving ved kum 4',
     formaal:
@@ -5356,4 +5317,82 @@ export function testsakSomForloep(navn: string): Forloep {
   if (!t)
     throw new Error(`Testsaken ${navn} finnes ikke. Testsakene: ${Object.keys(TESTSAKER).join(', ')}`);
   return { id: `testsaken ${navn}`, rader: [], start: null, steg: t.steg, kontroller: [] };
+}
+
+function svarPaaFristvarselet(mangler: boolean): Testsak {
+  return {
+    tittel: 'Endret trappeløsning i trapperom B',
+    formaal:
+      '#3629, #2456: innsigelse og frafall i svaret på et fritt varsel om fristforlengelse, gjennom godkjenning til begge parter (VS-U146 punkt 12 og 16, VS-U163 punkt 2).',
+    spor: 'frist',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'endring',
+        underkategori: 'irregulaer_endring',
+        navn: 'K-g1',
+        utdypning: 'Byggherren har pålagt endret trappeløsning i trapperom B.',
+      },
+      { handling: 'varsel', spor: 'frist', navn: 'V-f1' },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut, sendSvaret }) {
+      const vent = { timeout: 30_000 };
+      const tapt = 'Byggherren mener derfor at kravet om fristforlengelse er tapt.';
+      const innsigelse = mangler ? /Byggherren gjør gjeldende at varselet mangler\./ : /Byggherren gjør gjeldende at varselet i brev 2 av \d+\. \w+ \d{4} kom for sent\./;
+      const frafall = mangler ? /Byggherren gir opp innsigelsen i brev 3 av \d+\. \w+ \d{4} og gjør ikke gjeldende at varselet mangler\./ : /Byggherren gir opp innsigelsen i brev 3 av \d+\. \w+ \d{4} og gjør ikke gjeldende at varselet i brev 2 av \d+\. \w+ \d{4} kom for sent\./;
+      const les = async (side: Side, nr: 3 | 4, navn: string) => {
+        const ark = side.getByTestId('laast-tekst').filter({ visible: true, hasText: /33\.4/ });
+        await ark.waitFor(vent);
+        const tekst = (await ark.innerText()).replace(/\s+/g, ' ').trim();
+        if (!(nr === 3 ? innsigelse : frafall).test(tekst) || tekst.includes(tapt) !== (nr === 3))
+          throw new Error(`${navn} viser feil svar i brev ${nr}: ${tekst}`);
+        const { width } = side.viewportSize();
+        const bredde = await side.evaluate(() => document.documentElement.scrollWidth);
+        if (bredde > width) throw new Error(`${navn} ruller vannrett på ${width} px, målt ${bredde} px`);
+        await side.screenshot({ path: `${ut}/varselsvar-334-brev-${nr}-${navn}-${width}.png`, fullPage: true });
+        return tekst;
+      };
+      const lesSendt = async (nr: 3 | 4, kontrollert: string, historisk = false) => {
+        for (const [part, side] of [['te', te], ['bh', bh]] as const) {
+          for (const width of [390, 1440]) {
+            await side.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+            await side.goto(saksrute);
+            // På bred skjerm er det nyeste brevet allerede valgt og har ingen «Les brevet»-knapp.
+            if (width === 390 || historisk) {
+              const rad = side.getByRole('button', { name: new RegExp(`^(Les|Lukk) brevet: brev ${nr},`, 'i') });
+              await rad.waitFor(vent);
+              if ((await rad.getAttribute('aria-expanded')) !== 'true') await rad.click(vent);
+            }
+            const navn = historisk ? part + '-etter-frafall' : part;
+            erLagtFram(navn, await les(side, nr, navn), kontrollert);
+          }
+        }
+      };
+      const svar = async (nr: 3 | 4, handling: string, valg: string) => {
+        await bh.getByRole('button', { name: handling, exact: true }).click(vent);
+        await bh.getByRole('heading', { name: /Svar på varsel om fristforlengelse/i }).waitFor(vent);
+        if (nr === 4) {
+          const vist = await bh.getByText('Du har gjort gjeldende i brev 3').innerText(vent);
+          const omtale = mangler ? /^Du har gjort gjeldende i brev 3 av .+ at varselet mangler\./ : /^Du har gjort gjeldende i brev 3 av .+ at varselet kom for sent\./;
+          if (!omtale.test(vist.replace(/\s+/g, ' ').trim()))
+            throw new Error(`Feil tidligere innsigelse i skjemaet: ${vist}`);
+        }
+        await bh.getByRole('radio', { name: valg, exact: true }).check(vent);
+        await bilderIToBredder(bh, `${ut}/varselsvar-334-skjema-${nr}`);
+        await kontrollerAxe(bh, nr === 3 ? 'innsigelsen mot varselet' : 'det nye svaret som gir opp innsigelsen');
+        await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+        await tilFramleggingen(bh);
+        const kontrollert = await les(bh, nr, 'kontroll');
+        await sendSvaret();
+        await lesSendt(nr, kontrollert);
+        return kontrollert;
+      };
+
+      await bh.goto(saksrute);
+      const foerste = await svar(3, 'Svar på varselet om fristforlengelse', mangler ? 'Varselet mangler' : 'Varselet kom for sent');
+      await svar(4, 'Nytt svar på varselet om fristforlengelse', 'Ingen innsigelse');
+      await lesSendt(3, foerste, true);
+    },
+  };
 }

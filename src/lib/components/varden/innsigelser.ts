@@ -26,7 +26,7 @@ import { oppgivelsestekst } from './tekster/standpunkt';
  */
 export interface Innsigelsesvisning extends TidligereInnsigelse {
   brev: Brevref;
-  sist?: NonNullable<TidligereInnsigelse['sist']> & { brev: Brevref };
+  omtale?: NonNullable<TidligereInnsigelse['omtale']> & { brev: Brevref };
   mot: Brevref | null;
   varselbrev: Brevref | null;
 }
@@ -37,9 +37,9 @@ export const innsigelseneISkjemaet = (
   spor: Spor,
   svaretGjelder?: string
 ): Innsigelsesvisning[] =>
-  tidligereInnsigelser(u, spor, svaretGjelder).map(({ sist, ...x }) => ({
+  tidligereInnsigelser(u, spor, svaretGjelder).map(({ omtale, ...x }) => ({
     ...x,
-    ...(sist ? { sist: { ...sist, brev: brevet(u, sist.dokument)! } } : {}),
+    ...(omtale ? { omtale: { ...omtale, brev: brevet(u, omtale.dokument)! } } : {}),
     brev: brevet(u, x.dokument)!,
     mot: x.motBrevet ? brevet(u, x.motBrevet) : null,
     varselbrev: x.annetVarsel ? brevet(u, x.annetVarsel) : null,
@@ -82,7 +82,9 @@ export function oppgivelsen(
   if (s.art !== 'rettidighet') return null;
   const gjelder = erKravpostvarselhjemmel(s.hjemmel) ? s.gjelder : undefined;
   const x = innsigelsenSomGisOpp(s.iTide, innsigelseneVed(innsigelsene, s.hjemmel, gjelder));
-  return x && oppgivelsestekst(s.hjemmel, x.sist?.brev ?? x.brev, true, undefined, x.sist?.mener);
+  return (
+    x && oppgivelsestekst(s.hjemmel, x.omtale?.brev ?? x.brev, true, undefined, x.omtale?.mener)
+  );
 }
 
 /**
@@ -101,7 +103,7 @@ export function varselsvalget(
     innsigelsene: ved,
     iTide,
     oppgivelse:
-      x && oppgivelsestekst(hjemmel, x.sist?.brev ?? x.brev, true, undefined, x.sist?.mener),
+      x && oppgivelsestekst(hjemmel, x.omtale?.brev ?? x.brev, true, undefined, x.omtale?.mener),
   };
 }
 

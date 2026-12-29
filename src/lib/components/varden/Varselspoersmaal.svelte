@@ -26,7 +26,6 @@
     svaret = $bindable(null),
     valgfri,
     valgfriHjelp = SKJEMA.innsigelsenIkkeVentet(hjemmel),
-    kanVelges = VARSELSVARENE,
     innsigelsene = [],
     varslene = [],
     mot = $bindable([]),
@@ -50,8 +49,6 @@
     valgfri: boolean;
     /** Hjelpen når svaret er valgfritt, eller `null` når spørsmålet gjelder et varsel som er gitt. */
     valgfriHjelp?: string | null;
-    /** Svarene kjernen tar imot for varselet. */
-    kanVelges?: readonly SvarOmVarselet[];
     innsigelsene?: readonly Innsigelsesvisning[];
     /** Varslene kravposten bygger på etter bestemmelsen. */
     varslene?: readonly { id: string; tekst: string }[];
@@ -110,7 +107,7 @@
         beskrevetAv={[innsigelsene.length ? `${navn}-foer` : undefined, beskrevetAv]
           .filter(Boolean)
           .join(' ') || undefined}
-        valg={kanVelges.map((verdi) => ({
+        valg={VARSELSVARENE.map((verdi) => ({
           verdi,
           tekst: SKJEMA.korteVarselsvar[verdi],
           lest: svarene[verdi],
@@ -122,7 +119,7 @@
         {navn}
         {spoersmaal}
         {hjelp}
-        valg={kanVelges.map((verdi) => ({ verdi, tekst: svarene[verdi] }))}
+        valg={VARSELSVARENE.map((verdi) => ({ verdi, tekst: svarene[verdi] }))}
         bind:verdi={svaret}
         stablet
         {lett}

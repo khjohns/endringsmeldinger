@@ -271,7 +271,8 @@
   ): string | null => {
     const x = innsigelsenSomGisOpp(true, tidligere(hjemmel, p));
     return (
-      x && oppgivelsestekst(hjemmel, x.sist?.brev ?? x.brev, true, p && navnet(p), x.sist?.mener)
+      x &&
+      oppgivelsestekst(hjemmel, x.omtale?.brev ?? x.brev, true, p && navnet(p), x.omtale?.mener)
     );
   };
   const standpunktteksten = (s: Standpunkt): string => {
@@ -331,7 +332,7 @@
       nyeStandpunkter,
       p,
       VEDERLAGET.lagetVilkaar,
-      innsigelsenSomHindrer(tidligere(hjemmelenVedFormen(p), p))?.sist?.mener ??
+      innsigelsenSomHindrer(tidligere(hjemmelenVedFormen(p), p))?.omtale?.mener ??
         varseletFoer(u, p)?.iTide === false,
       gjelderIkke(p)
     );

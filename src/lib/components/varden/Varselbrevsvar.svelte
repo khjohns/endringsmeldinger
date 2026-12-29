@@ -37,7 +37,6 @@
   import {
     manglene,
     medHenvisningen,
-    svareneForSeg,
     ubesvart,
     utenInnsigelse,
     valgfri,
@@ -392,7 +391,6 @@
           navn={`${id}-varsel`}
           hjemmel={v.hjemmel}
           spoersmaal={FORHOLDSSVAR.varselSpoersmaal(false)}
-          kanVelges={svareneForSeg(v.hjemmel)}
           bind:svaret={() => x.omVarselet, (y) => oppdater(v.id, { omVarselet: y })}
           valgfri={valgfriI(v, 'varslet_i_tide')}
           valgfriHjelp={null}

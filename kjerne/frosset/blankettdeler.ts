@@ -5,7 +5,6 @@
  * BL-27, står i `docs/design/prototyper/brevblankett.md`.
  */
 
-import { svaretGjelderFristvarselet } from '../spor/frist/format.ts';
 import { SAMMENDRAGET } from '../format/blanketten.ts';
 import { laastMedOppbygning } from '../format/brevet.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
@@ -314,14 +313,8 @@ export class Blankettbygger {
     if (utelates(p, this.t)) return null;
     if (!p.iTide)
       return standpunktsledd(...ORD.forSent(om, foer, foelgen, p.mener, this.mente(p, foer)));
-    if (foer && p.hjemmel === '33.4') {
-      const svar = this.t.nytt.svar.find((s) => s.standpunkter.some((x) => x.id === p.id));
-      if (svar && svaretGjelderFristvarselet(svar)) {
-        const sist = svar.erstatter && this.t.j.svar(svar.erstatter).standpunkter[0];
-        const mente = sist && sist.art === 'rettidighet' ? sist.mener : this.mente(p, foer);
-        return standpunktsledd(...ORD.girOpp(foer, om, post, mente));
-      }
-    }
+    if (foer && p.hjemmel === '33.4')
+      return standpunktsledd(...ORD.girOpp(foer, om, post, this.mente(p, foer)));
     return standpunktsledd(
       ...(foer
         ? p.hjemmel.startsWith('34.')

@@ -24,7 +24,7 @@ import {
   svar,
   type Data,
 } from './brevsak.ts';
-import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
+import { standpunkteneTilVarslene, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
 import { innsigelsenMotFristvarselet } from './innsigelsestilfeller.ts';
 
 describe('varslene i hver kravversjon (VS-U163 punkt 2 og 3, MM-U50)', () => {
@@ -194,6 +194,99 @@ function svarPaaKravet(s: ReturnType<typeof sak>, iTide: boolean) {
 const brevet = (s: ReturnType<typeof sak>) => laast(s.journal.at(-1)!).join('\n\n');
 
 describe('svar på hvert fristvarsel for seg (VS-U146 nr. 12, 14 og 16, VS-U163 nr. 2)', () => {
+  it.each([true, false])(
+    'svaret på det eldre kravet gjelder ikke et senere fritt varsel (i tide: %s)',
+    (iTide) => {
+      const { s, varsel } = medVarselet();
+      s.send('TE', FRISTKRAVET);
+      const krav = s.krav('frist');
+      s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
+      const fritt = s.u().spor.frist.varsler['33.4']!.id;
+      const eget = s.send('BH', paaVarselet(fritt, { varslet_i_tide: false }));
+      expect.soft(uavklarteInnsigelser(s.u(), 'frist', krav)).toEqual([]);
+      const fullt = s.send('BH', svarPaaKravet(s, iTide));
+      expect.soft(brevet(s)).not.toMatch(/gir opp innsigelsen|fastholder innsigelsen/);
+      expect
+        .soft(standpunkteneTilVarslene(s.u(), 'frist', fritt))
+        .toMatchObject([{ gjelder: fritt, iTide: false, dokument: eget.event_id }]);
+      expect(standpunkteneTilVarslene(s.u(), 'frist', krav)).toContainEqual({
+        gjelder: varsel,
+        hjemmel: '33.4',
+        iTide,
+        dokument: fullt.event_id,
+      });
+    }
+  );
+
+  it('kravsvaret oppgir den faktiske innsigelsen som gis opp', () => {
+    const { s, varsel } = medVarselet();
+    s.send('BH', paaVarselet(varsel, { varslet_i_tide: false, mener_om_varselet: 'mangler' }));
+    s.send('TE', FRISTKRAVET);
+    s.send('BH', svarPaaKravet(s, true));
+    expect(brevet(s)).toContain('gir opp innsigelsen');
+    expect(brevet(s)).toContain('varselet mangler');
+    expect(brevet(s)).not.toContain('kom for sent');
+  });
+
+  it.each([true, false])(
+    'frafallet beskriver innsigelsen i brevet det viser til (først mangler: %s, VS-U146 nr. 12–14)',
+    (mangler) => {
+      const { s, varsel } = medVarselet();
+      const innsigelse = (mangler: boolean) =>
+        mangler
+          ? { varslet_i_tide: false, mener_om_varselet: 'mangler' }
+          : { varslet_i_tide: false };
+      s.send('BH', paaVarselet(varsel, innsigelse(mangler)));
+      const revider = (v: Data) =>
+        s.send('BH', {
+          type: 'revisjon',
+          erstatter: s.u().spor.frist.svarPaaVarsler.at(-1)!.id,
+          svar: svar('frist', varsel, v, {}, null),
+        });
+      revider(innsigelse(!mangler));
+      const foer = structuredClone(s.journal);
+      revider({ varslet_i_tide: true });
+      const grunn = mangler ? 'varselet mangler' : `varselet i ${brev2} kom for sent`;
+      expect(brevet(s)).toContain(
+        `gir opp innsigelsen i ${brev3} og gjør ikke gjeldende at ${grunn}.`
+      );
+      expect(s.journal.slice(0, -1)).toEqual(foer);
+      expect(s.u().forstaatt).toBe(true);
+    }
+  );
+
+  it('to svar i fristen i ett brev må gjelde to frie varsler (VS-U146 nr. 16, #2451)', () => {
+    const { s } = medVarselet();
+    s.send('TE', FRISTKRAVET);
+    const nytt = () => {
+      s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
+      return s.u().spor.frist.varsler['33.4']!.id;
+    };
+    const a = nytt();
+    const b = nytt();
+    const eget = (id: string) => svar('frist', id, { varslet_i_tide: false }, {}, null);
+    const krav = svarPaaKravet(s, true);
+    expect(s.avvist('BH', krav)).toBeNull();
+    expect(s.avvist('BH', { type: 'brev', svar: [eget(a), ...krav.svar] })).toBe(
+      'FEIL_KRAVREFERANSE'
+    );
+    s.send('BH', { type: 'brev', svar: [eget(a), eget(b)] });
+    expect(s.u().spor.frist.svarPaaVarsler.map((x) => x.gjelder)).toEqual([a, b]);
+    for (const id of [a, b]) expect(uavklarteInnsigelser(s.u(), 'frist', id)).toEqual([]);
+  });
+
+  it('skiller manglende rettidighet fra en grunn uten innsigelse (VS-U146 nr. 14 og 16)', () => {
+    const { s, varsel } = medVarselet();
+    const grunn = (v: Data) =>
+      s.avvisning('BH', paaVarselet(varsel, { mener_om_varselet: 'mangler', ...v }))?.melding;
+    expect
+      .soft(grunn({ varslet_i_tide: true }))
+      .toContain('varselet.mener_om_varselet: gjelder bare når byggherren har en innsigelse');
+    expect.soft(grunn({})).toContain('varselet.varslet_i_tide: mangler');
+    expect(grunn({})).toContain('varselet.mener_om_varselet');
+    expect(grunn({ varslet_i_tide: false })).toBeUndefined();
+  });
+
   it.each(['mangler', 'for_sent_og_mangler'] as const)(
     'innsigelsen «%s» gjelder bare varselet og kan gis opp i neste brev',
     (mener) => {
