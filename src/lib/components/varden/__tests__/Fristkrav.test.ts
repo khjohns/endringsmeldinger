@@ -38,6 +38,7 @@ import type { TilBrevkontrollen } from '#lib/components/varden/Brevkontroll.svel
 import Fristkrav from '#lib/components/varden/Fristkrav.svelte';
 import { nyFristpost, startvalg, type Fristkravvalg } from '#lib/components/varden/fristkrav.ts';
 import { reaktiv } from './reaktiv.svelte.ts';
+import { sendtDen, varslet } from './skjemasak';
 import { FRISTKRAV } from '#lib/components/varden/tekster/index.ts';
 import type { Fristdato } from '#lib/kjernesak/brevtekst.ts';
 
@@ -205,6 +206,105 @@ describe('TEs krav om fristforlengelse i Varden (G-3 i BF-20)', () => {
       type: 'krav',
       spor: 'frist',
       innhold: { frister: [{ navn: 'Sluttfristen', dager: 10 }] },
+    });
+  });
+
+  describe('varslene etter punkt 33.4 i kravet 20. september (VS-U163 punkt 2, VS-U146 punkt 10, OV-U150 punkt 1 og 3)', () => {
+    afterEach(() => vi.useRealTimers());
+
+    const medDokument = () => {
+      const grunnlag = sendtDen(
+        [{ ...opprettet, tidsstempel: '2026-09-17T08:00:00.000Z' }],
+        {
+          type: 'krav',
+          spor: 'forhold',
+          innhold: {
+            hovedkategori: 'endring',
+            underkategori: 'endringsordre',
+            endringsordre: 'EO-7',
+          },
+          utdypning: 'Byggherren påla ny peling.',
+        },
+        '2026-09-17'
+      );
+      return skrevet(
+        grunnlag,
+        'TE',
+        {
+          type: 'registrert_brev',
+          korrespondansetype: 'e_post',
+          sendt: '2026-09-02',
+          beskrivelse: 'Varsel om ny peling',
+          innhold: [{ avsender: 'TE', art: 'varsel', hjemmel: '33.4' }],
+          dokumentasjon: [BREVET.vedlegg_id],
+        },
+        new Map([[BREVET.vedlegg_id, BREVET]]),
+        [],
+        '2026-09-17'
+      );
+    };
+
+    async function krevTjueDager(journal: Journalrad[]) {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2026-09-20T08:00:00Z'));
+      const sendt = await kravskjemaet(journal);
+      await fireEvent.click(screen.getByRole('radio', { name: 'Overtakelse' }));
+      await skriv(screen.getByLabelText('Antall dager du krever'), '20');
+      await skriv(screen.getByRole('textbox', { name: 'Begrunnelse' }), 'Pelingen tar 20 dager.');
+      return async () => {
+        await seBrevet();
+        expect(sendt).toHaveLength(1);
+        const { kommando, avsnitt } = sendt[0]!;
+        expect(kommando).toMatchObject({
+          type: 'krav',
+          spor: 'frist',
+          innhold: { frister: [{ dager: 20 }] },
+        });
+        const tekst = avsnitt
+          .map((a) => a.laast)
+          .join('\n')
+          .replaceAll('\u00a0', ' ');
+        expect(tekst).toContain('20 dager');
+        expect(tekst).toContain('33.4');
+        return { kommando, tekst };
+      };
+    }
+
+    it('uten henvisning er kravet selv varsel, selv om e-posten ligger i saken', async () => {
+      const vis = await krevTjueDager(medDokument());
+      const { tekst } = await vis();
+      expect(tekst).toContain('varsler krav om fristforlengelse');
+      expect(tekst).not.toContain('2. september 2026');
+      expect(tekst).not.toContain('e-post');
+    });
+
+    it.each([
+      { hva: 'bare til e-posten', nytt: false },
+      { hva: 'til e-posten og varsler på nytt', nytt: true },
+    ])('TE viser $hva', async ({ nytt }) => {
+      const journal = medDokument();
+      const dokument = journal.at(-1)!;
+      const [punkt] = dokument.data.innhold as { varsel_id: string }[];
+      const vis = await krevTjueDager(journal);
+      await fireEvent.click(screen.getByLabelText(/e-post.*2\. september 2026/i));
+      if (nytt) await fireEvent.click(screen.getByLabelText(/nytt varsel|dette brevet/i));
+      const { kommando, tekst } = await vis();
+      const valg = { varsel: punkt.varsel_id, dokument: dokument.event_id, dato: '2026-09-02' };
+      const forventet = nytt ? [valg, { kravet: true }] : [valg];
+      expect(kommando).toMatchObject({ innhold: { viser_til: expect.arrayContaining(forventet) } });
+      expect(kommando).toHaveProperty('innhold.viser_til.length', forventet.length);
+      expect(tekst).toMatch(/e-post.*2\. september 2026/i);
+      expect(tekst.includes('varsler krav om fristforlengelse')).toBe(nytt);
+    });
+
+    it('kravet viser automatisk til begge varselsbrevene med hver sin dato', async () => {
+      const journal = varslet(varslet(medDokument(), '33.4', '2026-09-18'), '33.4', '2026-09-19');
+      const vis = await krevTjueDager(journal);
+      const { tekst } = await vis();
+      expect(tekst).toMatch(/brev 2 av 18\. september 2026/i);
+      expect(tekst).toMatch(/brev 3 av 19\. september 2026/i);
+      expect(tekst).not.toContain('varsler krav om fristforlengelse');
+      expect(tekst).not.toContain('2. september 2026');
     });
   });
 

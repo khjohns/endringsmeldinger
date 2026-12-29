@@ -21,6 +21,7 @@ interface Tilfelle {
   toBrev?: boolean;
   senere?: boolean;
   etterAvvisning?: boolean;
+  feil?: 'dokument' | 'duplikat' | 'dato';
 }
 
 export const FRISTVARSLER: Tilfelle[] = [
@@ -30,6 +31,9 @@ export const FRISTVARSLER: Tilfelle[] = [
   { navn: 'begge tidligere varselsbrev', valg: 'ingen', nytt: false, toBrev: true },
   { navn: 'begge varselsbrev sammen med e-posten', valg: 'e-post', nytt: false, toBrev: true },
   { navn: 'senere fritt varsel', valg: 'ingen', nytt: true, senere: true },
+  { navn: 'kjent varsel i ukjent dokument', valg: 'ukjent', nytt: false, feil: 'dokument' },
+  { navn: 'samme dokumentpunkt to ganger', valg: 'ukjent', nytt: false, feil: 'duplikat' },
+  { navn: 'oppgitt varseldato etter kravet', valg: 'ukjent', nytt: false, feil: 'dato' },
   { navn: 'ukjent varsel i riktig dokument', valg: 'ukjent', nytt: false },
   {
     navn: 'riktig varsel i samme dokument etter avvisning',
@@ -45,8 +49,8 @@ const KRAV = { handling: 'krav', spor: 'frist', dager: 20, navn: 'K' };
 
 export async function proevFristvarselet(
   bane: Bane,
-  { valg, nytt, toBrev = false, senere, etterAvvisning }: Tilfelle,
-  sendUkjent?: (kommando: Kommando, versjon: number) => Promise<void>
+  { valg, nytt, toBrev = false, senere, etterAvvisning, feil }: Tilfelle,
+  sendAvvist?: (kommando: Kommando, versjon: number, regel: string) => Promise<void>
 ) {
   // Over HTTP stempler serveren brevene selv. Dokumentdatoen oppgir TE i alle tre baner.
   const klokke = bane.kommando ? veggklokke : testklokke('2026-09-17T08:00:00Z');
@@ -71,18 +75,26 @@ export async function proevFristvarselet(
     await send({ ...VARSEL, navn: 'B' });
   }
   klokke.flytt?.(new Date('2026-09-20T08:00:00Z'));
-  const medPunkt = (varsel: string) => ({ ...KRAV, viser_til: [{ ...dokument, varsel }] });
   if (valg === 'ukjent' || etterAvvisning) {
     const foer = await bane.journal();
     k.navn.sett('ukjent', randomUUID());
-    const feil = medPunkt('ukjent');
+    const ugyldig = {
+      dokument: { valg: [{ ...dokument, dokument: 'ukjent' }], regel: 'UKJENT_VARSEL' },
+      punkt: { valg: [{ ...dokument, varsel: 'ukjent' }], regel: 'UKJENT_VARSEL' },
+      duplikat: { valg: [dokument, dokument], regel: 'SAMME_VARSEL' },
+      dato: {
+        valg: [{ ...dokument, dato: bane.kommando ? '2099-09-21' : '2026-09-21' }],
+        regel: 'DATO_ETTER_BREVET',
+      },
+    }[feil ?? 'punkt'];
+    const handling = { ...KRAV, viser_til: ugyldig.valg };
     // Kjøreren sender ikke avviste kommandoer til serveren.
-    const kommando = kommandoFor(feil, await k.utledning(), k.kjerne.regler, k.navn);
-    const ut = await k.send(feil);
+    const kommando = kommandoFor(handling, await k.utledning(), k.kjerne.regler, k.navn);
+    const ut = await k.send(handling);
     expect(ut?.godtatt).toBe(false);
-    if (sendUkjent) await sendUkjent(kommando, foer.at(-1)!.versjon);
+    if (sendAvvist) await sendAvvist(kommando, foer.at(-1)!.versjon, ugyldig.regel);
     expect(await bane.journal()).toEqual(foer);
-    expect.soft(ut).toMatchObject({ avvisning: { regel: 'UKJENT_VARSEL' } });
+    expect.soft(ut).toMatchObject({ avvisning: { regel: ugyldig.regel } });
     if (valg === 'ukjent') return;
   }
 
@@ -91,7 +103,7 @@ export async function proevFristvarselet(
     valg === 'begge'
       ? { ...KRAV, viser_til: [dokument, { kravet: true }] }
       : viserTil
-        ? medPunkt(dokument.varsel)
+        ? { ...KRAV, viser_til: [dokument] }
         : KRAV
   );
   if (!bane.kommando) expect(sendt.tidsstempel).toMatch(/^2026-09-20T/);

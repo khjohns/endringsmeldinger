@@ -339,10 +339,10 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bevis-sakene i målmodellen over HTTP (#
 
   it.each(FRISTVARSLER)('33.4 – $navn', FORLOEPSGRENSE, async (tilfelle) => {
     const bane = await serverbane();
-    const brev = await proevFristvarselet(bane, tilfelle, async (kommando, versjon) => {
+    const brev = await proevFristvarselet(bane, tilfelle, async (kommando, versjon, regel) => {
       const svar = await send(bane.sakId, kommando, 'TE', versjon);
       expect(svar.status, JSON.stringify(svar.kropp)).toBe(400);
-      expect.soft(svar.kropp.rule).toBe('UKJENT_VARSEL');
+      expect.soft(svar.kropp.rule).toBe(regel);
     });
     if (!brev) return;
     for (const bruker of [o.te, o.bh]) {
