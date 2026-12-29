@@ -374,6 +374,122 @@ const innsigelsenIForholdet = (
 
 export const TESTSAKER: Record<string, Testsak> = {
   ...FORLOEPENE,
+  'foresporsel-i-epost': {
+    tittel: 'Forsinkede tegninger til fasaden',
+    formaal:
+      '#3629, C5: byggherren viser i innsigelsen etter punkt 33.6.2 til en tidligere e-post. Begge ser de 14 dagene ved forespørselen og det uendrede kravet (VS-U163 punkt 4 og 5, OV-U150).',
+    spor: 'frist',
+    // SQL daterer brevene ved sending. De faste brevdatoene 20. og 25. oktober 2026 prøves i
+    // foresporselomdagene.test.ts og ForesporselOmDagene.test.ts. Bare e-postdatoen angis her.
+    steg: [
+      { handling: 'krav', spor: 'forhold', underkategori: 'endringsordre', navn: 'K-g1' },
+      {
+        handling: 'krav',
+        spor: 'frist',
+        dager: 14,
+        navn: 'K-f1',
+        utdypning: 'Fasaden må vente i to uker på tegningene.',
+      },
+    ],
+    async iNettleseren({ te, bh, saksrute, ut, sendSvaret, kall }) {
+      const vent = { timeout: 30_000 };
+      const emne = 'Forespørsel om dagene for fasaden';
+      const epost = /e-post.*\b5\. oktober 2026/i;
+      const sak = new URL(saksrute).pathname.split('/').at(-1);
+      const journal = async () => {
+        const { status, kropp } = await kall('BH', `/api/kjerne/saker/${sak}`);
+        if (status !== 200) throw new Error(`Lesing av saken ga ${status}`);
+        return (kropp as { journal: { event_id: string; tidsstempel: string; data: unknown }[] }).journal;
+      };
+      const les = async (side: Side, navn: string, hasText: RegExp) => {
+        const ark = side.getByTestId('laast-tekst').filter({ visible: true, hasText });
+        await ark.waitFor(vent);
+        const { width } = side.viewportSize();
+        const bredde = await side.evaluate(() => document.documentElement.scrollWidth);
+        if (bredde > width) throw new Error(`${navn} ruller vannrett på ${width} px, målt ${bredde} px`);
+        await side.screenshot({ path: `${ut}/c5-${navn}-${width}.png`, fullPage: true });
+        return (await ark.innerText()).replace(/\s+/g, ' ').trim();
+      };
+      const kravtekst = /Fasaden må vente i to uker på tegningene\./;
+      await bh.setViewportSize({ width: 1440, height: 900 });
+      await bh.goto(saksrute);
+      const krav = await les(bh, 'opprinnelig-krav', kravtekst);
+      if (!krav.includes('14 dager') || /forespørsel|33\.6\.2|\b5\. oktober 2026/i.test(krav))
+        throw new Error(`Feil utgangspunkt for C5 i brev 2: ${krav}`);
+      const opprinnelig = (await journal()).at(-1)!;
+      const kravdatoer = (['long', 'short'] as const).map((month) =>
+        new Date(opprinnelig.tidsstempel).toLocaleDateString('nb-NO', {
+          day: 'numeric', month, year: 'numeric', timeZone: 'Europe/Oslo',
+        })
+      );
+
+      await bh.getByRole('button', { name: 'Legg til dokument' }).click(vent);
+      await bh.getByRole('radio', { name: 'E-post', exact: true }).check();
+      await bh.getByLabel('Datoen det ble sendt').fill('2026-10-05');
+      await bh.locator('input[type=file]').setInputFiles({
+        name: 'foresporsel.pdf',
+        mimeType: 'application/pdf',
+        buffer: Buffer.from('%PDF-1.4\n%%EOF\n'),
+      });
+      await bh.getByRole('button', { name: 'Fjern foresporsel.pdf', exact: true }).waitFor(vent);
+      await bh.getByRole('radio', { name: 'Byggherren', exact: true }).check();
+      await bh.getByRole('combobox', { name: 'Hva er det?' }).selectOption('foresporsel');
+      await bh.getByRole('radio', { name: 'Fristforlengelse', exact: true }).check();
+      await bh.getByRole('textbox', { name: /Kort beskrivelse/ }).fill(emne);
+      await bh.getByRole('button', { name: 'Legg til', exact: true }).first().click();
+      await bh.getByText('Dokumentet er lagt til.').waitFor(vent);
+
+      await bh.goto(saksrute);
+      await bh.getByRole('button', { name: 'Svar på kravet', exact: true }).click(vent);
+      const valg = bh.getByRole('checkbox', { name: epost });
+      await valg.waitFor(vent);
+      if (await valg.isChecked()) throw new Error('Dokumentet alene har valgt forespørselen for byggherren');
+      await valg.check();
+      await bh.getByRole('radio', { name: /Svarte for sent/ }).check();
+      for (const name of [
+        'Ble det varslet uten ugrunnet opphold?',
+        'Er fremdriften hindret av forholdet?',
+        'Ble kravet spesifisert uten ugrunnet opphold?',
+      ]) {
+        await bh.getByRole('group', { name }).getByRole('radio', { name: 'Ja', exact: true }).check();
+      }
+      await bh.getByLabel('Godkjente dager').fill('14');
+      await bilderIToBredder(bh, `${ut}/c5-innsigelse`);
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await tilFramleggingen(bh);
+      const svar = await les(bh, 'kontroll', /33\.6\.2/);
+      if (!epost.test(svar) || !/for sent/i.test(svar) || !/tapt/i.test(svar))
+        throw new Error(`Feil innsigelse mot svaret på e-posten: ${svar}`);
+      await sendSvaret();
+      const etter = await journal();
+      const tidligere = etter.find((rad) => rad.event_id === opprinnelig.event_id);
+      if (JSON.stringify(tidligere) !== JSON.stringify(opprinnelig))
+        throw new Error('Journalraden for det opprinnelige kravet er endret etter innsigelsen');
+      console.log(`C5: e-post 2026-10-05, krav ${opprinnelig.tidsstempel}, svar ${etter.at(-1)!.tidsstempel}`);
+
+      for (const [part, side] of [['te', te], ['bh', bh]] as const) {
+        for (const width of [1440, 390]) {
+          await side.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+          await side.goto(saksrute);
+          const traad = side.getByRole('list', { name: /^Brevene/ });
+          const rad = traad.getByRole('listitem').filter({ has: side.getByRole('button', { name: new RegExp(emne) }) });
+          const tekst = (await rad.innerText(vent)).replace(/\s+/g, ' ');
+          if (!/\b5\. (oktober|okt\.) 2026/.test(tekst) || !kravdatoer.some((d) => tekst.includes(d)) ||
+              !/\b14 dager/.test(tekst) || /svaret mangler|ikke besvart|venter på svar/i.test(tekst))
+            throw new Error(`${part} ser feil kobling ved forespørselen: ${tekst}`);
+          const aapne = async (name: RegExp) => {
+            const knapp = traad.getByRole('button', { name });
+            await knapp.waitFor(vent);
+            if ((await knapp.getAttribute('aria-expanded')) !== 'true') await knapp.click();
+          };
+          if (width === 390) await aapne(/Svar på krav om fristforlengelse/i);
+          erLagtFram(part, await les(side, `svar-${part}`, /33\.6\.2/), svar);
+          await aapne(/brev 2, Krav om fristforlengelse/i);
+          erLagtFram(part, await les(side, `krav-${part}`, kravtekst), krav);
+        }
+      }
+    },
+  },
   'fristvarsel-i-epost': {
     tittel: 'Peling i akse D',
     formaal:
@@ -3602,7 +3718,7 @@ export const TESTSAKER: Record<string, Testsak> = {
         utdypning: 'Byggherren har pålagt endret fundamentering i akse C.',
       },
       { handling: 'foresporsel', navn: 'F-f1' },
-      { handling: 'foresporselssvar', gjelder: 'F-f1#foresporsel', navn: 'S-f1' },
+      { handling: 'foresporselssvar', svarer_paa: ['F-f1#foresporsel'], navn: 'S-f1' },
       { handling: 'krav', spor: 'frist', navn: 'K-f1', dager: 14 },
     ],
   },
