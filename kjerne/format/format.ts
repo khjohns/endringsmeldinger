@@ -46,7 +46,6 @@ import {
   STANDPUNKT_I_VEDERLAGET,
   TILLATTE_STANDPUNKTER_I_VEDERLAGET,
   vederlagsinnhold,
-  VISER_TIL_VARSEL,
 } from '../spor/vederlag/format.ts';
 import {
   VARSELSPOR,
@@ -450,7 +449,6 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
     ]
   ),
   ...VARSELENDRINGENE,
-  viser_til_varsel: VISER_TIL_VARSEL,
   // VS-U86 punkt 14 (VS-U82): datoen står i samme felt som i varselet.
   kunnskapsdato: objekt(
     { ...artfelt('kunnskapsdato'), gjelder: ID, klar_over_utgiftene: KALENDERDAG },

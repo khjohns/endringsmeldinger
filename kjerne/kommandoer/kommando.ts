@@ -17,7 +17,7 @@ import {
   PUNKTFELT,
   RAMMETEKST,
 } from '../format/format.ts';
-import { vedleggsnoekkel } from './vedlegg.ts';
+import { vedleggsnoekkel } from '../format/vedlegg.ts';
 import {
   DATO,
   erKalenderdato,
@@ -56,6 +56,7 @@ import {
 } from '../typer.ts';
 import { KRAVFORM_I_FORHOLDET, korrigertDato } from '../spor/forhold/kommando.ts';
 import { KRAVFORM_I_FRISTEN } from '../spor/frist/kommando.ts';
+import { FRISTDOKUMENTVALG } from '../spor/frist/format.ts';
 import { VEDERLAGSVARSELVALG } from '../spor/vederlag/format.ts';
 
 export interface Svarutkast {
@@ -145,6 +146,7 @@ export type Varselvalg =
 
 /** Varselet når det ikke er påberopelsen eller kravet selv. */
 export type Tidligerevalg = Exclude<Varselvalg, 'paaberopelsen'>;
+export type Fristdokumentvalg = Extract<Tidligerevalg, { dokument: string }>;
 
 /** Et varsel vederlagskravet viser til: kravet selv, eller et varsel gitt før (VS-U146 punkt 9 og 10). */
 export type Vederlagsvarselvalg = { kravet: true } | Tidligerevalg;
@@ -254,8 +256,9 @@ export type Kommando = (
     }
   /** VS-U146 punkt 11: den riktige datoen for et varsel i et dokument. */
   | { type: 'retting_av_varseldato'; varsel: string; til: string; utdypning?: string }
-  /** VS-U163 punkt 2, VS-U164: det siste vederlagskravet bygger også på varslene i `til`. */
-  | { type: 'viser_til_varsel'; til: Tidligerevalg[]; utdypning?: string }
+  /** VS-U163 punkt 2, VS-U164: det siste kravet i sporet bygger også på varslene i `til`. */
+  | { type: 'viser_til_varsel'; spor?: never; til: Tidligerevalg[]; utdypning?: string }
+  | { type: 'viser_til_varsel'; spor: 'frist'; til: Fristdokumentvalg[]; utdypning?: string }
   /**
    * VS-U86 punkt 14 (VS-U82): TE supplerer eller endrer datoen TE ble klar over at økte utgifter
    * etter § 34.1.3 annet ledd ville påløpe, i et eget brev. `gjelder` er varselet etter § 34.1.3.
@@ -510,15 +513,29 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
     },
     ['type', 'varsel', 'til']
   ),
-  viser_til_varsel: objekt(
-    {
-      type: { const: 'viser_til_varsel' },
-      til: liste(VEDERLAGSVARSELVALG(false)),
-      utdypning: TEKST,
-      ...BREVFELT,
-    },
-    ['type', 'til']
-  ),
+  viser_til_varsel: {
+    anyOf: [
+      objekt(
+        {
+          type: { const: 'viser_til_varsel' },
+          til: liste(VEDERLAGSVARSELVALG(false)),
+          utdypning: TEKST,
+          ...BREVFELT,
+        },
+        ['type', 'til']
+      ),
+      objekt(
+        {
+          type: { const: 'viser_til_varsel' },
+          spor: { const: 'frist' },
+          til: liste(FRISTDOKUMENTVALG),
+          utdypning: TEKST,
+          ...BREVFELT,
+        },
+        ['type', 'spor', 'til']
+      ),
+    ],
+  },
   kunnskapsdato: objekt(
     {
       type: { const: 'kunnskapsdato' },

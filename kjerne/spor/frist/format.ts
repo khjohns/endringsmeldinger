@@ -17,6 +17,7 @@ import {
   type Svarlesing,
 } from '../../format/skjema.ts';
 import type {
+  Dokumentpunkt,
   VarselOmFristen,
   Fristrad,
   Fristutregning,
@@ -118,22 +119,33 @@ function fristIKravet(lagret: boolean): Skjema {
   };
 }
 
+// VS-U163 punkt 2 og OV-U150 punkt 2. Det er avsenderen av punktet som teller.
+export const erFristvarselpunkt = (p: Dokumentpunkt): boolean =>
+  p.art === 'varsel' &&
+  p.avsender === 'TE' &&
+  p.hjemmel === '33.4' &&
+  (p.spor === undefined || p.spor === 'frist');
+
 const DOKUMENT = { dokument: ID, dato: KALENDERDAG };
+export const FRISTDOKUMENTVALG = objekt({ varsel: ID, ...DOKUMENT }, [
+  'varsel',
+  'dokument',
+  'dato',
+]);
 const FRISTVARSELVALG = {
-  anyOf: [
-    objekt({ kravet: { const: true } }, ['kravet']),
-    objekt({ varsel: ID, ...DOKUMENT }, ['varsel', 'dokument', 'dato']),
-  ],
+  anyOf: [objekt({ kravet: { const: true } }, ['kravet']), FRISTDOKUMENTVALG],
 };
+const I_DOKUMENT = objekt(DOKUMENT, ['dokument', 'dato']);
+export const FRISTVARSEL_I_DOKUMENT = objekt(
+  { id: ID, hjemmel: { const: '33.4' }, henvisning: I_DOKUMENT },
+  ['id', 'hjemmel', 'henvisning']
+);
 const VARSEL_OM_FRISTEN = objekt(
   {
     id: ID,
     hjemmel: { const: '33.4' },
     henvisning: {
-      anyOf: [
-        objekt(DOKUMENT, ['dokument', 'dato']),
-        objekt({ hendelse: ID, dato: KALENDERDAG }, ['hendelse', 'dato']),
-      ],
+      anyOf: [I_DOKUMENT, objekt({ hendelse: ID, dato: KALENDERDAG }, ['hendelse', 'dato'])],
     },
   },
   ['id', 'hjemmel', 'henvisning']

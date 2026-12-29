@@ -79,8 +79,14 @@ import {
   henvisningstekst,
   stedetForVarsel,
 } from '../spor/vederlag/tekst.ts';
-import { BREVTEKSTEN_I_FRISTEN } from '../spor/frist/tekst.ts';
-import { erVarselhjemmel, VARSELSPOR, erKravspor, type Sakskode } from '../typer.ts';
+import { BREVTEKSTEN_I_FRISTEN, fristhenvisningstekst } from '../spor/frist/tekst.ts';
+import {
+  erFristvarsler,
+  erVarselhjemmel,
+  VARSELSPOR,
+  erKravspor,
+  type Sakskode,
+} from '../typer.ts';
 import type {
   Avsnitt,
   Blankettledd,
@@ -441,7 +447,9 @@ function utsagnstekst(u: Utsagn, t: Tekst): string {
     case 'retting_av_varseldato':
       return varselendringstekst(u, t);
     case 'viser_til_varsel':
-      return henvisningstekst(u, j);
+      return erFristvarsler(u.til)
+        ? fristhenvisningstekst(u.gjelder, u.til, j)
+        : henvisningstekst(u, j);
     case 'bestridelse_av_utsagn':
       throw new KanIkkeUttrykkes('bestridelsen står bare i brevet med påberopelsen (EO-U54)');
     case 'endringsordre':

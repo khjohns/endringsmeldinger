@@ -31,7 +31,7 @@ import {
 } from './kommando.ts';
 import { henvisningen } from '../spor/vederlag/kommando.ts';
 import { korrigertDato, SKRIVING_I_FORHOLDET, varselendringen } from '../spor/forhold/kommando.ts';
-import { SKRIVING_I_FRISTEN } from '../spor/frist/kommando.ts';
+import { fristhenvisningen, SKRIVING_I_FRISTEN } from '../spor/frist/kommando.ts';
 import { foresporselenKravetSvarerPaa } from '../spor/frist/utledning.ts';
 import type { Registrertfrist } from '../spor/frist/format.ts';
 import { frys, frysVederlag } from '../frosset/frysing.ts';
@@ -124,7 +124,7 @@ import {
   erKravspor,
 } from '../typer.ts';
 import { lagFraForholdet } from '../spor/forhold/frysing.ts';
-import { vedleggsnoekkel } from './vedlegg.ts';
+import { vedleggsnoekkel } from '../format/vedlegg.ts';
 
 /** Det serveren stempler kommandoen med. Klienten bestemmer ingen av dem. */
 export interface Kontekst {
@@ -599,6 +599,10 @@ function dokument(
     case 'viser_til_varsel': {
       const id = nyId();
       if (k.utdypning !== undefined) utdypninger.set(id, { utdypning: k.utdypning });
+      if (k.spor === 'frist') {
+        const utsagn = fristhenvisningen(k.til, u, bundne);
+        return { utsagn: [{ id, ...utsagn }], dokumentasjon: bundne };
+      }
       return { utsagn: [{ id, ...henvisningen(k, u, nyId) }] };
     }
     case 'kunnskapsdato': {

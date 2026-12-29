@@ -25,6 +25,7 @@ import {
   type Svarlesing,
 } from '../../format/skjema.ts';
 import {
+  erFristvarsler,
   erVederlagsvarselhjemmel,
   etterBeregningsregel,
   KRAVPOSTVARSLER,
@@ -137,14 +138,9 @@ const KRAVPOSTVARSELVALG: Skjema = {
 export const VEDERLAGSVARSELVALG = (medKravet: boolean): Skjema => ({
   anyOf: valget({}, []).slice(medKravet ? 0 : 1),
 });
-const VARSEL_OM_VEDERLAGET = objekt(
+export const VARSEL_OM_VEDERLAGET = objekt(
   { id: ID, hjemmel: { const: '34.1.2' }, henvisning: HENVISNING },
   ['id', 'hjemmel', 'henvisning']
-);
-/** Det korte brevet som viser til et varsel etter § 34.1.2 etter kravet (VS-U163 punkt 2, VS-U164). */
-export const VISER_TIL_VARSEL: Skjema = objekt(
-  { ...artfelt('viser_til_varsel'), gjelder: ID, til: liste(VARSEL_OM_VEDERLAGET) },
-  ['id', 'art', 'gjelder', 'til']
 );
 
 /**
@@ -359,7 +355,7 @@ export const vederlagsvarsleneI = (d: Pick<Dokument, 'krav' | 'utsagn'>): Vederl
       : []
   ),
   ...d.utsagn.flatMap<Vederlagsvarsel>((x) =>
-    x.art === 'viser_til_varsel'
+    x.art === 'viser_til_varsel' && !erFristvarsler(x.til)
       ? x.til
       : x.art === 'bytte_av_varsel'
         ? x.til.filter((v): v is Kravpostvarsel => v.hjemmel !== '32.2')

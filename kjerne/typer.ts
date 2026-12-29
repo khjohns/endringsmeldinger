@@ -391,10 +391,15 @@ export type Utsagn =
   /** VS-U146 punkt 11: datoen for et varsel i et dokument, i hele saken. Brevene som er sendt, står. */
   | { id: string; art: 'retting_av_varseldato'; varsel: string; fra: string; til: string }
   /**
-   * VS-U163 punkt 2, VS-U164: vederlagskravet `gjelder` bygger også på varslene i `til`. Kravet, svaret og retten til å
+   * VS-U163 punkt 2, VS-U164: kravet `gjelder` bygger også på varslene i `til`. Kravet, svaret og retten til å
    * godta det står.
    */
-  | { id: string; art: 'viser_til_varsel'; gjelder: string; til: VarselOmVederlaget[] }
+  | {
+      id: string;
+      art: 'viser_til_varsel';
+      gjelder: string;
+      til: VarselOmVederlaget[] | VarselOmFristen[];
+    }
   /**
    * VS-U86 punkt 14 (VS-U82): TE supplerer eller endrer datoen TE ble klar over at økte utgifter
    * etter § 34.1.3 annet ledd ville påløpe, i et eget utsagn. `gjelder` er varselet (`Kravpostvarsel.id`).
@@ -612,6 +617,11 @@ export interface VarselOmVederlaget {
   hjemmel: '34.1.2';
   henvisning: VarselIPaaberopelsen['henvisning'];
 }
+
+// Formatet krever minst ett varsel og samme hjemmel i hele det korte brevet.
+export const erFristvarsler = (
+  til: VarselOmVederlaget[] | VarselOmFristen[]
+): til is VarselOmFristen[] => til[0]?.hjemmel === '33.4';
 
 export interface Krav {
   id: string;

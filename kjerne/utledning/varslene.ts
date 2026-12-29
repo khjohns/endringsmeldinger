@@ -13,6 +13,7 @@ import {
   type Spor,
   type Dokument,
   type Krav,
+  erFristvarsler,
   type VarselOmVederlaget,
   type VarselOmFristen,
   VARSELSPOR,
@@ -141,7 +142,12 @@ export function varsleneEtter3412(
       if (!staar(x.id)) continue;
       if (!etterKravet && x.art === 'varsel' && x.hjemmel === '34.1.2')
         ut.push({ id: x.id, ...her });
-      if (x.art === 'viser_til_varsel' && staar(x.gjelder) && (!etterKravet || x.gjelder === krav))
+      if (
+        x.art === 'viser_til_varsel' &&
+        !erFristvarsler(x.til) &&
+        staar(x.gjelder) &&
+        (!etterKravet || x.gjelder === krav)
+      )
         viserTil(x.til);
       if (x.art === 'retting_av_varseldato')
         for (const v of ut) if (v.id === x.varsel) v.dato = x.til;

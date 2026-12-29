@@ -91,7 +91,7 @@ export function kandidater(u: Utledning): Handlingsnoekkel[] {
       ut.push({ type: 'bytte_varsel', gjelder: id });
   for (const id of varseloppslag(brevene(u)).kjente.keys())
     ut.push({ type: 'rette_varseldato', gjelder: id });
-  ut.push({ type: 'vise_til_varsel' });
+  ut.push({ type: 'vise_til_varsel' }, { type: 'vise_til_varsel', spor: 'frist' });
   for (const gjelder of varsleneMedKunnskapsdato(u))
     ut.push({ type: 'oppgi_kunnskapsdato', gjelder });
   return ut;
@@ -123,6 +123,8 @@ export function elementenesSpor(u: Utledning): Map<string, Spor> {
   for (const id of varsleneISaken(u).keys()) sporet.set(id, 'forhold');
   for (const { id } of [...kravpostvarsleneISaken(u), ...varsleneOmVederlaget(u)])
     sporet.set(id, 'vederlag');
+  for (const [id, { varsel }] of varseloppslag(brevene(u)).kjente)
+    if (varsel.hjemmel === '33.4') sporet.set(id, 'frist');
   return sporet;
 }
 

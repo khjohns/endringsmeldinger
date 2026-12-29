@@ -42,6 +42,7 @@ import type { DokumentISaken, Utledning } from '../utledning/typer.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import { harHattInnsigelseMotVarselet } from '../utledning/innsigelser.ts';
 import {
+  kontrollerFristhenvisningen,
   NYTTELAST_I_FRISTEN,
   vurderingeneISvaretPaaFristvarselet,
 } from '../spor/frist/kommando.ts';
@@ -596,7 +597,9 @@ export function nyttelastkontroll(
     case 'retting_av_varseldato':
       return kontrollerRettingen(k, u);
     case 'viser_til_varsel':
-      return kontrollerHenvisningen(k, u);
+      return k.spor === 'frist'
+        ? kontrollerFristhenvisningen(k.til, u)
+        : kontrollerHenvisningen(k, u);
   }
 }
 

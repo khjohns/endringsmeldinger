@@ -1,3 +1,4 @@
+import { erFristvarsler } from '../../typer.ts';
 import { beloep } from '../../regler/beloep.ts';
 import { resultatAvBeloep } from '../../regler/vederlag.ts';
 import { varseloppslagVedSvaret, varseloppslag } from '../../format/varselendringer.ts';
@@ -216,7 +217,11 @@ export const varseletVedKravposten = (p: Kravpost, hjemmel: Kravpostvarsel['hjem
  */
 export function avvikIVederlagsvarslene(d: Dokument, foer: Utledning): string | null {
   for (const x of d.utsagn)
-    if (x.art === 'viser_til_varsel' && x.gjelder !== foer.spor.vederlag.gjeldendeKrav?.id)
+    if (
+      x.art === 'viser_til_varsel' &&
+      !erFristvarsler(x.til) &&
+      x.gjelder !== foer.spor.vederlag.gjeldendeKrav?.id
+    )
       return `varselet gjelder kravet ${x.gjelder}, som ikke er det siste vederlagskravet før brevet`;
   for (const x of d.utsagn)
     if (x.art === 'bytte_av_varsel' && x.til.some((v) => v.hjemmel !== '32.2')) {

@@ -252,6 +252,14 @@ const fristeneISammendraget = (
     ledd(i === 0 ? '' : ', ', medNavn ? `${f.navn} ` : '', dagene(f.dager))
   );
 
+/** VS-U163 punkt 2. Det korte brevet gjelder én kravversjon. */
+export function fristhenvisningstekst(gjelder: string, til: VarselOmFristen[], j: Journalen) {
+  return FRISTKRAVETS_ORDLYD.byggerOgsaaPaa(
+    j.brevet(j.dokumentetTil(gjelder)),
+    til.map(({ henvisning: h }) => j.brevet('dokument' in h ? h.dokument : h.hendelse, h.dato))
+  );
+}
+
 function brevetMedFristvarselet({ id, henvisning: h }: VarselOmFristen, b: Blankettbygger) {
   return 'dokument' in h ? b.brevet(h.dokument, undefined, { sendt: h.dato }) : b.brevetMed(id);
 }

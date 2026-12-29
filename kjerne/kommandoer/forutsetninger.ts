@@ -51,8 +51,9 @@ export type Handlingsnoekkel =
       spor: 'vederlag';
       hjemmel: Exclude<Kravvarselhjemmel, (typeof VARSEL_I_SPORET)[Kravspor]>;
     }
-  /** VS-U163 punkt 2, VS-U164: et kort brev om varselet etter § 34.1.2 det siste vederlagskravet også bygger på. */
+  /** VS-U163 punkt 2, VS-U164: et kort brev om et varsel det siste kravet også bygger på. */
   | { type: 'vise_til_varsel' }
+  | { type: 'vise_til_varsel'; spor: 'frist' }
   | { type: 'sende_foresporsel'; spor: 'frist' }
   | { type: 'ingen_krav'; spor: Kravspor }
   | { type: 'registrere_brev' }
@@ -272,8 +273,10 @@ export function forutsetninger(h: Handlingsnoekkel, part: Part, u: Utledning): A
   // MM-U34 punkt 12: at kravene er avgjort, sperrer ikke.
   const sperren = sperret(u);
   if (sperren) return sperren;
-  if (h.type === 'vise_til_varsel')
-    return u.spor.vederlag.gjeldendeKrav ? null : ingenKrav(u, 'vederlag');
+  if (h.type === 'vise_til_varsel') {
+    const spor = 'spor' in h ? h.spor : 'vederlag';
+    return u.spor[spor].gjeldendeKrav ? null : ingenKrav(u, spor);
+  }
 
   const s = u.spor[h.spor];
   switch (h.type) {

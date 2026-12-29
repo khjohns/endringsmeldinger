@@ -12,5 +12,9 @@ export {
   varsleneSomKanVelgesEtter,
 } from '../spor/vederlag/kommando.ts';
 export { varsleneByttetKanVelge } from '../kommandoer/varselendring.ts';
-export { fristvarslerIDokumenter, varslerSelv } from '../spor/frist/kommando.ts';
+export {
+  fristvarslerHenvisningenKanVelge,
+  fristvarslerIDokumenter,
+  varslerSelv,
+} from '../spor/frist/kommando.ts';
 export { sendteFristvarsler } from '../utledning/varslene.ts';

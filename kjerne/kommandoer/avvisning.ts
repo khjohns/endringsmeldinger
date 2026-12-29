@@ -68,7 +68,11 @@ export function handlingsnoekler(k: Kommando, u: Utledning): Handlingsnoekkel[] 
     case 'retting_av_varseldato':
       return [{ type: 'rette_varseldato', gjelder: k.varsel }];
     case 'viser_til_varsel':
-      return [{ type: 'vise_til_varsel' }];
+      return [
+        k.spor === 'frist'
+          ? { type: 'vise_til_varsel', spor: 'frist' }
+          : { type: 'vise_til_varsel' },
+      ];
     case 'kunnskapsdato':
       return [{ type: 'oppgi_kunnskapsdato', gjelder: k.gjelder }];
   }

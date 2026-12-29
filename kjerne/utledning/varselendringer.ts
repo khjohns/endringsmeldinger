@@ -2,7 +2,14 @@ import { innholdIFristen } from '../spor/frist/format.ts';
 import { sendteFristvarsler } from './varslene.ts';
 import { dokumenterI, registrertDato } from '../format/leser.ts';
 import { datoenDetBleSendt } from './dagene.ts';
-import type { Dokument, Krav, VarselIPaaberopelsen } from '../typer.ts';
+import { erKalenderdato } from '../format/skjema.ts';
+import {
+  erFristvarsler,
+  type Dokument,
+  type Krav,
+  type VarselIPaaberopelsen,
+  type VarselOmFristen,
+} from '../typer.ts';
 import type { Utledning } from './typer.ts';
 import { brevene } from '../spor/forhold/utledning.ts';
 import { stedet } from '../spor/forhold/format.ts';
@@ -10,18 +17,18 @@ import { varsleneEtter, varseloppslag } from '../format/varselendringer.ts';
 
 /** VS-U163 punkt 2: kravversjonen må vise til alle sendte varsler og beholde de oppgitte datoene. */
 function avvikIFristvarslene(d: Dokument, foer: Utledning): string | null {
-  for (const k of d.krav) {
-    if (k.spor !== 'frist') continue;
-    const til = innholdIFristen(k).viser_til;
-    const sendt = new Map(sendteFristvarsler(foer).map((v) => [v.id, v.henvisning]));
-    const { kjente } = varseloppslag(brevene(foer));
-    const sett = new Set<string>();
+  function kontroller(k: Krav, til: readonly VarselOmFristen[], kort: boolean) {
+    const sendt = new Map((kort ? [] : sendteFristvarsler(foer)).map((v) => [v.id, v.henvisning]));
+    const oppslag = varseloppslag(brevene(foer));
+    const kravdato = kort ? datoenDetBleSendt(foer, k) : registrertDato(d);
+    const sett = new Set(kort ? oppslag.forFristkravet(k).map((v) => v.id) : []);
     for (const { id, henvisning: h } of til) {
-      if (h.dato > registrertDato(d)) return 'varselet er datert etter fristkravet';
+      if (!erKalenderdato(h.dato)) return 'varselet mangler en gyldig dato';
+      if (h.dato > kravdato) return 'varselet er datert etter fristkravet';
       if (sett.has(id)) return 'fristkravet viser til samme varsel to ganger';
       sett.add(id);
       if ('dokument' in h) {
-        const kjent = kjente.get(id)?.varsel;
+        const kjent = oppslag.kjente.get(id)?.varsel;
         if (
           id === k.id ||
           (kjent &&
@@ -43,7 +50,18 @@ function avvikIFristvarslene(d: Dokument, foer: Utledning): string | null {
         sendt.delete(id);
       }
     }
-    if (sendt.size) return 'fristkravet mangler et sendt varsel etter punkt 33.4';
+    return sendt.size ? 'fristkravet mangler et sendt varsel etter punkt 33.4' : null;
+  }
+  for (const k of d.krav) {
+    if (k.spor !== 'frist') continue;
+    const feil = kontroller(k, innholdIFristen(k).viser_til, false);
+    if (feil) return feil;
+  }
+  for (const x of d.utsagn) {
+    if (x.art !== 'viser_til_varsel' || !erFristvarsler(x.til)) continue;
+    const krav = foer.spor.frist.gjeldendeKrav;
+    if (!krav || krav.id !== x.gjelder) return 'henvisningen gjelder ikke det siste fristkravet';
+    return kontroller(krav, x.til, true);
   }
   return null;
 }
@@ -81,6 +99,8 @@ export function avvikIVarslene(d: Dokument, foer: Utledning): string | null {
     const henvisning = kjent?.varsel.henvisning;
     if (!kjent || !henvisning || !('dokument' in henvisning) || henvisning.dato !== x.fra)
       return `rettingen gjelder datoen ${x.fra} for varselet ${x.varsel}, som totalentreprenøren ikke har oppgitt for et dokument`;
+    if (kjent.varsel.hjemmel === '33.4' && (!erKalenderdato(x.til) || x.til === x.fra))
+      return 'rettingen oppgir ikke en ny gyldig varseldato';
     if (kjent.varsel.hjemmel !== '32.2') {
       const kravbrevet = brevene(foer).find((b) => b.id === kjent.paaberopelsen);
       if (!kravbrevet || x.til > registrertDato(kravbrevet))

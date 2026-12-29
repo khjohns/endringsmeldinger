@@ -217,6 +217,8 @@ function tittelen(
         ? UTSAGNSTITTEL.trekk
         : UTSAGNSTITTEL.trekkAvForholdet;
     }
+    if (x.art === 'viser_til_varsel')
+      return UTSAGNSTITTEL[x.art].replace('34.1.2', x.til[0]!.hjemmel);
     if (x.art === 'bytte_av_varsel') return UTSAGNSTITTEL[x.art].replace('32.2', x.til[0]!.hjemmel);
     if (x.art === 'retting_av_varseldato')
       return UTSAGNSTITTEL[x.art].replace('32.2', oppslag?.varselhjemmel?.(x.varsel) ?? '32.2');

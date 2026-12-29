@@ -286,7 +286,7 @@ export const KOMMANDOENE: Lesbar[] = [
 
   // #2126: én form for vedleggs-ID-en, så samme vedlegg er samme nøkkel overalt.
   [
-    'kommandoer/vedlegg.ts',
+    'format/vedlegg.ts',
     'relasjon',
     'vedleggsnoekkel',
     ['kommandoer/kommando.ts', 'kommandoer/skriving.ts:skriv'],

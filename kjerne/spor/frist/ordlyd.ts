@@ -17,6 +17,8 @@ const gammelFrist = (navn: string, medNummer: boolean) =>
   medNummer ? fristen(navn, true) : navn.charAt(0).toLowerCase() + navn.slice(1);
 
 export const FRISTKRAVETS_ORDLYD = {
+  byggerOgsaaPaa: (kravet: string, varslene: string[]) =>
+    `Kravet om fristforlengelse i ${kravet} bygger også på ${varslene.length === 1 ? 'varselet' : 'varslene'} etter NS 8407 punkt 33.4 i ${opplistet(varslene)}.`,
   svarPaaForesporsel: (brev: string) =>
     `Kravet er svar på byggherrens forespørsel etter NS 8407 punkt 33.6.2 i ${brev}.`,
   frist: (navn: string, medNummer: boolean, antall: number) =>

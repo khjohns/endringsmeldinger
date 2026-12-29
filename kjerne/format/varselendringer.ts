@@ -1,4 +1,4 @@
-import { artfelt, ID, KALENDERDAG, objekt, type Skjema } from './skjema.ts';
+import { artfelt, ID, KALENDERDAG, liste, objekt, type Skjema } from './skjema.ts';
 import type {
   Dokument,
   Krav,
@@ -11,11 +11,13 @@ import type {
 
 import {
   KRAVPOSTVARSEL,
+  VARSEL_OM_VEDERLAGET,
   kravposterI,
   innholdIVederlaget,
   type Vederlagsvarsel,
 } from '../spor/vederlag/format.ts';
-import { innholdIFristen } from '../spor/frist/format.ts';
+import { erFristvarsler } from '../typer.ts';
+import { FRISTVARSEL_I_DOKUMENT, innholdIFristen } from '../spor/frist/format.ts';
 export type VarselMedSted = VarselIPaaberopelsen | Vederlagsvarsel | VarselOmFristen;
 type Brevene = readonly Pick<Dokument, 'id' | 'krav' | 'utsagn'>[];
 
@@ -36,12 +38,13 @@ export interface KjentVarsel<V extends VarselMedSted = VarselIPaaberopelsen> {
   varsel: V;
   /** Brevet totalentreprenøren sist oppga datoen i. */
   oppgittI: string;
-  /** Brevet med den første påberopelsen som bygger på varselet, også etter et bytte. */
+  /** Første kravbrev eller påberopelse som bygger på varselet, også etter et kort brev. */
   paaberopelsen: string;
 }
 
 export function varseloppslag(brevene: Brevene) {
   const kjente = new Map<string, KjentVarsel<VarselMedSted>>();
+  const tillegg = new Map<string, VarselOmFristen[]>();
   const bytter = new Map<string, { brev: string; fra: string; til: VarselMedSted[] }[]>();
   const kravene = new Map<string, string>();
   const bygger = (varsel: VarselMedSted, oppgittI: string, paaberopelsen: string) => {
@@ -70,6 +73,8 @@ export function varseloppslag(brevene: Brevene) {
         }
       }
       if (u.art === 'viser_til_varsel') {
+        if (erFristvarsler(u.til))
+          tillegg.set(u.gjelder, [...(tillegg.get(u.gjelder) ?? []), ...u.til]);
         for (const v of u.til) bygger(v, d.id, kravene.get(u.gjelder) ?? d.id);
       }
       const kjent = u.art === 'retting_av_varseldato' && kjente.get(u.varsel);
@@ -92,7 +97,7 @@ export function varseloppslag(brevene: Brevene) {
   }
   function forFristkravet(k: Krav) {
     const til = innholdIFristen(k).viser_til;
-    return forPost({ varsler: til });
+    return forPost({ varsler: [...til, ...(tillegg.get(k.id) ?? [])] });
   }
   function krav(k: Krav): Krav {
     if (k.spor === 'frist') {
@@ -162,8 +167,19 @@ const VARSLENE: Skjema = {
 
 export const VARSLER_I_PAABEROPELSEN: Record<string, Skjema> = { varsler: VARSLENE };
 
-/** Det korte brevet som bytter varselet eller retter datoen på det (VS-U146 punkt 11). */
-export const VARSELENDRINGENE: Record<'bytte_av_varsel' | 'retting_av_varseldato', Skjema> = {
+/** Korte brev om varsler (VS-U146 punkt 11, VS-U163 punkt 2 og VS-U164). */
+export const VARSELENDRINGENE: Record<
+  'bytte_av_varsel' | 'retting_av_varseldato' | 'viser_til_varsel',
+  Skjema
+> = {
+  viser_til_varsel: objekt(
+    {
+      ...artfelt('viser_til_varsel'),
+      gjelder: ID,
+      til: { anyOf: [liste(FRISTVARSEL_I_DOKUMENT), liste(VARSEL_OM_VEDERLAGET)] },
+    },
+    ['id', 'art', 'gjelder', 'til']
+  ),
   bytte_av_varsel: objekt(
     {
       ...artfelt('bytte_av_varsel'),

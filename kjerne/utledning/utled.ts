@@ -293,8 +293,9 @@ function utledSporene(
       // Leses av `varsleneEtter`, og prøves av `avvikIVarslene`.
       case 'retting_av_varseldato':
         return;
-      // Leses av `varsleneEtter3412`, og prøves av `avvikIVederlagsvarslene`.
+      // Et dokumentpunkt får først betydning gjennom henvisningen i brevet.
       case 'viser_til_varsel':
+        for (const v of u.til) if (v.hjemmel === '33.4') registrerVarselet(v);
         return;
       case 'henvisning_til_svar':
         return henvisningerTilSvar.push(u);
