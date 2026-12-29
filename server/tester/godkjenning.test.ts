@@ -1155,13 +1155,15 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
     });
 
     it.each([
+      { endring: 'viser til et annet dokument', innsigelse: true, stopp: true },
+      { endring: 'viser til et annet dokument', innsigelse: false, stopp: true },
       { endring: 'retter og retter tilbake', innsigelse: true, stopp: true },
       { endring: 'retter og retter tilbake', innsigelse: false, stopp: true },
       { endring: 'legger til et annet dokument', innsigelse: true, stopp: false },
       { endring: 'legger til et annet dokument', innsigelse: false, stopp: false },
     ])(
       '33.4 – TE $endring mens svaret venter, innsigelse $innsigelse, stopp $stopp (GFK-U53 nr. 2–6)',
-      async ({ innsigelse, stopp }) => {
+      async ({ innsigelse, stopp, endring: handling }) => {
         const sakId = await opprettKjernesak(o);
         await teSender(sakId, {
           ...PAABEROPELSE,
@@ -1208,17 +1210,23 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
           stilling: 'Seksjonsleder',
           fristene,
         });
-        if (!stopp) {
-          await medEposten(sakId, '33.4', '2026-09-03');
+        if (handling === 'retter og retter tilbake') {
+          for (const til of ['2026-09-03', '2026-09-02']) {
+            await teSender(sakId, { ...retter(varsel.varsel), til });
+            expect(await endring()).toEqual({ spor: 'frist', varsel: false, hva: 'ny_dato' });
+          }
+        } else {
+          const annet = await medEposten(sakId, '33.4', '2026-09-03');
           expect(await endring()).toBeNull();
-          const sendt = await godkjennDet(sti, kropp);
-          expect(sendt.status, JSON.stringify(sendt.kropp)).toBe(201);
-          expect((await journalen(sakId)).at(-1)!.event_id).toBe(sendt.kropp.event_id);
-          return;
-        }
-        for (const til of ['2026-09-03', '2026-09-02']) {
-          await teSender(sakId, { ...retter(varsel.varsel), til });
-          expect(await endring()).toEqual({ spor: 'frist', varsel: false, hva: 'ny_dato' });
+          if (stopp) {
+            await teSender(sakId, { type: 'viser_til_varsel', spor: 'frist', til: [annet] });
+            expect(await endring()).toEqual({ spor: 'frist', varsel: false, hva: 'endret' });
+          } else {
+            const sendt = await godkjennDet(sti, kropp);
+            expect(sendt.status, JSON.stringify(sendt.kropp)).toBe(201);
+            expect((await journalen(sakId)).at(-1)!.event_id).toBe(sendt.kropp.event_id);
+            return;
+          }
         }
         const foer = await journalen(sakId);
         expect(await godkjennDet(sti, kropp)).toMatchObject({
@@ -1227,13 +1235,84 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
         });
         const retur = await send(godkjenner, sti + '/returner', {
           grunn: 'endres',
-          kommentar: 'Vurder varseldatoen på nytt.',
+          kommentar: 'Vurder varslene på nytt.',
         });
         expect(retur.status).toBe(200);
         expect(await journalen(sakId)).toEqual(foer);
         const { kommando } = await pakken(o.bh, sti);
         expect(kommando).toEqual(svaret);
         const ny = await leggesFram(sakId, kommando as typeof svaret);
+        expect((await pakken(godkjenner, ny.sti)).kravendring).toBeNull();
+        await sendesAvGodkjenneren(ny);
+        expect(await journalen(sakId)).toHaveLength(foer.length + 1);
+      }
+    );
+
+    it.each([10, 15])(
+      '33.4 – godtakelse av 10 dager stanser ventende revisjon til %i dager (GFK-U53 nr. 4)',
+      async (antall) => {
+        const sakId = await opprettKjernesak(o);
+        await teSender(sakId, PAABEROPELSE);
+        await teSender(sakId, {
+          type: 'krav',
+          spor: 'frist',
+          innhold: { frister: [{ navn: 'Sluttfristen', dager: 20 }] },
+          utdypning: 'Gravingen tar 20 dager til.',
+        });
+        const les = async () => utledJournal(await journalen(sakId), KJERNE).spor.frist;
+        const krav = (await les()).gjeldendeKrav!;
+        const gjelder = innholdIFristen(krav).frister[0]!.id;
+        const svar = (dager: number) => ({
+          spor: 'frist',
+          gjelder: krav.id,
+          regelversjon: KJERNE.regler.versjon,
+          vurderinger: {
+            frist_varsel_ok: true,
+            spesifisert_krav_ok: true,
+            vilkar_oppfylt: true,
+            frister: [{ dager }],
+          },
+          resultat: { frister: [{ gjelder, resultat: 'delvis_godkjent', godkjent_dager: dager }] },
+          utdypning: 'Arbeidet kunne delvis utføres samtidig.',
+        });
+        await sendesAvGodkjenneren(await leggesFram(sakId, { type: 'brev', svar: [svar(10)] }));
+        const erstatter = (await les()).gjeldendeSvar!.id;
+        const revisjon = {
+          type: 'revisjon',
+          erstatter,
+          svar: { ...svar(antall), utdypning: 'Byggherren har vurdert samtidigheten på nytt.' },
+        };
+        const lagt = await leggesFram(sakId, revisjon);
+        const { sti } = lagt;
+        const kropp = await godkjenningen(lagt, { fullmakt: { art: 'ubegrenset' } });
+        expect((await pakken(godkjenner, sti)).kravendring).toBeNull();
+        await teSender(sakId, {
+          type: 'aksept',
+          spor: 'frist',
+          svar: erstatter,
+          regelversjon: KJERNE.regler.versjon,
+        });
+        const foer = await journalen(sakId);
+        expect((await pakken(godkjenner, sti)).kravendring).toEqual({
+          spor: 'frist',
+          varsel: false,
+          hva: 'godtatt_svar',
+        });
+        expect(await godkjennDet(sti, kropp)).toMatchObject({
+          status: 409,
+          kropp: { error: 'KRAVET_ER_ENDRET' },
+        });
+        expect(
+          (
+            await send(godkjenner, sti + '/returner', {
+              grunn: 'endres',
+              kommentar: 'Vurder godtakelsen.',
+            })
+          ).status
+        ).toBe(200);
+        expect(await journalen(sakId)).toEqual(foer);
+        expect((await pakken(o.bh, sti)).kommando).toEqual(revisjon);
+        const ny = await leggesFram(sakId, revisjon);
         expect((await pakken(godkjenner, ny.sti)).kravendring).toBeNull();
         await sendesAvGodkjenneren(ny);
         expect(await journalen(sakId)).toHaveLength(foer.length + 1);
