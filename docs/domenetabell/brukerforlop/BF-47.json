@@ -166,11 +166,11 @@
         {
           "rolle": "mal",
           "kilde": [
-            "VS-U88"
+            "VS-U163"
           ],
           "forventet": {
             "handlinger.BH": {
-              "mangler": [
+              "inneholder": [
                 "sende_foresporsel:frist"
               ]
             },
@@ -204,9 +204,9 @@
           ]
         },
         {
-          "tekst": "«Be om antall dager» er borte for byggherren, fordi byggherren kan sende høyst én forespørsel fra løsningen (D-2).",
+          "tekst": "Byggherren kan fortsatt be om antall dager mens saken er åpen, og skriver hva forespørselen gjelder.",
           "kilde": [
-            "VS-U88"
+            "VS-U163"
           ]
         },
         {
