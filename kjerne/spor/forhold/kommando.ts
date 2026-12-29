@@ -23,6 +23,7 @@ import {
   type Avvisning,
   type Krav,
   type MenerOmVarselet,
+  type SvarPaaForholdet,
   type OppgittDatofelt,
   type VarselIPaaberopelsen,
 } from '../../typer.ts';
@@ -49,9 +50,7 @@ import {
   datoenIPaaberopelsen,
   datofeltene,
   innholdIForholdet,
-  innsigelsenIForholdet,
   kategori,
-  type SvarPaaForholdet,
   standpunktenePaaForholdet,
   type ForutsetningIForholdet,
 } from './format.ts';
@@ -417,17 +416,20 @@ export function forholdsskjema(
     krav,
     u
   );
+  const gjelder = varseletForForholdssvaret(u, krav) ?? krav.id;
   const svar = {
     spor: 'forhold' as const,
     standpunkter: standpunktenePaaForholdet(
       valg,
       'utkast',
-      varseletForForholdssvaret(u, krav) ?? krav.id,
-      typeof v.grunnlag_varslet_i_tide === 'boolean' || frafalt,
-      'utkast'
+      gjelder,
+      typeof v.grunnlag_varslet_i_tide === 'boolean' || frafalt
     ),
   };
-  const innsigelse = svar.standpunkter.flatMap((p) => innsigelsenIForholdet(p) ?? []);
+  const innsigelse = (valg.innsigelser ?? []).map(({ hjemmel }) => ({
+    innsigelse: hjemmel,
+    gjelder,
+  }));
   const iSvaret = iBrevet(svar, p);
   return {
     stilt: feltene.map((spoersmaal) => ({ spoersmaal })),

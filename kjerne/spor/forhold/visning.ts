@@ -10,7 +10,7 @@ import type { Forholdsresultat } from '../../regler/typer.ts';
 import type { MenerOmVarselet, Svar } from '../../typer.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import type { Sporsvisning } from '../../utledning/visning.ts';
-import { stedet } from './format.ts';
+import { resultatIForholdet, stedet } from './format.ts';
 import { preklusjonPaaberopt } from './frysing.ts';
 import {
   muligeVarsler,
@@ -47,8 +47,8 @@ export interface ForholdetISakslisten {
 }
 
 export function forholdetISakslisten(u: Utledning): ForholdetISakslisten {
-  const g = svaretSomGjelder(u)?.standpunkter.find((p) => p.art === 'forhold');
-  return { svar: g?.art === 'forhold' ? { resultat: g.resultat } : null };
+  const g = svaretSomGjelder(u);
+  return { svar: g?.spor === 'forhold' ? { resultat: resultatIForholdet(g.godkjenner) } : null };
 }
 
 /** Svaret på forholdet i rapporten (`svaretSomGjelder`, #3098, U-7 i BF-53). */
@@ -69,7 +69,7 @@ export function forholdetIRapporten(u: Utledning): ForholdetIRapporten {
   const g = svaretSomGjelder(u);
   if (!svar || !g) return { svar: null };
   const subsidiaert = preklusjonPaaberopt(g);
-  const mener = g.standpunkter.find((p) => p.art === 'rettidighet')?.mener;
+  const mener = g.spor === 'forhold' && g.innsigelser?.[0].mener;
   return {
     svar: {
       resultat: svar.resultat,

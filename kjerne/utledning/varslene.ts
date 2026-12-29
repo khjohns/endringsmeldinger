@@ -4,6 +4,7 @@
 
 import type { Svarvurdering } from '../frosset/byggeklosser.ts';
 import { fristvarseletsHjemmel, innholdIFristen } from '../spor/frist/format.ts';
+import { varselkilder } from '../spor/forhold/format.ts';
 import { varseloppslag } from '../format/varselendringer.ts';
 import { dokumenterI, registrertDato } from '../format/leser.ts';
 import { erKravetSelv, innholdIVederlaget, kravposterI } from '../spor/vederlag/format.ts';
@@ -24,7 +25,7 @@ import { beggeDelene, varseletMedId } from './bortfallet.ts';
 import { datoenDetBleSendt } from './dagene.ts';
 import type { Enkeltvarselhjemmel, LestVarsel, Sporutledning, Utledning } from './typer.ts';
 
-/** OV-U5: den første kravversjonen i sporet av dem som står før svaret (`foer`). Gjelder § 32.2. */
+/** OV-U5: den første kravversjonen i sporet av dem som står før svaret (`foer`). */
 export const kravSomVarsler = (
   s: Pick<Sporutledning, 'krav'>,
   foer: (krav: string) => boolean
@@ -38,7 +39,7 @@ export function foerstSendt<K>(elementer: readonly K[], sendt: (k: K) => string)
 }
 
 /**
- * VS-U20, HF-U1, VS-U86 punkt 6–10: varselet en påberopelse etter § 32.2 eller § 33.4 gjelder: det som ble sendt først av varselet som sto i saken da svaret ble sendt, og
+ * VS-U20, HF-U1, VS-U86 punkt 6–10. Det første av varselet som sto i saken da svaret ble sendt, og
  * det første kravet som varsler (`kravSomVarsler`). Med samme dato gjelder det egne varselet.
  * `foerSvaret` sier om et varsel står før svaret, og `sendt` datoen et varsel eller krav ble
  * sendt. Skriveren og valideringen leser det herfra (#496).
@@ -284,6 +285,8 @@ export const varsleneEtterHjemmelen = (
  * `undefined` når saken ikke har noe. Etter § 34.1.2 er det `varseletEtter3412`.
  */
 export function varseletFoerBrevet(u: Utledning, hjemmel: Enkeltvarselhjemmel): string | undefined {
+  if (hjemmel === '32.2')
+    return varselkilder([...dokumenterI(u.journal)], u.spor.forhold.gjeldendeKrav)[0];
   if (hjemmel === '34.1.2')
     return varseletEtter3412([...dokumenterI(u.journal)], (id) => !u.bortfall[id])?.id;
   const s = u.spor[VARSELSPOR[hjemmel]];

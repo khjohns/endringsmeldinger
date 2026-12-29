@@ -1,5 +1,5 @@
 /**
- * Frysingen av svaret på forholdet: standpunktene i svaret, grunnene som gjelder for kravene, om svaret avklarer forholdet eller blir en endringsordre, og kontrollen av byggherrens
+ * Grunnene i svaret på forholdet, endringsordren og kontrollen av byggherrens
  * vurderinger (B-13). `frosset/standpunkt.ts` slår opp her gjennom `FRYSING`, og
  * `frosset/utregning.ts` gjennom `UTREGNING` (#1783).
  */
@@ -9,46 +9,27 @@ import type { Regelsett } from '../../regler/regelsett.ts';
 import { kontrollerForholdet } from '../../regler/svarkontroll.ts';
 import {
   avvisUkjenteFelt,
-  standpunktet,
-  type Svarinnhold,
   type Svarsfrysing,
   type Svarsutregning,
   type Svarvurdering,
 } from '../../frosset/byggeklosser.ts';
-import { godkjennerForholdet, kategori } from './format.ts';
+import { kategori } from './format.ts';
 import type { Beslutningsgrunnlag, Krav, Svar } from '../../typer.ts';
 
-/**
- * Hvorfor svarene på vederlag og frist er subsidiære til svaret på påberopelsen, etter
- * standpunktene i brevet om forholdet (vedtaket 05.10, MM-U9). Utledningen og
- * brevteksten (A2) leser det samme.
- */
-export function grunnerFraForholdet(svar: Svarinnhold): Subsidiaergrunn[] {
+/** MM-U13, VS-U167. Innsigelsen i svaret gjelder uavhengig av varslingsplikten. */
+export const preklusjonPaaberopt = (s: Svar): boolean =>
+  s.spor === 'forhold' && !!s.innsigelser?.length;
+
+export const avslaarForholdet = (s: Svar): boolean =>
+  s.spor === 'forhold' && s.godkjenner.resultat === 'avslaatt';
+
+/** OV-U32. Grunnene i brevet om forholdet, i brevets rekkefølge. */
+export function grunnerFraForholdet(svar: Svar): Subsidiaergrunn[] {
   const ut: Subsidiaergrunn[] = [];
   if (preklusjonPaaberopt(svar)) ut.push('prekludert');
-  if (standpunktet(svar, 'forhold')?.resultat === 'avslaatt') ut.push('avslaatt');
+  if (avslaarForholdet(svar)) ut.push('avslaatt');
   return ut;
 }
-
-/**
- * GR-U7: byggherren har godkjent forholdet uten virksom preklusjon etter § 32.2,
- * eller frafalt pålegget. Leses av standpunktene i brevet om forholdet.
- */
-export function forholdetErAvklart(svar: Svarinnhold): boolean {
-  const resultat = standpunktet(svar, 'forhold')?.resultat;
-  return !preklusjonPaaberopt(svar) && (resultat === 'godkjent' || resultat === 'paalegg_frafalt');
-}
-
-/**
- * MM-U13: byggherren påberoper prinsipalt preklusjon etter § 32.2 i svaret på
- * forholdet.
- * Rettidigheten i forholdet er alltid etter § 32.2 (`HJEMMEL`).
- */
-export const preklusjonPaaberopt: (svar: Svarinnhold, grunnlag?: Beslutningsgrunnlag) => boolean = (
-  svar
-) => {
-  return svar.spor === 'forhold' && standpunktet(svar, 'rettidighet')?.iTide === false;
-};
 
 /**
  * Et svar på forholdet i et brev sendt i appen er en endringsordre etter § 32.3
@@ -65,15 +46,10 @@ export function godkjennerEndringen(b: Beslutningsgrunnlag): boolean {
 export const endringsordrenI = (svarene: readonly Svar[]): Svar | null =>
   svarene.find((s) => godkjennerEndringen(s.beslutningsgrunnlag)) ?? null;
 
-export function standpunkteneGodkjennerForholdet(svar: Svarinnhold): boolean {
-  return godkjennerForholdet(standpunktet(svar, 'forhold')?.resultat, preklusjonPaaberopt(svar));
-}
-
 export const FRYSING_I_FORHOLDET = {
   utfall: () => ({}),
-  godkjennerHeleKravet: standpunkteneGodkjennerForholdet,
   vilkaar: null,
-} satisfies Svarsfrysing;
+} satisfies Omit<Svarsfrysing, 'godkjennerHeleKravet'>;
 
 // ---------- Utregningen av svaret (B-13) ----------
 
@@ -85,7 +61,7 @@ function regnUtForhold(v: Svarvurdering, krav: Krav, regler: Regelsett): Record<
   return {};
 }
 
-/** Feltene kjernen leser i vurderingene i svaret på forholdet (`kontrollerForholdet`, `standpunkter`). */
+/** Feltene kjernen leser i vurderingene i svaret på forholdet (`kontrollerForholdet`). */
 const FORHOLDSVURDERINGER = new Set<string>([
   'resultat',
   'grunnlag_varslet_i_tide',

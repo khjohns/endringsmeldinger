@@ -1,5 +1,4 @@
-import type { Svarsfrysing } from './byggeklosser.ts';
-import { FRYSING_I_FORHOLDET, standpunkteneGodkjennerForholdet } from '../spor/forhold/frysing.ts';
+import { FRYSING_I_FORHOLDET } from '../spor/forhold/frysing.ts';
 import {
   FRYSING_I_VEDERLAGET,
   standpunkteneGodkjennerVederlaget,
@@ -67,7 +66,7 @@ export const INGEN_INNSIGELSER: InnsigelseneISporene = {
   uavklart: [],
 };
 
-export const FRYSING: Record<Spor, Svarsfrysing> = {
+export const FRYSING = {
   forhold: FRYSING_I_FORHOLDET,
   frist: FRYSING_I_FRISTEN,
   vederlag: FRYSING_I_VEDERLAGET,
@@ -75,14 +74,14 @@ export const FRYSING: Record<Spor, Svarsfrysing> = {
 
 /** MM-U79. Godkjenningen kontrolleres mot standpunktene i brevet. */
 export function sammenfallStemmer(svar: Svar): boolean {
+  // Forholdet lagrer ikke et eget sammenfall som må kontrolleres.
+  if (svar.spor === 'forhold') return true;
   const b = svar.beslutningsgrunnlag;
-  // Les standpunktene som ble lagret, uten å kalle dagens regel for nye svar.
+  // Kontroller brevet uten å kalle dagens regel for nye svar.
   const godkjent =
     svar.spor === 'frist'
       ? standpunkteneGodkjennerFristen(svar)
-      : svar.spor === 'vederlag'
-        ? standpunkteneGodkjennerVederlaget(svar)
-        : standpunkteneGodkjennerForholdet(svar);
+      : standpunkteneGodkjennerVederlaget(svar);
   return (
     (b.godkjenner_hele_kravet === undefined || b.godkjenner_hele_kravet === godkjent) &&
     b.sammenfall === (godkjent && !b.maa_godtas_paa_nytt)

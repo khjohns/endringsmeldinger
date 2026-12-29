@@ -655,9 +655,21 @@ export interface VarselIPaaberopelsen {
  */
 export type Varselsted = { hendelse: string } | { dokument: string };
 
-export interface Svar {
+/** FM-60. Ett samlet svar og høyst én innsigelse mot alle varslene. */
+export interface SvarPaaForholdet {
+  godkjenner: { resultat: 'godkjent' | 'avslaatt' | 'frafalt' };
+  innsigelser?: {
+    hjemmel: '32.2';
+    mener: MenerOmVarselet;
+    mot_varslene: string[] | 'uten_varsel';
+    foerst_gitt?: FoerstGitt[];
+  }[];
+}
+
+export type Svar = FellesSvar & (({ spor: 'forhold' } & SvarPaaForholdet) | { spor: Kravspor });
+
+interface FellesSvar {
   id: string;
-  spor: Spor;
   dokument: string;
   /** Kravversjonen svaret gjelder. */
   gjelder: string;

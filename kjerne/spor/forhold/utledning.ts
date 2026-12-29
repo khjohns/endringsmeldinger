@@ -6,10 +6,8 @@
 
 import { innsigelserAaSvarePaa } from '../../utledning/innsigelser.ts';
 import { dokumenterI, registrertDato } from '../../format/leser.ts';
-import { standpunktet } from '../../frosset/byggeklosser.ts';
 import { enighetenOm } from '../../utledning/aksepten.ts';
 import { gjeldendeDokumenter } from '../../utledning/dokumentene.ts';
-import { varseletFoerBrevet } from '../../utledning/varslene.ts';
 import type {
   Bakover,
   Datoopplysning,
@@ -17,7 +15,6 @@ import type {
   Element,
   Sporskontroller,
   Sporutledning,
-  Svarberegning,
   Ugyldig,
   Utledning,
   Utsagn,
@@ -35,7 +32,7 @@ import type {
   Varselsted,
 } from '../../typer.ts';
 import {
-  rettidighetEtter322,
+  standpunktenePaaForholdet,
   datoenIPaaberopelsen,
   innholdIForholdet,
   varseloppslag,
@@ -44,23 +41,21 @@ import {
   ordnedeVarsler,
   varselkilder,
 } from './format.ts';
-import { endringsordrenI, forholdetErAvklart, preklusjonPaaberopt } from './frysing.ts';
+import { avslaarForholdet, endringsordrenI, preklusjonPaaberopt } from './frysing.ts';
 
 /** Kontrollene i forholdet, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`. */
 export const KONTROLLER_I_FORHOLDET = {
   utledSvar(s, krav, foer) {
+    if (
+      s.spor !== 'forhold' ||
+      s.innsigelser ||
+      s.beslutningsgrunnlag.varslingsplikt ||
+      !frafallerInnsigelsen(foer, s.gjelder)
+    )
+      return s;
+    // Et frivillig frafall fremgår først av brevene før svaret.
     const gjelder = varseletForForholdssvaret(foer, krav) ?? s.gjelder;
-    const omVarselet = standpunktet(s, 'rettidighet');
-    if (omVarselet) {
-      if (omVarselet.gjelder === gjelder) return s;
-      // Et enkeltbrev kan være lest uten journalen foran (blant annet ved sending).
-      return {
-        ...s,
-        standpunkter: s.standpunkter.map((p) => (p === omVarselet ? { ...p, gjelder } : p)),
-      };
-    }
-    if (!frafallerInnsigelsen(foer, s.gjelder)) return s;
-    return { ...s, standpunkter: [rettidighetEtter322(s.id, gjelder), ...s.standpunkter] };
+    return { ...s, standpunkter: standpunktenePaaForholdet(s, s.id, gjelder, true) };
   },
   kravet: () => null,
   kravene: () => {},
@@ -201,22 +196,12 @@ export function varsleneEtterDato(
   return ordnedeVarsler(brevene(u), krav);
 }
 
-/**
- * Varslene etter § 32.2 et nytt svar på påberopelsen `krav` gjelder (VS-U146 punkt 9 og 12, VS-U166).
- * Står varselet i et dokument, er det ID-en i påberopelsen: dokumentet leses ikke her. Sier påberopelsen det ikke,
- * er det det første i saken. Bare et trekk av påberopelsen tar bort varselet, ikke bortfallet av kravet det står i
- * (VS-U146 punkt 10).
- */
+/** VS-U146 punkt 9 og 10. Bare varslene påberopelsen bygger på, også etter et bytte. */
 export function varsleneForForholdssvaret(
   u: Utledning,
   krav: Pick<Krav, 'id' | 'varsler'> | null | undefined
 ): string[] {
-  const varslene = varselkilder(brevene(u), krav).filter(
-    (id) => u.bortfall[id]?.art !== 'trekk' || u.bortfall[id].spor !== 'forhold'
-  );
-  if (varslene.length) return varslene;
-  const foerste = varseletFoerBrevet(u, '32.2');
-  return foerste ? [foerste] : [];
+  return varselkilder(brevene(u), krav);
 }
 
 /* VS-U146 punkt 12. Et nytt svar uten innsigelsen frafaller den også etter retting av varselet. */
@@ -309,15 +294,9 @@ export function sisteDatoopplysning(
   return felt === undefined || siste?.felt === felt ? siste : null;
 }
 
-/**
- * GR-U3, GR-U9 og VS-U167. Bare et prinsipalt frafall etter § 32.3 c avklarer forholdet.
- */
+/** GR-U7. Bare et prinsipalt frafall avklarer forholdet. */
 export const frafaller = (s: Svar): boolean =>
-  !preklusjonPaaberopt(s) && standpunktet(s, 'forhold')?.resultat === 'paalegg_frafalt';
-
-/** HF-U35 punkt 9, HF-U37: svaret avslår forholdet, også subsidiært til en påberopt preklusjon. */
-export const avslaarForholdet = (s: Svar): boolean =>
-  standpunktet(s, 'forhold')?.resultat === 'avslaatt';
+  s.spor === 'forhold' && s.godkjenner.resultat === 'frafalt' && !preklusjonPaaberopt(s);
 
 /**
  * Svaret på forholdet TE har godtatt med virkning nå, eller `null`: det gjeldende svaret, eller
@@ -336,14 +315,12 @@ function godtattForholdssvar(forhold: Sporutledning): Svar | null {
  */
 export function forholdssvaretsVirkning(
   spor: Record<Spor, Sporutledning>,
-  alleSvar: readonly Svar[],
-  svar: Record<string, Svarberegning>
+  alleSvar: readonly Svar[]
 ): Pick<
   Utledning,
   'forholdAvklart' | 'forholdAvvist' | 'preklusjonGodtatt' | 'endringsordre' | 'frafalt'
 > {
   const gSvar = spor.forhold.gjeldendeSvar;
-  const gBrev = gSvar ? svar[gSvar.id] : null;
   const godtatt = godtattForholdssvar(spor.forhold);
   // GR-U23: venter en ny påberopelsesversjon på svar etter et frafall, er forholdet avklart
   // ved frafallet til byggherren svarer. Det siste svaret leses, så et frafall byggherren
@@ -354,10 +331,9 @@ export function forholdssvaretsVirkning(
     spor.forhold.gjeldendeKrav !== null &&
     sisteSvar !== null &&
     frafaller(sisteSvar);
+  const frafalt = venterEtterFrafall || (gSvar !== null && frafaller(gSvar));
   return {
-    // Utledet av standpunktene i brevet om forholdet, som også er innholdet i en
-    // enighet om det (KA-U10, MM-U11, MM-U50).
-    forholdAvklart: venterEtterFrafall || (gBrev !== null && forholdetErAvklart(gBrev.svar)),
+    forholdAvklart: frafalt || !!gSvar?.beslutningsgrunnlag.sammenfall,
     // HF-U35 punkt 9, KA-U92: TE har godtatt byggherrens siste svar, og det avslår forholdet.
     forholdAvvist: godtatt !== null && avslaarForholdet(godtatt),
     // HF-U35 punkt 10 (svar 6 B), MM-U13: TE har godtatt et svar som prinsipalt påberoper
@@ -370,7 +346,7 @@ export function forholdssvaretsVirkning(
     // GR-U46: det er den første som står.
     endringsordre: endringsordrenI(alleSvar)?.id ?? null,
     // GR-U3, GR-U9: frafallet er byggherrens standpunkt, uavhengig av hva TE har sagt.
-    frafalt: venterEtterFrafall || (gSvar !== null && frafaller(gSvar)),
+    frafalt,
   };
 }
 

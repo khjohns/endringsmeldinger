@@ -7,8 +7,7 @@ import { erKravetSelv, kravposterI } from '../spor/vederlag/format.ts';
  */
 
 import { registrertDato, dokumenterI } from '../format/leser.ts';
-import { preklusjonPaaberopt } from '../spor/forhold/frysing.ts';
-import { avslaarForholdet } from '../spor/forhold/utledning.ts';
+import { avslaarForholdet, preklusjonPaaberopt } from '../spor/forhold/frysing.ts';
 import {
   type Dokument,
   type Forholdsutfall,
@@ -79,9 +78,7 @@ function akseptenIForholdet(
   const { sisteSvar, gjeldendeSvar } = forhold;
   if (sisteSvar?.id !== gjelder) return null;
   if (avslaarForholdet(sisteSvar)) return 'aksept';
-  return gjeldendeSvar && preklusjonPaaberopt(sisteSvar, sisteSvar.beslutningsgrunnlag)
-    ? 'godtatt_innsigelse'
-    : null;
+  return gjeldendeSvar && preklusjonPaaberopt(sisteSvar) ? 'godtatt_innsigelse' : null;
 }
 
 /** Det FM-77 lagrer når totalentreprenøren trekker påberopelsen eller godtar svaret på den. */

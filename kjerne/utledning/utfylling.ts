@@ -13,7 +13,6 @@ import {
   SPOR,
   type Svar,
   VARSELSPOR,
-  erKravspor,
 } from '../typer.ts';
 import { del } from './bortfallet.ts';
 import { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
@@ -21,6 +20,7 @@ import { ikkeErstattet, sisteSvaret } from './gjeldende.ts';
 import { kontrollerI } from './kontroller.ts';
 import type {
   Avslutning,
+  Bakover,
   Datoopplysning,
   Enighet,
   FaltFoer,
@@ -108,23 +108,24 @@ export function settDatoopplysningene(
         datoopplysninger.filter((o) => versjonen(o.id) < versjonen(b.svar.id)).at(-1)?.id ?? null;
 }
 
-/**
- * `Svarberegning.forholdssvaret` for hvert svar på vederlag og frist: svaret på forholdet i samme
- * brev (OV-U32), ellers det siste svaret på påberopelsen før brevet, som frysingen leser (#2057).
- */
+type GrunnlagVed = (svar: Svar | null, foer: string) => Svar | null;
+
+/** OV-U32, MM-U50. Svaret i samme brev går foran det som gjaldt da brevet ble sendt. */
 export function settForholdssvarene(
   svar: Record<string, Svarberegning>,
   forhold: readonly Svar[],
-  versjonen: (id: string) => number
+  bakover: Bakover,
+  grunnlagVed: GrunnlagVed
 ): void {
   for (const b of Object.values(svar)) {
     const s = b.svar;
-    if (!erKravspor(s.spor)) continue;
-    const foer = forhold.filter((g) => versjonen(g.id) < versjonen(s.id));
-    const kilde =
-      forhold.find((g) => g.dokument === s.dokument) ??
-      (s.paaberopelse === null ? undefined : ikkeErstattet(foer, s.paaberopelse)[0]);
-    b.forholdssvaret = kilde?.id ?? null;
+    if (s.paaberopelse === null) continue;
+    const iBrevet = forhold.find((g) => g.dokument === s.dokument);
+    const [tidligere] = ikkeErstattet(
+      forhold.filter((g) => bakover(s.id, g.id)),
+      s.paaberopelse
+    );
+    b.forholdssvaret = iBrevet?.id ?? grunnlagVed(tidligere ?? null, s.id)?.id ?? null;
   }
 }
 
@@ -175,17 +176,18 @@ export function settEnighetene(
 export function settSubsidiaer(
   spor: Record<Spor, Sporutledning>,
   forholdet: Sporutledning,
-  svar: Record<string, Svarberegning>,
+  grunnlagVed: GrunnlagVed,
   faltBortFoer: FaltFoer,
   iSammeRekke: (krav: string, annet: string) => boolean
 ): void {
   for (const n of KRAVSPOR) {
     const { sisteSvar, gjeldendeKrav: krav } = spor[n];
-    const svaret = sisteSvar && krav && iSammeRekke(sisteSvar.gjelder, krav.id) ? sisteSvar : null;
-    const rekken = krav ? forholdet.krav.filter((p) => !faltBortFoer(p.id, krav.id)) : [];
+    if (!krav) continue;
+    const svaret = sisteSvar && iSammeRekke(sisteSvar.gjelder, krav.id) ? sisteSvar : null;
+    const rekken = forholdet.krav.filter((p) => !faltBortFoer(p.id, krav.id));
     const fra = svaret ? rekken.findIndex((p) => p.id === svaret.paaberopelse) : -1;
-    const foerBortfall = forholdet.svar.filter((s) => krav && !faltBortFoer(s.id, krav.id));
-    const kilde = sisteSvaret(rekken.slice(fra), foerBortfall);
-    spor[n].subsidiaer = kilde ? grunnerFraForholdet(svar[kilde.id].svar) : [];
+    const foerBortfall = forholdet.svar.filter((s) => !faltBortFoer(s.id, krav.id));
+    const kilde = grunnlagVed(sisteSvaret(rekken.slice(fra), foerBortfall), krav.id);
+    spor[n].subsidiaer = kilde ? grunnerFraForholdet(kilde) : [];
   }
 }

@@ -79,7 +79,7 @@ function varselet(u: Utledning, hjemmel: Enkeltvarselhjemmel, krav?: string): Da
 
 /**
  * Varselet etter § 32.2 den gjeldende påberopelsen bygger på (VS-U146 punkt 9 og 10), også når det står i et
- * dokument. Uten en påberopelse som sier det, er det det første i saken.
+ * dokument. Uten et valgt varsel er det ingen varseldato.
  */
 function varseletEtter322(u: Utledning): DatertUtsagn | null {
   const krav = u.spor.forhold.gjeldendeKrav;

@@ -75,7 +75,7 @@ import {
   brevhodeI,
   brevtekstI,
   lesJournal,
-  lesForholdssvar,
+  lesValgeneIForholdet,
   blankettrammeI,
   rammetekstI,
   registrertDato,
@@ -300,32 +300,26 @@ function lagreSvarene(
   if (!Array.isArray(data.svar)) return true;
   for (const [i, s] of (data.svar as Data[]).entries()) {
     const spor = s.spor as Spor;
-    const punkter =
-      spor === 'forhold'
-        ? lesForholdssvar(s, hendelse, `$.svar[${i}]`, [...dokumenterI(u.journal)]).standpunkter
-        : standpunkterISvaret(spor, s);
+    const valg =
+      spor === 'forhold' ? lesValgeneIForholdet(s, `$.svar[${i}]`) : standpunkterISvaret(spor, s);
     if (
       !frysInnsigelsene(
         u,
         spor,
-        punkter,
+        valg,
         { hendelse, dato, element: s.id as string },
         utkast[i]?.foerst_gitt
       )
     )
       return false;
-    for (const p of punkter) {
+    if (!Array.isArray(valg)) continue;
+    for (const p of valg) {
       if (p.art !== 'rettidighet' || !p.foerstGitt) continue;
-      const innsigelse =
-        spor === 'forhold'
-          ? (s.innsigelser as Data[])[0]!
-          : (s.standpunkter as Data[]).find((x) => x.id === p.id)!;
+      const innsigelse = (s.standpunkter as Data[]).find((x) => x.id === p.id)!;
       innsigelse.foerst_gitt = p.foerstGitt;
     }
-    if (erKravspor(spor)) {
-      iSporet(SKRIVING, spor).foerLagring?.(s);
-      delete s.utregning;
-    }
+    iSporet(SKRIVING, spor).foerLagring?.(s);
+    delete s.utregning;
   }
   return true;
 }
@@ -858,7 +852,7 @@ function skriv(
   const rad = raden(data);
   let brevet: ReturnType<typeof brevtekstFor>;
   try {
-    const [lestRad] = lesJournal([rad], kjerne.leserformat);
+    const [lestRad] = lesJournal([rad], kjerne.leserformat, lest);
     if (lestRad.art !== 'dokument')
       throw new Skrivefeil(
         `Kjernen forstår ikke dokumentet den selv skriver: ${lestRad.art === 'ukjent' ? lestRad.grunn : lestRad.art}`
@@ -943,7 +937,10 @@ function skriv(
  * som ikke er forstått, godtas bare et dokument (OV-U4), og den nye raden må forstås.
  */
 function kontrollerAtRadenForstaas(rad: Journalrad, u: Utledning, kjerne: Kjerne): void {
-  const etter = utled([...u.journal, ...lesJournal([rad], kjerne.leserformat)], kjerne.regler);
+  const etter = utled(
+    [...u.journal, ...lesJournal([rad], kjerne.leserformat, u.journal)],
+    kjerne.regler
+  );
   // En begrensning raden gir, kan stå på en eldre hendelse, så den nye leses som differansen.
   const hindrer = etter.begrensninger.filter(
     (b) => !u.begrensninger.some((f) => f.hendelse === b.hendelse && f.grunn === b.grunn)

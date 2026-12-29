@@ -24,13 +24,11 @@ import {
   tekst,
   TEKST,
   type Skjema,
-  Uforstaatt,
 } from '../../format/skjema.ts';
 import type {
   Dokument,
   Krav,
-  FoerstGitt,
-  MenerOmVarselet,
+  SvarPaaForholdet,
   OppgittDatofelt,
   Standpunkt,
   VarselIPaaberopelsen,
@@ -228,22 +226,11 @@ export const NYTT_SVAR_PAA_FORHOLDET: Skjema = objekt(
   ['id', 'spor', 'gjelder', 'regelversjon', 'godkjenner']
 );
 
-/** FM-60. Ett samlet svar og høyst én innsigelse mot alle varslene. */
-export interface SvarPaaForholdet {
-  godkjenner: { resultat: 'godkjent' | 'avslaatt' | 'frafalt' };
-  innsigelser?: {
-    hjemmel: '32.2';
-    mener: MenerOmVarselet;
-    mot_varslene: string[] | 'uten_varsel';
-    foerst_gitt?: FoerstGitt[];
-  }[];
-}
-
 export const godkjennerForholdet = (resultat: unknown, innsigelse: boolean) =>
   resultat === 'godkjent' && !innsigelse;
 
 /** Samme identitet i brevet og i senere henvisninger (#3168). */
-export function rettidighetEtter322(
+function rettidighetEtter322(
   svar: string,
   gjelder: string,
   innsigelse?: NonNullable<SvarPaaForholdet['innsigelser']>[number]
@@ -262,20 +249,19 @@ export function rettidighetEtter322(
   };
 }
 
+export const resultatIForholdet = ({
+  resultat,
+}: SvarPaaForholdet['godkjenner']): Forholdsresultat =>
+  resultat === 'frafalt' ? 'paalegg_frafalt' : resultat;
+
 export function standpunktenePaaForholdet(
   svar: SvarPaaForholdet,
   id: string,
   varsel: string,
-  omVarselet: boolean,
-  sti: string
+  omVarselet: boolean
 ): Standpunkt[] {
   const { godkjenner, innsigelser = [] } = svar;
-  if (innsigelser.length > 1)
-    throw new Uforstaatt(
-      `${sti}: byggherren har én innsigelse etter punkt 32.2 for alle varslene (VS-U146)`
-    );
-  const resultat: Forholdsresultat =
-    godkjenner.resultat === 'frafalt' ? 'paalegg_frafalt' : godkjenner.resultat;
+  const resultat = resultatIForholdet(godkjenner);
   return [
     ...(innsigelser.length || omVarselet ? [rettidighetEtter322(id, varsel, innsigelser[0])] : []),
     { id: `${id}/forhold`, art: 'forhold', resultat },

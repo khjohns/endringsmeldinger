@@ -2,6 +2,7 @@
  * Det brevet setter foran BHs svar på vederlaget, lest av saken før svaret (#1047 C2 del 2).
  */
 
+import { svaretPaaForholdet } from '#kjerne/utledning/gjeldende.ts';
 import { grunnerFraForholdet } from '#kjerne/spor/forhold/frysing.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
@@ -15,7 +16,7 @@ export function grunnlagetForSvaret(u: Utledning): {
   grunner: Subsidiaergrunn[];
   forbehold: boolean;
 } {
-  const g = u.spor.forhold.gjeldendeSvar;
+  const g = svaretPaaForholdet(u);
   return {
     grunner: g ? grunnerFraForholdet(g) : [],
     forbehold: !g && !u.frafalt,

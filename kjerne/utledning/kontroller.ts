@@ -5,6 +5,7 @@
  */
 
 import { fristvarseletsHjemmel } from '../spor/frist/format.ts';
+import { lesVarselIder } from '../format/skjema.ts';
 import { erVarselsvar } from '../format/leser.ts';
 import { KONTROLLER_I_VEDERLAGET } from '../spor/vederlag/utledning.ts';
 import { KONTROLLER_I_FRISTEN } from '../spor/frist/utledning.ts';
@@ -44,7 +45,6 @@ import type {
   Ugyldig,
   Utsagn,
 } from './typer.ts';
-import { stedet } from '../spor/forhold/format.ts';
 import {
   egetFristvarsel,
   foerstSendt,
@@ -112,6 +112,12 @@ type VarsleneEtter334VedSvaret = (s: Svar) => readonly VarselOmFristen[] | undef
 
 /** Varslene etter § 34.1.2 kravet bygget på da svaret ble sendt. */
 export type VarsleneEtter3412VedSvaret = (s: Svar) => ReturnType<typeof varsleneEtter3412>;
+
+/** VS-U164 og VS-U166. En samlet innsigelse omfatter hvert varsel én gang. */
+function gjelderAlle(mot: readonly string[] | undefined, alle: readonly string[]): boolean {
+  const ider = new Set(mot);
+  return ider.size === mot?.length && ider.size === alle.length && alle.every((id) => ider.has(id));
+}
 
 /** Hvert svar viser bakover til kravet, svaret det reviderer og påberopelsesversjonen. */
 export function kontrollerSvarene(
@@ -183,6 +189,18 @@ export function kontrollerSvarene(
         s.id,
         'sammenfallet stemmer ikke med standpunktene i brevet (GR-U10, MM-U18 (opphevet av MM-U43))'
       );
+    if (s.spor === 'forhold') {
+      const innsigelse = s.innsigelser?.[0];
+      if (
+        innsigelse &&
+        !gjelderAlle(
+          lesVarselIder(innsigelse.mot_varslene),
+          varsleneVed(s).map((v) => v.id)
+        )
+      )
+        ugyldig(s.id, 'innsigelsen etter punkt 32.2 gjelder ikke de samme varslene som kravet');
+      continue;
+    }
     for (const p of s.standpunkter) {
       if (etter336 || !varselet)
         kontrollerStandpunktet(
@@ -194,7 +212,6 @@ export function kontrollerSvarene(
           bakover,
           medBortfalt,
           sendt,
-          varsleneVed,
           etter334Ved,
           etter3412Ved,
           ugyldig
@@ -253,24 +270,6 @@ function kontrollerSvarPaaVarselet(
     ugyldig(s.id, 'svaret på et varsel faller ikke sammen med et krav');
 }
 
-/**
- * Påberopelsen svaret gjelder, sier at den bygger på varselet: et utsagn, eller påberopelsen i brevet
- * det viser til (VS-U146 punkt 9, #3524).
- */
-function viserPaaberopelsenTil(
-  varsel: string,
-  varslene: readonly VarselIPaaberopelsen[],
-  { krav }: Sporutledning
-): boolean {
-  const brevet = krav.find((k) => k.id === varsel)?.dokument;
-  return varslene.some(
-    (v) =>
-      v.id === varsel ||
-      v.henvisning.element === varsel ||
-      (brevet !== undefined && stedet(v) === brevet)
-  );
-}
-
 /** Spesifiseringen og rettidigheten i svaret `s` viser til det de kan gjelde. */
 function kontrollerStandpunktet(
   s: Svar,
@@ -281,7 +280,6 @@ function kontrollerStandpunktet(
   bakover: Bakover,
   medBortfalt: Bakover,
   sendt: Sendedagen,
-  varsleneVed: VarsleneVedSvaret,
   etter334Ved: VarsleneEtter334VedSvaret,
   etter3412Ved: VarsleneEtter3412VedSvaret,
   ugyldig: Ugyldig
@@ -330,21 +328,13 @@ function kontrollerStandpunktet(
       s.id,
       `påberopelsen etter § ${p.hjemmel} viser til ${p.gjelder}, men varselet før svaret er ${varselet ?? 'ikke i saken'}`
     );
-  // VS-U164 og VS-U166: en samlet innsigelse omfatter hvert varsel én gang.
   const samlet = (alle: string[]) => {
-    if (p.iTide) return;
-    const mot = new Set(p.alleVarslene);
-    if (
-      mot.size !== p.alleVarslene?.length ||
-      mot.size !== alle.length ||
-      alle.some((id) => !mot.has(id))
-    )
+    if (!p.iTide && !gjelderAlle(p.alleVarslene, alle))
       ugyldig(
         s.id,
         `innsigelsen etter punkt ${p.hjemmel} gjelder ikke de samme varslene som kravet`
       );
   };
-  if (p.hjemmel === '32.2') samlet(varsleneVed(s).map((v) => v.id));
   if (p.hjemmel === '33.4') {
     const alle = etter334Ved(s);
     if (!alle) {
@@ -374,8 +364,7 @@ function kontrollerStandpunktet(
     const foer = (v: string) => bakover(s.id, v);
     const tidligste = varseletFoerSvaret(varslene, kravSomVarsler(spor[n], foer), foer, sendt);
     const egetGjelder = p.gjelder === varslene.find((v) => foer(v.id))?.id;
-    const iPaaberopelsen = viserPaaberopelsenTil(p.gjelder, varsleneVed(s), spor.forhold);
-    if (p.gjelder !== tidligste && !egetGjelder && !iPaaberopelsen) avvik(tidligste);
+    if (p.gjelder !== tidligste && !egetGjelder) avvik(tidligste);
   }
 }
 

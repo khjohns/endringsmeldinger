@@ -3,9 +3,8 @@
  * gjelde (KA-U92).
  */
 
-import { beggeDelene } from './bortfallet.ts';
 import type { Krav, Kravspor, Spor, Svar } from '../typer.ts';
-import { avslaarForholdet } from '../spor/forhold/utledning.ts';
+import { avslaarForholdet, preklusjonPaaberopt } from '../spor/forhold/frysing.ts';
 import type { Utledning } from './typer.ts';
 
 export type Svarbetingelse = 'ubesvart' | 'avvist';
@@ -42,21 +41,18 @@ export function varselEtter3412KrevesIkke(u: Utledning): boolean {
   return paaberopelse !== null && u.paaberopelserUtenVarsel3412.includes(paaberopelse.id);
 }
 
-/**
- * OV-U32: byggherrens siste svar på påberopelsen, som et svar på vederlag eller frist regnes med, også når
- * påberopelsen er falt bort. Uten `paaberopelse` er det den gjeldende.
- * VS-U168. Etter godtatt innsigelse etter 32.2 behandles nye krav som ved uavklart forhold.
- */
-export const svaretPaaForholdet = (
-  u: Utledning,
-  paaberopelse: Pick<Krav, 'id'> | null | undefined = u.spor.forhold.gjeldendeKrav
-): Svar | null =>
-  paaberopelse && !(u.preklusjonGodtatt && paaberopelse.id === u.spor.forhold.gjeldendeKrav?.id)
-    ? (ikkeErstattet(
-        beggeDelene(u, 'forhold').flatMap((s) => s.svar),
-        paaberopelse.id
-      )[0] ?? null)
-    : null;
+/** VS-U168. Bare en innsigelse godtatt før det nye kravet eller svaret er ute av grunnlaget. */
+export function grunnlagFraForholdet(
+  svar: Svar | null,
+  godtatt: (id: string) => boolean
+): Svar | null {
+  return svar && preklusjonPaaberopt(svar) && godtatt(svar.id) ? null : svar;
+}
+
+/** Grunnlaget for et nytt kravsvar før eventuelt svar på forholdet i samme brev (OV-U32). */
+export function svaretPaaForholdet({ spor: { forhold } }: Utledning): Svar | null {
+  return grunnlagFraForholdet(forhold.gjeldendeSvar, () => !!forhold.enighet?.aksept);
+}
 
 /**
  * KA-U88 punkt 7, KA-U92: svaret TE kan godta i sporet, eller `null`. Det er byggherrens siste

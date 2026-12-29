@@ -38,7 +38,6 @@ import {
   innholdIForholdet,
   godkjennerForholdet,
   varselkilder,
-  type SvarPaaForholdet,
   NYTT_SVAR_PAA_FORHOLDET,
   standpunktenePaaForholdet,
 } from '../spor/forhold/format.ts';
@@ -73,6 +72,7 @@ import {
 } from './skjema.ts';
 import { type FoerstGitt, type Dokumentpunkt, type LagtTil, erKravspor } from '../typer.ts';
 import type {
+  SvarPaaForholdet,
   Avsnitt,
   Brevhode,
   Rammetekst,
@@ -326,40 +326,39 @@ export function standpunkterISvaret(spor: Kravspor, svar: Data, sti = '$.svar'):
   return lesing.iRekkefolgen?.(ut) ?? ut;
 }
 
-export function lesForholdssvar(
-  v: Data,
-  dokument: string,
-  sti: string,
-  brev: readonly Dokument[]
-): Svar {
+export function lesValgeneIForholdet(v: Data, sti: string): SvarPaaForholdet {
   kontroller(v, NYTT_SVAR_PAA_FORHOLDET, sti);
-  const svar = v as unknown as SvarPaaForholdet;
-  const [innsigelse] = svar.innsigelser ?? [];
+  const { godkjenner, innsigelser } = v as unknown as SvarPaaForholdet;
+  if (innsigelser && innsigelser.length > 1)
+    throw new Uforstaatt(
+      `${sti}: byggherren har én innsigelse etter punkt 32.2 for alle varslene (VS-U146)`
+    );
+  return { godkjenner, ...(innsigelser && { innsigelser }) };
+}
+
+function lesForholdssvar(v: Data, dokument: string, sti: string, brev: readonly Dokument[]): Svar {
+  const valg = lesValgeneIForholdet(v, sti);
   const krav = brev.flatMap((d) => d.krav).find((k) => k.id === v.gjelder);
-  const [foerste] = krav ? varselkilder(brev, krav) : [];
-  const varsel = foerste ?? (innsigelse && lesVarselIder(innsigelse.mot_varslene)[0]);
-  const standpunkter = standpunktenePaaForholdet(
-    svar,
-    v.id as string,
-    varsel ?? (v.gjelder as string),
-    v.varslingsplikt === true,
-    sti
-  );
+  const id = v.id as string;
+  const gjelder = v.gjelder as string;
+  const varslingsplikt = v.varslingsplikt === true;
+  const [varsel] = varselkilder(brev, krav);
   return {
-    id: v.id as string,
+    id,
     spor: 'forhold',
     dokument,
-    gjelder: v.gjelder as string,
+    gjelder,
+    ...valg,
     bareVarselet: false,
     erstatter: (v.erstatter as string | undefined) ?? null,
     paaberopelse: null,
     akseptfrist: null,
-    standpunkter,
+    standpunkter: standpunktenePaaForholdet(valg, id, varsel ?? gjelder, varslingsplikt),
     utregning: {},
     beslutningsgrunnlag: {
       regelversjon: v.regelversjon as number,
-      sammenfall: godkjennerForholdet(svar.godkjenner.resultat, !!innsigelse),
-      varslingsplikt: v.varslingsplikt === true,
+      sammenfall: godkjennerForholdet(valg.godkjenner.resultat, !!valg.innsigelser),
+      varslingsplikt,
     },
   };
 }
@@ -947,8 +946,12 @@ export function sakstittelen(lest: readonly Domenehendelse[]): string | null {
 }
 
 /** Journalen i kjernens form. En rad leseren ikke forstår, blir `ukjent`, ikke hoppet over. */
-export function lesJournal(journal: Journalrad[], format: number): Domenehendelse[] {
-  const brev: Dokument[] = [];
+export function lesJournal(
+  journal: Journalrad[],
+  format: number,
+  foer: readonly Domenehendelse[] = []
+): Domenehendelse[] {
+  const brev = [...dokumenterI(foer)];
   return journal.map((h): Domenehendelse => {
     const felles = { id: h.event_id, versjon: h.versjon, type: h.event_type };
     const ukjent = (grunn: string): Domenehendelse => ({ ...felles, art: 'ukjent', grunn });

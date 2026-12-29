@@ -76,6 +76,7 @@ import {
 } from './kontroller.ts';
 import { elementetMedVarselet, stedet, varsleneEtter } from '../spor/forhold/format.ts';
 import { avvikIHenvisningene, dokumenteneI } from './dokumentene.ts';
+import { grunnlagFraForholdet } from './gjeldende.ts';
 import { kanStride, strid } from './striden.ts';
 import type {
   Bakover,
@@ -510,7 +511,11 @@ function utledSporene(
     kunnskapsdatoer
   );
 
-  settForholdssvarene(svar, spor.forhold.svar, (id) => plass.get(id)!.versjon);
+  const grunnlagVed = (kilde: Svar | null, foer: string) =>
+    grunnlagFraForholdet(kilde, (id) =>
+      aksepter.some((a) => a.gjelder === id && bakover(foer, a.id))
+    );
+  settForholdssvarene(svar, spor.forhold.svar, bakover, grunnlagVed);
   const iSammeRekke = (krav: string, annet: string) =>
     falt.get(krav)?.utsagn === falt.get(annet)?.utsagn;
   // OV-U144: det som står, og det som er falt bort, hver for seg.
@@ -523,14 +528,22 @@ function utledSporene(
       (id) => plass.get(id)!.versjon
     );
   }
-  const virkning = forholdssvaretsVirkning(staar, spor.forhold.svar, svar);
-  // VS-U168. Bare nye krav etter godtatt 32.2 er uten det gamle avslaget.
-  // GR-U34 nr. 14. En ny påberopelse alene endrer ikke et subsidiært svar.
-  if (!virkning.preklusjonGodtatt) settSubsidiaer(staar, spor.forhold, svar, faltFoer, iSammeRekke);
-  settSubsidiaer(bortfalt, spor.forhold, svar, faltFoer, iSammeRekke);
+  const virkning = forholdssvaretsVirkning(staar, spor.forhold.svar);
+  for (const delen of [staar, bortfalt])
+    settSubsidiaer(delen, spor.forhold, grunnlagVed, faltFoer, iSammeRekke);
   if (staar.vederlag.gjeldendeKrav)
     staar.vederlag.gjeldendeKrav = kravMedVarselendringer(staar.vederlag.gjeldendeKrav, brevene);
   const varsleneISvaret = (s: Svar): VarseletVedSvaret[] => {
+    if (s.spor === 'forhold')
+      return varsleneVedForholdssvaret(s).map((v) => ({
+        post: null,
+        hjemmel: '32.2',
+        varsel: elementetMedVarselet(v, brevene)?.id ?? v.id,
+        varselId: v.id,
+        sendt: v.henvisning.dato,
+        kilde: 'dokument' in v.henvisning ? 'dokument' : 'brev',
+        kunnskapsdato: null,
+      }));
     const opprinnelig =
       s.spor === 'vederlag' && !svaretGjelderEtVarsel(s) ? alleKrav.get(s.gjelder) : undefined;
     const oppslag = varseloppslagVedSvaret(brevene, s);
@@ -539,15 +552,6 @@ function utledSporene(
     const iKravpostene = krav ? varsleneForKravpostene(krav) : [];
     const poster = krav ? kravposterI(krav) : [];
     const alleForPosten = (v: Varselet): (Varselet & { varselId?: string })[] => {
-      if (v.hjemmel === '32.2') {
-        const alle = varsleneVedForholdssvaret(s);
-        if (alle.length)
-          return alle.map((x) => ({
-            ...v,
-            varsel: elementetMedVarselet(x, brevene)?.id ?? x.id,
-            varselId: x.id,
-          }));
-      }
       if (v.hjemmel === '33.4' && !svaretGjelderFristvarselet(s)) {
         const alle = etter334Ved(s, oppslag);
         if (alle) return alle.map((x) => ({ ...v, varsel: x.id }));
