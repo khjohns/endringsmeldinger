@@ -56,7 +56,10 @@ export function handlingsnoekler(k: Kommando, u: Utledning): Handlingsnoekkel[] 
     case 'foresporsel':
       return [{ type: 'sende_foresporsel', spor: k.spor }];
     case 'foresporselssvar':
-      return [{ type: 'svare_paa_foresporsel', gjelder: k.gjelder }];
+      return k.svarer_paa.map(({ element }) => ({
+        type: 'svare_paa_foresporsel',
+        gjelder: element,
+      }));
     case 'ingen_krav':
       return [{ type: 'ingen_krav', spor: k.spor }];
     case 'innlegg':

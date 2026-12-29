@@ -29,6 +29,7 @@ import {
   tilbud,
   utenFelt,
   laast,
+  somSvar,
 } from './brevsak.ts';
 
 const HODE: Brevhode = {
@@ -246,11 +247,16 @@ describe('«Svarer på» og «Gjelder» (BL-14, BL-20)', () => {
       type: 'brev',
       svar: [svar('frist', varselet, { varslet_i_tide: false }, {}, null)],
     });
-    const f = s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
+    const f = s.send('BH', {
+      type: 'foresporsel',
+      spor: 'frist',
+      hjemmel: '33.6.2',
+      gjelder: 'Forsinket levering av tegninger.',
+    });
     expect(viserTil(f)).toEqual([
       'Gjelder: Varsel om fristforlengelse i K201-KOE-017-02 av 3. oktober 2026',
     ]);
-    const krav = s.send('TE', FRISTKRAV_ETTER_VARSELET);
+    const krav = s.send('TE', somSvar(s, FRISTKRAV_ETTER_VARSELET));
     expect(viserTil(krav)).toEqual([
       expect.stringMatching(/^Svarer på: Forespørsel om spesifisert krav i K201-KOE-017-04 av /),
     ]);
@@ -260,17 +266,22 @@ describe('«Svarer på» og «Gjelder» (BL-14, BL-20)', () => {
     const s = medHodet();
     s.send('TE', PAABEROPELSE);
     s.send('TE', FRISTVARSEL);
-    const f = s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
-    const gjelder = (f.data.utsagn as Data[])[0]!.id;
+    const f = s.send('BH', {
+      type: 'foresporsel',
+      spor: 'frist',
+      hjemmel: '33.6.2',
+      gjelder: 'Forsinket levering av tegninger.',
+    });
+    const element = (f.data.utsagn as Data[])[0]!.id;
     const r = s.send('TE', {
       type: 'foresporselssvar',
-      gjelder,
+      svarer_paa: [{ hendelse: f.event_id, element, dato: '2026-10-04' }],
       utdypning: 'Gymsalen er fortsatt i bruk.',
     });
     expect(viserTil(r)).toEqual([
       'Svarer på: Forespørsel om spesifisert krav i K201-KOE-017-03 av 4. oktober 2026',
     ]);
-    expect(kildene(r)).toEqual([[{ dokument: f.event_id, element: gjelder }]]);
+    expect(kildene(r)).toEqual([[{ dokument: f.event_id, element }]]);
   });
 
   it('svaret på det selvstendige fristvarselet viser til varselet (VS-U146 punkt 16)', () => {

@@ -5,6 +5,7 @@ import { vederlagsvarsleneI, erKravetSelv } from '../spor/vederlag/format.ts';
  * til BL-27, står i `docs/design/prototyper/brevblankett.md`.
  */
 
+import { varselpunkt } from './varselendringer.ts';
 import type {
   Avsnitt,
   Blankett,
@@ -335,6 +336,28 @@ export function avvikIKildene(
   d: Dokument,
   tidligere: (id: Kilde['dokument']) => Dokument | LagtTil | undefined
 ): string | null {
+  // Kontroller valget mot det sendte brevet, også når påberopelsen selv er et av varslene.
+  for (const k of d.krav) {
+    if (k.spor !== 'forhold') continue;
+    const kilder = henvisningene((d.brevtekst ?? []).filter((a) => a.gjelder === k.id))
+      .map((l) => l.kilde)
+      .filter(({ dokument }) => {
+        const kilde = tidligere(dokument);
+        return kilde && 'innhold' in kilde;
+      });
+    let antall = 0;
+    for (const { id, henvisning: h } of k.varsler ?? []) {
+      if (!('dokument' in h)) continue;
+      antall++;
+      const kilde = tidligere(h.dokument);
+      const punkt = kilde && 'innhold' in kilde && varselpunkt(kilde, h.element ?? id);
+      if (!punkt) continue; // Selve varselpunktet kontrolleres i avvikIHenvisningene.
+      const element = punkt.nummer === null ? undefined : punkt.id;
+      if (!kilder.some((l) => l.dokument === h.dokument && l.element === element))
+        return 'påberopelsen og brevteksten viser til ulike dokumentpunkter';
+    }
+    if (kilder.length !== antall) return 'påberopelsen og brevteksten viser til ulike dokumenter';
+  }
   for (const h of henvisningene(d.brevtekst ?? [], d.blankettramme)) {
     const kilden = tidligere(h.kilde.dokument);
     if (!kilden) return `henvisningen «${h.tekst}» viser ikke til et tidligere brev i saken`;

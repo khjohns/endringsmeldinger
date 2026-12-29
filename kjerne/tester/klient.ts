@@ -23,6 +23,7 @@ import { regnUtSvar } from '../frosset/utregning.ts';
 import { type Svarvurdering } from '../frosset/byggeklosser.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
+import { foresporselsvalg } from '../utledning/foresporsler.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { varsleneMedKunnskapsdato } from '../spor/vederlag/kommando.ts';
@@ -861,14 +862,27 @@ export function kommandoFor(h: Handling, u: Utledning, regler: Regelsett, navn: 
     }
     case 'foresporsel':
       // VS-U19.
-      return { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' };
-    case 'foresporselssvar':
-      // VS-U17, VS-U27. `gjelder` er utsagnets etikett, `<etikett>#foresporsel`.
+      return {
+        type: 'foresporsel',
+        spor: 'frist',
+        hjemmel: '33.6.2',
+        gjelder: 'Forsinket levering av tegninger.',
+      };
+    case 'foresporselssvar': {
+      // FM-27 og FM-41. Forløpet angir etiketten til hvert punkt TE svarer på.
+      const valg = foresporselsvalg(u);
+      if (!Array.isArray(h.svarer_paa)) throw new Error('Oppgi hvilke forespørsler TE svarer på.');
       return {
         type: 'foresporselssvar',
-        gjelder: navn.id(h.gjelder as string),
+        svarer_paa: h.svarer_paa.map((etikett: string) => {
+          const element = navn.id(etikett);
+          const f = valg.find((x) => x.valg.element === element);
+          if (!f) throw new Error(`Ukjent forespørsel i forløpet: ${etikett}`);
+          return f.valg;
+        }),
         utdypning: (h.utdypning as string | undefined) ?? 'Omfanget er ikke kjent ennå.',
       };
+    }
     case 'innlegg':
       // MM-U47 punkt 2: innlegget viser til brevet. Etiketten kan være brevet eller et krav, et svar
       // eller et utsagn i det, som i de andre handlingene.

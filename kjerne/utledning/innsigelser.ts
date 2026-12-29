@@ -4,6 +4,7 @@
  * varselet og det fristen regnes fra (`FRISTEN_REGNES_FRA`).
  */
 
+import { foresporsleneISvaret, vedFristkravet } from './foresporsler.ts';
 import { dokumenterI, registrertDato } from '../format/leser.ts';
 import type {
   InnsigelseFoer,
@@ -13,7 +14,6 @@ import type {
   UavklartFoer,
 } from '../frosset/standpunkt.ts';
 import { svaretGjelderFristvarselet } from '../spor/frist/format.ts';
-import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import { varsleneForForholdssvaret } from '../spor/forhold/utledning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { varseletVedKravposten, varsleneForKravpostene } from '../spor/vederlag/utledning.ts';
@@ -22,6 +22,7 @@ import {
   erKravpostvarselhjemmel,
   erStandpunktTilVarsel,
   type FoerstGitt,
+  type Foresporselshenvisning,
   type OppgittInnsigelse,
   type Standpunkt,
   type Innsigelseshjemmel,
@@ -192,10 +193,12 @@ const standpunktetTil = (s: Svar, v: Varselet) => {
     .find(
       (x) =>
         x.hjemmel === v.hjemmel &&
-        (x.gjelder === (v.post ?? v.varsel) ||
-          x.hjemmel === '32.2' ||
-          (x.hjemmel === '33.4' && !svaretGjelderFristvarselet(s)) ||
-          (x.hjemmel === '34.1.2' && !svaretGjelderEtVarsel(s)))
+        (x.hjemmel === '33.6.2'
+          ? x.art === 'rettidighet' && x.foresporsler?.some((h) => h.element === v.varsel)
+          : x.gjelder === (v.post ?? v.varsel) ||
+            x.hjemmel === '32.2' ||
+            (x.hjemmel === '33.4' && !svaretGjelderFristvarselet(s)) ||
+            (x.hjemmel === '34.1.2' && !svaretGjelderEtVarsel(s)))
     );
   if (
     v.hjemmel === '34.1.2' &&
@@ -342,6 +345,9 @@ function detSomErSagt(
     const forSent = varslene.filter((v) => standpunktetTil(svaret.s, v)?.iTide === false);
     const nye = varslene.flatMap((v) => uttalelsen(p, svaret, v, sagt, forSent) ?? []);
     const foer = sagt
+      // VS-U146 nr. 12. Et nytt svar på kravet erstatter også tidligere innsigelser
+      // mot forespørsler som ikke er med videre. Et eget varselsvar gjør ikke det.
+      .filter((x) => x.hjemmel !== '33.6.2' || svaretGjelderFristvarselet(svaret.s))
       .filter((x) => !nye.some((ny) => erstatter(ny, x)))
       .map((x): Uttalelsen => {
         const frafalt = nye.some((ny) => erGittOpp(x, ny));
@@ -547,7 +553,8 @@ function varsleneSvaretGjelder(
   p: Utledning,
   spor: Spor,
   krav: Krav | null,
-  alene: LestVarsel | undefined
+  alene: LestVarsel | undefined,
+  valgte?: Foresporselshenvisning[]
 ): Samlet[] {
   const varselet = (hjemmel: Innsigelseshjemmel, varsel?: string, andre?: string[]): Samlet[] =>
     varsel === undefined ? [] : [{ post: null, hjemmel, varsel, andre }];
@@ -566,7 +573,9 @@ function varsleneSvaretGjelder(
           foerste?.id ?? varseletFoerBrevet(p, '33.4'),
           alle.filter((v) => v !== foerste).map((v) => v.id)
         ),
-        ...varselet('33.6.2', foresporselForFristsvar(p)?.gjelder ?? undefined),
+        ...(krav
+          ? (valgte ?? vedFristkravet(p, krav)).flatMap((h) => varselet('33.6.2', h.element))
+          : []),
         ...varselet('33.6.1', krav?.id),
       ];
     }
@@ -609,12 +618,12 @@ const deAndreVarslene = (v: Varselet, krav: Krav | null): string[] =>
         .map((x) => x.id);
 
 /** Det som er sagt i sporet, og vurderingen av hvert varsel et nytt svar tar stilling til. */
-function lest(p: Utledning, spor: Spor, gjelder?: string) {
+function lest(p: Utledning, spor: Spor, gjelder?: string, valgte?: Foresporselshenvisning[]) {
   const sagt = detSomErSagt(p, spor);
   const krav = kravetSvaretGjelder(p, spor, gjelder);
   const alene =
     gjelder === undefined || gjelder === krav?.id ? undefined : varseletForSeg(p, spor, gjelder);
-  const iSvaret = varsleneSvaretGjelder(p, spor, krav, alene);
+  const iSvaret = varsleneSvaretGjelder(p, spor, krav, alene, valgte);
   const vurder = ({ andre, ...foerste }: Samlet, trengs: boolean) => {
     // En innsigelse mot et av de andre varslene står også ved et samlet svar.
     const flere = (andre ?? deAndreVarslene(foerste, krav)).map((varsel) => ({
@@ -694,8 +703,13 @@ export function harHattInnsigelseMotVarselet(
 }
 
 /** Byggherrens innsigelser som står før brevet. */
-export const innsigelseneFoer = (p: Utledning, spor: Spor, gjelder?: string): InnsigelseFoer[] =>
-  lest(p, spor, gjelder).varslene.flatMap((v) =>
+export const innsigelseneFoer = (
+  p: Utledning,
+  spor: Spor,
+  gjelder?: string,
+  valgte?: Foresporselshenvisning[]
+): InnsigelseFoer[] =>
+  lest(p, spor, gjelder, valgte).varslene.flatMap((v) =>
     v.vurdert?.utfall === 'staar' ? [innsigelsen(v, v.vurdert.innsigelsen)] : []
   );
 
@@ -766,6 +780,15 @@ function innsigelseneFraFoer(
       ? { dokument: s.dokument, sendt: dag, mener: x.mener ?? 'for_sent' }
       : undefined;
   };
+  const motBrevet = (gjort: Uttalelsen) => {
+    if (gjort.mot === gjort.post) return null;
+    if (gjort.hjemmel === '33.6.2') {
+      return (
+        foresporsleneISvaret(gjort.foerst.s)?.find((h) => h.element === gjort.mot)?.hendelse ?? null
+      );
+    }
+    return p.elementer[gjort.mot].hendelse;
+  };
   const vist = (
     v: Varselet & { gjelder: string },
     gjort: Uttalelsen,
@@ -783,7 +806,7 @@ function innsigelseneFraFoer(
           ? 'gjelder_ikke'
           : 'gir_opp',
     dag: gjort.gitt?.dato ?? gjort.foerst.dag,
-    motBrevet: gjort.mot === gjort.post ? null : p.elementer[gjort.mot].hendelse,
+    motBrevet: motBrevet(gjort),
     gjortGjeldendeFor: p.varsleneVedSvaret[gjort.foerst.s.id].flatMap((x) =>
       x.post !== null &&
       sammeVarsel(x, gjort) &&
@@ -793,7 +816,11 @@ function innsigelseneFraFoer(
     ),
     // Uten et varsel står kravposten i stedet (`varsleneForKravpostene`).
     annetVarsel:
-      gjort.varsel === v.varsel || v.varsel === v.post ? null : p.elementer[v.varsel].hendelse,
+      gjort.varsel === v.varsel || v.varsel === v.post
+        ? null
+        : v.hjemmel === '33.6.2'
+          ? p.spor.frist.foresporsler.find((f) => f.foresporsel === v.varsel)!.hendelse
+          : p.elementer[v.varsel].hendelse,
   });
   return varslene.flatMap((v) => {
     const her = medFristen(v);
@@ -985,7 +1012,7 @@ export const innsigelseneISporene = (
     forhold: iSporet('forhold'),
     vederlag: iSporet('vederlag'),
     frist: fristsvar.length
-      ? fristsvar.flatMap((s) => innsigelseneFoer(p, 'frist', s.gjelder))
+      ? fristsvar.flatMap((s) => innsigelseneFoer(p, 'frist', s.gjelder, foresporsleneISvaret(s)))
       : iSporet('frist'),
     uavklart: SPOR.flatMap((spor) => innsigelserBrevetKanSvarePaa(p, spor, gjelder(spor))),
   };

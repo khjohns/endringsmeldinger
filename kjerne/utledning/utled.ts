@@ -33,7 +33,7 @@ import {
 } from '../spor/vederlag/utledning.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import { svarplikt3412 } from '../frosset/byggeklosser.ts';
-import { svarPaaForesporsler } from '../spor/frist/frysing.ts';
+import { svarPaaForesporsler } from './foresporsler.ts';
 import {
   type Utfallshendelse,
   type Domenehendelse,
@@ -238,7 +238,6 @@ function utledSporene(
   const varsler: LestVarsel[] = [];
   const henvisninger: Henvisning[] = [];
   const henvisningerTilSvar: Utsagn<'henvisning_til_svar'>[] = [];
-  const foresporsler: Utsagn<'foresporsel'>[] = [];
   const korrigeringer: Utsagn<'korrigering'>[] = [];
   const kunnskapsdatoer: Utsagn<'kunnskapsdato'>[] = [];
   const dobbelt = new Set<string>();
@@ -282,7 +281,7 @@ function utledSporene(
       case 'varsel':
         return varsler.push(u);
       case 'foresporsel':
-        return foresporsler.push(u);
+        return;
       case 'korrigering':
         return korrigeringer.push(u);
       case 'kunnskapsdato':
@@ -449,7 +448,7 @@ function utledSporene(
   kontrollerSvarkjedene(spor, (id) => falt.get(id)?.utsagn, ugyldig);
   kontrollerAksepter(aksepter, alleSvar, bakover, ugyldig);
   kontrollerTrekk(trekk, alleKrav, spor, stod, ugyldig);
-  kontrollerHenvisningene(henvisninger, elementer, besvart, stod, ugyldig);
+  kontrollerHenvisningene(henvisninger, besvart, ugyldig);
   kontrollerHenvisningeneTilSvar(
     henvisningerTilSvar,
     alleKrav,
@@ -460,7 +459,6 @@ function utledSporene(
   );
   const saken: Saksutsagn = {
     dokumenter: journal.flatMap((h) => (h.art === 'dokument' ? [h.dokument] : [])),
-    foresporsler,
     henvisninger,
     elementer,
     alleKrav,
@@ -546,8 +544,21 @@ function utledSporene(
       const alle = post?.varsler?.filter((x) => x.hjemmel === v.hjemmel);
       return alle?.length ? alle.map((x) => ({ ...v, varsel: x.id })) : [v];
     };
+    const foresporsler = s.standpunkter.flatMap((p): VarseletVedSvaret[] =>
+      p.art === 'rettidighet' && p.hjemmel === '33.6.2'
+        ? (p.foresporsler ?? []).map((h) => ({
+            post: null,
+            hjemmel: '33.6.2',
+            varsel: h.element,
+            sendt: h.dato,
+            kilde: dokumenter.has(h.hendelse) ? 'brev' : 'dokument',
+            kunnskapsdato: null,
+          }))
+        : []
+    );
     const varslene = s.standpunkter
       .filter(erStandpunktTilVarsel)
+      .filter((p) => p.hjemmel !== '33.6.2')
       .filter((p) => !iKravpostene.some((v) => v.post === p.gjelder && v.hjemmel === p.hjemmel))
       .map((p) => {
         const post = poster.find((k) => k.id === p.gjelder);
@@ -573,7 +584,7 @@ function utledSporene(
       const [id] = etter3413;
       beregning.kunnskapsdato = datoer.get(id!)?.id ?? null;
     }
-    return vedSvaret;
+    return [...vedSvaret, ...foresporsler];
   };
   const varsleneVedSvaret = Object.fromEntries(
     [...svareneSomKontrolleres.values()].map((s) => [s.id, varsleneISvaret(s)])

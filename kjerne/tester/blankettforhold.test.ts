@@ -586,6 +586,7 @@ describe('forholdet i brevene om vederlaget og fristen', () => {
       type: 'foresporsel',
       spor: 'frist',
       hjemmel: '33.6.2',
+      gjelder: 'Forsinket levering av tegninger.',
     });
     expect(brevet(r)).toBe(
       '1 Forespørselen\n\nByggherren ber om dagene.\n\n2 Forbehold\n\nByggherren fastholder standpunktet i brev 2 av 3. oktober 2026 om at byggherren ikke har risikoen for forholdet. Forespørselen sendes for det tilfellet at innsigelsen ikke fører frem.'

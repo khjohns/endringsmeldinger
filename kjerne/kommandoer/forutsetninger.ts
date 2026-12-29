@@ -15,9 +15,8 @@ import { svaretSomKanGodtas } from '../utledning/gjeldende.ts';
 import { bortfalletISporet, paaberopelsenErTrukket } from '../utledning/bortfallet.ts';
 import { avsluttetAvTe } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
-import type { ForesporselOgSvar } from '../spor/frist/frysing.ts';
 import { FORUTSETNINGER_I_FRISTEN, hindrerSvaretPaaFristvarselet } from '../spor/frist/kommando.ts';
-import { avvis, ENDRINGSORDRE, SPOR, erKravspor } from '../typer.ts';
+import { avvis, ENDRINGSORDRE, erKravspor } from '../typer.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
 import {
   FORUTSETNINGER_I_VEDERLAGET,
@@ -129,19 +128,7 @@ function henvisning(h: Extract<Handlingsnoekkel, { gjelder: string }>, u: Utledn
     case 'svare_paa_foresporsel': {
       const sperren = sperret(u);
       if (sperren) return sperren;
-      // VS-U27: en forespørsel fra appen, i sporet som har den.
-      for (const spor of SPOR) {
-        const f = u.spor[spor].foresporsler.find((x) => x.foresporsel === h.gjelder);
-        if (!f) continue;
-        const foresporsel = forutsetningerI(spor).foresporsel;
-        if (!foresporsel)
-          throw new Error(`${spor} har en forespørsel, men ingen forutsetninger for den.`);
-        return foresporsel.svare(f);
-      }
-      return avvis(
-        'INGEN_FORESPORSEL',
-        'Begrunnelsen må gjelde en forespørsel etter punkt 33.6.2 fra byggherren.'
-      );
+      return forutsetningerI('frist').foresporsel!.svare(u, h.gjelder);
     }
     case 'korrigere':
       return korrigering(h.gjelder, u);
@@ -230,7 +217,7 @@ export interface Foresporselsforutsetninger {
   /** Det som hindrer byggherren i å sende forespørselen. */
   sende(u: Utledning): Avvisning | null;
   /** Det som hindrer TEs begrunnelse på forespørselen `f`. */
-  svare(f: ForesporselOgSvar): Avvisning | null;
+  svare(u: Utledning, id: string): Avvisning | null;
 }
 
 /** Forutsetningene i hvert spor. */

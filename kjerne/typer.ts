@@ -191,6 +191,7 @@ export type Standpunkt =
   | {
       id: string;
       art: 'rettidighet';
+      foresporsler?: Foresporselshenvisning[];
       gjelder: string;
       hjemmel: Hjemmel;
       iTide: boolean;
@@ -207,7 +208,13 @@ export type Standpunkt =
    * § 33.6.2 annet ledd, VS-U95: byggherren gjør gjeldende at TEs begrunnelse `gjelder` ikke er et
    * svar etter annet ledd. Står i stedet for rettidigheten etter § 33.6.2 og har ingen virkning.
    */
-  | { id: string; art: 'ikke_svar'; gjelder: string; hjemmel: '33.6.2' }
+  | {
+      id: string;
+      art: 'ikke_svar';
+      gjelder: string;
+      hjemmel: '33.6.2';
+      foresporsler: Foresporselshenvisning[];
+    }
   /** «Frafalt» gjelder pålegget (§ 32.3 c), ikke TEs krav. */
   | { id: string; art: 'forhold'; resultat: Forholdsresultat }
   /**
@@ -365,12 +372,12 @@ export type Utsagn =
       utfall?: Brevutfall;
     }
   /** § 33.6.2 første ledd (VS-U19): byggherren ber TE angi og begrunne antall dager. */
-  | { id: string; art: 'foresporsel'; hjemmel: '33.6.2' }
+  | { id: string; art: 'foresporsel'; hjemmel: '33.6.2'; gjelder: string }
   /**
    * § 33.6.2 annet ledd b (VS-U17, VS-U27): TE begrunner hvorfor grunnlaget for å beregne
    * kravet ikke foreligger. `gjelder` er forespørselen. Ikke en kravversjon; teksten står i brevteksten.
    */
-  | { id: string; art: 'foresporselssvar'; gjelder: string }
+  | { id: string; art: 'foresporselssvar'; svarer_paa: Foresporselshenvisning[] }
   /**
    * Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59): TE korrigerer sin opplysning
    * etter VS-U26 i et eget brev. `gjelder` er elementet med TEs siste opplysning, kravet eller
@@ -629,11 +636,6 @@ export interface Krav {
   dokument: string;
   /** Forrige kravversjon i sporet; `null` for den første. */
   erstatter: string | null;
-  /**
-   * Fristkravet: byggherrens forespørsel etter § 33.6.2 kravet svarer på (HF-U1, LV-U18 punkt 3).
-   * Satt når kravet sendes mens forespørselen fra løsningen er ubesvart.
-   */
-  gjelder?: string;
   /** Varslene påberopelsen bygger på, i det nye formatet (VS-U146, #3524). */
   varsler?: readonly VarselIPaaberopelsen[];
   innhold: Record<string, unknown>;
@@ -1074,6 +1076,8 @@ export interface HenvisningTilHendelse {
   element?: string;
   dato: string;
 }
+
+export type Foresporselshenvisning = HenvisningTilHendelse & { element: string };
 
 /**
  * Én ting en part har sagt i et dokument. Et brev kan vise til punktet med ID-en, som er den samme

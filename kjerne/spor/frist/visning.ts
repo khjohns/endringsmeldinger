@@ -21,12 +21,54 @@ import {
 } from './format.ts';
 import { fristenEtterForlengelsene, fristeneISporet, type Forlengelse } from './utledning.ts';
 import type { Krav, Sakskode } from '../../typer.ts';
-import { erUbesvart } from './frysing.ts';
+import { OM_FORESPORSELEN } from './ordlyd.ts';
+import { kalenderdag } from '../../format/leser.ts';
+
+/** VS-U161. Bare hovedbrevets kvittering fra prosjekthotellet. */
+export type Leveringskvittering = { event_id: string; levert: string | null };
+
+// Et senere krav kan være svar uten at TE har valgt å knytte det til brevet (VS-U163 nr. 4).
+const venterPaaDagene = (f: Utledning['spor']['frist']['foresporsler'][number]) =>
+  f.kilde === 'sendt_herfra' && !f.svar && !f.etterfoelgendeKrav.length;
+
+export function foresporsleneIVisningen(
+  u: Utledning,
+  kvitteringer: readonly Leveringskvittering[]
+) {
+  return slikDenVises(u).spor.frist.foresporsler.map((f) => {
+    const dokument =
+      f.kilde === 'dokument' ? u.dokumentene.find((d) => d.id === f.hendelse) : undefined;
+    const tidspunkt =
+      f.kilde === 'sendt_herfra' && kvitteringer.find((k) => k.event_id === f.hendelse)?.levert;
+    const levert = tidspunkt && kalenderdag(tidspunkt);
+    return {
+      ...f,
+      venterPaaDagene: venterPaaDagene(f),
+      ...(dokument
+        ? {
+            korrespondansetype: dokument.korrespondansetype,
+            gjelder:
+              dokument.innhold.find((p) => p.id === f.foresporsel)?.gjelder ?? dokument.beskrivelse,
+          }
+        : {}),
+      ...(levert ? { levert } : {}),
+      opplysninger: [
+        ...(dokument ? [OM_FORESPORSELEN.brev] : []),
+        ...(f.kravMedUkjentRekkefoelge ? [OM_FORESPORSELEN.sammeDag] : []),
+        ...(f.medKrav || (!f.svar && f.etterfoelgendeKrav.length)
+          ? [OM_FORESPORSELEN.medDager]
+          : f.svar
+            ? [OM_FORESPORSELEN.utenDager]
+            : []),
+      ],
+    };
+  });
+}
 
 export const VISNING_I_FRISTEN = {
   paaleggFrafalt: () => false,
   // § 33.6.2: til forespørselen er besvart.
-  kravetErEtterspurt: (u) => slikDenVises(u).spor.frist.foresporsler.some(erUbesvart),
+  kravetErEtterspurt: (u) => slikDenVises(u).spor.frist.foresporsler.some(venterPaaDagene),
   // Oppdragsgiver 22.10 (#1126): bare før kravet, som er varselet når sporet ikke har noe.
   varseletikett: (u) =>
     !slikDenVises(u).spor.frist.varsler['33.4'] && slikDenVises(u).spor.frist.krav.length === 0

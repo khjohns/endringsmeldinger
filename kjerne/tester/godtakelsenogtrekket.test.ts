@@ -471,7 +471,12 @@ describe('utfallet i godtakelsen og trekket (FM-77)', () => {
       const avvist = [
         s.avvist('TE', KRAVET.vederlag),
         s.avvist('TE', TREKKET),
-        s.avvist('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' }),
+        s.avvist('BH', {
+          type: 'foresporsel',
+          spor: 'frist',
+          hjemmel: '33.6.2',
+          gjelder: 'Forsinket levering av tegninger.',
+        }),
       ];
       return { u, visning: visning(s.u(), KJERNE.regler), avvist };
     };

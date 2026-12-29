@@ -3,13 +3,21 @@
  * (OV-U150 punkt 2, OV-U17, OV-U18, OV-U130 til OV-U134). Utfallet leser dem ikke.
  */
 
+import { registrertDato } from '../format/leser.ts';
+import {
+  kanViseTilForesporselen,
+  feilIForesporslene,
+  foresporsleneISvaret,
+} from './foresporsler.ts';
+import { punktnavn } from '../frosset/ordlyd.ts';
 import { vedleggsnoekkel } from '../format/vedlegg.ts';
-import { fristvarselpunkt, innholdIFristen } from '../spor/frist/format.ts';
+import { innholdIFristen } from '../spor/frist/format.ts';
 import { avvikIKildene } from '../format/blanketten.ts';
-import type { VarselMedSted } from '../format/varselendringer.ts';
+import { varselpunkt, type VarselMedSted } from '../format/varselendringer.ts';
 import {
   erFristvarsler,
   type Dokument,
+  type Foresporselshenvisning,
   type Domenehendelse,
   type LagtTil,
   type Part,
@@ -23,6 +31,12 @@ export const gjeldendeDokumenter = ({
   dokumentene,
 }: Pick<Utledning, 'dokumentene'>): DokumentISaken[] =>
   dokumentene.filter((d) => d.rettetAv === null);
+
+export function punktnavnIDokument(u: Utledning, dokument: string, varsel: string) {
+  const d = u.dokumentene.find((x) => x.id === dokument);
+  const punkt = d && varselpunkt(d, varsel);
+  return punkt ? punktnavn(punkt.nummer) : null;
+}
 
 /** Parten har sagt noe i dokumentet. */
 export const harSagtNoe = (d: Pick<LagtTil, 'innhold'>, part: Part): boolean =>
@@ -38,20 +52,55 @@ export function varseletIDokumentet(
 ): boolean {
   if (!d || !('innhold' in d)) return false;
   const kilde = henvisning.element ?? id;
-  if (hjemmel !== '33.4')
+  if (hjemmel !== '33.4' && hjemmel !== '32.2')
     return d.innhold.some((p) => p.varsel_id === kilde && p.avsender === 'TE');
-  const punkt = fristvarselpunkt(d, kilde);
+  const punkt = varselpunkt(d, kilde);
   if (!punkt) return false;
-  return punkt.hjemmel === '33.4' ? henvisning.element === undefined : id !== kilde;
+  return punkt.hjemmel === hjemmel ? henvisning.element === undefined : id !== kilde;
 }
 
-/** OV-U150 nr. 3. Samme fil bindes én gang. Bare kravbrevet kan ha egne vedlegg i tillegg. */
-export const fristvedlegg = (filer: Vedlegg[]) =>
-  new Map(filer.map((v) => [vedleggsnoekkel(v.vedlegg_id), v]));
+function foresporsleneIBrevet(d: Dokument): Foresporselshenvisning[][] {
+  return [
+    ...d.utsagn.flatMap((x) => (x.art === 'foresporselssvar' ? [x.svarer_paa] : [])),
+    ...d.krav.flatMap((k) => (k.spor === 'frist' ? [innholdIFristen(k).svarer_paa] : [])),
+    ...d.svar.flatMap((s) => {
+      const valg = foresporsleneISvaret(s);
+      return valg ? [valg] : [];
+    }),
+  ];
+}
+
+const iKortbrevet = (d: Dokument) =>
+  d.utsagn.flatMap((x) => (x.art === 'viser_til_varsel' && erFristvarsler(x.til) ? x.til : []));
+
+const varsleneIKravene = (d: Dokument) =>
+  d.krav.flatMap<VarselMedSted>((k) =>
+    k.spor === 'frist' ? innholdIFristen(k).viser_til : (k.varsler ?? [])
+  );
+
+/** OV-U150 nr. 3. De samme henvisningene bestemmer filene ved sending og gjenlesing. */
+function kildefilene(d: Dokument, finn: (id: string) => LagtTil | undefined) {
+  const varsler = [...varsleneIKravene(d), ...iKortbrevet(d)];
+  const dokumenter = new Set([
+    ...varsler.flatMap(({ henvisning: h }) => ('dokument' in h ? [h.dokument] : [])),
+    ...foresporsleneIBrevet(d).flatMap((valg) => valg.map((h) => h.hendelse)),
+  ]);
+  return [...dokumenter].flatMap((id) => finn(id)?.dokumentasjon ?? []);
+}
+
+const etterId = (filer: Vedlegg[]) => new Map(filer.map((v) => [vedleggsnoekkel(v.vedlegg_id), v]));
+
+/** Velges en fil også manuelt, brukes filopplysningene fra dokumentet. */
+export function vedleggTilBrevet(d: Dokument, u: Utledning) {
+  const filer = kildefilene(d, (id) => u.dokumentene.find((x) => x.id === id));
+  return filer.length
+    ? Array.from(etterId([...d.dokumentasjon, ...filer]).values(), (fil) => ({ ...fil }))
+    : d.dokumentasjon;
+}
 
 function riktigeVedlegg(kilder: Vedlegg[], bundne: Vedlegg[], kort: boolean) {
-  const kreves = fristvedlegg(kilder);
-  const vedlagt = fristvedlegg(bundne);
+  const kreves = etterId(kilder);
+  const vedlagt = etterId(bundne);
   if (vedlagt.size !== bundne.length || (kort && kreves.size !== vedlagt.size)) return false;
   for (const [id, fil] of kreves) {
     const v = vedlagt.get(id);
@@ -70,8 +119,9 @@ export function avvikIHenvisningene(
 ): Utledning['begrensninger'] {
   const foer = new Map<string, Dokument | LagtTil>();
   const rettet = new Set<string>();
-  const brukteFristvarsler = new Map<string, string>();
+  const brukte = { '32.2': new Map<string, string>(), '33.4': new Map<string, string>() };
   const dokumentpunkter = new Set<string>();
+  const brukteForesporsler = new Map<string, string>();
   const feil: Utledning['begrensninger'] = [];
   for (const h of journal) {
     if (h.art === 'ikke_i_saken') rettet.add(h.retter);
@@ -81,34 +131,52 @@ export function avvikIHenvisningene(
       if (h.lagtTil.retter) rettet.add(h.lagtTil.retter);
     }
     if (h.art !== 'dokument') continue;
+    for (const valg of foresporsleneIBrevet(h.dokument)) {
+      if (!valg.length) continue;
+      const grunn = feilIForesporslene(
+        valg,
+        (id, element) =>
+          kanViseTilForesporselen(
+            rettet.has(id),
+            h.dokument.avsender === 'BH',
+            brukteForesporsler.get(element) === id
+          )
+            ? foer.get(id)
+            : undefined,
+        registrertDato(h.dokument)
+      );
+      if (grunn) feil.push({ hendelse: h.id, grunn });
+      else for (const f of valg) brukteForesporsler.set(f.element, f.hendelse);
+    }
     const avvik = avvikIKildene(h.dokument, (id) => foer.get(id));
     if (avvik) feil.push({ hendelse: h.id, grunn: avvik });
-    const tillegg = h.dokument.utsagn.flatMap((x) =>
-      x.art === 'viser_til_varsel' && erFristvarsler(x.til) ? x.til : []
-    );
-    const filer: Vedlegg[] = [];
+    const tillegg = iKortbrevet(h.dokument);
+    const filer = kildefilene(h.dokument, (id) => {
+      const d = foer.get(id);
+      return d && 'innhold' in d ? d : undefined;
+    });
     const bytter = h.dokument.utsagn.flatMap((x) => (x.art === 'bytte_av_varsel' ? x.til : []));
     for (const v of [
-      ...h.dokument.krav.flatMap((k) => k.varsler ?? []),
-      ...h.dokument.krav.flatMap((k) => (k.spor === 'frist' ? innholdIFristen(k).viser_til : [])),
+      ...varsleneIKravene(h.dokument),
       ...tillegg,
       ...bytter,
       ...vederlagsvarsleneI(h.dokument),
     ]) {
       if (!('dokument' in v.henvisning)) continue;
       const dokument = foer.get(v.henvisning.dokument);
-      if (v.hjemmel === '33.4') {
+      if (v.hjemmel === '33.4' || v.hjemmel === '32.2') {
+        const varsler = brukte[v.hjemmel];
+        const hva = v.hjemmel === '33.4' ? 'fristvarselet' : 'varselet etter punkt 32.2';
         const punkt = v.henvisning.element ?? v.id;
-        const kjent = brukteFristvarsler.get(punkt);
+        const kjent = varsler.get(punkt);
         if ((kjent && kjent !== v.id) || (v.henvisning.element && dokumentpunkter.has(v.id)))
-          feil.push({ hendelse: h.id, grunn: 'fristvarselet har feil ID for dokumentpunktet' });
+          feil.push({ hendelse: h.id, grunn: `${hva} har feil ID for dokumentpunktet` });
         if (rettet.has(v.henvisning.dokument) && !kjent)
           feil.push({
             hendelse: h.id,
-            grunn: 'fristvarselet viser for første gang til et rettet dokument',
+            grunn: `${hva} viser for første gang til et rettet dokument`,
           });
-        brukteFristvarsler.set(punkt, v.id);
-        if (dokument && 'innhold' in dokument) filer.push(...dokument.dokumentasjon);
+        varsler.set(punkt, v.id);
       }
       if (!varseletIDokumentet(v, dokument))
         feil.push({
@@ -122,7 +190,7 @@ export function avvikIHenvisningene(
     )
       feil.push({
         hendelse: h.id,
-        grunn: 'vedleggene til fristvarselet stemmer ikke med dokumentene',
+        grunn: 'vedleggene stemmer ikke med dokumentene brevet viser til',
       });
     for (const x of h.dokument.utsagn) {
       if (x.art === 'innlegg' && !foer.has(x.gjelder))

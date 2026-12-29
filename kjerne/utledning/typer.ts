@@ -4,7 +4,7 @@
  */
 
 import type { Subsidiaergrunn } from '../regler/forhold.ts';
-import type { ForesporselOgSvar } from '../spor/frist/frysing.ts';
+import type { ForesporselOgSvar } from './foresporsler.ts';
 import type {
   LagtTil,
   BestridtUtsagn,
@@ -353,7 +353,6 @@ export interface Sporskontroller {
 export interface Saksutsagn {
   /** Brevene i journalen, i rekkefølge. */
   dokumenter: readonly Dokument[];
-  foresporsler: readonly Utsagn<'foresporsel'>[];
   henvisninger: readonly Henvisning[];
   elementer: Record<string, Element>;
   /** Hvert krav i saken. */

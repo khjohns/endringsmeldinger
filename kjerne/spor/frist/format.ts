@@ -16,9 +16,8 @@ import {
   type Skjema,
   type Svarlesing,
 } from '../../format/skjema.ts';
-import { VARSELSPOR } from '../../typer.ts';
 import type {
-  LagtTil,
+  Foresporselshenvisning,
   VarselOmFristen,
   Fristrad,
   Fristutregning,
@@ -120,22 +119,6 @@ function fristIKravet(lagret: boolean): Skjema {
   };
 }
 
-/** VS-U146 nr. 8–9. TE kan velge et varsel gitt etter en annen bestemmelse.
- * Nummeret er plassen i hele dokumentet, også når noen punkter ikke er valgbare. */
-export function fristvarselpunkt(d: LagtTil, varsel: string) {
-  const i = d.innhold.findIndex((p) => p.varsel_id === varsel);
-  const p = d.innhold[i];
-  if (
-    !p ||
-    p.art !== 'varsel' ||
-    p.avsender !== 'TE' ||
-    !p.hjemmel ||
-    (p.spor !== undefined && p.spor !== VARSELSPOR[p.hjemmel])
-  )
-    return null;
-  return { id: p.id, hjemmel: p.hjemmel, nummer: d.innhold.length > 1 ? i + 1 : null };
-}
-
 const DOKUMENT = { dokument: ID, dato: KALENDERDAG };
 export const FRISTDOKUMENTVALG = objekt({ varsel: ID, ...DOKUMENT }, [
   'varsel',
@@ -161,6 +144,10 @@ const VARSEL_OM_FRISTEN = objekt(
   ['id', 'hjemmel', 'henvisning']
 );
 
+export const FORESPORSLER = liste(
+  objekt({ hendelse: ID, element: ID, dato: KALENDERDAG }, ['hendelse', 'element', 'dato'])
+);
+
 /**
  * Innholdet i fristkravet, lagret eller i kommandoen, etter `KRAVINNHOLD`. `trekker` er fristene
  * fra forrige versjon TE trekker (KA-U76).
@@ -174,14 +161,12 @@ export function fristinnhold(lagret: boolean): {
     properties: {
       frister: liste(fristIKravet(lagret)),
       trekker: liste(ID),
+      svarer_paa: FORESPORSLER,
       viser_til: liste(lagret ? VARSEL_OM_FRISTEN : FRISTVARSELVALG),
     },
     required: lagret ? ['frister', 'viser_til'] : ['frister'],
   };
 }
-
-/** HF-U1, LV-U18 punkt 3: forespørselen etter § 33.6.2 fristkravet svarer på. */
-export const RELASJON_I_FRISTKRAVET: Record<string, Skjema> = { gjelder: ID };
 
 /** Skjemaene for standpunktene i svaret på fristkravet, etter `STANDPUNKT`. */
 export const STANDPUNKT_I_FRISTEN: Record<
@@ -189,12 +174,15 @@ export const STANDPUNKT_I_FRISTEN: Record<
   Skjema
 > = {
   // VS-U95: `gjelder` er TEs begrunnelse etter § 33.6.2 annet ledd b.
-  ikke_svar: objekt({ ...artfelt('ikke_svar'), gjelder: ID, hjemmel: { const: '33.6.2' } }, [
-    'id',
-    'art',
-    'gjelder',
-    'hjemmel',
-  ]),
+  ikke_svar: objekt(
+    {
+      ...artfelt('ikke_svar'),
+      foresporsler: FORESPORSLER,
+      gjelder: ID,
+      hjemmel: { const: '33.6.2' },
+    },
+    ['foresporsler', 'id', 'art', 'gjelder', 'hjemmel']
+  ),
   hindring: objekt({ ...artfelt('hindring'), oppfylt: { type: 'boolean' } }, [
     'id',
     'art',
@@ -276,6 +264,7 @@ export interface FristIKravet {
 
 /** Fristkravet, etter `KRAVINNHOLD.frist`. */
 export interface Fristinnhold {
+  svarer_paa: Foresporselshenvisning[];
   viser_til: readonly VarselOmFristen[];
   frister: FristIKravet[];
   trekker: string[];
@@ -283,6 +272,7 @@ export interface Fristinnhold {
 
 /** Fristkravet i kravet. */
 export const innholdIFristen = (krav: Pick<Krav, 'innhold'>): Fristinnhold => ({
+  svarer_paa: (krav.innhold.svarer_paa as Foresporselshenvisning[] | undefined) ?? [],
   viser_til: krav.innhold.viser_til as Fristinnhold['viser_til'],
   frister: krav.innhold.frister as FristIKravet[],
   trekker: (krav.innhold.trekker as string[] | undefined) ?? [],
@@ -344,7 +334,13 @@ function standpunktIFristen(e: Data, utregning: Data, sti: string): Standpunkt |
   const id = e.id as string;
   switch (e.art) {
     case 'ikke_svar':
-      return { id, art: 'ikke_svar', gjelder: e.gjelder as string, hjemmel: '33.6.2' };
+      return {
+        id,
+        art: 'ikke_svar',
+        foresporsler: e.foresporsler as Foresporselshenvisning[],
+        gjelder: e.gjelder as string,
+        hjemmel: '33.6.2',
+      };
     case 'hindring':
       return { id, art: 'hindring', oppfylt: e.oppfylt as boolean };
     case 'spesifisering': {

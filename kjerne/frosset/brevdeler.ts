@@ -1,3 +1,4 @@
+import { svarPaaForesporsler } from '../utledning/foresporsler.ts';
 import { vederlagsvarsleneI, erKravetSelv } from '../spor/vederlag/format.ts';
 /**
  * Byggeklossene i brevteksten (#1783): journalen teksten slår opp i, saken før brevet, datoen
@@ -5,15 +6,13 @@ import { vederlagsvarsleneI, erKravetSelv } from '../spor/vederlag/format.ts';
  * og teksten i sporene (`kjerne/spor/<spor>/tekst.ts`) bygger på dem.
  */
 
-import { fristvarselpunkt } from '../spor/frist/format.ts';
-import { fristpunktnavn, FRISTKRAVETS_ORDLYD } from '../spor/frist/ordlyd.ts';
 import { partensTekster } from '../format/blanketten.ts';
-import { varseloppslag, varseloppslagVedSvaret } from '../format/varselendringer.ts';
+import { varselpunkt, varseloppslag, varseloppslagVedSvaret } from '../format/varselendringer.ts';
 import { erVarselsvar, kalenderdag } from '../format/leser.ts';
 import { forbeholdetGjelder, type Subsidiaergrunn } from '../regler/forhold.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { kroner } from './tekst.ts';
-import { datoMedOrd, KUNNSKAPSDATOEN, medEksMva, OMTALEN } from './ordlyd.ts';
+import { datoMedOrd, KUNNSKAPSDATOEN, medEksMva, OMTALEN, punktnavn } from './ordlyd.ts';
 import { erKravpostvarselhjemmel, erKravspor, erVarselhjemmel } from '../typer.ts';
 import type {
   BestridtUtsagn,
@@ -24,6 +23,7 @@ import type {
   Kravpost,
   VarselOmVederlaget,
   VarselOmFristen,
+  VarselIPaaberopelsen,
   Kravspor,
   Hjemmel,
   Sakskode,
@@ -163,6 +163,10 @@ export class Journalen {
   /** Dokumentet hvert element står i. */
   private readonly iDokument = new Map<string, Dokument>();
   readonly dokumenter: Dokument[] = [];
+  private spurt?: ReturnType<typeof svarPaaForesporsler>;
+  get foresporsler() {
+    return (this.spurt ??= svarPaaForesporsler(this.dokumenter));
+  }
   private readonly varslene = new Map<string | undefined, ReturnType<typeof varseloppslag>>();
   private readonly lagtTil = new Map<string, LagtTil>();
 
@@ -247,17 +251,22 @@ export class Journalen {
   }
 
   /** Samme punkt i krav, svar, kortbrev og retting. Blanketten lenker til punktets egen ID. */
-  fristvarselIDokument({ id, henvisning: h }: VarselOmFristen): Brevhenvisning {
+  varselIDokument({
+    id,
+    hjemmel,
+    henvisning: h,
+  }: VarselOmFristen | VarselIPaaberopelsen): Brevhenvisning {
     const d = 'dokument' in h && this.lagtTil.get(h.dokument);
-    const punkt = d && fristvarselpunkt(d, h.element ?? id);
-    if (!d || !punkt) throw new KanIkkeUttrykkes(`Ukjent fristvarsel i dokument: ${id}`);
+    const punkt = d && varselpunkt(d, h.element ?? id);
+    if (!d || !punkt) throw new KanIkkeUttrykkes(`Ukjent varsel i dokument: ${id}`);
     return {
       art: 'brevhenvisning',
-      tekst: FRISTKRAVETS_ORDLYD.punktIDokument(
-        fristpunktnavn(punkt.nummer),
-        this.brevet(d.id, h.dato)
-      ),
-      kilde: { dokument: d.id, element: punkt.id },
+      tekst: OMTALEN.punktIDokument(punktnavn(punkt.nummer), this.brevet(d.id, h.dato)),
+      // I ny sak har dokumentet ett punkt. Bare dokument-ID-en er kjent ved brevkontrollen.
+      kilde:
+        hjemmel === '32.2' && punkt.nummer === null
+          ? { dokument: d.id }
+          : { dokument: d.id, element: punkt.id },
     };
   }
 
@@ -392,7 +401,13 @@ export function innsigelsenFoer(
   const mulige = [
     ...saken.innsigelseneFoer[svaret.spor],
     ...saken.innsigelseneFoer.uavklart,
-  ].filter((x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel);
+  ].filter(
+    (x) =>
+      x.hjemmel === p.hjemmel &&
+      (p.art === 'rettidighet' && p.hjemmel === '33.6.2'
+        ? p.foresporsler?.some((h) => h.element === x.gjelder)
+        : x.gjelder === p.gjelder)
+  );
   return mulige[0];
 }
 

@@ -7,6 +7,8 @@
  * skrives.
  */
 
+import { FORESPORSLER } from '../spor/frist/format.ts';
+import type { Foresporselshenvisning } from '../typer.ts';
 import type { Bestrider } from './bestridelse.ts';
 import { KRAVFORM_I_VEDERLAGET, varselvalgeneI } from '../spor/vederlag/kommando.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
@@ -223,12 +225,12 @@ export type Kommando = (
   /** KA-U12: TE krever ikke noe i et spor som ikke er sendt. Avvises etter OV-U7 og OV-U99 punkt 2. */
   | { type: 'ingen_krav'; spor: Kravspor }
   /** § 33.6.2 første ledd (VS-U19): byggherren ber TE angi og begrunne antall dager. */
-  | { type: 'foresporsel'; spor: 'frist'; hjemmel: '33.6.2' }
+  | { type: 'foresporsel'; spor: 'frist'; hjemmel: '33.6.2'; gjelder: string }
   /**
    * § 33.6.2 annet ledd b (VS-U17, VS-U27): TE begrunner hvorfor grunnlaget for å beregne
-   * kravet ikke foreligger. `gjelder` er forespørselen, og begrunnelsen er utdypningen.
+   * kravet ikke foreligger. Brevet identifiserer hver forespørsel det svarer på (FM-27).
    */
-  | { type: 'foresporselssvar'; gjelder: string; utdypning: string }
+  | { type: 'foresporselssvar'; utdypning: string; svarer_paa: Foresporselshenvisning[] }
   /**
    * Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59): TE korrigerer sin opplysning
    * etter VS-U26 i et eget brev. `gjelder` er elementet med TEs siste opplysning, og datoen står
@@ -457,13 +459,19 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
       type: { const: 'foresporsel' },
       spor: { const: 'frist' },
       hjemmel: { const: '33.6.2' },
+      gjelder: { type: 'string', pattern: '\\S' },
       ...BREVFELT,
     },
-    ['type', 'spor', 'hjemmel']
+    ['type', 'spor', 'hjemmel', 'gjelder']
   ),
   foresporselssvar: objekt(
-    { type: { const: 'foresporselssvar' }, gjelder: ID, utdypning: TEKST, ...BREVFELT },
-    ['type', 'gjelder', 'utdypning']
+    {
+      type: { const: 'foresporselssvar' },
+      svarer_paa: FORESPORSLER,
+      utdypning: { type: 'string', pattern: '\\S' },
+      ...BREVFELT,
+    },
+    ['type', 'svarer_paa', 'utdypning']
   ),
   korrigering: objekt(
     {

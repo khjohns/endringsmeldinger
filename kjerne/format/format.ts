@@ -37,7 +37,7 @@ import {
 } from '../spor/forhold/format.ts';
 import {
   fristinnhold,
-  RELASJON_I_FRISTKRAVET,
+  FORESPORSLER,
   STANDPUNKT_I_FRISTEN,
   TILLATTE_STANDPUNKTER_I_FRISTEN,
   UTREGNINGSSKJEMA_I_FRISTEN,
@@ -127,7 +127,7 @@ export const KRAVINNHOLD: Record<
 const RELASJONER_I_KRAVET: Record<Spor, Record<string, Skjema>> = {
   forhold: VARSLER_I_PAABEROPELSEN,
   vederlag: {},
-  frist: RELASJON_I_FRISTKRAVET,
+  frist: {},
 };
 
 const sporfelt = (spor: Spor) => ({ id: ID, spor: { const: spor } });
@@ -154,6 +154,7 @@ export const STANDPUNKT: Record<Standpunktsart, Skjema> = {
       ...artfelt('rettidighet'),
       gjelder: ID,
       hjemmel: { enum: ['32.2', '33.4', '33.6.2', '34.1.2', '34.1.3', '34.3.3', '34.4'] },
+      foresporsler: FORESPORSLER,
       i_tide: { type: 'boolean' },
       // VS-U5, OV-U22: beløpet byggherren godkjenner for posten etter begrensningen etter § 34.1.3.
       begrenset_beloep: { type: 'number', minimum: 0 },
@@ -423,15 +424,18 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
     },
     ['id', 'art', 'gjelder', 'regelversjon']
   ),
-  foresporsel: objekt({ ...artfelt('foresporsel'), hjemmel: { const: '33.6.2' } }, [
+  foresporsel: objekt(
+    {
+      ...artfelt('foresporsel'),
+      hjemmel: { const: '33.6.2' },
+      gjelder: { type: 'string', pattern: '\\S' },
+    },
+    ['id', 'art', 'hjemmel', 'gjelder']
+  ),
+  foresporselssvar: objekt({ ...artfelt('foresporselssvar'), svarer_paa: FORESPORSLER }, [
     'id',
     'art',
-    'hjemmel',
-  ]),
-  foresporselssvar: objekt({ ...artfelt('foresporselssvar'), gjelder: ID }, [
-    'id',
-    'art',
-    'gjelder',
+    'svarer_paa',
   ]),
   // Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59): datoen står i samme felt som
   // i kravet, og korrigeringen har nøyaktig én av dem.

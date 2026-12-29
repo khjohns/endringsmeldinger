@@ -853,7 +853,14 @@ describe('vedleggene står i teksten (A4)', () => {
     })),
     krav: [],
     svar: [],
-    utsagn: [{ id: 'u', art: 'foresporsel', hjemmel: '33.6.2' }],
+    utsagn: [
+      {
+        id: 'u',
+        art: 'foresporsel',
+        hjemmel: '33.6.2',
+        gjelder: 'Forsinket levering av tegninger.',
+      },
+    ],
     brevtekst: null,
     brevtittel: null,
     brevhode: null,

@@ -6,7 +6,7 @@
 
 import { virkningeneISvaret } from '../frosset/byggeklosser.ts';
 import { enighetsgrunnlag } from '../frosset/standpunkt.ts';
-import type { ForesporselOgSvar } from '../spor/frist/frysing.ts';
+import type { ForesporselOgSvar } from './foresporsler.ts';
 import {
   erKravpostvarselhjemmel,
   type Krav,

@@ -312,7 +312,11 @@ export class Blankettbygger {
   ): Blankettledd[] | null {
     if (utelates(p, this.t)) return null;
     if (!p.iTide)
-      return standpunktsledd(...ORD.forSent(om, foer, foelgen, p.mener, this.mente(p, foer)));
+      return standpunktsledd(
+        ...ORD.forSent(om, foer, foelgen, p.mener, this.mente(p, foer), p.hjemmel === '33.6.2')
+      );
+    if (foer && p.hjemmel === '33.6.2')
+      return standpunktsledd(...ORD.girOpp(foer, om, post, this.mente(p, foer), true));
     if (foer && p.hjemmel === '33.4')
       return standpunktsledd(
         ...ORD.girOpp(foer, om, post, this.mente(p, foer)),

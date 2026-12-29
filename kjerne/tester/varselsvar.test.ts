@@ -653,7 +653,12 @@ describe('leseren kontrollerer svaret på varselet (MM-U2, VS-U79)', () => {
     ['kontrollsak: svaret gjelder varselet', false],
   ])('%s', (_, endret) => {
     const { s, varsel } = medVarsel('34.4');
-    s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
+    s.send('BH', {
+      type: 'foresporsel',
+      spor: 'frist',
+      hjemmel: '33.6.2',
+      gjelder: 'Forsinket levering av tegninger.',
+    });
     const foresporsel = s.u().spor.frist.foresporsler.at(-1)!.foresporsel;
     s.send('BH', brev(varsel, { varslet_i_tide: false }));
     const besvart = svarIRaden(s.journal.at(-1)!);

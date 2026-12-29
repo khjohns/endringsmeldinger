@@ -32,7 +32,6 @@ import {
 import { henvisningen } from '../spor/vederlag/kommando.ts';
 import { korrigertDato, SKRIVING_I_FORHOLDET, varselendringen } from '../spor/forhold/kommando.ts';
 import { fristhenvisningen, SKRIVING_I_FRISTEN } from '../spor/frist/kommando.ts';
-import { foresporselenKravetSvarerPaa } from '../spor/frist/utledning.ts';
 import type { Registrertfrist } from '../spor/frist/format.ts';
 import { frys, frysVederlag } from '../frosset/frysing.ts';
 import { INGEN_INNSIGELSER } from '../frosset/standpunkt.ts';
@@ -82,6 +81,7 @@ import {
   Uforstaatt,
 } from '../format/skjema.ts';
 import { utled, utledJournal } from '../sakstyper/register.ts';
+import { vedleggTilBrevet } from '../utledning/dokumentene.ts';
 import { utfalletIKravsporet } from '../utledning/kravsutfall.ts';
 import { harGodtattSvarPaaKravet } from '../utledning/aksepten.ts';
 import { svaretPaaForholdet } from '../utledning/gjeldende.ts';
@@ -351,7 +351,7 @@ export interface Sporsskriving {
     innhold: Data,
     u: Utledning,
     kontekst: Pick<Kontekst, 'nyId' | 'kontraktsfrister'>,
-    brevet: { id: string; dato: string; krav: string; bundne: Vedlegg[] }
+    brevet: { id: string; dato: string; krav: string }
   ): Data;
   /** Varslene kravet i brevet `brevet` bygger på, når kravet lagrer dem (VS-U146 punkt 9). */
   varsler?(
@@ -510,20 +510,15 @@ function dokument(
           utdypninger: k.utdypninger,
           forbehold: k.forbehold,
         });
-      // HF-U1, LV-U18 punkt 3: et krav om dager mens forespørselen etter § 33.6.2 er ubesvart,
-      // er svaret på den og viser til den (avgrensningen i #1567).
-      const foresporsel = k.spor === 'frist' ? foresporselenKravetSvarerPaa(u) : undefined;
       const data: Data = {
         krav: [
           {
             id,
             spor: k.spor,
             ...(forrige ? { erstatter: forrige.id } : {}),
-            ...(foresporsel ? { gjelder: foresporsel.foresporsel } : {}),
             ...iSporet(SKRIVING, k.spor).kravinnhold(k.innhold, u, kontekst, {
               ...brevet,
               krav: id,
-              bundne,
             }),
             ...iSporet(SKRIVING, k.spor).varsler?.(k, u, brevet, nyId, kjerne.regler),
           },
@@ -575,12 +570,14 @@ function dokument(
       return { utsagn: varselutsagn(k.varsler, nyId) };
     case 'foresporsel':
       // VS-U19: brevet er forespørselen, og datoen er serverens.
-      return { utsagn: [{ id: nyId(), art: 'foresporsel', hjemmel: k.hjemmel }] };
+      return {
+        utsagn: [{ id: nyId(), art: 'foresporsel', hjemmel: k.hjemmel, gjelder: k.gjelder }],
+      };
     case 'foresporselssvar': {
       // LV-U18 setning 2: TEs begrunnelse følger som utdypningen.
       const id = nyId();
       utdypninger.set(id, { utdypning: k.utdypning });
-      return { utsagn: [{ id, art: 'foresporselssvar', gjelder: k.gjelder }] };
+      return { utsagn: [{ id, art: 'foresporselssvar', svarer_paa: k.svarer_paa }] };
     }
     case 'korrigering': {
       // Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59): datoen i feltet kravet har.
@@ -600,8 +597,8 @@ function dokument(
       const id = nyId();
       if (k.utdypning !== undefined) utdypninger.set(id, { utdypning: k.utdypning });
       if (k.spor === 'frist') {
-        const utsagn = fristhenvisningen(k.til, u, bundne, nyId);
-        return { utsagn: [{ id, ...utsagn }], dokumentasjon: bundne };
+        const utsagn = fristhenvisningen(k.til, u, nyId);
+        return { utsagn: [{ id, ...utsagn }] };
       }
       return { utsagn: [{ id, ...henvisningen(k, u, nyId) }] };
     }
@@ -796,7 +793,7 @@ function skriv(
   if (bestridt && 'regel' in bestridt)
     return { godtatt: false, feil: 'REGELBRUDD', avvisning: bestridt };
   // LV-U14: brevet lagrer ID-en, filnavnet og summen fra mellomlageret.
-  const bundne: Vedlegg[] = [];
+  let bundne: Vedlegg[] = [];
   for (const id of vedleggI(k)) {
     const funnet = vedlegg.get(vedleggsnoekkel(id));
     if (!funnet)
@@ -874,8 +871,15 @@ function skriv(
   const rad = raden(data);
   let brevet: ReturnType<typeof brevtekstFor>;
   try {
+    const [lestRad] = lesJournal([rad], kjerne.leserformat);
+    if (lestRad.art !== 'dokument')
+      throw new Skrivefeil(
+        `Kjernen forstår ikke dokumentet den selv skriver: ${lestRad.art === 'ukjent' ? lestRad.grunn : lestRad.art}`
+      );
+    bundne = vedleggTilBrevet(lestRad.dokument, u);
+    if (bundne.length) data.dokumentasjon = bundne;
     brevet = brevtekstFor(
-      rad,
+      { ...lestRad.dokument, dokumentasjon: bundne },
       lest,
       u,
       kjerne,
@@ -1204,7 +1208,7 @@ function trukket(u: Utledning, gjelder: string): Spor {
  * kommer som argumenter, så `frosset/` ikke når utledningen (A6).
  */
 function brevtekstFor(
-  rad: Journalrad,
+  dokument: Dokument,
   lest: ReturnType<typeof lesJournal>,
   u: Utledning,
   kjerne: Kjerne,
@@ -1221,12 +1225,7 @@ function brevtekstFor(
   deresRef: string[];
   blankett: BlankettensDeler | null;
 } {
-  const [lestRad] = lesJournal([rad], kjerne.leserformat);
-  if (lestRad.art !== 'dokument')
-    throw new Skrivefeil(
-      `Kjernen forstår ikke dokumentet den selv skriver: ${lestRad.art === 'ukjent' ? lestRad.grunn : lestRad.art}`
-    );
-  const ny = { dokument: oversettSvarene(lestRad.dokument, u, kjerne.regler) };
+  const ny = { dokument: oversettSvarene(dokument, u, kjerne.regler) };
   const sak = lest.find((h) => h.art === 'sak');
   if (sak?.art !== 'sak') throw new Skrivefeil('Saken har ingen tittel å sette i brevteksten.');
   try {

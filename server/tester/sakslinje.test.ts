@@ -715,7 +715,12 @@ describe('linja i sakslisten (#1022)', () => {
     expect(varslet.vederlag.har_varsel, 'kontrollsak: sporet uten varsel').toBe(false);
 
     const etterspurt = linje(varsel, (sak) =>
-      sak.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' })
+      sak.send('BH', {
+        type: 'foresporsel',
+        spor: 'frist',
+        hjemmel: '33.6.2',
+        gjelder: 'Dagene for forsinkede tegninger.',
+      })
     );
     expect(etterspurt.frist).toMatchObject({
       betegnelse: 'spesifisert_krav_etterspurt',

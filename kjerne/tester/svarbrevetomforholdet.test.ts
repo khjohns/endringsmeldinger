@@ -164,7 +164,14 @@ describe('innsigelsen etter punkt 32.2 i svarbrevet (VS-U146 punkt 14)', () => {
     const s = paaberopt(innhold);
     besvar(s, 'godkjent', mener);
     s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
-    const brevet = tekst(s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' }));
+    const brevet = tekst(
+      s.send('BH', {
+        type: 'foresporsel',
+        spor: 'frist',
+        hjemmel: '33.6.2',
+        gjelder: 'Forsinket levering av tegninger.',
+      })
+    );
     expect(brevet).toContain(
       `Byggherren fastholder innsigelsen i brev 2 av 3. oktober 2026 om at ${feil}`
     );

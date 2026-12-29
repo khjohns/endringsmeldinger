@@ -9,7 +9,7 @@ import { KONTROLLER_I_VEDERLAGET } from '../spor/vederlag/utledning.ts';
 import { KONTROLLER_I_FRISTEN } from '../spor/frist/utledning.ts';
 import { sammenfallStemmer } from '../frosset/standpunkt.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
-import type { ForesporselOgSvar } from '../spor/frist/frysing.ts';
+import { standpunktTilForesporslene, type ForesporselOgSvar } from './foresporsler.ts';
 import {
   type Dokument,
   erKravpostvarselhjemmel,
@@ -29,7 +29,6 @@ import {
 import { KONTROLLER_I_FORHOLDET } from '../spor/forhold/utledning.ts';
 import type {
   Bakover,
-  Element,
   FaltFoer,
   Henvisning,
   LestVarsel,
@@ -253,29 +252,36 @@ function kontrollerStandpunktet(
   // HF-U1, VS-U4: spesifiseringen gjelder kravversjonen svaret gjelder.
   if (p.art === 'spesifisering' && p.gjelder !== s.gjelder)
     ugyldig(s.id, 'spesifiseringen viser ikke til kravet svaret gjelder');
-  // VS-U95: begrunnelsen før svaret, og svaret på den første kravversjonen.
-  if (
-    p.art === 'ikke_svar' &&
-    (!besvart.some((f) => f.svar === p.gjelder && !f.medKrav) ||
-      !bakover(s.id, p.gjelder) ||
-      spor.frist.krav.find((k) => k.id === s.gjelder)?.erstatter !== null)
-  )
-    ugyldig(
-      s.id,
-      'standpunktet om at begrunnelsen ikke er et svar, viser ikke til en begrunnelse etter § 33.6.2 annet ledd b før svaret på det første fristkravet'
+  if ((p.art === 'rettidighet' || p.art === 'ikke_svar') && p.hjemmel === '33.6.2') {
+    const valg = p.foresporsler ?? [];
+    const relasjon = standpunktTilForesporslene(valg, besvart, s.gjelder, (id) =>
+      medBortfalt(s.id, id)
     );
-  if (p.art !== 'rettidighet') return;
-  // VS-U17, VS-U29: rettidigheten av svaret på en forespørsel gjelder kravet eller begrunnelsen som svarte.
-  if (p.hjemmel === '33.6.2') {
-    // Kravet som svarte, kan være trukket: innsigelsen gjelder svaret på forespørselen (VS-U88 punkt 9).
-    const svarte = besvart.some((f) => f.svar === p.gjelder && bakover(s.id, f.foresporsel));
-    if (!svarte || !medBortfalt(s.id, p.gjelder))
+    const fantes = valg.every((h) =>
+      besvart.some(
+        (f) =>
+          f.foresporsel === h.element && (f.kilde === 'dokument' || bakover(s.id, f.foresporsel))
+      )
+    );
+    if (p.art === 'ikke_svar') {
+      if (
+        !fantes ||
+        relasjon?.gjelder !== p.gjelder ||
+        relasjon.art !== 'begrunnelse' ||
+        !medBortfalt(s.id, s.gjelder)
+      )
+        ugyldig(
+          s.id,
+          'standpunktet om at begrunnelsen ikke er et svar, viser ikke til en begrunnelse etter § 33.6.2 annet ledd b før svaret på fristkravet'
+        );
+    } else if (!fantes || relasjon?.gjelder !== p.gjelder)
       ugyldig(
         s.id,
         'påberopelsen etter § 33.6.2 viser ikke til et svar på en forespørsel før svaret'
       );
     return;
   }
+  if (p.art !== 'rettidighet') return;
   // VS-U86 punkt 6 og 10: påberopelsen gjelder varselet `varseletFoerSvaret` gir, og en senere
   // versjon er ikke et nytt varsel. Et svar sendt før VS-U70 viser til det egne varselet,
   // og står med det (MM-U50). I svaret på kravet gjelder den etter § 34.1.3, § 34.3.3 og § 34.4
@@ -402,18 +408,17 @@ export function kontrollerTrekk(
  */
 export function kontrollerHenvisningene(
   henvisninger: readonly Henvisning[],
-  elementer: Record<string, Element>,
   besvart: readonly ForesporselOgSvar[],
-  bakover: Bakover,
   ugyldig: Ugyldig
 ): void {
   for (const x of henvisninger) {
     if (x.art === 'innlegg') continue;
-    if (elementer[x.gjelder]?.art !== 'foresporsel' || !bakover(x.id, x.gjelder))
-      ugyldig(x.id, `${x.art} viser ikke til noe den kan gjelde før den`);
-    // Én begrunnelse per forespørsel, og ikke etter at et krav har svart.
-    else if (!besvart.some((f) => f.svar === x.id))
-      ugyldig(x.id, 'begrunnelsen svarer på en forespørsel som alt er besvart');
+    // avvikIHenvisningene kontrollerer kilde, avsender, dato og rekkefølge i journalen.
+    for (const h of x.svarer_paa) {
+      const f = besvart.find((f) => f.foresporsel === h.element);
+      if (f && f.svar !== x.id)
+        ugyldig(x.id, 'begrunnelsen svarer på en forespørsel som alt er besvart');
+    }
   }
 }
 

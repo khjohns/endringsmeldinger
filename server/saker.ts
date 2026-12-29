@@ -24,7 +24,7 @@ import {
   type Sakskode as Kjernesakskode,
 } from '../kjerne/typer.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
-import { visning } from '../kjerne/utledning/visning.ts';
+import { type Leveringskvittering, visning } from '../kjerne/utledning/visning.ts';
 import { sesjonskontekst, type Kontraktstilgang } from './autorisasjon.ts';
 import { UsikkertUtfall, UUID, type Kontekst, type Pool } from './datalag.ts';
 import { fast, kontraktInaktiv, lagret, ugyldig, feilsvar, ukjenteFelt } from './inngang.ts';
@@ -141,9 +141,13 @@ export function vekk(avh: Required<Avhengigheter>): void {
 }
 
 /** Visningen av journalen, med versjonen den er regnet fra. */
-function sakenSomVises(journal: Journalrad[], kjerne: Kjerne) {
+function sakenSomVises(
+  journal: Journalrad[],
+  kjerne: Kjerne,
+  oppdrag: readonly Leveringskvittering[]
+) {
   const u = utledJournal(journal, kjerne);
-  return { versjon: u.versjon, visning: visning(u, kjerne.regler) };
+  return { versjon: u.versjon, visning: visning(u, kjerne.regler, oppdrag) };
 }
 
 /** Statusen brevet leveres med, og om saken er åpen, etter den siste raden i `journal`. */
@@ -206,7 +210,7 @@ export async function sakssvar(
       brevhode,
       klokka_i_basen: klokkaIBasen,
       kan_foreslaa_sakskode: sakskode === null && kanForeslaaSakskode,
-      ...sakenSomVises(journal, avh.kjerne),
+      ...sakenSomVises(journal, avh.kjerne, oppdrag),
       journal: journal.map((r) => ({
         event_id: r.event_id,
         versjon: r.versjon,

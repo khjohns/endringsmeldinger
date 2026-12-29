@@ -18,7 +18,10 @@ export function varselendringstekst(
     if (!k) throw new KanIkkeUttrykkes(`${id} er ikke et varsel påberopelsen bygger på`);
     return k;
   };
-  const omtalt = (v: VarselMedSted) => j.brevet(stedet(v), v.henvisning.dato);
+  const omtalt = (v: VarselMedSted) =>
+    (v.hjemmel === '32.2' || v.hjemmel === '33.4') && 'dokument' in v.henvisning
+      ? j.varselIDokument(v).tekst
+      : j.brevet(stedet(v), v.henvisning.dato);
   const medArbeidet = (v: VarselMedSted) => {
     const omtale = VARSELENDRINGENES_ORDLYD.varselet(
       omtalt(v),
@@ -62,7 +65,7 @@ export function varselendringstekst(
   }
   const { varsel, oppgittI } = kjent(u.varsel);
   return VARSELENDRINGENES_ORDLYD.retting(
-    varsel.hjemmel === '33.4' ? j.fristvarselIDokument(varsel).tekst : omtalt(varsel),
+    omtalt(varsel),
     norskDato(u.til),
     j.brevet(oppgittI),
     norskDato(u.fra),

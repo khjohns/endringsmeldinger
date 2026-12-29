@@ -2,6 +2,7 @@ import { artfelt, ID, KALENDERDAG, liste, objekt, type Skjema } from './skjema.t
 import type {
   Dokument,
   Krav,
+  LagtTil,
   Kravpost,
   Kravpostvarsel,
   Svar,
@@ -16,10 +17,26 @@ import {
   innholdIVederlaget,
   type Vederlagsvarsel,
 } from '../spor/vederlag/format.ts';
-import { erFristvarsler } from '../typer.ts';
+import { erFristvarsler, VARSELSPOR } from '../typer.ts';
 import { FRISTVARSEL_I_DOKUMENT, innholdIFristen } from '../spor/frist/format.ts';
 export type VarselMedSted = VarselIPaaberopelsen | Vederlagsvarsel | VarselOmFristen;
 type Brevene = readonly Pick<Dokument, 'id' | 'krav' | 'utsagn'>[];
+
+/** VS-U146 nr. 8–9. TE kan velge et varsel gitt etter en annen bestemmelse.
+ * Nummeret er plassen i hele dokumentet, også når noen punkter ikke er valgbare. */
+export function varselpunkt(d: LagtTil, varsel: string) {
+  const i = d.innhold.findIndex((p) => p.varsel_id === varsel);
+  const p = d.innhold[i];
+  if (
+    !p ||
+    p.art !== 'varsel' ||
+    p.avsender !== 'TE' ||
+    !p.hjemmel ||
+    (p.spor !== undefined && p.spor !== VARSELSPOR[p.hjemmel])
+  )
+    return null;
+  return { id: p.id, hjemmel: p.hjemmel, nummer: d.innhold.length > 1 ? i + 1 : null };
+}
 
 export function varsleneEtter(
   krav: Pick<Krav, 'varsler'> & { id?: string },

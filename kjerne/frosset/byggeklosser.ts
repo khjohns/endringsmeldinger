@@ -19,7 +19,7 @@ import {
   type Utfall,
   type Virkning,
 } from '../typer.ts';
-import type { Foresporselsrelasjon } from '../spor/frist/frysing.ts';
+import type { Foresporselsrelasjon } from '../utledning/foresporsler.ts';
 import { kategori } from '../spor/forhold/format.ts';
 
 /** Det i et svar virkningene regnes av: sporet, standpunktene og serverens utregning. */
@@ -102,6 +102,8 @@ export interface Svarvurdering {
   frist_varsel_ok?: unknown;
   spesifisert_krav_ok?: unknown;
   foresporsel_svar_ok?: unknown;
+  mener_om_svaret?: unknown;
+  foresporsler?: unknown;
   begrunnelse_ikke_svar?: unknown;
   vilkar_oppfylt?: unknown;
   /** Vurderingen av dagene for hver frist i kravet (`Fristvurdering` i `spor/frist/frysing.ts`). */

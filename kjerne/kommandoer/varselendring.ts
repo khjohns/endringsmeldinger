@@ -1,4 +1,9 @@
-import { varselEtterKravet, varseloppslag, type VarselMedSted } from '../format/varselendringer.ts';
+import {
+  varselEtterKravet,
+  varseloppslag,
+  varselpunkt,
+  type VarselMedSted,
+} from '../format/varselendringer.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import {
   brukteVarsler,
@@ -17,10 +22,9 @@ import type { Utledning } from '../utledning/typer.ts';
 import type { Kommando, Varselvalg } from './kommando.ts';
 import { norskDato } from '../frosset/brevdeler.ts';
 import { registrertDato } from '../format/leser.ts';
-import { stedet } from '../spor/forhold/format.ts';
+import { varselkilden } from '../spor/forhold/format.ts';
 import {
   brevene,
-  kildeIDokument,
   varseletIBrevet,
   varsleneEtterDato,
   varsleneISaken,
@@ -42,8 +46,13 @@ export function valgtVarsel(
   const brukt = [...varsleneISaken(u).values()]
     .map((k) => k.varsel)
     .find((v) => v.id === id || v.henvisning.element === id);
-  const kilde = 'dokument' in valg ? kildeIDokument(u, valg, brukt?.henvisning.element) : null;
-  if (brukt && 'dokument' in valg && !varseletIDokumentet(brukt, kilde?.dokument))
+  const dokument =
+    'dokument' in valg ? u.dokumentene.find((d) => d.id === valg.dokument) : undefined;
+  if (
+    brukt &&
+    'dokument' in valg &&
+    (varselkilden(brukt) !== valg.varsel || !varseletIDokumentet(brukt, dokument))
+  )
     return IKKE_I_DOKUMENTET;
   if (brukt)
     return 'dokument' in valg && valg.dato !== brukt.henvisning.dato
@@ -61,8 +70,8 @@ export function valgtVarsel(
       'UKJENT_VARSEL',
       'Påberopelsen viser til noe som ikke er et varsel eller et krav fra totalentreprenøren i et tidligere brev i saken.'
     );
-  if (!kilde) return IKKE_I_DOKUMENTET;
-  const { punkt: punktet, dokument } = kilde;
+  const punktet = dokument && varselpunkt(dokument, valg.varsel);
+  if (!dokument || !punktet) return IKKE_I_DOKUMENTET;
   if (dokument.rettetAv !== null)
     return avvis('REGISTRERINGEN_ER_RETTET', 'Dokumentet er rettet. Vis til det siste.');
   const etter322 = punktet.hjemmel === '32.2';
@@ -83,7 +92,7 @@ const IKKE_I_DOKUMENTET = avvis(
 );
 
 export const harVarselet = (varslene: readonly VarselIPaaberopelsen[], v: VarselIPaaberopelsen) =>
-  varslene.some((x) => x.id === v.id || stedet(x) === stedet(v));
+  varslene.some((x) => x.id === v.id || varselkilden(x) === varselkilden(v));
 
 export const SAMME_STED = avvis(
   'SAMME_VARSEL',

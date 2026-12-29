@@ -4,30 +4,16 @@
  * `KONTROLLER`, #1783).
  */
 
-import { dokumenterI } from '../../format/leser.ts';
 import { forlengetFrist } from '../../regler/hverdager.ts';
-import type {
-  Bakover,
-  Element,
-  Henvisning,
-  Sporskontroller,
-  Ugyldig,
-  Utledning,
-  Utsagn,
-} from '../../utledning/typer.ts';
+import type { Sporskontroller, Utledning } from '../../utledning/typer.ts';
 import type { Krav, Endringsordrepost } from '../../typer.ts';
-import {
-  erUbesvart,
-  foresporselsrelasjon,
-  type ForesporselOgSvar,
-  type Foresporselsrelasjon,
-} from './frysing.ts';
+import { foresporselsrelasjon } from '../../utledning/foresporsler.ts';
 import { betegnelsen, innholdIFristen, utregningIFristen, type FristIKravet } from './format.ts';
 import { trekketStrider, utelattUtenTrekk } from '../poster/utledning.ts';
 
 /**
  * Kontrollene i fristen, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`: lesereglene
- * for forespørselen etter § 33.6.2 (`saken`) og versjonsregelen for fristene (`kravet`).
+ * for henvisningene etter § 33.6.2 (`saken`) og versjonsregelen for fristene (`kravet`).
  */
 export const KONTROLLER_I_FRISTEN = {
   kravet: (k, tidligere, andre) => fristeneStrider(innholdIFristen(k), tidligere, true, andre),
@@ -50,103 +36,27 @@ export const KONTROLLER_I_FRISTEN = {
   },
   leserDatoen: false,
   svaretKanGodtas: () => true,
-  saken: (s, bakover, stod, ugyldig) => {
-    // VS-U88 punkt 3: kravene om dager, også de som er falt bort.
-    const fristkrav: Krav[] = [];
-    for (const d of s.dokumenter) for (const k of d.krav) if (k.spor === 'frist') fristkrav.push(k);
-    kontrollerForesporslene(s.foresporsler, fristkrav, s.henvisninger, bakover, ugyldig);
-    kontrollerSvaretPaaForesporselen(
-      s.alleKrav,
-      fristkrav,
-      s.elementer,
-      s.besvart,
-      bakover,
-      stod,
-      ugyldig
-    );
+  saken: (s, _, stod, ugyldig) => {
+    for (const d of s.dokumenter)
+      for (const k of d.krav) {
+        if (k.spor !== 'frist') continue;
+        for (const h of innholdIFristen(k).svarer_paa) {
+          const f = s.besvart.find((f) => f.foresporsel === h.element);
+          if (!f || f.svar !== k.id || (f.kilde === 'sendt_herfra' && !stod(k.id, f.foresporsel)))
+            ugyldig(k.id, 'fristkravet viser ikke til en ubesvart forespørsel før kravet');
+        }
+      }
   },
 } satisfies Sporskontroller;
 
-/**
- * VS-U19, VS-U88 punkt 3: forespørselen sendes før TE har krevd dager, ikke etter TEs begrunnelse
- * (VS-U30), og høyst én gang fra appen (VS-U31).
- */
-function kontrollerForesporslene(
-  foresporsler: readonly Utsagn<'foresporsel'>[],
-  fristkrav: readonly Krav[],
-  henvisninger: readonly Henvisning[],
-  bakover: Bakover,
-  ugyldig: Ugyldig
-): void {
-  for (const f of foresporsler)
-    if (fristkrav.some((k) => bakover(f.id, k.id)))
-      ugyldig(f.id, 'forespørselen etter punkt 33.6.2 står etter et fristkrav');
-    else if (henvisninger.some((x) => x.art === 'foresporselssvar' && bakover(f.id, x.id)))
-      ugyldig(f.id, 'forespørselen etter punkt 33.6.2 står etter totalentreprenørens begrunnelse');
-    else if (f !== foresporsler[0])
-      ugyldig(f.id, 'saken har alt en forespørsel etter punkt 33.6.2 sendt herfra');
-}
+export const foresporselForFristsvar = foresporselsrelasjon;
 
-/**
- * HF-U1, LV-U18 punkt 3: fristkravet viser til forespørselen etter § 33.6.2 det svarer på, og
- * et krav om dager mens forespørselen er ubesvart, er svaret og viser til den
- * (avgrensningen i #1567).
- */
-function kontrollerSvaretPaaForesporselen(
-  alleKrav: ReadonlyMap<string, Krav>,
-  fristkrav: readonly Krav[],
-  elementer: Record<string, Element>,
-  besvart: readonly ForesporselOgSvar[],
-  bakover: Bakover,
-  stod: Bakover,
-  ugyldig: Ugyldig
-): void {
-  for (const k of alleKrav.values()) {
-    if (k.gjelder === undefined) continue;
-    if (elementer[k.gjelder]?.art !== 'foresporsel' || !stod(k.id, k.gjelder))
-      ugyldig(k.id, 'fristkravet viser ikke til en forespørsel etter punkt 33.6.2 før kravet');
-    else if (!besvart.some((f) => f.foresporsel === k.gjelder && f.svar === k.id))
-      ugyldig(k.id, 'fristkravet viser til en forespørsel etter punkt 33.6.2 som alt er besvart');
-  }
-  for (const k of fristkrav)
-    if (
-      k.gjelder === undefined &&
-      besvart.some((f) => stod(k.id, f.foresporsel) && (f.svar === null || !bakover(k.id, f.svar)))
-    )
-      ugyldig(k.id, 'fristkravet viser ikke til forespørselen etter punkt 33.6.2 det svarer på');
-}
-
-/** HF-U1, LV-U18 punkt 3: forespørselen et nytt fristkrav svarer på, den ubesvarte. */
-export function foresporselenKravetSvarerPaa(u: Utledning): ForesporselOgSvar | undefined {
-  return u.spor.frist.foresporsler.find(erUbesvart);
-}
-
-/**
- * Hvordan gjeldende fristkrav står til en forespørsel etter § 33.6.2, slik svaret leser det.
- * Etter TEs begrunnelse etter annet ledd b gjør byggherren gjeldende i svaret at begrunnelsen
- * kom for sent, med ett standpunkt etter § 33.6.2, og svaret på et senere fristkrav gjentar
- * påberopelsen eller gir den opp (VS-U88 punkt 8 og 9, VS-U89).
- */
-export const foresporselForFristsvar = (u: Utledning): Foresporselsrelasjon | null =>
-  foresporselsrelasjon(u.spor.frist.foresporsler);
-
-/**
- * VS-U95: svaret på fristkravet kan gjøre gjeldende at begrunnelsen etter § 33.6.2 annet ledd b
- * ikke er et svar etter annet ledd. Kravet er det første etter begrunnelsen. `krav` er
- * kravversjonen svaret gjelder, og uten den den gjeldende (D-7 i BF-49).
- */
+/** VS-U146, endringen av VS-U95. Standpunktet kan gis i hvert svar på et krav med dager. */
 export const begrunnelsenKanAvvisesSomSvar = (
   u: Utledning,
-  krav: Pick<Krav, 'erstatter'> | null = u.spor.frist.gjeldendeKrav
-): boolean => foresporselForFristsvar(u)?.art === 'begrunnelse' && krav?.erstatter === null;
-
-/**
- * VS-U19, VS-U88 punkt 3: TE har fremmet et krav om dager i et brev, som kontrollen av forespørselen i utledningen.
- */
-export function fristkravErFremmet(u: Utledning): boolean {
-  for (const d of dokumenterI(u.journal)) if (d.krav.some((k) => k.spor === 'frist')) return true;
-  return false;
-}
+  krav = u.spor.frist.gjeldendeKrav,
+  valg?: unknown
+): boolean => foresporselForFristsvar(u, valg, krav)?.art === 'begrunnelse';
 
 /**
  * FO-U1: byggherren har prinsipalt avslått dager for en frist i svaret på kravet som gjelder, også

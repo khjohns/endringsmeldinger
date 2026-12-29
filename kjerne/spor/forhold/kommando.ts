@@ -60,7 +60,7 @@ import {
 } from './format.ts';
 import { forholdsstandpunkter } from './frysing.ts';
 import {
-  muligeVarsler,
+  maaVelgeVarsel,
   sisteDatoopplysning,
   varseletForForholdssvaret,
   varsleneEtterDato,
@@ -209,10 +209,7 @@ function varsleneIPaaberopelsen(
   brevet: { id: string; dato: string },
   nyId: () => string
 ): VarselIPaaberopelsen[] | Avvisning {
-  if (
-    !valgene &&
-    (u.spor.forhold.gjeldendeKrav || muligeVarsler(u).some((v) => v.hjemmel === '32.2'))
-  )
+  if (!valgene && maaVelgeVarsel(u))
     return avvis(
       'VARSELVALGET_MANGLER',
       'Påberopelsen må si hvilket varsel etter punkt 32.2 den bygger på.'

@@ -564,6 +564,7 @@ describe('bare et svar om samme varsel frafaller innsigelsen (VS-U146 punkt 11, 
       type: 'foresporsel',
       spor: 'frist',
       hjemmel: '33.6.2',
+      gjelder: 'Forsinket levering av tegninger.',
     });
     expect(tekst(forespoerselen)).not.toContain('fastholder innsigelsen');
     const rad = besvar(s, forSent);

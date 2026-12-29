@@ -835,7 +835,12 @@ describe('innsigelsen mot varselet etter punkt 33.4 i skjemaet for svaret på kr
 });
 
 describe('forespørselen etter punkt 33.6.2 fastholder innsigelsen i svaret på varselet etter punkt 33.4 (VS-U96 punkt 34, LV-U84 punkt 18)', () => {
-  const foresporsel = { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' };
+  const foresporsel = {
+    type: 'foresporsel',
+    spor: 'frist',
+    hjemmel: '33.6.2',
+    gjelder: 'Forsinket levering av tegninger.',
+  };
 
   it('forespørselen sier at byggherren fastholder innsigelsen, med brevet den ble gjort gjeldende i', () => {
     const { s, varsel } = medVarselet();

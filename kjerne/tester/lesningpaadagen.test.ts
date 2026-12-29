@@ -14,7 +14,16 @@ import { UgyldigVurdering } from '../regler/feil.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import { innsigelseneFoer, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
-import { type Data, FRISTKRAV, INNLEGGET, medFristen, PAABEROPELSE, sak, svar } from './brevsak.ts';
+import {
+  type Data,
+  FRISTKRAV,
+  INNLEGGET,
+  medFristen,
+  PAABEROPELSE,
+  sak,
+  svar,
+  somSvar,
+} from './brevsak.ts';
 import { type Hendelse, innsigelseneEtterVedtakene, type Uttalelse } from './innsigelsesfasit.ts';
 import {
   gjeldende,
@@ -67,8 +76,8 @@ describe('tilfeldige forløp i alle sporene', () => {
     /** Den første påberopelsen, og varselet etter § 33.4: et eget brev eller det første fristkravet. */
     let paaberopelsen: string | null = null;
     let varselet: string | null = null;
-    const besvartForesporsel = () =>
-      s.u().spor.frist.foresporsler.find((f) => f.svar !== null) ?? null;
+    let vedKravet: string | undefined;
+    let valgtAvBH: string | undefined;
     /** Det første svaret på forespørselen, som er varselet etter § 33.6.2 (VS-U137 punkt 2). */
     const om3362 = (foresporsel: string) => ({
       hjemmel: '33.6.2' as const,
@@ -86,13 +95,10 @@ describe('tilfeldige forløp i alle sporene', () => {
       for (const spor of ['forhold', 'frist'] as const) {
         const krav = u.spor[spor].gjeldendeKrav?.id;
         if (!krav) continue;
-        // Fristen for dagene er den etter § 33.6.2 når kravet selv svarte på forespørselen (VS-U88 punkt 9).
-        const gjelder3361 = !besvartForesporsel()?.medKrav;
         const lest = [
           ...innsigelseneFoer(p, spor, krav).map((i) => ({ ...i, art: 'står' })),
           ...uavklarteInnsigelser(p, spor, krav).map((i) => ({ ...i, art: 'må ta stilling' })),
         ]
-          .filter((i) => i.hjemmel !== '33.6.1' || gjelder3361)
           .map((i) => `${i.hjemmel} ${i.art}, ${i.dokument}`)
           .sort();
         const fasit = iFasiten
@@ -184,6 +190,7 @@ describe('tilfeldige forløp i alle sporene', () => {
         // Et nytt krav kan ennå ikke vise til varselet før aksepten (#3347), og er selv et nytt varsel.
         for (const spor of ['frist', 'vederlag'] as const) leggTil({ art: 'trekk', spor });
         paaberopelsen = varselet = null;
+        valgtAvBH = undefined;
         return brev;
       },
       () => {
@@ -206,14 +213,30 @@ describe('tilfeldige forløp i alle sporene', () => {
         return brev;
       },
       () => {
+        const foresporsler = s.u().spor.frist.foresporsler;
+        const valgt = foresporsler.find((f) => !f.svar);
         const brev = send('TE', 'krav om fristforlengelse', {
           ...FRISTKRAV,
-          innhold: { frister: [{ navn: 'Sluttfristen', dager: 10 + n(20) }] },
+          innhold: {
+            frister: [{ navn: 'Sluttfristen', dager: 10 + n(20) }],
+            ...(valgt
+              ? {
+                  svarer_paa: [
+                    { hendelse: valgt.hendelse, element: valgt.foresporsel, dato: valgt.sendt },
+                  ],
+                }
+              : {}),
+          },
         });
         if (!brev) return null;
         const { id } = s.u().spor.frist.gjeldendeKrav!;
         varselet ??= id;
-        const besvart = besvartForesporsel();
+        // VS-U163 nr. 4–5. Et nytt svar b endrer ikke hvilken forespørsel BH har valgt.
+        const svarene = foresporsler.filter((f) => f.svar);
+        vedKravet =
+          valgt?.foresporsel ??
+          valgtAvBH ??
+          (svarene.length === 1 ? svarene[0].foresporsel : undefined);
         leggTil({
           art: 'krav',
           spor: 'frist',
@@ -221,8 +244,8 @@ describe('tilfeldige forløp i alle sporene', () => {
           poster: [],
           felles: [
             { hjemmel: '33.4', varsel: varselet },
-            ...(besvart ? [om3362(besvart.foresporsel)] : []),
-            ...(besvart?.medKrav ? [] : [{ hjemmel: '33.6.1' as const, varsel: id }]),
+            ...(vedKravet ? [om3362(vedKravet)] : []),
+            { hjemmel: '33.6.1' as const, varsel: id },
           ],
         });
         return brev;
@@ -240,13 +263,14 @@ describe('tilfeldige forløp i alle sporene', () => {
           type: 'foresporsel',
           spor: 'frist',
           hjemmel: '33.6.2',
+          gjelder: 'Forsinket levering av tegninger.',
         }),
       () => {
         const f = s.u().spor.frist.foresporsler.find((x) => x.svar === null);
         return f && n(2)
           ? send('TE', 'begrunnelse for å vente med kravet', {
               type: 'foresporselssvar',
-              gjelder: f.foresporsel,
+              svarer_paa: [{ hendelse: f.hendelse, element: f.foresporsel, dato: f.sendt }],
               utdypning: 'Dagene kan ikke beregnes ennå.',
             })
           : null;
@@ -271,13 +295,19 @@ describe('tilfeldige forløp i alle sporene', () => {
         const { gjeldendeKrav: krav, foresporsler } = s.u().spor.frist;
         if (!krav) return null;
         const [i334, i3362, i3361] = [n(2) === 0, n(2) === 0, n(2) === 0];
-        const besvart = foresporsler.find((f) => f.svar !== null);
+        const besvart = foresporsler.find((f) => f.foresporsel === vedKravet);
         const v = medFristen({
           frist_varsel_ok: i334,
-          ...(besvart ? { foresporsel_svar_ok: i3362 } : {}),
-          ...(besvart?.medKrav
-            ? {}
-            : { spesifisert_krav_ok: i3361, ...(i3361 ? {} : { dager_maatte_forstaa: 5 }) }),
+          ...(besvart
+            ? {
+                foresporsel_svar_ok: i3362,
+                foresporsler: [
+                  { hendelse: besvart.hendelse, element: besvart.foresporsel, dato: besvart.sendt },
+                ],
+              }
+            : {}),
+          spesifisert_krav_ok: i3361,
+          ...(i3361 ? {} : { dager_maatte_forstaa: 5 }),
           vilkar_oppfylt: true,
           dager: 8,
         });
@@ -289,7 +319,7 @@ describe('tilfeldige forløp i alle sporene', () => {
             {
               krav,
               paaberopelse: s.u().spor.forhold.gjeldendeKrav,
-              foresporsel: foresporselForFristsvar(s.u()),
+              foresporsel: foresporselForFristsvar(s.u(), v.foresporsler),
             },
             KJERNE.regler
           ) as Data;
@@ -303,12 +333,11 @@ describe('tilfeldige forløp i alle sporene', () => {
           svar: [svar('frist', krav.id, v, resultat)],
         });
         if (!brev) return null;
+        valgtAvBH = besvart?.foresporsel;
         svarer(brev, krav.id, [
           { hjemmel: '33.4', varsel: varselet, iTide: i334 },
           ...(besvart ? [{ ...om3362(besvart.foresporsel), iTide: i3362 }] : []),
-          ...(besvart?.medKrav
-            ? []
-            : [{ hjemmel: '33.6.1' as const, varsel: krav.id, iTide: i3361 }]),
+          { hjemmel: '33.6.1' as const, varsel: krav.id, iTide: i3361 },
         ]);
         return brev;
       },
@@ -402,18 +431,25 @@ describe('innsigelsen i svaret på fristkravet, når bare fristkravet trekkes', 
     'står innsigelsen om at %s som svarte på forespørselen, kom for sent, også mot et nytt krav (VS-U140, IM-52)',
     (svarteMed) => {
       const s = medFristkravet();
-      s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
-      if (svarteMed === 'begrunnelsen')
+      s.send('BH', {
+        type: 'foresporsel',
+        spor: 'frist',
+        hjemmel: '33.6.2',
+        gjelder: 'Forsinket levering av tegninger.',
+      });
+      if (svarteMed === 'begrunnelsen') {
+        const [f] = s.u().spor.frist.foresporsler;
         s.send('TE', {
           type: 'foresporselssvar',
-          gjelder: s.u().spor.frist.foresporsler[0].foresporsel,
+          svarer_paa: [{ hendelse: f.hendelse, element: f.foresporsel, dato: f.sendt }],
           utdypning: 'Dagene kan ikke beregnes ennå.',
         });
-      s.send('TE', fristkravet);
+      }
+      s.send('TE', svarteMed === 'kravet' ? somSvar(s, fristkravet) : fristkravet);
       const svaretMed = (iTide: boolean) =>
         svaret(s, {
           frist_varsel_ok: true,
-          ...(svarteMed === 'begrunnelsen' ? { spesifisert_krav_ok: true } : {}),
+          spesifisert_krav_ok: true,
           foresporsel_svar_ok: iTide,
           vilkar_oppfylt: true,
           dager: 20,

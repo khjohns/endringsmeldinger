@@ -17,6 +17,7 @@ import {
   type Handlingsnoekkel,
 } from './forutsetninger.ts';
 import type { Utledning } from '../utledning/typer.ts';
+import { foresporselsvalg } from '../utledning/foresporsler.ts';
 import { ENIGHETSVEI_I_FRISTEN } from '../spor/frist/kommando.ts';
 import { ENIGHETSVEI_I_VEDERLAGET, varsleneMedKunnskapsdato } from '../spor/vederlag/kommando.ts';
 import { kravpostvarsleneISaken, varsleneOmVederlaget } from '../spor/vederlag/utledning.ts';
@@ -77,8 +78,8 @@ export function kandidater(u: Utledning): Handlingsnoekkel[] {
     ...KRAVSPOR.flatMap((spor) => trukneKravSomVarsler(u, spor)),
   ])
     for (const type of ['svare', 'revidere'] as const) ut.push({ type, gjelder: v.id });
-  for (const [id, e] of Object.entries(u.elementer))
-    if (e.art === 'foresporsel') ut.push({ type: 'svare_paa_foresporsel', gjelder: id });
+  for (const { valg } of foresporselsvalg(u))
+    ut.push({ type: 'svare_paa_foresporsel', gjelder: valg.element });
   // Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59): korrigeringen viser til TEs
   // siste opplysning om datoen.
   for (const o of u.datoopplysninger) ut.push({ type: 'korrigere', gjelder: o.id });

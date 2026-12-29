@@ -39,6 +39,8 @@ import {
   fristenISakslisten,
   VISNING_I_FRISTEN,
   type FristenISakslisten,
+  foresporsleneIVisningen,
+  type Leveringskvittering,
 } from '../spor/frist/visning.ts';
 import { prinsipaltAvslaatteDager } from '../spor/frist/utledning.ts';
 import {
@@ -135,12 +137,14 @@ const STATUSTEKST: Record<Statuskode, string> = {
 /** Om hendelsen er sendt fra løsningen eller er et dokument en part har lagt til (OV-U150). */
 export type Kilde = 'sendt_herfra' | 'dokument';
 
+export type { Leveringskvittering };
 export interface Visning {
   /** MM-U22: saken har ingen samlet status utenom de fire tilfellene, og da er den `null`. */
   status: { kode: Statuskode; tekst: string } | null;
   spor: Record<
     Spor,
     {
+      foresporsler?: ReturnType<typeof foresporsleneIVisningen>;
       etiketter: string[];
       betegnelse: Betegnelse | null;
       /** OV-U62: dokumentene fra begge parter, vist ved kravet. */
@@ -795,7 +799,11 @@ function kilder(u: Utledning): Visning['journal'] {
   });
 }
 
-export function visning(u: Utledning, regler: Regelsett): Visning {
+export function visning(
+  u: Utledning,
+  regler: Regelsett,
+  kvitteringer: readonly Leveringskvittering[] = []
+): Visning {
   const sak = saksbetegnelse(u);
   const kode = sak && STATUS_FOR[sak];
   const journal = kilder(u);
@@ -812,6 +820,9 @@ export function visning(u: Utledning, regler: Regelsett): Visning {
         {
           etiketter: u.forstaatt ? etiketter(u, s, regler) : [],
           betegnelse: betegnelse(u, s),
+          ...(s === 'frist'
+            ? { foresporsler: u.forstaatt ? foresporsleneIVisningen(u, kvitteringer) : [] }
+            : {}),
           dokumenter: u.forstaatt ? dokumenteneVedKravet(u, s) : [],
           senkning: u.forstaatt ? senkningen(u, s) : null,
           enigheterOmEldreSvar: u.forstaatt ? enigheterOmEldreSvar(u, s) : [],

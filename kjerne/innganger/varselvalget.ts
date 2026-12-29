@@ -19,4 +19,6 @@ export {
   varslerSelv,
 } from '../spor/frist/kommando.ts';
 export { foerstSendt, sendteFristvarsler } from '../utledning/varslene.ts';
+export { punktnavnIDokument } from '../utledning/dokumentene.ts';
 export { varselEtterKravet } from '../format/varselendringer.ts';
+export { maaVelgeVarsel } from '../spor/forhold/utledning.ts';

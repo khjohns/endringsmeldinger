@@ -1,8 +1,7 @@
 /**
  * Frysingen av svaret på fristkravet: det svaret gir i dager, når det godkjenner hele kravet, og
  * serverens utregning og kontrollen av byggherrens vurderinger (B-13). `frosset/standpunkt.ts`
- * slår opp her gjennom `FRYSING`, og `frosset/utregning.ts` gjennom `UTREGNING` (#1783). Svaret
- * på forespørselen etter § 33.6.2 og hvordan fristkravene står til den, leses av journalen her.
+ * slår opp her gjennom `FRYSING`, og `frosset/utregning.ts` gjennom `UTREGNING` (#1783).
  */
 
 import {
@@ -33,9 +32,10 @@ import {
   utregningIFristen,
 } from './format.ts';
 import { HJEMMEL } from '../../format/format.ts';
-import { registrertDato, standpunkterISvaret } from '../../format/leser.ts';
+import { standpunkterISvaret } from '../../format/leser.ts';
 import { Uforstaatt, ukjenteFelt } from '../../format/skjema.ts';
-import type { Dokument, Krav, Standpunkt, Standpunktsvirkning, Utfall } from '../../typer.ts';
+import type { Foresporselsrelasjon } from '../../utledning/foresporsler.ts';
+import type { Krav, Standpunkt, Standpunktsvirkning, Utfall } from '../../typer.ts';
 
 /**
  * Det svaret gir i dager for hver frist (KA-U74): dagene i det første laget, som i utregningen
@@ -79,6 +79,8 @@ const FRISTVURDERINGER = new Set<string>([
   'frist_varsel_ok',
   'spesifisert_krav_ok',
   'foresporsel_svar_ok',
+  'foresporsler',
+  'mener_om_svaret',
   'begrunnelse_ikke_svar',
   'vilkar_oppfylt',
   'frister',
@@ -126,14 +128,13 @@ export function fristvurderinger(v: Svarvurdering, krav: Krav): Dagvurdering[] {
  */
 export const fristkravet = (
   krevd: number,
-  foresporsel: Foresporselsrelasjon | null,
-  foersteKrav = false
+  foresporsel: Foresporselsrelasjon | null
 ): Fristkrav => ({
   krevd_dager: krevd,
   varsel_type: 'spesifisert',
   er_svar_paa_foresporsel: foresporsel?.art === 'svar',
+  viser_til_foresporsel: foresporsel?.art === 'foresporsel',
   har_begrunnelse_etter_b: foresporsel?.art === 'begrunnelse',
-  er_foerste_krav: foersteKrav,
   // § 33.4 vurderes også når kravet svarer på forespørselen, som uten den.
   har_innsigelse_mot_varsel: true,
   har_tidligere_varsel_i_tide: false,
@@ -143,6 +144,7 @@ export const fristkravet = (
 export const vurderingenAvFristen = (v: Svarvurdering, f: Dagvurdering): Fristvurdering => ({
   frist_varsel_ok: v.frist_varsel_ok as boolean | undefined,
   spesifisert_krav_ok: v.spesifisert_krav_ok as boolean | undefined,
+  mener_om_svaret: v.mener_om_svaret,
   foresporsel_svar_ok: v.foresporsel_svar_ok as boolean | undefined,
   begrunnelse_ikke_svar: v.begrunnelse_ikke_svar as boolean | undefined,
   vilkar_oppfylt: v.vilkar_oppfylt as boolean | undefined,
@@ -192,10 +194,20 @@ export function standpunkterIFristen(
       gjelder: foresporsel.gjelder,
       hjemmel: '33.6.2',
       i_tide: v.foresporsel_svar_ok,
+      foresporsler: foresporsel.foresporsler,
+      ...(v.foresporsel_svar_ok === false && v.mener_om_svaret !== undefined
+        ? { mener: v.mener_om_svaret }
+        : {}),
     });
   // VS-U95: i stedet for rettidigheten, uten virkning.
   if (v.begrunnelse_ikke_svar === true && foresporsel?.art === 'begrunnelse')
-    ut.push({ id: nyId(), art: 'ikke_svar', gjelder: foresporsel.gjelder, hjemmel: '33.6.2' });
+    ut.push({
+      id: nyId(),
+      art: 'ikke_svar',
+      foresporsler: foresporsel.foresporsler,
+      gjelder: foresporsel.gjelder,
+      hjemmel: '33.6.2',
+    });
   if (typeof v.vilkar_oppfylt === 'boolean')
     ut.push({ id: nyId(), art: 'hindring', oppfylt: v.vilkar_oppfylt });
   const frister = fristvurderinger(v, krav);
@@ -282,10 +294,7 @@ function regnUtFrist(
   const krevd = innholdIFristen(krav).frister.map((f) => f.dager);
   const fristene = fristvurderinger(v, krav);
   fristene.forEach((f, i) => {
-    kontroller(
-      vurderingenAvFristen(v, f),
-      fristkravet(krevd[i]!, foresporsel, krav.erstatter === null)
-    );
+    kontroller(vurderingenAvFristen(v, f), fristkravet(krevd[i]!, foresporsel));
     dagerMaatteForstaa(v, f);
   });
   let n = 0;
@@ -324,70 +333,3 @@ export const SAMMENLIKNES_I_FRISTEN = [
   'frister.resultat',
   'frister.godkjent_dager',
 ];
-
-export interface ForesporselOgSvar {
-  foresporsel: string;
-  /** Elementet som svarte: et fristkrav (`medKrav`) eller TEs begrunnelse etter annet ledd b. */
-  svar: string | null;
-  medKrav: boolean;
-  /** Dagen forespørselen ble sendt. */
-  sendt: string;
-}
-
-/** Forespørselen venter på svar fra totalentreprenøren. */
-export const erUbesvart = (f: ForesporselOgSvar): boolean => f.svar === null;
-
-/**
- * § 33.6.2 (VS-U17, VS-U19, VS-U27): svaret på hver forespørsel. TEs begrunnelse etter annet
- * ledd b og fristkravet svarer på forespørselen de uttrykkelig viser til i `gjelder`, aldri
- * etter rekkefølgen i journalen (HF-U1, LV-U18 punkt 3). Gir forespørselen og elementet som
- * svarte, eller `null`.
- */
-export function svarPaaForesporsler(
-  dokumenter: Iterable<Pick<Dokument, 'id' | 'registrert' | 'krav' | 'utsagn'>>
-): ForesporselOgSvar[] {
-  const ut: ForesporselOgSvar[] = [];
-  const ubesvart = (gjelder: string | undefined) =>
-    ut.find((x) => x.foresporsel === gjelder && x.svar === null);
-  for (const d of dokumenter) {
-    for (const u of d.utsagn) {
-      if (u.art === 'foresporsel')
-        ut.push({
-          foresporsel: u.id,
-          svar: null,
-          medKrav: false,
-          sendt: registrertDato(d),
-        });
-      if (u.art === 'foresporselssvar') {
-        const f = ubesvart(u.gjelder);
-        if (f) f.svar = u.id;
-      }
-    }
-    for (const krav of d.krav) {
-      if (krav.spor !== 'frist') continue;
-      const f = ubesvart(krav.gjelder);
-      if (f) Object.assign(f, { svar: krav.id, medKrav: true });
-    }
-  }
-  return ut;
-}
-
-/**
- * Hvordan fristkravene står til en forespørsel etter § 33.6.2: kravet svarer på den
- * (fjerde ledd), eller TE har begrunnet etter annet ledd b før kravet, og § 33.6.1 gjelder
- * (femte ledd). `gjelder` er det rettidigheten etter § 33.6.2 gjelder: kravet eller begrunnelsen.
- */
-export type Foresporselsrelasjon =
-  | { art: 'svar'; gjelder: string }
-  | { art: 'begrunnelse'; gjelder: string };
-
-export function foresporselsrelasjon(
-  svar: readonly ForesporselOgSvar[]
-): Foresporselsrelasjon | null {
-  // Forespørselen kan bare sendes før det første fristkravet (VS-U19), så det er kravet som
-  // svarer. Senere kravversjoner står i samme forhold til forespørselen (VS-U20).
-  const krav = svar.find((s) => s.medKrav)?.svar;
-  if (krav) return { art: 'svar', gjelder: krav };
-  const begrunnelse = svar.filter((s) => s.svar !== null).at(-1)?.svar;
-  return begrunnelse ? { art: 'begrunnelse', gjelder: begrunnelse } : null;
-}

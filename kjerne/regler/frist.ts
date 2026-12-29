@@ -8,14 +8,9 @@ export interface Fristkrav {
   krevd_dager: number;
   varsel_type: Fristvarseltype | null;
   er_svar_paa_foresporsel: boolean;
-  /**
-   * § 33.6.2 femte ledd: TE har begrunnet etter annet ledd b før kravet, så § 33.6.1 gjelder.
-   * Svaret gjør gjeldende at begrunnelsen kom for sent, gjentar påberopelsen eller gir den opp
-   * (VS-U88 punkt 8 og 9).
-   */
+  viser_til_foresporsel?: boolean;
+  /** VS-U146 punkt 12. Standpunktet gjelder en begrunnelse etter bokstav b. */
   har_begrunnelse_etter_b?: boolean;
-  /** Kravet er den første versjonen av fristkravet (VS-U95). */
-  er_foerste_krav?: boolean;
   har_innsigelse_mot_varsel: boolean;
   har_tidligere_varsel_i_tide: boolean;
 }
@@ -25,6 +20,7 @@ export interface Fristvurdering {
   frist_varsel_ok?: boolean | null;
   spesifisert_krav_ok?: boolean | null;
   foresporsel_svar_ok?: boolean | null;
+  mener_om_svaret?: unknown;
   /**
    * VS-U95: byggherren gjør gjeldende at begrunnelsen etter § 33.6.2 annet ledd b ikke er et svar
    * etter annet ledd. Med `true` står det i stedet for `foresporsel_svar_ok`.
@@ -46,9 +42,12 @@ export function beregnSynlighet(krav: Fristkrav) {
   else fristVarselOk = false;
   return {
     frist_varsel_ok: fristVarselOk,
-    spesifisert_krav_ok: krav.varsel_type === 'spesifisert' && !krav.er_svar_paa_foresporsel,
+    spesifisert_krav_ok: krav.varsel_type === 'spesifisert',
     // VS-U88 punkt 8 og 9: etter begrunnelsen tar svaret stilling til om den kom for sent.
-    foresporsel_svar_ok: krav.er_svar_paa_foresporsel || krav.har_begrunnelse_etter_b === true,
+    foresporsel_svar_ok:
+      krav.viser_til_foresporsel === true ||
+      krav.er_svar_paa_foresporsel ||
+      krav.har_begrunnelse_etter_b === true,
   };
 }
 
@@ -116,27 +115,26 @@ export function kontroller(v: Fristvurdering, krav: Fristkrav): void {
       feil.begrunnelse_ikke_svar = 'er verken true eller false';
     else if (!krav.har_begrunnelse_etter_b)
       feil.begrunnelse_ikke_svar =
-        'totalentreprenøren har ikke begrunnet etter punkt 33.6.2 annet ledd b før kravet';
-    else if (ikkeSvar && !krav.er_foerste_krav)
-      feil.begrunnelse_ikke_svar =
-        'svaret gjelder ikke totalentreprenørens første krav etter begrunnelsen etter punkt 33.6.2 annet ledd b';
+        'standpunktet gjelder ikke en begrunnelse etter punkt 33.6.2 annet ledd b';
     else if (ikkeSvar && !mangler(v.foresporsel_svar_ok))
       feil.begrunnelse_ikke_svar =
         'byggherren gjør gjeldende at begrunnelsen ikke er et svar, og tar da ikke stilling til om den kom for sent';
   }
   // VS-U88 punkt 8 og 9: standpunktet etter § 33.6.2 gjelder svaret eller begrunnelsen.
   if (
+    !krav.viser_til_foresporsel &&
     !krav.er_svar_paa_foresporsel &&
     !krav.har_begrunnelse_etter_b &&
     !mangler(v.foresporsel_svar_ok)
   )
     feil.foresporsel_svar_ok =
       'kravet svarer ikke på en forespørsel etter punkt 33.6.2, og totalentreprenøren har ikke begrunnet etter annet ledd b';
-  // KA-U78 siste setning: laget etter punkt 33.6.1 finnes ikke, så ethvert svar avvises.
-  if (krav.er_svar_paa_foresporsel && !mangler(v.spesifisert_krav_ok)) {
-    feil.spesifisert_krav_ok =
-      'kravet svarer på forespørselen, så byggherren tar ikke stilling til spesifiseringen etter punkt 33.6.1 (punkt 33.6.2 fjerde ledd)';
-  }
+  if (
+    v.mener_om_svaret !== undefined &&
+    (v.foresporsel_svar_ok !== false || !MENER_OM_VARSELET.some((m) => m === v.mener_om_svaret))
+  )
+    feil.mener_om_svaret =
+      'krever en innsigelse (foresporsel_svar_ok må være false) og hva den gjelder';
   const dager = v.godkjent_dager;
   if (mangler(dager)) feil.godkjent_dager = 'mangler (punkt 33.5)';
   else if (!erHeltall(dager)) feil.godkjent_dager = 'er ikke et helt antall dager';

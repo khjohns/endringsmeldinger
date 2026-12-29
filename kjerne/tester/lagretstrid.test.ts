@@ -131,16 +131,22 @@ describe('et brev om noe som ikke lenger kan godtas eller besvares', () => {
 });
 
 describe('et utsagn som viser til noe det ikke kan gjelde', () => {
-  const foresporselen = { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' };
+  const foresporselen = {
+    type: 'foresporsel',
+    spor: 'frist',
+    hjemmel: '33.6.2',
+    gjelder: 'Forsinket levering av tegninger.',
+  };
 
-  it('en forespørsel etter punkt 33.6.2 etter et fristkrav (VS-U88 punkt 3)', () => {
+  it('en forespørsel etter punkt 33.6.2 etter et fristkrav er tillatt (VS-U163 punkt 4)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     const rad = raden(s, 'BH', foresporselen);
     s.send('TE', FRISTKRAV);
     expect(grunnene(s), 'kontroll: uten forespørselen').toEqual([]);
     s.rad('BH', { utsagn: rad.data.utsagn });
-    expect(grunnene(s)).toContain('forespørselen etter punkt 33.6.2 står etter et fristkrav');
+    expect(grunnene(s)).toEqual([]);
+    expect(s.u().spor.frist.foresporsler[0].etterfoelgendeKrav).toEqual([]);
   });
 
   it('et innlegg viser til et brev, ikke til påberopelsen i det (MM-U47 punkt 2)', () => {
@@ -158,14 +164,25 @@ describe('et utsagn som viser til noe det ikke kan gjelde', () => {
   it('begrunnelsen etter punkt 33.6.2 viser til en forespørsel (VS-U27)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
-    const [{ id }] = s.send('BH', foresporselen).data.utsagn as [{ id: string }];
-    const rad = raden(s, 'TE', { type: 'foresporselssvar', gjelder: id, utdypning: 'Ukjent.' });
+    const brev = s.send('BH', foresporselen);
+    const [{ id: element }] = brev.data.utsagn as [{ id: string }];
+    const rad = raden(s, 'TE', {
+      type: 'foresporselssvar',
+      svarer_paa: [{ hendelse: brev.event_id, element, dato: '2026-10-03' }],
+      utdypning: 'Ukjent.',
+    });
     const [utsagnet] = rad.data.utsagn as Data[];
     leggInn(s, rad);
     expect(grunnene(s), 'kontroll: til forespørselen').toEqual([]);
     s.journal.pop();
-    leggInn(s, rad, { utsagn: [{ ...utsagnet, gjelder: s.krav('forhold') }] });
-    expect(grunnene(s)).toContain('foresporselssvar viser ikke til noe den kan gjelde før den');
+    const [valgt] = utsagnet.svarer_paa as Data[];
+    leggInn(s, rad, {
+      utsagn: [{ ...utsagnet, svarer_paa: [{ ...valgt, element: s.krav('forhold') }] }],
+    });
+    expect(s.u().begrensninger).toContainEqual({
+      hendelse: rad.event_id,
+      grunn: 'Henvisningen må gjelde byggherrens forespørsel i saken med datoen den ble sendt.',
+    });
   });
 });
 

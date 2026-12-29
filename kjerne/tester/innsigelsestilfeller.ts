@@ -17,7 +17,16 @@ import {
 } from '../utledning/innsigelser.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { KJERNE } from '../versjon.ts';
-import { type Data, FRISTKRAV, medFristen, PAABEROPELSE, sak, svar, utenFelt } from './brevsak.ts';
+import {
+  type Data,
+  FRISTKRAV,
+  medFristen,
+  PAABEROPELSE,
+  sak,
+  svar,
+  utenFelt,
+  somSvar,
+} from './brevsak.ts';
 import { dagenTil, forloep, med, somNyttSvar, type Utfall } from './innsigelsesforloep.ts';
 import { type Hjemmel, type Sak, SVIKT } from './innsigelsessak.ts';
 
@@ -50,7 +59,12 @@ export const produktivitet = (beloep: number): Data => ({
   },
 });
 export const trekk = (spor: Spor): Data => ({ type: 'trekk', spor });
-export const FORESPORSELEN = { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' };
+export const FORESPORSELEN = {
+  type: 'foresporsel',
+  spor: 'frist',
+  hjemmel: '33.6.2',
+  gjelder: 'Forsinket levering av tegninger.',
+};
 
 /** Svaret på det gjeldende kravet i sporet. */
 export function svaret(s: Sak, spor: Spor, vurderinger: Data): Data {
@@ -143,6 +157,7 @@ export const FELLES = {
     svar: (_: Sak, iTide: boolean): Data => ({
       frist_varsel_ok: true,
       foresporsel_svar_ok: iTide,
+      spesifisert_krav_ok: true,
       vilkar_oppfylt: true,
       dager: 20,
     }),
@@ -194,7 +209,7 @@ export function forSent(hjemmel: Fellesbestemmelse, sammeDag = false) {
   const x = FELLES[hjemmel];
   const s = sak();
   for (const [part, kommando] of x.foerst) s.send(part, kommando);
-  s.send('TE', x.krav);
+  s.send('TE', hjemmel === '33.6.2' ? somSvar(s, x.krav) : x.krav);
   const dokument = svarer(s, x.spor, x.svar(s, false), sammeDag);
   return {
     s,
@@ -267,8 +282,7 @@ const etterKravet = (hjemmel: '33.4' | '34.1.2' | '34.1.3') => ({
 
 /**
  * Saken for hvert utfall. Etter § 32.2 finnes bare den som står: saken er avsluttet når påberopelsen er
- * trukket (VS-U146 punkt 20). Etter § 33.6.2 finnes bare den som står: forespørselen kan ikke sendes på nytt når
- * dagene er krevd (`FRISTKRAV_SENDT`), og svaret på den er det samme varselet (VS-U140).
+ * trukket (VS-U146 punkt 20).
  */
 export const TILFELLENE: Record<
   Innsigelseshjemmel,

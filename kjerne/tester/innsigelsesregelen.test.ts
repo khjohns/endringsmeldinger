@@ -21,7 +21,15 @@ import {
   uavklarteInnsigelser,
 } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
-import { type Data, laast, PAABEROPELSE, sak, vederlagskrav, vederlagssvar } from './brevsak.ts';
+import {
+  type Data,
+  laast,
+  PAABEROPELSE,
+  sak,
+  vederlagskrav,
+  vederlagssvar,
+  somSvar,
+} from './brevsak.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { type Hendelse, innsigelseneEtterVedtakene, type Innsigelse } from './innsigelsesfasit.ts';
 import { dagenTil, forloep, IKKE, med } from './innsigelsesforloep.ts';
@@ -331,20 +339,22 @@ describe('hva fristen regnes fra (IM-10 til IM-15)', () => {
       const s = sak();
       s.send('TE', PAABEROPELSE);
       s.send('BH', FORESPORSELEN);
-      if (svarteMed === 'begrunnelsen')
+      if (svarteMed === 'begrunnelsen') {
+        const [f] = s.u().spor.frist.foresporsler;
         s.send('TE', {
           type: 'foresporselssvar',
-          gjelder: s.u().spor.frist.foresporsler[0].foresporsel,
+          svarer_paa: [{ hendelse: f.hendelse, element: f.foresporsel, dato: f.sendt }],
           utdypning: 'Dagene kan ikke beregnes ennå.',
         });
+      }
       const vurderinger = {
         frist_varsel_ok: true,
-        ...(svarteMed === 'begrunnelsen' ? { spesifisert_krav_ok: true } : {}),
+        spesifisert_krav_ok: true,
         foresporsel_svar_ok: false,
         vilkar_oppfylt: true,
         dager: 20,
       };
-      s.send('TE', fristkrav(20));
+      s.send('TE', svarteMed === 'kravet' ? somSvar(s, fristkrav(20)) : fristkrav(20));
       const dokument = svarer(s, 'frist', vurderinger);
       const dag = dagenTil(s);
       s.send('TE', trekk('frist'));

@@ -162,6 +162,10 @@ export { VARSLER_I_PAABEROPELSEN, VARSELENDRINGENE } from '../../format/varselen
 export const stedet = ({ henvisning: h }: VarselIPaaberopelsen): string =>
   'dokument' in h ? h.dokument : h.hendelse;
 
+// To punkter i samme dokument kan brukes hver for seg, også etter en annen bestemmelse.
+export const varselkilden = ({ id, henvisning: h }: VarselIPaaberopelsen): string =>
+  'dokument' in h ? (h.element ?? id) : h.hendelse;
+
 /**
  * Svaret på forholdet i det nye formatet (#3524). Uten `innsigelser` har byggherren ingen
  * innsigelse mot varselet, for kommandoen krever at de svarer på det (VS-U146 punkt 12).

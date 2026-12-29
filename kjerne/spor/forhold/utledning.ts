@@ -158,6 +158,10 @@ export const muligeVarsler = (u: Utledning): MuligVarsel[] => [
   ...brevene(u).flatMap(varsleneIEtBrev),
 ];
 
+/** VS-U170. Ved revisjon eller et tidligere varsel etter 32.2 må TE velge selv. */
+export const maaVelgeVarsel = (u: Utledning) =>
+  !!u.spor.forhold.gjeldendeKrav || muligeVarsler(u).some((v) => v.hjemmel === '32.2');
+
 type DatertVarsel = { id: string; henvisning: { dato: string | null } };
 
 /** Endringer i varslene påberopelsen eller kravet bygger på (VS-U146 punkt 11). */

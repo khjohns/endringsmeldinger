@@ -99,11 +99,15 @@ export const KORRESPONDANSETYPEN: Record<
   notat: { ubestemt: 'dokument', bestemt: 'dokumentet' },
 };
 
+export const punktnavn = (nummer: number | null) => (nummer === null ? null : `punkt ${nummer}`);
+
 /**
  * Et tidligere brev slik et senere brev omtaler det (LV-U44, LV-U45, oppdragsgiver 04.11 i #1570):
  * med merkingen, eller med parten, typen og datoen for et dokument.
  */
 export const OMTALEN = {
+  punktIDokument: (navn: string | null, dokument: string) =>
+    navn ? `${navn} i ${dokument}` : dokument,
   medMerking: (merking: string, dato: string) => `brev ${merking} av ${dato}`,
   registrert: (avsender: Part | null, type: Korrespondansetype, dato: string) =>
     avsender === null
@@ -348,7 +352,7 @@ export const BREVTEKSTENS_ORDLYD = {
       const feil =
         hjemmel === '34.4' && mener === 'for_sent'
           ? 'totalentreprenøren ikke varslet før arbeidet ble igangsatt'
-          : `varselet ${FEILET_VED_VARSELET[mener]}`;
+          : `${hjemmel === '33.6.2' ? 'svaret på forespørselen' : 'varselet'} ${FEILET_VED_VARSELET[mener]}`;
       return (
         `Totalentreprenøren godtar ${hva} etter punkt ${hjemmel} om at ${feil}.` +
         kilder
@@ -581,16 +585,25 @@ export const BLANKETTENS_ORDLYD = {
     foer: Blankettledd | null,
     foelgen?: string,
     mener: MenerOmVarselet = 'for_sent',
-    mente: MenerOmVarselet = mener
+    mente: MenerOmVarselet = mener,
+    svar = false
   ): Setning => [
     'Byggherren gjør gjeldende at ',
     ...(mener === 'mangler'
-      ? ['varselet mangler']
+      ? svar
+        ? om
+        : ['varselet mangler']
       : mener === 'for_sent_og_mangler'
-        ? ['varselet mangler, og at ', ...om, ' uansett kom for sent']
+        ? [
+            svar ? 'svaret mangler, og at ' : 'varselet mangler, og at ',
+            ...om,
+            ' uansett kom for sent',
+          ]
         : [...om, ' kom for sent']),
     ...(foer === null ? [] : [', jf. innsigelsen i ', foer]),
-    ...(foer === null || mente === mener ? [] : [` om at varselet ${FEILET_VED_VARSELET[mente]}`]),
+    ...(foer === null || mente === mener
+      ? []
+      : [` om at ${svar ? 'svaret' : 'varselet'} ${FEILET_VED_VARSELET[mente]}`]),
     `${foelgen === undefined ? '' : `${foer === null ? '' : ','} og ${foelgen}`}.`,
   ],
   /** `post` er kravposten innsigelsen gis opp for, når den kan gjelde flere (VS-U137 punkt 12). */
@@ -598,15 +611,20 @@ export const BLANKETTENS_ORDLYD = {
     foer: Blankettledd,
     om: Setning,
     post?: string,
-    mente: MenerOmVarselet = 'for_sent'
+    mente: MenerOmVarselet = 'for_sent',
+    svar = false
   ): Setning => [
     'Byggherren gir opp innsigelsen i ',
     foer,
     `${post === undefined ? '' : ` for ${post}`} og gjør ikke gjeldende at `,
     ...(mente === 'mangler'
-      ? ['varselet mangler.']
+      ? [svar ? 'svaret mangler.' : 'varselet mangler.']
       : mente === 'for_sent_og_mangler'
-        ? ['varselet mangler, eller at ', ...om, ' kom for sent.']
+        ? [
+            svar ? 'svaret mangler, eller at ' : 'varselet mangler, eller at ',
+            ...om,
+            ' kom for sent.',
+          ]
         : [...om, ' kom for sent.']),
   ],
   /** Frafallet av en innsigelse mot et varsel i vederlaget (VS-U146 punkt 12). */

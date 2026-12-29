@@ -39,6 +39,7 @@ import { svarkjeden } from '../utledning/kontroller.ts';
 import { beggeDelene } from '../utledning/bortfallet.ts';
 import { gjeldendeDokumenter, harSagtNoe } from '../utledning/dokumentene.ts';
 import type { DokumentISaken, Utledning } from '../utledning/typer.ts';
+import { feilIValget } from '../utledning/foresporsler.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import { harHattInnsigelseMotVarselet } from '../utledning/innsigelser.ts';
 import {
@@ -142,6 +143,10 @@ function kontrollerSvar(
     );
   if (varselet) return kontrollerSvaretPaaVarselet(s, varselet, u, svarstandpunkter, paaberopelse!);
   if (!krav) throw new Error('Svaret gjelder verken et krav eller et varsel.');
+  if (s.spor === 'frist') {
+    const feil = feilIValget(u, s.vurderinger.foresporsler, true);
+    if (feil) return avvis('UGYLDIG_VURDERING', feil);
+  }
   const utenfor = utenforOmfanget(s.spor, s.vurderinger as Record<string, unknown>);
   if (utenfor)
     return avvis('VURDERING_UTENFOR_KJERNEN', `Kjernen kan ikke lagre vurderingen: ${utenfor}.`);
@@ -153,7 +158,8 @@ function kontrollerSvar(
       {
         krav,
         paaberopelse,
-        foresporsel: foresporselForFristsvar(u),
+        foresporsel:
+          s.spor === 'frist' ? foresporselForFristsvar(u, s.vurderinger.foresporsler, krav) : null,
       },
       regler
     );
@@ -585,9 +591,12 @@ export function nyttelastkontroll(
     case 'send_varsel':
     case 'trekk':
     case 'foresporsel':
-    case 'foresporselssvar':
     case 'ingen_krav':
       return null;
+    case 'foresporselssvar': {
+      const feil = feilIValget(u, k.svarer_paa);
+      return feil ? avvis('INGEN_FORESPORSEL', feil) : null;
+    }
     case 'innlegg':
       return henvisningenIInnlegget(k.gjelder, u);
     case 'korrigering':

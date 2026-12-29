@@ -81,6 +81,7 @@ import type {
   Domenehendelse,
   Hjemmel,
   MenerOmVarselet,
+  Foresporselshenvisning,
   Journalrad,
   Krav,
   Utsagn,
@@ -246,6 +247,10 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
           throw new Uforstaatt(`${stedet}: henvisningen gjelder ingen innsigelse`);
         if (e.hjemmel !== HJEMMEL[spor] && !lesing.rettidighet.includes(e.hjemmel as string))
           throw new Uforstaatt(`${sti}: rettidighet etter § ${String(e.hjemmel)} i ${spor}`);
+        if (e.hjemmel === '33.6.2' && !('foresporsler' in e))
+          throw new Uforstaatt(`${sti}: standpunktet mangler forespørslene`);
+        if ('foresporsler' in e && !(fulltFristsvar && e.hjemmel === '33.6.2'))
+          throw new Uforstaatt(`${sti}: forespørslene gjelder bare punkt 33.6.2`);
         // VS-U5: beløpet etter begrensningen står bare når varselet etter § 34.1.3 kom for sent. Svaret
         // på kravet har det da (`kontrollerSvaretPaaKravet` i vederlaget), og svaret på varselet som
         // står alene ikke (VS-U87 punkt 32).
@@ -258,6 +263,7 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
           (e.i_tide !== false ||
             !(
               e.hjemmel === '32.2' ||
+              (fulltFristsvar && e.hjemmel === '33.6.2') ||
               spor === 'vederlag' ||
               (e.hjemmel === '33.4' && !fulltFristsvar)
             ))
@@ -280,6 +286,9 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
           gjelder: e.gjelder as string,
           hjemmel: e.hjemmel as Hjemmel,
           iTide: e.i_tide as boolean,
+          ...('foresporsler' in e
+            ? { foresporsler: e.foresporsler as Foresporselshenvisning[] }
+            : {}),
           ...('mener' in e ? { mener: e.mener as MenerOmVarselet } : {}),
           ...varsleneIInnsigelsen(e, stedet),
           ...('foerst_gitt' in e ? { foerstGitt: e.foerst_gitt as FoerstGitt[] } : {}),
@@ -648,13 +657,12 @@ function lesInnholdet(h: Journalrad, data: Dokumentdata): Dokument {
 
 function lesKravet(v: unknown, sti: string, id: string): Krav {
   const e = element(v, KRAV, 'spor', sti);
-  const { id: kravId, spor, erstatter, gjelder, varsler, ...innhold } = e;
+  const { id: kravId, spor, erstatter, varsler, ...innhold } = e;
   return {
     id: kravId as string,
     spor: spor as Spor,
     dokument: id,
     erstatter: (erstatter as string | undefined) ?? null,
-    ...(gjelder === undefined ? {} : { gjelder: gjelder as string }),
     ...(varsler === undefined ? {} : { varsler: varsler as VarselIPaaberopelsen[] }),
     innhold,
   };

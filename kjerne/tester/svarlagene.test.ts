@@ -33,6 +33,7 @@ import {
   svar,
   tekst,
   tilbud as tilbudUtenSaerskilt,
+  somSvar,
 } from './brevsak.ts';
 
 const tilbud = (beloep?: number, rest: Data = {}): Data => {
@@ -306,7 +307,7 @@ describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, 
     }
   );
 
-  it('når kravet svarer på forespørselen, står spørsmålet om forespørselen ubesvart og spesifiseringen ikke (KA-U78 siste setning, #1925)', () => {
+  it('når kravet svarer på forespørselen, står både forespørselen og spesifiseringen ubesvart (VS-U154)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     s.send('BH', {
@@ -315,12 +316,18 @@ describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, 
         svar('forhold', s.krav('forhold'), { grunnlag_varslet_i_tide: true, resultat: 'godkjent' }),
       ],
     });
-    s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
-    s.send('TE', FRISTKRAV);
+    s.send('BH', {
+      type: 'foresporsel',
+      spor: 'frist',
+      hjemmel: '33.6.2',
+      gjelder: 'Forsinket levering av tegninger.',
+    });
+    s.send('TE', somSvar(s, FRISTKRAV));
     expect(lagene(s, { frister: [{}] }).map((l) => [l.standpunkt, l.besvart])).toEqual([
       ['rettidighet 33.4', false],
       ['rettidighet 33.6.2', false],
       ['hindring', false],
+      ['spesifisering', false],
       ['dager', false],
     ]);
     expect(
@@ -1181,9 +1188,18 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
         svar('forhold', s.krav('forhold'), { grunnlag_varslet_i_tide: true, resultat: 'godkjent' }),
       ],
     });
-    const f = s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
-    const foresporsel = ((f.data.utsagn as Data[])[0] as Data).id;
-    s.send('TE', { type: 'foresporselssvar', gjelder: foresporsel, utdypning: 'Ikke kjent ennå.' });
+    const f = s.send('BH', {
+      type: 'foresporsel',
+      spor: 'frist',
+      hjemmel: '33.6.2',
+      gjelder: 'Forsinket levering av tegninger.',
+    });
+    const [{ id: element }] = f.data.utsagn as Data[];
+    s.send('TE', {
+      type: 'foresporselssvar',
+      svarer_paa: [{ hendelse: f.event_id, element, dato: '2026-10-04' }],
+      utdypning: 'Ikke kjent ennå.',
+    });
     s.send('TE', FRISTKRAV);
     const v = {
       frist_varsel_ok: true,
@@ -1220,10 +1236,16 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
         svar('forhold', s.krav('forhold'), { grunnlag_varslet_i_tide: true, resultat: 'godkjent' }),
       ],
     });
-    s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
-    s.send('TE', FRISTKRAV);
+    s.send('BH', {
+      type: 'foresporsel',
+      spor: 'frist',
+      hjemmel: '33.6.2',
+      gjelder: 'Forsinket levering av tegninger.',
+    });
+    s.send('TE', somSvar(s, FRISTKRAV));
     const v = {
       frist_varsel_ok: true,
+      spesifisert_krav_ok: true,
       begrunnelse_ikke_svar: true,
       vilkar_oppfylt: true,
       frister: [{ dager: 20 }],
@@ -1300,7 +1322,7 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
     );
   });
 
-  it('fristen: når kravet svarer på forespørselen, er spesifiseringen ikke et spørsmål, og dagene byggherren måtte forstå er ikke påkrevd (§ 33.6.2 fjerde ledd, KA-U78)', () => {
+  it('fristen: når kravet svarer på forespørselen, skal byggherren også vurdere spesifiseringen (VS-U154)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     s.send('BH', {
@@ -1309,8 +1331,13 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
         svar('forhold', s.krav('forhold'), { grunnlag_varslet_i_tide: true, resultat: 'godkjent' }),
       ],
     });
-    s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
-    s.send('TE', FRISTKRAV);
+    s.send('BH', {
+      type: 'foresporsel',
+      spor: 'frist',
+      hjemmel: '33.6.2',
+      gjelder: 'Forsinket levering av tegninger.',
+    });
+    s.send('TE', somSvar(s, FRISTKRAV));
     const v = {
       frist_varsel_ok: true,
       foresporsel_svar_ok: true,
@@ -1318,21 +1345,19 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
       spesifisert_krav_ok: false,
       frister: [{ dager: 5 }],
     };
-    expect(ubesvart(s, 'frist', v)).toEqual([]);
-    const avvist = 'byggherren tar ikke stilling til spesifiseringen etter punkt 33.6.1';
-    expect(melding(s, 'frist', v)).toContain(avvist);
-    // KA-U78 siste setning: laget finnes ikke, så også «i tide» avvises (#1905 punkt 3).
-    expect(melding(s, 'frist', { ...v, spesifisert_krav_ok: true })).toContain(avvist);
-    expect(
-      melding(s, 'frist', { ...v, spesifisert_krav_ok: undefined }),
-      'kontrollsak: uten svar på spesifiseringen'
-    ).not.toContain(avvist);
-    // #2156: skjemaet leser at spørsmålet ikke stilles, også når det er besvart.
+    expect(ubesvart(s, 'frist', v)).toEqual(['frist 1.dager_maatte_forstaa']);
+    expect(melding(s, 'frist', v)).toContain('dager_maatte_forstaa: mangler');
+    expect(ubesvart(s, 'frist', { ...v, spesifisert_krav_ok: true })).toEqual([]);
+    expect(ubesvart(s, 'frist', { ...v, spesifisert_krav_ok: undefined })).toEqual([
+      'spesifisert_krav_ok',
+    ]);
     expect(stilt(s, v)).toEqual([
       'frist_varsel_ok',
+      'spesifisert_krav_ok',
       'foresporsel_svar_ok',
       'vilkar_oppfylt',
       'frist 1.dager',
+      'frist 1.dager_maatte_forstaa',
     ]);
   });
 
@@ -1391,7 +1416,7 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
     ).toEqual(['frist 1.dager']);
   });
 
-  it('fristen: når kravet svarer på forespørselen, er spesifiseringen for sent et svar kjernen ikke godtar (punkt 33.6.2 fjerde ledd, #2156)', () => {
+  it('fristen: når kravet svarer på forespørselen, godtar kjernen innsigelsen om for sen spesifisering med dagene byggherren måtte forstå (VS-U154)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     s.send('BH', {
@@ -1400,8 +1425,13 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
         svar('forhold', s.krav('forhold'), { grunnlag_varslet_i_tide: true, resultat: 'godkjent' }),
       ],
     });
-    s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
-    s.send('TE', FRISTKRAV);
+    s.send('BH', {
+      type: 'foresporsel',
+      spor: 'frist',
+      hjemmel: '33.6.2',
+      gjelder: 'Forsinket levering av tegninger.',
+    });
+    s.send('TE', somSvar(s, FRISTKRAV));
     const v = {
       frist_varsel_ok: true,
       foresporsel_svar_ok: true,
@@ -1409,15 +1439,13 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
       spesifisert_krav_ok: false,
       frister: [{ dager: 5 }],
     };
-    expect(ugyldig(s, 'frist', v)).toEqual(['spesifisert_krav_ok']);
-    const avvist = 'byggherren tar ikke stilling til spesifiseringen etter punkt 33.6.1';
-    expect(melding(s, 'frist', v)).toContain(avvist);
-    // KA-U78 siste setning: laget finnes ikke, så også «i tide» avvises (#1905 punkt 3).
-    expect(melding(s, 'frist', { ...v, spesifisert_krav_ok: true })).toContain(avvist);
-    expect(
-      melding(s, 'frist', { ...v, spesifisert_krav_ok: undefined }),
-      'kontrollsak: uten svar på spesifiseringen'
-    ).not.toContain(avvist);
+    expect(ugyldig(s, 'frist', { ...v, frister: [{ dager: 5, dager_maatte_forstaa: 4 }] })).toEqual(
+      []
+    );
+    expect(ugyldig(s, 'frist', { ...v, spesifisert_krav_ok: true })).toEqual([]);
+    expect(melding(s, 'frist', { ...v, spesifisert_krav_ok: undefined })).toContain(
+      'spesifisert_krav_ok: mangler'
+    );
     expect(ugyldig(s, 'frist', { ...v, spesifisert_krav_ok: undefined })).toEqual([]);
   });
 
@@ -1671,21 +1699,29 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
         svar('forhold', s.krav('forhold'), { grunnlag_varslet_i_tide: true, resultat: 'godkjent' }),
       ],
     });
-    s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
-    s.send('TE', {
-      ...FRISTKRAV,
-      innhold: {
-        frister: [
-          { navn: 'Sluttfristen', dager: 20 },
-          { navn: 'Delfristen', dager: 10 },
-        ],
-      },
+    s.send('BH', {
+      type: 'foresporsel',
+      spor: 'frist',
+      hjemmel: '33.6.2',
+      gjelder: 'Forsinket levering av tegninger.',
     });
+    s.send(
+      'TE',
+      somSvar(s, {
+        ...FRISTKRAV,
+        innhold: {
+          frister: [
+            { navn: 'Sluttfristen', dager: 20 },
+            { navn: 'Delfristen', dager: 10 },
+          ],
+        },
+      })
+    );
     const v = {
       frist_varsel_ok: true,
       foresporsel_svar_ok: true,
       vilkar_oppfylt: true,
-      spesifisert_krav_ok: false,
+      spesifisert_krav_ok: 'ja',
       frister: [{ dager: 5 }, { dager: 11 }],
     };
     expect(ugyldig(s, 'frist', v)).toEqual(['spesifisert_krav_ok', 'frist 2.dager']);

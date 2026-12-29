@@ -449,9 +449,7 @@ export { varselendringstekst } from '../../frosset/varselendringstekst.ts';
 
 /** Brevet varselet står i, eller dokumentet med datoen totalentreprenøren oppga i påberopelsen. */
 const varselstedet = (v: VarselIPaaberopelsen, b: Blankettbygger): Blankettledd =>
-  'dokument' in v.henvisning
-    ? b.brevet(stedet(v), undefined, { sendt: v.henvisning.dato })
-    : b.brevet(stedet(v), v.henvisning.element);
+  'dokument' in v.henvisning ? b.t.j.varselIDokument(v) : b.brevet(stedet(v), v.henvisning.element);
 
 /** VS-U166: ett standpunkt, men første kilde og frafall gjelder hvert varsel for seg. */
 function omVarseletISvaret(s: Svar, b: Blankettbygger): Blankettledd[][] {

@@ -132,7 +132,12 @@ const krav: Steg = (sak) => [paaberopelse, vederlagskrav, fristkrav].forEach((s)
 const varselIFristen: Steg = (sak) =>
   sak.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
 const foresporsel: Steg = (sak) =>
-  sak.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
+  sak.send('BH', {
+    type: 'foresporsel',
+    spor: 'frist',
+    hjemmel: '33.6.2',
+    gjelder: 'Forsinket levering av tegninger.',
+  });
 const forloepA: Steg = (sak) => {
   krav(sak);
   sak.send('BH', {

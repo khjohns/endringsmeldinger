@@ -14,6 +14,8 @@
  * utdypningen (KA-U16, KA-U19).
  */
 
+import { svareneTil } from '../utledning/foresporsler.ts';
+import { innholdIFristen } from '../spor/frist/format.ts';
 import { beloepsendringen, dagendringen, type Beloepsendringen } from './oppgjoerstekst.ts';
 import type { Dagene } from '../utledning/oppgjoeret.ts';
 import { kroner, partensTekst, type Partstekst } from './tekst.ts';
@@ -473,7 +475,6 @@ function utsagnstekst(u: Utsagn, t: Tekst): string {
 /** Utsagnene som svarer på, godtar eller bestrider det de `gjelder` (LV-U49). */
 const SVARER_GODTAR_BESTRIDER = new Set<Utsagn['art']>([
   'aksept',
-  'foresporselssvar',
   // LV-U27: innlegget som viser til motpartens brev (skissen for BF-03, U-4).
   'innlegg',
 ]);
@@ -521,7 +522,7 @@ function brevetViserTil(
     ...nytt.svar.flatMap((s) =>
       s.standpunkter
         .filter((p) => staarIBrevet(p, s, t))
-        .flatMap((p) => detRettidighetenGjelder(p, saken))
+        .flatMap((p) => detRettidighetenGjelder(p, saken, j))
         // BL-14: varselet har egen linje når det står i et annet brev enn kravet.
         .map((h) => ({
           ...h,
@@ -541,13 +542,17 @@ function brevetViserTil(
           })
     ),
     ...nytt.utsagn.flatMap((x) =>
-      SVARER_GODTAR_BESTRIDER.has(x.art) && x.art !== 'varsel' && 'gjelder' in x
-        ? [x.gjelder].flat().map(id)
-        : []
+      x.art === 'foresporselssvar'
+        ? x.svarer_paa.map((h) => id(h.element))
+        : SVARER_GODTAR_BESTRIDER.has(x.art) && x.art !== 'varsel' && 'gjelder' in x
+          ? [x.gjelder].flat().map(id)
+          : []
     ),
     ...nytt.krav.flatMap((k) => (k.erstatter ? sisteSvarPaa(k.erstatter, j).map(id) : [])),
     // LV-U49: kravet som svarer på forespørselen etter § 33.6.2, svarer på byggherrens brev.
-    ...nytt.krav.flatMap((k) => (k.gjelder ? [id(k.gjelder)] : [])),
+    ...nytt.krav.flatMap((k) =>
+      k.spor === 'frist' ? innholdIFristen(k).svarer_paa.map((h) => id(h.element)) : []
+    ),
   ];
   const brevene = new Map<string, { brev: Dokument; elementer: Henvisning[] }>();
   for (const h of viserTil) {
@@ -654,23 +659,27 @@ const varseletIEtDokument = (p: Standpunkt, { varseletISvaret }: Saken): boolean
  * (VS-U86 punkt 10). Forespørselen, som brevteksten nevner for § 33.6.2, er byggherrens eget brev og holdes ute av
  * filteret på avsender i `lagDeresRef`.
  */
-const detRettidighetenGjelder = (p: Standpunkt, saken: Saken): Henvisning[] =>
-  varseletIEtDokument(p, saken)
-    ? []
-    : p.art === 'rettidighet'
-      ? [
-          {
-            // Etter § 34.1.3 gjelder standpunktet kravposten, og varselet er i `varseletISvaret` (OV-U152).
-            id:
-              (p.hjemmel === '34.1.3' &&
-                saken.varseletISvaret[varselnoekkelen(p.gjelder, p.hjemmel)]?.krav) ||
-              p.gjelder,
-            varsel: p.hjemmel,
-          },
-        ]
-      : p.art === 'ikke_svar'
-        ? [{ id: p.gjelder }]
-        : [];
+const detRettidighetenGjelder = (p: Standpunkt, saken: Saken, j: Journalen): Henvisning[] =>
+  p.art === 'rettidighet' && p.hjemmel === '33.6.2'
+    ? [...svareneTil(j.foresporsler, p.foresporsler!)].flatMap((id) =>
+        id ? [{ id, varsel: p.hjemmel }] : []
+      )
+    : varseletIEtDokument(p, saken)
+      ? []
+      : p.art === 'rettidighet'
+        ? [
+            {
+              // Etter § 34.1.3 gjelder standpunktet kravposten, og varselet er i `varseletISvaret` (OV-U152).
+              id:
+                (p.hjemmel === '34.1.3' &&
+                  saken.varseletISvaret[varselnoekkelen(p.gjelder, p.hjemmel)]?.krav) ||
+                p.gjelder,
+              varsel: p.hjemmel,
+            },
+          ]
+        : p.art === 'ikke_svar'
+          ? [...svareneTil(j.foresporsler, p.foresporsler)].flatMap((id) => (id ? [{ id }] : []))
+          : [];
 
 /**
  * LV-U51: svaret på kravversjonen som ingen senere revisjon erstatter, eller ingen. Et svar bare på

@@ -22,6 +22,7 @@ import {
   vederlagssvar,
   vederlagskrav,
   TREKKET,
+  somSvar,
 } from './brevsak.ts';
 import {
   svarMedForhold,
@@ -903,15 +904,22 @@ for (const verdi of ['nei', 0]) {
     (felt) => {
       const s = svikt();
       s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
-      const rad = s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
+      const rad = s.send('BH', {
+        type: 'foresporsel',
+        spor: 'frist',
+        hjemmel: '33.6.2',
+        gjelder: 'Forsinket levering av tegninger.',
+      });
       const begrunnelse = felt === 'begrunnelse_ikke_svar';
-      if (begrunnelse)
+      if (begrunnelse) {
+        const [{ id: element }] = rad.data.utsagn as { id: string }[];
         s.send('TE', {
           type: 'foresporselssvar',
-          gjelder: (rad.data.utsagn as { id: string }[])[0]!.id,
+          svarer_paa: [{ hendelse: rad.event_id, element, dato: '2026-10-04' }],
           utdypning: 'Arbeidet er fortsatt stanset.',
         });
-      s.send('TE', FRISTKRAV);
+      }
+      s.send('TE', begrunnelse ? FRISTKRAV : somSvar(s, FRISTKRAV));
       const proev = (v: unknown, medSvar = false) =>
         s.avvist('BH', {
           type: 'brev',
@@ -923,7 +931,7 @@ for (const verdi of ['nei', 0]) {
                 frist_varsel_ok: true,
                 vilkar_oppfylt: true,
                 dager: 20,
-                ...(begrunnelse && { spesifisert_krav_ok: true }),
+                spesifisert_krav_ok: true,
                 ...(medSvar && { foresporsel_svar_ok: true }),
                 [felt]: v,
               },

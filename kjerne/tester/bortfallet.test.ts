@@ -35,6 +35,7 @@ import {
   svar,
   tilbud,
   VEDERLAG_DELVIS,
+  somSvar,
 } from './brevsak.ts';
 import { dagenTil } from './innsigelsesforloep.ts';
 import { medKravpostIder } from './klient.ts';
@@ -299,8 +300,13 @@ describe('reglene for det som står, sammen med det som er falt bort', () => {
   it('etter trekket av fristkravet som svarte på en forespørsel, er det nok å sende et nytt krav (OV-U144 punkt 3)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
-    s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
-    s.send('TE', FRISTKRAV);
+    s.send('BH', {
+      type: 'foresporsel',
+      spor: 'frist',
+      hjemmel: '33.6.2',
+      gjelder: 'Forsinket levering av tegninger.',
+    });
+    s.send('TE', somSvar(s, FRISTKRAV));
     expect(s.u().spor.frist.foresporsler[0].svar, 'forutsetning').toBe(s.krav('frist'));
     s.send('TE', { type: 'trekk', spor: 'frist' });
     s.send('TE', FRISTKRAV);
@@ -463,7 +469,12 @@ describe('forespørselen i den avsluttede saken', () => {
   it('forespørselen etter punkt 33.6.2 faller bort med påberopelsen', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
-    s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2' });
+    s.send('BH', {
+      type: 'foresporsel',
+      spor: 'frist',
+      hjemmel: '33.6.2',
+      gjelder: 'Forsinket levering av tegninger.',
+    });
     s.send('TE', TREKKET);
     const u = s.u();
     expect([u.spor.frist.foresporsler.length, u.bortfalt.frist.foresporsler.length]).toEqual([
