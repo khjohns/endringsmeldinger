@@ -31,7 +31,7 @@ export const VISNING_I_FRISTEN = {
       : null,
   // HF-U29 punkt 8, HF-U31 og HF-U32: dagene for hver frist, og punkt 33.7 annet ledd.
   senkning: {
-    godkjentILagene: (svar) => dageneILagene(svar.utregning),
+    godkjenteTall: (svar) => dageneILagene(svar.utregning),
     bestemmelse: () => '33.7',
   },
 } satisfies Sporsvisning;

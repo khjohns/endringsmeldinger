@@ -4,7 +4,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { beloepeneILagene, kravposterI } from '../spor/vederlag/format.ts';
+import { beloepeneILeddene, kravposterI } from '../spor/vederlag/format.ts';
 import { type Data, PAABEROPELSE, sak, vederlagskrav, vederlagssvar } from './brevsak.ts';
 import type { Kravpost } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
@@ -34,7 +34,7 @@ const GODKJENT = { aksepterer: true, vurdering: 'godkjent', saerskilt_varslet_i_
 const AVSLAATT = { ...GODKJENT, vurdering: 'avslaatt' };
 const lagene = (s: Sak) => {
   const { gjeldendeKrav, gjeldendeSvar } = s.u().spor.vederlag;
-  const alle = beloepeneILagene(gjeldendeSvar!.utregning);
+  const alle = beloepeneILeddene(gjeldendeSvar!.utregning);
   return kravposterI(gjeldendeKrav!).map((p) => alle.get(p.id));
 };
 

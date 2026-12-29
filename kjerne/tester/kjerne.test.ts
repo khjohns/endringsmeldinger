@@ -4,6 +4,7 @@
  * uavklart. Hver avvisning har en kontrollsak som bare skiller seg i det ene.
  */
 
+import { plassene } from '../frosset/byggeklosser.ts';
 import { AssertionError } from 'node:assert';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
@@ -27,7 +28,11 @@ import {
   type Vederlagsberegning,
   type Vederlagssvar,
 } from '../regler/vederlag.ts';
-import { kravposterI } from '../spor/vederlag/format.ts';
+import {
+  svarenePaaKravpostene,
+  standpunkteneMedVilkaar,
+  kravposterI,
+} from '../spor/vederlag/format.ts';
 import { sammenfallStemmer, ulikeVirkninger, virkninger } from '../frosset/standpunkt.ts';
 import { regnUtSvar, utenforOmfanget } from '../frosset/utregning.ts';
 import { iLagene } from '../frosset/tekst.ts';
@@ -69,7 +74,7 @@ describe('et spor kjernen ikke har (MM-U2, #1783)', () => {
   const svar = { spor: ukjent, standpunkter: [], utregning: {} };
   // Oppslaget i sporet kaster som en gren som mangler, og forenkler ikke svaret.
   it('frysingen og utregningen kaster for sporet, i stedet for å gi et utfall', () => {
-    expect(() => virkninger(svar, null, GJELDENDE_REGLER, 0, [])).toThrow(
+    expect(() => virkninger(svar, null, GJELDENDE_REGLER, 0)).toThrow(
       'Kjernen har ingen gren for "forsering"'
     );
     expect(() => utenforOmfanget(ukjent, {})).toThrow('Kjernen har ingen gren for "forsering"');
@@ -235,11 +240,11 @@ describe('formatet (7.1.2, 4.4)', () => {
     const { k, rader } = await forloepA();
     const s = svaret(radMed(rader, k, 'S-v2'), k, 'S-v2');
     expect(s.erstatter).toBe(k.navn.id('S-v1'));
-    // Forholdet er avslått i D4, så beløpet står i andre lag i brevet (OV-U32, #1199).
-    expect(
-      utled(lesJournal(rader, KJERNE.leserformat), GJELDENDE_REGLER).spor.vederlag.gjeldendeSvar!
-        .beslutningsgrunnlag.linje
-    ).toBe('Byggherrens standpunkt: subsidiært godkjent med 70\u00a0000\u00a0kr.');
+    const u = utled(lesJournal(rader, KJERNE.leserformat), GJELDENDE_REGLER);
+    const nytt = u.spor.vederlag.gjeldendeSvar!;
+    expect(u.svar[nytt.id].forholdssvaret).toBe(k.navn.id('S-g1'));
+    expect(svarenePaaKravpostene(nytt).map((p) => p.godtatt)).toEqual([{ beloep: 70000 }]);
+    expect(nytt.beslutningsgrunnlag).not.toHaveProperty('linje');
   });
 
   it('en rad uten format gjør saken ikke forstått (B-17, 4.4)', async () => {
@@ -774,7 +779,7 @@ describe('svaret på forholdet fryses med kategorien', () => {
     { id: randomUUID(), art: 'rettidighet', gjelder: 'K', hjemmel: '32.2', i_tide: false },
     { id: randomUUID(), art: 'forhold', resultat: 'godkjent' },
   ];
-  const art = (b: Data) => (b.virkninger as Data[]).map((p) => p.lag);
+  const art = (b: Data) => (b.virkninger as Data[]).map((p) => p.virkning);
 
   it.each([
     ['med en ukjent rad før svaret', true],
@@ -822,7 +827,7 @@ describe('fristsvaret uten fremdriftshindring (§ 33.1; B-13, vedtaket 05.10, #2
     ]);
     const s = (await k.utledning()).svar[k.navn.id('S-f1')];
     expect((s.svar.utregning.frister as { resultat: string }[])[0]!.resultat).toBe('avslaatt');
-    expect(s.virkninger.map((p) => [p.art, p.virkning])).toEqual([
+    expect(s.virkninger?.map((p) => [p.art, p.virkning])).toEqual([
       ['rettidighet', 'uten_virkning'],
       ['hindring', 1],
       ['spesifisering', 'uten_virkning'],
@@ -988,7 +993,7 @@ describe('lagene per frist i utregningen av fristen (KA-U78, OV-U32)', () => {
       ],
       utregning: u,
     };
-    expect(virkninger(svar, null, GJELDENDE_REGLER, 0, []).map((v) => v.virkning)).toEqual([
+    expect(virkninger(svar, null, GJELDENDE_REGLER, 0).map((v) => v.virkning)).toEqual([
       1, 2, 3, 4, 4,
     ]);
   });
@@ -1367,7 +1372,7 @@ describe('et svar står når TE legger til et dokument med et varsel etter det (
     ]);
     const u = await k.utledning();
     const svar = u.svar[u.spor.frist.gjeldendeSvar!.id];
-    if (svar.virkninger.find((p) => p.art === 'rettidighet')?.virkning !== 1)
+    if (svar.virkninger?.find((p) => p.art === 'rettidighet')?.virkning !== 1)
       throw new Error('Forutsetning: brevet påberoper preklusjon');
     return { k, u };
   }
@@ -1509,9 +1514,9 @@ describe('§ 34.1.2 leses av regelsettet i standpunktet og i utregningen (#490)'
       poster: [
         {
           gjelder: kravposterI(krav)[0].id,
-          lag: [
-            { lag: 1, beloep: 0 },
-            { lag: 2, beloep: 100000 },
+          ledd: [
+            { foererFram: ['34.1.2'], foererIkkeFram: [], oppgjoer: { form: 'tapt' } },
+            { foererFram: [], foererIkkeFram: ['34.1.2'], beloep: 100000 },
           ],
         },
       ],
@@ -1536,7 +1541,10 @@ describe('§ 34.1.2 leses av regelsettet i standpunktet og i utregningen (#490)'
       ],
       utregning,
     };
-    expect(virkninger(svar, paaberopelse, regler, 0, []).map((v) => v.virkning)).toEqual([1, 2]);
+    expect(standpunkteneMedVilkaar(svar).map((p) => p.foran.map((i) => i.vilkaar))).toEqual([
+      [],
+      ['34.1.2'],
+    ]);
   });
 
   it('kontrollsak: med gjeldende regler kan BH gjøre innsigelsen etter § 34.1.2 også ved endring (VS-U167)', () => {
@@ -2235,39 +2243,52 @@ describe('forskyvningen fra forholdet i linjen (OV-U32, OV-U33, #1199)', () => {
     const rader = await bane.journal();
     if (!forstaatt(rader)) throw new Error('Forutsetning: saken er ikke forstått');
     const u = utled(lesJournal(rader, KJERNE.leserformat), GJELDENDE_REGLER);
-    const linje = (navn: string) => {
-      const spor = navn === 'S-v1' ? u.spor.vederlag : u.spor.frist;
-      return spor.svar.find((s) => s.id === k.navn.id(navn))!.beslutningsgrunnlag.linje;
+    const v = u.spor.vederlag.gjeldendeSvar!;
+    expect(v.beslutningsgrunnlag).not.toHaveProperty('linje');
+    const f = u.spor.frist.gjeldendeSvar!;
+    const dager = f.standpunkter.find((p) => p.art === 'dager')!;
+    expect(plassene(f, 0).standpunkt(dager.id).lag).toBeGreaterThan(0);
+    expect(() => plassene(v, 0)).toThrow('Vederlaget har ikke lag');
+    expect(svarenePaaKravpostene(v).map((p) => p.ledd)).toEqual([
+      [{ foererFram: [], foererIkkeFram: [], beloep: 60000 }],
+    ]);
+    return {
+      grunner: u.spor.vederlag.subsidiaer,
+      linje: (navn: string) =>
+        u.spor.frist.svar.find((s) => s.id === k.navn.id(navn))!.beslutningsgrunnlag.linje,
+      brevtekst: (radMed(rader, k, 'D4').data.brevtekst as { laast: string }[])
+        .map((del) => del.laast)
+        .join('\n\n'),
     };
-    return { linje, brevtekst: JSON.stringify(radMed(rader, k, 'D4').data) };
   }
   const kr = (n: number) => `${n.toLocaleString('nb-NO').replace(/\s/g, '\u00a0')}\u00a0kr`;
 
-  it('kontrollsak: med godkjent forhold og ett lag har linjen ingen etikett', async () => {
-    const { linje } = await linjene({ resultat: 'godkjent' });
-    expect(linje('S-v1')).toBe(`Byggherrens standpunkt: godkjent med ${kr(60000)}.`);
+  it('kontrollsak: med godkjent forhold har beløpet ingen vilkår', async () => {
+    const { grunner } = await linjene({ resultat: 'godkjent' });
+    expect(grunner).toEqual([]);
   });
 
-  it('avslått forhold gir beløpet etiketten for andre lag i linjen, og brevet sier forutsetningen', async () => {
-    const { linje, brevtekst } = await linjene({ resultat: 'avslaatt' });
-    expect(linje('S-v1')).toBe(`Byggherrens standpunkt: subsidiært godkjent med ${kr(60000)}.`);
+  it('avslått forhold er et vilkår for beløpet i brevet', async () => {
+    const { grunner, brevtekst } = await linjene({ resultat: 'avslaatt' });
+    expect(grunner).toEqual(['avslaatt']);
     // LV-U107, LV-U108: brevet sier forutsetningen for beløpet, og ikke laget.
-    expect(brevtekst).toContain('gjelder bare dersom');
-    expect(brevtekst).toContain('Godkjent beløp hvis');
+    expect(brevtekst).toContain('Del 2 og 3 gjelder bare dersom avslaget i del 1 ikke fører frem.');
+    expect(brevtekst).toContain(
+      `Nr.\tKravpost\tKrevd\tGodkjent på vilkår\nP1\tKravposten i bevis-saken\t${kr(100000)}\t${kr(60000)}`
+    );
+    expect(brevtekst).toContain(`Godkjent beløp ${kr(60000)}`);
     expect(brevtekst).not.toContain('Godkjent subsidiært');
     expect(brevtekst).not.toContain('Byggherren godkjenner 60');
   });
 
-  it('prinsipalt § 32.2 og subsidiært avslag gir beløpet etiketten for tredje lag', async () => {
-    const { linje } = await linjene({ varslet_i_tide: false, resultat: 'avslaatt' });
-    expect(linje('S-v1')).toBe(
-      `Byggherrens standpunkt: videre subsidiært godkjent med ${kr(60000)}.`
-    );
+  it('innsigelsen etter § 32.2 og avslaget gjelder begge for beløpet', async () => {
+    const { grunner } = await linjene({ varslet_i_tide: false, resultat: 'avslaatt' });
+    expect(grunner).toEqual(['prekludert', 'avslaatt']);
   });
 
   it('kontrollsak: et frafall av pålegget flytter ikke lagene (GR-U7, OV-U33)', async () => {
-    const { linje } = await linjene({ resultat: 'paalegg_frafalt' });
-    expect(linje('S-v1')).toBe(`Byggherrens standpunkt: godkjent med ${kr(60000)}.`);
+    const { grunner } = await linjene({ resultat: 'paalegg_frafalt' });
+    expect(grunner).toEqual([]);
   });
 
   it('lagene i fristsporet flyttes ned hver for seg', async () => {
@@ -2277,30 +2298,27 @@ describe('forskyvningen fra forholdet i linjen (OV-U32, OV-U33, #1199)', () => {
     );
   });
 
-  it('svaret på vederlaget fryses med forskyvningen fra gjeldende svar på påberopelsen', async () => {
-    const bane = minnebane();
-    const k = await bygg(bane, [
+  it('avslaget i et tidligere brev er et vilkår for beløpet (GR-U34, OV-U155)', async () => {
+    const k = await bygg(minnebane(), [
       ...kravene,
       {
         handling: 'brev',
         navn: 'D4',
         svar: [{ spor: 'forhold', navn: 'S-g1', varslet_i_tide: true, resultat: 'avslaatt' }],
       },
+      {
+        handling: 'brev',
+        navn: 'D5',
+        svar: [{ spor: 'vederlag', navn: 'S-v1', vurdering: 'delvis', godkjent_belop: 60000 }],
+      },
     ]);
-    const journal = await bane.journal();
-    const siste = journal.at(-1)!;
-    const svar: Data = {
-      id: randomUUID(),
-      spor: 'vederlag',
-      gjelder: k.navn.id('K-v1'),
-      paaberopelse: k.navn.id('K-g1'),
-      standpunkter: [{ id: randomUUID(), art: 'beloep', beloep: 60000, gjelder: 'kravpost' }],
-      utregning: { resultat: 'delvis_godkjent', godkjent_beloep: 60000 },
-    };
-    frysBrev({ ...siste, event_id: randomUUID(), data: { svar: [svar] } }, journal, KJERNE);
-    expect((svar.beslutningsgrunnlag as Data).linje).toBe(
-      `Byggherrens standpunkt: subsidiært godkjent med ${kr(60000)}.`
-    );
+    const u = await k.utledning();
+    expect(u.forstaatt).toBe(true);
+    const v = u.spor.vederlag.gjeldendeSvar!;
+    expect(u.svar[v.id].forholdssvaret).toBe(k.navn.id('S-g1'));
+    expect(u.spor.vederlag.subsidiaer).toEqual(['avslaatt']);
+    expect(svarenePaaKravpostene(v).map((p) => p.godtatt)).toEqual([{ beloep: 60000 }]);
+    expect(v.beslutningsgrunnlag).not.toHaveProperty('linje');
   });
 });
 
@@ -2330,8 +2348,8 @@ describe('upåvirket hos leserne (OV-U33)', () => {
     }) as unknown as Svar;
 
   it('en upåvirket spesifisering hindrer ikke sammenfall, men en i et lag gjør det', () => {
-    expect(sammenfallStemmer(fristsvar('upaavirket', true), undefined)).toBe(true);
-    expect(sammenfallStemmer(fristsvar(1, true), undefined), 'kontrollsak').toBe(false);
+    expect(sammenfallStemmer(fristsvar('upaavirket', true))).toBe(true);
+    expect(sammenfallStemmer(fristsvar(1, true)), 'kontrollsak').toBe(false);
   });
 
   const utledning = (subsidiaer: string[], virkning: Standpunktsvirkning['virkning']) =>
@@ -2393,7 +2411,7 @@ describe('upåvirket hos leserne (OV-U33)', () => {
   /** Grunnene leseren ikke forstår radene. */
   const uforstaatt = (rader: Journalrad[]) =>
     lesJournal(rader, KJERNE.leserformat).flatMap((h) => (h.art === 'ukjent' ? [h.grunn] : []));
-  const utenPaaberopelse = /et standpunkt er upåvirket uten en påberopelse i vederlag eller frist/;
+  const utenPaaberopelse = /et standpunkt er upåvirket uten en påberopelse i fristen/;
 
   it('upåvirket uten en påberopelse i sporet er ikke forstått', async () => {
     const { k, rader } = await forloep();
@@ -2440,10 +2458,20 @@ describe('regelsettet for det særskilte kravet (VS-U5, OV-U27)', () => {
   it('begrensningen etter § 34.1.3 setter posten til beløpet etter begrensningen, ikke kravet til 0 (VS-U5)', () => {
     const r = beregnVederlag(svar, GJELDENDE_REGLER);
     expect([r.total_godkjent_beloep, r.subsidiaer_godkjent_beloep]).toEqual([16000000n, 18000000n]);
-    // Arbeidsvalg 1.1 og 1.3: begrensningen rammer bare posten; kravposten står likt i begge lag.
-    expect(r.poster.map((p) => p.lag.map((l) => l.beloep))).toEqual([
-      [15000000n],
-      [1000000n, 3000000n],
+    expect(r.poster).toEqual([
+      {
+        post: kravpost,
+        krevd: 15000000n,
+        ledd: [{ foererFram: [], foererIkkeFram: [], beloep: 15000000n }],
+      },
+      {
+        post: produktivitet,
+        krevd: 4000000n,
+        ledd: [
+          { foererFram: ['34.1.3'], foererIkkeFram: [], beloep: 1000000n },
+          { foererFram: [], foererIkkeFram: ['34.1.3'], beloep: 3000000n },
+        ],
+      },
     ]);
   });
 
@@ -2500,7 +2528,7 @@ describe('rigg og drift: vurderingen må stemme med beløpet (#1301, KA-U9)', ()
   });
 
   it('kontrollsaker: «godkjent» uten beløp og med det krevde, «avslått» med 0', () => {
-    const godkjent = (r: Vederlagsberegning) => r.poster[0].lag.at(-1)!.beloep;
+    const godkjent = (r: Vederlagsberegning) => r.poster[0].ledd.at(-1)!.beloep;
     expect(godkjent(rigg('godkjent'))).toBe(2000000n);
     expect(godkjent(rigg('godkjent', 20000))).toBe(2000000n);
     expect(godkjent(rigg('avslaatt', 0))).toBe(0n);
@@ -2557,6 +2585,8 @@ describe('leseren av svaret på det særskilte kravet (OV-U27, OV-U31, MM-U2)', 
     gjelder: 'særskilt',
     hjemmel: '34.1.3',
     i_tide: false,
+    mener: 'for_sent',
+    mot_varslene: ['varsel'],
     begrenset_beloep: 10000,
   };
   const justering = { id: 'j', art: 'beloep', beloep: 100000, gjelder: 'kravpost' };

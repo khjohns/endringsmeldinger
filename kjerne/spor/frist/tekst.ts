@@ -24,7 +24,7 @@ import {
   ledd,
   standpunktsledd,
 } from '../../frosset/blankettdeler.ts';
-import { standpunktet, virkningen } from '../../frosset/byggeklosser.ts';
+import { virkningeneISvaret, standpunktet, virkningen } from '../../frosset/byggeklosser.ts';
 import type { Sporslinje } from '../../frosset/linje.ts';
 import { endringsteksten, staarSomFoer } from '../../frosset/oppgjoerstekst.ts';
 import { dageneBlir, dageneEtterSvaret } from '../../utledning/oppgjoeret.ts';
@@ -199,7 +199,6 @@ export const LINJEN_I_FRISTEN = {
       spesifisering: spesifisert?.iTide ? FRISTLINJENS_ORDLYD.spesifisertITide : maatteForstaa,
     };
   },
-  egneLedd: () => [],
   // Hvert ledd for dagene nevner fristen, også når kravet har én frist (#1943).
   ledd: (svar, v, kravet) => {
     // VS-U96 punkt 32: «i tide» i svaret på varselet etter § 33.4 er et standpunkt uten lag.
@@ -421,7 +420,7 @@ function omRettidigheten(
 
 /** Ingen innsigelse i svaret rammer standpunktet (OV-U32, LV-U107). */
 const erUbetinget = (s: Svar, p: Standpunkt): boolean =>
-  virkningen(s.beslutningsgrunnlag.virkninger, p.id) === 'uten_virkning';
+  virkningen(virkningeneISvaret(s), p.id) === 'uten_virkning';
 
 /** Standpunktene som gjelder hele kravet, i rekkefølgen i svaret (VS-U88 punkt 16). */
 function vilkaarene(s: Svar, b: Blankettbygger): Vilkaarsdel[] {

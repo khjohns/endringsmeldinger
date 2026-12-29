@@ -1,5 +1,12 @@
 import { artfelt, ID, KALENDERDAG, objekt, type Skjema } from './skjema.ts';
-import type { Dokument, Krav, Kravpostvarsel, VarselIPaaberopelsen } from '../typer.ts';
+import type {
+  Dokument,
+  Krav,
+  Kravpost,
+  Kravpostvarsel,
+  Svar,
+  VarselIPaaberopelsen,
+} from '../typer.ts';
 
 import {
   KRAVPOSTVARSEL,
@@ -10,22 +17,11 @@ import {
 export type VarselMedSted = VarselIPaaberopelsen | Vederlagsvarsel;
 type Brevene = readonly Pick<Dokument, 'id' | 'krav' | 'utsagn'>[];
 
-/**
- * Varslene påberopelsen `krav` bygger på etter brevene `brevene`, med byttene og de rettede datoene i dem
- * (VS-U146 punkt 11). Kravet selv sier det det sa da det ble sendt.
- */
-export function varsleneEtter<V extends VarselMedSted>(
-  krav: { varsler?: readonly V[]; id?: string },
+export function varsleneEtter(
+  krav: Pick<Krav, 'varsler'> & { id?: string },
   brevene: Brevene
-): readonly V[] {
-  let varslene = krav.varsler ?? [];
-  for (const u of brevene.flatMap((d) => d.utsagn)) {
-    if (u.art === 'bytte_av_varsel' && krav.id !== undefined && u.poster.includes(krav.id))
-      varslene = varslene.flatMap((v) => (v.id === u.fra ? (u.til as V[]) : [v]));
-    if (u.art === 'retting_av_varseldato')
-      varslene = varslene.map((v) => (v.id === u.varsel ? medDatoen(v, u.til) : v));
-  }
-  return varslene;
+): readonly VarselIPaaberopelsen[] {
+  return varseloppslag(brevene).forPost(krav);
 }
 
 const medDatoen = <V extends VarselMedSted>(v: V, dato: string): V => ({
@@ -42,15 +38,9 @@ export interface KjentVarsel<V extends VarselMedSted = VarselIPaaberopelsen> {
   paaberopelsen: string;
 }
 
-/** Varslene påberopelsene i saken bygger på eller har bygget på, etter ID-en. */
-export function kjenteVarsler(brevene: Brevene): Map<string, KjentVarsel> {
-  return kjenteVarslerISpor(brevene, false) as Map<string, KjentVarsel>;
-}
-export function kjenteVarslerISpor(
-  brevene: Brevene,
-  vederlag: boolean
-): Map<string, KjentVarsel<VarselMedSted>> {
+export function varseloppslag(brevene: Brevene) {
   const kjente = new Map<string, KjentVarsel<VarselMedSted>>();
+  const bytter = new Map<string, { brev: string; fra: string; til: VarselMedSted[] }[]>();
   const kravene = new Map<string, string>();
   const bygger = (varsel: VarselMedSted, oppgittI: string, paaberopelsen: string) => {
     if (!kjente.has(varsel.id)) kjente.set(varsel.id, { varsel, oppgittI, paaberopelsen });
@@ -58,48 +48,77 @@ export function kjenteVarslerISpor(
   for (const d of brevene) {
     for (const k of d.krav) {
       kravene.set(k.id, d.id);
-      if (vederlag && k.spor === 'vederlag') {
+      if (k.spor === 'vederlag') {
         for (const p of kravposterI(k)) {
           kravene.set(p.id, d.id);
           for (const v of p.varsler ?? []) bygger(v, d.id, d.id);
         }
         for (const v of innholdIVederlaget(k).viser_til ?? []) bygger(v, d.id, d.id);
-      } else if (!vederlag) for (const v of k.varsler ?? []) bygger(v, d.id, d.id);
+      } else for (const v of k.varsler ?? []) bygger(v, d.id, d.id);
     }
     for (const u of d.utsagn) {
-      if (u.art === 'bytte_av_varsel')
-        for (const v of u.til)
-          if (vederlag === (v.hjemmel !== '32.2'))
-            bygger(v, d.id, kravene.get(u.poster[0]!) ?? d.id);
-      if (vederlag && u.art === 'viser_til_varsel')
+      if (u.art === 'bytte_av_varsel') {
+        for (const v of u.til) bygger(v, d.id, kravene.get(u.poster[0]!) ?? d.id);
+        for (const post of u.poster) {
+          const brev = kravene.get(post);
+          if (brev)
+            bytter.set(post, [...(bytter.get(post) ?? []), { brev, fra: u.fra, til: u.til }]);
+        }
+      }
+      if (u.art === 'viser_til_varsel') {
         for (const v of u.til) bygger(v, d.id, kravene.get(u.gjelder) ?? d.id);
+      }
       const kjent = u.art === 'retting_av_varseldato' && kjente.get(u.varsel);
       if (kjent)
         kjente.set(u.varsel, { ...kjent, varsel: medDatoen(kjent.varsel, u.til), oppgittI: d.id });
     }
   }
-  return kjente;
+  function forPost<V extends VarselMedSted>(
+    post: { id?: string; varsler?: readonly V[] },
+    kravbrev?: string
+  ): V[] {
+    let varsler = post.varsler ?? [];
+    for (const { brev, fra, til } of (post.id ? bytter.get(post.id) : undefined) ?? [])
+      if (!kravbrev || brev === kravbrev)
+        varsler = varsler.flatMap((v) => (v.id === fra ? (til as V[]) : [v]));
+    return varsler.map((v) => {
+      const kjent = kjente.get(v.id);
+      return kjent ? medDatoen(v, kjent.varsel.henvisning.dato) : v;
+    });
+  }
+  function krav(k: Krav): Krav {
+    if (k.spor !== 'vederlag') return k;
+    const viserTil = innholdIVederlaget(k).viser_til;
+    return {
+      ...k,
+      innhold: {
+        ...k.innhold,
+        ...(viserTil ? { viser_til: forPost({ varsler: viserTil }) } : {}),
+        kravposter: kravposterI(k).map((p) =>
+          p.varsler ? { ...p, varsler: forPost<Kravpostvarsel>(p, k.dokument) } : p
+        ),
+      },
+    };
+  }
+  /** BF-52 U-3: også varslene som siden ble byttet ut for denne kravversjonen. */
+  function historikkForPost(post: Kravpost, kravbrev: string): Kravpostvarsel[] {
+    const nye = (bytter.get(post.id) ?? [])
+      .filter(({ brev }) => brev === kravbrev)
+      .flatMap(({ til }) => til)
+      .filter((v): v is Kravpostvarsel => v.hjemmel !== '32.2' && v.hjemmel !== '34.1.2');
+    return forPost({ varsler: [...(post.varsler ?? []), ...nye] });
+  }
+  return { kjente, forPost, krav, historikkForPost };
+}
+
+// VS-U146 nr. 11 og MM-U79. Et senere bytte får ikke flytte et allerede sendt svar.
+export function varseloppslagVedSvaret(brevene: Brevene, svar: Pick<Svar, 'dokument'>) {
+  const nr = brevene.findIndex((d) => d.id === svar.dokument);
+  return varseloppslag(nr < 0 ? brevene : brevene.slice(0, nr));
 }
 
 export function kravMedVarselendringer(k: Krav, brevene: Brevene): Krav {
-  if (k.spor !== 'vederlag') return k;
-  const etterKravet = brevene.slice(brevene.findIndex((d) => d.id === k.dokument));
-  const { viser_til: viserTil } = innholdIVederlaget(k);
-  return {
-    ...k,
-    innhold: {
-      ...k.innhold,
-      ...(viserTil ? { viser_til: varsleneEtter({ varsler: viserTil }, etterKravet) } : {}),
-      kravposter: kravposterI(k).map((p) => ({
-        ...p,
-        ...(p.varsler
-          ? {
-              varsler: varsleneEtter<Kravpostvarsel>(p, etterKravet),
-            }
-          : {}),
-      })),
-    },
-  };
+  return varseloppslag(brevene).krav(k);
 }
 
 /**

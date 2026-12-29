@@ -1,6 +1,6 @@
 <!--
   Kortet «Kravet og svaret» på siden for vederlaget (BF-44, U-2–U-4, U-13 og U-14): målestokken
-  med kravet åpent og det byggherren godkjenner i hvert lag fylt, vilkåret og det laget bygger på
+  med kravet åpent og det byggherren godkjenner i svaret fylt, vilkåret og det svaret bygger på
   ved beløpet, tabellen per post slik brevet har den, og forbeholdet én gang. Regningsarbeid står
   som liste. Tallene og standpunktene er de byggherren sendte i brevet (MM-U50).
 -->
@@ -14,7 +14,7 @@
   import Kravkort from './Kravkort.svelte';
   import Maalrad, { maalestokken } from './Maalrad.svelte';
   import Standpunktliste from './Standpunktliste.svelte';
-  import { utenKr, VEDERLAGET } from './tekster';
+  import { VEDERLAGET } from './tekster';
   import { postIRaden, varsleneFoerArbeidet, type KravetOgSvaret } from './vederlagsoversikt';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
 
@@ -63,78 +63,57 @@
       })),
     };
   });
-  const stoerst = $derived(Math.max(k.krevd ?? 0, ...k.lagene.map((l) => l.beloep ?? 0)));
-  const { trinn, andel, steg, ende } = $derived(maalestokken(stoerst, true));
-  // BF-44 U-2: beløpet per post i laget.
-  const postfordeling = (lag?: KravetOgSvaret['lagene'][number]) =>
+  const { trinn, andel, steg, ende } = $derived(
+    maalestokken(Math.max(k.krevd ?? 0, k.godkjent ?? 0), true)
+  );
+  const postfordeling = (felt: 'krevd' | 'godkjent') =>
     fast
-      .flatMap((p) => {
-        if (p.krevd === null) return [];
-        const verdi = lag ? lag.postbeloep.get(p.kravpost.id) : p.krevd;
-        return verdi == null ? [] : [VEDERLAGET.postbeloep(p.navn, kroner(verdi))];
-      })
+      .flatMap((p) => (p[felt] === null ? [] : [VEDERLAGET.postbeloep(p.navn, kroner(p[felt]))]))
       .join(' + ');
-  // Byggherrens standpunkt til oppgjørsformen for en kravpost med regningsarbeid (U-13).
   const formen = (kravpost: string) =>
-    k.lagene
-      .flatMap((l) => l.standpunkter)
-      .find((s) => s.standpunkt.art === 'oppgjoersform' && s.standpunkt.gjelder === kravpost)
-      ?.standpunkt;
+    k.liste.standpunkter.find(
+      (s) => s.standpunkt.art === 'oppgjoersform' && s.standpunkt.gjelder === kravpost
+    )?.standpunkt;
 </script>
 
 <Kravkort
   tittel={VEDERLAGET.kortet}
   kilde={`${VEDERLAGET.kilde(k.kravbrev, k.svarbrev)} · ${VEDERLAGET.eksMva}`}
 >
-  {#if k.krevd !== null || (fast.length && k.lagene.length)}
-    <div class="maalestokk" style:--steg={steg}>
-      {#if k.krevd !== null}
-        <div>
-          <Maalrad
-            navn={faltBort && !k.lagene.length ? VEDERLAGET.krevde : VEDERLAGET.krever}
-            verdi={kroner(k.krevd)}
-            poster={postfordeling()}
-            andel={andel(k.krevd)}
-            aapen={k.kravbrev.avsender === 'TE'}
-            trinn={k.lagene.length ? [] : trinn}
-            {ende}
-          />
-        </div>
+  <div class="maalestokk" style:--steg={steg}>
+    {#if k.krevd !== null}
+      <Maalrad
+        navn={faltBort ? VEDERLAGET.krevde : VEDERLAGET.krever}
+        verdi={kroner(k.krevd)}
+        poster={postfordeling('krevd')}
+        andel={andel(k.krevd)}
+        aapen={k.kravbrev.avsender === 'TE'}
+        trinn={k.godkjent === null ? trinn : []}
+        {ende}
+      />
+    {/if}
+    {#if k.svarbrev}
+      {#if k.liste.grunner.length}<p>{VEDERLAGET.betinget}</p>{/if}
+      <Standpunktliste liste={k.liste} nivaa="h3" poster={k.poster} leder />
+      {#if k.godkjent !== null}
+        <Maalrad
+          navn={k.vilkaar.length
+            ? VEDERLAGET.godkjentPaaVilkaar(VEDERLAGET.lagetVilkaar(k.vilkaar))
+            : VEDERLAGET.godkjenner}
+          verdi={kroner(k.godkjent)}
+          poster={postfordeling('godkjent')}
+          andel={andel(k.godkjent)}
+          aapen={k.svarbrev.avsender === 'TE'}
+          {trinn}
+          {ende}
+        />
       {/if}
-      {#if k.lagene.length}
-        <!-- Hvert lag sier «Byggherren godkjenner» ved beløpet, så navnet på lista er for skjermleseren. -->
-        <p class="visually-hidden" id={`${uid}-lag`}>{VEDERLAGET.godkjenner}</p>
-        <ul class="lagene" aria-labelledby={`${uid}-lag`}>
-          {#each k.lagene as l, i (l.lag)}
-            <li>
-              <Standpunktliste lag={l} nivaa="h3" poster={k.poster} leder={i === 0} />
-              {#if l.forklaring}
-                <p class="forklaring">{l.forklaring}</p>
-              {:else if k.krevd !== null}
-                <Maalrad
-                  navn={l.beloep === null ? '' : VEDERLAGET.godkjenner}
-                  verdi={l.beloep === null ? null : kroner(l.beloep)}
-                  poster={l.beloep === null ? undefined : postfordeling(l)}
-                  andel={l.beloep === null ? null : andel(l.beloep)}
-                  aapen={k.svarbrev?.avsender === 'TE'}
-                  dempet={i > 0}
-                  trinn={i === k.lagene.length - 1 ? trinn : []}
-                  {ende}
-                />
-              {/if}
-              {#each l.staarIgjen as { post, tekst } (post.post)}
-                <p class="forklaring">{VEDERLAGET.staarIgjen(post.post, tekst)}</p>
-              {/each}
-            </li>
-          {/each}
-        </ul>
-      {:else}
-        <p class="ikke-svart">
-          <Dokumentsier {u} spor="vederlag" ikkeBesvart={VEDERLAGET.ikkeSvart} />
-        </p>
-      {/if}
-    </div>
-  {/if}
+    {:else if !faltBort}
+      <p class="ikke-svart">
+        <Dokumentsier {u} spor="vederlag" ikkeBesvart={VEDERLAGET.ikkeSvart} />
+      </p>
+    {/if}
+  </div>
 
   {#if tabellen}
     <!-- Tabellen kan rulles på smal skjerm, så rammen kan få fokus med tastaturet (WCAG 2.1.1). -->
@@ -169,13 +148,13 @@
             <tr role="row" class:sum>
               <th scope="row" role="rowheader"
                 >{celler[0]}{#if post}<span class="hj"
-                    >{VEDERLAGET.oppgjoersform(post.oppgjoersform, post.kravpost.saerskilt)}</span
+                    >{VEDERLAGET.oppgjoersform(post.oppgjoersform, post.kravpost)}</span
                   >{#if post.innsigelser.length}<span class="hj"
                       >{VEDERLAGET.postvilkaar(post.innsigelser)}</span
                     >{/if}{/if}</th
               >
               {#each celler.slice(1) as c, m (m)}
-                <td role="cell" class:krevdkol={m === 0}>{utenKr(c)}</td>
+                <td role="cell" class:krevdkol={m === 0}>{c}</td>
               {/each}
             </tr>
           {/each}
@@ -215,10 +194,28 @@
     </dl>
   {/each}
 
-  {#each k.utenLag as { standpunkt, post } (standpunkt.id)}
+  {#each k.merknader as { standpunkt, post } (standpunkt.id)}
     <p class="uten-lag">{VEDERLAGET.utenLag(standpunkt, k.poster.length > 1 ? post : null)}</p>
   {/each}
 
+  {#each k.poster as p (p.post)}
+    {#if VEDERLAGET.stilling[p.tilstand]}<p class="forklaring">
+        {p.post} · {VEDERLAGET.stilling[p.tilstand]}
+      </p>{/if}
+    {#if p.besvart?.svar.tapt && k.svarbrev}<p class="forklaring">
+        {p.post} · {VEDERLAGET.tapt}
+      </p>{/if}
+    {#if p.forklaring}<p class="forklaring">{p.forklaring}</p>{/if}
+    {#if p.staarIgjen}<p class="forklaring">
+        * <span>{VEDERLAGET.staarIgjen(p.post, p.staarIgjen)}</span>
+      </p>{/if}
+    {#each p.unntak as tekst, i (i)}
+      <p class="forklaring">{p.post} <span>{tekst}</span></p>
+    {/each}
+  {/each}
+  {#each k.trukket as p (p.id)}
+    <p class="forklaring">{p.betegnelse} {p.beskrivelse} · {VEDERLAGET.stilling.trukket}</p>
+  {/each}
   <Tidligeresvar {u} spor="vederlag" {sporvisning} svarbrev={k.svarbrev} />
 
   {#if k.forbehold && k.svarbrev}
@@ -233,12 +230,6 @@
     display: grid;
     gap: var(--spacing-4);
     margin-top: var(--spacing-1);
-  }
-  .lagene {
-    padding-top: var(--spacing-3);
-    border-top: var(--rule-subtle);
-    display: grid;
-    gap: var(--spacing-4);
   }
   .forklaring {
     margin-top: var(--spacing-2);
@@ -333,7 +324,7 @@
   .fakta b {
     font-weight: 600;
   }
-  /* Smal skjerm: posten står over beløpene sine, så alle lagene er synlige uten vannrett rulling. */
+  /* Smal skjerm: posten står over beløpene sine, så beløpene er synlige uten vannrett rulling. */
   @media (max-width: 720px) {
     .tabell tr {
       display: grid;

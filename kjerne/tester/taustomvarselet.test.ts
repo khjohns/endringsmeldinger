@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { lagForUtkastet } from '../kommandoer/lag.ts';
+import { vederlagsutkastet } from '../spor/vederlag/kommando.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { grunnerFraForholdet, preklusjonPaaberopt } from '../spor/forhold/frysing.ts';
@@ -13,7 +13,7 @@ import { ubesvarteSpoersmaal, type Vederlagssvar } from '../regler/vederlag.ts';
 import { innsigelseneFoer, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
 import { type Data, FRISTKRAV, justert, medFristen, PAABEROPELSE, sak, svar } from './brevsak.ts';
-import { kravposterI } from '../spor/vederlag/format.ts';
+import { kravposterI, utregningIVederlaget } from '../spor/vederlag/format.ts';
 import { vederlagssak, vederlagssvaret } from './taustsaerskilt.ts';
 
 type Sak = ReturnType<typeof sak>;
@@ -79,7 +79,7 @@ describe('svaret på fristen', () => {
       svar: [fristsvaret(s, { ...utenVarselet, frist_varsel_ok: false })],
     });
     const g = s.u().spor.frist.gjeldendeSvar!;
-    expect(g.beslutningsgrunnlag.innsigelser_lest_med).toEqual([]);
+    expect(g.beslutningsgrunnlag).not.toHaveProperty('innsigelser_lest_med');
     expect(lagene(s)).toEqual([[0, 20]]);
   });
 
@@ -144,8 +144,8 @@ describe('svaret på forholdet', () => {
     const u = s.u();
     const g = u.spor.forhold.gjeldendeSvar!;
     expect(u.forholdAvklart).toBe(false);
-    expect(preklusjonPaaberopt(g, g.beslutningsgrunnlag)).toBe(true);
-    expect(grunnerFraForholdet(g, g.beslutningsgrunnlag)).toEqual(['prekludert']);
+    expect(preklusjonPaaberopt(g)).toBe(true);
+    expect(grunnerFraForholdet(g)).toEqual(['prekludert']);
   });
 
   it.each(['paalegg_frafalt', 'godkjent'])(
@@ -183,12 +183,12 @@ describe('svaret på vederlaget i regelsettet', () => {
 });
 
 describe('svaret på vederlaget når byggherren har en innsigelse mot det særskilte varselet', () => {
-  const lagene = (s: Sak) =>
+  const beloepene = (s: Sak) =>
     Object.fromEntries(
-      (s.u().spor.vederlag.gjeldendeSvar!.utregning.poster as Data[]).map((p) => [
+      utregningIVederlaget(s.u().spor.vederlag.gjeldendeSvar!.utregning).poster.map((p) => [
         kravposterI(s.u().spor.vederlag.gjeldendeKrav!).find((k) => k.id === p.gjelder)
           ?.saerskilt ?? 'kravposten',
-        (p.lag as Data[]).map((l) => l.beloep ?? null),
+        p.ledd.map((l) => l.beloep ?? null),
       ])
     );
 
@@ -201,8 +201,10 @@ describe('svaret på vederlaget når byggherren har en innsigelse mot det særsk
         begrenset_beloep: 10000,
       })
     );
-    expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.innsigelser_lest_med).toEqual([]);
-    expect(lagene(s)).toEqual({ kravposten: [125000], produktivitet: [10000, 20000] });
+    expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag).not.toHaveProperty(
+      'innsigelser_lest_med'
+    );
+    expect(beloepene(s)).toEqual({ kravposten: [125000], produktivitet: [10000, 20000] });
   });
 
   it('avvises når det ikke sier noe om varselet, men oppgir beløpet etter begrensningen, og godtas når det gjentar innsigelsen', () => {
@@ -238,7 +240,7 @@ describe('svaret på vederlaget når byggherren har en innsigelse mot det særsk
       varslene: Data,
       kravposten: Data = { aksepterer: true, vurdering: 'godkjent' }
     ) =>
-      lagForUtkastet(
+      vederlagsutkastet(
         vederlagssvaret(s, varslene, kravposten).svar[0] as Svarutkast & { spor: 'vederlag' },
         s.u(),
         KJERNE.regler
@@ -276,7 +278,8 @@ describe('svaret på vederlaget når byggherren har en innsigelse mot det særsk
         vurdering: 'godkjent',
       });
       expect(lagene.find((l) => l.art === 'justering')).toMatchObject({
-        virkning: 2,
+        besvart: true,
+        iBrevet: true,
         forutsetninger: [{ innsigelse: '34.3.3' }],
       });
       expect(forutsetningene(lagene, true, s)).toEqual([{ innsigelse: '34.1.3' }]);

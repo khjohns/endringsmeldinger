@@ -12,7 +12,9 @@ import { ingenting, lagSakslinje } from './sakslinje';
 import { finnForloep, lagDemosak } from '#lib/kjernesak/demosak.ts';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { ApiError } from '#lib/api/client.ts';
-import type { Sakslinje } from '#kjerne/utledning/visning.ts';
+import { sakslinjen, type Sakslinje } from '#kjerne/utledning/visning.ts';
+import { TREKKET, vederlagskrav } from '#kjerne/tester/brevsak.ts';
+import { FAST, REGNING, forhold, paaberopt } from '#kjerne/tester/omleggingsforloep.ts';
 import { endringsordrerI, sorter } from '#lib/components/varden/saksliste.ts';
 
 afterEach(cleanup);
@@ -388,6 +390,31 @@ describe('Sakslisten i Varden', () => {
       '210 000 kr 2 poster uten fast beløp'
     );
   });
+
+  it.each(['vederlag', 'forhold'] as const)(
+    'trekk av %s etter en godkjenning demper beløpet og viser hva som falt bort (MM-U78, VS-U146 punkt 20)',
+    (spor) => {
+      const s = paaberopt();
+      forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });
+      expect(s.u().endringsordre).not.toBeNull();
+      s.send('TE', vederlagskrav([FAST, REGNING]));
+      const celle = () => krevd(lagSakslinje(sakslinjen(s.u())), 'vederlag', false);
+      expect(celle()).toMatchObject({
+        dempet: false,
+        merknad: null,
+        utenFast: '1 post uten fast beløp',
+      });
+      s.send('TE', spor === 'forhold' ? TREKKET : { type: 'trekk', spor });
+      const sakstittel = 'Graving ved fundamentet';
+      const linje = lagSakslinje({ ...sakslinjen(s.u()), sakstittel });
+      expect(celle()?.dempet).toBe(true);
+      vis({ saker: [linje] });
+      const tekst = rad(sakstittel).querySelector('.krevd')!.textContent!.replaceAll('\u00a0', ' ');
+      expect(tekst).toContain('125 000 kr');
+      expect(tekst).toContain('1 post uten fast beløp');
+      expect(tekst).toMatch(spor === 'forhold' ? /falt bort/i : /trukket/i);
+    }
+  );
 
   it('tallene i en sak i en endringsordre, et trukket krav og en sak TE har avsluttet, er dempet, og merket sier hva TE har gjort (MM-U38)', () => {
     const krav = (kravet_staar: boolean, betegnelse: 'trukket' | null = null) => ({

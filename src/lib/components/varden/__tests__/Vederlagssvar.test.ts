@@ -119,12 +119,7 @@ const omVarselet = (post: string) =>
 const omSaerskiltVarsel = (post: string) =>
   document.querySelector<HTMLElement>(`fieldset[id$="-saerskilt-${post}"]`)!;
 /** Svarene på spørsmålet om varselet (VS-U146 punkt 14). */
-const FIRE_SVAR = [
-  'Ingen innsigelse',
-  'Varselet kom for sent',
-  'Varselet mangler',
-  'Varselet mangler, og kom uansett for sent',
-];
+const FIRE_SVAR = ['Ingen innsigelse', 'Kom for sent', 'Mangler', 'Begge'];
 const svarene = (gruppe: HTMLElement) =>
   within(gruppe)
     .getAllByRole('radio')
@@ -244,8 +239,8 @@ describe('det som mangler, er det kjernen sier er påkrevd og ubesvart (#2025)',
     expect(felt.value).toBe('12345678901234567');
   });
 
-  it('«Ferdig» på en besvart kravpost åpner neste ubesvarte kravpost (#2862)', async () => {
-    const journal = skrevet(svikt.slice(0, -1), 'TE', {
+  const toKravposter = () =>
+    skrevet(svikt.slice(0, -1), 'TE', {
       type: 'krav',
       spor: 'vederlag',
       innhold: {
@@ -256,28 +251,45 @@ describe('det som mangler, er det kjernen sier er påkrevd og ubesvart (#2025)',
       },
       utdypning: 'Tilbud om pumping og peling.',
     });
-    await svarskjemaet(journal);
-    await radio(/^Fast sum/);
-    await radio('Hele');
+
+  it.each(['ubesvart', 'Ingen innsigelse'])(
+    '«Ferdig» på en besvart kravpost åpner neste ubesvarte kravpost med varselet %s (#2862)',
+    async (varsel) => {
+      await svarskjemaet(toKravposter());
+      if (varsel !== 'ubesvart') await radio(varsel);
+      await godkjennHele();
+      await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+      const formen = screen.getByRole('group', { name: /oppgjørsform/i });
+      expect(formen.closest('li')?.textContent).toMatch(/P2\s+Peling/);
+      expect(formen).toBeVisible();
+      expect(formen).toHaveFocus();
+    }
+  );
+
+  it('P2 får fokus på «Endre» etter «Ferdig» og på avkrysningen når unntaket er åpent (#2862, #3631)', async () => {
+    await svarskjemaet(toKravposter());
+    await radio('Varselet kom for sent');
+    await godkjennHele();
+    const ferdig = screen.getByRole('button', { name: 'Ferdig' });
+    ferdig.focus();
+    await fireEvent.click(ferdig);
+    const p2 = screen.getByRole('group', { name: /oppgjørsform/i }).closest('li')!;
+    expect(p2.textContent).toMatch(/P2\s+Peling/);
+    const endre = within(p2).getByRole('button', { name: 'Endre' });
+    expect(endre).toBeVisible();
+    expect(endre).toHaveFocus();
+
+    await fireEvent.click(endre);
+    expect(screen.getByLabelText(/^Beløpet du godkjenner hvis innsigelsen/)).toHaveFocus();
     await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
-    const formen = screen.getAllByRole('group', { name: /oppgjørsform/i }).at(-1)!;
-    expect(formen.closest('li')?.textContent).toMatch(/P2\s+Peling/);
-    expect(document.activeElement).toBe(formen);
+    await fireEvent.click(screen.getByRole('button', { name: 'Svar på P2' }));
+    const unntak = screen.getByRole('checkbox', { name: /gjelder ikke kravposten/ });
+    expect(unntak).toBeVisible();
+    expect(unntak).toHaveFocus();
   });
 
   it('lenken til en lukket kravpost åpner den og fokuserer valggruppen (#2183)', async () => {
-    const journal = skrevet(svikt.slice(0, -1), 'TE', {
-      type: 'krav',
-      spor: 'vederlag',
-      innhold: {
-        kravposter: [
-          { beskrivelse: 'Pumping', oppgjoersform: 'tilbud', beloep: 250000 },
-          { beskrivelse: 'Peling', oppgjoersform: 'tilbud', beloep: 100000 },
-        ],
-      },
-      utdypning: 'Tilbud om pumping og peling.',
-    });
-    await svarskjemaet(journal);
+    await svarskjemaet(toKravposter());
     await seBrevet();
     const lenke = screen.getByRole('link', { name: /^P2: Velg oppgjørsformen/ });
     const id = lenke.getAttribute('href')!.slice(1);
@@ -307,7 +319,7 @@ describe('vilkåret i punktene ved skjemaet (#2182, svar B 19.11)', () => {
       ['Står i brevet'],
       ['Du gjør gjeldende at varselet etter punkt 34.1.2 kom for sent'],
       // VS-U164: beløpet hvis innsigelsen fører frem, er 0 når byggherren ikke skriver noe annet.
-      ['Du godkjenner 0 kr hvis innsigelsen fører frem'],
+      ['Kravet er tapt hvis innsigelsen fører frem'],
       [vilkaaret, 'Du godkjenner fast sum totalentreprenøren tilbyr'],
       // LV-U78: oppgjørsformen og beløpet står i samme punkt og lag, under ett vilkår.
       ['Vederlagsjustering: du godkjenner 250 000 kr av 250 000 kr'],
@@ -411,6 +423,23 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U146
     expect(tidligere()).toBeUndefined();
     await radio('Ingen innsigelse');
     expect(screen.queryByText(/^Du gir opp innsigelsen/)).toBeNull();
+  });
+
+  it('en tidligere innsigelse om manglende varsel omtales riktig også når den gis opp (VS-U146 punkt 14)', async () => {
+    await svarskjemaet(
+      etterInnsigelsen(justert, {
+        aksepterer: true,
+        varslet_i_tide: false,
+        mener_om_varselet: 'mangler',
+        godtar_justering: true,
+      })
+    );
+    await radio('Ingen innsigelse');
+    await radio(/^Justerte enhetspriser, krevd/);
+    expect.soft(tidligere()).toContain('at varselet mangler.');
+    expect(punktene().replaceAll('\u00a0', ' ')).toContain(
+      'Du gir opp innsigelsen i brev 3 om at varselet etter punkt 34.3.3 mangler'
+    );
   });
 
   it('etter punkt 34.3.3 står innsigelsen over spørsmålet, og «Ingen innsigelse» gir den opp (VS-U146 punkt 12)', async () => {

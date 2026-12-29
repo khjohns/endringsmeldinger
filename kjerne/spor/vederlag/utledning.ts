@@ -1,4 +1,6 @@
-import { kjenteVarslerISpor } from '../../format/varselendringer.ts';
+import { beloep } from '../../regler/beloep.ts';
+import { resultatAvBeloep } from '../../regler/vederlag.ts';
+import { varseloppslagVedSvaret, varseloppslag } from '../../format/varselendringer.ts';
 /**
  * Utledningen i vederlagssporet: versjonsreglene for kravpostene, varselet hver kravpost
  * bygger på, og lesereglene i 4.2 som er vederlagets egne (`KONTROLLER_I_VEDERLAGET`, som
@@ -18,6 +20,8 @@ import {
   vederlagsvarsleneI,
   type Vederlagsvarsel,
   harKrevdTilbud,
+  svarenePaaKravpostene,
+  beloepetErAvslaatt,
 } from './format.ts';
 import type {
   Bakover,
@@ -29,6 +33,7 @@ import type {
   Utledning,
   Utsagn,
 } from '../../utledning/typer.ts';
+import { alleKravene, falletVedEgetTrekk } from '../../utledning/bortfallet.ts';
 import { registrertDato } from '../../format/leser.ts';
 import { brevene } from '../forhold/utledning.ts';
 import { posteneStrider, type Versjonsinndata } from '../poster/utledning.ts';
@@ -42,6 +47,7 @@ import {
   type Domenehendelse,
   type Standpunkt,
   type Svar,
+  type Vederlagsledd,
   type VarselOmVederlaget,
 } from '../../typer.ts';
 
@@ -69,16 +75,83 @@ export const kravposteneStrider = (
         andre.map(kravposterI)
       );
 
-/** Kravposten `id` i den siste versjonen i `tidligere` den står i (KA-U75). */
-const sistI = (tidligere: readonly Pick<Krav, 'innhold'>[], id: string) =>
-  [...tidligere]
-    .reverse()
-    .map((k) => kravposterI(k).find((q) => q.id === id))
-    .find((q) => q !== undefined);
+/** Siste utgave av hver post, også postene som senere ble trukket (KA-U75). */
+function sisteUtgaver(krav: readonly Krav[]) {
+  const poster = new Map<string, Kravpost>();
+  for (const k of [...krav].reverse()) {
+    for (const post of kravposterI(k)) if (!poster.has(post.id)) poster.set(post.id, post);
+  }
+  return poster;
+}
 
 /** Kravposten `id` i den siste kravversjonen med den, også når den er trukket (KA-U75, OV-U119). */
 export const sisteUtgaveAvKravposten = (u: Utledning, id: string): Kravpost | undefined =>
-  sistI(u.spor.vederlag.krav, id);
+  sisteUtgaver(u.spor.vederlag.krav).get(id);
+
+/** Beløpsresultatet gjelder bare et oppgitt beløp i det valgte leddet, aldri tap eller en beregningsregel. */
+export function beloepsresultatet(svar: Svar, post: Kravpost, ledd: Vederlagsledd) {
+  return ledd.beloep === undefined
+    ? null
+    : resultatAvBeloep(
+        beloep(post.beloep)!,
+        beloep(ledd.beloep)!,
+        false,
+        !beloepetErAvslaatt(svar, post.id, ledd)
+      );
+}
+
+/** MM-U79 og VS-U146 punkt 11. Bruk varslene da byggherren svarte. */
+export function besvarteKravposter(u: Utledning, svar: Svar) {
+  const krav = alleKravene(u, 'vederlag').find((k) => k.id === svar.gjelder)!;
+  const da = varseloppslagVedSvaret(brevene(u), svar).krav(krav);
+  const rader = new Map(svarenePaaKravpostene(svar).map((r) => [r.gjelder, r]));
+  return kravposterI(da).map((post) => {
+    const rad = rader.get(post.id)!;
+    const beloepsresultat = beloepsresultatet(svar, post, rad.ledd[0]!);
+    return { krav: krav.id, post, svar: rad, beloepsresultat };
+  });
+}
+
+type Kravposttilstand =
+  | 'trukket'
+  | 'bortfalt'
+  | 'ubesvart'
+  | 'besvart'
+  | 'venter_paa_tilbud'
+  | 'betinget'
+  | 'avgjort';
+
+/** OV-U144, KA-U75 og VS-U146 punkt 12. En ny versjon kan bruke samme post
+ * uten at det forrige svaret gjelder den. Et nytt krav etter bortfall starter en ny rekke.
+ */
+export function tilstandenIVederlaget(u: Utledning) {
+  const spor = u.spor.vederlag.gjeldendeKrav ? u.spor.vederlag : u.bortfalt.vederlag;
+  const { gjeldendeKrav, sisteSvar, enighet } = spor;
+  if (!gjeldendeKrav) return [];
+  const fall = u.bortfall[gjeldendeKrav.id];
+  const rekke = spor.krav.filter((k) => u.bortfall[k.id]?.utsagn === fall?.utsagn);
+  const besvarte =
+    sisteSvar && rekke.some((k) => k.id === sisteSvar.gjelder)
+      ? besvarteKravposter(u, sisteSvar)
+      : [];
+  const poster = sisteUtgaver([...rekke.slice(0, -1), gjeldendeKrav]);
+  const naa = new Set(kravposterI(gjeldendeKrav).map((p) => p.id));
+  const trukket = falletVedEgetTrekk(u, 'vederlag', gjeldendeKrav.id);
+  return [...poster.values()].map((post) => {
+    const besvart = besvarte.find((p) => p.post.id === post.id) ?? null;
+    const svar = !fall && spor.gjeldendeSvar && besvart ? besvart.svar : null;
+    const tilstand = (): Kravposttilstand => {
+      if (!naa.has(post.id) || trukket) return 'trukket';
+      if (fall) return 'bortfalt';
+      if (!svar) return 'ubesvart';
+      if (!enighet) return 'besvart';
+      if (svar.venter) return 'venter_paa_tilbud';
+      if (enighet.grunnlag.vilkaar !== null && !u.forholdAvklart) return 'betinget';
+      return 'avgjort';
+    };
+    return { post, svar, besvart, tilstand: tilstand() };
+  });
+}
 
 /**
  * EO-U65, EO-U69: byggherren har i et svar bedt om tilbud for kravposten `id` (OV-U115 punkt 5a),
@@ -89,14 +162,14 @@ export const byggherrenHarBedtOmTilbud = (u: Utledning, id: string | undefined):
 
 /** Varslene kravpostene i brevene bygger på, det første stedet hvert av dem står (VS-U146 punkt 9). */
 export function kravpostvarsleneISaken(u: Pick<Utledning, 'journal'>): Kravpostvarsel[] {
-  return [...kjenteVarslerISpor(brevene(u), true).values()]
+  return [...varseloppslag(brevene(u)).kjente.values()]
     .map((x) => x.varsel)
     .filter((v): v is Kravpostvarsel => v.hjemmel !== '32.2' && v.hjemmel !== '34.1.2');
 }
 
 /** Varslene etter § 34.1.2 vederlagskravene og de korte brevene viser til (VS-U164). */
 export const varsleneOmVederlaget = (u: Pick<Utledning, 'journal'>): VarselOmVederlaget[] =>
-  [...kjenteVarslerISpor(brevene(u), true).values()]
+  [...varseloppslag(brevene(u)).kjente.values()]
     .map((x) => x.varsel)
     .filter((v): v is VarselOmVederlaget => v.hjemmel === '34.1.2');
 
@@ -353,9 +426,11 @@ export function opplysningerOmKunnskapsdatoen(
   return ut;
 }
 
-/** TEs siste opplysning om når de ble klar over utgiftene varselet etter § 34.1.3 gjelder, eller `null`. */
+export function sisteKunnskapsdatoer(opplysninger: readonly Kunnskapsopplysning[]) {
+  return new Map(opplysninger.filter((o) => o.blirSiste).map((o) => [o.varsel, o]));
+}
+
 export const sisteKunnskapsdato = (
   u: Pick<Utledning, 'kunnskapsdatoer'>,
   varsel: string
-): Kunnskapsopplysning | null =>
-  u.kunnskapsdatoer.filter((o) => o.blirSiste && o.varsel === varsel).at(-1) ?? null;
+): Kunnskapsopplysning | null => sisteKunnskapsdatoer(u.kunnskapsdatoer).get(varsel) ?? null;

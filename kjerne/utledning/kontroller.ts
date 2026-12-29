@@ -1,10 +1,10 @@
-import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
 /**
  * Lesereglene som går på tvers av radene: kravkjedene, svarene, standpunktene, henvisningene,
  * trekkene og varslene. Det som er sporets eget, slås opp gjennom `KONTROLLER`
  * (#1783). Bryter en rad dem, er saken ikke forstått (MM-U2).
  */
 
+import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
 import { KONTROLLER_I_VEDERLAGET } from '../spor/vederlag/utledning.ts';
 import { KONTROLLER_I_FRISTEN } from '../spor/frist/utledning.ts';
 import { sammenfallStemmer } from '../frosset/standpunkt.ts';
@@ -38,7 +38,13 @@ import type {
   Utsagn,
 } from './typer.ts';
 import { stedet } from '../spor/forhold/format.ts';
-import { kravSomVarsler, varseletFoerSvaret } from './varslene.ts';
+import {
+  foerstSendt,
+  kravSomVarsler,
+  varseletFoerSvaret,
+  varselIdEtter3412,
+  type varsleneEtter3412,
+} from './varslene.ts';
 
 /**
  * Kjeden et svar står i: kravversjonen eller varselet det gjelder, og for svarene bare på varselet i
@@ -86,8 +92,8 @@ export function kontrollerKravkjedene(
 /** Varslene påberopelsen svaret gjelder, bygget på da svaret ble sendt. Andre svar har ingen. */
 export type VarsleneVedSvaret = (s: Svar) => readonly VarselIPaaberopelsen[];
 
-/** Varselet etter § 34.1.2 kravet svaret gjelder, bygget på da svaret ble sendt (`varseletEtter3412`). */
-export type VarseletEtter3412VedSvaret = (s: Svar) => string | undefined;
+/** Varslene etter § 34.1.2 kravet bygget på da svaret ble sendt. */
+export type VarsleneEtter3412VedSvaret = (s: Svar) => ReturnType<typeof varsleneEtter3412>;
 
 /** Hvert svar viser bakover til kravet, svaret det reviderer og påberopelsesversjonen. */
 export function kontrollerSvarene(
@@ -100,7 +106,7 @@ export function kontrollerSvarene(
   medBortfalt: Bakover,
   sendt: Sendedagen,
   varsleneVed: VarsleneVedSvaret,
-  etter3412Ved: VarseletEtter3412VedSvaret,
+  etter3412Ved: VarsleneEtter3412VedSvaret,
   ugyldig: Ugyldig
 ): void {
   for (const s of alleSvar.values()) {
@@ -134,7 +140,7 @@ export function kontrollerSvarene(
     )
       ugyldig(s.id, 'svaret viser ikke til en grunnlagsversjon før det');
     // MM-U43 punkt 8: sammenfallet er appens vurdering av samme brev og må stemme med standpunktene.
-    if (!sammenfallStemmer(s, alleKrav.get(s.gjelder)))
+    if (!sammenfallStemmer(s))
       ugyldig(
         s.id,
         'sammenfallet stemmer ikke med standpunktene i brevet (GR-U10, MM-U18 (opphevet av MM-U43))'
@@ -238,7 +244,7 @@ function kontrollerStandpunktet(
   medBortfalt: Bakover,
   sendt: Sendedagen,
   varsleneVed: VarsleneVedSvaret,
-  etter3412Ved: VarseletEtter3412VedSvaret,
+  etter3412Ved: VarsleneEtter3412VedSvaret,
   ugyldig: Ugyldig
 ): void {
   // HF-U1, VS-U4: spesifiseringen gjelder kravversjonen svaret gjelder.
@@ -278,8 +284,25 @@ function kontrollerStandpunktet(
       s.id,
       `påberopelsen etter § ${p.hjemmel} viser til ${p.gjelder}, men varselet før svaret er ${varselet ?? 'ikke i saken'}`
     );
+  // VS-U164 og VS-U166: en samlet innsigelse omfatter hvert varsel én gang.
+  const samlet = (alle: string[]) => {
+    if (p.iTide) return;
+    const mot = new Set(p.alleVarslene);
+    if (
+      mot.size !== p.alleVarslene?.length ||
+      mot.size !== alle.length ||
+      alle.some((id) => !mot.has(id))
+    )
+      ugyldig(
+        s.id,
+        `innsigelsen etter punkt ${p.hjemmel} gjelder ikke de samme varslene som kravet`
+      );
+  };
+  if (p.hjemmel === '32.2') samlet(varsleneVed(s).map((v) => v.id));
   if (p.hjemmel === '34.1.2') {
-    const varselet = etter3412Ved(s);
+    const alle = etter3412Ved(s);
+    samlet(alle.map(varselIdEtter3412));
+    const varselet = foerstSendt(alle, (v) => v.dato)?.id;
     if (p.gjelder !== varselet) avvik(varselet);
     return;
   }

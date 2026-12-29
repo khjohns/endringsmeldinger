@@ -1,5 +1,3 @@
-import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
-import { kjenteVarslerISpor, kravMedVarselendringer } from '../format/varselendringer.ts';
 /**
  * `utledKravOmEndringsordre(journal, regler)`: predikatene kjernen regner av journalen i en
  * KOE-sak (2.6 i modellforslaget), valgt gjennom registeret i `sakstyper/register.ts`.
@@ -20,18 +18,20 @@ import { kjenteVarslerISpor, kravMedVarselendringer } from '../format/varselendr
  * ukjent, er saken ikke forstått, og ingenting utledes (MM-U2, 2.7 regel 1).
  */
 
+import { varseloppslagVedSvaret, kravMedVarselendringer } from '../format/varselendringer.ts';
 import { iEndringsordren } from '../format/brevet.ts';
 import { registrertDato } from '../format/leser.ts';
 import { Uforstaatt } from '../format/skjema.ts';
 import {
   kontrollerKunnskapsdatoene,
+  sisteKunnskapsdatoer,
   opplysningerOmKunnskapsdatoen,
   avvikIVederlagsvarslene,
   varseletVedKravposten,
   varsleneForKravpostene,
 } from '../spor/vederlag/utledning.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
-import { hjemmelenGjelder } from '../frosset/byggeklosser.ts';
+import { svarplikt3412 } from '../frosset/byggeklosser.ts';
 import { svarPaaForesporsler } from '../spor/frist/frysing.ts';
 import {
   type Utfallshendelse,
@@ -55,8 +55,15 @@ import {
 import { oversettSvarene } from './oversettelsen.ts';
 import { kontrollerAksepter } from './aksepten.ts';
 import { avslutningeneI, bortfalletVed, varsleneIKravene } from './bortfallet.ts';
-import { erKravetSelv, kravposterI, vederlagsvarsleneI } from '../spor/vederlag/format.ts';
-import { varseletEtter3412 } from './varslene.ts';
+import {
+  svaretGjelderEtVarsel,
+  erKravetSelv,
+  kravposterI,
+  vederlagsvarsleneI,
+} from '../spor/vederlag/format.ts';
+import { elementetMedVarselet } from './varselendringer.ts';
+import { avvikIFoersteInnsigelse } from './innsigelser.ts';
+import { varselIdIKravet, varselIdEtter3412, varsleneEtter3412 } from './varslene.ts';
 import {
   kontrollerHenvisningene,
   kontrollerHenvisningeneTilSvar,
@@ -92,7 +99,6 @@ import {
   settDatoopplysningene,
   settEnighetene,
   settForholdssvarene,
-  settKunnskapsdatoene,
   settSubsidiaer,
   svarberegninger,
 } from './utfylling.ts';
@@ -181,6 +187,7 @@ export function utledKravOmEndringsordre(lest: Domenehendelse[], regler: Regelse
     dokumentene,
     sammeKorrespondanse: samme,
   };
+  if (u.forstaatt) feil.push(...avvikIFoersteInnsigelse({ ...u, ...felles }));
   return feil.length
     ? { ...ikkeForstaatt(felles.journal, regler, [...u.begrensninger, ...feil]), ...felles }
     : { ...u, ...felles };
@@ -260,12 +267,12 @@ function utledSporene(
   const registrerVarselet = (v: VarselIPaaberopelsen) => {
     if ('dokument' in v.henvisning) registrer(v.id, { id: v.henvisning.dokument }, 'TE', 'varsel');
   };
-  const varseldatoer = new Map<string, string>();
+
   /** Varslene i vederlaget som ikke er et eget utsagn, har bare ID-en henvisningen gir dem. */
   const registrerVederlagsvarslene = (h: Extract<Utfallshendelse, { art: 'dokument' }>) => {
     for (const v of vederlagsvarsleneI(h.dokument)) {
       const { henvisning } = v;
-      varseldatoer.set(v.id, henvisning.dato);
+
       if (erKravetSelv(v, h.id) && !plass.has(v.id)) plasser(v.id, h);
       if (!elementer[v.id])
         registrer(
@@ -298,7 +305,7 @@ function utledSporene(
       // Leses av `varsleneEtter`, og prøves av `avvikIVarslene`.
       case 'retting_av_varseldato':
         return;
-      // Leses av `varseletEtter3412`, og prøves av `avvikIVederlagsvarslene`.
+      // Leses av `varsleneEtter3412`, og prøves av `avvikIVederlagsvarslene`.
       case 'viser_til_varsel':
         return;
       case 'henvisning_til_svar':
@@ -426,6 +433,7 @@ function utledSporene(
     );
   };
 
+  const etter3412Ved = (s: Svar) => varsleneEtter3412(brevene, (id) => stod(s.id, id), s.gjelder);
   kontrollerKravkjedene(spor, faltFoer, ugyldig);
   for (const n of SPOR) kontrollerI(n).kravene(spor[n].krav, varsler, stod, ugyldig);
   kontrollerSvarene(
@@ -438,7 +446,7 @@ function utledSporene(
     bakover,
     (v) => registrertDato(dokumenter.get(v.dokument)!),
     varsleneVedForholdssvaret,
-    (s) => varseletEtter3412(brevene, (id) => stod(s.id, id))?.id,
+    etter3412Ved,
     ugyldig
   );
   kontrollerSvarkjedene(spor, (id) => falt.get(id)?.utsagn, ugyldig);
@@ -491,7 +499,7 @@ function utledSporene(
     varsler,
     kunnskapsdatoer
   );
-  settKunnskapsdatoene(svar, kunnskapsopplysninger, (id) => plass.get(id)!.versjon);
+
   settForholdssvarene(svar, spor.forhold.svar, (id) => plass.get(id)!.versjon);
   const faltBortFoer = (p: Krav, krav: string): boolean => faltFoer(p.id, krav);
   const iSammeRekke = (krav: string, annet: string) =>
@@ -510,49 +518,61 @@ function utledSporene(
   if (staar.vederlag.gjeldendeKrav)
     staar.vederlag.gjeldendeKrav = kravMedVarselendringer(staar.vederlag.gjeldendeKrav, brevene);
   const varsleneISvaret = (s: Svar): VarseletVedSvaret[] => {
-    const foer = brevene.slice(
-      0,
-      brevene.findIndex((d) => d.id === s.dokument)
-    );
     const opprinnelig =
       s.spor === 'vederlag' && !svaretGjelderEtVarsel(s) ? alleKrav.get(s.gjelder) : undefined;
-    const krav = opprinnelig ? kravMedVarselendringer(opprinnelig, foer) : undefined;
-    const kjente = kjenteVarslerISpor(foer, true);
-    const iKravpostene: Varselet[] = krav
-      ? varsleneForKravpostene(krav).flatMap((v) => {
-          const mot = s.standpunkter.find(
-            (p) => p.art === 'rettidighet' && p.gjelder === v.post && p.hjemmel === v.hjemmel
-          );
-          const ider = mot
-            ? (kravposterI(krav).find((p) => p.id === v.post)?.varsler ?? [])
-                .filter((x) => x.hjemmel === v.hjemmel)
-                .map((x) => x.id)
-            : [];
-          return (ider.length ? ider : [v.varsel]).map((varsel) => ({ ...v, varsel }));
-        })
-      : [];
+    const oppslag = varseloppslagVedSvaret(brevene, s);
+    const krav = opprinnelig ? oppslag.krav(opprinnelig) : undefined;
+    const datoer = sisteKunnskapsdatoer(kunnskapsopplysninger.filter((o) => bakover(s.id, o.id)));
+    const iKravpostene = krav ? varsleneForKravpostene(krav) : [];
+    const poster = krav ? kravposterI(krav) : [];
+    const alleForPosten = (v: Varselet): (Varselet & { varselId?: string })[] => {
+      if (v.hjemmel === '32.2') {
+        const alle = varsleneVedForholdssvaret(s);
+        if (alle.length)
+          return alle.map((x) => ({
+            ...v,
+            varsel: elementetMedVarselet(x, { journal })?.id ?? x.id,
+            varselId: x.id,
+          }));
+      }
+      if (v.hjemmel === '34.1.2' && krav)
+        return etter3412Ved(s).map((x) => ({ ...v, varsel: x.id, varselId: varselIdEtter3412(x) }));
+      if (v.hjemmel === '34.1.2') {
+        const trukket = alleKrav.get(v.varsel);
+        if (trukket) return [{ ...v, varselId: varselIdIKravet(trukket) }];
+      }
+      const post = poster.find((p) => p.id === v.post);
+      const alle = post?.varsler?.filter((x) => x.hjemmel === v.hjemmel);
+      return alle?.length ? alle.map((x) => ({ ...v, varsel: x.id })) : [v];
+    };
     const varslene = s.standpunkter
       .filter(erStandpunktTilVarsel)
       .filter((p) => !iKravpostene.some((v) => v.post === p.gjelder && v.hjemmel === p.hjemmel))
       .map((p) => {
-        const post = krav && kravposterI(krav).find((k) => k.id === p.gjelder);
+        const post = poster.find((k) => k.id === p.gjelder);
         return post && (p.hjemmel === '34.1.3' || p.hjemmel === '34.3.3')
           ? varseletVedKravposten(post, p.hjemmel)
           : { post: null, hjemmel: p.hjemmel, varsel: p.gjelder };
       });
-    return [...iKravpostene, ...varslene].map((v) => {
-      const brevet = dokumenter.get(elementer[v.varsel]?.hendelse);
-      const iDokument = varsleneVedForholdssvaret(s).find(
-        (x) => x.id === v.varsel && 'dokument' in x.henvisning
-      );
-      const sendt = brevet
-        ? registrertDato(brevet)
-        : (iDokument?.henvisning.dato ??
-          kjente.get(v.varsel)?.varsel.henvisning.dato ??
-          varseldatoer.get(v.varsel) ??
-          null);
-      return { ...v, sendt };
-    });
+    const vedSvaret = [...iKravpostene, ...varslene]
+      .flatMap(alleForPosten)
+      .map((v): VarseletVedSvaret => {
+        const h = oppslag.kjente.get(v.varselId ?? v.varsel)?.varsel.henvisning;
+        const brevet = dokumenter.get(elementer[v.varsel]?.hendelse);
+        return {
+          ...v,
+          kilde: h && 'dokument' in h ? 'dokument' : 'brev',
+          sendt: h?.dato ?? (brevet ? registrertDato(brevet) : null),
+          kunnskapsdato: v.hjemmel === '34.1.3' ? (datoer.get(v.varsel)?.dato ?? null) : null,
+        };
+      });
+    const beregning = svar[s.id];
+    const etter3413 = new Set(vedSvaret.filter((v) => v.hjemmel === '34.1.3').map((v) => v.varsel));
+    if (beregning && etter3413.size === 1) {
+      const [id] = etter3413;
+      beregning.kunnskapsdato = datoer.get(id!)?.id ?? null;
+    }
+    return vedSvaret;
   };
   const varsleneVedSvaret = Object.fromEntries(
     [...svareneSomKontrolleres.values()].map((s) => [s.id, varsleneISvaret(s)])
@@ -572,7 +592,7 @@ function utledSporene(
     inngaarIEndringsordre,
     bestridelsen,
     paaberopelserUtenVarsel3412: spor.forhold.krav
-      .filter((k) => !hjemmelenGjelder('34.1.2', k, regler))
+      .filter((k) => !svarplikt3412(k, regler))
       .map((k) => k.id),
   };
 }

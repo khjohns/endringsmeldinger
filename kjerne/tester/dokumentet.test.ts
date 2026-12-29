@@ -39,7 +39,7 @@ import {
   utenFelt,
   vederlagssvar,
 } from './brevsak.ts';
-import { kjoer, MAALMODELL, type Forloep } from './kjoerer.ts';
+import { kjoer, Kjoering, MAALMODELL, type Forloep } from './kjoerer.ts';
 import { mellomlager, type Handling } from './klient.ts';
 import { fasteIder } from './testmiljoe.ts';
 
@@ -162,7 +162,12 @@ async function kjoert(f: Forloep, medDokument: boolean) {
     const eo = sakskode.kode === 'eo';
     return med(minnebane({ nyId, sakstittel: tittel, sakskode, tom: eo }), eo);
   });
-  const k = await kjoer(f, med(minnebane({ nyId })), { valg: { nyId }, saker, kontroller: false });
+  // Dokumentet har et varsel etter punkt 32.2. Velg fortsatt påberopelsen selv (#3631, VS-U146 punkt 9).
+  const k = await kjoer(f, med(minnebane({ nyId })), {
+    valg: { nyId, velgPaaberopelsenVedVarslingsplikt: medDokument },
+    saker,
+    kontroller: false,
+  });
   const iTesten = (r: Journalrad) => lagtTil.some((s) => s.has(r.event_id));
   const ut: Record<string, unknown> = {};
   for (const [kode, bane] of k.saker) {
@@ -181,6 +186,21 @@ async function kjoert(f: Forloep, medDokument: boolean) {
 }
 
 describe('Et dokument mellom hver hendelse endrer ikke utfallet, brevene eller beløpene (OV-U150 punkt 1)', () => {
+  it('med varsel i dokumentet krever første påberopelse et valg (#3631, VS-U146 punkt 9)', async () => {
+    const bane = medDokumenter(minnebane(), fasteIder('varsel i dokumentet'));
+    const k = new Kjoering(bane, KJERNE, { velgPaaberopelsenVedVarslingsplikt: true });
+    const steg = { handling: 'krav', spor: 'forhold', underkategori: 'irregulaer_endring' };
+    const utenValg = await k.prov(steg, (kommando) => {
+      delete kommando.varsler;
+    });
+    expect(utenValg).toMatchObject({
+      godtatt: false,
+      avvisning: { regel: 'VARSELVALGET_MANGLER' },
+    });
+    expect(await k.send(steg)).toMatchObject({ godtatt: true });
+    expect(k.skrevet).toHaveLength(1);
+  });
+
   const forloepene = MAALMODELL.forlop.filter(
     (f) => !f.steg.some((h) => h.handling === 'regelendring' || h.handling === 'rad')
   );

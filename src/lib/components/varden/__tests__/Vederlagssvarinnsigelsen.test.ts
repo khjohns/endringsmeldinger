@@ -19,12 +19,15 @@ import {
 import type { TilBrevkontrollen } from '../Brevkontroll.svelte';
 import Vederlagssvar from '../Vederlagssvar.svelte';
 
+import { merkInnlogget, utkastlager } from '../lagredeutkast';
+import { tomPost, tomtSvar, type Svarvalg } from '../kommandoer';
+import { reaktiv } from './reaktiv.svelte.ts';
 afterEach(cleanup);
 
 const RIGG = { beskrivelse: 'Rigg', saerskilt: 'rigg_og_drift', beloep: 100000 };
 const SVIKT = { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER };
 
-async function skjemaet(poster: Record<string, unknown>[], svikt = true) {
+async function skjemaet(poster: Record<string, unknown>[], svikt = true, valg?: Svarvalg) {
   const s = sak();
   s.send('TE', svikt ? { ...PAABEROPELSE, innhold: SVIKT } : PAABEROPELSE);
   s.send('TE', vederlagskrav(poster));
@@ -50,11 +53,13 @@ async function skjemaet(poster: Record<string, unknown>[], svikt = true) {
   render(Vederlagssvar, {
     kjernesak,
     u: kjernesak.utledning!,
+    valg,
     onbrevkontroll: (k: TilBrevkontrollen) => sendt.push(k),
     onforkast: () => {},
   });
   return {
     s,
+    sendt,
     async sendes() {
       await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
       expect(sendt).toHaveLength(1);
@@ -81,12 +86,7 @@ const SAERSKILT =
 const JUSTERING = 'Har du en innsigelse mot varselet om justering av enhetsprisene (punkt 34.3.3)?';
 const HVIS_3412 = /^Beløpet du godkjenner hvis innsigelsen etter punkt\s34\.1\.2 fører frem/;
 const HVIS_3413 = /^Beløpet du godkjenner hvis innsigelsen etter punkt\s34\.1\.3 fører frem/;
-const FIRE_SVAR = [
-  'Ingen innsigelse',
-  'Varselet kom for sent',
-  'Varselet mangler',
-  'Varselet mangler, og kom uansett for sent',
-];
+const FIRE_SVAR = ['Ingen innsigelse', 'Kom for sent', 'Mangler', 'Begge'];
 /** Mellomrommene i navnene er harde i visningen. */
 const medHarde = (t: string) =>
   new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s'));
@@ -171,7 +171,8 @@ describe('ett tall for hver innsigelse (VS-U164, VS-U165)', () => {
     await velg('Oppgjørsform', /Fast sum/);
     await velg(/Hvor mye av beløpet/, 'Hele');
     await skriv(HVIS_3413, '30 000');
-    expect(punktene()).toContain('Du godkjenner 0 kr hvis innsigelsen fører frem');
+    expect(punktene()).toContain('Kravet er tapt hvis innsigelsen fører frem');
+    await fireEvent.click(screen.getByRole('button', { name: 'Endre' }));
     await skriv(HVIS_3412, '20 000');
     expect(punktene()).toContain('Du godkjenner 20 000 kr hvis innsigelsen fører frem');
     expect((await f.sendes()).kravposter[0]).toMatchObject({
@@ -186,6 +187,7 @@ describe('ett tall for hver innsigelse (VS-U164, VS-U165)', () => {
     await velg(HOVEDVARSELET, 'Varselet kom for sent');
     await velg('Oppgjørsform', /Fast sum/);
     await velg(/Hvor mye av beløpet/, 'Ingenting');
+    await fireEvent.click(screen.getByRole('button', { name: 'Endre' }));
     await skriv(HVIS_3412, '20 000');
     await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
     expect(
@@ -201,6 +203,7 @@ describe('ett tall for hver innsigelse (VS-U164, VS-U165)', () => {
     await velg('Oppgjørsform', /Regningsarbeid/);
     await velg(medHarde('(punkt 34.4)?'), 'Ingen innsigelse');
     expect(punktene()).toContain('Kravet er tapt hvis innsigelsen fører frem');
+    await fireEvent.click(screen.getByRole('button', { name: 'Endre' }));
     await skriv(/^Det som står igjen av kravposten/, 'Pumpingen i juni');
     expect((await f.sendes()).kravposter[0]).toMatchObject({ staar_igjen: 'Pumpingen i juni' });
   });
@@ -210,6 +213,7 @@ describe('ett tall for hver innsigelse (VS-U164, VS-U165)', () => {
     await velg(HOVEDVARSELET, 'Varselet kom for sent');
     await velg('Oppgjørsform', /Fast sum/);
     await velg(/Hvor mye av beløpet/, 'Hele');
+    await fireEvent.click(screen.getByRole('button', { name: 'Endre' }));
     await fireEvent.click(
       screen.getByRole('checkbox', {
         name: medHarde('Innsigelsen etter punkt 34.1.2 gjelder ikke kravposten'),
@@ -232,6 +236,7 @@ it('en kravpost innsigelsen ikke gjelder, har den ikke som vilkår i panelet (VS
   await fireEvent.click(screen.getByRole('button', { name: /^Godkjenn fast sum for alle/ }));
   await fireEvent.click(screen.getByRole('button', { name: /^Godkjenn alle beløpene/ }));
   await fireEvent.click(screen.getByRole('button', { name: /P2$/ }));
+  await fireEvent.click(screen.getByRole('button', { name: 'Endre' }));
   await fireEvent.click(screen.getByRole('checkbox', { name: /gjelder ikke kravposten/ }));
   await velg(medHarde(SAERSKILT), 'Varselet kom for sent');
   await skriv(HVIS_3413, '30 000');
@@ -248,7 +253,7 @@ describe('oppgjørsformene og tilbudet (OV-U115, VS-U148, VS-U160)', () => {
   it('krav om justerte enhetspriser: byggherren avslår justeringen og krever et tilbud', async () => {
     const f = await skjemaet([justert('Sprengning')], false);
     const formene = within(gruppen('Oppgjørsform'));
-    expect(formene.getAllByRole('radio')).toHaveLength(3);
+    expect(formene.getAllByRole('radio')).toHaveLength(4);
     expect(formene.queryByRole('checkbox')).toBeInTheDocument();
     await velg('Oppgjørsform', 'Enhetspriser');
     await fireEvent.click(screen.getByRole('checkbox', { name: /^Krev spesifisert tilbud/ }));
@@ -359,3 +364,104 @@ describe('kravposten mens byggherren svarer, og når den er lukket', () => {
     );
   });
 });
+
+it('tilbud åpner spørsmålet om justering ved enhetspriser uten justering (#3628, C4)', async () => {
+  const f = await skjemaet([{ beskrivelse: 'Graving', oppgjoersform: 'enhetspriser' }], false);
+  await velg('Oppgjørsform', 'Regningsarbeid');
+  const sp = 'Skal enhetsprisene justeres hvis enhetspriser likevel gjelder?';
+  expect(
+    screen.queryByRole('group', {
+      name: /^Skal enhetsprisene justeres hvis enhetspriser likevel gjelder/,
+    })
+  ).toBeNull();
+  await fireEvent.click(screen.getByRole('checkbox', { name: /^Krev/ }));
+  await fireEvent.click(
+    screen.getByRole('button', {
+      name: medHarde('Legg til innsigelse mot varselet etter punkt 34.3.3'),
+    })
+  );
+  await velg(medHarde(JUSTERING), 'Varselet kom for sent');
+  await velg(sp + ', Valgfri', 'Nei');
+  expect((await f.sendes()).kravposter[0]).toMatchObject({
+    aksepterer: false,
+    oensket_oppgjoersform: 'regningsarbeid',
+    krever_tilbud: true,
+    varslet_i_tide: false,
+    hvis_kravets_form: true,
+    godtar_justering: false,
+  });
+});
+
+it('panelet skiller enhetsprisene fra avslaget på justeringen (#3628, VS-U158)', async () => {
+  const f = await skjemaet([justert('Sprengning')], false);
+  await velg('Oppgjørsform', 'Enhetspriser');
+  await velg(medHarde(JUSTERING), 'Ingen innsigelse');
+  expect((await f.sendes()).kravposter[0]).toMatchObject({
+    aksepterer: true,
+    godtar_justering: false,
+  });
+  expect(punktene()).toContain('Du godtar oppgjør etter enhetspriser');
+});
+
+it('rent avslag på regningsarbeid kan sendes (VS-U146 punkt 15)', async () => {
+  const f = await skjemaet([{ beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid' }], false);
+  await velg(medHarde('(punkt 34.4)?'), 'Ingen innsigelse');
+  await velg('Oppgjørsform', 'Avslår');
+  const p = (await f.sendes()).kravposter[0]!;
+  expect(p).toMatchObject({ aksepterer: false });
+  expect(p).not.toHaveProperty('oensket_oppgjoersform');
+  expect(p).not.toHaveProperty('krever_tilbud');
+});
+
+it.each(['', '0'])(
+  'lagret tap med «%s» gir samme tall i kommando og forhåndsvisning (#3631)',
+  async (tall) => {
+    const sted = ['byggherre', 'p-1', SAK + tall, 'BH'] as const;
+    merkInnlogget(sted[0]);
+    const lager = () => utkastlager<{ id: string; valg: Svarvalg }>(...sted)!;
+    const valg = {
+      ...tomtSvar(),
+      omVarselet: 'for_sent_og_mangler' as const,
+      poster: {
+        P1: { ...tomPost(), form: 'godtar' as const, beloep: 'hele' as const, hvisForSent: tall },
+      },
+    };
+    lager().lagre([{ id: 'tap', valg }]);
+    const lest = lager().les()[0]!;
+    if (!lest.forstaatt) throw Error('Utkastet kunne ikke leses');
+    expect(lest.utkast.valg.poster.P1!.hvisForSent).toBe(tall);
+    const f = await skjemaet([fastSum('Betong', 100000)], true, reaktiv(lest.utkast.valg));
+    if (!tall) await fireEvent.click(screen.getByRole('button', { name: 'Endre' }));
+    expect(screen.getByRole('textbox', { name: HVIS_3412 })).toHaveValue(tall);
+    const post = (await f.sendes()).kravposter[0]!;
+    const brev = f.sendt[0]!.avsnitt.map((a) => a.laast)
+      .join(' ')
+      .replace(/\s+/g, ' ');
+    if (tall) {
+      expect(post.hvis_for_sent).toBe(0);
+      expect(punktene()).toContain('Du godkjenner 0 kr hvis innsigelsen fører frem');
+      expect(brev).toMatch(/\b0 kr/);
+    } else {
+      expect(post).not.toHaveProperty('hvis_for_sent');
+      expect(punktene()).toContain('Kravet er tapt hvis innsigelsen fører frem');
+      expect(brev).not.toMatch(/\b0 kr/);
+    }
+  }
+);
+
+it.each([false, true])(
+  'Når du sender viser om P1 venter på tilbud når innsigelsen medfører tap, tapt=%s (OV-U154)',
+  async (tapt) => {
+    const f = await skjemaet([{ beskrivelse: 'Pumping', oppgjoersform: 'regningsarbeid' }]);
+    await velg(HOVEDVARSELET, tapt ? 'Varselet mangler' : 'Ingen innsigelse');
+    await fireEvent.click(screen.getByRole('checkbox', { name: /^Krev/ }));
+    await velg(medHarde('(punkt 34.4)?'), 'Ingen innsigelse');
+    expect((await f.sendes()).kravposter[0]).toMatchObject({
+      aksepterer: false,
+      krever_tilbud: true,
+    });
+    const tekst = f.sendt[0]!.virkninger.join(' ').replace(/\s+/g, ' ');
+    expect(tekst.includes('P1 venter på tilbud')).toBe(!tapt);
+    expect(tekst.includes('Kravet i P1 er tapt hvis innsigelsen fører frem')).toBe(tapt);
+  }
+);

@@ -15,15 +15,10 @@ import { BREVFELTENE, type ForhaandsvistBrev } from '../kjerne/kommandoer/komman
 import type { Svarutkast } from '../kjerne/kommandoer/kommando.ts';
 import { tegnSomIkkeKanVises } from '../kjerne/format/skjema.ts';
 import { forhaandsvis, forhaandsvistBrev, utledJournal } from '../kjerne/kommandoer/skriving.ts';
-import type { Journalrad, Spor, Vedlegg } from '../kjerne/typer.ts';
+import type { Journalrad, Vedlegg } from '../kjerne/typer.ts';
 import { UgyldigBeloep } from '../kjerne/regler/beloep.ts';
 import { UgyldigVurdering } from '../kjerne/regler/feil.ts';
-import { varsleneEtterDato } from '../kjerne/spor/forhold/utledning.ts';
-import type { VarselMedSted } from '../kjerne/format/varselendringer.ts';
-import { kravposterI } from '../kjerne/spor/vederlag/format.ts';
-import { varsleneEtter3412 } from '../kjerne/utledning/varslene.ts';
-import { alleKravene } from '../kjerne/utledning/bortfallet.ts';
-import { dokumenterI } from '../kjerne/format/leser.ts';
+import { kravendringen, type Kravendring } from '../kjerne/utledning/kravendring.ts';
 import type { Utledning } from '../kjerne/utledning/typer.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
 import { lesJournal } from './lager.ts';
@@ -188,95 +183,6 @@ async function verdien(
   return fullmaktsverdi(svarene(kommando), utledJournal(journal, kjerne), frister, kjerne.regler);
 }
 
-/** Kravet, påberopelsen eller varselet svaret gjelder, står ikke lenger i saken som da det ble lagt fram. */
-interface Kravendring {
-  spor: Spor;
-  /** Svaret gjelder et varsel og ikke et krav eller påberopelsen. */
-  varsel: boolean;
-  hva: 'endret' | 'ny_dato' | 'trukket' | 'falt_bort';
-}
-
-/** ID-ene til varslene kravet i sporet bygger på nå. Det som er falt bort, teller ikke (VS-U164). */
-const varsleneKravetByggerPaa = (u: Utledning, spor: Spor): Set<string> => {
-  const krav = u.spor[spor].gjeldendeKrav;
-  const varslene =
-    spor === 'forhold'
-      ? varsleneEtterDato(u, krav)
-      : spor === 'vederlag' && krav
-        ? [
-            ...kravposterI(krav).flatMap((p) => p.varsler ?? []),
-            ...varsleneEtter3412([...dokumenterI(u.journal)], (id) => !u.bortfall[id]),
-          ]
-        : [];
-  return new Set(varslene.map((v) => v.id));
-};
-
-/**
- * Hva totalentreprenøren sist har endret i et kort brev etter `saksversjon` for svaret i `spor` på `gjelder`,
- * uten en ny versjon av kravet, eller `null`. Svaret som venter, er skrevet til datoen og varslene som sto da
- * (GFK-U49, VS-U146 punkt 11). Et svar på et varsel for seg er endret bare når brevet gjelder det varselet.
- */
-function endretIKortBrev(
-  u: Utledning,
-  saksversjon: number,
-  { spor, gjelder }: Pick<Svarutkast, 'spor' | 'gjelder'>
-): 'endret' | 'ny_dato' | null {
-  const gjelderKravet = u.spor[spor].gjeldendeKrav?.id === gjelder;
-  const iKravet = gjelderKravet ? varsleneKravetByggerPaa(u, spor) : new Set<string>();
-  const nyDato = (varsel: string) =>
-    varsel === gjelder || iKravet.has(varsel) ? ('ny_dato' as const) : null;
-  const nyeVarsler = (til: readonly VarselMedSted[]) => {
-    const sporet = til.some((v) => v.hjemmel !== '32.2') ? 'vederlag' : 'forhold';
-    const roererSvaret =
-      gjelderKravet || til.some((v) => v.id === gjelder || v.henvisning.element === gjelder);
-    return sporet === spor && roererSvaret ? ('endret' as const) : null;
-  };
-  const endringene = u.journal
-    .flatMap((h) => (h.art === 'dokument' && h.versjon > saksversjon ? h.dokument.utsagn : []))
-    .flatMap((x) => {
-      switch (x.art) {
-        case 'korrigering':
-          return spor === 'forhold' ? ('ny_dato' as const) : [];
-        case 'retting_av_varseldato':
-          return nyDato(x.varsel) ?? [];
-        case 'kunnskapsdato':
-          return nyDato(x.gjelder) ?? [];
-        case 'bytte_av_varsel':
-        case 'viser_til_varsel':
-          return nyeVarsler(x.til) ?? [];
-        default:
-          return [];
-      }
-    });
-  return endringene.at(-1) ?? null;
-}
-
-/**
- * GFK-U7 og GFK-U49: det første svaret som gjelder noe som er endret, eller `null`. Et krav i et annet
- * spor teller ikke. En ny dato beholder ID-en til kravet, så den leses for seg. Et varsel i et trukket krav
- * kan besvares for seg (VS-U146 punkt 16), så bare det som falt bort etter `saksversjon`, stopper svaret.
- */
-function kravendringen(
-  { brev, saksversjon }: Pick<LagretPakke, 'brev' | 'saksversjon'>,
-  u: Utledning
-): Kravendring | null {
-  for (const { spor, gjelder } of svarene(brev.kommando)) {
-    const sporet = u.spor[spor];
-    const varsel = !alleKravene(u, spor).some((k) => k.id === gjelder);
-    const bortfall = u.bortfall[gjelder];
-    // Et trekk av påberopelsen tar med seg kravene i de andre sporene (KA-U51 punkt 4).
-    if (bortfall && bortfall.versjon > saksversjon) {
-      const trukket = bortfall.art === 'trekk' && bortfall.spor === spor;
-      return { spor, varsel, hva: trukket ? 'trukket' : 'falt_bort' };
-    }
-    const hva = endretIKortBrev(u, saksversjon, { spor, gjelder });
-    if (hva) return { spor, varsel, hva };
-    if (sporet.gjeldendeKrav?.id !== gjelder && sporet.krav.some((k) => k.id === gjelder))
-      return { spor, varsel, hva: 'endret' };
-  }
-  return null;
-}
-
 /** Svaret mot saken slik den er nå. `verdi` er `null` når løsningen ikke kan regne den. */
 interface Naa {
   verdi: Fullmaktsverdi | null;
@@ -291,11 +197,21 @@ function svaretNaa(
   { regler }: Kjerne
 ): Naa {
   if (!u.forstaatt) return { verdi: null, kravendring: null };
-  const kravendring = kravendringen(pakke, u);
+  const { kommando } = pakke.brev;
+  const svar = svarene(kommando);
+  const erstatter =
+    kommando.type === 'revisjon' && typeof kommando.erstatter === 'string'
+      ? kommando.erstatter
+      : undefined;
+  const kravendring = kravendringen(
+    u,
+    pakke.saksversjon,
+    svar.map(({ spor, gjelder, vurderinger }) => ({ spor, gjelder, vurderinger, erstatter }))
+  );
   if (kravendring) return { verdi: null, kravendring };
   try {
     return {
-      verdi: fullmaktsverdi(svarene(pakke.brev.kommando), u, frister, regler),
+      verdi: fullmaktsverdi(svar, u, frister, regler),
       kravendring: null,
     };
   } catch (feil) {
@@ -501,7 +417,7 @@ async function leggFram(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
         feilsvar(
           409,
           'SVAR_VENTER_ALT',
-          'Byggherren har alt et svar til godkjenning i saken. Ta det tilbake før du legger fram et nytt.'
+          'Et annet brev til godkjenning svarer på det samme. Ta det tilbake før du legger fram et nytt.'
         )
       );
     return godkjenningsavvisning(feil);

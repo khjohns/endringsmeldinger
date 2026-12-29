@@ -2,7 +2,7 @@ import { akseptfristen, enighetene, sakslinjen } from '../utledning/visning.ts';
 import { rapporten } from '../utledning/rapport.ts';
 import { enighetensVirkning } from '../utledning/predikater.ts';
 import { tidligereInnsigelser } from '../utledning/innsigelser.ts';
-import { lagIVederlaget } from '../spor/vederlag/kommando.ts';
+import { vederlagsutkastet } from '../spor/vederlag/kommando.ts';
 import { it, expect } from 'vitest';
 import { handlinger } from '../kommandoer/handlinger.ts';
 import { randomUUID } from 'node:crypto';
@@ -97,7 +97,8 @@ it('bytter og retter varselet uten å endre det sendte svaret (VS-U146 punkt 11 
   });
   const nyttUtkast = vederlagssvar(s, { P1: { aksepterer: true, varslet_i_tide: true } });
   expect(
-    lagIVederlaget(nyttUtkast as Parameters<typeof lagIVederlaget>[0], s.u(), KJERNE.regler).ugyldig
+    vederlagsutkastet(nyttUtkast as Parameters<typeof vederlagsutkastet>[0], s.u(), KJERNE.regler)
+      .ugyldig
   ).toEqual([]);
   s.send('BH', { type: 'revisjon', erstatter: svaret.id, svar: nyttUtkast });
   const nySvar = s.u().spor.vederlag.gjeldendeSvar!;

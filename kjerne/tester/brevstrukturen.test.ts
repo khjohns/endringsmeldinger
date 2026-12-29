@@ -133,12 +133,10 @@ describe('strukturen i byggherrens svar (#2337, LV-U78–LV-U82)', () => {
     expect(rutenFor(rad, 'P2').split('\n\n').slice(1)).toEqual([
       'Varsel om nedsatt produktivitet eller forstyrrelser punkt 34.1.3 tredje ledd Byggherren gjør gjeldende at varselet i kravet kom for sent og at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet.',
       'Oppgjør Byggherren godkjenner oppgjør som fast sum med beløpet og forbeholdene som fremgår av svaret.',
-      'Godkjent beløp hvis innsigelsen etter punkt 34.1.3 fører frem 10 000 kr',
-      'Godkjent beløp hvis innsigelsen etter punkt 34.1.3 ikke fører frem 20 000 kr',
+      'Godkjent beløp 10 000 kr',
+      '* 20 000 kr hvis varselet etter punkt 34.1.3 kom i tide.',
     ]);
-    expect(vederlaget).toContain(
-      `P2\t${navnet} Særskilt vederlagsjustering for nedsatt produktivitet eller forstyrrelser, punkt 34.1.3 annet ledd\t40 000 kr\tHvis innsigelsen etter punkt 34.1.3 fører frem: 10 000 kr\n`
-    );
+    expect(vederlaget).toContain(`P2\t${navnet}\t40 000 kr\t10 000 kr*\n`);
   });
 
   it('LV-U78, KA-U57 (c): punktet for kravposten i skjemaet heter kravposten med betegnelsen og beskrivelsen', () => {

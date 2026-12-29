@@ -55,7 +55,9 @@ function varselet(u: Utledning, hjemmel: Enkeltvarselhjemmel): DatertUtsagn | nu
   const foerst = varseletEtter3412([...dokumenterI(u.journal)], (id) => !u.bortfall[id]);
   if (!foerst) return null;
   const erKrav = u.spor.vederlag.krav.some((k) => k.id === foerst.id);
-  return erKrav && varselEtter3412KrevesIkke(u) ? null : foerst;
+  if (erKrav && varselEtter3412KrevesIkke(u)) return null;
+  const { id, dokument, dato } = foerst;
+  return { id, dokument, dato };
 }
 
 /**

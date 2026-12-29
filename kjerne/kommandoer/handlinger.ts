@@ -1,6 +1,3 @@
-import { kjenteVarslerISpor } from '../format/varselendringer.ts';
-import { kravposterI } from '../spor/vederlag/format.ts';
-import { brevene } from '../spor/forhold/utledning.ts';
 /**
  * `handlinger(u, part)`: det brukeren får tilbud om (`pending_actions`). En
  * handling tilbys når forutsetningene for kommandoen holder, så tilbudet og
@@ -8,6 +5,9 @@ import { brevene } from '../spor/forhold/utledning.ts';
  * det parten også er autorisert for (`capabilities`).
  */
 
+import { varseloppslag } from '../format/varselendringer.ts';
+import { kravposterI } from '../spor/vederlag/format.ts';
+import { brevene } from '../spor/forhold/utledning.ts';
 import { beggeDelene, varsleneI, varslerIKrav } from '../utledning/bortfallet.ts';
 import { trukneKravSomVarsler } from '../utledning/varslene.ts';
 import {
@@ -84,12 +84,12 @@ export function kandidater(u: Utledning): Handlingsnoekkel[] {
   for (const o of u.datoopplysninger) ut.push({ type: 'korrigere', gjelder: o.id });
   for (const { id } of varsleneEtterDato(u, u.spor.forhold.gjeldendeKrav))
     ut.push({ type: 'bytte_varsel', gjelder: id });
-  for (const id of varsleneISaken(u).keys()) ut.push({ type: 'rette_varseldato', gjelder: id });
+
   const krav = u.spor.vederlag.gjeldendeKrav;
   if (krav)
     for (const id of new Set(kravposterI(krav).flatMap((p) => (p.varsler ?? []).map((v) => v.id))))
       ut.push({ type: 'bytte_varsel', gjelder: id });
-  for (const id of kjenteVarslerISpor(brevene(u), true).keys())
+  for (const id of varseloppslag(brevene(u)).kjente.keys())
     ut.push({ type: 'rette_varseldato', gjelder: id });
   ut.push({ type: 'vise_til_varsel' });
   for (const gjelder of varsleneMedKunnskapsdato(u))
@@ -136,7 +136,11 @@ function handling(h: Handlingsnoekkel, sporTil: Map<string, Spor>): TilbudtHandl
       hjemmel: null,
       gjelder: h.gjelder,
     };
-  if (!('spor' in h)) return { noekkel: n, type: h.type, spor: null, hjemmel: null, gjelder: null };
+  if (!('spor' in h)) {
+    // U13, VS-U164
+    const spor = h.type === 'vise_til_varsel' ? 'vederlag' : null;
+    return { noekkel: n, type: h.type, spor, hjemmel: null, gjelder: null };
+  }
   const hjemmel =
     'hjemmel' in h ? h.hjemmel : h.type === 'sende_varsel' ? VARSEL_I_SPORET[h.spor] : null;
   return { noekkel: n, type: h.type, spor: h.spor, hjemmel, gjelder: null };
@@ -168,7 +172,7 @@ type Nyttsvargrunn = 'innsigelse' | 'uten_tall' | 'blir_null' | 'forbehold' | 's
 
 /** Det som er sporets eget i veien til enighet (`veienEtterSvaret`). */
 export interface Sporsenighetsvei {
-  /** Beløpet eller dagene byggherren godkjente for hver post, ett tall per lag. */
+  /** Beløpet eller dagene byggherren godkjente for hver post, ett tall per ledd eller lag. */
   tallene: (utregning: Record<string, unknown>) => ReadonlyMap<string, readonly (number | null)[]>;
   /** Byggherren har en innsigelse, for eksempel at varselet kom for sent. */
   innsigelse: (s: Standpunkt) => boolean;
@@ -201,12 +205,11 @@ function veienEtterSvaret(
   const nyttSvar = (grunn: Nyttsvargrunn) => ({ art: 'nytt_svar', grunn }) as const;
   if (svar.standpunkter.some((s) => (s.art === 'beloep' || s.art === 'dager') && s.blirNull))
     return nyttSvar('blir_null');
-  const lagene = [...tallene(svar.utregning)];
-  if (lagene.every(([, tall]) => tall.every((n) => n === 0))) return { art: 'trekk' };
-  if (svar.standpunkter.some(innsigelse) || svar.beslutningsgrunnlag.innsigelser_lest_med.length)
-    return nyttSvar('innsigelse');
+  const godkjenteTall = [...tallene(svar.utregning)];
+  if (godkjenteTall.every(([, tall]) => tall.every((n) => n === 0))) return { art: 'trekk' };
+  if (svar.standpunkter.some(innsigelse)) return nyttSvar('innsigelse');
   const godkjent = new Map<string, number>();
-  for (const [id, [prinsipalt]] of lagene) {
+  for (const [id, [prinsipalt]] of godkjenteTall) {
     if (prinsipalt === null) return nyttSvar('uten_tall');
     if (prinsipalt > 0) godkjent.set(id, prinsipalt);
   }

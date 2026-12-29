@@ -6,12 +6,13 @@
 
 import { describe, expect, it } from 'vitest';
 import { elementenesSpor, handlinger } from '../kommandoer/handlinger.ts';
-import { lagForVarselsvaret } from '../kommandoer/lag.ts';
+import { spoersmaalIVarselsvaret } from '../kommandoer/lag.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
 import { blankettrammeI } from '../format/leser.ts';
-import { kravposterI } from '../spor/vederlag/format.ts';
+import { vederlagssvaret } from '../spor/vederlag/visning.ts';
+import { standpunkteneMedVilkaar, kravposterI } from '../spor/vederlag/format.ts';
 import { KJERNE } from '../versjon.ts';
 import { erSvarPaaVarselet, Journalen } from '../frosset/brevdeler.ts';
 import { standpunkteneTilVarslene } from '../utledning/innsigelser.ts';
@@ -154,11 +155,19 @@ describe('svaret på varselet etter punkt 34.3.3 som står alene (VS-U77 punkt 3
     ]);
     expect(s.u().spor.vederlag.svar, 'svaret på varselet er ikke et svar på et krav').toEqual([]);
     expect(svaret.beslutningsgrunnlag.sammenfall).toBe(false);
-    // VS-U158: avslaget på justeringen prinsipalt og innsigelsen subsidiært.
-    expect(svaret.beslutningsgrunnlag.virkninger.map((v) => v.virkning)).toEqual([1, 2]);
-    expect(svaret.beslutningsgrunnlag.linje).toBe(
-      'Byggherrens standpunkt: prinsipalt justeringen av enhetsprisene bestridt (punkt 34.3.2), subsidiært varselet etter punkt 34.3.3 kom for sent.'
-    );
+    const vist = vederlagssvaret(s.u(), svaret);
+    expect(vist).toHaveProperty('varsel', varsel);
+    expect(vist).not.toHaveProperty('kravversjon');
+    expect(vist).not.toHaveProperty('eldreKravversjon');
+    expect(vist.poster).toEqual([]);
+    expect(vist.standpunkter.map(({ x, foran }) => [x.art, foran.map((i) => i.vilkaar)])).toEqual([
+      ['justering', []],
+      ['rettidighet', ['avslag']],
+    ]);
+    expect(svaret.beslutningsgrunnlag).toEqual({
+      regelversjon: KJERNE.regler.versjon,
+      sammenfall: false,
+    });
     expect(handlinger(s.u(), 'BH')).toEqual(expect.arrayContaining([`revidere:${varsel}`]));
     expect(handlinger(s.u(), 'BH')).not.toContain(`svare:${varsel}`);
   });
@@ -247,7 +256,9 @@ describe('svaret på varselet etter punkt 34.4 som står alene (VS-U77 punkt 31,
     s.send('BH', svarbrev([svar('vederlag', varsel, { varslet_i_tide: false }, {}, null)]));
     const [svaret] = s.u().spor.vederlag.svarPaaVarsler;
     // KA-U64: standpunktet til varselet etter § 34.4 har ingen virkning.
-    expect(svaret.beslutningsgrunnlag.virkninger.map((v) => v.virkning)).toEqual(['uten_virkning']);
+    expect(standpunkteneMedVilkaar(svaret)).toEqual([
+      { x: expect.objectContaining({ hjemmel: '34.4' }), foran: [] },
+    ]);
     // VS-U79: svaret på varselet som står alene, hører til vederlaget, så et brev som viser til
     // det, står i tråden for vederlaget.
     expect(elementenesSpor(s.u()).get(svaret.id)).toBe('vederlag');
@@ -341,9 +352,15 @@ describe('brevet med svaret på varselet (VS-U77 punkt 30–34, VS-U79)', () => 
       `2 Varsel om justering av enhetsprisene\n\nByggherren svarer på varselet om justering av enhetsprisene («Graving ved kum 4») i ${BREV_2}.\n\nJustering av enhetsprisene punkt\u00a034.3.2 Byggherren bestrider at enhetsprisene skal justeres.`,
       `Varsel om justerte enhetspriser punkt\u00a034.3.3 første ledd Byggherren gjør gjeldende at varselet kom for sent og ${FOELGEN['34.3.3'](true)}. Innsigelsen har bare betydning hvis avslaget på justeringen av enhetsprisene ikke fører frem.`,
     ]);
-    expect(s.u().spor.vederlag.svarPaaVarsler[0].beslutningsgrunnlag.linje).toBe(
-      'Byggherrens standpunkt: prinsipalt justeringen av enhetsprisene bestridt (punkt\u00a034.3.2), subsidiært varselet etter punkt\u00a034.3.3 kom for sent.'
-    );
+    expect(
+      standpunkteneMedVilkaar(s.u().spor.vederlag.svarPaaVarsler[0]).map(({ x, foran }) => [
+        x.art,
+        foran.map((i) => i.vilkaar),
+      ])
+    ).toEqual([
+      ['justering', []],
+      ['rettidighet', ['avslag']],
+    ]);
   });
 
   it('etter punkt 34.3.3 gjelder justeringen byggherren godtar, bare hvis innsigelsen ikke fører frem (LV-U107)', () => {
@@ -356,9 +373,14 @@ describe('brevet med svaret på varselet (VS-U77 punkt 30–34, VS-U79)', () => 
     expect(justeringen).toContain(
       'gjelder bare hvis innsigelsen etter punkt\u00a034.3.3 ikke fører frem.'
     );
-    expect(s.u().spor.vederlag.svarPaaVarsler[0].beslutningsgrunnlag.virkninger).toEqual([
-      expect.objectContaining({ art: 'rettidighet', virkning: 1 }),
-      expect.objectContaining({ art: 'justering', virkning: 2 }),
+    expect(
+      standpunkteneMedVilkaar(s.u().spor.vederlag.svarPaaVarsler[0]).map(({ x, foran }) => [
+        x.art,
+        foran.map((i) => i.vilkaar),
+      ])
+    ).toEqual([
+      ['rettidighet', []],
+      ['justering', ['34.3.3']],
     ]);
   });
 
@@ -508,7 +530,7 @@ describe('brevet med svaret på varselet (VS-U77 punkt 30–34, VS-U79)', () => 
 });
 
 describe('svaret på varselet etter et avslått forhold (VS-U4, OV-U32, LV-U107)', () => {
-  it('svaret på varselet gjelder bare dersom avslaget av forholdet ikke fører frem, i brevet som i linjen', () => {
+  it('svaret på varselet gjelder bare dersom avslaget av forholdet ikke fører frem, i brevet og i standpunktene', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     s.send('BH', {
@@ -528,9 +550,15 @@ describe('svaret på varselet etter et avslått forhold (VS-U4, OV-U32, LV-U107)
       `2 Varsel om justering av enhetsprisene\n\nDel 2 gjelder bare dersom pålegget innebærer en endring (del 1).\n\nByggherren svarer på varselet om justering av enhetsprisene («Graving ved kum 4») i brev 3 av 4. oktober 2026.\n\nJustering av enhetsprisene punkt\u00a034.3.2 Byggherren bestrider at enhetsprisene skal justeres.`,
       `Varsel om justerte enhetspriser punkt\u00a034.3.3 første ledd Byggherren gjør gjeldende at varselet kom for sent og ${FOELGEN['34.3.3'](true)}. Innsigelsen har bare betydning hvis avslaget på justeringen av enhetsprisene ikke fører frem.`,
     ]);
-    expect(s.u().spor.vederlag.svarPaaVarsler[0].beslutningsgrunnlag.linje).toBe(
-      'Byggherrens standpunkt: subsidiært justeringen av enhetsprisene bestridt (punkt\u00a034.3.2), videre subsidiært varselet etter punkt\u00a034.3.3 kom for sent.'
-    );
+    expect(
+      standpunkteneMedVilkaar(s.u().spor.vederlag.svarPaaVarsler[0]).map(({ x, foran }) => [
+        x.art,
+        foran.map((i) => i.vilkaar),
+      ])
+    ).toEqual([
+      ['justering', []],
+      ['rettidighet', ['avslag']],
+    ]);
   });
 });
 
@@ -555,7 +583,7 @@ describe('byggherren mener at varselet mangler, i svaret på et varsel ingen kra
     hjemlene.flatMap((hjemmel) =>
       (['mangler', 'for_sent_og_mangler'] as const).map((mener) => [hjemmel, mener] as const)
     )
-  )('punkt %s, %s: lagres, og står i brevet og linjen', (hjemmel, mener) => {
+  )('punkt %s, %s: lagres og står i brevet', (hjemmel, mener) => {
     const { s, varsel } = medEtVarsel(hjemmel);
     s.send('BH', brev(varsel, vurderingen(hjemmel, { mener_om_varselet: mener })));
     expect(s.u().forstaatt).toBe(true);
@@ -570,9 +598,8 @@ describe('byggherren mener at varselet mangler, i svaret på et varsel ingen kra
         : 'Byggherren gjør gjeldende at varselet mangler, og at varselet'
     );
     expect(tekst).not.toContain('ikke varslet før');
-    expect(svaret.beslutningsgrunnlag.linje!.replaceAll('\u00a0', ' ')).toContain(
-      mener === 'mangler' ? ' mangler' : ' mangler og uansett kom for sent'
-    );
+    expect(svaret.beslutningsgrunnlag).not.toHaveProperty('linje');
+    expect(tekst.includes('uansett')).toBe(mener !== 'mangler');
   });
 
   it.each(hjemlene)('punkt %s: avvises uten innsigelsen og med en ukjent verdi', (hjemmel) => {
@@ -984,7 +1011,7 @@ describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)
 
   it('et tomt svar på varselet etter punkt 34.3.3 krever justeringen og ikke rettidigheten (VS-U77 punkt 30, VS-U87 punkt 32)', () => {
     const { s, varsel } = medVarsel('34.3.3');
-    const lag = lagForVarselsvaret(
+    const lag = spoersmaalIVarselsvaret(
       utkast('vederlag', varsel, {}),
       { id: varsel, hjemmel: '34.3.3' },
       s.u()
@@ -994,8 +1021,9 @@ describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)
     expect(felt(lag.ugyldig)).toEqual([]);
     // Kontrollsak: med justeringen besvart godtas svaret, også uten standpunktet til varselet.
     const besvart = utkast('vederlag', varsel, { godtar_justering: true });
+    expect(lag).not.toHaveProperty('standpunkter');
     expect(
-      felt(lagForVarselsvaret(besvart, { id: varsel, hjemmel: '34.3.3' }, s.u()).ubesvart)
+      felt(spoersmaalIVarselsvaret(besvart, { id: varsel, hjemmel: '34.3.3' }, s.u()).ubesvart)
     ).toEqual([]);
     expect(s.avvisning('BH', brev(varsel, { godtar_justering: true }))).toBeNull();
   });
@@ -1008,7 +1036,7 @@ describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)
     });
     s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
     const varsel = s.u().spor.vederlag.varsler['34.1.2']!.id;
-    const lag = lagForVarselsvaret(
+    const lag = spoersmaalIVarselsvaret(
       utkast('vederlag', varsel, {}),
       { id: varsel, hjemmel: '34.1.2' },
       s.u()
@@ -1025,7 +1053,7 @@ describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)
     });
     s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
     const varsel = s.u().spor.vederlag.varsler['34.1.2']!.id;
-    const lag = lagForVarselsvaret(
+    const lag = spoersmaalIVarselsvaret(
       utkast('vederlag', varsel, { godtar_justering: true }),
       { id: varsel, hjemmel: '34.1.2' },
       s.u()
@@ -1042,7 +1070,7 @@ describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)
     });
     s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
     const varsel = s.u().spor.vederlag.varsler['34.1.2']!.id;
-    const lag = lagForVarselsvaret(
+    const lag = spoersmaalIVarselsvaret(
       utkast('vederlag', varsel, { varslet_i_tide: 'ja' }),
       { id: varsel, hjemmel: '34.1.2' },
       s.u()
@@ -1083,7 +1111,11 @@ describe('utkastflaten for svaret på et varsel leser det kjernen krever (#2821)
     ];
     for (const { s, varsel, hjemmel, spor } of saker) {
       for (const v of valg) {
-        const lag = lagForVarselsvaret(utkast(spor, varsel, v), { id: varsel, hjemmel }, s.u());
+        const lag = spoersmaalIVarselsvaret(
+          utkast(spor, varsel, v),
+          { id: varsel, hjemmel },
+          s.u()
+        );
         const avvist = s.avvisning('BH', brev(varsel, v));
         const projeksjon = [...felt(lag.ubesvart), ...felt(lag.ugyldig)];
         expect(lag.utenInnsigelse, `${hjemmel} ${JSON.stringify(v)} VS-U110`).toBe(

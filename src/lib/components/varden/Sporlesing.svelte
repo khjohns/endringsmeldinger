@@ -28,6 +28,7 @@
   import {
     hjemmelenForVarselet,
     varsleneIBrevet,
+    kjentVederlagsvarsel,
     kravposteneMedVarselet,
   } from '#lib/kjernesak/vederlagskrav.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
@@ -104,7 +105,7 @@
     onspor,
     utkast,
     godkjenning,
-    besvart = [],
+    venterISpor = [],
     historikk,
     onkorriger,
     onkunnskapsdato,
@@ -129,8 +130,8 @@
     utkast?: Snippet;
     /** Kortene om brev til godkjenning, øverst (U-15 i BF-56). */
     godkjenning?: Snippet;
-    /** Handlingene med et svar som venter på godkjenning. De tilbys ikke så lenge (U-15 i BF-56). */
-    besvart?: readonly string[];
+    /** Sporene med et svar som venter på godkjenning. Nye svar i dem tilbys ikke så lenge (U-15 i BF-56). */
+    venterISpor?: readonly Spor[];
     /** Historikken for godkjenningen, under brevene (U-26 i BF-56). */
     historikk?: Snippet;
     /** Lenken til skjemaet for ny sak, når TE kan sende en ny versjon av påberopelsen (BF-10 U-2). */
@@ -161,7 +162,9 @@
   const sporbrev = $derived(alleBrev.filter((b) => b.spor.includes(spor)));
   const iSporet = $derived(
     handlingerISporet(
-      kjernesak.tilbudte.filter((h) => !besvart.includes(h.noekkel)),
+      kjernesak.tilbudte.filter(
+        (h) => !(venterISpor.includes(spor) && ['svare', 'revidere'].includes(h.type))
+      ),
       spor
     )
   );
@@ -367,8 +370,15 @@
     },
     bytte_varsel: {
       tekst: (n) => {
-        const poster = kravposteneMedVarselet(u, handlingen(n)!.gjelder!);
-        return poster.length ? VARSELBREVET.bytt(poster.map((p) => p.betegnelse)) : null;
+        const varselet = handlingen(n)!.gjelder!;
+        const poster = kravposteneMedVarselet(u, varselet);
+        const hjemmel = kjentVederlagsvarsel(u, varselet)?.hjemmel;
+        return poster.length && hjemmel
+          ? VARSELBREVET.bytt(
+              hjemmel,
+              poster.map((p) => p.betegnelse)
+            )
+          : null;
       },
       linje: gjelderVarselet,
     },
@@ -508,6 +518,7 @@
     for (const s of KRAVSPOR)
       for (const h of handlingerISporet(kjernesak.tilbudte, s)) {
         if (h.type !== 'svare' && h.type !== 'svare_paa_foresporsel') continue;
+        if (h.type === 'svare' && venterISpor.includes(s)) continue;
         const b = h.gjelder
           ? brevMedUtsagn(u, h.gjelder)?.id
           : h.type === 'svare'
@@ -557,7 +568,7 @@
   const akseptkommando = $derived(
     kanGodta && svaret ? aksepten(spor, svaret.id, kjernesak.regelversjon) : null
   );
-  const paaberopt = $derived(svaret ? paaberopteVarsler(svaret) : []);
+  const paaberopt = $derived(svaret && spor !== 'vederlag' ? paaberopteVarsler(svaret) : []);
   // Virkningen av aksepten slik kjernen regner den, av svaret slik det ble sendt (KA-U10, MM-U50).
   const enighet = $derived(
     akseptkommando ? (kjernesak.forhaandsvist(akseptkommando)?.spor[spor].enighet ?? null) : null
@@ -609,7 +620,7 @@
           : STILLING.omfatter(hjemmel, spor, mener)
       ),
       ...vederlagetIAksepten(u, enighet, saken.spor[spor].krav, svarbrevet),
-      ...(enighet?.grunnlag.vilkaar === 'forhold_avklart' && !u.forholdAvklart
+      ...(spor === 'frist' && enighet?.grunnlag.vilkaar === 'forhold_avklart' && !u.forholdAvklart
         ? [STILLING.vilkaar]
         : []),
       ...(spor === 'forhold' ? saksvirkningen(kommando) : []),

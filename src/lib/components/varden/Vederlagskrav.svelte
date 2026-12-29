@@ -369,12 +369,14 @@
   const utenKravpost = $derived(
     (['34.1.3', '34.3.3', '34.4'] as const).flatMap((hjemmel) =>
       varsleneSomKanVelgesEtter(u, hjemmel).filter(
-        (x) =>
+        (x, i, alle) =>
           x.hjemmel === hjemmel &&
           x.art === 'varsel' &&
           !varselradene.some(
             (y) => y.valget.hjemmel === hjemmel && y.valgte.includes(x.valg.varsel)
-          )
+          ) &&
+          // Et varsel for to typer utgifter står to ganger i lista fra kjernen.
+          alle.findIndex((y) => y.valg.varsel === x.valg.varsel) === i
       )
     )
   );
@@ -410,14 +412,8 @@
   const smaa = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 
   const summer = $derived(summene(v));
-  // Beløpene byggherren godkjente i svaret, per lag, for varselet i brevkontrollen (KA-U90, U-20).
-  const godkjentBeloep = $derived(
-    svarbrevet
-      ? (kravetOgSvaret(u, alleBrev)?.lagene ?? [])
-          .map((l) => l.beloep)
-          .filter((b): b is number => b !== null && b > 0)
-      : []
-  );
+  // Summen i svarbrevet til varselet i brevkontrollen (KA-U90, #3631).
+  const godkjentBeloep = $derived(svarbrevet ? kravetOgSvaret(u, alleBrev)?.godkjent : null);
   const pns = $derived(fordelingenPaaPns(v));
   const pnsOver = $derived(pns.filter((r) => r.faste + r.anslag > PNS_GRENSE).map((r) => r.pns));
   const tilbud = $derived(med.filter((p) => p.form === 'tilbud').map(navnet));
@@ -536,7 +532,7 @@
           ...brevet,
           virkninger: svarbrevet
             ? [
-                ...(godkjentBeloep.includes(summer.faste)
+                ...(godkjentBeloep && godkjentBeloep === summer.faste
                   ? [KRAVSKJEMA.sammeBeloep(svarbrevet)]
                   : []),
                 KRAVSKJEMA.virkningNyttBrev(svarbrevet),
@@ -1156,6 +1152,7 @@
     gap: var(--spacing-3);
     overflow-wrap: anywhere;
   }
+  .navn .betegnelse,
   .postnavn .betegnelse {
     flex: none;
   }

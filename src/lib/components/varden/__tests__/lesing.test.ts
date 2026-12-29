@@ -1,9 +1,8 @@
 /**
- * Lagene i et sendt svar slik brevet ga dem (OV-U32, OV-U33). Grunnene fra svaret på forholdet
+ * Vilkårene i et sendt svar (MM-U79, OV-U155). Grunnene fra svaret på forholdet
  * står foran sporet når brevet hadde dem foran seg, og et svar på forholdet revidert etter
  * brevet endrer ikke det brevet sa (vedtaket 05.10: at svaret er subsidiært til forholdet, er
- * en relasjon som vises for seg, `subsidiaer`). Forventningen i hver sak er linja i det frosne
- * brevet, `beslutningsgrunnlag.linje`, som brevteksten skriver.
+ * en relasjon som vises for seg, `subsidiaer`).
  */
 
 import { describe, expect, it } from 'vitest';
@@ -67,33 +66,35 @@ const revisjon = (resultat: string): Handling => ({
   varslet_i_tide: true,
 });
 
-/** Linjene i svaret på vederlaget, med grunnen eller standpunktet og etiketten. */
+/** Linjene i svaret på vederlaget, med vilkåret fra forholdet. */
 async function linjene(steg: Handling[]) {
   const u = await utledning(steg);
   const svar = u.spor.vederlag.svar[0];
   return {
-    linje: svar.beslutningsgrunnlag.linje,
+    beloep: svar.standpunkter.filter((p) => p.art === 'beloep').map((p) => p.godkjent),
     subsidiaer: u.spor.vederlag.subsidiaer,
-    linjer: standpunktene(svar, u).map((l) =>
-      'grunn' in l ? [l.grunn, l.lag] : [l.standpunkt.art, l.lag]
-    ),
+    linjer: standpunktene(svar, u).map((l) => [
+      'grunn' in l ? l.grunn : l.standpunkt.art,
+      Object.hasOwn(l, 'lag'),
+      l.vilkaar?.map((i) => (i.art === 'grunn' ? i.grunn : i.art)) ?? [],
+    ]),
   };
 }
 
 const MED_AVSLAGET = [
-  ['avslaatt', 'prinsipalt'],
-  ['oppgjoersform', 'subsidiært'],
-  ['beloep', 'subsidiært'],
+  ['avslaatt', false, []],
+  ['oppgjoersform', false, ['avslaatt']],
+  ['beloep', false, ['avslaatt']],
 ];
 const UTEN_LAG = [
-  ['oppgjoersform', null],
-  ['beloep', null],
+  ['oppgjoersform', false, []],
+  ['beloep', false, []],
 ];
 
-describe('lagene i svaret på vederlaget følger brevet (OV-U32, OV-U33)', () => {
-  it('forholdet avslått i samme brev: avslaget står prinsipalt og beløpet subsidiært', async () => {
+describe('vilkårene i svaret følger brevet (MM-U79, OV-U155)', () => {
+  it('forholdet avslått i samme brev: godkjenningen forutsetter at avslaget ikke fører frem', async () => {
     const l = await linjene([PAABEROPELSE, VEDERLAG, brevet(forholdet('avslaatt'), vederlaget)]);
-    expect(l.linje).toBe(`Byggherrens standpunkt: subsidiært godkjent med ${kroner(60000)}.`);
+    expect(l.beloep).toEqual([60000]);
     expect(l.linjer).toEqual(MED_AVSLAGET);
   });
 
@@ -104,7 +105,7 @@ describe('lagene i svaret på vederlaget følger brevet (OV-U32, OV-U33)', () =>
       brevet(forholdet('godkjent'), vederlaget),
       revisjon('avslaatt'),
     ]);
-    expect(l.linje).toBe(`Byggherrens standpunkt: godkjent med ${kroner(60000)}.`);
+    expect(l.beloep).toEqual([60000]);
     expect(l.linjer).toEqual(UTEN_LAG);
     // Relasjonen til det reviderte svaret vises for seg (vedtaket 05.10).
     expect(l.subsidiaer).toEqual(['avslaatt']);
@@ -117,11 +118,11 @@ describe('lagene i svaret på vederlaget følger brevet (OV-U32, OV-U33)', () =>
       brevet(forholdet('avslaatt'), vederlaget),
       revisjon('godkjent'),
     ]);
-    expect(l.linje).toBe(`Byggherrens standpunkt: subsidiært godkjent med ${kroner(60000)}.`);
+    expect(l.beloep).toEqual([60000]);
     expect(l.linjer).toEqual(MED_AVSLAGET);
   });
 
-  it('et utkast i forhåndsvisningen etter at forholdet er avslått: lagene frysingen gir det (Vederlagssvar.svelte)', async () => {
+  it('et utkast i forhåndsvisningen etter at forholdet er avslått: vilkåret fra avslaget (Vederlagssvar.svelte)', async () => {
     // `Vederlagssvar.svelte` gir `standpunktene` forhåndsvisningen med utkastet, som her er
     // saken etter at utkastet er sendt i et eget brev.
     const l = await linjene([
@@ -130,18 +131,18 @@ describe('lagene i svaret på vederlaget følger brevet (OV-U32, OV-U33)', () =>
       brevet(forholdet('avslaatt')),
       { handling: 'brev', navn: 'D4', svar: [vederlaget] },
     ]);
-    expect(l.linje).toBe(`Byggherrens standpunkt: subsidiært godkjent med ${kroner(60000)}.`);
+    expect(l.beloep).toEqual([60000]);
     expect(l.linjer).toEqual(MED_AVSLAGET);
   });
 
-  it('en ny påberopelsesversjon venter på svar: lagene står som brevet ga dem', async () => {
+  it('en ny påberopelsesversjon venter på svar: vilkårene er de samme', async () => {
     const l = await linjene([
       PAABEROPELSE,
       VEDERLAG,
       brevet(forholdet('avslaatt'), vederlaget),
       { ...PAABEROPELSE, navn: 'K-g2' },
     ]);
-    expect(l.linje).toBe(`Byggherrens standpunkt: subsidiært godkjent med ${kroner(60000)}.`);
+    expect(l.beloep).toEqual([60000]);
     expect(l.linjer).toEqual(MED_AVSLAGET);
   });
 });
@@ -376,10 +377,9 @@ describe('vilkåret i leselinjen for én kravpost (#2280, LV-U4 punkt 4)', () =>
     gjelder,
   });
 
-  it('det første vilkåret for posten sier ikke «heller ikke», selv om laget kommer etter to lag', () => {
+  it('det første vilkåret for posten sier ikke «heller ikke», selv når andre poster har vilkår før det', () => {
     const linjer: Standpunktet[] = [
       {
-        lag: 'videre subsidiært',
         vilkaar: [varselet('P1')],
         heller: true,
         standpunkt: justering('P1'),
@@ -394,13 +394,11 @@ describe('vilkåret i leselinjen for én kravpost (#2280, LV-U4 punkt 4)', () =>
   it('kontrollsak: et senere vilkår for samme post sier «heller ikke»', () => {
     const linjer: Standpunktet[] = [
       {
-        lag: 'subsidiært',
         vilkaar: [{ art: 'varsel', hjemmel: '34.1.2' }],
         heller: false,
         standpunkt: { ...justering('P1'), id: 'a' },
       },
       {
-        lag: 'videre subsidiært',
         vilkaar: [varselet('P1')],
         heller: true,
         standpunkt: justering('P1'),
@@ -417,7 +415,6 @@ describe('vilkåret i leselinjen for én kravpost (#2280, LV-U4 punkt 4)', () =>
   it('kontrollsak: innsigelsen mot varselet for samme kravpost er vilkår for posten', () => {
     const linjer: Standpunktet[] = [
       {
-        lag: 'subsidiært',
         vilkaar: [varselet('P1')],
         heller: false,
         standpunkt: justering('P1'),
@@ -432,7 +429,6 @@ describe('vilkåret i leselinjen for én kravpost (#2280, LV-U4 punkt 4)', () =>
   it('kontrollsak: innsigelsen mot beregningsregelen for samme kravpost er vilkår for posten', () => {
     const linjer: Standpunktet[] = [
       {
-        lag: 'subsidiært',
         vilkaar: [{ art: 'beregningsregel', gjelder: 'P1' }],
         heller: false,
         standpunkt: justering('P1'),
@@ -470,7 +466,8 @@ describe('«Tilknyttede krav» og postene uten fast beløp (#1752 punkt 2, oppdr
       ),
     ]);
     const svaret = tilknyttetKrav(u, 'vederlag').svaret!;
-    expect(svaret.lagene).toEqual([{ vilkaar: [], heller: false, etikett: null, tall: 100000 }]);
+    expect(svaret).not.toHaveProperty('lagene');
+    expect(svaret).toMatchObject({ godkjent: 100000, vilkaar: [] });
     expect(svaret.utenFast).toBe(1);
   });
 
@@ -484,7 +481,8 @@ describe('«Tilknyttede krav» og postene uten fast beløp (#1752 punkt 2, oppdr
       ),
     ]);
     const svaret = tilknyttetKrav(u, 'vederlag').svaret!;
-    expect(svaret.lagene).toEqual([{ vilkaar: [], heller: false, etikett: null, tall: 130000 }]);
+    expect(svaret).not.toHaveProperty('lagene');
+    expect(svaret).toMatchObject({ godkjent: 130000, vilkaar: [] });
     expect(svaret.utenFast).toBe(0);
   });
 
@@ -495,7 +493,8 @@ describe('«Tilknyttede krav» og postene uten fast beløp (#1752 punkt 2, oppdr
       svaretPaaPostene(ikkeAkseptert('P1')),
     ]);
     const svaret = tilknyttetKrav(u, 'vederlag').svaret!;
-    expect(svaret.lagene).toEqual([]);
+    expect(svaret).not.toHaveProperty('lagene');
+    expect(svaret.godkjent).toBeNull();
     expect(svaret.utenFast).toBe(1);
   });
 
@@ -729,13 +728,11 @@ describe('Standpunktet til varselet etter punkt 34.4 (VS-U63, #2278)', () => {
       VEDERLAGET.lagetVilkaar
     );
 
-  it('«i tide» er at byggherren gir opp innsigelsen, slik brevet sier', () => {
+  it('«i tide» uten tidligere innsigelse er ingen innsigelse (VS-U146 punkt 12)', () => {
     expect(standpunkttekst(varselet(true), false, undefined, 'P1')).toBe(
-      'Byggherren gir opp innsigelsen om at totalentreprenøren ikke varslet før arbeidet med P1 ble igangsatt (punkt 34.4)'
+      'Byggherren har ingen innsigelse mot varselet etter punkt 34.4 for P1'
     );
-    expect(linjene(varselet(true))).toEqual([
-      'Gir opp innsigelsen om at totalentreprenøren ikke varslet før arbeidet ble igangsatt (punkt 34.4)',
-    ]);
+    expect(linjene(varselet(true))).toEqual(['Ingen innsigelse mot varselet etter punkt 34.4']);
   });
 
   it('kontrollsak: innsigelsen er at totalentreprenøren ikke varslet før arbeidet ble igangsatt (LV-U109)', () => {
@@ -807,15 +804,7 @@ describe('vilkåret for et standpunkt om én kravpost (OV-U117, LV-U79, #2337)',
       )?.vilkaar,
       p1Id: p1!.id,
       p2Id: p2!.id,
-      lagene: kravetOgSvaret(u, brevene(u))!.lagene.map((l) => l.vilkaar),
-      // Vilkåret ved hvert standpunkt om justeringen i kortet, etter posten.
-      justeringene: kravetOgSvaret(u, brevene(u))!.lagene.flatMap((l) =>
-        l.standpunkter.flatMap((x) =>
-          x.standpunkt.art === 'justering'
-            ? [[x.standpunkt.gjelder === p1!.id ? 'P1' : 'P2', x.vilkaar?.vilkaar ?? []]]
-            : []
-        )
-      ),
+      kort: kravetOgSvaret(u, brevene(u))!,
     };
   }
 
@@ -826,19 +815,29 @@ describe('vilkåret for et standpunkt om én kravpost (OV-U117, LV-U79, #2337)',
 
   it('kontrollsak: vilkåret for justeringen for P1 er innsigelsen mot varselet for P1, ikke beregningsregelen for P2', async () => {
     const { p1, p1Id } = await vilkaarene();
-    expect(p1).toEqual([{ art: 'varsel', hjemmel: '34.3.3', gjelder: p1Id }]);
+    expect(p1).toEqual([{ art: 'varsel', hjemmel: '34.3.3', gjelder: p1Id, mener: 'for_sent' }]);
   });
 
-  it('vilkåret for hele laget i «Kravet og svaret» har ikke innsigelsen mot varselet for P1, som bare rammer én av postene', async () => {
-    const { lagene } = await vilkaarene();
-    expect(lagene.flat()).toEqual([]);
+  it('vilkåret for P1 står ikke i overskriften for begge postene (OV-U155)', async () => {
+    const { kort } = await vilkaarene();
+    expect(kort.vilkaar).toEqual([]);
+    expect(kort.tabell![0]!.at(-1)).not.toContain('34.3.3');
   });
 
-  it('i kortet står justeringen for P1 med innsigelsen mot varselet for P1, og justeringen for P2 uten den (OV-U117, LV-U79)', async () => {
-    const { justeringene, p1Id } = await vilkaarene();
-    expect(justeringene).toEqual([
-      ['P1', [{ art: 'varsel', hjemmel: '34.3.3', gjelder: p1Id }]],
-      ['P2', []],
+  it('kortet skiller innsigelsen mot varselet for P1 fra beregningsregelen for P2 (OV-U117, LV-U107)', async () => {
+    const { kort } = await vilkaarene();
+    const [p1, p2] = kort.poster.map((p) => p.kravpost.id);
+    expect(
+      kort.liste.standpunkter.flatMap(({ standpunkt, vilkaar }) =>
+        standpunkt.art === 'justering' ? [[standpunkt.gjelder, vilkaar?.vilkaar ?? []]] : []
+      )
+    ).toEqual([
+      [p1, [{ art: 'varsel', hjemmel: '34.3.3', gjelder: p1, mener: 'for_sent' }]],
+      [p2, []],
+    ]);
+    expect(kort.poster.map((p) => [p.post, p.besvart?.svar.ledd[0]!.foererFram])).toEqual([
+      ['P1', ['34.3.3']],
+      ['P2', ['annen']],
     ]);
   });
 
@@ -881,7 +880,9 @@ describe('vilkåret for et standpunkt om én kravpost (OV-U117, LV-U79, #2337)',
       (l) => 'standpunkt' in l && l.standpunkt.art === 'beloep' && l.vilkaar
     );
     expect(beloepene).toHaveLength(2);
-    expect(beloepene[0]!.vilkaar).toEqual([{ art: 'varsel', hjemmel: '34.1.2' }]);
+    expect(beloepene[0]!.vilkaar).toEqual([
+      { art: 'varsel', hjemmel: '34.1.2', mener: 'for_sent' },
+    ]);
     expect(beloepene[1]!.vilkaar).toBe(beloepene[0]!.vilkaar);
   });
 });

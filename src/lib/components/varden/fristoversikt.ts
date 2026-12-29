@@ -18,7 +18,7 @@ import {
   utregningIFristen,
 } from '#kjerne/spor/frist/format.ts';
 import type { Krav, Standpunkt } from '#kjerne/typer.ts';
-import { alleKravene, slikDenVises } from '#lib/kjernesak/kontekst.svelte.ts';
+import { alleKravene, slikDenVises, virkningeneISvaret } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import type { Fristdato } from '#lib/kjernesak/brevtekst.ts';
 import { partstekstene } from './blanketten';
@@ -146,7 +146,7 @@ export function kravetOgSvaretIFristen(
       .filter((t) => t.noekkel === frist)
       .flatMap((t) => t.tekst.trim() || [])
       .join('\n\n') || null;
-  const virkning = new Map(svar.beslutningsgrunnlag.virkninger.map((v) => [v.standpunkt, v]));
+  const virkning = new Map(virkningeneISvaret(svar).map((v) => [v.standpunkt, v]));
   const grunnlag = lagene.filter((l) => l.iSporet < 1).length;
   const avslaget = (frist: string): Fristen['avslag'] => {
     const d = svar.standpunkter.find(

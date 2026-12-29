@@ -80,14 +80,27 @@
     {
       "id": "te-har-mottatt-svaret",
       "etter": 4,
-      "beskrivelse": "BH har sendt svaret: punkt 34.1.2 påberopt, subsidiært 60 000 kr.",
+      "beskrivelse": "BH har påberopt punkt 34.1.2 og godkjenner 60 000 kr hvis innsigelsen ikke fører fram.",
       "kontrollsett": [
         {
           "sett": "te_har_mottatt_svar",
           "med": {
             "spor": "vederlag",
             "svar": "S-v1",
-            "standpunkt": "Byggherrens standpunkt: prinsipalt varselet etter punkt\u00a034.1.2 kom for sent, subsidiært godkjent med 60\u00a0000\u00a0kr."
+            "grunner": [],
+            "poster": [
+              {
+                "gjelder": "K-v1#P1",
+                "innsigelser": [
+                  { "hjemmel": "34.1.2", "gjelder": "K-v1", "mener": "for_sent" }
+                ],
+                "godtatt": { "beloep": 0 },
+                "ledd": [
+                  { "foererFram": ["34.1.2"], "foererIkkeFram": [], "oppgjoer": { "form": "tapt" } },
+                  { "foererFram": [], "foererIkkeFram": ["34.1.2"], "beloep": 60000 }
+                ]
+              }
+            ]
           }
         }
       ],
@@ -104,8 +117,8 @@
         },
         {
           "rolle": "mal",
-          "kilde": ["VS-U3", "OV-U27"],
-          "forventet": { "virkning.S-v1.rettidighet": 1, "virkning.S-v1.beloep": 2 }
+          "kilde": ["MM-U79", "VS-U146", "VS-U165"],
+          "forventet": { "standpunkt.S-v1.beloep.rekkefolge": ["34.1.2"] }
         },
         { "rolle": "mal", "kilde": ["LV-U27", "LV-U49"], "forventet": { "vaar_ref.D4": "04", "deres_ref.D4": ["03"] } }
       ],
@@ -128,7 +141,18 @@
       "beskrivelse": "TE har godtatt svaret.",
       "kontrollsett": [{ "sett": "te_har_godtatt_svaret", "med": { "spor": "vederlag", "svar": "S-v1", "beloep": 0 } }],
       "kontroller": [
-        { "rolle": "mal", "kilde": ["KA-U10", "MM-U50", "VS-U3"], "forventet": { "enighet.vederlag.virkning.rettidighet": 1 } },
+        {
+          "rolle": "mal",
+          "kilde": ["KA-U10", "MM-U50", "MM-U79", "VS-U165"],
+          "forventet": {
+            "enighet.vederlag.kilde": "aksept",
+            "standpunkt.S-v1.rettidighet.hjemmel": "34.1.2",
+            "standpunkt.S-v1.rettidighet.mener": "for_sent",
+            "standpunkt.S-v1.rettidighet.gjelder": "K-v1",
+            "standpunkt.S-v1.beloep.rekkefolge": ["34.1.2"],
+            "standpunkt.S-v1.beloep.godkjent": 60000
+          }
+        },
         { "rolle": "mal", "kilde": ["LV-U27", "LV-U49"], "forventet": { "vaar_ref.D5": "05", "deres_ref.D5": ["04"] } }
       ],
       "forstaaelse": [
@@ -167,6 +191,11 @@
       "dato": "2026-11-19",
       "forhold": "#2209",
       "hva": "Ved 403 sier brevkontrollen også «Mangler du tilgang, kontakt den som administrerer prosjektet.» (svar 6A fra oppdragsgiver 19.11)."
+    },
+    {
+      "dato": "2026-12-28",
+      "forhold": "#3631, MM-U79, OV-U155",
+      "hva": "Kontrollerer at innsigelsen etter punkt 34.1.2 gir tap, at BH ellers godkjenner 60 000 kr, og at aksepten gjelder samme svar med 0 kr."
     }
   ]
 }

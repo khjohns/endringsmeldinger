@@ -2,9 +2,9 @@ import { dokumenterI, registrertDato } from '../format/leser.ts';
 import { datoenDetBleSendt } from './dagene.ts';
 import type { Dokument, Krav, VarselIPaaberopelsen } from '../typer.ts';
 import type { Utledning } from './typer.ts';
-import { brevene, varsleneISaken } from '../spor/forhold/utledning.ts';
+import { brevene } from '../spor/forhold/utledning.ts';
 import { stedet } from '../spor/forhold/format.ts';
-import { varsleneEtter, kjenteVarslerISpor } from '../format/varselendringer.ts';
+import { varsleneEtter, varseloppslag } from '../format/varselendringer.ts';
 
 /**
  * Hvorfor varslene påberopelsen viser til, ikke kan leses, eller `null`: varselet er brevet selv,
@@ -33,8 +33,7 @@ export function avvikIVarslene(d: Dokument, foer: Utledning): string | null {
     }
   for (const x of d.utsagn) {
     if (x.art !== 'retting_av_varseldato') continue;
-    const kjent =
-      varsleneISaken(foer).get(x.varsel) ?? kjenteVarslerISpor(brevene(foer), true).get(x.varsel);
+    const kjent = varseloppslag(brevene(foer)).kjente.get(x.varsel);
     const henvisning = kjent?.varsel.henvisning;
     if (!kjent || !henvisning || !('dokument' in henvisning) || henvisning.dato !== x.fra)
       return `rettingen gjelder datoen ${x.fra} for varselet ${x.varsel}, som totalentreprenøren ikke har oppgitt for et dokument`;
@@ -74,7 +73,7 @@ function datoenForVarselet(v: VarselIPaaberopelsen, foer: Utledning): string | u
  */
 export function elementetMedVarselet(
   v: VarselIPaaberopelsen,
-  foer: Utledning
+  foer: Pick<Utledning, 'journal'>
 ): Pick<Krav, 'id' | 'dokument'> | undefined {
   const { henvisning } = v;
   if ('dokument' in henvisning) return undefined;

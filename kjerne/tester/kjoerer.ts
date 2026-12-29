@@ -10,6 +10,7 @@ import { bortfalletISporet, paaberopelsenErTrukket } from '../utledning/bortfall
 import { AssertionError } from 'node:assert';
 import bevis from '../../docs/domenetabell/bevis-saker-maalmodell.json' with { type: 'json' };
 import { handlinger } from '../kommandoer/handlinger.ts';
+import { gjelderVarslingsplikten } from '../frosset/byggeklosser.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
 import { KJERNE, type Kjerne } from '../versjon.ts';
 import { dokumenterI, lesJournal, registrertDato } from '../format/leser.ts';
@@ -32,9 +33,10 @@ import { maaGodkjennes } from '../kommandoer/godkjenning.ts';
 import { kraveneErAvgjort } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { kanInngaaIEo } from '../utledning/predikater.ts';
+import { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
 import { forlengelseneISaken } from '../spor/frist/utledning.ts';
 import { forseringKanVelges, visning } from '../utledning/visning.ts';
-import { vederlagsvarsleneI } from '../spor/vederlag/format.ts';
+import { svarenePaaKravpostene, vederlagsvarsleneI } from '../spor/vederlag/format.ts';
 import type { Bane } from './bane.ts';
 import { testklokke, tilfeldigeIder, type Klokke, type NyId } from './testmiljoe.ts';
 import {
@@ -49,7 +51,7 @@ import {
   type Handling,
 } from './klient.ts';
 import type { Kommando } from '../kommandoer/kommando.ts';
-import { type Dokumentpunkt, type Journalrad, type Relasjonsart, type Sakskode } from '../typer.ts';
+import type { Dokumentpunkt, Journalrad, Relasjonsart, Sakskode, Svar } from '../typer.ts';
 import { utstedelse, type LestKoeSak } from '../kommandoer/endringsordre.ts';
 import { kraveneISaken } from '../kommandoer/poster.ts';
 import { henvisningsrad } from '../kommandoer/henvisning.ts';
@@ -153,6 +155,7 @@ export class Kjoering {
   /** Radene kjernen har skrevet gjennom en kommando, til kontrollen av formatet. */
   readonly skrevet: string[] = [];
   private readonly klokke: Klokke;
+  private readonly velgPaaberopelsenVedVarslingsplikt: boolean;
 
   /** Sakene i kjøringen etter koden, med forløpets egen sak først (#3057). */
   readonly saker = new Map<string, Bane>();
@@ -166,13 +169,15 @@ export class Kjoering {
     {
       nyId = tilfeldigeIder,
       klokke = testklokke('2026-09-20T08:00:00.000Z'),
-    }: { nyId?: NyId; klokke?: Klokke } = {}
+      velgPaaberopelsenVedVarslingsplikt = false,
+    }: { nyId?: NyId; klokke?: Klokke; velgPaaberopelsenVedVarslingsplikt?: boolean } = {}
   ) {
     this.aktiv = bane;
     this.leggTilSak(bane);
     this.kjerne = kjerne;
     this.navn = new Navn(nyId);
     this.klokke = klokke;
+    this.velgPaaberopelsenVedVarslingsplikt = velgPaaberopelsenVedVarslingsplikt;
   }
 
   get bane(): Bane {
@@ -432,6 +437,15 @@ export class Kjoering {
       typeof h.klientregler === 'string' ? REGELSETT[h.klientregler] : this.kjerne.regler;
     const klient = utledJournal(journal, medRegler(klientregler, this.kjerne));
     const k = kommandoFor(h, klient, klientregler, this.navn);
+    if (
+      this.velgPaaberopelsenVedVarslingsplikt &&
+      k.type === 'krav' &&
+      k.spor === 'forhold' &&
+      !klient.spor.forhold.gjeldendeKrav &&
+      k.varsler === undefined &&
+      gjelderVarslingsplikten(k, klientregler)
+    )
+      k.varsler = ['paaberopelsen'];
     // VS-U146 punkt 10: vis til et dokument som allerede er lagt til i forløpet.
     if (k.type === 'krav' && k.spor === 'vederlag' && Array.isArray(h.viser_til)) {
       k.innhold.viser_til = (
@@ -825,6 +839,18 @@ const fjernet = (sti: string): never => {
 /** Et dokument med et krav eller et svar står ikke i rekken (OV-U150 punkt 1), så ingen er utenfor den. */
 const UTENFOR_REKKEN: string[] = [];
 
+// MM-U79 og OV-U155: behold brevets rekkefølge og vilkår for hver kravpost.
+function vederlagsoppgjoer(svar: Svar) {
+  return svarenePaaKravpostene(svar).map(({ gjelder, innsigelser, godtatt, ledd }) => ({
+    gjelder,
+    innsigelser: innsigelser.map((p) =>
+      p.art === 'rettidighet' ? { hjemmel: p.hjemmel, gjelder: p.gjelder, mener: p.mener } : p
+    ),
+    godtatt,
+    ledd,
+  }));
+}
+
 export function les(sti: string, u: Utledning, k: Kjoering): unknown {
   const [hode, ...hale] = sti.split('.');
   const id = (navn: string) => k.navn.id(navn);
@@ -862,8 +888,12 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
         return s.maatteForstaa?.[0]?.dager ?? null;
       return s ? (s as Record<string, unknown>)[hale[2]] : null;
     }
+    case 'grunner_fra_forholdet':
+      return grunnerFraForholdet(svaretSomSendt());
+    case 'vederlagsoppgjoer':
+      return vederlagsoppgjoer(svaretSomSendt());
     case 'virkning':
-      return svar().virkninger.find((p) => p.art === hale[1])?.virkning ?? null;
+      return svar().virkninger?.find((p) => p.art === hale[1])?.virkning ?? null;
     case 'annet_varsel':
       return fjernet(sti);
     case 'beslutningsgrunnlag':
@@ -875,12 +905,18 @@ export function les(sti: string, u: Utledning, k: Kjoering): unknown {
       const e = slikDenVises(u).spor[hale[0] as 'forhold'].enighet;
       if (hale.length === 1 || e === null) return e === null ? null : 'finnes';
       const felt = hale[1];
+      // MM-U50 punkt 13 og 14: følg svaret som ble godtatt, også etter en revisjon.
+      if (hale[0] === 'vederlag' && felt === 'oppgjoer') {
+        const godtatt = u.svar[e.grunnlag.svar]?.svar;
+        if (!godtatt) throw new Forutsetning(`${sti}: svaret i enigheten finnes ikke`);
+        return vederlagsoppgjoer(godtatt);
+      }
       // KA-U74: dagene står per frist, og bevis-sakene har én frist.
       if (felt === 'utfall' && hale[2] === 'dager')
         return e.grunnlag.utfall.frister?.[0]?.dager ?? null;
       if (felt === 'utfall') return e.grunnlag.utfall[hale[2] as 'beloep'] ?? null;
       if (felt === 'virkning' && hale.length === 3)
-        return e.grunnlag.virkninger.find((p) => p.art === hale[2])?.virkning ?? null;
+        return e.grunnlag.virkninger?.find((p) => p.art === hale[2])?.virkning ?? null;
       if (felt === 'svar' || felt === 'kilde' || felt === 'regelversjon') return e.grunnlag[felt];
       if (felt === 'virkning') return enighetenVises(u, hale[0] as 'forhold');
       return e[felt as 'holder'];

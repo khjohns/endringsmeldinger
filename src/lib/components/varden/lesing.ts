@@ -1,19 +1,8 @@
 import { innsigelsenIFristen } from '#kjerne/spor/frist/format.ts';
-import {
-  innsigelsenIVederlaget,
-  stedetForVarselet,
-  vederlagsvarsleneI,
-} from '#kjerne/spor/vederlag/format.ts';
-import { postenISvaret, posteneUtenFastBeloep } from '#kjerne/spor/vederlag/tekst.ts';
-import {
-  lageneISvaret,
-  vilkaaretFor,
-  type Innsigelsen,
-  type Svarlaget,
-  type Vilkaaret,
-} from './svarlagene';
+import { posteneUtenFastBeloep } from '#kjerne/spor/vederlag/tekst.ts';
+import { lageneISvaret, vilkaaretFor, type Innsigelsen, type Vilkaaret } from './svarlagene';
 import { kravetOgSvaretIFristen } from './fristoversikt';
-import { kravetOgSvaret } from './vederlagsoversikt';
+import { kravetOgSvaret, innsigelsenFor, type KravetOgSvaret } from './vederlagsoversikt';
 
 /**
  * Det Varden viser av saken, lest av kjernens utledning (#1331): brevene med sporene de
@@ -23,6 +12,7 @@ import { kravetOgSvaret } from './vederlagsoversikt';
  */
 
 import { omtalen, omtalenAvDokumentet } from '#kjerne/frosset/brevdeler.ts';
+import { oppramset } from './tekster/format';
 import { svaretGjelder } from '#kjerne/frosset/brevtittel.ts';
 import {
   datoenIPaaberopelsen,
@@ -39,7 +29,13 @@ import { grunnerFraForholdet } from '#kjerne/spor/forhold/frysing.ts';
 import { plassene } from '#kjerne/frosset/byggeklosser.ts';
 import { dokumenterI, kalenderdag, manglerBrevhode } from '#kjerne/format/leser.ts';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
-import { fasteBeloepIKravet, utenFastBeloep } from '#kjerne/spor/vederlag/format.ts';
+import {
+  standpunkteneMedVilkaar,
+  erInnsigelseIVederlaget,
+  stedetForVarselet,
+  vederlagsvarsleneI,
+  fasteBeloepIKravet,
+} from '#kjerne/spor/vederlag/format.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type { TilbudtHandling } from '#kjerne/kommandoer/handlinger.ts';
 import type {
@@ -76,6 +72,7 @@ import {
 import { KUNNSKAPSDATO } from './tekster/kunnskapsdato';
 import {
   detVarseletGjelder,
+  kjentVederlagsvarsel,
   type Utgiftene,
   utgifteneIVarselet,
   varsleneMedKunnskapsdato,
@@ -278,6 +275,16 @@ const UTEN_DOKUMENT = {
   vistI: null,
 } satisfies Partial<Brevet>;
 
+/** Sporet til varselet et kort brev bytter eller retter datoen for (VS-U146 punkt 11). */
+const sporetTilVarselendringen = (
+  u: Utledning,
+  x: Dokument['utsagn'][number]
+): Spor | undefined => {
+  if (x.art === 'bytte_av_varsel') return x.til[0] && VARSELSPOR[x.til[0].hjemmel];
+  if (x.art !== 'retting_av_varseldato') return undefined;
+  return kjentVederlagsvarsel(u, x.varsel) ? 'vederlag' : 'forhold';
+};
+
 function lesBrevene(u: Utledning): Brevet[] {
   const spor = elementenesSpor(u);
   // Innlegget hører til sporene til brevet det viser til, som står før det i journalen (G-7 i BF-03).
@@ -363,6 +370,7 @@ function lesBrevene(u: Utledning): Brevet[] {
       // Et varsel har sporet selv, som et varsel for en kravpost (VS-U53).
       ...d.utsagn.flatMap((x) => {
         const s =
+          sporetTilVarselendringen(u, x) ??
           ('gjelder' in x && typeof x.gjelder === 'string' ? spor.get(x.gjelder) : undefined) ??
           spor.get(x.id);
         return s ? [s] : [];
@@ -395,7 +403,14 @@ function lesBrevene(u: Utledning): Brevet[] {
         vedlegg: d.dokumentasjon.map(({ vedlegg_id, filnavn }) => ({ vedlegg_id, filnavn })),
         varselhjemler: d.utsagn.flatMap((x) => (x.art === 'varsel' ? [x.hjemmel] : [])),
         svarPaaVarselet: Object.fromEntries(
-          d.svar.filter((s) => varselsvar.has(s.id)).map((s) => [s.spor, svaretGjelder(s).del])
+          SPOR.flatMap((spor) => {
+            const navn = new Set(
+              d.svar
+                .filter((s) => s.spor === spor && varselsvar.has(s.id))
+                .map((s) => svaretGjelder(s).del)
+            );
+            return navn.size ? [[spor, oppramset([...navn])]] : [];
+          })
         ),
         ...UTEN_DOKUMENT,
       },
@@ -812,32 +827,46 @@ export const kunnskapsdatoerTilbudt = (
  * svaret.
  */
 export type Standpunktet = {
-  lag: string | null;
+  lag?: string | null;
   /** Innsigelsene foran som rammer standpunktet (`vilkaaretFor`). */
   vilkaar?: Innsigelsen[];
   heller?: boolean;
 } & ({ grunn: Subsidiaergrunn; brev: Brevref } | { standpunkt: Standpunkt });
 
-/**
- * Standpunktene med dem som har et lag, i lagets rekkefølge for hver kravpost, som i brevet
- * (`standpunktsrutene` i kjernen): avslaget på justeringen står foran innsigelsen etter punkt 34.3.3
- * (VS-U158, VS-U160). De andre beholder plassen.
- */
-function iLagrekkefoelgen(svar: Svar, laget: (s: Standpunkt) => number | null): Standpunkt[] {
-  if (svar.spor !== 'vederlag') return [...svar.standpunkter];
-  const etterLag = new Map<string | undefined, Standpunkt[]>();
-  for (const s of svar.standpunkter)
-    if (laget(s) !== null)
-      etterLag.set(postenISvaret(s), [...(etterLag.get(postenISvaret(s)) ?? []), s]);
-  for (const x of etterLag.values()) x.sort((a, b) => laget(a)! - laget(b)!);
-  return svar.standpunkter.map((s) =>
-    laget(s) === null ? s : etterLag.get(postenISvaret(s))!.shift()!
-  );
+// LV-U107: leselinjen viser det nærmeste vilkåret én gang for sammenhengende standpunkter.
+function vederlagslinjene(
+  svar: Svar,
+  grunner: Subsidiaergrunn[],
+  brev: Brevet | null
+): Standpunktet[] {
+  const grunnene = grunner.map((grunn) => [{ art: 'grunn' as const, grunn, brev: brev! }]);
+  const vilkaar = new Map<string, Innsigelsen[]>();
+  const linjer: Standpunktet[] = grunner.map((grunn, i) => ({
+    grunn,
+    brev: ref(brev!),
+    ...(i ? { vilkaar: grunnene[i - 1], heller: i > 1 } : {}),
+  }));
+  for (const { x, foran } of standpunkteneMedVilkaar(svar)) {
+    if (x.art === 'beloep' && x.godkjent === undefined) continue;
+    const siste = foran.at(-1);
+    const linje: Standpunktet = { standpunkt: x };
+    if (siste) {
+      const id = siste.standpunkt.id;
+      if (!vilkaar.has(id)) vilkaar.set(id, [innsigelsenFor(siste)]);
+      linje.vilkaar = vilkaar.get(id);
+      linje.heller = grunner.length + foran.length > 1;
+    } else if (grunner.length && (x.art !== 'rettidighet' || erInnsigelseIVederlaget(x))) {
+      linje.vilkaar = grunnene.at(-1);
+      linje.heller = grunner.length > 1;
+    }
+    linjer.push(linje);
+  }
+  return linjer;
 }
 
 /**
- * Linjene i svaret `svar` i brevets rekkefølge, med laget brevet ga dem (OV-U32). Grunnene
- * fra svaret på forholdet brevet hadde foran seg står først, ett lag hver (OV-U33,
+ * Linjene i brevets rekkefølge med vilkårene i svaret (LV-U107). Grunnene
+ * fra svaret på forholdet brevet hadde foran seg står først (OV-U33,
  * `Svarberegning.forholdssvaret`). Et svar på forholdet revidert etter brevet endrer ikke det
  * brevet sa. `u` er saken med svaret, for et utkast forhåndsvisningen. Et svar på et varsel som
  * står alene (VS-U79), har ingen beregning i `u.svar`, og kalleren gir svaret på forholdet det
@@ -856,27 +885,25 @@ export function standpunktene(
       ? u.svar[beregning.forholdssvaret].svar
       : null
     : (forholdssvaret ?? null);
-  const grunner = g ? grunnerFraForholdet(g, g.beslutningsgrunnlag) : [];
-  const plass = plassene(svar, svar.beslutningsgrunnlag.virkninger, grunner.length);
-  const lagene =
-    svar.spor === 'vederlag'
-      ? lageneISvaret(u, svar, brevene(u), 0, 'beloep', innsigelsenIVederlaget, g)
-      : lageneISvaret(
-          u,
-          svar,
-          brevene(u),
-          0,
-          'dager',
-          svar.spor === 'frist' ? innsigelsenIFristen : innsigelsenIForholdet,
-          g
-        );
+  const grunner = g ? grunnerFraForholdet(g) : [];
+  if (svar.spor === 'vederlag')
+    return vederlagslinjene(svar, grunner, g ? brevet(u, g.dokument)! : null);
+  const plass = plassene(svar, grunner.length);
+  const lagene = lageneISvaret(
+    u,
+    svar,
+    brevene(u),
+    0,
+    'dager',
+    svar.spor === 'frist' ? innsigelsenIFristen : innsigelsenIForholdet,
+    g
+  );
   // Samme vilkår i samme lag er samme liste, også for to poster, så en visning kan skrive det
   // én gang (#2182).
   const vilkaarene = new Map<string, Vilkaaret>();
-  const vilkaarFor = (lag: number | null, s?: Standpunkt) => {
+  const vilkaarFor = (lag: number | null) => {
     if (lag === null) return {};
-    const post = s && svar.spor === 'vederlag' ? postenISvaret(s) : undefined;
-    const v = vilkaaretFor(lagene, lag, post);
+    const v = vilkaaretFor(lagene, lag);
     if (!v) return {};
     const noekkel = JSON.stringify([
       lag,
@@ -893,13 +920,10 @@ export function standpunktene(
       lag: plass.grunn(i).etikett,
       ...vilkaarFor(plass.grunn(i).lag),
     })),
-    // KA-U72: standpunktet til beløpet uten beløp, når tilbudet ikke er akseptert, vises ikke.
-    ...iLagrekkefoelgen(svar, (s) => plass.standpunkt(s.id).lag)
-      .filter((s) => !(s.art === 'beloep' && s.godkjent === undefined))
-      .map((s) => {
-        const p = plass.standpunkt(s.id);
-        return { standpunkt: s, lag: p.etikett, ...vilkaarFor(p.lag, s) };
-      }),
+    ...svar.standpunkter.map((s) => {
+      const p = plass.standpunkt(s.id);
+      return { standpunkt: s, lag: p.etikett, ...vilkaarFor(p.lag) };
+    }),
   ];
 }
 
@@ -936,14 +960,11 @@ const VARSLENE_I_VARDEN: readonly Varselhjemmel[] = ['33.4', '34.1.2', '34.1.3',
 
 /**
  * Handlingene kjernen tilbyr i sporet, med sporet kjernen gir hver av dem. Saken som helhet
- * (`registrere_brev`) hører ikke til et spor. Henvisningen til et varsel etter § 34.1.2 har ikke noe spor fra
- * kjernen, og gjelder vederlagskravet (U13 i handlingsregisteret).
+ * (`registrere_brev`) hører ikke til et spor.
  */
 export function handlingerISporet(tilbudt: TilbudtHandling[], spor: Spor): TilbudtHandling[] {
   return tilbudt.filter(
-    (h) =>
-      (h.type === 'vise_til_varsel' ? 'vederlag' : h.spor) === spor &&
-      (h.hjemmel === null || VARSLENE_I_VARDEN.includes(h.hjemmel))
+    (h) => h.spor === spor && (h.hjemmel === null || VARSLENE_I_VARDEN.includes(h.hjemmel))
   );
 }
 
@@ -1185,7 +1206,7 @@ export function brevinnholdene(u: Utledning): Map<string, Brevinnholdet> {
         return [
           {
             standpunkt: l.standpunkt,
-            lag: l.lag,
+            lag: l.lag ?? null,
             brev: b ? ref(b) : null,
             ordene,
             ...(l.vilkaar ? { vilkaar: l.vilkaar, heller: l.heller } : {}),
@@ -1205,34 +1226,31 @@ export function brevinnholdene(u: Utledning): Map<string, Brevinnholdet> {
  * (`kravetOgSvaret`, `kravetOgSvaretIFristen`), og hvert lag etter det første står med vilkåret
  * (D1 A 24.11 i #2248).
  */
-export interface TilknyttetKrav {
-  spor: 'vederlag' | 'frist';
-  /**
-   * Summen av de faste beløpene i kroner, eller dagene, og `null` når ingen post har et fast
-   * beløp. `utenFast` er antallet kravposter etter en beregningsregel, som ikke har et krevd
-   * beløp (KA-U61).
-   */
+interface Tilknyttet {
   krevd: { tall: number | null; utenFast: number; brev: Brevref } | null;
-  /**
-   * `lagene` er beløpet eller dagene i hvert lag i sporet, og `forAlle` dagene i lagene som
-   * gjelder alle fristene når kravet har flere. `utenFast` er antallet kravposter svaret ikke har
-   * et beløp for: tilbudet er ikke akseptert (KA-U72), eller posten er etter en beregningsregel
-   * (KA-U61). `null` før byggherren har svart på kravet som gjelder.
-   */
-  svaret: {
-    lagene: Lagraden[];
-    forAlle: Lagraden[];
-    utenFast: number;
-    brev: Brevref;
-  } | null;
-  /**
-   * Fristene i kravet når det har flere enn én, med dagene TE krevde og dagene i lagene som er
-   * ulike per frist (KA-U74). Dagene legges ikke sammen, så da er `krevd.tall` `null`. Tom for
-   * vederlaget og for én frist.
-   */
-  frister: Fristen[];
   grunner: Subsidiaergrunn[];
 }
+
+type TilknyttetVederlag = Tilknyttet & {
+  spor: 'vederlag';
+  svaret:
+    | (Pick<
+        KravetOgSvaret,
+        | 'godkjent'
+        | 'vilkaar'
+        | 'utenFast'
+        | 'ubetingetAntall'
+        | 'betingetAntall'
+        | 'vilkaarForAntallet'
+      > & { brev: Brevref })
+    | null;
+};
+type TilknyttetFrist = Tilknyttet & {
+  spor: 'frist';
+  svaret: { lagene: Lagraden[]; forAlle: Lagraden[]; utenFast: number; brev: Brevref } | null;
+  frister: Fristen[];
+};
+export type TilknyttetKrav = TilknyttetVederlag | TilknyttetFrist;
 
 /**
  * Et lag i svaret med beløpet eller dagene. `vilkaar` er innsigelsene i sporet laget gjelder hvis
@@ -1263,19 +1281,9 @@ const lagraden = (l: Lagraden): Lagraden => ({
   tall: l.tall,
 });
 
-/**
- * Vilkåret for beløpet i et lag i vederlaget. Rammer innsigelsen bare noen av kravpostene, står vilkåret
- * ved standpunktene (LV-U85 punkt 8), men summen har postene med og forutsetter det samme.
- */
-function vilkaaretForSummen(l: Svarlaget): Vilkaaret {
-  if (l.vilkaar.length) return l;
-  const egne = l.standpunkter.flatMap((x) => (x.vilkaar ? [x.vilkaar] : []));
-  return {
-    vilkaar: [...new Set(egne.flatMap((v) => v.vilkaar))],
-    heller: egne.some((v) => v.heller),
-  };
-}
-
+export function tilknyttetKrav(u: Utledning, spor: 'vederlag'): TilknyttetVederlag;
+export function tilknyttetKrav(u: Utledning, spor: 'frist'): TilknyttetFrist;
+export function tilknyttetKrav(u: Utledning, spor: 'vederlag' | 'frist'): TilknyttetKrav;
 export function tilknyttetKrav(u: Utledning, spor: 'vederlag' | 'frist'): TilknyttetKrav {
   const alle = brevene(u);
   const s = slikDenVises(u).spor[spor];
@@ -1301,20 +1309,15 @@ export function tilknyttetKrav(u: Utledning, spor: 'vederlag' | 'frist'): Tilkny
       svaret:
         k?.svarbrev && svar
           ? {
-              // Uten et beløp for noen post har svaret ikke et tall i laget (KA-U72).
-              lagene: svar.standpunkter.some((x) => x.art === 'beloep' && x.godkjent !== undefined)
-                ? k.lagene.flatMap((l) =>
-                    l.beloep === null
-                      ? []
-                      : [lagraden({ ...l, ...vilkaaretForSummen(l), tall: l.beloep })]
-                  )
-                : [],
-              forAlle: [],
-              utenFast: utenFastBeloep(svar.standpunkter).size,
+              godkjent: k.godkjent,
+              vilkaar: k.vilkaar,
+              utenFast: k.utenFast,
+              ubetingetAntall: k.ubetingetAntall,
+              betingetAntall: k.betingetAntall,
+              vilkaarForAntallet: k.vilkaarForAntallet,
               brev: ref(k.svarbrev),
             }
           : null,
-      frister: [],
       grunner,
     };
   }
@@ -1351,22 +1354,13 @@ export function tilknyttetKrav(u: Utledning, spor: 'vederlag' | 'frist'): Tilkny
   };
 }
 
-/**
- * Innsigelsene mot varslene som aksepten av svaret omfatter, hver én gang (D-1 i BF-03, MM-U34
- * punkt 16, K-1 i #1290): de svaret gjør gjeldende, og de fra et tidligere svar som svaret ikke
- * sier noe om og leses med, slik brevet er frosset (`innsigelser_lest_med`, VS-U96 punkt 9 og 12,
- * MM-U50).
- */
+/** Innsigelsene mot varslene som aksepten omfatter, hver én gang (VS-U146 punkt 12). */
 export function paaberopteVarsler(
-  svar: Pick<Svar, 'standpunkter' | 'beslutningsgrunnlag'>
+  svar: Pick<Svar, 'standpunkter'>
 ): { hjemmel: string; mener: MenerOmVarselet }[] {
   const egne = svar.standpunkter.flatMap((s) => (s.art === 'rettidighet' && !s.iTide ? [s] : []));
   const alle = [
     ...egne.map((s) => ({ hjemmel: s.hjemmel, mener: s.mener ?? ('for_sent' as const) })),
-    ...svar.beslutningsgrunnlag.innsigelser_lest_med.map(({ hjemmel }) => ({
-      hjemmel,
-      mener: 'for_sent' as const,
-    })),
   ];
   return [...new Map(alle.map((x) => [`${x.hjemmel} ${x.mener}`, x])).values()];
 }

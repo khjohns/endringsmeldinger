@@ -34,6 +34,20 @@ const SAERSKILT: Record<NonNullable<Kravpost['saerskilt']>, string> = {
 export const VEDERLAGET = haerdet({
   tittel: 'Vederlagsjustering',
   kortet: 'Kravet og svaret',
+  stilling: {
+    avgjort: 'Avklart',
+    trukket: 'Trukket',
+    bortfalt: 'Falt bort',
+    venter_paa_tilbud: 'Venter på tilbud',
+    betinget: 'Betinget enighet',
+    ubesvart: '',
+    besvart: '',
+  },
+  betinget: 'Svaret gjelder bare dersom forholdet gir grunnlag for kravet.',
+  tapt: 'Kravet er tapt hvis innsigelsen fører frem.',
+
+  godkjentPaaVilkaar: (vilkaar: string) => 'Byggherren godkjenner ' + vilkaar.toLowerCase(),
+
   /** Brevene kortet leser kravet og svaret av (U-2). */
   kilde: (krav: Brevref, svar: Brevref | null) =>
     svar ? `Kravet i ${brevref(krav)} og svaret i ${brevref(svar)}` : `Kravet i ${brevref(krav)}`,
@@ -69,6 +83,13 @@ export const VEDERLAGET = haerdet({
       : `Hvis ${liste(innsigelser)} ikke fører frem`,
   lagetVilkaar: (innsigelser: readonly Innsigelsen[], heller = false): string =>
     VEDERLAGET.vilkaar(innsigelser.map(VEDERLAGET.innsigelsen), heller),
+  /** Kortformen i «Tilknyttede krav» gjelder bare innsigelsen om et sent varsel. */
+  vilkaarVedSummen: (vilkaar: readonly Innsigelsen[]): string => {
+    const [i] = vilkaar;
+    return i?.art === 'varsel' && (!i.mener || i.mener === 'for_sent')
+      ? `Hvis varselet etter ${punkt(i.hjemmel)} kom i tide`
+      : VEDERLAGET.lagetVilkaar(vilkaar);
+  },
   eksMva: 'eks. mva.',
   /** Beløpet ved navnet på posten i linja under summen (BF-44 U-2). */
   postbeloep: (navn: string, verdi: string) => `${navn} ${verdi}`,
@@ -91,12 +112,20 @@ export const VEDERLAGET = haerdet({
   post: 'Post',
   krevd: 'Krevd',
   /** Oppgjørsformen for posten, med utgiftene kravet etter punkt 34.1.3 gjelder (OV-U106, OV-U152). */
-  oppgjoersform: (f: Oppgjoersform | undefined, saerskilt?: Kravpost['saerskilt']) =>
+  oppgjoersform: (
+    f: Oppgjoersform | undefined,
+    { saerskilt, justert }: Pick<Kravpost, 'saerskilt' | 'justert'> = {}
+  ) =>
     saerskilt
-      ? medSkille(SAERSKILT[saerskilt], f ? SAERSKILT_FORM[f] : null)
+      ? medSkille(
+          SAERSKILT[saerskilt],
+          f ? (justert ? 'justerte enhetspriser' : SAERSKILT_FORM[f]) : null
+        )
       : f === undefined
         ? ''
-        : OPPGJOERSFORMEN[f],
+        : justert
+          ? 'Justerte enhetspriser (pkt. 34.3.2)'
+          : OPPGJOERSFORMEN[f],
   /** Forbeholdet etter GR-U34, som svaret ble sendt med, og stillingen i forholdet nå (U-3, D-3). */
   forbehold: (svar: Brevref, forholdssvar: Brevref | null) =>
     `Svaret i ${brevref(svar)} gis under forutsetning av at forholdet gir grunnlag for kravet. ` +

@@ -10,11 +10,15 @@ import {
 } from './brevsak.ts';
 import { utledJournal } from '../sakstyper/register.ts';
 import { KJERNE } from '../versjon.ts';
-import { kravposterI, utregningIVederlaget } from '../spor/vederlag/format.ts';
+import {
+  svarenePaaKravpostene,
+  kravposterI,
+  utregningIVederlaget,
+} from '../spor/vederlag/format.ts';
 import { enighetensVirkning, kraveneErAvgjort } from '../utledning/predikater.ts';
 import { sakslinjen, visning } from '../utledning/visning.ts';
 import { rapporten } from '../utledning/rapport.ts';
-import { lagIVederlaget } from '../spor/vederlag/kommando.ts';
+import { vederlagsutkastet } from '../spor/vederlag/kommando.ts';
 import { minnebane } from './bane.ts';
 import { sakskodeFra } from './brukerforloep.ts';
 import { kjoer } from './kjoerer.ts';
@@ -80,8 +84,8 @@ describe('krav om tilbud (OV-U115 punkt 5a og 25)', () => {
     const s = medKrav(regning, fast);
     const vurderinger = { P1: kreverTilbud, P2: fullt };
     const utkast = vederlagssvar(s, vurderinger);
-    const lag = lagIVederlaget(
-      utkast as Parameters<typeof lagIVederlaget>[0],
+    const lag = vederlagsutkastet(
+      utkast as Parameters<typeof vederlagsutkastet>[0],
       s.u(),
       KJERNE.regler
     );
@@ -92,7 +96,7 @@ describe('krav om tilbud (OV-U115 punkt 5a og 25)', () => {
     const rad = s.send('BH', brev(s, vurderinger));
     expect(laast(rad).join(' ')).toContain('spesifisert tilbud');
     expect(gjeldende(s).beslutningsgrunnlag.sammenfall).toBe(false);
-    expect(gjeldende(s).beslutningsgrunnlag.linje).toContain('krever spesifisert tilbud for P1');
+    expect(svarenePaaKravpostene(gjeldende(s)).map((p) => p.venter)).toEqual([true, false]);
     avklart(s, false);
     expect(sakslinjen(s.u()).vederlag.enighet).toBeNull();
     expect(vederlagetIRapporten(s).enigheter).toEqual([]);
@@ -141,7 +145,7 @@ describe('krav om tilbud (OV-U115 punkt 5a og 25)', () => {
     };
     const nyttUtkast = vederlagssvar(s, delvis);
     expect(
-      lagIVederlaget(nyttUtkast as Parameters<typeof lagIVederlaget>[0], s.u(), KJERNE.regler)
+      vederlagsutkastet(nyttUtkast as Parameters<typeof vederlagsutkastet>[0], s.u(), KJERNE.regler)
         .ugyldig
     ).toEqual([]);
     const nyttSvar = s.send('BH', brev(s, delvis));
@@ -193,12 +197,14 @@ describe('krav om tilbud (OV-U115 punkt 5a og 25)', () => {
     };
     const rad = s.send('BH', brev(s, { P1: vurdering }));
     expect(laast(rad).join(' ')).toContain('spesifisert tilbud');
-    expect(
-      utregningIVederlaget(gjeldende(s).utregning).poster[0]!.lag.map((l) => l.oppgjoer)
-    ).toEqual([
-      { form: 'enhetspriser' },
-      { form: 'enhetspriser', justert: true, begrenset_av: ['34.3.3'] },
-      { form: 'ikke_sagt' },
+    expect(utregningIVederlaget(gjeldende(s).utregning).poster[0]!.ledd).toEqual([
+      { foererFram: ['avslag', '34.3.3'], foererIkkeFram: [], oppgjoer: { form: 'enhetspriser' } },
+      {
+        foererFram: ['34.3.3'],
+        foererIkkeFram: ['avslag'],
+        oppgjoer: { form: 'enhetspriser', justert: true, begrenset_av: ['34.3.3'] },
+      },
+      { foererFram: [], foererIkkeFram: ['avslag', '34.3.3'], oppgjoer: { form: 'ikke_sagt' } },
     ]);
     const aksept = godta(s);
     const utfall = (aksept.data.utsagn as Data[])[0]!.utfall;
@@ -227,12 +233,18 @@ describe('krav om tilbud (OV-U115 punkt 5a og 25)', () => {
     };
     const rad = s.send('BH', brev(s, { P1: vurdering }));
     expect(laast(rad).join(' ')).toContain('spesifisert tilbud');
-    expect(
-      utregningIVederlaget(gjeldende(s).utregning).poster[0]!.lag.map((l) => l.oppgjoer)
-    ).toEqual([
-      { form: 'regningsarbeid' },
-      { form: 'enhetspriser', justert: true, begrenset_av: ['34.3.3'] },
-      { form: 'enhetspriser', justert: true },
+    expect(utregningIVederlaget(gjeldende(s).utregning).poster[0]!.ledd).toEqual([
+      { foererFram: ['annen', '34.3.3'], foererIkkeFram: [], oppgjoer: { form: 'regningsarbeid' } },
+      {
+        foererFram: ['34.3.3'],
+        foererIkkeFram: ['annen'],
+        oppgjoer: { form: 'enhetspriser', justert: true, begrenset_av: ['34.3.3'] },
+      },
+      {
+        foererFram: [],
+        foererIkkeFram: ['annen', '34.3.3'],
+        oppgjoer: { form: 'enhetspriser', justert: true },
+      },
     ]);
     const aksept = godta(s);
     const utfall = (aksept.data.utsagn as Data[])[0]!.utfall;

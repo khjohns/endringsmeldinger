@@ -753,7 +753,7 @@ describe('totalentreprenørens samlede brev (eksempel 10, BL-25)', () => {
         avklartVedFrafall: false,
         gjeldendeKrav: { vederlag: null, frist: null },
         harHattInnsigelse: [],
-        innsigelseneFoer: { forhold: [], vederlag: [], frist: [], uavklart: [] },
+        innsigelseneFoer: { kilder: [], forhold: [], vederlag: [], frist: [], uavklart: [] },
         varseletISvaret: {},
         varsletFoer: {},
         paaberopelse: krav.forhold.gjeldendeKrav!,

@@ -1082,9 +1082,9 @@ sted = [
   "kjerne/spor/vederlag/format.ts:kontrollerSvaretPaaKravet",
   "kjerne/spor/vederlag/format.ts:standpunktIVederlaget",
 ]
-belegg = ["MM-U2", "OV-U115 punkt 8"]
+belegg = ["MM-U2", "OV-U115 punkt 8", "OV-U155"]
 utfall = "med videre"
-endring = "Rekkefølgen endres når standpunktene til varslene står for hver kravpost (VS-U146 punkt 15, VE-11)."
+endring = "Rekkefølgen endres når standpunktene til varslene står for hver kravpost (VS-U146 punkt 15, VE-11). Rekkefølgen for hver kravpost står i OV-U155."
 dekning = "delvis"
 i_det_nye = "Journalen og leseren: Innsigelse.plass gjelder sendingen. Leseren prøver ikke rekkefølgen."
 tema = ["journalen og formatet"]

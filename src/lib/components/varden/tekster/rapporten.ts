@@ -1,5 +1,5 @@
 import { dager, kroner } from '#lib/kjernesak/endringsordre.ts';
-import { NOEKKELTALLENE } from '#lib/kontroll/rapport.ts';
+import { avslaattOppgjoersform, NOEKKELTALLENE } from '#lib/kontroll/rapport.ts';
 import type { Filter, Sorteringsfelt, Utvalg } from '../rapportvalg';
 import { dato, haerdet, kl, kortDatoMedAar, liten, oppramset, samlet } from './format';
 import { SAKSLISTE } from './saksliste';
@@ -174,7 +174,7 @@ export const RAPPORTEN = haerdet({
   avslag: 'Avslag',
   kravposterUtenBeloep: (n: number) => antall(n, 'kravpost uten beløp', 'kravposter uten beløp'),
   venterPaaTilbud: (poster: string[]) => `${oppramset(poster)} venter på tilbud`,
-  avslaattOppgjoersform: (poster: string[]) => `Oppgjørsformen for ${oppramset(poster)} er avslått`,
+  avslaattOppgjoersform,
   subsidiaert: (verdi: string) => `Subsidiært ${/^\d/.test(verdi) ? verdi : liten(verdi)}`,
   sendt: (d: string | null) => (d ? `Sendt ${kortDato(d)}` : 'Datoen er ukjent'),
   sendtIfoelge: (d: string | null, part: string) =>

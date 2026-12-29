@@ -2,7 +2,6 @@ import type {
   Blankettledd,
   Dokumenttype,
   Hjemmel,
-  Innsigelseshjemmel,
   Korrespondansetype,
   MenerOmVarselet,
   Part,
@@ -140,15 +139,9 @@ export const VARSELET_ETTER_33_4 = 'varselet etter punkt 33.4';
 export const KRAVET_ETTER_33_6_1 = 'kravet om antall dager etter punkt 33.6.1';
 
 /** Det byggherren gjør gjeldende kom for sent, i kortform av `VARSELET` i brevteksten (LV-U4 punkt 5). */
-export const SENT_I_LINJEN: Record<Innsigelseshjemmel, string> = {
-  '32.2': 'varselet etter punkt 32.2',
+export const SENT_I_LINJEN = {
   '33.4': VARSELET_ETTER_33_4,
   '33.6.2': 'svaret på forespørselen etter punkt 33.6.2',
-  '33.6.1': KRAVET_ETTER_33_6_1,
-  '34.1.2': 'varselet etter punkt 34.1.2',
-  '34.1.3': 'varselet etter punkt 34.1.3',
-  '34.3.3': 'varselet etter punkt 34.3.3',
-  '34.4': 'varselet etter punkt 34.4',
 };
 
 /** Det byggherren mener er galt med varselet, etter «varselet etter punkt 32.2» (VS-U146 punkt 14). */
@@ -186,11 +179,8 @@ export const KUNNSKAPSDATOEN = {
 
 // ---------- Linjen for byggherrens standpunkt (`linje.ts`) ----------
 
-/** VS-U81: innsigelsen svaret leses med, står i et tidligere svar. */
-export const SOM_FOER = ', som gjort gjeldende i et tidligere svar';
-
 export const LINJENS_ORDLYD = {
-  sent: (hjemmel: Hjemmel, mener: MenerOmVarselet = 'for_sent') =>
+  sent: (hjemmel: keyof typeof SENT_I_LINJEN, mener: MenerOmVarselet = 'for_sent') =>
     `${SENT_I_LINJEN[hjemmel]} ${FEILET_VED_VARSELET[mener]}`,
   etikettert: (lag: number, tekst: string) => `${etikett(lag)} ${tekst}`,
   linje: (ledd: string[]) => `Byggherrens standpunkt: ${ledd.join(', ')}.`,
@@ -344,7 +334,37 @@ export const BREVTEKSTENS_ORDLYD = {
       `${godtar} Totalentreprenøren er enig i ${enigI}, men ikke i byggherrens standpunkt til forholdet.`,
     etterFristen: (aksept: string, frist: string) =>
       `${aksept} Aksepten er sendt etter akseptfristen ${frist} i byggherrens svar.`,
-    innsigelsen: 'Totalentreprenøren godtar også byggherrens innsigelse etter punkt 32.2.',
+    innsigelsen: (
+      hjemmel: Hjemmel,
+      mener: MenerOmVarselet,
+      kilder: { gjelder?: string; sted?: string; dato?: string }[]
+    ) => {
+      const hva =
+        hjemmel === '34.4'
+          ? 'merknaden'
+          : hjemmel === '32.2'
+            ? 'også byggherrens innsigelse'
+            : 'innsigelsen';
+      const feil =
+        hjemmel === '34.4' && mener === 'for_sent'
+          ? 'totalentreprenøren ikke varslet før arbeidet ble igangsatt'
+          : `varselet ${FEILET_VED_VARSELET[mener]}`;
+      return (
+        `Totalentreprenøren godtar ${hva} etter punkt ${hjemmel} om at ${feil}.` +
+        kilder
+          .map(({ gjelder, sted, dato }) => {
+            const navn = hjemmel === '34.4' ? 'Merknaden' : 'Innsigelsen';
+            const varsel = sted
+              ? ` ${navn} gjelder varselet${gjelder ? ` om «${gjelder}»` : ''} i ${sted}.`
+              : '';
+            return (
+              varsel +
+              (dato ? ` Byggherren gjorde først ${navn.toLowerCase()} gjeldende ${dato}.` : '')
+            );
+          })
+          .join('')
+      );
+    },
     kravet: (kravetOm: string, brevet: string) => `kravet om ${kravetOm} i ${brevet}`,
     fallerBort: (kravene: string[]) => `${stor(liste(kravene))} faller bort.`,
     avsluttet: 'Saken er avsluttet.',

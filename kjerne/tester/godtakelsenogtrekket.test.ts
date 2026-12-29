@@ -420,9 +420,11 @@ describe('trekket av påberopelsen (VS-U146 punkt 19 og 20)', () => {
     expect(s.avvist('TE', TREKKET)).toBe('INNGAAR_I_ENDRINGSORDRE');
   });
 
-  it('sier i brevet bare at påberopelsen trekkes når byggherren har gitt endringsordren', () => {
+  it('sier at påberopelsen trekkes og saken avsluttes etter endringsordren (#3631)', () => {
     const s = sakenMedSammenfall(GODKJENT);
-    expect(teksten(s.send('TE', TREKKET))).toBe(
+    const brev = teksten(s.send('TE', TREKKET));
+    expect(brev).toContain('Saken er avsluttet.');
+    expect(brev).toContain(
       'Totalentreprenøren trekker påberopelsen av forholdet i sak KOE-17 («Endret fundamentering»).'
     );
   });
@@ -500,7 +502,7 @@ describe('brevet når svaret på forholdet godtas (VS-U146 punkt 12 og 20)', () 
     [
       'innsigelsen',
       INNSIGELSE,
-      ' Totalentreprenøren godtar også byggherrens innsigelse etter punkt 32.2.',
+      ' Totalentreprenøren godtar også byggherrens innsigelse etter punkt 32.2 om at varselet kom for sent. Innsigelsen gjelder varselet i brev K201-KOE-017-01 av 2. oktober 2026.',
       'Saken er fortsatt åpen.',
     ],
     ['avslaget', AVSLAG, '', 'Saken er avsluttet.'],
@@ -518,6 +520,8 @@ describe('brevet når svaret på forholdet godtas (VS-U146 punkt 12 og 20)', () 
     s.send(...svaret(s, 'forhold', INNSIGELSE));
     const brevet = teksten(s.send(...godta(s, 'forhold')));
     expect(brevet).not.toContain('faller bort');
-    expect(brevet).toMatch(/etter punkt 32\.2\. Saken er fortsatt åpen\.$/);
+    expect(brevet).toMatch(
+      /etter punkt 32\.2 om at varselet kom for sent\. Innsigelsen gjelder varselet i brev K201-KOE-017-01 av 2\. oktober 2026\. Saken er fortsatt åpen\.$/
+    );
   });
 });

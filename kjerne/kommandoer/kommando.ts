@@ -25,6 +25,7 @@ import {
   feilI,
   ID,
   KALENDERDAG,
+  OPPGITTE_INNSIGELSER,
   liste,
   objekt,
   TEKST,
@@ -44,6 +45,7 @@ import {
   type Spor,
   type Kravvarselhjemmel,
   type Dokumentpunkt,
+  type OppgittInnsigelse,
   type Kravpostvarsel,
   KORRESPONDANSETYPER,
   SENDEMAATER,
@@ -64,6 +66,7 @@ export interface Svarutkast {
   bare_varselet?: true;
   regelversjon: number;
   vurderinger: Svarvurdering;
+  foerst_gitt?: OppgittInnsigelse[];
   /** Klientens utregning, som serveren regner på nytt (B-13). */
   resultat: Record<string, unknown>;
   /** Byggherrens utdypning under den låste teksten, også begrunnelsen (KA-U18, KA-U24 (opphevet av KA-U46)). Appen tolker den ikke (KA-U19). */
@@ -293,6 +296,7 @@ const SVARUTKAST = objekt(
     bare_varselet: { const: true },
     regelversjon: { type: 'integer' },
     vurderinger: { type: 'object' },
+    foerst_gitt: OPPGITTE_INNSIGELSER,
     resultat: { type: 'object' },
     utdypning: TEKST,
     utdypninger: UTDYPNINGER,

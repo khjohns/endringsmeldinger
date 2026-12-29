@@ -4,14 +4,14 @@
  */
 
 import { vederlagetIEnigheten, type PostMedBeloep } from '../../utledning/godtattavslag.ts';
-import { enighetenVises, slikDenVises } from '../../utledning/slikdenvises.ts';
-import { postlisten, type Paaberopt, type Vederlagspost } from './frysing.ts';
+import { bortfalletISporet } from '../../utledning/bortfallet.ts';
+import { enighetenVises, sakenFoerBrevet, slikDenVises } from '../../utledning/slikdenvises.ts';
 import { posteneUtenFastBeloep } from './tekst.ts';
 import { beloep, NULL_OERE, type Oere, tilTall } from '../../regler/beloep.ts';
-import { girIkkeOppgjoer } from '../../regler/vederlag.ts';
+import { beloepsresultatet, besvarteKravposter, type tilstandenIVederlaget } from './utledning.ts';
+import { svaretSomGjelder } from '../forhold/visning.ts';
 import type { Vederlagsresultat } from '../../regler/typer.ts';
 import { varselEtter3412KrevesIkke } from '../../utledning/gjeldende.ts';
-import { lageneISvaret, standpunktetErSubsidiaert } from '../../utledning/predikater.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import type {
   EnighetIRapporten,
@@ -20,10 +20,15 @@ import type {
   Sporsvisning,
 } from '../../utledning/visning.ts';
 import {
-  beloepeneILagene,
+  beloepeneILeddene,
   fasteBeloepIKravet,
-  fasteBeloepISvaret,
+  harKrevdTilbud,
+  hovedleddet,
+  type Standpunktsvilkaar,
   kravposterI,
+  standpunkteneMedVilkaar,
+  svarenePaaKravpostene,
+  svaretGjelderEtVarsel,
   utregningIVederlaget,
   venterPaaTilbud,
   type FasteBeloep,
@@ -32,38 +37,66 @@ import {
   etterBeregningsregel,
   type Beregningsregel,
   type Formutfall,
-  type Krav,
   type Part,
   type Svar,
+  type Vederlagsledd,
 } from '../../typer.ts';
-import { lagFraForholdet } from '../forhold/frysing.ts';
 
-/**
- * Byggherrens svar på vederlaget slik visningen viser det (svarene i #1047 24.10): postene
- * og påberopelsene med lagene brevet ga dem (`postlisten`), brevet og parten. `eldreKravversjon` skiller svaret på
- * en eldre kravversjon fra kravet som venter på svar (MM-U24, MM-U9).
+/** OV-U155 og #3631. Oversikten viser hovedleddet i brevet. Vilkåret ved summen
+ * gjelder bare hvis det er et vilkår for minst ett av beløpene vi legger sammen.
  */
-export interface Vederlagssvaret {
+export function oversiktenISvaret(
+  svar: Svar,
+  tilstander: ReturnType<typeof tilstandenIVederlaget>
+) {
+  const besvarte = tilstander.flatMap(({ besvart }) =>
+    besvart?.krav === svar.gjelder ? [besvart] : []
+  );
+  const innsigelse = svar.standpunkter.find(
+    (x) => x.art === 'rettidighet' && x.hjemmel === '34.1.2' && !x.iTide
+  );
+  const medHovedledd = posterISvaret(besvarte, svar).map((p) => ({
+    ...p,
+    linje: hovedleddet(p.svar, !!innsigelse),
+  }));
+  const poster = medHovedledd.map(({ post, svar: rad, beloepsresultat, linje }) => {
+    return {
+      gjelder: post.id,
+      ...linje,
+      beloepsresultat:
+        linje.hoved === rad.ledd[0] ? beloepsresultat : beloepsresultatet(svar, post, linje.hoved),
+    };
+  });
+  const { lag, betingetBeloep, betingetAntall, utenFast } = oppsummerKravpostene(
+    medHovedledd,
+    (p) => p.linje.hoved
+  );
+  const forbehold: Standpunktsvilkaar[] =
+    innsigelse?.art === 'rettidighet' ? [{ vilkaar: '34.1.2', standpunkt: innsigelse }] : [];
+  return {
+    poster,
+    godkjent: lag.beloep,
+    vilkaar: betingetBeloep ? forbehold : [],
+    utenFast,
+    ubetingetAntall: utenFast - betingetAntall,
+    betingetAntall,
+    vilkaarForAntallet: betingetAntall ? forbehold : [],
+    standpunkter: standpunkteneMedVilkaar(
+      svar,
+      besvarte.map((p) => p.svar)
+    ),
+  };
+}
+
+/** MM-U79 og OV-U155. Postene og standpunktene følger rekkefølgen i det sendte brevet. */
+export type Vederlagssvaret = {
   svar: string;
   dokument: string;
   hendelse: string;
   part: Part;
-  kravversjon: string;
-  eldreKravversjon: boolean;
-  poster: Vederlagspost[];
-  paaberopt: Paaberopt[];
-}
-
-/**
- * Lagene svaret på forholdet opptok foran sporet da brevet med `svar` ble sendt
- * (`Svarberegning.forholdssvaret`, OV-U32). 0 for forholdet selv.
- */
-export function forskyvningIBrevet(svar: Svar, u: Utledning): number {
-  const id = u.svar[svar.id].forholdssvaret;
-  if (id === null) return 0;
-  const kilde = u.svar[id].svar;
-  return lagFraForholdet(kilde, kilde.beslutningsgrunnlag);
-}
+  poster: ReturnType<typeof svarenePaaKravpostene>;
+  standpunkter: ReturnType<typeof standpunkteneMedVilkaar>;
+} & ({ varsel: string } | { kravversjon: string; eldreKravversjon: boolean });
 
 export function vederlagssvaret(u: Utledning, svar: Svar): Vederlagssvaret {
   if (svar.spor !== 'vederlag') throw new Error(`${svar.id} er ikke et svar på vederlaget`);
@@ -73,38 +106,35 @@ export function vederlagssvaret(u: Utledning, svar: Svar): Vederlagssvaret {
     dokument: svar.dokument,
     hendelse: element.hendelse,
     part: element.part,
-    kravversjon: svar.gjelder,
-    eldreKravversjon: svar.gjelder !== slikDenVises(u).spor.vederlag.gjeldendeKrav?.id,
-    ...postlisten(svar, svar.beslutningsgrunnlag.virkninger, forskyvningIBrevet(svar, u)),
+    ...(svaretGjelderEtVarsel(svar)
+      ? { varsel: svar.gjelder }
+      : {
+          kravversjon: svar.gjelder,
+          eldreKravversjon: svar.gjelder !== slikDenVises(u).spor.vederlag.gjeldendeKrav?.id,
+        }),
+    poster: svarenePaaKravpostene(svar),
+    standpunkter: standpunkteneMedVilkaar(svar),
   };
 }
 
-/**
- * Laget der svaret godtar justeringen etter § 34.3.2 for hver kravpost, fra 1. En justering ingen
- * innsigelse rammer, står i det første (OV-U32).
- */
-function justeringenGodtattI(svar: Svar): Map<string, number> {
-  const virkning = new Map(
-    svar.beslutningsgrunnlag.virkninger.map((v) => [v.standpunkt, v.virkning])
-  );
+/** HF-U32 og HF-U33. Bare vilkårene for justeringen i samme kravpost teller. */
+function godtatteJusteringer(svar: Svar) {
   return new Map(
-    svar.standpunkter.flatMap((s) => {
-      const v = virkning.get(s.id);
-      if (s.art !== 'justering' || !s.godtar || v === undefined || v === 'uten_virkning') return [];
-      return [[s.gjelder, v === 'upaavirket' ? 1 : v] as const];
-    })
+    standpunkteneMedVilkaar(svar).flatMap(({ x, foran }) =>
+      x.art === 'justering' && x.godtar ? [[x.gjelder, foran] as const] : []
+    )
   );
 }
 
 /** HF-U29 punkt 8 i vederlaget, med HF-U31, HF-U32 og HF-U33. */
 const SENKNING_I_VEDERLAGET: Sporssenkning = {
-  godkjentILagene: (svar) => beloepeneILagene(svar.utregning),
-  // HF-U32, HF-U33: justeringen er ikke lenger godtatt, eller godtatt bare i et senere lag.
+  godkjenteTall: (svar) => beloepeneILeddene(svar.utregning),
   justeringIkkeGodtatt: (ny, tidligere) => {
-    const naa = justeringenGodtattI(ny);
-    return [...justeringenGodtattI(tidligere)].flatMap(([gjelder, lag]) =>
-      (naa.get(gjelder) ?? Infinity) > lag ? [gjelder] : []
-    );
+    const naa = godtatteJusteringer(ny);
+    return [...godtatteJusteringer(tidligere)].flatMap(([gjelder, foer]) => {
+      const vilkaar = naa.get(gjelder);
+      return !vilkaar || vilkaar.length > foer.length ? [gjelder] : [];
+    });
   },
   // Punkt 34.3.3 annet ledd gjelder en kravpost med enhetspriser.
   bestemmelse: (gjelder, krav) =>
@@ -134,10 +164,12 @@ export interface Beloepene {
 /** Kravet, svaret og enigheten om vederlaget i sakslisten (#1022). */
 export interface VederlagetISakslisten {
   krav: Beloepene | null;
-  /** Beløpet er det byggherren godkjenner om ingen påberopelse fører fram (OV-U31). */
+  /** Beløpet er det byggherren godkjenner om ingen påberopelse fører fram (OV-U31).
+   * Antallet gjelder godkjente oppgjørsformer uten fast beløp. Ventende poster står for seg. */
   svar:
     | (Beloepene & {
         resultat: Vederlagsresultat;
+        /** Gjelder summen når det finnes beløp, ellers svaret på oppgjørsformen. */
         subsidiaert: boolean;
         /**
          * Betegnelsene på kravpostene i kravet som gjelder, der byggherren har bedt om tilbud
@@ -147,7 +179,7 @@ export interface VederlagetISakslisten {
       })
     | null;
   /**
-   * `uten_fast_beloep` er betegnelsene på kravpostene uten fast beløp i det første laget, som
+   * `uten_fast_beloep` er betegnelsene på kravpostene uten fast beløp i det første leddet, som
    * `beloep` ikke regner med (OV-U73, svar 6 A i #1663).
    */
   enighet: (BeloepeneIEnigheten & { virkning: Enighetsvirkning }) | null;
@@ -173,25 +205,33 @@ const beloepene = (b: FasteBeloep): Beloepene => ({
   antall_uten_fast_beloep: b.utenFastBeloep,
 });
 
-/**
- * Byggherrens gjeldende svar på vederlaget, med resultatet i det første standpunktet til et
- * beløp. Subsidiært når et av standpunktene til beløpene er det (`standpunktetErSubsidiaert`).
+// Etter eget trekk eller godtatt innsigelse kan forholdet få nye svar (VS-U168, GR-U34 punkt 12).
+export function forholdVedVederlaget(u: Utledning): Utledning {
+  const fall = bortfalletISporet(u, 'vederlag');
+  return fall?.spor === 'vederlag' || fall?.art === 'godtatt_innsigelse'
+    ? sakenFoerBrevet(u, fall.dokument)!
+    : u;
+}
+
+/** OV-U31 og GR-U34. Vis hele svaret uten innsigelsene, også når bare én post har vilkår.
+ * Et tidligere svar kan fortsatt vises etter bortfall, men ingen av postene venter da på tilbud.
  */
-function vederlagssvaretISakslisten(u: Utledning): VederlagetISakslisten['svar'] {
-  const saken = slikDenVises(u);
-  const svar = saken.spor.vederlag.gjeldendeSvar;
-  const poster = (svar?.standpunkter ?? []).filter((p) => p.art === 'beloep');
-  if (!svar || !poster.length) return null;
-  const { gjeldendeKrav, gjeldendeSvar } = u.spor.vederlag;
-  const venter =
-    gjeldendeKrav && gjeldendeSvar?.gjelder === gjeldendeKrav.id
-      ? kravposterI(gjeldendeKrav).filter((p) => venterPaaTilbud(gjeldendeSvar, p.id))
-      : [];
+function vederlagssvaretISakslisten(
+  u: Utledning,
+  forhold: Utledning
+): VederlagetISakslisten['svar'] {
+  const svar = slikDenVises(u).spor.vederlag.gjeldendeSvar;
+  if (!svar) return null;
+  const { foerste, siste, betingetBeloep } = svarsummer(u, svar);
+  const samlet = siste ?? foerste;
+  const venter = samlet.venter_paa_tilbud;
   return {
-    ...(venter.length ? { venter_paa_tilbud: venter.map((p) => p.betegnelse) } : {}),
-    resultat: poster[0]!.resultat,
-    ...beloepene(fasteBeloepISvaret(svar)),
-    subsidiaert: poster.some((p) => standpunktetErSubsidiaert(saken, 'vederlag', p.id)),
+    ...(venter && { venter_paa_tilbud: venter }),
+    resultat: samlet.resultat,
+    beloep: samlet.beloep,
+    antall_uten_fast_beloep: samlet.antall_uten_fast_beloep,
+    subsidiaert:
+      !forhold.forholdAvklart || (samlet.beloep === null ? siste !== null : betingetBeloep),
   };
 }
 
@@ -217,7 +257,9 @@ function enighetenIVederlaget(
         : erGjeldende
           ? enighetenVises(u, 'vederlag', avgjorte)
           : null,
-    ...(venter.length ? { venter_paa_tilbud: venter.map((p) => p.betegnelse) } : {}),
+    ...(venter.length && !u.bortfall[svar.gjelder]
+      ? { venter_paa_tilbud: venter.map((p) => p.betegnelse) }
+      : {}),
     beloep: beloepet,
     uten_fast_beloep: posteneUtenFastBeloep(uten, krav),
     ...(oppgjoersformer && {
@@ -230,20 +272,22 @@ function enighetenIVederlaget(
   };
 }
 
-export function vederlagetISakslisten(u: Utledning): VederlagetISakslisten {
+export function vederlagetISakslisten(
+  u: Utledning,
+  forhold = forholdVedVederlaget(u)
+): VederlagetISakslisten {
   const s = slikDenVises(u).spor.vederlag;
   const enighet = s.enighet && enighetenIVederlaget(u, s.enighet, s.krav);
   return {
     krav: s.gjeldendeKrav ? beloepene(fasteBeloepIKravet(s.gjeldendeKrav)) : null,
-    svar: vederlagssvaretISakslisten(u),
+    svar: vederlagssvaretISakslisten(u, forhold),
     enighet: enighet?.virkning ? { ...enighet, virkning: enighet.virkning } : null,
   };
 }
 
 /**
- * Det byggherren godkjenner i ett lag i svaret på vederlaget. `antall_uten_fast_beloep` er kravpostene med en godkjent
- * oppgjørsform uten beløp. De to andre gruppene er betegnelsene på kravposter som heller ikke har et beløp i laget,
- * og hver kravpost står i bare én av dem.
+ * Summen i rapporten og regnearket. Bare godkjente oppgjørsformer uten beløp teller i
+ * `antall_uten_fast_beloep`. Et tapt krav om fast sum bidrar med null i summen (VS-U164).
  */
 export interface Vederlagslaget extends Beloepene {
   resultat: Vederlagsresultat;
@@ -251,17 +295,22 @@ export interface Vederlagslaget extends Beloepene {
   venter_paa_tilbud?: string[];
   /** Byggherren avslår oppgjørsformen, uten å mene en annen eller kreve tilbud. */
   avslaatt_oppgjoersform?: string[];
+  avslaatt_justering?: string[];
+  uavklart_oppgjoersform?: string[];
+  /** Tilbud kreves bare hvis innsigelsen om tap ikke fører frem (#3560, svar 8 A). */
+  betinget_tilbud?: string[];
+  tapt?: string[];
 }
 
 /** Kravet, svaret og enighetene om vederlaget i rapporten (#3098, U-6 og U-7 i BF-53). */
 export interface VederlagetIRapporten {
   /** `uten_fast_beloep` er oppgjørsformen for hver kravpost uten fast beløp, i kravets rekkefølge. */
   krav: (Beloepene & { uten_fast_beloep: Beregningsregel[] }) | null;
-  /**
-   * Det byggherren godkjenner prinsipalt, og om ingen påberopelse fører fram. Avviser byggherren
-   * forholdet, er det prinsipale at vederlaget avslås. `subsidiaert` er `null` når svaret ikke har
-   * et subsidiært standpunkt.
-   */
+  /** GR-U34 og GR-U48. Forbeholdet gjelder hele svaret. */
+  svar_betinget?: 'ubesvart' | 'avvist';
+  /** VS-U165. Summene alene viser ikke hva hvert vilkår betyr for den enkelte posten. */
+  svarposter?: { post: string; ledd: Vederlagsledd[]; venter: boolean; betinget_tilbud: boolean }[];
+  /** Summene med og uten innsigelsene, etter leddene i hver kravpost. */
   svar: { prinsipalt: Vederlagslaget; subsidiaert: Vederlagslaget | null } | null;
   /**
    * De registrerte enighetene, om det gjeldende svaret først. `virkning` er `null` for en enighet om
@@ -270,47 +319,121 @@ export interface VederlagetIRapporten {
   enigheter: (BeloepeneIEnigheten & { virkning: Enighetsvirkning | null })[];
 }
 
-/** Kravpostene i ett lag i svaret: summen av de faste beløpene, og de som ikke har et (`Vederlagslaget`). */
-function kravposteneILaget(svar: Svar, krav: Krav, lag: 0 | -1): Omit<Vederlagslaget, 'resultat'> {
+function posterISvaret(
+  besvarte: ReturnType<typeof besvarteKravposter>,
+  svar: Svar,
+  gjeldende?: string
+) {
+  return besvarte.map((p) => ({
+    ...p,
+    venterNaa: p.svar.venter && svar.gjelder === gjeldende,
+    betingetTilbud: p.svar.tapt && harKrevdTilbud(svar, p.post.id),
+  }));
+}
+
+function oppsummerKravpostene<T extends ReturnType<typeof posterISvaret>[number]>(
+  poster: T[],
+  velg: (post: T) => Vederlagsledd
+) {
+  let betingetBeloep = false;
+  let betingetAntall = 0;
   const faste: Oere[] = [];
   const venter: string[] = [];
   const avslaatt: string[] = [];
+  const tilbud: string[] = [];
+  const justering: string[] = [];
+  const uavklart: string[] = [];
+  const tapt: string[] = [];
   let uten = 0;
-  for (const p of utregningIVederlaget(svar.utregning).poster) {
-    const iLaget = p.lag.at(lag);
-    const post = kravposterI(krav).find((x) => x.id === p.gjelder)!;
-    if (iLaget?.beloep != null) faste.push(beloep(iLaget.beloep)!);
-    else if (venterPaaTilbud(svar, post.id)) venter.push(post.betegnelse);
-    else if (girIkkeOppgjoer(iLaget?.oppgjoer)) avslaatt.push(post.betegnelse);
-    else uten++;
+  for (const p of poster) {
+    const { post, svar, betingetTilbud, venterNaa } = p;
+    const { betegnelse } = post;
+    const valgt = velg(p);
+    if (svar.venter) {
+      if (venterNaa) venter.push(betegnelse);
+    } else if (valgt.oppgjoer?.form === 'tapt') {
+      tapt.push(betegnelse);
+      if ('beloep' in svar.godtatt) faste.push(NULL_OERE);
+    } else if (betingetTilbud) tilbud.push(betegnelse);
+    else if (valgt.beloep !== undefined) {
+      faste.push(beloep(valgt.beloep)!);
+      if (valgt.foererIkkeFram.length) betingetBeloep = true;
+    } else if (valgt.oppgjoer.form === 'ikke_sagt') uavklart.push(betegnelse);
+    else if (valgt.oppgjoer.form === 'avslaatt') avslaatt.push(betegnelse);
+    else {
+      // Excel viser kontraktens enhetspriser særskilt. I kortet inngår de i antallet (VS-U158).
+      if (valgt.oppgjoer.form === 'enhetspriser' && valgt.foererFram.includes('avslag'))
+        justering.push(betegnelse);
+      else uten++;
+      if (valgt.foererIkkeFram.includes('34.1.2')) betingetAntall++;
+    }
   }
-  return {
+  const lag = {
     ...beloepene({
       sum: faste.length ? faste.reduce((a, b) => a + b, NULL_OERE) : null,
       utenFastBeloep: uten,
     }),
     ...(venter.length ? { venter_paa_tilbud: venter } : {}),
     ...(avslaatt.length ? { avslaatt_oppgjoersform: avslaatt } : {}),
+    ...(tilbud.length ? { betinget_tilbud: tilbud } : {}),
+    ...(justering.length ? { avslaatt_justering: justering } : {}),
+    ...(uavklart.length ? { uavklart_oppgjoersform: uavklart } : {}),
+    ...(tapt.length ? { tapt } : {}),
+  };
+  return { lag, betingetBeloep, betingetAntall, utenFast: uten + justering.length };
+}
+
+function svarsummer(u: Utledning, svar: Svar) {
+  const poster = posterISvaret(
+    besvarteKravposter(u, svar),
+    svar,
+    u.spor.vederlag.gjeldendeKrav?.id
+  );
+  const { resultat, subsidiaert_resultat: sisteResultat } = utregningIVederlaget(svar.utregning);
+  const foerste = oppsummerKravpostene(poster, (p) => p.svar.ledd[0]!);
+  const siste = sisteResultat && oppsummerKravpostene(poster, (p) => p.svar.ledd.at(-1)!);
+  return {
+    poster,
+    foerste: { resultat, ...foerste.lag },
+    siste: siste && sisteResultat ? { resultat: sisteResultat, ...siste.lag } : null,
+    betingetBeloep: siste?.betingetBeloep ?? false,
   };
 }
 
-function vederlagssvaretIRapporten(u: Utledning): VederlagetIRapporten['svar'] {
-  const { gjeldendeSvar: svar, krav: kravene } = slikDenVises(u).spor.vederlag;
-  const krav = kravene.find((k) => k.id === svar?.gjelder);
-  if (!krav || !svar?.standpunkter.some((s) => s.art === 'beloep')) return null;
-  const { resultat, subsidiaert_resultat: iSisteLag } = utregningIVederlaget(svar.utregning);
-  return lageneISvaret<Vederlagslaget>(
-    u,
-    'vederlag',
-    { resultat, ...kravposteneILaget(svar, krav, 0) },
-    iSisteLag ? { resultat: iSisteLag, ...kravposteneILaget(svar, krav, -1) } : null,
-    { resultat: 'avslaatt', beloep: 0, antall_uten_fast_beloep: 0 }
-  );
+function vederlagssvaretIRapporten(
+  u: Utledning,
+  forhold: Utledning
+): Pick<VederlagetIRapporten, 'svar' | 'svar_betinget' | 'svarposter'> {
+  const svar = slikDenVises(u).spor.vederlag.gjeldendeSvar;
+  if (!svar) return { svar: null };
+  const { poster, foerste, siste } = svarsummer(u, svar);
+  const svarposter = poster.map(({ post, svar, betingetTilbud, venterNaa }) => ({
+    post: post.betegnelse,
+    ledd: svar.ledd,
+    venter: venterNaa,
+    betinget_tilbud: betingetTilbud,
+  }));
+  if (forhold.forholdAvklart)
+    return { svarposter, svar: { prinsipalt: foerste, subsidiaert: siste } };
+  const besvart = svaretSomGjelder(forhold) !== null;
+  return {
+    svarposter,
+    svar_betinget: besvart ? 'avvist' : 'ubesvart',
+    svar: {
+      prinsipalt: {
+        resultat: besvart ? 'avslaatt' : foerste.resultat,
+        beloep: besvart && foerste.beloep !== null ? 0 : null,
+        antall_uten_fast_beloep: 0,
+      },
+      subsidiaert: siste ?? foerste,
+    },
+  };
 }
 
 export function vederlagetIRapporten(
   u: Utledning,
-  enigheter: readonly EnighetIRapporten[]
+  enigheter: readonly EnighetIRapporten[],
+  forhold: Utledning
 ): VederlagetIRapporten {
   const s = slikDenVises(u).spor.vederlag;
   const krav = s.gjeldendeKrav;
@@ -321,7 +444,7 @@ export function vederlagetIRapporten(
         etterBeregningsregel(p) ? [p.oppgjoersform] : []
       ),
     },
-    svar: vederlagssvaretIRapporten(u),
+    ...vederlagssvaretIRapporten(u, forhold),
     enigheter: enigheter.flatMap(
       ({ enighet, kravet, virkning }) => enighetenIVederlaget(u, enighet, [kravet], virkning) ?? []
     ),

@@ -1,0 +1,138 @@
+/** VS-U146 punkt 11–14. Det forrige svaret gjelder varslene slik de var da det ble sendt. */
+import { expect, it } from 'vitest';
+import { PAABEROPELSE, sak, vederlagskrav, justert } from '#kjerne/tester/brevsak.ts';
+import {
+  DELVIS,
+  FAST,
+  dokument,
+  forhold,
+  paaberopt,
+  svarVederlag,
+  svikt,
+  type Sak,
+} from '#kjerne/tester/omleggingsforloep.ts';
+import { valgFraSvaret } from '../kommandoer';
+import { valgFraForholdssvaret } from '../forholdssvar';
+import { innsigelseneISkjemaet, varsleneSomVelgesPaaNytt } from '../innsigelser';
+import { SKJEMA } from '../tekster';
+
+function vederlaget(s: Sak) {
+  const u = s.u(),
+    v = u.spor.vederlag,
+    svar = v.gjeldendeSvar!;
+  return valgFraSvaret(
+    svar,
+    v.gjeldendeKrav!,
+    varsleneSomVelgesPaaNytt(u, 'vederlag', svar.dokument)
+  );
+}
+it.each(['bytte', 'dato'])('32.2 krever et nytt valg etter %s', (endring) => {
+  const s = sak();
+  const a = dokument(s, '32.2', '2026-10-01'),
+    b = dokument(s, '32.2', '2026-10-02');
+  s.send('TE', { ...PAABEROPELSE, varsler: [a] });
+  forhold(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: true });
+  const valg = () => {
+    const u = s.u(),
+      svar = u.spor.forhold.gjeldendeSvar!;
+    return valgFraForholdssvaret(svar, varsleneSomVelgesPaaNytt(u, 'forhold', svar.dokument))
+      .omVarselet;
+  };
+  expect(valg()).toBe('ingen');
+  s.send(
+    'TE',
+    endring === 'dato'
+      ? { type: 'retting_av_varseldato', varsel: a.varsel, til: '2026-10-03' }
+      : { type: 'bytte_av_varsel', fra: a.varsel, til: [b] }
+  );
+  expect(valg()).toBeNull();
+});
+it.each(['tillegg', 'dato', 'kravet'])(
+  '34.1.2 beholder valget til varslene endres, %s',
+  (endring) => {
+    const s = svikt();
+    const a = dokument(s, '34.1.2', '2026-10-01'),
+      b = dokument(s, '34.1.2', '2026-10-02');
+    s.send(
+      'TE',
+      vederlagskrav([FAST], { viser_til: [endring === 'kravet' ? { kravet: true } : a] })
+    );
+    svarVederlag(s, { P1: DELVIS }, { hovedkrav_varslet_i_tide: true });
+    if (endring === 'kravet') {
+      const u = s.u(),
+        svar = u.spor.vederlag.gjeldendeSvar!;
+      const v = u.varsleneVedSvaret[svar.id]![0]!;
+      expect(v.varselId).toBeDefined();
+      expect(v.varselId).not.toBe(v.varsel);
+    }
+    expect(vederlaget(s).omVarselet).toBe('ingen');
+    s.send(
+      'TE',
+      endring === 'dato'
+        ? { type: 'retting_av_varseldato', varsel: a.varsel, til: '2026-10-03' }
+        : { type: 'viser_til_varsel', til: [b] }
+    );
+    expect(vederlaget(s).omVarselet).toBeNull();
+  }
+);
+it.each(['34.1.3', '34.3.3'] as const)(
+  '%s må velges på nytt når B kommer i tillegg til A, den andre innsigelsen står',
+  (hjemmel) => {
+    const s = paaberopt();
+    const a = dokument(s, hjemmel, '2026-10-01', 'Betong'),
+      b = dokument(s, hjemmel, '2026-10-02', 'Tak');
+    const annet = hjemmel === '34.1.3' ? '34.3.3' : '34.1.3';
+    const c = dokument(s, annet, '2026-10-03', 'Graving');
+    s.send(
+      'TE',
+      vederlagskrav([
+        {
+          ...justert('Graving'),
+          saerskilt: 'produktivitet',
+          varsler: [
+            { hjemmel, ...a },
+            { hjemmel: annet, ...c },
+          ],
+        },
+      ])
+    );
+    svarVederlag(s, {
+      P1: {
+        aksepterer: true,
+        saerskilt_varslet_i_tide: true,
+        varslet_i_tide: true,
+        godtar_justering: true,
+      },
+    });
+    const valg = () => vederlaget(s).poster.P1!;
+    expect(valg()).toMatchObject({ omVarselet: 'ingen', omSaerskiltVarsel: 'ingen' });
+    s.send('TE', { type: 'bytte_av_varsel', fra: a.varsel, til: [a, b] });
+    expect(valg()).toMatchObject({
+      omVarselet: hjemmel === '34.3.3' ? null : 'ingen',
+      omSaerskiltVarsel: hjemmel === '34.1.3' ? null : 'ingen',
+    });
+  }
+);
+it.each(['mangler', 'for_sent'] as const)(
+  '34.3.3 viser siste standpunkt i riktig brev, %s',
+  (sist) => {
+    const s = paaberopt();
+    s.send('TE', vederlagskrav([justert('Betong')]));
+    for (const mener of [sist === 'mangler' ? 'for_sent' : 'mangler', sist])
+      svarVederlag(s, {
+        P1: {
+          aksepterer: true,
+          varslet_i_tide: false,
+          mener_om_varselet: mener,
+          godtar_justering: true,
+        },
+      });
+    const x = innsigelseneISkjemaet(s.u(), 'vederlag')[0]!;
+    const tekst = SKJEMA.tidligereInnsigelse(x, false).foer.replaceAll('\u00a0', ' ');
+    expect(tekst).toMatch(
+      sist === 'mangler'
+        ? /brev 4 .*at varselet mangler\.$/
+        : /brev 4 .*at varselet kom for sent\.$/
+    );
+  }
+);

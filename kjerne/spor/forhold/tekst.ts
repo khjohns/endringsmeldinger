@@ -12,7 +12,6 @@ import {
   standpunktsledd,
   type Blankettbygger,
   type Blankettdel,
-  type Brevhenvisning,
   type Delnavn,
   type Forutsetning,
   type Setning,
@@ -31,15 +30,8 @@ import {
   erSvarPaaVarselet,
   forholdetErUbesvart,
   svaretPaaForholdet,
-  utelates,
 } from '../../frosset/brevdeler.ts';
-import {
-  gjelderVarslingsplikten,
-  laget,
-  standpunktet,
-  virkningen,
-} from '../../frosset/byggeklosser.ts';
-import type { Sporslinje } from '../../frosset/linje.ts';
+import { gjelderVarslingsplikten, standpunktet } from '../../frosset/byggeklosser.ts';
 
 import {
   DATOEN_GJELDER,
@@ -71,9 +63,7 @@ import {
   FORHOLDENES_NAVN,
   FORHOLDSSVARETS_ORDLYD as svarordlyd,
   FORHOLDSSTANDPUNKTETS_ORDLYD,
-  SVARET_PAA_PAABEROPELSEN,
   FORHOLDET_I_BLANKETTEN as BLANKETT,
-  type Tidligerehandling,
 } from './ordlyd.ts';
 
 export interface Forholdet {
@@ -286,15 +276,6 @@ export function forholdstilfellet(r: Forholdsresultat, f: Forholdsordene): Forho
   return f.risiko ? 'har_risikoen' : 'enig_31_3';
 }
 
-export const LINJEN_I_FORHOLDET = {
-  grunner: () => ({}),
-  egneLedd: () => [],
-  ledd: (svar, v) => {
-    const g = standpunktet(svar, 'forhold')!;
-    return [{ tekst: SVARET_PAA_PAABEROPELSEN[g.resultat], virkning: virkningen(v, g.id) }];
-  },
-} satisfies Sporslinje;
-
 // ---------- Blanketten (#3161) ----------
 
 /**
@@ -420,10 +401,7 @@ const frafalletFoer = (s: Svar, j: Journalen): Svar | null =>
     .at(-1) ?? null;
 
 /** Standpunktet til forholdet i `s`, med tilfellet ordene velges etter. */
-function standpunktetTilForholdet(
-  s: Svar,
-  j: Journalen
-): { id: string; tilfellet: Forholdstilfelle } {
+function standpunktetTilForholdet(s: Svar, j: Journalen): { tilfellet: Forholdstilfelle } {
   const forhold = standpunktet(s, 'forhold');
   if (!forhold) throw new KanIkkeUttrykkes('svaret på forholdet har ikke noe standpunkt');
   const ordene = forholdsordene(
@@ -431,12 +409,12 @@ function standpunktetTilForholdet(
     j.krav(s.gjelder),
     endringsordrenFoer(s, j) !== null
   );
-  return { id: forhold.id, tilfellet: forholdstilfellet(forhold.resultat, ordene) };
+  return { tilfellet: forholdstilfellet(forhold.resultat, ordene) };
 }
 
 type Rettidighet = Extract<Standpunkt, { art: 'rettidighet' }>;
 
-const innsigelsenI = (s: Svar): Rettidighet | null => {
+export const innsigelsenI = (s: Svar): Rettidighet | null => {
   const p = standpunktet(s, 'rettidighet');
   return p && !p.iTide ? p : null;
 };
@@ -475,61 +453,71 @@ const varselstedet = (v: VarselIPaaberopelsen, b: Blankettbygger): Blankettledd 
     ? b.brevet(stedet(v), undefined, { sendt: v.henvisning.dato })
     : b.brevet(stedet(v), v.henvisning.element);
 
-/** Alt byggherren har ment i innsigelsen etter punkt 32.2 fra og med brevet `foerste` og til det nye. */
-function mentSiden(foerste: string, { j, nytt }: Blankettbygger['t']): MenerOmVarselet {
-  const fra = j.dokumenter.findIndex((d) => d.id === foerste);
-  const ment = new Set(
-    j.dokumenter
-      .slice(fra)
-      .filter((d) => d.id !== nytt.id)
-      .flatMap((d) =>
-        d.svar.flatMap((s) => (s.spor === 'forhold' ? detByggherrenMener(s) : null) ?? [])
-      )
-  );
-  const [bare, flere] = ment;
-  return bare && !flere ? bare : 'for_sent_og_mangler';
-}
-
-/**
- * Setningen om varselet etter punkt 32.2 i svaret: innsigelsen, eller at byggherren gir den opp. `null`
- * uten noen av delene (VS-U146 punkt 16).
- */
-function omVarseletISvaret(s: Svar, b: Blankettbygger): Blankettledd[] | null {
+/** VS-U166: ett standpunkt, men første kilde og frafall gjelder hvert varsel for seg. */
+function omVarseletISvaret(s: Svar, b: Blankettbygger): Blankettledd[][] {
   const p = standpunktet(s, 'rettidighet');
-  if (!p || utelates(p, b.t)) return null;
-  const om = varselet(p, s, b);
-  const brevet = b.innsigelsen(p);
+  if (!p) return [];
+  const varsler = varsleneDaSvaretBleSendt(s, b.t.j);
+  const tidligere = b.kilder(p);
+  const om = (id: string | undefined) => {
+    const v = varsler.find((x) => x.id === id);
+    return v ? BLANKETT.omVarselet([varselstedet(v, b)]) : varselet(p, s, b);
+  };
   const mener = detByggherrenMener(s);
   if (mener === null)
-    return brevet
-      ? standpunktsledd(
-          ...BLANKETT.girOppInnsigelsen(mentSiden(brevet.kilde.dokument, b.t), om, brevet)
+    return tidligere
+      .filter(({ gitt }) =>
+        varsler.length
+          ? varsler.some((v) => v.id === gitt.varsel)
+          : !gitt.varsel || gitt.varsel === p.gjelder
+      )
+      .map(({ gitt, ment }) =>
+        standpunktsledd(
+          ...BLANKETT.girOppInnsigelsen(
+            ment,
+            om(gitt.varsel),
+            b.foerstGitt(gitt),
+            varsler.length > 1
+          )
         )
-      : null;
-  return standpunktsledd(
-    ...BLANKETT.innsigelsen(mener, om, brevet && innsigelsenFoerst(brevet, s, b))
-  );
-}
+      );
 
-/** Innsigelsen i `s` slik den var i brevet den først ble gjort i: hva den gikk ut på, og varselet når det var et annet. */
-function innsigelsenFoerst(brevet: Brevhenvisning, s: Svar, b: Blankettbygger) {
-  const { j } = b.t;
-  const foerst = j
-    .dokumentMed(brevet.kilde.dokument)!
-    .svar.find((x) => x.spor === 'forhold' && detByggherrenMener(x) !== null);
-  const da = foerst && innsigelsenI(foerst);
-  if (!foerst || !da)
-    return { brevet, mente: detByggherrenMener(s) ?? 'for_sent', annetVarsel: null };
-  const varslene = (x: Svar) =>
-    varsleneDaSvaretBleSendt(x, j)
-      .map((v) => v.id)
-      .sort()
-      .join();
-  return {
-    brevet,
-    mente: da.mener ?? 'for_sent',
-    annetVarsel: varslene(foerst) === varslene(s) ? null : { om: varselet(da, foerst, b) },
-  };
+  const foer = (p.foerstGitt ?? []).filter((x) => x.hendelse !== b.t.nytt.id);
+  const felles = varsler.length <= 1 ? foer[0] : undefined;
+  const foerste = felles && tidligere.find((x) => x.gitt.varsel === felles.varsel);
+  const ruter = [
+    standpunktsledd(
+      ...BLANKETT.innsigelsen(
+        mener,
+        varselet(p, s, b),
+        felles ? { brevet: b.foerstGitt(felles), mente: foerste?.foerst ?? mener } : null
+      )
+    ),
+  ];
+  if (!felles)
+    for (const sted of foer) {
+      const da = tidligere.find((x) => x.gitt.varsel === sted.varsel);
+      ruter.push(
+        ledd(
+          ...BLANKETT.tidligereInnsigelse(om(sted.varsel), b.foerstGitt(sted), da?.foerst ?? mener)
+        )
+      );
+    }
+  for (const x of tidligere) {
+    if (varsler.some((v) => v.id === x.gitt.varsel) || !varsler.length) continue;
+    const svar = b.t.j.dokumentMed(x.svar)?.svar.find((y) => y.id === x.svar);
+    const v = svar && varsleneDaSvaretBleSendt(svar, b.t.j).find((v) => v.id === x.gitt.varsel);
+    ruter.push(
+      ledd(
+        ...BLANKETT.tidligereInnsigelse(
+          v ? BLANKETT.omVarselet([varselstedet(v, b)]) : null,
+          b.foerstGitt(x.gitt),
+          x.foerst
+        )
+      )
+    );
+  }
+  return ruter;
 }
 
 /** Innsigelsen i `svaret` som en forespørsel etter punkt 33.6.2 fastholder (LV-U76). */
@@ -555,23 +543,22 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
   const { j, nytt } = b.t;
   const besvart = kravsporeneBesvartI(nytt.svar, j);
   const kravsporene = KRAVSPOR.filter((spor) => besvart.includes(spor));
-  const { id, tilfellet } = standpunktetTilForholdet(s, j);
+  const { tilfellet } = standpunktetTilForholdet(s, j);
   const omVarselet = omVarseletISvaret(s, b);
-  const forutsetterVarselet =
-    (laget(virkningen(s.beslutningsgrunnlag.virkninger, id)) ?? 1) > 1
-      ? detByggherrenMener(s)
-      : null;
+  const forutsetterVarselet = detByggherrenMener(s);
   // GR-U46: svarer byggherren nå noe annet, sier brevet også at byggherren ga endringsordren.
   const endringsordren = tilfellet === 'endringsordren_staar' ? null : endringsordrenFoer(s, j);
   const frafallet = AVSLAG.has(tilfellet) ? frafalletFoer(s, j) : null;
   const deler: Omit<Blankettdel, 'overskrift'>[] = [
-    ...(omVarselet
+    ...(omVarselet.length
       ? [
           {
             gjelder: s.id,
             punkt: '32.2',
             ruter: [
-              felt(omVarselet, BLANKETT.varselet, bestemmelsen('32.2')),
+              ...omVarselet.map((l, i) =>
+                i ? felt(l) : felt(l, BLANKETT.varselet, bestemmelsen('32.2'))
+              ),
               ...b.begrunnelse(s.id, '32.2'),
             ],
           },
@@ -602,7 +589,7 @@ function svaretsDeler(s: Svar, b: Blankettbygger): Blankettdel[] {
           : []),
         felt(
           standpunktsledd(...standpunktssetningen(tilfellet, s, b, kravsporene)),
-          omVarselet || endringsordren || frafallet || nytt.svar.length > 1
+          omVarselet.length || endringsordren || frafallet || nytt.svar.length > 1
             ? BLANKETT.svaret
             : undefined
         ),
@@ -686,26 +673,19 @@ function sammendraget(
   };
 }
 
-/** Handlingene i byggherrens svar `g` på forholdet, i rekkefølgen i svaret. */
-function handlingeneI(g: Svar, j: Journalen): Tidligerehandling[] {
+/** BL-19, BL-20 og GR-U34 punkt 12. Vilkåret følger frafallet når brevet gjengir svaret. */
+function tidligereSvaret(g: Svar, b: Blankettbygger): Setning[] {
+  const kilden = b.brevetMed(g.id);
+  if (!kilden) return [];
+  const j = b.t.j;
+  const handling = medPaalegget(standpunktetTilForholdet(g, j).tilfellet, g, j);
   const mener = detByggherrenMener(g);
+  const innsigelse = mener && grunnerFraForholdet(g).includes('prekludert');
   return [
-    ...(mener && grunnerFraForholdet(g, g.beslutningsgrunnlag).includes('prekludert')
-      ? [mener]
-      : []),
-    medPaalegget(standpunktetTilForholdet(g, j).tilfellet, g, j),
+    ...(innsigelse ? [BLANKETT.svarteTidligere(kilden, mener)] : []),
+    BLANKETT.svarteTidligere(kilden, handling, handling === 'frafall' && !!innsigelse),
   ];
 }
-
-/**
- * Setningene om det byggherren svarte i et tidligere brev, med kilden (BL-19, BL-20).
- * Finnes ikke kilden, står setningen ikke i brevet.
- */
-const tidligereSvaret = (g: Svar, b: Blankettbygger): Setning[] =>
-  handlingeneI(g, b.t.j).flatMap((h) => {
-    const kilden = b.brevetMed(g.id);
-    return kilden ? [BLANKETT.svarteTidligere(kilden, h)] : [];
-  });
 
 /** Sporene der svarene tar stilling til kravet, og ikke bare til varselet (VS-U96 punkt 39). */
 const kravsporeneBesvartI = (svarene: readonly Svar[], j: Journalen): Kravspor[] =>
@@ -802,7 +782,7 @@ export function forholdetFraByggherren(
   if (!g) return null;
   const tidligere = etterHverandre(tidligereSvaret(g, b));
   const kravene = kravsporeneBesvartI(svarene, j);
-  if (!kravene.length || !grunnerFraForholdet(g, g.beslutningsgrunnlag).includes('avslaatt'))
+  if (!kravene.length || !grunnerFraForholdet(g).includes('avslaatt'))
     return { ...del, ruter: [felt(tidligere, BLANKETT.tidligereSvar)] };
   const omKravene = kravene.map((spor) => BLANKETT.kravetOm[spor]);
   // Følgen av avslaget for fristen følger eksempel 11, og for vederlaget eksempel 3 (LV-U98 punkt 3).
@@ -823,7 +803,7 @@ export function forholdetFraByggherren(
  */
 export function forutsetningeneFraForholdet(g: Svar, del: Delnavn, j: Journalen): Forutsetning[] {
   const det = avslaget(g, j);
-  return grunnerFraForholdet(g, g.beslutningsgrunnlag).map((grunn) => ({
+  return grunnerFraForholdet(g).map((grunn) => ({
     del,
     ...(grunn === 'prekludert'
       ? BLANKETT.forutsetterInnsigelsen(detByggherrenMener(g) ?? 'for_sent')
@@ -840,7 +820,7 @@ export function forutsetningenEtterSvaret(
   neste: Delnavn[],
   b: Blankettbygger
 ): Blankettrute[] {
-  const grunner = grunnerFraForholdet(g, g.beslutningsgrunnlag);
+  const grunner = grunnerFraForholdet(g);
   if (!grunner.length || !neste.length) return [];
   const [foer, etter] = BLANKETT.avslagetFoererIkkeFrem(
     grunner.includes('prekludert') ? (detByggherrenMener(g) ?? 'for_sent') : null,

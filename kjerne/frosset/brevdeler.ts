@@ -9,8 +9,8 @@ import {
  * og teksten i sporene (`kjerne/spor/<spor>/tekst.ts`) bygger på dem.
  */
 
-import { kravMedVarselendringer } from '../format/varselendringer.ts';
 import { partensTekster } from '../format/blanketten.ts';
+import { varseloppslag, varseloppslagVedSvaret } from '../format/varselendringer.ts';
 import { kalenderdag } from '../format/leser.ts';
 import { forbeholdetGjelder, type Subsidiaergrunn } from '../regler/forhold.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
@@ -71,11 +71,8 @@ export interface Saken {
    * (`varselForKravposteneISvaret`).
    */
   varseletISvaret: Record<string, VarseletISvaret>;
-  /**
-   * Varselet etter § 33.4 og § 34.1.2 saken har før brevet, som et eget varsel eller et
-   * tidligere krav (`varseletFoerBrevet` i utledningen). Uten det er kravet i brevet varselet.
-   */
-  varsletFoer: { '33.4'?: string; '34.1.2'?: Pick<VarselOmVederlaget, 'id' | 'henvisning'> };
+  /** Tidligere varsel etter § 33.4 og alle varsler til og med kravet etter § 34.1.2 (VS-U164). */
+  varsletFoer: { '33.4'?: string; '34.1.2'?: VarselOmVederlaget[] };
   /** Påberopelsen vederlagskravet bygger på: i brevet, ellers gjeldende versjon før det. */
   paaberopelse: Krav | null;
   /** ID-en til det gjeldende kravet i hvert spor før brevet, eller `null`. */
@@ -167,6 +164,7 @@ export class Journalen {
   /** Dokumentet hvert element står i. */
   private readonly iDokument = new Map<string, Dokument>();
   readonly dokumenter: Dokument[] = [];
+  private readonly varslene = new Map<string | undefined, ReturnType<typeof varseloppslag>>();
   private readonly lagtTil = new Map<string, LagtTil>();
 
   constructor(foer: Domenehendelse[], nytt: Dokument) {
@@ -175,6 +173,26 @@ export class Journalen {
       if (h.art === 'lagt_til') this.lagtTil.set(h.id, h.lagtTil);
     }
     this.legg(nytt, 0);
+  }
+
+  // VS-U146 nr. 11 og 13. Ett oppslag per brev, med historikken slik den sto da.
+  private oppslag(svar?: Svar) {
+    const id = svar?.dokument;
+    const kjent = this.varslene.get(id);
+    if (kjent) return kjent;
+    const nytt = svar
+      ? varseloppslagVedSvaret(this.dokumenter, svar)
+      : varseloppslag(this.dokumenter);
+    this.varslene.set(id, nytt);
+    return nytt;
+  }
+
+  kravVedSvaret(svar: Svar): Krav {
+    return this.oppslag(svar).krav(this.krav(svar.gjelder));
+  }
+
+  varselsted(id: string, svar?: Svar) {
+    return this.oppslag(svar).kjente.get(id)?.varsel.henvisning;
   }
 
   private legg(d: Dokument, versjon: number) {
@@ -355,7 +373,7 @@ export const erSvarPaaVarselet = (
  */
 export function innsigelsenFoer(
   p: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }>,
-  { saken, nytt, j }: Pick<Tekst, 'saken' | 'nytt'> & Partial<Pick<Tekst, 'j'>>
+  { saken, nytt }: Pick<Tekst, 'saken' | 'nytt'>
 ): string | undefined {
   const svaret = nytt.svar.find((s) => s.standpunkter.some((q) => q.id === p.id));
   if (!svaret) throw new KanIkkeUttrykkes(`standpunktet ${p.id} står ikke i brevet`);
@@ -363,54 +381,7 @@ export function innsigelsenFoer(
     ...saken.innsigelseneFoer[svaret.spor],
     ...saken.innsigelseneFoer.uavklart,
   ].filter((x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel);
-  if (svaret.spor !== 'vederlag' || p.art !== 'rettidighet' || !p.motVarslene?.length || !j)
-    return mulige[0]?.dokument;
-  const staar = innsigelseneMotVarslene(p, { nytt, j });
-  return p.motVarslene.map((v) => staar.get(v)).find((d) => d !== undefined);
-}
-
-/**
- * Innsigelsene etter bestemmelsen i `p` som står før brevet, etter varselet de gjelder, med brevet hver først ble
- * gitt i. Et svar uten innsigelsen for en annen kravpost endrer dem ikke. Er innsigelsen frafalt for kravposten i `p`,
- * regnes bare det som er gitt etter det (VS-U146 punkt 13).
- */
-export function innsigelseneMotVarslene(
-  p: Extract<Standpunkt, { art: 'rettidighet' }>,
-  { nytt, j }: Pick<Tekst, 'nytt' | 'j'>
-): Map<string, string> {
-  const staar = new Map<string, string>();
-  for (const [i, d] of j.dokumenter.entries()) {
-    if (d.id === nytt.id) break;
-    for (const s of d.svar.filter((s) => s.spor === 'vederlag')) {
-      const element = j.element(s.gjelder);
-      const krav =
-        element.art === 'krav'
-          ? kravMedVarselendringer(element.krav, j.dokumenter.slice(0, i))
-          : null;
-      const uttalelsene = s.standpunkter.flatMap((q) => {
-        if (q.art !== 'rettidighet' || q.hjemmel !== p.hjemmel) return [];
-        const iPosten = krav
-          ? (kravposterI(krav).find((k) => k.id === q.gjelder)?.varsler ?? [])
-              .filter((v) => v.hjemmel === q.hjemmel)
-              .map((v) => v.id)
-          : [q.gjelder];
-        return [
-          {
-            varslene: q.iTide ? [] : (q.motVarslene ?? iPosten),
-            frafalt:
-              krav && q.gjelder !== p.gjelder
-                ? []
-                : iPosten.filter((v) => q.iTide || (q.motVarslene && !q.motVarslene.includes(v))),
-          },
-        ];
-      });
-      const frafalt = new Set(uttalelsene.flatMap((x) => x.frafalt));
-      for (const v of frafalt) staar.delete(v);
-      for (const v of uttalelsene.flatMap((x) => x.varslene))
-        if (!frafalt.has(v) && !staar.has(v)) staar.set(v, d.id);
-    }
-  }
-  return staar;
+  return mulige[0]?.dokument;
 }
 
 /**

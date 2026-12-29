@@ -82,6 +82,16 @@ describe('enigheten i rapporten når en kravpost venter på tilbud', () => {
     ]);
   });
 
+  it.each(['godkjent', 'avslaatt'] as const)(
+    'P1 venter alene på tilbud når forholdet er %s (OV-U115 punkt 25, #3628)',
+    (resultat) => {
+      const { svaret, enigheten } = cellene([REGNING], { P1: TILBUD }, resultat);
+      expect(svaret.flat()).toContain('P1 venter på tilbud');
+      expect(svaret.flat().join(' ')).not.toMatch(/0\s*kr|uten beløp/);
+      expect(enigheten).toEqual([]);
+    }
+  );
+
   it('venter alle postene på tilbud, står det ingen enighet', () => {
     expect(cellene([REGNING], { P1: TILBUD }, 'godkjent').enigheten).toEqual([]);
   });

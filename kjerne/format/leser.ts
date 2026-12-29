@@ -32,6 +32,7 @@ import {
   TILLATTE_STANDPUNKTER,
   SVAR,
   NYTT_SVAR_I_VEDERLAGET,
+  SVAR_PAA_VEDERLAGSVARSEL,
   UTSAGN,
 } from './format.ts';
 import {
@@ -41,7 +42,11 @@ import {
   standpunkterINyttSvar,
 } from '../spor/forhold/format.ts';
 import { LESING_I_FRISTEN } from '../spor/frist/format.ts';
-import { LESING_I_VEDERLAGET, MERKNAD_I_VEDERLAGET } from '../spor/vederlag/format.ts';
+import {
+  LESING_I_VEDERLAGET,
+  MERKNAD_I_VEDERLAGET,
+  svaretGjelderEtVarsel,
+} from '../spor/vederlag/format.ts';
 import {
   avvikIMerkingen,
   avvikITittelen,
@@ -58,13 +63,14 @@ import {
 import { avvikIBlankettdelen, avvikMellomDelene, SAMMENDRAGET } from './blanketten.ts';
 import {
   erKalenderdato,
+  lesVarselIder,
   erObjekt,
   feilI,
   Uforstaatt,
   type Skjema,
   type Svarlesing,
 } from './skjema.ts';
-import { type Dokumentpunkt, type LagtTil, erKravspor } from '../typer.ts';
+import { type FoerstGitt, type Dokumentpunkt, type LagtTil, erKravspor } from '../typer.ts';
 import type {
   Avsnitt,
   Beslutningsgrunnlag,
@@ -168,6 +174,17 @@ const SVARLESING: Record<Spor, Svarlesing> = {
   frist: LESING_I_FRISTEN,
 };
 
+/** Utpekte varsler omtales særskilt i godtakelsen, også når posten bare har ett (FM-77). */
+function varsleneIInnsigelsen(e: Data, sti: string) {
+  const mot = 'mot_varslene' in e ? lesVarselIder(e.mot_varslene) : undefined;
+  if (e.utpekt) {
+    if (!mot?.length || e.hjemmel === '34.1.2' || e.hjemmel === '32.2')
+      throw new Uforstaatt(`${sti}: bare en kravpost kan ha utpekte varsler`);
+    return { motVarslene: mot };
+  }
+  return mot ? { alleVarslene: mot } : {};
+}
+
 /**
  * Standpunktene i et lagret svar, med beløp og dager fra utregningen. Arten og
  * rekkefølgen må være de sporet tillater (`TILLATTE_STANDPUNKTER`). Kaster
@@ -189,6 +206,8 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
       if (!fulltVederlagssvar)
         throw new Uforstaatt(`${stedet}: merknaden gjelder bare et fullt vederlagssvar`);
       kontroller(v, MERKNAD_I_VEDERLAGET, stedet);
+      if ('mener' in v !== 'mot_varslene' in v)
+        throw new Uforstaatt(`${stedet}: merknaden må angi både varslene og hva byggherren mener`);
       return {
         id: v.id as string,
         art: 'rettidighet',
@@ -196,7 +215,8 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
         gjelder: v.gjelder as string,
         iTide: !('mener' in v),
         ...('mener' in v ? { mener: v.mener as MenerOmVarselet } : {}),
-        ...('mot_varslene' in v ? { motVarslene: v.mot_varslene as string[] } : {}),
+        ...varsleneIInnsigelsen(v, stedet),
+        ...('foerst_gitt' in v ? { foerstGitt: v.foerst_gitt as FoerstGitt[] } : {}),
       };
     }
     const e = element(v, STANDPUNKT, 'art', stedet);
@@ -216,6 +236,8 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
     const id = e.id as string;
     switch (art) {
       case 'rettidighet':
+        if ('foerst_gitt' in e && (spor === 'frist' || e.i_tide))
+          throw new Uforstaatt(`${stedet}: henvisningen gjelder ingen innsigelse`);
         if (e.hjemmel !== HJEMMEL[spor] && !lesing.rettidighet.includes(e.hjemmel as string))
           throw new Uforstaatt(`${sti}: rettidighet etter § ${String(e.hjemmel)} i ${spor}`);
         // VS-U5: beløpet etter begrensningen står bare når varselet etter § 34.1.3 kom for sent. Svaret
@@ -229,7 +251,11 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
           throw new Uforstaatt(
             `${sti}: hva byggherren mener om varselet, står bare i en innsigelse etter § 32.2 eller i vederlaget`
           );
-        if ('mot_varslene' in e && !fulltVederlagssvar)
+        if (spor === 'vederlag' && (e.i_tide === false) !== 'mener' in e)
+          throw new Uforstaatt(`${stedet}: innsigelsen må si hva byggherren mener om varselet`);
+        if (fulltVederlagssvar && (e.i_tide === false) !== 'mot_varslene' in e)
+          throw new Uforstaatt(`${stedet}: bare en innsigelse skal angi varslene den gjelder`);
+        if ('mot_varslene' in e && !fulltVederlagssvar && spor !== 'forhold')
           throw new Uforstaatt(
             `${sti}: varslene innsigelsen gjelder, står bare i et svar på vederlagskravet`
           );
@@ -240,7 +266,8 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
           hjemmel: e.hjemmel as Hjemmel,
           iTide: e.i_tide as boolean,
           ...('mener' in e ? { mener: e.mener as MenerOmVarselet } : {}),
-          ...('mot_varslene' in e ? { motVarslene: e.mot_varslene as string[] } : {}),
+          ...varsleneIInnsigelsen(e, stedet),
+          ...('foerst_gitt' in e ? { foerstGitt: e.foerst_gitt as FoerstGitt[] } : {}),
           ...('begrenset_beloep' in e ? { begrenset: e.begrenset_beloep as number } : {}),
         };
       default:
@@ -267,34 +294,14 @@ export function standpunkterISvaret(spor: Spor, svar: Data, sti = '$.svar'): Sta
 /** Standpunktene som er byggherrens påberopelser i sporet. */
 const PAABEROPELSER = new Set<Standpunktsart>(['rettidighet', 'hindring', 'spesifisering']);
 
-/**
- * MM-U69: innsigelsene svaret ble lest med. Feltet står ikke når det ikke ble lest med noen, så et
- * svar lagret før feltet leses som lest uten innsigelser (MM-U2). Hver innsigelse gjelder et varsel
- * i vederlaget (VS-U81).
- */
-function innsigelserLestMed(
-  spor: Spor,
-  b: Data,
-  sti: string
-): Beslutningsgrunnlag['innsigelser_lest_med'] {
-  const lest = (b.innsigelser_lest_med ?? []) as Beslutningsgrunnlag['innsigelser_lest_med'];
-  const [fremmed] = spor === 'vederlag' ? [] : lest;
-  if (fremmed)
-    throw new Uforstaatt(
-      `${sti}: innsigelsen etter ${fremmed.hjemmel} svaret ble lest med, hører ikke til sporet ${spor} (MM-U69)`
-    );
-  return lest;
-}
-
 function lesBeslutningsgrunnlag(
-  spor: Spor,
   v: unknown,
   standpunkter: Standpunkt[],
   sti: string
-): Beslutningsgrunnlag {
+): Beslutningsgrunnlag & { virkninger: Standpunktsvirkning[] } {
   kontroller(v, BESLUTNINGSGRUNNLAG, sti);
   const b = v as Data;
-  if ((spor === 'forhold') !== 'varslingsplikt' in b)
+  if ('varslingsplikt' in b)
     throw new Uforstaatt(
       `${sti}: varslingsplikten hører til svaret på grunnlaget og bare der (GR-U12)`
     );
@@ -320,33 +327,23 @@ function lesBeslutningsgrunnlag(
   virkninger.sort((x, y) => rekkefoelge.get(x.standpunkt)! - rekkefoelge.get(y.standpunkt)!);
   if (sett.size !== art.size)
     throw new Uforstaatt(`${sti}: beslutningsgrunnlaget har ikke én virkning per standpunkt`);
-  // OV-U32, OV-U33: upåvirket gjelder vederlag og frist, og bare ved siden av en påberopelse
-  // i sporet eller en innsigelse som rammer bare posten.
-  const motPosten = SVARLESING[spor].innsigelserMotPosten?.(standpunkter) ?? new Set();
   // En oppfylt hindring i et lag (LV-U85 punkt 11) er ikke en påberopelse.
   const oppfyltHindring = new Set(
     standpunkter.flatMap((s) => (s.art === 'hindring' && s.oppfylt ? [s.id] : []))
   );
   const paaberoper = (p: Standpunktsvirkning) =>
     typeof p.virkning === 'number' &&
-    ((PAABEROPELSER.has(p.art) && !oppfyltHindring.has(p.standpunkt)) ||
-      motPosten.has(p.standpunkt));
-  // VS-U81: en innsigelse fra et svar før som svaret leses med, er også en påberopelse.
-  const lestMed = innsigelserLestMed(spor, b, sti);
-  if (
-    virkninger.some((p) => p.virkning === 'upaavirket') &&
-    (!erKravspor(spor) || (!virkninger.some(paaberoper) && lestMed.length === 0))
-  )
+    PAABEROPELSER.has(p.art) &&
+    !oppfyltHindring.has(p.standpunkt);
+  if (virkninger.some((p) => p.virkning === 'upaavirket') && !virkninger.some(paaberoper))
     throw new Uforstaatt(
-      `${sti}: et standpunkt er upåvirket uten en påberopelse i vederlag eller frist (OV-U33)`
+      `${sti}: et standpunkt er upåvirket uten en påberopelse i fristen (OV-U33)`
     );
   return {
     regelversjon: b.regelversjon as number,
     virkninger,
     linje: b.linje as string,
     sammenfall: b.sammenfall as boolean,
-    ...(spor === 'forhold' ? { varslingsplikt: b.varslingsplikt as boolean } : {}),
-    innsigelser_lest_med: lestMed,
   };
 }
 
@@ -366,18 +363,17 @@ function lesNyttSvar(v: Data, dokument: string, sti: string): Svar {
     utregning: {},
     beslutningsgrunnlag: {
       regelversjon: v.regelversjon as number,
-      virkninger: [],
-      linje: '',
       sammenfall: false,
       varslingsplikt: v.varslingsplikt === true,
-      innsigelser_lest_med: [],
     },
     uoversatt: true,
   };
 }
 
 function lesNyttVederlagssvar(v: Data, dokument: string, sti: string): Svar {
-  kontroller(v, NYTT_SVAR_I_VEDERLAGET, sti);
+  const standpunkter = standpunkterISvaret('vederlag', { standpunkter: v.standpunkter }, sti);
+  const varsel = svaretGjelderEtVarsel({ standpunkter });
+  kontroller(v, varsel ? SVAR_PAA_VEDERLAGSVARSEL : NYTT_SVAR_I_VEDERLAGET, sti);
   if (v.akseptfrist !== undefined && !erKalenderdato(v.akseptfrist as string))
     throw new Uforstaatt(`${sti}.akseptfrist: finnes ikke i kalenderen`);
   return {
@@ -389,16 +385,18 @@ function lesNyttVederlagssvar(v: Data, dokument: string, sti: string): Svar {
     erstatter: (v.erstatter as string | undefined) ?? null,
     paaberopelse: v.paaberopelse as string,
     akseptfrist: (v.akseptfrist as string | undefined) ?? null,
-    standpunkter: standpunkterISvaret('vederlag', v, sti),
+    standpunkter,
     utregning: {},
     beslutningsgrunnlag: {
       regelversjon: v.regelversjon as number,
-      virkninger: [],
-      linje: '',
       sammenfall: false,
-      godkjenner_hele_kravet: v.godkjenner_hele_kravet as boolean,
-      ...(v.maa_godtas_paa_nytt === true ? { maa_godtas_paa_nytt: true } : {}),
-      innsigelser_lest_med: [],
+      ...(!varsel
+        ? {
+            svarplikt_3412: v.svarplikt_3412 as boolean,
+            godkjenner_hele_kravet: v.godkjenner_hele_kravet as boolean,
+            ...(v.maa_godtas_paa_nytt === true ? { maa_godtas_paa_nytt: true as const } : {}),
+          }
+        : {}),
     },
     uoversatt: true,
   };
@@ -406,20 +404,13 @@ function lesNyttVederlagssvar(v: Data, dokument: string, sti: string): Svar {
 
 function lesSvar(v: unknown, dokument: string, sti: string): Svar {
   if (erObjekt(v) && v.spor === 'forhold') return lesNyttSvar(v, dokument, sti);
-  if (erObjekt(v) && v.spor === 'vederlag' && 'regelversjon' in v)
-    return lesNyttVederlagssvar(v, dokument, sti);
-  if (erObjekt(v) && v.spor === 'vederlag' && 'bare_varselet' in v)
-    throw new Uforstaatt(
-      `${sti}: svaret må gjelde kravet eller et varsel for seg (VS-U146 punkt 16)`
-    );
+  if (erObjekt(v) && v.spor === 'vederlag') return lesNyttVederlagssvar(v, dokument, sti);
   const e = element(v, SVAR, 'spor', sti);
   // HF-U23 punkt 2: akseptfristen er en dag som finnes.
   if (e.akseptfrist !== undefined && !erKalenderdato(e.akseptfrist as string))
     throw new Uforstaatt(`${sti}.akseptfrist: finnes ikke i kalenderen`);
   const spor = e.spor as Spor;
   const standpunkter = standpunkterISvaret(spor, e, sti);
-  if (spor === 'vederlag' && standpunkter.some((s) => s.art === 'beloep'))
-    throw new Uforstaatt(`${sti}: svaret på vederlagskravet lagres uten utregningen (VS-U165)`);
   const grunnlag = e.beslutningsgrunnlag as Data;
   if (spor === 'frist' && !e.bare_varselet && standpunkter.some((s) => s.art === 'dager')) {
     if ('sammenfall' in grunnlag || typeof e.godkjenner_hele_kravet !== 'boolean')
@@ -431,7 +422,6 @@ function lesSvar(v: unknown, dokument: string, sti: string): Svar {
   )
     throw new Uforstaatt(`${sti}: sammenfall mangler`);
   const beslutningsgrunnlag = lesBeslutningsgrunnlag(
-    spor,
     e.beslutningsgrunnlag,
     standpunkter,
     `${sti}.beslutningsgrunnlag`
@@ -445,8 +435,7 @@ function lesSvar(v: unknown, dokument: string, sti: string): Svar {
     standpunkter,
     e.utregning as Data,
     beslutningsgrunnlag.virkninger,
-    sti,
-    beslutningsgrunnlag.innsigelser_lest_med
+    sti
   );
   return {
     id: e.id as string,

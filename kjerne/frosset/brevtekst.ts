@@ -68,6 +68,7 @@ import {
   avslaget,
   BREVTEKSTEN_I_FORHOLDET,
   endringsordrenISaken,
+  innsigelsenI,
   navnetPaaForholdet,
   varselendringstekst,
 } from '../spor/forhold/tekst.ts';
@@ -262,7 +263,7 @@ function innsigelseneIForesporselen(t: Tekst): Fastholdelse[] {
     });
 
   const g = svaretPaaForholdet(t);
-  if (g && grunnerFraForholdet(g, g.beslutningsgrunnlag).includes('avslaatt')) {
+  if (g && grunnerFraForholdet(g).includes('avslaatt')) {
     ut.push({
       standpunkt: g.id,
       avslaget: avslaget(g, j),
@@ -322,8 +323,8 @@ function forbeholdetFor(s: Svar, j: Journalen): string {
     : ORD.forbeholdFor(svaretGjelder(s).del, undefined, undefined);
 }
 
-/** Setningene om hva aksepten av svaret på forholdet fører til (FM-77, VS-U146 punkt 12 og 20). */
-function detDenFoererTil(utfall: Forholdsutfall, j: Journalen): string[] {
+/** Virkningen av å godta svaret på forholdet eller trekke påberopelsen (FM-77, VS-U146 punkt 12 og 20). */
+function detDenFoererTil(utfall: Forholdsutfall, j: Journalen, svar?: Svar): string[] {
   const kravene = (utfall.faller_bort ?? []).map((id) => {
     const { spor, dokument } = j.krav(id);
     if (!erKravspor(spor))
@@ -331,8 +332,20 @@ function detDenFoererTil(utfall: Forholdsutfall, j: Journalen): string[] {
     return ORD.aksept.kravet(brevtekstI(spor).kravetOm, j.brevet(dokument));
   });
   const avsluttet = 'saken' in utfall;
+  const innsigelse = svar && innsigelsenI(svar);
   return [
-    ...(avsluttet ? [] : [ORD.aksept.innsigelsen]),
+    ...(svar && innsigelse?.mener
+      ? [
+          ORD.aksept.innsigelsen(
+            innsigelse.hjemmel,
+            innsigelse.mener,
+            (innsigelse.foerstGitt ?? []).map((v) => ({
+              sted: v.varsel ? stedetForVarsel(v.varsel, j) : undefined,
+              dato: v.hendelse !== svar.dokument ? norskDato(v.dato) : undefined,
+            }))
+          ),
+        ]
+      : []),
     ...(kravene.length ? [ORD.aksept.fallerBort(kravene)] : []),
     avsluttet ? ORD.aksept.avsluttet : ORD.aksept.aapen,
   ];
@@ -350,7 +363,9 @@ function utsagnstekst(u: Utsagn, t: Tekst): string {
       );
       // GR-U7: enigheten gjelder beløpet eller dagene, ikke standpunktet til forholdet.
       const aksept =
-        !erKravspor(svar.spor) || !saken.subsidiaer[svar.spor].length
+        !erKravspor(svar.spor) ||
+        !saken.subsidiaer[svar.spor].length ||
+        (svar.spor === 'vederlag' && !svaretPaaForholdet(t))
           ? godtar
           : ORD.aksept.ikkeForholdet(
               godtar,
@@ -363,23 +378,29 @@ function utsagnstekst(u: Utsagn, t: Tekst): string {
         ? ORD.aksept.etterFristen(aksept, norskDato(svar.akseptfrist!))
         : aksept;
       if (u.utfall && 'poster' in u.utfall && svar.spor === 'vederlag') {
-        // GR-U7: uten et svar på forholdet er godtakelsen betinget, som svaret den gjelder.
-        const betinget = u.utfall.betinget && !saken.subsidiaer.vederlag.length;
+        // GR-U7 og VS-U168. Vilkåret står også etter avslag og innsigelse mot varselet.
+        const betinget = u.utfall.betinget;
         return [
           betinget ? `${medFristen} ${ORD.aksept.forutsetterForholdet}` : medFristen,
-          ...godtakelsenIVederlaget(j.krav(svar.gjelder), u.utfall, j),
+          ...godtakelsenIVederlaget(svar, u.utfall, j),
         ].join('\n');
       }
       return u.utfall && ('forholdet' in u.utfall || 'saken' in u.utfall)
-        ? [medFristen, ...detDenFoererTil(u.utfall, j)].join(' ')
+        ? [medFristen, ...detDenFoererTil(u.utfall, j, svar)].join(' ')
         : medFristen;
     }
     case 'trekk': {
       const krav = j.krav(u.gjelder);
       // KA-U22, ordrett med saken satt inn. Har byggherren gitt endringsordren i saken, sier brevet ikke
       // hva trekket betyr for den (VS-U146 punkt 19).
-      if (!erKravspor(krav.spor))
-        return endringsordrenISaken(j) ? ORD.trekk.bareForholdet(sak) : ORD.trekk.forholdet(sak);
+      if (!erKravspor(krav.spor)) {
+        const trekk = endringsordrenISaken(j)
+          ? ORD.trekk.bareForholdet(sak)
+          : ORD.trekk.forholdet(sak);
+        return u.utfall && 'saken' in u.utfall
+          ? [trekk, ...detDenFoererTil(u.utfall, j)].join(' ')
+          : trekk;
+      }
       const sporet = brevtekstI(krav.spor);
       const verdi = sporet.trukket(krav);
       return ORD.trekk.kravet(sporet.kravetOm, sak, j.brevet(krav.dokument), verdi);

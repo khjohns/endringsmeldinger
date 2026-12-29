@@ -19,7 +19,7 @@ import {
   type Postvalg,
   type Svarvalg,
 } from '../kommandoer';
-import { lagForUtkastet } from '#kjerne/kommandoer/lag.ts';
+import { vederlagsutkastet } from '#kjerne/spor/vederlag/kommando.ts';
 
 const grunnforhold = skrevet([opprettet], 'TE', {
   type: 'krav',
@@ -82,12 +82,19 @@ describe('resultatet Varden sender, regnes av kjernen (#1301, B-13)', () => {
   });
 
   it('godkjent hele beløpet gir kjernens resultat for vurderingene', () => {
-    const kommando = svar(medKrav(150_000), { beloep: 'hele' });
-    expect(kommando.svar[0].resultat).toEqual({
+    const journal = medKrav(150_000);
+    const krav = utledJournal(journal, KJERNE).spor.vederlag.gjeldendeKrav!;
+    const kommando = svar(journal, { beloep: 'hele' });
+    expect(kommando.svar[0].resultat).toStrictEqual({
       resultat: 'godkjent',
       godkjent_beloep: 150_000,
-      // OV-U31, KA-U57 (e): beløpet for posten i hvert lag; svaret har ett lag.
-      poster: [{ gjelder: expect.any(String), lag: [{ lag: 1, beloep: 150_000 }] }],
+      // OV-U155: posten har ett ubetinget ledd.
+      poster: [
+        {
+          gjelder: kravposterI(krav)[0]!.id,
+          ledd: [{ beloep: 150_000, foererFram: [], foererIkkeFram: [] }],
+        },
+      ],
     });
   });
 
@@ -192,7 +199,7 @@ describe('svaret per kravpost (KA-U57, #1663)', () => {
     expect(v1).toMatchObject({ gjelder: p1!.id, aksepterer: false });
     expect(v2, 'P2 uten valgt form sendes uten den').not.toHaveProperty('aksepterer');
     const formen = (id: string) =>
-      lagForUtkastet(utkast, u, KJERNE.regler).standpunkter.find(
+      vederlagsutkastet(utkast, u, KJERNE.regler).standpunkter.find(
         (x) => x.art === 'oppgjoersform' && x.gjelder === id
       );
     expect(formen(p1!.id)?.besvart, 'laget for oppgjørsformen i P1').toBe(true);
@@ -368,7 +375,7 @@ describe('svaret på en kravpost etter en beregningsregel (#1756, BF-14 D-7, D-1
     expect((utkast.vurderinger.kravposter as Record<string, unknown>[])[0]).toEqual({
       gjelder: p1!.id,
     });
-    const lag = lagForUtkastet(utkast, u, KJERNE.regler);
+    const lag = vederlagsutkastet(utkast, u, KJERNE.regler);
     expect(
       lag.standpunkter.find((x) => x.art === 'oppgjoersform' && x.gjelder === p1!.id)?.besvart
     ).toBe(false);

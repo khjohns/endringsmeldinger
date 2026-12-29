@@ -5,13 +5,7 @@
  * JSON skiller ikke 5 fra 5.0 i JavaScript, så `integer` godtar 5.0.
  */
 
-import type {
-  Avvisning,
-  Hjemmel,
-  Innsigelseshjemmel,
-  Standpunkt,
-  Standpunktsvirkning,
-} from '../typer.ts';
+import type { Avvisning, Hjemmel, Standpunkt, Standpunktsvirkning } from '../typer.ts';
 import { SETTBARE_TEGN } from './tegnsett.ts';
 
 export type Skjema = Record<string, unknown>;
@@ -23,6 +17,12 @@ export const DATO: Skjema = { type: 'string', minLength: 10 };
 export const KALENDERDAG: Skjema = { type: 'string', pattern: '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' };
 export const liste = (items: Skjema): Skjema => ({ type: 'array', minItems: 1, items });
 
+// VS-U167: et samlet svar uten varsel er uttrykkelig skilt fra en manglende kobling.
+export const MOT_VARSLENE: Skjema = { anyOf: [liste(ID), { const: 'uten_varsel' }] };
+export const lagredeVarselIder = (ider: string[]) => (ider.length ? ider : 'uten_varsel');
+export const lesVarselIder = (verdi: unknown): string[] =>
+  verdi === 'uten_varsel' ? [] : (verdi as string[]);
+
 export const objekt = (properties: Skjema, required: string[], anyOf?: Skjema[]): Skjema => ({
   type: 'object',
   properties,
@@ -30,6 +30,14 @@ export const objekt = (properties: Skjema, required: string[], anyOf?: Skjema[])
   additionalProperties: false,
   ...(anyOf ? { anyOf } : {}),
 });
+
+const kilde = { varsel: ID, hendelse: ID, element: ID };
+export const FOERST_GITT = liste(
+  objekt({ ...kilde, post: ID, dato: KALENDERDAG }, ['hendelse', 'element', 'dato'])
+);
+export const OPPGITTE_INNSIGELSER = liste(
+  objekt({ ...kilde, hjemmel: ID, post: ID }, ['hendelse', 'element', 'hjemmel'])
+);
 
 export const NOEKKELORD = new Set([
   'type',
@@ -65,8 +73,6 @@ type Data = Record<string, unknown>;
  * `standpunkt`: et standpunkt av en art bare sporet har, eller `null` for en annen art.
  * `kontrollerHjemlene`: hjemlene i rettidigheten, i rekkefølgen svaret har dem, etter at hvert
  * standpunkt er lest og før det kontrolleres at de påkrevde standpunktene står.
- * `innsigelserMotPosten`: standpunktene som er innsigelser som rammer bare posten, og som
- * tillater et upåvirket standpunkt ved siden av seg (OV-U33).
  * `iRekkefolgen`: standpunktene i rekkefølgen svaret har dem, når den er en annen enn den lagrede.
  */
 export interface Svarlesing {
@@ -80,11 +86,8 @@ export interface Svarlesing {
     ut: Standpunkt[],
     utregning: Data,
     virkninger: Standpunktsvirkning[],
-    sti: string,
-    /** Innsigelsene svaret ble lest med (MM-U69, VS-U119). */
-    lestMed: readonly { hjemmel: Innsigelseshjemmel }[]
+    sti: string
   ) => void;
-  innsigelserMotPosten?: (standpunkter: Standpunkt[]) => Set<string>;
   iRekkefolgen?: (standpunkter: Standpunkt[]) => Standpunkt[];
 }
 

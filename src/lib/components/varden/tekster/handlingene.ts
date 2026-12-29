@@ -100,7 +100,7 @@ export const STILLING = haerdet({
   omfatter: (hjemmel: string, spor: Spor, mener: MenerOmVarselet) =>
     hjemmel === '34.4'
       ? `Aksepten omfatter også at byggherren gjør gjeldende at ${mener === 'for_sent' ? innsigelsesordene('34.4', { henvisning: true }) : `varselet etter ${punkt('34.4')} ${FEILET_VED_VARSELET[mener]}`}. Hva påberopelsen betyr for kravet, er ikke vurdert her.`
-      : `Aksepten omfatter også at byggherren gjør gjeldende at ${hjemmel === '33.6.2' ? 'svaret på forespørselen' : hjemmel === '33.6.1' ? 'kravet om antall dager' : 'varselet'} etter ${punkt(hjemmel)} ${FEILET_VED_VARSELET[mener]}, ikke bare ${spor === 'frist' ? 'de subsidiære dagene' : hjemmel === '34.3.3' ? 'det subsidiære standpunktet til justeringen' : 'det subsidiære beløpet'}.`,
+      : `Aksepten omfatter også at byggherren gjør gjeldende at ${hjemmel === '33.6.2' ? 'svaret på forespørselen' : hjemmel === '33.6.1' ? 'kravet om antall dager' : 'varselet'} etter ${punkt(hjemmel)} ${FEILET_VED_VARSELET[mener]}${spor === 'frist' ? ', ikke bare de subsidiære dagene' : ''}.`,
   /** Innsigelsen etter punkt 32.2 i svaret på forholdet, der ingenting er subsidiært i beløp eller dager. */
   omfatterForholdet: (mener: MenerOmVarselet) =>
     `Aksepten omfatter også at byggherren gjør gjeldende at varselet etter ${punkt('32.2')} ${FEILET_VED_VARSELET[mener]}.`,
@@ -110,6 +110,29 @@ export const STILLING = haerdet({
   /** U-4 i BF-46: aksepten sendes etter akseptfristen (HF-U23 punkt 7 og 8). */
   etterAkseptfristen: (frist: string) =>
     `Akseptfristen i byggherrens svar var ${dato(frist)}. Brevet sier at aksepten er sendt etter fristen.`,
+  omfatterPost: (
+    post: string,
+    hjemmel: string,
+    mener: MenerOmVarselet,
+    kilder: { gjelder?: string; hendelse: string; dato: string }[],
+    svar: string
+  ): string => {
+    const om = kilder
+      .map((v) =>
+        [
+          v.gjelder ? `«${v.gjelder}»` : '',
+          v.hendelse === svar ? '' : `først gjort gjeldende ${dato(v.dato)}`,
+        ]
+          .filter(Boolean)
+          .join(', ')
+      )
+      .filter(Boolean);
+    return `${post}${om.length ? ` (${om.join(' og ')})` : ''}. ${STILLING.omfatter(hjemmel, 'vederlag', mener)}`;
+  },
+  oppgjoer: (post: string, tekst: string) => `${post}. ${tekst}.`,
+  vilkaarForVederlaget: 'Godtakelsen gjelder bare dersom forholdet gir grunnlag for kravet.',
+  staarIgjen: (post: string, tekst: string) => `Dette står igjen for ${post}: ${tekst}`,
+  tapt: (post: string) => `Kravet i ${post} er tapt.`,
   beloep: (beloep: number, b: Brevref) =>
     `Partene er enige om en vederlagsjustering på ${kroner(beloep)} hvis du godtar svaret i ${brevref(b)}.`,
   /** EO-U73 ledd 1: hele kravet mot postene i en endringsordre er avslått. */
@@ -122,7 +145,7 @@ export const STILLING = haerdet({
    * (OV-U73, svar 6 A i #1663). Uten noe fast beløp står bare kravpostene, ikke 0 kr.
    */
   beloepet: (beloep: number | null, uten: string[], b: Brevref): string[] => {
-    if (!uten.length) return [STILLING.beloep(beloep ?? 0, b)];
+    if (!uten.length) return beloep === null ? [] : [STILLING.beloep(beloep, b)];
     const liste = uten.length > 1 ? `${uten.slice(0, -1).join(', ')} og ${uten.at(-1)}` : uten[0];
     return beloep === null
       ? [

@@ -32,6 +32,10 @@ export interface Varselet {
   varsel: string;
 }
 export interface VarseletVedSvaret extends Varselet {
+  /** Varsel-ID når varsel viser til kravet eller påberopelsen som varselet står i. */
+  varselId?: string;
+  kilde: 'brev' | 'dokument';
+  kunnskapsdato: string | null;
   /** Dagen varselet ble sendt, etter rettingene før svaret. */
   sendt: string | null;
 }
@@ -43,7 +47,7 @@ export type Varselendring = 'varselet_byttet' | 'varseldatoen_rettet';
 export interface Svarberegning {
   svar: Svar;
   /** Virkningen standpunktene hadde slik brevet uttrykte dem (MM-U9). */
-  virkninger: Standpunktsvirkning[];
+  virkninger?: Standpunktsvirkning[];
   /**
    * Designdelen i samlevedtaket for retting av sendt brev (MM-U59): TEs opplysning om datoen
    * etter VS-U26 som var TEs siste da svaret på grunnlaget ble gitt (`Datoopplysning.id`).
@@ -55,11 +59,7 @@ export interface Svarberegning {
    * forholdet. Svaret gjelder fortsatt varslene slik de var da det ble sendt.
    */
   varselendringer: Varselendring[];
-  /**
-   * TEs opplysning om datoen TE ble klar over at utgiftene etter § 34.1.3 annet ledd ville påløpe,
-   * som var TEs siste da svaret i vederlaget ble gitt (`Kunnskapsopplysning.id`, VS-U86 punkt
-   * 15, U-8 i BF-48). `null` i de andre sporene og når TE ikke hadde oppgitt datoen.
-   */
+  /** ID-en til opplysningen når svaret gjelder ett varsel etter punkt 34.1.3. Datoene står i varsleneVedSvaret. */
   kunnskapsdato: string | null;
   /**
    * Svaret på forholdet hvis grunner brevet satte foran sporet, som frysingen regnet dem:
@@ -298,7 +298,7 @@ export interface Utledning {
   sammeKorrespondanse: SammeKorrespondanse[];
   /**
    * OV-U89 punkt 13, OV-U15: påberopelsesversjonene der saken gjelder en endring, så § 34.1.2 ikke
-   * krever varsel (`hjemmelenGjelder`). Leses gjennom `varselEtter3412KrevesIkke`.
+   * krever varsel (`svarplikt3412`). Leses gjennom `varselEtter3412KrevesIkke`.
    */
   paaberopelserUtenVarsel3412: string[];
 }

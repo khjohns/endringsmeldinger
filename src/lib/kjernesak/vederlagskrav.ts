@@ -4,7 +4,7 @@
  */
 
 import { kravposterI, stedetForVarselet, varselhjemmel } from '#kjerne/spor/vederlag/format.ts';
-import { varseletForKravposten } from '#kjerne/spor/vederlag/utledning.ts';
+import { besvarteKravposter, varseletForKravposten } from '#kjerne/spor/vederlag/utledning.ts';
 import {
   type Krav,
   type Kravpost,
@@ -47,6 +47,7 @@ export {
   varsleneByttetKanVelge,
 } from '#kjerne/innganger/varselvalget.ts';
 export { varseletForKravposten } from '#kjerne/spor/vederlag/utledning.ts';
+export { vederlagsvarsleneI } from '#kjerne/spor/vederlag/format.ts';
 
 /** Et varsel et vederlagskrav i saken bygger på eller har bygget på, for de korte brevene om det (VS-U146 punkt 11). */
 export interface KjentVederlagsvarsel {
@@ -82,22 +83,12 @@ export const kravposteneMedVarselet = (u: Utledning, id: string): Kravpost[] => 
 const medVarselet = (krav: Krav, id: string) =>
   kravposterI(krav).filter((p) => p.varsler?.some((v) => v.id === id));
 
-/** Kravet i svaret slik det var da svaret ble sendt. */
-function kravetVedSvaret(u: Utledning, svar: Svar) {
-  const foer = sakenFoerBrevet(u, svar.dokument)!;
-  return { foer, krav: foer.spor.vederlag.krav.find((k) => k.id === svar.gjelder) };
-}
-
 /**
  * Kravposten i svaret bygget på varselet `id` da svaret ble sendt, så svaret gjelder den gamle datoen når den
  * rettes (VS-U146 punkt 11). Et varsel etter § 34.1.2 gjelder hele kravet.
  */
 export function svaretGjelderVarselet(u: Utledning, svar: Svar, id: string): boolean {
-  const { foer, krav } = kravetVedSvaret(u, svar);
-  return (
-    !!krav &&
-    (kjentVarsel(foer, id)?.varsel.hjemmel === '34.1.2' || medVarselet(krav, id).length > 0)
-  );
+  return u.varsleneVedSvaret[svar.id]?.some((v) => v.varsel === id || v.varselId === id) ?? false;
 }
 
 /**
@@ -110,10 +101,10 @@ export function svaretGjelderEtAnnetVarsel(
   til: string | null,
   poster: readonly string[]
 ): boolean {
-  const { krav } = kravetVedSvaret(u, svar);
-  if (!krav) return false;
-  const i = kravposterI(krav).filter((p) => poster.includes(p.id));
-  return i.some((p) => !p.varsler?.some((v) => (v.henvisning.element ?? v.id) === til));
+  return besvarteKravposter(u, svar).some(
+    ({ post }) =>
+      poster.includes(post.id) && !post.varsler?.some((v) => (v.henvisning.element ?? v.id) === til)
+  );
 }
 
 /** Arbeidet varselet `id` etter § 34.3.3 eller § 34.4 gjelder (VS-U87 punkt 27), eller `undefined`. */

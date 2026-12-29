@@ -15,8 +15,20 @@
  * (#320), og en vakttest holder det likt med det som eksporteres her.
  */
 
-import { artfelt, DATO, ID, KALENDERDAG, liste, objekt, TEKST, type Skjema } from './skjema.ts';
 import {
+  artfelt,
+  DATO,
+  ID,
+  KALENDERDAG,
+  liste,
+  FOERST_GITT,
+  MOT_VARSLENE,
+  objekt,
+  TEKST,
+  type Skjema,
+} from './skjema.ts';
+import {
+  NYTT_SVAR_PAA_FORHOLDET,
   FORHOLDSINNHOLD,
   STANDPUNKT_I_FORHOLDET,
   VARSELENDRINGENE,
@@ -33,7 +45,6 @@ import {
 import {
   STANDPUNKT_I_VEDERLAGET,
   TILLATTE_STANDPUNKTER_I_VEDERLAGET,
-  UTREGNINGSSKJEMA_I_VEDERLAGET,
   vederlagsinnhold,
   VISER_TIL_VARSEL,
 } from '../spor/vederlag/format.ts';
@@ -50,7 +61,6 @@ import {
   DOKUMENTTYPER,
   KORRESPONDANSETYPER,
   SENDEMAATER,
-  erKravspor,
 } from '../typer.ts';
 import { MENER_OM_VARSELET } from '../typer.ts';
 
@@ -149,7 +159,9 @@ export const STANDPUNKT: Record<Standpunktsart, Skjema> = {
       // VS-U5, OV-U22: beløpet byggherren godkjenner for posten etter begrensningen etter § 34.1.3.
       begrenset_beloep: { type: 'number', minimum: 0 },
       mener: { enum: [...MENER_OM_VARSELET] },
-      mot_varslene: { type: 'array', items: ID, minItems: 1 },
+      mot_varslene: MOT_VARSLENE,
+      foerst_gitt: FOERST_GITT,
+      utpekt: { const: true },
     },
     ['id', 'art', 'gjelder', 'hjemmel', 'i_tide']
   ),
@@ -158,17 +170,16 @@ export const STANDPUNKT: Record<Standpunktsart, Skjema> = {
   ...STANDPUNKT_I_FRISTEN,
 };
 
-/** Serverens utregning etter B-13. Forholdet har ingen. */
+/** Bare fristsvaret lagrer serverens utregning. */
 export const UTREGNINGSSKJEMA: Record<Spor, Skjema | null> = {
   forhold: null,
-  vederlag: UTREGNINGSSKJEMA_I_VEDERLAGET,
+  vederlag: null,
   frist: UTREGNINGSSKJEMA_I_FRISTEN,
 };
 
 export const BESLUTNINGSGRUNNLAG: Skjema = objekt(
   {
     regelversjon: { type: 'integer' },
-    // Tom når ingen standpunkter har et lag, som i svaret på varselet etter § 34.4 (KA-U64, VS-U79).
     virkninger: {
       type: 'array',
       items: objekt({ standpunkt: ID, lag: { type: 'integer', minimum: 1 } }, [
@@ -181,77 +192,63 @@ export const BESLUTNINGSGRUNNLAG: Skjema = objekt(
     linje: TEKST,
     sammenfall: { type: 'boolean' },
     varslingsplikt: { type: 'boolean' },
-    // MM-U69: står ikke når svaret ikke ble lest med noen innsigelse, som i et svar lagret før feltet.
-    innsigelser_lest_med: {
-      type: 'array',
-      minItems: 1,
-      items: objekt(
-        {
-          gjelder: ID,
-          hjemmel: {
-            enum: ['34.1.2', '34.3.3', '34.4'],
-          },
-        },
-        ['gjelder', 'hjemmel']
-      ),
-    },
   },
   ['regelversjon', 'virkninger', 'linje']
 );
 
-export const SVAR: Record<Spor, Skjema> = Object.fromEntries(
-  SPOR.map((s) => {
-    const utregning = UTREGNINGSSKJEMA[s];
-    return [
-      s,
-      objekt(
-        {
-          ...sporfelt(s),
-          gjelder: ID,
-          erstatter: ID,
-          // HF-U23 punkt 1 og 2: akseptfristen, bare i et svar på vederlag eller frist.
-          ...(erKravspor(s) ? { paaberopelse: ID, akseptfrist: KALENDERDAG } : {}),
-          // VS-U96 punkt 38: svaret bare på varselet i kravversjonen.
-          ...(s === 'frist' ? { bare_varselet: { const: true } } : {}),
-          ...(s === 'frist'
-            ? { godkjenner_hele_kravet: { type: 'boolean' }, maa_godtas_paa_nytt: { const: true } }
-            : {}),
-          standpunkter: { type: 'array', minItems: 1 },
-          ...(utregning ? { utregning } : {}),
-          beslutningsgrunnlag: BESLUTNINGSGRUNNLAG,
-        },
-        ['id', 'spor', 'gjelder', 'standpunkter', 'beslutningsgrunnlag'].concat(
-          utregning ? ['utregning'] : [],
-          s === 'forhold' ? [] : ['paaberopelse']
-        )
-      ),
-    ];
-  })
-) as Record<Spor, Skjema>;
-
-/** VS-U165: svaret lagrer standpunktene og regelversjonen. */
-export const NYTT_SVAR_I_VEDERLAGET = objekt(
+export const FRISTSVAR = objekt(
   {
-    ...sporfelt('vederlag'),
+    ...sporfelt('frist'),
     gjelder: ID,
     erstatter: ID,
     paaberopelse: ID,
     akseptfrist: KALENDERDAG,
+    bare_varselet: { const: true },
+    godkjenner_hele_kravet: { type: 'boolean' },
+    maa_godtas_paa_nytt: { const: true },
     standpunkter: { type: 'array', minItems: 1 },
-    regelversjon: { type: 'integer', minimum: 1 },
+    utregning: UTREGNINGSSKJEMA_I_FRISTEN,
+    beslutningsgrunnlag: BESLUTNINGSGRUNNLAG,
+  },
+  ['id', 'spor', 'gjelder', 'standpunkter', 'beslutningsgrunnlag', 'utregning', 'paaberopelse']
+);
+
+/** VS-U146 punkt 16 og MM-U79: et eget varselsvar har bare standpunktene og brevets identitet og regelversjon. */
+const vederlagssvar = {
+  ...sporfelt('vederlag'),
+  gjelder: ID,
+  erstatter: ID,
+  paaberopelse: ID,
+  standpunkter: { type: 'array', minItems: 1 },
+  regelversjon: { type: 'integer', minimum: 1 },
+} as const;
+const paakrevdIVederlagssvaret = [
+  'id',
+  'spor',
+  'gjelder',
+  'paaberopelse',
+  'standpunkter',
+  'regelversjon',
+];
+export const SVAR_PAA_VEDERLAGSVARSEL = objekt(vederlagssvar, paakrevdIVederlagssvaret);
+
+/** VS-U165: svaret på kravet lagrer også plikten og godkjenningen. */
+export const NYTT_SVAR_I_VEDERLAGET = objekt(
+  {
+    ...vederlagssvar,
+    akseptfrist: KALENDERDAG,
+    svarplikt_3412: { type: 'boolean' },
     godkjenner_hele_kravet: { type: 'boolean' },
     maa_godtas_paa_nytt: { const: true },
   },
-  [
-    'id',
-    'spor',
-    'gjelder',
-    'paaberopelse',
-    'standpunkter',
-    'regelversjon',
-    'godkjenner_hele_kravet',
-  ]
+  [...paakrevdIVederlagssvaret, 'svarplikt_3412', 'godkjenner_hele_kravet']
 );
+
+export const SVAR = {
+  forhold: NYTT_SVAR_PAA_FORHOLDET,
+  vederlag: NYTT_SVAR_I_VEDERLAGET,
+  frist: FRISTSVAR,
+};
 
 /** Feltene i en post om vederlaget, i utsagnet og i kommandoen (EO-U43, GFK-U37, GFK-U38, punkt 24). */
 export const VEDERLAG_I_POSTEN = {

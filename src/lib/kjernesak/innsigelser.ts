@@ -3,12 +3,13 @@
  * bestemmelsene (#3454).
  */
 
-import type { Innsigelseshjemmel, MenerOmVarselet, Spor } from '#kjerne/typer.ts';
+import type { Innsigelseshjemmel, Spor } from '#kjerne/typer.ts';
 import type { TidligereInnsigelse as InnsigelsenIKjernen } from '#kjerne/utledning/innsigelser.ts';
 import { innsigelseneVedVarslene } from '#kjerne/utledning/visning.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import { datoenDetBleSendt } from './kontekst.svelte.ts';
 import { betegnelsenPaa, navnetIBrevet } from './vederlagskrav.ts';
+
+export { endredeVarselstandpunkter } from '#kjerne/utledning/visning.ts';
 
 /** Det innsigelsen gjaldt: bare varselet, kravposten med et annet varsel, eller en annen kravpost. */
 export type InnsigelsenGjaldt = 'varselet' | 'annet_varsel' | 'annen_kravpost';
@@ -31,23 +32,7 @@ export interface TidligereInnsigelse {
   sendt: string;
   /** Navnet på kravpostene den er gjort gjeldende for. */
   kravposter: string[];
-  /** Det byggherren sist mente om varselet etter punkt 32.2, og brevet det står i (VS-U146 punkt 12 og 14). */
-  sist?: { dokument: string; sendt: string; mener: MenerOmVarselet };
-}
-
-/** Byggherrens siste innsigelse mot varselet etter punkt 32.2. */
-function sisteInnsigelseIForholdet(u: Utledning): TidligereInnsigelse['sist'] {
-  return u.journal
-    .flatMap((h) => (h.art === 'dokument' ? h.dokument.svar : []))
-    .filter((s) => s.spor === 'forhold')
-    .flatMap((s) =>
-      s.standpunkter.flatMap((p) =>
-        p.art === 'rettidighet' && !p.iTide
-          ? [{ dokument: s.dokument, sendt: datoenDetBleSendt(u, s), mener: p.mener ?? 'for_sent' }]
-          : []
-      )
-    )
-    .at(-1);
+  sist?: InnsigelsenIKjernen['sist'];
 }
 
 /** Innsigelsene for et svar på kravet eller varselet `svaretGjelder`, eller det gjeldende kravet. */
@@ -60,6 +45,7 @@ export const tidligereInnsigelser = (
     ({
       gjelder,
       hjemmel,
+      sist,
       utfall,
       iTideBetyr,
       dokument,
@@ -71,6 +57,7 @@ export const tidligereInnsigelser = (
       gjelder,
       kravpost: betegnelsenPaa(u, gjelder),
       hjemmel,
+      sist,
       utfall,
       iTideBetyr,
       annetVarsel,
@@ -83,7 +70,6 @@ export const tidligereInnsigelser = (
       motBrevet,
       sendt: dag,
       kravposter: gjortGjeldendeFor.map((id) => navnetIBrevet(u, id, dokument)),
-      ...(hjemmel === '32.2' && utfall !== 'vises' ? { sist: sisteInnsigelseIForholdet(u) } : {}),
     })
   );
 

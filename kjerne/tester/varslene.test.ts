@@ -642,7 +642,7 @@ describe('varselet etter § 33.4 sendt fra appen (VS-U15)', () => {
       avklartVedFrafall: false,
       gjeldendeKrav: { vederlag: null, frist: null },
       harHattInnsigelse: [],
-      innsigelseneFoer: { forhold: [], vederlag: [], frist: [], uavklart: [] },
+      innsigelseneFoer: { kilder: [], forhold: [], vederlag: [], frist: [], uavklart: [] },
       varselOgsaaEtter3412: undefined,
       kravpostvarsler: {},
       varseletISvaret: {},
@@ -1401,7 +1401,27 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
       expect(uavklarteInnsigelser(s.u(), 'vederlag')).toHaveLength(annet ? 1 : 0);
       const tekst = laast(s.send('BH', forSent())).join(' ');
       expect(tekst).toContain('ikke varslet før arbeidet ble igangsatt');
-      expect(tekst).toContain('jf. innsigelsen i');
+      // VS-U146 punkt 13 og #3631 (8149785859). Første svar på B omtaler A separat.
+      if (annet) {
+        expect(tekst).toContain(
+          'Innsigelsen gjelder varselet om «Graving ved kum 4» i brev 3 av 4. oktober 2026.'
+        );
+        expect(tekst).toMatch(
+          /Innsigelsen i brev 5 [^\n]*gjaldt varselet om «Graving ved kum 4» i brev 2 /
+        );
+        expect(tekst).not.toContain('jf. innsigelsen i brev 5 ');
+        const igjen = laast(
+          s.send('BH', {
+            type: 'revisjon',
+            erstatter: s.u().spor.vederlag.gjeldendeSvar!.id,
+            svar: forSent().svar[0]!,
+          })
+        ).join(' ');
+        expect(igjen).toContain('jf. innsigelsen i brev 7 ');
+        expect(igjen).toMatch(
+          /Innsigelsen i brev 5 [^\n]*gjaldt varselet om «Graving ved kum 4» i brev 2 /
+        );
+      } else expect(tekst).toContain('jf. innsigelsen i brev 5 ');
     }
   );
 

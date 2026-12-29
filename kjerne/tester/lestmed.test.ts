@@ -56,7 +56,9 @@ describe('innsigelsene et svar ble lest med (MM-U69)', () => {
     const lagret = (s.journal.at(-1)!.data.svar as Data[])[0];
     expect(lagret).not.toHaveProperty('innsigelser_lest_med');
     expect(lagret).not.toHaveProperty('beslutningsgrunnlag');
-    expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.innsigelser_lest_med).toEqual([]);
+    expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag).not.toHaveProperty(
+      'innsigelser_lest_med'
+    );
     expect(s.u().forstaatt).toBe(true);
   });
 
@@ -66,7 +68,7 @@ describe('innsigelsene et svar ble lest med (MM-U69)', () => {
     expect(utledJournal(journal, KJERNE).forstaatt, 'kontrollsak').toBe(true);
     grunnlaget(journal).innsigelser_lest_med = [{ gjelder: s.krav('frist'), hjemmel: '34.3.3' }];
     expect(utledJournal(journal, KJERNE).begrensninger.map((b) => b.grunn)).toEqual([
-      expect.stringContaining('hører ikke til sporet frist'),
+      expect.stringContaining('innsigelser_lest_med'),
     ]);
   });
 });

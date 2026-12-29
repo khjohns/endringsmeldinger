@@ -237,3 +237,19 @@ describe('svaret på varslene i Varden (M-5 i BF-37)', () => {
     expect(screen.queryByRole('button', { name: 'Svar på varslene' })).toBeNull();
   });
 });
+
+it('panelet setter avslaget på justeringen før innsigelsen etter punkt 34.3.3 (VS-U160)', async () => {
+  const sendt = await svarskjemaet(
+    iEttBrev({ hjemmel: '34.3.3', arbeid: GRAVING }, { hjemmel: '34.4', arbeid: FJERNVARME })
+  );
+  await fireEvent.click(raden(1).getByRole('radio', { name: 'Varselet kom for sent' }));
+  await fireEvent.click(raden(1).getByRole('radio', { name: 'Bestrider justeringen' }));
+  const panel = screen
+    .getByRole('region', { name: 'Punktene i brevet' })
+    .textContent!.replace(/\s+/g, ' ');
+  await seBrevet();
+  expect(kommandoen(sendt[0]!).svar).toMatchObject([
+    { vurderinger: { varslet_i_tide: false, godtar_justering: false } },
+  ]);
+  expect(panel).toMatch(/Du bestrider justeringen.*Du gjør gjeldende/);
+});

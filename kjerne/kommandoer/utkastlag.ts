@@ -7,43 +7,28 @@
 import { rettidighetenStaarIBrevet } from '../frosset/brevtekst.ts';
 import { etikett } from '../frosset/ordlyd.ts';
 import { laget, type Svarinnhold } from '../frosset/byggeklosser.ts';
-import { innsigelserSvaretLesesMed, virkninger } from '../frosset/standpunkt.ts';
+import { virkninger } from '../frosset/standpunkt.ts';
 
 import { UgyldigVurdering } from '../regler/feil.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
-import { innsigelseneFoer, innsigelseneISporene } from '../utledning/innsigelser.ts';
+import { innsigelseneISporene } from '../utledning/innsigelser.ts';
 import type { SpoersmaalIUtkastet } from '../spor/poster/kommando.ts';
 import type { Svarutkast } from './kommando.ts';
-import {
-  avvis,
-  type Avvisning,
-  type Krav,
-  type Standpunkt,
-  type Standpunktsvirkning,
-  type Virkning,
-} from '../typer.ts';
+import { avvis, type Avvisning, type Krav, type Standpunkt, type Virkning } from '../typer.ts';
 import { svaretPaaForholdet } from '../utledning/gjeldende.ts';
 import type { Utledning } from '../utledning/typer.ts';
 
 /**
  * Lagene i svarutkastet i et spor, regnet som brevet regner dem (OV-U32, OV-U33, S1-A i #1400).
  * Grunnene fra svaret på forholdet står foran sporet, og `virkning`, `lag` og `etikett` for hvert
- * standpunkt er flyttet ned med dem. Svaret leses med innsigelsene fra svarene før som det
- * ikke sier noe om, som når det fryses (VS-U81), mot kravversjonen `krav` svaret gjelder.
+ * standpunkt er flyttet ned med dem.
  */
 export function lageneIUtkastet(svar: Svarinnhold, krav: Krav, p: Utledning, regler: Regelsett) {
   const g = svaretPaaForholdet(p);
-  const grunner = g ? grunnerFraForholdet(g, g.beslutningsgrunnlag) : [];
+  const grunner = g ? grunnerFraForholdet(g) : [];
   const paaberopelse = p.spor.forhold.gjeldendeKrav;
-  const staar = innsigelserSvaretLesesMed(svar, krav, innsigelseneFoer(p, svar.spor, krav.id));
-  const virket: Standpunktsvirkning[] = virkninger(
-    svar,
-    paaberopelse,
-    regler,
-    grunner.length,
-    staar
-  );
+  const virket = virkninger(svar, paaberopelse, regler, grunner.length);
   const virkning = virket.map(
     ({ virkning: vi }): Virkning => (typeof vi === 'number' ? vi + grunner.length : vi)
   );
@@ -72,7 +57,9 @@ export function iBrevet(
 ): boolean[] {
   const innsigelser = innsigelseneISporene(
     p,
-    svaretGjelder === undefined ? [] : [{ spor: svar.spor, gjelder: svaretGjelder }]
+    svaretGjelder === undefined
+      ? []
+      : [{ spor: svar.spor, gjelder: svaretGjelder, standpunkter: svar.standpunkter }]
   );
   return svar.standpunkter.map(
     (s) =>

@@ -13,10 +13,9 @@
  *   brukes ikke (B-13, 2.7 regel 2).
  */
 
+import { svarenePaaKravpostene } from '../spor/vederlag/format.ts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { Journalrad, Standpunktsvirkning } from '../typer.ts';
-import { virkninger } from '../frosset/standpunkt.ts';
-import { paaberopelseFor } from '../utledning/predikater.ts';
+import type { Journalrad } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import { utledJournal } from '../kommandoer/skriving.ts';
 import type { Utledning } from '../utledning/typer.ts';
@@ -111,9 +110,12 @@ export function regelendringen(lagBaner: () => Baner): void {
       const n = utledJournal(saker['ikke godtatt'].journal, KJERNE);
       const n1 = utledJournal(saker['ikke godtatt'].journal, N1);
       expect(n1.svar[svarId]).toEqual(n.svar[svarId]);
-      expect(
-        Object.fromEntries(n1.svar[svarId].virkninger.map((p) => [p.art, p.virkning]))
-      ).toMatchObject({ rettidighet: 1, beloep: 2 });
+      expect(svarenePaaKravpostene(n1.svar[svarId].svar).map((p) => p.ledd)).toEqual([
+        [
+          { foererFram: ['34.1.2'], foererIkkeFram: [], oppgjoer: { form: 'tapt' } },
+          { foererFram: [], foererIkkeFram: ['34.1.2'], beloep: 60000 },
+        ],
+      ]);
       expect(visning(n, KJERNE.regler).spor.vederlag.etiketter).not.toContain(
         'regel_endret_etter_brevet'
       );
@@ -139,10 +141,9 @@ export function regelendringen(lagBaner: () => Baner): void {
         'regel_endret_etter_brevet'
       );
       expect(visning(n1, N1.regler).spor.vederlag.etiketter).toContain('varsel_kreves_ikke');
-      const medVirkning = (v: Standpunktsvirkning[]) =>
-        v.filter((p) => p.virkning !== 'uten_virkning').map((p) => p.standpunkt);
-      const naa = medVirkning(virkninger(g, paaberopelseFor(g, n1), N1.regler, 0, []));
-      expect(naa).toEqual(medVirkning(n1.svar[g.id].virkninger));
+      const foer = utledJournal(s.journal, KJERNE).spor.vederlag.gjeldendeSvar!;
+      expect(svarenePaaKravpostene(g)).toEqual(svarenePaaKravpostene(foer));
+      expect(svarenePaaKravpostene(g)[0]!.tapt).toBe(true);
       s.k.kjerne = N1;
       const revidert = await s.k.send({
         handling: 'revisjon',

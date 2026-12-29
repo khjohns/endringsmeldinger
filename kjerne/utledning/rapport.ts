@@ -18,7 +18,11 @@ import {
   type FristenIRapporten,
 } from '../spor/frist/visning.ts';
 import { innholdIVederlaget } from '../spor/vederlag/format.ts';
-import { vederlagetIRapporten, type VederlagetIRapporten } from '../spor/vederlag/visning.ts';
+import {
+  forholdVedVederlaget,
+  vederlagetIRapporten,
+  type VederlagetIRapporten,
+} from '../spor/vederlag/visning.ts';
 import { type Oppgjoersform, type Spor, type Kravet } from '../typer.ts';
 import {
   endringsordrebrevet,
@@ -320,7 +324,8 @@ function koerad(
   endringsordrene: ReadonlyMap<string, Endringsordrebrev>
 ): Koerad {
   const { u } = sak;
-  const linja = sakslinjen(u);
+  const forhold = forholdVedVederlaget(u);
+  const linja = sakslinjen(u, forhold);
   const inngaarI = u.inngaarIEndringsordre?.sak;
   const svaret = (spor: Spor): Svaret => ({
     uten_svar: utenSvar(u, spor, dato),
@@ -336,7 +341,7 @@ function koerad(
     forhold: { ...forholdetIRapporten(u), ...svaret('forhold') },
     vederlag: {
       stilling: telt.vederlag,
-      ...vederlagetIRapporten(u, enighetene(u, 'vederlag')),
+      ...vederlagetIRapporten(u, enighetene(u, 'vederlag'), forhold),
       ...svaret('vederlag'),
     },
     frist: {

@@ -141,7 +141,9 @@ export function kontroller(v: Fristvurdering, krav: Fristkrav): void {
   else if (!erHeltall(dager)) feil.godkjent_dager = 'er ikke et helt antall dager';
   else if (dager < 0) feil.godkjent_dager = 'kan ikke være negativt';
   else if (dager > krav.krevd_dager) feil.godkjent_dager = 'er flere enn de krevde dagene';
-  if (v.blir_null === true && dager !== 0) feil.blir_null = 'gjelder bare 0 dager';
+  if (!mangler(v.blir_null) && typeof v.blir_null !== 'boolean')
+    feil.blir_null = 'er verken true eller false';
+  else if (v.blir_null === true && dager !== 0) feil.blir_null = 'gjelder bare 0 dager';
   if (Object.keys(feil).length) throw new UgyldigVurdering(feil);
 }
 

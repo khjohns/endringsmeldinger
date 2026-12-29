@@ -16,6 +16,9 @@ import {
 import {
   artfelt,
   DATO,
+  FOERST_GITT,
+  MOT_VARSLENE,
+  lesVarselIder,
   ID,
   objekt,
   tekst,
@@ -28,6 +31,7 @@ import type {
   Beslutningsgrunnlag,
   Dokument,
   Krav,
+  FoerstGitt,
   MenerOmVarselet,
   OppgittDatofelt,
   Standpunkt,
@@ -177,8 +181,10 @@ export const NYTT_SVAR_PAA_FORHOLDET: Skjema = objekt(
         {
           hjemmel: { const: '32.2' },
           mener: { enum: [...MENER_OM_VARSELET] },
+          mot_varslene: MOT_VARSLENE,
+          foerst_gitt: FOERST_GITT,
         },
-        ['hjemmel', 'mener']
+        ['hjemmel', 'mener', 'mot_varslene']
       ),
     },
     godkjenner: objekt({ resultat: { enum: ['godkjent', 'avslaatt', 'frafalt'] } }, ['resultat']),
@@ -201,7 +207,16 @@ export function nyttSvarPaaForholdet(svar: Record<string, unknown>): Record<stri
     regelversjon,
     ...(varslingsplikt ? { varslingsplikt: true } : {}),
     ...(varselet?.i_tide === false
-      ? { innsigelser: [{ hjemmel: '32.2', mener: varselet.mener }] }
+      ? {
+          innsigelser: [
+            {
+              hjemmel: '32.2',
+              mener: varselet.mener,
+              mot_varslene: varselet.mot_varslene,
+              foerst_gitt: varselet.foerst_gitt,
+            },
+          ],
+        }
       : {}),
     godkjenner: { resultat: resultat === 'paalegg_frafalt' ? 'frafalt' : resultat },
   };
@@ -211,11 +226,15 @@ export function nyttSvarPaaForholdet(svar: Record<string, unknown>): Record<stri
 export const standpunktId = (svar: string, art: 'rettidighet' | 'forhold') => `${svar}/${art}`;
 
 /**
- * Standpunktene i den tolkede formen, regnet av svaret i det nye formatet. Varselet rettidigheten
- * gjelder, står ikke i svaret, og settes av saken før brevet (`oversettForholdet`).
+ * Standpunktene i den tolkede formen, regnet av svaret i det nye formatet. Innsigelsen gjelder alle varslene.
+ * Det første for lagene settes av saken før brevet (`oversettForholdet`).
  */
 export function standpunkterINyttSvar(svar: Record<string, unknown>, sti: string): Standpunkt[] {
-  const innsigelser = (svar.innsigelser ?? []) as { mener: MenerOmVarselet }[];
+  const innsigelser = (svar.innsigelser ?? []) as {
+    mener: MenerOmVarselet;
+    mot_varslene: unknown;
+    foerst_gitt: FoerstGitt[];
+  }[];
   const { resultat } = svar.godkjenner as { resultat: 'godkjent' | 'avslaatt' | 'frafalt' };
   const [innsigelsen] = innsigelser;
   if (innsigelser.length > 1)
@@ -232,7 +251,13 @@ export function standpunkterINyttSvar(svar: Record<string, unknown>, sti: string
             gjelder: svar.gjelder as string,
             hjemmel: '32.2' as const,
             iTide: !innsigelsen,
-            ...(innsigelsen ? { mener: innsigelsen.mener } : {}),
+            ...(innsigelsen
+              ? {
+                  foerstGitt: innsigelsen.foerst_gitt,
+                  mener: innsigelsen.mener,
+                  alleVarslene: lesVarselIder(innsigelsen.mot_varslene),
+                }
+              : {}),
           },
         ]
       : []),
@@ -317,4 +342,4 @@ export function innsigelsenIForholdet(s: Standpunkt): ForutsetningIForholdet | n
     : null;
 }
 
-export { varsleneEtter, kjenteVarsler, type KjentVarsel } from '../../format/varselendringer.ts';
+export { varsleneEtter, varseloppslag, type KjentVarsel } from '../../format/varselendringer.ts';

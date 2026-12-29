@@ -3,17 +3,19 @@
  * Saken i minnet er `sak()` i `brevsak.ts`.
  */
 
-import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { kravposterI } from '../spor/vederlag/format.ts';
+import {
+  standpunkteneMedVilkaar,
+  svarenePaaKravpostene,
+  kravposterI,
+} from '../spor/vederlag/format.ts';
 import { kravpostvarsleneISaken, varseletForKravposten } from '../spor/vederlag/utledning.ts';
-import { postlisten } from '../spor/vederlag/frysing.ts';
-import { kroner } from '../frosset/tekst.ts';
+import { tilbudsforloep, TILBUDSTILFELLER } from './omleggingsforloep.ts';
 import { partensTekster } from '../format/blanketten.ts';
 import { lesJournal } from '../format/leser.ts';
 import { handlinger } from '../kommandoer/handlinger.ts';
 import { P1, medP1IkkeAkseptert } from './klient.ts';
-import type { Avsnitt, Journalrad, Standpunkt } from '../typer.ts';
+import type { Avsnitt, Journalrad } from '../typer.ts';
 import { varsleneEtterHjemmelen, varseletForNyttSvar } from '../utledning/varslene.ts';
 import { vederlagetISakslisten, vederlagssvaret } from '../spor/vederlag/visning.ts';
 import { KJERNE } from '../versjon.ts';
@@ -378,8 +380,8 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     'Varsel om nedsatt produktivitet eller forstyrrelser punkt 34.1.3 tredje ledd Byggherren gjør gjeldende at varselet i kravet kom for sent og at totalentreprenøren derfor har tapt retten til å påberope seg de påløpte utgiftene som grunnlag for kravet.';
   /** VS-U165: beløpet i hvert ledd, med innsigelsen leddet forutsetter. */
   const leddeneEtter3413 = [
-    'Godkjent beløp hvis innsigelsen etter punkt 34.1.3 fører frem 10 000 kr',
-    'Godkjent beløp hvis innsigelsen etter punkt 34.1.3 ikke fører frem 30 000 kr',
+    'Godkjent beløp 10 000 kr',
+    '* 30 000 kr hvis varselet etter punkt 34.1.3 kom i tide.',
   ];
   const p1Krevd = 'P1\tNy fundamentering\tSpesifisert tilbud\tKrevd 150 000 kr';
   const postenKrevd = `P2\t${SAERSKILT_LINJE}\tSpesifisert tilbud\tKrevd 40 000 kr`;
@@ -441,10 +443,15 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
   const brevet = (s: ReturnType<typeof sak>, vurderinger: Data, resultat: Data) =>
     s.send('BH', { type: 'brev', svar: [vederlagssvar(s, vurderinger, resultat)] });
   const lagret = (rad: Journalrad) => (rad.data.svar as Data[])[0];
-  const virkningene = (s: ReturnType<typeof sak>) =>
-    s
-      .u()
-      .spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.virkninger.map((v) => [v.art, v.virkning]);
+  const vilkaarene = (s: ReturnType<typeof sak>) =>
+    standpunkteneMedVilkaar(s.u().spor.vederlag.gjeldendeSvar!).map(({ x, foran }) => [
+      x.art,
+      foran.map((i) => i.vilkaar),
+    ]);
+  const utfallene = (s: ReturnType<typeof sak>) =>
+    svarenePaaKravpostene(s.u().spor.vederlag.gjeldendeSvar!).map((p) =>
+      p.ledd.map((l) => l.beloep ?? l.oppgjoer?.form)
+    );
 
   it('svaret på forholdet ved svikt i et tidligere brev står med ordene det hadde: byggherren har ikke risikoen (LV-U41, MM-U50)', () => {
     const s = sakMedPost(tilbud(150000, { saerskilt: post }), true);
@@ -466,11 +473,11 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       '1 Forholdet\n\nByggherrens svar Byggherren avslår kravet om vederlagsjustering. I brev 5 av 6. oktober 2026 bestred byggherren å ha risikoen for forholdet. Byggherren mener derfor at det ikke er grunnlag for kravet.'
     );
     expect(delene(rad)[1]).toContain(
-      'Del 2 gjelder bare dersom byggherren har risikoen for forholdet (del 1).'
+      'Del 2 gjelder bare dersom forholdet gir grunnlag for kravet (del 1).'
     );
   });
 
-  it('tabellen regner lagene i sporet: med forholdet avslått i samme brev og ett lag i vederlaget har tabellen én kolonne for det godkjente beløpet, med forutsetningen i overskriften (LV-U97 punkt 1 og 2, LV-U107)', () => {
+  it('når byggherren avslår forholdet i samme brev, viser sammendraget vilkåret og tabellen beløpene på vilkår (LV-U107, #3631)', () => {
     const s = sakMedPost();
     const avslag = svarUtenSaerskilt('forhold', s.krav('forhold'), {
       resultat: 'avslaatt',
@@ -489,19 +496,23 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     });
     expect(
       s.u().spor.vederlag.gjeldendeSvar!.utregning.godkjent_beloep,
-      'kontrollsak: ett lag i utregningen'
+      'kontrollsak: summen av begge postene'
     ).toBe(130000);
     expect(heleBrevet(rad)).toContain(
+      'Del 2 gjelder bare dersom avslaget i del 1 ikke fører frem.'
+    );
+    expect(heleBrevet(rad)).toContain('130 000 kr hvis pålegget innebærer en endring');
+    expect(heleBrevet(rad)).toContain(
       radene(
-        ['Nr.', 'Kravpost', 'Krevd', 'Godkjent hvis pålegget innebærer en endring'],
+        ['Nr.', 'Kravpost', 'Krevd', 'Godkjent på vilkår'],
         ['P1', 'Ny fundamentering', '150 000 kr', '100 000 kr'],
-        ['P2', SAERSKILT_LINJE, '40 000 kr', '30 000 kr'],
+        ['P2', SAERSKILT, '40 000 kr', '30 000 kr'],
         ['', 'Sum med fast beløp', '190 000 kr', '130 000 kr']
       )
     );
   });
 
-  it('beløpet for hver post og beløpet etter begrensningen står på standpunktene, og utregningen har totalene og beløpet for hver post i hvert lag (OV-U26, OV-U31, KA-U57 (e))', () => {
+  it('beløpet for hver post og beløpet etter begrensningen står på standpunktene, og utregningen har totalene og beløpet per post og vilkår (OV-U26, OV-U155)', () => {
     const s = sakMedPost();
     const rad = brevet(
       s,
@@ -512,6 +523,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     // KA-U57 (c) og (d): oppgjørsformen og beløpet gjelder kravposten.
     const [p1, p2] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
     const kravpost = p1!.id;
+    const varsel = p2!.varsler!.find((v) => v.hjemmel === '34.1.3')!.id;
     expect((sv.standpunkter as Data[]).map((p) => utenFelt(p, 'id'))).toEqual([
       { art: 'oppgjoersform', gjelder: kravpost, kravets_form: 'tilbud', godkjenner: 'tilbud' },
       { art: 'beloep', beloep: 100000, gjelder: kravpost },
@@ -521,14 +533,17 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         hjemmel: '34.1.3',
         i_tide: false,
         begrenset_beloep: 10000,
+        mener: 'for_sent',
+        mot_varslene: [varsel],
+        foerst_gitt: [
+          { dato: '2026-10-06', element: sv.id, hendelse: rad.event_id, post: p2!.id, varsel },
+        ],
       },
       // OV-U106: standpunktet til oppgjørsformen for den særskilte posten, som for en kravpost.
       { art: 'oppgjoersform', gjelder: p2!.id, kravets_form: 'tilbud', godkjenner: 'tilbud' },
-      { art: 'beloep', beloep: 30000, gjelder: p2!.id },
+      { art: 'beloep', beloep: 30000, gjelder: p2!.id, rekkefolge: ['34.1.3'] },
     ]);
-    // VS-U5: begrensningen avviser ikke hele kravet; prinsipalt er justeringen ellers og
-    // beløpet etter begrensningen, subsidiært begge postene. Arbeidsvalg 1.1 og 1.3 i
-    // spørsmålsfila 09.11 for #1663: kravposten har samme beløp i begge lag.
+    // VS-U165: Begrensningen gjelder bare P2. P1 har ett ubetinget beløp.
     expect(s.u().spor.vederlag.gjeldendeSvar!.utregning).toEqual({
       resultat: 'delvis_godkjent',
       godkjent_beloep: 110000,
@@ -537,13 +552,13 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       poster: [
         {
           gjelder: kravpost,
-          lag: [{ lag: 1, beloep: 100000 }],
+          ledd: [{ foererFram: [], foererIkkeFram: [], beloep: 100000 }],
         },
         {
           gjelder: p2!.id,
-          lag: [
-            { lag: 1, beloep: 10000 },
-            { lag: 2, beloep: 30000 },
+          ledd: [
+            { foererFram: ['34.1.3'], foererIkkeFram: [], beloep: 10000 },
+            { foererFram: [], foererIkkeFram: ['34.1.3'], beloep: 30000 },
           ],
         },
       ],
@@ -557,12 +572,12 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       { ...postene, ...begrenset },
       { resultat: 'delvis_godkjent', godkjent_beloep: 110000 }
     );
-    expect(virkningene(s)).toEqual([
-      ['oppgjoersform', 'upaavirket'],
-      ['beloep', 'upaavirket'],
-      ['rettidighet', 1],
-      ['oppgjoersform', 2],
-      ['beloep', 2],
+    expect(vilkaarene(s)).toEqual([
+      ['oppgjoersform', []],
+      ['beloep', []],
+      ['rettidighet', []],
+      ['oppgjoersform', ['34.1.3']],
+      ['beloep', ['34.1.3']],
     ]);
     expect(lesJournal([rad], KJERNE.leserformat)[0]?.art).toBe('dokument');
     expect(tabellen(tekst(rad))?.rader.map((r) => r.noekkel)).toEqual(['P1', 'P2']);
@@ -575,14 +590,10 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         radene(
           ['Nr.', 'Kravpost', 'Krevd', 'Godkjent'],
           ['P1', 'Ny fundamentering', '150 000 kr', '100 000 kr'],
-          [
-            'P2',
-            SAERSKILT_LINJE,
-            '40 000 kr',
-            'Hvis innsigelsen etter punkt 34.1.3 fører frem: 10 000 kr',
-          ],
-          ['', 'Sum med fast beløp hvis innsigelsene fører frem', '190 000 kr', '110 000 kr']
+          ['P2', SAERSKILT, '40 000 kr', '10 000 kr*'],
+          ['', 'Sum med fast beløp', '190 000 kr', '110 000 kr']
         ),
+        '* Se unntaket ved kravposten.',
         p1Krevd,
         FAST_SUM,
         'Godkjent beløp 100 000 kr',
@@ -596,9 +607,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     // MM-U57 og OV-U73: les oppbygningen skrivingen fryser sammen med teksten. Svaret 16.11 i #1997:
     // hver rad i tabellen har nøkkelen til posten, i rekkefølgen i kravet.
     // AK 4 i #1199: en upåvirket post er ingen grunn og får ingen etikett i linjen.
-    expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(
-      `Byggherrens standpunkt: godkjent med ${kroner(100000)} for P1, prinsipalt begrenset etter punkt\u00a034.1.3 til ${kroner(10000)} for P2, subsidiært godkjent med ${kroner(30000)} for P2.`
-    );
+    expect(utfallene(s)).toEqual([[100000], [10000, 30000]]);
   });
 
   it.each([
@@ -702,12 +711,12 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       resultat: 'delvis_godkjent',
       godkjent_beloep: 10000,
     });
-    expect(virkningene(s)).toEqual([
-      ['oppgjoersform', 1],
-      ['beloep', 1],
-      ['rettidighet', 1],
-      ['oppgjoersform', 2],
-      ['beloep', 2],
+    expect(vilkaarene(s)).toEqual([
+      ['oppgjoersform', []],
+      ['beloep', []],
+      ['rettidighet', []],
+      ['oppgjoersform', ['34.1.3']],
+      ['beloep', ['34.1.3']],
     ]);
     // OV-U117: standpunktene til den særskilte posten forutsetter bare innsigelsen som rammer den,
     // ikke noe om tilbudet for P1 (LV-U107). OV-U137, OV-U138: P1 har det krevde beløpet og
@@ -719,14 +728,10 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         radene(
           ['Nr.', 'Kravpost', 'Krevd', 'Godkjent'],
           ['P1', 'Ny fundamentering', '150 000 kr', 'Regningsarbeid'],
-          [
-            'P2',
-            SAERSKILT_LINJE,
-            '40 000 kr',
-            'Hvis innsigelsen etter punkt 34.1.3 fører frem: 10 000 kr',
-          ],
-          ['', 'Sum med fast beløp hvis innsigelsene fører frem', '190 000 kr', '10 000 kr']
+          ['P2', SAERSKILT, '40 000 kr', '10 000 kr*'],
+          ['', 'Sum med fast beløp', '190 000 kr', '10 000 kr']
         ),
+        '* Se unntaket ved kravposten.',
         p1Krevd,
         REGNINGSARBEID_FOR_P1,
         postenKrevd,
@@ -737,41 +742,43 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       forbeholdet(3),
     ]);
     expect(laast(rad).join(' ')).not.toContain('justeringen ellers');
-    expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(
-      `Byggherrens standpunkt: prinsipalt tilbudet for P1 ikke akseptert (punkt\u00a034.2.2), begrenset etter punkt\u00a034.1.3 til ${kroner(10000)} for P2, subsidiært godkjent med ${kroner(30000)} for P2.`
-    );
+    expect(utfallene(s)).toEqual([['regningsarbeid'], [10000, 30000]]);
   });
 
-  it('et lag uten preklusjon har 0 kr, men tilbudet er ikke akseptert: en lagret rad med § 34.1.3 påberopt er ikke forstått (KA-U72, MM-U2)', () => {
-    /** Saken med svaret fra appen og en revisjon som er en kopi av det, med `endre` brukt på P1. */
-    const medKopi = (endre: (lag: Data[]) => void) => {
-      const s = sakMedPost();
-      const rad = brevet(s, medP1IkkeAkseptert({ ...postene, ...begrenset }, 'regningsarbeid'), {
-        resultat: 'delvis_godkjent',
-        godkjent_beloep: 10000,
-      });
-      const svar = structuredClone(lagret(rad));
-      const p1 = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id;
-      const lag = (svar.standpunkter as Data[]).filter(
-        (p) => p.art === 'beloep' && p.gjelder === p1
-      );
-      expect(lag).toEqual([{ id: expect.any(String), art: 'beloep', gjelder: p1 }]);
-      svar.id = randomUUID();
-      svar.erstatter = lagret(rad).id;
-      for (const p of svar.standpunkter as Data[]) p.id = randomUUID();
-      endre(lag);
-      s.rad('BH', { svar: [svar] });
-      return s.u();
-    };
-    expect(medKopi(() => {}).forstaatt, 'kontrollsak: en uendret kopi').toBe(true);
-    expect(() => medKopi((lag) => (lag[0].beloep = 0))).toThrow(
+  // MM-U79: Bruk den lagrede revisjonen uten å fryse standpunktene en gang til.
+  const lagretRevisjon = (s: ReturnType<typeof sak>, vurderinger: Data, godkjent: number) => {
+    const resultat = { resultat: 'delvis_godkjent', godkjent_beloep: godkjent };
+    const foer = brevet(s, vurderinger, resultat);
+    const rad = s.send('BH', {
+      type: 'revisjon',
+      erstatter: lagret(foer).id,
+      svar: vederlagssvar(s, vurderinger, resultat),
+    });
+    expect(s.u().forstaatt, 'kontrollsak: uendret revisjon').toBe(true);
+    return lagret(rad).standpunkter as Data[];
+  };
+
+  it('0 kr på et tilbud som ikke er akseptert, gjør en revisjon med § 34.1.3 påberopt uforstått (KA-U72, MM-U2)', () => {
+    const s = sakMedPost();
+    const punkter = lagretRevisjon(
+      s,
+      medP1IkkeAkseptert({ ...postene, ...begrenset }, 'regningsarbeid'),
+      10000
+    );
+    const p1 = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0]!.id;
+    const bel = punkter.filter((p) => p.art === 'beloep' && p.gjelder === p1);
+    expect(bel).toEqual([{ id: expect.any(String), art: 'beloep', gjelder: p1 }]);
+    bel[0]!.beloep = 0;
+    const u = s.u();
+    expect(u.forstaatt).toBe(false);
+    expect(u.begrensninger.map((b) => b.grunn).join(' ')).toContain(
       'standpunktet til beløpet har et beløp, men byggherren aksepterer ikke tilbudet for posten (KA-U72)'
     );
   });
 
   // KA-U72: tilbudet som ikke er akseptert, gir ikke et lag, så svaret har ett lag, og leseren
   // forstår brevet kjernen skriver.
-  it('tilbudet ikke akseptert og posten etter § 34.1.3 annet ledd i tide: svaret har ett lag, den særskilte posten er upåvirket, og brevet leses (KA-U72, OV-U33, #1760)', () => {
+  it('tilbudet ikke akseptert og posten etter § 34.1.3 annet ledd i tide: den særskilte posten står uten vilkår, og brevet leses (KA-U72, OV-U33, #1760)', () => {
     const s = sakMedPost();
     const rad = brevet(
       s,
@@ -779,16 +786,14 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       { resultat: 'delvis_godkjent', godkjent_beloep: 30000 }
     );
     // Tilbudet rammer bare P1 (arbeidsvalget 10.11 i #1760, OV-U33).
-    expect(virkningene(s)).toEqual([
-      ['oppgjoersform', 1],
-      ['beloep', 1],
-      ['rettidighet', 'uten_virkning'],
-      ['oppgjoersform', 'upaavirket'],
-      ['beloep', 'upaavirket'],
+    expect(vilkaarene(s)).toEqual([
+      ['oppgjoersform', []],
+      ['beloep', []],
+      ['rettidighet', []],
+      ['oppgjoersform', []],
+      ['beloep', []],
     ]);
-    expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(
-      `Byggherrens standpunkt: tilbudet for P1 ikke akseptert (punkt\u00a034.2.2), godkjent med ${kroner(30000)} for P2.`
-    );
+    expect(utfallene(s)).toEqual([['regningsarbeid'], [30000]]);
     // LV-U107: ingen innsigelse rammer den særskilte posten, så den står uten forutsetning. OV-U137:
     // «Krevd» og summen gjengir kravet for P1, som ikke regnes med i det godkjente (LV-U97 punkt 4).
     expect(delene(rad)).toEqual([
@@ -798,7 +803,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         radene(
           ['Nr.', 'Kravpost', 'Krevd', 'Godkjent'],
           ['P1', 'Ny fundamentering', '150 000 kr', 'Regningsarbeid'],
-          ['P2', SAERSKILT_LINJE, '40 000 kr', '30 000 kr'],
+          ['P2', SAERSKILT, '40 000 kr', '30 000 kr'],
           ['', 'Sum med fast beløp', '190 000 kr', '30 000 kr']
         ),
         p1Krevd,
@@ -818,7 +823,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       { ...postene, ...begrenset, hovedkrav_varslet_i_tide: false },
       { resultat: 'avslaatt', godkjent_beloep: 0 }
     );
-    // OV-U31: mellomlaget står bare i radene, ikke som total.
+    // OV-U31: det mellomste leddet står bare på posten, ikke som total.
     const [p1, p2] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
     const kravpost = p1!.id;
     expect(s.u().spor.vederlag.gjeldendeSvar!.utregning).toEqual({
@@ -829,86 +834,74 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       poster: [
         {
           gjelder: kravpost,
-          lag: [
-            { lag: 1, beloep: 0 },
-            { lag: 2, beloep: 100000 },
+          ledd: [
+            { foererFram: ['34.1.2'], foererIkkeFram: [], oppgjoer: { form: 'tapt' } },
+            { foererFram: [], foererIkkeFram: ['34.1.2'], beloep: 100000 },
           ],
         },
         {
           gjelder: p2!.id,
-          lag: [
-            { lag: 1, beloep: 0 },
-            { lag: 2, beloep: 10000 },
-            { lag: 3, beloep: 30000 },
+          ledd: [
+            { foererFram: ['34.1.2', '34.1.3'], foererIkkeFram: [], oppgjoer: { form: 'tapt' } },
+            { foererFram: ['34.1.3'], foererIkkeFram: ['34.1.2'], beloep: 10000 },
+            { foererFram: [], foererIkkeFram: ['34.1.2', '34.1.3'], beloep: 30000 },
           ],
         },
       ],
     });
-    expect(virkningene(s)).toEqual([
-      ['rettidighet', 1],
-      ['oppgjoersform', 2],
-      ['beloep', 2],
-      ['rettidighet', 2],
-      ['oppgjoersform', 3],
-      ['beloep', 3],
+    expect(vilkaarene(s)).toEqual([
+      ['rettidighet', []],
+      ['oppgjoersform', ['34.1.2']],
+      ['beloep', ['34.1.2']],
+      ['rettidighet', ['34.1.2']],
+      ['oppgjoersform', ['34.1.2', '34.1.3']],
+      ['beloep', ['34.1.2', '34.1.3']],
     ]);
-    // VS-U165: hvert ledd sier hvilke innsigelser det forutsetter. Tabellen har det første leddet.
+    // #3631: Tabellen viser beløpene hvis innsigelsen etter punkt 34.1.2 ikke fører frem.
     expect(delene(rad)).toEqual([
       foerst,
       '2 Innsigelser mot hele kravet\n\nVarselet punkt 34.1.2 annet ledd Byggherren gjør gjeldende at varselet i brev 2 av 3. oktober 2026 kom for sent og at kravet på vederlagsjustering derfor er tapt.',
       [
         '3 Vederlagsjustering',
+        'Del 3 og 4 gjelder bare dersom innsigelsen etter punkt 34.1.2 (del 2) ikke fører frem.',
         radene(
-          ['Nr.', 'Kravpost', 'Krevd', 'Godkjent'],
-          [
-            'P1',
-            'Ny fundamentering',
-            '150 000 kr',
-            'Hvis innsigelsen etter punkt 34.1.2 fører frem: 0 kr',
-          ],
-          [
-            'P2',
-            SAERSKILT_LINJE,
-            '40 000 kr',
-            'Hvis innsigelsen etter punkt 34.1.2 fører frem: 0 kr',
-          ],
-          ['', 'Sum med fast beløp hvis innsigelsene fører frem', '190 000 kr', '0 kr']
+          ['Nr.', 'Kravpost', 'Krevd', 'Hvis innsigelsen ikke fører frem'],
+          ['P1', 'Ny fundamentering', '150 000 kr', '100 000 kr'],
+          ['P2', SAERSKILT, '40 000 kr', '10 000 kr*'],
+          ['', 'Sum med fast beløp', '190 000 kr', '110 000 kr']
         ),
+        '* Se unntaket ved kravposten.',
       ].join('\n\n'),
       [
         '4 De enkelte kravpostene',
         p1Krevd,
         FAST_SUM,
-        'Godkjent beløp hvis innsigelsen etter punkt 34.1.2 fører frem 0 kr',
-        'Godkjent beløp hvis innsigelsen etter punkt 34.1.2 ikke fører frem 100 000 kr',
+        'Godkjent beløp 100 000 kr',
         postenKrevd,
         saerskiltForSent,
         FAST_SUM,
-        'Godkjent beløp hvis innsigelsen etter punkt 34.1.2 fører frem 0 kr',
-        'Godkjent beløp hvis innsigelsen etter punkt 34.1.2 ikke fører frem, men innsigelsen etter punkt 34.1.3 gjør det 10 000 kr',
-        'Godkjent beløp hvis ingen av innsigelsene etter punkt 34.1.2 og 34.1.3 fører frem 30 000 kr',
+        ...leddeneEtter3413,
       ].join('\n\n'),
       forbeholdet(5),
     ]);
     // OV-U32: standpunktene i samme lag står under én etikett, også i linjen.
-    expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(
-      `Byggherrens standpunkt: prinsipalt varselet etter punkt\u00a034.1.2 kom for sent, subsidiært godkjent med ${kroner(100000)} for P1, begrenset etter punkt\u00a034.1.3 til ${kroner(10000)} for P2, videre subsidiært godkjent med ${kroner(30000)} for P2.`
-    );
+    expect(utfallene(s)).toEqual([
+      ['tapt', 100000],
+      ['tapt', 10000, 30000],
+    ]);
   });
 
-  it('uten påberopelse har svaret ett lag, og linjen har ingen etikett for postene (OV-U33)', () => {
+  it('uten innsigelse har hver post ett beløp (OV-U155)', () => {
     const s = sakMedPost();
     brevet(
       s,
       { ...postene, produktivitet_varslet_i_tide: true },
       { resultat: 'delvis_godkjent', godkjent_beloep: 130000 }
     );
-    expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(
-      `Byggherrens standpunkt: godkjent med ${kroner(100000)} for P1, godkjent med ${kroner(30000)} for P2.`
-    );
+    expect(utfallene(s)).toEqual([[100000], [30000]]);
   });
 
-  it('med avslått forhold er justeringen ellers i sporets første lag og ikke upåvirket (OV-U33)', () => {
+  it('avslått forhold er et felles vilkår for justeringen (OV-U33)', () => {
     const s = sakMedPost();
     s.send('BH', {
       type: 'brev',
@@ -927,17 +920,15 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         ),
       ],
     });
-    expect(virkningene(s)).toEqual([
-      ['oppgjoersform', 1],
-      ['beloep', 1],
-      ['rettidighet', 1],
-      ['oppgjoersform', 2],
-      ['beloep', 2],
+    expect(vilkaarene(s)).toEqual([
+      ['oppgjoersform', []],
+      ['beloep', []],
+      ['rettidighet', []],
+      ['oppgjoersform', ['34.1.3']],
+      ['beloep', ['34.1.3']],
     ]);
-    // OV-U32, OV-U33: lagene flyttes ett ned, og laget med justeringen og begrensningen har én etikett.
-    expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(
-      `Byggherrens standpunkt: subsidiært godkjent med ${kroner(100000)} for P1, begrenset etter punkt\u00a034.1.3 til ${kroner(10000)} for P2, videre subsidiært godkjent med ${kroner(30000)} for P2.`
-    );
+    expect(s.u().spor.vederlag.subsidiaer).toEqual(['avslaatt']);
+    expect(utfallene(s)).toEqual([[100000], [10000, 30000]]);
   });
 
   it('et krav med bare posten besvares uten justeringen ellers, og en vurdering av den avvises (OV-U23)', () => {
@@ -971,7 +962,16 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     // VS-U108: varselet etter punkt 34.1.3 i tide står ikke i punktet for den særskilte justeringen.
     // LV-U108, BL-5: med én post står det krevde og det godkjente beløpet i ruten for posten.
     expect(delene(rad)[1]).toBe(
-      ['2 Vederlagsjustering', postenKrevd, FAST_SUM, 'Godkjent beløp 40 000 kr'].join('\n\n')
+      [
+        '2 Vederlagsjustering',
+        radene(
+          ['Nr.', 'Kravpost', 'Krevd', 'Godkjent'],
+          ['P2', SAERSKILT, '40 000 kr', '40 000 kr']
+        ),
+        postenKrevd,
+        FAST_SUM,
+        'Godkjent beløp 40 000 kr',
+      ].join('\n\n')
     );
   });
 
@@ -1040,7 +1040,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     ).toBeNull();
   });
 
-  it('en begrensning i et lag gir ikke sammenfall, også når posten er godkjent fullt etter den (HF-U7, VS-U5)', () => {
+  it('en begrensning i et ledd gir ikke sammenfall, også når posten er godkjent fullt etter den (HF-U7, VS-U5)', () => {
     const s = sakMedPost();
     brevet(
       s,
@@ -1093,14 +1093,14 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     expect(s.avvist('BH', revisjon({ produktivitet_begrenset_beloep: 20000 }, 120000))).toBeNull();
   });
 
-  describe('postlisten visningen leser (svarene i #1047 24.10, MM-U23, OV-U28)', () => {
+  describe('postene i det sendte svaret (MM-U79, OV-U155)', () => {
     const svaret = (s: ReturnType<typeof sak>) => {
       const u = s.u();
       return vederlagssvaret(u, u.spor.vederlag.svar.at(-1)!);
     };
     const iTide = { ...postene, produktivitet_varslet_i_tide: true };
 
-    it('hver post for seg med beløpet og laget brevet ga den, og begrensningen bare på posten den rammer (OV-U28, VS-U5)', () => {
+    it('hver post har brevets ledd, og bare P2 har begrensningen (MM-U79, OV-U155)', () => {
       const s = sakMedPost();
       brevet(
         s,
@@ -1108,40 +1108,37 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         { resultat: 'delvis_godkjent', godkjent_beloep: 110000 }
       );
       const v = svaret(s);
-      // Som brevteksten over: justeringen ellers uten etikett, begrensningen prinsipalt og
-      // posten subsidiært. Ingen total per lag (MM-U23).
-      expect(v.poster).toEqual([
-        {
-          standpunkt: expect.any(String),
-          gjelder: expect.any(String),
-          godkjent: 100000,
-          lag: null,
-          etikett: null,
-          begrensning: null,
-        },
-        {
-          standpunkt: expect.any(String),
-          gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[1]!.id,
-          godkjent: 30000,
-          lag: 2,
-          etikett: 'subsidiært',
-          begrensning: {
-            standpunkt: v.paaberopt[0].standpunkt,
-            beloep: 10000,
-            lag: 1,
-            etikett: 'prinsipalt',
-          },
-        },
+      const [p1, p2] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
+      expect(v.poster.map((p) => [p.gjelder, p.ledd])).toEqual([
+        [p1!.id, [{ foererFram: [], foererIkkeFram: [], beloep: 100000 }]],
+        [
+          p2!.id,
+          [
+            { foererFram: ['34.1.3'], foererIkkeFram: [], beloep: 10000 },
+            { foererFram: [], foererIkkeFram: ['34.1.3'], beloep: 30000 },
+          ],
+        ],
       ]);
-      expect(v.paaberopt).toEqual([
-        {
-          standpunkt: expect.any(String),
-          hjemmel: '34.1.3',
-          begrenset: 10000,
-          lag: 1,
-          etikett: 'prinsipalt',
-        },
+      const innsigelse = v.poster[1]!.innsigelser[0]!;
+      expect(innsigelse).toMatchObject({
+        id: expect.any(String),
+        gjelder: p2!.id,
+        hjemmel: '34.1.3',
+        begrenset: 10000,
+      });
+      expect(
+        v.standpunkter
+          .filter(({ x }) => x.art === 'beloep')
+          .map(({ x, foran }) => [x.id, foran.map((i) => i.standpunkt.id)])
+      ).toEqual([
+        [expect.any(String), []],
+        [expect.any(String), [innsigelse.id]],
       ]);
+      expect(v).not.toHaveProperty('paaberopt');
+      for (const post of v.poster) {
+        expect(post).not.toHaveProperty('lag');
+        expect(post).not.toHaveProperty('etikett');
+      }
       expect(v).toMatchObject({
         part: 'BH',
         eldreKravversjon: false,
@@ -1156,46 +1153,39 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       expect(s.u().spor.vederlag.enighet?.grunnlag.utfall).toEqual({ beloep: 110000 });
     });
 
-    it('en påberopelse uten virkning står som byggherrens utsagn uten lag, og gir ingen post et annet beløp (presiseringen 24.10, HF-U2)', () => {
-      // Kommandoene avviser en påberopelse som ikke gjelder kravet, men et registrert svar kan
-      // ha den (MM-U17, MM-U50). Postlisten leser virkningene brevet frøs.
-      const standpunkter: Standpunkt[] = [
-        {
-          id: 'r',
-          art: 'rettidighet',
-          gjelder: 'p2',
-          hjemmel: '34.1.3',
-          iTide: false,
-          begrenset: 10000,
-        },
-        { id: 'b1', art: 'beloep', gjelder: 'p1', resultat: 'delvis_godkjent', godkjent: 100000 },
-        {
-          id: 'b2',
-          art: 'beloep',
-          resultat: 'delvis_godkjent',
-          godkjent: 30000,
-          gjelder: 'p2',
-        },
-      ];
-      const { poster, paaberopt } = postlisten(
-        { spor: 'vederlag', standpunkter, utregning: {} },
-        [
-          { standpunkt: 'r', art: 'rettidighet', virkning: 'uten_virkning' },
-          { standpunkt: 'b1', art: 'beloep', virkning: 1 },
-          { standpunkt: 'b2', art: 'beloep', virkning: 1 },
-        ],
-        0
+    it('innsigelsen begrenser bare posten den gjelder (VS-U165, OV-U155)', () => {
+      const s = sakMedPost();
+      brevet(
+        s,
+        { ...postene, ...begrenset },
+        { resultat: 'delvis_godkjent', godkjent_beloep: 110000 }
       );
-      expect(paaberopt).toEqual([
-        { standpunkt: 'r', hjemmel: '34.1.3', begrenset: 10000, lag: null, etikett: null },
-      ]);
-      expect(poster.map((p) => [p.godkjent, p.lag, p.etikett, p.begrensning])).toEqual([
-        [100000, 1, null, null],
-        [30000, 1, null, null],
+      const svar = s.u().spor.vederlag.gjeldendeSvar!;
+      const r = svar.standpunkter.find((x) => x.art === 'rettidighet' && x.hjemmel === '34.1.3')!;
+      const poster = svarenePaaKravpostene(svar);
+      expect(poster.map((p) => p.innsigelser)).toEqual([[], [r]]);
+      expect(poster.map((p) => p.ledd[0]!.foererFram)).toEqual([[], ['34.1.3']]);
+      expect(svar.beslutningsgrunnlag).not.toHaveProperty('virkninger');
+      expect(r).toMatchObject({ iTide: false, begrenset: 10000 });
+    });
+
+    it('merknaden etter punkt 34.4 står som byggherrens utsagn uten å begrense noen post (KA-U64, MM-U79)', () => {
+      const { s } = tilbudsforloep(
+        TILBUDSTILFELLER.find((t) => t.navn === 'merknad etter punkt 34.4')!
+      );
+      const v = svaret(s);
+      expect(v.standpunkter).toContainEqual({
+        x: expect.objectContaining({ art: 'rettidighet', hjemmel: '34.4', iTide: false }),
+        foran: [],
+      });
+      expect(v.poster.map((p) => p.innsigelser)).toEqual([[], []]);
+      expect(v.poster.map((p) => p.godtatt)).toEqual([
+        { venter_paa: 'tilbud' },
+        { beloep: 100000 },
       ]);
     });
 
-    it('lagene fra svaret på forholdet står foran postene, som i brevet (OV-U32)', () => {
+    it('avslag på forholdet endrer ikke postenes ledd (GR-U34, OV-U155)', () => {
       const s = sakMedPost();
       s.send('BH', {
         type: 'brev',
@@ -1207,9 +1197,9 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         ],
       });
       brevet(s, iTide, { resultat: 'delvis_godkjent', godkjent_beloep: 130000 });
-      expect(svaret(s).poster.map((p) => [p.lag, p.etikett])).toEqual([
-        [2, 'subsidiært'],
-        [2, 'subsidiært'],
+      expect(svaret(s).poster.map((p) => p.ledd)).toEqual([
+        [{ foererFram: [], foererIkkeFram: [], beloep: 100000 }],
+        [{ foererFram: [], foererIkkeFram: [], beloep: 30000 }],
       ]);
     });
 
@@ -1229,9 +1219,10 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         }),
       });
       const v = svaret(s);
+      if (!('kravversjon' in v)) throw new Error('Svaret gjelder kravet');
       expect(v.eldreKravversjon).toBe(true);
       expect(v.kravversjon).not.toBe(s.u().spor.vederlag.gjeldendeKrav!.id);
-      expect(v.poster.map((p) => p.godkjent)).toEqual([100000, 30000]);
+      expect(v.poster.map((p) => p.ledd.at(-1)!.beloep)).toEqual([100000, 30000]);
     });
   });
 
@@ -1324,19 +1315,23 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         resultat: 'delvis_godkjent',
         godkjent_beloep: 100000,
       });
-      expect(virkningene(s)).toEqual([
-        ['oppgjoersform', 'upaavirket'],
-        ['beloep', 'upaavirket'],
-        ['rettidighet', 1],
-        ['oppgjoersform', 'upaavirket'],
-        ['rettidighet', 'uten_virkning'],
-        ['beloep', 2],
+      expect(vilkaarene(s)).toEqual([
+        ['oppgjoersform', []],
+        ['beloep', []],
+        ['rettidighet', []],
+        ['oppgjoersform', []],
+        ['rettidighet', []],
+        ['beloep', []],
       ]);
       expect(s.u().spor.vederlag.gjeldendeSvar!.utregning.poster).toContainEqual({
         gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[1]!.id,
-        lag: [
-          { lag: 1, oppgjoer: { form: 'regningsarbeid', begrenset_av: ['34.1.3'] } },
-          { lag: 2, oppgjoer: { form: 'regningsarbeid' } },
+        ledd: [
+          {
+            foererFram: ['34.1.3'],
+            foererIkkeFram: [],
+            oppgjoer: { form: 'regningsarbeid', begrenset_av: ['34.1.3'] },
+          },
+          { foererFram: [], foererIkkeFram: ['34.1.3'], oppgjoer: { form: 'regningsarbeid' } },
         ],
       });
       const rettidigheten = (lagret(rad).standpunkter as Data[]).find(
@@ -1348,26 +1343,19 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         [
           saerskiltForSent,
           'Oppgjør Byggherren godtar regningsarbeid. Byggherren er enig i at det ikke foreligger anvendelige enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.',
-          'Godkjent Hvis innsigelsen etter punkt 34.1.3 fører frem: Regningsarbeid, uten utgiftene som alt var påløpt (punkt 34.1.3)',
-          'Godkjent Hvis innsigelsen etter punkt 34.1.3 ikke fører frem: Regningsarbeid',
+          'Godkjent Regningsarbeid, uten utgiftene som alt var påløpt (punkt 34.1.3)',
+          '* Regningsarbeid hvis varselet etter punkt 34.1.3 kom i tide.',
         ].join('\n\n')
       );
       expect(heleBrevet(rad)).toContain(
         radene(
           ['Nr.', 'Kravpost', 'Krevd', 'Godkjent'],
           ['P1', 'Ny fundamentering', '150 000 kr', '100 000 kr'],
-          [
-            'P2',
-            SAERSKILT_LINJE,
-            'Etter regning',
-            'Hvis innsigelsen etter punkt 34.1.3 fører frem: Regningsarbeid, uten utgiftene som alt var påløpt (punkt 34.1.3)',
-          ]
+          ['P2', SAERSKILT, 'Etter regning', 'Regningsarbeid*']
         )
       );
       // Begrensningen uten beløp står i linjen som innsigelsen (MM-U9).
-      expect(s.u().spor.vederlag.gjeldendeSvar!.beslutningsgrunnlag.linje).toBe(
-        `Byggherrens standpunkt: godkjent med ${kroner(100000)} for P1, varselet etter punkt\u00a034.1.3 for P2 kom for sent.`
-      );
+      expect(utfallene(s)).toEqual([[100000], ['regningsarbeid', 'regningsarbeid']]);
     });
 
     it('regningsarbeid for posten ikke godtatt og varselet for sent: oppgjørsformen gjelder med og uten begrensningen (VS-U146 punkt 15, VS-U165)', () => {
@@ -1383,17 +1371,21 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         },
         { resultat: 'delvis_godkjent', godkjent_beloep: 100000 }
       );
-      expect(virkningene(s).slice(2)).toEqual([
-        ['rettidighet', 1],
-        ['oppgjoersform', 1],
-        ['rettidighet', 'uten_virkning'],
-        ['beloep', 2],
+      expect(vilkaarene(s).slice(2)).toEqual([
+        ['rettidighet', []],
+        ['oppgjoersform', []],
+        ['rettidighet', []],
+        ['beloep', []],
       ]);
       expect(s.u().spor.vederlag.gjeldendeSvar!.utregning.poster).toContainEqual({
         gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[1]!.id,
-        lag: [
-          { lag: 1, oppgjoer: { form: 'enhetspriser', begrenset_av: ['34.1.3'] } },
-          { lag: 2, oppgjoer: { form: 'enhetspriser' } },
+        ledd: [
+          {
+            foererFram: ['34.1.3'],
+            foererIkkeFram: [],
+            oppgjoer: { form: 'enhetspriser', begrenset_av: ['34.1.3'] },
+          },
+          { foererFram: [], foererIkkeFram: ['34.1.3'], oppgjoer: { form: 'enhetspriser' } },
         ],
       });
     });
@@ -1419,16 +1411,20 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         'oppgjørsformen byggherren mener, er påkrevd uten aksept'
       ).toContain('P2.oensket_oppgjoersform: mangler når tilbudet ikke aksepteres');
       brevet(s, svaret, { resultat: 'delvis_godkjent', godkjent_beloep: 100000 });
-      expect(virkningene(s).slice(2)).toEqual([
-        ['rettidighet', 1],
-        ['oppgjoersform', 1],
-        ['beloep', 2],
+      expect(vilkaarene(s).slice(2)).toEqual([
+        ['rettidighet', []],
+        ['oppgjoersform', []],
+        ['beloep', []],
       ]);
       expect(s.u().spor.vederlag.gjeldendeSvar!.utregning.poster).toContainEqual({
         gjelder: kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[1]!.id,
-        lag: [
-          { lag: 1, oppgjoer: { form: 'regningsarbeid', begrenset_av: ['34.1.3'] } },
-          { lag: 2, oppgjoer: { form: 'regningsarbeid' } },
+        ledd: [
+          {
+            foererFram: ['34.1.3'],
+            foererIkkeFram: [],
+            oppgjoer: { form: 'regningsarbeid', begrenset_av: ['34.1.3'] },
+          },
+          { foererFram: [], foererIkkeFram: ['34.1.3'], oppgjoer: { form: 'regningsarbeid' } },
         ],
       });
     });
@@ -1457,31 +1453,15 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
     });
 
     it('en lagret oppgjørsform for både en kravpost og den særskilte posten er ikke forstått (OV-U106, MM-U2)', () => {
-      const medKopi = (endre: (standpunkter: Data[]) => void) => {
-        const s = sakMedPost();
-        const rad = brevet(
-          s,
-          { ...postene, produktivitet_varslet_i_tide: true },
-          { resultat: 'delvis_godkjent', godkjent_beloep: 130000 }
-        );
-        const kopi = structuredClone(lagret(rad));
-        kopi.id = randomUUID();
-        kopi.erstatter = lagret(rad).id;
-        for (const p of kopi.standpunkter as Data[]) p.id = randomUUID();
-        endre(kopi.standpunkter as Data[]);
-        return () => s.rad('BH', { svar: [kopi] });
-      };
-      expect(
-        medKopi(() => {}),
-        'kontrollsak: en uendret kopi'
-      ).not.toThrow();
-      expect(
-        medKopi((standpunkter) => {
-          const [p1, p2] = standpunkter.filter((p) => p.art === 'oppgjoersform');
-          p2!.gjelder = p1!.gjelder;
-        })
-      ).toThrow(
-        '$.svar: standpunktene i vederlaget står ikke i rekkefølgen § 34.1.2, og så varselet etter § 34.1.3, oppgjørsformen, varselet, justeringen og beløpet for hver kravpost'
+      const s = sakMedPost();
+      const punkter = lagretRevisjon(s, { ...postene, produktivitet_varslet_i_tide: true }, 130000);
+      const [p1, p2] = punkter.filter((p) => p.art === 'oppgjoersform');
+      expect(p2!.gjelder).not.toBe(p1!.gjelder);
+      p2!.gjelder = p1!.gjelder;
+      const u = s.u();
+      expect(u.forstaatt).toBe(false);
+      expect(u.begrensninger.map((b) => b.grunn).join(' ')).toContain(
+        'standpunktene i vederlaget står ikke i rekkefølgen § 34.1.2, og så varselet etter § 34.1.3, oppgjørsformen, varselet, justeringen og beløpet for hver kravpost'
       );
     });
 

@@ -11,7 +11,7 @@ import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
 import type { Svarvurdering } from '#kjerne/frosset/byggeklosser.ts';
 import { UgyldigBeloep } from '#kjerne/regler/beloep.ts';
 import { UgyldigVurdering } from '#kjerne/regler/feil.ts';
-import { beloepetStilles } from '#kjerne/regler/vederlag.ts';
+import { beloepetStilles, stiltIKravposten } from '#kjerne/regler/vederlag.ts';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
 import type { Svarutkast, Tidligerevalg } from '#kjerne/kommandoer/kommando.ts';
 import { vedleggsfelt, type Kjernevedlegg, type Opplastingsstatus } from './nysak';
@@ -51,11 +51,11 @@ export type Regel = Exclude<Oppgjoersform, 'tilbud'>;
 export type Form = Regel | 'justerte_enhetspriser';
 
 /**
- * Standpunktet til oppgjørsformen TE krever for kravposten: `godtar` den, eller mener en annen
+ * Standpunktet til oppgjørsformen TE krever for kravposten: godtar, avslår eller mener en annen
  * (§ 34.2.2, KA-U57 (d)). For en kravpost etter en beregningsregel kan BH ikke mene fast sum
  * (OV-U115 punkt 1 og 5).
  */
-export type Formvalg = 'godtar' | Form;
+export type Formvalg = 'godtar' | 'avslaar' | Form;
 
 /** Det BH har valgt for én kravpost. `null` er ikke besvart. */
 export interface Postvalg {
@@ -207,7 +207,11 @@ export const kanSiOmJusteringen = (
   p: Formsvaret,
   post: Pick<Kravpost, 'oppgjoersform' | 'justert'>
 ): boolean =>
-  justerteEnhetspriser(post) && !avslaarJusteringen(p, post) && akseptIValget(p, post) === false;
+  !avslaarJusteringen(p, post) &&
+  stiltIKravposten(
+    { aksepterer: akseptIValget(p, post), krever_tilbud: p.kreverTilbud },
+    post
+  ).includes('hvis_kravets_form');
 
 /**
  * Valget for beløpet, eller `null` når det ikke er besvart eller kjernen ikke spør om beløpet
@@ -225,7 +229,7 @@ export const harBeloep = (p: Postvalg, post: Kravpost): boolean =>
 function formsvaret(p: Postvalg, post: Kravpost) {
   if (!post.oppgjoersform) return {};
   const aksepterer = akseptIValget(p, post);
-  const mener = aksepterer === false && p.form !== 'godtar' ? p.form : null;
+  const mener = aksepterer === false && p.form !== 'godtar' && p.form !== 'avslaar' ? p.form : null;
   const omJusteringen = kanSiOmJusteringen(p, post) ? p.godtarJustering : null;
   return {
     aksepterer,
@@ -423,6 +427,7 @@ export function valgFraSvaret(
   velgesPaaNytt: ReadonlySet<string>
 ): Svarvalg {
   const omVarselet = (hjemmel: Vederlagsvarselhjemmel, gjelder?: string): SvarOmVarselet | null =>
+    !(hjemmel === '34.1.3' && velgesPaaNytt.has(`34.1.3:${gjelder}`)) &&
     !velgesPaaNytt.has(erKravpostvarselhjemmel(hjemmel) ? gjelder! : hjemmel) &&
     standpunktet(
       svar,
@@ -468,7 +473,8 @@ export function valgFraSvaret(
 
 /** Valget for standpunktet til oppgjørsformen i et svar. */
 function formvalget(s: Extract<Standpunkt, { art: 'oppgjoersform' }> | undefined): Formvalg | null {
-  if (!s || s.godkjenner === 'oppgjoersform_avslaatt') return null;
+  if (!s) return null;
+  if (s.godkjenner === 'oppgjoersform_avslaatt') return s.kreverTilbud ? null : 'avslaar';
   return s.godkjenner === s.kravetsForm || s.godkjenner === 'tilbud' ? 'godtar' : s.godkjenner;
 }
 
@@ -511,7 +517,7 @@ export const tomtVarselsvar = (): Varselsvalg => ({
 
 /**
  * Valgene med et ubesvart varsel som innsigelse og en ubesvart justering som godtatt, som i
- * utfyllingen for kravposten (`lagIVederlaget`), så kjernen leser det varselet og justeringen
+ * utfyllingen for kravposten (`vederlagsutkastet`), så kjernen leser det varselet og justeringen
  * gjelder hvis før de er besvart (OV-U32, VS-U4). Standpunktet etter § 34.4 har ikke noe lag
  * (KA-U64), så valgene står.
  */
@@ -682,21 +688,21 @@ export function kunnskapsdatoen(v: Korrigeringsvalg, gjelder: string) {
 
 /** Det TE har valgt og skrevet i skjemaet for byttet av varselet (VS-U146 punkt 11). */
 export interface Byttevalg {
-  /** `valg.varsel` for varselet i lista fra kjernen, eller `null` før TE har valgt. */
-  varsel: string | null;
+  /** ID-ene til de valgte varslene i lista fra kjernen. */
+  varsler: string[];
   /** Kravpostene byttet gjelder. Uten et valg er det alle som bygger på varselet. */
   poster?: string[];
   forklaring: string;
 }
 
 /**
- * Byttet av varselet `fra` til det valgte varselet (VS-U146 punkt 11). Uten et valg er lista tom. `poster` er
+ * Byttet av varselet `fra` til de valgte varslene (VS-U146 punkt 11). Uten et valg er lista tom. `poster` er
  * kravpostene, når byttet gjelder vederlagskravet.
  */
 export function varselbyttet(
   v: Byttevalg,
   fra: string,
-  til: { valg: Tidligerevalg } | null,
+  til: readonly { valg: Tidligerevalg }[],
   poster?: readonly string[]
 ) {
   const utdypning = v.forklaring.trim();
@@ -704,7 +710,7 @@ export function varselbyttet(
     type: 'bytte_av_varsel' as const,
     fra,
     ...(poster ? { poster: [...poster] } : {}),
-    til: til ? [til.valg] : [],
+    til: til.map((v) => v.valg),
     ...(utdypning ? { utdypning } : {}),
   };
 }

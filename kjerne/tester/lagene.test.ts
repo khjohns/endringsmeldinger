@@ -1,17 +1,9 @@
-/**
- * Lagene svaret på forholdet opptok foran vederlaget i brevet (OV-U32, OV-U33): svaret på
- * forholdet i samme brev, ellers svaret på påberopelsesversjonen svaret ble regnet mot som
- * gjaldt før brevet (svaret i #1199). Et svar på forholdet revidert etter brevet endrer ikke det
- * brevet sa; at svaret er subsidiært til forholdet, er en relasjon som leses for seg
- * (vedtaket 05.10, `subsidiaer`). Forventningen i hver sak er linja i det frosne brevet.
- */
-
+/** Grunnene fra forholdet slik de stod da vederlagsbrevet ble sendt (GR-U34, MM-U79). */
+import { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
 import { describe, expect, it } from 'vitest';
 import { minnebane } from './bane.ts';
 import { kjoer, type Forloep } from './kjoerer.ts';
 import type { Handling } from './klient.ts';
-import { plassene } from '../frosset/byggeklosser.ts';
-import { kroner } from '../frosset/tekst.ts';
 import { vederlagssvaret } from '../spor/vederlag/visning.ts';
 import { kravposterI, utregningIVederlaget } from '../spor/vederlag/format.ts';
 
@@ -49,41 +41,38 @@ const revisjon = (resultat: string): Handling => ({
   varslet_i_tide: true,
 });
 
-const SUBSIDIAERT = `Byggherrens standpunkt: subsidiært godkjent med ${kroner(60000)}.`;
-const UTEN_LAG = `Byggherrens standpunkt: godkjent med ${kroner(60000)}.`;
-
-/** Svaret på vederlaget: linja i brevet, svaret på forholdet foran det og postene med lag. */
 async function svaret(steg: Handling[]) {
   const u = await utledning(steg);
   const svar = u.spor.vederlag.svar[0];
   const forholdet = u.spor.forhold.svar.find((g) => g.dokument === svar.dokument);
+  const foran = u.svar[svar.id].forholdssvaret;
   return {
-    linje: svar.beslutningsgrunnlag.linje,
-    foran: u.svar[svar.id].forholdssvaret,
+    grunner: foran ? grunnerFraForholdet(u.svar[foran].svar) : [],
+    foran,
     forste: u.spor.forhold.svar[0].id,
     iBrevet: forholdet?.id ?? null,
-    poster: vederlagssvaret(u, svar).poster.map((p) => [p.lag, p.etikett]),
+    poster: vederlagssvaret(u, svar).poster.map((p) => p.ledd),
   };
 }
 
 describe('svaret på forholdet brevet hadde foran vederlaget (OV-U32, OV-U33)', () => {
   it('forholdet avslått i samme brev: svaret i brevet står foran, og posten subsidiært', async () => {
     const s = await svaret([PAABEROPELSE, VEDERLAG, brevet(forholdet('avslaatt'), vederlaget)]);
-    expect(s.linje).toBe(SUBSIDIAERT);
+    expect(s.grunner).toEqual(['avslaatt']);
     expect(s.foran).toBe(s.iBrevet);
-    expect(s.poster).toEqual([[2, 'subsidiært']]);
+    expect(s.poster).toEqual([[{ foererFram: [], foererIkkeFram: [], beloep: 60000 }]]);
   });
 
-  it('forholdet godkjent og revidert til avslått etter brevet: posten har fortsatt ingen lag', async () => {
+  it('forholdet godkjent og revidert til avslått etter brevet: posten står fortsatt uten vilkår', async () => {
     const s = await svaret([
       PAABEROPELSE,
       VEDERLAG,
       brevet(forholdet('godkjent'), vederlaget),
       revisjon('avslaatt'),
     ]);
-    expect(s.linje).toBe(UTEN_LAG);
+    expect(s.grunner).toEqual([]);
     expect(s.foran).toBe(s.forste);
-    expect(s.poster).toEqual([[1, null]]);
+    expect(s.poster).toEqual([[{ foererFram: [], foererIkkeFram: [], beloep: 60000 }]]);
   });
 
   it('forholdet avslått og revidert til godkjent etter brevet: posten står fortsatt subsidiært', async () => {
@@ -93,12 +82,12 @@ describe('svaret på forholdet brevet hadde foran vederlaget (OV-U32, OV-U33)', 
       brevet(forholdet('avslaatt'), vederlaget),
       revisjon('godkjent'),
     ]);
-    expect(s.linje).toBe(SUBSIDIAERT);
+    expect(s.grunner).toEqual(['avslaatt']);
     expect(s.foran).toBe(s.forste);
-    expect(s.poster).toEqual([[2, 'subsidiært']]);
+    expect(s.poster).toEqual([[{ foererFram: [], foererIkkeFram: [], beloep: 60000 }]]);
   });
 
-  it('vederlaget besvart mens en ny påberopelsesversjon venter på svar: posten har ingen lag, som frysingen ga', async () => {
+  it('vederlaget besvart mens en ny påberopelsesversjon venter på svar: posten står uten vilkår', async () => {
     const s = await svaret([
       PAABEROPELSE,
       VEDERLAG,
@@ -106,9 +95,9 @@ describe('svaret på forholdet brevet hadde foran vederlaget (OV-U32, OV-U33)', 
       { ...PAABEROPELSE, navn: 'K-g2' },
       { handling: 'brev', navn: 'D5', svar: [vederlaget] },
     ]);
-    expect(s.linje).toBe(UTEN_LAG);
+    expect(s.grunner).toEqual([]);
     expect(s.foran).toBeNull();
-    expect(s.poster).toEqual([[1, null]]);
+    expect(s.poster).toEqual([[{ foererFram: [], foererIkkeFram: [], beloep: 60000 }]]);
   });
 
   it('svaret på forholdet i et senere brev er ikke foran svaret på vederlaget', async () => {
@@ -118,30 +107,26 @@ describe('svaret på forholdet brevet hadde foran vederlaget (OV-U32, OV-U33)', 
       brevet(vederlaget),
       { handling: 'brev', navn: 'D4', svar: [forholdet('avslaatt')] },
     ]);
-    expect(s.linje).toBe(UTEN_LAG);
+    expect(s.grunner).toEqual([]);
     expect(s.foran).toBeNull();
-    expect(s.poster).toEqual([[1, null]]);
+    expect(s.poster).toEqual([[{ foererFram: [], foererIkkeFram: [], beloep: 60000 }]]);
   });
 });
 
 describe('plassen til grunnene fra forholdet foran sporet (OV-U32, OV-U33, LV-U4 punkt 4)', () => {
-  it('avslag og påberopt preklusjon etter § 32.2 opptar første og andre lag, posten tredje', async () => {
+  it('innsigelsen etter punkt 32.2 og avslaget gjelder hele svaret uten å endre postens ledd (GR-U34, OV-U155)', async () => {
     const u = await utledning([
       PAABEROPELSE,
       VEDERLAG,
       brevet(forholdet('avslaatt', false), vederlaget),
     ]);
     const svar = u.spor.vederlag.svar[0];
-    expect(svar.beslutningsgrunnlag.linje).toBe(
-      `Byggherrens standpunkt: videre subsidiært godkjent med ${kroner(60000)}.`
-    );
-    const p = plassene(svar, svar.beslutningsgrunnlag.virkninger, 2);
-    expect([p.grunn(0), p.grunn(1)]).toEqual([
-      { lag: 1, etikett: 'prinsipalt' },
-      { lag: 2, etikett: 'subsidiært' },
+    const g = u.svar[u.svar[svar.id].forholdssvaret!].svar;
+    expect(grunnerFraForholdet(g)).toEqual(['prekludert', 'avslaatt']);
+    expect(vederlagssvaret(u, svar).poster.map((p) => p.ledd)).toEqual([
+      [{ foererFram: [], foererIkkeFram: [], beloep: 60000 }],
     ]);
-    const beloep = svar.standpunkter.find((x) => x.art === 'beloep')!;
-    expect(p.standpunkt(beloep.id)).toEqual({ lag: 3, etikett: 'videre subsidiært' });
+    expect(svar.beslutningsgrunnlag).not.toHaveProperty('linje');
   });
 });
 
@@ -187,27 +172,26 @@ describe('svaret på kravet med posten etter § 34.1.3 gjennom klienten (BF-44, 
     // Den lagrede utregningen (OV-U31).
     const ut = utregningIVederlaget(svar.utregning);
     expect([ut.godkjent_beloep, ut.subsidiaert_godkjent_beloep]).toEqual([0, 130000]);
-    // Laget og beløpet per post: begrensningen etter § 34.1.3 står i det subsidiære laget.
+    // OV-U155, VS-U165. Når innsigelsen etter 34.1.2 faller, står 100 000 + 10 000 igjen.
     const poster = vederlagssvaret(u, svar).poster;
-    const iLag2 = poster.map((p) =>
-      p.begrensning?.lag === 2 ? (p.begrensning.beloep ?? 0) : p.lag === 2 ? (p.godkjent ?? 0) : 0
-    );
-    expect(iLag2.reduce((x, y) => x + y, 0)).toBe(110000);
     expect(
-      poster.map((p) => [
-        p.lag,
-        p.godkjent,
-        p.begrensning && [p.begrensning.lag, p.begrensning.beloep],
-      ])
+      poster.map((p) => p.ledd.map((l) => [l.foererIkkeFram, l.beloep ?? l.oppgjoer]))
     ).toEqual([
-      [2, 100000, null],
-      [3, 30000, [2, 10000]],
+      [
+        [[], { form: 'tapt' }],
+        [['34.1.2'], 100000],
+      ],
+      [
+        [[], { form: 'tapt' }],
+        [['34.1.2'], 10000],
+        [['34.1.2', '34.1.3'], 30000],
+      ],
     ]);
-    expect(svar.beslutningsgrunnlag.linje).toBe(
-      'Byggherrens standpunkt: prinsipalt varselet etter punkt\u00a034.1.2 kom for sent, ' +
-        `subsidiært godkjent med ${kroner(100000)} for P1, begrenset etter punkt\u00a0` +
-        `34.1.3 til ${kroner(10000)} for P2, videre subsidiært godkjent med ${kroner(30000)} for P2.`
-    );
+    expect(poster.reduce((sum, p) => sum + p.ledd[1]!.beloep!, 0)).toBe(110000);
+    expect(poster.map((p) => p.ledd.map((l) => l.foererFram))).toEqual([
+      [['34.1.2'], []],
+      [['34.1.2', '34.1.3'], ['34.1.3'], []],
+    ]);
   });
 
   it('et krav med bare den særskilte posten har én kravpost (OV-U152)', async () => {

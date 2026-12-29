@@ -1,6 +1,6 @@
 <!--
   TE bytter et varsel kravposter i vederlagskravet bygger på, i et kort brev uten en ny versjon av kravet
-  (VS-U146 punkt 11). TE velger kravpostene når flere bygger på varselet, og ett av varslene kjernen sier de
+  (VS-U146 punkt 11). TE velger kravpostene når flere bygger på varselet, og ett eller flere av varslene kjernen sier de
   kan bygge på. Rammen er `Kortbrev`, som for påberopelsen (`Varselbytte`). Kjernen lager brevet og avviser
   det den ikke godtar.
 -->
@@ -12,9 +12,9 @@
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Datokontroll from './Datokontroll.svelte';
   import { varselbyttet, type Byttevalg } from './kommandoer';
+  import Knapp from './Knapp.svelte';
   import Kortbrev from './Kortbrev.svelte';
   import Melding from './Melding.svelte';
-  import Valg from './Valg.svelte';
   import { VARSELBREVET, VARSELBYTTE_I_KRAVET, VARSELVALGET } from './tekster';
   import {
     paaberopelsen,
@@ -39,7 +39,7 @@
     /** Varselet som byttes (`bytte_varsel:<id>`). */
     gjelder: string;
     valg: Byttevalg;
-    onbrevkontroll: (k: TilBrevkontrollen) => void;
+    onbrevkontroll: (k: TilBrevkontrollen & { kvittering: string }) => void;
     onforkast: () => void;
   } = $props();
 
@@ -50,7 +50,8 @@
   const poster = $derived(valgte.map((p) => p.id));
   const betegnelser = $derived((valgte.length ? valgte : kravpostene).map((p) => p.betegnelse));
   const varslene = $derived(varsleneIKravbyttet(u, gjelder, poster));
-  const til = $derived(varslene.find((v) => v.valg.varsel === valg.varsel) ?? null);
+  const til = $derived(varslene.filter((v) => valg.varsler.includes(v.valg.varsel)));
+  const valgetErEndret = $derived(til.length !== valg.varsler.length);
   const svaret = $derived(svaretOmDetGamleIKravet(u, til, poster));
   const virkninger = $derived([
     VARSELBYTTE_I_KRAVET.utfallet,
@@ -67,11 +68,13 @@
   const mangel = $derived(
     !poster.length
       ? VARSELBYTTE_I_KRAVET.manglerPost
-      : til
-        ? null
-        : varslene.length
-          ? VARSELBYTTE_I_KRAVET.mangler(betegnelser)
-          : VARSELBYTTE_I_KRAVET.ingen(betegnelser)
+      : valgetErEndret
+        ? VARSELBYTTE_I_KRAVET.endret
+        : til.length
+          ? null
+          : varslene.length
+            ? VARSELBYTTE_I_KRAVET.mangler(betegnelser)
+            : VARSELBYTTE_I_KRAVET.ingen(betegnelser)
   );
 </script>
 
@@ -89,12 +92,19 @@
   {virkninger}
   iBrevkontrollen={virkninger}
   {mangel}
-  linjer={til
-    ? [VARSELBYTTE_I_KRAVET.linjeNy(til.ref), VARSELBYTTE_I_KRAVET.linjeTidligere(det.varselet)]
+  linjer={til.length
+    ? [
+        ...til.map((v) => VARSELBYTTE_I_KRAVET.linjeNy(v.ref)),
+        VARSELBYTTE_I_KRAVET.linjeTidligere(det.varselet),
+      ]
     : []}
   kommando={varselbyttet(valg, gjelder, til, poster)}
   bind:forklaring={valg.forklaring}
-  {onbrevkontroll}
+  onbrevkontroll={(k) =>
+    onbrevkontroll({
+      ...k,
+      kvittering: VARSELBYTTE_I_KRAVET.kvittering(til.map((v) => v.ref)),
+    })}
   {onforkast}
 >
   {#snippet felt(id, feil)}
@@ -114,9 +124,14 @@
           feil={poster.length ? null : feil}
         />
       {/if}
-      {#if varslene.length}
-        <Valg
-          navn={`${id}-varsel`}
+      {#if poster.length && valgetErEndret}
+        <Melding art="feil">{VARSELBYTTE_I_KRAVET.endret}</Melding>
+        <Knapp variant="lenke" onclick={() => (valg.varsler = [])}
+          >{VARSELBYTTE_I_KRAVET.velgPaaNytt}</Knapp
+        >
+      {:else if varslene.length}
+        <Avkrysninger
+          id={`${id}-varsel`}
           spoersmaal={VARSELBYTTE_I_KRAVET.spoersmaal(betegnelser)}
           hjelp={VARSELBYTTE_I_KRAVET.hjelp(kravet)}
           valg={varslene.map((v) => ({
@@ -125,13 +140,20 @@
             forklaring: VARSELVALGET.sted(v.ref.brev, v).join(' · '),
           }))}
           stablet
-          bind:verdi={valg.varsel}
+          erValgt={(x) => valg.varsler.includes(x)}
+          onendre={(x, paa) =>
+            (valg.varsler = paa ? [...valg.varsler, x] : valg.varsler.filter((y) => y !== x))}
           {feil}
         />
       {:else if poster.length}
         <Melding art="info" levende={false}>{VARSELBYTTE_I_KRAVET.ingen(betegnelser)}</Melding>
       {/if}
-      <Datokontroll tekst={til ? datokontrollen([til.dato], sisteDatoopplysning(u)) : null} />
+      <Datokontroll
+        tekst={datokontrollen(
+          til.map((v) => v.dato),
+          sisteDatoopplysning(u)
+        )}
+      />
     </div>
   {/snippet}
 </Kortbrev>

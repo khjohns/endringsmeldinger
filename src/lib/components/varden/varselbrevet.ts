@@ -159,12 +159,14 @@ export function virkningeneAvBrevet(
 /** Brevet med svaret som gjelder det gamle varselet når varselet byttes for `poster` i vederlagskravet. */
 export function svaretOmDetGamleIKravet(
   u: Utledning,
-  til: Pick<ValgbartIVederlaget, 'valg'> | null,
+  til: readonly Pick<ValgbartIVederlaget, 'valg'>[],
   poster: readonly string[]
 ): Brevref | null {
   const { gjeldendeSvar } = u.spor.vederlag;
   return gjeldendeSvar &&
-    svaretGjelderEtAnnetVarsel(u, gjeldendeSvar, til?.valg.varsel ?? null, poster)
+    (til.length ? til.map((v) => v.valg.varsel) : [null]).some((id) =>
+      svaretGjelderEtAnnetVarsel(u, gjeldendeSvar, id, poster)
+    )
     ? brevet(u, gjeldendeSvar.dokument)
     : null;
 }

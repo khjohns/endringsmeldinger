@@ -421,7 +421,7 @@ describe('innsigelsen etter § 34.3.3 når kravposten får en oppgjørsform som 
     expect(utfallet(s)).toEqual([['34.3.3', brev, 'ta_stilling']]);
   });
 
-  it('gjør byggherren den gjeldende igjen, sier brevet når den først ble gitt (VS-U146 punkt 13)', () => {
+  it('uten det gamle varselet omtales den tidligere innsigelsen separat (VS-U146 punkt 13)', () => {
     const { s, id } = etterNy({ oppgjoersform: 'enhetspriser' });
     const v = {
       kravposter: [
@@ -438,8 +438,22 @@ describe('innsigelsen etter § 34.3.3 når kravposten får en oppgjørsform som 
     const krav = gjeldende(s);
     const resultat = regnUtSvar('vederlag', v, { krav, paaberopelse }, KJERNE.regler) as Data;
     const rad = s.send('BH', { type: 'brev', svar: [svar('vederlag', krav.id, v, resultat)] });
-    expect(laast(rad).join(' ')).toContain(
-      'Byggherren gjør gjeldende at varselet kom for sent, jf. innsigelsen i brev 4 av 5. oktober 2026,'
+    const tekst = laast(rad).join(' ');
+    expect(tekst).toContain(
+      'Byggherren gjør gjeldende at varselet kom for sent og at totalentreprenøren derfor bare har krav på slik justering av enhetsprisen som byggherren måtte forstå at forholdet ville føre til.'
+    );
+    expect(tekst).toContain(
+      'Innsigelsen i brev 4 av 5. oktober 2026 gjaldt varselet om «Arbeid 1» i brev 2 av 3. oktober 2026.'
+    );
+    expect(tekst).not.toContain('jf. innsigelsen');
+    expect(s.u().spor.vederlag.gjeldendeSvar!.standpunkter).toContainEqual(
+      expect.objectContaining({
+        hjemmel: '34.3.3',
+        alleVarslene: [],
+        foerstGitt: [
+          expect.objectContaining({ post: id, hendelse: rad.event_id, dato: '2026-10-07' }),
+        ],
+      })
     );
   });
 });
@@ -569,8 +583,7 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
         );
         for (const id of new Set([...kjernen.keys(), ...vedtakene.keys()])) {
           const [k, v] = [kjernen.get(id), vedtakene.get(id)];
-          const likt = k?.brev === v?.brev || (k && v?.uklarDato);
-          if (likt && !!k?.maaTaStilling === !!v?.maaTaStilling) continue;
+          if (k?.brev === v?.brev && !!k?.maaTaStilling === !!v?.maaTaStilling) continue;
           const utfall = utfallet(k, v);
           const klasse = `§ ${hjemmel}: ${utfall}` as const;
           if (avvikIForloepet.has(klasse)) continue;

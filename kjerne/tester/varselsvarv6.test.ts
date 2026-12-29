@@ -16,7 +16,8 @@ import { enighetensVirkning } from '../utledning/predikater.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { akseptfristen, sakslinjen } from '../utledning/visning.ts';
 import { rapporten } from '../utledning/rapport.ts';
-import { lagForUtkastet, lagForVarselsvaret } from '../kommandoer/lag.ts';
+import { vederlagsutkastet } from '../spor/vederlag/kommando.ts';
+import { lagForUtkastet, spoersmaalIVarselsvaret } from '../kommandoer/lag.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { svaretSomKanGodtas } from '../utledning/gjeldende.ts';
 
@@ -100,7 +101,7 @@ describe.each(['frist', 'vederlag'] as const)('svar for seg i %s (VS-U146 punkt 
     };
     sjekk(false, false, null);
     const utkast = (svaret(id).svar as Data[])[0] as unknown as Svarutkast;
-    expect(lagForVarselsvaret(utkast, { id, hjemmel }, s.u()).ugyldig).toEqual([]);
+    expect(spoersmaalIVarselsvaret(utkast, { id, hjemmel }, s.u()).ugyldig).toEqual([]);
     const varselbrev = s.send('BH', svaret(id));
     expect(laast(varselbrev).join(' ')).toContain(hjemmel);
     sjekk(false, false, null);
@@ -133,9 +134,13 @@ describe.each(['frist', 'vederlag'] as const)('svar for seg i %s (VS-U146 punkt 
             { P1: { aksepterer: true, vurdering: 'delvis', godkjent_beloep: 60 } },
             { hovedkrav_varslet_i_tide: true }
           );
-    expect(lagForUtkastet(fullt as unknown as Svarutkast, s.u(), KJERNE.regler).ugyldig).toEqual(
-      []
-    );
+    expect(
+      (spor === 'frist' ? lagForUtkastet : vederlagsutkastet)(
+        fullt as unknown as Svarutkast,
+        s.u(),
+        KJERNE.regler
+      ).ugyldig
+    ).toEqual([]);
     const kravsvar = s.send('BH', {
       type: 'brev',
       svar: [{ ...fullt, akseptfrist: '2026-10-26' }],

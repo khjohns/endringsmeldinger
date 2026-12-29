@@ -1,4 +1,4 @@
-import { kjenteVarslerISpor, type VarselMedSted } from '../format/varselendringer.ts';
+import { varseloppslag, type VarselMedSted } from '../format/varselendringer.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import {
   brukteVarsler,
@@ -20,6 +20,7 @@ import { registrertDato } from '../format/leser.ts';
 import { stedet } from '../spor/forhold/format.ts';
 import {
   brevene,
+  kildeIDokument,
   varseletIBrevet,
   varsleneEtterDato,
   varsleneISaken,
@@ -41,9 +42,8 @@ export function valgtVarsel(
   const brukt = [...varsleneISaken(u).values()]
     .map((k) => k.varsel)
     .find((v) => v.id === id || v.henvisning.element === id);
-  const dokumentet =
-    'dokument' in valg ? u.dokumentene.find((d) => d.id === valg.dokument) : undefined;
-  if (brukt && 'dokument' in valg && !varseletIDokumentet(brukt, dokumentet))
+  const kilde = 'dokument' in valg ? kildeIDokument(u, valg, brukt?.henvisning.element) : null;
+  if (brukt && 'dokument' in valg && !varseletIDokumentet(brukt, kilde?.dokument))
     return IKKE_I_DOKUMENTET;
   if (brukt)
     return 'dokument' in valg && valg.dato !== brukt.henvisning.dato
@@ -61,9 +61,9 @@ export function valgtVarsel(
       'UKJENT_VARSEL',
       'Påberopelsen viser til noe som ikke er et varsel eller et krav fra totalentreprenøren i et tidligere brev i saken.'
     );
-  const punktet = dokumentet?.innhold.find((p) => p.varsel_id === valg.varsel);
-  if (punktet?.avsender !== 'TE') return IKKE_I_DOKUMENTET;
-  if (dokumentet!.rettetAv !== null)
+  if (!kilde) return IKKE_I_DOKUMENTET;
+  const { punkt: punktet, dokument } = kilde;
+  if (dokument.rettetAv !== null)
     return avvis('REGISTRERINGEN_ER_RETTET', 'Dokumentet er rettet. Vis til det siste.');
   const etter322 = punktet.hjemmel === '32.2';
   return {
@@ -101,8 +101,7 @@ const vederlagspostene = (u: Utledning, fra: string) => {
   const krav = u.spor.vederlag.gjeldendeKrav;
   return krav ? kravposterI(krav).filter((p) => p.varsler?.some((v) => v.id === fra)) : [];
 };
-export const kjentVarsel = (u: Utledning, id: string) =>
-  varsleneISaken(u).get(id) ?? kjenteVarslerISpor(brevene(u), true).get(id);
+export const kjentVarsel = (u: Utledning, id: string) => varseloppslag(brevene(u)).kjente.get(id);
 export function byttet(fra: string, u: Utledning): Avvisning | null {
   return vederlagspostene(u, fra).length ||
     varsleneEtterDato(u, u.spor.forhold.gjeldendeKrav).some((v) => v.id === fra)

@@ -6,7 +6,7 @@ import {
   kravenesOmtale,
   skillet,
 } from '../../frosset/ordlyd.ts';
-import type { Blankettledd, Kravspor, MenerOmVarselet, Standpunkt } from '../../typer.ts';
+import type { Blankettledd, Kravspor, MenerOmVarselet } from '../../typer.ts';
 import type { Forholdsgruppe, Forholdstilfelle } from './tekst.ts';
 
 /**
@@ -75,16 +75,6 @@ export const FORHOLDSSTANDPUNKTETS_ORDLYD = {
 >;
 
 export { VARSELENDRINGENES_ORDLYD } from '../../frosset/ordlyd.ts';
-
-/** Svaret på forholdet med ordene i brevet (#628). */
-export const SVARET_PAA_PAABEROPELSEN: Record<
-  Extract<Standpunkt, { art: 'forhold' }>['resultat'],
-  string
-> = {
-  godkjent: 'godkjent',
-  avslaatt: 'avslått',
-  paalegg_frafalt: 'pålegget frafalt (punkt 32.3 første ledd c)',
-};
 
 /** Innsigelsen etter punkt 32.2 der brevet viser til den (VS-U146 punkt 14). */
 const INNSIGELSEN: Record<MenerOmVarselet, string> = {
@@ -167,8 +157,7 @@ export const FORHOLDET_I_BLANKETTEN = {
     ...brevene.flatMap((brevet, i): Setning => [skillet(i, brevene.length), brevet]),
   ],
   /**
-   * `foer` er brevet innsigelsen først ble gjort i, med det den da gikk ut på, og `annetVarsel` når den
-   * da ikke gjaldt det samme varselet (VS-U146 punkt 13). `om` er `null` uten et varsel å vise til.
+   * `foer` er brevet innsigelsen først ble gjort i, med det den da gikk ut på, jf. VS-U146 punkt 13. `om` er `null` uten et varsel å vise til.
    */
   innsigelsen: (
     mener: MenerOmVarselet,
@@ -176,27 +165,35 @@ export const FORHOLDET_I_BLANKETTEN = {
     foer: {
       brevet: Blankettledd;
       mente: MenerOmVarselet;
-      annetVarsel: { om: Setning | null } | null;
     } | null
   ): Setning => [
     'Byggherren gjør gjeldende at ',
     ...feiletVedVarselet(mener, om),
     ...(foer === null ? [] : [', jf. innsigelsen i ', foer.brevet]),
-    ...(foer?.annetVarsel
-      ? [' om at ', ...feiletVedVarselet(foer.mente, foer.annetVarsel.om)]
-      : foer && foer.mente !== mener
-        ? [` om at varselet ${FEILET_VED_VARSELET[foer.mente]}`]
-        : []),
+    ...(foer && foer.mente !== mener ? [` om at varselet ${FEILET_VED_VARSELET[foer.mente]}`] : []),
     '.',
+  ],
+  tidligereInnsigelse: (
+    om: Setning | null,
+    kilde: Blankettledd,
+    mente: MenerOmVarselet
+  ): Setning => [
+    'Byggherren gjorde først gjeldende i ',
+    kilde,
+    ' at ',
+    ...(om ?? ['varselet etter punkt 32.2']),
+    ` ${FEILET_VED_VARSELET[mente]}.`,
   ],
   /** `mente` er alt byggherren har ment i innsigelsen de gir opp. */
   girOppInnsigelsen: (
     mente: MenerOmVarselet,
     om: Setning | null,
-    brevet: Blankettledd
+    brevet: Blankettledd,
+    flere: boolean
   ): Setning => [
     'Byggherren gir opp innsigelsen i ',
     brevet,
+    ...(flere && om && mente !== 'for_sent' ? [' mot ', ...om] : []),
     ' og gjør ikke gjeldende at ',
     ...(mente === 'for_sent_og_mangler'
       ? ['varselet etter punkt 32.2 mangler eller kom for sent']
@@ -245,10 +242,14 @@ export const FORHOLDET_I_BLANKETTEN = {
     ` påberopte totalentreprenøren ${navn.toLowerCase()}.`,
   ],
   /** Det byggherren sa om forholdet i et tidligere brev, i preteritum med kilden (BL-19, MM-U50). */
-  svarteTidligere: (brevet: Blankettledd, handling: Tidligerehandling): Setning => [
+  svarteTidligere: (
+    brevet: Blankettledd,
+    handling: Tidligerehandling,
+    betinget = false
+  ): Setning => [
     'I ',
     brevet,
-    ` ${TIDLIGEREHANDLINGENE[handling]}.`,
+    ` ${TIDLIGEREHANDLINGENE[handling]}${betinget ? ' dersom innsigelsen ikke fører frem' : ''}.`,
   ],
   avslaar: (kravene: readonly string[]) => `Byggherren avslår ${kravenesOmtale(kravene)}.`,
   avslaarDerfor: (kravene: readonly string[]) =>

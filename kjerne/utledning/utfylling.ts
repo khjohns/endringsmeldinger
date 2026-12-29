@@ -1,9 +1,10 @@
 /**
  * Det som fylles inn i sporene etter at relasjonene er lest: gjeldende krav og svar,
- * svarberegningene, datoopplysningene, kunnskapsdatoene, svarene på forholdet, enighetene og
+ * svarberegningene, datoopplysningene, svarene på forholdet, enighetene og
  * det subsidiære.
  */
 
+import { virkningeneISvaret } from '../frosset/byggeklosser.ts';
 import { enighetsgrunnlag } from '../frosset/standpunkt.ts';
 import type { ForesporselOgSvar } from '../spor/frist/frysing.ts';
 import {
@@ -23,7 +24,6 @@ import { kontrollerI } from './kontroller.ts';
 import type {
   Datoopplysning,
   Enighet,
-  Kunnskapsopplysning,
   LestVarsel,
   Sporutledning,
   Svarberegning,
@@ -84,7 +84,7 @@ export function svarberegninger(alleSvar: Map<string, Svar>): Record<string, Sva
   for (const s of alleSvar.values()) {
     svar[s.id] = {
       svar: s,
-      virkninger: s.beslutningsgrunnlag.virkninger,
+      ...(s.spor !== 'vederlag' && { virkninger: virkningeneISvaret(s) }),
       datoopplysning: null,
       varselendringer: [],
       kunnskapsdato: null,
@@ -107,19 +107,6 @@ export function settDatoopplysningene(
     if (kontrollerI(b.svar.spor).leserDatoen)
       b.datoopplysning =
         datoopplysninger.filter((o) => versjonen(o.id) < versjonen(b.svar.id)).at(-1)?.id ?? null;
-}
-
-/** U-8 i BF-48 (VS-U86 punkt 15): TEs siste opplysning om kunnskapsdatoen da svaret i vederlaget ble sendt. */
-export function settKunnskapsdatoene(
-  svar: Record<string, Svarberegning>,
-  kunnskapsdatoer: readonly Kunnskapsopplysning[],
-  versjonen: (id: string) => number
-): void {
-  for (const b of Object.values(svar))
-    if (b.svar.spor === 'vederlag')
-      b.kunnskapsdato =
-        kunnskapsdatoer.filter((o) => o.blirSiste && versjonen(o.id) < versjonen(b.svar.id)).at(-1)
-          ?.id ?? null;
 }
 
 /**
@@ -199,8 +186,6 @@ export function settSubsidiaer(
     const rekken = krav ? forholdet.krav.filter((p) => !faltBortFoer(p, krav.id)) : [];
     const fra = svaret ? rekken.findIndex((p) => p.id === svaret.paaberopelse) : -1;
     const kilde = sisteSvaret(rekken.slice(fra), forholdet.svar);
-    spor[n].subsidiaer = kilde
-      ? grunnerFraForholdet(svar[kilde.id].svar, svar[kilde.id].svar.beslutningsgrunnlag)
-      : [];
+    spor[n].subsidiaer = kilde ? grunnerFraForholdet(svar[kilde.id].svar) : [];
   }
 }

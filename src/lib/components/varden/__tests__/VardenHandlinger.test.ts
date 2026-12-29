@@ -37,8 +37,7 @@ describe('Varden med brukerforløpet BF-01', () => {
       await screen.findByRole('heading', { name: BF.tittel, level: 1 });
       // Handlingene kjernen gir vederlagssporet (`tilbudte` i `kjerne/kommandoer/handlinger.ts`).
       const tilbudt = kjernesak!.tilbudte
-        // Varslene etter punkt 34.1.2 hører til vederlaget (VS-U164).
-        .filter((h) => h.spor === 'vederlag' || h.type === 'vise_til_varsel')
+        .filter((h) => h.spor === 'vederlag')
         .map((h) => h.noekkel);
       const iVarden = [...document.querySelectorAll('[data-handling]')].map(
         (e) => e.getAttribute('data-handling')!

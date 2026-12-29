@@ -1,12 +1,12 @@
 /**
- * Svarskjemaet for vederlaget og kommandoen (#3560): det `lagIVederlaget` spør om og godtar, er det kommandoen
+ * Svarskjemaet for vederlaget og kommandoen (#3560): det `vederlagsutkastet` spør om og godtar, er det kommandoen
  * tar imot, for mange utkast. Utkastene er trukket med et fast frø.
  */
 
 import { describe, expect, it } from 'vitest';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
-import { type LagIVederlaget, lagIVederlaget } from '../spor/vederlag/kommando.ts';
+import { type Vederlagsutkast, vederlagsutkastet } from '../spor/vederlag/kommando.ts';
 import { KJERNE } from '../versjon.ts';
 import {
   type Data,
@@ -111,8 +111,8 @@ const somSvar = (s: Sak, { hele, poster }: Utkast) =>
     ),
     utenTomme(hele)
   );
-const lagene = (s: Sak, x: Utkast): LagIVederlaget =>
-  lagIVederlaget(somSvar(s, x) as unknown as Svarutkast, s.u(), KJERNE.regler);
+const lagene = (s: Sak, x: Utkast): Vederlagsutkast =>
+  vederlagsutkastet(somSvar(s, x) as unknown as Svarutkast, s.u(), KJERNE.regler);
 const godtas = (s: Sak, x: Utkast): boolean => {
   const regel = s.avvist('BH', { type: 'brev', svar: [somSvar(s, x)] });
   expect([null, 'UGYLDIG_VURDERING']).toContain(regel);
@@ -120,7 +120,7 @@ const godtas = (s: Sak, x: Utkast): boolean => {
 };
 
 /** Spørsmålene som `P1.felt`, og bare `felt` for hele kravet. */
-function navnene(s: Sak, liste: LagIVederlaget['stilt'] | undefined): string[] {
+function navnene(s: Sak, liste: Vederlagsutkast['stilt'] | undefined): string[] {
   const poster = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
   return (liste ?? []).map(({ spoersmaal, gjelder }) =>
     gjelder ? `${poster.find((p) => p.id === gjelder)!.betegnelse}.${spoersmaal}` : spoersmaal

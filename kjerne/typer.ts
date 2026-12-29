@@ -195,10 +195,13 @@ export type Standpunkt =
       hjemmel: Hjemmel;
       iTide: boolean;
       begrenset?: number;
-      /** Hva innsigelsen etter § 32.2 går ut på, når byggherren har en (VS-U146 punkt 14). */
+      /** Hva innsigelsen i forholdet eller vederlaget går ut på, når byggherren har en (VS-U146 punkt 14). */
       mener?: MenerOmVarselet;
-      /** Varslene i kravposten innsigelsen gjelder, når byggherren sier hvilke (VS-U146 punkt 15). */
+      /** Byggherren pekte selv ut varslene for kravposten (VS-U146 punkt 15). */
       motVarslene?: string[];
+      foerstGitt?: FoerstGitt[];
+      /** Ved samlet svar fryses alle varslene. Tom liste bare når posten ikke har noe slikt varsel (VS-U167). */
+      alleVarslene?: string[];
     }
   /**
    * § 33.6.2 annet ledd, VS-U95: byggherren gjør gjeldende at TEs begrunnelse `gjelder` ikke er et
@@ -218,6 +221,7 @@ export type Standpunkt =
       art: 'beloep';
       resultat: Vederlagsresultat;
       godkjent?: number;
+      rekkefolge?: Vederlagsvilkaar[];
       hvisForSent?: number | 'gjelder_ikke';
       staarIgjen?: string;
       /** Byggherren mener at posten skal bli 0 kr, og avslår ikke kravet (EO-U73 ledd 2). */
@@ -291,6 +295,19 @@ export const erStandpunktTilVarsel = (
   p: Standpunkt
 ): p is Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }> =>
   p.art === 'rettidighet' || p.art === 'spesifisering';
+
+/** VS-U146 punkt 13. Ett sted per varsel, også når standpunktet er samlet. */
+export interface FoerstGitt {
+  post?: string;
+  varsel?: string;
+  hendelse: string;
+  element: string;
+  dato: string;
+}
+
+export type OppgittInnsigelse = Omit<FoerstGitt, 'dato'> & {
+  hjemmel: string;
+};
 
 export type Standpunktsart = Standpunkt['art'];
 
@@ -676,22 +693,23 @@ export type Formutfall =
     }
   | { form: 'avslaatt' | 'tapt' | 'ikke_sagt'; staar_igjen?: string };
 
-/** Ett lag i raden for en post i utregningen. Uten `beloep` når tilbudet ikke er akseptert (KA-U72). */
-export interface Utregningslag {
-  lag: number;
-  beloep?: number;
-  oppgjoer?: Formutfall;
-}
+/** VS-U158, VS-U160: «annen» gjelder oppgjørsformen, «avslag» gjelder justeringen av enhetsprisene. */
+export const VEDERLAGSVILKAAR = ['34.1.2', '34.1.3', '34.3.3', 'annen', 'avslag'] as const;
+export type Vederlagsvilkaar = (typeof VEDERLAGSVILKAAR)[number];
 
-/**
- * Raden for kravposten `gjelder` i utregningen, med ett element per lag (OV-U31, KA-U57 (e)).
- */
+/** VS-U165, OV-U155: vilkårene foran leddet faller bort, resten fører fram. */
+export type Vederlagsledd<T = number> = {
+  foererFram: Vederlagsvilkaar[];
+  foererIkkeFram: Vederlagsvilkaar[];
+} & ({ beloep: T; oppgjoer?: never } | { oppgjoer: Formutfall; beloep?: never });
+
+/** Det byggherren godkjenner for kravposten under hvert vilkår (OV-U155). */
 export interface Utregningsrad {
+  ledd: Vederlagsledd[];
   gjelder: string;
-  lag: Utregningslag[];
 }
 
-/** Utregningen i et svar på vederlaget, etter `UTREGNINGSSKJEMA.vederlag` i `format/format.ts`. */
+/** Utregningen som kjernen utleder av svaret på vederlaget (MM-U79). */
 export interface Vederlagsutregning {
   resultat: Vederlagsresultat;
   godkjent_beloep: number;
@@ -1140,18 +1158,18 @@ export interface Standpunktsvirkning {
 }
 
 /**
- * Utledningen frosset da brevet ble sendt (2.2, MM-U9, MM-U11 (opphevet av MM-U50)): virkningen hvert
- * standpunkt hadde, og om svaret godkjenner hele kravet. Det er også innholdet
- * i en enighet om svaret (KA-U10 (opphevet av MM-U50)). Utfallet og vilkåret lagres ikke, men
- * utledes av standpunktene.
+ * Det som gjelder ved sending (MM-U9, MM-U79). Fristen har beslutningslinje
+ * og virkninger. Forholdet gir lag til fristen. Vederlaget leses av standpunktene.
  */
 export interface Beslutningsgrunnlag {
   regelversjon: number;
-  virkninger: Standpunktsvirkning[];
-  linje: string;
+  virkninger?: Standpunktsvirkning[];
+  linje?: string;
   /** Svaret godkjenner hele kravet, så partene er enige uten aksept (GR-U7, GR-U10). */
   sammenfall: boolean;
   godkjenner_hele_kravet?: boolean;
+  /** MM-U79: måtte byggherren svare på punkt 34.1.2 da vederlagssvaret ble sendt? */
+  svarplikt_3412?: boolean;
   maa_godtas_paa_nytt?: true;
   /**
    * GR-U12: appens vurdering av om § 32.2 gjaldt, etter reglene og
@@ -1159,12 +1177,6 @@ export interface Beslutningsgrunnlag {
    * Bare i et svar på forholdet.
    */
   varslingsplikt?: boolean;
-  /**
-   * MM-U69: byggherrens innsigelser fra svarene før som svaret ble lest med, fordi svaret ikke sier
-   * noe om varselet (VS-U81). Tom når
-   * svaret ikke ble lest med noen.
-   */
-  innsigelser_lest_med: { gjelder: string; hjemmel: Innsigelseshjemmel }[];
 }
 
 export interface Utfall {
@@ -1187,7 +1199,7 @@ export interface Enighetsgrunnlag {
   svar: string;
   kilde: 'aksept' | 'sammenfall';
   regelversjon: number;
-  virkninger: Standpunktsvirkning[];
+  virkninger?: Standpunktsvirkning[];
   utfall: Utfall;
   /** Vilkåret for at enigheten får virkning: forholdet er avklart (GR-U7). Ingen for forholdet. */
   vilkaar: 'forhold_avklart' | null;

@@ -150,14 +150,27 @@
     {
       "id": "te-har-mottatt-svaret",
       "etter": 4,
-      "beskrivelse": "BH har sendt svaret: byggherren har ikke risikoen for forholdet, punkt 34.1.2 påberopt, videre subsidiært 60 000 kr.",
+      "beskrivelse": "BH har avslått forholdet og påberopt punkt 34.1.2. BH godkjenner 60 000 kr hvis verken avslaget eller innsigelsen fører fram.",
       "kontrollsett": [
         {
           "sett": "te_har_mottatt_svar",
           "med": {
             "spor": "vederlag",
             "svar": "S-v1",
-            "standpunkt": "Byggherrens standpunkt: subsidiært varselet etter punkt 34.1.2 kom for sent, videre subsidiært godkjent med 60 000 kr."
+            "grunner": ["avslaatt"],
+            "poster": [
+              {
+                "gjelder": "K-v1#P1",
+                "innsigelser": [
+                  { "hjemmel": "34.1.2", "gjelder": "K-v1", "mener": "for_sent" }
+                ],
+                "godtatt": { "beloep": 0 },
+                "ledd": [
+                  { "foererFram": ["34.1.2"], "foererIkkeFram": [], "oppgjoer": { "form": "tapt" } },
+                  { "foererFram": [], "foererIkkeFram": ["34.1.2"], "beloep": 60000 }
+                ]
+              }
+            ]
           }
         }
       ],
@@ -178,15 +191,13 @@
         {
           "rolle": "mal",
           "kilde": [
-            "OV-U32",
-            "OV-U33"
+            "MM-U79",
+            "VS-U146",
+            "VS-U165"
           ],
           "forventet": {
-            "virkning.S-v1.rettidighet": 1,
-            "virkning.S-v1.beloep": 2,
-            "subsidiaer_aarsaker.vederlag": [
-              "avslaatt"
-            ]
+            "standpunkt.S-v1.rettidighet.gjelder": "K-v1",
+            "standpunkt.S-v1.beloep.rekkefolge": ["34.1.2"]
           }
         }
       ],
@@ -239,6 +250,11 @@
       "dato": "2026-11-18",
       "forhold": "#2183, punkt 6 (G-2 og G-5)",
       "hva": "Forutsetningen om sent varsel angir punktet med felles ordlyd. Avslaget under «Gjelder hvis» åpner siden for forholdet; valgene i svarutkastet beholdes ved retur."
+    },
+    {
+      "dato": "2026-12-28",
+      "forhold": "#3631, MM-U79, OV-U155",
+      "hva": "Kontrollerer avslaget på forholdet som eget vilkår og tap eller 60 000 kr etter innsigelsen om varselet i punkt 34.1.2."
     }
   ]
 }

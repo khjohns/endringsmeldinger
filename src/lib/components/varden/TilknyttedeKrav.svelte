@@ -28,6 +28,7 @@
     BETEGNELSE,
     DOKUMENTENE,
     FORHOLDET,
+    VEDERLAGET,
     FRISTEN,
     SPORNAVN,
     brevref,
@@ -83,21 +84,23 @@
   );
   // Hvorfor svaret er, eller blir, subsidiært til forholdet. Et trukket krav og et spor uten krav
   // har ikke noe vilkår.
-  const vilkaaret = (k: (typeof kravene)[number]): string | null =>
-    !k.grunner.length || k.trukket || k.faltBort || k.tomt
-      ? null
-      : k.svaret
-        ? FORHOLDET.gjelderHvis(k.grunner)
-        : forholdssvaret && FORHOLDET.blirSubsidiaert(forholdssvaret.brev);
+  function vilkaaret(k: (typeof kravene)[number]): string | null {
+    if (k.trukket || k.faltBort || k.tomt) return null;
+    if (!k.grunner.length)
+      return k.spor === 'vederlag' && k.svaret && !u.forholdAvklart ? VEDERLAGET.betinget : null;
+    return k.svaret
+      ? FORHOLDET.gjelderHvis(k.grunner)
+      : forholdssvaret && FORHOLDET.blirSubsidiaert(forholdssvaret.brev);
+  }
   const tall = (spor: Spor, n: number | null) =>
     n === null ? FRISTEN.ikkeOppgitt : spor === 'frist' ? dager(n) : kroner(n);
   /**
    * Et lag etter det første heter etter vilkåret i kortform, som på siden for kravet (D1 A). Uten
    * et vilkår i sporet står etiketten for laget, så raden ikke leses som et annet svar.
    */
-  const lagnavn = (spor: Spor, l: Lagraden): string =>
+  const lagnavn = (l: Lagraden): string =>
     l.vilkaar.length
-      ? FRISTEN.radnavn(l.vilkaar, l.heller, spor === 'vederlag')
+      ? FRISTEN.radnavn(l.vilkaar, l.heller)
       : (l.etikett ?? FRISTEN.radnavn([], false));
 
   interface Rad {
@@ -112,9 +115,23 @@
    * vilkåret. Med flere frister står lagene for alle fristene først, og så hver frist (KA-U74).
    */
   function svarradene(k: TilknyttetKrav): { hode: string | null; rader: Rad[] } {
+    if (k.spor === 'vederlag') {
+      const { godkjent, vilkaar, betingetAntall, vilkaarForAntallet } = k.svaret!;
+      const rader: Rad[] = [];
+      const verdi = godkjent === null ? null : kroner(godkjent);
+      if (vilkaar.length)
+        rader.push({ navn: VEDERLAGET.vilkaarVedSummen(vilkaar), verdi, under: true });
+      if (betingetAntall)
+        rader.push({
+          navn: VEDERLAGET.lagetVilkaar(vilkaarForAntallet),
+          verdi: FORHOLDET.utenFastBeloep(betingetAntall),
+          under: true,
+        });
+      return { hode: vilkaar.length ? null : verdi, rader };
+    }
     const s = k.svaret!;
     const rad = (l: Lagraden, under = true): Rad => ({
-      navn: lagnavn(k.spor, l),
+      navn: lagnavn(l),
       verdi: tall(k.spor, l.tall),
       under,
     });
@@ -206,7 +223,7 @@
                   <p class="delhode">
                     <span class="part">{FORHOLDET.krevd}</span>
                     <span class="brev">{brevref(k.krevd.brev)}</span>
-                    {#if !k.frister.length}<span class="verdi"
+                    {#if k.spor === 'vederlag' || !k.frister.length}<span class="verdi"
                         >{#if k.krevd.tall !== null}<span class="num"
                             >{tall(k.spor, k.krevd.tall)}</span
                           >{#if k.krevd.utenFast}{@render utenFast(
@@ -215,27 +232,29 @@
                       >{/if}
                   </p>
                   <!-- KA-U74: dagene står per frist og legges ikke sammen. -->
-                  {@render radene(
-                    k.frister.map((f) => ({
-                      navn: FRISTEN.fristnavn(f),
-                      verdi: dager(f.krevd),
-                      under: false,
-                    }))
-                  )}
+                  {#if k.spor === 'frist'}{@render radene(
+                      k.frister.map((f) => ({
+                        navn: FRISTEN.fristnavn(f),
+                        verdi: dager(f.krevd),
+                        under: false,
+                      }))
+                    )}{/if}
                 </div>
               {/if}
               {#if !k.tomt}<div class="del">
                   {#if k.svaret}
                     {@const s = svarradene(k)}
+                    {@const antall = k.spor === 'vederlag' ? k.svaret.ubetingetAntall : 0}
                     <p class="delhode">
                       <span class="part">{FORHOLDET.byggherren}</span>
                       <span class="brev">{brevref(k.svaret.brev)}</span>
-                      {#if s.hode || (!k.frister.length && !k.svaret.lagene.length && k.svaret.utenFast)}<span
-                          class="verdi"
-                          >{#if s.hode}<span class="num">{s.hode}</span
-                            >{#if k.svaret.utenFast}{@render utenFast(
-                                k.svaret.utenFast
-                              )}{/if}{:else}{FORHOLDET.ingenFastBeloep}{/if}</span
+                      {#if s.hode || antall}<span class="verdi">
+                          {#if s.hode}<span class="num">{s.hode}</span
+                            >{#if antall}{@render utenFast(antall)}{/if}
+                          {:else if k.spor === 'vederlag' && (k.svaret.godkjent !== null || k.svaret.betingetAntall)}{FORHOLDET.utenFastBeloep(
+                              antall
+                            )}
+                          {:else}{FORHOLDET.ingenFastBeloep}{/if}</span
                         >{/if}
                     </p>
                     {@render radene(s.rader)}

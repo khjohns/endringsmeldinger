@@ -12,18 +12,15 @@ import {
   type Vederlagsresultat,
 } from './typer.ts';
 import { UgyldigVurdering } from './feil.ts';
-import {
-  beloepILaget,
-  denAndreRegelen,
-  justerteEnhetspriser,
-  METODER,
-} from '../spor/vederlag/format.ts';
+import { denAndreRegelen, justerteEnhetspriser, METODER } from '../spor/vederlag/format.ts';
 import {
   etterBeregningsregel,
   MENER_OM_VARSELET,
   type MenerOmVarselet,
   type Oppgjoersform,
   type Formutfall,
+  type Vederlagsvilkaar,
+  type Vederlagsledd,
   type Kravpostvarsel,
   type Vederlagsvarselhjemmel,
 } from '../typer.ts';
@@ -94,26 +91,11 @@ export interface Vederlagssvar {
 /** Feltene i en feil: `<post>.<felt>`, der posten er `gjelder` eller `saerskilt`. */
 export const postnoekkel = (p: Postsvar): string => ('gjelder' in p ? p.gjelder : p.saerskilt);
 
-/**
- * Det byggherren godkjenner for posten i ett lag i sporet, fra 1 (OV-U32). `beloep` er `null` når
- * posten ikke har et fast beløp i laget, fordi byggherren ikke aksepterer tilbudet (KA-U72).
- */
-export interface Postlag {
-  lag: number;
-  beloep: Oere | null;
-  oppgjoer?: Formutfall;
-}
-
 /** Det byggherren godkjenner for én post, i øre. */
 export interface Postresultat {
   post: Postsvar;
   krevd: Oere;
-  /**
-   * Ett element per lag i sporet, i rekkefølge. Det siste er det byggherren godkjenner uten
-   * begrensningen etter § 34.1.3 (OV-U26). Arbeidsvalg 1 i spørsmålsfila 09.11 for #1663.
-   * Uten beløp for en kravpost der tilbudet ikke er akseptert (KA-U72).
-   */
-  lag: Postlag[];
+  ledd: Vederlagsledd<Oere>[];
 }
 
 export interface Vederlagsberegning {
@@ -281,23 +263,6 @@ export const avslaarJusteringen = (x: Justeringssvar): boolean =>
 /** Vilkårene for formleddene, i rekkefølgen standpunktene står i svaret (VS-U146 punkt 15, VS-U158, VS-U160). */
 export type Formvilkaar = 'annen' | 'avslag' | 'V6' | 'V7';
 
-/**
- * Lagene i svaret på varselet etter § 34.3.3 som står alene, fra `foerste`, i rekkefølgen i
- * `formrekkefolgen`: `null` for innsigelsen når svaret ikke har den. En justering byggherren godtar,
- * står etter innsigelsen, og et avslag foran den (VS-U158).
- */
-export function lagIKravposten(
-  k: { varselForSent: boolean; godtarJusteringen: boolean | null },
-  foerste: number
-): { varselet: number | null; justeringen: number } {
-  const ledd = formrekkefolgen(false, k.godtarJusteringen === false, false, k.varselForSent);
-  const plassen = (h: Formvilkaar) => foerste + ledd.indexOf(h);
-  return {
-    varselet: k.varselForSent ? plassen('V7') : null,
-    justeringen: k.godtarJusteringen === false ? plassen('avslag') : foerste + ledd.length,
-  };
-}
-
 /** Vilkårene som gjelder, i rekkefølgen for `Formvilkaar`. */
 export function formrekkefolgen(
   annen: boolean,
@@ -313,8 +278,21 @@ export function formrekkefolgen(
   );
 }
 
+/** G7 a og VS-U158. Når begge svarene er kontraktens enhetspriser uten
+ * justering, er standpunktet til oppgjørsformen selve avslaget på justeringen.
+ */
+const sammeAvslag = (post: Kravpostsvar) =>
+  post.beregningsregel?.justert === true &&
+  post.oensket_oppgjoersform === 'enhetspriser' &&
+  !post.oensket_justert &&
+  post.hvis_kravets_form === true &&
+  post.beregningsregel.justering === false;
+
 /** Ledd med oppgjørsform, i rekkefølgen i VS-U146 punkt 15, VS-U158 og VS-U160. */
-function formleddene(post: Kravpostsvar, hovedinnsigelse: boolean): Postlag[] {
+function formleddene(
+  post: Kravpostsvar,
+  ordne: OrdneForm
+): { vilkaar: Vederlagsvilkaar[]; utfall: Formutfall[] } {
   const r = post.beregningsregel;
   const justeringen: Justeringssvar = {
     justert: r?.justert === true,
@@ -323,7 +301,7 @@ function formleddene(post: Kravpostsvar, hovedinnsigelse: boolean): Postlag[] {
     oensketJustert: post.oensket_justert,
     hvisKravetsForm: post.hvis_kravets_form,
   };
-  const avslagetErFormen = avslaarJusteringen(justeringen);
+  const avslagetErFormen = avslaarJusteringen(justeringen) || sammeAvslag(post);
   const annen = post.aksepterer === false && !avslagetErFormen;
   const alternativ: Formutfall = post.oensket_oppgjoersform
     ? { form: post.oensket_oppgjoersform, ...(post.oensket_justert ? { justert: true } : {}) }
@@ -340,7 +318,7 @@ function formleddene(post: Kravpostsvar, hovedinnsigelse: boolean): Postlag[] {
     avslaarJusteringen({ ...justeringen, godtar: r?.justering }) &&
     (!annen || subsidiaert) &&
     (v6 || v7);
-  const ledd = formrekkefolgen(subsidiaert, avslag, v6, v7);
+  const ledd = ordne(post, subsidiaert, avslag, v6, v7);
   const gir = (vilkaar: string[]): Formutfall => {
     const form =
       annen && (!subsidiaert || vilkaar.includes('annen'))
@@ -358,56 +336,69 @@ function formleddene(post: Kravpostsvar, hovedinnsigelse: boolean): Postlag[] {
     ...ledd.map((_, i) => gir(ledd.slice(i))),
     avslag ? { form: 'ikke_sagt' as const } : gir([]),
   ];
-  if (hovedinnsigelse)
-    utfall.unshift(
-      post.staar_igjen ? { ...utfall[0]!, staar_igjen: post.staar_igjen } : { form: 'tapt' }
-    );
-  return utfall.map((oppgjoer, i) => ({
-    lag: i + 1,
-    oppgjoer,
-    beloep: oppgjoer.form === 'tapt' ? NULL_OERE : null,
-  }));
+  return { vilkaar: ledd.map(vilkaarForForm), utfall };
 }
+
+type OrdneForm = (post: Kravpostsvar, ...valg: Parameters<typeof formrekkefolgen>) => Formvilkaar[];
+
+export const vilkaarForForm = (v: Formvilkaar): Exclude<Vederlagsvilkaar, '34.1.2'> =>
+  v === 'V6' ? '34.1.3' : v === 'V7' ? '34.3.3' : v;
 
 /** Leddet gir ikke totalentreprenøren noe for kravposten. */
 export const girIkkeOppgjoer = (o: Formutfall | undefined): boolean =>
   o?.form === 'tapt' || (o?.form === 'avslaatt' && o.staar_igjen === undefined);
 
-/** Beløpene i leddene for hver kravpost (VS-U165). */
-function postresultater(svar: Vederlagssvar, p: Preklusjon): Postresultat[] {
+/** VS-U146 punkt 15: når begge innsigelsene gjelder en fast sum i et nytt svar. */
+export const foerstVedFastSum = (): '34.1.2' | '34.1.3' => '34.1.2';
+
+type OrdneFastSum = (post: Postsvar) => ReturnType<typeof foerstVedFastSum>;
+
+/** OV-U155, VS-U164 og #3631: et tomt felt betyr tapt, et oppgitt null er et beløp. */
+export function postresultater(
+  svar: Vederlagssvar,
+  p = beregnPreklusjon(svar),
+  ordne: OrdneForm = (_, ...valg) => formrekkefolgen(...valg),
+  foerst: OrdneFastSum = foerstVedFastSum
+): Postresultat[] {
   return svar.poster.map((post) => {
-    const hovedinnsigelse =
-      p.hovedkrav && !(erKravpost(post) && post.hvis_for_sent === 'gjelder_ikke');
-    const foerste = hovedinnsigelse ? 2 : 1;
-    if (erKravpost(post) && !fastSum(post))
-      return { post, krevd: beloep(post.krevd)!, lag: formleddene(post, hovedinnsigelse) };
-    const antall = foerste + Number(begrensningPaaberopt(post));
     const krevd = beloep(post.krevd)!;
-    const godkjent = beregnGodkjentBeloep(post.vurdering, krevd, beloep(post.godkjent_beloep));
-    const begrenset =
-      erKravpost(post) && begrensningPaaberopt(post)
-        ? { begrenset: beloep(post.begrenset_beloep) ?? NULL_OERE }
-        : {};
-    const lag: Postlag[] = Array.from({ length: antall }, (_, i) => ({
-      lag: i + 1,
-      beloep: beloepILaget(
-        {
-          godkjent,
-          ...begrenset,
-          ...(erKravpost(post) && p.hovedkrav
-            ? {
-                hvisForSent:
-                  post.hvis_for_sent === 'gjelder_ikke'
-                    ? ('gjelder_ikke' as const)
-                    : (beloep(post.hvis_for_sent) ?? NULL_OERE),
-              }
-            : {}),
-        },
-        foerste,
-        i + 1
-      ),
-    }));
-    return { post, krevd, lag };
+    const vilkaar: Vederlagsvilkaar[] = [];
+    const utfall: (Oere | Formutfall)[] = [];
+    const utenFastSum = erKravpost(post) && !fastSum(post);
+    if (utenFastSum) {
+      const form = formleddene(post, ordne);
+      vilkaar.push(...form.vilkaar);
+      utfall.push(...form.utfall);
+    } else {
+      if (erKravpost(post) && begrensningPaaberopt(post)) {
+        vilkaar.push('34.1.3');
+        utfall.push(beloep(post.begrenset_beloep) ?? NULL_OERE);
+      }
+      utfall.push(beregnGodkjentBeloep(post.vurdering, krevd, beloep(post.godkjent_beloep)));
+    }
+    if (p.hovedkrav) {
+      const tall = erKravpost(post) ? post.hvis_for_sent : undefined;
+      if (tall !== 'gjelder_ikke') {
+        const plass = !utenFastSum && vilkaar.length && foerst(post) === '34.1.3' ? 1 : 0;
+        vilkaar.splice(plass, 0, '34.1.2');
+        const foerste = utfall[0]!;
+        utfall.splice(
+          plass,
+          0,
+          erKravpost(post) && post.staar_igjen && typeof foerste !== 'bigint'
+            ? { ...foerste, staar_igjen: post.staar_igjen }
+            : (beloep(tall) ?? { form: 'tapt' })
+        );
+      }
+    }
+    const ledd = utfall.map(
+      (verdi, i): Vederlagsledd<Oere> => ({
+        foererFram: vilkaar.slice(i),
+        foererIkkeFram: vilkaar.slice(0, i),
+        ...(typeof verdi === 'bigint' ? { beloep: verdi } : { oppgjoer: verdi }),
+      })
+    );
+    return { post, krevd, ledd };
   });
 }
 
@@ -423,10 +414,10 @@ export function erBeloepetGodkjentFullt(krevd: Oere, godkjent: Oere): boolean {
 
 /**
  * B-13, HF-U5: «godkjent» bare når hele beløpet er godkjent og tilbudet akseptert (§ 34.2.2).
- * Et lag der en kravpost ikke har et fast beløp, avslår ikke kravet, også når summen er 0
- * (OV-U73, KA-U72), og heller ikke et lag der byggherren mener at posten skal bli 0 kr.
+ * Et ledd der en kravpost ikke har et fast beløp, avslår ikke kravet, også når summen er 0
+ * (OV-U73, KA-U72), og heller ikke et ledd der byggherren mener at posten skal bli 0 kr.
  */
-function resultatAvBeloep(
+export function resultatAvBeloep(
   krevd: Oere,
   godkjent: Oere,
   metodeendring: boolean,
@@ -595,18 +586,77 @@ export function kontroller(svar: Vederlagssvar, regler: Varslingsplikt): void {
 }
 
 /** Regn ut svaret av postene. Kaster `UgyldigVurdering` når svaret ikke er helt (B-13). */
-export function beregnVederlag(svar: Vederlagssvar, regler: Varslingsplikt): Vederlagsberegning {
+export function beregnVederlag(
+  svar: Vederlagssvar,
+  regler: Varslingsplikt,
+  rekkefolge = formrekkefolgen,
+  foerst: OrdneFastSum = foerstVedFastSum
+): Vederlagsberegning {
+  return utledVederlag(svar, regler, (_, ...valg) => rekkefolge(...valg), foerst);
+}
+
+/** MM-U79: kontroller brevets vilkår mot standpunktene, uten å stille nye spørsmål til et sendt svar. */
+export function lesVederlag(
+  svar: Vederlagssvar,
+  rekkefolger: ReadonlyMap<string, Vederlagsvilkaar[]>,
+  svarplikt: boolean
+): Vederlagsberegning {
+  const ugyldigRekke = (navn: string) =>
+    new UgyldigVurdering({
+      [navn + '.rekkefolge']: 'stemmer ikke med vilkårene for kravposten',
+    });
+  const ordne: OrdneForm = (post, annen, avslag, v6, v7) => {
+    const lagret = rekkefolger.get(post.gjelder)!;
+    // MM-U79: et sendt svar kan ha ført samme avslag både under formen og justeringen.
+    const gjelder: Record<Formvilkaar, boolean> = {
+      annen: annen || (sammeAvslag(post) && lagret.includes('annen')),
+      avslag,
+      V6: v6,
+      V7: v7,
+    };
+    const vilkaar = (Object.keys(gjelder) as Formvilkaar[]).filter((v) => gjelder[v]);
+    const plass = (v: Formvilkaar) => lagret.indexOf(vilkaarForForm(v));
+    return vilkaar.sort((a, b) => plass(a) - plass(b));
+  };
+  const resultat = utledVederlag(
+    svar,
+    { gjelderVarslingspliktenForVederlag: () => svarplikt },
+    ordne,
+    (post) => {
+      const navn = postnoekkel(post);
+      const foerste = rekkefolger.get(navn)?.[0];
+      // MM-U79: Bare denne rekkefølgen er sendt med begge vilkår for fast sum.
+      if (foerste !== '34.1.2') throw ugyldigRekke(navn);
+      return foerste;
+    }
+  );
+  for (const { post, ledd } of resultat.poster) {
+    const navn = postnoekkel(post);
+    const lagret = rekkefolger.get(navn)!;
+    const vilkaar = ledd[0]!.foererFram;
+    if (lagret.length !== vilkaar.length || lagret.some((v, i) => v !== vilkaar[i]))
+      throw ugyldigRekke(navn);
+  }
+  return resultat;
+}
+
+function utledVederlag(
+  svar: Vederlagssvar,
+  regler: Varslingsplikt,
+  ordne: OrdneForm,
+  foerst: OrdneFastSum
+): Vederlagsberegning {
   kontroller(svar, regler);
   const p = beregnPreklusjon(svar);
-  const alle = postresultater(svar, p);
+  const alle = postresultater(svar, p, ordne, foerst);
   const krevd = sum(alle.map((r) => r.krevd));
-  // OV-U31, OV-U73: det første og det siste laget; en post uten fast beløp regnes ikke med.
-  const iLaget = (i: number) => alle.map((r) => r.lag.at(i)!.beloep);
+  // OV-U31, OV-U73: det første og det siste leddet; en post uten fast beløp regnes ikke med.
+  const iLaget = (i: number) => alle.map((r) => r.ledd.at(i)!.beloep);
   const [foerste, siste] = [iLaget(0), iLaget(-1)];
   const harOppgjoer = (i: number) =>
     alle.some((r) => {
-      const lag = r.lag.at(i)!;
-      return lag.beloep === null && !girIkkeOppgjoer(lag.oppgjoer);
+      const ledd = r.ledd.at(i)!;
+      return ledd.oppgjoer !== undefined && !girIkkeOppgjoer(ledd.oppgjoer);
     });
   const totalGodkjent = sum(foerste.map((b) => b ?? NULL_OERE));
   // HF-U5: ikke «godkjent» når byggherren ikke aksepterer oppgjørsformen, bestrider justeringen
@@ -616,7 +666,7 @@ export function beregnVederlag(svar: Vederlagssvar, regler: Varslingsplikt): Ved
     const r = regelen(post);
     return ikkeAkseptert(post) || (r !== undefined && (r.varselForSent || r.justering === false));
   });
-  // Med en innsigelse etter § 34.1.2 eller § 34.1.3 er 0 kr for posten i det første laget et avslag.
+  // Med en innsigelse etter § 34.1.2 eller § 34.1.3 er 0 kr for posten i det første leddet et avslag.
   const skalBliNull = (iFoersteLag: boolean) =>
     svar.poster.some(
       (post) =>
@@ -627,7 +677,7 @@ export function beregnVederlag(svar: Vederlagssvar, regler: Varslingsplikt): Ved
             (p.hovedkrav && !(erKravpost(post) && post.hvis_for_sent === 'gjelder_ikke')))
         )
     );
-  const visSubsidiaert = alle.some((r) => r.lag.length > 1);
+  const visSubsidiaert = alle.some((r) => r.ledd.length > 1);
   const uten = sum(siste.map((b) => b ?? NULL_OERE));
   return {
     beregnings_resultat: resultatAvBeloep(
@@ -726,6 +776,7 @@ export function kontrollerVarseletForKravposten(
     mener_om_varselet?: unknown;
     mot_varslene?: unknown;
     saerskilt_mot_varslene?: unknown;
+    saerskilt_mener_om_varselet?: unknown;
     saerskilt_varslet_i_tide?: unknown;
   },
   post: { oppgjoersform?: Oppgjoersform; justert?: boolean; varsler?: readonly Kravpostvarsel[] }
@@ -740,19 +791,31 @@ export function kontrollerVarseletForKravposten(
       !MENER_OM_VARSELET.includes(p.mener_om_varselet as MenerOmVarselet))
   )
     feil[`${navn}.mener_om_varselet`] = 'må angi hva innsigelsen mot varselet gjelder';
-  for (const [felt, hjemmel, verdi, iTide] of [
+  for (const [felt, hjemmel, verdi, iTide, mener] of [
     [
       'mot_varslene',
       post.oppgjoersform === 'regningsarbeid' ? '34.4' : '34.3.3',
       p.mot_varslene,
       p.varslet_i_tide,
+      p.mener_om_varselet,
     ],
-    ['saerskilt_mot_varslene', '34.1.3', p.saerskilt_mot_varslene, p.saerskilt_varslet_i_tide],
+    [
+      'saerskilt_mot_varslene',
+      '34.1.3',
+      p.saerskilt_mot_varslene,
+      p.saerskilt_varslet_i_tide,
+      p.saerskilt_mener_om_varselet,
+    ],
   ] as const) {
     if (verdi === undefined) continue;
     if (
       iTide !== false ||
       !Array.isArray(verdi) ||
+      // VS-U146 punkt 14–15 og VS-U167: «Mangler» uten utpeking gjelder alle
+      // varslene etter bestemmelsen. Kommandoen lagrer ID-ene fra kravposten.
+      (verdi.length === 0 &&
+        mener !== 'mangler' &&
+        post.varsler?.some((v) => v.hjemmel === hjemmel)) ||
       new Set(verdi).size !== verdi.length ||
       verdi.some((id) => !post.varsler?.some((v) => v.id === id && v.hjemmel === hjemmel))
     )

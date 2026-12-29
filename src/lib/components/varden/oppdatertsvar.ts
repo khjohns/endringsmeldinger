@@ -77,7 +77,10 @@ export const foelgVederlagskravet = (v: Svarvalg, u: Utledning) =>
     if (!valg) return;
     if (valg.beloep === 'hele') valg.beloep = null;
     // En form byggherren mente, er ikke lenger et avslag når totalentreprenøren krever den.
-    if (foer?.form !== naa.form && (valg.form === 'godtar' || valg.form === naa.form))
+    if (
+      foer?.form !== naa.form &&
+      (valg.form === 'godtar' || valg.form === 'avslaar' || valg.form === naa.form)
+    )
       valg.form = null;
   });
 export const foelgFristkravet = (v: Fristsvarvalg, u: Utledning) =>

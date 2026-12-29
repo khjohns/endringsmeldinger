@@ -25,6 +25,9 @@ import type {
 import { harVarselEllerKrav, type IDokument } from '../kjerne/utledning/visning.ts';
 import {
   AVSLAGET_GODTATT,
+  avslaattOppgjoersform,
+  FORBEHOLD_OM_FORHOLDET,
+  posteneMedVilkaar,
   bestridtOmVederlaget,
   forholdssvaret,
   GRUPPENES_NAVN,
@@ -125,13 +128,43 @@ const ukjentBeloep = (uten: number, venter: string[] | undefined): string | null
     )
   ) || null;
 
-function vederlagslaget(lag: Vederlagslaget | null | undefined): Svarcellene {
-  if (!lag) return INTET_SVAR;
+function svarcelleneIVederlaget(v: Koerad['vederlag']): Pick<Kravraden, 'svar' | 'subsidiaert'> {
+  const linjer = posteneMedVilkaar(v);
+  const cellene = (lag: Vederlagslaget | null | undefined, subsidiaert: boolean): Svarcellene => {
+    if (!lag) return INTET_SVAR;
+    const forklaring =
+      linjer?.filter((l) => !l.venter && l.subsidiaert === subsidiaert).map((l) => l.tekst) ?? [];
+    if (!subsidiaert && v.svar_betinget) {
+      if (v.svar_betinget === 'avvist') forklaring.push(RESULTAT.avslaatt);
+      forklaring.push(FORBEHOLD_OM_FORHOLDET);
+    }
+    if (!forklaring.length) {
+      forklaring.push(
+        lag.venter_paa_tilbud && lag.beloep === null && !lag.antall_uten_fast_beloep
+          ? 'Tilbud kreves'
+          : RESULTAT[lag.resultat]
+      );
+    }
+    // Når svaret er delt etter vilkår, er avslaget allerede med på linjen for posten.
+    if (!linjer && lag.avslaatt_oppgjoersform)
+      forklaring.push(avslaattOppgjoersform(lag.avslaatt_oppgjoersform));
+    const ukjent = [
+      ukjentBeloep(lag.antall_uten_fast_beloep, lag.venter_paa_tilbud),
+      lag.avslaatt_justering && `Enhetspriser for ${oppregning(lag.avslaatt_justering)}`,
+      lag.uavklart_oppgjoersform &&
+        `Uavklart oppgjørsform for ${oppregning(lag.uavklart_oppgjoersform)}`,
+      lag.betinget_tilbud && `Tilbud for ${oppregning(lag.betinget_tilbud)}`,
+    ].filter((s): s is string => !!s);
+    return {
+      resultat: forklaring.join('\n'),
+      kroner: lag.beloep,
+      dager: null,
+      ukjent: liste(ukjent) || null,
+    };
+  };
   return {
-    resultat: RESULTAT[lag.resultat],
-    kroner: lag.beloep,
-    dager: null,
-    ukjent: ukjentBeloep(lag.antall_uten_fast_beloep, lag.venter_paa_tilbud),
+    svar: cellene(v.svar?.prinsipalt, false),
+    subsidiaert: cellene(v.svar?.subsidiaert, true),
   };
 }
 
@@ -187,8 +220,7 @@ function vederlagsraden(koe: Koerad, navngi: Navngi): Kravraden {
           ? null
           : 'Varslet uten beløp',
     },
-    svar: vederlagslaget(v.svar?.prinsipalt),
-    subsidiaert: vederlagslaget(v.svar?.subsidiaert),
+    ...svarcelleneIVederlaget(v),
     enigheter: v.enigheter.map((e) => ({
       kroner: e.beloep,
       dager: null,
@@ -393,7 +425,14 @@ export function rapportark(r: Rapportsvaret, prosjektnavn: string): Ark[] {
     navn: { resultat: string; godkjent: string; ukjent: string },
     les: (x: Kravraden) => Svarcellene
   ): Kolonne<Kravraden>[] => [
-    { navn: navn.resultat, bredde: 20, celle: (x) => les(x).resultat },
+    {
+      navn: navn.resultat,
+      bredde: 36,
+      celle: (x) => {
+        const tekst = les(x).resultat;
+        return tekst ? { tekst, stil: 'brutt' } : null;
+      },
+    },
     { navn: `${navn.godkjent} ${KR}`, bredde: 16, celle: (x) => les(x).kroner },
     { navn: `${navn.godkjent} (dager)`, bredde: 14, celle: (x) => les(x).dager },
     { navn: navn.ukjent, bredde: 24, celle: (x) => les(x).ukjent },

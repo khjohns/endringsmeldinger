@@ -27,6 +27,7 @@
   } from '#lib/kjernesak/kontekst.svelte.ts';
   import Fullmaktsdel from './Fullmaktsdel.svelte';
   import { fullmaktsvisning } from './fullmakten.ts';
+  import { venterISammeSpor } from './pakkene.ts';
   import type { Saksgodkjenning } from './saksgodkjenning.svelte.ts';
 
   let {
@@ -84,8 +85,7 @@
         'saksbehandleren'
       )
   );
-  /** Et brev i saken som venter på godkjenning (GFK-U48). */
-  const venter = $derived(godkjenning.pakker?.find((p) => p.kan_trekkes) ?? null);
+  const venter = $derived(venterISammeSpor(godkjenning.pakker ?? [], kommando));
   const godkjennerfeil = $derived(
     valgt ? null : borte ? T.ikkeITeam : forsoekt ? T.velgGodkjenner : null
   );

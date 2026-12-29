@@ -16,7 +16,7 @@
 
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { KanIkkeUttrykkes, norskDato } from '../frosset/brevdeler.ts';
+import { KanIkkeUttrykkes, norskDato, type Saken } from '../frosset/brevdeler.ts';
 import { KATEGORIER, type Underkategori } from '../format/koder.ts';
 import { gjengi, gjengirTro, lagBrevtekst } from '../frosset/brevtekst.ts';
 import { partensTekster } from '../format/blanketten.ts';
@@ -70,7 +70,7 @@ describe('de faste tekstene står ordrett (KA-U22, KA-U25, LV-U4 punkt 13)', () 
     const s = sakMedKrav();
     const rad = s.send('TE', { type: 'trekk', spor: 'forhold' });
     expect(laast(rad)).toEqual([
-      `Totalentreprenøren trekker sitt krav ${I_SAKEN}. Trekket er avkall på alle krav i saken, også vederlag og fristforlengelse byggherren har godkjent. Trekket opphever ikke et pålegg, en endringsordre, en utførelsesplikt eller byggherrens rettigheter etter en avtale.`,
+      `Totalentreprenøren trekker sitt krav ${I_SAKEN}. Trekket er avkall på alle krav i saken, også vederlag og fristforlengelse byggherren har godkjent. Trekket opphever ikke et pålegg, en endringsordre, en utførelsesplikt eller byggherrens rettigheter etter en avtale. Kravet om justering av vederlaget i brev K201-KOE-017-02 av 3. oktober 2026 og kravet om fristforlengelse i brev K201-KOE-017-03 av 4. oktober 2026 faller bort. Saken er avsluttet.`,
     ]);
   });
 
@@ -862,19 +862,17 @@ describe('vedleggene står i teksten (A4)', () => {
     merking: null,
     deresRef: [],
   });
-  const saken = {
-    sakskode: { kode: 'koe' as const, loepenummer: 17 },
+  const saken: Saken = {
+    sakskode: { kode: 'koe', loepenummer: 17 },
     tittel: TITTEL,
     svarPaaPaaberopelsen: null,
     datoopplysninger: [],
-    sisteKunnskapsdato: null,
+    kunnskapsdatoer: {},
     subsidiaer: { vederlag: [], frist: [] },
     avklartVedFrafall: false,
     gjeldendeKrav: { vederlag: null, frist: null },
     harHattInnsigelse: [],
-    innsigelseneFoer: { forhold: [], vederlag: [], frist: [], uavklart: [] },
-    varselOgsaaEtter3412: undefined,
-    kravpostvarsler: {},
+    innsigelseneFoer: { kilder: [], forhold: [], vederlag: [], frist: [], uavklart: [] },
     varseletISvaret: {},
     varsletFoer: {},
     paaberopelse: null,

@@ -88,7 +88,8 @@ async function kjernesaken(s: Sak, part: Part) {
   return kjernesak;
 }
 
-const FOR_SENT = 'Varselet kom for sent';
+// #3631: Knappen har kort tekst og fullt navn for skjermlesere.
+const FOR_SENT = 'Kom for sent';
 const INGEN = 'Ingen innsigelse';
 /** Spørsmålet om varselet i den åpne kravposten. */
 const SPOERSMAALET = {
@@ -98,8 +99,10 @@ const SPOERSMAALET = {
 } as const;
 const spoersmaalet = (hjemmel: Hjemmel) =>
   screen.getByRole('group', { name: SPOERSMAALET[hjemmel] });
-const svarPaaVarselet = (hjemmel: Hjemmel, svaret: string) =>
-  fireEvent.click(within(spoersmaalet(hjemmel)).getByRole('radio', { name: svaret }));
+const svarPaaVarselet = (hjemmel: Hjemmel, svaret: string) => {
+  const navn = svaret === FOR_SENT ? 'Varselet kom for sent' : svaret;
+  return fireEvent.click(within(spoersmaalet(hjemmel)).getByRole('radio', { name: navn }));
+};
 const valgte = (hjemmel: Hjemmel) =>
   within(spoersmaalet(hjemmel))
     .getAllByRole<HTMLInputElement>('radio')
@@ -171,7 +174,7 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     );
   });
 
-  it('svaret «Varselet kom for sent» gjør innsigelsen gjeldende for P2 i brevet (VS-U146 punkt 14)', async () => {
+  it('svaret «Kom for sent» gjør innsigelsen gjeldende for P2 i brevet (VS-U146 punkt 14)', async () => {
     const { s } = medNyKravpost(hjemmel);
     const { sendt } = await svarskjemaet(s, hjemmel);
     await svarPaaVarselet(hjemmel, FOR_SENT);

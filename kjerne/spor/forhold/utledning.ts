@@ -5,7 +5,7 @@
  */
 
 import { dokumenterI, registrertDato } from '../../format/leser.ts';
-import { prinsipalt, standpunktet } from '../../frosset/byggeklosser.ts';
+import { standpunktet } from '../../frosset/byggeklosser.ts';
 import { enighetenOm } from '../../utledning/aksepten.ts';
 import { gjeldendeDokumenter } from '../../utledning/dokumentene.ts';
 import { varseletFoerBrevet } from '../../utledning/varslene.ts';
@@ -36,7 +36,7 @@ import type {
 import {
   datoenIPaaberopelsen,
   innholdIForholdet,
-  kjenteVarsler,
+  varseloppslag,
   type KjentVarsel,
   stedet,
   varsleneEtter,
@@ -58,18 +58,23 @@ export const KONTROLLER_I_FORHOLDET = {
   saken: () => {},
 } satisfies Sporskontroller;
 
-import { elementetMedVarselet, varseletEtter322 } from '../../utledning/varselendringer.ts';
+import { elementetMedVarselet } from '../../utledning/varselendringer.ts';
 export { avvikIVarslene } from '../../utledning/varselendringer.ts';
 
 /** Brevene i saken, i rekkefølgen i journalen. */
 export const brevene = (u: Pick<Utledning, 'journal'>): Dokument[] => [...dokumenterI(u.journal)];
 
-/** Varslene påberopelsene i saken bygger på eller har bygget på, etter ID-en (`kjenteVarsler`). */
+/** Varslene påberopelsene i saken bygger på eller har bygget på, etter ID-en. */
 export const varsleneISaken = (u: Pick<Utledning, 'journal'>): Map<string, KjentVarsel> =>
-  kjenteVarsler(brevene(u));
+  new Map(
+    [...varseloppslag(brevene(u)).kjente].filter(
+      (x): x is [string, KjentVarsel] => x[1].varsel.hjemmel === '32.2'
+    )
+  );
 
 /** Et varsel eller et krav fra totalentreprenøren i saken (`muligeVarsler`). */
 export interface MuligVarsel {
+  kilde: 'brev' | 'dokument';
   /** Valget slik kommandoen tar det. `valg.varsel` er entydig i lista. */
   valg: { varsel: string } | { varsel: string; dokument: string; dato: string };
   /** Brevet eller dokumentet varselet står i, og det kravet viser til når varselet er brukt. */
@@ -83,23 +88,50 @@ export interface MuligVarsel {
   gjelder: string | null;
 }
 
-/** Varslene og kravene i et brev. En påberopelse som selv er varselet, står som varselet. */
+function* kildeneIBrevet(d: Dokument) {
+  if (d.avsender !== 'TE') return;
+  const sted = { hendelse: d.id, dato: registrertDato(d) };
+  for (const krav of d.krav) {
+    const eget = krav.varsler?.find((v) => stedet(v) === d.id);
+    yield { sted, krav, id: eget?.id ?? krav.id, hjemmel: eget?.hjemmel ?? null };
+  }
+  for (const utsagn of d.utsagn)
+    if (utsagn.art === 'varsel') yield { sted, utsagn, id: utsagn.id, hjemmel: utsagn.hjemmel };
+}
+
+export function kildeIBrev(u: Utledning, id: string, kravbrev?: string) {
+  for (const d of dokumenterI(u.journal)) {
+    const kilder = [...kildeneIBrevet(d)];
+    const kilde = kilder.find((k) => k.id === id || k.krav?.id === id);
+    if (kilde) return kilde;
+    if (d.id === kravbrev) return kilder.find((k) => k.krav?.spor === 'vederlag') ?? null;
+  }
+  return null;
+}
+
+export function kildeIDokument(
+  u: Utledning,
+  valg: { dokument: string; varsel: string },
+  element?: string
+) {
+  const dokument = u.dokumentene.find((d) => d.id === valg.dokument);
+  const punkt = dokument?.innhold.find(
+    (p) => p.varsel_id === (element ?? valg.varsel) && p.avsender === 'TE'
+  );
+  return dokument && punkt ? { dokument, punkt } : null;
+}
+
 function varsleneIEtBrev(d: Dokument): MuligVarsel[] {
-  if (d.avsender !== 'TE') return [];
-  const felles = { sted: { hendelse: d.id }, dato: registrertDato(d), gjelder: null };
-  return [
-    ...d.krav.map((k): MuligVarsel => {
-      const eget = k.varsler?.find((v) => stedet(v) === d.id);
-      return eget
-        ? { ...felles, valg: { varsel: eget.id }, art: 'varsel', hjemmel: '32.2', spor: k.spor }
-        : { ...felles, valg: { varsel: k.id }, art: 'krav', hjemmel: null, spor: k.spor };
-    }),
-    ...d.utsagn.flatMap((u): MuligVarsel[] =>
-      u.art === 'varsel'
-        ? [{ ...felles, valg: { varsel: u.id }, art: 'varsel', hjemmel: u.hjemmel, spor: null }]
-        : []
-    ),
-  ];
+  return [...kildeneIBrevet(d)].map(({ sted, id, krav, hjemmel }) => ({
+    kilde: 'brev',
+    sted: { hendelse: sted.hendelse },
+    dato: sted.dato,
+    gjelder: null,
+    valg: { varsel: id },
+    art: hjemmel ? 'varsel' : 'krav',
+    hjemmel,
+    spor: krav?.spor ?? null,
+  }));
 }
 
 export const varsleneIDokumentet = (d: DokumentISaken): MuligVarsel[] =>
@@ -107,6 +139,7 @@ export const varsleneIDokumentet = (d: DokumentISaken): MuligVarsel[] =>
     p.avsender === 'TE' && p.varsel_id !== undefined
       ? [
           {
+            kilde: 'dokument' as const,
             valg: { dokument: d.id, varsel: p.varsel_id, dato: d.sendt },
             sted: { dokument: d.id },
             dato: d.sendt,
@@ -125,10 +158,12 @@ export const muligeVarsler = (u: Utledning): MuligVarsel[] => [
   ...brevene(u).flatMap(varsleneIEtBrev),
 ];
 
-/** Det som er endret i varslene påberopelsen bygger på, fra `foer` til `naa` (VS-U146 punkt 11). */
+type DatertVarsel = { id: string; henvisning: { dato: string | null } };
+
+/** Endringer i varslene påberopelsen eller kravet bygger på (VS-U146 punkt 11). */
 export function varselendringene(
-  foer: readonly VarselIPaaberopelsen[],
-  naa: readonly VarselIPaaberopelsen[]
+  foer: readonly DatertVarsel[],
+  naa: readonly DatertVarsel[]
 ): Varselendring[] {
   const datoene = new Map(naa.map((v) => [v.id, v.henvisning.dato]));
   const byttet = foer.length !== naa.length || foer.some((v) => !datoene.has(v.id));
@@ -156,20 +191,29 @@ export function varsleneEtterDato(
 }
 
 /**
- * Varselet etter § 32.2 et nytt svar på påberopelsen `krav` gjelder: det av varslene påberopelsen
- * bygger på som ble sendt først (VS-U146 punkt 9 og 12), for den tolkede formen har plass til ett.
+ * Varslene etter § 32.2 et nytt svar på påberopelsen `krav` gjelder (VS-U146 punkt 9 og 12, VS-U166).
  * Står varselet i et dokument, er det ID-en i påberopelsen: dokumentet leses ikke her. Sier påberopelsen det ikke,
  * er det det første i saken. Bare et trekk av påberopelsen tar bort varselet, ikke bortfallet av kravet det står i
  * (VS-U146 punkt 10).
  */
+export function varsleneForForholdssvaret(
+  u: Utledning,
+  krav: Pick<Krav, 'id' | 'varsler'> | null | undefined
+): string[] {
+  const varslene = varsleneEtterDato(u, krav)
+    .map((v) => elementetMedVarselet(v, u)?.id ?? v.id)
+    .filter((id) => u.bortfall[id]?.art !== 'trekk' || u.bortfall[id].spor !== 'forhold');
+  if (varslene.length) return varslene;
+  const foerste = varseletFoerBrevet(u, '32.2');
+  return foerste ? [foerste] : [];
+}
+
+/** Den tolkede formen har plass til det første varselet. */
 export function varseletForForholdssvaret(
   u: Utledning,
   krav: Pick<Krav, 'id' | 'varsler'> | null | undefined
 ): string | undefined {
-  const varslene = varsleneEtterDato(u, krav)
-    .map((v) => elementetMedVarselet(v, u)?.id ?? v.id)
-    .filter((id) => u.bortfall[id]?.art !== 'trekk' || u.bortfall[id].spor !== 'forhold');
-  return varslene[0] ?? varseletFoerBrevet(u, '32.2');
+  return varsleneForForholdssvaret(u, krav)[0];
 }
 
 /** Det totalentreprenøren viser til i et brev i saken, eller `null` når det ikke er et varsel eller et krav. */
@@ -177,16 +221,11 @@ export function varseletIBrevet(
   u: Utledning,
   id: string
 ): (VarselIPaaberopelsen['henvisning'] & { id?: string }) | null {
-  for (const d of dokumenterI(u.journal)) {
-    if (d.avsender !== 'TE') continue;
-    const dato = registrertDato(d);
-    const eget = d.krav.find((k) => k.id === id)?.varsler?.find((v) => stedet(v) === d.id)?.id;
-    const etter322 = eget ?? (varseletEtter322(d, id) && id);
-    if (etter322 !== undefined) return { id: etter322, hendelse: d.id, dato };
-    if (d.krav.some((k) => k.id === id) || d.utsagn.some((x) => x.art === 'varsel' && x.id === id))
-      return { hendelse: d.id, dato, element: id };
-  }
-  return null;
+  const kilde = kildeIBrev(u, id);
+  if (!kilde) return null;
+  return kilde.hjemmel === '32.2'
+    ? { ...kilde.sted, id: kilde.id }
+    : { ...kilde.sted, element: id };
 }
 
 /**
@@ -263,8 +302,7 @@ export function sisteDatoopplysning(
  * frafallet prinsipalt (#562).
  */
 export const frafaller = (s: Svar): boolean =>
-  prinsipalt(s.beslutningsgrunnlag.virkninger)?.art === 'forhold' &&
-  standpunktet(s, 'forhold')?.resultat === 'paalegg_frafalt';
+  !preklusjonPaaberopt(s) && standpunktet(s, 'forhold')?.resultat === 'paalegg_frafalt';
 
 /** HF-U35 punkt 9, HF-U37: svaret avslår forholdet, også subsidiært til en påberopt preklusjon. */
 export const avslaarForholdet = (s: Svar): boolean =>
@@ -308,15 +346,12 @@ export function forholdssvaretsVirkning(
   return {
     // Utledet av standpunktene i brevet om forholdet, som også er innholdet i en
     // enighet om det (KA-U10, MM-U11, MM-U50).
-    forholdAvklart:
-      venterEtterFrafall ||
-      (gBrev !== null && forholdetErAvklart(gBrev.svar, gBrev.svar.beslutningsgrunnlag)),
+    forholdAvklart: venterEtterFrafall || (gBrev !== null && forholdetErAvklart(gBrev.svar)),
     // HF-U35 punkt 9, KA-U92: TE har godtatt byggherrens siste svar, og det avslår forholdet.
     forholdAvvist: godtatt !== null && avslaarForholdet(godtatt),
     // HF-U35 punkt 10 (svar 6 B), MM-U13: TE har godtatt et svar som prinsipalt påberoper
     // preklusjon etter § 32.2.
-    preklusjonGodtatt:
-      godtatt !== null && preklusjonPaaberopt(godtatt, godtatt.beslutningsgrunnlag),
+    preklusjonGodtatt: godtatt !== null && preklusjonPaaberopt(godtatt),
     // GR-U12: om § 32.2 gjaldt, er frosset i brevet. Dagens regelsett vurderer det
     // ikke på nytt (MM-U9), og det avhenger ikke av om brevet sier noe om varslingen.
     // § 31.3: et brev sendt i appen oppfyller den, fordi appen lager brevet (#310).

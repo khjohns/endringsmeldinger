@@ -212,7 +212,7 @@ describe('svaret på varselet etter punkt 34.3.3 som står alene (VS-U146 V7, VS
     const sendt = await svarskjemaet(medVarsel('34.3.3'));
     const ordet = () => screen.queryByRole('button', { name: 'Subsidiært' });
     const setningen = () => screen.queryByText('Svarene under er subsidiære.');
-    // Som i utfyllingen for kravposten regnes et ubesvart varsel som innsigelse (`lagIVederlaget`),
+    // Som i utfyllingen for kravposten regnes et ubesvart varsel som innsigelse (`vederlagsutkastet`),
     // men setningen står bare under et svar som er gitt.
     expect(ordet()).toBeInTheDocument();
     expect(setningen()).toBeNull();

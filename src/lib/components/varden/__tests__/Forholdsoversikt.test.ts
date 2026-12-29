@@ -947,14 +947,13 @@ describe('«Tilknyttede krav» med lagene i svaret (D1 A 24.11 i #2248)', () => 
     expect(tekst).not.toMatch(/subsidiært/);
   });
 
-  it('vederlaget står med det første laget på linja med byggherren og de andre lagene med vilkåret i kortform, med punktet for varselet (BF-44 U-2)', async () => {
+  it('vederlaget viser summen med vilkåret fra svarbrevet (OV-U155, #3631)', async () => {
     const kravet = await forholdet('BF-44', 'te-har-mottatt-svaret');
     const tekst = kravet('Vederlagsjustering');
-    expect(tekst).toContain(
-      'Byggherren brev 4 0 kr ' +
-        'Hvis varselet etter punkt 34.1.2 kom i tide 110 000 kr' +
-        'Hvis også varselet etter punkt 34.1.3 kom i tide 130 000 kr'
+    expect(tekst).toMatch(
+      /Byggherren brev 4\s*Hvis varselet etter punkt 34\.1\.2 kom i tide 110 000 kr/
     );
+    expect(tekst).not.toMatch(/(?:^|\s)0 kr|130 000 kr/);
     expect(tekst).not.toMatch(/subsidiært/);
   });
 });

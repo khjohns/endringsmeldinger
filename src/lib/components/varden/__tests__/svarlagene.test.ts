@@ -1,6 +1,6 @@
 /**
- * Lagene i vederlagssvaret klassifiserer innsigelsene med vederlagets predikat i kjernen, ikke med
- * fristens (#2242, kravet fra reviewet av #2249 22.11). Fristens predikat er byttet ut med et som
+ * Vilkårene i vederlagssvaret følger leddene i svaret, uavhengig av predikatet for
+ * fristen (#2242, kravet fra reviewet av #2249 22.11). Fristens predikat er byttet ut med et som
  * aldri gir en innsigelse, så prøven blir rød hvis vederlaget leser det igjen. Vilkåret etter en
  * innsigelse mot beregningsregelen står ved posten, ikke på laget (svar A 24.11 i #2242).
  */
@@ -42,8 +42,8 @@ const BF44 = JSON.parse(readFileSync('docs/domenetabell/brukerforlop/BF-44.json'
   steg: Handling[];
 };
 
-describe('Lagene i vederlagssvaret (#2242)', () => {
-  it('vilkåret for lagene etter innsigelsene om varselet kommer fra vederlagets predikat, også når fristens predikat ikke gir noen innsigelse (OV-U32, LV-U34)', async () => {
+describe('Vilkårene i vederlagssvaret (#2242)', () => {
+  it('vilkårene ved kravpostene følger vederlagssvaret også når fristens predikat ikke gir noen innsigelse (OV-U155, LV-U107)', async () => {
     const forloep: Forloep = {
       id: 'svarlagene',
       rader: [],
@@ -58,19 +58,16 @@ describe('Lagene i vederlagssvaret (#2242)', () => {
     ).utledning();
     // Byttes etter kjøringen, så bare lesingen i visningen rammes, ikke kjernen.
     vi.mocked(innsigelsenIFristen).mockReturnValue(null);
-    const { lagene } = kravetOgSvaret(u, brevene(u))!;
-    // Innsigelsen etter punkt 34.1.3 gjelder bare den særskilte kravposten, så vilkåret står ved
-    // standpunktene til den og ikke på laget (OV-U152, OV-U117).
-    expect(lagene.map((l) => l.vilkaar)).toEqual([[], [{ art: 'varsel', hjemmel: '34.1.2' }], []]);
-    expect(lagene[2]!.standpunkter.map((x) => x.vilkaar?.vilkaar)).toEqual([
-      [{ art: 'varsel', hjemmel: '34.1.3' }],
-      [{ art: 'varsel', hjemmel: '34.1.3' }],
+    const { poster } = kravetOgSvaret(u, brevene(u))!;
+    expect(poster.map((p) => p.besvart?.svar.ledd.map((l) => l.foererIkkeFram))).toEqual([
+      [[], ['34.1.2']],
+      [[], ['34.1.2'], ['34.1.2', '34.1.3']],
     ]);
-    // Punktene ved svarskjemaet leser lagene gjennom `standpunktene`.
+    // Punktene ved svarskjemaet leser vilkårene gjennom `standpunktene`.
     const svar = Object.values(u.svar).find((b) => b.svar.spor === 'vederlag')!.svar;
     expect(
       standpunktene(svar, u).flatMap((l) => ('vilkaar' in l && l.vilkaar ? [l.vilkaar] : []))
-    ).toContainEqual([{ art: 'varsel', hjemmel: '34.1.2' }]);
+    ).toContainEqual([{ art: 'varsel', hjemmel: '34.1.2', mener: 'for_sent' }]);
   });
 });
 
@@ -127,7 +124,7 @@ async function medBeregningsregel(vurdering: Record<string, unknown>) {
 }
 
 describe('Vilkåret ved posten etter en innsigelse mot beregningsregelen (svar A 24.11 i #2242)', () => {
-  it('standpunktet til justeringen står i laget etter regelen, så posten i tabellen «Per post» har vilkåret, og laget i kortet har det ikke (OV-U32, lagIKravposten)', async () => {
+  it('vilkåret for justeringen står ved posten i «Per post» (OV-U117, LV-U107)', async () => {
     const { u, k } = await medBeregningsregel({
       aksepterer: false,
       oensket_oppgjoersform: 'regningsarbeid',
@@ -136,7 +133,7 @@ describe('Vilkåret ved posten etter en innsigelse mot beregningsregelen (svar A
       godtar_justering: false,
     });
     expect(k.poster.map((p) => p.innsigelser)).toEqual([['beregningsregel']]);
-    expect(k.lagene.map((l) => l.vilkaar)).toEqual([[], []]);
+    expect(k.poster[0]!.besvart?.svar.ledd.map((l) => l.foererIkkeFram)).toEqual([[], ['annen']]);
     render(KravetOgSvaret, { k, u, alle: brevene(u) });
     const tabell = screen.getByRole('table', { name: 'Per post' });
     expect(
@@ -144,13 +141,13 @@ describe('Vilkåret ved posten etter en innsigelse mot beregningsregelen (svar A
     ).toBeTruthy();
   });
 
-  it('uten et standpunkt til posten i et senere lag har posten ikke vilkåret (kontrollsak)', async () => {
+  it('uten et senere standpunkt til posten har posten ikke vilkåret (kontrollsak)', async () => {
     const { k } = await medBeregningsregel({
       aksepterer: false,
       oensket_oppgjoersform: 'regningsarbeid',
       varslet_i_tide: true,
     });
-    expect(k.lagene).toHaveLength(1);
+    expect(k.poster[0]!.besvart?.svar.ledd).toHaveLength(1);
     expect(k.poster.map((p) => p.innsigelser)).toEqual([[]]);
   });
 });
@@ -180,12 +177,11 @@ describe('Leselinjen for en lukket kravpost med en innsigelse mot beregningsrege
       // Avslaget på justeringen går foran innsigelsen etter punkt 34.3.3 (VS-U158, VS-U160).
       'Hvis heller ikke avslaget på justeringen av enhetsprisene fører frem'
     );
-    // Laget i kortet har ikke vilkåret; det står ved posten (svar A 24.11 i #2242). Det første
-    // vilkåret på laget sier derfor ikke «heller ikke» (LV-U4 punkt 4, #2280).
-    expect(k.lagene.map((l) => [l.vilkaar.map((i) => i.art), l.heller])).toEqual([
-      [[], false],
-      [[], false],
-      [['justering'], false],
+    expect(k.poster[0]!.besvart?.svar.ledd.map((l) => l.foererIkkeFram)).toEqual([
+      [],
+      ['annen'],
+      ['annen', 'avslag'],
+      ['annen', 'avslag', '34.3.3'],
     ]);
   });
 
@@ -201,3 +197,65 @@ describe('Leselinjen for en lukket kravpost med en innsigelse mot beregningsrege
     );
   });
 });
+
+it.each([false, true])(
+  'standpunktene følger det sendte svaret uten lag når justeringen godtas eller avslås (OV-U155, MM-U79, VS-U158), godtar %s',
+  async (godtar) => {
+    const { u } = await medBeregningsregel({
+      aksepterer: true,
+      varslet_i_tide: false,
+      mener_om_varselet: 'for_sent',
+      godtar_justering: godtar,
+    });
+    const svar = u.spor.vederlag.gjeldendeSvar!;
+    const gjelder = kravposterI(u.spor.vederlag.gjeldendeKrav!)[0]!.id;
+    expect(svar.standpunkter.map((s) => s.art)).toEqual([
+      'oppgjoersform',
+      ...(godtar ? ['rettidighet', 'justering'] : ['justering', 'rettidighet']),
+      'beloep',
+    ]);
+    const linjer = standpunktene(svar, u);
+    for (const linje of linjer) expect(linje).not.toHaveProperty('lag');
+    expect(linjer.map((l) => ['standpunkt' in l && l.standpunkt.art, l.vilkaar])).toEqual([
+      ['oppgjoersform', undefined],
+      ...(godtar
+        ? [
+            ['rettidighet', undefined],
+            ['justering', [{ art: 'varsel', hjemmel: '34.3.3', gjelder, mener: 'for_sent' }]],
+          ]
+        : [
+            ['justering', undefined],
+            ['rettidighet', [{ art: 'justering', gjelder }]],
+          ]),
+    ]);
+    expect(svar.utregning.godkjent_beloep).toBe(0);
+    const begrenset = { form: 'enhetspriser', justert: true, begrenset_av: ['34.3.3'] };
+    expect(svar.utregning.poster).toEqual([
+      {
+        gjelder,
+        ledd: godtar
+          ? [
+              { foererFram: ['34.3.3'], foererIkkeFram: [], oppgjoer: begrenset },
+              {
+                foererFram: [],
+                foererIkkeFram: ['34.3.3'],
+                oppgjoer: { form: 'enhetspriser', justert: true },
+              },
+            ]
+          : [
+              {
+                foererFram: ['avslag', '34.3.3'],
+                foererIkkeFram: [],
+                oppgjoer: { form: 'enhetspriser' },
+              },
+              { foererFram: ['34.3.3'], foererIkkeFram: ['avslag'], oppgjoer: begrenset },
+              {
+                foererFram: [],
+                foererIkkeFram: ['avslag', '34.3.3'],
+                oppgjoer: { form: 'ikke_sagt' },
+              },
+            ],
+      },
+    ]);
+  }
+);

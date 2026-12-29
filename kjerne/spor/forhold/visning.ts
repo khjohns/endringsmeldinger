@@ -37,7 +37,7 @@ export const VISNING_I_FORHOLDET = {
 } satisfies Sporsvisning;
 
 /** Byggherrens gjeldende svar på forholdet, eller avslaget som er godtatt etter en ny versjon (KA-U92). */
-const svaretSomGjelder = (u: Utledning): Svar | null =>
+export const svaretSomGjelder = (u: Utledning): Svar | null =>
   slikDenVises(u).spor.forhold.gjeldendeSvar ??
   (u.forholdAvvist ? slikDenVises(u).spor.forhold.sisteSvar : null);
 
@@ -68,7 +68,7 @@ export function forholdetIRapporten(u: Utledning): ForholdetIRapporten {
   const { svar } = forholdetISakslisten(u);
   const g = svaretSomGjelder(u);
   if (!svar || !g) return { svar: null };
-  const subsidiaert = preklusjonPaaberopt(g, g.beslutningsgrunnlag);
+  const subsidiaert = preklusjonPaaberopt(g);
   const mener = g.standpunkter.find((p) => p.art === 'rettidighet')?.mener;
   return {
     svar: {

@@ -762,8 +762,9 @@ sted = [
   "kjerne/spor/frist/frysing.ts:utfallIFristen",
   "kjerne/spor/frist/format.ts:dagerILaget",
 ]
-belegg = ["LV-U85 punkt 11", "VS-U88 punkt 16"]
+belegg = ["LV-U85 punkt 11", "VS-U88 punkt 16", "OV-U155"]
 utfall = "med videre"
+endring = "Svaret har ingen lag (OV-U155)."
 dekning = "modellen"
 i_det_nye = "foerst gir tallet for 33.6.1. Bekreftet hindring er bare fravær av ikkeHindret."
 dekker = ["M:F2438d"]

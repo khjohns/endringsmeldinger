@@ -16,10 +16,12 @@ import { utledJournal } from '../sakstyper/register.ts';
 import { varsleneEtterDato } from '../spor/forhold/utledning.ts';
 import {
   harKrevdTilbud,
+  svarenePaaKravpostene,
   kravposterI,
   utregningIVederlaget,
   venterPaaTilbud,
 } from '../spor/vederlag/format.ts';
+import { besvarteKravposter, tilstandenIVederlaget } from '../spor/vederlag/utledning.ts';
 import type { Formutfall, GodtattOppgjoer, Kravpost, Utsagn } from '../typer.ts';
 import { registrertDato } from '../format/leser.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
@@ -27,6 +29,7 @@ import { brevene } from '../spor/forhold/utledning.ts';
 import { varselEtter3412KrevesIkke } from '../utledning/gjeldende.ts';
 import { avsluttetAvTe } from '../utledning/predikater.ts';
 import { KJERNE } from '../versjon.ts';
+import { FULLT, godta, svarVederlag } from './omleggingsforloep.ts';
 import { SOM_BREV } from './brevet.ts';
 import {
   type Data,
@@ -870,7 +873,8 @@ function vederlagskommandoene(
   s: Sak,
   b: Vederlagsbrev,
   ider: Map<number, string>,
-  varslene: Varslene
+  varslene: Varslene,
+  variant?: 'begge' | 'retting'
 ): ['TE' | 'BH', Data][] {
   const ut: ['TE' | 'BH', Data][] = [];
   const v = b.vederlaget;
@@ -967,6 +971,9 @@ function vederlagskommandoene(
               ? registrertDato(brevene(s.u()).find((b) => b.id === gjeldendeKrav?.dokument)!)
               : dagenEtter(s);
         ut.push(['TE', { type: 'retting_av_varseldato', varsel: v.id, til: dato }]);
+        if (variant === 'retting')
+          for (const til of [annenDag(dato), dato])
+            ut.push(['TE', { type: 'retting_av_varseldato', varsel: v.id, til }]);
       }
     }
   } else if (v && 'poster' in v) {
@@ -1071,7 +1078,11 @@ function vederlagskommandoene(
           Object.fromEntries(vurderingene),
           varselEtter3412KrevesIkke(s.u()) && !v.forSent
             ? {}
-            : { hovedkrav_varslet_i_tide: !v.forSent }
+            : {
+                hovedkrav_varslet_i_tide: !v.forSent,
+                ...(variant === 'begge' &&
+                  v.forSent && { mener_om_varselet: 'for_sent_og_mangler' }),
+              }
         )
       : svar('vederlag', 'ingen', { kravposter: [] });
     ut.push(
@@ -1141,27 +1152,37 @@ function formutfallet(oppgjoer: Formutfall): unknown {
   return oppgjoer.staar_igjen ? { staarIgjen: Number(oppgjoer.staar_igjen), av } : av;
 }
 
+const formen = (p: Kravpost) =>
+  p.oppgjoersform === 'regningsarbeid'
+    ? 'regning'
+    : p.oppgjoersform === 'enhetspriser'
+      ? p.justert
+        ? 'justerteEnhetspriser'
+        : 'enhetspriser'
+      : p.beloep;
+
 /** Utfallet i vederlaget i kjernen, i formen til modellen. */
-function vederlagsutfallet(s: Sak, ider: ReadonlyMap<number, string>): Vederlagsutfall {
-  const u = s.u();
+function vederlagsutfallet(
+  u: ReturnType<Sak['u']>,
+  ider: ReadonlyMap<number, string>
+): Vederlagsutfall {
   expect(u.begrensninger).toEqual([]);
   const navn = new Map([...ider].map(([n, id]) => [id, n]));
   const { gjeldendeKrav: krav, gjeldendeSvar: svar, enighet } = u.spor.vederlag;
   const poster = krav ? kravposterI(krav) : [];
-  const formen = (p: Kravpost) =>
-    p.oppgjoersform === 'regningsarbeid'
-      ? 'regning'
-      : p.oppgjoersform === 'enhetspriser'
-        ? p.justert
-          ? 'justerteEnhetspriser'
-          : 'enhetspriser'
-        : p.beloep;
-  const lagene =
+  const leddene =
     svar && 'poster' in svar.utregning
       ? new Map(
-          utregningIVederlaget(svar.utregning).poster.map((p) => [
+          svarenePaaKravpostene(svar).map((p) => [
             p.gjelder,
-            p.lag.map((l) => (l.oppgjoer ? formutfallet(l.oppgjoer) : (l.beloep ?? null))),
+            // Modellen sammenligner oppgjøret ved tap. Selve leddet prøves i proevKravpostene.
+            p.ledd.map((l) =>
+              l.oppgjoer?.form === 'tapt'
+                ? verdien(p.godtatt)
+                : l.oppgjoer
+                  ? formutfallet(l.oppgjoer)
+                  : l.beloep
+            ),
           ])
         )
       : null;
@@ -1170,15 +1191,15 @@ function vederlagsutfallet(s: Sak, ider: ReadonlyMap<number, string>): Vederlags
         .filter((p) => !svar || !venterPaaTilbud(svar, p.id))
         .map((p) => ({
           navn: navn.get(p.id)!,
-          oppgjoer: lagene?.get(p.id)?.[0] ?? formen(p),
+          oppgjoer: leddene?.get(p.id)?.[0] ?? formen(p),
         }))
     : null;
   const godtatt = Boolean(enighet?.aksept);
   return {
     krav: krav && poster.map((p) => ({ navn: navn.get(p.id)!, oppgjoer: formen(p) })),
-    svar: lagene
+    svar: leddene
       ? poster.map((p) => {
-          const tallene: unknown[] = lagene.get(p.id)!.slice();
+          const tallene: unknown[] = leddene.get(p.id)!.slice();
           return {
             berOmTilbud: !!svar && harKrevdTilbud(svar, p.id),
             ellers: tallene.pop(),
@@ -1293,6 +1314,9 @@ function utenGjentattV7(s: Sak, utfall: Vederlagsutfall): Vederlagsutfall {
   };
 }
 
+const verdien = (x: GodtattOppgjoer | { venter_paa: 'tilbud' }) =>
+  'venter_paa' in x ? x : 'form' in x ? formutfallet(x) : 'beloep' in x ? x.beloep : null;
+
 /** Det godtakelsen lagrer i `utfall` (FM-77), mot kravet og sammenfallet i modellen. */
 function avviketIUtfallet(
   s: Sak,
@@ -1304,8 +1328,6 @@ function avviketIUtfallet(
   );
   if (!aksept?.utfall || !('poster' in aksept.utfall)) return 'godtakelsen mangler utfall';
   const navn = new Map([...ider].map(([n, id]) => [id, n]));
-  const verdien = (x: GodtattOppgjoer | { venter_paa: 'tilbud' }) =>
-    'venter_paa' in x ? x : 'form' in x ? formutfallet(x) : 'beloep' in x ? x.beloep : null;
   const { poster, betinget } = aksept.utfall;
   const rader = (felt: 'krevd' | 'godtatt') =>
     poster.map((p) => ({ navn: navn.get(p.gjelder), oppgjoer: verdien(p[felt]) }));
@@ -1428,10 +1450,109 @@ function avvikForFristvarselet(brevene: Brev[]): unknown {
     : { feil: 'Svaret på fristvarselet ga en annen avvisning.', avvist };
 }
 
+/** VS-U165 og OV-U155. Vilkårene og rekkefølgen kommer fra Lean (Json.lean, jTrinn). */
+function proevKravpostene(
+  u: ReturnType<Sak['u']>,
+  ider: ReadonlyMap<number, string>,
+  brev: Vederlagsbrev[],
+  { krav, svar, sammenfall, avklart }: Vederlagsutfall,
+  begge: boolean
+) {
+  const tilstander = tilstandenIVederlaget(u);
+  const sendt = u.spor.vederlag.gjeldendeSvar;
+  const rader = sendt ? svarenePaaKravpostene(sendt) : [];
+  const besvarte = sendt ? besvarteKravposter(u, sendt) : [];
+  const handlinger = brev.map((b) => b.vederlaget).reverse();
+  const utfylt = handlinger.find(
+    (v): v is Vederlagssvaret => !!v && typeof v === 'object' && 'poster' in v
+  );
+  const siste = handlinger.find(
+    (v): v is Vederlagskrav => !!v && typeof v === 'object' && 'krever' in v
+  );
+  // OV-U115 punkt 21 og OV-U144. Lean utelater de trukne postene fra kravet.
+  for (const navn of siste?.trekkerKravposter ?? [])
+    expect(tilstander.find((p) => p.post.id === ider.get(navn))?.tilstand).toBe('trukket');
+  if (!krav && handlinger[0] === 'trekker')
+    for (const { navn } of siste!.krever)
+      expect(tilstander.find((p) => p.post.id === ider.get(navn))?.tilstand).toBe('trukket');
+
+  expect(
+    tilstander.filter((p) => !['trukket', 'bortfalt'].includes(p.tilstand)).map((p) => p.post.id)
+  ).toEqual(krav?.map((k) => ider.get(k.navn)) ?? []);
+  expect(rader.map((r) => r.gjelder)).toEqual(svar ? krav!.map((k) => ider.get(k.navn)) : []);
+  for (const [i, k] of (krav ?? []).entries()) {
+    const id = ider.get(k.navn)!;
+    const p = tilstander.find((t) => t.post.id === id)!;
+    expect(formen(p.post)).toEqual(k.oppgjoer);
+    const l = svar?.[i];
+    if (!l) {
+      expect([p.tilstand, p.svar]).toEqual(['ubesvart', null]);
+      continue;
+    }
+    const vilkaar = l.hvis.map(({ innsigelse: x }) =>
+      x === 'annenForm'
+        ? 'annen'
+        : x === 'ingenJustering'
+          ? 'avslag'
+          : typeof x === 'object'
+            ? VEDERLAGSVARSEL[x.forSent!]
+            : x
+    );
+    const verdier = [...l.hvis.map((h) => h.svar), l.ellers];
+    // #3631. Lean skriver 0 også når byggherren lot feltet stå tomt.
+    const tapt = vilkaar[0] === '34.1.2' && utfylt!.poster[i]!.hvisForSent === null;
+    const venter = Boolean(l.berOmTilbud) && !tapt; // OV-U154
+    const rad = rader[i]!;
+    expect({
+      ledd: rad.ledd.map((h) => [
+        h.foererIkkeFram,
+        h.foererFram,
+        h.oppgjoer ? formutfallet(h.oppgjoer) : h.beloep,
+      ]),
+      tapt: rad.tapt,
+      venter: rad.venter,
+      godtatt: verdien(rad.godtatt),
+    }).toEqual({
+      ledd: verdier.map((verdi, j) => [
+        vilkaar.slice(0, j),
+        vilkaar.slice(j),
+        j === 0 && tapt ? 'tapt' : verdi,
+      ]),
+      tapt,
+      venter,
+      godtatt: venter ? { venter_paa: 'tilbud' } : verdier[0],
+    });
+    if (begge && vilkaar.includes('34.1.2'))
+      expect(rad.innsigelser).toContainEqual(
+        expect.objectContaining({
+          hjemmel: '34.1.2',
+          mener: 'for_sent_og_mangler',
+        })
+      );
+    expect(besvarte[i]!.post.id).toBe(id);
+    expect(formen(besvarte[i]!.post)).toEqual(k.oppgjoer);
+    expect(besvarte[i]!.svar).toEqual(rad);
+    expect(p.besvart).toEqual(besvarte[i]);
+    expect(p.svar).toEqual(rad);
+    // VS-U146 punkt 12. Også et tomt sammenfall kan være en godtakelse med bare tilbud.
+    expect(p.tilstand).toBe(
+      sammenfall === null
+        ? 'besvart'
+        : venter
+          ? 'venter_paa_tilbud'
+          : avklart === null
+            ? 'betinget'
+            : 'avgjort'
+    );
+  }
+}
+
 /** Hva kjernen gjør annerledes enn modellen i rekken, eller `null`. */
 function avviketIVederlaget(
-  { brev, utfall, fristbrev, del }: Vederlagskjede,
-  observer?: (tekst: string, ledd: string) => void
+  { kilde, brev, utfall, fristbrev, del }: Vederlagskjede,
+  observer?: (tekst: string, ledd: string) => void,
+  variant?: 'begge' | 'retting',
+  s = sak()
 ): unknown {
   if (fristbrev) {
     try {
@@ -1440,7 +1561,6 @@ function avviketIVederlaget(
       return { feil: String(feil) };
     }
   }
-  const s = sak();
   const ider = new Map<number, string>();
   const varslene: Varslene = { brev: new Map(), dokument: new Map(), vederlag: new Map() };
   for (const [i, b] of brev.entries()) {
@@ -1454,7 +1574,8 @@ function avviketIVederlaget(
         s,
         uendret ? { ...b, forholdet: null } : b,
         ider,
-        varslene
+        varslene,
+        variant
       );
       for (const [nr, [part, kommando]] of kommandoer.entries()) {
         sisteKommando = kommando;
@@ -1491,7 +1612,7 @@ function avviketIVederlaget(
         ) {
           const svaret = s.u().spor.vederlag.gjeldendeSvar;
           if (svaret && 'poster' in svaret.utregning) {
-            const rader = utregningIVederlaget(svaret.utregning).poster.map((p) => p.lag);
+            const rader = utregningIVederlaget(svaret.utregning).poster.map((p) => p.ledd);
             observer(laast(rad).join('\n'), JSON.stringify(rader));
           }
         }
@@ -1540,8 +1661,15 @@ function avviketIVederlaget(
     const lagret = avviketIUtfallet(s, ider, utfall);
     if (lagret) return lagret;
   }
-  const naa = sammenliknbart(vederlagsutfallet(s, ider));
-  const modellen = sammenliknbart(utenGjentattV7(s, utfall));
+  const u = s.u();
+  const naa = sammenliknbart(vederlagsutfallet(u, ider));
+  const forventet = utenGjentattV7(s, utfall);
+  const modellen = sammenliknbart(forventet);
+  try {
+    proevKravpostene(u, ider, brev, forventet, variant === 'begge');
+  } catch (feil) {
+    throw new Error(`Avvik i kravpostene i ${kilde}`, { cause: feil });
+  }
   return naa === modellen ? null : { naa, modellen };
 }
 
@@ -1552,6 +1680,139 @@ export function proevVederlaget(delnummer: number) {
   ])('vederlaget i %s', (fil, antall) => {
     const kjeder = vederlagskjedene(fil);
 
+    if (delnummer === 0 && fil === 'forloepene.jsonl.gz') {
+      function etterForloep(kilde: string) {
+        const kjede = kjeder.find((k) => k.kilde === kilde)!;
+        const s = sak();
+        expect(avviketIVederlaget(kjede, undefined, 'begge', s), kilde).toBeNull();
+        return s;
+      }
+
+      it('et dokumentvarsel rettes og rettes tilbake etter svaret (VS-U146 punkt 11, MM-U79)', () => {
+        const s = etterForloep('tilfeldig-46/1827');
+        const foer = tilstandenIVederlaget(s.u());
+        const varsel = foer[0]!.post.varsler![0]!;
+        expect(varsel.henvisning).toMatchObject({
+          dokument: expect.any(String),
+          dato: '2026-09-20',
+        });
+        expect(foer.map((p) => p.besvart!.beloepsresultat)).toEqual([
+          'delvis_godkjent',
+          'avslaatt',
+          null,
+        ]);
+        expect(foer[0]!.svar).toMatchObject({
+          godtatt: { beloep: 62 },
+          innsigelser: [{ hjemmel: '34.1.3', alleVarslene: [varsel.id] }],
+        });
+        for (const til of ['2026-09-19', '2026-09-20']) {
+          s.send('TE', { type: 'retting_av_varseldato', varsel: varsel.id, til });
+          const naa = tilstandenIVederlaget(s.u());
+          expect(naa[0]!.post.varsler![0]!.henvisning.dato).toBe(til);
+          expect(naa.map((p) => p.besvart)).toEqual(foer.map((p) => p.besvart));
+          expect(naa.map((p) => p.svar)).toEqual(foer.map((p) => p.svar));
+        }
+      });
+
+      it('godtakelsen avgjør også den tapte posten med krav om tilbud (OV-U154, #3560 svar 8 A)', () => {
+        const s = etterForloep('tilfeldig-38/1492');
+        expect(godta(s).data.utsagn).toMatchObject([
+          {
+            utfall: {
+              poster: [
+                { godtatt: { form: 'tapt' } },
+                { godtatt: { form: 'regningsarbeid' } },
+                { godtatt: { form: 'enhetspriser' } },
+              ],
+            },
+          },
+        ]);
+        expect(tilstandenIVederlaget(s.u())).toMatchObject([
+          { tilstand: 'avgjort', svar: { tapt: true, venter: false, godtatt: { form: 'tapt' } } },
+          { tilstand: 'avgjort', svar: { godtatt: { form: 'regningsarbeid' } } },
+          { tilstand: 'avgjort', svar: { godtatt: { form: 'enhetspriser' } } },
+        ]);
+      });
+
+      it('ved gjenbruk står de besvarte beløpene på den gamle versjonen (OV-U115 punkt 21, MM-U79)', () => {
+        const s = etterForloep('tilfeldig-88/3486');
+        expect(tilstandenIVederlaget(s.u())).toMatchObject([
+          { post: { beloep: 320 }, besvart: null, svar: null },
+          {
+            post: { beloep: 200 },
+            besvart: { post: { beloep: 300 }, svar: { godtatt: { beloep: 218 } } },
+            svar: null,
+          },
+          {
+            post: { oppgjoersform: 'regningsarbeid' },
+            besvart: { post: { beloep: 40 }, svar: { godtatt: { beloep: 40 } } },
+            svar: null,
+          },
+        ]);
+      });
+
+      it('omgjøring etter bytte bevarer det sendte svaret (VS-U146 punkt 11–12, MM-U79)', () => {
+        const s = etterForloep('funn-9-a/104');
+        const svar = s.u().spor.vederlag.gjeldendeSvar!;
+        const [p] = tilstandenIVederlaget(s.u());
+        expect(p!.post.varsler).toMatchObject([{ gjelder: 'Grunn 3' }]);
+        expect(p!.besvart!.post.varsler).toMatchObject([{ gjelder: 'Grunn 1' }]);
+        svarVederlag(
+          s,
+          { P1: { ...FULLT, saerskilt_varslet_i_tide: true } },
+          { hovedkrav_varslet_i_tide: true }
+        );
+        const u = s.u();
+        expect(tilstandenIVederlaget(u)).toMatchObject([
+          {
+            tilstand: 'avgjort',
+            besvart: { post: { varsler: [{ gjelder: 'Grunn 3' }] } },
+            svar: { godtatt: { beloep: 100 }, innsigelser: [] },
+          },
+        ]);
+        const tidligere = u.spor.vederlag.svar.find((x) => x.id === svar.id)!;
+        expect(besvarteKravposter(u, tidligere)).toEqual([p!.besvart]);
+      });
+
+      it('begge innsigelser gir samme tap etter punkt 34.1.2 (VS-U146 punkt 14)', () => {
+        const utvalg = kjeder
+          .filter(
+            (k) =>
+              k.utfall &&
+              !k.fristbrev &&
+              k.brev.some(
+                (b) =>
+                  typeof b.vederlaget === 'object' &&
+                  b.vederlaget &&
+                  'forSent' in b.vederlaget &&
+                  b.vederlaget.forSent
+              )
+          )
+          .slice(0, 12);
+        expect(utvalg.length).toBeGreaterThan(0);
+        for (const kjede of utvalg)
+          expect(avviketIVederlaget(kjede, undefined, 'begge'), kjede.kilde).toBeNull();
+      });
+      it('bytte med kjent dokumentdato beholder utfallet (OV-U150, VS-U146 punkt 11)', () => {
+        const utvalg = kjeder
+          .filter(
+            (k) =>
+              k.utfall &&
+              !k.fristbrev &&
+              k.brev.some(
+                (b) =>
+                  b.datoer.some((d) => d.kjent) &&
+                  b.vederlaget &&
+                  typeof b.vederlaget === 'object' &&
+                  'bytter' in b.vederlaget
+              )
+          )
+          .slice(0, 12);
+        expect(utvalg.length).toBeGreaterThan(0);
+        for (const kjede of utvalg)
+          expect(avviketIVederlaget(kjede, undefined, 'retting'), kjede.kilde).toBeNull();
+      });
+    }
     if (delnummer === 0)
       it('har rekkene for hver del, også dem som venter', () =>
         expect(

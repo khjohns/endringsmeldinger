@@ -171,7 +171,7 @@ describe('raden for en KOE', () => {
     const rad = koen(r, 'KOE-17');
     expect(rad.forhold.svar).toEqual({ resultat: 'godkjent', subsidiaert: false });
     expect(rad.vederlag.svar).toEqual({
-      prinsipalt: { resultat: 'avslaatt', beloep: 0, antall_uten_fast_beloep: 0 },
+      prinsipalt: { resultat: 'avslaatt', beloep: 0, antall_uten_fast_beloep: 0, tapt: ['P1'] },
       subsidiaert: { resultat: 'delvis_godkjent', beloep: 120_000, antall_uten_fast_beloep: 0 },
     });
     expect(rad.frist.svar?.frister).toEqual([

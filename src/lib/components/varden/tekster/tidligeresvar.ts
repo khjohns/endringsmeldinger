@@ -13,7 +13,8 @@ import { haerdet, punkt } from './format';
 export interface SenketILinja {
   navn: string | null;
   /** «prinsipalt», «subsidiært» eller «videre subsidiært», og `null` når svaret har ett lag. */
-  lag: string | null;
+  lag?: string;
+  vilkaar?: string | null;
   foer: number;
   /** `null` når svaret ikke har et beløp (KA-U72) eller et antall dager (VS-U88 punkt 11) i laget. */
   naa: number | null;
@@ -30,14 +31,15 @@ export const TIDLIGERE_SVAR = haerdet({
    */
   senket: (frist: boolean, svaret: string, s: SenketILinja, tidligere: Brevref) => {
     const lag = s.lag ? ` ${s.lag}` : '';
+    const vilkaar = s.vilkaar ? ` hvis ${s.vilkaar}` : '';
     const mot = `mot ${frist ? dager(s.foer) : kroner(s.foer)} i ${brevref(tidligere)}`;
     if (s.naa === null && frist)
-      return `${svaret} oppgir ikke antall dager${lag}${i(s.navn)}. ${brevrefStor(tidligere)} godkjente ${dager(s.foer)}.`;
+      return `${svaret} oppgir ikke antall dager${lag}${i(s.navn)}${vilkaar}. ${brevrefStor(tidligere)} godkjente ${dager(s.foer)}.`;
     if (s.naa === null)
-      return `${svaret} tar ikke stilling til et beløp${lag}${i(s.navn)}. ${brevrefStor(tidligere)} godkjente ${kroner(s.foer)}.`;
+      return `${svaret} tar ikke stilling til et beløp${lag}${i(s.navn)}${vilkaar}. ${brevrefStor(tidligere)} godkjente ${kroner(s.foer)}.`;
     if (s.naa === 0)
-      return `${svaret} godkjenner ${frist ? 'ingen dager' : 'ikke noe beløp'}${lag}${i(s.navn)}, ${mot}.`;
-    return `${svaret} godkjenner${lag} ${frist ? dager(s.naa) : kroner(s.naa)}${i(s.navn)}, ${mot}.`;
+      return `${svaret} godkjenner ${frist ? 'ingen dager' : 'ikke noe beløp'}${lag}${i(s.navn)}${vilkaar}, ${mot}.`;
+    return `${svaret} godkjenner${lag} ${frist ? dager(s.naa) : kroner(s.naa)}${i(s.navn)}${vilkaar}, ${mot}.`;
   },
   /**
    * HF-U32, HF-U33: svaret godtar ikke justeringen av enhetsprisene, eller godtar den bare i et

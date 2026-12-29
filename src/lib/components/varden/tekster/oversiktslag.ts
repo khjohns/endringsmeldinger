@@ -1,8 +1,6 @@
 import { kroner } from '#kjerne/frosset/tekst.ts';
 import type { MenerOmVarselet, Standpunkt } from '#kjerne/typer.ts';
-import { beloep } from '#kjerne/regler/beloep.ts';
-import { erBeloepetGodkjentFullt } from '#kjerne/regler/vederlag.ts';
-import type { Svarlaget } from '../svarlagene';
+import type { Standpunktliste, Svarlaget } from '../svarlagene';
 import type { Posten } from '../vederlagsoversikt';
 import { FRISTEN } from './fristen';
 import { VEDERLAGET } from './vederlaget';
@@ -17,9 +15,11 @@ interface Standpunktrad {
   vilkaar?: string;
 }
 
+export const BYGGHERRENS_STANDPUNKT = 'Byggherrens standpunkt';
+
 /** Kortformen i BF-44 U-2 og BF-45 U-3, med brevets ord for en grunn fra forholdet. */
 export function lagoverskrift({ vilkaar, heller }: Pick<Svarlaget, 'vilkaar' | 'heller'>): string {
-  if (!vilkaar.length) return 'Byggherrens standpunkt';
+  if (!vilkaar.length) return BYGGHERRENS_STANDPUNKT;
   return FRISTEN.radnavn(vilkaar, heller, true);
 }
 
@@ -38,7 +38,7 @@ function bareNoenAvVarslene(
   s: Extract<Standpunkt, { art: 'rettidighet' }>,
   post: Posten | undefined
 ): string | undefined {
-  const varslene = (post?.kravpost.varsler ?? []).filter((v) => v.hjemmel === s.hjemmel);
+  const varslene = (post?.besvart?.post.varsler ?? []).filter((v) => v.hjemmel === s.hjemmel);
   const mot = varslene.filter((v) => s.motVarslene?.includes(v.id));
   if (!s.motVarslene || mot.length === varslene.length) return undefined;
   return `Innsigelsen gjelder bare ${oppramset(
@@ -50,19 +50,12 @@ function bareNoenAvVarslene(
   )}`;
 }
 
-/** Resultatet for posten, ikke for svaret samlet, som i brevet (kjerne/spor/vederlag/tekst.ts). */
-function delvisGodkjent(krevd: number | null, godkjent: Parameters<typeof beloep>[0]): boolean {
-  const k = krevd === null ? null : beloep(krevd);
-  const g = beloep(godkjent);
-  return k !== null && g !== null && g > 0n && !erBeloepetGodkjentFullt(k, g);
-}
-
 /** Oppgjørsformen byggherren mener, når TEs oppgjørsform ikke godtas (oppdragsgiver 03.12, #2584). */
 const OENSKET = { enhetspriser: 'Enhetspriser', regningsarbeid: 'Regningsarbeid' } as const;
 
 const standpunktrad = haerdet(
   (
-    { standpunkt: s, brev }: Svarlaget['standpunkter'][number],
+    { standpunkt: s, brev }: Standpunktliste['standpunkter'][number],
     poster: readonly Posten[]
   ): Standpunktrad | null => {
     const post = poster.find((p) => 'gjelder' in s && p.kravpost.id === s.gjelder);
@@ -90,6 +83,7 @@ const standpunktrad = haerdet(
         };
       }
       case 'oppgjoersform':
+        if (post?.oppgjoersform === 'regningsarbeid' && s.aksepterer) return null;
         return {
           tema: `Oppgjørsform${forPosten}`,
           standpunkt: s.aksepterer
@@ -113,13 +107,14 @@ const standpunktrad = haerdet(
           standpunkt: s.godtar ? 'Godtatt' : 'Bestridt',
         };
       case 'beloep': {
-        if (!post || s.godkjent === undefined) return null;
+        if (!post || post.godkjent === null) return null;
         return {
           tema: post.navn,
-          standpunkt: kroner(s.godkjent),
-          merknad: delvisGodkjent(post.krevd, s.godkjent)
-            ? `Delvis godkjent av ${kroner(post.krevd!)}`
-            : undefined,
+          standpunkt: kroner(post.godkjent),
+          merknad:
+            post.beloepsresultat === 'delvis_godkjent'
+              ? `Delvis godkjent av ${kroner(post.krevd!)}`
+              : undefined,
         };
       }
       case 'hindring':
@@ -148,14 +143,17 @@ const standpunktrad = haerdet(
   }
 );
 
-export function standpunktlisten(lag: Svarlaget, poster: readonly Posten[]): Standpunktrad[] {
+export function standpunktlisten(
+  liste: Standpunktliste,
+  poster: readonly Posten[]
+): Standpunktrad[] {
   return [
-    ...lag.grunner.map(({ grunn, brev }) => ({
+    ...liste.grunner.map(({ grunn, brev }) => ({
       tema: `Forholdet, ${brevref(brev)}`,
       standpunkt: grunn === 'avslaatt' ? 'Avslått' : 'Innsigelse mot varselet',
       merknad: grunn === 'prekludert' ? grunntekst(grunn, false, brev) : undefined,
     })),
-    ...lag.standpunkter.flatMap((s) => {
+    ...liste.standpunkter.flatMap((s) => {
       const rad = standpunktrad(s, poster);
       if (!rad) return [];
       return [

@@ -48,13 +48,6 @@ import {
   SAMME_STED,
   midlertidigeIder,
 } from '../../kommandoer/varselendring.ts';
-export {
-  byttet,
-  rettingen,
-  kontrollerByttet,
-  kontrollerRettingen,
-  varselendringen,
-} from '../../kommandoer/varselendring.ts';
 import {
   DATOEN_GJELDER,
   datoenIPaaberopelsen,
@@ -66,7 +59,19 @@ import {
   type ForutsetningIForholdet,
 } from './format.ts';
 import { forholdsstandpunkter } from './frysing.ts';
-import { sisteDatoopplysning, varseletForForholdssvaret, varsleneEtterDato } from './utledning.ts';
+import {
+  muligeVarsler,
+  sisteDatoopplysning,
+  varseletForForholdssvaret,
+  varsleneEtterDato,
+} from './utledning.ts';
+export {
+  byttet,
+  rettingen,
+  kontrollerByttet,
+  kontrollerRettingen,
+  varselendringen,
+} from '../../kommandoer/varselendring.ts';
 
 /** Feltet og datoen i korrigeringen. Formen har nøyaktig ett av feltene. */
 export function korrigertDato(k: Extract<Kommando, { type: 'korrigering' }>): {
@@ -196,8 +201,7 @@ function oppgitteDatoerIForholdet(k: Extract<Kommando, { type: 'krav' }>): Oppgi
 }
 
 /**
- * Varslene påberopelsen i brevet `brevet` bygger på, eller avvisningen (VS-U146 punkt 9). Har saken alt en
- * påberopelse, velger totalentreprenøren mellom varselet og den nye versjonen selv.
+ * Varslene påberopelsen i brevet `brevet` bygger på, eller avvisningen (VS-U146 punkt 9). Se også #3631.
  */
 function varsleneIPaaberopelsen(
   valgene: readonly Varselvalg[] | undefined,
@@ -205,10 +209,13 @@ function varsleneIPaaberopelsen(
   brevet: { id: string; dato: string },
   nyId: () => string
 ): VarselIPaaberopelsen[] | Avvisning {
-  if (!valgene && u.spor.forhold.gjeldendeKrav)
+  if (
+    !valgene &&
+    (u.spor.forhold.gjeldendeKrav || muligeVarsler(u).some((v) => v.hjemmel === '32.2'))
+  )
     return avvis(
       'VARSELVALGET_MANGLER',
-      'Den nye versjonen av påberopelsen må si hvilket varsel etter punkt 32.2 den bygger på.'
+      'Påberopelsen må si hvilket varsel etter punkt 32.2 den bygger på.'
     );
   const varslene: VarselIPaaberopelsen[] = [];
   for (const valg of valgene ?? (['paaberopelsen'] as const)) {
@@ -355,7 +362,12 @@ export const STANDPUNKTER_I_FORHOLDET: Sporsstandpunkter = (v, krav, p, nyId) =>
   const varselet = varseletForForholdssvaret(p, krav);
   if (varselet === undefined)
     throw new Error('Et svar på forholdet trenger en påberopelse eller et varsel etter § 32.2.');
-  return forholdsstandpunkter(v, varselet, nyId);
+  return forholdsstandpunkter(
+    v,
+    varselet,
+    nyId,
+    varsleneEtterDato(p, krav).map((v) => v.id)
+  );
 };
 
 /** Skrivingen av påberopelsen og svaret på den (`SKRIVING`). Innholdet lagres som det er. */
@@ -416,7 +428,7 @@ export function lagIForholdet(utkast: Svarutkast, p: Utledning, regler: Regelset
       ),
     }),
   };
-  const virket = virkninger(svar, krav, regler, 0, []);
+  const virket = virkninger(svar, krav, regler, 0);
   const flereLag = virket.some((x) => (laget(x.virkning) ?? 0) > 1);
   const forutsetninger = forutsetningene(
     svar.standpunkter,

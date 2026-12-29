@@ -72,11 +72,6 @@ export interface Innsigelse {
   brev: string;
   /** Byggherren må si om innsigelsen gjelder (VS-U137 punkt 5, 8 og 10). */
   maaTaStilling?: true;
-  /**
-   * Innsigelser mot flere varsler kan være den byggherren må ta stilling til. VS-U137 avgjør ikke hvilket
-   * brev det regnes fra, og de tilfeldige forløpene prøver det ikke.
-   */
-  uklarDato?: true;
 }
 
 /** Det byggherren kan ta stilling til i én kravversjon, med varselet og det fristen regnes fra. */
@@ -100,7 +95,6 @@ interface Versjon {
 
 interface Fremsatt {
   brev: string;
-  uklarDato?: true;
   /** Rekkefølgen brevene ble sendt i. */
   plass: number;
 }
@@ -119,6 +113,7 @@ interface Standpunkt {
 
 type Svar = Extract<Hendelse, { art: 'svar' }>;
 interface Utfall {
+  varsel: string;
   innsigelse: Fremsatt;
   maa: boolean;
 }
@@ -196,14 +191,7 @@ export function innsigelseneEtterVedtakene(hendelser: readonly Hendelse[]): Inns
   const utfallet = (q: Varslet): Utfall | null => {
     const gir = (av: readonly Standpunkt[], maa: boolean): Utfall => {
       const s = [...av].sort((a, b) => a.innsigelse!.plass - b.innsigelse!.plass)[0];
-      const uklarDato =
-        maa &&
-        av.some((x) => x.varsel !== q.varsel) &&
-        new Set(av.map((x) => x.innsigelse!.brev)).size > 1;
-      return {
-        innsigelse: { ...s.innsigelse!, ...(uklarDato && { uklarDato }) },
-        maa,
-      };
+      return { varsel: s.varsel, innsigelse: s.innsigelse!, maa };
     };
     const sagt = eget(q.hjemmel, q.emne, q.varsel);
     if (sagt) return sagt.innsigelse ? gir([sagt], false) : null;
@@ -223,7 +211,7 @@ export function innsigelseneEtterVedtakene(hendelser: readonly Hendelse[]): Inns
     if (motVarselet.length) {
       const staar = motVarselet.filter((s) => regnesFra(s, q) === 'det samme');
       if (staar.length) return gir(staar, false);
-      return gir([...motVarselet, ...motEtAnnet], true);
+      return gir(motVarselet, true);
     }
     return motEtAnnet.length ? gir(motEtAnnet, true) : null;
   };
@@ -236,8 +224,12 @@ export function innsigelseneEtterVedtakene(hendelser: readonly Hendelse[]): Inns
     iTide: boolean,
     foer: Utfall | null
   ) => {
-    // Punkt 11: er det nye varselet gitt etter innsigelsen, er svaret en innsigelse mot det varselet.
-    const beholder = foer && !(foer.maa && gitt(varsel) > foer.innsigelse.plass);
+    // #3462 JA C punkt 3. Fristen følger fortsatt VS-U137 punkt 11.
+    const beholder =
+      foer &&
+      (hjemmel.startsWith('33.')
+        ? !(foer.maa && gitt(varsel) > foer.innsigelse.plass)
+        : foer.varsel === varsel);
     const nytt: Standpunkt = {
       hjemmel,
       emne,
@@ -246,8 +238,8 @@ export function innsigelseneEtterVedtakene(hendelser: readonly Hendelse[]): Inns
       plass,
       innsigelse: iTide ? null : beholder ? foer.innsigelse : { brev: svar.brev, plass },
     };
-    // Punkt 12: etter bestemmelsene uten kravpost er innsigelsen gitt opp, også mot det forrige varselet.
-    if (iTide && !erKravposthjemmel(hjemmel))
+    // Fristen følger fortsatt VS-U137 punkt 12.
+    if (iTide && hjemmel.startsWith('33.'))
       standpunkter = standpunkter.filter((s) => s.hjemmel !== hjemmel || s.emne !== emne);
     const forrige = eget(hjemmel, emne, varsel);
     standpunkter = [...standpunkter.filter((s) => s !== forrige), nytt];
@@ -291,17 +283,7 @@ export function innsigelseneEtterVedtakene(hendelser: readonly Hendelse[]): Inns
     }
     for (const q of varslede.filter((q) => nevnt.has(noekkel(q)))) {
       const iTide = gittOpp.includes(q);
-      // Punkt 3 og 12: en innsigelse som sto og er gitt opp, er gitt opp også mot det forrige varselet til
-      // kravposten. Et nei når byggherren må ta stilling, gir den ikke opp.
-      const sto = foer.get(noekkel(q));
-      if (iTide && sto && !sto.maa)
-        for (const s of standpunkter)
-          if (
-            s.hjemmel === q.hjemmel &&
-            s.emne === q.emne &&
-            s.innsigelse?.brev === sto.innsigelse.brev
-          )
-            s.innsigelse = null;
+      // VS-U146 punkt 12–13 og #3631 resultat 3. Frafallet gjelder bare varselet i svaret.
       si(svar, plass, q, iTide, foer.get(noekkel(q))!);
     }
     // VS-U146 punkt 12, som endret av VS-U163 og VS-U164.
@@ -389,12 +371,10 @@ export function innsigelseneEtterVedtakene(hendelser: readonly Hendelse[]): Inns
       const x = utfallet(q);
       if (!x) return [];
       const gjelder = erKravposthjemmel(q.hjemmel) ? q.emne : q.varsel;
-      const { brev, uklarDato } = x.innsigelse;
       const rad: Innsigelse = {
         hjemmel: q.hjemmel,
         gjelder,
-        brev,
-        ...(uklarDato && { uklarDato }),
+        brev: x.innsigelse.brev,
       };
       return [x.maa ? { ...rad, maaTaStilling: true } : rad];
     });

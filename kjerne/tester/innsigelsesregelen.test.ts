@@ -101,7 +101,7 @@ describe('regelen (IM-01 til IM-09)', () => {
   });
 
   it.each(['34.3.3', '34.4'] as const)(
-    'IM-76: byggherren svarer ja for det andre varselet etter § %s og gir så opp innsigelsen. Den gjelder ikke når P1 viser til det første igjen, eller til et tredje (VS-U137 punkt 3 og 12)',
+    'IM-76: frafall for B etter § %s lar innsigelsen mot A stå (#3631 resultat 3, VS-U146 punkt 12–13)',
     (hjemmel) => {
       for (const siste of ['varselet', 'senere varsel'] as const) {
         const f = forloep(hjemmel);
@@ -111,10 +111,11 @@ describe('regelen (IM-01 til IM-09)', () => {
         f.gir({ P1: { maaTaStilling: brev } });
         f.svar({ P1: 'for sent' });
         f.svar({ P1: 'i tide' });
-        expect(f.vises(), 'den er gitt opp').toBe(false);
+        f.gir({ P1: IKKE });
+        expect(f.vises(), 'A står fortsatt').toBe(true);
         if (siste === 'senere varsel') f.varsle();
         f.krav({ P1: siste });
-        f.gir({ P1: IKKE });
+        f.gir({ P1: siste === 'varselet' ? { staar: brev } : { maaTaStilling: brev } });
       }
     }
   );
@@ -128,17 +129,33 @@ describe('regelen (IM-01 til IM-09)', () => {
     expect(uavklarte.map((x) => x.gjortGjeldendeFor.map(f.navnet))).toEqual([['P1']]);
   });
 
-  it('byggherren sa at innsigelsen for P1 også gjelder et annet varsel, og spørsmålet for P2 med det varselet viser til P1 (VS-U137 punkt 11)', () => {
+  it('P2 med varsel B viser til svaret om B for P1 (#3462 JA C punkt 3)', () => {
     const f = forloep('34.4');
     f.krav(med('P1'));
-    const brev = f.svar({ P1: 'for sent' });
-    f.krav({ P1: 'annet varsel' });
     f.svar({ P1: 'for sent' });
+    f.krav({ P1: 'annet varsel' });
+    const nytt = f.svar({ P1: 'for sent' });
     f.krav({ P1: 'uendret', P2: 'annet varsel' });
-    f.gir({ P1: { staar: brev }, P2: { maaTaStilling: brev } });
+    f.gir({ P1: { staar: nytt }, P2: { maaTaStilling: nytt } });
     const uavklarte = uavklarteInnsigelser(f.s.u(), 'vederlag');
     expect(uavklarte.map((x) => x.gjortGjeldendeFor.map(f.navnet))).toEqual([['P1']]);
   });
+
+  it.each(['34.3.3', '34.4'] as const)(
+    'P1 bytter til B etter § %s som allerede er besvart for P2 (#3462 JA C punkt 3)',
+    (hjemmel) => {
+      const f = forloep(hjemmel);
+      f.krav(med('P1'));
+      const a = f.svar({ P1: 'for sent' });
+      f.krav({ P1: 'varselet', P2: 'annet varsel' });
+      const b = f.svar({ P1: 'for sent', P2: 'for sent' });
+      f.gir({ P1: { staar: a }, P2: { staar: b } });
+      f.krav({ P1: 'annet varsel', P2: 'annet varsel' });
+      f.gir({ P1: { maaTaStilling: b }, P2: { staar: b } });
+      f.svar({ P1: 'for sent', P2: 'for sent' });
+      f.gir({ P1: { staar: b }, P2: { staar: b } });
+    }
+  );
 
   it('byggherren har sagt i et svar bare på varselet at det kom i tide, og standpunktet vises for kravposten (VS-U96 punkt 8)', () => {
     const f = forloep('34.3.3');
@@ -183,7 +200,7 @@ describe('regelen (IM-01 til IM-09)', () => {
   });
 
   it.each(['34.3.3', '34.4'] as const)(
-    'IM-08 og IM-42: P1 viser til et annet varsel etter § %s, og byggherren må ta stilling. Et ja beholder den første datoen',
+    'IM-08 og IM-42: P1 viser til et annet varsel etter § %s, og byggherren må ta stilling. B får egen dato (#3462 JA C punkt 3)',
     (hjemmel) => {
       const f = forloep(hjemmel);
       f.krav(med('P1'));
@@ -191,13 +208,13 @@ describe('regelen (IM-01 til IM-09)', () => {
       f.krav({ P1: 'annet varsel' });
       f.gir({ P1: { maaTaStilling: brev } });
       expect(f.hindrer({})).toBe('UGYLDIG_VURDERING');
-      f.svar({ P1: 'for sent' });
-      f.gir({ P1: { staar: brev } });
+      const nytt = f.svar({ P1: 'for sent' });
+      f.gir({ P1: { staar: nytt } });
     }
   );
 
   it.each(['34.3.3', '34.4'] as const)(
-    'lesning 1: P1 viser til et varsel etter § %s sendt etter innsigelsen, og et ja får datoen for det nye svaret',
+    '#3462 JA C punkt 3: P1 viser til et varsel etter § %s sendt etter innsigelsen, og et ja får datoen for det nye svaret',
     (hjemmel) => {
       const f = forloep(hjemmel);
       f.krav(med('P1'));
@@ -244,7 +261,7 @@ describe('hva fristen regnes fra (IM-10 til IM-15)', () => {
     expect(f.gir()).toBe(IKKE);
   });
 
-  it('IM-10 og IM-49: svarer byggherren at det nye varselet etter § 34.1.2 kom i tide, er innsigelsen gitt opp (VS-U137 punkt 12)', () => {
+  it('IM-10 og IM-49: svaret om B etter § 34.1.2 frafaller ikke innsigelsen mot A (#3631 resultat 3, VS-U146 punkt 12–13)', () => {
     const f = forSent('34.1.2');
     f.s.send('TE', trekk('vederlag'));
     f.s.send('TE', fastSum(80000));
@@ -253,7 +270,7 @@ describe('hva fristen regnes fra (IM-10 til IM-15)', () => {
     expect(f.s.u().spor.vederlag.enighet, 'byggherren godkjenner alt').not.toBeNull();
     f.s.send('TE', trekk('vederlag'));
     f.s.send('TE', fastSum(80000));
-    expect(f.gir(), 'et tredje varsel').toBe('gjelder ikke');
+    expect(f.gir(), 'et tredje varsel').toEqual({ maaTaStilling: f.dokument });
   });
 
   /** 10 dager er krevd, og byggherren mente at dagene kom for sent og at 4 dager måtte forstås. */
@@ -617,22 +634,23 @@ describe('innsigelsen ved hvert varsel i svarskjemaet, for alle bestemmelsene (#
   );
 
   it.each(['34.3.3', '34.4'] as const)(
-    '§ %s: etter et ja mot et annet varsel fra før innsigelsen har den fortsatt brevet med varselet den først gjaldt',
+    '§ %s: A og B har hvert sitt svar og varselbrev (#3462 JA C punkt 3)',
     (hjemmel) => {
       const f = forloep(hjemmel);
       f.krav(med('P1'));
       const dokument = f.svar({ P1: 'for sent' });
       f.krav({ P1: 'annet varsel' });
-      f.svar({ P1: 'for sent' });
+      const nytt = f.svar({ P1: 'for sent' });
       const u = f.s.u();
       expect(tidligereInnsigelser(u, 'vederlag').map((x) => [x.dokument, x.motBrevet])).toEqual([
         [dokument, u.elementer[f.varsler[0]].hendelse],
+        [nytt, u.elementer[f.varsler[1]].hendelse],
       ]);
     }
   );
 
   it.each(['34.3.3', '34.4'] as const)(
-    '§ %s: etter to ja for en kravpost som ikke sto i det første svaret, har innsigelsen brevet med varselet det svaret gjaldt',
+    '§ %s: P2 bytter til B mens P1 beholder A (#3462 JA C punkt 3)',
     (hjemmel) => {
       const f = forloep(hjemmel);
       f.krav(med('P1'));
@@ -640,7 +658,7 @@ describe('innsigelsen ved hvert varsel i svarskjemaet, for alle bestemmelsene (#
       f.krav(med('P1', 'P2'));
       f.svar({ P1: 'for sent', P2: 'for sent' });
       f.krav({ P1: 'varselet', P2: 'annet varsel' });
-      f.svar({ P1: 'for sent', P2: 'for sent' });
+      const nytt = f.svar({ P1: 'for sent', P2: 'for sent' });
       const u = f.s.u();
       const brevet = u.elementer[f.varsler[0]].hendelse;
       expect(
@@ -652,6 +670,7 @@ describe('innsigelsen ved hvert varsel i svarskjemaet, for alle bestemmelsene (#
       ).toEqual([
         ['P1', dokument, brevet],
         ['P2', dokument, brevet],
+        ['P2', nytt, u.elementer[f.varsler[1]].hendelse],
       ]);
     }
   );

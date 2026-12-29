@@ -180,8 +180,12 @@ describe('svaret på kravet sier hva standpunktene forutsetter (LV-U107, LV-U98 
       'Byggherren gjør gjeldende at varselet kom for sent og at kravet på vederlagsjustering derfor uansett er tapt.'
     );
     expect(tekst).toContain(
-      'Godkjent beløp hvis byggherren har risikoen og innsigelsen etter punkt 34.1.2 ikke fører frem 60 000 kr'
+      'Del 3 gjelder bare dersom innsigelsen etter punkt 34.1.2 (del 2) ikke fører frem.'
     );
+    expect(tekst).toContain(
+      'Nr.\tKravpost\tKrevd\tHvis innsigelsen ikke fører frem\nP1\tSpunt\t100 000 kr\t60 000 kr'
+    );
+    expect(tekst).toContain('Godkjent beløp 60 000 kr');
     // LV-U107: brevet trenger ikke si hvilket lag standpunktet står i.
     expect(tekst).not.toMatch(/prinsipalt|subsidiær/i);
   });
@@ -386,7 +390,10 @@ describe('innsigelsen etter punkt 34.1.2 står som forutsetning i leddene, ikke 
     const tekst = godtatt({});
     expect(tekst).toContain(vedJusteringen);
     expect(tekst).toContain(
-      'Hvis ingen av innsigelsene etter punkt 34.1.2 og 34.3.3 fører frem: Justerte enhetspriser'
+      'Del 3 gjelder bare dersom innsigelsen etter punkt 34.1.2 (del 2) ikke fører frem.'
+    );
+    expect(tekst).toContain(
+      'Godkjent Justerte enhetspriser, begrenset til justeringen byggherren måtte forstå (punkt 34.3.3)\n\n* Justerte enhetspriser hvis innsigelsen etter punkt 34.3.3 ikke fører frem.'
     );
   });
 
@@ -394,7 +401,10 @@ describe('innsigelsen etter punkt 34.1.2 står som forutsetning i leddene, ikke 
     const tekst = godtatt({ staar_igjen: 'Betongen i akse A.' });
     expect(tekst).toContain(vedJusteringen);
     expect(tekst).toContain(
-      'Hvis innsigelsene etter punkt 34.1.2 og 34.3.3 fører frem: Justerte enhetspriser, begrenset til justeringen byggherren måtte forstå (punkt 34.3.3). Følgende står igjen: Betongen i akse A.'
+      'Del 3 gjelder bare dersom innsigelsen etter punkt 34.1.2 (del 2) ikke fører frem, med unntakene som står ved kravpostene.'
+    );
+    expect(tekst).toContain(
+      '* Hvis innsigelsene etter punkt 34.1.2 og 34.3.3 fører frem: Justerte enhetspriser, begrenset til justeringen byggherren måtte forstå (punkt 34.3.3). Følgende står igjen: Betongen i akse A.'
     );
   });
 });

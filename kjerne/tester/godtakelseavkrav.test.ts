@@ -17,8 +17,8 @@ import { enighetensVirkning, svarIkkeGodtatt } from '../utledning/predikater.ts'
 import { tilbudte } from '../kommandoer/handlinger.ts';
 import { sakslinjen, visning } from '../utledning/visning.ts';
 import { rapporten } from '../utledning/rapport.ts';
-import { lagIVederlaget } from '../spor/vederlag/kommando.ts';
-import { kravposterI } from '../spor/vederlag/format.ts';
+import { vederlagsutkastet } from '../spor/vederlag/kommando.ts';
+import { standpunkteneMedVilkaar, kravposterI } from '../spor/vederlag/format.ts';
 import type { Kravspor } from '../typer.ts';
 
 const fast = { beskrivelse: 'Arbeid', oppgjoersform: 'tilbud', beloep: 100 };
@@ -220,7 +220,8 @@ it('RS-22, RS-23, RS-28 og RS-31: godtakelsen uttrykker formen og begrensningen'
   };
   const utkast = vederlagssvar(s, vurderinger);
   expect(
-    lagIVederlaget(utkast as Parameters<typeof lagIVederlaget>[0], s.u(), KJERNE.regler).ugyldig
+    vederlagsutkastet(utkast as Parameters<typeof vederlagsutkastet>[0], s.u(), KJERNE.regler)
+      .ugyldig
   ).toEqual([]);
   s.send('BH', { type: 'brev', svar: [utkast] });
   const rad = s.send('TE', godta(s, 'vederlag'));
@@ -280,18 +281,27 @@ it('innsigelsen gjelder bare én av to poster, og bortfaller ved nytt svar (VS-U
     P2: { aksepterer: true, vurdering: 'godkjent', hvis_for_sent: 40 },
   };
   const utkast = vederlagssvar(s, vurderinger, { hovedkrav_varslet_i_tide: false });
-  const lag = lagIVederlaget(
-    utkast as Parameters<typeof lagIVederlaget>[0],
+  const lag = vederlagsutkastet(
+    utkast as Parameters<typeof vederlagsutkastet>[0],
     s.u(),
     KJERNE.regler
   ).standpunkter;
-  expect(lag.filter((p) => p.art === 'beloep').map((p) => p.virkning)).toEqual(['upaavirket', 2]);
+  expect(lag.filter((p) => p.art === 'beloep').map((p) => p.forutsetninger)).toEqual([
+    [],
+    [{ innsigelse: '34.1.2' }],
+  ]);
+  for (const punkt of lag) {
+    expect(punkt).not.toHaveProperty('virkning');
+    expect(punkt).not.toHaveProperty('etikett');
+  }
   const rad = s.send('BH', { type: 'brev', svar: [utkast] });
   expect(laast(rad).join(' ')).toContain('Armering');
   const g = s.u().spor.vederlag.gjeldendeSvar!;
   expect(
-    g.beslutningsgrunnlag.virkninger.filter((p) => p.art === 'beloep').map((p) => p.virkning)
-  ).toEqual(['upaavirket', 2]);
+    standpunkteneMedVilkaar(g)
+      .filter((p) => p.x.art === 'beloep')
+      .map((p) => p.foran.map((i) => i.vilkaar))
+  ).toEqual([[], ['34.1.2']]);
   const aksept = s.send('TE', godta(s, 'vederlag'));
   expect((aksept.data.utsagn as Data[])[0]!.utfall).toMatchObject({
     poster: [

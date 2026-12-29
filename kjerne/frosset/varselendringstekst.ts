@@ -1,10 +1,6 @@
 import type { Dokument, Utsagn } from '../typer.ts';
 import { KanIkkeUttrykkes, norskDato, type Journalen } from './brevdeler.ts';
-import {
-  kjenteVarsler,
-  kjenteVarslerISpor,
-  type VarselMedSted,
-} from '../format/varselendringer.ts';
+import { varseloppslag, type VarselMedSted } from '../format/varselendringer.ts';
 import { stedetForVarselet as stedet, kravposterI } from '../spor/vederlag/format.ts';
 import { utgiftstypeFoer } from '../spor/vederlag/tekst.ts';
 import { VEDERLAGET_I_BLANKETTEN as VEDERLAG } from '../spor/vederlag/ordlyd.ts';
@@ -16,7 +12,7 @@ export function varselendringstekst(
   { j, nytt }: { j: Journalen; nytt: Pick<Dokument, 'id'> }
 ): string {
   const brevene = j.dokumenter.filter((d) => d.id !== nytt.id);
-  const kjente = new Map([...kjenteVarslerISpor(brevene, true), ...kjenteVarsler(brevene)]);
+  const kjente = varseloppslag(brevene).kjente;
   const kjent = (id: string) => {
     const k = kjente.get(id);
     if (!k) throw new KanIkkeUttrykkes(`${id} er ikke et varsel påberopelsen bygger på`);

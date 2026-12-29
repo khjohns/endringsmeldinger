@@ -521,8 +521,20 @@
         {
           "etter": 2,
           "rolle": "mal",
-          "kilde": ["V-FRAFALT", "GR-U3"],
-          "forventet": { "virkning.S-v1.beloep": 1, "subsidiaer_aarsaker.vederlag": [] }
+          "kilde": ["V-FRAFALT", "GR-U3", "MM-U79", "OV-U155", "VS-U146"],
+          "forventet": {
+            "vederlagsoppgjoer.S-v1": [
+              {
+                "gjelder": "K-v1#P1",
+                "innsigelser": [],
+                "godtatt": { "beloep": 0 },
+                "ledd": [
+                  { "foererFram": [], "foererIkkeFram": [], "beloep": 0 }
+                ]
+              }
+            ],
+            "subsidiaer_aarsaker.vederlag": []
+          }
         },
         {
           "etter": 4,
@@ -700,11 +712,16 @@
         {
           "etter": 1,
           "rolle": "mal",
-          "kilde": ["V-32-2-AVSLAG", "V-B13-GRUNNLAG-AVSLATT"],
+          "kilde": ["V-32-2-AVSLAG", "V-B13-GRUNNLAG-AVSLATT", "MM-U79", "VS-U146", "LV-U107"],
           "forventet": {
             "virkning.S-g1.rettidighet": 1,
             "virkning.S-g1.forhold": 2,
-            "beslutningsgrunnlag.S-g1.linje": "Byggherrens standpunkt: prinsipalt varselet etter punkt\u00a032.2 kom for sent, subsidiært avslått.",
+            "grunner_fra_forholdet.S-g1": ["prekludert", "avslaatt"],
+            "standpunkt.S-g1.rettidighet.hjemmel": "32.2",
+            "standpunkt.S-g1.rettidighet.gjelder": "K-g1",
+            "standpunkt.S-g1.rettidighet.iTide": false,
+            "standpunkt.S-g1.rettidighet.mener": "for_sent",
+            "standpunkt.S-g1.forhold.resultat": "avslaatt",
             "beslutningsgrunnlag.S-g1.regelversjon": "n",
             "subsidiaer_aarsaker.vederlag": ["prekludert", "avslaatt"],
             "handlinger.TE": { "inneholder": ["godta:forhold"] }
@@ -760,11 +777,20 @@
         {
           "etter": 4,
           "rolle": "mal",
-          "kilde": ["VS-U167", "MM-U9", "V-B13-REGELVERSJON", "MM-U3", "MM-U50"],
+          "kilde": ["VS-U167", "MM-U9", "V-B13-REGELVERSJON", "MM-U3", "MM-U50", "MM-U79", "OV-U155", "VS-U146", "VS-U164", "VS-U165"],
           "forventet": {
             "nye_hendelser": 0,
-            "virkning.S-v1.rettidighet": 1,
-            "virkning.S-v1.beloep": 2,
+            "vederlagsoppgjoer.S-v1": [
+              {
+                "gjelder": "K-v1#P1",
+                "innsigelser": [{ "hjemmel": "34.1.2", "gjelder": "K-v1", "mener": "for_sent" }],
+                "godtatt": { "beloep": 0 },
+                "ledd": [
+                  { "foererFram": ["34.1.2"], "foererIkkeFram": [], "oppgjoer": { "form": "tapt" } },
+                  { "foererFram": [], "foererIkkeFram": ["34.1.2"], "beloep": 60000 }
+                ]
+              }
+            ],
             "beslutningsgrunnlag.S-v1.regelversjon": "n",
             "enighet.vederlag": null,
             "visning.etiketter.vederlag": {
@@ -846,29 +872,72 @@
         {
           "etter": 3,
           "rolle": "mal",
-          "kilde": ["VS-U3"],
-          "forventet": { "virkning.S-v1.rettidighet": 1, "virkning.S-v1.beloep": 2 }
+          "kilde": ["VS-U3", "MM-U79", "OV-U155", "VS-U146", "VS-U164", "VS-U165"],
+          "forventet": {
+            "vederlagsoppgjoer.S-v1": [
+              {
+                "gjelder": "K-v1#P1",
+                "innsigelser": [{ "hjemmel": "34.1.2", "gjelder": "K-v1", "mener": "for_sent" }],
+                "godtatt": { "beloep": 0 },
+                "ledd": [
+                  { "foererFram": ["34.1.2"], "foererIkkeFram": [], "oppgjoer": { "form": "tapt" } },
+                  { "foererFram": [], "foererIkkeFram": ["34.1.2"], "beloep": 60000 }
+                ]
+              }
+            ]
+          }
         },
         {
           "etter": 4,
           "rolle": "mal",
-          "kilde": ["VS-U146", "KA-U1"],
+          "kilde": ["VS-U146", "KA-U1", "MM-U79", "OV-U155", "VS-U164", "VS-U165", "MM-U50"],
           "forventet": {
             "enighet.vederlag.utfall.beloep": 0,
-            "enighet.vederlag.virkning.rettidighet": 1
+            "enighet.vederlag.svar": "S-v1",
+            "enighet.vederlag.oppgjoer": [
+              {
+                "gjelder": "K-v1#P1",
+                "innsigelser": [{ "hjemmel": "34.1.2", "gjelder": "K-v1", "mener": "for_sent" }],
+                "godtatt": { "beloep": 0 },
+                "ledd": [
+                  { "foererFram": ["34.1.2"], "foererIkkeFram": [], "oppgjoer": { "form": "tapt" } },
+                  { "foererFram": [], "foererIkkeFram": ["34.1.2"], "beloep": 60000 }
+                ]
+              }
+            ]
           }
         },
         {
           "etter": 5,
           "rolle": "mal",
-          "kilde": ["MM-U3", "MM-U50", "KA-U1", "KA-U10", "MM-U9", "VS-U167"],
+          "kilde": ["MM-U3", "MM-U50", "KA-U1", "KA-U10", "MM-U9", "VS-U167", "MM-U79", "OV-U155", "VS-U146", "VS-U164", "VS-U165"],
           "forventet": {
             "nye_hendelser": 0,
             "enighet.vederlag.regelversjon": "n",
             "enighet.vederlag.utfall.beloep": 0,
-            "enighet.vederlag.virkning.rettidighet": 1,
-            "enighet.vederlag.virkning.beloep": 2,
-            "virkning.S-v1.rettidighet": 1,
+            "enighet.vederlag.svar": "S-v1",
+            "enighet.vederlag.oppgjoer": [
+              {
+                "gjelder": "K-v1#P1",
+                "innsigelser": [{ "hjemmel": "34.1.2", "gjelder": "K-v1", "mener": "for_sent" }],
+                "godtatt": { "beloep": 0 },
+                "ledd": [
+                  { "foererFram": ["34.1.2"], "foererIkkeFram": [], "oppgjoer": { "form": "tapt" } },
+                  { "foererFram": [], "foererIkkeFram": ["34.1.2"], "beloep": 60000 }
+                ]
+              }
+            ],
+            "vederlagsoppgjoer.S-v1": [
+              {
+                "gjelder": "K-v1#P1",
+                "innsigelser": [{ "hjemmel": "34.1.2", "gjelder": "K-v1", "mener": "for_sent" }],
+                "godtatt": { "beloep": 0 },
+                "ledd": [
+                  { "foererFram": ["34.1.2"], "foererIkkeFram": [], "oppgjoer": { "form": "tapt" } },
+                  { "foererFram": [], "foererIkkeFram": ["34.1.2"], "beloep": 60000 }
+                ]
+              }
+            ],
             "visning.etiketter.vederlag": {
               "inneholder": ["varsel_kreves_ikke"],
               "mangler": ["regel_endret_etter_brevet", "regel_endret_etter_enighet"]
@@ -924,13 +993,23 @@
         {
           "etter": 5,
           "rolle": "mal",
-          "kilde": ["MM-U9", "MM-U3", "MM-U50", "KA-U1", "KA-U10", "VS-U146"],
+          "kilde": ["MM-U9", "MM-U3", "MM-U50", "KA-U1", "KA-U10", "VS-U146", "MM-U79", "OV-U155", "VS-U164", "VS-U165"],
           "forventet": {
             "avvist": false,
             "enighet.vederlag.svar": "S-v1",
             "enighet.vederlag.holder": "D4",
             "enighet.vederlag.regelversjon": "n",
-            "enighet.vederlag.virkning.rettidighet": 1,
+            "enighet.vederlag.oppgjoer": [
+              {
+                "gjelder": "K-v1#P1",
+                "innsigelser": [{ "hjemmel": "34.1.2", "gjelder": "K-v1", "mener": "for_sent" }],
+                "godtatt": { "beloep": 0 },
+                "ledd": [
+                  { "foererFram": ["34.1.2"], "foererIkkeFram": [], "oppgjoer": { "form": "tapt" } },
+                  { "foererFram": [], "foererIkkeFram": ["34.1.2"], "beloep": 60000 }
+                ]
+              }
+            ],
             "enighet.vederlag.utfall.beloep": 0,
             "visning.etiketter.vederlag": {
               "inneholder": ["varsel_kreves_ikke"],
@@ -961,13 +1040,22 @@
         {
           "etter": 3,
           "rolle": "mal",
-          "kilde": ["MM-U9", "GR-U4"],
+          "kilde": ["MM-U9", "GR-U4", "MM-U79", "VS-U146", "LV-U107"],
           "forventet": {
             "gjeldende_svar.forhold": "S-g2",
             "svar.S-g2.erstatter": "S-g1",
             "beslutningsgrunnlag.S-g2.regelversjon": "n+1",
-            "beslutningsgrunnlag.S-g2.linje": "Byggherrens standpunkt: avslått.",
-            "beslutningsgrunnlag.S-g1.linje": "Byggherrens standpunkt: prinsipalt varselet etter punkt\u00a032.2 kom for sent, subsidiært avslått.",
+            "grunner_fra_forholdet.S-g2": ["avslaatt"],
+            "standpunkt.S-g2.rettidighet.hjemmel": "32.2",
+            "standpunkt.S-g2.rettidighet.gjelder": "K-g1",
+            "standpunkt.S-g2.rettidighet.iTide": true,
+            "standpunkt.S-g2.forhold.resultat": "avslaatt",
+            "grunner_fra_forholdet.S-g1": ["prekludert", "avslaatt"],
+            "standpunkt.S-g1.rettidighet.hjemmel": "32.2",
+            "standpunkt.S-g1.rettidighet.gjelder": "K-g1",
+            "standpunkt.S-g1.rettidighet.iTide": false,
+            "standpunkt.S-g1.rettidighet.mener": "for_sent",
+            "standpunkt.S-g1.forhold.resultat": "avslaatt",
             "subsidiaer_aarsaker.vederlag": ["avslaatt"],
             "visning.etiketter.forhold": { "mangler": ["regel_endret_etter_brevet"] },
             "handlinger.TE": { "inneholder": ["godta:forhold"] }
@@ -4034,11 +4122,21 @@
         {
           "etter": 4,
           "rolle": "mal",
-          "kilde": ["OV-U5", "VS-U20", "HF-U1"],
+          "kilde": ["OV-U5", "VS-U20", "HF-U1", "MM-U79", "OV-U155", "VS-U146", "VS-U164", "VS-U165"],
           "forventet": {
             "standpunkt.S-v1.rettidighet.hjemmel": "34.1.2",
             "standpunkt.S-v1.rettidighet.gjelder": "D-v#varsel",
-            "virkning.S-v1.rettidighet": 1
+            "vederlagsoppgjoer.S-v1": [
+              {
+                "gjelder": "K-v1#P1",
+                "innsigelser": [{ "hjemmel": "34.1.2", "gjelder": "D-v#varsel", "mener": "for_sent" }],
+                "godtatt": { "beloep": 0 },
+                "ledd": [
+                  { "foererFram": ["34.1.2"], "foererIkkeFram": [], "oppgjoer": { "form": "tapt" } },
+                  { "foererFram": [], "foererIkkeFram": ["34.1.2"], "beloep": 60000 }
+                ]
+              }
+            ]
           }
         }
       ]
@@ -6669,11 +6767,25 @@
           "kilde": [
             "VS-U3",
             "V-B13",
-            "NS-34.1.2-2"
+            "NS-34.1.2-2",
+            "MM-U79",
+            "OV-U155",
+            "VS-U146",
+            "VS-U164",
+            "VS-U165"
           ],
           "forventet": {
-            "virkning.S-v1.rettidighet": 1,
-            "virkning.S-v1.beloep": 2,
+            "vederlagsoppgjoer.S-v1": [
+              {
+                "gjelder": "K-v1#P1",
+                "innsigelser": [{ "hjemmel": "34.1.2", "gjelder": "K-v1", "mener": "for_sent" }],
+                "godtatt": { "beloep": 0 },
+                "ledd": [
+                  { "foererFram": ["34.1.2"], "foererIkkeFram": [], "oppgjoer": { "form": "tapt" } },
+                  { "foererFram": [], "foererIkkeFram": ["34.1.2"], "beloep": 60000 }
+                ]
+              }
+            ],
             "standpunkt.S-v1.beloep.godkjent": 60000,
             "beslutningsgrunnlag.S-v1.sammenfall": false
           }
@@ -6685,12 +6797,28 @@
             "VS-U3",
             "KA-U10",
             "MM-U50",
-            "NS-34.1.2-2"
+            "NS-34.1.2-2",
+            "MM-U79",
+            "OV-U155",
+            "VS-U146",
+            "VS-U164",
+            "VS-U165"
           ],
           "forventet": {
             "avvist": false,
             "enighet.vederlag.utfall.beloep": 0,
-            "enighet.vederlag.virkning.rettidighet": 1
+            "enighet.vederlag.svar": "S-v1",
+            "enighet.vederlag.oppgjoer": [
+              {
+                "gjelder": "K-v1#P1",
+                "innsigelser": [{ "hjemmel": "34.1.2", "gjelder": "K-v1", "mener": "for_sent" }],
+                "godtatt": { "beloep": 0 },
+                "ledd": [
+                  { "foererFram": ["34.1.2"], "foererIkkeFram": [], "oppgjoer": { "form": "tapt" } },
+                  { "foererFram": [], "foererIkkeFram": ["34.1.2"], "beloep": 60000 }
+                ]
+              }
+            ]
           }
         }
       ],
@@ -6771,15 +6899,26 @@
           "rolle": "mal",
           "kilde": [
             "KA-U4",
-            "HF-U1"
+            "HF-U1",
+            "MM-U79",
+            "OV-U155",
+            "VS-U146"
           ],
           "forventet": {
             "avvist": false,
             "standpunkt.S-v1.rettidighet.hjemmel": "34.1.2",
             "standpunkt.S-v1.rettidighet.iTide": true,
             "standpunkt.S-v1.rettidighet.gjelder": "K-v1",
-            "virkning.S-v1.rettidighet": "uten_virkning",
-            "virkning.S-v1.beloep": 1
+            "vederlagsoppgjoer.S-v1": [
+              {
+                "gjelder": "K-v1#P1",
+                "innsigelser": [],
+                "godtatt": { "beloep": 60000 },
+                "ledd": [
+                  { "foererFram": [], "foererIkkeFram": [], "beloep": 60000 }
+                ]
+              }
+            ]
           }
         },
         {
@@ -6842,13 +6981,23 @@
         {
           "etter": 3,
           "rolle": "mal",
-          "kilde": ["VS-U164", "VS-U167"],
+          "kilde": ["VS-U164", "VS-U167", "MM-U79", "OV-U155", "VS-U146", "VS-U165"],
           "forventet": {
             "avvist": false,
             "gjeldende_svar.vederlag": "S-v1",
             "standpunkt.S-v1.rettidighet.hjemmel": "34.1.2",
             "standpunkt.S-v1.rettidighet.iTide": false,
-            "virkning.S-v1.rettidighet": 1
+            "vederlagsoppgjoer.S-v1": [
+              {
+                "gjelder": "K-v1#P1",
+                "innsigelser": [{ "hjemmel": "34.1.2", "gjelder": "K-v1", "mener": "for_sent" }],
+                "godtatt": { "beloep": 0 },
+                "ledd": [
+                  { "foererFram": ["34.1.2"], "foererIkkeFram": [], "oppgjoer": { "form": "tapt" } },
+                  { "foererFram": [], "foererIkkeFram": ["34.1.2"], "beloep": 60000 }
+                ]
+              }
+            ]
           }
         }
       ],
@@ -6918,13 +7067,28 @@
           "kilde": [
             "HF-U1",
             "OV-U5",
-            "AV-479"
+            "AV-479",
+            "MM-U79",
+            "OV-U155",
+            "VS-U146",
+            "VS-U164",
+            "VS-U165"
           ],
           "forventet": {
             "avvist": false,
             "svar.S-v2.gjelder": "K-v2",
             "standpunkt.S-v2.rettidighet.gjelder": "K-v1",
-            "virkning.S-v2.rettidighet": 1
+            "vederlagsoppgjoer.S-v2": [
+              {
+                "gjelder": "K-v2#P1",
+                "innsigelser": [{ "hjemmel": "34.1.2", "gjelder": "K-v1", "mener": "for_sent" }],
+                "godtatt": { "beloep": 0 },
+                "ledd": [
+                  { "foererFram": ["34.1.2"], "foererIkkeFram": [], "oppgjoer": { "form": "tapt" } },
+                  { "foererFram": [], "foererIkkeFram": ["34.1.2"], "beloep": 70000 }
+                ]
+              }
+            ]
           }
         }
       ],
@@ -7008,11 +7172,22 @@
           "kilde": [
             "AV-479",
             "GR-U7",
-            "KA-U72"
+            "KA-U72",
+            "MM-U79",
+            "OV-U155",
+            "VS-U146"
           ],
           "forventet": {
-            "virkning.S-v1.oppgjoersform": 1,
-            "virkning.S-v1.beloep": 1,
+            "vederlagsoppgjoer.S-v1": [
+              {
+                "gjelder": "K-v1#P1",
+                "innsigelser": [],
+                "godtatt": { "form": "regningsarbeid" },
+                "ledd": [
+                  { "foererFram": [], "foererIkkeFram": [], "oppgjoer": { "form": "regningsarbeid" } }
+                ]
+              }
+            ],
             "beslutningsgrunnlag.S-v1.sammenfall": false,
             "enighet.vederlag": null
           }
@@ -7094,12 +7269,24 @@
             "HF-U1",
             "GR-U7",
             "LV-U31",
-            "LV-U32"
+            "LV-U32",
+            "MM-U79",
+            "OV-U155",
+            "VS-U146"
           ],
           "forventet": {
             "avvist": false,
             "standpunkt.S-v1.oppgjoersform.aksepterer": true,
-            "virkning.S-v1.oppgjoersform": 1,
+            "vederlagsoppgjoer.S-v1": [
+              {
+                "gjelder": "K-v1#P1",
+                "innsigelser": [],
+                "godtatt": { "beloep": 100000 },
+                "ledd": [
+                  { "foererFram": [], "foererIkkeFram": [], "beloep": 100000 }
+                ]
+              }
+            ],
             "beslutningsgrunnlag.S-v1.sammenfall": true,
             "enighet.vederlag.utfall.beloep": 100000
           }
@@ -7588,13 +7775,26 @@
             "V-B13",
             "AV-479",
             "KA-U60",
-            "KA-U72"
+            "KA-U72",
+            "MM-U79",
+            "OV-U155",
+            "VS-U146",
+            "VS-U164",
+            "VS-U165"
           ],
           "forventet": {
             "avvist": false,
-            "virkning.S-v1.rettidighet": 1,
-            "virkning.S-v1.oppgjoersform": 2,
-            "virkning.S-v1.beloep": 2,
+            "vederlagsoppgjoer.S-v1": [
+              {
+                "gjelder": "K-v1#P1",
+                "innsigelser": [{ "hjemmel": "34.1.2", "gjelder": "K-v1", "mener": "for_sent" }],
+                "godtatt": { "form": "tapt" },
+                "ledd": [
+                  { "foererFram": ["34.1.2"], "foererIkkeFram": [], "oppgjoer": { "form": "tapt" } },
+                  { "foererFram": [], "foererIkkeFram": ["34.1.2"], "oppgjoer": { "form": "enhetspriser" } }
+                ]
+              }
+            ],
             "standpunkt.S-v1.oppgjoersform.aksepterer": false,
             "beslutningsgrunnlag.S-v1.sammenfall": false
           }
@@ -7769,11 +7969,26 @@
           "kilde": [
             "GR-U7",
             "GR-U10",
-            "MM-U43"
+            "MM-U43",
+            "MM-U79",
+            "OV-U155",
+            "VS-U146",
+            "VS-U164",
+            "VS-U165"
           ],
           "forventet": {
             "avvist": false,
-            "virkning.S-v1.rettidighet": 1,
+            "vederlagsoppgjoer.S-v1": [
+              {
+                "gjelder": "K-v1#P1",
+                "innsigelser": [{ "hjemmel": "34.1.2", "gjelder": "K-v1", "mener": "for_sent" }],
+                "godtatt": { "beloep": 0 },
+                "ledd": [
+                  { "foererFram": ["34.1.2"], "foererIkkeFram": [], "oppgjoer": { "form": "tapt" } },
+                  { "foererFram": [], "foererIkkeFram": ["34.1.2"], "beloep": 100000 }
+                ]
+              }
+            ],
             "beslutningsgrunnlag.S-v1.sammenfall": false
           }
         }

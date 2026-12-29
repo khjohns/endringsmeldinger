@@ -14,7 +14,7 @@ import { kjoer, type Forloep, type Kontroll } from './kjoerer.ts';
 import type { Handling } from './klient.ts';
 import { dagklokke } from './testmiljoe.ts';
 import type { Utledning } from '../utledning/typer.ts';
-import { lagForUtkastet } from '../kommandoer/lag.ts';
+import { vederlagsutkastet } from '../spor/vederlag/kommando.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
 import { BREVFELTENE, formfeil } from '../kommandoer/kommando.ts';
@@ -135,7 +135,7 @@ describe('forhåndsvisningen av et svar lagt til leser kravversjonen det gjelder
       { valg: { klokke: dagklokke() } }
     ).then((k) => k.utledning());
   const lagene = (u: Utledning, gjelder: string) =>
-    lagForUtkastet(
+    vederlagsutkastet(
       {
         spor: 'vederlag',
         gjelder,

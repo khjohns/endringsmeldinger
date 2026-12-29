@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
 import { P1, medKravpostIder, medP1, medP1IkkeAkseptert } from './klient.ts';
+import { utregningIVederlaget } from '../spor/vederlag/format.ts';
 import { KRAVSPOR } from '../typer.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import {
@@ -371,7 +372,12 @@ describe('et frafall fra appen kan følges av et avslag (MM-U34 punkt 7, GR-U17,
               gjelder: u.spor.forhold.krav[0]!.id,
               hjemmel: '32.2',
               i_tide: iTide,
-              ...(iTide ? {} : { mener: 'for_sent' }),
+              ...(iTide
+                ? {}
+                : {
+                    mener: 'for_sent',
+                    mot_varslene: u.spor.forhold.gjeldendeKrav!.varsler!.map((v) => v.id),
+                  }),
             },
             { id: randomUUID(), art: 'forhold', resultat },
           ],
@@ -860,7 +866,7 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
    * MM-U27: en rad som ikke er et registrert brev, og som byggherren ikke kunne sendt fra
    * appen, gjør saken ikke forstått. MM-U34 punkt 4 og 6 opphever sperrene i HF-U5 og HF-U4,
    * så en revisjon som senker beløpet eller påberoper «for sent» etter «i tide», er forstått.
-   * Raden er en kopi av svaret fra appen med ett felt endret.
+   * Prøvene endrer ett felt om gangen i et svar fra løsningen.
    */
   describe('en rad utenfor kommandoene som senker eller påberoper «for sent» (MM-U27)', () => {
     /** Revisjonen av det siste svaret, med `endre` brukt på en kopi av det. */
@@ -873,28 +879,33 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
       endre(svar);
       return svar;
     };
-    /** Beløpet i posten, i raden for posten og i totalen i utregningen (OV-U31). Svaret har ett lag. */
-    const beloepet = (kr: number) => (v: Data) => {
-      (v.standpunkter as Data[]).find((p) => p.art === 'beloep')!.beloep = kr;
+    // MM-U79: Endre den ferdig lagrede revisjonen. Den har ingen utregning som skal fryses på nytt.
+    const reviderVederlaget = (s: Sak, v: Data) => {
+      const rad = s.send('BH', revisjon(s, 'vederlag', v));
+      const svar = (rad.data.svar as Data[])[0]!;
+      expect(s.u().forstaatt, 'kontrollsak: uendret revisjon').toBe(true);
+      expect(svar).not.toHaveProperty('utregning');
+      return svar;
     };
 
     it('en revisjon som senker det godkjente beløpet, er forstått og gjeldende svar (MM-U34 punkt 4, HF-U5)', () => {
       const s = sakMedKrav();
       brev(s, 'vederlag', delvis);
-      const revisjonen = kopi(s, beloepet(80000));
-      s.rad('BH', { svar: [revisjonen] });
+      // Les raden direkte, med samme beløp i standpunktet og den låste brevteksten.
+      const rad = s.visRad('BH', revisjon(s, 'vederlag', beloep(80000)))!;
+      expect(laast(rad).join(' ')).toContain(`Godkjent beløp ${kr('80 000')}`);
+      const revisjonen = (rad.data.svar as Data[])[0]!;
+      s.journal.push(rad);
       const u = s.u();
       expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
       expect(u.spor.vederlag.gjeldendeSvar?.id).toBe(revisjonen.id);
+      expect(u.spor.vederlag.gjeldendeSvar?.utregning.godkjent_beloep).toBe(80000);
     });
 
-    // OV-U31, KA-U57 (e), KA-U72: radene per post i utregningen stemmer med standpunktene og
-    // totalene, og et lag står uten beløp bare når tilbudet for kravposten ikke er akseptert.
-    describe('utregningen per post og lag i et lagret svar (OV-U31, KA-U57 (e), KA-U72)', () => {
-      type Utregning = { poster: { gjelder?: string; lag: Data[] }[] } & Data;
+    describe('utregningen per post og vilkår i et sendt svar (OV-U155, MM-U79)', () => {
       const uten = medP1IkkeAkseptert({ ...delvis }, 'regningsarbeid');
-      /** Svikt, så § 34.1.2 gjelder, og med preklusjonen har svaret to lag (OV-U27). */
-      const toLagUten = medP1IkkeAkseptert(
+      /** Svikt, så § 34.1.2 gjelder, og med preklusjonen har svaret to ledd (OV-U27). */
+      const toLeddUten = medP1IkkeAkseptert(
         { ...delvis, hovedkrav_varslet_i_tide: false },
         'regningsarbeid'
       );
@@ -908,36 +919,37 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
         return s;
       };
 
-      it('kontrollsaker: en uendret kopi er forstått, også med et lag uten beløp når tilbudet ikke er akseptert', () => {
+      it('en revisjon med samme svar er forstått, også uten beløp når tilbudet ikke er akseptert', () => {
         for (const v of [delvis, uten]) {
           const s = sakMedKrav();
           brev(s, 'vederlag', v);
-          s.rad('BH', { svar: [kopi(s, () => {})] });
+          reviderVederlaget(s, v);
           const u = s.u();
           expect(u.forstaatt, JSON.stringify(u.begrensninger)).toBe(true);
         }
         const s = sakMedKrav();
         brev(s, 'vederlag', uten);
-        const ut = s.u().spor.vederlag.gjeldendeSvar!.utregning as Utregning;
-        expect(ut.poster[0].lag).toEqual([{ lag: 1, oppgjoer: { form: 'regningsarbeid' } }]);
+        const ut = utregningIVederlaget(s.u().spor.vederlag.gjeldendeSvar!.utregning);
+        expect(ut.poster[0].ledd).toEqual([
+          { foererFram: [], foererIkkeFram: [], oppgjoer: { form: 'regningsarbeid' } },
+        ]);
         expect(ut.godkjent_beloep).toBe(0);
         const prekludert = svikt();
-        brev(prekludert, 'vederlag', toLagUten);
-        const lagret = prekludert.u().spor.vederlag.gjeldendeSvar!.utregning as Utregning;
-        expect(lagret.poster[0].lag).toEqual([
-          { lag: 1, beloep: 0, oppgjoer: { form: 'tapt' } },
-          { lag: 2, oppgjoer: { form: 'regningsarbeid' } },
+        brev(prekludert, 'vederlag', toLeddUten);
+        const lagret = utregningIVederlaget(prekludert.u().spor.vederlag.gjeldendeSvar!.utregning);
+        expect(lagret.poster[0].ledd).toEqual([
+          { foererFram: ['34.1.2'], foererIkkeFram: [], oppgjoer: { form: 'tapt' } },
+          { foererFram: [], foererIkkeFram: ['34.1.2'], oppgjoer: { form: 'regningsarbeid' } },
         ]);
-        prekludert.rad('BH', { svar: [kopi(prekludert, () => {})] });
-        expect(prekludert.u().forstaatt, 'med preklusjon og 0 kr i det første laget').toBe(true);
+        reviderVederlaget(prekludert, toLeddUten);
+        expect(prekludert.u().forstaatt, 'med tap i det første leddet').toBe(true);
       });
 
       it('en lagret vederlagsrevisjon med utregning i gammel form avvises (FM-52)', () => {
         const s = sakMedKrav();
         brev(s, 'vederlag', delvis);
-        const raden = s.rad('BH', { svar: [kopi(s, () => {})] });
-        expect(s.u().forstaatt).toBe(true);
-        (raden.data.svar as Data[])[0].utregning = {
+        const lagret = reviderVederlaget(s, delvis);
+        lagret.utregning = {
           resultat: 'delvis_godkjent',
           godkjent_beloep: 90000,
         };
@@ -954,19 +966,20 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
     // KA-U72: uten aksept av tilbudet tar svaret ikke stilling til beløpet for kravposten, og
     // brevet sier ikke noe om det tilbudte beløpet.
     describe('uten aksept av tilbudet tar svaret ikke stilling til beløpet (KA-U72)', () => {
-      type Utregning = { poster: { gjelder?: string; lag: Data[] }[] } & Data;
       const uten = medP1IkkeAkseptert({}, 'regningsarbeid');
       const ikkeAkseptert =
         'Oppgjør Byggherren aksepterer ikke tilbudet (punkt\u00a034.2.2 første ledd) og mener at P1 skal gjøres opp som regningsarbeid (punkt\u00a034.4).\n\nGodkjent Regningsarbeid';
 
-      it('svaret lagres med standpunktet til beløpet uten beløp og ett lag uten beløp, er forstått og avslår ikke kravet', () => {
+      it('svaret lagres med standpunktet til beløpet uten beløp og ett ledd uten beløp, er forstått og avslår ikke kravet', () => {
         const s = sakMedKrav();
         const rad = brev(s, 'vederlag', uten);
         const lagret = (rad.data.svar as Data[])[0];
         const beloepet = (lagret.standpunkter as Data[]).find((p) => p.art === 'beloep')!;
         expect('beloep' in beloepet).toBe(false);
-        const ut = s.u().spor.vederlag.gjeldendeSvar!.utregning as Utregning;
-        expect(ut.poster[0].lag).toEqual([{ lag: 1, oppgjoer: { form: 'regningsarbeid' } }]);
+        const ut = utregningIVederlaget(s.u().spor.vederlag.gjeldendeSvar!.utregning);
+        expect(ut.poster[0].ledd).toEqual([
+          { foererFram: [], foererIkkeFram: [], oppgjoer: { form: 'regningsarbeid' } },
+        ]);
         // OV-U73: en post uten fast beløp regnes ikke med, og summen 0 er ikke et avslag.
         expect([ut.resultat, ut.godkjent_beloep]).toEqual(['delvis_godkjent', 0]);
         const u = s.u();
@@ -974,7 +987,7 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
         // OV-U137 og OV-U138: «Krevd» gjengir kravet, og oppgjørsformen byggherren mener, står der
         // det godkjente beløpet ellers står.
         expect(laast(rad)[1]).toBe(
-          `2 Vederlagsjustering\n\nP1\tNy fundamentering\tSpesifisert tilbud\tKrevd ${kr('125 000')}\n\n${ikkeAkseptert}`
+          `2 Vederlagsjustering\n\nNr.\tKravpost\tKrevd\tGodkjent\nP1\tNy fundamentering\t${kr('125 000')}\tRegningsarbeid\n\nP1\tNy fundamentering\tSpesifisert tilbud\tKrevd ${kr('125 000')}\n\n${ikkeAkseptert}`
         );
         expect(laast(rad)).toHaveLength(3);
         expect(
@@ -984,7 +997,7 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
         ).not.toMatch(/godkjen/i);
       });
 
-      it('med preklusjon etter § 34.1.2 står kravposten med 0 kr i det første laget og uten beløp i det andre, og det subsidiære er ikke et avslag (OV-U27, OV-U73, KA-U72)', () => {
+      it('med preklusjon etter § 34.1.2 er kravposten tapt i første ledd og uten fast beløp i andre ledd, og det subsidiære er ikke et avslag (OV-U27, OV-U73, KA-U72)', () => {
         const s = sak();
         s.send('TE', {
           ...PAABEROPELSE,
@@ -996,17 +1009,17 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
           'vederlag',
           medP1IkkeAkseptert({ hovedkrav_varslet_i_tide: false }, 'regningsarbeid')
         );
-        const ut = s.u().spor.vederlag.gjeldendeSvar!.utregning as Utregning;
-        expect(ut.poster[0].lag).toEqual([
-          { lag: 1, beloep: 0, oppgjoer: { form: 'tapt' } },
-          { lag: 2, oppgjoer: { form: 'regningsarbeid' } },
+        const ut = utregningIVederlaget(s.u().spor.vederlag.gjeldendeSvar!.utregning);
+        expect(ut.poster[0].ledd).toEqual([
+          { foererFram: ['34.1.2'], foererIkkeFram: [], oppgjoer: { form: 'tapt' } },
+          { foererFram: [], foererIkkeFram: ['34.1.2'], oppgjoer: { form: 'regningsarbeid' } },
         ]);
         expect([ut.resultat, ut.subsidiaert_resultat]).toEqual(['avslaatt', 'delvis_godkjent']);
         expect([ut.godkjent_beloep, ut.subsidiaert_godkjent_beloep]).toEqual([0, 0]);
         expect(s.u().forstaatt).toBe(true);
         expect(laast(rad)[2]).toBe(
           // LV-U107: delen sier hvilken innsigelse som ikke må føre frem.
-          `3 Vederlagsjustering\n\nP1\tNy fundamentering\tSpesifisert tilbud\tKrevd ${kr('125 000')}\n\n${ikkeAkseptert.replace('Godkjent Regningsarbeid', 'Godkjent Hvis innsigelsen etter punkt\u00a034.1.2 fører frem: Kravet er tapt\n\nGodkjent Hvis innsigelsen etter punkt\u00a034.1.2 ikke fører frem: Regningsarbeid')}`
+          `3 Vederlagsjustering\n\nDel 3 gjelder bare dersom innsigelsen etter punkt\u00a034.1.2 (del 2) ikke fører frem.\n\nNr.\tKravpost\tKrevd\tHvis innsigelsen ikke fører frem\nP1\tNy fundamentering\t${kr('125 000')}\tRegningsarbeid\n\nP1\tNy fundamentering\tSpesifisert tilbud\tKrevd ${kr('125 000')}\n\n${ikkeAkseptert}`
         );
         // LV-U108: der følgen er at kravet er tapt, står det ikke noe beløp.
         expect(laast(rad)[1]).toContain('derfor er tapt.');
@@ -1067,10 +1080,10 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
         expect(p2).toBe(
           `P2\tRør\tSpesifisert tilbud\tKrevd ${kr('25 000')}\n\n${ikkeAkseptert.replace('P1', 'P2')}`
         );
-        const ut = s.u().spor.vederlag.gjeldendeSvar!.utregning as Utregning;
-        expect(ut.poster.map((p) => p.lag)).toEqual([
-          [{ lag: 1, beloep: 100000 }],
-          [{ lag: 1, oppgjoer: { form: 'regningsarbeid' } }],
+        const ut = utregningIVederlaget(s.u().spor.vederlag.gjeldendeSvar!.utregning);
+        expect(ut.poster.map((p) => p.ledd)).toEqual([
+          [{ foererFram: [], foererIkkeFram: [], beloep: 100000 }],
+          [{ foererFram: [], foererIkkeFram: [], oppgjoer: { form: 'regningsarbeid' } }],
         ]);
         expect(s.u().forstaatt).toBe(true);
       });
@@ -1114,8 +1127,11 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
       ])('%s, avvises', (_n, v, endre, melding) => {
         const s = sakMedKrav();
         brev(s, 'vederlag', v);
-        expect(() => s.rad('BH', { svar: [kopi(s, () => {})] }), 'kontrollsak').not.toThrow();
-        expect(() => s.rad('BH', { svar: [kopi(s, endre)] })).toThrow(melding);
+        const lagret = reviderVederlaget(s, v);
+        endre(lagret);
+        const u = s.u();
+        expect(u.forstaatt).toBe(false);
+        expect(u.begrensninger.map((b) => b.grunn).join(' ')).toContain(melding);
       });
     });
 
@@ -1586,7 +1602,7 @@ describe('senkningen i et nytt svar (HF-U29 punkt 8)', () => {
     s.send('BH', revisjon(s, vederlag(s, 80000)));
     expect(senkning(s, 'vederlag')).toEqual({
       tidligereSvar: tidligere,
-      senket: [{ gjelder: p1I(s), lag: 1, foer: 100000, naa: 80000 }],
+      senket: [{ gjelder: p1I(s), foererFram: [], foererIkkeFram: [], foer: 100000, naa: 80000 }],
       justeringIkkeGodtatt: [],
       bestemmelse: null,
     });
@@ -1646,7 +1662,7 @@ describe('senkningen i et nytt svar (HF-U29 punkt 8)', () => {
       )
     );
     expect(senkning(s, 'vederlag')?.senket).toEqual([
-      { gjelder: p1I(s), lag: 1, foer: 100000, naa: null },
+      { gjelder: p1I(s), foererFram: [], foererIkkeFram: [], foer: 100000, naa: null },
     ]);
   });
 
