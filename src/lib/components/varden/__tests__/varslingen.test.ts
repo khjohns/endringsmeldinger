@@ -10,13 +10,12 @@ import {
   handlingsnoekkel,
   hjemlerForRaden,
   manglerIVarslingen,
-  nyVarselrad,
   startvarsling,
   tilbudteHjemler,
   varslingen,
   type Varslingsvalg,
 } from '../vederlagsvarsel';
-import { kunnskapsdatoEtterBrevetIRaden } from '../varselrader';
+import { kunnskapsdatoEtterBrevetIRaden, nyVarselrad } from '../varselrader';
 
 const navnet = () => 'Varselet';
 const ALLE = ['34.4', '34.3.3', '34.1.2', '34.1.3'] as const;

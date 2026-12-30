@@ -5,12 +5,12 @@
  * og avviser det den ikke godtar.
  */
 
-import type { Kravvarselhjemmel } from '#kjerne/typer.ts';
+import { VARSELSPOR, type Kravvarselhjemmel, type Vederlagsvarselhjemmel } from '#kjerne/typer.ts';
 import type { Mangel } from './mangler';
 import {
   hjemlerForRaden as hjemlerForRadenI,
   manglerIRadene,
-  nyVarselrad as nyRad,
+  nyVarselrad,
   varselposten,
   type KunnskapsdatoEtterBrevet,
   type Varselrad as Rad,
@@ -18,22 +18,14 @@ import {
 } from './varselrader';
 import { KUNNSKAPSDATO, VEDERLAGSVARSEL } from './tekster';
 
-/**
- * Bestemmelsene et varsel i vederlaget kan gjelde, i rekkefølgen skjemaet tilbyr dem, som i
- * prototypen: de som kan gis flere ganger, først.
- */
-export const VARSELHJEMLENE = ['34.4', '34.3.3', '34.1.2', '34.1.3'] as const;
-export type Vederlagsvarselhjemmel = (typeof VARSELHJEMLENE)[number] & Kravvarselhjemmel;
+/** Rekkefølgen i skjemaet. Varselet etter punkt 33.4 har egen inngang i Fristkrav. */
+export const VARSELHJEMLENE = ['34.4', '34.3.3', '34.1.2', '34.1.3', '33.4'] as const;
+export type Varselrad = Rad<Kravvarselhjemmel>;
+export type Varslingsvalg = Varselradene<Kravvarselhjemmel>;
 
-/** Ett varsel i brevet, med en bestemmelse i vederlaget. */
-export type Varselrad = Rad<Vederlagsvarselhjemmel>;
-
-/** Varslene i brevet. */
-export type Varslingsvalg = Varselradene<Vederlagsvarselhjemmel>;
-
-/** Nøkkelen i handlingene for varselet: varselet etter § 34.1.2 er varselet i sporet (OV-U5). */
-export const handlingsnoekkel = (h: Vederlagsvarselhjemmel) =>
-  `sende_varsel:${h === '34.1.2' ? 'vederlag' : h}`;
+/** Nøkkelen for varselet i sporet har spornavnet (OV-U5). */
+export const handlingsnoekkel = (h: Kravvarselhjemmel) =>
+  `sende_varsel:${h === '34.1.2' || h === '33.4' ? VARSELSPOR[h] : h}`;
 
 /** Bestemmelsen i nøkkelen for et varsel i vederlaget, det motsatte av `handlingsnoekkel`. */
 export function fraHandlingsnoekkel(n: string): Vederlagsvarselhjemmel {
@@ -44,10 +36,6 @@ export function fraHandlingsnoekkel(n: string): Vederlagsvarselhjemmel {
 /** Bestemmelsene kjernen tilbyr nå. */
 export const tilbudteHjemler = (handlinger: readonly string[]) =>
   VARSELHJEMLENE.filter((h) => handlinger.includes(handlingsnoekkel(h)));
-
-/** En ny rad med bestemmelsen. */
-export const nyVarselrad = (v: Varslingsvalg, hjemmel: Vederlagsvarselhjemmel): Varselrad =>
-  nyRad(v, hjemmel);
 
 /** Skjemaet med én rad for `hjemmel`. */
 export function startvarsling(hjemmel: Vederlagsvarselhjemmel): Varslingsvalg {
@@ -60,8 +48,8 @@ export function startvarsling(hjemmel: Vederlagsvarselhjemmel): Varslingsvalg {
 export const hjemlerForRaden = (
   v: Varslingsvalg,
   rad: Varselrad | null,
-  tilbudt: readonly Vederlagsvarselhjemmel[]
-): Vederlagsvarselhjemmel[] => hjemlerForRadenI(v, rad, tilbudt, VARSELHJEMLENE);
+  tilbudt: readonly Kravvarselhjemmel[]
+): Kravvarselhjemmel[] => hjemlerForRadenI(v, rad, tilbudt, VARSELHJEMLENE);
 
 /** Kommandoen TE sender. */
 export const varslingen = (v: Varslingsvalg): Record<string, unknown> => ({
@@ -78,7 +66,7 @@ export function manglerIVarslingen(
   prefiks: string,
   navnet: (r: Varselrad) => string,
   sendes: string,
-  tilbudt: readonly Vederlagsvarselhjemmel[],
+  tilbudt: readonly Kravvarselhjemmel[],
   etterBrevet: KunnskapsdatoEtterBrevet
 ): Mangel[] {
   return manglerIRadene(v, {

@@ -8,6 +8,7 @@
   bestemmelsene, lager brevet og avviser det den ikke godtar.
 -->
 <script lang="ts">
+  import type { Kravvarselhjemmel } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import { varsleneISporet } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -15,6 +16,9 @@
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Brevskjema from './Brevskjema.svelte';
   import Kravpunkter from './Kravpunkter.svelte';
+  import { fristvarslerTilSkjemaet } from './fristkrav';
+  import { varselsdatoene } from './varselsdatoene';
+  import { varsellinjeneIFristen } from './varsellinjene';
   import Spoersmaal from './Spoersmaal.svelte';
   import Skjematidslinje from './Skjematidslinje.svelte';
   import Varselrader from './Varselrader.svelte';
@@ -24,10 +28,12 @@
   import { sendeflyt } from './sendeflyt.svelte';
   import {
     dagensDato,
+    FRISTKRAV,
     HODET,
     KRAVSKJEMA,
     KUNNSKAPSDATO,
     klarOverUtgiftene,
+    VARSELNAVN,
     VEDERLAGSVARSEL,
   } from './tekster';
   import { underlinjen } from './varselrader';
@@ -37,7 +43,6 @@
     VARSELHJEMLENE,
     varslingen,
     type Varselrad,
-    type Vederlagsvarselhjemmel,
     type Varslingsvalg,
   } from './vederlagsvarsel';
 
@@ -66,10 +71,14 @@
   const forholdet = $derived(forholdetISaken(u));
   // U-3, D-2: varslene som alt er gitt i saken, med brevet.
   const gitte = $derived(varsleneISporet(u, 'vederlag'));
+  const fristvarsel = $derived(valg.rader.find((r) => r.hjemmel === '33.4'));
+  const bareFrist = $derived(!!fristvarsel && valg.rader.length === 1);
+  const tidligere = $derived(fristvarsel ? varsellinjeneIFristen(u, alleBrev) : []);
+  const spoerOmAarsak = $derived(fristvarsel && fristvarslerTilSkjemaet(u).harVarslet);
   // Den åpne raden: `null` er ingen. En ny rad åpnes.
   let aapen = $state<string | null>(null);
 
-  const navnet = (r: Varselrad) => KRAVSKJEMA.varselnavn[r.hjemmel]!;
+  const navnet = (r: Varselrad) => VARSELNAVN[r.hjemmel];
   const mangler: Mangel[] = $derived(
     manglerIVarslingen(valg, uid, navnet, iDag, tilbudt, kjernesak.kunnskapsdatoEtterBrevet)
   );
@@ -78,7 +87,7 @@
   const feil = (felt: string): string | null => flyt.feil(mangler.find((m) => m.felt === id(felt)));
   let oppsummering = $state<HTMLElement | null>(null);
 
-  let radene = $state<Varselrader<Vederlagsvarselhjemmel> | null>(null);
+  let radene = $state<Varselrader<Kravvarselhjemmel> | null>(null);
 
   async function gaaTil(m: Mangel, e: Event) {
     if (aapen !== m.post) await radene?.gaaTil(m, e);
@@ -120,7 +129,16 @@
       kommando,
       kanIkkeLages: KRAVSKJEMA.kanIkkeLages,
       tilBrevkontrollen: (brevet) =>
-        onbrevkontroll({ kommando, ...brevet, virkninger: [VEDERLAGSVARSEL.virkning] }),
+        onbrevkontroll({
+          kommando,
+          ...brevet,
+          virkninger: [
+            ...(bareFrist ? [] : [VEDERLAGSVARSEL.virkning]),
+            ...(fristvarsel
+              ? [FRISTKRAV.virkningVarsel(varselsdatoene(u, '33.4').klarOver?.dato, iDag)]
+              : []),
+          ],
+        }),
     });
   }
 </script>
@@ -131,7 +149,7 @@
   {kjernesak}
   {u}
   avsender="TE"
-  spor={['vederlag']}
+  spor={bareFrist ? ['frist'] : fristvarsel ? ['vederlag', 'frist'] : ['vederlag']}
   oppfolging={paaberopelsen
     ? { linje: HODET.forholdet(forholdet?.navn ?? null, paaberopelsen), brev: paaberopelsen }
     : null}
@@ -158,7 +176,12 @@
     />
   {/snippet}
   {#snippet tidslinje()}
-    <Skjematidslinje {u} spor="vederlag" regler={kjernesak.regler} {utfylt} />
+    <Skjematidslinje
+      {u}
+      spor={bareFrist ? 'frist' : 'vederlag'}
+      regler={kjernesak.regler}
+      {utfylt}
+    />
   {/snippet}
 
   <Spoersmaal anker={id('varslene')} id={id('varslene-tittel')} tittel={VEDERLAGSVARSEL.varslene}>
@@ -171,21 +194,21 @@
       bind:valg
       bind:aapen
       {tilbudt}
+      {spoerOmAarsak}
       rekkefoelge={VARSELHJEMLENE}
       sendes={iDag}
       klarOverHjelp={KUNNSKAPSDATO.hjelp}
       {feil}
     />
-    {#if gitte.length}
+    {#if gitte.length || tidligere.length}
       <ul class="gitte">
         {#each gitte as g (g.id)}
           <li>
-            {VEDERLAGSVARSEL.gitt(
-              KRAVSKJEMA.varselnavn[g.hjemmel] ?? g.hjemmel,
-              brevet(u, g.dokument),
-              arbeidetI(u, g.id)
-            )}
+            {VEDERLAGSVARSEL.gitt(VARSELNAVN[g.hjemmel], brevet(u, g.dokument), arbeidetI(u, g.id))}
           </li>
+        {/each}
+        {#each tidligere as v (v.noekkel)}
+          <li>{VEDERLAGSVARSEL.gitt(VARSELNAVN[v.hjemmel], v.brev, undefined)}</li>
         {/each}
       </ul>
     {/if}

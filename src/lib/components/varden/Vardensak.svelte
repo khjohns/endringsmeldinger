@@ -20,6 +20,7 @@
     type Part,
     type Spor,
     type Svar,
+    type Vederlagsvarselhjemmel,
   } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import { page } from '$app/state';
@@ -67,15 +68,14 @@
   import Forholdssvar from './Forholdssvar.svelte';
   import { tomtForholdssvar, valgFraForholdssvaret } from './forholdssvar';
   import Vederlagskrav from './Vederlagskrav.svelte';
+  import { nyVarselrad } from './varselrader';
   import Vederlagsvarsel from './Vederlagsvarsel.svelte';
   import {
     fraHandlingsnoekkel,
     hjemlerForRaden,
-    nyVarselrad,
     startvarsling,
     tilbudteHjemler,
     type Varslingsvalg,
-    type Vederlagsvarselhjemmel,
   } from './vederlagsvarsel';
   import Fristkrav from './Fristkrav.svelte';
   import {
@@ -459,7 +459,9 @@
   let usendtFlate = $state<HTMLElement | null>(null);
   const tilbud = $derived(kjernesak.tilbudte.map(skjemahandling));
   /** Kjernen tilbyr et varsel i vederlaget. */
-  const kanVarsleIVederlaget = $derived(tilbudteHjemler(kjernesak.handlinger).length > 0);
+  const kanVarsleIVederlaget = $derived(
+    kjernesak.tilbudte.some((h) => h.type === 'sende_varsel' && h.spor === 'vederlag')
+  );
   /** Et utkast som ikke kan sendes lenger, står til parten forkaster det, når noe er valgt i det. */
   const staar = (x: Utkast) =>
     kanAapnes(x) || (x.art === 'paaberopelse' ? !erTomtPaaberopelsesskjema(x.valg) : !!x.valg);

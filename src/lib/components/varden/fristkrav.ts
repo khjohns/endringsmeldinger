@@ -10,12 +10,36 @@ import type { Tidligerevalg } from '#kjerne/kommandoer/kommando.ts';
 import { innholdIFristen } from '#kjerne/spor/frist/format.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { fristeneIKravetStrider, fristnoekkel } from '#lib/kjernesak/fristsvar.ts';
+import { fristvarslerIDokumenter, sendteFristvarsler } from '#lib/kjernesak/kravene.ts';
 import { heleDager } from './fristsvar';
 import { definert } from './kommandoer';
-import { dagensDato, FORESPORSELEN, FRISTKRAV, KORRIGERING, VARSELRETTING } from './tekster';
+import {
+  dagensDato,
+  FORESPORSELEN,
+  FRISTKRAV,
+  KORRIGERING,
+  SKJEMA,
+  VARSELRETTING,
+} from './tekster';
 import type { Mangel } from './mangler';
 import type { Krav, Foresporselshenvisning } from '#kjerne/typer.ts';
 import type { Kravgrunnlag, Utkastpost } from './oppdatertkrav';
+
+export const aarsaksspoersmaalet = {
+  spoersmaal: FRISTKRAV.sammeAarsak,
+  valg: [
+    { verdi: true, tekst: SKJEMA.ja },
+    { verdi: false, tekst: SKJEMA.nei },
+  ],
+  valgfri: true,
+  lett: true,
+};
+
+export function fristvarslerTilSkjemaet(u: Utledning) {
+  const sendte = sendteFristvarsler(u);
+  const dokumenter = fristvarslerIDokumenter(u);
+  return { sendte, dokumenter, harVarslet: sendte.length > 0 || dokumenter.some((d) => d.valgt) };
+}
 
 /** Én frist i kravet, som TE har fylt den ut. */
 export interface Fristpostvalg extends Utkastpost {

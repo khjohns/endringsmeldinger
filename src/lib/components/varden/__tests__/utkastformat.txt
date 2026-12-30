@@ -1,4 +1,4 @@
-UTKASTFORMAT 7
+UTKASTFORMAT 8
 
 UtkastAv<"forholdssvar">
   art: "forholdssvar"
@@ -171,14 +171,15 @@ UtkastAv<"vederlagsvarsel">
 
 Varslingsvalg
   nye: number
-  rader: [Varselrad<"34.1.3" | "34.3.3" | "34.4" | "34.1.2">]
+  rader: [Varselrad<Kravvarselhjemmel>]
 
-Varselrad<"34.1.3" | "34.3.3" | "34.4" | "34.1.2">
+Varselrad<Kravvarselhjemmel>
   arbeid: string
   gjelder: string
-  hjemmel: "34.1.2" | "34.1.3" | "34.3.3" | "34.4"
+  hjemmel: "33.4" | "34.1.2" | "34.1.3" | "34.3.3" | "34.4"
   klarOver: string
   noekkel: string
+  sammeAarsak?: false | null | true | undefined
   utgifter: "produktivitet" | "rigg_og_drift" | null
 
 UtkastAv<"fristkrav">

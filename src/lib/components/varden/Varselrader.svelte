@@ -13,6 +13,7 @@
   import Knapp from './Knapp.svelte';
   import Linjefelt from './Linjefelt.svelte';
   import Valg from './Valg.svelte';
+  import { aarsaksspoersmaalet } from './fristkrav';
   import { fokuser, type Mangel } from './mangler';
   import {
     harArbeid,
@@ -23,13 +24,14 @@
     type Varselrad,
     type Varselradene,
   } from './varselrader';
-  import { hjemmelsmerke, KUNNSKAPSDATO, VARSELNAVN, VEDERLAGSVARSEL } from './tekster';
+  import { FRISTKRAV, hjemmelsmerke, KUNNSKAPSDATO, VARSELNAVN, VEDERLAGSVARSEL } from './tekster';
 
   let {
     id,
     valg = $bindable(),
     aapen = $bindable(null),
     tilbudt,
+    spoerOmAarsak,
     rekkefoelge,
     sendes,
     klarOverHjelp,
@@ -42,6 +44,7 @@
     aapen?: string | null;
     /** Bestemmelsene kjernen tilbyr nå. */
     tilbudt: readonly H[];
+    spoerOmAarsak?: boolean;
     /** Rekkefølgen bestemmelsene står i. */
     rekkefoelge: readonly H[];
     /** Datoen brevet sendes, så datoen etter § 34.1.3 ikke kan være senere. */
@@ -138,6 +141,7 @@
           (x) => {
             if (x === null) return;
             r.hjemmel = x;
+            if (x !== '33.4') delete r.sammeAarsak;
             if (!harArbeid(x)) r.arbeid = '';
             if (x !== '34.1.3') Object.assign(r, { klarOver: '', gjelder: '', utgifter: null });
           }
@@ -201,6 +205,18 @@
     {#each valg.rader as r (r.noekkel)}
       <li class="rad" id={id(`rad-${r.noekkel}`)} class:aapen-post={aapen === r.noekkel}>
         {@render raden(r)}
+        {#if r.hjemmel === '33.4' && spoerOmAarsak}
+          <div class="aapen">
+            <Valg
+              {...aarsaksspoersmaalet}
+              navn={id('samme-aarsak')}
+              bind:verdi={() => r.sammeAarsak ?? null, (svar) => (r.sammeAarsak = svar)}
+            />
+            {#if r.sammeAarsak === false}
+              <p>{FRISTKRAV.nySak}</p>
+            {/if}
+          </div>
+        {/if}
       </li>
     {/each}
   </ol>

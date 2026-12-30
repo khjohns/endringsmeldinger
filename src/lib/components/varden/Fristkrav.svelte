@@ -21,12 +21,7 @@
   } from '#kjerne/spor/frist/format.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import { datoVedFristkrav } from '#lib/kjernesak/fristsvar.ts';
-  import {
-    foerstSendt,
-    fristvarslerIDokumenter,
-    sendteFristvarsler,
-    varslerSelv,
-  } from '#lib/kjernesak/kravene.ts';
+  import { foerstSendt, varslerSelv } from '#lib/kjernesak/kravene.ts';
   import { endreValg, ugyldigValg, valgliste } from './foresporsler';
   import { foresporselsvalg, fristeneIKravetStrider } from '#lib/kjernesak/fristsvar.ts';
   import type { Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -54,7 +49,9 @@
   import Knapperad from './Knapperad.svelte';
   import Forbehold from './Forbehold.svelte';
   import {
+    aarsaksspoersmaalet,
     fristkravet,
+    fristvarslerTilSkjemaet,
     manglerIFristkravet,
     nyFristpost,
     startvalg,
@@ -198,14 +195,15 @@
   const varsel = $derived(modus === 'varsel');
   const bokstavB = $derived(modus === 'svar');
   const medDagene = $derived(modus === 'krav');
+  const fristvarsler = $derived(fristvarslerTilSkjemaet(u));
   const sendte = $derived(
-    sendteFristvarsler(u).map(({ id, henvisning }) => ({
+    fristvarsler.sendte.map(({ id, henvisning }) => ({
       id,
       dato: henvisning.dato,
       brev: brevMed(stedet(henvisning))!,
     }))
   );
-  const dokumenter = $derived(fristvarslerIDokumenter(u));
+  const dokumenter = $derived(fristvarsler.dokumenter);
   const valgte = $derived(
     dokumenter.flatMap(({ valg, valgt, fastDato, punktnavn, varselId }) => {
       const endret = v.dokumentvarsler?.[valg.varsel];
@@ -218,9 +216,7 @@
   const dokumentvalg = $derived(valgte.map((d) => d.valg));
   const harKilde = $derived(sendte.length > 0 || valgte.length > 0);
   const varslerIKravet = $derived(medDagene && varslerSelv(harKilde, !!v.nyttVarsel));
-  const spoerOmAarsak = $derived(
-    varsel ? sendte.length > 0 || dokumenter.some((d) => d.valgt) : harKilde && varslerIKravet
-  );
+  const spoerOmAarsak = $derived(varsel ? fristvarsler.harVarslet : harKilde && varslerIKravet);
   const aarsaksvalg = $derived(varsel ? 'sammeAarsak' : 'sammeAarsakIKravet');
   const varselvalg = $derived([
     ...dokumenter.map(({ valg, gjelder, punktnavn, hjemmel }) => ({
@@ -635,7 +631,7 @@
           // Som panelet: hver frist med dagene og en frist som trekkes (U-10), eller varselet eller svaret.
           virkninger:
             modus === 'varsel'
-              ? [FRISTKRAV.virkningVarsel(klarOver ? kalenderdager(klarOver.dato, iDag) : null)]
+              ? [FRISTKRAV.virkningVarsel(klarOver?.dato, iDag)]
               : modus === 'svar'
                 ? [FRISTKRAV.virkningB]
                 : [
@@ -1019,15 +1015,9 @@
       {/if}
       {#if spoerOmAarsak}
         <Valg
+          {...aarsaksspoersmaalet}
           navn={id('samme-aarsak')}
-          spoersmaal={FRISTKRAV.sammeAarsak}
-          valg={[
-            { verdi: true, tekst: SKJEMA.ja },
-            { verdi: false, tekst: SKJEMA.nei },
-          ]}
           bind:verdi={() => v[aarsaksvalg] ?? null, (svar) => (v[aarsaksvalg] = svar)}
-          valgfri
-          lett
         />
         {#if v[aarsaksvalg] === false}
           <p class="status">{FRISTKRAV.nySak}</p>

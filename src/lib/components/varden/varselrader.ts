@@ -24,6 +24,7 @@ export interface Varselrad<H extends Varselhjemmel = Varselhjemmel> {
   /** Typen utgifter varselet etter § 34.1.3 gjelder, og hva det gjelder med TEs egne ord (VS-U146 punkt 8). */
   utgifter: Utgiftene | null;
   gjelder: string;
+  sammeAarsak?: boolean | null;
 }
 
 /** Radene i brevet, med telleren for nøklene til nye rader. */

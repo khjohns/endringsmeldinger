@@ -2,7 +2,7 @@ import { liste, stor } from '#kjerne/frosset/brevdeler.ts';
 import { dager } from '#kjerne/frosset/tekst.ts';
 import type { Brevref } from '../lesing';
 import { BREVSTEG, brevref } from './felles';
-import { dato, haerdet } from './format';
+import { dato, haerdet, kalenderdager } from './format';
 
 /** TEs krav om fristforlengelse (G-3 i BF-20, prototypen `fristkrav-te.html#nytt-krav`). */
 const DAGMULKT = 'dagmulkt';
@@ -54,10 +54,10 @@ export const FRISTKRAV = haerdet({
   },
   virkningB:
     'Svaret er en begrunnelse etter punkt 33.6.2 annet ledd b. For kravet du sender senere, gjelder punkt 33.6.1 (punkt 33.6.2 femte ledd).',
-  virkningVarsel: (n: number | null) =>
-    n === null
+  virkningVarsel: (klarOver: string | undefined, iDag: string) =>
+    klarOver === undefined
       ? 'Varselet etter punkt 33.4 sendes i dag. Kravet kan tapes hvis varselet kommer for sent.'
-      : `Varselet etter punkt 33.4 sendes i dag. Det er ${n} kalenderdager etter at totalentreprenøren ble klar over forholdet. Kravet kan tapes hvis varselet kommer for sent.`,
+      : `Varselet etter punkt 33.4 sendes i dag. Det er ${kalenderdager(klarOver, iDag)} kalenderdager etter at totalentreprenøren ble klar over forholdet. Kravet kan tapes hvis varselet kommer for sent.`,
   // 2. Fristene.
   fristerTittel: 'Fristforlengelse',
   fristerHjelp: 'Oppgi kalenderdager for hver frist. Dagene legges ikke sammen.',
