@@ -375,6 +375,102 @@ const innsigelsenIForholdet = (
 
 export const TESTSAKER: Record<string, Testsak> = {
   ...FORLOEPENE,
+  'varsler-i-begge-spor': {
+    tittel: 'Fjell i byggegropa',
+    formaal:
+      '#3644, KO-40: to varsler i ett brev i en eksisterende sak, med egne svar (VS-U127, VS-U146 punkt 8 og 16, VS-U163, #3092).',
+    spor: 'vederlag',
+    steg: [{
+      handling: 'krav',
+      spor: 'forhold',
+      hovedkategori: 'svikt',
+      underkategori: 'grunnforhold',
+      navn: 'K-g1',
+      utdypning: 'Det er fjell der grunnundersøkelsen viste løsmasser.',
+    }],
+    async iNettleseren({ te, bh, saksrute, ut, iSaken, sendSvaret }) {
+      const vent = { timeout: 30_000 };
+      const { origin, pathname } = new URL(saksrute);
+      const sak = await iSaken(pathname.split('/').at(-1)!);
+      const siden = (spor: string) => `${origin}${pathname}?spor=${spor}`;
+      const trykk = (side: Side, name: string) => side.getByRole('button', { name, exact: true }).click(vent);
+      const vederlag = 'vederlagsjustering';
+      const frist = 'fristforlengelse';
+      const leggTil = async (navn: string) => {
+        await trykk(te, 'Legg til et varsel');
+        await te.getByRole('radio', { name: new RegExp(`^Varsel om ${navn} `) }).check(vent);
+        await trykk(te, 'Ferdig');
+      };
+      const les = async (side: Side, bare?: string) => {
+        const name = new RegExp(`^Varsel om ${bare ?? frist} i sak `);
+        const brev = side.getByRole('article', { name }).getByTestId('laast-tekst');
+        const tekst = (await brev.innerText(vent)).replace(/\s+/g, ' ');
+        const har = (hva: string) => tekst.includes(`Totalentreprenøren varsler krav om ${hva}.`);
+        if (har('justering av vederlaget etter NS 8407 punkt 34.1.2') !== (bare !== frist) ||
+            har('fristforlengelse etter NS 8407 punkt 33.4') !== (bare !== vederlag))
+          throw new Error(`Feil varsler i brevet: ${tekst}`);
+      };
+      const seBrevet = async (bare?: string) => {
+        await trykk(te, 'Se brevet før sending');
+        await les(te, bare);
+        const tap = te.getByText(/Varselet etter punkt\s33\.4 sendes i dag\..*Kravet kan tapes hvis varselet kommer for sent\./);
+        await tap.waitFor({ ...vent, state: bare === vederlag ? 'hidden' : 'visible' });
+      };
+
+      for (const [foerst, sist, hjemler] of [
+        [vederlag, frist, ['34.1.2', '33.4']],
+        [frist, vederlag, ['33.4', '34.1.2']],
+      ] as const) {
+        await te.goto(siden('vederlag'));
+        await trykk(te, 'Send varsel om vederlagsjustering');
+        await leggTil(frist);
+        await trykk(te, `Endre varsel om ${sist}`);
+        await trykk(te, `Fjern varsel om ${sist}`);
+        await seBrevet(foerst);
+        await te.getByRole('link', { name: 'Tilbake til utkastet' }).click(vent);
+        await leggTil(sist);
+        if (foerst === frist) {
+          for (const navn of [vederlag, frist])
+            await te.getByText(`Varsel om ${navn} er gitt i brev 2.`, { exact: true }).waitFor(vent);
+          const ja = te.getByRole('group', { name: /^Er årsaken til at fremdriften hindres/ })
+            .getByRole('radio', { name: 'Ja', exact: true });
+          await ja.check(vent);
+          await te.getByRole('link', { name: /^Tilbake til vederlagsjusteringen/ }).click(vent);
+          await trykk(te, 'Fortsett utkastet');
+          if (!(await ja.isChecked(vent))) throw new Error('Utkastet mistet svaret om samme årsak');
+        }
+        await seBrevet();
+        await te.screenshot({ path: `${ut}/ko-40-${foerst}-foerst.png`, fullPage: true });
+        const foer = (await sak.bane.journal()).length;
+        await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check(vent);
+        await trykk(te, 'Send til byggherren');
+        await trykk(te, 'Tilbake til saken');
+        const nye = (await sak.utledning()).journal.slice(foer);
+        const [rad] = nye;
+        if (nye.length !== 1 || rad.art !== 'dokument' || rad.type !== 'dokument_registrert')
+          throw new Error(`Ventet én journalrad for varslene, fikk ${nye.map((r) => r.type)}`);
+        const { utsagn } = rad.dokument;
+        if (utsagn.length !== 2 || utsagn[0].id === utsagn[1].id ||
+            utsagn.some((u, i) => u.art !== 'varsel' || u.hjemmel !== hjemler[i]))
+          throw new Error(`Feil utsagn i varselbrevet: ${JSON.stringify(utsagn)}`);
+        for (const [spor, navn] of [['vederlag', vederlag], ['frist', frist]] as const) {
+          await bh.goto(siden(spor));
+          const iTraaden = bh.locator(`[data-brev-id="${rad.id}"]`);
+          await iTraaden.getByText('Varsel om fristforlengelse', { exact: true }).click(vent);
+          await bh.locator(`[data-brev-id="${rad.id}"][aria-current="true"]`).waitFor(vent);
+          await les(bh);
+          if (foerst === frist) continue;
+          await trykk(bh, `Svar på varselet om ${navn}`);
+          await bh.getByRole('radio', { name: 'Varselet kom for sent', exact: true }).check(vent);
+          await trykk(bh, 'Se brevet før sending');
+          await sendSvaret();
+          const svar = (await sak.utledning()).spor[spor].svarPaaVarsler;
+          if (svar.length !== 1 || svar[0].gjelder !== utsagn[spor === 'vederlag' ? 0 : 1].id)
+            throw new Error(`Svaret på varselet om ${navn} gjelder ikke riktig utsagn`);
+        }
+      }
+    },
+  },
   'foresporsel-i-epost': {
     tittel: 'Forsinkede tegninger til fasaden',
     formaal:
