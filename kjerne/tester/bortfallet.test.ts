@@ -526,7 +526,9 @@ describe('et nytt krav leses uten det som er falt bort (OV-U144 punkt 3)', () =>
     s.send('TE', PAABEROPELSE);
     s.send('TE', saerskilt());
     s.send('TE', trekket);
-    s.send('TE', saerskilt({ klar_over_utgiftene: '2026-09-28' }));
+    const nytt = saerskilt({ klar_over_utgiftene: '2026-09-28' });
+    expect(s.avvist('TE', nytt)).toBeNull();
+    s.send('TE', nytt);
     forstaatt(s);
     expect(s.u().kunnskapsdatoer.at(-1)?.dato).toBe('2026-09-28');
   });

@@ -771,7 +771,6 @@ export const SKRIVING_I_FRISTEN = {
   kravinnhold: (innhold, u, kontekst, brevet) => ({
     ...fristeneSomLagres(innhold, u, kontekst),
     viser_til: fristvarsleneSomLagres(innhold, u, kontekst.nyId, brevet),
-    ...(innhold.svarer_paa ? { svarer_paa: innhold.svarer_paa } : {}),
   }),
   kontekstsperre: fristIkkeRegistrert,
 } satisfies Sporsskriving;

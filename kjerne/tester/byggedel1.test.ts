@@ -163,6 +163,24 @@ describe('svaret på vederlag og frist viser til påberopelsesversjonen (#342, H
     expect(forstaatt(endre(journal, k, 'S-v1', (e) => endring(e, k)))).toBe(false);
   });
 
+  it.each([
+    ['et vederlagskrav', (k: Kjoering) => k.navn.id('K-v1')],
+    ['en ukjent ID', () => randomUUID()],
+  ] as const)(
+    'et lagret fristsvar med %s som påberopelsesversjon er ikke forstått',
+    async (_, id) => {
+      const bane = minnebane();
+      const k = await bygg(bane, ['forlop_a']);
+      const journal = await bane.journal();
+      const med = (versjon: string) =>
+        endre(journal, k, 'S-f1', (e) => void (e.paaberopelse = versjon));
+      expect(forstaatt(med(k.navn.id('K-g1'))), 'kontrollsak').toBe(true);
+      const ugyldig = med(id(k));
+      expect(forstaatt(ugyldig)).toBe(false);
+      expect(grunner(ugyldig)).toContain('svaret viser ikke til en grunnlagsversjon før det');
+    }
+  );
+
   it('et svar på forholdet med påberopelsesversjon er ikke forstått', async () => {
     const bane = minnebane();
     const k = await bygg(bane, avslag);

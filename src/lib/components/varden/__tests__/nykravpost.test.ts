@@ -194,7 +194,14 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     expect(punktene()).toContain('Innsigelsen i brev 4 gjelder ikke P2');
     expect(punktene()).not.toMatch(/gir opp|kom i tide/);
     await seBrevet();
+    expect(sendt).toHaveLength(1);
+    expect(sendt[0]!.kommando).toMatchObject({
+      svar: [
+        { vurderinger: { kravposter: [{ varslet_i_tide: false }, { varslet_i_tide: true }] } },
+      ],
+    });
     s.send('BH', sendt[0]!.kommando as Parameters<Sak['send']>[1]);
+    expect(s.u().forstaatt).toBe(true);
     expect(brevteksten(s)).toMatch(/Byggherrens innsigelse i .* gjelder ikke P2/);
   });
 
@@ -243,7 +250,9 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     await svarPaaVarselet(hjemmel, INGEN);
     expect(punktene()).not.toContain('kom i tide');
     await seBrevet();
-    expect(await screen.findByRole('region', { name: 'Sending' })).toBeInTheDocument();
+    await vi.waitFor(() =>
+      expect(screen.queryByRole('region', { name: 'Sending' })).not.toBeNull()
+    );
   });
 
   it('et nytt svar som igjen er uten innsigelse mot varselet for P2, sier ikke noe om det i brevet (VS-U146 punkt 16)', () => {

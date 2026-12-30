@@ -1106,10 +1106,7 @@ function vederlagskommandoene(
       {},
       null
     );
-    const forrige = s
-      .u()
-      .spor.vederlag.svarPaaVarsler.filter((x) => x.gjelder === id)
-      .at(-1);
+    const forrige = u.spor.vederlag.svarPaaVarsler.filter((x) => x.gjelder === id).at(-1);
     ut.push([
       'BH',
       forrige
@@ -1568,6 +1565,21 @@ function avviketIVederlaget(
       return { feil: String(feil) };
     }
   }
+  // Her vokser journalen bare ved send. Flere spørsmål om samme brev trenger én
+  // gjenlesing. Neste brev går fortsatt gjennom både forhåndsvisning og vurdering.
+  const les = s.u;
+  let sisteRad: (typeof s.journal)[number] | undefined;
+  let lest: ReturnType<Sak['u']> | undefined;
+  s = {
+    ...s,
+    u: () => {
+      if (!lest || sisteRad !== s.journal.at(-1)) {
+        lest = les();
+        sisteRad = s.journal.at(-1);
+      }
+      return lest;
+    },
+  };
   const ider = new Map<number, string>();
   const varslene: Varslene = { brev: new Map(), dokument: new Map(), vederlag: new Map() };
   for (const [i, b] of brev.entries()) {

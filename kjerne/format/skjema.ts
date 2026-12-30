@@ -204,9 +204,20 @@ export function oppslag(ref: string, rot: Skjema): Skjema {
 const vis = (v: unknown) => JSON.stringify(v);
 
 /** Feilene i `verdi` etter skjemaet `s`, tomme når verdien passer. */
-export function feilI(verdi: unknown, s: Skjema, sti = '$', rot: Skjema = s): string[] {
-  const feil = typeof s.$ref === 'string' ? feilI(verdi, oppslag(s.$ref, rot), sti, rot) : [];
-  if (Array.isArray(s.anyOf) && s.anyOf.every((a) => feilI(verdi, a as Skjema, sti, rot).length)) {
+export function feilI(
+  verdi: unknown,
+  s: Skjema,
+  sti = '$',
+  rot: Skjema = s,
+  alternativ = false
+): string[] {
+  const feil =
+    typeof s.$ref === 'string' ? feilI(verdi, oppslag(s.$ref, rot), sti, rot, alternativ) : [];
+  // For anyOf vises bare den felles meldingen. Første feil utelukker alternativet (#3638).
+  if (
+    Array.isArray(s.anyOf) &&
+    s.anyOf.every((a) => feilI(verdi, a as Skjema, sti, rot, true).length)
+  ) {
     feil.push(`${sti}: ${vis(verdi)} passer ingen av alternativene`);
   }
   if (s.type !== undefined) {
@@ -240,14 +251,20 @@ export function feilI(verdi: unknown, s: Skjema, sti = '$', rot: Skjema = s): st
   if (erObjekt(verdi)) {
     const objekt = verdi;
     const egenskaper = (s.properties ?? {}) as Record<string, Skjema>;
-    for (const navn of (s.required ?? []) as string[])
-      if (!Object.hasOwn(objekt, navn)) feil.push(`${sti}.${navn}: mangler`);
+    for (const navn of (s.required ?? []) as string[]) {
+      if (!Object.hasOwn(objekt, navn)) {
+        feil.push(`${sti}.${navn}: mangler`);
+        if (alternativ) return feil;
+      }
+    }
+    if (!s.properties && s.additionalProperties === undefined) return feil;
     for (const [navn, del] of Object.entries(objekt)) {
       if (Object.hasOwn(egenskaper, navn))
-        feil.push(...feilI(del, egenskaper[navn], `${sti}.${navn}`, rot));
+        feil.push(...feilI(del, egenskaper[navn], `${sti}.${navn}`, rot, alternativ));
       else if (s.additionalProperties === false) feil.push(`${sti}.${navn}: ukjent felt`);
       else if (erObjekt(s.additionalProperties))
-        feil.push(...feilI(del, s.additionalProperties, `${sti}.${navn}`, rot));
+        feil.push(...feilI(del, s.additionalProperties, `${sti}.${navn}`, rot, alternativ));
+      if (alternativ && feil.length) return feil;
     }
   }
   if (typeof s.minItems === 'number' && Array.isArray(verdi) && verdi.length < s.minItems)

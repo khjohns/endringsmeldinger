@@ -23,7 +23,7 @@ import { partensTekster } from '../format/blanketten.ts';
 import { brevmerking } from '../format/brevet.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
 import { kroner, medHardeMellomrom } from '../frosset/tekst.ts';
-import { kalenderdag, lesJournal } from '../format/leser.ts';
+import { kalenderdag, lesJournal, registrertDato } from '../format/leser.ts';
 import { forhaandsvis, forhaandsvistBrev, vurder } from '../kommandoer/skriving.ts';
 import type { ForhaandsvistBrev } from '../kommandoer/kommando.ts';
 import { P1 } from './klient.ts';
@@ -1045,6 +1045,15 @@ describe('formen på tall og datoer', () => {
     expect(norskDato('2026-09-28')).toBe('28. september 2026');
     // Klokka 23.30 UTC 31.12 er 1. januar i Oslo.
     expect(norskDato('2026-12-31T23:30:00Z')).toBe('1. januar 2027');
+  });
+
+  it('leser endret registreringstidspunkt i norsk tid og avviser manglende tidssone (KA-U37, #770)', () => {
+    const brev = { registrert: '2026-10-02T22:30:00Z' };
+    expect(registrertDato(brev)).toBe('2026-10-03');
+    brev.registrert = '2026-10-02T22:30:00+02:00';
+    expect(registrertDato(brev)).toBe('2026-10-02');
+    brev.registrert = '2026-10-02T22:30:00';
+    expect(() => registrertDato(brev)).toThrow('er ikke et tidspunkt med tidssone');
   });
 
   // T1 i #770 (#766, #472): brevet og kontrollene leser datoen med samme kalenderdag.

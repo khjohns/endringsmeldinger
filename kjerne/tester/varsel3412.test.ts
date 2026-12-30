@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { datoenDetBleSendt } from '../utledning/dagene.ts';
+import { datoeneVedVarselet } from '../utledning/varselsdatoene.ts';
 import { varseletFoerBrevet } from '../utledning/varslene.ts';
 import { standpunkteneTilVarslene, tidligereInnsigelser } from '../utledning/innsigelser.ts';
 import {
@@ -14,6 +15,7 @@ import {
   type Data,
 } from './brevsak.ts';
 import { SOM_BREV } from './brevet.ts';
+import { dokument } from './omleggingsforloep.ts';
 
 const HJEMLER = ['34.1.3', '34.3.3', '34.4'] as const;
 type Hjemmel = (typeof HJEMLER)[number];
@@ -131,6 +133,57 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
       );
       expect(tekst).not.toContain(OGSAA);
     });
+  });
+
+  function medTidligereDokumentvarsel() {
+    const s = paaberopt();
+    const eget = utsagn(s.send('TE', sendVarsel('34.1.2')))[0].id;
+    const foerst = dokument(s, '34.1.2', '2026-10-01');
+    s.send('TE', { ...VEDERLAGSKRAV, innhold: tilbud(125000, { viser_til: [foerst] }) });
+    return { s, eget, foerst };
+  }
+
+  it('datoen og brevet følger dokumentvarselet som ble sendt før det egne varselet (VS-U164)', () => {
+    const { s, foerst } = medTidligereDokumentvarsel();
+    const krav = s.u().spor.vederlag.gjeldendeKrav!;
+    const datoene = datoeneVedVarselet(s.u(), '34.1.2', krav.id);
+    expect(datoene.varselet).toEqual({
+      id: foerst.varsel,
+      dokument: foerst.dokument,
+      dato: foerst.dato,
+    });
+    expect(datoene.kravet).toEqual({ id: krav.id, dokument: krav.dokument, dato: '2026-10-05' });
+  });
+
+  it('svaret gjelder det tidligere dokumentvarselet og avvises med det egne varselet (VS-U164)', () => {
+    const { s, eget, foerst } = medTidligereDokumentvarsel();
+    const rad = svarPaaKravet(s, true);
+    expect(s.u().forstaatt).toBe(true);
+    expect(rettidigheten(rad).gjelder).toBe(foerst.varsel);
+    rettidigheten(rad).gjelder = eget;
+    expect(s.u().forstaatt).toBe(false);
+  });
+
+  it('et eget varsel etter punkt 34.1.2 sendt senere erstatter ikke kravet som varsel (VS-U164)', () => {
+    const s = paaberopt();
+    s.send('TE', VEDERLAGSKRAV);
+    const krav = s.krav('vederlag');
+    s.send('TE', sendVarsel('34.1.2'));
+    expect(varseletFoerBrevet(s.u(), '34.1.2')).toBe(krav);
+    expect(rettidigheten(svarPaaKravet(s, false)).gjelder).toBe(krav);
+    expect(s.u().forstaatt).toBe(true);
+  });
+
+  it('varselet kravet viser til går foran kravet selv samme dag (VS-U163 punkt 2, VS-U164)', () => {
+    const s = paaberopt();
+    const varsel = utsagn(s.send('TE', sendVarsel('34.1.2'), true))[0].id;
+    s.send('TE', {
+      ...VEDERLAGSKRAV,
+      innhold: tilbud(125000, { viser_til: [{ varsel }, { kravet: true }] }),
+    });
+    expect(varseletFoerBrevet(s.u(), '34.1.2')).toBe(varsel);
+    expect(rettidigheten(svarPaaKravet(s, false)).gjelder).toBe(varsel);
+    expect(s.u().forstaatt).toBe(true);
   });
 
   it('av to varsler etter punkt 34.1.2 sendt samme dag gjelder svaret det første i journalen (VS-U163 punkt 2, VS-U164)', () => {

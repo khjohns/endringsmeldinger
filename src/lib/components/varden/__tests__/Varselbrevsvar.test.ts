@@ -78,6 +78,12 @@ const raden = (nr: number) =>
     screen.getByRole('heading', { name: new RegExp(`^${nr}\\. Varselet`) }).closest('section')!
   );
 
+async function velgForSent(nr: number) {
+  const valg = raden(nr).queryByRole('radio', { name: 'Varselet kom for sent' });
+  expect(valg).not.toBeNull();
+  await fireEvent.click(valg!);
+}
+
 afterEach(cleanup);
 
 describe('byggherrens svar på to varsler i samme brev (M-5 og U-8 i BF-37, #2451)', () => {
@@ -97,8 +103,10 @@ describe('byggherrens svar på to varsler i samme brev (M-5 og U-8 i BF-37, #245
     await seBrevet();
     expect(sendt).toHaveLength(0);
     expect(
-      screen.getByRole('link', { name: /^Gjør gjeldende minst én innsigelse/ })
-    ).toBeInTheDocument();
+      screen.queryAllByRole('link', {
+        name: 'Gjør gjeldende minst én innsigelse, eller ta stilling til justeringen.',
+      })
+    ).toHaveLength(1);
   });
 
   it('de like spørsmålene står hver i sin region med navnet på varselet (#3338)', async () => {
@@ -115,7 +123,7 @@ describe('byggherrens svar på to varsler i samme brev (M-5 og U-8 i BF-37, #245
     const journal = toRegningsarbeid();
     const [, fjernvarme] = varsleneI(journal);
     const sendt = await svarskjemaet(journal);
-    await fireEvent.click(raden(2).getByRole('radio', { name: 'Varselet kom for sent' }));
+    await velgForSent(2);
     await seBrevet();
     expect(sendt).toHaveLength(1);
     expect(kommandoen(sendt[0]!)).toMatchObject({
@@ -129,8 +137,8 @@ describe('byggherrens svar på to varsler i samme brev (M-5 og U-8 i BF-37, #245
     const journal = toRegningsarbeid();
     const [graving, fjernvarme] = varsleneI(journal);
     const sendt = await svarskjemaet(journal);
-    await fireEvent.click(raden(1).getByRole('radio', { name: 'Varselet kom for sent' }));
-    await fireEvent.click(raden(2).getByRole('radio', { name: 'Varselet kom for sent' }));
+    await velgForSent(1);
+    await velgForSent(2);
     await fireEvent.input(raden(2).getByRole('textbox', { name: /^Begrunnelse/ }), {
       target: { value: 'Arbeidet var i gang.' },
     });
@@ -168,10 +176,11 @@ describe('svaret på varselet om justering av enhetsprisene i et brev med flere 
     await seBrevet();
     expect(sendt).toHaveLength(0);
     expect(
-      screen.getByRole('link', { name: 'Velg om du godtar justeringen av enhetsprisene.' })
-    ).toBeInTheDocument();
+      screen.queryAllByRole('link', { name: 'Velg om du godtar justeringen av enhetsprisene.' })
+    ).toHaveLength(1);
     await fireEvent.click(raden(1).getByRole('radio', { name: 'Godtar justeringen' }));
     await seBrevet();
+    expect(sendt).toHaveLength(1);
     expect(kommandoen(sendt[0]!).svar).toMatchObject([
       { vurderinger: { varslet_i_tide: true, godtar_justering: true } },
     ]);
@@ -242,7 +251,7 @@ it('panelet setter avslaget på justeringen før innsigelsen etter punkt 34.3.3 
   const sendt = await svarskjemaet(
     iEttBrev({ hjemmel: '34.3.3', arbeid: GRAVING }, { hjemmel: '34.4', arbeid: FJERNVARME })
   );
-  await fireEvent.click(raden(1).getByRole('radio', { name: 'Varselet kom for sent' }));
+  await velgForSent(1);
   await fireEvent.click(raden(1).getByRole('radio', { name: 'Bestrider justeringen' }));
   const panel = screen
     .getByRole('region', { name: 'Punktene i brevet' })

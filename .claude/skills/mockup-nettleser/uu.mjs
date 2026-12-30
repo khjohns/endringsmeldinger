@@ -213,15 +213,15 @@ const VARDEN = [
   },
   {
     // Svaret på varselet etter punkt 33.4 som står alene, med knapperaden (#3022).
-    navn: 'Varden: svaret på varselet om fristforlengelse (BF-50, #3022)',
+    navn: 'Varden: svaret på varselet om fristforlengelse (BF-47, #3022)',
     vei: iVarden(
-      'varseldatoen-er-rettet-to-ganger',
+      'bh-skal-be-om-dagene',
       async (page) => {
-        await page.getByRole('button', { name: 'Fristforlengelse' }).first().click();
+        await fane(page, /^Fristforlengelse/, /^Fristen/).click();
         await page.getByRole('button', { name: 'Svar på varselet om fristforlengelse' }).click();
-        await page.getByRole('radio', { name: 'Nei, kravet er tapt' }).check();
+        await page.getByRole('radio', { name: 'Varselet kom for sent' }).check();
       },
-      'BF-50'
+      'BF-47'
     ),
   },
   {
@@ -254,8 +254,6 @@ const ikkeKontrollert = [];
 try {
   browser = await startNettleser(chromium, start);
   console.log(`Nettleseren: Chromium ${browser.version()}`);
-  // Oppsettene går samtidig, så en feil som stopper alle tilstandene, koster 15 s per tilstand
-  // og ikke per tilstand og oppsett.
   const proevOppsettet = async (oppsett) => {
     for (const tilstand of arg.sti ? STIENE : VARDEN) {
       const tittel = `${oppsett.navn} · ${tilstand.navn}`;
@@ -304,7 +302,8 @@ try {
         console.log(`  kontroller ${v.id} (${v.nodes.length} steder): ${v.help}`);
     }
   };
-  await Promise.all([...OPPSETT, ...MØRK].map(proevOppsettet));
+  // To vinduer om gangen. Fire samtidige innlastinger ved kald start kan gi tidsavbrudd (#3638).
+  for (const tema of [OPPSETT, MØRK]) await Promise.all(tema.map(proevOppsettet));
   console.log(`\nKontrollert ${kontrollert} av ${kontrollert + ikkeKontrollert.length} tilstander, summert over oppsettene.`);
   if (ikkeKontrollert.length)
     console.log(`AVVIK: ikke kontrollert:\n${ikkeKontrollert.sort().map((t) => `  ${t}`).join('\n')}`);

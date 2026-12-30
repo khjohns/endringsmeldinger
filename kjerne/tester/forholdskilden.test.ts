@@ -17,6 +17,29 @@ function les(s: Sak) {
 
 const innsigelse = { resultat: 'godkjent', grunnlag_varslet_i_tide: false };
 
+it.each(['pålegg', 'endringsordre'])(
+  'godkjenning uten innsigelse gir sammenfall ved %s (VS-U146 punkt 12)',
+  (grunn) => {
+    const s = sak();
+    const innhold =
+      grunn === 'pålegg'
+        ? PAABEROPELSE.innhold
+        : { hovedkategori: 'endring', underkategori: 'endringsordre', endringsordre: 'EO-3' };
+    s.send('TE', { ...PAABEROPELSE, innhold });
+    const rad = forhold(s, {
+      resultat: 'godkjent',
+      ...(grunn === 'pålegg' && { grunnlag_varslet_i_tide: true }),
+    });
+    const u = les(s);
+    const [{ id }] = rad.data.svar as [{ id: string }];
+    expect(u.spor.forhold.enighet).toMatchObject({
+      grunnlag: { kilde: 'sammenfall', svar: id },
+      holder: id,
+    });
+    expect(u.forholdAvklart).toBe(true);
+  }
+);
+
 it.each([true, false])(
   'P2 uten svar endrer ikke grunnlaget for 20 dager etter P1. Godtatt innsigelse %s (GR-U34 nr. 14, VS-U168)',
   (godtatt) => {

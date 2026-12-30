@@ -43,6 +43,7 @@ import {
   tekst,
   tilbud,
   utenFelt,
+  vederlagssvar,
 } from './brevsak.ts';
 
 /** #3631 og LV-U97. Oversikten viser også én post. */
@@ -977,7 +978,14 @@ describe('svaret på vederlag og frist når forholdet er avslått eller preklude
   it('kontrollsak: forholdet godkjent gir ingen prinsipal grunn fra forholdet', () => {
     const s = sakMedKrav();
     s.send('BH', { type: 'brev', svar: [forhold(s, 'godkjent', true)] });
-    const rad = s.send('BH', { type: 'brev', svar: [vederlag(s)] });
+    const svaret = vederlagssvar(s, {
+      P1: { vurdering: 'delvis', godkjent_beloep: 100000, aksepterer: true },
+    });
+    const rad = s.send('BH', { type: 'brev', svar: [svaret] });
+    // VS-U164, KA-U4
+    expect(s.u().spor.vederlag.gjeldendeSvar!.standpunkter).not.toContainEqual(
+      expect.objectContaining({ art: 'rettidighet', hjemmel: '34.1.2' })
+    );
     expect(laast(rad)).toEqual([
       '1 Forholdet\n\nTidligere svar I brev 4 av 5. oktober 2026 ga byggherren endringsordre for forholdet.',
       `2 Vederlagsjustering\n\n${fastSumFor('100 000')}`,

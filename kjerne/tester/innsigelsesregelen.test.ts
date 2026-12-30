@@ -16,6 +16,7 @@ import { skjemaForUtkastet } from '../kommandoer/svarskjema.ts';
 import type { Innsigelseshjemmel } from '../typer.ts';
 import {
   innsigelseneFoer,
+  innsigelserUtenKravpost,
   standpunkteneTilVarslene,
   tidligereInnsigelser,
   uavklarteInnsigelser,
@@ -186,7 +187,11 @@ describe('regelen (IM-01 til IM-09)', () => {
       const brev = f.svar({ P1: 'for sent' });
       f.gir({ P1: { staar: brev } });
       f.trekk();
+      expect(innsigelseneFoer(f.s.u(), 'vederlag', f.varsler[0])).toEqual([
+        { gjelder: f.varsler[0], hjemmel, dokument: brev },
+      ]);
       f.svarPaaVarselet('i tide', true);
+      expect(innsigelseneFoer(f.s.u(), 'vederlag', f.varsler[0])).toEqual([]);
       f.krav(med('P1'));
       f.gir({ P1: IKKE });
     }
@@ -544,6 +549,19 @@ describe('byggherrens svar nevner bare P1 (§ 34.3.3, IM-72 og IM-73)', () => {
     );
     expect(medInnsigelsen).toEqual(['P1']);
     expect(f.vises(), 'partene er enige, så det er ikke noe å ta stilling til').toBe(false);
+  });
+
+  it('etter varselbyttet faller spørsmålet om innsigelsen bort når svaret godtas (VS-U146 punkt 11 og 12)', () => {
+    const f = forloep('34.3.3');
+    f.krav(med('P1'));
+    const dokument = f.svar({ P1: 'for sent' });
+    const [fra, til] = f.varsler;
+    f.s.send('TE', { type: 'bytte_av_varsel', fra, til: [{ varsel: til }] });
+    const innsigelsene = () => innsigelserUtenKravpost(f.s.u());
+    expect(innsigelsene()).toMatchObject([{ dokument, uavklartFor: idene(f.s) }]);
+    f.godta();
+    expect(f.enighet()).toBe(true);
+    expect(innsigelsene()).toMatchObject([{ dokument, uavklartFor: [] }]);
   });
 
   it('IM-73: P3 kommer etter at P2 er avklart, og byggherren må ta stilling til P3 (VS-U146 punkt 12)', () => {

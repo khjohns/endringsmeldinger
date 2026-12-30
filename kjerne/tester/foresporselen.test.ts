@@ -175,7 +175,9 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
     const medNyttKrav = (svarteITide = false) => {
       const { s } = medForesporsel();
       const krevDager = () => s.send('TE', FRISTKRAV);
-      s.send('TE', somSvar(s, FRISTKRAV));
+      const kommando = somSvar(s, FRISTKRAV);
+      const [krav] = s.send('TE', kommando).data.krav as Data[];
+      expect(krav.svarer_paa, 'VS-U163 punkt 4').toEqual(kommando.innhold.svarer_paa);
       s.send('BH', svaret(s, { ...vurderingen, foresporsel_svar_ok: svarteITide }));
       s.send('TE', { type: 'trekk', spor: 'frist' });
       const dag = krevDager().tidsstempel.slice(0, 10);

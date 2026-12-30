@@ -15,7 +15,7 @@ import { utled } from '../sakstyper/register.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import { handlinger, tilbudte, type TilbudtHandling } from '../kommandoer/handlinger.ts';
-import { vederlagskrav } from './brevsak.ts';
+import { PAABEROPELSE, sak, vederlagskrav } from './brevsak.ts';
 import { dokument, FAST, svikt } from './omleggingsforloep.ts';
 
 const STARTJOURNALER = join(
@@ -125,6 +125,20 @@ describe('sporet og hjemmelen i de tilbudte handlingene (#1703)', () => {
       expect(h.spor, h.noekkel).toBe(VARSLENE[h.hjemmel!]);
     }
     expect(new Set(varslene.map(({ h }) => h.hjemmel))).toEqual(new Set(Object.keys(VARSLENE)));
+  });
+
+  it('en ny korrigering hører til forholdet og gjelder den siste datoopplysningen (MM-U59 punkt 10)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const rad = s.send('TE', {
+      type: 'korrigering',
+      gjelder: s.krav('forhold'),
+      paalegg_mottatt: '2026-09-20',
+    });
+    const [{ id }] = rad.data.utsagn as [{ id: string }];
+    expect(tilbudte(s.u(), 'TE').filter((h) => h.type === 'korrigere')).toMatchObject([
+      { gjelder: id, spor: 'forhold', noekkel: `korrigere:${id}` },
+    ]);
   });
 
   it('svaret på en forespørsel hører til fristen (§ 33.6.2), korrigeringen til forholdet (MM-U59)', () => {

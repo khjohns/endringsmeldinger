@@ -631,11 +631,21 @@ describe('et frafall fra appen kan følges av et avslag (MM-U34 punkt 7, GR-U17,
         svar: [svar('vederlag', s.krav('vederlag'), VEDERLAG_DELVIS[0], VEDERLAG_DELVIS[1])],
       });
       const svaret = s.u().spor.vederlag.gjeldendeSvar!.id;
+      const aksept = s.send('TE', {
+        type: 'aksept',
+        spor: 'vederlag',
+        svar: svaret,
+        regelversjon: KJERNE.regler.versjon,
+      });
+      expect(s.u().spor.vederlag.enighet?.grunnlag.svar).toBe(svaret);
+      s.journal.pop();
       s.send('TE', { type: 'trekk', spor: 'vederlag' });
-      raaAksept(s, svaret);
+      expect(grunner(s)).toEqual([]);
+      s.rad('TE', { utsagn: aksept.data.utsagn });
       expect(grunner(s)).toEqual([
         'en aksept av et svar på et krav etter at det er falt bort (OV-U144)',
       ]);
+      expect(s.u().forstaatt).toBe(false);
     });
   });
 });

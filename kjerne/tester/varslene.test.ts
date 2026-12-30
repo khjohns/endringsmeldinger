@@ -19,7 +19,7 @@ import { oppgittDatoEtterBrevet } from '../kommandoer/nyttelast.ts';
 import type { Dokument, Journalrad } from '../typer.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import { venterPaaSvar } from '../utledning/predikater.ts';
-import { uavklarteInnsigelser } from '../utledning/innsigelser.ts';
+import { innsigelseneISporene, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
 import { varseletForNyttSvar } from '../utledning/varslene.ts';
 import { visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
@@ -1078,9 +1078,9 @@ describe('varselet etter punkt 34.3.3 og 34.4 som står alene (VS-U48, VS-U52, V
       melding:
         'Kravpost nr. 2 sier ikke hvilket varsel etter punkt 34.4 den bygger på. Saken har et slikt varsel. Velg varselet, eller at kravet selv er varselet.',
     });
-    const tekst = laast(
-      s.send('TE', vederlagskrav(poster({ ...regning, varsler: [{ hjemmel: '34.4', varsel }] })))
-    ).join(' ');
+    const krav = vederlagskrav(poster({ ...regning, varsler: [{ hjemmel: '34.4', varsel }] }));
+    expect(s.avvisning('TE', krav), 'valget etter punkt 34.4 gjelder bare P2').toBeNull();
+    const tekst = laast(s.send('TE', krav)).join(' ');
     expect(tekst).not.toContain(varselRegning);
     expect(tekst).toContain(
       `Totalentreprenøren varslet i brev 2 av 3. oktober 2026 at arbeidet i P2 utføres som regningsarbeid (punkt\u00a034.4). Varselet gjelder «${ARBEIDET}».`
@@ -1383,7 +1383,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
     (_, annet) => {
       const s = paaberopt();
       s.send('TE', sendVarsel('34.4'));
-      s.send('TE', sendVarsel('34.4'));
+      const nyttVarsel = s.send('TE', sendVarsel('34.4'));
       const [foerste, andre] = varslene(s).map((v) => v.id);
       const kravet = (varsel: string, betegnelse?: string) =>
         vederlagskrav([{ ...regning, betegnelse, varsler: [{ hjemmel: '34.4', varsel }] }]);
@@ -1401,10 +1401,17 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
         };
       };
       s.send('TE', kravet(foerste!));
-      s.send('BH', forSent());
+      const innsigelsen = s.send('BH', forSent());
       s.send('TE', kravet(annet ? andre! : foerste!, 'P1'));
-      expect(uavklarteInnsigelser(s.u(), 'vederlag')).toHaveLength(annet ? 1 : 0);
+      const foer = s.u();
+      expect(uavklarteInnsigelser(foer, 'vederlag')).toHaveLength(annet ? 1 : 0);
       const tekst = laast(s.send('BH', forSent())).join(' ');
+      const svaret = s.u().spor.vederlag.gjeldendeSvar!;
+      expect(innsigelseneISporene(foer, [svaret]).uavklart).toMatchObject(
+        annet
+          ? [{ hjemmel: '34.4', dokument: innsigelsen.event_id, annetVarsel: nyttVarsel.event_id }]
+          : []
+      );
       expect(tekst).toContain('ikke varslet før arbeidet ble igangsatt');
       // VS-U146 punkt 13 og #3631 (8149785859). Første svar på B omtaler A separat.
       if (annet) {

@@ -295,7 +295,9 @@ describe('lagene i et fristsvar som ikke er ferdig utfylt (M-8 i BF-20, KA-U78, 
       gjelder: 'Forsinket levering av tegninger.',
     });
     s.send('TE', somSvar(s, FRISTKRAV));
-    expect(lagene(s, { frister: [{}] }).map((l) => [l.standpunkt, l.besvart])).toEqual([
+    const ubesvart = () => lagene(s, { frister: [{}] });
+    expect(ubesvart).not.toThrow();
+    expect(ubesvart().map((l) => [l.standpunkt, l.besvart])).toEqual([
       ['rettidighet 33.4', false],
       ['rettidighet 33.6.2', false],
       ['hindring', false],
@@ -852,9 +854,9 @@ describe('vilkårene i et vederlagssvar som ikke er ferdig utfylt (OV-U155, OV-U
     const finn = (art: string, hjemmel?: string) =>
       lag.standpunkter.find(
         (x) => x.art === art && (hjemmel === undefined || x.hjemmel === hjemmel)
-      )!;
-    expect(finn('rettidighet', '34.1.3').forutsetninger).toEqual([]);
-    expect(finn('justering').forutsetninger).toEqual([{ oppgjoersform: p1!.id }]);
+      );
+    expect(finn('rettidighet', '34.1.3')?.forutsetninger).toEqual([]);
+    expect(finn('justering')?.forutsetninger).toEqual([{ oppgjoersform: p1!.id }]);
   });
 
   it('med § 34.1.2 og § 34.1.3 for sent har posten begge innsigelsene foran, og justeringen ellers bare § 34.1.2', () => {
@@ -902,7 +904,14 @@ describe('vilkårene i et vederlagssvar som ikke er ferdig utfylt (OV-U155, OV-U
       forutsetninger: [{ grunn: 'avslaatt' }, { innsigelse: '34.1.2' }],
     });
     const sendt = u.spor.vederlag.gjeldendeSvar!;
-    expect(utregningIVederlaget(sendt.utregning).poster[0]!.ledd).toEqual([
+    const utregning = utregningIVederlaget(sendt.utregning);
+    expect(utregning).toMatchObject({
+      resultat: 'avslaatt',
+      godkjent_beloep: 0,
+      subsidiaert_resultat: 'delvis_godkjent',
+      subsidiaert_godkjent_beloep: 60000,
+    });
+    expect(utregning.poster[0]!.ledd).toEqual([
       { foererFram: ['34.1.2'], foererIkkeFram: [], oppgjoer: { form: 'tapt' } },
       { foererFram: [], foererIkkeFram: ['34.1.2'], beloep: 60000 },
     ]);
@@ -1570,6 +1579,27 @@ describe('spørsmålene regelen krever svar på i et svarutkast (#2025)', () => 
     expect(ugyldig(s, 'vederlag', feil)).toEqual(['P1.oensket_oppgjoersform']);
     expect(melding(s, 'vederlag', feil)).toContain('gjelder bare når tilbudet ikke aksepteres');
     expect(ugyldig(s, 'vederlag', v({})), 'kontrollsak').toEqual([]);
+  });
+
+  it('vederlaget: utkastet ser bort fra det subsidiære svaret på oppgjørsformen når tilbudet er akseptert (#2171, KA-U68, VS-U160 V31)', () => {
+    const s = saken(vederlagskravet(tilbud(100000)));
+    const feil = {
+      kravposter: [{ ...godkjentP1, hvis_kravets_form: true, godtar_justering: true }],
+    };
+    expect(ugyldig(s, 'vederlag', feil)).toEqual(['P1.hvis_kravets_form', 'P1.godtar_justering']);
+    expect(melding(s, 'vederlag', feil)).toContain('gjelder bare når kravets form avslås');
+    const gyldig = { kravposter: [godkjentP1] };
+    expect(ugyldig(s, 'vederlag', gyldig)).toEqual([]);
+    s.send('BH', {
+      type: 'brev',
+      svar: [
+        svar('vederlag', s.krav('vederlag'), gyldig, {
+          resultat: 'godkjent',
+          godkjent_beloep: 100000,
+        }),
+      ],
+    });
+    expect(s.u().forstaatt).toBe(true);
   });
 
   it('vederlaget: kravet om tilbud når byggherren godtar beregningsregelen, eller for en kravpost etter tilbudet, er et svar kjernen ikke godtar (KA-U69, KA-U71, #2171)', () => {

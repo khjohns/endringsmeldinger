@@ -119,7 +119,12 @@ describe('akseptfristen (HF-U23)', () => {
       { resultat: 'avslaatt', godkjent_beloep: 0 }
     );
     const fullt = svar('frist', s.krav('frist'), FRIST_FULLT[0], FRIST_FULLT[1]);
-    expect(s.avvisning('BH', brev(medFrist(forholdet, '2026-10-09')))).toEqual({
+    // Fristen skal avvises før skriveren prøver å lese et svar med et ulovlig felt.
+    let avvisning: ReturnType<typeof s.avvisning> = null;
+    expect(() => {
+      avvisning = s.avvisning('BH', brev(medFrist(forholdet, '2026-10-09')));
+    }).not.toThrow();
+    expect(avvisning).toEqual({
       regel: 'AKSEPTFRIST_IKKE_TILLATT',
       melding: 'Et svar på påberopelsen av forholdet har ingen akseptfrist.',
     });

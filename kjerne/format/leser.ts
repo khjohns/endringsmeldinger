@@ -128,17 +128,26 @@ export function kalenderdag(dato: string): string | null {
   return Number.isNaN(tidspunkt.getTime()) ? null : OSLO.format(tidspunkt);
 }
 
+// Det samme dokumentet leses i flere prefikser av journalen.
+const REGISTRERINGSDAGER = new WeakMap<
+  Pick<Dokument, 'registrert'>,
+  [tidspunkt: string, dag: string]
+>();
+
 /**
  * Datoen et dokument fra appen ble registrert, i norsk tid, som i brevet (KA-U37).
  * Serveren setter tidspunktet med tidssone (VS-U8), og et annet tidspunkt er en feil i
  * kalleren, ikke en dato kontrollene kan hoppe over (#787).
  */
 export function registrertDato(d: Pick<Dokument, 'registrert'>): string {
+  const kjent = REGISTRERINGSDAGER.get(d);
+  if (kjent && kjent[0] === d.registrert) return kjent[1];
   if (!TIDSPUNKT.test(d.registrert))
     throw new Error(`Registreringstidspunktet ${d.registrert} er ikke et tidspunkt med tidssone.`);
   const dag = kalenderdag(d.registrert);
   if (dag === null)
     throw new Error(`Registreringstidspunktet ${d.registrert} finnes ikke i kalenderen.`);
+  REGISTRERINGSDAGER.set(d, [d.registrert, dag]);
   return dag;
 }
 
