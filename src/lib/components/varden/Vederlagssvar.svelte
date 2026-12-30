@@ -257,12 +257,10 @@
   const nyeStandpunkter = $derived(nyttSvar ? standpunktene(nyttSvar, etter!) : []);
   const postenFor = (s: Standpunkt) =>
     'gjelder' in s && s.gjelder !== undefined ? poster.find((p) => p.id === s.gjelder) : undefined;
-  /** VS-U137 punkt 12: svaret sier at innsigelsen for en annen kravpost ikke gjelder denne. */
+  /** VS-U146 punkt 12: svaret sier at innsigelsen for en annen kravpost ikke gjelder denne. */
   const gjelderIkke = (post: Kravpost): string | null => {
     const x = uavklarte.get(post.id);
-    return x
-      ? gjelderIkkeTekst(brevet(u, x.dokument)!, post.betegnelse, x.gjaldt === 'annet_varsel')
-      : null;
+    return x ? gjelderIkkeTekst(brevet(u, x.dokument)!, post.betegnelse) : null;
   };
   /** Linjen når svaret frafaller innsigelsen fra et tidligere brev (VS-U146 punkt 12). */
   const frafallet = (
@@ -281,9 +279,7 @@
       const frafalt = !post
         ? frafallet('34.1.2')
         : s.hjemmel === '34.1.3' || s.hjemmel === '34.3.3' || s.hjemmel === '34.4'
-          ? s.hjemmel !== '34.1.3' && gjelderIkke(post)
-            ? gjelderIkke(post)
-            : frafallet(s.hjemmel, post)
+          ? ((s.hjemmel === '34.1.3' ? null : gjelderIkke(post)) ?? frafallet(s.hjemmel, post))
           : null;
       if (frafalt) return frafalt;
     }

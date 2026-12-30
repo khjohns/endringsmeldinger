@@ -116,6 +116,15 @@ it.each(['brev', 'e-post'])(
     for (const n of [4, 8, 14]) expect(innhold).toContain(n + ' dager');
     cleanup();
     const nytt = await vis(etter);
+    await se();
+    expect(nytt.sendt).toHaveLength(0);
+    for (const name of ['Nei, kravet er tapt', 'Svaret mangler', 'Nei, dagene begrenses'])
+      expect(screen.getByRole('radio', { name })).not.toBeChecked();
+    await motVarsel();
+    expect(screen.getByRole('radio', { name: 'Begge' })).not.toBeChecked();
+    await velg(/Hva gjelder innsigelsen/, 'Begge');
+    await motSvar();
+    await begrens();
     expect(panel()).toContain('4 dager ved tap');
     expect(felt()).toBeNull();
     await knapp('Endre');
@@ -224,6 +233,9 @@ it('unntak gjelder per frist og punkt. Én gjenværende tapsgrunn beholder talle
   cleanup();
   const etter = skrevet(journal, 'BH', sendt[0].kommando);
   const ny = await vis(etter);
+  await motVarsel();
+  await motSvar();
+  await begrens();
   await knapp('Endre svaret på Delfrist');
   for (const name of [/33\.4 gjelder ikke/, /33\.6\.1 gjelder ikke/, /33\.6\.2 gjelder ikke/])
     expect(screen.getByRole('checkbox', { name })).toBeChecked();

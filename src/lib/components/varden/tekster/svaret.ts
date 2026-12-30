@@ -175,10 +175,7 @@ export const SKJEMA = haerdet({
       return '';
     return `Innsigelsen gjaldt et ${hjemmel === '33.6.1' ? 'tidligere krav' : 'annet varsel'}.`;
   },
-  gjentarInnsigelsen: 'Svaret gjentar innsigelsen.',
   girOppInnsigelsen: 'Du gir opp innsigelsen.',
-  girOppInnsigelsenKnapp: 'Gi opp innsigelsen',
-  gjentaInnsigelsenKnapp: 'Gjenta innsigelsen',
   uavklart: {
     /** Svaret i et tidligere brev, når byggherren svarer på nytt. */
     gjaldtIkke: (b: Brevref, post: string) =>
@@ -399,7 +396,6 @@ export const VARSELSVARET = haerdet({
  * står i `SKJEMA`.
  */
 export const FRISTSVAR = haerdet({
-  endreInnsigelsen: 'Endre innsigelsen',
   hvaGjelder: 'Hva gjelder innsigelsen mot varselet?',
   svarBegge: 'Mangler og kom uansett for sent',
   unntak: 'Unntak for denne fristen',

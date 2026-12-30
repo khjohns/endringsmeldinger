@@ -246,8 +246,8 @@ export function fristsvaret(
 
 /**
  * Valgene i skjemaet for et nytt svar på kravet, fylt ut med standpunktene i svaret det erstatter,
- * så byggherren endrer det byggherren vil (HF-U29, G-8 i BF-46), unntatt standpunktene i `velgesPaaNytt`
- * (`varsleneSomVelgesPaaNytt`). Dagene for hver frist er dagene
+ * unntatt innsigelser og standpunktene i `velgesPaaNytt` (VS-U146 punkt 12, HF-U36).
+ * Dagene for hver frist er dagene
  * byggherren vurderte, også når de står subsidiært. Begrunnelsene og forbeholdet skrives på nytt.
  */
 export function valgFraFristsvaret(
@@ -256,9 +256,10 @@ export function valgFraFristsvaret(
   velgesPaaNytt: ReadonlySet<string>
 ): Fristsvarvalg {
   const iTide = (hjemmel: string) =>
-    velgesPaaNytt.has(hjemmel)
-      ? null
-      : (standpunktet(svar, 'rettidighet', (s) => s.hjemmel === hjemmel)?.iTide ?? null);
+    !velgesPaaNytt.has(hjemmel) &&
+    standpunktet(svar, 'rettidighet', (s) => s.hjemmel === hjemmel)?.iTide
+      ? true
+      : null;
   const foresporsel = standpunktet(svar, 'rettidighet', (p) => p.hjemmel === '33.6.2');
   const begrunnelse = standpunktet(svar, 'ikke_svar');
   const spesifisering = standpunktet(svar, 'spesifisering');
@@ -280,13 +281,11 @@ export function valgFraFristsvaret(
     ...tomtFristsvar(),
     erstatter: svar.id,
     varselITide: iTide(HJEMMEL.frist),
-    menerOmVarselet: standpunktet(svar, 'rettidighet', (s) => s.hjemmel === HJEMMEL.frist)?.mener,
     foresporselITide: iTide('33.6.2'),
     foresporsler: foresporsel?.foresporsler ?? begrunnelse?.foresporsler,
-    menerOmSvaret: foresporsel?.mener,
     begrunnelseIkkeSvar: begrunnelse !== undefined,
     hindret: standpunktet(svar, 'hindring')?.oppfylt ?? null,
-    spesifisertITide: velgesPaaNytt.has('33.6.1') ? null : (spesifisering?.iTide ?? null),
+    spesifisertITide: !velgesPaaNytt.has('33.6.1') && spesifisering?.iTide ? true : null,
     frister,
   };
 }

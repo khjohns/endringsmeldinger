@@ -11,7 +11,7 @@ import {
   valgFraFristsvaret,
   type Fristsvarvalg,
 } from '../fristsvar';
-import { innsigelseneISkjemaet, varsleneSomVelgesPaaNytt, varselsvalget } from '../innsigelser';
+import { varsleneSomVelgesPaaNytt } from '../innsigelser';
 
 function saken(flere = false) {
   const s = svikt();
@@ -123,7 +123,7 @@ it('#2156. 15 dager ved tap og 15 etter 33.6.1 mot 14 krevde, dagene ubesvart', 
   expect(skjema().ugyldig).toEqual([]);
 });
 
-it('Revisjon med to stående innsigelser sender begge standpunktene, og utelater et skjult tall ved frafall', () => {
+it('VS-U146 punkt 12. Revisjon med to valgte innsigelser sender begge standpunktene, og utelater et skjult tall ved frafall', () => {
   const { s, a, brev } = saken();
   const rad = s.send('BH', brev());
   const u = s.u();
@@ -133,18 +133,14 @@ it('Revisjon med to stående innsigelser sender begge standpunktene, og utelater
     gjeldendeKrav!,
     varsleneSomVelgesPaaNytt(u, 'frist', rad.event_id)
   );
-  const tidligere = innsigelseneISkjemaet(u, 'frist');
+  const utkast = () => fristsvaret(valg, u, KJERNE.regler)!.svar[0];
+  expect(fristskjema(utkast(), u).ubesvart).toEqual([
+    { spoersmaal: 'frist_varsel_ok' },
+    { spoersmaal: 'spesifisert_krav_ok' },
+  ]);
+  valg.varselITide = false;
+  valg.spesifisertITide = false;
   valg.frister[a].hvisTapt = '9';
-  const utkast = () =>
-    fristsvaret(
-      {
-        ...valg,
-        varselITide: varselsvalget(tidligere, '33.4', valg.varselITide).iTide,
-        spesifisertITide: varselsvalget(tidligere, '33.6.1', valg.spesifisertITide).iTide,
-      },
-      u,
-      KJERNE.regler
-    )!.svar[0];
   expect(utkast().vurderinger).toMatchObject({
     frist_varsel_ok: false,
     spesifisert_krav_ok: false,

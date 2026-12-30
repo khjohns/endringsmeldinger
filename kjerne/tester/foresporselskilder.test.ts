@@ -63,9 +63,10 @@ describe('Henvisningene etter punkt 33.6.2', () => {
       type: 'brev',
       svar: [svar('frist', k, { ...FRIST_FULLT[0], foresporsel_svar_ok: true }, FRIST_FULLT[1])],
     });
-    expect(tekst(rad)).toContain(
-      'forespørslene i brev 2 av 3. oktober 2026 og brev 3 av 4. oktober 2026'
-    );
+    expect(tekst(rad)).not.toContain('forespørsel');
+    expect(rad.data.svar).toMatchObject([
+      { standpunkter: expect.arrayContaining([expect.objectContaining({ foresporsler: [a, b] })]) },
+    ]);
     const u = s.u();
     expect(u.spor.frist.gjeldendeSvar?.utregning.frister).toMatchObject([{ godkjent_dager: 20 }]);
     const vis = visning(u, KJERNE.regler).spor.frist.foresporsler!;
@@ -198,8 +199,10 @@ describe('Forespørslene og det partene har sagt ved hvert brev', () => {
         s.avvist('BH', fristsvar(s, { begrunnelse_ikke_svar: true, foresporsler: [f] }))
       ).toBeNull();
       const rad = s.send('BH', fristsvar(s, medSvar ? { foresporsel_svar_ok: true } : {}));
-      expect(tekst(rad).includes('forespørselen i brev 2')).toBe(medSvar);
-      expect(tekst(rad)).not.toContain('forespørselen i brev 5');
+      expect(tekst(rad)).not.toContain('forespørsel');
+      const punkter = s.u().spor.frist.gjeldendeSvar!.standpunkter;
+      const valgt = punkter.filter((p) => p.art === 'rettidighet' && p.hjemmel === '33.6.2');
+      expect(valgt).toMatchObject(medSvar ? [{ foresporsler: [a] }] : []);
       expect(tidlig).toEqual(foer);
       expect(s.u().begrensninger).toEqual([]);
     }
@@ -210,7 +213,7 @@ describe('Forespørslene og det partene har sagt ved hvert brev', () => {
     const krav = s.send('TE', FRISTKRAV);
     const f = epost(s, krav.tidsstempel.slice(0, 10));
     const rad = s.send('BH', fristsvar(s, { foresporsel_svar_ok: true, foresporsler: [f] }));
-    expect(tekst(rad)).toMatch(/ingen innsigelse.*33.6.2/i);
+    expect(tekst(rad)).not.toContain('33.6.2');
     expect(visning(s.u(), KJERNE.regler).spor.frist.foresporsler).toMatchObject([
       {
         svar: null,

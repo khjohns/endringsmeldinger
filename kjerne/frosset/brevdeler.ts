@@ -13,7 +13,7 @@ import { forbeholdetGjelder, type Subsidiaergrunn } from '../regler/forhold.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { kroner } from './tekst.ts';
 import { datoMedOrd, KUNNSKAPSDATOEN, medEksMva, OMTALEN, punktnavn } from './ordlyd.ts';
-import { erKravpostvarselhjemmel, erKravspor, erVarselhjemmel } from '../typer.ts';
+import { erKravpostvarselhjemmel, erKravspor } from '../typer.ts';
 import type {
   BestridtUtsagn,
   Dokument,
@@ -34,7 +34,7 @@ import type {
 } from '../typer.ts';
 import type { OppgittDato } from '../spor/forhold/format.ts';
 import type { Brevhenvisning, Sporsblankett } from './blankettdeler.ts';
-import type { InnsigelseFoer, InnsigelseneISporene, UavklartFoer } from './standpunkt.ts';
+import type { InnsigelseFoer, InnsigelseneISporene } from './standpunkt.ts';
 
 /** Kravposten og varselet svaret gjelder. `krav` er kravet eller varselet det står i, eller dokumentet når `sendt` er oppgitt. */
 export interface VarseletISvaret {
@@ -420,27 +420,15 @@ export const gjelderAnnenKravpost = (
   (p.hjemmel === '34.1.3' || erKravpostvarselhjemmel(p.hjemmel)) &&
   uavklart.some((x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel);
 
-/** Kravposten i standpunktet `p` viser til et annet varsel enn det innsigelsen i `uavklart` gjelder. */
-export const gjelderAnnetVarsel = (
-  p: Extract<Standpunkt, { art: 'rettidighet' }>,
-  uavklart: readonly UavklartFoer[]
-): boolean =>
-  uavklart.some(
-    (x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel && x.annetVarsel !== null
-  );
-
 /**
- * VS-U108: standpunktet om at varselet kom i tide, står ikke i brevet når byggherren ikke har
- * påberopt at det kom for sent før. Det gjelder også antall dager etter § 33.6.1 og svaret
- * bare på varselet (VS-U110). Er innsigelsen alt gitt opp, sier svaret bare på varselet at byggherren ikke har
- * noen (VS-U146 punkt 12 og 16). Svaret på forespørselen etter § 33.6.2 er ikke et varsel.
+ * VS-U146 punkt 12 og 16. I kravsvaret omtales innsigelsen når byggherren gjør den
+ * gjeldende eller gir den opp. I et eget svar teller også en innsigelse som er gitt opp.
  */
 export function utelates(
   p: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }>,
   t: Pick<Tekst, 'saken' | 'nytt'> & Partial<Pick<Tekst, 'j'>>
 ): boolean {
   if (!p.iTide) return false;
-  if (p.art === 'rettidighet' && !erVarselhjemmel(p.hjemmel)) return false;
   const s = t.nytt.svar.find((s) => s.standpunkter.some((q) => q.id === p.id));
   if (s && t.j && erSvarPaaVarselet(s, t.j)) return !t.saken.harHattInnsigelse.includes(p.id);
   return !innsigelsenFoer(p, t);

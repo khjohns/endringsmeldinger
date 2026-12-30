@@ -347,24 +347,25 @@ function omForesporslene(
   b: Blankettbygger,
   forSeg: boolean
 ): Blankettledd[] {
-  const grupper = new Map<string | undefined | null, Foresporselshenvisning[]>();
+  const grupper = new Map<string | undefined, Foresporselshenvisning[]>();
   for (const h of p.foresporsler!) {
     const foer = innsigelsenFoer({ ...p, foresporsler: [h] }, b.t)?.dokument;
-    // Ikke bekreft et svar når TE ikke uttrykkelig har knyttet brevet til forespørselen.
-    const gruppeId =
-      p.iTide && !foer && (forSeg || svareneTil(b.t.j.foresporsler, [h]).has(null)) ? null : foer;
-    const gruppe = grupper.get(gruppeId) ?? [];
+    const gruppe = grupper.get(foer) ?? [];
     gruppe.push(h);
-    grupper.set(gruppeId, gruppe);
+    grupper.set(foer, gruppe);
   }
-  return [...grupper].flatMap(([foer, foresporsler], i) => {
+  const ut: Blankettledd[] = [];
+  for (const [foer, foresporsler] of grupper) {
     const brev = foresporsler.map((h) => b.brevet(h.hendelse, h.element, { sendt: h.dato }));
     const tekst =
-      foer === null
+      forSeg && p.iTide && !foer
         ? standpunktsledd(...BLANKETT.ingenInnsigelseMotSvaret(brev))
         : b.rettidigheten({ ...p, foresporsler }, BLANKETT.omSvaret(brev, p.mener === 'mangler'));
-    return [...(i ? ledd(' ') : []), ...(tekst ?? [])];
-  });
+    if (!tekst) continue;
+    if (ut.length) ut.push(...ledd(' '));
+    ut.push(...tekst);
+  }
+  return ut;
 }
 
 /** VS-U169. Den første tapsgrunnen som gjelder fristen, angir det felles tallet. */

@@ -77,9 +77,7 @@
   const svarene = $derived(FORHOLDSSVAR.varselSvar(flere));
   // Et svar uten innsigelsen frafaller den, også der svaret er valgfritt (VS-U146 punkt 12).
   const frafalles = $derived(
-    hindrer?.iTideBetyr !== 'gjelder_ikke' &&
-      !!hindrer &&
-      (svaret === 'ingen' || (svaret === null && valgfri))
+    hindrer?.iTideBetyr === 'gir_opp' && (svaret === 'ingen' || (svaret === null && valgfri))
   );
   const hjelp = $derived(
     [valgfri ? valgfriHjelp : null, flere ? FORHOLDSSVAR.varselSamlet : null, sagtFoer]

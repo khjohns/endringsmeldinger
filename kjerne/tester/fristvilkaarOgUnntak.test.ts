@@ -85,7 +85,7 @@ it.each([
   ['33.4', 'frist_varsel_ok'],
   ['33.6.2', 'foresporsel_svar_ok'],
 ] as const)(
-  'VS-U146 nr. 12 og VS-U169. I et åpent utkast styrer en stående innsigelse etter %s vilkårene, til den frafalles',
+  'VS-U146 nr. 12 og VS-U169. Et nytt svar krever et nytt valg før innsigelsen etter %s gir vilkår for dagene',
   (hjemmel, felt) => {
     const { s, skjema, brev, a } = toFrister();
     const aapent = { [felt]: undefined };
@@ -94,19 +94,21 @@ it.each([
     s.send('BH', brev({ [felt]: false }, nullDager, nullDager));
     const etter = skjema(aapent);
     expect(etter.ubesvart).toEqual([{ spoersmaal: felt }]);
-    expect(etter.standpunkter.find((p) => p.gjelder === a)?.forutsetninger).toEqual([
-      { innsigelse: hjemmel },
-    ]);
+    expect(etter.standpunkter.find((p) => p.gjelder === a)?.forutsetninger).toEqual([]);
+    expect(etter.stilt).not.toContainEqual(tap);
     expect(etter.ugyldig).toEqual([]);
     const gjentar = skjema({ [felt]: false });
     expect(gjentar.valgfri).toContainEqual(tap);
+    expect(gjentar.standpunkter.find((p) => p.gjelder === a)?.forutsetninger).toEqual([
+      { innsigelse: hjemmel },
+    ]);
     expect(skjema({ [felt]: true }).stilt).not.toContainEqual(tap);
     expect(skjema({ ...aapent, vilkar_oppfylt: false }).stilt).not.toContainEqual(tap);
     const gammelVerdi = skjema({
       ...aapent,
       frister: [{ dager: 14, hvis_tapt: 15 }, { dager: 5 }],
     });
-    expect(gammelVerdi.stilt).toContainEqual(tap);
+    expect(gammelVerdi.stilt).not.toContainEqual(tap);
     expect(gammelVerdi.ugyldig).toEqual([tap]);
   }
 );

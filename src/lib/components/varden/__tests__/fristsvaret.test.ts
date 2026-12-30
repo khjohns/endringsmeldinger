@@ -177,8 +177,7 @@ describe('dagene i feltene', () => {
   });
 });
 
-// HF-U29 og G-8 i BF-46: et nytt svar åpner med standpunktene i svaret det erstatter, så skjemaet
-// sender det samme svaret når byggherren ikke endrer noe. Begrunnelsene skrives på nytt.
+// HF-U36 og VS-U146 punkt 12. Begrunnelsene skrives på nytt.
 describe('nytt svar fylt ut fra svaret det erstatter (`valgFraFristsvaret`)', () => {
   const rundtur = (valg: Fristsvarvalg) => {
     const journal = skrevet(medFristkrav, 'BH', fristsvaret(valg, u, KJERNE.regler)!);
@@ -194,11 +193,21 @@ describe('nytt svar fylt ut fra svaret det erstatter (`valgFraFristsvaret`)', ()
 
   it.each([
     ['delvis og alle dagene, alt i tide', besvart()],
-    ['avslått og varselet for sent', besvart({ varselITide: false })],
     ['ikke hindret', besvart({ hindret: false })],
   ])('gir valgene svaret ble sendt med: %s', (_, valg) => {
     const { svar, valg: fylt } = rundtur(valg);
     expect(fylt).toEqual({ ...valg, erstatter: svar.id });
+  });
+
+  it('viser ikke en innsigelse mot varselet som et nytt valg', () => {
+    const valg = besvart({ varselITide: false, menerOmVarselet: 'mangler' });
+    const { svar, valg: fylt } = rundtur(valg);
+    expect(fylt).toEqual({
+      ...valg,
+      erstatter: svar.id,
+      varselITide: null,
+      menerOmVarselet: undefined,
+    });
   });
 
   it('kravet spesifisert for sent gir dagene byggherren måtte forstå per frist (D-5 i BF-20)', () => {
@@ -206,7 +215,7 @@ describe('nytt svar fylt ut fra svaret det erstatter (`valgFraFristsvaret`)', ()
     valg.frister[f1!.id]!.maatteForstaa = '15';
     valg.frister[f2!.id]!.maatteForstaa = '5';
     const { svar, valg: fylt } = rundtur(valg);
-    expect(fylt).toEqual({ ...valg, erstatter: svar.id });
+    expect(fylt).toEqual({ ...valg, erstatter: svar.id, spesifisertITide: null });
   });
 
   it('dagene 0 er avslått, ikke delvis', () => {

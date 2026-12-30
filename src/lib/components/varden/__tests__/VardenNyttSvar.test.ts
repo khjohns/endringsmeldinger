@@ -115,6 +115,11 @@ describe('det tidligere svaret ved byggherrens nye svar (S-1 og S-2 i #2014)', (
     const saken = await aapneSaken('BF-46', 'bh-har-mottatt-aksepten', 'BH', 'frist');
     await fireEvent.click(screen.getByRole('button', { name: /^Send nytt svar/ }));
     await screen.findByRole('button', { name: 'Se brevet før sending' });
+    for (const name of ['Nei, kravet er tapt', 'Nei, dagene begrenses']) {
+      const innsigelsen = screen.getByRole('radio', { name });
+      expect(innsigelsen).not.toBeChecked();
+      await fireEvent.click(innsigelsen);
+    }
     await fireEvent.click(
       screen.getByRole('button', { name: /^(Endre svaret|Svar) på 2 Overtakelse$/ })
     );

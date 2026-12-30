@@ -1,6 +1,5 @@
 /**
- * Byggherrens tidligere innsigelse i svarskjemaene, for hver bestemmelse og hvert utfall (#3454, VS-U137 punkt 5,
- * 6, 10, 12 og 14). Tilfellene er de samme som testene for kjernen bruker (`innsigelsestilfeller.ts`).
+ * Byggherrens tidligere innsigelse i svarskjemaene, for hver bestemmelse og hvert utfall (#3454, VS-U146 punkt 12–14). Tilfellene er de samme som testene for kjernen bruker (`innsigelsestilfeller.ts`).
  */
 
 import '@testing-library/jest-dom/vitest';
@@ -95,7 +94,7 @@ async function svarerPaaResten(hjemmel: Innsigelseshjemmel) {
 }
 const GIR_OPP = 'Du gir opp innsigelsen.';
 /** Svaret på forholdet og vederlaget gjentar ikke innsigelsen av seg selv, og har fire svar (VS-U146 punkt 12 og 14). */
-const velgesPaaNytt = (hjemmel: Innsigelseshjemmel) => TILFELLENE[hjemmel].spor !== 'frist';
+const harFireVarselsvar = (hjemmel: Innsigelseshjemmel) => TILFELLENE[hjemmel].spor !== 'frist';
 
 /** Innsigelsen med ordene for bestemmelsen, og for kravposten når den ikke står. */
 const ORDENE: Record<Innsigelseshjemmel, (kravposten: boolean) => string> = {
@@ -117,7 +116,7 @@ const TITTELEN: Partial<Record<Innsigelseshjemmel, string>> = {
 };
 const ETTER = (hjemmel: Innsigelseshjemmel, utfall: string) => {
   const kravet = hjemmel === '33.6.1';
-  if (utfall === 'staar') return velgesPaaNytt(hjemmel) ? '' : ' Svaret gjentar innsigelsen.';
+  if (utfall === 'staar') return '';
   // Varselet etter punkt 34.1.3 hører til en kravpost (OV-U152).
   if (utfall === 'vises' && (hjemmel === '34.1.3' || erKravpostvarselhjemmel(hjemmel)))
     return ' Innsigelsen gjelder ikke P2.';
@@ -145,7 +144,7 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
     ['tomt', false],
     ['fylt ut fra svaret med innsigelsen', true],
   ] as const)('skjemaet er %s', (_, fylt) => {
-    it.each(tilfellene().filter((x) => x.utfall === 'staar' && velgesPaaNytt(x.hjemmel)))(
+    it.each(tilfellene().filter((x) => x.utfall === 'staar' && harFireVarselsvar(x.hjemmel)))(
       '§ $hjemmel: innsigelsen som står, velges på nytt og frafalles med «Ingen innsigelse» (VS-U146 punkt 12)',
       async ({ hjemmel, saken }) => {
         await svarskjemaet(saken(), hjemmel, fylt);
@@ -161,20 +160,31 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
       }
     );
 
-    it.each(tilfellene().filter((x) => x.utfall === 'staar' && !velgesPaaNytt(x.hjemmel)))(
-      '§ $hjemmel: innsigelsen som står, gjentas uten et spørsmål, og kan gis opp og gjentas',
+    it.each(tilfellene().filter((x) => x.utfall === 'staar' && !harFireVarselsvar(x.hjemmel)))(
+      '§ $hjemmel: byggherren velger på nytt om innsigelsen skal frafalles eller gjentas (VS-U146 punkt 12)',
       async ({ hjemmel, saken }) => {
         const f = saken();
         const u = await svarskjemaet(f, hjemmel, fylt);
-        await svarerPaaResten(hjemmel);
         const brev = `Du gir opp innsigelsen i brev ${brevet(u, f.dokument)!.nummer} om at`;
-        expect(spoersmaalet()).toBeNull();
+        const svar = (name: string) => within(spoersmaalet()!).getByRole('radio', { name });
+        const foresporsel = hjemmel === '33.6.2';
+        const valgene = within(spoersmaalet()!).getAllByRole('radio');
+        expect(valgene).toHaveLength(foresporsel ? 4 : 2);
+        for (const x of valgene) expect(x).not.toBeChecked();
         expect(punktene()).not.toContain(brev);
-        await fireEvent.click(screen.getByRole('button', { name: 'Gi opp innsigelsen' }));
-        expect(tekst(innsigelsene()[0]!)).toMatch(new RegExp(`${GIR_OPP}$`));
+        await fireEvent.click(svar(foresporsel ? 'Svarte i tide' : 'Ja'));
+        expect(screen.getByText(/Du gir opp innsigelsen\.$/)).toBeVisible();
         expect(punktene()).toContain(brev);
-        await fireEvent.click(screen.getByRole('button', { name: 'Gjenta innsigelsen' }));
-        expect(tekst(innsigelsene()[0]!)).toMatch(/Svaret gjentar innsigelsen\.$/);
+        const gjenta = svar(
+          foresporsel
+            ? 'Svarte for sent'
+            : hjemmel === '33.4'
+              ? 'Nei, kravet er tapt'
+              : 'Nei, dagene begrenses'
+        );
+        await fireEvent.click(gjenta);
+        expect(gjenta).toBeChecked();
+        expect(screen.queryByText(/Du gir opp innsigelsen\.$/)).toBeNull();
         expect(punktene()).not.toContain(brev);
       }
     );
@@ -184,7 +194,7 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
       async ({ hjemmel, saken }) => {
         await svarskjemaet(saken(), hjemmel, fylt);
         const valgene = within(spoersmaalet()!).getAllByRole('radio');
-        expect(valgene).toHaveLength(velgesPaaNytt(hjemmel) ? 4 : 2);
+        expect(valgene).toHaveLength(harFireVarselsvar(hjemmel) ? 4 : 2);
         for (const x of valgene) expect(x).not.toBeChecked();
       }
     );
@@ -207,7 +217,7 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
         expect(tekst(innsigelsene()[0]!)).toContain('Innsigelsen gjaldt et annet varsel.');
       await fireEvent.click(
         within(spoersmaalet()!).getByRole('radio', {
-          name: velgesPaaNytt(hjemmel) ? 'Ingen innsigelse' : 'Ja',
+          name: harFireVarselsvar(hjemmel) ? 'Ingen innsigelse' : 'Ja',
         })
       );
       expect(!!screen.queryByText(/^Du gir opp innsigelsen\./)).toBe(girOpp);
@@ -314,13 +324,14 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
     await svarskjemaet({ s, dokument, dag: dagenTil(s) }, '33.6.2');
     const slutten = () => tekst(innsigelsene()[0]!).split('kom for sent.')[1]!.trim();
     const valget = (navn: RegExp) => within(spoersmaalet()!).getByRole('radio', { name: navn });
-    expect(valget(/^Svarte for sent/)).toBeChecked();
-    expect(slutten()).toBe('Svaret gjentar innsigelsen.');
+    for (const x of within(spoersmaalet()!).getAllByRole('radio')) expect(x).not.toBeChecked();
+    expect(slutten()).toBe('');
     await fireEvent.click(valget(/^Svarte i tide/));
     expect(slutten()).toBe(GIR_OPP);
     await fireEvent.click(valget(/^Begrunnelsen er ikke et svar/));
     expect(slutten()).toBe('');
     await fireEvent.click(valget(/^Svarte for sent/));
-    expect(slutten()).toBe('Svaret gjentar innsigelsen.');
+    expect(valget(/^Svarte for sent/)).toBeChecked();
+    expect(slutten()).toBe('');
   });
 });

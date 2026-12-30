@@ -55,17 +55,7 @@ export const innsigelseneVed = <T extends TidligereInnsigelse>(
     (x) => x.hjemmel === hjemmel && (gjelder === undefined || x.gjelder === gjelder)
   );
 
-/** Svaret gjentar innsigelsen som står, uten at byggherren velger noe (VS-U96 punkt 9 og 34). */
-export const gjentarInnsigelsen = (innsigelsene: readonly TidligereInnsigelse[]): boolean =>
-  innsigelsenSomHindrer(innsigelsene)?.utfall === 'staar';
-
-/** Standpunktet til varselet: det byggherren har valgt, og ellers innsigelsen svaret gjentar. */
-export const medInnsigelsen = (
-  valgt: boolean | null,
-  innsigelsene: readonly TidligereInnsigelse[]
-): boolean | null => valgt ?? (gjentarInnsigelsen(innsigelsene) ? false : null);
-
-/** Innsigelsen «i tide» gir opp (VS-U137 punkt 12). */
+/** Innsigelsen «i tide» gir opp (VS-U146 punkt 12). */
 export function innsigelsenSomGisOpp<T extends TidligereInnsigelse>(
   iTide: boolean | null,
   innsigelsene: readonly T[]
@@ -74,7 +64,7 @@ export function innsigelsenSomGisOpp<T extends TidligereInnsigelse>(
   return iTide === true && x?.iTideBetyr === 'gir_opp' ? x : null;
 }
 
-/** Linjen i «Punktene i brevet» når standpunktet gir opp en innsigelse (VS-U137 punkt 12), ellers `null`. */
+/** Linjen i «Punktene i brevet» når standpunktet gir opp en innsigelse (VS-U146 punkt 12), ellers `null`. */
 export function oppgivelsen(
   s: Standpunkt,
   innsigelsene: readonly Innsigelsesvisning[]
@@ -87,21 +77,16 @@ export function oppgivelsen(
   );
 }
 
-/**
- * Spørsmålet om varselet etter `hjemmel` i svarskjemaet: innsigelsene ved det, standpunktet svaret har, og
- * teksten når svaret gir opp innsigelsen.
- */
+/** Tidligere innsigelser ved spørsmålet og teksten når byggherren gir opp innsigelsen. */
 export function varselsvalget(
   innsigelsene: readonly Innsigelsesvisning[],
   hjemmel: Innsigelseshjemmel,
-  valgt: boolean | null
-): { innsigelsene: Innsigelsesvisning[]; iTide: boolean | null; oppgivelse: string | null } {
+  iTide: boolean | null
+): { innsigelsene: Innsigelsesvisning[]; oppgivelse: string | null } {
   const ved = innsigelseneVed(innsigelsene, hjemmel);
-  const iTide = medInnsigelsen(valgt, ved);
   const x = innsigelsenSomGisOpp(iTide, ved);
   return {
     innsigelsene: ved,
-    iTide,
     oppgivelse:
       x && oppgivelsestekst(hjemmel, x.omtale?.brev ?? x.brev, true, undefined, x.omtale?.mener),
   };

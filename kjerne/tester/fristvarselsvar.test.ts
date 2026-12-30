@@ -755,7 +755,7 @@ describe('innsigelsen i svaret på varselet etter punkt 33.4 står mot svaret p�
   });
 });
 
-describe('innsigelsen mot varselet etter punkt 33.4 i skjemaet for svaret på kravet (VS-U96 punkt 34)', () => {
+describe('innsigelsen mot varselet etter punkt 33.4 i skjemaet for svaret på kravet (VS-U146 punkt 12 og 13)', () => {
   const lagene = (s: ReturnType<typeof sak>, vurderinger: Data) =>
     skjemaForUtkastet(
       svar('frist', s.krav('frist'), vurderinger) as Svarutkast & { spor: 'frist' },
@@ -768,7 +768,7 @@ describe('innsigelsen mot varselet etter punkt 33.4 i skjemaet for svaret på kr
   const vilkaarForDager = (s: ReturnType<typeof sak>, v: Data) =>
     lagene(s, { frister: [{}], ...v }).standpunkter.find((p) => p.art === 'dager')!.forutsetninger;
 
-  it('innsigelsen i svaret på varselet står mot svaret på kravet, med brevet den ble gjort gjeldende i', () => {
+  it('skjemaet viser brevet der byggherren gjorde innsigelsen mot varselet', () => {
     const { s, varsel } = medVarselet();
     s.send('BH', paaVarselet(varsel, { varslet_i_tide: false }));
     s.send('TE', FRISTKRAVET);
@@ -776,35 +776,28 @@ describe('innsigelsen mot varselet etter punkt 33.4 i skjemaet for svaret på kr
     expect(innsigelsenMotFristvarselet(s.u())).toEqual({ gjelder: varsel, dokument });
   });
 
-  it('svarutkastet gjentar innsigelsen som utgangspunkt: det ubesvarte spørsmålet om varselet står i første lag og rammer dagene', () => {
+  it('innsigelsen mot et fritt varsel påvirker dagene først når byggherren gjentar den', () => {
     const { s, varsel } = medVarselet();
     s.send('BH', paaVarselet(varsel, { varslet_i_tide: false }));
     s.send('TE', FRISTKRAVET);
     const v = varselet(s, { frister: [{}] });
     expect(v.besvart, 'byggherren må fortsatt svare på spørsmålet').toBe(false);
     expect(v.forutsetninger).toEqual([]);
-    expect(
-      lagene(s, { frister: [{}] }).standpunkter.find((l) => l.art === 'dager')!.forutsetninger
-    ).toContainEqual({ innsigelse: '33.4' });
-  });
-
-  it('svarutkastet som gir opp innsigelsen, har ikke virkningen (punkt 10)', () => {
-    const { s, varsel } = medVarselet();
-    s.send('BH', paaVarselet(varsel, { varslet_i_tide: false }));
-    s.send('TE', FRISTKRAVET);
+    expect(vilkaarForDager(s, {})).not.toContainEqual({ innsigelse: '33.4' });
+    expect(vilkaarForDager(s, { frist_varsel_ok: false })).toContainEqual({ innsigelse: '33.4' });
     expect(vilkaarForDager(s, { frist_varsel_ok: true })).not.toContainEqual({
       innsigelse: '33.4',
     });
   });
 
-  it('innsigelsen i et svar på kravet står mot svaret på en ny kravversjon (punkt 7 og 9)', () => {
+  it('en ny kravversjon viser til det tidligere brevet uten å overta innsigelsen', () => {
     const { s } = medVarselet();
     s.send('TE', FRISTKRAVET);
     s.send('BH', svarPaaKravet(s, false));
     const brev4 = s.u().spor.frist.svar[0]!.dokument;
     s.send('TE', { ...FRISTKRAVET, utdypning: 'Fem uker.' });
     expect(innsigelsenMotFristvarselet(s.u())?.dokument).toBe(brev4);
-    expect(vilkaarForDager(s, {})).toContainEqual({ innsigelse: '33.4' });
+    expect(vilkaarForDager(s, {})).not.toContainEqual({ innsigelse: '33.4' });
   });
 
   it('byggherren svarer ikke for seg på varselet i kravet mens kravet står (VS-U146 punkt 16)', () => {

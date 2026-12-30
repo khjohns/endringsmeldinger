@@ -1373,7 +1373,7 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
     ['et annet varsel', true],
     ['det samme varselet', false],
   ])(
-    'viser kravposten i en ny versjon til %s, må byggherren ta stilling bare når varselet er et annet, og brevet med ja viser til innsigelsen (VS-U137 punkt 5 og 11)',
+    'viser kravposten i en ny versjon til %s, viser brevet første dato for hvert varsel (VS-U146 punkt 13, #3631)',
     (_, annet) => {
       const s = paaberopt();
       s.send('TE', sendVarsel('34.4'));
@@ -1398,14 +1398,14 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
       const innsigelsen = s.send('BH', forSent());
       s.send('TE', kravet(annet ? andre! : foerste!, 'P1'));
       const foer = s.u();
-      expect(uavklarteInnsigelser(foer, 'vederlag')).toHaveLength(annet ? 1 : 0);
-      const tekst = laast(s.send('BH', forSent())).join(' ');
-      const svaret = s.u().spor.vederlag.gjeldendeSvar!;
-      expect(innsigelseneISporene(foer, [svaret]).uavklart).toMatchObject(
+      expect(uavklarteInnsigelser(foer, 'vederlag')).toMatchObject(
         annet
           ? [{ hjemmel: '34.4', dokument: innsigelsen.event_id, annetVarsel: nyttVarsel.event_id }]
           : []
       );
+      const tekst = laast(s.send('BH', forSent())).join(' ');
+      const svaret = s.u().spor.vederlag.gjeldendeSvar!;
+      expect(innsigelseneISporene(foer, [svaret]).uavklart).toEqual([]);
       expect(tekst).toContain('ikke varslet før arbeidet ble igangsatt');
       // VS-U146 punkt 13 og #3631 (8149785859). Første svar på B omtaler A separat.
       if (annet) {

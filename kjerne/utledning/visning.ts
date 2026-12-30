@@ -14,7 +14,8 @@ import type { Vederlagsledd, Fristrad } from '../typer.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
 import { etterAkseptfristen } from '../regler/akseptfrist.ts';
 import { dokumenterI, registrertDato, sakstittelen } from '../format/leser.ts';
-import { innsigelserBrevetKanSvarePaa, type TidligereInnsigelse } from './innsigelser.ts';
+import type { InnsigelseFoer } from '../frosset/standpunkt.ts';
+import { uavklarteIBrevet } from './innsigelser.ts';
 import {
   kravposterI,
   svarenePaaKravpostene,
@@ -348,14 +349,14 @@ export function endredeVarselstandpunkter(u: Utledning, spor: Spor, dokument: st
 
 /**
  * Kravpostene byggherrens svar i brevet `dokument` sier at innsigelsen for en annen kravpost ikke gjelder
- * (VS-U137 punkt 12), med innsigelsen, lest av saken slik den var da brevet ble laget
+ * (VS-U146 punkt 12), med innsigelsen, lest av saken slik den var da brevet ble laget
  * (MM-U50).
  */
 export function innsigelsenGjelderIkke(
   u: Utledning,
   dokument: string,
   regler: Regelsett = GJELDENDE_REGLER
-): ReadonlyMap<string, TidligereInnsigelse> {
+): ReadonlyMap<string, InnsigelseFoer> {
   const svar = vederlagssvaretIBrevet(u, dokument);
   const iTide = (svar?.standpunkter ?? []).flatMap((x) =>
     x.art === 'rettidighet' && x.iTide && erKravpostvarselhjemmel(x.hjemmel) ? [x.gjelder] : []
@@ -363,7 +364,7 @@ export function innsigelsenGjelderIkke(
   const foer = iTide.length ? sakenFoerBrevet(u, dokument, regler) : null;
   if (!svar || !foer) return new Map();
   return new Map(
-    innsigelserBrevetKanSvarePaa(foer, 'vederlag', svar.gjelder)
+    uavklarteIBrevet(foer, 'vederlag', svar.gjelder)
       .filter((x) => iTide.includes(x.gjelder))
       .map((x) => [x.gjelder, x])
   );

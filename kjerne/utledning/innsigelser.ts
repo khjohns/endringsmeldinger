@@ -12,7 +12,6 @@ import type {
   Innsigelseskilde,
   InnsigelseneISporene,
   StandpunktTilVarselet,
-  UavklartFoer,
 } from '../frosset/standpunkt.ts';
 import { fristvarseletsHjemmel, svaretGjelderFristvarselet } from '../spor/frist/format.ts';
 import { varselkilder } from '../spor/forhold/format.ts';
@@ -794,7 +793,9 @@ export const innsigelserAaSvarePaa = (
   );
 
 /** Byggherrens tidligere innsigelse ved varselet eller kravposten `gjelder`, som svarskjemaet viser (#3454). */
-export interface TidligereInnsigelse extends UavklartFoer {
+export interface TidligereInnsigelse extends InnsigelseFoer {
+  /** Brevet med varselet kravet eller kravposten viser til nå, når det er et annet enn det innsigelsen gjelder. */
+  annetVarsel: string | null;
   /** Brevet og grunnen som skal omtales. Ved endret grunn vises den gjeldende. Brevet viser til første innsigelse (VS-U146 punkt 13). */
   omtale?: { dokument: string; sendt: string; mener: Innsigelseskilde['ment'] };
   /** `vises`: innsigelsen gjelder ikke varselet eller kravposten (VS-U137 punkt 5 og 6). */
@@ -820,18 +821,10 @@ const sammeInnsigelse = (a: Uttalelsen, b: Uttalelsen): boolean =>
  * Innsigelsene ved hvert varsel et nytt svar tar stilling til, for alle bestemmelsene: dem etter samme
  * bestemmelse som ikke gjelder noe varsel i svaret, og til slutt den som står eller byggherren må ta stilling til.
  */
-export const tidligereInnsigelser = (
+export function tidligereInnsigelser(
   p: Utledning,
   spor: Spor,
   svaretGjelder?: string
-): TidligereInnsigelse[] => innsigelseneFraFoer(p, spor, svaretGjelder, 'vises');
-
-/** `utenBehov` er utfallet for et varsel kravposten ikke trenger, når byggherren ellers måtte tatt stilling. */
-function innsigelseneFraFoer(
-  p: Utledning,
-  spor: Spor,
-  svaretGjelder: string | undefined,
-  utenBehov: 'vises' | 'ta_stilling'
 ): TidligereInnsigelse[] {
   const { sagt, varslene } = lest(p, spor, svaretGjelder);
   const iBruk = varslene.flatMap((v) => (v.vurdert ? [v.vurdert.innsigelsen] : []));
@@ -869,7 +862,7 @@ function innsigelseneFraFoer(
     utfall,
     // Som `erGittOpp`.
     iTideBetyr:
-      utfall === 'vises'
+      utfall === 'vises' || (utfall === 'ta_stilling' && annetVarselForPosten(v, gjort))
         ? null
         : utfall === 'ta_stilling' &&
             (v.post !== null || (spor !== 'frist' && !sammeVarsel(v, gjort)))
@@ -911,26 +904,13 @@ function innsigelseneFraFoer(
             vist(
               v,
               v.vurdert.innsigelsen,
-              v.vurdert.utfall === 'ta_stilling' && !v.trengs ? utenBehov : v.vurdert.utfall
+              v.vurdert.utfall === 'ta_stilling' && !v.trengs ? 'vises' : v.vurdert.utfall
             ),
           ]
         : []),
     ];
   });
 }
-
-/**
- * Innsigelsene brevet kan svare på: dem byggherren må ta stilling til, og dem mot et varsel kravposten ikke
- * trenger (VS-U146 punkt 13, VS-U167).
- */
-export const innsigelserBrevetKanSvarePaa = (
-  p: Utledning,
-  spor: Spor,
-  svaretGjelder?: string
-): TidligereInnsigelse[] =>
-  innsigelseneFraFoer(p, spor, svaretGjelder, 'ta_stilling').filter(
-    (x) => x.utfall === 'ta_stilling'
-  );
 
 /**
  * Innsigelsene byggherren må ta stilling til før et svar på kravet kan sendes. Det gjelder bare varslene
@@ -1059,6 +1039,20 @@ function kildeneTilBrevet(
   return kilder;
 }
 
+/** VS-U146 punkt 12 og 16. For en kravpost gjelder frafallet bare det samme varselet. */
+const annetVarselForPosten = (v: Grunnlag, gjort: Uttalelsen): boolean =>
+  v.post !== null && !sammeVarsel(v, gjort);
+
+/** Innsigelsene brevet kan avgrense til andre kravposter eller frafalle. */
+export function uavklarteIBrevet(p: Utledning, spor: Spor, gjelder?: string): InnsigelseFoer[] {
+  return lest(p, spor, gjelder).varslene.flatMap((v) => {
+    if (v.vurdert?.utfall !== 'ta_stilling') return [];
+    const gjort = v.vurdert.innsigelsen;
+    if (annetVarselForPosten(v, gjort)) return [];
+    return [innsigelsen(v, gjort)];
+  });
+}
+
 export const innsigelseneISporene = (
   p: Utledning,
   svarene: readonly Pick<Svar, 'spor' | 'gjelder' | 'standpunkter'>[]
@@ -1084,6 +1078,6 @@ export const innsigelseneISporene = (
     frist: fristsvar.length
       ? fristsvar.flatMap((s) => innsigelseneFoer(p, 'frist', s.gjelder, foresporsleneISvaret(s)))
       : iSporet('frist'),
-    uavklart: SPOR.flatMap((spor) => innsigelserBrevetKanSvarePaa(p, spor, gjelder(spor))),
+    uavklart: SPOR.flatMap((spor) => uavklarteIBrevet(p, spor, gjelder(spor))),
   };
 };

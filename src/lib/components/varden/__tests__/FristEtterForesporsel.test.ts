@@ -143,11 +143,17 @@ it.each([true, false])(
     }
     s.send('BH', brev(!ikkeSvar));
     const tilKontroll = await revisjon(s);
-    expect(
-      screen.getByRole('radio', {
-        name: ikkeSvar ? /^Begrunnelsen er ikke et svar/ : /^Svarte for sent/,
-      })
-    ).toBeChecked();
+    const valget = screen.getByRole('radio', {
+      name: ikkeSvar ? /^Begrunnelsen er ikke et svar/ : /^Svarte for sent/,
+    });
+    if (ikkeSvar) expect(valget).toBeChecked();
+    else {
+      expect(valget).not.toBeChecked();
+      await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
+      expect(tilKontroll).toHaveLength(0);
+      await fireEvent.click(valget);
+      expect(valget).toBeChecked();
+    }
     expect(screen.getByRole('radio', { name: 'Nei, dagene begrenses' })).toBeEnabled();
     await fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
     expect(tilKontroll).toHaveLength(1);

@@ -390,7 +390,7 @@ describe('leddene og varslene i brevet', () => {
     [{ ...SAERSKILT }, '34.1.3', 'saerskilt_varslet_i_tide', fullt],
     [JUSTERT, '34.3.3', 'varslet_i_tide', { aksepterer: true, godtar_justering: true }],
   ] as const)(
-    'sier at innsigelsen ikke gjelder varselet etter et bytte: %# (VS-U146 punkt 12)',
+    'TK-57: etter et bytte i et kort brev utelates varselet uten innsigelse: %# (VS-U146 punkt 11, 12 og 16)',
     (post, hjemmel, felt, svaret) => {
       const s = paaberopt();
       const hva = hjemmel === '34.1.3' ? 'gjelder' : 'arbeid';
@@ -401,8 +401,8 @@ describe('leddene og varslene i brevet', () => {
       });
       s.send('TE', { type: 'bytte_av_varsel', fra: a, til: [{ varsel: b }] });
       const brev = svar(s, { P1: { ...svaret, [felt]: true } });
-      expect(brev).not.toContain('gir opp');
-      expect(brev).toContain('gjelder ikke varselet P1 viser til nå');
+      expect(brev).toContain('P1');
+      expect(brev).not.toMatch(/innsigelse|varselet|Rigging|Venting/i);
     }
   );
 

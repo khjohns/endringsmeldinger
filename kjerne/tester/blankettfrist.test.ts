@@ -569,9 +569,8 @@ describe('forespørselen etter punkt 33.6.2 (eksempel 12, BL-26, BF-47)', () => 
     );
     expect(erBlankett(svaret)).toBe(true);
     expect(brevet(svaret)).not.toContain('33.6.1');
-    expect(brevet(svaret)).toContain(
-      'Byggherren gjør ikke gjeldende at totalentreprenørens svar på forespørselen i brev 3 av 4. oktober 2026 kom for sent.'
-    );
+    expect(brevet(svaret)).not.toContain('33.6.2');
+    expect(overskriftene(svaret)).toEqual(['1 Forholdet', '2 Fristforlengelse']);
     const revisjon = s.send('BH', {
       type: 'revisjon',
       erstatter: s.u().spor.frist.gjeldendeSvar!.id,
@@ -580,6 +579,7 @@ describe('forespørselen etter punkt 33.6.2 (eksempel 12, BL-26, BF-47)', () => 
       ]),
     });
     expect(brevet(revisjon)).toContain('33.6.1');
+    expect(brevet(revisjon)).not.toContain('33.6.2');
     expect(brevet(revisjon)).toContain(
       'Byggherren gjør gjeldende at kravet om antall dager kom for sent.'
     );

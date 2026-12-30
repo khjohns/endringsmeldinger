@@ -601,48 +601,51 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       ).toBe('avslaatt');
     });
 
-    const forutsetterVarselet =
-      'Del 3 og 4 gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a033.4 (del 2) ikke fører frem.';
-    it.each([
-      [
-        'standpunktet om at begrunnelsen ikke er et svar',
-        { begrunnelse_ikke_svar: true },
-        'Byggherren gjør gjeldende at totalentreprenørens begrunnelse i brev 3 av 4. oktober 2026 ikke er et svar på forespørselen etter punkt\u00a033.6.2 annet ledd.',
-      ],
-      [
-        'kontrollsak: standpunktet om at begrunnelsen ikke kom for sent',
-        { foresporsel_svar_ok: true },
-        'Byggherren gjør ikke gjeldende at totalentreprenørens svar på forespørselen i brev 2 av 3. oktober 2026 kom for sent.',
-      ],
-    ])(
-      'KA-U84, VS-U88 punkt 16, LV-U85 punkt 2: etter innsigelsen etter § 33.4 står %s i laget etter den, og brevet sier hva det forutsetter (VS-U95, LV-U107)',
-      (_n, standpunktet, teksten) => {
-        const { s } = medKravEtterBegrunnelsen();
-        const rad = fristsvar(
-          s,
-          { ...FRIST_FULLT[0], frist_varsel_ok: false, ...standpunktet },
-          { resultat: 'avslaatt', godkjent_dager: 0 }
-        );
-        const svaret = (rad.data.svar as Data[])[0];
-        const p = (svaret.standpunkter as Data[]).find((x) => x.hjemmel === '33.6.2');
-        expect(p, 'svaret har standpunktet etter § 33.6.2').toBeDefined();
-        const lest = s.u().spor.frist.gjeldendeSvar!;
-        const punkt = lest.standpunkter.find((x) => x.id === p!.id)!;
-        expect(
-          vilkaarForFriststandpunkt(
-            lest.standpunkter,
-            punkt,
-            false,
-            lest.beslutningsgrunnlag.uten_virkning
-          )
-        ).toMatchObject([{ art: 'rettidighet', hjemmel: '33.4', iTide: false }]);
-        const punktene = laast(rad);
-        expect(punktene[1]).toMatch(/^2 Varsel om fristforlengelse\n\nVarselet /);
-        expect(punktene[2]).toBe(
-          `3 Svaret på forespørselen\n\n${forutsetterVarselet}\n\nSvaret punkt\u00a033.6.2 ${teksten}`
-        );
-      }
-    );
+    const etterInnsigelsenMotVarselet = (standpunktet: Data) => {
+      const { s } = medKravEtterBegrunnelsen();
+      const rad = fristsvar(
+        s,
+        { ...FRIST_FULLT[0], frist_varsel_ok: false, ...standpunktet },
+        { resultat: 'avslaatt', godkjent_dager: 0 }
+      );
+      const svaret = (rad.data.svar as Data[])[0];
+      const p = (svaret.standpunkter as Data[]).find((x) => x.hjemmel === '33.6.2');
+      expect(p, 'svaret har standpunktet etter § 33.6.2').toBeDefined();
+      const lest = s.u().spor.frist.gjeldendeSvar!;
+      const punkt = lest.standpunkter.find((x) => x.id === p!.id)!;
+      expect(
+        vilkaarForFriststandpunkt(
+          lest.standpunkter,
+          punkt,
+          false,
+          lest.beslutningsgrunnlag.uten_virkning
+        )
+      ).toMatchObject([{ art: 'rettidighet', hjemmel: '33.4', iTide: false }]);
+      const punktene = laast(rad);
+      expect(punktene[1]).toMatch(/^2 Varsel om fristforlengelse\n\nVarselet /);
+      return rad;
+    };
+
+    it('etter innsigelsen etter § 33.4 står standpunktet om at begrunnelsen ikke er et svar (VS-U95, LV-U107)', () => {
+      const rad = etterInnsigelsenMotVarselet({ begrunnelse_ikke_svar: true });
+      expect(laast(rad)[2]).toBe(
+        [
+          '3 Svaret på forespørselen',
+          'Del 3 og 4 gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a033.4 (del 2) ikke fører frem.',
+          'Svaret punkt\u00a033.6.2 Byggherren gjør gjeldende at totalentreprenørens begrunnelse i brev 3 av 4. oktober 2026 ikke er et svar på forespørselen etter punkt\u00a033.6.2 annet ledd.',
+        ].join('\n\n')
+      );
+    });
+
+    it('uten innsigelse etter 33.6.2 går brevet rett til fristforlengelsen (VS-U146 punkt 16, V4)', () => {
+      const rad = etterInnsigelsenMotVarselet({ foresporsel_svar_ok: true });
+      expect(laast(rad).join('\n')).not.toContain('33.6.2');
+      expect(laast(rad)[2].split('\n\n').slice(0, 2)).toEqual([
+        '3 Fristforlengelse',
+        'Del 3 gjelder bare dersom innsigelsen om for sent varsel etter punkt\u00a033.4 (del 2) ikke fører frem.',
+      ]);
+      expect(rad.data.deres_ref).toEqual(['K201-KOE-017-04']);
+    });
 
     it('LV-U89, LV-U85 punkt 1 og 2: uten innsigelsen etter § 33.4 står standpunktet uten lag foran hindringen i første lag', () => {
       const { s } = medKravEtterBegrunnelsen();

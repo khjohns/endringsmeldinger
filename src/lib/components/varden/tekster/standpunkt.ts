@@ -306,9 +306,8 @@ export const oppgivelsestekst = haerdet(
 export const postenEllerVarselet = (post: string, annetVarsel: boolean): string =>
   annetVarsel ? `varselet ${post} viser til nå` : post;
 
-/** VS-U137 punkt 12: innsigelsen fra `brev` gjelder ikke `post`, eller varselet den viser til nå. */
+/** VS-U146 punkt 12. Innsigelsen i `brev` gjelder en annen post med samme varsel. */
 export const gjelderIkkeTekst = haerdet(
-  (brev: Brevref, post: string, annetVarsel: boolean) =>
-    `Innsigelsen i ${brevref(brev)} gjelder ikke ${postenEllerVarselet(post, annetVarsel)}`
+  (brev: Brevref, post: string) => `Innsigelsen i ${brevref(brev)} gjelder ikke ${post}`
 );
 export const standpunkttekst = haerdet(standpunkttekstMedVanligeMellomrom);

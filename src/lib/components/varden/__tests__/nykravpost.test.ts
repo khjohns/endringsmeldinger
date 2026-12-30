@@ -436,7 +436,7 @@ describe.each(HJEMLER)(
       );
       await svarPaaVarselet(hjemmel, INGEN);
       expect(punktene()).not.toMatch(/gir opp/i);
-      expect(punktene()).toContain('Innsigelsen i brev 5 gjelder ikke varselet P1 viser til nå');
+      expect(punktene()).not.toMatch(/Innsigelsen i brev 5|gjelder ikke varselet/);
     });
 
     it.each([FOR_SENT, INGEN])(

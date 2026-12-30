@@ -689,13 +689,8 @@ export const BREVTEKSTEN: Lesbar[] = [
     'InnsigelseFoer',
     'relasjon',
     'gjelder hjemmel',
-    [
-      'frosset/brevdeler.ts:innsigelsenFoer',
-      'frosset/brevdeler.ts:gjelderAnnenKravpost',
-      'frosset/brevdeler.ts:gjelderAnnetVarsel',
-    ],
+    ['frosset/brevdeler.ts:innsigelsenFoer', 'frosset/brevdeler.ts:gjelderAnnenKravpost'],
   ],
-  ['UavklartFoer', 'relasjon', 'annetVarsel', ['frosset/brevdeler.ts:gjelderAnnetVarsel']],
   ['frosset/brevdeler.ts', 'brevtekst', 'erSvarPaaVarselet erVarselet', ['frosset/brevtekst.ts']],
   // EO-U49 punkt 17, 19 og 20, BF-06: brevet med endringsordren i EO-saken.
   ['Utsagn', 'utsagn', 'beskrivelse konsekvenser', ['frosset/brevtekst.ts:endringsordretekst']],
@@ -1020,7 +1015,6 @@ export const BREVTEKSTEN: Lesbar[] = [
       'frosset/brevdeler.ts:utelates',
       BREVET_VISER_TIL,
       'frosset/brevtekst.ts:innsigelseneIForesporselen',
-      'frosset/brevtittel.ts:svaretGjelder',
       'frosset/brevtittel.ts:varseletsHjemmel',
     ],
   ],
@@ -1158,11 +1152,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'VarseletISvaret',
     'utsagn',
     'krav',
-    [
-      'frosset/brevdeler.ts:varseletIEtAnnetBrev',
-      BREVET_VISER_TIL,
-      'frosset/brevtekst.ts:detRettidighetenGjelder',
-    ],
+    ['frosset/brevdeler.ts:varseletIEtAnnetBrev', 'frosset/brevtekst.ts:detRettidighetenGjelder'],
   ],
   [
     'VarseletISvaret',

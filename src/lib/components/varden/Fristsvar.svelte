@@ -1,8 +1,7 @@
 <!--
   BH skriver svar på krav om fristforlengelse (G-4 i BF-20, prototypene `fristsvar.html` og
   `fristkrav-te.html#svar`), i samme oppbygning som svaret på vederlaget: skjemaet vurderer,
-  panelet viser hovedlinjene slik kjernen forhåndsviser svaret, og brevet viser alt. Ingenting er
-  forhåndsvalgt (U-14), unntatt innsigelsen mot varselet som står (VS-U96 punkt 34). Varselet,
+  panelet viser hovedlinjene slik kjernen forhåndsviser svaret, og brevet viser alt. Varselet,
   forespørselen, hindringen og spesifiseringen besvares én gang for hele kravet, og dagene for
   hver frist (KA-U74, KA-U80). Kommandoen bygges i `fristsvar.ts`, og
   kjernen regner resultatet og vilkårene, lager brevet og avviser det den ikke godtar. Et svar lagt
@@ -43,7 +42,6 @@
   import Kortsvar from './Kortsvar.svelte';
   import TidligereInnsigelse from './TidligereInnsigelse.svelte';
   import {
-    gjentarInnsigelsen,
     innsigelseneISkjemaet,
     innsigelseneVed,
     innsigelsespoersmaalet,
@@ -163,7 +161,6 @@
       v === 'mangler' || v === 'for_sent_og_mangler' ? v : v === false ? 'for_sent' : undefined;
     valg.foresporselITide = v === 'ikke_svar' ? null : typeof v === 'string' ? false : v;
   }
-  let endreInnsigelsen = $state(false);
   const foresporselsvarene = [
     { verdi: true, tekst: FRISTSVAR.foresporselITide },
     { verdi: false, tekst: FRISTSVAR.foresporselForSent },
@@ -222,25 +219,16 @@
       'spesifiseringsspoersmaal'
     );
   });
-  // VS-U96 punkt 34. Utgangspunktet står ikke i `valg`, så det faller bort med innsigelsen.
   const varslene = $derived({
     '33.4': varselsvalget(innsigelsene, '33.4', valg.varselITide),
     '33.6.2': varselsvalget(innsigelsene, '33.6.2', valg.foresporselITide),
     '33.6.1': varselsvalget(innsigelsene, '33.6.1', valg.spesifisertITide),
   });
-  const varselITide = $derived(varslene['33.4'].iTide);
-  const menerOmVarselet = $derived(
-    valg.menerOmVarselet ??
-      varslene['33.4'].innsigelsene.find((i) => i.utfall === 'staar')?.omtale?.mener
-  );
-  const foresporselITide = $derived(valg.begrunnelseIkkeSvar ? null : varslene['33.6.2'].iTide);
-  const tidligereMening = $derived(
-    varslene['33.6.2'].innsigelsene.find((i) => i.utfall === 'staar')?.omtale?.mener
-  );
-  const menerOmSvaret = $derived(
-    valg.menerOmSvaret ?? (valg.foresporselITide === null ? tidligereMening : undefined)
-  );
-  const spesifisertITide = $derived(varslene['33.6.1'].iTide);
+  const varselITide = $derived(valg.varselITide);
+  const menerOmVarselet = $derived(valg.menerOmVarselet);
+  const foresporselITide = $derived(valg.begrunnelseIkkeSvar ? null : valg.foresporselITide);
+  const menerOmSvaret = $derived(valg.menerOmSvaret);
+  const spesifisertITide = $derived(valg.spesifisertITide);
   const svarvalg = $derived({
     varselITide,
     menerOmVarselet: varselITide === false ? (menerOmVarselet ?? 'for_sent') : undefined,
@@ -258,14 +246,6 @@
       foresporselITide: relasjon ? foresporselITide : null,
     }).map((verdi) => ({ verdi, tekst: FRISTSVAR.gjelderIkke(verdi) }))
   );
-  /** Det svaret gjør med innsigelsen etter § 33.6.2 der spørsmålet også har svaret «Ikke et svar». */
-  const svaretPaaInnsigelsen = $derived.by(() => {
-    if (!gjentarInnsigelsen(varslene['33.6.2'].innsigelsene)) return undefined;
-    if (foresporselITide === null) return '';
-    if (!foresporselITide && (menerOmSvaret ?? 'for_sent') !== (tidligereMening ?? 'for_sent'))
-      return '';
-    return foresporselITide ? SKJEMA.girOppInnsigelsen : SKJEMA.gjentarInnsigelsen;
-  });
   const hindringPunkt = $derived(hindringenEtter(u.spor.forhold.gjeldendeKrav));
 
   let valgtFrist = $state<string | null>(null);
@@ -900,7 +880,6 @@
           valg={SVAR_OM_VARSELET}
           bind:verdi={valg.varselITide}
           innsigelsene={varslene['33.4'].innsigelsene}
-          overskrift={`${uid}-sp-varsel`}
           feil={feil(`${uid}-varsel`)}
         />
         {#if varselITide === false}
@@ -959,7 +938,7 @@
           <TidligereInnsigelse
             id={`${uid}-foresporsel-standpunkt`}
             innsigelsene={varslene['33.6.2'].innsigelsene}
-            svaret={svaretPaaInnsigelsen}
+            svaret={varslene['33.6.2'].oppgivelse ? SKJEMA.girOppInnsigelsen : undefined}
           />
           {@const beskrivelse =
             [
@@ -985,23 +964,6 @@
               feil={feil(`${uid}-foresporsel`)}
               stablet
             />
-          {:else if gjentarInnsigelsen(varslene['33.6.2'].innsigelsene) && !endreInnsigelsen}
-            <div id={`${uid}-foresporsel`}>
-              <Knapp
-                variant="lenke"
-                aria-describedby={beskrivelse}
-                onclick={() => {
-                  valg.foresporselITide = foresporselITide ? null : true;
-                }}
-              >
-                {foresporselITide ? SKJEMA.gjentaInnsigelsenKnapp : SKJEMA.girOppInnsigelsenKnapp}
-              </Knapp>
-              <Knapp
-                variant="lenke"
-                aria-describedby={beskrivelse}
-                onclick={() => (endreInnsigelsen = true)}>{FRISTSVAR.endreInnsigelsen}</Knapp
-              >
-            </div>
           {:else}
             <Knapperad
               navn={`${uid}-foresporsel`}
@@ -1069,7 +1031,6 @@
             valg={svarOmSpesifiseringen}
             bind:verdi={valg.spesifisertITide}
             innsigelsene={varslene['33.6.1'].innsigelsene}
-            overskrift={`${uid}-sp-spesifisering`}
             feil={feil(`${uid}-spesifisert`)}
           />
           <Subsidiaersetning

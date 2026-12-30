@@ -642,7 +642,7 @@ export const BLANKETTENE: Lesbar[] = [
   ['Innsigelseskilde', 'relasjon', 'gitt', ['frosset/blankettdeler.ts:mente']],
   ['Innsigelseskilde', 'utsagn', 'foerst', ['frosset/blankettdeler.ts:mente']],
   ['Innsigelseskilde', 'utsagn', 'hjemmel', ['frosset/blankettdeler.ts:kilder']],
-  ['Journalen', 'brevtekst', 'foresporsler', [OM_FORESPORSLENE, 'spor/frist/tekst.ts:vilkaarene']],
+  ['Journalen', 'brevtekst', 'foresporsler', ['spor/frist/tekst.ts:vilkaarene']],
   [
     'Journalen',
     'brevtekst',
@@ -779,10 +779,5 @@ export const BLANKETTENE: Lesbar[] = [
     'vederlagsvarsleneI',
     ['format/blanketten.ts:harElementet'],
   ],
-  [
-    'utledning/foresporsler.ts',
-    'predikat',
-    'svareneTil',
-    [OM_FORESPORSLENE, 'spor/frist/tekst.ts:vilkaarene'],
-  ],
+  ['utledning/foresporsler.ts', 'predikat', 'svareneTil', ['spor/frist/tekst.ts:vilkaarene']],
 ];

@@ -27,7 +27,6 @@ import {
   tidligere,
   gjelderAnnenKravpost,
   erSvarPaaVarselet,
-  gjelderAnnetVarsel,
   utelates,
   varseletErVedlagt,
   type Tema,
@@ -1337,19 +1336,11 @@ function varselruten(
     navn &&
     (x.hjemmel === '34.1.3' || erKravpostvarselhjemmel(x.hjemmel)) &&
     gjelderAnnenKravpost(x, b.t.saken.innsigelseneFoer.uavklart) &&
-    (gjelderAnnetVarsel(x, b.t.saken.innsigelseneFoer.uavklart) ||
-      !gjortISvarPaaVarselet(x, foer, b.t.j))
+    !gjortISvarPaaVarselet(x, foer, b.t.j)
   )
     return [
       felt(
-        standpunktsledd(
-          ...BLANKETT.innsigelsenGjelderIkke(
-            foer,
-            x.hjemmel,
-            navn,
-            gjelderAnnetVarsel(x, b.t.saken.innsigelseneFoer.uavklart)
-          )
-        ),
+        standpunktsledd(...BLANKETT.innsigelsenGjelderIkke(foer, x.hjemmel, navn)),
         x.hjemmel === '34.4'
           ? BLANKETT.varselFoerOppstart
           : x.hjemmel === '34.3.3'
@@ -1621,7 +1612,7 @@ function varselsvaretISammendraget({ s, felles, b }: Svarsammenhengen): Blankett
       if (x.art !== 'rettidighet' || utelates(x, b.t)) return [];
       return [
         x.iTide && gjelderAnnenKravpost(x, b.t.saken.innsigelseneFoer.uavklart)
-          ? gjelderIkke(x.hjemmel, gjelderAnnetVarsel(x, b.t.saken.innsigelseneFoer.uavklart))
+          ? gjelderIkke(x.hjemmel)
           : x.iTide && !b.innsigelsen(x)
             ? `Byggherren har ingen innsigelse mot varselet etter punkt ${x.hjemmel}.`
             : rettidigheten(x.hjemmel, x.iTide, x.mener),

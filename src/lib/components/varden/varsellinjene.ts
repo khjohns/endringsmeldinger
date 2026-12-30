@@ -109,7 +109,7 @@ export function innsigelsenGjaldtIkke(
   post: { id: string; betegnelse: string }
 ): string | null {
   const x = innsigelsenGjelderIkke(u, dokument).get(post.id);
-  return x ? postenEllerVarselet(post.betegnelse, x.annetVarsel !== null) : null;
+  return x ? post.betegnelse : null;
 }
 
 /** Linjene for innsigelsene fra `innsigelserUtenKravpost`. */

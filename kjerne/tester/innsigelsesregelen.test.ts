@@ -16,6 +16,7 @@ import { skjemaForUtkastet } from '../kommandoer/svarskjema.ts';
 import type { Innsigelseshjemmel } from '../typer.ts';
 import {
   innsigelseneFoer,
+  innsigelseneISporene,
   innsigelserUtenKravpost,
   standpunkteneTilVarslene,
   tidligereInnsigelser,
@@ -211,6 +212,12 @@ describe('regelen (IM-01 til IM-09)', () => {
     f.krav(med('P1', 'P2'));
     f.gir({ P1: { staar: brev }, P2: { maaTaStilling: brev } });
     expect(f.hindrer({ P1: 'for sent' })).toBe('UGYLDIG_VURDERING');
+    const foer = f.s.u();
+    f.svar({ P1: 'for sent', P2: 'i tide' });
+    const svaret = f.s.u().spor.vederlag.gjeldendeSvar!;
+    expect(innsigelseneISporene(foer, [svaret]).uavklart).toMatchObject([
+      { gjelder: idene(f.s)[1], hjemmel: '34.4', dokument: brev },
+    ]);
   });
 
   it.each(['34.3.3', '34.4'] as const)(
@@ -590,22 +597,16 @@ describe('forløp C, E og F i #3294', () => {
     }
   );
 
-  it.each([
-    ['34.3.3', 'varselet om justerte enhetspriser'],
-    ['34.4', 'varselet før oppstart av regningsarbeidet'],
-  ] as const)(
-    'P1 viser til et annet varsel etter § %s, og byggherren svarer nei. Brevet sier at innsigelsen ikke gjelder det varselet (VS-U137 punkt 12, svaret 24.12 i #3424)',
-    (hjemmel, mot) => {
+  it.each(['34.3.3', '34.4'] as const)(
+    'TK-57: P1 viser til et annet varsel etter punkt %s i et nytt krav. Uten innsigelse mot det utelates varselet (VS-U146 punkt 12 og 16)',
+    (hjemmel) => {
       const f = forloep(hjemmel);
       f.krav(med('P1'));
       f.svar({ P1: 'for sent' });
       f.krav({ P1: 'annet varsel' });
       f.svar({ P1: 'i tide' });
-      expect(brevet(f)).toMatch(
-        new RegExp(
-          `Byggherrens innsigelse i brev .* mot ${mot} gjelder ikke varselet P1 viser til nå\\.`
-        )
-      );
+      expect(brevet(f)).toContain('P1');
+      expect(brevet(f)).not.toMatch(/innsigelse|varselet/i);
     }
   );
 
@@ -773,7 +774,7 @@ describe('innsigelsen ved hvert varsel i svarskjemaet, for alle bestemmelsene (#
   );
 
   it.each(['33.4', '33.6.1', '33.6.2'] as const)(
-    '§ %s: et utkast uten svar på spørsmålet leses med innsigelsen som står',
+    'punkt %s gir ikke vilkår for dagene før byggherren velger innsigelsen på nytt (VS-U146 punkt 12)',
     (hjemmel) => {
       const { s } = TILFELLENE[hjemmel].staar!();
       const utkast = {
@@ -784,9 +785,7 @@ describe('innsigelsen ved hvert varsel i svarskjemaet, for alle bestemmelsene (#
         resultat: {},
       };
       const { standpunkter } = skjemaForUtkastet(utkast, s.u(), KJERNE.regler);
-      expect(standpunkter.find((x) => x.art === 'dager')!.forutsetninger).toEqual([
-        { innsigelse: hjemmel },
-      ]);
+      expect(standpunkter.find((x) => x.art === 'dager')!.forutsetninger).toEqual([]);
     }
   );
 });

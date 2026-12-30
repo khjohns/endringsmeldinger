@@ -5936,10 +5936,19 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2456q',
     feilklasse:
-      'svarutkastet på kravet om fristforlengelse regner det ubesvarte spørsmålet om varselet som uten innsigelse, også når innsigelsen står (VS-U96 punkt 34, #2456)',
+      'en tidligere innsigelse etter punkt 33.4 gir vilkår for dagene uten et nytt valg (VS-U146 punkt 12)',
     fil: `${K}/spor/frist/kommando.ts`,
-    endringer: [['utfylt[felt] = !staar.includes(felt);', 'utfylt[felt] = true;']],
-    mal: ['svarutkastet gjentar innsigelsen som utgangspunkt'],
+    endringer: [
+      [
+        'import { standpunkterISvaret }',
+        "import { innsigelseneFoer } from '../../utledning/innsigelser.ts';\nimport { standpunkterISvaret }",
+      ],
+      [
+        '  const lagret = STANDPUNKTER_I_FRISTEN',
+        "  if (ubesvart.has('frist_varsel_ok') && innsigelseneFoer(p, 'frist', krav.id).some((i) => i.hjemmel === '33.4')) v.frist_varsel_ok = false;\n  const lagret = STANDPUNKTER_I_FRISTEN",
+      ],
+    ],
+    mal: ['innsigelsen mot et fritt varsel påvirker dagene først når byggherren gjentar den'],
   },
   {
     id: 'F2438a',
@@ -6844,12 +6853,15 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F2731d',
     feilklasse:
-      'svaret på forespørselen etter § 33.6.2 behandles som et varsel og utelates (VS-U108, #2731)',
+      'kravsvaret nevner svaret på forespørselen uten ny eller tidligere innsigelse (VS-U146 punkt 16, V4)',
     fil: `${K}/frosset/brevdeler.ts`,
     endringer: [
-      ["  if (p.art === 'rettidighet' && !erVarselhjemmel(p.hjemmel)) return false;\n", ''],
+      [
+        '  if (!p.iTide) return false;',
+        "  if (!p.iTide || (p.art === 'rettidighet' && p.hjemmel === '33.6.2')) return false;",
+      ],
     ],
-    mal: ['KA-U84, VS-U88 punkt 16, LV-U85 punkt 2: etter innsigelsen etter § 33.4 står'],
+    mal: ['uten innsigelse etter 33.6.2 går brevet rett til fristforlengelsen'],
   },
   {
     id: 'F2731e',
@@ -9541,28 +9553,23 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3294t',
     feilklasse:
-      'frysingen og brevet får ikke innsigelsene byggherren må ta stilling til (VS-U137 punkt 18, VS-U146 punkt 13)',
+      'brevet mangler den tidligere innsigelsen mot samme varsel for en annen kravpost (VS-U146 punkt 12 og 15)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
       [
-        'uavklart: SPOR.flatMap((spor) => innsigelserBrevetKanSvarePaa(p, spor, gjelder(spor))),',
+        'uavklart: SPOR.flatMap((spor) => uavklarteIBrevet(p, spor, gjelder(spor))),',
         'uavklart: [],',
       ],
     ],
-    mal: [
-      'P1 viser til et annet varsel etter § 34.3.3, og byggherren svarer nei. Brevet sier at innsigelsen ikke gjelder det varselet',
-      'viser kravposten i en ny versjon til et annet varsel, må byggherren ta stilling',
-    ],
+    mal: ['IM-07: etter § 34.4'],
   },
 
   {
     id: 'F3294u',
-    feilklasse: 'spørsmålet sier ikke at kravposten viser til et annet varsel (VS-U137 punkt 5)',
+    feilklasse: 'spørsmålet sier ikke at kravposten viser til et annet varsel (VS-U146 punkt 13)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [['gjort.varsel === v.varsel || v.varsel === v.post', 'gjort !== null']],
-    mal: [
-      'viser til et annet varsel etter § 34.3.3, og byggherren svarer nei. Brevet sier at innsigelsen ikke gjelder det varselet',
-    ],
+    mal: ['viser kravposten i en ny versjon til et annet varsel, viser brevet første dato'],
   },
 
   {
@@ -9700,10 +9707,10 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3294ad',
     feilklasse:
-      'brevet sier at innsigelsen ikke gjelder P1, når den bare ikke gjelder varselet P1 viser til nå (VS-U137 punkt 12)',
-    fil: `${K}/frosset/brevdeler.ts`,
-    endringer: [[' && x.annetVarsel !== null', ' && false']],
-    mal: ['P1 viser til et annet varsel etter § 34.4, og byggherren svarer nei'],
+      'brevet omtaler varselet uten innsigelse fordi byggherren hadde innsigelse mot et annet varsel for samme kravpost (VS-U146 punkt 12 og 16)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [['    if (annetVarselForPosten(v, gjort)) return [];', '']],
+    mal: ['TK-57'],
   },
   {
     id: 'F3434a',
@@ -9845,15 +9852,19 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3454f',
     feilklasse:
-      'utkastet til svar på fristkravet leses uten innsigelsen etter punkt 33.6.1 når spørsmålet er ubesvart (VS-U137 punkt 14)',
+      'en tidligere innsigelse etter punkt 33.6.1 gir vilkår for dagene uten et nytt valg (VS-U146 punkt 12)',
     fil: `${K}/spor/frist/kommando.ts`,
     endringer: [
       [
-        "fristspoersmaalForPunkt(hjemmel === '33.6.1' ? 'spesifisering' : hjemmel)",
-        'fristspoersmaalForPunkt(hjemmel)',
+        'import { standpunkterISvaret }',
+        "import { innsigelseneFoer } from '../../utledning/innsigelser.ts';\nimport { standpunkterISvaret }",
+      ],
+      [
+        '  const lagret = STANDPUNKTER_I_FRISTEN',
+        "  if (ubesvart.has('spesifisert_krav_ok') && innsigelseneFoer(p, 'frist', krav.id).some((i) => i.hjemmel === '33.6.1')) v.spesifisert_krav_ok = false;\n  const lagret = STANDPUNKTER_I_FRISTEN",
       ],
     ],
-    mal: ['§ 33.6.1: et utkast uten svar på spørsmålet'],
+    mal: ['punkt 33.6.1 gir ikke vilkår for dagene før byggherren velger innsigelsen på nytt'],
   },
   {
     id: 'F3454h',

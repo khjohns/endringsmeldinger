@@ -20,13 +20,13 @@ import {
   foersteFristvarsel,
 } from '../../utledning/varslene.ts';
 import {
+  type Foresporselsrelasjon,
   besvartISammeUtsagn,
   feilIValget,
   foresporslerTilSvaret,
   standpunktTilForesporslene,
 } from '../../utledning/foresporsler.ts';
 import { alleKravene } from '../../utledning/bortfallet.ts';
-import { innsigelseneFoer } from '../../utledning/innsigelser.ts';
 import { brevene, varsleneIDokumentet } from '../forhold/utledning.ts';
 import { datoenDetBleSendt } from '../../utledning/dagene.ts';
 import { varselpunkt, varseloppslag, varselEtterKravet } from '../../format/varselendringer.ts';
@@ -506,15 +506,12 @@ function spoersmaaletFor(s: Standpunkt): Fristspoersmaal | null {
   return felt;
 }
 
-/**
- * Vurderingene i utkastet med hvert ubesvart spørsmål regelsettet krever svar på
- * (`paakrevdeSpoersmaal`), besvart uten innsigelse (S1-A), spørsmålene som var ubesvart (#1925,
- * KA-U78) og spørsmålene regelsettet stiller. Står en innsigelse fra før, er spørsmålet besvart med den
- * (`innsigelseneFoer`).
- */
-function utfylt(v: Svarutkast['vurderinger'], p: Utledning, krav: Krav) {
-  const u = p;
-  const relasjon = foresporselForFristsvar(u, v.foresporsler, krav);
+/** Ubesvarte spørsmål gir ingen innsigelse i utkastet (VS-U146 punkt 12). */
+function utfylt(
+  v: Svarutkast['vurderinger'],
+  fristene: ReturnType<typeof fristvurderinger>,
+  relasjon: Foresporselsrelasjon | null
+) {
   const kravet = fristkravet(0, relasjon);
   const stilte = paakrevdeSpoersmaal(kravet).map(([felt]) => felt);
   const manglende = stilte.filter((felt) => mangler(v[felt]));
@@ -527,16 +524,12 @@ function utfylt(v: Svarutkast['vurderinger'], p: Utledning, krav: Krav) {
   );
   const utfylt: Record<string, unknown> = { ...v };
   if (!ikkeSvar || !mangler(v.foresporsel_svar_ok)) delete utfylt.begrunnelse_ikke_svar;
-  // Innsigelsen som står, besvarer spørsmålet (VS-U137 punkt 14).
-  const staar = innsigelseneFoer(p, 'frist', krav.id, relasjon?.foresporsler).map(({ hjemmel }) =>
-    fristspoersmaalForPunkt(hjemmel === '33.6.1' ? 'spesifisering' : hjemmel)
-  );
   for (const felt of stilte) {
     if (felt === 'foresporsel_svar_ok' && ikkeSvar && mangler(v[felt])) continue;
-    if (typeof v[felt] !== 'boolean') utfylt[felt] = !staar.includes(felt);
+    if (typeof v[felt] !== 'boolean') utfylt[felt] = true;
   }
   // Bare plasseringen trengs her. Feil og mangler leses av de urørte vurderingene.
-  utfylt.frister = fristvurderinger(v, krav).map((f) => ({
+  utfylt.frister = fristene.map((f) => ({
     dager: utenGyldigeDager(f.dager) ? 0 : f.dager,
     ...(Array.isArray(f.gjelder_ikke) &&
     f.gjelder_ikke.length &&
@@ -558,11 +551,11 @@ function utfylt(v: Svarutkast['vurderinger'], p: Utledning, krav: Krav) {
 const utenGyldigeDager = (d: unknown): boolean =>
   !(typeof d === 'number' && Number.isInteger(d) && d >= 0);
 
-/* Ubesvarte spørsmål skal ikke gi innsigelser i utkastet. */
 export function fristskjema(utkast: Svarutkast, p: Utledning): Fristskjema {
-  const u = p;
   const krav = kravetUtkastetGjelder(p, utkast);
-  const { v, ubesvart, stilte } = utfylt(utkast.vurderinger, p, krav);
+  const fristene = fristvurderinger(utkast.vurderinger, krav);
+  const relasjon = foresporselForFristsvar(p, utkast.vurderinger.foresporsler, krav);
+  const { v, ubesvart, stilte } = utfylt(utkast.vurderinger, fristene, relasjon);
   let n = 0;
   const lagret = STANDPUNKTER_I_FRISTEN(v, krav, p, () => `utkast-${n++}`);
   const svar = {
@@ -572,7 +565,6 @@ export function fristskjema(utkast: Svarutkast, p: Utledning): Fristskjema {
   };
   const medIBrevet = iBrevet(svar, p, krav.id);
   const grunner = p.spor.frist.subsidiaer;
-  const fristene = fristvurderinger(utkast.vurderinger, krav);
   const utenDager = new Set(
     fristene.filter((f) => typeof f.dager !== 'number').map((f) => f.gjelder)
   );
@@ -617,7 +609,7 @@ export function fristskjema(utkast: Svarutkast, p: Utledning): Fristskjema {
     stilt,
     ubesvart: ubesvarte,
     ugyldig: utenom(
-      ugyldigIFristen(utkast.vurderinger, fristene, krav, u, svar.standpunkter, dagvilkaar),
+      ugyldigIFristen(utkast.vurderinger, fristene, krav, relasjon, svar.standpunkter, dagvilkaar),
       ubesvarte
     ),
     valgfri,
@@ -641,12 +633,11 @@ function ugyldigIFristen(
   v: Svarutkast['vurderinger'],
   fristene: ReturnType<typeof fristvurderinger>,
   krav: Krav,
-  u: Utledning,
+  foresporsel: Foresporselsrelasjon | null,
   standpunkter: Standpunkt[],
   dagvilkaar: ReadonlyMap<string, Standpunkt[]>
 ): Fristskjema['ugyldig'] {
   const krevd = innholdIFristen(krav).frister;
-  const foresporsel = foresporselForFristsvar(u, v.foresporsler, krav);
   const hele = new Set<string | undefined>(Object.values(SPOERSMAALET));
   return fristene.flatMap((f, i): Fristskjema['ugyldig'] => {
     const feil = avvisteFelt(() =>

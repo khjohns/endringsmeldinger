@@ -201,8 +201,10 @@ describe.each([
       const kjernesak = await saken(s);
       render(Vardensak, { kjernesak, spor });
       await fireEvent.click(await screen.findByRole('button', { name: /^Svar på kravet/ }));
-      await fireEvent.click(await screen.findByRole('button', { name: 'Gi opp innsigelsen' }));
-      expect(screen.getByRole('button', { name: 'Gjenta innsigelsen' })).toBeInTheDocument();
+      expect(valgt()).toBe(-1);
+      await fireEvent.click(svarene()[0]!);
+      expect(valgt()).toBe(0);
+      expect(screen.getByText('Du gir opp innsigelsen.')).toBeVisible();
       s.send('TE', { type: 'trekk', spor });
       const endret = s.send('BH', {
         type: 'revisjon',
@@ -215,8 +217,10 @@ describe.each([
       ]);
       await kjernesak.last();
       await tick();
-      expect(screen.queryByRole('button', { name: 'Gjenta innsigelsen' })).toBeNull();
-      expect(screen.getByRole('button', { name: 'Gi opp innsigelsen' })).toBeInTheDocument();
+      expect(screen.queryByText('Du gir opp innsigelsen.')).toBeNull();
+      expect(screen.getByText(/Du har gjort gjeldende .* at varselet mangler\./)).toBeVisible();
+      expect(svarene()).toHaveLength(2);
+      expect(valgt()).toBe(-1);
     });
 
     it('er svaret tomt når et kort brev føyer til et varsel (VS-U163 punkt 2 og 3)', async () => {
