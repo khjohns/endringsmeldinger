@@ -28,7 +28,6 @@ export interface Innsigelsesvisning extends TidligereInnsigelse {
   brev: Brevref;
   omtale?: NonNullable<TidligereInnsigelse['omtale']> & { brev: Brevref };
   mot: Brevref | null;
-  varselbrev: Brevref | null;
 }
 
 /** Innsigelsene i svarskjemaet, for et svar på kravet eller varselet `svaretGjelder`. */
@@ -42,7 +41,6 @@ export const innsigelseneISkjemaet = (
     ...(omtale ? { omtale: { ...omtale, brev: brevet(u, omtale.dokument)! } } : {}),
     brev: brevet(u, x.dokument)!,
     mot: x.motBrevet ? brevet(u, x.motBrevet) : null,
-    varselbrev: x.annetVarsel ? brevet(u, x.annetVarsel) : null,
   }));
 
 /** Innsigelsene ved varselet etter `hjemmel`, for kravposten eller varselet `gjelder` når den er oppgitt. */
@@ -60,8 +58,7 @@ export function innsigelsenSomGisOpp<T extends TidligereInnsigelse>(
   iTide: boolean | null,
   innsigelsene: readonly T[]
 ): T | null {
-  const x = innsigelsenSomHindrer(innsigelsene);
-  return iTide === true && x?.iTideBetyr === 'gir_opp' ? x : null;
+  return iTide === true ? (innsigelsene.find((x) => x.iTideBetyr === 'gir_opp') ?? null) : null;
 }
 
 /** Linjen i «Punktene i brevet» når standpunktet gir opp en innsigelse (VS-U146 punkt 12), ellers `null`. */

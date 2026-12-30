@@ -7,6 +7,14 @@ import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
+import { svar, vederlagskrav } from '#kjerne/tester/brevsak.ts';
+import {
+  paaberopt,
+  postene,
+  REGNING,
+  svarVederlag,
+  varsle,
+} from '#kjerne/tester/omleggingsforloep.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
@@ -535,6 +543,39 @@ describe('innsigelsen mot varselet for en annen kravpost (VS-U137 punkt 10 og 12
     );
   };
   const aapneP2 = () => fireEvent.click(screen.getByRole('button', { name: /^Svar på P2/ }));
+
+  it('TK-57: P2 avgrenser A og gir opp C i «Punktene i brevet» (VS-U146 punkt 12 og 16)', async () => {
+    const s = paaberopt();
+    const hjemmel = '34.4';
+    const [a] = varsle(s, hjemmel, 'Graving');
+    const [c] = varsle(s, hjemmel, 'Sprenging');
+    for (const { varsel } of [a!, c!])
+      s.send('BH', {
+        type: 'brev',
+        svar: [svar('vederlag', varsel, { varslet_i_tide: false }, {}, null)],
+      });
+    const post = { ...REGNING, varsler: [{ hjemmel, ...a }] };
+    s.send('TE', vederlagskrav([post]));
+    svarVederlag(s, { P1: { aksepterer: true, varslet_i_tide: false } });
+    s.send(
+      'TE',
+      vederlagskrav([
+        { ...post, id: postene(s)[0]!.id },
+        { ...REGNING, beskrivelse: 'Pigging', varsler: [...post.varsler, { hjemmel, ...c }] },
+      ])
+    );
+    await svarskjemaet(s.journal);
+    await radio('Varselet kom for sent');
+    await radio(/^Regningsarbeid, krevd/);
+    await fireEvent.click(screen.getByRole('button', { name: 'Ferdig' }));
+    await radio('Ingen innsigelse');
+    await radio(/^Regningsarbeid, krevd/);
+
+    const panelet = screen.getByRole('region', { name: 'Punktene i brevet' });
+    expect.soft(panelet).toHaveTextContent('Innsigelsen i brev 4 gjelder ikke P2');
+    expect.soft(panelet).toHaveTextContent('Du gir opp innsigelsen i brev 5');
+    expect(omVarselet('P2').closest('li')).toHaveTextContent('Du gir opp innsigelsen.');
+  });
 
   it.each([
     ['34.4', 'totalentreprenøren ikke varslet før arbeidet med P1 Graving ble igangsatt'],

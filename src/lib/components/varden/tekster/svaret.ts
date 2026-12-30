@@ -168,11 +168,10 @@ export const SKJEMA = haerdet({
       : { foer: `${du} ${varselet} for`, kravposter, etter: '.' };
   },
   /** Hvorfor innsigelsen ikke er fylt ut. */
-  innsigelsenGjaldt: ({ utfall, hjemmel, iTideBetyr, gjaldt, kravpost }: Innsigelsesvisning) => {
+  innsigelsenGjaldt: ({ utfall, hjemmel, annetVarsel, kravpost }: Innsigelsesvisning) => {
     if (utfall === 'vises')
       return `Innsigelsen gjelder ikke ${kravpost ?? (hjemmel === '33.6.1' ? 'dette kravet' : hjemmel === '33.6.2' ? 'dette svaret' : 'dette varselet')}.`;
-    if (utfall === 'staar' || (iTideBetyr === 'gjelder_ikke' && gjaldt !== 'annet_varsel'))
-      return '';
+    if (utfall === 'staar' || !annetVarsel) return '';
     return `Innsigelsen gjaldt et ${hjemmel === '33.6.1' ? 'tidligere krav' : 'annet varsel'}.`;
   },
   girOppInnsigelsen: 'Du gir opp innsigelsen.',

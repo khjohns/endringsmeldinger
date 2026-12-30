@@ -9,7 +9,7 @@
   import { innsigelsenSomHindrer } from '#lib/kjernesak/innsigelser.ts';
   import Avkrysninger from './Avkrysninger.svelte';
   import { VARSELSVARENE, type SvarOmVarselet } from './forholdssvar';
-  import type { Innsigelsesvisning } from './innsigelser';
+  import { innsigelsenSomGisOpp, type Innsigelsesvisning } from './innsigelser';
   import Knapp from './Knapp.svelte';
   import { innsigelsenI } from './kommandoer';
   import { fokuser } from './mangler';
@@ -77,7 +77,7 @@
   const svarene = $derived(FORHOLDSSVAR.varselSvar(flere));
   // Et svar uten innsigelsen frafaller den, også der svaret er valgfritt (VS-U146 punkt 12).
   const frafalles = $derived(
-    hindrer?.iTideBetyr === 'gir_opp' && (svaret === 'ingen' || (svaret === null && valgfri))
+    innsigelsenSomGisOpp(svaret === 'ingen' || (svaret === null && valgfri), innsigelsene)
   );
   const hjelp = $derived(
     [valgfri ? valgfriHjelp : null, flere ? FORHOLDSSVAR.varselSamlet : null, sagtFoer]

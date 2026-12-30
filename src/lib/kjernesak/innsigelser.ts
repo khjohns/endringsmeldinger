@@ -11,9 +11,6 @@ import { betegnelsenPaa, navnetIBrevet } from './vederlagskrav.ts';
 
 export { endredeVarselstandpunkter } from '#kjerne/utledning/visning.ts';
 
-/** Det innsigelsen gjaldt: bare varselet, kravposten med et annet varsel, eller en annen kravpost. */
-export type InnsigelsenGjaldt = 'varselet' | 'annet_varsel' | 'annen_kravpost';
-
 export interface TidligereInnsigelse {
   hjemmel: Innsigelseshjemmel;
   /** Varselet, eller kravposten når varselet er for en. */
@@ -22,7 +19,6 @@ export interface TidligereInnsigelse {
   kravpost: string | null;
   utfall: InnsigelsenIKjernen['utfall'];
   iTideBetyr: InnsigelsenIKjernen['iTideBetyr'];
-  gjaldt: InnsigelsenGjaldt;
   /** Brevet med varselet kravet eller kravposten viser til nå, når det er et annet enn det innsigelsen gjelder. */
   annetVarsel: string | null;
   dokument: string;
@@ -61,11 +57,6 @@ export const tidligereInnsigelser = (
       utfall,
       iTideBetyr,
       annetVarsel,
-      gjaldt: annetVarsel
-        ? 'annet_varsel'
-        : gjortGjeldendeFor.length && !gjortGjeldendeFor.includes(gjelder)
-          ? 'annen_kravpost'
-          : 'varselet',
       dokument,
       motBrevet,
       sendt: dag,
@@ -77,9 +68,3 @@ export const tidligereInnsigelser = (
 export const innsigelsenSomHindrer = <T extends TidligereInnsigelse>(
   innsigelsene: readonly T[]
 ): T | undefined => innsigelsene.find((x) => x.utfall !== 'vises');
-
-/** Innsigelsen byggherren må ta stilling til for hver kravpost (VS-U137 punkt 5). */
-export const uavklarteForPostene = <T extends TidligereInnsigelse>(
-  innsigelsene: readonly T[]
-): Map<string, T> =>
-  new Map(innsigelsene.filter((x) => x.iTideBetyr === 'gjelder_ikke').map((x) => [x.gjelder, x]));

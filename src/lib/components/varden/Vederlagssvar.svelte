@@ -40,7 +40,7 @@
   import Tekstomraade from './Tekstomraade.svelte';
   import Varseldatoer from './Varseldatoer.svelte';
   import Varselspoersmaal from './Varselspoersmaal.svelte';
-  import { innsigelsenSomHindrer, uavklarteForPostene } from '#lib/kjernesak/innsigelser.ts';
+  import { innsigelsenSomHindrer } from '#lib/kjernesak/innsigelser.ts';
   import {
     innsigelsenSomGisOpp,
     innsigelseneISkjemaet,
@@ -131,7 +131,6 @@
   const krav = $derived(u.spor.vederlag.gjeldendeKrav!);
   const endret = $derived(endretSidenSvaret(u, 'vederlag', valg, krav));
   const innsigelseneVist = $derived(innsigelseneISkjemaet(u, 'vederlag'));
-  const uavklarte = $derived(uavklarteForPostene(innsigelseneVist));
   const poster = $derived(kravposterI(krav));
   const flere = $derived(poster.length > 1);
   const navnet = (p: Kravpost) => (flere ? p.betegnelse : undefined);
@@ -257,31 +256,29 @@
   const nyeStandpunkter = $derived(nyttSvar ? standpunktene(nyttSvar, etter!) : []);
   const postenFor = (s: Standpunkt) =>
     'gjelder' in s && s.gjelder !== undefined ? poster.find((p) => p.id === s.gjelder) : undefined;
-  /** VS-U146 punkt 12: svaret sier at innsigelsen for en annen kravpost ikke gjelder denne. */
-  const gjelderIkke = (post: Kravpost): string | null => {
-    const x = uavklarte.get(post.id);
-    return x ? gjelderIkkeTekst(brevet(u, x.dokument)!, post.betegnelse) : null;
-  };
-  /** Linjen når svaret frafaller innsigelsen fra et tidligere brev (VS-U146 punkt 12). */
-  const frafallet = (
+  /** VS-U146 punkt 12. For én post kan svaret avgrense én innsigelse og frafalle en annen. */
+  const virkningenAvITide = (
     hjemmel: '34.1.2' | Kravpostvarsel['hjemmel'],
     p?: Kravpost
   ): string | null => {
-    const x = innsigelsenSomGisOpp(true, tidligere(hjemmel, p));
-    return (
-      x &&
-      oppgivelsestekst(hjemmel, x.omtale?.brev ?? x.brev, true, p && navnet(p), x.omtale?.mener)
-    );
+    const tekst = tidligere(hjemmel, p).flatMap((x) => {
+      if (x.iTideBetyr === 'gjelder_ikke' && p) return [gjelderIkkeTekst(x.brev, p.betegnelse)];
+      if (x.iTideBetyr !== 'gir_opp') return [];
+      return [
+        oppgivelsestekst(hjemmel, x.omtale?.brev ?? x.brev, true, p && navnet(p), x.omtale?.mener),
+      ];
+    });
+    return tekst.join('. ') || null;
   };
   const standpunktteksten = (s: Standpunkt): string => {
     const post = postenFor(s);
     if (s.art === 'rettidighet' && s.iTide) {
-      const frafalt = !post
-        ? frafallet('34.1.2')
+      const virkning = !post
+        ? virkningenAvITide('34.1.2')
         : s.hjemmel === '34.1.3' || s.hjemmel === '34.3.3' || s.hjemmel === '34.4'
-          ? ((s.hjemmel === '34.1.3' ? null : gjelderIkke(post)) ?? frafallet(s.hjemmel, post))
+          ? virkningenAvITide(s.hjemmel, post)
           : null;
-      if (frafalt) return frafalt;
+      if (virkning) return virkning;
     }
     const krevd = s.art === 'beloep' && post ? krevdI(post) : undefined;
     return standpunkttekst(s, true, krevd, post && navnet(post));
@@ -324,13 +321,16 @@
   // Leselinjen for en lukket kravpost: standpunktene slik kjernen skriver dem, eller valgene
   // til svaret er fullstendig.
   const leselinje = (p: Kravpost): Leselinje[] => {
+    const hjemmel = hjemmelenVedFormen(p);
+    const ved = tidligere(hjemmel, p);
     const fra = leselinjeneMedVilkaar(
       nyeStandpunkter,
       p,
       VEDERLAGET.lagetVilkaar,
-      innsigelsenSomHindrer(tidligere(hjemmelenVedFormen(p), p))?.omtale?.mener ??
-        varseletFoer(u, p)?.iTide === false,
-      gjelderIkke(p)
+      innsigelsenSomGisOpp(true, ved)?.omtale?.mener ?? varseletFoer(u, p)?.iTide === false,
+      hjemmel && ved.some((x) => x.iTideBetyr === 'gjelder_ikke')
+        ? virkningenAvITide(hjemmel, p)
+        : null
     );
     if (fra.length) return fra;
     const v = postvalget(valg, p.betegnelse);
@@ -461,7 +461,7 @@
   );
   const varsellinje = $derived(
     valg.omVarselet === 'ingen' || (valg.omVarselet === null && !varseletVentes)
-      ? (frafallet('34.1.2') ??
+      ? (virkningenAvITide('34.1.2') ??
           (valg.omVarselet && FORHOLDSSVAR.varselSvar(false)[valg.omVarselet]))
       : valg.omVarselet && FORHOLDSSVAR.varselSvar(false)[valg.omVarselet]
   );
