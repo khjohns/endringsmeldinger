@@ -21199,6 +21199,7 @@ valgt = "Godkjenner"
 svar = '''
 Oppdragsgiver 27.12, ordrett: «Godkjenner.» ([8117555631](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8117555631)).'''
 forhold = [
+  { art = "presiserer", vedtak = "vs-u163" },
   { art = "endrer", vedtak = "vs-u165" },
 ]
 folge = '''
@@ -40210,7 +40211,7 @@ forhold = [
   { art = "presiserer", vedtak = "gfk-u50" },
 ]
 folge = '''
-Gjelder svar på varselet etter punkt 34.1.2 og 33.4, og på krav som bygger på dem. Datoen pålegget ble mottatt, stopper bare svaret på forholdet. Presiserer GFK-U50. Svar 1 står ved lag etter [8145555815](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8145555815).'''
+Gjelder svar på varselet etter punkt 34.1.2 og 33.4, og på krav som bygger på dem. En ren retting av datoen pålegget ble mottatt, stopper bare svaret på forholdet. Erstatter mottaksdatoen en kunnskapsdato som varselet vurderes mot, gjelder GFK-U53 punkt 2. Presiserer GFK-U50. Svar 1 står ved lag etter [8145555815](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8145555815).'''
 
 [[gruppe.vedtak.alternativ]]
 navn = "Ja"
@@ -50843,6 +50844,8 @@ valgt = "Godkjenner"
 svar = '''
 Oppdragsgiver 27.12, ordrett: «Godkjenner.» ([8117555631](https://github.com/khjohns/endringsmeldinger/issues/3631#issuecomment-8117555631)).'''
 forhold = [
+  { art = "presiserer", vedtak = "lv-u107" },
+  { art = "presiserer", vedtak = "lv-u108" },
   { art = "endrer", vedtak = "lv-u97" },
   { art = "bygger på", vedtak = "ov-u155" },
 ]
