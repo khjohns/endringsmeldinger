@@ -1,0 +1,19 @@
+name: Maskinprøve (midlertidig)
+
+on:
+  push:
+    branches: [claude/sleepy-hamilton-qam1pq]
+
+permissions: {}
+
+jobs:
+  prove:
+    name: ${{ matrix.maskin }}
+    runs-on: ${{ matrix.maskin }}
+    timeout-minutes: 2
+    strategy:
+      fail-fast: false
+      matrix:
+        maskin: [ubuntu-latest, ubuntu-24.04, ubuntu-24.04-arm, windows-latest]
+    steps:
+      - run: echo "Fikk maskin"
