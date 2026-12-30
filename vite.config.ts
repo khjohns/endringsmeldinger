@@ -7,6 +7,13 @@ import type { Connect, Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { tilTsServeren } from './server/ruting.ts';
 
+// Begge prøvene fordeler forløpene på tre arbeidere. Kjør én fil om gangen etter de andre
+// prøvene, ellers konkurrerer seks arbeidere om de samme prosessorene (#3638).
+const PARALLELLE_FORLOEP = {
+  'node-v8': 'kjerne/tester/motmodellen-v8.test.ts',
+  'node-journalformer': 'kjerne/tester/journalsettformene.test.ts',
+};
+
 const TS_PREFIKS = '/__ts-serveren';
 
 /**
@@ -110,6 +117,7 @@ export default defineConfig({
           name: 'node',
           include: [
             'kjerne/**/*.test.ts',
+            ...Object.values(PARALLELLE_FORLOEP).map((fil) => '!' + fil),
             'sprakprove/**/*.test.ts',
             '.claude/hooks/*.test.ts',
             '.claude/skills/*/*.test.ts',
@@ -117,6 +125,10 @@ export default defineConfig({
           ],
         },
       },
+      ...Object.entries(PARALLELLE_FORLOEP).map(([name, fil], i) => ({
+        extends: true as const,
+        test: { name, include: [fil], sequence: { groupOrder: i + 1 } },
+      })),
       {
         extends: true,
         test: {
