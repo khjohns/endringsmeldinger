@@ -629,15 +629,10 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F67',
     feilklasse:
-      'en kravversjon etter at avslaget på forholdet er godtatt, gjør saken ikke forstått, som før OV-U144 (#3324)',
+      'et krav eller svar fra en annen skriver kan åpne en avsluttet sak (VS-U146 punkt 20)',
     fil: `${K}/utledning/striden.ts`,
-    endringer: [
-      [
-        '  if (l) return `en kravversjon etter at ${l}`;\n',
-        "  if (l) return `en kravversjon etter at ${l}`;\n  if (u.forholdAvvist) return 'en kravversjon etter at avslaget er godtatt';\n",
-      ],
-    ],
-    mal: ['F-MM-U326h'],
+    endringer: [['    : avsluttetAvTe(u)', '    : false']],
+    mal: ['F-MM-U326h', 'F-MM-U326a'],
   },
   {
     id: 'F68',

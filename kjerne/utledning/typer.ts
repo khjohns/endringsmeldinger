@@ -258,7 +258,7 @@ export interface Utledning {
   /**
    * HF-U35 punkt 9, HF-U37: TE har godtatt byggherrens avslag på forholdet, også subsidiært til en
    * påberopt preklusjon, og det er byggherrens siste svar. Saken er da avsluttet (VS-U146
-   * punkt 20), unntatt når noe sendt etter aksepten står (`avsluttetAvTe`).
+   * punkt 20, `avsluttetAvTe`).
    */
   forholdAvvist: boolean;
   /**

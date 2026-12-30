@@ -3301,7 +3301,7 @@
         "KA-35"
       ],
       "start": "krav_irreg",
-      "forslag": "OV-U146 punkt 2 (#326, #3324): en godkjenning av forholdet etter et godtatt avslag åpner saken igjen, også i en rad fra en annen skriver",
+      "forslag": "VS-U146 punkt 20 og MM-U43 punkt 6. Når avslaget på forholdet er godtatt, gjør en ny godkjenning av forholdet fra en annen skriver saken ikke forstått",
       "forventningsgrunnlag": "avklart_tolkning",
       "steg": [
         {
@@ -3349,13 +3349,12 @@
           "rolle": "mal",
           "kilde": [
             "MM-U43",
-            "OV-U146"
+            "VS-U146",
+            "OV-U151"
           ],
           "forventet": {
-            "forstaatt": true,
-            "forhold_avvist": false,
-            "gjeldende_svar.forhold": "S-g2",
-            "kan_inngaa_i_eo": true
+            "forstaatt": false,
+            "endringsordre": "nei"
           }
         }
       ]
@@ -3604,7 +3603,7 @@
         "KA-35"
       ],
       "start": "krav_irreg",
-      "forslag": "OV-U144 punkt 1 og MM-U43 punkt 6: et krav fra en annen skriver etter at TE har godtatt avslaget på forholdet, er forstått og står, fordi bare en endringsordre sperrer",
+      "forslag": "VS-U146 punkt 20 og MM-U43 punkt 6. Når avslaget på forholdet er godtatt, gjør et nytt vederlagskrav fra en annen skriver saken ikke forstått",
       "forventningsgrunnlag": "avklart_tolkning",
       "steg": [
         {
@@ -3656,11 +3655,12 @@
           "rolle": "mal",
           "kilde": [
             "MM-U43",
-            "OV-U144"
+            "VS-U146",
+            "OV-U151"
           ],
           "forventet": {
-            "forstaatt": true,
-            "gjeldende_krav.vederlag": "K-v2"
+            "forstaatt": false,
+            "endringsordre": "nei"
           }
         }
       ]

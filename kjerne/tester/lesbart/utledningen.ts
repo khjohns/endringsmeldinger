@@ -2424,15 +2424,20 @@ export const UTLEDNINGEN: Lesbar[] = [
   [UTFALLET_I_KRAVSPORET, 'predikat', 'art', [UTFALLET_I_KRAVSPORET]],
   [UTFALLET_I_KRAVSPORET, 'relasjon', 'gjelder', [UTFALLET_I_KRAVSPORET]],
   ['utledning/oppgjoeret.ts', 'predikat', 'dageneSomStaar', [AVSLAATTE_DAGER]],
-  ['utledning/predikater.ts', 'predikat', 'avsluttetAvTe', [KRAVENDRINGEN]],
+  [
+    'utledning/predikater.ts',
+    'predikat',
+    'avsluttetAvTe',
+    [KRAVENDRINGEN, 'utledning/striden.ts:sperret'],
+  ],
   [
     'utledning/typer.ts:Element',
     'relasjon',
     'hendelse',
     [
       'utledning/foresporsler.ts:vedFristkravet.foer',
-      'utledning/innsigelser.ts:innsigelseneFraFoer.motBrevet',
-      'utledning/innsigelser.ts:innsigelseneFraFoer.vist',
+      'utledning/innsigelser.ts:tidligereInnsigelser.motBrevet',
+      'utledning/innsigelser.ts:tidligereInnsigelser.vist',
     ],
   ],
   [

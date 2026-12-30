@@ -5,17 +5,18 @@ import { fristvarseletsHjemmel } from '../spor/frist/format.ts';
 import { varseletForSeg, varslerEtter336 } from './varslene.ts';
 import type { Dokument, Krav, Svar, Utsagn as Utsagnet } from '../typer.ts';
 import { akseptenStrider } from './aksepten.ts';
+import { avsluttetAvTe } from './predikater.ts';
 import { kontrollerI } from './kontroller.ts';
 import type { Utledning } from './typer.ts';
 
-/** Utsagnene som kan endre utfallet (KA-U11). */
-const ENDRER_UTFALLET = new Set<string>(['aksept', 'trekk', 'varsel']);
-
-/** Utsagnene som viser til varslene en påberopelse eller et vederlagskrav bygger på, og prøves mot dem
- * (`avvikIVarslene`, `avvikIVederlagsvarslene`). */
-const GJELDER_VARSLENE = new Set<string>([
+/** VS-U146 punkt 7 og 20. I en avsluttet eller stengt sak er det fremdeles mulig å rette en dato. */
+const KREVER_AAPEN_SAK = new Set<string>([
+  'aksept',
+  'trekk',
+  'varsel',
+  'foresporsel',
+  'foresporselssvar',
   'bytte_av_varsel',
-  'retting_av_varseldato',
   'viser_til_varsel',
 ]);
 
@@ -26,11 +27,11 @@ const GJELDER_VARSLENE = new Set<string>([
 export const kanStride = (d: Dokument): boolean =>
   d.krav.length > 0 ||
   d.svar.length > 0 ||
-  d.utsagn.some((x) => ENDRER_UTFALLET.has(x.art) || GJELDER_VARSLENE.has(x.art));
+  d.utsagn.some((x) => KREVER_AAPEN_SAK.has(x.art) || x.art === 'retting_av_varseldato');
 
 /**
  * MM-U43 punkt 6: grunnene til at brevet ikke kan forstås i samsvar med journalen før det: noe som
- * endrer utfallet når saken inngår i en sendt endringsordre (OV-U144 punkt 1), et svar på et krav som er
+ * krever en åpen sak etter at saken er stengt eller avsluttet (VS-U146 punkt 20), et svar på et krav som er
  * falt bort, eller en aksept av det, og en aksept av et frafall (GR-U9) eller av et svar partene er
  * enige om (GR-U8). Kontrollen gjelder ikke vilkårene for å sende, så en strengere forutsetning senere
  * gjør ikke et eldre brev uforstått.
@@ -45,7 +46,9 @@ export const strid = (d: Dokument, u: Utledning): string[] =>
 const sperret = (u: Utledning): string | null =>
   u.inngaarIEndringsordre
     ? 'saken inngår i en endringsordre byggherren har sendt (EO-U49 punkt 12)'
-    : null;
+    : avsluttetAvTe(u)
+      ? 'totalentreprenøren har avsluttet saken (VS-U146 punkt 20)'
+      : null;
 
 function kravetStrider(k: Krav, u: Utledning): string | null {
   const l = sperret(u);
@@ -76,9 +79,7 @@ function svaretStrider(s: Svar, u: Utledning): string | null {
 }
 
 function utsagnetStrider(x: Utsagnet, u: Utledning): string | null {
-  // VS-U146 punkt 7: en stengt sak tar ikke imot et bytte (EO-U49 punkt 12), men en rettet dato.
-  if (!ENDRER_UTFALLET.has(x.art) && x.art !== 'bytte_av_varsel' && x.art !== 'viser_til_varsel')
-    return null;
+  if (!KREVER_AAPEN_SAK.has(x.art)) return null;
   const l = sperret(u);
   if (l) return `${x.art} etter at ${l}`;
   return x.art === 'aksept' ? akseptenStrider(u.svar[x.gjelder]?.svar, x.gjelder, u) : null;
