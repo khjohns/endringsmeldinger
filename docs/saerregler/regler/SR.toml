@@ -565,16 +565,17 @@ dekker = ["M:S118"]
 id = "SR-53"
 regel = "Fullmakten regnes per spor. Et spor som besvares i brevet, har verdien i svaret. Et spor som ikke besvares, teller med totalentreprenørens krav, men bare når brevet godkjenner forholdet. Kravet teller da fullt ut, også når byggherren har svart på det i et tidligere brev. Har kravet en post uten fast beløp, er verdien ukjent."
 sted = ["server/fullmakt.ts:fullmaktsverdi", "server/fullmakt.ts:kravverdi"]
-belegg = ["GFK-U29 punkt 2", "GFK-U40", "GFK-U41"]
+belegg = ["GFK-U29 punkt 2", "GFK-U40", "GFK-U41", "VS-U163 punkt 2"]
 tester = [
   "server/tester/fullmakt.test.ts: godkjent forhold uten svar på kravsporene har verdien i TEs krav, hverdagene ganget med satsen",
   "server/tester/fullmakt.test.ts: svar bare på vederlag tar ikke med fristkravet",
+  "server/tester/fullmaktFristvarsel.test.ts",
 ]
 utfall = "med videre"
-grunn = "Verken feilkode eller feilinnføring for de andre leddene enn kravet uten fast beløp."
+grunn = "Svarer byggherren bare på et senere varsel etter 33.4 i fristsporet, er fristkravet fortsatt ubesvart. Svaret på varselet har ukjent verdi. Hvis brevet godkjenner forholdet, teller dagene i kravet likevel med i minsteverdien."
 dekning = "utenfor kjernen"
 tema = ["fullmakt", "godkjenning"]
-dekker = ["M:S818f"]
+dekker = ["M:S818f", "M:S3638a"]
 
 [[regel]]
 id = "SR-54"

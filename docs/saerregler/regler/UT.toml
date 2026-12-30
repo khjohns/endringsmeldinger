@@ -706,10 +706,11 @@ dekker = ["M:F2012h"]
 
 [[regel]]
 id = "UT-60"
-regel = "Hvert spor har høyst én betegnelse: den første som passer av trukket, spesifisert krav etterspurt, venter på svar, pålegg frafalt, enige, byggherren har svart, varslet og ingen varsel eller krav. Ved siden av den kan sporet ha flere merker samtidig, for eksempel at det venter på svar, at sammenfallet er betinget eller uten virkning, at svaret er subsidiært, og at det ble godtatt etter akseptfristen."
+regel = "Hvert spor har høyst én betegnelse. I sakslisten vises «Falt bort» når kravet faller bort med forholdet. Ellers brukes den første som passer av trukket, spesifisert krav etterspurt, venter på svar, pålegg frafalt, enige, byggherren har svart, varslet og ingen varsel eller krav. Ved siden av den kan sporet ha flere merker samtidig, for eksempel at det venter på svar, at sammenfallet er betinget eller uten virkning, at svaret er subsidiært, og at det ble godtatt etter akseptfristen."
 sted = [
   "kjerne/utledning/visning.ts:BETEGNELSER",
   "kjerne/utledning/visning.ts:betegnelse",
+  "kjerne/utledning/visning.ts:foreligger",
   "kjerne/utledning/visning.ts:etiketter",
 ]
 belegg = ["MM-U30", "OV-U125", "GR-U7", "HF-U23", "MM-U78"]
@@ -719,7 +720,9 @@ grunn = "Merket om at løsningen vurderte svaret ved registreringen, faller (OV-
 dekning = "mangler"
 i_det_nye = "Status og visning: Betegnelsene for sporene er ikke med."
 tema = ["rapporten, sakslisten og visningen"]
-dekker = ["M:F687"]
+proeves = ["bortfall", "rekkefølge og merker"]
+bygget = { bortfall = ["kjerne/tester/bortfallet.test.ts: sakslisten merker begge kravene som falt bort først når saken avsluttes (MM-U78)"] }
+dekker = ["M:F687", "M:F3638b"]
 
 [[regel]]
 id = "UT-61"
