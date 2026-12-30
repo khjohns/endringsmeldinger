@@ -144,6 +144,10 @@ på kilden, men har ingen kontroller ennå.
 | [GFK-U47](../../plans/vedtak.md#gfk-u47) | — | — | BF-56 |
 | [GFK-U48](../../plans/vedtak.md#gfk-u48) | — | — | BF-56 |
 | [GFK-U49](../../plans/vedtak.md#gfk-u49) | — | — | BF-56 |
+| [GFK-U51](../../plans/vedtak.md#gfk-u51) | — | — | BF-56 |
+| [GFK-U52](../../plans/vedtak.md#gfk-u52) | — | — | BF-56 |
+| [GFK-U53](../../plans/vedtak.md#gfk-u53) | — | — | BF-56 |
+| [GFK-U54](../../plans/vedtak.md#gfk-u54) | — | — | BF-56 |
 | [GR-U1](../../plans/vedtak.md#gr-u1) | — | BF-08 bh-har-mottatt-paaberopelsen, BF-08 te-har-mottatt-svaret | — |
 | [GR-U7](../../plans/vedtak.md#gr-u7) | BF-01 forholdet-er-godkjent, BF-01 bh-har-mottatt-vederlagskravet, BF-01 te-har-mottatt-svaret, BF-01 te-har-godtatt-svaret, BF-04 forholdet-er-avslaatt, BF-04 bh-har-mottatt-vederlagskravet, BF-04 te-har-mottatt-svaret, BF-08 te-har-mottatt-svaret, BF-44 bh-har-mottatt-kravet, BF-44 te-har-mottatt-svaret, BF-45 bh-har-mottatt-kravet, BF-45 te-har-mottatt-svaret, BF-46 bh-har-mottatt-aksepten | BF-01 forholdet-er-godkjent, BF-01 bh-har-mottatt-vederlagskravet, BF-04 forholdet-er-avslaatt, BF-08 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret | BF-01V, BF-14 |
 | [GR-U8](../../plans/vedtak.md#gr-u8) | — | BF-44 te-har-mottatt-svaret | — |
@@ -311,13 +315,14 @@ på kilden, men har ingen kontroller ennå.
 | [LV-U95](../../plans/vedtak.md#lv-u95) | — | BF-03 te-har-mottatt-svaret | BF-02B, BF-07, BF-14 |
 | [LV-U105](../../plans/vedtak.md#lv-u105) | — | — | BF-54 |
 | [LV-U106](../../plans/vedtak.md#lv-u106) | — | — | BF-54 |
-| [LV-U107](../../plans/vedtak.md#lv-u107) | — | BF-44 te-har-mottatt-svaret | BF-55 |
+| [LV-U107](../../plans/vedtak.md#lv-u107) | — | BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret | BF-55 |
 | [LV-U108](../../plans/vedtak.md#lv-u108) | — | BF-44 te-har-mottatt-svaret | — |
 | [LV-U109](../../plans/vedtak.md#lv-u109) | — | — | BF-14 |
 | [LV-U110](../../plans/vedtak.md#lv-u110) | — | — | BF-58 |
 | [LV-U113](../../plans/vedtak.md#lv-u113) | — | — | BF-54 |
 | [LV-U114](../../plans/vedtak.md#lv-u114) | — | — | BF-54 |
 | [LV-U115](../../plans/vedtak.md#lv-u115) | — | — | BF-54 |
+| [LV-U122](../../plans/vedtak.md#lv-u122) | — | BF-44 te-har-mottatt-svaret | BF-14 |
 | [MM-U1](../../plans/vedtak.md#mm-u1) | — | — | BF-20 |
 | [MM-U2](../../plans/vedtak.md#mm-u2) | BF-49 te-aapner-traaden | BF-49 te-aapner-traaden | — |
 | [MM-U9](../../plans/vedtak.md#mm-u9) | BF-01 te-har-mottatt-svaret, BF-04 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret | BF-08 bh-har-mottatt-paaberopelsen | BF-01V, BF-07 |
@@ -522,3 +527,4 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U164](../../plans/vedtak.md#vs-u164) | BF-01 te-har-mottatt-svaret, BF-04 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret, BF-48C bh-har-svart-paa-kravet, BF-52 te-har-mottatt-svaret | BF-48C bh-har-svart-paa-kravet | — |
 | [VS-U165](../../plans/vedtak.md#vs-u165) | BF-01 te-har-mottatt-svaret, BF-01 te-har-godtatt-svaret, BF-04 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret | BF-44 te-har-mottatt-svaret | — |
 | [VS-U167](../../plans/vedtak.md#vs-u167) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
+| [VS-U169](../../plans/vedtak.md#vs-u169) | — | BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret | BF-14 |

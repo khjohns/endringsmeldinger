@@ -236,9 +236,9 @@ sted = [
   "kjerne/spor/forhold/kommando.ts:STANDPUNKTER_I_FORHOLDET",
   "kjerne/spor/forhold/utledning.ts:varseletForForholdssvaret",
 ]
-belegg = ["VS-U146 punkt 9, 11 og 12", "VS-U166"]
+belegg = ["VS-U146 punkt 9, 11 og 12", "VS-U166", "VS-U170"]
 utfall = "med videre"
-endring = "Svaret gjelder varselet eller varslene påberopelsen viser til, samlet (VS-U166). Viser den ikke til noe, er den første påberopelsen selv varselet, og senere versjoner kan vise til det (VS-U146 punkt 9)."
+endring = "Svaret gjelder varselet eller varslene påberopelsen viser til, samlet (VS-U166). Viser den ikke til noe, er den første påberopelsen selv varselet, og senere versjoner kan vise til det (VS-U146 punkt 9). Ligger det allerede et dokument med varsel etter punkt 32.2 i saken, må den første påberopelsen angi valget (VS-U170)."
 dekning = "modellen"
 i_det_nye = "Tilfeller.mot med Paaberopelse.varsler. Brevet selv kan være varselet (datoeneKanStemme)."
 dekker = [
