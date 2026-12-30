@@ -316,8 +316,18 @@ describe('Et brev kan vise til et dokument (OV-U150 punkt 3 og 6)', () => {
   it('innlegget fra totalentreprenøren viser til byggherrens e-post', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
-    const rad = s.send('TE', { ...INNLEGGET, gjelder: s.send('BH', eposten).event_id });
+    const lagtTil = s.send('BH', eposten);
+    expect(lagtTil.tidsstempel.slice(0, 10)).toBe('2026-10-03');
+    const rad = s.send('TE', { ...INNLEGGET, gjelder: lagtTil.event_id });
     expect(laast(rad).join('\n')).toContain('byggherrens e-post av 2. oktober 2026');
+  });
+
+  it('innlegget omtaler et notat fra byggherren som et dokument (LV-U42)', () => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    const notat = s.send('BH', { ...eposten, korrespondansetype: 'notat' });
+    const rad = s.send('TE', { ...INNLEGGET, gjelder: notat.event_id });
+    expect(laast(rad).join('\n')).toContain('byggherrens dokument av 2. oktober 2026');
   });
 });
 

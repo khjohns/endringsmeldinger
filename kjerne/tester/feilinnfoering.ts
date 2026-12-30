@@ -10252,7 +10252,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'et dokument omtales med feil type (LV-U42)',
     fil: `${K}/frosset/ordlyd.ts`,
     endringer: [["e_post: { ubestemt: 'e-post',", "e_post: { ubestemt: 'brev',"]],
-    mal: ['en registrert korrespondanse fra byggherren omtales med typen og datoen den ble sendt'],
+    mal: ['innlegget fra totalentreprenøren viser til byggherrens e-post'],
   },
   {
     id: 'F694',
@@ -10260,7 +10260,7 @@ const MUTASJONER: Mutasjon[] = [
       'et notat eller annet dokument omtales som et notat, også når det er et annet dokument (LV-U42)',
     fil: `${K}/frosset/ordlyd.ts`,
     endringer: [["notat: { ubestemt: 'dokument',", "notat: { ubestemt: 'notat',"]],
-    mal: ['et notat eller annet dokument omtales som et dokument (LV-U42)'],
+    mal: ['innlegget omtaler et notat fra byggherren som et dokument (LV-U42)'],
   },
   {
     id: 'F444',
@@ -10296,7 +10296,7 @@ const MUTASJONER: Mutasjon[] = [
         'omtalenAvDokumentet({ ...lagtTil, sendt: lagtTil.registrert.slice(0, 10) })',
       ],
     ],
-    mal: ['en registrert korrespondanse fra byggherren omtales med typen og datoen den ble sendt'],
+    mal: ['innlegget fra totalentreprenøren viser til byggherrens e-post'],
   },
   {
     id: 'F2011g',
