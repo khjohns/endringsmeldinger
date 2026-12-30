@@ -462,16 +462,24 @@ describe('vedlegg til den nye versjonen av påberopelsen (BF-10, #1653)', () => 
     fireEvent.change(screen.getByLabelText(/^Vedlegg/, { selector: 'input' }), {
       target: { files: navn.map((n) => new File(['%PDF-1.4'], n, { type: 'application/pdf' })) },
     });
+  const skjema = () => within(screen.getByRole('form'));
   const lastOpp = async (navn: string) => {
     await velgFil(navn);
-    await screen.findByRole('button', { name: `Fjern ${navn}` });
+    // Vent på filnavnet i utkastet før vi slår opp knappen (#3638).
+    const utkast = skjema();
+    await utkast.findByText(navn);
+    utkast.getByRole('button', { name: `Fjern ${navn}` });
   };
   const seBrevet = () =>
-    fireEvent.click(screen.getByRole('button', { name: 'Se brevet før sending' }));
+    fireEvent.click(skjema().getByRole('button', { name: 'Se brevet før sending' }));
+  const send = async () => {
+    const sending = within(await screen.findByRole('region', { name: 'Sending' }));
+    await fireEvent.click(sending.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }));
+    await fireEvent.click(sending.getByRole('button', { name: 'Send til byggherren' }));
+    await screen.findByText(/Brevet er sendt til byggherren/);
+  };
   const forkast = async () => {
-    await fireEvent.click(
-      within(screen.getByRole('form')).getByRole('button', { name: 'Forkast utkast' })
-    );
+    await fireEvent.click(skjema().getByRole('button', { name: 'Forkast utkast' }));
     const dialogen = within(screen.getByRole('dialog', { name: 'Forkaste utkastet?' }));
     expect(
       dialogen.getByText('Begrunnelsen og vedleggene i utkastet slettes. Det kan ikke gjøres om.')
@@ -487,13 +495,9 @@ describe('vedlegg til den nye versjonen av påberopelsen (BF-10, #1653)', () => 
     const brevet = await screen.findByRole('article', { name: /^Påberopelse av/ });
     expect(brevet).toHaveTextContent('pålegget.pdf');
     await fireEvent.click(screen.getByRole('link', { name: /Tilbake til utkastet/ }));
-    expect(screen.getByRole('button', { name: 'Fjern pålegget.pdf' })).toBeTruthy();
+    expect(skjema().getByRole('button', { name: 'Fjern pålegget.pdf' })).toBeTruthy();
     await seBrevet();
-    await fireEvent.click(
-      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
-    );
-    await fireEvent.click(screen.getByRole('button', { name: 'Send til byggherren' }));
-    await screen.findByText(/Brevet er sendt til byggherren/);
+    await send();
     const dokumentene = () =>
       demosak
         .journal()
@@ -518,11 +522,8 @@ describe('vedlegg til den nye versjonen av påberopelsen (BF-10, #1653)', () => 
     await fireEvent.click(screen.getByRole('link', { name: /Tilbake til utkastet/ }));
     await lastOpp('tegning.pdf');
     await seBrevet();
-    await fireEvent.click(
-      await screen.findByRole('checkbox', { name: 'Jeg har kontrollert brevet' })
-    );
-    await fireEvent.click(screen.getByRole('button', { name: 'Send til byggherren' }));
-    await fireEvent.click(await screen.findByRole('button', { name: 'Tilbake til saken' }));
+    await send();
+    await fireEvent.click(screen.getByRole('button', { name: 'Tilbake til saken' }));
     await oppdater();
     expect(screen.getByText(/ De tidligere vedleggene står i brev 3 og brev 4\. /)).toBeTruthy();
     expect(slettVedlegg).not.toHaveBeenCalled();
@@ -535,7 +536,7 @@ describe('vedlegg til den nye versjonen av påberopelsen (BF-10, #1653)', () => 
     const [a, b, c] = await Promise.all(
       lastOppVedlegg.mock.results.map(async (r) => (await r.value).vedlegg_id)
     );
-    await fireEvent.click(screen.getByRole('button', { name: 'Fjern b.pdf' }));
+    await fireEvent.click(skjema().getByRole('button', { name: 'Fjern b.pdf' }));
     expect(slettVedlegg.mock.calls.map(([, id]) => id)).toEqual([b]);
     await forkast();
     expect(slettVedlegg.mock.calls.map(([, id]) => id)).toEqual([b, a, c]);
