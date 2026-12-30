@@ -1,4 +1,4 @@
 import { proevForholdet, proevVederlaget } from './motmodellen.ts';
 
-proevForholdet();
+proevForholdet('funnene.jsonl', 27);
 proevVederlaget(0);

@@ -32,6 +32,7 @@ import { avsluttetAvTe } from '../utledning/predikater.ts';
 import { KJERNE } from '../versjon.ts';
 import { FULLT, godta, svarVederlag } from './omleggingsforloep.ts';
 import { SOM_BREV } from './brevet.ts';
+import { parallelleForloep } from './parallelleForloep.ts';
 import {
   type Data,
   PAABEROPELSE,
@@ -93,6 +94,7 @@ interface Utfall {
 }
 /** Kjeden av det brevene sier om forholdet, og utfallet etter det siste, eller `null` når det avvises. */
 interface Kjede {
+  kilde: string;
   steg: OmForholdet[];
   utfall: Utfall | null;
 }
@@ -159,8 +161,8 @@ function kjedene(fil: string): Kjede[] {
         dato: datoenEtter(om, forrige.dato),
         brevene: fraTe ? [...forrige.brevene, brev.nr] : forrige.brevene,
       });
-    const ny = utenResten(alle);
     if (!om) continue;
+    const ny = utenResten(alle);
     const utfall = l.avvist
       ? null
       : {
@@ -171,7 +173,7 @@ function kjedene(fil: string): Kjede[] {
     const noekkel = JSON.stringify(ny, (felt, v: unknown) => (felt === 'nr' ? undefined : v));
     const kjent = unike.get(noekkel);
     if (kjent && JSON.stringify(kjent.utfall) !== JSON.stringify(utfall)) flertydige.add(noekkel);
-    unike.set(noekkel, { steg: ny, utfall });
+    unike.set(noekkel, { kilde: `${l.sett}/${l.nr}`, steg: ny, utfall });
   }
   for (const f of flertydige) unike.delete(f);
   return [...unike.values()];
@@ -307,7 +309,6 @@ function iPaaberopelsen(s: Sak, { brev, dokument }: Varslene, sted: Sted): strin
 }
 
 function kommandoen(s: Sak, om: OmForholdet, varslene: Varslene): ['TE' | 'BH', Data] {
-  const { forhold } = s.u().spor;
   if (typeof om !== 'string' && 'varselbrev' in om)
     return ['TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] }];
   if (om === 'trekker') return ['TE', { type: 'trekk', spor: 'forhold' }];
@@ -317,14 +318,15 @@ function kommandoen(s: Sak, om: OmForholdet, varslene: Varslene): ['TE' | 'BH', 
       {
         type: 'aksept',
         spor: 'forhold',
-        svar: forhold.sisteSvar?.id ?? 'ingen',
+        svar: s.u().spor.forhold.sisteSvar?.id ?? 'ingen',
         regelversjon: KJERNE.regler.versjon,
       },
     ];
   if ('paaberoper' in om) {
     const { grunn } = om.paaberoper;
     const [hovedkategori, underkategori] = KATEGORI[grunn]!;
-    const siste = forhold.gjeldendeKrav ? s.u().datoopplysninger.at(-1) : undefined;
+    const u = s.u();
+    const siste = u.spor.forhold.gjeldendeKrav ? u.datoopplysninger.at(-1) : undefined;
     // Uten et pålegg er det datoen totalentreprenøren ble klar over forholdet (VS-U146 punkt 17).
     const felt =
       siste?.felt ?? (grunn.startsWith('paalegg') ? 'paalegg_mottatt' : 'klar_over_forholdet');
@@ -369,6 +371,7 @@ function kommandoen(s: Sak, om: OmForholdet, varslene: Varslene): ['TE' | 'BH', 
   }
   if (!('ellers' in om) || kanIkkeUttrykkes(om))
     throw new Error(`Steget venter: ${JSON.stringify(om)}`);
+  const { forhold } = s.u().spor;
   const krav = forhold.gjeldendeKrav;
   const svaret = svar(
     'forhold',
@@ -442,20 +445,28 @@ function avviket({ steg, utfall }: Kjede): unknown {
   return JSON.stringify(naa) === JSON.stringify(utfall) ? null : naa;
 }
 
-export function proevForholdet() {
-  describe.each([
-    ['funnene.jsonl', 27],
-    ['forloepene.jsonl.gz', 1184],
-  ])('forholdet i %s', (fil, antall) => {
+export function proevForholdskjedene(kjeder: Kjede[]) {
+  return kjeder.map((kjede) => ({ kilde: kjede.kilde, avvik: avviket(kjede) }));
+}
+
+export function proevForholdet(fil: 'funnene.jsonl' | 'forloepene.jsonl.gz', antall: number) {
+  describe(`forholdet i ${fil}`, () => {
     const kjeder = kjedene(fil);
 
     it('har kjedene som prøves', () => expect(kjeder.length).toBe(antall));
 
-    it('gir utfallet i modellen i kjernen', () => {
-      const ulike = kjeder.flatMap((kjede) => {
-        const avvik = avviket(kjede);
-        return avvik === null ? [] : [{ ...kjede, avvik }];
-      });
+    it('gir utfallet i modellen i kjernen', async () => {
+      const svar =
+        fil === 'forloepene.jsonl.gz'
+          ? await parallelleForloep<ReturnType<typeof proevForholdskjedene>[number]>(
+              new URL('./forhold-arbeider.ts', import.meta.url),
+              kjeder
+            )
+          : proevForholdskjedene(kjeder);
+      expect(svar.map((s) => s.kilde)).toEqual(kjeder.map((k) => k.kilde));
+      const ulike = svar.flatMap(({ avvik }, i) =>
+        avvik === null ? [] : [{ ...kjeder[i], avvik }]
+      );
       expect(ulike).toEqual([]);
     }, 60_000);
   });

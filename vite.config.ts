@@ -7,11 +7,12 @@ import type { Connect, Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import { tilTsServeren } from './server/ruting.ts';
 
-// Begge prøvene fordeler forløpene på tre arbeidere. Kjør én fil om gangen etter de andre
-// prøvene, ellers konkurrerer seks arbeidere om de samme prosessorene (#3638).
+// Hver prøve fordeler forløpene på tre arbeidere. Kjør én fil om gangen etter de andre
+// prøvene, så de ikke konkurrerer om de samme prosessorene (#3638).
 const PARALLELLE_FORLOEP = {
   'node-v8': 'kjerne/tester/motmodellen-v8.test.ts',
   'node-journalformer': 'kjerne/tester/journalsettformene.test.ts',
+  'node-forhold': 'kjerne/tester/motmodellen-forhold.test.ts',
 };
 
 const TS_PREFIKS = '/__ts-serveren';

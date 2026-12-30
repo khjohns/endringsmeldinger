@@ -120,9 +120,10 @@ Testene mot SQL Server står for nesten all tiden i en hel kjøring (målingen s
 env -u KOE_SQLSERVER_TILKOBLING npx vitest run --project 'node*' --project frontend --reporter=agent
 ```
 
-Bruk `--project 'node*'` for `node`, `node-v8` og `node-journalformer`.
-Med `--project node` alene utelates V8 og prøven av journalformene. De to filene
-kjører etter de andre og én om gangen, fordi hver av dem fordeler forløpene på tre arbeidere (#3638).
+Bruk `--project 'node*'` for alle Node-prosjektene. Med `--project node` alene
+utelates V8, journalformene og de 1 184 forløpene om forholdet. Disse tre
+filene kjører én om gangen etter de andre. Hver av dem fordeler forløpene
+på tre arbeidere (#3638).
 
 Kommandoen dekker `kjerne/`, `sprakprove/` utenom lagringstestene, `verktoy/`, hookene og
 `src/` utenom komponentene. Er en komponent i `src/lib/components/` endret, legg til
