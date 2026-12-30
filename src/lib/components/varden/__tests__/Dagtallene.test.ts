@@ -266,28 +266,32 @@ it('33.6.2 alene beholder tallet ved bytte mellom manglende, sent og rettidig sv
   });
 });
 
-it('uten hindring avvises 4 ved tap og 0 godtas (RS-29 og RS-40)', async () => {
-  const { sendt } = await vis(krav());
+it('uten hindring faller 4 ved tap ut, og avslaget gir 0 dager (RS-29 og RS-40)', async () => {
+  const journal = krav();
+  const { sendt } = await vis(journal);
   await motVarsel();
-  await hindret('Nei');
+  await hindret();
   await spesifisert();
   await skriv(/^Godkjente dager/, '14');
   await knapp('Endre');
   await skriv(tap, '4');
-  await se();
-  expect(felt()).toHaveAttribute('aria-invalid', 'true');
+  expect(panel()).toContain('4 dager ved tap');
+  await hindret('Nei');
+  expect(felt()).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Endre' })).toBeNull();
+  expect(panel()).toContain('4 dager ved tap er ikke med');
   expect(sendt).toHaveLength(0);
-  await skriv(tap, '0');
-  expect(panel()).toContain('0 dager ved tap');
   await se();
   expect(sendt[0].kommando).toMatchObject({
     svar: [
       {
-        vurderinger: { frister: [{ dager: 14, hvis_tapt: 0 }] },
+        vurderinger: { vilkar_oppfylt: false, frister: [{ dager: 14 }] },
         resultat: { frister: [{ godkjent_dager: 0 }] },
       },
     ],
   });
+  expect(sendt[0].kommando).not.toHaveProperty('svar.0.vurderinger.frister.0.hvis_tapt');
+  expect(() => skrevet(journal, 'BH', sendt[0].kommando)).not.toThrow();
 });
 
 it('tomme felt ved tap gir 0. Ugyldige tall og 9 over 8 kan ikke sendes', async () => {

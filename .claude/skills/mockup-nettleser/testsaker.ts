@@ -596,10 +596,14 @@ export const TESTSAKER: Record<string, Testsak> = {
                 !/hvis|dersom|betinget|subsidiært/i.test(oversikt))
               throw new Error(`C1 ${steg}, ${part}: mangler de betingede dagene i oversikten: ${oversikt}`);
             const datoer = side.getByRole('region', { name: 'Varsler og datoer', exact: true });
-            if (steg === 'betinget') await datoer.waitFor(vent);
-            else {
-              // Et bortfalt krav vises historisk. Dets varsler er ikke lenger aktive.
-              await datoer.waitFor({ ...vent, state: 'hidden' });
+            // OV-U144 og VS-U163. Også det bortfalte kravet viser kilden fra kravbrevet.
+            await datoer.waitFor(vent);
+            if (!(await datoer.locator('details[open]').count()))
+              await datoer.locator('summary').click(vent);
+            const varsel = await tekst(datoer.getByRole('listitem'));
+            if (!/Varsel om fristforlengelse Gitt med kravet i brev 2$/i.test(varsel))
+              throw new Error(`C1 ${steg}: ${part} ser feil varsel i tidslinjen: ${varsel}`);
+            if (steg !== 'betinget') {
               await side.getByRole('note').filter({ hasText: /32\.2.*godtatt i brev 4.*falt bort/i }).first().waitFor(vent);
               if (await side.getByRole('button', { name: /^(Godta svaret|Velg forsering)/ }).count())
                 throw new Error(`C1 ${steg}: ${part} kan fortsatt bruke det bortfalte kravet`);

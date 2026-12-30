@@ -149,9 +149,17 @@ it('RS-40: uten hindring avvises fire ved tap, mens null ikke gir noen forlengel
       { dager: 5, gjelder_ikke: ['33.4', '33.6.1'] },
     ],
   };
+  const foer = structuredClone(s.journal);
   expect(
-    s.avvist('BH', { type: 'brev', svar: [svar('frist', s.krav('frist'), v, { frister: avslag })] })
-  ).toBe('UGYLDIG_VURDERING');
+    s.avvisning('BH', {
+      type: 'brev',
+      svar: [svar('frist', s.krav('frist'), v, { frister: avslag })],
+    })
+  ).toMatchObject({
+    regel: 'UGYLDIG_VURDERING',
+    melding: expect.stringMatching(/hvis_tapt.*0.*hindret/),
+  });
+  expect(s.journal).toEqual(foer);
   v.frister[0]!.hvis_tapt = 0;
   const rad = s.send('BH', {
     type: 'brev',

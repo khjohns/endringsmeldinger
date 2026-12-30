@@ -176,8 +176,8 @@ export interface FristenISakslisten {
   krav: { frister: Fristdager[] } | null;
   /**
    * `resultat` gjelder hele svaret, `antall_godkjent` er fristene som har fått alle dagene
-   * (`resultatForSvaret`), og `subsidiaert` sier om dagene forutsetter at forholdet gir grunnlag
-   * for kravet. Ingen regel leser disse feltene.
+   * (`resultatForSvaret`), og `subsidiaert` sier om minst én frist har et betinget svar.
+   * Vilkåret kan gjelde forholdet eller dagene for den enkelte fristen.
    */
   svar: {
     resultat: Fristresultat;
@@ -209,7 +209,7 @@ function resultatForSvaret(resultater: readonly Fristresultat[]): Fristresultat 
 
 /**
  * Byggherrens gjeldende svar på fristen: dagene og resultatet for hver frist, og om
- * svaret er subsidiært til forholdet, med resultatet for hele
+ * svaret har et subsidiært standpunkt, med resultatet for hele
  * svaret og hvor mange frister som har fått alle dagene.
  */
 function fristsvaretISakslisten(
@@ -224,14 +224,14 @@ function fristsvaretISakslisten(
     betegnelse: betegnelseFor(sist, rad.gjelder),
     resultat: rad.resultat,
     dager: rad.godkjent_dager,
-    subsidiaert: !!betingelse,
+    subsidiaert: !!betingelse || rad.subsidiaert_resultat !== undefined,
   }));
   if (!frister.length) return null;
   const resultater = frister.map((f) => f.resultat);
   return {
     resultat: resultatForSvaret(resultater),
     antall_godkjent: resultater.filter((r) => r === 'godkjent').length,
-    subsidiaert: !!betingelse,
+    subsidiaert: frister.some((f) => f.subsidiaert),
     frister,
   };
 }

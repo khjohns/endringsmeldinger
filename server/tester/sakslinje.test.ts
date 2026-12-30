@@ -265,9 +265,8 @@ describe('resultatet for hele fristsvaret i sakslisten (svar 2 A i #1745, HF-U7,
     ]);
   });
 
-  it('fristsvaret er subsidiært når bare én av to frister er subsidiær (MM-U9, OV-U32)', () => {
-    // Dagens regler gir alle dager-standpunktene samme lag, men utledningen leser laget
-    // for hvert standpunkt fra det frosne beslutningsgrunnlaget (MM-U9).
+  it('fristsvaret er subsidiært når bare én av to frister er subsidiær (VS-U165, OV-U32)', () => {
+    // BH gjør innsigelse etter 33.4 og unntar den ene fristen (VS-U165).
     const medBareEnSubsidiaer = (subsidiaerIndeks: 0 | 1): Sakslinje => {
       const sak = new Sak();
       sak.send('TE', PAABEROPELSE);
@@ -288,25 +287,13 @@ describe('resultatet for hele fristsvaret i sakslisten (svar 2 A i #1745, HF-U7,
           sak.svar('forhold', { resultat: 'godkjent', grunnlag_varslet_i_tide: true }),
           sak.svar('frist', {
             ...FRIST_I_ORDEN,
-            vilkar_oppfylt: false,
-            frister: [{ dager: 20 }, { dager: 10 }],
+            frist_varsel_ok: false,
+            frister: [20, 10].map((dager, i) =>
+              i === subsidiaerIndeks ? { dager } : { dager, gjelder_ikke: ['33.4'] }
+            ),
           }),
         ],
       });
-      const svarListe = sak.journal.at(-1)!.data.svar as Record<string, unknown>[];
-      const fristsvar = svarListe.find((s) => s.spor === 'frist')!;
-      const dager = (fristsvar.standpunkter as { id: string; art: string }[]).filter(
-        (p) => p.art === 'dager'
-      );
-      const prinsipalId = dager[1 - subsidiaerIndeks]!.id;
-      const grunnlag = fristsvar.beslutningsgrunnlag as {
-        virkninger: { standpunkt: string; lag: number }[];
-      };
-      const prinsipale = grunnlag.virkninger.filter((v) => v.standpunkt === prinsipalId);
-      expect(prinsipale, 'forutsetning: laget står for det prinsipale standpunktet').not.toEqual(
-        []
-      );
-      for (const v of prinsipale) v.lag = 1;
       return sak.linje();
     };
 
@@ -315,10 +302,16 @@ describe('resultatet for hele fristsvaret i sakslisten (svar 2 A i #1745, HF-U7,
       bareAndre.forstaatt,
       'forutsetning: journalen forstås med bare andre frist subsidiær'
     ).toBe(true);
-    expect(bareAndre.frist.svar).toMatchObject({ subsidiaert: true });
-    expect(bareAndre.frist.svar!.frister.map((f) => [f.betegnelse, f.subsidiaert])).toEqual([
-      ['Sluttfristen', false],
-      ['Delfristen', true],
+    expect(bareAndre.frist.svar).toMatchObject({
+      resultat: 'delvis_godkjent',
+      antall_godkjent: 1,
+      subsidiaert: true,
+    });
+    expect(
+      bareAndre.frist.svar!.frister.map((f) => [f.betegnelse, f.dager, f.subsidiaert])
+    ).toEqual([
+      ['Sluttfristen', 20, false],
+      ['Delfristen', 0, true],
     ]);
 
     const bareFoerste = medBareEnSubsidiaer(0);
@@ -326,10 +319,16 @@ describe('resultatet for hele fristsvaret i sakslisten (svar 2 A i #1745, HF-U7,
       bareFoerste.forstaatt,
       'forutsetning: journalen forstås med bare første frist subsidiær'
     ).toBe(true);
-    expect(bareFoerste.frist.svar).toMatchObject({ subsidiaert: true });
-    expect(bareFoerste.frist.svar!.frister.map((f) => [f.betegnelse, f.subsidiaert])).toEqual([
-      ['Sluttfristen', true],
-      ['Delfristen', false],
+    expect(bareFoerste.frist.svar).toMatchObject({
+      resultat: 'delvis_godkjent',
+      antall_godkjent: 1,
+      subsidiaert: true,
+    });
+    expect(
+      bareFoerste.frist.svar!.frister.map((f) => [f.betegnelse, f.dager, f.subsidiaert])
+    ).toEqual([
+      ['Sluttfristen', 0, true],
+      ['Delfristen', 10, false],
     ]);
   });
 });

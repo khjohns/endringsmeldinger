@@ -9,7 +9,7 @@ import { FRISTVARSLER, proevFristvarselet } from '../../kjerne/tester/fristvarse
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { partensTekster } from '../../kjerne/format/blanketten.ts';
-import { utledJournal } from '../../kjerne/kommandoer/skriving.ts';
+import { laastTekst, utledJournal } from '../../kjerne/kommandoer/skriving.ts';
 import type { Avsnitt, Journalrad } from '../../kjerne/typer.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
 import { kravposterI } from '../../kjerne/spor/vederlag/format.ts';
@@ -149,10 +149,21 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('forløp A–E gjennom testbasen', () => 
         },
         {
           regelversjon: KJERNE.regler.versjon,
-          linje:
-            'Byggherrens standpunkt: subsidiært fremdriften er hindret av forholdet (punkt 33.1), godkjent med 20 dager for frist Sluttfristen.',
+          godkjenner_hele_kravet: true,
         },
       ]);
+      const frist = u.svar[kravsvar[1].id as string];
+      expect(frist.forholdssvaret).toBe(forhold.id);
+      expect(u.spor.frist.subsidiaer).toEqual(['avslaatt']);
+      expect(frist.svar.utregning.frister).toMatchObject([
+        { resultat: 'godkjent', godkjent_dager: 20 },
+      ]);
+      const tekst = laastTekst(ny)!.join(' ').replace(/\s/g, ' ');
+      expect(tekst).toContain('Sluttfristen 20 dager På vilkårene i del 1: 20 dager');
+      expect(tekst).toContain(
+        'punkt 33.1 Byggherren legger til grunn at forholdet har hindret fremdriften.'
+      );
+      expect(tekst).toContain('Godkjent fristforlengelse 20 dager');
       // MM-U79, OV-U155 og VS-U146 punkt 15.
       const vederlag = u.svar[kravsvar[0].id as string];
       const [post] = kravposterI(u.spor.vederlag.gjeldendeKrav!);
