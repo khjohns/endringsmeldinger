@@ -5,9 +5,13 @@
 
 import { describe, expect, it } from 'vitest';
 import { handlingsnoekler } from '../kommandoer/avvisning.ts';
+import { tilbudte } from '../kommandoer/handlinger.ts';
+import { forhaandsvistBrev, vurder } from '../kommandoer/skriving.ts';
 import { lesJournal } from '../format/leser.ts';
+import { varseletFoerBrevet } from '../utledning/varslene.ts';
+import { brevtraaden, varsleneISporet } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
-import { KLAR_OVER, laast, PAABEROPELSE, sak, svar, tilbud, type Data } from './brevsak.ts';
+import { KLAR_OVER, laast, PAABEROPELSE, sak, svar, tekst, tilbud, type Data } from './brevsak.ts';
 
 const GRAVING = 'Graving ved kum 4';
 const FJERNVARME = 'Omlegging av fjernvarmerøret';
@@ -171,13 +175,110 @@ describe('arbeidet varselet gjelder (VS-U87 punkt 27, arbeidsvalg 1 26.11 i #240
   });
 });
 
-describe('varslene i brevet og sporene (beslutningsdelen i VS-U87, D-1–D-4 i BF-37)', () => {
-  it('et brev fra løsningen har ikke varsler i både vederlaget og fristforlengelsen (D-1)', () => {
+describe('varslene i brevet og sporene (VS-U127, VS-U146 punkt 8 og M5)', () => {
+  const vederlag = {
+    spor: 'vederlag',
+    hjemmel: '34.1.2',
+    setning:
+      'Totalentreprenøren varsler krav om justering av vederlaget etter NS 8407 punkt\u00a034.1.2.',
+  } as const;
+  const frist = {
+    spor: 'frist',
+    hjemmel: '33.4',
+    setning: 'Totalentreprenøren varsler krav om fristforlengelse etter NS 8407 punkt\u00a033.4.',
+  } as const;
+
+  it.each([
+    { a: vederlag, b: frist },
+    { a: frist, b: vederlag },
+  ])(
+    'ett brev med varsler i begge spor, først $a.hjemmel, får ett svar per varsel (#3638)',
+    ({ a, b }) => {
+      const s = paaberopt();
+      const foer = s.journal.length;
+      const rad = s.send('TE', sendVarsler({ hjemmel: a.hjemmel }, { hjemmel: b.hjemmel }));
+      expect(s.journal.slice(foer)).toEqual([rad]);
+      expect(rad).toMatchObject({
+        event_type: 'dokument_registrert',
+        sak_id: s.journal[0].sak_id,
+        aktor_rolle: 'TE',
+        data: { brevnummer: 2 },
+      });
+      const utsagn = rad.data.utsagn as Data[];
+      expect(utsagn).toEqual(
+        [a, b].map(({ hjemmel }) => ({ art: 'varsel', hjemmel, id: expect.any(String) }))
+      );
+      expect(utsagn[0].id).not.toBe(utsagn[1].id);
+      // BL-18: én felles overskrift, med hvert avsnitt knyttet til sitt utsagn.
+      expect(
+        tekst(rad)
+          .slice(1)
+          .map(({ gjelder, laast }) => [gjelder, laast])
+      ).toEqual([
+        [utsagn[0].id, `2 Varsler\n\n${a.setning}`],
+        [utsagn[1].id, b.setning],
+      ]);
+      const u = s.u();
+      expect(u.forstaatt).toBe(true);
+      expect(brevtraaden(u).get(rad.event_id)).toMatchObject([
+        { spor: 'vederlag', art: 'varsel' },
+        { spor: 'frist', art: 'varsel' },
+      ]);
+      for (const [i, { spor, hjemmel }] of [a, b].entries()) {
+        const id = utsagn[i].id as string;
+        expect(varseletFoerBrevet(u, hjemmel)).toBe(id);
+        expect(varsleneISporet(u, spor)).toEqual([
+          { id, hjemmel, dokument: rad.event_id, sendt: '2026-10-03' },
+        ]);
+        expect(tilbudte(s.u(), 'BH')).toContainEqual(
+          expect.objectContaining({ type: 'svare', spor, gjelder: id })
+        );
+        const svaret = s.send('BH', {
+          type: 'brev',
+          svar: [svar(spor, id, { varslet_i_tide: false }, {}, null)],
+        });
+        expect(s.u().spor[spor].svarPaaVarsler).toMatchObject([
+          { gjelder: id, dokument: svaret.event_id },
+        ]);
+      }
+    }
+  );
+
+  it('en kunnskapsdato etter brevdatoen stopper også fristvarselet (VS-U127, VS-U146)', () => {
     const s = paaberopt();
-    expect(
-      s.avvisning('TE', sendVarsler({ hjemmel: '34.1.2' }, { hjemmel: '33.4' }))?.melding
-    ).toContain('varslene i et brev fra løsningen står i ett spor');
-    expect(s.avvist('TE', sendVarsler({ hjemmel: '33.4' })), 'kontrollsak').toBeNull();
+    const foer = structuredClone(s.journal);
+    const brev = sendVarsler(
+      { hjemmel: '33.4' },
+      {
+        hjemmel: '34.1.3',
+        gjelder: GRAVING,
+        utgifter: 'produktivitet',
+        klar_over_utgiftene: '2026-10-02',
+      }
+    );
+    const vist = forhaandsvistBrev(s.visRad('TE', brev)!);
+    brev.varsler[1].klar_over_utgiftene = '2026-10-04';
+    const utfall = vurder({ ...brev, ...vist }, s.kontekst('TE'), s.journal, KJERNE, new Map());
+    expect(utfall).toMatchObject({ godtatt: false, avvisning: { regel: 'DATO_ETTER_BREVET' } });
+    expect(utfall).not.toHaveProperty('hendelser');
+    expect(s.journal).toEqual(foer);
+  });
+
+  it('ett ugyldig varsel avviser hele brevet uten hendelser (VS-U127)', () => {
+    const s = paaberopt();
+    const foer = structuredClone(s.journal);
+    const brev = sendVarsler({ hjemmel: '34.1.2' }, { hjemmel: '33.4' });
+    const rad = s.visRad('TE', brev);
+    expect(rad).not.toBeNull();
+    const vist = forhaandsvistBrev(rad!);
+    brev.varsler[1].arbeid = GRAVING;
+    const utfall = vurder({ ...brev, ...vist }, s.kontekst('TE'), s.journal, KJERNE, new Map());
+    expect(utfall).toMatchObject({
+      godtatt: false,
+      avvisning: { regel: 'UGYLDIG_FORM', melding: expect.stringContaining('$.varsler[1].arbeid') },
+    });
+    expect(utfall).not.toHaveProperty('hendelser');
+    expect(s.journal).toEqual(foer);
   });
 
   it('et lagret brev med ett varsel og punktet for varselet er ikke forstått, for kjernen skriver det uten punkt (MM-U2, U-6)', () => {

@@ -5457,21 +5457,25 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F1823b',
-    feilklasse:
-      'et brev fra løsningen har varsler i både vederlaget og fristforlengelsen (beslutningsdelen i VS-U87, #1823)',
+    feilklasse: 'brevet avvises når varslene gjelder begge spor (VS-U127, #3638)',
     fil: `${K}/kommandoer/kommando.ts`,
-    endringer: [['spor.size > 1)', 'spor.size > 2)']],
-    mal: ['et brev fra løsningen har ikke varsler i både vederlaget og fristforlengelsen'],
+    endringer: [
+      [
+        '  k.varsler.forEach((v, i) => {',
+        "  if (new Set(k.varsler.map((v) => VARSELSPOR[v.hjemmel])).size > 1) return ['Flere spor'];\n  k.varsler.forEach((v, i) => {",
+      ],
+    ],
+    mal: ['ett brev med varsler i begge spor'],
   },
   {
     id: 'F1823c',
     feilklasse:
       'delen med flere varsler i ett brev har navnet på bare det første varselet (BL-18, U-6 i BF-37, #1823)',
-    fil: `${K}/spor/vederlag/tekst.ts`,
+    fil: `${K}/frosset/blankettdeler.ts`,
     endringer: [
       [
-        'varslene.length > 1\n      ? BLANKETT.varslene',
-        'varslene.length > 1\n      ? BLANKETT.varselnavn[hjemmel]',
+        "utsagn.some((u) => u.art === 'varsel' && u.id !== id) ? ORD.varslene : enkeltvarsel",
+        'enkeltvarsel',
       ],
     ],
     mal: ['F-1: to varsler etter punkt 34.4 for to arbeider er ett brev'],
@@ -6099,8 +6103,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        '  const overskrift =\n    varslene.length > 1',
-        "  if (hjemmel === '34.1.2' && varslene.some((v) => v.art === 'varsel' && v.hjemmel === '34.1.3')) return [];\n  const overskrift =\n    varslene.length > 1",
+        "  const navn =\n    hjemmel === '34.1.3' && u.utgifter",
+        "  if (hjemmel === '34.1.2' && b.t.nytt.utsagn.some((v) => v.art === 'varsel' && v.hjemmel === '34.1.3')) return [];\n  const navn =\n    hjemmel === '34.1.3' && u.utgifter",
       ],
     ],
     mal: ['varsler etter ulike bestemmelser i vederlaget står i samme brev'],
@@ -8287,7 +8291,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       [
         '              : BLANKETT.utsagnet(hjemmel, u.arbeid, u.utgifter)',
-        "              : BLANKETT.utsagnet(hjemmel, u.arbeid, u.utgifter) + (varslene.some((x) => x.hjemmel === '34.1.2') ? '' : ' Dette er også et varsel om vederlagsjustering etter NS 8407 punkt\\u00a034.1.2.')",
+        "              : BLANKETT.utsagnet(hjemmel, u.arbeid, u.utgifter) + (b.t.nytt.utsagn.some((x) => x.art === 'varsel' && x.hjemmel === '34.1.2') ? '' : ' Dette er også et varsel om vederlagsjustering etter NS 8407 punkt\\u00a034.1.2.')",
       ],
     ],
     mal: ['står ikke når varselet er gitt i'],
@@ -8300,7 +8304,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       [
         '              : BLANKETT.utsagnet(hjemmel, u.arbeid, u.utgifter)',
-        "              : BLANKETT.utsagnet(hjemmel, u.arbeid, u.utgifter) + (varslene.some((x) => x.hjemmel === '34.1.2') ? ' Dette er også et varsel om vederlagsjustering etter NS 8407 punkt\\u00a034.1.2.' : '')",
+        "              : BLANKETT.utsagnet(hjemmel, u.arbeid, u.utgifter) + (b.t.nytt.utsagn.some((x) => x.art === 'varsel' && x.hjemmel === '34.1.2') ? ' Dette er også et varsel om vederlagsjustering etter NS 8407 punkt\\u00a034.1.2.' : '')",
       ],
     ],
     mal: ['står ikke når varselet er gitt uttrykkelig i samme brev'],
@@ -8313,7 +8317,7 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [
       [
         ': BLANKETT.utsagnet(hjemmel, u.arbeid, u.utgifter)',
-        ": (varslene.some((v) => v.art === 'varsel' && v.hjemmel === '34.1.2') ? BLANKETT.varslerVederlag + ' ' : '') + BLANKETT.utsagnet(hjemmel, u.arbeid, u.utgifter)",
+        ": (b.t.nytt.utsagn.some((v) => v.art === 'varsel' && v.hjemmel === '34.1.2') ? BLANKETT.varslerVederlag + ' ' : '') + BLANKETT.utsagnet(hjemmel, u.arbeid, u.utgifter)",
       ],
     ],
     mal: ['varsler etter ulike bestemmelser i vederlaget står i samme brev'],

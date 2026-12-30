@@ -157,7 +157,7 @@ export const BLANKETTENE: Lesbar[] = [
   [
     'Blankettbygger',
     'brevtekst',
-    'avsnittene begrunnelse begrunnelser brevet brevetMed del delen deler delhenvisninger forholdet forutsetning forutsetningMedOrdene forutsetninger gjelderBareDersom hele heleBegrunnelsen innsigelsen kontrollerBegrunnelsene ledd ledeteksten leggTil perPunkt regler rettidigheten rute ruteMedDeler t ta tekst',
+    'avsnittene begrunnelse begrunnelser brevet brevetMed del delen deler delhenvisninger forholdet forutsetning forutsetningMedOrdene forutsetninger gjelderBareDersom hele heleBegrunnelsen innsigelsen kontrollerBegrunnelsene ledd ledeteksten leggTil perPunkt regler rettidigheten rute ruteMedDeler t ta tekst varseloverskrift',
   ],
   ['Delnavn', 'brevtekst', 'gjelder punkt'],
   ['frosset/blankettdeler.ts', 'brevtekst', 'Blankettbygger felt ledd standpunktsledd'],
@@ -217,7 +217,7 @@ export const BLANKETTENE: Lesbar[] = [
   [
     'BLANKETTENS_ORDLYD',
     'brevtekst',
-    'begrunnelsen brevet del erstatter forSent girOpp gjelderBareDersom gjoerIkkeGjeldende hvis',
+    'begrunnelsen brevet del erstatter forSent girOpp gjelderBareDersom gjoerIkkeGjeldende hvis varslene',
     ['frosset/blankettdeler.ts'],
   ],
   ['BLANKETTENS_ORDLYD.begrunnelsen', 'brevtekst', 'BH TE', ['frosset/blankettdeler.ts']],

@@ -279,7 +279,7 @@ function utsagnetsDel(u: Utsagn, b: Blankettbygger): Blankettdel[] | null {
       {
         gjelder: u.id,
         punkt: 'varsel',
-        overskrift: BLANKETT.varsel,
+        overskrift: b.varseloverskrift(u.id, BLANKETT.varsel),
         ruter: [felt(standpunktsledd(BLANKETT.varsler)), ...b.heleBegrunnelsen(u.id, 'varsel')],
       },
     ];

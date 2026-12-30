@@ -771,16 +771,10 @@ describe('varselet etter § 34.1.2 (OV-U5, #1096)', () => {
     expect(etiketter('svikt')).not.toContain('varsel_kreves_ikke');
   });
 
-  it('varselet etter § 34.1.2 står i vederlaget, og varselet etter § 33.4 i fristen (OV-U5)', () => {
+  it('klienten kan ikke velge spor for varselet etter punkt 34.1.2 (OV-U5)', () => {
     const s = medPaaberopelse('svikt');
-    // Sporet følger hjemmelen, og et brev fra løsningen har varsler i ett spor (beslutningsdelen i VS-U87).
     expect(s.avvist('TE', { ...sendVarsel, spor: 'frist' })).toBe('UGYLDIG_FORM');
-    expect(
-      s.avvisning('TE', {
-        type: 'send_varsel',
-        varsler: [{ hjemmel: '34.1.2' }, { hjemmel: '33.4' }],
-      })?.melding
-    ).toContain('varslene i et brev fra løsningen står i ett spor');
+    expect(s.avvist('TE', sendVarsel)).toBeNull();
     expect(s.avvist('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] })).toBeNull();
   });
 

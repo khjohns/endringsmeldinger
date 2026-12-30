@@ -173,6 +173,13 @@ export class Blankettbygger {
     );
   }
 
+  /** BL-18: Flere varsler deler overskriften på det første. */
+  varseloverskrift(id: string, enkeltvarsel: string): string | undefined {
+    const { utsagn } = this.t.nytt;
+    if (utsagn.find((u) => u.art === 'varsel')?.id !== id) return undefined;
+    return utsagn.some((u) => u.art === 'varsel' && u.id !== id) ? ORD.varslene : enkeltvarsel;
+  }
+
   /** Henvisningen til en del i brevet, som «1» i «del 1». */
   delen(del: Delnavn): Blankettledd {
     const l = { art: 'delhenvisning' as const, del: 0 };

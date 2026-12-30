@@ -10,7 +10,14 @@ import {
   type Setning,
 } from '../../frosset/blankettdeler.ts';
 import { bestemmelsen, innsigelsesnoekkel } from '../../format/blanketten.ts';
-import { BREVTEKSTENS_ORDLYD, liste, punktum, skillet, stor } from '../../frosset/ordlyd.ts';
+import {
+  BLANKETTENS_ORDLYD,
+  BREVTEKSTENS_ORDLYD,
+  liste,
+  punktum,
+  skillet,
+  stor,
+} from '../../frosset/ordlyd.ts';
 import { beloep, tilTall, type Oere } from '../../regler/beloep.ts';
 import {
   eksMva,
@@ -422,7 +429,7 @@ function kravetsDeler(k: Krav, b: Blankettbygger): Blankettdel[] {
     (punkt, i): Blankettdel => ({
       gjelder: k.id,
       punkt,
-      ...(egenDel && i === 0 ? { overskrift: BLANKETT.varslene } : {}),
+      ...(egenDel && i === 0 ? { overskrift: BLANKETTENS_ORDLYD.varslene } : {}),
       ruter: [
         ...varslene.flatMap((v) => (v.punkt === punkt ? [felt(ledd(...v.tekst))] : [])),
         ...b.begrunnelse(k.id, punkt),
@@ -571,23 +578,19 @@ function trekkene(k: Krav, b: Blankettbygger): Blankettdel[] {
   return kravpostene;
 }
 
-/** Varselet i vederlaget som står alene i brevet (eksempel 8 A, VS-U15, BL-18, BL-23). */
+/** Frittstående varsel i vederlaget (eksempel 8 A, VS-U15, BL-18, BL-23). */
 function varseletsDel(u: Utsagn, b: Blankettbygger): Blankettdel[] | null {
   if (u.art !== 'varsel' || !erVederlagsvarselhjemmel(u.hjemmel)) return null;
   const { hjemmel } = u;
-  const { nytt } = b.t;
-  const varslene = nytt.utsagn.filter((x) => x.art === 'varsel');
-  const overskrift =
-    varslene.length > 1
-      ? BLANKETT.varslene
-      : hjemmel === '34.1.3' && u.utgifter
-        ? BLANKETT.saerskiltVarsel(u.utgifter)
-        : BLANKETT.varselnavn[hjemmel];
+  const navn =
+    hjemmel === '34.1.3' && u.utgifter
+      ? BLANKETT.saerskiltVarsel(u.utgifter)
+      : BLANKETT.varselnavn[hjemmel];
   return [
     {
       gjelder: u.id,
       punkt: VARSELPUNKTET,
-      ...(varslene[0]?.id === u.id ? { overskrift } : {}),
+      overskrift: b.varseloverskrift(u.id, navn),
       ruter: [
         felt([
           ...standpunktsledd(

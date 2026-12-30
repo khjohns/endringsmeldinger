@@ -21,6 +21,7 @@ const VEDERLAGSDELENE = 'spor/vederlag/tekst.ts:vederlagsdelene';
 
 export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
   // Sammensetningen: delene, rutene og tabellen for kravet, svaret og varslene.
+  ['BLANKETTENS_ORDLYD', 'brevtekst', 'varslene', TEKSTEN],
   ['BREVTEKSTENS_ORDLYD', 'brevtekst', 'derfor', TEKSTEN],
   ['Blankettbygger', 'brevtekst', 'erstatter hvis', TEKSTEN],
   ['FasteBeloep', 'utsagn', 'sum', TEKSTEN],
@@ -29,7 +30,7 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
   [
     'VEDERLAGET_I_BLANKETTEN',
     'brevtekst',
-    'aksepterIkkeTilbudet anslag bestriderJusteringen foelgen formen girOppIkkeVarslet innsigelsenGjelderIkke godkjennerFastSum godkjent godkjentBeloep godtarIkkeRegelen godtarJusteringen godtarRegelen hovedforutsetningen iTillegg ikkeTilbud ikkeVarslet innsigelser justering kolonner kostnadsoverslag kravpostene krever kreverITillegg ledd oppgjoer oppgjoeretFor overskrift pns saerskiltITillegg saerskiltTillegg saerskiltVarsel sum sumKrevd svarerPaaVarselet trekker utenBeloep utsagnet varselFoerOppstart varselISammendraget varselOmEnhetspriser varselet varseletGjelder varselnavn varslene varsler varslerForPosten varslerVederlag varslet varsletForPosten vedlagt',
+    'aksepterIkkeTilbudet anslag bestriderJusteringen foelgen formen girOppIkkeVarslet innsigelsenGjelderIkke godkjennerFastSum godkjent godkjentBeloep godtarIkkeRegelen godtarJusteringen godtarRegelen hovedforutsetningen iTillegg ikkeTilbud ikkeVarslet innsigelser justering kolonner kostnadsoverslag kravpostene krever kreverITillegg ledd oppgjoer oppgjoeretFor overskrift pns saerskiltITillegg saerskiltTillegg saerskiltVarsel sum sumKrevd svarerPaaVarselet trekker utenBeloep utsagnet varselFoerOppstart varselISammendraget varselOmEnhetspriser varselet varseletGjelder varselnavn varsler varslerForPosten varslerVederlag varslet varsletForPosten vedlagt',
     ['spor/vederlag/tekst.ts'],
   ],
   ['VEDERLAGET_I_BLANKETTEN.foelgen', 'brevtekst', '34.1.2 34.1.3 34.3.3', TEKSTEN],
@@ -60,7 +61,12 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
     TEKSTEN,
   ],
   ['frosset/brevdeler.ts:Element', 'brevtekst', 'art utsagn', ['spor/vederlag/tekst.ts']],
-  ['frosset/ordlyd.ts', 'brevtekst', 'BREVTEKSTENS_ORDLYD liste stor', ['spor/vederlag/tekst.ts']],
+  [
+    'frosset/ordlyd.ts',
+    'brevtekst',
+    'BLANKETTENS_ORDLYD BREVTEKSTENS_ORDLYD liste stor',
+    ['spor/vederlag/tekst.ts'],
+  ],
   ['spor/vederlag/format.ts', 'utsagn', 'fasteBeloepIKravet', ['spor/vederlag/tekst.ts']],
   ['spor/vederlag/ordlyd.ts', 'brevtekst', 'VEDERLAGET_I_BLANKETTEN', TEKSTEN],
   ['spor/vederlag/tekst.ts:beloepeneI', 'brevtekst', 'krevd', TEKSTEN],

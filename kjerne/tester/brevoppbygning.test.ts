@@ -244,6 +244,11 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
       'Varsel om regningsarbeid',
     ],
     [
+      'punkt 34.1.2 står i brevet og bare fristvarselet i tittelen (VS-U127)',
+      [{ hjemmel: '34.1.2' }, { hjemmel: '33.4' }],
+      'Varsel om fristforlengelse',
+    ],
+    [
       'varselet etter punkt 34.1.2 teller ikke med i antallet for samlebetegnelsen',
       [{ hjemmel: '34.1.2' }, arbeid('34.4', 1), arbeid('34.3.3', 2)],
       'Varsel om regningsarbeid og justering av enhetsprisene',

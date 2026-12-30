@@ -152,7 +152,6 @@ const IKKE_VARSLET = 'totalentreprenøren ikke varslet før arbeidet ble igangsa
 /** Ordene i kravet, svaret og varslene i blankettform. */
 export const VEDERLAGET_I_BLANKETTEN = {
   overskrift: 'Vederlagsjustering',
-  varslene: 'Varsler',
   innsigelser: 'Innsigelser mot hele kravet',
   kravpostene: 'De enkelte kravpostene',
   varseletForPostene: 'Varsel for kravpostene',

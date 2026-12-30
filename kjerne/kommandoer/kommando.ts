@@ -219,10 +219,7 @@ export type Kommando = (
     }
   /** OV-U18: dokumentet `retter` hører ikke til saken. */
   | { type: 'ikke_i_saken'; retter: string }
-  /**
-   * VS-U15, OV-U5: TE sender ett eller flere varsler fra appen i et eget brev, uten dager eller
-   * beløp. Varslene står i ett spor (beslutningsdelen i VS-U87).
-   */
+  /** Frittstående varsler i ett brev, uten dager eller beløp (VS-U127, VS-U146 punkt 8). */
   | { type: 'send_varsel'; varsler: Varselposten[] }
   /** KA-U12: TE krever ikke noe i et spor som ikke er sendt. Avvises etter OV-U7 og OV-U99 punkt 2. */
   | { type: 'ingen_krav'; spor: Kravspor }
@@ -605,14 +602,11 @@ const KRAVFORM: Record<Spor, Kravform> = {
   frist: KRAVFORM_I_FRISTEN,
 };
 
-/** Sporet varselet etter `hjemmel` står i (OV-U5). */
-export const sporetFor = (v: Pick<Varselposten, 'hjemmel'>) => VARSELSPOR[v.hjemmel];
-
 /**
  * Feilene i varslene i brevet. Bare varselet etter § 34.1.3 har kunnskapsdatoen (VS-U86 punkt 12).
  * Arbeidet står bare i varselet etter § 34.3.3 og § 34.4, der det er påkrevd (VS-U87
  * punkt 27). Varselet etter § 34.1.3 sier hvilke utgifter det gjelder. To varsler etter samme bestemmelse er bare
- * mulig etter disse tre (VS-U146 punkt 8). Brevet har varsler i ett spor (beslutningsdelen i VS-U87).
+ * mulig etter disse tre (VS-U146 punkt 8).
  */
 function varselfeil(k: Pick<Extract<Kommando, { type: 'send_varsel' }>, 'varsler'>): string[] {
   const feil: string[] = [];
@@ -651,11 +645,6 @@ function varselfeil(k: Pick<Extract<Kommando, { type: 'send_varsel' }>, 'varsler
       feil.push(`${sti}.hjemmel: brevet har alt et varsel etter punkt ${v.hjemmel}`);
     sett.add(v.hjemmel);
   });
-  const spor = new Set(k.varsler.map(sporetFor));
-  if (spor.size > 1)
-    feil.push(
-      '$.varsler: varslene i et brev fra løsningen står i ett spor, og varselet om fristforlengelse sendes i et eget brev'
-    );
   return feil;
 }
 

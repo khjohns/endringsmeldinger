@@ -455,6 +455,8 @@ sted = ["kjerne/kommandoer/kommando.ts:varselfeil"]
 belegg = ["VS-U87, beslutningsdelen"]
 utfall = "faller"
 grunn = "VS-U123, VS-U127 og M5 i VS-U146: Varsler og krav om begge deler kan stå i samme brev."
+# F1823b setter tilbake den gamle sperren i send_varsel for en eksisterende sak.
+tester = ["kjerne/tester/flerevarsler.test.ts", "kjerne/tester/brevoppbygning.test.ts"]
 dekker = ["M:F1823b"]
 
 [[regel]]
