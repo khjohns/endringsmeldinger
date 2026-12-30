@@ -44,6 +44,24 @@ describe('fullmakten godkjenneren må ha', () => {
     }
   );
 
+  it('svaret på et senere varsel har ukjent verdi selv om fristkravet er verdsatt (VS-U163, GFK-U41)', () => {
+    const v = fullmaktsvisning(
+      verdi({
+        beloep: null,
+        deler: [
+          { spor: 'frist', kilde: 'svaret', beloep: null, ukjent: 'bare_varselet' },
+          { spor: 'frist', kilde: 'kravet', beloep: 60000, ukjent: null },
+        ],
+        frister: [{ fristId: 1, dager: 14, hverdager: 12, sats: 5000, verdi: 60000 }],
+      }),
+      svar('godkjent')
+    );
+    expect(v.forklaringer).toContain(
+      'Verdien av svaret på varselet om fristforlengelse kan ikke beregnes.'
+    );
+    expect(v.fullmakt).toEqual({ art: 'ubegrenset' });
+  });
+
   it('et avslag uten subsidiært svar krever fullmakt til avslaget', () => {
     const v = fullmaktsvisning(verdi({}), svar('avslaatt'));
     expect(v.overskrift).toBe('Du må ha fullmakt til å godkjenne avslaget');

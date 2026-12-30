@@ -6,6 +6,7 @@
  */
 import { bortfalletISporet } from '../kjerne/utledning/bortfallet.ts';
 import { faltBortIAapenSak } from '../kjerne/utledning/visning.ts';
+import { svaretsVarsel } from '../kjerne/kommandoer/standpunkter.ts';
 import {
   forholdetISvarbrevet,
   type Forholdsvilkaar,
@@ -227,11 +228,15 @@ export function fullmaktsverdi(
     return v.verdi ?? 0;
   };
 
+  const gjenstaar = new Set(KRAVSPOR);
   for (const s of svar) {
     if (s.spor === 'forhold') continue;
     const del = { spor: s.spor, kilde: 'svaret' } as const;
     const krav = u.spor[s.spor].gjeldendeKrav;
-    if (s.bare_varselet || !krav || krav.id !== s.gjelder) {
+    // Et svar på et eget varsel lar et gjeldende krav i samme spor stå ubesvart (VS-U163, GFK-U41).
+    const varsel = svaretsVarsel(u, s);
+    if (!varsel || !krav) gjenstaar.delete(s.spor);
+    if (varsel || !krav) {
       tell(del, [0, 0], ['bare_varselet', 'bare_varselet']);
       continue;
     }
@@ -271,9 +276,7 @@ export function fullmaktsverdi(
 
   const { ubesvarteTeller, vilkaar } = forholdetISvarbrevet(svar, u);
   if (ubesvarteTeller) {
-    const besvart = new Set(svar.map((s) => s.spor));
-    for (const spor of KRAVSPOR) {
-      if (besvart.has(spor)) continue;
+    for (const spor of gjenstaar) {
       const [verdi, ukjent, linjer] = kravverdi(u, spor, verdsett);
       hovedlinjer.push(...linjer);
       subsidiaerlinjer.push(...linjer);

@@ -1,10 +1,10 @@
 /** #3541. VS-U168, VS-U146 nr. 12, GR-U34 nr. 14, GFK-U54. */
 import { expect, it } from 'vitest';
 import { utledJournal } from '../kommandoer/skriving.ts';
-import { sakslinjen } from '../utledning/visning.ts';
+import { faltBortIAapenSak, sakslinjen } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
-import { FRIST_FULLT, FRISTKRAV, PAABEROPELSE, svar } from './brevsak.ts';
-import { forhold, godta, paaberopt, tekst } from './omleggingsforloep.ts';
+import { FRIST_FULLT, FRISTKRAV, PAABEROPELSE, svar, vederlagskrav } from './brevsak.ts';
+import { FAST, forhold, godta, paaberopt, tekst } from './omleggingsforloep.ts';
 
 const innsigelse = { resultat: 'godkjent', grunnlag_varslet_i_tide: false };
 const p2 = { ...PAABEROPELSE, utdypning: 'Pålegget gjelder også pelingen.' };
@@ -71,3 +71,33 @@ it('ved ny påberopelse før aksept kan TE ikke godta innsigelsen mot den gamle,
   expect(u.spor.frist.subsidiaer).toEqual([]);
   expect(sakslinjen(u).frist.svar_betinget).toBe('ubesvart');
 });
+
+// OV-U148 spørsmål 39 og 46, VS-U146 punkt 16 og 20. Svaret på varselet gjenoppliver
+// ikke kravet. GFK-U54 behandler verdien som ukjent til det er sendt et nytt krav.
+it.each(['godtatt innsigelse', 'trukket påberopelse'])(
+  'svar for seg på varselet etter 34.1.2 i et bortfalt krav etter %s',
+  (handling) => {
+    const s = paaberopt();
+    s.send('TE', vederlagskrav([FAST]));
+    const id = s.krav('vederlag');
+    forhold(s, innsigelse);
+    const brev = {
+      type: 'brev',
+      svar: [svar('vederlag', id, { varslet_i_tide: false }, {}, null)],
+    };
+    if (handling === 'trukket påberopelse') {
+      s.send('TE', { type: 'trekk', spor: 'forhold' });
+      expect(s.avvist('BH', brev)).toBe('SAK_AVSLUTTET');
+      return;
+    }
+    godta(s, 'forhold');
+    expect(s.u().bortfall[id]).toMatchObject({ spor: 'forhold', art: 'godtatt_innsigelse' });
+    expect(s.avvisning('BH', brev)).toBeNull();
+    s.send('BH', brev);
+    const u = s.u();
+    expect(u.forstaatt).toBe(true);
+    expect(u.bortfalt.vederlag.svarPaaVarsler.at(-1)?.gjelder).toBe(id);
+    expect(u.spor.vederlag.gjeldendeKrav).toBeNull();
+    expect(faltBortIAapenSak(u, 'vederlag')).toBe(true);
+  }
+);

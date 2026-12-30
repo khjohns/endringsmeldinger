@@ -129,7 +129,7 @@ export const GODKJENNINGEN = haerdet({
     'Totalentreprenøren krever oppgjør uten fast beløp for en kravpost brevet ikke svarer på.',
   dagerUtenVerdi: 'Dagmulkten for fristforlengelsen kan ikke beregnes.',
   bareVarselet: (spor: Kravspor) =>
-    `Brevet svarer bare på varselet om ${KRAVET[spor]}, så kravet har ikke noe beløp ennå.`,
+    `Verdien av svaret på varselet om ${KRAVET[spor]} kan ikke beregnes.`,
 
   // Når du godkjenner
   naarDuGodkjenner: 'Når du godkjenner',

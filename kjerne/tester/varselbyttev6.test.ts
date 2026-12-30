@@ -182,7 +182,7 @@ it('svarer på varselet etter punkt 34.1.2 i et trukket krav', () => {
     ],
   });
   expect(s.u().forstaatt).toBe(true);
-  expect(s.u().bortfalt.vederlag.svarPaaVarsler.at(-1)!.gjelder).toBe(id);
+  expect(s.u().bortfalt.vederlag.svarPaaVarsler).toMatchObject([{ gjelder: id }]);
 });
 
 it('bevarer en uttrykkelig akseptfrist og beløpet ved bytte og datoretting', () => {

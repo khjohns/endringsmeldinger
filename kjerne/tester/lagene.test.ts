@@ -121,7 +121,9 @@ describe('plassen til grunnene fra forholdet foran sporet (OV-U32, OV-U33, LV-U4
       brevet(forholdet('avslaatt', false), vederlaget),
     ]);
     const svar = u.spor.vederlag.svar[0];
-    const g = u.svar[u.svar[svar.id].forholdssvaret!].svar;
+    const foran = u.svar[svar.id].forholdssvaret;
+    expect(foran).toBe(u.spor.forhold.svar[0].id);
+    const g = u.svar[foran!].svar;
     expect(grunnerFraForholdet(g)).toEqual(['prekludert', 'avslaatt']);
     expect(vederlagssvaret(u, svar).poster.map((p) => p.ledd)).toEqual([
       [{ foererFram: [], foererIkkeFram: [], beloep: 60000 }],

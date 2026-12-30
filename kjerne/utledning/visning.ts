@@ -1081,7 +1081,7 @@ function foreligger(u: Utledning, spor: Spor): Foreligger {
   return {
     // MM-U78: Kravet faller bort med forholdet, også når saken er avsluttet.
     betegnelse:
-      spor === 'vederlag' && bortfalletISporet(u, spor)?.spor === 'forhold'
+      erKravspor(spor) && bortfalletISporet(u, spor)?.spor === 'forhold'
         ? 'falt_bort'
         : betegnelse(u, spor),
     venter_paa_svar: venterPaaSvar(u, spor),

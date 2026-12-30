@@ -156,8 +156,15 @@ describe('datoen i brevet med varselet (VS-U86 punkt 12 og 13, VS-U82)', () => {
     const s = medPaaberopelsen();
     const rad = s.send('TE', sendVarsel());
     const id = (rad.data.utsagn as Data[])[0].id as string;
-    expect(s.avvist('TE', kravet('2026-09-28', 40000, id))).toBeNull();
+    expect(sisteKunnskapsdato(s.u(), id)).toBeNull();
     expect(s.avvist('TE', kravet(undefined, 40000, id))).toBeNull();
+    const medDato = kravet('2026-09-28', 40000, id);
+    expect(s.avvist('TE', medDato)).toBeNull();
+    s.send('TE', medDato);
+    expect(sisteKunnskapsdato(s.u(), id)).toMatchObject({
+      id: s.krav('vederlag'),
+      dato: '2026-09-28',
+    });
   });
 
   it('en ny versjon av vederlagskravet kan ikke endre datoen, og en versjon uten datoen godtas og endrer ikke opplysningen (VS-U85, D-2 og D-7 i BF-48)', () => {

@@ -517,11 +517,11 @@ describe('linja i sakslisten (#1022)', () => {
     expect(linje(krav, avslag).vederlag.venter_paa_svar, 'kontroll: før aksepten').toBe(true);
     const l = linje(krav, avslag, aksept('forhold'));
     expect(l.saksbetegnelse).toBe('avslaget_paa_forholdet_godtatt');
-    for (const spor of ['vederlag', 'frist'] as const)
+    // MM-U78: Sakslisten merker begge kravene også når saken er avsluttet.
+    for (const spor of ['vederlag', 'frist'] as const) {
       expect(l[spor].venter_paa_svar, spor).toBe(false);
-    // MM-U78: Sakslisten merker vederlagskravet også når saken er avsluttet.
-    expect(l.vederlag.betegnelse).toBe('falt_bort');
-    expect(l.frist.betegnelse).toBeNull();
+      expect(l[spor].betegnelse, spor).toBe('falt_bort');
+    }
   });
 
   it('#1218: med posten etter § 34.1.3 annet ledd er kravet og svaret summen av postene, og svaret er subsidiært når posten er det (OV-U23, OV-U31, OV-U33)', () => {

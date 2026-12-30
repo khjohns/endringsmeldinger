@@ -32,8 +32,9 @@
   import { MENER_OM_VARSELET, type Standpunkt } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import {
+    sisteDatoopplysning,
     svaretPaaForholdet,
-    varseletFoerBrevet,
+    varsleneForFristkravet,
     type Kjernesakkontekst,
   } from '#lib/kjernesak/kontekst.svelte.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
@@ -53,6 +54,7 @@
     innsigelsespoersmaalet,
     varselsvalget,
   } from './innsigelser';
+  import { innsigelsenSomHindrer } from '#lib/kjernesak/innsigelser.ts';
   import { fokuser } from './mangler';
   import Postliste from './Postliste.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
@@ -195,11 +197,20 @@
     )
   );
   $effect.pre(() => {
-    foelgVarselspoersmaalet(
-      valg,
-      innsigelsespoersmaalet(varseletFoerBrevet(u, '33.4'), innsigelseneVed(innsigelsene, '33.4')),
-      { varselITide: null, menerOmVarselet: undefined }
-    );
+    // VS-U163 punkt 2 og 3. Ett svar gjelder alle varslene kravet viser til, uansett rekkefølge.
+    // GFK-U51. De vurderes mot kunnskapsdatoen. Grunnen kan være endret i et eget svar.
+    const motVarselet = innsigelseneVed(innsigelsene, '33.4');
+    const grunnlaget = JSON.stringify([
+      varsleneForFristkravet(u, krav)
+        .map((v) => v.id + ' ' + v.henvisning.dato)
+        .sort(),
+      sisteDatoopplysning(u, 'klar_over_forholdet')?.dato,
+      innsigelsenSomHindrer(motVarselet)?.omtale?.mener,
+    ]);
+    foelgVarselspoersmaalet(valg, innsigelsespoersmaalet(grunnlaget, motVarselet), {
+      varselITide: null,
+      menerOmVarselet: undefined,
+    });
     foelgVarselspoersmaalet(
       valg,
       innsigelsespoersmaalet(

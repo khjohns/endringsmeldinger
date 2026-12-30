@@ -103,7 +103,7 @@ describe('regelen (IM-01 til IM-09)', () => {
   it('IM-04: etter § 34.4 sto P2 i kravet, og byggherren gjorde bare innsigelse for P1', () => {
     const f = forloep('34.4');
     f.krav(med('P1', 'P2'));
-    const brev = f.svar({ P1: 'for sent' });
+    const brev = f.svar({ P1: 'for sent', P2: 'i tide' });
     f.krav(med('P1', 'P2'));
     f.gir({ P1: { staar: brev }, P2: IKKE });
     expect(f.hindrer({ P1: 'for sent' })).toBe('UGYLDIG_VURDERING');

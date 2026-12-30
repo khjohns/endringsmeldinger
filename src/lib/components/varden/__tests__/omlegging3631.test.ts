@@ -38,7 +38,7 @@ import { varsleneSomVelgesPaaNytt } from '../innsigelser';
 import Vederlagsoversikt from '../Vederlagsoversikt.svelte';
 import { valgFraSvaret, vederlagssvaret, type Svarvalg } from '../kommandoer';
 
-import { vederlagskrav, vederlagssvar } from '#kjerne/tester/brevsak.ts';
+import { FRISTKRAV, vederlagskrav, vederlagssvar } from '#kjerne/tester/brevsak.ts';
 import { cleanup, screen, fireEvent } from '@testing-library/svelte';
 import { render } from '@testing-library/svelte';
 import Vederlagssvar from '../Vederlagssvar.svelte';
@@ -356,6 +356,41 @@ it.each(['Falt bort', 'Trukket'])(
       expect.soft(flate, navn).toMatch(new RegExp(stilling, 'i'));
       expect.soft(flate).not.toMatch(/ikke sendt/i);
     }
+  }
+);
+
+it.each(['godtatt avslag', 'trukket påberopelse'])(
+  'fristkravet merkes i sakslisten og dempes i rapporten etter %s (MM-U78, BF-53 U-8)',
+  (avslutning) => {
+    const s = paaberopt();
+    s.send('TE', vederlagskrav([FAST]));
+    s.send('TE', FRISTKRAV);
+    forhold(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: true });
+    const celler = () => {
+      const liste = krevd(lagSakslinje(sakslinjen(s.u())), 'frist', false)!;
+      const v = lagRapport(s);
+      const rad = v.grupper[0]!.rader[0]!;
+      const rapport = v.celle(rad, 'krevdFrist', 'alle')[0]!;
+      return { liste, rapport, merker: rad.merker };
+    };
+    const foer = celler();
+    expect(foer.liste).toMatchObject({ dempet: false, merknad: null });
+    expect(foer.rapport.dempet).toBe(false);
+    expect(foer.merker).toEqual([]);
+    if (avslutning === 'godtatt avslag') godta(s, 'forhold');
+    else s.send('TE', { type: 'trekk', spor: 'forhold' });
+    const etter = celler();
+    expect.soft(etter.liste).toMatchObject({
+      tekst: foer.liste.tekst,
+      dempet: true,
+      merknad: 'falt bort',
+    });
+    expect(etter.rapport).toMatchObject({ tekst: foer.rapport.tekst, dempet: true });
+    expect(etter.merker).toContain(
+      avslutning === 'godtatt avslag'
+        ? 'Avslaget godtatt av totalentreprenøren'
+        : 'Påberopelsen trukket'
+    );
   }
 );
 

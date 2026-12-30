@@ -16,6 +16,7 @@ import { telling } from '../utledning/telling.ts';
 import {
   brevtraaden,
   erTrukket,
+  sakslinjen,
   slikDenVises,
   varseletStaar,
   visning,
@@ -199,6 +200,31 @@ describe('den avsluttede saken (VS-U146 punkt 20)', () => {
       expect(handlinger(s.u(), 'BH'), 'før').toContain('revidere:forhold');
       s.send('TE', avslutningen(s));
       expect(handlinger(s.u(), 'BH').sort()).toEqual(['registrere_brev', 'sende_innlegg']);
+    });
+
+    it('sakslisten merker begge kravene som falt bort først når saken avsluttes (MM-U78)', () => {
+      const s = medAvslag();
+      const foer = sakslinjen(s.u());
+      for (const spor of KRAVSPOR)
+        expect(foer[spor], spor).toMatchObject({
+          betegnelse: 'venter_paa_svar',
+          kravet_staar: true,
+        });
+      s.send('TE', avslutningen(s));
+      const etter = sakslinjen(s.u());
+      expect(etter.avsluttet_av_te).toBe(true);
+      for (const spor of KRAVSPOR)
+        expect(etter[spor], spor).toMatchObject({ betegnelse: 'falt_bort', kravet_staar: false });
+    });
+
+    it('sakslisten skiller trukket fristkrav fra bortfalt vederlag (MM-U78)', () => {
+      const s = medAvslag();
+      s.send('TE', { type: 'trekk', spor: 'frist' });
+      expect(sakslinjen(s.u()).frist.betegnelse).toBe('trukket');
+      s.send('TE', avslutningen(s));
+      const etter = sakslinjen(s.u());
+      expect(etter.vederlag.betegnelse).toBe('falt_bort');
+      expect(etter.frist.betegnelse).toBe('trukket');
     });
 
     it('faller kravene bort, og saken kan ikke tas med i en endringsordre', () => {
