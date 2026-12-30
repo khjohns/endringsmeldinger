@@ -558,11 +558,8 @@ export async function skrivHendelse<A>(
         kontekst,
         sakId,
         forventet,
-        { vedlegg: vedleggider, berorte, pakkeId: godkjenning?.pakkeId },
-        async () => {
-          await godkjenning?.foer(foresp);
-          return skrivetidspunkt(foresp);
-        }
+        { vedlegg: vedleggider, berorte, godkjenning },
+        () => skrivetidspunkt(foresp)
       );
       const utfall = lag(grunnlag);
       // Rulles tilbake, så tidspunktet skrivetidspunkt førte ikke blir stående.
@@ -591,7 +588,7 @@ export async function skrivHendelse<A>(
 export interface Godkjenningssteg {
   pakkeId: string;
   /** Etter at saken er låst, og før brevet lages. */
-  foer: (foresp: Foresp) => Promise<void>;
+  foer: (foresp: Foresp, journal: Journalrad[]) => Promise<void>;
   /** Etter at brevet er skrevet og vedleggene bundet. */
   etter: (foresp: Foresp, rad: Journalrad) => Promise<void>;
 }
@@ -609,8 +606,8 @@ async function lesSkrivegrunnlag(
   {
     vedlegg: vedleggider,
     berorte = [],
-    pakkeId,
-  }: { vedlegg?: readonly string[]; berorte?: readonly Beroert[]; pakkeId?: string },
+    godkjenning,
+  }: { vedlegg?: readonly string[]; berorte?: readonly Beroert[]; godkjenning?: Godkjenningssteg },
   lesTidspunktet: () => Promise<Date>
 ): Promise<{
   grunnlag: Skrivegrunnlag;
@@ -634,6 +631,7 @@ async function lesSkrivegrunnlag(
   const versjon = journal.at(-1)?.versjon ?? 0;
   // Et svar som er lagt fram, sendes også når saken har fått nye hendelser. Kravet, fullmakten og teksten
   // prøves for seg (GFK-U7, GFK-U43, GFK-U49).
+  const pakkeId = godkjenning?.pakkeId;
   if (pakkeId === undefined ? versjon !== forventet : versjon < forventet)
     throw new Versjonskonflikt(forventet, versjon);
   for (const b of berorte) {
@@ -643,6 +641,7 @@ async function lesSkrivegrunnlag(
   const vedlegg = await lesVedlegg(foresp, kontekst, sakId, vedleggider, pakkeId);
   const brevgrunnlag = await lesBrevgrunnlag(foresp, kontekst);
   const kontraktsfrister = await registrerteFrister(foresp);
+  await godkjenning?.foer(foresp, journal);
   return {
     grunnlag: {
       journal,

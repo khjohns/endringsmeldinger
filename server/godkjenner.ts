@@ -21,7 +21,6 @@ import { UgyldigVurdering } from '../kjerne/regler/feil.ts';
 import { kravendringen, type Kravendring } from '../kjerne/utledning/kravendring.ts';
 import type { Utledning } from '../kjerne/utledning/typer.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
-import { lesJournal } from './lager.ts';
 import { sidenTilMedlemmet, sesjonskontekst, utilgjengelig } from './autorisasjon.ts';
 import { Tilbakerulling, transaksjon, UsikkertUtfall, UUID, type Foresp } from './datalag.ts';
 import {
@@ -609,8 +608,8 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
         vedlegg: pakke.vedlegg,
         godkjenning: {
           pakkeId,
-          foer: async (foresp) => {
-            const u = utledJournal(await lesJournal(foresp, sakId, false), avh.kjerne);
+          foer: async (foresp, journal) => {
+            const u = utledJournal(journal, avh.kjerne);
             const { frister } = await lesFristgrunnlaget(foresp, sakId, avh.kjerne);
             const naa = svaretNaa(pakke, u, frister, avh.kjerne);
             if (naa.kravendring) throw new Stoppet(KRAVET_ER_ENDRET);
