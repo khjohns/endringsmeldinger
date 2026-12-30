@@ -45,6 +45,38 @@ it('utkastene står etter en ny lasting, det sist endrede først', () => {
   expect(lest(...HER)).toEqual([x('1', 'Riving av vegg'), x('2', 'Stillas')]);
 });
 
+it.each([
+  { dokument: null, dato: '', forstaatt: true },
+  { dokument: 'epost', dato: '', forstaatt: false },
+  { dokument: null, dato: '2026-09-28', forstaatt: false },
+])(
+  'et eldre svar med dokument $dokument og dato «$dato» kan fortsettes = $forstaatt (GR-U47)',
+  ({ dokument, dato, forstaatt }) => {
+    const sted = ['bruker-a', 'p1', 'sak-1', 'BH'] as const;
+    const utkast = {
+      id: '1',
+      valg: {
+        tekst: 'Forbehold',
+        svaretUtenfor: {
+          paaberopelse: 'K1',
+          aapen: true,
+          dokument,
+          dokumenttype: null,
+          dato,
+          identifikasjon: '',
+        },
+      },
+    };
+    lager(...sted).lagre([utkast]);
+    const etterLasting = lager(...sted);
+    expect(etterLasting.les()[0]).toMatchObject({ forstaatt, utkast });
+    if (!forstaatt) {
+      etterLasting.lagre([]);
+      expect(lager(...sted).les()[0]).toMatchObject({ forstaatt: false, utkast });
+    }
+  }
+);
+
 it('et utkast som er sendt eller forkastet, er borte, og de andre står', () => {
   lager(...HER).lagre([x('1', 'Riving'), x('2', 'Stillas')]);
   const etterLasting = lager(...HER);

@@ -84,23 +84,6 @@ export const KOMMANDOENE: Lesbar[] = [
   // MM-U47 punkt 2: innlegget viser til et brev i saken.
   ['format/leser.ts', 'rad', 'dokumenterI', ['kommandoer/nyttelast.ts:henvisningenIInnlegget']],
   ['Utledning', 'utsagn', 'journal', ['kommandoer/nyttelast.ts:henvisningenIInnlegget']],
-  // GR-U34 punkt 1 og 6 (OV-U45): byggherrens svar på spørsmålet, som skrivingen lagrer som
-  // henvisningen, og dokumentet byggherren viser til.
-  [
-    'SvaretUtenforLoesningen',
-    'kommando',
-    'svart_utenfor_loesningen',
-    [
-      'kommandoer/nyttelast.ts:svaretUtenforLoesningen',
-      'kommandoer/skriving.ts:henvisningTilSvaret',
-    ],
-  ],
-  [
-    'Dokumentet',
-    'utsagn',
-    'korrespondanse dato identifikasjon',
-    ['kommandoer/nyttelast.ts:svaretUtenforLoesningen'],
-  ],
   ['Dokument', 'relasjon', 'id', ['kommandoer/nyttelast.ts:henvisningenIInnlegget']],
   // KA-U76, KA-U79: avvisningen av fristene, med fristen som står to ganger (#2763 4b).
   [
@@ -496,8 +479,8 @@ export const KOMMANDOENE: Lesbar[] = [
   ['typer.ts', 'skjema', 'KRAV_OM_ENDRINGSORDRE', ['kommandoer/opprettelse.ts']],
   // #2997: sakstypene kjernen har regler for, i skjemaet for `sak_opprettet`.
   ['typer.ts', 'skjema', 'SAKSTYPENE', ['format/format.ts']],
-  // GR-U34 punkt 6: dokumenttypene i henvisningen, i skjemaene.
-  ['typer.ts', 'skjema', 'DOKUMENTTYPER', ['format/format.ts', 'kommandoer/kommando.ts']],
+  // Dokumenttypene i historiske henvisninger (MM-U60 punkt 1).
+  ['typer.ts', 'skjema', 'DOKUMENTTYPER', ['format/format.ts']],
   // OV-U79: sendemåten for et brev, i skjemaene.
   ['typer.ts', 'skjema', 'SENDEMAATER', ['format/format.ts', 'kommandoer/kommando.ts']],
   ['Kjerne', 'kontekst', 'regler format leserformat'],
@@ -1757,7 +1740,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'regler/forhold.ts',
     'regelsett',
     'forbeholdetGjelder',
-    ['kommandoer/nyttelast.ts:kanViseTilSvarUtenfor'],
+    ['kommandoer/nyttelast.ts:harForbeholdOmForholdet'],
   ],
   ['regler/svarkontroll.ts', 'regelsett', 'kontrollerForholdet', [FORHOLDSSKJEMA]],
   ['regler/svarkontroll.ts', 'regelsett', 'maatteForstaaUbesvart', [FRISTSKJEMA]],
@@ -2277,7 +2260,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'svaretPaaForholdet',
     [
       'kommandoer/nyttelast.ts:forholdetISvarbrevet',
-      'kommandoer/nyttelast.ts:kanViseTilSvarUtenfor',
+      'kommandoer/nyttelast.ts:harForbeholdOmForholdet',
       BREVTEKST_FOR,
     ],
   ],

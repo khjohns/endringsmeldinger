@@ -636,7 +636,7 @@ tema = ["samme dag"]
 [[regel]]
 id = "KO-56"
 regel = "Byggherren kan svare på vederlag og frist mens forholdet er ubesvart, uten å vise til et svar utenfor løsningen. Brevet tar da forbeholdet om forholdet."
-sted = ["kjerne/kommandoer/nyttelast.ts:svaretUtenforLoesningen"]
+sted = ["kjerne/kommandoer/nyttelast.ts:harForbeholdOmForholdet", "kjerne/spor/forhold/tekst.ts:forholdetFraByggherren"]
 belegg = ["GR-U43", "GR-U47"]
 utfall = "med videre"
 dekning = "delvis"
@@ -1832,42 +1832,29 @@ tema = ["papirordre"]
 
 [[regel]]
 id = "KO-159"
-regel = "Er forholdet ubesvart, kan svaret på vederlag eller frist vise til byggherrens svar på forholdet utenfor løsningen, i egne felt. Er forholdet besvart eller frafalt, eller svarer brevet på det, avvises henvisningen."
-sted = ["kjerne/kommandoer/nyttelast.ts:svaretUtenforLoesningen"]
-belegg = ["GR-U34 punkt 1 og 6", "GR-U43"]
+regel = "Henvisningen til et tidligere svar på forholdet hadde egne felt i første svar og revisjon på vederlag og frist."
+sted = ["kjerne/kommandoer/kommando.ts:SKJEMA"]
+belegg = ["GR-U47", "OV-U150 punkt 3"]
 utfall = "faller"
-grunn = "GR-U47, slik OV-U150 endrer det: Byggherren sender svaret som brev eller nevner det i fritekst. Se DO-89."
-dekker = [
-  "K:kjerne/kommandoer/nyttelast.ts:svaretUtenforLoesningen:INGEN_SPOERSMAAL_OM_SVAR_UTENFOR_LOESNINGEN",
-]
+grunn = "Begge kommandoene avviser feltet som ukjent. Fritekst under «Forbehold» gir ikke noe svar på forholdet."
+dekker = ["M:F3153a", "M:F3153b"]
 
 [[regel]]
 id = "KO-160"
-regel = "Henvisningen til svaret utenfor løsningen må identifisere dokumentet, med en dato som ikke er etter brevet. Samme dag godtas."
-sted = ["kjerne/kommandoer/nyttelast.ts:svaretUtenforLoesningen"]
-belegg = ["GR-U34 punkt 6"]
+regel = "Henvisningen til svaret utenfor løsningen krevde en identifikasjon og en dato senest dagen brevet ble sendt."
+belegg = ["GR-U47", "OV-U150 punkt 3"]
 utfall = "faller"
-grunn = "GR-U47 og OV-U150 punkt 3."
+grunn = "Kontrollen faller med feltene i KO-159. Datoen og identifikasjonen leses fortsatt i eldre brev (LF-72)."
 tema = ["samme dag"]
-dekker = [
-  "K:kjerne/kommandoer/nyttelast.ts:svaretUtenforLoesningen:UGYLDIG_FORM",
-  "K:kjerne/kommandoer/nyttelast.ts:svaretUtenforLoesningen:UGYLDIG_DATO",
-]
+tester = ["kjerne/tester/henvisningen.test.ts"]
 
 [[regel]]
 id = "KO-161"
-regel = "Henvisningen kan i stedet gjelde korrespondanse fra byggherren som er lagt til i saken og ikke rettet. Løsningen kontrollerer ikke om korrespondansen faktisk er et svar på forholdet."
-sted = [
-  "kjerne/kommandoer/nyttelast.ts:svaretUtenforLoesningen",
-  "kjerne/kommandoer/nyttelast.ts:korrespondansenFraByggherren",
-]
-belegg = ["GR-U34 punkt 6"]
+regel = "Henvisningen kunne gjelde korrespondanse fra byggherren som var lagt til i saken og ikke rettet."
+belegg = ["GR-U47", "OV-U150 punkt 3"]
 utfall = "faller"
-grunn = "OV-U150 punkt 3 erstatter henvisningen. At løsningen ikke kontrollerer det partene oppgir om et dokument, står i «Felles for vedtakene»."
-dekker = [
-  "K:kjerne/kommandoer/nyttelast.ts:svaretUtenforLoesningen:INGEN_KORRESPONDANSE",
-  "M:F1306d",
-]
+grunn = "Valget faller med feltene i KO-159. Et innlegg kan fortsatt vise til et dokument (KO-162)."
+tester = ["kjerne/tester/dokumentet.test.ts: svaret på vederlaget avviser henvisningen selv om e-posten er lagt til (GR-U47)"]
 
 [[regel]]
 id = "KO-162"

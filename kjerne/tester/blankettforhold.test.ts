@@ -543,31 +543,6 @@ describe('forholdet i brevene om vederlaget og fristen', () => {
     expect(brevet(r)).toContain('3 Fristforlengelse\t20 dager');
   });
 
-  it('henvisningen til et svar gitt utenfor løsningen står med forbeholdet først (GR-U34 punkt 6, GR-U45)', () => {
-    const s = sak();
-    s.send('TE', SVIKT);
-    s.send('TE', VEDERLAGSKRAV);
-    const r = s.send('BH', {
-      type: 'brev',
-      svar: [paaVederlaget(s)],
-      svart_utenfor_loesningen: {
-        dokumenttype: 'e_post',
-        dato: '2026-10-02',
-        identifikasjon: 'Svar',
-      },
-    });
-    const [forholdet] = delene(r);
-    expect(forholdet!.gjelder).toBe((r.data.utsagn as Data[])[0].id);
-    expect(forholdet!.laast).toBe(
-      [
-        '1 Forholdet',
-        'For byggherrens standpunkt til totalentreprenørens påberopelse av manglende medvirkning eller leveranser fra byggherren i brev 1 av 2. oktober 2026 vises det til byggherrens e-post av 2. oktober 2026.',
-        'Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.',
-        'Henvisningen og forbeholdet endrer ikke byggherrens tidligere meddelte standpunkt til forholdet.',
-      ].join('\n\n')
-    );
-  });
-
   it('varselet alene viser til påberopelsen (eksempel 8)', () => {
     const s = sak();
     s.send('TE', SVIKT);

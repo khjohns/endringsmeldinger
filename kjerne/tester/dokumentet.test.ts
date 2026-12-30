@@ -291,17 +291,26 @@ describe('Et brev kan vise til et dokument (OV-U150 punkt 3 og 6)', () => {
     'sendemaate'
   );
 
-  it('svaret på vederlaget viser til byggherrens e-post om forholdet (GR-U34 punkt 6, LV-U42)', () => {
+  it('svaret på vederlaget avviser henvisningen selv om e-posten er lagt til (GR-U47)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(125000) });
     const korrespondanse = s.send('BH', eposten).event_id;
-    const rad = s.send('BH', {
+    const brev = {
       type: 'brev',
       svar: [vederlagssvar(s, { P1: { aksepterer: true, vurdering: 'godkjent' } })],
-      svart_utenfor_loesningen: { korrespondanse },
+    };
+    expect(
+      s.avvisning('BH', { ...brev, svart_utenfor_loesningen: { korrespondanse } })
+    ).toMatchObject({
+      regel: 'UGYLDIG_FORM',
+      melding: expect.stringContaining('$.svart_utenfor_loesningen: ukjent felt'),
     });
-    expect(laast(rad).join('\n')).toContain('byggherrens e-post av 2. oktober 2026');
+    const rad = s.send('BH', brev);
+    expect(laast(rad)[0]).toBe(
+      '1 Forholdet\n\nByggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.'
+    );
+    expect(s.u().spor.forhold.gjeldendeSvar).toBeNull();
   });
 
   it('innlegget fra totalentreprenøren viser til byggherrens e-post', () => {

@@ -54,8 +54,6 @@ import {
   SENDEMAATER,
   type Korrespondansetype,
   type Sendemaate,
-  DOKUMENTTYPER,
-  type Dokumentet,
 } from '../typer.ts';
 import { KRAVFORM_I_FORHOLDET, korrigertDato } from '../spor/forhold/kommando.ts';
 import { KRAVFORM_I_FRISTEN } from '../spor/frist/kommando.ts';
@@ -130,14 +128,6 @@ export interface Varselposten<H extends Kravvarselhjemmel = Kravvarselhjemmel> {
 export type Punktutkast = Omit<Dokumentpunkt, 'id' | 'varsel_id'> & { id?: string };
 
 /**
- * OV-U45, GR-U34 punkt 1 og 6: dokumentet gir utsagnet `henvisning_til_svar`. Uten feltet har
- * brevet forbeholdet (GR-U43).
- */
-export interface SvaretUtenforLoesningen {
-  svart_utenfor_loesningen?: Dokumentet;
-}
-
-/**
  * Et varsel påberopelsen bygger på: påberopelsen selv, et varsel eller et krav i et brev i saken, eller et
  * varsel i et dokument. `varsel` er ID-en til varselet eller kravet, og i et dokument `varsel_id` på
  * punktet. En ny versjon kan også bruke ID-en til det samme varselet i påberopelsen.
@@ -192,8 +182,8 @@ export type Kommando = (
       /** EO-U73 ledd 3: kravet skal være lavere enn posten eller dagene som står. */
       bekrefter_lavere_krav?: true;
     }
-  | ({ type: 'brev'; svar: Svarutkast[] } & SvaretUtenforLoesningen)
-  | ({ type: 'revisjon'; erstatter: string; svar: Svarutkast } & SvaretUtenforLoesningen)
+  | { type: 'brev'; svar: Svarutkast[] }
+  | { type: 'revisjon'; erstatter: string; svar: Svarutkast }
   | {
       type: 'aksept';
       spor: Spor;
@@ -309,17 +299,6 @@ const SVARUTKAST = objekt(
   ['spor', 'gjelder', 'regelversjon', 'vurderinger', 'resultat']
 );
 
-/** GR-U34 punkt 6: dokumentet byggherren viser til. */
-const SVART_UTENFOR_LOESNINGEN: Skjema = {
-  anyOf: [
-    objekt({ korrespondanse: ID }, ['korrespondanse']),
-    objekt(
-      { dokumenttype: { enum: [...DOKUMENTTYPER] }, dato: KALENDERDAG, identifikasjon: TEKST },
-      ['dokumenttype', 'dato', 'identifikasjon']
-    ),
-  ],
-};
-
 export const BREVFELT = {
   brevtittel: { type: ['string', 'null'] },
   brevhode: BREVHODE,
@@ -401,7 +380,6 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
       type: { const: 'brev' },
       svar: { type: 'array', items: SVARUTKAST },
       ...BREVFELT,
-      svart_utenfor_loesningen: SVART_UTENFOR_LOESNINGEN,
     },
     ['type', 'svar']
   ),
@@ -411,7 +389,6 @@ const SKJEMA: Record<Kommando['type'], Skjema> = {
       erstatter: ID,
       svar: SVARUTKAST,
       ...BREVFELT,
-      svart_utenfor_loesningen: SVART_UTENFOR_LOESNINGEN,
     },
     ['type', 'erstatter', 'svar']
   ),

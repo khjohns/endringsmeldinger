@@ -449,8 +449,8 @@ export function kontrollerHenvisningene(
 }
 
 /**
- * GR-U34 punkt 6–7: henvisningen gjelder påberopelsen svarene i brevet regnes mot, og den var ikke
- * besvart før brevet. Dokumentet den viser til, prøves av `avvikIHenvisningene`.
+ * I eldre brev gjelder henvisningen påberopelsen svarene i brevet regnes mot, og den var ikke
+ * besvart før brevet (GR-U34 punkt 6–7, GR-U47, MM-U60). Dokumentet prøves av `avvikIHenvisningene`.
  */
 export function kontrollerHenvisningeneTilSvar(
   tilSvar: readonly Utsagn<'henvisning_til_svar'>[],

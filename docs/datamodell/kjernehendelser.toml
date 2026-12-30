@@ -440,18 +440,13 @@ grunnlag = "OV-U97, MM-U47, MM-U48, MM-U44, MM-U56, GR-U27, LV-U53, LV-U27, KA-U
 art = "henvisning_til_svar"
 avsender = "BH"
 beskrivelse = """
-Byggherrens henvisning til et svar på forholdet byggherren har gitt utenfor løsningen, i et
-brev fra løsningen med svar på vederlag eller frist mens gjeldende versjon av påberopelsen
-ikke er besvart og forholdet ikke er avklart ved frafall. `gjelder` er versjonen av
-påberopelsen. Dokumentet er en registrert korrespondanse fra byggherren (`korrespondanse`),
-eller `dokumenttype` (brev, e-post eller annet dokument), `dato` og en kort `identifikasjon`.
-Brevet har henvisningen i punktet «Forbehold» i stedet for forbeholdet. Opplysningen er
-byggherrens egen, og løsningen kontrollerer ikke at byggherren har svart. Henvisningen gir
-ikke noe svar på forholdet og følger ikke med en ny versjon av påberopelsen. Høyst én i
-brevet, ikke sammen med et svar på forholdet, og et registrert brev med den gjør saken ikke
-forstått."""
+Kun i eldre brev. Henvisningen gjelder versjonen av påberopelsen i `gjelder`. Den viser til et
+dokument i saken (`korrespondanse`) eller oppgir `dokumenttype`, `dato` og `identifikasjon`.
+Et brev kan ha én slik henvisning sammen med svar på vederlag eller frist, uten svar på
+forholdet. Leseren bevarer utsagnet og brevteksten fra sendingen. Henvisningen gir ikke i
+seg selv et svar på forholdet. Nye brev og revisjoner har ikke dette utsagnet."""
 felt = ["id", "art", "gjelder", "korrespondanse", "dokumenttype", "dato", "identifikasjon"]
-grunnlag = "GR-U34 punkt 1, 6 og 7, OV-U45, LV-U53, B-17"
+grunnlag = "MM-U60 punkt 1 og 2, GR-U47, OV-U150 punkt 3"
 
 [[utsagn]]
 art = "endringsordre"

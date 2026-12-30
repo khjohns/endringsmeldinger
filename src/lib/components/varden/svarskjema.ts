@@ -250,3 +250,10 @@ export const kravbrevetI = (u: Utledning, spor: Spor): Brevet =>
  */
 export const utenInnsigelse = (svar: Varselskjema | null, v: Varselsvalg): boolean =>
   !!svar && v.omVarselet === 'ingen' && (svar.utenInnsigelse || ugyldig(svar, 'varslet_i_tide'));
+
+/** Svarene i kommandoen, for et brev og for en revisjon. */
+export function svareneI(kommando: Record<string, unknown>): { spor: Spor }[] {
+  const svar = kommando.svar;
+  if (Array.isArray(svar)) return svar as { spor: Spor }[];
+  return svar && typeof svar === 'object' ? [svar as { spor: Spor }] : [];
+}

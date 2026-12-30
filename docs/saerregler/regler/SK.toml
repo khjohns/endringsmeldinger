@@ -469,15 +469,16 @@ tema = ["papirordre"]
 
 [[regel]]
 id = "SK-41"
-regel = "Byggherren kan i svaret på vederlaget eller fristen vise til et svar på forholdet utenfor løsningen med egne felt. Henvisningen gjelder den ubesvarte påberopelsen svaret er regnet mot, og et dokument fra byggherren som alt er i saken."
+regel = "I eldre brev gjelder henvisningen den ubesvarte påberopelsen svaret er regnet mot. Viser den til et dokument i saken, må byggherren ha sagt noe i det før brevet ble sendt."
 sted = [
-  "kjerne/kommandoer/skriving.ts:henvisningTilSvaret",
   "kjerne/utledning/kontroller.ts:kontrollerHenvisningeneTilSvar",
+  "kjerne/utledning/dokumentene.ts:avvikIHenvisningene",
 ]
-belegg = ["GR-U34 punkt 6 og 7"]
+belegg = ["GR-U47", "OV-U150 punkt 3", "MM-U60 punkt 1 og 2"]
 tester = ["kjerne/tester/henvisningen.test.ts"]
 utfall = "faller"
-grunn = "GR-U47 og OV-U150 punkt 3: Byggherren sender svaret på forholdet som brev (FO-09 og DO-89)."
+grunn = "Nye brev har ikke henvisningen (FO-09 og DO-89). Kontrollen gjelder bare historikken."
+dekker = ["M:F1306d"]
 
 [[regel]]
 id = "SK-42"

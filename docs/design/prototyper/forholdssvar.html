@@ -98,10 +98,6 @@ button{font:inherit;color:inherit}
 .lenke:hover{text-decoration-thickness:2px}
 .lenke.liten{font-size:12px;min-height:32px;padding:4px 0}
 
-.grunnlag{display:flex;gap:12px;margin:20px 24px 0;padding:14px 16px;border:1px solid var(--ink);border-radius:6px;background:var(--surface-inset)}
-.grunnlag svg{flex:none;margin-top:2px}
-.grunnlag div{display:flex;flex-direction:column;gap:6px}
-.grunnlag b{font-weight:600}
 
 .visning{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:16px 24px 0;font-size:12px;color:var(--ink-3)}
 .segment{display:inline-flex;border:1px solid var(--rule-strong-color);border-radius:var(--r-knapp);padding:2px}
@@ -160,8 +156,6 @@ button{font:inherit;color:inherit}
 .tom{color:var(--ink-3)}
 
 /* Forbehold og vedlegg */
-.fast{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:1px solid var(--rule-color);border-radius:6px}
-.fast .merke{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--ink-3)}
 .vedleggliste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .vedleggliste li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 12px;border:1px solid var(--rule-color);border-radius:6px}
 .vedleggliste .vnr{font-weight:600;font-size:12px}
@@ -232,7 +226,6 @@ button{font:inherit;color:inherit}
   .spor a[aria-current]{border-bottom-color:var(--sidebar-text)}
   .spor .navn{font-size:14px}
   .punkt,.svarpaa,.visning,.skjemafot{padding-left:16px;padding-right:16px}
-  .grunnlag{margin-left:16px;margin-right:16px}
   .utkast-hode{padding-left:16px;padding-right:16px}
 }
 @media (prefers-reduced-motion:reduce){.knapp{transition:none}}
@@ -385,8 +378,7 @@ a.rad:hover .h{text-decoration:underline;text-underline-offset:3px}
               <p><b>Nytt svar. Det forrige svaret er brev 4 av 8. oktober 2026.</b> Brev 4 står som det ble sendt. Det forrige svaret er fylt ut, og du endrer det du vil.</p>
             </div>
             <div class="notis" data-spor="U-14">
-              <p>Har du alt svart på påberopelsen utenfor løsningen, i et brev, en e-post eller et møtereferat? Legg svaret til i saken som korrespondanse, og velg at det er et svar. Det gjelder fra datoen du oppgir at det ble sendt.</p>
-              <button class="lenke" type="button" style="align-self:flex-start;padding:0">Legg til korrespondanse</button>
+              <p>Har du alt svart på påberopelsen utenfor løsningen? Send svaret som brev.</p>
             </div>
 
             <!-- Punkt 1: varselet etter punkt 32.2 -->
@@ -510,21 +502,15 @@ a.rad:hover .h{text-decoration:underline;text-underline-offset:3px}
             </div>
             <div class="svarpaa"><span>Svar på brev 2 fra totalentreprenøren · 12. okt 2026 · <span class="num">1 240 000 kr</span> eks. mva.</span></div>
             <div class="notis"><p><b>Et annet tilfelle:</b> Totalentreprenøren har sendt en oppdatert påberopelse i brev 4, 20. oktober 2026. Byggherren svarte på brev 1 i en e-post 5. oktober.</p></div>
-            <div class="grunnlag" role="note" id="h-note">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
-              <div>
-                <p><b>Påberopelsen av <span class="fs f-endring">irregulær endring</span><span class="fs f-grunn">uforutsette forhold ved grunnen</span> i brev 4 er ikke besvart.</b></p>
-                <fieldset class="ren" data-spor="U-9 · D-10"><legend class="spm">Har du allerede svart utenfor løsningen på påberopelsen i brev 4 av 20. oktober 2026?</legend>
-                  <p class="hjelp" style="margin:-4px 0 10px">Brev 4 er en oppdatert påberopelse. Et svar på brev 1 blir ikke registrert som svar på brev 4. Har du bare svart på brev 1, svarer du nei, og brevet får forbeholdet. Du kan nevne det tidligere svaret under «Forbehold».</p>
-                  <div class="valg"><label><input type="radio" name="h-svart" value="nei"> Nei, ikke på brev 4</label><label><input type="radio" name="h-svart" value="ja"> Ja, på brev 4</label></div>
-                </fieldset>
-                <div id="h-dok" hidden style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
-                  <div class="felt"><label for="h-dato">Datoen for svaret</label><input id="h-dato" type="date" value="2026-10-23"></div>
-                  <div class="felt"><label for="h-id">Dokumenttype og kort beskrivelse av dokumentet</label><input id="h-id" type="text" value="E-post fra prosjektlederen"></div>
-                </div>
-                <button class="lenke" type="button" id="h-samme" data-spor="U-10 · D-11" style="align-self:flex-start;padding:0">Ta med svaret på forholdet i samme brev</button>
-              </div>
+            <div class="notis" id="h-note" data-spor="U-9 · D-10">
+              <p>Det er ikke registrert svar på påberopelsen. Brevet får et forbehold om at forholdet gir grunnlag for kravet.</p>
+              <a class="lenke" href="#svar">Gå til forholdet</a>
+              <button class="lenke" type="button" id="h-samme" data-spor="U-10 · D-11" style="align-self:flex-start;padding:0">Ta med svaret på forholdet i samme brev</button>
             </div>
+            <section class="punkt" id="h-fast">
+              <div class="punkt-hode"><span class="nr" aria-hidden="true">1</span><h2>Forholdet</h2></div>
+              <p>Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.</p>
+            </section>
             <section class="punkt" id="h-forhold" aria-labelledby="hp0" hidden>
               <div class="punkt-hode"><span class="nr" aria-hidden="true">1</span><h2 id="hp0">Forholdet</h2><span class="hjemmel"><span class="fs f-endring">punkt 32.1 og 32.3</span><span class="fs f-grunn">punkt 23.1</span></span></div>
               <p class="hjelp kun-endring">Punktet om varselet etter punkt 32.2 og begrunnelsen er som i svaret på påberopelsen og vises ikke her.</p>
@@ -538,23 +524,18 @@ a.rad:hover .h{text-decoration:underline;text-underline-offset:3px}
                 <p><q>Svaret er en endringsordre etter NS 8407 punkt 32.3 første ledd a, jf. punkt 31.3: byggherren krever at endringen utføres slik pålegget er beskrevet i totalentreprenørens krav i brev K201-KOE-014-04 av 20. oktober 2026: «Fasadeplatene på østfasaden byttes til platetype B2 med skjult innfesting, slik byggherren påla i byggemøte 14.»</q></p>
               </div>
               <p class="hjelp" id="h-forst">Punktet står først i brevet. Avslår du, gjelder punktene om vederlaget subsidiært.</p>
-              <div class="notis" id="h-bundet" data-spor="D-15 · S-3" style="margin:0" hidden><p>Du har oppgitt at byggherren svarte i e-post av 23. oktober 2026. Svarer du på forholdet her, kan byggherren være bundet av det tidligere svaret. Brevet nevner ikke e-posten, fordi du ikke har sendt noen henvisning til den. Skal e-posten gjelde som svaret, legger du den til i saken som korrespondanse og velger at det er et svar, i stedet for å svare på forholdet her.</p></div>
               <button class="lenke liten" type="button" id="h-fjern" style="align-self:flex-start">Ta ut svaret på forholdet</button>
             </section>
             <section class="punkt" aria-labelledby="hp1">
-              <div class="punkt-hode"><span class="nr" aria-hidden="true" id="h-nr">1</span><h2 id="hp1">Varselet, beregningsmetoden og vederlagsjusteringen</h2></div>
+              <div class="punkt-hode"><span class="nr" aria-hidden="true">2</span><h2 id="hp1">Varselet, beregningsmetoden og vederlagsjusteringen</h2></div>
               <div class="gjelder" id="h-lag" hidden><b>Subsidiært, hvis innsigelsen i punkt 1 ovenfor ikke fører frem</b></div>
               <p class="hjelp">Punktene om vederlaget er som i <code>vederlagssvar.html</code> og vises ikke her.</p>
             </section>
             <section class="punkt" aria-labelledby="hp2">
               <div class="punkt-hode"><h2 id="hp2">Forbehold</h2></div>
-              <div class="fast" id="h-fast">
-                <span class="merke">Fast tekst</span>
-                <p id="h-fast-tekst"></p>
-              </div>
               <div class="begr">
                 <label for="h-fb" class="begr-tittel">Forbehold for hele svaret (valgfritt)</label>
-                <span class="hjelp" id="h-fbh">Står etter den faste teksten. Her kan du nevne et tidligere svar.</span>
+                <span class="hjelp" id="h-fbh">Her kan du nevne et tidligere svar.</span>
                 <textarea id="h-fb" aria-describedby="h-fbh"></textarea>
               </div>
             </section>
@@ -719,27 +700,14 @@ function tegnBrev() {
   tegnVirkninger($('#b-virkninger'), virkninger(s));
 }
 
-/* Henvisningen og svaret i samme brev */
-function tegnHenvisning() {
-  const svart = verdi('h-svart');
-  $('#h-dok').hidden = svart !== 'ja' || S.samme;
-  $('#h-dok').style.display = (svart === 'ja' && !S.samme) ? 'flex' : 'none';
+/* Forbeholdet når forholdet er ubesvart, og et nytt svar i samme brev (GR-U47). */
+function tegnForbeholdet() {
+  $('#h-note').hidden = S.samme;
+  $('#h-fast').hidden = S.samme;
   $('#h-forhold').hidden = !S.samme;
-  $('#h-samme').hidden = S.samme;
-  $$('#h-note fieldset').forEach(e => e.hidden = S.samme);
   const avslag = S.samme && (f() === 'endring' ? verdi('h-v') : verdi('h-vg')) === 'avslag';
-  $('#h-nr').textContent = S.samme ? '2' : '1';
   $('#h-lag').hidden = !avslag;
-  $('#h-bundet').hidden = !(S.samme && svart === 'ja');
-  const p = PAABEROPELSEN();
-  let fast = '';
-  if (!S.samme && svart === 'nei') fast = `Byggherren har ennå ikke svart på totalentreprenørens påberopelse av ${p} i brev K201-KOE-014-04 av 20. oktober 2026. Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet.`;
-  if (!S.samme && svart === 'ja') fast = `For byggherrens standpunkt til totalentreprenørens påberopelse av ${p} i brev K201-KOE-014-04 av 20. oktober 2026 vises det til byggherrens e-post av 23. oktober 2026. Standpunktene ovenfor gjelder under forutsetning av at forholdet gir grunnlag for kravet. Henvisningen og forbeholdet endrer ikke byggherrens tidligere meddelte standpunkt til forholdet.`;
-  $('#h-fast').hidden = !fast;
-  $('#h-fast-tekst').textContent = fast;
   $('#h-eo').hidden = !(S.samme && f() === 'endring' && verdi('h-v') === 'enig');
-  const fbSeksjon = $('#h-fast').closest('section');
-  fbSeksjon.hidden = !fast;
 }
 
 /* Handlingspanelet */
@@ -793,7 +761,7 @@ function tegnHandlinger() {
 function tegn() {
   $$('[data-sett-f]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.settF === f())));
   $$('[data-sett-ny]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.settNy === (skall.dataset.ny || 'nei'))));
-  tegnSvar(); tegnBrev(); tegnHenvisning(); tegnHandlinger();
+  tegnSvar(); tegnBrev(); tegnForbeholdet(); tegnHandlinger();
 }
 
 document.addEventListener('click', e => {

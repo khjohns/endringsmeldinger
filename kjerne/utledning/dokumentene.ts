@@ -39,7 +39,7 @@ export function punktnavnIDokument(u: Utledning, dokument: string, varsel: strin
 }
 
 /** Parten har sagt noe i dokumentet. */
-export const harSagtNoe = (d: Pick<LagtTil, 'innhold'>, part: Part): boolean =>
+const harSagtNoe = (d: Pick<LagtTil, 'innhold'>, part: Part): boolean =>
   d.innhold.some((p) => p.avsender === part);
 
 /**

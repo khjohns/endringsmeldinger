@@ -4,7 +4,7 @@ import type { Forholdsresultat, Hovedkategori, Underkategori } from './typer.ts'
 import { erKravspor } from '../typer.ts';
 import type { Spor } from '../typer.ts';
 
-/** GR-U34 punkt 1 og GR-U23: brevet har forbeholdet eller henvisningen (OV-U45). */
+/** Forbeholdet om forholdet (GR-U34 punkt 1 og 2, GR-U23, GR-U47). */
 export function forbeholdetGjelder(
   svarene: readonly { spor: Spor }[],
   forholdetBesvart: boolean,

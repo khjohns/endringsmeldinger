@@ -172,11 +172,12 @@ it('panelet sier at svaret uten innsigelsen gir den opp (#3454, VS-U146 punkt 12
   );
 });
 
-describe('informasjonsflaten i svaret på varselet mens forholdet er ubesvart (GR-U44, U-9 i BF-08)', () => {
+describe('informasjonsflaten i svaret på varselet mens forholdet er ubesvart (GR-U47, U-9 i BF-08)', () => {
   it('«Gå til forholdet» i flaten åpner forholdet (Gemini-reviewet)', async () => {
     const tilForholdet = vi.fn();
     await svarskjemaet(medVarsel('34.3.3'), tilForholdet);
     expect(screen.getByText('Det er ikke registrert svar på påberopelsen.')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Vis til et tidligere svar' })).toBeNull();
     await fireEvent.click(screen.getByRole('button', { name: 'Gå til forholdet' }));
     expect(tilForholdet).toHaveBeenCalledOnce();
   });

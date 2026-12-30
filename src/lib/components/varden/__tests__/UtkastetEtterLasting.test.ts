@@ -615,6 +615,30 @@ describe('byggherrens svar når kravet er endret mens siden var lukket (U-9 i BF
   });
   const hele = () => screen.getByRole('radio', { name: /^Hele/ });
 
+  it('et eldre svar med påbegynt henvisning bevarer teksten for kopiering (GR-U47, #3153)', async () => {
+    await aapne(oppsett(medVederlag), 'vederlag');
+    await trykk('Svar på kravet');
+    await fireEvent.click(hele());
+    const key = Object.keys(localStorage).find((n) => n.startsWith('sak:utkast:'))!;
+    const { utkast } = JSON.parse(localStorage.getItem(key)!);
+    utkast.valg.forbehold = 'Vi tar forbehold om omfanget.';
+    utkast.valg.svaretUtenfor = {
+      aapen: true,
+      paaberopelse: 'tidligere',
+      dokument: null,
+      dokumenttype: null,
+      dato: '',
+      identifikasjon: 'E-post fra prosjektlederen',
+    };
+    localStorage.setItem(key, lagretTekst(utkast));
+    await aapne(oppsett(medVederlag), 'vederlag');
+    expect(harUtkast()).toBe(false);
+    await trykk(USENDT.se);
+    expect(screen.getByText('E-post fra prosjektlederen')).toBeVisible();
+    expect(screen.getByText(utkast.valg.forbehold)).toBeVisible();
+    expect(JSON.parse(localStorage.getItem(key)!).utkast).toEqual(utkast);
+  });
+
   it('må byggherren velge «Hele» på nytt, og skjemaet sier hva som er endret', async () => {
     await aapne(oppsett(medVederlag), 'vederlag');
     await trykk('Svar på kravet');

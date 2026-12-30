@@ -1524,23 +1524,15 @@ utfall = "med videre"
 dekning = "mangler"
 i_det_nye = "Subsidiære svar: Svaret på kravet sier ikke at det er betinget. Bare godtakelsen gjør det."
 tema = ["svaret, varslene og innsigelsene"]
-dekker = ["M:F408"]
+dekker = ["M:F408", "M:F1306c"]
 
 [[regel]]
 id = "FH-123"
-regel = "Byggherren kan i svaret på vederlaget eller fristen vise til et svar på forholdet de har gitt utenfor løsningen, i egne felt. Det går bare når den siste påberopelsen er ubesvart, og henvisningen må gjelde den versjonen."
-sted = [
-  "kjerne/spor/forhold/tekst.ts:forholdetFraByggherren",
-  "kjerne/regler/forhold.ts:forbeholdetGjelder",
-]
-belegg = ["GR-U34 punkt 6 og 7"]
+regel = "Byggherren kunne vise til et tidligere svar på forholdet med egne felt i svaret på vederlaget eller fristen."
+belegg = ["GR-U47", "OV-U150 punkt 3"]
 utfall = "faller"
-grunn = "GR-U47, slik OV-U150 punkt 3 og VS-U146 endrer det: Byggherren sender det tidligere svaret som brev."
-dekker = [
-  "M:F1306c",
-  "X:kjerne/spor/forhold/tekst.ts:forholdetFraByggherren",
-  "H:utsagn:henvisning_til_svar",
-]
+grunn = "Henvisningen faller i nye brev (KO-159). Forbeholdet om forholdet står (FH-122). Eldre brev leses med henvisningen (LF-72 og LF-73)."
+tester = ["kjerne/tester/henvisningen.test.ts"]
 
 [[regel]]
 id = "FH-124"

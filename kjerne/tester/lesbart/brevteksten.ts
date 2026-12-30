@@ -1009,7 +1009,6 @@ export const BREVTEKSTEN: Lesbar[] = [
       'spor/forhold/tekst.ts:varsleneDaSvaretBleSendt',
     ],
   ],
-  ['FellesSvar', 'relasjon', 'paaberopelse', ['spor/forhold/tekst.ts:forholdetFraByggherren']],
   ['FellesSvar', 'utsagn', 'akseptfrist', [UTSAGNSTEKST]],
   [
     'FellesSvar',

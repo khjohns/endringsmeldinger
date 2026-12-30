@@ -5208,7 +5208,7 @@ export const TESTSAKER: Record<string, Testsak> = {
   henvisningen: {
     tittel: 'Ny peling ved tunnelportalen',
     formaal:
-      '#1306, #3141: informasjonsflaten i byggherrens svar på vederlaget mens påberopelsen ikke er besvart, med og uten åpnet henvisning (GR-U43, GR-U44, U-9 og D-10 i BF-08), henvisningen i brevet (GR-U34 punkt 6) og «Gå til forholdet» til «Registrer tidligere svar» (U-14).',
+      '#3153. Når påberopelsen er ubesvart, får brevet forbeholdet om forholdet. Byggherren kan nevne en tidligere e-post under «Forbehold» (GR-U47, OV-U150 punkt 3, U-9 og D-10 i BF-08).',
     spor: 'vederlag',
     steg: [
       {
@@ -5241,29 +5241,19 @@ export const TESTSAKER: Record<string, Testsak> = {
       const flaten = bh.getByText('Det er ikke registrert svar på påberopelsen.');
       await flaten.waitFor({ timeout: 30_000 });
       await bilde('henvisning-flaten');
-      // U-14: «Gå til forholdet» fører til «Registrer tidligere svar» ved tittelen i svaret på forholdet.
-      await bh.getByRole('button', { name: 'Gå til forholdet' }).click();
-      await bh.getByRole('button', { name: 'Svar på påberopelsen' }).first().click({ timeout: 30_000 });
-      await bh.getByRole('button', { name: 'Registrer tidligere svar' }).waitFor({ timeout: 30_000 });
-      await bilde('registrer-tidligere-svar');
-      await bh.goto(saksrute);
-      await bh.getByRole('button', { name: 'Svar på kravet' }).click({ timeout: 30_000 });
-      await flaten.waitFor({ timeout: 30_000 });
+      await bh.getByRole('button', { name: 'Gå til forholdet' }).waitFor();
+      if (await bh.getByRole('button', { name: 'Vis til et tidligere svar' }).count()) {
+        throw new Error('Skjemaet tilbyr fortsatt henvisning til et tidligere svar.');
+      }
       await bh.getByRole('radio', { name: /^Fast sum/ }).check();
       await bh.getByRole('radio', { name: 'Hele', exact: true }).check();
-      await bh.getByRole('button', { name: 'Vis til et tidligere svar' }).click();
-      await bh.getByRole('group', { name: 'Dokumentet med svaret' }).waitFor();
-      await bilde('henvisning-dokumentene');
-      await bh.getByRole('radio', { name: 'Et dokument som ikke er lagt til i saken' }).check();
-      await bh.getByRole('radio', { name: 'E-post', exact: true }).check();
-      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
-      await bh.getByRole('link', { name: 'Oppgi datoen svaret ble sendt.' }).waitFor();
-      await bilde('henvisning-halvt-utfylt');
-      await bh.getByLabel('Datoen svaret ble sendt').fill('2026-09-16');
-      await bh.getByLabel(/^Kort beskrivelse av dokumentet/).fill('Svar fra prosjektlederen');
+      await bh.getByRole('button', { name: /^Forbehold/ }).click();
+      const forbehold = 'Vi viser til e-posten fra prosjektlederen om pelingen.';
+      await bh.getByRole('textbox', { name: /^Forbehold/ }).fill(forbehold);
       await bilde('henvisning-utfylt');
       await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
-      await bh.getByText(/vises det til byggherrens e-post av 16\. september 2026/).first().waitFor({ timeout: 10_000 });
+      await bh.getByText('Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.').first().waitFor();
+      await bh.getByText(forbehold).first().waitFor();
       await bilde('henvisning-brev');
       await tilFramleggingen(bh);
       await sendSvaret();

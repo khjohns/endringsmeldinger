@@ -5,10 +5,6 @@
   Spørsmålene er sporets egne. Svarskjemaet har brevet svaret gjelder, begrunnelsene, forbeholdet og
   veien til brevkontrollen, og skallet resten av rammen.
 
-  Mens påberopelsen av forholdet ikke er besvart, sier en informasjonsflate at brevet får
-  forbeholdet, og byggherren kan vise til et svar gitt utenfor løsningen
-  (`SvaretUtenforLoesningen`, GR-U43, GR-U44). Henvisningen står i kommandoen.
-
   Handlingene (oppdragsgiver 29.10, #1391): «Se brevet før sending» står bare i panelet og er
   alltid aktiv. Mangler et svar, vises ikke brevet, og det som mangler, står ved feltet og øverst
   i skjemaet (MM-U32, BF-01 S-3 med reserven B, fordi kjernen ikke lager tekst for et
@@ -21,7 +17,11 @@
   import { FORBEHOLDET } from '#kjerne/format/brevet.ts';
   import type { Spor } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
-  import { brevaarsak, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+  import {
+    brevaarsak,
+    harForbeholdOmForholdet,
+    type Kjernesakkontekst,
+  } from '#lib/kjernesak/kontekst.svelte.ts';
   import { harTekst } from '#lib/kjernesak/brevtekst.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Brevskjema from './Brevskjema.svelte';
@@ -38,6 +38,7 @@
   import { fristtabellen } from './lesing';
   import {
     begrunnelsespunktene,
+    svareneI,
     kravbrevetI,
     medHenvisningen,
     panelpunktene,
@@ -49,20 +50,20 @@
     type Postvelger,
     type Skjemapunkt,
   } from './svarskjema';
-  import { HODET, HOVEDLINJER, SKJEMA, SVARSKJEMA, TIDLIGERE_SVAR, TIDSLINJE } from './tekster';
+  import {
+    HODET,
+    HOVEDLINJER,
+    SKJEMA,
+    UBESVART_FORHOLD,
+    VEDERLAGET,
+    SVARSKJEMA,
+    TIDLIGERE_SVAR,
+    TIDSLINJE,
+  } from './tekster';
   import Forbehold from './Forbehold.svelte';
   import type { Brevet } from './lesing';
   import { enighetslinjer, senkningslinjer } from './tidligeresvar';
-  import SvaretUtenforLoesningen from './SvaretUtenforLoesningen.svelte';
-  import {
-    dokumentene,
-    manglerI,
-    flatenVisesFor,
-    tomtSvar,
-    verdien,
-    type SvaretUtenfor,
-  } from './svaretutenfor';
-  import { dagensDato } from './tekster';
+  import Knapp from './Knapp.svelte';
 
   let {
     kjernesak,
@@ -86,7 +87,6 @@
     onvedsiden,
     spoersmaal,
     stoettekort,
-    handling,
     svarerPaa = null,
     tittel = SVARTITTEL[spor],
     forbeholdene,
@@ -106,8 +106,6 @@
     tekster: {
       begrunnelser: Record<string, string>;
       forbehold: string;
-      /** GR-U44: henvisningen til svaret utenfor løsningen, som står med utkastet. */
-      svaretUtenfor?: SvaretUtenfor;
     };
     /** Beløp i mer enn ett lag er alternativer, ikke tillegg (Varden, skjerm B). */
     alternativer?: boolean;
@@ -144,8 +142,6 @@
     >;
     /** Et kort i høyre kolonne under panelet (`Brevskjema`). */
     stoettekort?: Snippet;
-    /** En dempet lenkeknapp ved tittelen, som «Registrer tidligere svar» (#3141). */
-    handling?: Snippet;
     /** Brevet med kravversjonen svaret gjelder, når det ikke er gjeldende versjon (OV-U98). */
     svarerPaa?: Brevet | null;
     /** Tittelen på brevet, når svaret ikke gjelder kravet i sporet (VS-U79). */
@@ -196,35 +192,13 @@
 
   // Nummeret og tittelen står i raden kjernen ville skrevet (LV-U44, LV-U27), og punktene i
   // brevet kjernen lager uten tekstene.
-  // GR-U44: henvisningen står i kommandoen, også i forhåndsvisningen, og i utkastet, som
-  // tekstene, når BH går til brevkontrollen og tilbake.
-  // Et svar på en tidligere versjon av påberopelsen står ikke (GR-U34 punkt 7, U-9 i BF-08).
-  const paaberopelsen = $derived(u.spor.forhold.gjeldendeKrav?.id ?? null);
-  const lagret = untrack(() => tekster.svaretUtenfor);
-  let svaretUtenfor = $state(
-    lagret?.paaberopelse === untrack(() => paaberopelsen)
-      ? lagret
-      : tomtSvar(untrack(() => paaberopelsen))
-  );
-  untrack(() => (tekster.svaretUtenfor = svaretUtenfor));
-  $effect(() => {
-    if (svaretUtenfor.paaberopelse === paaberopelsen) return;
-    svaretUtenfor = tomtSvar(paaberopelsen);
-    untrack(() => (tekster.svaretUtenfor = svaretUtenfor));
-  });
-  const flatenVises = $derived(flatenVisesFor(u, utkast));
-  const dokumenter = $derived(dokumentene(u));
-  const verdiUtenfor = $derived(flatenVises ? verdien(svaretUtenfor, dokumenter) : undefined);
-  const manglerUtenfor = $derived(flatenVises ? manglerI(svaretUtenfor, uid, dokumenter) : []);
-  const medSvaretUtenfor = (k: Record<string, unknown>): Record<string, unknown> =>
-    verdiUtenfor === undefined ? k : { ...k, svart_utenfor_loesningen: verdiUtenfor };
-  const idag = dagensDato();
-  const utkastbrev = $derived(kjernesak.brev(medSvaretUtenfor(utkast)));
+  const utkastbrev = $derived(kjernesak.brev(utkast));
+  const visForbehold = $derived(harForbeholdOmForholdet(u, svareneI(utkast)));
   const brevMedTekst = $derived(harTekst(utkastbrev) ? utkastbrev : null);
   const punktene = $derived(brevMedTekst ? begrunnelsespunktene(brevMedTekst.avsnitt) : []);
   const medForbehold = $derived(
     brevMedTekst && tekster.forbehold.trim()
-      ? kjernesak.brev(medSvaretUtenfor(medTekstene(punktene.map((p) => p.punkt))))
+      ? kjernesak.brev(medTekstene(punktene.map((p) => p.punkt)))
       : null
   );
   const overskriftene = $derived.by(() => {
@@ -322,14 +296,12 @@
   const fellesHjelpVed = $derived(feltene.find((p) => kanStaa(p.punkt))?.punkt);
   // Begrunnelsen som kreves, er besvart når ett av punktene den kan stå i, har tekst.
   const alleMangler = $derived.by((): Mangel[] => {
-    const svaret = manglerUtenfor;
     const k = begrunnelseKreves;
-    if (!k || kreverPunktene.some((p) => tekster.begrunnelser[p]?.trim()))
-      return [...svaret, ...mangler];
+    if (!k || kreverPunktene.some((p) => tekster.begrunnelser[p]?.trim())) return mangler;
     // Feilen står ved det første punktet i kravet, ikke det første i skjemaet.
     const foerste = kreverPunktene[0];
-    if (!foerste) return [...svaret, ...mangler];
-    return [...svaret, ...mangler, { felt: begrunnelseId(foerste), post: null, tekst: k.mangler }];
+    if (!foerste) return mangler;
+    return [...mangler, { felt: begrunnelseId(foerste), post: null, tekst: k.mangler }];
   });
 
   // Beskjedene vises først når BH har prøvd å se brevet (MM-U32), og forsvinner når feltet er besvart.
@@ -367,7 +339,7 @@
   function seBrevet() {
     const foerste = alleMangler.find((m) => m.post !== null);
     if (foerste) postliste?.velg(foerste.post!);
-    const kommando = medSvaretUtenfor(medTekstene(punktene.map((p) => p.punkt)));
+    const kommando = medTekstene(punktene.map((p) => p.punkt));
     // Fra den faste linja står hindringen utenfor syne; fokus viser den.
     return flyt.send({
       mangler: alleMangler.length ? () => oppsummering : null,
@@ -462,7 +434,6 @@
   {onforkast}
   knapp={stopp === null ? knapp : null}
   {stoettekort}
-  {handling}
 >
   {#snippet panel()}
     <Kravpunkter
@@ -498,16 +469,18 @@
         {#each tidligereForhold.linjer ?? [] as l, i (i)}<span>{l.tekst}</span>{/each}
       </p>
     {/if}
-    {#if flatenVises}
-      <SvaretUtenforLoesningen
-        {u}
-        {uid}
-        {dokumenter}
-        bind:svaret={svaretUtenfor}
-        {feil}
-        {idag}
-        {onforholdet}
-      />
+    {#if visForbehold}
+      <section class="melding" aria-labelledby={`${uid}-ubesvart`}>
+        <Melding art="info" levende={false}>
+          <p id={`${uid}-ubesvart`}>{UBESVART_FORHOLD.ikkeRegistrert}</p>
+          <p>{UBESVART_FORHOLD.forbeholdet}</p>
+          {#if onforholdet}
+            <Knapp variant="lenke" kompakt iFlukt onclick={onforholdet}
+              >{VEDERLAGET.tilForholdet}</Knapp
+            >
+          {/if}
+        </Melding>
+      </section>
     {/if}
     {@render spoersmaal(feil, begrunnelse, overskrift, plassIBrevet)}
 

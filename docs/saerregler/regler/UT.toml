@@ -1424,11 +1424,11 @@ grunn = "VS-U146 punkt 19: Bare en endringsordre som omfatter saken, eller at sa
 
 [[regel]]
 id = "UT-121"
-regel = "Er forholdet ubesvart i løsningen, kan svaret på vederlaget eller fristen vise til byggherrens svar på forholdet i et dokument."
+regel = "I eldre brev kan svaret på vederlaget eller fristen vise til et dokument med byggherrens svar på forholdet. Forholdet må ha vært ubesvart i løsningen ved sending."
 sted = ["kjerne/utledning/kontroller.ts:kontrollerHenvisningeneTilSvar"]
 belegg = ["GR-U47", "OV-U150 punkt 3"]
 utfall = "faller"
-grunn = "GR-U47 som endret av OV-U150 punkt 3: Byggherren sender det tidligere svaret som brev. At et brev kan si når et standpunkt først ble gitt, er noe nytt (DO-50)."
+grunn = "Byggherren sender det tidligere svaret som brev. Kontrollen står for eldre brev (SK-41). At et brev kan si når et standpunkt først ble gitt, er noe nytt (DO-50)."
 
 [[regel]]
 id = "UT-122"

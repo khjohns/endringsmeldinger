@@ -409,7 +409,7 @@ export type Utsagn =
    */
   | { id: string; art: 'innlegg'; gjelder: string }
   /**
-   * GR-U34 punkt 6–7 (OV-U45): henvisningen til svaret på forholdet gitt utenfor løsningen.
+   * Historiske brev med henvisning til svaret på forholdet (MM-U60 punkt 1, GR-U47).
    * `gjelder` er versjonen av påberopelsen.
    */
   | ({ id: string; art: 'henvisning_til_svar'; gjelder: string } & Dokumentet)
@@ -526,7 +526,7 @@ export interface Konsekvenser {
   beskrivelse?: string;
 }
 
-/** Dokumentet byggherren viser til i henvisningen etter GR-U34 punkt 6. */
+/** Dokumentet byggherren viste til i eldre brev (GR-U34 punkt 6, GR-U47). */
 export type Dokumentet =
   | { korrespondanse: string }
   | { dokumenttype: Dokumenttype; dato: string; identifikasjon: string };

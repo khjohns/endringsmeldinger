@@ -40,8 +40,8 @@ import { avvikIResultatet, regnUtSvar, utenforOmfanget } from '../frosset/utregn
 import { svaretPaaForholdet, svaretSomKanGodtas } from '../utledning/gjeldende.ts';
 import { svarkjeden } from '../utledning/kontroller.ts';
 import { beggeDelene } from '../utledning/bortfallet.ts';
-import { gjeldendeDokumenter, harSagtNoe, korrespondansefeil } from '../utledning/dokumentene.ts';
-import type { DokumentISaken, Utledning } from '../utledning/typer.ts';
+import { gjeldendeDokumenter, korrespondansefeil } from '../utledning/dokumentene.ts';
+import type { Utledning } from '../utledning/typer.ts';
 import { feilIValget } from '../utledning/foresporsler.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import { harHattInnsigelse } from '../utledning/innsigelser.ts';
@@ -120,7 +120,7 @@ export function forholdetISvarbrevet(
   svar: readonly Svarutkast[],
   u: Utledning
 ): { ubesvarteTeller: boolean; vilkaar?: Forholdsvilkaar } {
-  if (kanViseTilSvarUtenfor(u, svar))
+  if (harForbeholdOmForholdet(u, svar))
     return { ubesvarteTeller: false, vilkaar: { art: 'ubesvart' } };
   const nytt = svar.find((s) => s.spor === 'forhold');
   const grunnlag = nytt
@@ -529,50 +529,9 @@ function detPunkteneSvarerPaa(
     : avvis('INGEN_BREV', 'Det dokumentet svarer på, finnes ikke i saken med den datoen.');
 }
 
-/**
- * GR-U34 punkt 6: dokumentene byggherren kan vise til: dem byggherren har sagt noe i, som ikke er rettet.
- * Skjemaet tilbyr de samme.
- */
-export const korrespondansenFraByggherren = (u: Utledning): DokumentISaken[] =>
-  gjeldendeDokumenter(u).filter((d) => harSagtNoe(d, 'BH'));
-
 /** GR-U34 og VS-U168. Skjemaet og kommandoen bruker grunnlaget for det nye brevet. */
-export function kanViseTilSvarUtenfor(u: Utledning, svar: readonly { spor: Spor }[]): boolean {
+export function harForbeholdOmForholdet(u: Utledning, svar: readonly { spor: Spor }[]): boolean {
   return forbeholdetGjelder(svar, svaretPaaForholdet(u) !== null, u.frafalt);
-}
-
-/**
- * GR-U34 punkt 1 og 6, OV-U45, GR-U43: et brev fra løsningen som svarer på vederlag eller frist
- * mens forholdet er ubesvart, kan vise til byggherrens svar på påberopelsen utenfor løsningen, og
- * har ellers forbeholdet. Dokumentet i saken er ikke rettet, og datoen er ikke etter brevet. Om byggherren har svart, kontrolleres ikke (punkt 7).
- */
-function svaretUtenforLoesningen(
-  k: Extract<Kommando, { type: 'brev' | 'revisjon' }>,
-  u: Utledning,
-  brevetsDato: string
-): Avvisning | null {
-  const svaret = k.svart_utenfor_loesningen;
-  if (svaret === undefined) return null;
-  if (!kanViseTilSvarUtenfor(u, [k.svar].flat()))
-    return avvis(
-      'INGEN_SPOERSMAAL_OM_SVAR_UTENFOR_LOESNINGEN',
-      'Forholdet er besvart eller avklart, eller brevet svarer på forholdet, så brevet viser ikke til et svar utenfor løsningen.'
-    );
-  if ('dato' in svaret && !svaret.identifikasjon.trim())
-    return avvis('UGYLDIG_FORM', 'Identifikasjonen av dokumentet med svaret er tom.');
-  if ('dato' in svaret)
-    return erKalenderdato(svaret.dato) && dagenEtter(svaret.dato, brevetsDato) === null
-      ? null
-      : avvis(
-          'UGYLDIG_DATO',
-          `Datoen for svaret utenfor løsningen, ${svaret.dato}, er ikke en dag til og med datoen for brevet.`
-        );
-  if (!korrespondansenFraByggherren(u).some((d) => d.id === svaret.korrespondanse))
-    return avvis(
-      'INGEN_KORRESPONDANSE',
-      'Henvisningen må gjelde et dokument byggherren har sagt noe i, som er lagt til i saken og ikke rettet.'
-    );
-  return null;
 }
 
 /**
@@ -598,13 +557,8 @@ export function nyttelastkontroll(
   u: Utledning,
   regler: Regelsett,
   svarstandpunkter: Svarstandpunkter,
-  brevetsDato: string,
   utdypningKreves = true
 ): Avvisning | null {
-  if (k.type === 'brev' || k.type === 'revisjon') {
-    const hinder = svaretUtenforLoesningen(k, u, brevetsDato);
-    if (hinder) return hinder;
-  }
   switch (k.type) {
     case 'krav':
       return (

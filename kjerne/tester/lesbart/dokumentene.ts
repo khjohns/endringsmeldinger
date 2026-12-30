@@ -185,7 +185,6 @@ export const DOKUMENTENE: Lesbar[] = [
       'kommandoer/nyttelast.ts:punkteneIRettingen',
       'kommandoer/nyttelast.ts:retting',
       'kommandoer/nyttelast.ts:sammeKorrespondansen',
-      'kommandoer/nyttelast.ts:svaretUtenforLoesningen',
       'kommandoer/skriving.ts:lagtTil',
       'utledning/dokumentene.ts:dokumenteneI',
       'utledning/dokumentene.ts:dokumenteneI.rett',
@@ -322,17 +321,8 @@ export const DOKUMENTENE: Lesbar[] = [
   [
     'utledning/dokumentene.ts',
     'predikat',
-    'harSagtNoe',
-    ['kommandoer/nyttelast.ts:korrespondansenFraByggherren'],
-  ],
-  [
-    'utledning/dokumentene.ts',
-    'predikat',
     'gjeldendeDokumenter',
-    [
-      'kommandoer/nyttelast.ts:henvisningenIInnlegget',
-      'kommandoer/nyttelast.ts:korrespondansenFraByggherren',
-    ],
+    ['kommandoer/nyttelast.ts:henvisningenIInnlegget'],
   ],
   [
     'utledning/dokumentene.ts',

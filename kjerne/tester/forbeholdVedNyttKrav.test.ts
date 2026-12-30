@@ -1,5 +1,7 @@
 /** GR-U34 nr. 12 og 14, VS-U168. Brevet beholder kilden selv når vilkåret endres. */
 import { expect, it } from 'vitest';
+import { brevtekstI } from '../format/leser.ts';
+import { gjengi } from '../frosset/brevtekst.ts';
 import { utledJournal } from '../kommandoer/skriving.ts';
 import { betingelsenFraForholdet } from '../utledning/gjeldende.ts';
 import { KJERNE } from '../versjon.ts';
@@ -55,35 +57,24 @@ it.each([true, false])(
 );
 
 it.each([false, true])(
-  'henvisning til BHs svar utenfor løsningen etter 32.2, godtatt = %s (VS-U168, GR-U34)',
+  'fritekst om et tidligere svar etter 32.2, godtatt = %s (VS-U168, GR-U47)',
   (godtatt) => {
     const s = paaberopt();
     forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: false });
     if (godtatt) godta(s, 'forhold');
     s.send('TE', FRISTKRAV);
-    const brev = {
+    const fritekst = 'Vi viser til e-posten 4. oktober.';
+    const rad = s.send('BH', {
       type: 'brev',
-      svar: [svar('frist', s.krav('frist'), ...FRIST_FULLT)],
-      svart_utenfor_loesningen: {
-        dokumenttype: 'e_post',
-        dato: '2026-10-04',
-        identifikasjon: 'Svar fra prosjektleder',
-      },
-    };
-    const foer = structuredClone(s.journal);
-    if (!godtatt) {
-      expect(s.avvist('BH', brev)).toBe('INGEN_SPOERSMAAL_OM_SVAR_UTENFOR_LOESNINGEN');
-      expect(s.journal).toEqual(foer);
-      return;
-    }
-    expect(s.avvisning('BH', brev)).toBeNull();
-    const rad = s.send('BH', brev);
-    expect(rad.data.utsagn).toMatchObject([
-      { art: 'henvisning_til_svar', ...brev.svart_utenfor_loesningen },
-    ]);
-    expect(tekst(rad)).toContain('vises det til byggherrens e-post av 4. oktober 2026.');
-    expect(tekst(rad)).toContain('forholdet gir grunnlag for kravet');
+      svar: [svar('frist', s.krav('frist'), ...FRIST_FULLT, fritekst)],
+    });
+    expect(gjengi(brevtekstI(rad)!)).toContain(fritekst);
+    expect(tekst(rad)).toMatch(
+      godtatt
+        ? /Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet\./
+        : /innsigelsen.*32\.2.*ikke fører frem/
+    );
     expect(s.u().begrensninger).toEqual([]);
-    expect(betingelsenFraForholdet(s.u(), 'frist')).toBe('ubesvart');
+    expect(betingelsenFraForholdet(s.u(), 'frist')).toBe(godtatt ? 'ubesvart' : 'avvist');
   }
 );

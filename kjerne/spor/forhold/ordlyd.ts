@@ -260,20 +260,6 @@ export const FORHOLDET_I_BLANKETTEN = {
   /** GR-U45, BL-10. */
   forbeholdet: (flere: boolean) =>
     `Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for ${flere ? 'kravene' : 'kravet'}.`,
-  /** GR-U34 punkt 6. */
-  henvisningen: (
-    navn: string,
-    kravbrevet: Blankettledd,
-    dokumentet: string | Blankettledd
-  ): Setning => [
-    `For byggherrens standpunkt til totalentreprenørens ${paaberopelsen(navn)} i `,
-    kravbrevet,
-    ' vises det til ',
-    dokumentet,
-    '.',
-  ],
-  henvisningenEndrerIkke:
-    'Henvisningen og forbeholdet endrer ikke byggherrens tidligere meddelte standpunkt til forholdet.',
 
   /** Forutsetningen fra innsigelsen mot varselet, og de fra svaret på forholdet (BL-3, LV-U107). */
   forutsetterInnsigelsen: (mener: MenerOmVarselet) => ({

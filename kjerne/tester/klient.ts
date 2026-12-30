@@ -637,12 +637,6 @@ function lagtTil(h: Handling) {
   };
 }
 
-/** GR-U34 punkt 6, GR-U43: henvisningen til svaret utenfor løsningen; uten den har brevet forbeholdet. */
-const henvisningI = (h: Handling) =>
-  h.svart_utenfor_loesningen === undefined || h.svart_utenfor_loesningen === null
-    ? {}
-    : { svart_utenfor_loesningen: h.svart_utenfor_loesningen };
-
 const erLagtTil = (h: Handling) => typeof h.sendt === 'string';
 
 /** OV-U150 punkt 2: dokumentet parten legger til, med det partene har sagt i det. */
@@ -720,8 +714,11 @@ export function kommandoFor(h: Handling, u: Utledning, regler: Regelsett, navn: 
       }
       return {
         type: 'brev',
+        // F-1306a beholder det utgåtte feltet i sammenligningsgrunnlaget. Kjernen skal avvise det.
+        ...('svart_utenfor_loesningen' in h && {
+          svart_utenfor_loesningen: h.svart_utenfor_loesningen,
+        }),
         svar: (h.svar as Handling[]).map((s) => svarutkast(s, u, regler, navn)),
-        ...henvisningI(h),
       } as Kommando;
     case 'revisjon':
       if (erLagtTil(h)) return registrertBrev(h, [svarpunktet(h, u)], navn);
@@ -732,7 +729,6 @@ export function kommandoFor(h: Handling, u: Utledning, regler: Regelsett, navn: 
             ? navn.id(h.erstatter)
             : (u.spor[spor].gjeldendeSvar?.id ?? u.spor[spor].svar.at(-1)?.id ?? 'ingen'),
         svar: svarutkast(h, u, regler, navn),
-        ...henvisningI(h),
       } as Kommando;
     case 'aksept': {
       if (erLagtTil(h))

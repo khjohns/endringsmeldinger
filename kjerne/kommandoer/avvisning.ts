@@ -95,7 +95,7 @@ export function avvisning(
     if (brudd) return brudd;
   }
   return (
-    nyttelastkontroll(k, part, u, regler, svarstandpunkter, brevetsDato, utdypningKreves) ??
+    nyttelastkontroll(k, part, u, regler, svarstandpunkter, utdypningKreves) ??
     oppgittDatoEtterBrevet(k, brevetsDato)
   );
 }

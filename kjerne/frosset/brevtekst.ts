@@ -476,8 +476,9 @@ function utsagnstekst(u: Utsagn, t: Tekst): string {
     case 'varsel':
     case 'foresporsel':
     case 'foresporselssvar':
-    case 'henvisning_til_svar':
       throw new KanIkkeUttrykkes(`${u.art} står bare i et brev i blankettform`);
+    case 'henvisning_til_svar':
+      throw new KanIkkeUttrykkes('Henvisningen finnes bare i eldre brev.');
   }
 }
 

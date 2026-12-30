@@ -583,33 +583,10 @@ export const SVARSKJEMA = haerdet({
     'Valgene og begrunnelsene du har skrevet i utkastet, slettes. Det kan ikke gjøres om.',
 } as const);
 
-/**
- * Informasjonsflaten og henvisningen til svaret utenfor løsningen i svaret på vederlag eller frist
- * (GR-U43, GR-U44, U-9 og D-10 i BF-08). Ordene i flaten er oppdragsgivers 19.12 (#3141).
- */
-export const SVARET_UTENFOR = haerdet({
+/** GR-U43, GR-U47, U-9 i BF-08. */
+export const UBESVART_FORHOLD = haerdet({
   ikkeRegistrert: 'Det er ikke registrert svar på påberopelsen.',
   forbeholdet: 'Brevet får et forbehold om at forholdet gir grunnlag for kravet.',
-  visTil: 'Vis til et tidligere svar',
-  fjern: 'Fjern henvisningen',
-  // U-9 i BF-08: feltene nevner brevet for gjeldende versjon.
-  henvisningen: (b: Brevref & { sendt: string | null }) =>
-    `Vis til svaret du har gitt på påberopelsen i ${brevrefMedDatoen(b, b.sendt ?? b.registrert)}.`,
-  henvisningenUten: 'Vis til svaret du har gitt på påberopelsen.',
-  // U-9 i BF-08: et svar på en tidligere versjon er ikke et svar på gjeldende versjon.
-  hjelpEldre: (gjeldende: Brevref, eldre: Brevref) =>
-    `${brevrefStor(gjeldende)} er en oppdatert påberopelse. Et svar på ${brevref(eldre)} er ikke et svar på ${brevref(gjeldende)} i løsningen. Vis ikke til et svar du bare har gitt på ${brevref(eldre)}. Brevet får forbeholdet, og du kan nevne svaret under «Forbehold».`,
-  dokumentet: 'Dokumentet med svaret',
-  ikkeLagtTil: 'Et dokument som ikke er lagt til i saken',
-  typen: 'Typen dokument',
-  typene: { brev: 'Brev', e_post: 'E-post', annet_dokument: 'Annet dokument' },
-  datoen: 'Datoen svaret ble sendt',
-  identifikasjon: 'Kort beskrivelse av dokumentet',
-  identifikasjonHjelp: 'For eksempel hvem som sendte det, og emnet.',
-  manglerDokumentet: 'Velg dokumentet med svaret.',
-  manglerTypen: 'Velg typen dokument.',
-  manglerDatoen: 'Oppgi datoen svaret ble sendt.',
-  manglerIdentifikasjon: 'Oppgi en kort beskrivelse av dokumentet.',
 } as const);
 
 /** Titlene i tråden på et brev med ett varsel om vederlagsjustering (#3092), for datolinja (#3109). */

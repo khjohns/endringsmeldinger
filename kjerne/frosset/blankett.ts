@@ -143,7 +143,7 @@ function forholdetForan(krav: readonly Krav[], b: Blankettbygger, blankettene: B
 /** Byggherrens svar, forholdet først (LV-U34, BL-10, BL-11). */
 function svarene(b: Blankettbygger, blankettene: Blankettene): Blankettdel[] | null {
   const { j, nytt } = b.t;
-  if (nytt.utsagn.some((u) => u.art !== 'henvisning_til_svar')) return null;
+  if (nytt.utsagn.length) return null;
   const svar = iBrevetsRekkefoelge(nytt.svar);
   const paaKrav = svar.filter((s) => erKravspor(s.spor));
   const iBrevet = svar.find((s) => s.spor === 'forhold');

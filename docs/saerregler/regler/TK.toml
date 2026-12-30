@@ -914,11 +914,11 @@ dekker = ["M:F443", "M:F694", "M:F749"]
 
 [[regel]]
 id = "TK-76"
-regel = "Byggherren kan vise til et svar på forholdet som er gitt utenfor løsningen, med type og dato, uten å legge det til i saken. Brevet sier da at henvisningen og forbeholdet ikke endrer standpunktet byggherren har gitt før."
-sted = ["kjerne/frosset/ordlyd.ts:OMTALEN", "kjerne/spor/forhold/ordlyd.ts"]
-belegg = ["GR-U34 punkt 6"]
+regel = "I eldre brev kan henvisningen til et tidligere svar på forholdet ha type og dato. Brevet sier da at henvisningen og forbeholdet ikke endrer det tidligere standpunktet."
+belegg = ["GR-U47", "OV-U150 punkt 3", "MM-U60 punkt 1 og 2"]
+tester = ["kjerne/tester/henvisningen.test.ts"]
 utfall = "faller"
-grunn = "GR-U47 slik VS-U146 «Endret innhold» endrer det, og OV-U150 punkt 3: byggherren sender det tidligere svaret som brev og sier hvor det ble gitt (R:BR-06). Verken feilkode eller feilinnføring."
+grunn = "Den faste teksten er tatt ut av nye brev (BR-06). Den står som sendt i eldre brev."
 
 [[regel]]
 id = "TK-77"

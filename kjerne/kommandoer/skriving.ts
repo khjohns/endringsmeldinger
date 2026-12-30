@@ -388,20 +388,6 @@ const SKRIVING: Record<Spor, Sporsskriving> = {
   frist: SKRIVING_I_FRISTEN,
 };
 
-/** GR-U34 punkt 6–7: henvisningen, med gjeldende versjon av påberopelsen. */
-function henvisningTilSvaret(
-  k: Extract<Kommando, { type: 'brev' | 'revisjon' }>,
-  u: Utledning,
-  nyId: () => string
-): Data {
-  const dokumentet = k.svart_utenfor_loesningen;
-  const paaberopelse = u.spor.forhold.gjeldendeKrav;
-  if (!dokumentet || !paaberopelse) return {};
-  return {
-    utsagn: [{ id: nyId(), art: 'henvisning_til_svar', gjelder: paaberopelse.id, ...dokumentet }],
-  };
-}
-
 /**
  * VS-U86 punkt 12: datoen i varselet etter § 34.1.3, når TE har oppgitt den. Formen tillater den
  * bare etter § 34.1.3 (`formfeil`).
@@ -514,12 +500,10 @@ function dokument(
           u,
           kjerne
         ),
-        ...henvisningTilSvaret(k, u, nyId),
       };
     case 'revisjon':
       return {
         svar: frosneSvar([svar(k.svar, nyId, utdypninger, bygde, u, k.erstatter)], u, kjerne),
-        ...henvisningTilSvaret(k, u, nyId),
       };
     case 'aksept':
       // KA-U10, MM-U50: aksepten viser til svaret og lagrer regelversjonen TE fikk se.

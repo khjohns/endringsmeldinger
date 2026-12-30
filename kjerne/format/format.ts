@@ -428,7 +428,7 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
     ['id', 'art', 'gjelder', 'klar_over_utgiftene']
   ),
   innlegg: objekt({ ...artfelt('innlegg'), gjelder: ID }, ['id', 'art', 'gjelder']),
-  // GR-U34 punkt 6: et dokument i saken, eller dokumenttypen, datoen og identifikasjonen.
+  // Eldre brev (GR-U47, MM-U60 punkt 1 og 2) viser til et dokument i saken eller oppgir type, dato og identifikasjon.
   henvisning_til_svar: objekt(
     {
       ...artfelt('henvisning_til_svar'),

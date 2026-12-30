@@ -851,24 +851,24 @@ dekker = ["M:F1377h", "X:kjerne/format/leser.ts:kontrollerBrevfeltene"]
 
 [[regel]]
 id = "LF-72"
-regel = "I et svar på vederlaget eller fristen kan byggherren vise til et svar på forholdet gitt utenfor løsningen, med egne felt: et dokument i saken, eller type, dato og identifikasjon."
+regel = "Eldre svar på vederlaget eller fristen kan vise til et svar på forholdet med et dokument i saken eller med type, dato og identifikasjon."
 sted = ["kjerne/format/format.ts:UTSAGN"]
 belegg = ["GR-U47", "OV-U150 punkt 3"]
 tester = ["kjerne/tester/henvisningen.test.ts"]
 utfall = "faller"
-grunn = "GR-U47 fjerner feltene. Byggherren svarer på forholdet i brev, og brevet kan vise hvor standpunktet først ble gitt (OV-U150 punkt 3, FM-10 og FM-13)."
+grunn = "GR-U47 fjerner feltene i nye brev. Leseren beholder begge formene i eldre brev (MM-U60 punkt 1 og 2)."
 dekker = ["H:utsagn:henvisning_til_svar"]
 
 [[regel]]
 id = "LF-73"
-regel = "Henvisningen til et svar utenfor løsningen kan bare stå én gang i brevet, sammen med et svar på vederlaget eller fristen og aldri sammen med et svar på forholdet."
+regel = "I eldre brev kan henvisningen til et svar utenfor løsningen bare stå én gang, sammen med et svar på vederlaget eller fristen og aldri sammen med et svar på forholdet."
 sted = ["kjerne/format/leser.ts:kontrollerUtsagnene"]
 belegg = ["GR-U47"]
 tester = [
   "kjerne/tester/henvisningen.test.ts: en henvisning i et brev uten svar på vederlag eller frist gjør saken ikke forstått",
 ]
 utfall = "faller"
-grunn = "GR-U47: Henvisningen med egne felt faller."
+grunn = "GR-U47 fjerner henvisningen i nye brev. Leseren kontrollerer fortsatt sammenhengen ved sending i eldre brev (MM-U60 punkt 1 og 2)."
 dekker = ["X:kjerne/format/leser.ts:kontrollerUtsagnene"]
 
 [[regel]]

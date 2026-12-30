@@ -1,6 +1,5 @@
 import type {
   Blankettledd,
-  Dokumenttype,
   Hjemmel,
   Korrespondansetype,
   MenerOmVarselet,
@@ -113,15 +112,6 @@ export const OMTALEN = {
     avsender === null
       ? `${KORRESPONDANSETYPEN[type].bestemt} av ${dato}`
       : `${PARTENS[avsender]} ${KORRESPONDANSETYPEN[type].ubestemt} av ${dato}`,
-  /** GR-U34 punkt 6: dokumentet byggherren oppgir uten å ha lagt det til. */
-  oppgitt: (type: Dokumenttype, dato: string) => `${PARTENS.BH} ${DOKUMENTTYPEN[type]} av ${dato}`,
-};
-
-/** Dokumenttypene i GR-U34 punkt 6 slik brevet nevner dem. */
-const DOKUMENTTYPEN: Record<Dokumenttype, string> = {
-  brev: 'brev',
-  e_post: 'e-post',
-  annet_dokument: 'dokument',
 };
 
 /** Beskrivelsen i varselet (VS-U96 punkt 27, VS-U105), med mellomrom foran. Ordlyden er design. */

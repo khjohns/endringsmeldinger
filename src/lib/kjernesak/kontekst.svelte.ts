@@ -54,11 +54,7 @@ import type { Part, Spor, SvarbarVarselhjemmel } from '#kjerne/typer.ts';
 
 /** Sporet kjernen gir hvert element i saken, for brevene i Varden (#1663). */
 export { elementenesSpor } from '#kjerne/kommandoer/handlinger.ts';
-// GR-U34 punkt 6: dokumentene byggherren kan vise til i henvisningen (`svaretutenfor.ts`).
-export {
-  kanViseTilSvarUtenfor,
-  korrespondansenFraByggherren,
-} from '#kjerne/kommandoer/nyttelast.ts';
+export { harForbeholdOmForholdet } from '#kjerne/kommandoer/nyttelast.ts';
 export { datoenDetBleSendt } from '#kjerne/utledning/dagene.ts';
 export { varseletFoerBrevet, varsleneForFristkravet } from '#kjerne/utledning/varslene.ts';
 /** G-10 i BF-52: datoene ved varselet, som skjemaene i Varden viser. */

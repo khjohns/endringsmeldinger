@@ -17,7 +17,7 @@ import {
   type Setning,
 } from '../../frosset/blankettdeler.ts';
 import { bestemmelsen } from '../../format/blanketten.ts';
-import { BLANKETTENS_ORDLYD, BREVTEKSTENS_ORDLYD, OMTALEN, stor } from '../../frosset/ordlyd.ts';
+import { BLANKETTENS_ORDLYD, BREVTEKSTENS_ORDLYD, stor } from '../../frosset/ordlyd.ts';
 import { FORHOLDET } from '../../frosset/tekst.ts';
 import type { Forholdsresultat } from '../../regler/typer.ts';
 import {
@@ -738,43 +738,14 @@ export function forholdetFraByggherren(
   neste: Delnavn[],
   b: Blankettbygger
 ): Blankettdel | null {
-  const { nytt, j } = b.t;
+  const { j } = b.t;
   const s = svarene[0]!;
   const flere = svarene.length > 1;
   const del = { gjelder: s.id, punkt: FORHOLDET, overskrift: BLANKETT.overskrift };
-  const henvisning = nytt.utsagn.find((u) => u.art === 'henvisning_til_svar');
   if (forholdetErUbesvart(s, b.t)) {
     const forbeholdet = b.forutsetningMedOrdene(neste, ledd(BLANKETT.forbeholdet(flere)));
-    if (!henvisning) return { ...del, ruter: [forbeholdet] };
-    if (!s.paaberopelse) throw new KanIkkeUttrykkes(`${s.id} viser ikke til påberopelsen`);
-    // GR-U34 punkt 6–7: henvisningen gjelder versjonen svaret gjelder.
-    if (henvisning.gjelder !== s.paaberopelse)
-      throw new KanIkkeUttrykkes(
-        'henvisningen gjelder en annen versjon av påberopelsen enn svaret'
-      );
-    const paaberopelse = j.krav(s.paaberopelse);
-    return {
-      ...del,
-      gjelder: henvisning.id,
-      ruter: [
-        felt(
-          ledd(
-            ...BLANKETT.henvisningen(
-              navnetPaaForholdet(paaberopelse),
-              b.brevetMed(paaberopelse.id),
-              'korrespondanse' in henvisning
-                ? b.brevet(henvisning.korrespondanse)
-                : OMTALEN.oppgitt(henvisning.dokumenttype, norskDato(henvisning.dato))
-            )
-          )
-        ),
-        forbeholdet,
-        felt(ledd(BLANKETT.henvisningenEndrerIkke)),
-      ],
-    };
+    return { ...del, ruter: [forbeholdet] };
   }
-  if (henvisning)
-    throw new KanIkkeUttrykkes('henvisningen står i et brev der forholdet er besvart');
   // GR-U23: forholdet er avklart ved frafall, og den siste påberopelsen er ikke besvart.
   const g = svaretPaaForholdet(b.t);
   if (!g) return null;

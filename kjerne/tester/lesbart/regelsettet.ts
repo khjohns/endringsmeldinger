@@ -34,7 +34,7 @@ export const REGELSETTET: Lesbar[] = [
     'regelsett',
     'erEndringMedVarslingsplikt foersteUnderkategori gyldigeResultater',
   ],
-  // GR-U34 punkt 1: når brevet har forbeholdet eller henvisningen, og skjemaet spør (OV-U45).
+  // Forbeholdet om forholdet (GR-U34 punkt 1, GR-U47).
   [
     'regler/forhold.ts',
     'predikat',

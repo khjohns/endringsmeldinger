@@ -1929,12 +1929,12 @@ dekning = "utenfor kjernen"
 
 [[regel]]
 id = "SR-169"
-regel = "Bare et svar på vederlaget eller fristen kan vise til et svar på forholdet gitt utenfor løsningen, og bare i forbeholdet."
-sted = ["src/lib/components/varden/svaretutenfor.ts"]
-belegg = ["OV-U150 punkt 3"]
-utfall = "med videre"
-endring = "Hvert standpunkt i hvert brev kan si at det først ble gitt i et brev, et innlegg eller et dokument, med datoen."
-dekning = "utenfor kjernen"
+regel = "Skjemaet for vederlag eller frist hadde egne felt for en henvisning til et tidligere svar på forholdet."
+sted = ["src/lib/components/varden/Svarskjema.svelte", "src/lib/components/varden/lagredeutkast.ts:harPaabegyntHenvisning"]
+belegg = ["GR-U47", "OV-U150 punkt 3"]
+tester = ["src/lib/components/varden/__tests__/SvaretUtenfor.test.ts", "src/lib/components/varden/__tests__/UtkastetEtterLasting.test.ts"]
+utfall = "faller"
+grunn = "Feltene er tatt ut. Informasjonen om forbeholdet og friteksten står. At hvert standpunkt kan si hvor og når det først ble gitt, er en egen regel (SV-31)."
 
 [[regel]]
 id = "SR-170"

@@ -667,8 +667,7 @@ function kontrollerUtsagnene(dokument: Dokument): void {
     if (new Set(ider).size !== ider.length)
       throw new Uforstaatt('bestridelsen har samme utsagn to ganger');
   }
-  // GR-U34 punkt 1 og 6: henvisningen står i ett brev fra løsningen med svar på vederlag eller
-  // frist, uten svar på forholdet.
+  // Historiske brev (MM-U60 punkt 1, GR-U47).
   const henvisninger = dokument.utsagn.filter((u) => u.art === 'henvisning_til_svar');
   if (
     henvisninger.length &&
@@ -859,7 +858,7 @@ function kontrollerPunktet(a: Avsnitt, dokument: Dokument, sett: Set<string>): v
       dokument.utsagn.every((u) => u.art === 'varsel') &&
       dokument.utsagn.some((u) => u.id === a.gjelder)
     ) &&
-    // GR-U34 punkt 6: henvisningen står i punktet «Forbehold».
+    // Historiske brev med henvisning i «Forbehold» (MM-U60 punkt 1).
     !(
       a.punkt === FORBEHOLDET &&
       dokument.utsagn.some((u) => u.id === a.gjelder && u.art === 'henvisning_til_svar')

@@ -6667,36 +6667,30 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F1306a',
-    feilklasse:
-      'svaret på vederlaget mens forholdet er ubesvart avvises uten henvisning til et svar utenfor løsningen (GR-U43)',
+    feilklasse: 'et svar mens forholdet er ubesvart avvises uten henvisning (GR-U43, GR-U47)',
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
       [
-        '  if (svaret === undefined) return null;',
-        "  if (svaret === undefined) return avvis('UGYLDIG_FORM', 'mangler');",
+        '      return svarbrevet(k, u, regler, svarstandpunkter, utdypningKreves);',
+        "      if (harForbeholdOmForholdet(u, k.svar)) return avvis('UGYLDIG_FORM', 'mangler');\n      return svarbrevet(k, u, regler, svarstandpunkter, utdypningKreves);",
       ],
     ],
-    mal: [
-      'svaret på vederlaget mens forholdet er ubesvart godtas uten henvisning, med forbeholdet i forhåndsvisningen',
-    ],
+    mal: ['svaret med eget forbehold godtas mens forholdet er ubesvart'],
   },
   {
     id: 'F1306c',
     feilklasse:
-      'henvisningen til svaret utenfor løsningen godtas også når forholdet er besvart (GR-U34 punkt 1)',
+      'brevet får forbeholdet om forholdet også når forholdet er besvart (GR-U34 punkt 1)',
     fil: `${K}/regler/forhold.ts`,
     endringer: [['    !forholdetBesvart &&\n', '    (!forholdetBesvart || true) &&\n']],
-    mal: ['svaret avvises når forholdet er besvart i et tidligere brev'],
+    mal: ['forholdet besvart før gir bare eget forbehold'],
   },
   {
     id: 'F1306d',
-    feilklasse:
-      'korrespondanse fra totalentreprenøren godtas som byggherrens svar (GR-U34 punkt 6)',
-    fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [
-      ["gjeldendeDokumenter(u).filter((d) => harSagtNoe(d, 'BH'))", 'gjeldendeDokumenter(u)'],
-    ],
-    mal: ['korrespondanse fra totalentreprenøren kan ikke være byggherrens svar'],
+    feilklasse: 'en historisk henvisning kan gjelde en e-post fra totalentreprenøren (MM-U60)',
+    fil: `${K}/utledning/dokumentene.ts`,
+    endringer: [[" || !harSagtNoe(dokumentet, 'BH')", '']],
+    mal: ['et historisk svar kan ikke vise til totalentreprenørens e-post som byggherrens svar'],
   },
   {
     id: 'F1294a',
@@ -10523,6 +10517,30 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['sakslisten merker begge kravene som falt bort først når saken avsluttes'],
+  },
+  {
+    id: 'F3153a',
+    feilklasse: 'første svar godtar feltet for en henvisning (GR-U47)',
+    fil: `${K}/kommandoer/kommando.ts`,
+    endringer: [
+      [
+        "      svar: { type: 'array', items: SVARUTKAST },",
+        "      svar: { type: 'array', items: SVARUTKAST },\n      svart_utenfor_loesningen: { type: 'object' },",
+      ],
+    ],
+    mal: ['brev avviser det utgåtte feltet som ukjent'],
+  },
+  {
+    id: 'F3153b',
+    feilklasse: 'et nytt svar godtar feltet for en henvisning (GR-U47)',
+    fil: `${K}/kommandoer/kommando.ts`,
+    endringer: [
+      [
+        '      svar: SVARUTKAST,',
+        "      svar: SVARUTKAST,\n      svart_utenfor_loesningen: { type: 'object' },",
+      ],
+    ],
+    mal: ['revisjon avviser det utgåtte feltet som ukjent'],
   },
 ];
 /** En kopi av arbeidstreet. */

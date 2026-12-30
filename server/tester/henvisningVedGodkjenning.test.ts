@@ -1,7 +1,13 @@
+import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { brevtekstI } from '../../kjerne/format/leser.ts';
+import { gjengi } from '../../kjerne/frosset/brevtekst.ts';
 import { utledJournal } from '../../kjerne/kommandoer/skriving.ts';
 import { kravposterI } from '../../kjerne/spor/vederlag/format.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
+import { catendaId } from '../autorisasjon.ts';
+import { transaksjon } from '../datalag.ts';
+import { lagPakke, lesPakke } from '../godkjenning.ts';
 import { lesSaken } from '../lager.ts';
 import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 import {
@@ -20,7 +26,7 @@ import {
 } from './testbase.ts';
 
 describe.skipIf(!SQLSERVER_TILKOBLING)(
-  'henvisning i et ventende vederlagssvar (#3631, svar 3)',
+  'henvisning i et ventende vederlagssvar (#3631 svar 3, GFK-U52, GR-U47)',
   () => {
     let o: Oppsett;
     let server: KjorendeServer;
@@ -51,7 +57,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         trekk: false,
       },
       { henvisning: false, besvart: true, utfall: 'kan sendes med oppdatert tekst' },
-      { henvisning: true, besvart: false, utfall: 'kan sendes med henvisningen' },
+      { henvisning: false, besvart: false, utfall: 'kan sendes med begge forbeholdene' },
     ])(
       'vederlagssvaret $utfall (henvisning $henvisning, forholdet besvart $besvart)',
       async ({ henvisning, besvart, trekk }) => {
@@ -95,6 +101,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         expect(kravet.status, JSON.stringify(kravet.kropp)).toBe(201);
         const { spor } = utledJournal(await journal(), KJERNE);
         const krav = spor.vederlag.gjeldendeKrav!;
+        const fritekst = 'Vi viser til vår e-post om gravingen.';
         const vederlaget = {
           type: 'brev',
           svar: [
@@ -113,7 +120,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
                 ],
               },
               resultat: { resultat: 'delvis_godkjent', godkjent_beloep: 60_000 },
-              utdypninger: {},
+              utdypning: fritekst,
             },
           ],
         };
@@ -122,11 +129,40 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
           dato: '2026-10-04',
           identifikasjon: 'Svar om gravingen',
         };
-        const lagt = await leggFram(
-          henvisning ? { ...vederlaget, svart_utenfor_loesningen: epost } : vederlaget
-        );
+        const lagt = await leggFram(vederlaget);
         const foer = await les(lagt);
         expect(foer.fullmakt).toEqual({ art: 'beloep', beloep: 60_000 });
+
+        if (henvisning) {
+          // Ventende pakke fra før GR-U47. En ny framlegging av feltet avvises.
+          const pool = o.datalag.kjoeretid.pool;
+          const k = {
+            aktor: o.bh.id,
+            prosjekt: o.prosjekt.id,
+            side: 'BH' as const,
+            team: catendaId(o.prosjekt.bhTeam)!,
+          };
+          const pakke = await transaksjon(pool, k, (f) => lesPakke(f, sakId, lagt.pakkeId));
+          const trukket = await kall(server.url, lagt.sti + '/trekk', {
+            bruker: o.bh,
+            prosjektId: o.prosjekt.id,
+            kropp: {},
+          });
+          expect(trukket.status).toBe(200);
+          const pakkeId = randomUUID();
+          await transaksjon(pool, k, (f) =>
+            lagPakke(f, {
+              ...pakke!,
+              pakkeId,
+              brev: {
+                ...pakke!.brev,
+                kommando: { ...vederlaget, svart_utenfor_loesningen: epost },
+              },
+            })
+          );
+          lagt.sti = lagt.sti.replace(lagt.pakkeId, pakkeId);
+          lagt.pakkeId = pakkeId;
+        }
 
         if (besvart) {
           const forhold = await leggFram({
@@ -152,14 +188,14 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
           expect(forsoek).toMatchObject({
             status: 400,
             kropp: {
-              rule: henvisning ? 'INGEN_SPOERSMAAL_OM_SVAR_UTENFOR_LOESNINGEN' : 'ANNEN_BREVTEKST',
+              rule: henvisning ? 'UGYLDIG_FORM' : 'ANNEN_BREVTEKST',
             },
           });
           expect(await journal()).toHaveLength(4);
           expect(utledJournal(await journal(), KJERNE).spor.vederlag.svar).toHaveLength(0);
           let ny = lagt;
           if (henvisning) {
-            await expect(les(lagt)).rejects.toThrow('INGEN_SPOERSMAAL_OM_SVAR_UTENFOR_LOESNINGEN');
+            await expect(les(lagt)).rejects.toThrow('UGYLDIG_FORM');
             const retur = trekk
               ? await kall(server.url, lagt.sti + '/trekk', {
                   bruker: o.bh,
@@ -181,9 +217,15 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
         const lagret = await journal();
         expect(lagret).toHaveLength(besvart ? 5 : 4);
         expect(utledJournal(lagret, KJERNE).spor.vederlag.svar).toHaveLength(1);
-        expect(JSON.stringify(lagret.at(-1)!.data).includes('henvisning_til_svar')).toBe(
-          henvisning && !besvart
-        );
+        const brev = lagret.at(-1)!;
+        expect(brev.data.utsagn).toBeUndefined();
+        const gjengitt = gjengi(brevtekstI(brev)!);
+        expect(gjengitt).toContain(fritekst);
+        expect(
+          gjengitt.includes(
+            'Byggherrens svar nedenfor gjelder bare dersom forholdet gir grunnlag for kravet.'
+          )
+        ).toBe(!besvart);
       }
     );
   }
