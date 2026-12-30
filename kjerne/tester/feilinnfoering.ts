@@ -5890,7 +5890,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'to svar på samme varsel i ett brev tas imot, så brevet har to første svar på varselet (#2451)',
     fil: `${K}/kommandoer/kommando.ts`,
-    endringer: [['    ).size !== iSammeSpor.length', '    ).size < iSammeSpor.length - 1']],
+    endringer: [['new Set(maal).size !== svar.length', 'new Set(maal).size < svar.length - 1']],
     mal: ['to svar på samme varsel i ett brev avvises'],
   },
   {
@@ -9805,12 +9805,12 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3454b',
     feilklasse:
-      'innsigelsen byggherren må ta stilling til, fylles ut som om den står (VS-U137 punkt 10)',
+      'innsigelsen byggherren må ta stilling til, fylles ut som om den står (VS-U146 punkt 12)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
       [
-        "v.vurdert.utfall === 'ta_stilling' && !v.trengs ? utenBehov : v.vurdert.utfall",
-        "v.vurdert.utfall === 'ta_stilling' && !v.trengs ? utenBehov : 'staar'",
+        "v.vurdert.utfall === 'ta_stilling' && !v.trengs ? 'vises' : v.vurdert.utfall",
+        "v.vurdert.utfall === 'ta_stilling' && !v.trengs ? 'vises' : 'staar'",
       ],
     ],
     mal: ['§ 33.4, ta_stilling: brevet og dagen', '§ 33.6.1, ta_stilling: brevet og dagen'],

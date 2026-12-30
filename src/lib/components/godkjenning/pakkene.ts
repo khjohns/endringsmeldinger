@@ -2,7 +2,7 @@
 import type { Fullmakt, Sakspakke } from '#lib/api/godkjenning.ts';
 import { GODKJENNINGEN as T } from '#lib/components/varden/tekster/index.ts';
 import type { Svarutkast } from '#kjerne/kommandoer/kommando.ts';
-import { hjemmelForFristutkast } from '#kjerne/utledning/varslene.ts';
+import { varseletISvaret } from '#kjerne/innganger/godkjenning.ts';
 import type { Spor } from '#kjerne/typer.ts';
 import { fullmaktsord } from './fullmakten.ts';
 
@@ -11,13 +11,6 @@ type Svaret = Pick<Svarutkast, 'spor' | 'gjelder' | 'vurderinger'>;
 /** Kjernen har godtatt kommandoen, så svarene har formen. */
 export const svarene = (kommando: Kommando) =>
   ([kommando.svar].flat() as (Svaret | undefined)[]).filter((s) => s !== undefined);
-
-/** Kravet og flere varsler kan ha samme ID etter trekk (VS-U146 punkt 16). */
-export function varseletISvaret({ spor, vurderinger }: Svaret) {
-  if (!vurderinger || spor === 'forhold') return null;
-  if (spor === 'frist') return vurderinger.frister ? null : hjemmelForFristutkast(vurderinger);
-  return vurderinger.kravposter ? null : 'varsel';
-}
 
 /** Tittelen på brevet uten saken, som står på siden for saken. */
 export const brevnavnet = ({ brevtittel }: Pick<Sakspakke, 'brevtittel'>): string =>

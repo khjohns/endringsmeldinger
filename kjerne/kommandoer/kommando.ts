@@ -7,7 +7,7 @@
  * skrives.
  */
 
-import { hjemmelForFristutkast } from '../utledning/varslene.ts';
+import { varseletISvaret } from '../utledning/varslene.ts';
 import { FORESPORSLER } from '../spor/frist/format.ts';
 import type { Foresporselshenvisning } from '../typer.ts';
 import type { Bestrider } from './bestridelse.ts';
@@ -694,14 +694,8 @@ const svareneIBrevet: Formkontroll = (kommando, type) => {
   const svar = (kommando as { svar: Svarutkast[] }).svar;
   if (!svar.length) feil.push('$.svar: brevet har ingen svar');
   // #2451. Nyttelasten prøver at hvert varsel står alene.
-  const iSammeSpor = svar.filter((s) => svar.filter((x) => x.spor === s.spor).length > 1);
-  if (
-    new Set(
-      iSammeSpor.map((s) =>
-        s.spor === 'frist' ? s.gjelder + ':' + hjemmelForFristutkast(s.vurderinger) : s.gjelder
-      )
-    ).size !== iSammeSpor.length
-  )
+  const maal = svar.map((s) => JSON.stringify([s.spor, s.gjelder, varseletISvaret(s)]));
+  if (new Set(maal).size !== svar.length)
     feil.push('$.svar: to svar i samme spor gjelder det samme');
   return feil;
 };

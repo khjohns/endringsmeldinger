@@ -238,7 +238,14 @@ export function varseletForSeg(u: Utledning, spor: Spor, id: string): LestVarsel
   );
 }
 
-export function hjemmelForFristutkast(v: Svarvurdering): Fristvarselhjemmel | undefined {
+/** Kravet og flere varsler kan ha samme ID etter trekk (VS-U146 punkt 16). */
+export function varseletISvaret({ spor, vurderinger }: { spor: Spor; vurderinger: Svarvurdering }) {
+  if (!vurderinger || spor === 'forhold') return null;
+  if (spor === 'frist') return vurderinger.frister ? null : hjemmelForFristutkast(vurderinger);
+  return vurderinger.kravposter ? null : 'varsel';
+}
+
+function hjemmelForFristutkast(v: Svarvurdering): Fristvarselhjemmel | undefined {
   if (
     'foresporsler' in v ||
     'foresporsel_svar_ok' in v ||

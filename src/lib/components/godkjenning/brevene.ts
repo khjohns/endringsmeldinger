@@ -1,6 +1,7 @@
 /** Brevene bryteren over arket går mellom (U-6 i BF-56). */
 import { brevene, type Brevet } from '#lib/components/varden/lesing.ts';
-import { svarene, varseletISvaret } from './pakkene.ts';
+import { varseletISvaret } from '#kjerne/innganger/godkjenning.ts';
+import { svarene } from './pakkene.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 
 export interface Besvart {

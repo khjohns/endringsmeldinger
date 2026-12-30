@@ -2282,7 +2282,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'utledning/varslene.ts',
     'predikat',
-    'hjemmelForFristutkast',
+    'varseletISvaret',
     ['kommandoer/kommando.ts:svareneIBrevet'],
   ],
   [
