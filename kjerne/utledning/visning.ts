@@ -924,7 +924,7 @@ export function brevtraaden(u: Utledning): Map<string, BrevetISporet[]> {
       const d = delen(k.dokument, spor, 'krav');
       const neste = nesteIRekken(u, s.krav, i);
       if (neste && neste.dokument !== k.dokument) d.oppdatertI = neste.dokument;
-      const svaret = [...s.svar].reverse().find((x) => x.gjelder === k.id && !x.bareVarselet);
+      const svaret = [...s.svar].reverse().find((x) => x.gjelder === k.id);
       if (svaret) {
         d.besvartI = svaret.dokument;
         d.sammenfall = svaret.beslutningsgrunnlag.sammenfall;
@@ -934,7 +934,7 @@ export function brevtraaden(u: Utledning): Map<string, BrevetISporet[]> {
     for (const x of svarene) {
       const d = delen(x.dokument, spor, 'svar');
       d.svarPaa = kravdokument.get(x.gjelder) ?? varseldokument.get(x.gjelder) ?? null;
-      d.sammenfall = !x.bareVarselet && x.beslutningsgrunnlag.sammenfall;
+      d.sammenfall = x.beslutningsgrunnlag.sammenfall;
       const erstattet = svarene.find((y) => y.erstatter === x.id);
       if (erstattet && erstattet.dokument !== x.dokument) d.oppdatertI = erstattet.dokument;
     }

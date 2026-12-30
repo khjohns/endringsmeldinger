@@ -244,7 +244,6 @@ function svar(
     throw new Skrivefeil(`Nyttelastkontrollen har ikke kontrollert svaret på ${s.spor} (#814).`);
   return {
     ...felles,
-    ...(s.bare_varselet ? { bare_varselet: true } : {}),
     // #342: påberopelsesversjonen svaret regnes mot, som `regnUtSvar` i nyttelastkontrollen.
     ...(bygd.paaberopelse ? { paaberopelse: bygd.paaberopelse.id } : {}),
     standpunkter: bygd.standpunkter,
@@ -346,8 +345,8 @@ export interface Sporsskriving {
   /** Det i kravet `k` som strider mot det serveren stempler i konteksten, eller `null`. */
   kontekstsperre?(k: Extract<Kommando, { type: 'krav' }>, kontekst: Kontekst): Avvisning | null;
   /**
-   * For et svar bare på varselet i det nye brevet: betegnelsen og kravet varselet for hver
-   * kravpost ble gitt i, til brevteksten (VS-U113). `u` er saken før brevet.
+   * Betegnelsen og kravet varselet for hver kravpost ble gitt i, til brevteksten (VS-U113).
+   * `u` er saken før brevet.
    */
   varseletISvaret?(s: Svar, u: Utledning): Record<string, VarseletISvaret>;
 }
@@ -1254,9 +1253,7 @@ function brevtekstFor(
           medBeloep:
             harBeloep(tekst) ||
             dokument.krav.some((x) => x.spor === 'vederlag') ||
-            dokument.svar.some(
-              (s) => s.spor === 'vederlag' && !s.bareVarselet && !svaretGjelderEtVarsel(s)
-            ),
+            dokument.svar.some((s) => s.spor === 'vederlag' && !svaretGjelderEtVarsel(s)),
         }
       : null;
     return {

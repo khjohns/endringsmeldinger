@@ -189,11 +189,10 @@ export const erVarselsvar = (s: Pick<Svar, 'spor' | 'standpunkter'>): boolean =>
 
 /** Samme skille ved lesing av saken og i brevet, også etter trekk. */
 export function gjelderBareVarselet(
-  s: Pick<Svar, 'bareVarselet'> & Partial<Pick<Svar, 'spor' | 'standpunkter'>>,
+  s: Partial<Pick<Svar, 'spor' | 'standpunkter'>>,
   egetVarsel: boolean
 ): boolean {
   return (
-    s.bareVarselet ||
     egetVarsel ||
     (!!s.spor && !!s.standpunkter && erVarselsvar({ spor: s.spor, standpunkter: s.standpunkter }))
   );
@@ -358,7 +357,6 @@ function lesForholdssvar(v: Data, dokument: string, sti: string, brev: readonly 
     dokument,
     gjelder,
     ...valg,
-    bareVarselet: false,
     erstatter: (v.erstatter as string | undefined) ?? null,
     paaberopelse: null,
     akseptfrist: null,
@@ -393,14 +391,13 @@ function lesSvar(v: unknown, dokument: string, sti: string, brev: readonly Dokum
       'akseptfrist' in e
     )
       throw new Uforstaatt(`${sti}: svaret på varselet kan ikke avgjøre kravet`);
-  } else if (spor === 'frist' && (e.bare_varselet || typeof e.godkjenner_hele_kravet !== 'boolean'))
+  } else if (spor === 'frist' && typeof e.godkjenner_hele_kravet !== 'boolean')
     throw new Uforstaatt(`${sti}: fristsvaret skal lagre om hele kravet godkjennes`);
   return {
     id: e.id as string,
     spor,
     dokument,
     gjelder: e.gjelder as string,
-    bareVarselet: e.bare_varselet === true,
     erstatter: (e.erstatter as string | undefined) ?? null,
     paaberopelse: e.paaberopelse as string,
     akseptfrist: (e.akseptfrist as string | undefined) ?? null,

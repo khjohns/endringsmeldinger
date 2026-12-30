@@ -215,25 +215,6 @@ function ordinaertBrev(t: Tekst, utdypninger: Utdypninger): Avsnitt[] {
   return nytt.utsagn.map((u) => avsnittet(u.id, utsagnstekst(u, t)));
 }
 
-/** VS-U113: kravpostene svaret bare på varselet tar stilling til, med kravet varselet ble gitt i. */
-const varseleneISvaret = (s: Svar, saken: Saken) => [
-  ...new Map(
-    s.standpunkter.flatMap((p) => {
-      // VS-U110: svaret kan ha bare standpunktet til justeringen for posten.
-      if (p.art !== 'rettidighet' && p.art !== 'justering') return [];
-      const v = saken.varseletISvaret[p.gjelder];
-      return v && v.sendt === undefined
-        ? [
-            [
-              p.gjelder,
-              { ...v, hjemmel: p.art === 'rettidighet' ? p.hjemmel : ('34.3.3' as const) },
-            ] as const,
-          ]
-        : [];
-    })
-  ).values(),
-];
-
 /**
  * LV-U76 og LV-U77: innsigelsene byggherren fastholder i forespørselen etter § 33.6.2, i
  * rekkefølgen etter OV-U32: preklusjonen etter § 32.2, avslaget av forholdet og påberopelsen etter
@@ -529,8 +510,7 @@ function brevetViserTil(
   const id = (id: string): Henvisning => ({ id });
   const viserTil: Henvisning[] = [
     ...bestrider.map(id),
-    // VS-U96 punkt 39: et svar bare på varselet er ikke et svar på kravet.
-    ...nytt.svar.map((s) => ({ id: s.gjelder, bareIRef: s.bareVarselet })),
+    ...nytt.svar.map((s) => id(s.gjelder)),
     ...nytt.svar.flatMap((s) =>
       s.standpunkter
         .filter((p) => staarIBrevet(p, s, t))
@@ -538,20 +518,16 @@ function brevetViserTil(
         // BL-14: varselet har egen linje når det står i et annet brev enn kravet.
         .map((h) => ({
           ...h,
-          bareIRef: !s.bareVarselet && j.dokumentMed(h.id) === j.dokumentMed(s.gjelder),
+          bareIRef: j.dokumentMed(h.id) === j.dokumentMed(s.gjelder),
         }))
     ),
-    // VS-U113 og BL-14: brevet varselet for kravposten ble gitt i, som svaret bare på varselet nevner,
-    // og som svaret på kravet nevner når varselet bestrides.
     ...nytt.svar.flatMap((s) =>
-      s.bareVarselet
-        ? varseleneISvaret(s, saken).map((v) => ({ id: v.krav, varsel: v.hjemmel }))
-        : s.standpunkter.flatMap((p) => {
-            const varselet = varseletIEtAnnetBrev(p, s, t);
-            return varselet && p.art === 'rettidighet' && p.hjemmel !== '34.1.3'
-              ? [{ id: varselet, varsel: p.hjemmel }]
-              : [];
-          })
+      s.standpunkter.flatMap((p) => {
+        const varselet = varseletIEtAnnetBrev(p, s, t);
+        return varselet && p.art === 'rettidighet' && p.hjemmel !== '34.1.3'
+          ? [{ id: varselet, varsel: p.hjemmel }]
+          : [];
+      })
     ),
     ...nytt.utsagn.flatMap((x) =>
       x.art === 'foresporselssvar'

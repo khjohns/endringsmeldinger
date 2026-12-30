@@ -2249,7 +2249,6 @@ describe('standpunkt med og uten innsigelse (VS-U146 punkt 12, VS-U169)', () => 
       spor: 'frist',
       gjelder: 'k',
       dokument: 'brev2',
-      bareVarselet: false,
       erstatter: null,
       paaberopelse: 'p',
       akseptfrist: null,

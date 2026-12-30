@@ -13,11 +13,7 @@ import {
 } from '../spor/vederlag/kommando.ts';
 import type { Svarutkast } from './kommando.ts';
 import type { Utledning } from '../utledning/typer.ts';
-import {
-  fristvarseletIKravet,
-  STANDPUNKTER_I_FRISTEN,
-  standpunkterPaaFristvarselet,
-} from '../spor/frist/kommando.ts';
+import { STANDPUNKTER_I_FRISTEN, standpunkterPaaFristvarselet } from '../spor/frist/kommando.ts';
 import { erFristvarselhjemmel, utenGren } from '../typer.ts';
 import type { Krav, Kravspor, SvarbarVarselhjemmel } from '../typer.ts';
 
@@ -36,26 +32,18 @@ export type Svaretsvarsel<H extends SvarbarVarselhjemmel = SvarbarVarselhjemmel>
   ? { id: string; hjemmel: H }
   : never;
 
-/**
- * Varselet et svar med `gjelder` i sporet `spor` gjelder, eller `null` når svaret gjelder et krav:
- * et varsel i vederlaget eller fristen som står alene (VS-U146 punkt 16), eller med
- * `bare_varselet` varselet i kravversjonen når kravet selv er varselet.
- * Uten et slikt varsel er et svar med `bare_varselet` ikke et svar på et varsel.
- */
+/** Varselet et eget svar gjelder, eller `null` ved svar på et krav (VS-U146 punkt 16). */
 export function svaretsVarsel(
-  p: Utledning,
-  { spor, gjelder, bare_varselet: bare, vurderinger }: Svarutkast
+  u: Utledning,
+  { spor, gjelder, vurderinger }: Svarutkast
 ): Svaretsvarsel | null {
-  const u = p;
   switch (spor) {
     case 'forhold':
       return null;
     case 'vederlag':
-      return bare ? null : varseletSvaretGjelder(u, gjelder);
+      return varseletSvaretGjelder(u, gjelder);
     case 'frist':
-      return bare
-        ? fristvarseletIKravet(p, gjelder)
-        : fristvarseletSvaretGjelder(u, gjelder, vurderinger);
+      return fristvarseletSvaretGjelder(u, gjelder, vurderinger);
     default:
       return utenGren(spor);
   }

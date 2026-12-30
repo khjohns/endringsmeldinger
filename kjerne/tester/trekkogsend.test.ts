@@ -710,13 +710,9 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
     };
 
     type Svaret = Extract<Hendelse, { art: 'svar' }>;
-    const sendSvaret = (
-      hva: string,
-      kommando: Data,
-      om: Pick<Svaret, 'krav' | 'bareVarselet' | 'uttalelser'>
-    ) => {
+    const sendSvaret = (hva: string, kommando: Data, om: Pick<Svaret, 'krav' | 'uttalelser'>) => {
       const avvist = s.avvisning('BH', kommando);
-      const skal = om.krav && !om.bareVarselet ? forventet(om) : null;
+      const skal = om.krav ? forventet(om) : null;
       if (skal && avvist?.regel === 'UGYLDIG_VURDERING' && skal.kanSendes)
         avvikISvaret('avvist uten grunn', avvist.melding);
       if (skal && !avvist && !skal.kanSendes)

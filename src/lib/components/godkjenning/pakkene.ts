@@ -1,14 +1,23 @@
 /** Pakkene siden for saken viser som kort, og historikken for dem (U-15, U-22 og U-26 i BF-56). */
 import type { Fullmakt, Sakspakke } from '#lib/api/godkjenning.ts';
 import { GODKJENNINGEN as T } from '#lib/components/varden/tekster/index.ts';
+import type { Svarutkast } from '#kjerne/kommandoer/kommando.ts';
+import { hjemmelForFristutkast } from '#kjerne/utledning/varslene.ts';
 import type { Spor } from '#kjerne/typer.ts';
 import { fullmaktsord } from './fullmakten.ts';
 
 type Kommando = Record<string, unknown>;
-type Svaret = { spor: Spor; gjelder: string; bare_varselet?: unknown };
+type Svaret = Pick<Svarutkast, 'spor' | 'gjelder' | 'vurderinger'>;
 /** Kjernen har godtatt kommandoen, så svarene har formen. */
-const svarene = (kommando: Kommando) =>
+export const svarene = (kommando: Kommando) =>
   ([kommando.svar].flat() as (Svaret | undefined)[]).filter((s) => s !== undefined);
+
+/** Kravet og flere varsler kan ha samme ID etter trekk (VS-U146 punkt 16). */
+export function varseletISvaret({ spor, vurderinger }: Svaret) {
+  if (!vurderinger || spor === 'forhold') return null;
+  if (spor === 'frist') return vurderinger.frister ? null : hjemmelForFristutkast(vurderinger);
+  return vurderinger.kravposter ? null : 'varsel';
+}
 
 /** Tittelen på brevet uten saken, som står på siden for saken. */
 export const brevnavnet = ({ brevtittel }: Pick<Sakspakke, 'brevtittel'>): string =>
@@ -16,7 +25,7 @@ export const brevnavnet = ({ brevtittel }: Pick<Sakspakke, 'brevtittel'>): strin
 
 /** Det kommandoen svarer på: sporet og kravet, varselet eller påberopelsen svaret gjelder. */
 const besvart = (kommando: Kommando): string[] =>
-  svarene(kommando).map((s) => `${s.spor}:${s.gjelder}:${!!s.bare_varselet}`);
+  svarene(kommando).map((s) => `${s.spor}:${s.gjelder}:${varseletISvaret(s) ?? ''}`);
 
 /** Sporet det første svaret i pakken gjelder. */
 export const sporet = (p: Sakspakke): Spor => svarene(p.kommando)[0]!.spor;

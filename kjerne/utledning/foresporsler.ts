@@ -279,7 +279,7 @@ export function vedFristkravet(u: Utledning, krav: Krav) {
   const besvart = spor.foresporsler.filter((f) => f.svar && (f.svar === krav.id || foer(f.svar)));
   const tidligere = [...u.bortfalt.frist.svar, ...spor.svar]
     .reverse()
-    .find((s) => !s.bareVarselet && (s.gjelder === krav.id || foer(s.id)));
+    .find((s) => s.gjelder === krav.id || foer(s.id));
   const tilKravet = innholdIFristen(krav).svarer_paa;
   if (tilKravet.length && tidligere?.gjelder !== krav.id) return tilKravet;
   const valgt = tidligere && foresporsleneISvaret(tidligere);

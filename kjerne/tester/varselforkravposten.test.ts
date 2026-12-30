@@ -143,23 +143,21 @@ describe('en kravpost som skifter oppgjørsform', () => {
     const krav = s.u().spor.vederlag.gjeldendeKrav!;
     return varseletForKravposten(s.u(), krav, kravposterI(krav)[0].id);
   };
-  const forSent = (s: Sak, bareVarselet = false) => {
+  const forSent = (s: Sak) => {
     const krav = s.u().spor.vederlag.gjeldendeKrav!;
     const [p] = kravposterI(krav);
     const justering = p.oppgjoersform === 'enhetspriser' ? { godtar_justering: true } : {};
     const post = { gjelder: p.id, varslet_i_tide: false, ...justering };
-    const svaret = bareVarselet
-      ? { ...svar('vederlag', krav.id, { kravposter: [post] }, {}, null), bare_varselet: true }
-      : svar(
-          'vederlag',
-          krav.id,
-          { kravposter: [{ ...post, aksepterer: true }] },
-          {
-            resultat: p.oppgjoersform === 'enhetspriser' ? 'delvis_godkjent' : 'godkjent',
-            godkjent_beloep: 0,
-          },
-          null
-        );
+    const svaret = svar(
+      'vederlag',
+      krav.id,
+      { kravposter: [{ ...post, aksepterer: true }] },
+      {
+        resultat: p.oppgjoersform === 'enhetspriser' ? 'delvis_godkjent' : 'godkjent',
+        godkjent_beloep: 0,
+      },
+      null
+    );
     return { type: 'brev', svar: [svaret] };
   };
 

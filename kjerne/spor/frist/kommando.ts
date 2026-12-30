@@ -10,7 +10,6 @@ import type { Subsidiaergrunn } from '../../regler/forhold.ts';
 import type { DokumentISaken, Utledning } from '../../utledning/typer.ts';
 import {
   byggerPaaVarselet,
-  egetFristvarsel,
   kravetByggerPaaVarselet,
   hindrerSvarForSeg,
   varseletForSeg,
@@ -55,7 +54,7 @@ import type {
 import type { Sporsnyttelast } from '../../kommandoer/nyttelast.ts';
 import type { Sporsenighetsvei } from '../../kommandoer/handlinger.ts';
 import type { Sporsforutsetninger } from '../../kommandoer/forutsetninger.ts';
-import type { Sporsstandpunkter, Svaretsvarsel } from '../../kommandoer/standpunkter.ts';
+import type { Sporsstandpunkter } from '../../kommandoer/standpunkter.ts';
 import type { Kontekst, Sporsskriving } from '../../kommandoer/skriving.ts';
 import { foresporselForFristsvar, fristeneISporet, stridenIFristene } from './utledning.ts';
 import {
@@ -364,15 +363,6 @@ export const STANDPUNKTER_I_FRISTEN: Sporsstandpunkter = (v, krav, p, nyId) =>
     foresporselForFristsvar(p, v.foresporsler, krav),
     nyId
   );
-
-/**
- * VS-U96 punkt 38: varselet etter § 33.4 et svar bare på varselet i kravversjonen `gjelder` gjelder,
- * når kravet selv er varselet (VS-U163 punkt 2), ellers `null`.
- */
-export function fristvarseletIKravet(p: Utledning, gjelder: string): Svaretsvarsel<'33.4'> | null {
-  const krav = p.spor.frist.krav.find((k) => k.id === gjelder);
-  return krav && egetFristvarsel(krav) ? { id: krav.id, hjemmel: '33.4' } : null;
-}
 
 /** VS-U146 punkt 16 og OV-U150 punkt 6. `undefined` når henvisningen ikke gjelder fristen. */
 export function hindrerSvaretPaaFristvarselet(

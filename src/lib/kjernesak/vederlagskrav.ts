@@ -35,7 +35,6 @@ import {
   uavklarteInnsigelser,
 } from '#kjerne/utledning/innsigelser.ts';
 import { varseletSvaretGjelder } from '#kjerne/spor/vederlag/kommando.ts';
-import { fristvarseletIKravet } from '#kjerne/spor/frist/kommando.ts';
 import { punktnavnForFristvarsel } from '#kjerne/innganger/varselvalget.ts';
 import { kjentVarsel } from '#kjerne/kommandoer/varselendring.ts';
 import { svarkjeden } from '#kjerne/utledning/kontroller.ts';
@@ -330,11 +329,6 @@ export interface VarseletAlene {
   forrigeSvar: string | null;
   /** VS-U87 punkt 27: arbeidet varselet gjelder (U-8 i BF-37). */
   arbeid: string | undefined;
-  /**
-   * Kravversjonen svaret bare på varselet gjelder, når kravet selv er varselet (VS-U96 punkt 38),
-   * ellers `null`.
-   */
-  kravversjon: string | null;
 }
 
 export const svarsporet = (hjemmel: SvarbarVarselhjemmel) =>
@@ -349,20 +343,23 @@ export function skjemahandling(h: TilbudtHandling): TilbudtHandling {
     !erFristvarselhjemmel(h.hjemmel)
   )
     return h;
-  const kjede = svarkjeden({ spor: 'frist', gjelder: h.gjelder, bareVarselet: false }, h.hjemmel);
+  const kjede = svarkjeden({ spor: 'frist', gjelder: h.gjelder }, h.hjemmel);
   return { ...h, noekkel: `${h.type}:${kjede}` };
 }
 
-export function iKjedenTil(varselet: Pick<VarseletAlene, 'id' | 'hjemmel' | 'kravversjon'>) {
+export function iKjedenTil(varselet: Pick<VarseletAlene, 'id' | 'hjemmel'>) {
   const kjede = svarkjeden(
-    {
-      spor: svarsporet(varselet.hjemmel),
-      gjelder: varselet.kravversjon ?? varselet.id,
-      bareVarselet: varselet.kravversjon !== null,
-    },
+    { spor: svarsporet(varselet.hjemmel), gjelder: varselet.id },
     varselet.hjemmel
   );
   return (s: Svar) => svarkjeden(s) === kjede;
+}
+
+/** Når det trukne vederlagskravet selv var varselet, ligger svarene på det i `bortfalt`. */
+export function sisteVarselsvar(u: Utledning, varselet: Pick<VarseletAlene, 'id' | 'hjemmel'>) {
+  return beggeDelene(u, svarsporet(varselet.hjemmel))
+    .flatMap((s) => s.svarPaaVarsler)
+    .findLast(iKjedenTil(varselet));
 }
 
 // Tilbudet angir hvilket av varslene i det samme kravet svaret gjelder.
@@ -377,12 +374,7 @@ export const hjemmelenForVarselet = (
   u: Utledning,
   gjelder: string,
   hjemmel?: TilbudtHandling['hjemmel']
-) =>
-  (
-    varseletSvaretGjelder(u, gjelder) ??
-    fristvarselet(u, gjelder, hjemmel) ??
-    fristvarseletIKravet(u, gjelder)
-  )?.hjemmel ?? null;
+) => (varseletSvaretGjelder(u, gjelder) ?? fristvarselet(u, gjelder, hjemmel))?.hjemmel ?? null;
 
 /**
  * Varselet `gjelder` byggherren kan svare på alene, eller `null` (`varseletSvaretGjelder` og
@@ -401,9 +393,8 @@ export function varseletSvaretPaa(
       standpunkteneTilVarslene(u, 'vederlag', v.id).find(
         (x) => x.gjelder === v.id && x.hjemmel === v.hjemmel
       ) ?? null,
-    forrigeSvar: u.spor.vederlag.svarPaaVarsler.findLast((s) => s.gjelder === v.id)?.id ?? null,
+    forrigeSvar: sisteVarselsvar(u, v)?.id ?? null,
     arbeid: arbeidetI(u, v.id),
-    kravversjon: null,
   };
 }
 
@@ -428,7 +419,7 @@ export function varsleneIBrevet(
   // Byggherrens første svar på et varsel som står alene (VS-U96 punkt 32 og 33).
   const foersteSvar = rad.dokument.utsagn.flatMap((x, i) => {
     const v = x.art === 'varsel' && svarbare.has(x.id) ? varseletSvaretPaa(u, x.id) : null;
-    return v && v.kravversjon === null && v.forrigeSvar === null ? [{ ...v, nr: i + 1 }] : [];
+    return v && v.forrigeSvar === null ? [{ ...v, nr: i + 1 }] : [];
   });
   const det = foersteSvar.find((v) => v.id === gjelder);
   const varslene = det
@@ -443,15 +434,13 @@ function fristvarseletSvaretPaa(
   gjelder: string,
   hjemmel?: TilbudtHandling['hjemmel']
 ): VarseletAlene | null {
-  const alene = fristvarselet(u, gjelder, hjemmel);
-  const v = alene ?? fristvarseletIKravet(u, gjelder);
+  const v = fristvarselet(u, gjelder, hjemmel);
   if (!v) return null;
-  const varselet = { ...v, kravversjon: alene ? null : gjelder };
   const forrige = beggeDelene(u, 'frist')
     .flatMap((s) => s.svarPaaVarsler)
-    .findLast(iKjedenTil(varselet));
+    .findLast(iKjedenTil(v));
   return {
-    ...varselet,
+    ...v,
     foer: standpunkteneTilVarslene(u, 'frist', v.id).find((x) => x.hjemmel === v.hjemmel) ?? null,
     forrigeSvar: forrige?.id ?? null,
     arbeid: undefined,

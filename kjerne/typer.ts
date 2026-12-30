@@ -671,14 +671,9 @@ export type Svar = FellesSvar & (({ spor: 'forhold' } & SvarPaaForholdet) | { sp
 interface FellesSvar {
   id: string;
   dokument: string;
-  /** Kravversjonen svaret gjelder. */
+  /** Kravversjonen eller varselet svaret gjelder. */
   gjelder: string;
-  /**
-   * VS-U96 punkt 38 og 39: svaret gjelder bare varselet i kravversjonen `gjelder`, når kravet selv
-   * er varselet etter § 33.4, § 34.3.3 første ledd eller § 34.4, og er ikke et svar på kravet.
-   */
-  bareVarselet: boolean;
-  /** Svaret denne revisjonen erstatter, på samme kravversjon. */
+  /** Svaret denne revisjonen erstatter. */
   erstatter: string | null;
   /**
    * HF-U1, #342: påberopelsesversjonen et svar på vederlag eller frist ble regnet mot.

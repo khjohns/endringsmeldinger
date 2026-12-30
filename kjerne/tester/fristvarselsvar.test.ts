@@ -813,9 +813,7 @@ describe('innsigelsen mot varselet etter punkt 33.4 i skjemaet for svaret på kr
     s.send('TE', FRISTKRAVET);
     const krav = s.u().spor.frist.gjeldendeKrav!.id;
     const forSeg = svar('frist', krav, { varslet_i_tide: false }, {}, null);
-    expect(s.avvist('BH', { type: 'brev', svar: [{ ...forSeg, bare_varselet: true }] })).toBe(
-      'KRAVET_BYGGER_PAA_VARSELET'
-    );
+    expect(s.avvist('BH', { type: 'brev', svar: [forSeg] })).toBe('KRAVET_BYGGER_PAA_VARSELET');
   });
 
   it('kontrollsak: uten innsigelse regnes det ubesvarte spørsmålet som uten innsigelse (S1-A, punkt 8)', () => {

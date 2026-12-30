@@ -23,7 +23,6 @@ import {
   medVarsler,
   type Sak,
   type Standpunkt,
-  svaretBarePaaVarselet,
   svaretPaaKravet,
   svaretPaaVarselet,
   TREKKET,
@@ -188,21 +187,11 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
         ? []
         : [{ hjemmel, post: ider.get(x)!, varsel: null, iTide: st === 'i tide' }]
     );
-  /** Svaret bare på varselet: brevet av 12. oktober, eller kravet for kravpostene i `sagt`. */
-  const svarPaaVarselet = (
-    sagt: 'for sent' | 'i tide' | Partial<Record<string, 'for sent' | 'i tide'>> = 'for sent',
-    paaNytt = false
-  ): string => {
+  /** Svaret på varselet i brevet av 12. oktober. */
+  const svarPaaVarselet = (sagt: 'for sent' | 'i tide' = 'for sent', paaNytt = false): string => {
     let brev = `brev ${hendelser.length + 1}`;
     if (!bareFasiten) {
-      const kommando =
-        typeof sagt === 'object'
-          ? svaretBarePaaVarselet(
-              s,
-              hjemmel,
-              Object.entries(sagt).map(([x, st]) => [ider.get(x)!, st!])
-            )
-          : svaretPaaVarselet(hjemmel, varsler[0], sagt);
+      const kommando = svaretPaaVarselet(hjemmel, varsler[0], sagt);
       brev = s.send(
         'BH',
         paaNytt
@@ -219,9 +208,8 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
       dag: dagen(),
 
       brev,
-      ...(typeof sagt === 'object'
-        ? { krav: versjoner.at(-1)!.id, bareVarselet: true, uttalelser: uttalelsene(sagt) }
-        : { krav: null, uttalelser: [{ hjemmel, varsel: varsler[0], iTide: sagt === 'i tide' }] }),
+      krav: null,
+      uttalelser: [{ hjemmel, varsel: varsler[0], iTide: sagt === 'i tide' }],
     });
     return brev;
   };

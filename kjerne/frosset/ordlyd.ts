@@ -196,15 +196,6 @@ export const SVARET_GJELDER: Record<Spor | SvarbarVarselhjemmel, DetSvaretGjelde
   '33.4': { tittel: 'varsel om fristforlengelse', del: 'varselet om fristforlengelse' },
 };
 
-/**
- * VS-U96 punkt 38: svaret bare på varslene etter § 34.3.3 og § 34.4 for flere kravposter i
- * vederlagskravet. Ordlyden er design.
- */
-export const VARSLENE_I_VEDERLAGSKRAVET: DetSvaretGjelder = {
-  tittel: 'varslene i krav om vederlagsjustering',
-  del: 'varslene i kravet om vederlagsjustering',
-};
-
 export const UTSAGNSTITTEL = {
   aksept: 'Aksept av svaret',
   trekk: 'Trekk av kravet',

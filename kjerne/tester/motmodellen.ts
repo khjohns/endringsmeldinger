@@ -1408,7 +1408,7 @@ function avvikForFristvarselet(brevene: Brev[]): unknown {
     };
   const s = sak();
   s.send('TE', PAABEROPELSE);
-  const ider = new Map<number, { id: string; krav: boolean }>();
+  const ider = new Map<number, string>();
   for (const b of brevene.slice(0, -1)) {
     const varsler = (b.varsler ?? []) as { punkt: string }[];
     const krav = b.fristen as null | {
@@ -1424,7 +1424,7 @@ function avvikForFristvarselet(brevene: Brev[]): unknown {
         { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] },
         !!krav?.krever
       );
-      ider.set(b.nr, { id: (rad.data.utsagn as Data[])[0]!.id as string, krav: false });
+      ider.set(b.nr, (rad.data.utsagn as Data[])[0]!.id as string);
     }
     if (krav?.krever) {
       const harEget = ider.has(b.nr);
@@ -1450,15 +1450,12 @@ function avvikForFristvarselet(brevene: Brev[]): unknown {
         utdypning: 'Fristforlengelse.',
       });
       if (!harEget && (!varselFoer || krav.selvVarsel))
-        ider.set(b.nr, { id: s.u().spor.frist.gjeldendeKrav!.id, krav: true });
+        ider.set(b.nr, s.u().spor.frist.gjeldendeKrav!.id);
     }
   }
   const varsel = sted.brev === null ? undefined : ider.get(sted.brev);
   if (!varsel) return { feil: 'Varselet i rårekken er ennå ikke representert i fristen.' };
-  const svaret = {
-    ...svar('frist', varsel.id, { varslet_i_tide: !om.innsigelse }, {}, null),
-    ...(varsel.krav ? { bare_varselet: true } : {}),
-  };
+  const svaret = svar('frist', varsel, { varslet_i_tide: !om.innsigelse }, {}, null);
   const avvist = s.avvist('BH', { type: 'brev', svar: [svaret] });
   return avvist === 'KRAVET_BYGGER_PAA_VARSELET'
     ? null

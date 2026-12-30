@@ -842,8 +842,8 @@ sted = [
 ]
 belegg = ["VS-U96 punkt 38"]
 utfall = "faller"
-grunn = "VS-U146 punkt 16: Kravet bygger på varselet, så byggherren svarer på begge i svaret på kravet. Se DO-11."
-dekker = ["M:F2456h", "K:kjerne/kommandoer/nyttelast.ts:kontrollerSvar:INGEN_VARSEL"]
+grunn = "VS-U146 punkt 16: Kravet bygger på varselet, så byggherren svarer på begge i svaret på kravet. Se VS-U163 punkt 2, VS-U164 og FM-43."
+dekker = ["M:F2456h"]
 
 [[regel]]
 id = "KO-74"
@@ -851,7 +851,7 @@ regel = "Et svar bare på varselet i et krav kan ikke stå sammen med et annet s
 sted = ["kjerne/kommandoer/kommando.ts:svareneIBrevet"]
 belegg = ["VS-U96 punkt 38"]
 utfall = "faller"
-grunn = "VS-U146 punkt 16: Svaret bare på varselet i kravet finnes ikke lenger."
+grunn = "VS-U146 punkt 16 og FM-43. Kommandofeltet er fjernet. Flere frie varsler i samme spor kan fortsatt besvares i ett brev."
 dekker = ["M:F2451b"]
 
 [[regel]]

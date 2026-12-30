@@ -47,15 +47,6 @@ export const KONTROLLER_I_FRISTEN = {
     }
   },
   svaret: () => {},
-  // VS-U96 punkt 38: bare standpunktet til varselet etter § 33.4, og varselet prøver
-  // `kontrollerStandpunktet` i `utledning/kontroller.ts`.
-  svaretBarePaaVarselet: (s, _, ugyldig) => {
-    if (s.standpunkter.some((p) => p.art !== 'rettidighet' || p.hjemmel !== '33.4'))
-      ugyldig(
-        s.id,
-        'svaret bare på varselet har et annet standpunkt enn til varselet etter § 33.4'
-      );
-  },
   leserDatoen: false,
   svaretKanGodtas: () => true,
   saken: (s, _, stod, ugyldig) => {

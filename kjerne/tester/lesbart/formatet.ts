@@ -314,7 +314,6 @@ export const FORMATET: Lesbar[] = [
     'ulikSakIMerkingenOgTittelen',
     ['format/leser.ts:kontrollerBrevfeltene'],
   ],
-  // VS-U96 punkt 38: standpunktene for hvert varsel i svaret på varselet.
   ['spor/vederlag/format.ts:kontrollerSvaretPaaVarselet', 'relasjon', 'gjelder arter'],
   // HF-U23 punkt 1 og 2: kontrollen av akseptfristen leser svarene slik brevet fryser dem.
   [

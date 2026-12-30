@@ -634,7 +634,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'frosset/ordlyd.ts',
     'brevtekst',
-    'TITLENES_ORDLYD SVARET_GJELDER VARSLENE_I_VEDERLAGSKRAVET UTSAGNSTITTEL KRAVTITTEL',
+    'TITLENES_ORDLYD SVARET_GJELDER UTSAGNSTITTEL KRAVTITTEL',
     ['frosset/brevtittel.ts'],
   ],
   ['frosset/ordlyd.ts', 'brevtekst', 'kronerAvOere', ['frosset/tekst.ts']],
@@ -1013,16 +1013,6 @@ export const BREVTEKSTEN: Lesbar[] = [
   [
     'FellesSvar',
     'utsagn',
-    'bareVarselet',
-    [
-      'frosset/brevdeler.ts:varseletIEtAnnetBrev',
-      BREVET_VISER_TIL,
-      'frosset/brevtittel.ts:svaretGjelder',
-    ],
-  ],
-  [
-    'FellesSvar',
-    'utsagn',
     'standpunkter',
     [
       'frosset/brevdeler.ts:innsigelsenFoer',
@@ -1030,7 +1020,6 @@ export const BREVTEKSTEN: Lesbar[] = [
       'frosset/brevdeler.ts:utelates',
       BREVET_VISER_TIL,
       'frosset/brevtekst.ts:innsigelseneIForesporselen',
-      'frosset/brevtekst.ts:varseleneISvaret',
       'frosset/brevtittel.ts:svaretGjelder',
       'frosset/brevtittel.ts:varseletsHjemmel',
     ],
@@ -1179,11 +1168,7 @@ export const BREVTEKSTEN: Lesbar[] = [
     'VarseletISvaret',
     'utsagn',
     'sendt',
-    [
-      'frosset/brevdeler.ts:varseletIEtAnnetBrev',
-      'frosset/brevtekst.ts:varseleneISvaret',
-      'frosset/brevtekst.ts:varseletIEtDokument',
-    ],
+    ['frosset/brevdeler.ts:varseletIEtAnnetBrev', 'frosset/brevtekst.ts:varseletIEtDokument'],
   ],
   ['Varselsted', 'relasjon', 'dokument', [VARSEL_I_DOKUMENT]],
   ['format/leser.ts', 'rad', 'gjelderBareVarselet', ['frosset/brevdeler.ts:erSvarPaaVarselet']],

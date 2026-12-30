@@ -122,33 +122,6 @@ export const svaretPaaVarselet = (
   ],
 });
 
-/** Svaret bare på varselet i det gjeldende kravet, for kravpostene i `sagt` (VS-U96 punkt 38). */
-export const svaretBarePaaVarselet = (
-  s: Sak,
-  hjemmel: Hjemmel,
-  sagt: readonly (readonly [post: string, Exclude<Standpunkt, 'ikke nevnt'>])[]
-): Data => ({
-  type: 'brev',
-  svar: [
-    {
-      ...svar(
-        'vederlag',
-        gjeldende(s).id,
-        {
-          kravposter: sagt.map(([gjelder, x]) => ({
-            gjelder,
-            ...iTide(x),
-            ...(hjemmel === '34.3.3' ? { godtar_justering: true } : {}),
-          })),
-        },
-        {},
-        null
-      ),
-      bare_varselet: true,
-    },
-  ],
-});
-
 const brevene = (s: Sak, alle: readonly InnsigelseFoer[]): (string | null)[] =>
   idene(s).map((id) => alle.find((i) => i.gjelder === id)?.dokument ?? null);
 

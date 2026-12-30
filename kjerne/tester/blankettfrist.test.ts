@@ -663,10 +663,7 @@ describe('svaret bare på varselet (VS-U96 punkt 32 og 39)', () => {
 
   it('svaret på varselet som kravet bygger på må gis i kravsvaret (VS-U146 punkt 16)', () => {
     const s = medKrav([FERDIG], true);
-    const svarBare = {
-      ...svar('frist', s.krav('frist'), { varslet_i_tide: false }, {}, null),
-      bare_varselet: true,
-    };
+    const svarBare = svar('frist', s.krav('frist'), { varslet_i_tide: false }, {}, null);
     expect(s.avvisning('BH', { type: 'brev', svar: [svarBare] })).toEqual({
       regel: 'KRAVET_BYGGER_PAA_VARSELET',
       melding: 'Svaret må gis i svaret på kravet, som bygger på varselet.',

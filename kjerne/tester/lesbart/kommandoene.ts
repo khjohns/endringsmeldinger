@@ -110,25 +110,7 @@ export const KOMMANDOENE: Lesbar[] = [
   ['kommandoer/forutsetninger.ts', 'brevtekst', 'ELDRE_SVAR', ['kommandoer/nyttelast.ts']],
   ['kommandoer/nyttelast.ts', 'predikat', 'nyttelastkontroll'],
   ['kommandoer/avvisning.ts', 'predikat', 'avvisning'],
-  [
-    'Svarutkast',
-    'kommando',
-    'bare_varselet',
-    [
-      'kommandoer/skriving.ts:svar',
-      'kommandoer/nyttelast.ts:kontrollerSvar',
-      'kommandoer/nyttelast.ts:revisjonen',
-      'kommandoer/kommando.ts:svareneIBrevet',
-    ],
-  ],
-  // VS-U96 punkt 33 og 38: kjeden svarene bare på varselet står i.
   ['utledning/kontroller.ts', 'relasjon', 'svarkjeden', ['kommandoer/nyttelast.ts:revisjonen']],
-  [
-    'spor/frist/kommando.ts',
-    'relasjon',
-    'fristvarseletIKravet',
-    ['kommandoer/standpunkter.ts:svaretsVarsel'],
-  ],
   [
     'spor/vederlag/kommando.ts',
     'relasjon',
@@ -161,7 +143,7 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'Sporskontroller',
     'predikat',
-    'kravene svaret svaretBarePaaVarselet leserDatoen svaretKanGodtas saken',
+    'kravene svaret leserDatoen svaretKanGodtas saken',
     [
       'utledning/utled.ts',
       'utledning/utfylling.ts',
@@ -957,7 +939,6 @@ export const KOMMANDOENE: Lesbar[] = [
       BREVTEKST_FOR,
     ],
   ],
-  ['FellesSvar', 'utsagn', 'bareVarselet', [BREVTEKST_FOR]],
   [
     'FellesSvar',
     'utsagn',
@@ -1093,7 +1074,6 @@ export const KOMMANDOENE: Lesbar[] = [
       'kommandoer/varselendring.ts:rettingen',
       'kommandoer/varselendring.ts:varselendringen',
       VARSLENE_I_BYTTET,
-      'spor/vederlag/kommando.ts:kravposteneSomVarsler',
       'spor/vederlag/kommando.ts:staarIEtDokument',
       VALGT_VEDERLAGSVARSEL,
       OMTALEN,
@@ -1117,7 +1097,6 @@ export const KOMMANDOENE: Lesbar[] = [
       'spor/vederlag/kommando.ts:bruktForNoeAnnet',
       'spor/vederlag/kommando.ts:byggerPaa',
       'spor/vederlag/kommando.ts:godkjentVederlagskrav.somValg',
-      'spor/vederlag/kommando.ts:kravposteneSomVarsler',
       'spor/vederlag/kommando.ts:sammeVarsel',
       'spor/vederlag/kommando.ts:staarIEtDokument',
       VALGT_VEDERLAGSVARSEL,
@@ -1280,12 +1259,6 @@ export const KOMMANDOENE: Lesbar[] = [
   ['Standpunktsvilkaar', 'regelsett', 'vilkaar', ['spor/vederlag/kommando.ts:viserTil']],
   ['SvarPaaForholdet', 'utsagn', 'innsigelser', [FORHOLDSSKJEMA]],
   ['SvarPaaForholdet.innsigelser', 'utsagn', 'hjemmel', [FORHOLDSSKJEMA]],
-  [
-    'Svarutkast',
-    'kommando',
-    'bare_varselet',
-    ['kommandoer/avvisning.ts:handlingsnoekler.svaret', 'kommandoer/standpunkter.ts:svaretsVarsel'],
-  ],
   ['Svarutkast', 'kommando', 'foerst_gitt', [LAGRE_SVARENE]],
   [
     'Svarvurdering',
@@ -2293,12 +2266,6 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   ['utledning/typer.ts:Element', 'relasjon', 'hendelse', [HINDRER_SVARET_PAA_FRISTVARSELET]],
   ['utledning/varslene.ts', 'predikat', 'byggerPaaVarselet', [HINDRER_SVARET_PAA_FRISTVARSELET]],
-  [
-    'utledning/varslene.ts',
-    'predikat',
-    'egetFristvarsel',
-    ['spor/frist/kommando.ts:fristvarseletIKravet'],
-  ],
   ['utledning/varslene.ts', 'predikat', 'egetVarselEtter3412', [VARSELET_I_BREVET]],
   ['utledning/varslene.ts', 'predikat', 'foerstSendt', [STANDPUNKTER_I_VEDERLAGET]],
   [

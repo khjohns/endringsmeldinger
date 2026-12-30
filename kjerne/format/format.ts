@@ -172,7 +172,6 @@ export const FRISTSVAR = objekt(
     erstatter: ID,
     paaberopelse: ID,
     akseptfrist: KALENDERDAG,
-    bare_varselet: { const: true },
     godkjenner_hele_kravet: { type: 'boolean' },
     maa_godtas_paa_nytt: { const: true },
     standpunkter: { type: 'array', minItems: 1 },

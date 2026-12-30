@@ -857,11 +857,8 @@ export const UTLEDNINGEN: Lesbar[] = [
     'relasjon',
     'id',
     [
-      'spor/forhold/utledning.ts:?',
       'spor/forhold/utledning.ts:forholdssvaretsVirkning',
       'spor/forhold/utledning.ts:utledSvar',
-      'spor/frist/utledning.ts:?',
-      'spor/vederlag/utledning.ts:?',
       'spor/vederlag/utledning.ts:kontrollerPostene',
       'utledning/aksepten.ts:akseptenStrider',
       'utledning/aksepten.ts:enighetenOm',
@@ -911,21 +908,8 @@ export const UTLEDNINGEN: Lesbar[] = [
   [
     'FellesSvar',
     'utsagn',
-    'bareVarselet',
-    [
-      VED_FRISTKRAVET,
-      KONTROLLER_STANDPUNKTET,
-      KONTROLLER_SVARENE,
-      'utledning/kontroller.ts:svarkjeden',
-      SVARET_STRIDER,
-    ],
-  ],
-  [
-    'FellesSvar',
-    'utsagn',
     'standpunkter',
     [
-      'spor/frist/utledning.ts:?',
       'spor/frist/utledning.ts:utledSvar',
       'spor/vederlag/utledning.ts:kontrollerPostene',
       'utledning/bortfallet.ts:svaretGjelder',

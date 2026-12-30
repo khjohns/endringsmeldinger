@@ -537,27 +537,4 @@ export const VEDERLAGET_I_BLANKETTEN = {
     brevet,
     '.',
   ],
-  /** VS-U96 punkt 39. */
-  svarerBarePaaVarselet: (brevet: Blankettledd): Setning => [
-    `Byggherren svarer bare på varselet i totalentreprenørens krav om ${KRAVET_OM} i `,
-    brevet,
-    '. Byggherren har ikke tatt stilling til kravet.',
-  ],
-  /** VS-U113: `gitt` er brevet varselet for posten ble gitt i, eller `null` for kravet. */
-  svarerPaaVarslenePerPost: (
-    varslene: readonly (readonly [post: string, gitt: Blankettledd | null])[],
-    kravet: Blankettledd
-  ): Setning => [
-    'Byggherren svarer bare på ',
-    ...varslene.flatMap(
-      ([post, gitt], i): Setning => [
-        i === 0 ? '' : i === varslene.length - 1 ? ', og ' : ', ',
-        `varselet for ${post}, som ble gitt i `,
-        gitt ?? 'kravet',
-      ]
-    ),
-    `. Byggherren har ikke tatt stilling til totalentreprenørens krav om ${KRAVET_OM} i `,
-    kravet,
-    '.',
-  ],
 };

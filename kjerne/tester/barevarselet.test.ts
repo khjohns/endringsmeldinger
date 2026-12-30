@@ -40,14 +40,6 @@ const varselsvar = (varsel: string, iTide: boolean) => ({
   type: 'brev',
   svar: [svar('frist', varsel, { varslet_i_tide: iTide }, {}, null)],
 });
-const bareVarselet = (spor: string, gjelder: string, v: Data) => ({
-  ...svar(spor, gjelder, v, {}, null),
-  bare_varselet: true,
-});
-const brev = (spor: string, gjelder: string, v: Data) => ({
-  type: 'brev',
-  svar: [bareVarselet(spor, gjelder, v)],
-});
 
 /** Svaret på gjeldende fristkrav med standpunktet `iTide` etter § 33.4. */
 function svarPaaFristkravet(s: ReturnType<typeof sak>, iTide: boolean) {
@@ -77,9 +69,7 @@ describe('svaret på varselet etter punkt 33.4 (VS-U163 punkt 2)', () => {
     expect(handlinger(s.u(), 'BH')).not.toContain(`svare:${krav}`);
     expect(handlinger(s.u(), 'BH')).not.toContain(`revidere:${krav}`);
     expect(handlinger(s.u(), 'TE')).not.toContain(`svare:${krav}`);
-    expect(s.avvist('BH', brev('frist', krav, { varslet_i_tide: false }))).toBe(
-      'KRAVET_BYGGER_PAA_VARSELET'
-    );
+    expect(s.avvist('BH', varselsvar(krav, false))).toBe('KRAVET_BYGGER_PAA_VARSELET');
   });
 
   it('svaret på et varsel før kravet gjelder varselet, og det senere kravet venter på svar (VS-U146 punkt 12 og 16)', () => {
@@ -125,7 +115,7 @@ describe('svaret på varselet etter punkt 33.4 (VS-U163 punkt 2)', () => {
     ).toBeNull();
   });
 
-  it('et nytt svar bare på varselet erstatter det forrige og gir opp innsigelsen uttrykkelig (punkt 33 og 38)', () => {
+  it('et nytt svar bare på varselet erstatter det forrige og gir opp innsigelsen uttrykkelig (VS-U146 punkt 16)', () => {
     const { s, varsel } = medFristvarselet();
     s.send('BH', varselsvar(varsel, false));
     expect(s.u().spor.frist.svarPaaVarsler).toHaveLength(1);
@@ -185,19 +175,17 @@ describe('svaret på varselet etter punkt 33.4 (VS-U163 punkt 2)', () => {
     const { s, krav } = medFristkravet();
     s.send('BH', svarPaaFristkravet(s, true));
     expect(handlinger(s.u(), 'BH')).not.toContain(`svare:${krav}`);
-    expect(s.avvist('BH', brev('frist', krav, { varslet_i_tide: false }))).toBe(
-      'KRAVET_BYGGER_PAA_VARSELET'
-    );
+    expect(s.avvist('BH', varselsvar(krav, false))).toBe('KRAVET_BYGGER_PAA_VARSELET');
   });
 
-  it('med et varsel etter punkt 33.4 før kravet er kravet ikke varselet, og svaret bare på varselet avvises (punkt 38, kontrollsak)', () => {
+  it('med et varsel etter punkt 33.4 før kravet er kravet ikke varselet, og svaret bare på varselet avvises (VS-U163 punkt 2)', () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
     s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
     s.send('TE', FRISTKRAVET);
     const krav = s.u().spor.frist.gjeldendeKrav!.id;
     expect(handlinger(s.u(), 'BH')).not.toContain(`svare:${krav}`);
-    expect(s.avvist('BH', brev('frist', krav, { varslet_i_tide: false }))).toBe('INGEN_VARSEL');
+    expect(s.avvist('BH', varselsvar(krav, false))).toBe('INGEN_VARSEL');
   });
 
   it('svaret på et varsel med en akseptfrist avvises, fordi det ikke godkjenner dager (HF-U23)', () => {
@@ -205,13 +193,6 @@ describe('svaret på varselet etter punkt 33.4 (VS-U163 punkt 2)', () => {
     const k = varselsvar(varsel, false);
     (k.svar[0] as Data).akseptfrist = '2026-10-20';
     expect(s.avvist('BH', k)).toBe('AKSEPTFRIST_IKKE_TILLATT');
-  });
-
-  it('svaret bare på varselet i forholdet avvises (punkt 38 gjelder 33.4, 34.3.3 og 34.4)', () => {
-    const s = sak();
-    s.send('TE', PAABEROPELSE);
-    const krav = s.u().spor.forhold.gjeldendeKrav!.id;
-    expect(s.avvist('BH', brev('forhold', krav, { varslet_i_tide: false }))).not.toBeNull();
   });
 });
 

@@ -59,7 +59,7 @@ function svaretStrider(s: Svar, u: Utledning): string | null {
   if (l) return `et svar etter at ${l}`;
   if (erVarselsvar(s)) {
     const falt = u.bortfall[s.gjelder];
-    if (s.spor === 'frist' && !s.bareVarselet) {
+    if (s.spor === 'frist') {
       const hjemmel = fristvarseletsHjemmel(s);
       if (hjemmel === '33.6.1' || hjemmel === '33.6.2')
         return !u.spor.frist.gjeldendeKrav &&

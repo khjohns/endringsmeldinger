@@ -1,9 +1,7 @@
 /** Brevene bryteren over arket går mellom (U-6 i BF-56). */
 import { brevene, type Brevet } from '#lib/components/varden/lesing.ts';
-import type { Spor } from '#kjerne/typer.ts';
+import { svarene, varseletISvaret } from './pakkene.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-
-type Svaret = { spor: Spor; gjelder: string; bare_varselet?: unknown };
 
 export interface Besvart {
   brev: Brevet;
@@ -18,9 +16,6 @@ export interface Brevvalget {
   sammeKrav: Brevet[];
   andre: Brevet[];
 }
-
-const svarene = (kommando: Record<string, unknown>): Svaret[] =>
-  ([kommando.svar].flat() as (Svaret | undefined)[]).filter((s) => s !== undefined);
 
 export function brevvalget(u: Utledning, kommando: Record<string, unknown>): Brevvalget {
   const alle = brevene(u);
@@ -38,7 +33,7 @@ export function brevvalget(u: Utledning, kommando: Record<string, unknown>): Bre
       brev,
       s.spor === 'forhold'
         ? 'paaberopelsen'
-        : s.bare_varselet || element?.art === 'varsel'
+        : varseletISvaret(s) || element?.art === 'varsel'
           ? 'varselet'
           : 'kravet'
     );

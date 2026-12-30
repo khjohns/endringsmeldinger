@@ -79,7 +79,6 @@ import {
   type Krav,
   type Kravpost,
   type Kravpostvarsel,
-  type Kravpostvarselhjemmel,
   type Standpunkt,
   type Svar,
   type VarselOmVederlaget,
@@ -479,32 +478,6 @@ function varseletIDokument(u: Utledning, id: string, hva: 'Svaret' | 'Revisjonen
         'INGEN_VARSEL',
         `${hva} kan ikke gjelde varselet for seg, fordi det står i et dokument. Byggherren svarer på det i et innlegg, eller i svaret på et krav som bygger på det.`
       );
-}
-
-/** VS-U96 punkt 38: en kravpost i kravversjonen der kravet selv er varselet. */
-export interface VarseletIKravposten {
-  id: string;
-  hjemmel: Kravpostvarselhjemmel;
-}
-
-/**
- * VS-U96 punkt 38 og 22: kravpostene i kravversjonen `gjelder` der et krav er varselet etter
- * § 34.3.3 første ledd eller § 34.4, fordi posten ikke viser til et varsel i saken. Kravet kan være
- * kravversjonen selv, den første versjonen med posten eller et eldre krav (VS-U113).
- */
-export function kravposteneSomVarsler(u: Utledning, gjelder: string): VarseletIKravposten[] {
-  const sporet = u.spor.vederlag;
-  const krav = sporet.krav.find((k) => k.id === gjelder);
-  if (!krav) return [];
-  return kravposterI(krav).flatMap((p): VarseletIKravposten[] => {
-    const hjemmel = varselhjemmel(p);
-    const varselet = hjemmel && varseletForKravposten(p, hjemmel);
-    return hjemmel &&
-      (!varselet ||
-        (!('dokument' in varselet.henvisning) && !varseletMedId(u, 'vederlag', varselet.id)))
-      ? [{ id: p.id, hjemmel }]
-      : [];
-  });
 }
 
 /**

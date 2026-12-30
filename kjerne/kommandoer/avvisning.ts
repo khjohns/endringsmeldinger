@@ -21,13 +21,14 @@ import type { Avvisning, Part } from '../typer.ts';
 
 /** Handlingene kommandoen utfører. Et brev med flere svar er én handling per svar. */
 export function handlingsnoekler(k: Kommando, u: Utledning): Handlingsnoekkel[] {
-  // VS-U79, VS-U96 punkt 32 og 38: et svar på et varsel som står alene, eller bare på varselet i
-  // kravet, gjelder varselet.
   const svaret = (type: 'svare' | 'revidere', s: Svarutkast): Handlingsnoekkel => {
     const v = svaretsVarsel(u, s);
     if (v && erFristvarselhjemmel(v.hjemmel))
       return { type, gjelder: s.gjelder, hjemmel: v.hjemmel };
-    return s.bare_varselet || v || staarIEtDokument(u, s.gjelder)
+    // Prøv sperren for et eget svar etter punkt 33.4 også når kravet selv er varselet.
+    if (s.spor === 'frist' && 'varslet_i_tide' in s.vurderinger)
+      return { type, gjelder: s.gjelder, hjemmel: '33.4' };
+    return v || staarIEtDokument(u, s.gjelder)
       ? { type, gjelder: s.gjelder }
       : { type, spor: s.spor };
   };

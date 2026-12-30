@@ -58,10 +58,19 @@ describe('kortene', () => {
     expect(idene([pakke(2), retur], () => false)).toEqual(['p2']);
   });
 
-  it('et svar på bare varselet erstatter ikke det returnerte svaret på hele kravet (VS-U96 punkt 38)', () => {
+  it('et eget varselsvar erstatter ikke det returnerte svaret på hele kravet (VS-U146 punkt 16)', () => {
     const retur = pakke(1, { handling: gjort('returnert'), kommando: VEDERLAGET });
-    const varselet = { svar: { ...VEDERLAGET.svar, bare_varselet: true } };
+    const varselet = { svar: { ...VEDERLAGET.svar, vurderinger: { varslet_i_tide: false } } };
     expect(idene([pakke(2, { kommando: varselet }), retur])).toEqual(['p2', 'p1']);
+  });
+
+  it('skiller varsler etter 33.4 og 33.6.1 i samme trukne krav (VS-U146 punkt 8 og 16)', () => {
+    const om = (vurderinger: object) => ({
+      svar: { spor: 'frist', gjelder: 'kravet', vurderinger },
+    });
+    const retur = pakke(1, { kommando: om({ varslet_i_tide: false }) });
+    expect(forrigePakke([retur], om({ spesifisert_krav_ok: false }))).toBeNull();
+    expect(forrigePakke([retur], om({ varslet_i_tide: true }))).toBe(retur);
   });
 
   it('et godkjent brev har ikke noe kort', () => {

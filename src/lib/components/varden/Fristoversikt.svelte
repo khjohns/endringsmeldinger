@@ -69,9 +69,7 @@
   const k = $derived(kravetOgSvaretIFristen(u, alle));
   const dagene = $derived(kravdagene(u));
   const varselsvar = $derived(Map.groupBy(saken.spor.frist.svarPaaVarsler, (s) => s.dokument));
-  const kravsvar = $derived(
-    beggeDelene(u, 'frist').flatMap((s) => s.svar.filter((x) => !x.bareVarselet))
-  );
+  const kravsvar = $derived(beggeDelene(u, 'frist').flatMap((s) => s.svar));
 
   function punktene(b: Brevet) {
     return b.art === 'registrert' && !erRettet(b)

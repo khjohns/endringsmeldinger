@@ -59,10 +59,7 @@ export type Handlingsnoekkel =
   | { type: 'registrere_brev' }
   /** OV-U97, MM-U47: innlegget i fritekst, fra begge parter. Brevet det viser til, står i kommandoen. */
   | { type: 'sende_innlegg' }
-  /**
-   * VS-U79: byggherrens svar på et varsel som står alene (VS-U96 punkt 30–32), eller bare på
-   * varselet i kravversjonen `gjelder` når kravet selv er varselet (punkt 38).
-   */
+  /** VS-U146 punkt 16. Svaret på ett varsel. */
   | { type: 'svare' | 'revidere'; gjelder: string; hjemmel?: Fristvarselhjemmel }
   | {
       type:

@@ -377,9 +377,9 @@ export function erVarselet(id: string, j: Journalen): boolean {
   return e.art === 'utsagn' && e.utsagn.art === 'varsel';
 }
 
-/** Svaret gjelder et varsel som står alene (VS-U79), eller bare varselet i kravet (VS-U96 punkt 38). */
+/** Eget svar på et varsel (VS-U146 punkt 16). */
 export const erSvarPaaVarselet = (
-  s: Pick<Svar, 'gjelder' | 'bareVarselet'> & Partial<Pick<Svar, 'spor' | 'standpunkter'>>,
+  s: Pick<Svar, 'gjelder'> & Partial<Pick<Svar, 'spor' | 'standpunkter'>>,
   j: Journalen
 ): boolean => gjelderBareVarselet(s, erVarselet(s.gjelder, j));
 
@@ -459,10 +459,10 @@ export const varselnoekkelen = (post: string, hjemmel: Hjemmel): string =>
  */
 export function varseletIEtAnnetBrev(
   p: Standpunkt,
-  s: Pick<Svar, 'gjelder' | 'bareVarselet'>,
+  s: Pick<Svar, 'gjelder'>,
   { j, saken }: Pick<Tekst, 'j' | 'saken'>
 ): string | null {
-  if (p.art !== 'rettidighet' || p.iTide || s.bareVarselet) return null;
+  if (p.art !== 'rettidighet' || p.iTide) return null;
   const { krav: varselet, sendt } =
     saken.varseletISvaret[varselnoekkelen(p.gjelder, p.hjemmel)] ?? {};
   return varselet !== undefined &&

@@ -155,7 +155,6 @@ src/lib/kjernesak/saksbilde.ts → kjerne/format/leser.ts
 src/lib/kjernesak/vederlagskrav.ts → kjerne/format/leser.ts
 src/lib/kjernesak/vederlagskrav.ts → kjerne/kommandoer/standpunkter.ts
 src/lib/kjernesak/vederlagskrav.ts → kjerne/kommandoer/varselendring.ts
-src/lib/kjernesak/vederlagskrav.ts → kjerne/spor/frist/kommando.ts
 src/lib/kjernesak/vederlagskrav.ts → kjerne/spor/vederlag/format.ts
 src/lib/kjernesak/vederlagskrav.ts → kjerne/spor/vederlag/kommando.ts
 src/lib/kjernesak/vederlagskrav.ts → kjerne/spor/vederlag/utledning.ts

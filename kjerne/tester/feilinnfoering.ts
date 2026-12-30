@@ -5801,12 +5801,12 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/handlinger.ts`,
     endringer: [
       [
-        'import { ENIGHETSVEI_I_FRISTEN }',
-        'import { ENIGHETSVEI_I_FRISTEN, fristvarseletIKravet }',
+        'import { trukneKravSomVarsler, varslerEtter336 }',
+        'import { egetFristvarsel, trukneKravSomVarsler, varslerEtter336 }',
       ],
       [
         '  return kandidater(u)\n    .filter((h) => forutsetninger(h, part, u) === null)',
-        "  const krav = u.spor.frist.gjeldendeKrav;\n  const tilbud = kandidater(u).filter((h) => forutsetninger(h, part, u) === null);\n  if (part === 'BH' && krav && fristvarseletIKravet(u, krav.id)) tilbud.push({ type: 'svare', gjelder: krav.id });\n  return tilbud",
+        "  const krav = u.spor.frist.gjeldendeKrav;\n  const tilbud = kandidater(u).filter((h) => forutsetninger(h, part, u) === null);\n  if (part === 'BH' && krav && egetFristvarsel(krav)) tilbud.push({ type: 'svare', gjelder: krav.id });\n  return tilbud",
       ],
     ],
     mal: ['byggherren får tilbud om å svare på kravet når det selv er varselet'],
@@ -5900,11 +5900,18 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F2451b',
-    feilklasse:
-      'et svar bare på varselet i et krav står ved siden av et annet svar i samme spor i ett brev (#2451)',
+    feilklasse: 'et svarutkast med det utgåtte feltet bare_varselet godtas (FM-43)',
     fil: `${K}/kommandoer/kommando.ts`,
-    endringer: [['  if (iSammeSpor.some((s) => s.bare_varselet))', '  if (false)']],
-    mal: ['et svar bare på varselet i et krav ved siden av et annet svar i sporet også'],
+    endringer: [
+      [
+        "    gjelder: ID,\n    regelversjon: { type: 'integer' },",
+        "    gjelder: ID,\n    bare_varselet: { const: true },\n    regelversjon: { type: 'integer' },",
+      ],
+    ],
+    mal: [
+      'bare_varselet er et ukjent felt også ved to frie varsler i samme spor',
+      'avviser bare_varselet i brev, revisjon og journal',
+    ],
   },
   {
     id: 'F2451c',
@@ -7970,7 +7977,12 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3164m',
     feilklasse: 'svaret på et varsel sier at beløpene er eks. mva. (BL-23)',
     fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [[' && !s.bareVarselet && !svaretGjelderEtVarsel(s)', '']],
+    endringer: [
+      [
+        "dokument.svar.some((s) => s.spor === 'vederlag' && !svaretGjelderEtVarsel(s))",
+        "dokument.svar.some((s) => s.spor === 'vederlag')",
+      ],
+    ],
     mal: ['svaret på et varsel i vederlaget har ikke «Beløp eks. mva.»'],
   },
   {
@@ -8234,8 +8246,8 @@ const MUTASJONER: Mutasjon[] = [
       'svaret på kravet nevner et varsel i et annet brev uten at byggherren bestrider det (BL-14, #3209)',
     endringer: [
       [
-        "if (p.art !== 'rettidighet' || p.iTide || s.bareVarselet) return null;",
-        "if (p.art !== 'rettidighet' || s.bareVarselet) return null;",
+        "if (p.art !== 'rettidighet' || p.iTide) return null;",
+        "if (p.art !== 'rettidighet') return null;",
       ],
     ],
     mal: ['uten innsigelse mot varselet etter punkt'],
@@ -10265,7 +10277,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'et nytt svar kan gjelde en annen kravversjon enn svaret det erstatter (VS-U146 punkt 12)',
     fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['if (!k.svar.bare_varselet && k.svar.gjelder !== forrige.gjelder)', 'if (false)']],
+    endringer: [['if (k.svar.gjelder !== forrige.gjelder)', 'if (false)']],
     mal: ['avvises når det gjelder en tidligere versjon'],
   },
   {
@@ -10541,6 +10553,20 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['revisjon avviser det utgåtte feltet som ukjent'],
+  },
+  {
+    id: 'F3638v',
+    feilklasse: 'leseren godtar det utgåtte feltet bare_varselet i fristsvaret (FM-43, MM-U2)',
+    fil: `${K}/format/format.ts`,
+    endringer: [
+      [
+        'export const FRISTSVAR = objekt(\n  {',
+        'export const FRISTSVAR = objekt(\n  {\n    bare_varselet: { const: true },',
+      ],
+    ],
+    mal: [
+      'svar for seg i frist (VS-U146 punkt 16) avviser bare_varselet i brev, revisjon og journal',
+    ],
   },
 ];
 /** En kopi av arbeidstreet. */

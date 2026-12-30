@@ -9,11 +9,12 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { standpunkteneTilVarslene } from '#kjerne/utledning/innsigelser.ts';
 import { KLAR_OVER, laast, PAABEROPELSE, sak, svar, tilbud } from '#kjerne/tester/brevsak.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
-import { varseletSvaretPaa } from '#lib/kjernesak/vederlagskrav.ts';
+import { sisteVarselsvar, varseletSvaretPaa } from '#lib/kjernesak/vederlagskrav.ts';
 import type { SvarOmVarselet } from '../forholdssvar';
 import {
   somNyttSvar,
@@ -88,6 +89,50 @@ describe('punkt 6 i #2763: svaret på et varsel gjelder bare det varselet (VS-U1
     expect(laast(rad).join('\n')).toContain('punkt\u00a034.1.2');
   });
 });
+
+it.each(['eget brev', 'selve kravet'] as const)(
+  'etter trekk reviderer skjemaet svaret på varselet etter punkt 34.1.2 i %s (VS-U146 punkt 16, VS-U164)',
+  (kilde) => {
+    const s = sak();
+    s.send('TE', {
+      ...PAABEROPELSE,
+      innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
+    });
+    if (kilde === 'eget brev')
+      s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
+    s.send('TE', { type: 'krav', spor: 'vederlag', innhold: tilbud(100000) });
+    const id =
+      kilde === 'eget brev' ? s.u().spor.vederlag.varsler['34.1.2']!.id : s.krav('vederlag');
+    s.send('TE', { type: 'trekk', spor: 'vederlag' });
+
+    const foerste = nyttSvar(s, id);
+    expect(foerste.type).toBe('brev');
+    s.send('BH', foerste);
+    const u = s.u();
+    const del = kilde === 'eget brev' ? u.spor : u.bortfalt;
+    const forrige = del.vederlag.svarPaaVarsler[0]!;
+    expect(forrige.gjelder).toBe(id);
+    expect(s.avvist('BH', foerste)).toBe('ALLEREDE_SVART');
+
+    const revisjon = nyttSvar(s, id);
+    expect(revisjon).toMatchObject({
+      type: 'revisjon',
+      erstatter: forrige.id,
+      svar: { gjelder: id },
+    });
+    const vist = s.visRad('BH', revisjon)!;
+    const etter = utledJournal([...s.journal, vist], KJERNE);
+    expect(sisteVarselsvar(etter, { id, hjemmel: '34.1.2' })).toMatchObject({
+      dokument: vist.event_id,
+      erstatter: forrige.id,
+    });
+    const sendt = s.send('BH', revisjon);
+    expect(s.u().forstaatt).toBe(true);
+    expect(varseletSvaretPaa(s.u(), id)?.forrigeSvar).toBe(
+      (sendt.data.svar as { id: string }[])[0]!.id
+    );
+  }
+);
 
 describe('punkt 6 i #2763, svaret lagt til: et svar lagt til åpner svarskjemaet for kravet, ikke for varselet (`videreFraKorrespondansen`)', () => {
   /** Svikt, vederlagskravet og byggherrens svar S1 med innsigelsen etter punkt 34.1.2. */

@@ -799,9 +799,8 @@ function medForutsetningeneForan(
   });
 }
 
-/** Svaret bare på varselet etter punkt 33.4 (VS-U96 punkt 32 og 39). */
+/** Eget svar på et varsel i fristen (VS-U146 punkt 16). */
 function svaretPaaVarselet(s: Svar, b: Blankettbygger): Blankettdel[] {
-  const bare = s.bareVarselet ? [felt(ledd(...BLANKETT.bareVarselet(b.brevetMed(s.gjelder))))] : [];
   const deler = vilkaarene(s, b).map(
     (v): Blankettdel => ({
       ...delen(s, v, b),
@@ -811,7 +810,7 @@ function svaretPaaVarselet(s: Svar, b: Blankettbygger): Blankettdel[] {
       },
     })
   );
-  return medForutsetningeneForan(deler, b).map((d) => ({ ...d, ruter: [...bare, ...d.ruter] }));
+  return medForutsetningeneForan(deler, b);
 }
 
 function medUnntak(deler: Vilkaarsdel[], frister: Fristsvar[]): Vilkaarsdel[] {

@@ -136,12 +136,6 @@ export const FRISTEN_I_BLANKETTEN = {
   grunnlagetMangler: `Totalentreprenøren har ikke grunnlag for å beregne kravet om ${KRAVET_OM_FRIST}`,
   grunnlagetManglerEtter: ' (NS 8407 punkt 33.6.2 annet ledd bokstav b).',
 
-  /** VS-U96 punkt 39: svaret bare på varselet i kravet. */
-  bareVarselet: (brevet: Blankettledd): Setning => [
-    `Byggherren svarer bare på varselet i totalentreprenørens krav om ${KRAVET_OM_FRIST} i `,
-    brevet,
-    '. Byggherren har ikke tatt stilling til kravet.',
-  ],
   varselet: 'Varselet',
   omVarselet: (brevene: readonly Blankettledd[]): Setning => [
     brevene.length > 1 ? 'varslene i ' : 'varselet i ',

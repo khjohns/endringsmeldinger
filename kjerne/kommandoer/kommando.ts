@@ -62,10 +62,8 @@ import { VEDERLAGSVARSELVALG } from '../spor/vederlag/format.ts';
 
 export interface Svarutkast {
   spor: Spor;
-  /** Kravversjonen svaret gjelder. */
+  /** Kravversjonen eller varselet svaret gjelder. */
   gjelder: string;
-  /** VS-U96 punkt 38: svaret gjelder bare varselet i kravversjonen (`Svar.bareVarselet`). */
-  bare_varselet?: true;
   regelversjon: number;
   vurderinger: Svarvurdering;
   foerst_gitt?: OppgittInnsigelse[];
@@ -287,7 +285,6 @@ const SVARUTKAST = objekt(
   {
     spor: SPOR,
     gjelder: ID,
-    bare_varselet: { const: true },
     regelversjon: { type: 'integer' },
     vurderinger: { type: 'object' },
     foerst_gitt: OPPGITTE_INNSIGELSER,
@@ -698,9 +695,7 @@ const svareneIBrevet: Formkontroll = (kommando, type) => {
   if (!svar.length) feil.push('$.svar: brevet har ingen svar');
   // #2451. Nyttelasten prøver at hvert varsel står alene.
   const iSammeSpor = svar.filter((s) => svar.filter((x) => x.spor === s.spor).length > 1);
-  if (iSammeSpor.some((s) => s.bare_varselet))
-    feil.push('$.svar: et svar bare på varselet i et krav står ikke ved et annet svar i sporet');
-  else if (
+  if (
     new Set(
       iSammeSpor.map((s) =>
         s.spor === 'frist' ? s.gjelder + ':' + hjemmelForFristutkast(s.vurderinger) : s.gjelder

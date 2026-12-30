@@ -720,6 +720,40 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       };
       return { sakId, avslaget: kommando, svaret, brukt, ubrukt, kravet: p2!.varsler![0]!.id };
     }
+
+    it('framlegging avviser utgåtte felt før svaret kan legges i køen (GR-U47, VS-U146 punkt 16)', async () => {
+      const { sakId, svaret } = await medVarsletVederlagskrav();
+      const foer = await journalen(sakId);
+      const brev = await sett(o.bh, sakId, svaret);
+      for (const [felt, kommando] of [
+        [
+          'svart_utenfor_loesningen',
+          {
+            ...svaret,
+            svart_utenfor_loesningen: {
+              dokumenttype: 'e_post',
+              dato: '2026-09-28',
+              identifikasjon: 'Svar om gravingen',
+            },
+          },
+        ],
+        ['bare_varselet', { ...svaret, svar: [{ ...svaret.svar[0], bare_varselet: true }] }],
+      ] as const) {
+        const { svar } = await leggFramSvaret(server.url, o, sakId, {
+          versjon: foer.length,
+          kommando: { ...kommando, ...brev },
+          godkjenner,
+          tillegg: { stilling: 'Prosjektleder' },
+        });
+        expect.soft(svar).toMatchObject({
+          status: 400,
+          kropp: { rule: 'UGYLDIG_FORM', message: expect.stringContaining(felt) },
+        });
+      }
+      expect(await journalen(sakId)).toEqual(foer);
+      await leggesFram(sakId, svaret);
+    });
+
     it('godtakelse av 60 000 kr stopper revisjonen til 80 000 kr fram til ny framlegging (#3631, VS-U146 punkt 12)', async () => {
       const foerste = await medVederlagssvaret({ bareVederlaget: true });
       const { sakId } = foerste;

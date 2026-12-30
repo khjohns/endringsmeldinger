@@ -356,9 +356,7 @@ it.each(['ubesvart', 'avslått', 'etter trekk', 'fritt varsel etter krav'])(
     };
     const brev = { type: 'brev', svar: [utkast] };
     if (tilfelle === 'etter trekk') {
-      expect(s.avvist('BH', { type: 'brev', svar: [{ ...utkast, bare_varselet: true }] })).toBe(
-        'KRAVET_BYGGER_PAA_VARSELET'
-      );
+      expect(s.avvist('BH', brev)).toBe('KRAVET_BYGGER_PAA_VARSELET');
       s.send('TE', { type: 'trekk', spor: 'frist' });
     }
     expect(s.avvisning('BH', brev)).toBeNull();

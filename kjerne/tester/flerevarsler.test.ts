@@ -457,23 +457,24 @@ describe('byggherrens svar på flere varsler i ett brev (#2451, svaret 27.11, VS
     expect(etter[0]!.id).toBe(foerGraving!.id);
   });
 
-  it('to svar på samme varsel i ett brev avvises, og et svar bare på varselet i et krav ved siden av et annet svar i sporet også', () => {
-    const { s, graving, fjernvarme } = toVarsler();
-    const paa = (gjelder: string, bare?: true) => ({
-      ...svar('vederlag', gjelder, { varslet_i_tide: false }, {}, null),
-      ...(bare ? { bare_varselet: bare } : {}),
+  it('to svar på samme varsel i ett brev avvises', () => {
+    const { s, graving } = toVarsler();
+    const paa = () => svar('vederlag', graving, { varslet_i_tide: false }, {}, null);
+    expect(s.avvisning('BH', { type: 'brev', svar: [paa(), paa()] })).toEqual({
+      regel: 'UGYLDIG_FORM',
+      melding: '$.svar: to svar i samme spor gjelder det samme',
     });
-    for (const [svarene, melding] of [
-      [[paa(graving), paa(graving)], '$.svar: to svar i samme spor gjelder det samme'],
-      [
-        [paa(graving, true), paa(fjernvarme)],
-        '$.svar: et svar bare på varselet i et krav står ikke ved et annet svar i sporet',
-      ],
-    ] as const)
-      expect(s.avvisning('BH', { type: 'brev', svar: svarene })).toEqual({
-        regel: 'UGYLDIG_FORM',
-        melding,
-      });
+  });
+
+  it('bare_varselet er et ukjent felt også ved to frie varsler i samme spor (FM-43)', () => {
+    const { s, graving, fjernvarme } = toVarsler();
+    const a = svar('vederlag', graving, { varslet_i_tide: false }, {}, null);
+    const b = svar('vederlag', fjernvarme, { varslet_i_tide: false }, {}, null);
+    expect(s.avvisning('BH', { type: 'brev', svar: [a, b] })).toBeNull();
+    expect(s.avvisning('BH', { type: 'brev', svar: [{ ...a, bare_varselet: true }, b] })).toEqual({
+      regel: 'UGYLDIG_FORM',
+      melding: '$.svar[0].bare_varselet: ukjent felt',
+    });
   });
 
   it('et svar på kravet og et svar på et varsel i samme spor i ett brev avvises, og kontrollsaken med to varsler godtas', () => {

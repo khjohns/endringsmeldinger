@@ -336,8 +336,6 @@ export const KONTROLLER_I_VEDERLAGET = {
     kravposteneStrider(innholdIVederlaget(k), tidligere, true, andre),
   kravene: () => {},
   svaret: kontrollerPostene,
-  svaretBarePaaVarselet: (s, _, ugyldig) =>
-    ugyldig(s.id, 'Svaret må gjelde kravet eller et varsel for seg.'),
   leserDatoen: false,
   svaretKanGodtas: () => true,
   saken: () => {},

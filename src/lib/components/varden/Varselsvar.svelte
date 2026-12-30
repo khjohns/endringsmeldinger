@@ -12,7 +12,7 @@
   import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
   import { type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import {
-    iKjedenTil,
+    sisteVarselsvar,
     svarsporet,
     innsigelsenGjelderIkke,
     varseletFoerBrevet,
@@ -112,8 +112,7 @@
   });
   const valgte = $derived(valg.foresporsler ?? (kilder.length === 1 ? [kilder[0]!.valg] : []));
   const medValg = $derived(hjemmel === '33.6.2' ? { ...valg, foresporsler: valgte } : valg);
-  // Brevet svaret gjelder: kravversjonen når kravet selv er varselet (VS-U96 punkt 38).
-  const varselbrevet = $derived(brevMedUtsagn(u, varselet.kravversjon ?? varselet.id));
+  const varselbrevet = $derived(brevMedUtsagn(u, varselet.id));
   const innsigelsene = $derived(
     innsigelseneVed(innsigelseneISkjemaet(u, spor, varselet.id), hjemmel).filter((x) =>
       hjemmel === '33.6.2' ? valgte.some((f) => f.element === x.gjelder) : x.gjelder === varselet.id
@@ -122,10 +121,11 @@
   const utkast = $derived(varselsvaret(utenTekster(medValg), varselet, kjernesak.regler));
   const nyttSvarI = (k: Record<string, unknown>) => {
     const etter = kjernesak.forhaandsvist(k);
-    const s = etter?.spor[spor].svarPaaVarsler.findLast(iKjedenTil(varselet));
+    if (!etter) return [];
+    const s = sisteVarselsvar(etter, varselet);
     // Svaret fryses med det gjeldende svaret på forholdet (OV-U32).
     return s && s.id !== varselet.forrigeSvar
-      ? standpunktene(s, etter!, etter!.spor.forhold.gjeldendeSvar)
+      ? standpunktene(s, etter, etter.spor.forhold.gjeldendeSvar)
       : [];
   };
   const nyeStandpunkter = $derived(nyttSvarI(utkast));

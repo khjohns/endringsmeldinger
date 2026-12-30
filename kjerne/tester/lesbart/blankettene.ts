@@ -22,7 +22,7 @@ export const BLANKETTENE: Lesbar[] = [
   [
     'FRISTEN_I_BLANKETTEN',
     'brevtekst',
-    'aarsakssammenheng avslaarKravet bareVarselet dageneForSent erstattetFrist foresporsel foresporselen forutsetninger girOppInnsigelsen godkjent godkjentForlengelse grunnlaget grunnlagetMangler grunnlagetManglerEtter hvis hvisDageneITide hvisITillegg ikkeSvar kolonnene kravetErTapt kravetOmDager krever kreverFoelgende kreverSomSvar maatteForstaa maatteForstaaINoten medBegrensningen medHindring omSvaret omVarselet overskrift subsidiaert svarPaaForesporselen svaret svaretPaaForesporselen trukketFrist utenHindring varsel varselet varseletISammendraget varsler varslet vilkaar',
+    'aarsakssammenheng avslaarKravet dageneForSent erstattetFrist foresporsel foresporselen forutsetninger girOppInnsigelsen godkjent godkjentForlengelse grunnlaget grunnlagetMangler grunnlagetManglerEtter hvis hvisDageneITide hvisITillegg ikkeSvar kolonnene kravetErTapt kravetOmDager krever kreverFoelgende kreverSomSvar maatteForstaa maatteForstaaINoten medBegrensningen medHindring omSvaret omVarselet overskrift subsidiaert svarPaaForesporselen svaret svaretPaaForesporselen trukketFrist utenHindring varsel varselet varseletISammendraget varsler varslet vilkaar',
     ['spor/frist/tekst.ts'],
   ],
   [
@@ -396,7 +396,6 @@ export const BLANKETTENE: Lesbar[] = [
   ['frosset/brevtekst.ts', 'brevtekst', 'lagViserTil', ['kommandoer/skriving.ts']],
   ['frosset/brevtekst.ts:brevetViserTil', 'brevtekst', 'brev elementer', ['frosset/brevtekst.ts']],
   ['frosset/brevtekst.ts:Henvisning', 'brevtekst', 'id varsel bareIRef', ['frosset/brevtekst.ts']],
-  ['frosset/brevtekst.ts:varseleneISvaret', 'brevtekst', 'hjemmel', ['frosset/brevtekst.ts']],
   ['Kontekst', 'kontekst', 'brevhode godkjenning', ['kommandoer/skriving.ts']],
   // Underskriverne i et godkjent svar (GFK-U34 punkt 6).
   ['Godkjenning', 'brevtekst', 'godkjentAv utarbeidetAv', ['frosset/brevhode.ts:underskriverne']],
@@ -519,7 +518,6 @@ export const BLANKETTENE: Lesbar[] = [
     'gjelder',
     [
       'frosset/blankettdeler.ts:kravetSvaretIkkeGjelder',
-      'spor/frist/tekst.ts:svaretPaaVarselet',
       'spor/frist/tekst.ts:svaretsDeler',
       'spor/frist/tekst.ts:vilkaarene',
     ],
@@ -542,7 +540,6 @@ export const BLANKETTENE: Lesbar[] = [
   ],
   ['FellesSvar', 'relasjon', 'paaberopelse', ['spor/frist/tekst.ts:vilkaarene']],
   ['FellesSvar', 'utsagn', 'akseptfrist', ['frosset/blankett.ts:akseptfristen']],
-  ['FellesSvar', 'utsagn', 'bareVarselet', ['spor/frist/tekst.ts:svaretPaaVarselet']],
   [
     'FellesSvar',
     'utsagn',

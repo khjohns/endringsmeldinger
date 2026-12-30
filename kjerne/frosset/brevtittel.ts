@@ -24,7 +24,6 @@ import {
   SVARET_GJELDER,
   TITLENES_ORDLYD,
   UTSAGNSTITTEL,
-  VARSLENE_I_VEDERLAGSKRAVET,
 } from './ordlyd.ts';
 import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
 import { fristvarseletsHjemmel } from '../spor/frist/format.ts';
@@ -59,17 +58,10 @@ export const SVARTITTEL_PAA_VARSELET = {
   '33.6.2': svartittel('33.6.2'),
 } as const;
 
-export const svaretGjelder = (s: Pick<Svar, 'spor' | 'standpunkter' | 'bareVarselet'>) =>
+export const svaretGjelder = (s: Pick<Svar, 'spor' | 'standpunkter'>) =>
   s.spor === 'frist'
     ? SVARET_GJELDER[fristvarseletsHjemmel(s) ?? 'frist']
-    : s.bareVarselet &&
-        new Set(
-          s.standpunkter.flatMap((p) =>
-            'gjelder' in p && (p.art !== 'rettidighet' || p.hjemmel !== '34.1.2') ? [p.gjelder] : []
-          )
-        ).size > 1
-      ? VARSLENE_I_VEDERLAGSKRAVET
-      : SVARET_GJELDER[svaretGjelderEtVarsel(s) ? varseletsHjemmel(s) : s.spor];
+    : SVARET_GJELDER[svaretGjelderEtVarsel(s) ? varseletsHjemmel(s) : s.spor];
 
 /** Svarene i rekkefølgen de står i brevet og i tittelen: forholdet først (LV-U34, LV-U80). */
 export const iBrevetsRekkefoelge = <S extends Pick<Svar, 'spor'>>(svar: readonly S[]): S[] =>

@@ -334,11 +334,6 @@ export interface Sporskontroller {
   ): void;
   /** Svaret `s` mot kravversjonen det gjelder. */
   svaret(s: Svar, krav: Krav, ugyldig: Ugyldig): void;
-  /**
-   * Svaret `s` bare på varselet i kravversjonen det gjelder (VS-U96 punkt 38): standpunktene
-   * gjelder bare varselet, som i svaret på kravet.
-   */
-  svaretBarePaaVarselet(s: Svar, krav: Krav, ugyldig: Ugyldig): void;
   /** Svaret leser TEs opplysning om datoen (`Svarberegning.datoopplysning`). */
   leserDatoen: boolean;
   /** TE kan godta svaret i sporet som ellers kan godtas (`svarIkkeGodtatt`). */

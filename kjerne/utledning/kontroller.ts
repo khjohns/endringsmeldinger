@@ -57,13 +57,12 @@ import {
 
 /**
  * VS-U146 punkt 8 og 16. Hvert fristvarsel har sin egen kjede også når flere varsler står i
- * samme krav. For bare_varselet i vederlaget går kjeden på tvers av kravversjonene.
+ * samme krav.
  */
 export function svarkjeden(
-  s: Pick<Svar, 'spor' | 'gjelder' | 'bareVarselet'> & Partial<Pick<Svar, 'standpunkter'>>,
+  s: Pick<Svar, 'spor' | 'gjelder'> & Partial<Pick<Svar, 'standpunkter'>>,
   hjemmel?: SvarbarVarselhjemmel
 ): string {
-  if (s.bareVarselet) return `bare_varselet ${s.spor}`;
   const h = hjemmel ?? (s.standpunkter && fristvarseletsHjemmel({ standpunkter: s.standpunkter }));
   // Et utkast på 33.4 kan fortsatt identifiseres med utsagns-ID alene.
   return s.spor === 'frist' && h && h !== '33.4' ? `${s.gjelder} ${h}` : s.gjelder;
@@ -144,9 +143,7 @@ export function kontrollerSvarene(
           ? egetFristvarsel(krav)
           : { id: krav.id, art: 'varsel', hjemmel: '34.1.2', dokument: krav.dokument }
         : undefined;
-    const varselet = s.bareVarselet
-      ? undefined
-      : (varsler.find((v) => v.id === s.gjelder) ?? iKravet);
+    const varselet = varsler.find((v) => v.id === s.gjelder) ?? iKravet;
     if (etter336) {
       const p = s.standpunkter[0]!;
       const riktigUtsagn =
@@ -155,7 +152,6 @@ export function kontrollerSvarene(
           : besvartISammeUtsagn(besvart, foresporsleneISvaret(s) ?? [], s.gjelder);
       if (
         !riktigUtsagn ||
-        s.bareVarselet ||
         s.akseptfrist !== null ||
         !medBortfalt(s.id, s.gjelder) ||
         !('gjelder' in p) ||
@@ -219,9 +215,7 @@ export function kontrollerSvarene(
     }
     if (varselet || etter336) continue;
     if (krav?.spor !== s.spor) continue;
-    // VS-U96 punkt 38 og 39: svaret bare på varselet har bare standpunktene til varselet.
-    if (s.bareVarselet) kontrollerI(s.spor).svaretBarePaaVarselet(s, krav, ugyldig);
-    else kontrollerI(s.spor).svaret(s, krav, ugyldig);
+    kontrollerI(s.spor).svaret(s, krav, ugyldig);
   }
 }
 
@@ -342,8 +336,6 @@ function kontrollerStandpunktet(
         (v) => v.hjemmel === '33.4' && v.id === s.gjelder && bakover(s.id, v.id)
       );
       if (!eget || p.gjelder !== eget.id) avvik(eget?.id);
-    } else if (s.bareVarselet) {
-      if (p.gjelder !== s.gjelder || !alle.some((v) => v.id === s.gjelder)) avvik(s.gjelder);
     } else {
       samlet(alle.map((v) => v.id));
       const foerste = foersteFristvarsel(alle)?.id;
@@ -382,12 +374,11 @@ export function kontrollerSvarkjedene(
   const kjeden = (s: Parameters<typeof svarkjeden>[0]) =>
     `${svarkjeden(s)} ${bortfaltVed(s.gjelder) ?? ''}`;
   for (const n of SPOR) {
-    // Kravpostvarslene fylles i sporet etter kontrollene, så varslene leses av svarene. Svarene
-    // bare på varselet i en kravversjon er en egen kjede (VS-U96 punkt 38).
+    // Kravpostvarslene fylles i sporet etter kontrollene, så varslene leses av svarene.
     const varslene = new Set(spor[n].svarPaaVarsler.map(kjeden));
     const kjedene = [
       ...spor[n].krav.map((k) => ({
-        gjelder: kjeden({ spor: n, gjelder: k.id, bareVarselet: false }),
+        gjelder: kjeden({ spor: n, gjelder: k.id }),
         svarene: spor[n].svar,
       })),
       ...[...varslene].map((v) => ({ gjelder: v, svarene: spor[n].svarPaaVarsler })),

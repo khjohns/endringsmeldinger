@@ -1553,8 +1553,8 @@ regel = "Feltet i svaret avgjør om det gjelder kravet eller bare varselet i kra
 sted = ["kjerne/utledning/utled.ts:erSvarPaaVarselet"]
 belegg = ["VS-U96 punkt 39"]
 utfall = "faller"
-grunn = "VS-U146 punkt 16 (DO-11). Et svar på et varsel som ikke noe krav bygger på, får sitt eget utsagn (FM-43)."
-dekker = ["M:F2456i"]
+grunn = "VS-U146 punkt 16, VS-U163 punkt 2, VS-U164 og FM-43. Standpunktene skiller varselsvaret fra kravsvaret når varselet og det trukne kravet har samme ID."
+dekker = ["M:F2456i", "M:F3638v"]
 
 [[regel]]
 id = "SK-133"

@@ -616,6 +616,34 @@ describe('byggherren mener at varselet mangler, i svaret på et varsel ingen kra
 describe('leseren kontrollerer svaret på varselet (MM-U2, VS-U79)', () => {
   const svarIRaden = (rad: { data: Data }) => (rad.data.svar as Data[])[0];
 
+  it('skiller to frie varsler etter punkt 34.1.3 og avviser feil henvisninger (VS-U146 punkt 16, MM-U2)', () => {
+    const s = sak();
+    s.send('TE', { ...PAABEROPELSE, innhold: SVIKT });
+    const varsle = () => {
+      const rad = s.send('TE', sendFellesvarsel('34.1.3'));
+      return (rad.data.utsagn as Data[])[0].id as string;
+    };
+    const a = varsle();
+    const b = varsle();
+    const rad = s.send('BH', brev(b, { varslet_i_tide: false }));
+    const svaret = svarIRaden(rad);
+    const [punkt] = svaret.standpunkter as Data[];
+    expect(s.u().forstaatt).toBe(true);
+    expect(punkt.gjelder).toBe(b);
+    punkt.gjelder = a;
+    expect(s.u().begrensninger).toContainEqual({
+      hendelse: rad.event_id,
+      grunn: 'standpunktene i svaret på varselet gjelder ikke varselet',
+    });
+    punkt.gjelder = b;
+    svaret.gjelder = svaret.id;
+    expect(s.u().forstaatt).toBe(false);
+    expect(s.u().begrensninger).toContainEqual({
+      hendelse: rad.event_id,
+      grunn: `påberopelsen etter § 34.1.3 viser til ${b}, men varselet før svaret er ${a}`,
+    });
+  });
+
   it.each([
     ['et standpunkt etter en annen bestemmelse enn varselet gjør saken ikke forstått', true],
     ['kontrollsak: standpunktet etter bestemmelsen for varselet', false],
@@ -666,9 +694,7 @@ describe('leseren kontrollerer svaret på varselet (MM-U2, VS-U79)', () => {
     expect(s.u().forstaatt).toBe(!endret);
     const dokumenter = s.u().journal.flatMap((h) => (h.art === 'dokument' ? [h] : []));
     const j = new Journalen(dokumenter.slice(0, -1), dokumenter.at(-1)!.dokument);
-    expect(erSvarPaaVarselet({ gjelder: besvart.gjelder as string, bareVarselet: false }, j)).toBe(
-      !endret
-    );
+    expect(erSvarPaaVarselet({ gjelder: besvart.gjelder as string }, j)).toBe(!endret);
   });
 });
 

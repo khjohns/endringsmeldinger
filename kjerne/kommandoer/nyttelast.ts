@@ -164,19 +164,10 @@ function kontrollerSvar(
   svarstandpunkter: Svarstandpunkter,
   utdypningKreves: boolean
 ): Avvisning | null {
-  if (s.spor === 'vederlag' && s.bare_varselet)
-    return avvis('UGYLDIG_VURDERING', 'Svaret må gjelde kravet eller et varsel for seg.');
   const varselet = svaretsVarsel(u, s);
-  const funnet = u.spor[s.spor].gjeldendeKrav;
-  const krav = varselet ? null : funnet;
-  // VS-U96 punkt 38: svaret bare på varselet gjelder også den gjeldende kravversjonen.
-  if ((!varselet || s.bare_varselet) && (!funnet || s.gjelder !== funnet.id))
+  const krav = varselet ? null : u.spor[s.spor].gjeldendeKrav;
+  if (!varselet && (!krav || s.gjelder !== krav.id))
     return avvis('FEIL_KRAVREFERANSE', 'Svaret må gjelde den gjeldende versjonen av kravet.');
-  if (s.bare_varselet && !varselet)
-    return avvis(
-      'INGEN_VARSEL',
-      'Svaret kan gjelde bare varselet når kravet selv er varselet etter punkt 33.4, 34.3.3 eller 34.4.'
-    );
   const paaberopelse = erKravspor(s.spor) ? u.spor.forhold.gjeldendeKrav : null;
   if (erKravspor(s.spor) && !paaberopelse)
     return avvis('PAABEROPELSE_IKKE_SENDT', 'Påberopelsen må være sendt før svaret.');
@@ -641,13 +632,9 @@ function revisjonen(
   svarstandpunkter: Svarstandpunkter,
   utdypningKreves: boolean
 ): Avvisning | null {
-  // VS-U77 punkt 33: det nye svaret på et varsel erstatter det forrige på samme varsel.
-  // VS-U96 punkt 33 og 38: svarene bare på varselet er én kjede på tvers av kravversjonene.
+  // VS-U146 punkt 16.
   const varsel = svaretsVarsel(u, k.svar);
-  const kjeden = svarkjeden(
-    { ...k.svar, bareVarselet: k.svar.bare_varselet === true },
-    varsel?.hjemmel
-  );
+  const kjeden = svarkjeden(k.svar, varsel?.hjemmel);
   const forrige = varsel
     ? beggeDelene(u, k.svar.spor)
         .flatMap((s) => s.svarPaaVarsler)
@@ -656,7 +643,7 @@ function revisjonen(
     : u.spor[k.svar.spor].gjeldendeSvar;
   if (k.erstatter !== forrige?.id)
     return avvis('FEIL_SVARREFERANSE', 'Svaret er endret eller gjelder et tidligere krav.');
-  if (!k.svar.bare_varselet && k.svar.gjelder !== forrige.gjelder)
+  if (k.svar.gjelder !== forrige.gjelder)
     return avvis(
       'FEIL_SVARREFERANSE',
       'Revisjonen gjelder en annen versjon av kravet enn svaret den erstatter.'

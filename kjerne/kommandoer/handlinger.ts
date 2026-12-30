@@ -56,8 +56,7 @@ export interface TilbudtHandling {
 
 /**
  * Handlingene som kan gjelde saken: hver handling i hvert spor, et svar per varsel i vederlaget
- * og fristen (VS-U146 punkt 16), svaret bare på varselet i gjeldende vederlagskrav
- * og innlegget. «Ingen krav» tilbys ikke (OV-U7).
+ * og fristen (VS-U146 punkt 16) og innlegget. «Ingen krav» tilbys ikke (OV-U7).
  */
 export function kandidater(u: Utledning): Handlingsnoekkel[] {
   const ut: Handlingsnoekkel[] = [];

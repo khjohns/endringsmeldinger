@@ -48,6 +48,32 @@ describe.each(['frist', 'vederlag'] as const)('svar for seg i %s (VS-U146 punkt 
     svar: [svar(spor, id, { varslet_i_tide: iTide }, {}, null)],
   });
 
+  it('avviser bare_varselet i brev, revisjon og journal, også etter trekk (FM-43, MM-U2)', () => {
+    const s = opprett();
+    s.send('TE', krav);
+    const id = s.krav(spor);
+    const utkast = svar(spor, id, { varslet_i_tide: false }, {}, null);
+    const gammelt = { ...utkast, bare_varselet: true };
+    const brev = { type: 'brev', svar: [gammelt] };
+    const feil = { regel: 'UGYLDIG_FORM', melding: '$.svar[0].bare_varselet: ukjent felt' };
+    expect(s.avvisning('BH', brev)).toEqual(feil);
+    s.send('TE', { type: 'trekk', spor });
+    expect(s.avvisning('BH', brev)).toEqual(feil);
+    const rad = s.send('BH', svaret(id));
+    const [lest] = rad.data.svar as Data[];
+    expect(lest).not.toHaveProperty('bare_varselet');
+    const revisjon = { type: 'revisjon', erstatter: lest.id };
+    expect(s.avvisning('BH', { ...revisjon, svar: gammelt })).toEqual({
+      regel: 'UGYLDIG_FORM',
+      melding: '$.svar.bare_varselet: ukjent felt',
+    });
+    expect(s.avvisning('BH', { ...revisjon, svar: utkast })).toBeNull();
+    expect(s.u().forstaatt).toBe(true);
+    lest.bare_varselet = true;
+    expect(s.u().forstaatt).toBe(false);
+    expect(s.u().begrensninger).toContainEqual({ hendelse: rad.event_id, grunn: feil.melding });
+  });
+
   it('tar imot svar før kravet og avviser etter kravet', () => {
     const s = opprett();
     const id = varsel(s);
@@ -245,7 +271,7 @@ it('tar imot svar for seg på et senere fristvarsel mens kravet står', () => {
   expect(
     s.avvist('BH', {
       type: 'brev',
-      svar: [{ ...svar('frist', krav, { varslet_i_tide: false }, {}, null), bare_varselet: true }],
+      svar: [svar('frist', krav, { varslet_i_tide: false }, {}, null)],
     })
   ).toBe('KRAVET_BYGGER_PAA_VARSELET');
   const u = s.u();

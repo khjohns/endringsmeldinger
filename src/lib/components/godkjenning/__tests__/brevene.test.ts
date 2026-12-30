@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   medGrunnlag,
+  medTrukketVederlag,
   medVederlag,
   medVederlagsvarsel,
   skrevet,
@@ -61,8 +62,13 @@ describe('brevet svaret gjelder', () => {
     expect(svarerPaa(nyVersjon(medVederlagsvarsel, 300000), svar)).toEqual([['varselet', 3]]);
   });
 
-  it('er versjonen av kravet med varselet når svaret bare gjelder varselet i den', () => {
-    const svar = { spor: 'vederlag', gjelder: kravet(medVederlag), bare_varselet: true };
-    expect(svarerPaa(nyVersjon(medVederlag, 300000), svar)).toEqual([['varselet', 3]]);
+  it('skiller varselet fra kravet i samme brev etter trekk (VS-U146 punkt 16)', () => {
+    const gjelder = kravet(medVederlag);
+    const journal = medTrukketVederlag;
+    const svar = { spor: 'vederlag', gjelder, vurderinger: { varslet_i_tide: false } };
+    expect(svarerPaa(journal, svar)).toEqual([['varselet', 3]]);
+    expect(svarerPaa(journal, { ...svar, vurderinger: { kravposter: [{}] } })).toEqual([
+      ['kravet', 3],
+    ]);
   });
 });

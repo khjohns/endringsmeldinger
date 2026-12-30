@@ -560,9 +560,7 @@ function svaretPaaVarselet(
 ): Svarutkast {
   return {
     spor: svarsporet(varselet.hjemmel),
-    gjelder: varselet.kravversjon ?? varselet.id,
-    // VS-U96 punkt 38: svaret bare på varselet i kravversjonen.
-    ...(varselet.kravversjon ? { bare_varselet: true as const } : {}),
+    gjelder: varselet.id,
     regelversjon: regler.versjon,
     vurderinger: varselvurderingen(v, varselet.hjemmel),
     resultat: {},

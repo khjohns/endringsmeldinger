@@ -59,8 +59,6 @@ export type Hendelse =
       brev: string;
       /** Kravversjonen svaret gjelder, eller `null` når det bare gjelder et varsel. */
       krav: string | null;
-      /** Kravet er selv varselet, og svaret gjelder bare det (VS-U96 punkt 38). */
-      bareVarselet?: true;
       uttalelser: readonly Uttalelse[];
     };
 
@@ -287,16 +285,13 @@ export function innsigelseneEtterVedtakene(hendelser: readonly Hendelse[]): Inns
       si(svar, plass, q, iTide, foer.get(noekkel(q))!);
     }
     // VS-U146 punkt 12, som endret av VS-U163 og VS-U164.
-    if (!svar.bareVarselet)
-      standpunkter = standpunkter.filter(
-        (s) =>
-          s.emne !== null || !varslede.some((q) => q.hjemmel === s.hjemmel && q.varsel === s.varsel)
-      );
+    standpunkter = standpunkter.filter(
+      (s) =>
+        s.emne !== null || !varslede.some((q) => q.hjemmel === s.hjemmel && q.varsel === s.varsel)
+    );
     for (const q of iKravet) {
       if (q.hjemmel !== '34.4' || nevnt.has(noekkel(q)) || foer.get(noekkel(q))?.maa) continue;
-      const stoIBrevet =
-        !svar.bareVarselet || versjoner.some((v) => v.id === q.varsel && v.poster.includes(q.emne));
-      if (stoIBrevet) ikkeSpurt.set(noekkel(q), plass);
+      ikkeSpurt.set(noekkel(q), plass);
     }
   };
 
