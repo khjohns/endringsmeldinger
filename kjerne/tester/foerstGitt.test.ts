@@ -256,6 +256,92 @@ it('TK-57: innsigelsen fra eget svar som er gjentatt for P1, kan avgrenses mot P
   expect(tekst(rad)).not.toContain('gir opp innsigelsen');
 });
 
+it.each(['A', 'C'])(
+  'TK-57: P2 avgrenser A og frafaller C med %s varslet først (VS-U146 punkt 12 og 16)',
+  (foerst) => {
+    const s = paaberopt();
+    const hjemmel = '34.4';
+    const [eldste] = varsle(s, hjemmel, foerst === 'A' ? 'Graving' : 'Sprenging');
+    const [nyeste] = varsle(s, hjemmel, foerst === 'A' ? 'Sprenging' : 'Graving');
+    const [a, c] = foerst === 'A' ? [eldste, nyeste] : [nyeste, eldste];
+    const motA = innsigelseMotVarselet(s, a!.varsel);
+    const motC = innsigelseMotVarselet(s, c!.varsel);
+    const post = { ...REGNING, varsler: [{ hjemmel, ...a }] };
+    s.send('TE', vederlagskrav([post]));
+    svarVederlag(s, motRegningsarbeidet);
+    s.send(
+      'TE',
+      vederlagskrav([
+        { ...post, id: postene(s)[0]!.id },
+        { ...REGNING, beskrivelse: 'Pigging', varsler: [...post.varsler, { hjemmel, ...c }] },
+      ])
+    );
+    const [p1, p2] = postene(s);
+    const tidligere = tidligereInnsigelser(s.u(), 'vederlag').filter((x) => x.gjelder === p2!.id);
+    const rad = svarVederlag(s, {
+      ...motRegningsarbeidet,
+      P2: { aksepterer: true, varslet_i_tide: true },
+    });
+    const brev = tekst(rad);
+    expect(brev).toContain(
+      'gir opp innsigelsen i brev 5 av 6. oktober 2026 for P2 mot varselet om «Sprenging»'
+    );
+    expect(brev).toMatch(/innsigelse i brev 4 av 5. oktober 2026 .*gjelder ikke P2/);
+    expect(brev).toContain('Innsigelsen i brev 4 av 5. oktober 2026 gjaldt varselet om «Graving»');
+    expect(brev.match(/gir opp innsigelsen/g)).toHaveLength(1);
+    expect(tidligere.map((x) => [x.dokument, x.iTideBetyr])).toEqual(
+      expect.arrayContaining([
+        [motA.event_id, 'gjelder_ikke'],
+        [motC.event_id, 'gir_opp'],
+      ])
+    );
+    expect(innsigelsenGjelderIkke(s.u(), rad.event_id).get(p2!.id)?.dokument).toBe(motA.event_id);
+    const nytt = svarVederlag(s, { ...motRegningsarbeidet, P2: motRegningsarbeidet.P1 });
+    kontroller(
+      s,
+      [{ post: p1!.id, varsel: a!.varsel, hendelse: motA.event_id }],
+      [
+        { post: p2!.id, varsel: a!.varsel, hendelse: nytt.event_id },
+        { post: p2!.id, varsel: c!.varsel, hendelse: nytt.event_id },
+      ]
+    );
+  }
+);
+
+it('TK-54: P2 omtaler A fra første kravsvar for P1 etter bytte til B (VS-U146 punkt 13)', () => {
+  const s = paaberopt();
+  const hjemmel = '34.4';
+  const [a] = varsle(s, hjemmel, 'Graving');
+  const [b] = varsle(s, hjemmel, 'Sprenging');
+  const post = { ...REGNING, varsler: [{ hjemmel, ...a }] };
+  s.send('TE', vederlagskrav([post]));
+  const motA = svarVederlag(s, motRegningsarbeidet);
+  s.send(
+    'TE',
+    vederlagskrav([
+      { ...post, id: postene(s)[0]!.id },
+      { ...post, beskrivelse: 'Pigging' },
+    ])
+  );
+  const [p1, p2] = postene(s);
+  svarVederlag(s, { ...motRegningsarbeidet, P2: motRegningsarbeidet.P1 });
+  kontroller(
+    s,
+    [{ post: p1!.id, varsel: a!.varsel, hendelse: motA.event_id }],
+    [{ post: p2!.id, varsel: a!.varsel, hendelse: motA.event_id }]
+  );
+  s.send('TE', { type: 'bytte_av_varsel', fra: a!.varsel, til: [b] });
+  const nytt = svarVederlag(s, {
+    P1: { aksepterer: true, varslet_i_tide: true },
+    P2: motRegningsarbeidet.P1,
+  });
+  kontroller(s, [{ post: p2!.id, varsel: b!.varsel, hendelse: nytt.event_id }]);
+  expect(tekst(nytt)).toContain(
+    'Innsigelsen i brev 5 av 6. oktober 2026 gjaldt varselet om «Graving» i brev 2 av 3. oktober 2026.'
+  );
+  expect(tekst(nytt)).not.toContain('gir opp innsigelsen');
+});
+
 it('TK-57: etter bytte tilbake gir byggherren opp en ny innsigelse fra eget varselsvar for P1 (VS-U146 punkt 12 og 16)', () => {
   const s = paaberopt();
   const [a] = varsle(s, '34.4', 'Graving');

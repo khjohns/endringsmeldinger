@@ -10597,24 +10597,25 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
       [
-        'vurdert.find((x) => x.vurdert && !annetVarselForPosten(x.v, x.vurdert.innsigelsen)) ??',
-        '',
+        'const forPosten = vurdert.filter(\n      (x) => x.v.post !== null && x.vurdert && sammeVarsel(x.v, x.vurdert.innsigelsen)\n    );',
+        'const forPosten = vurdert.filter((x) => x.vurdert).slice(0, 1);',
       ],
     ],
-    mal: ['ved bytte fra A til B og C viser utkastet og brevet frafallet mot C'],
+    mal: [
+      'ved bytte fra A til B og C viser utkastet og brevet frafallet mot C',
+      'P2 avgrenser A og frafaller C med',
+    ],
   },
   {
     id: 'F3638g',
     feilklasse:
       'brevet mister innsigelsen fra eget varselsvar når posten bytter varsel (VS-U146 punkt 13)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [
-      [
-        'standpunktetTil(x.foerst.s, eget ? { ...x, post: null } : x)',
-        'standpunktetTil(x.foerst.s, x)',
-      ],
+    endringer: [['standpunktetTil(x.foerst.s, { ...x, post })', 'standpunktetTil(x.foerst.s, x)']],
+    mal: [
+      'innsigelsen først gitt i eget svar på A og gjentatt for P1 omtales ved bytte til B',
+      'P2 omtaler A fra første kravsvar for P1 etter bytte til B',
     ],
-    mal: ['innsigelsen først gitt i eget svar på A og gjentatt for P1 omtales ved bytte til B'],
   },
   {
     id: 'F3638h',

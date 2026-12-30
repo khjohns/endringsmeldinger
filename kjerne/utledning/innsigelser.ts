@@ -300,7 +300,8 @@ function uttalelsen(
       ...her,
       sier: 'for_sent',
       ment: samletGrunn(tidligere?.ment, mener),
-      gitt: kilde,
+      // VS-U146 punkt 13. Behold posten i kilden. Den aktuelle posten står i v.
+      gitt: tidligere?.gitt ?? kilde,
       frafalt: sist?.frafalt,
       foerst: tidligere?.foerst ?? svaret,
     };
@@ -693,13 +694,24 @@ function lest(p: Utledning, spor: Spor, gjelder?: string, valgte?: Foresporselsh
           (a.vurdert?.innsigelsen.foerst.nr ?? Infinity) -
           (b.vurdert?.innsigelsen.foerst.nr ?? Infinity)
       );
+    // VS-U146 punkt 12. Samme svar kan avgrense én innsigelse og frafalle en annen.
+    // Ved bytte skal en innsigelse mot et tidligere varsel ikke fortrenge disse.
+    const forPosten = vurdert.filter(
+      (x) => x.v.post !== null && x.vurdert && sammeVarsel(x.v, x.vurdert.innsigelsen)
+    );
     const valgt =
       vurdert.find((x) => x.vurdert?.utfall === 'staar') ??
-      // Se etter innsigelsen mot et av postens varsler før en mot et tidligere varsel.
-      vurdert.find((x) => x.vurdert && !annetVarselForPosten(x.v, x.vurdert.innsigelsen)) ??
+      forPosten[0] ??
       vurdert.find((x) => x.vurdert) ??
       vurdert[0]!;
-    return { ...valgt.v, gjelder: foerste.post ?? foerste.varsel, vurdert: valgt.vurdert, trengs };
+    const ogsaa = forPosten.flatMap((x) => (x !== valgt && x.vurdert ? [x.vurdert] : []));
+    return {
+      ...valgt.v,
+      gjelder: foerste.post ?? foerste.varsel,
+      vurdert: valgt.vurdert,
+      ogsaa,
+      trengs,
+    };
   };
   const varslene = [
     ...iSvaret.map((v) => vurder(v, true)),
@@ -774,6 +786,13 @@ export function harHattInnsigelse(
 
 type LestVarselISvaret = ReturnType<typeof lest>['varslene'][number];
 
+function perVarsel(v: LestVarselISvaret): LestVarselISvaret[] {
+  return [
+    v,
+    ...v.ogsaa.map((vurdert) => ({ ...v, varsel: vurdert.innsigelsen.varsel, vurdert, ogsaa: [] })),
+  ];
+}
+
 const staarFoer = (v: LestVarselISvaret): InnsigelseFoer[] =>
   v.vurdert?.utfall === 'staar' ? [innsigelsen(v, v.vurdert.innsigelsen)] : [];
 
@@ -830,7 +849,9 @@ export function tidligereInnsigelser(
   svaretGjelder?: string
 ): TidligereInnsigelse[] {
   const { sagt, varslene } = lest(p, spor, svaretGjelder);
-  const iBruk = varslene.flatMap((v) => (v.vurdert ? [v.vurdert.innsigelsen] : []));
+  const iBruk = varslene
+    .flatMap(perVarsel)
+    .flatMap((v) => (v.vurdert ? [v.vurdert.innsigelsen] : []));
   const utenVarsel = sagt.filter(
     (x, i) =>
       erInnsigelse(x) &&
@@ -894,6 +915,7 @@ export function tidligereInnsigelser(
       ...sagt
         .filter((x) => {
           if (!erInnsigelse(x) || x.hjemmel !== v.hjemmel || sammeVarsel(x, her)) return false;
+          if (v.ogsaa.some((y) => sammeVarsel(x, y.innsigelsen))) return false;
           // #3462 JA C punkt 3. Etter bytte står den tidligere innsigelsen separat.
           if (sammeFrist(x, her)) {
             if (spor === 'frist' || v.vurdert?.utfall !== 'staar') return false;
@@ -902,15 +924,11 @@ export function tidligereInnsigelser(
           return utenVarsel.includes(x);
         })
         .map((x) => vist(v, x, 'vises')),
-      ...(v.vurdert
-        ? [
-            vist(
-              v,
-              v.vurdert.innsigelsen,
-              v.vurdert.utfall === 'ta_stilling' && !v.trengs ? 'vises' : v.vurdert.utfall
-            ),
-          ]
-        : []),
+      ...perVarsel(v).flatMap((v) => {
+        if (!v.vurdert) return [];
+        const utfall = v.vurdert.utfall === 'ta_stilling' && !v.trengs ? 'vises' : v.vurdert.utfall;
+        return [vist(v, v.vurdert.innsigelsen, utfall)];
+      }),
     ];
   });
 }
@@ -977,7 +995,7 @@ export function innsigelserUtenKravpost(u: Utledning): InnsigelseUtenKravpost[] 
   const { gjeldendeKrav: kravet, enighet } = u.spor.vederlag;
   if (!kravet) return [];
   const { sagt, varslene } = lest(u, 'vederlag', kravet.id);
-  const iKravet = varslene.filter((v) => v.post !== null);
+  const iKravet = varslene.flatMap(perVarsel).filter((v) => v.post !== null);
   const forSent = sagt.filter((x) => erInnsigelse(x) && erKravpostvarselhjemmel(x.hjemmel));
   return forSent.flatMap((x) => {
     const uttalelsene = forSent.filter((y) => sammeInnsigelse(x, y));
@@ -1018,14 +1036,15 @@ function kildeneTilBrevet(
 ): Innsigelseskilde[] {
   const kilder: Innsigelseskilde[] = [];
   for (const x of sagt) {
-    if (!erInnsigelse(x) || !x.gitt) continue;
-    // Et eget varselsvar har ingen kravpost. Kravsvaret knytter den første kilden til posten.
-    const eget = x.gitt.post && svaretGjelderEtVarsel(x.foerst.s);
-    const p = standpunktetTil(x.foerst.s, eget ? { ...x, post: null } : x);
+    // En uavklart post viser til innsigelsen i varselsvaret, som har sin egen rad.
+    if (x.sier !== 'for_sent' || !x.gitt) continue;
+    // VS-U146 punkt 13. Les grunnen der den først ble gitt, og varselet ved postens eget svar.
+    const post = x.gitt.post ?? null;
+    const p = standpunktetTil(x.foerst.s, { ...x, post });
     if (p?.art !== 'rettidighet') continue;
     const foerst = p.mener ?? 'for_sent';
     const ment = x.ment ?? foerst;
-    let gitt = x.gitt;
+    let gitt = post === x.post ? x.gitt : { ...x.gitt, post: x.post ?? undefined };
     // VS-U146 nr. 12 og 16. Et eget frafall gjelder varselet på tvers av postene.
     // Samme kilde omtales én gang med alle grunnene som fortsatt står.
     if (x.hjemmel === '34.1.2' && frafallPaaVarsler.has(x.varsel)) {
@@ -1037,7 +1056,7 @@ function kildeneTilBrevet(
         continue;
       }
     }
-    const svar = eget ? x.sist.s : x.foerst.s;
+    const svar = post !== x.post ? x.sist.s : x.foerst.s;
     kilder.push({ hjemmel: x.hjemmel, gitt, foerst, ment, svar: svar.id });
   }
   return kilder;
@@ -1052,12 +1071,15 @@ const annetVarselForPosten = (v: Grunnlag, gjort: Uttalelsen): boolean =>
 const kanGisOpp = (v: Grunnlag, gjort: Uttalelsen): boolean =>
   (gjort.post === null || gjort.post === v.post) && sammeVarsel(v, gjort);
 
-/** Innsigelsene brevet kan avgrense til andre kravposter eller frafalle. */
-function uavklart(v: LestVarselISvaret): InnsigelseFoer[] {
-  if (v.vurdert?.utfall !== 'ta_stilling') return [];
-  const gjort = v.vurdert.innsigelsen;
-  if (annetVarselForPosten(v, gjort) || (v.post !== null && kanGisOpp(v, gjort))) return [];
-  return [innsigelsen(v, gjort)];
+function uavklart(samlet: LestVarselISvaret): InnsigelseneISporene['uavklart'] {
+  return perVarsel(samlet).flatMap((v): InnsigelseneISporene['uavklart'] => {
+    if (v.vurdert?.utfall !== 'ta_stilling') return [];
+    const gjort = v.vurdert.innsigelsen;
+    if (annetVarselForPosten(v, gjort)) return [];
+    if (v.post === null) return [innsigelsen(v, gjort)];
+    if (kanGisOpp(v, gjort)) return [];
+    return [{ ...innsigelsen(v, gjort), gitt: gjort.gitt }];
+  });
 }
 
 export function uavklarteIBrevet(p: Utledning, spor: Spor, gjelder?: string): InnsigelseFoer[] {
@@ -1090,7 +1112,7 @@ export const innsigelseneISporene = (
       spor === 'frist' ? [] : kildeneTilBrevet(foer[spor].sagt, frafallPaaVarsler)
     ),
     forhold: foer.forhold.varslene.flatMap(staarFoer),
-    vederlag: foer.vederlag.varslene.flatMap((v) => {
+    vederlag: foer.vederlag.varslene.flatMap(perVarsel).flatMap((v) => {
       const x = v.vurdert;
       return x && (x.utfall === 'staar' || (v.post !== null && kanGisOpp(v, x.innsigelsen)))
         ? [innsigelsen(v, x.innsigelsen)]

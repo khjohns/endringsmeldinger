@@ -48,7 +48,8 @@ export interface Innsigelseskilde {
  */
 export interface InnsigelseneISporene extends Readonly<Record<Spor, readonly InnsigelseFoer[]>> {
   readonly kilder: readonly Innsigelseskilde[];
-  readonly uavklart: readonly InnsigelseFoer[];
+  /** For en annen kravpost viser gitt til den første innsigelsen mot akkurat dette varselet. */
+  readonly uavklart: readonly (InnsigelseFoer & { gitt?: FoerstGitt })[];
 }
 
 /** Innsigelsene for et dokument uten svar. */

@@ -1315,25 +1315,26 @@ function varselruten(
   const omFrafalt = omVarselet(x, 'varselet', sammenhengen);
   const datoene = [...datoer, ...frafall.flatMap((l) => [...ledd(' '), ...l])];
   const saerskilt = utgifteneVarseletGjelder(x, sammenhengen);
-  if (
-    x.iTide &&
-    foer &&
-    navn &&
-    (x.hjemmel === '34.1.3' || erKravpostvarselhjemmel(x.hjemmel)) &&
-    gjelderAnnenKravpost(x, b.t.saken.innsigelseneFoer.uavklart)
-  )
-    return [
-      felt(
-        standpunktsledd(...BLANKETT.innsigelsenGjelderIkke(foer, x.hjemmel, navn)),
-        x.hjemmel === '34.4'
-          ? BLANKETT.varselFoerOppstart
-          : x.hjemmel === '34.3.3'
-            ? BLANKETT.varselOmEnhetspriser
-            : BLANKETT.saerskiltVarsel(saerskilt),
-        `${bestemmelsen(x.hjemmel)}${x.hjemmel === '34.4' ? '' : BLANKETT.ledd[x.hjemmel]}`
-      ),
-    ];
-  if (x.iTide && frafall.length) {
+  const svarOmVarslene = [...frafall];
+  if (x.iTide && navn && (x.hjemmel === '34.1.3' || erKravpostvarselhjemmel(x.hjemmel))) {
+    const flere = varsleneForStandpunktet(x, sammenhengen).length > 1;
+    for (const { gjelder, hjemmel, gitt } of b.t.saken.innsigelseneFoer.uavklart) {
+      if (gjelder !== x.gjelder || hjemmel !== x.hjemmel || !gitt) continue;
+      const kilde = b.foerstGitt(gitt);
+      svarOmVarslene.push(
+        standpunktsledd(
+          ...BLANKETT.innsigelsenGjelderIkke(kilde, x.hjemmel, navn),
+          ...(flere && gitt.varsel
+            ? BLANKETT.innsigelsenGjaldt(
+                kilde,
+                omVarselet({ ...x, motVarslene: [gitt.varsel] }, 'varselet', sammenhengen)
+              )
+            : [])
+        )
+      );
+    }
+  }
+  if (x.iTide && svarOmVarslene.length) {
     const ledetekst =
       x.hjemmel === '34.4'
         ? BLANKETT.varselFoerOppstart
@@ -1343,7 +1344,7 @@ function varselruten(
     const punkt =
       bestemmelsen(x.hjemmel) +
       (x.hjemmel === '34.3.3' || x.hjemmel === '34.1.3' ? BLANKETT.ledd[x.hjemmel] : '');
-    return frafall.map((l, i) => (i ? felt(l) : felt(l, ledetekst, punkt)));
+    return svarOmVarslene.map((l, i) => (i ? felt(l) : felt(l, ledetekst, punkt)));
   }
   switch (x.hjemmel) {
     case '34.4': {
