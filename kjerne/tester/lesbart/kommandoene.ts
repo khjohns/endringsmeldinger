@@ -1924,7 +1924,6 @@ export const KOMMANDOENE: Lesbar[] = [
     'standpunkterPaaFristvarselet',
     [SPOERSMAAL_I_VARSELSVARET],
   ],
-  ['spor/frist/kommando.ts:?(innhold)', 'kommando', 'svarer_paa', ['spor/frist/kommando.ts:?']],
   [
     'spor/frist/kommando.ts:fristpunkter',
     'kommando',
