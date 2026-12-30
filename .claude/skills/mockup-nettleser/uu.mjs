@@ -254,6 +254,16 @@ const ikkeKontrollert = [];
 try {
   browser = await startNettleser(chromium, start);
   console.log(`Nettleseren: Chromium ${browser.version()}`);
+  // Vite svarer med HTML før klientmodulene er bygget. Ved egen oppstart
+  // laster vi første side én gang før to vinduer henter den samtidig (#3638).
+  // Alle prøvene kjøres fortsatt i nye kontekster med samme tidsgrense.
+  if (vite) {
+    const side = await browser.newPage();
+    const starttid = Date.now();
+    await (arg.sti ? STIENE : VARDEN)[0].vei(side);
+    await side.close();
+    console.log(`Oppstart av demoen: ${Date.now() - starttid} ms`);
+  }
   const proevOppsettet = async (oppsett) => {
     for (const tilstand of arg.sti ? STIENE : VARDEN) {
       const tittel = `${oppsett.navn} · ${tilstand.navn}`;

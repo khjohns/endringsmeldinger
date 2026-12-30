@@ -55,7 +55,10 @@ async function lastOpp(...navn: string[]) {
   await fireEvent.change(document.querySelector('input[type=file]')!, {
     target: { files: navn.map((n) => new File(['%PDF-1.4'], n, { type: 'application/pdf' })) },
   });
-  for (const n of navn) await screen.findByRole('button', { name: `Fjern ${n}` });
+  // Filene lastes opp etter tur. Vent på filnavnene før det kostbare
+  // oppslaget av knapper, så oppslaget ikke blokkerer neste opplasting.
+  for (const n of navn) await screen.findByText(n);
+  for (const n of navn) screen.getByRole('button', { name: `Fjern ${n}` });
 }
 async function forkast(knapp = 'Forkast utkast') {
   await trykk('Forkast utkast');
