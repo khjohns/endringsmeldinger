@@ -1873,28 +1873,22 @@ const utenHenvisninger = (tekst: string) =>
  * Alle funn, og ett forløp for hvert utfall i modellen (V8). Av de 278 kombinasjonene av ledd og
  * godtakelser i alle 7809 rekkene mangler utvalget én.
  */
-export function proevVederlagsbrevene() {
-  it('ulike ledd og godtakelser i motmodellen får ulike brev', () => {
-    const funn = vederlagskjedene('funnene.jsonl');
-    const kombinasjoner = new Map<string, Vederlagskjede>();
-    for (const kjede of vederlagskjedene('forloepene.jsonl.gz')) {
-      const noekkel = JSON.stringify(kjede.utfall);
-      if (!kombinasjoner.has(noekkel)) kombinasjoner.set(noekkel, kjede);
-    }
-    const utvalg = [...funn, ...kombinasjoner.values()];
-    expect(utvalg).toHaveLength(711);
-    const tekster = new Map<string, string>();
-    const avvik: unknown[] = [];
-    for (const kjede of utvalg) {
-      const resultat = avviketIVederlaget(kjede, (brev, ledd) => {
-        const tekst = utenHenvisninger(brev);
-        const foer = tekster.get(tekst);
-        if (foer !== undefined && foer !== ledd)
-          avvik.push({ kilde: kjede.kilde, foer, ledd, tekst });
-        tekster.set(tekst, ledd);
-      });
-      if (resultat !== forventetAvvik(kjede)) avvik.push({ kilde: kjede.kilde, resultat });
-    }
-    expect(avvik).toEqual([]);
-  }, 120_000);
+export function utvalgetAvVederlagsbrev() {
+  const funn = vederlagskjedene('funnene.jsonl');
+  const kombinasjoner = new Map<string, Vederlagskjede>();
+  for (const kjede of vederlagskjedene('forloepene.jsonl.gz')) {
+    const noekkel = JSON.stringify(kjede.utfall);
+    if (!kombinasjoner.has(noekkel)) kombinasjoner.set(noekkel, kjede);
+  }
+  return [...funn, ...kombinasjoner.values()];
+}
+
+export function proevVederlagsbrevene(kjeder: Vederlagskjede[]) {
+  return kjeder.map((kjede) => {
+    const brev: [string, string][] = [];
+    const resultat = avviketIVederlaget(kjede, (tekst, ledd) =>
+      brev.push([utenHenvisninger(tekst), ledd])
+    );
+    return { kilde: kjede.kilde, brev, resultat, forventet: forventetAvvik(kjede) };
+  });
 }
