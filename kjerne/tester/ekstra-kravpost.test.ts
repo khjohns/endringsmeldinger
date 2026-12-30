@@ -12,12 +12,12 @@ it.each(['vanlig', 'særskilt'])(
     const post = fastSum('Betongarbeid', 120000);
     const saerskilt = type === 'særskilt';
     s.send('TE', vederlagskrav([saerskilt ? { ...post, saerskilt: 'produktivitet' } : post]));
-    const P1 = {
+    const svarPaaPosten = {
       aksepterer: true,
       vurdering: 'godkjent',
       ...(saerskilt ? { saerskilt_varslet_i_tide: true } : {}),
     };
-    s.send('BH', { type: 'brev', svar: [vederlagssvar(s, { P1 })] });
+    s.send('BH', { type: 'brev', svar: [vederlagssvar(s, { P1: svarPaaPosten })] });
     expect(s.u().forstaatt).toBe(true);
 
     const journal = structuredClone(s.journal);
