@@ -333,7 +333,7 @@ function omVarseletFoer(
             ],
           ]),
       ...(retting ? [BLANKETT.datoenOppgittIBrev(b.brevet(retting.id))] : []),
-      ...(!('dokument' in h) && element && varseletErVedlagt(element, b.t)
+      ...('dokument' in h || (element && varseletErVedlagt(element, b.t))
         ? [[BLANKETT.vedlagt]]
         : []),
     ]

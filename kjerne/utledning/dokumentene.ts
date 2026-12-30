@@ -130,14 +130,23 @@ function foresporsleneIBrevet(d: Dokument): Foresporselshenvisning[][] {
 const iKortbrevet = (d: Dokument) =>
   d.utsagn.flatMap((x) => (x.art === 'viser_til_varsel' && erFristvarsler(x.til) ? x.til : []));
 
-const varsleneIKravene = (d: Dokument) =>
-  d.krav.flatMap<VarselMedSted>((k) =>
+/** VS-U125 og OV-U150 punkt 3. Henvisningene bestemmer både dokumentkontrollen og vedleggene. */
+const varsleneIBrevet = (d: Dokument, tillegg = iKortbrevet(d)): VarselMedSted[] => [
+  ...d.krav.flatMap<VarselMedSted>((k) =>
     k.spor === 'frist' ? innholdIFristen(k).viser_til : (k.varsler ?? [])
-  );
+  ),
+  ...tillegg,
+  ...vederlagsvarsleneI(d),
+  ...d.utsagn.flatMap((x) =>
+    x.art === 'bytte_av_varsel' ? x.til.filter((v) => v.hjemmel === '32.2') : []
+  ),
+];
 
-/** OV-U150 nr. 3. De samme henvisningene bestemmer filene ved sending og gjenlesing. */
-function kildefilene(d: Dokument, finn: (id: string) => LagtTil | undefined) {
-  const varsler = [...varsleneIKravene(d), ...iKortbrevet(d)];
+function kildefilene(
+  d: Dokument,
+  finn: (id: string) => LagtTil | undefined,
+  varsler = varsleneIBrevet(d)
+) {
   const dokumenter = new Set([
     ...varsler.flatMap(({ henvisning: h }) => ('dokument' in h ? [h.dokument] : [])),
     ...foresporsleneIBrevet(d).flatMap((valg) => valg.map((h) => h.hendelse)),
@@ -208,17 +217,16 @@ export function avvikIHenvisningene(
     const avvik = avvikIKildene(h.dokument, (id) => foer.get(id));
     if (avvik) feil.push({ hendelse: h.id, grunn: avvik });
     const tillegg = iKortbrevet(h.dokument);
-    const filer = kildefilene(h.dokument, (id) => {
-      const d = foer.get(id);
-      return d && 'innhold' in d ? d : undefined;
-    });
-    const bytter = h.dokument.utsagn.flatMap((x) => (x.art === 'bytte_av_varsel' ? x.til : []));
-    for (const v of [
-      ...varsleneIKravene(h.dokument),
-      ...tillegg,
-      ...bytter,
-      ...vederlagsvarsleneI(h.dokument),
-    ]) {
+    const varsler = varsleneIBrevet(h.dokument, tillegg);
+    const filer = kildefilene(
+      h.dokument,
+      (id) => {
+        const d = foer.get(id);
+        return d && 'innhold' in d ? d : undefined;
+      },
+      varsler
+    );
+    for (const v of varsler) {
       if (!('dokument' in v.henvisning)) continue;
       const dokument = foer.get(v.henvisning.dokument);
       if (v.hjemmel === '33.4' || v.hjemmel === '32.2') {

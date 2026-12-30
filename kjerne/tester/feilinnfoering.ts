@@ -10563,6 +10563,25 @@ const MUTASJONER: Mutasjon[] = [
       'svar for seg i frist (VS-U146 punkt 16) avviser bare_varselet i brev, revisjon og journal',
     ],
   },
+  {
+    id: 'F3638d',
+    feilklasse: 'varslene om vederlag gir ingen vedlegg ved sending eller gjenlesing (VS-U125)',
+    fil: `${K}/utledning/dokumentene.ts`,
+    endringer: [['  ...vederlagsvarsleneI(d),', '']],
+    mal: ['VS-U125. Dokumentet med varsel etter'],
+  },
+  {
+    id: 'F3638e',
+    feilklasse: 'vederlagets brev nevner ikke dokumentet som er vedlagt (OV-U150 punkt 3)',
+    fil: `${K}/spor/vederlag/tekst.ts`,
+    endringer: [
+      [
+        "'dokument' in h || (element && varseletErVedlagt(element, b.t))",
+        "!('dokument' in h) && element && varseletErVedlagt(element, b.t)",
+      ],
+    ],
+    mal: ['VS-U125. Dokumentet med varsel etter'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

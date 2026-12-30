@@ -155,6 +155,49 @@ describe('varselet i et dokument eller et annet brev (VS-U146 punkt 8 og 10)', (
   const krav = (valg: Data) =>
     vederlagskrav([{ ...REGNING, varsler: [{ hjemmel: '34.4', ...valg }] }]);
 
+  it.each(['34.1.2', '34.1.3', '34.4'])(
+    'VS-U125. Dokumentet med varsel etter %s ligger ved vederlagskravet én gang og kan ikke fjernes',
+    (hjemmel) => {
+      const s = paaberopt();
+      const d = dokument(s, '2026-09-20', { hjemmel, gjelder: 'Graving' });
+      const filer = s.journal.at(-1)!.data.dokumentasjon;
+      const post = {
+        ...(hjemmel === '34.4' ? REGNING : SAERSKILT),
+        varsler: [
+          { hjemmel, ...d(), ...(hjemmel === '34.1.3' && { klar_over_utgiftene: '2026-09-17' }) },
+        ],
+      };
+      const k =
+        hjemmel === '34.1.2'
+          ? vederlagskrav([FAST], { viser_til: [d()] })
+          : vederlagskrav(hjemmel === '34.4' ? [post, { ...post, beskrivelse: 'Grøft' }] : [post]);
+      const rad = s.send('TE', k);
+      expect(filer).toHaveLength(1);
+      expect.soft(rad.data.dokumentasjon).toEqual(filer);
+      expect.soft(brevteksten(s)).toContain('Brevet er vedlagt.');
+      expect(utledJournal(s.journal, KJERNE).begrensninger).toEqual([]);
+      const uten = structuredClone(s.journal);
+      delete uten.at(-1)!.data.dokumentasjon;
+      expect(utledJournal(uten, KJERNE).begrensninger).toContainEqual({
+        hendelse: rad.event_id,
+        grunn: 'vedleggene stemmer ikke med dokumentene brevet viser til',
+      });
+    }
+  );
+
+  it('samme dokumentpunkt kan ikke ha ulik dato på to kravposter', () => {
+    const s = paaberopt();
+    const d = dokument(s, '2026-09-20', { hjemmel: '34.4', gjelder: 'Graving' });
+    const post = (beskrivelse: string, dato: string) => ({
+      ...REGNING,
+      beskrivelse,
+      varsler: [{ hjemmel: '34.4', ...d(0, dato) }],
+    });
+    const k = (dato: string) => vederlagskrav([post('Grøft', '2026-09-20'), post('Vei', dato)]);
+    expect(s.avvist('TE', k('2026-09-20'))).toBeNull();
+    expect(s.avvist('TE', k('2026-09-21'))).toBe('VARSELDATOEN_KAN_IKKE_ENDRES');
+  });
+
   it('har datoen totalentreprenøren oppgir, og brevet nevner dokumentet', () => {
     const s = paaberopt();
     const d = dokument(s, '2026-09-20', { hjemmel: '34.4', gjelder: 'Graving' });
