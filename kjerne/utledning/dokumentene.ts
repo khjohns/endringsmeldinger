@@ -130,22 +130,15 @@ function foresporsleneIBrevet(d: Dokument): Foresporselshenvisning[][] {
 const iKortbrevet = (d: Dokument) =>
   d.utsagn.flatMap((x) => (x.art === 'viser_til_varsel' && erFristvarsler(x.til) ? x.til : []));
 
-/** VS-U125 og OV-U150 punkt 3. Henvisningene bestemmer både dokumentkontrollen og vedleggene. */
-const varsleneIBrevet = (d: Dokument, tillegg = iKortbrevet(d)): VarselMedSted[] => [
-  ...d.krav.flatMap<VarselMedSted>((k) =>
+const varsleneIKravene = (d: Dokument) =>
+  d.krav.flatMap<VarselMedSted>((k) =>
     k.spor === 'frist' ? innholdIFristen(k).viser_til : (k.varsler ?? [])
-  ),
-  ...tillegg,
-  ...vederlagsvarsleneI(d),
-  ...d.utsagn.flatMap((x) =>
-    x.art === 'bytte_av_varsel' ? x.til.filter((v) => v.hjemmel === '32.2') : []
-  ),
-];
+  );
 
 function kildefilene(
   d: Dokument,
   finn: (id: string) => LagtTil | undefined,
-  varsler = varsleneIBrevet(d)
+  varsler: readonly VarselMedSted[]
 ) {
   const dokumenter = new Set([
     ...varsler.flatMap(({ henvisning: h }) => ('dokument' in h ? [h.dokument] : [])),
@@ -158,7 +151,12 @@ const etterId = (filer: Vedlegg[]) => new Map(filer.map((v) => [vedleggsnoekkel(
 
 /** Velges en fil også manuelt, brukes filopplysningene fra dokumentet. */
 export function vedleggTilBrevet(d: Dokument, u: Utledning) {
-  const filer = kildefilene(d, (id) => u.dokumentene.find((x) => x.id === id));
+  // VS-U125 gjelder kravet. Et kort brev som bytter varsel, sender ikke kravet på nytt.
+  const filer = kildefilene(d, (id) => u.dokumentene.find((x) => x.id === id), [
+    ...varsleneIKravene(d),
+    ...iKortbrevet(d),
+    ...vederlagsvarsleneI({ krav: d.krav, utsagn: [] }),
+  ]);
   return filer.length
     ? Array.from(etterId([...d.dokumentasjon, ...filer]).values(), (fil) => ({ ...fil }))
     : d.dokumentasjon;
@@ -217,7 +215,9 @@ export function avvikIHenvisningene(
     const avvik = avvikIKildene(h.dokument, (id) => foer.get(id));
     if (avvik) feil.push({ hendelse: h.id, grunn: avvik });
     const tillegg = iKortbrevet(h.dokument);
-    const varsler = varsleneIBrevet(h.dokument, tillegg);
+    // MM-U43 punkt 8. Kravet om å legge ved vederlagsvarslene gjelder ved sending.
+    // Det eldre brevet leses med de vedleggene det faktisk oppgir (BL-16).
+    const varsler = [...varsleneIKravene(h.dokument), ...tillegg];
     const filer = kildefilene(
       h.dokument,
       (id) => {
@@ -226,7 +226,10 @@ export function avvikIHenvisningene(
       },
       varsler
     );
-    for (const v of varsler) {
+    const bytter = h.dokument.utsagn.flatMap((x) =>
+      x.art === 'bytte_av_varsel' ? x.til.filter((v) => v.hjemmel === '32.2') : []
+    );
+    for (const v of [...varsler, ...bytter, ...vederlagsvarsleneI(h.dokument)]) {
       if (!('dokument' in v.henvisning)) continue;
       const dokument = foer.get(v.henvisning.dokument);
       if (v.hjemmel === '33.4' || v.hjemmel === '32.2') {

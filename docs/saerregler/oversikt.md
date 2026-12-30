@@ -6,7 +6,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 
 |  | Rader | Gjenstår | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- |
-| **Kjernen** | 1511 | 1199 | 21 | 291 | 252 |
+| **Kjernen** | 1512 | 1200 | 21 | 291 | 252 |
 | **Serveren og basen** | 481 | 218 | 247 | 16 | 80 |
 
 ## Per del
@@ -19,7 +19,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 | [Fristen (FT)](#ft) | 128 | 103 | 1 | 24 | 7 |
 | [Hva partene kan sende (KO)](#ko) | 187 | 125 | 4 | 58 | 49 |
 | [Skrivingen og kontrollen av den lagrede saken (SK)](#sk) | 189 | 137 | 3 | 49 | 21 |
-| [Formatet, leseren og hendelsestypene (LF)](#lf) | 155 | 133 | 3 | 19 | 32 |
+| [Formatet, leseren og hendelsestypene (LF)](#lf) | 156 | 134 | 3 | 19 | 32 |
 | [Endringsordren, bestridelsen, tellingen og rapporten (EB)](#eb) | 153 | 146 | 0 | 7 | 42 |
 | [Varslene, innsigelsene og stillingen i saken (UT)](#ut) | 138 | 91 | 3 | 44 | 9 |
 | [Brevet og blanketten (TK)](#tk) | 154 | 134 | 1 | 19 | 16 |
@@ -41,8 +41,8 @@ En rad kan ha flere temaer, og noen har ingen.
 | Svaret, varslene og innsigelsene | 98 | 98 | 0 | 0 | 14 |
 | Fristberegning | 101 | 84 | 12 | 5 | 18 |
 | Endringsordren og flere saker | 76 | 76 | 0 | 0 | 22 |
-| Dokumenter, innlegg og vedlegg | 74 | 70 | 4 | 0 | 15 |
-| Journalen og formatet | 59 | 58 | 1 | 0 | 11 |
+| Dokumenter, innlegg og vedlegg | 75 | 71 | 4 | 0 | 15 |
+| Journalen og formatet | 60 | 59 | 1 | 0 | 11 |
 | Skjemaene og hva som tilbys | 55 | 54 | 1 | 0 | 8 |
 | Negative beløp | 55 | 53 | 0 | 2 | 9 |
 | Papirordre | 56 | 43 | 1 | 12 | 14 |
@@ -1183,6 +1183,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | LF-152 | Bare parten selv kan holde fast ved eller endre et standpunkt. Henvisningen må da vise til et standpunkt den samme parten har gitt. | gjenstår |  |
 | LF-153 | Deler av blanketten uten egen overskrift vises i samme ramme som delen foran. | gjenstår |  |
 | LF-155 | Bare et svar om en kravpost kan peke ut enkelte varsler. For punkt 32.2, 33.4 og 34.1.2 leses varslene samlet. Ved utpeking må listen inneholde minst ett varsel. | gjenstår |  |
+| LF-156 | Antallet vedlegg på den sendte blanketten skal stemme med antallet filer i brevet. En ny plikt til å legge ved et dokument gjelder ved sending. | gjenstår |  |
 | LF-45 | En retting av et dokument er en fullstendig ny registrering som viser til den gamle. Den gamle står. Et brev fra løsningen kan ikke være en slik retting. | bygget | kjerne/tester/kjerne.test.ts: OV-U17: rettingen er en ny registrering med henvisning, og originalen står som rettet<br>kjerne/tester/kjerne.test.ts: leseren forstår ikke en henvisning i et dokument som ikke er en registrering (OV-U17)<br>kjerne/tester/avsenderen.test.ts: et krav fra løsningen med en henvisning til en registrering avvises som form (OV-U80) |
 | LF-47 | En part kan oppgi at et dokument er det samme som den andre parten har lagt til. Det oppgis bare når dokumentet legges til, aldri i et brev fra løsningen. | bygget | kjerne/tester/sammekorrespondanse.test.ts: totalentreprenøren legger til som varsel det byggherren har lagt til: begge registreringene står, med datoen hver side oppga (OV-U130, OV-U123 punkt 11)<br>kjerne/tester/sammekorrespondanse.test.ts: byggherren, som ikke er avsenderen, oppgir at brevet er samme korrespondanse som totalentreprenøren har lagt til (OV-U131)<br>kjerne/tester/sammekorrespondanse.test.ts: en henvisning til egen registrering avvises og viser til rettingen; kontrollsak: til motpartens godtas (OV-U130)<br>kjerne/tester/sammekorrespondanse.test.ts: henvisningen gis bare når korrespondansen legges til, ikke i en aksept eller et krav fra løsningen (OV-U131)<br>kjerne/tester/sammekorrespondanse.test.ts: i et brev fra løsningen er den ikke forstått (MM-U2) |
 | LF-118 | Et dokument lagt til fra utenfor løsningen kan ikke ha brevtekst fra løsningen. Det står slik det ble sendt. | bygget | kjerne/tester/brevtekst.test.ts: brevtekst i et dokument gjør raden ikke forstått (OV-U150 punkt 1) |

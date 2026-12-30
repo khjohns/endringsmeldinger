@@ -245,7 +245,7 @@ export function varseletISvaret({ spor, vurderinger }: { spor: Spor; vurderinger
   return vurderinger.kravposter ? null : 'varsel';
 }
 
-function hjemmelForFristutkast(v: Svarvurdering): Fristvarselhjemmel | undefined {
+export function hjemmelForFristutkast(v: Svarvurdering): Fristvarselhjemmel | undefined {
   if (
     'foresporsler' in v ||
     'foresporsel_svar_ok' in v ||

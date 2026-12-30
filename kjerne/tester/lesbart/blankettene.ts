@@ -111,6 +111,9 @@ export const BLANKETTENE: Lesbar[] = [
     ['format/brevet.ts:laastMedOppbygning', 'frosset/brevtekst.ts:gjengi'],
   ],
   // BL-20, #3168: henvisningene i brevet har en kilde i saken, ellers er saken ikke forstått.
+  // BL-16. Leseren sammenligner antall vedlegg med listen ved sending.
+  ['Blankettramme', 'brevtekst', 'vedlegg', ['format/leser.ts:kontrollerBrevfeltene']],
+  ['Referansefelt', 'brevtekst', 'verdier', ['format/leser.ts:kontrollerBrevfeltene']],
   ['Blankettramme', 'brevtekst', 'viser_til', BLANKETTEN],
   ['Blankettramme.viser_til', 'brevtekst', 'linjer', BLANKETTEN],
   ['Dokument', 'brevtekst', 'brevtekst blankettramme', BLANKETTEN],

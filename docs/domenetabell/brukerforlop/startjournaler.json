@@ -7805,8 +7805,8 @@
             "BH ser at frafall er et valg bare der pålegget er byggherrens eget. Med en innsigelse mot varselet gjelder frafallet bare hvis innsigelsen ikke fører frem. Uten innsigelse avklarer frafallet forholdet, og totalentreprenøren kan ikke godta det. BH ser også at endringsordren for utført arbeid utstedes i en EO-sak (D-6).",
             "BH ser at begrunnelsen kreves for punktet om forholdet når BH avslår eller gjør gjeldende at varselet kom for sent, og ellers er valgfri (U-6, D-7).",
             "BH ser hva svaret gjør før sending, og at teksten under «Forbehold» gjelder hele svaret og ikke tolkes. Skjemaet har ikke noe eget spørsmål om vilkår (U-7, D-8).",
-            "BH kan gå til forholdet fra svaret på vederlag eller frist med «Gå til forholdet». Har BH svart utenfor løsningen, sender BH svaret som brev. Dokumentet alene endrer ikke utfallet (U-9, U-14).",
-            "BH viser ikke til et tidligere svar på forholdet med egne felt i svaret på vederlag eller frist. BH kan nevne det i fritekst under «Forbehold», og fritekst endrer ikke at forholdet er ubesvart (D-10)."
+            "BH kan gå til forholdet fra svaret på vederlag eller frist med «Gå til forholdet». Har BH svart utenfor løsningen, sender BH svaret som brev. Dokumentet alene endrer ikke utfallet (U-9, U-14). Den tidligere bekreftelsen (U-8) er opphevet. En endringsordre sendt utenfor løsningen er utenfor dette forløpet.",
+            "De tidligere valgene for henvisning (D-15 og U-9) er opphevet. BH viser ikke til et tidligere svar på forholdet med egne felt i svaret på vederlag eller frist. BH kan nevne det i fritekst under «Forbehold», og fritekst endrer ikke at forholdet er ubesvart (D-10)."
           ],
           "neste": {
             "part": "BH",

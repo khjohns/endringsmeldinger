@@ -162,10 +162,13 @@ på kilden, men har ingen kontroller ennå.
 | [GR-U31](../../plans/vedtak.md#gr-u31) | — | BF-05 start, BF-08 bh-har-mottatt-paaberopelsen, BF-08 te-har-mottatt-svaret, BF-52 te-har-mottatt-svaret | — |
 | [GR-U32](../../plans/vedtak.md#gr-u32) | — | BF-08 bh-har-mottatt-paaberopelsen | BF-53 |
 | [GR-U34](../../plans/vedtak.md#gr-u34) | BF-01 te-har-mottatt-svaret, BF-04 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret | BF-08 bh-har-mottatt-paaberopelsen, BF-08 te-har-mottatt-svaret, BF-08 te-har-godtatt-svaret, BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret | BF-55 |
+| [GR-U35](../../plans/vedtak.md#gr-u35) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
+| [GR-U36](../../plans/vedtak.md#gr-u36) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [GR-U38](../../plans/vedtak.md#gr-u38) | — | — | BF-20 |
 | [GR-U39](../../plans/vedtak.md#gr-u39) | — | — | BF-20 |
 | [GR-U42](../../plans/vedtak.md#gr-u42) | — | — | BF-06 |
 | [GR-U43](../../plans/vedtak.md#gr-u43) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
+| [GR-U44](../../plans/vedtak.md#gr-u44) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [GR-U45](../../plans/vedtak.md#gr-u45) | — | — | BF-55 |
 | [GR-U47](../../plans/vedtak.md#gr-u47) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [HF-U1](../../plans/vedtak.md#hf-u1) | BF-01 te-har-mottatt-svaret, BF-04 te-har-mottatt-svaret | BF-03 te-har-sendt-innlegg, BF-08 bh-har-mottatt-paaberopelsen | BF-01V, BF-07 |
@@ -362,7 +365,7 @@ på kilden, men har ingen kontroller ennå.
 | [OV-U3](../../plans/vedtak.md#ov-u3) | BF-51 sporene-er-tomme, BF-51 fristsporet-er-tomt | BF-44 te-har-mottatt-svaret, BF-51 sporene-er-tomme, BF-51 fristsporet-er-tomt | — |
 | [OV-U4](../../plans/vedtak.md#ov-u4) | — | BF-51 sporene-er-tomme | BF-01V, BF-07 |
 | [OV-U5](../../plans/vedtak.md#ov-u5) | BF-49 te-har-lagt-til-varselet, BF-52 te-skal-kreve-vederlaget, BF-52 te-har-sendt-varselet | BF-05 start, BF-49 te-har-lagt-til-varselet, BF-51 sporene-er-tomme, BF-51 fristsporet-er-tomt, BF-52 te-har-mottatt-svaret | BF-14 |
-| [OV-U6](../../plans/vedtak.md#ov-u6) | — | BF-49 endringsordren-er-lagt-til | — |
+| [OV-U6](../../plans/vedtak.md#ov-u6) | — | BF-08 bh-har-mottatt-paaberopelsen, BF-49 endringsordren-er-lagt-til | — |
 | [OV-U7](../../plans/vedtak.md#ov-u7) | — | BF-03 te-har-mottatt-svaret | — |
 | [OV-U10](../../plans/vedtak.md#ov-u10) | — | BF-51 fristsporet-er-tomt | — |
 | [OV-U11](../../plans/vedtak.md#ov-u11) | — | BF-05 start | — |
@@ -411,6 +414,7 @@ på kilden, men har ingen kontroller ennå.
 | [OV-U97](../../plans/vedtak.md#ov-u97) | BF-03 te-har-mottatt-svaret, BF-51 sporene-er-tomme, BF-52 te-skal-kreve-vederlaget | BF-03 te-har-mottatt-svaret, BF-51 sporene-er-tomme | BF-58 |
 | [OV-U98](../../plans/vedtak.md#ov-u98) | BF-49 bh-legger-til-fra-motparten, BF-49 te-har-lagt-til-varselet | BF-49 bh-svarer-med-innsigelsen-som-staar, BF-49 svaret-er-lagt-til | — |
 | [OV-U99](../../plans/vedtak.md#ov-u99) | BF-47 bh-skal-be-om-dagene, BF-51 sporene-er-tomme | BF-03 te-har-mottatt-svaret, BF-03 te-har-sendt-innlegg, BF-47 bh-skal-be-om-dagene, BF-49 bh-legger-til-fra-motparten, BF-49 te-har-lagt-til-varselet | — |
+| [OV-U101](../../plans/vedtak.md#ov-u101) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [OV-U102](../../plans/vedtak.md#ov-u102) | — | BF-49 svaret-med-tidligere-dato | — |
 | [OV-U103](../../plans/vedtak.md#ov-u103) | — | BF-49 svaret-med-tidligere-dato | — |
 | [OV-U104](../../plans/vedtak.md#ov-u104) | — | BF-47 te-har-mottatt-foresporselen, BF-49 svaret-med-tidligere-dato | — |

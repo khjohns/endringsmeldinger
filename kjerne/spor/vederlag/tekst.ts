@@ -315,6 +315,7 @@ function omVarseletFoer(
   const retting = j.dokumenter
     .filter((d) => d.utsagn.some((x) => x.art === 'retting_av_varseldato' && x.varsel === v.id))
     .at(-1);
+  const kilde = 'dokument' in h ? h.dokument : element;
   // VS-U96 punkt 27, VS-U105: beskrivelsen skiller varslene etter samme bestemmelse i samme brev.
   return setningen(
     'dokument' in h
@@ -331,9 +332,7 @@ function omVarseletFoer(
             ],
           ]),
       ...(retting ? [BLANKETT.datoenOppgittIBrev(b.brevet(retting.id))] : []),
-      ...('dokument' in h || (element && varseletErVedlagt(element, b.t))
-        ? [[BLANKETT.vedlagt]]
-        : []),
+      ...(kilde && varseletErVedlagt(kilde, b.t) ? [[BLANKETT.vedlagt]] : []),
     ]
   );
 }

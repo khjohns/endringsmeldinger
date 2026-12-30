@@ -50,7 +50,6 @@
      "godkjenner": {
       "resultat": "avslaatt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -80,7 +79,6 @@
      "spor": "frist",
      "dokument": "3869ee0c-0000-4000-8000-000000000025",
      "gjelder": "3869ee0c-0000-4000-8000-000000000013",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "3869ee0c-0000-4000-8000-000000000007",
      "akseptfrist": null,
@@ -175,7 +173,6 @@
      "godkjenner": {
       "resultat": "avslaatt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -205,7 +202,6 @@
      "spor": "frist",
      "dokument": "0bc20a07-0000-4000-8000-000000000025",
      "gjelder": "0bc20a07-0000-4000-8000-000000000013",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "0bc20a07-0000-4000-8000-000000000007",
      "akseptfrist": null,
@@ -309,7 +305,6 @@
      "godkjenner": {
       "resultat": "avslaatt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -339,7 +334,6 @@
      "spor": "frist",
      "dokument": "106c102e-0000-4000-8000-000000000025",
      "gjelder": "106c102e-0000-4000-8000-000000000013",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "106c102e-0000-4000-8000-000000000007",
      "akseptfrist": null,
@@ -435,7 +429,6 @@
      "godkjenner": {
       "resultat": "frafalt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -465,7 +458,6 @@
      "spor": "frist",
      "dokument": "7bc9761c-0000-4000-8000-00000000002c",
      "gjelder": "7bc9761c-0000-4000-8000-000000000013",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "7bc9761c-0000-4000-8000-000000000007",
      "akseptfrist": null,
@@ -560,7 +552,6 @@
        ]
       }
      ],
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -663,7 +654,6 @@
        ]
       }
      ],
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -724,7 +714,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -747,7 +736,6 @@
      "spor": "frist",
      "dokument": "3569e953-0000-4000-8000-00000000001b",
      "gjelder": "3569e953-0000-4000-8000-00000000000f",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "3569e953-0000-4000-8000-000000000006",
      "akseptfrist": null,
@@ -846,7 +834,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -869,7 +856,6 @@
      "spor": "frist",
      "dokument": "11af7703-0000-4000-8000-00000000001b",
      "gjelder": "11af7703-0000-4000-8000-00000000000f",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "11af7703-0000-4000-8000-000000000006",
      "akseptfrist": null,
@@ -1009,7 +995,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -1066,7 +1051,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -1123,7 +1107,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -1167,7 +1150,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -1220,7 +1202,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -1243,7 +1224,6 @@
      "spor": "frist",
      "dokument": "0fe83744-0000-4000-8000-000000000021",
      "gjelder": "0fe83744-0000-4000-8000-000000000015",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "0fe83744-0000-4000-8000-000000000006",
      "akseptfrist": null,
@@ -1340,7 +1320,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -1363,7 +1342,6 @@
      "spor": "frist",
      "dokument": "12e83bfd-0000-4000-8000-000000000026",
      "gjelder": "12e83bfd-0000-4000-8000-000000000015",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "12e83bfd-0000-4000-8000-000000000006",
      "akseptfrist": null,
@@ -1454,7 +1432,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -1500,7 +1477,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -1523,7 +1499,6 @@
      "spor": "frist",
      "dokument": "e9e360b4-0000-4000-8000-000000000021",
      "gjelder": "e9e360b4-0000-4000-8000-000000000015",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "e9e360b4-0000-4000-8000-000000000006",
      "akseptfrist": null,
@@ -1602,7 +1577,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -1645,7 +1619,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -1668,7 +1641,6 @@
      "spor": "frist",
      "dokument": "b9bef97d-0000-4000-8000-00000000001b",
      "gjelder": "b9bef97d-0000-4000-8000-00000000000f",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "b9bef97d-0000-4000-8000-000000000006",
      "akseptfrist": null,
@@ -1741,7 +1713,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -1777,7 +1748,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -1812,7 +1782,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -1853,7 +1822,6 @@
      "godkjenner": {
       "resultat": "avslaatt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -1901,7 +1869,6 @@
      "godkjenner": {
       "resultat": "frafalt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -1951,7 +1918,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -1989,7 +1955,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -2043,7 +2008,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -2102,7 +2066,6 @@
      "godkjenner": {
       "resultat": "avslaatt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -2135,7 +2098,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -2180,7 +2142,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -2237,7 +2198,6 @@
      "godkjenner": {
       "resultat": "avslaatt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -2270,7 +2230,6 @@
      "godkjenner": {
       "resultat": "frafalt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -2317,7 +2276,6 @@
      "spor": "frist",
      "dokument": "1b022e5a-0000-4000-8000-000000000041",
      "gjelder": "1b022e5a-0000-4000-8000-000000000035",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "1b022e5a-0000-4000-8000-000000000007",
      "akseptfrist": null,
@@ -2439,7 +2397,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -2528,7 +2485,6 @@
      "godkjenner": {
       "resultat": "avslaatt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -2558,7 +2514,6 @@
      "spor": "frist",
      "dokument": "18b9a905-0000-4000-8000-000000000025",
      "gjelder": "18b9a905-0000-4000-8000-000000000013",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "18b9a905-0000-4000-8000-000000000007",
      "akseptfrist": null,
@@ -2690,7 +2645,6 @@
      "godkjenner": {
       "resultat": "avslaatt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -2720,7 +2674,6 @@
      "spor": "frist",
      "dokument": "ec02121d-0000-4000-8000-000000000025",
      "gjelder": "ec02121d-0000-4000-8000-000000000013",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "ec02121d-0000-4000-8000-000000000007",
      "akseptfrist": null,
@@ -2830,7 +2783,6 @@
        ]
       }
      ],
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -2872,7 +2824,6 @@
      "spor": "frist",
      "dokument": "e5020718-0000-4000-8000-000000000025",
      "gjelder": "e5020718-0000-4000-8000-000000000013",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "e5020718-0000-4000-8000-000000000007",
      "akseptfrist": null,
@@ -2991,7 +2942,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -3046,7 +2996,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -3108,7 +3057,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -3131,7 +3079,6 @@
      "spor": "frist",
      "dokument": "89dad547-0000-4000-8000-00000000002d",
      "gjelder": "89dad547-0000-4000-8000-000000000015",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "89dad547-0000-4000-8000-000000000006",
      "akseptfrist": null,
@@ -3225,7 +3172,6 @@
      "godkjenner": {
       "resultat": "avslaatt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -3255,7 +3201,6 @@
      "spor": "frist",
      "dokument": "e8020bd1-0000-4000-8000-000000000025",
      "gjelder": "e8020bd1-0000-4000-8000-000000000013",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "e8020bd1-0000-4000-8000-000000000007",
      "akseptfrist": null,
@@ -3345,7 +3290,6 @@
      "godkjenner": {
       "resultat": "avslaatt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -3375,7 +3319,6 @@
      "spor": "frist",
      "dokument": "e202025f-0000-4000-8000-000000000025",
      "gjelder": "e202025f-0000-4000-8000-000000000013",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "e202025f-0000-4000-8000-000000000007",
      "akseptfrist": null,
@@ -3448,7 +3391,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -3509,7 +3451,6 @@
        ]
       }
      ],
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -3599,7 +3540,6 @@
      "godkjenner": {
       "resultat": "avslaatt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -3632,7 +3572,6 @@
      "godkjenner": {
       "resultat": "avslaatt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -3662,7 +3601,6 @@
      "spor": "frist",
      "dokument": "6e051d5a-0000-4000-8000-000000000025",
      "gjelder": "6e051d5a-0000-4000-8000-000000000013",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "6e051d5a-0000-4000-8000-000000000007",
      "akseptfrist": null,
@@ -3757,7 +3695,6 @@
      "godkjenner": {
       "resultat": "frafalt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -3787,7 +3724,6 @@
      "spor": "frist",
      "dokument": "6d051bc7-0000-4000-8000-000000000028",
      "gjelder": "6d051bc7-0000-4000-8000-000000000013",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "6d051bc7-0000-4000-8000-000000000007",
      "akseptfrist": null,
@@ -3859,7 +3795,6 @@
      "godkjenner": {
       "resultat": "frafalt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -3944,7 +3879,6 @@
        ]
       }
      ],
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -3986,7 +3920,6 @@
      "spor": "frist",
      "dokument": "6905157b-0000-4000-8000-000000000024",
      "gjelder": "6905157b-0000-4000-8000-000000000013",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "6905157b-0000-4000-8000-000000000007",
      "akseptfrist": null,
@@ -4082,7 +4015,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -4112,7 +4044,6 @@
      "spor": "frist",
      "dokument": "6a05170e-0000-4000-8000-000000000024",
      "gjelder": "6a05170e-0000-4000-8000-000000000013",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "6a05170e-0000-4000-8000-000000000007",
      "akseptfrist": null,
@@ -4215,7 +4146,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -4272,7 +4202,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -4339,7 +4268,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -4436,7 +4364,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -4498,7 +4425,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -4565,7 +4491,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -4615,7 +4540,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -4638,7 +4562,6 @@
      "spor": "frist",
      "dokument": "9a936492-0000-4000-8000-00000000001b",
      "gjelder": "9a936492-0000-4000-8000-00000000000f",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "9a936492-0000-4000-8000-000000000006",
      "akseptfrist": null,
@@ -4731,7 +4654,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -4754,7 +4676,6 @@
      "spor": "frist",
      "dokument": "3fc3b285-0000-4000-8000-00000000001b",
      "gjelder": "3fc3b285-0000-4000-8000-00000000000f",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "3fc3b285-0000-4000-8000-000000000006",
      "akseptfrist": null,
@@ -4876,7 +4797,6 @@
      "godkjenner": {
       "resultat": "avslaatt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -4906,7 +4826,6 @@
      "spor": "frist",
      "dokument": "36b88f50-0000-4000-8000-000000000020",
      "gjelder": "36b88f50-0000-4000-8000-000000000013",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "36b88f50-0000-4000-8000-000000000007",
      "akseptfrist": null,
@@ -5002,7 +4921,6 @@
        ]
       }
      ],
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -5044,7 +4962,6 @@
      "spor": "frist",
      "dokument": "e235fe46-0000-4000-8000-000000000020",
      "gjelder": "e235fe46-0000-4000-8000-000000000013",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "e235fe46-0000-4000-8000-000000000007",
      "akseptfrist": null,
@@ -5121,7 +5038,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -5144,7 +5060,6 @@
      "spor": "frist",
      "dokument": "54f758e7-0000-4000-8000-00000000001b",
      "gjelder": "54f758e7-0000-4000-8000-00000000000f",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "54f758e7-0000-4000-8000-000000000006",
      "akseptfrist": null,
@@ -5220,7 +5135,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -5290,7 +5204,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -5333,7 +5246,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -5356,7 +5268,6 @@
      "spor": "frist",
      "dokument": "09337a4d-0000-4000-8000-00000000001b",
      "gjelder": "09337a4d-0000-4000-8000-00000000000f",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "09337a4d-0000-4000-8000-000000000006",
      "akseptfrist": null,
@@ -5448,7 +5359,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -5471,7 +5381,6 @@
      "spor": "frist",
      "dokument": "22383729-0000-4000-8000-00000000001b",
      "gjelder": "22383729-0000-4000-8000-00000000000f",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "22383729-0000-4000-8000-000000000006",
      "akseptfrist": null,
@@ -5594,7 +5503,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -5635,7 +5543,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -5658,7 +5565,6 @@
      "spor": "frist",
      "dokument": "710a50c9-0000-4000-8000-00000000001b",
      "gjelder": "710a50c9-0000-4000-8000-00000000000f",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "710a50c9-0000-4000-8000-000000000006",
      "akseptfrist": null,
@@ -5774,7 +5680,6 @@
      "spor": "frist",
      "dokument": "de66fe5b-0000-4000-8000-00000000001f",
      "gjelder": "de66fe5b-0000-4000-8000-000000000013",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "de66fe5b-0000-4000-8000-000000000007",
      "akseptfrist": null,
@@ -5876,7 +5781,6 @@
      "spor": "frist",
      "dokument": "b1fb0ea1-0000-4000-8000-00000000001f",
      "gjelder": "b1fb0ea1-0000-4000-8000-000000000013",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "b1fb0ea1-0000-4000-8000-000000000007",
      "akseptfrist": null,
@@ -5950,7 +5854,6 @@
      "spor": "frist",
      "dokument": "94513788-0000-4000-8000-00000000001f",
      "gjelder": "94513788-0000-4000-8000-000000000013",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "94513788-0000-4000-8000-000000000007",
      "akseptfrist": null,
@@ -6059,7 +5962,6 @@
        ]
       }
      ],
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -6134,7 +6036,6 @@
      "godkjenner": {
       "resultat": "avslaatt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -6203,7 +6104,6 @@
      "godkjenner": {
       "resultat": "avslaatt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -6264,7 +6164,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -6305,7 +6204,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -6328,7 +6226,6 @@
      "spor": "frist",
      "dokument": "544bc861-0000-4000-8000-00000000001b",
      "gjelder": "544bc861-0000-4000-8000-00000000000f",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "544bc861-0000-4000-8000-000000000006",
      "akseptfrist": null,
@@ -6406,7 +6303,6 @@
      "godkjenner": {
       "resultat": "frafalt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -6439,7 +6335,6 @@
      "godkjenner": {
       "resultat": "avslaatt"
      },
-     "bareVarselet": false,
      "erstatter": "680513e8-0000-4000-8000-000000000018",
      "paaberopelse": null,
      "akseptfrist": null,
@@ -6488,7 +6383,6 @@
      "godkjenner": {
       "resultat": "frafalt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -6521,7 +6415,6 @@
      "godkjenner": {
       "resultat": "avslaatt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -6570,7 +6463,6 @@
      "godkjenner": {
       "resultat": "frafalt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -6620,7 +6512,6 @@
      "godkjenner": {
       "resultat": "frafalt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -6670,7 +6561,6 @@
        ]
       }
      ],
-     "bareVarselet": false,
      "erstatter": "ddfd7ee5-0000-4000-8000-000000000018",
      "paaberopelse": null,
      "akseptfrist": null,
@@ -6748,7 +6638,6 @@
      "godkjenner": {
       "resultat": "frafalt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -6778,7 +6667,6 @@
      "spor": "frist",
      "dokument": "dafd7a2c-0000-4000-8000-00000000002d",
      "gjelder": "dafd7a2c-0000-4000-8000-000000000013",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "dafd7a2c-0000-4000-8000-000000000022",
      "akseptfrist": null,
@@ -6941,7 +6829,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -6996,7 +6883,6 @@
        ]
       }
      ],
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -7077,7 +6963,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -7107,7 +6992,6 @@
      "spor": "frist",
      "dokument": "1c989e77-0000-4000-8000-000000000025",
      "gjelder": "1c989e77-0000-4000-8000-000000000013",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "1c989e77-0000-4000-8000-000000000007",
      "akseptfrist": null,
@@ -7477,7 +7361,6 @@
      "godkjenner": {
       "resultat": "avslaatt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -7546,7 +7429,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -7576,7 +7458,6 @@
      "spor": "frist",
      "dokument": "6774c853-0000-4000-8000-000000000025",
      "gjelder": "6774c853-0000-4000-8000-000000000013",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "6774c853-0000-4000-8000-000000000007",
      "akseptfrist": null,
@@ -7648,7 +7529,6 @@
      "spor": "frist",
      "dokument": "42024b93-0000-4000-8000-000000000019",
      "gjelder": "42024b93-0000-4000-8000-00000000000d",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "42024b93-0000-4000-8000-000000000007",
      "akseptfrist": null,
@@ -7706,7 +7586,6 @@
      "spor": "frist",
      "dokument": "42024b93-0000-4000-8000-00000000002d",
      "gjelder": "42024b93-0000-4000-8000-000000000022",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "42024b93-0000-4000-8000-000000000007",
      "akseptfrist": null,
@@ -7811,7 +7690,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -7884,7 +7762,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -7956,7 +7833,6 @@
      "spor": "frist",
      "dokument": "929f59a2-0000-4000-8000-000000000027",
      "gjelder": "929f59a2-0000-4000-8000-000000000013",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "929f59a2-0000-4000-8000-000000000007",
      "akseptfrist": null,
@@ -8351,7 +8227,6 @@
      "godkjenner": {
       "resultat": "avslaatt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -8994,7 +8869,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -9035,7 +8909,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -9076,7 +8949,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -9118,7 +8990,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -9141,7 +9012,6 @@
      "spor": "frist",
      "dokument": "bdec6a79-0000-4000-8000-00000000001b",
      "gjelder": "bdec6a79-0000-4000-8000-00000000000f",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "bdec6a79-0000-4000-8000-000000000006",
      "akseptfrist": null,
@@ -9234,7 +9104,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -9257,7 +9126,6 @@
      "spor": "frist",
      "dokument": "beec6c0c-0000-4000-8000-00000000001b",
      "gjelder": "beec6c0c-0000-4000-8000-00000000000f",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "beec6c0c-0000-4000-8000-000000000006",
      "akseptfrist": null,
@@ -9335,7 +9203,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -9358,7 +9225,6 @@
      "spor": "frist",
      "dokument": "bfec6d9f-0000-4000-8000-00000000001b",
      "gjelder": "bfec6d9f-0000-4000-8000-00000000000f",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "bfec6d9f-0000-4000-8000-000000000006",
      "akseptfrist": null,
@@ -9529,7 +9395,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -9737,7 +9602,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -9804,7 +9668,6 @@
        ]
       }
      ],
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -9866,7 +9729,6 @@
        ]
       }
      ],
-     "bareVarselet": false,
      "erstatter": "c1d0fa59-0000-4000-8000-00000000000c",
      "paaberopelse": null,
      "akseptfrist": null,
@@ -9938,7 +9800,6 @@
        ]
       }
      ],
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -10000,7 +9861,6 @@
        ]
       }
      ],
-     "bareVarselet": false,
      "erstatter": "bed0f5a0-0000-4000-8000-000000000018",
      "paaberopelse": null,
      "akseptfrist": null,
@@ -10071,7 +9931,6 @@
        ]
       }
      ],
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -10126,7 +9985,6 @@
      "godkjenner": {
       "resultat": "avslaatt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -10159,7 +10017,6 @@
      "godkjenner": {
       "resultat": "avslaatt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -10219,7 +10076,6 @@
        ]
       }
      ],
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -10305,7 +10161,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -10359,7 +10214,6 @@
        ]
       }
      ],
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -10431,7 +10285,6 @@
        ]
       }
      ],
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -10504,7 +10357,6 @@
        ]
       }
      ],
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -10591,7 +10443,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -10657,7 +10508,6 @@
      "godkjenner": {
       "resultat": "avslaatt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -10713,7 +10563,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -10760,7 +10609,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -10827,7 +10675,6 @@
        ]
       }
      ],
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -10957,7 +10804,6 @@
      "spor": "frist",
      "dokument": "a56c0ed7-0000-4000-8000-000000000023",
      "gjelder": "a56c0ed7-0000-4000-8000-000000000011",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "a56c0ed7-0000-4000-8000-000000000006",
      "akseptfrist": "2026-10-15",
@@ -11158,7 +11004,6 @@
      "spor": "frist",
      "dokument": "a66c106a-0000-4000-8000-000000000023",
      "gjelder": "a66c106a-0000-4000-8000-000000000011",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "a66c106a-0000-4000-8000-000000000006",
      "akseptfrist": "2026-10-15",
@@ -11403,7 +11248,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -11478,7 +11322,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -11519,7 +11362,6 @@
      "godkjenner": {
       "resultat": "avslaatt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -11605,7 +11447,6 @@
      "godkjenner": {
       "resultat": "avslaatt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -11655,7 +11496,6 @@
      "godkjenner": {
       "resultat": "avslaatt"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,
@@ -11685,7 +11525,6 @@
      "spor": "frist",
      "dokument": "a66e4f01-0000-4000-8000-000000000037",
      "gjelder": "a66e4f01-0000-4000-8000-000000000025",
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": "a66e4f01-0000-4000-8000-000000000007",
      "akseptfrist": null,
@@ -11798,7 +11637,6 @@
      "godkjenner": {
       "resultat": "godkjent"
      },
-     "bareVarselet": false,
      "erstatter": null,
      "paaberopelse": null,
      "akseptfrist": null,

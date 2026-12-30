@@ -1041,7 +1041,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'relasjon',
     'viser_til',
     [
-      'utledning/dokumentene.ts:varsleneIBrevet',
+      'utledning/dokumentene.ts:varsleneIKravene',
       'utledning/utled.ts:utledSporene.lesBrevet',
       'utledning/varselendringer.ts:avvikIFristvarslene',
       'utledning/varslene.ts:egetFristvarsel',
@@ -1165,7 +1165,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'varsler',
     [
       'spor/forhold/utledning.ts:kildeneIBrevet',
-      'utledning/dokumentene.ts:varsleneIBrevet',
+      'utledning/dokumentene.ts:varsleneIKravene',
       AVVIK_I_VARSLENE,
     ],
   ],
@@ -1252,7 +1252,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'utsagn',
     'hjemmel',
     [
-      'utledning/dokumentene.ts:varsleneIBrevet',
+      AVVIK_I_HENVISNINGENE,
       'spor/forhold/utledning.ts:varsleneISaken',
       AVVIK_I_VEDERLAGSVARSLENE,
       'spor/vederlag/utledning.ts:avvikIVederlagsvarslene.likt',
@@ -1530,7 +1530,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'relasjon',
     'til',
     [
-      'utledning/dokumentene.ts:varsleneIBrevet',
+      AVVIK_I_HENVISNINGENE,
       AVVIK_I_VEDERLAGSVARSLENE,
       'spor/vederlag/utledning.ts:kontrollerKunnskapsdatoene.iEtBytte',
       'utledning/dokumentene.ts:iKortbrevet',
@@ -2062,7 +2062,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'innholdIFristen',
     [
       'utledning/dokumentene.ts:foresporsleneIBrevet',
-      'utledning/dokumentene.ts:varsleneIBrevet',
+      'utledning/dokumentene.ts:varsleneIKravene',
       SVAR_PAA_FORESPORSLER,
       VED_FRISTKRAVET,
       UTFALLET_I_KRAVSPORET,
@@ -2170,7 +2170,8 @@ export const UTLEDNINGEN: Lesbar[] = [
     'vederlagsvarsleneI',
     [
       AVVIK_I_VEDERLAGSVARSLENE,
-      'utledning/dokumentene.ts:varsleneIBrevet',
+      'utledning/dokumentene.ts:vedleggTilBrevet',
+      AVVIK_I_HENVISNINGENE,
       'utledning/utled.ts:utledSporene.registrerVederlagsvarslene',
     ],
   ],

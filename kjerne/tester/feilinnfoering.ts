@@ -10573,9 +10573,9 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F3638d',
-    feilklasse: 'varslene om vederlag gir ingen vedlegg ved sending eller gjenlesing (VS-U125)',
+    feilklasse: 'varslene om vederlag gir ingen vedlegg ved sending (VS-U125)',
     fil: `${K}/utledning/dokumentene.ts`,
-    endringer: [['  ...vederlagsvarsleneI(d),', '']],
+    endringer: [['    ...vederlagsvarsleneI({ krav: d.krav, utsagn: [] }),', '']],
     mal: ['VS-U125. Dokumentet med varsel etter'],
   },
   {
@@ -10584,8 +10584,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        "'dokument' in h || (element && varseletErVedlagt(element, b.t))",
-        "!('dokument' in h) && element && varseletErVedlagt(element, b.t)",
+        'kilde && varseletErVedlagt(kilde, b.t)',
+        "!('dokument' in h) && kilde && varseletErVedlagt(kilde, b.t)",
       ],
     ],
     mal: ['VS-U125. Dokumentet med varsel etter'],
@@ -10615,6 +10615,18 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['innsigelsen først gitt i eget svar på A og gjentatt for P1 omtales ved bytte til B'],
+  },
+  {
+    id: 'F3638h',
+    feilklasse: 'et vedlegg som står i den sendte blanketten, kan fjernes fra journalen (BL-16)',
+    fil: `${K}/format/leser.ts`,
+    endringer: [
+      [
+        '(data.blankettramme.vedlegg?.verdier.length ?? 0) !== dokument.dokumentasjon.length',
+        '(data.blankettramme.vedlegg?.verdier.length ?? 0) < dokument.dokumentasjon.length',
+      ],
+    ],
+    mal: ['VS-U125. Dokumentet med varsel etter'],
   },
 ];
 /** En kopi av arbeidstreet. */

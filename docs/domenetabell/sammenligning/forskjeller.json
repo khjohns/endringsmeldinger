@@ -129,18 +129,6 @@
    }
   }
  },
- "F-MM-VS-U34-34.1.2": {
-  "steder": {
-   "KOE-17 brev 2": {
-    "vedtak": [
-     "OV-U150",
-     "VS-U146",
-     "VS-U164"
-    ],
-    "naa": "1fa77a6699183c83"
-   }
-  }
- },
  "F-MM-VS-U34-34.1.3": {
   "steder": {
    "KOE-17 brev 2": {
@@ -167,18 +155,6 @@
      "VS-U125"
     ],
     "naa": "20cc590856298c28"
-   }
-  }
- },
- "F-MM-VS-U96-samme-dokument": {
-  "steder": {
-   "KOE-17 brev 2": {
-    "vedtak": [
-     "OV-U150",
-     "VS-U146",
-     "VS-U164"
-    ],
-    "naa": "5c1257b00e6c919a"
    }
   }
  },
@@ -379,13 +355,6 @@
  },
  "BF-51": {
   "steder": {
-   "KOE-17 brev 3": {
-    "vedtak": [
-     "OV-U150",
-     "VS-U146"
-    ],
-    "naa": "12c80bec504af437"
-   },
    "KOE-17 brev 4": {
     "vedtak": [
      "OV-U155",

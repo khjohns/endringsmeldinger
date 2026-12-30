@@ -926,6 +926,8 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['frosset/brevtekst.ts'],
   ],
   // Omtalen av et dokument og vedleggene i brevet (OV-U150, LV-U42), og datoene i meldingene.
+  ['LagtTil', 'utsagn', 'dokumentasjon', ['frosset/brevdeler.ts:fileneTil']],
+  ['Journalen', 'brevtekst', 'fileneTil', ['frosset/brevdeler.ts:varseletErVedlagt']],
   ['Journalen', 'brevtekst', 'lagtTil', ['frosset/brevdeler.ts']],
   ['KORRESPONDANSETYPEN', 'brevtekst', 'bestemt', ['frosset/ordlyd.ts']],
   [

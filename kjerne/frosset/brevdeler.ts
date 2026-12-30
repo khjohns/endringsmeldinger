@@ -239,6 +239,11 @@ export class Journalen {
     return this.iDokument.get(id);
   }
 
+  /** Filene i det registrerte dokumentet eller i brevet med varselet. */
+  fileneTil(id: string) {
+    return this.lagtTil.get(id)?.dokumentasjon ?? this.dokumentMed(id)?.dokumentasjon ?? [];
+  }
+
   element(id: string): Element {
     const e = this.elementer.get(id);
     if (!e) throw new KanIkkeUttrykkes(`brevet viser til ${id}, som ikke finnes i saken`);
@@ -518,6 +523,6 @@ export class UtdypningUtenPunkt extends Error {}
 /** Brevet med det tidligere varselet ligger ved det nye brevet (VS-U51). */
 export function varseletErVedlagt(varsel: string, { j, nytt }: Pick<Tekst, 'j' | 'nytt'>): boolean {
   const vedlagte = new Set(nytt.dokumentasjon.map((v) => v.vedlegg_id));
-  const filene = j.dokumentMed(varsel)?.dokumentasjon ?? [];
+  const filene = j.fileneTil(varsel);
   return filene.length > 0 && filene.every((v) => vedlagte.has(v.vedlegg_id));
 }

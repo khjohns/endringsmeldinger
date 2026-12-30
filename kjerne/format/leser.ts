@@ -724,6 +724,8 @@ function kontrollerBrevfeltene(h: Journalrad, data: Dokumentdata, dokument: Doku
   if (data.blankettramme !== undefined) {
     if ((h.format ?? 0) < FORMAT_MED_BLANKETT)
       throw new Uforstaatt('ordene rundt blanketten krever format 5 (B-10)');
+    if ((data.blankettramme.vedlegg?.verdier.length ?? 0) !== dokument.dokumentasjon.length)
+      throw new Uforstaatt('antallet vedlegg stemmer ikke med den sendte blanketten (BL-16)');
     if (
       data.rammetekst !== undefined ||
       data.brevtekst?.some((a) => a.oppbygning?.art !== 'blankett')

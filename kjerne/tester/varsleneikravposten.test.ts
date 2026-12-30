@@ -176,12 +176,18 @@ describe('varselet i et dokument eller et annet brev (VS-U146 punkt 8 og 10)', (
       expect.soft(rad.data.dokumentasjon).toEqual(filer);
       expect.soft(brevteksten(s)).toContain('Brevet er vedlagt.');
       expect(utledJournal(s.journal, KJERNE).begrensninger).toEqual([]);
-      const uten = structuredClone(s.journal);
-      delete uten.at(-1)!.data.dokumentasjon;
-      expect(utledJournal(uten, KJERNE).begrensninger).toContainEqual({
-        hendelse: rad.event_id,
-        grunn: 'vedleggene stemmer ikke med dokumentene brevet viser til',
-      });
+      for (const ekstra of [false, true]) {
+        const endret = structuredClone(s.journal);
+        const data = endret.at(-1)!.data;
+        if (ekstra) {
+          const liste = data.dokumentasjon as Data[];
+          liste.push({ ...liste[0], vedlegg_id: randomUUID() });
+        } else delete data.dokumentasjon;
+        expect(utledJournal(endret, KJERNE).begrensninger).toContainEqual({
+          hendelse: rad.event_id,
+          grunn: 'antallet vedlegg stemmer ikke med den sendte blanketten (BL-16)',
+        });
+      }
     }
   );
 
