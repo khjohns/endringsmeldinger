@@ -1,44 +1,18 @@
-import { Worker } from 'node:worker_threads';
+import { parallelleForloep } from './parallelleForloep.ts';
 import { expect, it } from 'vitest';
 import { type proevVederlagsbrevene, utvalgetAvVederlagsbrev } from './motmodellen.ts';
 
-it('ulike ledd og godtakelser i motmodellen får ulike brev', async ({ onTestFinished }) => {
+it('ulike ledd og godtakelser i motmodellen får ulike brev', async () => {
   const utvalg = utvalgetAvVederlagsbrev();
   expect(utvalg).toHaveLength(711);
-  // Forløpene er uavhengige, men hvert brev skal sammenlignes med brevene fra alle delene.
-  const arbeidere = [0, 1, 2];
-  const deler = await Promise.all(
-    arbeidere.map(async (del) => {
-      const kjeder = utvalg.filter((_, i) => i % arbeidere.length === del);
-      const arbeider = new Worker(new URL('./vederlagsbrev-arbeider.ts', import.meta.url), {
-        workerData: kjeder,
-      });
-      onTestFinished(async () => {
-        await arbeider.terminate();
-      });
-      type Svar = ReturnType<typeof proevVederlagsbrevene>;
-      const svar = await new Promise<Svar>((resolve, reject) => {
-        let mottatt: Svar | undefined;
-        arbeider.once('message', (s: Svar) => {
-          mottatt = s;
-        });
-        arbeider.once('error', reject);
-        arbeider.once('messageerror', reject);
-        arbeider.once('exit', (kode) => {
-          if (kode === 0 && mottatt) resolve(mottatt);
-          else reject(new Error(`Del ${del + 1} avsluttet med kode ${kode}, uten gyldig svar`));
-        });
-      });
-      expect(svar.map((s) => s.kilde)).toEqual(kjeder.map((k) => k.kilde));
-      return svar;
-    })
+  const svar = await parallelleForloep<ReturnType<typeof proevVederlagsbrevene>[number]>(
+    new URL('./vederlagsbrev-arbeider.ts', import.meta.url),
+    utvalg
   );
+  expect(svar.map((s) => s.kilde)).toEqual(utvalg.map((k) => k.kilde));
   const tekster = new Map<string, string>();
   const avvik: unknown[] = [];
-  // Behold rekkefølgen fra modellen også i feilmeldingene.
-  for (const i of utvalg.keys()) {
-    const { kilde, brev, resultat, forventet } =
-      deler[i % deler.length]![Math.floor(i / deler.length)]!;
+  for (const { kilde, brev, resultat, forventet } of svar) {
     if (resultat !== forventet) avvik.push({ kilde, resultat });
     for (const [tekst, ledd] of brev) {
       const foer = tekster.get(tekst);

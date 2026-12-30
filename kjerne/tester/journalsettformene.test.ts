@@ -5,7 +5,8 @@
 
 import { describe, expect, it } from 'vitest';
 import type { Journalrad } from '../typer.ts';
-import { dagensForloep, formerSomMangler, settet, type FastForloep } from './journalsett.ts';
+import { parallelleForloep } from './parallelleForloep.ts';
+import { kjoeringene, formerSomMangler, settet, type FastForloep } from './journalsett.ts';
 
 /** Et forløp med én rad, for prøvene av formene. */
 const medData = (data: Record<string, unknown>): FastForloep => ({
@@ -15,7 +16,14 @@ const medData = (data: Record<string, unknown>): FastForloep => ({
 
 describe('formene i de faste journalene (#1058)', () => {
   it('hver form kjernen skriver nå, står i en fast journal (ellers: journalsett.ts --legg-til <issuenummer>)', async () => {
-    const mangler = formerSomMangler(settet(), await dagensForloep());
+    const ider = [...kjoeringene().keys()];
+    const svar = await parallelleForloep<{ id: string; forloep: FastForloep | null }>(
+      new URL('./journaler-arbeider.ts', import.meta.url),
+      ider
+    );
+    expect(svar.map((s) => s.id)).toEqual(ider);
+    const dagens = svar.map((s) => s.forloep).filter((f) => f !== null);
+    const mangler = formerSomMangler(settet(), dagens);
     expect([...mangler].map(([form, f]) => `${form} (${f.forloep})`)).toEqual([]);
   });
 });
