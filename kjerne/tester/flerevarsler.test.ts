@@ -256,7 +256,9 @@ describe('varslene i brevet og sporene (VS-U127, VS-U146 punkt 8 og M5)', () => 
         klar_over_utgiftene: '2026-10-02',
       }
     );
-    const vist = forhaandsvistBrev(s.visRad('TE', brev)!);
+    const rad = s.visRad('TE', brev);
+    expect(rad).not.toBeNull();
+    const vist = forhaandsvistBrev(rad!);
     brev.varsler[1].klar_over_utgiftene = '2026-10-04';
     const utfall = vurder({ ...brev, ...vist }, s.kontekst('TE'), s.journal, KJERNE, new Map());
     expect(utfall).toMatchObject({ godtatt: false, avvisning: { regel: 'DATO_ETTER_BREVET' } });

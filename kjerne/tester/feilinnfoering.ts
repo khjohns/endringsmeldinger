@@ -5460,7 +5460,12 @@ const MUTASJONER: Mutasjon[] = [
         "  if (new Set(k.varsler.map((v) => VARSELSPOR[v.hjemmel])).size > 1) return ['Flere spor'];\n  k.varsler.forEach((v, i) => {",
       ],
     ],
-    mal: ['ett brev med varsler i begge spor'],
+    mal: [
+      'ett brev med varsler i begge spor, først 34.1.2',
+      'ett brev med varsler i begge spor, først 33.4',
+      'en kunnskapsdato etter brevdatoen stopper også fristvarselet',
+      'ett ugyldig varsel avviser hele brevet uten hendelser',
+    ],
   },
   {
     id: 'F1823c',
