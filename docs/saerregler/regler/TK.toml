@@ -648,11 +648,11 @@ sted = [
 belegg = ["VS-U146 punkt 13", "LV-U119"]
 utfall = "med videre"
 endring = "Gjaldt den tidligere innsigelsen et annet varsel, sier brevet det (R:BR-11). Innsigelsen kan også være gitt i et innlegg eller et dokument, også i en annen sak (VS-U146 punkt 13). Er den frafalt i et brev, regnes bare det som er gitt etterpå."
-grunn = "Feil i dag: gjelder den nye innsigelsen et annet varsel enn den gamle, viser brevet likevel til den gamle uten å si det."
+grunn = "For kravposter etter 34.4 omtaler brevet den første innsigelsen mot det tidligere varselet separat. Det nye varselet har egen dato. Dette gjelder også når innsigelsen først stod i et eget varselsvar (VS-U146 punkt 13)."
 dekning = "mangler"
 i_det_nye = "Tidligere standpunkt: Svaret sier ikke hvor innsigelsen først ble gitt. Modellen har bare foerstGitt på brevet"
 tema = ["flere saker", "svaret, varslene og innsigelsene"]
-dekker = ["M:F2429c", "M:F3168g", "M:F2529q"]
+dekker = ["M:F2429c", "M:F3168g", "M:F2529q", "M:F3638g"]
 
 [[regel]]
 id = "TK-55"
@@ -687,7 +687,7 @@ dekker = ["M:F3324av"]
 [[regel]]
 id = "TK-57"
 regel = "Viser kravposten til et annet varsel enn det den tidligere innsigelsen gjaldt, sier brevet at innsigelsen ikke gjelder varselet kravposten viser til nå."
-sted = ["kjerne/utledning/innsigelser.ts:uavklarteIBrevet"]
+sted = ["kjerne/utledning/innsigelser.ts:uavklart"]
 belegg = ["VS-U146 punkt 12, 13 og 16"]
 utfall = "faller"
 grunn = "Uten innsigelse nå eller tidligere i et brev mot varselet kravposten bygger på, utelates det. Ved en ny innsigelse omtales den tidligere innsigelsen mot et annet varsel separat (R:BR-04 og BR-11)."

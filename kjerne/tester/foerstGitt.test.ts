@@ -1,6 +1,9 @@
 /** #3631 steg 4B. VS-U146 punkt 8–16 og OV-U150. */
 import { randomUUID } from 'node:crypto';
 import { expect, it } from 'vitest';
+import { innsigelsenGjelderIkke } from '../utledning/visning.ts';
+import { vederlagsutkastet } from '../spor/vederlag/kommando.ts';
+import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { utledJournal } from '../kommandoer/skriving.ts';
 import {
   harHattInnsigelseMotVarselet,
@@ -163,6 +166,133 @@ it.each(['innlegg', 'dokument'])(
     });
   }
 );
+
+const motRegningsarbeidet = { P1: { aksepterer: true, varslet_i_tide: false } };
+
+function innsigelseMotVarselet(s: Sak, id: string) {
+  return s.send('BH', {
+    type: 'brev',
+    svar: [svar('vederlag', id, { varslet_i_tide: false }, {}, null)],
+  });
+}
+
+it('TK-57: ved bytte fra A til B og C viser utkastet og brevet frafallet mot C (VS-U146 punkt 12 og 16)', () => {
+  const s = paaberopt();
+  const hjemmel = '34.4';
+  const [a] = varsle(s, hjemmel, 'Graving');
+  const [b] = varsle(s, hjemmel, 'Pigging');
+  const [c] = varsle(s, hjemmel, 'Sprenging');
+  const motC = innsigelseMotVarselet(s, c!.varsel);
+  s.send('TE', vederlagskrav([{ ...REGNING, varsler: [{ hjemmel, ...a }] }]));
+  const motA = svarVederlag(s, motRegningsarbeidet);
+  s.send('TE', { type: 'bytte_av_varsel', fra: a!.varsel, til: [b, c] });
+  const u = s.u();
+  const uten = { P1: { aksepterer: true, varslet_i_tide: true } };
+  const utkast = vederlagsutkastet(vederlagssvar(s, uten) as Svarutkast, u, KJERNE.regler);
+  const frafall = svarVederlag(s, uten);
+  const brev = tekst(frafall);
+  expect(brev).toContain('gir opp innsigelsen i brev 5 av 6. oktober 2026');
+  expect(brev).not.toContain('gir opp innsigelsen i brev 7');
+  expect(utkast.standpunkter.find((x) => x.hjemmel === hjemmel)).toMatchObject({ iBrevet: true });
+  expect(tidligereInnsigelser(u, 'vederlag')).toContainEqual(
+    expect.objectContaining({ dokument: motC.event_id, iTideBetyr: 'gir_opp' })
+  );
+  expect(innsigelsenGjelderIkke(s.u(), frafall.event_id).size).toBe(0);
+  const nytt = svarVederlag(s, motRegningsarbeidet);
+  kontroller(s, [
+    { varsel: b!.varsel, hendelse: nytt.event_id },
+    { varsel: c!.varsel, hendelse: nytt.event_id },
+  ]);
+  s.send('TE', { type: 'bytte_av_varsel', fra: b!.varsel, til: [a] });
+  svarVederlag(s, motRegningsarbeidet);
+  kontroller(s, [
+    { varsel: a!.varsel, hendelse: motA.event_id },
+    { varsel: c!.varsel, hendelse: nytt.event_id },
+  ]);
+});
+
+it('TK-57: innsigelsen først gitt i eget svar på A og gjentatt for P1 omtales ved bytte til B (VS-U146 punkt 13)', () => {
+  const s = paaberopt();
+  const hjemmel = '34.4';
+  const [a] = varsle(s, hjemmel, 'Graving');
+  const [b] = varsle(s, hjemmel, 'Pigging');
+  const foerste = innsigelseMotVarselet(s, a!.varsel);
+  s.send('TE', vederlagskrav([{ ...REGNING, varsler: [{ hjemmel, ...a }] }]));
+  svarVederlag(s, motRegningsarbeidet);
+  kontroller(s, [{ varsel: a!.varsel, hendelse: foerste.event_id }]);
+  const foer = structuredClone(s.journal);
+  s.send('TE', { type: 'bytte_av_varsel', fra: a!.varsel, til: [b] });
+  const nytt = svarVederlag(s, motRegningsarbeidet);
+  kontroller(s, [{ varsel: b!.varsel, hendelse: nytt.event_id }]);
+  expect(s.journal.slice(0, foer.length)).toEqual(foer);
+  expect(tekst(nytt)).toContain(
+    'Innsigelsen i brev 4 av 5. oktober 2026 gjaldt varselet om «Graving» i brev 2 av 3. oktober 2026.'
+  );
+});
+
+it('TK-57: innsigelsen fra eget svar som er gjentatt for P1, kan avgrenses mot P2 (VS-U146 punkt 12 og 13)', () => {
+  const s = paaberopt();
+  const [a] = varsle(s, '34.4', 'Graving');
+  const foerste = innsigelseMotVarselet(s, a!.varsel);
+  const post = { ...REGNING, varsler: [{ hjemmel: '34.4', ...a }] };
+  s.send('TE', vederlagskrav([post]));
+  svarVederlag(s, motRegningsarbeidet);
+  s.send(
+    'TE',
+    vederlagskrav([
+      { ...post, id: postene(s)[0]!.id },
+      { ...post, beskrivelse: 'Pigging' },
+    ])
+  );
+  const rad = svarVederlag(s, {
+    ...motRegningsarbeidet,
+    P2: { aksepterer: true, varslet_i_tide: true },
+  });
+  kontroller(s, [{ post: postene(s)[0]!.id, hendelse: foerste.event_id }]);
+  expect(innsigelsenGjelderIkke(s.u(), rad.event_id).get(postene(s)[1]!.id)?.dokument).toBe(
+    foerste.event_id
+  );
+  expect(tekst(rad)).toContain('gjelder ikke P2');
+  expect(tekst(rad)).not.toContain('gir opp innsigelsen');
+});
+
+it('TK-57: etter bytte tilbake gir byggherren opp en ny innsigelse fra eget varselsvar for P1 (VS-U146 punkt 12 og 16)', () => {
+  const s = paaberopt();
+  const [a] = varsle(s, '34.4', 'Graving');
+  const [b] = varsle(s, '34.4', 'Pigging');
+  const uten = { P1: { aksepterer: true, varslet_i_tide: true } };
+  s.send('TE', vederlagskrav([{ ...REGNING, varsler: [{ hjemmel: '34.4', ...a }] }]));
+  svarVederlag(s, uten);
+  s.send('TE', { type: 'bytte_av_varsel', fra: a!.varsel, til: [b] });
+  const innlegg = s.send('BH', {
+    ...INNLEGGET,
+    gjelder: s.journal.at(-1)!.event_id,
+    utdypning: 'Graving ble varslet for sent.',
+  });
+  const motA = innsigelseMotVarselet(s, a!.varsel);
+  s.send('TE', { type: 'bytte_av_varsel', fra: b!.varsel, til: [a] });
+  const foer = s.u();
+  const rad = svarVederlag(s, uten);
+  expect(tekst(rad).match(/gir opp innsigelsen/g)).toHaveLength(1);
+  expect(tidligereInnsigelser(foer, 'vederlag')).toContainEqual(
+    expect.objectContaining({ dokument: motA.event_id, iTideBetyr: 'gir_opp' })
+  );
+  expect(innsigelsenGjelderIkke(s.u(), rad.event_id).size).toBe(0);
+  const sted = {
+    hjemmel: '34.4',
+    post: postene(s)[0]!.id,
+    varsel: a!.varsel,
+    hendelse: innlegg.event_id,
+    element: (innlegg.data.utsagn as Data[])[0]!.id,
+  };
+  expect(
+    s.avvist('BH', {
+      type: 'revisjon',
+      erstatter: s.u().spor.vederlag.gjeldendeSvar!.id,
+      svar: { ...vederlagssvar(s, motRegningsarbeidet), foerst_gitt: [sted] },
+    })
+  ).toBe('UGYLDIG_INNSIGELSESHENVISNING');
+});
 
 it('34.4 beholder første dato per varsel ved retting, bytte tilbake og nytt krav', () => {
   const s = paaberopt();

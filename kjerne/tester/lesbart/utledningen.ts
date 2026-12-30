@@ -944,6 +944,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'post',
     [
       'utledning/innsigelser.ts:foersteSteder.gjelderHer',
+      KILDENE_TIL_BREVET,
       'utledning/innsigelser.ts:sammeSted',
       UTTALELSEN,
     ],
@@ -2116,6 +2117,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'svaretGjelderEtVarsel',
     [
       'utledning/innsigelser.ts:innsigelseneISporene',
+      KILDENE_TIL_BREVET,
       STANDPUNKTET_TIL,
       'utledning/utled.ts:utledSporene.varsleneISvaret',
     ],
@@ -2398,8 +2400,9 @@ export const UTLEDNINGEN: Lesbar[] = [
     'predikat',
     'vurdert',
     [
-      'utledning/innsigelser.ts:innsigelseneFoer',
-      'utledning/innsigelser.ts:uavklarteIBrevet',
+      'utledning/innsigelser.ts:staarFoer',
+      'utledning/innsigelser.ts:innsigelseneISporene',
+      'utledning/innsigelser.ts:uavklart',
       'utledning/innsigelser.ts:tidligereInnsigelser',
       'utledning/innsigelser.ts:innsigelserAaSvarePaa',
       'utledning/innsigelser.ts:innsigelserUtenKravpost.medUtfall',

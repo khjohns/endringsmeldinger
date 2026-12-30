@@ -276,8 +276,7 @@ function uttalelsen(
       foerst: sagtITide(foer, v)?.foerst ?? svaret,
       sier: 'i_tide',
       frafalt:
-        sist?.sier === 'for_sent' ||
-        (vurdert?.innsigelsen.post === null && sammeVarsel(v, vurdert.innsigelsen))
+        sist?.sier === 'for_sent' || (vurdert && kanGisOpp(v, vurdert.innsigelsen))
           ? svaret
           : sist?.frafalt,
     };
@@ -696,6 +695,8 @@ function lest(p: Utledning, spor: Spor, gjelder?: string, valgte?: Foresporselsh
       );
     const valgt =
       vurdert.find((x) => x.vurdert?.utfall === 'staar') ??
+      // Se etter innsigelsen mot et av postens varsler før en mot et tidligere varsel.
+      vurdert.find((x) => x.vurdert && !annetVarselForPosten(x.v, x.vurdert.innsigelsen)) ??
       vurdert.find((x) => x.vurdert) ??
       vurdert[0]!;
     return { ...valgt.v, gjelder: foerste.post ?? foerste.varsel, vurdert: valgt.vurdert, trengs };
@@ -771,16 +772,18 @@ export function harHattInnsigelse(
   return harHattInnsigelseMotVarselet(u, spor, st.gjelder, st.hjemmel);
 }
 
+type LestVarselISvaret = ReturnType<typeof lest>['varslene'][number];
+
+const staarFoer = (v: LestVarselISvaret): InnsigelseFoer[] =>
+  v.vurdert?.utfall === 'staar' ? [innsigelsen(v, v.vurdert.innsigelsen)] : [];
+
 /** Byggherrens innsigelser som står før brevet. */
 export const innsigelseneFoer = (
   p: Utledning,
   spor: Spor,
   gjelder?: string,
   valgte?: Foresporselshenvisning[]
-): InnsigelseFoer[] =>
-  lest(p, spor, gjelder, valgte).varslene.flatMap((v) =>
-    v.vurdert?.utfall === 'staar' ? [innsigelsen(v, v.vurdert.innsigelsen)] : []
-  );
+): InnsigelseFoer[] => lest(p, spor, gjelder, valgte).varslene.flatMap(staarFoer);
 
 /** Innsigelsene et «i tide» i et nytt svar er et svar på: de som står, og de som er uavklart. */
 export const innsigelserAaSvarePaa = (
@@ -865,7 +868,7 @@ export function tidligereInnsigelser(
       utfall === 'vises' || (utfall === 'ta_stilling' && annetVarselForPosten(v, gjort))
         ? null
         : utfall === 'ta_stilling' &&
-            (v.post !== null || (spor !== 'frist' && !sammeVarsel(v, gjort)))
+            (v.post !== null ? !kanGisOpp(v, gjort) : spor !== 'frist' && !sammeVarsel(v, gjort))
           ? 'gjelder_ikke'
           : 'gir_opp',
     dag: gjort.gitt?.dato ?? gjort.foerst.dag,
@@ -1010,15 +1013,15 @@ export function innsigelserUtenKravpost(u: Utledning): InnsigelseUtenKravpost[] 
 
 /** Innsigelsene før brevet i hvert spor, som skrivingen gir frysingen og brevteksten. */
 function kildeneTilBrevet(
-  u: Utledning,
-  spor: Spor,
+  sagt: readonly Uttalelsen[],
   frafallPaaVarsler: ReadonlySet<string>
 ): Innsigelseskilde[] {
-  if (spor === 'frist') return [];
   const kilder: Innsigelseskilde[] = [];
-  for (const x of detSomErSagt(u, spor)) {
+  for (const x of sagt) {
     if (!erInnsigelse(x) || !x.gitt) continue;
-    const p = standpunktetTil(x.foerst.s, x);
+    // Et eget varselsvar har ingen kravpost. Kravsvaret knytter den første kilden til posten.
+    const eget = x.gitt.post && svaretGjelderEtVarsel(x.foerst.s);
+    const p = standpunktetTil(x.foerst.s, eget ? { ...x, post: null } : x);
     if (p?.art !== 'rettidighet') continue;
     const foerst = p.mener ?? 'for_sent';
     const ment = x.ment ?? foerst;
@@ -1034,7 +1037,8 @@ function kildeneTilBrevet(
         continue;
       }
     }
-    kilder.push({ hjemmel: x.hjemmel, gitt, foerst, ment, svar: x.foerst.s.id });
+    const svar = eget ? x.sist.s : x.foerst.s;
+    kilder.push({ hjemmel: x.hjemmel, gitt, foerst, ment, svar: svar.id });
   }
   return kilder;
 }
@@ -1043,14 +1047,21 @@ function kildeneTilBrevet(
 const annetVarselForPosten = (v: Grunnlag, gjort: Uttalelsen): boolean =>
   v.post !== null && !sammeVarsel(v, gjort);
 
+// VS-U146 punkt 12 og 16. Et «i tide» for posten gir opp innsigelsen fra et eget
+// varselsvar. En innsigelse for en annen post kan bare avgrenses, selv med samme første dato.
+const kanGisOpp = (v: Grunnlag, gjort: Uttalelsen): boolean =>
+  (gjort.post === null || gjort.post === v.post) && sammeVarsel(v, gjort);
+
 /** Innsigelsene brevet kan avgrense til andre kravposter eller frafalle. */
+function uavklart(v: LestVarselISvaret): InnsigelseFoer[] {
+  if (v.vurdert?.utfall !== 'ta_stilling') return [];
+  const gjort = v.vurdert.innsigelsen;
+  if (annetVarselForPosten(v, gjort) || (v.post !== null && kanGisOpp(v, gjort))) return [];
+  return [innsigelsen(v, gjort)];
+}
+
 export function uavklarteIBrevet(p: Utledning, spor: Spor, gjelder?: string): InnsigelseFoer[] {
-  return lest(p, spor, gjelder).varslene.flatMap((v) => {
-    if (v.vurdert?.utfall !== 'ta_stilling') return [];
-    const gjort = v.vurdert.innsigelsen;
-    if (annetVarselForPosten(v, gjort)) return [];
-    return [innsigelsen(v, gjort)];
-  });
+  return lest(p, spor, gjelder).varslene.flatMap(uavklart);
 }
 
 export const innsigelseneISporene = (
@@ -1067,17 +1078,27 @@ export const innsigelseneISporene = (
     )
   );
   const gjelder = (spor: Spor) => svarene.find((s) => s.spor === spor)?.gjelder;
-  const iSporet = (spor: Spor) => innsigelseneFoer(p, spor, gjelder(spor));
+  // Brevteksten, frafallet og kildene bygger på samme lesing av hvert spor.
+  const foer = {
+    forhold: lest(p, 'forhold', gjelder('forhold')),
+    vederlag: lest(p, 'vederlag', gjelder('vederlag')),
+    frist: lest(p, 'frist', gjelder('frist')),
+  };
   const fristsvar = svarene.filter((s) => s.spor === 'frist');
   return {
     kilder: [...new Set(svarene.map((s) => s.spor))].flatMap((spor) =>
-      kildeneTilBrevet(p, spor, frafallPaaVarsler)
+      spor === 'frist' ? [] : kildeneTilBrevet(foer[spor].sagt, frafallPaaVarsler)
     ),
-    forhold: iSporet('forhold'),
-    vederlag: iSporet('vederlag'),
+    forhold: foer.forhold.varslene.flatMap(staarFoer),
+    vederlag: foer.vederlag.varslene.flatMap((v) => {
+      const x = v.vurdert;
+      return x && (x.utfall === 'staar' || (v.post !== null && kanGisOpp(v, x.innsigelsen)))
+        ? [innsigelsen(v, x.innsigelsen)]
+        : [];
+    }),
     frist: fristsvar.length
       ? fristsvar.flatMap((s) => innsigelseneFoer(p, 'frist', s.gjelder, foresporsleneISvaret(s)))
-      : iSporet('frist'),
-    uavklart: SPOR.flatMap((spor) => uavklarteIBrevet(p, spor, gjelder(spor))),
+      : foer.frist.varslene.flatMap(staarFoer),
+    uavklart: SPOR.flatMap((spor) => foer[spor].varslene.flatMap(uavklart)),
   };
 };

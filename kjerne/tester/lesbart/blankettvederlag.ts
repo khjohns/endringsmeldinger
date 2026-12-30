@@ -54,7 +54,7 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
   ['VEDERLAGET_I_BLANKETTEN.varselnavn', 'brevtekst', '34.1.2 34.1.3 34.3.3 34.4', TEKSTEN],
   ['format/blanketten.ts', 'brevtekst', 'innsigelsesnoekkel', TEKSTEN],
   ['format/brevet.ts', 'brevtekst', 'VARSELPUNKTET', TEKSTEN],
-  ['frosset/brevdeler.ts', 'brevtekst', 'erSvarPaaVarselet gjelderAnnenKravpost utelates', TEKSTEN],
+  ['frosset/brevdeler.ts', 'brevtekst', 'gjelderAnnenKravpost utelates', TEKSTEN],
   ['frosset/brevdeler.ts:Element', 'brevtekst', 'art utsagn', ['spor/vederlag/tekst.ts']],
   [
     'frosset/ordlyd.ts',
@@ -87,7 +87,6 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
   ['Blankettbygger', 'brevtekst', 'foerstGitt kilder', [INNSIGELSESHISTORIKK]],
   ['Blankettbygger', 'brevtekst', 'kravetSvaretIkkeGjelder', [HOVEDVARSELETS_DEL]],
   ['Blankettbygger', 'brevtekst', 'mente', [VARSELRUTEN]],
-  ['Blankettledd', 'brevtekst', 'kilde', ['spor/vederlag/tekst.ts:gjortISvarPaaVarselet']],
   ['Blankettradrute', 'brevtekst', 'art tekst', ['spor/vederlag/tekst.ts:standpunktsrutene']],
   ['Dokument', 'relasjon', 'id', [INNSIGELSESHISTORIKK, OM_VARSELET_FOER]],
   ['FellesSvar', 'relasjon', 'dokument', [GODTAKELSEN_I_VEDERLAGET]],
@@ -121,7 +120,6 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
     'utsagn',
     'standpunkter',
     [
-      'spor/vederlag/tekst.ts:gjortISvarPaaVarselet',
       HOVEDVARSELETS_DEL,
       INNSIGELSENE_I_GODTAKELSEN,
       'spor/vederlag/tekst.ts:postsvaret',
@@ -179,7 +177,6 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
     'varselsted',
     [INNSIGELSESHISTORIKK, 'spor/vederlag/tekst.ts:stedetForVarsel'],
   ],
-  ['Kilde', 'relasjon', 'dokument', ['spor/vederlag/tekst.ts:gjortISvarPaaVarselet']],
   [
     'Kravpost',
     'utsagn',

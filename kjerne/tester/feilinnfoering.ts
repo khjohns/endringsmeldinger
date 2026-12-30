@@ -9556,10 +9556,7 @@ const MUTASJONER: Mutasjon[] = [
       'brevet mangler den tidligere innsigelsen mot samme varsel for en annen kravpost (VS-U146 punkt 12 og 15)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
-      [
-        'uavklart: SPOR.flatMap((spor) => uavklarteIBrevet(p, spor, gjelder(spor))),',
-        'uavklart: [],',
-      ],
+      ['uavklart: SPOR.flatMap((spor) => foer[spor].varslene.flatMap(uavklart)),', 'uavklart: [],'],
     ],
     mal: ['IM-07: etter § 34.4'],
   },
@@ -10592,6 +10589,32 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['VS-U125. Dokumentet med varsel etter'],
+  },
+  {
+    id: 'F3638f',
+    feilklasse:
+      'en tidligere innsigelse mot et annet varsel skjuler frafallet for posten (VS-U146 punkt 12)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        'vurdert.find((x) => x.vurdert && !annetVarselForPosten(x.v, x.vurdert.innsigelsen)) ??',
+        '',
+      ],
+    ],
+    mal: ['ved bytte fra A til B og C viser utkastet og brevet frafallet mot C'],
+  },
+  {
+    id: 'F3638g',
+    feilklasse:
+      'brevet mister innsigelsen fra eget varselsvar når posten bytter varsel (VS-U146 punkt 13)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        'standpunktetTil(x.foerst.s, eget ? { ...x, post: null } : x)',
+        'standpunktetTil(x.foerst.s, x)',
+      ],
+    ],
+    mal: ['innsigelsen først gitt i eget svar på A og gjentatt for P1 omtales ved bytte til B'],
   },
 ];
 /** En kopi av arbeidstreet. */

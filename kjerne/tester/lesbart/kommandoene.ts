@@ -77,6 +77,7 @@ export const KOMMANDOENE: Lesbar[] = [
   ['kommandoer/kommando.ts:formfeil', 'kommando', 'type'],
   ['kommandoer/kommando.ts:formenIKravet', 'kommando', 'spor innhold'],
   ['kommandoer/kommando.ts:svareneIBrevet', 'kommando', 'svar'],
+  ['utledning/varslene.ts:varseletISvaret', 'kommando', 'spor vurderinger'],
   // MM-U47 punkt 2 og designdelen: innlegget har en tittel og en tekst.
   ['kommandoer/kommando.ts:formenIInnlegget(kommando)', 'kommando', 'tittel utdypning'],
   // MM-U47, designdelen: tittelen parten skrev, fryses i brevet, og ingen regel leser den.

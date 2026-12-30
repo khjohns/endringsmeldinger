@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { standpunktet } from '../frosset/byggeklosser.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
-import { frafaller } from '../spor/forhold/utledning.ts';
+import { frafaller } from '../spor/forhold/frysing.ts';
 import { KJERNE } from '../versjon.ts';
 import { type Data, PAABEROPELSE, sakMedKrav, svar } from './brevsak.ts';
 
