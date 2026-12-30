@@ -12,13 +12,8 @@
   import { KRAVTITTEL } from '#kjerne/frosset/brevtittel.ts';
   import { untrack } from 'svelte';
   import { Plus } from 'lucide-svelte';
-  import { dager } from '#kjerne/frosset/tekst.ts';
-  import {
-    betegnelsen,
-    dagtallene,
-    hindringenEtter,
-    innholdIFristen,
-  } from '#kjerne/spor/frist/format.ts';
+  import { dager, hindringenEtter } from '#kjerne/frosset/tekst.ts';
+  import { betegnelsen, dagtallene, innholdIFristen } from '#kjerne/spor/frist/format.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import { datoVedFristkrav } from '#lib/kjernesak/fristsvar.ts';
   import { foerstSendt, varslerSelv } from '#lib/kjernesak/kravene.ts';

@@ -15,7 +15,7 @@ import type {
   UavklartFoer,
 } from '../frosset/standpunkt.ts';
 import { fristvarseletsHjemmel, svaretGjelderFristvarselet } from '../spor/frist/format.ts';
-import { varsleneForForholdssvaret } from '../spor/forhold/utledning.ts';
+import { varselkilder } from '../spor/forhold/format.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { varseletVedKravposten, varsleneForKravpostene } from '../spor/vederlag/utledning.ts';
 import { svaretGjelderEtVarsel, varslenePostenTrenger } from '../spor/vederlag/format.ts';
@@ -602,7 +602,7 @@ function varsleneSvaretGjelder(
   if (alene && spor !== 'forhold') return varselet(alene.hjemmel, alene.id);
   switch (spor) {
     case 'forhold': {
-      const [foerste, ...andre] = varsleneForForholdssvaret(p, krav);
+      const [foerste, ...andre] = varselkilder([...dokumenterI(p.journal)], krav);
       if (!foerste && krav) return [utenVarsel(krav.id)];
       return varselet('32.2', foerste, andre);
     }

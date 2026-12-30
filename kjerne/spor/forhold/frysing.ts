@@ -22,6 +22,10 @@ type Svarvalg = Svar | ({ spor: 'forhold' } & SvarPaaForholdet);
 export const preklusjonPaaberopt = (s: Svarvalg): boolean =>
   s.spor === 'forhold' && !!s.innsigelser?.length;
 
+/** GR-U7. Bare et prinsipalt frafall avklarer forholdet. */
+export const frafaller = (s: Svar): boolean =>
+  s.spor === 'forhold' && s.godkjenner.resultat === 'frafalt' && !preklusjonPaaberopt(s);
+
 export const avslaarForholdet = (s: Svarvalg): boolean =>
   s.spor === 'forhold' && s.godkjenner.resultat === 'avslaatt';
 

@@ -2,7 +2,7 @@
 import { expect, it } from 'vitest';
 import { foresporsleneIVisningen } from '../spor/frist/visning.ts';
 import type { Foresporselshenvisning as Valg } from '../typer.ts';
-import { foresporselsvalg } from '../utledning/foresporsler.ts';
+import { foresporselsvalg } from '../utledning/dokumentene.ts';
 import { minnebane } from './bane.ts';
 import type { Data } from './brevsak.ts';
 import { Kjoering } from './kjoerer.ts';

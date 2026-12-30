@@ -238,12 +238,6 @@ export const REGELSETTET: Lesbar[] = [
     ['regler/vederlag.ts:ubesvartIKravposten'],
   ],
   [
-    'spor/vederlag/format.ts',
-    'predikat',
-    'justerteEnhetspriser',
-    ['regler/vederlag.ts:trengerVarsel'],
-  ],
-  [
     'typer.ts',
     'utsagn',
     'MENER_OM_VARSELET',

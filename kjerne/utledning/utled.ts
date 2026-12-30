@@ -19,7 +19,7 @@
  */
 
 import { innholdIFristen, svaretGjelderFristvarselet } from '../spor/frist/format.ts';
-import { varseloppslagVedSvaret, kravMedVarselendringer } from '../format/varselendringer.ts';
+import { varseloppslag, varseloppslagVedSvaret } from '../format/varselendringer.ts';
 import { iEndringsordren } from '../format/brevet.ts';
 import { gjelderBareVarselet, registrertDato } from '../format/leser.ts';
 import { Uforstaatt } from '../format/skjema.ts';
@@ -27,7 +27,6 @@ import {
   kontrollerKunnskapsdatoene,
   sisteKunnskapsdatoer,
   opplysningerOmKunnskapsdatoen,
-  avvikIVederlagsvarslene,
   varseletVedKravposten,
   varsleneForKravpostene,
 } from '../spor/vederlag/utledning.ts';
@@ -45,8 +44,8 @@ import {
   type Utsagn as Utsagnet,
   type VarselIPaaberopelsen,
 } from '../typer.ts';
+import { avvikIVarslene } from './varselendringer.ts';
 import {
-  avvikIVarslene,
   varselendringene,
   forholdssvaretsVirkning,
   kontrollerKorrigeringene,
@@ -193,7 +192,7 @@ export function utledBrevene(lest: readonly Utfallshendelse[], regler: Regelsett
     // endre utfallet. Kostnaden er målt i #400.
     const foer = utledSporene(journal.slice(0, i), regler, falt);
     if (!foer.forstaatt) break;
-    const avvik = avvikIVarslene(h.dokument, foer) ?? avvikIVederlagsvarslene(h.dokument, foer);
+    const avvik = avvikIVarslene(h.dokument, foer);
     let dokument = h.dokument;
     if (!avvik) {
       try {
@@ -516,11 +515,6 @@ function utledSporene(
   const datoopplysninger = opplysningerOmDatoen(journal, spor.forhold.krav, korrigeringer);
   const svar = svarberegninger(alleSvar);
   settDatoopplysningene(svar, datoopplysninger, (id) => plass.get(id)!.versjon);
-  for (const s of spor.forhold.svar)
-    svar[s.id]!.varselendringer = varselendringene(
-      varsleneVedForholdssvaret(s),
-      varsleneEtter(alleKrav.get(s.gjelder)!, brevene)
-    );
   const kunnskapsopplysninger = opplysningerOmKunnskapsdatoen(
     journal,
     spor.vederlag,
@@ -544,8 +538,16 @@ function utledSporene(
   const virkning = forholdssvaretsVirkning(staar, spor.forhold.svar);
   for (const delen of [staar, bortfalt])
     settSubsidiaer(delen, spor.forhold, grunnlagVed, faltFoer, iSammeRekke);
-  if (staar.vederlag.gjeldendeKrav)
-    staar.vederlag.gjeldendeKrav = kravMedVarselendringer(staar.vederlag.gjeldendeKrav, brevene);
+  if (spor.forhold.svar.length || staar.vederlag.gjeldendeKrav) {
+    const naa = varseloppslag(brevene);
+    for (const s of spor.forhold.svar)
+      svar[s.id]!.varselendringer = varselendringene(
+        varsleneVedForholdssvaret(s),
+        naa.forPost(alleKrav.get(s.gjelder)!)
+      );
+    if (staar.vederlag.gjeldendeKrav)
+      staar.vederlag.gjeldendeKrav = naa.krav(staar.vederlag.gjeldendeKrav);
+  }
   const varsleneISvaret = (s: Svar): VarseletVedSvaret[] => {
     if (s.spor === 'forhold')
       return varsleneVedForholdssvaret(s).map((v) => ({

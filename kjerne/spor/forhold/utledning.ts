@@ -41,7 +41,7 @@ import {
   ordnedeVarsler,
   varselkilder,
 } from './format.ts';
-import { avslaarForholdet, endringsordrenI, preklusjonPaaberopt } from './frysing.ts';
+import { avslaarForholdet, endringsordrenI, frafaller, preklusjonPaaberopt } from './frysing.ts';
 
 /** Kontrollene i forholdet, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`. */
 export const KONTROLLER_I_FORHOLDET = {
@@ -66,8 +66,6 @@ export const KONTROLLER_I_FORHOLDET = {
   svaretKanGodtas: (u) => !u.frafalt,
   saken: () => {},
 } satisfies Sporskontroller;
-
-export { avvikIVarslene } from '../../utledning/varselendringer.ts';
 
 /** Brevene i saken, i rekkefølgen i journalen. */
 export const brevene = (u: Pick<Utledning, 'journal'>): Dokument[] => [...dokumenterI(u.journal)];
@@ -193,23 +191,16 @@ export function varsleneEtterDato(
   return ordnedeVarsler(brevene(u), krav);
 }
 
-/** VS-U146 punkt 9 og 10. Bare varslene påberopelsen bygger på, også etter et bytte. */
-export function varsleneForForholdssvaret(
-  u: Utledning,
-  krav: Pick<Krav, 'id' | 'varsler'> | null | undefined
-): string[] {
-  return varselkilder(brevene(u), krav);
-}
-
 /* VS-U146 punkt 12. Et nytt svar uten innsigelsen frafaller den også etter retting av varselet. */
 export const frafallerInnsigelsen = (u: Utledning, gjelder: string) =>
   innsigelserAaSvarePaa(u, 'forhold', gjelder).length > 0;
 
+/** VS-U146 punkt 9 og 10. Første varsel påberopelsen bygger på, også etter et bytte. */
 export function varseletForForholdssvaret(
   u: Utledning,
   krav: Pick<Krav, 'id' | 'varsler'> | null | undefined
 ): string | undefined {
-  return varsleneForForholdssvaret(u, krav)[0];
+  return varselkilder(brevene(u), krav)[0];
 }
 
 /** Det totalentreprenøren viser til i et brev i saken, eller `null` når det ikke er et varsel eller et krav. */
@@ -290,10 +281,6 @@ export function sisteDatoopplysning(
   const siste = u.datoopplysninger.at(-1) ?? null;
   return felt === undefined || siste?.felt === felt ? siste : null;
 }
-
-/** GR-U7. Bare et prinsipalt frafall avklarer forholdet. */
-export const frafaller = (s: Svar): boolean =>
-  s.spor === 'forhold' && s.godkjenner.resultat === 'frafalt' && !preklusjonPaaberopt(s);
 
 /**
  * Svaret på forholdet TE har godtatt med virkning nå, eller `null`: det gjeldende svaret, eller

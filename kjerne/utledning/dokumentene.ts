@@ -5,6 +5,9 @@
 
 import { registrertDato } from '../format/leser.ts';
 import {
+  erForesporsel,
+  henvisningTilForesporselen,
+  type ForesporselOgSvar,
   kanViseTilForesporselen,
   feilIForesporslene,
   foresporsleneISvaret,
@@ -57,6 +60,60 @@ export function varseletIDokumentet(
   const punkt = varselpunkt(d, kilde);
   if (!punkt) return false;
   return punkt.hjemmel === hjemmel ? henvisning.element === undefined : id !== kilde;
+}
+
+/** Samme punkt kan ha ulik tekst i de to dokumentversjonene. */
+export function foresporselIDokumentet(u: Utledning, hendelse: string, element: string) {
+  const d = u.dokumentene.find((d) => d.id === hendelse);
+  if (!d) return undefined;
+  return {
+    korrespondansetype: d.korrespondansetype,
+    gjelder: d.innhold.find((p) => p.id === element)?.gjelder ?? d.beskrivelse,
+  };
+}
+
+/** Til valg i et nytt brev. En registrert forespørsel får først virkning gjennom brevet. */
+export function foresporselsvalg(
+  u: Utledning,
+  part: Part = 'TE',
+  valgte: Foresporselshenvisning[] = []
+) {
+  const alle = u.spor.frist.foresporsler;
+  // Ett valg per punkt. BH kan vurdere den allerede brukte kilden selv om den
+  // er rettet. Et nytt valg bruker den gjeldende datoen, uten å bytte ut et valgt brev.
+  const kilder = new Map<
+    string,
+    {
+      valg: Foresporselshenvisning;
+      gjelder: string | undefined;
+      kilde: ForesporselOgSvar['kilde'];
+      svar: string | null;
+    }
+  >();
+  for (const f of alle) {
+    if (f.kilde === 'dokument' && part !== 'BH') continue;
+    const valg = henvisningTilForesporselen(f);
+    kilder.set(f.foresporsel, {
+      valg,
+      gjelder: f.gjelder ?? foresporselIDokumentet(u, valg.hendelse, valg.element)?.gjelder,
+      kilde: f.kilde,
+      svar: f.svar,
+    });
+  }
+  for (const d of gjeldendeDokumenter(u)) {
+    for (const p of d.innhold.filter(erForesporsel)) {
+      const behold = kilder.get(p.id);
+      if (behold && valgte.some((h) => h.element === p.id && h.hendelse === behold.valg.hendelse))
+        continue;
+      kilder.set(p.id, {
+        valg: { hendelse: d.id, element: p.id, dato: d.sendt },
+        gjelder: p.gjelder ?? d.beskrivelse,
+        kilde: 'dokument',
+        svar: alle.find((f) => f.foresporsel === p.id)?.svar ?? null,
+      });
+    }
+  }
+  return [...kilder.values()];
 }
 
 function foresporsleneIBrevet(d: Dokument): Foresporselshenvisning[][] {

@@ -10,7 +10,7 @@ import {
   svar,
 } from '#kjerne/tester/brevsak.ts';
 import { tekst } from '#kjerne/tester/omleggingsforloep.ts';
-import { foresporselsvalg } from '#kjerne/utledning/foresporsler.ts';
+import { foresporselsvalg } from '#kjerne/utledning/dokumentene.ts';
 import { betegnelse, visning } from '#kjerne/utledning/visning.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Foresporselshenvisning, Journalrad } from '#kjerne/typer.ts';

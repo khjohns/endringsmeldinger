@@ -67,7 +67,7 @@ id = "VK-06"
 regel = "Hver kravpost har én oppgjørsform: fast sum, enhetspriser eller regningsarbeid. Fast sum må ha et beløp. Bare enhetspriser kan ha et anslag og kreves justert, og bare regningsarbeid kan ha et kostnadsoverslag. Sier kravet ikke om enhetsprisene skal justeres, regnes de som ikke justert."
 sted = [
   "kjerne/spor/vederlag/format.ts:kravpost",
-  "kjerne/spor/vederlag/format.ts:justerteEnhetspriser",
+  "kjerne/regler/vederlag.ts:justerteEnhetspriser",
 ]
 belegg = ["OV-U115 punkt 1, 19 og 20", "KA-U68"]
 tester = ["kjerne/tester/kravpostene.test.ts"]
@@ -245,7 +245,7 @@ id = "VK-21"
 regel = "En kravpost på regningsarbeid trenger varsel etter punkt 34.4. En med justerte enhetspriser trenger varsel etter punkt 34.3.3. Fast sum og enhetspriser uten justering trenger ingen av dem."
 sted = [
   "kjerne/spor/vederlag/format.ts:varselhjemmel",
-  "kjerne/spor/vederlag/format.ts:justerteEnhetspriser",
+  "kjerne/regler/vederlag.ts:justerteEnhetspriser",
 ]
 belegg = ["VS-U146 punkt 9 og tabellen", "NS 8407 punkt 34.3.3", "NS 8407 punkt 34.4"]
 tester = [

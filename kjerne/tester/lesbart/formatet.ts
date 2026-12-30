@@ -39,13 +39,6 @@ export const FORMATET: Lesbar[] = [
     'FORMAT_MED_PARTSOPPLYSNINGER',
     ['format/leser.ts:kontrollerBrevfeltene', 'kommandoer/skriving.ts:frysBrevhode'],
   ],
-  // Arbeidsvalget i #479: metodene byggherren kan oppgi etter § 34.2.2.
-  [
-    'spor/vederlag/format.ts',
-    'skjema',
-    'METODER',
-    ['regler/vederlag.ts:kontrollerOppgjoersformen'],
-  ],
   ['format/format.ts', 'skjema', 'KRAVINNHOLD', ['spor/forhold/kommando.ts']],
   [
     'format/skjema.ts',

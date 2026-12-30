@@ -7,6 +7,7 @@
 import { beloep, UgyldigBeloep, type Oere } from '../../regler/beloep.ts';
 import {
   avslaarJusteringen,
+  justerteEnhetspriser,
   vilkaarForForm,
   girIkkeOppgjoer,
   type Formvilkaar,
@@ -32,7 +33,6 @@ import {
   MENER_OM_VARSELET,
   type Dokument,
   type Hjemmel,
-  type Beregningsregel,
   type Krav,
   type Kravpost,
   type Kravpostvarsel,
@@ -78,11 +78,6 @@ export const OPPGJOERSHJEMMEL = {
   enhetspriser: '34.3',
   regningsarbeid: '34.4',
 } as const;
-
-/** Oppgjørsformene byggherren kan mene for kravposten, når tilbudet ikke er akseptert (§ 34.2.2). */
-export const METODER = ['enhetspriser', 'regningsarbeid'] as const satisfies readonly NonNullable<
-  Extract<Standpunkt, { art: 'oppgjoersform' }>['oensket']
->[];
 
 const POSITIVT_BELOEP: Skjema = { type: 'number', exclusiveMinimum: 0 };
 
@@ -367,10 +362,6 @@ export const vederlagsvarsleneI = (d: Pick<Dokument, 'krav' | 'utsagn'>): Vederl
 export const erKravetSelv = (v: Pick<Vederlagsvarsel, 'henvisning'>, dokument: string): boolean =>
   stedetForVarselet(v) === dokument && v.henvisning.element === undefined;
 
-/** Kravposten krever justerte enhetspriser (§ 34.3.2, KA-U68). */
-export const justerteEnhetspriser = (post: Pick<Kravpost, 'oppgjoersform' | 'justert'>): boolean =>
-  post.oppgjoersform === 'enhetspriser' && post.justert === true;
-
 /** Varselet en kravpost med den oppgjørsformen trenger, eller `null` (VS-U48, KA-U68). */
 export const varselhjemmel = (
   p: Pick<Kravpost, 'oppgjoersform' | 'justert'>
@@ -388,10 +379,6 @@ export const varslenePostenTrenger = (
   const hjemmel = varselhjemmel(p);
   return [...(p.saerskilt ? ['34.1.3' as const] : []), ...(hjemmel ? [hjemmel] : [])];
 };
-
-/** Den andre beregningsregelen, som byggherren kan mene (OV-U115 punkt 1 og 5). */
-export const denAndreRegelen = (r: Beregningsregel): Beregningsregel =>
-  r === 'enhetspriser' ? 'regningsarbeid' : 'enhetspriser';
 
 /** Det krevde beløpet i en kravpost med fast sum, i øre, eller `null` etter en beregningsregel. */
 export const krevdIKravposten = (krav: MedInnhold, post: Kravpost): Oere | null =>

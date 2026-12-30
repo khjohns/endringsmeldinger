@@ -10,7 +10,8 @@ import {
   SAMMENDRAGET,
   tekstenILeddene,
 } from '../format/blanketten.ts';
-import type { Avsnitt, Blankett } from '../typer.ts';
+import { kategori } from '../spor/forhold/format.ts';
+import type { Avsnitt, Blankett, Krav } from '../typer.ts';
 
 export { dager, KORRESPONDANSETYPEN, medHardeMellomrom } from './ordlyd.ts';
 
@@ -18,6 +19,10 @@ export { dager, KORRESPONDANSETYPEN, medHardeMellomrom } from './ordlyd.ts';
 export const kroner = (n: number): string => kronerAvOere(beloep(n)!);
 
 export const FORHOLDET = 'forholdet';
+
+/** Hjemmelen for hindringen: punkt 33.3 for force majeure, ellers 33.1. Brevet og skjemaene viser den. */
+export const hindringenEtter = (paaberopelse: Krav | null | undefined): string =>
+  kategori(paaberopelse).hovedkategori === 'force_majeure' ? '33.3' : '33.1';
 
 /** Partens utdypning under et punkt, med ledeteksten over den (V4 og V11 i brevform C). */
 export interface Partstekst {

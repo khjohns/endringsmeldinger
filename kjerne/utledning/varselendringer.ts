@@ -1,7 +1,7 @@
 import { innholdIFristen } from '../spor/frist/format.ts';
 import { sendteFristvarsler } from './varslene.ts';
 import { dokumenterI, registrertDato } from '../format/leser.ts';
-import { datoenDetBleSendt } from './dagene.ts';
+import { sendtIBrevene } from './dagene.ts';
 import { erKalenderdato } from '../format/skjema.ts';
 import {
   erFristvarsler,
@@ -11,12 +11,12 @@ import {
   type VarselOmFristen,
 } from '../typer.ts';
 import type { Utledning } from './typer.ts';
-import { brevene } from '../spor/forhold/utledning.ts';
+import { avvikIVederlagsvarslene } from '../spor/vederlag/utledning.ts';
 import { elementetMedVarselet, varselkilden } from '../spor/forhold/format.ts';
 import {
   type VarselMedSted,
+  type Varseloppslag,
   varselEtterKravet,
-  varsleneEtter,
   varseloppslag,
 } from '../format/varselendringer.ts';
 
@@ -35,11 +35,17 @@ function endretDokumentvarsel(v: VarselIPaaberopelsen | VarselOmFristen, kjent?:
 }
 
 /** VS-U163 punkt 2: kravversjonen må vise til alle sendte varsler og beholde de oppgitte datoene. */
-function avvikIFristvarslene(d: Dokument, foer: Utledning): string | null {
+function avvikIFristvarslene(
+  d: Dokument,
+  foer: Utledning,
+  brevene: readonly Dokument[],
+  oppslag: Varseloppslag
+): string | null {
   function kontroller(k: Krav, til: readonly VarselOmFristen[], kort: boolean) {
-    const sendt = new Map((kort ? [] : sendteFristvarsler(foer)).map((v) => [v.id, v.henvisning]));
-    const oppslag = varseloppslag(brevene(foer));
-    const kravdato = kort ? datoenDetBleSendt(foer, k) : registrertDato(d);
+    const sendt = new Map(
+      (kort ? [] : sendteFristvarsler(foer, brevene)).map((v) => [v.id, v.henvisning])
+    );
+    const kravdato = kort ? sendtIBrevene(brevene, k) : registrertDato(d);
     const sett = new Set(kort ? oppslag.forFristkravet(k).map((v) => v.id) : []);
     for (const v of til) {
       const { id, henvisning: h } = v;
@@ -80,24 +86,21 @@ function avvikIFristvarslene(d: Dokument, foer: Utledning): string | null {
 }
 
 /**
- * Hvorfor varslene påberopelsen viser til, ikke kan leses, eller `null`: varselet er brevet selv,
+ * Hvorfor varslene i brevet ikke kan leses, eller `null`: varselet er brevet selv,
  * eller et varsel eller et krav i et tidligere brev fra løsningen, med datoen det hadde (VS-U146,
  * #3524). `foer` er saken før brevet. Et varsel i et dokument prøves av `avvikIHenvisningene`.
  */
 export function avvikIVarslene(d: Dokument, foer: Utledning): string | null {
-  const avvik = avvikIFristvarslene(d, foer);
+  const brevene = [...dokumenterI(foer.journal)];
+  const oppslag = varseloppslag(brevene);
+  const avvik = avvikIFristvarslene(d, foer, brevene, oppslag);
   if (avvik) return avvik;
-  const oppslag = varseloppslag(brevene(foer));
   const bytter = d.utsagn.filter((x) => x.art === 'bytte_av_varsel');
-  const kravene = new Map(
-    brevene(foer)
-      .flatMap((b) => b.krav)
-      .map((k) => [k.id, k])
-  );
+  const kravene = new Map(brevene.flatMap((b) => b.krav).map((k) => [k.id, k]));
   const etterByttet: VarselIPaaberopelsen[][] = [];
   for (const { poster, fra, til } of bytter.filter((x) => x.til.every((v) => v.hjemmel === '32.2')))
     for (const id of poster) {
-      const varslene = varsleneEtter(kravene.get(id) ?? {}, brevene(foer));
+      const varslene = oppslag.forPost(kravene.get(id) ?? {});
       if (!varslene.some((v) => v.id === fra))
         return `byttet gjelder varselet ${fra}, som påberopelsen ${id} ikke bygger på`;
       if (til.some((v) => v.id === fra))
@@ -118,7 +121,7 @@ export function avvikIVarslene(d: Dokument, foer: Utledning): string | null {
       (!erKalenderdato(x.til) || x.til === x.fra)
     )
       return 'rettingen oppgir ikke en ny gyldig varseldato';
-    const kravbrevet = brevene(foer).find((b) => b.id === kjent.paaberopelsen);
+    const kravbrevet = brevene.find((b) => b.id === kjent.paaberopelsen);
     if (!kravbrevet || varselEtterKravet(x.til, registrertDato(kravbrevet)))
       return `varselet ${x.varsel} er sendt etter kravet som bygger på det`;
   }
@@ -139,18 +142,22 @@ export function avvikIVarslene(d: Dokument, foer: Utledning): string | null {
           return 'påberopelsen endrer et kjent varsel';
         continue;
       }
-      const dato = v.henvisning.hendelse === d.id ? registrertDato(d) : datoenForVarselet(v, foer);
+      const dato =
+        v.henvisning.hendelse === d.id ? registrertDato(d) : datoenForVarselet(v, brevene);
       if (dato === undefined)
         return `påberopelsen viser til varselet ${v.id}, som ikke står i et tidligere brev i saken`;
       if (dato !== v.henvisning.dato)
         return `påberopelsen viser til varselet ${v.id} med datoen ${v.henvisning.dato}, men varselet er sendt ${dato}`;
     }
   }
-  return null;
+  return avvikIVederlagsvarslene(d, foer, brevene, oppslag);
 }
 
 /** Datoen varselet i et tidligere brev har, eller `undefined` når varselet ikke står der. */
-function datoenForVarselet(v: VarselIPaaberopelsen, foer: Utledning): string | undefined {
-  const varselet = elementetMedVarselet(v, dokumenterI(foer.journal));
-  return varselet && datoenDetBleSendt(foer, varselet);
+function datoenForVarselet(
+  v: VarselIPaaberopelsen,
+  brevene: readonly Dokument[]
+): string | undefined {
+  const varselet = elementetMedVarselet(v, brevene);
+  return varselet && sendtIBrevene(brevene, varselet);
 }

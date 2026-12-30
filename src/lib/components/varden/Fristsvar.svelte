@@ -13,13 +13,8 @@
   import { SvelteSet } from 'svelte/reactivity';
   import { UgyldigVurdering } from '#kjerne/regler/feil.ts';
   import { kontrollerSpesifiseringen } from '#kjerne/regler/svarkontroll.ts';
-  import { dager, FORHOLDET } from '#kjerne/frosset/tekst.ts';
-  import {
-    betegnelsen,
-    hindringenEtter,
-    innholdIFristen,
-    utregningIFristen,
-  } from '#kjerne/spor/frist/format.ts';
+  import { dager, FORHOLDET, hindringenEtter } from '#kjerne/frosset/tekst.ts';
+  import { betegnelsen, innholdIFristen, utregningIFristen } from '#kjerne/spor/frist/format.ts';
   import { svarpunkteneIFristen, svarpunktetIFristen } from '#kjerne/spor/frist/tekst.ts';
   import {
     svareneTil,

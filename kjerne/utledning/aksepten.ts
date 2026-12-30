@@ -5,7 +5,7 @@
 
 import { dokumenterI } from '../format/leser.ts';
 import { erKravspor, type Svar } from '../typer.ts';
-import { frafaller } from '../spor/forhold/utledning.ts';
+import { frafaller } from '../spor/forhold/frysing.ts';
 import type { Bakover, Enighet, Sporutledning, Ugyldig, Utledning, Utsagn } from './typer.ts';
 
 /** Enigheten om svaret `svar`, også når det ikke er det gjeldende (OV-U110), eller `null`. */

@@ -70,11 +70,14 @@ export function egetFristvarsel(krav: Krav): LestVarsel | undefined {
 }
 
 /** VS-U163 punkt 2. Et tidligere krav teller bare når det selv varslet. */
-export function sendteFristvarsler(u: Utledning): VarselOmFristen[] {
+export function sendteFristvarsler(
+  u: Utledning,
+  brevene: Iterable<Dokument> = dokumenterI(u.journal)
+): VarselOmFristen[] {
   const ut: VarselOmFristen[] = [];
   // OV-U148 nr. 46. Trekk av dagene lar varselet i kravbrevet stå.
   const med = (id: string) => !u.bortfall[id] || trukketFristkrav(u, id);
-  for (const d of dokumenterI(u.journal)) {
+  for (const d of brevene) {
     const leggTil = (id: string) =>
       ut.push({ id, hjemmel: '33.4', henvisning: { hendelse: d.id, dato: registrertDato(d) } });
     for (const x of d.utsagn)

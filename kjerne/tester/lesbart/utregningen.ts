@@ -32,6 +32,12 @@ export const UTREGNINGEN: Lesbar[] = [
     'grunnerFraForholdet',
     ['utledning/utfylling.ts:settSubsidiaer', 'frosset/brevtekst.ts:innsigelseneIForesporselen'],
   ],
+  [
+    'spor/forhold/frysing.ts',
+    'predikat',
+    'frafaller',
+    ['spor/forhold/utledning.ts:forholdssvaretsVirkning'],
+  ],
   // MM-U13, HF-U35 punkt 10: utledningen regner `preklusjonGodtatt` av den.
   [
     'spor/forhold/frysing.ts',
@@ -84,22 +90,18 @@ export const UTREGNINGEN: Lesbar[] = [
       'spor/vederlag/kommando.ts',
     ],
   ],
-  // KA-U68, OV-U115 punkt 1 og 5: justerte enhetspriser og den andre beregningsregelen, for
-  // utfyllingen av lagene i et svarutkast (#1925) og kontrollen av oppgjørsformen (#2025 punkt 2).
-  ['Kravpost', 'utsagn', 'justert', ['spor/vederlag/format.ts:justerteEnhetspriser']],
+  // KA-U68, OV-U115 punkt 1 og 5.
+  ['Kravpost', 'utsagn', 'justert oppgjoersform', ['regler/vederlag.ts:justerteEnhetspriser']],
   [
-    'spor/vederlag/format.ts',
+    'regler/vederlag.ts',
     'predikat',
-    'justerteEnhetspriser denAndreRegelen',
+    'justerteEnhetspriser',
     [
+      'spor/vederlag/format.ts:varselhjemmel',
       'spor/vederlag/kommando.ts',
-      'regler/vederlag.ts:kontrollerOppgjoersformen',
-      'regler/vederlag.ts:ubesvartIKravposten',
-      'regler/vederlag.ts:stiltIKravposten',
+      'spor/vederlag/utledning.ts:kravpoststandpunktetStrider',
     ],
   ],
-  // KA-U64, KA-U68: varselet og justeringen gjelder justerte enhetspriser (#2025 punkt 2).
-  ['spor/vederlag/format.ts', 'predikat', 'justerteEnhetspriser', ['spor/vederlag/utledning.ts']],
   // KA-U64: varselet en kravpost trenger, for standpunktet til varselet i svaret.
   [
     'spor/vederlag/format.ts',
@@ -439,13 +441,18 @@ export const UTREGNINGEN: Lesbar[] = [
     'dagerMaatteForstaa gjelderIkke hvisTapt',
     ['spor/frist/frysing.ts:dageneFraStandpunktene'],
   ],
-  ['SvarPaaForholdet', 'utsagn', 'godkjenner', ['spor/forhold/frysing.ts:avslaarForholdet']],
+  [
+    'SvarPaaForholdet',
+    'utsagn',
+    'godkjenner',
+    ['spor/forhold/frysing.ts:avslaarForholdet', 'spor/forhold/frysing.ts:frafaller'],
+  ],
   ['SvarPaaForholdet', 'utsagn', 'innsigelser', ['spor/forhold/frysing.ts:preklusjonPaaberopt']],
   [
     'SvarPaaForholdet.godkjenner',
     'utsagn',
     'resultat',
-    ['spor/forhold/frysing.ts:avslaarForholdet'],
+    ['spor/forhold/frysing.ts:avslaarForholdet', 'spor/forhold/frysing.ts:frafaller'],
   ],
   [
     'Svarvurdering',
@@ -609,7 +616,7 @@ export const UTREGNINGEN: Lesbar[] = [
     ['spor/vederlag/frysing.ts:utfallIVederlaget'],
   ],
   [
-    'spor/vederlag/format.ts',
+    'regler/vederlag.ts',
     'predikat',
     'justerteEnhetspriser',
     ['spor/vederlag/frysing.ts:kravpostvurderinger'],

@@ -29,7 +29,6 @@ import type {
   Fristinnsigelse,
   Svar,
 } from '../../typer.ts';
-import { kategori } from '../forhold/format.ts';
 
 /** En innsigelse i fristsvaret (KA-U78, KA-U84, KA-U86). */
 export function erInnsigelseIFristen(s: Standpunkt): boolean {
@@ -439,7 +438,3 @@ export const LESING_I_FRISTEN = {
   subsidiaertVerdi: null,
   kontrollerHjemlene: kontrollerHjemleneIFristen,
 } satisfies Svarlesing;
-
-/** Hjemmelen for hindringen: punkt 33.3 for force majeure, ellers 33.1. Brevet og skjemaene viser den. */
-export const hindringenEtter = (paaberopelse: Krav | null | undefined): string =>
-  kategori(paaberopelse).hovedkategori === 'force_majeure' ? '33.3' : '33.1';

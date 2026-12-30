@@ -59,6 +59,8 @@ export interface KjentVarsel<V extends VarselMedSted = VarselIPaaberopelsen> {
   paaberopelsen: string;
 }
 
+export type Varseloppslag = ReturnType<typeof varseloppslag>;
+
 export function varseloppslag(brevene: Brevene) {
   const kjente = new Map<string, KjentVarsel<VarselMedSted>>();
   const tillegg = new Map<string, VarselOmFristen[]>();

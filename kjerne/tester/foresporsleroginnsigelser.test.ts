@@ -5,7 +5,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, it } from 'vitest';
 import type { Foresporselshenvisning as F, Journalrad } from '../typer.ts';
-import { foresporselsvalg } from '../utledning/foresporsler.ts';
+import { foresporselsvalg } from '../utledning/dokumentene.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { foresporsleneIVisningen } from '../spor/frist/visning.ts';
 import { FRIST_FULLT, svar, type Data } from './brevsak.ts';

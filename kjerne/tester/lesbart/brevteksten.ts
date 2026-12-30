@@ -556,7 +556,7 @@ export const BREVTEKSTEN: Lesbar[] = [
       'spor/vederlag/tekst.ts',
     ],
   ],
-  ['Krav', 'relasjon', 'dokument', ['utledning/dagene.ts:datoenDetBleSendt']],
+  ['Krav', 'relasjon', 'dokument', ['utledning/dagene.ts:sendtIBrevene']],
   [
     'Journalen',
     'brevtekst',

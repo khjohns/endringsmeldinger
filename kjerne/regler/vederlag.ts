@@ -12,7 +12,6 @@ import {
   type Vederlagsresultat,
 } from './typer.ts';
 import { UgyldigVurdering } from './feil.ts';
-import { denAndreRegelen, justerteEnhetspriser, METODER } from '../spor/vederlag/format.ts';
 import {
   etterBeregningsregel,
   MENER_OM_VARSELET,
@@ -21,7 +20,10 @@ import {
   type Formutfall,
   type Vederlagsvilkaar,
   type Vederlagsledd,
+  type Beregningsregel,
+  type Kravpost,
   type Kravpostvarsel,
+  type Standpunkt,
   type Vederlagsvarselhjemmel,
 } from '../typer.ts';
 import type { Regelsett } from './regelsett.ts';
@@ -715,6 +717,19 @@ export function kontrollerVarseletForVederlag(v: {
       mener_om_varselet: 'må angi hva innsigelsen mot varselet gjelder',
     });
 }
+
+/** Oppgjørsformene byggherren kan mene for kravposten, når tilbudet ikke er akseptert (§ 34.2.2). */
+const METODER = ['enhetspriser', 'regningsarbeid'] as const satisfies readonly NonNullable<
+  Extract<Standpunkt, { art: 'oppgjoersform' }>['oensket']
+>[];
+
+/** Kravposten krever justerte enhetspriser (§ 34.3.2, KA-U68). */
+export const justerteEnhetspriser = (post: Pick<Kravpost, 'oppgjoersform' | 'justert'>): boolean =>
+  post.oppgjoersform === 'enhetspriser' && post.justert === true;
+
+/** Den andre beregningsregelen, som byggherren kan mene (OV-U115 punkt 1 og 5). */
+const denAndreRegelen = (r: Beregningsregel): Beregningsregel =>
+  r === 'enhetspriser' ? 'regningsarbeid' : 'enhetspriser';
 
 /**
  * Svarene på oppgjørsformen for en kravpost regelen krever, og som er ubesvart (#2025): den

@@ -24,7 +24,7 @@ import { regnUtSvar } from '../frosset/utregning.ts';
 import { type Svarvurdering } from '../frosset/byggeklosser.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
-import { foresporselsvalg } from '../utledning/foresporsler.ts';
+import { foresporselsvalg } from '../utledning/dokumentene.ts';
 import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { varsleneMedKunnskapsdato } from '../spor/vederlag/kommando.ts';

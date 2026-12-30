@@ -12,7 +12,11 @@ import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
 import type { Svarvurdering } from '#kjerne/frosset/byggeklosser.ts';
 import { UgyldigBeloep } from '#kjerne/regler/beloep.ts';
 import { UgyldigVurdering } from '#kjerne/regler/feil.ts';
-import { beloepetStilles, stiltIKravposten } from '#kjerne/regler/vederlag.ts';
+import {
+  beloepetStilles,
+  justerteEnhetspriser,
+  stiltIKravposten,
+} from '#kjerne/regler/vederlag.ts';
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
 import type { Kommando, Svarutkast, Tidligerevalg } from '#kjerne/kommandoer/kommando.ts';
 import { vedleggsfelt, type Kjernevedlegg, type Opplastingsstatus } from './nysak';
@@ -40,7 +44,7 @@ import { lesKroner, visKroner } from '#lib/utils/belop.ts';
 import { kroner } from '#kjerne/frosset/tekst.ts';
 import { KRAVSKJEMA, SKJEMA } from './tekster';
 import { byggerPaaVarsler, varslerIKommandoen } from './varselvalget';
-import { justerteEnhetspriser, kravposterI } from '#kjerne/spor/vederlag/format.ts';
+import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
 import { svarsporet, varselhjemmelFor, type VarseletAlene } from '#lib/kjernesak/vederlagskrav.ts';
 
 export type Beloepsvalg = 'hele' | 'deler' | 'ingenting';

@@ -22,14 +22,13 @@ import {
 import { endringsteksten, staarSomFoer } from '../../frosset/oppgjoerstekst.ts';
 import { dageneBlir, dageneEtterSvaret } from '../../utledning/oppgjoeret.ts';
 import { svareneTil } from '../../utledning/foresporsler.ts';
-import { FORHOLDET } from '../../frosset/tekst.ts';
+import { FORHOLDET, hindringenEtter } from '../../frosset/tekst.ts';
 import { bestemmelsen } from '../../format/blanketten.ts';
 import {
   betegnelsen,
   dagsvarene,
   vilkaarMedFrister,
   fristnoekkel,
-  hindringenEtter,
   innholdIFristen,
   utregningIFristen,
   svaretGjelderFristvarselet,

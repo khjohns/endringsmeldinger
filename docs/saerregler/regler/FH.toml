@@ -1689,7 +1689,7 @@ grunn = "MM-U2: Det kjernen ikke forstår, forenkles ikke. Formatet tar bare imo
 [[regel]]
 id = "FH-137"
 regel = "Påberopelsen kan vise til varslene etter punkt 32.2 den bygger på. Varselet må stå i brevet selv eller i et tidligere brev i saken, med datoen det brevet hadde."
-sted = ["kjerne/spor/forhold/utledning.ts:avvikIVarslene"]
+sted = ["kjerne/utledning/varselendringer.ts:avvikIVarslene"]
 belegg = ["VS-U146 punkt 9"]
 utfall = "med videre"
 endring = "Varselet kan også stå i et dokument (steg 1b) og i en annen sak (steg 5)."
@@ -1702,7 +1702,7 @@ dekker = ["M:F3524g", "M:F3524m"]
 
 [[ikke_regel]]
 grunn = "Vern mot en umulig tilstand. Elementet må finnes når sendingsdatoen leses."
-dekker = ["X:kjerne/utledning/dagene.ts:datoenDetBleSendt"]
+dekker = ["X:kjerne/utledning/dagene.ts:sendtIBrevene"]
 
 [[ikke_regel]]
 grunn = "Avgrensningen mens løsningen har to formater (#3541): korrespondanse lagt til beholder dagens form til dokumentene bygges"

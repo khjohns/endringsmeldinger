@@ -22,7 +22,6 @@ import {
 import {
   besvartISammeUtsagn,
   feilIValget,
-  foresporselsvalg,
   foresporslerTilSvaret,
   standpunktTilForesporslene,
 } from '../../utledning/foresporsler.ts';
@@ -33,7 +32,7 @@ import { datoenDetBleSendt } from '../../utledning/dagene.ts';
 import { varselpunkt, varseloppslag, varselEtterKravet } from '../../format/varselendringer.ts';
 import { punktnavn } from '../../frosset/ordlyd.ts';
 import { kjentVarsel, midlertidigeIder } from '../../kommandoer/varselendring.ts';
-import { punktnavnIDokument } from '../../utledning/dokumentene.ts';
+import { foresporselsvalg, punktnavnIDokument } from '../../utledning/dokumentene.ts';
 import {
   avvis,
   MENER_OM_VARSELET,

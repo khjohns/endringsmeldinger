@@ -17,7 +17,7 @@ import {
   type Handlingsnoekkel,
 } from './forutsetninger.ts';
 import type { Utledning } from '../utledning/typer.ts';
-import { foresporselsvalg } from '../utledning/foresporsler.ts';
+import { foresporselsvalg } from '../utledning/dokumentene.ts';
 import { ENIGHETSVEI_I_FRISTEN } from '../spor/frist/kommando.ts';
 import { ENIGHETSVEI_I_VEDERLAGET, varsleneMedKunnskapsdato } from '../spor/vederlag/kommando.ts';
 import { kravpostvarsleneISaken, varsleneOmVederlaget } from '../spor/vederlag/utledning.ts';

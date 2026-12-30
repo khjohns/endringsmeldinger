@@ -1,9 +1,9 @@
 import { utregningenFraStandpunktene } from './frysing.ts';
 import { Uforstaatt } from '../../format/skjema.ts';
-import { kravMedVarselendringer } from '../../format/varselendringer.ts';
+import { kravMedVarselendringer, type Varseloppslag } from '../../format/varselendringer.ts';
 import { erFristvarsler } from '../../typer.ts';
 import { beloep } from '../../regler/beloep.ts';
-import { resultatAvBeloep } from '../../regler/vederlag.ts';
+import { justerteEnhetspriser, resultatAvBeloep } from '../../regler/vederlag.ts';
 import { varseloppslagVedSvaret, varseloppslag } from '../../format/varselendringer.ts';
 /**
  * Utledningen i vederlagssporet: versjonsreglene for kravpostene, varselet hver kravpost
@@ -16,7 +16,6 @@ import { varseloppslagVedSvaret, varseloppslag } from '../../format/varselendrin
 
 import {
   innholdIVederlaget,
-  justerteEnhetspriser,
   kravposterI,
   varselhjemmel,
   stedetForVarselet,
@@ -38,8 +37,7 @@ import type {
   Utsagn,
 } from '../../utledning/typer.ts';
 import { alleKravene } from '../../utledning/bortfallet.ts';
-import { registrertDato } from '../../format/leser.ts';
-import { brevene } from '../forhold/utledning.ts';
+import { dokumenterI, registrertDato } from '../../format/leser.ts';
 import { posteneStrider, type Versjonsinndata } from '../poster/utledning.ts';
 import {
   erKravpostvarselhjemmel,
@@ -107,7 +105,7 @@ export function beloepsresultatet(svar: Svar, post: Kravpost, ledd: Vederlagsled
 /** MM-U79 og VS-U146 punkt 11. Bruk varslene da byggherren svarte. */
 export function besvarteKravposter(u: Utledning, svar: Svar) {
   const krav = alleKravene(u, 'vederlag').find((k) => k.id === svar.gjelder)!;
-  const da = varseloppslagVedSvaret(brevene(u), svar).krav(krav);
+  const da = varseloppslagVedSvaret([...dokumenterI(u.journal)], svar).krav(krav);
   const rader = new Map(svarenePaaKravpostene(svar).map((r) => [r.gjelder, r]));
   return kravposterI(da).map((post) => {
     const rad = rader.get(post.id)!;
@@ -136,7 +134,7 @@ export const byggherrenHarBedtOmTilbud = (u: Utledning, id: string | undefined):
 
 /** Varslene kravpostene i brevene bygger på, det første stedet hvert av dem står (VS-U146 punkt 9). */
 export function kravpostvarsleneISaken(u: Pick<Utledning, 'journal'>): Kravpostvarsel[] {
-  return [...varseloppslag(brevene(u)).kjente.values()]
+  return [...varseloppslag([...dokumenterI(u.journal)]).kjente.values()]
     .map((x) => x.varsel)
     .filter(
       (v): v is Kravpostvarsel =>
@@ -146,7 +144,7 @@ export function kravpostvarsleneISaken(u: Pick<Utledning, 'journal'>): Kravpostv
 
 /** Varslene etter § 34.1.2 vederlagskravene og de korte brevene viser til (VS-U164). */
 export const varsleneOmVederlaget = (u: Pick<Utledning, 'journal'>): VarselOmVederlaget[] =>
-  [...varseloppslag(brevene(u)).kjente.values()]
+  [...varseloppslag([...dokumenterI(u.journal)]).kjente.values()]
     .map((x) => x.varsel)
     .filter((v): v is VarselOmVederlaget => v.hjemmel === '34.1.2');
 
@@ -188,10 +186,15 @@ export const varseletVedKravposten = (p: Kravpost, hjemmel: Kravpostvarsel['hjem
  * varsel står i brevet selv eller et tidligere brev, med datoen brevet har, og er det samme alle steder. Et varsel i
  * et dokument prøves av `avvikIHenvisningene`.
  */
-export function avvikIVederlagsvarslene(d: Dokument, foer: Utledning): string | null {
-  const kjente = new Map<string, Vederlagsvarsel>(
-    [...kravpostvarsleneISaken(foer), ...varsleneOmVederlaget(foer)].map((v) => [v.id, v])
-  );
+export function avvikIVederlagsvarslene(
+  d: Dokument,
+  foer: Utledning,
+  brevene: readonly Dokument[],
+  oppslag: Varseloppslag
+): string | null {
+  const kjente = new Map<string, Vederlagsvarsel>();
+  for (const { varsel } of oppslag.kjente.values())
+    if (varsel.hjemmel !== '32.2' && varsel.hjemmel !== '33.4') kjente.set(varsel.id, varsel);
   for (const x of d.utsagn)
     if (
       x.art === 'viser_til_varsel' &&
@@ -216,7 +219,7 @@ export function avvikIVederlagsvarslene(d: Dokument, foer: Utledning): string | 
         )
       )
         return 'Byttet gjelder ikke varselet kravposten bygger på.';
-      const sendt = registrertDato(brevene(foer).find((b) => b.id === krav.dokument)!);
+      const sendt = registrertDato(brevene.find((b) => b.id === krav.dokument)!);
       if (x.til.some((v) => v.henvisning.dato > sendt)) return 'Varselet er sendt etter kravet.';
       // Et bytte gjengir varselet. En ny kunnskapsdato gis i et eget brev (VS-U146 punkt 17).
       for (const v of x.til) {
@@ -235,7 +238,7 @@ export function avvikIVederlagsvarslene(d: Dokument, foer: Utledning): string | 
     kjente.set(v.id, v);
     const { henvisning: h } = v;
     if ('dokument' in h) continue;
-    const brevet = h.hendelse === d.id ? d : brevene(foer).find((x) => x.id === h.hendelse);
+    const brevet = h.hendelse === d.id ? d : brevene.find((x) => x.id === h.hendelse);
     const staarDer =
       h.hendelse === d.id
         ? h.element === undefined && d.krav.length > 0
@@ -329,7 +332,7 @@ export const KONTROLLER_I_VEDERLAGET = {
     const svarplikt = s.beslutningsgrunnlag.svarplikt_3412;
     if (!krav || !paaberopelse || svarplikt === undefined)
       throw new Uforstaatt('vederlagssvaret viser ikke til et krav og en påberopelse før svaret');
-    const grunnlag = kravMedVarselendringer(krav, brevene(foer));
+    const grunnlag = kravMedVarselendringer(krav, [...dokumenterI(foer.journal)]);
     return { ...s, ...utregningenFraStandpunktene(s, grunnlag, paaberopelse, svarplikt) };
   },
   kravet: (k, tidligere, andre) =>

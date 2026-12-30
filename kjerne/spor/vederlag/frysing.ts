@@ -6,6 +6,7 @@ import type { Beloepsvurdering } from '../../regler/typer.ts';
 import {
   beregnGodkjentBeloep,
   beregnVederlag,
+  justerteEnhetspriser,
   kontrollerOppgjoersformen,
   kontrollerVarseletForKravposten,
   kontrollerVarseletForVederlag,
@@ -28,7 +29,6 @@ import {
   krevdIKravposten,
   kravposterI,
   varsleneMedHjemmel,
-  justerteEnhetspriser,
   svaretGjelderEtVarsel,
   utregningIVederlaget,
   oppgjoeretIKravpostene,

@@ -95,7 +95,7 @@ export const KOMMANDOENE: Lesbar[] = [
   // OV-U150 punkt 2: dokumentet en retting viser til, kontrollert mot utledningen.
   ['Kommando', 'kommando', 'retter', ['kommandoer/nyttelast.ts:nyttelastkontroll']],
   // VS-U70: datoen varselet og kravet ble sendt, i kontrollen av påberopelsen.
-  ['Dokument', 'relasjon', 'id', ['utledning/dagene.ts:datoenDetBleSendt']],
+  ['Dokument', 'relasjon', 'id', ['utledning/dagene.ts:sendtIBrevene']],
   // OV-U5: bestemmelsen i hvert av TEs varsler, også det registrerte etter § 32.2 (VS-U34), og
   // varslene etter § 34.3.3 og § 34.4 (VS-U48, VS-U52), med arbeidet (VS-U87 punkt 27) og
   // kunnskapsdatoen (VS-U86 punkt 12).
@@ -171,14 +171,9 @@ export const KOMMANDOENE: Lesbar[] = [
     'utledning/innsigelser.ts',
     'relasjon',
     'innsigelseneFoer',
-    ['spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet', 'spor/frist/kommando.ts:utfylt'],
+    ['spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet'],
   ],
-  [
-    'InnsigelseFoer',
-    'relasjon',
-    'gjelder hjemmel',
-    ['spor/frist/kommando.ts:utfylt', 'spor/vederlag/kommando.ts'],
-  ],
+  ['InnsigelseFoer', 'relasjon', 'gjelder hjemmel', ['spor/vederlag/kommando.ts']],
   ['kommandoer/nyttelast.ts:utenInnsigelseAvvisning', 'relasjon', 'standpunkter'],
   ['kommandoer/nyttelast.ts:sierNoeOmVarselet', 'relasjon', 'spor'],
   [
@@ -337,13 +332,13 @@ export const KOMMANDOENE: Lesbar[] = [
     ['utledning/utled.ts:utledSporene'],
   ],
   // GR-U9: en aksept av et frafall, også i et svar som ikke er gjeldende (#2022 punkt 3).
-  ['spor/forhold/utledning.ts', 'predikat', 'frafaller', ['utledning/aksepten.ts:akseptenStrider']],
+  ['spor/forhold/frysing.ts', 'predikat', 'frafaller', ['utledning/aksepten.ts:akseptenStrider']],
   [
     'spor/forhold/format.ts',
     'utsagn',
     'kategori',
     [
-      'spor/frist/format.ts:hindringenEtter',
+      'frosset/tekst.ts:hindringenEtter',
       'spor/forhold/frysing.ts',
       'frosset/byggeklosser.ts',
       'spor/vederlag/frysing.ts',
@@ -388,7 +383,7 @@ export const KOMMANDOENE: Lesbar[] = [
     ['spor/frist/tekst.ts', 'spor/frist/utledning.ts'],
   ],
   // Hjemmelen for hindringen, i brevet og skjemaene (KA-U81, #1925).
-  ['spor/frist/format.ts', 'brevtekst', 'hindringenEtter', ['spor/frist/tekst.ts']],
+  ['frosset/tekst.ts', 'brevtekst', 'hindringenEtter', ['spor/frist/tekst.ts']],
   // #2280: det et standpunkt rammer et senere lag med, i skjemaet og visningen (OV-U32, OV-U117).
   ['spor/frist/format.ts', 'predikat', 'innsigelsenIFristen', ['spor/frist/kommando.ts']],
   ['VARSELSPOR', 'relasjon', '32.2 33.4 34.1.2 34.1.3 34.3.3 34.4'],
@@ -950,7 +945,6 @@ export const KOMMANDOENE: Lesbar[] = [
       VARSEL_FOR_KRAVPOSTENE_I_SVARET,
     ],
   ],
-  ['Foresporselsrelasjon', 'relasjon', 'foresporsler', ['spor/frist/kommando.ts:utfylt']],
   ['Fristinnhold', 'relasjon', 'svarer_paa', ['spor/frist/kommando.ts:?']],
   [
     'Fristvarsel',
@@ -1270,8 +1264,7 @@ export const KOMMANDOENE: Lesbar[] = [
       'spor/frist/kommando.ts:STANDPUNKTER_I_FRISTEN',
       'spor/frist/kommando.ts:feilIVurderingenePaaFristvarselet',
       STANDPUNKTER_PAA_FRISTVARSELET,
-      'spor/frist/kommando.ts:ugyldigIFristen',
-      'spor/frist/kommando.ts:utfylt',
+      FRISTSKJEMA,
     ],
   ],
   ['Svarvurdering', 'regelsett', 'mener_om_svaret', ['spor/frist/kommando.ts:utfylt']],
@@ -2198,7 +2191,7 @@ export const KOMMANDOENE: Lesbar[] = [
     ],
   ],
   [
-    'utledning/foresporsler.ts',
+    'utledning/dokumentene.ts',
     'predikat',
     'foresporselsvalg',
     [KANDIDATER, 'spor/frist/kommando.ts:sperreForNyttSvar'],
@@ -2216,13 +2209,13 @@ export const KOMMANDOENE: Lesbar[] = [
     [STANDPUNKTER_PAA_FRISTVARSELET],
   ],
   [
-    'utledning/foresporsler.ts:foresporselsvalg',
+    'utledning/dokumentene.ts:foresporselsvalg',
     'predikat',
     'valg',
     [KANDIDATER, 'spor/frist/kommando.ts:sperreForNyttSvar'],
   ],
   [
-    'utledning/foresporsler.ts:foresporselsvalg',
+    'utledning/dokumentene.ts:foresporselsvalg',
     'relasjon',
     'svar',
     ['spor/frist/kommando.ts:sperreForNyttSvar'],

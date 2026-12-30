@@ -5,8 +5,8 @@
 
 import { sakensKode } from '../../format/brevet.ts';
 import { forlengetFrist } from '../../regler/hverdager.ts';
+import { foresporselIDokumentet } from '../../utledning/dokumentene.ts';
 import {
-  foresporselIDokumentet,
   foresporsleneISvaret,
   svarPaaForesporsler,
   type ForesporselOgSvar,

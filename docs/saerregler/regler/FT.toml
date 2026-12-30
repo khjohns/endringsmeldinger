@@ -691,7 +691,7 @@ dekker = ["M:F10"]
 [[regel]]
 id = "FT-51"
 regel = "Hindringen vurderes etter punkt 33.3 når forholdet er force majeure, og ellers etter punkt 33.1."
-sted = ["kjerne/spor/frist/format.ts:hindringenEtter"]
+sted = ["kjerne/frosset/tekst.ts:hindringenEtter"]
 belegg = ["NS 8407 punkt 33.1 og 33.3"]
 utfall = "med videre"
 grunn = "Verken feilkode eller feilinnføring."
