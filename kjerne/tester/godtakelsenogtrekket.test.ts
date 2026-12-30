@@ -99,6 +99,22 @@ const utfalletI = (rad: Journalrad) =>
 const teksten = (rad: Journalrad) => laast(rad).join('\n').replaceAll('\u00a0', ' ');
 const INGEN_DAGER = { tattMed: [], ikkeTattMed: [] };
 
+it.each([
+  ['avslaget', AVSLAG],
+  ['innsigelsen etter punkt 32.2', INNSIGELSE],
+])(
+  'FT-86. De godtatte 10 av 20 dagene faller bort når totalentreprenøren godtar %s',
+  (_, vurderinger) => {
+    const s = sakenMedKravene();
+    s.send(...svaret(s, 'forhold', vurderinger));
+    s.send(...svaret(s, 'frist', { ...FRIST_FULLT[0], dager: 10 }));
+    s.send(...godta(s, 'frist'));
+    expect(dagene(s.u()).tattMed).toMatchObject([{ dager: 10 }]);
+    s.send(...godta(s, 'forhold'));
+    expect(dagene(s.u())).toEqual(INGEN_DAGER);
+  }
+);
+
 const BYGGET: [string, (omForholdet: Data) => Sak][] = [
   [
     'uten svar på kravene',

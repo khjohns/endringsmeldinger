@@ -1934,6 +1934,13 @@
       "radetikett": "OV-U150: Vedtak 1 i utkast 15 gjelder som samlevedtak for det partene har sagt utenfor løsningen"
     },
     {
+      "id": "OV-U151",
+      "type": "vedtak",
+      "dato": "2026-12-25",
+      "ref": "../plans/vedtak.md#ov-u151",
+      "radetikett": "OV-U151: Trekker totalentreprenøren påberopelsen, eller godtar de avslaget på forholdet, er saken avsluttet"
+    },
+    {
       "id": "OV-U153",
       "type": "vedtak",
       "dato": "2026-12-25",
@@ -3118,7 +3125,7 @@
       "funksjoner": [
         "kjerne/kommandoer/forutsetninger.ts#forutsetninger",
         "kjerne/spor/forhold/kommando.ts#akseptAvFrafallet",
-        "kjerne/spor/forhold/utledning.ts#frafaller"
+        "kjerne/spor/forhold/frysing.ts#frafaller"
       ],
       "regelkoder": [
         "FRAFALL_KAN_IKKE_GODTAS"
@@ -3837,8 +3844,8 @@
     },
     {
       "id": "KA-35",
-      "tilfelle": "En hendelse som ikke er registrert korrespondanse, strider mot en enighet, mot at et krav er falt bort, eller mot en endringsordre som omfatter saken: et svar på eller en aksept om et krav som er falt bort, en aksept av et frafall, noe som endrer utfallet i en sak som inngår i en sendt endringsordre, eller et sammenfall som ikke stemmer med standpunktene i brevet.",
-      "forventet": "Saken er ikke forstått, og hendelsen vises som ikke tolket. Kontrollsaken uten enigheten, trekket eller endringsordren er forstått. Et nytt krav etter et trekk av bare kravet er forstått og står (OV-U144 punkt 3).",
+      "tilfelle": "En hendelse som ikke er registrert korrespondanse, strider mot en enighet, mot at et krav er falt bort, eller mot en endringsordre som omfatter saken: et svar på eller en aksept om et krav som er falt bort, en aksept av et frafall, noe som endrer utfallet i en avsluttet sak eller i en sak som inngår i en sendt endringsordre, eller et sammenfall som ikke stemmer med standpunktene i brevet.",
+      "forventet": "Saken er ikke forstått, og hendelsen vises som ikke tolket. Kontrollsaken uten enigheten, trekket eller endringsordren er forstått. Et nytt krav etter trekk av bare kravet er forstått og står. Etter trekk av påberopelsen eller godtatt avslag på forholdet er saken avsluttet (VS-U146 punkt 20).",
       "bh_standpunkt": "—",
       "rettslig_virkning": "Kontrollen gjelder at dataene henger sammen, ikke en rettslig avgjørelse om gyldighet.",
       "rettidighet": "—",
@@ -3850,7 +3857,8 @@
         "GR-U9",
         "KA-U11",
         "MM-U34",
-        "OV-U144"
+        "VS-U146",
+        "OV-U151"
       ],
       "tolkningsstatus": "avklart_tolkning",
       "funksjoner": [

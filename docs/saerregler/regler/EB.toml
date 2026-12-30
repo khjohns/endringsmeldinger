@@ -1549,7 +1549,7 @@ endring = "Gjelder bare når vederlagskravet er trukket for seg. Er saken avslut
 dekning = "delvis"
 i_det_nye = "Kravpostenes versjoner: Modellen: Et nytt krav kan bruke samme Navn etter trekket. Betegnelsen i en ny sak mangler."
 tema = ["oppgjørsformene og kravpostene"]
-dekker = ["M:F549"]
+dekker = ["M:F549", "M:F2011d"]
 
 [[regel]]
 id = "EB-113"
@@ -1586,7 +1586,6 @@ sted = ["kjerne/spor/poster/utledning.ts:posteneStrider"]
 belegg = ["OV-U150 punkt 1"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1, som samler OV-U119: Et krav i et dokument er ikke et krav i sporet, så det finnes ingen kravversjoner utenfor rekken."
-dekker = ["M:F2011d"]
 
 [[regel]]
 id = "EB-116"

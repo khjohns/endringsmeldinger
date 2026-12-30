@@ -166,7 +166,7 @@ belegg = ["VS-U88 punkt 14", "KA-U76"]
 utfall = "med videre"
 dekning = "modellen"
 i_det_nye = "Navn er det samme i alle versjonene. Prøven gir hver fristpost ny ID."
-dekker = ["M:F584"]
+dekker = ["M:F584", "M:F2011g"]
 
 [[regel]]
 id = "FT-14"
@@ -180,7 +180,6 @@ sted = [
 belegg = ["OV-U118"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1: Et krav i et dokument er dokumentasjon og går ikke inn i rekken av krav."
-dekker = ["M:F2011g"]
 
 [[regel]]
 id = "FT-15"
@@ -198,7 +197,7 @@ utfall = "faller"
 grunn = "VS-U163 punkt 4: Byggherren kan be om dagene også etter et krav med dager, så lenge saken ikke er avsluttet eller stengt. Brevet sier at dagene alt er krevd, og løsningen viser hva punkt 33.6.2 sier om det."
 dekning = "begge"
 i_det_nye = "kanSpoerres (sagt); foresporselenKanSendes (kravde)."
-dekker = ["M:F317", "M:F579"]
+dekker = ["M:F317"]
 
 [[regel]]
 id = "FT-16"
@@ -317,6 +316,7 @@ utfall = "med videre"
 grunn = "Verken feilkode eller feilinnføring."
 dekning = "begge"
 i_det_nye = "besvares beholder det første svaret; ubesvarte."
+dekker = ["M:F579"]
 
 [[regel]]
 id = "FT-24"
@@ -669,7 +669,11 @@ dekker = [
 id = "FT-49"
 regel = "Er spørsmålet om en innsigelse ubesvart i utkastet, og byggherren har gjort innsigelsen i et tidligere svar, regnes lagene med innsigelsen."
 sted = ["kjerne/spor/frist/kommando.ts:utfylt"]
-belegg = ["VS-U137 punkt 14", "VS-U96 punkt 34"]
+belegg = ["VS-U146 punkt 12", "VS-U163", "VS-U169"]
+tester = [
+  "kjerne/tester/fristvilkaarOgUnntak.test.ts: Et nytt svar krever et nytt valg før innsigelsen etter %s gir vilkår for dagene",
+  "kjerne/tester/innsigelsesregelen.test.ts: punkt %s gir ikke vilkår for dagene før byggherren velger innsigelsen på nytt",
+]
 utfall = "faller"
 grunn = "VS-U146 punkt 12 (og endringen av KA-U52 punkt 9 og 10): En tidligere innsigelse står ikke mot en ny versjon, og byggherren tar stilling i hvert svar."
 dekker = ["M:F2456q", "M:F3454f"]
@@ -776,7 +780,7 @@ utfall = "med videre"
 endring = "Ikke når totalentreprenøren har godtatt et svar på det samme kravet før. Da må de godta det nye (VS-U146 punkt 12, FR-18). Heller ikke når byggherren har en innsigelse etter punkt 33.4 eller 33.6.2. I dag gir de alltid 0 dager, men det følger ikke lenger av tallet når innsigelsen bare gjelder noen av dagene (VS-U163)."
 dekning = "begge"
 i_det_nye = "fulltSamsvar; sammenfallet."
-dekker = ["M:F201"]
+dekker = ["M:F201", "M:F387"]
 
 [[regel]]
 id = "FT-58"
@@ -785,7 +789,6 @@ sted = ["kjerne/spor/frist/frysing.ts:fristenGodkjent"]
 belegg = ["OV-U32"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12: Bare en merknad etter punkt 34.4 hindrer ikke sammenfall. Tilfellet oppstår ikke i fristen i dag, siden hver innsigelse rammer dagene."
-dekker = ["M:F387"]
 
 [[regel]]
 id = "FT-59"
@@ -928,6 +931,9 @@ dekker = [
   "M:F2456e",
   "K:kjerne/spor/frist/kommando.ts:hindrerSvaretPaaFristvarselet:INGEN_VARSEL",
   "K:kjerne/utledning/varslene.ts:kravetByggerPaaVarselet:KRAVET_BYGGER_PAA_VARSELET",
+  "M:F2456j",
+  "M:F3163j",
+  "M:F2456p",
 ]
 
 [[regel]]
@@ -963,7 +969,6 @@ sted = [
 belegg = ["VS-U96 punkt 38 og 39"]
 utfall = "faller"
 grunn = "VS-U146 punkt 16: Byggherren kan bare svare på varselet for seg så lenge ikke noe krav bygger på det. Et krav som selv er varselet, bygger på det."
-dekker = ["M:F2456j", "M:F2456p", "M:F3163j"]
 
 [[regel]]
 id = "FT-70"
@@ -1178,6 +1183,11 @@ sted = [
 ]
 belegg = ["GR-U7", "VS-U146 punkt 20", "GR-U34 punkt 12"]
 utfall = "med videre"
+bygget = [
+  "kjerne/tester/godtakelsenogtrekket.test.ts: FT-86. De godtatte 10 av 20 dagene faller bort når totalentreprenøren godtar %s",
+  "kjerne/tester/godtakelsenogtrekket.test.ts: innsigelsen etter punkt 32.2 når forholdet er %s subsidiært: kravene faller bort, og saken er åpen (VS-U146 punkt 12 og V1)",
+  "kjerne/tester/godtakelsenogtrekket.test.ts: %s: kravene faller bort, og saken er avsluttet (VS-U146 punkt 20)",
+]
 dekning = "modellen"
 i_det_nye = "kraveneFallerBort og avsluttet."
 tema = ["fullmakt"]
@@ -1278,7 +1288,6 @@ belegg = ["VS-U88 punkt 15", "KA-U77"]
 utfall = "faller"
 grunn = "EO-U77 punkt 1: Bare en endringsordre som er sendt, flytter datoen. At dager som bare er godkjent, ikke flytter den, står i FT-94 og SR-49."
 tema = ["fristberegning", "flere saker"]
-dekker = ["M:F765"]
 
 [[regel]]
 id = "FT-94"
@@ -1293,7 +1302,7 @@ endring = "Også dager det er sammenfall om, vises for seg til de står i en end
 dekning = "mangler"
 i_det_nye = "Datoen og fullmakten: Finnes ikke."
 tema = ["fristberegning", "flere saker", "fristdatoen og fullmakten"]
-dekker = ["M:F597"]
+dekker = ["M:F597", "M:F765"]
 
 [[regel]]
 id = "FT-95"

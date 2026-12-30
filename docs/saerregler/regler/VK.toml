@@ -584,7 +584,6 @@ sted = [
 belegg = ["OV-U89 punkt 9", "OV-U115 punkt 23"]
 utfall = "faller"
 grunn = "VS-U167: Byggherren kan gjøre innsigelsen når de mener at totalentreprenøren krever noe som skulle vært varslet, uten å si det. Skjemaet spør ikke om den der den ikke er ventet, men byggherren kan legge den til (svar 83 A)."
-dekker = ["M:F759", "X:kjerne/spor/vederlag/format.ts:kontrollerSvaretPaaKravet"]
 
 [[regel]]
 id = "VK-47"
@@ -1170,9 +1169,6 @@ sted = [
 belegg = ["VS-U81", "VS-U119", "VS-U120"]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og VS-U146 punkt 12: Et svar lagt til virker ikke, og hvert svar står for seg (VE-03)."
-dekker = [
-  "M:F2825h",
-]
 
 [[regel]]
 id = "VK-88"
@@ -1248,6 +1244,8 @@ dekker = [
   "M:F2456a",
   "K:kjerne/spor/vederlag/kommando.ts:varseletIDokument:INGEN_VARSEL",
   "K:kjerne/utledning/varslene.ts:kravetByggerPaaVarselet:KRAVET_BYGGER_PAA_VARSELET",
+  "M:F2456n",
+  "M:F2766f",
 ]
 
 [[regel]]
@@ -1331,7 +1329,6 @@ tester = [
 ]
 utfall = "faller"
 grunn = "VS-U146 punkt 16: Kravet bygger på varselet så lenge det står, så byggherren svarer på varselet i svaret på kravet. Er kravet trukket, kan varselet i det besvares som andre varsler (VE-06)."
-dekker = ["M:F2456k", "M:F2456n"]
 
 [[regel]]
 id = "VK-98"
@@ -1418,7 +1415,7 @@ utfall = "med videre"
 dekning = "mangler"
 i_det_nye = "Skjemaet: Leddene vises bare i brevet."
 tema = ["skjemaene og hva som tilbys"]
-dekker = ["M:F509", "M:F424"]
+dekker = ["M:F509", "M:F424", "M:F2825h"]
 
 [[regel]]
 id = "VK-104"
@@ -1467,6 +1464,10 @@ regel = "Oppgir kravet et tidligere varsel etter punkt 34.1.3 med datoen for utg
 sted = ["kjerne/spor/vederlag/kommando.ts:medVarslene"]
 belegg = ["VS-U146 punkt 17"]
 utfall = "med videre"
+bygget = [
+  "kjerne/tester/kunnskapsdatoen.test.ts: vederlagskravet kan oppgi kunnskapsdatoen for et tidligere varsel (VS-U146 punkt 17)",
+  "kjerne/tester/kunnskapsdatoVedBytte.test.ts: bytte tilbake til første varsel bevarer siste kunnskapsdato %s (VS-U146 nr. 11 og 17, MM-U59)",
+]
 dekning = "prøven"
 i_det_nye = "byggKravet kopierer varselet med datoen."
 

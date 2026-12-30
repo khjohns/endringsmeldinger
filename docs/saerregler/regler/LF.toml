@@ -532,6 +532,11 @@ sted = ["kjerne/format/leser.ts:kontrollerRegistreringen"]
 belegg = ["OV-U150 punkt 2", "MM-U59"]
 utfall = "med videre"
 grunn = "Hvem som kan rette, og at bare den siste utgaven rettes, er prøvd i DO-71."
+bygget = [
+  "kjerne/tester/kjerne.test.ts: OV-U17: rettingen er en ny registrering med henvisning, og originalen står som rettet",
+  "kjerne/tester/kjerne.test.ts: leseren forstår ikke en henvisning i et dokument som ikke er en registrering (OV-U17)",
+  "kjerne/tester/avsenderen.test.ts: et krav fra løsningen med en henvisning til en registrering avvises som form (OV-U80)",
+]
 dekning = "mangler"
 i_det_nye = "Retting av dokumenter: Dokumentet kan ikke rettes"
 tema = ["dokumenter, innlegg og vedlegg"]
@@ -553,6 +558,13 @@ regel = "En part kan oppgi at et dokument er det samme som den andre parten har 
 sted = ["kjerne/format/leser.ts:kontrollerRegistreringen"]
 belegg = ["OV-U130", "OV-U131"]
 utfall = "med videre"
+bygget = [
+  "kjerne/tester/sammekorrespondanse.test.ts: totalentreprenøren legger til som varsel det byggherren har lagt til: begge registreringene står, med datoen hver side oppga (OV-U130, OV-U123 punkt 11)",
+  "kjerne/tester/sammekorrespondanse.test.ts: byggherren, som ikke er avsenderen, oppgir at brevet er samme korrespondanse som totalentreprenøren har lagt til (OV-U131)",
+  "kjerne/tester/sammekorrespondanse.test.ts: en henvisning til egen registrering avvises og viser til rettingen; kontrollsak: til motpartens godtas (OV-U130)",
+  "kjerne/tester/sammekorrespondanse.test.ts: henvisningen gis bare når korrespondansen legges til, ikke i en aksept eller et krav fra løsningen (OV-U131)",
+  "kjerne/tester/sammekorrespondanse.test.ts: i et brev fra løsningen er den ikke forstått (MM-U2)",
+]
 dekning = "mangler"
 i_det_nye = "Samme dokument: Ingen henvisning til motpartens dokument"
 tema = ["dokumenter, innlegg og vedlegg"]
@@ -596,13 +608,13 @@ sted = [
   "kjerne/format/leser.ts:lesJournal",
 ]
 belegg = ["OV-U150 punkt 7 (samler OV-U13)", "OV-U13", "MM-U2"]
-tester = [
-  "kjerne/tester/kjerne.test.ts: en senere avklaring av § 31.3 er ikke forstått, også når den sier at brevet var en endringsordre (OV-U13)",
-]
+# Tidligere prøve, utgått før T5.
+# tester = [
+#   "kjerne/tester/kjerne.test.ts: en senere avklaring av § 31.3 er ikke forstått, også når den sier at brevet var en endringsordre (OV-U13)",
+# ]
 utfall = "faller"
 grunn = "OV-U150 punkt 7: En endringsordre på papir er ikke svaret på forholdet. Den legges inn i skjemaet for ny endringsordre."
 tema = ["papirordre"]
-dekker = ["X:kjerne/format/leser.ts:kontrollerInnholdet"]
 
 [[regel]]
 id = "LF-52"
@@ -1461,6 +1473,9 @@ regel = "Et dokument lagt til fra utenfor løsningen kan ikke ha brevtekst fra l
 sted = ["kjerne/format/leser.ts:kontrollerBrevteksten"]
 belegg = ["MM-U60 (samler MM-U17 og MM-U50)", "OV-U150, «Felles»"]
 utfall = "med videre"
+bygget = [
+  "kjerne/tester/brevtekst.test.ts: brevtekst i et dokument gjør raden ikke forstått (OV-U150 punkt 1)",
+]
 dekning = "prøven"
 i_det_nye = "DOKUMENTET har ikke feltet brevtekst"
 dekker = ["X:kjerne/format/leser.ts:kontrollerBrevteksten"]

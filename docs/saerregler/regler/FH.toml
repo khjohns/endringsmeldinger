@@ -526,7 +526,6 @@ sted = [
 belegg = ["VS-U119"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12 og OV-U150 punkt 1: Svaret er et brev og erstatter hele det forrige. En innsigelse som ikke står i det nye svaret, er frafalt."
-dekker = ["M:F2812f", "M:F3098k"]
 
 [[regel]]
 id = "FH-43"
@@ -544,7 +543,7 @@ tester = [
 utfall = "med videre"
 dekning = "modellen"
 i_det_nye = "Tilfeller.hvis med .forSent .p32_2. Prøven har leddet i formatet, men ikke i kommandoen."
-dekker = ["M:F752", "M:F265"]
+dekker = ["M:F752", "M:F265", "M:F3098k"]
 
 [[regel]]
 id = "FH-44"
@@ -570,6 +569,7 @@ utfall = "med videre"
 endring = "Et frafall som er subsidiært til innsigelsen etter punkt 32.2, gjør ikke forholdet avklart (VS-U167)."
 dekning = "begge"
 i_det_nye = "Forhold.avklart. Prøven: forholdetErAvklart."
+dekker = ["M:F2812f"]
 
 [[regel]]
 id = "FH-46"
@@ -599,6 +599,10 @@ sted = ["kjerne/spor/forhold/utledning.ts:forholdssvaretsVirkning"]
 belegg = ["GR-U41 punkt 3"]
 utfall = "med videre"
 endring = "Bare et svar sendt som brev teller (OV-U150 punkt 1)."
+bygget = [
+  "kjerne/tester/frafallet.test.ts: et avslag tas imot, frafallet står i saken, og forholdet er ikke lenger avklart ved frafallet (GR-U41 punkt 3)",
+  "kjerne/tester/frafallet.test.ts: et avslag som erstatter frafallet, tas imot, og frafallet står i saken",
+]
 dekning = "modellen"
 i_det_nye = "Forhold.etterBh erstatter svaret, og bareBrevVirker."
 dekker = []
@@ -627,6 +631,7 @@ tema = ["endringsordren og flere saker"]
 dekker = [
   "M:F3552p",
   "X:kjerne/spor/forhold/tekst.ts:fastholdtOmForholdet",
+  "M:F26b",
 ]
 
 [[regel]]
@@ -651,7 +656,6 @@ sted = [
 belegg = ["KA-U51 punkt 7"]
 utfall = "faller"
 grunn = "VS-U146 punkt 19: Bare en endringsordre som omfatter saken, eller at saken alt er avsluttet, sperrer trekket."
-dekker = ["M:F26b"]
 
 [[regel]]
 id = "FH-53"
@@ -808,9 +812,14 @@ sted = [
   "kjerne/utledning/predikater.ts:enighetensVirkning",
   "kjerne/spor/forhold/utledning.ts:forholdetErAvvistVedEnighet",
 ]
-belegg = ["HF-U35 punkt 10", "VS-U146 punkt 12 og V1"]
+belegg = ["HF-U35 punkt 10", "VS-U146 punkt 12, 20 og V1", "VS-U168"]
 utfall = "med videre"
-endring = "Alle kravene i saken faller bort (VS-U146 punkt 12 og V1). Et nytt krav kan sendes når byggherren har svart på nytt (arbeidsvalget S3)."
+endring = "Alle kravene faller bort. Så lenge saken er åpen, kan totalentreprenøren sende et nytt krav før byggherren svarer på nytt om forholdet. Enigheten om det nye kravet er da betinget."
+bygget = [
+  "kjerne/tester/godtakelsenogtrekket.test.ts: innsigelsen etter punkt 32.2 når forholdet er %s subsidiært: kravene faller bort, og saken er åpen (VS-U146 punkt 12 og V1)",
+  "kjerne/tester/godtakelsenogtrekket.test.ts: et nytt krav i %s tas imot, og ikke i en avsluttet sak",
+  "kjerne/tester/godtakelsenogtrekket.test.ts: enigheten om et nytt krav er betinget til byggherren godkjenner forholdet, som når forholdet er avslått",
+]
 grunn = "Feil i dag: Sammenfallet blir virksomt igjen når byggherren svarer på nytt (FO-10)."
 dekning = "modellen"
 i_det_nye = "fallerBort tømmer sporene. Et nytt svar gjør at forholdet står igjen (Forhold.etterBh)."
@@ -1060,6 +1069,7 @@ dekker = [
   "K:kjerne/kommandoer/varselendring.ts:rettingen:UKJENT_VARSEL",
   "K:kjerne/kommandoer/varselendring.ts:rettingen:VARSELDATOEN_KAN_IKKE_ENDRES",
   "K:kjerne/kommandoer/varselendring.ts:kontrollerRettingen:DATOEN_ER_UENDRET",
+  "M:F1309r",
 ]
 
 [[regel]]
@@ -1198,6 +1208,7 @@ grunn = "Verken feilkode eller feilinnføring."
 dekning = "mangler"
 i_det_nye = "Subsidiære svar: Svaret viser ikke til versjonen av påberopelsen det ble regnet mot."
 tema = ["svaret, varslene og innsigelsene"]
+dekker = ["M:F3450a", "M:F3324ah", "M:F3450d"]
 
 [[regel]]
 id = "FH-97"
@@ -1568,6 +1579,13 @@ sted = ["kjerne/spor/forhold/tekst.ts:innsigelsenFoerSvaret"]
 belegg = ["VS-U146 punkt 13"]
 utfall = "med videre"
 endring = "Leddet om et svar som er lagt til, faller (OV-U150 punkt 1). Rekken gjelder i stedet når brevet sier når innsigelsen først ble gitt, også i et innlegg eller et dokument (VS-U146 punkt 13)."
+bygget = [
+  "kjerne/tester/blankettforhold.test.ts: et nytt svar viser til det forrige, og gir opp innsigelsen med det første brevet som kilde (LV-U73, #3168)",
+  "kjerne/tester/foerstGitt.test.ts: 32.2 samlet beholder 6. oktober bare for B (#3631, VS-U166)",
+  "kjerne/tester/foerstGitt.test.ts: %s før svar uten innsigelse beholder sendt dato ved gjentakelse",
+  "kjerne/tester/foerstGitt.test.ts: 32.2 uten varsel avviser kilden fra før frafall ved %s (#3634, VS-U146 nr. 13, VS-U167)",
+  "kjerne/tester/innsigelsenmotvarselet.test.ts: 32.2 beholder første dato ved senere retting av dokumentet (fjernet %s)",
+]
 dekning = "delvis"
 i_det_nye = "Først gitt: Brev.foerstGitt lagrer stedet. Regelen om rekken og frafallet imellom mangler."
 tema = ["brevet"]

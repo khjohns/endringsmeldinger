@@ -294,6 +294,16 @@ sted = [
 belegg = ["VS-U146 punkt 11 og 16"]
 utfall = "med videre"
 endring = "Svaret viser til varselet det gjelder, og trenger ikke noe valg etter dato. Et svar bare på varselet kan ikke gis når et krav bygger på det (punkt 16)."
+bygget = [
+  "kjerne/tester/barevarselet.test.ts: svaret på et varsel før kravet gjelder varselet, og det senere kravet venter på svar (VS-U146 punkt 12 og 16)",
+  "kjerne/tester/barevarselet.test.ts: etter en ny kravversjon avvises fortsatt et eget svar på varselet kravet bygger på (VS-U163 punkt 2)",
+  "kjerne/tester/barevarselet.test.ts: en revisjon av varselsvaret avvises etter at kravet er sendt (VS-U163 punkt 2)",
+  "kjerne/tester/barevarselet.test.ts: etter svaret på kravet tilbys ikke svaret bare på varselet, og det avvises (punkt 33)",
+  "kjerne/tester/varselsvarv6.test.ts: tar imot svar før kravet og avviser etter kravet",
+  "kjerne/tester/varselsvarv6.test.ts: kan svare på varselet igjen etter trukket krav",
+  "kjerne/tester/varselsvarv6.test.ts: avviser svar på begge varslene kravposten bygger på og tar imot svar på et tredje (VS-U146 punkt 16)",
+  "kjerne/tester/varselsvarEtterTrekk.test.ts: trekket åpner for svar på varselet og et nytt krav sperrer for revisjon til det trekkes (VS-U146 punkt 16)",
+]
 dekning = "modellen"
 i_det_nye = "omVarsler viser til Varsel, og varseletKanBesvares."
 
@@ -884,6 +894,10 @@ sted = ["kjerne/utledning/visning.ts:akseptertEtterFristen"]
 belegg = ["HF-U23 punkt 5, 7 og 8"]
 utfall = "med videre"
 endring = "Dagen er alltid dagen brevet med godtakelsen ble sendt. Leddet om en godtakelse lagt til faller (OV-U150 punkt 1)."
+bygget = [
+  "kjerne/tester/akseptfristen.test.ts: godtar TE svaret etter akseptfristen, sier brevet det, og visningen viser det ved enigheten (punkt 7 og designdelen)",
+  "kjerne/tester/akseptfristen.test.ts: en aksept senest den dagen fristen gjelder, sier ingenting om fristen (punkt 2 og 5, kontrollsak)",
+]
 dekning = "mangler"
 i_det_nye = "Akseptfristen: Akseptfristen finnes ikke."
 tema = ["akseptfristen"]
@@ -1217,6 +1231,10 @@ sted = ["kjerne/utledning/visning.ts:brevtraaden"]
 belegg = ["OV-U132"]
 utfall = "med videre"
 endring = "Et dokument har ikke krav, svar eller godtakelse med virkning. Regelen om at dokumentet vises én gang, står. Siste setning i OV-U132 har ikke noe å gjelde for."
+bygget = [
+  "src/lib/components/varden/__tests__/Korrespondansetraaden.test.ts: totalentreprenøren ser begge oppgitte datoer for svaret, datoen for kravet og snarveien til svaret",
+  "src/lib/components/varden/__tests__/Korrespondansetraaden.test.ts: er én lukket rad med delt ring, «av begge sider» og begge sendedatoene med siden som oppga dem (U-16)",
+]
 dekning = "mangler"
 i_det_nye = "Tidslinje og brevtråd: Brevtråden er ikke med."
 tema = ["rapporten, sakslisten og visningen"]

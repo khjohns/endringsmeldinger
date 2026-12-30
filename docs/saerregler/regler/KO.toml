@@ -229,7 +229,10 @@ belegg = ["VS-U146 punkt 12", "KA-U51"]
 utfall = "med videre"
 dekning = "modellen"
 i_det_nye = "handlingenKanSendes og svaretKanSendes. Prøven har ikke trekk"
-dekker = ["K:kjerne/kommandoer/forutsetninger.ts:ingenKrav:INGEN_KRAV"]
+dekker = [
+  "K:kjerne/kommandoer/forutsetninger.ts:ingenKrav:INGEN_KRAV",
+  "K:kjerne/kommandoer/nyttelast.ts:kontrollerSvar:PAABEROPELSE_IKKE_SENDT",
+]
 
 [[regel]]
 id = "KO-21"
@@ -614,7 +617,6 @@ sted = ["kjerne/kommandoer/nyttelast.ts:kontrollerSvar"]
 belegg = ["OV-U98"]
 utfall = "faller"
 grunn = "Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). At påberopelsen må være sendt før et krav kan besvares, følger av radene om kravene."
-dekker = ["K:kjerne/kommandoer/nyttelast.ts:kontrollerSvar:PAABEROPELSE_IKKE_SENDT"]
 
 [[regel]]
 id = "KO-54"
@@ -888,6 +890,7 @@ grunn = "Verken feilkode eller feilinnføring."
 dekning = "delvis"
 i_det_nye = "Svar på varsel alene: varseletKanBesvares har unntaket for punkt 34.3.3, men svaret har ikke noe standpunkt til justeringen"
 tema = ["svaret, varslene og innsigelsene"]
+dekker = ["M:F2840a", "M:F2840e"]
 
 [[regel]]
 id = "KO-78"
@@ -1013,6 +1016,9 @@ sted = ["kjerne/kommandoer/nyttelast.ts:foerDatoenIPaaberopelsen"]
 belegg = ["VS-U146 punkt 17", "VS-U58"]
 utfall = "med videre"
 endring = "Gjelder nå beskjeden i skjemaet, ikke en avvisning."
+bygget = [
+  "src/lib/components/varden/__tests__/varselvalget.test.ts: ber om kontroll når varselet er eldre enn pålegget, og stopper ikke brevet",
+]
 dekning = "mangler"
 i_det_nye = "Meldinger og beskjeder: Ingen beskjed om varsel før datoen i påberopelsen"
 tema = ["samme dag", "skjemaene og hva som tilbys"]
@@ -1132,6 +1138,13 @@ sted = ["kjerne/kommandoer/nyttelast.ts:kontrollerRettingen"]
 belegg = ["MM-U59 punkt 19", "MM-U63"]
 utfall = "med videre"
 endring = "Rettingen gjelder datoen for et dokument som brukes som varsel (VS-U146 punkt 11)."
+bygget = [
+  "kjerne/tester/varselendringen.test.ts: måler en ny retting mot den sist oppgitte datoen, så den kan rettes tilbake til den første (MM-U63)",
+  "kjerne/tester/varselendringen.test.ts: avviser den samme datoen, og en etter påberopelsen",
+  "kjerne/tester/varselendringen.test.ts: gjelder bare en dato totalentreprenøren har oppgitt for et dokument",
+  "kjerne/tester/varselgrunnlag322.test.ts: gjenlesing avviser retting til samme dato eller etter påberopelsen",
+  "kjerne/tester/varselbyttev6.test.ts: bytter og retter varselet uten å endre det sendte svaret (VS-U146 punkt 11 og 17)",
+]
 dekning = "mangler"
 i_det_nye = "Retting av datoer: viserTil og korrigererDatoen godtar den samme datoen som før"
 tema = ["datoene og rettingen av dem"]
@@ -1306,7 +1319,6 @@ sted = ["kjerne/kommandoer/nyttelast.ts:fristvarseletVedKravet"]
 belegg = ["SK-12", "LV-U83", "VS-U34"]
 utfall = "faller"
 grunn = "VS-U146 punkt 9–11: Kravet viser til varselet og oppgir ikke datoen på nytt. At et nytt krav ikke endrer datoen, står i KO-183."
-dekker = ["M:F1309r"]
 
 [[regel]]
 id = "KO-114"
@@ -1339,6 +1351,10 @@ sted = ["kjerne/kommandoer/kommando.ts:SKJEMA"]
 belegg = ["OV-U131", "VS-U146 punkt 10"]
 utfall = "med videre"
 endring = "Kravet viser til dokumentet i stedet for å legge det til på nytt med en henvisning (DO-54)."
+bygget = [
+  "kjerne/tester/fristdokument-a3.test.ts: binder filen én gang, fryser begge ID-ene og retter bare det valgte punktet",
+  "kjerne/tester/fristdokument-a3.test.ts: avviser ukjent punkt, annet reelt dokument og BH-punkt ved innsending og gjenlesing",
+]
 dekning = "modellen"
 i_det_nye = "Sted.dokument i kravet. Prøven kan bare vise til varsler i brev"
 
@@ -1448,7 +1464,7 @@ utfall = "med videre"
 dekning = "mangler"
 i_det_nye = "Retting av dokumenter: Dokumentet kan ikke rettes"
 tema = ["dokumenter, innlegg og vedlegg"]
-dekker = ["K:kjerne/kommandoer/nyttelast.ts:retting:REGISTRERINGEN_ER_RETTET", "M:F359"]
+dekker = ["K:kjerne/kommandoer/nyttelast.ts:retting:REGISTRERINGEN_ER_RETTET", "M:F359", "M:F807n"]
 
 [[regel]]
 id = "KO-127"
@@ -1483,7 +1499,6 @@ sted = ["kjerne/kommandoer/nyttelast.ts:fellesHindre"]
 belegg = ["OV-U123 punkt 23", "OV-U17"]
 utfall = "faller"
 grunn = "Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). Vil parten at det skal få virkning, sender de et brev som viser til dokumentet (punkt 3)."
-dekker = ["M:F807n"]
 
 [[regel]]
 id = "KO-130"
@@ -1630,6 +1645,10 @@ sted = [
 belegg = ["OV-U4", "OV-U150 punkt 3"]
 utfall = "med videre"
 endring = "Gjelder dokumenter. Varselet er ikke lenger en egen registrering."
+bygget = [
+  "kjerne/tester/dokumentet.test.ts: kommandoen avviser dokumentet uten fil og godtar det samme med fil",
+  "kjerne/tester/dokumentet.test.ts: leseren forstår ikke saken når dokumentet mangler filen, og forstår den med fil",
+]
 dekning = "mangler"
 i_det_nye = "Vedlegg: Dokumentet i prøven har ingen fil"
 tema = ["dokumenter, innlegg og vedlegg"]

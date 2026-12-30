@@ -181,6 +181,14 @@ sted = ["kjerne/frosset/standpunkt.ts:sammenfallStemmer"]
 belegg = ["MM-U43 punkt 8"]
 utfall = "med videre"
 endring = "Unntaket for et svar som tier, eller som er lest med en innsigelse, faller (VS-U146 punkt 12). Et svar som godkjenner alt etter at totalentreprenøren har godtatt et svar på det samme kravet, må i stedet kunne stå uten sammenfall."
+bygget = [
+  "kjerne/tester/byggedel1.test.ts: et avslag lagret med sammenfall er ikke forstått; kontrollsak: slik kjernen skrev det",
+  "kjerne/tester/godtakelseavkrav.test.ts: SU-10: delvis svar godtas, fullt svar må godtas på nytt, trekk og nytt krav",
+  "kjerne/tester/kjerne.test.ts: innsigelse hindrer sammenfall selv ved 20 av 20 dager",
+  "kjerne/tester/sendtVederlag.test.ts: avslag på justering kommer før innsigelsen mot varselet (VS-U158, MM-U79)",
+  "kjerne/tester/sendtVederlag.test.ts: hel godkjenning står når et nytt svar krever standpunkt etter punkt 34.1.2 (MM-U79)",
+  "kjerne/tester/vederlagsutfall.test.ts: etter godtakelse må også en full godkjenning godtas på nytt (VS-U146 punkt 12)",
+]
 dekning = "mangler"
 i_det_nye = "Journalen og leseren: Leseren kontrollerer ikke godkjenner_alt mot standpunktene"
 tema = ["journalen og formatet"]
@@ -262,7 +270,6 @@ sted = ["kjerne/frosset/byggeklosser.ts:hjemmelenGjelder"]
 belegg = ["VS-U146 raden V5", "NS 8407 punkt 34.1.2"]
 utfall = "faller"
 grunn = "VS-U167: Byggherren kan gjøre innsigelsen når de mener at totalentreprenøren krever noe som skulle vært varslet, uten å si det. Skjemaet spør ikke om den der den ikke er ventet, men byggherren kan legge den til (svar 83 A)."
-dekker = ["M:F179"]
 
 [[regel]]
 id = "TK-23"
@@ -597,10 +604,11 @@ dekker = ["M:F2731a", "M:F2731c", "M:F2733c", "M:F3222d"]
 [[regel]]
 id = "TK-51"
 regel = "Svaret på forespørselen etter punkt 33.6.2 nevnes alltid i brevet, også når byggherren ikke har noen innsigelse mot det."
-sted = ["kjerne/frosset/brevdeler.ts:utelates"]
+sted = ["kjerne/frosset/brevdeler.ts:utelates", "kjerne/spor/frist/tekst.ts:omForesporslene"]
 belegg = ["VS-U108 (samlet i VS-U146)"]
+tester = ["kjerne/tester/foresporsleroginnsigelser.test.ts", "kjerne/tester/foresporselen.test.ts"]
 utfall = "faller"
-grunn = "VS-U146 punkt 16 og raden V4: svaret på forespørselen er med i tabellen over varslene, så uten en innsigelse nå eller før sier brevet ikke noe om det (R:BR-13). Brevet har likevel med standpunktet etter punkt 33.6.2 når byggherren har en innsigelse."
+grunn = "Svaret på forespørselen står i rad V4. Kravsvaret omtaler det bare når byggherren gjør en innsigelse gjeldende eller gir den opp (VS-U146 punkt 12, 13 og 16, R:BR-13)."
 tema = ["fristberegning"]
 dekker = ["M:F2731d"]
 
@@ -644,7 +652,7 @@ grunn = "Feil i dag: gjelder den nye innsigelsen et annet varsel enn den gamle, 
 dekning = "mangler"
 i_det_nye = "Tidligere standpunkt: Svaret sier ikke hvor innsigelsen først ble gitt. Modellen har bare foerstGitt på brevet"
 tema = ["flere saker", "svaret, varslene og innsigelsene"]
-dekker = ["M:F2429c", "M:F3168g"]
+dekker = ["M:F2429c", "M:F3168g", "M:F2529q"]
 
 [[regel]]
 id = "TK-55"
@@ -679,10 +687,10 @@ dekker = ["M:F3324av"]
 [[regel]]
 id = "TK-57"
 regel = "Viser kravposten til et annet varsel enn det den tidligere innsigelsen gjaldt, sier brevet at innsigelsen ikke gjelder varselet kravposten viser til nå."
-sted = ["kjerne/frosset/brevdeler.ts:gjelderAnnetVarsel"]
-belegg = ["VS-U137 punkt 12 (samlet i VS-U146)"]
+sted = ["kjerne/utledning/innsigelser.ts:uavklarteIBrevet"]
+belegg = ["VS-U146 punkt 12, 13 og 16"]
 utfall = "faller"
-grunn = "VS-U146 punkt 12 og 16: byggherren tar stilling til varselet kravet bygger på nå, og uten en innsigelse mot det sier brevet ikke noe om det."
+grunn = "Uten innsigelse nå eller tidligere i et brev mot varselet kravposten bygger på, utelates det. Ved en ny innsigelse omtales den tidligere innsigelsen mot et annet varsel separat (R:BR-04 og BR-11)."
 dekker = ["M:F3294ad"]
 
 [[regel]]
@@ -854,10 +862,11 @@ dekker = ["M:F1309j"]
 [[regel]]
 id = "TK-71"
 regel = "Kravet sier at brevet med det tidligere varselet er vedlagt, når alle vedleggene fra det følger med det nye brevet."
-sted = ["kjerne/frosset/brevdeler.ts:varseletFoer"]
+sted = ["kjerne/spor/vederlag/tekst.ts:omVarseletFoer"]
 belegg = ["VS-U51 (samlet i VS-U146)", "OV-U150 punkt 3"]
 utfall = "med videre"
 endring = "Dokumentet legges alltid ved, og teksten skiller mellom et brev og et dokument (OV-U150 punkt 3, R:BR-22)."
+dekker = ["M:F3638e"]
 dekning = "mangler"
 i_det_nye = "Vedlegg: Prøven har ingen vedlegg"
 tema = ["dokumenter, innlegg og vedlegg"]
@@ -1491,7 +1500,6 @@ sted = [
 belegg = ["VS-U96 punkt 38 og VS-U113 (samlet i VS-U146)"]
 utfall = "faller"
 grunn = "VS-U146 punkt 16: varslene et krav bygger på, besvares i svaret på kravet. Vil byggherren si fra før, sender de et innlegg (R:BR-05)."
-dekker = ["M:F2766h", "M:F2840e", "M:F3164k"]
 
 [[regel]]
 id = "TK-121"
@@ -1680,7 +1688,7 @@ endring = "Varselet kan også stå i et dokument eller i en annen sak (VS-U146 p
 dekning = "delvis"
 i_det_nye = "Deres ref. og hodet: innsigelsen() nevner brevet i teksten. Hodet og Deres ref. gjør det ikke"
 tema = ["flere saker", "brevet"]
-dekker = ["M:F3209a", "M:F3209b", "M:F3209c"]
+dekker = ["M:F3209a", "M:F3209b", "M:F3209c", "M:F2766h"]
 
 [[regel]]
 id = "TK-136"
@@ -1691,7 +1699,7 @@ utfall = "med videre"
 dekning = "delvis"
 i_det_nye = "Deres ref. og hodet: viserTil kaller et fristkrav «Krav om vederlagsjustering»"
 tema = ["brevet"]
-dekker = ["M:F3164g", "M:F3164l"]
+dekker = ["M:F3164g", "M:F3164l", "M:F3164k"]
 
 [[regel]]
 id = "TK-137"
@@ -1758,7 +1766,7 @@ utfall = "med videre"
 endring = "Bare varsler ikke noe krav bygger på, kan besvares for seg. Uten en innsigelse nå eller før kan det bare gjøres etter punkt 34.3.3, og et varsel etter punkt 34.1.2 ved en endring besvares ikke (VS-U146 punkt 16, V5 og V7)."
 dekning = "modellen"
 i_det_nye = "varseletKanBesvares for hvert varsel"
-dekker = ["M:F2529x"]
+dekker = ["M:F2529x", "M:F2840c", "M:F2840d"]
 
 [[regel]]
 id = "TK-143"
