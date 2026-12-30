@@ -615,9 +615,13 @@ tema = ["fullmakt"]
 
 [[regel]]
 id = "SR-57"
-regel = "Utregningen viser linjene fra det standpunktet som gir den høyeste verdien. Er verdien lik, vises hovedstandpunktet. Har bare det ene standpunktet dager som ikke kan verdsettes, vises det, fordi verdien der kan være høyest."
+regel = "Utregningen viser linjene fra det standpunktet som gir den høyeste verdien. Er verdien lik, vises det subsidiære standpunktet. Har bare det ene standpunktet dager som ikke kan verdsettes, vises det, fordi verdien der kan være høyest."
 sted = ["server/fullmakt.ts:fullmaktsverdi"]
 belegg = ["GFK-U29 punkt 9", "GFK-U29 designdelen", "GFK-U4"]
+tester = [
+  "server/tester/fullmakt.test.ts: ved lik verdi viser fullmakten også søndagen i den subsidiære fristforlengelsen",
+]
+grunn = "GFK-U29 punkt 7 skiller hverdager fra kalenderdager. Ved lik verdi vises alle kalenderdagene med vilkårene, også når den siste dagen er en søndag uten dagmulkt (visningsvalg i #3629)."
 utfall = "med videre"
 dekning = "utenfor kjernen"
 tema = ["fullmakt"]
@@ -2203,10 +2207,11 @@ tema = ["godkjenning"]
 
 [[regel]]
 id = "SR-198"
-regel = "Svarer brevet på et spor uten et gjeldende krav, eller mangler svaret dagene for en frist i det første laget, regner løsningen ingen verdi for fullmakten. Det er en feil, og ikke 0 kr eller en ukjent verdi."
+regel = "Et svar på et varsel alene har ukjent verdi, også uten et gjeldende krav. Mangler et svar på et fristkrav antall godkjente dager for en frist i hovedstandpunktet, er det en feil."
 sted = ["server/fullmakt.ts:fullmaktsverdi"]
 utfall = "med videre"
-grunn = "Teknisk regel. Svarene skal være kontrollert av kjernen før verdien regnes."
+belegg = ["VS-U146 punkt 16", "GFK-U41"]
+grunn = "Kjernen kontrollerer hva svaret gjelder. Svaret på varselet og minsteverdien av et ubesvart krav er skilt i SR-53."
 dekning = "utenfor kjernen"
 tema = ["fullmakt"]
 

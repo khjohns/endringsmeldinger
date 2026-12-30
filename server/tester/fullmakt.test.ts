@@ -748,6 +748,17 @@ describe('linjene i verdien for fullmakten (U-10 i BF-45)', () => {
     });
   });
 
+  it('ved lik verdi viser fullmakten også søndagen i den subsidiære fristforlengelsen', () => {
+    // Fra 30. september er 1.–3. oktober hverdager. Søndag 4. oktober gir ingen dagmulkt.
+    const v = linjene(
+      KRAV_FRIST,
+      { ...FRISTSVAR, spesifisering_i_tide: false, maatte_forstaa: 3, dager: 4 },
+      new Map([[1, grunnlag(true, SATS)]])
+    );
+    expect(v.beloep).toBe(3 * SATS);
+    expect(v.frister).toMatchObject([{ dager: 4, hverdager: 3, innsigelser: ['33.6.1'] }]);
+  });
+
   it('GFK-U4: har bare det subsidiære laget dager som ikke kan verdsettes, er linjene fra det, så grunnen står', () => {
     // Prinsipalt 0 dager (måtte forstå 0 etter § 33.6.1), subsidiært 15 for en frist som ikke er registrert.
     const krav = {
