@@ -256,12 +256,13 @@ def test_raden_for_en_ny_post_er_det_valgte_alternativet_ordrett(grunnregister):
 def test_forholdet_star_begge_veier(register):
     """For hver ny post med forhold: lenken står hos posten og hos vedtaket den gjelder."""
     for reg in (register, med(register, ny_post())):
+        ix = vr.indeks(reg)
         alle = {vr.anker(p): p for p in vr.poster(reg) if vr.anker(p)}
         for p in vr.poster(reg):
             for f in p.get("forhold", []) if vr.er_ny(p) else []:
-                assert f"(#{f['vedtak']})" in vr.folgecelle(p, reg)
+                assert f"(#{f['vedtak']})" in vr.folgecelle(p, reg, ix)
                 assert f"av [{p['id']}](#{vr.anker(p)})" in vr.folgecelle(
-                    alle[f["vedtak"]], reg
+                    alle[f["vedtak"]], reg, ix
                 )
 
 
