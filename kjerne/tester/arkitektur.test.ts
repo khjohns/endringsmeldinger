@@ -1078,7 +1078,9 @@ describe('reglene leser bare det LESBART tillater (#308, #329)', () => {
       expect.arrayContaining([
         'Utledning.forholdAvvist',
         'Sporutledning.enighet',
-        'Svar.beslutningsgrunnlag',
+        'FellesSvar.beslutningsgrunnlag',
+        'FellesSvar.utregning',
+        'spor/forhold/utledning.ts.forholdssvaretsVirkning',
         'spor/forhold/utledning.ts.varsleneEtterDato',
         'Fristrad.resultat',
       ])
@@ -1088,9 +1090,9 @@ describe('reglene leser bare det LESBART tillater (#308, #329)', () => {
   const forutsetninger = join(KJERNE, 'kommandoer', 'forutsetninger.ts');
   const utled = join(KJERNE, 'utledning', 'utled.ts');
   const utledningstyper = join(KJERNE, 'utledning', 'typer.ts');
-  const utledningIForholdet = join(KJERNE, 'spor', 'forhold', 'utledning.ts');
   const leser = join(KJERNE, 'format', 'leser.ts');
   const standpunkt = join(KJERNE, 'frosset', 'standpunkt.ts');
+  const frysingIFristen = join(KJERNE, 'spor', 'frist', 'frysing.ts');
   /** Kode som legges til sist i en fil, så forsøkene ikke avhenger av teksten feilinnføringene endrer. */
   type Tillegg = [fil: string, kode: string];
   /** Lesingene LESBART ikke tillater i `modul` når `tillegg` er lagt til i kildene. */
@@ -1193,7 +1195,7 @@ describe('reglene leser bare det LESBART tillater (#308, #329)', () => {
       'det lagrede utfallet i et svar',
       forutsetninger,
       [regel('return u.spor.frist.gjeldendeSvar?.utregning.resultat;')],
-      'Svar.utregning.resultat',
+      'FellesSvar.utregning.resultat',
     ],
     [
       'journalraden utenfor leseren og skrivingen',
@@ -1212,21 +1214,21 @@ describe('reglene leser bare det LESBART tillater (#308, #329)', () => {
       'Utledning.forholdAvklart',
     ],
     [
-      'det frosne svaret lest utenfor godkjennerHeleKravet',
-      standpunkt,
-      [[standpunkt, 'export const proeve = (svar: Svarinnhold) => svar.utregning.resultat;']],
-      'Svar.utregning.resultat',
+      'det frosne svaret lest utenfor de tillatte leserne',
+      frysingIFristen,
+      [[frysingIFristen, 'export const proeve = (svar: Svarinnhold) => svar.utregning.resultat;']],
+      'FellesSvar.utregning.resultat',
     ],
     [
-      'det frosne svaret i en indre funksjon med samme navn',
-      standpunkt,
+      'det frosne svaret i en indre funksjon med samme navn som kontrollen',
+      frysingIFristen,
       [
         [
-          standpunkt,
-          'export function proeve(svar: Svarinnhold) {\n  const godkjennerHeleKravet = () => svar.utregning.resultat;\n  return godkjennerHeleKravet();\n}',
+          frysingIFristen,
+          'export function proeve(svar: Svarinnhold) {\n  const standpunkteneGodkjennerFristen = () => svar.utregning.resultat;\n  return standpunkteneGodkjennerFristen();\n}',
         ],
       ],
-      'Svar.utregning.resultat',
+      'FellesSvar.utregning.resultat',
     ],
     [
       '«avklart» etter GR-U7 utenfor utledningen (MM-U13)',
@@ -1234,10 +1236,10 @@ describe('reglene leser bare det LESBART tillater (#308, #329)', () => {
       [
         [
           forutsetninger,
-          "import { forholdetErAvklart } from '../spor/forhold/frysing.ts';\nexport const proeve = forholdetErAvklart;",
+          "import { forholdssvaretsVirkning } from '../spor/forhold/utledning.ts';\nexport const proeve = forholdssvaretsVirkning;",
         ],
       ],
-      'spor/forhold/frysing.ts.forholdetErAvklart',
+      'spor/forhold/utledning.ts.forholdssvaretsVirkning',
     ],
     [
       '§ 31.3 utenfor sperren mot trekk (KA-U14)',
@@ -1253,14 +1255,9 @@ describe('reglene leser bare det LESBART tillater (#308, #329)', () => {
     ],
     [
       '«avklart» etter GR-U7 importert i en annen funksjon i utledningen (#344)',
-      utledningIForholdet,
-      [
-        [
-          utledningIForholdet,
-          'export const proeve = (s: Svar, v: Parameters<typeof forholdetErAvklart>[1]) =>\n  forholdetErAvklart(s, v);',
-        ],
-      ],
-      'spor/forhold/frysing.ts.forholdetErAvklart',
+      utled,
+      [[utled, 'export const proeve = () => forholdssvaretsVirkning;']],
+      'spor/forhold/utledning.ts.forholdssvaretsVirkning',
     ],
     [
       '«avklart» etter GR-U7 videreeksportert fra en regel (#344)',
@@ -1268,10 +1265,10 @@ describe('reglene leser bare det LESBART tillater (#308, #329)', () => {
       [
         [
           forutsetninger,
-          "import { forholdetErAvklart } from '../spor/forhold/frysing.ts';\nexport { forholdetErAvklart };",
+          "import { forholdssvaretsVirkning } from '../spor/forhold/utledning.ts';\nexport { forholdssvaretsVirkning };",
         ],
       ],
-      'spor/forhold/frysing.ts.forholdetErAvklart',
+      'spor/forhold/utledning.ts.forholdssvaretsVirkning',
     ],
     [
       '«avklart» i en annen funksjon i utledningen',
@@ -1371,7 +1368,11 @@ describe('reglene leser bare det LESBART tillater (#308, #329)', () => {
       'Journalrad.data.overordnet_status',
     ],
   ])('oppdager %s', (_navn, modul, tillegg, noekkel) => {
-    expect(medTillegg(modul, tillegg).map((f) => f.split(' ')[1])).toContain(noekkel);
+    const funnet = medTillegg(modul, tillegg).map((f) => f.split(' ')[1]);
+    expect(funnet).toContain(noekkel);
+    // Også tilgangen til utregningen skal avvises, uansett feltet som leses videre.
+    if (noekkel === 'FellesSvar.utregning.resultat')
+      expect(funnet).toContain('FellesSvar.utregning');
   });
 
   it('to konstanter med samme navn i ulike moduler slås opp hver for seg (#1713)', () => {

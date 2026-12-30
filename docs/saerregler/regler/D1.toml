@@ -1245,14 +1245,15 @@ dekker = [
 
 [[regel]]
 id = "D1-71"
-regel = "Byggherren har høyst én åpen pakke i en sak, uansett hvilket team som la den fram."
+regel = "To brev fra byggherren kan vente på godkjenning i samme sak bare når de svarer på ulike spor. Ett felles spor sperrer hele det nye brevet, også på tvers av team."
 sted = ["database/objekter/koe_api.lag_godkjenningspakke.sql"]
-belegg = ["GFK-U40"]
+belegg = ["GFK-U40", "GFK-U48"]
 tester = [
-  "server/tester/godkjenning.test.ts: byggherren har høyst ett svar til godkjenning i saken, også når to legges fram samtidig",
+  "server/tester/godkjenning.test.ts: byggherren har høyst ett svar på forholdet til godkjenning i saken, også når to legges fram samtidig",
+  "server/tester/godkjenning.test.ts: to team legger fram svar samtidig, med overlapp i vederlaget: %s (GFK-U40, GFK-U48)",
+  "server/tester/godkjenning.test.ts: åpen framlegging, %s, rull tilbake første: %s (GFK-U40)",
 ]
 utfall = "med videre"
-endring = "GFK-U40 tillater flere brev til godkjenning samtidig når de ikke svarer på det samme: Forholdet, vederlaget og fristen kan hver bare være besvart i ett brev som venter. Regelen må derfor gjelde hvert av de tre i saken og ikke teamet, og basen må få vite hva pakken svarer på. Den må også gjelde på tvers av teamene på byggherrens side. Den nye kjernen må gi pakken et felt for det."
 dekning = "utenfor kjernen"
 tema = ["godkjenning"]
 dekker = ["DK:koe_api.lag_godkjenningspakke:51409"]

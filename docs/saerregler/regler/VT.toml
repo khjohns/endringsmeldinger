@@ -259,9 +259,11 @@ id = "VT-20"
 regel = "Brevet avvises når et svar på kravet leses med en tidligere innsigelse som brevet ikke nevner."
 sted = ["kjerne/spor/vederlag/tekst.ts:svaretsDeler"]
 belegg = ["LV-U98 punkt 4"]
+tester = [
+  "kjerne/tester/vederlagsleddene.test.ts: et nytt fullt svar leses uten innsigelsen i det forrige (VS-U146 punkt 12)",
+]
 utfall = "faller"
 grunn = "VS-U146 punkt 12: Tilfellet kan ikke lenger oppstå. Se BR-03."
-dekker = ["X:kjerne/spor/vederlag/tekst.ts:svaretsDeler"]
 
 [[regel]]
 id = "VT-21"
@@ -393,14 +395,17 @@ dekker = ["M:F502", "X:kjerne/spor/vederlag/frysing.ts:kravpostvurderinger"]
 
 [[regel]]
 id = "VT-32"
-regel = "Et svar som tar stilling til den særskilte vederlagsjusteringen når kravet ikke har den, avvises, med feilen på feltet."
-sted = ["kjerne/spor/vederlag/frysing.ts:kontrollerProduktivitetsposten"]
-belegg = ["OV-U89 punkt 7"]
+regel = "Et svar på en særskilt kravpost som ikke finnes i kravet, avvises på samme måte som svar på en annen ukjent kravpost."
+sted = ["kjerne/spor/vederlag/frysing.ts:kravpostvurderinger"]
+belegg = ["OV-U89 punkt 7", "OV-U152", "KA-U59"]
+tester = [
+  "kjerne/tester/svarlagene.test.ts: vederlaget: svar på en særskilt kravpost som ikke finnes, avvises (OV-U152, KA-U59)",
+  "kjerne/tester/riggogfrist.test.ts: byggherren kan ikke svare på den trukne riggposten i neste kravversjon (#1171)",
+]
 utfall = "med videre"
-endring = "Den særskilte vederlagsjusteringen blir vanlige kravposter, så regelen går inn i den forrige (OV-U152)."
 dekning = "modellen"
 i_det_nye = "alleLedd. Prøven overser det."
-dekker = ["X:kjerne/spor/vederlag/frysing.ts:kontrollerProduktivitetsposten"]
+dekker = ["X:kjerne/spor/vederlag/frysing.ts:kravpostvurderinger"]
 
 [[regel]]
 id = "VT-33"
@@ -1213,10 +1218,7 @@ dekker = ["M:F3162c"]
 [[regel]]
 id = "VT-100"
 regel = "Aksepterer byggherren ikke tilbudet, viser svaret oppgjørsformen byggherren mener, eller at byggherren krever tilbud. Det viser ikke 0 kr eller et svar på beløpet."
-sted = [
-  "kjerne/spor/vederlag/tekst.ts:cellenUtenBeloep",
-  "kjerne/spor/vederlag/tekst.ts:oppgjoersruten",
-]
+sted = ["kjerne/spor/vederlag/tekst.ts:oppgjoersruten", "kjerne/spor/vederlag/tekst.ts:svartabellen"]
 belegg = ["OV-U138", "OV-U115 punkt 5a og 24", "NS 8407 punkt 34.2.2"]
 tester = [
   "kjerne/tester/blankettvederlag.test.ts: posten uten akseptert tilbud har den oppgjørsformen byggherren mener, og ikke 0 kr (LV-U108)",
@@ -1226,25 +1228,19 @@ grunn = "Prøves uten feilinnføring."
 dekning = "mangler"
 i_det_nye = "Brevtekst: oppgjørsformen: Prøven har bare svar på fast sum med beløp."
 tema = ["brevet"]
-dekker = [
-  "X:kjerne/spor/vederlag/tekst.ts:standpunktetTilFormen",
-  "X:kjerne/spor/vederlag/tekst.ts:ordetForOppgjoersformen",
-]
 
 [[regel]]
 id = "VT-101"
-regel = "Avslår byggherren et tilbud, må svaret si hvilken oppgjørsform de mener. Avslår de en annen oppgjørsform, må de si hvilken de mener, eller be om tilbud."
-sted = [
-  "kjerne/spor/vederlag/tekst.ts:oppgjoersruten",
-  "kjerne/spor/vederlag/tekst.ts:cellenUtenBeloep",
+regel = "Avslår byggherren tilbudet, må svaret angi hvilken oppgjørsform byggherren mener gjelder. En beregningsregel kan avslås uten at byggherren oppgir en annen eller krever tilbud."
+sted = ["kjerne/regler/vederlag.ts:kontrollerOppgjoersformen", "kjerne/spor/vederlag/tekst.ts:oppgjoersruten"]
+belegg = ["OV-U115 punkt 5 og 24", "VS-U146 punkt 15"]
+tester = [
+  "kjerne/tester/kravpostene.test.ts: byggherren kan avslå beregningsregelen uten å oppgi en annen, og kan ikke avslå og mene den samme (OV-U115 punkt 5, VS-U146 punkt 15)",
 ]
-belegg = ["OV-U115 punkt 24"]
 utfall = "med videre"
-endring = "Et avslag på enhetspriser eller regningsarbeid kan sendes uten en annen form eller et krav om tilbud (S7, VE-65), så brevet trenger tekst for det. For et tilbud står OV-U115 punkt 24."
 dekning = "delvis"
 i_det_nye = "Brevtekst: oppgjørsformen: Modellen lar byggherren avslå eller mene en annen form. Mangler teksten, og 0 for fast sum er tvetydig."
 tema = ["brevet"]
-dekker = ["X:kjerne/spor/vederlag/tekst.ts:oppgjoersruten"]
 
 [[regel]]
 id = "VT-102"
@@ -1782,9 +1778,37 @@ dekning = "mangler"
 i_det_nye = "Saksliste og rapport: Finnes ikke."
 tema = ["bestridelse og fradrag", "negative beløp", "rapporten, sakslisten og visningen"]
 
-[[ikke_regel]]
-grunn = "Setter sammen eller oversetter feltnavn, så en feil fra utregningen står på feltet i skjemaet. Avgjør ikke noe."
-dekker = ["X:kjerne/spor/vederlag/frysing.ts:kontrollerOppgjoersformenISaerskilt"]
+[[regel]]
+id = "VT-141"
+regel = "Ved gjenlesing utledes vederlaget fra standpunktene, kravet og påberopelsen slik de forelå ved svaret. Svarplikten etter punkt 34.1.2 må være lagret. Manglende grunnlag eller ugyldige standpunkter gjør saken ikke forstått."
+sted = [
+  "kjerne/spor/vederlag/utledning.ts:KONTROLLER_I_VEDERLAGET",
+  "kjerne/spor/vederlag/frysing.ts:utregningenFraStandpunktene",
+]
+belegg = ["MM-U2", "MM-U79", "OV-U155"]
+tester = [
+  "kjerne/tester/sendtVederlag.test.ts: svarplikten må stå i brevet og krever standpunkt når den gjelder (MM-U79)",
+  "kjerne/tester/sendtVederlag.test.ts: en lagret utregning med postlag avvises (MM-U79, OV-U155)",
+  "kjerne/tester/sendtRekkefolge.test.ts: fast sum beholder beløpet for hver innsigelse ved regelendring (MM-U79, VS-U165, #3631)",
+]
+utfall = "med videre"
+tema = ["journalen og formatet"]
+dekker = [
+  "X:kjerne/spor/vederlag/utledning.ts:KONTROLLER_I_VEDERLAGET",
+  "X:kjerne/spor/vederlag/frysing.ts:utregningenFraStandpunktene",
+]
+
+[[regel]]
+id = "VT-142"
+regel = "Godtakelsen gjengir beløpet, oppgjørsformen med eventuelle begrensninger eller at posten venter på tilbud. Uten noen av disse opplysningene kan oppgjøret ikke uttrykkes i brevet."
+sted = ["kjerne/spor/vederlag/tekst.ts:godtakelsenIVederlaget", "kjerne/spor/vederlag/tekst.ts:oppgjoerstekst"]
+belegg = ["OV-U115 punkt 5a og 25", "VS-U146 punkt 15", "OV-U154"]
+tester = [
+  "kjerne/tester/godtakelseavkrav.test.ts: RS-22, RS-23, RS-28 og RS-31: godtakelsen uttrykker formen og begrensningen",
+]
+utfall = "med videre"
+tema = ["brevet"]
+dekker = ["X:kjerne/spor/vederlag/tekst.ts:oppgjoerstekst"]
 
 [[ikke_regel]]
 grunn = "Teknisk vern mot en tilstand leseren og kommandoen alt har avvist: et standpunkt i feil spor, eller en kravpost med tilbud uten beløp."

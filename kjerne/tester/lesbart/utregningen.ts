@@ -5,31 +5,20 @@
 
 import type { Lesbar } from './klasse.ts';
 
+const UTREGNINGEN_FRA_STANDPUNKTENE = 'spor/vederlag/frysing.ts:utregningenFraStandpunktene';
+
 export const UTREGNINGEN: Lesbar[] = [
   // Utregningen av svaret (utregning.ts), standpunktene (standpunkt.ts) og det brevet fryser.
   ['frosset/utregning.ts', 'regelsett', `regnUtSvar avvikIResultatet utenforOmfanget`],
-  ['frosset/byggeklosser.ts', 'frosset', 'prinsipalt'],
-  // Lagene i forholdet og fristen, som begge slår opp i (#1783).
-  [
-    'frosset/byggeklosser.ts',
-    'frosset',
-    'virkningerIForholdetOgFristen',
-    ['spor/frist/frysing.ts', 'spor/forhold/frysing.ts'],
-  ],
   // GR-U11: varslingsplikten etter § 32.2 gjelder kategorien. KA-46: innsigelsen mot
   // varselet etter § 34.1.2 avvises der § 34.1.2 ikke gjelder kategorien.
   [
     'frosset/byggeklosser.ts',
     'regelsett',
-    'gjelderVarslingsplikten hjemmelenGjelder',
+    'gjelderVarslingsplikten',
     [
       'spor/forhold/kommando.ts:utdypningIForholdet',
       'spor/forhold/kommando.ts:begrunnelseIForholdet',
-      'spor/forhold/kommando.ts:lagIForholdet',
-      'utledning/utled.ts:utledSporene',
-      'frosset/frysing.ts:beslutningsgrunnlag',
-      'spor/vederlag/frysing.ts',
-      'spor/vederlag/tekst.ts:svarpunkteneIVederlaget',
     ],
   ],
   ['frosset/byggeklosser.ts', 'utsagn', 'standpunktet'],
@@ -41,25 +30,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'spor/forhold/frysing.ts',
     'predikat',
     'grunnerFraForholdet',
-    [
-      'utledning/utfylling.ts:settSubsidiaer',
-      'frosset/brevtekst.ts:innsigelseneIForesporselen',
-      'kommandoer/utkastlag.ts:lageneIUtkastet',
-    ],
-  ],
-  // OV-U32, OV-U33: lagene forholdet opptar foran sporet, som linjen etiketteres med.
-  [
-    'spor/forhold/frysing.ts',
-    'predikat',
-    'lagFraForholdet',
-    ['kommandoer/skriving.ts:frysSvarene'],
-  ],
-  // GR-U7 med unntaket i MM-U13: utledningen regner `forholdAvklart` og `forholdAvvist` av den.
-  [
-    'spor/forhold/frysing.ts',
-    'predikat',
-    'forholdetErAvklart',
-    ['spor/forhold/utledning.ts:forholdssvaretsVirkning'],
+    ['utledning/utfylling.ts:settSubsidiaer', 'frosset/brevtekst.ts:innsigelseneIForesporselen'],
   ],
   // MM-U13, HF-U35 punkt 10: utledningen regner `preklusjonGodtatt` av den.
   [
@@ -86,8 +57,6 @@ export const UTREGNINGEN: Lesbar[] = [
   ['Svarsutregning', 'regelsett', 'regnUt utenforOmfanget', ['frosset/utregning.ts']],
   ['Utregningsgrunnlag', 'utsagn', 'krav paaberopelse'],
   ['Utregningsgrunnlag', 'relasjon', 'foresporsel'],
-  // VS-U80, VS-U81: innsigelsene fra svarene før.
-  ['Utregningsgrunnlag', 'relasjon', 'staar'],
   [
     'spor/vederlag/frysing.ts',
     'regelsett',
@@ -101,7 +70,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'UTREGNING_I_FRISTEN SAMMENLIKNES_I_FRISTEN',
     ['frosset/utregning.ts'],
   ],
-  ['frosset/utregning.ts:regnUtSvar', 'relasjon', 'foresporsel staar'],
+  ['frosset/utregning.ts:regnUtSvar', 'relasjon', 'foresporsel'],
   // OV-U115 punkt 19–22: kravpostene og beløpene i dem, som brevet og versjonsreglene leser,
   // og utledningen, som prøver postene i svaret mot dem (OV-U23).
   [
@@ -109,13 +78,9 @@ export const UTREGNINGEN: Lesbar[] = [
     'utsagn',
     'kravposterI',
     [
-      // #2840: betegnelsen feilene i svaret bare på varslene står på.
-      'kommandoer/lag.ts:lagForSvaretBarePaaVarslene',
-      // KA-U57 (c) og (d): linjen navngir kravposten når kravet har flere.
       'spor/vederlag/tekst.ts',
       'frosset/brevdeler.ts',
       'spor/vederlag/utledning.ts',
-      // KA-U54, KA-U64, KA-U68: TEs oppgjørsform for standpunktene til kravposten.
       'spor/vederlag/kommando.ts',
     ],
   ],
@@ -135,81 +100,18 @@ export const UTREGNINGEN: Lesbar[] = [
   ],
   // KA-U64, KA-U68: varselet og justeringen gjelder justerte enhetspriser (#2025 punkt 2).
   ['spor/vederlag/format.ts', 'predikat', 'justerteEnhetspriser', ['spor/vederlag/utledning.ts']],
-  // #2025 punkt 6: vurderingen av beløpet for hver særskilt post i utkastet.
-  ['VURDERINGEN_AV_SAERSKILT', 'kommando', 'produktivitet', ['spor/vederlag/kommando.ts:besvart']],
   // KA-U64: varselet en kravpost trenger, for standpunktet til varselet i svaret.
   [
     'spor/vederlag/format.ts',
     'predikat',
     'varselhjemmel',
-    ['spor/vederlag/kommando.ts', 'spor/vederlag/utledning.ts', 'spor/vederlag/frysing.ts'],
-  ],
-  // KA-U57 (d), KA-U54: hjemmelen i standpunktet til oppgjørsformen etter TEs oppgjørsform.
-  [
-    'spor/vederlag/format.ts',
-    'skjema',
-    'OPPGJOERSHJEMMEL',
     ['spor/vederlag/kommando.ts', 'spor/vederlag/utledning.ts'],
   ],
   [
-    'OPPGJOERSHJEMMEL',
-    'skjema',
-    'tilbud enhetspriser regningsarbeid',
-    ['spor/vederlag/kommando.ts', 'spor/vederlag/utledning.ts'],
-  ],
-  ['OPPGJOERSFORM_I_HJEMMELEN', 'skjema', '34.2.2 34.3 34.4', ['spor/vederlag/format.ts']],
-  // Kravposten standpunktene gjelder (KA-U57 (c) og (d)).
-  // OV-U106: posten et standpunkt gjelder, kravposten eller den særskilte posten.
-  ['spor/vederlag/format.ts:postenIStandpunktet', 'relasjon', 'gjelder saerskilt'],
-  ['spor/vederlag/format.ts:postenIElementet(e)', 'relasjon', 'gjelder'],
-  ['spor/vederlag/kommando.ts:oppgjoersformstandpunkt', 'relasjon', 'gjelder'],
-  [
     'spor/vederlag/format.ts',
     'regelsett',
-    'produktivitetspostI postenIStandpunktet postenSomStandpunktetGjelder',
-    [
-      'spor/vederlag/frysing.ts',
-      'spor/vederlag/kommando.ts',
-      'spor/vederlag/tekst.ts',
-      'spor/vederlag/utledning.ts',
-    ],
-  ],
-  // OV-U106: svaret på oppgjørsformen for den særskilte posten, som for en kravpost.
-  [
-    'spor/vederlag/frysing.ts',
-    'regelsett',
-    'produktivitetsvurdering',
-    [
-      'spor/vederlag/kommando.ts:spoersmaaleneIVederlaget',
-      'spor/vederlag/kommando.ts:ugyldigIVederlaget',
-      'spor/vederlag/kommando.ts:feilIOppgjoersformen',
-      'spor/vederlag/kommando.ts:lagIVederlaget.utfylt',
-      'spor/vederlag/kommando.ts:besvart',
-    ],
-  ],
-  [
-    'PRODUKTIVITETSFELT',
-    'kommando',
-    'aksepterer oensket_oppgjoersform krever_tilbud',
-    [
-      'spor/vederlag/frysing.ts:produktivitetsvurdering',
-      'spor/vederlag/kommando.ts:spoersmaaleneIVederlaget',
-      'spor/vederlag/kommando.ts:iFelteneForPosten',
-    ],
-  ],
-  // OV-U106: feilene i oppgjørsformen for den særskilte posten på feltene i kommandoen.
-  [
-    'PRODUKTIVITETSFELT',
-    'kommando',
-    'vurdering godkjent_beloep varslet_i_tide begrenset_beloep aksepterer oensket_oppgjoersform krever_tilbud',
-    ['spor/vederlag/frysing.ts:kontrollerOppgjoersformenISaerskilt'],
-  ],
-  // KA-U59: til svaret per kravpost er bygget, avvises et svar på et krav med rigg og drift (#1663).
-  [
-    'spor/vederlag/format.ts',
-    'regelsett',
-    'krevdRigg',
-    ['spor/vederlag/kommando.ts:hindrerSvarPaaKravet', 'spor/vederlag/tekst.ts'],
+    'postenSomStandpunktetGjelder',
+    ['spor/vederlag/tekst.ts'],
   ],
   [
     'spor/vederlag/format.ts',
@@ -220,7 +122,7 @@ export const UTREGNINGEN: Lesbar[] = [
   ],
   // OV-U23, OV-U26: det samlede krevde beløpet og beløpet byggherren godkjenner for hver post.
   ['spor/vederlag/frysing.ts', 'regelsett', 'vederlagsposter', ['spor/vederlag/kommando.ts']],
-  ['spor/vederlag/frysing.ts:vederlagsposter', 'regelsett', 'godkjent gjelder saerskilt svar'],
+  ['spor/vederlag/frysing.ts:vederlagsposter', 'regelsett', 'godkjent gjelder svar'],
   // KA-U57 (c) og (d), KA-U59: svaret på hver kravpost i kommandoen, lest ett sted.
   ['spor/vederlag/frysing.ts', 'regelsett', 'kravpostvurderinger', ['spor/vederlag/kommando.ts']],
   ['spor/vederlag/frysing.ts:kravpostvurderinger', 'regelsett', 'post svar'],
@@ -228,32 +130,6 @@ export const UTREGNINGEN: Lesbar[] = [
     'Kravpostvurdering',
     'utsagn',
     'gjelder vurdering godkjent_beloep aksepterer oensket_oppgjoersform krever_tilbud varslet_i_tide godtar_justering',
-  ],
-  // #1925: standpunktet og laget utfyllingen gir det, i lagene i et svarutkast på vederlaget.
-  ['spor/vederlag/kommando.ts:lagIUtfyllingen', 'relasjon', 's lag'],
-  // OV-U32, OV-U33: plassen hvert standpunkt har i det frosne brevet, som postlisten og
-  // visningen leser.
-  [
-    'frosset/byggeklosser.ts:plassene',
-    'frosset',
-    'standpunkt',
-    ['spor/vederlag/frysing.ts:postlisten'],
-  ],
-  ['frosset/byggeklosser.ts', 'frosset', 'plassene', ['spor/vederlag/frysing.ts:postlisten']],
-  // OV-U23, OV-U24: posten etter § 34.1.3 leses ett sted, av brevet og første kjente varsel.
-  [
-    'spor/vederlag/format.ts',
-    'regelsett',
-    'krevdProduktivitet harProduktivitetspost',
-    [
-      'spor/vederlag/utledning.ts',
-      'spor/vederlag/frysing.ts',
-      'spor/vederlag/tekst.ts',
-      // VS-U96 punkt 33: svaret på varselet etter § 34.1.3 sperres av byggherrens svar på en
-      // kravversjon med posten.
-      'spor/vederlag/kommando.ts:hindrerSvaretPaaVarselet',
-      'utledning/varslene.ts',
-    ],
   ],
   // #814: standpunktene og utregningen nyttelastkontrollen leste, er de brevet lagrer.
   ['Bygde', 'regelsett', 'standpunkter utregning', ['kommandoer/skriving.ts:svar']],
@@ -265,57 +141,19 @@ export const UTREGNINGEN: Lesbar[] = [
   [
     'Svarvurdering',
     'utsagn',
-    `resultat grunnlag_varslet_i_tide hovedkrav_varslet_i_tide kravposter
-     frist_varsel_ok spesifisert_krav_ok foresporsel_svar_ok begrunnelse_ikke_svar vilkar_oppfylt
-     frister produktivitet_vurdering
-     produktivitet_godkjent_beloep produktivitet_varslet_i_tide produktivitet_begrenset_beloep
-     produktivitet_aksepterer produktivitet_oensket_oppgjoersform produktivitet_krever_tilbud
-     rigg_varslet_i_tide hold_tilbake`,
+    'resultat grunnlag_varslet_i_tide hovedkrav_varslet_i_tide kravposter frist_varsel_ok spesifisert_krav_ok foresporsel_svar_ok begrunnelse_ikke_svar vilkar_oppfylt frister hold_tilbake',
   ],
   // #1663, 2a-1b: kommandoens felt oversatt til postene i regelen, og feilene tilbake.
   ['spor/vederlag/frysing.ts:svaretFraVurderingene', 'regelsett', 'svar felt'],
-  // #2025 punkt 3: spørsmålene regelen krever svar på i et svarutkast, lest av svaret regelen
-  // kontrollerer, med feltene for posten etter § 34.1.3 annet ledd.
-  [
-    'spor/vederlag/frysing.ts',
-    'regelsett',
-    'svaretFraVurderingene PRODUKTIVITETSFELT',
-    [
-      'spor/vederlag/kommando.ts:spoersmaaleneIVederlaget',
-      'spor/vederlag/kommando.ts:ugyldigIVederlaget',
-      'spor/vederlag/kommando.ts:lagIVederlaget',
-      'spor/vederlag/kommando.ts:utenAvvisteSvar',
-      'spor/vederlag/kommando.ts:iFelteneForPosten',
-    ],
-  ],
-  // #2171: posten etter § 34.1.3 annet ledd når kravet ikke har den, i utkastet som i utregningen.
-  [
-    'spor/vederlag/frysing.ts',
-    'regelsett',
-    'kontrollerProduktivitetsposten',
-    ['spor/vederlag/kommando.ts:ugyldigIVederlaget'],
-  ],
-  [
-    'PRODUKTIVITETSFELT',
-    'kommando',
-    'vurdering godkjent_beloep varslet_i_tide begrenset_beloep',
-    ['spor/vederlag/kommando.ts:spoersmaaleneIVederlaget'],
-  ],
   [
     'regler/vederlag.ts',
     'regelsett',
     'stilteSpoersmaal stiltIKravposten ubesvartIKravposten',
-    [
-      'spor/vederlag/kommando.ts:spoersmaaleneIVederlaget',
-      // #2140: utfyllingen og `besvart` for oppgjørsformen byggherren mener.
-      'spor/vederlag/kommando.ts:lagIVederlaget.regelGodtatt',
-      'spor/vederlag/kommando.ts:besvart',
-    ],
+    ['spor/vederlag/kommando.ts:spoersmaaleneIVederlaget', 'spor/vederlag/kommando.ts:besvart'],
   ],
   ['UbesvartIVederlaget', 'regelsett', 'post felt'],
   // #2279: spørsmålene regelen stiller i utkastet, besvart eller ikke.
   ['StiltIVederlaget', 'regelsett', 'besvart'],
-  ['Utkastlag', 'kommando', 'stilt ubesvart', ['spor/vederlag/kommando.ts:lagIVederlaget']],
   [
     'regler/vederlag.ts:ubesvartIKravposten',
     'utsagn',
@@ -327,31 +165,18 @@ export const UTREGNINGEN: Lesbar[] = [
     'feil',
     [
       'spor/vederlag/frysing.ts',
-      'kommandoer/utkastlag.ts:avvisteFelt',
       'regler/vederlag.ts',
       'regler/vederlag.ts:kontrollerSvaretPaaVarselet',
     ],
   ],
   // Kontrollene av vurderingene i svaret, med feltene fra `Svarvurdering` (#1695).
   ['regler/svarkontroll.ts', 'regelsett', 'kontrollerSpesifiseringen', ['spor/frist/frysing.ts']],
-  // D-5, #2025: dagene byggherren måtte forstå, påkrevd i et svarutkast som ved sending.
-  [
-    'regler/svarkontroll.ts',
-    'regelsett',
-    'maatteForstaaUbesvart',
-    ['spor/frist/kommando.ts:lagIFristen'],
-  ],
   [
     'regler/svarkontroll.ts:maatteForstaaUbesvart',
     'utsagn',
     'spesifisert_krav_ok dager_maatte_forstaa',
   ],
-  [
-    'regler/svarkontroll.ts',
-    'regelsett',
-    'kontrollerForholdet',
-    ['spor/forhold/frysing.ts', 'spor/forhold/kommando.ts:lagIForholdet'],
-  ],
+  ['regler/svarkontroll.ts', 'regelsett', 'kontrollerForholdet', ['spor/forhold/frysing.ts']],
   [
     'regler/vederlag.ts',
     'regelsett',
@@ -362,45 +187,18 @@ export const UTREGNINGEN: Lesbar[] = [
       'spor/vederlag/kommando.ts:feilIOppgjoersformen',
     ],
   ],
-  // VS-U63: «i tide» etter § 34.4 er oppgivelsen av en innsigelse som står.
-  [
-    'regler/vederlag.ts',
-    'regelsett',
-    'kontrollerOppgivelsenEtter344',
-    [
-      'spor/vederlag/kommando.ts:oppgivelseUtenInnsigelse',
-      'spor/vederlag/kommando.ts:feilIOppgjoersformen',
-    ],
-  ],
   ['regler/vederlag.ts:kontrollerOppgivelsenEtter344', 'utsagn', 'varslet_i_tide oppgjoersform'],
   // VS-U80: et svar fra løsningen gjentar innsigelsen som står, eller gir den opp.
   [
     'regler/vederlag.ts',
     'regelsett',
     'kontrollerInnsigelsenSomStaar',
-    [
-      'spor/vederlag/kommando.ts:oppgivelseUtenInnsigelse',
-      'spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet',
-      'spor/vederlag/kommando.ts:feilIVurderingeneBarePaaVarselet',
-    ],
+    ['spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet'],
   ],
   [
     'regler/vederlag.ts:kontrollerInnsigelsenSomStaar',
     'utsagn',
     'varslet_i_tide hovedkrav_varslet_i_tide',
-  ],
-  // VS-U137 punkt 10.
-  [
-    'regler/vederlag.ts',
-    'regelsett',
-    'kontrollerInnsigelsenForAnnenKravpost',
-    ['spor/vederlag/kommando.ts:oppgivelseUtenInnsigelse'],
-  ],
-  [
-    'regler/vederlag.ts:kontrollerInnsigelsenForAnnenKravpost',
-    'utsagn',
-    'varslet_i_tide',
-    ['regler/vederlag.ts:kontrollerInnsigelsenForAnnenKravpost'],
   ],
   // VS-U79: varselet svaret på et varsel gjelder, og dagen kravene ble sendt.
   [
@@ -409,29 +207,6 @@ export const UTREGNINGEN: Lesbar[] = [
     'hindrerSvaretPaaVarselet',
     ['kommandoer/forutsetninger.ts:henvisning'],
   ],
-  // VS-U96 punkt 38 og 33: svaret bare på varselet i vederlagskravet.
-  [
-    'spor/vederlag/kommando.ts',
-    'relasjon',
-    'hindrerSvaretBarePaaVarselet',
-    ['kommandoer/forutsetninger.ts:henvisning'],
-  ],
-  [
-    'spor/vederlag/kommando.ts',
-    'relasjon',
-    'standpunkterBarePaaVarselet',
-    ['kommandoer/standpunkter.ts:standpunkter'],
-  ],
-  [
-    'spor/vederlag/kommando.ts',
-    'relasjon',
-    'vurderingeneISvaretBarePaaVarselet',
-    ['kommandoer/nyttelast.ts:kontrollerSvaretPaaVarselet'],
-  ],
-  ['spor/vederlag/kommando.ts:postsvarene(v)', 'utsagn', 'kravposter'],
-  ['spor/vederlag/kommando.ts:postsvarene(p)', 'relasjon', 'gjelder'],
-  ['spor/vederlag/kommando.ts:postsvarene', 'relasjon', 'post svar'],
-  ['spor/vederlag/kommando.ts:postsvarene.post', 'relasjon', 'betegnelse'],
 
   // VS-U96 punkt 32 og 33: svaret på varselet etter § 33.4 som står alene.
   [
@@ -440,24 +215,17 @@ export const UTREGNINGEN: Lesbar[] = [
     'hindrerSvaretPaaFristvarselet',
     ['kommandoer/forutsetninger.ts:henvisning'],
   ],
-  ['spor/frist/kommando.ts:standpunkterPaaFristvarselet(v)', 'utsagn', 'varslet_i_tide'],
   [
     'spor/frist/kommando.ts',
     'relasjon',
     'standpunkterPaaFristvarselet',
-    ['kommandoer/standpunkter.ts:standpunkter', 'kommandoer/lag.ts:lagForVarselsvaret'],
+    ['kommandoer/standpunkter.ts:standpunkter'],
   ],
   [
     'spor/frist/kommando.ts',
     'relasjon',
     'vurderingeneISvaretPaaFristvarselet',
     ['kommandoer/nyttelast.ts:kontrollerSvaretPaaVarselet'],
-  ],
-  [
-    'spor/frist/kommando.ts',
-    'relasjon',
-    'feilIVurderingenePaaFristvarselet',
-    ['kommandoer/lag.ts:lagForVarselsvaret'],
   ],
   [
     'regler/frist.ts',
@@ -470,8 +238,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'spor/frist/format.ts',
     'predikat',
     'svaretGjelderFristvarselet',
-    // VS-U96 punkt 32: tittelen på svaret på varselet etter § 33.4.
-    ['spor/frist/frysing.ts', 'spor/frist/tekst.ts', 'frosset/brevtittel.ts'],
+    ['spor/frist/frysing.ts', 'spor/frist/tekst.ts'],
   ],
   // VS-U79, VS-U77 punkt 30 og 31: standpunktene i svaret på et varsel som står alene.
   [
@@ -483,7 +250,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'spor/vederlag/kommando.ts',
     'relasjon',
     'standpunkterPaaVarselet',
-    ['kommandoer/standpunkter.ts:standpunkter', 'kommandoer/lag.ts:lagForVarselsvaret'],
+    ['kommandoer/standpunkter.ts:standpunkter'],
   ],
   [
     'spor/vederlag/kommando.ts',
@@ -492,25 +259,10 @@ export const UTREGNINGEN: Lesbar[] = [
     ['kommandoer/nyttelast.ts:kontrollerSvaretPaaVarselet'],
   ],
   [
-    'spor/vederlag/kommando.ts',
-    'relasjon',
-    'feilIVurderingenePaaVarselet',
-    ['kommandoer/lag.ts:lagForVarselsvaret'],
-  ],
-  [
-    'spor/vederlag/kommando.ts',
-    'relasjon',
-    'feilIVurderingeneBarePaaVarselet',
-    ['kommandoer/lag.ts:lagForSvaretBarePaaVarslene'],
-  ],
-  [
     'regler/vederlag.ts',
     'regelsett',
     'kontrollerSvaretPaaVarselet',
-    [
-      'spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet',
-      'spor/vederlag/kommando.ts:feilIVurderingeneBarePaaVarselet',
-    ],
+    ['spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet'],
   ],
   [
     'regler/vederlag.ts:kontrollerSvaretPaaVarselet(v)',
@@ -518,13 +270,6 @@ export const UTREGNINGEN: Lesbar[] = [
     'varslet_i_tide godtar_justering',
   ],
   ['regler/vederlag.ts:kontrollerSvaretPaaVarselet(feil)', 'regelsett', '*'],
-  [
-    'regler/vederlag.ts',
-    'regelsett',
-    'kontrollerHovedvarseletISvaret',
-    ['spor/vederlag/kommando.ts:feilIVurderingeneBarePaaVarselet'],
-  ],
-  ['regler/vederlag.ts:kontrollerHovedvarseletISvaret', 'utsagn', 'hovedkrav_varslet_i_tide'],
   [
     'spor/vederlag/format.ts',
     'predikat',
@@ -557,7 +302,7 @@ export const UTREGNINGEN: Lesbar[] = [
     'utsagn',
     'spesifisert_krav_ok dager_maatte_forstaa dager',
   ],
-  ['spor/vederlag/frysing.ts:utenforOmfanget(v)', 'utsagn', `hold_tilbake rigg_vurdering`],
+  ['spor/vederlag/frysing.ts:utenforOmfanget(v)', 'utsagn', 'hold_tilbake'],
   // KA-U74: byggherrens vurdering av dagene for hver frist, i kravets rekkefølge.
   ['spor/frist/frysing.ts:fristvurderinger(x)', 'utsagn', 'dager dager_maatte_forstaa'],
   ['Dagvurdering', 'relasjon', 'gjelder'],
@@ -575,5 +320,311 @@ export const UTREGNINGEN: Lesbar[] = [
   ],
   ['spor/frist/frysing.ts:fristvurderinger(x)', 'utsagn', 'blir_null', ['spor/frist/frysing.ts']],
   ['Kravpostvurdering', 'utsagn', 'blir_null', ['spor/vederlag/frysing.ts']],
-  ['Svarvurdering', 'utsagn', 'produktivitet_blir_null', ['spor/vederlag/frysing.ts']],
+
+  // Standpunktene, rekkefølgen og godkjenningen i brevet som ble sendt (MM-U79).
+  [
+    'Beslutningsgrunnlag',
+    'frosset',
+    'godkjenner_hele_kravet maa_godtas_paa_nytt',
+    ['frosset/standpunkt.ts:sammenfallStemmer'],
+  ],
+  ['Beslutningsgrunnlag', 'frosset', 'uten_virkning', ['spor/frist/frysing.ts:virksomInnsigelse']],
+  ['Dagvurdering', 'regelsett', 'gjelder_ikke', ['spor/frist/frysing.ts:standpunkterIFristen']],
+  [
+    'Dagvurdering',
+    'regelsett',
+    'hvis_tapt',
+    ['spor/frist/frysing.ts:regnUtFrist', 'spor/frist/frysing.ts:standpunkterIFristen'],
+  ],
+  ['FRYSING', 'frosset', 'forhold', ['frosset/standpunkt.ts:enighetsgrunnlag']],
+  [
+    'FRYSING',
+    'frosset',
+    'frist vederlag',
+    ['frosset/frysing.ts:frys', 'frosset/standpunkt.ts:enighetsgrunnlag'],
+  ],
+  ['FRYSING_I_FORHOLDET', 'frosset', 'utfall vilkaar', ['frosset/standpunkt.ts:enighetsgrunnlag']],
+  ['FRYSING_I_VEDERLAGET', 'frosset', 'godkjennerHeleKravet', ['frosset/frysing.ts:frys']],
+  [
+    'FellesSvar',
+    'frosset',
+    'beslutningsgrunnlag',
+    [
+      'frosset/standpunkt.ts:enighetsgrunnlag',
+      'frosset/standpunkt.ts:sammenfallStemmer',
+      'spor/forhold/frysing.ts:endringsordrenI',
+      'spor/frist/frysing.ts:virksomInnsigelse',
+    ],
+  ],
+  [
+    'FellesSvar',
+    'frosset svar',
+    'utregning',
+    [
+      'spor/frist/frysing.ts:standpunkteneGodkjennerFristen',
+      'spor/frist/frysing.ts:utfallIFristen',
+      'spor/vederlag/frysing.ts:utfallIVederlaget',
+      'spor/vederlag/frysing.ts:standpunkteneGodkjennerVederlaget',
+    ],
+  ],
+  ['FellesSvar', 'relasjon', 'id', ['frosset/standpunkt.ts:enighetsgrunnlag']],
+  [
+    'FellesSvar',
+    'utsagn',
+    'standpunkter',
+    [
+      'frosset/byggeklosser.ts:standpunktet',
+      'spor/frist/frysing.ts:standpunkteneGodkjennerFristen',
+      'spor/vederlag/frysing.ts:standpunkteneGodkjennerVederlaget',
+      UTREGNINGEN_FRA_STANDPUNKTENE,
+    ],
+  ],
+  [
+    'Foresporselsrelasjon',
+    'relasjon',
+    'foresporsler',
+    ['spor/frist/frysing.ts:standpunktTilSvaret'],
+  ],
+  ['Fristrad', 'frosset svar', 'gjelder godkjent_dager', ['spor/frist/frysing.ts:utfallIFristen']],
+  [
+    'Fristrad',
+    'frosset svar',
+    'resultat',
+    ['spor/frist/frysing.ts:standpunkteneGodkjennerFristen'],
+  ],
+  [
+    'Fristrad.alternativer',
+    'frosset svar',
+    'dager',
+    ['spor/frist/frysing.ts:dageneFraStandpunktene'],
+  ],
+  [
+    'Fristutregning',
+    'frosset svar',
+    'frister',
+    [
+      'spor/frist/frysing.ts:standpunkteneGodkjennerFristen',
+      'spor/frist/frysing.ts:utfallIFristen',
+    ],
+  ],
+  ['Kravpost', 'utsagn', 'beloep', [UTREGNINGEN_FRA_STANDPUNKTENE]],
+  ['Kravpost', 'utsagn', 'justert', ['spor/vederlag/frysing.ts:beregningsregelen']],
+  ['Kravpost', 'utsagn', 'saerskilt', ['spor/vederlag/frysing.ts:svaretFraVurderingene']],
+  [
+    'Kravpostvurdering',
+    'regelsett',
+    'begrenset_beloep hvis_for_sent oensket_justert saerskilt_mener_om_varselet saerskilt_varslet_i_tide staar_igjen',
+    ['spor/vederlag/frysing.ts:svaretFraVurderingene'],
+  ],
+  [
+    'Kravpostvurdering',
+    'regelsett',
+    'hvis_kravets_form',
+    [
+      'spor/vederlag/frysing.ts:kravpostvurderinger',
+      'spor/vederlag/frysing.ts:svaretFraVurderingene',
+    ],
+  ],
+  ['Postresultat', 'regelsett', 'ledd', ['spor/vederlag/frysing.ts:posteneMedLedd']],
+  ['Standpunkt', 'relasjon', 'motVarslene', [UTREGNINGEN_FRA_STANDPUNKTENE]],
+  [
+    'Standpunkt',
+    'utsagn',
+    'alleVarslene blirNull godkjenner hvisForSent hvisKravetsForm hvisKravetsOppgjoersform mener oensketJustert rekkefolge staarIgjen',
+    [UTREGNINGEN_FRA_STANDPUNKTENE],
+  ],
+  [
+    'Standpunkt',
+    'utsagn',
+    'dagerMaatteForstaa gjelderIkke hvisTapt',
+    ['spor/frist/frysing.ts:dageneFraStandpunktene'],
+  ],
+  ['SvarPaaForholdet', 'utsagn', 'godkjenner', ['spor/forhold/frysing.ts:avslaarForholdet']],
+  ['SvarPaaForholdet', 'utsagn', 'innsigelser', ['spor/forhold/frysing.ts:preklusjonPaaberopt']],
+  [
+    'SvarPaaForholdet.godkjenner',
+    'utsagn',
+    'resultat',
+    ['spor/forhold/frysing.ts:avslaarForholdet'],
+  ],
+  [
+    'Svarvurdering',
+    'regelsett',
+    'mener_om_svaret',
+    ['spor/frist/frysing.ts:standpunktTilSvaret', 'spor/frist/frysing.ts:vurderingenAvFristen'],
+  ],
+  [
+    'Svarvurdering',
+    'regelsett',
+    'mener_om_varselet',
+    ['spor/frist/frysing.ts:standpunkterIFristen', 'spor/frist/frysing.ts:vurderingenAvFristen'],
+  ],
+  ['Vederlagsledd', 'frosset svar', 'beloep', ['spor/vederlag/frysing.ts:posteneMedLedd']],
+  [
+    'Vederlagsutregning',
+    'frosset svar',
+    'resultat',
+    ['spor/vederlag/frysing.ts:standpunkteneGodkjennerVederlaget', UTREGNINGEN_FRA_STANDPUNKTENE],
+  ],
+  ['Vederlagsutregning', 'frosset svar', 'subsidiaert_resultat', [UTREGNINGEN_FRA_STANDPUNKTENE]],
+  [
+    'format/skjema.ts',
+    'skjema',
+    'Uforstaatt',
+    ['spor/frist/frysing.ts:dageneFraStandpunktene', UTREGNINGEN_FRA_STANDPUNKTENE],
+  ],
+  ['frosset/byggeklosser.ts', 'frosset', 'svarplikt3412', ['frosset/frysing.ts:frys']],
+  [
+    'frosset/byggeklosser.ts',
+    'regelsett',
+    'gjelderVarslingsplikten',
+    ['frosset/frysing.ts:svaretBlirEndringsordre'],
+  ],
+  ['frosset/frysing.ts:frys(data)', 'rad', 'spor utregning', ['frosset/frysing.ts:frys']],
+  ['frosset/standpunkt.ts', 'frosset', 'FRYSING', ['frosset/frysing.ts:frys']],
+  [
+    'regler/svarkontroll.ts',
+    'regelsett',
+    'kontrollerAntallVedTap',
+    ['spor/frist/frysing.ts:regnUtFrist'],
+  ],
+  [
+    'regler/svarkontroll.ts',
+    'regelsett',
+    'kontrollerTapstallet',
+    ['spor/frist/frysing.ts:kontrollerDagtall'],
+  ],
+  [
+    'regler/vederlag.ts',
+    'regelsett',
+    'foerstVedFastSum formrekkefolgen',
+    ['spor/vederlag/frysing.ts:?'],
+  ],
+  [
+    'regler/vederlag.ts',
+    'regelsett',
+    'girIkkeOppgjoer',
+    ['spor/vederlag/frysing.ts:prinsipaltIVederlaget'],
+  ],
+  [
+    'regler/vederlag.ts',
+    'regelsett',
+    'kontrollerVarseletForKravposten',
+    ['spor/vederlag/frysing.ts:regnUtVederlag'],
+  ],
+  ['regler/vederlag.ts', 'regelsett', 'lesVederlag', [UTREGNINGEN_FRA_STANDPUNKTENE]],
+  ['regler/vederlag.ts', 'regelsett', 'postnoekkel', ['spor/vederlag/frysing.ts:posteneMedLedd']],
+  [
+    'spor/forhold/format.ts',
+    'predikat',
+    'godkjennerForholdet',
+    ['frosset/frysing.ts:svaretBlirEndringsordre'],
+  ],
+  [
+    'spor/frist/format.ts',
+    'frosset svar',
+    'utregningIFristen',
+    [
+      'spor/frist/frysing.ts:standpunkteneGodkjennerFristen',
+      'spor/frist/frysing.ts:utfallIFristen',
+    ],
+  ],
+  [
+    'spor/frist/format.ts',
+    'predikat',
+    'erInnsigelseIFristen',
+    [
+      'spor/frist/frysing.ts:dageneFraStandpunktene',
+      'spor/frist/frysing.ts:kontrollerUnntak',
+      'spor/frist/frysing.ts:virksomInnsigelse',
+    ],
+  ],
+  [
+    'spor/frist/format.ts',
+    'utsagn',
+    'vilkaarForFriststandpunkt',
+    [
+      'spor/frist/frysing.ts:dageneFraStandpunktene',
+      'spor/frist/frysing.ts:dageneFraStandpunktene.faltBort',
+    ],
+  ],
+  [
+    'spor/frist/frysing.ts',
+    'frosset',
+    'standpunkteneGodkjennerFristen',
+    ['frosset/standpunkt.ts:sammenfallStemmer'],
+  ],
+  [
+    'spor/frist/frysing.ts:fristvurderinger(x)',
+    'regelsett',
+    'gjelder_ikke hvis_tapt',
+    ['spor/frist/frysing.ts:fristvurderinger'],
+  ],
+  [
+    'spor/frist/frysing.ts:kontrollerDagtall',
+    'regelsett',
+    'begrenset hindret tap',
+    ['spor/frist/frysing.ts:dageneFraStandpunktene'],
+  ],
+  [
+    'spor/frist/frysing.ts:standpunkterIFristen',
+    'regelsett',
+    'alle',
+    ['spor/frist/frysing.ts:standpunkterIFristen'],
+  ],
+  [
+    'spor/frist/frysing.ts:standpunkterIFristen',
+    'relasjon',
+    'gjelder',
+    ['spor/frist/frysing.ts:standpunkterIFristen'],
+  ],
+  [
+    'spor/frist/frysing.ts:vilkaarForDagtall',
+    'regelsett',
+    'hindret tap',
+    ['spor/frist/frysing.ts:kontrollerDagtall'],
+  ],
+  [
+    'spor/vederlag/format.ts',
+    'frosset svar',
+    'oppgjoeretIKravpostene',
+    ['spor/vederlag/frysing.ts:prinsipaltIVederlaget'],
+  ],
+  [
+    'spor/vederlag/format.ts',
+    'frosset svar',
+    'utregningIVederlaget',
+    ['spor/vederlag/frysing.ts:standpunkteneGodkjennerVederlaget', UTREGNINGEN_FRA_STANDPUNKTENE],
+  ],
+  [
+    'spor/vederlag/format.ts',
+    'predikat',
+    'erInnsigelseIVederlaget',
+    ['spor/vederlag/frysing.ts:standpunkteneGodkjennerVederlaget'],
+  ],
+  [
+    'spor/vederlag/format.ts',
+    'predikat',
+    'harKrevdTilbud',
+    ['spor/vederlag/frysing.ts:utfallIVederlaget'],
+  ],
+  [
+    'spor/vederlag/format.ts',
+    'predikat',
+    'justerteEnhetspriser',
+    ['spor/vederlag/frysing.ts:kravpostvurderinger'],
+  ],
+  ['spor/vederlag/format.ts', 'utsagn', 'varsleneMedHjemmel', [UTREGNINGEN_FRA_STANDPUNKTENE]],
+  [
+    'spor/vederlag/format.ts:oppgjoeretIKravpostene',
+    'frosset svar',
+    'beloep gjelder godtatt',
+    ['spor/vederlag/frysing.ts:prinsipaltIVederlaget'],
+  ],
+  [
+    'spor/vederlag/frysing.ts',
+    'frosset',
+    'standpunkteneGodkjennerVederlaget',
+    ['frosset/standpunkt.ts:sammenfallStemmer'],
+  ],
 ];

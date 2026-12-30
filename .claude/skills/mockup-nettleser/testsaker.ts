@@ -14,6 +14,7 @@
 import { createRequire } from 'node:module';
 import type { Forloep, Kjoering } from '../../../kjerne/tester/kjoerer.ts';
 import type { Handling } from '../../../kjerne/tester/klient.ts';
+import type { Sakspakke } from '../../../server/godkjenner.ts';
 import { FORLOEPENE } from './forloepene.ts';
 import { aapneFraKoen, bildene, sendBrevet } from './godkjenningside.ts';
 
@@ -532,7 +533,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       const pakke = async (id: string) => {
         const { status, kropp } = await kall('BH', `${sti}/godkjenninger`);
         if (status !== 200) throw new Error(`C1 lesing av godkjenninger ga ${status}`);
-        const pakker = (kropp as { godkjenninger: import('../../../src/lib/api/godkjenning.ts').Sakspakke[] }).godkjenninger;
+        const pakker = (kropp as { godkjenninger: Sakspakke[] }).godkjenninger;
         const p = pakker.find((p) => p.handling?.event_id === id);
         if (p?.handling?.handling !== 'godkjent') throw new Error('C1 mangler godkjenning av brevet');
         return { verdi: p.verdi, fullmakt: p.handling.fullmakt };

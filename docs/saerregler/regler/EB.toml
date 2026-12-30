@@ -384,13 +384,16 @@ id = "EB-27"
 regel = "En endringsordre kan ennå ikke omfatte en sak der vederlagskravet har en post om rigg og drift i forlenget byggetid."
 sted = ["kjerne/kommandoer/poster.ts:kraveneISaken"]
 belegg = ["MM-U2", "EO-U49 punkt 23"]
+tester = [
+  "kjerne/tester/riggogdrift.test.ts: en sak med en kravpost for rigg og drift avvises når byggherren velger den, og ikke når kravposten er trukket",
+]
 utfall = "med videre"
-endring = "Stoppet faller når posten er bygget. EO-U49 punkt 23 har rigg og drift som egen post (FM-67)."
-grunn = "Et midlertidig stopp (arbeidsvalg 18.12, #2999). Et slikt krav kan heller ikke sendes i dag."
+endring = "EO-U49 punkt 23 har rigg og drift som egen post (FM-67)."
+grunn = "Sperren gjelder endringsordren. Kravposten kan sendes og besvares i vederlagssporet (VK-15)."
 dekning = "mangler"
 i_det_nye = "Rigg og drift: Prøven har verdien rigg_og_drift i formatet, men verken varselkrav, svar eller post i endringsordren."
 tema = ["oppgjørsformene og kravpostene"]
-dekker = ["K:kjerne/kommandoer/poster.ts:kraveneISaken:IKKE_I_FOERSTE_VERSJON"]
+dekker = ["K:kjerne/kommandoer/poster.ts:kraveneISaken:RIGG_OG_DRIFT_I_ENDRINGSORDREN"]
 
 [[regel]]
 id = "EB-28"

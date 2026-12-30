@@ -453,6 +453,8 @@ const pakkesvar = (p: MedVerdienNaa, navn: ReadonlyMap<string, string>, { aktor 
   kravendring: p.kravendring,
 });
 
+export type Sakspakke = ReturnType<typeof pakkesvar>;
+
 async function visPakkene({ sakId }: Forespoersel, avh: Avh, kontekst: BhKontekst): Promise<Svar> {
   return transaksjon<Svar>(avh.datalag, kontekst, async (foresp) => {
     const pakker = await medVerdienNaa(foresp, await lesPakkene(foresp, sakId), avh);

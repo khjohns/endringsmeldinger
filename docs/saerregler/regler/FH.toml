@@ -179,18 +179,21 @@ tema = ["samme dag"]
 [[regel]]
 id = "FH-16"
 regel = "Et varsel etter punkt 32.2 kan ikke være sendt en senere dag enn påberopelsen. Samme dag godtas."
-sted = ["kjerne/spor/forhold/kommando.ts:varseletEtter322"]
+sted = [
+  "kjerne/spor/forhold/kommando.ts:oppgitteDatoerIForholdet",
+  "kjerne/kommandoer/nyttelast.ts:oppgittDatoEtterBrevet",
+  "kjerne/kommandoer/varselendring.ts:varselEtterPaaberopelsen",
+]
 belegg = ["VS-U146 punkt 17"]
+tester = [
+  "kjerne/tester/varseletipaaberopelsen.test.ts: kan være sendt før pålegget ble mottatt, og samme dag som påberopelsen, men ikke etter",
+  "kjerne/tester/varselendringen.test.ts: avviser et varsel sendt etter påberopelsen, og godtar et fra samme dag (VS-U146 punkt 17)",
+]
 utfall = "med videre"
-endring = "Kontrollen flyttes til henvisningen: Påberopelsen eller et kort brev viser til varselet. Et varsel som bare er lagt til, har ingen virkning (OV-U150 punkt 1 og VS-U146 punkt 9–11)."
 dekning = "modellen"
 i_det_nye = "datoeneKanStemme for påberopelsen, varselFoerKravet for det korte brevet."
 tema = ["samme dag"]
-dekker = [
-  "K:kjerne/spor/forhold/kommando.ts:varselEtterPaaberopelsen:VARSEL_ETTER_KRAVET",
-  "M:F3552j",
-  "M:F431",
-]
+dekker = ["M:F3552j", "M:F431", "K:kjerne/kommandoer/varselendring.ts:varselEtterPaaberopelsen:VARSEL_ETTER_KRAVET"]
 
 [[regel]]
 id = "FH-17"
@@ -231,9 +234,18 @@ grunn = "OV-U151 og VS-U146 punkt 20: Etter et godtatt avslag tar saken ikke imo
 
 [[regel]]
 id = "FH-21"
-regel = "Byggherrens standpunkt til varselet etter punkt 32.2 gjelder det første varselet løsningen kjenner, og ikke versjonen svaret gjelder. En ny versjon av påberopelsen gir derfor ikke et nytt varsel."
+regel = "Byggherren svarer samlet på varslene påberopelsen bygger på. Et dokumentvalg må vise til riktig varselpunkt. Samme varsel kan ikke velges to ganger."
+tester = [
+  "kjerne/tester/innsigelsenISvaret.test.ts: samlet innsigelse etter punkt 32.2 gjelder begge varslene (VS-U166)",
+  "kjerne/tester/varseletipaaberopelsen.test.ts: avviser et varsel som ikke står i dokumentet, og et dokument som ikke finnes",
+  "kjerne/tester/varseletipaaberopelsen.test.ts: avviser et rettet dokument ingen påberopelse viser til, og godtar det siste",
+  "kjerne/tester/varseletipaaberopelsen.test.ts: kan være begge deler, og svaret nevner begge (VS-U166)",
+  "kjerne/tester/forholdskilden.test.ts: et valgt varsel etter 32.2 i første versjon krever et valg i neste (VS-U146 nr. 9)",
+]
 sted = [
-  "kjerne/spor/forhold/kommando.ts:STANDPUNKTER_I_FORHOLDET",
+  "kjerne/spor/forhold/kommando.ts:varsleneIPaaberopelsen",
+  "kjerne/kommandoer/varselendring.ts:valgtVarsel",
+  "kjerne/format/leser.ts:lesValgeneIForholdet",
   "kjerne/spor/forhold/utledning.ts:varseletForForholdssvaret",
 ]
 belegg = ["VS-U146 punkt 9, 11 og 12", "VS-U166"]
@@ -246,24 +258,29 @@ dekker = [
   "M:F451",
   "M:F3524k",
   "H:svar:forhold",
-  "X:kjerne/spor/forhold/kommando.ts:STANDPUNKTER_I_FORHOLDET",
-  "K:kjerne/spor/forhold/kommando.ts:valgtVarsel:UKJENT_VARSEL",
-  "K:kjerne/spor/forhold/kommando.ts:valgtVarsel:REGISTRERINGEN_ER_RETTET",
-  "K:kjerne/spor/forhold/kommando.ts:IKKE_I_DOKUMENTET:UKJENT_VARSEL",
-  "K:kjerne/spor/forhold/kommando.ts:SAMME_STED:SAMME_VARSEL",
   "K:kjerne/spor/forhold/kommando.ts:varsleneIPaaberopelsen:VARSELVALGET_MANGLER",
-  "K:kjerne/spor/forhold/kommando.ts:byttet:UKJENT_VARSEL",
-  "K:kjerne/spor/forhold/kommando.ts:varsleneIByttet:SAMME_VARSEL",
   "M:F3552g",
   "M:F3552l",
   "H:utsagn:bytte_av_varsel",
+  "K:kjerne/kommandoer/varselendring.ts:IKKE_I_DOKUMENTET:UKJENT_VARSEL",
+  "K:kjerne/kommandoer/varselendring.ts:SAMME_STED:SAMME_VARSEL",
+  "K:kjerne/kommandoer/varselendring.ts:valgtVarsel:UKJENT_VARSEL",
+  "K:kjerne/kommandoer/varselendring.ts:valgtVarsel:REGISTRERINGEN_ER_RETTET",
+  "X:kjerne/format/leser.ts:lesValgeneIForholdet",
 ]
 
 [[regel]]
 id = "FH-22"
 regel = "Byggherren kan svare på forholdet og svare på nytt også når totalentreprenøren har lagt til et varsel etter punkt 32.2."
-sted = ["kjerne/spor/forhold/kommando.ts:STANDPUNKTER_I_FORHOLDET"]
+sted = [
+  "kjerne/spor/forhold/kommando.ts:svarPaaForholdet",
+  "kjerne/spor/forhold/utledning.ts:varseletForForholdssvaret",
+]
 belegg = ["VS-U146 punkt 11 og 12", "OV-U150 punkt 2"]
+tester = [
+  "kjerne/tester/varselendringen.test.ts: et nytt svar gjelder det nye varselet, sier hva innsigelsen gjaldt før, og er ikke merket",
+  "kjerne/tester/omlegging3631.test.ts: svar på dokumentvarsel etter punkt 32.2 identifiserer datoen (VS-U146 punkt 10, 12 og V1)",
+]
 utfall = "med videre"
 dekning = "begge"
 i_det_nye = "svaretOmForholdetKanSendes. Prøven: svaret krever bare den siste påberopelsen."
@@ -394,28 +411,23 @@ utfall = "med videre"
 endring = "Er varselet og påberopelsen to brev, kan byggherren svare på varselet for seg til påberopelsen er sendt (VS-U146 punkt 16)."
 dekning = "modellen"
 i_det_nye = "Svaret er alltid et Standpunkt. varseletBesvaresMedKravet hindrer svar bare på varselet når påberopelsen bygger på det."
-dekker = ["H:standpunkt:forhold", "X:kjerne/spor/forhold/tekst.ts:standpunktetTilForholdet"]
+dekker = ["H:svar:forhold", "X:kjerne/spor/forhold/tekst.ts:standpunktetTilForholdet"]
 
 [[regel]]
 id = "FH-34"
-regel = "Spørsmålet om varselet etter punkt 32.2 kom for sent, stilles bare når varslingsplikten gjelder forholdet, og må da besvares før svaret kan sendes. Gjelder den ikke, avvises et svar på spørsmålet, også når feltet er tomt."
-sted = [
-  "kjerne/spor/forhold/kommando.ts:lagIForholdet",
-  "kjerne/regler/svarkontroll.ts:kontrollerForholdet",
-]
+regel = "Der varslingsplikten gjelder, må byggherren ta stilling til varslingen etter punkt 32.2. Ellers er svaret om varslingen valgfritt. Byggherren kan også gjøre gjeldende at varselet mangler."
+sted = ["kjerne/spor/forhold/kommando.ts:forholdsskjema", "kjerne/regler/svarkontroll.ts:kontrollerForholdet"]
 belegg = ["VS-U146 punkt 12 og V1", "GR-U11", "VS-U167"]
+tester = [
+  "kjerne/tester/innsigelsenetter322.test.ts: må gis der punkt 32.2 krever varsel, og er ellers valgfritt",
+  "kjerne/tester/svarlagene.test.ts: stiller varselet etter punkt 32.2 også der varslingsplikten ikke gjelder, og når det er besvart (VS-U167, #2279)",
+  "kjerne/tester/innsigelsenISvaret.test.ts: uten varselvalg ved svikt lagres ingen oppdiktet varsel-ID (VS-U167)",
+]
 utfall = "med videre"
-endring = "Byggherren må ta stilling til varslene påberopelsen bygger på, samlet (VS-U166), og kan også mene at varselet mangler (VS-U146 punkt 12 og 14). Gjelder varslingsplikten ikke, spør skjemaet fortsatt ikke, men byggherren kan legge til innsigelsen (VS-U167)."
 dekning = "delvis"
 i_det_nye = "Svar på varsler: Modellen godtar innsigelsen, men krever ikke stilling til hvert varsel og skiller ikke «mangler». Prøven har ikke 32.2."
 tema = ["svaret, varslene og innsigelsene"]
-dekker = [
-  "M:F3524d",
-  "M:F3524n",
-  "X:kjerne/spor/forhold/format.ts:standpunkterINyttSvar",
-  "M:F3552b",
-  "M:F794",
-]
+dekker = ["M:F3524d", "M:F3524n", "M:F3552b", "M:F794", "X:kjerne/spor/forhold/kommando.ts:forholdsskjema"]
 
 [[regel]]
 id = "FH-35"
@@ -518,15 +530,18 @@ dekker = ["M:F2812f", "M:F3098k"]
 
 [[regel]]
 id = "FH-43"
-regel = "Mener byggherren at varselet etter punkt 32.2 kom for sent, gjelder resten av svaret på forholdet bare hvis innsigelsen ikke fører fram. Skjemaet og brevet bruker de samme lagene."
+regel = "Mener byggherren at varselet etter punkt 32.2 kom for sent, gjelder resten av svaret på forholdet bare hvis innsigelsen ikke fører fram. Skjemaet og brevet viser dette vilkåret."
 sted = [
-  "kjerne/spor/forhold/kommando.ts:lagIForholdet",
+  "kjerne/spor/forhold/kommando.ts:forholdsskjema",
   "kjerne/spor/forhold/format.ts:innsigelsenIForholdet",
-  "kjerne/spor/forhold/frysing.ts:lagFraForholdet",
+  "kjerne/spor/forhold/frysing.ts:grunnerFraForholdet",
 ]
 belegg = ["LV-U85 punkt 1–3", "LV-U107", "VS-U146 punkt 15", "OV-U155"]
+tester = [
+  "kjerne/tester/svarlagene.test.ts: har varslingsplikt og en virksom innsigelse etter 32.2, så forholdet får forutsetningen med varselet som kilde",
+  "kjerne/tester/blankettforhold.test.ts: for sent varsel etter punkt 32.2 står først, og svaret på forholdet sier hva det forutsetter (LV-U107)",
+]
 utfall = "med videre"
-endring = "Svaret har ingen lag (OV-U155)."
 dekning = "modellen"
 i_det_nye = "Tilfeller.hvis med .forSent .p32_2. Prøven har leddet i formatet, men ikke i kommandoen."
 dekker = ["M:F752", "M:F265"]
@@ -1020,26 +1035,31 @@ tema = ["fristberegning"]
 
 [[regel]]
 id = "FH-84"
-regel = "Totalentreprenøren kan rette datoen for et varsel eller et krav de har lagt til. Et brev fra løsningen har datoen det ble sendt, og den kan ikke rettes."
+regel = "Totalentreprenøren kan rette den oppgitte datoen for et kjent dokumentvarsel i et eget brev. En ny versjon kan ikke endre datoen. Et brev sendt fra løsningen beholder sendingsdatoen."
 sted = [
-  "kjerne/kommandoer/rettingen.ts:rettingen",
-  "kjerne/kommandoer/rettingen.ts:detSomRettes",
+  "kjerne/kommandoer/varselendring.ts:valgtVarsel",
+  "kjerne/kommandoer/varselendring.ts:rettingen",
+  "kjerne/kommandoer/varselendring.ts:kontrollerRettingen",
 ]
 belegg = ["MM-U59 punkt 8", "VS-U146 punkt 10 og 11", "OV-U150 punkt 2"]
+tester = [
+  "kjerne/tester/varselendringen.test.ts: gjelder bare en dato totalentreprenøren har oppgitt for et dokument",
+  "kjerne/tester/varselendringen.test.ts: avviser den samme datoen, og en etter påberopelsen",
+  "kjerne/tester/varseletipaaberopelsen.test.ts: datoen i påberopelsen står når dokumentet %s",
+]
 utfall = "med videre"
-endring = "Dokumentet rettes for seg av den siden som la det til (OV-U150 punkt 2). Datoen på et varsel et krav viser til, rettes i et kort brev (VS-U146 punkt 11). Et krav som er lagt til, er bare et dokument."
 dekning = "delvis"
 i_det_nye = "Dokumenter og innlegg: Modellen: viserTil retter datoen kravet viser til. Rettingen av selve dokumentet mangler."
 tema = ["dokumenter, innlegg og vedlegg"]
 dekker = [
-  "K:kjerne/spor/forhold/kommando.ts:rettingen:UKJENT_VARSEL",
-  "K:kjerne/spor/forhold/kommando.ts:rettingen:VARSELDATOEN_KAN_IKKE_ENDRES",
-  "K:kjerne/spor/forhold/kommando.ts:valgtVarsel:VARSELDATOEN_KAN_IKKE_ENDRES",
-  "K:kjerne/spor/forhold/kommando.ts:kontrollerRettingen:DATOEN_ER_UENDRET",
   "M:F3552h",
   "M:F3552i",
   "H:utsagn:retting_av_varseldato",
   "M:F1309e",
+  "K:kjerne/kommandoer/varselendring.ts:valgtVarsel:VARSELDATOEN_KAN_IKKE_ENDRES",
+  "K:kjerne/kommandoer/varselendring.ts:rettingen:UKJENT_VARSEL",
+  "K:kjerne/kommandoer/varselendring.ts:rettingen:VARSELDATOEN_KAN_IKKE_ENDRES",
+  "K:kjerne/kommandoer/varselendring.ts:kontrollerRettingen:DATOEN_ER_UENDRET",
 ]
 
 [[regel]]
@@ -1689,15 +1709,12 @@ bygget = [
 dekker = ["M:F3524g", "M:F3524m"]
 
 [[ikke_regel]]
-grunn = "Vern mot en umulig tilstand: elementet eller påberopelsen finnes alltid"
-dekker = [
-  "X:kjerne/spor/forhold/kommando.ts:lagIForholdet",
-  "X:kjerne/utledning/dagene.ts:datoenDetBleSendt",
-]
+grunn = "Vern mot en umulig tilstand. Elementet må finnes når sendingsdatoen leses."
+dekker = ["X:kjerne/utledning/dagene.ts:datoenDetBleSendt"]
 
 [[ikke_regel]]
 grunn = "Avgrensningen mens løsningen har to formater (#3541): korrespondanse lagt til beholder dagens form til dokumentene bygges"
 
 [[ikke_regel]]
 grunn = "Teknisk vern mot en umulig tilstand. Kontrollene før har alt avvist den."
-dekker = ["X:kjerne/spor/forhold/kommando.ts:SKRIVING_I_FORHOLDET", "X:kjerne/spor/forhold/kommando.ts:varselendringen"]
+dekker = ["X:kjerne/spor/forhold/kommando.ts:SKRIVING_I_FORHOLDET"]

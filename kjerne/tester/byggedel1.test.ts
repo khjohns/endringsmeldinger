@@ -7,7 +7,7 @@
 
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { KRAVINNHOLD, UTREGNINGSSKJEMA } from '../format/format.ts';
+import { KRAVINNHOLD, SVAR } from '../format/format.ts';
 import { lesJournal } from '../format/leser.ts';
 import { feilI, objekt } from '../format/skjema.ts';
 import { forhaandsvis, forhaandsvistBrev, vurder } from '../kommandoer/skriving.ts';
@@ -250,7 +250,7 @@ describe('formatet har ingen negative beløp ennå (KA-U22, KA-U9)', () => {
     expect(
       feilI({ kravposter: [{ ...post, beloep: -100000 }] }, objekt(properties, required))
     ).not.toEqual([]);
-    expect(UTREGNINGSSKJEMA.vederlag).toBeNull();
+    expect(SVAR.vederlag.properties).not.toHaveProperty('utregning');
     const bane = minnebane();
     const k = await bygg(bane, avslag);
     const journal = await bane.journal();

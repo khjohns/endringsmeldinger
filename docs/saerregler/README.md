@@ -61,6 +61,8 @@ En ny regel i basen kommer først med når `katalog.json` er tatt på nytt med `
 
 **Vakten viser ikke** om en rad beskriver regelen riktig, eller om en ny regel uten noen av elementene over mangler. En ny bruk av den samme feilkoden i den samme funksjonen vises heller ikke. Uten feilkode i serveren vises en ny regel der bare gjennom feilinnføringen.
 
+For en sperre som er fjernet, kan `sted` vise hvor den sto. Elementene i `dekker` skal finnes i dagens kode. Kontroller `H:` mot [hendelsesregisteret](../datamodell/kjernehendelser.toml), også når bare registeret er endret. For `M:` kontrollerer vakten bare at ID-en finnes. Prøv at feilinnføringen fortsatt rammer regelen og at prøven avslører feilen.
+
 ## Når den gamle kjernen er slettet
 
 1. Før den slettes, er ingen rad `gjenstår`, og ingen er `spørsmål`.

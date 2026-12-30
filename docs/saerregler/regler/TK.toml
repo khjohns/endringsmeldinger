@@ -153,7 +153,6 @@ endring = "Svaret har ingen lag (OV-U155)."
 dekning = "mangler"
 i_det_nye = "Frosset vurdering: Ingen sammenlikning med dagens regler"
 tema = ["journalen og formatet"]
-dekker = ["M:F386"]
 
 [[regel]]
 id = "TK-13"
@@ -384,7 +383,6 @@ utfall = "med videre"
 endring = "Svaret har ingen lag (OV-U155)."
 dekning = "begge"
 i_det_nye = "Tilfeller.alltid, og ellers uten ledd"
-dekker = ["M:F501"]
 
 [[regel]]
 id = "TK-33"
@@ -478,7 +476,7 @@ endring = "Svaret har ingen lag, og rekkefølgen er frosset med svaret (MM-U79 o
 dekning = "mangler"
 i_det_nye = "Linjen med standpunktet: Prøven har ikke linjen"
 tema = ["rapporten, sakslisten og visningen"]
-dekker = ["M:F327", "M:F499"]
+dekker = ["M:F327"]
 
 [[regel]]
 id = "TK-41"
@@ -493,7 +491,7 @@ utfall = "med videre"
 endring = "Betegnelsene er design. Brevet må ikke si laget, bare hvilke innsigelser standpunktet forutsetter ikke fører fram (LV-U107). Svaret har ingen lag (OV-U155)."
 dekning = "prøven"
 i_det_nye = "vilkaaret sier hvilke innsigelser som må falle. Betegnelsene er design"
-dekker = ["M:F213", "M:F400", "M:F401"]
+dekker = ["M:F400", "M:F401"]
 
 [[regel]]
 id = "TK-42"
@@ -810,16 +808,18 @@ dekker = ["M:F460"]
 [[regel]]
 id = "TK-67"
 regel = "Retter totalentreprenøren datoen et varsel ble sendt, sier brevet den riktige datoen, hvilket varsel det gjelder, og datoen som var oppgitt eller rettet til før, med kilden. Brevet sier ikke hva rettingen fører til."
-sted = ["kjerne/frosset/brevtekst.ts:utsagnstekst"]
+sted = ["kjerne/frosset/varselendringstekst.ts:varselendringstekst"]
 belegg = ["VS-U146 punkt 11", "MM-U59 punkt 8"]
+tester = [
+  "kjerne/tester/fristdokument-a3.test.ts: rettingsbrevet identifiserer hvilket av de to varslene som får ny dato",
+  "kjerne/tester/varselbyttev6.test.ts: byttebrevet sier hvilken kravpost det gjelder, og hva varslene i samme brev gjelder",
+]
 utfall = "med videre"
 endring = "Bare datoen for et dokument et krav eller en påberopelse viser til, kan rettes. Det samme korte brevet kan også bytte varsel (R:BR-43)."
 dekning = "mangler"
 i_det_nye = "Retting av datoer: Modellen har virkningen (viserTil), men brevet mangler"
 tema = ["datoene og rettingen av dem"]
-dekker = [
-  "X:kjerne/spor/forhold/tekst.ts:varselendringstekst",
-]
+dekker = ["X:kjerne/frosset/varselendringstekst.ts:varselendringstekst"]
 
 [[regel]]
 id = "TK-68"

@@ -13,6 +13,7 @@ import {
 } from '../spor/vederlag/format.ts';
 import type { Bestridelsesgruppe, BestridtUtsagn, Krav, Kravet } from '../typer.ts';
 import { gjeldendeKravene, kraveneIVersjonen } from './endringsordre.ts';
+import { enighetenErBetinget } from './gjeldende.ts';
 import { avslaattOmFristen, gruppen } from './oppgjoeret.ts';
 import type { Utledning } from './typer.ts';
 
@@ -67,7 +68,7 @@ function avslagetErGodtatt(u: Utledning, b: BestridtUtsagn): boolean {
     return mot.length ? [{ e, svaret, versjonen, mot }] : [];
   });
   const siste = enighetene.at(-1);
-  if (!siste || (siste.e.grunnlag.vilkaar !== null && !u.forholdAvklart)) return false;
+  if (!siste || enighetenErBetinget(u, siste.e)) return false;
   const { svaret, versjonen, mot } = siste;
   return b.spor === 'frist'
     ? avslaattOmFristen(dagsvarene(versjonen, svaret), u.bestridelsen!.utsagn).includes(b)

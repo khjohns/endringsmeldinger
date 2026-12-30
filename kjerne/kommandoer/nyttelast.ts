@@ -468,18 +468,27 @@ function sammeKorrespondansen(
 ): Avvisning | null {
   if (k.samme_korrespondanse === undefined) return null;
   const d = u.dokumentene.find((x) => x.id === k.samme_korrespondanse);
-  const feil = korrespondansefeil(part, k, d);
-  if (!feil) return null;
-  return avvis(
-    feil,
-    {
-      INGEN_KORRESPONDANSE: 'Henvisningen må gjelde et dokument motparten har lagt til i saken.',
-      FEIL_PART: `Dokumentet er lagt til av ${PARTEN[part]}. Er det feil, legges det til på nytt med henvisning til det som skal rettes.`,
-      REGISTRERINGEN_ER_RETTET: 'Dokumentet er rettet. Vis til det siste.',
-      ULIK_AVSENDER:
-        'Det motparten har lagt til, er sagt av en annen part, så det kan ikke være samme korrespondanse.',
-    }[feil]
-  );
+  switch (korrespondansefeil(part, k, d)) {
+    case null:
+      return null;
+    case 'INGEN_KORRESPONDANSE':
+      return avvis(
+        'INGEN_KORRESPONDANSE',
+        'Henvisningen må gjelde et dokument motparten har lagt til i saken.'
+      );
+    case 'FEIL_PART':
+      return avvis(
+        'FEIL_PART',
+        `Dokumentet er lagt til av ${PARTEN[part]}. Er det feil, legges det til på nytt med henvisning til det som skal rettes.`
+      );
+    case 'REGISTRERINGEN_ER_RETTET':
+      return avvis('REGISTRERINGEN_ER_RETTET', 'Dokumentet er rettet. Vis til det siste.');
+    case 'ULIK_AVSENDER':
+      return avvis(
+        'ULIK_AVSENDER',
+        'Det motparten har lagt til, er sagt av en annen part, så det kan ikke være samme korrespondanse.'
+      );
+  }
 }
 
 /** ID-en til et punkt i en retting er til et punkt i dokumentet som rettes, så punktet beholder ID-en. */

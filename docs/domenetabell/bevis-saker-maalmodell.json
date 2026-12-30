@@ -1254,26 +1254,38 @@
         {
           "etter": 4,
           "rolle": "mal",
-          "kilde": ["OV-U150"],
+          "kilde": ["KA-19", "OV-U150", "VS-U146", "VS-U163"],
           "prov": {
             "handling": "krav",
             "spor": "frist",
             "dager": 20,
-            "varsel_sendt": "2026-08-01"
+            "viser_til": [{ "dokument": "D5", "varsel": "D5#varsel", "dato": "2026-08-01" }]
           },
           "forventet": { "avvist": false }
         },
         {
           "etter": 4,
           "rolle": "kontroll",
-          "kilde": ["V-SK12"],
+          "kilde": ["KA-19", "VS-U146", "VS-U163"],
           "prov": {
             "handling": "krav",
             "spor": "frist",
             "dager": 20,
-            "varsel_sendt": "2026-09-02"
+            "viser_til": [{ "dokument": "D4", "varsel": "D4#varsel", "dato": "2026-09-02" }]
           },
           "forventet": { "avvist": false }
+        },
+        {
+          "etter": 4,
+          "rolle": "mal",
+          "kilde": ["KA-19", "VS-U146", "VS-U163"],
+          "prov": {
+            "handling": "krav",
+            "spor": "frist",
+            "dager": 20,
+            "viser_til": [{ "dokument": "D4", "varsel": "D5#varsel", "dato": "2026-09-02" }]
+          },
+          "forventet": { "avvist": true, "regel": "UKJENT_VARSEL" }
         }
       ],
       "forventningsgrunnlag": "avklart_tolkning"
@@ -1281,7 +1293,7 @@
     {
       "id": "F-MM-D-godtatt",
       "forslag": "D, steg 4 når TE har godtatt svaret først: varselet i et dokument endrer ikke enigheten (OV-U150 punkt 1), og byggherren kan likevel sende et nytt svar på fristen",
-      "rader": ["KA-20"],
+      "rader": ["KA-09", "KA-20"],
       "start": "godkjent_forhold",
       "steg": [
         { "handling": "krav", "spor": "frist", "dager": 20, "navn": "K-f1" },
@@ -1305,7 +1317,7 @@
         {
           "etter": 3,
           "rolle": "forutsetning",
-          "kilde": ["KA-U1", "KA-U10", "MM-U50", "VS-U146", "VS-U163"],
+          "kilde": ["KA-09", "KA-U1", "KA-U10", "MM-U50", "VS-U146", "VS-U163", "VS-U165"],
           "forventet": {
             "enighet.frist.utfall.dager": 0,
             "enighet.frist.svar": "S-f1",
@@ -1320,7 +1332,7 @@
         {
           "etter": 4,
           "rolle": "mal",
-          "kilde": ["MM-U1", "KA-U1", "MM-U3", "MM-U50", "MM-U8", "KA-U10", "MM-U34", "OV-U150", "VS-U146", "VS-U163"],
+          "kilde": ["KA-09", "KA-20", "MM-U1", "KA-U1", "MM-U3", "MM-U50", "MM-U8", "KA-U10", "MM-U34", "OV-U150", "VS-U146", "VS-U163", "MM-U79"],
           "forventet": {
             "avvist": false,
             "varsel.frist": null,
@@ -3031,6 +3043,34 @@
             "registrert.K-f1#varselbrevet": true,
             "registrert.K-f1": false
           }
+        },
+        {
+          "etter": 1,
+          "rolle": "kontroll",
+          "kilde": ["KA-19", "VS-U146", "VS-U163"],
+          "prov": {
+            "handling": "krav",
+            "spor": "frist",
+            "dager": 20,
+            "viser_til": [
+              { "dokument": "K-f1#varselbrevet", "varsel": "K-f1#varselbrevet#varsel", "dato": "2026-09-02" }
+            ]
+          },
+          "forventet": { "avvist": false }
+        },
+        {
+          "etter": 1,
+          "rolle": "mal",
+          "kilde": ["KA-19", "VS-U146", "OV-U150"],
+          "prov": {
+            "handling": "krav",
+            "spor": "frist",
+            "dager": 20,
+            "viser_til": [
+              { "dokument": "K-f1#varselbrevet", "varsel": "K-f1#varselbrevet#varsel", "dato": "2026-09-01" }
+            ]
+          },
+          "forventet": { "avvist": true, "regel": "VARSELDATOEN_KAN_IKKE_ENDRES" }
         }
       ]
     },
@@ -4044,19 +4084,18 @@
         {
           "etter": 0,
           "rolle": "kontroll",
-          "kilde": ["MM-U1", "V-SK12"],
+          "kilde": ["OV-U150", "VS-U163"],
           "prov": { "handling": "varsel", "spor": "frist", "sendt": "2026-09-16" },
           "forventet": { "avvist": false }
         },
         {
           "etter": 0,
           "rolle": "kontroll",
-          "kilde": ["MM-U1", "V-SK12"],
+          "kilde": ["VS-U163"],
           "prov": {
             "handling": "krav",
             "spor": "frist",
-            "dager": 20,
-            "varsel_sendt": "2026-09-16"
+            "dager": 20
           },
           "forventet": { "avvist": false }
         },
@@ -4091,12 +4130,12 @@
         {
           "etter": 1,
           "rolle": "mal",
-          "kilde": ["OV-U150"],
+          "kilde": ["VS-U163"],
           "prov": {
             "handling": "krav",
             "spor": "frist",
             "dager": 20,
-            "varsel_sendt": "2026-09-16"
+            "viser_til": [{ "kravet": true }]
           },
           "forventet": { "avvist": false }
         },
@@ -4163,7 +4202,7 @@
         {
           "etter": 2,
           "rolle": "mal",
-          "kilde": ["OV-U5", "VS-U15", "V-SK12", "VS-U164"],
+          "kilde": ["OV-U5", "VS-U15", "VS-U163", "VS-U164"],
           "forventet": {
             "avvist": false,
             "varsel.vederlag": "D-v",

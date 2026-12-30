@@ -1,7 +1,6 @@
 import { expect, it } from 'vitest';
-import { tilstandenIVederlaget } from '../spor/vederlag/utledning.ts';
 import { enighetensVirkning, kraveneErAvgjort } from '../utledning/predikater.ts';
-import { betegnelse, enighetene, sakslinjen } from '../utledning/visning.ts';
+import { betegnelse, enighetene, sakslinjen, tilstandenIVederlaget } from '../utledning/visning.ts';
 import { telling } from '../utledning/telling.ts';
 import { KJERNE } from '../versjon.ts';
 import {
@@ -113,6 +112,21 @@ it.each(TILBUDSTILFELLER)('tilbud, $navn, P2 avgjøres uansett (OV-U154, #3560 s
   expect(enighetensVirkning(s.u(), 'vederlag', [b!.id])).toBe('virksom');
   expect(kraveneErAvgjort(s.u())).toBe(!t.venter);
   expect(s.u().spor.vederlag.enighet!.grunnlag.utfall.beloep).toBe(100000);
+});
+
+it('enigheten gjelder bare postene som står i gjeldende krav (KA-U88 punkt 7 og 12, KA-U75)', () => {
+  const s = paaberopt();
+  s.send('TE', vederlagskrav([FAST, spunt]));
+  const [a, b] = postene(s);
+  s.send('TE', vederlagskrav([{ ...spunt, id: b!.id }], { trekker: [a!.id] }));
+  svarVederlag(s, { P2: FULLT });
+  const u = s.u();
+  expect(enighetensVirkning(u, 'vederlag')).toBe('betinget');
+  expect(enighetensVirkning(u, 'vederlag', [])).toBeNull();
+  expect(enighetensVirkning(u, 'vederlag', [a!.id, b!.id])).toBeNull();
+  expect(enighetensVirkning(u, 'vederlag', [b!.id, b!.id])).toBe('betinget');
+  forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });
+  expect(enighetensVirkning(s.u(), 'vederlag', [b!.id])).toBe('virksom');
 });
 
 it('regningsarbeid, rent avslag og omgjøring, med eget fristkrav (VS-U146 punkt 15, OV-U3)', () => {

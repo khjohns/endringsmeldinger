@@ -37,8 +37,7 @@ import type {
   Utledning,
   Utsagn,
 } from '../../utledning/typer.ts';
-import { betingelsenFraForholdet } from '../../utledning/gjeldende.ts';
-import { alleKravene, falletVedEgetTrekk } from '../../utledning/bortfallet.ts';
+import { alleKravene } from '../../utledning/bortfallet.ts';
 import { registrertDato } from '../../format/leser.ts';
 import { brevene } from '../forhold/utledning.ts';
 import { posteneStrider, type Versjonsinndata } from '../poster/utledning.ts';
@@ -81,7 +80,7 @@ export const kravposteneStrider = (
       );
 
 /** Siste utgave av hver post, også postene som senere ble trukket (KA-U75). */
-function sisteUtgaver(krav: readonly Krav[]) {
+export function sisteUtgaver(krav: readonly Krav[]) {
   const poster = new Map<string, Kravpost>();
   for (const k of [...krav].reverse()) {
     for (const post of kravposterI(k)) if (!poster.has(post.id)) poster.set(post.id, post);
@@ -117,46 +116,15 @@ export function besvarteKravposter(u: Utledning, svar: Svar) {
   });
 }
 
-type Kravposttilstand =
-  | 'trukket'
-  | 'bortfalt'
-  | 'ubesvart'
-  | 'besvart'
-  | 'venter_paa_tilbud'
-  | 'betinget'
-  | 'avgjort';
-
-/** OV-U144, KA-U75 og VS-U146 punkt 12. En ny versjon kan bruke samme post
- * uten at det forrige svaret gjelder den. Et nytt krav etter bortfall starter en ny rekke.
- */
-export function tilstandenIVederlaget(u: Utledning) {
-  const spor = u.spor.vederlag.gjeldendeKrav ? u.spor.vederlag : u.bortfalt.vederlag;
-  const { gjeldendeKrav, sisteSvar, enighet } = spor;
-  if (!gjeldendeKrav) return [];
-  const fall = u.bortfall[gjeldendeKrav.id];
-  const rekke = spor.krav.filter((k) => u.bortfall[k.id]?.utsagn === fall?.utsagn);
-  const besvarte =
-    sisteSvar && rekke.some((k) => k.id === sisteSvar.gjelder)
-      ? besvarteKravposter(u, sisteSvar)
-      : [];
-  const poster = sisteUtgaver([...rekke.slice(0, -1), gjeldendeKrav]);
-  const naa = new Set(kravposterI(gjeldendeKrav).map((p) => p.id));
-  const trukket = falletVedEgetTrekk(u, 'vederlag', gjeldendeKrav.id);
-  return [...poster.values()].map((post) => {
-    const besvart = besvarte.find((p) => p.post.id === post.id) ?? null;
-    const svar = !fall && spor.gjeldendeSvar && besvart ? besvart.svar : null;
-    const tilstand = (): Kravposttilstand => {
-      if (!naa.has(post.id) || trukket) return 'trukket';
-      if (fall) return 'bortfalt';
-      if (!svar) return 'ubesvart';
-      if (!enighet) return 'besvart';
-      if (svar.venter) return 'venter_paa_tilbud';
-      if (enighet.grunnlag.vilkaar !== null && betingelsenFraForholdet(u, 'vederlag'))
-        return 'betinget';
-      return 'avgjort';
-    };
-    return { post, svar, besvart, tilstand: tilstand() };
-  });
+/** OV-U115 punkt 25 og OV-U154. Uten et utvalg gjelder spørsmålet hele svaret. */
+export function enighetenOmfatterPostene(svar: Svar, poster?: readonly string[]): boolean {
+  const utvalg = poster && new Set(poster);
+  const aktuelle = svarenePaaKravpostene(svar).filter((p) => !utvalg || utvalg.has(p.gjelder));
+  return (
+    aktuelle.length > 0 &&
+    (!utvalg || aktuelle.length === utvalg.size) &&
+    aktuelle.every((p) => !p.venter)
+  );
 }
 
 /**
@@ -221,6 +189,9 @@ export const varseletVedKravposten = (p: Kravpost, hjemmel: Kravpostvarsel['hjem
  * et dokument prøves av `avvikIHenvisningene`.
  */
 export function avvikIVederlagsvarslene(d: Dokument, foer: Utledning): string | null {
+  const kjente = new Map<string, Vederlagsvarsel>(
+    [...kravpostvarsleneISaken(foer), ...varsleneOmVederlaget(foer)].map((v) => [v.id, v])
+  );
   for (const x of d.utsagn)
     if (
       x.art === 'viser_til_varsel' &&
@@ -247,10 +218,14 @@ export function avvikIVederlagsvarslene(d: Dokument, foer: Utledning): string | 
         return 'Byttet gjelder ikke varselet kravposten bygger på.';
       const sendt = registrertDato(brevene(foer).find((b) => b.id === krav.dokument)!);
       if (x.til.some((v) => v.henvisning.dato > sendt)) return 'Varselet er sendt etter kravet.';
+      // Et bytte gjengir varselet. En ny kunnskapsdato gis i et eget brev (VS-U146 punkt 17).
+      for (const v of x.til) {
+        if (v.hjemmel !== '34.1.3' || v.klar_over_utgiftene === undefined) continue;
+        const kjent = kjente.get(v.id);
+        if (kjent?.hjemmel !== '34.1.3' || kjent.klar_over_utgiftene !== v.klar_over_utgiftene)
+          return 'Byttet oppgir en ny kunnskapsdato for varselet.';
+      }
     }
-  const kjente = new Map<string, Vederlagsvarsel>(
-    [...kravpostvarsleneISaken(foer), ...varsleneOmVederlaget(foer)].map((v) => [v.id, v])
-  );
   const likt = (v: Vederlagsvarsel) =>
     JSON.stringify([v.hjemmel, stedetForVarselet(v), v.henvisning.element]);
   for (const v of vederlagsvarsleneI(d)) {

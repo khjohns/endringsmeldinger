@@ -3,7 +3,11 @@
 import { innsigelseneIGodtakelsen, oppgjoerstekst } from '#kjerne/innganger/blankett.ts';
 import type { Krav } from '#kjerne/typer.ts';
 import type { Enighet, Utledning } from '#kjerne/utledning/typer.ts';
-import { tilstandenIVederlaget, vederlagetIEnigheten } from '#lib/kjernesak/kontekst.svelte.ts';
+import {
+  enighetenErBetinget,
+  tilstandenIVederlaget,
+  vederlagetIEnigheten,
+} from '#lib/kjernesak/kontekst.svelte.ts';
 import { kravposterUtenFastBeloep, type Brevet } from './lesing';
 import { SKJEMA, STILLING } from './tekster';
 
@@ -47,9 +51,7 @@ export function vederlagetIAksepten(
     ];
   });
   return [
-    ...(enighet.grunnlag.vilkaar === 'forhold_avklart' && !u.forholdAvklart
-      ? [STILLING.vilkaarForVederlaget]
-      : []),
+    ...(enighetenErBetinget(u, enighet) ? [STILLING.vilkaarForVederlaget] : []),
     ...oppgjoer,
     ...(heleKravetAvslaatt
       ? [STILLING.avslaget(svarbrevet)]

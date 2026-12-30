@@ -9,6 +9,7 @@
 <script lang="ts">
   import {
     avsluttetAvTe,
+    enighetenErBetinget,
     forserbareDager,
     innholdIFristen,
     bortfalletISporet,
@@ -670,9 +671,7 @@
           : STILLING.omfatter(hjemmel, spor, mener)
       ),
       ...vederlagetIAksepten(u, enighet, saken.spor[spor].krav, svarbrevet),
-      ...(spor === 'frist' && enighet?.grunnlag.vilkaar === 'forhold_avklart' && !u.forholdAvklart
-        ? [STILLING.vilkaar]
-        : []),
+      ...(spor === 'frist' && enighet && enighetenErBetinget(u, enighet) ? [STILLING.vilkaar] : []),
       ...(spor === 'forhold' ? saksvirkningen(kommando) : []),
       STILLING.kilde(svarbrevet),
       STILLING.heleSvaret(svarbrevet),

@@ -80,9 +80,12 @@ export function standpunkteneGodkjennerVederlaget(svar: Svarinnhold): boolean {
   );
 }
 
+function utfallIVederlaget(svar: Svarinnhold) {
+  return prinsipaltIVederlaget(svar.utregning, (id) => harKrevdTilbud(svar, id));
+}
+
 export const FRYSING_I_VEDERLAGET = {
-  utfall: (svar: Svarinnhold) =>
-    prinsipaltIVederlaget(svar.utregning, (id) => harKrevdTilbud(svar, id)),
+  utfall: utfallIVederlaget,
   godkjennerHeleKravet: standpunkteneGodkjennerVederlaget,
   vilkaar: 'forhold_avklart',
 } as const;

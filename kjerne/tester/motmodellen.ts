@@ -21,7 +21,8 @@ import {
   utregningIVederlaget,
   venterPaaTilbud,
 } from '../spor/vederlag/format.ts';
-import { besvarteKravposter, tilstandenIVederlaget } from '../spor/vederlag/utledning.ts';
+import { besvarteKravposter } from '../spor/vederlag/utledning.ts';
+import { tilstandenIVederlaget } from '../utledning/visning.ts';
 import type { Formutfall, GodtattOppgjoer, Kravpost, Utsagn } from '../typer.ts';
 import { registrertDato } from '../format/leser.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
@@ -894,7 +895,8 @@ function vederlagskommandoene(
         })),
       },
     ]);
-  const { gjeldendeKrav, gjeldendeSvar } = s.u().spor.vederlag;
+  const u = s.u();
+  const { gjeldendeKrav, gjeldendeSvar, sisteSvar } = u.spor.vederlag;
   const vist = (x: Varsel) => vistVarsel(s, b, x, varslene);
   if (v === 'trekker') ut.push(['TE', { type: 'trekk', spor: 'vederlag' }]);
   else if (v === 'godtar')
@@ -903,7 +905,7 @@ function vederlagskommandoene(
       {
         type: 'aksept',
         spor: 'vederlag',
-        svar: s.u().spor.vederlag.sisteSvar?.id ?? 'ingen',
+        svar: sisteSvar?.id ?? 'ingen',
         regelversjon: KJERNE.regler.versjon,
       },
     ]);
@@ -968,7 +970,7 @@ function vederlagskommandoene(
           d.dato === 'foer'
             ? '2026-09-20'
             : d.dato === 'samme'
-              ? registrertDato(brevene(s.u()).find((b) => b.id === gjeldendeKrav?.dokument)!)
+              ? registrertDato(brevene(u).find((b) => b.id === gjeldendeKrav?.dokument)!)
               : dagenEtter(s);
         ut.push(['TE', { type: 'retting_av_varseldato', varsel: v.id, til: dato }]);
         if (variant === 'retting')
@@ -1076,7 +1078,7 @@ function vederlagskommandoene(
       ? vederlagssvar(
           s,
           Object.fromEntries(vurderingene),
-          varselEtter3412KrevesIkke(s.u()) && !v.forSent
+          varselEtter3412KrevesIkke(u) && !v.forSent
             ? {}
             : {
                 hovedkrav_varslet_i_tide: !v.forSent,
@@ -1255,6 +1257,10 @@ function nyttKravEtterGodtattInnsigelse({ brev, utfall }: Vederlagskjede): boole
   );
 }
 
+/** VS-U168. Modellen avviser det nye kravet, mens løsningen skal ta det imot. */
+const forventetAvvik = (kjede: Vederlagskjede) =>
+  nyttKravEtterGodtattInnsigelse(kjede) ? 'tatt imot' : null;
+
 /**
  * Modellen har ett brev der løsningen har ett for varslene og ett for kravet. Den avviser et eget varsel ved siden av et
  * krav som selv er det samme varselet, og et varsel etter punkt 34.1.2 som gjelder noe bestemt.
@@ -1284,9 +1290,8 @@ const kanIkkeUttrykkesIVederlaget = ({
 /** Arbeidsvalg 6 i #3560: V7 mot ujusterte enhetspriser står i brevet uten eget ledd.
  * Modellen kan ha et gjentatt ledd for akkurat denne innsigelsen. Prøv også at standpunktet står.
  */
-function utenGjentattV7(s: Sak, utfall: Vederlagsutfall): Vederlagsutfall {
-  const svar = s.u().spor.vederlag.gjeldendeSvar;
-  const krav = s.u().spor.vederlag.gjeldendeKrav;
+function utenGjentattV7(u: ReturnType<Sak['u']>, utfall: Vederlagsutfall): Vederlagsutfall {
+  const { gjeldendeSvar: svar, gjeldendeKrav: krav } = u.spor.vederlag;
   if (!svar || !krav || !utfall.svar) return utfall;
   const poster = kravposterI(krav);
   return {
@@ -1640,8 +1645,9 @@ function avviketIVederlaget(
       return { brev: i + 1, feil: String(feil).slice(0, 300), kommando: sisteKommando };
     }
     const v = b.vederlaget;
-    const krav = s.u().spor.vederlag.gjeldendeKrav;
-    if (v && typeof v !== 'string' && 'krever' in v && krav) {
+    if (v && typeof v !== 'string' && 'krever' in v) {
+      const krav = s.u().spor.vederlag.gjeldendeKrav;
+      if (!krav) continue;
       varslene.kravpostvarsler = new Map();
       kravposterI(krav).forEach((p, n) => {
         const modellpost = v.krever[n]!;
@@ -1665,7 +1671,7 @@ function avviketIVederlaget(
   }
   const u = s.u();
   const naa = sammenliknbart(vederlagsutfallet(u, ider));
-  const forventet = utenGjentattV7(s, utfall);
+  const forventet = utenGjentattV7(u, utfall);
   const modellen = sammenliknbart(forventet);
   try {
     proevKravpostene(u, ider, brev, forventet, variant === 'begge');
@@ -1829,10 +1835,7 @@ export function proevVederlaget(delnummer: number) {
           .filter((_, i) => i % 4 === delnummer)
           .flatMap((kjede) => {
             const avvik = avviketIVederlaget(kjede);
-            // Oppdragsgiver 26.12 (svar 3 før natta): et nytt krav tas imot rett etter at innsigelsen er
-            // godtatt. Modellen avviser det (S3).
-            if (nyttKravEtterGodtattInnsigelse(kjede)) return avvik === 'tatt imot' ? [] : [kjede];
-            return avvik === null ? [] : [{ ...kjede, avvik }];
+            return avvik === forventetAvvik(kjede) ? [] : [{ ...kjede, avvik }];
           });
         if (del === 'V6' && ulike.length)
           console.log(
@@ -1878,8 +1881,7 @@ export function proevVederlagsbrevene() {
           avvik.push({ kilde: kjede.kilde, foer, ledd, tekst });
         tekster.set(tekst, ledd);
       });
-      if (resultat !== null && !nyttKravEtterGodtattInnsigelse(kjede))
-        avvik.push({ kilde: kjede.kilde, resultat });
+      if (resultat !== forventetAvvik(kjede)) avvik.push({ kilde: kjede.kilde, resultat });
     }
     expect(avvik).toEqual([]);
   }, 120_000);

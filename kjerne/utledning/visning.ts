@@ -118,12 +118,11 @@ export { datoeneVedVarselet, utsagnetMedDatoen, type DatertUtsagn } from './vars
 export { varsleneSomKanVelges, type ValgbartVarsel } from '../spor/forhold/visning.ts';
 export { grunnerFraForholdet } from '../spor/forhold/frysing.ts';
 export { foresporslerVedSvaret } from '../spor/frist/visning.ts';
-export { svaretPaaForholdet } from './gjeldende.ts';
-export { oversiktenISvaret } from '../spor/vederlag/visning.ts';
+export { enighetenErBetinget, svaretPaaForholdet } from './gjeldende.ts';
+export { oversiktenISvaret, tilstandenIVederlaget } from '../spor/vederlag/visning.ts';
 export { forserbareDager };
 export { betingelsenVedVisning, forholdetVedVisning } from './slikdenvises.ts';
 export { datoVedFristkrav } from '../spor/frist/visning.ts';
-export { tilstandenIVederlaget } from '../spor/vederlag/utledning.ts';
 export { varsleneForVederlagskravet };
 
 export type Statuskode =

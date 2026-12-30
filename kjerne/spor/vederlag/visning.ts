@@ -11,9 +11,14 @@ import {
 } from '../../utledning/slikdenvises.ts';
 import { posteneUtenFastBeloep } from './tekst.ts';
 import { beloep, NULL_OERE, type Oere, tilTall } from '../../regler/beloep.ts';
-import { beloepsresultatet, besvarteKravposter, type tilstandenIVederlaget } from './utledning.ts';
+import { falletVedEgetTrekk } from '../../utledning/bortfallet.ts';
+import { beloepsresultatet, besvarteKravposter, sisteUtgaver } from './utledning.ts';
 import type { Vederlagsresultat } from '../../regler/typer.ts';
-import { varselEtter3412KrevesIkke, type Svarbetingelse } from '../../utledning/gjeldende.ts';
+import {
+  enighetenErBetinget,
+  varselEtter3412KrevesIkke,
+  type Svarbetingelse,
+} from '../../utledning/gjeldende.ts';
 import { prinsipaltOgSubsidiaert } from '../../utledning/predikater.ts';
 import type { Utledning } from '../../utledning/typer.ts';
 import type {
@@ -44,6 +49,47 @@ import {
   type Svar,
   type Vederlagsledd,
 } from '../../typer.ts';
+
+type Kravposttilstand =
+  | 'trukket'
+  | 'bortfalt'
+  | 'ubesvart'
+  | 'besvart'
+  | 'venter_paa_tilbud'
+  | 'betinget'
+  | 'avgjort';
+
+/** OV-U144, KA-U75 og VS-U146 punkt 12. En ny versjon kan bruke samme post
+ * uten at det forrige svaret gjelder den. Et nytt krav etter bortfall starter en ny rekke.
+ */
+export function tilstandenIVederlaget(u: Utledning) {
+  const spor = u.spor.vederlag.gjeldendeKrav ? u.spor.vederlag : u.bortfalt.vederlag;
+  const { gjeldendeKrav, sisteSvar, enighet } = spor;
+  if (!gjeldendeKrav) return [];
+  const fall = u.bortfall[gjeldendeKrav.id];
+  const rekke = spor.krav.filter((k) => u.bortfall[k.id]?.utsagn === fall?.utsagn);
+  const besvarte =
+    sisteSvar && rekke.some((k) => k.id === sisteSvar.gjelder)
+      ? besvarteKravposter(u, sisteSvar)
+      : [];
+  const poster = sisteUtgaver([...rekke.slice(0, -1), gjeldendeKrav]);
+  const naa = new Set(kravposterI(gjeldendeKrav).map((p) => p.id));
+  const trukket = falletVedEgetTrekk(u, 'vederlag', gjeldendeKrav.id);
+  return [...poster.values()].map((post) => {
+    const besvart = besvarte.find((p) => p.post.id === post.id) ?? null;
+    const svar = !fall && spor.gjeldendeSvar && besvart ? besvart.svar : null;
+    const tilstand = (): Kravposttilstand => {
+      if (!naa.has(post.id) || trukket) return 'trukket';
+      if (fall) return 'bortfalt';
+      if (!svar) return 'ubesvart';
+      if (!enighet) return 'besvart';
+      if (svar.venter) return 'venter_paa_tilbud';
+      if (enighetenErBetinget(u, enighet)) return 'betinget';
+      return 'avgjort';
+    };
+    return { post, svar, besvart, tilstand: tilstand() };
+  });
+}
 
 /** OV-U155 og #3631. Oversikten viser hovedleddet i brevet. Vilkåret ved summen
  * gjelder bare hvis det er et vilkår for minst ett av beløpene vi legger sammen.

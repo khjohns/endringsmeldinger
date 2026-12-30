@@ -152,11 +152,14 @@ export function svarPaaForesporsler(brev: Iterable<Dokument>): ForesporselOgSvar
     return alle.get(h.element)!;
   };
   for (const d of brev) {
-    const dato = registrertDato(d);
     for (const u of d.utsagn) {
       if (u.art === 'foresporsel')
-        leggTil({ hendelse: d.id, element: u.id, dato }, 'sendt_herfra').gjelder = u.gjelder;
+        leggTil(
+          { hendelse: d.id, element: u.id, dato: registrertDato(d) },
+          'sendt_herfra'
+        ).gjelder = u.gjelder;
       if (u.art === 'foresporselssvar') {
+        const dato = registrertDato(d);
         for (const h of u.svarer_paa) {
           const f = leggTil(h, 'dokument');
           if (!f.svar) Object.assign(f, { svar: u.id, svardato: dato });
@@ -165,6 +168,7 @@ export function svarPaaForesporsler(brev: Iterable<Dokument>): ForesporselOgSvar
     }
     for (const k of d.krav) {
       if (k.spor !== 'frist') continue;
+      const dato = registrertDato(d);
       const { svarer_paa: svarerPaa, frister } = innholdIFristen(k);
       for (const h of svarerPaa) {
         const f = leggTil(h, 'dokument');

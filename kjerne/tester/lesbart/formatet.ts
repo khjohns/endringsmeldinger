@@ -5,12 +5,15 @@
 
 import type { Lesbar } from './klasse.ts';
 
+const VARSELOPPSLAG = 'format/varselendringer.ts:varseloppslag';
+const STANDPUNKTENE_MED_VILKAAR = 'spor/vederlag/format.ts:standpunkteneMedVilkaar';
+
 export const FORMATET: Lesbar[] = [
   // Formatet (format.ts): skjemaene radene leses og kommandoene kontrolleres mot.
   [
     'format/format.ts',
     'rad',
-    'BESLUTNINGSGRUNNLAG DOKUMENT KRAV SAK_OPPRETTET STANDPUNKT TILLATTE_STANDPUNKTER SVAR UTSAGN',
+    'DOKUMENT KRAV SAK_OPPRETTET STANDPUNKT TILLATTE_STANDPUNKTER SVAR UTSAGN',
     ['format/leser.ts'],
   ],
   // #2998: henvisningsraden og artene den kan ha.
@@ -20,12 +23,7 @@ export const FORMATET: Lesbar[] = [
     'format/format.ts',
     'rad',
     'HJEMMEL',
-    [
-      'format/leser.ts',
-      'spor/frist/frysing.ts:standpunkterIFristen',
-      'spor/vederlag/kommando.ts',
-      'spor/forhold/frysing.ts',
-    ],
+    ['format/leser.ts', 'spor/frist/frysing.ts:standpunkterIFristen', 'spor/vederlag/kommando.ts'],
   ],
   ['format/format.ts', 'kontekst', 'FORMAT LESERFORMAT', ['versjon.ts']],
   [
@@ -99,30 +97,6 @@ export const FORMATET: Lesbar[] = [
   ['Utsagn', 'utsagn', 'arbeid'],
   ['format/leser.ts:lesUtsagnet(e)', 'rad', 'arbeid'],
   ['Kommando', 'kommando', 'klar_over_utgiftene'],
-  [
-    'Vederlagsinnhold.saerskilt',
-    'utsagn',
-    'produktivitet',
-    ['spor/vederlag/format.ts:kunnskapsdatoIKravet'],
-  ],
-  [
-    'Produktivitetspost',
-    'utsagn',
-    'klar_over_utgiftene',
-    ['spor/vederlag/format.ts:kunnskapsdatoIKravet'],
-  ],
-  [
-    'spor/vederlag/format.ts',
-    'utsagn',
-    'kunnskapsdatoIKravet',
-    [
-      'kommandoer/kommando.ts:kunnskapsdatoIKommandoen',
-      'spor/vederlag/kommando.ts:kunnskapsdatoISperren',
-      'spor/vederlag/kommando.ts:kravfeil',
-      'spor/vederlag/utledning.ts:kontrollerKunnskapsdatoene',
-      'spor/vederlag/utledning.ts:opplysningerOmKunnskapsdatoen',
-    ],
-  ],
   ['kommandoer/kommando.ts:kunnskapsdatoen(kommando)', 'kommando', 'klar_over_utgiftene'],
   [
     'kommandoer/kommando.ts',
@@ -146,11 +120,7 @@ export const FORMATET: Lesbar[] = [
     'spor/vederlag/utledning.ts',
     'utsagn',
     'sisteKunnskapsdato',
-    [
-      'spor/vederlag/kommando.ts:kunnskapsdatoenErOppgitt',
-      'spor/vederlag/kommando.ts:kontrollerKunnskapsdatoen',
-      'kommandoer/skriving.ts:brevtekstFor',
-    ],
+    ['spor/vederlag/kommando.ts:kontrollerKunnskapsdatoen'],
   ],
   [
     'spor/vederlag/kommando.ts',
@@ -191,28 +161,8 @@ export const FORMATET: Lesbar[] = [
   [
     'spor/vederlag/kommando.ts:oerefeil(innhold)',
     'kommando',
-    'kravposter saerskilt saerskilt.produktivitet saerskilt.produktivitet.beloep saerskilt.produktivitet.anslag saerskilt.produktivitet.kostnadsoverslag',
+    'kravposter',
     ['spor/vederlag/kommando.ts:oerefeil'],
-  ],
-  // #1294: justerte enhetspriser og varselet for den særskilte posten avvises til de er bygget.
-  [
-    'spor/vederlag/kommando.ts:ikkeByggetISaerskilt(innhold)',
-    'kommando',
-    'saerskilt',
-    ['spor/vederlag/kommando.ts:ikkeByggetISaerskilt'],
-  ],
-  [
-    'spor/vederlag/kommando.ts:ikkeByggetISaerskilt(erObjekt(innhold) ? (innhold as Innhold).saerskilt : undefined)',
-    'kommando',
-    'produktivitet',
-    ['spor/vederlag/kommando.ts:ikkeByggetISaerskilt'],
-  ],
-  // #1775: rigg og drift i forlenget byggetid avvises til #1724 har satt formen.
-  [
-    'spor/vederlag/kommando.ts:harRiggOgDrift(innhold)',
-    'kommando',
-    'saerskilt',
-    ['spor/vederlag/kommando.ts:harRiggOgDrift'],
   ],
   [
     'spor/vederlag/kommando.ts:oerefeil(p)',
@@ -230,7 +180,7 @@ export const FORMATET: Lesbar[] = [
   [
     'spor/vederlag/format.ts:vederlagsinnhold',
     'skjema',
-    'properties required anyOf',
+    'properties required',
     ['spor/vederlag/kommando.ts:kravfeil'],
   ],
   [
@@ -244,46 +194,30 @@ export const FORMATET: Lesbar[] = [
   [
     'spor/vederlag/format.ts',
     'skjema',
-    'TILLATTE_STANDPUNKTER_I_VEDERLAGET STANDPUNKT_I_VEDERLAGET UTREGNINGSSKJEMA_I_VEDERLAGET',
+    'TILLATTE_STANDPUNKTER_I_VEDERLAGET STANDPUNKT_I_VEDERLAGET',
     ['format/format.ts'],
   ],
   [
     'format/skjema.ts',
     'skjema',
     'artfelt',
-    [
-      'format/format.ts',
-      'spor/forhold/format.ts',
-      'spor/vederlag/format.ts',
-      'spor/frist/format.ts',
-    ],
+    ['format/format.ts', 'spor/vederlag/format.ts', 'spor/frist/format.ts'],
   ],
   // #1783: formatet for fristen i sporet.
   [
     'spor/frist/format.ts',
     'skjema',
-    'TILLATTE_STANDPUNKTER_I_FRISTEN STANDPUNKT_I_FRISTEN fristinnhold RELASJON_I_FRISTKRAVET UTREGNINGSSKJEMA_I_FRISTEN',
+    'TILLATTE_STANDPUNKTER_I_FRISTEN STANDPUNKT_I_FRISTEN fristinnhold',
     ['format/format.ts'],
   ],
   // #1783: formatet for forholdet i sporet.
-  [
-    'spor/forhold/format.ts',
-    'skjema',
-    'TILLATTE_STANDPUNKTER_I_FORHOLDET STANDPUNKT_I_FORHOLDET FORHOLDSINNHOLD',
-    ['format/format.ts'],
-  ],
+  ['spor/forhold/format.ts', 'skjema', 'FORHOLDSINNHOLD', ['format/format.ts']],
   // KA-U53, KA-U56, KA-U75: kravpostene en ny versjon får id og betegnelse for, og
   // versjonsreglene kommandoen og lesingen av journalen bruker.
   [
     'spor/vederlag/kommando.ts:medKravposter(innhold)',
     'kommando',
     'kravposter',
-    ['spor/vederlag/kommando.ts:medKravposter'],
-  ],
-  [
-    'spor/vederlag/kommando.ts:medKravposter(p)',
-    'kommando',
-    'id',
     ['spor/vederlag/kommando.ts:medKravposter'],
   ],
   [
@@ -303,20 +237,12 @@ export const FORMATET: Lesbar[] = [
     ['spor/vederlag/utledning.ts:kravposteneStrider'],
   ],
   ['spor/vederlag/utledning.ts', 'predikat', 'kravposteneStrider', ['spor/vederlag/kommando.ts']],
-  ['spor/vederlag/utledning.ts', 'predikat', 'saerskiltStrider', ['spor/vederlag/kommando.ts']],
   // #1956: fristen deler kontrollen av trekket og av postene som mangler.
   [
     'spor/poster/utledning.ts',
     'predikat',
     'trekketStrider utelattUtenTrekk',
     ['spor/frist/utledning.ts:stridenIFristene'],
-  ],
-  // KA-U83: den særskilte vederlagsjusteringen mangler som en post uten trekk.
-  [
-    'spor/poster/utledning.ts',
-    'predikat',
-    'trekketStrider utelattUtenTrekk',
-    ['spor/vederlag/utledning.ts:saerskiltStrider'],
   ],
   [
     'spor/poster/utledning.ts',
@@ -329,26 +255,6 @@ export const FORMATET: Lesbar[] = [
     'relasjon',
     'nesteBetegnelse',
     ['spor/vederlag/kommando.ts:medKravposter'],
-  ],
-  // VS-U87 punkt 22 og 23: varselet for hver kravpost, lest av skriveren for brevteksten (A6).
-  [
-    'spor/vederlag/utledning.ts',
-    'relasjon',
-    'kravpostvarslene',
-    ['spor/vederlag/kommando.ts:kravpostvarslerIBrevet'],
-  ],
-  // VS-U50: om kravposten viser til et varsel etter samme bestemmelse før kravet.
-  [
-    'spor/vederlag/utledning.ts',
-    'predikat',
-    'kravpostvarseletStrider',
-    ['spor/vederlag/kommando.ts'],
-  ],
-  [
-    'spor/vederlag/utledning.ts:kravpostvarseletStrider',
-    'utsagn',
-    'hjemmel id',
-    ['spor/vederlag/utledning.ts:kravpostvarseletStrider'],
   ],
   [
     'Kommando.innhold',
@@ -388,7 +294,6 @@ export const FORMATET: Lesbar[] = [
   ['format/leser.ts', 'kontekst', 'registrertDato', ['kommandoer/skriving.ts:skriv']],
   // HF-U23: akseptfristen i svaret, som brevet ved aksepten sammenlikner med dagen den sendes.
   ['format/leser.ts', 'kontekst', 'registrertDato', ['frosset/brevtekst.ts:utsagnstekst']],
-  ['Svar', 'utsagn', 'akseptfrist', ['frosset/brevtekst.ts:utsagnstekst']],
   [
     'regler/akseptfrist.ts',
     'regelsett',
@@ -409,16 +314,13 @@ export const FORMATET: Lesbar[] = [
     'ulikSakIMerkingenOgTittelen',
     ['format/leser.ts:kontrollerBrevfeltene'],
   ],
-  ['format/leser.ts:lesSvar(e)', 'rad', 'akseptfrist', ['format/leser.ts']],
-  // VS-U96 punkt 38: svaret bare på varselet i kravversjonen.
-  ['format/leser.ts:lesSvar(e)', 'rad', 'bare_varselet', ['format/leser.ts']],
   // VS-U96 punkt 38: standpunktene for hvert varsel i svaret på varselet.
   ['spor/vederlag/format.ts:kontrollerSvaretPaaVarselet', 'relasjon', 'gjelder arter'],
   // HF-U23 punkt 1 og 2: kontrollen av akseptfristen leser svarene slik brevet fryser dem.
   [
     'kommandoer/nyttelast.ts:akseptfristeneIBrevet(s)',
     'frosset svar',
-    'akseptfrist spor utregning beslutningsgrunnlag',
+    'akseptfrist spor utregning',
     ['kommandoer/nyttelast.ts:akseptfristeneIBrevet'],
   ],
   [
@@ -433,13 +335,6 @@ export const FORMATET: Lesbar[] = [
     'utenAkseptfrist ugyldigAkseptfrist',
     ['kommandoer/nyttelast.ts:akseptfristeneIBrevet', 'kommandoer/nyttelast.ts:ugyldigFrist'],
   ],
-  [
-    'spor/vederlag/format.ts',
-    'frosset svar',
-    'godkjennerBeloepIEtLag',
-    ['kommandoer/nyttelast.ts'],
-  ],
-  ['spor/frist/format.ts', 'frosset svar', 'godkjennerDagerIEtLag', ['kommandoer/nyttelast.ts']],
   ['Svaretsomfang', 'frosset svar', 'spor godkjennerNoe sammenfall', ['regler/akseptfrist.ts']],
   ['regler/hverdager.ts', 'regelsett', 'erHverdag erLoerdag', ['regler/akseptfrist.ts']],
   [
@@ -464,9 +359,6 @@ export const FORMATET: Lesbar[] = [
     'hovedkategori underkategori',
     ['format/koder.ts'],
   ],
-  ['regler/typer.ts', 'regelsett', 'FRISTRESULTATER', ['spor/frist/format.ts']],
-  ['regler/typer.ts', 'regelsett', 'FORHOLDSRESULTATER', ['spor/forhold/format.ts']],
-  ['regler/typer.ts', 'regelsett', 'VEDERLAGSRESULTATER SAERSKILTE', ['spor/vederlag/format.ts']],
   // EO-U49 punkt 1, 20, 21 og 69: utsagnene som bare står i brevet med endringsordren.
   [
     'format/brevet.ts',
@@ -479,135 +371,26 @@ export const FORMATET: Lesbar[] = [
   ['spor/frist/format.ts:standpunktIFristen(e)', 'rad', 'blir_null', ['spor/frist/format.ts']],
   ['Kravpost', 'relasjon', 'bestrider', ['spor/vederlag/format.ts']],
   ['MedInnhold', 'relasjon', 'id', ['spor/vederlag/format.ts']],
-  ['Standpunkt', 'utsagn', 'blirNull', ['spor/vederlag/format.ts:vederlagskravetErAvslaatt']],
-  ['Svar', 'frosset svar', 'utregning', ['spor/vederlag/format.ts:vederlagskravetErAvslaatt']],
   [
     'spor/vederlag/format.ts:standpunktIVederlaget(e)',
     'rad',
     'blir_null',
     ['spor/vederlag/format.ts'],
   ],
-  [
-    'spor/vederlag/format.ts:vederlagskravetErAvslaatt',
-    'relasjon',
-    'saerskilt',
-    ['spor/vederlag/format.ts'],
-  ],
-  ['Svar', 'frosset svar', 'utregning', ['spor/frist/format.ts']],
   // #3524: svaret på forholdet og varslene påberopelsen bygger på, i det nye formatet.
-  [
-    'spor/forhold/format.ts',
-    'skjema',
-    'VARSLER_I_PAABEROPELSEN NYTT_SVAR_PAA_FORHOLDET',
-    ['format/format.ts', 'format/leser.ts:lesNyttSvar'],
-  ],
-  ['spor/forhold/format.ts', 'rad', 'standpunkterINyttSvar', ['format/leser.ts:lesNyttSvar']],
-  [
-    'format/leser.ts:lesNyttSvar(v)',
-    'rad',
-    'id gjelder erstatter regelversjon varslingsplikt',
-    ['format/leser.ts:lesNyttSvar'],
-  ],
+  ['spor/forhold/format.ts', 'skjema', 'NYTT_SVAR_PAA_FORHOLDET', ['format/format.ts']],
   ['format/leser.ts:lesSvar(v)', 'rad', 'spor', ['format/leser.ts:lesSvar']],
   ['format/leser.ts:lesKravet(e)', 'rad', 'varsler', ['format/leser.ts:lesKravet']],
-  ['format/skjema.ts', 'skjema', 'KALENDERDAG', ['spor/forhold/format.ts']],
-  ['format/skjema.ts', 'rad', 'Uforstaatt', ['spor/forhold/format.ts:standpunkterINyttSvar']],
-  [
-    'spor/forhold/format.ts:standpunkterINyttSvar(svar)',
-    'rad',
-    'id gjelder innsigelser godkjenner varslingsplikt',
-    ['spor/forhold/format.ts:standpunkterINyttSvar'],
-  ],
-  [
-    'spor/forhold/format.ts:standpunkterINyttSvar',
-    'rad',
-    'resultat mener',
-    ['spor/forhold/format.ts:standpunkterINyttSvar'],
-  ],
-  ['Svar', 'rad', 'uoversatt', ['utledning/oversettelsen.ts']],
-  ['Krav', 'utsagn', 'varsler', ['spor/forhold/utledning.ts:avvikIVarslene', 'utledning/utled.ts']],
-  [
-    'VarselIPaaberopelsen',
-    'utsagn',
-    'id henvisning henvisning.dato',
-    [
-      'spor/forhold/utledning.ts:avvikIVarslene',
-      'spor/forhold/utledning.ts:elementetMedVarselet',
-      'spor/forhold/utledning.ts:varseletForForholdssvaret',
-      'utledning/kontroller.ts:viserPaaberopelsenTil',
-      'utledning/utled.ts',
-    ],
-  ],
-  [
-    'Dokument',
-    'relasjon',
-    'id',
-    ['spor/forhold/utledning.ts:avvikIVarslene', 'spor/forhold/utledning.ts:elementetMedVarselet'],
-  ],
-  ['format/leser.ts', 'kontekst', 'registrertDato', ['spor/forhold/utledning.ts:avvikIVarslene']],
-  [
-    'format/leser.ts',
-    'utsagn',
-    'dokumenterI',
-    ['spor/forhold/utledning.ts:elementetMedVarselet', 'utledning/oversettelsen.ts'],
-  ],
-  [
-    'Utledning',
-    'utsagn',
-    'journal',
-    [
-      'spor/forhold/utledning.ts:elementetMedVarselet',
-      'utledning/oversettelsen.ts',
-      'kommandoer/skriving.ts',
-    ],
-  ],
-  [
-    'utledning/varslene.ts',
-    'predikat',
-    'varseletFoerBrevet',
-    ['spor/forhold/utledning.ts:varseletForForholdssvaret'],
-  ],
-  ['frosset/frysing.ts', 'frosset', 'beslutningsgrunnlag', ['utledning/oversettelsen.ts']],
-  ['spor/forhold/utledning.ts', 'predikat', 'avvikIVarslene', ['utledning/utled.ts']],
+  ['Krav', 'utsagn', 'varsler', ['utledning/utled.ts']],
+  ['VarselIPaaberopelsen', 'utsagn', 'id henvisning henvisning.dato', ['utledning/utled.ts']],
+  ['Utledning', 'utsagn', 'journal', ['kommandoer/skriving.ts']],
   [
     'spor/forhold/utledning.ts',
     'predikat',
     'varseletForForholdssvaret',
-    ['utledning/oversettelsen.ts', 'utledning/innsigelser.ts', 'spor/forhold/kommando.ts'],
-  ],
-  ['Krav', 'relasjon', 'dokument', ['utledning/kontroller.ts:viserPaaberopelsenTil']],
-  [
-    'utledning/oversettelsen.ts',
-    'frosset',
-    'oversettForholdet',
-    ['utledning/utled.ts', 'kommandoer/skriving.ts:brevtekstFor'],
+    ['spor/forhold/kommando.ts'],
   ],
   ['frosset/byggeklosser.ts', 'predikat', 'gjelderVarslingsplikten', ['spor/forhold/kommando.ts']],
-  ['spor/forhold/format.ts', 'rad', 'nyttSvarPaaForholdet', ['spor/forhold/kommando.ts']],
-  [
-    'Utledning',
-    'relasjon',
-    'bortfall bortfall.*',
-    ['spor/forhold/utledning.ts:varseletForForholdssvaret'],
-  ],
-  [
-    'spor/forhold/format.ts:nyttSvarPaaForholdet(svar)',
-    'rad',
-    'id gjelder erstatter standpunkter beslutningsgrunnlag',
-    ['spor/forhold/format.ts:nyttSvarPaaForholdet'],
-  ],
-  [
-    'spor/forhold/format.ts:nyttSvarPaaForholdet.om(s)',
-    'rad',
-    'art',
-    ['spor/forhold/format.ts:nyttSvarPaaForholdet.om'],
-  ],
-  [
-    "spor/forhold/format.ts:nyttSvarPaaForholdet(om('forhold'))",
-    'rad',
-    'resultat',
-    ['spor/forhold/format.ts:nyttSvarPaaForholdet'],
-  ],
   [
     'kommandoer/skriving.ts:lagreSvarene(data)',
     'rad',
@@ -679,20 +462,10 @@ export const FORMATET: Lesbar[] = [
   // VS-U146 punkt 14: leseren og kontrollen av svaret på varselet om forholdet.
   ['format/leser.ts:standpunkterISvaret(e)', 'rad', 'mener', ['format/leser.ts']],
   [
-    'spor/forhold/format.ts:nyttSvarPaaForholdet(varselet)',
-    'rad',
-    'i_tide mener',
-    ['spor/forhold/format.ts'],
-  ],
-  [
     'Svarvurdering',
     'utsagn',
     'mener_om_varselet',
-    [
-      'spor/forhold/frysing.ts:forholdsstandpunkter',
-      'spor/forhold/kommando.ts:begrunnelseIForholdet',
-      'spor/forhold/kommando.ts:lagIForholdet.erUbesvart',
-    ],
+    ['spor/forhold/kommando.ts:begrunnelseIForholdet'],
   ],
   [
     'regler/svarkontroll.ts:kontrollerForholdet',
@@ -700,15 +473,397 @@ export const FORMATET: Lesbar[] = [
     'mener_om_varselet',
     ['regler/svarkontroll.ts:kontrollerForholdet'],
   ],
-  [
-    'spor/forhold/kommando.ts:lagIForholdet(feil)',
-    'kommando',
-    'mener_om_varselet',
-    ['spor/forhold/kommando.ts:lagIForholdet'],
-  ],
-  // Skjemaene for utsagnene i VS-U146 punkt 11 og punktene i et dokument (OV-U150).
-  ['spor/forhold/format.ts', 'skjema', 'VARSELENDRINGENE', ['format/format.ts']],
   ['typer.ts', 'skjema', 'PUNKTARTER', ['format/format.ts']],
   ['format/format.ts', 'skjema', 'PUNKTFELT', ['kommandoer/kommando.ts']],
   ['format/format.ts', 'skjema', 'LAGT_TIL IKKE_I_SAKEN', ['format/leser.ts']],
+
+  // Henvisninger til varslene og standpunktene i det sendte svaret (OV-U150, MM-U79).
+  [
+    'Dokument',
+    'relasjon',
+    'id',
+    [VARSELOPPSLAG, 'format/varselendringer.ts:varseloppslagVedSvaret'],
+  ],
+  [
+    'Dokumentpunkt',
+    'relasjon',
+    'avsender id spor varsel_id',
+    ['format/varselendringer.ts:varselpunkt'],
+  ],
+  ['Dokumentpunkt', 'utsagn', 'art hjemmel', ['format/varselendringer.ts:varselpunkt']],
+  ['FORHOLDSUTFALL', 'skjema', 'anyOf', ['format/format.ts:?']],
+  [
+    'FellesSvar',
+    'frosset svar',
+    'utregning',
+    ['spor/frist/format.ts:dagsvarene', 'spor/vederlag/format.ts:svarenePaaKravpostene'],
+  ],
+  ['FellesSvar', 'relasjon', 'dokument', ['format/varselendringer.ts:varseloppslagVedSvaret']],
+  [
+    'FellesSvar',
+    'utsagn',
+    'standpunkter',
+    [
+      'spor/frist/format.ts:fristvarseletsHjemmel',
+      'spor/vederlag/format.ts:beloepetErAvslaatt',
+      'spor/vederlag/format.ts:fasteBeloepISvaret',
+      'spor/vederlag/format.ts:harKrevdTilbud',
+      STANDPUNKTENE_MED_VILKAAR,
+      'spor/vederlag/format.ts:svarenePaaKravpostene',
+      'spor/vederlag/format.ts:svaretGjelderEtVarsel',
+    ],
+  ],
+  [
+    'Formutfall',
+    'frosset svar',
+    'form',
+    [
+      'spor/vederlag/format.ts:beloepeneILeddene',
+      'spor/vederlag/format.ts:hovedleddet',
+      'spor/vederlag/format.ts:oppgjoeretIKravpostene',
+    ],
+  ],
+  ['Fristinndata', 'kommando', 'frist_id navn nummer', ['spor/frist/format.ts:fristnoekkel']],
+  [
+    'Fristinnhold',
+    'relasjon',
+    'viser_til',
+    [VARSELOPPSLAG, 'format/varselendringer.ts:varseloppslag.forFristkravet'],
+  ],
+  ['Fristrad', 'frosset svar', 'alternativer', ['spor/frist/format.ts:dagtallene']],
+  ['Fristrad.alternativer', 'frosset svar', 'dager', ['spor/frist/format.ts:dagtallene']],
+  ['InnsigelseIFristen', 'utsagn', 'innsigelse', ['spor/frist/format.ts:gjelderFristen']],
+  [
+    'KjentVarsel',
+    'relasjon',
+    'varsel',
+    [VARSELOPPSLAG, 'format/varselendringer.ts:varseloppslag.forPost'],
+  ],
+  ['Krav', 'relasjon', 'dokument', ['format/varselendringer.ts:varseloppslag.krav']],
+  ['Krav', 'utsagn', 'varsler', [VARSELOPPSLAG]],
+  ['Krav.innhold', 'relasjon', 'svarer_paa viser_til', ['spor/frist/format.ts:innholdIFristen']],
+  [
+    'Kravpost',
+    'utsagn',
+    'saerskilt',
+    [
+      'spor/vederlag/format.ts:krevdIKravposten',
+      'spor/vederlag/format.ts:krevdIVederlaget',
+      'spor/vederlag/format.ts:varslenePostenTrenger',
+    ],
+  ],
+  [
+    'Kravpost',
+    'utsagn',
+    'varsler',
+    [
+      VARSELOPPSLAG,
+      'format/varselendringer.ts:varseloppslag.historikkForPost',
+      'format/varselendringer.ts:varseloppslag.krav',
+      'spor/vederlag/format.ts:varsleneMedHjemmel',
+      'spor/vederlag/format.ts:vederlagsvarsleneI',
+    ],
+  ],
+  [
+    'Kravpostvarsel',
+    'relasjon',
+    'henvisning',
+    [
+      'format/varselendringer.ts:medDatoen',
+      'format/varselendringer.ts:varseloppslag.forPost',
+      'spor/vederlag/format.ts:erKravetSelv',
+      'spor/vederlag/format.ts:stedetForVarselet',
+    ],
+  ],
+  [
+    'Kravpostvarsel',
+    'relasjon',
+    'id',
+    [
+      'format/varselendringer.ts:varseloppslag.bygger',
+      'format/varselendringer.ts:varseloppslag.forPost',
+      'spor/vederlag/format.ts:varsleneMedHjemmel',
+    ],
+  ],
+  [
+    'Kravpostvarsel',
+    'utsagn',
+    'hjemmel',
+    [
+      'format/varselendringer.ts:varseloppslag.historikkForPost',
+      'spor/vederlag/format.ts:varsleneMedHjemmel',
+      'spor/vederlag/format.ts:vederlagsvarsleneI',
+    ],
+  ],
+  ['LagtTil', 'utsagn', 'innhold', ['format/varselendringer.ts:varselpunkt']],
+  [
+    'OPPGJOERSHJEMMEL',
+    'utsagn',
+    'enhetspriser regningsarbeid tilbud',
+    ['spor/vederlag/format.ts:standpunktIVederlaget'],
+  ],
+  ['OPPGJOER_I_UTFALLET', 'skjema', 'anyOf', ['format/format.ts:?']],
+  ['Standpunkt', 'utsagn', 'blirNull', ['spor/vederlag/format.ts:beloepetErAvslaatt']],
+  ['Standpunkt', 'utsagn', 'gjelderIkke', ['spor/frist/format.ts:vilkaarMedFrister']],
+  [
+    'Standpunkt',
+    'utsagn',
+    'kravetsForm',
+    [
+      'spor/vederlag/format.ts:avslaarJusteringenISvaret',
+      'spor/vederlag/format.ts:menerUtenJustering',
+    ],
+  ],
+  ['Standpunkt', 'utsagn', 'rekkefolge', ['spor/vederlag/format.ts:iRekkefolgen']],
+  ['Standpunktsvilkaar', 'regelsett', 'standpunkt vilkaar', [STANDPUNKTENE_MED_VILKAAR]],
+  [
+    'SvarPaaForholdet',
+    'utsagn',
+    'godkjenner innsigelser',
+    ['spor/forhold/format.ts:standpunktenePaaForholdet'],
+  ],
+  [
+    'SvarPaaForholdet.godkjenner',
+    'utsagn',
+    'resultat',
+    ['spor/forhold/format.ts:resultatIForholdet'],
+  ],
+  [
+    'SvarPaaForholdet.innsigelser',
+    'relasjon',
+    'foerst_gitt mot_varslene',
+    ['spor/forhold/format.ts:rettidighetEtter322'],
+  ],
+  [
+    'SvarPaaForholdet.innsigelser',
+    'utsagn',
+    'mener',
+    ['spor/forhold/format.ts:rettidighetEtter322'],
+  ],
+  [
+    'Utregningsrad',
+    'frosset svar',
+    'ledd',
+    [
+      'spor/vederlag/format.ts:beloepeneILeddene',
+      'spor/vederlag/format.ts:harTapsledd',
+      'spor/vederlag/format.ts:hovedleddet',
+      'spor/vederlag/format.ts:oppgjoeretIKravpostene',
+      'spor/vederlag/format.ts:standpunktIVederlaget',
+      STANDPUNKTENE_MED_VILKAAR,
+    ],
+  ],
+  ['Utsagn', 'relasjon', 'fra poster varsel', [VARSELOPPSLAG]],
+  ['Utsagn', 'relasjon', 'til', [VARSELOPPSLAG, 'spor/vederlag/format.ts:vederlagsvarsleneI']],
+  [
+    'VarselIPaaberopelsen.henvisning',
+    'utsagn',
+    'dato',
+    ['format/varselendringer.ts:varseloppslag.forPost', 'spor/forhold/format.ts:ordnedeVarsler'],
+  ],
+  [
+    'VarselIPaaberopelsen.henvisning',
+    'utsagn',
+    'element',
+    [
+      'spor/forhold/format.ts:elementetMedVarselet',
+      'spor/forhold/format.ts:varselkilden',
+      'spor/vederlag/format.ts:erKravetSelv',
+    ],
+  ],
+  ['Varselsted', 'relasjon', 'dokument hendelse', ['spor/vederlag/format.ts:stedetForVarselet']],
+  [
+    'Vederlagsinnhold',
+    'relasjon',
+    'viser_til',
+    [
+      VARSELOPPSLAG,
+      'format/varselendringer.ts:varseloppslag.krav',
+      'spor/vederlag/format.ts:innholdIVederlaget',
+      'spor/vederlag/format.ts:vederlagsvarsleneI',
+    ],
+  ],
+  [
+    'Vederlagsledd',
+    'frosset svar',
+    'beloep',
+    [
+      'spor/vederlag/format.ts:beloepeneILeddene',
+      'spor/vederlag/format.ts:beloepetErAvslaatt',
+      'spor/vederlag/format.ts:oppgjoeretIKravpostene',
+      STANDPUNKTENE_MED_VILKAAR,
+    ],
+  ],
+  [
+    'Vederlagsledd',
+    'frosset svar',
+    'foererFram',
+    [
+      'spor/vederlag/format.ts:beloepetErAvslaatt',
+      'spor/vederlag/format.ts:harTapsledd',
+      'spor/vederlag/format.ts:standpunktIVederlaget',
+      STANDPUNKTENE_MED_VILKAAR,
+      'spor/vederlag/format.ts:svarenePaaKravpostene',
+    ],
+  ],
+  ['Vederlagsledd', 'frosset svar', 'foererIkkeFram', [STANDPUNKTENE_MED_VILKAAR]],
+  [
+    'Vederlagsledd',
+    'frosset svar',
+    'oppgjoer',
+    [
+      'spor/vederlag/format.ts:beloepeneILeddene',
+      'spor/vederlag/format.ts:hovedleddet',
+      'spor/vederlag/format.ts:oppgjoeretIKravpostene',
+      'spor/vederlag/format.ts:svarenePaaKravpostene',
+    ],
+  ],
+  [
+    'format/skjema.ts',
+    'skjema',
+    'FOERST_GITT MOT_VARSLENE',
+    ['format/format.ts:?', 'spor/forhold/format.ts:?', 'spor/vederlag/format.ts:?'],
+  ],
+  ['format/skjema.ts', 'skjema', 'ID artfelt liste objekt', ['format/varselendringer.ts:?']],
+  [
+    'format/skjema.ts',
+    'skjema',
+    'KALENDERDAG',
+    ['format/varselendringer.ts:?', 'spor/frist/format.ts:?'],
+  ],
+  ['format/skjema.ts', 'skjema', 'lesVarselIder', ['spor/forhold/format.ts:rettidighetEtter322']],
+  [
+    'format/varselendringer.ts',
+    'predikat',
+    'varsleneEtter',
+    ['spor/forhold/format.ts:ordnedeVarsler'],
+  ],
+  [
+    'format/varselendringer.ts',
+    'skjema',
+    'VARSELENDRINGENE VARSLER_I_PAABEROPELSEN',
+    ['format/format.ts:?'],
+  ],
+  ['format/varselendringer.ts.VARSLENE', 'skjema', 'items', ['format/varselendringer.ts:?']],
+  [
+    VARSELOPPSLAG,
+    'predikat',
+    'brev til',
+    [
+      'format/varselendringer.ts:varseloppslag.forPost',
+      'format/varselendringer.ts:varseloppslag.historikkForPost',
+    ],
+  ],
+  [VARSELOPPSLAG, 'predikat', 'forPost', ['format/varselendringer.ts:varsleneEtter']],
+  [VARSELOPPSLAG, 'predikat', 'fra', ['format/varselendringer.ts:varseloppslag.forPost']],
+  [VARSELOPPSLAG, 'predikat', 'krav', ['format/varselendringer.ts:kravMedVarselendringer']],
+  [
+    'format/varselendringer.ts:varseloppslag.forPost',
+    'predikat',
+    'varsler',
+    ['format/varselendringer.ts:varseloppslag.forPost'],
+  ],
+  [
+    'format/varselendringer.ts:varseloppslag.forPost',
+    'relasjon',
+    'id',
+    ['format/varselendringer.ts:varseloppslag.forPost'],
+  ],
+  [
+    'regler/vederlag.ts',
+    'regelsett',
+    'avslaarJusteringen',
+    ['spor/vederlag/format.ts:avslaarJusteringenISvaret'],
+  ],
+  [
+    'regler/vederlag.ts',
+    'regelsett',
+    'girIkkeOppgjoer',
+    ['spor/vederlag/format.ts:svarenePaaKravpostene'],
+  ],
+  [
+    'regler/vederlag.ts',
+    'regelsett',
+    'vilkaarForForm',
+    [
+      'spor/vederlag/format.ts:iRekkefolgen',
+      'spor/vederlag/format.ts:iRekkefolgen.plassen',
+      STANDPUNKTENE_MED_VILKAAR,
+    ],
+  ],
+  [
+    'spor/forhold/format.ts:varseletEtter322',
+    'relasjon',
+    'id',
+    ['spor/forhold/format.ts:elementetMedVarselet'],
+  ],
+  ['spor/frist/format.ts', 'skjema', 'FORESPORSLER', ['format/format.ts:?']],
+  ['spor/frist/format.ts', 'skjema', 'FRISTVARSEL_I_DOKUMENT', ['format/varselendringer.ts:?']],
+  [
+    'spor/frist/format.ts',
+    'utsagn',
+    'innholdIFristen',
+    [VARSELOPPSLAG, 'format/varselendringer.ts:varseloppslag.forFristkravet'],
+  ],
+  [
+    'spor/frist/format.ts:standpunktIFristen(e)',
+    'rad',
+    'dager dager_maatte_forstaa foresporsler gjelder_ikke hvis_tapt',
+    ['spor/frist/format.ts:standpunktIFristen'],
+  ],
+  [
+    'spor/frist/format.ts:vilkaarMedFrister',
+    'utsagn',
+    'punkt',
+    ['spor/frist/format.ts:vilkaarForFriststandpunkt'],
+  ],
+  [
+    'spor/vederlag/format.ts',
+    'skjema',
+    'KRAVPOSTVARSEL VARSEL_OM_VEDERLAGET',
+    ['format/varselendringer.ts:?'],
+  ],
+  [
+    'spor/vederlag/format.ts',
+    'utsagn',
+    'innholdIVederlaget kravposterI',
+    [VARSELOPPSLAG, 'format/varselendringer.ts:varseloppslag.krav'],
+  ],
+  [
+    'spor/vederlag/format.ts:oppgjoeretIKravpostene',
+    'frosset svar',
+    'gjelder godtatt ledd tapt venter',
+    ['spor/vederlag/format.ts:svarenePaaKravpostene'],
+  ],
+  [
+    'spor/vederlag/format.ts:standpunktIVederlaget(e)',
+    'rad',
+    'godkjenner hvis_for_sent hvis_kravets_oppgjoersform kravets_form rekkefolge staar_igjen',
+    ['spor/vederlag/format.ts:standpunktIVederlaget'],
+  ],
+  [
+    'spor/vederlag/format.ts:svarenePaaKravpostene',
+    'frosset svar',
+    'avslaatt',
+    ['spor/vederlag/format.ts:vederlagskravetErAvslaatt'],
+  ],
+  [
+    'spor/vederlag/format.ts:svarenePaaKravpostene',
+    'frosset svar',
+    'venter',
+    ['spor/vederlag/format.ts:venterPaaTilbud'],
+  ],
+  [
+    'typer.ts',
+    'predikat',
+    'erFristvarsler',
+    [VARSELOPPSLAG, 'spor/vederlag/format.ts:vederlagsvarsleneI'],
+  ],
+  ['typer.ts', 'utsagn', 'FRISTINNSIGELSER', ['spor/frist/format.ts:?']],
+  [
+    'typer.ts',
+    'utsagn',
+    'KRAVPOSTVARSLER MENER_OM_VARSELET VEDERLAGSVILKAAR',
+    ['spor/vederlag/format.ts:?'],
+  ],
 ];

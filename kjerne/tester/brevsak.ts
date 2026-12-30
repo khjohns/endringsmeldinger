@@ -121,8 +121,9 @@ export function sak(
   const medIder = (kommando: Data): Data => {
     const innhold = kommando.innhold as Data | undefined;
     if (kommando.type === 'brev' || kommando.type === 'revisjon') {
-      const krav = utledJournal(journal, KJERNE).spor.vederlag.gjeldendeKrav;
-      const fristkravet = utledJournal(journal, KJERNE).spor.frist.gjeldendeKrav;
+      const { spor } = utledJournal(journal, KJERNE);
+      const krav = spor.vederlag.gjeldendeKrav;
+      const fristkravet = spor.frist.gjeldendeKrav;
       const medId = (s: Data) =>
         s.spor === 'vederlag'
           ? { ...s, vurderinger: medKravpostIder(s.vurderinger, krav) }

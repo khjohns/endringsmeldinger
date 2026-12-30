@@ -5,7 +5,7 @@
 
 import type { Krav, Kravspor, Spor, Svar } from '../typer.ts';
 import { avslaarForholdet, preklusjonPaaberopt } from '../spor/forhold/frysing.ts';
-import type { Utledning } from './typer.ts';
+import type { Enighet, Utledning } from './typer.ts';
 
 export type Svarbetingelse = 'ubesvart' | 'avvist';
 
@@ -14,6 +14,10 @@ export function betingelsenFraForholdet(u: Utledning, spor: Kravspor): Svarbetin
   if (u.forholdAvklart) return undefined;
   return u.spor[spor].subsidiaer.length ? 'avvist' : 'ubesvart';
 }
+
+/** KA-U88 punkt 12. Vilkåret gjelder også for enigheten om et eldre svar (EO-U74). */
+export const enighetenErBetinget = (u: Utledning, enighet: Enighet): boolean =>
+  enighet.grunnlag.vilkaar !== null && !u.forholdAvklart;
 
 /** Svarene på kravet som ikke er erstattet. Flere enn ett er en tvetydig relasjon. */
 export function ikkeErstattet(svar: Svar[], kravId: string): Svar[] {

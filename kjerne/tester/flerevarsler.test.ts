@@ -4,6 +4,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { handlingsnoekler } from '../kommandoer/avvisning.ts';
 import { lesJournal } from '../format/leser.ts';
 import { KJERNE } from '../versjon.ts';
 import { KLAR_OVER, laast, PAABEROPELSE, sak, svar, tilbud, type Data } from './brevsak.ts';
@@ -213,6 +214,23 @@ describe('varslene i brevet og sporene (beslutningsdelen i VS-U87, D-1–D-4 i B
       s.avvist('TE', sendVarsler({ hjemmel: '34.4', arbeid: GRAVING })),
       'kontrollsak'
     ).toBeNull();
+  });
+
+  it('hvert varsel i brevet er en egen handling (D-2, VS-U164)', () => {
+    const s = paaberopt();
+    const brev = {
+      type: 'send_varsel' as const,
+      varsler: [{ hjemmel: '34.1.2' as const }, { hjemmel: '34.4' as const, arbeid: GRAVING }],
+    };
+    expect(handlingsnoekler(brev, s.u())).toEqual([
+      { type: 'sende_varsel', spor: 'vederlag' },
+      { type: 'sende_varsel', spor: 'vederlag', hjemmel: '34.4' },
+    ]);
+    expect(s.avvist('TE', brev)).toBeNull();
+    expect(
+      s.avvisning('TE', sendVarsler({ hjemmel: '34.1.2' }, { hjemmel: '34.4', arbeid: ' ' }))
+        ?.melding
+    ).toContain('$.varsler[1].arbeid: mangler');
   });
 
   it('et brev uten varsler sendes ikke (D-2)', () => {

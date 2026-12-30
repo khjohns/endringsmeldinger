@@ -165,13 +165,6 @@ export const STANDPUNKT: Record<Exclude<Standpunktsart, 'forhold'>, Skjema> = {
   ...STANDPUNKT_I_FRISTEN,
 };
 
-/** Svarene lagrer bare standpunktene, uten utregningen. */
-export const UTREGNINGSSKJEMA: Record<Spor, Skjema | null> = {
-  forhold: null,
-  vederlag: null,
-  frist: null,
-};
-
 export const FRISTSVAR = objekt(
   {
     ...sporfelt('frist'),

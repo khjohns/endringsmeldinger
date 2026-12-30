@@ -292,9 +292,13 @@ id = "KO-26"
 regel = "Saken har høyst ett varsel etter hver av bestemmelsene 32.2, 33.4, 34.1.2 og 34.1.3. Et nytt varsel etter den samme bestemmelsen avvises, og det første kan ikke flyttes."
 sted = ["kjerne/kommandoer/forutsetninger.ts:forutsetninger"]
 belegg = ["SK-12", "OV-U89 punkt 4", "VS-U163"]
+tester = [
+  "kjerne/tester/varsleneikravposten.test.ts: har hver sin dato for når utgiftene ble kjent",
+  "kjerne/tester/varslene.test.ts: saken kan ha flere varsler etter punkt 34.3.3 og 34.4, før og etter kravet, og flere etter punkt 34.1.3 (VS-U146 punkt 8 og 9)",
+  "kjerne/tester/fristvarselsvar.test.ts: tidligere brev, valgt dokument og kravet selv står samlet også etter et senere fritt varsel",
+]
 utfall = "faller"
 grunn = "VS-U146 punkt 8, 9 og 11, V2, V6 og endringen av SK-12: Totalentreprenøren kan sende flere varsler etter samme bestemmelse (VS-U163 punkt 1). Se DO-13. Sperren etter at kravet er sendt, står i egne rader."
-dekker = ["K:kjerne/kommandoer/forutsetninger.ts:forutsetninger:VARSEL_REGISTRERT"]
 
 [[regel]]
 id = "KO-27"
@@ -308,27 +312,33 @@ dekker = ["M:F372"]
 
 [[regel]]
 id = "KO-28"
-regel = "Er vederlagskravet sendt, kan et varsel etter punkt 34.1.2 ikke sendes fra løsningen."
-sted = ["kjerne/kommandoer/forutsetninger.ts:forutsetninger"]
+regel = "Totalentreprenøren kan sende et nytt varsel etter punkt 34.1.2 også etter vederlagskravet i en åpen sak. Det endrer ikke hvilke varsler det sendte kravet bygger på."
+sted = [
+  "kjerne/kommandoer/forutsetninger.ts:forutsetninger",
+  "kjerne/utledning/varslene.ts:varsleneForVederlagskravet",
+]
 belegg = ["OV-U89 punkt 3, slik VS-U146 endrer det", "VS-U164"]
+tester = [
+  "kjerne/tester/varslene.test.ts: et varsel etter punkt 34.1.2 godtas før og etter vederlagskravet (VS-U164)",
+  "kjerne/tester/varsleneikravposten.test.ts: kan sendes etter kravet, og endrer ikke hvilket varsel svaret gjelder",
+]
 utfall = "med videre"
-endring = "Et nytt varsel tas imot også etter kravet, så lenge saken ikke er avsluttet eller stengt (VS-U164)."
-grunn = "DO-13, VE-22 og spørsmål 3 i kartlegging 4 sier at sperren står uendret. Teksten i vedtaket er nyere."
 dekning = "begge"
 i_det_nye = "Varsler tas imot også etter kravet. Ingen av dem kontrollerer at grunnen er ny"
-dekker = ["K:kjerne/kommandoer/forutsetninger.ts:KRAVET_ER_SENDT:VEDERLAGSKRAV_SENDT"]
 
 [[regel]]
 id = "KO-29"
-regel = "Er fristkravet sendt, kan et varsel etter punkt 33.4 ikke sendes fra løsningen."
-sted = ["kjerne/kommandoer/forutsetninger.ts:forutsetninger"]
+regel = "Totalentreprenøren kan sende et nytt varsel etter punkt 33.4 også etter fristkravet i en åpen sak. Det endrer ikke hvilke varsler det sendte kravet bygger på."
+sted = ["kjerne/kommandoer/forutsetninger.ts:forutsetninger", "kjerne/utledning/varslene.ts:varsleneForFristkravet"]
 belegg = ["VS-U93 punkt 4, slik VS-U146 endrer det", "VS-U163"]
+tester = [
+  "kjerne/tester/fristvarselsvar.test.ts: tidligere brev, valgt dokument og kravet selv står samlet også etter et senere fritt varsel",
+  "kjerne/tester/fristvarselsvar.test.ts: neste versjon tar med det frie varselet og det tidligere selvvarselet",
+]
 utfall = "med videre"
-endring = "Et nytt varsel tas imot også etter kravet, så lenge saken ikke er avsluttet eller stengt (VS-U163 punkt 1)."
-grunn = "DO-13 sier at sperren står uendret. Teksten i vedtaket er nyere."
 dekning = "begge"
 i_det_nye = "Varsler tas imot også etter kravet. Ingen av dem kontrollerer at grunnen er ny"
-dekker = ["K:kjerne/kommandoer/forutsetninger.ts:KRAVET_ER_SENDT:FRISTKRAV_SENDT", "M:F145"]
+dekker = ["M:F145"]
 
 [[regel]]
 id = "KO-30"
@@ -345,12 +355,13 @@ id = "KO-31"
 regel = "Har et vederlagskrav alt varslet etter punkt 34.1.3, avvises et nytt slikt varsel fra løsningen."
 sted = ["kjerne/kommandoer/forutsetninger.ts:forutsetninger"]
 belegg = ["OV-U135"]
+tester = [
+  "kjerne/tester/kunnskapsdatoen.test.ts: et nytt særskilt varsel etter at kravet har oppgitt datoen, godtas, og datoen for det første kan endres i et eget brev (VS-U146 punkt 8, 9 og 17)",
+  "kjerne/tester/varsleneikravposten.test.ts: kan sendes etter kravet, og sier hvilke utgifter de gjelder",
+]
 utfall = "faller"
 grunn = "VS-U146 punkt 9 og V6, og endringen av OV-U135: Nye utgifter kan varsles for seg."
-dekker = [
-  "K:kjerne/kommandoer/forutsetninger.ts:forutsetninger:SAERSKILT_VARSEL_GITT_I_KRAVET",
-  "M:F2012g",
-]
+dekker = ["M:F2012g"]
 
 [[regel]]
 id = "KO-32"
@@ -460,14 +471,28 @@ dekker = ["M:F1823g"]
 
 [[regel]]
 id = "KO-42"
-regel = "Totalentreprenørens begrunnelse for at dagene ikke kan beregnes, må gjelde en forespørsel etter punkt 33.6.2 fra byggherren."
-sted = ["kjerne/kommandoer/forutsetninger.ts:henvisning"]
+regel = "Når totalentreprenøren svarer på en eller flere forespørsler etter punkt 33.6.2 med begrunnelse eller fristkrav, må hendelse, punkt og dato stemme for hver valgt forespørsel."
+sted = [
+  "kjerne/kommandoer/nyttelast.ts:nyttelastkontroll",
+  "kjerne/spor/frist/kommando.ts:NYTTELAST_I_FRISTEN",
+  "kjerne/spor/frist/kommando.ts:sperreForNyttSvar",
+  "kjerne/utledning/foresporsler.ts:feilIValget",
+]
 belegg = ["NS 8407 punkt 33.6.2", "VS-U27", "VS-U146 V4", "VS-U163"]
+tester = [
+  "kjerne/tester/foresporselskilder.test.ts: VS-U163: kravet svarer bare på valgte forespørsler. Hendelse, punkt og dato må høre sammen",
+  "kjerne/tester/foresporselskilder.test.ts: bokstav b kontrollerer også den andre kilden ved skriving og lesing",
+  "kjerne/tester/foresporselskilder.test.ts: ett krav kan besvare to forespørsler uten at dagene telles to ganger",
+]
 utfall = "med videre"
-endring = "Totalentreprenøren sier hvilken forespørsel brevet svarer på, også fra en annen sak (VS-U163 punkt 4, DO-91)."
+endring = "VS-U163 punkt 4 omfatter også en forespørsel i en annen sak. Prøvene her gjelder kilder i samme sak."
 dekning = "modellen"
 i_det_nye = "kanBegrunnes og Arv"
-dekker = ["K:kjerne/kommandoer/forutsetninger.ts:henvisning:INGEN_FORESPORSEL"]
+dekker = [
+  "K:kjerne/kommandoer/nyttelast.ts:nyttelastkontroll:INGEN_FORESPORSEL",
+  "K:kjerne/spor/frist/kommando.ts:NYTTELAST_I_FRISTEN:INGEN_FORESPORSEL",
+  "K:kjerne/spor/frist/kommando.ts:sperreForNyttSvar:INGEN_FORESPORSEL",
+]
 
 [[regel]]
 id = "KO-43"
@@ -1461,46 +1486,92 @@ dekker = ["M:F807n"]
 [[regel]]
 id = "KO-130"
 regel = "Når en part sier at dokumentet er det samme som motparten la til, må henvisningen gjelde et dokument i saken."
-sted = ["kjerne/kommandoer/nyttelast.ts:sammeKorrespondansen"]
+sted = [
+  "kjerne/utledning/dokumentene.ts:korrespondansefeil",
+  "kjerne/utledning/dokumentene.ts:sammeKorrespondanseFeil",
+]
 belegg = ["OV-U130", "OV-U131"]
+tester = [
+  "kjerne/tester/sammekorrespondanse.test.ts: henvisningen må gjelde korrespondanse lagt til i saken, ikke et brev sendt fra løsningen eller en ukjent ID",
+  "kjerne/tester/sammekorrespondanse.test.ts: en henvisning som ikke viser til motpartens registrering med samme avsender, gjør saken ikke forstått (MM-U2); kontrollsak: den gyldige",
+]
 utfall = "med videre"
 dekning = "mangler"
 i_det_nye = "Samme dokument: Ingen henvisning til motpartens dokument"
 tema = ["dokumenter, innlegg og vedlegg"]
-dekker = ["K:kjerne/kommandoer/nyttelast.ts:sammeKorrespondansen:INGEN_KORRESPONDANSE"]
+dekker = [
+  "K:kjerne/utledning/dokumentene.ts:korrespondansefeil:INGEN_KORRESPONDANSE",
+  "K:kjerne/kommandoer/nyttelast.ts:sammeKorrespondansen:INGEN_KORRESPONDANSE",
+  "K:kjerne/utledning/dokumentene.ts:sammeKorrespondanseFeil:INGEN_KORRESPONDANSE",
+]
 
 [[regel]]
 id = "KO-131"
 regel = "En part kan ikke oppgi at dokumentet er det samme som et de selv har lagt til. Det er en retting."
-sted = ["kjerne/kommandoer/nyttelast.ts:sammeKorrespondansen"]
+sted = [
+  "kjerne/utledning/dokumentene.ts:korrespondansefeil",
+  "kjerne/utledning/dokumentene.ts:sammeKorrespondanseFeil",
+]
 belegg = ["OV-U130"]
+tester = [
+  "kjerne/tester/sammekorrespondanse.test.ts: en henvisning til egen registrering avvises og viser til rettingen; kontrollsak: til motpartens godtas (OV-U130)",
+  "kjerne/tester/sammekorrespondanse.test.ts: en henvisning som ikke viser til motpartens registrering med samme avsender, gjør saken ikke forstått (MM-U2); kontrollsak: den gyldige",
+]
 utfall = "med videre"
 dekning = "mangler"
 i_det_nye = "Samme dokument: Ingen henvisning til motpartens dokument"
 tema = ["dokumenter, innlegg og vedlegg"]
-dekker = ["K:kjerne/kommandoer/nyttelast.ts:sammeKorrespondansen:FEIL_PART", "M:F2506a"]
+dekker = [
+  "M:F2506a",
+  "K:kjerne/utledning/dokumentene.ts:korrespondansefeil:FEIL_PART",
+  "K:kjerne/kommandoer/nyttelast.ts:sammeKorrespondansen:FEIL_PART",
+  "K:kjerne/utledning/dokumentene.ts:sammeKorrespondanseFeil:FEIL_PART",
+]
 
 [[regel]]
 id = "KO-132"
 regel = "Er motpartens dokument rettet, må henvisningen gjelde den siste utgaven."
-sted = ["kjerne/kommandoer/nyttelast.ts:sammeKorrespondansen"]
+sted = [
+  "kjerne/utledning/dokumentene.ts:korrespondansefeil",
+  "kjerne/utledning/dokumentene.ts:sammeKorrespondanseFeil",
+]
 belegg = ["OV-U130", "OV-U17"]
+tester = [
+  "kjerne/tester/sammekorrespondanse.test.ts: en registrering som er rettet, avvises; kontrollsak: den siste i kjeden godtas",
+  "kjerne/tester/sammekorrespondanse.test.ts: en henvisning som ikke viser til motpartens registrering med samme avsender, gjør saken ikke forstått (MM-U2); kontrollsak: den gyldige",
+]
 utfall = "med videre"
 dekning = "mangler"
 i_det_nye = "Samme dokument: Ingen henvisning til motpartens dokument"
 tema = ["dokumenter, innlegg og vedlegg"]
-dekker = ["K:kjerne/kommandoer/nyttelast.ts:sammeKorrespondansen:REGISTRERINGEN_ER_RETTET"]
+dekker = [
+  "K:kjerne/utledning/dokumentene.ts:korrespondansefeil:REGISTRERINGEN_ER_RETTET",
+  "K:kjerne/kommandoer/nyttelast.ts:sammeKorrespondansen:REGISTRERINGEN_ER_RETTET",
+  "K:kjerne/utledning/dokumentene.ts:sammeKorrespondanseFeil:REGISTRERINGEN_ER_RETTET",
+]
 
 [[regel]]
 id = "KO-133"
 regel = "To dokumenter kan bare være det samme når de har samme avsender."
-sted = ["kjerne/kommandoer/nyttelast.ts:sammeKorrespondansen"]
+sted = [
+  "kjerne/utledning/dokumentene.ts:korrespondansefeil",
+  "kjerne/utledning/dokumentene.ts:sammeKorrespondanseFeil",
+]
 belegg = ["OV-U131"]
+tester = [
+  "kjerne/tester/sammekorrespondanse.test.ts: registreringer med ulik avsender avvises; kontrollsak: samme avsender godtas (OV-U131)",
+  "kjerne/tester/sammekorrespondanse.test.ts: en henvisning som ikke viser til motpartens registrering med samme avsender, gjør saken ikke forstått (MM-U2); kontrollsak: den gyldige",
+]
 utfall = "med videre"
 dekning = "mangler"
 i_det_nye = "Samme dokument: Ingen henvisning til motpartens dokument"
 tema = ["dokumenter, innlegg og vedlegg"]
-dekker = ["K:kjerne/kommandoer/nyttelast.ts:sammeKorrespondansen:ULIK_AVSENDER", "M:F2506b"]
+dekker = [
+  "M:F2506b",
+  "K:kjerne/utledning/dokumentene.ts:korrespondansefeil:ULIK_AVSENDER",
+  "K:kjerne/kommandoer/nyttelast.ts:sammeKorrespondansen:ULIK_AVSENDER",
+  "K:kjerne/utledning/dokumentene.ts:sammeKorrespondanseFeil:ULIK_AVSENDER",
+]
 
 [[regel]]
 id = "KO-134"
@@ -2066,12 +2137,35 @@ utfall = "med videre"
 dekning = "mangler"
 tema = ["svaret, varslene og innsigelsene"]
 
+[[regel]]
+id = "KO-187"
+regel = "Et bytte må gjelde et varsel påberopelsen eller de valgte kravpostene bygger på. Byttet kan ikke gjenta samme varsel. Et varsel for påberopelsen kan ikke angi en egen kravpost."
+sted = [
+  "kjerne/kommandoer/varselendring.ts:byttet",
+  "kjerne/kommandoer/varselendring.ts:varsleneIByttet",
+  "kjerne/kommandoer/varselendring.ts:varselendringen",
+]
+belegg = ["VS-U146 punkt 9, 11 og 17"]
+tester = [
+  "kjerne/tester/varselendringen.test.ts: avviser det samme varselet, og godtar et annet",
+  "kjerne/tester/varselendringen.test.ts: avviser et varsel påberopelsen ikke bygger på, og et som ikke er fra totalentreprenøren",
+  "kjerne/tester/varselbyttev6.test.ts: bytter og retter varselet uten å endre det sendte svaret (VS-U146 punkt 11 og 17)",
+]
+utfall = "med videre"
+tema = ["svaret, varslene og innsigelsene"]
+dekker = [
+  "K:kjerne/kommandoer/varselendring.ts:byttet:UKJENT_VARSEL",
+  "K:kjerne/kommandoer/varselendring.ts:varsleneIByttet:SAMME_VARSEL",
+  "K:kjerne/kommandoer/varselendring.ts:varsleneIByttet:UGYLDIG_KRAV",
+  "K:kjerne/kommandoer/varselendring.ts:varsleneIByttet:UKJENT_VARSEL",
+  "X:kjerne/kommandoer/varselendring.ts:varselendringen",
+  "K:kjerne/kommandoer/varselendring.ts:SAMME_STED:SAMME_VARSEL",
+  "K:kjerne/kommandoer/varselendring.ts:varselEtterPaaberopelsen:VARSEL_ETTER_KRAVET",
+]
+
 [[ikke_regel]]
 grunn = "Teknisk vern mot et spor med forespørsel uten forutsetninger for den."
-dekker = [
-  "X:kjerne/kommandoer/forutsetninger.ts:henvisning",
-  "X:kjerne/kommandoer/forutsetninger.ts:forutsetninger",
-]
+dekker = ["X:kjerne/kommandoer/forutsetninger.ts:forutsetninger"]
 
 [[ikke_regel]]
 grunn = "Teknisk vern: Koden når ikke hit når svaret verken gjelder et krav eller et varsel."

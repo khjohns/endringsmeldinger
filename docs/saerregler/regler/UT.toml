@@ -231,8 +231,10 @@ grunn = "VS-U146 punkt 12: Byggherren sier i hvert svar hvilke innsigelser de ha
 [[regel]]
 id = "UT-20"
 regel = "Har byggherren svart på et krav i sporet til og med dagen brevet er sendt, kan de ikke lenger svare bare på varselet."
-sted = ["kjerne/utledning/innsigelser.ts:svarenePaaKravFoer"]
+sted = ["kjerne/utledning/varslene.ts:hindrerSvarForSeg"]
 belegg = ["VS-U146 punkt 16"]
+tester = ["kjerne/tester/varselsvarEtterTrekk.test.ts"]
+dekker = ["M:F3324af"]
 utfall = "med videre"
 endring = "Byggherren kan svare bare på varselet så lenge ikke noe krav eller noen påberopelse som står i saken, bygger på det, uansett om kravet er besvart. Etter et trekk av kravet kan varselet igjen besvares for seg. Leddet om svar lagt til med eldre dato faller (OV-U150 punkt 1)."
 dekning = "modellen"
@@ -1450,12 +1452,18 @@ i_det_nye = "Varsel har punkt og sted hver for seg. Prøven avviser et varsel et
 
 [[regel]]
 id = "UT-124"
-regel = "Totalentreprenøren må velge om en ny kravpost med justerte enhetspriser eller regningsarbeid bygger på et varsel i saken, men bare når ingen annen kravpost bruker varselet."
-sted = ["kjerne/spor/vederlag/kommando.ts:varselvalgetMangler"]
+regel = "Skjemaet og kommandoen krever samme varselvalg for hver kravpost etter punkt 34.1.3, 34.3.3 og 34.4. Valget gjelder også når varselet er brukt før."
+sted = [
+  "kjerne/spor/vederlag/kommando.ts:varselvalgetForKravposten",
+  "kjerne/spor/vederlag/kommando.ts:bestemmelseneMedVarsel",
+  "kjerne/spor/vederlag/kommando.ts:varsleneIKravet",
+]
 belegg = ["VS-U146 punkt 9", "VS-U163", "VS-U164"]
-tester = ["kjerne/tester/eldrekravsomvarsel.test.ts"]
+tester = [
+  "kjerne/tester/varselvalgetogkommandoen.test.ts: må velges etter punkt %s når kommandoen krever det",
+  "kjerne/tester/varsleneikravposten.test.ts: kreves i hver versjon, og varselet beholder ID-en og datoen",
+]
 utfall = "med videre"
-endring = "Valget kreves også etter punkt 34.1.3, i hver versjon og også når varselet er brukt før. Etter punkt 33.4 og 34.1.2 viser kravet til alle varslene i saken uten et valg (VS-U163 punkt 2 og VS-U164)."
 dekning = "modellen"
 i_det_nye = "varseletMaaVelges i maaVelge, i hver versjon. Prøven bare for 34.1.2 og 34.1.3."
 
