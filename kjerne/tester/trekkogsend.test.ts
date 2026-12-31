@@ -709,8 +709,7 @@ describe('tilfeldige forløp med trekk av vederlagskravet og kravpostene', () =>
       ]);
     /**
      * Om svaret på kravet kan sendes, og om det gir enighet uten aksept: ikke når det tier om et varsel
-     * der innsigelsen står eller byggherren må ta stilling (VS-U137 punkt 3, 10, 14 og 18). Etter § 34.4
-     * kan byggherren bare gi opp en innsigelse (punkt 3).
+     * kravposten bygger på (VS-U146 punkt 12). Etter § 34.4 er innsigelsen en merknad (V8).
      */
     const forventet = ({ krav, uttalelser }: Pick<Svaret, 'krav' | 'uttalelser'>) => {
       const kravet = hendelser.find((h) => h.art === 'krav' && h.id === krav) as Extract<

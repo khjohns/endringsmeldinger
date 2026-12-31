@@ -577,7 +577,7 @@ export const BLANKETTENS_ORDLYD = {
     ...om,
     ` ${FEILET_VED_VARSELET[mente]}.`,
   ],
-  /** `post` er kravposten innsigelsen gis opp for, når den kan gjelde flere (VS-U137 punkt 12). */
+  /** `post` er kravposten innsigelsen gis opp for, når den kan gjelde flere (VS-U146 punkt 12). */
   girOpp: (
     foer: Blankettledd,
     om: Setning,

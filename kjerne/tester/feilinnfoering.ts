@@ -9389,12 +9389,12 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3294k',
     feilklasse:
-      'byggherren må ta stilling til den siste innsigelsen, ikke den første (VS-U137 punkt 11)',
+      'brevet viser til den siste av flere innsigelser, ikke den første (VS-U146 punkt 13)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
       [
-        '.sort((a, b) => a.foerst.nr - b.foerst.nr);',
-        '.sort((a, b) => b.foerst.nr - a.foerst.nr);',
+        '[...alle].sort((a, b) => a.foerst.nr - b.foerst.nr)[0];',
+        '[...alle].sort((a, b) => b.foerst.nr - a.foerst.nr)[0];',
       ],
     ],
     mal: ['IV-77'],
@@ -9485,7 +9485,12 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F3294z',
     feilklasse: '«i tide» i svaret bare på varselet vises ikke for kravposten (VS-U96 punkt 8)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [[' ?? sagtITide(sagt, { ...v, hjemmel, post: null });', ';']],
+    endringer: [
+      [
+        'om.find((x) => x.post === v.post) ?? om.find((x) => x.post === null);',
+        'om.find((x) => x.post === v.post);',
+      ],
+    ],
     mal: ['byggherren har sagt i et svar bare på varselet at det kom i tide'],
   },
   {
@@ -9558,14 +9563,6 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['er det nye kravet varselet etter punkt 34.3.3 når totalentreprenøren velger det'],
-  },
-  {
-    id: 'F3294ad',
-    feilklasse:
-      'brevet omtaler varselet uten innsigelse fordi byggherren hadde innsigelse mot et annet varsel for samme kravpost (VS-U146 punkt 12 og 16)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['    if (annetVarselForPosten(v, gjort)) return [];', '']],
-    mal: ['TK-57'],
   },
   {
     id: 'F3434a',

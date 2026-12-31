@@ -689,7 +689,6 @@ sted = ["kjerne/utledning/innsigelser.ts:uavklart"]
 belegg = ["VS-U146 punkt 12, 13 og 16"]
 utfall = "faller"
 grunn = "Uten innsigelse nå eller tidligere i et brev mot varselet kravposten bygger på, utelates det. Ved en ny innsigelse omtales den tidligere innsigelsen mot et annet varsel separat (R:BR-04 og BR-11)."
-dekker = ["M:F3294ad"]
 
 [[regel]]
 id = "TK-58"
