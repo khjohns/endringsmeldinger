@@ -8,7 +8,7 @@
 
 import { svaretPaaForholdet } from '../utledning/gjeldende.ts';
 import { sisteKunnskapsdatoer } from '../spor/vederlag/utledning.ts';
-import { kjentVarsel } from './varselendring.ts';
+import { kjentVarsel, varseletNaa } from './varselendring.ts';
 import { alleKravene, utfalletIForholdet } from '../utledning/bortfallet.ts';
 import { bestridelsen, type GodtattBestridelse, type LestEndringsordre } from './bestridelse.ts';
 import { SKRIVING_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
@@ -1142,6 +1142,18 @@ function brevtekstFor(
         : { vederlag: u.spor.vederlag.subsidiaer, frist: u.spor.frist.subsidiaer },
       avklartVedFrafall: u.frafalt,
       tidligereSvar: tidligere,
+      endredeVarsler: Object.fromEntries(
+        dokument.utsagn.flatMap((x) => {
+          const id =
+            x.art === 'bytte_av_varsel'
+              ? x.fra
+              : x.art === 'retting_av_varseldato'
+                ? x.varsel
+                : null;
+          const varsel = id !== null && varseletNaa(u, id);
+          return varsel ? [[id, varsel]] : [];
+        })
+      ),
       varseletISvaret: Object.fromEntries(
         dokument.svar.flatMap((s) =>
           Object.entries(iSporet(SKRIVING, s.spor).varseletISvaret?.(s, u, vederlagsvarsler) ?? {})

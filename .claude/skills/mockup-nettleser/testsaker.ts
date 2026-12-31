@@ -2248,6 +2248,61 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.setViewportSize({ width: 1440, height: 900 });
     },
   },
+  'varselet-rettet': {
+    tittel: 'Ekstra graving ved kum 4',
+    formaal:
+      '#3658, VS-U182: kravet bygger på punkt 2 i et dokument som er rettet etter kravet. Skjemaet og brevet om rettet varseldato viser til punkt 2 i det rettede dokumentet.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'grunnforhold',
+        navn: 'K-g1',
+        utdypning: 'Grunnen ved kum 4 er fjell der rapporten viste løsmasser.',
+      },
+      {
+        handling: 'varsel',
+        spor: 'vederlag',
+        varsler: [{ hjemmel: '34.1.3' }, { hjemmel: '34.4', arbeid: 'Ekstra graving' }],
+        sendt: '2026-09-20',
+        beskrivelse: 'Varsel om ekstra graving',
+        navn: 'V-v1',
+      },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v1',
+        kravposter: [{ beskrivelse: 'Ekstra graving', oppgjoersform: 'regningsarbeid', varsel: 'V-v1#varsel2' }],
+      },
+      { handling: 'retting', gjelder: 'V-v1#varsel2', dato: '2026-09-20' },
+    ],
+    async iNettleseren({ te, saksrute, ut }) {
+      const vent = { timeout: 30_000 };
+      const dokumentet = 'punkt 2 i totalentreprenørens brev av 20. september 2026';
+      await te.goto(`${saksrute.replace(/\?.*$/, '')}?spor=vederlag`);
+      await te.getByRole('button', { name: /^Rett datoen for varselet/ }).first().click(vent);
+      const lenken = te.getByRole('button', { name: /^Punkt\s2\si/ });
+      await lenken.click(vent);
+      await bilderIToBredder(te, `${ut}/varselet-rettet-skjema`);
+      const panelet = (await te.locator(`#${await lenken.getAttribute('aria-controls')}`).innerText()).replace(/\s+/g, ' ');
+      if (!panelet.includes('2 av 2')) throw new Error(`Lenken åpner ikke det rettede dokumentet: ${panelet}`);
+      await te.getByLabel('Ny dato for når varselet ble sendt').fill('2026-09-19');
+      await te.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      const brevet = te.getByTestId('laast-tekst').filter({ visible: true }).first();
+      await brevet.waitFor(vent);
+      const tekst = (await brevet.innerText()).replace(/\s+/g, ' ');
+      if (!tekst.includes(`i ${dokumentet} ble sendt 20. september 2026`))
+        throw new Error(`Brevet viser ikke til det rettede dokumentet: ${tekst}`);
+      await kontrollerAxe(te, 'brevet om rettet varseldato');
+      await bilderIToBredder(te, `${ut}/varselet-rettet-brevet`);
+      await te.getByRole('checkbox', { name: 'Jeg har kontrollert brevet' }).check();
+      await te.getByRole('button', { name: 'Send rettingen til byggherren' }).click();
+      await te.getByRole('button', { name: /^Punkt\s2\si/ }).waitFor({ ...vent, state: 'detached' });
+      await te.screenshot({ path: `${ut}/varselet-rettet-sendt.png`, fullPage: true });
+    },
+  },
   'sak-uten-paaberopelse': {
     tittel: 'Teglforblending på fasaden',
     formaal:

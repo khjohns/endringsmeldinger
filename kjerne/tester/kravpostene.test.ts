@@ -1258,6 +1258,7 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     const p2 = kravposterI(s.u().spor.vederlag.gjeldendeKrav!).find((p) => p.betegnelse === 'P2')!;
     expect(visning(s.u(), KJERNE.regler).spor.vederlag.senkning).toEqual({
       tidligereSvar: tidligere,
+      endredeVarsler: {},
       senket: [],
       justeringIkkeGodtatt: [p2.id],
       bestemmelse: '34.3.3',

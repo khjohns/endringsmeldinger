@@ -11,7 +11,7 @@ export {
   varsleneMedKunnskapsdato,
   varsleneSomKanVelgesEtter,
 } from '../spor/vederlag/kommando.ts';
-export { varsleneByttetKanVelge } from '../kommandoer/varselendring.ts';
+export { varseletNaa, varsleneByttetKanVelge } from '../kommandoer/varselendring.ts';
 export {
   fristvarslerHenvisningenKanVelge,
   fristvarslerIDokumenter,

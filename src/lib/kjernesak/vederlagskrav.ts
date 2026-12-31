@@ -23,8 +23,7 @@ import {
   varseletFoerBrevet as foersteVarselFoerBrevet,
 } from '#kjerne/utledning/varslene.ts';
 import { varseletSvaretGjelder } from '#kjerne/spor/vederlag/kommando.ts';
-import { punktnavnForFristvarsel } from '#kjerne/innganger/varselvalget.ts';
-import { kjentVarsel } from '#kjerne/kommandoer/varselendring.ts';
+import { punktnavnIDokument, varseletNaa } from '#kjerne/innganger/varselvalget.ts';
 import { svarkjeden } from '#kjerne/utledning/kontroller.ts';
 import type { TilbudtHandling } from '#kjerne/kommandoer/handlinger.ts';
 import { beggeDelene } from './kontekst.svelte.ts';
@@ -57,19 +56,23 @@ export interface KjentKravvarsel {
 }
 
 export function kjentKravvarsel(u: Utledning, id: string): KjentKravvarsel | null {
-  const kjent = kjentVarsel(u, id);
+  const kjent = varseletNaa(u, id);
   if (!kjent) return null;
   const { varsel, paaberopelsen } = kjent;
+  const { henvisning } = varsel;
   if (!erSvarbarVarselhjemmel(varsel.hjemmel)) return null;
   return {
     hjemmel: varsel.hjemmel,
     sted: stedetForVarselet(varsel),
-    dato: varsel.henvisning.dato,
+    dato: henvisning.dato,
     gjelder:
       varsel.hjemmel === '33.4'
         ? null
         : ('gjelder' in varsel && varsel.gjelder) || arbeidetI(u, id) || null,
-    punktnavn: varsel.hjemmel === '33.4' ? punktnavnForFristvarsel(u, id) : null,
+    punktnavn:
+      'dokument' in henvisning
+        ? punktnavnIDokument(u, henvisning.dokument, henvisning.element ?? id)
+        : null,
     kravbrevet: paaberopelsen,
   };
 }
