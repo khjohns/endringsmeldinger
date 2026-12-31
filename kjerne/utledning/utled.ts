@@ -32,7 +32,7 @@ import {
 } from '../spor/vederlag/utledning.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import { svarplikt3412 } from '../frosset/byggeklosser.ts';
-import { svarPaaForesporsler } from './foresporsler.ts';
+import { foresporsleneISvaret, svarPaaForesporsler } from './foresporsler.ts';
 import {
   type Utfallshendelse,
   type Domenehendelse,
@@ -564,6 +564,7 @@ function utledSporene(
     if (staar.vederlag.gjeldendeKrav)
       staar.vederlag.gjeldendeKrav = naa.krav(staar.vederlag.gjeldendeKrav);
   }
+  const temaForFrieVarsler = new Map(varsler.map((v) => [v.id, v.arbeid ?? v.gjelder]));
   const varsleneISvaret = (s: Svar): VarseletVedSvaret[] => {
     if (s.spor === 'forhold')
       return varsleneVedForholdssvaret(s).map((v) => ({
@@ -612,19 +613,17 @@ function utledSporene(
           }))
         : [v];
     };
-    const foresporsler = s.standpunkter.flatMap((p): VarseletVedSvaret[] =>
-      p.art === 'rettidighet' && p.hjemmel === '33.6.2'
-        ? (p.foresporsler ?? []).map((h) => ({
-            post: null,
-            hjemmel: '33.6.2',
-            varsel: h.element,
-            dokument: h.hendelse,
-            element: h.element,
-            sendt: h.dato,
-            kilde: dokumenter.has(h.hendelse) ? 'brev' : 'dokument',
-            kunnskapsdato: null,
-          }))
-        : []
+    const foresporsler = (foresporsleneISvaret(s) ?? []).map(
+      (h): VarseletVedSvaret => ({
+        post: null,
+        hjemmel: '33.6.2',
+        varsel: h.element,
+        dokument: h.hendelse,
+        element: h.element,
+        sendt: h.dato,
+        kilde: dokumenter.has(h.hendelse) ? 'brev' : 'dokument',
+        kunnskapsdato: null,
+      })
     );
     const varslene = s.standpunkter
       .filter(erStandpunktTilVarsel)
@@ -641,8 +640,10 @@ function utledSporene(
       .map(({ sted, ...v }): VarseletVedSvaret => {
         const h = sted ?? oppslag.kjente.get(v.varselId ?? v.varsel)?.varsel.henvisning;
         const brevet = dokumenter.get(elementer[v.varsel]?.hendelse);
+        const om = v.om ?? temaForFrieVarsler.get(v.varsel);
         return {
           ...v,
+          ...(om && { om }),
           kilde: h && 'dokument' in h ? 'dokument' : 'brev',
           dokument: h && 'dokument' in h ? h.dokument : (h?.hendelse ?? brevet?.id),
           element: h?.element ?? v.varsel,

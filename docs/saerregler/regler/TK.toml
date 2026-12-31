@@ -2017,6 +2017,9 @@ tester = [
   "kjerne/tester/tidligereSvarForloep.test.ts: F8 · 15. november viser byggherren til %s (MM-U50, MM-U60 punkt 7)",
   "kjerne/tester/foresporselen.test.ts: nytt krav og gjentatt innsigelse etter 33.6.2 gir ingen automatisk henvisning",
   "kjerne/tester/tidligereSvarForloep.test.ts: en kopi av et svar i en annen sak kan velges som dokumentpunkt, med versjonen da brevet ble sendt",
+  "kjerne/tester/svarhenvisninger.test.ts: valgte svar på to frie varsler etter %s i samme brev skiller arbeidene",
+  "kjerne/tester/svarhenvisninger.test.ts: valgt svar om dagene beholder unntaket for Fasade da bare Overtakelse var berørt",
+  "kjerne/tester/foresporsleroginnsigelser.test.ts: valgt svar etter 33.6.2 gjelder %s av to begrunnelser",
 ]
 utfall = "med videre"
 endring = "Byggherren kan også vise til et innlegg eller et dokumentpunkt. En kopi av et brev i en annen sak kan velges som dokumentpunkt (VS-U146 punkt 13)."
@@ -2034,6 +2037,9 @@ dekker = [
   "M:F3661ae",
   "M:F3661ai",
   "M:F3661aj",
+  "M:F3661ak",
+  "M:F3661al",
+  "M:F3661am",
 ]
 
 [[ikke_regel]]

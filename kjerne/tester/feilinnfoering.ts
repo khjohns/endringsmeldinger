@@ -5363,6 +5363,10 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
       [
+        "import type { Utledning } from '../../utledning/typer.ts';",
+        "import { varselEtter3412KrevesIkke } from '../../utledning/gjeldende.ts';\nimport type { Utledning } from '../../utledning/typer.ts';",
+      ],
+      [
         "  return hindrerSvarForSeg(u, 'vederlag', varselet, hva);",
         "  if (varselet.hjemmel === '34.1.2' && varselEtter3412KrevesIkke(u))\n    return avvis('INGEN_VARSEL', 'Varselet kreves ikke.');\n  return hindrerSvarForSeg(u, 'vederlag', varselet, hva);",
       ],
@@ -5720,6 +5724,7 @@ const MUTASJONER: Mutasjon[] = [
       'kravposten kan utelate varselvalget i en senere versjon når den hadde valgt varsel før (VS-U146 punkt 9)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
+      ['  kravposterI,', '  varselhjemmel,\n  kravposterI,'],
       [
         'if (maaVelges.has(hjemmel))',
         'if (maaVelges.has(hjemmel) && !u.spor.vederlag.krav.some((k) => kravposterI(k).some((q) => q.id === (p as Kravpost).id && varselhjemmel(q) === hjemmel)))',
@@ -7040,6 +7045,7 @@ const MUTASJONER: Mutasjon[] = [
       'varselet er fortsatt det gamle når en senere kravversjon velger at kravet selv er varselet (VS-U146 punkt 9)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
+      ['  kravposterI,', '  varselhjemmel,\n  kravposterI,'],
       [
         'const varsler = postene[i]!.length ? { varsler: postene[i] } : {};',
         'const forrige = u.spor.vederlag.gjeldendeKrav;\n    const foer = forrige && kravposterI(forrige).find((q) => q.id === p.id);\n    const valgte = foer?.varsler && varselhjemmel(foer) === varselhjemmel(p as Kravpost) && postene[i]!.some((v) => erKravetSelv(v, brevet.id)) ? foer.varsler : postene[i]!;\n    const varsler = valgte.length ? { varsler: valgte } : {};',
@@ -9428,6 +9434,7 @@ const MUTASJONER: Mutasjon[] = [
       'ved skifte av oppgjørsform beholder kravposten varselet etter den forrige bestemmelsen (VS-U146 punkt 9, #3411)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
+      ['  kravposterI,', '  varselhjemmel,\n  kravposterI,'],
       [
         'const varsler = postene[i]!.length ? { varsler: postene[i] } : {};',
         'const forrige = u.spor.vederlag.gjeldendeKrav;\n    const foer = forrige && kravposterI(forrige).find((q) => q.id === p.id);\n    const valgte = foer?.varsler && varselhjemmel(foer) !== varselhjemmel(p as unknown as Kravpost) ? foer.varsler : postene[i]!;\n    const varsler = valgte.length ? { varsler: valgte } : {};',
@@ -9444,6 +9451,7 @@ const MUTASJONER: Mutasjon[] = [
       'valget av at det nye kravet er varselet, gjelder ikke når kravposten har skiftet oppgjørsform og tilbake (VS-U146 punkt 9, #3411)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
+      ['  kravposterI,', '  varselhjemmel,\n  kravposterI,'],
       [
         'const varsler = postene[i]!.length ? { varsler: postene[i] } : {};',
         'const forrige = u.spor.vederlag.gjeldendeKrav;\n    const foer = forrige && kravposterI(forrige).find((q) => q.id === p.id);\n    const eldre = tidligere.slice(0, -1).flatMap(kravposterI).find((q) => q.id === p.id && varselhjemmel(q) === varselhjemmel(p as unknown as Kravpost));\n    const valgte = foer && varselhjemmel(foer) !== varselhjemmel(p as unknown as Kravpost) && postene[i]!.some((v) => erKravetSelv(v, brevet.id)) ? eldre?.varsler ?? postene[i]! : postene[i]!;\n    const varsler = valgte.length ? { varsler: valgte } : {};',
@@ -9457,6 +9465,7 @@ const MUTASJONER: Mutasjon[] = [
       'valget av at det nye kravet er varselet, avvises når forrige versjon var varselet etter en annen bestemmelse (VS-U146 punkt 9, #3411)',
     fil: `${K}/spor/vederlag/kommando.ts`,
     endringer: [
+      ['  kravposterI,', '  varselhjemmel,\n  kravposterI,'],
       [
         'const posten = `Kravpost nr. ${i + 1}`;',
         "const posten = `Kravpost nr. ${i + 1}`;\n    const k = u.spor.vederlag.gjeldendeKrav;\n    const foer = k && kravposterI(k).find((q) => q.id === (p as Kravpost).id);\n    if (u.spor.vederlag.krav.length > 1 && k && foer && varselhjemmel(foer) !== varselhjemmel(p) && foer.varsler?.some((v) => erKravetSelv(v, k.dokument)) && p.varsler?.some((v) => 'kravet' in v)) return IKKE_ET_VARSEL;",
@@ -11244,6 +11253,27 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['et valgt svar etter 33.6.2 identifiserer forespørselen'],
+  },
+  {
+    id: 'F3661ak',
+    feilklasse: 'henvisningen mister arbeidet på det valgte frie varselet (VS-U178)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [['...(om && { om }),', '']],
+    mal: ['valgte svar på to frie varsler etter'],
+  },
+  {
+    id: 'F3661al',
+    feilklasse: 'henvisningen skjuler hvilke frister byggherren unntok (VS-U178)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [['...(unntatteFrister.length && { unntatteFrister }),', '']],
+    mal: ['valgt svar om dagene beholder unntaket for Fasade'],
+  },
+  {
+    id: 'F3661am',
+    feilklasse: 'henvisningen mister hvilke begrunnelser etter 33.6.2 byggherren avviste (VS-U178)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [['...(begrunnelser.length && { begrunnelser }),', '']],
+    mal: ['valgt svar etter 33.6.2 gjelder'],
   },
 ];
 /** En kopi av arbeidstreet. */

@@ -324,3 +324,32 @@ it('et valgt svar etter 33.6.2 identifiserer forespørselen og omtaler den ikke 
   expect(valgt).not.toContain('varsel av');
   expect(valgt).toContain('svaret på forespørselen kom for sent');
 });
+
+it.each(['første', 'andre', 'begge'])(
+  'valgt svar etter 33.6.2 gjelder %s av to begrunnelser',
+  (hvilke) => {
+    const s = paaberopt();
+    const a = spoer(s, 'Tegningene.');
+    const b = spoer(s, 'Pelingen.');
+    begrunn(s, a);
+    begrunn(s, b);
+    krev(s);
+    const foer = s.send(
+      'BH',
+      brev(s, hvilke === 'første' ? [a] : hvilke === 'andre' ? [b] : [a, b], ikkeSvar)
+    );
+    const revisjon = brev(s, [a, b], ikkeSvar);
+    const valg = { hjemmel: '33.6.2', hendelse: foer.event_id, element: punkt(foer)!.id };
+    const rad = s.send('BH', { ...revisjon, svar: { ...revisjon.svar, henvisninger: [valg] } });
+    const valgt = tekst(rad).split('Byggherren viser til brev 7')[1]!.split('\n')[0]!;
+    expect(valgt).toContain(
+      hvilke === 'begge' ? 'begrunnelsene var ikke svar' : 'begrunnelsen var ikke et svar'
+    );
+    expect(valgt.includes('brev 4 av 5. oktober 2026')).toBe(hvilke !== 'andre');
+    expect(valgt.includes('brev 5 av 6. oktober 2026')).toBe(hvilke !== 'første');
+    expect(s.u().begrensninger).toEqual([]);
+    expect(s.u().spor.frist.gjeldendeSvar!.utregning.frister).toMatchObject([
+      { godkjent_dager: 20 },
+    ]);
+  }
+);

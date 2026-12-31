@@ -262,6 +262,10 @@ export const betegnelsen = (f: { nummer?: string | null; navn: string }): string
 export const utregningIFristen = (utregning: Record<string, unknown>): Fristutregning =>
   utregning as unknown as Fristutregning;
 
+/** Hvilke frister en meddelt innsigelse omfatter, også i et senere brev som viser til den. */
+export const rammerFristen = (rad: Fristrad, p: Standpunkt) =>
+  rad.innsigelser.some((x) => x.id === p.id);
+
 export const dagtallene = (utregning: Record<string, unknown>): Map<string, number[]> =>
   new Map(
     utregningIFristen(utregning).frister.map((f) => [f.gjelder, f.alternativer.map((l) => l.dager)])

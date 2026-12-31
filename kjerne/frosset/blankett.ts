@@ -227,7 +227,15 @@ function valgteSvar(s: Svar, b: Blankettbygger): Blankettrute[] {
           ...innledning,
           ...ledd(x.registrert ? ', lagt til ' + norskDato(x.registrert) + '.' : '.'),
         ]);
-      const { standpunkt: p, svar, poster, utenInnsigelse, varsler } = x.tidligere;
+      const {
+        standpunkt: p,
+        svar,
+        poster,
+        utenInnsigelse,
+        varsler,
+        unntatteFrister,
+        begrunnelser,
+      } = x.tidligere;
       const om =
         p.hjemmel === '33.6.1'
           ? 'kravet om antall dager'
@@ -237,7 +245,9 @@ function valgteSvar(s: Svar, b: Blankettbygger): Blankettrute[] {
       const mener = p.art === 'rettidighet' ? (p.mener ?? 'for_sent') : 'for_sent';
       const hva =
         p.art === 'ikke_svar'
-          ? 'begrunnelsen var ikke et svar på forespørselen'
+          ? begrunnelser && begrunnelser.length > 1
+            ? 'begrunnelsene var ikke svar på forespørslene'
+            : 'begrunnelsen var ikke et svar på forespørselen'
           : p.iTide
             ? 'byggherren hadde ingen innsigelse mot ' + om
             : p.hjemmel === '34.4' && mener === 'for_sent'
@@ -255,11 +265,15 @@ function valgteSvar(s: Svar, b: Blankettbygger): Blankettrute[] {
         ...ledd(
           ' om punkt ' + p.hjemmel + (poster.length ? ' for ' + liste(poster) : '') + ' (',
           b.brevetMed(svar.gjelder),
+          ...(begrunnelser ?? []).flatMap((id) => [', begrunnelse i ', b.brevetMed(id)]),
           (tema.length ? ', ' + liste(tema) : '') +
             (datoer.length ? ', ' + kilde + ' av ' + liste(datoer) : '') +
             '). Der skrev byggherren at ' +
             hva +
             '.' +
+            (unntatteFrister ?? [])
+              .map((navn) => ' Innsigelsen gjaldt ikke fristen «' + navn + '».')
+              .join('') +
             (utenInnsigelse.length
               ? ' Byggherren hadde ingen innsigelse mot varselet for ' + liste(utenInnsigelse) + '.'
               : '')

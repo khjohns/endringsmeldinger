@@ -27,6 +27,7 @@ import { bestemmelsen } from '../../format/blanketten.ts';
 import {
   betegnelsen,
   dagsvarene,
+  rammerFristen,
   vilkaarMedFrister,
   fristnoekkel,
   innholdIFristen,
@@ -364,12 +365,11 @@ function omFristvarslene(
 /** VS-U169. Den første tapsgrunnen som gjelder fristen, angir det felles tallet. */
 function foelgenAvTap(s: Svar, p: Standpunkt, krav: Krav): Blankettledd[] {
   const rader = utregningIFristen(s.utregning).frister;
-  if (rader.every((r) => r.taptUtenTall && r.innsigelser.some((x) => x.id === p.id)))
-    return ledd(BLANKETT.kravetErTapt);
+  if (rader.every((r) => r.taptUtenTall && rammerFristen(r, p))) return ledd(BLANKETT.kravetErTapt);
   return rader.flatMap((r) => {
     const navn = betegnelsen(fristenI(krav, r.gjelder));
     const tap = r.innsigelser.filter((x) => x.art === 'rettidighet');
-    if (!tap.some((x) => x.id === p.id)) return ledd(BLANKETT.unntak(navn));
+    if (!rammerFristen(r, p)) return ledd(BLANKETT.unntak(navn));
     if (tap[0]!.id !== p.id) return [];
     if (r.taptUtenTall) return ledd(BLANKETT.taptForFristen(navn));
     return ledd(
@@ -513,7 +513,7 @@ function vilkaarene(s: Svar, b: Blankettbygger): Vilkaarsdel[] {
       case 'spesifisering': {
         if (utelates(p, b.t)) return [];
         const rader = utregningIFristen(s.utregning).frister ?? [];
-        const unntatt = rader.filter((r) => !r.innsigelser.some((x) => x.id === p.id));
+        const unntatt = rader.filter((r) => !rammerFristen(r, p));
         return [
           {
             gjelder: s.id,

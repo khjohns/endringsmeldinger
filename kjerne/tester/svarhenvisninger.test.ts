@@ -1,5 +1,6 @@
 /** VS-U178 og VS-U179. Svarene beholder innholdet og bare valgte kilder følger det nye brevet. */
 import { randomUUID } from 'node:crypto';
+import { innholdIFristen } from '../spor/frist/format.ts';
 import { expect, it } from 'vitest';
 import { vederlagsutkastet } from '../spor/vederlag/kommando.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
@@ -9,6 +10,7 @@ import { KJERNE } from '../versjon.ts';
 import type { Journalrad } from '../typer.ts';
 import {
   type Data,
+  FRISTKRAV,
   sak,
   justert,
   INNLEGGET,
@@ -626,3 +628,88 @@ it.each(['Betong', 'Armering'] as const)(
     les(s);
   }
 );
+
+it.each(['34.3.3', '34.4'])(
+  'valgte svar på to frie varsler etter %s i samme brev skiller arbeidene',
+  (hjemmel) => {
+    const s = paaberopt();
+    const varsler = varsle(s, hjemmel, 'Betong', 'Armering');
+    const utkast = varsler.map(({ varsel }) =>
+      svar(
+        'vederlag',
+        varsel,
+        { varslet_i_tide: false, ...(hjemmel === '34.3.3' && { godtar_justering: true }) },
+        {},
+        null
+      )
+    );
+    const foer = s.send('BH', { type: 'brev', svar: utkast });
+    const svarene = foer.data.svar as Data[];
+    for (const [i, tema] of ['Betong', 'Armering'].entries()) {
+      const element = (svarene[i]!.standpunkter as Data[]).find((p) => p.hjemmel === hjemmel)!.id;
+      const rad = s.visRad('BH', {
+        type: 'revisjon',
+        erstatter: svarene[0]!.id,
+        svar: { ...utkast[0], henvisninger: [{ hendelse: foer.event_id, element, hjemmel }] },
+      });
+      const omtale = tekst(rad!).split('Byggherren viser til brev 3')[1];
+      expect(omtale).toContain('«' + tema + '»');
+      expect(omtale).not.toContain(i === 0 ? 'Armering' : 'Betong');
+    }
+  }
+);
+
+it('valgt svar om dagene beholder unntaket for Fasade da bare Overtakelse var berørt', () => {
+  const s = svikt();
+  forhold(s, { resultat: 'godkjent' });
+  s.send('TE', {
+    ...FRISTKRAV,
+    innhold: {
+      frister: [
+        { navn: 'Overtakelse', dager: 14 },
+        { navn: 'Fasade', dager: 5 },
+      ],
+    },
+  });
+  const [a, b] = innholdIFristen(s.u().spor.frist.gjeldendeKrav!).frister;
+  const utkast = (unntatt: boolean) =>
+    svar(
+      'frist',
+      s.krav('frist'),
+      {
+        frist_varsel_ok: true,
+        vilkar_oppfylt: true,
+        spesifisert_krav_ok: false,
+        frister: [
+          { dager: 14, dager_maatte_forstaa: 7 },
+          { dager: 5, ...(unntatt ? { gjelder_ikke: ['33.6.1'] } : { dager_maatte_forstaa: 2 }) },
+        ],
+      },
+      {
+        frister: [
+          { gjelder: a!.id, resultat: 'delvis_godkjent', godkjent_dager: 7 },
+          {
+            gjelder: b!.id,
+            resultat: unntatt ? 'godkjent' : 'delvis_godkjent',
+            godkjent_dager: unntatt ? 5 : 2,
+          },
+        ],
+      }
+    );
+  const foer = s.send('BH', { type: 'brev', svar: [utkast(true)] });
+  expect(tekst(foer)).toContain('Innsigelsen gjelder ikke fristen «Fasade».');
+  const element = (svaret(foer).standpunkter as Data[]).find((p) => p.hjemmel === '33.6.1')!.id;
+  const valgt = { hendelse: foer.event_id, element, hjemmel: '33.6.1' };
+  const ny = s.send('BH', {
+    type: 'revisjon',
+    erstatter: svaret(foer).id,
+    svar: { ...utkast(false), henvisninger: [valgt] },
+  });
+  expect(tekst(ny)).toContain('Innsigelsen gjaldt ikke fristen «Fasade».');
+  expect(tekst(ny)).not.toContain('Innsigelsen gjaldt ikke fristen «Overtakelse».');
+  expect(s.u().spor.frist.gjeldendeSvar!.utregning.frister).toMatchObject([
+    { godkjent_dager: 7 },
+    { godkjent_dager: 2 },
+  ]);
+  les(s);
+});

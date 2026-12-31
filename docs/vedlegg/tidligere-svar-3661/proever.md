@@ -122,3 +122,17 @@ Både de gamle og de nye kontrollsummene er etterprøvd mot teksten i journalset
 Alle 12 forløpene ble avvist for manglende valg på `53a7aa913`. Etter endringen i `917306694` ga 13 avspillinger av de samme 12 forløpene forventet utfall. Fire ble prøvd med brevfunksjonen til V8, blant dem `tilfeldig-15/580` som også ble prøvd direkte. Utvalget til V8 hadde fortsatt 711 forløp. Den avgrensede kontrollen prøvde ikke hele utvalget eller alle tekstsammenligningene i V8.
 
 Endringen gjelder inndata til de eksisterende prøvene av forholdet, de fire delene av «gir utfallet i modellen i kjernen», «et dokumentvarsel rettes og rettes tilbake etter svaret» og «ulike ledd og godtakelser i motmodellen får ulike brev». Ingen prøve er slettet. Lean-modellen, rådata, forventet avvisning, beløp, dagtall, tekstkontroll, utvalg og tidsgrenser er uendret.
+
+### Kontrollpar etter den andre gjennomgangen
+
+Disse prøvene er nye. De tre første gjenskapte seks feil i gjengivelsen av det valgte standpunktet før rettingen.
+
+| Prøve | Hva som skal bevares | Grunnlag |
+| --- | --- | --- |
+| `svarhenvisninger.test.ts`, «valgte svar på to frie varsler etter %s i samme brev skiller arbeidene» | Betong og Armering i samme brev kan skilles også når ingen av varslene står i et krav. Prøves etter 34.3.3 og 34.4. | VS-U178, F3661ak |
+| `svarhenvisninger.test.ts`, «valgt svar om dagene beholder unntaket for Fasade da bare Overtakelse var berørt» | Den tidligere innsigelsen gjaldt bare Overtakelse. Henvisningen må vise unntaket selv om det nye svaret gjelder begge fristene. Dagtallene følger det nye svaret. | VS-U178, VS-U169 og F3661al |
+| `foresporsleroginnsigelser.test.ts`, «valgt svar etter 33.6.2 gjelder %s av to begrunnelser» | Første, andre eller begge begrunnelsene. Brevene 5. og 6. oktober må kunne skilles. | VS-U178, F3661am |
+| `server/tester/godkjenning.test.ts`, «godkjenneren ser henvisningen etter 32.2 (rettet før godkjenning %s, VS-U178, GFK-U43)» | Godkjenneren ser både valget og brevteksten. Samme tekst sendes med det uendrede grunnlaget. Retting fra 2. til 3. oktober stopper sending med krav om ny vurdering. | VS-U178 og GFK-U43 |
+| `server/tester/fullmaktFristvarsel.test.ts`, «en valgt henvisning i et nytt svar bare om varselet endrer ikke fullmakten, godkjent forhold %s» | Svaret gjelder bare det senere varselet. Henvisningen endrer ikke verdien av det ubesvarte kravet. | VS-U178 og #3647 |
+
+F2409b, F2456c, F2766e, F3411a, F3411d og F3411f bruker to oppslag som ikke lenger trengs i kommandoen. Feilinnføringene henter dem selv når de gjeninnfører feilen. Uten importene ville en navnefeil stanset prøven før den nådde påstanden. Målene er uendret.

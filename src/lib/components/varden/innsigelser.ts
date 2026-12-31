@@ -11,6 +11,7 @@ import { brevene, type Brevref } from './lesing';
 export interface SvarISkjemaet extends TidligereSvar {
   brev: Brevref;
   varselbrev: readonly Brevref[];
+  begrunnelsesbrev?: readonly Brevref[];
 }
 
 export function svarISkjemaet(u: Utledning): SvarISkjemaet[] {
@@ -20,6 +21,7 @@ export function svarISkjemaet(u: Utledning): SvarISkjemaet[] {
   return tidligere.map((x) => ({
     ...x,
     brev: brev.get(x.dokument)!,
+    begrunnelsesbrev: x.begrunnelser?.flatMap((id) => brev.get(u.elementer[id]!.hendelse) ?? []),
     varselbrev: x.varsler.flatMap(
       (v) => (v.kilde === 'brev' && v.dokument && brev.get(v.dokument)) || []
     ),

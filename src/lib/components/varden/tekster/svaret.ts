@@ -139,6 +139,8 @@ export const SKJEMA = haerdet({
     brev,
     dato,
     postnavn,
+    unntatteFrister,
+    begrunnelsesbrev,
     varsler,
     poster,
     utenInnsigelse,
@@ -149,9 +151,15 @@ export const SKJEMA = haerdet({
       ? postnavn + (tema.length ? ', ' + opplistet(tema) : '')
       : s.hjemmel === '34.1.2' && poster.length
         ? opplistet([...poster])
-        : undefined;
-    if (s.art === 'ikke_svar')
-      return `Du har gjort gjeldende ${i} at begrunnelsen ikke er et svar etter punkt 33.6.2 annet ledd.`;
+        : tema.length
+          ? opplistet(tema)
+          : undefined;
+    if (s.art === 'ikke_svar') {
+      const brev = begrunnelsesbrev?.length ? ' i ' + opplistet(begrunnelsesbrev.map(brevref)) : '';
+      if (begrunnelsesbrev && begrunnelsesbrev.length > 1)
+        return `Du har gjort gjeldende ${i} at begrunnelsene${brev} ikke er svar etter punkt 33.6.2 annet ledd.`;
+      return `Du har gjort gjeldende ${i} at begrunnelsen${brev} ikke er et svar etter punkt 33.6.2 annet ledd.`;
+    }
     if (s.iTide) {
       const mot =
         s.art === 'spesifisering'
@@ -168,7 +176,10 @@ export const SKJEMA = haerdet({
     const resten = utenInnsigelse.length
       ? ` Du hadde ingen innsigelse mot varselet for ${opplistet([...utenInnsigelse])}.`
       : '';
-    return `Du har gjort gjeldende ${i} at ${ordene}.${resten}`;
+    const unntak = (unntatteFrister ?? [])
+      .map((navn) => ' Innsigelsen gjaldt ikke fristen «' + navn + '».')
+      .join('');
+    return `Du har gjort gjeldende ${i} at ${ordene}.${resten}${unntak}`;
   },
   omVarselbrev: (brev: readonly Brevref[]) => {
     const kilder = [...new Set(brev.map((b) => brevref(b)))];
