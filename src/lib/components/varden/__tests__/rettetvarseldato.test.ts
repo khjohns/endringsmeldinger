@@ -141,3 +141,33 @@ it('et dokument byggherren la til, står med datoen byggherren oppga, og varsele
     expect.stringMatching(/^Sendt ifølge byggherren/),
   ]);
 });
+
+it.each(['32.2', '33.4'] as const)(
+  'er dokumentet med varselet etter punkt %s også rettet, har det nye dokumentet den rettede datoen (VS-U174, VS-U177)',
+  (hjemmel) => {
+    const { spor, bygg } = TILFELLENE[hjemmel];
+    const s = sak();
+    const d = dokument(s, hjemmel, '2026-09-30');
+    for (const kommandoen of bygg(d)) s.send('TE', kommandoen);
+    s.send('TE', { type: 'retting_av_varseldato', varsel: d.varsel, til: '2026-09-28' });
+    const foer = s.journal.find((r) => r.event_id === d.dokument)!.data as {
+      innhold: Record<string, unknown>[];
+    };
+    const { event_id: rettet } = s.send('TE', {
+      type: 'registrert_brev',
+      innhold: foer.innhold.map(({ avsender, art, spor, hjemmel, id }) => ({
+        avsender,
+        art,
+        spor,
+        hjemmel,
+        id,
+      })),
+      sendt: '2026-09-30',
+      ...SOM_BREV,
+      dokumentasjon: [randomUUID()],
+      retter: d.dokument,
+    });
+    const linja = tidslinjelinjene(s.u(), spor).find((l) => l.noekkel === rettet)!;
+    expect(linja.naar).toBe('2026-09-28');
+  }
+);

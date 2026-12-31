@@ -104,6 +104,7 @@ function varseletEtter322(u: Utledning): DatertUtsagn | null {
 /**
  * Datoen totalentreprenøren sist oppga for dokumentet (VS-U146 punkt 10 og 11), eller `null` når varslene i
  * det har ulike datoer. Et varsel de ikke bygger på, har datoen dokumentet ble registrert med.
+ * Varselet har samme ID når dokumentet rettes (VS-U174).
  */
 export function datoenForDokumentet(u: Utledning, dokument: string): string | null {
   const d = u.dokumentene.find((x) => x.id === dokument);
@@ -111,7 +112,7 @@ export function datoenForDokumentet(u: Utledning, dokument: string): string | nu
   const oppgitt = new Map(
     [...varseloppslag([...dokumenterI(u.journal)]).kjente.values()].flatMap(
       ({ varsel: { id, henvisning: h } }) =>
-        'dokument' in h && h.dokument === dokument ? [[h.element ?? id, h.dato] as const] : []
+        'dokument' in h ? [[h.element ?? id, h.dato] as const] : []
     )
   );
   const datoene = new Set(
