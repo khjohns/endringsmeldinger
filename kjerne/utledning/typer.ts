@@ -33,6 +33,8 @@ export interface Varselet {
 export interface VarseletVedSvaret extends Varselet {
   /** TE kan ha skilt to varsler i samme brev ved å oppgi hva de gjelder. */
   om?: string;
+  /** Nummer i dokumentet som lå til grunn da byggherren svarte. */
+  punkt?: number;
   /** Utgiftene skiller varsler om samme arbeid etter 34.1.3. */
   utgifter?: LestVarsel['utgifter'];
   /** Varsel-ID når varsel viser til kravet eller påberopelsen som varselet står i. */

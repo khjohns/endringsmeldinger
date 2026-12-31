@@ -12,7 +12,7 @@ import { kjentVarsel } from './varselendring.ts';
 import { alleKravene, utfalletIForholdet } from '../utledning/bortfallet.ts';
 import { bestridelsen, type GodtattBestridelse, type LestEndringsordre } from './bestridelse.ts';
 import { SKRIVING_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
-import { tidligereSvar, kildeneTilSvaret } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
 import { avvisning } from './avvisning.ts';
 import { akseptfristeneIBrevet } from './nyttelast.ts';
@@ -222,7 +222,6 @@ function svar(
     spor: s.spor,
     gjelder: s.gjelder,
     ...(erstatter ? { erstatter } : {}),
-    ...(s.henvisninger?.length ? { henvisninger: s.henvisninger } : {}),
     ...(s.akseptfrist !== undefined ? { akseptfrist: s.akseptfrist } : {}),
   };
   if (s.spor === 'forhold') {
@@ -1143,15 +1142,6 @@ function brevtekstFor(
         : { vederlag: u.spor.vederlag.subsidiaer, frist: u.spor.frist.subsidiaer },
       avklartVedFrafall: u.frafalt,
       tidligereSvar: tidligere,
-      henvisninger: dokument.svar.flatMap((s) => {
-        const valg = kildeneTilSvaret(u, tidligere, s, registrertDato(dokument));
-        if (!valg)
-          throw new BrevetAvvises(
-            'UGYLDIG_INNSIGELSESHENVISNING',
-            'Velg et tidligere svar, innlegg eller dokumentpunkt fra byggherren om dette spørsmålet.'
-          );
-        return valg;
-      }),
       varseletISvaret: Object.fromEntries(
         dokument.svar.flatMap((s) =>
           Object.entries(iSporet(SKRIVING, s.spor).varseletISvaret?.(s, u, vederlagsvarsler) ?? {})

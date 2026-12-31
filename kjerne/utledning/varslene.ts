@@ -293,8 +293,9 @@ export function settDokumenteneVedSvaret(u: Utledning) {
       if (v.kilde !== 'dokument' || !v.dokument || !v.sendt) continue;
       if (v.hjemmel === '34.1.3') {
         const d = u.dokumentene.find((d) => d.id === v.dokument);
-        const utgifter = d && varselpunkt(d, v.element ?? v.varsel)?.utgifter;
-        if (utgifter) v.utgifter = utgifter;
+        const punkt = d && varselpunkt(d, v.element ?? v.varsel);
+        if (punkt?.utgifter) v.utgifter = punkt.utgifter;
+        if (punkt?.nummer) v.punkt = punkt.nummer;
       }
       if (v.hjemmel !== '34.1.2') continue;
       const gjelder = u.svar[id]?.svar.gjelder;

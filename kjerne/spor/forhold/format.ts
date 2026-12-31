@@ -16,7 +16,6 @@ import {
 } from '../../format/koder.ts';
 import {
   DATO,
-  SVARHENVISNINGER,
   MOT_VARSLENE,
   lesVarselIder,
   ID,
@@ -204,7 +203,6 @@ export const NYTT_SVAR_PAA_FORHOLDET: Skjema = objekt(
   {
     id: ID,
     spor: { const: 'forhold' },
-    henvisninger: SVARHENVISNINGER,
     gjelder: ID,
     erstatter: ID,
     regelversjon: { type: 'integer', minimum: 1 },

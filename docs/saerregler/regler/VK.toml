@@ -1803,7 +1803,7 @@ tester = [
   "kjerne/tester/oppgjoersformene.test.ts: C8 avviser samme varsel to ganger og godtar én henvisning",
   "kjerne/tester/varseldatoogdokument.test.ts: et svar sendt før VS-U173 leses med varselet det gjaldt (MM-U50)",
   "kjerne/tester/varseldatoogdokument.test.ts: et svar sendt før VS-U173 leses med varslene det gjaldt, også når det første varselet er det samme (MM-U50)",
-  "kjerne/tester/tidligereSvarForloep.test.ts: F6 · når P1 kommer tilbake, har brevet %i valgte henvisninger og samme beløp",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F6 · når P1 kommer tilbake, gjentar ikke brevet tidligere svar og beløpet er uendret",
 ]
 utfall = "med videre"
 endring = "Et sendt svar leses med de varslene det gjaldt, også når et nytt krav nå ville tatt med varselet i et trukket krav (MM-U50)."

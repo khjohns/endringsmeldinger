@@ -293,13 +293,6 @@ export const erStandpunktTilVarsel = (
 ): p is Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }> =>
   p.art === 'rettidighet' || p.art === 'spesifisering';
 
-/** VS-U178. Et standpunkt, et innlegg eller et punkt i et dokument. */
-export interface Svarhenvisning {
-  hendelse: string;
-  element: string;
-  hjemmel: string;
-}
-
 export type Standpunktsart = Standpunkt['art'];
 
 /**
@@ -661,7 +654,6 @@ export interface SvarPaaForholdet {
 export type Svar = FellesSvar & (({ spor: 'forhold' } & SvarPaaForholdet) | { spor: Kravspor });
 
 interface FellesSvar {
-  henvisninger?: Svarhenvisning[];
   id: string;
   dokument: string;
   /** Kravversjonen eller varselet svaret gjelder. */
@@ -816,7 +808,6 @@ export type Blankettledd = { standpunkt?: true } & (
       tekst: string;
       kilde: Kilde;
       erklaering?: 'fastholder' | 'endrer';
-      svar_etter?: string;
     }
   | { art: 'delhenvisning'; del: number }
 );

@@ -729,12 +729,6 @@ export const FORMATET: Lesbar[] = [
     'MOT_VARSLENE',
     ['format/format.ts:?', 'spor/forhold/format.ts:?', 'spor/vederlag/format.ts:?'],
   ],
-  [
-    'format/skjema.ts',
-    'skjema',
-    'SVARHENVISNINGER',
-    ['format/format.ts:?', 'spor/forhold/format.ts:?'],
-  ],
   ['format/skjema.ts', 'skjema', 'ID artfelt liste objekt', ['format/varselendringer.ts:?']],
   [
     'format/skjema.ts',

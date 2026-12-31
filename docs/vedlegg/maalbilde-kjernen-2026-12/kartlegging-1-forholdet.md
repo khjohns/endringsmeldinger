@@ -1,6 +1,6 @@
 # Forholdet, sakens livsløp, endringsordren og forseringen
 
-> **Merknad 31.12.2026.** Etter [VS-U178 og VS-U179](formatet.md#tidligere-svar-om-et-varsel) omtaler svaret 8.10 innlegget 3.10 i FO-21 bare hvis byggherren velger det. Frafall av pålegget er et eget spørsmål.
+> **Merknad 31.12.2026.** Etter [VS-U178 og VS-U179](formatet.md#tidligere-svar-om-et-varsel) omtaler svaret 8.10 innlegget 3.10 i FO-21 bare hvis byggherren skriver det i begrunnelsen. Frafall av pålegget er et eget spørsmål.
 
 Lest og kjørt på commit `d981b8de`, 25.12.2026. Stiene er fra roten i repoet. «Modellen» er regelnumrene i
 bevis-hele-brev-2026-12-25, med rettingene etter svar 55–57.

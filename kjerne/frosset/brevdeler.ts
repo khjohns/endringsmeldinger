@@ -38,7 +38,7 @@ import type {
 } from '../typer.ts';
 import type { OppgittDato } from '../spor/forhold/format.ts';
 import type { Brevhenvisning, Sporsblankett } from './blankettdeler.ts';
-import { meddeles, type TidligereSvar, type ValgtHenvisning } from '../utledning/innsigelser.ts';
+import { meddeles, type TidligereSvar } from '../utledning/innsigelser.ts';
 
 /** Kravposten og varselet svaret gjelder. `krav` er kravet eller varselet det står i, eller dokumentet når `sendt` er oppgitt. */
 export interface VarseletISvaret {
@@ -81,7 +81,6 @@ export interface Saken {
   /** ID-en til det gjeldende kravet i hvert spor før brevet, eller `null`. */
   gjeldendeKrav: Record<Kravspor, string | null>;
   tidligereSvar: readonly TidligereSvar[];
-  henvisninger: readonly ValgtHenvisning[];
   /**
    * EO-U54: utsagnene en ny KOE bestrider, omtalt, med endringsordren og brevet den står i, når
    * brevet har bestridelsen (`omtaleneIBestridelsen`).

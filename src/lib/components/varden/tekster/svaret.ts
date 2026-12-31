@@ -148,7 +148,12 @@ export const SKJEMA = haerdet({
     utenInnsigelse,
   }: SvarISkjemaet) => {
     const i = `i ${brevrefMedDatoen(brev, dato)}`;
-    const tema = varsler.map((v) => varseltema(v.om, v.utgifter)).filter(Boolean);
+    const tema = varsler
+      .map((v) => {
+        const navn = varseltema(v.om, v.utgifter);
+        return v.punkt ? [navn, `punkt ${v.punkt}`].filter(Boolean).join(', ') : navn;
+      })
+      .filter(Boolean);
     const om =
       postnavn && tema.length
         ? ' ' + (varsler.length > 1 ? 'Varslene' : 'Varselet') + ' gjaldt ' + opplistet(tema) + '.'

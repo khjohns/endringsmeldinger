@@ -1,5 +1,7 @@
 # Prøvene for tidligere svar og varsler
 
+> **31.12.2026 · [VS-U180](../../plans/vedtak.md#vs-u180)** erstatter avkryssingen med vanlig tekst i begrunnelsen. Oversikten nedenfor dokumenterer den tidligere kandidaten. Se [endringene etter vedtaket](proever.md#vs-u180).
+
 [Oppdraget i #3661](https://github.com/khjohns/endringsmeldinger/issues/3661) · [Kjerneprøvene](kjerneproever.md) · [Prøvene i visningen og på serveren](visningsproever.md)
 
 Oversikten viser hva som ble endret fra det avstemte starttreet `4631475c2345327deace6c512aeec67ac1eb538f` til `ef86e0c4208c9c1c52bbade005d13ee1cee378ab`. Filnavn og linjer i tabellene peker til disse versjonene. De to detaljoversiktene angir også hvorfor kontrollen ble endret, hvor en erstattet prøve finnes og hva som fortsatt vernes. Resultatene fra kjøringene hører til kontrollrapporten for den enkelte kandidat.
@@ -170,3 +172,19 @@ I `kjerne/tester/tidligereSvarForloep.test.ts` bruker disse prøvene `sendVed`. 
 I første kjøring av F3661a, b og g oppdaget kjernen at svaret og brevteksten viste til ulike tidligere svar. Feilen stoppet prøven før den kunne sammenligne teksten. `sendVed` gjør nå en slik `Skrivefeil` til et brudd på prøvekravet og beholder meldingen. Andre unntak kastes videre. Ingen endring i produktet, feilinnføringsverktøyet, målene eller tekstforventningene. Åtte ordinære prøver i F2, F7, F8 og VS-U179 var grønne i avgrenset kontroll. Faktisk feilinnføring etter rettingen føres i samlet kontroll.
 
 I F3646v sto negasjonen igjen da feilinnføringen erstattet kallet til `svarplikt3412`. Det gjorde at andre prøver ble røde mens «i en sak om en endring følger fila bare med når brevet viser til varselet» forble grønn. Feilinnføringen slår nå av hele vilkåret for å begrense henvisningene til dem som er valgt. Den samme prøven skal fortsatt avsløre at varsel og fil følger med uten nytt valg (VS-U164).
+
+## VS-U180
+
+Endringene gjelder fra [47fdd7ba2](https://github.com/khjohns/endringsmeldinger/commit/47fdd7ba2038ecc36c36df6ceb04580219a4e3dc). [Avgjørelsen i #3661](https://github.com/khjohns/endringsmeldinger/issues/3661#issuecomment-8265897889) gjelder også fristen og omtale av andre saker.
+
+| Prøve | Hva som endres |
+| --- | --- |
+| `tidligereSvarForloep.test.ts` | F1, F5, F6 og F7 beholder standpunkter, datoer og utregninger uten generert omtale. F2 identifiserer bare brevet som rettes. F3, F4 og 34.4 står. F8 prøver byggherrens egen tekst og tom begrunnelse. Prøven av retting av valgt kopi utgår. |
+| `svarhenvisninger.test.ts` | Prøvene av validering og gjengivelse av valgte kilder utgår. Historikken prøves for meddelte og tause svar, avgrensning, utgifter, unntatte frister og dokumentpunkter. Formatet avviser det fjernede feltet. |
+| `innsigelsenmotvarselet.test.ts`, `foresporsleroginnsigelser.test.ts` | Prøvene av valgte dokumentversjoner og automatisk omtale av tidligere svar på forespørsler utgår. |
+| `svarbrevetomforholdet.test.ts` | Ved revisjon identifiseres brevet uten å gjenta den tidligere innsigelsen. |
+| `blankettforhold.test.ts`, `brevtekst.test.ts`, `deresref.test.ts`, `varslene.test.ts` | Tom henvisningsliste utgår fra prøvegrunnlaget. |
+| `varselvalgISvaret.test.ts` | To varsler med samme tema skilles ved punktnummer i visningsteksten. |
+| `godkjenning.test.ts`, `fullmaktFristvarsel.test.ts` | Tilleggene som bare prøvde valgt kilde ved godkjenning og fullmakt utgår. Prøvene på main står. |
+
+LF-157, SK-188, TK-155 og UT-139 utgår. UT-14 dekker skillet mellom varsler i historikken. F3168g og disse feilinnføringene om valgte kilder utgår fra F3661-gruppen: a, b, e, f, g, h, i, l, m, n, o, p, q, r, s, t, u, w, x, aa, ab, ac, ad, ae, af, ai, aj, ak, al, am, an, ao. F3661aq prøver nå at historikken skiller dokumentpunkter. F3661ag gjelder fortsatt identifikasjonen av brevet som rettes.

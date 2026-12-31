@@ -338,7 +338,7 @@ tester = [
   "kjerne/tester/vederlagsleddene.test.ts: et nytt fullt svar leses uten innsigelsen i det forrige (VS-U146 punkt 12)",
 ]
 utfall = "faller"
-grunn = "VS-U146 punkt 12: Det nye svaret leses for seg (DO-10). Henvisningene i SK-188 overfører ingen innsigelse."
+grunn = "VS-U146 punkt 12: Det nye svaret leses for seg (DO-10). Omtale av et tidligere svar i begrunnelsen overfører ingen innsigelse (VS-U180)."
 
 [[regel]]
 id = "SK-29"
@@ -2217,40 +2217,6 @@ utfall = "med videre"
 endring = "Brukes bare til å kjenne igjen dokumentet når flere varsler viser til det (VK-29), ikke til en sperre."
 dekning = "mangler"
 tema = ["dokumenter, innlegg og vedlegg"]
-
-[[regel]]
-id = "SK-188"
-regel = "Byggherren kan vise til egne meddelte standpunkter, innlegg og dokumentpunkter når de gjør innsigelse etter samme bestemmelse. Kilden må ha vært tilgjengelig før svaret. Hendelsen og elementet må høre sammen, og samme henvisning kan ikke gjentas. Et mellomliggende svar uten innsigelse sperrer ikke en eldre kilde."
-sted = [
-  "kjerne/kommandoer/skriving.ts:svar",
-  "kjerne/kommandoer/skriving.ts:brevtekstFor",
-  "kjerne/utledning/innsigelser.ts:kildeneTilSvaret",
-  "kjerne/utledning/innsigelser.ts:ugyldigeSvarhenvisninger",
-  "kjerne/utledning/innsigelser.ts:henvisningenErRettet",
-  "kjerne/utledning/kravendring.ts:kravendringen",
-]
-belegg = ["VS-U146 punkt 12 og 13", "VS-U178", "MM-U60 punkt 7", "MM-U50", "MM-U2", "GFK-U49"]
-tester = [
-  "kjerne/tester/svarhenvisninger.test.ts: 32.2 bare et meddelt punkt fra riktig brev kan velges og leses, også samme dag",
-  "kjerne/tester/svarhenvisninger.test.ts: %s tillater eldre %s også etter nytt svar, ny kilde tilgjengelig %s (VS-U178)",
-  "kjerne/tester/innsigelsenmotvarselet.test.ts: 32.2 kan bare vise til dokumentet som gjaldt da svaret ble sendt (fjernet %s)",
-  "kjerne/tester/innsigelsenmotvarselet.test.ts: 32.2 beholder henvisningen ved senere retting av dokumentet (fjernet %s)",
-  "kjerne/tester/tidligereSvarForloep.test.ts: F8 · 15. november viser byggherren til %s (MM-U50, MM-U60 punkt 7)",
-  "kjerne/tester/tidligereSvarForloep.test.ts: en kopi av et svar i en annen sak kan velges som dokumentpunkt, med versjonen da brevet ble sendt",
-  "kjerne/tester/svarhenvisninger.test.ts: %s før svar uten innsigelse beholder sendt dato ved gjentakelse",
-]
-utfall = "med videre"
-endring = "Rettes et valgt dokument etter framlegging, må det ventende svaret vurderes på nytt. En senere retting endrer ikke en henvisning i et sendt brev."
-tema = ["svaret, varslene og innsigelsene"]
-dekker = [
-  "K:kjerne/kommandoer/skriving.ts:brevtekstFor:UGYLDIG_INNSIGELSESHENVISNING",
-  "M:F3661o",
-  "M:F3661p",
-  "M:F3661q",
-  "M:F3661r",
-  "M:F3661u",
-  "M:F3168g",
-]
 
 [[regel]]
 id = "SK-189"

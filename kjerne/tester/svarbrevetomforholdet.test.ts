@@ -51,20 +51,9 @@ const vurderingen = (resultat: string, mener?: MenerOmVarselet): Data => ({
     : { grunnlag_varslet_i_tide: true }),
 });
 
-function besvar(s: Sak, resultat: string, mener?: MenerOmVarselet, visTilForrige = false): string {
+function besvar(s: Sak, resultat: string, mener?: MenerOmVarselet): string {
   const { gjeldendeKrav, gjeldendeSvar } = s.u().spor.forhold;
-  const nytt = {
-    ...svar('forhold', gjeldendeKrav!.id, vurderingen(resultat, mener)),
-    ...(visTilForrige && {
-      henvisninger: [
-        {
-          hjemmel: '32.2',
-          hendelse: gjeldendeSvar!.dokument,
-          element: gjeldendeSvar!.standpunkter.find((p) => p.art === 'rettidighet')!.id,
-        },
-      ],
-    }),
-  };
+  const nytt = svar('forhold', gjeldendeKrav!.id, vurderingen(resultat, mener));
   return tekst(
     s.send(
       'BH',
@@ -189,7 +178,7 @@ describe('innsigelsen etter punkt 32.2 i svarbrevet (VS-U146 punkt 14)', () => {
 });
 
 describe('innsigelsen i et nytt svar (VS-U178)', () => {
-  it('gjentar ikke en henvisning uten et valg selv ved samme innsigelse', () => {
+  it('viser hvilket brev som rettes uten å gjenta samme innsigelse', () => {
     const s = paaberopt();
     besvar(s, 'avslaatt', 'mangler');
     const nytt = besvar(s, 'godkjent', 'mangler');
@@ -198,13 +187,13 @@ describe('innsigelsen i et nytt svar (VS-U178)', () => {
     expect(nytt).not.toMatch(/viser til brev 2|Der skrev byggherren/);
   });
 
-  it('sier hva det valgte brevet meddelte når byggherren nå mener noe annet', () => {
+  it('gjengir ikke det tidligere standpunktet når byggherren nå mener noe annet', () => {
     const s = paaberopt();
     besvar(s, 'avslaatt', 'for_sent');
-    const nytt = besvar(s, 'godkjent', 'mangler', true);
+    const nytt = besvar(s, 'godkjent', 'mangler');
     expect(nytt).toContain(`${VARSELET} mangler.`);
     expect(nytt).toContain('brev 2 av 3. oktober 2026');
-    expect(nytt).toContain('Der skrev byggherren at varselet kom for sent.');
+    expect(nytt).not.toContain('kom for sent');
   });
 
   it.each([[['for_sent']], [['mangler']], [['for_sent_og_mangler']], [['for_sent', 'mangler']]] as [

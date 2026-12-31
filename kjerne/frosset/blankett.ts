@@ -6,7 +6,6 @@
  * `docs/design/prototyper/brevblankett.md`.
  */
 
-import { FEILET_VED_VARSELET, liste, varseltema, unntatteFristerISvaret } from './ordlyd.ts';
 import { SAMMENDRAGET } from '../format/blanketten.ts';
 import { FORBEHOLDET } from '../format/brevet.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
@@ -158,9 +157,8 @@ function svarene(b: Blankettbygger, blankettene: Blankettene): Blankettdel[] | n
   for (const s of svar) {
     const deler = blankettene(s.spor)?.svar?.(s, b);
     if (!deler?.length) return null;
-    const medValg = medSist(deler, valgteSvar(s, b));
     // HF-U36 punkt 2 og 5. Identifiser brevet som rettes uten å gjenta standpunktet.
-    iSporene.push({ s, deler: s.erstatter ? medForrigeSvar(s.erstatter, medValg, b) : medValg });
+    iSporene.push({ s, deler: s.erstatter ? medForrigeSvar(s.erstatter, deler, b) : deler });
   }
   const neste = iSporene.flatMap(({ s, deler }) => (erKravspor(s.spor) ? deler : []));
   const betingede = neste.filter((d) => !d.ubetinget);
@@ -210,85 +208,6 @@ const medForrigeSvar = (
   },
   ...resten,
 ];
-
-/** VS-U178. Henvisningen har ingen standpunktsmerking eller virkning i det nye svaret. */
-function valgteSvar(s: Svar, b: Blankettbygger): Blankettrute[] {
-  return b.t.saken.henvisninger
-    .filter((x) => x.svarId === s.id)
-    .map((x) => {
-      const brev = { ...b.brevet(x.hendelse, x.element, { sendt: x.dato }), svar_etter: x.hjemmel };
-      const innledning = ledd(
-        'Byggherren viser til ',
-        ...(x.punkt ? ['punkt ' + x.punkt + ' i '] : []),
-        brev
-      );
-      if (!x.tidligere)
-        return felt([
-          ...innledning,
-          ...ledd(x.registrert ? ', lagt til ' + norskDato(x.registrert) + '.' : '.'),
-        ]);
-      const {
-        standpunkt: p,
-        svar,
-        poster,
-        utenInnsigelse,
-        varsler,
-        unntatteFrister,
-        begrunnelser,
-      } = x.tidligere;
-      const om =
-        p.hjemmel === '33.6.1'
-          ? 'kravet om antall dager'
-          : p.hjemmel === '33.6.2'
-            ? 'svaret på forespørselen'
-            : 'varselet';
-      const mener = p.art === 'rettidighet' ? (p.mener ?? 'for_sent') : 'for_sent';
-      const hva =
-        p.art === 'ikke_svar'
-          ? begrunnelser && begrunnelser.length > 1
-            ? 'begrunnelsene ikke var svar på forespørslene'
-            : 'begrunnelsen ikke var et svar på forespørselen'
-          : p.iTide
-            ? 'byggherren hadde ingen innsigelse mot ' + om
-            : p.hjemmel === '34.4' && mener === 'for_sent'
-              ? 'totalentreprenøren ikke varslet før arbeidet startet'
-              : om + ' ' + FEILET_VED_VARSELET[mener];
-      const kilde = p.hjemmel === '33.6.2' ? 'forespørsel' : 'varsel';
-      const kilder = varsler.flatMap((v) => {
-        const tema = varseltema(v.om, v.utgifter);
-        const om = tema ? ', ' + tema : '';
-        if (!v.sendt || v.varsel === svar.gjelder) return om ? [om] : [];
-        if (!v.dokument) return [om + ', ' + kilde + ' av ' + norskDato(v.sendt)];
-        // Flere forespørsler eller varsler kan ha samme dato. Behold brev og punkt.
-        if (v.kilde === 'dokument' && (v.hjemmel === '32.2' || v.hjemmel === '33.4')) {
-          const dokumentpunkt = b.t.j.varselIDokument({
-            id: v.element ?? v.varsel,
-            hjemmel: v.hjemmel,
-            henvisning: { dokument: v.dokument, dato: v.sendt },
-          });
-          return [om + ', varsel i ', dokumentpunkt];
-        }
-        const punkt = p.hjemmel === '33.6.2' ? v.element : undefined;
-        return [om + ', ' + kilde + ' i ', b.brevet(v.dokument, punkt, { sendt: v.sendt })];
-      });
-      return felt([
-        ...innledning,
-        ...ledd(
-          ' om punkt ' + p.hjemmel + (poster.length ? ' for ' + liste(poster) : '') + ' (',
-          b.brevetMed(svar.gjelder),
-          ...(begrunnelser ?? []).flatMap((id) => [', begrunnelse i ', b.brevetMed(id)]),
-          ...kilder,
-          '). Der skrev byggherren at ' +
-            hva +
-            '.' +
-            unntatteFristerISvaret(unntatteFrister) +
-            (utenInnsigelse.length
-              ? ' Byggherren hadde ingen innsigelse mot varselet for ' + liste(utenInnsigelse) + '.'
-              : '')
-        ),
-      ]);
-    });
-}
 
 /**
  * BL-4, BL-27, LV-U107: etter innsigelsene mot hele kravet står det hvilke forutsetninger de neste

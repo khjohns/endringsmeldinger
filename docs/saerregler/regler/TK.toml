@@ -461,7 +461,7 @@ belegg = ["VS-U81 og VS-U119 (samlet i VS-U146)", "VS-U178"]
 tester = [
   "kjerne/tester/taustomvarselet.test.ts: avvises når det ikke sier noe om varselet etter punkt 33.4, og godtas når det gjentar innsigelsen",
   "kjerne/tester/tidligereSvarForloep.test.ts: F4 · kravet gjelder %s, ny post P2 krever et uttrykkelig standpunkt etter 34.1.2",
-  "kjerne/tester/tidligereSvarForloep.test.ts: F8 · 15. november viser byggherren til %s (MM-U50, MM-U60 punkt 7)",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F8 · 15. november omtaler bare begrunnelsen tidligere kommunikasjon (%s, VS-U180)",
 ]
 utfall = "faller"
 grunn = "VS-U146 punkt 12 og OV-U150 punkt 1: Et nytt svar erstatter det forrige. Et dokument som legges til, endrer ikke utfallet."
@@ -522,10 +522,10 @@ sted = ["kjerne/frosset/linje.ts:beslutningslinje", "kjerne/frosset/ordlyd.ts:SO
 belegg = ["VS-U81 og VS-U119 (samlet i VS-U146)", "VS-U178"]
 tester = [
   "kjerne/tester/tidligereSvarForloep.test.ts: F3 · innsigelse mot e-post A = %s, 6. oktober svarer byggherren om B",
-  "kjerne/tester/tidligereSvarForloep.test.ts: F6 · når P1 kommer tilbake, har brevet %i valgte henvisninger og samme beløp",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F6 · når P1 kommer tilbake, gjentar ikke brevet tidligere svar og beløpet er uendret",
 ]
 utfall = "faller"
-grunn = "VS-U178: En valgt henvisning gjengir hva byggherren sa da. Den er ikke et standpunkt i det nye svaret."
+grunn = "VS-U180: Byggherren omtaler tidligere svar i begrunnelsen. Omtalen avgjør ikke det nye standpunktet."
 
 [[regel]]
 id = "TK-44"
@@ -618,7 +618,7 @@ sted = [
 belegg = ["VS-U146 punkt 16", "VS-U178", "MM-U60 punkt 7"]
 tester = [
   "kjerne/tester/tidligereSvarForloep.test.ts: F3 · innsigelse mot e-post A = %s, 6. oktober svarer byggherren om B",
-  "kjerne/tester/tidligereSvarForloep.test.ts: F8 · 15. november viser byggherren til %s (MM-U50, MM-U60 punkt 7)",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F8 · 15. november omtaler bare begrunnelsen tidligere kommunikasjon (%s, VS-U180)",
 ]
 utfall = "med videre"
 endring = "Har de hatt en innsigelse før i saken etter samme bestemmelse, også mot et annet varsel eller krav, sier brevet at de ikke har noen (VS-U178)."
@@ -683,11 +683,11 @@ sted = [
 ]
 belegg = ["VS-U146 punkt 13", "VS-U178"]
 tester = [
-  "kjerne/tester/tidligereSvarForloep.test.ts: F1 · 8. oktober viser brevet til %i valgte svar om når dagene ble krevd",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F1 · brevet 6. oktober fra før VS-U178 sa ingenting om når dagene ble krevd",
   "kjerne/tester/tidligereSvarForloep.test.ts: F2 · to revisjoner samme dag skiller standpunktene kl. 9 og kl. 14",
 ]
 utfall = "faller"
-grunn = "VS-U178 erstatter den automatiske henvisningen til første innsigelse med byggherrens egne valg (TK-155)."
+grunn = "Etter VS-U178 og VS-U180 skriver byggherren selv om tidligere svar i begrunnelsen."
 dekning = "mangler"
 i_det_nye = "Tidligere standpunkt: Svaret sier ikke hvor innsigelsen først ble gitt. Modellen har bare foerstGitt på brevet"
 tema = ["flere saker", "svaret, varslene og innsigelsene"]
@@ -707,7 +707,7 @@ belegg = ["VS-U178", "LV-U84 punkt 16", "LV-U5", "VS-U179"]
 tester = [
   "kjerne/tester/tidligereSvarForloep.test.ts: F3 · innsigelse mot e-post A = %s, 6. oktober svarer byggherren om B",
   "kjerne/tester/tidligereSvarForloep.test.ts: F4 · kravet gjelder %s, ny post P2 krever et uttrykkelig standpunkt etter 34.1.2",
-  "kjerne/tester/tidligereSvarForloep.test.ts: F6 · når P1 kommer tilbake, har brevet %i valgte henvisninger og samme beløp",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F6 · når P1 kommer tilbake, gjentar ikke brevet tidligere svar og beløpet er uendret",
   "kjerne/tester/tidligereSvarForloep.test.ts: VS-U179 · etter innsigelse 5. oktober om regningsarbeid sier brevet 7. oktober uttrykkelig at byggherren ikke har noen innsigelse",
   "kjerne/tester/varselsvarv6.test.ts: tar imot to påfølgende svar uten innsigelse etter en tidligere innsigelse",
   "kjerne/tester/innsigelsesdatoene.test.ts: punkt 34.3.3: nytt standpunkt står én gang når innsigelsen er gitt både for posten og i et eget svar på varselet (%s)",
@@ -729,8 +729,8 @@ sted = [
 ]
 belegg = ["VS-U146 punkt 15", "VS-U178"]
 tester = [
-  "kjerne/tester/tidligereSvarForloep.test.ts: F5 · 34.3.3 skiller for sent for P2 fra mangler i eget svar, henvisninger = %s",
-  "kjerne/tester/tidligereSvarForloep.test.ts: F6 · når P1 kommer tilbake, har brevet %i valgte henvisninger og samme beløp",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F5 · 34.3.3 skiller for sent for P2 fra mangler i eget svar, ny innsigelse = %s",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F6 · når P1 kommer tilbake, gjentar ikke brevet tidligere svar og beløpet er uendret",
 ]
 utfall = "med videre"
 endring = "Innsigelsen gjelder alle kravpostene som bygger på varselet, når byggherren ikke sier at den bare gjelder noen av dem. Avgrensningen står i den nye innsigelsen, ikke som en gammel innsigelse som ikke gjelder (R:BR-15)."
@@ -821,8 +821,8 @@ tema = ["brevet"]
 
 [[regel]]
 id = "TK-63"
-regel = "Ved revisjon sier brevet at svaret er nytt og identifiserer brevet som rettes. Omtale av en tidligere innsigelse krever et eget valg fra byggherren."
-sted = ["kjerne/frosset/blankett.ts:svarene", "kjerne/frosset/blankett.ts:medForrigeSvar", "kjerne/frosset/blankett.ts:valgteSvar"]
+regel = "Ved revisjon sier brevet at svaret er nytt og identifiserer brevet som rettes. Byggherren omtaler selv tidligere innsigelser i begrunnelsen."
+sted = ["kjerne/frosset/blankett.ts:svarene", "kjerne/frosset/blankett.ts:medForrigeSvar"]
 belegg = ["LV-U118", "HF-U36", "LV-U73", "VS-U178", "HF-U1"]
 tester = [
   "kjerne/tester/blankettforhold.test.ts: et nytt svar viser til det forrige uten å vise automatisk til innsigelsen (VS-U178, #3168)",
@@ -831,7 +831,7 @@ tester = [
   "kjerne/tester/tidligereSvarForloep.test.ts: F2 · to revisjoner samme dag skiller standpunktene kl. 9 og kl. 14",
 ]
 utfall = "med videre"
-endring = "Revisjonen er knyttet til svaret den erstatter (HF-U1). Brevet sier at svaret er nytt (HF-U36 og LV-U73). Bare valgte henvisninger til tidligere standpunkter tas med (TK-155)."
+endring = "Revisjonen er knyttet til svaret den erstatter (HF-U1). Brevet sier at svaret er nytt (HF-U36 og LV-U73). Byggherren skriver selv om tidligere standpunkter (VS-U180)."
 dekning = "mangler"
 i_det_nye = "Forrige versjon i brevet: Et nytt svar sier ikke at det er nytt"
 tema = ["brevet"]
@@ -1996,60 +1996,6 @@ dekning = "delvis"
 i_det_nye = "Opprettelse av saken: Varselet har dato i modellen. Typen dokument mangler"
 tema = ["journalen og formatet"]
 dekker = ["M:S78"]
-
-[[regel]]
-id = "TK-155"
-regel = "Brevet viser bare til de tidligere standpunktene byggherren velger, uten å si når innsigelsen først ble gjort gjeldende. Dato, innhold og omfang følger hvert sendt svar, også når flere er sendt samme dag. For et valgt dokumentpunkt skilles det mellom dagen dokumentet ble sendt og dagen det ble lagt til."
-sted = [
-  "kjerne/frosset/blankett.ts:valgteSvar",
-  "kjerne/utledning/innsigelser.ts:kildeneTilSvaret",
-  "kjerne/utledning/innsigelser.ts:tidligereSvar",
-]
-belegg = ["VS-U178", "VS-U146 punkt 13", "LV-U118", "LV-U119", "MM-U60 punkt 7", "MM-U50"]
-tester = [
-  "kjerne/tester/svarhenvisninger.test.ts: 34.1.3 beholder varselets opprinnelige utgiftstype %s når posten gjelder %s (%s i %s)",
-  "kjerne/tester/svarhenvisninger.test.ts: henvisningen til svaret om %s beholder opprinnelig dokumentpunkt",
-  "kjerne/tester/svarhenvisninger.test.ts: valgt svar på to varsler i samme brev beholder avgrensningen til %s (VS-U178)",
-  "kjerne/tester/foresporsleroginnsigelser.test.ts: et valgt svar etter 33.6.2 identifiserer forespørselen og omtaler den ikke som et varsel",
-  "kjerne/tester/tidligereSvarForloep.test.ts: F1 · 8. oktober viser brevet til %i valgte svar om når dagene ble krevd",
-  "kjerne/tester/tidligereSvarForloep.test.ts: F2 · to revisjoner samme dag skiller standpunktene kl. 9 og kl. 14",
-  "kjerne/tester/tidligereSvarForloep.test.ts: F5 · 34.3.3 skiller for sent for P2 fra mangler i eget svar, henvisninger = %s",
-  "kjerne/tester/tidligereSvarForloep.test.ts: F6 · når P1 kommer tilbake, har brevet %i valgte henvisninger og samme beløp",
-  "kjerne/tester/tidligereSvarForloep.test.ts: F7 · begge fristvarsler følger neste krav, henvisning til 5. oktober = %s (VS-U163 punkt 2)",
-  "kjerne/tester/tidligereSvarForloep.test.ts: F8 · 15. november viser byggherren til %s (MM-U50, MM-U60 punkt 7)",
-  "kjerne/tester/foresporselen.test.ts: nytt krav og gjentatt innsigelse etter 33.6.2 gir ingen automatisk henvisning",
-  "kjerne/tester/tidligereSvarForloep.test.ts: en kopi av et svar i en annen sak kan velges som dokumentpunkt, med versjonen da brevet ble sendt",
-  "kjerne/tester/svarhenvisninger.test.ts: valgte svar på to frie varsler etter %s i samme brev skiller arbeidene",
-  "kjerne/tester/svarhenvisninger.test.ts: valgt svar om dagene beholder unntaket for Fasade da bare Overtakelse var berørt",
-  "kjerne/tester/foresporsleroginnsigelser.test.ts: valgt svar etter 33.6.2 gjelder %s av to begrunnelser",
-  "kjerne/tester/svarhenvisninger.test.ts: to frie varsler om Graving etter 34.1.3 skiller rigg fra nedsatt produktivitet i samme brev",
-  "kjerne/tester/foresporsleroginnsigelser.test.ts: valgt svar om fristen for å besvare forespørsler samme dag viser riktig brev, %s",
-  "kjerne/tester/foresporsleroginnsigelser.test.ts: valgt svar på forespørsler samme dag viser brevnummer ved felles begrunnelse, %s",
-]
-utfall = "med videre"
-endring = "Byggherren kan også vise til et innlegg eller et dokumentpunkt. En kopi av et brev i en annen sak kan velges som dokumentpunkt (VS-U146 punkt 13)."
-tema = ["flere saker", "svaret, varslene og innsigelsene", "brevet"]
-dekker = [
-  "M:F3661a",
-  "M:F3661b",
-  "M:F3661e",
-  "M:F3661f",
-  "M:F3661g",
-  "M:F3661h",
-  "M:F3661i",
-  "M:F3661w",
-  "M:F3661x",
-  "M:F3661ae",
-  "M:F3661ai",
-  "M:F3661aj",
-  "M:F3661ak",
-  "M:F3661al",
-  "M:F3661am",
-  "M:F3661an",
-  "M:F3661ao",
-  "M:F3661ap",
-  "M:F3661aq",
-]
 
 [[ikke_regel]]
 grunn = "Tekniske vern: teksten viser til noe som ikke finnes i saken, er av feil art eller står i en annen form, og det stopper skrivingen. Kommandoen har alt avvist tilfellet"

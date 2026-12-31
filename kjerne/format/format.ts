@@ -21,7 +21,6 @@ import {
   ID,
   KALENDERDAG,
   liste,
-  SVARHENVISNINGER,
   MOT_VARSLENE,
   objekt,
   TEKST,
@@ -167,7 +166,6 @@ export const STANDPUNKT: Record<Exclude<Standpunktsart, 'forhold'>, Skjema> = {
 export const FRISTSVAR = objekt(
   {
     ...sporfelt('frist'),
-    henvisninger: SVARHENVISNINGER,
     gjelder: ID,
     erstatter: ID,
     paaberopelse: ID,
@@ -184,7 +182,6 @@ export const FRISTSVAR = objekt(
 /** VS-U146 punkt 16 og MM-U79: et eget varselsvar har bare standpunktene og brevets identitet og regelversjon. */
 const vederlagssvar = {
   ...sporfelt('vederlag'),
-  henvisninger: SVARHENVISNINGER,
   gjelder: ID,
   erstatter: ID,
   paaberopelse: ID,
@@ -563,7 +560,6 @@ const BLANKETTLEDD: Skjema = {
         tekst: TEKST,
         kilde: objekt({ dokument: ID, element: ID }, ['dokument']),
         erklaering: { enum: ['fastholder', 'endrer'] },
-        svar_etter: ID,
         ...STANDPUNKTLEDD,
       },
       ['art', 'tekst', 'kilde']

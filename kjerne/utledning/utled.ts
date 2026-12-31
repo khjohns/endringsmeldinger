@@ -61,7 +61,6 @@ import {
   kravposterI,
   vederlagsvarsleneI,
 } from '../spor/vederlag/format.ts';
-import { ugyldigeSvarhenvisninger } from './innsigelser.ts';
 import {
   settDokumenteneVedSvaret,
   trukketMedKravet,
@@ -181,10 +180,7 @@ export function utledKravOmEndringsordre(lest: Domenehendelse[], regler: Regelse
     sammeKorrespondanse: samme,
   };
   const sak = { ...u, ...felles };
-  if (sak.forstaatt) {
-    if (!feil.length) settDokumenteneVedSvaret(sak);
-    feil.push(...ugyldigeSvarhenvisninger(sak));
-  }
+  if (sak.forstaatt && !feil.length) settDokumenteneVedSvaret(sak);
   return feil.length
     ? { ...ikkeForstaatt(felles.journal, regler, [...u.begrensninger, ...feil]), ...felles }
     : sak;

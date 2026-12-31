@@ -75,7 +75,7 @@ import {
   type Skjema,
   type Svarlesing,
 } from './skjema.ts';
-import { type Svarhenvisning, type Dokumentpunkt, type LagtTil, erKravspor } from '../typer.ts';
+import { type Dokumentpunkt, type LagtTil, erKravspor } from '../typer.ts';
 import type {
   SvarPaaForholdet,
   Avsnitt,
@@ -358,7 +358,6 @@ function lesForholdssvar(v: Data, dokument: string, sti: string, brev: readonly 
     dokument,
     gjelder,
     ...valg,
-    ...(v.henvisninger !== undefined && { henvisninger: v.henvisninger as Svarhenvisning[] }),
     erstatter: (v.erstatter as string | undefined) ?? null,
     paaberopelse: null,
     akseptfrist: null,
@@ -400,7 +399,6 @@ function lesSvar(v: unknown, dokument: string, sti: string, brev: readonly Dokum
     spor,
     dokument,
     gjelder: e.gjelder as string,
-    ...(e.henvisninger !== undefined && { henvisninger: e.henvisninger as Svarhenvisning[] }),
     erstatter: (e.erstatter as string | undefined) ?? null,
     paaberopelse: e.paaberopelse as string,
     akseptfrist: (e.akseptfrist as string | undefined) ?? null,

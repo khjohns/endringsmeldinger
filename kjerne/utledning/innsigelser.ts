@@ -8,7 +8,6 @@ import {
   type Kravpost,
   type Svar,
   type Standpunkt,
-  type Svarhenvisning,
 } from '../typer.ts';
 import { beggeDelene } from './bortfallet.ts';
 import { svareneTil } from './foresporsler.ts';
@@ -143,101 +142,4 @@ export function tidligereSvar(u: Utledning): TidligereSvar[] {
     tidligere.push(...iBrevet);
   }
   return tidligere;
-}
-
-export interface ValgtHenvisning extends Svarhenvisning {
-  svarId: string;
-  dato: string;
-  registrert?: string;
-  punkt?: number;
-  tidligere?: TidligereSvar;
-}
-
-/** En senere retting gjelder for neste svar, også når det allerede er lagt fram. */
-export function henvisningenErRettet(u: Utledning, valg: Svarhenvisning, foer = Infinity): boolean {
-  const rettet = u.dokumentene.find((x) => x.id === valg.hendelse)?.rettetAv;
-  return !!rettet && u.journal.some((h) => h.id === rettet && h.versjon < foer);
-}
-
-/** Samme kontroll når brevet skrives og leses. Versjonen avgrenser også to brev samme dag. */
-export function kildeneTilSvaret(
-  u: Utledning,
-  tidligere: readonly TidligereSvar[],
-  svar: Svar,
-  dato: string
-): ValgtHenvisning[] | null {
-  const kilder: ValgtHenvisning[] = [];
-  if (!svar.henvisninger) return kilder;
-  const grense = u.journal.find((h) => h.id === svar.dokument)?.versjon ?? Infinity;
-  for (const valg of svar.henvisninger) {
-    const { hendelse, element, hjemmel } = valg;
-    const h = u.journal.find((x) => x.id === hendelse);
-    if (
-      !h ||
-      h.versjon >= grense ||
-      kilder.some((k) => k.hendelse === hendelse && k.element === element && k.hjemmel === hjemmel)
-    )
-      return null;
-    if (
-      !svar.standpunkter.some(
-        (p) =>
-          (erStandpunktTilVarsel(p) || p.art === 'ikke_svar') &&
-          p.hjemmel === hjemmel &&
-          (p.art === 'ikke_svar' || !p.iTide)
-      )
-    )
-      return null;
-    const kilde = { ...valg, svarId: svar.id };
-    if (h.art === 'lagt_til') {
-      const d = h.lagtTil;
-      const nr = d.innhold.findIndex((x) => x.id === element);
-      const punkt = d.innhold[nr];
-      if (
-        !punkt ||
-        (punkt.art !== 'svar' && punkt.art !== 'annet') ||
-        punkt.avsender !== 'BH' ||
-        (punkt.spor && punkt.spor !== svar.spor) ||
-        (punkt.hjemmel && punkt.hjemmel !== hjemmel) ||
-        henvisningenErRettet(u, valg, grense) ||
-        d.sendt > dato
-      )
-        return null;
-      kilder.push({
-        ...kilde,
-        dato: d.sendt,
-        registrert: registrertDato(d),
-        punkt: d.innhold.length > 1 ? nr + 1 : undefined,
-      });
-    } else {
-      if (h.art !== 'dokument' || h.dokument.avsender !== 'BH' || registrertDato(h.dokument) > dato)
-        return null;
-      const sagt = tidligere.find(
-        (x) =>
-          x.dokument === hendelse &&
-          x.standpunkt.id === element &&
-          x.standpunkt.hjemmel === hjemmel &&
-          x.svar.spor === svar.spor
-      );
-      if (!sagt && !h.dokument.utsagn.some((x) => x.art === 'innlegg' && x.id === element))
-        return null;
-      kilder.push({ ...kilde, dato: registrertDato(h.dokument), tidligere: sagt });
-    }
-  }
-  return kilder;
-}
-
-export function ugyldigeSvarhenvisninger(u: Utledning) {
-  const feil: { hendelse: string; grunn: string }[] = [];
-  let tidligere: TidligereSvar[] | undefined;
-  for (const d of dokumenterI(u.journal))
-    for (const s of d.svar) {
-      if (!s.henvisninger) continue;
-      const valg = kildeneTilSvaret(u, (tidligere ??= tidligereSvar(u)), s, registrertDato(d));
-      if (!valg)
-        feil.push({
-          hendelse: d.id,
-          grunn: 'Ugyldig henvisning til et tidligere svar, innlegg eller dokumentpunkt.',
-        });
-    }
-  return feil;
 }

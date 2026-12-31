@@ -1614,10 +1614,10 @@ regel = "Er innsigelsen etter punkt 32.2 gjentatt i flere svar, er kilden det f�
 sted = ["kjerne/spor/forhold/tekst.ts:innsigelsenFoerSvaret"]
 belegg = ["VS-U178"]
 tester = [
-  "kjerne/tester/svarhenvisninger.test.ts: 32.2 et meddelt svar uten innsigelse kan velges uten å påvirke nytt standpunkt",
+  "kjerne/tester/svarhenvisninger.test.ts: 32.2 historikken utelater et taust valg og journalen har ikke noe henvisningsfelt",
 ]
 utfall = "faller"
-grunn = "VS-U178: Løsningen regner ikke ut når innsigelsen først ble gitt, eller om den er frafalt imellom. Byggherren velger hvilke tidligere svar brevet viser til."
+grunn = "VS-U178: Løsningen regner ikke ut når innsigelsen først ble gitt, eller om den er frafalt imellom. Byggherren omtaler selv tidligere svar i begrunnelsen (VS-U180)."
 dekning = "delvis"
 i_det_nye = "Først gitt: Brev.foerstGitt lagrer stedet. Regelen om rekken og frafallet imellom mangler."
 tema = ["brevet"]

@@ -487,7 +487,7 @@ sted = [
 ]
 belegg = ["NS 8407 punkt 33.4", "VS-U146 punkt 9 og 14", "VS-U163"]
 tester = [
-  "kjerne/tester/tidligereSvarForloep.test.ts: F7 · begge fristvarsler følger neste krav, henvisning til 5. oktober = %s (VS-U163 punkt 2)",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F7 · begge fristvarsler følger neste krav (VS-U163 punkt 2)",
 ]
 utfall = "med videre"
 endring = "Innsigelsen er samlet og gjelder om det ble varslet i tide, og ikke ett bestemt varsel. Begrunnelsen sier hvilke dager den gjelder (VS-U163 punkt 3)."
@@ -498,11 +498,11 @@ dekker = ["M:F30"]
 [[regel]]
 id = "FT-37"
 regel = "Innsigelsen etter punkt 33.6.1 gjelder alltid kravversjonen byggherren svarer på, også når de samme dagene ble krevd i et tidligere krav."
-sted = ["kjerne/spor/frist/frysing.ts:standpunkterIFristen", "kjerne/frosset/blankett.ts:valgteSvar"]
+sted = ["kjerne/spor/frist/frysing.ts:standpunkterIFristen"]
 belegg = ["VS-U88 punkt 1", "VS-U163", "VS-U178"]
 tester = [
   "kjerne/tester/svaret.test.ts",
-  "kjerne/tester/tidligereSvarForloep.test.ts: F1 · 8. oktober viser brevet til %i valgte svar om når dagene ble krevd",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F1 · brevet 6. oktober fra før VS-U178 sa ingenting om når dagene ble krevd",
 ]
 utfall = "med videre"
 endring = "Løsningen knytter ikke dagene til et varsel (VS-U163 punkt 6). Er innsigelsen også gjort mot et tidligere krav, viser brevet til den når byggherren velger det (VS-U178)."
@@ -670,7 +670,7 @@ belegg = ["VS-U119", "VS-U96 punkt 9", "VS-U88 punkt 11", "VS-U178"]
 tester = [
   "kjerne/tester/taustomvarselet.test.ts: avvises når det ikke sier noe om varselet etter punkt 33.4, og godtas når det gjentar innsigelsen",
   "kjerne/tester/taustomvarselet.test.ts: nytt krav etter punkt 33.6.1 beholder det tidligere svaret som historikk (VS-U178)",
-  "kjerne/tester/tidligereSvarForloep.test.ts: F1 · 8. oktober viser brevet til %i valgte svar om når dagene ble krevd",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F1 · brevet 6. oktober fra før VS-U178 sa ingenting om når dagene ble krevd",
 ]
 utfall = "faller"
 grunn = "OV-U150 punkt 1 og 3 og VS-U146 punkt 12: Bare et brev endrer utfallet. Dagene følger det siste svaret."
@@ -1031,7 +1031,7 @@ sted = [
 belegg = ["VS-U146 punkt 9", "NS 8407 punkt 33.4", "VS-U163"]
 tester = [
   "kjerne/tester/blankettfrist.test.ts: et tidligere varsel står i sin egen del med brevet som kilde",
-  "kjerne/tester/tidligereSvarForloep.test.ts: F7 · begge fristvarsler følger neste krav, henvisning til 5. oktober = %s (VS-U163 punkt 2)",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F7 · begge fristvarsler følger neste krav (VS-U163 punkt 2)",
 ]
 utfall = "med videre"
 endring = "Alle varslene etter punkt 33.4 som er sendt i saken, følger med, også etter trekk av kravet. Totalentreprenøren kan også vise til et varsel i et dokument eller i en annen sak (VS-U163 punkt 2)."
@@ -1560,7 +1560,7 @@ sted = ["kjerne/spor/frist/tekst.ts:vilkaarene", "kjerne/utledning/innsigelser.t
 belegg = ["VS-U146 punkt 16", "VS-U178"]
 tester = [
   "kjerne/tester/blankettfrist.test.ts",
-  "kjerne/tester/tidligereSvarForloep.test.ts: F1 · 8. oktober viser brevet til %i valgte svar om når dagene ble krevd",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F1 · brevet 6. oktober fra før VS-U178 sa ingenting om når dagene ble krevd",
 ]
 utfall = "med videre"
 dekning = "prøven"
@@ -1591,13 +1591,12 @@ sted = [
   "kjerne/spor/frist/tekst.ts:vilkaarene",
   "kjerne/spor/frist/tekst.ts:omRettidigheten",
   "kjerne/utledning/innsigelser.ts:meddeles",
-  "kjerne/frosset/blankett.ts:valgteSvar",
 ]
 belegg = ["VS-U178", "LV-U107"]
 tester = [
-  "kjerne/tester/tidligereSvarForloep.test.ts: F1 · 8. oktober viser brevet til %i valgte svar om når dagene ble krevd",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F1 · brevet 6. oktober fra før VS-U178 sa ingenting om når dagene ble krevd",
   "kjerne/tester/tidligereSvarForloep.test.ts: F2 · to revisjoner samme dag skiller standpunktene kl. 9 og kl. 14",
-  "kjerne/tester/tidligereSvarForloep.test.ts: F7 · begge fristvarsler følger neste krav, henvisning til 5. oktober = %s (VS-U163 punkt 2)",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F7 · begge fristvarsler følger neste krav (VS-U163 punkt 2)",
   "kjerne/tester/blankettfrist.test.ts: nytt svar uten innsigelse står uten forutsetning eller automatisk henvisning til forrige svar (LV-U107, BL-20, VS-U178)",
 ]
 utfall = "med videre"

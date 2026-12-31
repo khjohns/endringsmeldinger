@@ -1962,7 +1962,7 @@ tester = [
   "src/lib/components/varden/__tests__/lesing.test.ts: #2677 kontrollsak: et nytt svar uten innsigelse har ingen påberopt innsigelse (VS-U178)",
 ]
 utfall = "med videre"
-endring = "Henvisninger til tidligere svar endrer ikke hva som godtas."
+endring = "Det byggherren skriver i begrunnelsen om tidligere svar, endrer ikke hva som godtas (VS-U180)."
 dekning = "utenfor kjernen"
 
 [[regel]]

@@ -1,5 +1,7 @@
 # Prøvene i visningen og på serveren for #3661
 
+> **31.12.2026 · [VS-U180](../../plans/vedtak.md#vs-u180)** erstatter avkryssingen med vanlig tekst i begrunnelsen. Oversikten nedenfor dokumenterer den tidligere kandidaten. Se [endringene etter vedtaket](proever.md#vs-u180).
+
 [Oversikt, vedtak og telling](proever.md) · [Kjerneprøver](kjerneproever.md)
 
 Hver fil har lenke til før- og etterversjonen. Linjene gjelder starten på prøveuttrykket i disse versjonene. Navnene er hentet fra koden. En gammel vedtakshenvisning i et prøvenavn beskriver hva prøven vernet da.

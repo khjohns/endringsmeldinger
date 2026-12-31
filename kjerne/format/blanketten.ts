@@ -361,24 +361,7 @@ export function avvikIKildene(
     }
     if (kilder.length !== antall) return 'påberopelsen og brevteksten viser til ulike dokumenter';
   }
-  // VS-U178 og MM-U50. Kilden og bestemmelsen står i det låste avsnittet for
-  // hvert svar. Sammenlign begge veier, også om et valg ble slettet i journalen.
-  const antall = new Map<string, number>();
-  const ulike = 'svaret og brevteksten viser til ulike tidligere svar';
-  const kontroller = (h: Brevhenvisning, gjelder?: string) => {
-    if (h.svar_etter !== undefined) {
-      if (!gjelder || h.erklaering !== undefined) return ulike;
-      const nr = antall.get(gjelder) ?? 0;
-      const valg = d.svar.find((s) => s.id === gjelder)?.henvisninger?.[nr];
-      if (
-        !valg ||
-        valg.hjemmel !== h.svar_etter ||
-        valg.hendelse !== h.kilde.dokument ||
-        valg.element !== h.kilde.element
-      )
-        return ulike;
-      antall.set(gjelder, nr + 1);
-    }
+  for (const h of henvisningene(d.brevtekst ?? [], d.blankettramme)) {
     const kilden = tidligere(h.kilde.dokument);
     if (!kilden) return `henvisningen «${h.tekst}» viser ikke til et tidligere brev i saken`;
     const { element } = h.kilde;
@@ -389,19 +372,6 @@ export function avvikIKildene(
       (element === undefined || 'innhold' in kilden || kilden.avsender !== d.avsender)
     )
       return `henvisningen «${h.tekst}» viser ikke til et standpunkt fra parten selv`;
-    return null;
-  };
-  for (const a of d.brevtekst ?? []) {
-    for (const h of henvisningene([a])) {
-      const feil = kontroller(h, a.gjelder);
-      if (feil) return feil;
-    }
-  }
-  if (d.brevtekst && d.svar.some((s) => (s.henvisninger?.length ?? 0) !== (antall.get(s.id) ?? 0)))
-    return ulike;
-  for (const h of henvisningene([], d.blankettramme)) {
-    const feil = kontroller(h);
-    if (feil) return feil;
   }
   return null;
 }

@@ -28,7 +28,6 @@ import {
   feilI,
   ID,
   KALENDERDAG,
-  SVARHENVISNINGER,
   liste,
   objekt,
   TEKST,
@@ -48,7 +47,6 @@ import {
   type Spor,
   type Kravvarselhjemmel,
   type Dokumentpunkt,
-  type Svarhenvisning,
   type Kravpostvarsel,
   KORRESPONDANSETYPER,
   SENDEMAATER,
@@ -66,7 +64,6 @@ export interface Svarutkast {
   gjelder: string;
   regelversjon: number;
   vurderinger: Svarvurdering;
-  henvisninger?: Svarhenvisning[];
   /** Klientens utregning, som serveren regner på nytt (B-13). */
   resultat: Record<string, unknown>;
   /** Byggherrens utdypning under den låste teksten, også begrunnelsen (KA-U18, KA-U24 (opphevet av KA-U46)). Appen tolker den ikke (KA-U19). */
@@ -287,7 +284,6 @@ const SVARUTKAST = objekt(
     gjelder: ID,
     regelversjon: { type: 'integer' },
     vurderinger: { type: 'object' },
-    henvisninger: SVARHENVISNINGER,
     resultat: { type: 'object' },
     utdypning: TEKST,
     utdypninger: UTDYPNINGER,

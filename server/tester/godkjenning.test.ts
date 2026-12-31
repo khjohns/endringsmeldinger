@@ -437,19 +437,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
     );
   });
 
-  /** Et vedlegg byggherrens saksbehandler har lastet opp, ikke sendt. */
-  async function lastOpp(sakId: string): Promise<string> {
-    const { status, kropp } = await lastOppVedlegg(server.url, {
-      bruker: o.bh,
-      prosjektId: o.prosjekt.id,
-      sakId,
-      innhold: Buffer.from('%PDF-1.7\n%%EOF\n'),
-      filnavn: 'tegning.pdf',
-    });
-    expect(status).toBe(201);
-    return (kropp.vedlegg as unknown as Vedlegg).vedlegg_id;
-  }
-
   describe('saken får et nytt brev mens svaret venter', () => {
     /** Byggherrens svar på vederlagskravet på 100 000 kr, som godkjenner 60 000 kr, lagt fram. */
     async function medVederlagssvaret({
@@ -530,66 +517,6 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
           const sendt = utledJournal(await journalen(sakId), KJERNE).spor.vederlag.gjeldendeSvar!;
           expect(sendt.standpunkter.some((x) => x.art === 'rettidighet')).toBe(false);
         }
-      }
-    );
-
-    it.each([false, true])(
-      'godkjenneren ser henvisningen etter 32.2 (rettet før godkjenning %s, VS-U178, GFK-U43)',
-      async (rettes) => {
-        const { sakId, kommando } = await medAvslaget();
-        const punkt = { avsender: 'BH', art: 'svar', spor: 'forhold' };
-        const kopi = {
-          ...varselIDokument([await lastOpp(sakId)]),
-          sendt: '2026-10-02',
-          innhold: [punkt],
-        };
-        const registrert = await direkte(o.bh, sakId, 2, kopi);
-        expect(registrert.status, JSON.stringify(registrert.kropp)).toBe(201);
-        const dokument = utledJournal(await journalen(sakId), KJERNE).dokumentene[0]!;
-        const element = dokument.innhold[0]!.id;
-        const henvisninger = [{ hjemmel: '32.2', hendelse: dokument.id, element }];
-        const svar = {
-          ...kommando.svar[0]!,
-          vurderinger: { resultat: 'avslaatt', grunnlag_varslet_i_tide: false },
-          henvisninger,
-        };
-        const lagt = await leggesFram(sakId, { type: 'brev', svar: [svar] });
-        const vist = await pakken(godkjenner, lagt.sti);
-        expect(vist).toMatchObject({
-          kommando: { svar: [{ henvisninger }] },
-          kravendring: null,
-          verdi: { beloep: 0 },
-        });
-        const { brevtekst, inndeling } = vist.brev;
-        expect(brevtekst.join('\n')).toContain(
-          'Byggherren viser til byggherrens brev av 2. oktober 2026'
-        );
-        const godkjenning = await godkjenningen(lagt);
-        expect(godkjenning.brev).toMatchObject({ brevtekst, inndeling });
-        if (rettes) {
-          const rettet = await direkte(o.bh, sakId, 3, {
-            ...kopi,
-            retter: dokument.id,
-            sendt: '2026-10-03',
-            innhold: [{ ...punkt, id: element }],
-          });
-          expect(rettet.status, JSON.stringify(rettet.kropp)).toBe(201);
-          expect((await pakken(godkjenner, lagt.sti)).kravendring).toEqual({
-            spor: 'forhold',
-            varsel: false,
-            hva: 'endret',
-          });
-          expect(await godkjennDet(lagt.sti, godkjenning)).toMatchObject({
-            status: 409,
-            kropp: { error: 'KRAVET_ER_ENDRET' },
-          });
-          expect(await journalen(sakId)).toHaveLength(4);
-          return;
-        }
-        expect((await godkjennDet(lagt.sti, godkjenning)).status).toBe(201);
-        const sendt = (await journalen(sakId)).at(-1)!;
-        expect(sendt.data.svar).toMatchObject([{ henvisninger }]);
-        expect(forhaandsvistBrev(sendt)).toMatchObject({ brevtekst, inndeling });
       }
     );
 
@@ -1937,6 +1864,19 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
   describe('godkjenneren er i et annet av byggherrens team (D-7 i BF-56)', () => {
     const iAnnetTeam = <T>(arbeid: () => Promise<T>) =>
       medByttetTeam(o, godkjenner.subjekt, [o.prosjekt.bhTeam, raadgiverne], arbeid);
+
+    /** Et vedlegg byggherrens saksbehandler har lastet opp, ikke sendt. */
+    async function lastOpp(sakId: string): Promise<string> {
+      const { status, kropp } = await lastOppVedlegg(server.url, {
+        bruker: o.bh,
+        prosjektId: o.prosjekt.id,
+        sakId,
+        innhold: Buffer.from('%PDF-1.7\n%%EOF\n'),
+        filnavn: 'tegning.pdf',
+      });
+      expect(status).toBe(201);
+      return (kropp.vedlegg as unknown as Vedlegg).vedlegg_id;
+    }
 
     /** En pakke som viser til vedlegget. Kjernen godtar ikke vedlegg i et svar fra løsningen ennå. */
     async function medVedlegg() {

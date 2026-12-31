@@ -6812,7 +6812,7 @@ const MUTASJONER: Mutasjon[] = [
     mal: [
       'VS-U108: § 34.1.2 «ja» uten påberopelse før',
       'VS-U108: etter § 32.2-preklusjonen',
-      'F8 · 15. november viser byggherren til',
+      'F8 · 15. november omtaler bare begrunnelsen',
       'brevet sier uttrykkelig at byggherren ikke lenger har innsigelse etter punkt 34.3.3',
     ],
   },
@@ -8036,14 +8036,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['forespørselen fastholder innsigelsen'],
   },
   {
-    id: 'F3168g',
-    feilklasse:
-      'henvisningen til et svar godtas med riktig brev og bestemmelse, men uten riktig standpunkt (VS-U178, MM-U50)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['          x.standpunkt.id === element &&\n', '']],
-    mal: ['32.2 bare et meddelt punkt fra riktig brev kan velges og leses'],
-  },
-  {
     id: 'F3161g',
     feilklasse:
       'begrunnelsen for en innsigelse med et alternativt tall har ikke noe felt i skjemaet (BL-8)',
@@ -8229,7 +8221,7 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: [
-      'F1 · 8. oktober viser brevet til',
+      'F1 · 8. oktober gjentar brevet ingen tidligere svar',
       'punkt 33.6.1: to gjentakelser',
       'punkt 33.6.1 ved flere revisjoner og en ny kravversjon',
     ],
@@ -10838,32 +10830,6 @@ const MUTASJONER: Mutasjon[] = [
     ],
   },
   {
-    id: 'F3661a',
-    feilklasse: 'brevet viser bare til den første av flere valgte kilder (VS-U178)',
-    fil: `${K}/frosset/blankett.ts`,
-    endringer: [
-      ['.filter((x) => x.svarId === s.id)', '.filter((x) => x.svarId === s.id).slice(0, 1)'],
-    ],
-    mal: [
-      'F1 · 8. oktober viser brevet til',
-      'F5 · 34.3.3 skiller for sent for P2',
-      'F6 · når P1 kommer tilbake',
-      'F8 · 15. november viser byggherren til',
-    ],
-  },
-  {
-    id: 'F3661b',
-    feilklasse: 'to valgte svar fra samme dag slås sammen i brevet (VS-U178)',
-    fil: `${K}/frosset/blankett.ts`,
-    endringer: [
-      [
-        '.filter((x) => x.svarId === s.id)',
-        '.filter((x) => x.svarId === s.id).filter((x, i, alle) => alle.findIndex((y) => y.dato === x.dato) === i)',
-      ],
-    ],
-    mal: ['F2 · to revisjoner samme dag'],
-  },
-  {
     id: 'F3661c',
     feilklasse:
       'etter bytte fra A til B tier brevet om at byggherren ikke har innsigelse etter punkt 32.2 (VS-U178)',
@@ -10885,51 +10851,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['F4 · kravet gjelder endring'],
   },
   {
-    id: 'F3661e',
-    feilklasse: 'en valgt innsigelse om manglende varsel gjengis som for sent varsel (VS-U178)',
-    fil: `${K}/frosset/blankett.ts`,
-    endringer: [["(p.mener ?? 'for_sent')", "'for_sent'"]],
-    mal: ['F5 · 34.3.3 skiller for sent for P2'],
-  },
-  {
-    id: 'F3661f',
-    feilklasse: 'brevet utelater hvilke kravposter de valgte svarene gjaldt (VS-U178)',
-    fil: `${K}/frosset/blankett.ts`,
-    endringer: [["(poster.length ? ' for ' + liste(poster) : '')", "''"]],
-    mal: ['F5 · 34.3.3 skiller for sent for P2', 'F6 · når P1 kommer tilbake'],
-  },
-  {
-    id: 'F3661g',
-    feilklasse: 'valgte svar på tidligere krav forsvinner når kravet sendes på nytt (VS-U178)',
-    fil: `${K}/frosset/blankett.ts`,
-    endringer: [
-      [
-        '.filter((x) => x.svarId === s.id)',
-        '.filter((x) => x.svarId === s.id).filter((x) => !x.tidligere || x.tidligere.svar.gjelder === s.gjelder)',
-      ],
-    ],
-    mal: ['F1 · 8. oktober viser brevet til', 'F7 · begge fristvarsler følger neste krav'],
-  },
-  {
-    id: 'F3661h',
-    feilklasse: 'henvisningen til e-posten utelater datoen dokumentet ble lagt til (VS-U178)',
-    fil: `${K}/frosset/blankett.ts`,
-    endringer: [["x.registrert ? ', lagt til ' + norskDato(x.registrert) + '.' : '.'", "'.'"]],
-    mal: ['F8 · 15. november viser byggherren til'],
-  },
-  {
-    id: 'F3661i',
-    feilklasse: 'henvisningen bruker registreringsdagen som e-postens sendedato (VS-U178)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [
-      [
-        'dato: d.sendt,\n        registrert: registrertDato(d),',
-        'dato: registrertDato(d),\n        registrert: registrertDato(d),',
-      ],
-    ],
-    mal: ['F8 · 15. november viser byggherren til'],
-  },
-  {
     id: 'F3661j',
     feilklasse: 'ved regningsarbeid sier brevet at varselet kom i tide (VS-U179)',
     fil: `${K}/spor/vederlag/tekst.ts`,
@@ -10946,7 +10867,7 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F3661k',
-    feilklasse: 'et taust valg kan velges som et meddelt standpunkt (MM-U60 punkt 7, VS-U178)',
+    feilklasse: 'et taust valg blir vist som et meddelt standpunkt (MM-U60 punkt 7, VS-U178)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
       [
@@ -10954,107 +10875,7 @@ const MUTASJONER: Mutasjon[] = [
         "if (false && p.art !== 'ikke_svar' && p.iTide) {",
       ],
     ],
-    mal: [
-      'F8 · 15. november viser byggherren til',
-      '32.2 bare et meddelt punkt fra riktig brev kan velges og leses',
-    ],
-  },
-  {
-    id: 'F3661l',
-    feilklasse: 'leseren godtar en henvisning til et senere brev samme dag (VS-U178)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['h.versjon >= grense ||', 'h.versjon === grense ||']],
-    mal: ['32.2 bare et meddelt punkt fra riktig brev kan velges og leses'],
-  },
-  {
-    id: 'F3661m',
-    feilklasse: 'leseren godtar at svaret viser til sitt eget standpunkt (VS-U178)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['h.versjon >= grense ||', 'h.versjon > grense ||']],
-    mal: ['32.2 bare et meddelt punkt fra riktig brev kan velges og leses'],
-  },
-  {
-    id: 'F3661n',
-    feilklasse:
-      'henvisningen til totalentreprenørens krav hoppes over slik at svaret godtas (VS-U178)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [
-      [
-        'const h = u.journal.find((x) => x.id === hendelse);',
-        "const h = u.journal.find((x) => x.id === hendelse);\n    if (h?.art === 'dokument' && h.dokument.avsender === 'TE') continue;",
-      ],
-    ],
-    mal: ['32.2 bare et meddelt punkt fra riktig brev kan velges og leses'],
-  },
-  {
-    id: 'F3661o',
-    feilklasse: 'et standpunkt i et annet brev enn det valgte godtas som kilde (VS-U178)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['          x.dokument === hendelse &&\n', '']],
-    mal: ['32.2 bare et meddelt punkt fra riktig brev kan velges og leses'],
-  },
-  {
-    id: 'F3661p',
-    feilklasse: 'et ukjent dokumentpunkt erstattes med første punkt i dokumentet (VS-U178)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['d.innhold.findIndex((x) => x.id === element)', '0']],
-    mal: ['dokument før svar uten innsigelse beholder sendt dato ved gjentakelse'],
-  },
-  {
-    id: 'F3661q',
-    feilklasse: 'et annet element godtas når brevet inneholder et innlegg (VS-U178)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [["x.art === 'innlegg' && x.id === element", "x.art === 'innlegg'"]],
-    mal: ['innlegg før svar uten innsigelse beholder sendt dato ved gjentakelse'],
-  },
-  {
-    id: 'F3661r',
-    feilklasse: 'samme henvisning kan velges to ganger (VS-U178)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [
-      [
-        'kilder.some((k) => k.hendelse === hendelse && k.element === element && k.hjemmel === hjemmel)',
-        'false',
-      ],
-    ],
-    mal: ['32.2 bare et meddelt punkt fra riktig brev kan velges og leses'],
-  },
-  {
-    id: 'F3661s',
-    feilklasse: 'bare den siste valgte henvisningen lagres med svaret (VS-U178)',
-    fil: `${K}/kommandoer/skriving.ts`,
-    endringer: [
-      [
-        "    if (spor === 'forhold') continue;\n    iSporet(SKRIVING, spor).foerLagring?.(s);",
-        "    if (Array.isArray(s.henvisninger)) s.henvisninger = s.henvisninger.slice(-1);\n    if (spor === 'forhold') continue;\n    iSporet(SKRIVING, spor).foerLagring?.(s);",
-      ],
-    ],
-    mal: [
-      'tillater eldre innlegg også etter nytt svar',
-      'tillater eldre dokument også etter nytt svar',
-      'F1 · 8. oktober viser brevet til',
-    ],
-  },
-  {
-    id: 'F3661t',
-    feilklasse:
-      'leseren overser avvik mellom valget og den låste brevhenvisningen (VS-U178 og MM-U50)',
-    fil: `${K}/format/blanketten.ts`,
-    endringer: [
-      ['valg.element !== h.kilde.element', 'false'],
-      ['valg.hendelse !== h.kilde.dokument', 'false'],
-    ],
-    mal: [
-      'leseren avviser å bytte til et annet gyldig svar enn det sendte brevet viser til',
-      'leseren avviser at et lagret valg er slettet eller flyttet mens brevet er uendret',
-    ],
-  },
-  {
-    id: 'F3661u',
-    feilklasse: 'en ny henvisning godtas uten innsigelse etter bestemmelsen (VS-U178)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [["(p.art === 'ikke_svar' || !p.iTide)\n      )", 'true\n      )']],
-    mal: ['32.2 bare et meddelt punkt fra riktig brev kan velges og leses'],
+    mal: ['32.2 historikken utelater et taust valg'],
   },
   {
     id: 'F3661v',
@@ -11066,41 +10887,6 @@ const MUTASJONER: Mutasjon[] = [
     mal: [
       '34.3.3 et svar om bare A beholdes mellom to svar om A og B',
       '34.3.3 avgrensning til A er et nytt standpunkt',
-    ],
-  },
-  {
-    id: 'F3661w',
-    feilklasse: 'valgte svar uten innsigelse blir borte fra brevet (VS-U178)',
-    fil: `${K}/frosset/blankett.ts`,
-    endringer: [
-      [
-        '    .filter((x) => x.svarId === s.id)',
-        "    .filter((x) => x.svarId === s.id && (!x.tidligere || x.tidligere.standpunkt.art === 'ikke_svar' || !x.tidligere.standpunkt.iTide))",
-      ],
-    ],
-    mal: [
-      'F1 · 8. oktober viser brevet til',
-      'F2 · to revisjoner samme dag',
-      '32.2 et meddelt svar uten innsigelse kan velges',
-    ],
-  },
-  {
-    id: 'F3661x',
-    feilklasse:
-      'brevet viser automatisk til forrige svar når byggherren ikke har valgt noe (VS-U178)',
-    fil: `${K}/frosset/blankett.ts`,
-    endringer: [
-      [
-        'return b.t.saken.henvisninger',
-        "const forrige = [...b.t.saken.tidligereSvar].reverse().find((x) => x.svar.spor === s.spor);\n  if (!s.henvisninger?.length && forrige) return [felt(ledd('Byggherren viser til ', b.brevet(forrige.dokument, forrige.standpunkt.id), '.'))];\n  return b.t.saken.henvisninger",
-      ],
-    ],
-    mal: [
-      'F1 · 8. oktober viser brevet til',
-      'F4 · kravet gjelder endring',
-      'F5 · 34.3.3 skiller for sent for P2',
-      'F6 · når P1 kommer tilbake',
-      'F7 · begge fristvarsler følger neste krav',
     ],
   },
   {
@@ -11129,87 +10915,10 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['en revisjon til «ikke et svar» erstatter innsigelsen bare mot samme begrunnelse'],
   },
   {
-    id: 'F3661aa',
-    feilklasse:
-      'ved gjenlesing brukes dagens dokumentversjon slik at en senere retting gjør et sendt svar ugyldig (VS-U178, MM-U50)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [
-      [
-        'kildeneTilSvaret(u, (tidligere ??= tidligereSvar(u)), s, registrertDato(d))',
-        "kildeneTilSvaret(u, (tidligere ??= tidligereSvar(u)), { ...s, dokument: '' }, registrertDato(d))",
-      ],
-    ],
-    mal: ['32.2 beholder henvisningen ved senere retting av dokumentet'],
-  },
-  {
-    id: 'F3661ab',
-    feilklasse: 'leseren godtar en ekstra, oppdiktet dato i den lagrede henvisningen (VS-U178)',
-    fil: `${K}/format/skjema.ts`,
-    endringer: [
-      [
-        'objekt({ hendelse: ID, element: ID, hjemmel: ID }',
-        'objekt({ hendelse: ID, element: ID, hjemmel: ID, dato: ID }',
-      ],
-    ],
-    mal: ['32.2 bare et meddelt punkt fra riktig brev kan velges og leses'],
-  },
-  {
-    id: 'F3661ac',
-    feilklasse: 'ved revisjon brukes dagene fra første valgte svar på samme krav (VS-U178)',
-    fil: `${K}/utledning/utled.ts`,
-    endringer: [
-      [
-        'return kontrollerI(s.spor).utledSvar(s, krav, foer);',
-        "const nytt = kontrollerI(s.spor).utledSvar(s, krav, foer);\n          const sted = s.henvisninger?.[0];\n          const valgt = sted && foer.spor[s.spor].svar.find((x) => x.dokument === sted.hendelse);\n          return valgt && s.spor === 'frist' && valgt.gjelder === s.gjelder ? { ...nytt, utregning: valgt.utregning } : nytt;",
-      ],
-    ],
-    mal: ['F2 · to revisjoner samme dag'],
-  },
-  {
-    id: 'F3661ad',
-    feilklasse: 'det subsidiære beløpet hentes fra det valgte svaret som bare gjaldt P2 (VS-U178)',
-    fil: `${K}/utledning/utled.ts`,
-    endringer: [
-      [
-        'return kontrollerI(s.spor).utledSvar(s, krav, foer);',
-        "const nytt = kontrollerI(s.spor).utledSvar(s, krav, foer);\n          const sted = s.henvisninger?.[0];\n          const valgt = sted && foer.spor[s.spor].svar.find((x) => x.dokument === sted.hendelse);\n          return valgt && s.spor === 'vederlag' ? { ...nytt, utregning: { ...nytt.utregning, subsidiaert_godkjent_beloep: valgt.utregning.subsidiaert_godkjent_beloep } } : nytt;",
-      ],
-    ],
-    mal: ['F6 · når P1 kommer tilbake'],
-  },
-  {
-    id: 'F3661ae',
-    feilklasse:
-      'brevet påstår at en valgt henvisning viser når innsigelsen først ble gjort gjeldende (VS-U178)',
-    fil: `${K}/frosset/blankett.ts`,
-    endringer: [
-      ["'Byggherren viser til ',", "'Byggherren gjorde først innsigelsen gjeldende i ',"],
-    ],
-    mal: [
-      'F1 · 8. oktober viser brevet til',
-      'F5 · 34.3.3 skiller for sent for P2',
-      'F6 · når P1 kommer tilbake',
-      'F7 · begge fristvarsler følger neste krav',
-      'F8 · 15. november viser byggherren til',
-    ],
-  },
-  {
-    id: 'F3661af',
-    feilklasse: 'et historisk svar viser til dokumentet etter en ny retting (VS-U174, MM-U50)',
-    fil: `${K}/utledning/varslene.ts`,
-    endringer: [
-      [
-        '        kravbrev\n      ).henvisning.dokument;',
-        '        undefined\n      ).henvisning.dokument;',
-      ],
-    ],
-    mal: ['R2: svaret 5. oktober bruker e-posten som lå til grunn 4. oktober'],
-  },
-  {
     id: 'F3661ag',
     feilklasse: 'revisjonen identifiserer ikke brevet som rettes (HF-U36 punkt 5)',
     fil: `${K}/frosset/blankett.ts`,
-    endringer: [['medForrigeSvar(s.erstatter, medValg, b)', 'medValg']],
+    endringer: [['medForrigeSvar(s.erstatter, deler, b)', 'deler']],
     mal: ['F2 · to revisjoner samme dag skiller standpunktene kl. 9 og kl. 14'],
   },
   {
@@ -11224,62 +10933,6 @@ const MUTASJONER: Mutasjon[] = [
       ],
     ],
     mal: ['F1 · brevet 6. oktober fra før VS-U178'],
-  },
-  {
-    id: 'F3661ai',
-    feilklasse: 'henvisningen mister hva bare ett av to varsler i samme brev gjaldt (VS-U178)',
-    fil: `${K}/utledning/utled.ts`,
-    endringer: [['...(x.gjelder && { om: x.gjelder }),', '']],
-    mal: ['valgt svar på to varsler i samme brev beholder avgrensningen'],
-  },
-  {
-    id: 'F3661aj',
-    feilklasse: 'henvisningen kaller forespørselen etter 33.6.2 et varsel (VS-U178)',
-    fil: `${K}/frosset/blankett.ts`,
-    endringer: [
-      [
-        "const kilde = p.hjemmel === '33.6.2' ? 'forespørsel' : 'varsel';",
-        "const kilde = 'varsel';",
-      ],
-    ],
-    mal: ['et valgt svar etter 33.6.2 identifiserer forespørselen'],
-  },
-  {
-    id: 'F3661ak',
-    feilklasse: 'henvisningen mister arbeidet på det valgte frie varselet (VS-U178)',
-    fil: `${K}/utledning/utled.ts`,
-    endringer: [['...(om && { om }),', '']],
-    mal: ['valgte svar på to frie varsler etter'],
-  },
-  {
-    id: 'F3661al',
-    feilklasse: 'henvisningen skjuler hvilke frister byggherren unntok (VS-U178)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['...(unntatteFrister.length && { unntatteFrister }),', '']],
-    mal: ['valgt svar om dagene beholder unntaket for Fasade'],
-  },
-  {
-    id: 'F3661am',
-    feilklasse: 'henvisningen mister hvilke begrunnelser etter 33.6.2 byggherren avviste (VS-U178)',
-    fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['...(begrunnelser.length && { begrunnelser }),', '']],
-    mal: ['valgt svar etter 33.6.2 gjelder'],
-  },
-  {
-    id: 'F3661an',
-    feilklasse: 'utgiftstypen mangler ved to frie varsler om samme arbeid (VS-U178)',
-    fil: `${K}/utledning/utled.ts`,
-    endringer: [['...(utgifter && { utgifter }),', '']],
-    mal: ['to frie varsler om Graving etter 34.1.3'],
-  },
-  {
-    id: 'F3661ao',
-    feilklasse: 'brevnummeret er borte ved to forespørsler samme dag (VS-U178)',
-    fil: `${K}/frosset/blankett.ts`,
-    endringer: [
-      ['if (!v.dokument) return [om +', "if (p.hjemmel === '33.6.2' || !v.dokument) return [om +"],
-    ],
-    mal: ['valgt svar om fristen for å besvare forespørsler samme dag'],
   },
   {
     id: 'F3661ap',
@@ -11297,16 +10950,12 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F3661aq',
-    feilklasse:
-      'en henvisning til et tidligere svar viser bare dokumentet og mister punktnummeret (VS-U178)',
-    fil: `${K}/frosset/blankett.ts`,
-    endringer: [
-      [
-        "return [om + ', varsel i ', dokumentpunkt];",
-        "return [om + ', varsel i ', b.brevet(v.dokument, undefined, { sendt: v.sendt })];",
-      ],
+    feilklasse: 'historikken viser første punkt også for varsel nummer to i dokumentet (VS-U180)',
+    fil: `${K}/utledning/varslene.ts`,
+    endringer: [['v.punkt = punkt.nummer;', 'v.punkt = 1;']],
+    mal: [
+      '34.1.3 beholder varselets opprinnelige utgiftstype produktivitet når posten gjelder rigg_og_drift (nedsatt produktivitet i dokument)',
     ],
-    mal: ['henvisningen til svaret om forhold beholder opprinnelig dokumentpunkt'],
   },
 ];
 /** En kopi av arbeidstreet. */

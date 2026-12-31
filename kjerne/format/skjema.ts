@@ -31,10 +31,6 @@ export const objekt = (properties: Skjema, required: string[], anyOf?: Skjema[])
   ...(anyOf ? { anyOf } : {}),
 });
 
-export const SVARHENVISNINGER = liste(
-  objekt({ hendelse: ID, element: ID, hjemmel: ID }, ['hendelse', 'element', 'hjemmel'])
-);
-
 export const NOEKKELORD = new Set([
   'type',
   'enum',

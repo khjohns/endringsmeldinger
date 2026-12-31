@@ -170,7 +170,6 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   ['spor/vederlag/kommando.ts', 'kommando', 'SKRIVING_I_VEDERLAGET', ['kommandoer/skriving.ts']],
   // VS-U178 og VS-U179.
-  ['Svarutkast', 'kommando', 'henvisninger', ['kommandoer/skriving.ts:svar']],
   [
     'utledning/innsigelser.ts',
     'predikat',
@@ -194,8 +193,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'meddeles',
     ['kommandoer/nyttelast.ts:sierNoeOmVarselet', 'kommandoer/svarutkast.ts:iBrevet'],
   ],
-  ['utledning/innsigelser.ts', 'predikat', 'tidligereSvar kildeneTilSvaret', [BREVTEKST_FOR]],
-  ['format/skjema.ts', 'skjema', 'SVARHENVISNINGER', ['kommandoer/kommando.ts:?']],
+  ['utledning/innsigelser.ts', 'predikat', 'tidligereSvar', [BREVTEKST_FOR]],
   [PAAKREVDE_VARSELSVAR, 'predikat', 'besvart hjemmel', ['spor/vederlag/kommando.ts:svarsperre']],
   [PAAKREVDE_VARSELSVAR, 'predikat', 'besvart spoersmaal gjelder', [VEDERLAGSUTKASTET]],
   ['SpoersmaalIUtkastet', 'kommando', 'spoersmaal gjelder', [VEDERLAGSUTKASTET]],
@@ -1483,7 +1481,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'format/leser.ts',
     'rad',
     'registrertDato',
-    [BREVTEKST_FOR, 'kommandoer/varselendring.ts:varselEtterPaaberopelsen'],
+    ['kommandoer/varselendring.ts:varselEtterPaaberopelsen'],
   ],
   ['format/leser.ts', 'rad', 'standpunkterISvaret', [SPOERSMAAL_I_VARSELSVARET]],
   [

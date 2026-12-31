@@ -5,11 +5,9 @@
 
 import type { Lesbar } from './klasse.ts';
 
-const VALGTE_SVAR = 'frosset/blankett.ts:valgteSvar';
 const BLANKETTEN = ['format/blanketten.ts'];
 
 const AVVIK_I_KILDENE = 'format/blanketten.ts:avvikIKildene';
-const KONTROLLER_KILDEN = `${AVVIK_I_KILDENE}.kontroller`;
 const FOELGEN_AV_TAP = 'spor/frist/tekst.ts:foelgenAvTap';
 const FRISTSVARENE = 'spor/frist/tekst.ts:fristsvarene';
 const GODTAKELSEN_I_FRISTEN = 'spor/frist/tekst.ts:godtakelsenIFristen';
@@ -23,28 +21,6 @@ export const BLANKETTENE: Lesbar[] = [
     'brevtekst',
     'standpunktsfelt',
     ['utledning/innsigelser.ts:tidligereSvar'],
-  ],
-  // VS-U178.
-  ['Saken', 'relasjon', 'henvisninger', [VALGTE_SVAR]],
-  ['ValgtHenvisning', 'relasjon', 'svarId punkt tidligere', [VALGTE_SVAR]],
-  ['ValgtHenvisning', 'utsagn', 'dato registrert', [VALGTE_SVAR]],
-  ['Svarhenvisning', 'relasjon', 'hendelse element', [VALGTE_SVAR, KONTROLLER_KILDEN]],
-  ['Svarhenvisning', 'utsagn', 'hjemmel', [VALGTE_SVAR, KONTROLLER_KILDEN]],
-  ['Blankettledd', 'brevtekst', 'svar_etter', [KONTROLLER_KILDEN]],
-  ['FellesSvar', 'relasjon', 'id henvisninger', [AVVIK_I_KILDENE, KONTROLLER_KILDEN]],
-  ['TidligereSvar', 'relasjon', 'svar varsler begrunnelser', [VALGTE_SVAR]],
-  ['TidligereSvar', 'utsagn', 'standpunkt poster utenInnsigelse unntatteFrister', [VALGTE_SVAR]],
-  ['VarseletVedSvaret', 'utsagn', 'om sendt utgifter', [VALGTE_SVAR]],
-  ['VarseletVedSvaret', 'relasjon', 'element dokument kilde', [VALGTE_SVAR]],
-  ['Varselet', 'relasjon', 'varsel hjemmel', [VALGTE_SVAR]],
-  ['Tekst', 'brevtekst', 'saken', [VALGTE_SVAR]],
-  ['FellesSvar', 'relasjon', 'id gjelder', [VALGTE_SVAR]],
-  ['Standpunkt', 'utsagn', 'mener', [VALGTE_SVAR]],
-  [
-    'frosset/ordlyd.ts',
-    'brevtekst',
-    'FEILET_VED_VARSELET liste varseltema unntatteFristerISvaret',
-    [VALGTE_SVAR],
   ],
   // HF-U36 punkt 2. En revisjon skal omtales som et nytt svar.
   ['FellesSvar', 'relasjon', 'erstatter', ['frosset/blankett.ts:svarene']],
@@ -657,7 +633,6 @@ export const BLANKETTENE: Lesbar[] = [
     'brevtekst',
     'varselIDokument',
     [
-      VALGTE_SVAR,
       'spor/frist/tekst.ts:brevetMedFristvarselet',
       'spor/frist/tekst.ts:fristhenvisningstekst',
     ],

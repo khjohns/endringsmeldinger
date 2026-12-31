@@ -7,8 +7,6 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
   'Dokument.svar': {
     'kjerne/format/blanketten.ts': {
       harElementet: 2,
-      avvikIKildene: 1,
-      'avvikIKildene.kontroller': 1,
     },
     'kjerne/format/brevet.ts': { avvikITittelen: 1 },
     'kjerne/format/leser.ts': {

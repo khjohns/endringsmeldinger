@@ -1,6 +1,6 @@
 # Serveren og visningen mot vedtakene om varslene
 
-> **Merknad 31.12.2026.** For SV-21, SV-22 og SV-40 gjelder [VS-U178 og VS-U179](formatet.md#tidligere-svar-om-et-varsel). [Svarskjemaet](skjemaene-som-maa-skisseres.md) skal skille det påkrevde standpunktet fra de valgfrie henvisningene.
+> **Merknad 31.12.2026.** For SV-21, SV-22 og SV-40 gjelder [VS-U178 og VS-U179](formatet.md#tidligere-svar-om-et-varsel). [Svarskjemaet](skjemaene-som-maa-skisseres.md) skal skille det påkrevde standpunktet fra det byggherren selv skriver i begrunnelsen (VS-U180).
 
 Lest på commit d981b8d mot OV-U150, VS-U146, EO-U77, KA-U94 til KA-U96, VS-U147 og VS-U148. Prefikset er `SV`.
 

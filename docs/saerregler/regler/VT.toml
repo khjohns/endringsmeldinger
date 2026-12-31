@@ -238,7 +238,7 @@ sted = [
 belegg = ["VS-U80", "VS-U81", "VS-U119", "VS-U120", "VS-U178"]
 tester = [
   "kjerne/tester/tidligereSvarForloep.test.ts: F4 · kravet gjelder %s, ny post P2 krever et uttrykkelig standpunkt etter 34.1.2",
-  "kjerne/tester/tidligereSvarForloep.test.ts: F6 · når P1 kommer tilbake, har brevet %i valgte henvisninger og samme beløp",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F6 · når P1 kommer tilbake, gjentar ikke brevet tidligere svar og beløpet er uendret",
 ]
 utfall = "faller"
 grunn = "VS-U146 punkt 12 og OV-U150 punkt 1: Beløpene følger det siste svaret. Et dokument som legges til, endrer ikke utfallet."
@@ -1478,7 +1478,7 @@ endring = "Svaret om varselet etter punkt 34.1.2 omtaler dokumentet slik det for
 dekning = "delvis"
 i_det_nye = "Brevtekst: svaret: innsigelsen viser brevet, også når kravet selv er varselet, og det skal det ikke."
 tema = ["brevet"]
-dekker = ["M:F2737c", "M:F3209d", "M:F2766c", "M:F3646x", "M:F3646y", "M:F3661af"]
+dekker = ["M:F2737c", "M:F3209d", "M:F2766c", "M:F3646x", "M:F3646y"]
 
 [[regel]]
 id = "VT-115"
@@ -1538,7 +1538,7 @@ sted = [
 belegg = ["VS-U137 punkt 12", "VS-U146 punkt 12, 15 og 16", "VS-U178", "VS-U179"]
 tester = [
   "kjerne/tester/svarhenvisninger.test.ts: TK-57: ved bytte fra A til B og C samsvarer utkast og brev uten innsigelse (VS-U179)",
-  "kjerne/tester/tidligereSvarForloep.test.ts: F6 · når P1 kommer tilbake, har brevet %i valgte henvisninger og samme beløp",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F6 · når P1 kommer tilbake, gjentar ikke brevet tidligere svar og beløpet er uendret",
 ]
 utfall = "faller"
 grunn = "VS-U178: Brevet sier hva byggherren mener nå. Etter en tidligere innsigelse i saken etter samme bestemmelse står også «ingen innsigelse» i brevet. En avgrensning til bestemte kravposter står i den nye innsigelsen."
@@ -1565,7 +1565,7 @@ sted = [
 ]
 belegg = ["VS-U146 punkt 16 og V7", "VS-U178", "VS-U179"]
 tester = [
-  "kjerne/tester/tidligereSvarForloep.test.ts: F5 · 34.3.3 skiller for sent for P2 fra mangler i eget svar, henvisninger = %s",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F5 · 34.3.3 skiller for sent for P2 fra mangler i eget svar, ny innsigelse = %s",
   "kjerne/tester/svarhenvisninger.test.ts: 34.1.2 nytt svar på varselet uten innsigelse meddeles (VS-U178)",
   "kjerne/tester/varselsvar.test.ts: byggherren kan si at varselet etter punkt %s kom for sent, og et nytt svar meddeler uttrykkelig ingen innsigelse (punkt 32 og 33)",
 ]

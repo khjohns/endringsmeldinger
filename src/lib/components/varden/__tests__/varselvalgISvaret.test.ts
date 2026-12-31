@@ -203,3 +203,24 @@ it('skiller to svar om samme arbeid og ulike utgifter etter 34.1.3', () => {
   expect(linjer[0]).toMatch(/rigg og drift.*«Graving»/);
   expect(linjer[1]).toMatch(/nedsatt produktivitet.*«Graving»/);
 });
+
+it('historikken skiller punktene når to varsler etter 34.1.3 har samme tema', () => {
+  const s = paaberopt();
+  const d = s.send('TE', {
+    type: 'send_varsel',
+    varsler: [{ hjemmel: '34.1.3', utgifter: 'produktivitet', gjelder: 'Graving' }],
+  });
+  const [{ id }] = d.data.utsagn as [{ id: string }];
+  s.send('BH', {
+    type: 'brev',
+    svar: [svar('vederlag', id, { varslet_i_tide: false }, {}, null)],
+  });
+  const x = svarISkjemaet(s.u())[0]!;
+  const linje = (punkt: number) =>
+    SKJEMA.tidligereSvar({
+      ...x,
+      varsler: [{ ...x.varsler[0]!, kilde: 'dokument', punkt }],
+    });
+  expect(linje(1)).toContain('punkt 1');
+  expect(linje(2)).toContain('punkt 2');
+});

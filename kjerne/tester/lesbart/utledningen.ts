@@ -12,9 +12,6 @@ const SVARET_MED_ID = ['utledning/striden.ts:utsagnetStrider', 'kommandoer/nytte
 const TRUKKET_FOR_SEG = 'utledning/bortfallet.ts:falletVedEgetTrekk';
 const TIDLIGERE_SVAR = 'utledning/innsigelser.ts:tidligereSvar';
 const UTEN_INNSIGELSE_MOT_POSTEN = 'utledning/innsigelser.ts:utenInnsigelseMotPosten';
-const HENVISNINGEN_ER_RETTET = 'utledning/innsigelser.ts:henvisningenErRettet';
-const KILDENE_TIL_SVARET = 'utledning/innsigelser.ts:kildeneTilSvaret';
-const KONTROLLER_HENVISNINGENE = 'utledning/innsigelser.ts:ugyldigeSvarhenvisninger';
 
 /** Stedene som skiller et trekk av kravet i sporet fra et trekk av påberopelsen. */
 const FALT_BORT = [
@@ -267,42 +264,21 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['FellesSvar', 'relasjon', 'gjelder', [TIDLIGERE_SVAR]],
   ['Kravpost', 'utsagn', 'beskrivelse', [TIDLIGERE_SVAR]],
   ['Standpunkt', 'utsagn', 'mener', [TIDLIGERE_SVAR]],
-  ['Svarhenvisning', 'relasjon', 'hendelse', [HENVISNINGEN_ER_RETTET]],
-  ['Besvart', 'relasjon', 'henvisninger', [KRAVENDRINGEN]],
-  ['utledning/innsigelser.ts', 'predikat', 'henvisningenErRettet', [KRAVENDRINGEN]],
-  [
-    'Utledning',
-    'relasjon',
-    'journal',
-    [TIDLIGERE_SVAR, KILDENE_TIL_SVARET, KONTROLLER_HENVISNINGENE],
-  ],
-  ['TidligereSvar', 'relasjon', 'dokument svar', [KILDENE_TIL_SVARET]],
+  ['Utledning', 'relasjon', 'journal', [TIDLIGERE_SVAR]],
   [
     'TidligereSvar',
     'utsagn',
     'standpunkt',
-    [KILDENE_TIL_SVARET, 'utledning/innsigelser.ts:harHattInnsigelse'],
+    ['utledning/innsigelser.ts:harHattInnsigelse'],
   ],
-  ['Svarhenvisning', 'relasjon', 'hendelse element', [KILDENE_TIL_SVARET]],
-  ['Svarhenvisning', 'utsagn', 'hjemmel', [KILDENE_TIL_SVARET]],
-  ['FellesSvar', 'relasjon', 'henvisninger', [KILDENE_TIL_SVARET, KONTROLLER_HENVISNINGENE]],
-  ['Utledning', 'relasjon', 'journal', [HENVISNINGEN_ER_RETTET]],
-  ['format/leser.ts', 'utsagn', 'dokumenterI', [TIDLIGERE_SVAR, KONTROLLER_HENVISNINGENE]],
-  [
-    'format/leser.ts',
-    'kontekst',
-    'registrertDato',
-    [TIDLIGERE_SVAR, KILDENE_TIL_SVARET, KONTROLLER_HENVISNINGENE],
-  ],
-  ['Dokument', 'relasjon', 'id', [TIDLIGERE_SVAR, KONTROLLER_HENVISNINGENE]],
-  ['FellesSvar', 'relasjon', 'id', [TIDLIGERE_SVAR, KILDENE_TIL_SVARET]],
-  ['FellesSvar', 'utsagn', 'standpunkter', [TIDLIGERE_SVAR, KILDENE_TIL_SVARET]],
-  ['FellesSvar', 'relasjon', 'dokument', [KILDENE_TIL_SVARET]],
+  ['format/leser.ts', 'utsagn', 'dokumenterI', [TIDLIGERE_SVAR]],
+  ['format/leser.ts', 'kontekst', 'registrertDato', [TIDLIGERE_SVAR]],
+  ['Dokument', 'relasjon', 'id', [TIDLIGERE_SVAR]],
+  ['FellesSvar', 'relasjon', 'id', [TIDLIGERE_SVAR]],
+  ['FellesSvar', 'utsagn', 'standpunkter', [TIDLIGERE_SVAR]],
   ['spor/vederlag/format.ts', 'predikat', 'svaretGjelderEtVarsel', [TIDLIGERE_SVAR]],
   ['Varselet', 'relasjon', 'hjemmel post varsel', [TIDLIGERE_SVAR]],
   ['VarseletVedSvaret', 'relasjon', 'varselId', [TIDLIGERE_SVAR]],
-  ['Domenehendelse', 'utsagn', 'lagtTil', [KILDENE_TIL_SVARET]],
-  ['Utledning', 'utsagn', 'dokumentene', [HENVISNINGEN_ER_RETTET]],
   ['utledning/foresporsler.ts', 'predikat', 'svareneTil', [TIDLIGERE_SVAR]],
   ['FellesSvar', 'frosset svar', 'utregning', [TIDLIGERE_SVAR]],
   ['Fristrad', 'frosset svar', 'gjelder', [TIDLIGERE_SVAR]],
@@ -315,17 +291,6 @@ export const UTLEDNINGEN: Lesbar[] = [
     'predikat',
     'rammerFristen',
     [TIDLIGERE_SVAR, 'spor/frist/tekst.ts:foelgenAvTap', 'spor/frist/tekst.ts:vilkaarene'],
-  ],
-  ['DokumentISaken', 'relasjon', 'rettetAv', [HENVISNINGEN_ER_RETTET]],
-  ['LagtTil', 'relasjon', 'id', [HENVISNINGEN_ER_RETTET]],
-  ['LagtTil', 'utsagn', 'innhold sendt', [KILDENE_TIL_SVARET]],
-  ['Dokumentpunkt', 'relasjon', 'id avsender spor', [KILDENE_TIL_SVARET]],
-  ['Dokumentpunkt', 'utsagn', 'hjemmel art', [KILDENE_TIL_SVARET]],
-  [
-    'utledning/innsigelser.ts',
-    'predikat',
-    'ugyldigeSvarhenvisninger',
-    ['utledning/utled.ts:utledKravOmEndringsordre'],
   ],
   [
     'utledning/innsigelser.ts',
@@ -1577,6 +1542,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['LagtTil', 'relasjon', 'id', [DOKUMENTENE_VED_SVARET]],
   ['format/varselendringer.ts', 'predikat', 'varselpunkt', [DOKUMENTENE_VED_SVARET]],
   ['format/varselendringer.ts:varselpunkt', 'utsagn', 'utgifter', [DOKUMENTENE_VED_SVARET]],
+  ['format/varselendringer.ts:varselpunkt', 'predikat', 'nummer', [DOKUMENTENE_VED_SVARET]],
   ['format/varselendringer.ts', 'utsagn', 'utgifterIVarselbrev', [VARSLENE_I_SVARET]],
   ['Utledning.svar', 'relasjon', '*', [DOKUMENTENE_VED_SVARET]],
   ['Utledning.elementer', 'relasjon', '*', [DOKUMENTENE_VED_SVARET]],

@@ -21535,6 +21535,30 @@ tekst = '''
 «Byggherren gir opp innsigelsen fra 5. oktober.» Punkt 34.4 beholder sin egen regel (VS-U63).'''
 forkastet = true
 
+[[gruppe.vedtak]]
+id = "VS-U180"
+dato = 2026-12-31
+hvem = "oppdragsgiver"
+kilde = ["#3661"]
+klasse = "vedtak"
+designdel = '''
+«Vis til» setter inn en setning i begrunnelsen.'''
+sporsmal = '''
+Hvordan skal byggherren vise til et tidligere svar? Direkte beskjed fra oppdragsgiver om krav 2, 6 og 9 i #3661.'''
+valgt = "Vis til"
+svar = '''
+Oppdragsgiver 31.12, ordrett ([#3661](https://github.com/khjohns/endringsmeldinger/issues/3661#issuecomment-8265897889)): «Oppdragsgiver har valgt en enklere løsning enn vilkår 1 i VS-U178. Skjemaet viser fortsatt byggherrens tidligere svar. «Vis til» setter inn en vanlig setning i begrunnelsen, som byggherren kan endre. Ingen henvisning lagres.»'''
+forhold = [
+  { art = "endrer", vedtak = "vs-u178" },
+]
+folge = '''
+Erstatter vilkår 1 om avkryssing i VS-U178. Vilkår 2 og VS-U179 står. Ved revisjon identifiserer brevet fortsatt svaret det erstatter, uten å gjenta standpunktet (HF-U36 punkt 5). En retting av et omtalt dokument utløser ikke i seg selv ny vurdering av et framlagt svar.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Vis til"
+tekst = '''
+Skjemaet viser fortsatt byggherrens tidligere svar med dato og hva de gjaldt. «Vis til» setter inn en vanlig setning i begrunnelsen som byggherren kan endre. Bare det byggherren skriver i begrunnelsen, omtaler tidligere standpunkter. Byggherren skriver selv henvisninger til innlegg, dokumenter og andre saker, også for fristen. Løsningen lagrer og kontrollerer ingen egne henvisninger på svaret.'''
+
 [[gruppe]]
 tittel = "Endringsordre og forsering"
 etter = '''
