@@ -1100,6 +1100,7 @@ dekker = [
   "K:kjerne/kommandoer/varselendring.ts:rettingen:VARSELDATOEN_KAN_IKKE_ENDRES",
   "K:kjerne/kommandoer/varselendring.ts:kontrollerRettingen:DATOEN_ER_UENDRET",
   "M:F1309r",
+  "M:F3672e",
 ]
 
 [[regel]]

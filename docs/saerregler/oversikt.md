@@ -7,7 +7,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 |  | Rader | Gjenstår | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- |
 | **Kjernen** | 1511 | 1196 | 20 | 295 | 243 |
-| **Serveren og basen** | 481 | 217 | 246 | 18 | 76 |
+| **Serveren og basen** | 481 | 216 | 247 | 18 | 75 |
 
 ## Per del
 
@@ -23,7 +23,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 | [Endringsordren, bestridelsen, tellingen og rapporten (EB)](#eb) | 153 | 146 | 0 | 7 | 42 |
 | [Varslene, innsigelsene og stillingen i saken (UT)](#ut) | 138 | 88 | 3 | 47 | 9 |
 | [Brevet og blanketten (TK)](#tk) | 154 | 133 | 1 | 20 | 15 |
-| [Serveren: tilgang, saker, fullmakt og godkjenning (SR)](#sr) | 205 | 96 | 100 | 9 | 59 |
+| [Serveren: tilgang, saker, fullmakt og godkjenning (SR)](#sr) | 205 | 95 | 101 | 9 | 58 |
 | [Serveren: levering, Catenda og drift (SL)](#sl) | 64 | 13 | 50 | 1 | 0 |
 | [Basen: journalen, brevene og godkjenningen (D1)](#d1) | 110 | 62 | 42 | 6 | 15 |
 | [Basen: brukere, Catenda, levering og drift (D2)](#d2) | 102 | 46 | 54 | 2 | 2 |
@@ -1698,7 +1698,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SR-132 | En fil kan være på høyst 15 MB og må ikke være tom, og den må ha et filnavn. Et filnavn som er tomt etter rensing, over 200 tegn eller har tegn brevet ikke kan vise, avvises. Rensingen tar bort stien, usynlige tegn og mellomrom for mye, og bytter andre tegn med understrek. Det må være minst én bokstav eller ett tall igjen. Det rensede navnet er det som står i brevet. | gjenstår, **uten test** |  |
 | SR-133 | Programmer og skript kan ikke lastes opp, og innholdet i en PDF, et bilde, et Office-dokument eller en zip-fil må stemme med filtypen i navnet. En filtype løsningen ikke kjenner, godtas når innholdet ikke er et program. | gjenstår, **uten test** |  |
 | SR-134 | Er vedlegget levert, ligger filen bare i Catenda og kan ikke lastes ned fra løsningen. | gjenstår, **uten test** |  |
-| SR-144 | En sak er åpen til den inngår i en endringsordre, eller totalentreprenøren har trukket påberopelsen eller godtatt avslaget på forholdet. En sak uten innhold, og en kjernen ikke forstår, regnes som åpen. Bare drift ser tallet. | gjenstår, **uten test** |  |
 | SR-148 | Har kontrakten saker, kan ikke et team flyttes til den andre siden eller fjernes, og Catenda-prosjektet og biblioteket kan ikke byttes. Navnet på totalentreprenøren kan bare endres når drift bekrefter at det er samme totalentreprenør. | gjenstår, **uten test** |  |
 | SR-149 | Har kontrakten saker, kan en registrert sats for dagmulkten ikke endres, en frist kan ikke fjernes, og en frist med registrert sats kan ikke bytte type. Datoen, navnet og kontraktssummen kan rettes. | gjenstår, **uten test** |  |
 | SR-150 | Kontraktsforkortelsen kan rettes til det første brevet er sendt, og er så låst. | gjenstår, **uten test** |  |
@@ -1861,6 +1860,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SR-141 | Finnes saken alt for topicen, får topicen ingen kommentar om at saken ikke er opprettet. | bygget |  |
 | SR-142 | En topic i en inaktiv kontrakt gir ingen sak, også når kontrakten blir inaktiv under behandlingen. | bygget |  |
 | SR-143 | Saken fra en topic lagres bare av jobbkjøreren som fortsatt har oppdraget, så to servere ikke behandler den samme. | bygget |  |
+| SR-144 | En sak er åpen til den inngår i en endringsordre, eller totalentreprenøren har trukket påberopelsen eller godtatt avslaget på forholdet. En sak uten innhold, og en kjernen ikke forstår, regnes som åpen. Skjemaene, tråden og tallet drift ser, bygger på det. | bygget |  |
 | SR-145 | Drift gjør kontrakten inaktiv bare når begge parter har bekreftet det skriftlig, og aktiv igjen når en av dem ber om det. Drift ser først antallet åpne saker, svar til godkjenning og brev som ikke er levert. | bygget |  |
 | SR-146 | En kontrakt må ha minst ett team for hver part, det samme teamet kan ikke stå på begge sider, og teamene må finnes i Catenda-prosjektet. | bygget |  |
 | SR-147 | Teamene registreres bare når drift har bekreftet at alle teamene for totalentreprenøren hører til den samme totalentreprenøren. | bygget |  |

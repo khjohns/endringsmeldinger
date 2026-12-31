@@ -1998,6 +1998,7 @@ grunn = "Verken feilkode eller feilinnføring. Følger S-4 og U-9 i BF-53."
 dekning = "mangler"
 i_det_nye = "Rapport og nøkkeltall: Rapporten og nøkkeltallene er ikke med."
 tema = ["rapporten, sakslisten og visningen"]
+dekker = ["M:F3672a"]
 
 [[regel]]
 id = "EB-148"

@@ -1683,12 +1683,16 @@ dekker = ["M:S3436i"]
 
 [[regel]]
 id = "SR-144"
-regel = "En sak er åpen til den inngår i en endringsordre, eller totalentreprenøren har trukket påberopelsen eller godtatt avslaget på forholdet. En sak uten innhold, og en kjernen ikke forstår, regnes som åpen. Bare drift ser tallet."
-sted = ["kjerne/utledning/predikater.ts:sakenErAapen"]
+regel = "En sak er åpen til den inngår i en endringsordre, eller totalentreprenøren har trukket påberopelsen eller godtatt avslaget på forholdet. En sak uten innhold, og en kjernen ikke forstår, regnes som åpen. Skjemaene, tråden og tallet drift ser, bygger på det."
+sted = [
+  "kjerne/utledning/predikater.ts:sakenErAapen",
+  "kjerne/utledning/visning.ts:varLukketFoer",
+]
 belegg = ["OV-U151", "VS-U146 punkt 20", "EO-U49 punkt 12", "DL-U20"]
 utfall = "med videre"
-grunn = "Alt prøvd: SV-72 (Står). Verken feilkode eller feilinnføring i denne delen."
+grunn = "Alt prøvd: SV-72 (Står)."
 dekning = "utenfor kjernen"
+dekker = ["M:F3672g"]
 
 [[regel]]
 id = "SR-145"
@@ -1910,6 +1914,7 @@ tema = ["fristberegning"]
 id = "SR-165"
 regel = "Spørsmålet gjelder varslene kravet bygger på. Byttes et varsel, gjelder det sendte svaret det gamle varselet til byggherren svarer på nytt."
 sted = [
+  "kjerne/utledning/visning.ts:gjelderAndreVarslerEtterByttet",
   "src/lib/components/varden/varselsdatoene.ts",
   "src/lib/components/varden/Varselsvar.svelte",
   "kjerne/utledning/varselsdatoene.ts:datoeneVedVarselet",
@@ -1930,6 +1935,7 @@ tester = [
 utfall = "med videre"
 endring = "Ved en retting av dokumentet beholder den besvarte kravversjonen sin kilde (UT-36)."
 dekning = "utenfor kjernen"
+dekker = ["M:F3672h"]
 
 [[regel]]
 id = "SR-166"
