@@ -11009,6 +11009,18 @@ const MUTASJONER: Mutasjon[] = [
       'et rettet dokument med varselet etter punkt 34.4 har den rettede datoen i varslene, skjemaene og tidslinja',
     ],
   },
+  {
+    id: 'F3672e',
+    feilklasse: 'et trukket krav viser varselet fra før byttet eller rettingen (VS-U146 punkt 11)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [
+      ['for (const { vederlag } of [staar, bortfalt])', 'for (const { vederlag } of [staar])'],
+    ],
+    mal: [
+      'et trukket krav har det samme varselet som før trekket når varselet er byttet',
+      'et trukket krav har det samme varselet som før trekket når varselet er rettet',
+    ],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

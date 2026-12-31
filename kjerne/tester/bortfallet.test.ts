@@ -38,9 +38,11 @@ import {
   tilbud,
   VEDERLAG_DELVIS,
   somSvar,
+  vederlagskrav,
 } from './brevsak.ts';
 import { dagenTil } from './innsigelsesforloep.ts';
 import { medKravpostIder } from './klient.ts';
+import { dokument, paaberopt, REGNING } from './omleggingsforloep.ts';
 
 type Sak = ReturnType<typeof sak>;
 
@@ -146,6 +148,33 @@ it('trekket som gjelder sporet, er det kravet falt bort ved, også når påberop
   const paaberopelsen = trekk('forhold');
   expect(trekkene()).toEqual([vederlaget, paaberopelsen]);
 });
+
+it.each([
+  ['byttet', '2026-09-25'],
+  ['rettet', '2026-09-18'],
+] as const)(
+  'et trukket krav har det samme varselet som før trekket når varselet er %s (VS-U146 punkt 11)',
+  (endringen, dato) => {
+    const s = paaberopt();
+    const a = dokument(s, '34.4', '2026-09-20', 'Graving');
+    const b = dokument(s, '34.4', '2026-09-25', 'Graving');
+    s.send('TE', vederlagskrav([{ ...REGNING, varsler: [{ hjemmel: '34.4', ...a }] }]));
+    s.send(
+      'TE',
+      endringen === 'byttet'
+        ? { type: 'bytte_av_varsel', fra: a.varsel, til: [b] }
+        : { type: 'retting_av_varseldato', varsel: a.varsel, til: dato }
+    );
+    const varslene = () =>
+      kravposterI(slikDenVises(s.u()).spor.vederlag.gjeldendeKrav!).flatMap((p) =>
+        (p.varsler ?? []).map((v) => [v.id, v.henvisning.dato])
+      );
+    const ventet = [[endringen === 'byttet' ? b.varsel : a.varsel, dato]];
+    expect(varslene()).toEqual(ventet);
+    s.send('TE', { type: 'trekk', spor: 'vederlag' });
+    expect(varslene()).toEqual(ventet);
+  }
+);
 
 describe('den avsluttede saken (VS-U146 punkt 20)', () => {
   const enNySak =
