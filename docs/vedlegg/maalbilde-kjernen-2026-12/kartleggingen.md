@@ -1,5 +1,7 @@
 # Hva som må endres i kjernen etter vedtakene om varslene
 
+> **Merknad 31.12.2026.** Tema 8 og 15 og punkt 4 under det som må være med før første ekte sak er historiske for byggherrens innsigelser. Etter [VS-U178 og VS-U179](formatet.md#tidligere-svar-om-et-varsel) utgår beregningen av første dato og frafall. Kartleggingen av opphavet til andre utsagn i dokumenter står.
+
 25.12.2026, del 1 av [bestillingen i #3498](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8072579501). Kjernen er lest på `d981b8d`, vedtakene på `633c43e` (VS-U146, OV-U150, EO-U77, KA-U94–KA-U96, VS-U147 og VS-U148) og modellen på `40e0833`, og sjekket mot `c59effc`. Rettet 25.12 etter 59 B, 60 A og 61 A (`b984de4`), [prøven av brevene](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074012320) og [funnene fra Codex](proeving-av-codex-g3.md). Ingen kode er endret.
 
 > **Merknad 25.12:** Tema 11 og radene om vernet (FR-10 til FR-12, FR-30, FR-31, FR-40 og SV-23) er erstattet av 67 B, 68 A og 71 B: Løsningen hindrer ikke innsigelsene etter punkt 33.6.1 og 33.6.2. PR-numrene i kartleggingen er erstattet av [byggestegene](byggestegene.md). Det som gjelder for formatet, står i [formatet](formatet.md).

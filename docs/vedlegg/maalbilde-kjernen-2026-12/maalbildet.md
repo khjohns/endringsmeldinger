@@ -1,5 +1,7 @@
 # Målbildet for kjernen: grunnlaget
 
+> **31.12.2026 · [VS-U178](../../plans/vedtak.md#vs-u178) og [VS-U179](../../plans/vedtak.md#vs-u179).** I forløp 7 bestemmer det siste svaret fortsatt utfallet. Brevet må også si at byggherren ikke har noen innsigelse. Det prøver verken utfallsdelen eller [sammenligningen med modellen](proeven/README.md).
+
 26.12.2026. En vurdering, ikke et vedtak. Bygger på [kartleggingen](kartleggingen.md) og prøvene i [`proeven/`](proeven/). [Kortversjonen](kortversjon.md) er til oppdragsgiver. Hvordan det bygges, står i [byggemåten](byggemaaten.md), og rekkefølgen i [byggestegene](byggestegene.md).
 
 **Brevet får den formen vedtakene beskriver, og en liten, ny del regner ut utfallet av brevene.** Kravet viser til varslene, og svaret har innsigelsene mot hver kravpost og frist og det byggherren godkjenner. Varselet etter punkt 33.4 og 34.1.2 gjelder årsaken, så kravet viser til alle i saken ([76 D og 77 D](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088068658)). Byggherren skriver tallet for hver innsigelse på hver kravpost og frist, og løsningen setter dem bare i rekkefølge ([78 C](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089001897), [formatet](formatet.md#leddene-i-svaret)).
@@ -48,10 +50,11 @@ Forholdet er godkjent når ikke annet står. Beløpene er i tusen kroner, og all
 | Delen | Får | Gir | I dag |
 | --- | --- | --- | --- |
 | Leseren (`format/`) | Raden i journalen | Et brev eller et dokument, som to typer | Én type |
-| **Utfallsdelen (`utfall/`, ny)** | Stillingen og ett brev, eller endringsordren | Den nye stillingen: siste krav, siste svar, godtatt, godtatt før, forholdet og frafallet. Med ID-ene, så visningen finner brevet | Spredt i `gjeldende`, `bortfallet`, `utfylling`, `aksepten`, `godtattavslag` og `spor/forhold/utledning` |
-| Kontrollen før sending (`kommandoer/`) | Stillingen, varslene i saken og forespørselen | Avvisningen med feilkoden | Uendret plass |
-| Varslene i saken | Brevene og dokumentene | Varslene om årsaken, som kravet viser til, det totalentreprenøren ellers kan vise til, og det byggherren har hatt en innsigelse mot | Bytter ut valget etter dato |
-| Brevteksten (`frosset/`) | Stillingen og brevet | Teksten | Får det alt gjennom `Saken`, så grensen er god |
+| **Utfallsdelen (`utfall/`, ny)** | Stillingen og ett brev, eller endringsordren | Den nye stillingen: siste krav, siste svar, godtatt, godtatt før, forholdet og frafallet av pålegget. Med ID-ene, så visningen finner brevet | Spredt i `gjeldende`, `bortfallet`, `utfylling`, `aksepten`, `godtattavslag` og `spor/forhold/utledning` |
+| Kontrollen før sending (`kommandoer/`) | Stillingen, varslene i saken, tidligere svar og forespørselen | Avvisningen med feilkoden | Uendret plass |
+| Tidligere svar fra byggherren | Det byggherren meddelte i sendte svar i saken | Brevet, datoen, standpunktet og hva det gjaldt. Skjemaet, brevteksten og leseren bruker samme oppslag | Se [tidligere svar om et varsel](formatet.md#tidligere-svar-om-et-varsel) |
+| Varslene kravet bygger på | Kravet og tidspunktet oppslaget gjelder | Varselet, datoen, dokumentet og fila. Kravet, svaret, vedlegget og leseren bruker samme oppslag | Et sendt brev beholder sitt grunnlag når dokumentet rettes (MM-U50) |
+| Brevteksten (`frosset/`) | Stillingen, brevet og opplysningene fra de to oppslagene | Teksten | Se [#3661](https://github.com/khjohns/endringsmeldinger/issues/3661) |
 | Visningen og serveren | Stillingen, dokumentene og endringsordrene | Betegnelsene, lista og fristene | Leser `Utledning`. Felt som faller, står i [kartleggingen av dokumentene](kartlegging-4-dokumentene.md) |
 
 **Tallene i svaret** leses av kravposten og svaret, uten stillingen ([prøven](proeven/ledd.ts)). Kontrollen før sending, brevteksten, visningen og utfallsdelen bruker den samme lesingen, så byggherren ser tallene før de sender svaret.

@@ -1,5 +1,7 @@
 # Prøvingen av funnene fra Gemini om formatet (G4)
 
+> **Merknad 31.12.2026.** G4-06 og G4-13 er historiske for første dato og frafall av innsigelsen. Se [avgrensningen etter VS-U178 og VS-U179](proeven/README.md).
+
 25.12.2026. [Funnene](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8073531054) er prøvd mot vedtakene på `b7a275f`, svarene ordrett og koden på `d981b8d`. Rettingene er ført inn i [formatet](formatet.md). Appen er ikke i produksjon og har ingen reelle data.
 
 **25 funn: 17 holder, 7 holder delvis, og 1 er feil.** 21 er rettet i formatet nå. Tre gjelder noe som kan bygges senere uten to former. Gemini har rett i konklusjonen: Formatet slik det sto, uttrykte ikke alle forløpene. De fleste funnene har den samme grunnen: Varselet hadde ingen egen ID, og flere rader lot et særtilfelle stå.

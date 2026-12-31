@@ -1,5 +1,7 @@
 # Kartlegging 4: dokumentene, varslene og innsigelsen
 
+> **Merknad 31.12.2026.** I DO-28, DO-29, DO-31 og DO-50 skiller [VS-U178 og VS-U179](formatet.md#tidligere-svar-om-et-varsel) mellom hva byggherren må svare nå og hva de velger å vise til. En valgt kilde gir ikke innsigelsen en første dato.
+
 Kjernen på `d981b8d`, lest mot OV-U150, VS-U146, VS-U147, VS-U148 og EO-U77. 72 rader: 20 faller, 20 endres, 13 mangler og 19 står. Rettet 25.12 etter 59 B og [funnene fra Codex](proeving-av-codex-g3.md).
 
 - **Viktigste funn (DO-01, DO-02 og DO-03):** Et krav, et svar, en godtakelse eller et varsel som er lagt til med datoen, virker i dag som et brev. Det bærer tre mekanismer som faller helt: virkningen på oppgitt dato, rekkene utenfor rekken og «saken på dagen».

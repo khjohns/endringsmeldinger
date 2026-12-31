@@ -1,5 +1,7 @@
 # Kartlegging 2: vederlaget
 
+> **Merknad 31.12.2026.** For VE-04, VE-05, VE-15 og VE-17 gjelder [VS-U178 og VS-U179](formatet.md#tidligere-svar-om-et-varsel). En tidligere innsigelse etter samme bestemmelse i saken er nok, også mot en annen kravpost. «Ingen innsigelse» etter punkt 34.4 sier ingenting om rettidighet.
+
 Kjernen på `d981b8d` mot VS-U146 og OV-U150, 25.12.2026 (#3498 del C). Radene: 6 faller, 22 endres, 7 mangler, og 21 står. Rettet 25.12 etter 59 B og 61 A og [funnene fra Codex](proeving-av-codex-g3.md).
 
 - **Det viktigste:** Svaret regnes alt i rekkefølgen V5, V6, oppgjørsform og V7, med ett tall eller én oppgjørsform for hvert ledd. Grunnlaget er feil: Kravposten sier ikke hvilke varsler den bygger på etter punkt 34.1.2 og 34.1.3. Løsningen velger dem etter dato (VE-10).

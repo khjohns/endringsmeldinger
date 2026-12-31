@@ -1,5 +1,7 @@
 # Kjernen etter vedtakene om varslene
 
+> **31.12.2026 · [Tidligere svar om et varsel](formatet.md#tidligere-svar-om-et-varsel).** [VS-U178](../../plans/vedtak.md#vs-u178) opphever VS-U171 og VS-U176. [VS-U179](../../plans/vedtak.md#vs-u179) avklarer punkt 34.4. Les den daterte kartleggingen og prøveresultatene med [avgrensningen for prototypen](proeven/README.md) og [merknaden til Lean-bevisene](../vernet-2026-12-25/modell/README.md).
+
 Kartleggingen og utkastet til målbilde for [#3498](https://github.com/khjohns/endringsmeldinger/issues/3498) del C og D, 25.12.2026. En vurdering, ikke et vedtak. Vedtakene (VS-U146, OV-U150 og de som følger med) går foran. Kartleggingen og prøvingene er skrevet før [svarene 76 D og 77 D](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8088068658) og [78 C](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8089001897), og sier derfor fortsatt at en forespørsel og en del av dagene hører til ett varsel, og at et beløp kan deles. Målbildet, formatet, byggestegene og skissene er rettet. Appen er ikke i produksjon og har ingen reelle data.
 
 **Oppdragsgiver svarte 26.12** ([8090686451](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8090686451)): Bygg rett på `main`, med én liten, hel sak først. Force majeure (punkt 33.3) venter.

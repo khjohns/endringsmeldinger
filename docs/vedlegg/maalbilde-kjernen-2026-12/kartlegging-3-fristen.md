@@ -1,5 +1,7 @@
 # Kartlegging 3: fristen og datoene
 
+> **Merknad 31.12.2026.** For fristen gjelder også [VS-U178](formatet.md#tidligere-svar-om-et-varsel). Når antallet dager endres, kan byggherren velge å vise til et tidligere svar om dagene. Det valgte svaret gjelder fortsatt det kravet de svarte på.
+
 Kjernen på commit `d981b8d`, lest mot VS-U146, OV-U150, VS-U147, EO-U77 og KA-U96. **55 rader: 7 faller, 26 endres, 9 mangler, 13 står.** Rettet 25.12 etter 59 B og 60 A og [funnene fra Codex](proeving-av-codex-g3.md).
 
 - **Viktigst:** Vernet for dagene i svaret på forespørselen gjelder i dag hele kravet og alle senere krav. Krevde totalentreprenøren 10 dager i svaret og 14 i neste krav, kan byggherren ikke gjøre innsigelse mot de fire nye (FR-10).

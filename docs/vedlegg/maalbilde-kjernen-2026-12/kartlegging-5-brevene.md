@@ -1,5 +1,7 @@
 # Kartlegging 5: brevene
 
+> **Merknad 31.12.2026.** Etter [VS-U178 og VS-U179](formatet.md#tidligere-svar-om-et-varsel) utgår automatisk omtale av første innsigelse og frafall, blant annet i BR-11, BR-12, BR-26, BR-45, BR-56 og BR-59. Forslaget til `innsigelseneFoer` og de to første punktene om hva modellen mangler, er historiske. Se [oppslagene i målbildet](maalbildet.md#slik-henger-delene-sammen).
+
 Laget 25.12.2026 mot `d981b8d`. Fasiten er OV-U150 og VS-U146 med «Felles», V-tabellen og «Endret innhold», og KA-U94–KA-U96, VS-U147 og VS-U148.
 
 **58 rader:** 9 faller, 20 endres, 11 mangler og 18 står. Rettet 25.12 etter [prøven av brevene](https://github.com/khjohns/endringsmeldinger/issues/3498#issuecomment-8074012320) og [funnene fra Codex](proeving-av-codex-g3.md).
