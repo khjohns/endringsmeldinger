@@ -6,7 +6,11 @@
   oppdragsgiver 06.11). Kjernen lager brevet og avviser det den ikke godtar.
 -->
 <script lang="ts">
-  import { sakenErAapen, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+  import {
+    erEtterBrevet,
+    sakenErAapen,
+    type Kjernesakkontekst,
+  } from '#lib/kjernesak/kontekst.svelte.ts';
   import { korrigeringstittel } from '#kjerne/frosset/brevtittel.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
@@ -18,7 +22,8 @@
   import { datoeneForVarslene, datokontrollen } from './varselvalget';
   import { annenDatoEnn, korrigeringen, type Korrigeringsvalg } from './kommandoer';
   import { brevene, datoopplysningene } from './lesing';
-  import { FORHOLDET, KORRIGERING, OPPGITT, VARSELVALGET, dagensDato } from './tekster';
+  import { FORHOLDET, KORRIGERING, OPPGITT, VARSELVALGET } from './tekster';
+  import { iDagIOslo } from './dagen.svelte';
 
   let {
     kjernesak,
@@ -55,7 +60,7 @@
   }
 
   // Dagens dato i Oslo, som datofeltet ikke kan gå forbi (U-3).
-  const idag = dagensDato();
+  const idag = $derived(iDagIOslo());
 
   // Det som hindrer, med skjemaets ord, før brevkontrollen (U-3, MM-U32). Kjernen avviser det
   // samme med `DATOEN_ER_UENDRET` og datosperren.
@@ -64,7 +69,7 @@
       ? KORRIGERING.skrivDatoen(hva)
       : hva === opplysningen.hva && valg.dato === opplysningen.dato
         ? KORRIGERING.uendret(opplysningen)
-        : valg.dato > idag
+        : erEtterBrevet(valg.dato, idag)
           ? KORRIGERING.etterIdag
           : null
   );

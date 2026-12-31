@@ -43,6 +43,7 @@ import {
   spoersmaalIVarselsvaret,
   type Varselskjema,
 } from '#kjerne/innganger/blankett.ts';
+export { erEtterBrevet } from '#kjerne/kommandoer/nyttelast.ts';
 import { kunnskapsdatoEtterBrevet as kunnskapsdatoEtterBrevetIKjernen } from '#kjerne/kommandoer/nyttelast.ts';
 import type { Kommando, Svarutkast } from '#kjerne/kommandoer/kommando.ts';
 import type { Forholdsskjema } from '#kjerne/spor/forhold/kommando.ts';

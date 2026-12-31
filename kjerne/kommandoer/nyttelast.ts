@@ -350,6 +350,13 @@ function dagenEtter(dato: unknown, dag: string): string | null {
 }
 
 /**
+ * Datoen er etter brevets dato, så brevet avvises (`oppgittDatoEtterBrevet`). Skjemaene spør med dagens
+ * dato, og brevet får datoen det sendes.
+ */
+export const erEtterBrevet = (dato: string, brevetsDato: string): boolean =>
+  dagenEtter(dato, brevetsDato) !== null;
+
+/**
  * VS-U83 (VS-U86 punkt 12a): kunnskapsdatoen etter § 34.1.3 er ikke senere enn datoen brevet med
  * opplysningen er sendt. Andre datoer i saken sperrer ikke.
  * Eksportert slik at varslingsskjemaet leser samme predikat med datoen det sender (#2821).

@@ -11047,6 +11047,16 @@ const MUTASJONER: Mutasjon[] = [
       'byttes varselet tilbake og kravposten bygger på flere enn da byggherren svarte, sier skjemaet det samme som kjernen',
     ],
   },
+  {
+    id: 'F3672i',
+    feilklasse:
+      'skjemaet beholder dagen det ble åpnet, som den seneste datoen totalentreprenøren kan oppgi (VS-U8)',
+    fil: 'src/lib/components/varden/Korrigering.svelte',
+    endringer: [['const idag = $derived(iDagIOslo());', 'const idag = iDagIOslo();']],
+    mal: [
+      'skjemaet for datoen for pålegget godtar dagens dato når dagen har skiftet siden det ble åpnet',
+    ],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
