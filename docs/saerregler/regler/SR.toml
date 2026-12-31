@@ -736,6 +736,7 @@ utfall = "med videre"
 tester = [
   "server/tester/godkjenning.test.ts: godkjennes to svar samtidig, regnes verdien av det andre etter det første, og køen viser den",
   "server/tester/dagenestaar.test.ts: endrer ikke dagene i noen av bevis-sakene og brukerforløpene",
+  "server/tester/nySakMedDokumenter.test.ts: byggesteg 5 nr. 3: en forespørsel om dager leser og låser ikke andre saker i prosjektet",
 ]
 grunn = "At verdien må være den godkjenneren bekreftet, står i SR-69."
 dekning = "utenfor kjernen"
@@ -756,6 +757,9 @@ dekker = [
   "M:S3635g",
   "M:S3635h",
   "M:S3635i",
+  "M:S3671a",
+  "M:S3671b",
+  "M:S3671c",
   "K:server/saker.ts:skriveavvisning:MIDLERTIDIG_OPPTATT",
   "DM:koe_api.laas_godkjenningene",
   "DK:koe_api.laas_godkjenningene:51403",
