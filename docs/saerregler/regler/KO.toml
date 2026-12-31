@@ -433,8 +433,9 @@ i_det_nye = "klar_over_utgiftene bare i formen for 34.1.3 (SKJEMA)"
 id = "KO-39"
 regel = "Ett brev kan ikke ha to varsler etter den samme bestemmelsen, unntatt etter punkt 34.3.3 og 34.4."
 sted = ["kjerne/kommandoer/kommando.ts:varselfeil"]
-belegg = ["VS-U87"]
-utfall = "faller"
+belegg = ["VS-U87", "VS-U175"]
+utfall = "med videre"
+endring = "Står for varselet etter punkt 33.4: Et brev har høyst ett (VS-U175). To hindre varsles i hvert sitt brev. For punkt 34.1.2 er det ikke avgjort, og for punkt 34.1.3 faller regelen (VS-U146 punkt 8 og V6)."
 grunn = "VS-U146 punkt 8 og V2 og V6: Et varsel gjelder én ting, og flere hindre eller utgifter kan varsles hver for seg. Har bare UGYLDIG_FORM, og ingen feilinnføring."
 
 [[regel]]

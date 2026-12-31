@@ -639,9 +639,9 @@ sted = [
   "kjerne/frosset/brevdeler.ts:innsigelsenFoer",
   "kjerne/frosset/blankettdeler.ts:innsigelsen",
 ]
-belegg = ["VS-U146 punkt 13", "LV-U119"]
+belegg = ["VS-U146 punkt 13", "LV-U119", "VS-U171"]
 utfall = "med videre"
-endring = "Gjaldt den tidligere innsigelsen et annet varsel, sier brevet det (R:BR-11). Innsigelsen kan også være gitt i et innlegg eller et dokument, også i en annen sak (VS-U146 punkt 13). Er den frafalt i et brev, regnes bare det som er gitt etterpå."
+endring = "Gjaldt den tidligere innsigelsen et annet varsel, sier brevet det (R:BR-11). Innsigelsen kan også være gitt i et innlegg eller et dokument, også i en annen sak (VS-U146 punkt 13). Er den frafalt i et brev, regnes bare det som er gitt etterpå. Gjaldt innsigelsen etter punkt 33.6.1 et tidligere krav, viser alle senere brev til den første innsigelsen og sier hvilket krav den gjaldt (VS-U171)."
 grunn = "Feil i dag: gjelder den nye innsigelsen et annet varsel enn den gamle, viser brevet likevel til den gamle uten å si det."
 dekning = "mangler"
 i_det_nye = "Tidligere standpunkt: Svaret sier ikke hvor innsigelsen først ble gitt. Modellen har bare foerstGitt på brevet"
@@ -1534,8 +1534,9 @@ sted = [
   "kjerne/frosset/brevtittel.ts:tittelUtenBrevtittel",
   "kjerne/frosset/ordlyd.ts:VARSELTITTEL_I_TRAADEN",
 ]
-belegg = ["VS-U146 M5"]
+belegg = ["VS-U146 M5", "LV-U125"]
 utfall = "med videre"
+endring = "Varsler brevet om både vederlagsjustering og fristforlengelse, nevner tittelen begge (LV-U125)."
 grunn = "Tittelen er design, avgjort av oppdragsgiver 18.12 i #3092 og ikke ført som vedtak."
 dekning = "delvis"
 i_det_nye = "Titler: titlene nevner bare det første varselet"
@@ -1546,7 +1547,9 @@ dekker = ["M:F3092a", "M:F3092c"]
 id = "TK-125"
 regel = "Varselet etter punkt 34.1.2 nevnes ikke i tittelen når brevet også har et annet varsel."
 sted = ["kjerne/frosset/brevtittel.ts:tittelUtenBrevtittel"]
+belegg = ["LV-U125"]
 utfall = "med videre"
+endring = "Gjelder ikke når brevet også varsler om fristforlengelse. Da nevner tittelen både vederlagsjusteringen og fristforlengelsen (LV-U125)."
 grunn = "Særregel for tittelen, avgjort av oppdragsgiver 18.12 i #3092 som design og ikke ført som vedtak."
 dekning = "mangler"
 i_det_nye = "Titler: titlene tar det første varselet, også når det er etter punkt 34.1.2"
@@ -1764,9 +1767,9 @@ dekker = ["M:F2529x"]
 id = "TK-143"
 regel = "Er vederlagskravet trukket eller falt bort, kan totalentreprenøren sende det på nytt, og skjemaet spør om posten bygger på varselet som alt er i saken, som første gang."
 sted = ["src/lib/kjernesak/vederlagskrav.ts"]
-belegg = ["VS-U146 punkt 9 og 20, og M2"]
+belegg = ["VS-U146 punkt 9 og 20, og M2", "VS-U173"]
 utfall = "med videre"
-endring = "Hver kravpost sier hvilke varsler den bygger på, og totalentreprenøren velger mellom et tidligere varsel og kravet selv, eller begge (VS-U146 punkt 9). Er påberopelsen trukket eller avslaget på forholdet godtatt, er saken avsluttet, og kravet må sendes i en ny sak (punkt 20)."
+endring = "Hver kravpost sier hvilke varsler den bygger på, og totalentreprenøren velger mellom et tidligere varsel og kravet selv, eller begge (VS-U146 punkt 9). Er påberopelsen trukket eller avslaget på forholdet godtatt, er saken avsluttet, og kravet må sendes i en ny sak (punkt 20). Etter punkt 34.1.2 viser det nye kravet til varslene i saken, også til et trukket krav som selv var varselet (VS-U164 og VS-U173)."
 dekning = "modellen"
 i_det_nye = "maaVelge, varsleneKanStemme og erStengt. Prøven har valget for vederlaget (DETTE_BREVET)"
 dekker = ["M:F3324x"]

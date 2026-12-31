@@ -256,7 +256,8 @@
     "LV-U76",
     "LV-U77",
     "VS-U109",
-    "VS-U110"
+    "VS-U110",
+    "VS-U171"
   ],
   "venter_paa": [
     "#1427"
@@ -358,6 +359,11 @@
       "dato": "2026-12-07",
       "forhold": "#2733, VS-U109, VS-U110",
       "hva": "Steg 8 og svaret på varselet etter punkt 33.4 som står alene: svaret som bare sier at varselet kom i tide, uten en påberopelse å gi opp, kan ikke sendes."
+    },
+    {
+      "dato": "2026-12-31",
+      "forhold": "VS-U171, #3649",
+      "hva": "D-5 sier når innsigelsen etter punkt 33.6.1 først ble gitt."
     }
   ]
 }

@@ -6,7 +6,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 
 |  | Rader | Gjenstår | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- |
-| **Kjernen** | 1497 | 1205 | 1 | 291 | 292 |
+| **Kjernen** | 1497 | 1206 | 1 | 290 | 293 |
 | **Serveren og basen** | 478 | 222 | 241 | 15 | 81 |
 
 ## Per del
@@ -17,7 +17,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 | [Vederlaget: kravet, svaret og utregningen (VK)](#vk) | 123 | 103 | 0 | 20 | 26 |
 | [Vederlaget: det som fryses, leses og står i brevet (VT)](#vt) | 140 | 119 | 0 | 21 | 38 |
 | [Fristen (FT)](#ft) | 125 | 101 | 0 | 24 | 11 |
-| [Hva partene kan sende (KO)](#ko) | 186 | 128 | 0 | 58 | 58 |
+| [Hva partene kan sende (KO)](#ko) | 186 | 129 | 0 | 57 | 59 |
 | [Skrivingen og kontrollen av den lagrede saken (SK)](#sk) | 187 | 138 | 0 | 49 | 25 |
 | [Formatet, leseren og hendelsestypene (LF)](#lf) | 154 | 135 | 0 | 19 | 36 |
 | [Endringsordren, bestridelsen, tellingen og rapporten (EB)](#eb) | 153 | 146 | 0 | 7 | 43 |
@@ -663,6 +663,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | KO-24 | Totalentreprenøren kan trekke et krav som står, også når byggherren har svart, svaret er godtatt eller en forseringssak viser til avslaget. | gjenstår, **uten test** |  |
 | KO-28 | Er vederlagskravet sendt, kan et varsel etter punkt 34.1.2 ikke sendes fra løsningen. | gjenstår, **uten test** |  |
 | KO-34 | Varselet etter punkt 32.2 kan ikke sendes som et eget varsel fra løsningen. Der er påberopelsen varselet. | gjenstår, **uten test** |  |
+| KO-39 | Ett brev kan ikke ha to varsler etter den samme bestemmelsen, unntatt etter punkt 34.3.3 og 34.4. | gjenstår, **uten test** |  |
 | KO-42 | Totalentreprenørens begrunnelse for at dagene ikke kan beregnes, må gjelde en forespørsel etter punkt 33.6.2 fra byggherren. | gjenstår, **uten test** |  |
 | KO-43 | Forespørselen etter punkt 33.6.2 oppgir ikke hvilket varsel den gjelder, og krever bare at påberopelsen er sendt. | gjenstår, **uten test** |  |
 | KO-44 | Begrunnelsen for at dagene ikke kan beregnes, må ha en tekst. | gjenstår, **uten test** |  |
@@ -787,7 +788,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | KO-32 | Et varsel etter punkt 33.4, 34.1.2 eller 34.1.3 sendt utenfor løsningen kan legges til med virkning også når kravet om frist eller vederlag er sendt, så lenge saken ikke har et eget varsel etter bestemmelsen. At kravet selv regnes som varselet, hindrer det ikke. | faller | OV-U150 punkt 1: Det legges til som et dokument. Totalentreprenøren viser til det i et krav eller et kort brev. |
 | KO-35 | Et varsel etter punkt 32.2 sendt utenfor løsningen kan legges til med virkning etter at påberopelsen er sendt. | faller | Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). Påberopelsen viser til dokumentet. Se FO-06. Verken feilkode eller feilinnføring. |
 | KO-37 | Et varsel etter en annen bestemmelse enn 34.3.3 og 34.4 kan ikke ha en beskrivelse av hva det gjelder. | faller | VS-U146 punkt 8: Hvert varsel fra løsningen sier hva det gjelder. Har bare UGYLDIG_FORM, og ingen feilinnføring. |
-| KO-39 | Ett brev kan ikke ha to varsler etter den samme bestemmelsen, unntatt etter punkt 34.3.3 og 34.4. | faller | VS-U146 punkt 8 og V2 og V6: Et varsel gjelder én ting, og flere hindre eller utgifter kan varsles hver for seg. Har bare UGYLDIG_FORM, og ingen feilinnføring. |
 | KO-51 | Et svar sendt utenfor løsningen kan legges til på et eldre krav, når kravet gjaldt den dagen svaret ble sendt. Dagen et krav ble erstattet, kan både det gamle og det nye besvares. | faller | Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). Brevet svarer på det siste kravet, og sier hvilket eldre krav dokumentet svarte på (punkt 3). |
 | KO-52 | Et svar lagt til regnes mot påberopelsen slik den sto dagen svaret ble sendt. | faller | Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). |
 | KO-53 | Et svar på vederlag eller frist som er lagt til, avvises når påberopelsen ikke var sendt den dagen. | faller | Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). At påberopelsen må være sendt før et krav kan besvares, følger av radene om kravene. |

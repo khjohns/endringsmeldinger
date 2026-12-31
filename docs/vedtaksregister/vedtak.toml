@@ -21233,6 +21233,168 @@ anbefalt = true
 tekst = '''
 Et dokument med varsel etter punkt 32.2 ligger alt i saken. Må den første påberopelsen si om den bygger på det eller selv er varselet? Ja. Ellers kan innsigelsen gjelde feil dato uten at noen har valgt det. For kravene gjelder det alt (VS-U146 punkt 9)'''
 
+[[gruppe.vedtak]]
+id = "VS-U171"
+dato = 2026-12-31
+hvem = "oppdragsgiver"
+kilde = ["#3649"]
+klasse = "vedtak"
+designdel = '''
+Den konkrete ordlyden i henvisningen.'''
+sporsmal = '''
+Spørsmål 1 i [#3649](https://github.com/khjohns/endringsmeldinger/issues/3649), «Innsigelse mot dagene når kravet kommer i ny versjon (punkt 33.6.1)», stilt med spørsmålsverktøyet 31.12 med kortere tekst. Teksten i issuet, ordrett:
+
+Totalentreprenøren krever 10 dager 3. oktober. Byggherren skriver 4. oktober at antallet dager kom for sent. Totalentreprenøren sender en ny versjon 5. oktober. Byggherren gjentar innsigelsen 6. oktober. Hva skal brevet si om når den først ble gitt?
+
+- I dag viser brevet 6. oktober til 4. oktober, og et nytt svar 7. oktober viser til 6. oktober.
+
+Følgespørsmål: Svarer byggherren 6. oktober at de nye dagene kom i tide, sier brevet i dag at de «gir opp» innsigelsen fra 4. oktober. Anbefalt: Brevet sier det ikke, fordi den gjaldt et annet krav (punkt 12).'''
+valgt = "Vis til den første"
+svar = '''
+Oppdragsgiver 31.12, ordrett: «Vis til den første (Recommended)» ([8248282971](https://github.com/khjohns/endringsmeldinger/issues/3649#issuecomment-8248282971)). Alternativ A i issuet.'''
+forhold = [
+  { art = "presiserer", vedtak = "vs-u146" },
+  { art = "presiserer", vedtak = "lv-u119" },
+]
+folge = '''
+Presiserer VS-U146 punkt 12 og 13 for innsigelsen etter punkt 33.6.1 når kravet er kommet i ny versjon. **Lesning, og ikke oppdragsgivers ord ([8248282971](https://github.com/khjohns/endringsmeldinger/issues/3649#issuecomment-8248282971)):** Svaret gjelder også anbefalingen i følgespørsmålet. Svarer byggherren at de nye dagene kom i tide, sier brevet ikke at den første innsigelsen er gitt opp. Bygges i #3646.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Vis til den første"
+anbefalt = true
+tekst = '''
+Totalentreprenøren krever 10 dager 3. oktober. Byggherren skriver 4. oktober at antallet dager kom for sent. Totalentreprenøren sender en ny versjon 5. oktober. Byggherren gjentar innsigelsen 6. oktober. Hva skal brevet si om når den først ble gitt? «jf. innsigelsen i brev 3 av 4. oktober, som gjaldt kravet i brev 2». Det samme i alle senere svar. Følger VS-U146 punkt 13. Byggherren får vist at de sa fra tidlig, og totalentreprenøren ser at det gjaldt et annet krav.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Hver versjon er et nytt varsel om dagene, så innsigelsen har bare datoen 6. oktober. Da taper byggherren opplysningen om at de sa fra 4. oktober.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U172"
+dato = 2026-12-31
+hvem = "oppdragsgiver"
+kilde = ["#3649"]
+klasse = "beslutning"
+bindende_i = ["vs-u88", "vs-u146"]
+sporsmal = '''
+Spørsmål 2 i [#3649](https://github.com/khjohns/endringsmeldinger/issues/3649), «Svar bare på begrunnelsen etter punkt 33.6.2», stilt med spørsmålsverktøyet 31.12 med kortere tekst. Teksten i issuet, ordrett:
+
+Totalentreprenøren krever 20 dager 4. oktober. Byggherren ber 5. oktober om dagene for et nytt hinder. Totalentreprenøren begrunner 6. oktober hvorfor de ikke kan beregnes ennå. Kan byggherren svare på begrunnelsen alene?
+
+- **A (anbefalt):** Ja, når begrunnelsen er sendt etter kravet. Svaret og en eventuell enighet om de 20 dagene røres ikke. Kravet 4. oktober kan ikke bygge på en begrunnelse fra 6. oktober, og VS-U163 punkt 4 åpnet for å be om dagene også etter et krav.
+- **B:** Nei, som i dag. Byggherren må skrive et innlegg eller svare på nytt på hele kravet. Er 10 dager alt godtatt, må totalentreprenøren da godta på nytt. Raden om VS-U88 punkt 8 («før et krav med dager er sendt») taler for dette. Raden er eldre enn VS-U163.
+- Punkt 33.7 gir svarfrist bare for krav med antall dager. Punkt 5 tredje ledd krever likevel at byggherren sier skriftlig fra uten ugrunnet opphold når de mener svaret kom for sent.'''
+valgt = "Den enkleste løsningen velges, feks fritekst innlegg"
+svar = '''
+Oppdragsgiver 31.12, ordrett: «Den enkleste løsningen velges, feks fritekst innlegg» ([8248282971](https://github.com/khjohns/endringsmeldinger/issues/3649#issuecomment-8248282971)). Svaret er oppdragsgivers egne ord og ikke et av alternativene i spørsmålet.'''
+forhold = [
+  { art = "presiserer", vedtak = "vs-u88" },
+  { art = "presiserer", vedtak = "vs-u163" },
+]
+folge = '''
+**Lesning, og ikke oppdragsgivers ord ([8248282971](https://github.com/khjohns/endringsmeldinger/issues/3649#issuecomment-8248282971)):** Svaret er lest som alternativ B. Sperren for eget svar etter punkt 33.6.2 står som i dag. Byggherren skriver et innlegg, eller tar innsigelsen med i svaret på kravet. Raden om VS-U88 punkt 8 under «Endret innhold» i VS-U146 («før et krav med dager er sendt») står, og gjelder også når begrunnelsen kommer etter kravet, så lenge kravet står (VS-U146 punkt 16). Forespørselen etter VS-U163 punkt 4 kan fortsatt sendes etter et krav.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Den enkleste løsningen velges, feks fritekst innlegg"
+tekst = '''
+Totalentreprenøren krever 20 dager 4. oktober. Byggherren ber 5. oktober om dagene for et nytt hinder. Totalentreprenøren begrunner 6. oktober hvorfor de ikke kan beregnes ennå. Kan byggherren svare på begrunnelsen alene? Den enkleste løsningen velges, feks fritekst innlegg'''
+
+[[gruppe.vedtak]]
+id = "VS-U173"
+dato = 2026-12-31
+hvem = "oppdragsgiver"
+kilde = ["#3649"]
+klasse = "vedtak"
+sporsmal = '''
+Spørsmål 3 i [#3649](https://github.com/khjohns/endringsmeldinger/issues/3649), «Varselet i et vederlagskrav som er trukket (punkt 34.1.2)», stilt med spørsmålsverktøyet 31.12 med kortere tekst. Teksten i issuet, ordrett:
+
+Totalentreprenøren sender 3. oktober et vederlagskrav som også er varselet. De trekker det 4. oktober, sender et varsel for seg 5. oktober og et nytt krav 6. oktober. Hvilke varsler bygger det nye kravet på?'''
+valgt = "Både 3. og 5. oktober"
+svar = '''
+Oppdragsgiver 31.12, ordrett: «Både 3. og 5. oktober (Recommended)» ([8248282971](https://github.com/khjohns/endringsmeldinger/issues/3649#issuecomment-8248282971)). Alternativ A i issuet.'''
+forhold = [
+  { art = "presiserer", vedtak = "vs-u164" },
+]
+folge = '''
+Presiserer VS-U164, som lar VS-U163 punkt 2 gjelde for varselet etter punkt 34.1.2. Bygges i #3647.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Både 3. og 5. oktober"
+anbefalt = true
+tekst = '''
+Totalentreprenøren sender 3. oktober et vederlagskrav som også er varselet. De trekker det 4. oktober, sender et varsel for seg 5. oktober og et nytt krav 6. oktober. Hvilke varsler bygger det nye kravet på? Både 3. og 5. oktober. Slik er det for fristen i dag, og VS-U164 sier at det samme gjelder vederlaget.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Bare 5. oktober, som i dag. Totalentreprenøren må selv vise til brevet 3. oktober. Gjør de ikke det, regnes varselet to dager senere. Uten varselet 5. oktober ville det nye kravet selv vært varselet, altså 6. oktober.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U174"
+dato = 2026-12-31
+hvem = "oppdragsgiver"
+kilde = ["#3649"]
+klasse = "beslutning"
+bindende_i = ["ov-u150"]
+sporsmal = '''
+Spørsmål 4 i [#3649](https://github.com/khjohns/endringsmeldinger/issues/3649), «Hvilken fil følger med etter en retting?», stilt med spørsmålsverktøyet 31.12 med kortere tekst. Teksten i issuet, ordrett:
+
+Totalentreprenøren la til feil fil for et varsel, sendte krav 1 og rettet så dokumentet med riktig fil. I krav 2 legger løsningen ved den feile fila og skriver «Brevet er vedlagt».'''
+valgt = "Den rettede fila"
+svar = '''
+Oppdragsgiver 31.12, ordrett: «Den rettede fila (Recommended)» ([8248282971](https://github.com/khjohns/endringsmeldinger/issues/3649#issuecomment-8248282971)). Alternativ A i issuet.'''
+forhold = [
+  { art = "presiserer", vedtak = "ov-u150" },
+]
+folge = '''
+Presiserer OV-U150 punkt 2 og 3. Bygges i #3647.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Den rettede fila"
+anbefalt = true
+tekst = '''
+Totalentreprenøren la til feil fil for et varsel, sendte krav 1 og rettet så dokumentet med riktig fil. Et nytt krav bruker den rettede fila. Datoen og varselet er de samme, og krav 1 endres ikke.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Fila fra krav 1 følger med til totalentreprenøren viser til et annet varsel, og skjemaet sier det tydelig.'''
+forkastet = true
+
+[[gruppe.vedtak]]
+id = "VS-U175"
+dato = 2026-12-31
+hvem = "oppdragsgiver"
+kilde = ["#3649"]
+klasse = "beslutning"
+bindende_i = ["vs-u146", "vs-u163"]
+sporsmal = '''
+Spørsmål 6 i [#3649](https://github.com/khjohns/endringsmeldinger/issues/3649), «To varsler etter punkt 33.4 i samme brev», stilt med spørsmålsverktøyet 31.12 med kortere tekst. Teksten i issuet, ordrett:
+
+5. oktober vil totalentreprenøren varsle både flom i byggegropa og en sen tegning. I dag må det være to brev.'''
+valgt = "Ett varsel per brev"
+svar = '''
+Oppdragsgiver 31.12, ordrett: «Ett varsel per brev (Recommended)» ([8248298248](https://github.com/khjohns/endringsmeldinger/issues/3649#issuecomment-8248298248)). Alternativ B i issuet, som var merket «anbefalt nå».'''
+forhold = [
+  { art = "presiserer", vedtak = "vs-u127" },
+]
+folge = '''
+Presiserer VS-U127, som gjelder krav, oppdaterte krav og varsler i samme brev. VS-U146 punkt 8 er ikke endret. Spørsmålet gjaldt to varsler, og ikke et fristkrav som selv er varselet, sammen med et varsel om noe annet.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Ett varsel per brev"
+anbefalt = true
+tekst = '''
+5. oktober vil totalentreprenøren varsle både flom i byggegropa og en sen tegning. Behold ett varsel etter punkt 33.4 per brev. Datoen blir den samme, så ingen av partene taper noe.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Tillat begge i ett brev. VS-U146 punkt 8 sier at ett brev om to ting er to varsler.'''
+
 [[gruppe]]
 tittel = "Endringsordre og forsering"
 etter = '''
@@ -50906,6 +51068,38 @@ navn = "Ja"
 anbefalt = true
 tekst = '''
 Skal godtakelsesbrevet si «Kravet er tapt» i stedet for «Godtatt: 0 kr» når kravet er tapt og byggherren ikke har oppgitt noe tall? Ja, som i svarbrevet'''
+
+[[gruppe.vedtak]]
+id = "LV-U125"
+dato = 2026-12-31
+hvem = "oppdragsgiver"
+kilde = ["#3649"]
+klasse = "design"
+flyttet_til = "BF-55.md#u-19"
+sporsmal = '''
+Spørsmål 5 i [#3649](https://github.com/khjohns/endringsmeldinger/issues/3649), «Overskriften når ett brev varsler om både vederlag og frist», stilt med spørsmålsverktøyet 31.12 med kortere tekst. Teksten i issuet, ordrett:
+
+I dag: «Varsel om fristforlengelse i sak KOE-17». Vederlaget nevnes ikke. Valget ble tatt i #3092 før VS-U127 tillot felles brev.'''
+valgt = "Nevn begge"
+svar = '''
+Oppdragsgiver 31.12, ordrett: «Nevn begge (Recommended)» ([8248298248](https://github.com/khjohns/endringsmeldinger/issues/3649#issuecomment-8248298248)). Alternativ A i issuet, der spørsmålet er merket «utforming».'''
+forhold = [
+  { art = "bygger på", vedtak = "vs-u127" },
+]
+folge = '''
+Endrer valget 18.12 i #3092 for et brev som varsler om både vederlagsjustering og fristforlengelse. Bygges i #3646.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "Nevn begge"
+anbefalt = true
+tekst = '''
+Overskriften når ett brev varsler om både vederlag og frist: «Varsel om vederlagsjustering og fristforlengelse i sak KOE-17».'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+tekst = '''
+Som i dag.'''
+forkastet = true
 
 [[gruppe.vedtak]]
 id = "GR-U46"
