@@ -75,7 +75,7 @@ import {
   type Skjema,
   type Svarlesing,
 } from './skjema.ts';
-import { type FoerstGitt, type Dokumentpunkt, type LagtTil, erKravspor } from '../typer.ts';
+import { type Svarhenvisning, type Dokumentpunkt, type LagtTil, erKravspor } from '../typer.ts';
 import type {
   SvarPaaForholdet,
   Avsnitt,
@@ -248,7 +248,6 @@ export function standpunkterISvaret(spor: Kravspor, svar: Data, sti = '$.svar'):
         iTide: !('mener' in v),
         ...('mener' in v ? { mener: v.mener as MenerOmVarselet } : {}),
         ...varsleneIInnsigelsen(v, stedet),
-        ...('foerst_gitt' in v ? { foerstGitt: v.foerst_gitt as FoerstGitt[] } : {}),
       };
     }
     const e = element(v, STANDPUNKT, 'art', stedet);
@@ -268,8 +267,6 @@ export function standpunkterISvaret(spor: Kravspor, svar: Data, sti = '$.svar'):
     const id = e.id as string;
     switch (art) {
       case 'rettidighet': {
-        if ('foerst_gitt' in e && (spor === 'frist' || e.i_tide))
-          throw new Uforstaatt(`${stedet}: henvisningen gjelder ingen innsigelse`);
         if (e.hjemmel !== HJEMMEL[spor] && !lesing.rettidighet.includes(e.hjemmel as string))
           throw new Uforstaatt(`${sti}: rettidighet etter § ${String(e.hjemmel)} i ${spor}`);
         if (e.hjemmel === '33.6.2' && !('foresporsler' in e))
@@ -314,7 +311,6 @@ export function standpunkterISvaret(spor: Kravspor, svar: Data, sti = '$.svar'):
             : {}),
           ...('mener' in e ? { mener: e.mener as MenerOmVarselet } : {}),
           ...varsleneIInnsigelsen(e, stedet),
-          ...('foerst_gitt' in e ? { foerstGitt: e.foerst_gitt as FoerstGitt[] } : {}),
           ...('begrenset_beloep' in e ? { begrenset: e.begrenset_beloep as number } : {}),
         };
       }
@@ -362,6 +358,7 @@ function lesForholdssvar(v: Data, dokument: string, sti: string, brev: readonly 
     dokument,
     gjelder,
     ...valg,
+    ...(v.henvisninger !== undefined && { henvisninger: v.henvisninger as Svarhenvisning[] }),
     erstatter: (v.erstatter as string | undefined) ?? null,
     paaberopelse: null,
     akseptfrist: null,
@@ -403,6 +400,7 @@ function lesSvar(v: unknown, dokument: string, sti: string, brev: readonly Dokum
     spor,
     dokument,
     gjelder: e.gjelder as string,
+    ...(e.henvisninger !== undefined && { henvisninger: e.henvisninger as Svarhenvisning[] }),
     erstatter: (e.erstatter as string | undefined) ?? null,
     paaberopelse: e.paaberopelse as string,
     akseptfrist: (e.akseptfrist as string | undefined) ?? null,

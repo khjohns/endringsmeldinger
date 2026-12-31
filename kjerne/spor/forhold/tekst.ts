@@ -30,6 +30,7 @@ import {
   erSvarPaaVarselet,
   forholdetErUbesvart,
   svaretPaaForholdet,
+  utelates,
 } from '../../frosset/brevdeler.ts';
 import { gjelderVarslingsplikten, standpunktet } from '../../frosset/byggeklosser.ts';
 
@@ -451,71 +452,14 @@ export { varselendringstekst } from '../../frosset/varselendringstekst.ts';
 const varselstedet = (v: VarselIPaaberopelsen, b: Blankettbygger): Blankettledd =>
   'dokument' in v.henvisning ? b.t.j.varselIDokument(v) : b.brevet(stedet(v), v.henvisning.element);
 
-/** VS-U166: ett standpunkt, men første kilde og frafall gjelder hvert varsel for seg. */
 function omVarseletISvaret(s: Svar, b: Blankettbygger): Blankettledd[][] {
   const p = standpunktet(s, 'rettidighet');
   if (!p) return [];
-  const varsler = varsleneDaSvaretBleSendt(s, b.t.j);
-  const tidligere = b.kilder(p);
-  const om = (id: string | undefined) => {
-    const v = varsler.find((x) => x.id === id);
-    return v ? BLANKETT.omVarselet([varselstedet(v, b)]) : varselet(p, s, b);
-  };
-  const mener = detByggherrenMener(s);
-  if (mener === null)
-    return tidligere
-      .filter(({ gitt }) =>
-        varsler.length
-          ? varsler.some((v) => v.id === gitt.varsel)
-          : !gitt.varsel || gitt.varsel === p.gjelder
-      )
-      .map(({ gitt, ment }) =>
-        standpunktsledd(
-          ...BLANKETT.girOppInnsigelsen(
-            ment,
-            om(gitt.varsel),
-            b.foerstGitt(gitt),
-            varsler.length > 1
-          )
-        )
-      );
-
-  const foer = (p.foerstGitt ?? []).filter((x) => x.hendelse !== b.t.nytt.id);
-  const felles = varsler.length <= 1 ? foer[0] : undefined;
-  const foerste = felles && tidligere.find((x) => x.gitt.varsel === felles.varsel);
-  const ruter = [
-    standpunktsledd(
-      ...BLANKETT.innsigelsen(
-        mener,
-        varselet(p, s, b),
-        felles ? { brevet: b.foerstGitt(felles), mente: foerste?.foerst ?? mener } : null
-      )
-    ),
-  ];
-  if (!felles)
-    for (const sted of foer) {
-      const da = tidligere.find((x) => x.gitt.varsel === sted.varsel);
-      ruter.push(
-        ledd(
-          ...BLANKETT.tidligereInnsigelse(om(sted.varsel), b.foerstGitt(sted), da?.foerst ?? mener)
-        )
-      );
-    }
-  for (const x of tidligere) {
-    if (varsler.some((v) => v.id === x.gitt.varsel) || !varsler.length) continue;
-    const svar = b.t.j.dokumentMed(x.svar)?.svar.find((y) => y.id === x.svar);
-    const v = svar && varsleneDaSvaretBleSendt(svar, b.t.j).find((v) => v.id === x.gitt.varsel);
-    ruter.push(
-      ledd(
-        ...BLANKETT.tidligereInnsigelse(
-          v ? BLANKETT.omVarselet([varselstedet(v, b)]) : null,
-          b.foerstGitt(x.gitt),
-          x.foerst
-        )
-      )
-    );
-  }
-  return ruter;
+  if (p.iTide)
+    return !utelates(p, b.t)
+      ? [standpunktsledd('Byggherren har ingen innsigelse mot varselet.')]
+      : [];
+  return [standpunktsledd(...BLANKETT.innsigelsen(p.mener ?? 'for_sent', varselet(p, s, b)))];
 }
 
 /** Innsigelsen i `svaret` som en forespørsel etter punkt 33.6.2 fastholder (LV-U76). */

@@ -12,11 +12,7 @@ import { kjentVarsel } from './varselendring.ts';
 import { alleKravene, utfalletIForholdet } from '../utledning/bortfallet.ts';
 import { bestridelsen, type GodtattBestridelse, type LestEndringsordre } from './bestridelse.ts';
 import { SKRIVING_I_VEDERLAGET } from '../spor/vederlag/kommando.ts';
-import {
-  frysInnsigelsene,
-  harHattInnsigelse,
-  innsigelseneISporene,
-} from '../utledning/innsigelser.ts';
+import { tidligereSvar, kildeneTilSvaret } from '../utledning/innsigelser.ts';
 import { iSporet } from '../frosset/byggeklosser.ts';
 import { avvisning } from './avvisning.ts';
 import { akseptfristeneIBrevet } from './nyttelast.ts';
@@ -41,7 +37,7 @@ import { fristhenvisningen, SKRIVING_I_FRISTEN } from '../spor/frist/kommando.ts
 import type { Registrertfrist } from '../spor/frist/format.ts';
 import { gjelderVarslingsplikten } from '../frosset/byggeklosser.ts';
 import { frys } from '../frosset/frysing.ts';
-import { INGEN_INNSIGELSER } from '../frosset/standpunkt.ts';
+
 import { standpunkter, type Svaretsvarsel } from './standpunkter.ts';
 import {
   forbeholdetBestrider,
@@ -75,7 +71,6 @@ import {
   brevhodeI,
   brevtekstI,
   lesJournal,
-  lesValgeneIForholdet,
   blankettrammeI,
   rammetekstI,
   registrertDato,
@@ -288,38 +283,16 @@ function frosneSvar(svarene: Data[], p: Utledning, kjerne: Kjerne): Data[] {
 }
 
 /** De frosne svarene slik brevet lagrer dem (FM-02). */
-function lagreSvarene(
-  data: Data,
-  u: Utledning,
-  hendelse: string,
-  dato: string,
-  utkast: Svarutkast[] = []
-): boolean {
-  if (!Array.isArray(data.svar)) return true;
+function lagreSvarene(data: Data, utkast: Svarutkast[] = []): void {
+  if (!Array.isArray(data.svar)) return;
   for (const [i, s] of (data.svar as Data[]).entries()) {
     const spor = s.spor as Spor;
-    const valg =
-      spor === 'forhold' ? lesValgeneIForholdet(s, `$.svar[${i}]`) : standpunkterISvaret(spor, s);
-    if (
-      !frysInnsigelsene(
-        u,
-        spor,
-        valg,
-        { hendelse, dato, element: s.id as string },
-        utkast[i]?.foerst_gitt
-      )
-    )
-      return false;
-    if (!Array.isArray(valg)) continue;
-    for (const p of valg) {
-      if (p.art !== 'rettidighet' || !p.foerstGitt) continue;
-      const innsigelse = (s.standpunkter as Data[]).find((x) => x.id === p.id)!;
-      innsigelse.foerst_gitt = p.foerstGitt;
-    }
+    const valg = utkast[i]?.henvisninger;
+    if (valg?.length) s.henvisninger = valg;
+    if (spor === 'forhold') continue;
     iSporet(SKRIVING, spor).foerLagring?.(s);
     delete s.utregning;
   }
-  return true;
 }
 
 /** Det som er sporets eget i skrivingen (#1783). */
@@ -818,23 +791,7 @@ function skriv(
   // sammenfallet (GR-U7) bare finnes i det frosne svaret.
   const frist = Array.isArray(data.svar) ? akseptfristeneIBrevet(data.svar, brevetsDato) : null;
   if (frist) return { godtatt: false, feil: 'REGELBRUDD', avvisning: frist };
-  if (
-    !lagreSvarene(
-      data,
-      u,
-      eventId,
-      brevetsDato,
-      k.type === 'brev' || k.type === 'revisjon' ? [k.svar].flat() : []
-    )
-  )
-    return {
-      godtatt: false,
-      feil: 'REGELBRUDD',
-      avvisning: avvis(
-        'UGYLDIG_INNSIGELSESHENVISNING',
-        'Henvisningen viser ikke hvor innsigelsen først ble gitt.'
-      ),
-    };
+  lagreSvarene(data, k.type === 'brev' || k.type === 'revisjon' ? [k.svar].flat() : []);
   const rad = raden(data);
   let brevet: ReturnType<typeof brevtekstFor>;
   try {
@@ -847,6 +804,19 @@ function skriv(
       ? utled([...lest, lestRad], kjerne.regler).journal.at(-1)
       : lestRad;
     if (nytt?.art !== 'dokument') throw new Skrivefeil('Brevet mangler i journalen.');
+    if (
+      nytt.dokument.svar.some(
+        (s) => s.henvisninger && !kildeneTilSvaret(u, tidligereSvar(u), s, brevetsDato)
+      )
+    )
+      return {
+        godtatt: false,
+        feil: 'REGELBRUDD',
+        avvisning: avvis(
+          'UGYLDIG_INNSIGELSESHENVISNING',
+          'Velg et tidligere svar, innlegg eller dokumentpunkt fra byggherren om dette spørsmålet.'
+        ),
+      };
     bundne = vedleggTilBrevet(nytt.dokument, u, kjerne.regler);
     if (bundne.length) data.dokumentasjon = bundne;
     brevet = brevtekstFor(
@@ -1203,6 +1173,10 @@ function brevtekstFor(
   if (sak?.art !== 'sak') throw new Skrivefeil('Saken har ingen tittel å sette i brevteksten.');
   try {
     const omForholdet = svaretPaaForholdet(u);
+    const tidligere =
+      dokument.svar.length || dokument.utsagn.some((x) => x.art === 'foresporsel')
+        ? tidligereSvar(u)
+        : [];
     const saken: Saken = {
       sakskode,
       tittel: sak.tittel,
@@ -1213,11 +1187,10 @@ function brevtekstFor(
         ? { vederlag: [], frist: [] }
         : { vederlag: u.spor.vederlag.subsidiaer, frist: u.spor.frist.subsidiaer },
       avklartVedFrafall: u.frafalt,
-      // #2750 og VS-U81: frysingen og brevteksten bruker samme innsigelser,
-      // knyttet til de ferdige standpunktene som i utkastet.
-      innsigelseneFoer: dokument.svar.length
-        ? innsigelseneISporene(u, dokument.svar)
-        : INGEN_INNSIGELSER,
+      tidligereSvar: tidligere,
+      henvisninger: dokument.svar.flatMap(
+        (s) => kildeneTilSvaret(u, tidligere, s, registrertDato(dokument)) ?? []
+      ),
       varseletISvaret: Object.fromEntries(
         dokument.svar.flatMap((s) =>
           Object.entries(iSporet(SKRIVING, s.spor).varseletISvaret?.(s, u) ?? {})
@@ -1230,13 +1203,6 @@ function brevtekstFor(
         vederlag: u.spor.vederlag.gjeldendeKrav?.id ?? null,
         frist: u.spor.frist.gjeldendeKrav?.id ?? null,
       },
-      harHattInnsigelse: dokument.svar.flatMap((s) =>
-        s.standpunkter.flatMap((p) =>
-          (p.art === 'rettidighet' || p.art === 'spesifisering') && harHattInnsigelse(u, s.spor, p)
-            ? [p.id]
-            : []
-        )
-      ),
       ...(bestridt ? { bestridelsen: bestridt.omtale } : {}),
     };
     const tekst = lagBrevtekst(dokument, lest, saken, kjerne.regler, utdypninger);
@@ -1304,5 +1270,5 @@ export function frysBrev(rad: Journalrad, foer: Journalrad[], kjerne: Kjerne): v
       paaberopelse.find((k) => k.id === (erKravspor(s.spor as Spor) ? s.paaberopelse : s.gjelder)),
     kjerne
   );
-  lagreSvarene(rad.data, u, rad.event_id, registrertDato({ registrert: rad.tidsstempel }));
+  lagreSvarene(rad.data);
 }

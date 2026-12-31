@@ -25,7 +25,7 @@ import { type Svarvurdering } from '../frosset/byggeklosser.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
 import { foresporselsvalg } from '../utledning/dokumentene.ts';
-import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { varsleneMedKunnskapsdato } from '../spor/vederlag/kommando.ts';
 import type { Korrespondansetype, Krav, Varselhjemmel, Part, Sendemaate, Spor } from '../typer.ts';
@@ -235,13 +235,16 @@ function vurderinger(spor: Spor, h: Record<string, unknown>, krav: Krav | null):
  */
 function medSvarPaaVarslene(v: Svarvurdering, u: Utledning, krav: Krav | null): Svarvurdering {
   if (krav?.spor !== 'vederlag') return v;
-  const staar = innsigelseneFoer(u, 'vederlag', krav.id);
+  const tidligere = tidligereSvar(u);
   const poster = new Map(kravposterI(krav).map((p) => [p.id, p]));
   const kravposter = (v.kravposter as Record<string, unknown>[]).map((svar) => {
     const post = poster.get(svar.gjelder as string);
     const trenger = post && (post.oppgjoersform === 'regningsarbeid' || post.justert === true);
-    const harInnsigelse = staar.some(
-      (x) => x.gjelder === svar.gjelder && ['34.3.3', '34.4'].includes(x.hjemmel)
+    const harInnsigelse = tidligere.some(
+      ({ standpunkt: x }) =>
+        x.art === 'rettidighet' &&
+        !x.iTide &&
+        x.hjemmel === (post?.oppgjoersform === 'regningsarbeid' ? '34.4' : '34.3.3')
     );
     return trenger && svar.varslet_i_tide === undefined && !harInnsigelse
       ? { ...svar, varslet_i_tide: true }

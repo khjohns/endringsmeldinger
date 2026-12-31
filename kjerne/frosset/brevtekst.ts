@@ -216,38 +216,22 @@ function ordinaertBrev(t: Tekst, utdypninger: Utdypninger): Avsnitt[] {
 }
 
 /**
- * LV-U76 og LV-U77: innsigelsene byggherren fastholder i forespørselen etter § 33.6.2, i
- * rekkefølgen etter OV-U32: preklusjonen etter § 32.2, avslaget av forholdet og påberopelsen etter
- * § 33.4 (LV-U84 punkt 18). Bare en
- * påberopelse i et svar er en innsigelse forespørselen fastholder (LV-U84 punkt 18, VS-U89).
- * Preklusjonen er byggherrens siste standpunkt etter § 32.2 i et svar på forholdet, også på en
- * tidligere påberopelsesversjon, fordi varselet er det samme i hver versjon (arbeidsvalget 15.10 i
- * #500). Den viser til varselet (VS-U86 punkt 10) og til brevet der byggherren gjorde den
- * gjeldende (LV-U4 punkt 5). En innsigelse byggherren har gitt opp, er ikke med. Et ubesvart
- * forhold er GR-U34, og avslaget leses bare av svaret på gjeldende versjon. Påberopelsen etter
- * § 33.4 står sist, og bare i svaret på varselet som står alene, fordi forespørselen ikke sendes
- * etter et krav med dager (VS-U19, VS-U96 punkt 34).
+ * LV-U84 punkt 18 gjelder selve forespørselen. Bruk siste meddelte standpunkt.
  */
 function innsigelseneIForesporselen(t: Tekst): Fastholdelse[] {
-  const { j, nytt } = t;
-  let preklusjonen: { gjelder: string; svar: string; id: string } | null = null;
-  // VS-U96 punkt 34: påberopelsen etter § 33.4 i svaret på varselet som står alene, med brevet den
-  // først ble gjort gjeldende i (punkt 6).
-  let etter334: { gjelder: string; dokument: string; id: string } | null = null;
-  for (const d of j.dokumenter) {
-    if (d.avsender !== nytt.avsender || d.id === nytt.id) continue;
-    for (const svar of d.svar) {
-      for (const p of svar.standpunkter) {
-        if (p.art !== 'rettidighet') continue;
-        if (svar.spor === 'forhold' && p.hjemmel === '32.2')
-          preklusjonen = p.iTide ? null : { gjelder: p.gjelder, svar: svar.id, id: p.id };
-        if (svar.spor === 'frist' && p.hjemmel === '33.4' && erSvarPaaVarselet(svar, j))
-          etter334 = p.iTide
-            ? null
-            : (etter334 ?? { gjelder: p.gjelder, dokument: d.id, id: p.id });
-      }
-    }
-  }
+  const { j, saken } = t;
+  const siste = (hjemmel: '32.2' | '33.4') => {
+    const x = saken.tidligereSvar.findLast(
+      ({ svar, standpunkt: p }) =>
+        p.hjemmel === hjemmel && (hjemmel === '32.2' || erSvarPaaVarselet(svar, j))
+    );
+    const p = x?.standpunkt;
+    return x && p?.art === 'rettidighet' && !p.iTide
+      ? { id: p.id, gjelder: p.gjelder, svar: x.svar.id }
+      : null;
+  };
+  const preklusjonen = siste('32.2');
+  const etter334 = siste('33.4');
   const ut: Fastholdelse[] = [];
   if (preklusjonen)
     ut.push({
@@ -292,22 +276,6 @@ function varseletISvaret(hjemmel: Hjemmel): string {
   return omtale;
 }
 
-/**
- * VS-U108 for et svar som ikke er skrevet ennå: om standpunktet om rettidighet `p` i et svar i sporet
- * `spor` står i brevet, med innsigelsene fra svarene før (`Saken.innsigelseneFoer`, #2736). `utelates`
- * leser bare innsigelsene i saken og sporet til svaret med `p`.
- */
-export function rettidighetenStaarIBrevet(
-  p: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }>,
-  spor: Spor,
-  innsigelseneFoer: Saken['innsigelseneFoer']
-): boolean {
-  return !utelates(p, {
-    saken: { innsigelseneFoer } as Saken,
-    nytt: { svar: [{ spor, standpunkter: [p] }] } as unknown as Dokument,
-  });
-}
-
 /** VS-U96 punkt 27: beskrivelsen skiller svarene på varsler etter samme bestemmelse i brevet (#2451). */
 function forbeholdetFor(s: Svar, j: Journalen): string {
   const e = j.element(s.gjelder);
@@ -332,9 +300,9 @@ function detDenFoererTil(utfall: Forholdsutfall, j: Journalen, svar?: Svar): str
           ORD.aksept.innsigelsen(
             innsigelse.hjemmel,
             innsigelse.mener,
-            (innsigelse.foerstGitt ?? []).map((v) => ({
-              sted: v.varsel ? stedetForVarsel(v.varsel, j) : undefined,
-              dato: v.hendelse !== svar.dokument ? norskDato(v.dato) : undefined,
+            (innsigelse.motVarslene ?? innsigelse.alleVarslene ?? []).map((v) => ({
+              sted: stedetForVarsel(v, j),
+              dato: undefined,
             }))
           ),
         ]

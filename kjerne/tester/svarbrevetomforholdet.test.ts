@@ -9,7 +9,6 @@ import { describe, expect, it } from 'vitest';
 import { KATEGORIER, type Hovedkategori } from '../format/koder.ts';
 import { frysBrev } from '../kommandoer/skriving.ts';
 import { svaretBlirEndringsordre } from '../frosset/frysing.ts';
-import { INGEN_INNSIGELSER } from '../frosset/standpunkt.ts';
 import type { Journalrad, MenerOmVarselet } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import {
@@ -334,13 +333,7 @@ describe('et nytt svar etter endringsordren (GR-U46)', () => {
 
   it('varsler skjemaet bare før endringsordren er gitt', () => {
     const blir = (foer: string | null) =>
-      svaretBlirEndringsordre(
-        vurderingen('godkjent'),
-        PAALEGG,
-        KJERNE.regler,
-        INGEN_INNSIGELSER,
-        foer
-      );
+      svaretBlirEndringsordre(vurderingen('godkjent'), PAALEGG, KJERNE.regler, foer);
     expect(blir(null)).toBe(true);
     expect(blir(medEndringsordre().id)).toBe(false);
   });

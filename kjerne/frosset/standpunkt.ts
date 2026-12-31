@@ -4,54 +4,7 @@ import {
   standpunkteneGodkjennerVederlaget,
 } from '../spor/vederlag/frysing.ts';
 import { FRYSING_I_FRISTEN, standpunkteneGodkjennerFristen } from '../spor/frist/frysing.ts';
-import type {
-  Enighetsgrunnlag,
-  FoerstGitt,
-  MenerOmVarselet,
-  Innsigelseshjemmel,
-  Spor,
-  Svar,
-} from '../typer.ts';
-
-export interface StandpunktTilVarselet {
-  gjelder: string;
-  hjemmel: Innsigelseshjemmel;
-  iTide: boolean;
-  /** Brevet standpunktet står i. */
-  dokument: string;
-}
-
-/**
- * Byggherrens innsigelse mot varselet eller kravposten `gjelder` etter `hjemmel` som står før brevet,
- * med brevet den først ble gjort gjeldende i (`innsigelseneFoer` i utledningen, #2750).
- */
-export interface InnsigelseFoer {
-  gjelder: string;
-  hjemmel: Innsigelseshjemmel;
-  dokument: string;
-}
-
-/** VS-U146 punkt 12–14. Første kilde og det som er gjort gjeldende siden siste frafall. */
-export interface Innsigelseskilde {
-  hjemmel: Innsigelseshjemmel;
-  gitt: FoerstGitt;
-  foerst: MenerOmVarselet;
-  ment: MenerOmVarselet;
-  svar: string;
-}
-
-/** Innsigelsene som står før brevet i hvert spor (`innsigelseneFoer`). */
-export interface InnsigelseneISporene extends Readonly<Record<Spor, readonly InnsigelseFoer[]>> {
-  readonly kilder: readonly Innsigelseskilde[];
-}
-
-/** Innsigelsene for et dokument uten svar. */
-export const INGEN_INNSIGELSER: InnsigelseneISporene = {
-  forhold: [],
-  vederlag: [],
-  frist: [],
-  kilder: [],
-};
+import type { Enighetsgrunnlag, Svar } from '../typer.ts';
 
 export const FRYSING = {
   forhold: FRYSING_I_FORHOLDET,

@@ -6,6 +6,8 @@
  * `docs/design/prototyper/brevblankett.md`.
  */
 
+import { kravposterI, svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
+import { FEILET_VED_VARSELET, liste } from './ordlyd.ts';
 import { SAMMENDRAGET } from '../format/blanketten.ts';
 import { FORBEHOLDET } from '../format/brevet.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
@@ -157,7 +159,7 @@ function svarene(b: Blankettbygger, blankettene: Blankettene): Blankettdel[] | n
   for (const s of svar) {
     const deler = blankettene(s.spor)?.svar?.(s, b);
     if (!deler?.length) return null;
-    iSporene.push({ s, deler: s.erstatter ? medForrigeSvar(s.erstatter, deler, b) : deler });
+    iSporene.push({ s, deler: medSist(deler, valgteSvar(s, b)) });
   }
   const neste = iSporene.flatMap(({ s, deler }) => (erKravspor(s.spor) ? deler : []));
   const betingede = neste.filter((d) => !d.ubetinget);
@@ -196,17 +198,63 @@ function svarene(b: Blankettbygger, blankettene: Blankettene): Blankettdel[] | n
 const medSist = (deler: readonly Blankettdel[], ruter: Blankettrute[]): Blankettdel[] =>
   deler.map((d, i) => (i === deler.length - 1 ? { ...d, ruter: [...d.ruter, ...ruter] } : d));
 
-const medForrigeSvar = (
-  forrige: string,
-  [foerste, ...resten]: Blankettdel[],
-  b: Blankettbygger
-) => [
-  {
-    ...foerste!,
-    ruter: [felt(ledd(...ORD.forrigeSvar(b.brevetMed(forrige)))), ...foerste!.ruter],
-  },
-  ...resten,
-];
+/** VS-U178. Henvisningen har ingen standpunktsmerking eller virkning i det nye svaret. */
+function valgteSvar(s: Svar, b: Blankettbygger): Blankettrute[] {
+  return b.t.saken.henvisninger
+    .filter((x) => x.svarId === s.id)
+    .map((x) => {
+      const brev = b.brevet(x.hendelse, x.element, { sendt: x.dato });
+      const innledning = ledd(
+        'Byggherren viser til ',
+        ...(x.punkt ? ['punkt ' + x.punkt + ' i '] : []),
+        brev
+      );
+      if (!x.tidligere)
+        return felt([
+          ...innledning,
+          ...ledd(x.registrert ? ', lagt til ' + norskDato(x.registrert) + '.' : '.'),
+        ]);
+      const { standpunkt: p, svar } = x.tidligere;
+      const om =
+        p.hjemmel === '33.6.1'
+          ? 'kravet om antall dager'
+          : p.hjemmel === '33.6.2'
+            ? 'svaret på forespørselen'
+            : 'varselet';
+      const mener = p.art === 'rettidighet' ? (p.mener ?? 'for_sent') : 'for_sent';
+      const hva =
+        p.art === 'ikke_svar'
+          ? 'begrunnelsen var ikke et svar på forespørselen'
+          : p.iTide
+            ? 'byggherren hadde ingen innsigelse mot ' + om
+            : p.hjemmel === '34.4' && mener === 'for_sent'
+              ? 'totalentreprenøren varslet ikke før arbeidet startet'
+              : om + ' ' + FEILET_VED_VARSELET[mener];
+      const poster =
+        svar.spor === 'vederlag' && !svaretGjelderEtVarsel(svar)
+          ? kravposterI(b.t.j.kravVedSvaret(svar))
+              .filter((post) =>
+                p.hjemmel === '34.1.2'
+                  ? !svar.standpunkter.some(
+                      (y) =>
+                        y.art === 'beloep' &&
+                        y.gjelder === post.id &&
+                        y.hvisForSent === 'gjelder_ikke'
+                    )
+                  : post.id === p.gjelder
+              )
+              .map((post) => post.betegnelse)
+          : [];
+      return felt([
+        ...innledning,
+        ...ledd(
+          ' om punkt ' + p.hjemmel + (poster.length ? ' for ' + liste(poster) : '') + ' (',
+          b.brevetMed(svar.gjelder),
+          '). Der skrev byggherren at ' + hva + '.'
+        ),
+      ]);
+    });
+}
 
 /**
  * BL-4, BL-27, LV-U107: etter innsigelsene mot hele kravet står det hvilke forutsetninger de neste

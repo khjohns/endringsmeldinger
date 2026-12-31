@@ -31,12 +31,8 @@ export const objekt = (properties: Skjema, required: string[], anyOf?: Skjema[])
   ...(anyOf ? { anyOf } : {}),
 });
 
-const kilde = { varsel: ID, hendelse: ID, element: ID };
-export const FOERST_GITT = liste(
-  objekt({ ...kilde, post: ID, dato: KALENDERDAG }, ['hendelse', 'element', 'dato'])
-);
-export const OPPGITTE_INNSIGELSER = liste(
-  objekt({ ...kilde, hjemmel: ID, post: ID }, ['hendelse', 'element', 'hjemmel'])
+export const SVARHENVISNINGER = liste(
+  objekt({ hendelse: ID, element: ID, hjemmel: ID }, ['hendelse', 'element', 'hjemmel'])
 );
 
 export const NOEKKELORD = new Set([

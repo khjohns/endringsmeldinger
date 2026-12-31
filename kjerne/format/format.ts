@@ -21,7 +21,7 @@ import {
   ID,
   KALENDERDAG,
   liste,
-  FOERST_GITT,
+  SVARHENVISNINGER,
   MOT_VARSLENE,
   objekt,
   TEKST,
@@ -156,7 +156,6 @@ export const STANDPUNKT: Record<Exclude<Standpunktsart, 'forhold'>, Skjema> = {
       begrenset_beloep: { type: 'number', minimum: 0 },
       mener: { enum: [...MENER_OM_VARSELET] },
       mot_varslene: MOT_VARSLENE,
-      foerst_gitt: FOERST_GITT,
       utpekt: { const: true },
     },
     ['id', 'art', 'gjelder', 'hjemmel', 'i_tide']
@@ -168,6 +167,7 @@ export const STANDPUNKT: Record<Exclude<Standpunktsart, 'forhold'>, Skjema> = {
 export const FRISTSVAR = objekt(
   {
     ...sporfelt('frist'),
+    henvisninger: SVARHENVISNINGER,
     gjelder: ID,
     erstatter: ID,
     paaberopelse: ID,
@@ -184,6 +184,7 @@ export const FRISTSVAR = objekt(
 /** VS-U146 punkt 16 og MM-U79: et eget varselsvar har bare standpunktene og brevets identitet og regelversjon. */
 const vederlagssvar = {
   ...sporfelt('vederlag'),
+  henvisninger: SVARHENVISNINGER,
   gjelder: ID,
   erstatter: ID,
   paaberopelse: ID,

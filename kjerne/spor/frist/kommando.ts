@@ -577,7 +577,7 @@ export function fristskjema(utkast: Svarutkast, p: Utledning): Fristskjema {
     standpunkter: standpunkterISvaret('frist', { standpunkter: lagret }),
     utregning: {},
   };
-  const medIBrevet = iBrevet(svar, p, krav.id);
+  const medIBrevet = iBrevet(svar, p);
   const grunner = p.spor.frist.subsidiaer;
   const utenDager = new Set(
     fristene.filter((f) => typeof f.dager !== 'number').map((f) => f.gjelder)

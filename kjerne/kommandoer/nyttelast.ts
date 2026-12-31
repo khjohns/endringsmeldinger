@@ -44,7 +44,7 @@ import { gjeldendeDokumenter, korrespondansefeil } from '../utledning/dokumenten
 import type { Utledning } from '../utledning/typer.ts';
 import { feilIValget } from '../utledning/foresporsler.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
-import { harHattInnsigelse } from '../utledning/innsigelser.ts';
+import { meddeles, tidligereSvar } from '../utledning/innsigelser.ts';
 import {
   kontrollerFristhenvisningen,
   NYTTELAST_I_FRISTEN,
@@ -271,20 +271,16 @@ function medSvarPaaVarsler(svarstandpunkter: Svarstandpunkter) {
 }
 
 /**
- * VS-U110: standpunktet i svaret på varselet som gjør at svaret kan sendes. Det er en påberopelse av
- * at varselet kom for sent, en oppgivelse av en påberopelse fra før, eller standpunktet til
- * justeringen etter § 34.3.3. «I tide» uten påberopelse før står ikke i brevet (VS-U108).
- * Eksportert for utkastflaten (`svarskjema.ts`): den leser VS-U110-avvisningen før brevet lages.
+ * VS-U110 og VS-U178. Bare et meddelt standpunkt kan sendes alene.
  */
 export function sierNoeOmVarselet(
   st: Standpunkt,
-  { spor }: { spor: Spor; gjelder: string },
+  _svar: { spor: Spor; gjelder: string },
   u: Utledning
 ): boolean {
   if (st.art === 'justering' || st.art === 'ikke_svar') return true;
   if (!erStandpunktTilVarsel(st)) return false;
-  if (!st.iTide) return true;
-  return harHattInnsigelse(u, spor, st);
+  return meddeles(st, tidligereSvar(u), true);
 }
 
 /**

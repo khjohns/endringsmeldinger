@@ -302,11 +302,13 @@ export const vederlagssvaretIBrevet = (u: Utledning, dokument: string): Svar | u
     .find((s) => s.dokument === dokument);
 
 /**
- * Byggherrens tidligere innsigelser ved varslene et svar tar stilling til, på kravet eller varselet
- * `svaretGjelder`, eller det gjeldende kravet.
+ * VS-U178. Brevene i saken, i journalrekkefølge.
  */
+import { tidligereSvar } from './innsigelser.ts';
 export {
-  tidligereInnsigelser as innsigelseneVedVarslene,
+  tidligereSvar,
+  harHattInnsigelse,
+  type TidligereSvar,
   utenforInnsigelsen,
 } from './innsigelser.ts';
 
@@ -325,6 +327,9 @@ export function endredeVarselstandpunkter(u: Utledning, spor: Spor, dokument: st
   if (!krav) return [];
   const poster = spor === 'vederlag' ? kravposterI(krav) : [];
   const vedSvaret = u.varsleneVedSvaret[svar.id] ?? [];
+  const protester = tidligereSvar(u).filter(
+    (x) => x.svar.id === svar.id && x.standpunkt.art === 'rettidighet' && !x.standpunkt.iTide
+  );
   return svar.standpunkter.flatMap((x) => {
     if (x.art !== 'rettidighet' || !x.iTide) return [];
     const hjemmel = x.hjemmel;
@@ -333,6 +338,16 @@ export function endredeVarselstandpunkter(u: Utledning, spor: Spor, dokument: st
     const foer = vedSvaret
       .filter((v) => v.hjemmel === hjemmel && v.post === post && v.varsel !== post)
       .map((v) => ({ id: v.varselId ?? v.varsel, henvisning: { dato: v.sendt } }));
+    if (
+      post &&
+      protester.some(
+        (p) =>
+          p.standpunkt.hjemmel === hjemmel &&
+          p.standpunkt.gjelder !== post &&
+          p.varsler.some((v) => foer.some((f) => f.id === (v.varselId ?? v.varsel)))
+      )
+    )
+      return [{ hjemmel, post }];
     const naa =
       hjemmel === '33.4'
         ? varsleneForFristkravet(u, krav)

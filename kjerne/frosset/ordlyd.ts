@@ -302,7 +302,7 @@ export const BREVTEKSTENS_ORDLYD = {
     innsigelsen: (
       hjemmel: Hjemmel,
       mener: MenerOmVarselet,
-      kilder: { gjelder?: string; sted?: string; dato?: string }[]
+      kilder: { gjelder?: string; sted?: string }[]
     ) => {
       const hva =
         hjemmel === '34.4'
@@ -317,15 +317,12 @@ export const BREVTEKSTENS_ORDLYD = {
       return (
         `Totalentreprenøren godtar ${hva} etter punkt ${hjemmel} om at ${feil}.` +
         kilder
-          .map(({ gjelder, sted, dato }) => {
+          .map(({ gjelder, sted }) => {
             const navn = hjemmel === '34.4' ? 'Merknaden' : 'Innsigelsen';
             const varsel = sted
               ? ` ${navn} gjelder varselet${gjelder ? ` om «${gjelder}»` : ''} i ${sted}.`
               : '';
-            return (
-              varsel +
-              (dato ? ` Byggherren gjorde først ${navn.toLowerCase()} gjeldende ${dato}.` : '')
-            );
+            return varsel;
           })
           .join('')
       );
@@ -540,15 +537,11 @@ export const BLANKETTENS_ORDLYD = {
   forbehold: 'Forbehold',
   akseptfrist: 'Akseptfrist',
 
-  /** `mente` er det innsigelsen i `foer` gikk ut på, og `gjaldt` det tidligere kravet den var mot (VS-U146 punkt 13). */
   forSent: (
     om: Setning,
-    foer: Blankettledd | null,
     foelgen?: string,
     mener: MenerOmVarselet = 'for_sent',
-    mente: MenerOmVarselet = mener,
-    svar = false,
-    gjaldt?: Setning
+    svar = false
   ): Setning => [
     'Byggherren gjør gjeldende at ',
     ...(mener === 'mangler'
@@ -562,71 +555,14 @@ export const BLANKETTENS_ORDLYD = {
             ' uansett kom for sent',
           ]
         : [...om, ' kom for sent']),
-    ...(foer === null ? [] : [', jf. innsigelsen i ', foer]),
-    ...(gjaldt ? [', som gjaldt ', ...gjaldt] : []),
-    ...(foer === null || mente === mener
-      ? []
-      : [` om at ${svar ? 'svaret' : 'varselet'} ${FEILET_VED_VARSELET[mente]}`]),
-    `${foelgen === undefined ? '' : `${foer === null ? '' : ','} og ${foelgen}`}.`,
+    foelgen ? ' og ' + foelgen + '.' : '.',
   ],
-  /** Når innsigelsen mot noen av varslene først ble gitt (VS-U146 punkt 13). */
-  foerstGjort: (om: Setning, foer: Blankettledd, mente: MenerOmVarselet): Setning => [
-    'Byggherren gjorde først gjeldende i ',
-    foer,
-    ' at ',
-    ...om,
-    ` ${FEILET_VED_VARSELET[mente]}.`,
-  ],
-  /** `post` er kravposten innsigelsen gis opp for, når den kan gjelde flere (VS-U146 punkt 12). */
-  girOpp: (
-    foer: Blankettledd,
-    om: Setning,
-    post?: string,
-    mente: MenerOmVarselet = 'for_sent',
-    svar = false
-  ): Setning => [
-    'Byggherren gir opp innsigelsen i ',
-    foer,
-    `${post === undefined ? '' : ` for ${post}`} og gjør ikke gjeldende at `,
-    ...(mente === 'mangler'
-      ? [svar ? 'svaret mangler.' : 'varselet mangler.']
-      : mente === 'for_sent_og_mangler'
-        ? [
-            svar ? 'svaret mangler, eller at ' : 'varselet mangler, eller at ',
-            ...om,
-            ' kom for sent.',
-          ]
-        : [...om, ' kom for sent.']),
-  ],
-  /** Frafallet av en innsigelse mot et varsel i vederlaget (VS-U146 punkt 12). */
-  girOppMot: (foer: Blankettledd, om: Setning, post?: string): Setning => [
-    'Byggherren gir opp innsigelsen i ',
-    foer,
-    post === undefined ? ' mot ' : ` for ${post} mot `,
-    ...om,
-    '.',
-  ],
-  /** VS-U146 punkt 12 og 16. */
-  ingenInnsigelse: (hjemmel: string): Setning => [
-    `Byggherren har ingen innsigelse mot varselet etter punkt ${hjemmel}.`,
-  ],
-  gjoerIkkeGjeldende: (om: Setning): Setning => [
-    'Byggherren gjør ikke gjeldende at ',
-    ...om,
-    ' kom for sent.',
-  ],
+  ingenInnsigelse: (): Setning => ['Byggherren har ingen innsigelse mot varselet.'],
   erstatter: (brevet: Blankettledd): Setning => [
     'Kravet erstatter totalentreprenørens krav i ',
     brevet,
     '.',
   ],
-  /** LV-U73. */
-  forrigeSvar: (brevet: Blankettledd): Setning => [
-    'Dette er byggherrens nye svar. Byggherrens forrige svar står i ',
-    brevet,
-    '.',
-  ],
-
   sammendrag: {
     overskrift: 'Sammendrag',
     del: 'Del',

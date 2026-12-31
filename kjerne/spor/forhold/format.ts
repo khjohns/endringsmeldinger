@@ -16,7 +16,7 @@ import {
 } from '../../format/koder.ts';
 import {
   DATO,
-  FOERST_GITT,
+  SVARHENVISNINGER,
   MOT_VARSLENE,
   lesVarselIder,
   ID,
@@ -204,6 +204,7 @@ export const NYTT_SVAR_PAA_FORHOLDET: Skjema = objekt(
   {
     id: ID,
     spor: { const: 'forhold' },
+    henvisninger: SVARHENVISNINGER,
     gjelder: ID,
     erstatter: ID,
     regelversjon: { type: 'integer', minimum: 1 },
@@ -216,7 +217,6 @@ export const NYTT_SVAR_PAA_FORHOLDET: Skjema = objekt(
           hjemmel: { const: '32.2' },
           mener: { enum: [...MENER_OM_VARSELET] },
           mot_varslene: MOT_VARSLENE,
-          foerst_gitt: FOERST_GITT,
         },
         ['hjemmel', 'mener', 'mot_varslene']
       ),
@@ -244,7 +244,6 @@ function rettidighetEtter322(
     ...(innsigelse && {
       mener: innsigelse.mener,
       alleVarslene: lesVarselIder(innsigelse.mot_varslene),
-      ...(innsigelse.foerst_gitt && { foerstGitt: innsigelse.foerst_gitt }),
     }),
   };
 }

@@ -4,7 +4,7 @@
  * (`KONTROLLER_I_FORHOLDET`, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`, #1783).
  */
 
-import { harInnsigelseEtter322 } from '../../utledning/innsigelser.ts';
+import { harHattInnsigelse, tidligereSvar } from '../../utledning/innsigelser.ts';
 import { dokumenterI, registrertDato } from '../../format/leser.ts';
 import { enighetenOm } from '../../utledning/aksepten.ts';
 import { gjeldendeDokumenter } from '../../utledning/dokumentene.ts';
@@ -50,10 +50,10 @@ export const KONTROLLER_I_FORHOLDET = {
       s.spor !== 'forhold' ||
       s.innsigelser ||
       s.beslutningsgrunnlag.varslingsplikt ||
-      !frafallerInnsigelsen(foer, s.gjelder)
+      !harHattInnsigelse(tidligereSvar(foer), '32.2')
     )
       return s;
-    // Et frivillig frafall fremgår først av brevene før svaret.
+    // VS-U178. Også et frivillig spørsmål må da besvares.
     const gjelder = varseletForForholdssvaret(foer, krav) ?? s.gjelder;
     return { ...s, standpunkter: standpunktenePaaForholdet(s, s.id, gjelder, true) };
   },
@@ -190,10 +190,6 @@ export function varsleneEtterDato(
 ): VarselIPaaberopelsen[] {
   return ordnedeVarsler(brevene(u), krav);
 }
-
-/* VS-U146 punkt 12. Et nytt svar uten innsigelsen frafaller den også etter retting av varselet. */
-export const frafallerInnsigelsen = (u: Utledning, gjelder: string) =>
-  harInnsigelseEtter322(u, gjelder);
 
 /** VS-U146 punkt 9 og 10. Første varsel påberopelsen bygger på, også etter et bytte. */
 export function varseletForForholdssvaret(

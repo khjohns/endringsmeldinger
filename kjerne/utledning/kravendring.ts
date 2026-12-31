@@ -51,7 +51,7 @@ function grunnlaget(u: Utledning, { spor, gjelder }: Besvart) {
   }
 }
 
-/** Det uttrykkelige valget ved framleggingen, før et eventuelt automatisk frafall (#3631). */
+/** Det uttrykkelige valget ved framleggingen (VS-U178). */
 function vurderesMotKlarOver(svar: Besvart, hjemmel?: string): boolean {
   if (hjemmel) return hjemmel === '33.4' || hjemmel === '34.1.2';
   if (svar.spor === 'frist') return typeof svar.vurderinger.frist_varsel_ok === 'boolean';

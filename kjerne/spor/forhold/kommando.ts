@@ -27,7 +27,7 @@ import {
   type OppgittDatofelt,
   type VarselIPaaberopelsen,
 } from '../../typer.ts';
-import { frafallerInnsigelsen } from './utledning.ts';
+import { harHattInnsigelse, tidligereSvar } from '../../utledning/innsigelser.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
 import type {
   Innhold,
@@ -280,7 +280,10 @@ export function kontrollerKorrigering(
 /** Nyttelastkontrollen i forholdet (`nyttelastkontroll`). */
 export const NYTTELAST_I_FORHOLDET = {
   begrunnelse: begrunnelseIForholdet,
-  svarsperre: () => null,
+  svarsperre: (s, _krav, u) =>
+    mangler(s.vurderinger.grunnlag_varslet_i_tide) && harHattInnsigelse(tidligereSvar(u), '32.2')
+      ? avvis('UGYLDIG_VURDERING', 'Ta stilling til varselet etter punkt 32.2.')
+      : null,
   kravsperre: (k, u) => kategorisperre(k, u) ?? datosperre(k, u),
   utdypning: utdypningIForholdet,
   varselsperre,
@@ -395,8 +398,10 @@ export function forholdsskjema(
   const varslingsplikt = gjelderVarslingsplikten(krav, regler);
   const feil = avvisteFelt(() => kontrollerForholdet(v, hovedkategori, underkategori, regler));
   const feltene = ['grunnlag_varslet_i_tide', 'resultat'] as const;
-  // GR-U12, #2279. Byggherren kan alltid gjøre innsigelsen, men må bare svare der plikten gjelder.
-  const paakrevd = (felt: Forholdsfelt) => felt === 'resultat' || varslingsplikt;
+  const tidligere = harHattInnsigelse(tidligereSvar(u), '32.2');
+  if (tidligere && mangler(v.grunnlag_varslet_i_tide))
+    feil.grunnlag_varslet_i_tide = 'Ta stilling til varselet etter punkt 32.2.';
+  const paakrevd = (felt: Forholdsfelt) => felt === 'resultat' || varslingsplikt || tidligere;
   const erUbesvart = (felt: Forholdsfelt) => mangler(v[felt]) && paakrevd(felt);
   const ubesvart = feltene
     .filter((felt) => feil[felt] && erUbesvart(felt))
@@ -405,8 +410,6 @@ export function forholdsskjema(
     const spoersmaal = [...feltene, 'mener_om_varselet' as const].find((f) => f === felt);
     return spoersmaal && !erUbesvart(spoersmaal) ? [{ spoersmaal }] : [];
   });
-  const frafalt =
-    !varslingsplikt && v.grunnlag_varslet_i_tide === undefined && frafallerInnsigelsen(p, krav.id);
   const valg = svarPaaForholdet(
     {
       ...v,
@@ -423,7 +426,7 @@ export function forholdsskjema(
       valg,
       'utkast',
       gjelder,
-      typeof v.grunnlag_varslet_i_tide === 'boolean' || frafalt
+      typeof v.grunnlag_varslet_i_tide === 'boolean'
     ),
   };
   const innsigelse = (valg.innsigelser ?? []).map(({ hjemmel }) => ({

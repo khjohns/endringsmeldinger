@@ -1,35 +1,14 @@
-import { rettidighetenStaarIBrevet } from '../frosset/brevtekst.ts';
 import type { Svarinnhold } from '../frosset/byggeklosser.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
-import { innsigelseneISporene } from '../utledning/innsigelser.ts';
+import { tidligereSvar, meddeles } from '../utledning/innsigelser.ts';
 import type { SpoersmaalIUtkastet } from '../spor/poster/kommando.ts';
 import type { Svarutkast } from './kommando.ts';
 import { avvis, type Avvisning, type Krav } from '../typer.ts';
 import type { Utledning } from '../utledning/typer.ts';
 
-/**
- * For hvert standpunkt i svarutkastet: `false` når det er et standpunkt om at varselet eller kravet
- * om antall dager kom i tide, som ikke står i brevet fordi byggherren ikke har påberopt at det kom
- * for sent før (VS-U108), med innsigelsene fra svarene før lest som når svaret skrives (#2736).
- * Andre standpunkter er `true`; funksjonen avgjør ikke andre utelatelser i brevteksten, som beløpet
- * etter KA-U72.
- */
-export function iBrevet(
-  svar: Pick<Svarinnhold, 'spor' | 'standpunkter'>,
-  p: Utledning,
-  svaretGjelder?: string
-): boolean[] {
-  const innsigelser = innsigelseneISporene(
-    p,
-    svaretGjelder === undefined
-      ? []
-      : [{ spor: svar.spor, gjelder: svaretGjelder, standpunkter: svar.standpunkter }]
-  );
-  return svar.standpunkter.map(
-    (s) =>
-      (s.art !== 'rettidighet' && s.art !== 'spesifisering') ||
-      rettidighetenStaarIBrevet(s, svar.spor, innsigelser)
-  );
+export function iBrevet(svar: Pick<Svarinnhold, 'standpunkter' | 'spor'>, u: Utledning): boolean[] {
+  const tidligere = tidligereSvar(u);
+  return svar.standpunkter.map((p) => meddeles(p, tidligere));
 }
 
 /** Kravversjonen svarutkastet gjelder: det gjeldende kravet i sporet. */

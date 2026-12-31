@@ -61,7 +61,7 @@ import {
   kravposterI,
   vederlagsvarsleneI,
 } from '../spor/vederlag/format.ts';
-import { avvikIFoersteInnsigelse } from './innsigelser.ts';
+import { ugyldigeSvarhenvisninger } from './innsigelser.ts';
 import {
   trukketMedKravet,
   varselIdIKravet,
@@ -179,7 +179,7 @@ export function utledKravOmEndringsordre(lest: Domenehendelse[], regler: Regelse
     dokumentene,
     sammeKorrespondanse: samme,
   };
-  if (u.forstaatt) feil.push(...avvikIFoersteInnsigelse({ ...u, ...felles }));
+  if (u.forstaatt) feil.push(...ugyldigeSvarhenvisninger({ ...u, ...felles }));
   return feil.length
     ? { ...ikkeForstaatt(felles.journal, regler, [...u.begrensninger, ...feil]), ...felles }
     : { ...u, ...felles };
