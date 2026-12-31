@@ -19,31 +19,19 @@
  * ID-en i innholdet, så brevteksten er den samme, og serveren gir dem nye ID-er.
  */
 
-import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { lesSaken } from '../lager.ts';
-import { vedleggI, type Kommando } from '../../kjerne/kommandoer/kommando.ts';
+import type { Kommando } from '../../kjerne/kommandoer/kommando.ts';
 import { FRISTVARSLER, proevFristvarselet } from '../../kjerne/tester/fristvarsel334.ts';
 import { minnebane, type Bane } from '../../kjerne/tester/bane.ts';
-import { FRISTTABELLEN, kjoer, MAALMODELL, type Forloep } from '../../kjerne/tester/kjoerer.ts';
+import { kjoer, MAALMODELL, type Forloep } from '../../kjerne/tester/kjoerer.ts';
 import { partFor } from '../../kjerne/tester/klient.ts';
 import { dagklokke, veggklokke, type Klokke } from '../../kjerne/tester/testmiljoe.ts';
-import type { Brevhode, Journalrad, Part, Sakskode, Vedlegg } from '../../kjerne/typer.ts';
+import type { Journalrad } from '../../kjerne/typer.ts';
 import { utledJournal } from '../../kjerne/sakstyper/register.ts';
 import { visning } from '../../kjerne/utledning/visning.ts';
 import { KJERNE } from '../../kjerne/versjon.ts';
-import { iTransaksjon, settInn } from './sqlserver_migrert.ts';
-import {
-  godkjenningskroppen,
-  kall,
-  lagOppsett,
-  leggFramSvaret,
-  rydd,
-  startServer,
-  type KjorendeServer,
-  type Oppsett,
-  type Testbruker,
-} from './testbase.ts';
+import { kall, lagOppsett, rydd, type KjorendeServer, type Oppsett } from './testbase.ts';
+import { SAKSTITTEL, startServerbaner, STILLINGEN, type Serverbaner } from './serverbane.ts';
 import { SQLSERVER_TILKOBLING } from './sqlserver.ts';
 
 /**
@@ -128,8 +116,6 @@ function stegUtenforHttp(f: Forloep): string[] {
   );
 }
 
-const SAKSTITTEL = 'Målmodellen';
-
 /**
  * En bane i minnet og klokka for den: hver rad får tidspunktet raden med samme plass har i
  * `journal`, så brevene får samme dato selv om dagen skifter underveis (#3202).
@@ -172,175 +158,24 @@ it('gjentaket i minnet får de samme brevene når dagen skifter mellom stegene (
 const FORLOEPSGRENSE = { timeout: 60_000 };
 
 describe.skipIf(!SQLSERVER_TILKOBLING)('bevis-sakene i målmodellen over HTTP (#933)', () => {
+  let baner: Serverbaner;
   let o: Oppsett;
   let server: KjorendeServer;
-  /** Et medlem til i byggherrens team, som godkjenner svarene (GFK-U34). */
-  let godkjenner: Testbruker;
-  const STILLINGEN = 'Seksjonsleder';
 
   beforeAll(async () => {
     o = await lagOppsett();
-    // Fristene i `FRISTTABELLEN` i `kjerne/tester/kjoerer.ts`, som forløpene viser til.
-    await iTransaksjon(o.datalag.base.pool, null, async (r) => {
-      for (const [frist_id, nummer, navn] of [
-        [1, '2', 'Overtakelse'],
-        [2, '3', 'Mekanisk ferdigstillelse'],
-      ] as const)
-        await settInn(r, 'kontraktsfrist', {
-          prosjekt_id: o.prosjekt.id,
-          frist_id,
-          nummer,
-          navn,
-          dato: '2027-06-30',
-          fristtype: 'overtakelsesfrist',
-          dagmulktbelagt: false,
-        });
-    });
-    godkjenner = o.utenTeam;
-    o.teammedlemmer[o.prosjekt.bhTeam]!.push(godkjenner.subjekt);
-    server = await startServer(o);
+    baner = await startServerbaner(o);
+    server = baner.server;
   }, 240_000);
   afterAll(async () => {
     await server?.stopp();
     if (o) await rydd(o);
   }, 60_000);
 
-  const brukerFor = (part: Part): Testbruker => (part === 'BH' ? o.bh : o.te);
-
-  /** Journalen i basen, lest som TE under radsikkerheten, med alle feltene kjernen leser. */
-  const lesJournalen = async (sakId: string): Promise<Journalrad[]> =>
-    (
-      await lesSaken(
-        o.datalag.kjoeretid.pool,
-        { aktor: o.te.id, prosjekt: o.prosjekt.id, side: 'TE' },
-        sakId
-      )
-    ).journal;
-
-  /** Vedlegget med ID-en kjøreren ga det, i filnavnet og innholdet, og ID-en serveren ga. */
-  async function lastOpp(bruker: Testbruker, sakId: string, id: string): Promise<string> {
-    const svar = await fetch(`${server.url}/api/kjerne/saker/${sakId}/vedlegg`, {
-      method: 'POST',
-      headers: {
-        Cookie: `__Host-koe_session=${bruker.token}`,
-        'X-CSRF-Token': bruker.csrf,
-        'X-Project-ID': o.prosjekt.id,
-        'Content-Type': 'application/octet-stream',
-        'X-Filnavn': encodeURIComponent(`${id}.pdf`),
-      },
-      body: new TextEncoder().encode(`%PDF-1.4\n% ${id}\n%%EOF\n`),
-    });
-    const kropp = (await svar.json()) as { vedlegg?: { vedlegg_id: string } };
-    if (svar.status !== 201)
-      throw new Error(`Vedlegget ble ikke lastet opp: ${svar.status} ${JSON.stringify(kropp)}`);
-    return kropp.vedlegg!.vedlegg_id;
-  }
-
-  /**
-   * Kommandoen med vedleggene lastet opp først. Serveren krever at de finnes i saken, så
-   * ID-ene kjøreren ga dem, byttes med ID-ene serveren ga, og `kjoererensId` får paret.
-   */
-  async function medVedleggene(
-    bruker: Testbruker,
-    sakId: string,
-    k: Kommando,
-    kjoererensId: Map<string, string>
-  ) {
-    let tekst = JSON.stringify(k);
-    for (const id of vedleggI(k)) {
-      const fraServeren = await lastOpp(bruker, sakId, id.toLowerCase());
-      kjoererensId.set(fraServeren, id.toLowerCase());
-      tekst = tekst.replaceAll(JSON.stringify(id), JSON.stringify(fraServeren));
-    }
-    return JSON.parse(tekst) as Kommando;
-  }
-
-  async function sakskoden(sakId: string, bruker: Testbruker) {
-    const svar = await kall(server.url, `/api/kjerne/saker/${sakId}/sakskode`, {
-      bruker,
-      prosjektId: o.prosjekt.id,
-    });
-    expect(svar.status, JSON.stringify(svar.kropp)).toBe(200);
-    return svar.kropp as unknown as Sakskode & { brevhode: Brevhode | null };
-  }
-
-  /** Kommandoen sendt til saken over HTTP fra parten, med vedleggene alt lastet opp. */
-  const send = (sakId: string, kommando: Kommando, part: Part, forventet: number) =>
-    kall(server.url, `/api/kjerne/saker/${sakId}/kommandoer`, {
-      bruker: brukerFor(part),
-      prosjektId: o.prosjekt.id,
-      kropp: { expected_version: forventet, kommando_id: randomUUID(), kommando },
-    });
-
-  /** Svaret lagt fram av saksbehandleren og godkjent, som når byggherren svarer (GFK-U34). */
-  async function sendGjennomGodkjenningen(sakId: string, kommando: Kommando, forventet: number) {
-    const lagt = await leggFramSvaret(server.url, o, sakId, {
-      versjon: forventet,
-      kommando: kommando as unknown as Record<string, unknown>,
-      godkjenner,
-    });
-    if (lagt.svar.status !== 201) return lagt.svar;
-    const lest = await kall(server.url, `/api/kjerne/saker/${sakId}/vedlegg`, {
-      bruker: godkjenner,
-      prosjektId: o.prosjekt.id,
-    });
-    const vedlegg = new Map((lest.kropp.vedlegg as Vedlegg[]).map((v) => [v.vedlegg_id, v]));
-    return kall(server.url, `${lagt.sti}/godkjenn`, {
-      bruker: godkjenner,
-      prosjektId: o.prosjekt.id,
-      kropp: await godkjenningskroppen(server.url, o, godkjenner, lagt, {
-        stilling: STILLINGEN,
-        fristene: FRISTTABELLEN,
-        vedlegg,
-      }),
-    });
-  }
-
-  /** En ny sak opprettet av TE over HTTP, og banen som sender stegene til serveren. */
-  async function serverbane(): Promise<Bane & { kjoererensId: Map<string, string> }> {
-    const opprettet = await kall(server.url, '/api/kjerne/saker', {
-      bruker: o.te,
-      prosjektId: o.prosjekt.id,
-      kropp: {
-        kommando_id: randomUUID(),
-        kommando: { type: 'opprett_sak', sakstittel: SAKSTITTEL },
-      },
-    });
-    expect(opprettet.status, JSON.stringify(opprettet.kropp)).toBe(201);
-    const sakId = opprettet.kropp.sak_id as string;
-    const te = await sakskoden(sakId, o.te);
-    const bh = await sakskoden(sakId, o.bh);
-    const kjoererensId = new Map<string, string>();
-    return {
-      sakId,
-      kjoererensId,
-      sakskode: { kode: te.kode, loepenummer: te.loepenummer },
-      brevhode: { TE: te.brevhode, BH: bh.brevhode },
-      aktor: (part) => brukerFor(part).id,
-      journal: () => lesJournalen(sakId),
-      skriv: async () => {
-        throw new Error('Banen skriver bare gjennom kommandoene til serveren');
-      },
-      // Kjøreren lager svaret i gjentaket med begge underskriverne når `maaGodkjennes` sier det,
-      // så et svar serveren godtar direkte, gir et annet brev enn gjentaket.
-      async kommando(k, part, forventet) {
-        const kommando = await medVedleggene(brukerFor(part), sakId, k, kjoererensId);
-        let svar = await send(sakId, kommando, part, forventet);
-        if (part === 'BH' && svar.kropp.error === 'SVARET_MAA_GODKJENNES')
-          svar = await sendGjennomGodkjenningen(sakId, kommando, forventet);
-        if (svar.status !== 201)
-          throw new Error(
-            `Serveren lagret ikke ${kommando.type} fra ${part}: ${svar.status} ${JSON.stringify(svar.kropp)}`
-          );
-        return (await lesJournalen(sakId)).filter((r) => r.versjon > forventet);
-      },
-    };
-  }
-
   it.each(FRISTVARSLER)('33.4 – $navn', FORLOEPSGRENSE, async (tilfelle) => {
-    const bane = await serverbane();
+    const bane = await baner.serverbane();
     const brev = await proevFristvarselet(bane, tilfelle, async (kommando, versjon, regel) => {
-      const svar = await send(bane.sakId, kommando, 'TE', versjon);
+      const svar = await baner.send(bane.sakId, kommando, 'TE', versjon);
       expect(svar.status, JSON.stringify(svar.kropp)).toBe(400);
       expect.soft(svar.kropp.rule).toBe(regel);
     });
@@ -396,17 +231,17 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bevis-sakene i målmodellen over HTTP (#
   it.each(avvisteSteg)(
     '%s avvises av serveren med samme regel, og journalen står',
     async (_navn, f, etter, regel) => {
-      const bane = await serverbane();
+      const bane = await baner.serverbane();
       const k = await kjoer(f, bane, { valg: { klokke: veggklokke }, til: etter - 1 });
       const h = f.steg[etter - 1];
       let kommando: Record<string, unknown> | undefined;
       const lokalt = await k.prov(h, (x) => (kommando = x));
       expect(lokalt.godtatt).toBe(false);
       const foer = await bane.journal();
-      const svar = await send(
+      const svar = await baner.send(
         bane.sakId,
-        await medVedleggene(
-          brukerFor(partFor(h)),
+        await baner.medVedleggene(
+          baner.brukerFor(partFor(h)),
           bane.sakId,
           kommando as unknown as Kommando,
           new Map()
@@ -422,7 +257,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bevis-sakene i målmodellen over HTTP (#
   );
 
   it.each(forloepene.map((f) => [f.id, f] as const))('%s', FORLOEPSGRENSE, async (_id, f) => {
-    const bane = await serverbane();
+    const bane = await baner.serverbane();
     await kjoer(f, bane, { valg: { klokke: veggklokke } });
 
     const lest = await kall(server.url, `/api/kjerne/saker/${bane.sakId}`, {
@@ -452,7 +287,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('bevis-sakene i målmodellen over HTTP (#
       brevhode,
       aktor,
       godkjent: {
-        brevhode: (await sakskoden(bane.sakId, godkjenner)).brevhode ?? undefined,
+        brevhode: (await baner.sakskoden(bane.sakId, baner.godkjenner)).brevhode ?? undefined,
         godkjenning: {
           utarbeidetAv: { navn: 'Testbruker', stilling: null },
           godkjentAv: { navn: 'Testbruker', stilling: STILLINGEN },
