@@ -96,6 +96,7 @@ export {
   alleKravene,
   beggeDelene,
   bortfalletISporet,
+  gjelderAndreVarslerEtterByttet,
   nesteIRekken,
   slikDenVises,
   varseletMedId,

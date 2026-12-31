@@ -11,10 +11,11 @@
 
 import { tidligereSvar } from './innsigelser.ts';
 import { utregningIFristen } from '../spor/frist/format.ts';
-import type { Vederlagsledd, Fristrad } from '../typer.ts';
+import type { Kravpost, Vederlagsledd, Fristrad } from '../typer.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
 import { etterAkseptfristen } from '../regler/akseptfrist.ts';
 import { dokumenterI, registrertDato, sakstittelen } from '../format/leser.ts';
+import { besvarteKravposter } from '../spor/vederlag/utledning.ts';
 import {
   kravposterI,
   svarenePaaKravpostene,
@@ -375,6 +376,37 @@ export function endredeVarselstandpunkter(u: Utledning, spor: Spor, dokument: st
           : (poster.find((p) => p.id === post)?.varsler?.filter((v) => v.hjemmel === hjemmel) ??
             []);
     return varselendringene(foer, naa).length ? [{ hjemmel, post }] : [];
+  });
+}
+
+/**
+ * Svaret i vederlaget gjelder andre varsler enn en av kravpostene `poster` bygger på når varselet `fra`
+ * byttes til `til` (VS-U146 punkt 11). `til` er punktene varslene står i, som i valget i det korte brevet.
+ */
+export function gjelderAndreVarslerEtterByttet(
+  u: Utledning,
+  svar: Svar,
+  { fra, til, poster }: { fra: string; til: readonly string[]; poster: readonly string[] }
+): boolean {
+  const krav = u.spor.vederlag.gjeldendeKrav;
+  const naa = new Map((krav ? kravposterI(krav) : []).map((p) => [p.id, p.varsler ?? []]));
+  const punkter = (varsler: Kravpost['varsler'], hjemmel: string) =>
+    (varsler ?? []).flatMap((v) =>
+      v.hjemmel === hjemmel
+        ? [{ id: v.henvisning.element ?? v.id, henvisning: { dato: null } }]
+        : []
+    );
+  return besvarteKravposter(u, svar).some(({ post }) => {
+    const varslene = naa.get(post.id) ?? [];
+    const byttet = varslene.find((v) => v.id === fra);
+    if (!byttet || !poster.includes(post.id)) return false;
+    const staar = varslene.filter((v) => v !== byttet);
+    return (
+      varselendringene(punkter(post.varsler, byttet.hjemmel), [
+        ...punkter(staar, byttet.hjemmel),
+        ...til.map((id) => ({ id, henvisning: { dato: null } })),
+      ]).length > 0
+    );
   });
 }
 

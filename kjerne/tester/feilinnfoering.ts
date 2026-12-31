@@ -11032,6 +11032,21 @@ const MUTASJONER: Mutasjon[] = [
       'sier at saken står lukket når den inngår i en endringsordre: true',
     ],
   },
+  {
+    id: 'F3672h',
+    feilklasse:
+      'byttet tilbake til et av varslene i svaret skjuler at kravposten også bygger på et annet (VS-U146 punkt 11)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [
+      [
+        '        ...punkter(staar, byttet.hjemmel),',
+        '        ...punkter(post.varsler, byttet.hjemmel).filter((v) => !til.includes(v.id)),',
+      ],
+    ],
+    mal: [
+      'byttes varselet tilbake og kravposten bygger på flere enn da byggherren svarte, sier skjemaet det samme som kjernen',
+    ],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

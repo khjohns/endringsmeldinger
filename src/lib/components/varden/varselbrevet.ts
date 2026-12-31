@@ -15,6 +15,7 @@ import type {
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
   alleKravene,
+  gjelderAndreVarslerEtterByttet,
   sakenErAapen,
   varsleneEtterDato,
   varsleneISaken,
@@ -24,7 +25,6 @@ import { fristvarslerHenvisningenKanVelge } from '#lib/kjernesak/kravene.ts';
 import type { Henvisningsbrevvalg } from './kommandoer';
 import {
   kjentKravvarsel,
-  svaretGjelderEtAnnetVarsel,
   svaretGjelderVarselet,
   varsleneByttetKanVelge,
   varsleneHenvisningenKanVelge,
@@ -193,17 +193,20 @@ export function virkningeneAvBrevet(
   return [utfallet, VARSELBREVET.svaretGjelder(brevet(etter, svar.dokument)!, gammelt, kanGodtas)];
 }
 
-/** Brevet med svaret som gjelder det gamle varselet når varselet byttes for `poster` i vederlagskravet. */
+/** Brevet med svaret som gjelder det gamle varselet når varselet `fra` byttes for `poster` i vederlagskravet. */
 export function svaretOmDetGamleIKravet(
   u: Utledning,
+  fra: string,
   til: readonly Pick<ValgbartIVederlaget, 'valg'>[],
   poster: readonly string[]
 ): Brevref | null {
   const { gjeldendeSvar } = u.spor.vederlag;
   return gjeldendeSvar &&
-    (til.length ? til.map((v) => v.valg.varsel) : [null]).some((id) =>
-      svaretGjelderEtAnnetVarsel(u, gjeldendeSvar, id, poster)
-    )
+    gjelderAndreVarslerEtterByttet(u, gjeldendeSvar, {
+      fra,
+      til: til.map((v) => v.valg.varsel),
+      poster,
+    })
     ? brevet(u, gjeldendeSvar.dokument)
     : null;
 }
