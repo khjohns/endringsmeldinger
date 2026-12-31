@@ -80,7 +80,6 @@ import {
   rammetekstI,
   registrertDato,
   standpunkterISvaret,
-  dokumenterI,
 } from '../format/leser.ts';
 import {
   kommandoenHarTegnSomIkkeKanVises,
@@ -89,14 +88,14 @@ import {
   Uforstaatt,
 } from '../format/skjema.ts';
 import { utled, utledJournal } from '../sakstyper/register.ts';
-import { vedleggTilBrevet } from '../utledning/dokumentene.ts';
+import { iDetRettedeDokumentet, vedleggTilBrevet } from '../utledning/dokumentene.ts';
 import { utfalletIKravsporet } from '../utledning/kravsutfall.ts';
 import { harGodtattSvarPaaKravet } from '../utledning/aksepten.ts';
 import { paaberopelseFor } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import {
   varselIdEtter3412,
-  varsleneEtter3412,
+  varsleneForNyttVederlagskrav,
   varsleneForVederlagskravet,
 } from '../utledning/varslene.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
@@ -361,22 +360,26 @@ function varsletFoer(d: Dokument, u: Utledning): Saken['varsletFoer'] {
   const varsler = krav
     ? varsleneForVederlagskravet(u, krav)
     : har('vederlag')
-      ? varsleneEtter3412([...dokumenterI(u.journal), d], (id) => !u.bortfall[id])
+      ? varsleneForNyttVederlagskrav(u, [d])
       : undefined;
   if (varsler)
-    ut['34.1.2'] = varsler.map((v) => ({
-      id: varselIdEtter3412(v),
-      hjemmel: '34.1.2',
-      henvisning: {
-        ...(v.kilde === 'dokument'
-          ? { dokument: v.dokument, element: v.varsel }
-          : {
-              hendelse: v.dokument,
-              element: v.dokument === (krav?.dokument ?? d.id) ? undefined : v.id,
-            }),
-        dato: v.dato,
-      },
-    }));
+    ut['34.1.2'] = varsler.map((v) => {
+      const varselet = {
+        id: varselIdEtter3412(v),
+        hjemmel: '34.1.2' as const,
+        henvisning: {
+          ...(v.kilde === 'dokument'
+            ? { dokument: v.dokument, element: v.varsel }
+            : {
+                hendelse: v.dokument,
+                element: v.dokument === (krav?.dokument ?? d.id) ? undefined : v.id,
+              }),
+          dato: v.dato,
+        },
+      };
+      // VS-U174. Et nytt krav viser til den rettede fila, og svaret omtaler dokumentet slik kravet gjør.
+      return iDetRettedeDokumentet(u, varselet, krav?.dokument);
+    });
   return ut;
 }
 
@@ -844,7 +847,7 @@ function skriv(
       ? utled([...lest, lestRad], kjerne.regler).journal.at(-1)
       : lestRad;
     if (nytt?.art !== 'dokument') throw new Skrivefeil('Brevet mangler i journalen.');
-    bundne = vedleggTilBrevet(nytt.dokument, u);
+    bundne = vedleggTilBrevet(nytt.dokument, u, kjerne.regler);
     if (bundne.length) data.dokumentasjon = bundne;
     brevet = brevtekstFor(
       { ...nytt.dokument, dokumentasjon: bundne },

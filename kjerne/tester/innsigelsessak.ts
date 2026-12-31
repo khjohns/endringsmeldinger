@@ -7,7 +7,7 @@ import { UgyldigVurdering } from '../regler/feil.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import type { InnsigelseFoer } from '../frosset/standpunkt.ts';
-import { innsigelseneFoer, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
+import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
 import { type Data, KLAR_OVER, PAABEROPELSE, sak, svar } from './brevsak.ts';
 
@@ -127,6 +127,3 @@ const brevene = (s: Sak, alle: readonly InnsigelseFoer[]): (string | null)[] =>
 
 /** Brevet innsigelsen som står mot varselet for hver kravpost, er i, eller `null` uten en innsigelse. */
 export const innsigelsene = (s: Sak) => brevene(s, innsigelseneFoer(s.u(), 'vederlag'));
-
-/** Brevet innsigelsen byggherren må ta stilling til for hver kravpost, er i, eller `null`. */
-export const uavklarte = (s: Sak) => brevene(s, uavklarteInnsigelser(s.u(), 'vederlag'));

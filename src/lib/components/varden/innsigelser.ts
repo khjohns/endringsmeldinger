@@ -5,6 +5,7 @@
 
 import {
   erKravpostvarselhjemmel,
+  erStandpunktTilVarsel,
   type Innsigelseshjemmel,
   type Spor,
   type Standpunkt,
@@ -12,11 +13,10 @@ import {
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
   endredeVarselstandpunkter,
-  innsigelsenSomHindrer,
+  innsigelsenVedSpoersmaalet,
   tidligereInnsigelser,
   type TidligereInnsigelse,
 } from '#lib/kjernesak/innsigelser.ts';
-import { innsigelsenGjelderIkke } from '#lib/kjernesak/vederlagskrav.ts';
 import { brevet, type Brevref } from './lesing';
 import { oppgivelsestekst } from './tekster/standpunkt';
 
@@ -58,7 +58,7 @@ export function innsigelsenSomGisOpp<T extends TidligereInnsigelse>(
   iTide: boolean | null,
   innsigelsene: readonly T[]
 ): T | null {
-  return iTide === true ? (innsigelsene.find((x) => x.iTideBetyr === 'gir_opp') ?? null) : null;
+  return iTide === true ? (innsigelsene.find((x) => x.utfall === 'staar') ?? null) : null;
 }
 
 /** Linjen i «Punktene i brevet» når standpunktet gir opp en innsigelse (VS-U146 punkt 12), ellers `null`. */
@@ -89,30 +89,60 @@ export function varselsvalget(
   };
 }
 
+/** Varslene svaret i brevet `dokument` har en innsigelse mot, med kravposten når varselet er for en. */
+const innsigelseneIBrevet = (u: Utledning, spor: Spor, dokument: string) =>
+  u.spor[spor].svar
+    .filter((s) => s.dokument === dokument)
+    .flatMap((s) => s.standpunkter)
+    .flatMap((x) => {
+      if (!erStandpunktTilVarsel(x) || x.iTide) return [];
+      const forPosten = x.hjemmel === '34.1.3' || erKravpostvarselhjemmel(x.hjemmel);
+      return [{ hjemmel: x.hjemmel, post: forPosten ? x.gjelder : null }];
+    });
+
+/** Kravpostene i brevet `dokument` som bygger på et varsel det har en innsigelse mot for en annen kravpost. */
+function posteneUtenInnsigelsen(u: Utledning, spor: Spor, dokument: string) {
+  const medInnsigelse = innsigelseneIBrevet(u, spor, dokument);
+  const har = (v: { hjemmel: Innsigelseshjemmel; post: string | null }) =>
+    medInnsigelse.some((x) => x.hjemmel === v.hjemmel && x.post === v.post);
+  return u.spor[spor].svar
+    .filter((s) => s.dokument === dokument)
+    .flatMap((s) => {
+      const ved = (u.varsleneVedSvaret[s.id] ?? []).filter((v) => v.post !== null);
+      const varslene = new Set(ved.filter(har).map((v) => `${v.hjemmel} ${v.varsel}`));
+      return ved.filter((v) => !har(v) && varslene.has(`${v.hjemmel} ${v.varsel}`));
+    });
+}
+
+export const innsigelseForEnAnnen = (u: Utledning, dokument: string, post: string): boolean =>
+  posteneUtenInnsigelsen(u, 'vederlag', dokument).some((v) => v.post === post);
+
 /**
- * Kravpostene og bestemmelsene der et nytt svar ikke fylles ut fra svaret i brevet `dokument`: dem med en innsigelse
- * som står eller må tas stilling til (VS-U137 punkt 10 og 14), og kravpostene brevet sa at innsigelsen for en annen
- * ikke gjelder (punkt 12).
+ * Kravpostene og bestemmelsene der et nytt svar ikke fylles ut fra svaret i brevet `dokument`: der en innsigelse står,
+ * der brevet har en innsigelse mot varselet for en annen kravpost, og der varselet som kom i tide, er byttet
+ * (VS-U146 punkt 12). En innsigelse fylles aldri ut.
  */
 export const varsleneSomVelgesPaaNytt = (u: Utledning, spor: Spor, dokument: string): Set<string> =>
   new Set([
-    ...(spor === 'vederlag' ? innsigelsenGjelderIkke(u, dokument).keys() : []),
-    ...endredeVarselstandpunkter(u, spor, dokument).map(({ hjemmel, post }) =>
+    ...[
+      ...endredeVarselstandpunkter(u, spor, dokument),
+      ...posteneUtenInnsigelsen(u, spor, dokument),
+    ].map(({ hjemmel, post }) =>
       post === null ? hjemmel : hjemmel === '34.1.3' ? `34.1.3:${post}` : post
     ),
     ...tidligereInnsigelser(u, spor)
-      .filter((x) => x.utfall !== 'vises')
+      .filter((x) => x.utfall === 'staar')
       .map((x) => (erKravpostvarselhjemmel(x.hjemmel) ? x.gjelder : x.hjemmel)),
   ]);
 
 /**
  * Spørsmålet om varselet `varsel` og innsigelsen byggherren svarer på, så et valg i utkastet ikke blir stående
- * når det er et annet (`foelgVarselspoersmaalet`, VS-U137 punkt 10).
+ * når det er et annet (`foelgVarselspoersmaalet`, VS-U146 punkt 12).
  */
 export function innsigelsespoersmaalet(
   varsel: string | undefined,
   innsigelsene: readonly TidligereInnsigelse[]
 ): string {
-  const x = innsigelsenSomHindrer(innsigelsene);
+  const x = innsigelsenVedSpoersmaalet(innsigelsene);
   return `${varsel} ${x ? `${x.utfall} ${x.dokument}` : 'i tide'}`;
 }

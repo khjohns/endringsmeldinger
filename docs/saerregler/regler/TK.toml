@@ -567,6 +567,7 @@ utfall = "med videre"
 dekning = "mangler"
 i_det_nye = "Forholdet i svaret: Brevet viser ikke forutsetningen fra forholdet"
 tema = ["svaret, varslene og innsigelsene"]
+dekker = ["M:F3646h"]
 
 [[regel]]
 id = "TK-48"
@@ -645,9 +646,9 @@ sted = [
   "kjerne/frosset/brevdeler.ts:innsigelsenFoer",
   "kjerne/frosset/blankettdeler.ts:innsigelsen",
 ]
-belegg = ["VS-U146 punkt 13", "LV-U119"]
+belegg = ["VS-U146 punkt 13", "LV-U119", "VS-U171", "VS-U176"]
 utfall = "med videre"
-endring = "Gjaldt den tidligere innsigelsen et annet varsel, sier brevet det (R:BR-11). Innsigelsen kan også være gitt i et innlegg eller et dokument, også i en annen sak (VS-U146 punkt 13). Er den frafalt i et brev, regnes bare det som er gitt etterpå."
+endring = "Gjaldt den tidligere innsigelsen et annet varsel, sier brevet det (R:BR-11). Innsigelsen kan også være gitt i et innlegg eller et dokument, også i en annen sak (VS-U146 punkt 13). Er den frafalt i et brev, regnes bare det som er gitt etterpå. Gjaldt innsigelsen etter punkt 33.6.1 et tidligere krav, viser alle senere brev til den første innsigelsen og sier hvilket krav den gjaldt (VS-U171), også når byggherren i mellomtiden har svart at dagene i en annen versjon kom i tide (VS-U176)."
 grunn = "For kravposter etter 34.4 omtaler brevet den første innsigelsen mot det tidligere varselet separat. Det nye varselet har egen dato. Dette gjelder også når innsigelsen først stod i et eget varselsvar (VS-U146 punkt 13)."
 dekning = "mangler"
 i_det_nye = "Tidligere standpunkt: Svaret sier ikke hvor innsigelsen først ble gitt. Modellen har bare foerstGitt på brevet"
@@ -667,15 +668,12 @@ endring = "Står bare når innsigelsen gjaldt det samme varselet. Er det nye kra
 dekning = "mangler"
 i_det_nye = "Frafall av innsigelse: Brevet sier ikke at innsigelsen er frafalt"
 tema = ["svaret, varslene og innsigelsene"]
-dekker = ["M:F133", "M:F2409c"]
+dekker = ["M:F133", "M:F2409c", "M:F3646c", "M:F3646f", "M:F3646n", "M:F3646o", "M:F3646p", "M:F3646w"]
 
 [[regel]]
 id = "TK-56"
-regel = "For en innsigelse som gjelder en annen kravpost, må byggherren ta stilling til om den også gjelder denne, og brevet sier når den ikke gjør det. Det regnes ikke som at innsigelsen er frafalt."
-sted = [
-  "kjerne/frosset/brevdeler.ts:gjelderAnnenKravpost",
-  "src/lib/components/varden/kommandoer.ts",
-]
+regel = "For et varsel byggherren har en innsigelse mot for en annen kravpost, svarer de for denne kravposten også. Har de ingen innsigelse for den, sier brevet ikke noe om det (VS-U146 punkt 16)."
+sted = ["src/lib/components/varden/kommandoer.ts"]
 belegg = ["VS-U146 punkt 15"]
 utfall = "med videre"
 endring = "Innsigelsen gjelder alle kravpostene som bygger på varselet, når byggherren ikke sier at den bare gjelder noen av dem. Avgrensningen står i den nye innsigelsen, ikke som en gammel innsigelse som ikke gjelder (R:BR-15)."
@@ -691,7 +689,6 @@ sted = ["kjerne/utledning/innsigelser.ts:uavklart"]
 belegg = ["VS-U146 punkt 12, 13 og 16"]
 utfall = "faller"
 grunn = "Uten innsigelse nå eller tidligere i et brev mot varselet kravposten bygger på, utelates det. Ved en ny innsigelse omtales den tidligere innsigelsen mot et annet varsel separat (R:BR-04 og BR-11)."
-dekker = ["M:F3294ad"]
 
 [[regel]]
 id = "TK-58"
@@ -705,6 +702,7 @@ utfall = "med videre"
 dekning = "delvis"
 i_det_nye = "Hva varselet gjelder: Bare varselet etter 33.4 gjengis med grunnen. Henvisningene i vederlaget har den ikke"
 tema = ["brevet"]
+dekker = ["M:F3647n"]
 
 [[regel]]
 id = "TK-59"
@@ -827,7 +825,7 @@ endring = "Bare datoen for et dokument et krav eller en påberopelse viser til, 
 dekning = "mangler"
 i_det_nye = "Retting av datoer: Modellen har virkningen (viserTil), men brevet mangler"
 tema = ["datoene og rettingen av dem"]
-dekker = ["X:kjerne/frosset/varselendringstekst.ts:varselendringstekst"]
+dekker = ["X:kjerne/frosset/varselendringstekst.ts:varselendringstekst", "M:F3647m"]
 
 [[regel]]
 id = "TK-68"
@@ -1109,10 +1107,10 @@ grunn = "OV-U150 punkt 1 og VS-U146 «Endret innhold» om MM-U43: svar uten virk
 id = "TK-91"
 regel = "Godtakelsen sier hvilket svar totalentreprenøren godtar, og hvilket brev det står i."
 sted = ["kjerne/frosset/brevtekst.ts:utsagnstekst"]
-belegg = ["LV-U84 punkt 17", "VS-U146 punkt 12"]
+belegg = ["LV-U84 punkt 17", "VS-U146 punkt 12", "LV-U124"]
 tester = ["kjerne/tester/akseptfristen.test.ts", "kjerne/tester/svaret.test.ts"]
 utfall = "med videre"
-endring = "Brevet sier for hver kravpost og frist hva som godtas, hva som var krevd, og hvilken innsigelse som godtas. For forholdet sier det hvilke krav som faller bort, og om saken er avsluttet (R:BR-61, KA-U92)."
+endring = "Brevet sier for hver kravpost og frist hva som godtas, hva som var krevd, og hvilken innsigelse som godtas. For forholdet sier det hvilke krav som faller bort, og om saken er avsluttet (R:BR-61, KA-U92). Er kravet tapt uten at byggherren har oppgitt noe tall, gjelder LV-U124."
 dekning = "delvis"
 i_det_nye = "Brevtekst som mangler: godtakelsen og fristgodtakelsen. Innsigelsen mangler for fristen, og godtakelsen av avslaget på forholdet mangler"
 tema = ["brevet"]
@@ -1158,9 +1156,9 @@ sted = [
   "kjerne/frosset/brevtekst.ts:utsagnstekst",
   "kjerne/frosset/ordlyd.ts:BREVTEKSTENS_ORDLYD",
 ]
-belegg = ["LV-U84 punkt 10", "KA-U51 punkt 1–3", "HF-U35"]
+belegg = ["LV-U84 punkt 10", "KA-U51 punkt 1–3", "HF-U35", "LV-U123"]
 utfall = "med videre"
-endring = "Trekkes påberopelsen, sier brevet også at kravene faller bort og saken er avsluttet (VS-U146 punkt 20, R:BR-61)."
+endring = "Trekkes påberopelsen, sier brevet også at saken er avsluttet, og hvilket krav som faller bort (VS-U146 punkt 20, LV-U123)."
 dekning = "mangler"
 i_det_nye = "Trekk: Modellen har virkningen, men brevet mangler"
 tema = ["trekk"]
@@ -1542,8 +1540,9 @@ sted = [
   "kjerne/frosset/brevtittel.ts:tittelUtenBrevtittel",
   "kjerne/frosset/ordlyd.ts:VARSELTITTEL_I_TRAADEN",
 ]
-belegg = ["VS-U146 M5"]
+belegg = ["VS-U146 M5", "LV-U125"]
 utfall = "med videre"
+endring = "Varsler brevet om både vederlagsjustering og fristforlengelse, nevner tittelen begge (LV-U125)."
 grunn = "Tittelen er design, avgjort av oppdragsgiver 18.12 i #3092 og ikke ført som vedtak."
 dekning = "delvis"
 i_det_nye = "Titler: titlene nevner bare det første varselet"
@@ -1552,14 +1551,16 @@ dekker = ["M:F3092a", "M:F3092c"]
 
 [[regel]]
 id = "TK-125"
-regel = "Varselet etter punkt 34.1.2 nevnes ikke i tittelen når brevet også har et annet varsel."
+regel = "Varselet etter punkt 34.1.2 nevnes ikke i tittelen når brevet også har et annet varsel om vederlaget. Med bare varselet etter punkt 33.4 nevnes begge."
 sted = ["kjerne/frosset/brevtittel.ts:tittelUtenBrevtittel"]
+belegg = ["LV-U125"]
 utfall = "med videre"
+endring = "Gjelder ikke når brevet også varsler om fristforlengelse. Da nevner tittelen både vederlagsjusteringen og fristforlengelsen (LV-U125)."
 grunn = "Særregel for tittelen, avgjort av oppdragsgiver 18.12 i #3092 som design og ikke ført som vedtak."
 dekning = "mangler"
 i_det_nye = "Titler: titlene tar det første varselet, også når det er etter punkt 34.1.2"
 tema = ["brevet"]
-dekker = ["M:F3092b"]
+dekker = ["M:F3092b", "M:F3646g"]
 
 [[regel]]
 id = "TK-126"
@@ -1772,9 +1773,9 @@ dekker = ["M:F2529x", "M:F2840c", "M:F2840d"]
 id = "TK-143"
 regel = "Er vederlagskravet trukket eller falt bort, kan totalentreprenøren sende det på nytt, og skjemaet spør om posten bygger på varselet som alt er i saken, som første gang."
 sted = ["src/lib/kjernesak/vederlagskrav.ts"]
-belegg = ["VS-U146 punkt 9 og 20, og M2"]
+belegg = ["VS-U146 punkt 9 og 20, og M2", "VS-U173"]
 utfall = "med videre"
-endring = "Hver kravpost sier hvilke varsler den bygger på, og totalentreprenøren velger mellom et tidligere varsel og kravet selv, eller begge (VS-U146 punkt 9). Er påberopelsen trukket eller avslaget på forholdet godtatt, er saken avsluttet, og kravet må sendes i en ny sak (punkt 20)."
+endring = "Hver kravpost sier hvilke varsler den bygger på, og totalentreprenøren velger mellom et tidligere varsel og kravet selv, eller begge (VS-U146 punkt 9). Er påberopelsen trukket eller avslaget på forholdet godtatt, er saken avsluttet, og kravet må sendes i en ny sak (punkt 20). Etter punkt 34.1.2 viser det nye kravet til varslene i saken, også til et trukket krav som selv var varselet (VS-U164 og VS-U173)."
 dekning = "modellen"
 i_det_nye = "maaVelge, varsleneKanStemme og erStengt. Prøven har valget for vederlaget (DETTE_BREVET)"
 dekker = ["M:F3324x"]

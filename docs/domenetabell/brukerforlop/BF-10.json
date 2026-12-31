@@ -33,7 +33,9 @@
     "LV-U57",
     "KA-U19",
     "OV-U144",
-    "VS-U146"
+    "VS-U146",
+    "OV-U150",
+    "VS-U177"
   ],
   "venter_paa": [
     "#1615",
@@ -66,6 +68,11 @@
       "dato": "2026-12-26",
       "forhold": "VS-U146 punkt 20, #3524",
       "hva": "En avsluttet sak åpnes ikke igjen. Forholdet tas opp i en ny sak."
+    },
+    {
+      "dato": "2026-12-31",
+      "forhold": "VS-U177, #3649",
+      "hva": "U-8 sier at dokumentet med varselet følger med til en ny versjon, med den rettede fila."
     }
   ],
   "bestilling": "BF-10.md"

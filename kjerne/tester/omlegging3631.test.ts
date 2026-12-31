@@ -1203,7 +1203,7 @@ describe('oppslag i steg 2', () => {
     const brev = svarVederlag(s, { P1: DELVIS }, { hovedkrav_varslet_i_tide: false });
     expect(tekst(brev)).toContain('25. september 2026');
   });
-  it('svar for seg på et trukket krav avhenger av henvisningen (VS-U146 punkt 16)', () => {
+  it('varselet i et trukket krav besvares i svaret på det nye kravet, med og uten henvisning (VS-U173, VS-U146 punkt 16)', () => {
     for (const viserTil of [false, true]) {
       const s = svikt();
       s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
@@ -1216,10 +1216,10 @@ describe('oppslag i steg 2', () => {
           type: 'brev',
           svar: [svar('vederlag', id, { varslet_i_tide: false }, {}, null)],
         })
-      ).toBe(viserTil ? 'KRAVET_BYGGER_PAA_VARSELET' : null);
+      ).toBe('KRAVET_BYGGER_PAA_VARSELET');
     }
   });
-  it('svar på et annet krav frafaller ikke innsigelsen mot det trukne kravet (VS-U146 punkt 12)', () => {
+  it('«i tide» i svaret på det nye kravet gir opp innsigelsen mot varselet i det trukne (VS-U173, VS-U146 punkt 12)', () => {
     const s = svikt();
     s.send('TE', vederlagskrav([FAST]));
     const id = s.krav('vederlag');
@@ -1229,14 +1229,11 @@ describe('oppslag i steg 2', () => {
       svar: [svar('vederlag', id, { varslet_i_tide: false }, {}, null)],
     });
     s.send('TE', vederlagskrav([FAST]));
-    svarVederlag(s, { P2: DELVIS }, { hovedkrav_varslet_i_tide: true });
-    s.send(
-      'TE',
-      vederlagskrav([{ ...FAST, betegnelse: 'P2', beloep: 150000 }], {
-        viser_til: [{ varsel: id }],
-      })
-    );
     expect(innsigelseneFoer(s.u(), 'vederlag')).toMatchObject([{ gjelder: id }]);
+    const brev = tekst(svarVederlag(s, { P2: DELVIS }, { hovedkrav_varslet_i_tide: true }));
+    expect(brev).toContain('gir opp innsigelsen i brev 4 av 5. oktober 2026');
+    s.send('TE', vederlagskrav([{ ...FAST, betegnelse: 'P2', beloep: 150000 }]));
+    expect(innsigelseneFoer(s.u(), 'vederlag')).toEqual([]);
   });
   it('merknad etter punkt 34.4 beholder begge varslene (VS-U146 punkt 9)', () => {
     const s = paaberopt();

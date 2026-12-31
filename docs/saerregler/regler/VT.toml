@@ -691,16 +691,14 @@ dekker = ["M:F534"]
 [[regel]]
 id = "VT-57"
 regel = "Et varsel kan ikke være sendt en senere dag enn kravet som bygger på det. Samme dag er nok. Regelen prøves også når et lagret krav leses, og kravet er da ikke forstått."
-sted = [
-  "kjerne/spor/vederlag/utledning.ts:varslerSendtTilOgMed",
-  "kjerne/spor/vederlag/utledning.ts:kontrollerKravpostvarslene",
-]
+sted = ["kjerne/spor/vederlag/utledning.ts:avvikIVederlagsvarslene"]
 belegg = ["VS-U146 punkt 17"]
 utfall = "med videre"
 endring = "En rettet dato og et bytte av varsel avvises også når datoen er etter kravet (VS-U146 punkt 17)."
 dekning = "delvis"
 i_det_nye = "Journalen og leseren: varselFoerKravet og VARSELET_ER_ETTER_KRAVET. Mangler prøvingen av lagrede krav."
 tema = ["samme dag", "journalen og formatet"]
+dekker = ["M:F3646s", "M:F3647a", "M:F3647p", "M:F3647t", "M:F3647q", "M:F3647w", "M:F3647x"]
 
 [[regel]]
 id = "VT-58"
@@ -1096,9 +1094,9 @@ dekker = ["M:F3210d"]
 id = "VT-90"
 regel = "Er datoen for varselet rettet, sier kravet datoen etter rettingen og hvilket brev den er rettet i. Er varselet vedlagt, sier kravet det."
 sted = ["kjerne/spor/vederlag/tekst.ts:omVarseletFoer"]
-belegg = ["LV-U83", "VS-U146 punkt 11", "OV-U150 punkt 2 og 3"]
+belegg = ["LV-U83", "VS-U146 punkt 11", "OV-U150 punkt 2 og 3", "VS-U174"]
 utfall = "med videre"
-endring = "Et dokument legges alltid ved og kalles et dokument, ikke et brev. Datoen er den totalentreprenøren oppga i kravet, eller rettet i et kort brev. At dokumentet rettes, endrer den ikke (OV-U150 punkt 2 og 3)."
+endring = "Et dokument legges alltid ved og kalles et dokument, ikke et brev. Datoen er den totalentreprenøren oppga i kravet, eller rettet i et kort brev. At dokumentet rettes, endrer den ikke (OV-U150 punkt 2 og 3). Er fila i dokumentet rettet, legges den rettede fila ved et nytt krav. Krav som alt er sendt, endres ikke (VS-U174)."
 grunn = "Verken feilkode eller feilinnføring. i denne delen."
 dekning = "mangler"
 i_det_nye = "Retting av datoer: viserTil i modellen retter datoen. Brevet i prøven har ikke noe om det."
@@ -1328,8 +1326,9 @@ sted = [
   "kjerne/spor/vederlag/tekst.ts:varselruten",
   "kjerne/spor/vederlag/tekst.ts:svartabellen",
 ]
-belegg = ["LV-U108", "VS-U146 punkt 15", "OV-U89 punkt 8"]
+belegg = ["LV-U108", "VS-U146 punkt 15", "OV-U89 punkt 8", "LV-U122"]
 utfall = "med videre"
+endring = "Oversikten viser ett beløp per kravpost og viser med stjerne til det andre beløpet ved kravposten (LV-U122)."
 dekning = "prøven"
 i_det_nye = "svardelen: ett beløp for hvert ledd, og summen av det første."
 dekker = ["M:F2337g"]

@@ -47,7 +47,7 @@
     innsigelsespoersmaalet,
     varselsvalget,
   } from './innsigelser';
-  import { innsigelsenSomHindrer } from '#lib/kjernesak/innsigelser.ts';
+  import { innsigelsenVedSpoersmaalet } from '#lib/kjernesak/innsigelser.ts';
   import { fokuser } from './mangler';
   import Postliste from './Postliste.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
@@ -197,7 +197,7 @@
         .map((v) => v.id + ' ' + v.henvisning.dato)
         .sort(),
       sisteDatoopplysning(u, 'klar_over_forholdet')?.dato,
-      innsigelsenSomHindrer(motVarselet)?.omtale?.mener,
+      innsigelsenVedSpoersmaalet(motVarselet)?.omtale?.mener,
     ]);
     foelgVarselspoersmaalet(valg, innsigelsespoersmaalet(grunnlaget, motVarselet), {
       varselITide: null,

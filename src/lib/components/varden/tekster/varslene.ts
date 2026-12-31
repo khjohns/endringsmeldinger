@@ -1,11 +1,9 @@
 import type { Kravspor, Varselhjemmel } from '#kjerne/typer.ts';
-import type { Aarsaken } from '#lib/kjernesak/vederlagskrav.ts';
 import type { Brevref } from '../lesing';
 import type { Varselkilde } from '../varsellinjene';
 import { SAKSDELEN, VARSELNAVN, brevref } from './felles';
-import { haerdet, hjemmelsmerke, oppramset } from './format';
+import { haerdet, hjemmelsmerke } from './format';
 import { liten } from './fristkrav';
-import { innsigelsesordene } from './svaret';
 
 /** Teksten før og etter lenken til et brev. */
 export interface Lenketekst {
@@ -46,49 +44,6 @@ export const VARSLENE = haerdet({
    */
   gittI: (hjemmel: Varselhjemmel, gitt: Varselkilde) =>
     hjemmel === '32.2' && gitt === 'kravet' ? 'Gitt med påberopelsen i' : VARSLENE_GITT[gitt],
-  /** Innsigelsen som ikke står mot noen kravpost, med det brevet sier (LV-U109, VS-U137 punkt 5). */
-  innsigelse: (hjemmel: '34.3.3' | '34.4') =>
-    ({
-      foer: 'Byggherren gjorde gjeldende i',
-      etter: ` at ${innsigelsesordene(hjemmel, { henvisning: true })}`,
-    }) satisfies Lenketekst,
-  /** Det innsigelsen gjaldt da den ble fremsatt: kravpostene i kravet, ellers arbeidet i varselet. */
-  innsigelsenGjaldt: (kravposter: string[], arbeid: string | null) =>
-    kravposter.length
-      ? {
-          etikett: kravposter.length === 1 ? 'For kravpost:' : 'For kravpostene:',
-          navn: oppramset(kravposter),
-        }
-      : arbeid
-        ? { etikett: 'Arbeidet varselet gjelder:', navn: arbeid }
-        : null,
-  /** Hvorfor innsigelsen ikke står mot kravposten, eller mot noen kravpost når den bare gjaldt varselet. */
-  aarsaken: (art: Aarsaken['art'], post: string | null): Lenketekst => {
-    const posten = post ?? 'Kravposten';
-    switch (art) {
-      case 'fjernet':
-        return { foer: `${posten} er fjernet fra kravet i`, etter: '' };
-      case 'ikke_med':
-        return { foer: `${posten} er ikke med i det nye kravet i`, etter: '' };
-      case 'annet_varsel':
-        return { foer: `${posten} viser nå til varselet i`, etter: '' };
-      case 'annen_oppgjoersform':
-        return { foer: `${posten} fikk en annen oppgjørsform i`, etter: '' };
-      case 'ingen_kravpost':
-        return { foer: 'Ingen kravpost i kravet i', etter: ' viser til varselet' };
-      // Linja for det siste brevet sier at ingen andre kravposter viser til varselet.
-      case 'gitt_opp_i_flere_brev':
-        return { foer: `Byggherren har gitt opp innsigelsen for ${posten} i`, etter: '' };
-      case 'gitt_opp':
-        return {
-          foer: `Byggherren har gitt opp innsigelsen for ${posten} i`,
-          etter: ', og ingen andre kravposter viser til varselet',
-        };
-    }
-  },
-  /** VS-U137 punkt 10. `poster` er kravpostene, eller varselet en av dem viser til nå. */
-  uavklartInnsigelse: (poster: string) =>
-    `Byggherren har ikke tatt stilling til om innsigelsen også gjelder ${poster}`,
   /** Lenken til brevet i tråden. */
   brev: brevref,
   akseptfrist: 'Akseptfrist for byggherrens svar',

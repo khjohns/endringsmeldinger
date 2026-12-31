@@ -1,6 +1,7 @@
 import type { Underkategori } from '../../format/koder.ts';
 import type { Setning } from '../../frosset/blankettdeler.ts';
 import {
+  BLANKETTENS_ORDLYD,
   FEILET_VED_VARSELET,
   feiletVedVarselet,
   kravenesOmtale,
@@ -173,17 +174,8 @@ export const FORHOLDET_I_BLANKETTEN = {
     ...(foer && foer.mente !== mener ? [` om at varselet ${FEILET_VED_VARSELET[foer.mente]}`] : []),
     '.',
   ],
-  tidligereInnsigelse: (
-    om: Setning | null,
-    kilde: Blankettledd,
-    mente: MenerOmVarselet
-  ): Setning => [
-    'Byggherren gjorde først gjeldende i ',
-    kilde,
-    ' at ',
-    ...(om ?? ['varselet etter punkt 32.2']),
-    ` ${FEILET_VED_VARSELET[mente]}.`,
-  ],
+  tidligereInnsigelse: (om: Setning | null, kilde: Blankettledd, mente: MenerOmVarselet): Setning =>
+    BLANKETTENS_ORDLYD.foerstGjort(om ?? ['varselet etter punkt 32.2'], kilde, mente),
   /** `mente` er alt byggherren har ment i innsigelsen de gir opp. */
   girOppInnsigelsen: (
     mente: MenerOmVarselet,

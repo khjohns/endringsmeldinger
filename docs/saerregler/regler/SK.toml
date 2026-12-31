@@ -317,10 +317,10 @@ dekker = ["M:F454"]
 id = "SK-27"
 regel = "Løsningen lagrer standpunktene og tallene slik kontrollen regnet dem ut, og ikke tallene fra skjemaet. Svaret på forholdet har ingen tall."
 sted = ["kjerne/kommandoer/skriving.ts:svar"]
-belegg = ["B-13", "VS-U163", "VS-U165"]
+belegg = ["B-13", "VS-U163", "VS-U165", "VS-U169"]
 tester = ["kjerne/tester/kjerne.test.ts: ANNET_RESULTAT"]
 utfall = "med videre"
-endring = "Resultatet og summene lagres ikke (FM-52). Byggherren skriver selv tallet i hvert ledd (VS-U163 punkt 6 og VS-U165)."
+endring = "Byggherren skriver selv tallene (VS-U163 punkt 6 og VS-U165), med ett felles tall ved tap etter VS-U169. Resultatet og summene lagres ikke (FM-52)."
 grunn = "Verken feilkode eller feilinnføring"
 dekning = "prøven"
 i_det_nye = "byggPostsvarene og fristsvarene lagrer tallene for hvert ledd"
@@ -1581,9 +1581,9 @@ sted = [
   "kjerne/utledning/kontroller.ts:kontrollerSvarPaaVarselet",
   "kjerne/utledning/utled.ts:utledSporene",
 ]
-belegg = ["MM-U43 punkt 1", "VS-U146 punkt 16"]
+belegg = ["MM-U43 punkt 1", "VS-U146 punkt 16", "VS-U172"]
 utfall = "med videre"
-endring = "Standpunktet etter punkt 34.1.2 ved et varsel etter en annen bestemmelse faller (DO-08). Begrunnelsen etter punkt 33.6.2 kan også besvares for seg (VS-U88 punkt 8 i «Endret innhold»)."
+endring = "Standpunktet etter punkt 34.1.2 ved et varsel etter en annen bestemmelse faller (DO-08). Begrunnelsen etter punkt 33.6.2 kan også besvares for seg (VS-U88 punkt 8 i «Endret innhold»), men ikke så lenge et krav med dager står, heller ikke når begrunnelsen er sendt etter kravet (VS-U172)."
 dekning = "modellen"
 i_det_nye = "varseletKanBesvares og Kjerne.varslet. Modellen utelukker ikke punkt 32.2"
 dekker = ["M:F2177l", "M:F2529t"]
@@ -1763,13 +1763,17 @@ dekker = ["M:F485"]
 [[regel]]
 id = "SK-151"
 regel = "Kravet kan ikke bygge på et varsel som ble sendt en senere dag. Samme dag godtas. Bare rettingene fra før kravet regnes med, så en senere retting gjør ikke et sendt krav ugyldig."
-sted = ["kjerne/utledning/utled.ts:utledSporene"]
+sted = [
+  "kjerne/spor/vederlag/utledning.ts:avvikIVederlagsvarslene",
+  "kjerne/utledning/varselendringer.ts:avvikIVarslene",
+]
 belegg = ["VS-U146 punkt 17", "MM-U43 punkt 8"]
 utfall = "med videre"
 endring = "Gjelder varslene etter alle bestemmelsene, også i et dokument og i en annen sak (DO-26). En ny dato som er senere enn kravet, avvises når den rettes (DO-56)."
 dekning = "modellen"
 i_det_nye = "ingenDatoErSenere og varselFoerKravet. Prøven prøver bare vederlaget"
 tema = ["samme dag"]
+dekker = ["M:F3647b", "M:F3647u", "M:F3647v"]
 
 [[regel]]
 id = "SK-152"
@@ -2011,8 +2015,9 @@ dekker = ["M:F2506e"]
 id = "SK-174"
 regel = "Rettes dokumentet det vises til, gjelder henvisningen den siste utgaven. Rettes det bort fra saken, faller henvisningen bort. Den faller også bort når rettingen gir dokumentet en annen avsender."
 sted = ["kjerne/utledning/registreringen.ts:sammeKorrespondanse"]
-belegg = ["OV-U133", "OV-U150 punkt 2"]
+belegg = ["OV-U133", "OV-U150 punkt 2", "VS-U174", "VS-U177"]
 utfall = "med videre"
+endring = "Et nytt krav (VS-U174) og en ny versjon av påberopelsen (VS-U177) bruker den rettede fila, med samme dato og varsel. Fila i et brev som alt er sendt, endres ikke."
 dekning = "mangler"
 i_det_nye = "Samme dokument: Ingen henvisning til motpartens dokument"
 tema = ["dokumenter, innlegg og vedlegg"]

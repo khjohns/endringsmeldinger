@@ -5,6 +5,7 @@
  */
 
 import { paaberopelsenErTrukket } from '../../utledning/bortfallet.ts';
+import { iDetRettedeDokumentet } from '../../utledning/dokumentene.ts';
 import { slikDenVises } from '../../utledning/slikdenvises.ts';
 import type { Forholdsresultat } from '../../regler/typer.ts';
 import type { MenerOmVarselet, Svar } from '../../typer.ts';
@@ -91,8 +92,10 @@ export interface ValgbartVarsel extends MuligVarsel {
  * den gjeldende bygger på, kan velges også når det er rettet bort fra dokumentet (OV-U150 punkt 2).
  */
 export function varsleneSomKanVelges(u: Utledning): ValgbartVarsel[] {
-  const kjente = [...varsleneISaken(u).values()].map((k) => k.varsel);
-  const gjeldende = varsleneEtterDato(u, u.spor.forhold.gjeldendeKrav);
+  const kjente = [...varsleneISaken(u).values()].map((k) => iDetRettedeDokumentet(u, k.varsel));
+  const gjeldende = varsleneEtterDato(u, u.spor.forhold.gjeldendeKrav).map((v) =>
+    iDetRettedeDokumentet(u, v)
+  );
   const lest = muligeVarsler(u);
   for (const { id, henvisning } of gjeldende) {
     const varsel = henvisning.element ?? id;

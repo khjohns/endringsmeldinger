@@ -25,6 +25,10 @@
     "GFK-U47",
     "GFK-U48",
     "GFK-U49",
+    "GFK-U51",
+    "GFK-U52",
+    "GFK-U53",
+    "GFK-U54",
     "EO-U49",
     "FO-U10",
     "KA-U52",
@@ -1706,6 +1710,11 @@
       "dato": "2026-12-26",
       "forhold": "#3557",
       "hva": "GFK-U49: et svar blir hos godkjenneren når byggherren har sendt et annet brev som endrer forutsetningen for det. Skissen er ikke endret og viser den gamle regelen i «tekst-endret»."
+    },
+    {
+      "dato": "2026-12-28",
+      "forhold": "#3631",
+      "hva": "D-2 og tabellene om ventende brev følger GFK-U51 til GFK-U54. Skissen er ikke endret."
     }
   ]
 }

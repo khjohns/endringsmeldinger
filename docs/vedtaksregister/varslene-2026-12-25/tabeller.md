@@ -110,7 +110,7 @@ Fristkravet er 14 dager. «Hvis de tar feil» er byggherrens svar for det tilfel
 For én kravpost, eller én frist, der byggherren har innsigelsene *i₁, i₂, … iₙ* i rekkefølgen i punkt 15:
 
 - *K* er det totalentreprenøren krever.
-- *aⱼ* er det byggherren godkjenner hvis *iⱼ* og alle de neste fører fram, og de foran ikke gjør det (svar 76 D og 78 C). Byggherren skriver tallet selv.
+- *aⱼ* er det byggherren godkjenner hvis *iⱼ* og alle de neste fører fram, og de foran ikke gjør det (svar 76 D og 78 C). Byggherren skriver tallet selv. V2 og V4 har ett felles tall per frist ([VS-U169](../../plans/vedtak.md#vs-u169)).
 - *b* er det byggherren godkjenner hvis ingen av dem fører fram.
 
 **Kontrollen:** *a₁ ≤ a₂ ≤ … ≤ aₙ ≤ b ≤ K*, og etter V2, V4 og V5 er *aⱼ = 0* når byggherren ikke skriver noe annet (svar 76 D og 77 D). Sier byggherren at en av dem ikke gjelder kravposten eller fristen, er den ikke med blant *i₁ … iₙ* der (svar 78 C). Bestrider kravet det en endringsordre sier, betyr 0 at det er avslått, og at det endringsordren sier, står (**EO-U73**). Se RS-32. «≤» er «ikke bedre for totalentreprenøren enn».
@@ -145,9 +145,9 @@ For én kravpost, eller én frist, der byggherren har innsigelsene *i₁, i₂, 
 | RS-04 | V6 (begrenset) | 100 | 40 / 100 | 40 | 15 |
 | RS-05 | V2 og V3 | 14 dager | 0 / 6 / 14 | 0 | 15, svar 45 A |
 | RS-06 | V6 og V7, som begge bare begrenser. Kravposten har justerte enhetspriser | Anslag 100 | Justert slik byggherren måtte forstå, uten de påløpte utgiftene / justert slik byggherren måtte forstå / at enhetsprisene justeres. Tilfellet der bare V6 fører fram, står i begrunnelsen | Justert slik byggherren måtte forstå, uten de påløpte utgiftene | 15, svar 51 A, 56 a B og 66 A |
-| RS-07 | V2 og V4, som begge gir tap | 14 dager | 0 / 0 / 14 | 0 | 15 |
+| RS-07 | V2 og V4, som begge gir tap | 14 dager | 0 / 14 | 0 | 15, **VS-U169** |
 | RS-08 | V5, V6 og V7. Kravposten har justerte enhetspriser | Anslag 100 | Tapt / justert slik byggherren måtte forstå, uten de påløpte utgiftene / justert slik byggherren måtte forstå / at enhetsprisene justeres | Tapt | 15, svar 56 a B og 66 A |
-| RS-09 | V2, V4 og V3. Hver innsigelse gjelder alle dagene | 14 dager | 0 / 0 / 6 / 14 | 0 | 15, svar 67 B |
+| RS-09 | V2, V4 og V3. Hver innsigelse gjelder alle dagene | 14 dager | 0 / 6 / 14 | 0 | 15, svar 67 B, **VS-U169** |
 | RS-10 | V2, og byggherren vil uansett ikke godkjenne noe | 14 dager | 0 / 0 | 0 | 15 |
 | RS-11 | V3, og begrensningen er like god som resten | 14 dager | 10 / 10 | 10 | 15 |
 | RS-12 | V6 | 100 | 60 / 40 | Kan ikke sendes. 60 er bedre enn 40 | 15 |
@@ -172,7 +172,7 @@ For én kravpost, eller én frist, der byggherren har innsigelsene *i₁, i₂, 
 | RS-26 | V2 og V3. Kravet gjelder overtakelsen og en delfrist, og byggherren sier at innsigelsene ikke gjelder delfristen | 14 og 5 dager | Overtakelsen: 0 / 6 / 14. Delfristen: 5 | 0 og 5 | Felles og 15, svar 76 D og 78 C, **VS-U163** punkt 3 og **VS-U165** |
 | RS-27 | Fremdriften ble ikke hindret (33.1), og V3 | 14 dager | 0 fordi fremdriften ikke ble hindret / 6 / 14 | 0 | 15, svar 52 A, **VS-U88 punkt 16 og 17** |
 | RS-28 | V6 mot kontraktens enhetspriser, som ikke er justert | Enhetspriser | Oppgjørsformen uten utgiftene som er påløpt / oppgjørsformen | Oppgjørsformen uten de påløpte | 15, **OV-U115 punkt 5 og 23** |
-| RS-29 | V2, V4, V3, og fremdriften ble ikke hindret. Ellers som RS-09 | 14 dager | 0 / 0 / 0 fordi fremdriften ikke ble hindret / 6 / 14 | 0 | 15, svar 52 A |
+| RS-29 | V2, V4, V3, og fremdriften ble ikke hindret. Ellers som RS-09 | 14 dager | 0 / 0 fordi fremdriften ikke ble hindret / 6 / 14 | 0 | 15, svar 52 A, **VS-U169** |
 | RS-30 | Fremdriften ble ikke hindret (33.1), og ingen innsigelse | 14 dager | 0 fordi fremdriften ikke ble hindret / 14 | 0, når totalentreprenøren godtar | 15, **VS-U88 punkt 16 og 17** |
 | RS-31 | Byggherren mener at posten skal gjøres opp som regningsarbeid, og V7 hvis justerte enhetspriser likevel gjelder | Justerte enhetspriser, anslag 100 | Regningsarbeid / justert slik byggherren måtte forstå / at enhetsprisene justeres. Ikke noe beløp | Regningsarbeid | Svar 56 a B, **OV-U115 punkt 23** |
 | RS-32 | V2. Kravet bestrider 10 dager i en endringsordre | At det skal bli 15 dager | Avslått / 12 dager | De 10 dagene i endringsordren står | 15, **EO-U73** |
@@ -190,7 +190,7 @@ For én kravpost, eller én frist, der byggherren har innsigelsene *i₁, i₂, 
 | RS-44 | V4. Kravet sier ikke at det svarer på forespørselen, og byggherren mener at svaret på den mangler | 14 dager | 0 / 14. Begge ser når forespørselen ble sendt og levert, og når totalentreprenøren krevde dagene | 0 | Svar 71 B, 75 A og 76 D, **VS-U157**, **VS-U161** og **VS-U163** punkt 4 og 5 |
 | RS-45 | Byggherren avslår at enhetsprisene justeres, og V7 | Justerte enhetspriser, anslag 100 | At enhetsprisene ikke justeres / justert slik byggherren måtte forstå hvis avslaget ikke fører fram. Ikke noe beløp | Enhetsprisene justeres ikke | V7, svar 72 B, **VS-U158**. Sammenfallet er lest ut |
 | RS-46 | Byggherren avslår at enhetsprisene justeres, og V5, V6 og V7 | Justerte enhetspriser, anslag 100 | Tapt / at enhetsprisene ikke justeres, uten de påløpte utgiftene / justert slik byggherren måtte forstå, uten de påløpte utgiftene / justert slik byggherren måtte forstå. Ikke noe beløp | Tapt | V7, 15, svar 66 A og 72 B, V30, **VS-U158** og **VS-U160**. Begrensningen i leddet for avslaget følger av **VS-U165** |
-| RS-47 | V2 for de 6 dagene på taket, og V4 for de 5 dagene på fasaden. Byggherren godkjenner alle ellers | 11 dager | 0 / 6 / 11. Byggherren skriver tallene selv | 0 | Svar 76 D, **VS-U163** punkt 3, 5 og 6 |
+| RS-47 | – | – | Utgått. V2 og V4 har ikke lenger hvert sitt tall. Se RS-07 | – | **VS-U169** |
 | RS-48 | V5 for 100 av en kravpost med fast sum | 150 | 50 / 150 | 50 | Svar 77 D, **VS-U164** |
 | RS-49 | V5 for en del av kravposten, og byggherren avslår at enhetsprisene justeres | Justerte enhetspriser, anslag 100 | Det byggherren med ord sier står igjen, uten at enhetsprisene justeres / at enhetsprisene ikke justeres. Ikke noe beløp | Det som står igjen, uten at enhetsprisene justeres | Svar 77 D, **VS-U164**, og V7 |
 | RS-50 | V2 for 4 av dagene, som skyldes et annet forhold som ikke er varslet. Eksempelet i [tegning 8](tegninger/8-ett-forhold-eller-to.png) | 15 dager | 11 / 15 | 11 | Svar 76 D, **VS-U163** punkt 3 |

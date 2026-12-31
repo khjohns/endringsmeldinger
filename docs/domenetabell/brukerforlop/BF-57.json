@@ -289,7 +289,8 @@
     "MM-U30",
     "MM-U31",
     "KA-U22",
-    "VS-U146"
+    "VS-U146",
+    "VS-U173"
   ],
   "venter_paa": [
     "#3324",
@@ -312,6 +313,11 @@
       "dato": "2026-12-26",
       "forhold": "VS-U146 punkt 20, #3524",
       "hva": "En avsluttet sak åpnes ikke igjen, og forholdet tas opp i en ny sak. Klikkstiene følger skissen, som må tegnes på nytt."
+    },
+    {
+      "dato": "2026-12-31",
+      "forhold": "VS-U173, #3649",
+      "hva": "U-11 sier at det nye kravet også bygger på varselet i et trukket vederlagskrav."
     }
   ]
 }

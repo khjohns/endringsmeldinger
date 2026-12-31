@@ -2,11 +2,8 @@
 
 import { describe, expect, it } from 'vitest';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
-import {
-  innsigelserUtenKravpost,
-  varseletFoerKravet,
-  varselvalgetForKravposten,
-} from '#lib/kjernesak/vederlagskrav.ts';
+import { tidligereInnsigelser } from '../innsigelser.ts';
+import { varseletFoerKravet, varselvalgetForKravposten } from '#lib/kjernesak/vederlagskrav.ts';
 import { PAABEROPELSE, sak, vederlagskrav, vederlagssvar } from '#kjerne/tester/brevsak.ts';
 
 const VARSEL = {
@@ -95,7 +92,7 @@ describe('varslene for en kravpost som hadde oppgjørsformen før (VS-U146 punkt
 });
 
 it.each([false, true])(
-  'tidslinjen viser bare varselbytte når P1 slutter å vise til C mens P2 er uavklart (beholder C: %s, VS-U146 punkt 11–13)',
+  'skjemaet viser innsigelsen mot C for P1 og for den nye kravposten P2 (P1 beholder C: %s, VS-U146 punkt 11–13)',
   (beholderC) => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
@@ -118,18 +115,21 @@ it.each([false, true])(
       'TE',
       vederlagskrav([{ id, ...(beholderC ? p1 : post('Graving', a.id)) }, post('Spunting', c.id)])
     );
-    expect(innsigelserUtenKravpost(s.u())).toMatchObject([
-      {
-        varsel: c.id,
-        dokument: brev.event_id,
-        kravposter: [
-          {
-            betegnelse: 'P1',
-            aarsak: beholderC ? null : { art: 'annet_varsel', dokument: a.dokument },
-          },
-        ],
-        uavklartFor: [{ post: 'P2', annetVarsel: false }],
-      },
-    ]);
+    const u = s.u();
+    const [, p2] = kravposterI(u.spor.vederlag.gjeldendeKrav!);
+    const vist = tidligereInnsigelser(u, 'vederlag').map((x) => [x.gjelder, x.varsel, x.utfall]);
+    expect(vist).toEqual(
+      beholderC
+        ? [
+            [id, c.id, 'staar'],
+            [p2!.id, c.id, 'vises'],
+          ]
+        : [
+            [id, a.id, 'vises'],
+            [p2!.id, c.id, 'vises'],
+          ]
+    );
+    for (const x of tidligereInnsigelser(u, 'vederlag'))
+      expect([x.dokument, x.kravposter]).toEqual([brev.event_id, ['P1 Graving']]);
   }
 );

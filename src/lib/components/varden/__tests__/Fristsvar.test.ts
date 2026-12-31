@@ -797,7 +797,9 @@ describe('ny stillingtaking i svaret på kravet (#3638, VS-U146 punkt 12, 13 og 
       const rad = s.send('BH', JSON.parse(JSON.stringify(sendt[0]!.kommando)));
       expect(s.journal.slice(0, -1)).toEqual(foer);
       expect(brevtekst(rad)).toContain(
-        (iTide ? 'gir opp innsigelsen' : 'jf. innsigelsen') + ' i brev 4 av 5. oktober 2026'
+        iTide
+          ? 'gir opp innsigelsen i brev 4 av 5. oktober 2026'
+          : 'Byggherren gjorde først gjeldende i brev 4 av 5. oktober 2026 at varselet i brev 3 av 4. oktober 2026 mangler.'
       );
       expect(s.u().spor.frist.gjeldendeSvar!.utregning.frister).toMatchObject([
         { godkjent_dager: iTide ? 20 : 0 },

@@ -6,7 +6,6 @@
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { innsigelsenSomHindrer } from '#lib/kjernesak/innsigelser.ts';
   import Avkrysninger from './Avkrysninger.svelte';
   import { VARSELSVARENE, type SvarOmVarselet } from './forholdssvar';
   import { innsigelsenSomGisOpp, type Innsigelsesvisning } from './innsigelser';
@@ -71,8 +70,9 @@
   } = $props();
 
   let lagtTil = $state(false);
-  const hindrer = $derived(innsigelsenSomHindrer(innsigelsene));
-  const aapent = $derived(!valgfri || aapen || lagtTil || svaret !== null || !!hindrer);
+  const aapent = $derived(
+    !valgfri || aapen || lagtTil || svaret !== null || innsigelsene.length > 0
+  );
   const flere = $derived(varslene.length > 1);
   const svarene = $derived(FORHOLDSSVAR.varselSvar(flere));
   // Et svar uten innsigelsen frafaller den, også der svaret er valgfritt (VS-U146 punkt 12).

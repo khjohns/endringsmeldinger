@@ -33,7 +33,6 @@ export {
 export {
   medInnsigelsene,
   virkningenAvITide,
-  postenEllerVarselet,
   grunntekst,
   leselinjene,
   leselinjeneMedVilkaar,

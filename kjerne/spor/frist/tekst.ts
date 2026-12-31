@@ -19,6 +19,7 @@ import {
   ledd,
   standpunktsledd,
 } from '../../frosset/blankettdeler.ts';
+import type { Innsigelseskilde } from '../../frosset/standpunkt.ts';
 import { endringsteksten, staarSomFoer } from '../../frosset/oppgjoerstekst.ts';
 import { dageneBlir, dageneEtterSvaret } from '../../utledning/oppgjoeret.ts';
 import { svareneTil } from '../../utledning/foresporsler.ts';
@@ -52,7 +53,13 @@ import {
   FRISTSVARETS_ORDLYD,
   type OmtaltFrist,
 } from './ordlyd.ts';
-import { BREVTEKSTENS_ORDLYD, dager, skillet, stor } from '../../frosset/ordlyd.ts';
+import {
+  BLANKETTENS_ORDLYD,
+  BREVTEKSTENS_ORDLYD,
+  dager,
+  skillet,
+  stor,
+} from '../../frosset/ordlyd.ts';
 
 /** Fristen `gjelder` i kravet (KA-U74). */
 function fristenI(krav: Krav, gjelder: string): FristIKravet {
@@ -368,6 +375,65 @@ function omForesporslene(
   return ut;
 }
 
+/**
+ * VS-U146 punkt 12 og 13. Standpunktet til varslene etter punkt 33.4 er samlet, men innsigelsen mot hvert av dem
+ * har sin egen første dato. Et eget svar gjelder bare sitt varsel (punkt 16).
+ */
+function omFristvarslene(
+  s: Svar,
+  p: StandpunktIArt['rettidighet'],
+  b: Blankettbygger
+): Blankettledd[] | null {
+  const { j } = b.t;
+  const alene = svaretGjelderFristvarselet(s);
+  const varsler = alene ? null : innholdIFristen(j.kravVedSvaret(s)).viser_til;
+  const omAlle = BLANKETT.omVarselet(
+    varsler?.map((v) => brevetMedFristvarselet(v, b)) ?? [b.brevetMed(p.gjelder)]
+  );
+  const iSvaret = (id?: string) => (varsler ? varsler.some((v) => v.id === id) : id === p.gjelder);
+  const om = (kilder: readonly Innsigelseskilde[]) =>
+    BLANKETT.omVarselet(
+      kilder.map(({ gitt, svar }) => {
+        const kravet = varsler && !iSvaret(gitt.varsel) ? j.kravVedSvaret(j.svar(svar)) : null;
+        const v = (kravet ? innholdIFristen(kravet).viser_til : varsler)?.find(
+          (x) => x.id === gitt.varsel
+        );
+        return v ? brevetMedFristvarselet(v, b) : b.brevetMed(gitt.varsel!);
+      })
+    );
+  const kilder = b.kilder(p);
+  const mot = kilder.filter((x) => iSvaret(x.gitt.varsel));
+  const brevene = (alle: readonly Innsigelseskilde[]) => {
+    const ut = new Map<string, Innsigelseskilde[]>();
+    for (const x of alle) {
+      const noekkel = `${x.gitt.hendelse} ${p.iTide ? x.ment : x.foerst}`;
+      ut.set(noekkel, [...(ut.get(noekkel) ?? []), x]);
+    }
+    return [...ut.values()];
+  };
+  const kilden = (gruppe: readonly Innsigelseskilde[]) =>
+    b.innsigelsenI(gruppe[0]!.gitt.hendelse, p);
+  const grupper = brevene(mot);
+  if (p.iTide && grupper.length)
+    return grupper.flatMap((g, i) => [
+      ...(i ? ledd(' ') : []),
+      ...standpunktsledd(...BLANKETTENS_ORDLYD.girOpp(kilden(g), om(g), undefined, g[0]!.ment)),
+    ]);
+  const felles = grupper.length === 1 && mot.length === (varsler?.length ?? 1) ? mot : null;
+  const tekst = b.rettidigheten(p, omAlle, undefined, undefined, felles ? kilden(felles) : null);
+  if (!tekst || p.iTide) return tekst;
+  // Innsigelsen mot et varsel kravet ikke bygger på nå. Et senere varsel med et eget svar er ikke et av dem.
+  const andre = alene
+    ? []
+    : kilder.filter((x) => !iSvaret(x.gitt.varsel) && !svaretGjelderFristvarselet(j.svar(x.svar)));
+  return [
+    ...tekst,
+    ...[...(felles ? [] : grupper), ...brevene(andre)].flatMap((g) =>
+      ledd(' ', ...BLANKETTENS_ORDLYD.foerstGjort(om(g), kilden(g), g[0]!.foerst))
+    ),
+  ];
+}
+
 /** VS-U169. Den første tapsgrunnen som gjelder fristen, angir det felles tallet. */
 function foelgenAvTap(s: Svar, p: Standpunkt, krav: Krav): Blankettledd[] {
   const rader = utregningIFristen(s.utregning).frister;
@@ -428,17 +494,8 @@ function omRettidigheten(
   const erVarselet = p.hjemmel === '33.4';
   if (!erVarselet && p.hjemmel !== '33.6.2')
     throw new KanIkkeUttrykkes(`fristsvaret har et standpunkt etter punkt ${p.hjemmel}`);
-  const til =
-    erVarselet && !svaretGjelderFristvarselet(s)
-      ? innholdIFristen(j.kravVedSvaret(s)).viser_til
-      : undefined;
   const standpunktet = erVarselet
-    ? b.rettidigheten(
-        p,
-        BLANKETT.omVarselet(
-          til?.map((v) => brevetMedFristvarselet(v, b)) ?? [b.brevetMed(p.gjelder)]
-        )
-      )
+    ? omFristvarslene(s, p, b)
     : omForesporslene(p, b, svaretGjelderFristvarselet(s));
   if (!standpunktet?.length) return [];
   const del = { gjelder: s.id, punkt: p.hjemmel };
@@ -530,7 +587,14 @@ function vilkaarene(s: Svar, b: Blankettbygger): Vilkaarsdel[] {
       }
       case 'spesifisering': {
         if (utelates(p, b.t)) return [];
-        const foer = b.innsigelsen(p);
+        // VS-U171 og VS-U176. Et nytt krav er et nytt varsel om dagene. Brevet viser til den første innsigelsen,
+        // også når den gjaldt et tidligere krav, men bare innsigelsen mot det samme kravet kan gis opp.
+        const kilder = b.kilder(p);
+        const egen = kilder.find((x) => x.gitt.varsel === p.gjelder);
+        const foerste = p.iTide || svaretGjelderFristvarselet(s) ? egen : kilder[0];
+        const foer = foerste ? b.innsigelsenI(foerste.gitt.hendelse, p) : null;
+        const tidligereKrav =
+          foerste && foerste !== egen ? b.brevetMed(foerste.gitt.varsel!) : null;
         const rader = utregningIFristen(s.utregning).frister ?? [];
         const unntatt = rader.filter((r) => !r.innsigelser.some((x) => x.id === p.id));
         return [
@@ -545,7 +609,7 @@ function vilkaarene(s: Svar, b: Blankettbygger): Vilkaarsdel[] {
                 ? standpunktsledd(...BLANKETT.girOppInnsigelsen(foer))
                 : standpunktsledd(BLANKETT.ingenInnsigelseMotDagene)
               : [
-                  ...standpunktsledd(...BLANKETT.dageneForSent(foer)),
+                  ...standpunktsledd(...BLANKETT.dageneForSent(foer, tidligereKrav)),
                   ...(!rader.length || unntatt.length < rader.length
                     ? ledd(BLANKETT.maatteForstaa)
                     : []),

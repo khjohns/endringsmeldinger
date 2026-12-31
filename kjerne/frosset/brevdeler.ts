@@ -13,7 +13,7 @@ import { forbeholdetGjelder, type Subsidiaergrunn } from '../regler/forhold.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { kroner } from './tekst.ts';
 import { datoMedOrd, KUNNSKAPSDATOEN, medEksMva, OMTALEN, punktnavn } from './ordlyd.ts';
-import { erKravpostvarselhjemmel, erKravspor } from '../typer.ts';
+import { erKravspor } from '../typer.ts';
 import type {
   BestridtUtsagn,
   Dokument,
@@ -390,8 +390,7 @@ export const erSvarPaaVarselet = (
 
 /**
  * Brevet med byggherrens innsigelse mot varselet standpunktet `p` i det nye brevet gjelder, fra et
- * svar før brevet, som standpunktet gjentar eller gir opp (LV-U4 punkt 5), eller sier om også gjelder
- * kravposten (`gjelderAnnenKravpost`), eller `undefined`. Innsigelsen står i `saken.innsigelseneFoer` for
+ * svar før brevet, som standpunktet gjentar eller gir opp (LV-U4 punkt 5), eller `undefined`. Innsigelsen står i `saken.innsigelseneFoer` for
  * sporet svaret er i.
  */
 export function innsigelsenFoer(
@@ -400,30 +399,14 @@ export function innsigelsenFoer(
 ): InnsigelseFoer | undefined {
   const svaret = nytt.svar.find((s) => s.standpunkter.some((q) => q.id === p.id));
   if (!svaret) throw new KanIkkeUttrykkes(`standpunktet ${p.id} står ikke i brevet`);
-  const mulige = [
-    ...saken.innsigelseneFoer[svaret.spor],
-    ...saken.innsigelseneFoer.uavklart,
-  ].filter(
+  return saken.innsigelseneFoer[svaret.spor].find(
     (x) =>
       x.hjemmel === p.hjemmel &&
       (p.art === 'rettidighet' && p.hjemmel === '33.6.2'
         ? p.foresporsler?.some((h) => h.element === x.gjelder)
         : x.gjelder === p.gjelder)
   );
-  return mulige[0];
 }
-
-/**
- * VS-U137 punkt 12: standpunktet `p` sier om innsigelsen for en annen kravpost også gjelder denne, så «i
- * tide» er ikke at byggherren gir den opp.
- */
-export const gjelderAnnenKravpost = (
-  p: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' }>,
-  uavklart: readonly InnsigelseFoer[]
-): boolean =>
-  p.art === 'rettidighet' &&
-  (p.hjemmel === '34.1.3' || erKravpostvarselhjemmel(p.hjemmel)) &&
-  uavklart.some((x) => x.gjelder === p.gjelder && x.hjemmel === p.hjemmel);
 
 /**
  * VS-U146 punkt 12 og 16. I kravsvaret omtales innsigelsen når byggherren gjør den

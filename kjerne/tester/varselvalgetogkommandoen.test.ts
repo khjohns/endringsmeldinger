@@ -309,8 +309,10 @@ describe('varselet etter at et krav bygger på det (VS-U146 punkt 9 til 11 og 17
     expect(new Map(uansett()).get(selv.id), 'kravet er også et varsel').toBe(true);
 
     s.send('TE', { type: 'trekk', spor: 'vederlag' });
-    expect(new Map(uansett()).get(foerste), 'et trukket krav').toBe(false);
-    expect(new Map(uansett()).get(selv.id), 'det trukne kravet var selv et varsel').toBe(false);
+    expect(new Map(uansett()).get(foerste), 'det trukne kravet varslet ikke').toBe(false);
+    expect(new Map(uansett()).get(selv.id), 'det trukne kravet var selv et varsel (VS-U173)').toBe(
+      true
+    );
     expect(
       valgbare(s, '34.3.3').some((v) => v.byggerPaaUansett),
       'feltet gjelder bare punkt 34.1.2'

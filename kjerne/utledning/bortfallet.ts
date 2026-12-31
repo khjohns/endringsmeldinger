@@ -6,7 +6,7 @@ import { erKravetSelv, kravposterI } from '../spor/vederlag/format.ts';
  * `Utledning.spor`, så reglene leser et nytt krav som i en ny sak.
  */
 
-import { registrertDato, dokumenterI } from '../format/leser.ts';
+import { registrertDato } from '../format/leser.ts';
 import { avslaarForholdet, preklusjonPaaberopt } from '../spor/forhold/frysing.ts';
 import {
   type Dokument,
@@ -114,13 +114,6 @@ export function avslutningeneI(d: Dokument, u: Utledning): Avslutning[] {
     const spor = SPOR.find((n) => u.spor[n].krav.some((k) => k.id === x.gjelder));
     return spor ? [{ ...felles, art: 'trekk', spor }] : [];
   });
-}
-
-/** Brevet er sendt etter brevet `foer`, også når det er samme dag. */
-export function sendtEtter(u: Pick<Utledning, 'journal'>, foer: string, brev: string): boolean {
-  const brevene = [...dokumenterI(u.journal)].map((d) => d.id);
-  const foerste = brevene.indexOf(foer);
-  return foerste >= 0 && brevene.indexOf(brev) > foerste;
 }
 
 /** Det i saken `u` som faller bort med avslutningene i et brev, etter ID-en. */

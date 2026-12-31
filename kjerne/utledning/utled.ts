@@ -62,7 +62,12 @@ import {
   vederlagsvarsleneI,
 } from '../spor/vederlag/format.ts';
 import { avvikIFoersteInnsigelse } from './innsigelser.ts';
-import { varselIdIKravet, varselIdEtter3412, varsleneEtter3412 } from './varslene.ts';
+import {
+  trukketMedKravet,
+  varselIdIKravet,
+  varselIdEtter3412,
+  varsleneEtter3412VedSvaret,
+} from './varslene.ts';
 import {
   kontrollerHenvisningene,
   kontrollerHenvisningeneTilSvar,
@@ -448,7 +453,20 @@ function utledSporene(
     if (!krav) return undefined;
     return oppslag.forFristkravet(krav);
   };
-  const etter3412Ved = (s: Svar) => varsleneEtter3412(brevene, (id) => stod(s.id, id), s.gjelder);
+  const paaberopelserUtenVarsel3412 = spor.forhold.krav
+    .filter((k) => !svarplikt3412(k, regler))
+    .map((k) => k.id);
+  const etter3412Ved = (s: Svar) =>
+    varsleneEtter3412VedSvaret(
+      brevene,
+      s,
+      (id) => {
+        if (!bakover(s.id, id)) return null;
+        if (!faltFoer(s.id, id)) return 'staar';
+        return trukketMedKravet(falt.get(id));
+      },
+      paaberopelserUtenVarsel3412
+    );
   kontrollerKravkjedene(spor, faltFoer, ugyldig);
   for (const n of SPOR) kontrollerI(n).kravene(spor[n].krav, varsler, stod, ugyldig);
   kontrollerSvarene(
@@ -640,8 +658,6 @@ function utledSporene(
     ...virkning,
     inngaarIEndringsordre,
     bestridelsen,
-    paaberopelserUtenVarsel3412: spor.forhold.krav
-      .filter((k) => !svarplikt3412(k, regler))
-      .map((k) => k.id),
+    paaberopelserUtenVarsel3412,
   };
 }

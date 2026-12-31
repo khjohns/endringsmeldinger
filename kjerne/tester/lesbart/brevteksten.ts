@@ -671,26 +671,9 @@ export const BREVTEKSTEN: Lesbar[] = [
     'forhold vederlag frist',
     ['frosset/brevtittel.ts'],
   ],
-  [
-    'Saken',
-    'relasjon',
-    'innsigelseneFoer',
-    ['frosset/brevdeler.ts:innsigelsenFoer', 'spor/vederlag/tekst.ts'],
-  ],
-  // VS-U137 punkt 11 og 12: innsigelsen brevet sier om gjelder kravposten.
-  [
-    'InnsigelseneISporene',
-    'relasjon',
-    'uavklart',
-    ['frosset/brevdeler.ts:innsigelsenFoer', 'spor/vederlag/tekst.ts'],
-  ],
+  ['Saken', 'relasjon', 'innsigelseneFoer', ['frosset/brevdeler.ts:innsigelsenFoer']],
   ['frosset/standpunkt.ts', 'relasjon', 'INGEN_INNSIGELSER', ['kommandoer/skriving.ts']],
-  [
-    'InnsigelseFoer',
-    'relasjon',
-    'gjelder hjemmel',
-    ['frosset/brevdeler.ts:innsigelsenFoer', 'frosset/brevdeler.ts:gjelderAnnenKravpost'],
-  ],
+  ['InnsigelseFoer', 'relasjon', 'gjelder hjemmel', ['frosset/brevdeler.ts:innsigelsenFoer']],
   ['frosset/brevdeler.ts', 'brevtekst', 'erSvarPaaVarselet erVarselet', ['frosset/brevtekst.ts']],
   // EO-U49 punkt 17, 19 og 20, BF-06: brevet med endringsordren i EO-saken.
   ['Utsagn', 'utsagn', 'beskrivelse konsekvenser', ['frosset/brevtekst.ts:endringsordretekst']],

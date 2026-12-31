@@ -5,7 +5,6 @@ import type { Setning } from '../../frosset/blankettdeler.ts';
 import type {
   Blankettledd,
   Hjemmel,
-  Kravpostvarselhjemmel,
   Oppgjoersform,
   Standpunkt,
   Vederlagsvarselhjemmel,
@@ -140,12 +139,6 @@ const foererIkkeFrem = (vilkaar: readonly Leddvilkaar[]): string => {
   if (deler.length === 1) return `ingen av ${deler[0]} fører frem`;
   return `verken ${deler.slice(0, -1).join(', ')} eller ${deler.at(-1)} fører frem`;
 };
-
-const VARSELET_INNSIGELSEN_GJALDT = {
-  '34.1.3': 'varselet etter punkt 34.1.3',
-  '34.3.3': 'varselet om justerte enhetspriser',
-  '34.4': 'varselet før oppstart av regningsarbeidet',
-} as const;
 
 const IKKE_VARSLET = 'totalentreprenøren ikke varslet før arbeidet ble igangsatt';
 
@@ -443,16 +436,6 @@ export const VEDERLAGET_I_BLANKETTEN = {
     ...(foer ? [' i ', foer] : []),
     ` mot varselet før oppstart av regningsarbeidet${post === null ? '' : ` for ${post}`}.`,
   ],
-  /** VS-U137 punkt 12: innsigelsen er gjort gjeldende for en annen kravpost, og er ikke gitt opp for den. */
-  innsigelsenGjelderIkke: (
-    foer: Blankettledd,
-    hjemmel: '34.1.3' | Kravpostvarselhjemmel,
-    post: string
-  ): Setning => [
-    'Byggherrens innsigelse i ',
-    foer,
-    ` mot ${VARSELET_INNSIGELSEN_GJALDT[hjemmel]} gjelder ikke ${post}.`,
-  ],
   /** VS-U146 punkt 13. */
   innsigelsenGjaldt: (foer: Blankettledd, varselet: Setning): Setning => [
     ' Innsigelsen i ',
@@ -518,9 +501,6 @@ export const VEDERLAGET_I_BLANKETTEN = {
         : hjemmel === '34.4' && mener === 'for_sent'
           ? `Byggherren gjør gjeldende at ${IKKE_VARSLET} (punkt 34.4).`
           : `Byggherren gjør gjeldende at varselet etter punkt ${hjemmel} ${FEILET_VED_VARSELET[mener]}.`,
-    /** VS-U137 punkt 12. */
-    gjelderIkke: (hjemmel: Hjemmel) =>
-      `Byggherrens innsigelse etter punkt ${hjemmel} gjelder ikke kravposten.`,
     justeringen: (godtar: boolean, hvis: string | null) =>
       `Byggherren ${godtar ? 'godtar' : 'bestrider'} at enhetsprisene${godtar ? '' : ' skal'} justeres${hvis === null ? '' : ` ${hvis}`}.`,
     /** VS-U108: brevet har ikke noe standpunkt til varselet. */
