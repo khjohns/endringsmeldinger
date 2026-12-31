@@ -11275,6 +11275,22 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['...(begrunnelser.length && { begrunnelser }),', '']],
     mal: ['valgt svar etter 33.6.2 gjelder'],
   },
+  {
+    id: 'F3661an',
+    feilklasse: 'utgiftstypen mangler ved to frie varsler om samme arbeid (VS-U178)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [['...(utgifter && { utgifter }),', '']],
+    mal: ['to frie varsler om Graving etter 34.1.3'],
+  },
+  {
+    id: 'F3661ao',
+    feilklasse: 'brevnummeret er borte ved to forespørsler samme dag (VS-U178)',
+    fil: `${K}/frosset/blankett.ts`,
+    endringer: [
+      ['if (!v.dokument) return [om +', "if (p.hjemmel === '33.6.2' || !v.dokument) return [om +"],
+    ],
+    mal: ['valgt svar om fristen for å besvare forespørsler samme dag'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

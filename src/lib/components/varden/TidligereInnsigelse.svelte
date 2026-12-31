@@ -25,7 +25,7 @@
       <p>
         {#if tittel && i === 0}<strong>{tittel}</strong>{/if}
         {SKJEMA.tidligereSvar(x)}
-        {#if flereBrev && x.varselbrev.length}{SKJEMA.omVarselbrev(x.varselbrev)}{/if}
+        {#if flereBrev && x.varselbrev.length}{SKJEMA.omVarselbrev(x)}{/if}
       </p>
     {/each}
   </div>

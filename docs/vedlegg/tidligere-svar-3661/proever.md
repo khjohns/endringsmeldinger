@@ -136,3 +136,13 @@ Disse prøvene er nye. De tre første gjenskapte seks feil i gjengivelsen av det
 | `server/tester/fullmaktFristvarsel.test.ts`, «en valgt henvisning i et nytt svar bare om varselet endrer ikke fullmakten, godkjent forhold %s» | Svaret gjelder bare det senere varselet. Henvisningen endrer ikke verdien av det ubesvarte kravet. | VS-U178 og #3647 |
 
 F2409b, F2456c, F2766e, F3411a, F3411d og F3411f bruker to oppslag som ikke lenger trengs i kommandoen. Feilinnføringene henter dem selv når de gjeninnfører feilen. Uten importene ville en navnefeil stanset prøven før den nådde påstanden. Målene er uendret.
+
+### Samme dato, samme arbeid og retting av brev
+
+| Prøve | Tidligere vern og endring | Vern nå |
+| --- | --- | --- |
+| `svarhenvisninger.test.ts`, «to frie varsler om Graving etter 34.1.3 skiller rigg fra nedsatt produktivitet i samme brev» | Ny prøve. Arbeidet alene skilte ikke to innsigelser. | Utgiftstypen og arbeidet i hver av de to valgte henvisningene. VS-U178 og F3661an. |
+| `foresporsleroginnsigelser.test.ts`, «valgt svar på forespørsler samme dag viser brevnummer ved felles begrunnelse, %s» og «valgt svar om fristen for å besvare forespørsler samme dag viser riktig brev, %s» | Nye kontrollpar. Den opprinnelige prøven «et valgt svar etter 33.6.2 identifiserer forespørselen» krevde bare riktig dag og dokumenttype. | Krever også brevnummer. Brev 2 og 3 er sendt 3. oktober. Valg av første, andre og begge må kunne skilles. Begrunnelsen har eget brevnummer. VS-U178 og F3661ao. |
+| `varselvalgISvaret.test.ts`, «viser forespørslene i to brev samme dag som forespørsler etter 33.6.2» og «skiller to svar om samme arbeid og ulike utgifter etter 34.1.3» | Nye prøver av opplysningene i den eksisterende visningen. | Kontrollerer dokumenttype, brevnummer og utgiftstype etter VS-U178. |
+| `Varselsvar.test.ts`, «BF-50: et nytt svar uten innsigelse etter «$valg» i brev 3 (VS-U178)» | Prøven avviste også en obligatorisk henvisning til brevet som rettes. | HF-U36 punkt 5 og avklaringen i #3661. Krever akkurat én identifikasjon av brev 3 av 16. oktober. Avviser gjengivelse av forrige standpunkt, frafall og påstand om rettidighet. |
+| `nykravpost.test.ts`, «i neste svar spør skjemaet på nytt om varselet for P2» og «et nytt svar på det samme kravet må si på nytt om byggherren har en innsigelse mot varselet for P1 og P2» | P2 og brev 6 skulle være synlige og leses opp. | Krever også datoen 7. oktober og at det står at varselet gjaldt «Arbeid 1», selv om posten er P2 Arbeid 2. Fortsatt eget standpunkt etter VS-U146 punkt 12 og VS-U178. |

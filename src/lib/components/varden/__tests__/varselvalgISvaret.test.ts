@@ -1,6 +1,14 @@
 /** VS-U146 punkt 11–14. Det forrige svaret gjelder varslene slik de var da det ble sendt. */
 import { expect, it } from 'vitest';
-import { PAABEROPELSE, sak, vederlagskrav, justert } from '#kjerne/tester/brevsak.ts';
+import {
+  PAABEROPELSE,
+  sak,
+  vederlagskrav,
+  justert,
+  FRISTKRAV,
+  FRIST_FULLT,
+  svar,
+} from '#kjerne/tester/brevsak.ts';
 import {
   DELVIS,
   FAST,
@@ -137,3 +145,61 @@ it.each(['mangler', 'for_sent'] as const)(
     expect(tekster[1]).toMatch(new RegExp(`brev 4 .*at varselet for P1 Betong ${sistSagt}`));
   }
 );
+
+it('viser forespørslene i to brev samme dag som forespørsler etter 33.6.2', () => {
+  const s = paaberopt();
+  const foresporsler = ['Tegningene.', 'Pelingen.'].map((gjelder, i) => {
+    const rad = s.send(
+      'BH',
+      { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2', gjelder },
+      i === 0
+    );
+    return {
+      hendelse: rad.event_id,
+      element: (rad.data.utsagn as { id: string }[])[0]!.id,
+      dato: rad.tidsstempel.slice(0, 10),
+    };
+  });
+  s.send('TE', {
+    type: 'foresporselssvar',
+    svarer_paa: foresporsler,
+    utdypning: 'Vi vet ennå ikke når tegningene kommer.',
+  });
+  s.send('TE', FRISTKRAV);
+  s.send('BH', {
+    type: 'brev',
+    svar: [
+      svar(
+        'frist',
+        s.krav('frist'),
+        { ...FRIST_FULLT[0], foresporsler, begrunnelse_ikke_svar: true },
+        FRIST_FULLT[1]
+      ),
+    ],
+  });
+  const [x] = svarISkjemaet(s.u());
+  expect(SKJEMA.omVarselbrev(x!).replaceAll('\u00a0', ' ')).toBe(
+    'Forespørslene står i brev 2 og brev 3.'
+  );
+  expect(SKJEMA.tidligereSvar(x!).replaceAll('\u00a0', ' ')).toContain('begrunnelsen i brev 4');
+});
+
+it('skiller to svar om samme arbeid og ulike utgifter etter 34.1.3', () => {
+  const s = paaberopt();
+  const d = s.send('TE', {
+    type: 'send_varsel',
+    varsler: ['rigg_og_drift', 'produktivitet'].map((utgifter) => ({
+      hjemmel: '34.1.3',
+      utgifter,
+      gjelder: 'Graving',
+    })),
+  });
+  const svarene = (d.data.utsagn as { id: string }[]).map((v) =>
+    svar('vederlag', v.id, { varslet_i_tide: false }, {}, null)
+  );
+  s.send('BH', { type: 'brev', svar: svarene });
+  const linjer = svarISkjemaet(s.u()).map((x) => SKJEMA.tidligereSvar(x));
+  expect(linjer).toHaveLength(2);
+  expect(linjer[0]).toMatch(/rigg og drift.*«Graving»/);
+  expect(linjer[1]).toMatch(/nedsatt produktivitet.*«Graving»/);
+});

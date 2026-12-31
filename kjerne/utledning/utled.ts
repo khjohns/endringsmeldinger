@@ -564,7 +564,7 @@ function utledSporene(
     if (staar.vederlag.gjeldendeKrav)
       staar.vederlag.gjeldendeKrav = naa.krav(staar.vederlag.gjeldendeKrav);
   }
-  const temaForFrieVarsler = new Map(varsler.map((v) => [v.id, v.arbeid ?? v.gjelder]));
+  const frieVarsler = new Map(varsler.map((v) => [v.id, v]));
   const varsleneISvaret = (s: Svar): VarseletVedSvaret[] => {
     if (s.spor === 'forhold')
       return varsleneVedForholdssvaret(s).map((v) => ({
@@ -590,6 +590,7 @@ function utledSporene(
     ): (Varselet & {
       varselId?: string;
       om?: string;
+      utgifter?: LestVarsel['utgifter'];
       sted?: VarselIPaaberopelsen['henvisning'];
     })[] => {
       if (v.hjemmel === '33.4' && !svaretGjelderFristvarselet(s)) {
@@ -610,6 +611,7 @@ function utledSporene(
             varsel: x.id,
             sted: x.henvisning,
             ...(x.gjelder && { om: x.gjelder }),
+            ...(x.hjemmel === '34.1.3' && { utgifter: x.utgifter ?? post?.saerskilt }),
           }))
         : [v];
     };
@@ -640,10 +642,13 @@ function utledSporene(
       .map(({ sted, ...v }): VarseletVedSvaret => {
         const h = sted ?? oppslag.kjente.get(v.varselId ?? v.varsel)?.varsel.henvisning;
         const brevet = dokumenter.get(elementer[v.varsel]?.hendelse);
-        const om = v.om ?? temaForFrieVarsler.get(v.varsel);
+        const fritt = frieVarsler.get(v.varsel);
+        const om = v.om ?? fritt?.arbeid ?? fritt?.gjelder;
+        const utgifter = v.utgifter ?? fritt?.utgifter;
         return {
           ...v,
           ...(om && { om }),
+          ...(utgifter && { utgifter }),
           kilde: h && 'dokument' in h ? 'dokument' : 'brev',
           dokument: h && 'dokument' in h ? h.dokument : (h?.hendelse ?? brevet?.id),
           element: h?.element ?? v.varsel,

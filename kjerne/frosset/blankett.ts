@@ -6,7 +6,7 @@
  * `docs/design/prototyper/brevblankett.md`.
  */
 
-import { FEILET_VED_VARSELET, liste } from './ordlyd.ts';
+import { FEILET_VED_VARSELET, liste, varseltema, unntatteFristerISvaret } from './ordlyd.ts';
 import { SAMMENDRAGET } from '../format/blanketten.ts';
 import { FORBEHOLDET } from '../format/brevet.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
@@ -246,34 +246,34 @@ function valgteSvar(s: Svar, b: Blankettbygger): Blankettrute[] {
       const hva =
         p.art === 'ikke_svar'
           ? begrunnelser && begrunnelser.length > 1
-            ? 'begrunnelsene var ikke svar på forespørslene'
-            : 'begrunnelsen var ikke et svar på forespørselen'
+            ? 'begrunnelsene ikke var svar på forespørslene'
+            : 'begrunnelsen ikke var et svar på forespørselen'
           : p.iTide
             ? 'byggherren hadde ingen innsigelse mot ' + om
             : p.hjemmel === '34.4' && mener === 'for_sent'
-              ? 'totalentreprenøren varslet ikke før arbeidet startet'
+              ? 'totalentreprenøren ikke varslet før arbeidet startet'
               : om + ' ' + FEILET_VED_VARSELET[mener];
-      const datoer = [
-        ...new Set(
-          varsler.flatMap((v) => (v.sendt && v.varsel !== svar.gjelder ? [norskDato(v.sendt)] : []))
-        ),
-      ];
-      const tema = varsler.flatMap((v) => (v.om ? ['«' + v.om + '»'] : []));
       const kilde = p.hjemmel === '33.6.2' ? 'forespørsel' : 'varsel';
+      const kilder = varsler.flatMap((v) => {
+        const tema = varseltema(v.om, v.utgifter);
+        const om = tema ? ', ' + tema : '';
+        if (!v.sendt || v.varsel === svar.gjelder) return om ? [om] : [];
+        if (!v.dokument) return [om + ', ' + kilde + ' av ' + norskDato(v.sendt)];
+        // Flere forespørsler eller varsler kan ha samme dato. Behold brev og punkt.
+        const punkt = p.hjemmel === '33.6.2' ? v.element : undefined;
+        return [om + ', ' + kilde + ' i ', b.brevet(v.dokument, punkt, { sendt: v.sendt })];
+      });
       return felt([
         ...innledning,
         ...ledd(
           ' om punkt ' + p.hjemmel + (poster.length ? ' for ' + liste(poster) : '') + ' (',
           b.brevetMed(svar.gjelder),
           ...(begrunnelser ?? []).flatMap((id) => [', begrunnelse i ', b.brevetMed(id)]),
-          (tema.length ? ', ' + liste(tema) : '') +
-            (datoer.length ? ', ' + kilde + ' av ' + liste(datoer) : '') +
-            '). Der skrev byggherren at ' +
+          ...kilder,
+          '). Der skrev byggherren at ' +
             hva +
             '.' +
-            (unntatteFrister ?? [])
-              .map((navn) => ' Innsigelsen gjaldt ikke fristen «' + navn + '».')
-              .join('') +
+            unntatteFristerISvaret(unntatteFrister) +
             (utenInnsigelse.length
               ? ' Byggherren hadde ingen innsigelse mot varselet for ' + liste(utenInnsigelse) + '.'
               : '')

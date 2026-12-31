@@ -11,8 +11,12 @@ import { foresporsleneIVisningen } from '../spor/frist/visning.ts';
 import { FRIST_FULLT, svar, type Data } from './brevsak.ts';
 import { paaberopt, type Sak, tekst } from './omleggingsforloep.ts';
 
-function spoer(s: Sak, gjelder: string): F {
-  const rad = s.send('BH', { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2', gjelder });
+function spoer(s: Sak, gjelder: string, sammeDag = false): F {
+  const rad = s.send(
+    'BH',
+    { type: 'foresporsel', spor: 'frist', hjemmel: '33.6.2', gjelder },
+    sammeDag
+  );
   const [f] = rad.data.utsagn as { id: string }[];
   return { hendelse: rad.event_id, element: f!.id, dato: rad.tidsstempel.slice(0, 10) };
 }
@@ -320,8 +324,8 @@ it('et valgt svar etter 33.6.2 identifiserer forespørselen og omtaler den ikke 
   const valg = { hjemmel: '33.6.2', hendelse: foer.event_id, element: punkt(foer)!.id };
   const sendt = s.send('BH', { ...revisjon, svar: { ...revisjon.svar, henvisninger: [valg] } });
   const valgt = tekst(sendt).split('Byggherren viser til brev 4')[1];
-  expect(valgt).toContain('forespørsel av 3. oktober 2026');
-  expect(valgt).not.toContain('varsel av');
+  expect(valgt).toContain('forespørsel i brev 2 av 3. oktober 2026');
+  expect(valgt).not.toMatch(/varsel (av|i)/);
   expect(valgt).toContain('svaret på forespørselen kom for sent');
 });
 
@@ -343,7 +347,7 @@ it.each(['første', 'andre', 'begge'])(
     const rad = s.send('BH', { ...revisjon, svar: { ...revisjon.svar, henvisninger: [valg] } });
     const valgt = tekst(rad).split('Byggherren viser til brev 7')[1]!.split('\n')[0]!;
     expect(valgt).toContain(
-      hvilke === 'begge' ? 'begrunnelsene var ikke svar' : 'begrunnelsen var ikke et svar'
+      hvilke === 'begge' ? 'begrunnelsene ikke var svar' : 'begrunnelsen ikke var et svar'
     );
     expect(valgt.includes('brev 4 av 5. oktober 2026')).toBe(hvilke !== 'andre');
     expect(valgt.includes('brev 5 av 6. oktober 2026')).toBe(hvilke !== 'første');
@@ -351,5 +355,51 @@ it.each(['første', 'andre', 'begge'])(
     expect(s.u().spor.frist.gjeldendeSvar!.utregning.frister).toMatchObject([
       { godkjent_dager: 20 },
     ]);
+  }
+);
+
+it.each(['første', 'andre', 'begge'])(
+  'valgt svar på forespørsler samme dag viser brevnummer ved felles begrunnelse, %s',
+  (hvilke) => {
+    const s = paaberopt();
+    const a = spoer(s, 'Tegningene.', true);
+    const b = spoer(s, 'Pelingen.');
+    expect(a.dato).toBe(b.dato);
+    begrunn(s, a, b);
+    krev(s);
+    const valgte = hvilke === 'første' ? [a] : hvilke === 'andre' ? [b] : [a, b];
+    const foer = s.send('BH', brev(s, valgte, ikkeSvar));
+    const revisjon = brev(s, [a, b], ikkeSvar);
+    const valg = { hjemmel: '33.6.2', hendelse: foer.event_id, element: punkt(foer)!.id };
+    const rad = s.send('BH', { ...revisjon, svar: { ...revisjon.svar, henvisninger: [valg] } });
+    const valgt = tekst(rad).split('Byggherren viser til brev 6')[1]!.split('\n')[0]!;
+    expect(tekst(foer)).toContain('begrunnelse i brev 4 av 4. oktober 2026');
+    expect(valgt).toContain('begrunnelse i brev 4 av 4. oktober 2026');
+    expect(valgt.includes('brev 2 av 3. oktober 2026')).toBe(hvilke !== 'andre');
+    expect(valgt.includes('brev 3 av 3. oktober 2026')).toBe(hvilke !== 'første');
+    expect(s.u().begrensninger).toEqual([]);
+  }
+);
+
+it.each(['første', 'andre', 'begge'])(
+  'valgt svar om fristen for å besvare forespørsler samme dag viser riktig brev, %s',
+  (hvilke) => {
+    const s = paaberopt();
+    const a = spoer(s, 'Tegningene.', true);
+    const b = spoer(s, 'Pelingen.');
+    expect(a.dato).toBe(b.dato);
+    krev(s, [a, b]);
+    const valgte = hvilke === 'første' ? [a] : hvilke === 'andre' ? [b] : [a, b];
+    const foer = s.send('BH', brev(s, valgte, sent));
+    const revisjon = brev(s, [a, b], sent);
+    const valg = { hjemmel: '33.6.2', hendelse: foer.event_id, element: punkt(foer)!.id };
+    const rad = s.send('BH', { ...revisjon, svar: { ...revisjon.svar, henvisninger: [valg] } });
+    const valgt = tekst(rad).split('Byggherren viser til brev 5')[1]!.split('\n')[0]!;
+    for (const t of [tekst(foer), valgt]) {
+      expect(t.includes('brev 2 av 3. oktober 2026')).toBe(hvilke !== 'andre');
+      expect(t.includes('brev 3 av 3. oktober 2026')).toBe(hvilke !== 'første');
+      expect(t).toContain('kom for sent');
+    }
+    expect(s.u().begrensninger).toEqual([]);
   }
 );

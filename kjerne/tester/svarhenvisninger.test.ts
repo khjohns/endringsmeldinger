@@ -713,3 +713,41 @@ it('valgt svar om dagene beholder unntaket for Fasade da bare Overtakelse var be
   ]);
   les(s);
 });
+
+it('to frie varsler om Graving etter 34.1.3 skiller rigg fra nedsatt produktivitet i samme brev', () => {
+  const s = paaberopt();
+  const hjemmel = '34.1.3';
+  const d = s.send('TE', {
+    type: 'send_varsel',
+    varsler: ['rigg_og_drift', 'produktivitet'].map((utgifter) => ({
+      hjemmel,
+      utgifter,
+      gjelder: 'Graving',
+    })),
+  });
+  const svarene = (d.data.utsagn as Data[]).map((v) =>
+    svar('vederlag', v.id as string, { varslet_i_tide: false }, {}, null)
+  );
+  const foer = s.send('BH', { type: 'brev', svar: svarene });
+  const gamle = foer.data.svar as Data[];
+  const henvisninger = gamle.map((x) => ({
+    hendelse: foer.event_id,
+    element: (x.standpunkter as Data[]).find((p) => p.hjemmel === hjemmel)!.id,
+    hjemmel,
+  }));
+  const nytt = s.send('BH', {
+    type: 'revisjon',
+    erstatter: gamle[0]!.id,
+    svar: { ...svarene[0], henvisninger },
+  });
+  const linjer = tekst(nytt)
+    .split('\n')
+    .filter((t) => t.includes('Der skrev byggherren'));
+  expect(linjer).toHaveLength(2);
+  expect(linjer[0]).toContain('rigg og drift');
+  expect(linjer[0]).not.toContain('produktivitet');
+  expect(linjer[1]).toContain('nedsatt produktivitet');
+  expect(linjer[1]).not.toContain('rigg og drift');
+  for (const l of linjer) expect(l).toContain('«Graving»');
+  expect(les(s)).toHaveLength(3);
+});

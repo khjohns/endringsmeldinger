@@ -2,6 +2,7 @@ import type {
   Blankettledd,
   Hjemmel,
   Korrespondansetype,
+  Kravpost,
   MenerOmVarselet,
   Part,
   Spor,
@@ -24,6 +25,20 @@ export const opplistet = (a: string[]) =>
 export function liste(deler: readonly string[]): string {
   return deler.length < 2 ? deler.join('') : `${deler.slice(0, -1).join(', ')} og ${deler.at(-1)}`;
 }
+
+/** Beskrivelsen i både det nye brevet og visningen av det tidligere svaret. */
+export function varseltema(om?: string, utgifter?: Kravpost['saerskilt']) {
+  const hva = om ? '«' + om + '»' : '';
+  if (!utgifter) return hva;
+  const art =
+    utgifter === 'rigg_og_drift'
+      ? 'rigg og drift i forlenget byggetid'
+      : 'nedsatt produktivitet eller forstyrrelser på annet arbeid';
+  return hva ? art + ' ved ' + hva : art;
+}
+
+export const unntatteFristerISvaret = (frister: readonly string[] = []) =>
+  frister.map((navn) => ' Innsigelsen gjaldt ikke fristen «' + navn + '».').join('');
 
 /** Skillet foran ledd `i` av `antall` i en oppramsing, som i `liste`. */
 export const skillet = (i: number, antall: number): string =>

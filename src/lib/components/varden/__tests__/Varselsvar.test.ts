@@ -1074,7 +1074,10 @@ describe('svaret på varselet om fristforlengelse etter punkt 33.4 som står ale
       });
       const tekst = brevteksten(sendt[0]!).replace(/\s+/g, ' ');
       expect(tekst).toContain('Byggherren har ingen innsigelse mot varselet.');
-      expect(tekst).not.toMatch(/gir opp|brev 3 av|kom i tide|mangler/);
+      // HF-U36 punkt 5 identifiserer brevet. VS-U178 gjentar ikke det gamle standpunktet.
+      expect(tekst).toContain('Byggherrens forrige svar står i brev 3 av 16. oktober 2026.');
+      expect(tekst.match(/brev 3 av/g)).toHaveLength(1);
+      expect(tekst).not.toMatch(/gir opp|viser til brev 3|Der skrev byggherren|kom i tide|mangler/);
       expect(tekst).not.toContain(tapt);
     }
   );

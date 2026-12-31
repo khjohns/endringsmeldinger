@@ -2,6 +2,8 @@ import { opplistet, PARTEN, stor } from '#kjerne/frosset/brevdeler.ts';
 import {
   FEILET_VED_VARSELET,
   medBeskrivelsen,
+  varseltema,
+  unntatteFristerISvaret,
   VARSELTITTEL_I_TRAADEN,
 } from '#kjerne/frosset/ordlyd.ts';
 import { dager, kroner } from '#kjerne/frosset/tekst.ts';
@@ -146,9 +148,13 @@ export const SKJEMA = haerdet({
     utenInnsigelse,
   }: SvarISkjemaet) => {
     const i = `i ${brevrefMedDatoen(brev, dato)}`;
-    const tema = varsler.flatMap((v) => (v.om ? ['«' + v.om + '»'] : []));
+    const tema = varsler.map((v) => varseltema(v.om, v.utgifter)).filter(Boolean);
+    const om =
+      postnavn && tema.length
+        ? ' ' + (varsler.length > 1 ? 'Varslene' : 'Varselet') + ' gjaldt ' + opplistet(tema) + '.'
+        : '';
     const post = postnavn
-      ? postnavn + (tema.length ? ', ' + opplistet(tema) : '')
+      ? postnavn
       : s.hjemmel === '34.1.2' && poster.length
         ? opplistet([...poster])
         : tema.length
@@ -167,7 +173,7 @@ export const SKJEMA = haerdet({
           : s.hjemmel === '33.6.2'
             ? 'svaret på forespørselen'
             : `varselet${post ? ` for ${post}` : ''}`;
-      return `Du hadde ingen innsigelse mot ${mot} ${i}.`;
+      return `Du hadde ingen innsigelse mot ${mot} ${i}.${om}`;
     }
     const ordene = innsigelsesordene(s.hjemmel, {
       post,
@@ -176,13 +182,18 @@ export const SKJEMA = haerdet({
     const resten = utenInnsigelse.length
       ? ` Du hadde ingen innsigelse mot varselet for ${opplistet([...utenInnsigelse])}.`
       : '';
-    const unntak = (unntatteFrister ?? [])
-      .map((navn) => ' Innsigelsen gjaldt ikke fristen «' + navn + '».')
-      .join('');
-    return `Du har gjort gjeldende ${i} at ${ordene}.${resten}${unntak}`;
+    const unntak = unntatteFristerISvaret(unntatteFrister);
+    return `Du har gjort gjeldende ${i} at ${ordene}.${om}${resten}${unntak}`;
   },
-  omVarselbrev: (brev: readonly Brevref[]) => {
+  omVarselbrev: ({ varselbrev: brev, standpunkt }: SvarISkjemaet) => {
     const kilder = [...new Set(brev.map((b) => brevref(b)))];
+    if (standpunkt.hjemmel === '33.6.2')
+      return (
+        (brev.length === 1 ? 'Forespørselen' : 'Forespørslene') +
+        ' står i ' +
+        opplistet(kilder) +
+        '.'
+      );
     return `${brev.length === 1 ? 'Varselet' : 'Varslene'} står i ${opplistet(kilder)}.`;
   },
   justeringSpoersmaal: 'Justeringen av enhetsprisene (punkt 34.3.2)',

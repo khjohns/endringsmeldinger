@@ -2020,6 +2020,9 @@ tester = [
   "kjerne/tester/svarhenvisninger.test.ts: valgte svar på to frie varsler etter %s i samme brev skiller arbeidene",
   "kjerne/tester/svarhenvisninger.test.ts: valgt svar om dagene beholder unntaket for Fasade da bare Overtakelse var berørt",
   "kjerne/tester/foresporsleroginnsigelser.test.ts: valgt svar etter 33.6.2 gjelder %s av to begrunnelser",
+  "kjerne/tester/svarhenvisninger.test.ts: to frie varsler om Graving etter 34.1.3 skiller rigg fra nedsatt produktivitet i samme brev",
+  "kjerne/tester/foresporsleroginnsigelser.test.ts: valgt svar om fristen for å besvare forespørsler samme dag viser riktig brev, %s",
+  "kjerne/tester/foresporsleroginnsigelser.test.ts: valgt svar på forespørsler samme dag viser brevnummer ved felles begrunnelse, %s",
 ]
 utfall = "med videre"
 endring = "Byggherren kan også vise til et innlegg eller et dokumentpunkt. En kopi av et brev i en annen sak kan velges som dokumentpunkt (VS-U146 punkt 13)."
@@ -2040,6 +2043,8 @@ dekker = [
   "M:F3661ak",
   "M:F3661al",
   "M:F3661am",
+  "M:F3661an",
+  "M:F3661ao",
 ]
 
 [[ikke_regel]]
