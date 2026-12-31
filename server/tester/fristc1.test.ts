@@ -167,7 +167,8 @@ it('C1 – 14 betingede dager faller bort og kommer ikke tilbake 13. oktober (GR
   });
   const endret = s.send('BH', brev);
   expect(endret.tidsstempel).toContain('2026-10-13');
-  expect(tekst(endret)).toMatch(/gir opp innsigelsen.*11\. oktober 2026/);
+  expect(tekst(endret)).toContain('Byggherren har ingen innsigelse mot varselet.');
+  expect(tekst(endret)).not.toMatch(/gir opp innsigelsen|frafaller innsigelsen/);
   expect(tekst(endret)).not.toContain('14 dager');
   expect(s.u().forholdAvklart).toBe(true);
   betingetSvar(s, true);

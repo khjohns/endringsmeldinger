@@ -76,7 +76,8 @@ it('en innsigelse mot det første svaret kan gjentas når et nytt krav svarer p�
   const rad = s.send('BH', brev(s, [a], sent));
   expect(s.u().begrensninger).toEqual([]);
   expect(tekst(rad)).toContain('brev 2 av 3. oktober 2026');
-  expect(tekst(rad)).toContain('innsigelsen i brev 4 av 5. oktober 2026');
+  expect(tekst(rad)).not.toContain('brev 4 av 5. oktober 2026');
+  expect(tekst(rad)).toContain('kom for sent');
   expect(punkt(rad)).toMatchObject({ foresporsler: [a], i_tide: false });
   expect(foerste).toEqual(foer);
 });

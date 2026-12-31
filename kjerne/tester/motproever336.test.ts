@@ -136,7 +136,9 @@ it('etter innsigelse mot A kan BH uttrykkelig velge uten innsigelse for A, B og 
   const foer = structuredClone(s.journal);
   expect(s.avvist('BH', nytt(b))).toBeNull();
   expect(s.avvist('BH', nytt(a, b))).toBeNull();
-  expect(s.vis('BH', nytt(a, b))!.join(' ')).toContain('ingen innsigelse etter punkt 33.6.2');
+  expect(s.vis('BH', nytt(a, b))!.join(' ')).toContain(
+    'ingen innsigelse etter punkt\u00a033.6.2 knyttet til forespørslene i brev 2 av 3. oktober 2026 og brev 3 av 4. oktober 2026.'
+  );
   expect(s.journal).toEqual(foer);
   const rad = s.send('BH', nytt(a));
   expect(tekst(rad)).toContain('ingen innsigelse etter punkt 33.6.2');

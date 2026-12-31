@@ -227,9 +227,12 @@ describe('svaret når varselet er byttet eller datoen rettet etterpå (VS-U146 p
   // VS-U178. Brevet omtaler nytt standpunkt uten automatisk henvisning.
   it('nytt svar gjelder nytt varsel uten automatisk historikk og er ikke merket', () => {
     const { s, d } = medDokumentet();
+    const opprinnelig = varselet(s);
     const foer = besvar(s, INNSIGELSE);
-    s.send('TE', bytt(varselet(s), den(d)));
-    expect(tidligereSvar(s.u())).toMatchObject([{ dokument: foer.event_id }]);
+    s.send('TE', bytt(opprinnelig, den(d)));
+    expect(tidligereSvar(s.u())).toMatchObject([
+      { dokument: foer.event_id, varsler: [{ varselId: opprinnelig }] },
+    ]);
     const rad = besvar(s, INNSIGELSE);
     const nytt = tekst(rad);
     expect(nytt).toContain(

@@ -42,11 +42,12 @@ export function forholdetIKortet(u: Utledning, spor: Kravspor, alle: Brevet[]) {
   return { brev, vilkaar, betingelse: forhold?.betingelse };
 }
 
-/** Varslene slik de sto da byggherren svarte, også etter et bytte (VS-U146 punkt 11–13). */
+/** Varslene slik de sto da byggherren svarte, også etter et bytte eller en retting (MM-U50). */
 export function varselbrevVedSvaret(u: Utledning, svar: TidligereSvar | undefined, alle: Brevet[]) {
   if (!svar || svar.standpunkt.art !== 'rettidighet') return null;
   const x = svar.standpunkt;
   if (x.mener === 'mangler') return null;
+  // Punkt 33.6.2 viser til totalentreprenørens svar, ikke forespørselen.
   if (x.hjemmel === '33.6.2') return brevMedElement(u, x.gjelder);
   const treff = svar.varsler;
   if (treff.length !== 1) return null;

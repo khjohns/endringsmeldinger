@@ -86,9 +86,6 @@ export const SKJEMA = haerdet({
   /** Brevet ved siden av skjemaet er lagt til uten tekst og uten vedlegg (#3066). */
   utenTekst: 'Løsningen har ikke teksten i dette brevet.',
   varselPunktTittel: 'Varselet om vederlagsjustering',
-  // Standpunktet til varselet i leselinja og panelet før brevet kan lages (#3021).
-  komITide: 'Kom i tide',
-  komForSent: 'Kom for sent',
   // Varselet etter punkt 33.4 i svaret på fristkravet: vilkåret i spørsmålet og virkningen i svaret (#3018).
   varsletUtenOpphold: 'Ble det varslet uten ugrunnet opphold?',
   ja: 'Ja',
@@ -153,7 +150,7 @@ export const SKJEMA = haerdet({
     if (s.iTide) {
       const mot =
         s.art === 'spesifisering'
-          ? 'at kravet ble spesifisert for sent'
+          ? 'når kravet om antall dager ble spesifisert'
           : s.hjemmel === '33.6.2'
             ? 'svaret på forespørselen'
             : `varselet${post ? ` for ${post}` : ''}`;
@@ -427,7 +424,6 @@ export const FRISTSVAR = haerdet({
   // Svaret i panelet «Punktene i brevet» før brevet kan lages, uendret i #3018.
   hindret: 'Ja, fremdriften er hindret, og hindringen skyldes forholdet',
   ikkeHindret: 'Nei, fremdriften er ikke hindret, eller hindringen skyldes ikke forholdet',
-  spesifisertITide: 'Spesifisert i tide',
   spesifisertForSent: 'Spesifisert for sent',
   dagerTittel: 'Fristforlengelse',
   ettSvarPerFrist: 'Ett svar per frist. Åpne en frist for å svare på den.',

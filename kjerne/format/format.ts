@@ -563,6 +563,7 @@ const BLANKETTLEDD: Skjema = {
         tekst: TEKST,
         kilde: objekt({ dokument: ID, element: ID }, ['dokument']),
         erklaering: { enum: ['fastholder', 'endrer'] },
+        svar_etter: ID,
         ...STANDPUNKTLEDD,
       },
       ['art', 'tekst', 'kilde']

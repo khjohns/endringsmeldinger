@@ -207,7 +207,7 @@ function standpunkttekstMedVanligeMellomrom(
       return s.iTide
         ? sier(
             'har',
-            `ingen innsigelse om at kravet ble spesifisert for sent${henvisningen(du, '33.6.1')}`
+            `ingen innsigelse mot når kravet om antall dager ble spesifisert${henvisningen(du, '33.6.1')}`
           )
         : sier('gjør', `gjeldende at kravet ble spesifisert for sent${henvisningen(du, '33.6.1')}`);
     case 'dager': {

@@ -158,7 +158,9 @@ function svarene(b: Blankettbygger, blankettene: Blankettene): Blankettdel[] | n
   for (const s of svar) {
     const deler = blankettene(s.spor)?.svar?.(s, b);
     if (!deler?.length) return null;
-    iSporene.push({ s, deler: medSist(deler, valgteSvar(s, b)) });
+    const medValg = medSist(deler, valgteSvar(s, b));
+    // HF-U36 punkt 2 og 5. Identifiser brevet som rettes uten å gjenta standpunktet.
+    iSporene.push({ s, deler: s.erstatter ? medForrigeSvar(s.erstatter, medValg, b) : medValg });
   }
   const neste = iSporene.flatMap(({ s, deler }) => (erKravspor(s.spor) ? deler : []));
   const betingede = neste.filter((d) => !d.ubetinget);
@@ -197,12 +199,24 @@ function svarene(b: Blankettbygger, blankettene: Blankettene): Blankettdel[] | n
 const medSist = (deler: readonly Blankettdel[], ruter: Blankettrute[]): Blankettdel[] =>
   deler.map((d, i) => (i === deler.length - 1 ? { ...d, ruter: [...d.ruter, ...ruter] } : d));
 
+const medForrigeSvar = (
+  forrige: string,
+  [foerste, ...resten]: Blankettdel[],
+  b: Blankettbygger
+) => [
+  {
+    ...foerste!,
+    ruter: [felt(ledd(...ORD.forrigeSvar(b.brevetMed(forrige)))), ...foerste!.ruter],
+  },
+  ...resten,
+];
+
 /** VS-U178. Henvisningen har ingen standpunktsmerking eller virkning i det nye svaret. */
 function valgteSvar(s: Svar, b: Blankettbygger): Blankettrute[] {
   return b.t.saken.henvisninger
     .filter((x) => x.svarId === s.id)
     .map((x) => {
-      const brev = b.brevet(x.hendelse, x.element, { sendt: x.dato });
+      const brev = { ...b.brevet(x.hendelse, x.element, { sendt: x.dato }), svar_etter: x.hjemmel };
       const innledning = ledd(
         'Byggherren viser til ',
         ...(x.punkt ? ['punkt ' + x.punkt + ' i '] : []),

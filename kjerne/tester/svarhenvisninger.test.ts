@@ -107,6 +107,21 @@ it('32.2 et meddelt svar uten innsigelse kan velges uten å påvirke nytt standp
     { standpunkt: { iTide: false } },
   ]);
 });
+it('leseren avviser at et lagret valg er slettet eller flyttet mens brevet er uendret', () => {
+  const s = paaberopt();
+  const a = forhold(s, avslag);
+  const b = forhold(s, uten);
+  s.send('BH', revisjon(s, [sted(a), sted(b)]));
+  les(s);
+  for (const valg of [undefined, [sted(b)], [sted(b), sted(a)]]) {
+    const endret = structuredClone(s.journal);
+    const siste = svaret(endret.at(-1)!);
+    if (!valg) delete siste.henvisninger;
+    else siste.henvisninger = valg;
+    expect.soft(utledJournal(endret, KJERNE).forstaatt).toBe(false);
+  }
+});
+
 it('leseren avviser å bytte til et annet gyldig svar enn det sendte brevet viser til', () => {
   const s = paaberopt();
   const a = forhold(s, avslag);

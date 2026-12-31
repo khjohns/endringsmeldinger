@@ -73,7 +73,11 @@ function svarPaaKravet(s: ReturnType<typeof sak>, vurderinger: Data, postsvar?: 
             ...(saerskiltITide === undefined ? {} : { saerskilt_varslet_i_tide: saerskiltITide }),
             ...(begrensetBeloep === undefined ? {} : { begrenset_beloep: begrensetBeloep }),
           }
-        : (postsvar ?? { aksepterer: true, vurdering: 'godkjent', godkjent_beloep: p.beloep })),
+        : {
+            ...(postsvar ?? { aksepterer: true, vurdering: 'godkjent', godkjent_beloep: p.beloep }),
+            // VS-U178. Ved svar på 34.1.3 tar byggherren også stilling til den ordinære posten.
+            ...(saerskiltITide === undefined ? {} : { saerskilt_varslet_i_tide: true }),
+          }),
     })),
   };
   let resultat: Data = {};

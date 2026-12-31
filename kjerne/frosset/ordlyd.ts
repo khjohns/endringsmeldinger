@@ -563,6 +563,12 @@ export const BLANKETTENS_ORDLYD = {
     brevet,
     '.',
   ],
+  forrigeSvar: (brevet: Blankettledd): Setning => [
+    'Dette er byggherrens nye svar. Byggherrens forrige svar står i ',
+    brevet,
+    '.',
+  ],
+
   sammendrag: {
     overskrift: 'Sammendrag',
     del: 'Del',

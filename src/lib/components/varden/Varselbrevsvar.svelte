@@ -96,7 +96,7 @@
       })
     )
   );
-  /** Varslene svaret sier noe om. Uten en innsigelse, nå eller før, sier brevet ikke noe om varselet (VS-U146 punkt 16). */
+  /** Kjernen avgjør hvilke av svarene på enkeltvarsler som kan sendes (VS-U146 punkt 16, VS-U178). */
   const sendes = $derived(
     varslene.filter(
       (v) =>

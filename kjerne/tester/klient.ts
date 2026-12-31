@@ -25,7 +25,7 @@ import { type Svarvurdering } from '../frosset/byggeklosser.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
 import { foresporselsvalg } from '../utledning/dokumentene.ts';
-import { tidligereSvar } from '../utledning/innsigelser.ts';
+import { harHattInnsigelse, tidligereSvar } from '../utledning/innsigelser.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { varsleneMedKunnskapsdato } from '../spor/vederlag/kommando.ts';
 import type { Korrespondansetype, Krav, Varselhjemmel, Part, Sendemaate, Spor } from '../typer.ts';
@@ -230,8 +230,8 @@ function vurderinger(spor: Spor, h: Record<string, unknown>, krav: Krav | null):
 }
 
 /**
- * Et forløp som tier om varselet etter punkt 34.3.3 eller 34.4, har ingen innsigelse, og svaret sier det
- * (VS-U146 punkt 12). Står en innsigelse, sendes svaret taust, så kjernen avviser det.
+ * Forløp som ikke oppgir standpunkt på 34.3.3 eller 34.4, gir et internt ja
+ * bare når et uttrykkelig valg ikke er påkrevd (VS-U178 og VS-U179).
  */
 function medSvarPaaVarslene(v: Svarvurdering, u: Utledning, krav: Krav | null): Svarvurdering {
   if (krav?.spor !== 'vederlag') return v;
@@ -240,11 +240,9 @@ function medSvarPaaVarslene(v: Svarvurdering, u: Utledning, krav: Krav | null): 
   const kravposter = (v.kravposter as Record<string, unknown>[]).map((svar) => {
     const post = poster.get(svar.gjelder as string);
     const trenger = post && (post.oppgjoersform === 'regningsarbeid' || post.justert === true);
-    const harInnsigelse = tidligere.some(
-      ({ standpunkt: x }) =>
-        x.art === 'rettidighet' &&
-        !x.iTide &&
-        x.hjemmel === (post?.oppgjoersform === 'regningsarbeid' ? '34.4' : '34.3.3')
+    const harInnsigelse = harHattInnsigelse(
+      tidligere,
+      post?.oppgjoersform === 'regningsarbeid' ? '34.4' : '34.3.3'
     );
     return trenger && svar.varslet_i_tide === undefined && !harInnsigelse
       ? { ...svar, varslet_i_tide: true }

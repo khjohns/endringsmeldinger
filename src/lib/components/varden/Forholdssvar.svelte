@@ -2,8 +2,9 @@
   BH svarer på påberopelsen av forholdet (BF-08, #2009, prototypen `forholdssvar.html#svar`), i
   skallet for svarskjemaene: skjemaet vurderer, panelet viser hovedlinjene slik kjernen
   forhåndsviser svaret, og brevet viser alt. Ingenting er forhåndsvalgt. Spørsmålet om varselet står i alle
-  kategoriene, og må besvares der punkt 32.2 krever varsel (VS-U146 punkt 12, VS-U167). Kommandoen bygges i `forholdssvar.ts`, og kjernen lager brevet
-  og avviser det den ikke godtar.
+  kategoriene. Det må besvares når punkt 32.2 krever varsel, eller når byggherren har hatt en innsigelse
+  etter punkt 32.2 før (VS-U167, VS-U178). Kommandoen bygges i `forholdssvar.ts`, og kjernen lager
+  brevet og avviser det den ikke godtar.
 -->
 <script lang="ts">
   import { kategori } from '#kjerne/spor/forhold/format.ts';

@@ -1,5 +1,4 @@
 /** VS-U178 og MM-U60 punkt 7. Bare det som er meddelt i sendte brev. */
-import { henvisningene } from '../format/blanketten.ts';
 import { dokumenterI, registrertDato } from '../format/leser.ts';
 import {
   erStandpunktTilVarsel,
@@ -193,19 +192,7 @@ export function ugyldigeSvarhenvisninger(u: Utledning) {
     for (const s of d.svar) {
       if (!s.henvisninger) continue;
       const valg = kildeneTilSvaret(u, (tidligere ??= tidligereSvar(u)), s, registrertDato(d));
-      // Ved skriving utledes svaret før det har fått brevtekst. Etter sending skal
-      // også et ellers gyldig valg vise til samme punkt som står i brevet (MM-U50).
-      const skrevet = d.brevtekst && henvisningene(d.brevtekst);
-      if (
-        !valg ||
-        (skrevet &&
-          valg.some(
-            (x) =>
-              !skrevet.some(
-                ({ kilde }) => kilde.dokument === x.hendelse && kilde.element === x.element
-              )
-          ))
-      )
+      if (!valg)
         feil.push({
           hendelse: d.id,
           grunn: 'Ugyldig henvisning til et tidligere svar, innlegg eller dokumentpunkt.',

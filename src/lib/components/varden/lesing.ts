@@ -852,7 +852,8 @@ export function meddeltISaken(
   tidligere: readonly TidligereSvar[] = tidligereSvar(u)
 ) {
   const perId = new Map(tidligere.map((x) => [x.standpunkt.id, x]));
-  const meddelt = (s: Standpunkt) => !erStandpunktTilVarsel(s) || perId.has(s.id);
+  const meddelt = (s: Standpunkt) =>
+    (!erStandpunktTilVarsel(s) && s.art !== 'ikke_svar') || perId.has(s.id);
   return { meddelt, perId };
 }
 

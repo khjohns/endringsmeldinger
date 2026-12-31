@@ -811,7 +811,13 @@ export type Blankettledd = { standpunkt?: true } & (
   | { art: 'tekst'; tekst: string }
   | { art: 'beloep'; beloep: number; tekst: string }
   | { art: 'dager'; dager: number; tekst: string }
-  | { art: 'brevhenvisning'; tekst: string; kilde: Kilde; erklaering?: 'fastholder' | 'endrer' }
+  | {
+      art: 'brevhenvisning';
+      tekst: string;
+      kilde: Kilde;
+      erklaering?: 'fastholder' | 'endrer';
+      svar_etter?: string;
+    }
   | { art: 'delhenvisning'; del: number }
 );
 

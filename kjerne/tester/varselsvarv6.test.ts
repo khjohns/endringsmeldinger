@@ -335,13 +335,22 @@ it('lagrer bare standpunktene som er gitt om enhetsprisene (VS-U167, VE-17)', ()
       erstatter: s.u().spor.vederlag.svarPaaVarsler.at(-1)!.id,
       svar: svaret(v),
     });
+  const bareJustering = revider({ godtar_justering: true });
+  expect((bareJustering.data.svar as Data[])[0]!.standpunkter).toEqual([
+    expect.objectContaining({ art: 'justering', gjelder: id, godtar: true }),
+  ]);
+
   revider({ varslet_i_tide: false, godtar_justering: false });
   expect(laast(revider({ varslet_i_tide: true, godtar_justering: true })).join(' ')).toContain(
     'Byggherren har ingen innsigelse mot varselet'
   );
-  const siste = revider({ godtar_justering: true });
-  expect((siste.data.svar as Data[])[0]!.standpunkter).toEqual([
-    expect.objectContaining({ art: 'justering', gjelder: id, godtar: true }),
-  ]);
+  // Etter en protest er det fortsatt påkrevd å velge, selv om siste svar var uten protest.
+  expect(
+    s.avvist('BH', {
+      type: 'revisjon',
+      erstatter: s.u().spor.vederlag.svarPaaVarsler.at(-1)!.id,
+      svar: svaret({ godtar_justering: true }),
+    })
+  ).toBe('UGYLDIG_VURDERING');
   expect(s.u().forstaatt).toBe(true);
 });

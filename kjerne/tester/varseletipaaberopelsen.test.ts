@@ -92,9 +92,9 @@ describe('varselet i et dokument (VS-U146 punkt 10)', () => {
     expect(tekst(besvar(s, false))).toContain(
       'Byggherren gjør gjeldende at varselet i totalentreprenørens brev av 20. september 2026 kom for sent.'
     );
-    expect(tekst(besvar(s, true))).toContain(
-      'og gjør ikke gjeldende at varselet i totalentreprenørens brev av 20. september 2026 kom for sent.'
-    );
+    const nytt = tekst(besvar(s, true));
+    expect(nytt).toContain('Byggherren har ingen innsigelse mot varselet.');
+    expect(nytt).not.toMatch(/kom (for sent|i tide)|gir opp|frafalt/);
   });
 
   it('kan være sendt før pålegget ble mottatt, og samme dag som påberopelsen, men ikke etter', () => {

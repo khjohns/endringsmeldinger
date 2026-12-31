@@ -68,10 +68,6 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
     },
     'src/lib/components/varden/Fristoversikt.svelte': { '-': 1 },
     'src/lib/components/varden/Vederlagsoversikt.svelte': { '-': 1 },
-    'src/lib/components/varden/innsigelser.ts': {
-      innsigelseneIBrevet: 1,
-      posteneUtenInnsigelsen: 1,
-    },
     'src/lib/components/varden/lesing.ts': { nyttSvarIUtkastet: 2, brevinnholdene: 1 },
   },
   'Sporutledning.svarPaaVarsler': {
@@ -86,9 +82,10 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
     'src/lib/components/varden/Fristoversikt.svelte': { '-': 1 },
     'src/lib/components/varden/Varselbrevsvar.svelte': { nyeSvar: 1 },
     'src/lib/components/varden/lesing.ts': { lesBrevene: 1 },
-    'src/lib/kjernesak/vederlagskrav.ts': { sisteVarselsvar: 1, fristvarseletSvaretPaa: 1 },
+    'src/lib/kjernesak/vederlagskrav.ts': { sisteVarselsvar: 1 },
   },
   'Svarberegning.svar': {
+    'kjerne/utledning/varslene.ts': { settDokumenteneVedSvaret: 1 },
     'kjerne/kommandoer/nyttelast.ts': { aksepten: 1 },
     'kjerne/spor/vederlag/visning.ts': { enighetenIVederlaget: 1 },
     'kjerne/utledning/godtattavslag.ts': { svaretOgKravet: 1 },
@@ -175,7 +172,7 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
     'kjerne/utledning/utled.ts': { 'utledSporene.varsleneISvaret.alleForPosten': 1 },
     'kjerne/utledning/visning.ts': { endredeVarselstandpunkter: 1 },
     'src/lib/components/varden/kommandoer.ts': { varsleneEtter: 1 },
-    'src/lib/components/varden/tekster/standpunkt.ts': { virkningenAvITide: 1, medInnsigelsene: 1 },
+    'src/lib/components/varden/tekster/standpunkt.ts': { medInnsigelsene: 1 },
     'src/lib/components/varden/tekster/standpunktliste.ts': { bareNoenAvVarslene: 1 },
     'src/lib/components/varden/vederlagsoversikt.ts': {
       varsleneFoerArbeidet: 1,

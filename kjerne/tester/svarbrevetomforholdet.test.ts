@@ -194,7 +194,8 @@ describe('innsigelsen i et nytt svar (VS-U178)', () => {
     besvar(s, 'avslaatt', 'mangler');
     const nytt = besvar(s, 'godkjent', 'mangler');
     expect(nytt).toContain(`${VARSELET} mangler.`);
-    expect(nytt).not.toContain('3. oktober 2026');
+    expect(nytt).toContain('Byggherrens forrige svar står i brev 2 av 3. oktober 2026.');
+    expect(nytt).not.toMatch(/viser til brev 2|Der skrev byggherren/);
   });
 
   it('sier hva det valgte brevet meddelte når byggherren nå mener noe annet', () => {

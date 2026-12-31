@@ -146,6 +146,11 @@ it('F2 · to revisjoner samme dag skiller standpunktene kl. 9 og kl. 14', () => 
   expect.soft(tekst(morgen)).not.toMatch(TILBAKEBLIKK);
   const ettermiddag = sendVed(s, '2026-10-06T14:00:00+02:00', 'BH', fristsvar(s, '33.4', [femte]));
   const fjorten = sted(s, 'frist', '33.4');
+  // HF-U36 punkt 5. Brev 5 rettes. Bare det valgte standpunktet i brev 4 gjentas.
+  expect(tekst(ettermiddag)).toContain(
+    'Byggherrens forrige svar står i brev 5 av 6. oktober 2026.'
+  );
+  expect(tekst(ettermiddag)).not.toContain('viser til brev 5');
   expect(tekst(ettermiddag)).toMatch(/brev 4 av 5\. oktober 2026[^\n]*for sent/);
   expect(tekst(ettermiddag)).not.toContain('ingen innsigelse');
   expect(dagtall(s)).toEqual([[0, 10]]);
