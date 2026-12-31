@@ -151,16 +151,44 @@ describe('F1: tidligere svar om når dagene ble krevd (§ 33.6.1)', () => {
     expect(felt).toHaveValue('Se brev 3.');
   });
 
-  it('uten innsigelse nå viser setningen til svaret, og en tekst som står, endres ikke', async () => {
-    await skjemaet(f1(), Fristsvar);
-    await velg(SPESIFISERINGEN, 'Ja');
-    await fireEvent.click(visTil()[0]!);
-    const svaret = 'Byggherren viser til svaret i brev 3 av 4. oktober 2026 på kravet i brev 2.';
-    expect(spesifiseringsfeltet()).toHaveValue(svaret);
-    await velg(SPESIFISERINGEN, 'Nei, dagene begrenses');
-    expect(spesifiseringsfeltet()).toHaveValue(svaret);
-    await fireEvent.click(visTil()[0]!);
-    expect(spesifiseringsfeltet()).toHaveValue(svaret);
+  describe('når svaret endres etter «Vis til»', () => {
+    const SVARET = 'Byggherren viser til svaret i brev 3 av 4. oktober 2026 på kravet i brev 2.';
+    const INNSIGELSEN =
+      'Byggherren viser til innsigelsen i brev 3 av 4. oktober 2026 mot kravet i brev 2.';
+    const medInnsatt = async () => {
+      await skjemaet(f1(), Fristsvar);
+      await velg(SPESIFISERINGEN, 'Nei, dagene begrenses');
+      await fireEvent.click(visTil()[0]!);
+      expect(spesifiseringsfeltet()).toHaveValue(INNSIGELSEN);
+    };
+
+    it('byttes ingenting uten et nytt trykk', async () => {
+      await medInnsatt();
+      await velg(SPESIFISERINGEN, 'Ja');
+      expect(spesifiseringsfeltet()).toHaveValue(INNSIGELSEN);
+    });
+
+    it('bytter et nytt trykk den uendrede setningen, og resten av teksten står', async () => {
+      await medInnsatt();
+      await fireEvent.input(spesifiseringsfeltet(), {
+        target: { value: `Foran. ${INNSIGELSEN} Etter.` },
+      });
+      await velg(SPESIFISERINGEN, 'Ja');
+      await fireEvent.click(visTil()[0]!);
+      expect(spesifiseringsfeltet()).toHaveValue(`Foran. ${SVARET} Etter.`);
+      await velg(SPESIFISERINGEN, 'Nei, dagene begrenses');
+      await fireEvent.click(visTil()[0]!);
+      expect(spesifiseringsfeltet()).toHaveValue(`Foran. ${INNSIGELSEN} Etter.`);
+    });
+
+    it('røres ikke en setning byggherren har skrevet om', async () => {
+      await medInnsatt();
+      const omskrevet = INNSIGELSEN.replace('viser til', 'opprettholder ikke');
+      await fireEvent.input(spesifiseringsfeltet(), { target: { value: omskrevet } });
+      await velg(SPESIFISERINGEN, 'Ja');
+      await fireEvent.click(visTil()[0]!);
+      expect(spesifiseringsfeltet()).toHaveValue(`${omskrevet} ${SVARET}`);
+    });
   });
 
   it('setningen står i brevet, og kommandoen har ikke noe annet om det tidligere svaret', async () => {
@@ -391,7 +419,7 @@ it('en tekst uten setningen får den etter det som står, og ellers står tekste
   expect(medSetningen('', 'B.')).toBe('B.');
   expect(medSetningen('A.\n', 'B.')).toBe('A. B.');
   expect(medSetningen('A. B. C.', 'B.')).toBe('A. B. C.');
-  expect(medSetningen('A. b.', 'B.', ['b.'])).toBe('A. b.');
+  expect(medSetningen('A. b. C.', 'B.', 'b.')).toBe('A. B. C.');
 });
 
 describe('de tidligere svarene på saken', () => {

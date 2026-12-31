@@ -6,7 +6,7 @@ import {
   endredeVarselstandpunkter,
   tidligereSvar,
   type TidligereSvar,
-} from '#lib/kjernesak/tidligeresvar.ts';
+} from '#lib/kjernesak/kontekst.svelte.ts';
 import { partstekstene } from './blanketten';
 import { brevene, svaretGjaldt, type Brevet, type Brevref, type Svargjenstand } from './lesing';
 
@@ -105,9 +105,13 @@ export function fordelSvarene(
   return { ved, resten: [...resten.values()] };
 }
 
-/** Setningen lagt til én gang. Står den eller en av `likeverdige` der, er teksten uendret. */
-export function medSetningen(tekst: string, setning: string, likeverdige: readonly string[] = []) {
-  if ([setning, ...likeverdige].some((x) => tekst.includes(x))) return tekst;
+/**
+ * Setningen satt inn én gang. Står `motsatt`, varianten fra før svaret ble endret, uendret i teksten,
+ * byttes den ut. En setning byggherren har skrevet om, røres ikke.
+ */
+export function medSetningen(tekst: string, setning: string, motsatt?: string) {
+  if (tekst.includes(setning)) return tekst;
+  if (motsatt && tekst.includes(motsatt)) return tekst.replace(motsatt, () => setning);
   const foer = tekst.trimEnd();
   return foer ? `${foer} ${setning}` : setning;
 }

@@ -27,9 +27,11 @@
     if (!felt) return;
     const { id } = felt;
     felt.skriv(
-      medSetningen(felt.tekst, henvisningssetningen(x, innsigelse), [
-        henvisningssetningen(x, !innsigelse),
-      ])
+      medSetningen(
+        felt.tekst,
+        henvisningssetningen(x, innsigelse),
+        henvisningssetningen(x, !innsigelse)
+      )
     );
     await tick();
     const el = document.getElementById(id);
