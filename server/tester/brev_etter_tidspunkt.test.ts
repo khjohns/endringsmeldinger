@@ -106,6 +106,20 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('brevene etter et tidspunkt (#3364)', () 
       { sak: sakId, saken: tekst(saken), brevene: tekst(brevene) }
     );
 
+  /** Åpner oppdragene for endring mens `endre` kjører, for tilstander serveren ikke skriver selv. */
+  async function medEndring(endre: () => Promise<unknown>) {
+    const base = o.datalag.base.pool;
+    await base.request().batch(
+      `DISABLE TRIGGER koe.leveringsoppdrag_uforanderlig ON koe.leveringsoppdrag;
+         GRANT UPDATE ON koe.leveringsoppdrag TO koe_jobbkjoerer;`
+    );
+    await endre();
+    await base.request().batch(
+      `REVOKE UPDATE ON koe.leveringsoppdrag TO koe_jobbkjoerer;
+         ENABLE TRIGGER koe.leveringsoppdrag_uforanderlig ON koe.leveringsoppdrag;`
+    );
+  }
+
   /** En sak med ett sendt brev i kontrakten. */
   async function sakMedBrev(oppsett: Oppsett) {
     const sakId = await opprettKjernesak(oppsett);
@@ -151,19 +165,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('brevene etter et tidspunkt (#3364)', () 
     sistIAndre = await sakMedBrev(annet);
     etterIAndre = await sakMedBrev(annet);
 
-    await o.datalag.base.pool.request().batch(
-      `DISABLE TRIGGER koe.leveringsoppdrag_uforanderlig ON koe.leveringsoppdrag;
-         GRANT UPDATE ON koe.leveringsoppdrag TO koe_jobbkjoerer;`
-    );
-    await flytt(foer.sakId, etter(-60_000), etter(-60_000));
-    await flytt(levert.sakId, etter(-3_600_000), etter(1));
-    await flytt(foerIAndre.sakId, etter(-60_000), etter(-60_000));
-    await flytt(sistIAndre.sakId, etter(-3_600_000), etter(0));
-    await flytt(etterIAndre.sakId, etter(1), etter(1000));
-    await o.datalag.base.pool.request().batch(
-      `REVOKE UPDATE ON koe.leveringsoppdrag TO koe_jobbkjoerer;
-         ENABLE TRIGGER koe.leveringsoppdrag_uforanderlig ON koe.leveringsoppdrag;`
-    );
+    await medEndring(async () => {
+      await flytt(foer.sakId, etter(-60_000), etter(-60_000));
+      await flytt(levert.sakId, etter(-3_600_000), etter(1));
+      await flytt(foerIAndre.sakId, etter(-60_000), etter(-60_000));
+      await flytt(sistIAndre.sakId, etter(-3_600_000), etter(0));
+      await flytt(etterIAndre.sakId, etter(1), etter(1000));
+    });
   });
   afterAll(async () => {
     await server?.stopp();
@@ -364,6 +372,64 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('brevene etter et tidspunkt (#3364)', () 
       rettinger_uten_brev: 1,
     });
     expect(JSON.stringify({ brev, kontrakter })).not.toMatch(/Nordmann|Rettet|Skiva/);
+  });
+
+  // DL-U22, til B-17 er passert (#3648). `dokument` er slik `main` før #3645 skriver det.
+  it.each([
+    [
+      'et registrert brev fra motparten har siden til byggherren',
+      { spor: 'forhold', avsender: 'BH' },
+      'BH',
+    ],
+    [
+      'et eget varsel uten avsender i dokumentet har siden til den som la det til',
+      { utsagn: [{ id: 'v-1', art: 'varsel', hjemmel: '33.4' }] },
+      'TE',
+    ],
+  ])('formen fra forrige versjon: %s', async (_, egne, side) => {
+    const sakId = await opprettKjernesak(o);
+    const lastet = await lastOppVedlegg(server.url, {
+      bruker: o.te,
+      prosjektId: o.prosjekt.id,
+      sakId,
+      innhold: BREVET,
+      filnavn: 'brevet.pdf',
+    });
+    const vedlegget = lastet.kropp.vedlegg as { vedlegg_id: string };
+    const svar = await kall(server.url, `/api/kjerne/saker/${sakId}/kommandoer`, {
+      bruker: o.te,
+      prosjektId: o.prosjekt.id,
+      kropp: {
+        expected_version: 1,
+        kommando_id: randomUUID(),
+        kommando: varselIDokument([vedlegget.vedlegg_id]),
+      },
+    });
+    expect(svar.status, JSON.stringify(svar.kropp)).toBe(201);
+    await leverAlt();
+    const raden = async () =>
+      (await liste()).brev.find((r) => r.event_id === svar.kropp.event_id) as Rad;
+    const somNy = await raden();
+    expect(somNy).toMatchObject({ brev: 'dokument', side: 'TE', levering: 'levert' });
+
+    const dokument = {
+      ...egne,
+      beskrivelse: 'Brevet ble sendt utenfor løsningen.',
+      opplysninger: [{ id: 'o-1', hva: 'sendt', dato: '2026-10-01' }],
+      korrespondansetype: 'brev',
+      sendemaate: 'post',
+      dokumentasjon: [{ ...vedlegget, filnavn: 'brevet.pdf', innhold_sha256: sha256(BREVET) }],
+    };
+    await medEndring(() =>
+      somJobbkjoerer(
+        o,
+        `UPDATE koe.leveringsoppdrag
+            SET innhold = JSON_MODIFY(innhold, '$.brev.dokument', JSON_QUERY(@dokument))
+          WHERE event_id = @id`,
+        { id: svar.kropp.event_id, dokument: JSON.stringify(dokument) }
+      )
+    );
+    expect(await raden()).toEqual({ ...somNy, brev: 'registrert brev', side });
   });
 
   it.each([

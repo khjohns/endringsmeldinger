@@ -895,6 +895,9 @@ dekker = [
   "M:S3364g",
   "M:S3364h",
   "M:S3364i",
+  "M:S3648a",
+  "M:S3648b",
+  "M:S3648c",
   "DM:koe_drift.brev_etter_tidspunkt",
   "DM:koe.brevets_vedlegg",
 ]
