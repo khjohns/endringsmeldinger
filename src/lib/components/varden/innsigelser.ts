@@ -118,15 +118,14 @@ export const innsigelseForEnAnnen = (u: Utledning, dokument: string, post: strin
   posteneUtenInnsigelsen(u, 'vederlag', dokument).some((v) => v.post === post);
 
 /**
- * Kravpostene og bestemmelsene der et nytt svar ikke fylles ut fra svaret i brevet `dokument`: der brevet har en
- * innsigelse mot varselet, også for en annen kravpost og når varselet nå er et annet, der en innsigelse står, og der
- * varselet som kom i tide, er byttet (VS-U146 punkt 12).
+ * Kravpostene og bestemmelsene der et nytt svar ikke fylles ut fra svaret i brevet `dokument`: der en innsigelse står,
+ * der brevet har en innsigelse mot varselet for en annen kravpost, og der varselet som kom i tide, er byttet
+ * (VS-U146 punkt 12). En innsigelse fylles aldri ut.
  */
 export const varsleneSomVelgesPaaNytt = (u: Utledning, spor: Spor, dokument: string): Set<string> =>
   new Set([
     ...[
       ...endredeVarselstandpunkter(u, spor, dokument),
-      ...innsigelseneIBrevet(u, spor, dokument),
       ...posteneUtenInnsigelsen(u, spor, dokument),
     ].map(({ hjemmel, post }) =>
       post === null ? hjemmel : hjemmel === '34.1.3' ? `34.1.3:${post}` : post

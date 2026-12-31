@@ -9397,7 +9397,7 @@ const MUTASJONER: Mutasjon[] = [
         '[...alle].sort((a, b) => b.foerst.nr - a.foerst.nr)[0];',
       ],
     ],
-    mal: ['IV-77'],
+    mal: ['IV-83: byggherren svarer også bare på varselet etter trekket'],
   },
 
   {
@@ -10598,10 +10598,10 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3646k',
     feilklasse:
-      'innsigelsen i det forrige svaret fylles ut når varselet er et annet (VS-U146 punkt 12)',
+      '«ingen innsigelse» for en kravpost fylles ut når det samme brevet har en innsigelse mot varselet for en annen (VS-U146 punkt 12)',
     fil: 'src/lib/components/varden/innsigelser.ts',
-    endringer: [['      ...innsigelseneIBrevet(u, spor, dokument),\n', '']],
-    mal: ['ingenting er valgt når innsigelsen gjaldt noe annet'],
+    endringer: [['      ...posteneUtenInnsigelsen(u, spor, dokument),\n', '']],
+    mal: ['et nytt svar på det samme kravet må si på nytt om byggherren har en innsigelse'],
   },
   {
     id: 'F3646l',
@@ -10730,7 +10730,6 @@ function testnavn(): Test[] {
         'src/lib/components/varden/__tests__/Varselbrevsvar.test.ts',
         'src/lib/components/varden/__tests__/Varselsvar.test.ts',
         'src/lib/components/varden/__tests__/VardenBrevhodet.test.ts',
-        'src/lib/components/varden/__tests__/innsigelseneISkjemaene.test.ts',
         'src/lib/components/varden/__tests__/nykravpost.test.ts',
         'src/lib/components/varden/__tests__/oppdatertkrav.test.ts',
         'src/lib/components/varden/__tests__/sendespaanytt.test.ts',
