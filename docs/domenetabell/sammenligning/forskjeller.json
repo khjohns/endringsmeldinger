@@ -163,9 +163,10 @@
    "KOE-17 brev 3": {
     "vedtak": [
      "OV-U150",
-     "VS-U146"
+     "VS-U146",
+     "VS-U178"
     ],
-    "naa": "9795d39b06e89798"
+    "naa": "726ce71fe26631a2"
    },
    "KOE-17 forholdet": {
     "vedtak": [
@@ -187,9 +188,10 @@
    "KOE-17 brev 3": {
     "vedtak": [
      "OV-U150",
-     "VS-U146"
+     "VS-U146",
+     "VS-U178"
     ],
-    "naa": "9795d39b06e89798"
+    "naa": "726ce71fe26631a2"
    },
    "KOE-17 brev 4": {
     "vedtak": [
@@ -2266,9 +2268,10 @@
      "OV-U115",
      "LV-U107",
      "OV-U155",
-     "LV-U108"
+     "LV-U108",
+     "VS-U178"
     ],
-    "naa": "19529aeaf60ce0ce"
+    "naa": "484d43fe8ca7a59d"
    },
    "KOE-17 vederlaget": {
     "vedtak": [

@@ -690,9 +690,20 @@ tema = ["datoene og rettingen av dem"]
 
 [[regel]]
 id = "LF-58"
-regel = "Hvilket varsel en kravpost bygger på, oppgis bare for justerte enhetspriser og regningsarbeid. Det er kravet selv eller ett tidligere varsel i saken."
-sted = ["kjerne/typer.ts:Kravpostvarselet"]
+regel = "Hvert valgt varsel har en egen ID og en henvisning med dato. Varslene etter punkt 33.4 og 34.1.2 gjelder kravet samlet. De øvrige varslene om vederlag gjelder kravposten."
+sted = [
+  "kjerne/typer.ts:Kravpostvarsel",
+  "kjerne/typer.ts:VarselOmFristen",
+  "kjerne/typer.ts:VarselOmVederlaget",
+  "kjerne/typer.ts:VarselIPaaberopelsen",
+  "kjerne/utledning/varslene.ts:varsleneForFristkravet",
+  "kjerne/utledning/varslene.ts:varsleneForVederlagskravet",
+]
 belegg = ["VS-U146 punkt 9 og 10", "VS-U163", "VS-U164", "VS-U173"]
+tester = [
+  "kjerne/tester/varselgrunnlag3661.test.ts: V trekk: det nye kravet bygger både på det trukne kravet og på varselet etterpå",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F7 · begge fristvarsler følger neste krav, henvisning til 5. oktober = %s (VS-U163 punkt 2)",
+]
 utfall = "med videre"
 endring = "Hver kravpost og påberopelsen oppgir alle varslene de bygger på. Varselet har egen ID og dato, og kan stå i et dokument, et brev, et tidligere krav eller en annen sak (VS-U146 punkt 9 og 10, FM-19 til FM-24). Unntaket er varslene etter punkt 33.4 og 34.1.2: Kravet viser til alle som er sendt i saken, også et trukket vederlagskrav som selv var varselet etter punkt 34.1.2 (VS-U173), og oppgir bare de andre (VS-U163 punkt 2 og VS-U164). Totalentreprenøren fordeler ikke dagene, så «svarte_dager» i FM-22 trengs ikke som påkrevd felt."
 grunn = "Selve kontrollene hører til vederlaget og fristen."
@@ -1222,11 +1233,24 @@ dekker = ["X:kjerne/format/leser.ts:standpunkterISvaret"]
 
 [[regel]]
 id = "LF-99"
-regel = "Innsigelsen sier bare om varselet kom i tide eller ikke. Den gjelder hele kravet, unntatt etter punkt 34.3.3 og 34.4, der den gjelder kravposten."
+regel = "Innsigelsen sier om varselet kom for sent eller mangler. Etter punkt 32.2, 33.4 og 34.1.2 besvares varslene samlet. Etter punkt 34.1.3, 34.3.3 og 34.4 gjelder standpunktet varslene for den enkelte kravposten."
 sted = ["kjerne/format/format.ts:STANDPUNKT", "kjerne/typer.ts:erStandpunktTilVarsel"]
-belegg = ["VS-U146 punkt 12, 14 og 15", "KA-U4", "VS-U163", "VS-U164", "VS-U165"]
+belegg = [
+  "VS-U146 punkt 12, 14 og 15",
+  "KA-U4",
+  "VS-U163",
+  "VS-U164",
+  "VS-U165",
+  "VS-U178",
+  "VS-U166",
+  "VS-U179",
+]
+tester = [
+  "kjerne/tester/tidligereSvarForloep.test.ts: F5 · 34.3.3 skiller for sent for P2 fra mangler i eget svar, henvisninger = %s",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F6 · når P1 kommer tilbake, har brevet %i valgte henvisninger og samme beløp",
+]
 utfall = "med videre"
-endring = "Innsigelsen viser til ett varsel, sier om det kom for sent eller mangler, og kan gjelde bare noen kravposter eller frister (VS-U146 punkt 14 og 15, FM-44 til FM-47). Tallet deles ikke på varslene (VS-U165). Etter punkt 32.2, 33.4 og 34.1.2 er innsigelsen samlet og viser ikke til ett varsel (VS-U163 punkt 3, VS-U164 og VS-U166). Byggherren kan si at den ikke gjelder en kravpost eller en frist (VS-U165). En innsigelse som ikke står i det nye svaret, er frafalt (FM-48). Innsigelsen etter punkt 34.4 er en merknad (FM-59)."
+endring = "Innsigelsen kan avgrenses til noen kravposter eller frister (FM-44 til FM-47). Tallet deles ikke på varslene (VS-U165). Bare innsigelsene i det nye svaret har virkning (FM-48). Innsigelsen etter punkt 34.4 er en merknad (FM-59)."
 dekning = "begge"
 i_det_nye = "Innsigelse.forSent med bare, og mener og poster i prøven. Merknaden etter 34.4 bare i modellen"
 dekker = ["H:standpunkt:rettidighet", "H:standpunkt:merknad"]
@@ -1444,12 +1468,12 @@ dekker = ["M:F2438b"]
 id = "LF-116"
 regel = "Nevner et nytt svar ikke varselet, leses det med innsigelsen fra et tidligere svar, og det fryses i svaret. Innsigelsen må gjelde et varsel i samme spor. Mangler feltet i et eldre svar, leses svaret uten slike innsigelser. En innsigelse fra et annet spor gjør saken ikke forstått."
 sted = ["kjerne/format/leser.ts:lesSvar", "kjerne/spor/vederlag/kommando.ts:medFrafallet"]
-belegg = ["VS-U146 punkt 12"]
+belegg = ["VS-U146 punkt 12", "VS-U178"]
 tester = [
   "kjerne/tester/vederlagsleddene.test.ts: et nytt fullt svar leses uten innsigelsen i det forrige (VS-U146 punkt 12)",
 ]
 utfall = "faller"
-grunn = "VS-U146 punkt 12: Et nytt svar erstatter hele det forrige, og en innsigelse som ikke står der, er frafalt. MM-U69 har ikke noe å gjelde for i et nytt svar."
+grunn = "VS-U146 punkt 12: Det nye svaret erstatter det forrige. Henvisningene i LF-157 overfører ingen innsigelse. MM-U69 har ikke noe å gjelde for i et nytt svar."
 
 [[regel]]
 id = "LF-117"
@@ -1974,12 +1998,46 @@ dekker = ["X:kjerne/format/leser.ts:varsleneIInnsigelsen"]
 
 [[regel]]
 id = "LF-156"
-regel = "Vedleggslisten på den sendte blanketten skal stemme med antallet filer, filnavnene og rekkefølgen i brevet. En ny plikt til å legge ved et dokument gjelder ved sending."
-sted = ["kjerne/format/leser.ts:kontrollerBrevfeltene"]
-belegg = ["BL-16 (LV-U112)", "MM-U43 punkt 8", "MM-U60 punkt 1 og 2"]
+regel = "Vedleggslisten på den sendte blanketten skal stemme med antallet filer, filnavnene og rekkefølgen i brevet. Brevet sier at varselet er vedlagt bare når alle filene følger med. En ny plikt til å legge ved et dokument gjelder ved sending."
+sted = ["kjerne/format/leser.ts:kontrollerBrevfeltene", "kjerne/frosset/brevdeler.ts:varseletErVedlagt"]
+belegg = ["BL-16 (LV-U112)", "MM-U43 punkt 8", "MM-U60 punkt 1 og 2", "OV-U150 punkt 3"]
+tester = [
+  "kjerne/tester/reglenesvern.test.ts: vedleggene i journalen i en annen rekkefølge enn i den sendte blanketten gjør saken ikke forstått (BL-16)",
+  "kjerne/tester/reglenesvern.test.ts: «Brevet er vedlagt» om et varsel med to filer, når %s ligger ved kravet",
+]
 utfall = "med videre"
 tema = ["dokumenter, innlegg og vedlegg", "journalen og formatet"]
 dekker = ["M:F3638h", "M:F3638i", "M:F3647r", "M:F3647s"]
+
+[[regel]]
+id = "LF-157"
+regel = "Svaret lagrer hendelsen, elementet og bestemmelsen for hver valgt henvisning. Dato og innhold hentes fra kilden. Leseren avviser en ugyldig henvisning, også til et senere brev samme dag eller et valg som ikke ble meddelt. Kildene, bestemmelsene og rekkefølgen må stemme med det sendte brevet for hvert svar."
+sted = [
+  "kjerne/format/skjema.ts:SVARHENVISNINGER",
+  "kjerne/format/leser.ts:lesForholdssvar",
+  "kjerne/format/leser.ts:lesSvar",
+  "kjerne/utledning/innsigelser.ts:ugyldigeSvarhenvisninger",
+  "kjerne/utledning/innsigelser.ts:kildeneTilSvaret",
+  "kjerne/kommandoer/skriving.ts:lagreSvarene",
+  "kjerne/utledning/utled.ts:utledKravOmEndringsordre",
+  "kjerne/format/blanketten.ts:henvisningene",
+  "kjerne/format/blanketten.ts:avvikIKildene",
+  "kjerne/format/format.ts:BLANKETTLEDD",
+]
+belegg = ["VS-U178", "VS-U146 punkt 13", "MM-U60 punkt 7", "MM-U2", "MM-U50"]
+tester = [
+  "kjerne/tester/svarhenvisninger.test.ts: 32.2 bare et meddelt punkt fra riktig brev kan velges og leses, også samme dag",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F8 · 15. november viser byggherren til %s (MM-U50, MM-U60 punkt 7)",
+  "kjerne/tester/tidligereSvarForloep.test.ts: F1 · 8. oktober viser brevet til %i valgte svar om når dagene ble krevd",
+  "kjerne/tester/svarhenvisninger.test.ts: %s tillater eldre %s også etter nytt svar, ny kilde tilgjengelig %s (VS-U178)",
+  "kjerne/tester/innsigelsenmotvarselet.test.ts: 32.2 beholder henvisningen ved senere retting av dokumentet (fjernet %s)",
+  "kjerne/tester/svarhenvisninger.test.ts: %s før svar uten innsigelse beholder sendt dato ved gjentakelse",
+  "kjerne/tester/svarhenvisninger.test.ts: leseren avviser å bytte til et annet gyldig svar enn det sendte brevet viser til",
+  "kjerne/tester/svarhenvisninger.test.ts: leseren avviser at et lagret valg er slettet eller flyttet mens brevet er uendret",
+]
+utfall = "med videre"
+tema = ["svaret, varslene og innsigelsene"]
+dekker = ["M:F3661l", "M:F3661m", "M:F3661n", "M:F3661s", "M:F3661t", "M:F3661aa", "M:F3661ab"]
 
 [[ikke_regel]]
 grunn = "Hjelpere i skjemakontrollen: nøkkelord, oppslag og typer. Kastet gjelder en feil i skjemaet, ikke i en sak"

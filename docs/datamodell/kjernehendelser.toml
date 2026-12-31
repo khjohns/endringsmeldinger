@@ -163,37 +163,43 @@ grunnlag = "KA-U2, KA-U8, KA-U73, KA-U74, KA-U76, KA-U79, GFK-U23, VS-U163 punkt
 spor = "forhold"
 beskrivelse = """
 Byggherrens svar på påberopelsen som `gjelder` viser til. En revisjon viser til forrige svar i `erstatter`.
+`henvisninger` er byggherrens egne valg med `hendelse`, `element` og `hjemmel`.
+Brevteksten knytter hver valgt kilde til bestemmelsen i `svar_etter` i avsnittet for svaret.
 `godkjenner.resultat` er `godkjent`, `avslaatt` eller `frafalt`. Frafallet gjelder pålegget.
 `varslingsplikt` står når punkt 32.2 gjaldt ved sending. Uavhengig av dette kan
-`innsigelser` inneholde én samlet innsigelse etter punkt 32.2 med `mener`,
-`mot_varslene` og eventuelt `foerst_gitt`. Kjernen utleder standpunktene ved lesing."""
-felt = ["id", "spor", "gjelder", "erstatter", "regelversjon", "varslingsplikt", "innsigelser", "godkjenner"]
-grunnlag = "GR-U9, GR-U10, VS-U146 punkt 13–14, VS-U166, VS-U167, MM-U79"
+`innsigelser` inneholde én samlet innsigelse etter punkt 32.2 med `mener` og
+`mot_varslene`. Kjernen utleder standpunktene ved lesing."""
+felt = ["id", "spor", "gjelder", "erstatter", "henvisninger", "regelversjon", "varslingsplikt", "innsigelser", "godkjenner"]
+grunnlag = "VS-U178, VS-U179, GR-U9, GR-U10, VS-U146 punkt 13–14, VS-U166, VS-U167, MM-U79"
 
 [[svar]]
 spor = "vederlag"
 beskrivelse = """
 `gjelder` viser til kravversjonen eller et eget varsel. Svaret angir påberopelsen,
 standpunktene og regelversjonen. En revisjon viser til forrige svar i `erstatter`.
+`henvisninger` er byggherrens egne valg med `hendelse`, `element` og `hjemmel`.
+Brevteksten knytter hver valgt kilde til bestemmelsen i `svar_etter` i avsnittet for svaret.
 Et svar på kravet angir også om byggherren måtte svare på varslingen etter punkt 34.1.2
 (`svarplikt_3412`) og om hele kravet godkjennes (`godkjenner_hele_kravet`).
 Det kan ha en `akseptfrist` og kreve ny godtakelse (`maa_godtas_paa_nytt`).
 Kjernen utleder oppgjøret fra kravversjonen og de lagrede standpunktene."""
-felt = ["id", "spor", "gjelder", "erstatter", "paaberopelse", "standpunkter", "regelversjon", "akseptfrist", "svarplikt_3412", "godkjenner_hele_kravet", "maa_godtas_paa_nytt"]
-grunnlag = "VS-U146 punkt 16, VS-U164, VS-U165, MM-U79, HF-U23, OV-U155"
+felt = ["id", "spor", "gjelder", "erstatter", "henvisninger", "paaberopelse", "standpunkter", "regelversjon", "akseptfrist", "svarplikt_3412", "godkjenner_hele_kravet", "maa_godtas_paa_nytt"]
+grunnlag = "VS-U178, VS-U179, VS-U146 punkt 16, VS-U164, VS-U165, MM-U79, HF-U23, OV-U155"
 
 [[svar]]
 spor = "frist"
 beskrivelse = """
 Byggherrens svar på kravet eller på et varsel (`gjelder`), med påberopelsen,
 standpunktene og regelversjonen. En revisjon viser til forrige svar i `erstatter`.
+`henvisninger` er byggherrens egne valg med `hendelse`, `element` og `hjemmel`.
+Brevteksten knytter hver valgt kilde til bestemmelsen i `svar_etter` i avsnittet for svaret.
 Svaret på kravet angir om hele kravet godkjennes (`godkjenner_hele_kravet`).
 Det kan ha en `akseptfrist` og kreve ny godtakelse (`maa_godtas_paa_nytt`).
 Leseren godtar også `uten_virkning` med ID-ene til innsigelsene som var uten
 virkning da brevet ble sendt.
 Et eget varselsvar har ett standpunkt etter punkt 33.4, 33.6.1 eller 33.6.2."""
-felt = ["id", "spor", "gjelder", "erstatter", "paaberopelse", "akseptfrist", "godkjenner_hele_kravet", "maa_godtas_paa_nytt", "standpunkter", "regelversjon", "uten_virkning"]
-grunnlag = "VS-U146 punkt 16, VS-U163, VS-U165, MM-U60, MM-U79, HF-U23"
+felt = ["id", "spor", "gjelder", "erstatter", "henvisninger", "paaberopelse", "akseptfrist", "godkjenner_hele_kravet", "maa_godtas_paa_nytt", "standpunkter", "regelversjon", "uten_virkning"]
+grunnlag = "VS-U178, VS-U179, VS-U146 punkt 16, VS-U163, VS-U165, MM-U60, MM-U79, HF-U23"
 
 # Standpunktene slik de står i brevet før kjernen leser dem.
 
@@ -209,11 +215,10 @@ angi at varselet eller svaret mangler, kom for sent eller begge deler.
 I kravsvaret angir `mot_varslene` varslene innsigelsen gjelder etter punkt 33.4,
 34.1.2, 34.1.3 eller 34.3.3, eller `uten_varsel` når det ikke finnes noe varsel.
 `utpekt` markerer varsler byggherren selv har valgt ut for en kravpost.
-`foerst_gitt` viser hvor og når innsigelsen først ble gitt i vederlaget.
 `begrenset_beloep` er beløpet etter begrensningen i punkt 34.1.3.
 Punkt 34.4 bruker denne arten bare i et eget varselsvar."""
-felt = ["id", "art", "gjelder", "hjemmel", "foresporsler", "i_tide", "begrenset_beloep", "mener", "mot_varslene", "foerst_gitt", "utpekt"]
-grunnlag = "VS-U146 punkt 12–16, VS-U163 punkt 3–5, VS-U164, VS-U167, MM-U79, OV-U106"
+felt = ["id", "art", "gjelder", "hjemmel", "foresporsler", "i_tide", "begrenset_beloep", "mener", "mot_varslene", "utpekt"]
+grunnlag = "VS-U178, VS-U146 punkt 14–16, VS-U163 punkt 3–5, VS-U164, VS-U167, MM-U79, OV-U106"
 
 [[standpunkt]]
 art = "merknad"
@@ -221,10 +226,10 @@ spor = ["vederlag"]
 beskrivelse = """
 Byggherrens vurdering etter punkt 34.4 i svaret på vederlagskravet. `gjelder` er
 kravposten. Uten `mener` har byggherren ingen merknad. Ellers angir `mot_varslene`
-varslene merknaden gjelder, eventuelt `uten_varsel`. `utpekt` og `foerst_gitt`
+varslene merknaden gjelder, eventuelt `uten_varsel`. `utpekt`
 brukes som ved rettidighet. Leseren gir standpunktet arten `rettidighet`."""
-felt = ["id", "art", "gjelder", "mener", "mot_varslene", "foerst_gitt", "utpekt"]
-grunnlag = "VS-U146 punkt 13–16 og V8, VS-U167, MM-U79"
+felt = ["id", "art", "gjelder", "mener", "mot_varslene", "utpekt"]
+grunnlag = "VS-U179, VS-U146 punkt 14–16 og V8, VS-U167, MM-U79"
 
 [[standpunkt]]
 art = "oppgjoersform"

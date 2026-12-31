@@ -1876,18 +1876,24 @@ dekning = "utenfor kjernen"
 id = "SR-162"
 regel = "En innsigelse som står fra det forrige svaret, gjentas i det nye uten at byggherren velger noe, også mot en ny versjon av kravet."
 sted = ["src/lib/components/varden/innsigelser.ts:gjentarInnsigelsen"]
-belegg = ["VS-U146 punkt 12"]
-utfall = "med videre"
-endring = "Byggherren må i hvert svar si om de har en innsigelse mot hvert varsel. Det forrige svaret fylles bare ut når kravet, varselet og datoen er de samme."
+belegg = ["VS-U146 punkt 12", "VS-U178"]
+tester = [
+  "src/lib/components/varden/__tests__/hovedvarseletisvaret.test.ts: et nytt svar gjentar ikke innsigelsen etter punkt 34.1.2 av seg selv, og kjernen avviser det til byggherren har tatt stilling (VS-U178)",
+]
+utfall = "faller"
+grunn = "VS-U146 punkt 12 og VS-U178: En tidligere innsigelse gjentas ikke automatisk. Byggherren må velge på nytt (UT-15)."
 dekning = "utenfor kjernen"
 
 [[regel]]
 id = "SR-163"
 regel = "Etter punkt 34.4 kan byggherren bare velge «i tide» når det gir opp en innsigelse som står."
 sted = ["src/lib/components/varden/kommandoer.ts:standpunktetIValget"]
-belegg = ["VS-U146 punkt 12", "VS-U146 punkt 16"]
-utfall = "med videre"
-endring = "Samme regel for alle bestemmelsene: innsigelse eller ikke. Er en tidligere innsigelse utelatt, sier brevet at den er frafalt."
+belegg = ["VS-U146 punkt 12", "VS-U146 punkt 16", "VS-U178", "VS-U179"]
+tester = [
+  "src/lib/components/varden/__tests__/Vederlagssvar.test.ts: etter punkt 34.4 angir «Ingen innsigelse» det nye standpunktet (VS-U178)",
+]
+utfall = "faller"
+grunn = "VS-U179: Byggherren tar stilling til om de har en innsigelse. Brevet fastslår verken at varselet kom i tide eller at en innsigelse er gitt opp (VT-117)."
 dekning = "utenfor kjernen"
 
 [[regel]]
@@ -1902,14 +1908,27 @@ tema = ["fristberegning"]
 
 [[regel]]
 id = "SR-165"
-regel = "Spørsmålet om varselet kom i tide, gjelder det første varselet i sporet."
+regel = "Spørsmålet gjelder varslene kravet bygger på. Byttes et varsel, gjelder det sendte svaret det gamle varselet til byggherren svarer på nytt."
 sted = [
   "src/lib/components/varden/varselsdatoene.ts",
   "src/lib/components/varden/Varselsvar.svelte",
+  "kjerne/utledning/varselsdatoene.ts:datoeneVedVarselet",
+  "kjerne/utledning/varslene.ts:varsleneForVederlagskravet",
 ]
-belegg = ["VS-U146 punkt 9", "VS-U146 punkt 11", "VS-U146 punkt 12"]
+belegg = [
+  "VS-U146 punkt 9",
+  "VS-U146 punkt 11",
+  "VS-U146 punkt 12",
+  "VS-U164",
+  "VS-U174",
+  "OV-U150 punkt 2 og 3",
+]
+tester = [
+  "src/lib/components/varden/__tests__/Varselbrevet.test.ts: sender byttet til varselet i e-posten, og skjemaet sier hva svaret gjelder",
+  "src/lib/components/varden/__tests__/Varselbrevet.test.ts: sier ikke at svaret gjelder det gamle varselet når totalentreprenøren bytter tilbake til det",
+]
 utfall = "med videre"
-endring = "Spørsmålet gjelder varslene kravet viser til. Byttes varselet, gjelder svaret det gamle til byggherren svarer på nytt."
+endring = "Ved en retting av dokumentet beholder den besvarte kravversjonen sin kilde (UT-36)."
 dekning = "utenfor kjernen"
 
 [[regel]]
@@ -1936,11 +1955,14 @@ dekning = "utenfor kjernen"
 
 [[regel]]
 id = "SR-168"
-regel = "Godtar totalentreprenøren svaret, nevner teksten også innsigelser fra et tidligere svar som det siste ikke har med."
+regel = "Når totalentreprenøren godtar svaret, viser teksten bare innsigelsene i det svaret."
 sted = ["src/lib/components/varden/lesing.ts:paaberopteVarsler"]
-belegg = ["VS-U146 punkt 12"]
+belegg = ["VS-U146 punkt 12", "VS-U178"]
+tester = [
+  "src/lib/components/varden/__tests__/lesing.test.ts: #2677 kontrollsak: et nytt svar uten innsigelse har ingen påberopt innsigelse (VS-U178)",
+]
 utfall = "med videre"
-endring = "Bare innsigelsene i det siste svaret nevnes. En innsigelse som ikke er med, er frafalt."
+endring = "Henvisninger til tidligere svar endrer ikke hva som godtas."
 dekning = "utenfor kjernen"
 
 [[regel]]
@@ -2294,6 +2316,7 @@ sted = [
   "server/godkjenner.ts:svaretNaa",
   "kjerne/utledning/kravendring.ts:grunnlaget",
   "kjerne/utledning/kravendring.ts:endretIBrev",
+  "kjerne/utledning/varslene.ts:varsleneForVederlagskravet",
 ]
 belegg = ["GFK-U49", "VS-U146 punkt 11", "VS-U164"]
 tester = [

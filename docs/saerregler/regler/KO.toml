@@ -859,25 +859,27 @@ dekker = ["M:F2451b"]
 
 [[regel]]
 id = "KO-75"
-regel = "Et svar bare på varselet avvises når byggherren verken har en innsigelse mot varselet nå eller har hatt en før."
+regel = "Et eget svar uten innsigelse krever en tidligere innsigelse i et brev i saken etter samme bestemmelse. Unntaket for justering av enhetsprisene står i KO-77."
 sted = [
   "kjerne/kommandoer/nyttelast.ts:utenInnsigelseAvvisning",
   "kjerne/kommandoer/nyttelast.ts:sierNoeOmVarselet",
+  "kjerne/utledning/innsigelser.ts:meddeles",
 ]
 belegg = ["VS-U146 punkt 16", "M4 i VS-U146", "VS-U178"]
 utfall = "med videre"
-endring = "«Hatt en før» gjelder også en innsigelse mot et annet varsel eller krav etter samme bestemmelse (VS-U178)."
 dekning = "modellen"
 i_det_nye = "svarBarePaaVarselTrengerGrunn"
 dekker = ["K:kjerne/kommandoer/nyttelast.ts:utenInnsigelseAvvisning:INGEN_INNSIGELSE", "M:F2733a"]
 
 [[regel]]
 id = "KO-76"
-regel = "Har byggherren hatt en innsigelse mot varselet, kan de svare bare på varselet for å frafalle den."
-sted = ["kjerne/kommandoer/nyttelast.ts:sierNoeOmVarselet"]
+regel = "Byggherren kan svare bare på et fritt varsel for å si at de ikke har noen innsigelse når de har hatt en etter samme bestemmelse i saken, også om det siste svaret var uten innsigelse (DO-31)."
+sted = ["kjerne/kommandoer/nyttelast.ts:sierNoeOmVarselet", "kjerne/utledning/innsigelser.ts:meddeles"]
 belegg = ["VS-U146 punkt 12 og 16", "VS-U178"]
+tester = [
+  "kjerne/tester/svarhenvisninger.test.ts: 34.1.2 nytt svar på varselet uten innsigelse meddeles (VS-U178)",
+]
 utfall = "med videre"
-endring = "Svaret sier at de ikke har noen innsigelse (VS-U178). Det er nok at en innsigelse etter samme bestemmelse har stått i et brev i saken før, også når det siste svaret ikke hadde den (DO-31)."
 dekning = "modellen"
 i_det_nye = "varseletKanBesvares leser innsagt"
 dekker = ["M:F2733b"]
@@ -885,8 +887,8 @@ dekker = ["M:F2733b"]
 [[regel]]
 id = "KO-77"
 regel = "Et varsel etter punkt 34.3.3 kan alltid besvares for seg, også uten en innsigelse, når svaret tar stilling til justeringen."
-sted = ["kjerne/kommandoer/nyttelast.ts:sierNoeOmVarselet"]
-belegg = ["VS-U146 punkt 16 og V7", "NS 8407 punkt 34.3.3"]
+sted = ["kjerne/kommandoer/nyttelast.ts:sierNoeOmVarselet", "kjerne/utledning/innsigelser.ts:meddeles"]
+belegg = ["VS-U146 punkt 16 og V7", "NS 8407 punkt 34.3.3", "VS-U178"]
 utfall = "med videre"
 grunn = "Verken feilkode eller feilinnføring."
 dekning = "delvis"
@@ -896,14 +898,14 @@ dekker = ["M:F2840a", "M:F2840e"]
 
 [[regel]]
 id = "KO-78"
-regel = "Svarer byggherren bare på flere varsler i ett brev, er det nok at de har en innsigelse mot ett av dem."
+regel = "Når byggherren svarer på flere varsler i ett brev, må hvert svar for seg si noe om varselet."
 sted = [
   "kjerne/kommandoer/nyttelast.ts:medSvarPaaVarsler",
   "kjerne/kommandoer/nyttelast.ts:utenInnsigelseAvvisning",
+  "kjerne/utledning/innsigelser.ts:meddeles",
 ]
 belegg = ["VS-U110", "VS-U146 punkt 16", "VS-U178"]
 utfall = "med videre"
-endring = "Prøves for hvert varsel: Har byggherren ingen innsigelse mot et varsel, og har de ikke hatt det i et brev i saken før etter samme bestemmelse (VS-U178), sier brevet ikke noe om det, og de kan ikke svare bare på det. Unntaket er varselet etter punkt 34.3.3."
 dekning = "delvis"
 i_det_nye = "Svar på varsel alene: Modellen svarer motsatt: gyldig krever grunnen for hvert varsel, ikke bare ett av dem"
 tema = ["svaret, varslene og innsigelsene"]
@@ -1770,9 +1772,13 @@ grunn = "OV-U150 punkt 3: Brevet viser til dokumentet det bygger på, og dokumen
 
 [[regel]]
 id = "KO-150"
-regel = "Korrespondanse motparten har sendt, kan bare legges til som et dokument uten virkning, ikke som et krav, svar eller varsel."
-sted = ["kjerne/kommandoer/handlinger.ts:tilbudteLagtTil"]
+regel = "Korrespondanse motparten har sendt, legges til som dokument uten egen virkning. Et dokumentpunkt fra byggherren kan ikke være totalentreprenørens varsel."
+sted = [
+  "kjerne/utledning/dokumentene.ts:varseletIDokumentet",
+  "kjerne/utledning/dokumentene.ts:avvikIHenvisningene",
+]
 belegg = ["OV-U150 punkt 1 og 2"]
+tester = ["kjerne/tester/reglenesvern.test.ts: er ikke totalentreprenørens varsel i et lagret vederlagskrav"]
 utfall = "med videre"
 endring = "Gjelder nå all korrespondanse. Bare den som har sagt det, kan sende det som brev."
 dekning = "begge"
@@ -1990,9 +1996,9 @@ dekker = ["M:F1651f"]
 id = "KO-171"
 regel = "Er svaret lest med en innsigelse fra et tidligere svar, regnes den som byggherrens grunn til at de må svare på nytt."
 sted = ["kjerne/kommandoer/handlinger.ts:veienEtterSvaret"]
-belegg = ["VS-U120"]
+belegg = ["VS-U120", "VS-U178"]
 utfall = "faller"
-grunn = "VS-U146 punkt 12: En innsigelse svaret ikke har, er frafalt. Se DO-10."
+grunn = "VS-U146 punkt 12: Bare innsigelser i det nye svaret har virkning (DO-10)."
 dekker = []
 
 [[regel]]
