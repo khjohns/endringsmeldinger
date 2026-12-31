@@ -173,7 +173,7 @@ it('SU-18 – det korte brevet etter svaret', () => {
   expect([laast(krav), laast(svar), laast(kort), laast(godta(s))]).toMatchSnapshot();
 });
 
-it('første innsigelse følger det valgte varselet når kravposten bygger på to varsler', () => {
+it('ingen automatisk henvisning ved bytte eller gjentakelse når kravposten bygger på to varsler', () => {
   const s = medSak();
   const varsler = ['Sommerarbeid', 'Vinterarbeid'].map((gjelder) => {
     const rad = s.send('TE', {
@@ -188,7 +188,9 @@ it('første innsigelse følger det valgte varselet når kravposten bygger på to
   svar(sommer!.id);
   const nytt = laast(svar(vinter!.id)).join(' ');
   expect(nytt).not.toContain('jf. innsigelsen i brev 5');
-  expect(laast(svar(vinter!.id)).join(' ')).toContain('jf. innsigelsen i brev 6 av');
+  const gjentatt = laast(svar(vinter!.id)).join(' ');
+  expect(gjentatt).not.toContain('jf. innsigelsen i brev 6 av');
+  expect(gjentatt).toContain('Vinterarbeid');
 });
 
 it('brevene skiller rigg og drift fra produktivitet, også når varselet gjelder andre utgifter', () => {
@@ -280,31 +282,23 @@ it('det korte brevet og svaret navngir andre utgifter i et dokument', () => {
 });
 
 it.each([
-  ['34.1.2', {}, fast, { aksepterer: true, vurdering: 'godkjent' }, 'mot varselet i brev 2 av '],
+  ['34.1.2', {}, fast, { aksepterer: true, vurdering: 'godkjent' }],
   [
     '34.1.3',
     { utgifter: 'produktivitet', gjelder: 'Stans' },
     { ...fast, saerskilt: 'produktivitet' },
     { aksepterer: true, vurdering: 'godkjent', saerskilt_varslet_i_tide: true },
-    'mot varselet om «Stans» i brev 2 av ',
   ],
   [
     '34.3.3',
     { arbeid: 'Graving' },
     justert,
     { aksepterer: true, varslet_i_tide: true, godtar_justering: true },
-    'for P1 mot varselet om «Graving» i brev 2 av ',
   ],
-  [
-    '34.4',
-    { arbeid: 'Rigging' },
-    regning,
-    { aksepterer: true, varslet_i_tide: true },
-    'mot varselet før oppstart av regningsarbeidet for P1.',
-  ],
+  ['34.4', { arbeid: 'Rigging' }, regning, { aksepterer: true, varslet_i_tide: true }],
 ] as const)(
-  'frafaller byggherren innsigelsen etter punkt %s fra et svar for seg, sier svaret på kravet det (VS-U146 punkt 12)',
-  (hjemmel, varselet, post, vurdering, mot) => {
+  'etter innsigelse i eget svar etter punkt %s meddeler svaret på kravet ingen innsigelse (VS-U178 og VS-U179)',
+  (hjemmel, varselet, post, vurdering) => {
     const s = medSak();
     const rad = s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel, ...varselet }] });
     const varsel = (rad.data.utsagn as Data[])[0]!.id as string;
@@ -327,8 +321,8 @@ it.each([
     const tekst = laast(svarbrev(s, { P1: vurdering }, { hovedkrav_varslet_i_tide: true })).join(
       ' '
     );
-    expect(tekst).toMatch(/Byggherren gir opp innsigelsen i brev 3 av 4\. oktober 2026 /);
-    expect(tekst).toContain(mot);
+    expect(tekst).toContain('Byggherren har ingen innsigelse mot varselet.');
+    expect(tekst).not.toContain('gir opp innsigelsen');
     expect(tekst).not.toContain('gjelder ikke P1');
   }
 );

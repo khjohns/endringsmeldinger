@@ -1077,7 +1077,6 @@ export const KOMMANDOENE: Lesbar[] = [
     'relasjon',
     'id',
     [
-      ELEMENTENES_SPOR,
       KANDIDATER,
       'kommandoer/varselendring.ts:varsleneByttetKanVelge',
       VARSLENE_I_BYTTET,

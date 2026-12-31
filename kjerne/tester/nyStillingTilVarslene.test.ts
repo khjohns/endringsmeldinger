@@ -1,3 +1,4 @@
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { expect, it } from 'vitest';
 import { kravendringen } from '../utledning/kravendring.ts';
 import { svar, vederlagskrav, vederlagssvar } from './brevsak.ts';
@@ -14,7 +15,7 @@ import {
   varsle,
 } from './omleggingsforloep.ts';
 
-it('VS-U146 nr. 12–13 og 16. Etter svar på fritt varsel krever 34.4 et valg for hver post, også ved revisjon', () => {
+it('VS-U178 og VS-U179. Etter svar på fritt varsel krever 34.4 et valg for hver post, også ved revisjon', () => {
   const s = paaberopt();
   const [a] = varsle(s, '34.4', 'Graving');
   const alene = (iTide: boolean) => ({
@@ -45,14 +46,16 @@ it('VS-U146 nr. 12–13 og 16. Etter svar på fritt varsel krever 34.4 et valg f
   });
   const nytt = svarVederlag(s, { P1: med, P2: med });
   const [p1, p2] = postene(s);
-  const punkter = s.u().spor.vederlag.gjeldendeSvar!.standpunkter;
-  expect(punkter.filter((p) => p.art === 'rettidighet' && p.hjemmel === '34.4')).toMatchObject([
-    { gjelder: p1!.id, foerstGitt: [{ varsel: a!.varsel, hendelse: eget.event_id }] },
-    { gjelder: p2!.id, foerstGitt: [{ varsel: a!.varsel, hendelse: nytt.event_id }] },
+  expect(tidligereSvar(s.u())).toMatchObject([
+    { dokument: eget.event_id, svar: { gjelder: a!.varsel } },
+    { standpunkt: { gjelder: p1!.id, iTide: false } },
+    { standpunkt: { gjelder: p2!.id, iTide: true } },
+    { dokument: nytt.event_id, standpunkt: { gjelder: p1!.id, iTide: false } },
+    { dokument: nytt.event_id, standpunkt: { gjelder: p2!.id, iTide: false } },
   ]);
 });
 
-it('VS-U164, VS-U146 nr. 11–13 og GFK-U53. Retting bytter første varsel, begge inngår fortsatt og bare P2 har frafalt innsigelse', () => {
+it('VS-U164, VS-U178 og GFK-U53. Retting bytter første varsel, begge inngår fortsatt og bare P2 er unntatt innsigelsen', () => {
   const s = svikt();
   const a = dokument(s, '34.1.2', '2026-09-22');
   const b = dokument(s, '34.1.2', '2026-09-24');
@@ -66,9 +69,9 @@ it('VS-U164, VS-U146 nr. 11–13 og GFK-U53. Retting bytter første varsel, begg
     alleVarslene: [a.varsel, b.varsel],
   });
   const bareEn = { ...begge, P2: { ...DELVIS, hvis_for_sent: 'gjelder_ikke' } };
-  const frafall = svarVederlag(s, bareEn, med);
-  expect(tekst(frafall)).toMatch(/gir opp[^\n]*P2/);
-  expect(tekst(frafall)).not.toMatch(/gir opp[^\n]*P1/);
+  const unntak = svarVederlag(s, bareEn, med);
+  expect(tekst(unntak)).toContain('Byggherren har ingen innsigelse mot varselet for P2.');
+  expect(tekst(unntak)).not.toMatch(/gir opp[^\n]*P1/);
   const historikk = structuredClone(s.journal);
   const siste = s.u().spor.vederlag.gjeldendeSvar!;
   const utkast = { ...vederlagssvar(s, begge, med), spor: 'vederlag' as const };
@@ -87,32 +90,23 @@ it('VS-U164, VS-U146 nr. 11–13 og GFK-U53. Retting bytter første varsel, begg
     hjemmel: '34.1.2',
     gjelder: b.varsel,
     alleVarslene: [a.varsel, b.varsel],
-    foerstGitt: [
-      {
-        post: p1!.id,
-        varsel: a.varsel,
-        hendelse: foer.event_id,
-        dato: foer.tidsstempel.slice(0, 10),
-      },
-      {
-        post: p1!.id,
-        varsel: b.varsel,
-        hendelse: foer.event_id,
-        dato: foer.tidsstempel.slice(0, 10),
-      },
-      {
-        post: p2!.id,
-        varsel: a.varsel,
-        hendelse: nytt.event_id,
-        dato: nytt.tidsstempel.slice(0, 10),
-      },
-      {
-        post: p2!.id,
-        varsel: b.varsel,
-        hendelse: nytt.event_id,
-        dato: nytt.tidsstempel.slice(0, 10),
-      },
-    ],
   });
+  expect(tidligereSvar(u)).toMatchObject([
+    { dokument: foer.event_id, standpunkt: { gjelder: a.varsel } },
+    {
+      dokument: unntak.event_id,
+      standpunkt: { gjelder: a.varsel },
+      poster: ['P1'],
+      utenInnsigelse: ['P2'],
+    },
+    { dokument: nytt.event_id, standpunkt: { gjelder: b.varsel } },
+  ]);
+  const poster = tidligereSvar(u)[1].svar.standpunkter;
+  expect(poster).toContainEqual(
+    expect.objectContaining({ gjelder: p2!.id, hvisForSent: 'gjelder_ikke' })
+  );
+  expect(poster).not.toContainEqual(
+    expect.objectContaining({ gjelder: p1!.id, hvisForSent: 'gjelder_ikke' })
+  );
   expect(s.journal.slice(0, historikk.length)).toEqual(historikk);
 });

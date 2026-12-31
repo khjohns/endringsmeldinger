@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { enighetensVirkning } from '../utledning/predikater.ts';
 import { kravposterI, vederlagskravetErAvslaatt } from '../spor/vederlag/format.ts';
 import { datoeneVedVarselet } from '../utledning/varselsdatoene.ts';
-import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import type { Standpunkt } from '../typer.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { KJERNE } from '../versjon.ts';
@@ -146,12 +146,13 @@ describe('innsigelsen gjelder sitt eget varsel', () => {
       { hovedkrav_varslet_i_tide: true }
     );
     expect(a).toBeDefined();
-    expect(innsigelseneFoer(s.u(), 'vederlag', b)).toMatchObject([
-      { gjelder: b, hjemmel: '34.1.2' },
+    expect(tidligereSvar(s.u())).toMatchObject([
+      { standpunkt: { hjemmel: '34.1.2', iTide: false }, svar: { gjelder: b } },
+      { standpunkt: { hjemmel: '34.1.2', iTide: true }, varsler: [{ varsel: a }] },
     ]);
   });
 
-  it('mot det andre varselet for kravposten er frafalt når svaret er uten den (VS-U146 punkt 12)', () => {
+  it('mot det andre varselet for kravposten vises sammen med nytt standpunkt (VS-U178)', () => {
     const s = paaberopt();
     const [a, b] = varsle(
       s,
@@ -167,8 +168,12 @@ describe('innsigelsen gjelder sitt eget varsel', () => {
     const uten = { aksepterer: true, varslet_i_tide: true, godtar_justering: true };
     svar(s, { P1: { ...uten, varslet_i_tide: false, mot_varslene: [b] } });
     const brev = svar(s, { P1: uten });
-    expect(brev).toMatch(/gir opp innsigelsen i brev 4 [^\n]* om «Armering»/);
-    expect(brev).not.toMatch(/gir opp[^\n]*«Betong»/);
+    expect(brev).toContain('Byggherren har ingen innsigelse mot varselet.');
+    expect(brev).not.toContain('gir opp');
+    expect(tidligereSvar(s.u())).toMatchObject([
+      { varsler: [{ varsel: b }], standpunkt: { iTide: false } },
+      { standpunkt: { iTide: true } },
+    ]);
   });
 
   it('har datoen fra det første svaret, også når en annen kravpost er uten innsigelse (VS-U146 punkt 13)', () => {
@@ -203,9 +208,13 @@ describe('innsigelsen gjelder sitt eget varsel', () => {
     const uten = { aksepterer: true, vurdering: 'delvis', godkjent_beloep: 20000 };
     svar(s, { P1: { ...uten, saerskilt_varslet_i_tide: false, begrenset_beloep: 0 } });
     const krav = s.u().spor.vederlag.gjeldendeKrav!.id;
-    expect(innsigelseneFoer(s.u(), 'vederlag', krav)).toHaveLength(1);
+    expect(tidligereSvar(s.u())).toMatchObject([
+      { svar: { gjelder: krav }, varsler: [{ varsel: a }] },
+    ]);
     s.send('TE', { type: 'bytte_av_varsel', fra: a, til: [{ varsel: b }] });
-    expect(innsigelseneFoer(s.u(), 'vederlag', krav)).toEqual([]);
+    expect(tidligereSvar(s.u())).toMatchObject([
+      { svar: { gjelder: krav }, varsler: [{ varsel: a }] },
+    ]);
   });
 });
 
@@ -379,10 +388,11 @@ describe('leddene og varslene i brevet', () => {
       svar(s, { P1: { ...forSent, mot_varslene: [a] } });
       const brev = svar(s, { P1: forSent });
       expect(brev).not.toContain('jf. innsigelsen');
-      expect(brev).toMatch(
-        /Innsigelsen mot varselet om «Betong»[^\n]*først gjort gjeldende i brev 4/
-      );
-      expect(brev).not.toMatch(/Innsigelsen mot varselet om «Armering»/);
+      expect(brev).not.toContain('først gjort gjeldende');
+      expect(tidligereSvar(s.u())).toMatchObject([
+        { varsler: [{ varsel: a }] },
+        { varsler: [{ varsel: a }, { varsel: b }] },
+      ]);
     }
   });
 
@@ -452,7 +462,7 @@ describe('leddene og varslene i brevet', () => {
     expect(brev).toContain('22. september 2026');
   });
 
-  it('svaret gir opp innsigelsen mot kravet, og ikke mot varselet et kort brev viser til (VS-U146 punkt 12)', () => {
+  it('svaret endrer standpunkt uten å vise til varselet i et kort brev (VS-U178)', () => {
     const s = paaberopt();
     const d = dokument(s, '2026-09-20', '34.1.2');
     s.send('TE', vederlagskrav([FAST]));
@@ -522,7 +532,7 @@ describe('innsigelsen etter et bytte av varsel (VS-U146 punkt 12 og 13)', () => 
       'saerskilt_varslet_i_tide',
     ],
   ])(
-    'bytte fra Venting til Rigging og frafall bare for Rigging (#3462 JA C punkt 3): %#',
+    'bytte fra Venting til Rigging og nytt standpunkt for Rigging (#3462): %#',
     (post, hjemmel, vurdering, felt) => {
       const s = paaberopt();
       const hva = hjemmel === '34.4' ? 'arbeid' : 'gjelder';
@@ -531,8 +541,8 @@ describe('innsigelsen etter et bytte av varsel (VS-U146 punkt 12 og 13)', () => 
       s.send('TE', vederlagskrav([{ ...post, varsler: [{ hjemmel, varsel: a }] }]));
       expect(svar(s, { P1: { ...vurdering, [felt]: false } })).not.toContain('gjaldt varselet');
       s.send('TE', { type: 'bytte_av_varsel', fra: a, til: [d] });
-      expect(svar(s, { P1: { ...vurdering, [felt]: false } })).toMatch(
-        /Innsigelsen i brev 4 [^\n]* gjaldt varselet om «Venting» i brev 2 /
+      expect(svar(s, { P1: { ...vurdering, [felt]: false } })).not.toContain(
+        'gjaldt varselet om «Venting»'
       );
       const b = s.journal.at(-1)!.event_id;
       const innsigelsen = () =>
@@ -541,16 +551,22 @@ describe('innsigelsen etter et bytte av varsel (VS-U146 punkt 12 og 13)', () => 
           .spor.vederlag.gjeldendeSvar!.standpunkter.find(
             (x) => x.art === 'rettidighet' && x.hjemmel === hjemmel
           );
-      expect(innsigelsen()).toMatchObject({
-        foerstGitt: [{ varsel: d.varsel, hendelse: b, dato: '2026-10-08' }],
-      });
-      const frafalt = svar(s, { P1: { ...vurdering, begrenset_beloep: undefined, [felt]: true } });
-      expect(frafalt).toContain('gir opp innsigelsen i brev 6 av 8. oktober 2026 mot varselet');
-      expect(frafalt).not.toContain('gir opp innsigelsen i brev 4');
+      expect(tidligereSvar(s.u())).toMatchObject([
+        { dato: '2026-10-06', varsler: [{ varsel: a }] },
+        { dokument: b, dato: '2026-10-08', varsler: [{ varsel: d.varsel }] },
+      ]);
+      const uten = svar(s, { P1: { ...vurdering, begrenset_beloep: undefined, [felt]: true } });
+      expect(uten).toContain('Byggherren har ingen innsigelse mot varselet.');
+      expect(uten).not.toContain('gir opp');
       expect(innsigelsen()).toMatchObject({ iTide: true });
       s.send('TE', { type: 'bytte_av_varsel', fra: d.varsel, til: [{ varsel: a }] });
       svar(s, { P1: { ...vurdering, [felt]: false } });
-      expect(innsigelsen()).toMatchObject({ foerstGitt: [{ varsel: a, dato: '2026-10-06' }] });
+      expect(tidligereSvar(s.u()).map(({ varsler }) => varsler.map((v) => v.varsel))).toEqual([
+        [a],
+        [d.varsel],
+        [d.varsel],
+        [a],
+      ]);
     }
   );
 });

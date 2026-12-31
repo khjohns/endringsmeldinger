@@ -534,9 +534,6 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
         begrenset_beloep: 10000,
         mener: 'for_sent',
         mot_varslene: [varsel],
-        foerst_gitt: [
-          { dato: '2026-10-06', element: sv.id, hendelse: rad.event_id, post: p2!.id, varsel },
-        ],
       },
       // OV-U106: standpunktet til oppgjørsformen for den særskilte posten, som for en kravpost.
       { art: 'oppgjoersform', gjelder: p2!.id, kravets_form: 'tilbud', godkjenner: 'tilbud' },

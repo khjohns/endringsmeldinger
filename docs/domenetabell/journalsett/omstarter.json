@@ -18,5 +18,10 @@
     "dato": "2026-12-30",
     "issue": "#3629",
     "grunn": "Kravene om vederlag og frist viser til varslene, og svarene lagrer innsigelsene og det byggherren godkjenner. Kjernen leser ikke de gamle kravene og svarene med lagret utregning (VS-U146, VS-U165, #3631 og #3629)."
+  },
+  {
+    "dato": "2026-12-31",
+    "issue": "#3661",
+    "grunn": "VS-U178 og VS-U179 erstatter beregnet første dato med valgte henvisninger. Før første reelle hendelse etter B-17."
   }
 ]

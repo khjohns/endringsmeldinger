@@ -9,11 +9,6 @@ import { betegnelse } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
 import { laast, medFristen, PAABEROPELSE, sak, svar, type Data } from './brevsak.ts';
 
-const brev2 = 'brev K201-KOE-017-02 av 3. oktober 2026';
-const brev3 = 'brev K201-KOE-017-03 av 4. oktober 2026';
-/** Brevet slik blanketten nevner det (BL-20). */
-const kort = (brev: string) => brev.replace(/K201-KOE-017-0/, '');
-
 /** Fristkravet uten varsel før: kravet er varselet etter § 33.4 (VS-U96 punkt 7). */
 const FRISTKRAVET = {
   type: 'krav',
@@ -101,7 +96,7 @@ describe('svaret på varselet etter punkt 33.4 (VS-U163 punkt 2)', () => {
     expect(s.u().spor.frist.svarPaaVarsler).toEqual([]);
   });
 
-  it('VS-U110, kontrollsak: «i tide» som gir opp påberopelsen før, kan sendes', () => {
+  it('et svar uten innsigelse kan sendes etter et med innsigelse (VS-U178)', () => {
     const { s, varsel } = medFristvarselet();
     s.send('BH', varselsvar(varsel, false));
     expect(s.u().spor.frist.svarPaaVarsler).toHaveLength(1);
@@ -115,7 +110,7 @@ describe('svaret på varselet etter punkt 33.4 (VS-U163 punkt 2)', () => {
     ).toBeNull();
   });
 
-  it('et nytt svar bare på varselet erstatter det forrige og gir opp innsigelsen uttrykkelig (VS-U146 punkt 16)', () => {
+  it('et nytt svar bare på varselet erstatter det forrige og meddeler ingen innsigelse (VS-U178)', () => {
     const { s, varsel } = medFristvarselet();
     s.send('BH', varselsvar(varsel, false));
     expect(s.u().spor.frist.svarPaaVarsler).toHaveLength(1);
@@ -127,9 +122,7 @@ describe('svaret på varselet etter punkt 33.4 (VS-U163 punkt 2)', () => {
       svar: varselsvar(varsel, true).svar[0],
     });
     expect(s.u().spor.frist.svarPaaVarsler.map((x) => x.erstatter)).toEqual([null, forrige.id]);
-    expect(brevet(s).join('\n\n')).toContain(
-      `Byggherren gir opp innsigelsen i ${kort(brev3)} og gjør ikke gjeldende at varselet i ${kort(brev2)} kom for sent.`
-    );
+    expect(brevet(s).join('\n\n')).toContain('Byggherren har ingen innsigelse mot varselet.');
   });
 
   it('etter en ny kravversjon avvises fortsatt et eget svar på varselet kravet bygger på (VS-U163 punkt 2)', () => {
@@ -163,12 +156,13 @@ describe('svaret på varselet etter punkt 33.4 (VS-U163 punkt 2)', () => {
     ).toBe('KRAVET_BYGGER_PAA_VARSELET');
   });
 
-  it('svaret på kravet viser til innsigelsen i svaret på varselet og gjentar den (VS-U146 punkt 13)', () => {
+  it('svaret på kravet gjentar innsigelsen uten automatisk henvisning (VS-U178)', () => {
     const { s, varsel } = medFristvarselet();
     s.send('BH', varselsvar(varsel, false));
     s.send('TE', FRISTKRAVET);
     s.send('BH', svarPaaFristkravet(s, false));
-    expect(brevet(s).join('\n\n')).toContain(`kom for sent, jf. innsigelsen i ${kort(brev3)}`);
+    expect(brevet(s).join(' ')).toContain('kom for sent.');
+    expect(brevet(s).join(' ')).not.toContain('jf. innsigelsen');
   });
 
   it('etter svaret på kravet tilbys ikke svaret bare på varselet, og det avvises (punkt 33)', () => {

@@ -644,11 +644,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'Dokument',
     'relasjon',
     'id',
-    [
-      'kommandoer/nyttelast.ts:detPunkteneSvarerPaa.finnes',
-      'spor/forhold/format.ts',
-      'utledning/utled.ts:utledSporene.varsleneVedForholdssvaret',
-    ],
+    ['kommandoer/nyttelast.ts:detPunkteneSvarerPaa.finnes', 'spor/forhold/format.ts'],
   ],
   ['Krav', 'relasjon', 'dokument', [UTLED_SPORENE]],
   [
@@ -818,7 +814,6 @@ export const UTLEDNINGEN: Lesbar[] = [
       'utledning/innsigelser.ts:svarsted',
       'utledning/utfylling.ts:settForholdssvarene',
       'utledning/utfylling.ts:settSubsidiaer',
-      'utledning/utled.ts:utledSporene.varsleneVedForholdssvaret',
     ],
   ],
   [

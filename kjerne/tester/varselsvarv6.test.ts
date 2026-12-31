@@ -13,7 +13,7 @@ import {
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { KJERNE } from '../versjon.ts';
 import { enighetensVirkning } from '../utledning/predikater.ts';
-import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { akseptfristen, sakslinjen } from '../utledning/visning.ts';
 import { rapporten } from '../utledning/rapport.ts';
 import { vederlagsutkastet } from '../spor/vederlag/kommando.ts';
@@ -86,7 +86,7 @@ describe.each(['frist', 'vederlag'] as const)('svar for seg i %s (VS-U146 punkt 
     expect(s.u().forstaatt).toBe(true);
   });
 
-  it('tar imot nytt svar uten innsigelse også etter at den er frafalt', () => {
+  it('tar imot to påfølgende svar uten innsigelse etter en tidligere innsigelse', () => {
     const s = opprett();
     const id = varsel(s);
     expect(s.avvist('BH', svaret(id, true))).toBe('INGEN_INNSIGELSE');
@@ -98,9 +98,7 @@ describe.each(['frist', 'vederlag'] as const)('svar for seg i %s (VS-U146 punkt 
         erstatter: forrige.id,
         svar: svar(spor, id, { varslet_i_tide: true }, {}, null),
       });
-      expect(laast(rad).join(' ')).toContain(
-        i === 0 ? 'gir opp innsigelsen' : 'har ingen innsigelse mot varselet etter punkt'
-      );
+      expect(laast(rad).join(' ')).toContain('Byggherren har ingen innsigelse mot varselet');
       expect(s.u().forstaatt).toBe(true);
       expect(s.u().spor[spor].svarPaaVarsler.at(-1)!.erstatter).toBe(forrige.id);
     }
@@ -253,8 +251,11 @@ it('avviser svar på begge varslene kravposten bygger på og tar imot svar på e
   const rad = s.send('BH', { type: 'brev', svar: [full] });
   expect(s.u().forstaatt).toBe(true);
   expect(laast(rad).join(' ')).toContain('Innsigelsen gjelder bare varselet om «Sprenging».');
-  expect(innsigelseneFoer(s.u(), 'vederlag', a).some((i) => i.gjelder === a)).toBe(false);
-  expect(innsigelseneFoer(s.u(), 'vederlag', c).some((i) => i.gjelder === c)).toBe(true);
+  expect(tidligereSvar(s.u())).toMatchObject([
+    { svar: { gjelder: a } },
+    { svar: { gjelder: c } },
+    { varsler: [{ varsel: b }] },
+  ]);
 });
 
 it('tar imot svar for seg på et senere fristvarsel mens kravet står', () => {
@@ -336,7 +337,7 @@ it('lagrer bare standpunktene som er gitt om enhetsprisene (VS-U167, VE-17)', ()
     });
   revider({ varslet_i_tide: false, godtar_justering: false });
   expect(laast(revider({ varslet_i_tide: true, godtar_justering: true })).join(' ')).toContain(
-    'gir opp innsigelsen'
+    'Byggherren har ingen innsigelse mot varselet'
   );
   const siste = revider({ godtar_justering: true });
   expect((siste.data.svar as Data[])[0]!.standpunkter).toEqual([

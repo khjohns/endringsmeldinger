@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { KATEGORIER } from '../format/koder.ts';
 import type { Journalrad, MenerOmVarselet } from '../typer.ts';
-import { tidligereInnsigelser } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { datoeneVedVarselet } from '../utledning/varselsdatoene.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
@@ -109,10 +109,10 @@ describe.each(KRAVSPORENE)('påberopelsen bygger på et krav om %s (VS-U146 punk
     const { s, kravet } = byggetPaaKravet(spor);
     gjoerInnsigelse(s);
     s.send('TE', { type: 'trekk', spor });
-    expect(gjoerInnsigelse(s)).toContain(`${iKravet}, jf. innsigelsen i brev 4 av`);
+    expect(gjoerInnsigelse(s)).toContain(`${iKravet}.`);
     expect(varseletISvaret(s)).toMatchObject({ gjelder: kravet });
     expect(tekst(s.send(...svaret(s, UTEN_INNSIGELSE)))).toContain(
-      `Byggherren gir opp innsigelsen i brev 4 av 5. oktober 2026 og gjør ikke gjeldende at ${iKravet}.`
+      'Byggherren har ingen innsigelse mot varselet.'
     );
     expect(s.u().begrensninger).toEqual([]);
     expect(s.u().forholdAvklart).toBe(true);
@@ -123,7 +123,7 @@ describe.each(KRAVSPORENE)('påberopelsen bygger på et krav om %s (VS-U146 punk
     gjoerInnsigelse(s);
     godta(s);
     expect(s.u().spor[spor].gjeldendeKrav, 'forutsetning: kravet er falt bort').toBeNull();
-    expect(gjoerInnsigelse(s)).toContain(`${iKravet}, jf. innsigelsen i brev 4 av`);
+    expect(gjoerInnsigelse(s)).toContain(`${iKravet}.`);
     expect(varseletISvaret(s)).toMatchObject({ gjelder: kravet });
     expect(s.u().begrensninger).toEqual([]);
   });
@@ -136,9 +136,7 @@ it('varselet er borte når påberopelsen selv er trukket (VS-U146 punkt 10 og 20
   expect(datoeneVedVarselet(s.u(), '32.2').varselet).toBeNull();
 });
 
-describe('innsigelsen gjentas etter en ny versjon av påberopelsen (VS-U146 punkt 13)', () => {
-  const foerst =
-    'Byggherren gjorde først gjeldende i brev 2 av 3. oktober 2026 at varselet i brev 1 av 2. oktober 2026 kom for sent.';
+describe('innsigelsen gjentas etter ny versjon av påberopelsen (VS-U178)', () => {
   const medInnsigelse = () => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
@@ -146,22 +144,20 @@ describe('innsigelsen gjentas etter en ny versjon av påberopelsen (VS-U146 punk
     return s;
   };
 
-  // #3462 JA C punkt 3. Første svar om B omtaler A separat. Gjentakelsen viser til B.
   const gjenta = (s: Sak, brev: number, dato: string) => {
     expect(s.u().spor.forhold.gjeldendeSvar).toBeNull();
     const nytt = gjoerInnsigelse(s);
     expect(nytt).toContain('brev 3 av 4. oktober 2026 kom for sent.');
-    expect(nytt).toContain(foerst);
+    expect(nytt).not.toContain('gjorde først gjeldende');
     const b = s.journal.at(-1)!.event_id;
     const gjentatt = gjoerInnsigelse(s);
-    expect(gjentatt).toContain(foerst);
-    expect(gjentatt).toContain(
-      `brev 3 av 4. oktober 2026 kom for sent, jf. innsigelsen i brev ${brev} av ${Number(dato.slice(-2))}. oktober 2026.`
-    );
-    expect(varseletISvaret(s)).toMatchObject({ foerstGitt: [{ hendelse: b, dato }] });
-    expect(tidligereInnsigelser(s.u(), 'forhold')).toMatchObject([
-      { utfall: 'vises', dag: '2026-10-03', dokument: s.journal[2]!.event_id },
-      { utfall: 'staar', dag: dato, dokument: b },
+    expect(gjentatt).toContain('brev 3 av 4. oktober 2026 kom for sent.');
+    expect(gjentatt).not.toContain('jf. innsigelsen');
+    expect(s.journal.find((r) => r.event_id === b)!.data.brevnummer).toBe(brev);
+    expect(tidligereSvar(s.u())).toMatchObject([
+      { dato: '2026-10-03', dokument: s.journal[2]!.event_id },
+      { dato, dokument: b },
+      { dokument: s.journal.at(-1)!.event_id },
     ]);
   };
 
@@ -178,14 +174,12 @@ describe('innsigelsen gjentas etter en ny versjon av påberopelsen (VS-U146 punk
     gjenta(s, 5, '2026-10-06');
   });
 
-  it('er innsigelsen gitt opp i mellomtiden, regnes bare den som er gjort etterpå', () => {
+  it('ny innsigelse etter endret svar utløser ingen automatisk henvisning', () => {
     const s = medInnsigelse();
     s.send('TE', nyVersjon('paaberopelsen'));
     s.send(...svaret(s, UTEN_INNSIGELSE));
     expect(gjoerInnsigelse(s)).not.toContain('jf.');
-    expect(gjoerInnsigelse(s)).toContain(
-      'kom for sent, jf. innsigelsen i brev 5 av 6. oktober 2026.'
-    );
+    expect(gjoerInnsigelse(s)).toContain('kom for sent.');
   });
 });
 
@@ -273,7 +267,7 @@ describe.each(KATEGORIENE)('påberopelsen av %s viser til et varsel (VS-U167)', 
       expect(nytt).toContain(`Byggherren gjør gjeldende at ${feil}`);
       expect(s.u().begrensninger).toEqual([]);
       expect(tekst(s.send(...svaret(s, UTEN_INNSIGELSE)))).toContain(
-        'Byggherren gir opp innsigelsen'
+        'Byggherren har ingen innsigelse mot varselet.'
       );
       expect(s.u().begrensninger).toEqual([]);
     }
@@ -318,9 +312,7 @@ describe('valget av varsel når forholdet ikke krever et (VS-U146 punkt 9)', () 
     expect(nytt).toContain(
       'varselet i totalentreprenørens brev av 20. september 2026 kom for sent.'
     );
-    expect(nytt).toContain(
-      'Byggherren gjorde først gjeldende i brev 2 av 3. oktober 2026 at varselet etter punkt 32.2 kom for sent.'
-    );
+    expect(nytt).not.toContain('gjorde først gjeldende');
   });
 
   it('prøves som når forholdet krever et', () => {

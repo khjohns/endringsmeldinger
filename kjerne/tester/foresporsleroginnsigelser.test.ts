@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { expect, it } from 'vitest';
 import type { Foresporselshenvisning as F, Journalrad } from '../typer.ts';
 import { foresporselsvalg } from '../utledning/dokumentene.ts';
-import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { foresporsleneIVisningen } from '../spor/frist/visning.ts';
 import { FRIST_FULLT, svar, type Data } from './brevsak.ts';
 import { paaberopt, type Sak, tekst } from './omleggingsforloep.ts';
@@ -94,7 +94,8 @@ it.each([true, false])(
     const rad = s.send('BH', brev(s, valgt ? [b] : undefined, iTide));
     expect(s.u().begrensninger).toEqual([]);
     expect(punkt(rad)).toMatchObject({ foresporsler: [b], i_tide: true });
-    expect(tekst(rad)).not.toContain('33.6.2');
+    expect(tekst(rad)).toContain('ingen innsigelse etter punkt 33.6.2');
+    expect(tekst(rad)).toContain('brev 5 av 6. oktober 2026');
     expect(s.u().spor.frist.gjeldendeSvar?.utregning.frister).toMatchObject([
       { godkjent_dager: 20 },
     ]);
@@ -102,30 +103,26 @@ it.each([true, false])(
 );
 
 it.each([false, true])(
-  'to innsigelser med hver sin første dato gjentas i svaret på tredje kravversjon, motsatt rekkefølge = %s',
+  'begge forespørslene vises uten automatisk henvisning til innsigelsene, motsatt rekkefølge = %s',
   (omvendt) => {
     const { s, a, b, id } = toKrav();
     const begge = [a, b];
-    // Første innsigelse står uavbrutt fra brev 4. Brev 7 gjentar den og legger til den andre.
     s.send('BH', brev(s, begge, sent));
     // Ny kravversjon så en ren henvisning til et revidert svar ikke lar prøven passere.
     krev(s, undefined, id);
     const foer = structuredClone(s.journal);
     const valg = omvendt ? [b, a] : begge;
-    const staar = innsigelseneFoer(s.u(), 'frist', s.krav('frist'), valg);
-    expect(
-      staar
-        .filter((x) => x.hjemmel === '33.6.2')
-        .map((x) => x.gjelder)
-        .sort()
-    ).toEqual([a.element, b.element].sort());
+    expect(tidligereSvar(s.u()).map((x) => x.standpunkt)).toMatchObject([
+      { hjemmel: '33.6.2', foresporsler: [a] },
+      { hjemmel: '33.6.2', foresporsler: begge },
+    ]);
     const rad = s.send('BH', brev(s, valg, sent));
     expect(s.u().begrensninger).toEqual([]);
     expect(s.journal.slice(0, foer.length)).toEqual(foer);
     expect(tekst(rad)).toContain('brev 2 av 3. oktober 2026');
     expect(tekst(rad)).toContain('brev 5 av 6. oktober 2026');
-    expect.soft(tekst(rad)).toContain('brev 4 av 5. oktober 2026');
-    expect.soft(tekst(rad)).toContain('brev 7 av 8. oktober 2026');
+    expect(tekst(rad)).not.toContain('brev 4 av 5. oktober 2026');
+    expect(tekst(rad)).not.toContain('brev 7 av 8. oktober 2026');
   }
 );
 
@@ -208,7 +205,7 @@ it.each(['felles', 'hver for seg'])(
   }
 );
 
-it('kravsvaret omtaler 33.6.2 når BH gjør innsigelsen gjeldende og når BH gir den opp', () => {
+it('kravsvaret omtaler 33.6.2 når BH gjør innsigelsen gjeldende og når BH deretter ikke har noen innsigelse', () => {
   const s = paaberopt();
   const a = spoer(s, 'Tegningene.');
   krev(s, [a]);
@@ -225,10 +222,10 @@ it('kravsvaret omtaler 33.6.2 når BH gjør innsigelsen gjeldende og når BH gir
   );
   expect(frister()).toMatchObject([{ godkjent_dager: 0 }]);
   const foer = structuredClone(s.journal);
-  const frafall = s.send('BH', brev(s, [a], iTide));
-  expect(tekst(frafall)).toContain('gir opp innsigelsen i brev 5 av 6. oktober 2026');
+  const endret = s.send('BH', brev(s, [a], iTide));
+  expect(tekst(endret)).toContain('ingen innsigelse etter punkt 33.6.2');
   expect(frister()).toMatchObject([{ godkjent_dager: 20 }]);
-  expect(tekst(s.send('BH', brev(s, [a], iTide)))).not.toContain('33.6.2');
+  expect(tekst(s.send('BH', brev(s, [a], iTide)))).toContain('ingen innsigelse etter punkt 33.6.2');
   expect(s.journal.slice(0, foer.length)).toEqual(foer);
 });
 
@@ -274,10 +271,10 @@ it.each([false, true])(
     expect(s.u().spor.frist.foresporsler.map((f) => f.svar)).toEqual([s.krav('frist'), null]);
 
     s.send('BH', brev(s, [a], sent));
-    const frafall = s.send('BH', brev(s, valg, iTide));
-    expect(tekst(frafall)).toContain('gir opp innsigelsen i brev 6 av 7. oktober 2026');
-    expect(tekst(frafall)).toContain('forespørselen i brev 2 av 3. oktober 2026');
-    expect(tekst(frafall)).not.toContain('brev 3 av 4. oktober 2026');
+    const uten = s.send('BH', brev(s, valg, iTide));
+    expect(tekst(uten)).toContain('ingen innsigelse etter punkt 33.6.2');
+    expect(tekst(uten)).toContain('brev 2 av 3. oktober 2026');
+    expect(tekst(uten)).toContain('brev 3 av 4. oktober 2026');
   }
 );
 

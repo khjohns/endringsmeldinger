@@ -1,16 +1,13 @@
-/**
- * Et forløp med vederlagskravet, varslene for kravpostene (punkt 34.3.3 og 34.4) og byggherrens svar, til
- * radene i beslutningstabellene (`innsigelsestabellen.test.ts` og `innsigelsesregelen.test.ts`). Utfallet
- * prøves mot raden for både fasiten (`innsigelsesfasit.ts`) og kjernen.
- */
+import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
+/** Varsler, krav og sendte svar i forløpene fra IV- og IM-tabellene. */
 
 import { expect } from 'vitest';
 import { kravposterI } from '../spor/vederlag/format.ts';
-import { innsigelseneFoer, tidligereInnsigelser } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import type { Spor } from '../typer.ts';
 import { KJERNE } from '../versjon.ts';
 import type { Data } from './brevsak.ts';
-import { type Hendelse, innsigelseneEtterVedtakene, type Posten } from './innsigelsesfasit.ts';
+import { type Hendelse, meddelt, type Posten } from './innsigelsesfasit.ts';
 import {
   gjeldende,
   type Hjemmel,
@@ -39,7 +36,21 @@ export type Valg =
   | 'fast sum';
 export type Kravposter = Record<string, Valg>;
 type Sagt = Partial<Record<string, Standpunkt>>;
-export type Utfall = 'gjelder ikke' | { staar: string };
+
+/** Sammenlign hele det meddelte innholdet per brev med valgene som ble sendt i prøven. */
+export function lest(s: Sak) {
+  return tidligereSvar(s.u()).map(({ dokument: brev, dato: dag, svar, standpunkt: p }) => ({
+    brev,
+    dag,
+    hjemmel: p.hjemmel,
+    iTide: p.art !== 'ikke_svar' && p.iTide,
+    post:
+      !svaretGjelderEtVarsel(svar) &&
+      (p.hjemmel === '34.1.3' || p.hjemmel === '34.3.3' || p.hjemmel === '34.4')
+        ? p.gjelder
+        : undefined,
+  }));
+}
 
 /**
  * Forløpet i saken og i fasiten. Kravpostene har navnene fra tabellen, og den som har vært med før,
@@ -195,24 +206,6 @@ export function forloep(hjemmel: Hjemmel) {
     return brev;
   };
 
-  const forKravpostene = (
-    staar: readonly { gjelder: string; dokument: string }[]
-  ): Record<string, Utfall> =>
-    Object.fromEntries(
-      versjoner.at(-1)!.navn.map((x) => {
-        const mot = staar.find((y) => y.gjelder === ider.get(x));
-        return [x, mot ? { staar: mot.dokument } : IKKE];
-      })
-    );
-  /** Utfallet for hver kravpost i kravet er `rad`, i fasiten, i kjernen og i skjemaet. */
-  const gir = (rad: Record<string, Utfall>) => {
-    const fasit = innsigelseneEtterVedtakene(hendelser).map((i) => ({ ...i, dokument: i.brev }));
-    expect(forKravpostene(fasit), 'fasiten').toEqual(rad);
-    const u = s.u();
-    expect(forKravpostene(innsigelseneFoer(u, 'vederlag')), 'kjernen').toEqual(rad);
-    const iSkjemaet = tidligereInnsigelser(u, 'vederlag').filter((x) => x.utfall === 'staar');
-    expect(forKravpostene(iSkjemaet), 'skjemaet').toEqual(rad);
-  };
   return {
     s,
     varsle,
@@ -220,14 +213,12 @@ export function forloep(hjemmel: Hjemmel) {
     trekk,
     svar,
     svarPaaVarselet,
-    gir,
+    sjekk: () => expect(lest(s)).toEqual(meddelt(hendelser)),
     varsler,
     /** Betegnelsen fra tabellen for kravposten med denne ID-en. */
     navnet: (id: string) => [...ider].find(([, x]) => x === id)?.[0],
     /** Regelen som hindrer svaret på kravet, eller `null`. */
     hindrer: (sagt: Sagt) => s.avvist('BH', svaret(sagt, true)),
-    /** Skjemaet opplyser om en innsigelse mot et annet varsel eller en annen kravpost. */
-    vises: () => tidligereInnsigelser(s.u(), 'vederlag').some((x) => x.utfall === 'vises'),
     enighet: () => s.u().spor.vederlag.enighet !== null,
     godta: () =>
       s.send('TE', {
@@ -252,5 +243,3 @@ export const dagenTil = (s: Sak) => s.journal.at(-1)!.tidsstempel.slice(0, 10);
 /** Kravpostene viser til varselet av 12. oktober. */
 export const med = (...navn: string[]): Kravposter =>
   Object.fromEntries(navn.map((x) => [x, 'varselet' as const]));
-
-export const IKKE = 'gjelder ikke';

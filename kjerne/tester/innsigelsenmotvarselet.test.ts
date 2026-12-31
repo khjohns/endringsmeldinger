@@ -1,12 +1,12 @@
 /** #3631. VS-U146 punkt 12, 13 og 16, VS-U164, VS-U166, VS-U167 og OV-U150 punkt 2. */
 import { randomUUID } from 'node:crypto';
 import { expect, it } from 'vitest';
-import type { Journalrad, Spor } from '../typer.ts';
+import type { Journalrad } from '../typer.ts';
 import { utledJournal } from '../sakstyper/register.ts';
 import { KJERNE } from '../versjon.ts';
-import { innsigelseneFoer, tidligereInnsigelser } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { SOM_BREV } from './brevet.ts';
-import { type Data, svar, vederlagskrav, sak, PAABEROPELSE } from './brevsak.ts';
+import { type Data, svar, vederlagssvar, vederlagskrav, sak, PAABEROPELSE } from './brevsak.ts';
 import {
   type Sak,
   dokument,
@@ -19,14 +19,6 @@ import {
   tekst,
   forhold,
 } from './omleggingsforloep.ts';
-
-function foerstGitt(s: Sak) {
-  const u = utledJournal(s.journal, KJERNE);
-  expect(u.begrensninger).toEqual([]);
-  return u.spor.vederlag.gjeldendeSvar!.standpunkter.flatMap((p) =>
-    p.art === 'rettidighet' && !p.iTide ? (p.foerstGitt ?? []) : []
-  );
-}
 
 function svarPaaVarselet(s: Sak, id: string) {
   return s.send('BH', {
@@ -53,22 +45,18 @@ it.each([
     const foer = tidligere === 'varsel' ? svarPaaVarselet(s, id) : kravsvar;
     s.send('TE', vederlagskrav([FAST], { viser_til: [{ varsel: id }] }));
     const nytt = svarVederlag(s, { P2: DELVIS }, med);
-    expect(foerstGitt(s)).toMatchObject([{ hendelse: (foer ?? nytt).event_id }]);
+    expect(tidligereSvar(s.u())).toMatchObject([
+      ...(foer ? [{ dokument: foer.event_id }] : []),
+      { dokument: nytt.event_id, varsler: [{ varsel: id }] },
+    ]);
     expect(tekst(nytt)).not.toContain('gir opp');
-    if (tidligere === 'varsel') expect(tekst(nytt)).toContain('brev 4 av 5. oktober 2026');
+    if (tidligere === 'varsel') expect(tekst(nytt)).not.toContain('brev 4 av 5. oktober 2026');
     if (!foer) expect(tekst(nytt)).not.toContain('jf. innsigelsen');
   }
 );
 
-function staar(s: Sak, spor: Spor, brev: Journalrad) {
-  expect(innsigelseneFoer(s.u(), spor)).toMatchObject([{ dokument: brev.event_id }]);
-  expect(tidligereInnsigelser(s.u(), spor)).toContainEqual(
-    expect.objectContaining({ utfall: 'staar', dokument: brev.event_id })
-  );
-}
-
 it.each([1, 2])(
-  '34.1.2 mot varsel nummer %i frafalles når byggherren godkjenner hele beløpet uten innsigelse',
+  '34.1.2 etter innsigelse mot varsel nummer %i kreves uttrykkelig valg også når hele beløpet godkjennes',
   (nr) => {
     const s = paaberopt();
     const varsle = () =>
@@ -80,20 +68,24 @@ it.each([1, 2])(
     const b = varsle();
     const foer = svarPaaVarselet(s, nr === 1 ? a : b);
     s.send('TE', vederlagskrav([FAST]));
-    staar(s, 'vederlag', foer);
-    const nytt = svarVederlag(s, { P1: FULLT });
-    expect(tidligereInnsigelser(s.u(), 'vederlag')).toEqual([]);
-    svarVederlag(s, { P1: FULLT }, { hovedkrav_varslet_i_tide: false });
-    expect(foerstGitt(s)).toMatchObject([
-      { varsel: a, dato: '2026-10-08' },
-      { varsel: b, dato: '2026-10-08' },
+    expect(tidligereSvar(s.u())).toMatchObject([
+      { dokument: foer.event_id, svar: { gjelder: nr === 1 ? a : b } },
     ]);
-    expect(tekst(nytt)).toContain('gir opp innsigelsen i brev 4 av 5. oktober 2026');
+    expect(s.avvist('BH', { type: 'brev', svar: [vederlagssvar(s, { P1: FULLT })] })).toBe(
+      'UGYLDIG_VURDERING'
+    );
+    const nytt = svarVederlag(s, { P1: FULLT }, { hovedkrav_varslet_i_tide: true });
+    expect(tekst(nytt)).toContain('Byggherren har ingen innsigelse mot varselet.');
+    svarVederlag(s, { P1: FULLT }, { hovedkrav_varslet_i_tide: false });
+    expect(tidligereSvar(s.u()).at(-1)).toMatchObject({
+      dato: '2026-10-08',
+      varsler: [{ varsel: a }, { varsel: b }],
+    });
   }
 );
 
 it.each([false, true])(
-  '32.2 mot B frafalles ved godkjenning av A og B, også etter frafall mot A (tidligere frafall %s)',
+  '32.2 etter innsigelse mot B meddeles nytt standpunkt for A og B, også etter endret svar om A (%s)',
   (fraA) => {
     const s = sak();
     const p = {
@@ -113,22 +105,20 @@ it.each([false, true])(
     const b = { varsel: s.krav('forhold') };
     const foer = forhold(s, med);
     s.send('TE', { ...p, varsler: [a, b] });
-    staar(s, 'forhold', foer);
-    const nytt = forhold(s, { resultat: 'godkjent' });
-    expect(tekst(nytt)).toContain(
-      fraA
-        ? 'gir opp innsigelsen i brev 5 av 6. oktober 2026'
-        : 'gir opp innsigelsen i brev 4 av 5. oktober 2026'
-    );
+    expect(tidligereSvar(s.u()).at(-1)).toMatchObject({ dokument: foer.event_id });
+    const nytt = forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });
+    expect(tekst(nytt)).toContain('Byggherren har ingen innsigelse mot varselet.');
     expect(s.u().forholdAvklart).toBe(true);
     s.send('TE', { ...p, varsler: [b] });
-    expect(tidligereInnsigelser(s.u(), 'forhold')).toEqual([]);
+    expect(tidligereSvar(s.u()).at(-1)).toMatchObject({
+      dokument: nytt.event_id,
+      standpunkt: { iTide: true },
+    });
   }
 );
 
 function medDokument() {
   const s = paaberopt();
-  const varsel = s.u().spor.forhold.gjeldendeKrav!.varsler![0]!.id;
   const d = {
     type: 'registrert_brev',
     innhold: [{ avsender: 'BH', art: 'svar', spor: 'forhold' }],
@@ -152,10 +142,9 @@ function medDokument() {
           resultat: 'avslaatt',
           grunnlag_varslet_i_tide: false,
         }),
-        foerst_gitt: [
+        henvisninger: [
           {
             hjemmel: '32.2',
-            varsel,
             hendelse: rad.event_id,
             element: (rad.data.innhold as Data[])[0]!.id,
           },
@@ -175,7 +164,7 @@ it.each([true, false])(
   }
 );
 it.each([true, false])(
-  '32.2 beholder første dato ved senere retting av dokumentet (fjernet %s)',
+  '32.2 beholder henvisningen ved senere retting av dokumentet (fjernet %s)',
   (fjern) => {
     const { s, foerste, rett, viserTil } = medDokument();
     const brev = s.send('BH', viserTil(foerste));
@@ -183,11 +172,9 @@ it.each([true, false])(
     const u = utledJournal(s.journal, KJERNE);
     expect(u.begrensninger).toEqual([]);
     expect(tekst(brev)).toContain('brev av 2. oktober 2026');
-    expect(u.spor.forhold.gjeldendeSvar!.standpunkter).toContainEqual(
-      expect.objectContaining({
-        foerstGitt: [expect.objectContaining({ dato: '2026-10-02', hendelse: foerste.event_id })],
-      })
-    );
+    expect(u.spor.forhold.gjeldendeSvar!.henvisninger).toMatchObject([
+      { hjemmel: '32.2', hendelse: foerste.event_id },
+    ]);
   }
 );
 
@@ -198,10 +185,7 @@ it('34.1.2 svar på første kravversjon følger den selv når den neste viser ti
   const foer = svarVederlag(s, { P1: DELVIS }, { hovedkrav_varslet_i_tide: false });
   const d = dokument(s, '34.1.2', '2026-10-01');
   s.send('TE', vederlagskrav([{ ...FAST, betegnelse: 'P1', beloep: 150000 }], { viser_til: [d] }));
-  expect(innsigelseneFoer(s.u(), 'vederlag', id)).toMatchObject([
-    { gjelder: id, dokument: foer.event_id },
-  ]);
-  expect(innsigelseneFoer(s.u(), 'vederlag')).toMatchObject([
-    { gjelder: d.varsel, dokument: foer.event_id },
+  expect(tidligereSvar(s.u())).toMatchObject([
+    { dokument: foer.event_id, svar: { gjelder: id }, varsler: [{ varsel: id }] },
   ]);
 });

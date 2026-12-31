@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { datoenDetBleSendt } from '../utledning/dagene.ts';
 import { datoeneVedVarselet } from '../utledning/varselsdatoene.ts';
 import { varseletFoerBrevet } from '../utledning/varslene.ts';
-import { standpunkteneTilVarslene, tidligereInnsigelser } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import {
   KLAR_OVER,
   PAABEROPELSE,
@@ -206,7 +206,7 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
     svarPaaKravet(s, false, sammeDag);
     s.send('TE', { type: 'trekk', spor: 'vederlag' }, sammeDag);
     s.send('TE', { ...VEDERLAGSKRAV, innhold: tilbud(125000, viserTil(foerste)) });
-    const utfall = tidligereInnsigelser(s.u(), 'vederlag').map((x) => x.utfall);
+    const utfall = tidligereSvar(s.u()).map((x) => x.svar.gjelder);
     return {
       foerste,
       varselet: varseletFoerBrevet(s.u(), '34.1.2'),
@@ -224,7 +224,7 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
       const { foerste, varselet, utfall } = sendtPaaNytt(sammeDag, (varsel) => ({
         viser_til: [{ varsel }],
       }));
-      expect({ varselet, utfall }).toEqual({ varselet: foerste, utfall: ['staar'] });
+      expect({ varselet, utfall }).toEqual({ varselet: foerste, utfall: [foerste] });
     }
   );
 
@@ -242,7 +242,7 @@ describe('det første varselet etter punkt 34.1.2 (VS-U98)', () => {
     'innsigelsen gjelder varselet i det trukne kravet når totalentreprenøren sender kravet på nytt $dagen og $valget (VS-U173)',
     ({ sammeDag, innhold }) => {
       const { foerste, varselet, utfall } = sendtPaaNytt(sammeDag, () => innhold);
-      expect({ varselet, utfall }).toEqual({ varselet: foerste, utfall: ['staar'] });
+      expect({ varselet, utfall }).toEqual({ varselet: foerste, utfall: [foerste] });
     }
   );
 
@@ -494,7 +494,7 @@ describe('standpunkt etter punkt 34.1.2 i svaret på varselet (VS-U100)', () => 
     expect(s.avvist('BH', svarPaa(gjelder, '34.4', undefined))).toBeNull();
   });
 
-  it('svaret på hele kravet viser til innsigelsen fra varselet og kan gi den opp', () => {
+  it('svaret på hele kravet uttrykker nytt standpunkt etter innsigelse mot varselet', () => {
     const s = paaberopt();
     const gjelder = utsagn(s.send('TE', sendVarsel('34.1.2')))[0].id;
     const foer = s.send('BH', {
@@ -506,12 +506,11 @@ describe('standpunkt etter punkt 34.1.2 i svaret på varselet (VS-U100)', () => 
       innhold: tilbud(125000, { viser_til: [{ varsel: gjelder }] }),
     });
     const rad = svarPaaKravet(s, true);
-    expect(laast(rad).join(' ')).toContain(
-      'Byggherren gir opp innsigelsen i brev 3 av 4. oktober 2026 mot varselet i brev 2'
-    );
-    expect(standpunkteneTilVarslene(s.u())).toContainEqual(
-      expect.objectContaining({ hjemmel: '34.1.2', gjelder, iTide: true })
-    );
+    expect(laast(rad).join(' ')).toContain('Byggherren har ingen innsigelse mot varselet.');
+    expect(tidligereSvar(s.u())).toMatchObject([
+      { dokument: foer.event_id, svar: { gjelder } },
+      { standpunkt: { hjemmel: '34.1.2', iTide: true } },
+    ]);
     expect(s.u().spor.vederlag.svarPaaVarsler[0].dokument).toBe(foer.event_id);
   });
 });

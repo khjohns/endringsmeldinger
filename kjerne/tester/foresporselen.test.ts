@@ -11,7 +11,7 @@ import { partensTekster } from '../format/blanketten.ts';
 import { vilkaarForFriststandpunkt } from '../spor/frist/format.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { begrunnelsenKanAvvisesSomSvar, foresporselForFristsvar } from '../spor/frist/utledning.ts';
-import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
 import {
@@ -161,7 +161,6 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
         krav: krav!,
         paaberopelse: s.u().spor.forhold.gjeldendeKrav,
         foresporsel: foresporselForFristsvar(s.u()),
-        staar: innsigelseneFoer(s.u(), 'frist'),
         lagtTil: sendt !== null,
       };
       const utregning = regnUtSvar('frist', v, kontekst, KJERNE.regler) as unknown as Data;
@@ -183,28 +182,25 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       const dag = krevDager().tidsstempel.slice(0, 10);
       return { s, dag };
     };
-    const innsigelsene = (s: ReturnType<typeof sak>) =>
-      innsigelseneFoer(s.u(), 'frist').map((x) => x.hjemmel);
 
-    it('brevet med svaret på det nye kravet viser til brevet innsigelsen først sto i', () => {
+    it('nytt krav og gjentatt innsigelse etter 33.6.2 gir ingen automatisk henvisning', () => {
       const { s } = medNyttKrav();
       const rad = s.send('BH', svaret(s, { ...vurderingen, foresporsel_svar_ok: false }));
-      expect(
-        laast(rad)
-          .join('\n\n')
-          .match(/jf\. innsigelsen i brev 4 av/g)
-      ).toHaveLength(1);
+      expect(laast(rad).join(' ')).not.toContain('jf. innsigelsen i brev 4');
+      expect(tidligereSvar(s.u())).toMatchObject([
+        { standpunkt: { hjemmel: '33.6.2', iTide: false } },
+        { standpunkt: { hjemmel: '33.6.2', iTide: false } },
+      ]);
     });
 
-    it('byggherren kan gi opp innsigelsen, og brevet viser til brevet den sto i', () => {
+    it('brev med nytt standpunkt etter 33.6.2 viser ikke automatisk til tidligere svar', () => {
       const { s } = medNyttKrav();
       const rad = s.send('BH', svaret(s, { ...vurderingen, foresporsel_svar_ok: true }));
-      expect(
-        laast(rad)
-          .join('\n\n')
-          .match(/gir opp innsigelsen i brev 4 av/g)
-      ).toHaveLength(1);
-      expect(innsigelsene(s)).toEqual([]);
+      expect(laast(rad).join(' ')).toContain('Byggherren har ingen innsigelse etter punkt 33.6.2');
+      expect(tidligereSvar(s.u())).toMatchObject([
+        { standpunkt: { hjemmel: '33.6.2', iTide: false } },
+        { standpunkt: { hjemmel: '33.6.2', iTide: true } },
+      ]);
     });
   });
 
@@ -789,7 +785,7 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
       });
     });
 
-    it('VS-U88 punkt 9, LV-U4 punkt 5: svaret på en senere kravversjon gjentar påberopelsen etter § 33.6.2 og § 33.4 med brevet den står i, eller gir den opp', () => {
+    it('VS-U178: senere svar meddeler gjentatt innsigelse eller nytt standpunkt etter § 33.6.2 og § 33.4', () => {
       const tekstPaaV2 = (v: Data, resultat: Data) => {
         const { s } = medKravEtterBegrunnelsen();
         fristsvar(
@@ -807,12 +803,14 @@ describe('forespørselen og svaret etter § 33.6.2 (VS-U17, VS-U19, VS-U27, VS-U
         { frist_varsel_ok: false, foresporsel_svar_ok: false },
         { resultat: 'avslaatt', godkjent_dager: 0 }
       );
-      expect(gjentatt.match(/jf\. innsigelsen i brev 5 av/g)).toHaveLength(2);
+      expect(gjentatt).not.toContain('jf. innsigelsen i brev 5');
+      expect(gjentatt).toContain('33.6.2');
+      expect(gjentatt).toContain('33.4');
       const oppgitt = tekstPaaV2(
         { frist_varsel_ok: true, foresporsel_svar_ok: true },
         { resultat: 'godkjent', godkjent_dager: 25 }
       );
-      expect(oppgitt.match(/gir opp innsigelsen i brev 5 av/g)).toHaveLength(2);
+      expect(oppgitt.match(/Byggherren har ingen innsigelse/g)).toHaveLength(2);
     });
 
     it('Et lagret svar med standpunktet kan ikke vise til en fremtidig kravversjon', () => {

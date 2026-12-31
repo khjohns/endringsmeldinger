@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { utledJournal } from '../kommandoer/skriving.ts';
-import { innsigelseneFoer, tidligereInnsigelser } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
 import { type Data, laast, vederlagskrav } from './brevsak.ts';
 import {
@@ -82,17 +82,20 @@ describe.each(Object.keys(TILFELLENE) as Hjemmel[])('punkt %s', (hjemmel) => {
   it('gjelder den nye innsigelsen bare P1, står den bare ved P1 i brevet', () => {
     const { s } = medNyKravpost();
     const brev = teksten(svarVederlag(s, { P1: forSent, P2: iTide }));
-    expect(delen(brev, 'P1', 'Vegg')).toMatch(/jf\. innsigelsen i brev 4 av 5\. oktober 2026/);
-    expect(delen(brev, 'P2', 'Tak')).not.toMatch(/innsigelse|varslet|varselet/i);
+    expect(delen(brev, 'P1', 'Vegg')).toMatch(/kom for sent|ikke varslet/);
+    expect(delen(brev, 'P2', 'Tak')).toContain('Byggherren har ingen innsigelse mot varselet.');
     expect(brev).not.toMatch(/gjelder ikke P2|gjelder ikke kravposten/);
   });
 
-  it('gjelder den nye innsigelsen også P2, viser brevet til den første datoen for begge', () => {
+  it('ny innsigelse for begge poster omtales uten automatisk henvisning', () => {
     const { s } = medNyKravpost();
     const brev = teksten(svarVederlag(s, { P1: forSent, P2: forSent }));
     // Er standpunktet likt for kravpostene, kan det stå én gang.
-    expect(brev).toMatch(/jf\. innsigelsen i brev 4 av 5\. oktober 2026/);
-    expect(innsigelseneFoer(s.u(), 'vederlag')).toHaveLength(2);
+    expect(brev).not.toContain('jf. innsigelsen i brev 4');
+    expect(tidligereSvar(s.u()).map((x) => x.standpunkt.gjelder)).toEqual([
+      postene(s)[0].id,
+      ...postene(s).map((p) => p.id),
+    ]);
   });
 
   it('gjelder den nye innsigelsen bare ett av to varsler, sier brevet hvilket', () => {
@@ -123,8 +126,10 @@ describe.each(Object.keys(TILFELLENE) as Hjemmel[])('punkt %s', (hjemmel) => {
     expect(u.forstaatt).toBe(true);
     const lest = u.journal.at(-1)!;
     expect(lest.art === 'dokument' && lest.dokument.brevtekst).toEqual(brevtekst);
-    expect(tidligereInnsigelser(u, 'vederlag')).toMatchObject([
-      { utfall: 'staar', dokument: foerste.event_id },
+    expect(tidligereSvar(u)).toMatchObject([
+      { dokument: foerste.event_id },
+      { dokument: sendt.event_id, standpunkt: { iTide: false } },
+      { dokument: sendt.event_id, standpunkt: { iTide: true } },
     ]);
   });
 });

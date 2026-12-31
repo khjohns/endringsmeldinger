@@ -105,7 +105,7 @@ describe('Når byggherren spør om både tegningene og pelingen', () => {
       ]);
       expect(tekst(nytt).includes('brev 2 av 3. oktober 2026')).toBe(mot !== 'pelingen');
       expect(tekst(nytt).includes('brev 3 av 4. oktober 2026')).toBe(mot !== 'tegningene');
-      expect(tekst(nytt)).toContain('jf. innsigelsen i brev 6 av 7. oktober 2026');
+      expect(tekst(nytt)).not.toContain('jf. innsigelsen i brev 6 av 7. oktober 2026');
     }
   );
 

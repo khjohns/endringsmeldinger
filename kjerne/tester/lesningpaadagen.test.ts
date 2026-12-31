@@ -12,7 +12,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
-import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { lest } from './innsigelsesforloep.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
 import {
   type Data,
@@ -24,7 +25,7 @@ import {
   svar,
   somSvar,
 } from './brevsak.ts';
-import { type Hendelse, innsigelseneEtterVedtakene, type Uttalelse } from './innsigelsesfasit.ts';
+import { type Hendelse, meddelt, type Uttalelse } from './innsigelsesfasit.ts';
 import {
   gjeldende,
   HJEMLER,
@@ -92,31 +93,19 @@ describe('tilfeldige forløp i alle sporene', () => {
     const kontroller = () => {
       const u = s.u();
       expect(u.forstaatt, logg.join('\n')).toBe(true);
-      const p = u;
-      const iFasiten = innsigelseneEtterVedtakene(hendelser);
-      // VS-U163 nr. 2–3 og VS-U146 nr. 13. Alle varslene er med. For det samlede svaret
-      // teller første brev med en innsigelse som fortsatt står mot et av dem.
-      const plass = (brev: string) =>
-        hendelser.findIndex((h) => h.art === 'svar' && h.brev === brev);
-      const motVarslene = iFasiten
-        .filter((i) => i.hjemmel === '33.4')
-        .sort((a, b) => plass(a.brev) - plass(b.brev));
-      const samlet = motVarslene[0];
-      for (const spor of ['forhold', 'frist'] as const) {
-        const krav = u.spor[spor].gjeldendeKrav?.id;
-        if (!krav) continue;
-        const lest = innsigelseneFoer(p, spor, krav)
-          .map((i) => `${i.hjemmel} står, ${i.dokument}`)
-          .sort();
-        const fasit = iFasiten
-          .filter((i) => i.hjemmel !== '33.4' || i === samlet)
-          .filter((i) => (i.hjemmel === '32.2') === (spor === 'forhold'))
-          .map((i) => `${i.hjemmel} står, ${i.brev}`)
-          .sort();
-        if (String(lest) === String(fasit)) continue;
-        const utenBrev = (x: string[]) => x.map((y) => y.split(',')[0]).join(' og ') || 'ingen';
-        const hva = `leste ${utenBrev(lest)}, ventet ${utenBrev(fasit)}`;
-        if (!meldt.has(hva)) meld(motFasiten, hva, `seed ${seed}\n    ${logg.join('\n    ')}`);
+      const fasit = meddelt(hendelser);
+      const lestNaa = lest(s).filter((i) => !i.hjemmel.startsWith('34.'));
+      // Brevets rekkefølge er fri innenfor én dag. Dokumentet må være riktig.
+      for (const hjemmel of ['32.2', '33.4', '33.6.1', '33.6.2']) {
+        const om = (svar: typeof lestNaa) =>
+          svar.filter((i) => i.hjemmel === hjemmel).map((i) => [i.brev, i.dag, i.iTide]);
+        const hva = `§ ${hjemmel}`;
+        if (JSON.stringify(om(lestNaa)) === JSON.stringify(om(fasit)) || meldt.has(hva)) continue;
+        meld(
+          motFasiten,
+          hva,
+          `seed ${seed}, leste ${JSON.stringify(om(lestNaa))}, ventet ${JSON.stringify(om(fasit))}\n    ${logg.join('\n    ')}`
+        );
         meldt.add(hva);
       }
     };
@@ -343,7 +332,7 @@ describe('tilfeldige forløp i alle sporene', () => {
         if (!brev) return null;
         valgtAvBH = besvart?.foresporsel;
         svarer(brev, krav.id, [
-          ...varsler.map((id) => ({ ...om334(id), iTide: i334 })),
+          { ...om334(varsler[0]!), iTide: i334 },
           ...(besvart ? [{ ...om3362(besvart.foresporsel), iTide: i3362 }] : []),
           { hjemmel: '33.6.1' as const, varsel: krav.id, iTide: i3361 },
         ]);
@@ -434,9 +423,10 @@ describe('innsigelsen i svaret på fristkravet, når bare fristkravet trekkes', 
     const resultat = regnUtSvar('frist', v, kontekst, KJERNE.regler) as Data;
     return s.send('BH', { type: 'brev', svar: [svar('frist', krav!.id, v, resultat)] });
   };
-  const hjemlene = (p: Utledning) => innsigelseneFoer(p, 'frist').map((i) => i.hjemmel);
+  const svarene = (p: Utledning) =>
+    tidligereSvar(p).map(({ standpunkt: i }) => [i.hjemmel, i.art !== 'ikke_svar' && i.iTide]);
   it.each(['begrunnelsen', 'kravet'] as const)(
-    'står innsigelsen om at %s som svarte på forespørselen, kom for sent, også mot et nytt krav (VS-U140, IM-52)',
+    'bevares innsigelsen mot %s som svarte på forespørselen, og svaret på et nytt krav (VS-U178, IM-52)',
     (svarteMed) => {
       const s = medFristkravet();
       s.send('BH', {
@@ -463,12 +453,15 @@ describe('innsigelsen i svaret på fristkravet, når bare fristkravet trekkes', 
           dager: 20,
         });
       svaretMed(false);
-      expect(hjemlene(s.u()), 'forutsetning').toEqual(['33.6.2']);
+      expect(svarene(s.u()), 'forutsetning').toEqual([['33.6.2', false]]);
       s.send('TE', trekket);
       s.send('TE', fristkravet);
-      expect(hjemlene(s.u())).toEqual(['33.6.2']);
+      expect(svarene(s.u())).toEqual([['33.6.2', false]]);
       svaretMed(true);
-      expect(hjemlene(s.u()), 'gitt opp i svaret på det nye kravet').toEqual([]);
+      expect(svarene(s.u()), 'begge svarene er meddelt').toEqual([
+        ['33.6.2', false],
+        ['33.6.2', true],
+      ]);
     }
   );
 });

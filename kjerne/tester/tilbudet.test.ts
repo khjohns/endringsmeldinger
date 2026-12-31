@@ -274,11 +274,12 @@ describe('krav om tilbud (OV-U115 punkt 5a og 25)', () => {
     expect(s.u().forstaatt).toBe(true);
   });
 
-  it('nytt svar uten den valgfrie innsigelsen frafaller den og beholder kravet om tilbud', () => {
+  it('nytt svar krever nytt standpunkt og beholder kravet om tilbud', () => {
     const s = medKrav(regning);
     s.send('BH', brev(s, { P1: { ...kreverTilbud, saerskilt_varslet_i_tide: false } }));
-    const nytt = s.send('BH', brev(s, { P1: kreverTilbud }));
-    expect(laast(nytt).join(' ')).toContain('Byggherren gir opp innsigelsen');
+    expect(s.avvist('BH', brev(s, { P1: kreverTilbud }))).toBe('UGYLDIG_VURDERING');
+    const nytt = s.send('BH', brev(s, { P1: { ...kreverTilbud, saerskilt_varslet_i_tide: true } }));
+    expect(laast(nytt).join(' ')).toContain('Byggherren har ingen innsigelse mot varselet.');
     expect(laast(nytt).join(' ')).toContain('spesifisert tilbud');
     const lagret = (nytt.data.svar as Data[])[0]!.standpunkter as Data[];
     expect(lagret.find((p) => p.art === 'oppgjoersform')).toMatchObject({

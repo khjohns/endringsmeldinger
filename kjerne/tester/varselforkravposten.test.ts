@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { kravposterI, varselhjemmel, stedetForVarselet } from '../spor/vederlag/format.ts';
 import { hindrerSvaretPaaVarselet } from '../spor/vederlag/kommando.ts';
 import { varseletForKravposten as valgtVarsel } from '../spor/vederlag/utledning.ts';
-import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { varsleneIVederlaget } from '../utledning/visning.ts';
 import { type Data, laast, PAABEROPELSE, sak, svar, vederlagskrav } from './brevsak.ts';
 
@@ -197,7 +197,10 @@ describe('en kravpost som skifter oppgjørsform', () => {
       expect(brevet).not.toMatch(/varselet i brev/);
       const forrige = s.u().spor.vederlag.gjeldendeKrav!;
       const { krav: k3 } = krev(s, til, { varsel: kravposterI(forrige)[0].varsler![0].id });
-      expect(innsigelseneFoer(s.u(), 'vederlag', k3.id)).toHaveLength(1);
+      expect(tidligereSvar(s.u())).toMatchObject([
+        { standpunkt: { hjemmel: til }, svar: { gjelder: forrige.id } },
+      ]);
+      expect(k3.id).not.toBe(forrige.id);
     }
   );
 

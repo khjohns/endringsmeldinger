@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { fristvarslerIDokumenter, varsleneSomKanVelgesEtter } from '../innganger/varselvalget.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { utledJournal } from '../sakstyper/register.ts';
-import { tidligereInnsigelser } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { varsleneForVederlagskravet } from '../utledning/varslene.ts';
 import { KJERNE } from '../versjon.ts';
 import { SOM_BREV } from './brevet.ts';
@@ -188,10 +188,9 @@ describe('varselet i et trukket krav (VS-U173, VS-U163 punkt 2)', () => {
     Object.assign(innsigelsen, {
       gjelder: varsel,
       mot_varslene: [varsel],
-      foerst_gitt: (innsigelsen.foerst_gitt as Data[]).filter((f) => f.varsel === varsel),
     });
     expect(s.u().begrensninger).toEqual([]);
-    expect(tidligereInnsigelser(s.u(), 'vederlag').map((i) => i.varsel)).toEqual([varsel]);
+    expect(tidligereSvar(s.u())).toMatchObject([{ varsler: [{ varsel }] }]);
     Object.assign(innsigelsen, { gjelder: s.krav('vederlag') });
     expect(s.u().forstaatt).toBe(false);
   });
@@ -214,7 +213,6 @@ describe('varselet i et trukket krav (VS-U173, VS-U163 punkt 2)', () => {
 
     Object.assign(innsigelsen, {
       mot_varslene: [varsel],
-      foerst_gitt: (innsigelsen.foerst_gitt as Data[]).filter((f) => f.varsel === varsel),
     });
     expect(s.u().begrensninger).toEqual([]);
     Object.assign(innsigelsen, { mot_varslene: [varsel, s.krav('vederlag')] });

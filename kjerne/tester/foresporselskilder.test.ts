@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { begrunnelsenKanAvvisesSomSvar } from '../spor/frist/utledning.ts';
 import { describe, expect, it } from 'vitest';
 import { visning } from '../utledning/visning.ts';
-import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
 import { type Data, FRISTKRAV, FRIST_FULLT, svar } from './brevsak.ts';
 import { paaberopt, tekst } from './omleggingsforloep.ts';
@@ -105,11 +105,16 @@ describe('Henvisningene etter punkt 33.6.2', () => {
         erstatter: s.u().spor.frist.gjeldendeSvar!.id,
         svar: vurder([a], ok),
       });
-    const staar = () => innsigelseneFoer(s.u(), 'frist').map((i) => i.hjemmel);
-    expect(staar()).toContain('33.6.2');
-    expect(tekst(revider(false))).toContain('innsigelsen i brev');
-    expect(tekst(revider(true))).toContain('gir opp innsigelsen');
-    expect(staar()).not.toContain('33.6.2');
+    expect(tidligereSvar(s.u())).toMatchObject([
+      { standpunkt: { hjemmel: '33.6.2', iTide: false } },
+    ]);
+    expect(tekst(revider(false))).not.toContain('innsigelsen i brev');
+    expect(tekst(revider(true))).toContain('ingen innsigelse etter punkt 33.6.2');
+    expect(tidligereSvar(s.u()).map((x) => x.standpunkt)).toMatchObject([
+      { iTide: false },
+      { iTide: false },
+      { iTide: true },
+    ]);
     expect(s.journal.find((r) => r.event_id === rad.event_id)).toEqual(opprinnelig);
     const [svaret] = rad.data.svar as Data[];
     const p = (svaret.standpunkter as Data[]).find((p) => p.hjemmel === '33.6.2')!;
@@ -243,13 +248,11 @@ describe('Forespørslene og det partene har sagt ved hvert brev', () => {
           ...(valg === 'ingen kobling' ? {} : { svarer_paa: [valgt] }),
         },
       });
-      expect(innsigelseneFoer(s.u(), 'frist')).toContainEqual({
-        hjemmel: '33.6.2',
-        gjelder: f.element,
-        dokument: rad.event_id,
-      });
+      expect(tidligereSvar(s.u())).toMatchObject([
+        { dokument: rad.event_id, standpunkt: { hjemmel: '33.6.2', foresporsler: [f] } },
+      ]);
       const nytt = s.send('BH', fristsvar(s, innsigelse));
-      expect(tekst(nytt)).toContain('jf. innsigelsen i brev 3');
+      expect(tekst(nytt)).not.toContain('jf. innsigelsen i brev 3');
       expect(tekst(nytt)).toContain(
         valg === 'rettet dokument' ? '2. oktober 2026' : '1. oktober 2026'
       );
@@ -279,10 +282,11 @@ it('samme svar på begge forespørsler gir ikke samme innsigelse ved bytte av ut
   const ny = revider(b);
   expect(tekst(ny)).toContain('forespørselen i brev 3');
   expect(tekst(ny)).not.toContain('jf. innsigelsen');
-  expect(innsigelseneFoer(s.u(), 'frist')).toEqual([
-    { hjemmel: '33.6.2', gjelder: b.element, dokument: ny.event_id },
-  ]);
-  expect(tekst(revider(b))).toContain('jf. innsigelsen i brev 6');
+  expect(tidligereSvar(s.u()).at(-1)).toMatchObject({
+    dokument: ny.event_id,
+    standpunkt: { hjemmel: '33.6.2', foresporsler: [b] },
+  });
+  expect(tekst(revider(b))).not.toContain('jf. innsigelsen i brev 6');
   expect(tekst(revider(a))).not.toContain('jf. innsigelsen');
   expect(tekst(foer)).toContain('forespørselen i brev 2');
   expect(s.u().begrensninger).toEqual([]);
@@ -302,7 +306,7 @@ it('retting alene flytter ikke innsigelsen eller endrer den tidligere e-posten i
     svar: fristsvar(s, mot).svar[0],
   });
   expect(tekst(ny)).toMatch(/e-post[^.]*1\. oktober 2026/);
-  expect(tekst(ny)).toContain('jf. innsigelsen i brev 3');
+  expect(tekst(ny)).not.toContain('jf. innsigelsen i brev 3');
   expect(s.u().begrensninger).toEqual([]);
   expect(rad).toEqual(opprinnelig);
 });
@@ -340,8 +344,8 @@ it('et felles standpunkt viser til det første brevet for hver forespørsel', ()
     });
   revider([a, b]);
   const rad = revider([b, a]);
-  expect(tekst(rad)).toContain('jf. innsigelsen i brev 5');
-  expect(tekst(rad)).toContain('jf. innsigelsen i brev 6');
+  expect(tekst(rad)).not.toContain('jf. innsigelsen i brev 5');
+  expect(tekst(rad)).not.toContain('jf. innsigelsen i brev 6');
   expect(s.u().begrensninger).toEqual([]);
   expect(
     s

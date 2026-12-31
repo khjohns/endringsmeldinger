@@ -803,19 +803,14 @@ describe('en revisjon kan senke det byggherren har godkjent (MM-U34 punkt 4, HF-
       }
     );
 
-    it('VS-U108: revisjonen til frafall med «i tide» gir opp innsigelsen mot varselet etter § 32.2 i brevet', () => {
+    it('VS-U178: revisjonen til frafall av pålegget meddeler ingen innsigelse etter § 32.2', () => {
       const s = sakMedKrav();
       brev(s, 'forhold', { ...forSent, resultat: 'godkjent' });
-      const forrige = s.journal.at(-1)!.data.brevnummer as number;
       const rad = s.send(
         'BH',
         revisjon(s, 'forhold', { grunnlag_varslet_i_tide: true, resultat: 'paalegg_frafalt' })
       );
-      expect(laast(rad).join('\n\n')).toMatch(
-        new RegExp(
-          `Byggherren gir opp innsigelsen i brev ${forrige} av .+? og gjør ikke gjeldende at varselet i brev 1 av `
-        )
-      );
+      expect(laast(rad).join(' ')).toContain('Byggherren har ingen innsigelse mot varselet.');
     });
 
     it('et avslag kan revideres til godkjenning (HF-U5)', () => {

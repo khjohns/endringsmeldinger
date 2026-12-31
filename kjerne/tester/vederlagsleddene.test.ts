@@ -6,7 +6,7 @@ import { type Data, PAABEROPELSE, sak, vederlagskrav, vederlagssvar } from './br
 import { utledJournal } from '../sakstyper/register.ts';
 import { KJERNE } from '../versjon.ts';
 import { beloepeneILeddene, kravposterI, svarenePaaKravpostene } from '../spor/vederlag/format.ts';
-import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { vederlagsutkastet } from '../spor/vederlag/kommando.ts';
 
 const medKrav = (saerskilt: boolean, svikt = false) => {
@@ -281,14 +281,16 @@ describe('innsigelsen mot varselet for kravposten (VS-U146 punkt 12 og 14)', () 
     expect(s.avvist('BH', svaret({ varslet_i_tide: false }))).toBeNull();
   });
 
-  it('brevet sier at innsigelsen etter punkt 34.4 er gitt opp bare når byggherren har hatt den', () => {
+  it('brevet sier at byggherren ikke har innsigelse etter punkt 34.4 bare når de har hatt den (VS-U179)', () => {
     const s = medKravposter(regning);
     const svaret = (iTide: boolean) => brev(s, { P1: { aksepterer: true, varslet_i_tide: iTide } });
-    const girOpp = () =>
-      s.vis('BH', svaret(true))!.filter((avsnitt) => avsnitt.includes('gir opp innsigelsen'));
-    expect(girOpp()).toEqual([]);
+    const utenInnsigelse = () =>
+      s
+        .vis('BH', svaret(true))!
+        .filter((avsnitt) => avsnitt.includes('Byggherren har ingen innsigelse mot varselet.'));
+    expect(utenInnsigelse()).toEqual([]);
     s.send('BH', svaret(false));
-    expect(girOpp()).toHaveLength(1);
+    expect(utenInnsigelse()).toHaveLength(1);
   });
 
   it.each(['mangler', 'for_sent', 'for_sent_og_mangler'])(
@@ -447,8 +449,8 @@ it('et nytt svar gjentar innsigelsen etter punkt 34.1.3 mot en vanlig kravpost (
   s.send('BH', svaret(40000));
   const { gjeldendeKrav, gjeldendeSvar: foerste } = s.u().spor.vederlag;
   const [betong] = kravposterI(gjeldendeKrav!);
-  expect(innsigelseneFoer(s.u(), 'vederlag', gjeldendeKrav!.id)).toEqual([
-    { gjelder: betong!.id, hjemmel: '34.1.3', dokument: foerste!.dokument },
+  expect(tidligereSvar(s.u())).toMatchObject([
+    { standpunkt: { gjelder: betong!.id, hjemmel: '34.1.3' }, dokument: foerste!.dokument },
   ]);
   s.send('BH', svaret(50000));
   expect(leddene(s)).toEqual([[50000, 100000], [80000]]);

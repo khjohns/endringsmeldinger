@@ -1,7 +1,7 @@
 import { akseptfristen, enighetene, sakslinjen } from '../utledning/visning.ts';
 import { rapporten } from '../utledning/rapport.ts';
 import { enighetensVirkning } from '../utledning/predikater.ts';
-import { tidligereInnsigelser } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { vederlagsutkastet } from '../spor/vederlag/kommando.ts';
 import { it, expect } from 'vitest';
 import { handlinger } from '../kommandoer/handlinger.ts';
@@ -86,9 +86,9 @@ it('bytter og retter varselet uten å endre det sendte svaret (VS-U146 punkt 11 
   );
   expect(les().frist).toEqual(foer.frist);
   expect(les().virkning).toEqual(foer.virkning);
-  expect(tidligereInnsigelser(s.u(), 'vederlag')).toContainEqual(
-    expect.objectContaining({ hjemmel: '34.4', utfall: 'vises', dokument: svaret.dokument })
-  );
+  expect(tidligereSvar(s.u())).toMatchObject([
+    { dokument: svaret.dokument, standpunkt: { hjemmel: '34.4' }, varsler: [{ varsel: fra }] },
+  ]);
   s.send('TE', {
     type: 'aksept',
     spor: 'vederlag',
@@ -133,9 +133,9 @@ it('bytter og retter varselet uten å endre det sendte svaret (VS-U146 punkt 11 
   expect(teksten).toContain('Totalentreprenøren har opplyst datoen for varselet i brev');
   expect(s.u().forstaatt).toBe(true);
   s.send('TE', { type: 'bytte_av_varsel', fra: naa.id, til: [a] });
-  expect(tidligereInnsigelser(s.u(), 'vederlag')).toContainEqual(
-    expect.objectContaining({ hjemmel: '34.4', utfall: 'staar', dokument: svaret.dokument })
-  );
+  expect(tidligereSvar(s.u())).toMatchObject([
+    { dokument: svaret.dokument, standpunkt: { hjemmel: '34.4' }, varsler: [{ varsel: fra }] },
+  ]);
   expect(s.u().forstaatt).toBe(true);
 });
 

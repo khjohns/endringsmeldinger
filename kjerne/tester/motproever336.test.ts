@@ -2,7 +2,7 @@
 import { expect, it } from 'vitest';
 import { utledJournal } from '../kommandoer/skriving.ts';
 import type { Foresporselshenvisning as F, Journalrad } from '../typer.ts';
-import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
 import { FRIST_FULLT, FRISTKRAV, svar, type Data } from './brevsak.ts';
 import { paaberopt, tekst, type Sak } from './omleggingsforloep.ts';
@@ -86,7 +86,7 @@ it.each([
   { tidligere: 'bare A', mellom: true },
   { tidligere: 'ingen', mellom: true },
 ])(
-  'Bare gjentatt innsigelse står. Eget svar før = $tidligere, mellomliggende kravsvar = $mellom',
+  'Svarene om forespørslene beholdes hver for seg. Eget svar før = $tidligere, mellomliggende kravsvar = $mellom',
   ({ tidligere, mellom }) => {
     const s = paaberopt();
     const a = spoer(s, 'Tegningene.');
@@ -101,11 +101,12 @@ it.each([
       s.send('BH', brev(kravsvar(s, a, b)));
       s.send('TE', { type: 'trekk', spor: 'frist' });
     }
-    const staar = () =>
-      innsigelseneFoer(les(s), 'frist', gjelder, [a, b])
-        .map((x) => x.gjelder)
-        .sort();
-    expect(staar()).toEqual([a.element, b.element].sort());
+    const samlet = () => tidligereSvar(les(s)).map((x) => x.standpunkt);
+    const foer = [
+      ...(tidligere === 'ingen' ? [] : [{ foresporsler: tidligere === 'begge' ? [a, b] : [a] }]),
+      ...(mellom ? [{ foresporsler: [a, b] }] : []),
+    ];
+    expect(samlet()).toMatchObject(foer);
     s.send(
       'BH',
       erstatter
@@ -113,8 +114,7 @@ it.each([
         : brev(eget(gjelder, mot(a)))
     );
     expect(les(s).begrensninger).toEqual([]);
-    expect.soft(staar()).toEqual([a.element]);
-    // VS-U146 nr. 13. Ny innsigelse mot B skal ikke få datoen fra den frafalte.
+    expect(samlet()).toMatchObject([...foer, { foresporsler: [a] }]);
     s.send('TE', FRISTKRAV);
     const igjen = tekst(s.send('BH', brev(kravsvar(s, b))));
     expect(igjen).toContain('brev 3 av 4. oktober 2026');
@@ -122,24 +122,24 @@ it.each([
   }
 );
 
-it('BH kan ikke gi opp en innsigelse mot B ved å sende den sammen med frafallet for A', () => {
+it('etter innsigelse mot A kan BH uttrykkelig velge uten innsigelse for A, B og begge', () => {
   const s = paaberopt();
   const a = spoer(s, 'Tegningene.');
   const b = spoer(s, 'Pelingen.');
   const gjelder = begrunn(s, a, b);
   const erstatter = id(s.send('BH', brev(eget(gjelder, mot(a)))), 'svar');
-  const frafall = (...foresporsler: F[]) => ({
+  const nytt = (...foresporsler: F[]) => ({
     type: 'revisjon',
     erstatter,
     svar: eget(gjelder, { foresporsler, foresporsel_svar_ok: true }),
   });
   const foer = structuredClone(s.journal);
-  expect(s.avvist('BH', frafall(b))).toBe('INGEN_INNSIGELSE');
-  expect.soft(s.avvist('BH', frafall(a, b))).toBe('INGEN_INNSIGELSE');
-  expect.soft(s.vis('BH', frafall(a, b))).toBeNull();
+  expect(s.avvist('BH', nytt(b))).toBeNull();
+  expect(s.avvist('BH', nytt(a, b))).toBeNull();
+  expect(s.vis('BH', nytt(a, b))!.join(' ')).toContain('ingen innsigelse etter punkt 33.6.2');
   expect(s.journal).toEqual(foer);
-  const rad = s.send('BH', frafall(a));
-  expect(tekst(rad)).toContain('gir opp innsigelsen');
+  const rad = s.send('BH', nytt(a));
+  expect(tekst(rad)).toContain('ingen innsigelse etter punkt 33.6.2');
   expect(tekst(rad)).not.toContain('brev 3 av 4. oktober 2026');
 });
 

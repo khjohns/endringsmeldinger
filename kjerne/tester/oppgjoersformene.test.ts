@@ -498,21 +498,23 @@ it.each([
   ['34.1.3', regning, { varslet_i_tide: true }, 'saerskilt_varslet_i_tide'],
   ['34.3.3', spunt, {}, 'varslet_i_tide'],
 ] as const)(
-  'et nytt svar uten innsigelsen etter punkt %s frafaller den, og brevet sier det (VS-U146 punkt 12)',
+  'nytt svar etter innsigelse etter punkt %s krever uttrykkelig standpunkt (VS-U178)',
   (hjemmel, post, resten, felt) => {
     const s = medKrav(post);
     const svar = (v: Data) => brev(s, { P1: { aksepterer: true, ...resten, ...v } });
     expect(teksten(s, svar({}))).not.toContain('gir opp');
     s.send('BH', svar({ [felt]: false }));
     expect(teksten(s, svar({ [felt]: false }))).not.toContain('gir opp');
-    expect(teksten(s, svar({}))).toContain('Byggherren gir opp innsigelsen');
-    expect(teksten(s, svar({}))).toBe(teksten(s, svar({ [felt]: true })));
-    s.send('BH', svar({}));
+    expect(s.avvist('BH', svar({}))).toBe('UGYLDIG_VURDERING');
+    expect(teksten(s, svar({ [felt]: true }))).toContain(
+      'Byggherren har ingen innsigelse mot varselet.'
+    );
+    s.send('BH', svar({ [felt]: true }));
     expect(s.u().forstaatt).toBe(true);
     expect(gjeldende(s).standpunkter).toContainEqual(
       expect.objectContaining({ hjemmel, iTide: true })
     );
-    expect(teksten(s, svar({}))).not.toContain('gir opp');
+    expect(s.avvist('BH', svar({}))).toBe('UGYLDIG_VURDERING');
   }
 );
 
@@ -520,7 +522,7 @@ it.each([
   ['34.1.3', regning, 'saerskilt_varslet_i_tide', 'saerskilt_mener_om_varselet'],
   ['34.3.3', justert, 'varslet_i_tide', 'mener_om_varselet'],
 ] as const)(
-  'endres innsigelsen etter punkt %s fra at varselet kom for sent, til at det mangler, sier brevet hva den første gjaldt (VS-U146 punkt 13)',
+  'endret innsigelse etter punkt %s omtales uten tidligere grunn (VS-U178)',
   (_hjemmel, post, felt, mener) => {
     const s = medKrav(post);
     const svar = (v: Data) =>
@@ -535,15 +537,13 @@ it.each([
       });
     s.send('BH', svar({}));
     expect(teksten(s, svar({ [mener]: 'mangler' }))).toMatch(
-      /gjør gjeldende at varselet mangler, jf\. innsigelsen i brev 3 av \d+\. oktober 2026 om at varselet kom for sent, og at/
+      /gjør gjeldende at varselet mangler og at/
     );
-    expect(teksten(s, svar({})), 'kontrollsak: samme innsigelse').toMatch(
-      /kom for sent, jf\. innsigelsen i brev 3 av \d+\. oktober 2026, og at/
-    );
+    expect(teksten(s, svar({})), 'kontrollsak: samme innsigelse').toMatch(/kom for sent og at/);
   }
 );
 
-it('endres innsigelsen etter punkt 34.1.2, sier brevet hva den første gjaldt (VS-U146 punkt 13)', () => {
+it('endret innsigelse etter punkt 34.1.2 omtales uten tidligere grunn (VS-U178)', () => {
   const s = medKrav(regning);
   const svar = (hele: Data) =>
     brev(
@@ -552,21 +552,24 @@ it('endres innsigelsen etter punkt 34.1.2, sier brevet hva den første gjaldt (V
       { hovedkrav_varslet_i_tide: false, ...hele }
     );
   s.send('BH', svar({ mener_om_varselet: 'mangler' }));
-  expect(teksten(s, svar({}))).toContain(' om at varselet mangler, og at ');
+  expect(teksten(s, svar({}))).toContain('kom for sent og at ');
+  expect(teksten(s, svar({}))).not.toContain(' om at varselet mangler, og at ');
   expect(teksten(s, svar({ mener_om_varselet: 'mangler' }))).not.toContain(' om at varselet');
 });
 
-it('et nytt svar uten innsigelsen etter punkt 34.1.2 frafaller den når saken gjelder en endring', () => {
+it('nytt svar etter innsigelse etter punkt 34.1.2 krever uttrykkelig standpunkt også ved en endring', () => {
   const s = medKrav(regning);
   const svar = (hele: Data) => brev(s, { P1: { aksepterer: true, varslet_i_tide: true } }, hele);
   expect(teksten(s, svar({}))).not.toContain('gir opp');
   s.send('BH', svar({ hovedkrav_varslet_i_tide: false }));
-  expect(teksten(s, svar({}))).toContain('Byggherren gir opp innsigelsen');
-  s.send('BH', svar({}));
+  expect(s.avvist('BH', svar({}))).toBe('UGYLDIG_VURDERING');
+  const valgt = svar({ hovedkrav_varslet_i_tide: true });
+  expect(teksten(s, valgt)).toContain('Byggherren har ingen innsigelse mot varselet.');
+  s.send('BH', valgt);
   expect(ledd(s)).toEqual([
     [{ foererFram: [], foererIkkeFram: [], oppgjoer: { form: 'regningsarbeid' } }],
   ]);
-  expect(teksten(s, svar({}))).not.toContain('gir opp');
+  expect(s.avvist('BH', svar({}))).toBe('UGYLDIG_VURDERING');
 });
 
 it('RS-17: brevet og journalen sier hvilket av varslene innsigelsen gjelder', () => {

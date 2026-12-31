@@ -9,7 +9,7 @@ import { tilbudte } from '../kommandoer/handlinger.ts';
 import { utledJournal } from '../sakstyper/register.ts';
 import { varsleneEtterDato } from '../spor/forhold/utledning.ts';
 import type { Journalrad } from '../typer.ts';
-import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { datoeneVedVarselet } from '../utledning/varselsdatoene.ts';
 import { visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
@@ -225,33 +225,23 @@ describe('svaret når varselet er byttet eller datoen rettet etterpå (VS-U146 p
   });
 
   // VS-U146 punkt 13: gjaldt innsigelsen da et annet varsel, sier brevet det.
-  it('et nytt svar gjelder det nye varselet, sier hva innsigelsen gjaldt før, og er ikke merket', () => {
+  it('nytt svar gjelder nytt varsel uten automatisk historikk og er ikke merket', () => {
     const { s, d } = medDokumentet();
-    besvar(s, INNSIGELSE);
+    const foer = besvar(s, INNSIGELSE);
     s.send('TE', bytt(varselet(s), den(d)));
-    expect(innsigelseneFoer(s.u(), 'forhold'), 'byggherren må ta stilling på nytt').toEqual([]);
+    expect(tidligereSvar(s.u())).toMatchObject([{ dokument: foer.event_id }]);
     const rad = besvar(s, INNSIGELSE);
     const nytt = tekst(rad);
     expect(nytt).toContain(
       'Byggherren gjør gjeldende at varselet i totalentreprenørens brev av 20. september 2026 kom for sent.'
     );
-    expect(nytt).toContain(
-      'Byggherren gjorde først gjeldende i brev 2 av 4. oktober 2026 at varselet i brev 1 av 2. oktober 2026 kom for sent.'
-    );
-    expect(s.u().spor.forhold.gjeldendeSvar!.standpunkter).toContainEqual(
-      expect.objectContaining({
-        foerstGitt: [
-          {
-            varsel: d.varsel,
-            hendelse: rad.event_id,
-            dato: '2026-10-06',
-            element: s.u().spor.forhold.gjeldendeSvar!.id,
-          },
-        ],
-      })
-    );
+    expect(nytt).not.toContain('gjorde først gjeldende');
+    expect(tidligereSvar(s.u())).toMatchObject([
+      { dokument: foer.event_id, dato: '2026-10-04' },
+      { dokument: rad.event_id, dato: '2026-10-06', varsler: [{ varsel: d.varsel }] },
+    ]);
     expect(tekst(besvar(s, INNSIGELSE))).toContain(
-      'varselet i totalentreprenørens brev av 20. september 2026 kom for sent, jf. innsigelsen i brev 4 av 6. oktober 2026'
+      'varselet i totalentreprenørens brev av 20. september 2026 kom for sent.'
     );
     expect(etikettene(s)).toEqual([]);
     expect(s.u().begrensninger).toEqual([]);
@@ -266,7 +256,7 @@ describe('svaret når varselet er byttet eller datoen rettet etterpå (VS-U146 p
     expect(s.u().varsleneVedSvaret[svaret]).toMatchObject([{ sendt: '2026-09-20' }]);
     expect(s.avvist('TE', aksepten(s))).toBeNull();
     expect(tekst(besvar(s, INNSIGELSE))).toContain(
-      'varselet i totalentreprenørens brev av 18. september 2026 kom for sent, jf. innsigelsen i brev 2'
+      'varselet i totalentreprenørens brev av 18. september 2026 kom for sent.'
     );
     expect(etikettene(s)).toEqual([]);
   });
@@ -510,7 +500,7 @@ describe('leseren forstår ikke et brev som ikke henger sammen med saken (MM-U2)
   });
 });
 
-describe('bare et svar om samme varsel frafaller innsigelsen (VS-U146 punkt 11, 12 og 13, VS-U167)', () => {
+describe('etter innsigelse i saken må nytt standpunkt fremgå (VS-U178)', () => {
   const svikt = {
     ...PAABEROPELSE,
     innhold: { hovedkategori: 'svikt', underkategori: 'medvirkning', ...KLAR_OVER },
@@ -553,12 +543,11 @@ describe('bare et svar om samme varsel frafaller innsigelsen (VS-U146 punkt 11, 
         return s;
       },
     ],
-  ])('av et nytt svar uten den, når %s', (_, samme, bygg) => {
+  ])('når %s', (_, _samme, bygg) => {
     const s = bygg();
-    const [foerste] = innsigelseneISvarene(s);
-    const nytt = tekst(besvar(s, { resultat: 'avslaatt' }));
-    if (samme) expect(nytt).toContain(`Byggherren gir opp innsigelsen i ${foerste}`);
-    else expect(nytt).not.toContain('gir opp innsigelsen');
+    const nytt = tekst(besvar(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: true }));
+    expect(nytt).toContain('Byggherren har ingen innsigelse mot varselet.');
+    expect(nytt).not.toContain('gir opp innsigelsen');
     s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
     const forespoerselen = s.send('BH', {
       type: 'foresporsel',
@@ -569,23 +558,12 @@ describe('bare et svar om samme varsel frafaller innsigelsen (VS-U146 punkt 11, 
     expect(tekst(forespoerselen)).not.toContain('fastholder innsigelsen');
     const rad = besvar(s, forSent);
     const igjen = tekst(rad);
-    const kilder = varslene(s).map((v) =>
-      expect.objectContaining({ varsel: v.id, hendelse: rad.event_id })
-    );
-    expect(s.u().spor.forhold.gjeldendeSvar!.standpunkter).toContainEqual(
-      expect.objectContaining({
-        hjemmel: '32.2',
-        foerstGitt: expect.arrayContaining(kilder),
-      })
-    );
+    expect(tidligereSvar(s.u())).toMatchObject([
+      { standpunkt: { iTide: false } },
+      { standpunkt: { iTide: true } },
+      { dokument: rad.event_id, standpunkt: { hjemmel: '32.2', iTide: false } },
+    ]);
     expect(igjen).toContain('Byggherren gjør gjeldende at');
     expect(igjen, 'en ny innsigelse regnes fra det nye brevet').not.toContain('jf. innsigelsen');
   });
 });
-
-/** Brevene med et svar som har innsigelsen etter punkt 32.2, slik et senere brev omtaler dem. */
-function innsigelseneISvarene(s: Sak): string[] {
-  return s.journal
-    .filter((r) => (r.data.svar as { innsigelser?: unknown }[] | undefined)?.[0]?.innsigelser)
-    .map((r) => `brev ${r.data.brevnummer as number} av`);
-}

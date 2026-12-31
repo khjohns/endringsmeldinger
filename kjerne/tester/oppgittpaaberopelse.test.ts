@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { regnUtSvar } from '../frosset/utregning.ts';
-import { innsigelseneFoer } from '../utledning/innsigelser.ts';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
 import { FRISTKRAV, PAABEROPELSE, laast, medFristen, sak, svar, type Data } from './brevsak.ts';
 import { innsigelsenMotFristvarselet } from './innsigelsestilfeller.ts';
@@ -54,7 +54,7 @@ describe('fristen: påberopelsen etter punkt 33.4 i svaret på kravet (VS-U96 pu
   const omVarselet = 'varselet i brev 2 av 3. oktober 2026';
 
   it.each([
-    ['et nytt svar som sier at varselet kom i tide, gir opp påberopelsen', true, null],
+    ['nytt svar uten innsigelse er siste standpunkt', true, null],
     ['kontrollsak: uten det nye svaret står påberopelsen med brev 4', false, 4],
   ])('%s (punkt 12)', (_, medSvaret, brev) => {
     const s = medPaaberopelsen();
@@ -73,13 +73,11 @@ describe('fristen: påberopelsen etter punkt 33.4 i svaret på kravet (VS-U96 pu
     expect(brevet(s)).not.toContain('jf. innsigelsen');
   });
 
-  it('kontrollsak: uten det nye svaret viser neste svar til påberopelsen i brev 4 (punkt 9)', () => {
+  it('kontrollsak: uten nytt svar vises det heller ikke automatisk til brev 4', () => {
     const s = medPaaberopelsen();
     s.send('TE', { ...kravet, utdypning: 'Seks uker.' });
     s.send('BH', { type: 'brev', svar: [fristsvar(s, false)] });
-    expect(brevet(s)).toContain(
-      `Byggherren gjør gjeldende at ${omVarselet} kom for sent, jf. innsigelsen i brev 4 av 5. oktober 2026.`
-    );
+    expect(brevet(s)).toContain(`Byggherren gjør gjeldende at ${omVarselet} kom for sent.`);
   });
 });
 
@@ -96,13 +94,16 @@ describe('forholdet: påberopelsen etter punkt 32.2 (VS-U96 punkt 9 og 12)', () 
     return s;
   }
 
-  it('et nytt svar som sier at varselet kom i tide, gir opp innsigelsen', () => {
+  it('nytt svar uten innsigelse endrer ikke tidligere svar', () => {
     const s = medInnsigelsen();
     const brev2 = s.u().spor.forhold.svar[0]!.dokument;
-    const staar = () => innsigelseneFoer(s.u(), 'forhold').map((x) => x.dokument);
-    expect(staar(), 'kontrollsak').toEqual([brev2]);
+    const brevene = () => tidligereSvar(s.u()).map((x) => x.dokument);
+    expect(brevene()).toEqual([brev2]);
     s.send('BH', { type: 'brev', svar: [forholdssvar(s, { grunnlag_varslet_i_tide: true })] });
     s.send('TE', { ...PAABEROPELSE, utdypning: 'Pålegget gjaldt også kjelleren.' });
-    expect(staar()).toEqual([]);
+    expect(tidligereSvar(s.u())).toMatchObject([
+      { dokument: brev2, standpunkt: { iTide: false } },
+      { standpunkt: { iTide: true } },
+    ]);
   });
 });
