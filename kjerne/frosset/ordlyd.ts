@@ -21,7 +21,7 @@ export const opplistet = (a: string[]) =>
   a.length > 1 ? `${a.slice(0, -1).join(', ')} og ${a.at(-1)}` : a[0];
 
 /** Delene i rekkefølge, med «og» før den siste. */
-export function liste(deler: string[]): string {
+export function liste(deler: readonly string[]): string {
   return deler.length < 2 ? deler.join('') : `${deler.slice(0, -1).join(', ')} og ${deler.at(-1)}`;
 }
 

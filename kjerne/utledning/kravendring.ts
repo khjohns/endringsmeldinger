@@ -1,5 +1,6 @@
 import type { Svarvurdering } from '../frosset/byggeklosser.ts';
-import type { Spor } from '../typer.ts';
+import { henvisningenErRettet } from './innsigelser.ts';
+import type { Spor, Svarhenvisning } from '../typer.ts';
 import { sisteDatoopplysning, varsleneEtterDato } from '../spor/forhold/utledning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { alleKravene } from './bortfallet.ts';
@@ -27,6 +28,7 @@ type Besvart = {
   gjelder: string;
   erstatter?: string;
   vurderinger: Svarvurdering;
+  henvisninger?: readonly Svarhenvisning[];
 };
 
 /** ID-ene til kravpostene og varslene svaret bygger på. Et brev brukt etter to bestemmelser er to varsler (VS-U146 punkt 8). */
@@ -151,7 +153,8 @@ export function kravendringen(
     }
     if (avsluttetAvTe(u)) return { spor, varsel, hva: 'falt_bort' };
     const erstattet = erKrav && u.spor[spor].gjeldendeKrav?.id !== gjelder;
-    if (erstattet) return { spor, varsel, hva: 'endret' };
+    if (erstattet || svar.henvisninger?.some((valg) => henvisningenErRettet(u, valg)))
+      return { spor, varsel, hva: 'endret' };
     const hva = endretIBrev(u, versjon, svar, erKrav);
     if (hva) return { spor, varsel, hva };
   }

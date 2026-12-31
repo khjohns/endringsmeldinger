@@ -110,6 +110,12 @@ export interface ValgtHenvisning extends Svarhenvisning {
   tidligere?: TidligereSvar;
 }
 
+/** En senere retting gjelder for neste svar, også når det allerede er lagt fram. */
+export function henvisningenErRettet(u: Utledning, valg: Svarhenvisning, foer = Infinity): boolean {
+  const rettet = u.dokumentene.find((x) => x.id === valg.hendelse)?.rettetAv;
+  return !!rettet && u.journal.some((h) => h.id === rettet && h.versjon < foer);
+}
+
 /** Samme kontroll når brevet skrives og leses. Versjonen avgrenser også to brev samme dag. */
 export function kildeneTilSvaret(
   u: Utledning,
@@ -119,8 +125,7 @@ export function kildeneTilSvaret(
 ): ValgtHenvisning[] | null {
   const kilder: ValgtHenvisning[] = [];
   if (!svar.henvisninger) return kilder;
-  const versjon = (id: string) => u.journal.find((h) => h.id === id)?.versjon ?? Infinity;
-  const grense = versjon(svar.dokument);
+  const grense = u.journal.find((h) => h.id === svar.dokument)?.versjon ?? Infinity;
   for (const valg of svar.henvisninger) {
     const { hendelse, element, hjemmel } = valg;
     const h = u.journal.find((x) => x.id === hendelse);
@@ -142,7 +147,6 @@ export function kildeneTilSvaret(
     const kilde = { ...valg, svarId: svar.id };
     if (h.art === 'lagt_til') {
       const d = h.lagtTil;
-      const rettet = u.dokumentene.find((x) => x.id === hendelse)?.rettetAv;
       const nr = d.innhold.findIndex((x) => x.id === element);
       const punkt = d.innhold[nr];
       if (
@@ -151,7 +155,7 @@ export function kildeneTilSvaret(
         punkt.avsender !== 'BH' ||
         (punkt.spor && punkt.spor !== svar.spor) ||
         (punkt.hjemmel && punkt.hjemmel !== hjemmel) ||
-        (rettet && versjon(rettet) < grense) ||
+        henvisningenErRettet(u, valg, grense) ||
         d.sendt > dato
       )
         return null;

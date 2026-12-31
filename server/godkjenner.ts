@@ -206,7 +206,7 @@ function svaretNaa(
   const kravendring = kravendringen(
     u,
     pakke.saksversjon,
-    svar.map(({ spor, gjelder, vurderinger }) => ({ spor, gjelder, vurderinger, erstatter }))
+    svar.map((s) => ({ ...s, erstatter }))
   );
   if (kravendring) return { verdi: null, kravendring };
   try {

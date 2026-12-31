@@ -4,6 +4,7 @@ import { expect, it } from 'vitest';
 import { forhaandsvis, forhaandsvistBrev, utledJournal, vurder } from '../kommandoer/skriving.ts';
 import { utregningIFristen } from '../spor/frist/format.ts';
 import type { Part } from '../typer.ts';
+import { kravendringen } from '../utledning/kravendring.ts';
 import { KJERNE } from '../versjon.ts';
 import {
   type Data,
@@ -458,6 +459,17 @@ it('en kopi av et svar i en annen sak kan velges som dokumentpunkt, med versjone
   const sendt = s.send('BH', fristsvar(s, '33.4', [valg]));
   const da = tekst(sendt);
   expect(da).toContain('2. oktober 2026');
+  const versjon = s.u().versjon;
+  const framlagt = (henvisninger: Sted[]) =>
+    kravendringen(s.u(), versjon, [
+      {
+        spor: 'frist',
+        gjelder: s.krav('frist'),
+        vurderinger: { frist_varsel_ok: false },
+        henvisninger,
+      },
+    ]);
+  expect(framlagt([valg])).toBeNull();
   const rettet = s.send('BH', {
     ...kopi,
     sendt: '2026-10-01',
@@ -465,6 +477,8 @@ it('en kopi av et svar i en annen sak kan velges som dokumentpunkt, med versjone
     retter: lagtTil.event_id,
     dokumentasjon: [randomUUID()],
   });
+  expect(framlagt([])).toBeNull();
+  expect(framlagt([valg])).toEqual({ spor: 'frist', varsel: false, hva: 'endret' });
   les(s);
   expect(s.avvisning('BH', fristsvar(s, '33.4', [valg]))).toMatchObject({
     regel: 'UGYLDIG_INNSIGELSESHENVISNING',

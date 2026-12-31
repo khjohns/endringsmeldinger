@@ -19,7 +19,6 @@ import {
 import {
   beloepetStilles,
   kontroller as kontrollerVederlaget,
-  krevStandpunkt,
   justerteEnhetspriser,
   kontrollerOppgjoersformen,
   kontrollerSvaretPaaVarselet,
@@ -521,10 +520,7 @@ export function feilIVurderingenePaaVarselet(
 ): Record<string, string> {
   const harHatt = harHattInnsigelse(tidligereSvar(p), varselet.hjemmel);
   const v = s.vurderinger as Data;
-  return {
-    ...avvisteFelt(() => kontrollerSvaretPaaVarselet(varselet.hjemmel, v, harHatt)),
-    ...avvisteFelt(() => krevStandpunkt('varselet', v, harHatt)),
-  };
+  return avvisteFelt(() => kontrollerSvaretPaaVarselet(varselet.hjemmel, v, harHatt));
 }
 
 export function vurderingeneISvaretPaaVarselet(
