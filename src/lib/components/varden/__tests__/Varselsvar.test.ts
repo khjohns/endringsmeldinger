@@ -279,14 +279,18 @@ describe('svaret på varselet etter punkt 34.3.3 som står alene (VS-U146 V7, VS
     ]);
   });
 
-  it('uten innsigelse sendes svaret på justeringen, og brevet sier ikke noe om varselet (VS-U146 punkt 16 og V7)', async () => {
+  it('eget svar etter punkt 34.3.3 meddeler også «Ingen innsigelse» uten tidligere innsigelse (VS-U178)', async () => {
     const sendt = await svarskjemaet(medVarsel('34.3.3'));
     await radio('Ingen innsigelse');
     await radio('Godtar justeringen');
     await seBrevet();
-    expect(svaret(sendt[0]!).svar).toMatchObject([{ vurderinger: { godtar_justering: true } }]);
-    expect(brevteksten(sendt[0]!)).toMatch(/juster/);
-    expect(brevteksten(sendt[0]!)).not.toMatch(/ugrunnet opphold|i tide|for sent|innsigelse/);
+    expect(svaret(sendt[0]!).svar).toMatchObject([
+      { vurderinger: { varslet_i_tide: true, godtar_justering: true } },
+    ]);
+    const brevet = brevteksten(sendt[0]!);
+    expect(brevet).toMatch(/juster/);
+    expect(brevet).toContain('Byggherren har ingen innsigelse mot varselet.');
+    expect(brevet).not.toMatch(/ugrunnet opphold|i tide|for sent|gir opp|frafall/);
   });
 });
 

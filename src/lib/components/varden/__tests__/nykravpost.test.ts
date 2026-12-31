@@ -338,7 +338,7 @@ describe.each(HJEMLER)(
     });
 
     it.each(['bare varselet', 'en annen kravpost'] as const)(
-      'er svaret for det nye varselet til P1 ikke valgt, og innsigelsen mot det gamle står over spørsmålet, når den først ble gjort for %s (VS-U146 punkt 12)',
+      'viser alle svar om %s uten å fylle ut valget for det nye varselet til P1 (VS-U146 punkt 12, VS-U178)',
       async (foerst) => {
         const { s, varsler } = medVarsler(hjemmel, 2);
         const [v1, v2] = varsler;
@@ -362,9 +362,11 @@ describe.each(HJEMLER)(
         const beskrivelsene = gruppe.getAttribute('aria-describedby')!.split(' ');
         const innsigelsen = beskrivelsene.find((id) => id.endsWith('-foer'))!;
         const svarene = document.getElementById(innsigelsen)!.querySelectorAll('p');
-        expect(svarene).toHaveLength(foerst === 'bare varselet' ? 2 : 3);
-        expect(tekst(svarene[0]!)).toMatch(/Du har gjort gjeldende i brev 5 av/);
-        expect(tekst(svarene[1]!)).toMatch(/Du har gjort gjeldende i brev 7 av/);
+        // Påberopelse og to varsler er brev 1–3. I det andre forløpet gjelder brev 7 begge postene.
+        const brev = foerst === 'bare varselet' ? [4, 6] : [5, 7, 7];
+        expect(svarene).toHaveLength(brev.length);
+        for (const [i, nr] of brev.entries())
+          expect(tekst(svarene[i]!)).toContain(`Du har gjort gjeldende i brev ${nr} av`);
         expect(tekst(document.getElementById(innsigelsen)!)).toContain('P1 Arbeid 1');
       }
     );
