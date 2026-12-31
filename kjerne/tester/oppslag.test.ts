@@ -1,13 +1,16 @@
 /**
  * #3661 punkt 11. TypeScript finner leserne av kildene til de to oppslagene.
  * Det omfatter også alias, destrukturering og oppslag med strenglitteraler.
- * Kompilatoren ser ikke hensikten med en tillatt lesing, dynamiske nøkler,
- * utypede kopier eller uttrykk i Svelte-malen utenfor skriptet.
+ * Svelte-mapperen tar med skriptet og uttrykkene i malen i samme typekontroll.
+ * Kompilatoren ser ikke hensikten med en tillatt lesing, dynamiske nøkler
+ * eller utypede kopier.
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import {
   isArrowFunction,
+  isAsExpression,
+  isCallExpression,
   isBinaryExpression,
   isBindingElement,
   isElementAccessExpression,
@@ -17,14 +20,17 @@ import {
   isIdentifier,
   isImportSpecifier,
   isMethodDeclaration,
+  isNonNullExpression,
+  isParenthesizedExpression,
   isPropertyAccessExpression,
+  isSatisfiesExpression,
   isTypeQueryNode,
   isVariableDeclaration,
   type Node,
 } from '@typescript/native/ast';
-import type { Project } from '@typescript/native/sync';
-import { describe, expect, it } from 'vitest';
-import { erEgenskapssignatur, erStrenglitteral, kompilator } from './kompilator.ts';
+import { API, type Project } from '@typescript/native/sync';
+import { afterAll, describe, expect, it } from 'vitest';
+import { erEgenskapssignatur, erStrenglitteral } from './kompilator.ts';
 import { andreLesere } from './oppslagssteder.ts';
 
 const ROT = resolve(import.meta.dirname, '../..');
@@ -63,6 +69,51 @@ const PROEVER = {
     import type { Utledning as Sak } from '#kjerne/utledning/typer.ts';
     export const les = (s: Sak, id: string) =>
       s.spor.frist['svar'].some(b => b.standpunkter.some(p => p.id === id));`,
+  'server/siste.ts': `
+    import type { Utledning } from '#kjerne/utledning/typer.ts';
+    export const finn = (u: Utledning) =>
+      u.spor.frist.sisteSvar?.standpunkter.find(p => p.art === 'rettidighet' && p.hjemmel === '33.4');`,
+  'server/gjeldende.ts': `
+    import type { Sporutledning } from '#kjerne/utledning/typer.ts';
+    export function finn({ gjeldendeSvar: s }: Sporutledning) {
+      return s?.standpunkter.filter(p => p.art === 'rettidighet');
+    }`,
+  'server/alias.ts': `
+    import type { Utledning } from '#kjerne/utledning/typer.ts';
+    export const sjekk = (u: Utledning) => {
+      const svar = u.spor.frist.sisteSvar;
+      if (!svar) return false;
+      const { standpunkter: valg } = svar;
+      return valg.some(p => p.art === 'rettidighet');
+    };`,
+  'src/Forholdet.svelte': `<script lang="ts">
+    import type { Utledning } from '#kjerne/utledning/typer.ts';
+    let { u }: { u: Utledning } = $props();
+    const sist = $derived(u.spor.forhold.gjeldendeSvar);
+    </script>
+    {#if sist?.spor === 'forhold'}{sist.innsigelser?.[0]?.mener}{/if}`,
+  'src/Siste.svelte': `<script lang="ts">
+    import type { Utledning as Sak } from '#kjerne/utledning/typer.ts';
+    let { sak }: { sak: Sak } = $props();
+    </script>
+    {#if sak.spor.frist['sisteSvar']?.standpunkter.some(p => p.art === 'rettidighet')}
+      <p>Byggherren har svart om varselet.</p>
+    {/if}`,
+  'src/Kravpost.svelte': `<script lang="ts">
+    import type { Kravpost } from '#kjerne/typer.ts';
+    let { poster }: { poster: Kravpost[] } = $props();
+    </script>
+    {#each poster as post}
+      <p>{post.varsler?.find(v => v.hjemmel === '34.4')?.id}</p>
+    {/each}`,
+  'src/FraOppslagene.svelte': `<script lang="ts">
+    import type { Utledning } from '#kjerne/utledning/typer.ts';
+    import { tidligereSvar } from '#kjerne/utledning/innsigelser.ts';
+    let { sak }: { sak: Utledning } = $props();
+    </script>
+    {#each tidligereSvar(sak) as tidligere}
+      <p>{tidligere.dato} {sak.varsleneVedSvaret[tidligere.svar.id]?.length}</p>
+    {/each}`,
   'kjerne/spor/vederlag/omvei.ts': `
     import { innholdIVederlaget as les } from './format.ts';
     import type { Krav as Grunnlag } from '../../typer.ts';
@@ -83,13 +134,15 @@ const PROEVER = {
     import { varsleneForVederlagskravet as alle } from '../utledning/varslene.ts';
     export function vis(u: Utledning, b: Saken, id: string) {
       const svar = les(u).find(x => x.svar.id === id);
-      return [svar?.varsler, b.tidligereSvar.map(x => x.dato), u.varsleneVedSvaret[id], u.svar[id]?.varselendringer,
+      const { sisteSvar: siste } = u.spor.frist;
+      return [!!siste, siste?.id, u.spor.vederlag.gjeldendeSvar?.dokument,
+        svar?.varsler, b.tidligereSvar.map(x => x.dato), u.varsleneVedSvaret[id], u.svar[id]?.varselendringer,
         b.vederlagsvarsler.find(x => x.id === id), alle(u).map(v => v.dokument)];
     }`,
 };
 
 /** Ett program for alle flatene. Skriptene og feilinnføringene finnes bare i dette øyeblikksbildet. */
-function programmet() {
+function programmet(kompilator: API) {
   const filer = ['kjerne', 'src', 'server'].flatMap((mappe) =>
     readdirSync(join(ROT, mappe), { recursive: true, encoding: 'utf8' })
       .filter(
@@ -104,18 +157,10 @@ function programmet() {
     filer.push(fil);
     innhold[fil] = kode;
   }
-  const navn = filer.map((fil) => {
-    if (!fil.endsWith('.svelte')) return fil;
-    const tekst = innhold[fil] ?? readFileSync(fil, 'utf8');
-    const skript = [...tekst.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)];
-    const kode = skript.map((m) => m[1]).join('\n');
-    const linjer = tekst.slice(0, skript[0]?.index ?? 0).split('\n').length - 1;
-    innhold[fil + '.skript.ts'] = '\n'.repeat(linjer) + kode + '\nexport {};';
-    return fil + '.skript.ts';
-  });
   const konfig = join(ROT, 'tsconfig.oppslag.json');
   innhold[konfig] = JSON.stringify({
-    files: navn,
+    files: filer,
+    contentMappers: [{ package: '@sveltejs/ts-content-mapper' }],
     compilerOptions: {
       strict: true,
       target: 'esnext',
@@ -127,7 +172,7 @@ function programmet() {
       types: ['svelte', 'node'],
     },
   });
-  const bilde = kompilator().createSnapshot({
+  const bilde = kompilator.createSnapshot({
     openProjects: [konfig],
     fileSystem: { kind: 'layer', files: innhold },
   });
@@ -149,6 +194,8 @@ function funksjon(n: Node) {
     )
       navn.unshift(x.name.text);
   }
+  // Svelte legger både skript og mal i en generert funksjon.
+  if (n.getSourceFile().spanMap && navn[0] === '$$render') navn.shift();
   return navn.join('.') || '-';
 }
 
@@ -185,6 +232,45 @@ function lesinger(p: Project, modul: string, kilde: string): Node[] {
   );
 }
 
+/**
+ * Følg lokale navn fra standpunktene tilbake til svaret i sporet. Da kan andre
+ * fortsatt vise at byggherren har svart og lenke til brevet. Vakten følger ikke
+ * verdien gjennom nye tilordninger eller vilkårlige funksjonskall.
+ */
+function standpunkterISporet(p: Project) {
+  const svar = new Set(
+    ['Sporutledning.sisteSvar', 'Sporutledning.gjeldendeSvar'].flatMap((k) =>
+      lesinger(p, 'utledning/typer', k).map((n) => n.parent)
+    )
+  );
+  function fraSporet(n: Node | undefined, sett = new Set<Node>()): boolean {
+    if (!n || sett.has(n)) return false;
+    if (svar.has(n)) return true;
+    sett.add(n);
+    if (isIdentifier(n))
+      return fraSporet(p.checker.getSymbolAtLocation(n)?.valueDeclaration?.resolve(p), sett);
+    if (isVariableDeclaration(n)) return fraSporet(n.initializer, sett);
+    if (
+      isNonNullExpression(n) ||
+      isParenthesizedExpression(n) ||
+      isAsExpression(n) ||
+      isSatisfiesExpression(n)
+    )
+      return fraSporet(n.expression, sett);
+    if (isCallExpression(n) && isIdentifier(n.expression) && n.expression.text === '$derived')
+      return fraSporet(n.arguments[0], sett);
+    return false;
+  }
+  return ['Svar.standpunkter', 'SvarPaaForholdet.innsigelser']
+    .flatMap((k) => lesinger(p, 'typer', k))
+    .filter((n) => {
+      const x = n.parent;
+      if (isPropertyAccessExpression(x) || isElementAccessExpression(x))
+        return fraSporet(x.expression);
+      return isBindingElement(x) && fraSporet(x.parent.parent);
+    });
+}
+
 /** Utsagn inneholder også innlegg og aksepter. Bare utvalget av varsler er relevant. */
 function varselutvalg(p: Project) {
   const arter = new Set(
@@ -209,8 +295,21 @@ function varselutvalg(p: Project) {
     }
     n.forEachChild(sjekk);
   };
-  for (const fil of p.program.getRootFileNames()) p.program.getSourceFile(fil)!.forEachChild(sjekk);
+  for (const fil of p.program.getRootFileNames()) {
+    const kilde = p.program.getSourceFile(fil)!;
+    if (fil.endsWith('.svelte') && !kilde.spanMap) throw new Error(`Svelte-malen mangler i ${fil}`);
+    kilde.forEachChild(sjekk);
+  }
   return ut;
+}
+
+function linje(n: Node) {
+  const sf = n.getSourceFile();
+  const pos = n.getStart();
+  if (sf.spanMap)
+    return sf.originalText.slice(0, sf.spanMap.virtualToOriginalPosition(pos).position).split('\n')
+      .length;
+  return sf.getLineAndCharacterOfPosition(pos).line + 1;
 }
 
 function avvik(p: Project) {
@@ -219,19 +318,13 @@ function avvik(p: Project) {
     const tillatt = andreLesere[kilde];
     const antall = new Map<string, number>();
     for (const n of noder) {
-      const sf = n.getSourceFile();
-      const fil = relative(ROT, sf.fileName)
-        .split(sep)
-        .join('/')
-        .replace(/\.svelte\.skript\.ts$/, '.svelte');
+      const fil = relative(ROT, n.getSourceFile().fileName).split(sep).join('/');
       if (fil === eier) continue;
       const sted = funksjon(n);
       const lest = (antall.get(fil + ':' + sted) ?? 0) + 1;
       antall.set(fil + ':' + sted, lest);
       if (lest > (tillatt?.[fil]?.[sted] ?? 0))
-        feil.push(
-          `${fil}:${sted} ${kilde} (linje ${sf.getLineAndCharacterOfPosition(n.getStart()).line + 1})`
-        );
+        feil.push(`${fil}:${sted} ${kilde} (linje ${linje(n)})`);
     }
     for (const [fil, steder] of Object.entries(tillatt ?? {}))
       for (const [sted, grense] of Object.entries(steder)) {
@@ -240,27 +333,35 @@ function avvik(p: Project) {
       }
   }
   for (const [eier, modul, kilde] of KILDER) kontroller(eier, kilde, lesinger(p, modul, kilde));
+  kontroller(SVAR, 'Standpunkt i sporets svar', standpunkterISporet(p));
   kontroller(VARSEL, 'Utsagn.art', varselutvalg(p));
   return feil;
 }
 
 describe('oppslagene for tidligere svar og varsler (#3661 punkt 11)', () => {
-  const p = programmet();
+  // Bare denne vakten bruker prosjektets Svelte-mapper, i et eget TypeScript-program.
+  const kompilator = new API({ cwd: ROT, runExternalCode: true });
+  afterAll(() => kompilator.close());
+  const p = programmet(kompilator);
   const feil = avvik(p);
   const iProeve = (sti: string) => feil.filter((x) => x.startsWith(sti + ':'));
   it('ingen nye lesere av kildene utenfor oppslagene', () => {
     expect(feil.filter((x) => !Object.hasOwn(PROEVER, x.split(':')[0]!))).toEqual([]);
   });
   it('feilinnføringene og kontrollen er gyldig TypeScript', () => {
-    const filer = Object.keys(PROEVER).map((f) =>
-      join(ROT, f.endsWith('.svelte') ? f + '.skript.ts' : f)
-    );
+    const filer = Object.keys(PROEVER).map((f) => join(ROT, f));
     expect(p.program.getSyntacticDiagnostics(filer)).toEqual([]);
     expect(p.program.getSemanticDiagnostics(filer)).toEqual([]);
   });
   it.each([
     ['kjerne/frosset/omvei.ts', 'finn Dokument.svar'],
     ['server/omvei.ts', 'les Sporutledning.svar'],
+    ['server/siste.ts', 'finn Standpunkt i sporets svar'],
+    ['server/gjeldende.ts', 'finn Standpunkt i sporets svar'],
+    ['server/alias.ts', 'sjekk Standpunkt i sporets svar'],
+    ['src/Forholdet.svelte', '- Standpunkt i sporets svar'],
+    ['src/Siste.svelte', '- Standpunkt i sporets svar'],
+    ['src/Kravpost.svelte', '- Kravpost.varsler'],
     ['kjerne/spor/vederlag/omvei.ts', 'dato Vederlagsinnhold.viser_til'],
     ['src/Omvei.svelte', 'brev varseletMedId'],
     ['kjerne/utledning/omvei.ts', 'velg Utsagn.art'],
@@ -269,5 +370,8 @@ describe('oppslagene for tidligere svar og varsler (#3661 punkt 11)', () => {
   });
   it('brevet kan velge og vise opplysninger fra begge oppslagene', () => {
     expect(iProeve('kjerne/frosset/fraOppslagene.ts')).toEqual([]);
+  });
+  it('Svelte-malen kan vise meddelte svar og varsler fra oppslagene', () => {
+    expect(iProeve('src/FraOppslagene.svelte')).toEqual([]);
   });
 });

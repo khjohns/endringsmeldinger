@@ -5,7 +5,11 @@
  */
 export const andreLesere: Record<string, Record<string, Record<string, number>>> = {
   'Dokument.svar': {
-    'kjerne/format/blanketten.ts': { harElementet: 2 },
+    'kjerne/format/blanketten.ts': {
+      harElementet: 2,
+      avvikIKildene: 1,
+      'avvikIKildene.kontroller': 1,
+    },
     'kjerne/format/brevet.ts': { avvikITittelen: 1 },
     'kjerne/format/leser.ts': {
       kontrollerUtsagnene: 5,
@@ -44,6 +48,10 @@ export const andreLesere: Record<string, Record<string, Record<string, number>>>
     'kjerne/utledning/varslene.ts': { varslerTilBrevet: 1 },
     'src/lib/components/brukerforlop/Demoforloep.svelte': { sisteSpor: 1 },
     'src/lib/components/varden/lesing.ts': { artAv: 1, lesBrevene: 2, brevMedElement: 1 },
+  },
+  // Om byggherren avslo forholdet i gjeldende svar, for visning av aksepten.
+  'Standpunkt i sporets svar': {
+    'src/lib/components/varden/Sporlesing.svelte': { '-': 1 },
   },
   'Sporutledning.svar': {
     'kjerne/kommandoer/forutsetninger.ts': { forutsetninger: 1 },
