@@ -495,10 +495,10 @@ dekker = ["M:F30"]
 id = "FT-37"
 regel = "Innsigelsen etter punkt 33.6.1 gjelder alltid kravversjonen byggherren svarer på, også når de samme dagene ble krevd i et tidligere krav."
 sted = ["kjerne/spor/frist/frysing.ts:standpunkterIFristen"]
-belegg = ["VS-U88 punkt 1", "VS-U163"]
+belegg = ["VS-U88 punkt 1", "VS-U163", "VS-U171"]
 tester = ["kjerne/tester/svaret.test.ts"]
 utfall = "med videre"
-endring = "Løsningen knytter ikke dagene til et varsel (VS-U163 punkt 6)."
+endring = "Løsningen knytter ikke dagene til et varsel (VS-U163 punkt 6). Er innsigelsen også gjort mot et tidligere krav, viser brevet til den første (VS-U171)."
 grunn = "Verken feilkode eller feilinnføring."
 dekning = "modellen"
 i_det_nye = "maaVelge (33.6.1) med valgt varsel. Prøven bruker alltid det nye kravet."
@@ -529,9 +529,10 @@ belegg = [
   "VS-U157",
   "VS-U163",
   "VS-U167",
+  "VS-U172",
 ]
 utfall = "med videre"
-endring = "Innsigelsen kan vise til forespørselen også når den ikke er besvart, og når den står i en annen sak (VS-U163 punkt 5). I dag må totalentreprenøren ha svart. Den kan også gjøres mot begrunnelsen alene før kravet er sendt (VS-U146 punkt 16, FR-34). Løsningen hindrer aldri innsigelsen når byggherren har bedt om dagene, i et brev eller et dokument (VS-U157 og VS-U167)."
+endring = "Innsigelsen kan vise til forespørselen også når den ikke er besvart, og når den står i en annen sak (VS-U163 punkt 5). I dag må totalentreprenøren ha svart. Den kan også gjøres mot begrunnelsen alene før kravet er sendt (VS-U146 punkt 16, FR-34). Står et krav med dager når begrunnelsen sendes, gjøres innsigelsen i et innlegg eller i svaret på kravet (VS-U172). Løsningen hindrer aldri innsigelsen når byggherren har bedt om dagene, i et brev eller et dokument (VS-U157 og VS-U167)."
 dekning = "modellen"
 i_det_nye = "kanMangle og svarsvarsel. Modellen tillater også innsigelsen når forespørselen er ubesvart."
 tema = ["flere saker"]
@@ -729,9 +730,9 @@ sted = [
   "kjerne/spor/frist/format.ts:dagerILaget",
   "kjerne/spor/frist/format.ts:kontrollerUtregningenIFristen",
 ]
-belegg = ["VS-U88 punkt 16", "NS 8407 punkt 33.4", "MM-U2", "VS-U163"]
+belegg = ["VS-U88 punkt 16", "NS 8407 punkt 33.4", "MM-U2", "VS-U163", "VS-U169"]
 utfall = "med videre"
-endring = "Dagene er 0 når byggherren ikke skriver noe annet, for innsigelsen kan gjelde bare noen av dagene (VS-U163 punkt 3 og 5). Hvert tall forutsetter at også alle de neste standpunktene fører fram."
+endring = "Dagene er 0 når byggherren ikke skriver noe annet, for innsigelsen kan gjelde bare noen av dagene (VS-U163 punkt 3 og 5). Hvert tall forutsetter at også alle de neste standpunktene fører fram. Innsigelsene etter punkt 33.4 og 33.6.2 har ett felles tall per frist (VS-U169)."
 dekning = "delvis"
 i_det_nye = "Journalen og leseren: tapGirNull og delerStaar. Prøven og leseren godtar dager når varselet etter 33.4 kom for sent."
 tema = ["journalen og formatet"]
@@ -1542,9 +1543,9 @@ dekker = ["M:F3163h"]
 id = "FT-113"
 regel = "Frafaller byggherren en innsigelse i et nytt svar på samme krav, sier brevet det og viser til brevet den sto i. Det står uten forutsetning."
 sted = ["kjerne/spor/frist/tekst.ts:vilkaarene", "kjerne/spor/frist/tekst.ts:omRettidigheten"]
-belegg = ["VS-U146 punkt 12", "LV-U107"]
+belegg = ["VS-U146 punkt 12", "LV-U107", "VS-U171", "VS-U176"]
 utfall = "med videre"
-endring = "Brevet sier det når innsigelsen gjaldt det samme varselet, også på tvers av kravversjoner (VS-U146 punkt 12)."
+endring = "Brevet sier det når innsigelsen gjaldt det samme varselet, også på tvers av kravversjoner (VS-U146 punkt 12). Innsigelsen etter punkt 33.6.1 gjelder kravet: Kommer dagene i en ny versjon i tide, sier brevet ikke at den første innsigelsen er gitt opp (VS-U171). Gjentas innsigelsen senere, viser brevet til den første og sier hvilket krav den gjaldt (VS-U176)."
 dekning = "mangler"
 i_det_nye = "Frafalt innsigelse: innsagt i modellen husker innsigelsen. Teksten mangler."
 tema = ["brevet"]
@@ -1573,9 +1574,9 @@ sted = [
   "kjerne/spor/frist/tekst.ts:fristraden",
   "kjerne/spor/frist/tekst.ts:fristsvarene",
 ]
-belegg = ["LV-U108", "VS-U88 punkt 1", "VS-U163"]
+belegg = ["LV-U108", "VS-U88 punkt 1", "VS-U163", "VS-U169"]
 utfall = "med videre"
-endring = "Brevet viser hvert tall byggherren oppgir, også etter punkt 33.4 og 33.6.2 (VS-U146 om LV-U108 og VS-U163 punkt 3 og 5)."
+endring = "Brevet viser hvert tall byggherren oppgir, også etter punkt 33.4 og 33.6.2 (VS-U146 om LV-U108 og VS-U163 punkt 3 og 5). Punkt 33.4 og 33.6.2 har ett felles tall per frist (VS-U169)."
 dekning = "prøven"
 i_det_nye = "fristsvaret viser hvert tall og delene."
 dekker = ["M:F3163d", "M:F3163f", "M:F3163i"]

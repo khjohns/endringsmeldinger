@@ -6,8 +6,8 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 
 |  | Rader | Gjenstår | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- |
-| **Kjernen** | 1512 | 1200 | 21 | 291 | 249 |
-| **Serveren og basen** | 481 | 218 | 247 | 16 | 80 |
+| **Kjernen** | 1512 | 1201 | 21 | 290 | 250 |
+| **Serveren og basen** | 481 | 219 | 246 | 16 | 80 |
 
 ## Per del
 
@@ -17,13 +17,13 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 | [Vederlaget: kravet, svaret og utregningen (VK)](#vk) | 128 | 107 | 1 | 20 | 23 |
 | [Vederlaget: det som fryses, leses og står i brevet (VT)](#vt) | 142 | 120 | 1 | 21 | 33 |
 | [Fristen (FT)](#ft) | 128 | 103 | 1 | 24 | 7 |
-| [Hva partene kan sende (KO)](#ko) | 187 | 125 | 4 | 58 | 48 |
+| [Hva partene kan sende (KO)](#ko) | 187 | 126 | 4 | 57 | 49 |
 | [Skrivingen og kontrollen av den lagrede saken (SK)](#sk) | 189 | 137 | 3 | 49 | 20 |
 | [Formatet, leseren og hendelsestypene (LF)](#lf) | 156 | 134 | 3 | 19 | 32 |
 | [Endringsordren, bestridelsen, tellingen og rapporten (EB)](#eb) | 153 | 146 | 0 | 7 | 42 |
 | [Varslene, innsigelsene og stillingen i saken (UT)](#ut) | 138 | 91 | 3 | 44 | 10 |
 | [Brevet og blanketten (TK)](#tk) | 154 | 134 | 1 | 19 | 15 |
-| [Serveren: tilgang, saker, fullmakt og godkjenning (SR)](#sr) | 205 | 97 | 101 | 7 | 63 |
+| [Serveren: tilgang, saker, fullmakt og godkjenning (SR)](#sr) | 205 | 98 | 100 | 7 | 63 |
 | [Serveren: levering, Catenda og drift (SL)](#sl) | 64 | 13 | 50 | 1 | 0 |
 | [Basen: journalen, brevene og godkjenningen (D1)](#d1) | 110 | 62 | 42 | 6 | 15 |
 | [Basen: brukere, Catenda, levering og drift (D2)](#d2) | 102 | 46 | 54 | 2 | 2 |
@@ -48,7 +48,7 @@ En rad kan ha flere temaer, og noen har ingen.
 | Papirordre | 56 | 43 | 1 | 12 | 14 |
 | Datoene og rettingen av dem | 40 | 38 | 2 | 0 | 10 |
 | Fullmakt | 56 | 38 | 17 | 1 | 14 |
-| Godkjenning | 59 | 29 | 24 | 6 | 18 |
+| Godkjenning | 59 | 30 | 23 | 6 | 18 |
 | Fristdatoen og fullmakten | 26 | 26 | 0 | 0 | 4 |
 | Samme dag | 52 | 20 | 3 | 29 | 7 |
 | Oppgjørsformene og kravpostene | 16 | 16 | 0 | 0 | 7 |
@@ -672,6 +672,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | KO-23 | Er bare vederlagskravet eller fristkravet trukket, kan totalentreprenøren sende et nytt krav i saken. | gjenstår, **uten test** |  |
 | KO-24 | Totalentreprenøren kan trekke et krav som står, også når byggherren har svart, svaret er godtatt eller en forseringssak viser til avslaget. | gjenstår, **uten test** |  |
 | KO-34 | Varselet etter punkt 32.2 kan ikke sendes som et eget varsel fra løsningen. Der er påberopelsen varselet. | gjenstår, **uten test** |  |
+| KO-39 | Ett brev kan ikke ha to varsler etter den samme bestemmelsen, unntatt etter punkt 34.3.3 og 34.4. | gjenstår, **uten test** |  |
 | KO-43 | Forespørselen etter punkt 33.6.2 oppgir ikke hvilket varsel den gjelder, og krever bare at påberopelsen er sendt. | gjenstår, **uten test** |  |
 | KO-44 | Begrunnelsen for at dagene ikke kan beregnes, må ha en tekst. | gjenstår, **uten test** |  |
 | KO-45 | Har byggherren svart på det siste kravet, avvises et nytt førstegangssvar. Byggherren sender et nytt svar som erstatter det forrige. | gjenstår, **uten test** |  |
@@ -797,7 +798,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | KO-32 | Et varsel etter punkt 33.4, 34.1.2 eller 34.1.3 sendt utenfor løsningen kan legges til med virkning også når kravet om frist eller vederlag er sendt, så lenge saken ikke har et eget varsel etter bestemmelsen. At kravet selv regnes som varselet, hindrer det ikke. | faller | OV-U150 punkt 1: Det legges til som et dokument. Totalentreprenøren viser til det i et krav eller et kort brev. |
 | KO-35 | Et varsel etter punkt 32.2 sendt utenfor løsningen kan legges til med virkning etter at påberopelsen er sendt. | faller | Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). Påberopelsen viser til dokumentet. Se FO-06. Verken feilkode eller feilinnføring. |
 | KO-37 | Et varsel etter en annen bestemmelse enn 34.3.3 og 34.4 kan ikke ha en beskrivelse av hva det gjelder. | faller | VS-U146 punkt 8: Hvert varsel fra løsningen sier hva det gjelder. Har bare UGYLDIG_FORM, og ingen feilinnføring. |
-| KO-39 | Ett brev kan ikke ha to varsler etter den samme bestemmelsen, unntatt etter punkt 34.3.3 og 34.4. | faller | VS-U146 punkt 8 og V2 og V6: Et varsel gjelder én ting, og flere hindre eller utgifter kan varsles hver for seg. Har bare UGYLDIG_FORM, og ingen feilinnføring. |
 | KO-51 | Et svar sendt utenfor løsningen kan legges til på et eldre krav, når kravet gjaldt den dagen svaret ble sendt. Dagen et krav ble erstattet, kan både det gamle og det nye besvares. | faller | Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). Brevet svarer på det siste kravet, og sier hvilket eldre krav dokumentet svarte på (punkt 3). |
 | KO-52 | Et svar lagt til regnes mot påberopelsen slik den sto dagen svaret ble sendt. | faller | Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). |
 | KO-53 | Et svar på vederlag eller frist som er lagt til, avvises når påberopelsen ikke var sendt den dagen. | faller | Et dokument endrer ikke utfallet, så ingen registrering med virkning trenger regelen (OV-U150 punkt 1). At påberopelsen må være sendt før et krav kan besvares, følger av radene om kravene. |
@@ -1776,6 +1776,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SR-139 | Har tittelen på topicen tegn brevet ikke kan vise, opprettes ikke saken, og kommentaren nevner tegnene. Rettes tittelen, prøves opprettelsen på nytt. Andre endringer av en topic behandles ikke. Hvert tegn nevnes med navnet eller tegnet og kodepunktet, høyst ti av dem, og så hvor mange andre det er. | gjenstår |  |
 | SR-152 | Rettes en frist, står de andre opplysningene som før. Er den ikke lenger en dagmulktbelagt delfrist, fjernes verdien av delen. | gjenstår |  |
 | SR-156 | Boardet får typene og statusene i oppskriften. Andre typer og statuser slettes når de ikke er i bruk. Et nytt board har alltid det faste navnet. | gjenstår |  |
+| SR-199 | Svaret som venter på godkjenning, sendes ikke når kravet det gjelder, er endret, trukket eller falt bort, eller når totalentreprenøren har endret en dato som inngår i grunnlaget for svaret (se SR-203). Brevet som sendes, er det godkjenneren har lest, med fullmakten saken krever nå. Vedlegget i et svar som venter, kan ikke slettes. | gjenstår |  |
 | SR-01 | Serveren vurderer hver kommando på nytt med kjernen mot journalen lest i skrivetransaksjonen. Avviser kjernen, skrives ingenting, og avsenderen får regelen og meldingen fra kjernen. | bygget |  |
 | SR-03 | Radene foran det siste brevet i en handling kvitteres under en egen ID avledet av kommando-ID-en. Bare den siste raden kvitteres under handlingens egen ID, så et nytt forsøk får brevet handlingen gjelder. | bygget |  |
 | SR-04 | Kommandoen avvises med versjonskonflikt når saken har fått en ny rad etter at avsenderen leste den. | bygget |  |
@@ -1872,7 +1873,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | SR-157 | Oversikten til drift merker en kontrakt som mangler parter, Catenda-prosjekt, board, mappe, team for en av partene eller webhooker. Kontraktssum, frister, representanter og saksnummer nevnes, men hindrer ikke bruken. | bygget |  |
 | SR-158 | Forslaget til kontraktsforkortelse er forbokstavene i prosjektnavnet, høyst tre, og det første ledige nummeret fra 1. Småord som «og», «på» og «ny» hoppes over, Æ blir AE og Ø blir O, og andre aksenter fjernes. Har navnet bare ett ord, brukes de to første bokstavene. Forslaget begynner aldri med en dokumentkode i kontrakten. Gjør det det, får det en bokstav til. Gir ikke navnet noen bokstaver, er det ikke noe forslag. | bygget |  |
 | SR-183 | Godkjenningen, med hvem og når, er den elektroniske underskriften. Både saksbehandleren og godkjenneren underskriver brevet, og godkjenneren står som avsender i journalen. Mangler navnet til en av dem, har brevet identiteten i stedet. | bygget |  |
-| SR-199 | Svaret som venter på godkjenning, sendes ikke når kravet det gjelder, er endret, trukket eller falt bort, eller når totalentreprenøren har endret en dato som inngår i grunnlaget for svaret (se SR-203). Brevet som sendes, er det godkjenneren har lest, med fullmakten saken krever nå. Vedlegget i et svar som venter, kan ikke slettes. | bygget |  |
 | SR-202 | Et godkjent svar har den som utarbeidet det og den som godkjente det, med stillingen de har oppgitt, og linjen «Dokumentet er elektronisk godkjent.» | bygget |  |
 | SR-203 | Bytter totalentreprenøren varselet for en kravpost, retter datoen for et varsel posten bygger på eller viser til et varsel etter punkt 34.1.2 for kravet, kan godkjenneren ikke sende det ventende vederlagssvaret. Byttet og daterettingen for posten stanser ikke svaret på forholdet. | bygget |  |
 | SR-204 | Et svar på varselet i et trukket krav kan godkjennes når kravet ble trukket før framleggingen. Kontrollen av bortfall tar utgangspunkt i saksversjonen ved framleggingen. | bygget |  |

@@ -497,7 +497,9 @@
     "GFK-U7",
     "GFK-U29",
     "GFK-U34",
-    "DL-U17"
+    "DL-U17",
+    "VS-U175",
+    "LV-U125"
   ],
   "venter_paa": [
     "#3155",
@@ -526,6 +528,11 @@
       "dato": "2026-12-22",
       "forhold": "VS-U126, VS-U127",
       "hva": "Kildene har vedtakene etter svarene på S-1 og S-2."
+    },
+    {
+      "dato": "2026-12-31",
+      "forhold": "VS-U175, LV-U125, #3649",
+      "hva": "U-19 om overskriften i et brev som varsler om begge deler, og avgrensningen til ett varsel etter punkt 33.4 per brev."
     }
   ],
   "bevis_saker": []

@@ -77,6 +77,11 @@
       "dato": "2026-12-26",
       "forhold": "OV-U150 punkt 1, 2 og 7, #3552",
       "hva": "Kontrollene er endret: Svarene, kravene og endringsordren i dokumenter blir ikke gjeldende, og begge parter kan legge til et dokument den andre har skrevet. Forløpet er fortsatt rødt, fordi steg 7, 9 og 18 bygger på et varsel i et dokument (VS-U146 punkt 10, #3562). Beskrivelsene, forståelsen og BF-49.md er ikke endret."
+    },
+    {
+      "dato": "2026-12-31",
+      "forhold": "VS-U174, VS-U177, #3649",
+      "hva": "Forståelsen sier hvilken fil som følger et nytt krav eller en ny versjon av påberopelsen etter en retting."
     }
   ],
   "steg": [
@@ -589,6 +594,14 @@
           "kilde": [
             "MM-U59",
             "OV-U123"
+          ]
+        },
+        {
+          "tekst": "Retter totalentreprenøren fila i et dokument et krav eller påberopelsen viser til, legges den rettede fila ved et nytt krav eller en ny versjon av påberopelsen, med samme dato og varsel. Brevet som alt er sendt, endres ikke (D-13). Tilstanden er ikke i denne journalen.",
+          "kilde": [
+            "OV-U150",
+            "VS-U174",
+            "VS-U177"
           ]
         }
       ]

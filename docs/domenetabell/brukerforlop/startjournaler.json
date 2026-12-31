@@ -13735,7 +13735,8 @@
             "TE ser «Svar på forespørselen» under forespørselen (BF-45 steg 7, M-5).",
             "Brevet viser til varselet etter punkt 33.4 og innsigelsen med merkingen og datoen til brevene (D-3).",
             "Teksten i brevet er den byggherren godkjente i brevkontrollen, og den er frosset med brevet (D-3).",
-            "Legges et krav om dager til senere med en dato før forespørselen, viser ikke visningen forespørselen som ubesvart, og sier at forespørselen ble sendt etter at totalentreprenøren hadde fremmet krav. Er kravet sendt samme dag, sier visningen at rekkefølgen ikke er kjent (U-8, D-5). Tilstanden er ikke i denne journalen."
+            "Legges et krav om dager til senere med en dato før forespørselen, viser ikke visningen forespørselen som ubesvart, og sier at forespørselen ble sendt etter at totalentreprenøren hadde fremmet krav. Er kravet sendt samme dag, sier visningen at rekkefølgen ikke er kjent (U-8, D-5). Tilstanden er ikke i denne journalen.",
+            "Står et krav med dager når totalentreprenøren begrunner hvorfor dagene ikke kan beregnes, kan byggherren skrive et innlegg eller ta innsigelsen med i svaret på kravet, men ikke svare på begrunnelsen alene. Tilstanden er ikke i denne journalen."
           ],
           "neste": null,
           "part": "TE"
@@ -18703,7 +18704,8 @@
           "beskrivelse": "TE har lagt til det samme dokumentet på nytt som krav, med henvisning til det første (variant E).",
           "versjon": 12,
           "forstaaelse": [
-            "TE finner «Rett registreringen» ved dokumentasjonen i høyre kolonne, og raden i tråden viser hvilken registrering kravet retter (U-12, U-16)."
+            "TE finner «Rett registreringen» ved dokumentasjonen i høyre kolonne, og raden i tråden viser hvilken registrering kravet retter (U-12, U-16).",
+            "Retter totalentreprenøren fila i et dokument et krav eller påberopelsen viser til, legges den rettede fila ved et nytt krav eller en ny versjon av påberopelsen, med samme dato og varsel. Brevet som alt er sendt, endres ikke (D-13). Tilstanden er ikke i denne journalen."
           ],
           "neste": {
             "part": "BH",
