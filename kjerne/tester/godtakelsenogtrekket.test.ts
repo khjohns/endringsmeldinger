@@ -445,9 +445,14 @@ describe('trekket av påberopelsen (VS-U146 punkt 19 og 20)', () => {
     );
   });
 
-  it('meddeler avkallet i brevet når byggherren ikke har gitt noen endringsordre (KA-U22)', () => {
+  it('sier hva som trekkes, og kaller ikke trekket et avkall, når byggherren ikke har gitt noen endringsordre (KA-U97, LV-U123)', () => {
     const s = sakenMedSammenfall(INNSIGELSE);
-    expect(teksten(s.send('TE', TREKKET))).toContain('Trekket er avkall på alle krav i saken');
+    const brev = teksten(s.send('TE', TREKKET));
+    expect(brev).toContain(
+      'Totalentreprenøren trekker sitt krav i sak KOE-17 («Endret fundamentering»). Trekket opphever ikke et pålegg, en endringsordre, en utførelsesplikt eller byggherrens rettigheter etter en avtale.'
+    );
+    expect(brev).toMatch(/ faller bort\. Saken er avsluttet\./);
+    expect(brev).not.toMatch(/avkall/i);
   });
 });
 

@@ -49,8 +49,8 @@ export const HANDLINGENE = haerdet({
     // T-6 i BF-08.
     trekkForholdet:
       'Trekker også kravene om vederlag og frist, med det byggherren har godkjent. Saken avsluttes.',
-    /** Etter byggherrens svar gir trekket også avkall på det byggherren har godkjent (prototypen v3). */
-    trekkKravetEtterSvar: 'Du gir avkall på hele kravet, også det byggherren har godkjent.',
+    /** Trekket av kravet i et spor, etter byggherrens svar (KA-U97). */
+    trekkKravetEtterSvar: 'Trekker hele kravet, også det byggherren har godkjent.',
   },
 });
 
@@ -70,12 +70,8 @@ export const TREKKET = haerdet({
   },
   kravet: (spor: 'vederlag' | 'frist', b: Brevref | null) =>
     `Du trekker kravet om ${spor === 'vederlag' ? 'vederlagsjustering' : 'fristforlengelse'}${b ? ` i ${brevref(b)}` : ''}.`,
-  /** Avkallet, før og etter byggherrens svar (KA-U51 punkt 1). */
-  avkall: (etterSvar: boolean) =>
-    etterSvar
-      ? 'Trekket er et avkall på hele kravet, også det byggherren har godkjent.'
-      : 'Trekket er et avkall på kravet.',
-  avkallForholdet: 'Trekket er et avkall på alle kravene i saken.',
+  /** Det trekket av kravet i et spor omfatter, etter byggherrens svar (KA-U97). */
+  heleKravet: 'Trekket omfatter hele kravet, også det byggherren har godkjent.',
   /** KA-U51 og T-6 i BF-08. */
   endelig: (forholdet: boolean) =>
     forholdet

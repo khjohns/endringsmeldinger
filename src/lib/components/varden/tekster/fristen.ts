@@ -80,10 +80,6 @@ export const FRISTEN = haerdet({
     `Byggherren avslår dagene for fristen.${begrunnelse ? ` ${begrunnelse}` : ''}`,
   /** Handlingen under forespørselen etter punkt 33.6.2 (U-6). */
   svarPaaForesporsel: 'Svar på forespørselen',
-  /** Linja ved «Trekk kravet», før og etter byggherrens svar (U-6, prototypen). */
-  trekk: 'Du gir avkall på kravet om fristforlengelse.',
-  trekkEtterSvar:
-    'Du gir avkall på hele kravet om fristforlengelse, også det byggherren har godkjent.',
   /** Linja under raden for forsering etter punkt 33.8 (U-6, svar 3 A, OV-U2). */
   forseringsdager: (f: { nummer?: string | null; navn: string }, antall: number) =>
     `${FRISTEN.fristnavn({ nummer: f.nummer ?? null, navn: f.navn })}: ${dager(antall)}`,

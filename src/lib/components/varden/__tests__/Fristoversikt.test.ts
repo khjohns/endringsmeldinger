@@ -533,7 +533,7 @@ describe('Handlingene på siden for fristforlengelsen (U-6, D-12)', () => {
     expect(screen.queryByText('Andre handlinger')).toBeNull();
     const trekket = screen.getByRole('button', { name: /^Trekk kravet/ });
     expect(trekket.closest('[data-handling]')?.getAttribute('data-handling')).toBe('trekke:frist');
-    expect(within(trekket).getByText(FRISTEN.trekkEtterSvar)).toBeTruthy();
+    expect(within(trekket).getByText(HANDLINGENE.virkning.trekkKravetEtterSvar)).toBeTruthy();
   });
 
   it('skjemaet for det nye kravet har den samme hjelpeteksten ved forbeholdet, og sier ikke at byggherren ikke er bundet (MM-U34 punkt 1)', async () => {
@@ -552,7 +552,7 @@ describe('Handlingene på siden for fristforlengelsen (U-6, D-12)', () => {
     const linjer = [...document.querySelectorAll('[data-handling] button .b')].map(
       (l) => l.textContent
     );
-    expect(linjer).toEqual([FRISTEN.trekkEtterSvar]);
+    expect(linjer).toEqual([HANDLINGENE.virkning.trekkKravetEtterSvar]);
   });
 
   it('byggherren har ikke forseringen (FO-U1)', async () => {

@@ -314,7 +314,7 @@ function detDenFoererTil(utfall: Forholdsutfall, j: Journalen, svar?: Svar): str
   ];
 }
 
-/** LV-U4 punkt 3 og 6–13, og VS-U15 og KA-U22 ordrett, og innlegget etter MM-U47 punkt 2. */
+/** LV-U4 punkt 3 og 6–13, VS-U15, KA-U22 og KA-U97, og innlegget etter MM-U47 punkt 2. */
 function utsagnstekst(u: Utsagn, t: Tekst): string {
   const { j, saken, nytt, sak } = t;
   switch (u.art) {
@@ -361,7 +361,7 @@ function utsagnstekst(u: Utsagn, t: Tekst): string {
     }
     case 'trekk': {
       const krav = j.krav(u.gjelder);
-      // KA-U22, ordrett med saken satt inn. Har byggherren gitt endringsordren i saken, sier brevet ikke
+      // KA-U22 og KA-U97. Har byggherren gitt endringsordren i saken, sier brevet ikke
       // hva trekket betyr for den (VS-U146 punkt 19).
       if (!erKravspor(krav.spor)) {
         const trekk = endringsordrenISaken(j)

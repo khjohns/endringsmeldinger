@@ -1,7 +1,7 @@
 /**
  * Totalentreprenørens trekk av påberopelsen eller hele kravet (#2013, KA-U51, OV-U99 punkt 1).
- * Handlingen går rett til brevkontrollen, som sier hva som trekkes og at trekket er et avkall, og
- * brevet er teksten kjernen lager. Etter trekket tilbyr sporet ingen handling.
+ * Handlingen går rett til brevkontrollen, som sier hva som trekkes, og brevet er
+ * teksten kjernen lager. Etter trekket tilbyr sporet ingen handling.
  */
 import { erTrukket } from '#lib/kjernesak/kontekst.svelte.ts';
 import { describe, expect, it } from 'vitest';
@@ -58,21 +58,21 @@ async function tilbakeTilSaken() {
 }
 
 describe('Totalentreprenørens trekk i Varden (#2013)', () => {
-  it('«Trekk saken» går til brevkontrollen, som sier hva som trekkes og at trekket er et avkall som ikke kan gjøres om, med kjernens brevtekst (KA-U51 punkt 1 og 4, T-6 i BF-08)', async () => {
+  it('«Trekk saken» går til brevkontrollen, som sier hva som trekkes og at trekket ikke kan gjøres om, uten å kalle det et avkall, med kjernens brevtekst (KA-U97, KA-U51 punkt 4, T-6 i BF-08)', async () => {
     const { kjernesak } = await aapneSaken('forholdet-er-avslaatt', 'forhold');
     await fireEvent.click(screen.getByRole('button', { name: /^Trekk saken/ }));
     const kontrollen = screen.getByRole('region', { name: 'Sending' });
     const virkningen = kontrollen.querySelector('.virkninger')!;
     expect(virkningen).toHaveClass('endelig');
     expect(virkningen.textContent).toMatch(/Du trekker påberopelsen av forholdet i brev 1\./);
-    expect(virkningen.textContent).toMatch(/Trekket er et avkall på alle kravene i saken\./);
     expect(virkningen.textContent).toMatch(
       /Trekket kan ikke gjøres om, og saken avsluttes\. Skal forholdet tas opp igjen, må totalentreprenøren gjøre det i en ny sak\./
     );
     // Brevet er teksten kjernen lager (KA-U51 punkt 2).
     expect(document.body.textContent).toMatch(
-      /Totalentreprenøren trekker sitt krav i .*Trekket er avkall på alle krav i saken/
+      /Totalentreprenøren trekker sitt krav i .*Trekket opphever ikke et pålegg/
     );
+    expect(document.body.textContent).not.toMatch(/avkall/i);
     expect(screen.getByRole('link', { name: 'Tilbake til saken' })).toBeTruthy();
     await sendBrevet('Send til byggherren');
     await tilbakeTilSaken();
@@ -94,7 +94,7 @@ describe('Totalentreprenørens trekk i Varden (#2013)', () => {
     ).toBeTruthy();
   });
 
-  it('«Trekk kravet» etter byggherrens svar sier at avkallet gjelder hele kravet, også det byggherren har godkjent, og etter trekket tilbys bare et nytt krav og varslene i vederlaget (KA-U51 punkt 1, OV-U144, D-6 i BF-44)', async () => {
+  it('«Trekk kravet» etter byggherrens svar sier at trekket omfatter hele kravet, også det byggherren har godkjent, og etter trekket tilbys bare et nytt krav og varslene i vederlaget (KA-U97, OV-U144, D-6 i BF-44)', async () => {
     const { kjernesak } = await aapneSaken('te-har-mottatt-svaret', 'vederlag');
     await fireEvent.click(screen.getByRole('button', { name: /^Trekk kravet/ }));
     const virkningen = screen
@@ -103,12 +103,15 @@ describe('Totalentreprenørens trekk i Varden (#2013)', () => {
     expect(virkningen).toHaveClass('endelig');
     expect(virkningen.textContent).toMatch(/Du trekker kravet om vederlagsjustering i brev \d+\./);
     expect(virkningen.textContent).toMatch(
-      /Trekket er et avkall på hele kravet, også det byggherren har godkjent\./
+      /Trekket omfatter hele kravet, også det byggherren har godkjent\./
     );
     expect(virkningen.textContent).toMatch(/Trekket kan ikke gjøres om\./);
     // Et nytt krav kan sendes etter trekket (OV-U144 punkt 3).
     expect(document.body.textContent).not.toMatch(/tas opp igjen/);
-    expect(document.body.textContent).toMatch(/Trekket er avkall på dette kravet/);
+    expect(document.body.textContent).toMatch(
+      /Totalentreprenøren trekker kravet om justering av vederlaget i /
+    );
+    expect(document.body.textContent).not.toMatch(/avkall/i);
     await sendBrevet('Send til byggherren');
     await tilbakeTilSaken();
     expect(erTrukket(kjernesak.utledning!, 'vederlag')).toBe(true);

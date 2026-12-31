@@ -3,7 +3,7 @@
   hver handling ved brevet den gjelder, brevet slik det ble sendt i høyre kolonne, og bare trekket
   nederst (#2477). Sidene for forholdet, vederlaget og fristen har samme props (#1997).
   «Godta svaret» går rett til brevet med aksepten, der virkningen kjernen regner ut, står før
-  sendingen. Trekket går rett til brevet på samme måte, med det som trekkes og avkallet (#2013),
+  sendingen. Trekket går rett til brevet på samme måte, med det som trekkes (#2013),
   og byggherrens forespørsel etter punkt 33.6.2, med det totalentreprenøren skal svare (BF-47).
 -->
 <script lang="ts">
@@ -153,7 +153,7 @@
     onkunnskapsdato?: (varselet: string) => void;
     /** Aksepten til brevkontrollen, med virkningen slik kjernen regner den. */
     onakseptbrev: (k: TilBrevkontrollen) => void;
-    /** Trekket til brevkontrollen, med det som trekkes og avkallet (KA-U51, #2013). */
+    /** Trekket til brevkontrollen, med det som trekkes (KA-U51, KA-U97, #2013). */
     ontrekkbrev: (k: TilBrevkontrollen & { kanIkkeGjoeresOm: true }) => void;
     /** Byggherrens forespørsel etter punkt 33.6.2 til brevkontrollen (U-2 i BF-47). */
     onforesporselbrev: (k: TilBrevkontrollen) => void;
@@ -390,13 +390,9 @@
       linje: () =>
         spor === 'forhold'
           ? HANDLINGENE.virkning.trekkForholdet
-          : spor === 'frist'
-            ? svaret
-              ? FRISTEN.trekkEtterSvar
-              : FRISTEN.trekk
-            : svaret
-              ? HANDLINGENE.virkning.trekkKravetEtterSvar
-              : null,
+          : svaret
+            ? HANDLINGENE.virkning.trekkKravetEtterSvar
+            : null,
     },
     bytte_varsel: {
       tekst: (n) => {
@@ -702,7 +698,7 @@
   };
 
   /**
-   * Det trekket omfatter, og avkallet (KA-U51 punkt 1, 2 og 4, T-6 i BF-08).
+   * Det trekket omfatter (KA-U97, KA-U51 punkt 2 og 4, T-6 i BF-08).
    */
   function trekketsVirkning(): string[] {
     if (spor === 'forhold') {
@@ -714,13 +710,12 @@
       return [
         TREKKET.paaberopelsen(gjeldendeKravbrev('forhold')),
         ...(krav.length ? [TREKKET.ogKravene(krav)] : []),
-        TREKKET.avkallForholdet,
         TREKKET.endelig(true),
       ];
     }
     return [
       TREKKET.kravet(spor, gjeldendeKravbrev(spor)),
-      TREKKET.avkall(svaret !== null),
+      ...(svaret ? [TREKKET.heleKravet] : []),
       TREKKET.endelig(false),
     ];
   }

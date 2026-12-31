@@ -351,9 +351,9 @@ export const BREVTEKSTENS_ORDLYD = {
     bareForholdet: (sak: string) =>
       `Totalentreprenøren trekker påberopelsen av forholdet i ${sak}.`,
     forholdet: (sak: string) =>
-      `Totalentreprenøren trekker sitt krav i ${sak}. Trekket er avkall på alle krav i saken, også vederlag og fristforlengelse byggherren har godkjent. Trekket opphever ikke et pålegg, en endringsordre, en utførelsesplikt eller byggherrens rettigheter etter en avtale.`,
+      `Totalentreprenøren trekker sitt krav i ${sak}. Trekket opphever ikke et pålegg, en endringsordre, en utførelsesplikt eller byggherrens rettigheter etter en avtale.`,
     kravet: (kravetOm: string, sak: string, brevet: string, verdi: string) =>
-      `Totalentreprenøren trekker kravet om ${kravetOm} i ${sak}, fremsatt i ${brevet} (${verdi}). Trekket er avkall på dette kravet, også det byggherren har godkjent.`,
+      `Totalentreprenøren trekker kravet om ${kravetOm} i ${sak}, fremsatt i ${brevet} (${verdi}).`,
   },
   /** Punkt 10 i samlevedtaket for retting av sendt brev (MM-U59), med henvisningen etter LV-U44. */
   korrigering: (datoenGjelder: string, dato: string, brevet: string, tidligere: string) =>
