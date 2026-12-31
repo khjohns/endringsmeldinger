@@ -731,13 +731,18 @@ describe('et nytt svar etter en innsigelse (VS-U146 punkt 12)', () => {
   }
   const FRAFALT = 'Du gir opp innsigelsen. Den er frafalt når svaret er sendt.';
 
-  it('viser hva byggherren mente sist, og fyller ikke ut innsigelsen', async () => {
+  it('viser begge tidligere svar og fyller ikke ut innsigelsen', async () => {
     const journal = await besvart(
       await besvart(medGrunnlag, 'Varselet kom for sent'),
       'Varselet mangler'
     );
     const sendt = await svarskjemaet(journal);
-    expect(document.querySelector('.innsigelsen')).toHaveTextContent(
+    const tidligere = document.querySelectorAll('.innsigelsen p');
+    expect(tidligere).toHaveLength(2);
+    expect(tidligere[0]).toHaveTextContent(
+      /^Du har gjort gjeldende i brev 2 av .*at varselet kom for sent/
+    );
+    expect(tidligere[1]).toHaveTextContent(
       /^Du har gjort gjeldende i brev 3 av \d+\. oktober 2026 at varselet mangler\.$/
     );
     expect(screen.queryByText(FRAFALT)).toBeNull();
@@ -755,24 +760,35 @@ describe('et nytt svar etter en innsigelse (VS-U146 punkt 12)', () => {
     ['et pålegg, med «Ingen innsigelse»', medGrunnlag, 'Ingen innsigelse'],
     ['svikt, med «Ingen innsigelse»', vedGrunnen, 'Ingen innsigelse'],
     ['svikt, uten svar om varselet', vedGrunnen, null],
-  ])('uten innsigelsen er den frafalt i skjemaet og brevet: %s', async (_, foer, svar) => {
-    const journal = await besvart(foer, 'Varselet mangler');
-    const sendt = await svarskjemaet(journal);
-    if (svar) await radio(svar);
-    expect(screen.getByText(FRAFALT)).toBeInTheDocument();
-    expect(punktene()).toHaveTextContent(
-      'Du gir opp innsigelsen i brev 2 mot varselet etter punkt 32.2'
-    );
-    await radio('Varselet kom for sent');
-    expect(screen.queryByText(FRAFALT)).toBeNull();
-    if (svar) await radio(svar);
-    else await fireEvent.click(screen.getByRole('button', { name: /^Fjern svaret/ }));
-    await radio('Avslår');
-    await begrunn();
-    await seBrevet();
-    const { tekst } = brevetFra(journal, sendt);
-    expect(tekst).toMatch(/Byggherren gir opp innsigelsen i .*brev 2/);
-  });
+  ])(
+    'tidligere innsigelse krever et nytt standpunkt i skjemaet og brevet (VS-U178): %s',
+    async (_, foer, svar) => {
+      const journal = await besvart(foer, 'Varselet mangler');
+      const sendt = await svarskjemaet(journal);
+      if (!svar) {
+        await radio('Avslår');
+        await begrunn();
+        await seBrevet();
+        expect(sendt).toHaveLength(0);
+        expect(
+          screen.getByRole('link', { name: 'Svar på om du har en innsigelse mot varselet.' })
+        ).toBeInTheDocument();
+        return;
+      }
+      await radio(svar);
+      expect(screen.queryByText(FRAFALT)).toBeNull();
+      expect(punktene()).toHaveTextContent('Du har ingen innsigelse mot varselet etter punkt 32.2');
+      await radio('Varselet kom for sent');
+      expect(punktene()).not.toHaveTextContent('Du har ingen innsigelse mot varselet');
+      await radio(svar);
+      await radio('Avslår');
+      await begrunn();
+      await seBrevet();
+      const { tekst } = brevetFra(journal, sendt);
+      expect(tekst).toContain('Byggherren har ingen innsigelse mot varselet.');
+      expect(tekst).not.toMatch(/gir opp|frafalt|kom i tide/);
+    }
+  );
 });
 
 it('er endringsordren gitt og beskrivelsen utvidet, sier skjemaet at det nye sendes i en egen sak (GR-U46)', async () => {

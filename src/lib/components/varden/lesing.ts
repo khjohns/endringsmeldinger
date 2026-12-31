@@ -60,7 +60,7 @@ import type {
   Varselhjemmel,
   Vedlegg,
 } from '#kjerne/typer.ts';
-import { SPOR, VARSELSPOR, erSvarbarVarselhjemmel } from '#kjerne/typer.ts';
+import { SPOR, VARSELSPOR, erSvarbarVarselhjemmel, erStandpunktTilVarsel } from '#kjerne/typer.ts';
 import {
   elementenesSpor,
   type Kjernesakkontekst,
@@ -78,7 +78,13 @@ import {
   varsleneMedKunnskapsdato,
 } from '#lib/kjernesak/vederlagskrav.ts';
 import type { DokumentISaken, Utledning, Utsagn } from '#kjerne/utledning/typer.ts';
-import type { Betegnelse, BrevetISporet, Visning } from '#kjerne/utledning/visning.ts';
+import {
+  tidligereSvar,
+  type TidligereSvar,
+  type Betegnelse,
+  type BrevetISporet,
+  type Visning,
+} from '#kjerne/utledning/visning.ts';
 import { partstekstene, standpunktstekstene } from './blanketten';
 import type { GjeldendeFristdato } from '#lib/kjernesak/brevtekst.ts';
 import type { Snippet } from 'svelte';
@@ -590,12 +596,6 @@ export const brevetMedDatoen = (
       }
     : b;
 
-/** Byggherrens standpunkt til varselet fra et svar før, med brevet det står i. */
-export const standpunktetMedBrevet = (
-  u: Utledning,
-  foer: { iTide: boolean; dokument: string } | null | undefined
-) => (foer ? { iTide: foer.iTide, brev: brevet(u, foer.dokument) } : null);
-
 const elementenePerUtledning = new WeakMap<Utledning, Map<string, Brevet>>();
 
 /** Brevet med kravet, svaret eller utsagnet `id`, slått opp én gang per utledning. */
@@ -842,6 +842,19 @@ export const medForbehold = (u: Utledning, svar: Svar, svarbrev: Brevet): boolea
   u.svar[svar.id]?.forholdssvaret === null &&
   svar.paaberopelse !== null &&
   !!svarbrev.avsnitt?.some(harForbeholdet);
+
+/**
+ * I lesekortene står bare de standpunktene om varsler som kjernen fant i de sendte brevene.
+ * I skjemaet kan byggherren også se egne valg som ikke kommer med i brevet (MM-U60 punkt 7).
+ */
+export function meddeltISaken(
+  u: Utledning,
+  tidligere: readonly TidligereSvar[] = tidligereSvar(u)
+) {
+  const perId = new Map(tidligere.map((x) => [x.standpunkt.id, x]));
+  const meddelt = (s: Standpunkt) => !erStandpunktTilVarsel(s) || perId.has(s.id);
+  return { meddelt, perId };
+}
 
 /** Et standpunkt eller en grunn fra svaret på forholdet slik det sto da brevet ble sendt. */
 export type Standpunktet = {
@@ -1217,6 +1230,7 @@ export function brevinnholdene(u: Utledning): Map<string, Brevinnholdet> {
       sisteOpplysningVedSvaret: null,
       standpunkter: [],
     });
+  const { meddelt } = meddeltISaken(u);
   for (const s of beggeDelene(u, 'forhold').flatMap((x) => x.svar)) {
     const ordene = forholdsordeneISvaret(s, u);
     const daSvaretBleSendt = opplysningene.find((o) => o.id === u.svar[s.id]?.datoopplysning);
@@ -1229,7 +1243,7 @@ export function brevinnholdene(u: Utledning): Map<string, Brevinnholdet> {
         daSvaretBleSendt && korrigertSenere(daSvaretBleSendt) ? daSvaretBleSendt : null,
       // Svaret på forholdet har ingen grunner fra et annet svar foran seg (OV-U33).
       standpunkter: standpunktene(s, u).flatMap((l) => {
-        if (!('standpunkt' in l)) return [];
+        if (!('standpunkt' in l) || !meddelt(l.standpunkt)) return [];
         const g = 'gjelder' in l.standpunkt ? l.standpunkt.gjelder : undefined;
         const b = g ? kravbrev.get(g) : undefined;
         return [

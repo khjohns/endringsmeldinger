@@ -19,7 +19,7 @@ import { idene, type Sak, SVIKT } from '#kjerne/tester/innsigelsessak.ts';
 import { dokument } from '#kjerne/tester/omleggingsforloep.ts';
 import { merkInnlogget, utkastlager } from '../lagredeutkast';
 import type { Utkast } from '../utkastene';
-import { innsigelseneISkjemaet } from '../innsigelser';
+import { svarISkjemaet } from '../innsigelser';
 import Vardensak from '../Vardensak.svelte';
 
 afterEach(() => {
@@ -159,7 +159,9 @@ describe.each([
       expect(valgt()).toBe(1);
       const v = (rad.data.utsagn as { id: string }[])[0]!.id;
       s.send('BH', { type: 'brev', svar: [svar('frist', v, { varslet_i_tide: false }, {}, null)] });
-      expect(innsigelseneISkjemaet(s.u(), 'frist')).toEqual([]);
+      expect(svarISkjemaet(s.u())).toMatchObject([
+        { standpunkt: { hjemmel: '33.4', gjelder: v, iTide: false } },
+      ]);
       await last();
       expect(valgt()).toBe(1);
     });
@@ -206,7 +208,7 @@ describe.each([
       expect(valgt()).toBe(-1);
       await fireEvent.click(svarene()[0]!);
       expect(valgt()).toBe(0);
-      expect(screen.getByText('Du gir opp innsigelsen.')).toBeVisible();
+      expect(screen.queryByText('Du gir opp innsigelsen.')).toBeNull();
       s.send('TE', { type: 'trekk', spor });
       const endret = s.send('BH', {
         type: 'revisjon',
@@ -214,8 +216,9 @@ describe.each([
         svar: innsigelse('mangler'),
       });
       s.send('TE', FRISTKRAV);
-      expect(innsigelseneISkjemaet(s.u(), 'frist')).toMatchObject([
-        { dokument: foerst.event_id, omtale: { dokument: endret.event_id, mener: 'mangler' } },
+      expect(svarISkjemaet(s.u())).toMatchObject([
+        { dokument: foerst.event_id, standpunkt: { iTide: false } },
+        { dokument: endret.event_id, standpunkt: { mener: 'mangler', iTide: false } },
       ]);
       await kjernesak.last();
       await tick();

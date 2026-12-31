@@ -1,41 +1,31 @@
-<!--
-  Byggherrens tidligere innsigelse om at et varsel kom for sent, rett over spørsmålet om varselet og i samme
-  form for alle bestemmelsene (#3454). Teksten slutter med hva svaret gjør med innsigelsen som står, eller hva
-  den gjaldt når det var noe annet (VS-U146 punkt 12 og 13).
--->
+<!-- Det byggherren faktisk sa i tidligere brev etter samme bestemmelse (VS-U178). -->
 <script lang="ts">
-  import type { Innsigelsesvisning } from './innsigelser';
+  import type { SvarISkjemaet } from './innsigelser';
   import { SKJEMA } from './tekster';
 
   let {
     id,
-    innsigelsene,
+    tidligere,
     tittel = null,
-    svaret,
   }: {
     /** Spørsmålet under viser til teksten med `aria-describedby`. */
     id: string;
-    innsigelsene: readonly Innsigelsesvisning[];
+    tidligere: readonly SvarISkjemaet[];
     /** Navnet på varselet, når spørsmålet ikke har en egen overskrift. */
     tittel?: string | null;
-    /** Det svaret gjør med innsigelsen som står. */
-    svaret?: string;
   } = $props();
-
-  const medVarselet = $derived(new Set(innsigelsene.map((x) => x.motBrevet)).size > 1);
+  const flereBrev = $derived(
+    new Set(tidligere.flatMap((x) => x.varselbrev.map((b) => b.id))).size > 1
+  );
 </script>
 
-{#if innsigelsene.length}
+{#if tidligere.length}
   <div {id} class="innsigelsen">
-    <!-- To innsigelser kan stå i samme brev, så brevet er ikke nøkkelen. -->
-    {#each innsigelsene as x, i (i)}
-      {@const teksten = SKJEMA.tidligereInnsigelse(x, medVarselet)}
-      {@const paaSvaret = x.utfall === 'vises' ? undefined : svaret}
-      <p aria-live={paaSvaret === undefined ? undefined : 'polite'}>
+    {#each tidligere as x, i (x.standpunkt.id)}
+      <p>
         {#if tittel && i === 0}<strong>{tittel}</strong>{/if}
-        {teksten.foer}
-        {#if teksten.kravposter}<em>{teksten.kravposter}</em>{/if}{teksten.etter}
-        {paaSvaret ?? SKJEMA.innsigelsenGjaldt(x)}
+        {SKJEMA.tidligereSvar(x)}
+        {#if flereBrev && x.varselbrev.length}{SKJEMA.omVarselbrev(x.varselbrev)}{/if}
       </p>
     {/each}
   </div>

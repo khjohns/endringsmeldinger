@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import { handlinger } from '#kjerne/kommandoer/handlinger.ts';
 import { fristeneIKravetStrider } from '#kjerne/spor/frist/kommando.ts';
-import { innsigelsenMotFristvarselet } from '#kjerne/tester/innsigelsestilfeller.ts';
+import { tidligereSvar } from '#kjerne/utledning/visning.ts';
 import {
   type Data,
   fastSum,
@@ -91,7 +91,7 @@ describe('1. innsigelsen mot varselet etter punkt 33.4 som står før et nytt sv
 });
 
 describe('2. standpunktet som sendes når byggherren ikke har valgt (VS-U146 punkt 12)', () => {
-  it('skjemaet gjentar ikke innsigelsen av seg selv, og når byggherren gjentar den, leser kjernen den fra brevet den først ble gitt i (VS-U146 punkt 13)', () => {
+  it('skjemaet gjentar ikke innsigelsen av seg selv, og når byggherren gjentar den, beholder kjernen begge svarene (VS-U178)', () => {
     const { s, varsel } = medFristvarselet();
     const s1 = s.send('BH', innsigelsen(varsel)).event_id;
     const kommandoenMed = (omVarselet: SvarOmVarselet | null) =>
@@ -111,8 +111,10 @@ describe('2. standpunktet som sendes når byggherren ikke har valgt (VS-U146 pun
       type: 'revisjon',
       svar: { vurderinger: { varslet_i_tide: false } },
     });
-    s.send('BH', kommandoen as Data);
-    expect(innsigelsenMotFristvarselet(s.u())?.dokument).toBe(s1);
+    const s2 = s.send('BH', kommandoen as Data).event_id;
+    expect(tidligereSvar(s.u())).toMatchObject(
+      [s1, s2].map((dokument) => ({ dokument, standpunkt: { hjemmel: '33.4', iTide: false } }))
+    );
   });
 
   it('kjernen godtar ikke et svar på varselet uten standpunkt, så det finnes ingen taus kommando å gjøre om (VS-U96 punkt 32)', () => {
@@ -182,7 +184,7 @@ describe('#2763 2: standpunktet til varselet for en kravpost når byggherren ikk
   const varseletIKommandoen = (k: { svar: Data }) =>
     ((k.svar.vurderinger as Data).kravposter as Data[])[0]!.varslet_i_tide;
 
-  it('skjemaet gjentar ikke innsigelsen av seg selv, og kjernen avviser svaret til byggherren har gjentatt den eller frafalt den', () => {
+  it('skjemaet gjentar ikke innsigelsen av seg selv, og kjernen avviser svaret til byggherren har tatt stilling (VS-U178)', () => {
     const { s } = medInnsigelsen();
     const uten = nyttSvar(s);
     expect(varseletIKommandoen(uten)).toBeUndefined();
@@ -193,9 +195,9 @@ describe('#2763 2: standpunktet til varselet for en kravpost når byggherren ikk
     const gjentatt = nyttSvar(s, 'for_sent');
     expect(varseletIKommandoen(gjentatt)).toBe(false);
     expect(s.avvisning('BH', gjentatt)).toBeNull();
-    const frafalt = nyttSvar(s, 'ingen');
-    expect(varseletIKommandoen(frafalt)).toBe(true);
-    expect(s.avvisning('BH', frafalt)).toBeNull();
+    const utenInnsigelse = nyttSvar(s, 'ingen');
+    expect(varseletIKommandoen(utenInnsigelse)).toBe(true);
+    expect(s.avvisning('BH', utenInnsigelse)).toBeNull();
   });
 });
 

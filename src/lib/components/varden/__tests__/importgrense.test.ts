@@ -51,12 +51,8 @@ const MODULER = new Set(
     'kjernesak/brevtekst',
     // Varslene for kravpostene i TEs krav, lest av kjernen (BF-14, #1663). Kaller bare kjernen.
     'kjernesak/vederlagskrav',
-    // Byggherrens tidligere innsigelser ved varslene et svar tar stilling til (#3454). Kaller bare kjernen.
-    'kjernesak/innsigelser',
     // Forespørselen byggherrens svar på fristen tar stilling til (G-4 i BF-20). Kaller bare kjernen.
     'kjernesak/fristsvar',
-    // Innsigelsene etter § 32.2 et svar lagt til på forholdet leses med (VS-U119). Kaller bare kjernen.
-    'kjernesak/forholdssvar',
     // Kravene i sporet, også dem som er falt bort (OV-U144). Kaller bare kjernen.
     'kjernesak/kravene',
     // Godkjenningen av byggherrens svar i saken og brevkontrollen (#3533). Serveren avgjør. Ingen regel.

@@ -16,18 +16,16 @@ import {
   type Kravvarselhjemmel,
   VARSELSPOR,
 } from '#kjerne/typer.ts';
-import { varseletMedId, vederlagssvaretIBrevet, alleKravene } from '#kjerne/utledning/visning.ts';
+import { varseletMedId, alleKravene } from '#kjerne/utledning/visning.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
   fristvarseletSvaretGjelder,
   varseletFoerBrevet as foersteVarselFoerBrevet,
 } from '#kjerne/utledning/varslene.ts';
-import { standpunkteneTilVarslene } from '#kjerne/utledning/innsigelser.ts';
 import { varseletSvaretGjelder } from '#kjerne/spor/vederlag/kommando.ts';
 import { punktnavnForFristvarsel } from '#kjerne/innganger/varselvalget.ts';
 import { kjentVarsel } from '#kjerne/kommandoer/varselendring.ts';
 import { svarkjeden } from '#kjerne/utledning/kontroller.ts';
-import type { StandpunktTilVarselet } from '#kjerne/frosset/standpunkt.ts';
 import type { TilbudtHandling } from '#kjerne/kommandoer/handlinger.ts';
 import { beggeDelene } from './kontekst.svelte.ts';
 
@@ -124,44 +122,6 @@ export function varseletFoerKravet(u: Utledning, hjemmel: '34.1.2' | '34.1.3'): 
 export const varselhjemmelFor = (post: Kravpost): Kravpostvarselhjemmel | null =>
   varselhjemmel(post);
 
-/**
- * Byggherrens siste standpunkt til varselet kravposten trenger, i svarene før dette, slik kjernen
- * leser det (`standpunkteneTilVarslene`, VS-U77 punkt 8–12), eller `null`.
- */
-export const varseletFoer = (u: Utledning, post: Kravpost): StandpunktTilVarselet | null => {
-  const hjemmel = varselhjemmel(post);
-  return (
-    standpunkteneTilVarslene(u).find((x) => x.gjelder === post.id && x.hjemmel === hjemmel) ?? null
-  );
-};
-
-/**
- * Byggherrens innsigelser mot varslene for kravpostene som et nytt svar leses med, som kjernen
- * regner svaret med (VS-U80, VS-U81).
- */
-export const innsigelseneSomStaar = (u: Utledning) =>
-  standpunkteneTilVarslene(u).filter((x) => !x.iTide);
-
-/**
- * Kravposten `id` slik den sto i kravet svaret i brevet `dokument` gjaldt, eller i den siste
- * kravversjonen med den når byggherren først senere sa at innsigelsen også gjelder den.
- */
-function kravpostenIBrevet(u: Utledning, id: string, dokument: string): Kravpost {
-  const svaret = vederlagssvaretIBrevet(u, dokument);
-  const kravene = alleKravene(u, 'vederlag');
-  const posten = (k: Krav | undefined) => k && kravposterI(k).find((p) => p.id === id);
-  return (
-    posten(kravene.find((k) => k.id === svaret?.gjelder)) ??
-    posten(kravene.findLast((k) => !!posten(k)))!
-  );
-}
-
-const navnet = (p: Kravpost) => `${p.betegnelse} ${p.beskrivelse}`;
-
-/** Navnet på kravposten `id` slik det sto (`kravpostenIBrevet`). */
-export const navnetIBrevet = (u: Utledning, id: string, dokument: string): string =>
-  navnet(kravpostenIBrevet(u, id, dokument));
-
 /** Betegnelsen på kravposten `id`, eller `null` når den ikke er en kravpost. */
 export const betegnelsenPaa = (u: Utledning, id: string): string | null =>
   alleKravene(u, 'vederlag')
@@ -196,8 +156,6 @@ export function detVarseletGjelder(
   };
 }
 
-export { sakenFoerBrevet } from '#kjerne/utledning/visning.ts';
-
 /**
  * Varselet et svar som står alene gjelder: i vederlaget (VS-U79, VS-U87 punkt 30–32) eller
  * i fristen (VS-U146 punkt 16).
@@ -205,8 +163,6 @@ export { sakenFoerBrevet } from '#kjerne/utledning/visning.ts';
 export interface VarseletAlene {
   id: string;
   hjemmel: SvarbarVarselhjemmel;
-  /** Byggherrens siste standpunkt til varselet i svarene på det, slik kjernen leser det. */
-  foer: Pick<StandpunktTilVarselet, 'iTide' | 'dokument'> | null;
   /** Byggherrens forrige svar på varselet, som et nytt svar erstatter (VS-U96 punkt 33). */
   forrigeSvar: string | null;
   /** VS-U87 punkt 27: arbeidet varselet gjelder (U-8 i BF-37). */
@@ -271,10 +227,6 @@ export function varseletSvaretPaa(
   if (!v) return fristvarseletSvaretPaa(u, gjelder, hjemmel);
   return {
     ...v,
-    foer:
-      standpunkteneTilVarslene(u, 'vederlag', v.id).find(
-        (x) => x.gjelder === v.id && x.hjemmel === v.hjemmel
-      ) ?? null,
     forrigeSvar: sisteVarselsvar(u, v)?.id ?? null,
     arbeid: arbeidetI(u, v.id),
   };
@@ -318,13 +270,9 @@ function fristvarseletSvaretPaa(
 ): VarseletAlene | null {
   const v = fristvarselet(u, gjelder, hjemmel);
   if (!v) return null;
-  const forrige = beggeDelene(u, 'frist')
-    .flatMap((s) => s.svarPaaVarsler)
-    .findLast(iKjedenTil(v));
   return {
     ...v,
-    foer: standpunkteneTilVarslene(u, 'frist', v.id).find((x) => x.hjemmel === v.hjemmel) ?? null,
-    forrigeSvar: forrige?.id ?? null,
+    forrigeSvar: sisteVarselsvar(u, v)?.id ?? null,
     arbeid: undefined,
   };
 }

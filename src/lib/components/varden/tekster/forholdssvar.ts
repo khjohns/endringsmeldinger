@@ -1,6 +1,4 @@
 import type { MenerOmVarselet } from '#kjerne/typer.ts';
-import type { Brevref } from '../lesing';
-import { brevref } from './felles';
 import { haerdet } from './format';
 import { FEILET_VED_VARSELET } from './svaret';
 
@@ -28,7 +26,6 @@ export const FORHOLDSSVAR = haerdet({
   // VS-U167: spørsmålet står også der løsningen ikke venter et varsel.
   varselValgfritt:
     'Svar bare hvis du mener at totalentreprenøren skulle ha varslet etter punkt 32.2.',
-  innsigelsenFrafalles: 'Du gir opp innsigelsen. Den er frafalt når svaret er sendt.',
   forholdSpoersmaal: 'Hva svarer du på påberopelsen?',
   // Svarene i knapperaden (#3082). Tekstene under står i panelet.
   enig: 'Enig',
@@ -56,8 +53,6 @@ export const FORHOLDSSVAR = haerdet({
   manglerBegrunnelse: 'Skriv en begrunnelse for svaret på forholdet.',
   linjeInnsigelse: (mener: MenerOmVarselet) =>
     `Du gjør gjeldende at varselet etter punkt 32.2 ${FEILET_VED_VARSELET[mener]}`,
-  linjeFrafalles: (brev: Brevref) =>
-    `Du gir opp innsigelsen i ${brevref(brev)} mot varselet etter punkt 32.2`,
   linjeIngenInnsigelse: 'Du har ingen innsigelse mot varselet etter punkt 32.2',
   linjeEndringsordre: 'Du er enig, og svaret er en endringsordre',
   linjeEndringsordrenStaar: 'Du er enig, og endringsordren i saken står',

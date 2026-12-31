@@ -135,19 +135,9 @@ export const STILLING = haerdet({
     post: string,
     hjemmel: string,
     mener: MenerOmVarselet,
-    kilder: { gjelder?: string; hendelse: string; dato: string }[],
-    svar: string
+    kilder: { gjelder?: string }[]
   ): string => {
-    const om = kilder
-      .map((v) =>
-        [
-          v.gjelder ? `«${v.gjelder}»` : '',
-          v.hendelse === svar ? '' : `først gjort gjeldende ${dato(v.dato)}`,
-        ]
-          .filter(Boolean)
-          .join(', ')
-      )
-      .filter(Boolean);
+    const om = kilder.flatMap((v) => (v.gjelder ? ['«' + v.gjelder + '»'] : []));
     return `${post}${om.length ? ` (${om.join(' og ')})` : ''}. ${STILLING.omfatter(hjemmel, 'vederlag', mener)}`;
   },
   oppgjoer: (post: string, tekst: string) => `${post}. ${tekst}.`,

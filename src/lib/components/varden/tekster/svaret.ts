@@ -15,11 +15,11 @@ import type {
   Part,
   SvarbarVarselhjemmel,
 } from '#kjerne/typer.ts';
-import type { Innsigelsesvisning } from '../innsigelser';
+import type { SvarISkjemaet } from '../innsigelser';
 import type { Endretpost } from '../oppdatertsvar';
 import type { Brevref } from '../lesing';
 import { BREVSTEG, brevref, brevrefMedDatoen, brevrefStor, formnavn } from './felles';
-import { dato, kl, haerdet, oppramset, samlet } from './format';
+import { dato, kl, haerdet, samlet } from './format';
 
 export { FEILET_VED_VARSELET };
 
@@ -34,15 +34,6 @@ const IKKE_VARSLET = {
   foer: 'totalentreprenøren ikke varslet før arbeidet',
   etter: 'ble igangsatt',
 };
-
-/** Bestemmelsene der ordene for innsigelsen er at varselet kom for sent (`innsigelsesordene`). */
-const NEVNER_VARSELET: ReadonlySet<Innsigelseshjemmel> = new Set([
-  '32.2',
-  '33.4',
-  '34.1.2',
-  '34.1.3',
-  '34.3.3',
-]);
 
 /**
  * Innsigelsen mot varselet, etter «gjør gjeldende at» og «innsigelsen om at». `post` er kravposten
@@ -144,50 +135,43 @@ export const SKJEMA = haerdet({
   // Punkt 34.4: normalsvaret er en setning, unntaket en lenke (prototype v4, VS-U63).
   varselRegning: 'Varselet før regningsarbeidet settes i gang (punkt 34.4).',
   ingenInnsigelse: 'Ingen innsigelse.',
-  // VS-U77 punkt 9, 10, 30 og 31: innsigelsen mot varselet for kravposten står fra et tidligere svar.
   varselJustering: 'Varselet om justering av enhetsprisene (punkt 34.3.3).',
-  /**
-   * #3454: med navnet på kravpostene den gjaldt, når den ikke står. `medVarselet` tar med brevet varselet sto i,
-   * når innsigelser mot varsler i ulike brev står sammen.
-   */
-  tidligereInnsigelse: (x: Innsigelsesvisning, medVarselet: boolean) => {
-    const { brev, sendt } = x.omtale ?? x;
-    const du = `Du har gjort gjeldende i ${brevrefMedDatoen(brev, sendt)} at`;
-    const kravposter = x.utfall === 'staar' ? '' : oppramset(x.kravposter);
-    const varselet = `varselet${medVarselet && x.mot ? ` i ${brevref(x.mot)}` : ''} ${FEILET_VED_VARSELET[x.omtale?.mener ?? 'for_sent']}`;
-    if (!kravposter) {
-      const ordene =
-        NEVNER_VARSELET.has(x.hjemmel) ||
-        (x.hjemmel !== '33.6.2' && x.omtale?.mener && x.omtale?.mener !== 'for_sent')
-          ? varselet
-          : innsigelsesordene(x.hjemmel, { mener: x.omtale?.mener });
-      return { foer: `${du} ${ordene}.`, kravposter, etter: '' };
+  /** Bare det som er meddelt, med den daværende kravposten (VS-U178, MM-U60 punkt 7). */
+  tidligereSvar: ({
+    standpunkt: s,
+    brev,
+    dato,
+    postnavn,
+    poster,
+    utenInnsigelse,
+  }: SvarISkjemaet) => {
+    const i = `i ${brevrefMedDatoen(brev, dato)}`;
+    const post =
+      postnavn ?? (s.hjemmel === '34.1.2' && poster.length ? opplistet([...poster]) : undefined);
+    if (s.art === 'ikke_svar')
+      return `Du har gjort gjeldende ${i} at begrunnelsen ikke er et svar etter punkt 33.6.2 annet ledd.`;
+    if (s.iTide) {
+      const mot =
+        s.art === 'spesifisering'
+          ? 'at kravet ble spesifisert for sent'
+          : s.hjemmel === '33.6.2'
+            ? 'svaret på forespørselen'
+            : `varselet${post ? ` for ${post}` : ''}`;
+      return `Du hadde ingen innsigelse mot ${mot} ${i}.`;
     }
-    return x.hjemmel === '34.4' && (!x.omtale?.mener || x.omtale?.mener === 'for_sent')
-      ? { foer: `${du} ${IKKE_VARSLET.foer} med`, kravposter, etter: ` ${IKKE_VARSLET.etter}.` }
-      : { foer: `${du} ${varselet} for`, kravposter, etter: '.' };
+    const ordene = innsigelsesordene(s.hjemmel, {
+      post,
+      mener: s.art === 'rettidighet' ? s.mener : undefined,
+    });
+    const resten = utenInnsigelse.length
+      ? ` Du hadde ingen innsigelse mot varselet for ${opplistet([...utenInnsigelse])}.`
+      : '';
+    return `Du har gjort gjeldende ${i} at ${ordene}.${resten}`;
   },
-  /** Hvorfor innsigelsen ikke er fylt ut. */
-  innsigelsenGjaldt: ({
-    utfall,
-    hjemmel,
-    annetVarsel,
-    kravpost,
-    annenKravpost,
-  }: Innsigelsesvisning) => {
-    if (utfall === 'staar') return '';
-    if (hjemmel === '33.6.1') return 'Innsigelsen gjaldt et tidligere krav.';
-    if (hjemmel === '33.6.2') return 'Innsigelsen gjaldt svaret på en tidligere forespørsel.';
-    return annetVarsel && !annenKravpost
-      ? 'Innsigelsen gjaldt et annet varsel.'
-      : `Innsigelsen gjelder ikke ${kravpost ?? 'dette varselet'}.`;
+  omVarselbrev: (brev: readonly Brevref[]) => {
+    const kilder = [...new Set(brev.map((b) => brevref(b)))];
+    return `${brev.length === 1 ? 'Varselet' : 'Varslene'} står i ${opplistet(kilder)}.`;
   },
-  girOppInnsigelsen: 'Du gir opp innsigelsen.',
-  // VS-U77 punkt 8 og 30: «i tide» står mot senere kravversjoner.
-  varseletITideFoer: (b: Brevref) => `Du hadde ingen innsigelse mot varselet i ${brevref(b)}.`,
-  /** Når det samme brevet har en innsigelse mot varselet for en annen kravpost. */
-  ingenInnsigelseFor: (post: string, b: Brevref) =>
-    `Du hadde ingen innsigelse mot varselet for ${post} i ${brevref(b)}.`,
   justeringSpoersmaal: 'Justeringen av enhetsprisene (punkt 34.3.2)',
   // Spørsmålet i et punkt med egen overskrift, i svaret på varselet som står alene.
   justeringSpoersmaalKort: 'Godtar du justeringen av enhetsprisene?',

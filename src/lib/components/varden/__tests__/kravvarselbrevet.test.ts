@@ -8,7 +8,6 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/sv
 import { opprettet, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
-import { innsigelseneISkjemaet } from '../innsigelser';
 import { toEnhetsprisvarsler, postene } from '#kjerne/tester/omleggingsforloep.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
@@ -427,7 +426,7 @@ describe('byggherrens svar på et varsel for seg', () => {
       expect(lest.mener ?? 'for_sent').toBe(mener);
     });
 
-    it('«Ingen innsigelse» frafaller innsigelsen byggherren har hatt (punkt 12)', async () => {
+    it('«Ingen innsigelse» sendes som eget standpunkt etter en tidligere innsigelse (VS-U178)', async () => {
       const v = varslet(svikt, varselEtter(hjemmel));
       const id = utledJournal(v, KJERNE).journal.flatMap((d) =>
         d.art === 'dokument' ? d.dokument.utsagn.filter((x) => x.art === 'varsel') : []
@@ -610,19 +609,16 @@ describe('byggherrens standpunkt til varselet etter punkt 34.4 (VS-U146 punkt 12
       iTide,
       ...(mener ? { mener } : {}),
     }) as const;
-  const linjene = (x: ReturnType<typeof s>, haddeInnsigelse = false) => {
-    const ved = haddeInnsigelse
-      ? innsigelseneISkjemaet(utledJournal(besvart(journal, false), KJERNE), 'vederlag')
-      : [];
-    return leselinjene([{ standpunkt: x }], post, () => '', ved);
-  };
+  const linjene = (x: ReturnType<typeof s>) => leselinjene([{ standpunkt: x }], post, () => '');
 
-  it('«Ingen innsigelse» sier ikke at en innsigelse er gitt opp når byggherren ikke har hatt en', () => {
+  it('«Ingen innsigelse» vises uten påstand om frafall (VS-U178)', () => {
     expect(standpunkttekst(s(true), true).replace(/\s+/g, ' ')).toBe(
       'Du har ingen innsigelse mot varselet etter punkt 34.4'
     );
     expect(linjene(s(true)).join()).not.toContain('Gir opp');
-    expect(linjene(s(true), true).join()).toContain('Gir opp');
+    expect(linjene(s(true)).join().replace(/\s+/g, ' ')).toBe(
+      'Ingen innsigelse mot varselet etter punkt 34.4'
+    );
   });
 
   it('«Varselet mangler» står som at varselet mangler', () => {

@@ -289,7 +289,7 @@ describe('vilkåret når innsigelsen gjelder én kravpost', () => {
         k.liste.standpunkter
           .filter((l) => l.standpunkt.art === 'rettidighet')
           .map((l) => l.vilkaar?.vilkaar)
-      ).toEqual([vilkaar]);
+      ).toEqual(iTide ? [] : [vilkaar]);
     }
   );
 

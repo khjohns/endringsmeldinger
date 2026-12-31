@@ -37,8 +37,7 @@ export function vederlagetIAksepten(
     const navn = post.betegnelse;
     const rest = svar.ledd[0]!.oppgjoer?.staar_igjen;
     const innsigelser = innsigelseneIGodtakelsen(svaret, svar, post).map(
-      ({ hjemmel, mener, kilder }) =>
-        STILLING.omfatterPost(navn, hjemmel, mener, kilder, svaret.dokument)
+      ({ hjemmel, mener, kilder }) => STILLING.omfatterPost(navn, hjemmel, mener, kilder)
     );
     return [
       ...innsigelser,

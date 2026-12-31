@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
-import { tidligereInnsigelser } from '../innsigelser.ts';
+import { tidligereSvar, harHattInnsigelse } from '#kjerne/utledning/visning.ts';
 import { varseletFoerKravet, varselvalgetForKravposten } from '#lib/kjernesak/vederlagskrav.ts';
 import { PAABEROPELSE, sak, vederlagskrav, vederlagssvar } from '#kjerne/tester/brevsak.ts';
 
@@ -92,7 +92,7 @@ describe('varslene for en kravpost som hadde oppgjørsformen før (VS-U146 punkt
 });
 
 it.each([false, true])(
-  'skjemaet viser innsigelsen mot C for P1 og for den nye kravposten P2 (P1 beholder C: %s, VS-U146 punkt 11–13)',
+  'innsigelsen mot C gjaldt P1, og krever et valg også for P2 (P1 beholder C: %s, VS-U178)',
   (beholderC) => {
     const s = sak();
     s.send('TE', PAABEROPELSE);
@@ -116,20 +116,15 @@ it.each([false, true])(
       vederlagskrav([{ id, ...(beholderC ? p1 : post('Graving', a.id)) }, post('Spunting', c.id)])
     );
     const u = s.u();
-    const [, p2] = kravposterI(u.spor.vederlag.gjeldendeKrav!);
-    const vist = tidligereInnsigelser(u, 'vederlag').map((x) => [x.gjelder, x.varsel, x.utfall]);
-    expect(vist).toEqual(
-      beholderC
-        ? [
-            [id, c.id, 'staar'],
-            [p2!.id, c.id, 'vises'],
-          ]
-        : [
-            [id, a.id, 'vises'],
-            [p2!.id, c.id, 'vises'],
-          ]
-    );
-    for (const x of tidligereInnsigelser(u, 'vederlag'))
-      expect([x.dokument, x.kravposter]).toEqual([brev.event_id, ['P1 Graving']]);
+    const meddelte = tidligereSvar(u);
+    expect(meddelte).toMatchObject([
+      {
+        dokument: brev.event_id,
+        standpunkt: { gjelder: id, hjemmel: '34.4', iTide: false },
+        varsler: [{ post: id, varsel: c.id }],
+      },
+    ]);
+    expect(harHattInnsigelse(meddelte, '34.4')).toBe(true);
+    expect(harHattInnsigelse(meddelte, '34.3.3')).toBe(false);
   }
 );

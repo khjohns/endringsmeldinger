@@ -7,7 +7,7 @@ import { KJERNE } from '#kjerne/versjon.ts';
 import { regnUtSvar } from '#kjerne/frosset/utregning.ts';
 import { PAABEROPELSE, sak, svar } from '#kjerne/tester/brevsak.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
-import { tidligereInnsigelser } from '#lib/kjernesak/innsigelser.ts';
+import { svarISkjemaet } from '../innsigelser';
 import { varselvalgetForKravposten } from '#lib/kjernesak/vederlagskrav.ts';
 import {
   DETTE_KRAVET,
@@ -172,18 +172,20 @@ describe('vederlagskravet sendes på nytt fra skjemaet etter et trekk', () => {
       const { s, send, ider, nytt } = medInnsigelsen();
       send([{ id: ider[0], navn: 'Graving og bortkjøring', varsel: nytt.id }]);
       send([{ id: ider[0], navn: 'Graving, rettet', varsel: nytt.id }]);
-      expect(tidligereInnsigelser(s.u(), 'vederlag')).toMatchObject([
-        { utfall: 'vises', kravposter: ['P1 Graving'], annetVarsel: nytt.dokument },
+      expect(svarISkjemaet(s.u())).toMatchObject([
+        { postnavn: 'P1 Graving', standpunkt: { gjelder: ider[0], iTide: false, hjemmel: '34.4' } },
       ]);
     });
 
     it('vises for en ny kravpost etter et trekk, med navnet på den den gjaldt', () => {
       const { s, send, nytt } = medInnsigelsen();
       s.send('TE', TREKKET);
-      expect(tidligereInnsigelser(s.u(), 'vederlag'), 'uten et krav').toEqual([]);
+      expect(svarISkjemaet(s.u()), 'historikken bevares uten krav').toMatchObject([
+        { postnavn: 'P1 Graving' },
+      ]);
       send([{ navn: 'Rør', varsel: nytt.id }]);
-      expect(tidligereInnsigelser(s.u(), 'vederlag')).toMatchObject([
-        { utfall: 'vises', kravpost: 'P2', kravposter: ['P1 Graving'] },
+      expect(svarISkjemaet(s.u())).toMatchObject([
+        { postnavn: 'P1 Graving', standpunkt: { hjemmel: '34.4', iTide: false } },
       ]);
     });
 
@@ -193,9 +195,14 @@ describe('vederlagskravet sendes på nytt fra skjemaet etter et trekk', () => {
         { id: ider[0], navn: 'Graving' },
         { id: ider[1], navn: 'Spunting', varsel: nytt.id },
       ]);
-      const vist = tidligereInnsigelser(s.u(), 'vederlag');
-      expect(vist.map((x) => [x.kravpost, x.utfall])).toContainEqual(['P2', 'vises']);
-      expect(vist.every((x) => x.utfall === 'vises')).toBe(true);
+      const vist = svarISkjemaet(s.u());
+      expect(vist.map((x) => [x.postnavn, x.standpunkt.gjelder])).toEqual([
+        ['P1 Graving', ider[0]],
+        ['P2 Spunting', ider[1]],
+      ]);
+      expect(vist).toMatchObject(
+        ider.map(() => ({ standpunkt: { hjemmel: '34.4', iTide: false } }))
+      );
     });
   });
 });

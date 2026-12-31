@@ -159,7 +159,7 @@ it('varselet etter punkt 34.1.3 gjelder bare den bestemmelsen, også når det er
   });
 });
 
-it('panelet sier at svaret uten innsigelsen gir den opp (#3454, VS-U146 punkt 12)', async () => {
+it('panelet viser det nye standpunktet uten innsigelse (#3454, VS-U178)', async () => {
   const journal = medVarselOmVederlaget('34.1.3');
   await svarskjemaet(
     skrevet(journal, 'BH', {
@@ -178,9 +178,7 @@ it('panelet sier at svaret uten innsigelsen gir den opp (#3454, VS-U146 punkt 12
   const panelet = screen.getByRole('region', { name: 'Punktene i brevet' });
   expect(panelet).not.toHaveTextContent('Du gir opp innsigelsen');
   await radio('Ingen innsigelse');
-  expect(panelet).toHaveTextContent(
-    /Du gir opp innsigelsen i brev \d+ om at varselet etter punkt 34.1.3 kom for sent/
-  );
+  expect(panelet).toHaveTextContent(/Du har ingen innsigelse mot varselet etter punkt 34.1.3/);
 });
 
 describe('informasjonsflaten i svaret på varselet mens forholdet er ubesvart (GR-U47, U-9 i BF-08)', () => {
@@ -408,7 +406,7 @@ describe('svaret på varselet etter punkt 34.4 som står alene (VS-U146 punkt 16
     expect(svaret(sendt[0]!).svar).toMatchObject([{ vurderinger: { varslet_i_tide: false } }]);
   });
 
-  it('et nytt svar erstatter det forrige, viser innsigelsen og gir den opp når byggherren svarer uten den (VS-U146 punkt 12 og 16)', async () => {
+  it('et nytt svar uten innsigelse erstatter det forrige, som fremdeles vises (VS-U178)', async () => {
     const varslet = medVarsel('34.4');
     const varsel = varselI(varslet);
     const journal = skrevet(varslet, 'BH', {
@@ -817,7 +815,7 @@ describe('svaret på et varsel lagt til mellom to krav (VS-U65, F-8 i BF-14)', (
 });
 
 describe('svarene fra forrige brev bruker ordene brevet brukte om varselet (MM-U50, VS-U65)', () => {
-  it('TK-57: kortet viser at P2 har ingen innsigelse mot A og gir opp C etter et nytt fritt varsel (VS-U146 punkt 12–13 og 16)', async () => {
+  it('TK-57: kortet viser P2 uten innsigelse etter et nytt fritt varsel (VS-U178)', async () => {
     const s = paaberopt();
     const hjemmel = '34.4';
     const [a] = varsle(s, hjemmel, 'Graving');
@@ -852,10 +850,11 @@ describe('svarene fra forrige brev bruker ordene brevet brukte om varselet (MM-U
     const kortet = screen.getByRole('region', { name: /^Svarene på kravet i brev/ });
     const p2 = within(kortet).getByText('P2').closest('li')!;
     expect(p2).not.toHaveTextContent('gjelder ikke P2');
-    expect(p2).toHaveTextContent(/gir opp innsigelsen i brev 5 .*Sprenging/i);
+    expect(p2).toHaveTextContent('Ingen innsigelse mot varselet etter punkt 34.4');
+    expect(p2).not.toHaveTextContent(/gir opp|kom i tide/i);
   });
 
-  it('et nytt svar som ga opp innsigelsen etter punkt 34.3.3, står som «Gir opp innsigelsen»', async () => {
+  it('et nytt svar uten innsigelse etter punkt 34.3.3 står som «Ingen innsigelse»', async () => {
     const post = { post: 'P1', godtar_justering: true };
     const steg: Handling[] = [
       {
@@ -894,7 +893,7 @@ describe('svarene fra forrige brev bruker ordene brevet brukte om varselet (MM-U
     await svarskjemaet(await k.bane.journal());
     const svarene = screen.getByRole('region', { name: /^Svarene på kravet i brev/ });
     expect(
-      within(svarene).getByText(/^Gir opp innsigelsen om at varselet etter punkt.34\.3\.3/)
+      within(svarene).getByText(/^Ingen innsigelse mot varselet etter punkt.34\.3\.3/)
     ).toBeInTheDocument();
   });
 });
@@ -948,7 +947,7 @@ describe('svaret på varselet etter punkt 34.1.2 eller 34.1.3 som står alene (V
     expect(svaret(sendt[0]!).svar).toMatchObject([{ vurderinger: { varslet_i_tide: false } }]);
   });
 
-  it('et nytt svar på varselet etter punkt 34.1.2 må si om innsigelsen står, og gir den opp uten den (VS-U146 punkt 12)', async () => {
+  it('et nytt svar på varselet etter punkt 34.1.2 må ha eget standpunkt (VS-U178)', async () => {
     const journal = medVarselOmVederlaget('34.1.2');
     const varselet = varselI(journal);
     const besvart = skrevet(journal, 'BH', {
@@ -971,9 +970,7 @@ describe('svaret på varselet etter punkt 34.1.2 eller 34.1.3 som står alene (V
     expect(sendt).toHaveLength(0);
     expect(screen.getByRole('link', { name: MANGLER })).toBeInTheDocument();
     await radio('Ingen innsigelse');
-    expect(
-      screen.getByText('Du gir opp innsigelsen. Den er frafalt når svaret er sendt.')
-    ).toBeInTheDocument();
+    expect(screen.queryByText(/Du gir opp innsigelsen/)).toBeNull();
     await seBrevet();
     expect(svaret(sendt[0]!)).toMatchObject({
       type: 'revisjon',
@@ -1009,13 +1006,11 @@ describe('svaret på varselet om fristforlengelse etter punkt 33.4 som står ale
       mener: 'mangler',
       valg: 'Varselet mangler',
       innsigelse: 'varselet mangler.',
-      frafall: 'varselet mangler.',
     },
     {
       mener: 'for_sent_og_mangler',
       valg: 'Varselet mangler, og kom uansett for sent',
       innsigelse: `varselet mangler, og at ${varseletIBrev2} uansett kom for sent.`,
-      frafall: `varselet mangler, eller at ${varseletIBrev2} kom for sent.`,
     },
   ] as const;
 
@@ -1045,8 +1040,8 @@ describe('svaret på varselet om fristforlengelse etter punkt 33.4 som står ale
   );
 
   it.each(innsigelser)(
-    'BF-50: det nye svaret gir opp hele innsigelsen «$valg» fra brev 3 (VS-U146 punkt 12, 14 og 16)',
-    async ({ mener, frafall }) => {
+    'BF-50: et nytt svar uten innsigelse etter «$valg» i brev 3 (VS-U178)',
+    async ({ mener }) => {
       const journal = medFristvarsel();
       const gjelder = fristvarselI(journal);
       const besvart = skrevet(journal, 'BH', {
@@ -1074,10 +1069,8 @@ describe('svaret på varselet om fristforlengelse etter punkt 33.4 som står ale
         svar: { spor: 'frist', gjelder, vurderinger: { varslet_i_tide: true } },
       });
       const tekst = brevteksten(sendt[0]!).replace(/\s+/g, ' ');
-      expect(tekst).toContain(
-        'Byggherren gir opp innsigelsen i brev 3 av 16. oktober 2026 og gjør ikke gjeldende at ' +
-          frafall
-      );
+      expect(tekst).toContain('Byggherren har ingen innsigelse mot varselet.');
+      expect(tekst).not.toMatch(/gir opp|brev 3 av|kom i tide|mangler/);
       expect(tekst).not.toContain(tapt);
     }
   );
@@ -1318,7 +1311,7 @@ describe('svaret på varselet om fristforlengelse etter punkt 33.4 som står ale
       ['33.6.1', spesifiseringen, 'Spesifisert for sent'],
       ['33.6.2', foresporselssvaret, 'Svarte for sent'],
     ])(
-      'BF-50: eget svar og frafall etter punkt %s når tre varsler står i samme trukne krav (VS-U146 punkt 12 og 16)',
+      'BF-50: eget svar uten innsigelse etter punkt %s når tre varsler står i samme trukne krav (VS-U178)',
       async (hjemmel, navn, standpunkt) => {
         const { journal, gjelder, valg } = medSvarPaaForesporselen(true);
         const trukket = skrevet(journal, 'TE', { type: 'trekk', spor: 'frist' });
@@ -1351,7 +1344,8 @@ describe('svaret på varselet om fristforlengelse etter punkt 33.4 som står ale
         await radio('Ingen innsigelse');
         await seBrevet();
         const nytt = await screen.findByTestId('laast-tekst');
-        expect(nytt).toHaveTextContent('gir opp innsigelsen i brev 5');
+        expect(nytt).toHaveTextContent('Byggherren har ingen innsigelse');
+        expect(nytt).not.toHaveTextContent(/gir opp|kom i tide/);
         expect(nytt).toHaveTextContent(hjemmel);
         for (const annet of ['33.4', '33.6.1', '33.6.2'].filter((h) => h !== hjemmel))
           expect(nytt).not.toHaveTextContent(annet);
@@ -1463,7 +1457,7 @@ describe('svaret på varselet om fristforlengelse etter punkt 33.4 som står ale
     expect(screen.getByRole('link', { name: INGENTING })).toBeInTheDocument();
   });
 
-  it('et nytt svar erstatter det forrige, viser innsigelsen og gir den opp når byggherren svarer uten den (VS-U146 punkt 12 og 16)', async () => {
+  it('et nytt svar uten innsigelse erstatter det forrige, som fremdeles vises (VS-U178)', async () => {
     const journal = medFristvarsel();
     const varselet = fristvarselI(journal);
     const besvart = skrevet(journal, 'BH', {
@@ -1492,7 +1486,7 @@ describe('svaret på varselet om fristforlengelse etter punkt 33.4 som står ale
     });
   });
 
-  it('en innsigelse som også står i et nytt svar, står med brevet den først ble gjort gjeldende i (VS-U146 punkt 13, `rettidighetIVarselet`, Gemini-reviewet)', async () => {
+  it('gjentas samme innsigelse, viser skjemaet begge meddelte svar (VS-U178)', async () => {
     const journal = medFristvarsel();
     const varselet = fristvarselI(journal);
     const svaret = {
@@ -1514,7 +1508,12 @@ describe('svaret på varselet om fristforlengelse etter punkt 33.4 som står ale
       screen.getByText(/^Du har gjort gjeldende i brev 3 av .+ at varselet kom for sent\./)
     ).toBeInTheDocument();
     await radio('Ingen innsigelse');
-    expect(screen.getAllByText(/gir opp innsigelsen i brev 3 /).length).toBeGreaterThan(0);
+    expect(
+      screen.getByText(/^Du har gjort gjeldende i brev 4 av .+ at varselet kom for sent\./)
+    ).toBeVisible();
+    const panelet = screen.getByRole('region', { name: 'Punktene i brevet' });
+    expect(panelet).toHaveTextContent(/ingen innsigelse/i);
+    expect(panelet).not.toHaveTextContent(/gir opp|brev 3|brev 4/);
   });
 
   it('tidslinja kaller svaret bare på varselet «Svar på varselet om fristforlengelse», ikke svaret på kravet (VS-U146 punkt 16, #2481)', () => {

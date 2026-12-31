@@ -127,7 +127,7 @@ const standpunktrad = haerdet(
       case 'spesifisering':
         return {
           tema: `Spesifiseringen av kravet (${hjemmelsmerke(s.hjemmel)})`,
-          standpunkt: s.iTide ? 'I tide' : 'For sent',
+          standpunkt: s.iTide ? 'Ingen innsigelse' : 'For sent',
         };
       case 'ikke_svar':
         return {

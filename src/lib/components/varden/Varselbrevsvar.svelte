@@ -17,7 +17,7 @@
   import Spoersmaal from './Spoersmaal.svelte';
   import Svarskjema from './Svarskjema.svelte';
   import Tekstomraade from './Tekstomraade.svelte';
-  import { innsigelseneISkjemaet, innsigelseneVed, oppgivelsen } from './innsigelser';
+  import { svarISkjemaet, svarEtter } from './innsigelser';
   import Knapperad from './Knapperad.svelte';
   import Varselspoersmaal from './Varselspoersmaal.svelte';
   import {
@@ -161,8 +161,7 @@
   const navnet = (v: VarseletAlene, navn = VARSELSVARET.punktet(v.hjemmel)) =>
     `${navn}${v.arbeid ? `: ${v.arbeid}` : ''}`;
 
-  const innsigelseneFor = (v: VarseletAlene) =>
-    innsigelseneISkjemaet(u, svarsporet(v.hjemmel), v.id);
+  const tidligere = $derived(svarISkjemaet(u));
 
   /** Linjene i svaret på varselet `v`, med punktet i panelet: varselet eller justeringen. */
   const linjerFor = (v: VarseletAlene) =>
@@ -178,7 +177,7 @@
       const s = l.standpunkt;
       return {
         punkt: s.art === 'justering' ? `${v.id}-justering` : v.id,
-        tekst: oppgivelsen(s, innsigelseneFor(v)) ?? standpunkttekst(s, true),
+        tekst: standpunkttekst(s, true),
         vilkaar: l.vilkaar,
         heller: l.heller,
       };
@@ -332,7 +331,6 @@
     {#each varslene as v (v.id)}
       {@const id = `${uid}-${v.id}`}
       {@const x = varselvalget(valg, v.id)}
-      {@const innsigelsene = innsigelseneFor(v)}
       {@const varseletGjelderHvis = gjelderHvis(v, 'rettidighet')}
       {@const justeringenGjelderHvis = gjelderHvis(v, 'justering')}
       {#snippet vilkaaret(i: Innsigelsen)}
@@ -392,7 +390,7 @@
           valgfri={valgfriI(v, 'varslet_i_tide')}
           valgfriHjelp={null}
           aapen
-          innsigelsene={innsigelseneVed(innsigelsene, v.hjemmel, v.id)}
+          tidligere={svarEtter(tidligere, v.hjemmel)}
           feil={feil(`${id}-varsel`)}
           overskrift={`${id}-sp`}
           beskrevetAv={varseletGjelderHvis.length ? `${id}-varsel-forutsetninger` : undefined}

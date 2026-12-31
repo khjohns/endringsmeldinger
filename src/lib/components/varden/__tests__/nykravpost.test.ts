@@ -187,7 +187,7 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     });
   });
 
-  it('med svaret «Ingen innsigelse» sier ikke brevet noe om innsigelsen for P2 (VS-U146 punkt 15 og 16)', async () => {
+  it('«Ingen innsigelse» meddeles uttrykkelig for P2 (VS-U178)', async () => {
     const { s } = medNyKravpost(hjemmel);
     const { sendt } = await svarskjemaet(s, hjemmel);
     await svarPaaVarselet(hjemmel, INGEN);
@@ -202,8 +202,8 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     s.send('BH', sendt[0]!.kommando as Parameters<Sak['send']>[1]);
     expect(s.u().forstaatt).toBe(true);
     const brevet = brevteksten(s);
-    expect(brevet).toMatch(/jf\. innsigelsen i brev 4/);
-    expect(brevet.slice(brevet.lastIndexOf('P2'))).not.toMatch(/varselet|innsigelse/);
+    expect(brevet).not.toMatch(/jf\. innsigelsen i brev 4|gir opp|kom i tide/);
+    expect(brevet.slice(brevet.lastIndexOf('P2'))).toMatch(/ingen innsigelse mot varselet/);
   });
 
   it.each(['TE', 'BH'] as const)(
@@ -212,7 +212,10 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
       const { s, svarer } = medNyKravpost(hjemmel);
       svarer('for sent', 'i tide');
       render(Vardensak, { kjernesak: await kjernesaken(s, part), spor: 'vederlag' });
-      await vi.waitFor(() => expect(document.body).toHaveTextContent(/jf\. innsigelsen i brev 4/));
+      await vi.waitFor(() =>
+        expect(document.body).toHaveTextContent(/ingen innsigelse mot varselet/i)
+      );
+      expect(document.body).not.toHaveTextContent(/jf\. innsigelsen i brev 4/);
       expect(document.body).not.toHaveTextContent('gjelder ikke P2');
       expect(document.body).not.toHaveTextContent(/gir opp innsigelsen/i);
     }
@@ -225,10 +228,9 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     await svarskjemaet(s, hjemmel);
     expect(valgte(hjemmel)).toEqual([]);
     expect(document.body).not.toHaveTextContent('Du hadde ingen innsigelse mot varselet i brev 6.');
-    if (hjemmel === '34.3.3')
-      expect(
-        screen.getByText('Du hadde ingen innsigelse mot varselet for P2 i brev 6.')
-      ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Du hadde ingen innsigelse mot varselet for P2 Arbeid 2 i brev 6 av/)
+    ).toBeInTheDocument();
   });
 
   it('et nytt svar på det samme kravet må si på nytt om byggherren har en innsigelse mot varselet for P1 og P2 (VS-U146 punkt 12)', async () => {
@@ -241,10 +243,9 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     await svarPaaVarselet(hjemmel, FOR_SENT);
     await aapne('P2');
     expect(valgte(hjemmel)).toEqual([]);
-    if (hjemmel === '34.3.3')
-      expect(spoersmaalet(hjemmel)).toHaveAccessibleDescription(
-        expect.stringContaining('Du hadde ingen innsigelse mot varselet for P2 i brev 6.')
-      );
+    expect(spoersmaalet(hjemmel)).toHaveAccessibleDescription(
+      /Du hadde ingen innsigelse mot varselet for P2 Arbeid 2 i brev 6 av/
+    );
     await seBrevet();
     expect(screen.queryByRole('region', { name: 'Sending' })).toBeNull();
     await svarPaaVarselet(hjemmel, INGEN);
@@ -255,12 +256,12 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     );
   });
 
-  it('et nytt svar som igjen er uten innsigelse mot varselet for P2, sier ikke noe om det i brevet (VS-U146 punkt 16)', () => {
+  it('et nytt svar som igjen er uten innsigelse mot varselet for P2, sier det i brevet (VS-U178)', () => {
     const { s, svarer, krav } = medNyKravpost(hjemmel);
     svarer('for sent', 'i tide');
     svarer('for sent', 'i tide');
     const brevet = brevteksten(s);
-    expect(brevet.slice(brevet.lastIndexOf('P2'))).not.toMatch(/varselet|innsigelse/);
+    expect(brevet.slice(brevet.lastIndexOf('P2'))).toMatch(/ingen innsigelse mot varselet/);
     krav(0);
     const u = s.u();
     render(VarslerOgDatoer, { u, alle: brevene(u), spor: 'vederlag' });
@@ -360,14 +361,11 @@ describe.each(HJEMLER)(
         expect(valgte(hjemmel)).toEqual([]);
         const beskrivelsene = gruppe.getAttribute('aria-describedby')!.split(' ');
         const innsigelsen = beskrivelsene.find((id) => id.endsWith('-foer'))!;
-        expect(tekst(document.getElementById(innsigelsen)!)).toMatch(
-          foerst === 'bare varselet'
-            ? /[a-z]\. Innsigelsen/
-            : /P\d [^.]+\. Innsigelsen|med P\d .+\. Innsigelsen/
-        );
-        expect(tekst(document.getElementById(innsigelsen)!)).toMatch(
-          /Innsigelsen gjaldt et annet varsel\.$/
-        );
+        const svarene = document.getElementById(innsigelsen)!.querySelectorAll('p');
+        expect(svarene).toHaveLength(foerst === 'bare varselet' ? 2 : 3);
+        expect(tekst(svarene[0]!)).toMatch(/Du har gjort gjeldende i brev 5 av/);
+        expect(tekst(svarene[1]!)).toMatch(/Du har gjort gjeldende i brev 7 av/);
+        expect(tekst(document.getElementById(innsigelsen)!)).toContain('P1 Arbeid 1');
       }
     );
 

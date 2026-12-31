@@ -23,7 +23,7 @@
     fristspoersmaalForPunkt,
   } from '#lib/kjernesak/fristsvar.ts';
   import type { Forutsetning } from '#kjerne/spor/frist/kommando.ts';
-  import { MENER_OM_VARSELET, type Standpunkt } from '#kjerne/typer.ts';
+  import { MENER_OM_VARSELET } from '#kjerne/typer.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import {
     sisteDatoopplysning,
@@ -41,13 +41,7 @@
   import Knapperad from './Knapperad.svelte';
   import Kortsvar from './Kortsvar.svelte';
   import TidligereInnsigelse from './TidligereInnsigelse.svelte';
-  import {
-    innsigelseneISkjemaet,
-    innsigelseneVed,
-    innsigelsespoersmaalet,
-    varselsvalget,
-  } from './innsigelser';
-  import { innsigelsenVedSpoersmaalet } from '#lib/kjernesak/innsigelser.ts';
+  import { svarISkjemaet, svarEtter, innsigelsespoersmaalet } from './innsigelser';
   import { fokuser } from './mangler';
   import Postliste from './Postliste.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
@@ -181,23 +175,25 @@
     { verdi: 'deler' as const, tekst: FRISTSVAR.noen },
     { verdi: 'avslaatt' as const, tekst: FRISTSVAR.ingen },
   ];
-  // En innsigelse mot én forespørsel skal ikke fylle ut svaret på en annen.
-  const tidligere = $derived(innsigelseneISkjemaet(u, 'frist'));
-  const innsigelsene = $derived(
-    tidligere.filter(
-      (i) => i.hjemmel !== '33.6.2' || !valgte.length || valgte.some((h) => h.element === i.gjelder)
-    )
-  );
+  const tidligere = $derived(svarISkjemaet(u));
+  const varslene = $derived({
+    '33.4': svarEtter(tidligere, '33.4'),
+    '33.6.2': svarEtter(tidligere, '33.6.2'),
+    '33.6.1': svarEtter(tidligere, '33.6.1'),
+  });
   $effect.pre(() => {
     // VS-U163 punkt 2 og 3. Ett svar gjelder alle varslene kravet viser til, uansett rekkefølge.
     // GFK-U51. De vurderes mot kunnskapsdatoen. Grunnen kan være endret i et eget svar.
-    const motVarselet = innsigelseneVed(innsigelsene, '33.4');
+    const grunnlag = varsleneForFristkravet(u, krav);
+    const ider = new Set(grunnlag.map((v) => v.id));
+    const motVarselet = varslene['33.4'].filter(
+      (x) =>
+        x.varsler.some((v) => ider.has(v.varselId ?? v.varsel)) || ider.has(x.standpunkt.gjelder)
+    );
     const grunnlaget = JSON.stringify([
-      varsleneForFristkravet(u, krav)
-        .map((v) => v.id + ' ' + v.henvisning.dato)
-        .sort(),
+      grunnlag.map((v) => v.id + ' ' + v.henvisning.dato).sort(),
       sisteDatoopplysning(u, 'klar_over_forholdet')?.dato,
-      innsigelsenVedSpoersmaalet(motVarselet)?.omtale?.mener,
+      null, // Behold nøkkelen i lagrede utkast uten tidligere svar.
     ]);
     foelgVarselspoersmaalet(valg, innsigelsespoersmaalet(grunnlaget, motVarselet), {
       varselITide: null,
@@ -207,22 +203,17 @@
       valg,
       innsigelsespoersmaalet(
         JSON.stringify([krav.id, relasjon?.gjelder, valgte]),
-        innsigelseneVed(innsigelsene, '33.6.2')
+        varslene['33.6.2']
       ),
       { foresporselITide: null, begrunnelseIkkeSvar: false, menerOmSvaret: undefined },
       'foresporselspoersmaal'
     );
     foelgVarselspoersmaalet(
       valg,
-      innsigelsespoersmaalet(krav.id, innsigelseneVed(innsigelsene, '33.6.1')),
+      innsigelsespoersmaalet(krav.id, varslene['33.6.1']),
       { spesifisertITide: null },
       'spesifiseringsspoersmaal'
     );
-  });
-  const varslene = $derived({
-    '33.4': varselsvalget(innsigelsene, '33.4', valg.varselITide),
-    '33.6.2': varselsvalget(innsigelsene, '33.6.2', valg.foresporselITide),
-    '33.6.1': varselsvalget(innsigelsene, '33.6.1', valg.spesifisertITide),
   });
   const varselITide = $derived(valg.varselITide);
   const menerOmVarselet = $derived(valg.menerOmVarselet);
@@ -364,12 +355,6 @@
   const fristen = (id: string) => frister.find((f) => f.id === id);
   // Standpunktene i svaret slik kjernen forhåndsviser det, med vilkårene i brevet.
   const nyeStandpunkter = $derived(nyttSvar ? standpunktene(nyttSvar, etter!) : []);
-  const oppgittI = (s: Standpunkt) =>
-    s.art === 'spesifisering'
-      ? varslene['33.6.1'].oppgivelse
-      : s.art === 'rettidighet' && (s.hjemmel === '33.4' || s.hjemmel === '33.6.2')
-        ? varslene[s.hjemmel].oppgivelse
-        : null;
   const rader = $derived(nyttSvar ? utregningIFristen(nyttSvar.utregning).frister : []);
   const raden = (id: string) => rader.find((r) => r.gjelder === id);
   const vedTap = (id: string) => valgfri(skjemaet, 'hvis_tapt', id);
@@ -417,8 +402,7 @@
         tekst:
           'grunn' in l
             ? grunntekst(l.grunn, true, l.brev)
-            : (oppgittI(l.standpunkt) ??
-              standpunkttekst(
+            : standpunkttekst(
                 l.standpunkt,
                 true,
                 f?.dager,
@@ -426,10 +410,10 @@
                 false,
                 f && raden(f.id)
               ) +
-                (l.standpunkt.art === 'spesifisering' && begrensningene.length
-                  ? FRISTSVAR.maatteForstaaPerFrist(begrensningene)
-                  : '') +
-                (f ? FRISTSVAR.tillegg(tilleggsopplysninger(f.id)) : '')),
+              (l.standpunkt.art === 'spesifisering' && begrensningene.length
+                ? FRISTSVAR.maatteForstaaPerFrist(begrensningene)
+                : '') +
+              (f ? FRISTSVAR.tillegg(tilleggsopplysninger(f.id)) : ''),
         vilkaar: f ? l.vilkaar?.filter((x) => x.art === 'grunn') : l.vilkaar,
         heller: l.heller,
       };
@@ -467,19 +451,21 @@
   const punktstatus = (punkt: string): string[] => {
     switch (punkt) {
       case '33.4':
-        if (varslene['33.4'].oppgivelse) return [varslene['33.4'].oppgivelse];
         return varselITide === null
           ? []
-          : [varselITide ? SKJEMA.komITide : SKJEMA.korteVarselsvar[menerOmVarselet ?? 'for_sent']];
+          : [
+              varselITide
+                ? SKJEMA.korteVarselsvar.ingen
+                : SKJEMA.korteVarselsvar[menerOmVarselet ?? 'for_sent'],
+            ];
       case '33.6.2':
-        if (varslene['33.6.2'].oppgivelse) return [varslene['33.6.2'].oppgivelse];
         return valg.begrunnelseIkkeSvar
           ? [FRISTSVAR.begrunnelseIkkeSvar]
           : foresporselITide === null
             ? []
             : [
                 foresporselITide
-                  ? FRISTSVAR.foresporselITide
+                  ? SKJEMA.korteVarselsvar.ingen
                   : menerOmSvaret === 'mangler'
                     ? FRISTSVAR.svarMangler
                     : menerOmSvaret === 'for_sent_og_mangler'
@@ -491,10 +477,9 @@
           ? []
           : [valg.hindret ? FRISTSVAR.hindret : FRISTSVAR.ikkeHindret];
       case 'spesifisering':
-        if (varslene['33.6.1'].oppgivelse) return [varslene['33.6.1'].oppgivelse];
         return spesifisertITide === null
           ? []
-          : [spesifisertITide ? FRISTSVAR.spesifisertITide : FRISTSVAR.spesifisertForSent];
+          : [spesifisertITide ? SKJEMA.korteVarselsvar.ingen : FRISTSVAR.spesifisertForSent];
       default: {
         const f = fristen(punkt);
         return f ? leselinje(f).map((l) => l.tekst) : [];
@@ -879,7 +864,7 @@
           beskrevetAv={grunnene.length ? `${uid}-varsel-forutsetninger` : undefined}
           valg={SVAR_OM_VARSELET}
           bind:verdi={valg.varselITide}
-          innsigelsene={varslene['33.4'].innsigelsene}
+          tidligere={varslene['33.4']}
           feil={feil(`${uid}-varsel`)}
         />
         {#if varselITide === false}
@@ -937,12 +922,11 @@
             : undefined}
           <TidligereInnsigelse
             id={`${uid}-foresporsel-standpunkt`}
-            innsigelsene={varslene['33.6.2'].innsigelsene}
-            svaret={varslene['33.6.2'].oppgivelse ? SKJEMA.girOppInnsigelsen : undefined}
+            tidligere={varslene['33.6.2']}
           />
           {@const beskrivelse =
             [
-              varslene['33.6.2'].innsigelsene.length ? `${uid}-foresporsel-standpunkt` : undefined,
+              varslene['33.6.2'].length ? `${uid}-foresporsel-standpunkt` : undefined,
               foresporselBeskrevetAv,
             ]
               .filter(Boolean)
@@ -1030,7 +1014,7 @@
               : undefined}
             valg={svarOmSpesifiseringen}
             bind:verdi={valg.spesifisertITide}
-            innsigelsene={varslene['33.6.1'].innsigelsene}
+            tidligere={varslene['33.6.1']}
             feil={feil(`${uid}-spesifisert`)}
           />
           <Subsidiaersetning

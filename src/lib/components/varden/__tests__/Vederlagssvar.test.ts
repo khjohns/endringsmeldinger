@@ -11,6 +11,8 @@ import { reaktiv } from './reaktiv.svelte.ts';
 import { svar, vederlagskrav } from '#kjerne/tester/brevsak.ts';
 import {
   paaberopt,
+  FAST,
+  FULLT,
   postene,
   REGNING,
   svarVederlag,
@@ -149,6 +151,28 @@ describe('varselet etter punkt 34.1.2 i byggherrens svar (#1842)', () => {
     expect(screen.queryByText('Svar på om du har en innsigelse mot varselet.')).toBeNull();
     expect(sendt).toHaveLength(1);
     expect(vurderingen(sendt)).not.toHaveProperty('hovedkrav_varslet_i_tide');
+  });
+
+  it('en tidligere innsigelse etter 34.1.2 krever et valg også ved endring (VS-U178)', async () => {
+    const s = paaberopt();
+    s.send('TE', vederlagskrav([FAST]));
+    svarVederlag(s, { P1: FULLT }, { hovedkrav_varslet_i_tide: false });
+    const sendt = await svarskjemaet(s.journal, s.u().spor.vederlag.gjeldendeSvar!.id);
+    const gruppe = spoersmaalet()!;
+    expect(gruppe).toHaveAccessibleDescription(/Du har gjort gjeldende i brev 3/);
+    for (const x of within(gruppe).getAllByRole('radio')) expect(x).not.toBeChecked();
+    await godkjennHele();
+    await seBrevet();
+    expect(sendt).toHaveLength(0);
+    expect(
+      screen.getByRole('link', { name: 'Svar på om du har en innsigelse mot varselet.' })
+    ).toBeInTheDocument();
+    await radio('Ingen innsigelse');
+    await seBrevet();
+    expect(sendt[0]!.kommando).toMatchObject({
+      type: 'revisjon',
+      svar: { vurderinger: { hovedkrav_varslet_i_tide: true } },
+    });
   });
 
   it('ved svikt spør skjemaet om varselet, og svaret står i kommandoen (OV-U15, kontrollsak)', async () => {
@@ -402,7 +426,7 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U146
       etterInnsigelsen(regning, { aksepterer: true, varslet_i_tide: false })
     );
     expect(tidligere()).toContain(
-      'Du har gjort gjeldende i brev 3 av 16. oktober 2026 at totalentreprenøren ikke varslet før arbeidet ble igangsatt.'
+      'Du har gjort gjeldende i brev 3 av 16. oktober 2026 at totalentreprenøren ikke varslet før arbeidet med P1 Pumping ble igangsatt.'
     );
     for (const x of valgene()) expect(x).not.toBeChecked();
     await radio(/^Regningsarbeid, krevd/);
@@ -413,18 +437,15 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U146
     expect(postvurderingen(sendt)).toMatchObject({ varslet_i_tide: false });
   });
 
-  it('etter punkt 34.4 kan byggherren gi opp innsigelsen med «Ingen innsigelse» (VS-U146 punkt 12)', async () => {
+  it('etter punkt 34.4 angir «Ingen innsigelse» det nye standpunktet (VS-U178)', async () => {
     const sendt = await svarskjemaet(
       etterInnsigelsen(regning, { aksepterer: true, varslet_i_tide: false })
     );
     await radio('Ingen innsigelse');
-    expect(screen.getByText(/^Du gir opp innsigelsen\./)).toBeInTheDocument();
+    expect(screen.queryByText(/^Du gir opp innsigelsen\./)).toBeNull();
     await radio(/^Regningsarbeid, krevd/);
-    // Innsigelsen i brev 3 er at totalentreprenøren ikke varslet før arbeidet ble igangsatt, og
-    // panelet bruker ordene som dekker begge deler (oppdragsgiver 24.11 i #2314, LV-U109).
-    expect(punktene()).toContain(
-      'Du gir opp innsigelsen i brev 3 om at totalentreprenøren ikke varslet før arbeidet ble igangsatt'
-    );
+    expect(punktene()).toMatch(/Du har ingen innsigelse mot varselet etter punkt.34\.4/);
+    expect(punktene()).not.toMatch(/gir opp|frafalt|kom i tide/);
     await seBrevet();
     expect(postvurderingen(sendt)).toMatchObject({ varslet_i_tide: true });
   });
@@ -436,7 +457,7 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U146
     expect(screen.queryByText(/^Du gir opp innsigelsen/)).toBeNull();
   });
 
-  it('en tidligere innsigelse om manglende varsel omtales riktig også når den gis opp (VS-U146 punkt 14)', async () => {
+  it('tidligere svar om manglende varsel skilles fra nytt standpunkt (VS-U178)', async () => {
     await svarskjemaet(
       etterInnsigelsen(justert, {
         aksepterer: true,
@@ -447,13 +468,13 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U146
     );
     await radio('Ingen innsigelse');
     await radio(/^Justerte enhetspriser, krevd/);
-    expect.soft(tidligere()).toContain('at varselet mangler.');
+    expect.soft(tidligere()).toContain('at varselet for P1 Pumping mangler.');
     expect(punktene().replaceAll('\u00a0', ' ')).toContain(
-      'Du gir opp innsigelsen i brev 3 om at varselet etter punkt 34.3.3 mangler'
+      'Du har ingen innsigelse mot varselet etter punkt 34.3.3'
     );
   });
 
-  it('etter punkt 34.3.3 står innsigelsen over spørsmålet, og «Ingen innsigelse» gir den opp (VS-U146 punkt 12)', async () => {
+  it('etter punkt 34.3.3 står det tidligere svaret over spørsmålet, og «Ingen innsigelse» vises i panelet (VS-U178)', async () => {
     const sendt = await svarskjemaet(
       etterInnsigelsen(justert, {
         aksepterer: true,
@@ -462,20 +483,18 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U146
       })
     );
     expect(tidligere()).toContain(
-      'Du har gjort gjeldende i brev 3 av 16. oktober 2026 at varselet kom for sent.'
+      'Du har gjort gjeldende i brev 3 av 16. oktober 2026 at varselet for P1 Pumping kom for sent.'
     );
     for (const x of valgene()) expect(x).not.toBeChecked();
     await radio('Ingen innsigelse');
     await radio(/^Justerte enhetspriser, krevd/);
-    expect(punktene()).toContain(
-      'Du gir opp innsigelsen i brev 3 om at varselet etter punkt\u00a034.3.3 kom for sent'
-    );
+    expect(punktene()).toContain('Du har ingen innsigelse mot varselet etter punkt\u00a034.3.3');
     expect(punktene()).not.toContain('kom i tide');
     await seBrevet();
     expect(postvurderingen(sendt)).toMatchObject({ varslet_i_tide: true });
   });
 
-  it('TK-57: P1 beholder innsigelsen mot A og gir opp den mot B i panelet (VS-U146 punkt 12–13)', async () => {
+  it('TK-57: panelet nevner bare A når innsigelsen er avgrenset til A (VS-U178)', async () => {
     const { s, a } = toEnhetsprisvarsler(false);
     svarVederlag(s, {
       P1: { aksepterer: true, godtar_justering: true, varslet_i_tide: false },
@@ -495,10 +514,10 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U146
     });
     expect(panelet).toHaveTextContent(/Du gjør gjeldende at varselet .*kom for sent .«Transport»/);
     expect(panelet).not.toHaveTextContent(/gir opp innsigelsen .*Transport/i);
-    expect(panelet).toHaveTextContent(/gir opp innsigelsen .*Bergkvalitet/i);
+    expect(panelet).not.toHaveTextContent(/Bergkvalitet|gir opp/i);
   });
 
-  it('etter punkt 34.3.3 etter «i tide» er ingenting valgt, med det tidligere standpunktet som hjelpetekst (VS-U146 punkt 12)', async () => {
+  it('etter punkt 34.3.3 er et internt valg uten innsigelse ikke meddelt i et svar på kravet (MM-U60 punkt 7)', async () => {
     await svarskjemaet(
       etterInnsigelsen(justert, {
         aksepterer: true,
@@ -506,9 +525,7 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U146
         godtar_justering: true,
       })
     );
-    expect(
-      screen.getByText(/Du hadde ingen innsigelse mot varselet i brev\s3\./)
-    ).toBeInTheDocument();
+    expect(screen.queryByText(/Du hadde ingen innsigelse mot varselet/)).toBeNull();
     expect(tidligere()).toBeUndefined();
     expect(valgene()).toHaveLength(4);
     for (const x of valgene()) expect(x).not.toBeChecked();
@@ -570,7 +587,7 @@ describe('innsigelsen mot varselet for en annen kravpost (VS-U146 punkt 12)', ()
   };
   const aapneP2 = () => fireEvent.click(screen.getByRole('button', { name: /^Svar på P2/ }));
 
-  it('TK-57: P2 har ingen innsigelse mot A og gir opp C i «Punktene i brevet» (VS-U146 punkt 12 og 16)', async () => {
+  it('TK-57: P2 har ingen innsigelse i «Punktene i brevet» (VS-U178)', async () => {
     const s = paaberopt();
     const hjemmel = '34.4';
     const [a] = varsle(s, hjemmel, 'Graving');
@@ -599,13 +616,15 @@ describe('innsigelsen mot varselet for en annen kravpost (VS-U146 punkt 12)', ()
 
     const panelet = screen.getByRole('region', { name: 'Punktene i brevet' });
     expect.soft(panelet).not.toHaveTextContent('gjelder ikke P2');
-    expect.soft(panelet).toHaveTextContent('Du gir opp innsigelsen i brev 5');
-    expect(omVarselet('P2').closest('li')).toHaveTextContent('Du gir opp innsigelsen.');
+    expect
+      .soft(panelet)
+      .toHaveTextContent('Du har ingen innsigelse mot varselet etter punkt 34.4 for P2');
+    expect(omVarselet('P2').closest('li')).not.toHaveTextContent('Du gir opp innsigelsen.');
   });
 
   it.each([
     ['34.4', 'totalentreprenøren ikke varslet før arbeidet med P1 Graving ble igangsatt'],
-    ['34.3.3', 'varselet kom for sent for P1 Graving'],
+    ['34.3.3', 'varselet for P1 Graving kom for sent'],
   ] as const)(
     'etter punkt %s spør skjemaet om en innsigelse for P2 uten forhåndsvalg, og viser innsigelsen for P1',
     async (hjemmel, ordene) => {

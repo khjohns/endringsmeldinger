@@ -286,10 +286,8 @@ describe('Kravet og svaret i fristen, lest av kjernen (BF-45)', () => {
       const u = await utledning(steg);
       const k = kravetOgSvaretIFristen(u, brevene(u))!;
       const punkter = k.felles.standpunkter;
-      expect(punkter.filter((p) => !p.vilkaar).map((p) => p.standpunkt.art)).toEqual([
-        'rettidighet',
-        'spesifisering',
-      ]);
+      // Ingen tidligere innsigelse. Varselet og spesifiseringen er ikke meddelt i brevet (MM-U60 punkt 7).
+      expect(punkter.map((p) => p.standpunkt.art)).toEqual(['hindring']);
       const hindringen = punkter.find((p) => p.standpunkt.art === 'hindring')!;
       expect(hindringen.vilkaar?.vilkaar).toEqual([
         expect.objectContaining({ art: 'grunn', grunn }),
@@ -297,6 +295,7 @@ describe('Kravet og svaret i fristen, lest av kjernen (BF-45)', () => {
       expect(k.felles.grunner.map((g) => g.grunn)).toEqual([grunn]);
       await vis(steg);
       const alle = within(screen.getByRole('region', { name: FRISTEN.forAlle }));
+      expect(alle.queryByText(/Ingen innsigelse|I tide/)).toBeNull();
       const linjen = alle.getByText('Lagt til grunn');
       expect(linjen.closest('dl')).toBeTruthy();
       expect(

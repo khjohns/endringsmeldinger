@@ -13,7 +13,7 @@ import {
 } from '#kjerne/tester/omleggingsforloep.ts';
 import { valgFraSvaret } from '../kommandoer';
 import { valgFraForholdssvaret } from '../forholdssvar';
-import { innsigelseneISkjemaet, varsleneSomVelgesPaaNytt } from '../innsigelser';
+import { svarISkjemaet, varsleneSomVelgesPaaNytt } from '../innsigelser';
 import { SKJEMA } from '../tekster';
 
 function vederlaget(s: Sak) {
@@ -76,7 +76,7 @@ it.each(['tillegg', 'dato', 'kravet'])(
   }
 );
 it.each(['34.1.3', '34.3.3'] as const)(
-  '%s må velges på nytt når B kommer i tillegg til A, den andre innsigelsen står',
+  '%s må velges på nytt når B kommer i tillegg til A, det andre valget beholdes',
   (hjemmel) => {
     const s = paaberopt();
     const a = dokument(s, hjemmel, '2026-10-01', 'Betong'),
@@ -114,7 +114,7 @@ it.each(['34.1.3', '34.3.3'] as const)(
   }
 );
 it.each(['mangler', 'for_sent'] as const)(
-  '34.3.3 viser siste standpunkt i riktig brev, %s',
+  '34.3.3 viser begge standpunktene i riktig brev, %s',
   (sist) => {
     const s = paaberopt();
     s.send('TE', vederlagskrav([justert('Betong')]));
@@ -127,12 +127,13 @@ it.each(['mangler', 'for_sent'] as const)(
           godtar_justering: true,
         },
       });
-    const x = innsigelseneISkjemaet(s.u(), 'vederlag')[0]!;
-    const tekst = SKJEMA.tidligereInnsigelse(x, false).foer.replaceAll('\u00a0', ' ');
-    expect(tekst).toMatch(
-      sist === 'mangler'
-        ? /brev 4 .*at varselet mangler\.$/
-        : /brev 4 .*at varselet kom for sent\.$/
+    const tekster = svarISkjemaet(s.u()).map((x) =>
+      SKJEMA.tidligereSvar(x).replaceAll('\u00a0', ' ')
     );
+    const forst = sist === 'mangler' ? 'kom for sent' : 'mangler';
+    const sistSagt = sist === 'mangler' ? 'mangler' : 'kom for sent';
+    expect(tekster).toHaveLength(2);
+    expect(tekster[0]).toMatch(new RegExp(`brev 3 .*at varselet for P1 Betong ${forst}`));
+    expect(tekster[1]).toMatch(new RegExp(`brev 4 .*at varselet for P1 Betong ${sistSagt}`));
   }
 );

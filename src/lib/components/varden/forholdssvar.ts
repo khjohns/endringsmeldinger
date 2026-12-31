@@ -22,7 +22,6 @@ import {
 import { svaretBlirEndringsordre } from '#kjerne/frosset/frysing.ts';
 import { MENER_OM_VARSELET, type Krav, type Svar } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import { innsigelseneFoerSvaret } from '#lib/kjernesak/forholdssvar.ts';
 import { definert, innsigelsenI, svarbrevet } from './kommandoer';
 import { FORHOLDSSVAR } from './tekster';
 
@@ -149,13 +148,7 @@ export function tilfellet(
 ): Forholdstilfelle {
   const varslingsplikt = gjelderVarslingsplikten(krav, regler);
   return forholdstilfellet(v.resultat, {
-    endringsordre: svaretBlirEndringsordre(
-      vurderingene(v),
-      kategori(krav),
-      regler,
-      innsigelseneFoerSvaret(u),
-      null
-    ),
+    endringsordre: svaretBlirEndringsordre(vurderingene(v), kategori(krav), regler, null),
     endringsordrenStaar: u.endringsordre !== null,
     varslingsplikt,
     risiko: harRisikoen(krav),
