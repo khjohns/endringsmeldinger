@@ -48,6 +48,10 @@
     font-size: 14px;
     color: var(--ink-3);
   }
+  /* Treffflatene til to utfellinger under hverandre skal ikke overlappe. */
+  .utfelling + :global(.utfelling) {
+    margin-top: var(--spacing-3);
+  }
   .ordet {
     position: relative;
     display: inline-flex;

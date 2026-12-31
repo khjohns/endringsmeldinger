@@ -219,6 +219,12 @@ describe('F6: tidligere svar om flere kravposter (§ 34.1.2)', () => {
       'Byggherren viser til innsigelsen i brev 8 mot kravet i brev 7.',
     ]);
   });
+
+  it('uten innsigelse nå sier avgrensningen at innsigelsen sto i det tidligere svaret', () => {
+    expect(henvisningssetningen(svarISkjemaet(f6().u())[1]!, false)).toMatch(
+      /^Byggherren viser til svaret i brev 5 av .+ på kravet i brev 3 for P2\. Innsigelsen i svaret gjaldt ikke P1\.$/
+    );
+  });
 });
 
 describe('begrunnelsen for innsigelsen etter punkt 34.1.3', () => {

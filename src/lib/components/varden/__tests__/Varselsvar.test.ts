@@ -1352,6 +1352,16 @@ describe('svaret på varselet om fristforlengelse etter punkt 33.4 som står ale
         });
         await visFristen(besvart);
         await fireEvent.click(knapp('Nytt svar på ' + navn));
+        // Alle tre svarene har kravets ID, og skjemaet sier hva hvert av dem gjaldt.
+        expect(historikklinjene()).toEqual([
+          expect.stringMatching(
+            hjemmel === '33.4'
+              ? /: For sent\. Varselet i brev \d\.$/
+              : hjemmel === '33.6.1'
+                ? /: For sent\. Spesifiseringen av kravet i brev \d\./
+                : /: For sent\. Svaret på forespørselen i brev \d\./
+          ),
+        ]);
         await radio('Ingen innsigelse');
         await seBrevet();
         const nytt = await screen.findByTestId('laast-tekst');

@@ -141,5 +141,9 @@ export function henvisningssetningen(x: SvarISkjemaet, innsigelseNaa: boolean): 
     `Byggherren viser til ${innsigelsen ? 'innsigelsen' : 'svaret'}${etter} i ` +
     `${brevrefMedDatoen(x.brev, x.dato)} ${innsigelsen ? 'mot' : 'på'} ${gjenstanden(x)}` +
     `${post ? ` for ${post}` : ''}.`;
-  return [setning, avgrensningen(x)].filter(Boolean).join(' ').replaceAll('\u00a0', ' ');
+  // Uten en innsigelse nå har setningen ikke nevnt noen, så avgrensningen må si hvor den sto.
+  const avgrenset = innsigelsen
+    ? avgrensningen(x)
+    : avgrensningen(x).replaceAll('Innsigelsen gjaldt', 'Innsigelsen i svaret gjaldt');
+  return [setning, avgrenset].filter(Boolean).join(' ').replaceAll('\u00a0', ' ');
 }

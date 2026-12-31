@@ -1,5 +1,9 @@
 import { OMTALEN } from '#kjerne/innganger/blankett.ts';
-import { innsigelsenIFristen, vilkaarForFriststandpunkt } from '#kjerne/spor/frist/format.ts';
+import {
+  innsigelsenIFristen,
+  svaretGjelderFristvarselet,
+  vilkaarForFriststandpunkt,
+} from '#kjerne/spor/frist/format.ts';
 import { posteneUtenFastBeloep } from '#kjerne/spor/vederlag/tekst.ts';
 import type { Innsigelsen } from './svarvilkaar';
 import { kravetOgSvaretIFristen, type Dagene, type KravetOgSvaretIFristen } from './fristoversikt';
@@ -866,10 +870,14 @@ export function svaretGjaldt(u: Utledning, { svar, standpunkt }: TidligereSvar):
   const krav = alleKravene(u, svar.spor).find((k) => k.id === svar.gjelder);
   const brev = brevMedElement(u, svar.gjelder);
   const flerePoster = krav?.spor === 'vederlag' && kravposterI(krav).length > 1;
+  // Et eget svar på et varsel i kravet har kravets ID (VS-U146 punkt 16).
+  const varselet =
+    (svar.spor === 'vederlag' && svaretGjelderEtVarsel(svar)) ||
+    (svar.spor === 'frist' && svaretGjelderFristvarselet(svar));
   const art =
     standpunkt.art === 'ikke_svar'
       ? 'begrunnelse'
-      : krav && !(svar.spor === 'vederlag' && svaretGjelderEtVarsel(svar))
+      : krav && !varselet
         ? svar.spor === 'forhold'
           ? 'paaberopelse'
           : 'krav'
