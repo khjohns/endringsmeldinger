@@ -1684,7 +1684,7 @@ dekker = ["M:S3436i"]
 [[regel]]
 id = "SR-144"
 regel = "En sak er åpen til den inngår i en endringsordre, eller totalentreprenøren har trukket påberopelsen eller godtatt avslaget på forholdet. En sak uten innhold, og en kjernen ikke forstår, regnes som åpen. Bare drift ser tallet."
-sted = ["server/kontraktsstatus.ts:sakenErAapen"]
+sted = ["kjerne/utledning/predikater.ts:sakenErAapen"]
 belegg = ["OV-U151", "VS-U146 punkt 20", "EO-U49 punkt 12", "DL-U20"]
 utfall = "med videre"
 grunn = "Alt prøvd: SV-72 (Står). Verken feilkode eller feilinnføring i denne delen."

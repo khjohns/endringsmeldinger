@@ -7,7 +7,7 @@
 -->
 <script lang="ts">
   import {
-    avsluttetAvTe,
+    sakenErAapen,
     type Kjernesakkontekst,
     slikDenVises,
   } from '#lib/kjernesak/kontekst.svelte.ts';
@@ -47,7 +47,7 @@
     const s = saken.spor.vederlag.gjeldendeSvar;
     return s ? (brevene(u).find((b) => b.id === s.dokument) ?? null) : null;
   });
-  const lukket = $derived(avsluttetAvTe(u));
+  const lukket = $derived(!sakenErAapen(u));
 
   // Dagens dato i Oslo, som datofeltet ikke kan gå forbi (U-6).
   const idag = dagensDato();

@@ -72,6 +72,7 @@ import {
   harVarsel,
   kraveneErAvgjort,
   avsluttetAvTe,
+  sakenErAapen,
   svarIkkeGodtatt,
   venterPaaSvar,
 } from './predikater.ts';
@@ -105,6 +106,7 @@ import {
 export {
   alleKravene,
   avsluttetAvTe,
+  sakenErAapen,
   beggeDelene,
   bortfalletISporet,
   falletVedEgetTrekk,
@@ -300,14 +302,14 @@ export function trekketISporet(u: Utledning, spor: Spor): Avslutning | null {
 /** Kravet i sporet, eller påberopelsen som bærer det, er trukket, og det er ikke sendt noe nytt. */
 export const erTrukket = (u: Utledning, spor: Spor): boolean => trekketISporet(u, spor) !== null;
 
-/** Om TE hadde avsluttet saken før dokumentet i journalen (MM-U50, GR-U27). */
-export function avsluttetAvTeFoer(
+/** Om saken var lukket før dokumentet i journalen (`sakenErAapen`, MM-U50, GR-U27). */
+export function varLukketFoer(
   u: Utledning,
   dokumentId: string,
   regler: Regelsett = GJELDENDE_REGLER
 ): boolean {
   const foer = sakenFoerBrevet(u, dokumentId, regler);
-  return foer !== null && avsluttetAvTe(foer);
+  return foer !== null && !sakenErAapen(foer);
 }
 
 /** Byggherrens svar i vederlaget i brevet `dokument`, også når det er falt bort. */
@@ -394,8 +396,7 @@ export const varseletStaar = (u: Utledning, spor: Kravspor): boolean =>
   u.spor[spor].gjeldendeKrav === null &&
   !kravetErTrukketForSeg(u, spor) &&
   harVarsel(u, spor) &&
-  !avsluttetAvTe(u) &&
-  u.inngaarIEndringsordre === null;
+  sakenErAapen(u);
 
 /** U-3 i BF-51 (OV-U3): TEs neste krav i sporet er det første, fordi sporet ikke har noe krav. */
 export const nesteKravErDetFoerste = (u: Utledning, spor: Kravspor): boolean =>

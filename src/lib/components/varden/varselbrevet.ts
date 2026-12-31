@@ -15,7 +15,7 @@ import type {
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
   alleKravene,
-  avsluttetAvTe,
+  sakenErAapen,
   varsleneEtterDato,
   varsleneISaken,
   varsleneSomKanVelges,
@@ -208,15 +208,11 @@ export function svaretOmDetGamleIKravet(
     : null;
 }
 
-/** Byggherren kan ikke svare på nytt: saken er avsluttet eller inngår i en endringsordre (VS-U146 punkt 20). */
-export const erLukket = (u: Utledning): boolean =>
-  avsluttetAvTe(u) || u.inngaarIEndringsordre !== null;
-
 export interface Varselendringen {
   /** Brevet med svaret. */
   svaret: string;
   gammelt: DetGamle;
-  /** Se `erLukket`. */
+  /** Byggherren kan ikke svare på nytt (`sakenErAapen`). */
   lukket: boolean;
   byttet: { fra: Varselref[]; til: Varselref[]; i: Brevref } | null;
   rettet: { datoer: { fra: string; til: string }[]; i: Brevref } | null;
@@ -242,7 +238,7 @@ export function varselendringen(u: Utledning): Varselendringen | null {
   return {
     svaret: svar.dokument,
     gammelt,
-    lukket: erLukket(u),
+    lukket: !sakenErAapen(u),
     byttet:
       gammelt !== 'datoen'
         ? {

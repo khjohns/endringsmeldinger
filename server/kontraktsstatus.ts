@@ -5,17 +5,8 @@
  * tilgangsloggen får hver endring.
  */
 import type { Part } from '../kjerne/typer.ts';
-import { avsluttetAvTe } from '../kjerne/utledning/predikater.ts';
-import type { Utledning } from '../kjerne/utledning/typer.ts';
 import { sql, utenKontekst, type Pool } from './datalag.ts';
 import { medNyttForsoekVedVranglaas } from './vranglaas.ts';
-
-/**
- * Saken er åpen: den inngår ikke i en endringsordre, og totalentreprenøren har ikke avsluttet den
- * (`avsluttetAvTe`, OV-U144). En sak kjernen ikke forstår, er åpen. Bare tallet drift ser, bygger på det.
- */
-export const sakenErAapen = (u: Utledning): boolean =>
-  !u.forstaatt || !(u.inngaarIEndringsordre !== null || avsluttetAvTe(u));
 
 /** Det drift ser før kontrakten gjøres inaktiv (DL-U20). Bare antall, ingen saksdata. */
 export interface Kontraktsstatus {

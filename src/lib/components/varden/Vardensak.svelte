@@ -7,6 +7,7 @@
 <script lang="ts">
   import {
     avsluttetAvTe,
+    sakenErAapen,
     erTrukket,
     IKKE_SENDT,
     type Kjernesakkontekst,
@@ -128,7 +129,7 @@
     type UtkastAv,
     type Utkastvalg,
   } from './utkastene';
-  import { erLukket, varselbrevtittel, varseletIBrevet } from './varselbrevet';
+  import { varselbrevtittel, varseletIBrevet } from './varselbrevet';
   import { utkastvedlegg } from './utkastvedlegg';
   import { kontraktFraProsjektet, type Kontrakt } from './kontrakt';
   import {
@@ -1569,7 +1570,7 @@
         kvittering: KORRIGERING.kvittering(
           (k.kommando.paalegg_mottatt ?? k.kommando.klar_over_forholdet) as string,
           k.kommando.paalegg_mottatt ? 'paalegg_mottatt' : 'klar_over_forholdet',
-          avsluttetAvTe(u)
+          !sakenErAapen(u)
         ),
         utkast: x.id,
       });
@@ -1594,7 +1595,7 @@
         henvisning: BREVKONTROLL.viserTil,
         kvittering: KUNNSKAPSDATO.kvittering(
           k.kommando.klar_over_utgiftene as string,
-          avsluttetAvTe(u)
+          !sakenErAapen(u)
         ),
         utkast: x.id,
       });
@@ -1682,7 +1683,7 @@
         tilbakeTil: VARSELRETTING.tilbakeTil,
         svarerPaa: varseletIBrevet(u, x.gjelder)!.paaberopelsen.brev as Brevet,
         henvisning: BREVKONTROLL.viserTil,
-        kvittering: VARSELRETTING.kvittering(x.valg.dato, erLukket(u)),
+        kvittering: VARSELRETTING.kvittering(x.valg.dato, !sakenErAapen(u)),
         utkast: x.id,
       });
     }}

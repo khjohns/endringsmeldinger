@@ -88,7 +88,7 @@ export { harVarselEllerKrav, iDokument, sporetTilPunktet } from '#kjerne/utledni
 /** Enigheten om et svar, for merknaden om det godtatte avslaget (VS-U146 punkt 20). */
 export { enighetenErBetinget, enighetenOm } from '#kjerne/utledning/visning.ts';
 /** Lukkingen nå og ved et sendt brev, for Varden (GR-U27, MM-U50). */
-export { avsluttetAvTe, avsluttetAvTeFoer } from '#kjerne/utledning/visning.ts';
+export { avsluttetAvTe, sakenErAapen, varLukketFoer } from '#kjerne/utledning/visning.ts';
 /** Kravet eller påberopelsen er trukket, og ikke noe nytt er sendt (GR-U25, OV-U144). */
 export { erTrukket, trekketISporet } from '#kjerne/utledning/visning.ts';
 /** Utledningen med det som er falt bort der visningen viser det (OV-U144). Handlingene leser ikke den. */

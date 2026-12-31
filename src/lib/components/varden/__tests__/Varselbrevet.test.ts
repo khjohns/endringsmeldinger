@@ -10,7 +10,8 @@ import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { varsleneSomKanVelges } from '#lib/kjernesak/kontekst.svelte.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
-import { erLukket, varselendringen } from '../varselbrevet';
+import { varselendringen } from '../varselbrevet';
+import { sakenErAapen } from '#kjerne/utledning/predikater.ts';
 import { ikkeSendtSomBrev } from '../dokumentlista';
 import { brevene } from '../lesing';
 import { medEposten, saken, tekst, visSaken } from './dokumentsak';
@@ -142,7 +143,7 @@ describe('totalentreprenøren bytter varselet (VS-U146 punkt 11)', () => {
       type: 'aksept',
       svar: utledet(journal).spor.forhold.sisteSvar!.id,
     });
-    expect(erLukket(utledet(skrevet(byttet, 'TE', etter.tilServeren[0]!)))).toBe(true);
+    expect(sakenErAapen(utledet(skrevet(byttet, 'TE', etter.tilServeren[0]!)))).toBe(false);
   });
 
   const byttetTilTo = () => {
@@ -383,8 +384,8 @@ describe('totalentreprenøren retter datoen for varselet (VS-U146 punkt 11 og 17
 
   it('sier ikke at byggherren svarer på nytt i en sak som inngår i en endringsordre (punkt 20)', () => {
     const u = utledet(besvart(paaEposten));
-    expect(erLukket(u)).toBe(false);
-    expect(erLukket({ ...u, inngaarIEndringsordre: { sak: 'EO-1' } as never })).toBe(true);
+    expect(sakenErAapen(u)).toBe(true);
+    expect(sakenErAapen({ ...u, inngaarIEndringsordre: { sak: 'EO-1' } as never })).toBe(false);
   });
 
   it('sier det ikke når totalentreprenøren byttet til varselet etter svaret', async () => {

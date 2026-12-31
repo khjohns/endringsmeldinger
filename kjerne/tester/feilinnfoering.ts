@@ -1754,7 +1754,7 @@ const MUTASJONER: Mutasjon[] = [
         'u.spor.frist.foresporsler.some((f) => venterPaaDagene(u, f))',
         "beggeDelene(u, 'frist').some((s) => s.foresporsler.some((f) => venterPaaDagene(u, f)))",
       ],
-      ['  !avsluttetAvTe(u) &&\n', ''],
+      ['  sakenErAapen(u) &&\n', '  u.inngaarIEndringsordre === null &&\n'],
       ['  !u.bortfall[f.foresporsel] &&\n', ''],
     ],
     mal: [
@@ -11019,6 +11019,17 @@ const MUTASJONER: Mutasjon[] = [
     mal: [
       'et trukket krav har det samme varselet som før trekket når varselet er byttet',
       'et trukket krav har det samme varselet som før trekket når varselet er rettet',
+    ],
+  },
+  {
+    id: 'F3672g',
+    feilklasse:
+      'en sak som inngår i en endringsordre, regnes som åpen for et nytt svar (EO-U49 punkt 12)',
+    fil: `${K}/utledning/predikater.ts`,
+    endringer: [['!avsluttetAvTe(u) && u.inngaarIEndringsordre === null;', '!avsluttetAvTe(u);']],
+    mal: [
+      'en sak som inngår i en endringsordre, er lukket, og byggherren kan ikke svare på nytt',
+      'sier at saken står lukket når den inngår i en endringsordre: true',
     ],
   },
 ];

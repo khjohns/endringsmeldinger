@@ -806,7 +806,7 @@ Om saken er åpen, for antallet drift ser før en kontrakt gjøres inaktiv (DL-U
 | --- | --- |
 | Type | avledet |
 | Status | i bruk |
-| Hvor fra appen lagres og redigeres | Triggeren `koe.sak_metadata_aapen` når saken opprettes, og `koe_api.skriv_hendelse` med det `sakenErAapen` i `server/kontraktsstatus.ts` gir. |
+| Hvor fra appen lagres og redigeres | Triggeren `koe.sak_metadata_aapen` når saken opprettes, og `koe_api.skriv_hendelse` med det `sakenErAapen` i `kjerne/utledning/predikater.ts` gir. |
 | Data fra Catenda | Nei. Dataflyt: ingen kall til Catenda skriver eller leser tabellen. |
 | Relasjoner | Nøkler: primærnøkkel (sak_id). Viser til: (sak_id, prosjekt_id) → koe.sak_metadata.(sak_id, prosjekt_id) (fremmednøkkel, ON DELETE NO ACTION). |
 | Kan bygges opp igjen | ja, fra journalen med kjernen. |

@@ -1164,7 +1164,7 @@ dekker = ["M:F425", "M:F427"]
 id = "UT-86"
 regel = "Om saken var avsluttet da et brev ble laget, leses av journalen før brevet, ikke av hele journalen."
 sted = [
-  "kjerne/utledning/visning.ts:avsluttetAvTeFoer",
+  "kjerne/utledning/visning.ts:varLukketFoer",
   "kjerne/utledning/visning.ts:sakenFoerBrevet",
 ]
 belegg = ["MM-U60"]

@@ -6,7 +6,7 @@
   oppdragsgiver 06.11). Kjernen lager brevet og avviser det den ikke godtar.
 -->
 <script lang="ts">
-  import { avsluttetAvTe, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { sakenErAapen, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import { korrigeringstittel } from '#kjerne/frosset/brevtittel.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
@@ -44,7 +44,7 @@
     const s = u.spor.forhold.gjeldendeSvar;
     return s ? (brevene(u).find((b) => b.id === s.dokument) ?? null) : null;
   });
-  const lukket = $derived(avsluttetAvTe(u));
+  const lukket = $derived(!sakenErAapen(u));
 
   // Korrigeringen kan også rette hva datoen gjelder, når kategorien kan ha begge (VS-U146 punkt 17).
   const hva = $derived(valg.hva ?? opplysningen.hva);
