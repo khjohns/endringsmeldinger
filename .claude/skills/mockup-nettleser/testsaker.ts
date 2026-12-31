@@ -418,7 +418,9 @@ async function visTilProeven(
   const gruppen = bh.getByRole('group', { name: t.gruppe, exact: true });
   await gruppen.waitFor(vent);
   const knappene = bh.getByRole('button', { name: /^Vis til/ });
-  if (await knappene.count()) throw new Error('«Vis til» står før spørsmålet er besvart');
+  // Et nytt svar på samme krav kan være fylt ut fra det forrige, og da står feltet alt.
+  const besvart = (await gruppen.locator('input:checked').count()) > 0;
+  if (!besvart && (await knappene.count())) throw new Error('«Vis til» står før spørsmålet er besvart');
   await bh.evaluate(() => window.scrollTo(0, 0));
   await visTilBildene(bh, `${ut}/vis-til-${t.fil}-skjema-ubesvart`, 'skjemaet før svaret');
   await gruppen.getByRole('radio', { name: t.nei }).check();
@@ -1905,7 +1907,7 @@ export const TESTSAKER: Record<string, Testsak> = {
           await svar('Ble det varslet uten ugrunnet opphold?');
           await svar('Er fremdriften hindret av forholdet?');
           await bh.getByLabel('Godkjente dager').fill('10');
-          await bh.getByLabel(/^Dager/).first().fill('4');
+          await bh.getByLabel('Dagene du måtte forstå at totalentreprenøren hadde krav på').first().fill('4');
         },
       }),
   },
@@ -1973,7 +1975,7 @@ export const TESTSAKER: Record<string, Testsak> = {
       await bh.getByRole('button', { name: /^Svar.*P1/ }).first().click(vent).catch(() => {});
       await bh.getByRole('button', { name: 'Endre', exact: true }).first().click(vent);
       await bh.getByRole('checkbox', { name: 'Innsigelsen etter punkt 34.1.2 gjelder ikke kravposten' }).first().check(vent);
-      await bh.getByRole('textbox', { name: /^Begrunnelse, .*arselet om vederlagsjustering/ }).fill('Arbeidet med taket var i gang da varselet kom.');
+      await bh.locator('textarea[id$="-begrunnelse-34.1.2"]').fill('Arbeidet med taket var i gang da varselet kom.');
       await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
       await tilFramleggingen(bh);
       await n.sendSvaret();
