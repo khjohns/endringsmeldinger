@@ -777,8 +777,8 @@ export const endringsordretittel = (sakskode: Sakskode): string =>
   ENDRINGSORDRENS_ORD.tittel(sakensKode(sakskode));
 
 /**
- * Brevteksten i endringsordren: pålegget med beskrivelsen, sakene som referanser og
- * konsekvensene (EO-U49 punkt 17, 19 og 20, BF-06).
+ * Brevteksten i endringsordren: pålegget med beskrivelsen, sakene som referanser
+ * og postene (EO-U49 punkt 17 og 19–21).
  */
 export function endringsordretekst(
   e: Extract<Utsagn, { art: 'endringsordre' }>,
@@ -787,8 +787,7 @@ export function endringsordretekst(
   avslag: readonly Extract<Utsagn, { art: 'avslag' }>[],
   omtaler: Oppgjoersomtaler = { erstatning: new Map(), staar: new Map() }
 ): Avsnitt[] {
-  const [endringen, sakpunktet, konsekvensene, vederlagspunktet, fristpunktet] =
-    ENDRINGSORDREPUNKTENE;
+  const [endringen, sakpunktet, vederlagspunktet, fristpunktet] = ENDRINGSORDREPUNKTENE;
   const ord = ENDRINGSORDRENS_ORD;
   const punkt = (p: string, overskrift: string, tekst: string[], utdypning?: string): Avsnitt => ({
     gjelder: e.id,
@@ -918,18 +917,6 @@ export function endringsordretekst(
       ];
     });
     avsnitt.push(punkt(punktet, p.overskrift[spor], [...linjer, ...tilbud, ...avslagene]));
-  }
-  const k = e.konsekvenser;
-  if (k) {
-    const hva = (['sha', 'kvalitet', 'annet'] as const).filter((x) => k[x]);
-    avsnitt.push(
-      punkt(
-        konsekvensene,
-        ord.konsekvenser.overskrift,
-        [hva.length ? ord.konsekvenser.har(hva) : ord.konsekvenser.ingen],
-        k.beskrivelse
-      )
-    );
   }
   return avsnitt;
 }

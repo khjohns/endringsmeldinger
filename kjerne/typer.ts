@@ -408,7 +408,6 @@ export type Utsagn =
       art: 'endringsordre';
       omfatter: string[];
       beskrivelse: string;
-      konsekvenser?: Konsekvenser;
     }
   | Endringsordrepost
   /**
@@ -500,17 +499,6 @@ export type Endringsordrepost =
       gjengir?: string;
       erstatter?: string[];
     };
-
-/**
- * Om endringen har konsekvenser for SHA, kvalitet eller annet, med én beskrivelse (BF-06, malen).
- * Uten feltet er spørsmålet ikke besvart.
- */
-export interface Konsekvenser {
-  sha: boolean;
-  kvalitet: boolean;
-  annet: boolean;
-  beskrivelse?: string;
-}
 
 /** Dokumentet byggherren viste til i eldre brev (GR-U34 punkt 6, GR-U47). */
 export type Dokumentet =

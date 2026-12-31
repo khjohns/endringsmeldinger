@@ -392,9 +392,6 @@ export const OPPGJOERETS_ORD = {
 
 // ---------- Endringsordren i en EO-sak (`endringsordretekst` i `brevtekst.ts`) ----------
 
-/** Konsekvensene endringen kan ha, i rekkefølgen i skjemaet (BF-06). */
-const KONSEKVENSENE = { sha: 'SHA', kvalitet: 'kvalitet', annet: 'annet' } as const;
-
 /** EO-U49 punkt 17, 19 og 20, og EO-U22. */
 export const ENDRINGSORDRENS_ORD = {
   tittel: (sakensKode: string) => `Endringsordre ${sakensKode}`,
@@ -482,13 +479,6 @@ export const ENDRINGSORDRENS_ORD = {
         `Byggherren avslår kravposten «${betegnelse}» i ${sak}.`,
       frist: (sak: string) => `Byggherren avslår kravet om fristforlengelse i ${sak}.`,
     },
-  },
-  konsekvenser: {
-    overskrift: 'Konsekvenser',
-    ledetekst: 'Beskrivelse',
-    har: (hva: (keyof typeof KONSEKVENSENE)[]) =>
-      `Endringen har konsekvenser for ${liste(hva.map((k) => KONSEKVENSENE[k]))}.`,
-    ingen: 'Endringen har ingen konsekvenser for SHA, kvalitet eller annet.',
   },
 };
 

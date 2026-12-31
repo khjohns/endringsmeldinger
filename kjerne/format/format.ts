@@ -279,17 +279,6 @@ const STAAENDE_POST = {
   ],
 };
 
-/** Konsekvensene av endringen i endringsordren (BF-06), i utsagnet og i kommandoen. */
-export const KONSEKVENSER = objekt(
-  {
-    sha: { type: 'boolean' },
-    kvalitet: { type: 'boolean' },
-    annet: { type: 'boolean' },
-    beskrivelse: TEKST,
-  },
-  ['sha', 'kvalitet', 'annet']
-);
-
 const FALLER_BORT = { type: 'array', minItems: 1, items: ID };
 
 /** `Forholdsutfall`. */
@@ -457,7 +446,6 @@ export const UTSAGN: Record<Utsagnsart, Skjema> = {
       ...artfelt('endringsordre'),
       omfatter: { type: 'array', items: ID },
       beskrivelse: TEKST,
-      konsekvenser: KONSEKVENSER,
     },
     ['id', 'art', 'omfatter', 'beskrivelse']
   ),

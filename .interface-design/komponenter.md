@@ -12,7 +12,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | Komponent | Importører | Hva den er |
 | --- | ---: | --- |
 | [`Arbeidsflate`](../src/lib/components/varden/Arbeidsflate.svelte) | 8 | Arbeidet i sporet (Varden, prinsipp 8): hovedkolonnen med det brukeren gjør nå, og høyre kolonne med det som støtter arbeidet. |
-| [`Avkrysninger`](../src/lib/components/varden/Avkrysninger.svelte) | 11 | Flere avkrysninger i én gruppe, som kort med samme høyde og flate som valgkortene i `Valg`: konsekvensene og kravene en post i endringsordren gjelder (#3000). |
+| [`Avkrysninger`](../src/lib/components/varden/Avkrysninger.svelte) | 10 | Flere avkrysninger i én gruppe, som kort med samme høyde og flate som valgkortene i `Valg`: kravene en post i endringsordren gjelder (#3000). |
 | [`Blankettdel`](../src/lib/components/varden/Blankettdel.svelte) | 2 | En del av et brev i blankettform (#3165, BL-1–BL-27 i docs/design/prototyper/brevblankett.md): overskriften med delnummeret, rutene, tabellene med fotnotene og partens egne ord. |
 | [`Brev`](../src/lib/components/varden/Brev.svelte) | 4 | Brevet som lesespalte (Varden, skjerm C og D). |
 | [`Brevkontroll`](../src/lib/components/varden/Brevkontroll.svelte) | 24 | Brevet før sending (Varden, skjerm C): den låste teksten kjernen lager for kommandoen som lesespalte, og sendepanelet med virkningen av brevet. |
@@ -44,7 +44,7 @@ virker, står i [«Mønstre» i `system.md`](system.md#mønstre).
 | [`Hovedlinjer`](../src/lib/components/varden/Hovedlinjer.svelte) | 2 | Hovedlinjene i brevet (Varden, skjerm B): standpunktene og beløpene slik kjernen forhåndsviser brevet, i brevets rekkefølge og med laget. |
 | [`IkkeSendtSomBrev`](../src/lib/components/varden/IkkeSendtSomBrev.svelte) | 3 | Lista over det partene har sagt i dokumenter, og som ikke er sendt som brev (OV-U150 punkt 4). |
 | [`Knapp`](../src/lib/components/varden/Knapp.svelte) | 52 | Knappen i Varden: 6 px radius, minst 44 px høy. |
-| [`Knapperad`](../src/lib/components/varden/Knapperad.svelte) | 12 | To eller tre korte svar som utelukker hverandre, som vannrette knapper i et spor (`system.md`, «Knapperaden», variant A i skissen `vederlagssvar-knapper.html`, #3016). |
+| [`Knapperad`](../src/lib/components/varden/Knapperad.svelte) | 11 | To eller tre korte svar som utelukker hverandre, som vannrette knapper i et spor (`system.md`, «Knapperaden», variant A i skissen `vederlagssvar-knapper.html`, #3016). |
 | [`Korrespondansen`](../src/lib/components/varden/Korrespondansen.svelte) | 2 | Dokumentet partene har sendt eller fått utenfor løsningen (OV-U150 punkt 2): typen, datoen det ble sendt, sendemåten for et brev (U-1 i BF-49), filen (OV-U153) og den korte beskrivelsen. |
 | [`Kortbrev`](../src/lib/components/varden/Kortbrev.svelte) | 4 | Rammen for et kort brev fra TE om én opplysning i saken: `Datobrev` for en dato, og byttet av varselet. |
 | [`Kravkort`](../src/lib/components/varden/Kravkort.svelte) | 5 | Kortet under tråden på siden for et krav: overskriften, brevene kortet leser av, og innholdet (U-2 i BF-44 og BF-45). |

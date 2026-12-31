@@ -143,24 +143,27 @@ describe('EO-U49 punkt 1, 5 og 20: byggherren utsteder endringsordren i en ny EO
     ]);
   });
 
-  it('skriver konsekvensene med beskrivelsen under (BF-06)', () => {
-    const k = kommando([], {
-      konsekvenser: { sha: true, kvalitet: false, annet: true, beskrivelse: 'Ny rømningsvei.' },
-    });
+  // EO-U79: byggherren skriver følgene i beskrivelsen, og kommandoen har ikke noe eget felt for dem.
+  it('godtar følgene for SHA skrevet i beskrivelsen, og avviser et eget felt for konsekvensene (EO-U79)', () => {
+    const beskrivelse = 'Rømningsveien flyttes, og SHA-planen må oppdateres.';
+    const k = kommando([], { beskrivelse });
     const u = utstedelse(sett(k, new Map()), kontekst(), new Map(), KJERNE);
     if (!u.godtatt) throw new Error(u.avvisning.melding);
-    expect((u.brev.data.brevtekst as Data[])[1]).toMatchObject({
-      punkt: 'konsekvenser',
-      laast: 'Konsekvenser\n\nEndringen har konsekvenser for SHA og annet.',
-      utdypning: 'Ny rømningsvei.',
-      ledetekst: 'Beskrivelse',
+    expect(u.brev.data.brevtekst).toMatchObject([
+      { punkt: 'endringen', utdypning: beskrivelse, ledetekst: 'Beskrivelse av endringen' },
+    ]);
+
+    const medFeltet = { ...k, konsekvenser: { sha: true, kvalitet: false, annet: false } };
+    expect(utstedelse(medFeltet, kontekst(), new Map(), KJERNE, { sendes: false })).toMatchObject({
+      godtatt: false,
+      feil: 'UGYLDIG_FORM',
     });
   });
 
   it('avviser et brev som ikke stemmer med det byggherren har sett (MM-U58)', () => {
     const k = {
       ...sett(kommando([]), new Map()),
-      konsekvenser: { sha: false, kvalitet: false, annet: false },
+      beskrivelse: 'En annen endring.',
     };
     const u = utstedelse(k, kontekst(), new Map(), KJERNE);
     expect(u).toMatchObject({ godtatt: false, avvisning: { regel: 'ANNEN_BREVTEKST' } });

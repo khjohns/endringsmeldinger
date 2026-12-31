@@ -358,7 +358,6 @@ export class Kjoering {
       sakstittel: h.sakstittel,
       omfatter: [...omfattet.keys()],
       beskrivelse: h.beskrivelse,
-      ...(h.konsekvenser ? { konsekvenser: h.konsekvenser } : {}),
       ...(h.poster ? { poster: medId(h.poster) } : {}),
       ...(h.avslag ? { avslag: medId(h.avslag) } : {}),
     };

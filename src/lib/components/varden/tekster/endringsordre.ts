@@ -24,16 +24,8 @@ export const ENDRINGSORDREN = haerdet({
   sakstittelHjelp: 'Står i sakslisten og i brevet.',
   endringen: 'Endringen',
   beskrivelse: 'Beskrivelse av endringen',
-  beskrivelseHjelp: 'Beskriv hele endringen. Beskrivelsen er byggherrens pålegg.',
-  konsekvenser: 'Konsekvenser',
-  harKonsekvenser: 'Har endringen konsekvenser for SHA, kvalitet eller annet?',
-  ja: 'Ja',
-  nei: 'Nei',
-  hvilke: 'Hva har endringen konsekvenser for?',
-  sha: 'SHA',
-  kvalitet: 'Kvalitet',
-  annet: 'Annet',
-  konsekvensbeskrivelse: 'Beskriv konsekvensene',
+  beskrivelseHjelp:
+    'Beskriv hele endringen. Ta med følgene endringen har for SHA og kvalitet. Beskrivelsen er byggherrens pålegg.',
   // Postene (skissen versjon 12, `#utkast`). «Post» er ordet i malen, ikke «utsagn» (BF-06).
   vederlaget: 'Vederlagsjustering',
   fristen: 'Fristforlengelse',
@@ -127,8 +119,6 @@ export const ENDRINGSORDREN = haerdet({
   panel: 'Punktene i brevet',
   beskrevet: 'Beskrevet',
   ikkeBeskrevet: 'Ikke beskrevet',
-  ingenKonsekvenser: 'Ingen',
-  ubesvart: 'Ikke besvart',
   seBrevet: 'Se brevet før sending',
   forkastTittel: 'Forkaste endringsordren?',
   forkastTekst:
@@ -136,8 +126,6 @@ export const ENDRINGSORDREN = haerdet({
   mangler: 'Dette mangler før brevet kan lages:',
   skrivTittelen: 'Skriv tittelen.',
   beskrivEndringen: 'Beskriv endringen.',
-  svarPaaKonsekvenser: 'Svar på om endringen har konsekvenser.',
-  velgKonsekvens: 'Velg hva endringen har konsekvenser for.',
   ventPaaSakene: 'Vent til sakene er hentet.',
   ingenMerking: 'Nummeret til endringsordren kunne ikke hentes, så brevet kan ikke vises.',
   // Brevkontrollen.

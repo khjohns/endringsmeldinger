@@ -8,7 +8,7 @@
 import type { LestKoeSak, Utstedelse } from '#kjerne/kommandoer/endringsordre.ts';
 import type { ForhaandsvistBrev } from '#kjerne/kommandoer/kommando.ts';
 import type { AvslagIKommandoen, PostIKommandoen } from '#kjerne/kommandoer/poster.ts';
-import type { Konsekvenser, Oppgjoersform } from '#kjerne/typer.ts';
+import type { Oppgjoersform } from '#kjerne/typer.ts';
 import {
   dager,
   kroner,
@@ -317,12 +317,6 @@ export function postkommandoene(
 export interface EoUtfylling {
   tittel: string;
   beskrivelse: string;
-  /** Svaret på om endringen har konsekvenser, eller `null` før byggherren har svart. */
-  harKonsekvenser: boolean | null;
-  sha: boolean;
-  kvalitet: boolean;
-  annet: boolean;
-  konsekvensbeskrivelse: string;
 }
 
 /** Saken slik skjemaet og brevkontrollen omtaler den: «KOE-17», eller tittelen uten kode. */
@@ -354,32 +348,18 @@ export function kravomtale(k: KravISkjemaet, sakene: readonly KoeISkjemaet[]): s
   return ENDRINGSORDREN.omKravposten(k.betegnelse, sak);
 }
 
-const konsekvensene = (u: EoUtfylling): Konsekvenser | undefined => {
-  if (u.harKonsekvenser === null) return undefined;
-  if (!u.harKonsekvenser) return { sha: false, kvalitet: false, annet: false };
-  const beskrivelse = u.konsekvensbeskrivelse.trim();
-  return {
-    sha: u.sha,
-    kvalitet: u.kvalitet,
-    annet: u.annet,
-    ...(beskrivelse ? { beskrivelse } : {}),
-  };
-};
-
 /** Kommandoen kjernen tar, uten brevet byggherren kontrollerer. */
 export function kommandoen(
   u: EoUtfylling,
   sakene: readonly KoeISkjemaet[],
   v: Postvalg
 ): Utstedelse {
-  const konsekvenser = konsekvensene(u);
   const { poster, avslag } = postkommandoene(v, sakene);
   return {
     type: 'utstede_endringsordre',
     sakstittel: u.tittel.trim(),
     omfatter: sakene.map((s) => s.sakId),
     beskrivelse: u.beskrivelse,
-    ...(konsekvenser ? { konsekvenser } : {}),
     ...(poster.length ? { poster } : {}),
     ...(avslag.length ? { avslag } : {}),
   };
@@ -392,18 +372,6 @@ export const omfattet = (sakene: readonly KoeISkjemaet[]): Map<string, LestKoeSa
 /** Versjonen skjemaet leste av hver sak, som serveren prøver (EO-U25). */
 export const versjonene = (sakene: readonly KoeISkjemaet[]) =>
   sakene.map((s) => ({ sak_id: s.sakId, versjon: s.versjon }));
-
-/** Det endringsordren sier om konsekvensene, i panelet (skissen versjon 12). */
-export function konsekvenstekst(u: EoUtfylling): string {
-  if (u.harKonsekvenser === null) return ENDRINGSORDREN.ubesvart;
-  if (!u.harKonsekvenser) return ENDRINGSORDREN.ingenKonsekvenser;
-  const hva = [
-    u.sha && ENDRINGSORDREN.sha,
-    u.kvalitet && ENDRINGSORDREN.kvalitet,
-    u.annet && ENDRINGSORDREN.annet,
-  ].filter((x): x is string => !!x);
-  return hva.join(', ') || ENDRINGSORDREN.ubesvart;
-}
 
 /** Forsøket som sendes, og sendes uendret igjen etter et usikkert utfall (#418). */
 export interface Utstedelsesforsoek {
