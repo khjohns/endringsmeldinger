@@ -40,7 +40,6 @@ import {
   innholdIForholdet,
   paaberoptForholdskode,
   stedet,
-  varsleneEtter,
 } from './format.ts';
 import { endringsordrenI, godkjennerEndringen, grunnerFraForholdet } from './frysing.ts';
 import { erKravspor, KRAVSPOR } from '../../typer.ts';
@@ -431,18 +430,10 @@ function detByggherrenMener(s: Svar): MenerOmVarselet | null {
  * påberopelsen ikke bygger på et varsel og forholdet ikke krevde noe.
  */
 function varselet(p: Rettidighet, s: Svar, b: Blankettbygger): Setning | null {
-  const varsler = varsleneDaSvaretBleSendt(s, b.t.j);
+  const varsler = b.t.j.varsleneVedForholdssvaret(s);
   if (!varsler.length && !s.beslutningsgrunnlag.varslingsplikt) return null;
   return BLANKETT.omVarselet(
     varsler.length ? varsler.map((v) => varselstedet(v, b)) : [b.brevetMed(p.gjelder)]
-  );
-}
-
-function varsleneDaSvaretBleSendt(s: Svar, j: Journalen): readonly VarselIPaaberopelsen[] {
-  const svaret = j.dokumenter.findIndex((d) => d.svar.some((x) => x.id === s.id));
-  return varsleneEtter(
-    j.krav(s.gjelder),
-    svaret < 0 ? j.dokumenter : j.dokumenter.slice(0, svaret)
   );
 }
 

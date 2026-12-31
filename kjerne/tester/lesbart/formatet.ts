@@ -490,7 +490,15 @@ export const FORMATET: Lesbar[] = [
     'utregning',
     ['spor/frist/format.ts:dagsvarene', 'spor/vederlag/format.ts:svarenePaaKravpostene'],
   ],
-  ['FellesSvar', 'relasjon', 'dokument', ['format/varselendringer.ts:varseloppslagVedSvaret']],
+  [
+    'FellesSvar',
+    'relasjon',
+    'dokument',
+    [
+      'format/varselendringer.ts:varseloppslagVedSvaret',
+      'format/varselendringer.ts:oppslagIBrevene',
+    ],
+  ],
   [
     'FellesSvar',
     'utsagn',

@@ -394,12 +394,6 @@ export const DOKUMENTENE: Lesbar[] = [
     'varsleneEtterDato',
     ['kommandoer/handlinger.ts:kandidater', 'spor/forhold/kommando.ts:harVarselvalget'],
   ],
-  [
-    'spor/forhold/utledning.ts',
-    'relasjon',
-    'varsleneISaken',
-    ['kommandoer/handlinger.ts:elementenesSpor'],
-  ],
   ['Utsagn', 'relasjon', 'til', ['utledning/utled.ts:utledSporene.sorter']],
   [
     'spor/forhold/utledning.ts',

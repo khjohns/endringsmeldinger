@@ -6,7 +6,6 @@ import {
 } from '../format/varselendringer.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import {
-  brukteVarsler,
   type ValgbartIVederlaget,
   valgtVederlagsvarsel,
   varsleneSomKanVelgesEtter,
@@ -29,6 +28,7 @@ import {
   varsleneEtterDato,
   varsleneISaken,
 } from '../spor/forhold/utledning.ts';
+import { brukteVarsler } from '../utledning/varslene.ts';
 import { iDetRettedeDokumentet, varseletIDokumentet } from '../utledning/dokumentene.ts';
 
 /**
@@ -136,9 +136,10 @@ function varsleneIByttet(
     const krav = u.spor.vederlag.gjeldendeKrav!;
     const fra = poster[0]!.varsler!.find((v) => v.id === k.fra)!;
     const til: Kravpostvarsel[] = [];
+    const brukte = brukteVarsler(u);
     for (const valg of k.til) {
       const utgifter = utgifteneIByttet(fra, poster[0]!);
-      const v = valgtVederlagsvarsel({ ...valg, utgifter }, fra.hjemmel, brukteVarsler(u), u, nyId);
+      const v = valgtVederlagsvarsel({ ...valg, utgifter }, fra.hjemmel, brukte, u, nyId);
       if ('regel' in v) return v;
       if (
         til.some((x) => x.id === v.id) ||

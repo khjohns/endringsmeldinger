@@ -169,3 +169,26 @@ it('R2: svaret 5. oktober bruker e-posten som lå til grunn 4. oktober. Kravet 2
   );
   expect(datoeneVedVarselet(u, '34.1.2').varselet?.dokument).toBe(rettet.dokument);
 });
+
+it('to dokumenter med samme dato og filnavn følger hver sin henvisning, også etter retting', () => {
+  const s = sak();
+  s.send('TE', SVIKT);
+  const sammeFilnavn = (foer?: ReturnType<typeof leggTil>) => {
+    const brev = leggTil(s, foer);
+    const [fil] = s.journal.at(-1)!.data.dokumentasjon as { filnavn: string }[];
+    fil!.filnavn = 'varsel.pdf';
+    return brev;
+  };
+  const a = sammeFilnavn();
+  const b = sammeFilnavn();
+  const krav = s.send('TE', vederlagskrav([FAST], { viser_til: [a.valg, b.valg] }));
+  const rettet = sammeFilnavn(a);
+  const post = { ...FAST, id: postene(s)[0]!.id, beloep: 140000 };
+  const neste = s.send('TE', vederlagskrav([post]));
+  expect(filer(krav)).toEqual([a.fil, b.fil]);
+  expect(filer(neste)).toEqual([rettet.fil, b.fil]);
+  expect(varslene(s)).toMatchObject([
+    { id: a.valg.varsel, dokument: rettet.dokument, dato: SENDT },
+    { id: b.valg.varsel, dokument: b.dokument, dato: SENDT },
+  ]);
+});

@@ -53,9 +53,7 @@ import { erKalenderdato, feilI, lagredeVarselIder, objekt } from '../../format/s
 import { brukteBetegnelser, motForrigeVersjon, nesteBetegnelse } from '../poster/utledning.ts';
 import {
   kravposteneStrider,
-  kravpostvarsleneISaken,
   varseletForKravposten,
-  varsleneOmVederlaget,
   sisteKunnskapsdato,
   byggherrenHarBedtOmTilbud,
   sisteUtgaveAvKravposten,
@@ -94,10 +92,12 @@ import {
 import type { Utledning } from '../../utledning/typer.ts';
 import {
   hindrerSvarForSeg,
+  brukteVarsler,
   kravetByggerPaaVarselet,
   egetVarselEtter3412,
   varseletForSeg,
   varsleneForVederlagskravet,
+  varslenesIderEtter3412,
   varsleneEtterHjemmelen,
   foerstSendt,
   varselIdEtter3412,
@@ -447,7 +447,8 @@ function varseletIDokument(u: Utledning, id: string, hva: 'Svaret' | 'Revisjonen
   const krav = u.spor.vederlag.gjeldendeKrav;
   const bygger =
     krav &&
-    (kravposterI(krav).some((p) => p.varsler?.some((v) => v.id === id)) || harVistTil(u, id));
+    (kravposterI(krav).some((p) => p.varsler?.some((v) => v.id === id)) ||
+      varslenesIderEtter3412(u, krav).has(id));
   return bygger
     ? kravetByggerPaaVarselet(hva)
     : avvis(
@@ -540,7 +541,7 @@ export const varsleneMedKunnskapsdato = (u: Utledning): string[] => [
     ...[u.spor, u.bortfalt].flatMap(({ vederlag }) =>
       varsleneEtterHjemmelen(vederlag, '34.1.3').map((v) => v.id)
     ),
-    ...kravpostvarsleneISaken(u).flatMap((v) => (v.hjemmel === '34.1.3' ? [v.id] : [])),
+    ...brukteVarsler(u).flatMap((v) => (v.hjemmel === '34.1.3' ? [v.id] : [])),
   ]),
 ];
 
@@ -612,12 +613,6 @@ function midlertidigeIder(): () => string {
   let n = 0;
   return () => `ny-${n++}`;
 }
-
-/** Varslene vederlagskravene i saken har vist til før. Et varsel beholder ID-en og datoen i alle versjonene. */
-export const brukteVarsler = (u: Utledning): Vederlagsvarsel[] => [
-  ...kravpostvarsleneISaken(u),
-  ...varsleneOmVederlaget(u),
-];
 
 const IKKE_ET_VARSEL = avvis(
   'UKJENT_VARSEL',
@@ -750,9 +745,9 @@ const sammeVarsel = (
 const TO_GANGER = avvis('SAMME_VARSEL', 'Kravet viser til det samme varselet to ganger.');
 
 /** Bestemmelsene saken alt har et varsel etter, også i et dokument, så kravposten må velge (VS-U146 punkt 9 og 10). */
-const bestemmelseneMedVarsel = (u: Utledning): ReadonlySet<string> =>
+const bestemmelseneMedVarsel = (u: Utledning, brukte = brukteVarsler(u)): ReadonlySet<string> =>
   new Set([
-    ...[...varsleneI(u.spor.vederlag), ...brukteVarsler(u)].map((v) => v.hjemmel),
+    ...[...varsleneI(u.spor.vederlag), ...brukte].map((v) => v.hjemmel),
     ...u.dokumentene
       .filter((d) => d.rettetAv === null)
       .flatMap((d) => d.innhold)
@@ -788,7 +783,7 @@ function varsleneIKravet(
   nyId: () => string
 ): { postene: Kravpostvarsel[][]; viserTil: VarselOmVederlaget[] } | Avvisning {
   const brukte = brukteVarsler(u);
-  const maaVelges = bestemmelseneMedVarsel(u);
+  const maaVelges = bestemmelseneMedVarsel(u, brukte);
   const lest = <H extends Hjemmelen>(valg: Vederlagsvarselvalg & Utgiftene, hjemmel: H) =>
     'kravet' in valg
       ? { id: nyId(), hjemmel, henvisning: { hendelse: brevet.id, dato: brevet.dato } }
@@ -857,11 +852,6 @@ const utenDetVarseletGjelder = ({ id, hjemmel, henvisning }: VarselOmVederlaget)
   henvisning,
 });
 
-const harVistTil = (u: Utledning, id: string): boolean => {
-  const krav = u.spor.vederlag.gjeldendeKrav;
-  return !!krav && varsleneForVederlagskravet(u, krav).some((v) => v.id === id || v.varsel === id);
-};
-
 /** Varslene det korte brevet viser til, eller avvisningen (VS-U163 punkt 2, VS-U164, VS-U146 punkt 17). */
 function varsleneIHenvisningen(
   k: Extract<Kommando, { type: 'viser_til_varsel' }>,
@@ -871,10 +861,12 @@ function varsleneIHenvisningen(
   const krav = u.spor.vederlag.gjeldendeKrav!;
   const sendt = datoenDetBleSendt(u, krav);
   const til: VarselOmVederlaget[] = [];
+  const brukte = brukteVarsler(u);
+  const iKravet = varslenesIderEtter3412(u, krav);
   for (const valg of k.til) {
-    const v = valgtVederlagsvarsel(valg, '34.1.2', brukteVarsler(u), u, nyId);
+    const v = valgtVederlagsvarsel(valg, '34.1.2', brukte, u, nyId);
     if ('regel' in v) return v;
-    if (harVistTil(u, v.henvisning.element ?? v.id) || sammeVarsel(til, v))
+    if (iKravet.has(v.henvisning.element ?? v.id) || sammeVarsel(til, v))
       return avvis('SAMME_VARSEL', 'Kravet bygger alt på dette varselet.');
     if (v.henvisning.dato > sendt)
       return avvis(
@@ -935,11 +927,8 @@ export function varsleneSomKanVelgesEtter(
   const alle = brukteVarsler(u);
   const mulige = muligeVarsler(u);
   const krav = u.spor.vederlag.gjeldendeKrav;
-  const uansett = new Set(
-    hjemmel === '34.1.2'
-      ? varsleneForVederlagskravet(u).flatMap((v) => (v.varsel ? [v.id, v.varsel] : [v.id]))
-      : []
-  );
+  const uansett = hjemmel === '34.1.2' ? varslenesIderEtter3412(u) : undefined;
+  const iKravet = krav ? varslenesIderEtter3412(u, krav) : undefined;
   const valgbart = (
     valg: ValgbartIVederlaget['valg'],
     fra: MuligVarsel | undefined
@@ -958,8 +947,8 @@ export function varsleneSomKanVelgesEtter(
         hjemmel: fra ? fra.hjemmel : hjemmel,
         spor: fra?.spor ?? 'vederlag',
         gjelder: v.gjelder ?? fra?.gjelder ?? null,
-        bruktAv: krav ? byggerPaa(u, krav, v.id) : [],
-        byggerPaaUansett: uansett.has(varsel),
+        bruktAv: krav ? byggerPaa(krav, v.id, iKravet) : [],
+        byggerPaaUansett: uansett?.has(varsel) ?? false,
         klarOverUtgiftene: sisteKunnskapsdato(u, v.id)?.dato ?? null,
       },
     ];
@@ -997,9 +986,9 @@ export function varsleneSomKanVelgesEtter(
 }
 
 /** Kravpostene i `krav` som bygger på varselet `id`, eller kravet når det viser til varselet etter § 34.1.2. */
-const byggerPaa = (u: Utledning, krav: Krav, id: string): string[] => [
+const byggerPaa = (krav: Krav, id: string, iKravet: ReadonlySet<string> | undefined): string[] => [
   // Et krav som selv er varselet uten å ha sagt det, har ingen henvisning til seg selv.
-  ...(krav.id !== id && harVistTil(u, id) ? [krav.id] : []),
+  ...(krav.id !== id && iKravet?.has(id) ? [krav.id] : []),
   ...kravposterI(krav).flatMap((p) => (p.varsler?.some((v) => v.id === id) ? [p.id] : [])),
 ];
 

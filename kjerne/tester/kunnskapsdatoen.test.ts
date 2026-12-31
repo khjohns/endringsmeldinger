@@ -12,7 +12,8 @@ import { describe, expect, it } from 'vitest';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { handlinger } from '../kommandoer/handlinger.ts';
 import { lesJournal } from '../format/leser.ts';
-import { kravpostvarsleneISaken, sisteKunnskapsdato } from '../spor/vederlag/utledning.ts';
+import { brukteVarsler } from '../utledning/varslene.ts';
+import { sisteKunnskapsdato } from '../spor/vederlag/utledning.ts';
 import { utledJournal } from '../sakstyper/register.ts';
 import { KJERNE } from '../versjon.ts';
 import { minnebane } from './bane.ts';
@@ -501,7 +502,7 @@ describe('forløpet i minnet med testklienten (G-9 i BF-48)', () => {
       sisteKunnskapsdato(
         u,
         u.spor.vederlag.varsler['34.1.3']?.id ??
-          kravpostvarsleneISaken(u).find((v) => v.hjemmel === '34.1.3')!.id
+          brukteVarsler(u).find((v) => v.hjemmel === '34.1.3')!.id
       )?.dato
     ).toBe('2026-09-03');
   });
@@ -522,7 +523,7 @@ describe('forløpet i minnet med testklienten (G-9 i BF-48)', () => {
       sisteKunnskapsdato(
         u,
         u.spor.vederlag.varsler['34.1.3']?.id ??
-          kravpostvarsleneISaken(u).find((v) => v.hjemmel === '34.1.3')!.id
+          brukteVarsler(u).find((v) => v.hjemmel === '34.1.3')!.id
       )?.dato
     ).toBe('2026-09-01');
   });

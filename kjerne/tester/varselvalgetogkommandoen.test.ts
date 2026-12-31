@@ -13,8 +13,7 @@ import {
   varsleneHenvisningenKanVelge,
   varsleneSomKanVelgesEtter,
 } from '../spor/vederlag/kommando.ts';
-import { varsleneOmVederlaget } from '../spor/vederlag/utledning.ts';
-import { varseletFoerBrevet } from '../utledning/varslene.ts';
+import { brukteVarsler, varseletFoerBrevet } from '../utledning/varslene.ts';
 import { SOM_BREV } from './brevet.ts';
 import { type Data, FRISTKRAV, PAABEROPELSE, sak, svar, vederlagskrav } from './brevsak.ts';
 
@@ -207,7 +206,9 @@ describe.each(SAKENE)('varslene som kan velges i sak %i, etter %i brev', (froe, 
     const k = kravet(s);
     if (!k) return;
     const gjelder = varseletFoerBrevet(s.u(), '34.1.2')!;
-    const iBrukt = varsleneOmVederlaget(s.u()).find((v) => v.id === gjelder)?.henvisning;
+    const iBrukt = brukteVarsler(s.u())
+      .filter((v) => v.hjemmel === '34.1.2')
+      .find((v) => v.id === gjelder)?.henvisning;
     const dato = iBrukt && 'dokument' in iBrukt ? iBrukt.dato : null;
     const brukte = valgbare(s, '34.1.2').filter(
       (v) => 'dokument' in v.valg && v.bruktAv.includes(k.id)
@@ -303,9 +304,9 @@ describe('varselet etter at et krav bygger på det (VS-U146 punkt 9 til 11 og 17
     s.send('TE', krev({})(s));
     expect(s.avvist('BH', forSeg)).toBe('KRAVET_BYGGER_PAA_VARSELET');
     s.send('TE', krev({ '34.1.2': [{ kravet: true }] })(s));
-    const selv = varsleneOmVederlaget(s.u()).find(
-      (v) => 'hendelse' in v.henvisning && v.henvisning.hendelse === kravet(s)!.dokument
-    )!;
+    const selv = brukteVarsler(s.u())
+      .filter((v) => v.hjemmel === '34.1.2')
+      .find((v) => 'hendelse' in v.henvisning && v.henvisning.hendelse === kravet(s)!.dokument)!;
     expect(new Map(uansett()).get(selv.id), 'kravet er også et varsel').toBe(true);
 
     s.send('TE', { type: 'trekk', spor: 'vederlag' });

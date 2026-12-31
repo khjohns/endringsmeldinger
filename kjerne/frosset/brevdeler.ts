@@ -11,7 +11,7 @@ import {
  */
 
 import { partensTekster } from '../format/blanketten.ts';
-import { varselpunkt, varseloppslag, varseloppslagVedSvaret } from '../format/varselendringer.ts';
+import { varselpunkt, oppslagIBrevene } from '../format/varselendringer.ts';
 import { gjelderBareVarselet, kalenderdag } from '../format/leser.ts';
 import { forbeholdetGjelder, type Subsidiaergrunn } from '../regler/forhold.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
@@ -163,7 +163,7 @@ export class Journalen {
   get foresporsler() {
     return (this.spurt ??= svarPaaForesporsler(this.dokumenter));
   }
-  private readonly varslene = new Map<string | undefined, ReturnType<typeof varseloppslag>>();
+  private readonly oppslag = oppslagIBrevene(this.dokumenter);
   private readonly lagtTil = new Map<string, LagtTil>();
 
   constructor(foer: Domenehendelse[], nytt: Dokument) {
@@ -174,16 +174,8 @@ export class Journalen {
     this.legg(nytt, 0);
   }
 
-  // VS-U146 nr. 11 og 13. Ett oppslag per brev, med historikken slik den sto da.
-  private oppslag(svar?: Svar) {
-    const id = svar?.dokument;
-    const kjent = this.varslene.get(id);
-    if (kjent) return kjent;
-    const nytt = svar
-      ? varseloppslagVedSvaret(this.dokumenter, svar)
-      : varseloppslag(this.dokumenter);
-    this.varslene.set(id, nytt);
-    return nytt;
+  varsleneVedForholdssvaret(svar: Svar) {
+    return this.oppslag(svar).forPost(this.krav(svar.gjelder));
   }
 
   kravVedSvaret(svar: Svar): Krav {

@@ -14,6 +14,7 @@ import {
   innholdIVederlaget,
   kravposterI,
   svaretGjelderEtVarsel,
+  type Vederlagsvarsel,
 } from '../spor/vederlag/format.ts';
 import {
   avvis,
@@ -110,6 +111,16 @@ export function varsleneForFristkravet(u: Utledning, krav: Krav): readonly Varse
 /** Standpunktet peker på det første varselet, også når innsigelsen gjelder flere. */
 export const foersteFristvarsel = (alle: readonly VarselOmFristen[]) =>
   foerstSendt(alle, (v) => v.henvisning.dato);
+
+/**
+ * Varslene vederlagskravene og de korte brevene har vist til i saken.
+ * Et varsel beholder ID-en og den sist oppgitte datoen (VS-U146 punkt 9 og 11, VS-U164).
+ */
+export function brukteVarsler(u: Pick<Utledning, 'journal'>): Vederlagsvarsel[] {
+  return [...varseloppslag([...dokumenterI(u.journal)]).kjente.values()]
+    .map((x) => x.varsel)
+    .filter((v): v is Vederlagsvarsel => v.hjemmel !== '32.2' && v.hjemmel !== '33.4');
+}
 
 /** Et varsel etter § 34.1.2 med brevet eller dokumentet det står i, og datoen det ble sendt. */
 interface VarseletEtter3412 {
@@ -269,6 +280,12 @@ export function varsleneForVederlagskravet(u: Utledning, grunnlag?: Krav | Dokum
     (v) => iDetRettedeDokumentet(u, v, krav?.dokument)
   );
 }
+
+/** VS-U164. Et valg kan peke både på varselet og på elementet i brevet der det står. */
+export const varslenesIderEtter3412 = (u: Utledning, krav?: Krav): ReadonlySet<string> =>
+  new Set(
+    varsleneForVederlagskravet(u, krav).flatMap((v) => (v.varsel ? [v.id, v.varsel] : [v.id]))
+  );
 
 /** VS-U125 og VS-U164. Brevteksten og vedleggene bruker de samme henvisningene. */
 export function varslerTilBrevet(

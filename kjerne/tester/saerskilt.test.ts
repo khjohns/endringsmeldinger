@@ -9,7 +9,8 @@ import {
   svarenePaaKravpostene,
   kravposterI,
 } from '../spor/vederlag/format.ts';
-import { kravpostvarsleneISaken, varseletForKravposten } from '../spor/vederlag/utledning.ts';
+import { brukteVarsler } from '../utledning/varslene.ts';
+import { varseletForKravposten } from '../spor/vederlag/utledning.ts';
 import { tilbudsforloep, TILBUDSTILFELLER } from './omleggingsforloep.ts';
 import { partensTekster } from '../format/blanketten.ts';
 import { lesJournal } from '../format/leser.ts';
@@ -280,9 +281,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, TEs side (OV-U22–O
   });
 
   it('uten krav med posten og uten varsel finnes det ikke noe varsel etter § 34.1.3 (OV-U24)', () => {
-    expect(kravpostvarsleneISaken(sakMedKrav().u()).filter((v) => v.hjemmel === '34.1.3')).toEqual(
-      []
-    );
+    expect(brukteVarsler(sakMedKrav().u()).filter((v) => v.hjemmel === '34.1.3')).toEqual([]);
   });
 
   describe('posten med oppgjørsform som en kravpost (OV-U106, OV-U107, #1294)', () => {

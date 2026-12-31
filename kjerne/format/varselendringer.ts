@@ -156,6 +156,22 @@ export function varseloppslagVedSvaret(brevene: Brevene, svar: Pick<Svar, 'dokum
   return varseloppslag(nr < 0 ? brevene : brevene.slice(0, nr));
 }
 
+/**
+ * Ett oppslag per svartidspunkt i denne gjennomgangen av brevene. Kontroll, utledning og brevtekst
+ * spør flere ganger om samme svar. Senere brev skal aldri endre grunnlaget (VS-U146 punkt 11, MM-U50).
+ */
+export function oppslagIBrevene(brevene: Brevene) {
+  const lest = new Map<string | undefined, Varseloppslag>();
+  return (svar?: Pick<Svar, 'dokument'>) => {
+    const id = svar?.dokument;
+    const kjent = lest.get(id);
+    if (kjent) return kjent;
+    const nytt = svar ? varseloppslagVedSvaret(brevene, svar) : varseloppslag(brevene);
+    lest.set(id, nytt);
+    return nytt;
+  };
+}
+
 export function kravMedVarselendringer(k: Krav, brevene: Brevene): Krav {
   return varseloppslag(brevene).krav(k);
 }

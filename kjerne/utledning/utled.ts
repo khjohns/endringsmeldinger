@@ -19,7 +19,7 @@
  */
 
 import { innholdIFristen, svaretGjelderFristvarselet } from '../spor/frist/format.ts';
-import { varseloppslag, varseloppslagVedSvaret } from '../format/varselendringer.ts';
+import { oppslagIBrevene } from '../format/varselendringer.ts';
 import { iEndringsordren } from '../format/brevet.ts';
 import { gjelderBareVarselet, registrertDato } from '../format/leser.ts';
 import { Uforstaatt } from '../format/skjema.ts';
@@ -78,7 +78,7 @@ import {
   kontrollerTrekk,
   kontrollerVarslene,
 } from './kontroller.ts';
-import { elementetMedVarselet, stedet, varsleneEtter } from '../spor/forhold/format.ts';
+import { elementetMedVarselet, stedet } from '../spor/forhold/format.ts';
 import { avvikIHenvisningene, dokumenteneI } from './dokumentene.ts';
 import { grunnlagFraForholdet, ikkeErstattet } from './gjeldende.ts';
 import { kanStride, strid } from './striden.ts';
@@ -436,19 +436,12 @@ function utledSporene(
   }
 
   const brevene = [...dokumenter.values()];
+  const oppslagVed = oppslagIBrevene(brevene);
   const varsleneVedForholdssvaret = (s: Svar): readonly VarselIPaaberopelsen[] => {
     const krav = s.spor === 'forhold' ? alleKrav.get(s.gjelder) : undefined;
-    if (!krav) return [];
-    return varsleneEtter(
-      krav,
-      brevene.slice(
-        0,
-        brevene.findIndex((d) => d.id === s.dokument)
-      )
-    );
+    return krav ? oppslagVed(s).forPost(krav) : [];
   };
-
-  const etter334Ved = (s: Svar, oppslag = varseloppslagVedSvaret(brevene, s)) => {
+  const etter334Ved = (s: Svar, oppslag = oppslagVed(s)) => {
     const krav = s.spor === 'frist' && alleKrav.get(s.gjelder);
     if (!krav) return undefined;
     return oppslag.forFristkravet(krav);
@@ -557,7 +550,7 @@ function utledSporene(
   for (const delen of [staar, bortfalt])
     settSubsidiaer(delen, spor.forhold, grunnlagVed, faltFoer, iSammeRekke);
   if (spor.forhold.svar.length || staar.vederlag.gjeldendeKrav) {
-    const naa = varseloppslag(brevene);
+    const naa = oppslagVed();
     for (const s of spor.forhold.svar)
       svar[s.id]!.varselendringer = varselendringene(
         varsleneVedForholdssvaret(s),
@@ -579,7 +572,7 @@ function utledSporene(
       }));
     const opprinnelig =
       s.spor === 'vederlag' && !svaretGjelderEtVarsel(s) ? alleKrav.get(s.gjelder) : undefined;
-    const oppslag = varseloppslagVedSvaret(brevene, s);
+    const oppslag = oppslagVed(s);
     const krav = opprinnelig ? oppslag.krav(opprinnelig) : undefined;
     const datoer = sisteKunnskapsdatoer(kunnskapsopplysninger.filter((o) => bakover(s.id, o.id)));
     const iKravpostene = krav ? varsleneForKravpostene(krav) : [];

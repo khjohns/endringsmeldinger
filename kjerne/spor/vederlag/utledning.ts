@@ -4,11 +4,7 @@ import { kravMedVarselendringer, type Varseloppslag } from '../../format/varsele
 import { erFristvarsler } from '../../typer.ts';
 import { beloep } from '../../regler/beloep.ts';
 import { justerteEnhetspriser, resultatAvBeloep } from '../../regler/vederlag.ts';
-import {
-  varselEtterKravet,
-  varseloppslagVedSvaret,
-  varseloppslag,
-} from '../../format/varselendringer.ts';
+import { varselEtterKravet, varseloppslagVedSvaret } from '../../format/varselendringer.ts';
 /**
  * Utledningen i vederlagssporet: versjonsreglene for kravpostene, varselet hver kravpost
  * bygger på, og lesereglene i 4.2 som er vederlagets egne (`KONTROLLER_I_VEDERLAGET`, som
@@ -54,7 +50,6 @@ import {
   type Standpunkt,
   type Svar,
   type Vederlagsledd,
-  type VarselOmVederlaget,
 } from '../../typer.ts';
 
 type Kravversjonsinndata = { kravposter?: Versjonsinndata['poster']; trekker?: readonly unknown[] };
@@ -135,22 +130,6 @@ export function enighetenOmfatterPostene(svar: Svar, poster?: readonly string[])
  */
 export const byggherrenHarBedtOmTilbud = (u: Utledning, id: string | undefined): boolean =>
   id !== undefined && u.spor.vederlag.svar.some((s) => harKrevdTilbud(s, id));
-
-/** Varslene kravpostene i brevene bygger på, det første stedet hvert av dem står (VS-U146 punkt 9). */
-export function kravpostvarsleneISaken(u: Pick<Utledning, 'journal'>): Kravpostvarsel[] {
-  return [...varseloppslag([...dokumenterI(u.journal)]).kjente.values()]
-    .map((x) => x.varsel)
-    .filter(
-      (v): v is Kravpostvarsel =>
-        v.hjemmel !== '32.2' && v.hjemmel !== '33.4' && v.hjemmel !== '34.1.2'
-    );
-}
-
-/** Varslene etter § 34.1.2 vederlagskravene og de korte brevene viser til (VS-U164). */
-export const varsleneOmVederlaget = (u: Pick<Utledning, 'journal'>): VarselOmVederlaget[] =>
-  [...varseloppslag([...dokumenterI(u.journal)]).kjente.values()]
-    .map((x) => x.varsel)
-    .filter((v): v is VarselOmVederlaget => v.hjemmel === '34.1.2');
 
 /**
  * Varselet etter `hjemmel` innsigelsen mot kravposten `p` gjelder: det av varslene kravposten bygger på som ble sendt
