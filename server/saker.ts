@@ -40,6 +40,7 @@ import {
   LaasIkkeGitt,
   lesNesteSakskode,
   LoepenummerTatt,
+  MidlertidigOpptatt,
   opprettSak,
   opprettSakMedPaaberopelse,
   SakFinnesIkke,
@@ -55,6 +56,7 @@ import {
   type Skrivegrunnlag,
   type Skriveutfall,
 } from './kommandoer.ts';
+import { dageneStaar } from './forlengelser.ts';
 import { filnavn, KontraktsforkortelseMangler, lagOppdrag } from './levering.ts';
 import {
   brevfeltINySak,
@@ -121,6 +123,9 @@ function skriveavvisning(feil: unknown): Svar {
   if (feil instanceof KommandoIdBrukt)
     return feilsvar(422, 'KOMMANDO_ID_BRUKT', 'Kommando-ID-en er brukt for en annen kommando.');
   if (feil instanceof UsikkertUtfall || feil instanceof LaasIkkeGitt) return utfallUsikkert();
+  // Totalentreprenøren får også meldingen, så den sier ikke hva brevet ventet på (#3635).
+  if (feil instanceof MidlertidigOpptatt)
+    return feilsvar(503, 'MIDLERTIDIG_OPPTATT', 'Brevet ble ikke sendt. Prøv igjen om litt.');
   loggFeil('Kommandoen ble ikke lagret', feil);
   return feilsvar(500, 'INTERNAL_ERROR', 'Kommandoen ble ikke lagret på grunn av en feil.');
 }
@@ -368,17 +373,25 @@ async function sendKommando(f: Forespoersel, avh: Required<Avhengigheter>): Prom
   const kontekst = sesjonskontekst(bruker.id, prosjekt.prosjektId, medSide(side));
   let utfall;
   try {
-    utfall = await skrivHendelse(avh.datalag, kontekst, sakId, forventet, kommando, (grunnlag) => {
-      const vurdert = skriveutfall(
-        kjernekontekst(grunnlag, kontekst, sakId, avh.nyId),
-        grunnlag,
-        kropp.kommando,
-        avh
-      );
-      // Etter kjernens vurdering, så en kommando kjernen avviser, beholder regelen sin.
-      if (vurdert.skriv && maaGodkjennes(vurdert.rad)) throw new MaaGodkjennes();
-      return vurdert;
-    });
+    utfall = await skrivHendelse(
+      avh.datalag,
+      kontekst,
+      sakId,
+      forventet,
+      kommando,
+      (grunnlag) => {
+        const vurdert = skriveutfall(
+          kjernekontekst(grunnlag, kontekst, sakId, avh.nyId),
+          grunnlag,
+          kropp.kommando,
+          avh
+        );
+        // Etter kjernens vurdering, så en kommando kjernen avviser, beholder regelen sin.
+        if (vurdert.skriv && maaGodkjennes(vurdert.rad)) throw new MaaGodkjennes();
+        return vurdert;
+      },
+      { dageneStaar: dageneStaar(kropp.kommando) }
+    );
   } catch (feil) {
     if (feil instanceof MaaGodkjennes)
       return feilsvar(

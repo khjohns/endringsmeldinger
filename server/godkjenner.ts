@@ -54,6 +54,7 @@ import {
 import { fast, feilsvar, kontraktInaktiv, lagret, ugyldig } from './inngang.ts';
 import {
   kommandosum,
+  LaasIkkeGitt,
   medSkrivegrunnlag,
   skrivHendelse,
   type Skrivegrunnlag,
@@ -550,6 +551,10 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
       stilling: stilling.tekst,
     }),
   };
+  const lukketSvaret = (h: LagretHandling): Svar =>
+    h.handling === 'godkjent'
+      ? lagret([201, sendt(h.eventId, h.fullmakt)], utfallUsikkert)
+      : lukket();
   /** Pakken når den er åpen, eller svaret når den er lukket: brevet er da sendt eller ikke. */
   const lesDen = () =>
     transaksjon<Svar | { pakke: LagretPakke; navn: Map<string, string> }>(
@@ -560,11 +565,7 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
         if (!pakke) return ingenPakke();
         if (pakke.godkjennerId !== f.bruker.id || pakke.aktorId === f.bruker.id)
           return feilsvar(403, 'PAKKE_NEKTET', 'Svaret venter ikke på din godkjenning.');
-        const h = pakke.handling;
-        if (h)
-          return h.handling === 'godkjent'
-            ? lagret([201, sendt(h.eventId, h.fullmakt)], utfallUsikkert)
-            : lukket();
+        if (pakke.handling) return lukketSvaret(pakke.handling);
         if (erInaktiv(f)) return kontraktInaktiv();
         return { pakke, navn: await lesNavnene(foresp, sakId) };
       }
@@ -574,10 +575,26 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
     const naa = await lesDen();
     return 'pakke' in naa ? null : naa;
   };
+  /** Som `lukketImens` etter en annen feil. Uten en lukket pakke avgjør den opprinnelige feilen svaret. */
+  const lukketTrossFeilen = async (): Promise<Svar | null> => {
+    try {
+      return await transaksjon<Svar | null>(avh.datalag, kontekst, async (foresp) => {
+        const pakke = await lesPakke(foresp, sakId, pakkeId);
+        return pakke?.handling && pakke.godkjennerId === f.bruker.id
+          ? lukketSvaret(pakke.handling)
+          : null;
+      });
+    } catch (feil) {
+      loggFeil('Svaret kunne ikke leses på nytt', feil, 'warn');
+      return null;
+    }
+  };
+  let varAapen = false;
   try {
     // Pakken er uforanderlig. At den er åpen, prøver basen når godkjenningen registreres.
     const lest = await lesDen();
     if (!('pakke' in lest)) return lest;
+    varAapen = true;
     const { pakke, navn } = lest;
     const foerste = await skrivHendelse(
       avh.datalag,
@@ -633,6 +650,10 @@ async function godkjenn(f: Forespoersel, avh: Avh, kontekst: BhKontekst): Promis
   } catch (feil) {
     if (feil instanceof Stoppet || feil instanceof PakkeAvsluttet || feil instanceof PakkeNektet) {
       const imens = await lukketImens();
+      if (imens) return imens;
+    } else if (varAapen && !(feil instanceof UsikkertUtfall || feil instanceof LaasIkkeGitt)) {
+      // Dette forsøket er ikke lagret, men svaret kan være sendt fra en annen fane imens (#3635).
+      const imens = await lukketTrossFeilen();
       if (imens) return imens;
     }
     if (feil instanceof Stoppet) return feil.svar;

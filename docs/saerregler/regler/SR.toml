@@ -720,17 +720,22 @@ tema = ["fullmakt"]
 
 [[regel]]
 id = "SR-65"
-regel = "Fristgrunnlaget for fullmakten leses når saksbehandleren legger fram svaret, når svaret, køen og listen i saken leses, og igjen når svaret godkjennes. Godkjenningene i en kontrakt går etter hverandre, så en forlengelse i en annen sak er med i verdien."
+regel = "Fristgrunnlaget for fullmakten leses når saksbehandleren legger fram svaret, når svaret, køen og listen i saken leses, og igjen når svaret godkjennes. Godkjenningene og brevene som kan endre dagene i en sak, går etter hverandre i en kontrakt, så en forlengelse i en annen sak er med i verdien. Et brev som ikke slipper til innen ti sekunder, er ikke sendt, og avsenderen får vite at de kan prøve igjen, men ikke hva brevet ventet på."
 sted = [
   "server/fullmakt.ts:lesFristgrunnlaget",
   "server/godkjenner.ts:verdien",
   "server/godkjenner.ts:medVerdienNaa",
+  "server/kommandoer.ts:skrivHendelse",
+  "server/kommandoer.ts:utstedEndringsordre",
+  "server/forlengelser.ts:dageneStaar",
+  "server/saker.ts:skriveavvisning",
   "database/objekter/koe_api.laas_godkjenningene.sql",
 ]
-belegg = ["GFK-U34 punkt 1", "GFK-U43"]
+belegg = ["GFK-U34 punkt 1", "GFK-U43", "GFK-U29 punkt 7", "GFK-U29 punkt 8", "EO-U77 punkt 4"]
 utfall = "med videre"
 tester = [
   "server/tester/godkjenning.test.ts: godkjennes to svar samtidig, regnes verdien av det andre etter det første, og køen viser den",
+  "server/tester/dagenestaar.test.ts: endrer ikke dagene i noen av bevis-sakene og brukerforløpene",
 ]
 grunn = "At verdien må være den godkjenneren bekreftet, står i SR-69."
 dekning = "utenfor kjernen"
@@ -742,9 +747,20 @@ dekker = [
   "M:S3557f",
   "M:S3533h",
   "M:S3533i",
+  "M:S3635a",
+  "M:S3635b",
+  "M:S3635c",
+  "M:S3635d",
+  "M:S3635e",
+  "M:S3635f",
+  "M:S3635g",
+  "M:S3635h",
+  "M:S3635i",
+  "K:server/saker.ts:skriveavvisning:MIDLERTIDIG_OPPTATT",
   "DM:koe_api.laas_godkjenningene",
   "DK:koe_api.laas_godkjenningene:51403",
   "DK:koe_api.laas_godkjenningene:51407",
+  "DK:koe_api.laas_godkjenningene:51414",
 ]
 
 [[regel]]
