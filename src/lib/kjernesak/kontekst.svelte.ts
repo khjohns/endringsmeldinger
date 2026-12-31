@@ -61,6 +61,7 @@ export { varseletFoerBrevet, varsleneForFristkravet } from '#kjerne/utledning/va
 export {
   datoeneVedVarselet,
   utsagnetMedDatoen,
+  datoenForDokumentet,
   type DatertUtsagn,
 } from '#kjerne/utledning/visning.ts';
 export { svaretPaaForholdet, varselEtter3412KrevesIkke } from '#kjerne/utledning/gjeldende.ts';

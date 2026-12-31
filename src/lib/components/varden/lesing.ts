@@ -78,6 +78,7 @@ import {
   utgifteneIVarselet,
   varsleneMedKunnskapsdato,
 } from '#lib/kjernesak/vederlagskrav.ts';
+import { punktnavnForFristvarsel } from '#lib/kjernesak/kravene.ts';
 import type { DokumentISaken, Utledning, Utsagn } from '#kjerne/utledning/typer.ts';
 import type { Betegnelse, BrevetISporet, Visning } from '#kjerne/utledning/visning.ts';
 import { tidligereSvar, type TidligereSvar } from '#lib/kjernesak/tidligeresvar.ts';
@@ -591,6 +592,10 @@ export const brevetMedDatoen = (
         ),
       }
     : b;
+
+/** Brevet eller dokumentet `b` varselet `id` står i, med datoen totalentreprenøren sist oppga (VS-U146 punkt 10 og 11). */
+export const brevetMedVarselet = (u: Utledning, b: Brevet, id: string, dato: string): Brevet =>
+  brevetMedDatoen(b, dato, punktnavnForFristvarsel(u, id));
 
 const elementenePerUtledning = new WeakMap<Utledning, Map<string, Brevet>>();
 

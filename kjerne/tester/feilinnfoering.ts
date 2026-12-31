@@ -10981,6 +10981,34 @@ const MUTASJONER: Mutasjon[] = [
       'trekket som gjelder sporet, er det kravet falt bort ved, også når påberopelsen trekkes etterpå',
     ],
   },
+  {
+    id: 'F3672c',
+    feilklasse:
+      'tidslinja gir et dokument med to varsler datoen for det ene varselet (VS-U146 punkt 10)',
+    fil: `${K}/utledning/varselsdatoene.ts`,
+    endringer: [['return datoene.size === 1 ? datoen! : null;', 'return datoen ?? null;']],
+    mal: ['et dokument med to varsler beholder datoen dokumentet har, når bare den ene er rettet'],
+  },
+  {
+    id: 'F3672d',
+    feilklasse:
+      'tidslinja viser datoen dokumentet hadde før totalentreprenøren rettet den (VS-U146 punkt 11)',
+    fil: `${K}/utledning/varselsdatoene.ts`,
+    endringer: [['return datoene.size === 1 ? datoen! : null;', 'return null;']],
+    mal: [
+      'et rettet dokument med varselet etter punkt 34.4 har den rettede datoen i varslene, skjemaene og tidslinja',
+    ],
+  },
+  {
+    id: 'F3672f',
+    feilklasse:
+      '«Varsler og datoer» omtaler dokumentet med datoen fra før rettingen (VS-U146 punkt 11)',
+    fil: 'src/lib/components/varden/varsellinjene.ts',
+    endringer: [['brev: brevetMedVarselet(u, b, v.id, v.sendt),', 'brev: b,']],
+    mal: [
+      'et rettet dokument med varselet etter punkt 34.4 har den rettede datoen i varslene, skjemaene og tidslinja',
+    ],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

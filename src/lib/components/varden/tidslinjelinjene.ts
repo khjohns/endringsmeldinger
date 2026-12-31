@@ -7,7 +7,7 @@
 import type { Regelsett } from '#kjerne/regler/regelsett.ts';
 import type { OppgittDatofelt, Spor } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
-import { sisteDatoopplysning } from '#lib/kjernesak/kontekst.svelte.ts';
+import { datoenForDokumentet, sisteDatoopplysning } from '#lib/kjernesak/kontekst.svelte.ts';
 import {
   brevene,
   dagenSendt,
@@ -152,7 +152,7 @@ function brevlinjene(u: Utledning, spor: Spor, regler?: Regelsett, gjelder?: str
     return {
       ...brevkilden(b),
       noekkel: b.id,
-      naar: dagenSendt(b),
+      naar: (b.lagtTilAv === 'TE' && datoenForDokumentet(u, b.id)) || dagenSendt(b),
       hva,
       tillegg: [
         ...(b.beskrivelse ? [b.beskrivelse] : []),

@@ -4,6 +4,8 @@
  * Modulen sier ikke om varselet kom i tide.
  */
 
+import { dokumenterI } from '../format/leser.ts';
+import { varseloppslag } from '../format/varselendringer.ts';
 import { stedet } from '../spor/forhold/format.ts';
 import {
   sisteDatoopplysning,
@@ -97,6 +99,21 @@ function varseletEtter322(u: Utledning): DatertUtsagn | null {
     return { id: foerst.id, dokument: stedet(foerst), dato: foerst.henvisning.dato };
   const id = varseletForForholdssvaret(u, krav);
   return id === undefined ? null : utsagnetMedDatoen(u, id);
+}
+
+/**
+ * Datoen totalentreprenøren sist oppga for dokumentet med varselet (VS-U146 punkt 10 og 11), eller `null`
+ * når de ikke bygger på det, eller når varslene i det har ulike datoer.
+ */
+export function datoenForDokumentet(u: Utledning, dokument: string): string | null {
+  const datoene = new Set(
+    [...varseloppslag([...dokumenterI(u.journal)]).kjente.values()].flatMap(
+      ({ varsel: { henvisning: h } }) =>
+        'dokument' in h && h.dokument === dokument ? [h.dato] : []
+    )
+  );
+  const [datoen] = datoene;
+  return datoene.size === 1 ? datoen! : null;
 }
 
 /**
