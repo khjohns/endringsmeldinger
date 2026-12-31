@@ -1557,7 +1557,7 @@ function standpunkteneIUtkastet(
     standpunkter: STANDPUNKTER_I_VEDERLAGET(utfylt, krav, p, () => `utkast-${n++}`),
     utregning,
   });
-  const medIBrevet = iBrevet({ spor: 'vederlag', standpunkter }, p);
+  const medIBrevet = iBrevet({ standpunkter }, p);
   const grunner = p.spor.vederlag.subsidiaer.map((grunn) => ({ grunn }));
   const svarene = new Map(
     kravpostvurderinger(original, krav).map(({ post, svar }) => [post.id, svar])

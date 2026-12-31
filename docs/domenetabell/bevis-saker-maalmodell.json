@@ -1724,8 +1724,15 @@
         {
           "etter": 6,
           "rolle": "kontroll",
-          "kilde": ["GR-U4"],
+          "kilde": ["VS-U178"],
           "prov": { "handling": "revisjon", "spor": "forhold", "resultat": "godkjent" },
+          "forventet": { "avvist": true, "regel": "UGYLDIG_VURDERING" }
+        },
+        {
+          "etter": 6,
+          "rolle": "kontroll",
+          "kilde": ["GR-U4", "VS-U178"],
+          "prov": { "handling": "revisjon", "spor": "forhold", "resultat": "godkjent", "varslet_i_tide": true },
           "forventet": { "avvist": false }
         },
         {

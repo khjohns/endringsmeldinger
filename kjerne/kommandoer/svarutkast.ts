@@ -6,7 +6,7 @@ import type { Svarutkast } from './kommando.ts';
 import { avvis, type Avvisning, type Krav } from '../typer.ts';
 import type { Utledning } from '../utledning/typer.ts';
 
-export function iBrevet(svar: Pick<Svarinnhold, 'standpunkter' | 'spor'>, u: Utledning): boolean[] {
+export function iBrevet(svar: Pick<Svarinnhold, 'standpunkter'>, u: Utledning): boolean[] {
   const tidligere = tidligereSvar(u);
   return svar.standpunkter.map((p) => meddeles(p, tidligere));
 }

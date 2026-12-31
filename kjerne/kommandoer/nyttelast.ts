@@ -44,7 +44,7 @@ import { gjeldendeDokumenter, korrespondansefeil } from '../utledning/dokumenten
 import type { Utledning } from '../utledning/typer.ts';
 import { feilIValget } from '../utledning/foresporsler.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
-import { meddeles, tidligereSvar } from '../utledning/innsigelser.ts';
+import { meddeles, tidligereSvar, type TidligereSvar } from '../utledning/innsigelser.ts';
 import {
   kontrollerFristhenvisningen,
   NYTTELAST_I_FRISTEN,
@@ -243,10 +243,12 @@ function kontrollerSvaretPaaVarselet(
  * predikatet, terskelen og teksten har ett hjem (#2821).
  */
 export function utenInnsigelseAvvisning(
-  svarene: readonly { spor: Spor; gjelder: string; standpunkter: Standpunkt[] }[],
+  svarene: readonly Standpunkt[][],
   u: Utledning
 ): Avvisning | null {
-  return svarene.some((x) => !x.standpunkter.some((st) => sierNoeOmVarselet(st, x, u)))
+  if (!svarene.length) return null;
+  const tidligere = tidligereSvar(u);
+  return svarene.some((svar) => !svar.some((st) => sierNoeOmVarselet(st, tidligere)))
     ? avvis(
         'INGEN_INNSIGELSE',
         'Svaret på varselet sier bare at byggherren ikke har noen innsigelse. Da trenger byggherren ikke svare.'
@@ -260,10 +262,10 @@ export function utenInnsigelseAvvisning(
  * svarene i brevet samlet.
  */
 function medSvarPaaVarsler(svarstandpunkter: Svarstandpunkter) {
-  const svarene: { spor: Spor; gjelder: string; standpunkter: Standpunkt[] }[] = [];
+  const svarene: Standpunkt[][] = [];
   const kontroll: Svarstandpunkter = (s, utregning, krav, paaberopelse) => {
     const standpunkter = svarstandpunkter(s, utregning, krav, paaberopelse);
-    if (!('spor' in krav)) svarene.push({ spor: s.spor, gjelder: s.gjelder, standpunkter });
+    if (!('spor' in krav)) svarene.push(standpunkter);
     return standpunkter;
   };
   const utenInnsigelse = (u: Utledning): Avvisning | null => utenInnsigelseAvvisning(svarene, u);
@@ -273,14 +275,10 @@ function medSvarPaaVarsler(svarstandpunkter: Svarstandpunkter) {
 /**
  * VS-U110 og VS-U178. Bare et meddelt standpunkt kan sendes alene.
  */
-export function sierNoeOmVarselet(
-  st: Standpunkt,
-  _svar: { spor: Spor; gjelder: string },
-  u: Utledning
-): boolean {
+function sierNoeOmVarselet(st: Standpunkt, tidligere: readonly TidligereSvar[]): boolean {
   if (st.art === 'justering' || st.art === 'ikke_svar') return true;
   if (!erStandpunktTilVarsel(st)) return false;
-  return meddeles(st, tidligereSvar(u), true);
+  return meddeles(st, tidligere, true);
 }
 
 /**

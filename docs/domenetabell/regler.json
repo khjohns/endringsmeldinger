@@ -2002,6 +2002,13 @@
       "dato": "2026-12-27",
       "ref": "../plans/vedtak.md#mm-u79",
       "radetikett": "MM-U79: Byggherrens svar fryser det de har skrevet"
+    },
+    {
+      "id": "VS-U178",
+      "type": "vedtak",
+      "dato": "2026-12-31",
+      "ref": "../plans/vedtak.md#vs-u178",
+      "radetikett": "VS-U178: Hva skal brevet si om det byggherren har skrevet før om et varsel?"
     }
   ],
   "rader": [

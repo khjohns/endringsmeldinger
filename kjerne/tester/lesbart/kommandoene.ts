@@ -185,7 +185,13 @@ export const KOMMANDOENE: Lesbar[] = [
   [
     'utledning/innsigelser.ts',
     'predikat',
-    'tidligereSvar meddeles',
+    'tidligereSvar',
+    ['kommandoer/nyttelast.ts:utenInnsigelseAvvisning', 'kommandoer/svarutkast.ts:iBrevet'],
+  ],
+  [
+    'utledning/innsigelser.ts',
+    'predikat',
+    'meddeles',
     ['kommandoer/nyttelast.ts:sierNoeOmVarselet', 'kommandoer/svarutkast.ts:iBrevet'],
   ],
   ['utledning/innsigelser.ts', 'predikat', 'tidligereSvar kildeneTilSvaret', [BREVTEKST_FOR]],
@@ -193,7 +199,6 @@ export const KOMMANDOENE: Lesbar[] = [
   [PAAKREVDE_VARSELSVAR, 'predikat', 'besvart hjemmel', ['spor/vederlag/kommando.ts:svarsperre']],
   [PAAKREVDE_VARSELSVAR, 'predikat', 'besvart spoersmaal gjelder', [VEDERLAGSUTKASTET]],
   ['SpoersmaalIUtkastet', 'kommando', 'spoersmaal gjelder', [VEDERLAGSUTKASTET]],
-  ['kommandoer/nyttelast.ts:utenInnsigelseAvvisning', 'relasjon', 'standpunkter'],
   [
     'kommandoer/nyttelast.ts:medSvarPaaVarsler',
     'relasjon',

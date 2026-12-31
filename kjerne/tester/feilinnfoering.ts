@@ -6844,7 +6844,7 @@ const MUTASJONER: Mutasjon[] = [
     id: 'F2733a',
     feilklasse: 'eget svar uten innsigelse godtas selv om det ikke meddeler noe (VS-U110, VS-U178)',
     fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['return meddeles(st, tidligereSvar(u), true);', 'return true;']],
+    endringer: [['return meddeles(st, tidligere, true);', 'return true;']],
     mal: [
       'tar imot to påfølgende svar uten innsigelse etter en tidligere innsigelse',
       'VS-U110: svaret på varselet etter punkt',
@@ -6856,7 +6856,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'eget svar uten innsigelse avvises selv etter en innsigelse mot et annet varsel (VS-U178)',
     fil: `${K}/kommandoer/nyttelast.ts`,
-    endringer: [['return meddeles(st, tidligereSvar(u), true);', 'return !st.iTide;']],
+    endringer: [['return meddeles(st, tidligere, true);', 'return !st.iTide;']],
     mal: [
       '34.1.2 etter innsigelse mot A meddeles også standpunkt uten innsigelse mot B',
       'et svar uten innsigelse kan sendes etter et med innsigelse',
@@ -6882,8 +6882,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/kommandoer/nyttelast.ts`,
     endringer: [
       [
-        'return svarene.some((x) => !x.standpunkter.some(',
-        'return svarene.length > 0 && svarene.every((x) => !x.standpunkter.some(',
+        'return svarene.some((svar) => !svar.some(',
+        'return svarene.length > 0 && svarene.every((svar) => !svar.some(',
       ],
     ],
     mal: ['et eget svar uten innsigelse avvises også i et brev med et annet svar'],
