@@ -8,7 +8,7 @@ import {
   type Forholdstilfelle,
 } from '#kjerne/spor/forhold/tekst.ts';
 import type { Brevref, Brevinnholdet, Standpunktet } from '../lesing';
-import { utenforInnsigelsen } from '#lib/kjernesak/tidligeresvar.ts';
+import { utenforInnsigelsen } from '#lib/kjernesak/kontekst.svelte.ts';
 import type { Innsigelsen } from '../svarvilkaar';
 import { FEILET_VED_VARSELET, innsigelsesordene, SKJEMA } from './svaret';
 import { brevref, formnavn, metodenavn, oppgjoersformEtter } from './felles';

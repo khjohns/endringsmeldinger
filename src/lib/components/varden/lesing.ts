@@ -70,6 +70,8 @@ import {
   nesteIRekken,
   slikDenVises,
   trekketISporet,
+  tidligereSvar,
+  type TidligereSvar,
 } from '#lib/kjernesak/kontekst.svelte.ts';
 import { KUNNSKAPSDATO } from './tekster/kunnskapsdato';
 import {
@@ -81,7 +83,6 @@ import {
 import { punktnavnForFristvarsel } from '#lib/kjernesak/kravene.ts';
 import type { DokumentISaken, Utledning, Utsagn } from '#kjerne/utledning/typer.ts';
 import type { Betegnelse, BrevetISporet, Visning } from '#kjerne/utledning/visning.ts';
-import { tidligereSvar, type TidligereSvar } from '#lib/kjernesak/tidligeresvar.ts';
 import { partstekstene, standpunktstekstene } from './blanketten';
 import type { GjeldendeFristdato } from '#lib/kjernesak/brevtekst.ts';
 import type { Snippet } from 'svelte';

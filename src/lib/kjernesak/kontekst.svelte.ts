@@ -58,6 +58,13 @@ export { elementenesSpor } from '#kjerne/kommandoer/handlinger.ts';
 export { harForbeholdOmForholdet } from '#kjerne/kommandoer/nyttelast.ts';
 export { datoenDetBleSendt } from '#kjerne/utledning/dagene.ts';
 export { varseletFoerBrevet, varsleneForFristkravet } from '#kjerne/utledning/varslene.ts';
+/** Byggherrens tidligere svar om varslene (VS-U178, #3661). */
+export {
+  endredeVarselstandpunkter,
+  tidligereSvar,
+  utenforInnsigelsen,
+  type TidligereSvar,
+} from '#kjerne/utledning/visning.ts';
 /** G-10 i BF-52: datoene ved varselet, som skjemaene i Varden viser. */
 export {
   datoeneVedVarselet,
