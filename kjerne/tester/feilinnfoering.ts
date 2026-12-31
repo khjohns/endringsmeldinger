@@ -10963,7 +10963,10 @@ const MUTASJONER: Mutasjon[] = [
       'et svar i et dokument på et krav som er trukket, regnes som svar på det nye (OV-U150 punkt 4)',
     fil: `${K}/utledning/visning.ts`,
     endringer: [
-      ['    alleKravene(u, spor).flatMap((k) =>', '    u.spor[spor].krav.flatMap((k) =>'],
+      [
+        '    alleKravene(u, spor)\n      .slice(0, -1)',
+        '    u.spor[spor].krav\n      .slice(0, -1)',
+      ],
     ],
     mal: ['et svar på et trukket krav teller ikke; et svar på kravet som gjelder, teller'],
   },
@@ -10987,7 +10990,9 @@ const MUTASJONER: Mutasjon[] = [
       'tidslinja gir et dokument med to varsler datoen for det ene varselet (VS-U146 punkt 10)',
     fil: `${K}/utledning/varselsdatoene.ts`,
     endringer: [['return datoene.size === 1 ? datoen! : null;', 'return datoen ?? null;']],
-    mal: ['et dokument med to varsler beholder datoen dokumentet har, når bare den ene er rettet'],
+    mal: [
+      'et dokument med to varsler beholder datoen dokumentet har, når kravet bygger på begge og bare den ene er rettet',
+    ],
   },
   {
     id: 'F3672d',
@@ -11039,8 +11044,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/visning.ts`,
     endringer: [
       [
-        '        ...punkter(staar, byttet.hjemmel),',
-        '        ...punkter(post.varsler, byttet.hjemmel).filter((v) => !til.includes(v.id)),',
+        '[...staar.map((v) => v.henvisning.element ?? v.id), ...til].map(punkt)',
+        '[...foer.map((v) => v.element ?? v.varsel).filter((id) => !til.includes(id)), ...til].map(punkt)',
       ],
     ],
     mal: [

@@ -17,8 +17,9 @@ import {
   type Brevet,
   type Brevref,
 } from './lesing';
+import { iDagIOslo } from './dagen.svelte';
 import { utgifteneIVarselet } from '#lib/kjernesak/vederlagskrav.ts';
-import { KRAVSKJEMA, TIDSLINJE, VARSLENE, dagensDato, kl, oppgittDato } from './tekster';
+import { KRAVSKJEMA, TIDSLINJE, VARSLENE, kl, oppgittDato } from './tekster';
 import {
   akseptfristene,
   varsellinjeneIForholdet,
@@ -45,7 +46,7 @@ export type Utfyltlinje = Pick<Datolinje, 'naar' | 'hva' | 'kilde'>;
 
 /** Dagen brevet sendes. */
 export const sendelinjen = (hva: string): Utfyltlinje => ({
-  naar: dagensDato(),
+  naar: iDagIOslo(),
   hva,
   kilde: KRAVSKJEMA.naarDuSender,
 });

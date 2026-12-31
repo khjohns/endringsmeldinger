@@ -11,11 +11,10 @@
 
 import { tidligereSvar } from './innsigelser.ts';
 import { utregningIFristen } from '../spor/frist/format.ts';
-import type { Kravpost, Vederlagsledd, Fristrad } from '../typer.ts';
+import type { Vederlagsledd, Fristrad } from '../typer.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
 import { etterAkseptfristen } from '../regler/akseptfrist.ts';
 import { dokumenterI, registrertDato, sakstittelen } from '../format/leser.ts';
-import { besvarteKravposter } from '../spor/vederlag/utledning.ts';
 import {
   kravposterI,
   svarenePaaKravpostene,
@@ -389,23 +388,19 @@ export function gjelderAndreVarslerEtterByttet(
   { fra, til, poster }: { fra: string; til: readonly string[]; poster: readonly string[] }
 ): boolean {
   const krav = u.spor.vederlag.gjeldendeKrav;
-  const naa = new Map((krav ? kravposterI(krav) : []).map((p) => [p.id, p.varsler ?? []]));
-  const punkter = (varsler: Kravpost['varsler'], hjemmel: string) =>
-    (varsler ?? []).flatMap((v) =>
-      v.hjemmel === hjemmel
-        ? [{ id: v.henvisning.element ?? v.id, henvisning: { dato: null } }]
-        : []
-    );
-  return besvarteKravposter(u, svar).some(({ post }) => {
-    const varslene = naa.get(post.id) ?? [];
+  const vedSvaret = u.varsleneVedSvaret[svar.id] ?? [];
+  const punkt = (id: string) => ({ id, henvisning: { dato: null } });
+  return (krav ? kravposterI(krav) : []).some((post) => {
+    const varslene = post.varsler ?? [];
     const byttet = varslene.find((v) => v.id === fra);
     if (!byttet || !poster.includes(post.id)) return false;
-    const staar = varslene.filter((v) => v !== byttet);
+    const foer = vedSvaret.filter((v) => v.post === post.id && v.hjemmel === byttet.hjemmel);
+    const staar = varslene.filter((v) => v !== byttet && v.hjemmel === byttet.hjemmel);
     return (
-      varselendringene(punkter(post.varsler, byttet.hjemmel), [
-        ...punkter(staar, byttet.hjemmel),
-        ...til.map((id) => ({ id, henvisning: { dato: null } })),
-      ]).length > 0
+      varselendringene(
+        foer.map((v) => punkt(v.element ?? v.varsel)),
+        [...staar.map((v) => v.henvisning.element ?? v.id), ...til].map(punkt)
+      ).length > 0
     );
   });
 }
@@ -793,12 +788,14 @@ export interface IDokument {
 const INGENTING_I_DOKUMENT: IDokument = { varsel: false, krav: false, svar: false };
 
 /**
- * OV-U150 punkt 4. Et rettet dokument teller ikke, og heller ikke et svar på et eldre krav.
+ * OV-U150 punkt 4. Et rettet dokument teller ikke, og heller ikke et svar på et eldre krav enn det siste,
+ * som kan være trukket.
  */
 export function iDokument(u: Utledning, spor: Spor): IDokument {
-  const gjeldende = u.spor[spor].gjeldendeKrav?.id;
   const eldre = new Set(
-    alleKravene(u, spor).flatMap((k) => (k.id === gjeldende ? [] : [k.dokument]))
+    alleKravene(u, spor)
+      .slice(0, -1)
+      .map((k) => k.dokument)
   );
   const punktene = gjeldendeDokumenter(u)
     .flatMap((d) => d.innhold)

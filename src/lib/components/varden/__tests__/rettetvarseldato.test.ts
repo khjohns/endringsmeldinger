@@ -77,12 +77,14 @@ it.each(['32.2', '33.4', '34.1.2', '34.4'] as const)(
   }
 );
 
-it('et dokument med to varsler beholder datoen dokumentet har, når bare den ene er rettet', () => {
+/** Et dokument med varsler om graving og riving, og kravet som bygger på `brukte`. Graving rettes. */
+function medToVarsler(part: 'TE' | 'BH', brukte: readonly ('Graving' | 'Riving')[]) {
   const s = sak();
   s.send('TE', PAABEROPELSE);
-  const rad = s.send('TE', {
+  const arbeidene = ['Graving', 'Riving'] as const;
+  const rad = s.send(part, {
     type: 'registrert_brev',
-    innhold: ['Graving', 'Riving'].map((gjelder) => ({
+    innhold: (part === 'TE' ? arbeidene : brukte).map((gjelder) => ({
       avsender: 'TE',
       art: 'varsel',
       spor: 'vederlag',
@@ -97,21 +99,45 @@ it('et dokument med to varsler beholder datoen dokumentet har, når bare den ene
   s.send(
     'TE',
     vederlagskrav(
-      varsler.map((varsel, i) => ({
+      brukte.map((beskrivelse) => ({
         ...REGNING,
-        beskrivelse: ['Graving', 'Riving'][i],
-        varsler: [{ hjemmel: '34.4', varsel, dokument: rad.event_id, dato: '2026-09-30' }],
+        beskrivelse,
+        varsler: [
+          {
+            hjemmel: '34.4',
+            varsel: varsler[arbeidene.indexOf(beskrivelse)],
+            dokument: rad.event_id,
+            dato: '2026-09-30',
+          },
+        ],
       }))
     )
   );
   s.send('TE', { type: 'retting_av_varseldato', varsel: varsler[0], til: '2026-09-28' });
   const u = s.u();
-  expect(varsellinjeneISaken(u, brevene(u)).map((v) => [v.naar, v.arbeid])).toEqual(
-    expect.arrayContaining([
-      ['2026-09-28', 'Graving'],
-      ['2026-09-30', 'Riving'],
-    ])
-  );
-  const linja = tidslinjelinjene(u, 'vederlag').find((l) => l.noekkel === rad.event_id)!;
-  expect(linja.naar).toBe('2026-09-30');
+  return {
+    varslene: varsellinjeneISaken(u, brevene(u)).map((v) => [v.naar, v.arbeid]),
+    linja: tidslinjelinjene(u, 'vederlag').find((l) => l.noekkel === rad.event_id)!,
+  };
+}
+
+it.each([
+  ['begge', ['Graving', 'Riving']],
+  ['bare det ene', ['Graving']],
+] as const)(
+  'et dokument med to varsler beholder datoen dokumentet har, når kravet bygger på %s og bare den ene er rettet',
+  (_, brukte) => {
+    const { varslene, linja } = medToVarsler('TE', brukte);
+    expect(varslene).toContainEqual(['2026-09-28', 'Graving']);
+    expect(linja.naar).toBe('2026-09-30');
+  }
+);
+
+it('et dokument byggherren la til, står med datoen byggherren oppga, og varselet med totalentreprenørens (OV-U150 punkt 2)', () => {
+  const { varslene, linja } = medToVarsler('BH', ['Graving']);
+  expect(varslene).toContainEqual(['2026-09-28', 'Graving']);
+  expect([linja.naar, linja.kilde]).toEqual([
+    '2026-09-30',
+    expect.stringMatching(/^Sendt ifølge byggherren/),
+  ]);
 });

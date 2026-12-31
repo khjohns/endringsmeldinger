@@ -122,7 +122,10 @@ describe('det dokumentene har om sporet (OV-U150 punkt 4)', () => {
     const s = paaberopt();
     s.send('BH', svarPaa(s.send('TE', vederlag(100_000))));
     expect(sporene(s.journal).vederlag.svar).toBe(true);
-    if (trekkes) s.send('TE', { type: 'trekk', spor: 'vederlag' });
+    if (trekkes) {
+      s.send('TE', { type: 'trekk', spor: 'vederlag' });
+      expect(sporene(s.journal).vederlag.svar, 'uten et nytt krav').toBe(true);
+    }
     const gjeldende = s.send('TE', vederlag(200_000));
     expect(sporene(s.journal).vederlag.svar).toBe(false);
     expect(radene(s.journal).rad.vederlag.i_dokument.svar).toBe(false);
