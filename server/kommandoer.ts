@@ -220,6 +220,17 @@ const medKjerneutgaven = (r: sql.Request): sql.Request =>
     .input('projeksjonsversjon', sql.Int, KJERNE.projeksjonsversjon)
     .input('regelversjon', sql.Int, KJERNE.regler.versjon);
 
+/** Tar låsen på godkjenningene i prosjektet. Et avslag gjelder tilgangen til prosjektet, ikke saken. */
+async function laasGodkjenningene(foresp: Foresp): Promise<void> {
+  try {
+    await foresp().execute('koe_api.laas_godkjenningene');
+  } catch (feil) {
+    if (feilnummer(feil) === NEKTET)
+      throw new SkrivingAvvist((feil as Error).message, { cause: feil });
+    throw feil;
+  }
+}
+
 /** Innholdet i `sak_opprettet` som kjernen har godtatt. */
 export interface Innhold {
   format: number;
@@ -566,7 +577,7 @@ export async function skrivHendelse<A>(
       // Summen gjelder saken, så en kvittering for en annen sak har gitt 51410.
       const kvittering = await lesKvittering(foresp, kommando);
       if (kvittering) return { skriv: 'gjentatt', rad: kvittering };
-      if (!dageneStaar) await foresp().execute('koe_api.laas_godkjenningene');
+      if (!dageneStaar) await laasGodkjenningene(foresp);
       const { grunnlag, journaler, maal } = await lesSkrivegrunnlag(
         foresp,
         kontekst,
@@ -920,7 +931,7 @@ export async function utstedEndringsordre<A>(
           throw new UgyldigKommando('Samme sak er berørt to ganger.');
         const kvittering = await lesKvittering(foresp, kommando);
         if (kvittering) return { skriv: 'gjentatt', rad: kvittering };
-        await foresp().execute('koe_api.laas_godkjenningene');
+        await laasGodkjenningene(foresp);
         // Løpenumrene låses før sakene, som i `skrivHendelse` (vranglås, 1205).
         const sakskode = await lesSakskode(foresp, sakId, ENDRINGSORDRE);
         const journaler = await lesJournalene(foresp, berorte.map((b) => b.sakId).sort());
