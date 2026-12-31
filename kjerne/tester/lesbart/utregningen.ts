@@ -103,12 +103,7 @@ export const UTREGNINGEN: Lesbar[] = [
     ],
   ],
   // KA-U64: varselet en kravpost trenger, for standpunktet til varselet i svaret.
-  [
-    'spor/vederlag/format.ts',
-    'predikat',
-    'varselhjemmel',
-    ['spor/vederlag/kommando.ts', 'spor/vederlag/utledning.ts'],
-  ],
+  ['spor/vederlag/format.ts', 'predikat', 'varselhjemmel', ['spor/vederlag/utledning.ts']],
   [
     'spor/vederlag/format.ts',
     'regelsett',
@@ -188,25 +183,6 @@ export const UTREGNINGEN: Lesbar[] = [
       'spor/vederlag/kommando.ts:ugyldigIVederlaget',
       'spor/vederlag/kommando.ts:feilIOppgjoersformen',
     ],
-  ],
-  // VS-U178 og VS-U179.
-  [
-    'regler/vederlag.ts',
-    'regelsett',
-    'krevStandpunkt',
-    ['spor/vederlag/kommando.ts:feilIVurderingenePaaVarselet'],
-  ],
-  [
-    'regler/vederlag.ts:krevStandpunkt',
-    'regelsett',
-    'varslet_i_tide hovedkrav_varslet_i_tide',
-    ['regler/vederlag.ts:krevStandpunkt'],
-  ],
-  [
-    'regler/vederlag.ts:kontrollerStandpunktEtter344',
-    'regelsett',
-    'varslet_i_tide oppgjoersform',
-    ['regler/vederlag.ts:kontrollerStandpunktEtter344'],
   ],
   // VS-U79: varselet svaret på et varsel gjelder, og dagen kravene ble sendt.
   [

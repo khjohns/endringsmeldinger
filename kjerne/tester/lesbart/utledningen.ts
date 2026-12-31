@@ -11,6 +11,8 @@ const SVARET_MED_ID = ['utledning/striden.ts:utsagnetStrider', 'kommandoer/nytte
 /** Når bare kravet er trukket. */
 const TRUKKET_FOR_SEG = 'utledning/bortfallet.ts:falletVedEgetTrekk';
 const TIDLIGERE_SVAR = 'utledning/innsigelser.ts:tidligereSvar';
+const UTEN_INNSIGELSE_MOT_POSTEN = 'utledning/innsigelser.ts:utenInnsigelseMotPosten';
+const HENVISNINGEN_ER_RETTET = 'utledning/innsigelser.ts:henvisningenErRettet';
 const KILDENE_TIL_SVARET = 'utledning/innsigelser.ts:kildeneTilSvaret';
 const KONTROLLER_HENVISNINGENE = 'utledning/innsigelser.ts:ugyldigeSvarhenvisninger';
 
@@ -259,6 +261,15 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['utledning/utled.ts:utledSporene.plasser', 'relasjon', 'id versjon'],
   ['utledning/utled.ts:utledSporene.registrer', 'relasjon', 'id'],
   // VS-U178, VS-U179 og MM-U60 punkt 7.
+  ['FellesSvar', 'utsagn', 'standpunkter', [UTEN_INNSIGELSE_MOT_POSTEN]],
+  ['Standpunkt', 'utsagn', 'hvisForSent', [UTEN_INNSIGELSE_MOT_POSTEN]],
+  ['spor/vederlag/format.ts', 'utsagn', 'kravposterI', [TIDLIGERE_SVAR]],
+  ['FellesSvar', 'relasjon', 'gjelder', [TIDLIGERE_SVAR]],
+  ['Kravpost', 'utsagn', 'beskrivelse', [TIDLIGERE_SVAR]],
+  ['Standpunkt', 'utsagn', 'mener', [TIDLIGERE_SVAR]],
+  ['Svarhenvisning', 'relasjon', 'hendelse', [HENVISNINGEN_ER_RETTET]],
+  ['Besvart', 'relasjon', 'henvisninger', [KRAVENDRINGEN]],
+  ['utledning/innsigelser.ts', 'predikat', 'henvisningenErRettet', [KRAVENDRINGEN]],
   [
     'Utledning',
     'relasjon',
@@ -275,7 +286,7 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['Svarhenvisning', 'relasjon', 'hendelse element', [KILDENE_TIL_SVARET]],
   ['Svarhenvisning', 'utsagn', 'hjemmel', [KILDENE_TIL_SVARET]],
   ['FellesSvar', 'relasjon', 'henvisninger', [KILDENE_TIL_SVARET, KONTROLLER_HENVISNINGENE]],
-  ['Utledning', 'relasjon', 'journal', ['utledning/innsigelser.ts:kildeneTilSvaret.versjon']],
+  ['Utledning', 'relasjon', 'journal', [HENVISNINGEN_ER_RETTET]],
   ['format/leser.ts', 'utsagn', 'dokumenterI', [TIDLIGERE_SVAR, KONTROLLER_HENVISNINGENE]],
   [
     'format/leser.ts',
@@ -291,12 +302,12 @@ export const UTLEDNINGEN: Lesbar[] = [
   ['Varselet', 'relasjon', 'hjemmel post varsel', [TIDLIGERE_SVAR]],
   ['VarseletVedSvaret', 'relasjon', 'varselId', [TIDLIGERE_SVAR]],
   ['Domenehendelse', 'utsagn', 'lagtTil', [KILDENE_TIL_SVARET]],
-  ['Utledning', 'utsagn', 'dokumentene', [KILDENE_TIL_SVARET]],
-  ['DokumentISaken', 'relasjon', 'rettetAv', [KILDENE_TIL_SVARET]],
-  ['LagtTil', 'relasjon', 'id', [KILDENE_TIL_SVARET]],
+  ['Utledning', 'utsagn', 'dokumentene', [HENVISNINGEN_ER_RETTET]],
+  ['DokumentISaken', 'relasjon', 'rettetAv', [HENVISNINGEN_ER_RETTET]],
+  ['LagtTil', 'relasjon', 'id', [HENVISNINGEN_ER_RETTET]],
   ['LagtTil', 'utsagn', 'innhold sendt', [KILDENE_TIL_SVARET]],
   ['Dokumentpunkt', 'relasjon', 'id avsender spor', [KILDENE_TIL_SVARET]],
-  ['Dokumentpunkt', 'utsagn', 'hjemmel', [KILDENE_TIL_SVARET]],
+  ['Dokumentpunkt', 'utsagn', 'hjemmel art', [KILDENE_TIL_SVARET]],
   [
     'utledning/innsigelser.ts',
     'predikat',

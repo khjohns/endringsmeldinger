@@ -14,7 +14,16 @@ const MED_ARBEIDET = 'frosset/varselendringstekst.ts:varselendringstekst.medArbe
 const OMTALT = 'frosset/varselendringstekst.ts:varselendringstekst.omtalt';
 const OM_VARSELET_I_SVARET = 'spor/forhold/tekst.ts:omVarseletISvaret';
 
+const INNSIGELSENE_I_FORESPORSELEN = 'frosset/brevtekst.ts:innsigelseneIForesporselen';
+const SISTE_I_FORESPORSELEN = `${INNSIGELSENE_I_FORESPORSELEN}.siste`;
+
 export const BREVTEKSTEN: Lesbar[] = [
+  // LV-U84 punkt 18. Siste meddelte standpunkt i forespørselen.
+  ['Saken', 'relasjon', 'tidligereSvar', [SISTE_I_FORESPORSELEN]],
+  ['TidligereSvar', 'relasjon', 'svar', [SISTE_I_FORESPORSELEN]],
+  ['TidligereSvar', 'utsagn', 'standpunkt', [SISTE_I_FORESPORSELEN]],
+  ['FellesSvar', 'relasjon', 'id', [SISTE_I_FORESPORSELEN]],
+  [SISTE_I_FORESPORSELEN, 'relasjon', 'id gjelder svar', [INNSIGELSENE_I_FORESPORSELEN]],
   // Brevteksten (frosset/brevtekst.ts, LV-U2, LV-U3, #369). Leses bare når brevet skrives.
   [
     'Dokumentdata',
@@ -279,7 +288,12 @@ export const BREVTEKSTEN: Lesbar[] = [
     'lagBrevtekst lagDeresRef forbeholdetBestrider',
     ['kommandoer/skriving.ts:brevtekstFor'],
   ],
-  ['frosset/brevdeler.ts', 'brevtekst', 'BrevetAvvises', ['kommandoer/skriving.ts:skriv']],
+  [
+    'frosset/brevdeler.ts',
+    'brevtekst',
+    'BrevetAvvises',
+    ['kommandoer/skriving.ts:skriv', 'kommandoer/skriving.ts:brevtekstFor'],
+  ],
   [
     'frosset/brevdeler.ts',
     'brevtekst',
@@ -1001,12 +1015,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   ],
   ['Journalen', 'brevtekst', 'spurt', ['frosset/brevdeler.ts:?']],
   ['Journalen', 'brevtekst', 'varselIDokument', [OMTALT, 'spor/forhold/tekst.ts:varselstedet']],
-  [
-    'Journalen',
-    'brevtekst',
-    'varsleneVedForholdssvaret',
-    ['spor/forhold/tekst.ts:varselet', OM_VARSELET_I_SVARET],
-  ],
+  ['Journalen', 'brevtekst', 'varsleneVedForholdssvaret', ['spor/forhold/tekst.ts:varselet']],
   ['KjentVarsel', 'relasjon', 'oppgittI', ['frosset/varselendringstekst.ts:varselendringstekst']],
   [
     'KjentVarsel',

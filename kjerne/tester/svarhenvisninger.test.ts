@@ -363,7 +363,9 @@ it.each([false, true])(
     innlegg();
     const nytt = med(b!.varsel);
     const gjentatt = tekst(med(b!.varsel));
-    expect(gjentatt).not.toMatch(/(?:6|10)\. oktober 2026/);
+    // HF-U36. Datoen til brevet som rettes er synlig, uten et tidligere standpunkt.
+    expect(gjentatt).toMatch(/Byggherrens forrige svar står i brev \d+ av 10\. oktober 2026\./);
+    expect(gjentatt).not.toMatch(/6\. oktober 2026|Der skrev byggherren|viser til brev/);
     expect(les(s)).toMatchObject([
       { dokument: foer.event_id, dato: '2026-10-06', varsler: [{ varsel: a!.varsel }] },
       { dokument: nytt.event_id, dato: '2026-10-10', varsler: [{ varsel: b!.varsel }] },

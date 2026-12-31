@@ -8,7 +8,6 @@ import type { Lesbar } from './klasse.ts';
 const ELEMENTENES_SPOR = 'kommandoer/handlinger.ts:elementenesSpor';
 const KANDIDATER = 'kommandoer/handlinger.ts:kandidater';
 const BREVTEKST_FOR = 'kommandoer/skriving.ts:brevtekstFor';
-const SKRIV = 'kommandoer/skriving.ts:skriv';
 const PAAKREVDE_VARSELSVAR = 'spor/vederlag/kommando.ts:paakrevdeVarselsvar';
 const VEDERLAGSUTKASTET = 'spor/vederlag/kommando.ts:vederlagsutkastet';
 const LAGRE_SVARENE = 'kommandoer/skriving.ts:lagreSvarene';
@@ -171,8 +170,7 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   ['spor/vederlag/kommando.ts', 'kommando', 'SKRIVING_I_VEDERLAGET', ['kommandoer/skriving.ts']],
   // VS-U178 og VS-U179.
-  ['Svarutkast', 'kommando', 'henvisninger', [LAGRE_SVARENE]],
-  ['FellesSvar', 'relasjon', 'henvisninger', [SKRIV]],
+  ['Svarutkast', 'kommando', 'henvisninger', ['kommandoer/skriving.ts:svar']],
   [
     'utledning/innsigelser.ts',
     'predikat',
@@ -190,14 +188,8 @@ export const KOMMANDOENE: Lesbar[] = [
     'tidligereSvar meddeles',
     ['kommandoer/nyttelast.ts:sierNoeOmVarselet', 'kommandoer/svarutkast.ts:iBrevet'],
   ],
-  [
-    'utledning/innsigelser.ts',
-    'predikat',
-    'tidligereSvar kildeneTilSvaret',
-    [SKRIV, BREVTEKST_FOR],
-  ],
+  ['utledning/innsigelser.ts', 'predikat', 'tidligereSvar kildeneTilSvaret', [BREVTEKST_FOR]],
   ['format/skjema.ts', 'skjema', 'SVARHENVISNINGER', ['kommandoer/kommando.ts:?']],
-  ['Kravpost', 'utsagn', 'saerskilt', [PAAKREVDE_VARSELSVAR]],
   [PAAKREVDE_VARSELSVAR, 'predikat', 'besvart hjemmel', ['spor/vederlag/kommando.ts:svarsperre']],
   [PAAKREVDE_VARSELSVAR, 'predikat', 'besvart spoersmaal gjelder', [VEDERLAGSUTKASTET]],
   ['SpoersmaalIUtkastet', 'kommando', 'spoersmaal gjelder', [VEDERLAGSUTKASTET]],
