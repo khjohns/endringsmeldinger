@@ -1773,7 +1773,7 @@ endring = "Gjelder varslene etter alle bestemmelsene, også i et dokument og i e
 dekning = "modellen"
 i_det_nye = "ingenDatoErSenere og varselFoerKravet. Prøven prøver bare vederlaget"
 tema = ["samme dag"]
-dekker = ["M:F3647b"]
+dekker = ["M:F3647b", "M:F3647u", "M:F3647v"]
 
 [[regel]]
 id = "SK-152"

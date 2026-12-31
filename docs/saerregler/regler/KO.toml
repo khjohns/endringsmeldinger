@@ -1775,6 +1775,7 @@ utfall = "med videre"
 endring = "Gjelder nå all korrespondanse. Bare den som har sagt det, kan sende det som brev."
 dekning = "begge"
 i_det_nye = "bareBrevVirker, og DOKUMENT med FEIL_PART i prøven"
+dekker = ["M:F3647o"]
 
 [[regel]]
 id = "KO-151"

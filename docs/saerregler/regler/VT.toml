@@ -698,7 +698,7 @@ endring = "En rettet dato og et bytte av varsel avvises også når datoen er ett
 dekning = "delvis"
 i_det_nye = "Journalen og leseren: varselFoerKravet og VARSELET_ER_ETTER_KRAVET. Mangler prøvingen av lagrede krav."
 tema = ["samme dag", "journalen og formatet"]
-dekker = ["M:F3647a"]
+dekker = ["M:F3647a", "M:F3647p", "M:F3647t", "M:F3647q"]
 
 [[regel]]
 id = "VT-58"

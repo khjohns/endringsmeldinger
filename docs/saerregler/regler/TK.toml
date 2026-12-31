@@ -706,6 +706,7 @@ utfall = "med videre"
 dekning = "delvis"
 i_det_nye = "Hva varselet gjelder: Bare varselet etter 33.4 gjengis med grunnen. Henvisningene i vederlaget har den ikke"
 tema = ["brevet"]
+dekker = ["M:F3647n"]
 
 [[regel]]
 id = "TK-59"
@@ -828,7 +829,7 @@ endring = "Bare datoen for et dokument et krav eller en påberopelse viser til, 
 dekning = "mangler"
 i_det_nye = "Retting av datoer: Modellen har virkningen (viserTil), men brevet mangler"
 tema = ["datoene og rettingen av dem"]
-dekker = ["X:kjerne/frosset/varselendringstekst.ts:varselendringstekst"]
+dekker = ["X:kjerne/frosset/varselendringstekst.ts:varselendringstekst", "M:F3647m"]
 
 [[regel]]
 id = "TK-68"

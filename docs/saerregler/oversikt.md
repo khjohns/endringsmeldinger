@@ -6,7 +6,7 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 
 |  | Rader | Gjenstår | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- |
-| **Kjernen** | 1512 | 1200 | 21 | 291 | 250 |
+| **Kjernen** | 1512 | 1200 | 21 | 291 | 248 |
 | **Serveren og basen** | 481 | 218 | 247 | 16 | 80 |
 
 ## Per del
@@ -17,12 +17,12 @@ Skrevet av `docs/verktoy/saerregler.py --skriv`. Rett i [kildene](README.md), ik
 | [Vederlaget: kravet, svaret og utregningen (VK)](#vk) | 128 | 107 | 1 | 20 | 23 |
 | [Vederlaget: det som fryses, leses og står i brevet (VT)](#vt) | 142 | 120 | 1 | 21 | 33 |
 | [Fristen (FT)](#ft) | 128 | 103 | 1 | 24 | 7 |
-| [Hva partene kan sende (KO)](#ko) | 187 | 125 | 4 | 58 | 49 |
+| [Hva partene kan sende (KO)](#ko) | 187 | 125 | 4 | 58 | 48 |
 | [Skrivingen og kontrollen av den lagrede saken (SK)](#sk) | 189 | 137 | 3 | 49 | 20 |
 | [Formatet, leseren og hendelsestypene (LF)](#lf) | 156 | 134 | 3 | 19 | 32 |
 | [Endringsordren, bestridelsen, tellingen og rapporten (EB)](#eb) | 153 | 146 | 0 | 7 | 42 |
 | [Varslene, innsigelsene og stillingen i saken (UT)](#ut) | 138 | 91 | 3 | 44 | 9 |
-| [Brevet og blanketten (TK)](#tk) | 154 | 134 | 1 | 19 | 16 |
+| [Brevet og blanketten (TK)](#tk) | 154 | 134 | 1 | 19 | 15 |
 | [Serveren: tilgang, saker, fullmakt og godkjenning (SR)](#sr) | 205 | 97 | 101 | 7 | 63 |
 | [Serveren: levering, Catenda og drift (SL)](#sl) | 64 | 13 | 50 | 1 | 0 |
 | [Basen: journalen, brevene og godkjenningen (D1)](#d1) | 110 | 62 | 42 | 6 | 15 |
@@ -35,7 +35,7 @@ En rad kan ha flere temaer, og noen har ingen.
 |  | Rader | Gjenstår | Bygget | Faller | Uten test |
 | --- | --- | --- | --- | --- | --- |
 | Bestridelse og fradrag | 143 | 133 | 1 | 9 | 31 |
-| Brevet | 119 | 118 | 1 | 0 | 14 |
+| Brevet | 119 | 118 | 1 | 0 | 13 |
 | Rapporten, sakslisten og visningen | 110 | 108 | 2 | 0 | 14 |
 | Flere saker | 110 | 102 | 2 | 6 | 24 |
 | Svaret, varslene og innsigelsene | 98 | 98 | 0 | 0 | 14 |
@@ -704,7 +704,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | KO-122 | Akseptfristen kan ikke være før datoen for svaret. Samme dag godtas. | gjenstår, **uten test** |  |
 | KO-136 | Et dokument kan gjelde forholdet, vederlaget, fristen eller flere av dem. Oppgis ingen, hører det til saken. | gjenstår, **uten test** |  |
 | KO-137 | Typen, for eksempel e-post eller møtereferat, og datoen må oppgis når et dokument legges til. | gjenstår, **uten test** |  |
-| KO-150 | Korrespondanse motparten har sendt, kan bare legges til som et dokument uten virkning, ikke som et krav, svar eller varsel. | gjenstår, **uten test** |  |
 | KO-167 | Et innlegg kan ha vedlegg. | gjenstår, **uten test** |  |
 | KO-168 | Har totalentreprenøren sendt et nytt krav, og er det ikke besvart, viser løsningen hvordan de kan få sammenfall om byggherrens siste svar: et nytt krav, et trekk eller et nytt svar fra byggherren. Det gjelder bare vederlag og frist. | gjenstår, **uten test** |  |
 | KO-180 | En kommando av ukjent type eller med ukjente felt avvises. Parten kan derfor ikke oppgi hvem de er, en ID eller når brevet er sendt fra løsningen. | gjenstår, **uten test** |  |
@@ -767,6 +766,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | KO-141 | Bare et brev kan ha en sendemåte. For andre typer korrespondanse avvises feltet. | gjenstår |  |
 | KO-142 | Det samme vedlegget kan ikke legges ved to ganger i samme brev eller dokument. | gjenstår |  |
 | KO-143 | Alle vedleggene brevet viser til, må finnes blant filene som er lastet opp, også de som ligger ved påberopelsen eller kravet. | gjenstår |  |
+| KO-150 | Korrespondanse motparten har sendt, kan bare legges til som et dokument uten virkning, ikke som et krav, svar eller varsel. | gjenstår |  |
 | KO-162 | Et innlegg må vise til ett brev eller dokument i saken. Det kan ikke vise bare til et krav, svar eller varsel i brevet. | gjenstår |  |
 | KO-163 | Et innlegg kan ikke vise til en utgave av et dokument som er rettet, eller til et dokument som er tatt bort fordi det hørte til en annen sak. | gjenstår |  |
 | KO-164 | Et innlegg må ha en tittel. Bare mellomrom er ikke nok. | gjenstår |  |
@@ -1524,7 +1524,6 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | TK-23 | Innsigelser etter punkt 33.4, 33.6.2 og 34.1.3 kan ha virkning for alle kategorier av forhold, også en endring. | gjenstår, **uten test** |  |
 | TK-31 | Et svar der byggherren godtar oppgjørsformen, har ingen egen virkning av det i lagene. | gjenstår, **uten test** |  |
 | TK-32 | Et standpunkt ingen innsigelse rammer, står sammen med det første laget i sporet og aldri under betegnelsen for et senere lag. | gjenstår, **uten test** |  |
-| TK-58 | Beskriver totalentreprenøren i varselet hvilket arbeid eller hvilken grunn det gjelder, gjentar brevene beskrivelsen når de nevner varselet, så flere varsler etter samme bestemmelse kan skilles. Det gjelder også en retting av datoen. | gjenstår, **uten test** |  |
 | TK-74 | Et brev uten merking kan ikke nevnes i et nytt brev med den fulle omtalen, og da skrives ikke brevet. | gjenstår, **uten test** |  |
 | TK-78 | Partene skrives fullt ut i brevet: totalentreprenøren og byggherren. | gjenstår, **uten test** |  |
 | TK-79 | Datoer i brevet er kalenderdagen i Oslo og skrives med måneden som ord. | gjenstår, **uten test** |  |
@@ -1573,6 +1572,7 @@ I hver del står det som gjenstår først, og av det radene uten test.
 | TK-54 | Har byggherren gjort den samme innsigelsen før, sier brevet det og viser til brevet der den først ble gitt. Kilden er selve innsigelsen når brevet bare har én slik, og ellers hele brevet. | gjenstår |  |
 | TK-55 | Frafaller byggherren en innsigelse, sier brevet det og viser til brevet den sto i og varselet den gjaldt. Kan innsigelsen gjelde flere kravposter, sier brevet hvilken kravpost den er frafalt for. | gjenstår |  |
 | TK-56 | For en innsigelse som gjelder en annen kravpost, må byggherren ta stilling til om den også gjelder denne, og brevet sier når den ikke gjør det. Det regnes ikke som at innsigelsen er frafalt. | gjenstår |  |
+| TK-58 | Beskriver totalentreprenøren i varselet hvilket arbeid eller hvilken grunn det gjelder, gjentar brevene beskrivelsen når de nevner varselet, så flere varsler etter samme bestemmelse kan skilles. Det gjelder også en retting av datoen. | gjenstår |  |
 | TK-59 | Et brev med krav eller varsler som ikke selv har påberopelsen, begynner med hvilken sak og hvilket forhold det gjelder. Svaret på en forespørsel kan stå uten den delen. | gjenstår |  |
 | TK-60 | Kravet om vederlagsjustering og svaret oppgir beløp uten merverdiavgift, og brevet sier det: i teksten eller i hodet på en blankett med beløp. | gjenstår |  |
 | TK-61 | Beløp i brevet skrives i kroner med ører når de finnes, avrundet til hele øre. Et beløp under null får minustegn. | gjenstår |  |
