@@ -708,6 +708,11 @@ export function tidligereInnsigelser(
 ): TidligereInnsigelse[] {
   const { sagt, standpunktene } = lest(p, spor, svaretGjelder);
   const iBruk = standpunktene.flatMap(innsigelseneMot);
+  // VS-U163 punkt 2. Et varsel etter kravet kan besvares for seg, og endrer ikke svaret på kravet.
+  const plassen = (id: string) => p.journal.findIndex((h) => h.id === p.elementer[id].hendelse);
+  const krav = p.spor.frist.gjeldendeKrav;
+  const etterKravet = (x: Uttalelsen) =>
+    x.hjemmel === '33.4' && krav !== null && plassen(x.varsel) > plassen(krav.id);
   const motBrevet = (x: Uttalelsen) => {
     if (x.varsel === x.post || x.varselId === null) return null;
     if (x.hjemmel === '33.6.2')
@@ -727,7 +732,7 @@ export function tidligereInnsigelser(
     utfall,
     dag: gjort.gitt?.dato ?? gjort.foerst.dag,
     motBrevet: motBrevet(gjort),
-    annenKravpost: gjort.post !== null && gjort.post !== v.post,
+    annenKravpost: v.post !== null && gjort.post !== null && gjort.post !== v.post,
     gjortGjeldendeFor: p.varsleneVedSvaret[gjort.foerst.s.id].flatMap((x) =>
       x.post !== null &&
       sammeVarsel(x, gjort) &&
@@ -748,6 +753,7 @@ export function tidligereInnsigelser(
       (x) =>
         erInnsigelse(x) &&
         x.hjemmel === hjemmel &&
+        !etterKravet(x) &&
         // VS-U164. Et samlet svar uten innsigelse mot varselet gir den også opp for en kravpost som er trukket.
         !(post === null && varslene.some((y) => y.sagt && sammeVarsel(x, y))) &&
         ((post !== null && x.post === post && !iBruk.includes(x)) ||

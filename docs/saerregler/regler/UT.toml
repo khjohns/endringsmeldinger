@@ -164,7 +164,7 @@ endring = "Skjemaet viser det forrige svaret på varselet som en opplysning. Utf
 dekning = "mangler"
 i_det_nye = "Skjemaene: Skjemaet og de tidligere innsigelsene er ikke med. innsagt husker bare varslene."
 tema = ["skjemaene og hva som tilbys"]
-dekker = ["M:F3454a", "M:F3454h", "M:F3294y", "M:F3294ac", "M:F3294u", "M:F3638f"]
+dekker = ["M:F3646l", "M:F3454a", "M:F3454h", "M:F3294y", "M:F3294ac", "M:F3294u", "M:F3638f"]
 
 [[regel]]
 id = "UT-15"

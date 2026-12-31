@@ -10604,6 +10604,14 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['ingenting er valgt når innsigelsen gjaldt noe annet'],
   },
   {
+    id: 'F3646l',
+    feilklasse:
+      'svaret på kravet viser en innsigelse mot et fristvarsel sendt etter kravet (VS-U163 punkt 2)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [['plassen(x.varsel) > plassen(krav.id)', 'false']],
+    mal: ['svaret på det eldre kravet gjelder ikke et senere fritt varsel'],
+  },
+  {
     id: 'F3647a',
     feilklasse:
       'et lagret vederlagskrav godtar et varsel i et dokument som er datert etter kravet (VS-U146 punkt 17, MM-U43 punkt 8)',

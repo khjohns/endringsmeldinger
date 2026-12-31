@@ -208,6 +208,7 @@ describe('svar på hvert fristvarsel for seg (VS-U146 nr. 12, 14 og 16, VS-U163 
       const fritt = s.u().spor.frist.varsler['33.4']!.id;
       const eget = s.send('BH', paaVarselet(fritt, { varslet_i_tide: false }));
       expect.soft(innsigelseneFoer(s.u(), 'frist', krav)).toEqual([]);
+      expect.soft(tidligereInnsigelser(s.u(), 'frist', krav)).toEqual([]);
       const fullt = s.send('BH', svarPaaKravet(s, iTide));
       expect.soft(brevet(s)).not.toMatch(/gir opp innsigelsen|fastholder innsigelsen/);
       expect

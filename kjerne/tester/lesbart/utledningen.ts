@@ -202,6 +202,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'utsagn',
     'journal',
     [
+      'utledning/innsigelser.ts:tidligereInnsigelser.plassen',
       'utledning/dagene.ts:datoenDetBleSendt',
       'utledning/aksepten.ts:akseptenStrider',
       'utledning/varslene.ts:varsleneForNyttVederlagskrav',
@@ -1527,6 +1528,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     [
       'utledning/foresporsler.ts:vedFristkravet.foer',
       'utledning/innsigelser.ts:tidligereInnsigelser.motBrevet',
+      'utledning/innsigelser.ts:tidligereInnsigelser.plassen',
       'utledning/innsigelser.ts:tidligereInnsigelser.vist',
       UTLED_BREVENE,
     ],
@@ -2421,6 +2423,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     [
       'utledning/foresporsler.ts:vedFristkravet.foer',
       'utledning/innsigelser.ts:tidligereInnsigelser.motBrevet',
+      'utledning/innsigelser.ts:tidligereInnsigelser.plassen',
       'utledning/innsigelser.ts:tidligereInnsigelser.vist',
     ],
   ],
