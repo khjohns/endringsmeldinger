@@ -454,7 +454,7 @@ describe('varselet om regningsarbeid (eksempel 6 A, LV-U109)', () => {
       'Nr.\tKravpost\tKrevd\tGodkjent',
       'P1\tPumping\tEtter regning\tRegningsarbeid',
       'P1\tPumping\tRegningsarbeid\tEtter regning',
-      'Oppgjør Byggherren godtar regningsarbeid. Byggherren er enig i at det ikke foreligger anvendelige enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.',
+      'Oppgjør Byggherren godtar regningsarbeid. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.',
       innsigelsen,
       'Godkjent Regningsarbeid',
     ]);

@@ -361,10 +361,7 @@ export const VEDERLAGET_I_BLANKETTEN = {
     ` (punkt 34.2.2 første ledd)${OPPGJOERET_MENES[oensket](post)}.`,
   ],
   godtarRegelen: {
-    regningsarbeid: [
-      'Byggherren godtar regningsarbeid.',
-      ` Byggherren er enig i at det ikke foreligger anvendelige enhetspriser. ${OMFATTER_IKKE.regelen}`,
-    ],
+    regningsarbeid: ['Byggherren godtar regningsarbeid.', ` ${OMFATTER_IKKE.regelen}`],
     enhetspriser: [
       'Byggherren godtar oppgjør etter kontraktens enhetspriser.',
       ` ${OMFATTER_IKKE.regelen}`,

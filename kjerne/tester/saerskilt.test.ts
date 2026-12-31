@@ -1281,7 +1281,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       // Sakslisten har betegnelsen på kravposten, ikke ID-en (OV-U73, OV-U152).
       expect(vederlagetISakslisten(s.u()).enighet?.uten_fast_beloep).toEqual(['P2']);
       expect(heleBrevet(rad)).toContain(
-        `P2\t${SAERSKILT_LINJE}\tRegningsarbeid\tEtter regning\n\nOppgjør Byggherren godtar regningsarbeid. Byggherren er enig i at det ikke foreligger anvendelige enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.`
+        `P2\t${SAERSKILT_LINJE}\tRegningsarbeid\tEtter regning\n\nOppgjør Byggherren godtar regningsarbeid. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.`
       );
     });
 
@@ -1339,7 +1339,7 @@ describe('det særskilte kravet etter § 34.1.3 annet ledd, byggherrens side (OV
       expect(heleBrevet(rad)).toContain(
         [
           saerskiltForSent,
-          'Oppgjør Byggherren godtar regningsarbeid. Byggherren er enig i at det ikke foreligger anvendelige enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.',
+          'Oppgjør Byggherren godtar regningsarbeid. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.',
           'Godkjent Regningsarbeid, uten utgiftene som alt var påløpt (punkt 34.1.3)',
           '* Regningsarbeid hvis varselet etter punkt 34.1.3 kom i tide.',
         ].join('\n\n')

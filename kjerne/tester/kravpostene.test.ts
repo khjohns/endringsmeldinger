@@ -785,8 +785,10 @@ describe('svaret på en kravpost etter en beregningsregel (KA-U54, KA-U64, KA-U6
     ]);
     expect(sv.beslutningsgrunnlag.sammenfall, 'D-17: enig i beregningsregelen').toBe(true);
     expect(brevet(rad)).toContain(
-      'Byggherren godtar regningsarbeid. Byggherren er enig i at det ikke foreligger anvendelige enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.'
+      'Byggherren godtar regningsarbeid. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.'
     );
+    // MM-U62 punkt 1: løsningen legger ikke en erklæring om enhetsprisene i munnen på byggherren.
+    expect(brevet(rad)).not.toContain('enhetspriser');
   });
 
   it('byggherren kan avslå beregningsregelen uten å oppgi en annen, og kan ikke avslå og mene den samme (OV-U115 punkt 5, VS-U146 punkt 15)', () => {

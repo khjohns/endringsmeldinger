@@ -308,7 +308,7 @@ export const svarMedPoster = (
           felt(
             'Oppgjør',
             sier('Byggherren godtar regningsarbeid.'),
-            ' Byggherren er enig i at det ikke foreligger anvendelige enhetspriser. Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.'
+            ' Godkjenningen omfatter ikke mengder, priser, kostnader eller beløp.'
           ),
           {
             art: 'felt',
