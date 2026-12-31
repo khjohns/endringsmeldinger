@@ -15,8 +15,9 @@
  */
 
 import { randomUUID } from 'node:crypto';
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { lesSaken } from '../lager.ts';
+import { INNLEGGET } from '../../kjerne/tester/brevsak.ts';
 import { gjengirTro } from '../../kjerne/frosset/brevtekst.ts';
 import { forhaandsvis, forhaandsvistBrev } from '../../kjerne/kommandoer/skriving.ts';
 import {
@@ -551,14 +552,13 @@ describe.skipIf(!SQLSERVER_TILKOBLING)(
 
 describe.skipIf(!SQLSERVER_TILKOBLING)('koblingen slås av under skrivingen (#739 punkt 1)', () => {
   let o: Oppsett;
-  beforeAll(async () => {
+  // Når koblingen slås av, blir øktene tilbakekalt, så hvert tilfelle har sitt eget oppsett.
+  beforeEach(async () => {
     o = await lagOppsett();
   });
-  afterAll(async () => {
-    if (o) await rydd(o);
-  });
-  afterEach(() => {
+  afterEach(async () => {
     vi.restoreAllMocks();
+    if (o) await rydd(o);
   });
 
   /**
@@ -567,7 +567,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('koblingen slås av under skrivingen (#73
    * setter dem aktive igjen: slik ser en skrivetransaksjon basen når koblingen slås av
    * etter at den har lest saken og før den leser leveringsmålet.
    */
-  async function kommandoMedKobling(aktiv: boolean, sakId: string) {
+  async function kommandoMedKobling(aktiv: boolean, sakId: string, kommando: object) {
     let slaaAv = false;
     const datalag = medRundt(
       o.datalag.kjoeretid.pool,
@@ -600,7 +600,7 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('koblingen slås av under skrivingen (#73
         kropp: {
           expected_version: 1,
           kommando_id: randomUUID(),
-          kommando: { ...PAABEROPELSE, brevtekst: [] },
+          kommando: { ...kommando, brevtekst: [] },
         },
       });
     } finally {
@@ -608,16 +608,30 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('koblingen slås av under skrivingen (#73
     }
   }
 
-  // Arbeidsvalget 08.12 i #2765: et prosjekt uten aktiv kobling er ikke aktivt, så
-  // lesefilteret skjuler saken i skrivetransaksjonen før leveringsmålet leses.
-  it('når koblingen slås av under skrivingen, finner skrivingen ikke saken før kjernen, og ingenting skrives', async () => {
+  // Arbeidsvalget 08.12 i #2765: et prosjekt uten aktiv kobling er ikke aktivt. Et brev som kan
+  // endre dagene, tar låsen på godkjenningene før saken leses, og låsen gis ikke i et slikt
+  // prosjekt (#3635). For de andre brevene skjuler lesefilteret saken før leveringsmålet leses.
+  it.each([
+    {
+      navn: 'avvises en påberopelse fordi låsen på godkjenningene ikke gis uten tilgang til prosjektet',
+      kommando: PAABEROPELSE,
+      status: 403,
+      error: 'FORBIDDEN',
+    },
+    {
+      navn: 'finner et innlegg, som ikke tar låsen, ikke saken',
+      kommando: INNLEGGET,
+      status: 404,
+      error: 'SAK_FINNES_IKKE',
+    },
+  ])('når koblingen slås av under skrivingen, $navn, og ingenting skrives', async (tilfelle) => {
     const sakId = await opprettKjernesak(o);
     // Kontrollsak: med koblingen på når kommandoen kjernen, som avviser den.
-    const kontroll = await kommandoMedKobling(true, sakId);
+    const kontroll = await kommandoMedKobling(true, sakId, tilfelle.kommando);
     expect(kontroll.status).toBe(400);
-    const svar = await kommandoMedKobling(false, sakId);
-    expect(svar.status).toBe(404);
-    expect(svar.kropp.error).toBe('SAK_FINNES_IKKE');
+    const svar = await kommandoMedKobling(false, sakId, tilfelle.kommando);
+    expect(svar.status).toBe(tilfelle.status);
+    expect(svar.kropp.error).toBe(tilfelle.error);
     await o.datalag.base.pool.request().input('p', sql.NVarChar(100), o.prosjekt.id).query(`
       UPDATE koe.catenda_project_configs SET is_active = 1 WHERE internal_project_id = @p;
       UPDATE koe.app_project_memberships SET active = 1, deactivated_at = NULL WHERE project_id = @p;`);
