@@ -12,6 +12,8 @@ import {
   feilIForesporslene,
   foresporsleneISvaret,
 } from './foresporsler.ts';
+import { svarplikt3412 } from '../frosset/byggeklosser.ts';
+import type { Regelsett } from '../regler/regelsett.ts';
 import { punktnavn } from '../frosset/ordlyd.ts';
 import { vedleggsnoekkel } from '../format/vedlegg.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
@@ -182,9 +184,17 @@ function kildefilene(
 
 const etterId = (filer: Vedlegg[]) => new Map(filer.map((v) => [vedleggsnoekkel(v.vedlegg_id), v]));
 
-/** VS-U125 og VS-U174. Varslene etter § 34.1.2 vederlagskravet i `d` bygger på uten å vise til dem, i den rettede fila. */
-const vederlagsvarsleneIDokumenter = (d: Dokument, u: Utledning): VarselMedSted[] =>
-  d.krav.some((k) => k.spor === 'vederlag')
+/**
+ * VS-U125 og VS-U174. Varslene etter § 34.1.2 vederlagskravet i `d` bygger på uten å vise til dem, i den rettede fila.
+ * Trengs ikke varselet, viser brevet bare til dem totalentreprenøren selv har valgt (VS-U164).
+ */
+const vederlagsvarsleneIDokumenter = (
+  d: Dokument,
+  u: Utledning,
+  regler: Regelsett
+): VarselMedSted[] =>
+  d.krav.some((k) => k.spor === 'vederlag') &&
+  svarplikt3412(d.krav.find((k) => k.spor === 'forhold') ?? u.spor.forhold.gjeldendeKrav, regler)
     ? varsleneForNyttVederlagskrav(u, [d]).flatMap((v) =>
         v.kilde === 'dokument'
           ? iDetRettedeDokumentet(u, {
@@ -197,13 +207,13 @@ const vederlagsvarsleneIDokumenter = (d: Dokument, u: Utledning): VarselMedSted[
     : [];
 
 /** Velges en fil også manuelt, brukes filopplysningene fra dokumentet. */
-export function vedleggTilBrevet(d: Dokument, u: Utledning) {
+export function vedleggTilBrevet(d: Dokument, u: Utledning, regler: Regelsett) {
   // VS-U125 gjelder kravet. Et kort brev som bytter varsel, sender ikke kravet på nytt.
   const filer = kildefilene(d, (id) => u.dokumentene.find((x) => x.id === id), [
     ...varsleneIKravene(d),
     ...iKortbrevet(d),
     ...vederlagsvarsleneI({ krav: d.krav, utsagn: [] }),
-    ...vederlagsvarsleneIDokumenter(d, u),
+    ...vederlagsvarsleneIDokumenter(d, u, regler),
   ]);
   return filer.length
     ? Array.from(etterId([...d.dokumentasjon, ...filer]).values(), (fil) => ({ ...fil }))

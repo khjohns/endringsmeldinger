@@ -246,6 +246,20 @@ describe('dokumentet med varselet er rettet med riktig fil (VS-U174, OV-U150 pun
     }
   );
 
+  it('punkt 34.1.2: i en sak om en endring følger fila bare med når brevet viser til varselet (VS-U164)', () => {
+    const s = nySak(PAABEROPELSE);
+    const { valg } = dokument(s, '34.1.2', 'varsel.pdf');
+    const krav1 = s.send('TE', kravMed('34.1.2', valg));
+    expect(vedlegg(krav1)).toEqual(['varsel.pdf']);
+    expect(tekst(krav1)).toContain('20. september 2026');
+    const krav2 = s.send(
+      'TE',
+      vederlagskrav([{ ...POST['34.1.2']!, id: posten(s), beloep: 60000 }])
+    );
+    expect(tekst(krav2)).not.toContain('20. september 2026');
+    expect(vedlegg(krav2)).toEqual([]);
+  });
+
   it.each(['34.4', '34.1.3', '34.1.2', '33.4'])(
     'punkt %s: et nytt krav legger ved den rettede fila, og varselet og datoen er de samme',
     (hjemmel) => {

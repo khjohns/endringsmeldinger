@@ -1926,7 +1926,12 @@ export const UTLEDNINGEN: Lesbar[] = [
     ['utledning/dokumentene.ts:punktnavnIDokument'],
   ],
   ['format/vedlegg.ts', 'relasjon', 'vedleggsnoekkel', ['utledning/dokumentene.ts:etterId']],
-  ['frosset/byggeklosser.ts', 'frosset', 'svarplikt3412', [UTLED_SPORENE]],
+  [
+    'frosset/byggeklosser.ts',
+    'frosset',
+    'svarplikt3412',
+    [UTLED_SPORENE, 'utledning/dokumentene.ts:vederlagsvarsleneIDokumenter'],
+  ],
   ['frosset/ordlyd.ts', 'brevtekst', 'punktnavn', ['utledning/dokumentene.ts:punktnavnIDokument']],
   [
     'regler/hverdager.ts',

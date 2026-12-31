@@ -847,7 +847,7 @@ function skriv(
       ? utled([...lest, lestRad], kjerne.regler).journal.at(-1)
       : lestRad;
     if (nytt?.art !== 'dokument') throw new Skrivefeil('Brevet mangler i journalen.');
-    bundne = vedleggTilBrevet(nytt.dokument, u);
+    bundne = vedleggTilBrevet(nytt.dokument, u, kjerne.regler);
     if (bundne.length) data.dokumentasjon = bundne;
     brevet = brevtekstFor(
       { ...nytt.dokument, dokumentasjon: bundne },

@@ -10692,10 +10692,23 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'en ny versjon av vederlagskravet mangler fila med varselet etter punkt 34.1.2 (VS-U125, VS-U174)',
     fil: `${K}/utledning/dokumentene.ts`,
-    endringer: [['    ...vederlagsvarsleneIDokumenter(d, u),\n', '']],
+    endringer: [['    ...vederlagsvarsleneIDokumenter(d, u, regler),\n', '']],
     mal: [
       'punkt 34.1.2: en ny versjon som bygger på varselet uten å vise til det, legger ved fila',
     ],
+  },
+  {
+    id: 'F3646v',
+    feilklasse:
+      'fila med varselet etter punkt 34.1.2 følger med uten at brevet nevner den, i en sak om en endring (VS-U164)',
+    fil: `${K}/utledning/dokumentene.ts`,
+    endringer: [
+      [
+        "svarplikt3412(d.krav.find((k) => k.spor === 'forhold') ?? u.spor.forhold.gjeldendeKrav, regler)",
+        'regler !== undefined',
+      ],
+    ],
+    mal: ['i en sak om en endring følger fila bare med når brevet viser til varselet'],
   },
   {
     id: 'F3646s',
