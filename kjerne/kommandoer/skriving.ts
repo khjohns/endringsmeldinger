@@ -377,8 +377,8 @@ function varsletFoer(d: Dokument, u: Utledning): Saken['varsletFoer'] {
           dato: v.dato,
         },
       };
-      // VS-U174. Et nytt krav viser til den rettede fila. Et svar gjelder kravet slik det er sendt.
-      return krav ? varselet : iDetRettedeDokumentet(u, varselet);
+      // VS-U174. Et nytt krav viser til den rettede fila, og svaret omtaler dokumentet slik kravet gjør.
+      return iDetRettedeDokumentet(u, varselet, krav?.dokument);
     });
   return ut;
 }

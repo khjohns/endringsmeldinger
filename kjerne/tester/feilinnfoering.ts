@@ -9465,8 +9465,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
       [
-        'const frafalt = nye.some((ny) => erGittOpp(x, ny));',
-        "const frafalt = nye.some((ny) => erGittOpp(x, ny) || (ny.sier === 'i_tide' && ny.post !== null && ny.post === x.post && ny.hjemmel === x.hjemmel && sagtOm(sagt, ny)?.sier === 'for_sent'));",
+        'const frafalt = nye.some((ny) => erGittOpp(x, ny)) || erGittOppSamlet(x, nye);',
+        "const frafalt = nye.some((ny) => erGittOpp(x, ny) || (ny.sier === 'i_tide' && ny.post !== null && ny.post === x.post && ny.hjemmel === x.hjemmel && sagtOm(sagt, ny)?.sier === 'for_sent')) || erGittOppSamlet(x, nye);",
       ],
     ],
     mal: ['IM-76: frafall for B etter § 34.3.3 lar innsigelsen mot A stå'],
@@ -9500,8 +9500,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
       [
-        'const frafalt = nye.some((ny) => erGittOpp(x, ny));',
-        'const frafalt = nye.some((ny) => erGittOpp(x, ny) && (x.post === null || ny.sist.s.erstatter === null));',
+        'const frafalt = nye.some((ny) => erGittOpp(x, ny)) || erGittOppSamlet(x, nye);',
+        'const frafalt = nye.some((ny) => erGittOpp(x, ny) && (x.post === null || ny.sist.s.erstatter === null)) || erGittOppSamlet(x, nye);',
       ],
     ],
     mal: [
@@ -10616,12 +10616,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'brevet gjentar at en innsigelse etter punkt 34.1.2 er gitt opp når kravposten er byttet ut (VS-U146 punkt 12, VS-U164)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [
-      [
-        "ny.hjemmel === '34.1.2' && ny.post !== null &&",
-        "ny.hjemmel === '32.2' && ny.post !== null &&",
-      ],
-    ],
+    endringer: [['|| erGittOppSamlet(x, nye)', '|| (false && erGittOppSamlet(x, nye))']],
     mal: [
       'er innsigelsen gitt opp, sier ikke det neste brevet det igjen',
       'er innsigelsen gitt opp før posten er med igjen, regnes en ny fra det nye brevet',
@@ -10630,7 +10625,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3646u',
     feilklasse:
-      'skjemaet viser innsigelsen for den første kravposten, ikke den første innsigelsen, etter punkt 34.1.2 (VS-U146 punkt 13)',
+      'opplysningen fra kjernen har brevet for den første kravposten, ikke det første brevet, etter punkt 34.1.2 (VS-U146 punkt 13)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
       [
@@ -10638,7 +10633,66 @@ const MUTASJONER: Mutasjon[] = [
         'om.find((x) => x.sist === siste?.sist && erInnsigelse(x)) ?? siste',
       ],
     ],
-    mal: ['skjemaet viser den første innsigelsen når den ikke gjaldt P1'],
+    mal: ['uansett rekkefølgen på kravpostene (ikke for P1)'],
+  },
+  {
+    id: 'F3646w',
+    feilklasse:
+      'et samlet svar glemmer at innsigelsen er gitt opp for en kravpost som er tatt ut (VS-U146 punkt 13, VS-U165)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        'nye.some((ny) => erstatter(ny, x))',
+        "nye.some((ny) => erstatter(ny, x) || (ny.hjemmel === '34.1.2' && ny.post !== null && sammeVarsel(ny, x)))",
+      ],
+    ],
+    mal: ['P2 er besvart mens P1 er ute: for P1 regnes bare det som er gitt etter frafallet'],
+  },
+  {
+    id: 'F3646x',
+    feilklasse:
+      'svaret omtaler det rettede dokumentet på en annen måte enn kravet det gjelder (VS-U174)',
+    fil: `${K}/kommandoer/skriving.ts`,
+    endringer: [
+      [
+        'return iDetRettedeDokumentet(u, varselet, krav?.dokument);',
+        'return krav ? varselet : iDetRettedeDokumentet(u, varselet);',
+      ],
+    ],
+    mal: [
+      'punkt 34.1.2: en ny versjon som bygger på varselet uten å vise til det, legger ved fila',
+    ],
+  },
+  {
+    id: 'F3646y',
+    feilklasse:
+      'svaret omtaler et dokument som er rettet etter kravet, slik det rettede dokumentet er (VS-U174, MM-U50)',
+    fil: `${K}/kommandoer/skriving.ts`,
+    endringer: [
+      [
+        'return iDetRettedeDokumentet(u, varselet, krav?.dokument);',
+        'return iDetRettedeDokumentet(u, varselet);',
+      ],
+    ],
+    mal: [
+      'punkt 34.1.2: en ny versjon som bygger på varselet uten å vise til det, legger ved fila',
+    ],
+  },
+  {
+    id: 'F3646z',
+    feilklasse:
+      'opplysningen for kravposten mister grunnen i et eget svar på varselet (VS-U146 punkt 14 og 16)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [[' ?? standpunktetTil(s, { ...om, post: null })', '']],
+    mal: ['mangler, P1 med igjen'],
+  },
+  {
+    id: 'F3646aa',
+    feilklasse:
+      'opplysningen for kravposten viser grunnen fra før det egne svaret (VS-U146 punkt 14 og 16)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [['x.gjentatt ?? x.sist', 'x.sist ?? x.gjentatt']],
+    mal: ['mangler, P2 med igjen'],
   },
   {
     id: 'F3646n',
