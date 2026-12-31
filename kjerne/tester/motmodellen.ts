@@ -1256,6 +1256,9 @@ function nyttKravEtterGodtattInnsigelse({ brev, utfall }: Vederlagskjede): boole
   );
 }
 
+const harKrav = (v: OmVederlaget | null | undefined): v is Vederlagskrav =>
+  !!v && typeof v === 'object' && 'krever' in v;
+
 /** Et svar på et varsel uten innsigelse, etter en innsigelse mot et annet varsel etter samme bestemmelse. */
 function ingenInnsigelseEtterEnAnnen({ brev, utfall }: Vederlagskjede): boolean {
   const siste = brev.at(-1)!;
@@ -1268,12 +1271,24 @@ function ingenInnsigelseEtterEnAnnen({ brev, utfall }: Vederlagskjede): boolean 
         (p) => ({ p34_1_3: p.mot34_1_3, p34_3_3: p.mot34_3_3, p34_4: p.merknad344 })[punkt] != null
       );
     });
+  const kravet = brev
+    .map((b) => b.vederlaget)
+    .filter((v) => v === 'trekker' || harKrav(v))
+    .at(-1);
+  // Bygger kravet på varselet, skal svaret stå i svaret på kravet, som i modellen.
+  const kravetByggerPaa = (varsel: Varsel) =>
+    harKrav(kravet) &&
+    [...kravet.viserTil, ...kravet.krever.flatMap((p) => p.varsler)].some(
+      (v) => JSON.stringify(v) === JSON.stringify(varsel)
+    );
   return (
     utfall === null &&
     siste.forholdet === null &&
     siste.vederlaget === null &&
     siste.omVarsler.length > 0 &&
-    siste.omVarsler.every((x) => !x.innsigelse && harHatt(x.varsel.punkt))
+    siste.omVarsler.every(
+      (x) => !x.innsigelse && harHatt(x.varsel.punkt) && !kravetByggerPaa(x.varsel)
+    )
   );
 }
 

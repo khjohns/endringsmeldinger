@@ -5,7 +5,7 @@ import {
   endredeVarselstandpunkter,
   tidligereSvar,
   type TidligereSvar,
-} from '#lib/kjernesak/tidligeresvar.ts';
+} from '#lib/kjernesak/kontekst.svelte.ts';
 import { brevene, type Brevref } from './lesing';
 
 export interface SvarISkjemaet extends TidligereSvar {

@@ -525,7 +525,7 @@ tester = [
   "kjerne/tester/tidligereSvarForloep.test.ts: F6 · når P1 kommer tilbake, gjentar ikke brevet tidligere svar og beløpet er uendret",
 ]
 utfall = "faller"
-grunn = "VS-U180: Byggherren omtaler tidligere svar i begrunnelsen. Omtalen avgjør ikke det nye standpunktet."
+grunn = "VS-U180: Byggherren omtaler tidligere svar i begrunnelsen. Omtalen avgjør ikke det nye standpunktet (VS-U146 punkt 12)."
 
 [[regel]]
 id = "TK-44"
