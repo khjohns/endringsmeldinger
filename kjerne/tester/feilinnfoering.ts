@@ -9738,7 +9738,7 @@ const MUTASJONER: Mutasjon[] = [
       'innsigelsen vises med brevet for varselet kravposten nå viser til, ikke det innsigelsen gjaldt (VS-U146 punkt 13, #3462)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
-      ['motBrevet: motBrevet(gjort),', 'motBrevet: motBrevet({ ...gjort, mot: v.varsel }),'],
+      ['motBrevet: motBrevet(gjort),', 'motBrevet: motBrevet({ ...gjort, varsel: v.varsel }),'],
     ],
     mal: [
       '§ 34.3.3: A og B har hvert sitt svar og varselbrev',
@@ -10592,7 +10592,10 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'skjemaet viser en innsigelse etter punkt 34.1.2 byggherren har gitt opp i et samlet svar, fordi en kravpost er trukket (VS-U164)',
     fil: `${K}/utledning/innsigelser.ts`,
-    endringer: [['!(post === null && varslene.some((y) => y.sagt && sammeVarsel(x, y)))', 'true']],
+    endringer: [
+      ['!(post === null && varslene.some((y) => y.sagt && sammeVarsel(x, y)))', 'true'],
+      ['|| erGittOppSamlet(x, nye)', '|| (false && erGittOppSamlet(x, nye))'],
+    ],
     mal: ['34.1.2 samles fra siste svar også når en post er trukket, i tide true'],
   },
   {
@@ -10737,9 +10740,7 @@ const MUTASJONER: Mutasjon[] = [
         "return mener && (s.spor !== 'frist' || svaretGjelderFristvarselet(s)) ? {",
       ],
     ],
-    mal: [
-      '4: opplysningen om innsigelsen i svaret på fristkravet har grunnen byggherren ga (VS-U146 punkt 13 og 14) > mangler',
-    ],
+    mal: ['opplysningen om innsigelsen i svaret på fristkravet har grunnen byggherren ga'],
   },
   {
     id: 'F3646r',

@@ -55,6 +55,12 @@ import {
 const DATOEN = (dag: string) => `${Number(dag.slice(8))}. oktober 2026`;
 const teksten = (s: Sak) => laast(s.journal.at(-1)!).join(' ');
 
+/** Kravpostene skjemaet sier at innsigelsen ble gjort gjeldende for, ved `post`. */
+const gjortGjeldendeFor = (f: ReturnType<typeof forloep>, post: string) =>
+  tidligereInnsigelser(f.s.u(), 'vederlag')
+    .filter((x) => f.navnet(x.gjelder) === post)
+    .map((x) => x.gjortGjeldendeFor.map(f.navnet));
+
 describe('regelen (IM-01 til IM-09)', () => {
   it.each(FELLESBESTEMMELSENE)(
     'IM-01: byggherren har gitt opp innsigelsen etter § %s, og den kommer ikke tilbake i en ny versjon',
@@ -136,6 +142,7 @@ describe('regelen (IM-01 til IM-09)', () => {
     const brev = f.svar({ P1: 'for sent', P2: 'for sent' });
     f.krav({ P1: 'varselet', P2: 'annet varsel', P3: 'varselet' });
     f.gir({ P1: { staar: brev }, P2: { staar: brev }, P3: IKKE });
+    expect(gjortGjeldendeFor(f, 'P3'), 'bare P1 bygger på det samme varselet').toEqual([['P1']]);
     expect(f.hindrer({ P1: 'for sent', P2: 'for sent' })).toBe('UGYLDIG_VURDERING');
   });
 
@@ -147,6 +154,7 @@ describe('regelen (IM-01 til IM-09)', () => {
     const nytt = f.svar({ P1: 'for sent' });
     f.krav({ P1: 'uendret', P2: 'annet varsel' });
     f.gir({ P1: { staar: nytt }, P2: IKKE });
+    expect(gjortGjeldendeFor(f, 'P2')).toEqual([['P1']]);
     f.svar({ P1: 'for sent', P2: 'for sent' });
     f.gir({ P1: { staar: nytt }, P2: { staar: nytt } });
   });
