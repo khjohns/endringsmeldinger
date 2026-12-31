@@ -1,4 +1,5 @@
 /** Det som er meddelt i sendte brev, ved spørsmålene i svarskjemaene (VS-U178). */
+import { innsigelsesnoekkel } from '#kjerne/innganger/blankett.ts';
 import type { Innsigelseshjemmel, Spor } from '#kjerne/typer.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
@@ -6,26 +7,109 @@ import {
   tidligereSvar,
   type TidligereSvar,
 } from '#lib/kjernesak/tidligeresvar.ts';
-import { brevene, type Brevref } from './lesing';
+import { partstekstene } from './blanketten';
+import { brevene, svaretGjaldt, type Brevet, type Brevref, type Svargjenstand } from './lesing';
 
 export interface SvarISkjemaet extends TidligereSvar {
   brev: Brevref;
+  varsler: readonly (TidligereSvar['varsler'][number] & { brev: Brevref | null })[];
   varselbrev: readonly Brevref[];
   begrunnelsesbrev?: readonly Brevref[];
+  /** Kravet, påberopelsen eller varselet svaret gjaldt, og brevet det står i. */
+  gjaldt: Svargjenstand;
+  /** Byggherrens begrunnelse i brevet. `forPosten` når feltet gjaldt hele kravposten. */
+  begrunnelse: { tekst: string; forPosten: boolean } | null;
+}
+
+/** Feltet «Vis til» setter inn i (VS-U180). */
+export interface Begrunnelsesfeltet {
+  id: string;
+  tekst: string;
+  skriv: (tekst: string) => void;
+}
+
+/** Begrunnelsen byggherren skrev ved standpunktet, lest av det sendte brevet (MM-U50). */
+function begrunnelsen(brev: Brevet, { svar, standpunkt, poster, postnavn }: TidligereSvar) {
+  const tekster = (brev.avsnitt ?? []).filter((a) => a.gjelder === svar.id).flatMap(partstekstene);
+  const med = (noekkel: string) =>
+    tekster
+      .filter((t) => t.noekkel === noekkel)
+      .flatMap((t) => t.tekst.trim() || [])
+      .join('\n\n');
+  if (!postnavn) {
+    const tekst = med(standpunkt.art === 'spesifisering' ? standpunkt.art : standpunkt.hjemmel);
+    return tekst ? { tekst, forPosten: false } : null;
+  }
+  const egen = med(innsigelsesnoekkel(poster[0]!, standpunkt.hjemmel));
+  const tekst = egen || med(poster[0]!);
+  return tekst ? { tekst, forPosten: !egen } : null;
 }
 
 export function svarISkjemaet(u: Utledning): SvarISkjemaet[] {
   const tidligere = tidligereSvar(u);
   if (!tidligere.length) return [];
-  const brev = new Map(brevene(u).map((b) => [b.id, b]));
-  return tidligere.map((x) => ({
-    ...x,
-    brev: brev.get(x.dokument)!,
-    begrunnelsesbrev: x.begrunnelser?.flatMap((id) => brev.get(u.elementer[id]!.hendelse) ?? []),
-    varselbrev: x.varsler.flatMap(
-      (v) => (v.kilde === 'brev' && v.dokument && brev.get(v.dokument)) || []
-    ),
-  }));
+  const alle = new Map(brevene(u).map((b) => [b.id, b]));
+  return tidligere.map((x) => {
+    const brev = alle.get(x.dokument)!;
+    return {
+      ...x,
+      brev,
+      gjaldt: svaretGjaldt(u, x),
+      begrunnelse: begrunnelsen(brev, x),
+      begrunnelsesbrev: x.begrunnelser?.flatMap((id) => alle.get(u.elementer[id]!.hendelse) ?? []),
+      varsler: x.varsler.map((v) => ({
+        ...v,
+        brev: (v.dokument && alle.get(v.dokument)) || null,
+      })),
+      varselbrev: x.varsler.flatMap(
+        (v) => (v.kilde === 'brev' && v.dokument && alle.get(v.dokument)) || []
+      ),
+    };
+  });
+}
+
+/** Svarene i sporet før svaret i brevet `dokument`, eller alle når kravet ikke er besvart. */
+export function svareneFoer(u: Utledning, spor: Spor, dokument: string | null): SvarISkjemaet[] {
+  const plass = (id: string) =>
+    u.journal.findIndex((h) => h.art === 'dokument' && h.dokument.id === id);
+  const naa = dokument === null ? Infinity : plass(dokument);
+  return svarISkjemaet(u).filter((x) => x.svar.spor === spor && plass(x.dokument) < naa);
+}
+
+/** Et standpunkt om et varsel i en liste, med kravposten når det gjelder én. */
+export interface Varselstandpunktet {
+  hjemmel: Innsigelseshjemmel;
+  post?: string;
+}
+
+/**
+ * Hvert tidligere svar står ved standpunktet etter samme bestemmelse og for samme kravpost.
+ * `resten` er svarene uten et slikt standpunkt, samlet etter bestemmelsen, så ingen blir borte.
+ */
+export function fordelSvarene(
+  standpunktene: readonly (Varselstandpunktet | undefined)[],
+  svar: readonly SvarISkjemaet[]
+): { ved: SvarISkjemaet[][]; resten: SvarISkjemaet[][] } {
+  const ved: SvarISkjemaet[][] = standpunktene.map(() => []);
+  const resten = new Map<string, SvarISkjemaet[]>();
+  for (const x of svar) {
+    const { hjemmel } = x.standpunkt;
+    const i = standpunktene.findIndex(
+      (s) =>
+        s?.hjemmel === hjemmel &&
+        (s.post === undefined || (x.postnavn !== undefined && x.poster.includes(s.post)))
+    );
+    if (i >= 0) ved[i]!.push(x);
+    else resten.set(hjemmel, [...(resten.get(hjemmel) ?? []), x]);
+  }
+  return { ved, resten: [...resten.values()] };
+}
+
+/** Setningen lagt til én gang. Står den eller en av `likeverdige` der, er teksten uendret. */
+export function medSetningen(tekst: string, setning: string, likeverdige: readonly string[] = []) {
+  if ([setning, ...likeverdige].some((x) => tekst.includes(x))) return tekst;
+  const foer = tekst.trimEnd();
+  return foer ? `${foer} ${setning}` : setning;
 }
 
 /** Også svar om et annet varsel eller krav hører til spørsmålet etter samme bestemmelse. */

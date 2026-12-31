@@ -1,5 +1,6 @@
 import { kroner } from '#kjerne/innganger/blankett.ts';
 import type { MenerOmVarselet, Standpunkt } from '#kjerne/typer.ts';
+import type { Varselstandpunktet } from '../innsigelser';
 import type { Standpunktliste, Vilkaaret } from '../svarvilkaar';
 import type { Posten } from '../vederlagsoversikt';
 import { VEDERLAGET } from './vederlaget';
@@ -12,6 +13,8 @@ interface Standpunktrad {
   standpunkt: string;
   merknad?: string;
   vilkaar?: string;
+  /** Varselet standpunktet gjelder, som de tidligere svarene står ved. */
+  varselet?: Varselstandpunktet;
 }
 
 export const BYGGHERRENS_STANDPUNKT = 'Byggherrens standpunkt';
@@ -24,7 +27,7 @@ export function standpunktoverskrift({ vilkaar, heller }: Vilkaaret): string {
 }
 
 /** Det byggherren mener om varselet, i kortform (VS-U146 punkt 12 og 14). */
-const OM_VARSELET: Record<MenerOmVarselet, string> = {
+export const OM_VARSELET: Record<MenerOmVarselet, string> = {
   for_sent: 'For sent',
   mangler: 'Mangler',
   for_sent_og_mangler: 'Mangler og uansett kom for sent',
@@ -142,6 +145,16 @@ const standpunktrad = haerdet(
   }
 );
 
+function varselstandpunktet(
+  s: Standpunkt,
+  poster: readonly Posten[]
+): Varselstandpunktet | undefined {
+  if (s.art !== 'rettidighet' && s.art !== 'spesifisering' && s.art !== 'ikke_svar')
+    return undefined;
+  const post = poster.find((p) => p.kravpost.id === s.gjelder)?.kravpost.betegnelse;
+  return { hjemmel: s.hjemmel, ...(post === undefined ? {} : { post }) };
+}
+
 export function standpunktlisten(
   liste: Standpunktliste,
   poster: readonly Posten[]
@@ -158,6 +171,7 @@ export function standpunktlisten(
       return [
         {
           ...rad,
+          varselet: varselstandpunktet(s.standpunkt, poster),
           vilkaar: s.vilkaar
             ? VEDERLAGET.lagetVilkaar(s.vilkaar.vilkaar, s.vilkaar.heller)
             : undefined,

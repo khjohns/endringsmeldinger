@@ -8,12 +8,12 @@
   import type { Snippet } from 'svelte';
   import Avkrysninger from './Avkrysninger.svelte';
   import { VARSELSVARENE, type SvarOmVarselet } from './forholdssvar';
-  import type { SvarISkjemaet } from './innsigelser';
+  import type { Begrunnelsesfeltet, SvarISkjemaet } from './innsigelser';
   import Knapp from './Knapp.svelte';
   import { innsigelsenI } from './kommandoer';
   import { fokuser } from './mangler';
   import { FORHOLDSSVAR, SKJEMA } from './tekster';
-  import TidligereInnsigelse from './TidligereInnsigelse.svelte';
+  import Svarhistorikk from './Svarhistorikk.svelte';
   import Knapperad from './Knapperad.svelte';
   import Valg from './Valg.svelte';
 
@@ -21,11 +21,11 @@
     navn,
     hjemmel,
     spoersmaal,
-    tittel = null,
     svaret = $bindable(null),
     valgfri,
     valgfriHjelp = SKJEMA.innsigelsenIkkeVentet(hjemmel),
     tidligere = [],
+    felt = null,
     varslene = [],
     mot = $bindable([]),
     aapen = false,
@@ -40,14 +40,14 @@
     navn: string;
     hjemmel: string;
     spoersmaal: string;
-    /** Navnet på varselet foran den tidligere innsigelsen, når spørsmålet ikke har en egen overskrift. */
-    tittel?: string | null;
     svaret: SvarOmVarselet | null;
     /** Kjernen venter ikke innsigelsen, og svaret kan sendes uten. */
     valgfri: boolean;
     /** Hjelpen når svaret er valgfritt, eller `null` når spørsmålet gjelder et varsel som er gitt. */
     valgfriHjelp?: string | null;
     tidligere?: readonly SvarISkjemaet[];
+    /** Feltet «Vis til» setter inn i. */
+    felt?: Begrunnelsesfeltet | null;
     /** Varslene kravposten bygger på etter bestemmelsen. */
     varslene?: readonly { id: string; tekst: string }[];
     /** Varslene innsigelsen gjelder. Tom er alle. */
@@ -85,7 +85,7 @@
 {#if aapent}
   <div class="varselet" class:lett>
     {@render foran?.()}
-    <TidligereInnsigelse id={`${navn}-foer`} {tidligere} {tittel} />
+    <Svarhistorikk id={`${navn}-foer`} {tidligere} {felt} innsigelse={!!innsigelsenI(svaret)} />
     {#if kompakt}
       <Knapperad
         {navn}

@@ -21,6 +21,7 @@ import { merkInnlogget, utkastlager } from '../lagredeutkast';
 import type { Utkast } from '../utkastene';
 import { svarISkjemaet } from '../innsigelser';
 import Vardensak from '../Vardensak.svelte';
+import { historikkradene } from './svarhistorikken';
 
 afterEach(() => {
   cleanup();
@@ -223,7 +224,7 @@ describe.each([
       await kjernesak.last();
       await tick();
       expect(screen.queryByText('Du gir opp innsigelsen.')).toBeNull();
-      expect(screen.getByText(/Du har gjort gjeldende .* at varselet mangler\./)).toBeVisible();
+      expect(historikkradene().map((x) => x[1])).toEqual(['For sent', 'Mangler']);
       expect(svarene()).toHaveLength(2);
       expect(valgt()).toBe(-1);
     });

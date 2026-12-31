@@ -22,7 +22,7 @@ import {
 import { valgFraSvaret } from '../kommandoer';
 import { valgFraForholdssvaret } from '../forholdssvar';
 import { svarISkjemaet, varsleneSomVelgesPaaNytt } from '../innsigelser';
-import { SKJEMA } from '../tekster';
+import { linjenFor } from './svarhistorikken';
 
 function vederlaget(s: Sak) {
   const u = s.u(),
@@ -135,14 +135,14 @@ it.each(['mangler', 'for_sent'] as const)(
           godtar_justering: true,
         },
       });
-    const tekster = svarISkjemaet(s.u()).map((x) =>
-      SKJEMA.tidligereSvar(x).replaceAll('\u00a0', ' ')
-    );
-    const forst = sist === 'mangler' ? 'kom for sent' : 'mangler';
-    const sistSagt = sist === 'mangler' ? 'mangler' : 'kom for sent';
+    const tekster = svarISkjemaet(s.u()).map(linjenFor);
+    const forst = sist === 'mangler' ? 'For sent' : 'Mangler';
+    const sistSagt = sist === 'mangler' ? 'Mangler' : 'For sent';
     expect(tekster).toHaveLength(2);
-    expect(tekster[0]).toMatch(new RegExp(`brev 3 .*at varselet for P1 Betong ${forst}`));
-    expect(tekster[1]).toMatch(new RegExp(`brev 4 .*at varselet for P1 Betong ${sistSagt}`));
+    expect(tekster[0]).toMatch(new RegExp(`^Brev 3 .*: ${forst}\\. Kravet i brev 2, P1 Betong\\.`));
+    expect(tekster[1]).toMatch(
+      new RegExp(`^Brev 4 .*: ${sistSagt}\\. Kravet i brev 2, P1 Betong\\.`)
+    );
   }
 );
 
@@ -178,10 +178,8 @@ it('viser forespørslene i to brev samme dag som forespørsler etter 33.6.2', ()
     ],
   });
   const [x] = svarISkjemaet(s.u());
-  expect(SKJEMA.omVarselbrev(x!).replaceAll('\u00a0', ' ')).toBe(
-    'Forespørslene står i brev 2 og brev 3.'
-  );
-  expect(SKJEMA.tidligereSvar(x!).replaceAll('\u00a0', ' ')).toContain('begrunnelsen i brev 4');
+  expect(linjenFor(x!)).toContain('Forespørslene står i brev 2 og brev 3.');
+  expect(linjenFor(x!)).toContain('Begrunnelsen er ikke et svar. Begrunnelsen i brev 4.');
 });
 
 it('skiller to svar om samme arbeid og ulike utgifter etter 34.1.3', () => {
@@ -198,7 +196,7 @@ it('skiller to svar om samme arbeid og ulike utgifter etter 34.1.3', () => {
     svar('vederlag', v.id, { varslet_i_tide: false }, {}, null)
   );
   s.send('BH', { type: 'brev', svar: svarene });
-  const linjer = svarISkjemaet(s.u()).map((x) => SKJEMA.tidligereSvar(x));
+  const linjer = svarISkjemaet(s.u()).map(linjenFor);
   expect(linjer).toHaveLength(2);
   expect(linjer[0]).toMatch(/rigg og drift.*«Graving»/);
   expect(linjer[1]).toMatch(/nedsatt produktivitet.*«Graving»/);
@@ -217,10 +215,7 @@ it('historikken skiller punktene når to varsler etter 34.1.3 har samme tema', (
   });
   const x = svarISkjemaet(s.u())[0]!;
   const linje = (punkt: number) =>
-    SKJEMA.tidligereSvar({
-      ...x,
-      varsler: [{ ...x.varsler[0]!, kilde: 'dokument', punkt }],
-    }).replaceAll('\u00a0', ' ');
+    linjenFor({ ...x, varsler: [{ ...x.varsler[0]!, kilde: 'dokument', punkt }] });
   expect(linje(1)).toContain('punkt 1');
   expect(linje(2)).toContain('punkt 2');
 });

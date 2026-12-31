@@ -36,6 +36,8 @@ import {
   stedetForVarselet,
   vederlagsvarsleneI,
   fasteBeloepIKravet,
+  kravposterI,
+  svaretGjelderEtVarsel,
 } from '#kjerne/spor/vederlag/format.ts';
 import type { Subsidiaergrunn } from '#kjerne/regler/forhold.ts';
 import type { TilbudtHandling } from '#kjerne/kommandoer/handlinger.ts';
@@ -850,6 +852,33 @@ export function meddeltISaken(
   const meddelt = (s: Standpunkt) =>
     (!erStandpunktTilVarsel(s) && s.art !== 'ikke_svar') || perId.has(s.id);
   return { meddelt, perId };
+}
+
+/** Det et av byggherrens svar om et varsel gjaldt, og brevet det står i (VS-U178). */
+export interface Svargjenstand {
+  art: 'krav' | 'paaberopelse' | 'varsel' | 'spesifisering' | 'foresporselssvar' | 'begrunnelse';
+  brev: Brevet | null;
+  /** Kravet hadde flere kravposter. */
+  flerePoster: boolean;
+}
+
+export function svaretGjaldt(u: Utledning, { svar, standpunkt }: TidligereSvar): Svargjenstand {
+  const krav = alleKravene(u, svar.spor).find((k) => k.id === svar.gjelder);
+  const brev = brevMedElement(u, svar.gjelder);
+  const flerePoster = krav?.spor === 'vederlag' && kravposterI(krav).length > 1;
+  const art =
+    standpunkt.art === 'ikke_svar'
+      ? 'begrunnelse'
+      : krav && !(svar.spor === 'vederlag' && svaretGjelderEtVarsel(svar))
+        ? svar.spor === 'forhold'
+          ? 'paaberopelse'
+          : 'krav'
+        : standpunkt.hjemmel === '33.6.2'
+          ? 'foresporselssvar'
+          : standpunkt.hjemmel === '33.6.1'
+            ? 'spesifisering'
+            : 'varsel';
+  return { art, brev, flerePoster };
 }
 
 /** Et standpunkt eller en grunn fra svaret på forholdet slik det sto da brevet ble sendt. */

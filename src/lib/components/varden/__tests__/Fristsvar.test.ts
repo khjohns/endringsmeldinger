@@ -30,6 +30,7 @@ import { paaberopt, tekst as brevtekst } from '#kjerne/tester/omleggingsforloep.
 import { KJERNE } from '#kjerne/versjon.ts';
 import { medEposten, tekst } from './dokumentsak';
 import Fristsvar from '#lib/components/varden/Fristsvar.svelte';
+import { historikklinjene, historikkradene } from './svarhistorikken';
 
 const medFristkrav = skrevet(medGrunnlag, 'TE', {
   type: 'krav',
@@ -782,7 +783,9 @@ describe('ny stillingtaking i svaret på kravet (#3638, VS-U146 punkt 12, 13 og 
       await seBrevet();
       expect(sendt).toHaveLength(0);
       const gruppe = screen.getByRole('group', { name: VARSELET });
-      expect(gruppe).toHaveAccessibleDescription(/brev.4 av 5. oktober 2026 at varselet mangler/);
+      expect(gruppe).toHaveAccessibleDescription(
+        /Brev 4 av 5\. oktober 2026: Mangler\. Varselet i brev 3\./
+      );
       expect(gruppe).toHaveAccessibleDescription(/Velg om varselet ble gitt uten ugrunnet opphold/);
       for (const r of within(gruppe).getAllByRole('radio')) expect(r).not.toBeChecked();
       const iTide = valget === 'Ja';
@@ -820,7 +823,9 @@ describe('ny stillingtaking i svaret på kravet (#3638, VS-U146 punkt 12, 13 og 
     await seBrevet();
     expect(sendt).toHaveLength(0);
     const gruppe = screen.getByRole('group', { name: /Kom svaret på forespørselen/ });
-    expect(gruppe).toHaveAccessibleDescription(/svaret på forespørselen om dagene kom for sent/);
+    expect(gruppe).toHaveAccessibleDescription(
+      /Brev 4 av 5\. oktober 2026: For sent\. Kravet i brev 3\./
+    );
     expect(gruppe).toHaveAccessibleDescription(/Velg om svaret på forespørselen kom i tide/);
     await radio('Svaret mangler');
     await seBrevet();
@@ -867,14 +872,14 @@ describe('innsigelsen mot varselet etter punkt 33.4 i svaret på fristkravet (VS
     await velg(SPESIFISERINGEN, 'Ja');
     await fireEvent.input(screen.getByLabelText('Godkjente dager'), { target: { value: '10' } });
   };
-  const standpunktet = () =>
-    screen.getByText(/^Du har gjort gjeldende i brev.\d+ av .+ at varselet/);
 
   it('viser innsigelsen fra svaret bare på varselet og sender den når byggherren velger nei', async () => {
     const sendt = await svarskjemaet(kravEtter(paaVarselet(false)));
-    expect(standpunktet().textContent?.trim()).toMatch(
-      /^Du har gjort gjeldende i brev.3 av 1\d. oktober 2026 at varselet kom for sent\.$/
-    );
+    expect(historikklinjene()).toEqual([
+      expect.stringMatching(
+        /^Brev 3 av 1\d\. oktober 2026: For sent\. Varselet i brev \d( om «[^»]+»)?\.$/
+      ),
+    ]);
     await svarPaaResten();
     await seBrevet();
     expect(sendt).toHaveLength(0);
@@ -887,7 +892,7 @@ describe('innsigelsen mot varselet etter punkt 33.4 i svaret på fristkravet (VS
   it('«Ja» sender et uttrykkelig svar uten innsigelse, og panelet viser det nye standpunktet', async () => {
     const sendt = await svarskjemaet(kravEtter(paaVarselet(false)));
     expect(screen.getByRole('group', { name: VARSELET })).toHaveAccessibleDescription(
-      /Du har gjort gjeldende i brev.3 av 1\d. oktober 2026 at varselet kom for sent\./
+      /Brev 3 av 1\d\. oktober 2026: For sent\./
     );
     await velg(VARSELET, 'Ja');
     expect(screen.queryByText('Du gir opp innsigelsen.')).toBeNull();
@@ -920,15 +925,14 @@ describe('innsigelsen mot varselet etter punkt 33.4 i svaret på fristkravet (VS
 
   it('kontrollsak: etter et svar uten innsigelse vises begge svar og valget står tomt (S1-A, U-14)', async () => {
     await svarskjemaet(kravEtter(paaVarselet(true)));
-    expect(screen.getByText(/^Du har gjort gjeldende i brev/)).toBeVisible();
-    expect(screen.getByText(/^Du hadde ingen innsigelse mot varselet i brev/)).toBeVisible();
+    expect(historikkradene().map((x) => x[1])).toEqual(['For sent', 'Ingen innsigelse']);
     expect(svaret(VARSELET, 'Ja')).not.toBeChecked();
     expect(svaret(VARSELET, 'Nei, kravet er tapt')).not.toBeChecked();
   });
 });
 
 describe('innsigelsen mot kravet om antall dager etter punkt 33.6.1 i et nytt svar på samme krav (VS-U146 punkt 12)', () => {
-  const STAAR = /^Du har gjort gjeldende i brev.\d+ av .+ at kravet ble spesifisert for sent\./;
+  const STAAR = /^Brev \d+ av .+: For sent\. Kravet i brev \d+\./;
   const svarene = () =>
     within(screen.getByRole('group', { name: SPESIFISERINGEN })).getAllByRole('radio');
   const alleDagene = () =>

@@ -364,14 +364,12 @@ describe('demoruta for brukerforløpet BF-46', () => {
     ).toBeInTheDocument();
     expect(screen.queryByText(/ikke tilgjengelig ennå/)).toBeNull();
     // VS-U146 punkt 12. Brev 4 viser hva byggherren svarte sist. Hindringen er fortsatt fylt ut.
-    for (const [ordene, name] of [
-      ['varselet kom for sent', 'Ble det varslet uten ugrunnet opphold?'],
-      ['kravet ble spesifisert for sent', 'Ble kravet spesifisert uten ugrunnet opphold?'],
-    ] as const) {
+    for (const name of [
+      'Ble det varslet uten ugrunnet opphold?',
+      'Ble kravet spesifisert uten ugrunnet opphold?',
+    ]) {
       const gruppe = screen.getByRole('group', { name });
-      expect(gruppe).toHaveAccessibleDescription(
-        new RegExp(`Du har gjort gjeldende i brev.4 av .* at ${ordene}\\.`)
-      );
+      expect(gruppe).toHaveAccessibleDescription(/Brev 4 av .+: For sent\. Kravet i brev \d\./);
       for (const valg of within(gruppe).getAllByRole('radio')) expect(valg).not.toBeChecked();
     }
     expect(

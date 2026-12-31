@@ -31,7 +31,7 @@
   import Gjelderhvis from './Gjelderhvis.svelte';
   import Subsidiaersetning from './Subsidiaersetning.svelte';
   import Knapperad from './Knapperad.svelte';
-  import TidligereInnsigelse from './TidligereInnsigelse.svelte';
+  import Svarhistorikk from './Svarhistorikk.svelte';
   import Valg from './Valg.svelte';
   import Sitat from './Sitat.svelte';
   import Spoersmaal from './Spoersmaal.svelte';
@@ -294,7 +294,7 @@
   {onbrevkontroll}
   {onforkast}
 >
-  {#snippet spoersmaal(feil, begrunnelse, overskrift)}
+  {#snippet spoersmaal(feil, begrunnelse, feltet, overskrift)}
     {#if varseletStilt}
       <Spoersmaal
         id={`${uid}-sp-varsel`}
@@ -303,7 +303,12 @@
         hjemmel={varseltittelen.hjemmel}
       >
         {#if datoene.length}<Datorader rader={datoene} />{/if}
-        <TidligereInnsigelse id={`${uid}-foer`} tidligere={motVarselet} />
+        <Svarhistorikk
+          id={`${uid}-foer`}
+          tidligere={motVarselet}
+          felt={feltet('32.2')}
+          innsigelse={innsigelsenNaa !== null}
+        />
         <Valg
           navn={`${uid}-varsel`}
           spoersmaal={FORHOLDSSVAR.varselSpoersmaal(flereVarsler)}
@@ -322,7 +327,7 @@
         />
         <!-- Den eneste forutsetningen i forholdet er innsigelsen etter punkt 32.2 (`ForutsetningIForholdet`). -->
         <Subsidiaersetning vis={forutsetninger.length > 0 && innsigelsenNaa !== null} />
-        {@render begrunnelse('32.2')}
+        {@render begrunnelse('32.2', motVarselet.length > 0)}
       </Spoersmaal>
     {/if}
 

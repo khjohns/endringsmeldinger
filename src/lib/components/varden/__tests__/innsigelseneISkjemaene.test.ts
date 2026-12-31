@@ -32,6 +32,8 @@ import { valgFraFristsvaret } from '../fristsvar';
 import { varsleneSomVelgesPaaNytt } from '../innsigelser';
 import { valgFraSvaret } from '../kommandoer';
 import { brevet } from '../lesing';
+import { historikklinjene } from './svarhistorikken';
+import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { reaktiv } from './reaktiv.svelte.ts';
 import Vederlagssvar from '../Vederlagssvar.svelte';
 
@@ -156,8 +158,16 @@ async function svarskjemaet({ s, dokument }: Tilfellet, hjemmel: Innsigelseshjem
   return u;
 }
 
+/** Kravet eller påberopelsen svaret i `dokument` gjaldt, med nummeret fra saken. */
+const detGjaldt = (u: Utledning, dokument: string) => {
+  const svaret = [...dokumenterI(u.journal)].find((d) => d.id === dokument)!.svar[0]!;
+  const krav = [...dokumenterI(u.journal)].find((d) =>
+    d.krav.some((k) => k.id === svaret.gjelder)
+  )!;
+  return `${svaret.spor === 'forhold' ? 'Påberopelsen' : 'Kravet'} i brev ${brevet(u, krav.id)!.nummer}`;
+};
 const tekst = (el: Element) => el.textContent!.replace(/\s+/g, ' ').trim();
-const innsigelsene = () => [...document.querySelectorAll('.innsigelsen')];
+const innsigelsene = () => [...document.querySelectorAll('.historikk [hidden]')];
 /** Knapperaden eller valgene som innsigelsen beskriver, eller `null` når spørsmålet ikke står. */
 const spoersmaalet = () =>
   document.querySelector<HTMLElement>(
@@ -177,20 +187,10 @@ async function svarerPaaResten(hjemmel: Innsigelseshjemmel) {
 }
 const harFireVarselsvar = (hjemmel: Innsigelseshjemmel) => sporet(hjemmel) !== 'frist';
 
-const ORDENE: Record<Innsigelseshjemmel, string> = {
-  '32.2': 'varselet kom for sent',
-  '33.4': 'varselet kom for sent',
-  '33.6.1': 'kravet ble spesifisert for sent',
-  '33.6.2': 'svaret på forespørselen om dagene kom for sent',
-  '34.1.2': 'varselet for P1 kom for sent',
-  '34.1.3': 'varselet for P1 Nedsatt produktivitet kom for sent',
-  '34.3.3': 'varselet for P1 Arbeid 1 kom for sent',
-  '34.4': 'totalentreprenøren ikke varslet før arbeidet med P1 Arbeid 1 ble igangsatt',
-};
-const TITTELEN: Partial<Record<Innsigelseshjemmel, string>> = {
-  '34.1.3': 'Varselet om særskilt vederlagsjustering (punkt 34.1.3). ',
-  '34.3.3': 'Varselet om justering av enhetsprisene (punkt 34.3.3). ',
-  '34.4': 'Varselet før regningsarbeidet settes i gang (punkt 34.4). ',
+const POSTEN: Partial<Record<Innsigelseshjemmel, string>> = {
+  '34.1.3': ', P1 Nedsatt produktivitet',
+  '34.3.3': ', P1 Arbeid 1',
+  '34.4': ', P1 Arbeid 1',
 };
 /** VS-U178 vilkår 1, slik VS-U180 endrer det: skjemaet viser også hva varselet gjaldt. */
 const GJALDT: Partial<Record<Innsigelseshjemmel, string>> = {
@@ -204,9 +204,9 @@ describe('byggherrens tidligere svar i svarskjemaene (#3454, VS-U178)', () => {
     async ({ hjemmel, saken }) => {
       const f = saken();
       const u = await svarskjemaet(f, hjemmel);
-      expect(innsigelsene().map(tekst)).toEqual([
-        `${TITTELEN[hjemmel] ?? ''}Du har gjort gjeldende i brev ${brevet(u, f.dokument)!.nummer} av ` +
-          `${Number(f.dag.slice(8))}. oktober 2026 at ${ORDENE[hjemmel]}.${GJALDT[hjemmel] ?? ''}`,
+      expect(historikklinjene()).toEqual([
+        `Brev ${brevet(u, f.dokument)!.nummer} av ${Number(f.dag.slice(8))}. oktober 2026: For sent. ` +
+          `${detGjaldt(u, f.dokument)}${POSTEN[hjemmel] ?? ''}.${GJALDT[hjemmel] ?? ''}`,
       ]);
     }
   );
@@ -265,7 +265,7 @@ describe('byggherrens tidligere svar i svarskjemaene (#3454, VS-U178)', () => {
       await svarskjemaet({ s: f.s, dokument, dag }, hjemmel);
       const teksten = tekst(innsigelsene()[0]!);
       for (const post of ['P1 Arbeid 1', 'P2 Arbeid 2']) expect(teksten).toContain(post);
-      expect(teksten.match(/Du har gjort gjeldende/g)).toHaveLength(2);
+      expect(teksten.match(/: For sent\./g)).toHaveLength(2);
       expect(teksten).not.toContain('P3');
     }
   );
@@ -285,10 +285,10 @@ describe('byggherrens tidligere svar i svarskjemaene (#3454, VS-U178)', () => {
       f.krav({ [post]: 'varselet' });
       const u = await svarskjemaet({ s: f.s, dokument, dag }, hjemmel);
       const linjene = [...innsigelsene()[0]!.querySelectorAll('p')].map(tekst);
-      const du = `Du har gjort gjeldende i brev ${brevet(u, dokument)!.nummer} av ${Number(dag.slice(8))}. oktober 2026 at`;
+      const svaret = `Brev ${brevet(u, dokument)!.nummer} av ${Number(dag.slice(8))}. oktober 2026: For sent. ${detGjaldt(u, dokument)}`;
       expect(linjene).toEqual([
-        `${TITTELEN[hjemmel]}${du} ${ORDENE[hjemmel]}.${GJALDT[hjemmel]} Varselet står i brev 2.`,
-        `${du} ${ORDENE[hjemmel].replace('P1 Arbeid 1', 'P2 Arbeid 2')}. Varselet gjaldt «Arbeid 2». Varselet står i brev 3.`,
+        `${svaret}${POSTEN[hjemmel]}.${GJALDT[hjemmel]} Varselet står i brev 2.`,
+        `${svaret}, P2 Arbeid 2. Varselet gjaldt «Arbeid 2». Varselet står i brev 3.`,
       ]);
     }
   );
@@ -307,7 +307,7 @@ describe('byggherrens tidligere svar i svarskjemaene (#3454, VS-U178)', () => {
     const brevene = [dokument, nytt].map((d) => brevet(u, d)!.nummer);
     const mot = linjene.map((x) =>
       x.match(
-        /i brev (\d+) av .* at varselet for P\d+ Arbeid \d+ kom for sent\. Varselet gjaldt «([^»]+)»\. Varselet står i brev (\d+)\./
+        /^Brev (\d+) av .*: For sent\. Kravet i brev \d+, P\d+ Arbeid \d+\. Varselet gjaldt «([^»]+)»\. Varselet står i brev (\d+)\./
       )
     );
     expect(mot.map((m) => Number(m?.[1]))).toEqual(brevene);
@@ -332,7 +332,10 @@ describe('byggherrens tidligere svar i svarskjemaene (#3454, VS-U178)', () => {
       spesifisert_krav_ok: true,
     });
     await svarskjemaet({ s, dokument, dag: dagenTil(s) }, '33.6.2');
-    const slutten = () => tekst(innsigelsene()[0]!).split('kom for sent.')[1]!.trim();
+    const slutten = () =>
+      tekst(innsigelsene()[0]!)
+        .split(/: For sent\. Kravet i brev \d+\./)[1]!
+        .trim();
     const valget = (navn: RegExp) => within(spoersmaalet()!).getByRole('radio', { name: navn });
     for (const x of within(spoersmaalet()!).getAllByRole('radio')) expect(x).not.toBeChecked();
     expect(slutten()).toBe('');

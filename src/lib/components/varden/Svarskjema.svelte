@@ -35,6 +35,7 @@
   import { sendelinjen } from './tidslinjelinjene';
   import Tekstomraade from './Tekstomraade.svelte';
   import { fristlinjeneIKravet } from './fristoversikt';
+  import type { Begrunnelsesfeltet } from './innsigelser';
   import { fristtabellen } from './lesing';
   import {
     begrunnelsespunktene,
@@ -56,6 +57,7 @@
     SKJEMA,
     UBESVART_FORHOLD,
     VEDERLAGET,
+    SVARHISTORIKK,
     SVARSKJEMA,
     TIDLIGERE_SVAR,
     TIDSLINJE,
@@ -134,7 +136,10 @@
     spoersmaal: Snippet<
       [
         feil: (id: string) => string | null,
-        begrunnelse: Snippet<[string]>,
+        /** `visTil` når byggherren har tidligere svar etter bestemmelsen. */
+        begrunnelse: Snippet<[punkt: string, visTil?: boolean]>,
+        /** Feltet for begrunnelsen «Vis til» setter inn i, eller `null` uten et felt. */
+        feltet: (punkt: string) => Begrunnelsesfeltet | null,
         overskrift: (punkt: string) => string | undefined,
         /** Plassen punktet har i brevet, eller `null` når brevet ikke har det eller ikke kan lages. */
         plassIBrevet: (punkt: string) => number | null,
@@ -283,6 +288,14 @@
   const felteneSist = $derived(feltene.filter((p) => !vedSpoersmaalene.has(p.punkt)));
 
   const begrunnelseId = (punkt: string) => `${uid}-begrunnelse-${punkt}`;
+  const feltet = (punkt: string): Begrunnelsesfeltet | null =>
+    feltene.some((p) => p.punkt === punkt)
+      ? {
+          id: begrunnelseId(punkt),
+          tekst: tekster.begrunnelser[punkt] ?? '',
+          skriv: (tekst) => (tekster.begrunnelser[punkt] = tekst),
+        }
+      : null;
   // Holder ett av flere felt (D-7), får de én felles forklaring. Kravet kontrolleres mot
   // punktene i brevet når det kan lages.
   const kreverPunktene = $derived(
@@ -384,8 +397,9 @@
   });
 </script>
 
-{#snippet begrunnelsesfelt(p: Begrunnelsespunkt, vedPunktet: boolean)}
+{#snippet begrunnelsesfelt(p: Begrunnelsespunkt, vedPunktet: boolean, visTil = false)}
   {@const id = begrunnelseId(p.punkt)}
+  {@const grunn = kreves(p.punkt) || p.punkt === fellesHjelpVed ? begrunnelseKreves!.grunn : null}
   <!-- Ved punktet står navnet i overskriften over, så etiketten sier at feltet er begrunnelsen,
      og navnet sier hvilket punkt den gjelder (WCAG 2.4.6, 2.5.3). -->
   <Tekstomraade
@@ -394,7 +408,7 @@
     skjultTillegg={vedPunktet ? `, ${p.navn}` : undefined}
     underordnet
     valgfri={!kreves(p.punkt) && !kanStaa(p.punkt)}
-    hjelp={kreves(p.punkt) || p.punkt === fellesHjelpVed ? begrunnelseKreves!.grunn : null}
+    hjelp={[grunn, visTil ? SVARHISTORIKK.hjelp : null].filter(Boolean).join(' ') || null}
     rader={2}
     bind:verdi={tekster.begrunnelser[p.punkt]}
     paakrevd={kreves(p.punkt)}
@@ -406,10 +420,10 @@
   />
 {/snippet}
 
-{#snippet begrunnelse(punkt: string)}
+{#snippet begrunnelse(punkt: string, visTil = false)}
   {@const p = feltene.find((felt) => felt.punkt === punkt)}
   {#if p}
-    {@render begrunnelsesfelt(p, true)}
+    {@render begrunnelsesfelt(p, true, visTil)}
   {/if}
 {/snippet}
 
@@ -482,7 +496,7 @@
         </Melding>
       </section>
     {/if}
-    {@render spoersmaal(feil, begrunnelse, overskrift, plassIBrevet)}
+    {@render spoersmaal(feil, begrunnelse, feltet, overskrift, plassIBrevet)}
 
     {#if felteneSist.length}
       <section class="begrunnelser" aria-labelledby={`${uid}-sp-begrunnelse`}>

@@ -373,6 +373,70 @@ const innsigelsenIForholdet = (
   },
 });
 
+const PAALEGGET_VIS_TIL: Handling = {
+  handling: 'krav',
+  spor: 'forhold',
+  underkategori: 'irregulaer_endring',
+  navn: 'K-g1',
+  utdypning: 'Byggherren har pålagt endringen i møte og på nye tegninger.',
+};
+const FRISTSVARET_VIS_TIL = { spor: 'frist', varsel_i_tide: true, spesifisering_i_tide: true, hindring: true, dager: 10 };
+
+/** Siden uten vannrett rulling, i to bredder, med axe. */
+async function visTilBildene(side: Side, sti: string, hva: string) {
+  await bilderIToBredder(side, sti);
+  await side.setViewportSize({ width: 390, height: 844 });
+  const bredde = await side.evaluate(() => document.documentElement.scrollWidth);
+  if (bredde > 390) throw new Error(`${hva} ruller vannrett på 390 px, målt ${bredde} px`);
+  await kontrollerAxe(side, `${hva}, 390 px`);
+  await side.setViewportSize({ width: 1440, height: 900 });
+  await kontrollerAxe(side, hva);
+}
+
+/** «Vis til» i svarskjemaet, brevet med setningen og de tidligere svarene på saken for begge parter. */
+async function visTilProeven(
+  { te, bh, saksrute, ut }: Nettleseren,
+  t: {
+    fil: string;
+    knapp: RegExp;
+    gruppe: string;
+    nei: string;
+    setning: RegExp;
+    resten?: (bh: Side) => Promise<void>;
+  }
+) {
+  const vent = { timeout: 30_000 };
+  for (const [navn, side] of [['te', te], ['bh', bh]] as const) {
+    await side.goto(saksrute);
+    const utfellingen = side.getByRole('button', { name: /tidligere svar/ }).first();
+    await utfellingen.waitFor(vent);
+    await visTilBildene(side, `${ut}/vis-til-${t.fil}-sak-lukket-${navn}`, `saken for ${navn}`);
+    await utfellingen.click();
+    await visTilBildene(side, `${ut}/vis-til-${t.fil}-sak-${navn}`, `de tidligere svarene for ${navn}`);
+  }
+  await bh.getByRole('main').getByRole('button', { name: t.knapp }).first().click(vent);
+  const gruppen = bh.getByRole('group', { name: t.gruppe, exact: true });
+  await gruppen.waitFor(vent);
+  const knappene = bh.getByRole('button', { name: /^Vis til/ });
+  if (await knappene.count()) throw new Error('«Vis til» står før spørsmålet er besvart');
+  await bh.evaluate(() => window.scrollTo(0, 0));
+  await visTilBildene(bh, `${ut}/vis-til-${t.fil}-skjema-ubesvart`, 'skjemaet før svaret');
+  await gruppen.getByRole('radio', { name: t.nei }).check();
+  await knappene.first().click();
+  await knappene.first().click();
+  const feltet = bh.locator('textarea:focus');
+  const verdien = await feltet.inputValue();
+  if (!t.setning.test(verdien)) throw new Error(`Feil setning i begrunnelsen: ${verdien}`);
+  await t.resten?.(bh);
+  await bh.evaluate(() => window.scrollTo(0, 0));
+  await visTilBildene(bh, `${ut}/vis-til-${t.fil}-skjema`, 'skjemaet med setningen');
+  if (!t.resten) return;
+  await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+  await tilFramleggingen(bh);
+  await bh.getByText(verdien).first().waitFor(vent);
+  await visTilBildene(bh, `${ut}/vis-til-${t.fil}-brev`, 'brevet med setningen');
+}
+
 export const TESTSAKER: Record<string, Testsak> = {
   ...FORLOEPENE,
   'varsler-i-begge-spor': {
@@ -1809,6 +1873,142 @@ export const TESTSAKER: Record<string, Testsak> = {
         tekst: /måtte forstå/,
         fil: 'tre-innsigelser-te',
       }),
+  },
+  // Forløpene F1, F2 og F6 fra #3659 (kommentaren 8254164799), med «Vis til» i svarskjemaet og de
+  // tidligere svarene på saken (VS-U178 og VS-U180).
+  'vis-til-f1': {
+    tittel: 'Omprosjektert fundament i akse D',
+    formaal: '#3661, F1: et nytt fristkrav hver gang, med innsigelsen etter punkt 33.6.1 mot det første.',
+    spor: 'frist',
+    steg: [
+      PAALEGGET_VIS_TIL,
+      { handling: 'krav', spor: 'frist', navn: 'K-f1', frister: [{ frist_id: 1, dager: 10 }] },
+      svaret('D3', { ...FRISTSVARET_VIS_TIL, navn: 'S-f1', spesifisering_i_tide: false, maatte_forstaa: 4 }),
+      { handling: 'krav', spor: 'frist', navn: 'K-f2', frister: [{ frist_id: 1, dager: 12 }] },
+      svaret('D5', {
+        ...FRISTSVARET_VIS_TIL,
+        navn: 'S-f2',
+        spesifisering_i_tide: true,
+        utdypninger: { spesifisering: 'De to ekstra dagene følger av tegningene vi sendte etter det første kravet.' },
+      }),
+      { handling: 'krav', spor: 'frist', navn: 'K-f3', frister: [{ frist_id: 1, dager: 14 }] },
+    ],
+    iNettleseren: (n) =>
+      visTilProeven(n, {
+        fil: 'f1',
+        knapp: /^Svar på kravet/,
+        gruppe: 'Ble kravet spesifisert uten ugrunnet opphold?',
+        nei: 'Nei, dagene begrenses',
+        setning: /^Byggherren viser til innsigelsen i brev 3 av .+ mot kravet i brev 2\.$/,
+        async resten(bh) {
+          const svar = (navn: string) => bh.getByRole('group', { name: navn }).getByRole('radio', { name: 'Ja' }).check();
+          await svar('Ble det varslet uten ugrunnet opphold?');
+          await svar('Er fremdriften hindret av forholdet?');
+          await bh.getByLabel('Godkjente dager').fill('10');
+          await bh.getByLabel(/^Dager/).first().fill('4');
+        },
+      }),
+  },
+  'vis-til-f2': {
+    tittel: 'Endret trasé for spillvannsledningen',
+    formaal: '#3661, F2: flere svar på samme fristkrav, med innsigelsen etter punkt 33.4 i det første.',
+    spor: 'frist',
+    steg: [
+      PAALEGGET_VIS_TIL,
+      { handling: 'varsel', spor: 'frist', navn: 'V-f1' },
+      { handling: 'krav', spor: 'frist', navn: 'K-f1', frister: [{ frist_id: 1, dager: 10 }] },
+      svaret('D4', { ...FRISTSVARET_VIS_TIL, navn: 'S-f1', varsel_i_tide: false }),
+      { handling: 'revisjon', navn: 'S-f2', ...FRISTSVARET_VIS_TIL, varsel_i_tide: true },
+    ],
+    iNettleseren: (n) =>
+      visTilProeven(n, {
+        fil: 'f2',
+        knapp: /^Send nytt svar/,
+        gruppe: 'Ble det varslet uten ugrunnet opphold?',
+        nei: 'Nei, kravet er tapt',
+        setning: /^Byggherren viser til innsigelsen i brev 4 av .+ mot kravet i brev 3\.$/,
+      }),
+  },
+  'vis-til-f6': {
+    tittel: 'Sviktende grunnforhold ved akse A',
+    formaal: '#3661, F6: to kravposter, der innsigelsen etter punkt 34.1.2 i det andre svaret bare gjaldt P2.',
+    spor: 'vederlag',
+    steg: [
+      {
+        handling: 'krav',
+        spor: 'forhold',
+        hovedkategori: 'svikt',
+        underkategori: 'medvirkning',
+        navn: 'K-g1',
+        utdypning: 'Tegningene for akse A kom tre uker etter avtalt tid.',
+      },
+      { handling: 'varsel', spor: 'vederlag', navn: 'V-v1' },
+      {
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v1',
+        kravposter: [
+          { beskrivelse: 'Fundament', belop: 100_000 },
+          { beskrivelse: 'Tak', belop: 150_000 },
+        ],
+      },
+      svaret('D4', {
+        spor: 'vederlag',
+        navn: 'S-v1',
+        varslet_i_tide: false,
+        kravposter: [
+          { post: 'P1', vurdering: 'godkjent' },
+          { post: 'P2', vurdering: 'delvis', godkjent_belop: 100_000 },
+        ],
+      }),
+    ],
+    async iNettleseren(n) {
+      const { bh, saksrute } = n;
+      const vent = { timeout: 30_000 };
+      // Stegene kan ikke unnta en kravpost fra innsigelsen, så dette svaret skrives i skjemaet.
+      await bh.goto(saksrute);
+      await bh.getByRole('main').getByRole('button', { name: /^Send nytt svar/ }).first().click(vent);
+      const hele = bh.getByRole('group', { name: 'Har du en innsigelse mot varselet?', exact: true });
+      await hele.getByRole('radio', { name: 'Varselet kom for sent' }).check(vent);
+      await bh.getByRole('button', { name: /^Svar.*P1/ }).first().click(vent).catch(() => {});
+      await bh.getByRole('button', { name: 'Endre', exact: true }).first().click(vent);
+      await bh.getByRole('checkbox', { name: 'Innsigelsen etter punkt 34.1.2 gjelder ikke kravposten' }).first().check(vent);
+      await bh.getByRole('textbox', { name: /^Begrunnelse, .*arselet om vederlagsjustering/ }).fill('Arbeidet med taket var i gang da varselet kom.');
+      await bh.getByRole('button', { name: 'Se brevet før sending' }).first().click();
+      await tilFramleggingen(bh);
+      await n.sendSvaret();
+      await n.send({
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v2',
+        kravposter: [{ post: 'P2', beskrivelse: 'Tak', belop: 150_000 }],
+        trekker: ['P1'],
+      });
+      await n.send(
+        svaret('D7', {
+          spor: 'vederlag',
+          navn: 'S-v3',
+          varslet_i_tide: false,
+          kravposter: [{ post: 'P2', vurdering: 'delvis', godkjent_belop: 100_000 }],
+        })
+      );
+      await n.send({
+        handling: 'krav',
+        spor: 'vederlag',
+        navn: 'K-v3',
+        kravposter: [
+          { post: 'P1', beskrivelse: 'Fundament', belop: 100_000 },
+          { post: 'P2', beskrivelse: 'Tak', belop: 150_000 },
+        ],
+      });
+      await visTilProeven(n, {
+        fil: 'f6',
+        knapp: /^Svar på kravet/,
+        gruppe: 'Har du en innsigelse mot varselet?',
+        nei: 'Varselet kom for sent',
+        setning: /^Byggherren viser til innsigelsen i brev 4 av .+ mot kravet i brev 3 for P1 og P2\.$/,
+      });
+    },
   },
   'innsigelsen-antall-dager': {
     tittel: 'Omlegging av drensledningen',
@@ -5757,8 +5957,8 @@ function svarPaaFristvarselet(mangler: boolean): Testsak {
         await bh.getByRole('button', { name: handling, exact: true }).click(vent);
         await bh.getByRole('heading', { name: /Svar på varsel om fristforlengelse/i }).waitFor(vent);
         if (nr === 4) {
-          const vist = await bh.getByText('Du har gjort gjeldende i brev 3').innerText(vent);
-          const omtale = mangler ? /^Du har gjort gjeldende i brev 3 av .+ at varselet mangler\./ : /^Du har gjort gjeldende i brev 3 av .+ at varselet kom for sent\./;
+          const vist = await bh.getByRole('list', { name: /^Byggherrens tidligere svar/ }).getByRole('listitem').first().innerText(vent);
+          const omtale = mangler ? /brev 3.* Mangler Varselet i brev \d/ : /brev 3.* For sent Varselet i brev \d/;
           if (!omtale.test(vist.replace(/\s+/g, ' ').trim()))
             throw new Error(`Feil tidligere innsigelse i skjemaet: ${vist}`);
         }
