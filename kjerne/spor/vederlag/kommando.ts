@@ -97,7 +97,6 @@ import {
   kravetByggerPaaVarselet,
   egetVarselEtter3412,
   varseletForSeg,
-  varsleneForNyttVederlagskrav,
   varsleneForVederlagskravet,
   varsleneEtterHjemmelen,
   foerstSendt,
@@ -915,7 +914,7 @@ export interface ValgbartIVederlaget extends Omit<MuligVarsel, 'valg'> {
    * kravet selv når totalentreprenøren har vist til varselet.
    */
   bruktAv: string[];
-  /** Varselet er etter § 34.1.2, og et nytt krav bygger på det også uten å vise til det (`varsleneForNyttVederlagskrav`). */
+  /** Varselet er etter § 34.1.2, og et nytt krav bygger på det også uten å vise til det (`varsleneForVederlagskravet`). */
   byggerPaaUansett: boolean;
   /** Totalentreprenørens siste opplysning om når de ble klar over utgiftene. Et krav kan ikke endre den. */
   klarOverUtgiftene: string | null;
@@ -938,7 +937,7 @@ export function varsleneSomKanVelgesEtter(
   const krav = u.spor.vederlag.gjeldendeKrav;
   const uansett = new Set(
     hjemmel === '34.1.2'
-      ? varsleneForNyttVederlagskrav(u).flatMap((v) => (v.varsel ? [v.id, v.varsel] : [v.id]))
+      ? varsleneForVederlagskravet(u).flatMap((v) => (v.varsel ? [v.id, v.varsel] : [v.id]))
       : []
   );
   const valgbart = (
@@ -1108,7 +1107,11 @@ function medKravposter(
  * VS-U113, BL-14: for hver kravpost svaret kan gjelde varselet for, betegnelsen og stedet varselet står. Et svar på kravet har
  * ikke med en post uten et varsel.
  */
-function varselForKravposteneISvaret(s: Svar, u: Utledning): Record<string, VarseletISvaret> {
+function varselForKravposteneISvaret(
+  s: Svar,
+  u: Utledning,
+  vederlagsvarsler: readonly VarselOmVederlaget[]
+): Record<string, VarseletISvaret> {
   const krav =
     u.spor.vederlag.gjeldendeKrav?.id === s.gjelder
       ? u.spor.vederlag.gjeldendeKrav
@@ -1126,7 +1129,7 @@ function varselForKravposteneISvaret(s: Svar, u: Utledning): Record<string, Vars
   const etter3412 = s.standpunkter.flatMap((x) => {
     const v =
       x.art === 'rettidighet' && x.hjemmel === '34.1.2'
-        ? varsleneOmVederlaget(u).find((o) => o.id === x.gjelder)?.henvisning
+        ? vederlagsvarsler.find((o) => o.id === x.gjelder)?.henvisning
         : undefined;
     return v && 'dokument' in v && x.art === 'rettidighet'
       ? [[x.gjelder, { betegnelse: '', krav: v.dokument, sendt: v.dato }] as const]

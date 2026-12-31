@@ -355,10 +355,7 @@ export function utgiftstypeFoer(v: Kravpostvarsel, j: Journalen): Kravpost['saer
 function varselleddeneIKravet(k: Krav, b: Blankettbygger): { punkt: string; tekst: Setning }[] {
   const { saken } = b.t;
   const varsler: { punkt: string; tekst: Setning; naa: boolean }[] = [];
-  const trengs = svarplikt3412(saken.paaberopelse, b.regler);
-  // Trengs ikke varselet, viser brevet bare til dem totalentreprenøren selv har valgt (VS-U164).
-  const viserTil = trengs ? saken.varsletFoer['34.1.2'] : innholdIVederlaget(k).viser_til;
-  for (const v of viserTil ?? []) {
+  for (const v of saken.vederlagsvarsler) {
     const naa = erKravetSelv(v, k.dokument);
     varsler.push({
       punkt: '34.1.2',
@@ -635,7 +632,7 @@ function varsleneForStandpunktet(
   { krav, b }: Svarsammenhengen
 ): readonly Vederlagsvarsel[] {
   if (!krav) return [];
-  if (p.hjemmel === '34.1.2') return b.t.saken.varsletFoer['34.1.2'] ?? [];
+  if (p.hjemmel === '34.1.2') return b.t.saken.vederlagsvarsler;
   return (
     kravposterI(krav)
       .find((k) => k.id === p.gjelder)

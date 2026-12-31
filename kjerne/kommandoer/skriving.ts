@@ -83,16 +83,12 @@ import {
   Uforstaatt,
 } from '../format/skjema.ts';
 import { utled, utledJournal } from '../sakstyper/register.ts';
-import { iDetRettedeDokumentet, vedleggTilBrevet } from '../utledning/dokumentene.ts';
+import { vedleggTilBrevet } from '../utledning/dokumentene.ts';
 import { utfalletIKravsporet } from '../utledning/kravsutfall.ts';
 import { harGodtattSvarPaaKravet } from '../utledning/aksepten.ts';
 import { paaberopelseFor } from '../utledning/predikater.ts';
 import type { Utledning } from '../utledning/typer.ts';
-import {
-  varselIdEtter3412,
-  varsleneForNyttVederlagskrav,
-  varsleneForVederlagskravet,
-} from '../utledning/varslene.ts';
+import { varslerTilBrevet } from '../utledning/varslene.ts';
 import type { Regelsett } from '../regler/regelsett.ts';
 import type { Kjerne } from '../versjon.ts';
 import {
@@ -320,40 +316,11 @@ export interface Sporsskriving {
    * Betegnelsen og kravet varselet for hver kravpost ble gitt i, til brevteksten (VS-U113).
    * `u` er saken før brevet.
    */
-  varseletISvaret?(s: Svar, u: Utledning): Record<string, VarseletISvaret>;
-}
-
-/** Varslene som skal med i kravbrevet (VS-U164). */
-function varsletFoer(d: Dokument, u: Utledning): Saken['varsletFoer'] {
-  const ut: Saken['varsletFoer'] = {};
-  const har = (spor: Spor) => d.krav.some((k) => k.spor === spor);
-  // Svaret gjelder akkurat denne kravversjonen, også etter et kort brev (VS-U163–164).
-  const svar = d.svar.find((s) => s.spor === 'vederlag' && !svaretGjelderEtVarsel(s));
-  const krav = svar && alleKravene(u, 'vederlag').find((k) => k.id === svar.gjelder);
-  const varsler = krav
-    ? varsleneForVederlagskravet(u, krav)
-    : har('vederlag')
-      ? varsleneForNyttVederlagskrav(u, [d])
-      : undefined;
-  if (varsler)
-    ut['34.1.2'] = varsler.map((v) => {
-      const varselet = {
-        id: varselIdEtter3412(v),
-        hjemmel: '34.1.2' as const,
-        henvisning: {
-          ...(v.kilde === 'dokument'
-            ? { dokument: v.dokument, element: v.varsel }
-            : {
-                hendelse: v.dokument,
-                element: v.dokument === (krav?.dokument ?? d.id) ? undefined : v.id,
-              }),
-          dato: v.dato,
-        },
-      };
-      // VS-U174. Et nytt krav viser til den rettede fila, og svaret omtaler dokumentet slik kravet gjør.
-      return iDetRettedeDokumentet(u, varselet, krav?.dokument);
-    });
-  return ut;
+  varseletISvaret?(
+    s: Svar,
+    u: Utledning,
+    vederlagsvarsler: Saken['vederlagsvarsler']
+  ): Record<string, VarseletISvaret>;
 }
 
 /** Skrivingen i hvert spor. */
@@ -817,10 +784,12 @@ function skriv(
           'Velg et tidligere svar, innlegg eller dokumentpunkt fra byggherren om dette spørsmålet.'
         ),
       };
-    bundne = vedleggTilBrevet(nytt.dokument, u, kjerne.regler);
+    const vederlagsvarsler = varslerTilBrevet(u, nytt.dokument, kjerne.regler);
+    bundne = vedleggTilBrevet(nytt.dokument, u, vederlagsvarsler);
     if (bundne.length) data.dokumentasjon = bundne;
     brevet = brevtekstFor(
       { ...nytt.dokument, dokumentasjon: bundne },
+      vederlagsvarsler,
       lest,
       u,
       kjerne,
@@ -1153,6 +1122,7 @@ function trukket(u: Utledning, gjelder: string): Spor {
  */
 function brevtekstFor(
   dokument: Dokument,
+  vederlagsvarsler: Saken['vederlagsvarsler'],
   lest: ReturnType<typeof lesJournal>,
   u: Utledning,
   kjerne: Kjerne,
@@ -1193,11 +1163,10 @@ function brevtekstFor(
       ),
       varseletISvaret: Object.fromEntries(
         dokument.svar.flatMap((s) =>
-          Object.entries(iSporet(SKRIVING, s.spor).varseletISvaret?.(s, u) ?? {})
+          Object.entries(iSporet(SKRIVING, s.spor).varseletISvaret?.(s, u, vederlagsvarsler) ?? {})
         )
       ),
-      // Varslene kravet eller svaret bygger på.
-      varsletFoer: varsletFoer(dokument, u),
+      vederlagsvarsler,
       paaberopelse: dokument.krav.find((k) => k.spor === 'forhold') ?? u.spor.forhold.gjeldendeKrav,
       gjeldendeKrav: {
         vederlag: u.spor.vederlag.gjeldendeKrav?.id ?? null,

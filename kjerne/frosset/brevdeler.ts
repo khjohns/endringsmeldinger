@@ -74,8 +74,8 @@ export interface Saken {
    * (`varselForKravposteneISvaret`).
    */
   varseletISvaret: Record<string, VarseletISvaret>;
-  /** Alle varsler til og med kravet etter § 34.1.2 (VS-U164). */
-  varsletFoer: { '34.1.2'?: VarselOmVederlaget[] };
+  /** Varslene etter § 34.1.2 som omtales i brevet (VS-U164). */
+  vederlagsvarsler: readonly VarselOmVederlaget[];
   /** Påberopelsen vederlagskravet bygger på: i brevet, ellers gjeldende versjon før det. */
   paaberopelse: Krav | null;
   /** ID-en til det gjeldende kravet i hvert spor før brevet, eller `null`. */

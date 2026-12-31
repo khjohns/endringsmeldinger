@@ -731,7 +731,7 @@ describe('totalentreprenørens samlede brev (eksempel 10, BL-25)', () => {
         harHattInnsigelse: [],
         innsigelseneFoer: { kilder: [], forhold: [], vederlag: [], frist: [] },
         varseletISvaret: {},
-        varsletFoer: {},
+        vederlagsvarsler: [],
         paaberopelse: krav.forhold.gjeldendeKrav!,
       },
       KJERNE.regler

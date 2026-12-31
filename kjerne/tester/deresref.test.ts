@@ -63,7 +63,7 @@ const SAKEN: Saken = {
   harHattInnsigelse: [],
   innsigelseneFoer: { kilder: [], forhold: [], vederlag: [], frist: [] },
   varseletISvaret: {},
-  varsletFoer: {},
+  vederlagsvarsler: [],
   paaberopelse: null,
 };
 

@@ -50,6 +50,8 @@ const UTLED_SPORENE = 'utledning/utled.ts:utledSporene';
 const ALLE_FOR_POSTEN = 'utledning/utled.ts:utledSporene.varsleneISvaret.alleForPosten';
 const AVVIK_I_VARSLENE = 'utledning/varselendringer.ts:avvikIVarslene';
 const BYGGER_PAA_VARSELET = 'utledning/varslene.ts:byggerPaaVarselet';
+const VARSLER_TIL_BREVET = 'utledning/varslene.ts:varslerTilBrevet';
+const VARSLER_FOR_KRAVET = 'utledning/varslene.ts:varsleneForVederlagskravet';
 const VARSLENE_ETTER3412 = 'utledning/varslene.ts:varsleneEtter3412';
 
 export const UTLEDNINGEN: Lesbar[] = [
@@ -206,7 +208,6 @@ export const UTLEDNINGEN: Lesbar[] = [
       'utledning/innsigelser.ts:tidligereInnsigelser.plassen',
       'utledning/dagene.ts:datoenDetBleSendt',
       'utledning/aksepten.ts:akseptenStrider',
-      'utledning/varslene.ts:varsleneForNyttVederlagskrav',
     ],
   ],
   ['utledning/kontroller.ts:kontrollerSvarkjedene', 'relasjon', 'gjelder svarene'],
@@ -256,11 +257,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'Utledning',
     'predikat',
     'paaberopelserUtenVarsel3412',
-    [
-      'utledning/gjeldende.ts:varselEtter3412KrevesIkke',
-      'utledning/varslene.ts:varsleneForNyttVederlagskrav',
-      'utledning/varslene.ts:varsleneForVederlagskravet',
-    ],
+    ['utledning/gjeldende.ts:varselEtter3412KrevesIkke', VARSLER_FOR_KRAVET],
   ],
   ['utledning/predikater.ts:paaberopelseFor', 'relasjon', 'paaberopelse'],
   // Plassen hvert element har i journalen: dokumentet og saksversjonen (4.2 i designnotatet).
@@ -1514,7 +1511,7 @@ export const UTLEDNINGEN: Lesbar[] = [
       'utledning/varslene.ts:sendteFristvarsler',
       'utledning/varslene.ts:varseletFoerBrevet',
       'utledning/varslene.ts:varsleneForFristkravet',
-      'utledning/varslene.ts:varsleneForVederlagskravet',
+      VARSLER_FOR_KRAVET,
     ],
   ],
   [
@@ -1730,12 +1727,12 @@ export const UTLEDNINGEN: Lesbar[] = [
   ],
   ['VarseletEtter3412', 'relasjon', 'kilde varsel', ['utledning/varslene.ts:varselIdEtter3412']],
   // VS-U125 og VS-U174: fila med varselet følger med i en ny versjon av kravet.
-  [
-    'VarseletEtter3412',
-    'relasjon',
-    'id kilde varsel dokument',
-    ['utledning/dokumentene.ts:vederlagsvarsleneIDokumenter'],
-  ],
+  ['Kravpostvarsel', 'utsagn', 'hjemmel', ['utledning/dokumentene.ts:vedleggTilBrevet']],
+  ['utledning/dokumentene.ts', 'predikat', 'iDetRettedeDokumentet', [VARSLER_FOR_KRAVET]],
+  ['Krav', 'relasjon', 'dokument', [VARSLER_FOR_KRAVET, VARSLER_TIL_BREVET]],
+  ['Dokument', 'relasjon', 'id', [VARSLER_TIL_BREVET]],
+  ['FellesSvar', 'relasjon', 'gjelder', [VARSLER_TIL_BREVET]],
+  ['VarseletEtter3412', 'relasjon', 'id kilde varsel dokument', [VARSLER_TIL_BREVET]],
   [
     'VarseletEtter3412',
     'utsagn',
@@ -1743,7 +1740,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     [
       VARSLENE_SVARET_GJELDER,
       KONTROLLER_STANDPUNKTET,
-      'utledning/dokumentene.ts:vederlagsvarsleneIDokumenter',
+      VARSLER_TIL_BREVET,
       'utledning/varslene.ts:varseletEtter3412',
       'utledning/varslene.ts:varsleneEtter3412VedSvaret.gjelder',
     ],
@@ -1776,7 +1773,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'Vederlagsinnhold',
     'relasjon',
     'viser_til',
-    ['utledning/varslene.ts:egetVarselEtter3412', VARSLENE_ETTER3412],
+    ['utledning/varslene.ts:egetVarselEtter3412', VARSLENE_ETTER3412, VARSLER_TIL_BREVET],
   ],
   ['Vederlagsledd', 'frosset svar', 'beloep', ['spor/vederlag/utledning.ts:beloepsresultatet']],
   ['Vedlegg', 'relasjon', 'vedlegg_id', ['utledning/dokumentene.ts:etterId']],
@@ -1927,12 +1924,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     ['utledning/dokumentene.ts:punktnavnIDokument'],
   ],
   ['format/vedlegg.ts', 'relasjon', 'vedleggsnoekkel', ['utledning/dokumentene.ts:etterId']],
-  [
-    'frosset/byggeklosser.ts',
-    'frosset',
-    'svarplikt3412',
-    [UTLED_SPORENE, 'utledning/dokumentene.ts:vederlagsvarsleneIDokumenter'],
-  ],
+  ['frosset/byggeklosser.ts', 'frosset', 'svarplikt3412', [UTLED_SPORENE, VARSLER_TIL_BREVET]],
   ['frosset/ordlyd.ts', 'brevtekst', 'punktnavn', ['utledning/dokumentene.ts:punktnavnIDokument']],
   [
     'regler/hverdager.ts',
@@ -2160,6 +2152,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'predikat',
     'svaretGjelderEtVarsel',
     [
+      VARSLER_TIL_BREVET,
       'utledning/innsigelser.ts:tidligereInnsigelser',
       'utledning/innsigelser.ts:innsigelseneISporene',
       STANDPUNKTET_TIL,
@@ -2191,7 +2184,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'spor/vederlag/format.ts',
     'utsagn',
     'innholdIVederlaget',
-    ['utledning/varslene.ts:egetVarselEtter3412', VARSLENE_ETTER3412],
+    ['utledning/varslene.ts:egetVarselEtter3412', VARSLENE_ETTER3412, VARSLER_TIL_BREVET],
   ],
   [
     'spor/vederlag/format.ts',
@@ -2307,6 +2300,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'predikat',
     'alleKravene',
     [
+      VARSLER_TIL_BREVET,
       BESVARTE_KRAVPOSTER,
       'spor/vederlag/utledning.ts:utledSvar',
       'utledning/innsigelser.ts:varselIdForStandpunkt',

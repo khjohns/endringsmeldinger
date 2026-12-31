@@ -20,7 +20,7 @@ import {
   foersteFristvarsel,
   foerstSendt,
   varsleneForFristkravet,
-  varsleneForNyttVederlagskrav,
+  varsleneForVederlagskravet,
   varseletFoerBrevet,
 } from './varslene.ts';
 
@@ -71,11 +71,13 @@ function varselet(u: Utledning, hjemmel: Enkeltvarselhjemmel, krav?: string): Da
     const id = varseletFoerBrevet(u, hjemmel);
     return id === undefined ? null : utsagnetMedDatoen(u, id);
   }
+  const kravene = alleKravene(u, 'vederlag');
   const erBareKrav = (id: string) => {
-    const krav = alleKravene(u, 'vederlag').find((k) => k.id === id);
+    const krav = kravene.find((k) => k.id === id);
     return !!krav && !egetVarselEtter3412(krav);
   };
-  const varslene = varsleneForNyttVederlagskrav(u).filter(
+  const versjon = krav === undefined ? undefined : kravene.find((k) => k.id === krav);
+  const varslene = varsleneForVederlagskravet(u, versjon).filter(
     (v) => !varselEtter3412KrevesIkke(u) || !erBareKrav(v.id)
   );
   const foerst = foerstSendt(varslene, (v) => v.dato);

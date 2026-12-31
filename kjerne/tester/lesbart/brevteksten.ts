@@ -461,7 +461,7 @@ export const BREVTEKSTEN: Lesbar[] = [
   // GR-U26: forbeholdet for ubesvart forhold skrives ikke når forholdet er avklart ved frafall.
   ['Saken', 'brevtekst', 'sakskode tittel subsidiaer', ['frosset/brevtekst.ts']],
   ['Saken', 'brevtekst', 'datoopplysninger', ['spor/forhold/tekst.ts']],
-  ['Saken', 'relasjon', 'varsletFoer', ['spor/vederlag/tekst.ts']],
+  ['Saken', 'relasjon', 'vederlagsvarsler', ['spor/vederlag/tekst.ts']],
   // VS-U113: kravet varselet for kravposten ble gitt i, for innledningen i svaret bare på varselet.
   ['Saken', 'relasjon', 'varseletISvaret varseletISvaret.*', ['frosset/brevtekst.ts']],
   // BL-14, #3209: brevet varselet for kravposten står i, når svaret på kravet bestrider det.
@@ -472,7 +472,6 @@ export const BREVTEKSTEN: Lesbar[] = [
     ['frosset/brevdeler.ts:varseletIEtAnnetBrev'],
   ],
   ['frosset/brevdeler.ts', 'relasjon', 'varseletIEtAnnetBrev', ['frosset/brevtekst.ts']],
-  ['Saken', 'relasjon', 'paaberopelse', ['spor/vederlag/tekst.ts']],
   // LV-U56: TEs opplysninger om datoen, fra utledningen (`Datoopplysning`).
   ['Saken.datoopplysninger', 'utsagn', 'felt dato', ['spor/forhold/tekst.ts']],
   ['Saken.datoopplysninger', 'relasjon', 'dokument', ['spor/forhold/tekst.ts']],

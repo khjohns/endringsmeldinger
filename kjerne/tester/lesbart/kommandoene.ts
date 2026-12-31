@@ -9,7 +9,6 @@ const ELEMENTENES_SPOR = 'kommandoer/handlinger.ts:elementenesSpor';
 const KANDIDATER = 'kommandoer/handlinger.ts:kandidater';
 const BREVTEKST_FOR = 'kommandoer/skriving.ts:brevtekstFor';
 const LAGRE_SVARENE = 'kommandoer/skriving.ts:lagreSvarene';
-const VARSLET_FOER = 'kommandoer/skriving.ts:varsletFoer';
 const SPOERSMAAL_I_VARSELSVARET = 'kommandoer/svarskjema.ts:spoersmaalIVarselsvaret';
 const KONTROLLER_RETTINGEN = 'kommandoer/varselendring.ts:kontrollerRettingen';
 const VALGT_VARSEL = 'kommandoer/varselendring.ts:valgtVarsel';
@@ -875,12 +874,7 @@ export const KOMMANDOENE: Lesbar[] = [
     ['spor/frist/kommando.ts:ugyldigIFristen', 'spor/frist/kommando.ts:utfylt'],
   ],
   ['Dagvurdering', 'regelsett', 'hvis_tapt', ['spor/frist/kommando.ts:ugyldigIFristen']],
-  [
-    'Dokument',
-    'relasjon',
-    'id',
-    [VARSLET_FOER, 'kommandoer/varselendring.ts:varselEtterPaaberopelsen'],
-  ],
+  ['Dokument', 'relasjon', 'id', ['kommandoer/varselendring.ts:varselEtterPaaberopelsen']],
   [
     'DokumentISaken',
     'relasjon',
@@ -917,7 +911,6 @@ export const KOMMANDOENE: Lesbar[] = [
     [
       'kommandoer/handlinger.ts:veienEtterSvaret',
       'kommandoer/nyttelast.ts:revisjonen',
-      VARSLET_FOER,
       VARSEL_FOR_KRAVPOSTENE_I_SVARET,
     ],
   ],
@@ -1017,7 +1010,7 @@ export const KOMMANDOENE: Lesbar[] = [
   ],
   ['Kommando.innhold', 'kommando', 'svarer_paa', ['spor/frist/kommando.ts:?']],
   ['Kommando.til', 'kommando', 'gjelder', [VARSLENE_I_BYTTET]],
-  ['Krav', 'relasjon', 'dokument', [VARSLET_FOER, VARSLENE_I_BYTTET, OMTALEN]],
+  ['Krav', 'relasjon', 'dokument', [VARSLENE_I_BYTTET, OMTALEN]],
   [
     'Kravpost',
     'utsagn',
@@ -1403,13 +1396,11 @@ export const KOMMANDOENE: Lesbar[] = [
     ['spor/vederlag/kommando.ts:utenDetVarseletGjelder', VARSEL_FOR_KRAVPOSTENE_I_SVARET],
   ],
   ['VarselOmVederlaget', 'utsagn', 'hjemmel', ['spor/vederlag/kommando.ts:utenDetVarseletGjelder']],
-  ['VarseletEtter3412', 'relasjon', 'dokument kilde', [VARSLET_FOER]],
   [
     'VarseletEtter3412',
     'relasjon',
     'id',
     [
-      VARSLET_FOER,
       STANDPUNKTER_I_VEDERLAGET,
       'spor/vederlag/kommando.ts:harVistTil',
       VARSLENE_SOM_KAN_VELGES_ETTER,
@@ -1419,9 +1410,9 @@ export const KOMMANDOENE: Lesbar[] = [
     'VarseletEtter3412',
     'relasjon',
     'varsel',
-    [VARSLET_FOER, 'spor/vederlag/kommando.ts:harVistTil', VARSLENE_SOM_KAN_VELGES_ETTER],
+    ['spor/vederlag/kommando.ts:harVistTil', VARSLENE_SOM_KAN_VELGES_ETTER],
   ],
-  ['VarseletEtter3412', 'utsagn', 'dato', [VARSLET_FOER, STANDPUNKTER_I_VEDERLAGET]],
+  ['VarseletEtter3412', 'utsagn', 'dato', [STANDPUNKTER_I_VEDERLAGET]],
   [
     'Varselposten',
     'relasjon',
@@ -2121,7 +2112,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'spor/vederlag/utledning.ts',
     'predikat',
     'varsleneOmVederlaget',
-    [ELEMENTENES_SPOR, 'spor/vederlag/kommando.ts:brukteVarsler', VARSEL_FOR_KRAVPOSTENE_I_SVARET],
+    [ELEMENTENES_SPOR, 'spor/vederlag/kommando.ts:brukteVarsler'],
   ],
   [
     'typer.ts',
@@ -2300,12 +2291,7 @@ export const KOMMANDOENE: Lesbar[] = [
     ['spor/frist/kommando.ts:fristvarsleneSomLagres'],
   ],
   ['utledning/varslene.ts', 'predikat', 'trukneKravSomVarsler', [KANDIDATER]],
-  [
-    'utledning/varslene.ts',
-    'predikat',
-    'varselIdEtter3412',
-    [VARSLET_FOER, STANDPUNKTER_I_VEDERLAGET],
-  ],
+  ['utledning/varslene.ts', 'predikat', 'varselIdEtter3412', [STANDPUNKTER_I_VEDERLAGET]],
   [
     'utledning/varslene.ts',
     'predikat',
@@ -2326,7 +2312,11 @@ export const KOMMANDOENE: Lesbar[] = [
     'utledning/varslene.ts',
     'predikat',
     'varsleneForVederlagskravet',
-    [VARSLET_FOER, STANDPUNKTER_I_VEDERLAGET, 'spor/vederlag/kommando.ts:harVistTil'],
+    [
+      STANDPUNKTER_I_VEDERLAGET,
+      'spor/vederlag/kommando.ts:harVistTil',
+      VARSLENE_SOM_KAN_VELGES_ETTER,
+    ],
   ],
   [
     'utledning/varslene.ts',
@@ -2334,22 +2324,12 @@ export const KOMMANDOENE: Lesbar[] = [
     'varslerEtter336',
     [KANDIDATER, HINDRER_SVARET_PAA_FRISTVARSELET],
   ],
-  [
-    'utledning/varslene.ts',
-    'predikat',
-    'varsleneForNyttVederlagskrav',
-    [
-      'kommandoer/skriving.ts:varsletFoer',
-      'spor/vederlag/kommando.ts:varsleneSomKanVelgesEtter',
-      'utledning/dokumentene.ts:vederlagsvarsleneIDokumenter',
-    ],
-  ],
+  ['utledning/varslene.ts', 'predikat', 'varslerTilBrevet', ['kommandoer/skriving.ts:skriv']],
   [
     'utledning/dokumentene.ts',
     'predikat',
     'iDetRettedeDokumentet',
     [
-      'kommandoer/skriving.ts:varsletFoer',
       'kommandoer/varselendring.ts:valgtVarsel',
       'spor/frist/kommando.ts:fristvarselIDokument',
       'spor/vederlag/kommando.ts:valgtVederlagsvarsel',

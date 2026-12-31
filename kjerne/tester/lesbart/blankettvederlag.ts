@@ -303,12 +303,6 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
   ],
   ['Saken', 'predikat', 'kunnskapsdatoer', [VARSELRUTEN]],
   ['Saken.kunnskapsdatoer', 'predikat', '* dato', [VARSELRUTEN]],
-  [
-    'Saken.varsletFoer.34.1',
-    'predikat',
-    '2',
-    [VARSELLEDDENE_I_KRAVET, 'spor/vederlag/tekst.ts:varsleneForStandpunktet'],
-  ],
   ['Standpunkt', 'relasjon', 'foerstGitt', [INNSIGELSENE_I_GODTAKELSEN, INNSIGELSESHISTORIKK]],
   [
     'Standpunkt',
@@ -554,7 +548,6 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
       'spor/vederlag/tekst.ts:stedetForVarsel',
     ],
   ],
-  ['Vederlagsinnhold', 'relasjon', 'viser_til', [VARSELLEDDENE_I_KRAVET]],
   [
     'Vederlagsledd',
     'frosset svar',
@@ -586,7 +579,7 @@ export const VEDERLAGET_I_BLANKETT: Lesbar[] = [
     'frosset/byggeklosser.ts',
     'frosset',
     'svarplikt3412',
-    ['spor/vederlag/tekst.ts:svarpunkteneIVederlaget', VARSELLEDDENE_I_KRAVET],
+    ['spor/vederlag/tekst.ts:svarpunkteneIVederlaget'],
   ],
   ['frosset/ordlyd.ts', 'brevtekst', 'FEILET_VED_VARSELET', ['spor/vederlag/ordlyd.ts:?']],
   [

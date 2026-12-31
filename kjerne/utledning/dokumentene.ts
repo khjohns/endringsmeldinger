@@ -12,13 +12,10 @@ import {
   feilIForesporslene,
   foresporsleneISvaret,
 } from './foresporsler.ts';
-import { svarplikt3412 } from '../frosset/byggeklosser.ts';
-import type { Regelsett } from '../regler/regelsett.ts';
 import { punktnavn } from '../frosset/ordlyd.ts';
 import { vedleggsnoekkel } from '../format/vedlegg.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
 import { avvikIKildene } from '../format/blanketten.ts';
-import { varsleneForNyttVederlagskrav } from './varslene.ts';
 import { varselpunkt, type VarselMedSted } from '../format/varselendringer.ts';
 import {
   erFristvarsler,
@@ -28,6 +25,7 @@ import {
   type LagtTil,
   type Part,
   type Vedlegg,
+  type VarselOmVederlaget,
 } from '../typer.ts';
 import { vederlagsvarsleneI } from '../spor/vederlag/format.ts';
 import type { DokumentISaken, SammeKorrespondanse, Utledning } from './typer.ts';
@@ -190,36 +188,18 @@ function kildefilene(
 
 const etterId = (filer: Vedlegg[]) => new Map(filer.map((v) => [vedleggsnoekkel(v.vedlegg_id), v]));
 
-/**
- * VS-U125 og VS-U174. Varslene etter § 34.1.2 vederlagskravet i `d` bygger på uten å vise til dem, i den rettede fila.
- * Trengs ikke varselet, viser brevet bare til dem totalentreprenøren selv har valgt (VS-U164).
- */
-const vederlagsvarsleneIDokumenter = (
+/** Velges en fil også manuelt, brukes filopplysningene fra dokumentet. */
+export function vedleggTilBrevet(
   d: Dokument,
   u: Utledning,
-  regler: Regelsett
-): VarselMedSted[] =>
-  d.krav.some((k) => k.spor === 'vederlag') &&
-  svarplikt3412(d.krav.find((k) => k.spor === 'forhold') ?? u.spor.forhold.gjeldendeKrav, regler)
-    ? varsleneForNyttVederlagskrav(u, [d]).flatMap((v) =>
-        v.kilde === 'dokument'
-          ? iDetRettedeDokumentet(u, {
-              id: v.id,
-              hjemmel: '34.1.2',
-              henvisning: { dokument: v.dokument, element: v.varsel, dato: v.dato },
-            })
-          : []
-      )
-    : [];
-
-/** Velges en fil også manuelt, brukes filopplysningene fra dokumentet. */
-export function vedleggTilBrevet(d: Dokument, u: Utledning, regler: Regelsett) {
+  vederlagsvarsler: readonly VarselOmVederlaget[]
+) {
   // VS-U125 gjelder kravet. Et kort brev som bytter varsel, sender ikke kravet på nytt.
   const filer = kildefilene(d, (id) => u.dokumentene.find((x) => x.id === id), [
     ...varsleneIKravene(d),
     ...iKortbrevet(d),
-    ...vederlagsvarsleneI({ krav: d.krav, utsagn: [] }),
-    ...vederlagsvarsleneIDokumenter(d, u, regler),
+    ...vederlagsvarsleneI({ krav: d.krav, utsagn: [] }).filter((v) => v.hjemmel !== '34.1.2'),
+    ...(d.krav.length ? vederlagsvarsler : []),
   ]);
   return filer.length
     ? Array.from(etterId([...d.dokumentasjon, ...filer]).values(), (fil) => ({ ...fil }))
