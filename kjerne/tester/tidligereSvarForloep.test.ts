@@ -1,5 +1,7 @@
 /** #3659 (8254164799, med presiseringen av F7 i 8254296431), VS-U178, VS-U179 og MM-U60 punkt 7. */
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { tidligereSvar } from '../utledning/innsigelser.ts';
 import { expect, it } from 'vitest';
 import { forhaandsvis, forhaandsvistBrev, utledJournal, vurder } from '../kommandoer/skriving.ts';
 import { utregningIFristen } from '../spor/frist/format.ts';
@@ -104,6 +106,32 @@ function dagtall(s: Sak) {
   const rader = utregningIFristen(les(s).frist.gjeldendeSvar!.utregning).frister;
   return rader.map((r) => r.alternativer.map((a) => a.dager));
 }
+
+it('F1 · brevet 6. oktober fra før VS-U178 sa ingenting om når dagene ble krevd', () => {
+  // Uendret journal fra 4631475. Samme forløp som nedenfor, med ulikt brev 6. oktober.
+  const s = sak(undefined, undefined, undefined, undefined, [], 7);
+  const fil = new URL('./historikk/F1-uten-meddelelse.jsonl', import.meta.url);
+  s.journal.splice(
+    0,
+    1,
+    ...readFileSync(fil, 'utf8')
+      .trim()
+      .split('\n')
+      .map((r) => JSON.parse(r))
+  );
+  const sjette = s.journal.at(-1)!;
+  expect(tekst(sjette)).not.toMatch(/33\.6\.1|ingen innsigelse/);
+  expect(dagtall(s)).toEqual([[10]]);
+  const ikkeMeddelt = sted(s, 'frist', '33.6.1');
+  expect.soft(tidligereSvar(s.u()).map((x) => x.dato)).toEqual(['2026-10-04']);
+  s.send('TE', fristkrav(14));
+  expect(s.avvist('BH', fristsvar(s, '33.6.1', [ikkeMeddelt]))).toBe(
+    'UGYLDIG_INNSIGELSESHENVISNING'
+  );
+  const aattende = s.send('BH', fristsvar(s, '33.6.1'));
+  expect(tekst(aattende)).not.toContain('6. oktober');
+  expect(dagtall(s)).toEqual([[4, 10]]);
+});
 
 it.each([0, 1, 2])(
   'F1 · 8. oktober viser brevet til %i valgte svar om når dagene ble krevd',

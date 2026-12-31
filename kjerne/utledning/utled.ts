@@ -586,7 +586,11 @@ function utledSporene(
     const poster = krav ? kravposterI(krav) : [];
     const alleForPosten = (
       v: Varselet
-    ): (Varselet & { varselId?: string; sted?: VarselIPaaberopelsen['henvisning'] })[] => {
+    ): (Varselet & {
+      varselId?: string;
+      om?: string;
+      sted?: VarselIPaaberopelsen['henvisning'];
+    })[] => {
       if (v.hjemmel === '33.4' && !svaretGjelderFristvarselet(s)) {
         const alle = etter334Ved(s, oppslag);
         if (alle) return alle.map((x) => ({ ...v, varsel: x.id, sted: x.henvisning }));
@@ -599,7 +603,14 @@ function utledSporene(
       }
       const post = poster.find((p) => p.id === v.post);
       const alle = post?.varsler?.filter((x) => x.hjemmel === v.hjemmel);
-      return alle?.length ? alle.map((x) => ({ ...v, varsel: x.id, sted: x.henvisning })) : [v];
+      return alle?.length
+        ? alle.map((x) => ({
+            ...v,
+            varsel: x.id,
+            sted: x.henvisning,
+            ...(x.gjelder && { om: x.gjelder }),
+          }))
+        : [v];
     };
     const foresporsler = s.standpunkter.flatMap((p): VarseletVedSvaret[] =>
       p.art === 'rettidighet' && p.hjemmel === '33.6.2'

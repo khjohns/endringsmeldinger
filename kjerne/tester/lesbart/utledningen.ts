@@ -1135,7 +1135,7 @@ export const UTLEDNINGEN: Lesbar[] = [
       BYGGER_PAA_VARSELET,
     ],
   ],
-  ['Kravpostvarsel', 'relasjon', 'gjelder', [VARSLENE_I_KRAVENE]],
+  ['Kravpostvarsel', 'relasjon', 'gjelder', [VARSLENE_I_KRAVENE, ALLE_FOR_POSTEN]],
   [
     'Kravpostvarsel',
     'relasjon',

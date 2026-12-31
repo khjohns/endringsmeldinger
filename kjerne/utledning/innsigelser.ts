@@ -1,4 +1,5 @@
 /** VS-U178 og MM-U60 punkt 7. Bare det som er meddelt i sendte brev. */
+import { standpunktsfelt } from '../format/blanketten.ts';
 import { dokumenterI, registrertDato } from '../format/leser.ts';
 import {
   erStandpunktTilVarsel,
@@ -63,13 +64,20 @@ export function tidligereSvar(u: Utledning): TidligereSvar[] {
     for (const svar of d.svar) {
       const varsler = u.varsleneVedSvaret[svar.id] ?? [];
       for (const p of svar.standpunkter) {
-        if (
-          !(erStandpunktTilVarsel(p) || p.art === 'ikke_svar') ||
-          !meddeles(p, tidligere, svar.spor === 'vederlag' && svaretGjelderEtVarsel(svar))
-        )
-          continue;
+        if (!(erStandpunktTilVarsel(p) || p.art === 'ikke_svar')) continue;
         const alle = krav.get(svar.gjelder) ?? [];
         const post = alle.find((x) => x.id === p.gjelder);
+        if (p.art !== 'ikke_svar' && p.iTide) {
+          // Et ja i skjemaet kan ha vært taust da brevet ble sendt (MM-U60 punkt 7).
+          const punkt = p.art === 'spesifisering' ? 'spesifisering' : p.hjemmel;
+          const felt = standpunktsfelt(d, svar.id, punkt, post?.betegnelse);
+          if (
+            felt === 0 ||
+            (felt === undefined &&
+              !meddeles(p, tidligere, svar.spor === 'vederlag' && svaretGjelderEtVarsel(svar)))
+          )
+            continue;
+        }
         const hoved = p.hjemmel === '34.1.2' && !svaretGjelderEtVarsel(svar);
         const unntatt =
           hoved && !p.iTide ? alle.filter((x) => utenInnsigelseMotPosten(svar, x)) : [];
@@ -81,7 +89,7 @@ export function tidligereSvar(u: Utledning): TidligereSvar[] {
               : [],
           ...(post && { postnavn: post.betegnelse + ' ' + post.beskrivelse }),
           utenInnsigelse:
-            unntatt.length && harHattInnsigelse(tidligere, '34.1.2')
+            unntatt.length && (standpunktsfelt(d, svar.id, '34.1.2') ?? 0) > 1
               ? unntatt.map((x) => x.betegnelse)
               : [],
           dokument: d.id,

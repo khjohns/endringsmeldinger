@@ -248,12 +248,15 @@ function valgteSvar(s: Svar, b: Blankettbygger): Blankettrute[] {
           varsler.flatMap((v) => (v.sendt && v.varsel !== svar.gjelder ? [norskDato(v.sendt)] : []))
         ),
       ];
+      const tema = varsler.flatMap((v) => (v.om ? ['«' + v.om + '»'] : []));
+      const kilde = p.hjemmel === '33.6.2' ? 'forespørsel' : 'varsel';
       return felt([
         ...innledning,
         ...ledd(
           ' om punkt ' + p.hjemmel + (poster.length ? ' for ' + liste(poster) : '') + ' (',
           b.brevetMed(svar.gjelder),
-          (datoer.length ? ', varsel av ' + liste(datoer) : '') +
+          (tema.length ? ', ' + liste(tema) : '') +
+            (datoer.length ? ', ' + kilde + ' av ' + liste(datoer) : '') +
             '). Der skrev byggherren at ' +
             hva +
             '.' +

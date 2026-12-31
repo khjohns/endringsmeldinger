@@ -16,6 +16,14 @@ const GODTAKELSEN_I_FRISTEN = 'spor/frist/tekst.ts:godtakelsenIFristen';
 const OM_FORESPORSLENE = 'spor/frist/tekst.ts:omForesporslene';
 
 export const BLANKETTENE: Lesbar[] = [
+  // MM-U60 punkt 7. Det sendte brevets markeringer, aldri ordlyden.
+  ['Blankettledd', 'brevtekst', 'standpunkt', ['format/blanketten.ts:standpunktsfelt']],
+  [
+    'format/blanketten.ts',
+    'brevtekst',
+    'standpunktsfelt',
+    ['utledning/innsigelser.ts:tidligereSvar'],
+  ],
   // VS-U178.
   ['Saken', 'relasjon', 'henvisninger', [VALGTE_SVAR]],
   ['ValgtHenvisning', 'relasjon', 'svarId punkt tidligere', [VALGTE_SVAR]],
@@ -26,7 +34,7 @@ export const BLANKETTENE: Lesbar[] = [
   ['FellesSvar', 'relasjon', 'id henvisninger', [AVVIK_I_KILDENE, KONTROLLER_KILDEN]],
   ['TidligereSvar', 'relasjon', 'svar varsler', [VALGTE_SVAR]],
   ['TidligereSvar', 'utsagn', 'standpunkt poster utenInnsigelse', [VALGTE_SVAR]],
-  ['VarseletVedSvaret', 'utsagn', 'sendt', [VALGTE_SVAR]],
+  ['VarseletVedSvaret', 'utsagn', 'om sendt', [VALGTE_SVAR]],
   ['Varselet', 'relasjon', 'varsel', [VALGTE_SVAR]],
   ['Tekst', 'brevtekst', 'saken', [VALGTE_SVAR]],
   ['FellesSvar', 'relasjon', 'id gjelder', [VALGTE_SVAR]],

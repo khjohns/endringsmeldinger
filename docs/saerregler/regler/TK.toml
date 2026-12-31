@@ -2007,6 +2007,8 @@ sted = [
 ]
 belegg = ["VS-U178", "VS-U146 punkt 13", "LV-U118", "LV-U119", "MM-U60 punkt 7", "MM-U50"]
 tester = [
+  "kjerne/tester/svarhenvisninger.test.ts: valgt svar på to varsler i samme brev beholder avgrensningen til %s (VS-U178)",
+  "kjerne/tester/foresporsleroginnsigelser.test.ts: et valgt svar etter 33.6.2 identifiserer forespørselen og omtaler den ikke som et varsel",
   "kjerne/tester/tidligereSvarForloep.test.ts: F1 · 8. oktober viser brevet til %i valgte svar om når dagene ble krevd",
   "kjerne/tester/tidligereSvarForloep.test.ts: F2 · to revisjoner samme dag skiller standpunktene kl. 9 og kl. 14",
   "kjerne/tester/tidligereSvarForloep.test.ts: F5 · 34.3.3 skiller for sent for P2 fra mangler i eget svar, henvisninger = %s",
@@ -2030,6 +2032,8 @@ dekker = [
   "M:F3661w",
   "M:F3661x",
   "M:F3661ae",
+  "M:F3661ai",
+  "M:F3661aj",
 ]
 
 [[ikke_regel]]

@@ -31,6 +31,7 @@ import {
   svarVederlag,
   svikt,
   toEnhetsprisvarsler,
+  varselbytte,
   tekst,
   varsle,
 } from './omleggingsforloep.ts';
@@ -602,3 +603,26 @@ it('34.1.2 nytt svar på varselet uten innsigelse meddeles (VS-U178)', () => {
     { dokument: rad.event_id, standpunkt: { iTide: true } },
   ]);
 });
+
+it.each(['Betong', 'Armering'] as const)(
+  'valgt svar på to varsler i samme brev beholder avgrensningen til %s (VS-U178)',
+  (mot) => {
+    const { s, svarbrev } = varselbytte(mot);
+    const foer = svaret(svarbrev);
+    const protest = (foer.standpunkter as Data[]).find((p) => p.hjemmel === '34.1.3')!;
+    const nytt = vederlagssvar(s, {
+      P1: { ...DELVIS, saerskilt_varslet_i_tide: false, begrenset_beloep: 40000 },
+    });
+    const henvisninger = [{ hendelse: svarbrev.event_id, hjemmel: '34.1.3', element: protest.id }];
+    const rad = s.send('BH', {
+      type: 'revisjon',
+      erstatter: foer.id,
+      svar: { ...nytt, henvisninger },
+    });
+    const valgt = tekst(rad).split('Byggherren viser til brev 5')[1];
+    expect(valgt).toContain('«' + mot + '»');
+    expect(valgt).not.toContain(mot === 'Betong' ? 'Armering' : 'Betong');
+    expect(valgt).toContain('kom for sent');
+    les(s);
+  }
+);

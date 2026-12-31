@@ -139,12 +139,17 @@ export const SKJEMA = haerdet({
     brev,
     dato,
     postnavn,
+    varsler,
     poster,
     utenInnsigelse,
   }: SvarISkjemaet) => {
     const i = `i ${brevrefMedDatoen(brev, dato)}`;
-    const post =
-      postnavn ?? (s.hjemmel === '34.1.2' && poster.length ? opplistet([...poster]) : undefined);
+    const tema = varsler.flatMap((v) => (v.om ? ['«' + v.om + '»'] : []));
+    const post = postnavn
+      ? postnavn + (tema.length ? ', ' + opplistet(tema) : '')
+      : s.hjemmel === '34.1.2' && poster.length
+        ? opplistet([...poster])
+        : undefined;
     if (s.art === 'ikke_svar')
       return `Du har gjort gjeldende ${i} at begrunnelsen ikke er et svar etter punkt 33.6.2 annet ledd.`;
     if (s.iTide) {

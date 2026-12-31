@@ -272,9 +272,10 @@ dekker = ["M:F3294y", "M:F3661v"]
 [[regel]]
 id = "UT-17"
 regel = "Et standpunkt uten innsigelse vises som meddelt bare når det sto i brevet. Det gjelder også et eget svar på et varsel."
-sted = ["kjerne/utledning/innsigelser.ts:tidligereSvar", "kjerne/utledning/innsigelser.ts:meddeles"]
+sted = ["kjerne/format/blanketten.ts:standpunktsfelt", "kjerne/utledning/innsigelser.ts:tidligereSvar", "kjerne/utledning/innsigelser.ts:meddeles"]
 belegg = ["VS-U146 punkt 12 og 16", "VS-U178", "VS-U179", "MM-U60 punkt 7"]
 tester = [
+  "kjerne/tester/tidligereSvarForloep.test.ts: F1 · brevet 6. oktober fra før VS-U178 sa ingenting om når dagene ble krevd",
   "kjerne/tester/svarhenvisninger.test.ts: 32.2 bare et meddelt punkt fra riktig brev kan velges og leses, også samme dag",
   "kjerne/tester/svarhenvisninger.test.ts: 34.1.2 nytt svar på varselet uten innsigelse meddeles (VS-U178)",
   "kjerne/tester/tidligereSvarForloep.test.ts: F8 · 15. november viser byggherren til %s (MM-U50, MM-U60 punkt 7)",
@@ -283,7 +284,7 @@ utfall = "med videre"
 dekning = "mangler"
 i_det_nye = "Svar på varsler: Siste standpunkt til hvert varsel lagres ikke. innsagt sier bare at det har vært en innsigelse."
 tema = ["svaret, varslene og innsigelsene"]
-dekker = ["M:F3294z"]
+dekker = ["M:F3294z", "M:F3661ah"]
 
 [[regel]]
 id = "UT-18"

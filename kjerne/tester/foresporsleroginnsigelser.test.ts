@@ -310,3 +310,17 @@ it('rettet dato gir ikke TE et nytt svar på samme forespørsel (KA-U1)', () => 
   s.send('TE', krav(spoer(s, 'Hvor lenge er arbeidet på fasaden forsinket?')));
   expect(s.u().begrensninger).toEqual([]);
 });
+
+it('et valgt svar etter 33.6.2 identifiserer forespørselen og omtaler den ikke som et varsel', () => {
+  const s = paaberopt();
+  const a = spoer(s, 'Tegningene.');
+  krev(s, [a]);
+  const foer = s.send('BH', brev(s, [a], sent));
+  const revisjon = brev(s, [a], sent);
+  const valg = { hjemmel: '33.6.2', hendelse: foer.event_id, element: punkt(foer)!.id };
+  const sendt = s.send('BH', { ...revisjon, svar: { ...revisjon.svar, henvisninger: [valg] } });
+  const valgt = tekst(sendt).split('Byggherren viser til brev 4')[1];
+  expect(valgt).toContain('forespørsel av 3. oktober 2026');
+  expect(valgt).not.toContain('varsel av');
+  expect(valgt).toContain('svaret på forespørselen kom for sent');
+});

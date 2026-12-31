@@ -9404,8 +9404,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
       [
-        "!meddeles(p, tidligere, svar.spor === 'vederlag' && svaretGjelderEtVarsel(svar))",
-        '!meddeles(p, tidligere)',
+        'const felt = standpunktsfelt(d, svar.id, punkt, post?.betegnelse);',
+        "if (p.hjemmel === '34.3.3' && svaretGjelderEtVarsel(svar)) continue;\n          const felt = standpunktsfelt(d, svar.id, punkt, post?.betegnelse);",
       ],
     ],
     mal: ['byggherren har sagt i et svar bare på varselet at det kom i tide'],
@@ -10940,7 +10940,10 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse: 'et taust valg kan velges som et meddelt standpunkt (MM-U60 punkt 7, VS-U178)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
-      ['!meddeles(p, tidligere, svar.spor', 'false && !meddeles(p, tidligere, svar.spor'],
+      [
+        "if (p.art !== 'ikke_svar' && p.iTide) {",
+        "if (false && p.art !== 'ikke_svar' && p.iTide) {",
+      ],
     ],
     mal: [
       'F8 · 15. november viser byggherren til',
@@ -11120,8 +11123,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
       [
-        '          !meddeles(p, tidligere, svar.spor',
-        "          (p.art === 'ikke_svar') ||\n          !meddeles(p, tidligere, svar.spor",
+        "if (!(erStandpunktTilVarsel(p) || p.art === 'ikke_svar')) continue;",
+        'if (!erStandpunktTilVarsel(p)) continue;',
       ],
     ],
     mal: ['en revisjon til «ikke et svar» erstatter innsigelsen bare mot samme begrunnelse'],
@@ -11209,6 +11212,38 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/frosset/blankett.ts`,
     endringer: [['medForrigeSvar(s.erstatter, medValg, b)', 'medValg']],
     mal: ['F2 · to revisjoner samme dag skiller standpunktene kl. 9 og kl. 14'],
+  },
+  {
+    id: 'F3661ah',
+    feilklasse:
+      'et taust brev blir lest med dagens regel om uttrykkelig standpunkt (MM-U60 punkt 7)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        'const felt = standpunktsfelt(d, svar.id, punkt, post?.betegnelse);',
+        'const felt = undefined;',
+      ],
+    ],
+    mal: ['F1 · brevet 6. oktober fra før VS-U178'],
+  },
+  {
+    id: 'F3661ai',
+    feilklasse: 'henvisningen mister hva bare ett av to varsler i samme brev gjaldt (VS-U178)',
+    fil: `${K}/utledning/utled.ts`,
+    endringer: [['...(x.gjelder && { om: x.gjelder }),', '']],
+    mal: ['valgt svar på to varsler i samme brev beholder avgrensningen'],
+  },
+  {
+    id: 'F3661aj',
+    feilklasse: 'henvisningen kaller forespørselen etter 33.6.2 et varsel (VS-U178)',
+    fil: `${K}/frosset/blankett.ts`,
+    endringer: [
+      [
+        "const kilde = p.hjemmel === '33.6.2' ? 'forespørsel' : 'varsel';",
+        "const kilde = 'varsel';",
+      ],
+    ],
+    mal: ['et valgt svar etter 33.6.2 identifiserer forespørselen'],
   },
 ];
 /** En kopi av arbeidstreet. */
