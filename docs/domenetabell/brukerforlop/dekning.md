@@ -534,3 +534,4 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U173](../../plans/vedtak.md#vs-u173) | — | — | BF-57 |
 | [VS-U174](../../plans/vedtak.md#vs-u174) | — | BF-49 kravet-retter-dokumentasjonen | — |
 | [VS-U175](../../plans/vedtak.md#vs-u175) | — | — | BF-55 |
+| [VS-U176](../../plans/vedtak.md#vs-u176) | — | — | BF-20 |

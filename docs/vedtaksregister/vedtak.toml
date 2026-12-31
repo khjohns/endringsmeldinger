@@ -21395,6 +21395,39 @@ navn = "A"
 tekst = '''
 Tillat begge i ett brev. VS-U146 punkt 8 sier at ett brev om to ting er to varsler.'''
 
+[[gruppe.vedtak]]
+id = "VS-U176"
+dato = 2026-12-31
+hvem = "oppdragsgiver"
+kilde = ["#3649"]
+klasse = "vedtak"
+designdel = '''
+Den konkrete ordlyden i henvisningen.'''
+sporsmal = '''
+Oppfølgingsspørsmål til svar 1 (VS-U171) i [8250374026](https://github.com/khjohns/endringsmeldinger/issues/3649#issuecomment-8250374026), ordrett: «Totalentreprenøren krever 10 dager 3. oktober. Byggherren skriver 4. oktober at antallet dager kom for sent. Totalentreprenøren sender versjon 2 5. oktober, og byggherren svarer 6. oktober at dagene kom i tide. Totalentreprenøren sender versjon 3 7. oktober, og byggherren skriver 8. oktober at dagene kom for sent. Hva skal brevet 8. oktober si om når innsigelsen først ble gitt?» Orkestratoren anbefalte først A og endret anbefalingen til B etter en innvending fra oppdragsgiver, ordrett: «Hvorfor anbefaler du A? Byggherren har gitt innsigelsen en gang, og TE fremmer krav i samme sak, bare revidert.»'''
+valgt = "B"
+svar = '''
+Oppdragsgiver 31.12, ordrett: «Ja, B. Saken er at BH trolig har gitt opp innsigelsen sin, men det avgjør ikke løsningen. Det du skriver her, er prinsipielt slik løsningen bør avgjøre de aller fleste spørsmål: Men de (TE) har selv svaret fra 6. oktober, og kan vise til det. Hva det betyr at byggherren da godtok at dagene kom i tide, avgjør partene, ikke løsningen.» ([8250374026](https://github.com/khjohns/endringsmeldinger/issues/3649#issuecomment-8250374026)).'''
+forhold = [
+  { art = "presiserer", vedtak = "vs-u171" },
+  { art = "presiserer", vedtak = "vs-u146" },
+  { art = "bygger på", vedtak = "mm-u60" },
+]
+folge = '''
+Presiserer VS-U146 punkt 12 og 13 for innsigelsen etter punkt 33.6.1. Bygger på MM-U60 punkt 6. **Orkestratorens begrunnelse, og ikke oppdragsgivers ord ([8250374026](https://github.com/khjohns/endringsmeldinger/issues/3649#issuecomment-8250374026)):** Svaret 6. oktober gjaldt dagene i versjon 2. Innsigelsen fra 4. oktober er derfor ikke frafalt etter punkt 12, og regnes med etter punkt 13. For et frafall av innsigelsen mot det samme varselet gjelder punkt 13 som før. Den prinsipielle setningen i svaret er ikke ført som en egen regel. Bygges i #3646.'''
+
+[[gruppe.vedtak.alternativ]]
+navn = "A"
+tekst = '''
+Ingenting om 4. oktober. Innsigelsen er ny 8. oktober.'''
+forkastet = true
+
+[[gruppe.vedtak.alternativ]]
+navn = "B"
+anbefalt = true
+tekst = '''
+Totalentreprenøren krever 10 dager 3. oktober. Byggherren skriver 4. oktober at antallet dager kom for sent. Totalentreprenøren sender versjon 2 5. oktober, og byggherren svarer 6. oktober at dagene kom i tide. Totalentreprenøren sender versjon 3 7. oktober, og byggherren skriver 8. oktober at dagene kom for sent. Hva skal brevet 8. oktober si om når innsigelsen først ble gitt? Vis til 4. oktober, og si at innsigelsen gjaldt kravet i brev 2.'''
+
 [[gruppe]]
 tittel = "Endringsordre og forsering"
 etter = '''

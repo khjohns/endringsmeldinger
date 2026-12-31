@@ -639,9 +639,9 @@ sted = [
   "kjerne/frosset/brevdeler.ts:innsigelsenFoer",
   "kjerne/frosset/blankettdeler.ts:innsigelsen",
 ]
-belegg = ["VS-U146 punkt 13", "LV-U119", "VS-U171"]
+belegg = ["VS-U146 punkt 13", "LV-U119", "VS-U171", "VS-U176"]
 utfall = "med videre"
-endring = "Gjaldt den tidligere innsigelsen et annet varsel, sier brevet det (R:BR-11). Innsigelsen kan også være gitt i et innlegg eller et dokument, også i en annen sak (VS-U146 punkt 13). Er den frafalt i et brev, regnes bare det som er gitt etterpå. Gjaldt innsigelsen etter punkt 33.6.1 et tidligere krav, viser alle senere brev til den første innsigelsen og sier hvilket krav den gjaldt (VS-U171)."
+endring = "Gjaldt den tidligere innsigelsen et annet varsel, sier brevet det (R:BR-11). Innsigelsen kan også være gitt i et innlegg eller et dokument, også i en annen sak (VS-U146 punkt 13). Er den frafalt i et brev, regnes bare det som er gitt etterpå. Gjaldt innsigelsen etter punkt 33.6.1 et tidligere krav, viser alle senere brev til den første innsigelsen og sier hvilket krav den gjaldt (VS-U171), også når byggherren i mellomtiden har svart at dagene i en annen versjon kom i tide (VS-U176)."
 grunn = "Feil i dag: gjelder den nye innsigelsen et annet varsel enn den gamle, viser brevet likevel til den gamle uten å si det."
 dekning = "mangler"
 i_det_nye = "Tidligere standpunkt: Svaret sier ikke hvor innsigelsen først ble gitt. Modellen har bare foerstGitt på brevet"

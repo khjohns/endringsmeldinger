@@ -104,9 +104,9 @@ sted = [
   "kjerne/utledning/innsigelser.ts:innsigelsen",
   "kjerne/utledning/innsigelser.ts:tidligereInnsigelser",
 ]
-belegg = ["VS-U146 punkt 13", "LV-U119", "VS-U171"]
+belegg = ["VS-U146 punkt 13", "LV-U119", "VS-U171", "VS-U176"]
 utfall = "med videre"
-endring = "Løsningen kan foreslå brevet, og byggherren sier hvor og når innsigelsen først ble gitt, også i et innlegg eller et dokument. Er den frafalt for kravposten i et brev, regnes bare det som er gitt etter det. Gjaldt den et annet varsel, sier brevet det (punkt 13). Etter punkt 33.6.1 regnes den første innsigelsen også når kravet er kommet i ny versjon (VS-U171)."
+endring = "Løsningen kan foreslå brevet, og byggherren sier hvor og når innsigelsen først ble gitt, også i et innlegg eller et dokument. Er den frafalt for kravposten i et brev, regnes bare det som er gitt etter det. Gjaldt den et annet varsel, sier brevet det (punkt 13). Etter punkt 33.6.1 regnes den første innsigelsen også når kravet er kommet i ny versjon (VS-U171), også når byggherren i mellomtiden har svart at dagene i en annen versjon kom i tide (VS-U176)."
 dekning = "delvis"
 i_det_nye = "Først gitt: Modellen: Brev.foerstGitt. Prøven bare for godtakelsen. Forslaget og regelen om frafall mangler."
 tema = ["brevet"]

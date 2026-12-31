@@ -257,7 +257,8 @@
     "LV-U77",
     "VS-U109",
     "VS-U110",
-    "VS-U171"
+    "VS-U171",
+    "VS-U176"
   ],
   "venter_paa": [
     "#1427"
@@ -362,7 +363,7 @@
     },
     {
       "dato": "2026-12-31",
-      "forhold": "VS-U171, #3649",
+      "forhold": "VS-U171, VS-U176, #3649",
       "hva": "D-5 sier når innsigelsen etter punkt 33.6.1 først ble gitt."
     }
   ]
