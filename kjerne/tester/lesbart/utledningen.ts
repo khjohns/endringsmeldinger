@@ -1354,7 +1354,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     [
       FOERSTE_STEDER,
       HAR_HATT_INNSIGELSE_MOT_VARSELET,
-      STANDPUNKTET_TIL,
+      'utledning/innsigelser.ts:utenforInnsigelsen',
       'utledning/kravsutfall.ts:innsigelsen',
     ],
   ],

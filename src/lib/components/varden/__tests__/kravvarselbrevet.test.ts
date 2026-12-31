@@ -8,6 +8,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/sv
 import { opprettet, skrevet } from '#lib/kjernesak/__tests__/provejournal.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
+import { innsigelseneISkjemaet } from '../innsigelser';
 import { toEnhetsprisvarsler, postene } from '#kjerne/tester/omleggingsforloep.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
@@ -70,7 +71,7 @@ const valgbart = (j: Journalrad[], sted: 'hendelse' | 'dokument') =>
   varsleneSomKanVelgesEtter(utledJournal(j, KJERNE), '34.4').find(
     (v) => sted in v.sted && v.art === 'varsel'
   )!.valg;
-function besvart(j: Journalrad[]) {
+function besvart(j: Journalrad[], iTide = true) {
   const krav = kravet(j);
   return skrevet(j, 'BH', {
     type: 'brev',
@@ -84,7 +85,7 @@ function besvart(j: Journalrad[]) {
           kravposter: kravposterI(krav).map((p) => ({
             gjelder: p.id,
             aksepterer: true,
-            varslet_i_tide: true,
+            varslet_i_tide: iTide,
           })),
         },
         resultat: { resultat: 'godkjent', godkjent_beloep: 0 },
@@ -598,17 +599,23 @@ describe('det korte brevet i visningen (VS-U146 punkt 11)', () => {
 });
 
 describe('byggherrens standpunkt til varselet etter punkt 34.4 (VS-U146 punkt 12 og 14)', () => {
+  const journal = krevd(svikt);
+  const post = kravposterI(kravet(journal))[0]!;
   const s = (iTide: boolean, mener?: 'mangler') =>
     ({
       id: 's',
       art: 'rettidighet',
       hjemmel: '34.4',
-      gjelder: 'p',
+      gjelder: post.id,
       iTide,
       ...(mener ? { mener } : {}),
-    }) as never;
-  const linjene = (x: never, haddeInnsigelse = false) =>
-    leselinjene([{ standpunkt: x } as never], { id: 'p' } as never, () => '', haddeInnsigelse);
+    }) as const;
+  const linjene = (x: ReturnType<typeof s>, haddeInnsigelse = false) => {
+    const ved = haddeInnsigelse
+      ? innsigelseneISkjemaet(utledJournal(besvart(journal, false), KJERNE), 'vederlag')
+      : [];
+    return leselinjene([{ standpunkt: x }], post, () => '', ved);
+  };
 
   it('«Ingen innsigelse» sier ikke at en innsigelse er gitt opp når byggherren ikke har hatt en', () => {
     expect(standpunkttekst(s(true), true).replace(/\s+/g, ' ')).toBe(

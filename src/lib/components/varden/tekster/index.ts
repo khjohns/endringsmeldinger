@@ -31,7 +31,8 @@ export {
   VARSELNAVN,
 } from './felles';
 export {
-  gjelderIkkeTekst,
+  medInnsigelsene,
+  virkningenAvITide,
   postenEllerVarselet,
   grunntekst,
   leselinjene,

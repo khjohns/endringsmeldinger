@@ -202,6 +202,13 @@ function vurderingen(
 const avgrensetTilAndre = (v: Varselet, forSent: readonly Varselet[]): boolean =>
   v.hjemmel === '34.4' && forSent.some((x) => sammeVarsel(x, v));
 
+/**
+ * VS-U146 punkt 12 og 15. Har byggherren pekt ut enkelte varsler, gjelder
+ * innsigelsen bare dem. De andre varslene i samme standpunkt er i tide.
+ */
+export const utenforInnsigelsen = (s: Rettidighet, varsel: string): boolean =>
+  !!s.motVarslene?.length && !s.motVarslene.includes(varsel);
+
 /** Standpunktet til varselet `v` i svaret. */
 const standpunktetTil = (s: Svar, v: Varselet) => {
   const standpunkt = s.standpunkter
@@ -225,9 +232,7 @@ const standpunktetTil = (s: Svar, v: Varselet) => {
     )
   )
     return { ...standpunkt, iTide: true };
-  return standpunkt?.art === 'rettidighet' &&
-    standpunkt.motVarslene?.length &&
-    !standpunkt.motVarslene.includes(v.varsel)
+  return standpunkt?.art === 'rettidighet' && utenforInnsigelsen(standpunkt, v.varsel)
     ? { ...standpunkt, iTide: true }
     : standpunkt;
 };
@@ -816,6 +821,8 @@ export const innsigelserAaSvarePaa = (
 
 /** Byggherrens tidligere innsigelse ved varselet eller kravposten `gjelder`, som svarskjemaet viser (#3454). */
 export interface TidligereInnsigelse extends InnsigelseFoer {
+  /** Varselet som vurderes. Flere varsler kan ha samme kravpost i `gjelder`. */
+  varsel: string;
   /** Brevet med varselet kravet eller kravposten viser til nå, når det er et annet enn det innsigelsen gjelder. */
   annetVarsel: string | null;
   /** Brevet og grunnen som skal omtales. Ved endret grunn vises den gjeldende. Brevet viser til første innsigelse (VS-U146 punkt 13). */
@@ -882,6 +889,7 @@ export function tidligereInnsigelser(
     utfall: TidligereInnsigelse['utfall']
   ): TidligereInnsigelse => ({
     ...innsigelsen(v, gjort),
+    varsel: v.varsel,
     omtale: omtaltStandpunkt(gjort),
     utfall,
     // Som `erGittOpp`.

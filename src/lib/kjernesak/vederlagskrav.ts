@@ -3,7 +3,12 @@
  * varslene, lest av kjernen som brevet gjør.
  */
 
-import { kravposterI, stedetForVarselet, varselhjemmel } from '#kjerne/spor/vederlag/format.ts';
+import {
+  kravposterI,
+  stedetForVarselet,
+  varselhjemmel,
+  varsleneMedHjemmel,
+} from '#kjerne/spor/vederlag/format.ts';
 import { besvarteKravposter, varseletForKravposten } from '#kjerne/spor/vederlag/utledning.ts';
 import {
   type Krav,
@@ -18,7 +23,6 @@ import {
 } from '#kjerne/typer.ts';
 import {
   innsigelsenGjelderIkke as innsigelsenGjelderIkkeIBrevet,
-  sakenFoerBrevet,
   varseletMedId,
   vederlagssvaretIBrevet,
   alleKravene,
@@ -233,8 +237,9 @@ function aarsaken(
     );
     return { art: 'annen_oppgjoersform', dokument: krav[siste + 1].dokument };
   }
+  if (varsleneMedHjemmel(naa, hjemmel).includes(varsel)) return null;
   const naavaerende = varseletForKravposten(naa, hjemmel);
-  return naavaerende === undefined || naavaerende.id === varsel
+  return naavaerende === undefined
     ? null
     : { art: 'annet_varsel', dokument: stedetForVarselet(naavaerende) };
 }
@@ -302,19 +307,7 @@ export function detVarseletGjelder(
   };
 }
 
-/**
- * Byggherrens standpunkt til varselet for kravposten slik det sto før brevet `dokument`, som
- * brevet leste det (MM-U50).
- */
-export function varseletFoerBrevet(
-  u: Utledning,
-  post: Kravpost,
-  dokument: string
-): StandpunktTilVarselet | null {
-  const foer = sakenFoerBrevet(u, dokument);
-  if (!foer) throw new Error(`Brevet ${dokument} er ikke i saken`);
-  return varseletFoer(foer, post);
-}
+export { sakenFoerBrevet } from '#kjerne/utledning/visning.ts';
 
 /**
  * Varselet et svar som står alene gjelder: i vederlaget (VS-U79, VS-U87 punkt 30–32) eller

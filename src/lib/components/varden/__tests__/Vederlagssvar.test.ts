@@ -7,12 +7,14 @@ import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/svelte';
 import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
+import { reaktiv } from './reaktiv.svelte.ts';
 import { svar, vederlagskrav } from '#kjerne/tester/brevsak.ts';
 import {
   paaberopt,
   postene,
   REGNING,
   svarVederlag,
+  toEnhetsprisvarsler,
   varsle,
 } from '#kjerne/tester/omleggingsforloep.ts';
 import type { Journalrad } from '#kjerne/typer.ts';
@@ -82,7 +84,7 @@ const avslaatt = skrevet(
   }
 );
 
-async function svarskjemaet(journal: Journalrad[]) {
+async function svarskjemaet(journal: Journalrad[], erstatter?: string) {
   const kjernesak = lagKjernesak({
     sakId: SAK,
     prosjektId: 'p-1',
@@ -105,6 +107,7 @@ async function svarskjemaet(journal: Journalrad[]) {
   render(Vederlagssvar, {
     kjernesak,
     u: kjernesak.utledning!,
+    ...(erstatter ? { valg: reaktiv({ ...tomtSvar(), erstatter }) } : {}),
     onbrevkontroll: (k: TilBrevkontrollen) => sendt.push(k),
     onforkast: () => {},
   });
@@ -470,6 +473,29 @@ describe('innsigelsen mot varselet for kravposten fra et tidligere svar (VS-U146
     expect(punktene()).not.toContain('kom i tide');
     await seBrevet();
     expect(postvurderingen(sendt)).toMatchObject({ varslet_i_tide: true });
+  });
+
+  it('TK-57: P1 beholder innsigelsen mot A og gir opp den mot B i panelet (VS-U146 punkt 12–13)', async () => {
+    const { s, a } = toEnhetsprisvarsler(false);
+    svarVederlag(s, {
+      P1: { aksepterer: true, godtar_justering: true, varslet_i_tide: false },
+    });
+    const erstatter = s.u().spor.vederlag.gjeldendeSvar!.id;
+    const sendt = await svarskjemaet(s.journal, erstatter);
+    await radio(/^Justerte enhetspriser, krevd/);
+    await radio('Varslene kom for sent');
+    await fireEvent.click(screen.getByRole('checkbox', { name: /Transport/ }));
+    expect(screen.getByRole('checkbox', { name: /Bergkvalitet/ })).not.toBeChecked();
+    const panelet = screen.getByRole('region', { name: 'Punktene i brevet' });
+    await seBrevet();
+    expect(sendt[0]?.kommando).toMatchObject({
+      type: 'revisjon',
+      erstatter,
+      svar: { vurderinger: { kravposter: [{ mot_varslene: [a.varsel] }] } },
+    });
+    expect(panelet).toHaveTextContent(/Du gjør gjeldende at varselet .*kom for sent .«Transport»/);
+    expect(panelet).not.toHaveTextContent(/gir opp innsigelsen .*Transport/i);
+    expect(panelet).toHaveTextContent(/gir opp innsigelsen .*Bergkvalitet/i);
   });
 
   it('etter punkt 34.3.3 etter «i tide» er ingenting valgt, med det tidligere standpunktet som hjelpetekst (VS-U146 punkt 12)', async () => {

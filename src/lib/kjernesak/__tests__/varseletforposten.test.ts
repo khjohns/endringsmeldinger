@@ -2,8 +2,12 @@
 
 import { describe, expect, it } from 'vitest';
 import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
-import { varseletFoerKravet, varselvalgetForKravposten } from '#lib/kjernesak/vederlagskrav.ts';
-import { PAABEROPELSE, sak, vederlagskrav } from '#kjerne/tester/brevsak.ts';
+import {
+  innsigelserUtenKravpost,
+  varseletFoerKravet,
+  varselvalgetForKravposten,
+} from '#lib/kjernesak/vederlagskrav.ts';
+import { PAABEROPELSE, sak, vederlagskrav, vederlagssvar } from '#kjerne/tester/brevsak.ts';
 
 const VARSEL = {
   '34.1.2': { hjemmel: '34.1.2' },
@@ -89,3 +93,43 @@ describe('varslene for en kravpost som hadde oppgjørsformen før (VS-U146 punkt
     }
   );
 });
+
+it.each([false, true])(
+  'tidslinjen viser bare varselbytte når P1 slutter å vise til C mens P2 er uavklart (beholder C: %s, VS-U146 punkt 11–13)',
+  (beholderC) => {
+    const s = sak();
+    s.send('TE', PAABEROPELSE);
+    for (const arbeid of ['Graving', 'Spunting'])
+      s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.4', arbeid }] });
+    const [a, c] = s.u().spor.vederlag.kravpostvarsler;
+    const post = (beskrivelse: string, ...varsler: string[]) => ({
+      beskrivelse,
+      oppgjoersform: 'regningsarbeid',
+      varsler: varsler.map((varsel) => ({ hjemmel: '34.4', varsel })),
+    });
+    const p1 = post('Graving', a.id, c.id);
+    s.send('TE', vederlagskrav([p1]));
+    const id = kravposterI(s.u().spor.vederlag.gjeldendeKrav!)[0].id;
+    const svar = vederlagssvar(s, {
+      P1: { aksepterer: true, varslet_i_tide: false, mot_varslene: [c.id] },
+    });
+    const brev = s.send('BH', { type: 'brev', svar: [svar] });
+    s.send(
+      'TE',
+      vederlagskrav([{ id, ...(beholderC ? p1 : post('Graving', a.id)) }, post('Spunting', c.id)])
+    );
+    expect(innsigelserUtenKravpost(s.u())).toMatchObject([
+      {
+        varsel: c.id,
+        dokument: brev.event_id,
+        kravposter: [
+          {
+            betegnelse: 'P1',
+            aarsak: beholderC ? null : { art: 'annet_varsel', dokument: a.dokument },
+          },
+        ],
+        uavklartFor: [{ post: 'P2', annetVarsel: false }],
+      },
+    ]);
+  }
+);

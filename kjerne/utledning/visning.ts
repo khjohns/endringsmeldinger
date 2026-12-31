@@ -308,7 +308,10 @@ export const vederlagssvaretIBrevet = (u: Utledning, dokument: string): Svar | u
  * Byggherrens tidligere innsigelser ved varslene et svar tar stilling til, på kravet eller varselet
  * `svaretGjelder`, eller det gjeldende kravet.
  */
-export { tidligereInnsigelser as innsigelseneVedVarslene } from './innsigelser.ts';
+export {
+  tidligereInnsigelser as innsigelseneVedVarslene,
+  utenforInnsigelsen,
+} from './innsigelser.ts';
 
 /**
  * Standpunktene som gjelder andre varsler eller datoer enn da svaret ble sendt (VS-U146 punkt 11–12).

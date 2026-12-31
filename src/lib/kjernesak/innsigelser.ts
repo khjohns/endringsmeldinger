@@ -9,9 +9,10 @@ import { innsigelseneVedVarslene } from '#kjerne/utledning/visning.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { betegnelsenPaa, navnetIBrevet } from './vederlagskrav.ts';
 
-export { endredeVarselstandpunkter } from '#kjerne/utledning/visning.ts';
+export { endredeVarselstandpunkter, utenforInnsigelsen } from '#kjerne/utledning/visning.ts';
 
 export interface TidligereInnsigelse {
+  varsel: string;
   hjemmel: Innsigelseshjemmel;
   /** Varselet, eller kravposten når varselet er for en. */
   gjelder: string;
@@ -40,6 +41,7 @@ export const tidligereInnsigelser = (
   innsigelseneVedVarslene(u, spor, svaretGjelder).map(
     ({
       gjelder,
+      varsel,
       hjemmel,
       omtale,
       utfall,
@@ -51,6 +53,7 @@ export const tidligereInnsigelser = (
       motBrevet,
     }) => ({
       gjelder,
+      varsel,
       kravpost: betegnelsenPaa(u, gjelder),
       hjemmel,
       omtale,

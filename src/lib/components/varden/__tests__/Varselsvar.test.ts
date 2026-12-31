@@ -11,6 +11,14 @@ import { lagKjernesak } from '#lib/kjernesak/kontekst.svelte.ts';
 import { varseletSvaretPaa } from '#lib/kjernesak/vederlagskrav.ts';
 import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
+import { svar, vederlagskrav } from '#kjerne/tester/brevsak.ts';
+import {
+  paaberopt,
+  postene,
+  REGNING,
+  svarVederlag,
+  varsle,
+} from '#kjerne/tester/omleggingsforloep.ts';
 import type { Journalrad, Part } from '#kjerne/typer.ts';
 import {
   MERKING,
@@ -806,6 +814,44 @@ describe('svaret på et varsel lagt til mellom to krav (VS-U65, F-8 i BF-14)', (
 });
 
 describe('svarene fra forrige brev bruker ordene brevet brukte om varselet (MM-U50, VS-U65)', () => {
+  it('TK-57: kortet viser at P2 avgrenser A og gir opp C etter et nytt fritt varsel (VS-U146 punkt 12–13 og 16)', async () => {
+    const s = paaberopt();
+    const hjemmel = '34.4';
+    const [a] = varsle(s, hjemmel, 'Graving');
+    const [c] = varsle(s, hjemmel, 'Sprenging');
+    for (const { varsel } of [a!, c!])
+      s.send('BH', {
+        type: 'brev',
+        svar: [svar('vederlag', varsel, { varslet_i_tide: false }, {}, null)],
+      });
+    const post = { ...REGNING, varsler: [{ hjemmel, ...a }] };
+    s.send('TE', vederlagskrav([post]));
+    svarVederlag(s, { P1: { aksepterer: true, varslet_i_tide: false } });
+    s.send(
+      'TE',
+      vederlagskrav([
+        { ...post, id: postene(s)[0]!.id },
+        { ...REGNING, beskrivelse: 'Pigging', varsler: [...post.varsler, { hjemmel, ...c }] },
+      ])
+    );
+    svarVederlag(s, {
+      P1: { aksepterer: true, varslet_i_tide: false },
+      P2: { aksepterer: true, varslet_i_tide: true },
+    });
+    const [nytt] = varsle(s, '34.3.3', 'Transport');
+    const sendt = await svarskjemaet(s.journal);
+    await radio('Ingen innsigelse');
+    await radio('Godtar justeringen');
+    await seBrevet();
+    expect(sendt).toHaveLength(1);
+    expect(svaret(sendt[0]!).svar).toMatchObject([{ gjelder: nytt!.varsel }]);
+
+    const kortet = screen.getByRole('region', { name: /^Svarene på kravet i brev/ });
+    const p2 = within(kortet).getByText('P2').closest('li')!;
+    expect(p2).toHaveTextContent('Innsigelsen i brev 4 gjelder ikke P2');
+    expect(p2).toHaveTextContent(/gir opp innsigelsen i brev 5 .*Sprenging/i);
+  });
+
   it('et nytt svar som ga opp innsigelsen etter punkt 34.3.3, står som «Gir opp innsigelsen»', async () => {
     const post = { post: 'P1', godtar_justering: true };
     const steg: Handling[] = [

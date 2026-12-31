@@ -41,12 +41,7 @@
   import Varseldatoer from './Varseldatoer.svelte';
   import Varselspoersmaal from './Varselspoersmaal.svelte';
   import { innsigelsenSomHindrer } from '#lib/kjernesak/innsigelser.ts';
-  import {
-    innsigelsenSomGisOpp,
-    innsigelseneISkjemaet,
-    innsigelseneVed,
-    innsigelsespoersmaalet,
-  } from './innsigelser';
+  import { innsigelseneISkjemaet, innsigelseneVed, innsigelsespoersmaalet } from './innsigelser';
   import {
     avslaarJusteringen,
     beloepet,
@@ -99,8 +94,8 @@
     grunntekst,
     innsigelsenOmVarselet,
     leselinjeneMedVilkaar,
-    gjelderIkkeTekst,
-    oppgivelsestekst,
+    medInnsigelsene,
+    virkningenAvITide,
     VEDERLAGET,
     standpunkttekst,
     dato,
@@ -256,32 +251,18 @@
   const nyeStandpunkter = $derived(nyttSvar ? standpunktene(nyttSvar, etter!) : []);
   const postenFor = (s: Standpunkt) =>
     'gjelder' in s && s.gjelder !== undefined ? poster.find((p) => p.id === s.gjelder) : undefined;
-  /** VS-U146 punkt 12. For én post kan svaret avgrense én innsigelse og frafalle en annen. */
-  const virkningenAvITide = (
-    hjemmel: '34.1.2' | Kravpostvarsel['hjemmel'],
-    p?: Kravpost
-  ): string | null => {
-    const tekst = tidligere(hjemmel, p).flatMap((x) => {
-      if (x.iTideBetyr === 'gjelder_ikke' && p) return [gjelderIkkeTekst(x.brev, p.betegnelse)];
-      if (x.iTideBetyr !== 'gir_opp') return [];
-      return [
-        oppgivelsestekst(hjemmel, x.omtale?.brev ?? x.brev, true, p && navnet(p), x.omtale?.mener),
-      ];
-    });
-    return tekst.join('. ') || null;
-  };
   const standpunktteksten = (s: Standpunkt): string => {
     const post = postenFor(s);
-    if (s.art === 'rettidighet' && s.iTide) {
-      const virkning = !post
-        ? virkningenAvITide('34.1.2')
-        : s.hjemmel === '34.1.3' || s.hjemmel === '34.3.3' || s.hjemmel === '34.4'
-          ? virkningenAvITide(s.hjemmel, post)
-          : null;
-      if (virkning) return virkning;
-    }
+    const navn = post && navnet(post);
     const krevd = s.art === 'beloep' && post ? krevdI(post) : undefined;
-    return standpunkttekst(s, true, krevd, post && navnet(post));
+    const tekst = standpunkttekst(s, true, krevd, navn);
+    if (s.art !== 'rettidighet') return tekst;
+    const ved = !post
+      ? tidligere('34.1.2')
+      : s.hjemmel === '34.1.3' || s.hjemmel === '34.3.3' || s.hjemmel === '34.4'
+        ? tidligere(s.hjemmel, post)
+        : [];
+    return medInnsigelsene(tekst, s, ved, post, navn);
   };
   /** Det svaret sier om kravposten hvis innsigelsen etter § 34.1.2 fører frem (VS-U164, VS-U165). */
   const postutfall = $derived(nyttSvar ? svarenePaaKravpostene(nyttSvar) : []);
@@ -323,15 +304,7 @@
   const leselinje = (p: Kravpost): Leselinje[] => {
     const hjemmel = hjemmelenVedFormen(p);
     const ved = tidligere(hjemmel, p);
-    const fra = leselinjeneMedVilkaar(
-      nyeStandpunkter,
-      p,
-      VEDERLAGET.lagetVilkaar,
-      innsigelsenSomGisOpp(true, ved)?.omtale?.mener ?? varseletFoer(u, p)?.iTide === false,
-      hjemmel && ved.some((x) => x.iTideBetyr === 'gjelder_ikke')
-        ? virkningenAvITide(hjemmel, p)
-        : null
-    );
+    const fra = leselinjeneMedVilkaar(nyeStandpunkter, p, VEDERLAGET.lagetVilkaar, ved);
     if (fra.length) return fra;
     const v = postvalget(valg, p.betegnelse);
     const innsigelseslinje = (
@@ -461,7 +434,7 @@
   );
   const varsellinje = $derived(
     valg.omVarselet === 'ingen' || (valg.omVarselet === null && !varseletVentes)
-      ? (virkningenAvITide('34.1.2') ??
+      ? (virkningenAvITide(tidligere('34.1.2')) ??
           (valg.omVarselet && FORHOLDSSVAR.varselSvar(false)[valg.omVarselet]))
       : valg.omVarselet && FORHOLDSSVAR.varselSvar(false)[valg.omVarselet]
   );

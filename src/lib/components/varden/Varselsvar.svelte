@@ -14,8 +14,7 @@
   import {
     sisteVarselsvar,
     svarsporet,
-    innsigelsenGjelderIkke,
-    varseletFoerBrevet,
+    sakenFoerBrevet,
     type VarseletAlene,
   } from '#lib/kjernesak/vederlagskrav.ts';
   import type { Utledning } from '#kjerne/utledning/typer.ts';
@@ -37,6 +36,7 @@
   import Knapperad from './Knapperad.svelte';
   import Varselspoersmaal from './Varselspoersmaal.svelte';
   import {
+    hjemmelenVedFormen,
     kravetIKortform,
     tomtVarselsvar,
     utenTekster,
@@ -61,7 +61,6 @@
     FORHOLDSSVAR,
     FRISTSVAR,
     FORESPORSELEN,
-    gjelderIkkeTekst,
     grunntekst,
     HANDLINGENE,
     leselinjene,
@@ -273,18 +272,23 @@
     const krevd = u.spor.vederlag.krav.map((k) => plass(k.dokument)).filter((i) => i >= 0);
     if (varselet < 0 || !krevd.some((i) => i < varselet)) return null;
     const brev = brevet(u, svar.dokument);
-    return brev && { brev, poster: kravposterI(krav), linjer: standpunktene(svar, u) };
+    const foer = sakenFoerBrevet(u, svar.dokument);
+    if (!brev || !foer) return null;
+    return {
+      brev,
+      poster: kravposterI(krav),
+      linjer: standpunktene(svar, u),
+      innsigelsene: innsigelseneISkjemaet(foer, 'vederlag', svar.gjelder),
+    };
   });
 
   /** Svaret på kravposten, etter standpunktet før (MM-U50). */
   const leselinje = (f: NonNullable<typeof forrigeSvar>, p: Kravpost) => {
-    const annen = innsigelsenGjelderIkke(u, f.brev.id).get(p.id);
     return leselinjene(
       f.linjer,
       p,
       VEDERLAGET.lagetVilkaar,
-      varseletFoerBrevet(u, p, f.brev.id)?.iTide === false,
-      annen ? gjelderIkkeTekst(brevet(u, annen.dokument)!, p.betegnelse) : null
+      innsigelseneVed(f.innsigelsene, hjemmelenVedFormen(p), p.id)
     );
   };
   // VS-U77 punkt 30 og 31: svaret på varselet gir ingen enighet og ikke noe sammenfall.
