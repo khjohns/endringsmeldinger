@@ -107,19 +107,25 @@ describe('det dokumentene har om sporet (OV-U150 punkt 4)', () => {
     });
   });
 
-  it('et svar på et eldre krav teller ikke; et svar på kravet som gjelder, teller', () => {
+  const svarPaa = (krav: Journalrad) =>
+    dokument([
+      {
+        ...SVARET,
+        svarer_paa: { hendelse: krav.event_id, dato: krav.tidsstempel.slice(0, 10) },
+      },
+    ]);
+
+  it.each([
+    ['et eldre krav', false],
+    ['et trukket krav', true],
+  ])('et svar på %s teller ikke; et svar på kravet som gjelder, teller', (_, trekkes) => {
     const s = paaberopt();
-    const svarPaa = (krav: Journalrad) =>
-      dokument([
-        {
-          ...SVARET,
-          svarer_paa: { hendelse: krav.event_id, dato: krav.tidsstempel.slice(0, 10) },
-        },
-      ]);
     s.send('BH', svarPaa(s.send('TE', vederlag(100_000))));
     expect(sporene(s.journal).vederlag.svar).toBe(true);
-    const gjeldende = s.send('TE', vederlag(120_000));
+    if (trekkes) s.send('TE', { type: 'trekk', spor: 'vederlag' });
+    const gjeldende = s.send('TE', vederlag(200_000));
     expect(sporene(s.journal).vederlag.svar).toBe(false);
+    expect(radene(s.journal).rad.vederlag.i_dokument.svar).toBe(false);
     s.send('BH', svarPaa(gjeldende));
     expect(sporene(s.journal).vederlag.svar).toBe(true);
   });

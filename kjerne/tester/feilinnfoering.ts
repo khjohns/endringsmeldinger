@@ -10957,6 +10957,16 @@ const MUTASJONER: Mutasjon[] = [
       '34.1.3 beholder varselets opprinnelige utgiftstype produktivitet når posten gjelder rigg_og_drift (nedsatt produktivitet i dokument)',
     ],
   },
+  {
+    id: 'F3672a',
+    feilklasse:
+      'et svar i et dokument på et krav som er trukket, regnes som svar på det nye (OV-U150 punkt 4)',
+    fil: `${K}/utledning/visning.ts`,
+    endringer: [
+      ['    alleKravene(u, spor).flatMap((k) =>', '    u.spor[spor].krav.flatMap((k) =>'],
+    ],
+    mal: ['et svar på et trukket krav teller ikke; et svar på kravet som gjelder, teller'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

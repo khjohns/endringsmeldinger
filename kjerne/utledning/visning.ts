@@ -749,8 +749,10 @@ const INGENTING_I_DOKUMENT: IDokument = { varsel: false, krav: false, svar: fals
  * OV-U150 punkt 4. Et rettet dokument teller ikke, og heller ikke et svar på et eldre krav.
  */
 export function iDokument(u: Utledning, spor: Spor): IDokument {
-  const { krav, gjeldendeKrav } = u.spor[spor];
-  const eldre = new Set(krav.filter((k) => k.id !== gjeldendeKrav?.id).map((k) => k.dokument));
+  const gjeldende = u.spor[spor].gjeldendeKrav?.id;
+  const eldre = new Set(
+    alleKravene(u, spor).flatMap((k) => (k.id === gjeldende ? [] : [k.dokument]))
+  );
   const punktene = gjeldendeDokumenter(u)
     .flatMap((d) => d.innhold)
     .filter((p) => sporetTilPunktet(p) === spor);
