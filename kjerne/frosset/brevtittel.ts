@@ -172,7 +172,7 @@ function blankettittelen(
 /**
  * Tittelen i tråden på et brev med bare varsler (oppdragsgiver 18.12 i #3092 og #3120): én eller
  * to typer nevnes, i flertall når en type har flere varsler, og ellers sporene i flertall.
- * Varselet etter punkt 34.1.2 står først i tittelen sammen med varselet etter punkt 33.4 (#3649), men ikke i
+ * Varselet etter punkt 34.1.2 står først i tittelen sammen med varselet etter punkt 33.4 (LV-U125), men ikke i
  * den når et varsel som gjelder vederlaget ellers, følger med.
  */
 function tittelUtenBrevtittel({ utsagn }: Pick<Dokument, 'utsagn'>): string {

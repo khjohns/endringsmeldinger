@@ -587,7 +587,7 @@ function vilkaarene(s: Svar, b: Blankettbygger): Vilkaarsdel[] {
       }
       case 'spesifisering': {
         if (utelates(p, b.t)) return [];
-        // VS-U146 punkt 12 og 13. Et nytt krav er et nytt varsel om dagene. Brevet viser til den første innsigelsen,
+        // VS-U171 og VS-U176. Et nytt krav er et nytt varsel om dagene. Brevet viser til den første innsigelsen,
         // også når den gjaldt et tidligere krav, men bare innsigelsen mot det samme kravet kan gis opp.
         const kilder = b.kilder(p);
         const egen = kilder.find((x) => x.gitt.varsel === p.gjelder);

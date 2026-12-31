@@ -143,7 +143,7 @@ describe('alle brevene viser til den første innsigelsen (VS-U146 punkt 13)', ()
   );
 });
 
-describe('punkt 33.6.1: hvert krav er et nytt varsel om dagene (#3649, spørsmål 1)', () => {
+describe('punkt 33.6.1: hvert krav er et nytt varsel om dagene (VS-U171)', () => {
   const tidligereKrav =
     'jf. innsigelsen i brev 3 av 4. oktober 2026, som gjaldt kravet i brev 2 av 3. oktober 2026.';
   function toKrav() {
@@ -174,6 +174,17 @@ describe('punkt 33.6.1: hvert krav er et nytt varsel om dagene (#3649, spørsmå
     const s = toKrav();
     svarer(s, 'frist', fristen({ dager: 10 }));
     expect(teksten(s)).not.toMatch(/innsigelse|for sent|33\.6\.1/);
+  });
+
+  it('en ny innsigelse etter at dagene i forrige versjon kom i tide, viser til den første (VS-U176)', () => {
+    const s = toKrav();
+    svarer(s, 'frist', fristen({ dager: 10 }));
+    expect(teksten(s), 'svaret 6. oktober').not.toMatch(/innsigelse|for sent|33\.6\.1/);
+    s.send('TE', fristkrav(15));
+    forSent(s);
+    expect(omTidligere(s), 'svaret 8. oktober').toEqual([
+      `Byggherren gjør gjeldende at kravet om antall dager kom for sent, ${tidligereKrav}`,
+    ]);
   });
 
   it('frafallet nevner bare innsigelsen mot det samme kravet', () => {

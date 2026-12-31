@@ -244,12 +244,12 @@ describe('lesing av den frosne brevoppbygningen (MM-U57)', () => {
       'Varsel om regningsarbeid',
     ],
     [
-      'varselet etter punkt 34.1.2 og fristvarselet står begge i tittelen (#3649, spørsmål 5)',
+      'varselet etter punkt 34.1.2 og fristvarselet står begge i tittelen (LV-U125)',
       [{ hjemmel: '34.1.2' }, { hjemmel: '33.4' }],
       'Varsel om vederlagsjustering og fristforlengelse',
     ],
     [
-      'tittelen er den samme når fristvarselet står først i brevet (#3649, spørsmål 5)',
+      'tittelen er den samme når fristvarselet står først i brevet (LV-U125)',
       [{ hjemmel: '33.4' }, { hjemmel: '34.1.2' }],
       'Varsel om vederlagsjustering og fristforlengelse',
     ],

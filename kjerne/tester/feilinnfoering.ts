@@ -10622,7 +10622,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3646a',
     feilklasse:
-      'svaret på et nytt krav viser til den siste innsigelsen etter punkt 33.6.1, ikke den første (VS-U146 punkt 13, #3649)',
+      'svaret på et nytt krav viser til den siste innsigelsen etter punkt 33.6.1, ikke den første (VS-U171)',
     fil: `${K}/spor/frist/tekst.ts`,
     endringer: [
       [
@@ -10635,7 +10635,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3646b',
     feilklasse:
-      'brevet sier ikke at innsigelsen etter punkt 33.6.1 gjaldt et tidligere krav (VS-U146 punkt 13, #3649)',
+      'brevet sier ikke at innsigelsen etter punkt 33.6.1 gjaldt et tidligere krav (VS-U171)',
     fil: `${K}/spor/frist/tekst.ts`,
     endringer: [['foerste && foerste !== egen', 'foerste && !foerste']],
     mal: ['alle senere svar viser til den første innsigelsen og kravet den gjaldt'],
@@ -10643,7 +10643,7 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3646c',
     feilklasse:
-      '«i tide» til det nye kravet gir opp den første innsigelsen, som gjaldt et tidligere krav (VS-U146 punkt 12, #3649)',
+      '«i tide» til det nye kravet gir opp den første innsigelsen, som gjaldt et tidligere krav (VS-U171)',
     fil: `${K}/spor/frist/tekst.ts`,
     endringer: [
       [
@@ -10688,8 +10688,7 @@ const MUTASJONER: Mutasjon[] = [
   },
   {
     id: 'F3646g',
-    feilklasse:
-      'tittelen på et brev med varsel om vederlag og frist nevner bare fristen (#3649, spørsmål 5)',
+    feilklasse: 'tittelen på et brev med varsel om vederlag og frist nevner bare fristen (LV-U125)',
     fil: `${K}/frosset/brevtittel.ts`,
     endringer: [["andre.every((h) => h === '33.4')", '!andre.length']],
     mal: ['varselet etter punkt 34.1.2 og fristvarselet står begge i tittelen'],
