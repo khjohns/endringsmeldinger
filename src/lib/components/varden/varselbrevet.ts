@@ -248,8 +248,14 @@ export function varselendringen(u: Utledning): Varselendringen | null {
   const etter = dokumentene({ journal: u.journal.slice(plassenTil(u, svar) + 1) });
   const sisteBrev = (gjelder: (x: Dokument['utsagn'][number]) => boolean) =>
     brevet(u, etter.findLast((d) => d.utsagn.some(gjelder))!.id)!;
-  const byttebrevet = () =>
-    sisteBrev((x) => x.art === 'bytte_av_varsel' && x.poster.includes(svar.gjelder));
+  /** Brevet som byttet ut varselet `fra`, eller det siste byttet. */
+  const byttebrevet = (fra?: string) =>
+    sisteBrev(
+      (x) =>
+        x.art === 'bytte_av_varsel' &&
+        x.poster.includes(svar.gjelder) &&
+        (fra === undefined || x.fra === fra)
+    );
   const ikkeI = (andre: readonly VarselIPaaberopelsen[]) => (v: VarselIPaaberopelsen) =>
     !andre.some((x) => x.id === v.id);
   const rettede = foer.flatMap((v) => {
@@ -265,7 +271,7 @@ export function varselendringen(u: Utledning): Varselendringen | null {
         ? {
             fra: foer
               .filter(ikkeI(naa))
-              .map((v) => refTil(u, iDetRettedeDokumentet(u, v, byttebrevet().id))),
+              .map((v) => refTil(u, iDetRettedeDokumentet(u, v, byttebrevet(v.id).id))),
             til: naa.filter(ikkeI(foer)).map((v) => refTil(u, v)),
             i: byttebrevet(),
           }

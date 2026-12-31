@@ -2,6 +2,7 @@
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/svelte';
+import { PAABEROPELSE } from '#kjerne/tester/brevsak.ts';
 import { forhold } from '#kjerne/tester/omleggingsforloep.ts';
 import { DOKUMENTET, medVarselet, varselIDokument } from '#kjerne/tester/rettetvarsel.ts';
 import { VARSELSPOR } from '#kjerne/typer.ts';
@@ -86,4 +87,25 @@ it('merket ved svaret omtaler det tidligere varselet som brevet om byttet, også
   };
   expect(byttet(true)).toEqual([`punkt 2 i ${DOKUMENTET}`]);
   expect(byttet(false)).toEqual([DOKUMENTET]);
+});
+
+it('merket omtaler hvert varsel som brevet det ble byttet i, når dokumentet rettes mellom to bytter', () => {
+  const { s, varsel } = medVarselet('32.2');
+  const annet = varselIDokument(s, '32.2', { sendt: '2026-09-18' });
+  s.send('TE', { ...PAABEROPELSE, varsler: [varsel.valg, annet.valg] });
+  forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: true });
+  const bytt = (fra: typeof varsel, sendt: string) =>
+    s.send('TE', {
+      type: 'bytte_av_varsel',
+      fra: fra.valg.varsel,
+      til: [varselIDokument(s, '32.2', { sendt }).valg],
+    });
+  bytt(varsel, '2026-09-17');
+  varselIDokument(s, '32.2', { retter: varsel });
+  varselIDokument(s, '32.2', { retter: annet, sendt: '2026-09-18' });
+  bytt(annet, '2026-09-16');
+  expect(varselendringen(s.u())!.byttet!.fra.map((v) => utenHarde(v.brev.omtale))).toEqual([
+    'punkt 2 i totalentreprenørens brev av 18. september 2026',
+    DOKUMENTET,
+  ]);
 });
