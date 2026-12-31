@@ -2318,6 +2318,7 @@ export const UTLEDNINGEN: Lesbar[] = [
     'sendtIBrevene',
     [
       'utledning/varselendringer.ts:avvikIFristvarslene.kontroller',
+      AVVIK_I_VARSLENE,
       'utledning/varselendringer.ts:datoenForVarselet',
     ],
   ],

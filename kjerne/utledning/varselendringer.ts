@@ -101,9 +101,13 @@ export function avvikIVarslene(d: Dokument, foer: Utledning): string | null {
   const etterByttet: VarselIPaaberopelsen[][] = [];
   for (const { poster, fra, til } of bytter.filter((x) => x.til.every((v) => v.hjemmel === '32.2')))
     for (const id of poster) {
-      const varslene = oppslag.forPost(kravene.get(id) ?? {});
-      if (!varslene.some((v) => v.id === fra))
+      const paaberopelsen = kravene.get(id);
+      const varslene = paaberopelsen ? oppslag.forPost(paaberopelsen) : [];
+      if (!paaberopelsen || !varslene.some((v) => v.id === fra))
         return `byttet gjelder varselet ${fra}, som påberopelsen ${id} ikke bygger på`;
+      const sendt = sendtIBrevene(brevene, paaberopelsen);
+      if (til.some((v) => varselEtterKravet(v.henvisning.dato, sendt)))
+        return 'varselet i byttet er sendt etter påberopelsen';
       if (til.some((v) => v.id === fra))
         return `byttet av varselet ${fra} er til det samme varselet`;
       etterByttet.push([

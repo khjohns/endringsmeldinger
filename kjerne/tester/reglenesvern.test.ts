@@ -208,6 +208,52 @@ describe('varseldatoen i et lagret bytte eller en lagret retting (VS-U146 punkt 
     expect(grunnene(s.journal)).toEqual(['Varselet er sendt etter kravet.']);
   });
 
+  it.each([1, 2])(
+    'punkt 32.2: varselet i byttet kan være datert samme dag som påberopelsen i versjon %i, men ikke dagen etter',
+    (versjon) => {
+      const s = sak();
+      const a = dokument(s, '32.2', '2026-09-20');
+      const b = dokument(s, '32.2', '2026-09-21');
+      const paaberopelsene = [];
+      for (let i = 0; i < versjon; i++)
+        paaberopelsene.push(
+          s.send('TE', { ...PAABEROPELSE, utdypning: `Versjon ${i + 1}.`, varsler: [a] })
+        );
+      const sendt = paaberopelsene.at(-1)!.tidsstempel.slice(0, 10);
+      const bytte = { type: 'bytte_av_varsel', fra: a.varsel };
+      expect(s.avvisning('TE', { ...bytte, til: [{ ...b, dato: sendt }] })).toBeNull();
+      s.send('TE', { ...bytte, til: [b] });
+      const med = (dato: string) => medSisteBrev(s, '"dato":"2026-09-21"', `"dato":"${dato}"`);
+      expect(grunnene(med(sendt))).toEqual([]);
+      expect(grunnene(med(dagenEtter(sendt)))).toEqual([
+        'varselet i byttet er sendt etter påberopelsen',
+      ]);
+    }
+  );
+
+  it('punkt 32.2: et lagret bytte prøves mot påberopelsen det gjelder, også når varselet er et brev', () => {
+    const s = sak();
+    const a = dokument(s, '32.2', '2026-09-20');
+    s.send('TE', { ...PAABEROPELSE, varsler: [a] });
+    const foer = s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
+    s.send('TE', { ...PAABEROPELSE, utdypning: 'Versjon 2.', varsler: [a] });
+    const nytt = s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
+    const [varselFoer] = foer.data.utsagn as { id: string }[];
+    const siste = s.send('TE', {
+      type: 'bytte_av_varsel',
+      fra: a.varsel,
+      til: [{ varsel: varselFoer!.id }],
+    });
+    expect(grunnene(s.journal)).toEqual([]);
+    const [bytte] = siste.data.utsagn as { til: Data[] }[];
+    bytte!.til[0]!.henvisning = {
+      hendelse: nytt.event_id,
+      element: (nytt.data.utsagn as { id: string }[])[0]!.id,
+      dato: nytt.tidsstempel.slice(0, 10),
+    };
+    expect(grunnene(s.journal)).toEqual(['varselet i byttet er sendt etter påberopelsen']);
+  });
+
   it.each(['34.4', '32.2', '33.4'])(
     'punkt %s: den rettede datoen kan være samme dag som kravet, men ikke dagen etter',
     (hjemmel) => {

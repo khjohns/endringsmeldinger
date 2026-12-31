@@ -10909,6 +10909,35 @@ const MUTASJONER: Mutasjon[] = [
     endringer: [['varselEtterKravet(v.henvisning.dato, registrertDato(d))', 'false']],
     mal: ['gjenlesing krever valget og punktet som står i påberopelsen'],
   },
+  {
+    id: 'F3647w',
+    feilklasse:
+      'et lagret bytte etter punkt 32.2 godtar et varsel som er sendt etter påberopelsen (VS-U146 punkt 17, MM-U43 punkt 8)',
+    fil: `${K}/utledning/varselendringer.ts`,
+    endringer: [
+      [
+        'til.some((v) => varselEtterKravet(v.henvisning.dato, sendt))',
+        'til.some((v) => varselEtterKravet(v.henvisning.dato, registrertDato(d)))',
+      ],
+    ],
+    mal: [
+      'varselet i byttet kan være datert samme dag som påberopelsen i versjon',
+      'et lagret bytte prøves mot påberopelsen det gjelder, også når varselet er et brev',
+    ],
+  },
+  {
+    id: 'F3647x',
+    feilklasse:
+      'datoen i et bytte etter punkt 32.2 prøves mot den første påberopelsen, ikke versjonen byttet gjelder (VS-U146 punkt 17)',
+    fil: `${K}/utledning/varselendringer.ts`,
+    endringer: [
+      [
+        'sendtIBrevene(brevene, paaberopelsen)',
+        "sendtIBrevene(brevene, brevene.flatMap((b) => b.krav).find((k) => k.spor === 'forhold')!)",
+      ],
+    ],
+    mal: ['varselet i byttet kan være datert samme dag som påberopelsen i versjon 2'],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {
