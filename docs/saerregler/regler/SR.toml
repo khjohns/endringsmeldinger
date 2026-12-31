@@ -754,6 +754,7 @@ dekker = [
   "M:S3635e",
   "M:S3635f",
   "M:S3635g",
+  "M:S3635h",
   "K:server/saker.ts:skriveavvisning:MIDLERTIDIG_OPPTATT",
   "DM:koe_api.laas_godkjenningene",
   "DK:koe_api.laas_godkjenningene:51403",

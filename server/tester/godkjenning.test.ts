@@ -331,8 +331,11 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
     return lagt;
   };
   /** Byggherren sender en endringsordre som omfatter KOE-sakene i `omfatter`. */
-  async function sendesSomOrdre(omfatter: string[], innhold: Record<string, unknown> = {}) {
-    const ny = randomUUID();
+  async function sendesSomOrdre(
+    omfatter: string[],
+    innhold: Record<string, unknown> = {},
+    ny: string = randomUUID()
+  ) {
     const pool = o.datalag.kjoeretid.pool;
     const bh = kontekst(o.bh);
     const saker = new Map<string, { journal: Journalrad[]; sakskode: Kjernesakskode }>();
@@ -3041,8 +3044,8 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
                AND resource_description LIKE N'%koe.godkjenning:%' AND request_status = @status`);
         return recordset[0]!.n;
       }
-      const venterTil = (status: 'GRANT' | 'WAIT') =>
-        vi.waitFor(async () => expect(await prosjektlaaser(status)).toBe(1), {
+      const venterTil = (status: 'GRANT' | 'WAIT', antall = 1) =>
+        vi.waitFor(async () => expect(await prosjektlaaser(status)).toBe(antall), {
           timeout: 8000,
           interval: 25,
         });
@@ -3131,10 +3134,12 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
       it('får ikke brevet låsen, er det ikke sendt, og meldingen sier bare at avsenderen kan prøve igjen', async () => {
         const fristId = await nyFrist();
         const sakId = await medSubsidiaerDag(fristId);
-        const godta = await godtakelsen(sakId);
         const lagt = await enDag(fristId);
         const kropp = await godkjenningen(lagt);
-        const lengde = (await journalen(sakId)).length;
+        const foer = await journalen(lagt.sakId);
+        const ordren = randomUUID();
+        let godta!: Awaited<ReturnType<typeof godtakelsen>>;
+        let medInnlegget!: Journalrad[];
         const opptatt = {
           status: 503,
           kropp: {
@@ -3147,19 +3152,69 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
           await r().execute('koe_api.laas_godkjenningene');
           // Innlegget endrer ikke dagene og venter ikke.
           await teInnlegg(sakId);
+          medInnlegget = await journalen(sakId);
+          godta = await godtakelsen(sakId);
           const svarene = await Promise.all([
             godta(),
-            sendesSomOrdre([]),
+            sendesSomOrdre([], {}, ordren),
             godkjennDet(lagt.sti, kropp),
           ]);
           for (const { status, kropp } of svarene) expect({ status, kropp }).toEqual(opptatt);
         });
-        expect(await journalen(sakId)).toHaveLength(lengde + 1);
+        expect(await journalen(sakId)).toEqual(medInnlegget);
+        expect(await journalen(lagt.sakId)).toEqual(foer);
+        expect((await send(godkjenner, lagt.sti)).kropp).toMatchObject({
+          status: 'aapen',
+          godkjenning: { venter_paa_deg: true, handling: null },
+        });
+        const sakerMed = (id: string) =>
+          iTransaksjon(o.datalag.base.pool, kontekst(o.bh), async (r) => {
+            const { recordset } = await r()
+              .input('id', id)
+              .query('SELECT sak_id FROM koe.sak_metadata WHERE sak_id = @id');
+            return recordset.length;
+          });
+        expect(await sakerMed(ordren)).toBe(0);
+        expect(await sakerMed(sakId), 'kontroll').toBe(1);
+
+        // De samme forsøkene, med samme kommando-ID, lagres når låsen er ledig.
         expect((await godkjennDet(lagt.sti, kropp)).status).toBe(201);
-        const igjen = await (await godtakelsen(sakId))();
+        expect(await journalen(lagt.sakId)).toHaveLength(foer.length + 1);
+        const igjen = await godta();
         expect(igjen.status, JSON.stringify(igjen.kropp)).toBe(201);
         // Totalentreprenøren får det samme svaret som når ingen godkjenning pågår.
         expect(Object.keys(igjen.kropp).sort()).toEqual(['event_id', 'success', 'versjon']);
+      }, 40_000);
+
+      it('er svaret sendt fra en annen fane mens denne ventet på låsen, får godkjenneren vite at det er sendt', async () => {
+        const b = await enDag(await nyFrist());
+        const [en, to] = [await godkjenningen(b), await godkjenningen(b)];
+        const lengde = (await journalen(b.sakId)).length;
+        const { pool } = o.datalag.kjoeretid;
+        const holder = (arbeid: () => Promise<unknown>) =>
+          iTransaksjon(pool, kontekst(o.bh), async (r) => {
+            await r().execute('koe_api.laas_godkjenningene');
+            return arbeid();
+          });
+        // Køen på låsen: den første fanen, et annet brev som holder den til fristen går ut, og denne fanen.
+        let denne!: ReturnType<typeof send>;
+        const { foerste, brevet } = (await holder(async () => {
+          const foerste = godkjennDet(b.sti, en);
+          await venterTil('WAIT', 1);
+          const brevet = holder(() => denne);
+          await venterTil('WAIT', 2);
+          denne = godkjennDet(b.sti, to);
+          await venterTil('WAIT', 3);
+          return { foerste, brevet };
+        })) as { foerste: ReturnType<typeof send>; brevet: Promise<unknown> };
+        const sendt = await foerste;
+        expect(sendt.status, JSON.stringify(sendt.kropp)).toBe(201);
+        await brevet;
+        expect(await denne).toMatchObject({
+          status: 201,
+          kropp: { success: true, event_id: sendt.kropp.event_id },
+        });
+        expect(await journalen(b.sakId)).toHaveLength(lengde + 1);
       }, 40_000);
 
       it('begge parter tar låsen i sitt eget prosjekt og får ingenting tilbake, og andre avvises', async () => {
