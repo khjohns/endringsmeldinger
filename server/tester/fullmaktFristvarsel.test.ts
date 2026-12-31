@@ -111,3 +111,47 @@ it.each([10, 9])(
     ]);
   }
 );
+
+it.each([true, false])(
+  'en valgt henvisning i et nytt svar bare om varselet endrer ikke fullmakten, godkjent forhold %s',
+  (godkjent) => {
+    const s = medFristkrav();
+    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
+    const varsel = s.u().spor.frist.varsler['33.4']!.id;
+    const utkast = {
+      ...svar('frist', varsel, { varslet_i_tide: false }, {}, null),
+      spor: 'frist' as const,
+    };
+    s.send('BH', { type: 'brev', svar: [utkast] });
+    const u = s.u();
+    const forrige = u.spor.frist.svarPaaVarsler[0]!;
+    const valg = {
+      ...utkast,
+      henvisninger: [
+        {
+          hjemmel: '33.4' as const,
+          hendelse: forrige.dokument,
+          element: forrige.standpunkter[0]!.id,
+        },
+      ],
+    };
+    const forhold = {
+      ...svar('forhold', s.krav('forhold'), {
+        resultat: godkjent ? 'godkjent' : 'avslaatt',
+        grunnlag_varslet_i_tide: true,
+      }),
+      spor: 'forhold' as const,
+    };
+    const med = fullmaktsverdi([forhold, valg], u, frister, KJERNE.regler);
+    expect(med).toEqual(fullmaktsverdi([forhold, utkast], u, frister, KJERNE.regler));
+    expect(med.gulv).toBe(godkjent ? 60000 : 0);
+    expect(med.deler).toContainEqual({
+      spor: 'frist',
+      kilde: 'svaret',
+      beloep: null,
+      ukjent: 'bare_varselet',
+    });
+    s.send('BH', { type: 'revisjon', erstatter: forrige.id, svar: valg });
+    expect(fristenIRapporten(s)).toMatchObject({ krav: { frister: [{ dager: 14 }] }, svar: null });
+  }
+);

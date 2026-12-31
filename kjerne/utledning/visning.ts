@@ -9,6 +9,7 @@
  * er endret etter enigheten (MM-U3 (opphevet av MM-U50)).
  */
 
+import { tidligereSvar } from './innsigelser.ts';
 import { utregningIFristen } from '../spor/frist/format.ts';
 import type { Vederlagsledd, Fristrad } from '../typer.ts';
 import { GJELDENDE_REGLER, type Regelsett } from '../regler/regelsett.ts';
@@ -304,7 +305,6 @@ export const vederlagssvaretIBrevet = (u: Utledning, dokument: string): Svar | u
 /**
  * VS-U178. Brevene i saken, i journalrekkefølge.
  */
-import { tidligereSvar } from './innsigelser.ts';
 export {
   tidligereSvar,
   harHattInnsigelse,

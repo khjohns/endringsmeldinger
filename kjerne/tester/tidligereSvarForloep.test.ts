@@ -438,3 +438,40 @@ it('VS-U179 · etter innsigelse 5. oktober om regningsarbeid sier brevet 7. okto
   expect(sjuende).not.toMatch(TILBAKEBLIKK);
   expect(les(s).vederlag.gjeldendeSvar).not.toBeNull();
 });
+
+it('en kopi av et svar i en annen sak kan velges som dokumentpunkt, med versjonen da brevet ble sendt', () => {
+  const s = sak(undefined, undefined, undefined, undefined, [], 1);
+  s.send('TE', PAABEROPELSE, true);
+  s.send('TE', VARSEL);
+  s.send('TE', fristkrav(10));
+  const kopi = {
+    type: 'registrert_brev',
+    korrespondansetype: 'e_post',
+    sendt: '2026-10-02',
+    beskrivelse: 'Kopi av svaret i KOE-17 om fristvarselet for gravingen.',
+    innhold: [{ avsender: 'BH', art: 'svar', spor: 'frist' }],
+    dokumentasjon: [randomUUID()],
+  };
+  const lagtTil = s.send('BH', kopi);
+  const element = (lagtTil.data.innhold as { id: string }[])[0]!.id;
+  const valg = { hjemmel: '33.4', hendelse: lagtTil.event_id, element };
+  const sendt = s.send('BH', fristsvar(s, '33.4', [valg]));
+  const da = tekst(sendt);
+  expect(da).toContain('2. oktober 2026');
+  const rettet = s.send('BH', {
+    ...kopi,
+    sendt: '2026-10-01',
+    innhold: [{ ...kopi.innhold[0], id: element }],
+    retter: lagtTil.event_id,
+    dokumentasjon: [randomUUID()],
+  });
+  les(s);
+  expect(s.avvisning('BH', fristsvar(s, '33.4', [valg]))).toMatchObject({
+    regel: 'UGYLDIG_INNSIGELSESHENVISNING',
+  });
+  const neste = s.send('BH', fristsvar(s, '33.4', [{ ...valg, hendelse: rettet.event_id }]));
+  expect(tekst(neste)).toContain('1. oktober 2026');
+  expect(tekst(neste)).not.toContain('2. oktober 2026, lagt til');
+  expect(tekst(s.journal.find((r) => r.event_id === sendt.event_id)!)).toBe(da);
+  expect(dagtall(s)).toEqual([[0, 10]]);
+});

@@ -222,6 +222,7 @@ function svar(
     spor: s.spor,
     gjelder: s.gjelder,
     ...(erstatter ? { erstatter } : {}),
+    ...(s.henvisninger?.length ? { henvisninger: s.henvisninger } : {}),
     ...(s.akseptfrist !== undefined ? { akseptfrist: s.akseptfrist } : {}),
   };
   if (s.spor === 'forhold') {
@@ -259,11 +260,10 @@ function frysSvarene(
   }
 }
 
-function frosneSvar(svarene: Data[], p: Utledning, kjerne: Kjerne): Data[] {
-  const u = p;
+function frosneSvar(svarene: Data[], u: Utledning, kjerne: Kjerne): Data[] {
   frysSvarene(
     svarene,
-    p,
+    u,
     (s) =>
       paaberopelseFor(
         {
@@ -279,12 +279,10 @@ function frosneSvar(svarene: Data[], p: Utledning, kjerne: Kjerne): Data[] {
 }
 
 /** De frosne svarene slik brevet lagrer dem (FM-02). */
-function lagreSvarene(data: Data, utkast: Svarutkast[] = []): void {
+function lagreSvarene(data: Data): void {
   if (!Array.isArray(data.svar)) return;
-  for (const [i, s] of (data.svar as Data[]).entries()) {
+  for (const s of data.svar as Data[]) {
     const spor = s.spor as Spor;
-    const valg = utkast[i]?.henvisninger;
-    if (valg?.length) s.henvisninger = valg;
     if (spor === 'forhold') continue;
     iSporet(SKRIVING, spor).foerLagring?.(s);
     delete s.utregning;
@@ -758,7 +756,7 @@ function skriv(
   // sammenfallet (GR-U7) bare finnes i det frosne svaret.
   const frist = Array.isArray(data.svar) ? akseptfristeneIBrevet(data.svar, brevetsDato) : null;
   if (frist) return { godtatt: false, feil: 'REGELBRUDD', avvisning: frist };
-  lagreSvarene(data, k.type === 'brev' || k.type === 'revisjon' ? [k.svar].flat() : []);
+  lagreSvarene(data);
   const rad = raden(data);
   let brevet: ReturnType<typeof brevtekstFor>;
   try {
@@ -771,19 +769,6 @@ function skriv(
       ? utled([...lest, lestRad], kjerne.regler).journal.at(-1)
       : lestRad;
     if (nytt?.art !== 'dokument') throw new Skrivefeil('Brevet mangler i journalen.');
-    if (
-      nytt.dokument.svar.some(
-        (s) => s.henvisninger && !kildeneTilSvaret(u, tidligereSvar(u), s, brevetsDato)
-      )
-    )
-      return {
-        godtatt: false,
-        feil: 'REGELBRUDD',
-        avvisning: avvis(
-          'UGYLDIG_INNSIGELSESHENVISNING',
-          'Velg et tidligere svar, innlegg eller dokumentpunkt fra byggherren om dette spørsmålet.'
-        ),
-      };
     const vederlagsvarsler = varslerTilBrevet(u, nytt.dokument, kjerne.regler);
     bundne = vedleggTilBrevet(nytt.dokument, u, vederlagsvarsler);
     if (bundne.length) data.dokumentasjon = bundne;
@@ -1158,9 +1143,15 @@ function brevtekstFor(
         : { vederlag: u.spor.vederlag.subsidiaer, frist: u.spor.frist.subsidiaer },
       avklartVedFrafall: u.frafalt,
       tidligereSvar: tidligere,
-      henvisninger: dokument.svar.flatMap(
-        (s) => kildeneTilSvaret(u, tidligere, s, registrertDato(dokument)) ?? []
-      ),
+      henvisninger: dokument.svar.flatMap((s) => {
+        const valg = kildeneTilSvaret(u, tidligere, s, registrertDato(dokument));
+        if (!valg)
+          throw new BrevetAvvises(
+            'UGYLDIG_INNSIGELSESHENVISNING',
+            'Velg et tidligere svar, innlegg eller dokumentpunkt fra byggherren om dette spørsmålet.'
+          );
+        return valg;
+      }),
       varseletISvaret: Object.fromEntries(
         dokument.svar.flatMap((s) =>
           Object.entries(iSporet(SKRIVING, s.spor).varseletISvaret?.(s, u, vederlagsvarsler) ?? {})

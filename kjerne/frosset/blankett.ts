@@ -6,7 +6,6 @@
  * `docs/design/prototyper/brevblankett.md`.
  */
 
-import { kravposterI, svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
 import { FEILET_VED_VARSELET, liste } from './ordlyd.ts';
 import { SAMMENDRAGET } from '../format/blanketten.ts';
 import { FORBEHOLDET } from '../format/brevet.ts';
@@ -214,7 +213,7 @@ function valgteSvar(s: Svar, b: Blankettbygger): Blankettrute[] {
           ...innledning,
           ...ledd(x.registrert ? ', lagt til ' + norskDato(x.registrert) + '.' : '.'),
         ]);
-      const { standpunkt: p, svar } = x.tidligere;
+      const { standpunkt: p, svar, poster, utenInnsigelse, varsler } = x.tidligere;
       const om =
         p.hjemmel === '33.6.1'
           ? 'kravet om antall dager'
@@ -230,27 +229,23 @@ function valgteSvar(s: Svar, b: Blankettbygger): Blankettrute[] {
             : p.hjemmel === '34.4' && mener === 'for_sent'
               ? 'totalentreprenøren varslet ikke før arbeidet startet'
               : om + ' ' + FEILET_VED_VARSELET[mener];
-      const poster =
-        svar.spor === 'vederlag' && !svaretGjelderEtVarsel(svar)
-          ? kravposterI(b.t.j.kravVedSvaret(svar))
-              .filter((post) =>
-                p.hjemmel === '34.1.2'
-                  ? !svar.standpunkter.some(
-                      (y) =>
-                        y.art === 'beloep' &&
-                        y.gjelder === post.id &&
-                        y.hvisForSent === 'gjelder_ikke'
-                    )
-                  : post.id === p.gjelder
-              )
-              .map((post) => post.betegnelse)
-          : [];
+      const datoer = [
+        ...new Set(
+          varsler.flatMap((v) => (v.sendt && v.varsel !== svar.gjelder ? [norskDato(v.sendt)] : []))
+        ),
+      ];
       return felt([
         ...innledning,
         ...ledd(
           ' om punkt ' + p.hjemmel + (poster.length ? ' for ' + liste(poster) : '') + ' (',
           b.brevetMed(svar.gjelder),
-          '). Der skrev byggherren at ' + hva + '.'
+          (datoer.length ? ', varsel av ' + liste(datoer) : '') +
+            '). Der skrev byggherren at ' +
+            hva +
+            '.' +
+            (utenInnsigelse.length
+              ? ' Byggherren hadde ingen innsigelse mot varselet for ' + liste(utenInnsigelse) + '.'
+              : '')
         ),
       ]);
     });

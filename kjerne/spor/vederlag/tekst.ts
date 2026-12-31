@@ -1,4 +1,4 @@
-import { harHattInnsigelse } from '../../utledning/innsigelser.ts';
+import { harHattInnsigelse, utenInnsigelseMotPosten } from '../../utledning/innsigelser.ts';
 /** Vederlagets brevpunkter, standpunkter og ledd (MM-U79). */
 
 import {
@@ -707,12 +707,7 @@ function hovedvarseletsDel(sammenhengen: Svarsammenhengen, utfall: Postsvar[]): 
       ),
       ...(!p.iTide && sammenhengen.krav && harHattInnsigelse(b.t.saken.tidligereSvar, '34.1.2')
         ? kravposterI(sammenhengen.krav)
-            .filter((post) =>
-              s.standpunkter.some(
-                (y) =>
-                  y.art === 'beloep' && y.gjelder === post.id && y.hvisForSent === 'gjelder_ikke'
-              )
-            )
+            .filter((post) => utenInnsigelseMotPosten(s, post))
             .map((post) =>
               felt(
                 standpunktsledd(
@@ -790,7 +785,7 @@ function vederlagsdelene(
           .sort();
       const mot = kilder(foerste);
       if (!mot.length) continue;
-      const ruter = varselruten(foerste, null, false, sammenhengen);
+      const ruter = varselruten(foerste, false, sammenhengen);
       if (
         svarene
           .slice(1)
@@ -799,7 +794,7 @@ function vederlagsdelene(
               !x ||
               x.mener !== foerste.mener ||
               JSON.stringify(kilder(x)) !== JSON.stringify(mot) ||
-              JSON.stringify(varselruten(x, null, false, sammenhengen)) !== JSON.stringify(ruter)
+              JSON.stringify(varselruten(x, false, sammenhengen)) !== JSON.stringify(ruter)
           )
       )
         continue;
@@ -1135,7 +1130,7 @@ function standpunktsruten(
     ];
   if (x.art !== 'rettidighet')
     throw new KanIkkeUttrykkes(`standpunktet ${x.art} hører ikke til svaret på vederlaget`);
-  return varselruten(x, navn, subsidiaert, sammenhengen);
+  return varselruten(x, subsidiaert, sammenhengen);
 }
 
 function oppgjoersruten(x: Oppgjoeret, navn: string): Blankettradrute {
@@ -1203,12 +1198,10 @@ function utgifteneVarseletGjelder(
 }
 
 /**
- * Standpunktet til det særskilte varselet eller varselet for en kravpost (BL-7, BL-13, LV-U109). `navn`
- * er posten, eller `null` i svaret på et varsel som står alene.
+ * Standpunktet til det særskilte varselet eller varselet for en kravpost (BL-7, BL-13, LV-U109).
  */
 function varselruten(
   x: Rettidighet,
-  _navn: string | null,
   subsidiaert: boolean,
   sammenhengen: Svarsammenhengen
 ): Blankettradrute[] {

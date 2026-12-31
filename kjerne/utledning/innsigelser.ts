@@ -3,11 +3,12 @@ import { dokumenterI, registrertDato } from '../format/leser.ts';
 import {
   erStandpunktTilVarsel,
   type Innsigelseshjemmel,
+  type Kravpost,
   type Svar,
   type Standpunkt,
   type Svarhenvisning,
 } from '../typer.ts';
-import { svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
+import { kravposterI, svaretGjelderEtVarsel } from '../spor/vederlag/format.ts';
 import type { Utledning, VarseletVedSvaret } from './typer.ts';
 
 type Rettidighet = Extract<Standpunkt, { art: 'rettidighet' }>;
@@ -20,6 +21,10 @@ export interface TidligereSvar {
   svar: Svar;
   standpunkt: Extract<Standpunkt, { art: 'rettidighet' | 'spesifisering' | 'ikke_svar' }>;
   varsler: readonly VarseletVedSvaret[];
+  /** Omfanget i den besvarte kravversjonen, også når den senere er trukket. */
+  poster: readonly string[];
+  postnavn?: string;
+  utenInnsigelse: readonly string[];
 }
 
 export function harHattInnsigelse(
@@ -41,9 +46,18 @@ export function meddeles(p: Standpunkt, svar: readonly TidligereSvar[], forSeg =
   );
 }
 
+/** VS-U146 punkt 15. Ved delvis protest etter 34.1.2 er noen poster uttrykkelig unntatt. */
+export function utenInnsigelseMotPosten(svar: Svar, post: Kravpost) {
+  return svar.standpunkter.some(
+    (y) => y.art === 'beloep' && y.gjelder === post.id && y.hvisForSent === 'gjelder_ikke'
+  );
+}
+
 export function tidligereSvar(u: Utledning): TidligereSvar[] {
   const tidligere: TidligereSvar[] = [];
+  const krav = new Map<string, readonly Kravpost[]>();
   for (const d of dokumenterI(u.journal)) {
+    for (const k of d.krav) if (k.spor === 'vederlag') krav.set(k.id, kravposterI(k));
     if (d.avsender !== 'BH' || !d.svar.length) continue;
     const iBrevet: TidligereSvar[] = [];
     for (const svar of d.svar) {
@@ -54,7 +68,22 @@ export function tidligereSvar(u: Utledning): TidligereSvar[] {
           !meddeles(p, tidligere, svar.spor === 'vederlag' && svaretGjelderEtVarsel(svar))
         )
           continue;
+        const alle = krav.get(svar.gjelder) ?? [];
+        const post = alle.find((x) => x.id === p.gjelder);
+        const hoved = p.hjemmel === '34.1.2' && !svaretGjelderEtVarsel(svar);
+        const unntatt =
+          hoved && !p.iTide ? alle.filter((x) => utenInnsigelseMotPosten(svar, x)) : [];
         iBrevet.push({
+          poster: hoved
+            ? alle.filter((x) => !unntatt.includes(x)).map((x) => x.betegnelse)
+            : post
+              ? [post.betegnelse]
+              : [],
+          ...(post && { postnavn: post.betegnelse + ' ' + post.beskrivelse }),
+          utenInnsigelse:
+            unntatt.length && harHattInnsigelse(tidligere, '34.1.2')
+              ? unntatt.map((x) => x.betegnelse)
+              : [],
           dokument: d.id,
           dato: registrertDato(d),
           svar,
@@ -118,6 +147,7 @@ export function kildeneTilSvaret(
       const punkt = d.innhold[nr];
       if (
         !punkt ||
+        (punkt.art !== 'svar' && punkt.art !== 'annet') ||
         punkt.avsender !== 'BH' ||
         (punkt.spor && punkt.spor !== svar.spor) ||
         (punkt.hjemmel && punkt.hjemmel !== hjemmel) ||
