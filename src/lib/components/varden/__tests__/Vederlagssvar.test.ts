@@ -570,7 +570,7 @@ describe('innsigelsen mot varselet for en annen kravpost (VS-U137 punkt 10 og 12
   };
   const aapneP2 = () => fireEvent.click(screen.getByRole('button', { name: /^Svar på P2/ }));
 
-  it('TK-57: P2 avgrenser A og gir opp C i «Punktene i brevet» (VS-U146 punkt 12 og 16)', async () => {
+  it('TK-57: P2 har ingen innsigelse mot A og gir opp C i «Punktene i brevet» (VS-U146 punkt 12 og 16)', async () => {
     const s = paaberopt();
     const hjemmel = '34.4';
     const [a] = varsle(s, hjemmel, 'Graving');
@@ -598,7 +598,7 @@ describe('innsigelsen mot varselet for en annen kravpost (VS-U137 punkt 10 og 12
     await radio(/^Regningsarbeid, krevd/);
 
     const panelet = screen.getByRole('region', { name: 'Punktene i brevet' });
-    expect.soft(panelet).toHaveTextContent('Innsigelsen i brev 4 gjelder ikke P2');
+    expect.soft(panelet).not.toHaveTextContent('gjelder ikke P2');
     expect.soft(panelet).toHaveTextContent('Du gir opp innsigelsen i brev 5');
     expect(omVarselet('P2').closest('li')).toHaveTextContent('Du gir opp innsigelsen.');
   });

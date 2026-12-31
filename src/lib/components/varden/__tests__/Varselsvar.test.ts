@@ -817,7 +817,7 @@ describe('svaret på et varsel lagt til mellom to krav (VS-U65, F-8 i BF-14)', (
 });
 
 describe('svarene fra forrige brev bruker ordene brevet brukte om varselet (MM-U50, VS-U65)', () => {
-  it('TK-57: kortet viser at P2 avgrenser A og gir opp C etter et nytt fritt varsel (VS-U146 punkt 12–13 og 16)', async () => {
+  it('TK-57: kortet viser at P2 har ingen innsigelse mot A og gir opp C etter et nytt fritt varsel (VS-U146 punkt 12–13 og 16)', async () => {
     const s = paaberopt();
     const hjemmel = '34.4';
     const [a] = varsle(s, hjemmel, 'Graving');
@@ -851,7 +851,7 @@ describe('svarene fra forrige brev bruker ordene brevet brukte om varselet (MM-U
 
     const kortet = screen.getByRole('region', { name: /^Svarene på kravet i brev/ });
     const p2 = within(kortet).getByText('P2').closest('li')!;
-    expect(p2).toHaveTextContent('Innsigelsen i brev 4 gjelder ikke P2');
+    expect(p2).not.toHaveTextContent('gjelder ikke P2');
     expect(p2).toHaveTextContent(/gir opp innsigelsen i brev 5 .*Sprenging/i);
   });
 

@@ -10,7 +10,6 @@ sted = [
 belegg = ["VS-U146 punkt 12", "KA-U52 punkt 9 og 10"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12: Innsigelsen er en del av svaret, og byggherren tar stilling til hvert varsel i hvert svar. En innsigelse som ikke står i det nye svaret, er frafalt."
-dekker = ["M:F3294g", "M:F3294h", "M:F3294t"]
 
 [[regel]]
 id = "UT-02"
@@ -22,7 +21,6 @@ sted = [
 belegg = ["VS-U146 punkt 12"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12: Spørsmålet stilles for hvert varsel i hvert svar, uansett hva som er likt."
-dekker = ["M:F3294i", "M:F3294j"]
 
 [[regel]]
 id = "UT-03"
@@ -34,7 +32,6 @@ sted = [
 belegg = ["VS-U146 punkt 12"]
 utfall = "faller"
 grunn = "VS-U146 punkt 8, 9 og 12: Hvert varsel gjelder én ting, og byggherren tar stilling i hvert svar. Hva fristen regnes fra, står i tabellen i vedtaket som opplysning (V1–V8)."
-dekker = ["M:F3294a", "M:F3294b", "M:F3294c", "M:F3294d"]
 
 [[regel]]
 id = "UT-04"
@@ -46,46 +43,39 @@ grunn = "VS-U146 punkt 20: Et trekk av påberopelsen avslutter saken. I den nye 
 [[regel]]
 id = "UT-05"
 regel = "Etter punkt 34.4 gjelder en innsigelse bare kravpostene svaret nevner. En kravpost svaret ikke nevner, regnes som uten innsigelse, og byggherren blir ikke spurt om den igjen."
-sted = [
-  "kjerne/utledning/innsigelser.ts:avgrensetTilAndre",
-  "kjerne/utledning/innsigelser.ts:uttalelsen",
-]
+sted = ["kjerne/utledning/innsigelser.ts:uttalelsen"]
 belegg = ["VS-U146 punkt 12 og 15", "VS-U146 V8"]
 utfall = "med videre"
 endring = "Avgrensningen sies uttrykkelig i svaret og gjelder for alle bestemmelsene: Innsigelsen gjelder alle kravpostene som bygger på varselet, når byggherren ikke sier noe annet (punkt 15). At byggherren ikke blir spurt igjen, faller (punkt 12)."
 dekning = "modellen"
 i_det_nye = "Ledd per kravpost, og Ledd.merknad for 34.4. Prøven avgrenser med poster, bare for 34.1.2 og 34.1.3."
-dekker = ["M:F3294l"]
+dekker = ["M:F3646i"]
 
 [[regel]]
 id = "UT-06"
 regel = "Etter punkt 34.3.3 gjelder innsigelsen varselet for alle kravpostene, også dem svaret ikke nevner."
-sted = [
-  "kjerne/utledning/innsigelser.ts:avgrensetTilAndre",
-  "kjerne/utledning/innsigelser.ts:gjelderHverKravpost",
-]
+sted = ["kjerne/utledning/innsigelser.ts:sagtOm"]
 belegg = ["VS-U146 punkt 15"]
 utfall = "med videre"
 endring = "Det samme gjelder for alle bestemmelsene: Innsigelsen gjelder alle kravpostene i det besvarte kravet som bygger på varselet, når byggherren ikke sier at den bare gjelder noen av dem. Den følger ikke med til kravposter i et senere krav (punkt 12)."
 dekning = "modellen"
 i_det_nye = "Ledd per kravpost, og nyttKravErUbesvart. Prøven: innsigelseneMot, ikke 34.3.3."
-dekker = ["M:F3294m"]
 
 [[regel]]
 id = "UT-07"
-regel = "Sier et senere svar «i tide» om varselet, er innsigelsen gitt opp, også for et annet varsel med den samme fristen. Den kommer ikke tilbake når totalentreprenøren trekker kravet eller sender det på nytt. For en kravpost gjelder det bare når innsigelsen sto. Måtte byggherren ta stilling, betyr «i tide» bare at innsigelsen ikke gjelder denne kravposten."
+regel = "Sier et senere svar «i tide» om varselet, er innsigelsen mot det gitt opp. Den kommer ikke tilbake når totalentreprenøren trekker kravet eller sender det på nytt. En innsigelse mot et annet varsel etter den samme bestemmelsen er ikke gitt opp."
 sted = [
   "kjerne/utledning/innsigelser.ts:erGittOpp",
   "kjerne/utledning/innsigelser.ts:uttalelsen",
 ]
-belegg = ["VS-U146 punkt 12 og 16", "VS-U137 punkt 3, 4 og 12"]
+belegg = ["VS-U146 punkt 12 og 16"]
 tester = ["kjerne/tester/trekkogsend.test.ts"]
 utfall = "med videre"
 endring = "Hvert svar sier selv hvilke innsigelser byggherren har. En innsigelse svaret ikke har med, er frafalt (VS-U146 punkt 12)."
 dekning = "delvis"
 i_det_nye = "Frafall av innsigelser: Et nytt svar uten innsigelsen virker. Brevet sier ikke frafalt, og endringsordren frafaller ikke innsigelser mot varslene."
 tema = ["svaret, varslene og innsigelsene"]
-dekker = ["M:F3294q", "M:F3294w", "M:F3294x", "M:F3294aa", "M:F3454d"]
+dekker = ["M:F3294q", "M:F3294r", "M:F3294w", "M:F3294x", "M:F3294aa", "M:F3454d", "M:F3646j"]
 
 [[regel]]
 id = "UT-08"
@@ -94,7 +84,6 @@ sted = ["kjerne/utledning/innsigelser.ts:fremsettesPaaNytt"]
 belegg = ["VS-U146 punkt 12"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12: Det siste svaret gjelder alene, og byggherren kan gjøre en innsigelse for første gang i et senere svar. Det finnes ikke noe uavklart."
-dekker = ["M:F3294r"]
 
 [[regel]]
 id = "UT-09"
@@ -179,15 +168,18 @@ dekker = ["M:F3454a", "M:F3454h", "M:F3294y", "M:F3294ac", "M:F3294u", "M:F3638f
 
 [[regel]]
 id = "UT-15"
-regel = "En innsigelse byggherren må ta stilling til, fylles ikke ut i skjemaet. En innsigelse som står, fylles ut."
-sted = ["kjerne/utledning/innsigelser.ts:tidligereInnsigelser"]
+regel = "En tidligere innsigelse fylles ikke ut i skjemaet. Byggherren velger på nytt, også når varselet er et annet enn før."
+sted = [
+  "kjerne/utledning/innsigelser.ts:tidligereInnsigelser",
+  "src/lib/components/varden/innsigelser.ts:varsleneSomVelgesPaaNytt",
+]
 belegg = ["VS-U146 punkt 12"]
 utfall = "med videre"
 endring = "Skjemaet fyller ut det forrige svaret bare når kravet, varselet og datoen er de samme (SV-21 og SV-53). Ellers må byggherren velge selv."
 dekning = "mangler"
 i_det_nye = "Skjemaene: Regelen for forhåndsutfylling finnes ikke."
 tema = ["skjemaene og hva som tilbys"]
-dekker = ["M:F3454b"]
+dekker = ["M:F3454b", "M:F3646k"]
 
 [[regel]]
 id = "UT-16"
@@ -219,7 +211,6 @@ sted = ["kjerne/utledning/innsigelser.ts:innsigelserUtenKravpost"]
 belegg = ["VS-U146 punkt 12", "VS-U137"]
 utfall = "faller"
 grunn = "VS-U146 punkt 12: En innsigelse gjelder varslene i kravet svaret gjelder. En innsigelse som ikke står i det siste svaret, er frafalt (SV-10)."
-dekker = ["M:F3294v"]
 
 [[regel]]
 id = "UT-19"

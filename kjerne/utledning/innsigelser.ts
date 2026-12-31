@@ -670,6 +670,8 @@ export interface TidligereInnsigelse extends InnsigelseFoer {
   dag: string;
   /** Brevet med varselet den ble gjort gjeldende mot i brevet `dokument`, eller `null` uten et varsel. */
   motBrevet: string | null;
+  /** Den er gjort gjeldende bare for en annen kravpost enn den i `gjelder`. */
+  annenKravpost: boolean;
   /** Kravpostene den ble gjort gjeldende for i brevet `dokument` (MM-U50). */
   gjortGjeldendeFor: string[];
 }
@@ -725,6 +727,7 @@ export function tidligereInnsigelser(
     utfall,
     dag: gjort.gitt?.dato ?? gjort.foerst.dag,
     motBrevet: motBrevet(gjort),
+    annenKravpost: gjort.post !== null && gjort.post !== v.post,
     gjortGjeldendeFor: p.varsleneVedSvaret[gjort.foerst.s.id].flatMap((x) =>
       x.post !== null &&
       sammeVarsel(x, gjort) &&
@@ -745,10 +748,11 @@ export function tidligereInnsigelser(
       (x) =>
         erInnsigelse(x) &&
         x.hjemmel === hjemmel &&
-        !iBruk.includes(x) &&
         // VS-U164. Et samlet svar uten innsigelse mot varselet gir den også opp for en kravpost som er trukket.
         !(post === null && varslene.some((y) => y.sagt && sammeVarsel(x, y))) &&
-        ((post !== null && x.post === post) || !iBruk.some((y) => sammeInnsigelse(x, y)))
+        ((post !== null && x.post === post && !iBruk.includes(x)) ||
+          varslene.some((y) => !y.sagt && sammeVarsel(x, y)) ||
+          !iBruk.some((y) => sammeInnsigelse(x, y)))
     );
     // Den samme innsigelsen for flere kravposter vises én gang, helst for den samme kravposten. Etter punkt 33.6.1 er
     // hver kravversjon et nytt varsel, og den første innsigelsen er den brevet viser til (VS-U171).

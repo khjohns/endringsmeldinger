@@ -168,20 +168,25 @@ export const SKJEMA = haerdet({
       : { foer: `${du} ${varselet} for`, kravposter, etter: '.' };
   },
   /** Hvorfor innsigelsen ikke er fylt ut. */
-  innsigelsenGjaldt: ({ utfall, hjemmel, annetVarsel, kravpost }: Innsigelsesvisning) => {
-    if (utfall === 'vises')
-      return `Innsigelsen gjelder ikke ${kravpost ?? (hjemmel === '33.6.1' ? 'dette kravet' : hjemmel === '33.6.2' ? 'dette svaret' : 'dette varselet')}.`;
-    if (utfall === 'staar' || !annetVarsel) return '';
-    return `Innsigelsen gjaldt et ${hjemmel === '33.6.1' ? 'tidligere krav' : 'annet varsel'}.`;
+  innsigelsenGjaldt: ({
+    utfall,
+    hjemmel,
+    annetVarsel,
+    kravpost,
+    annenKravpost,
+  }: Innsigelsesvisning) => {
+    if (utfall === 'staar') return '';
+    if (hjemmel === '33.6.1') return 'Innsigelsen gjaldt et tidligere krav.';
+    return annetVarsel && !annenKravpost
+      ? 'Innsigelsen gjaldt et annet varsel.'
+      : `Innsigelsen gjelder ikke ${kravpost ?? 'dette varselet'}.`;
   },
   girOppInnsigelsen: 'Du gir opp innsigelsen.',
-  uavklart: {
-    /** Svaret i et tidligere brev, når byggherren svarer på nytt. */
-    gjaldtIkke: (b: Brevref, post: string) =>
-      `Du har svart i ${brevref(b)} at innsigelsen ikke gjelder ${post}.`,
-  },
   // VS-U77 punkt 8 og 30: «i tide» står mot senere kravversjoner.
   varseletITideFoer: (b: Brevref) => `Du hadde ingen innsigelse mot varselet i ${brevref(b)}.`,
+  /** Når det samme brevet har en innsigelse mot varselet for en annen kravpost. */
+  ingenInnsigelseFor: (post: string, b: Brevref) =>
+    `Du hadde ingen innsigelse for ${post} i ${brevref(b)}.`,
   justeringSpoersmaal: 'Justeringen av enhetsprisene (punkt 34.3.2)',
   // Spørsmålet i et punkt med egen overskrift, i svaret på varselet som står alene.
   justeringSpoersmaalKort: 'Godtar du justeringen av enhetsprisene?',

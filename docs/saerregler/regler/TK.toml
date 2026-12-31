@@ -672,11 +672,8 @@ dekker = ["M:F133", "M:F2409c", "M:F3646c", "M:F3646f"]
 
 [[regel]]
 id = "TK-56"
-regel = "For en innsigelse som gjelder en annen kravpost, må byggherren ta stilling til om den også gjelder denne, og brevet sier når den ikke gjør det. Det regnes ikke som at innsigelsen er frafalt."
-sted = [
-  "kjerne/frosset/brevdeler.ts:gjelderAnnenKravpost",
-  "src/lib/components/varden/kommandoer.ts",
-]
+regel = "For et varsel byggherren har en innsigelse mot for en annen kravpost, svarer de for denne kravposten også. Har de ingen innsigelse for den, sier brevet ikke noe om det (VS-U146 punkt 16)."
+sted = ["src/lib/components/varden/kommandoer.ts"]
 belegg = ["VS-U146 punkt 15"]
 utfall = "med videre"
 endring = "Innsigelsen gjelder alle kravpostene som bygger på varselet, når byggherren ikke sier at den bare gjelder noen av dem. Avgrensningen står i den nye innsigelsen, ikke som en gammel innsigelse som ikke gjelder (R:BR-15)."

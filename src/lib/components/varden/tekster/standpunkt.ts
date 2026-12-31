@@ -88,7 +88,7 @@ export interface Leselinje {
 
 /**
  * VS-U146 punkt 12–15. Selv med innsigelse mot ett varsel kan svaret frafalle en annen
- * innsigelse eller si at den ikke gjelder posten. Panelet og leselinjene viser det samme.
+ * innsigelse. Panelet og leselinjene viser det samme.
  */
 export function virkningenAvITide(
   ved: readonly Innsigelsesvisning[],
@@ -96,14 +96,17 @@ export function virkningenAvITide(
   navn?: string
 ): string | null {
   const tekst = ved.flatMap((x) => {
-    if (!x.iTideBetyr || (x.iTideBetyr === 'gjelder_ikke' && !post)) return [];
+    if (x.utfall !== 'staar') return [];
     const varsler = post?.varsler?.filter((v) => v.hjemmel === x.hjemmel);
     const om =
       varsler && varsler.length > 1 ? varsler.find((v) => v.id === x.varsel)?.gjelder : null;
-    const linje =
-      x.iTideBetyr === 'gjelder_ikke' && post
-        ? gjelderIkkeTekst(x.brev, post.betegnelse)
-        : oppgivelsestekst(x.hjemmel, x.omtale?.brev ?? x.brev, true, navn, x.omtale?.mener);
+    const linje = oppgivelsestekst(
+      x.hjemmel,
+      x.omtale?.brev ?? x.brev,
+      true,
+      navn,
+      x.omtale?.mener
+    );
     return [om ? `${linje} (varselet om «${om}»)` : linje];
   });
   return tekst.join('. ') || null;
@@ -137,7 +140,7 @@ function leselinjeneIPosten(
   // Vilkåret står én gang for standpunkter med samme vilkår (#2182), med innsigelsene som rammer
   // kravposten (`standpunkteneMedVilkaar`). Bare et vilkår etter et annet for posten sier «heller ikke»
   // (#2280).
-  const oppgir = ved.find((x) => x.iTideBetyr === 'gir_opp');
+  const oppgir = ved.find((x) => x.utfall === 'staar');
   let forrige: Innsigelsen[] | undefined;
   let vist = false;
   return linjer.flatMap((l) => {
@@ -151,9 +154,7 @@ function leselinjeneIPosten(
     );
     if (!kort) return [];
     const t =
-      s.art === 'rettidighet' &&
-      s.hjemmel !== '34.1.3' &&
-      (!s.iTide || ved.length > 1 || ved[0]?.iTideBetyr === 'gjelder_ikke')
+      s.art === 'rettidighet' && s.hjemmel !== '34.1.3' && (!s.iTide || ved.length > 1)
         ? medInnsigelsene(kort, s, ved, post, post.betegnelse)
         : kort;
     const nytt = l.vilkaar !== forrige;
@@ -348,13 +349,5 @@ export const oppgivelsestekst = haerdet(
     mener?: MenerOmVarselet
   ) =>
     `${du ? 'Du' : stor(PARTEN.BH)} gir opp innsigelsen i ${brevref(brev)} om at ${innsigelsesordene(hjemmel, { post, mener, henvisning: !du || hjemmel !== '34.4' || (!!mener && mener !== 'for_sent') })}`
-);
-/** Det en innsigelse gjelder eller ikke gjelder: `post`, eller et annet varsel enn før. */
-export const postenEllerVarselet = (post: string, annetVarsel: boolean): string =>
-  annetVarsel ? `varselet ${post} viser til nå` : post;
-
-/** VS-U146 punkt 12. Innsigelsen i `brev` gjelder en annen post med samme varsel. */
-const gjelderIkkeTekst = haerdet(
-  (brev: Brevref, post: string) => `Innsigelsen i ${brevref(brev)} gjelder ikke ${post}`
 );
 export const standpunkttekst = haerdet(standpunkttekstMedVanligeMellomrom);

@@ -652,7 +652,7 @@ describe('forløp C, E og F i #3294', () => {
       f.gir({ P1: { staar: brev }, P2: { staar: brev }, P3: IKKE });
       expect(
         tidligereInnsigelser(f.s.u(), 'vederlag').map((x) => x.gjortGjeldendeFor.map(f.navnet))
-      ).toEqual([['P1'], ['P1']]);
+      ).toEqual([['P1'], ['P1'], ['P1']]);
     }
   );
 });
@@ -669,14 +669,14 @@ describe('innsigelsen ved hvert varsel i svarskjemaet, for alle bestemmelsene (#
   });
 
   it.each(['34.3.3', '34.4'] as const)(
-    '§ %s: den står for P1, og vises ikke én gang til for P2 med det samme varselet eller for P3 med et annet',
+    '§ %s: den står for P1, vises for den nye kravposten P2 med det samme varselet, og vises ikke for P3 med et annet',
     (hjemmel) => {
       const f = forloep(hjemmel);
       const utfall = () => vist(f.s, hjemmel).map((x) => x.utfall);
       f.krav(med('P1'));
       f.svar({ P1: 'for sent' });
       f.krav(med('P1', 'P2'));
-      expect(utfall()).toEqual(['staar']);
+      expect(utfall()).toEqual(['staar', 'vises']);
       f.krav({ P1: 'varselet', P3: 'annet varsel' });
       expect(utfall()).toEqual(['staar']);
     }

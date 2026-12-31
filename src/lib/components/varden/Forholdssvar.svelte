@@ -23,7 +23,7 @@
   import { harTekst } from '#lib/kjernesak/brevtekst.ts';
   import { foelgVarselspoersmaalet, somNyttSvar } from './kommandoer';
   import { innsigelseneISkjemaet, innsigelsespoersmaalet } from './innsigelser';
-  import { innsigelsenSomHindrer } from '#lib/kjernesak/innsigelser.ts';
+  import { harInnsigelseEtter322, innsigelsenVedSpoersmaalet } from '#lib/kjernesak/innsigelser.ts';
   import type { Svarutkast } from '#kjerne/kommandoer/kommando.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Datorader, { type Datorad } from './Datorader.svelte';
@@ -159,7 +159,7 @@
   const varseletStilt = $derived(stilt(skjemaet, 'grunnlag_varslet_i_tide'));
   // VS-U146 punkt 12: et svar uten innsigelsen frafaller den, også der svaret om varselet er valgfritt.
   const frafalles = $derived.by(() => {
-    const x = innsigelsenSomHindrer(motVarselet);
+    const x = harInnsigelseEtter322(u, krav.id) && innsigelsenVedSpoersmaalet(motVarselet);
     return x && (omVarselet === 'ingen' || (omVarselet === null && !f.varslingsplikt)) ? x : null;
   });
   const frafallslinjen = $derived(frafalles && FORHOLDSSVAR.linjeFrafalles(frafalles.brev));

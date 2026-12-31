@@ -316,8 +316,8 @@ describe('svar på hvert fristvarsel for seg (VS-U146 nr. 12, 14 og 16, VS-U163 
       expect(
         varsleneForFristkravet(s.u(), s.u().spor.frist.gjeldendeKrav!).map((x) => x.id)
       ).toEqual([varsel, andre]);
-      const varselet = { 'første': 'brev 2 av 3. oktober 2026', andre: 'brev 3 av 4. oktober 2026' };
-      const foersteDato = `Byggherren gjorde først gjeldende i ${brev4} at varselet i ${varselet[mot as 'første' | 'andre']} kom for sent.`;
+      const varselet = mot === 'andre' ? 'brev 3 av 4. oktober 2026' : 'brev 2 av 3. oktober 2026';
+      const foersteDato = `Byggherren gjorde først gjeldende i ${brev4} at varselet i ${varselet} kom for sent.`;
       s.send('BH', svarPaaKravet(s, false));
       expect(brevet(s)).toContain(foersteDato);
       expect
@@ -335,7 +335,7 @@ describe('svar på hvert fristvarsel for seg (VS-U146 nr. 12, 14 og 16, VS-U163 
       expect(s.u().forstaatt).toBe(true);
       expect(brevet(s)).toContain(
         iTide
-          ? `gir opp innsigelsen i ${brev4} og gjør ikke gjeldende at varselet i ${varselet[mot as 'første' | 'andre']} kom for sent.`
+          ? `gir opp innsigelsen i ${brev4} og gjør ikke gjeldende at varselet i ${varselet} kom for sent.`
           : foersteDato
       );
     }

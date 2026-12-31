@@ -9,7 +9,11 @@ import { innsigelseneVedVarslene } from '#kjerne/utledning/visning.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { betegnelsenPaa, navnetIBrevet } from './vederlagskrav.ts';
 
-export { endredeVarselstandpunkter, utenforInnsigelsen } from '#kjerne/utledning/visning.ts';
+export {
+  endredeVarselstandpunkter,
+  harInnsigelseEtter322,
+  utenforInnsigelsen,
+} from '#kjerne/utledning/visning.ts';
 
 export interface TidligereInnsigelse {
   varsel: string;
@@ -19,7 +23,6 @@ export interface TidligereInnsigelse {
   /** Betegnelsen når den gjelder for en kravpost. */
   kravpost: string | null;
   utfall: InnsigelsenIKjernen['utfall'];
-  iTideBetyr: InnsigelsenIKjernen['iTideBetyr'];
   /** Brevet med varselet kravet eller kravposten viser til nå, når det er et annet enn det innsigelsen gjelder. */
   annetVarsel: string | null;
   dokument: string;
@@ -27,6 +30,8 @@ export interface TidligereInnsigelse {
   motBrevet: string | null;
   /** Dagen brevet ble sendt. */
   sendt: string;
+  /** Den er gjort gjeldende bare for andre kravposter enn den i `gjelder`. */
+  annenKravpost: boolean;
   /** Navnet på kravpostene den er gjort gjeldende for. */
   kravposter: string[];
   omtale?: InnsigelsenIKjernen['omtale'];
@@ -45,11 +50,11 @@ export const tidligereInnsigelser = (
       hjemmel,
       omtale,
       utfall,
-      iTideBetyr,
       dokument,
       dag,
       gjortGjeldendeFor,
       annetVarsel,
+      annenKravpost,
       motBrevet,
     }) => ({
       gjelder,
@@ -58,8 +63,8 @@ export const tidligereInnsigelser = (
       hjemmel,
       omtale,
       utfall,
-      iTideBetyr,
       annetVarsel,
+      annenKravpost,
       dokument,
       motBrevet,
       sendt: dag,
@@ -67,7 +72,7 @@ export const tidligereInnsigelser = (
     })
   );
 
-/** Innsigelsen som står, eller som byggherren må ta stilling til. */
-export const innsigelsenSomHindrer = <T extends TidligereInnsigelse>(
+/** Innsigelsen spørsmålet om varselet vises med: den som står, ellers den første som gjaldt noe annet. */
+export const innsigelsenVedSpoersmaalet = <T extends TidligereInnsigelse>(
   innsigelsene: readonly T[]
-): T | undefined => innsigelsene.find((x) => x.utfall !== 'vises');
+): T | undefined => innsigelsene.find((x) => x.utfall === 'staar') ?? innsigelsene[0];

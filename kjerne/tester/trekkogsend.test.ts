@@ -132,9 +132,9 @@ describe.each(HJEMLER)('innsigelsen mot varselet etter § %s', (hjemmel) => {
       const [p1, p2] = idene(s).map((id) => ({ id, varsel }));
       s.send('TE', TREKKET);
       s.send('TE', kravet(hjemmel, [p1, { varsel }]));
-      expect(utfallene(s)).toEqual([{ staar: brev }, null]);
+      expect(utfallene(s)).toEqual([{ staar: brev }, { vises: brev }]);
       s.send('TE', kravet(hjemmel, [{ id: idene(s)[0], varsel }, { id: idene(s)[1], varsel }, p2]));
-      expect(utfallene(s)).toEqual([{ staar: brev }, null, null]);
+      expect(utfallene(s)).toEqual([{ staar: brev }, { vises: brev }, null]);
     });
 
     it('svarer byggherren nei for den eneste kravposten, er innsigelsen fra varselet gitt opp også for en ny (VS-U146 punkt 12, IV-79)', () => {
@@ -241,8 +241,7 @@ it('et svar om et annet varsel og en annen bestemmelse frafaller ikke innsigelse
   s.send('TE', kravet('34.4', [{ varsel: annet }]));
   s.send('BH', svaretPaaKravet(s, ['for sent']));
   s.send('TE', kravet('34.3.3', [{ id: idene(s)[0], varsel }, p1]));
-  // Innsigelsen står mot P1, og skjemaet viser den der.
-  expect(utfallene(s)).toEqual([null, { staar: brev }]);
+  expect(utfallene(s)).toEqual([{ vises: brev }, { staar: brev }]);
 });
 
 it('IV-42: «i tide» etter § 34.3.3 følger P2 når den tas med igjen (VS-U146 punkt 12)', () => {

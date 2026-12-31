@@ -306,6 +306,7 @@ export const vederlagssvaretIBrevet = (u: Utledning, dokument: string): Svar | u
  * `svaretGjelder`, eller det gjeldende kravet.
  */
 export {
+  harInnsigelseEtter322,
   tidligereInnsigelser as innsigelseneVedVarslene,
   utenforInnsigelsen,
 } from './innsigelser.ts';

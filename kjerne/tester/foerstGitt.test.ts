@@ -286,8 +286,10 @@ it.each(['A', 'C'])(
       /jf\. innsigelsen i brev 4 av 5\. oktober 2026\. Innsigelsen gjelder varselet om «Graving»/
     );
     expect(brev.match(/gir opp innsigelsen/g)).toHaveLength(1);
-    // Innsigelsen mot A står for P1, og skjemaet viser den der.
-    expect(tidligere.map((x) => [x.dokument, x.utfall])).toEqual([[motC.event_id, 'staar']]);
+    expect(tidligere.map((x) => [x.dokument, x.utfall])).toEqual([
+      [motA.event_id, 'vises'],
+      [motC.event_id, 'staar'],
+    ]);
     const nytt = svarVederlag(s, { ...motRegningsarbeidet, P2: motRegningsarbeidet.P1 });
     kontroller(
       s,

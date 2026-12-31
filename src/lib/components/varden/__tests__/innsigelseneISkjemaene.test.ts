@@ -115,20 +115,16 @@ const TITTELEN: Partial<Record<Innsigelseshjemmel, string>> = {
   '34.4': 'Varselet før regningsarbeidet settes i gang (punkt 34.4). ',
 };
 const ETTER = (hjemmel: Innsigelseshjemmel, utfall: string) => {
-  const kravet = hjemmel === '33.6.1';
   if (utfall === 'staar') return '';
   // Varselet etter punkt 34.1.3 hører til en kravpost (OV-U152).
-  if (utfall === 'vises' && (hjemmel === '34.1.3' || erKravpostvarselhjemmel(hjemmel)))
+  if (hjemmel === '34.1.3' || erKravpostvarselhjemmel(hjemmel))
     return ' Innsigelsen gjelder ikke P2.';
-  if (utfall === 'vises')
-    return ` Innsigelsen gjelder ikke dette ${kravet ? 'kravet' : 'varselet'}.`;
-  if (erKravpostvarselhjemmel(hjemmel)) return '';
-  return ` Innsigelsen gjaldt et ${kravet ? 'tidligere krav' : 'annet varsel'}.`;
+  return ` Innsigelsen gjaldt et ${hjemmel === '33.6.1' ? 'tidligere krav' : 'annet varsel'}.`;
 };
 
 describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
   it.each(tilfellene())(
-    '§ $hjemmel, $utfall: skjemaet viser brevet, datoen og hva innsigelsen gjaldt, én gang',
+    '§ $hjemmel, $tilfelle: skjemaet viser brevet, datoen og hva innsigelsen gjaldt, én gang',
     async ({ hjemmel, utfall, saken }) => {
       const f = saken();
       const u = await svarskjemaet(f, hjemmel);
@@ -189,8 +185,8 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
       }
     );
 
-    it.each(tilfellene().filter((x) => x.utfall === 'ta_stilling'))(
-      '§ $hjemmel: ingenting er valgt når byggherren må ta stilling',
+    it.each(tilfellene().filter((x) => x.utfall === 'vises'))(
+      '§ $hjemmel, $tilfelle: ingenting er valgt når innsigelsen gjaldt noe annet',
       async ({ hjemmel, saken }) => {
         await svarskjemaet(saken(), hjemmel, fylt);
         const valgene = within(spoersmaalet()!).getAllByRole('radio');
@@ -200,28 +196,20 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
     );
   });
 
-  // Et «i tide» gir opp innsigelsen byggherren må ta stilling til, men for en kravpost er det et nei (punkt 12).
-  it.each(
-    tilfellene().filter(
-      (x) => x.utfall !== 'staar' && !(x.hjemmel === '34.4' && x.utfall === 'vises')
-    )
-  )(
-    '§ $hjemmel, $utfall: skjemaet sier om «i tide» gir opp innsigelsen',
-    async ({ hjemmel, utfall, saken }) => {
+  // VS-U146 punkt 12 og VS-U171: Innsigelsen mot et annet varsel eller for en annen kravpost er ikke gitt opp.
+  it.each(tilfellene().filter((x) => x.utfall === 'vises'))(
+    '§ $hjemmel, $tilfelle: skjemaet sier hva innsigelsen gjaldt, og «i tide» gir den ikke opp',
+    async ({ hjemmel, tilfelle, saken }) => {
       await svarskjemaet(saken(), hjemmel);
       await svarerPaaResten(hjemmel);
-      // VS-U146 punkt 11–13: Etter trekket er det nye kravet et annet varsel etter punkt 34.1.2.
-      const girOpp =
-        utfall === 'ta_stilling' && hjemmel !== '34.1.2' && !erKravpostvarselhjemmel(hjemmel);
-      if (hjemmel === '34.1.2' && utfall === 'ta_stilling')
-        expect(tekst(innsigelsene()[0]!)).toContain('Innsigelsen gjaldt et annet varsel.');
+      expect(tekst(innsigelsene()[0]!), tilfelle).toContain(ETTER(hjemmel, 'vises'));
       await fireEvent.click(
         within(spoersmaalet()!).getByRole('radio', {
           name: harFireVarselsvar(hjemmel) ? 'Ingen innsigelse' : 'Ja',
         })
       );
-      expect(!!screen.queryByText(/^Du gir opp innsigelsen\./)).toBe(girOpp);
-      expect(punktene().includes('Du gir opp innsigelsen i brev')).toBe(girOpp);
+      expect(screen.queryByText(/^Du gir opp innsigelsen\./)).toBeNull();
+      expect(punktene()).not.toContain('Du gir opp innsigelsen i brev');
     }
   );
 
@@ -268,7 +256,7 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
       'totalentreprenøren ikke varslet før arbeidet med P1 Arbeid 1 ble igangsatt.',
     ],
   ] as const)(
-    '§ %s, kravet har bare %s: innsigelsen for P2 vises sammen med den byggherren svarer på, med brevet varselet står i (VS-U137 punkt 5)',
+    '§ %s, kravet har bare %s: innsigelsen for P2 vises sammen med den for P1, med brevet varselet står i (VS-U146 punkt 13)',
     async (hjemmel, post, forP2, denAndre) => {
       const f = forloep(hjemmel);
       f.krav({ P1: 'varselet', P2: 'annet varsel' });
@@ -279,14 +267,17 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
       const linjene = [...innsigelsene()[0]!.querySelectorAll('p')].map(tekst);
       expect(linjene).toHaveLength(2);
       const du = `Du har gjort gjeldende i brev ${brevet(u, dokument)!.nummer} av ${Number(dag.slice(8))}. oktober 2026 at`;
-      expect(linjene).toEqual([
-        `${TITTELEN[hjemmel]}${du} ${forP2}. Innsigelsen gjelder ikke ${post}.`,
-        `${du} ${denAndre}`,
-      ]);
+      const ikke = `Innsigelsen gjelder ikke ${post}.`;
+      // Innsigelsen som står for kravposten, kommer sist.
+      const ventet =
+        post === 'P1'
+          ? [`${du} ${forP2}. ${ikke}`, `${du} ${denAndre}`]
+          : [`${du} ${denAndre} ${ikke}`, `${du} ${forP2}. ${ikke}`];
+      expect(linjene).toEqual([`${TITTELEN[hjemmel]}${ventet[0]}`, ventet[1]]);
     }
   );
 
-  it('§ 34.3.3: innsigelsen for den forrige kravposten og den nye nevner brevet hver sitt varsel står i (VS-U137 punkt 6)', async () => {
+  it('§ 34.3.3: innsigelsen for den forrige kravposten og den nye nevner brevet hver sitt varsel står i (VS-U146 punkt 13)', async () => {
     const f = forloep('34.3.3');
     f.krav({ P1: 'varselet' });
     const dokument = f.svar({ P1: 'for sent' });

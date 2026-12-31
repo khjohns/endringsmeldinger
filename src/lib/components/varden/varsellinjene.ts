@@ -14,11 +14,6 @@ import {
   varsleneEtterDato,
   varsleneIVederlaget,
 } from '#lib/kjernesak/kontekst.svelte.ts';
-import {
-  innsigelsenGjelderIkke,
-  innsigelserUtenKravpost,
-  type Aarsaken,
-} from '#lib/kjernesak/vederlagskrav.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import {
   sendteFristvarsler,
@@ -26,7 +21,7 @@ import {
   punktnavnForFristvarsel,
 } from '#lib/kjernesak/kravene.ts';
 import { brevetMedDatoen, oppgitteDatoer, type Brevet, type OppgittDato } from './lesing';
-import { VARSLENE, oppramset, postenEllerVarselet } from './tekster';
+import { VARSLENE } from './tekster';
 
 /** Varselet etter punkt 32.2 kan også stå i et dokument (VS-U146 punkt 10). */
 export type Varselkilde = VarseletErGitt | 'dokument';
@@ -77,83 +72,6 @@ function linjene(varslene: readonly Varselet[], alle: readonly Brevet[]): Varsel
 }
 
 /** Årsaken for én kravpost, med betegnelsen når innsigelsen gjaldt flere. */
-export interface Aarsakslinje {
-  art: Aarsaken['art'];
-  post: string | null;
-  brev: Brevet;
-}
-
-/**
- * Linja for en innsigelse som ikke står mot noen kravpost (VS-U137 punkt 5), eller som byggherren må ta stilling
- * til om også gjelder en annen kravpost (VS-U137 punkt 10).
- */
-export interface Innsigelseslinje {
-  noekkel: string;
-  naar: string;
-  hjemmel: '34.3.3' | '34.4';
-  /** Navnet på kravpostene den gjaldt da den ble fremsatt. Tom når den bare gjaldt varselet. */
-  kravposter: string[];
-  /** Hvorfor den ikke står mot noen kravpost, med brevet det følger av. */
-  aarsaker: Aarsakslinje[];
-  /** Kravpostene, eller varslene de viser til nå, byggherren ikke har tatt stilling til innsigelsen for. */
-  uavklartFor: string | null;
-  /** Arbeidet varselet gjelder. */
-  arbeid: string | null;
-  brev: Brevet;
-}
-
-/** Det svaret i brevet `dokument` sa at innsigelsen ikke gjelder for kravposten, ellers `null`. */
-export function innsigelsenGjaldtIkke(
-  u: Utledning,
-  dokument: string,
-  post: { id: string; betegnelse: string }
-): string | null {
-  const x = innsigelsenGjelderIkke(u, dokument).get(post.id);
-  return x ? post.betegnelse : null;
-}
-
-/** Linjene for innsigelsene fra `innsigelserUtenKravpost`. */
-export function innsigelseslinjene(u: Utledning, alle: readonly Brevet[]): Innsigelseslinje[] {
-  const varslene = varsleneIVederlaget(u);
-  const kravet = alle.find((b) => b.id === u.spor.vederlag.gjeldendeKrav?.dokument);
-  return innsigelserUtenKravpost(u).flatMap((i) => {
-    const { hjemmel, varsel, dokument, kravposter, gittOppFor, uavklartFor } = i;
-    const brev = alle.find((b) => b.id === dokument);
-    if (!brev) return [];
-    const aarsaker = kravposter.flatMap(({ betegnelse, aarsak }): Aarsakslinje[] => {
-      const b = aarsak && alle.find((x) => x.id === aarsak.dokument);
-      return b
-        ? [{ art: aarsak.art, post: kravposter.length > 1 ? betegnelse : null, brev: b }]
-        : [];
-    });
-    if (!kravposter.length && kravet && !gittOppFor.length)
-      aarsaker.push({ art: 'ingen_kravpost', post: null, brev: kravet });
-    if (!kravposter.length) {
-      const brevene = [...Map.groupBy(gittOppFor, (p) => p.dokument)];
-      for (const [nr, [id, poster]] of brevene.entries()) {
-        const b = alle.find((x) => x.id === id);
-        const post = oppramset(poster.map((p) => p.betegnelse));
-        const art = nr < brevene.length - 1 ? 'gitt_opp_i_flere_brev' : 'gitt_opp';
-        if (b) aarsaker.push({ art, post, brev: b });
-      }
-    }
-    return [
-      {
-        noekkel: `innsigelse:${hjemmel}:${varsel}:${dokument}`,
-        naar: brev.sendt ?? brev.registrert,
-        hjemmel,
-        kravposter: kravposter.map((p) => p.navn),
-        aarsaker,
-        uavklartFor: uavklartFor.length
-          ? oppramset(uavklartFor.map((p) => postenEllerVarselet(p.post, p.annetVarsel)))
-          : null,
-        arbeid: varslene.find((v) => v.id === varsel && v.hjemmel === hjemmel)?.arbeid ?? null,
-        brev,
-      },
-    ];
-  });
-}
-
 /** U-3: varslene om vederlagsjustering, også de gitt i et krav (`varsleneIVederlaget`). */
 export const varsellinjeneIVederlaget = (u: Utledning, alle: readonly Brevet[]) =>
   linjene(varsleneIVederlaget(u), alle);

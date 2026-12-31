@@ -187,12 +187,11 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     });
   });
 
-  it('svaret «Ingen innsigelse» sier i brevet at innsigelsen ikke gjelder P2, og ikke at den er gitt opp (VS-U146 punkt 12 og 15)', async () => {
+  it('med svaret «Ingen innsigelse» sier ikke brevet noe om innsigelsen for P2 (VS-U146 punkt 15 og 16)', async () => {
     const { s } = medNyKravpost(hjemmel);
     const { sendt } = await svarskjemaet(s, hjemmel);
     await svarPaaVarselet(hjemmel, INGEN);
-    expect(punktene()).toContain('Innsigelsen i brev 4 gjelder ikke P2');
-    expect(punktene()).not.toMatch(/gir opp|kom i tide/);
+    expect(punktene()).not.toMatch(/gjelder ikke P2|gir opp|kom i tide/);
     await seBrevet();
     expect(sendt).toHaveLength(1);
     expect(sendt[0]!.kommando).toMatchObject({
@@ -202,23 +201,24 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     });
     s.send('BH', sendt[0]!.kommando as Parameters<Sak['send']>[1]);
     expect(s.u().forstaatt).toBe(true);
-    expect(brevteksten(s)).toMatch(/Byggherrens innsigelse i .* gjelder ikke P2/);
+    const brevet = brevteksten(s);
+    expect(brevet).toMatch(/jf\. innsigelsen i brev 4/);
+    expect(brevet.slice(brevet.lastIndexOf('P2'))).not.toMatch(/varselet|innsigelse/);
   });
 
   it.each(['TE', 'BH'] as const)(
-    'etter «Ingen innsigelse» for P2 sier siden for vederlaget at innsigelsen ikke gjelder P2, og ikke at den er gitt opp, for %s',
+    'etter «Ingen innsigelse» for P2 viser siden for vederlaget innsigelsen for P1, og ikke at den er gitt opp for P2, for %s',
     async (part) => {
       const { s, svarer } = medNyKravpost(hjemmel);
       svarer('for sent', 'i tide');
       render(Vardensak, { kjernesak: await kjernesaken(s, part), spor: 'vederlag' });
-      await vi.waitFor(() =>
-        expect(document.body).toHaveTextContent(/Byggherrens innsigelse i .* gjelder ikke P2\./)
-      );
+      await vi.waitFor(() => expect(document.body).toHaveTextContent(/jf\. innsigelsen i brev 4/));
+      expect(document.body).not.toHaveTextContent('gjelder ikke P2');
       expect(document.body).not.toHaveTextContent(/gir opp innsigelsen/i);
     }
   );
 
-  it('i neste svar spør skjemaet på nytt om varselet for P2, og sier at innsigelsen ikke gjaldt P2 (VS-U146 punkt 12, MM-U50)', async () => {
+  it('i neste svar spør skjemaet på nytt om varselet for P2, og sier at brevet ikke hadde innsigelsen for P2 (VS-U146 punkt 12, MM-U50)', async () => {
     const { s, svarer, krav } = medNyKravpost(hjemmel);
     svarer('for sent', 'i tide');
     krav(0);
@@ -226,9 +226,7 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     expect(valgte(hjemmel)).toEqual([]);
     expect(document.body).not.toHaveTextContent('Du hadde ingen innsigelse mot varselet i brev 6.');
     if (hjemmel === '34.3.3')
-      expect(
-        screen.getByText('Du har svart i brev 6 at innsigelsen ikke gjelder P2.')
-      ).toBeInTheDocument();
+      expect(screen.getByText('Du hadde ingen innsigelse for P2 i brev 6.')).toBeInTheDocument();
   });
 
   it('et nytt svar på det samme kravet må si på nytt om byggherren har en innsigelse mot varselet for P1 og P2 (VS-U146 punkt 12)', async () => {
@@ -243,7 +241,7 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     expect(valgte(hjemmel)).toEqual([]);
     if (hjemmel === '34.3.3')
       expect(spoersmaalet(hjemmel)).toHaveAccessibleDescription(
-        expect.stringContaining('Du har svart i brev 6 at innsigelsen ikke gjelder P2.')
+        expect.stringContaining('Du hadde ingen innsigelse for P2 i brev 6.')
       );
     await seBrevet();
     expect(screen.queryByRole('region', { name: 'Sending' })).toBeNull();
@@ -267,7 +265,7 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     expect(document.body).not.toHaveTextContent('ikke tatt stilling');
   });
 
-  it('etter «Ingen innsigelse» for P2 sier svarene fra forrige brev det samme når byggherren svarer på et nytt varsel (MM-U50)', async () => {
+  it('etter «Ingen innsigelse» for P2 sier ikke svarene fra forrige brev at innsigelsen er gitt opp for P2 (MM-U50)', async () => {
     const { s, svarer } = medNyKravpost(hjemmel);
     svarer('for sent', 'i tide');
     s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel, arbeid: 'Pumping' }] });
@@ -283,55 +281,7 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
       onforkast: () => {},
     });
     const svarene = tekst(screen.getByRole('region', { name: /^Svarene på kravet i brev/ }));
-    expect(svarene).toContain('Innsigelsen i brev 4 gjelder ikke P2');
-    expect(svarene).not.toMatch(/Gir opp|i tide/);
-  });
-
-  describe('linja i «Varsler og datoer»', () => {
-    const linja = (s: Sak) => {
-      const u = s.u();
-      const { container } = render(VarslerOgDatoer, { u, alle: brevene(u), spor: 'vederlag' });
-      return [...container.querySelectorAll('li')]
-        .map(tekst)
-        .filter((x) => x.includes('gjorde gjeldende'));
-    };
-
-    it('sier at byggherren ikke har tatt stilling for P2, til byggherren svarer', () => {
-      const { s, svarer } = medNyKravpost(hjemmel);
-      expect(linja(s)).toEqual([
-        expect.stringContaining(
-          `Byggherren gjorde gjeldende i brev 4 at ${ORDENE[hjemmel].datolinja} For kravpost: P1 Arbeid 1 Byggherren har ikke tatt stilling til om innsigelsen også gjelder P2`
-        ),
-      ]);
-      cleanup();
-      svarer('for sent', 'i tide');
-      expect(linja(s)).toEqual([]);
-    });
-
-    it('sier det for varselet P1 viser til nå, når det er et annet enn før (IM-42)', () => {
-      const { s, varsler } = medVarsler(hjemmel, 2);
-      s.send('TE', kravet(hjemmel, [{ varsel: varsler[0] }]));
-      s.send('BH', svaretPaaKravet(s, ['for sent']));
-      s.send('TE', kravet(hjemmel, [{ id: idene(s)[0]!, varsel: varsler[1]! }]));
-      expect(linja(s)).toEqual([
-        expect.stringMatching(
-          /Byggherren har ikke tatt stilling til om innsigelsen også gjelder varselet P1 viser til nå$/
-        ),
-      ]);
-    });
-
-    it('sier det for P3 når innsigelsen er gitt opp for P1 og gjelder P2 (IV-74)', () => {
-      const { s, krav, svarer } = medNyKravpost(hjemmel);
-      svarer('for sent', 'for sent');
-      svarer('i tide', 'for sent');
-      krav(1);
-      const [linjen, ...andre] = linja(s);
-      expect(andre).toEqual([]);
-      expect(linjen).toMatch(
-        /Byggherren har ikke tatt stilling til om innsigelsen også gjelder P3$/
-      );
-      expect(linjen).not.toContain('ingen andre kravposter viser til varselet');
-    });
+    expect(svarene).not.toMatch(/gjelder ikke P2|Gir opp|i tide/);
   });
 });
 
