@@ -1,6 +1,6 @@
 /** Frafallet i brevet og opplysningen i skjemaet når varselet eller kravpostene er byttet (VS-U146 punkt 12, 13 og 16, VS-U164). */
 import { describe, expect, it } from 'vitest';
-import { harInnsigelseEtter322, tidligereInnsigelser } from '../utledning/innsigelser.ts';
+import { tidligereInnsigelser } from '../utledning/innsigelser.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import { PAABEROPELSE, sak, somSvar, svar, vederlagskrav } from './brevsak.ts';
 import { FELLES, fristen, svarer } from './innsigelsestilfeller.ts';
@@ -31,7 +31,6 @@ function byttetEtterInnsigelse() {
 describe('1: punkt 32.2 etter bytte fra A til B', () => {
   it('«Ingen innsigelse» mot B: brevet sier ikke at innsigelsen mot A er frafalt (VS-U146 punkt 12)', () => {
     const { s } = byttetEtterInnsigelse();
-    expect(harInnsigelseEtter322(s.u(), s.krav('forhold'))).toBe(false);
     expect(tidligereInnsigelser(s.u(), 'forhold').map((x) => x.utfall)).toEqual(['vises']);
     const brev = forhold(s, { resultat: 'avslaatt', grunnlag_varslet_i_tide: true });
     expect(tekst(brev)).not.toContain('gir opp innsigelsen');
@@ -78,6 +77,71 @@ describe('2: frafallet etter punkt 34.1.2 når kravpostene er byttet ut', () => 
     expect(brev).toContain('jf. innsigelsen i brev 4 av 5. oktober 2026');
     expect(brev).not.toContain('gir opp innsigelsen');
   });
+  it('er innsigelsen gitt opp, sier ikke det neste brevet det igjen (VS-U146 punkt 12)', () => {
+    const s = start();
+    s.send('TE', { type: 'trekk', spor: 'vederlag' });
+    s.send('TE', vederlagskrav([{ ...FAST, beskrivelse: 'Tak' }]));
+    expect(iTide(s)).toContain('gir opp innsigelsen');
+    expect(iTide(s)).not.toContain('gir opp innsigelsen');
+  });
+  it('er innsigelsen gitt opp før posten er med igjen, regnes en ny fra det nye brevet (VS-U146 punkt 13)', () => {
+    const s = start();
+    const [p1] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
+    s.send('TE', vederlagskrav([{ ...FAST, beskrivelse: 'Tak' }], { trekker: [p1!.id] }));
+    iTide(s);
+    const [p2] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
+    s.send('TE', vederlagskrav([{ ...FAST, id: p1!.id }], { trekker: [p2!.id] }));
+    const [p] = kravposterI(s.u().spor.vederlag.gjeldendeKrav!);
+    const brev = svarVederlag(
+      s,
+      { [p!.betegnelse]: { ...DELVIS, hvis_for_sent: 0 } },
+      { hovedkrav_varslet_i_tide: false }
+    );
+    expect(tekst(brev)).toContain('kom for sent');
+    expect(tekst(brev)).not.toContain('jf. innsigelsen');
+  });
+  it('en innsigelse gitt i svaret på kravet og i et eget svar står én gang for hver kravpost (VS-U146 punkt 12 og 16)', () => {
+    const s = svikt();
+    s.send('TE', vederlagskrav([FAST, { ...FAST, beskrivelse: 'Tak' }]));
+    const forSent = { ...DELVIS, hvis_for_sent: 0 };
+    svarVederlag(s, { P1: forSent, P2: forSent }, { hovedkrav_varslet_i_tide: false });
+    const krav = s.krav('vederlag');
+    const ider = kravposterI(s.u().spor.vederlag.gjeldendeKrav!).map((p) => p.id);
+    s.send('TE', { type: 'trekk', spor: 'vederlag' });
+    s.send('BH', {
+      type: 'brev',
+      svar: [svar('vederlag', krav, { varslet_i_tide: false }, {}, null)],
+    });
+    s.send(
+      'TE',
+      vederlagskrav([
+        { ...FAST, id: ider[0] },
+        { ...FAST, beskrivelse: 'Tak', id: ider[1] },
+      ])
+    );
+    const brev = tekst(
+      svarVederlag(s, { P1: DELVIS, P2: DELVIS }, { hovedkrav_varslet_i_tide: true })
+    );
+    expect(brev.match(/gir opp innsigelsen/g)).toHaveLength(2);
+  });
+  it.each(['P1', 'P2'])(
+    'skjemaet viser den første innsigelsen når den ikke gjaldt %s (VS-U146 punkt 13)',
+    (unntatt) => {
+      const s = svikt();
+      s.send('TE', vederlagskrav([FAST, { ...FAST, beskrivelse: 'Tak' }]));
+      const forSent = { ...DELVIS, hvis_for_sent: 0 };
+      const verdier = { P1: forSent, P2: forSent };
+      const foerste = svarVederlag(
+        s,
+        { ...verdier, [unntatt]: { ...DELVIS, hvis_for_sent: 'gjelder_ikke' } },
+        { hovedkrav_varslet_i_tide: false }
+      );
+      svarVederlag(s, verdier, { hovedkrav_varslet_i_tide: false });
+      expect(tidligereInnsigelser(s.u(), 'vederlag')).toMatchObject([
+        { utfall: 'staar', dokument: foerste.event_id },
+      ]);
+    }
+  );
   it('kontroll: den samme posten er med', () => {
     const s = start();
     s.send('TE', vederlagskrav([{ ...FAST, betegnelse: 'P1', beloep: 150000 }]));

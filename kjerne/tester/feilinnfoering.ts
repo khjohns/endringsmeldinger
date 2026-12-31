@@ -10554,12 +10554,7 @@ const MUTASJONER: Mutasjon[] = [
     feilklasse:
       'brevet sier to ganger at innsigelsen for posten og i et eget svar er frafalt (VS-U146 punkt 12 og 16)',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [
-      [
-        'return gitt.post || !kildene.some((k) => k.gitt.post &&',
-        'return !!gitt || !kildene.some((k) => k.gitt.post &&',
-      ],
-    ],
+    endringer: [['gitt.post || !kildene.some((k) =>', '!!gitt || !kildene.some((k) =>']],
     mal: ['punkt 34.3.3: frafallet står én gang når innsigelsen er gitt både for posten'],
   },
   {
@@ -10619,22 +10614,38 @@ const MUTASJONER: Mutasjon[] = [
   {
     id: 'F3646m',
     feilklasse:
-      'skjemaet og svarplikten regner en innsigelse mot et annet varsel etter punkt 32.2 som gitt opp (VS-U146 punkt 12)',
+      'brevet gjentar at en innsigelse etter punkt 34.1.2 er gitt opp når kravposten er byttet ut (VS-U146 punkt 12, VS-U164)',
     fil: `${K}/utledning/innsigelser.ts`,
     endringer: [
       [
-        "innsigelseneFoer(p, 'forhold', gjelder).length > 0",
-        "innsigelseneFoer(p, 'forhold', gjelder).length > 0 || detSomErSagt(p, 'forhold').some(erInnsigelse)",
+        "ny.hjemmel === '34.1.2' && ny.post !== null &&",
+        "ny.hjemmel === '32.2' && ny.post !== null &&",
       ],
     ],
-    mal: ['«Ingen innsigelse» mot B: brevet sier ikke at innsigelsen mot A er frafalt'],
+    mal: [
+      'er innsigelsen gitt opp, sier ikke det neste brevet det igjen',
+      'er innsigelsen gitt opp før posten er med igjen, regnes en ny fra det nye brevet',
+    ],
+  },
+  {
+    id: 'F3646u',
+    feilklasse:
+      'skjemaet viser innsigelsen for den første kravposten, ikke den første innsigelsen, etter punkt 34.1.2 (VS-U146 punkt 13)',
+    fil: `${K}/utledning/innsigelser.ts`,
+    endringer: [
+      [
+        'denFoerste(om.filter((x) => x.sist === siste?.sist && erInnsigelse(x))) ?? siste',
+        'om.find((x) => x.sist === siste?.sist && erInnsigelse(x)) ?? siste',
+      ],
+    ],
+    mal: ['skjemaet viser den første innsigelsen når den ikke gjaldt P1'],
   },
   {
     id: 'F3646n',
     feilklasse:
       'brevet mangler frafallet etter punkt 34.1.2 når kravpostene er byttet ut (VS-U146 punkt 12, VS-U164)',
     fil: `${K}/spor/vederlag/tekst.ts`,
-    endringer: [['    return !kildene.some(\n', '    return hoved === null && !kildene.some(\n']],
+    endringer: [['(iKravet(k.gitt.post) || j < i)', '(iKravet(k.gitt.post) || j <= i)']],
     mal: [
       'kravet er trukket og sendt på nytt med en ny post',
       'posten er byttet ut i en ny versjon av kravet',
@@ -10655,8 +10666,8 @@ const MUTASJONER: Mutasjon[] = [
     fil: `${K}/spor/vederlag/tekst.ts`,
     endringer: [
       [
-        'k.gitt.post && k.gitt.varsel === gitt.varsel)',
-        'k.gitt.post && k.gitt.varsel === gitt.varsel && k.gitt.hendelse === gitt.hendelse)',
+        'iKravet(k.gitt.post) && k.gitt.varsel === gitt.varsel)',
+        'iKravet(k.gitt.post) && k.gitt.varsel === gitt.varsel && k.gitt.hendelse === gitt.hendelse)',
       ],
     ],
     mal: ['står én gang og viser til innsigelsen for posten: P1 med igjen'],

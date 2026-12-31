@@ -96,7 +96,7 @@ function sagtOm(sagt: readonly Uttalelsen[], v: Grunnlag): Uttalelsen | undefine
   if (v.hjemmel === '34.1.2') {
     // VS-U164 og VS-U165. Det samlede standpunktet leses av postene i det siste svaret.
     const siste = om.at(-1);
-    return om.find((x) => x.sist === siste?.sist && erInnsigelse(x)) ?? siste;
+    return denFoerste(om.filter((x) => x.sist === siste?.sist && erInnsigelse(x))) ?? siste;
   }
   const eget = om.find((x) => x.post === null);
   return eget && erInnsigelse(eget) ? eget : (denFoerste(om.filter(erInnsigelse)) ?? eget);
@@ -211,6 +211,10 @@ function uttalelsen(
 const erstatter = (ny: Uttalelsen, x: Uttalelsen): boolean =>
   sammeVarsel(ny, x) && (ny.post === x.post || x.post === null);
 
+/** VS-U164. Svaret etter punkt 34.1.2 er samlet, og erstatter også det som er sagt for kravposter som ikke er med lenger. */
+const erstatterSamlet = (ny: Uttalelsen, x: Uttalelsen): boolean =>
+  ny.hjemmel === '34.1.2' && ny.post !== null && sammeVarsel(ny, x);
+
 // VS-U146 punkt 12 og 16. Et svar bare på varselet omfatter alle postene som viser til det.
 function erGittOpp(x: Uttalelsen, ny: Uttalelsen): boolean {
   return ny.sier === 'i_tide' && ny.post === null && erInnsigelse(x) && sammeVarsel(ny, x);
@@ -256,7 +260,7 @@ function detSomErSagt(
           x.hjemmel !== '33.6.2' ||
           (hjemmel !== null && !erstattede.some((f) => f.foresporsel === x.varsel))
       )
-      .filter((x) => !nye.some((ny) => erstatter(ny, x)))
+      .filter((x) => !nye.some((ny) => erstatter(ny, x) || erstatterSamlet(ny, x)))
       .map((x): Uttalelsen => {
         const frafalt = nye.some((ny) => erGittOpp(x, ny));
         const gjentatt = nye.some((ny) => fremsettesPaaNytt(ny, x));
@@ -645,9 +649,16 @@ export const innsigelseneFoer = (
   valgte?: Foresporselshenvisning[]
 ): InnsigelseFoer[] => staarFoer(lest(p, spor, gjelder, valgte));
 
-/** VS-U146 punkt 12. Et svar uten innsigelse etter punkt 32.2 frafaller den som gjaldt det samme varselet. */
-export const harInnsigelseEtter322 = (p: Utledning, gjelder: string): boolean =>
-  innsigelseneFoer(p, 'forhold', gjelder).length > 0;
+/**
+ * VS-U146 punkt 12. Et svar uten innsigelse etter punkt 32.2 erstatter det forrige, også når påberopelsen har byttet
+ * varsel uten at det nye er besvart. Brevet og skjemaet sier bare at innsigelsen er gitt opp når varselet er det samme.
+ */
+export function harInnsigelseEtter322(p: Utledning, gjelder: string): boolean {
+  const { sagt, standpunktene } = lest(p, 'forhold', gjelder);
+  return standpunktene
+    .flatMap((s) => s.varslene)
+    .some((v) => (v.sagt ? erInnsigelse(v.sagt) : sagt.some(erInnsigelse)));
+}
 
 /** Byggherrens tidligere innsigelse ved varselet eller kravposten `gjelder`, som svarskjemaet viser (#3454). */
 export interface TidligereInnsigelse extends InnsigelseFoer {

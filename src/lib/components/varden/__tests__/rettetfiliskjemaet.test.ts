@@ -14,6 +14,7 @@ import { saken } from './dokumentsak';
 import Fristkrav from '../Fristkrav.svelte';
 import Paaberopelsesversjon from '../Paaberopelsesversjon.svelte';
 import Vederlagskrav from '../Vederlagskrav.svelte';
+import { utkastgrensen } from './utkastgrensen.ts';
 import * as frist from '../fristkrav';
 import * as vederlag from '../vederlagskrav';
 
@@ -90,6 +91,7 @@ async function fraSkjemaet(s: Sak, hjemmel: string): Promise<Data> {
   if (hjemmel === '32.2')
     render(Paaberopelsesversjon, {
       ...felles,
+      grense: utkastgrensen(kjernesak),
       valg: reaktiv({
         tekst: 'Mer om forholdet.',
         vedlegg: [],

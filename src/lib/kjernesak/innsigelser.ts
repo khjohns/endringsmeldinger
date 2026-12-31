@@ -9,11 +9,7 @@ import { innsigelseneVedVarslene } from '#kjerne/utledning/visning.ts';
 import type { Utledning } from '#kjerne/utledning/typer.ts';
 import { betegnelsenPaa, navnetIBrevet } from './vederlagskrav.ts';
 
-export {
-  endredeVarselstandpunkter,
-  harInnsigelseEtter322,
-  utenforInnsigelsen,
-} from '#kjerne/utledning/visning.ts';
+export { endredeVarselstandpunkter, utenforInnsigelsen } from '#kjerne/utledning/visning.ts';
 
 export interface TidligereInnsigelse {
   varsel: string;
