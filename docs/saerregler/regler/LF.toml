@@ -1979,7 +1979,7 @@ sted = ["kjerne/format/leser.ts:kontrollerBrevfeltene"]
 belegg = ["BL-16 (LV-U112)", "MM-U43 punkt 8", "MM-U60 punkt 1 og 2"]
 utfall = "med videre"
 tema = ["dokumenter, innlegg og vedlegg", "journalen og formatet"]
-dekker = ["M:F3638h", "M:F3638i"]
+dekker = ["M:F3638h", "M:F3638i", "M:F3647r", "M:F3647s"]
 
 [[ikke_regel]]
 grunn = "Hjelpere i skjemakontrollen: nøkkelord, oppslag og typer. Kastet gjelder en feil i skjemaet, ikke i en sak"

@@ -10692,6 +10692,191 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['et lagret krav som viser til det kjente varselet i et annet dokument, er ikke forstått'],
   },
+  {
+    id: 'F3647k',
+    feilklasse:
+      'fristen fullmakten i en annen sak regnes fra, flyttes med dagene som bare gjelder hvis innsigelsen etter punkt 33.6.1 ikke fører fram (GFK-U29 punkt 8, EO-U77 punkt 4)',
+    fil: `${K}/spor/frist/utledning.ts`,
+    endringer: [['dager: foerste,', 'dager: siste,']],
+    mal: [
+      'teller dagene byggherren har godkjent, og ikke dagene som bare gjelder hvis innsigelsen',
+    ],
+  },
+  {
+    id: 'F3647l',
+    feilklasse:
+      'byggherrens forespørsel faller bort når totalentreprenøren godtar innsigelsen etter punkt 32.2 (VS-U168, VS-U163 punkt 4)',
+    fil: `${K}/utledning/bortfallet.ts`,
+    endringer: [
+      ["if (a.spor === 'forhold' && a.art !== 'godtatt_innsigelse')", "if (a.spor === 'forhold')"],
+    ],
+    mal: ['totalentreprenøren kan svare på forespørselen fra før godtakelsen'],
+  },
+  {
+    id: 'F3647m',
+    feilklasse:
+      'brevet om en rettet varseldato viser til det siste brevet i saken (VS-U146 punkt 11)',
+    fil: `${K}/frosset/varselendringstekst.ts`,
+    endringer: [['j.brevet(oppgittI)', 'j.brevet(brevene.at(-1)!.id)']],
+    mal: ['viser til brevet datoen sto i, også når det er sendt andre brev etterpå'],
+  },
+  {
+    id: 'F3647n',
+    feilklasse:
+      'brevet om en rettet varseldato sier ikke hvilket arbeid varselet gjelder (VS-U146 punkt 8)',
+    fil: `${K}/frosset/varselendringstekst.ts`,
+    endringer: [["    'gjelder' in varsel ? varsel.gjelder : undefined\n", '    undefined\n']],
+    mal: [
+      'sier hvilket arbeid varselet gjelder, når kravet bygger på flere varsler etter punkt 34.4',
+    ],
+  },
+  {
+    id: 'F3647o',
+    feilklasse:
+      'byggherrens punkt i et dokument leses som totalentreprenørens varsel (OV-U150 punkt 1 og 2)',
+    fil: `${K}/utledning/dokumentene.ts`,
+    endringer: [["p.varsel_id === kilde && p.avsender === 'TE'", 'p.varsel_id === kilde']],
+    mal: ['er ikke totalentreprenørens varsel i et lagret vederlagskrav'],
+  },
+  {
+    id: 'F3647p',
+    feilklasse:
+      'et lagret bytte godtar et varsel i et brev sendt etter vederlagskravet (VS-U146 punkt 17, MM-U43 punkt 8)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      [
+        "      if (x.til.some((v) => v.henvisning.dato > sendt)) return 'Varselet er sendt etter kravet.';\n",
+        '      void sendt;\n',
+      ],
+    ],
+    mal: ['det nye varselet kan være et brev sendt samme dag som kravet, men ikke dagen etter'],
+  },
+  {
+    id: 'F3647t',
+    feilklasse:
+      'et lagret bytte godtar et varsel i et dokument som er datert etter vederlagskravet (VS-U146 punkt 17, MM-U43 punkt 8)',
+    fil: `${K}/spor/vederlag/utledning.ts`,
+    endringer: [
+      [
+        "      if (x.til.some((v) => v.henvisning.dato > sendt)) return 'Varselet er sendt etter kravet.';\n",
+        '      void sendt;\n',
+      ],
+      ['kravbrevet && varselEtterKravet(', 'kravbrevet && !kravbrevet && varselEtterKravet('],
+    ],
+    mal: ['det nye varselet kan være datert samme dag som kravet, men ikke dagen etter'],
+  },
+  {
+    id: 'F3647q',
+    feilklasse:
+      'en lagret retting av varseldatoen godtar en dato etter kravet (VS-U146 punkt 17, MM-U43 punkt 8)',
+    fil: `${K}/utledning/varselendringer.ts`,
+    endringer: [
+      ['!kravbrevet || varselEtterKravet(x.til, registrertDato(kravbrevet))', '!kravbrevet'],
+    ],
+    mal: ['den rettede datoen kan være samme dag som kravet, men ikke dagen etter'],
+  },
+  {
+    id: 'F3647r',
+    feilklasse:
+      'vedleggene i journalen kan stå i en annen rekkefølge enn i den sendte blanketten (BL-16)',
+    fil: `${K}/format/leser.ts`,
+    endringer: [
+      [
+        'dokument.dokumentasjon.some((v, i) => listen[i] !== vedleggslinje(v.filnavn, i))',
+        'dokument.dokumentasjon.some((v) => !listen.some((l, i) => l === vedleggslinje(v.filnavn, i)))',
+      ],
+    ],
+    mal: ['vedleggene i journalen i en annen rekkefølge enn i den sendte blanketten'],
+  },
+  {
+    id: 'F3647s',
+    feilklasse:
+      'brevet sier at varselet er vedlagt når bare noen av filene ligger ved (OV-U150 punkt 3)',
+    fil: `${K}/frosset/brevdeler.ts`,
+    endringer: [['filene.every((v)', 'filene.some((v)']],
+    mal: ['når bare den ene fila ligger ved kravet'],
+  },
+  {
+    id: 'F3647u',
+    feilklasse:
+      'et lagret fristkrav godtar et varsel i et dokument som er datert etter kravet (VS-U146 punkt 17, MM-U43 punkt 8)',
+    fil: `${K}/utledning/varselendringer.ts`,
+    endringer: [
+      [
+        "      if (varselEtterKravet(h.dato, kravdato)) return 'varselet er datert etter fristkravet';\n",
+        '      void kravdato;\n',
+      ],
+    ],
+    mal: ['saken er ikke forstått ved dokumentdato etter kravbrevet'],
+  },
+  {
+    id: 'F3647v',
+    feilklasse:
+      'en lagret påberopelse godtar et varsel i et dokument som er datert etter den (VS-U146 punkt 17, MM-U43 punkt 8)',
+    fil: `${K}/utledning/varselendringer.ts`,
+    endringer: [['varselEtterKravet(v.henvisning.dato, registrertDato(d))', 'false']],
+    mal: ['gjenlesing krever valget og punktet som står i påberopelsen'],
+  },
+  {
+    id: 'F3647w',
+    feilklasse:
+      'et lagret bytte etter punkt 32.2 godtar et varsel som er sendt etter påberopelsen (VS-U146 punkt 17, MM-U43 punkt 8)',
+    fil: `${K}/utledning/varselendringer.ts`,
+    endringer: [
+      [
+        'til.some((v) => varselEtterKravet(v.henvisning.dato, sendt))',
+        'til.some((v) => varselEtterKravet(v.henvisning.dato, registrertDato(d)))',
+      ],
+    ],
+    mal: [
+      'varselet i byttet kan være datert samme dag som påberopelsen i versjon',
+      'et lagret bytte prøves mot påberopelsen det gjelder, også når varselet er et brev',
+    ],
+  },
+  {
+    id: 'F3647x',
+    feilklasse:
+      'datoen i et bytte etter punkt 32.2 prøves mot den første påberopelsen, ikke versjonen byttet gjelder (VS-U146 punkt 17)',
+    fil: `${K}/utledning/varselendringer.ts`,
+    endringer: [
+      [
+        'sendtIBrevene(brevene, paaberopelsen)',
+        "sendtIBrevene(brevene, brevene.flatMap((b) => b.krav).find((k) => k.spor === 'forhold')!)",
+      ],
+    ],
+    mal: ['varselet i byttet kan være datert samme dag som påberopelsen i versjon 2'],
+  },
+  {
+    id: 'F3647y',
+    feilklasse:
+      'en ny versjon av påberopelsen legger ved den feile fila etter at dokumentet er rettet (VS-U177)',
+    fil: `${K}/kommandoer/varselendring.ts`,
+    endringer: [[': iDetRettedeDokumentet(u, brukt);', ': brukt;']],
+    mal: [
+      'den rettede fila legges ved, og varselet, datoen og den første påberopelsen er de samme',
+    ],
+  },
+  {
+    id: 'F3647z',
+    feilklasse:
+      'skjemaet for påberopelsen viser til dokumentet med den feile fila etter at det er rettet (VS-U177)',
+    fil: `${K}/spor/forhold/visning.ts`,
+    endringer: [['iDetRettedeDokumentet(u, k.varsel)', 'k.varsel']],
+    mal: [
+      'den rettede fila legges ved, og varselet, datoen og den første påberopelsen er de samme',
+    ],
+  },
+  {
+    id: 'F3647aa',
+    feilklasse: 'en påberopelse som viser til det rettede dokumentet, er ikke forstått (VS-U177)',
+    fil: `${K}/utledning/varselendringer.ts`,
+    endringer: [
+      ['kjent.henvisning.element !== h.element ||', 'kjent.henvisning.dokument !== h.dokument ||'],
+    ],
+    mal: [
+      'den rettede fila legges ved, og varselet, datoen og den første påberopelsen er de samme',
+    ],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

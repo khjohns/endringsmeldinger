@@ -1671,6 +1671,9 @@ dekker = [
   "K:kjerne/spor/vederlag/kommando.ts:valgtVederlagsvarsel:VARSELDATOEN_KAN_IKKE_ENDRES",
   "M:F3647f",
   "M:F3647g",
+  "M:F3647y",
+  "M:F3647z",
+  "M:F3647aa",
 ]
 
 [[regel]]

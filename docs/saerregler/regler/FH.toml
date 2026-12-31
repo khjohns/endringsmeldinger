@@ -921,7 +921,7 @@ endring = "Byggherren kan vise til forespørselen i den nye saken (VS-U163 punkt
 dekning = "modellen"
 i_det_nye = "Kjerne.arv og Forespoersel.fraNySak."
 tema = ["flere saker", "fristberegning"]
-dekker = ["M:F344"]
+dekker = ["M:F344", "M:F3647l"]
 
 [[regel]]
 id = "FH-73"

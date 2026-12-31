@@ -1145,7 +1145,7 @@ grunn = "Feil i dag: Fullmakten teller dagene i en erstattet post i tillegg til 
 dekning = "mangler"
 i_det_nye = "Datoen og fullmakten: Finnes ikke."
 tema = ["fullmakt", "fristberegning", "flere saker", "fristdatoen og fullmakten"]
-dekker = ["M:F593"]
+dekker = ["M:F593", "M:F3647k"]
 
 [[regel]]
 id = "FT-84"
@@ -1235,7 +1235,7 @@ foerst = "Dagene i en sak som er med i en endringsordre, telles bare én gang."
 dekning = "mangler"
 i_det_nye = "Datoen og fullmakten: Finnes ikke."
 tema = ["fullmakt", "flere saker", "fristdatoen og fullmakten"]
-dekker = ["M:F2999m", "M:F2999n"]
+dekker = ["M:F2999m", "M:F2999n", "M:S3647a"]
 
 [[regel]]
 id = "FT-90"
