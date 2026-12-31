@@ -20,8 +20,10 @@ import {
   varseloppslag,
 } from '../format/varselendringer.ts';
 
-/** Et kjent dokumentvarsel beholder kilde og sist oppgitte dato (OV-U150 nr. 2). */
-/** Om fristvarselet står i det samme dokumentet eller en retting av det, prøves av `avvikIHenvisningene` (VS-U174). */
+/**
+ * Et kjent dokumentvarsel beholder punktet og den sist oppgitte datoen (OV-U150 nr. 2). Om varselet står i det samme dokumentet eller en
+ * retting av det, prøves av `avvikIHenvisningene` (VS-U174, VS-U177).
+ */
 function endretDokumentvarsel(v: VarselIPaaberopelsen | VarselOmFristen, kjent?: VarselMedSted) {
   const h = v.henvisning;
   return (
@@ -29,7 +31,6 @@ function endretDokumentvarsel(v: VarselIPaaberopelsen | VarselOmFristen, kjent?:
     (kjent.hjemmel !== v.hjemmel ||
       !('dokument' in kjent.henvisning) ||
       !('dokument' in h) ||
-      (v.hjemmel === '32.2' && kjent.henvisning.dokument !== h.dokument) ||
       kjent.henvisning.element !== h.element ||
       kjent.henvisning.dato !== h.dato)
   );

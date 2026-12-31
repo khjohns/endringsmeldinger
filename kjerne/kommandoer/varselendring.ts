@@ -29,11 +29,11 @@ import {
   varsleneEtterDato,
   varsleneISaken,
 } from '../spor/forhold/utledning.ts';
-import { varseletIDokumentet } from '../utledning/dokumentene.ts';
+import { iDetRettedeDokumentet, varseletIDokumentet } from '../utledning/dokumentene.ts';
 
 /**
  * Varselet totalentreprenøren viser til, eller avvisningen (VS-U146 punkt 9 og 10). Et varsel en tidligere
- * versjon bygger på, beholder ID-en og datoen, også når dokumentet er rettet siden (OV-U150 punkt 2): datoen
+ * versjon bygger på, beholder ID-en og datoen og følger det rettede dokumentet (OV-U150 punkt 2, VS-U177): datoen
  * endres bare etter VS-U146 punkt 11. `nyId` gir ID-en til et varsel som ikke er brukt etter punkt 32.2 før.
  */
 export function valgtVarsel(
@@ -60,7 +60,7 @@ export function valgtVarsel(
           'VARSELDATOEN_KAN_IKKE_ENDRES',
           `Påberopelsen bygger alt på varselet med datoen ${norskDato(brukt.henvisning.dato)}, og en ny versjon kan ikke endre den.`
         )
-      : brukt;
+      : iDetRettedeDokumentet(u, brukt);
   if (iBrevet) {
     const { id: egen, ...henvisning } = iBrevet;
     return { id: egen ?? nyId(), hjemmel: '32.2', henvisning };

@@ -10938,6 +10938,37 @@ const MUTASJONER: Mutasjon[] = [
     ],
     mal: ['varselet i byttet kan være datert samme dag som påberopelsen i versjon 2'],
   },
+  {
+    id: 'F3647y',
+    feilklasse:
+      'en ny versjon av påberopelsen legger ved den feile fila etter at dokumentet er rettet (VS-U177)',
+    fil: `${K}/kommandoer/varselendring.ts`,
+    endringer: [[': iDetRettedeDokumentet(u, brukt);', ': brukt;']],
+    mal: [
+      'den rettede fila legges ved, og varselet, datoen og den første påberopelsen er de samme',
+    ],
+  },
+  {
+    id: 'F3647z',
+    feilklasse:
+      'skjemaet for påberopelsen viser til dokumentet med den feile fila etter at det er rettet (VS-U177)',
+    fil: `${K}/spor/forhold/visning.ts`,
+    endringer: [['iDetRettedeDokumentet(u, k.varsel)', 'k.varsel']],
+    mal: [
+      'den rettede fila legges ved, og varselet, datoen og den første påberopelsen er de samme',
+    ],
+  },
+  {
+    id: 'F3647aa',
+    feilklasse: 'en påberopelse som viser til det rettede dokumentet, er ikke forstått (VS-U177)',
+    fil: `${K}/utledning/varselendringer.ts`,
+    endringer: [
+      ['kjent.henvisning.element !== h.element ||', 'kjent.henvisning.dokument !== h.dokument ||'],
+    ],
+    mal: [
+      'den rettede fila legges ved, og varselet, datoen og den første påberopelsen er de samme',
+    ],
+  },
 ];
 /** En kopi av arbeidstreet. */
 interface Arbeidskopi {

@@ -2345,6 +2345,7 @@ export const KOMMANDOENE: Lesbar[] = [
     'predikat',
     'iDetRettedeDokumentet',
     [
+      'kommandoer/varselendring.ts:valgtVarsel',
       'spor/frist/kommando.ts:fristvarselIDokument',
       'spor/vederlag/kommando.ts:valgtVederlagsvarsel',
     ],

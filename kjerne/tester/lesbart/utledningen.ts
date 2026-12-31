@@ -1738,7 +1738,6 @@ export const UTLEDNINGEN: Lesbar[] = [
     [
       'utledning/dokumentene.ts:kildefilene',
       'utledning/utled.ts:utledSporene.registrerVederlagsvarslene',
-      'utledning/varselendringer.ts:endretDokumentvarsel',
       'utledning/varslene.ts:varsleneEtter3412.viserTil',
       'utledning/dokumentene.ts:iDetRettedeDokumentet',
     ],
