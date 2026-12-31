@@ -87,7 +87,7 @@ it('bytter og retter varselet uten å endre det sendte svaret (VS-U146 punkt 11 
   expect(les().frist).toEqual(foer.frist);
   expect(les().virkning).toEqual(foer.virkning);
   expect(tidligereInnsigelser(s.u(), 'vederlag')).toContainEqual(
-    expect.objectContaining({ hjemmel: '34.4', utfall: 'ta_stilling', dokument: svaret.dokument })
+    expect.objectContaining({ hjemmel: '34.4', utfall: 'vises', dokument: svaret.dokument })
   );
   s.send('TE', {
     type: 'aksept',

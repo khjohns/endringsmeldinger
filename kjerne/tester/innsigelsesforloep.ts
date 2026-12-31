@@ -43,16 +43,15 @@ export type Utfall = 'gjelder ikke' | { staar: string };
 
 /**
  * Forløpet i saken og i fasiten. Kravpostene har navnene fra tabellen, og den som har vært med før,
- * tas med igjen med samme betegnelse. Med `bareFasiten` sendes ikke noe til kjernen.
+ * tas med igjen med samme betegnelse.
  */
-export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
+export function forloep(hjemmel: Hjemmel) {
   const { s, varsler } = medVarsler(hjemmel, 2);
   const hendelser: Hendelse[] = [];
   const ider = new Map<string, string>();
   const versjoner: { id: string; navn: string[]; poster: Kravposter }[] = [];
   let staarKravet = false;
-  let nr = 10;
-  const dagen = () => (bareFasiten ? `2026-10-${++nr}` : dagenTil(s));
+  const dagen = () => dagenTil(s);
   /** Varselet hver kravpost i det første kravet selv var (VS-U146 punkt 8). */
   const iFoersteKrav = new Map<string, string>();
   const varseletIFoersteKrav = (navn: string) =>
@@ -73,11 +72,8 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
 
   /** Totalentreprenøren sender et varsel til. */
   const varsle = () => {
-    if (bareFasiten) varsler[2] = 'varsel 3';
-    else {
-      s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel, arbeid: 'Arbeid 3' }] });
-      varsler[2] = s.u().spor.vederlag.kravpostvarsler.at(-1)!.id;
-    }
+    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel, arbeid: 'Arbeid 3' }] });
+    varsler[2] = s.u().spor.vederlag.kravpostvarsler.at(-1)!.id;
     hendelser.push({ art: 'varsel', dag: dagen(), id: varsler[2] });
   };
 
@@ -85,41 +81,39 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
     const navn = Object.keys(poster);
     const forrige = staarKravet ? versjoner.at(-1)!.navn : [];
     const trekker = forrige.filter((x) => !navn.includes(x)).map((x) => ider.get(x)!);
-    if (!bareFasiten) {
-      s.send(
-        'TE',
-        kravet(
-          hjemmel,
-          navn.map((x) => {
-            const valg = varselet(poster[x]);
-            return {
-              id: ider.get(x),
-              ...(poster[x] === 'uendret'
-                ? {
-                    varsel: kravposterI(gjeldende(s))
-                      .find((p) => p.id === ider.get(x))
-                      ?.varsler?.find((v) => v.hjemmel === hjemmel)?.id,
-                  }
-                : valg === undefined
-                  ? { hjemmel: null }
-                  : valg === 'kravet'
-                    ? { kravetErVarselet: true }
-                    : {
-                        varsel: poster[x] === 'første krav' ? varseletIFoersteKrav(x) : valg.varsel,
-                      }),
-            };
-          }),
-          trekker
-        )
-      );
-      idene(s).forEach((id, i) => ider.set(navn[i], id));
-      if (!versjoner.length)
-        kravposterI(gjeldende(s)).forEach((p, i) => {
-          const eget = p.varsler?.find((v) => v.hjemmel === hjemmel);
-          if (eget) iFoersteKrav.set(navn[i], eget.id);
-        });
-    } else for (const x of navn) ider.set(x, ider.get(x) ?? x);
-    const id = bareFasiten ? `krav ${versjoner.length + 1}` : gjeldende(s).id;
+    s.send(
+      'TE',
+      kravet(
+        hjemmel,
+        navn.map((x) => {
+          const valg = varselet(poster[x]);
+          return {
+            id: ider.get(x),
+            ...(poster[x] === 'uendret'
+              ? {
+                  varsel: kravposterI(gjeldende(s))
+                    .find((p) => p.id === ider.get(x))
+                    ?.varsler?.find((v) => v.hjemmel === hjemmel)?.id,
+                }
+              : valg === undefined
+                ? { hjemmel: null }
+                : valg === 'kravet'
+                  ? { kravetErVarselet: true }
+                  : {
+                      varsel: poster[x] === 'første krav' ? varseletIFoersteKrav(x) : valg.varsel,
+                    }),
+          };
+        }),
+        trekker
+      )
+    );
+    idene(s).forEach((id, i) => ider.set(navn[i], id));
+    if (!versjoner.length)
+      kravposterI(gjeldende(s)).forEach((p, i) => {
+        const eget = p.varsler?.find((v) => v.hjemmel === hjemmel);
+        if (eget) iFoersteKrav.set(navn[i], eget.id);
+      });
+    const id = gjeldende(s).id;
     hendelser.push({
       art: 'krav',
       spor: 'vederlag',
@@ -139,7 +133,7 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
   };
 
   const trekk = () => {
-    if (!bareFasiten) s.send('TE', TREKKET);
+    s.send('TE', TREKKET);
     hendelser.push({ art: 'trekk', spor: 'vederlag', dag: dagen() });
     staarKravet = false;
   };
@@ -162,12 +156,10 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
         .navn.filter((x) => versjoner.at(-1)!.poster[x] !== 'fast sum')
         .map((x) => [x, sagt[x] ?? 'i tide'])
     );
-    let brev = `brev ${hendelser.length + 1}`;
-    if (!bareFasiten) brev = s.send('BH', svaret(fullstendig)).event_id;
+    const brev = s.send('BH', svaret(fullstendig)).event_id;
     hendelser.push({
       art: 'svar',
       dag: dagen(),
-
       brev,
       krav: versjoner.at(-1)!.id,
       uttalelser: uttalelsene(fullstendig),
@@ -182,24 +174,20 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
     );
   /** Svaret på varselet i brevet av 12. oktober. */
   const svarPaaVarselet = (sagt: 'for sent' | 'i tide' = 'for sent', paaNytt = false): string => {
-    let brev = `brev ${hendelser.length + 1}`;
-    if (!bareFasiten) {
-      const kommando = svaretPaaVarselet(hjemmel, varsler[0], sagt);
-      brev = s.send(
-        'BH',
-        paaNytt
-          ? {
-              type: 'revisjon',
-              erstatter: s.u().spor.vederlag.svarPaaVarsler.at(-1)!.id,
-              svar: (kommando.svar as Data[])[0],
-            }
-          : kommando
-      ).event_id;
-    }
+    const kommando = svaretPaaVarselet(hjemmel, varsler[0], sagt);
+    const brev = s.send(
+      'BH',
+      paaNytt
+        ? {
+            type: 'revisjon',
+            erstatter: s.u().spor.vederlag.svarPaaVarsler.at(-1)!.id,
+            svar: (kommando.svar as Data[])[0],
+          }
+        : kommando
+    ).event_id;
     hendelser.push({
       art: 'svar',
       dag: dagen(),
-
       brev,
       krav: null,
       uttalelser: [{ hjemmel, varsel: varsler[0], iTide: sagt === 'i tide' }],
@@ -220,7 +208,6 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
   const gir = (rad: Record<string, Utfall>) => {
     const fasit = innsigelseneEtterVedtakene(hendelser).map((i) => ({ ...i, dokument: i.brev }));
     expect(forKravpostene(fasit), 'fasiten').toEqual(rad);
-    if (bareFasiten) return;
     const u = s.u();
     expect(forKravpostene(innsigelseneFoer(u, 'vederlag')), 'kjernen').toEqual(rad);
     const iSkjemaet = tidligereInnsigelser(u, 'vederlag').filter((x) => x.utfall === 'staar');
@@ -239,7 +226,7 @@ export function forloep(hjemmel: Hjemmel, { bareFasiten = false } = {}) {
     navnet: (id: string) => [...ider].find(([, x]) => x === id)?.[0],
     /** Regelen som hindrer svaret på kravet, eller `null`. */
     hindrer: (sagt: Sagt) => s.avvist('BH', svaret(sagt, true)),
-    /** Skjemaet viser en innsigelse som ikke gjelder noen kravpost i kravet, som en opplysning. */
+    /** Skjemaet opplyser om en innsigelse mot et annet varsel eller en annen kravpost. */
     vises: () => tidligereInnsigelser(s.u(), 'vederlag').some((x) => x.utfall === 'vises'),
     enighet: () => s.u().spor.vederlag.enighet !== null,
     godta: () =>

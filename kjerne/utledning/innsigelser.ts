@@ -87,7 +87,7 @@ const sammeVarsel = (a: Grunnlag, b: Grunnlag): boolean =>
 const erInnsigelse = (x: Uttalelsen): boolean => x.sier === 'for_sent';
 
 const denFoerste = (alle: readonly Uttalelsen[]): Uttalelsen | undefined =>
-  foerstSendt(alle, (x) => String(x.foerst.nr).padStart(6, '0'));
+  [...alle].sort((a, b) => a.foerst.nr - b.foerst.nr)[0];
 
 /** Det byggherren har sagt om varselet `v`. Et eget svar på varselet gjelder alle kravpostene som bygger på det (VS-U146 punkt 16). */
 function sagtOm(sagt: readonly Uttalelsen[], v: Grunnlag): Uttalelsen | undefined {
@@ -372,8 +372,7 @@ function foersteSteder(
       });
       const her = samme.find((x) => x.post === post);
       // #3462 JA C punkt 3. Hvert varsel har sin egen første dato.
-      const tidligere =
-        her ?? samme.filter(erInnsigelse).sort((a, b) => a.foerst.nr - b.foerst.nr)[0];
+      const tidligere = her ?? denFoerste(samme.filter(erInnsigelse));
       const kilde = tidligere && erInnsigelse(tidligere) ? tidligere.gitt : undefined;
       const gjelderHer = (x: FoerstGitt | OppgittInnsigelse) =>
         x.varsel === varsel && (x.post ?? null) === post;
@@ -747,7 +746,8 @@ export function tidligereInnsigelser(
         erInnsigelse(x) &&
         x.hjemmel === hjemmel &&
         !iBruk.includes(x) &&
-        !varslene.some((y) => sammeVarsel(x, y) && y.sagt) &&
+        // VS-U164. Et samlet svar uten innsigelse mot varselet gir den også opp for en kravpost som er trukket.
+        !(post === null && varslene.some((y) => y.sagt && sammeVarsel(x, y))) &&
         ((post !== null && x.post === post) || !iBruk.some((y) => sammeInnsigelse(x, y)))
     );
     // Den samme innsigelsen for flere kravposter vises én gang, helst for den samme kravposten. Etter punkt 33.6.1 er

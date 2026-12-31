@@ -10,7 +10,7 @@ import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { grunnerFraForholdet, preklusjonPaaberopt } from '../spor/forhold/frysing.ts';
 import { ubesvarteSpoersmaal, type Vederlagssvar } from '../regler/vederlag.ts';
-import { innsigelseneFoer, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
+import { innsigelseneFoer, tidligereInnsigelser } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
 import { type Data, FRISTKRAV, justert, medFristen, PAABEROPELSE, sak, svar } from './brevsak.ts';
 import { kravposterI, utregningIVederlaget } from '../spor/vederlag/format.ts';
@@ -101,15 +101,21 @@ describe('svaret på fristen', () => {
     expect(dagtallene(s)).toEqual([[20]]);
   });
 
-  it('må ta stilling til innsigelsen etter punkt 33.6.1 på nytt når kravet kommer i en ny versjon, fordi den er et nytt varsel om dagene', () => {
+  it('har ingen innsigelse etter punkt 33.6.1 når kravet kommer i en ny versjon, og skjemaet opplyser om den første (VS-U171)', () => {
     const { s } = fristsak(false);
     s.send('BH', { type: 'brev', svar: [fristsvaret(s, medInnsigelsen)] });
-    expect(uavklarteInnsigelser(s.u(), 'frist'), 'kontrollsak').toEqual([]);
+    const [foerste] = innsigelseneFoer(s.u(), 'frist');
+    expect(foerste?.hjemmel, 'kontrollsak').toBe('33.6.1');
     s.send('TE', { ...FRISTKRAV, innhold: { frister: [{ navn: 'Sluttfristen', dager: 25 }] } });
     const p = s.u();
     expect(innsigelseneFoer(p, 'frist')).toEqual([]);
-    expect(uavklarteInnsigelser(p, 'frist').map((x) => [x.hjemmel, x.gjelder])).toEqual([
-      ['33.6.1', p.spor.frist.gjeldendeKrav!.id],
+    expect(tidligereInnsigelser(p, 'frist')).toMatchObject([
+      {
+        hjemmel: '33.6.1',
+        gjelder: p.spor.frist.gjeldendeKrav!.id,
+        dokument: foerste!.dokument,
+        utfall: 'vises',
+      },
     ]);
   });
 });

@@ -63,7 +63,7 @@ it.each([
 function staar(s: Sak, spor: Spor, brev: Journalrad) {
   expect(innsigelseneFoer(s.u(), spor)).toMatchObject([{ dokument: brev.event_id }]);
   expect(tidligereInnsigelser(s.u(), spor)).toContainEqual(
-    expect.objectContaining({ utfall: 'staar', iTideBetyr: 'gir_opp', dokument: brev.event_id })
+    expect.objectContaining({ utfall: 'staar', dokument: brev.event_id })
   );
 }
 

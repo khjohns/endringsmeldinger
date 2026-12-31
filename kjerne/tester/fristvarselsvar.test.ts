@@ -27,7 +27,7 @@ import {
 import {
   standpunkteneTilVarslene,
   tidligereInnsigelser,
-  uavklarteInnsigelser,
+  innsigelseneFoer,
 } from '../utledning/innsigelser.ts';
 import { innsigelsenMotFristvarselet } from './innsigelsestilfeller.ts';
 
@@ -207,7 +207,7 @@ describe('svar på hvert fristvarsel for seg (VS-U146 nr. 12, 14 og 16, VS-U163 
       s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '33.4' }] });
       const fritt = s.u().spor.frist.varsler['33.4']!.id;
       const eget = s.send('BH', paaVarselet(fritt, { varslet_i_tide: false }));
-      expect.soft(uavklarteInnsigelser(s.u(), 'frist', krav)).toEqual([]);
+      expect.soft(innsigelseneFoer(s.u(), 'frist', krav)).toEqual([]);
       const fullt = s.send('BH', svarPaaKravet(s, iTide));
       expect.soft(brevet(s)).not.toMatch(/gir opp innsigelsen|fastholder innsigelsen/);
       expect
@@ -316,7 +316,7 @@ describe('svar på hvert fristvarsel for seg (VS-U146 nr. 12, 14 og 16, VS-U163 
       expect(
         varsleneForFristkravet(s.u(), s.u().spor.frist.gjeldendeKrav!).map((x) => x.id)
       ).toEqual([varsel, andre]);
-      const varselet = { første: 'brev 2 av 3. oktober 2026', andre: 'brev 3 av 4. oktober 2026' };
+      const varselet = { 'første': 'brev 2 av 3. oktober 2026', andre: 'brev 3 av 4. oktober 2026' };
       const foersteDato = `Byggherren gjorde først gjeldende i ${brev4} at varselet i ${varselet[mot as 'første' | 'andre']} kom for sent.`;
       s.send('BH', svarPaaKravet(s, false));
       expect(brevet(s)).toContain(foersteDato);
@@ -382,7 +382,8 @@ describe('svar på hvert fristvarsel for seg (VS-U146 nr. 12, 14 og 16, VS-U163 
     );
     s.send('BH', { type: 'brev', svar: [eget(a), eget(b)] });
     expect(s.u().spor.frist.svarPaaVarsler.map((x) => x.gjelder)).toEqual([a, b]);
-    for (const id of [a, b]) expect(uavklarteInnsigelser(s.u(), 'frist', id)).toEqual([]);
+    for (const id of [a, b])
+      expect(innsigelseneFoer(s.u(), 'frist', id).map((x) => x.gjelder)).toEqual([id]);
   });
 
   it('skiller manglende rettidighet fra en grunn uten innsigelse (VS-U146 nr. 14 og 16)', () => {

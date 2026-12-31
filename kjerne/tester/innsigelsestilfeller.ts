@@ -1,20 +1,15 @@
 /**
  * Bestemmelsene med ett varsel for hele kravet, med kravet, en ny versjon av det og svaret på det, og
- * tilfellene der byggherrens innsigelse står, må tas stilling til eller bare vises, for hver bestemmelse.
+ * tilfellene der byggherrens innsigelse står eller bare vises, for hver bestemmelse.
  * Brukes av testene for kjernen (`innsigelsesregelen.test.ts`) og for svarskjemaene
  * (`innsigelseneISkjemaene.test.ts` i Varden).
  */
 
-import { expect } from 'vitest';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import type { Innsigelseshjemmel, Part, Spor } from '../typer.ts';
-import {
-  innsigelseneFoer,
-  type TidligereInnsigelse,
-  uavklarteInnsigelser,
-} from '../utledning/innsigelser.ts';
+import { innsigelseneFoer, type TidligereInnsigelse } from '../utledning/innsigelser.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { KJERNE } from '../versjon.ts';
 import {
@@ -27,7 +22,7 @@ import {
   utenFelt,
   somSvar,
 } from './brevsak.ts';
-import { dagenTil, forloep, med, somNyttSvar, type Utfall } from './innsigelsesforloep.ts';
+import { dagenTil, forloep, IKKE, med, somNyttSvar, type Utfall } from './innsigelsesforloep.ts';
 import { type Hjemmel, type Sak, SVIKT } from './innsigelsessak.ts';
 import { dokument } from './omleggingsforloep.ts';
 
@@ -233,6 +228,8 @@ export interface Tilfellet {
   dag: string;
 }
 type Skjemautfall = TidligereInnsigelse['utfall'];
+/** Innsigelsen gjaldt et annet varsel (`vises`), eller det samme varselet for en annen kravpost. */
+type Tilfelle = Skjemautfall | 'annenKravpost';
 
 /** Sender kommandoene etter innsigelsen. */
 const etter = (f: Tilfellet, ...kommandoene: (readonly [Part, Data])[]): Tilfellet => {
@@ -264,7 +261,7 @@ function forKravposten(
 const forKravpostene = (hjemmel: Hjemmel) => ({
   spor: 'vederlag' as const,
   staar: () => forKravposten(hjemmel, med('P1')),
-  ta_stilling: () => forKravposten(hjemmel, med('P2')),
+  annenKravpost: () => forKravposten(hjemmel, med('P2')),
   vises: () => forKravposten(hjemmel, { P2: 'annet varsel' }),
 });
 const etterKravet = (hjemmel: '34.1.2' | '34.1.3') => ({
@@ -301,12 +298,12 @@ const utenDokumentet = (hjemmel: '33.4' | '34.1.2'): Tilfellet =>
   );
 
 /**
- * Saken for hvert utfall. Etter § 32.2 finnes bare den som står: saken er avsluttet når påberopelsen er
+ * Saken for hvert tilfelle. Etter § 32.2 finnes bare den som står: saken er avsluttet når påberopelsen er
  * trukket (VS-U146 punkt 20).
  */
 export const TILFELLENE: Record<
   Innsigelseshjemmel,
-  { spor: Spor } & Partial<Record<Skjemautfall, () => Tilfellet>>
+  { spor: Spor } & Partial<Record<Tilfelle, () => Tilfellet>>
 > = {
   '32.2': {
     spor: 'forhold',
@@ -315,18 +312,18 @@ export const TILFELLENE: Record<
   '33.4': {
     spor: 'frist',
     staar: () => etter(forSent('33.4'), ['TE', FELLES['33.4'].nyVersjon]),
-    ta_stilling: () => utenDokumentet('33.4'),
+    vises: () => utenDokumentet('33.4'),
   },
   '33.6.1': {
     spor: 'frist',
     staar: motDagene,
-    ta_stilling: () => etter(motDagene(), ['TE', fristkrav(25)]),
+    vises: () => etter(motDagene(), ['TE', fristkrav(25)]),
   },
   '33.6.2': {
     spor: 'frist',
     staar: () => etter(forSent('33.6.2'), ['TE', FELLES['33.6.2'].nyVersjon]),
   },
-  '34.1.2': { ...etterKravet('34.1.2'), ta_stilling: () => utenDokumentet('34.1.2') },
+  '34.1.2': { ...etterKravet('34.1.2'), vises: () => utenDokumentet('34.1.2') },
   '34.1.3': {
     spor: 'vederlag',
     staar: etterKravet('34.1.3').staar,
@@ -339,8 +336,9 @@ export const TILFELLENE: Record<
 /** Radene i `TILFELLENE`, til `it.each`. */
 export const tilfellene = () =>
   (Object.keys(TILFELLENE) as Innsigelseshjemmel[]).flatMap((hjemmel) =>
-    (['staar', 'ta_stilling', 'vises'] as const).flatMap((utfall) => {
-      const saken = TILFELLENE[hjemmel][utfall];
-      return saken ? [{ hjemmel, utfall, saken }] : [];
+    (['staar', 'vises', 'annenKravpost'] as const).flatMap((tilfelle) => {
+      const saken = TILFELLENE[hjemmel][tilfelle];
+      const utfall: Skjemautfall = tilfelle === 'staar' ? 'staar' : 'vises';
+      return saken ? [{ hjemmel, tilfelle, utfall, saken }] : [];
     })
   );

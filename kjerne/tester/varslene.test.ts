@@ -19,7 +19,7 @@ import { oppgittDatoEtterBrevet } from '../kommandoer/nyttelast.ts';
 import type { Dokument, Journalrad } from '../typer.ts';
 import { GJELDENDE_REGLER } from '../regler/regelsett.ts';
 import { venterPaaSvar } from '../utledning/predikater.ts';
-import { innsigelseneISporene, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
+import { tidligereInnsigelser } from '../utledning/innsigelser.ts';
 import { varseletForNyttSvar } from '../utledning/varslene.ts';
 import { visning } from '../utledning/visning.ts';
 import { KJERNE } from '../versjon.ts';
@@ -647,7 +647,7 @@ describe('varselet etter § 33.4 sendt fra appen (VS-U15)', () => {
       avklartVedFrafall: false,
       gjeldendeKrav: { vederlag: null, frist: null },
       harHattInnsigelse: [],
-      innsigelseneFoer: { kilder: [], forhold: [], vederlag: [], frist: [], uavklart: [] },
+      innsigelseneFoer: { kilder: [], forhold: [], vederlag: [], frist: [] },
       varselOgsaaEtter3412: undefined,
       kravpostvarsler: {},
       varseletISvaret: {},
@@ -1398,14 +1398,19 @@ describe('kravposten viser til varselet for posten (VS-U50, VS-U54, VS-U55, #166
       const innsigelsen = s.send('BH', forSent());
       s.send('TE', kravet(annet ? andre! : foerste!, 'P1'));
       const foer = s.u();
-      expect(uavklarteInnsigelser(foer, 'vederlag')).toMatchObject(
+      expect(tidligereInnsigelser(foer, 'vederlag')).toMatchObject(
         annet
-          ? [{ hjemmel: '34.4', dokument: innsigelsen.event_id, annetVarsel: nyttVarsel.event_id }]
-          : []
+          ? [
+              {
+                hjemmel: '34.4',
+                dokument: innsigelsen.event_id,
+                annetVarsel: nyttVarsel.event_id,
+                utfall: 'vises',
+              },
+            ]
+          : [{ hjemmel: '34.4', dokument: innsigelsen.event_id, utfall: 'staar' }]
       );
       const tekst = laast(s.send('BH', forSent())).join(' ');
-      const svaret = s.u().spor.vederlag.gjeldendeSvar!;
-      expect(innsigelseneISporene(foer, [svaret]).uavklart).toEqual([]);
       expect(tekst).toContain('ikke varslet før arbeidet ble igangsatt');
       // VS-U146 punkt 13 og #3631 (8149785859). Første svar på B omtaler A separat.
       if (annet) {

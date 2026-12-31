@@ -12,7 +12,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { UgyldigVurdering } from '../regler/feil.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
-import { innsigelseneFoer, uavklarteInnsigelser } from '../utledning/innsigelser.ts';
+import { innsigelseneFoer } from '../utledning/innsigelser.ts';
 import { KJERNE } from '../versjon.ts';
 import {
   type Data,
@@ -101,20 +101,17 @@ describe('tilfeldige forløp i alle sporene', () => {
       const motVarslene = iFasiten
         .filter((i) => i.hjemmel === '33.4')
         .sort((a, b) => plass(a.brev) - plass(b.brev));
-      const samlet = motVarslene.find((i) => !i.maaTaStilling) ?? motVarslene[0];
+      const samlet = motVarslene[0];
       for (const spor of ['forhold', 'frist'] as const) {
         const krav = u.spor[spor].gjeldendeKrav?.id;
         if (!krav) continue;
-        const lest = [
-          ...innsigelseneFoer(p, spor, krav).map((i) => ({ ...i, art: 'står' })),
-          ...uavklarteInnsigelser(p, spor, krav).map((i) => ({ ...i, art: 'må ta stilling' })),
-        ]
-          .map((i) => `${i.hjemmel} ${i.art}, ${i.dokument}`)
+        const lest = innsigelseneFoer(p, spor, krav)
+          .map((i) => `${i.hjemmel} står, ${i.dokument}`)
           .sort();
         const fasit = iFasiten
           .filter((i) => i.hjemmel !== '33.4' || i === samlet)
           .filter((i) => (i.hjemmel === '32.2') === (spor === 'forhold'))
-          .map((i) => `${i.hjemmel} ${i.maaTaStilling ? 'må ta stilling' : 'står'}, ${i.brev}`)
+          .map((i) => `${i.hjemmel} står, ${i.brev}`)
           .sort();
         if (String(lest) === String(fasit)) continue;
         const utenBrev = (x: string[]) => x.map((y) => y.split(',')[0]).join(' og ') || 'ingen';
