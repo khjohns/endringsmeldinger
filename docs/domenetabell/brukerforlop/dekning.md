@@ -530,10 +530,10 @@ på kilden, men har ingen kontroller ennå.
 | [VS-U165](../../plans/vedtak.md#vs-u165) | BF-01 te-har-mottatt-svaret, BF-01 te-har-godtatt-svaret, BF-04 te-har-mottatt-svaret, BF-44 te-har-mottatt-svaret | BF-44 te-har-mottatt-svaret | — |
 | [VS-U167](../../plans/vedtak.md#vs-u167) | — | BF-08 bh-har-mottatt-paaberopelsen | — |
 | [VS-U169](../../plans/vedtak.md#vs-u169) | — | BF-44 te-har-mottatt-svaret, BF-45 te-har-mottatt-svaret | BF-14 |
-| [VS-U171](../../plans/vedtak.md#vs-u171) | — | — | BF-20 |
 | [VS-U172](../../plans/vedtak.md#vs-u172) | — | BF-47 te-har-mottatt-foresporselen | — |
 | [VS-U173](../../plans/vedtak.md#vs-u173) | — | — | BF-57 |
 | [VS-U174](../../plans/vedtak.md#vs-u174) | — | BF-49 kravet-retter-dokumentasjonen | — |
 | [VS-U175](../../plans/vedtak.md#vs-u175) | — | — | BF-55 |
-| [VS-U176](../../plans/vedtak.md#vs-u176) | — | — | BF-20 |
 | [VS-U177](../../plans/vedtak.md#vs-u177) | — | BF-49 kravet-retter-dokumentasjonen | BF-10 |
+| [VS-U178](../../plans/vedtak.md#vs-u178) | — | BF-08 bh-har-mottatt-paaberopelsen, BF-37 te-har-varslet | BF-14, BF-20 |
+| [VS-U179](../../plans/vedtak.md#vs-u179) | — | — | BF-14 |

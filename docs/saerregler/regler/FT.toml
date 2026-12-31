@@ -495,10 +495,10 @@ dekker = ["M:F30"]
 id = "FT-37"
 regel = "Innsigelsen etter punkt 33.6.1 gjelder alltid kravversjonen byggherren svarer på, også når de samme dagene ble krevd i et tidligere krav."
 sted = ["kjerne/spor/frist/frysing.ts:standpunkterIFristen"]
-belegg = ["VS-U88 punkt 1", "VS-U163", "VS-U171"]
+belegg = ["VS-U88 punkt 1", "VS-U163", "VS-U178"]
 tester = ["kjerne/tester/svaret.test.ts"]
 utfall = "med videre"
-endring = "Løsningen knytter ikke dagene til et varsel (VS-U163 punkt 6). Er innsigelsen også gjort mot et tidligere krav, viser brevet til den første (VS-U171)."
+endring = "Løsningen knytter ikke dagene til et varsel (VS-U163 punkt 6). Er innsigelsen også gjort mot et tidligere krav, viser brevet til den når byggherren velger det (VS-U178)."
 grunn = "Verken feilkode eller feilinnføring."
 dekning = "modellen"
 i_det_nye = "maaVelge (33.6.1) med valgt varsel. Prøven bruker alltid det nye kravet."
@@ -899,9 +899,9 @@ sted = [
   "kjerne/spor/frist/format.ts:svaretGjelderFristvarselet",
   "kjerne/spor/frist/kommando.ts:standpunkterPaaFristvarselet",
 ]
-belegg = ["VS-U146 punkt 16"]
+belegg = ["VS-U146 punkt 16", "VS-U178"]
 utfall = "med videre"
-endring = "Har byggherren ingen innsigelse, og ikke hatt det i et brev før, kan de ikke svare bare på varselet (VS-U146 punkt 16)."
+endring = "Har byggherren ingen innsigelse, og ikke hatt det i et brev i saken før etter samme bestemmelse, kan de ikke svare bare på varselet (VS-U146 punkt 16 og VS-U178)."
 dekning = "modellen"
 i_det_nye = "varseletKanBesvares."
 dekker = [
@@ -1543,9 +1543,9 @@ dekker = ["M:F3163h"]
 id = "FT-113"
 regel = "Frafaller byggherren en innsigelse i et nytt svar på samme krav, sier brevet det og viser til brevet den sto i. Det står uten forutsetning."
 sted = ["kjerne/spor/frist/tekst.ts:vilkaarene", "kjerne/spor/frist/tekst.ts:omRettidigheten"]
-belegg = ["VS-U146 punkt 12", "LV-U107", "VS-U171", "VS-U176"]
+belegg = ["VS-U178", "LV-U107"]
 utfall = "med videre"
-endring = "Brevet sier det når innsigelsen gjaldt det samme varselet, også på tvers av kravversjoner (VS-U146 punkt 12). Innsigelsen etter punkt 33.6.1 gjelder kravet: Kommer dagene i en ny versjon i tide, sier brevet ikke at den første innsigelsen er gitt opp (VS-U171). Gjentas innsigelsen senere, viser brevet til den første og sier hvilket krav den gjaldt (VS-U176)."
+endring = "Brevet sier ikke at innsigelsen er frafalt. Det sier at byggherren ikke har noen innsigelse, når de har hatt en før i saken etter samme bestemmelse, også mot et annet krav. Det viser til det tidligere svaret bare når byggherren velger det (VS-U178)."
 dekning = "mangler"
 i_det_nye = "Frafalt innsigelse: innsagt i modellen husker innsigelsen. Teksten mangler."
 tema = ["brevet"]

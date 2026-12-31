@@ -180,6 +180,11 @@
       "dato": "2026-12-07",
       "forhold": "#2733, VS-U109, VS-U110",
       "hva": "D-6: svaret på et varsel som står alene, kan ikke sendes uten innsigelse, oppgivelse eller standpunkt til justeringen."
+    },
+    {
+      "dato": "2026-12-31",
+      "forhold": "#3659, VS-U178",
+      "hva": "D-6: svaret bare på varselet kan si at byggherren ikke har noen innsigelse når de har hatt en før etter samme bestemmelse."
     }
   ],
   "steg": [
@@ -345,10 +350,11 @@
           ]
         },
         {
-          "tekst": "BH ser at et svar på varselet som bare sier at varselet kom i tide, uten en påberopelse å gi opp, ikke sendes: har BH ingen innsigelse, trenger BH ikke svare. Svaret på varselet etter punkt 34.3.3 med standpunktet til justeringen kan sendes.",
+          "tekst": "BH ser at et svar på varselet som bare sier at varselet kom i tide, uten en innsigelse etter samme bestemmelse før i saken, ikke sendes: har BH ingen innsigelse, trenger BH ikke svare. Svaret på varselet etter punkt 34.3.3 med standpunktet til justeringen kan sendes.",
           "kilde": [
             "VS-U109",
-            "VS-U110"
+            "VS-U110",
+            "VS-U178"
           ]
         }
       ]

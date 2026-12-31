@@ -596,8 +596,9 @@ dekker = ["M:F3161j"]
 id = "TK-50"
 regel = "Har byggherren ingen innsigelse mot varselet, og har de ikke hatt en i et tidligere brev i saken, sier brevet ikke noe om varselet. Det gjelder også dagene etter punkt 33.6.1 og svaret bare på et varsel."
 sted = ["kjerne/frosset/brevdeler.ts:utelates", "kjerne/frosset/blankettdeler.ts:rettidigheten"]
-belegg = ["VS-U146 punkt 16"]
+belegg = ["VS-U146 punkt 16", "VS-U178"]
 utfall = "med videre"
+endring = "Har de hatt en innsigelse før i saken etter samme bestemmelse, også mot et annet varsel eller krav, sier brevet at de ikke har noen (VS-U178)."
 dekning = "prøven"
 i_det_nye = "svardelen og fristsvaret nevner bare varsler med innsigelse"
 dekker = ["M:F2731a", "M:F2731c", "M:F2733c", "M:F3222d"]
@@ -646,10 +647,9 @@ sted = [
   "kjerne/frosset/brevdeler.ts:innsigelsenFoer",
   "kjerne/frosset/blankettdeler.ts:innsigelsen",
 ]
-belegg = ["VS-U146 punkt 13", "LV-U119", "VS-U171", "VS-U176"]
+belegg = ["VS-U146 punkt 13", "VS-U178"]
 utfall = "med videre"
-endring = "Gjaldt den tidligere innsigelsen et annet varsel, sier brevet det (R:BR-11). Innsigelsen kan også være gitt i et innlegg eller et dokument, også i en annen sak (VS-U146 punkt 13). Er den frafalt i et brev, regnes bare det som er gitt etterpå. Gjaldt innsigelsen etter punkt 33.6.1 et tidligere krav, viser alle senere brev til den første innsigelsen og sier hvilket krav den gjaldt (VS-U171), også når byggherren i mellomtiden har svart at dagene i en annen versjon kom i tide (VS-U176)."
-grunn = "For kravposter etter 34.4 omtaler brevet den første innsigelsen mot det tidligere varselet separat. Det nye varselet har egen dato. Dette gjelder også når innsigelsen først stod i et eget varselsvar (VS-U146 punkt 13)."
+endring = "Brevet viser bare til de tidligere svarene byggherren velger, med datoen og hva de gjaldt, og sier ikke hva som er først (VS-U178). Byggherren kan også vise til et innlegg, et dokument eller et brev i en annen sak (VS-U146 punkt 13)."
 dekning = "mangler"
 i_det_nye = "Tidligere standpunkt: Svaret sier ikke hvor innsigelsen først ble gitt. Modellen har bare foerstGitt på brevet"
 tema = ["flere saker", "svaret, varslene og innsigelsene"]
@@ -662,9 +662,9 @@ sted = [
   "kjerne/frosset/blankettdeler.ts:rettidigheten",
   "kjerne/frosset/ordlyd.ts:BLANKETTENS_ORDLYD",
 ]
-belegg = ["VS-U146 punkt 12", "LV-U84 punkt 16", "LV-U5"]
+belegg = ["VS-U178", "LV-U84 punkt 16", "LV-U5"]
 utfall = "med videre"
-endring = "Står bare når innsigelsen gjaldt det samme varselet. Er det nye kravet selv varselet om dagene, sier brevet ikke noe (R:BR-12)."
+endring = "Brevet sier ikke at innsigelsen er frafalt. Det sier at byggherren ikke har noen innsigelse når de har hatt en før i saken etter samme bestemmelse, og hvilken kravpost det gjelder. Det viser til det tidligere brevet bare når byggherren velger det (VS-U178). Det gjelder også punkt 34.4 (VS-U179)."
 dekning = "mangler"
 i_det_nye = "Frafall av innsigelse: Brevet sier ikke at innsigelsen er frafalt"
 tema = ["svaret, varslene og innsigelsene"]
@@ -688,7 +688,7 @@ regel = "Viser kravposten til et annet varsel enn det den tidligere innsigelsen 
 sted = ["kjerne/utledning/innsigelser.ts:uavklart"]
 belegg = ["VS-U146 punkt 12, 13 og 16"]
 utfall = "faller"
-grunn = "Uten innsigelse nå eller tidligere i et brev mot varselet kravposten bygger på, utelates det. Ved en ny innsigelse omtales den tidligere innsigelsen mot et annet varsel separat (R:BR-04 og BR-11)."
+grunn = "VS-U146 punkt 12 og VS-U178: Byggherren tar stilling til varselet kravet bygger på nå. Har de ingen innsigelse mot det, men har hatt en mot et annet varsel etter samme bestemmelse, sier brevet at de ikke har noen."
 
 [[regel]]
 id = "TK-58"

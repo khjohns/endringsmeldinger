@@ -215,7 +215,9 @@
     "VS-U109",
     "VS-U110",
     "LV-U109",
-    "KA-U92"
+    "KA-U92",
+    "VS-U178",
+    "VS-U179"
   ],
   "venter_paa": [
     "#1299",
@@ -343,6 +345,16 @@
       "dato": "2026-12-22",
       "forhold": "#3231",
       "hva": "D-15 viser til EO-U65 og EO-U69 for en kravpost mot et fradrag uten beløp."
+    },
+    {
+      "dato": "2026-12-31",
+      "forhold": "#3659, VS-U178",
+      "hva": "D-20: svaret bare på varselet kan si at byggherren ikke har noen innsigelse når de har hatt en før etter samme bestemmelse. Et svar som ikke er sendt, beholder valget når kravet trekkes og sendes på nytt (orkestratorens lesning av svaret på spørsmål 5)."
+    },
+    {
+      "dato": "2026-12-31",
+      "forhold": "#3659, VS-U179",
+      "hva": "D-20: har byggherren ikke lenger innsigelsen etter punkt 34.4, sier brevet at de ikke har noen innsigelse mot varselet."
     }
   ]
 }
