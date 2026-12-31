@@ -3217,6 +3217,33 @@ describe.skipIf(!SQLSERVER_TILKOBLING)('godkjenningen av byggherrens svar', () =
         expect(await journalen(b.sakId)).toHaveLength(lengde + 1);
       }, 40_000);
 
+      it.each(['feiler', 'gir ingen tilgang'] as const)(
+        'avgjør tidsavbruddet svaret når den nye lesingen av svaret %s',
+        async (lesingen) => {
+          const b = await enDag(await nyFrist());
+          const kropp = await godkjenningen(b);
+          const foer = await journalen(b.sakId);
+          const les = pakker.lesPakke;
+          const vakt = vi.spyOn(pakker, 'lesPakke').mockImplementationOnce(les);
+          vakt.mockImplementationOnce(async () => {
+            if (lesingen === 'feiler') throw new Error('Basen svarer ikke');
+            return null;
+          });
+          try {
+            const svar = await iTransaksjon(o.datalag.kjoeretid.pool, kontekst(o.bh), async (r) => {
+              await r().execute('koe_api.laas_godkjenningene');
+              return godkjennDet(b.sti, kropp);
+            });
+            expect(vakt).toHaveBeenCalledTimes(2);
+            expect(svar).toMatchObject({ status: 503, kropp: { error: 'MIDLERTIDIG_OPPTATT' } });
+          } finally {
+            vakt.mockRestore();
+          }
+          expect(await journalen(b.sakId)).toEqual(foer);
+        },
+        40_000
+      );
+
       it('begge parter tar låsen i sitt eget prosjekt og får ingenting tilbake, og andre avvises', async () => {
         for (const k of [te(), kontekst(o.bh)]) {
           const svar = await tarLaasen(k);
