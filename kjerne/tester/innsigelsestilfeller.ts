@@ -122,10 +122,7 @@ export function utfallet(s: Sak, spor: Spor, hjemmel: Innsigelseshjemmel): Utfal
   const etter = (alle: readonly { hjemmel: string; dokument: string }[]) =>
     alle.filter((i) => i.hjemmel === hjemmel).map((i) => i.dokument);
   const staar = etter(innsigelseneFoer(u, spor, krav));
-  const maa = etter(uavklarteInnsigelser(u, spor, krav));
-  expect(staar.length + maa.length, 'høyst ett utfall').toBeLessThanOrEqual(1);
-  if (staar.length) return { staar: staar[0] };
-  return maa.length ? { maaTaStilling: maa[0] } : 'gjelder ikke';
+  return staar.length ? { staar: staar[0] } : IKKE;
 }
 
 /** Bestemmelsene med ett varsel for hele kravet, med kravet, en ny versjon av det og svaret på det. */

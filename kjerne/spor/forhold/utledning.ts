@@ -4,7 +4,7 @@
  * (`KONTROLLER_I_FORHOLDET`, som `utledning/kontroller.ts` slår opp gjennom `KONTROLLER`, #1783).
  */
 
-import { innsigelserAaSvarePaa } from '../../utledning/innsigelser.ts';
+import { harInnsigelseEtter322 } from '../../utledning/innsigelser.ts';
 import { dokumenterI, registrertDato } from '../../format/leser.ts';
 import { enighetenOm } from '../../utledning/aksepten.ts';
 import { gjeldendeDokumenter } from '../../utledning/dokumentene.ts';
@@ -193,7 +193,7 @@ export function varsleneEtterDato(
 
 /* VS-U146 punkt 12. Et nytt svar uten innsigelsen frafaller den også etter retting av varselet. */
 export const frafallerInnsigelsen = (u: Utledning, gjelder: string) =>
-  innsigelserAaSvarePaa(u, 'forhold', gjelder).length > 0;
+  harInnsigelseEtter322(u, gjelder);
 
 /** VS-U146 punkt 9 og 10. Første varsel påberopelsen bygger på, også etter et bytte. */
 export function varseletForForholdssvaret(

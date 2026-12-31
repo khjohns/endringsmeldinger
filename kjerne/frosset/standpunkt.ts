@@ -26,8 +26,6 @@ export interface StandpunktTilVarselet {
  * med brevet den først ble gjort gjeldende i (`innsigelseneFoer` i utledningen, #2750).
  */
 export interface InnsigelseFoer {
-  /** Grunnen til innsigelsen etter 33.4 er endret siden første brev. */
-  endretGrunn?: true;
   gjelder: string;
   hjemmel: Innsigelseshjemmel;
   dokument: string;
@@ -42,14 +40,9 @@ export interface Innsigelseskilde {
   svar: string;
 }
 
-/**
- * Innsigelsene som står før brevet i hvert spor (`innsigelseneFoer`), og `uavklart`: innsigelsene byggherren
- * tar stilling til i brevet (`uavklarteIBrevet`).
- */
+/** Innsigelsene som står før brevet i hvert spor (`innsigelseneFoer`). */
 export interface InnsigelseneISporene extends Readonly<Record<Spor, readonly InnsigelseFoer[]>> {
   readonly kilder: readonly Innsigelseskilde[];
-  /** For en annen kravpost viser gitt til den første innsigelsen mot akkurat dette varselet. */
-  readonly uavklart: readonly (InnsigelseFoer & { gitt?: FoerstGitt })[];
 }
 
 /** Innsigelsene for et dokument uten svar. */
@@ -58,7 +51,6 @@ export const INGEN_INNSIGELSER: InnsigelseneISporene = {
   vederlag: [],
   frist: [],
   kilder: [],
-  uavklart: [],
 };
 
 export const FRYSING = {
