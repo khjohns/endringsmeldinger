@@ -1504,9 +1504,9 @@ sted = [
   "kjerne/spor/vederlag/tekst.ts:svaretPaaVarseletsDeler",
   "kjerne/spor/vederlag/tekst.ts:medInnledningen",
 ]
-belegg = ["VS-U146 punkt 16 og V7"]
+belegg = ["VS-U146 punkt 16 og V7", "VS-U178"]
 utfall = "med videre"
-endring = "Kan sendes uten en innsigelse når byggherren har hatt en i et brev i saken, og alltid etter V7. Brevet trenger en tekst for det (VS-U146 punkt 16)."
+endring = "Kan sendes uten en innsigelse når byggherren har hatt en i et brev i saken etter samme bestemmelse, og alltid etter V7. Brevet sier da at de ikke har noen innsigelse (VS-U178)."
 grunn = "Verken feilkode eller feilinnføring. for selve teksten."
 dekning = "mangler"
 i_det_nye = "Svar på varselet alene: Brevet finnes ikke."
@@ -1616,9 +1616,9 @@ sted = [
   "kjerne/spor/vederlag/tekst.ts:leddISvaretPaaVarselet",
   "kjerne/spor/vederlag/ordlyd.ts:VEDERLAGSLINJENS_ORDLYD",
 ]
-belegg = ["VS-U146 punkt 12 og 16", "LV-U84"]
+belegg = ["VS-U146 punkt 12 og 16", "LV-U84", "VS-U178"]
 utfall = "med videre"
-endring = "Et svar sier ikke at varselet kom i tide. Linjen sier at byggherren ikke har en innsigelse, eller at den er frafalt (endringen av LV-U84 punkt 16 og MM-U47 i VS-U146)."
+endring = "Et svar sier ikke at varselet kom i tide. Linjen sier at byggherren ikke har en innsigelse, og ikke at den er frafalt (VS-U178). Hva som gjelder for punkt 34.4, er åpent (#3661)."
 grunn = "Verken feilkode eller feilinnføring."
 dekning = "mangler"
 i_det_nye = "Sammendraget og linjene: Finnes ikke."

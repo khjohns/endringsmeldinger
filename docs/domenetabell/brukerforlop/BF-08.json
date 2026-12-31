@@ -286,6 +286,7 @@
             "LV-U4",
             "LV-U8",
             "VS-U108",
+            "VS-U178",
             "LV-U39",
             "LV-U35",
             "MM-U9"
@@ -559,6 +560,11 @@
       "dato": "2026-12-27",
       "forhold": "VS-U167, #3561",
       "hva": "Forståelsen sa at frafall ikke kan velges sammen med at varselet kom for sent. Det kan det, og frafallet gjelder da bare hvis innsigelsen ikke fører frem."
+    },
+    {
+      "dato": "2026-12-31",
+      "forhold": "#3659, VS-U178",
+      "hva": "Brevet sier at byggherren ikke har noen innsigelse mot varselet når de har hatt en før i saken."
     }
   ]
 }

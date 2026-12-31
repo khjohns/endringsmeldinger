@@ -78,10 +78,10 @@ sted = [
   "kjerne/utledning/innsigelser.ts:erGittOpp",
   "kjerne/utledning/innsigelser.ts:uttalelsen",
 ]
-belegg = ["VS-U146 punkt 12 og 16", "VS-U137 punkt 3, 4 og 12"]
+belegg = ["VS-U146 punkt 12 og 16", "VS-U137 punkt 3, 4 og 12", "VS-U178"]
 tester = ["kjerne/tester/trekkogsend.test.ts"]
 utfall = "med videre"
-endring = "Hvert svar sier selv hvilke innsigelser byggherren har. En innsigelse svaret ikke har med, er frafalt (VS-U146 punkt 12)."
+endring = "Hvert svar sier selv hvilke innsigelser byggherren har. Utfallet følger det siste svaret (VS-U146 punkt 12). Løsningen sier ikke at en innsigelse er gitt opp (VS-U178)."
 dekning = "delvis"
 i_det_nye = "Frafall av innsigelser: Et nytt svar uten innsigelsen virker. Brevet sier ikke frafalt, og endringsordren frafaller ikke innsigelser mot varslene."
 tema = ["svaret, varslene og innsigelsene"]
@@ -104,9 +104,9 @@ sted = [
   "kjerne/utledning/innsigelser.ts:innsigelsen",
   "kjerne/utledning/innsigelser.ts:tidligereInnsigelser",
 ]
-belegg = ["VS-U146 punkt 13", "LV-U119", "VS-U171", "VS-U176"]
+belegg = ["VS-U178", "LV-U119"]
 utfall = "med videre"
-endring = "Løsningen kan foreslå brevet, og byggherren sier hvor og når innsigelsen først ble gitt, også i et innlegg eller et dokument. Er den frafalt for kravposten i et brev, regnes bare det som er gitt etter det. Gjaldt den et annet varsel, sier brevet det (punkt 13). Etter punkt 33.6.1 regnes den første innsigelsen også når kravet er kommet i ny versjon (VS-U171), også når byggherren i mellomtiden har svart at dagene i en annen versjon kom i tide (VS-U176)."
+endring = "Løsningen regner ikke ut når innsigelsen først ble gitt. Skjemaet viser de tidligere svarene med dato og hva de gjaldt, og byggherren velger hvilke brevet viser til (VS-U178). De kan også vise til et innlegg, et dokument eller et brev i en annen sak (VS-U146 punkt 13)."
 dekning = "delvis"
 i_det_nye = "Først gitt: Modellen: Brev.foerstGitt. Prøven bare for godtakelsen. Forslaget og regelen om frafall mangler."
 tema = ["brevet"]
@@ -119,9 +119,9 @@ sted = [
   "kjerne/utledning/innsigelser.ts:gittEtter",
   "kjerne/utledning/innsigelser.ts:uttalelsen",
 ]
-belegg = ["VS-U146 punkt 13"]
+belegg = ["VS-U178"]
 utfall = "med videre"
-endring = "Følger av at byggherren tar stilling til hvert varsel. Gjaldt den tidligere innsigelsen et annet varsel, sier brevet det (punkt 13). Rekkefølgen er den i journalen, ikke den oppgitte datoen (OV-U150 punkt 1)."
+endring = "Følger av at byggherren tar stilling til hvert varsel, og at løsningen ikke regner ut en første dato (VS-U178). Rekkefølgen er den i journalen, ikke den oppgitte datoen (OV-U150 punkt 1)."
 dekning = "delvis"
 i_det_nye = "Først gitt: Innsigelsen gjelder det enkelte varselet. At den tidligere gjaldt et annet, sies ikke."
 tema = ["samme dag", "brevet"]
@@ -158,7 +158,7 @@ regel = "Et svar som ikke sier noe om varselet etter punkt 34.4, gir ikke opp en
 sted = ["kjerne/utledning/innsigelser.ts:uttalelsen"]
 belegg = ["VS-U146 punkt 12", "LV-U118"]
 utfall = "faller"
-grunn = "VS-U146 punkt 12 snur regelen: Et nytt svar uten innsigelsen frafaller den, og brevet sier det."
+grunn = "VS-U146 punkt 12 snur regelen: Et nytt svar erstatter hele det forrige, og innsigelsen står ikke når den ikke er med. Hva brevet sier for punkt 34.4, er åpent (#3661)."
 dekker = ["M:F777"]
 
 [[regel]]
@@ -168,9 +168,9 @@ sted = [
   "kjerne/utledning/innsigelser.ts:tidligereInnsigelser",
   "kjerne/utledning/visning.ts:innsigelseneVedVarslene",
 ]
-belegg = ["VS-U146 punkt 12 og 13"]
+belegg = ["VS-U146 punkt 12", "VS-U178"]
 utfall = "med videre"
-endring = "Skjemaet viser det forrige svaret på varselet som en opplysning. Utfallene «står», «ta stilling» og «gjelder ikke» faller (punkt 12)."
+endring = "Skjemaet viser alle byggherrens tidligere svar i saken, med dato og hva de gjaldt, og byggherren krysser av for dem brevet skal vise til. Ingenting er krysset av på forhånd (VS-U178). Utfallene «står», «ta stilling» og «gjelder ikke» faller (VS-U146 punkt 12)."
 dekning = "mangler"
 i_det_nye = "Skjemaene: Skjemaet og de tidligere innsigelsene er ikke med. innsagt husker bare varslene."
 tema = ["skjemaene og hva som tilbys"]
@@ -203,9 +203,9 @@ dekker = ["M:F3454e"]
 id = "UT-17"
 regel = "Løsningen viser byggherrens siste standpunkt til hvert varsel, også når de har sagt at varselet kom i tide, og også når det ble sagt i et svar bare på varselet."
 sted = ["kjerne/utledning/innsigelser.ts:standpunkteneTilVarslene"]
-belegg = ["VS-U146 punkt 12 og 16"]
+belegg = ["VS-U146 punkt 12 og 16", "VS-U178"]
 utfall = "med videre"
-endring = "Et svar sier ikke lenger at varselet kom i tide (MM-U47 og LV-U84 punkt 16 som endret). Løsningen viser innsigelsen, frafallet og svaret på varselet etter punkt 34.3.3. Et svar på kravet erstatter svarene bare på varslene (punkt 12)."
+endring = "Et svar sier ikke lenger at varselet kom i tide (MM-U47 og LV-U84 punkt 16 som endret). Løsningen viser innsigelsen, at byggherren ikke har noen når brevet sier det (VS-U178), og svaret på varselet etter punkt 34.3.3. Et svar på kravet erstatter svarene bare på varslene (punkt 12)."
 dekning = "mangler"
 i_det_nye = "Svar på varsler: Siste standpunkt til hvert varsel lagres ikke. innsagt sier bare at det har vært en innsigelse."
 tema = ["svaret, varslene og innsigelsene"]
