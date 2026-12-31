@@ -292,7 +292,6 @@
   // Leselinjen for en lukket kravpost: standpunktene slik kjernen skriver dem, eller valgene
   // til svaret er fullstendig.
   const leselinje = (p: Kravpost): Leselinje[] => {
-    const hjemmel = hjemmelenVedFormen(p);
     const fra = leselinjeneMedVilkaar(nyeStandpunkter, p, VEDERLAGET.lagetVilkaar);
     if (fra.length) return fra;
     const v = postvalget(valg, p.betegnelse);
