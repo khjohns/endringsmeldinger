@@ -4,6 +4,7 @@
  * herfra. Sakene leses med kjernen (`forlengelseneISakene`), og grupperingen og datoen står i
  * kjernen (`fristtabellsvaret` og `datoenEtterForlengelsene` i `kjerne/spor/frist/visning.ts`).
  */
+import type { Kommando } from '../kjerne/kommandoer/kommando.ts';
 import { utledJournal } from '../kjerne/kommandoer/skriving.ts';
 import { forlengelseneISakene } from '../kjerne/spor/frist/utledning.ts';
 import type { Utledning } from '../kjerne/utledning/typer.ts';
@@ -12,6 +13,29 @@ import type { Sakskode } from '../kjerne/typer.ts';
 import type { Kjerne } from '../kjerne/versjon.ts';
 import type { Foresp } from './datalag.ts';
 import { lesAlleSakene, type LestSak } from './saksliste.ts';
+
+/**
+ * Kommandoene som er vurdert til aldri å endre forlengelsene i saken (#3635). En ny type settes inn her
+ * først når `dagenestaar.test.ts` prøver den.
+ */
+export const UTEN_VIRKNING_FOR_DAGENE: ReadonlySet<unknown> = new Set<Kommando['type']>([
+  'innlegg',
+  'registrert_brev',
+  'ikke_i_saken',
+  'send_varsel',
+  'foresporsel',
+  'korrigering',
+  'kunnskapsdato',
+]);
+
+/**
+ * Om kommandoen fra klienten lar forlengelsene i saken stå, så den ikke trenger å vente på
+ * godkjenningene. En type som ikke er vurdert, venter.
+ */
+export function dageneStaar(kommando: unknown): boolean {
+  const { type, spor } = (kommando ?? {}) as { type?: unknown; spor?: unknown };
+  return type === 'krav' ? spor === 'vederlag' : UTEN_VIRKNING_FOR_DAGENE.has(type);
+}
 
 /** En sak i prosjektet med utledningen av journalen. */
 export type UtledetSak = Pick<LestSak, 'sakId' | 'sakskode' | 'journal'> & { u: Utledning };
