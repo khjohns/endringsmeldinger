@@ -336,8 +336,8 @@ export const VARSELBREVET = '7f1c2d3e-0000-4000-8000-000000003304';
 /** Et vedlegg ved kravet om fristforlengelse (#1823). */
 export const PLAN = '7f1c2d3e-0000-4000-8000-000000003361';
 
-export function somSvar(s: ReturnType<typeof sak>, krav: Data) {
-  const [f] = s.u().spor.frist.foresporsler;
+export function somSvar(s: ReturnType<typeof sak>, krav: Data, nr = 0) {
+  const f = s.u().spor.frist.foresporsler.at(nr)!;
   const henvisning = { hendelse: f.hendelse, element: f.foresporsel, dato: f.sendt };
   return { ...krav, innhold: { ...(krav.innhold as Data), svarer_paa: [henvisning] } };
 }

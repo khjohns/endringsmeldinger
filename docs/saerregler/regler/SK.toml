@@ -1763,13 +1763,17 @@ dekker = ["M:F485"]
 [[regel]]
 id = "SK-151"
 regel = "Kravet kan ikke bygge på et varsel som ble sendt en senere dag. Samme dag godtas. Bare rettingene fra før kravet regnes med, så en senere retting gjør ikke et sendt krav ugyldig."
-sted = ["kjerne/utledning/utled.ts:utledSporene"]
+sted = [
+  "kjerne/spor/vederlag/utledning.ts:avvikIVederlagsvarslene",
+  "kjerne/utledning/varselendringer.ts:avvikIVarslene",
+]
 belegg = ["VS-U146 punkt 17", "MM-U43 punkt 8"]
 utfall = "med videre"
 endring = "Gjelder varslene etter alle bestemmelsene, også i et dokument og i en annen sak (DO-26). En ny dato som er senere enn kravet, avvises når den rettes (DO-56)."
 dekning = "modellen"
 i_det_nye = "ingenDatoErSenere og varselFoerKravet. Prøven prøver bare vederlaget"
 tema = ["samme dag"]
+dekker = ["M:F3647b", "M:F3647u", "M:F3647v"]
 
 [[regel]]
 id = "SK-152"

@@ -25,7 +25,6 @@ import {
   kravpostenI,
   kunnskapsdatoTekst,
   tidligere,
-  gjelderAnnenKravpost,
   utelates,
   varseletErVedlagt,
   type Tema,
@@ -684,14 +683,26 @@ function innsigelseshistorikk(x: Rettidighet, sammenhengen: Svarsammenhengen, na
     varsler.some((v) => v.id === id || v.henvisning.element === id);
   const om = (id?: string) =>
     omVarselet(id ? { ...x, motVarslene: [id] } : x, 'varselet', sammenhengen);
-  const kilder = b
-    .kilder(x)
+  const kildene = b.kilder(x).filter(({ gitt }) => !gitt.post || hoved || gitt.post === x.gjelder);
+  const iKravet = (id?: string) => poster.some((p) => p.id === id);
+  const kilder = kildene
+    // VS-U146 punkt 13 og 16. Det som er sagt for en kravpost i kravet, går foran det egne svaret på varselet.
     .filter(
       ({ gitt }) =>
-        !gitt.post ||
-        (hoved
-          ? !gjelder(gitt.varsel) || poster.some((p) => p.id === gitt.post)
-          : gitt.post === x.gjelder)
+        gitt.post || !kildene.some((k) => iKravet(k.gitt.post) && k.gitt.varsel === gitt.varsel)
+    )
+    // VS-U164. Svaret er samlet, så innsigelsen gis også opp når kravpostene den gjaldt, er byttet ut.
+    .filter(
+      ({ gitt }, i, alle) =>
+        !hoved ||
+        iKravet(gitt.post) ||
+        !gjelder(gitt.varsel) ||
+        !alle.some(
+          (k, j) =>
+            k.gitt.varsel === gitt.varsel &&
+            k.gitt.hendelse === gitt.hendelse &&
+            (iKravet(k.gitt.post) || j < i)
+        )
     );
   const steder = x.foerstGitt ?? [];
   const tidligere = steder.filter((v) => v.hendelse !== b.t.nytt.id);
@@ -754,7 +765,11 @@ function innsigelseshistorikk(x: Rettidighet, sammenhengen: Svarsammenhengen, na
     }
     if (
       !x.iTide &&
-      steder.some((v) => v.varsel === gitt.varsel && (!gitt.post || v.post === gitt.post))
+      steder.some(
+        (v) =>
+          v.varsel === gitt.varsel &&
+          (!gitt.post || v.post === gitt.post || (hoved && !iKravet(gitt.post)))
+      )
     )
       continue;
     if (!x.iTide && !hoved && !x.motVarslene) continue;
@@ -1316,24 +1331,6 @@ function varselruten(
   const datoene = [...datoer, ...frafall.flatMap((l) => [...ledd(' '), ...l])];
   const saerskilt = utgifteneVarseletGjelder(x, sammenhengen);
   const svarOmVarslene = [...frafall];
-  if (x.iTide && navn && (x.hjemmel === '34.1.3' || erKravpostvarselhjemmel(x.hjemmel))) {
-    const flere = varsleneForStandpunktet(x, sammenhengen).length > 1;
-    for (const { gjelder, hjemmel, gitt } of b.t.saken.innsigelseneFoer.uavklart) {
-      if (gjelder !== x.gjelder || hjemmel !== x.hjemmel || !gitt) continue;
-      const kilde = b.foerstGitt(gitt);
-      svarOmVarslene.push(
-        standpunktsledd(
-          ...BLANKETT.innsigelsenGjelderIkke(kilde, x.hjemmel, navn),
-          ...(flere && gitt.varsel
-            ? BLANKETT.innsigelsenGjaldt(
-                kilde,
-                omVarselet({ ...x, motVarslene: [gitt.varsel] }, 'varselet', sammenhengen)
-              )
-            : [])
-        )
-      );
-    }
-  }
   if (x.iTide && svarOmVarslene.length) {
     const ledetekst =
       x.hjemmel === '34.4'
@@ -1582,7 +1579,7 @@ function svaretPaaVarseletsDeler(
  * justeringen forutsetter (LV-U107).
  */
 function varselsvaretISammendraget({ s, felles, b }: Svarsammenhengen): Blankettledd[] {
-  const { rettidigheten, gjelderIkke, justeringen, ingen } = BLANKETT.varselISammendraget;
+  const { rettidigheten, justeringen, ingen } = BLANKETT.varselISammendraget;
   const ordene = (standpunkter: readonly Standpunkt[]) => {
     const forSent = standpunkter.some(
       (x) => x.art === 'rettidighet' && x.hjemmel === '34.3.3' && !x.iTide
@@ -1596,11 +1593,9 @@ function varselsvaretISammendraget({ s, felles, b }: Svarsammenhengen): Blankett
         return [justeringen(x.godtar, x.godtar && vilkaarene.length ? b.hvis(vilkaarene) : null)];
       if (x.art !== 'rettidighet' || utelates(x, b.t)) return [];
       return [
-        x.iTide && gjelderAnnenKravpost(x, b.t.saken.innsigelseneFoer.uavklart)
-          ? gjelderIkke(x.hjemmel)
-          : x.iTide && !b.innsigelsen(x)
-            ? `Byggherren har ingen innsigelse mot varselet etter punkt ${x.hjemmel}.`
-            : rettidigheten(x.hjemmel, x.iTide, x.mener),
+        x.iTide && !b.innsigelsen(x)
+          ? `Byggherren har ingen innsigelse mot varselet etter punkt ${x.hjemmel}.`
+          : rettidigheten(x.hjemmel, x.iTide, x.mener),
       ];
     });
   };

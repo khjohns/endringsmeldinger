@@ -117,12 +117,7 @@ export const JOURNALRADEN: Lesbar[] = [
     'format/leser.ts',
     'rad',
     'dokumenterI',
-    [
-      'utledning/bortfallet.ts:sendtEtter',
-      'utledning/aksepten.ts',
-      'utledning/dagene.ts',
-      'utledning/varslene.ts',
-    ],
+    ['utledning/aksepten.ts', 'utledning/dagene.ts', 'utledning/varslene.ts'],
   ],
   [
     'format/leser.ts',

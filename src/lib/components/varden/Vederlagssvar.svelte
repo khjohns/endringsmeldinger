@@ -40,8 +40,13 @@
   import Tekstomraade from './Tekstomraade.svelte';
   import Varseldatoer from './Varseldatoer.svelte';
   import Varselspoersmaal from './Varselspoersmaal.svelte';
-  import { innsigelsenSomHindrer } from '#lib/kjernesak/innsigelser.ts';
-  import { innsigelseneISkjemaet, innsigelseneVed, innsigelsespoersmaalet } from './innsigelser';
+  import { innsigelsenVedSpoersmaalet } from '#lib/kjernesak/innsigelser.ts';
+  import {
+    innsigelseneISkjemaet,
+    innsigelseneVed,
+    innsigelsespoersmaalet,
+    innsigelseForEnAnnen,
+  } from './innsigelser';
   import {
     avslaarJusteringen,
     beloepet,
@@ -68,7 +73,6 @@
     type Svarvalg,
   } from './kommandoer';
   import { fokuser } from './mangler';
-  import { innsigelsenGjaldtIkke } from './varsellinjene';
   import { brevet, nyttSvarIUtkastet, sisteKunnskapsdatoen, standpunktene } from './lesing';
   import {
     type Skjemalinje,
@@ -600,7 +604,7 @@
   // Skjemaet har punktet for varselet når innsigelsen er ventet, lagt til eller gjort gjeldende før.
   let lagtTil = $state(false);
   const varseletStaar = $derived(
-    lagtTil || valg.omVarselet !== null || !!innsigelsenSomHindrer(tidligere('34.1.2'))
+    lagtTil || valg.omVarselet !== null || !!innsigelsenVedSpoersmaalet(tidligere('34.1.2'))
   );
   async function leggTilInnsigelsen() {
     lagtTil = true;
@@ -611,8 +615,9 @@
     const foer = varseletFoer(u, p);
     if (!foer?.iTide || hjemmelenVedFormen(p) !== '34.3.3') return null;
     const brev = brevet(u, foer.dokument)!;
-    const annet = innsigelsenGjaldtIkke(u, foer.dokument, p);
-    return annet ? SKJEMA.uavklart.gjaldtIkke(brev, annet) : SKJEMA.varseletITideFoer(brev);
+    return innsigelseForEnAnnen(u, foer.dokument, p.id)
+      ? SKJEMA.ingenInnsigelseFor(p.betegnelse, brev)
+      : SKJEMA.varseletITideFoer(brev);
   };
   const overskriften = (p: Kravpost) => (flere ? `${uid}-postnavn-${p.id}` : `${uid}-sp-post`);
   /** Det første feltet i kravposten. */

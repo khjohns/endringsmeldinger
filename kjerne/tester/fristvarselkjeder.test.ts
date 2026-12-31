@@ -263,7 +263,8 @@ it('et nytt krav besvares samlet også etter egen innsigelse mot spesifiseringen
       ),
     ],
   });
-  expect(tekst(samlet)).toContain('gir opp innsigelsen i brev 5');
+  // Innsigelsen i brev 5 gjaldt det trukne kravet, og det nye kravet er et nytt varsel om dagene (VS-U171).
+  expect(tekst(samlet)).not.toContain('gir opp innsigelsen');
   expect(les(s).spor.frist.gjeldendeSvar?.id).toBe(punkt(samlet).id);
   expect(s.journal.find((r) => r.event_id === rad.event_id)).toEqual(rad);
 });

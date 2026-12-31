@@ -63,7 +63,7 @@ import {
 import { beloep, BroekdelAvOere, heleOere, tilTall } from '../../regler/beloep.ts';
 import type { Subsidiaergrunn } from '../../regler/forhold.ts';
 import type { Regelsett } from '../../regler/regelsett.ts';
-import { dokumenterI, standpunkterISvaret } from '../../format/leser.ts';
+import { standpunkterISvaret } from '../../format/leser.ts';
 import {
   kildeIDokument,
   kildeIBrev,
@@ -97,14 +97,14 @@ import {
   kravetByggerPaaVarselet,
   egetVarselEtter3412,
   varseletForSeg,
-  varsleneEtter3412,
+  varsleneForNyttVederlagskrav,
   varsleneForVederlagskravet,
   varsleneEtterHjemmelen,
   foerstSendt,
   varselIdEtter3412,
 } from '../../utledning/varslene.ts';
 import { datoenDetBleSendt } from '../../utledning/dagene.ts';
-import { varseletIDokumentet } from '../../utledning/dokumentene.ts';
+import { iDetRettedeDokumentet, varseletIDokumentet } from '../../utledning/dokumentene.ts';
 import { harHattInnsigelseMotVarselet, innsigelseneFoer } from '../../utledning/innsigelser.ts';
 import type {
   Innhold,
@@ -691,7 +691,7 @@ export function valgtVederlagsvarsel<H extends Hjemmelen>(
           `Kravet bygger alt på varselet med datoen ${norskDato(henvisning.dato)}, og et nytt krav kan ikke endre den.`
         );
     }
-    return brukt as unknown as Lest<H>;
+    return iDetRettedeDokumentet(u, brukt) as unknown as Lest<H>;
   }
   if (!('dokument' in valg)) return varseletIBrevet(valg, hjemmel, brukte, u, nyId);
   if (!kilde) return IKKE_I_DOKUMENTET;
@@ -948,7 +948,7 @@ export interface ValgbartIVederlaget extends Omit<MuligVarsel, 'valg'> {
    * kravet selv når totalentreprenøren har vist til varselet.
    */
   bruktAv: string[];
-  /** Varselet er etter § 34.1.2, og et nytt krav bygger på det også uten å vise til det (`varsleneEtter3412`). */
+  /** Varselet er etter § 34.1.2, og et nytt krav bygger på det også uten å vise til det (`varsleneForNyttVederlagskrav`). */
   byggerPaaUansett: boolean;
   /** Totalentreprenørens siste opplysning om når de ble klar over utgiftene. Et krav kan ikke endre den. */
   klarOverUtgiftene: string | null;
@@ -971,9 +971,7 @@ export function varsleneSomKanVelgesEtter(
   const krav = u.spor.vederlag.gjeldendeKrav;
   const uansett = new Set(
     hjemmel === '34.1.2'
-      ? varsleneEtter3412([...dokumenterI(u.journal)], (id) => !u.bortfall[id]).flatMap((v) =>
-          v.varsel ? [v.id, v.varsel] : [v.id]
-        )
+      ? varsleneForNyttVederlagskrav(u).flatMap((v) => (v.varsel ? [v.id, v.varsel] : [v.id]))
       : []
   );
   const valgbart = (
@@ -987,7 +985,7 @@ export function varsleneSomKanVelgesEtter(
     return [
       {
         kilde: 'dokument' in h ? 'dokument' : 'brev',
-        valg: { ...valg, varsel },
+        valg: { ...valg, varsel, ...('dokument' in h ? { dokument: h.dokument } : {}) },
         sted: 'dokument' in h ? { dokument: h.dokument } : { hendelse: h.hendelse },
         dato: h.dato,
         art: fra?.art ?? 'varsel',

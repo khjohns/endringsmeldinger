@@ -540,14 +540,15 @@ export const BLANKETTENS_ORDLYD = {
   forbehold: 'Forbehold',
   akseptfrist: 'Akseptfrist',
 
-  /** `mente` er det innsigelsen i `foer` gikk ut på (VS-U146 punkt 13). */
+  /** `mente` er det innsigelsen i `foer` gikk ut på, og `gjaldt` det tidligere kravet den var mot (VS-U146 punkt 13). */
   forSent: (
     om: Setning,
     foer: Blankettledd | null,
     foelgen?: string,
     mener: MenerOmVarselet = 'for_sent',
     mente: MenerOmVarselet = mener,
-    svar = false
+    svar = false,
+    gjaldt?: Setning
   ): Setning => [
     'Byggherren gjør gjeldende at ',
     ...(mener === 'mangler'
@@ -562,12 +563,21 @@ export const BLANKETTENS_ORDLYD = {
           ]
         : [...om, ' kom for sent']),
     ...(foer === null ? [] : [', jf. innsigelsen i ', foer]),
+    ...(gjaldt ? [', som gjaldt ', ...gjaldt] : []),
     ...(foer === null || mente === mener
       ? []
       : [` om at ${svar ? 'svaret' : 'varselet'} ${FEILET_VED_VARSELET[mente]}`]),
     `${foelgen === undefined ? '' : `${foer === null ? '' : ','} og ${foelgen}`}.`,
   ],
-  /** `post` er kravposten innsigelsen gis opp for, når den kan gjelde flere (VS-U137 punkt 12). */
+  /** Når innsigelsen mot noen av varslene først ble gitt (VS-U146 punkt 13). */
+  foerstGjort: (om: Setning, foer: Blankettledd, mente: MenerOmVarselet): Setning => [
+    'Byggherren gjorde først gjeldende i ',
+    foer,
+    ' at ',
+    ...om,
+    ` ${FEILET_VED_VARSELET[mente]}.`,
+  ],
+  /** `post` er kravposten innsigelsen gis opp for, når den kan gjelde flere (VS-U146 punkt 12). */
   girOpp: (
     foer: Blankettledd,
     om: Setning,

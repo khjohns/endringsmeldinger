@@ -20,7 +20,10 @@ import {
   varseloppslag,
 } from '../format/varselendringer.ts';
 
-/** Et kjent dokumentvarsel beholder kilde og sist oppgitte dato (OV-U150 nr. 2). */
+/**
+ * Et kjent dokumentvarsel beholder punktet og den sist oppgitte datoen (OV-U150 nr. 2). Om varselet står i det samme dokumentet eller en
+ * retting av det, prøves av `avvikIHenvisningene` (VS-U174, VS-U177).
+ */
 function endretDokumentvarsel(v: VarselIPaaberopelsen | VarselOmFristen, kjent?: VarselMedSted) {
   const h = v.henvisning;
   return (
@@ -28,7 +31,6 @@ function endretDokumentvarsel(v: VarselIPaaberopelsen | VarselOmFristen, kjent?:
     (kjent.hjemmel !== v.hjemmel ||
       !('dokument' in kjent.henvisning) ||
       !('dokument' in h) ||
-      kjent.henvisning.dokument !== h.dokument ||
       kjent.henvisning.element !== h.element ||
       kjent.henvisning.dato !== h.dato)
   );
@@ -100,9 +102,13 @@ export function avvikIVarslene(d: Dokument, foer: Utledning): string | null {
   const etterByttet: VarselIPaaberopelsen[][] = [];
   for (const { poster, fra, til } of bytter.filter((x) => x.til.every((v) => v.hjemmel === '32.2')))
     for (const id of poster) {
-      const varslene = oppslag.forPost(kravene.get(id) ?? {});
-      if (!varslene.some((v) => v.id === fra))
+      const paaberopelsen = kravene.get(id);
+      const varslene = paaberopelsen ? oppslag.forPost(paaberopelsen) : [];
+      if (!paaberopelsen || !varslene.some((v) => v.id === fra))
         return `byttet gjelder varselet ${fra}, som påberopelsen ${id} ikke bygger på`;
+      const sendt = sendtIBrevene(brevene, paaberopelsen);
+      if (til.some((v) => varselEtterKravet(v.henvisning.dato, sendt)))
+        return 'varselet i byttet er sendt etter påberopelsen';
       if (til.some((v) => v.id === fra))
         return `byttet av varselet ${fra} er til det samme varselet`;
       etterByttet.push([

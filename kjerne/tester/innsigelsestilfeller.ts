@@ -1,20 +1,15 @@
 /**
  * Bestemmelsene med ett varsel for hele kravet, med kravet, en ny versjon av det og svaret på det, og
- * tilfellene der byggherrens innsigelse står, må tas stilling til eller bare vises, for hver bestemmelse.
+ * tilfellene der byggherrens innsigelse står eller bare vises, for hver bestemmelse.
  * Brukes av testene for kjernen (`innsigelsesregelen.test.ts`) og for svarskjemaene
  * (`innsigelseneISkjemaene.test.ts` i Varden).
  */
 
-import { expect } from 'vitest';
 import { regnUtSvar } from '../frosset/utregning.ts';
 import { foresporselForFristsvar } from '../spor/frist/utledning.ts';
 import { kravposterI } from '../spor/vederlag/format.ts';
 import type { Innsigelseshjemmel, Part, Spor } from '../typer.ts';
-import {
-  innsigelseneFoer,
-  type TidligereInnsigelse,
-  uavklarteInnsigelser,
-} from '../utledning/innsigelser.ts';
+import { innsigelseneFoer, type TidligereInnsigelse } from '../utledning/innsigelser.ts';
 import type { Utledning } from '../utledning/typer.ts';
 import { KJERNE } from '../versjon.ts';
 import {
@@ -27,9 +22,9 @@ import {
   utenFelt,
   somSvar,
 } from './brevsak.ts';
-import { dagenTil, forloep, med, somNyttSvar, type Utfall } from './innsigelsesforloep.ts';
+import { dagenTil, forloep, IKKE, med, somNyttSvar, type Utfall } from './innsigelsesforloep.ts';
 import { type Hjemmel, type Sak, SVIKT } from './innsigelsessak.ts';
-import { dokument, paaberopt } from './omleggingsforloep.ts';
+import { dokument } from './omleggingsforloep.ts';
 
 const FRISTKRAVET = utenFelt(FRISTKRAV, 'varsel');
 export const fristkrav = (dager: number): Data => ({
@@ -122,10 +117,7 @@ export function utfallet(s: Sak, spor: Spor, hjemmel: Innsigelseshjemmel): Utfal
   const etter = (alle: readonly { hjemmel: string; dokument: string }[]) =>
     alle.filter((i) => i.hjemmel === hjemmel).map((i) => i.dokument);
   const staar = etter(innsigelseneFoer(u, spor, krav));
-  const maa = etter(uavklarteInnsigelser(u, spor, krav));
-  expect(staar.length + maa.length, 'høyst ett utfall').toBeLessThanOrEqual(1);
-  if (staar.length) return { staar: staar[0] };
-  return maa.length ? { maaTaStilling: maa[0] } : 'gjelder ikke';
+  return staar.length ? { staar: staar[0] } : IKKE;
 }
 
 /** Bestemmelsene med ett varsel for hele kravet, med kravet, en ny versjon av det og svaret på det. */
@@ -236,6 +228,8 @@ export interface Tilfellet {
   dag: string;
 }
 type Skjemautfall = TidligereInnsigelse['utfall'];
+/** Innsigelsen gjaldt et annet varsel (`vises`), eller det samme varselet for en annen kravpost. */
+type Tilfelle = Skjemautfall | 'annenKravpost';
 
 /** Sender kommandoene etter innsigelsen. */
 const etter = (f: Tilfellet, ...kommandoene: (readonly [Part, Data])[]): Tilfellet => {
@@ -267,7 +261,7 @@ function forKravposten(
 const forKravpostene = (hjemmel: Hjemmel) => ({
   spor: 'vederlag' as const,
   staar: () => forKravposten(hjemmel, med('P1')),
-  ta_stilling: () => forKravposten(hjemmel, med('P2')),
+  annenKravpost: () => forKravposten(hjemmel, med('P2')),
   vises: () => forKravposten(hjemmel, { P2: 'annet varsel' }),
 });
 const etterKravet = (hjemmel: '34.1.2' | '34.1.3') => ({
@@ -277,17 +271,39 @@ const etterKravet = (hjemmel: '34.1.2' | '34.1.3') => ({
     f.nyVersjon();
     return f;
   },
-  ta_stilling: () =>
-    etter(forSent(hjemmel), ['TE', trekk(FELLES[hjemmel].spor)], ['TE', FELLES[hjemmel].krav]),
 });
 
+/** Kravet som viser til varselet i dokumentet. */
+export const kravetMedDokumentet = (hjemmel: '33.4' | '34.1.2', varsel: Data): Data => {
+  const { krav } = FELLES[hjemmel];
+  return { ...krav, innhold: { ...(krav.innhold as Data), viser_til: [varsel] } };
+};
+
+/** Kravet viser til et varsel i et dokument, og byggherren har svart at det kom for sent. */
+export function medVarselIDokumentet(hjemmel: '33.4' | '34.1.2'): Tilfellet & { varsel: Data } {
+  const { spor, foerst, svar } = FELLES[hjemmel];
+  const s = sak();
+  for (const [part, kommando] of foerst) s.send(part, kommando);
+  const varsel = dokument(s, hjemmel, '2026-09-02') as Data;
+  s.send('TE', kravetMedDokumentet(hjemmel, varsel));
+  return { s, dokument: svarer(s, spor, svar(s, false)), dag: dagenTil(s), varsel };
+}
+
+/** VS-U163 punkt 2, VS-U173. Et dokument må velges på nytt etter trekket. Et varsel i et brev ville fulgt med. */
+const utenDokumentet = (hjemmel: '33.4' | '34.1.2'): Tilfellet =>
+  etter(
+    medVarselIDokumentet(hjemmel),
+    ['TE', trekk(FELLES[hjemmel].spor)],
+    ['TE', FELLES[hjemmel].krav]
+  );
+
 /**
- * Saken for hvert utfall. Etter § 32.2 finnes bare den som står: saken er avsluttet når påberopelsen er
+ * Saken for hvert tilfelle. Etter § 32.2 finnes bare den som står: saken er avsluttet når påberopelsen er
  * trukket (VS-U146 punkt 20).
  */
 export const TILFELLENE: Record<
   Innsigelseshjemmel,
-  { spor: Spor } & Partial<Record<Skjemautfall, () => Tilfellet>>
+  { spor: Spor } & Partial<Record<Tilfelle, () => Tilfellet>>
 > = {
   '32.2': {
     spor: 'forhold',
@@ -296,33 +312,27 @@ export const TILFELLENE: Record<
   '33.4': {
     spor: 'frist',
     staar: () => etter(forSent('33.4'), ['TE', FELLES['33.4'].nyVersjon]),
-    ta_stilling: () => {
-      // VS-U163 nr. 2. Et dokument må velges på nytt. Et sendt varselsbrev ville fulgt med.
-      const s = paaberopt();
-      const varsel = dokument(s, '33.4', '2026-09-02');
-      s.send('TE', { ...FRISTKRAV, innhold: { ...FRISTKRAV.innhold, viser_til: [varsel] } });
-      const brev = svarer(s, 'frist', fristen({ frist_varsel_ok: false }));
-      return etter(
-        { s, dokument: brev, dag: dagenTil(s) },
-        ['TE', trekk('frist')],
-        ['TE', FRISTKRAV]
-      );
-    },
+    vises: () => utenDokumentet('33.4'),
   },
   '33.6.1': {
     spor: 'frist',
     staar: motDagene,
-    ta_stilling: () => etter(motDagene(), ['TE', fristkrav(25)]),
+    vises: () => etter(motDagene(), ['TE', fristkrav(25)]),
   },
   '33.6.2': {
     spor: 'frist',
     staar: () => etter(forSent('33.6.2'), ['TE', FELLES['33.6.2'].nyVersjon]),
+    vises: () => {
+      const f = etter(forSent('33.6.2'), ['BH', FORESPORSELEN]);
+      f.s.send('TE', somSvar(f.s, fristkrav(25), -1));
+      return f;
+    },
   },
-  '34.1.2': etterKravet('34.1.2'),
+  '34.1.2': { ...etterKravet('34.1.2'), vises: () => utenDokumentet('34.1.2') },
   '34.1.3': {
     spor: 'vederlag',
     staar: etterKravet('34.1.3').staar,
-    vises: etterKravet('34.1.3').ta_stilling,
+    vises: () => etter(forSent('34.1.3'), ['TE', trekk('vederlag')], ['TE', FELLES['34.1.3'].krav]),
   },
   '34.3.3': forKravpostene('34.3.3'),
   '34.4': forKravpostene('34.4'),
@@ -331,8 +341,9 @@ export const TILFELLENE: Record<
 /** Radene i `TILFELLENE`, til `it.each`. */
 export const tilfellene = () =>
   (Object.keys(TILFELLENE) as Innsigelseshjemmel[]).flatMap((hjemmel) =>
-    (['staar', 'ta_stilling', 'vises'] as const).flatMap((utfall) => {
-      const saken = TILFELLENE[hjemmel][utfall];
-      return saken ? [{ hjemmel, utfall, saken }] : [];
+    (['staar', 'vises', 'annenKravpost'] as const).flatMap((tilfelle) => {
+      const saken = TILFELLENE[hjemmel][tilfelle];
+      const utfall: Skjemautfall = tilfelle === 'staar' ? 'staar' : 'vises';
+      return saken ? [{ hjemmel, tilfelle, utfall, saken }] : [];
     })
   );

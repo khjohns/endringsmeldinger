@@ -32,7 +32,12 @@ import { datoenDetBleSendt } from '../../utledning/dagene.ts';
 import { varselpunkt, varseloppslag, varselEtterKravet } from '../../format/varselendringer.ts';
 import { punktnavn } from '../../frosset/ordlyd.ts';
 import { kjentVarsel, midlertidigeIder } from '../../kommandoer/varselendring.ts';
-import { foresporselsvalg, punktnavnIDokument } from '../../utledning/dokumentene.ts';
+import {
+  erSammeEllerRettet,
+  foresporselsvalg,
+  iDetRettedeDokumentet,
+  punktnavnIDokument,
+} from '../../utledning/dokumentene.ts';
 import {
   avvis,
   MENER_OM_VARSELET,
@@ -154,22 +159,27 @@ function fristpunkter(u: Utledning, krav?: Krav | null) {
   return { brukte, valgte };
 }
 
-/** OV-U150 punkt 2. Et brukt varsel beholder dokumentet og den sist oppgitte datoen. */
+/** OV-U150 punkt 2 og VS-U174. Et brukt varsel beholder den sist oppgitte datoen, og følger det rettede dokumentet. */
 function fristvarselIDokument(
   d: DokumentISaken | undefined,
   varsel: string,
-  kjent?: VarselOmFristen
+  u: Utledning,
+  brukt?: VarselOmFristen
 ) {
   const punkt = d && varselpunkt(d, varsel);
+  const kjent = brukt && iDetRettedeDokumentet(u, brukt);
   if (
     !d ||
     !punkt ||
-    (kjent && (!('dokument' in kjent.henvisning) || kjent.henvisning.dokument !== d.id))
+    (brukt &&
+      (!('dokument' in brukt.henvisning) ||
+        !erSammeEllerRettet(u, brukt.henvisning.dokument, d.id)))
   )
     return avvis('UKJENT_VARSEL', 'Dokumentet mangler det valgte varselet om fristforlengelse.');
   if (!kjent && d.rettetAv !== null)
     return avvis('REGISTRERINGEN_ER_RETTET', 'Dokumentet er rettet. Vis til det siste.');
-  return { punkt, kjent, dato: kjent?.henvisning.dato };
+  const dokument = kjent && 'dokument' in kjent.henvisning ? kjent.henvisning.dokument : d.id;
+  return { punkt, kjent, dokument, dato: kjent?.henvisning.dato };
 }
 
 /** Linjer og retting bruker varselets ID. Valglista bruker kildens varsel_id. */
@@ -187,8 +197,8 @@ export function fristvarslerIDokumenter(u: Utledning) {
   return u.dokumentene.flatMap((d) =>
     varsleneIDokumentet(d).flatMap(({ valg, gjelder }) => {
       if (!('dokument' in valg)) return [];
-      const kilde = fristvarselIDokument(d, valg.varsel, brukte.get(valg.varsel));
-      if ('regel' in kilde) return [];
+      const kilde = fristvarselIDokument(d, valg.varsel, u, brukte.get(valg.varsel));
+      if ('regel' in kilde || kilde.dokument !== d.id) return [];
       return [
         {
           valg: { ...valg, dato: kilde.dato ?? valg.dato },
@@ -236,7 +246,7 @@ function valgteFristvarsler(
     valgte.add(id);
     if ('kravet' in v) continue;
     const dokument = u.dokumentene.find((d) => d.id === v.dokument);
-    const kilde = fristvarselIDokument(dokument, v.varsel, brukte.get(v.varsel));
+    const kilde = fristvarselIDokument(dokument, v.varsel, u, brukte.get(v.varsel));
     if ('regel' in kilde) return kilde;
     if (kilde.dato && kilde.dato !== v.dato)
       return avvis('VARSELDATOEN_KAN_IKKE_ENDRES', 'Rett datoen for varselet i et eget brev.');
@@ -249,7 +259,11 @@ function valgteFristvarsler(
     til.push({
       id: kilde.kjent?.id ?? (egen ? v.varsel : nyId()),
       hjemmel: '33.4',
-      henvisning: { dokument: v.dokument, dato: v.dato, ...(egen ? {} : { element: v.varsel }) },
+      henvisning: {
+        dokument: kilde.dokument,
+        dato: v.dato,
+        ...(egen ? {} : { element: v.varsel }),
+      },
     });
   }
   return { til };

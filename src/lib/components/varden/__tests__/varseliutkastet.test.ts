@@ -77,7 +77,7 @@ describe.each([
   { hjemmel: '34.1.2', spor: 'vederlag', navnet: /^c\d+-itide$/ },
   { hjemmel: '34.1.3', spor: 'vederlag', navnet: /-saerskilt-P1$/ },
   { hjemmel: '33.4', spor: 'frist', navnet: /-varsel$/ },
-] as const)('utkastet om varselet etter punkt $hjemmel', ({ spor, navnet }) => {
+] as const)('utkastet om varselet etter punkt $hjemmel', ({ hjemmel, spor, navnet }) => {
   const kravet = spor === 'vederlag' ? KRAVET : FRISTKRAV;
   const svarene = () =>
     screen.getAllByRole<HTMLInputElement>('radio').filter((x) => navnet.test(x.name));
@@ -113,13 +113,15 @@ describe.each([
     return { s, last };
   }
 
-  it('er svaret tomt etter trekk og nytt krav med et annet varsel', async () => {
+  // VS-U173. Varselet etter punkt 34.1.2 i det trukne kravet er også varselet i det nye.
+  const sammeVarsel = hjemmel === '34.1.2';
+  it(`${sammeVarsel ? 'beholdes svaret etter trekk når varselet i det trukne kravet følger med (VS-U173)' : 'er svaret tomt etter trekk og nytt krav med et annet varsel'}`, async () => {
     const { s, last } = await utkastet(spor === 'frist');
     s.send('TE', { type: 'trekk', spor });
     s.send('TE', kravet);
     if (spor === 'frist') expect(fristvarslene(s)).toMatchObject([{ id: s.krav('frist') }]);
     await last();
-    await vi.waitFor(() => expect(valgt()).toBe(-1));
+    await vi.waitFor(() => expect(valgt()).toBe(sammeVarsel ? 1 : -1));
   });
 
   it('beholdes svaret i en ny kravversjon med det samme varselet', async () => {

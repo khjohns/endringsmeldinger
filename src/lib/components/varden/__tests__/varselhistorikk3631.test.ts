@@ -81,13 +81,13 @@ it.each([false, true])(
   }
 );
 
-it('viser begge krav som varslet hver for seg etter trekk (BF-52 U-3, VS-U163 punkt 2, VS-U164)', () => {
+it('viser begge krav som varslet hver for seg etter trekk (BF-52 U-3, VS-U163 punkt 2, VS-U173)', () => {
   const s = svikt();
   const a = s.send('TE', vederlagskrav([FAST]));
   s.send('TE', { type: 'trekk', spor: 'vederlag' });
   const foerste = ['34.1.2', 'kravet', a.event_id, '2026-10-03'];
   expect(linjer(s)).toEqual([foerste]);
-  const b = s.send('TE', vederlagskrav([FAST]));
+  const b = s.send('TE', vederlagskrav([FAST], { viser_til: [{ kravet: true }] }));
   const u = s.u();
   const merker = varsleneIKravene(u, brevene(u));
   expect(merker.get(b.event_id)).toEqual(['34.1.2']);

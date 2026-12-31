@@ -10,7 +10,7 @@
   import { SVARTITTEL_PAA_VARSELET } from '#kjerne/frosset/brevtittel.ts';
   import { FORHOLDET } from '#kjerne/frosset/tekst.ts';
   import { kravposterI } from '#kjerne/spor/vederlag/format.ts';
-  import { type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
+  import { svaretPaaForholdet, type Kjernesakkontekst } from '#lib/kjernesak/kontekst.svelte.ts';
   import {
     sisteVarselsvar,
     svarsporet,
@@ -122,9 +122,9 @@
     const etter = kjernesak.forhaandsvist(k);
     if (!etter) return [];
     const s = sisteVarselsvar(etter, varselet);
-    // Svaret fryses med det gjeldende svaret på forholdet (OV-U32).
+    // Svaret fryses med svaret på forholdet slik brevet leser det (OV-U32).
     return s && s.id !== varselet.forrigeSvar
-      ? standpunktene(s, etter, etter.spor.forhold.gjeldendeSvar)
+      ? standpunktene(s, etter, svaretPaaForholdet(etter))
       : [];
   };
   const nyeStandpunkter = $derived(nyttSvarI(utkast));

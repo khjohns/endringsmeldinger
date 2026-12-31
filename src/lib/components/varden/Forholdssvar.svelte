@@ -22,8 +22,11 @@
   } from '#lib/kjernesak/kontekst.svelte.ts';
   import { harTekst } from '#lib/kjernesak/brevtekst.ts';
   import { foelgVarselspoersmaalet, somNyttSvar } from './kommandoer';
-  import { innsigelseneISkjemaet, innsigelsespoersmaalet } from './innsigelser';
-  import { innsigelsenSomHindrer } from '#lib/kjernesak/innsigelser.ts';
+  import {
+    innsigelseneISkjemaet,
+    innsigelsenSomGisOpp,
+    innsigelsespoersmaalet,
+  } from './innsigelser';
   import type { Svarutkast } from '#kjerne/kommandoer/kommando.ts';
   import type { TilBrevkontrollen } from './Brevkontroll.svelte';
   import Datorader, { type Datorad } from './Datorader.svelte';
@@ -158,10 +161,12 @@
   // Kjernen stiller spørsmålet om varselet i alle kategoriene, og sier når svaret er valgfritt (#2279).
   const varseletStilt = $derived(stilt(skjemaet, 'grunnlag_varslet_i_tide'));
   // VS-U146 punkt 12: et svar uten innsigelsen frafaller den, også der svaret om varselet er valgfritt.
-  const frafalles = $derived.by(() => {
-    const x = innsigelsenSomHindrer(motVarselet);
-    return x && (omVarselet === 'ingen' || (omVarselet === null && !f.varslingsplikt)) ? x : null;
-  });
+  const frafalles = $derived(
+    innsigelsenSomGisOpp(
+      omVarselet === 'ingen' || (omVarselet === null && !f.varslingsplikt),
+      motVarselet
+    )
+  );
   const frafallslinjen = $derived(frafalles && FORHOLDSSVAR.linjeFrafalles(frafalles.brev));
   const begrunnelserISkjemaet = $derived(
     begrunnelserForTemaene(svarpunkteneIForholdet(), (punkt) =>

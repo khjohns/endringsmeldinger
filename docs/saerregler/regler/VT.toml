@@ -691,16 +691,14 @@ dekker = ["M:F534"]
 [[regel]]
 id = "VT-57"
 regel = "Et varsel kan ikke være sendt en senere dag enn kravet som bygger på det. Samme dag er nok. Regelen prøves også når et lagret krav leses, og kravet er da ikke forstått."
-sted = [
-  "kjerne/spor/vederlag/utledning.ts:varslerSendtTilOgMed",
-  "kjerne/spor/vederlag/utledning.ts:kontrollerKravpostvarslene",
-]
+sted = ["kjerne/spor/vederlag/utledning.ts:avvikIVederlagsvarslene"]
 belegg = ["VS-U146 punkt 17"]
 utfall = "med videre"
 endring = "En rettet dato og et bytte av varsel avvises også når datoen er etter kravet (VS-U146 punkt 17)."
 dekning = "delvis"
 i_det_nye = "Journalen og leseren: varselFoerKravet og VARSELET_ER_ETTER_KRAVET. Mangler prøvingen av lagrede krav."
 tema = ["samme dag", "journalen og formatet"]
+dekker = ["M:F3646s", "M:F3647a", "M:F3647p", "M:F3647t", "M:F3647q", "M:F3647w", "M:F3647x"]
 
 [[regel]]
 id = "VT-58"

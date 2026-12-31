@@ -13,6 +13,9 @@ import { utledJournal } from '#kjerne/kommandoer/skriving.ts';
 import { KJERNE } from '#kjerne/versjon.ts';
 import { svar, vederlagskrav } from '#kjerne/tester/brevsak.ts';
 import {
+  FAST,
+  forhold,
+  godta,
   paaberopt,
   postene,
   REGNING,
@@ -814,7 +817,7 @@ describe('svaret på et varsel lagt til mellom to krav (VS-U65, F-8 i BF-14)', (
 });
 
 describe('svarene fra forrige brev bruker ordene brevet brukte om varselet (MM-U50, VS-U65)', () => {
-  it('TK-57: kortet viser at P2 avgrenser A og gir opp C etter et nytt fritt varsel (VS-U146 punkt 12–13 og 16)', async () => {
+  it('TK-57: kortet viser at P2 har ingen innsigelse mot A og gir opp C etter et nytt fritt varsel (VS-U146 punkt 12–13 og 16)', async () => {
     const s = paaberopt();
     const hjemmel = '34.4';
     const [a] = varsle(s, hjemmel, 'Graving');
@@ -848,7 +851,7 @@ describe('svarene fra forrige brev bruker ordene brevet brukte om varselet (MM-U
 
     const kortet = screen.getByRole('region', { name: /^Svarene på kravet i brev/ });
     const p2 = within(kortet).getByText('P2').closest('li')!;
-    expect(p2).toHaveTextContent('Innsigelsen i brev 4 gjelder ikke P2');
+    expect(p2).not.toHaveTextContent('gjelder ikke P2');
     expect(p2).toHaveTextContent(/gir opp innsigelsen i brev 5 .*Sprenging/i);
   });
 
@@ -1592,3 +1595,21 @@ describe('valgfri og mangler leses fra kjernen (#2821)', () => {
     expect(screen.queryByText(INGENTING)).toBeNull();
   });
 });
+
+it.each([true, false])(
+  'skjemaet for svaret på et varsel har innsigelsen etter punkt 32.2 bare når brevet har den, godtatt: %s (VS-U168)',
+  async (godtatt) => {
+    const s = paaberopt();
+    s.send('TE', vederlagskrav([FAST]));
+    forhold(s, { resultat: 'godkjent', grunnlag_varslet_i_tide: false });
+    if (godtatt) godta(s, 'forhold');
+    s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.4', arbeid: 'Graving' }] });
+    const sendt = await svarskjemaet(s.journal as Journalrad[]);
+    await radio(/^Varselet kom for sent$/);
+    const skjemaet = document.body.textContent!.replace(/\s+/g, ' ');
+    await seBrevet();
+    const brevet = sendt.map(brevteksten).join(' ').replace(/\s+/g, ' ');
+    expect(skjemaet.includes('Du har en innsigelse mot varselet om forholdet')).toBe(!godtatt);
+    expect(brevet.includes('etter punkt 32.2')).toBe(!godtatt);
+  }
+);

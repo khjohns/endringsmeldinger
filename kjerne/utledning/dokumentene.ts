@@ -12,10 +12,13 @@ import {
   feilIForesporslene,
   foresporsleneISvaret,
 } from './foresporsler.ts';
+import { svarplikt3412 } from '../frosset/byggeklosser.ts';
+import type { Regelsett } from '../regler/regelsett.ts';
 import { punktnavn } from '../frosset/ordlyd.ts';
 import { vedleggsnoekkel } from '../format/vedlegg.ts';
 import { innholdIFristen } from '../spor/frist/format.ts';
 import { avvikIKildene } from '../format/blanketten.ts';
+import { varsleneForNyttVederlagskrav } from './varslene.ts';
 import { varselpunkt, type VarselMedSted } from '../format/varselendringer.ts';
 import {
   erFristvarsler,
@@ -61,6 +64,38 @@ export function varseletIDokumentet(
   if (!punkt) return false;
   return punkt.hjemmel === hjemmel ? henvisning.element === undefined : id !== kilde;
 }
+
+/** Dokumentet med ID-en `id` og rettingene av det, den siste sist. */
+function* medRettingene(
+  { dokumentene }: Pick<Utledning, 'dokumentene'>,
+  id: string
+): Generator<DokumentISaken> {
+  let d = dokumentene.find((x) => x.id === id);
+  while (d) {
+    yield d;
+    const neste: string | null = d.rettetAv;
+    d = dokumentene.find((x) => x.id === neste);
+  }
+}
+
+/** VS-U174. Varselet i det siste av de rettede dokumentene som har det. ID-en og datoen er de samme. */
+export function iDetRettedeDokumentet<V extends VarselMedSted>(
+  u: Pick<Utledning, 'dokumentene'>,
+  v: V
+): V {
+  if (!('dokument' in v.henvisning)) return v;
+  const siste = [...medRettingene(u, v.henvisning.dokument)]
+    .filter((d) => varseletIDokumentet(v, d))
+    .at(-1);
+  return siste ? { ...v, henvisning: { ...v.henvisning, dokument: siste.id } } : v;
+}
+
+/** VS-U174. Dokumentet `id` er det samme som `fra`, eller en retting av det. */
+export const erSammeEllerRettet = (
+  u: Pick<Utledning, 'dokumentene'>,
+  fra: string,
+  id: string
+): boolean => fra === id || [...medRettingene(u, fra)].some((d) => d.id === id);
 
 /** Samme punkt kan ha ulik tekst i de to dokumentversjonene. */
 export function foresporselIDokumentet(u: Utledning, hendelse: string, element: string) {
@@ -149,13 +184,36 @@ function kildefilene(
 
 const etterId = (filer: Vedlegg[]) => new Map(filer.map((v) => [vedleggsnoekkel(v.vedlegg_id), v]));
 
+/**
+ * VS-U125 og VS-U174. Varslene etter § 34.1.2 vederlagskravet i `d` bygger på uten å vise til dem, i den rettede fila.
+ * Trengs ikke varselet, viser brevet bare til dem totalentreprenøren selv har valgt (VS-U164).
+ */
+const vederlagsvarsleneIDokumenter = (
+  d: Dokument,
+  u: Utledning,
+  regler: Regelsett
+): VarselMedSted[] =>
+  d.krav.some((k) => k.spor === 'vederlag') &&
+  svarplikt3412(d.krav.find((k) => k.spor === 'forhold') ?? u.spor.forhold.gjeldendeKrav, regler)
+    ? varsleneForNyttVederlagskrav(u, [d]).flatMap((v) =>
+        v.kilde === 'dokument'
+          ? iDetRettedeDokumentet(u, {
+              id: v.id,
+              hjemmel: '34.1.2',
+              henvisning: { dokument: v.dokument, element: v.varsel, dato: v.dato },
+            })
+          : []
+      )
+    : [];
+
 /** Velges en fil også manuelt, brukes filopplysningene fra dokumentet. */
-export function vedleggTilBrevet(d: Dokument, u: Utledning) {
+export function vedleggTilBrevet(d: Dokument, u: Utledning, regler: Regelsett) {
   // VS-U125 gjelder kravet. Et kort brev som bytter varsel, sender ikke kravet på nytt.
   const filer = kildefilene(d, (id) => u.dokumentene.find((x) => x.id === id), [
     ...varsleneIKravene(d),
     ...iKortbrevet(d),
     ...vederlagsvarsleneI({ krav: d.krav, utsagn: [] }),
+    ...vederlagsvarsleneIDokumenter(d, u, regler),
   ]);
   return filer.length
     ? Array.from(etterId([...d.dokumentasjon, ...filer]).values(), (fil) => ({ ...fil }))
@@ -185,12 +243,19 @@ export function avvikIHenvisningene(
   const rettet = new Set<string>();
   const brukte = { '32.2': new Map<string, string>(), '33.4': new Map<string, string>() };
   const dokumentpunkter = new Set<string>();
+  const vistTil = new Map<string, string>();
+  const lagtTil: LagtTil[] = [];
+  const retter = (id: string, fra: string): boolean => {
+    const forrige = lagtTil.find((d) => d.id === id)?.retter;
+    return !!forrige && (forrige === fra || retter(forrige, fra));
+  };
   const brukteForesporsler = new Map<string, string>();
   const feil: Utledning['begrensninger'] = [];
   for (const h of journal) {
     if (h.art === 'ikke_i_saken') rettet.add(h.retter);
     if (h.art === 'lagt_til') {
       foer.set(h.id, h.lagtTil);
+      lagtTil.push(h.lagtTil);
       for (const p of h.lagtTil.innhold) if (p.varsel_id) dokumentpunkter.add(p.varsel_id);
       if (h.lagtTil.retter) rettet.add(h.lagtTil.retter);
     }
@@ -231,7 +296,15 @@ export function avvikIHenvisningene(
     );
     for (const v of [...varsler, ...bytter, ...vederlagsvarsleneI(h.dokument)]) {
       if (!('dokument' in v.henvisning)) continue;
-      const dokument = foer.get(v.henvisning.dokument);
+      const { dokument: stedet } = v.henvisning;
+      const dokument = foer.get(stedet);
+      const forrige = vistTil.get(v.id);
+      if (forrige !== undefined && forrige !== stedet && !retter(stedet, forrige))
+        feil.push({
+          hendelse: h.id,
+          grunn: `brevet viser til varselet ${v.id} i et annet dokument enn før`,
+        });
+      vistTil.set(v.id, stedet);
       if (v.hjemmel === '33.4' || v.hjemmel === '32.2') {
         const varsler = brukte[v.hjemmel];
         const hva = v.hjemmel === '33.4' ? 'fristvarselet' : 'varselet etter punkt 32.2';

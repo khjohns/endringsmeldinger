@@ -1,7 +1,6 @@
 /** #3631 steg 4B. VS-U146 punkt 8–16 og OV-U150. */
 import { randomUUID } from 'node:crypto';
 import { expect, it } from 'vitest';
-import { innsigelsenGjelderIkke } from '../utledning/visning.ts';
 import { vederlagsutkastet } from '../spor/vederlag/kommando.ts';
 import type { Svarutkast } from '../kommandoer/kommando.ts';
 import { utledJournal } from '../kommandoer/skriving.ts';
@@ -195,9 +194,8 @@ it('TK-57: ved bytte fra A til B og C viser utkastet og brevet frafallet mot C (
   expect(brev).not.toContain('gir opp innsigelsen i brev 7');
   expect(utkast.standpunkter.find((x) => x.hjemmel === hjemmel)).toMatchObject({ iBrevet: true });
   expect(tidligereInnsigelser(u, 'vederlag')).toContainEqual(
-    expect.objectContaining({ dokument: motC.event_id, iTideBetyr: 'gir_opp' })
+    expect.objectContaining({ dokument: motC.event_id, utfall: 'staar' })
   );
-  expect(innsigelsenGjelderIkke(s.u(), frafall.event_id).size).toBe(0);
   const nytt = svarVederlag(s, motRegningsarbeidet);
   kontroller(s, [
     { varsel: b!.varsel, hendelse: nytt.event_id },
@@ -249,10 +247,7 @@ it('TK-57: innsigelsen fra eget svar som er gjentatt for P1, kan avgrenses mot P
     P2: { aksepterer: true, varslet_i_tide: true },
   });
   kontroller(s, [{ post: postene(s)[0]!.id, hendelse: foerste.event_id }]);
-  expect(innsigelsenGjelderIkke(s.u(), rad.event_id).get(postene(s)[1]!.id)?.dokument).toBe(
-    foerste.event_id
-  );
-  expect(tekst(rad)).toContain('gjelder ikke P2');
+  expect(tekst(rad)).not.toContain('gjelder ikke P2');
   expect(tekst(rad)).not.toContain('gir opp innsigelsen');
 });
 
@@ -286,16 +281,15 @@ it.each(['A', 'C'])(
     expect(brev).toContain(
       'gir opp innsigelsen i brev 5 av 6. oktober 2026 for P2 mot varselet om «Sprenging»'
     );
-    expect(brev).toMatch(/innsigelse i brev 4 av 5. oktober 2026 .*gjelder ikke P2/);
-    expect(brev).toContain('Innsigelsen i brev 4 av 5. oktober 2026 gjaldt varselet om «Graving»');
-    expect(brev.match(/gir opp innsigelsen/g)).toHaveLength(1);
-    expect(tidligere.map((x) => [x.dokument, x.iTideBetyr])).toEqual(
-      expect.arrayContaining([
-        [motA.event_id, 'gjelder_ikke'],
-        [motC.event_id, 'gir_opp'],
-      ])
+    expect(brev).not.toContain('gjelder ikke P2');
+    expect(brev).toMatch(
+      /jf\. innsigelsen i brev 4 av 5\. oktober 2026\. Innsigelsen gjelder varselet om «Graving»/
     );
-    expect(innsigelsenGjelderIkke(s.u(), rad.event_id).get(p2!.id)?.dokument).toBe(motA.event_id);
+    expect(brev.match(/gir opp innsigelsen/g)).toHaveLength(1);
+    expect(tidligere.map((x) => [x.dokument, x.utfall])).toEqual([
+      [motA.event_id, 'vises'],
+      [motC.event_id, 'staar'],
+    ]);
     const nytt = svarVederlag(s, { ...motRegningsarbeidet, P2: motRegningsarbeidet.P1 });
     kontroller(
       s,
@@ -361,9 +355,8 @@ it('TK-57: etter bytte tilbake gir byggherren opp en ny innsigelse fra eget vars
   const rad = svarVederlag(s, uten);
   expect(tekst(rad).match(/gir opp innsigelsen/g)).toHaveLength(1);
   expect(tidligereInnsigelser(foer, 'vederlag')).toContainEqual(
-    expect.objectContaining({ dokument: motA.event_id, iTideBetyr: 'gir_opp' })
+    expect.objectContaining({ dokument: motA.event_id, utfall: 'staar' })
   );
-  expect(innsigelsenGjelderIkke(s.u(), rad.event_id).size).toBe(0);
   const sted = {
     hjemmel: '34.4',
     post: postene(s)[0]!.id,
@@ -704,20 +697,19 @@ it('34.1.2 med to krav som selv er varsler skiller A og B (#3462 JA C punkt 3)',
   s.send('TE', vederlagskrav([FAST]));
   const a = med('P1');
   s.send('TE', { type: 'trekk', spor: 'vederlag' });
-  s.send('TE', vederlagskrav([FAST]));
+  s.send('TE', vederlagskrav([FAST], { viser_til: [{ kravet: true }] }));
   expect(s.u().spor.vederlag.gjeldendeSvar).toBeNull();
   const historikk = () =>
     tidligereInnsigelser(s.u(), 'vederlag').filter((x) => x.hjemmel === '34.1.2');
-  expect(historikk()).toMatchObject([
-    { utfall: 'ta_stilling', dokument: a.event_id, iTideBetyr: 'gjelder_ikke' },
-  ]);
+  expect(historikk()).toMatchObject([{ utfall: 'staar', dokument: a.event_id }]);
   const b = med('P2');
   const igjen = tekst(med('P2'));
-  expect(igjen).toMatch(/Innsigelsen i brev 3 [^\n]*gjaldt varselet i brev 2 /);
-  expect(igjen).toContain('jf. innsigelsen i brev 6 ');
-  kontroller(s, [{ hendelse: b.event_id }]);
+  expect(igjen).toContain(
+    'Innsigelsen mot varselet i brev 2 av 3. oktober 2026 ble først gjort gjeldende i brev 3 av 4. oktober 2026. Innsigelsen i brev 6 av 7. oktober 2026 gjaldt varselet i brev 5 av 6. oktober 2026.'
+  );
+  kontroller(s, [{ hendelse: a.event_id }, { hendelse: b.event_id }]);
   expect(historikk()).toMatchObject([
-    { utfall: 'vises', dokument: a.event_id },
+    { utfall: 'staar', dokument: a.event_id },
     { utfall: 'staar', dokument: b.event_id },
   ]);
 });

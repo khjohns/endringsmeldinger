@@ -14,6 +14,7 @@ import {
   type Kravspor,
   type Fristvarselhjemmel,
   type Spor,
+  type Svar,
   type Dokument,
   type Krav,
   erFristvarsler,
@@ -23,7 +24,13 @@ import {
 } from '../typer.ts';
 import { beggeDelene, varseletMedId } from './bortfallet.ts';
 import { datoenDetBleSendt } from './dagene.ts';
-import type { Enkeltvarselhjemmel, LestVarsel, Sporutledning, Utledning } from './typer.ts';
+import type {
+  Avslutning,
+  Enkeltvarselhjemmel,
+  LestVarsel,
+  Sporutledning,
+  Utledning,
+} from './typer.ts';
 
 /** OV-U5: den første kravversjonen i sporet av dem som står før svaret (`foer`). */
 export const kravSomVarsler = (
@@ -119,18 +126,25 @@ export const varselIdEtter3412 = (v: VarseletEtter3412): string =>
 
 /**
  * Varslene etter § 34.1.2 et vederlagskrav etter `brevene` bygger på uten å vise til dem: varslene og kravene som er
- * sendt, og varslene totalentreprenøren har vist til i et krav eller et kort brev (VS-U163 punkt 2, VS-U164). `staar` sier
- * om et varsel, et krav eller et kort brev er med: det var sendt, og er ikke falt bort.
+ * sendt, og varslene totalentreprenøren har vist til i et krav eller et kort brev (VS-U163 punkt 2, VS-U164). `grunnlag`
+ * sier om et varsel, et krav eller et kort brev er med. Et trukket krav teller bare når det selv varslet (VS-U173). Det
+ * gjorde det ikke når påberopelsen da var i `utenVarselplikt`, uten et uttrykkelig valg (OV-U15, VS-U164).
  */
-export function varsleneEtter3412(
+function varsleneEtter3412(
   brevene: readonly Dokument[],
-  staar: (id: string) => boolean,
+  grunnlag: Kravgrunnlag,
+  utenVarselplikt: readonly string[],
   krav?: string
 ): VarseletEtter3412[] {
   const ut: VarseletEtter3412[] = [];
+  const staar = (id: string) => grunnlag(id) === 'staar';
+  /** Trekkene av krav som viste til et varsel, og derfor ikke selv varslet. */
+  const haddeVarsel = new Set<string>();
   const egne = new Map<string, string>();
   let etterKravet = false;
+  let paaberopelse: string | undefined;
   for (const d of brevene) {
+    paaberopelse = d.krav.find((k) => k.spor === 'forhold')?.id ?? paaberopelse;
     const her = { kilde: 'brev' as const, dokument: d.id, dato: registrertDato(d) };
     const viserTil = (til: readonly VarselOmVederlaget[] | undefined) => {
       for (const { id, henvisning: h } of til ?? [])
@@ -163,23 +177,87 @@ export function varsleneEtter3412(
       if (etterKravet || k.spor !== 'vederlag') continue;
       const eget = egetVarselEtter3412(k);
       if (eget) egne.set(eget.id, k.id);
-      if (!staar(k.id)) continue;
+      const status = grunnlag(k.id);
+      if (!status) continue;
+      if (status !== 'staar' && !eget && paaberopelse && utenVarselplikt.includes(paaberopelse))
+        continue;
       etterKravet = k.id === krav;
+      const til = innholdIVederlaget(k).viser_til;
       // Varselet kravet viser til, går foran kravet selv samme dag (VS-U163 punkt 2, VS-U164).
-      viserTil(innholdIVederlaget(k).viser_til);
-      if (!ut.length || eget) ut.push({ id: k.id, varsel: eget?.id, ...her });
+      if (status === 'staar') viserTil(til);
+      const viste = status !== 'staar' && (!!til?.length || haddeVarsel.has(status.trekk));
+      if (eget || !(ut.length || viste)) ut.push({ id: k.id, varsel: eget?.id, ...her });
+      if (status !== 'staar' && viste) haddeVarsel.add(status.trekk);
     }
   }
   return [...new Map(ut.map((v) => [v.id, v])).values()];
 }
 
-/** For et trukket krav leses grunnlaget slik det sto rett før trekket. */
-function medIKravet(u: Utledning, krav: Krav) {
-  return (id: string) => !u.bortfall[id] || u.bortfall[id].utsagn === u.bortfall[krav.id]?.utsagn;
+/** Om et varsel, et krav eller et kort brev står, hvilket trekk av vederlagskravet det er trukket med, eller at det ikke er med. */
+type Kravgrunnlag = (id: string) => 'staar' | { trekk: string } | null;
+
+/** VS-U173. Bare trekket av kravet lar varselet i det stå, ikke trekket av påberopelsen. */
+export const trukketMedKravet = (falt: Avslutning | undefined) =>
+  falt?.spor === 'vederlag' ? { trekk: falt.utsagn } : null;
+
+/**
+ * Grunnlaget for et nytt brev, eller for `krav`. For et trukket krav leses det slik det sto rett før trekket.
+ */
+const kravgrunnlag =
+  ({ bortfall }: Pick<Utledning, 'bortfall'>, krav?: Krav): Kravgrunnlag =>
+  (id) => {
+    const falt = bortfall[id];
+    if (!falt || (krav && falt.utsagn === bortfall[krav.id]?.utsagn)) return 'staar';
+    return trukketMedKravet(falt);
+  };
+
+/** VS-U164 og VS-U166. En samlet innsigelse omfatter hvert varsel én gang. */
+export function gjelderAlle(mot: readonly string[] | undefined, alle: readonly string[]): boolean {
+  const ider = new Set(mot);
+  return ider.size === mot?.length && ider.size === alle.length && alle.every((id) => ider.has(id));
 }
 
+/**
+ * Varslene etter § 34.1.2 svaret `s` gjelder. Et svar sendt før VS-U173 regnet ikke med varselet i et trukket krav, og
+ * leses med det det sier (MM-U50).
+ */
+export function varsleneEtter3412VedSvaret(
+  brevene: readonly Dokument[],
+  s: Svar,
+  grunnlag: Kravgrunnlag,
+  utenVarselplikt: readonly string[]
+) {
+  const alle = varsleneEtter3412(brevene, grunnlag, utenVarselplikt, s.gjelder);
+  const varselet = s.standpunkter.find((p) => p.art === 'rettidighet' && p.hjemmel === '34.1.2');
+  const gjelder = (varsler: readonly VarseletEtter3412[]) =>
+    varselet?.art === 'rettidighet' &&
+    foerstSendt(varsler, (v) => v.dato)?.id === varselet.gjelder &&
+    (varselet.iTide || gjelderAlle(varselet.alleVarslene, varsler.map(varselIdEtter3412)));
+  if (!varselet || gjelder(alle)) return alle;
+  const utenTrukne = varsleneEtter3412(
+    brevene,
+    (id) => (grunnlag(id) === 'staar' ? 'staar' : null),
+    utenVarselplikt,
+    s.gjelder
+  );
+  return gjelder(utenTrukne) ? utenTrukne : alle;
+}
+
+/** Varslene etter § 34.1.2 et nytt vederlagskrav bygger på. `brevet` er kravbrevet når det skrives. */
+export const varsleneForNyttVederlagskrav = (u: Utledning, brevet: readonly Dokument[] = []) =>
+  varsleneEtter3412(
+    [...dokumenterI(u.journal), ...brevet],
+    kravgrunnlag(u),
+    u.paaberopelserUtenVarsel3412
+  );
+
 export function varsleneForVederlagskravet(u: Utledning, krav: Krav) {
-  return varsleneEtter3412([...dokumenterI(u.journal)], medIKravet(u, krav), krav.id);
+  return varsleneEtter3412(
+    [...dokumenterI(u.journal)],
+    kravgrunnlag(u, krav),
+    u.paaberopelserUtenVarsel3412,
+    krav.id
+  );
 }
 
 /**
@@ -187,10 +265,8 @@ export function varsleneForVederlagskravet(u: Utledning, krav: Krav) {
  * (`varsleneEtter3412`), for standpunktet har plass til ett. Et varsel sendt etter kravet er aldri det første. Samme dag
  * avgjør rekkefølgen i journalen (OV-U104).
  */
-export const varseletEtter3412 = (
-  brevene: readonly Dokument[],
-  staar: (id: string) => boolean
-): VarseletEtter3412 | undefined => foerstSendt(varsleneEtter3412(brevene, staar), (v) => v.dato);
+export const varseletEtter3412 = (u: Utledning): VarseletEtter3412 | undefined =>
+  foerstSendt(varsleneForNyttVederlagskrav(u), (v) => v.dato);
 
 const trukketFristkrav = (u: Utledning, id: string) => u.bortfall[id]?.spor === 'frist';
 
@@ -200,14 +276,8 @@ export function trukneKravSomVarsler(u: Utledning, spor: Kravspor): LestVarsel[]
     return u.bortfalt.frist.krav.flatMap((k) =>
       trukketFristkrav(u, k.id) ? (egetFristvarsel(k) ?? []) : []
     );
-  const brevene = [...dokumenterI(u.journal)];
   return u.bortfalt.vederlag.krav
-    .filter((k) => {
-      if (egetVarselEtter3412(k)) return true;
-      const med = medIKravet(u, k);
-      const tilOgMed = brevene.slice(0, brevene.findIndex((d) => d.id === k.dokument) + 1);
-      return varseletEtter3412(tilOgMed, med)?.id === k.id;
-    })
+    .filter((k) => varsleneForVederlagskravet(u, k).some((v) => v.id === k.id))
     .map(({ id, dokument }) => ({ id, art: 'varsel', hjemmel: '34.1.2', dokument }));
 }
 
@@ -297,8 +367,7 @@ export const varsleneEtterHjemmelen = (
 export function varseletFoerBrevet(u: Utledning, hjemmel: Enkeltvarselhjemmel): string | undefined {
   if (hjemmel === '32.2')
     return varselkilder([...dokumenterI(u.journal)], u.spor.forhold.gjeldendeKrav)[0];
-  if (hjemmel === '34.1.2')
-    return varseletEtter3412([...dokumenterI(u.journal)], (id) => !u.bortfall[id])?.id;
+  if (hjemmel === '34.1.2') return varseletEtter3412(u)?.id;
   const s = u.spor[VARSELSPOR[hjemmel]];
   if (hjemmel === '33.4')
     return foersteFristvarsel(
