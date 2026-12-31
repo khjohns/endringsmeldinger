@@ -322,6 +322,11 @@ export const TILFELLENE: Record<
   '33.6.2': {
     spor: 'frist',
     staar: () => etter(forSent('33.6.2'), ['TE', FELLES['33.6.2'].nyVersjon]),
+    vises: () => {
+      const f = etter(forSent('33.6.2'), ['BH', FORESPORSELEN]);
+      f.s.send('TE', somSvar(f.s, fristkrav(25), -1));
+      return f;
+    },
   },
   '34.1.2': { ...etterKravet('34.1.2'), vises: () => utenDokumentet('34.1.2') },
   '34.1.3': {

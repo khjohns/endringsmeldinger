@@ -71,7 +71,6 @@ function linjene(varslene: readonly Varselet[], alle: readonly Brevet[]): Varsel
   });
 }
 
-/** Årsaken for én kravpost, med betegnelsen når innsigelsen gjaldt flere. */
 /** U-3: varslene om vederlagsjustering, også de gitt i et krav (`varsleneIVederlaget`). */
 export const varsellinjeneIVederlaget = (u: Utledning, alle: readonly Brevet[]) =>
   linjene(varsleneIVederlaget(u), alle);

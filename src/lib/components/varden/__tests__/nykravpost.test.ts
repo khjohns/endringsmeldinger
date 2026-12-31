@@ -226,7 +226,9 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     expect(valgte(hjemmel)).toEqual([]);
     expect(document.body).not.toHaveTextContent('Du hadde ingen innsigelse mot varselet i brev 6.');
     if (hjemmel === '34.3.3')
-      expect(screen.getByText('Du hadde ingen innsigelse for P2 i brev 6.')).toBeInTheDocument();
+      expect(
+        screen.getByText('Du hadde ingen innsigelse mot varselet for P2 i brev 6.')
+      ).toBeInTheDocument();
   });
 
   it('et nytt svar på det samme kravet må si på nytt om byggherren har en innsigelse mot varselet for P1 og P2 (VS-U146 punkt 12)', async () => {
@@ -241,7 +243,7 @@ describe.each(HJEMLER)('svaret på kravet med en ny kravpost, etter punkt %s', (
     expect(valgte(hjemmel)).toEqual([]);
     if (hjemmel === '34.3.3')
       expect(spoersmaalet(hjemmel)).toHaveAccessibleDescription(
-        expect.stringContaining('Du hadde ingen innsigelse for P2 i brev 6.')
+        expect.stringContaining('Du hadde ingen innsigelse mot varselet for P2 i brev 6.')
       );
     await seBrevet();
     expect(screen.queryByRole('region', { name: 'Sending' })).toBeNull();

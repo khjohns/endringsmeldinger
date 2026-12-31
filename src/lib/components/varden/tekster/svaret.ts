@@ -177,6 +177,7 @@ export const SKJEMA = haerdet({
   }: Innsigelsesvisning) => {
     if (utfall === 'staar') return '';
     if (hjemmel === '33.6.1') return 'Innsigelsen gjaldt et tidligere krav.';
+    if (hjemmel === '33.6.2') return 'Innsigelsen gjaldt svaret på en tidligere forespørsel.';
     return annetVarsel && !annenKravpost
       ? 'Innsigelsen gjaldt et annet varsel.'
       : `Innsigelsen gjelder ikke ${kravpost ?? 'dette varselet'}.`;
@@ -186,7 +187,7 @@ export const SKJEMA = haerdet({
   varseletITideFoer: (b: Brevref) => `Du hadde ingen innsigelse mot varselet i ${brevref(b)}.`,
   /** Når det samme brevet har en innsigelse mot varselet for en annen kravpost. */
   ingenInnsigelseFor: (post: string, b: Brevref) =>
-    `Du hadde ingen innsigelse for ${post} i ${brevref(b)}.`,
+    `Du hadde ingen innsigelse mot varselet for ${post} i ${brevref(b)}.`,
   justeringSpoersmaal: 'Justeringen av enhetsprisene (punkt 34.3.2)',
   // Spørsmålet i et punkt med egen overskrift, i svaret på varselet som står alene.
   justeringSpoersmaalKort: 'Godtar du justeringen av enhetsprisene?',

@@ -119,6 +119,7 @@ const ETTER = (hjemmel: Innsigelseshjemmel, utfall: string) => {
   // Varselet etter punkt 34.1.3 hører til en kravpost (OV-U152).
   if (hjemmel === '34.1.3' || erKravpostvarselhjemmel(hjemmel))
     return ' Innsigelsen gjelder ikke P2.';
+  if (hjemmel === '33.6.2') return ' Innsigelsen gjaldt svaret på en tidligere forespørsel.';
   return ` Innsigelsen gjaldt et ${hjemmel === '33.6.1' ? 'tidligere krav' : 'annet varsel'}.`;
 };
 
@@ -189,8 +190,12 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
       '§ $hjemmel, $tilfelle: ingenting er valgt når innsigelsen gjaldt noe annet',
       async ({ hjemmel, saken }) => {
         await svarskjemaet(saken(), hjemmel, fylt);
-        const valgene = within(spoersmaalet()!).getAllByRole('radio');
-        expect(valgene).toHaveLength(harFireVarselsvar(hjemmel) ? 4 : 2);
+        // Et utkast fylt ut fra forrige svar har den tidligere forespørselen valgt, og viser bare innsigelsene mot den.
+        const valgene =
+          fylt && hjemmel === '33.6.2'
+            ? screen.getAllByRole('radio', { name: /^Svar(te|et mangler)|^Mangler og kom/ })
+            : within(spoersmaalet()!).getAllByRole('radio');
+        expect(valgene).toHaveLength(harFireVarselsvar(hjemmel) || hjemmel === '33.6.2' ? 4 : 2);
         for (const x of valgene) expect(x).not.toBeChecked();
       }
     );
@@ -205,7 +210,11 @@ describe('byggherrens tidligere innsigelse i svarskjemaene (#3454)', () => {
       expect(tekst(innsigelsene()[0]!), tilfelle).toContain(ETTER(hjemmel, 'vises'));
       await fireEvent.click(
         within(spoersmaalet()!).getByRole('radio', {
-          name: harFireVarselsvar(hjemmel) ? 'Ingen innsigelse' : 'Ja',
+          name: harFireVarselsvar(hjemmel)
+            ? 'Ingen innsigelse'
+            : hjemmel === '33.6.2'
+              ? 'Svarte i tide'
+              : 'Ja',
         })
       );
       expect(screen.queryByText(/^Du gir opp innsigelsen\./)).toBeNull();
