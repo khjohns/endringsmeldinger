@@ -10668,6 +10668,19 @@ const MUTASJONER: Mutasjon[] = [
     mal: ['et svar sendt før VS-U173 leses med varselet det gjaldt'],
   },
   {
+    id: 'F3647ab',
+    feilklasse:
+      'et svar sendt før VS-U173 er ikke forstått når det første varselet er det samme (MM-U50)',
+    fil: `${K}/utledning/varslene.ts`,
+    endringer: [
+      [
+        '(varselet.iTide || gjelderAlle(varselet.alleVarslene, varsler.map(varselIdEtter3412)))',
+        'true',
+      ],
+    ],
+    mal: ['et svar sendt før VS-U173 leses med varslene det gjaldt, også når'],
+  },
+  {
     id: 'F3647f',
     feilklasse: 'et nytt krav legger ved den feile fila etter at dokumentet er rettet (VS-U174)',
     fil: `${K}/utledning/dokumentene.ts`,

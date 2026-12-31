@@ -52,6 +52,7 @@ import {
   kravSomVarsler,
   varseletFoerSvaret,
   varselIdEtter3412,
+  gjelderAlle,
   type varsleneEtter3412VedSvaret,
 } from './varslene.ts';
 
@@ -111,12 +112,6 @@ type VarsleneEtter334VedSvaret = (s: Svar) => readonly VarselOmFristen[] | undef
 
 /** Varslene etter § 34.1.2 kravet bygget på da svaret ble sendt. */
 export type VarsleneEtter3412VedSvaret = (s: Svar) => ReturnType<typeof varsleneEtter3412VedSvaret>;
-
-/** VS-U164 og VS-U166. En samlet innsigelse omfatter hvert varsel én gang. */
-function gjelderAlle(mot: readonly string[] | undefined, alle: readonly string[]): boolean {
-  const ider = new Set(mot);
-  return ider.size === mot?.length && ider.size === alle.length && alle.every((id) => ider.has(id));
-}
 
 /** Hvert svar viser bakover til kravet, svaret det reviderer og påberopelsesversjonen. */
 export function kontrollerSvarene(

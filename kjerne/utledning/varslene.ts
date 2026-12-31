@@ -205,6 +205,12 @@ const kravgrunnlag =
     return trukketMedKravet(falt);
   };
 
+/** VS-U164 og VS-U166. En samlet innsigelse omfatter hvert varsel én gang. */
+export function gjelderAlle(mot: readonly string[] | undefined, alle: readonly string[]): boolean {
+  const ider = new Set(mot);
+  return ider.size === mot?.length && ider.size === alle.length && alle.every((id) => ider.has(id));
+}
+
 /**
  * Varslene etter § 34.1.2 svaret `s` gjelder. Et svar sendt før VS-U173 regnet ikke med varselet i et trukket krav, og
  * leses med det det sier (MM-U50).
@@ -217,9 +223,9 @@ export function varsleneEtter3412VedSvaret(
   const alle = varsleneEtter3412(brevene, grunnlag, s.gjelder);
   const varselet = s.standpunkter.find((p) => p.art === 'rettidighet' && p.hjemmel === '34.1.2');
   const gjelder = (varsler: readonly VarseletEtter3412[]) =>
-    varselet !== undefined &&
-    'gjelder' in varselet &&
-    foerstSendt(varsler, (v) => v.dato)?.id === varselet.gjelder;
+    varselet?.art === 'rettidighet' &&
+    foerstSendt(varsler, (v) => v.dato)?.id === varselet.gjelder &&
+    (varselet.iTide || gjelderAlle(varselet.alleVarslene, varsler.map(varselIdEtter3412)));
   if (!varselet || gjelder(alle)) return alle;
   const utenTrukne = varsleneEtter3412(
     brevene,

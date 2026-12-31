@@ -192,6 +192,31 @@ describe('varselet i et trukket krav (VS-U173, VS-U163 punkt 2)', () => {
     Object.assign(innsigelsen, { gjelder: s.krav('vederlag') });
     expect(s.u().forstaatt).toBe(false);
   });
+
+  it('et svar sendt før VS-U173 leses med varslene det gjaldt, også når det første varselet er det samme (MM-U50)', () => {
+    const s = nySak();
+    const rad = s.send('TE', { type: 'send_varsel', varsler: [{ hjemmel: '34.1.2' }] });
+    const varsel = (rad.data.utsagn as { id: string }[])[0]!.id;
+    s.send('TE', vederlagskrav([POST['34.1.2']!], { viser_til: [{ kravet: true }] }));
+    const trukket = varsleneForVederlagskravet(s.u(), s.u().spor.vederlag.gjeldendeKrav!);
+    expect(trukket).toHaveLength(2);
+    s.send('TE', { type: 'trekk', spor: 'vederlag' });
+    s.send('TE', VEDERLAG);
+    svarer(s, 'vederlag', vederlaget(s, {}, false));
+    const svaret = (s.journal.at(-1)!.data.svar as { standpunkter: Data[] }[])[0]!;
+    const innsigelsen = svaret.standpunkter.find((p) => p.hjemmel === '34.1.2')!;
+    expect(innsigelsen.gjelder).toBe(varsel);
+    expect(innsigelsen.mot_varslene).toHaveLength(2);
+    expect(s.u().begrensninger).toEqual([]);
+
+    Object.assign(innsigelsen, {
+      mot_varslene: [varsel],
+      foerst_gitt: (innsigelsen.foerst_gitt as Data[]).filter((f) => f.varsel === varsel),
+    });
+    expect(s.u().begrensninger).toEqual([]);
+    Object.assign(innsigelsen, { mot_varslene: [varsel, s.krav('vederlag')] });
+    expect(s.u().forstaatt).toBe(false);
+  });
 });
 
 describe('dokumentet med varselet er rettet med riktig fil (VS-U174, OV-U150 punkt 2)', () => {

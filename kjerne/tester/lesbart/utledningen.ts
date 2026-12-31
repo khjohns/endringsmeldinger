@@ -1392,6 +1392,7 @@ export const UTLEDNINGEN: Lesbar[] = [
       FOERSTE_STEDER,
       HAR_HATT_INNSIGELSE_MOT_VARSELET,
       'utledning/kontroller.ts:kontrollerStandpunktet.samlet',
+      'utledning/varslene.ts:varsleneEtter3412VedSvaret.gjelder',
     ],
   ],
   [
@@ -2484,6 +2485,12 @@ export const UTLEDNINGEN: Lesbar[] = [
     'predikat',
     'varslerEtter336',
     ['utledning/innsigelser.ts:lest', SVARET_STRIDER],
+  ],
+  [
+    'utledning/varslene.ts',
+    'predikat',
+    'gjelderAlle',
+    [KONTROLLER_SVARENE, 'utledning/kontroller.ts:kontrollerStandpunktet.samlet'],
   ],
   [
     'utledning/varslene.ts',
